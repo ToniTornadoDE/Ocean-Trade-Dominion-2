@@ -1,0 +1,404 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Bleibt das Spiel mit Einstieg und abzuwaegenden Investitionen verstaendlich und fesselt es laenger? -->
+<!-- Date: 2026-11-08 -->
+<meta charset="utf-8">
+<title>Linienwerk Tiefe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: the moving network fills the phone; decisions rise from the bottom edge under the thumb. */
+:root {
+  color-scheme: dark;
+  --sea: #10292f; --land: #18383f; --bone: #ece7d8; --dim: #93aaad;
+  --house: #f29e26; --brass: #cdb06a; --signal: #e4482b; --line: #2c4c53; --good: #7fcf9b;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--sea); color: var(--bone); font-family: var(--body); font-size: 15px; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+header { display: flex; justify-content: space-between; align-items: baseline; }
+header b { font-size: 20px; }
+.lab { color: var(--dim); font-size: 12px; }
+.bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--bone); }
+#stage { flex: 1; min-height: 0; position: relative; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 6px; background: var(--land); }
+#legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--dim); font-size: 12px; }
+#tip { color: var(--bone); font-size: 14px; min-height: 20px; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; min-height: 48px; cursor: pointer; padding: 8px 12px; text-align: left; }
+button:focus-visible { outline: 2px solid var(--bone); outline-offset: 1px; }
+.panel { position: fixed; left: 0; right: 0; bottom: 0; background: var(--sea); border-top: 2px solid var(--bone); display: grid; gap: 8px; max-height: 80%; overflow-y: auto;
+  padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.panel h2 { font-size: 17px; margin: 0; }
+.why { color: var(--dim); font-size: 14px; }
+.act b { display: block; }
+.act span { color: var(--brass); font-size: 14px; }
+.sheet { position: fixed; inset: 0; background: var(--sea); overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet h2 { font-size: 18px; margin: 0; }
+.big { font-size: 26px; font-weight: 700; }
+.plus { color: var(--good); } .minus { color: var(--signal); }
+.fact { border-left: 3px solid var(--bone); padding-left: 10px; }
+.fact b { display: block; }
+.go { background: var(--bone); color: #10292f; font-weight: 700; text-align: center; min-height: 52px; border: 0; }
+.note { color: var(--dim); font-size: 13px; }
+</style>
+
+<header><span><span class="lab">Kasse</span> <b id="cash"></b></span><span class="lab" id="clock"></span></header>
+<div class="bar"><i id="prog"></i></div>
+<div id="stage"><canvas id="c" aria-label="Lebendiges Liniennetz"></canvas></div>
+<div id="legend"><span>▲ voll beladen</span><span>△ leer</span><span>■ wartende Fracht (TEU)</span><span id="kai">Rotterdam: 1 Kai</span></div>
+<div id="tip">Deine Schiffe fahren allein. Tippe, wo es rot pulsiert.</div>
+<div class="panel" id="panel" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+const PORTS = { H: ['Hamburg', 92, 36], R: ['Rotterdam', 165, 122], L: ['Lissabon', 56, 345], G: ['Genua', 218, 290], P: ['Piräus', 280, 330] };
+const LINES = [
+  { name: 'Nord', route: ['H', 'R', 'L'], legs: [60, 120], rate: 4, color: '#f29e26' },
+  { name: 'Süd', route: ['R', 'G'], legs: [150], rate: 7, color: '#6fb7c4' },
+  { name: 'Ost', route: ['R', 'P'], legs: [120], rate: 5, color: '#b9a6dd' },
+];
+const SOURCES = [['H', 0, 25], ['R', 0, 20], ['L', 0, 20], ['R', 1, 25], ['G', 1, 25], ['R', 2, 20], ['P', 2, 20]];
+const ROUND = 480, SHIP_COST = 300, BERTH_TIME = 45, TICKS_PER_SEC = 16;
+const EXPECT = { rate: 100, gen: 100 };
+const eur = (n) => (Math.round(n) || 0).toLocaleString('de-DE') + ' €';
+const sign = (n) => (n > 0 ? '+' : '') + eur(n);
+const cls = (n) => (n > 0 ? 'plus' : n < 0 ? 'minus' : '');
+const copy = (o) => JSON.parse(JSON.stringify(o));
+const key = (p, l) => p + l;
+
+function market(round) {
+  let a = (1000 + round * 7919) >>> 0;
+  const r = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return { rate: 90 + Math.floor(r() * 21), gen: 85 + Math.floor(r() * 31) };
+}
+function newShip(l, offset) { return { l, i: 0, dir: 1, state: 'sail', left: 1 + offset, leg: 0, load: 0, since: 0, lastLoad: 100, wake: [] }; }
+function newWorld() {
+  const w = { t: 0, round: 1, ships: [], piles: {}, prio: -1, busy: 0, berths: 1, caps: [100, 100, 100], boost: [100, 100, 100], stats: { rev: 0, cost: 0, delivered: 0, wait: 0 }, loads: [[], [], []] };
+  SOURCES.forEach(([p, l]) => { w.piles[key(p, l)] = l === 1 ? 180 : 60; });
+  [[0, 2, 120], [1, 1, 0], [2, 2, 0]].forEach(([l, n, gap]) => { for (let k = 0; k < n; k++) w.ships.push(newShip(l, k * gap)); });
+  return w;
+}
+const shipsOn = (w, l) => w.ships.filter((s) => s.l === l);
+function legTime(s) { const L = LINES[s.l]; const a = Math.min(s.i, s.next); return L.legs[a]; }
+function depart(w, s) {
+  const L = LINES[s.l], p = L.route[s.i], k = key(p, s.l);
+  const take = Math.min(w.caps[s.l], Math.floor(w.piles[k] || 0));
+  if (w.piles[k] !== undefined) w.piles[k] -= take;
+  s.load = take;
+  s.lastLoad = take;
+  w.loads[s.l].push(take); if (w.loads[s.l].length > 4) w.loads[s.l].shift();
+  if (s.i + s.dir < 0 || s.i + s.dir >= L.route.length) s.dir = -s.dir;
+  s.next = s.i + s.dir;
+  s.state = 'sail';
+  s.leg = legTime(s);
+  s.left = s.leg;
+}
+function arrive(w, s, m) {
+  const L = LINES[s.l];
+  if (s.next !== undefined) s.i = s.next;
+  w.stats.rev += s.load * L.rate * m.rate / 100;
+  w.stats.delivered += s.load;
+  s.load = 0;
+  if (L.route[s.i] === 'R') { s.state = 'wait'; s.since = w.t; } else depart(w, s);
+}
+function tick(w, m, growth) {
+  SOURCES.forEach(([p, l, rate]) => { const k = key(p, l); w.piles[k] = Math.min(400, w.piles[k] + rate * m.gen / 100 * growth / 100 * w.boost[l] / 100 / 60); });
+  w.stats.cost += w.ships.length * SHIP_COST / ROUND;
+  for (const s of w.ships) {
+    if (s.state === 'sail' && --s.left <= 0) arrive(w, s, m);
+    else if (s.state === 'berth' && --s.left <= 0) { w.busy--; depart(w, s); }
+  }
+  const waiting = w.ships.filter((s) => s.state === 'wait');
+  w.stats.wait += waiting.length;
+  waiting.sort((a, b) => (b.l === w.prio) - (a.l === w.prio) || a.since - b.since);
+  while (w.busy < w.berths && waiting.length) {
+    const s = waiting.shift(); s.state = 'berth'; s.left = BERTH_TIME; w.busy++;
+  }
+  w.t++;
+}
+function apply(w, a) {
+  if (a.type === 'prio') { w.prio = a.l; return true; }
+  if (a.type === 'add') { w.ships.push(newShip(a.l, 0)); return true; }
+  const drop = (l) => {
+    const c = shipsOn(w, l); if (c.length < 2) return false;
+    const s = [...c].reverse().find((x) => x.state !== 'berth') || c[c.length - 1];
+    if (s.state === 'berth') w.busy--;
+    w.ships.splice(w.ships.indexOf(s), 1); return true;
+  };
+  if (a.type === 'remove') return drop(a.l);
+  if (a.type === 'move') { if (!drop(a.from)) return false; w.ships.push(newShip(a.l, 0)); return true; }
+  return false;
+}
+const growthOf = (round) => 100 + 15 * (round - 1);
+function runToEnd(start, actions, m) {
+  const w = copy(start), g = growthOf(w.round);
+  for (let t = w.t; t < ROUND; t++) {
+    actions.filter((a) => a.at === w.t).forEach((a) => apply(w, a));
+    tick(w, m, g);
+  }
+  return w.stats;
+}
+const profit = (s) => s.rev - s.cost;
+
+let world = newWorld(), roundStart = copy(world), actions = [], cash = 3000, paused = true, spots = [], cool = {}, active = null, carry = 0, totalActions = 0, heldStau = null, lastInvest = null, intro = 0;
+const mk = () => market(world.round);
+
+function detect() {
+  const out = [], w = world;
+  if (w.t > 400) return out;
+  const waiting = w.ships.filter((s) => s.state === 'wait');
+  if (waiting.length >= 2) heldStau = { until: w.t + 80, n: waiting.length };
+  if (heldStau && heldStau.until > w.t) out.push({ id: 'stau', x: PORTS.R[1] + 26, y: PORTS.R[2] - 26, kind: 'stau', n: heldStau.n });
+  SOURCES.forEach(([p, l]) => { if (w.piles[key(p, l)] >= 200) out.push({ id: 'pile' + p + l, x: PORTS[p][1] + 18, y: PORTS[p][2] + 12, kind: 'pile', p, l, n: Math.floor(w.piles[key(p, l)]) }); });
+  LINES.forEach((L, l) => {
+    const d = w.loads[l];
+    if (shipsOn(w, l).length > 1 && d.length === 4 && d.reduce((a, b) => a + b, 0) / 4 < 40) {
+      const a = PORTS[L.route[0]], b = PORTS[L.route[L.route.length - 1]];
+      out.push({ id: 'leer' + l, x: (a[1] + b[1]) / 2, y: (a[2] + b[2]) / 2, kind: 'leer', l });
+    }
+  });
+  return out.filter((s) => !cool[s.id] || cool[s.id] <= w.t).slice(0, 2);
+}
+function actionLabel(a) {
+  if (a.type === 'invest') return a.label;
+  if (a.type === 'prio') return LINES[a.l].name + ' in Rotterdam zuerst abfertigen';
+  if (a.type === 'add') return 'Ein Schiff mehr auf ' + LINES[a.l].name;
+  if (a.type === 'remove') return 'Ein Schiff weniger auf ' + LINES[a.l].name;
+  return 'Ein Schiff von ' + LINES[a.from].name + ' auf ' + LINES[a.l].name + ' umsetzen';
+}
+function optionsFor(sp) {
+  const w = world, res = [], bigger = (exc) => [0, 1, 2].filter((l) => l !== exc && shipsOn(w, l).length > 1).sort((a, b) => shipsOn(w, b).length - shipsOn(w, a).length)[0];
+  if (sp.kind === 'stau') {
+    const c = [0, 0, 0]; w.ships.filter((s) => s.state === 'wait').forEach((s) => c[s.l]++);
+    const counts = [0, 1, 2].map((l) => (c[l] > 0 ? 100 * c[l] : 0) + shipsOn(w, l).length);
+    const most = counts.indexOf(Math.max(...counts)), best = [1, 2, 0].find((l) => l !== w.prio);
+    if (shipsOn(w, most).length > 1) res.push({ type: 'remove', l: most });
+    res.push({ type: 'prio', l: best });
+    return { title: `Stau in Rotterdam: ${sp.n} Schiffe warten`, why: 'Es gibt nur einen Kai. Wartende Schiffe kosten Geld und bringen nichts.', res };
+  }
+  if (sp.kind === 'pile') {
+    res.push({ type: 'add', l: sp.l });
+    const from = bigger(sp.l);
+    if (from !== undefined) res.push({ type: 'move', from, l: sp.l });
+    if (w.prio !== sp.l) res.push({ type: 'prio', l: sp.l });
+    return { title: `${sp.n} TEU warten in ${PORTS[sp.p][0]}`, why: `Für die Linie ${LINES[sp.l].name} liegt mehr Fracht bereit, als ihre Schiffe abholen.`, res };
+  }
+  res.push({ type: 'remove', l: sp.l });
+  const needy = [0, 1, 2].filter((l) => l !== sp.l).sort((a, b) => pileOf(b) - pileOf(a))[0];
+  res.push({ type: 'move', from: sp.l, l: needy });
+  return { title: `Linie ${LINES[sp.l].name} fährt fast leer`, why: 'Die letzten Abfahrten waren wenig beladen. Jedes Schiff kostet 300 € pro Runde.', res };
+}
+const pileOf = (l) => SOURCES.filter((s) => s[1] === l).reduce((n, [p]) => n + world.piles[key(p, l)], 0);
+function forecast(a) {
+  const base = copy(world), go = { ...a, at: world.t };
+  const span = [{ rate: 90, gen: 85 }, { rate: 110, gen: 115 }].map((m) => profit(runToEnd(base, [go], m)) - profit(runToEnd(base, [], m)));
+  return [Math.min(...span), Math.max(...span)];
+}
+function openSpot(sp) {
+  paused = true; active = sp;
+  const o = optionsFor(sp), panel = document.getElementById('panel');
+  const useful = o.res.filter((a) => a.type !== 'prio' || forecast(a).some((v) => Math.abs(v) >= 1));
+  if (useful.length) o.res = useful;
+  panel.innerHTML = `<h2>${o.title}</h2><div class="why">${o.why}</div>` + o.res.map((a, i) => {
+    const [lo, hi] = forecast(a);
+    return `<button class="act" id="a${i}"><b>${actionLabel(a)}</b><span>Prognose bis Rundenende: ${sign(lo)} bis ${sign(hi)}</span></button>`;
+  }).join('') + `<button id="skip">Nichts ändern</button>`;
+  panel.hidden = false;
+  o.res.forEach((a, i) => { document.getElementById('a' + i).onclick = () => decide(a); });
+  document.getElementById('skip').onclick = () => decide(null);
+}
+function decide(a) {
+  if (a) {
+    const go = { ...a, at: world.t };
+    if (apply(world, go)) { actions.push(go); totalActions++; }
+  }
+  cool[active.id] = world.t + 180;
+  document.getElementById('panel').hidden = true;
+  document.getElementById('tip').textContent = 'Deine Schiffe fahren allein. Tippe, wo es rot pulsiert.';
+  paused = false; active = null;
+}
+function delta(n, more, less) { const v = Math.round(n); return v === 0 ? 'keine Veränderung' : `${Math.abs(v)} ${v > 0 ? more : less}`; }
+function explain(a, withS, without, v) {
+  const teu = withS.delivered - without.delivered, wait = (withS.wait - without.wait) / 60, cost = withS.cost - without.cost;
+  const cargo = Math.round(teu) === 0 ? 'Gleich viel Fracht am Ziel' : delta(teu, 'TEU mehr ans Ziel', 'TEU weniger ans Ziel');
+  if (a.type === 'prio') return `${cargo}. Wartezeit aller Schiffe in Rotterdam: ${wait === 0 ? 'unverändert' : Math.abs(Math.round(wait * 10) / 10) + ' Stunden ' + (wait < 0 ? 'kürzer' : 'länger')}. Vorrang ändert nur die Reihenfolge am Kai, der Stau wird dadurch nicht kleiner.`;
+  if (a.type === 'invest') return `${cargo}. Wartezeit aller Schiffe in Rotterdam: ${Math.round(wait * 10) / 10 === 0 ? 'unverändert' : Math.abs(Math.round(wait * 10) / 10) + ' Stunden ' + (wait < 0 ? 'kürzer' : 'länger')}.`;
+  return `${cargo}. Schiffskosten ${cost === 0 ? 'unverändert' : (cost > 0 ? eur(cost) + ' mehr' : eur(-cost) + ' gespart')}.`;
+}
+let offers = [], totalInvest = 0;
+function invest(w, o) { if (o.kind === 'kai') w.berths++; if (o.kind === 'big') w.caps[o.l] += 50; if (o.kind === 'kunden') w.boost[o.l] += 25; }
+function undoInvest(start, o) { const w = copy(start); if (o.kind === 'kai') w.berths--; if (o.kind === 'big') w.caps[o.l] -= 50; if (o.kind === 'kunden') w.boost[o.l] -= 25; return w; }
+function preview() { const w = copy(world); w.round++; w.t = 0; w.stats = { rev: 0, cost: 0, delivered: 0, wait: 0 }; return w; }
+function buildOffers() {
+  const w = world, biggest = [0, 1, 2].sort((a, b) => pileOf(b) - pileOf(a))[0];
+  const emptiest = [0, 1, 2].sort((a, b) => avg(w.loads[a]) - avg(w.loads[b]))[0];
+  const kai = 4000 * w.berths;
+  return [
+    { type: 'invest', kind: 'kai', label: w.berths === 1 ? 'Zweiter Kai in Rotterdam' : 'Weiterer Kai in Rotterdam', price: kai },
+    { type: 'invest', kind: 'big', l: biggest, label: 'Größere Schiffe auf ' + LINES[biggest].name, price: 2500 },
+    { type: 'invest', kind: 'kunden', l: emptiest, label: 'Neue Kunden für ' + LINES[emptiest].name, price: 1500 },
+  ];
+}
+const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+function offerSpan(o) {
+  const start = preview();
+  const span = [{ rate: 90, gen: 85 }, { rate: 110, gen: 115 }].map((m) => { const w = copy(start); invest(w, o); return profit(runToEnd(w, [], m)) - profit(runToEnd(start, [], m)); });
+  return [Math.min(...span), Math.max(...span)];
+}
+function investHtml() {
+  offers = buildOffers();
+  const hint = { kai: 'Mehr Schiffe gleichzeitig abfertigen.', big: 'Jedes Schiff trägt 50 TEU mehr.', kunden: 'Ein Viertel mehr Fracht für diese Linie.' };
+  return '<h2>Gewinn investieren</h2><div class="note">Eine Investition pro Runde. Kasse: ' + eur(cash) + '</div>' + offers.map((o, i) => {
+    const [lo, hi] = offerSpan(o);
+    return `<button class="act" id="inv${i}" ${o.price > cash ? 'disabled' : ''}><b>${o.label} · ${eur(o.price)}</b>${hint[o.kind]}<br><span>Prognose pro Runde: ${sign(lo)} bis ${sign(hi)}</span></button>`;
+  }).join('');
+}
+function endRound() {
+  paused = true;
+  const m = mk(), actual = copy(world.stats);
+  const rows = actions.map((a) => {
+    const without = runToEnd(roundStart, actions.filter((x) => x !== a), m);
+    const v = profit(actual) - profit(without);
+    return { a, v, text: explain(a, actual, without, v) };
+  });
+  if (lastInvest) {
+    const without = runToEnd(undoInvest(roundStart, lastInvest), actions, m);
+    const v = profit(actual) - profit(without);
+    rows.unshift({ a: lastInvest, v, text: explain(lastInvest, actual, without, v) });
+    lastInvest = null;
+  }
+  const p = profit(actual);
+  cash += p;
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `<h2>Runde ${world.round} ist vorbei</h2>
+    <div><span class="lab">Ergebnis dieser 8 Stunden</span><div class="big ${cls(p)}">${sign(p)}</div>
+    <div class="note">Frachterlös ${eur(actual.rev)}, Schiffe ${eur(actual.cost)}, ausgeliefert ${Math.round(actual.delivered)} TEU</div></div>
+    ${rows.length ? rows.map((r) => `<div class="fact"><b>${actionLabel(r.a)}: <span class="${cls(r.v)}">${sign(r.v)}</span></b>${r.text}</div>`).join('') : '<div class="note">Du hast in dieser Runde nichts geändert.</div>'}
+    <div class="note">Jede Zahl vergleicht diese Runde mit derselben Runde ohne deine Maßnahme.</div>
+    ${investHtml(p)}
+    <button class="go" id="next">Nicht investieren, weiter</button>`;
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+  window.__last = { rows: rows.map((r) => ({ label: actionLabel(r.a), v: Math.round(r.v), text: r.text })), profit: Math.round(p), delivered: Math.round(actual.delivered) };
+  document.getElementById('next').onclick = nextRound;
+  offers.forEach((o, i) => { document.getElementById('inv' + i).onclick = () => { cash -= o.price; invest(world, o); lastInvest = o; totalInvest++; nextRound(); }; });
+}
+function nextRound() {
+  world.round++; world.t = 0; world.stats = { rev: 0, cost: 0, delivered: 0, wait: 0 };
+  roundStart = copy(world); actions = []; cool = {}; heldStau = null;
+  document.getElementById('sheet').hidden = true;
+  paused = false;
+}
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let scale = 1, ox = 0, oy = 0;
+function resize() {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  cv.width = r.width * d; cv.height = r.height * d;
+  scale = Math.min(r.width / 370, r.height / 400); ox = (r.width - 370 * scale) / 2 + 5 * scale; oy = (r.height - 400 * scale) / 2 + 10 * scale;
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+const X = (x) => ox + x * scale, Y = (y) => oy + y * scale;
+function shipPos(s) {
+  const L = LINES[s.l], at = PORTS[L.route[s.i]];
+  if (s.state !== 'sail' || s.next === undefined) return [at[1], at[2], 0];
+  const to = PORTS[L.route[s.next]], f = 1 - s.left / s.leg;
+  return [at[1] + (to[1] - at[1]) * f, at[2] + (to[2] - at[2]) * f, Math.atan2(to[2] - at[2], to[1] - at[1])];
+}
+function draw(now) {
+  const r = cv.getBoundingClientRect();
+  ctx.clearRect(0, 0, r.width, r.height);
+  LINES.forEach((L) => {
+    ctx.beginPath(); L.route.forEach((p, i) => { const q = PORTS[p]; i ? ctx.lineTo(X(q[1]), Y(q[2])) : ctx.moveTo(X(q[1]), Y(q[2])); });
+    ctx.strokeStyle = L.color; ctx.globalAlpha = .4; ctx.lineWidth = 3 * scale; ctx.stroke(); ctx.globalAlpha = 1;
+  });
+  SOURCES.forEach(([p, l], idx) => {
+    const q = PORTS[p], v = Math.floor(world.piles[key(p, l)]), n = Math.min(6, Math.ceil(v / 50)), row = p === 'R' ? l : 0;
+    const bx = q[1] + 16, by = q[2] - 10 + row * 12 + (p === 'R' ? -6 : 0);
+    ctx.fillStyle = LINES[l].color;
+    for (let i = 0; i < n; i++) ctx.fillRect(X(bx + i * 9.5), Y(by), 8 * scale, 8 * scale);
+    ctx.font = `bold ${11 * scale}px system-ui, sans-serif`; ctx.textAlign = 'left';
+    ctx.fillText(String(v), X(bx + n * 9.5 + 2), Y(by + 8));
+  });
+  Object.values(PORTS).forEach(([name, x, y]) => {
+    ctx.beginPath(); ctx.arc(X(x), Y(y), (name === 'Rotterdam' ? 13 : 8) * scale, 0, Math.PI * 2);
+    ctx.fillStyle = '#10292f'; ctx.fill(); ctx.strokeStyle = '#ece7d8'; ctx.lineWidth = 2 * scale; ctx.stroke();
+    ctx.fillStyle = '#ece7d8'; ctx.font = `${12 * scale}px system-ui, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(name, X(x), Y(y + (name === 'Rotterdam' ? 28 : 22)));
+  });
+  let queueIndex = 0;
+  world.ships.forEach((s) => {
+    let [x, y, ang] = shipPos(s);
+    if (s.state === 'wait') { x = PORTS.R[1] - 24 - queueIndex * 14; y = PORTS.R[2] - 22; ang = 0; queueIndex++; }
+    if (s.state === 'berth') { x = PORTS.R[1]; y = PORTS.R[2]; }
+    ctx.save(); ctx.translate(X(x), Y(y)); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(10 * scale, 0); ctx.lineTo(-7 * scale, 6 * scale); ctx.lineTo(-7 * scale, -6 * scale); ctx.closePath();
+    ctx.fillStyle = LINES[s.l].color; ctx.strokeStyle = LINES[s.l].color; ctx.lineWidth = 2 * scale;
+    if (s.state === 'sail' ? s.load > 30 : s.lastLoad > 30) ctx.fill(); else { ctx.fillStyle = '#10292f'; ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+  });
+  spots.forEach((sp) => {
+    const pulse = 14 + 6 * Math.sin(now / 180);
+    ctx.beginPath(); ctx.arc(X(sp.x), Y(sp.y), pulse * scale, 0, Math.PI * 2);
+    ctx.strokeStyle = '#e4482b'; ctx.lineWidth = 3 * scale; ctx.stroke();
+    ctx.fillStyle = '#e4482b'; ctx.font = `bold ${15 * scale}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('!', X(sp.x), Y(sp.y + 5));
+  });
+  if (intro >= 0) {
+    const s = STEPS[intro], pulse = 28 + 5 * Math.sin(now / 220);
+    ctx.beginPath(); ctx.arc(X(s.x), Y(s.y), pulse * scale, 0, Math.PI * 2);
+    ctx.strokeStyle = intro === 2 ? '#e4482b' : '#ece7d8'; ctx.lineWidth = 3 * scale; ctx.stroke();
+  }
+}
+const STEPS = [
+  { x: 92, y: 36, text: 'Das sind deine Schiffe. Sie fahren allein zwischen den Häfen. Gefüllte Dreiecke sind beladen, hohle sind leer.' },
+  { x: 250, y: 288, text: 'Die Quadrate und Zahlen sind wartende Fracht in TEU. Schiffe holen sie ab und bringen dir so Geld.' },
+  { x: 191, y: 96, text: 'Wenn es hier rot pulsiert, läuft etwas schief. Tippe darauf und wähle eine Maßnahme.' },
+];
+function showIntro() {
+  const panel = document.getElementById('panel'), s = STEPS[intro];
+  panel.innerHTML = `<div class="why" style="color:var(--bone);font-size:16px">${s.text}</div><button class="go" id="introNext">${intro < STEPS.length - 1 ? 'Weiter' : 'Los geht\'s'}</button>`;
+  panel.hidden = false;
+  document.getElementById('introNext').onclick = () => {
+    intro++;
+    if (intro < STEPS.length) showIntro(); else { intro = -1; panel.hidden = true; paused = false; }
+  };
+}
+function hud() {
+  document.getElementById('kai').textContent = 'Rotterdam: ' + world.berths + ' Kai' + (world.berths > 1 ? 's' : '');
+  document.getElementById('cash').textContent = eur(cash + profit(world.stats));
+  document.getElementById('clock').textContent = `Runde ${world.round} · Stunde ${Math.min(8, Math.floor(world.t / 60) + 1)} von 8`;
+  document.getElementById('prog').style.width = (world.t / ROUND * 100) + '%';
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now;
+  if (!paused) {
+    carry += dt / 1000 * TICKS_PER_SEC;
+    while (carry >= 1 && !paused) { carry -= 1; tick(world, mk(), growthOf(world.round)); if (world.t >= ROUND) endRound(); }
+    spots = paused ? [] : detect();
+  }
+  hud(); draw(now);
+  requestAnimationFrame(frame);
+}
+cv.addEventListener('click', (e) => {
+  if (paused) return;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - ox) / scale, y = (e.clientY - r.top - oy) / scale;
+  let best = null, bestD = 42;
+  spots.forEach((sp) => { const d = Math.hypot(sp.x - x, sp.y - y); if (d < bestD) { bestD = d; best = sp; } });
+  if (best) openSpot(best);
+});
+window.addEventListener('resize', resize);
+resize();
+showIntro();
+requestAnimationFrame(frame);
+window.__lw = { get cash() { return cash; }, get world() { return world; }, get spots() { return spots; }, get actions() { return actions; }, tick, market, growthOf, detect, openSpot, decide, endRound, optionsFor, forecast, apply, newWorld, profit };
+</script>

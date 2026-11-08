@@ -1,0 +1,241 @@
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: Ist das Stimmen von Linien mit Prognose und Nachweis befriedigend und verstaendlich? -->
+<!-- Date: 2026-11-08 -->
+<meta charset="utf-8">
+<title>Linienwerk Kernschleife</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one thumb-reachable column, network picture on top, controls below, proof sheet over them. */
+:root {
+  color-scheme: dark;
+  --sea: #10292f; --land: #18383f; --bone: #ece7d8; --dim: #93aaad;
+  --house: #f29e26; --brass: #cdb06a; --signal: #e4482b; --line: #2c4c53; --good: #7fcf9b;
+  --body: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.pair span:last-child { white-space: nowrap; }
+html, body { height: 100%; }
+body {
+  background: var(--sea); color: var(--bone); font-family: var(--body); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px 16px; display: flex; flex-direction: column; gap: 10px; min-height: 100%;
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+header { display: flex; justify-content: space-between; align-items: baseline; }
+header b { font-size: 20px; }
+.lab { color: var(--dim); font-size: 12px; letter-spacing: .03em; }
+svg { width: 100%; height: auto; display: block; background: var(--land); border-radius: 6px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 6px; min-height: 44px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--bone); outline-offset: 1px; }
+button:disabled { opacity: .35; }
+.tabs button[aria-pressed="true"] { background: var(--house); color: #10292f; border-color: var(--house); font-weight: 700; }
+.row { display: grid; grid-template-columns: 1fr 48px 62px 48px; align-items: center; gap: 6px; }
+.row output { text-align: center; font-size: 18px; font-weight: 700; }
+.row.changed output { color: var(--house); }
+.controls { display: grid; gap: 6px; }
+.hint { color: var(--signal); font-size: 13px; min-height: 18px; }
+.prog { border: 1px dashed var(--brass); border-radius: 6px; padding: 8px 10px; display: grid; gap: 3px; }
+.prog .big { color: var(--brass); font-size: 20px; font-weight: 700; }
+.pair { display: flex; justify-content: space-between; gap: 8px; }
+.go { background: var(--bone); color: #10292f; font-weight: 700; font-size: 17px; min-height: 52px; border: 0; }
+.sheet { position: fixed; inset: 0; background: var(--sea); overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.sheet h2 { font-size: 18px; margin: 0; }
+.proof { border: 1px solid var(--bone); border-radius: 6px; padding: 8px 10px; display: grid; gap: 6px; }
+.proof .pair.total { border-top: 1px solid var(--bone); padding-top: 6px; font-weight: 700; font-size: 18px; }
+.plus { color: var(--good); } .minus { color: var(--signal); }
+.sheet .pair span:first-child { min-width: 0; }
+.note { color: var(--dim); font-size: 13px; }
+</style>
+
+<header><span><span class="lab">Kasse</span> <b id="cash"></b></span><span class="lab" id="round"></span></header>
+<svg id="net" viewBox="0 0 360 150" role="img" aria-label="Liniennetz mit Engpass Rotterdam"></svg>
+<div class="tabs" id="tabs"></div>
+<div class="lab" id="route"></div>
+<div class="controls" id="controls"></div>
+<div class="hint" id="hint"></div>
+<section class="prog" aria-live="polite">
+  <div class="pair"><span class="lab">Prognose nächste 8 Stunden</span><span class="lab" id="delta"></span></div>
+  <div class="big" id="pspan"></div>
+  <div class="pair note"><span>Fest: Kosten</span><span id="pfix"></span></div>
+  <div class="pair note"><span>Markt: Erlös</span><span id="prev"></span></div>
+</section>
+<button class="go" id="go">8 Stunden vorspulen</button>
+<div class="sheet" id="sheet" hidden></div>
+
+<script>
+const LINES = [
+  { name: 'Nord', route: 'Hamburg – Rotterdam – Lissabon', turn: 8, rate: 4, demand: 300, color: '#f29e26', path: 'M70 30 Q120 30 150 62 Q90 110 52 130' },
+  { name: 'Süd', route: 'Rotterdam – Genua', turn: 16, rate: 7, demand: 260, color: '#6fb7c4', path: 'M150 62 Q205 75 232 118' },
+  { name: 'Ost', route: 'Rotterdam – Piräus', turn: 8, rate: 5, demand: 180, color: '#b9a6dd', path: 'M150 62 Q250 40 320 112' },
+];
+const PORTS = [['Hamburg', 70, 30], ['Lissabon', 52, 130], ['Genua', 232, 118], ['Piräus', 320, 112]];
+const SLOTS = 6, HOURS = 8, SHIP_COST = 150, DEP_COST = 120, CAP = 100;
+const MID = { rate: 100, dem: [100, 100, 100] };
+const LOW = { rate: 90, dem: [85, 85, 85] };
+const HIGH = { rate: 110, dem: [115, 115, 115] };
+const PARAMS = { dep: ['Abfahrten pro 8 h', 1, 6], prio: ['Vorrang in Rotterdam', 1, 3], fleet: ['Schiffe', 1, 8] };
+const PRIO = ['', 'niedrig', 'mittel', 'hoch'];
+
+const clone = (s) => s.map((l) => ({ ...l }));
+const eur = (n) => n.toLocaleString('de-DE') + ' €';
+const sign = (n) => (n > 0 ? '+' : '') + eur(n);
+const cls = (n) => (n > 0 ? 'plus' : n < 0 ? 'minus' : '');
+
+function rngFor(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function market(round) {
+  const r = rngFor(1000 + round * 7919);
+  const rate = 90 + Math.floor(r() * 21);
+  const dem = [0, 1, 2].map(() => 85 + Math.floor(r() * 31));
+  const closed = r() < 0.3 ? 1 + Math.floor(r() * 2) : 0;
+  return { rate, dem, closed };
+}
+const demandAt = (l, round) => Math.floor(LINES[l].demand * (100 + 8 * (round - 1)) / 100);
+const planned = (s, l) => Math.min(s[l].dep, Math.floor(s[l].fleet * HOURS / LINES[l].turn));
+
+function simulate(s, round, m, slots) {
+  const order = [0, 1, 2].sort((a, b) => s[b].prio - s[a].prio || a - b);
+  let left = slots, rev = 0, cost = 0;
+  const lines = [];
+  for (const l of order) {
+    const want = planned(s, l);
+    const flown = Math.min(want, left);
+    left -= flown;
+    const cargo = Math.min(flown * CAP, Math.floor(demandAt(l, round) * m.dem[l] / 100));
+    rev += Math.floor(cargo * LINES[l].rate * m.rate / 100);
+    cost += s[l].fleet * SHIP_COST + want * DEP_COST;
+    lines[l] = { want, flown, cargo };
+  }
+  return { profit: rev - cost, rev, cost, lines };
+}
+
+const fresh = [{ dep: 2, prio: 2, fleet: 2 }, { dep: 1, prio: 2, fleet: 2 }, { dep: 2, prio: 2, fleet: 2 }];
+const st = { round: 1, cash: 2000, base: clone(fresh), cur: clone(fresh), order: [], sel: 0, totalEdits: 0 };
+
+function edits() {
+  return st.order.map((k) => {
+    const [l, p] = k.split('.');
+    return { key: k, l: +l, p, from: st.base[l][p], to: st.cur[l][p] };
+  });
+}
+function change(p, by) {
+  const l = st.sel, [, min, max] = PARAMS[p], v = st.cur[l][p] + by;
+  if (v < min || v > max) return;
+  st.cur[l][p] = v;
+  const key = l + '.' + p;
+  if (v === st.base[l][p]) st.order = st.order.filter((k) => k !== key);
+  else if (!st.order.includes(key)) st.order.push(key);
+  render();
+}
+const fmt = (p, v) => (p === 'prio' ? PRIO[v] : v);
+
+function drawNet() {
+  const total = [0, 1, 2].reduce((n, l) => n + planned(st.cur, l), 0);
+  const over = total > SLOTS;
+  let h = '';
+  LINES.forEach((L, l) => {
+    const w = 1.5 + planned(st.cur, l) * 1.2;
+    h += `<path d="${L.path}" fill="none" stroke="${L.color}" stroke-width="${w}" stroke-linecap="round" opacity="${l === st.sel ? 1 : .55}"/>`;
+  });
+  PORTS.forEach(([n, x, y]) => {
+    h += `<circle cx="${x}" cy="${y}" r="7" fill="#10292f" stroke="#ece7d8" stroke-width="2"/><text x="${x}" y="${y + 19}" text-anchor="middle" font-size="11" fill="#ece7d8">${n}</text>`;
+  });
+  const frac = Math.min(1, total / SLOTS), C = 2 * Math.PI * 13;
+  h += `<circle cx="150" cy="62" r="13" fill="#10292f" stroke="#2c4c53" stroke-width="4"/>`;
+  h += `<circle cx="150" cy="62" r="13" fill="none" stroke="${over ? '#e4482b' : '#ece7d8'}" stroke-width="4" stroke-dasharray="${C * frac} ${C}" transform="rotate(-90 150 62)"/>`;
+  h += `<text x="150" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#ece7d8">${total}/${SLOTS}</text><text x="150" y="92" text-anchor="middle" font-size="11" fill="#ece7d8">Rotterdam</text>`;
+  if (over) h += `<path d="M141 40 L159 40 L150 50 Z" fill="#e4482b"/>`;
+  document.getElementById('net').innerHTML = h;
+}
+
+function render() {
+  const s = st.cur, l = st.sel, r = st.round;
+  document.getElementById('cash').textContent = eur(st.cash);
+  document.getElementById('round').textContent = 'Runde ' + r + ' · Eingriffe ' + (st.totalEdits + st.order.length);
+  drawNet();
+  document.getElementById('tabs').innerHTML = LINES.map((L, i) => `<button id="tab${i}" aria-pressed="${i === l}">${L.name}</button>`).join('');
+  LINES.forEach((_, i) => { document.getElementById('tab' + i).onclick = () => { st.sel = i; render(); }; });
+  document.getElementById('route').textContent = LINES[l].route + ' · Nachfrage etwa ' + demandAt(l, r) + ' TEU';
+  document.getElementById('controls').innerHTML = Object.entries(PARAMS).map(([p, [label, min, max]]) => `
+    <div class="row ${s[l][p] !== st.base[l][p] ? 'changed' : ''}"><span>${label}</span>
+    <button id="${p}-minus" aria-label="${label} verringern" ${s[l][p] <= min ? 'disabled' : ''}>−</button>
+    <output>${fmt(p, s[l][p])}</output>
+    <button id="${p}-plus" aria-label="${label} erhöhen" ${s[l][p] >= max ? 'disabled' : ''}>+</button></div>`).join('');
+  for (const p of Object.keys(PARAMS)) {
+    document.getElementById(p + '-minus').onclick = () => change(p, -1);
+    document.getElementById(p + '-plus').onclick = () => change(p, 1);
+  }
+  const lo = simulate(s, r, LOW, SLOTS), hi = simulate(s, r, HIGH, SLOTS);
+  const mid = simulate(s, r, MID, SLOTS), baseMid = simulate(st.base, r, MID, SLOTS);
+  document.getElementById('pspan').textContent = sign(lo.profit) + ' bis ' + sign(hi.profit);
+  document.getElementById('pfix').textContent = '−' + eur(lo.cost);
+  document.getElementById('prev').textContent = eur(lo.rev) + ' bis ' + eur(hi.rev);
+  const d = mid.profit - baseMid.profit;
+  document.getElementById('delta').textContent = st.order.length ? 'Änderung ' + sign(d) : '';
+  const total = [0, 1, 2].reduce((n, i) => n + planned(s, i), 0), notes = [];
+  if (planned(s, l) < s[l].dep) notes.push(`Flotte schafft nur ${planned(s, l)} Abfahrten.`);
+  if (total > SLOTS) notes.push(`Rotterdam: ${total} Anläufe, ${SLOTS} Plätze.`);
+  document.getElementById('hint').textContent = notes.join(' ');
+}
+
+function advance() {
+  const r = st.round, m = market(r), list = edits();
+  const lo = simulate(st.cur, r, LOW, SLOTS), hi = simulate(st.cur, r, HIGH, SLOTS);
+  const actual = simulate(st.cur, r, m, SLOTS - m.closed);
+  const open = simulate(st.cur, r, m, SLOTS);
+  const curMid = simulate(st.cur, r, MID, SLOTS);
+  const baseMid = simulate(st.base, r, MID, SLOTS);
+  const effects = list.map((e) => {
+    const without = clone(st.cur);
+    without[e.l][e.p] = e.from;
+    return { ...e, value: curMid.profit - simulate(without, r, MID, SLOTS).profit };
+  });
+  const interplay = curMid.profit - baseMid.profit - effects.reduce((n, e) => n + e.value, 0);
+  const marketFx = open.profit - curMid.profit, closedFx = actual.profit - open.profit;
+  const inSpan = actual.profit >= lo.profit && actual.profit <= hi.profit;
+  const rows = effects.map((e) => pair(`${LINES[e.l].name}: ${PARAMS[e.p][0]} ${fmt(e.p, e.from)} → ${fmt(e.p, e.to)}`, e.value)).join('');
+  const lineNotes = LINES.map((L, l) => {
+    const x = actual.lines[l], wait = x.want - x.flown;
+    return `<div class="pair note"><span>${L.name}: ${x.flown} von ${x.want} Abfahrten${wait ? ', ' + wait + ' wartete' + (wait > 1 ? 'n' : '') + ' in Rotterdam' : ''}</span><span>${x.cargo} TEU</span></div>`;
+  }).join('');
+  const sheet = document.getElementById('sheet');
+  sheet.innerHTML = `<h2>Nachweis, Runde ${r}</h2>
+    <div class="proof">
+      <div class="pair"><span>Ohne deine Eingriffe erwartet</span><span>${sign(baseMid.profit)}</span></div>
+      ${rows || '<div class="note">Keine Eingriffe in dieser Runde.</div>'}
+      ${list.length > 1 ? pair('Zusammenspiel der Eingriffe', interplay) : ''}
+      ${pair('Markt gegenüber Erwartung', marketFx)}
+      ${m.closed ? pair(`Sperrung Rotterdam (${m.closed} Plätze weniger)`, closedFx) : ''}
+      <div class="pair total"><span>Ergebnis</span><span class="${cls(actual.profit)}">${sign(actual.profit)}</span></div>
+    </div>
+    <div class="note">Jeder Eingriff zeigt: Ergebnis mit ihm minus Ergebnis ohne ihn, bei erwartetem Markt.</div>
+    <div class="note">Prognose war ${sign(lo.profit)} bis ${sign(hi.profit)}: ${inSpan ? 'getroffen' : 'verfehlt'}${!inSpan && m.closed ? ', wegen der Sperrung' : ''}.</div>
+    ${lineNotes}
+    <button class="go" id="next">Weiter stimmen</button>`;
+  sheet.hidden = false;
+  sheet.scrollTop = 0;
+  st.cash += actual.profit;
+  st.totalEdits += list.length;
+  st.base = clone(st.cur);
+  st.order = [];
+  st.round = r + 1;
+  document.getElementById('next').onclick = () => { sheet.hidden = true; render(); };
+  window.__last = { baseMid: baseMid.profit, effects: effects.map((e) => e.value), interplay, marketFx, closedFx, actual: actual.profit };
+}
+function pair(label, v) {
+  return `<div class="pair"><span>${label}</span><span class="${cls(v)}">${sign(v)}</span></div>`;
+}
+document.getElementById('go').onclick = advance;
+render();
+</script>
