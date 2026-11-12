@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: ""
+last_updated: "2026-11-12"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -65,26 +65,32 @@ last_updated: ""
 # Attribute fields: any key stats that could appear in another GDD
 #   (health, damage, drops, faction, etc.)
 
-entities: []
-
-# Example (remove when first real entry is added):
-#
-# entities:
-#   - name: goblin
-#     status: active              # active | deprecated
-#     source: design/gdd/combat.md
-#     referenced_by:
-#       - design/gdd/combat.md
-#       - design/gdd/inventory.md
-#     health: 40
-#     damage: 8
-#     drops:
-#       - item: goblin_arm        # must match an entry in items section
-#         qty: 1
-#         drop_rate: 0.8          # 0.0–1.0
-#     added: 2026-03-26
-#     revised: ""
-
+entities:
+  - name: kuestenfrachter
+    status: active
+    source: design/gdd/weltdaten.md
+    referenced_by:
+      - design/gdd/weltdaten.md
+      - design/gdd/liniennetz-und-takt.md
+      - design/gdd/fracht-und-nachfrage.md
+    kennung: 1
+    kapazitaet: 120
+    geschwindigkeit: 1200
+    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig."
+    added: 2026-11-08
+    revised: ""
+  - name: hochseefrachter
+    status: active
+    source: design/gdd/weltdaten.md
+    referenced_by:
+      - design/gdd/weltdaten.md
+      - design/gdd/liniennetz-und-takt.md
+    kennung: 2
+    kapazitaet: 300
+    geschwindigkeit: 1800
+    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig."
+    added: 2026-11-08
+    revised: ""
 
 # ─── ITEMS ───────────────────────────────────────────────────────────────────
 # Named collectables, equipment, consumables, crafting materials, currency.
@@ -123,7 +129,71 @@ items: []
 #   output_range[min, max], added
 # Optional: expression (the actual formula), notes
 
-formulas: []
+formulas:
+  - name: reihenfolge_schluessel
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    variables:
+      - t
+      - phase
+      - quelle
+      - nummer
+    output_range: [0, 9223372036854775807]
+    expression: "(t * 2^8 + phase, quelle * 2^32 + nummer)"
+    notes: "Lexikografischer Vergleich. Phase 255 ist für Kommandos reserviert, Kommandos haben Quelle 0 und den Log-Index als Nummer."
+    added: 2026-11-08
+    revised: ""
+  - name: zufall_wert
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+      - design/gdd/fracht-und-nachfrage.md
+    variables:
+      - welt_seed
+      - quelle
+      - ereignisart
+      - index
+    output_range: [0, 4294967295]
+    expression: "fmix32(mix(mix(mix(welt_seed, quelle), ereignisart), index) XOR 12)"
+    notes: "Index steigt streng je Quelle und Ereignisart. Vorgeschlagen ist MurmurHash3, Bitgleichheit in Spike 1 belegt, Verteilung offen."
+    added: 2026-11-08
+    revised: 2026-11-09
+  - name: rund_div
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+      - design/gdd/weltdaten.md
+      - design/gdd/liniennetz-und-takt.md
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/fracht-und-nachfrage.md
+    variables:
+      - p
+      - d
+    output_range: [-9223372036854775807, 9223372036854775807]
+    expression: "trunc(p / d) + vorzeichen(p) * vorzeichen(d) * [2 * |p - trunc(p / d) * d| >= |d|]"
+    notes: "Grundlage von fest_mul und fest_div. Erlaubte Werte von skala sind 1, 100, 1000 und 10000."
+    added: 2026-11-08
+    revised: ""
+  - name: pruefsumme
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    variables:
+      - w_i
+      - P_1
+      - P_2
+      - B_1
+      - B_2
+    output_range: [0, 4611686018427387903]
+    expression: "h1 * 2^31 + h2"
+    notes: "Verwaltungsdaten des Spielstands gehören nicht dazu (Regel 26)."
+    added: 2026-11-08
+    revised: ""
 
 # Example:
 #
@@ -146,7 +216,157 @@ formulas: []
 #       damage_cap in combat.md clamps at 999."
 #     added: 2026-03-26
 #     revised: ""
-
+  - name: distanz_band
+    status: active
+    source: design/gdd/weltdaten.md
+    referenced_by:
+      - design/gdd/weltdaten.md
+    variables:
+      - distanz
+      - sm_je_dp
+      - toleranz_pm
+      - kartenlaenge
+    output_range: [false, true]
+    expression: "(1000 - toleranz_pm) * sm_je_dp * kartenlaenge <= 100000 * distanz <= (1000 + toleranz_pm) * sm_je_dp * kartenlaenge"
+    notes: "Bindet die Distanz an die Länge auf der Karte. Prüfung nur beim Bauen."
+    added: 2026-11-08
+    revised: ""
+  - name: dreiecksregel
+    status: active
+    source: design/gdd/weltdaten.md
+    referenced_by:
+      - design/gdd/weltdaten.md
+    # was: distanz_ac, distanz_ab, distanz_bc before 2026-11-08
+    variables:
+      - distanz
+      - a
+      - b
+      - c
+    output_range: [false, true]
+    expression: "distanz(a, c) <= distanz(a, b) + distanz(b, c)"
+    notes: "Gilt für alle paarweise verschiedenen Häfen, Gleichheit erlaubt. Liniennetz und Takt darf sich darauf verlassen."
+    added: 2026-11-08
+    revised: 2026-11-08
+  - name: t_abfahrt
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    variables:
+      - t_bereit
+      - letzte_abfahrt
+      - takt_s
+    output_range: [0, 8589934591]
+    expression: "t_bereit, wenn letzte_abfahrt = KEINE; sonst max(t_bereit, letzte_abfahrt + takt_s)"
+    notes: "Ergebnis geht an Schiffe und Reisen. Nie kleiner als t_bereit."
+    added: 2026-11-09
+    revised: ""
+  - name: schiffe_bedarf
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+      - design/gdd/schiffe-und-reisen.md
+    variables:
+      - umlauf_s
+      - takt_s
+    # was: [1, 23] before 2026-11-09 (liniennetz-und-takt.md, Zickzack über 4 Häfen ergibt 58)
+    # was: [1, 58] before 2026-11-10 (Nachzug der Werte aus schiffe-und-reisen.md, Zickzack ergibt 29)
+    output_range: [1, 29]
+    expression: "max(1, (umlauf_s + takt_s - 1) / takt_s)"
+    notes: "Planungsgröße für die Anzeige, kein Zustand. umlauf_s nutzt reise_s und halt_s der Bezugsklasse aus Schiffe und Reisen."
+    added: 2026-11-09
+    revised: 2026-11-10
+  - name: reise_s
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/liniennetz-und-takt.md
+    variables:
+      - distanz
+      - geschwindigkeit
+      - zeit_faktor_pm
+    output_range: [720, 1200000]
+    expression: "rund_div(distanz * 360 * zeit_faktor_pm, geschwindigkeit)"
+    notes: "Sekunden je Abschnitt oder Überführung. Im MVP bei zeit_faktor_pm 500: 6500 bis 100500. Liniennetz und Takt rechnet noch ohne Zeitfaktor (Nachzug offen)."
+    added: 2026-11-10
+    revised: ""
+  - name: liegezeit_s
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+    variables:
+      - grund_s
+      - je_teu_s
+      - geloescht_teu
+      - geladen_teu
+    output_range: [600, 83600]
+    expression: "grund_s + je_teu_s * (geloescht_teu + geladen_teu)"
+    notes: "Im MVP 1200 bis 2640 (Küstenfrachter) und 1200 bis 4800 (Hochseefrachter)."
+    added: 2026-11-10
+    revised: ""
+  - name: halt_s
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/liniennetz-und-takt.md
+    variables:
+      - grund_s
+      - je_teu_s
+      - kapazitaet
+      - fuell_plan_pm
+    output_range: [624, 83600]
+    expression: "grund_s + je_teu_s * rund_div(2 * kapazitaet * fuell_plan_pm, 1000)"
+    notes: "Planungswert je Halt für schiffe_bedarf; ersetzt 7200 in Liniennetz und Takt (Nachzug offen). MVP 1920 (Küstenfrachter), 3000 (Hochseefrachter). Bezugsklasse: häufigste zugeteilte Klasse, bei Gleichstand die langsamere, ohne Schiffe Küstenfrachter."
+    added: 2026-11-10
+    revised: ""
+  - name: flotte_grenze
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+    variables:
+      - ereignisse_pro_tag
+      - anteil_schiffe_pm
+      - besitzer_anz
+      - e_schiff_max
+    output_range: [0, 450000]
+    expression: "ereignisse_pro_tag * anteil_schiffe_pm / (1000 * besitzer_anz * e_schiff_max)"
+    notes: "Ganzzahldivision. Ungünstigster MVP-Fall 267; flotte_max startet bei 150. e_schiff_max = (e_etappe * 86400 + etappe_min_s - 1) / etappe_min_s."
+    added: 2026-11-10
+    revised: ""
+  - name: fracht_ereignisse_tag
+    status: active
+    source: design/gdd/fracht-und-nachfrage.md
+    referenced_by:
+      - design/gdd/fracht-und-nachfrage.md
+    variables:
+      - T_i
+    # was: [1, 433] before 2026-11-12 (fracht-und-nachfrage.md, T_min_s 2400 auf 2160)
+    # was: [1, 481] before 2026-11-12 (fracht-und-nachfrage.md, T_min_s 2160 auf 1800)
+    output_range: [1, 577]
+    expression: "Σ_i rund_div(86400, T_i) + 1, über alle Häfen mit aufkommen > 0"
+    notes: "E_fracht: Ereignisse fracht_entsteht und nachfrage_wandel je Spieltag. 130 beim Start, 257 bei doppeltem Aufkommen, höchstens 577 (12 Häfen an T_min_s 1800). Anteil am gemeinsamen Ereignisbudget mit KI, Abrechnung und Ereignissen."
+    added: 2026-11-11
+    revised: 2026-11-12
+  - name: nachfrage_faktor
+    status: active
+    source: design/gdd/fracht-und-nachfrage.md
+    referenced_by:
+      - design/gdd/fracht-und-nachfrage.md
+    variables:
+      - aufkommen
+      - anziehung
+      - faktor_pm
+      - faktor_ende_s
+    output_range: [250, 3000]
+    expression: "auf_eff = rund_div(aufkommen · f, 1000); anz_eff = rund_div(anziehung · f, 1000); f = faktor_pm, wenn jetzt < faktor_ende_s, sonst 1000"
+    notes: "Schnittstelle für Ereignisse (klein): Faktor je Hafen in Promille, auf 250 bis 3000 geklemmt; dauer_s ≤ 0 oder unbekannter Hafen wird abgelehnt."
+    added: 2026-11-11
+    revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
 # Named numerical values referenced across multiple systems.
@@ -156,7 +376,107 @@ formulas: []
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+constants:
+  - name: spielsekunde
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    value: 1
+    unit: reale Sekunde
+    added: 2026-11-08
+    revised: ""
+  - name: ereignisse_je_sekunde_max
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+      - design/gdd/schiffe-und-reisen.md
+    value: 7000
+    unit: Ereignisse je Spielsekunde (vorläufig, Spike)
+    added: 2026-11-08
+    revised: 2026-11-08
+  - name: eingriffe_nachweis_max
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    value: 3
+    unit: Eingriffe je Fenster (vorläufig, Spike)
+    added: 2026-11-08
+    revised: ""
+  - name: besuch_pause_s
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    value: 300
+    unit: Sekunden (vorläufig, Spike)
+    added: 2026-11-08
+    revised: ""
+  - name: fenster_min_s
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+    value: 14400
+    unit: Sekunden (vorläufig, Spike)
+    added: 2026-11-08
+    revised: ""
+  - name: toleranz_pm
+    status: active
+    source: design/gdd/weltdaten.md
+    referenced_by:
+      - design/gdd/weltdaten.md
+    value: 150
+    unit: Promille (vorläufig, Werkzeug-Konstante)
+    added: 2026-11-08
+    revised: ""
+  - name: takt_stufen_s
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    value: [86400, 43200, 28800, 21600]
+    unit: Sekunden je Stufe
+    added: 2026-11-09
+    revised: ""
+  - name: abstaende_fenster
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    value: 6
+    unit: Abstände je Richtung
+    added: 2026-11-09
+    revised: ""
+  - name: lage_schwelle_pm
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    value: 250
+    unit: Promille
+    added: 2026-11-09
+    revised: ""
+  - name: linien_max
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    value: 12
+    unit: aktive Linien je Besitzer
+    added: 2026-11-09
+    revised: ""
+  - name: haefen_je_linie_max
+    status: active
+    source: design/gdd/liniennetz-und-takt.md
+    referenced_by:
+      - design/gdd/liniennetz-und-takt.md
+    value: 4
+    unit: Häfen je Linie
+    added: 2026-11-09
+    revised: ""
 
 # Example:
 #
@@ -183,3 +503,49 @@ constants: []
 #     unit: slots
 #     added: 2026-03-26
 #     revised: ""
+  - name: e_etappe
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/liniennetz-und-takt.md
+    value: 3
+    unit: Ereignisse je Etappe (ankunft, liegezeit_ende, abfahrt)
+    added: 2026-11-10
+    revised: ""
+  - name: zeit_faktor_pm
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+    value: 500
+    unit: Promille, Spielzeit gegen reale Fahrzeit (Entscheidung des Nutzers)
+    added: 2026-11-10
+    revised: ""
+  - name: deckel_teu
+    status: active
+    source: design/gdd/fracht-und-nachfrage.md
+    referenced_by:
+      - design/gdd/fracht-und-nachfrage.md
+    value: 600
+    unit: TEU je gerichtetem Hafenpaar (begrenzt nur die Entstehung)
+    added: 2026-11-11
+    revised: ""
+  - name: teu_je_punkt
+    status: active
+    source: design/gdd/fracht-und-nachfrage.md
+    referenced_by:
+      - design/gdd/fracht-und-nachfrage.md
+    value: 120
+    unit: TEU je Frachtpunkt (Stellschraube der Karte, gleich kapazitaet des kuestenfrachter)
+    added: 2026-11-11
+    revised: ""
+  - name: anziehung_summe
+    status: active
+    source: design/gdd/fracht-und-nachfrage.md
+    referenced_by:
+      - design/gdd/fracht-und-nachfrage.md
+    value: 1000
+    unit: Summe der Anziehung aller Häfen (bleibt beim Wandern gleich)
+    added: 2026-11-11
+    revised: ""

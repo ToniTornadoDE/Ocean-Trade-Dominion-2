@@ -3,7 +3,7 @@
 *Created: 2026-11-08*
 *Status: Draft (nach drei Konzept-Prototypen, Urteil PROCEED; siehe `prototypes/index.md`)*
 
-**Stand der Prüfungen:** CD-PILLARS: CONCERNS, durch vier Entscheidungen des Nutzers geschärft, danach nicht erneut geprüft. AD-CONCEPT-VISUAL: CONCEPTS. TD-FEASIBILITY: CONCERNS (Web-App, MVP-Ziel). PR-SCOPE: REALISTIC, nur mit dem MVP-Deckel unten.
+**Stand der Prüfungen:** CD-PILLARS: CONCERNS, durch vier Entscheidungen des Nutzers geschärft, danach nicht erneut geprüft. AD-CONCEPT-VISUAL: CONCEPTS. TD-FEASIBILITY: CONCERNS (Web-App, MVP-Ziel). PR-SCOPE: REALISTIC, nur mit dem MVP-Deckel unten (geprüft vor der Änderung des Deckels).
 
 ---
 
@@ -23,7 +23,7 @@
 | **Player Count** | MVP: Einzelspieler gegen KI-Reederei. Vision: gemeinsame Welt mit Menschen und KI, nur indirekt über den Markt |
 | **Session Length** | 2 bis 4 Besuche täglich, je 3 bis 10 Minuten |
 | **Monetization** | Free-to-play ohne Druck (Kosmetik oder Unterstützer-Abo), erst nach dem MVP. Details offen |
-| **Estimated Scope** | Large (2,5–4,5 Jahre für die Vollvision, solo, höchstens 10 Stunden pro Woche). Erstes Ziel ist nur das MVP: erwartet etwa 7,5 Monate, Deckel 9 Monate oder 300 Stunden |
+| **Estimated Scope** | Large (2,5–4,5 Jahre für die Vollvision, solo, höchstens 10 Stunden pro Woche). Erstes Ziel ist nur das MVP: erwartet etwa 7,5 Monate Bau, Deckel 300 Stunden Bau, höchstens 90 Stunden Design, Stopp am 31. Oktober 2027 |
 | **Comparable Titles** | Mini Metro, Factorio, Shipping Manager |
 
 ---
@@ -55,7 +55,7 @@ Bewusst verworfene Alternativen aus dem Konzeptvergleich: *Frachtkontor* (Auftr�
 | **Narrative** (drama, story arc) | 6 | Automatische Chronik aus Spieldaten, keine geschriebene Handlung |
 | **Challenge** (obstacle course, mastery) | 2 | Engpässe durch Wachstum und wandernde Nachfrage |
 | **Fellowship** (social connection) | 8 | Vision: gemeinsame Welt, nur indirekt |
-| **Discovery** (exploration, secrets) | 5 | Systeme durchschauen, neue Ozeane erschließen |
+| **Discovery** (exploration, secrets) | 5 | Systeme durchschauen, neue Regionen erschließen |
 | **Expression** (self-expression, creativity) | 3 | Gleichwertige Netzstile, Hausfarbe, Flagge |
 | **Submission** (relaxation, comfort zone) | 1 | Selbstlaufendes Netz, kurze ruhige Besuche, nie Bestrafung |
 
@@ -88,7 +88,7 @@ Bewusst verworfene Alternativen aus dem Konzeptvergleich: *Frachtkontor* (Auftr�
 
 ### Player Type Appeal (Bartle Taxonomy)
 
-- [x] **Achievers** (goal completion, collection, progression) — How: Netz vervollständigen, Ozeane erschließen, Auslastung steigern. Primär; Quantic Foundry: Strategy (Planen, Vervollständigen).
+- [x] **Achievers** (goal completion, collection, progression) — How: Netz vervollständigen, Regionen erschließen, Auslastung steigern. Primär; Quantic Foundry: Strategy (Planen, Vervollständigen).
 - [x] **Explorers** (discovery, understanding systems, finding secrets) — How: Systeme durchschauen, Netzstile erkunden. Sekundär.
 - [ ] **Socializers** (relationships, cooperation, community) — How: nicht bedient.
 - [x] **Killers/Competitors** (domination, PvP, leaderboards) — How: nur indirekt, über Marktvergleich in der Vision. Sekundär.
@@ -122,7 +122,7 @@ Abweichend von dieser Vorlage gibt es keine langen Sitzungen: 2 bis 4 Besuche t�
 
 ### Long-Term Progression
 
-Ein Frachter, eine Linie, ein Ozean, ein Weltnetz. Größere Schiffsklassen, Hafenausbau, neue Ozeane. Langfristiges Ziel sind das runde Weltnetz und die eigene Chronik. Ob es ein Ende gibt, ist offen.
+Ein Frachter, eine Linie, eine Region, ein Weltnetz. Größere Schiffsklassen, Hafenausbau, neue Regionen. Langfristiges Ziel sind das runde Weltnetz und die eigene Chronik. Ob es ein Ende gibt, ist offen.
 
 ### Retention Hooks
 
@@ -191,7 +191,7 @@ Netz und Geschichte sind unverkennbar deine; die Chronik entsteht aus deinen eig
 **Farbphilosophie**
 
 - Drei Druckfarben, überall dieselben: Petrol, Knochenweiß, Hausfarbe.
-- Hausfarbe: genau eine je Spieler, einzige satte Fläche der Karte, auf Routen und Rümpfen. Unverwechselbarkeit kommt zusätzlich aus Flaggenmuster und Emblem.
+- Hausfarbe: genau eine je Spieler, einzige satte Fläche der Karte, auf Routen. Schiffsrümpfe sind Knochenweiß, damit Abstand und Stau lesbar bleiben (geändert nach Mockup zu `/art-bible`). Unverwechselbarkeit kommt zusätzlich aus Flaggenmuster und Emblem.
 - Nur auf der Karte: Messing gestrichelt für Prognose, Knochenweiß durchgezogen für Nachweis.
 - Zinnober: nur als kleine Marke mit Kerbe am Engpass, nie als Fläche, nie auf Plakaten.
 - Hausfarben-Palette: kuratiert, ohne Zinnober-Band, auf Petrol und neben Knochenweiß geprüft.
@@ -201,7 +201,7 @@ Netz und Geschichte sind unverkennbar deine; die Chronik entsteht aus deinen eig
 - Bewegung darf den Zustand zeigen und trägt laut Prototyp das Spielgefühl. Das Standbild muss denselben Zustand lesbar halten, als gleichmäßiger Schiffsabstand mit Stundenmarken. (Geändert nach Prototyp: Die frühere Regel „Animation ist nur Atmosphäre“ entfällt; Abstimmung in `/art-bible`.)
 - Zustand nie nur über Farbe, nie nur über Bewegung.
 - Schiffe: Draufsicht und Profil je Schiffsklasse als Vektorvorlage (Nutzerentscheidung; das Profil wird erst für Plakate gebraucht).
-- Die schematische Karte wird für das Hochformat gebaut. Abgrenzung zum Netzplan-Look: dunkler Grund, weiche Bögen, kein 45-Grad-Raster, erkennbar vereinfachte Küsten. *Test: Erkennt man ohne Beschriftung einen Ozean?*
+- Die schematische Karte wird für das Hochformat gebaut. Abgrenzung zum Netzplan-Look: dunkler Grund, weiche Bögen, kein 45-Grad-Raster, erkennbar vereinfachte Küsten. *Test: Erkennt man ohne Beschriftung die Weltkarte?*
 - Das MVP legt Vektorvorlagen mit Farbmaske, die Hausfarbe als einen zentralen Wert und die geprüfte Palette bereits richtig an.
 
 **Größtes Risiko:** Das MVP enthält keine Plakate, also fallen Formentscheidungen ohne sie. Braucht ein Plakat später eine neue Zeichnung, fallen die Bildwelten auseinander. Taktwerk wirkt zudem kühl; die Wärme muss aus Hausfarbe und Chronik kommen.
@@ -242,13 +242,13 @@ Netz und Geschichte sind unverkennbar deine; die Chronik entsteht aus deinen eig
 
 | Consideration | Assessment |
 | ---- | ---- |
-| **Recommended Engine** | Godot 4.7.2 mit GDScript, Web-Export (vom Nutzer gewählt). Kurztest am 2026-11-08 auf iPhone mit iOS 18.7 im Safari-Tab bestanden, siehe `prototypes/netz-web-spike-2026-11-08/SPIKE-NOTE.md`. Android, Home-Screen-App und Spielstand über 8 Tage sind ungeprüft. Der Web-Build braucht HTTPS. TypeScript bleibt Rückweg, hätte in der Vorlage aber keine Specialist-Agents und keine Engine-Referenz |
+| **Recommended Engine** | Godot 4.7.2 mit GDScript, Web-Export (vom Nutzer gewählt). Kurztest am 2026-11-08 auf einem iPhone im Safari-Tab bestanden (die Angabe iOS 18.7 stammt aus dem eingefrorenen User-Agent und ist nicht verlässlich), siehe `prototypes/netz-web-spike-2026-11-08/SPIKE-NOTE.md`. Die Home-Screen-App lief am 2026-11-09 auf dem iPhone 18 Pro; Android und Spielstand über 8 Tage sind ungeprüft. Der Web-Build braucht HTTPS. TypeScript bleibt Rückweg, hätte in der Vorlage aber keine Specialist-Agents und keine Engine-Referenz |
 | **Key Technical Challenges** | Deterministische Simulation über reale Stunden, Zuordnung des Nachweises, Web-Speicher, einhändige Netzbedienung |
 | **Art Style** | 2D-Vektor, Taktwerk mit Plakatmomenten |
 | **Art Pipeline Complexity** | Low: Karte prozedural, Vektorvorlagen mit Farbmasken |
 | **Audio Needs** | Minimal, Details offen |
 | **Networking** | MVP: keins, statisches Hosting. Öffentliche Monetarisierung braucht einen dünnen, nicht-autoritativen Dienst (Webhook, Berechtigung, eventuell Push und Cloud-Save). Vision: autoritativer Simulationsserver |
-| **Content Volume** | MVP: 1 Ozean, 8 Häfen, 2 Schiffsklassen. Stufe 1: 3 Ozeane, 25 Häfen, 4 Schiffsklassen, 3 KI-Reedereien |
+| **Content Volume** | MVP: 1 Weltkarte, 12 Häfen in 6 Regionen, 2 Schiffsklassen. Stufe 1: dieselbe Weltkarte, 25 Häfen, 4 Schiffsklassen, 3 KI-Reedereien |
 | **Procedural Systems** | Kartendarstellung, Routen, Taktringe, Chronik aus Vorlagen |
 
 **Welt:** reale Hafennamen auf schematischer Karte, Distanzen frei gesetzt, fiktive Firmen. Kein Seewege-Graph. Marken und Hafenbehörden-Logos meiden. Abweichende Namen (Genua/Genoa) brauchen beide Sprachfassungen.
@@ -268,7 +268,7 @@ Netz und Geschichte sind unverkennbar deine; die Chronik entsteht aus deinen eig
 9. Rückfallregeln und Stabilisierung sind Teil der Simulation, nicht der UI.
 10. Save- und Zustandsschema ab Tag 1 versioniert, Migration beim Laden Pflicht, portabler Speicherblock für Export und Import.
 
-Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prognose unter 100 ms, Catch-up für 48 Stunden unter 2 Sekunden.
+Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms bis zur ersten Anzeige, Catch-up für 48 Stunden unter 2 Sekunden reine Rechenzeit. Risiko: Die Leistung auf schwächeren Geräten ist nicht gemessen.
 
 ---
 
@@ -289,7 +289,7 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 - **HIGH — Zuordnung (R4):** „Ergebnis je Eingriff“ ist vor dem Code zu definieren, zum Beispiel als Differenz zum Kontrollverlauf ohne den Eingriff bei gleichem Seed; der Rest wird offen als „Zusammenspiel/Markt“ ausgewiesen. Prognose-Kalibrierung messen.
 - **HIGH — Kapazität:** 10 Stunden pro Woche. TD-Schätzung, nicht belegt: Die Spikes für Bedienung, Simulation und Zuordnung allein brauchen 5 bis 7 Wochen.
 - **MITTEL — Bedienung (R1):** Netz in Stufe-1-Dichte einhändig, ohne Pinch, im Browser. Wird im Geräte-Prototyp geprüft.
-- **Web-Speicher:** Im Safari-Tab kann WebKit Daten nach 7 Tagen Safari-Nutzung ohne Interaktion mit der Seite löschen. Die Home-Screen-App ist ausgenommen. Deshalb: Dauerspiel nur nach Installation, Tab als Probe mit Warnung, Export und Import im MVP.
+- **Web-Speicher:** Im Safari-Tab kann WebKit Daten nach 7 Tagen Safari-Nutzung ohne Interaktion mit der Seite löschen. Die Home-Screen-App ist ausgenommen. Deshalb: Dauerspiel nur nach Installation, Tab als Probe mit Warnung, Export und Import im MVP. Gemessen am 2026-11-09 (Spike 3): `persist()` ergibt im Tab false, in der App true.
 - **Web-Laufzeit:** Godot-Web hat laut Doku WebGL-2-Probleme in Safari; Unity-Grenzen auf iPhones sind nur aus Foren belegt. Muss auf echten Geräten geprüft werden.
 - **Web-Deploy** trifft alle Spieler sofort.
 - **Chronik:** Deutsche Vorlagen brauchen Kasus, Genus und Plural; „wenige Vorlagen“ kann teurer werden als geplant.
@@ -308,11 +308,11 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 
 ### Open Questions
 
-- Taugt Godot auch auf Android, als Home-Screen-App und über längere Laufzeit? Der Kurztest belegt nur den Safari-Tab auf einem iPhone mit iOS 18.7 für 2 Minuten; offen bis Prüfpunkt A.
+- Taugt Godot auch auf Android, als Home-Screen-App und über längere Laufzeit? Belegt sind Safari-Tab und Home-Screen-App auf dem iPhone 18 Pro (Spikes vom 2026-11-09); Android und längere Laufzeit bleiben offen bis Prüfpunkt A.
 - Definition der Nachweis-Zuordnung: Headless-Spike vor dem MVP.
 - Genaue Abrechnungszeitpunkte (festgelegt: etwa zweimal täglich, damit Wettbewerb Besuchshäufigkeit nicht belohnt): game-designer.
 - Onboarding zur Home-Screen-Installation auf iOS: UX. Install-Aufforderung auf iOS: NOT SOURCEABLE.
-- `persist()` gegen die 7-Tage-Regel und getrennter Speicher von Safari-Tab und Home-Screen-App: NOT SOURCEABLE, Gerätetest nötig, sonst geht der Spielstand beim Installieren verloren.
+- `persist()` und getrennter Speicher von Safari-Tab und Home-Screen-App: gemessen in Spike 3. `persist()` ergibt im Tab false und in der App true, die Speicher sind getrennt. Beim Installieren ist der Spielstand also nicht in der App, Export und Import sind Pflicht. Die 7-Tage-Regel selbst bleibt bis zur Nachprüfung ab 2026-11-17 ungeprüft.
 - Ladezeit, Akku und Touch-Konflikte (Pull-to-Refresh, Zurück-Wischen, Doppeltipp-Zoom) je Stack: NOT SOURCEABLE, auf Geräten messen.
 - Impressum, Datenschutz, Kündigungspflichten und Zahlungsanbieter vor jeder Monetarisierung: NOT SOURCEABLE, prüfen.
 - Kosmetik oder Unterstützer-Abo: nach dem MVP.
@@ -327,7 +327,7 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 
 **Required for MVP**:
 
-1. Schematische Karte im Hochformat: 1 Ozean, 8 Häfen.
+1. Schematische Karte im Hochformat: Weltkarte, 12 Häfen in 6 Regionen.
 2. Lebendiges Netz mit bleibenden Brennpunkten und konkreten Maßnahmen; 1 Frachtart, 2 Schiffsklassen.
 3. Deterministische Simulation mit Nachholen und Zeitraffer zum Testen.
 4. Sofortprognose (Richtung und längerfristiger Nutzen) und Nachweis je Maßnahme.
@@ -338,6 +338,10 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 9. Spielstand: Installation als Home-Screen-App für Dauerspiel, Tab als Probe mit Warnung, Export und Import.
 10. Kurzer Einstieg, der Schiffe, wartende Fracht und Brennpunkte zeigt.
 11. Investitionen an festen Abrechnungszeitpunkten, zwischen denen abgewogen werden muss.
+12. Kleine Ereignisse, etwa Nachfrage-Verschiebungen, damit die 14 Tage Echtzeit-Test nicht eintönig werden.
+13. Test-Messung: Protokoll von Rückkehr-Tagen und Prognose-Trefferquote im Spielstand, von Testenden exportierbar, damit die Abbruchkriterien ohne Server messbar sind.
+
+Die Punkte 12 und 13 kamen mit `/map-systems` dazu; die Zeitschätzung ist nicht neu gerechnet, die 300 Bau-Stunden bleiben.
 
 **Explicitly NOT in MVP** (defer to later):
 
@@ -348,13 +352,15 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 - Englisch (Vorschlag: Texte von Anfang an extern, MVP nur auf Deutsch)
 - Balancing der Netzstile
 
-**Deckel:** 9 Monate oder 300 Stunden, was zuerst eintritt (ab Start im November 2026: Anfang August 2027).
+**Deckel:** 300 Stunden Bau, Spikes eingerechnet. Design zählt zusätzlich, grob 45 bis 90 Stunden, höchstens 90 Stunden; ist die Grenze erreicht, bekommen offene Systeme weniger Tiefe. Harter Stopp am 31. Oktober 2027, unabhängig vom Stundenstand. Erwartetes Ende etwa Mitte September bis Ende Oktober 2027 statt Anfang August. Design und Bau werden ab der ersten Stunde getrennt mitgeschrieben. Die Stunden der Prüfpunkte sind Bau-Stunden. (Entscheidungen des Nutzers beim Gate Systems Design.)
 
 | Prüfpunkt | Stand | Muss erfüllt sein |
 | ---- | ---- | ---- |
-| A | 40 Stunden, etwa Woche 5 | Simulation und Prognose laufen im Handybrowser auf Android und iPhone; Spielstand übersteht 8 Tage Pause |
-| B | 150 Stunden, etwa Monat 4 bis 5 | Kernschleife mit beiden Netzstilen im Zeitraffer spielbar |
-| C | 230 Stunden, etwa Monat 7 | Feature-Stopp, Echtzeit-Test startet |
+| A | 40 Stunden Bau | Simulation und Prognose laufen im Handybrowser auf Android und iPhone; Spielstand übersteht 8 Tage Pause |
+| B | 150 Stunden Bau | Kernschleife mit beiden Netzstilen im Zeitraffer spielbar |
+| C | 230 Stunden Bau | Feature-Stopp, Echtzeit-Test startet |
+
+**Überschreiten von Prüfpunkt A:** Sind 40 Bau-Stunden verbraucht und A ist nicht erfüllt, entscheidet der Nutzer anhand der Messwerte, ob es weitergeht. Das ist kein automatischer Abbruch.
 
 **Kürzungsfolge vor einem Abbruch:** Logbuch in die Rückkehr-Ansicht ziehen, KI-Reederei vereinfachen. Nicht kürzen: Prognose, Nachweis, Engpass mit Rückfallregel, zweiter Netzstil.
 
@@ -362,22 +368,22 @@ Budget-Vorschläge auf einem noch festzulegenden günstigen Referenzgerät: Prog
 
 1. Prüfpunkt A scheitert auch mit einem zweiten Technikansatz: Stopp.
 2. Der Anteil der Prognosen mit richtiger Richtung bleibt nach 2 Korrekturrunden unter der Schwelle (legt technical-director fest): Stopp oder Kernumbau.
-3. Deckel erreicht ohne laufenden Echtzeit-Test: hart kürzen und testen oder Stopp, keine stille Verlängerung.
+3. Deckel oder Stopp-Datum erreicht ohne laufenden Echtzeit-Test: hart kürzen und testen oder Stopp, keine stille Verlängerung.
 4. 5 externe Testende, 14 Tage Echtzeit: Kommen in zwei Runden weniger als 3 von 5 an mindestens 10 Tagen unaufgefordert zurück, dann Stopp oder Neuentwurf der Kernschleife. Da das MVP keinen Push hat, kann game-designer den Wert vorab senken.
 5. 6 Wochen in Folge unter 5 Stunden: neu planen, kein Abbruch.
 
 ### Scope Tiers (if budget/time shrinks)
 
-Zeiten gesamt ab Start, Solo, höchstens 10 Stunden pro Woche. Konfidenz niedrig, bei Stufe 1 und 2 sehr niedrig. Stufe 1 und 2 werden erst nach dem MVP entschieden.
+Zeiten gesamt ab Start, Solo, höchstens 10 Stunden pro Woche; die MVP-Zeile ist nur Bau, Design kommt hinzu. Konfidenz niedrig, bei Stufe 1 und 2 sehr niedrig. Stufe 1 und 2 werden erst nach dem MVP entschieden.
 
 | Tier | Content | Features | Timeline |
 | ---- | ---- | ---- | ---- |
-| **MVP** | 1 Ozean, 8 Häfen, 2 Schiffsklassen, 1 KI | Kernschleife, solo, serverfrei | erwartet etwa 7,5 Monate (4 bis 13) |
+| **MVP** | 1 Weltkarte, 12 Häfen in 6 Regionen, 2 Schiffsklassen, 1 KI | Kernschleife, solo, serverfrei | erwartet etwa 7,5 Monate Bau (4 bis 13), plus Design |
 | **Vertical Slice** | Wird mit dem MVP zu einem Build zusammengelegt | wie MVP | wie MVP |
-| **Stufe 1 (Web-Release)** | 3 Ozeane, 25 Häfen, 4 Schiffsklassen, 3 KI | Chronik, Flagge, Plakate, DE/EN | etwa 15 bis 20 Monate |
+| **Stufe 1 (Web-Release)** | Dieselbe Weltkarte, 25 Häfen, 4 Schiffsklassen, 3 KI | Chronik, Flagge, Plakate, DE/EN | etwa 15 bis 20 Monate |
 | **Full Vision (Stufe 2)** | Ganze Welt | Gemeinsame Welten mit Menschen und KI über Server, Netzstile voll ausbalanciert | etwa 2,5 bis 4,5 Jahre |
 
-Mögliche Kürzungsfolge für Stufe 1: Plakatblätter reduzieren, dann 2 Ozeane und etwa 15 Häfen, 2 KI-Reedereien, 3 Schiffsklassen. Nie kürzen: Prognose, Nachweis, Engpass, Rückkehr-Ansicht.
+Mögliche Kürzungsfolge für Stufe 1: Plakatblätter reduzieren, dann etwa 15 Häfen, 2 KI-Reedereien, 3 Schiffsklassen. Nie kürzen: Prognose, Nachweis, Engpass, Rückkehr-Ansicht.
 
 Solo-Spielstände wandern nicht in gemeinsame Welten; Stufe 2 bedeutet dort Neustart und darf in Stufe 1 nicht öffentlich zugesagt werden.
 
@@ -389,9 +395,9 @@ Solo-Spielstände wandern nicht in gemeinsame Welten; Stufe 2 bedeutet dort Neus
 - [x] Technik wählen (`/setup-engine`): Godot 4.7.2 mit GDScript
 - [x] Kurztest: Godot-Web-Build mit Dummy-Netz auf echtem iPhone (bestanden; Android ungeprüft)
 - [x] **Prototype core idea** (`/prototype`, drei Durchgänge, siehe `prototypes/index.md`); Netzbedienung einhändig auf echtem iPhone in Stufe-1-Dichte
-- [ ] Headless-Spike für Determinismus, Nachholen und Zuordnung (noch nicht durchgeführt)
-- [ ] If prototype PROCEEDS: Art Bible (`/art-bible`), dann Systeme zerlegen (`/map-systems`)
-- [ ] Nach `/map-systems`: Simulation und Prognose unter `workflow_overrides.system_overrides` auf `full` setzen, mit den echten GDD-Namen
+- [x] Headless-Spike für Determinismus, Nachholen und Zuordnung (drei Spikes vom 2026-11-09, jeweils PARTIAL; geprüft mit künstlichen Ereignissen, die Zuordnung am echten Kern und die 8-Tage-Pause stehen noch aus)
+- [x] If prototype PROCEEDS: Art Bible (`/art-bible`, Abschnitte 1 bis 4), dann Systeme zerlegen (`/map-systems`)
+- [x] Nach `/map-systems`: Simulationskern, Prognose und Nachweis unter `workflow_overrides.system_overrides` auf `full` gesetzt, mit den echten GDD-Namen
 - [ ] Design each system (`/design-system [system-name]`)
 - [ ] Architektur (`/create-architecture`, `/architecture-decision`, `/architecture-review`)
 - [ ] Vertical Slice und MVP als einen Build bauen

@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-09
+> **Last Updated**: 2026-11-12
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -48,9 +48,9 @@ Spieler und KI-Reederei ändern Linien über dieselben Kommandos: Neue Linien en
 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
-| `linie_anlegen` | Hafenfolge, Stufe, von der Prüfung vorgemerkte `quelle` | neue aktive Linie, Bereich nach Regel 16 | `haefen_zahl`, `hafen_unbekannt`, `hafen_doppelt`, `linie_doppelt`, `linien_max`, `takt_ungueltig` |
+| `linie_anlegen` | Hafenfolge, Stufe, von der Prüfung vorgemerkte `quelle` | neue aktive Linie, Bereich nach Regel 16; meldet `linie_angelegt` an Fracht und Nachfrage | `haefen_zahl`, `hafen_unbekannt`, `hafen_doppelt`, `linie_doppelt`, `linien_max`, `takt_ungueltig` |
 | `takt_setzen` | Linie, Stufe | neue Stufe, Eingriffs-ID ersetzt `eingriff_takt` der Linie (Entscheidung des Nutzers) | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest`, `takt_ungueltig`, `takt_unveraendert` |
-| `linie_aufloesen` | Linie | Status Aufgelöst, meldet es an Schiffe und Reisen | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest` |
+| `linie_aufloesen` | Linie | Status Aufgelöst, meldet es an Schiffe und Reisen und an Fracht und Nachfrage | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest` |
 
 Die Prüfung liest nur Zustand und Weltdaten (`hat_kennung`). Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht. Ein Kommando mit Eingriffs-ID 0 ändert die Tag-Liste nicht. Kosten und Erlaubnis entscheidet das auslösende System, vorläufig Investitionen und Netzstile sowie Brennpunkte und Maßnahmen. „Erschlossen“ prüft Investitionen und Netzstile vor dem Kommando mit dem Grund `hafen_nicht_erschlossen` (Entscheidung des Nutzers); Spieler und KI nutzen denselben Weg. Spieler und KI-Reederei nutzen dieselben Kommandos (Regel 12). KI-Kommandos werden direkt nach der Prüfung angenommen und wirken erst am Ende der Sekunde (Regeln 11 und 13). Darum gibt die KI-Reederei je Besitzer und Sekunde höchstens ein `linie_anlegen` (Entscheidung des Nutzers, 2026-11-09); sonst würden zwei Kommandos `linien_max` und `linie_doppelt` gegen denselben Zustand prüfen.
 
@@ -72,7 +72,7 @@ Alle Einträge außer Weltdaten sind vorläufig.
 | Simulationskern | Vertrag unten | Zustandsschlüssel, Kommandoprüfung | Kern |
 | Weltdaten | `hat_kennung`, Häfen, Distanzen | | Weltdaten |
 | Schiffe und Reisen | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, beim Taktwechsel `abfahrten_neu` und beim Abgang eines wartenden Schiffs `abfahrt_storniert` (Dependencies); stellt `schiffe_zugeteilt` als Eingabe für `lage` bereit; führt die Zuteilung Schiff zu Linie selbst und verwirft alte Abfahrtsereignisse über eine Planungsnummer | Hafenfolge, Abfahrtszeit, neue Abfahrtszeiten beim Taktwechsel, Meldungen `takt_geaendert` und `linie_aufgeloest` | Liniennetz (Aufrufe), Schiffe (Zuteilung, Planungsnummer) |
-| Fracht und Nachfrage | liest Linien je Hafen | Lesesicht | Liniennetz |
+| Fracht und Nachfrage | liest aktive Linien je Besitzer mit Hafenfolge, erhält `linie_angelegt` und `linie_aufgeloest`; besitzt den Wegplan beim Umladen | Lesesicht, Signale | Liniennetz |
 | Engpass und Grundsätze | liest Lage und Wartezeit | Lesesicht | Liniennetz |
 | Brennpunkte und Maßnahmen | gibt `takt_setzen`, liest Lage | Ablehnungsgrund | Liniennetz |
 | Investitionen und Netzstile | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | Ablehnungsgrund | Liniennetz (Kommando), Investitionen (Erschließung) |
@@ -167,21 +167,23 @@ The schiffe_bedarf formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| reise_s | int | je Abschnitt | calculated | Vorläufig `rund_div(distanz · 360000, geschwindigkeit)`, die Formel gehört Schiffe und Reisen |
+| reise_s | int | je Abschnitt, 720 bis 1 200 000 | calculated | `rund_div(distanz · 360 · zeit_faktor_pm, geschwindigkeit)` mit `zeit_faktor_pm` 500 und der `geschwindigkeit` der Bezugsklasse; Formel und Werte gehören Schiffe und Reisen |
 | haefen | int | 2 bis 4 | calculated | Häfen der Linie |
-| halt_s | int | Annahme 7200 | data file | Vorläufig, gehört Schiffe und Reisen |
+| halt_s | int | Küstenfrachter 1920, Hochseefrachter 3000 | calculated | `halt_s` der Bezugsklasse, Formel in Schiffe und Reisen |
 
-**Output Range:** 1 bis 58 mit den Weltdaten des MVP: 23 bei der längsten Beispielstrecke der Tabelle, 58 im ungünstigsten Zickzack über 4 Häfen (3 Abschnitte je 670 sm, Küstenfrachter, 6 h). Reine Planungsgröße für die Anzeige, kein Zustand und nicht Teil der `lage`. `schiffe_bedarf` rundet auf, `lage` toleriert `lage_schwelle_pm`: „Bedarf 2, 1 Schiff, `im_takt`“ ist möglich und gewollt, der Bedarf nennt die Schiffszahl für den genauen Takt.
-**Example:** 670 sm, Hochseefrachter: `reise_s` 134000, `umlauf_s` 282400, bei 6 h 14 Schiffe.
+**Bezugsklasse** (Schiffe und Reisen): Es gilt die Klasse mit den meisten zugeteilten Schiffen der Linie, bei Gleichstand die mit der kleineren `geschwindigkeit`. Hat die Linie keine Schiffe oder gibt es sie noch nicht, gilt der Küstenfrachter. Dieselbe Klasse gilt für die Stundenmarken.
 
-| Strecke, Klasse (vorläufig, `halt_s` 7200) | `umlauf_s` | 24 h | 12 h | 8 h | 6 h |
+**Output Range:** 1 bis 29 mit den Weltdaten des MVP: 11 bei der längsten Beispielstrecke der Tabelle, 29 im ungünstigsten Zickzack über 4 Häfen (3 Abschnitte je 670 sm, Küstenfrachter, 6 h). Reine Planungsgröße für die Anzeige, kein Zustand und nicht Teil der `lage`. `schiffe_bedarf` rundet auf, `lage` toleriert `lage_schwelle_pm`: „Bedarf 2, 1 Schiff, `im_takt`“ ist möglich und gewollt, der Bedarf nennt die Schiffszahl für den genauen Takt.
+**Example:** 670 sm, Hochseefrachter: `reise_s` 67000, `umlauf_s` 140000, bei 6 h 7 Schiffe.
+
+| Strecke, Klasse | `umlauf_s` | 24 h | 12 h | 8 h | 6 h |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| 65 sm, Küstenfrachter | 53 400 | 1 | 2 | 2 | 3 |
-| 65 sm, Hochseefrachter | 40 400 | 1 | 1 | 2 | 2 |
-| 670 sm, Küstenfrachter | 416 400 | 5 | 10 | 15 | 20 |
-| 670 sm, Hochseefrachter | 282 400 | 4 | 7 | 10 | 14 |
-| 4 Häfen, 740 sm gesamt, Küstenfrachter | 487 200 | 6 | 12 | 17 | 23 |
-| 4 Häfen, 740 sm gesamt, Hochseefrachter | 339 200 | 4 | 8 | 12 | 16 |
+| 65 sm, Küstenfrachter | 23 340 | 1 | 1 | 1 | 2 |
+| 65 sm, Hochseefrachter | 19 000 | 1 | 1 | 1 | 1 |
+| 670 sm, Küstenfrachter | 204 840 | 3 | 5 | 8 | 10 |
+| 670 sm, Hochseefrachter | 140 000 | 2 | 4 | 5 | 7 |
+| 4 Häfen, 740 sm gesamt, Küstenfrachter | 233 520 | 3 | 6 | 9 | 11 |
+| 4 Häfen, 740 sm gesamt, Hochseefrachter | 166 000 | 2 | 4 | 6 | 8 |
 
 The abfahrten_pro_tag_netz formula is defined as:
 
@@ -190,11 +192,11 @@ The abfahrten_pro_tag_netz formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| e_etappe | int | Annahme 4 | data file | Ereignisse je Abschnittsfahrt, gehört Schiffe und Reisen |
+| e_etappe | int | 3 | data file | Ereignisse je Abschnittsfahrt (Abfahrt, Ankunft, Liegezeitende), gehört Schiffe und Reisen |
 | ereignisse_pro_tag | int | Platzhalter 26 000 | calculated | Simulationskern |
 
 **Output Range:** Obergrenze, gilt nur bei voller Besetzung. Klasse B, nur Planung, nicht im Zustand.
-**Example:** 24 Linien mit 4 Häfen und 6 h: 576 Abfahrten, 2304 Ereignisse, 89 ‰.
+**Example:** 24 Linien mit 4 Häfen und 6 h: 576 Abfahrten, 1728 Ereignisse, 66 ‰.
 
 **Regeldaten (Klasse A).** `haefen_je_linie_max` ist 4 (sicher 2 bis 5). `linien_max` ist 12 je Besitzer (sicher 6 bis 20; zu hoch wird das Netz unlesbar, zu niedrig ist kein Hub möglich).
 
@@ -220,7 +222,7 @@ The abfahrten_pro_tag_netz formula is defined as:
 - **If ein Fenster nach `takt_setzen` leer ist**: Bis N neue Abstände vorliegen, lautet die Lage `wird_gemessen`; nur das Frühurteil und die Stillstandsbedingung melden früher `hinkt` oder `unterbesetzt`.
 - **If der erste Abstand nach `takt_setzen` über den Wechsel spannt**: Er kommt nicht ins Fenster, weil die vorige Abfahrt vor `takt_seit` liegt. Liegt sie genau in der Kommandosekunde, zählt der Abstand; das Kommando wirkt als Letztes der Sekunde.
 - **If eine Linie auf einer Stufe steht, die ihre Schiffe nicht erreichen**: Die Stufe bleibt gültig, die Linie kann `hinkt` werden, sobald die Schwelle überschritten ist, auf der längsten Stufe `unterbesetzt`. Das Kommando wird nicht abgelehnt, weil die Schiffszahl sich ändern kann.
-- **If eine Maßnahme länger wirkt als das Nachweis-Fenster**: `fenster_max_s` ist 48 h, der Umlauf langer Linien 78 bis 135 h. Der Nachweis zeigt nur die Wirkung innerhalb des Fensters, spätere Wirkung fehlt im Ergebnis (Simulationskern Regel 19).
+- **If eine Maßnahme länger wirkt als das Nachweis-Fenster**: `fenster_max_s` ist 48 h, der Umlauf langer Linien 39 bis 65 h, im Zickzack bis 171 h. Der Nachweis zeigt nur die Wirkung innerhalb des Fensters, spätere Wirkung fehlt im Ergebnis (Simulationskern Regel 19).
 
 **Abwesenheit, Pausen**
 
@@ -259,7 +261,7 @@ Alle Schnittstellen außer Weltdaten und Simulationskern sind vorläufig, weil d
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Kommandos, Eingriffs-IDs, Besitzer, Zustandsschlüssel, Fork (Vertrag in Detailed Design) | genannt; Vertrag steht dort noch offen |
 | Weltdaten | hart | `hat_kennung`, Häfen, Distanzen | genannt |
-| Schiffe und Reisen | weich, nur Lesen zur Laufzeit | `schiffe_zugeteilt` als Eingabe für `lage`; vorläufig `reise_s`, `halt_s` für `schiffe_bedarf` | offen |
+| Schiffe und Reisen | weich, nur Lesen zur Laufzeit | `schiffe_zugeteilt` als Eingabe für `lage`; `reise_s`, `halt_s` und Bezugsklasse für `schiffe_bedarf` | genannt |
 
 **Von Liniennetz und Takt hängen ab**
 
@@ -271,7 +273,7 @@ Alle Schnittstellen außer Weltdaten und Simulationskern sind vorläufig, weil d
 | Investitionen und Netzstile | hart | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung | hart | Lesesicht | vorhanden |
-| Fracht und Nachfrage | offen | Linien je Hafen (Open Questions) | fehlt |
+| Fracht und Nachfrage | hart | Lesesicht (Linien je Besitzer mit Hafenfolge), Signale `linie_angelegt` und `linie_aufgeloest`; das Routing beim Umladen gehört Fracht und Nachfrage | vorhanden |
 | Entscheidungs-Oberfläche | weich | Lesesicht | vorhanden |
 
 Nachweis, Prognose und Spielstand nutzen das System nur über den Kern: Eingriffs-IDs in der Tag-Liste, Fork, Schlüssel `liniennetz`. Sie haben keine eigene Schnittstelle.
@@ -295,7 +297,7 @@ Nachweis, Prognose und Spielstand nutzen das System nur über den Kern: Eingriff
 **Lage**
 
 - `im_takt`: kein Zusatz.
-- `ohne_schiffe`: keine Rümpfe.
+- `ohne_schiffe`: keine zugeteilten Rümpfe. Ausscheidende Schiffe bleiben bis zum Ende ihres Abschnitts als Umriss sichtbar (Schiffe und Reisen).
 - `wird_gemessen`: kein Zusatz auf der Karte, das Panel nennt das Wort.
 - `unterbesetzt`: wie `hinkt`, das Panel nennt das Wort; kein Zinnober.
 - `hinkt`: Lücken gegen die Marken, kein eigenes Kartenzeichen. Das Panel nennt Wort und Grund (`lage_grund`), weil 25 % Abweichung auf der Karte kaum sichtbar sind: bei `abstaende` zum Beispiel „Soll 6 h, Ist 12 h“ mit dem größeren Ist-Wert der beiden Richtungen, bei `stillstand` „Seit mehr als zwei Takten keine Abfahrt“. Kein Zinnober: Er bleibt dem Engpass vorbehalten (Art Bible, Abschnitte 1 und 2).
@@ -394,7 +396,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 11, UI Requirements, Overview | `design/gdd/game-concept.md` | Säulen 1, 2, 4, 5 | vorhanden |
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Ringe, Marken, Zinnober; Nachträge für Übergänge und Ring plus Ziffer | vorhanden, Nachtrag offen |
 | Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | offen |
-| Formulas `schiffe_bedarf` | Schiffe und Reisen | `reise_s`, `halt_s`, `e_etappe` | offen |
+| Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
 | Regel 12, Lage | Engpass und Grundsätze | Reede belegt keinen Kai, Lage und `frei_ab` | offen |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | offen |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | offen |
@@ -402,7 +404,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
 | UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | offen |
-| Interactions | Fracht und Nachfrage | Linien je Hafen (Open Questions) | offen |
+| Interactions | Fracht und Nachfrage | Linien je Besitzer, Signale `linie_angelegt` und `linie_aufgeloest`, Wegplan bei Fracht und Nachfrage | vorhanden |
 
 ## Acceptance Criteria
 
@@ -422,7 +424,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-1** (Logic) **GIVEN** Besitzer 1 ohne Linien und `linie_anlegen` mit Häfen [1, 2, 3], Stufe 3, Eingriffs-ID 7, **WHEN** es angenommen ist, **THEN** existiert genau eine Linie mit `quelle` 8388608, `besitzer` 1, `haefen` [1, 2, 3], `takt_stufe` 3, Status Aktiv; `takt_seit` ist −1, `letzte_abfahrt` und `letzte_gefahren` sind in beiden Richtungen −1, beide `abstaende` leer, die Tag-Liste ist [7].
 - **AC-2** (Logic) **GIVEN** die Linie aus AC-1, **WHEN** Besitzer 1 eine zweite Linie anlegt und KI-Besitzer 2 seine erste, **THEN** ist die `quelle` 8388609 beziehungsweise 20971520 (Bereich 1).
 - **AC-3** (Logic) **GIVEN** die Linie [1, 2, 3], **WHEN** die Hafenfolge je Richtung gelesen wird, **THEN** lautet sie `hin` [1, 2, 3] und `zurueck` [3, 2, 1], die Wendehäfen sind 1 und 3. Anlegen mit 2 und mit 4 Häfen wird angenommen.
-- **AC-4** (Logic, vorläufig: `reise_s`, `halt_s`) **GIVEN** Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Geschwindigkeit 1800, `halt_s` 7200, **WHEN** `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, **THEN** ist es 134400 beziehungsweise 148800. Der gleich lange Umweg ersetzt keinen Abschnitt.
+- **AC-4** (Logic) **GIVEN** Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Hochseefrachter (Geschwindigkeit 1800, `halt_s` 3000), `zeit_faktor_pm` 500, **WHEN** `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, **THEN** ist es 66000 beziehungsweise 72000. Der gleich lange Umweg ersetzt keinen Abschnitt.
 - **AC-5** (Logic) **GIVEN** Besitzer 1 mit aktiver Linie [1, 2], **WHEN** er [1, 2, 3] anlegt und Besitzer 2 ebenfalls [1, 2], **THEN** werden beide angenommen. **GIVEN** 12 aktive Linien, von denen eine aufgelöst wird, **WHEN** eine weitere angelegt wird, **THEN** wird sie angenommen, mit neuer `quelle`.
 - **AC-6** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `linie_anlegen`, `takt_setzen`, `linie_aufloesen`; nach `takt_setzen`, `linie_aufloesen` und Laden ist `haefen` unverändert.
 
@@ -458,9 +460,9 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-28** (Logic) **GIVEN** 0 zugeteilte Schiffe und eine sonst erfüllte Stillstandsbedingung, **WHEN** `lage` liest, **THEN** ist sie `ohne_schiffe`.
 - **AC-29** (Logic) **GIVEN** ein volles Fenster aus fünfmal 21600 und einmal 100000 (Summe 208000), andere Richtung mit vollem Fenster im Soll, **WHEN** `lage` liest, **THEN** ist sie `hinkt`; nach 6 weiteren Abständen von je 21600 ist sie `im_takt`.
 - **AC-30** (Logic) **GIVEN** Stufe 0, 1, 2, 3, **WHEN** `abfahrten_je_tag` rechnet, **THEN** ist es 1, 2, 3, 4.
-- **AC-31** (Logic, vorläufig: `reise_s`, `halt_s`) **GIVEN** `umlauf_s` und die Stufen 24 h, 12 h, 8 h, 6 h, **WHEN** `schiffe_bedarf` rechnet, **THEN** gilt: 53400 ergibt 1, 2, 2, 3; 40400 ergibt 1, 1, 2, 2; 416400 ergibt 5, 10, 15, 20; 282400 ergibt 4, 7, 10, 14; 487200 ergibt 6, 12, 17, 23; 339200 ergibt 4, 8, 12, 16.
-- **AC-32** (Logic, vorläufig) **GIVEN** `takt_s` 21600, **WHEN** `umlauf_s` 0, 21600, 21601 ist, **THEN** ist `schiffe_bedarf` 1, 1, 2. **GIVEN** 670 sm und Geschwindigkeit 1800, **THEN** ist `reise_s` 134000 und `umlauf_s` 282400.
-- **AC-33** (Logic, vorläufig: `e_etappe`, `ereignisse_pro_tag`) **GIVEN** 24 Linien mit 4 Häfen und 6 h, **WHEN** die Netzformel rechnet, **THEN** ist `abfahrten_pro_tag_netz` 576 und `anteil_pm` 89 bei `e_etappe` 4 und 26000 Ereignissen; eine Linie mit 2 Häfen und 24 h ergibt 2 und 0. Eine Änderung von `e_etappe` ändert P nicht.
+- **AC-31** (Logic) **GIVEN** `umlauf_s` und die Stufen 24 h, 12 h, 8 h, 6 h, **WHEN** `schiffe_bedarf` rechnet, **THEN** gilt: 23340 ergibt 1, 1, 1, 2; 19000 ergibt 1, 1, 1, 1; 204840 ergibt 3, 5, 8, 10; 140000 ergibt 2, 4, 5, 7; 233520 ergibt 3, 6, 9, 11; 166000 ergibt 2, 4, 6, 8; 614520 ergibt 8, 15, 22, 29.
+- **AC-32** (Logic) **GIVEN** `takt_s` 21600, **WHEN** `umlauf_s` 0, 21600, 21601 ist, **THEN** ist `schiffe_bedarf` 1, 1, 2. **GIVEN** 670 sm, Hochseefrachter, `zeit_faktor_pm` 500, **THEN** ist `reise_s` 67000 und `umlauf_s` 140000.
+- **AC-33** (Logic, vorläufig: `ereignisse_pro_tag`) **GIVEN** 24 Linien mit 4 Häfen und 6 h, **WHEN** die Netzformel rechnet, **THEN** ist `abfahrten_pro_tag_netz` 576 und `anteil_pm` 66 bei `e_etappe` 3 und 26000 Ereignissen; eine Linie mit 2 Häfen und 24 h ergibt 2 und 0. Eine Änderung von `e_etappe` ändert P nicht.
 
 **Kommandos und Ablehnung**
 
@@ -553,9 +555,9 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 - **AC-79** (Integration) **GIVEN** `takt_s` 21600, `letzte_gefahren` 1794090000, Wartende auf 1794111600 und 1794133200, ein Schiff geht bei 1794095000, n = 1, **WHEN** `abfahrt_storniert` antwortet, **THEN** ist die Zeit 1794111600, `letzte_abfahrt` ist 1794111600, `abstaende` bleibt unverändert, und es entsteht kein Ereignis.
 - **AC-80** (Integration) **GIVEN** dieselbe Linie und n = 0, **WHEN** `abfahrt_storniert` antwortet, **THEN** gibt es keine Zeit, `letzte_abfahrt` ist 1794090000, und die nächste Reservierung bei 1794100000 ergibt 1794111600.
 - **AC-81** (Logic) **GIVEN** N = 6, ein Schiff, `letzte_abfahrt` innerhalb von `2 · takt_s`, andere Richtung mit vollem Fenster im Soll, **WHEN** `lage` rechnet, **THEN** ergibt die Fenstersumme 648006 bei `takt_s` 86400 `unterbesetzt` und bei 43200 `hinkt`, die Summe 648000 bei 86400 ergibt `im_takt`. Bei `takt_s` 86400 und `t_jetzt − letzte_abfahrt` 172801 ist sie `unterbesetzt`.
-- **AC-82** (Logic, vorläufig: Bezugsklasse, `reise_s`, `halt_s`) **GIVEN** eine noch nicht angelegte Hafenfolge mit 1 Abschnitt von 670 sm, Hochseefrachter als Bezugsklasse, `halt_s` 7200, **WHEN** `bedarf_vorschau` rechnet, **THEN** ist das Ergebnis 4, 7, 10, 14, und P bleibt unverändert.
+- **AC-82** (Logic) **GIVEN** eine noch nicht angelegte Hafenfolge mit 1 Abschnitt von 670 sm, also Küstenfrachter als Bezugsklasse (`halt_s` 1920), **WHEN** `bedarf_vorschau` rechnet, **THEN** ist das Ergebnis 3, 5, 8, 10, und P bleibt unverändert.
 - **AC-83** (Visual/Feel) **GIVEN** ein Wendehafen eigener Linien auf 12 h und 6 h, ein Zwischenhafen und ein Wendehafen nur fremder Linien, **WHEN** die Karte gezeigt wird, **THEN** trägt der erste Hafen 4 Ringe mit 2 dp Abstand, der Zwischenhafen und der fremde Hafen nur den Hafenkern.
-- **AC-84** (Visual/Feel, vorläufig: Bezugsklasse) **GIVEN** `schiffe_bedarf` 14 beziehungsweise 2 und eine Route von mindestens 8 dp je Teilstück, **WHEN** die Stundenmarken gezeichnet werden, **THEN** ist die Route in 7 Stücke mit 6 Marken beziehungsweise in 1 Stück ohne Marke geteilt; unter 8 dp Abstand entfallen alle Marken.
+- **AC-84** (Visual/Feel) **GIVEN** `schiffe_bedarf` 14 beziehungsweise 2 und eine Route von mindestens 8 dp je Teilstück, **WHEN** die Stundenmarken gezeichnet werden, **THEN** ist die Route in 7 Stücke mit 6 Marken beziehungsweise in 1 Stück ohne Marke geteilt; unter 8 dp Abstand entfallen alle Marken.
 - **AC-85** (Visual/Feel, vorläufig bis zum Art-Bible-Nachtrag) **GIVEN** zwei Nachbarhäfen, deren Viererstapel sich überlappen, **WHEN** die Karte gezeigt wird, **THEN** zeigt jeder Hafen einen Ring und die Ziffer der Abfahrten in Knochen-Zwei.
 
 **Nachträge aus dem Re-Review vom 2026-11-09**
@@ -572,11 +574,6 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Werte `reise_s`, `halt_s` (vorläufig 7200), `e_etappe` (vorläufig 4) | Schiffe und Reisen | Beim GDD Schiffe und Reisen |
-| Bezugsklasse für `schiffe_bedarf` und Stundenmarken bei gemischter oder fehlender Flotte | Schiffe und Reisen | Beim GDD Schiffe und Reisen |
-| Abfahrt zur Kommandosekunde: Phase des Abfahrtsereignisses, größerer Schlüssel bei `t_abfahrt` = jetzt | Schiffe und Reisen | Beim GDD Schiffe und Reisen |
-| Rümpfe auf Restreise ohne Linie: wo endet die Reise, wie sehen sie aus | Schiffe und Reisen, Karte und Netzdarstellung | Beim GDD Schiffe und Reisen |
-| Liest Fracht und Nachfrage die Linien je Hafen, und wem gehört das Routing beim Umladen? Kante fehlt im Index | Fracht und Nachfrage | Beim GDD Fracht und Nachfrage |
 | Stillstand auf der längsten Stufe meldet `unterbesetzt`, ein Stau ist aber kein Schiffsmangel: Wie unterscheiden die Leser das? | Engpass und Grundsätze, Brennpunkte und Maßnahmen | Bei deren GDDs |
 | Welche Maßnahme bieten Brennpunkte bei `unterbesetzt` an, Schiffe statt Takt? | Brennpunkte und Maßnahmen | Bei dessen GDD |
 | Darf ein Takt jederzeit geändert werden, was kostet es? | Brennpunkte und Maßnahmen, Investitionen und Netzstile | Bei deren GDDs |

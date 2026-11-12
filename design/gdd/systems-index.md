@@ -32,20 +32,20 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 1 | Simulationskern | Core | MVP | Needs Revision | `design/gdd/simulationskern.md` | — |
 | 2 | Weltdaten (inferred) | Core | MVP | Approved | `design/gdd/weltdaten.md` | — |
 | 3 | Liniennetz und Takt | Gameplay | MVP | Approved | `design/gdd/liniennetz-und-takt.md` | Simulationskern, Weltdaten; weich: Schiffe und Reisen |
-| 4 | Fracht und Nachfrage | Gameplay | MVP | Not Started | — | Simulationskern, Weltdaten |
-| 5 | Schiffe und Reisen | Gameplay | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage |
+| 4 | Fracht und Nachfrage | Gameplay | MVP | Approved | `design/gdd/fracht-und-nachfrage.md` | Simulationskern, Weltdaten, Liniennetz und Takt |
+| 5 | Schiffe und Reisen | Gameplay | MVP | Approved | `design/gdd/schiffe-und-reisen.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage |
 | 6 | Engpass und Grundsätze | Gameplay | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen |
 | 7 | Wirtschaft und Abrechnung | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
 | 8 | Spielstand | Persistence | MVP | Not Started | — | Simulationskern |
-| 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze |
+| 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen |
 | 10 | Prognose | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen |
 | 11 | Nachweis | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung |
-| 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung |
-| 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile |
+| 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen |
+| 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Not Started | — | Simulationskern, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Not Started | — | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis |
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis |
-| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile |
+| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Not Started | — | Weltdaten, Karte und Netzdarstellung |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
 | 20 | Test-Messung (inferred) | Meta | MVP | Not Started | — | Spielstand, Prognose, Nachweis |
@@ -110,7 +110,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 ### Core Layer (depends on foundation)
 
 1. Liniennetz und Takt — depends on: Simulationskern, Weltdaten. Flaschenhals.
-2. Fracht und Nachfrage — depends on: Simulationskern, Weltdaten. Flaschenhals.
+2. Fracht und Nachfrage — depends on: Simulationskern, Weltdaten, Liniennetz und Takt. Flaschenhals.
 3. Schiffe und Reisen — depends on: Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage.
 4. Engpass und Grundsätze — depends on: Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen.
 5. Wirtschaft und Abrechnung — depends on: Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen. Flaschenhals.
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 3 |
+| Design docs started | 5 |
 | Design docs reviewed | 0 |
 | Design docs approved | 2 |
-| MVP systems designed | 3/20 |
+| MVP systems designed | 5/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

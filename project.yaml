@@ -33,6 +33,12 @@ modes:
   rigor: standard
   automation: collaborative
 
+workflow_overrides:
+  system_overrides:
+    simulationskern: full
+    prognose: full
+    nachweis: full
+
 engine:
   name: "Godot"
   version: "4.7.2"

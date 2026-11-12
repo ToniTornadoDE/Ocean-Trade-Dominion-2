@@ -59,3 +59,9 @@ Reviewed-Content-Hash: design/gdd/weltdaten.md ef83279d9054b256128c057e7619107f8
 Reviewed-Content-Hash: design/gdd/game-concept.md 98d0284e299bc6f2b405dd07c9215d154bf7f965
 Reviewed-Content-Hash: design/gdd/systems-index.md 49f91fd22224b70660916dcd5330988e9794d467
 Reviewed-Content-Hash: design/art/art-bible.md c18c7e19cf73f87c8c000613f0a22144817c4467
+
+## Nachtrag — 2026-11-10 — kein Review
+Werte aus `design/gdd/schiffe-und-reisen.md` übernommen (Entscheidung des Nutzers, Status bleibt Approved): `reise_s` mit `zeit_faktor_pm` 500, `halt_s` je Klasse (Küstenfrachter 1920, Hochseefrachter 3000), Bezugsklasse, `e_etappe` 3. Bedarfstabelle, Output Range (1 bis 29), Beispiele, Edge Case zum Nachweis-Fenster (39 bis 65 h, Zickzack 171 h), `ohne_schiffe` (ausscheidende als Umriss), Abhängigkeiten sowie AC-4, AC-31, AC-32, AC-33, AC-82 und AC-84 angepasst. AC-82 war zusätzlich falsch: Eine noch nicht angelegte Linie rechnet mit dem Küstenfrachter. Vier beantwortete Open Questions entfernt. Regeln unverändert. Die Stempel oben weichen deshalb ab; kein weiteres Re-Review (Regel „höchstens ein Re-Review“), Prüfung später über `/review-all-gdds`.
+
+## Nachtrag — 2026-11-12 — kein Review
+Nachzug nach `design/gdd/fracht-und-nachfrage.md` (Entscheidung des Nutzers, Status bleibt Approved): `linie_anlegen` meldet `linie_angelegt` an Fracht und Nachfrage, `linie_aufloesen` meldet zusätzlich an Fracht und Nachfrage. Interactions, Dependencies (hart, vorhanden) und Cross-References nachgezogen; die Open Question „Routing beim Umladen“ ist beantwortet und entfernt: Der Wegplan gehört Fracht und Nachfrage. Takt-Änderungen brauchen kein Signal, weil der Wegplan nur an Linien und Distanzen hängt.
