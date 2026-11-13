@@ -37,7 +37,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 6 | Engpass und Grundsätze | Gameplay | MVP | Approved | `design/gdd/engpass-und-grundsaetze.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen |
 | 7 | Wirtschaft und Abrechnung | Economy | MVP | Approved | `design/gdd/wirtschaft-und-abrechnung.md` | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
 | 8 | Spielstand | Persistence | MVP | Designed | `design/gdd/spielstand.md` | Simulationskern |
-| 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen |
+| 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Designed | `design/gdd/brennpunkte-und-massnahmen.md` | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen, Fracht und Nachfrage, Weltdaten |
 | 10 | Prognose | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen |
 | 11 | Nachweis | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung |
 | 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze |
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 8 |
+| Design docs started | 9 |
 | Design docs reviewed | 7 |
 | Design docs approved | 7 |
-| MVP systems designed | 8/20 |
+| MVP systems designed | 9/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

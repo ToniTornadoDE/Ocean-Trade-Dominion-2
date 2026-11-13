@@ -75,6 +75,7 @@ entities:
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     kennung: 1
     kapazitaet: 120
     geschwindigkeit: 1200
@@ -91,6 +92,7 @@ entities:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     kennung: 2
     kapazitaet: 300
     geschwindigkeit: 1800
@@ -180,6 +182,7 @@ formulas:
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     variables:
       - p
       - d
@@ -232,6 +235,7 @@ formulas:
     source: design/gdd/engpass-und-grundsaetze.md
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     variables:
       - jetzt
       - stau_seit
@@ -457,6 +461,7 @@ constants:
     source: design/gdd/simulationskern.md
     referenced_by:
       - design/gdd/simulationskern.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: 3
     unit: Eingriffe je Fenster (vorläufig, Spike)
     added: 2026-11-08
@@ -505,6 +510,7 @@ constants:
     source: design/gdd/liniennetz-und-takt.md
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: [86400, 43200, 28800, 21600]
     unit: Sekunden je Stufe
     added: 2026-11-09
@@ -523,6 +529,7 @@ constants:
     source: design/gdd/liniennetz-und-takt.md
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: 250
     unit: Promille
     added: 2026-11-09
@@ -597,6 +604,7 @@ constants:
     referenced_by:
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: 600
     unit: TEU je gerichtetem Hafenpaar (begrenzt nur die Entstehung)
     added: 2026-11-11
@@ -633,6 +641,7 @@ constants:
     source: design/gdd/engpass-und-grundsaetze.md
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: 600
     unit: TEU wartende eigene Ladung je Hafen, ab der die Umsteige-Bremse greift
     added: 2026-11-13
@@ -660,6 +669,7 @@ constants:
     source: design/gdd/engpass-und-grundsaetze.md
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/brennpunkte-und-massnahmen.md
     value: 3
     unit: gemeldete Engpässe je Besitzer (Art Bible Abschnitt 2)
     added: 2026-11-13
@@ -726,5 +736,32 @@ constants:
       - design/gdd/simulationskern.md
     value: 120
     unit: Wanduhrsekunden in Live (vorläufig, Spanne 30 bis 300)
+    added: 2026-11-13
+    revised: ""
+  - name: brennpunkt_max
+    status: active
+    source: design/gdd/brennpunkte-und-massnahmen.md
+    referenced_by:
+      - design/gdd/brennpunkte-und-massnahmen.md
+    value: 3
+    unit: gemeldete Brennpunkte je Besitzer (Spanne 1 bis engpass_max; Art Bible Abschnitt 2)
+    added: 2026-11-13
+    revised: ""
+  - name: massnahmen_je_brennpunkt
+    status: active
+    source: design/gdd/brennpunkte-und-massnahmen.md
+    referenced_by:
+      - design/gdd/brennpunkte-und-massnahmen.md
+    value: 3
+    unit: angebotene Maßnahmen je Brennpunkt (Spanne 2 bis 3; je Maßnahme ein Fork der Prognose)
+    added: 2026-11-13
+    revised: ""
+  - name: frachtberg_pm
+    status: active
+    source: design/gdd/brennpunkte-und-massnahmen.md
+    referenced_by:
+      - design/gdd/brennpunkte-und-massnahmen.md
+    value: 1500
+    unit: Promille der Bezugskapazität, ab der wartende Ladung je Hafen und Linie ein Frachtberg ist (höchstens 2000 wegen deckel_teu und umstieg_grenze_teu)
     added: 2026-11-13
     revised: ""
