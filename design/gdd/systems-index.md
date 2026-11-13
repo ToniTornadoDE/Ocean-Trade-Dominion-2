@@ -203,8 +203,8 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 |--------|-------|
 | Total systems identified | 29 |
 | Design docs started | 7 |
-| Design docs reviewed | 0 |
-| Design docs approved | 2 |
+| Design docs reviewed | 7 |
+| Design docs approved | 7 |
 | MVP systems designed | 7/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
