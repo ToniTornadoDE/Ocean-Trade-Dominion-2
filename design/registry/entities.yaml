@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-12"
+last_updated: "2026-11-13"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -193,6 +193,7 @@ formulas:
     source: design/gdd/simulationskern.md
     referenced_by:
       - design/gdd/simulationskern.md
+      - design/gdd/spielstand.md
     variables:
       - w_i
       - P_1
@@ -465,6 +466,7 @@ constants:
     source: design/gdd/simulationskern.md
     referenced_by:
       - design/gdd/simulationskern.md
+      - design/gdd/spielstand.md
     value: 300
     unit: Sekunden (vorläufig, Spike)
     added: 2026-11-08
@@ -484,6 +486,7 @@ constants:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/spielstand.md
     value: 172800
     unit: Sekunden (Entscheidung des Nutzers nach Spike 2, Klasse B)
     added: 2026-11-13
@@ -713,5 +716,15 @@ constants:
       - design/gdd/wirtschaft-und-abrechnung.md
     value: 14
     unit: gehaltene Perioden im Hauptbuch (Nachweis und UI lesen es)
+    added: 2026-11-13
+    revised: ""
+  - name: platz_takt_s
+    status: active
+    source: design/gdd/spielstand.md
+    referenced_by:
+      - design/gdd/spielstand.md
+      - design/gdd/simulationskern.md
+    value: 120
+    unit: Wanduhrsekunden in Live (vorläufig, Spanne 30 bis 300)
     added: 2026-11-13
     revised: ""
