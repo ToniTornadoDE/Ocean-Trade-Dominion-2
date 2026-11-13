@@ -1,6 +1,6 @@
 # Brennpunkte und Maßnahmen
 
-> **Status**: In Design
+> **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
 > **Last Updated**: 2026-11-13
 > **Last Verified**: 2026-11-13

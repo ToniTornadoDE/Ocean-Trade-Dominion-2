@@ -33,3 +33,39 @@ Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md d97c883cca136ca718b3a1
 Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md 90a47a71bb222757ff65ae3306e4746ca1950205
 Reviewed-Content-Hash: design/gdd/engpass-und-grundsaetze.md e9fd0a8fbe6761dafb95b2bc4b54e8c3baff357b
 Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 7fc58feaaf3652e725b32c2ca692a07c93f2a394
+
+## Review — 2026-11-13 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 1 | Recommended: 14
+Summary: Re-Review nach Commit `4814e26`. Alle fünf Blocker des ersten Reviews sind behoben: Wächterkopie und Tie-Break (Regeln 3 und 11, AC-44, AC-45), drei Stores mit Einreihung nach W3C §2.7.2 (Regel 2, AC-21), Export-Filter und neu gestempeltes Journal beim Import (Regeln 15 und 17, AC-27, AC-31), AC-03 mit 84 Byte Kopf und der vom Nutzer verschobene Messvorbehalt, gleichlautend im Simulationskern. Die Registry zeigt keinen Konflikt (51 Namen gesucht, 18 Treffer). Es bleibt ein neuer Blocker aus derselben Fehlerklasse wie Blocker 1: Der Store `klein` hat keinen Wächter. Nach der Regel des Nutzers (höchstens ein Re-Review je GDD) wird er direkt behoben, ohne weiteren Review-Lauf. Das Verdikt stammt allein aus der Hauptprüfung, in `lean` läuft kein creative-director.
+Prior verdict resolved: Yes (alle 5 Blocker behoben; von den 11 Empfehlungen sind 2 erledigt, Kopfzeile und `schreibt`, 9 offen)
+Findings:
+- [BLOCKING] Core Rule 3: Nur `plaetze` und `journal` prüfen den Wächter. Ein veralteter Tab kann deshalb weiter `zuletzt_aktiv` und die Zielzeit eines endenden Fensters in `klein` schreiben. So verschiebt er, ob die nächste Rückkehr des neuen Tabs als Öffnen gilt und wann das Fenster endet, und das ändert den Nachweis. Das widerspricht dem Simulationskern, Edge Case „zweiter Tab“ („schreibt er nicht mehr“). Behebung: Jede Transaktion auf `klein` liest zuerst den Generationseintrag im selben Store und bricht ab, wenn er höher ist. AC-44 wird entsprechend ergänzt.
+- [RECOMMENDED] Edge Cases (Zeile 227): Das Beanspruchen der Generation hat keine Frist. Hängt die Platztransaktion im alten Tab, bleibt der neue Tab ohne Meldung auf dem Ladebildschirm, und kein AC prüft das.
+- [RECOMMENDED] States and Transitions (Zeile 91), Game Feel: Die Aussage „Journal-Einträge warten nie“ stimmt nicht, solange ein anderer Tab beansprucht, weil das Beanspruchen auch `journal` umfasst.
+- [RECOMMENDED] Core Rule 17: Ersetzt der Import das Journal, muss die Wächterkopie erhalten bleiben; ein Leeren des ganzen Stores würde sie löschen.
+- [RECOMMENDED] Core Rule 15: Scheitert die Prüfung der Regeldaten vor dem Lesen der Plätze, liegt kein Stand im Speicher des Tabs. Der Export muss dann nur lesend auf die Datenbank zugreifen.
+- [RECOMMENDED] Core Rule 14: Das „Log des laufenden Besuchs“ für Brennpunkte und Maßnahmen ist nicht als Nutzer von `log_beginn` genannt. Heute deckt es der Zwischenstand aus Kern-Regel 17 ab.
+- [RECOMMENDED] Formulas, `journal_ungesichert`: Der Wertebereich widerspricht dem unbegrenzten Wachstum in den Edge Cases (aus dem ersten Review, offen).
+- [RECOMMENDED] Acceptance Criteria: AC-17 lässt an der Grenze 10 oder 11 Schreibvorgänge offen. AC-43 hat keine Toleranz. In AC-40 fehlen „Exportiert, weiter in der App“, „Migration gescheitert“ und „Beide Spielstandplätze ungültig“ (offen).
+- [RECOMMENDED] Registry: `journal_platz_max` und `platz_frist_ms` fehlen (offen).
+- [RECOMMENDED] Edge Cases, neue Welt: Der Fall, dass der erste Platz gelingt und der zweite scheitert, fehlt (offen).
+- [RECOMMENDED] Core Rule 11: Ein Tab mit älterem Build kann die Generation beanspruchen und den laufenden Tab sperren (offen).
+- [RECOMMENDED] Core Rule 12: Es fehlt ein Migrationsweg, um ein System zu entfernen, und die globale Schema-Version ist nicht definiert (offen).
+- [RECOMMENDED] Core Rule 6: Offen ist, wie Zwischenstände und der Seed in `verwaltung` kodiert werden.
+- [RECOMMENDED] Dependencies: Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze sowie Weltdaten nennen Spielstand weiterhin nicht (offen).
+- [RECOMMENDED] Game Feel: Prüfsumme und Kodieren laufen beim Laden im Hauptthread und sollten mit AC-42 gemessen werden (offen).
+Reviewed-Content-Hash: design/gdd/spielstand.md fe7e7d39580c93fd65ff923fea5ba2baeedda0b9
+Reviewed-Content-Hash: design/registry/entities.yaml cd36a2a8d140ad1fd86b2adac776f946b092b237
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+Reviewed-Content-Hash: design/gdd/simulationskern.md 66f8e04c29a604619f899e1e24ac798214f7fa65
+Reviewed-Content-Hash: design/gdd/game-concept.md 98d0284e299bc6f2b405dd07c9215d154bf7f965
+Reviewed-Content-Hash: design/gdd/weltdaten.md 1bd710d7553ad6da4352e6e314714e51fca7699a
+Reviewed-Content-Hash: design/gdd/liniennetz-und-takt.md 0e1ad530c272b8d4fc18577beb28c21b9168fec6
+Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md 9634454e2f0f59852cff197fe5a6d714294072c5
+Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md c05a4abba10d5ae75954fc01090be21f3d86eb15
+Reviewed-Content-Hash: design/gdd/engpass-und-grundsaetze.md e8ab66de38627fe6f2e2e3d5cc0665710f5490fb
+Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 7fc58feaaf3652e725b32c2ca692a07c93f2a394
+Reviewed-Content-Hash: design/gdd/brennpunkte-und-massnahmen.md a773e5e2b80a7a955618b63de30768e0d35efec3
