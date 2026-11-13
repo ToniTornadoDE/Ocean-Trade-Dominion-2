@@ -478,6 +478,16 @@ constants:
     unit: Sekunden (vorläufig, Spike)
     added: 2026-11-08
     revised: ""
+  - name: fenster_max_s
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+      - design/gdd/liniennetz-und-takt.md
+    value: 172800
+    unit: Sekunden (Entscheidung des Nutzers nach Spike 2, Klasse B)
+    added: 2026-11-13
+    revised: ""
   - name: toleranz_pm
     status: active
     source: design/gdd/weltdaten.md

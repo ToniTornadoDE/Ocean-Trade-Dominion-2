@@ -29,7 +29,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 
 | # | System Name | Category | Priority | Status | Design Doc | Depends On |
 |---|-------------|----------|----------|--------|------------|------------|
-| 1 | Simulationskern | Core | MVP | Needs Revision | `design/gdd/simulationskern.md` | — |
+| 1 | Simulationskern | Core | MVP | Approved | `design/gdd/simulationskern.md` | — |
 | 2 | Weltdaten (inferred) | Core | MVP | Approved | `design/gdd/weltdaten.md` | — |
 | 3 | Liniennetz und Takt | Gameplay | MVP | Approved | `design/gdd/liniennetz-und-takt.md` | Simulationskern, Weltdaten; weich: Schiffe und Reisen |
 | 4 | Fracht und Nachfrage | Gameplay | MVP | Approved | `design/gdd/fracht-und-nachfrage.md` | Simulationskern, Weltdaten, Liniennetz und Takt |

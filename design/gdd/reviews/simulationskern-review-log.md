@@ -121,3 +121,14 @@ Reviewed-Content-Hash: design/gdd/weltdaten.md ef83279d9054b256128c057e7619107f8
 Reviewed-Content-Hash: prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md 2a8c60658e29e16c99974aaf3fe61140c30e7a56
 Reviewed-Content-Hash: prototypes/simulationskern-spike2-2026-11-09/SPIKE-NOTE.md d33fad0ba2212adc41160591b8648c8da1250bc3
 Reviewed-Content-Hash: prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md 4018ba801090a35dd9a2d0c6a71d799de362e444
+
+## Überarbeitung und Freigabe — 2026-11-13 — kein Review
+Die vier Blocker des Re-Reviews vom 2026-11-09 sind ohne neuen Lauf behoben (Nutzerregel: höchstens ein Re-Review je GDD). Ein Teil war schon vor dem Commit 5e09e78 im GDD überarbeitet (Regeln 11, 17, 19, 26, AC-66, AC-70 bis AC-75). Deshalb weicht der Stempel oben vom Inhalt ab. Die Reste am 2026-11-13 hat der Nutzer je Blocker freigegeben:
+- Fensterdeckel (Regeln 17, 19): Erledigt durch das Fensterende `fenster_max_s` nach der Spielzeit des Zwischenstands, festgeschrieben beim Anlegen, wirksam auch im Nachholen (AC-70). Neu: Die Marke `zwischenstand_hier` trägt diesen Wert, bei der Neuanlage aus der Wiedergabe gilt er (AC-76).
+- Generationsfilter des Journals (Regel 26, AC-66): Erledigt durch `journal_basis` statt der Generation des Platzes; AC-71 spielt das Szenario des Reviews durch (Eintrag 101 aus Generation 4 wirkt). Kein Rest.
+- Umfang des bestätigten Speichers (Regeln 17, 26, Edge Cases): Erledigt durch Generation, `zuletzt_aktiv` und Zielzeit in IndexedDB mit `oncomplete`, Kürzen des Journals erst nach beiden bestätigten Plätzen (AC-75), Neuanlage des Zwischenstands aus der Marke (AC-72). Neu: Bis die Zielzeit eines endenden Fensters bestätigt ist, rechnet der Kern nicht; Scheitern oder Fristablauf führt nach Pausiert mit „Sichern hängt“; für `zuletzt_aktiv` gilt der zuletzt bestätigte Wert. Der Edge Case zum gescheiterten Schreiben nennt die vorher bestätigten Werte (AC-77).
+- Warten auf die Bestätigung (Regel 11, Zustandstabelle): Erledigt durch `journal_frist_ms`, `wartet_auf_sicherung` und das Verhalten bei Rückstand (AC-73, AC-74). Neu: Die Zeile Live der Zustandstabelle zeigt das Warten; ein Satz unter der Tabelle regelt den versteckten Tab, in dem die Frist ruht (AC-78).
+- Registry: `fenster_max_s` (172 800) neu in `design/registry/entities.yaml` (Empfehlung des Reviews).
+
+Der Nutzer hat das GDD danach freigegeben. Statuszeile und Zeile 1 im Systemindex stehen auf Approved. Die übrigen 28 Empfehlungen des Re-Reviews sind offen. Die Vertragsänderungen für das Spielstand-GDD stehen im Notizordner der Sessions.
+Content-Hash nach der Überarbeitung: design/gdd/simulationskern.md fa3c319192316a7692eda89af64f5a4e8b10f691
