@@ -52,7 +52,7 @@ Spieler und KI-Reederei ändern Linien über dieselben Kommandos: Neue Linien en
 | `takt_setzen` | Linie, Stufe | neue Stufe, Eingriffs-ID ersetzt `eingriff_takt` der Linie (Entscheidung des Nutzers) | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest`, `takt_ungueltig`, `takt_unveraendert` |
 | `linie_aufloesen` | Linie | Status Aufgelöst, meldet es an Schiffe und Reisen und an Fracht und Nachfrage | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest` |
 
-Die Prüfung liest nur Zustand und Weltdaten (`hat_kennung`). Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht. Ein Kommando mit Eingriffs-ID 0 ändert die Tag-Liste nicht. Kosten und Erlaubnis entscheidet das auslösende System, vorläufig Investitionen und Netzstile sowie Brennpunkte und Maßnahmen. „Erschlossen“ prüft Investitionen und Netzstile vor dem Kommando mit dem Grund `hafen_nicht_erschlossen` (Entscheidung des Nutzers); Spieler und KI nutzen denselben Weg. Spieler und KI-Reederei nutzen dieselben Kommandos (Regel 12). KI-Kommandos werden direkt nach der Prüfung angenommen und wirken erst am Ende der Sekunde (Regeln 11 und 13). Darum gibt die KI-Reederei je Besitzer und Sekunde höchstens ein `linie_anlegen` (Entscheidung des Nutzers, 2026-11-09); sonst würden zwei Kommandos `linien_max` und `linie_doppelt` gegen denselben Zustand prüfen.
+Die Prüfung liest nur Zustand und Weltdaten (`hat_kennung`). Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht. Ein Kommando mit Eingriffs-ID 0 ändert die Tag-Liste nicht. Kosten und Erlaubnis entscheidet das auslösende System, vorläufig Investitionen und Netzstile sowie Brennpunkte und Maßnahmen. Die Prüfung ist ohne Wirkung; der Kern ruft sie auch über `kommando_pruefen` auf (Nachzug 2026-11-13). „Erschlossen“ prüft Investitionen und Netzstile vor dem Kommando mit dem Grund `hafen_nicht_erschlossen` (Entscheidung des Nutzers); Spieler und KI nutzen denselben Weg. Spieler und KI-Reederei nutzen dieselben Kommandos (Regel 12). KI-Kommandos werden direkt nach der Prüfung angenommen und wirken erst am Ende der Sekunde (Regeln 11 und 13). Darum gibt die KI-Reederei je Besitzer und Sekunde höchstens ein `linie_anlegen` (Entscheidung des Nutzers, 2026-11-09); sonst würden zwei Kommandos `linien_max` und `linie_doppelt` gegen denselben Zustand prüfen.
 
 ### States and Transitions
 
@@ -398,7 +398,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | offen |
 | Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
 | Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
-| Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | offen |
+| Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | offen |
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein `linie_anlegen` je Besitzer und Sekunde | offen |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
@@ -575,8 +575,8 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
 | Stillstand auf der längsten Stufe meldet `unterbesetzt`, ein Stau ist aber kein Schiffsmangel: Wie unterscheiden die Leser das? | Engpass und Grundsätze, Brennpunkte und Maßnahmen | Teilweise beantwortet: Engpass und Grundsätze liefert je Linie die auf Kai wartenden Schiffe (Regel 15); hat eine `unterbesetzt`-Linie solche Schiffe, ist es Stau. Die Anzeige entscheidet Brennpunkte und Maßnahmen |
-| Welche Maßnahme bieten Brennpunkte bei `unterbesetzt` an, Schiffe statt Takt? | Brennpunkte und Maßnahmen | Bei dessen GDD |
-| Darf ein Takt jederzeit geändert werden, was kostet es? | Brennpunkte und Maßnahmen, Investitionen und Netzstile | Bei deren GDDs |
+| Welche Maßnahme bieten Brennpunkte bei `unterbesetzt` an, Schiffe statt Takt? | Brennpunkte und Maßnahmen | Beantwortet: „+1 Schiff“ bis `schiffe_bedarf`, „Takt länger“ entfällt (Brennpunkte und Maßnahmen Regel 9) |
+| Darf ein Takt jederzeit geändert werden, was kostet es? | Brennpunkte und Maßnahmen, Investitionen und Netzstile | Beantwortet: jederzeit in Live, ohne Geld und ohne Sperrfrist (Brennpunkte und Maßnahmen Regel 14) |
 | Startlinie in Bereich 1: wer legt sie an? | Einstieg, Investitionen und Netzstile | Bei deren GDDs |
 | Art-Bible-Nachtrag für einmalige Übergänge und Ring plus Ziffer | `art-director` | Vor `/asset-spec` |
 | Bestätigungs- und Ablehnungsklang: ja oder nein | `audio-director` | Vor `/asset-spec` |

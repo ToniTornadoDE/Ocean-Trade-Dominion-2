@@ -108,6 +108,7 @@ Weltdaten liefern nur und empfangen nichts. Die Schnittstellen sind vorläufig, 
 | Investitionen und Netzstile | Regionen, Häfen, Schiffsklassen | Weltdaten |
 | Reederei-Identität | Häfen für die Wahl des Heimathafens | Weltdaten |
 | Fortschritt (Alpha) | Regionen, Häfen, Schiffsklassen | Weltdaten |
+| Brennpunkte und Maßnahmen | `kapazitaet` je Klasse | Weltdaten |
 | Karte und Netzdarstellung | Nur Darstellungsdaten und Namen | Weltdaten |
 | Jedes System mit Kennungen im Zustand oder in Kommandos | `hat_kennung(art, id)`; es prüft seine Kennungen selbst (Edge Cases) | Weltdaten (Abfrage), Fachsystem (Prüfung) |
 
@@ -276,6 +277,7 @@ Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis
 | Karte und Netzdarstellung | liest Weltdaten | hart | Darstellungsdaten, Namen | vorhanden |
 | Reederei-Identität | liest Weltdaten | weich | Häfen für den Heimathafen | vorhanden |
 | Fortschritt (Alpha) | liest Weltdaten | weich | Regionen, Häfen, Schiffsklassen | vorhanden |
+| Brennpunkte und Maßnahmen | liest Weltdaten | weich | `kapazitaet` je Klasse (Frachtberg-Schwelle, Füllung) | vorhanden (Nachzug 2026-11-13) |
 
 Außerdem gilt: Die Art Bible (Küsten, Hafenzeichen, Namensregeln) setzt die Grenzen der Darstellungsdaten. Die Weltkarte hat das Konzept geändert: Regionen statt Ozeane, 12 Häfen im MVP.
 

@@ -66,7 +66,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 | `schiff_anlegen` | Hafen, Klasse, von der Prüfung vorgemerkte `quelle` | neues unzugeteiltes Schiff | `hafen_unbekannt`, `klasse_unbekannt`, `flotte_max` |
 | `schiffszahl_setzen` | Linie, Soll | Zuteilung nach Regeln 4 bis 6 | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest`, `soll_ungueltig`, `soll_unveraendert`, `zu_wenig_schiffe` |
 
-Bei mehreren Fehlern gilt der zuerst genannte Grund. `zu_wenig_schiffe` lehnt das ganze Kommando ab, es gibt keine Teilzuteilung. Spieler und KI nutzen dieselben Kommandos. Kosten und Erlaubnis entscheidet das auslösende System.
+Bei mehreren Fehlern gilt der zuerst genannte Grund. `zu_wenig_schiffe` lehnt das ganze Kommando ab, es gibt keine Teilzuteilung. Spieler und KI nutzen dieselben Kommandos. Kosten und Erlaubnis entscheidet das auslösende System. Die Prüfung ist ohne Wirkung; der Kern ruft sie auch über `kommando_pruefen` auf. Brennpunkte und Maßnahmen zeigt eine Maßnahme, die nur an `zu_wenig_schiffe` scheitert, gesperrt (Nachzug 2026-11-13).
 
 ### States and Transitions
 
@@ -434,7 +434,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
 | Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
-| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | offen |
+| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; übrige offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 

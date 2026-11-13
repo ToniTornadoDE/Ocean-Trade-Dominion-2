@@ -28,7 +28,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 
 **Maßnahme**
 
-1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht.
+1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht. Der Kern führt keine eigene Markierung: Ein Kommando ist genau dann eine Maßnahme, wenn es eine dieser drei Arten hat, dem Spieler gehört und eine Eingriffs-ID ungleich 0 trägt (Design-Review, 2026-11-13).
 2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`kais_setzen`, `schiff_anlegen`, `linie_anlegen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; ob sie eine Eingriffs-ID tragen, legt das jeweilige System fest (`linie_anlegen` trägt eine, Liniennetz und Takt Regel 15). Ein Brennpunkt verweist nur auf sie.
 3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13).
 4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Eingriffe (Kern, Start 3, Investitionen mit ID eingeschlossen), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
@@ -44,7 +44,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 | Linie aus dem Takt | Linie | die Lage der eigenen Linie ist `hinkt` oder `unterbesetzt` | Liniennetz und Takt, Lage |
 | Leere Linie | Linie | die eigenen Schiffe der Linie in Fahrt sind im Mittel unter `leer_schwelle_pm` gefüllt und an keinem ihrer Häfen gilt `wartend_hl ≥ frachtberg_teu` (Formulas) | Schiffe und Reisen (`ladung_teu`, `kapazitaet`), Fracht und Nachfrage |
 
-6. Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfällt ein Frachtberg am selben Hafen; ist eine Linie aus dem Takt, entfällt „leere Linie“ für dieselbe Linie. Warten Schiffe einer Linie auf einen Kai (Lesesicht Engpass, wartende Schiffe je Linie), entfällt „Linie aus dem Takt“ für sie; der Stau erscheint als Engpass, und „+1 Schiff“ würde ihn verschärfen (Entscheidung des Nutzers, 2026-11-13). Der stärkere Befund verdeckt so den schwächeren.
+6. Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfällt ein Frachtberg am selben Hafen; ist eine Linie aus dem Takt, entfällt „leere Linie“ für dieselbe Linie. Warten Schiffe einer Linie an einem Hafen auf einen Kai, der in der gemeldeten Engpassliste mit Grund Kai steht (Engpass und Grundsätze Regel 15, wartende Schiffe je Linie), entfällt „Linie aus dem Takt“ für sie; ein Stau unter `stau_dauer_s` ist noch kein Engpass und verdeckt nichts, damit kein Befund ohne Brennpunkt bleibt; der Stau erscheint als Engpass, und „+1 Schiff“ würde ihn verschärfen (Entscheidung des Nutzers, 2026-11-13). Der stärkere Befund verdeckt so den schwächeren.
 7. **Liste.** Die Lesesicht meldet je Besitzer höchstens `brennpunkt_max` Brennpunkte (3; Entscheidung des Nutzers), zuerst die Engpässe in der Reihenfolge der Engpassliste, dann die anderen nach ihrer Schwere (Formulas), bei Gleichstand nach Art (Frachtberg, Linie aus dem Takt, leere Linie), dann nach der kleineren Hafenkennung und zuletzt nach der kleineren `quelle` der Linie; Arten ohne Hafen ordnen nur nach `quelle`. Ein Frachtberg ist je (Hafen, Linie) ein eigener Brennpunkt: Liegen an einem Hafen zwei Linien über der Schwelle, sind es zwei Brennpunkte (Entscheidung des Nutzers, 2026-11-13). Weitere Brennpunkte zählen nur zur Gesamtzahl; die Oberfläche zeigt „und N weitere“. Engpass und Grundsätze begrenzt die Engpässe schon auf `engpass_max`; `brennpunkt_max` ist nie größer als `engpass_max`.
 8. Ein Brennpunkt bleibt in der Liste, solange seine Bedingung gilt. Er verschwindet von selbst, sobald sie nicht mehr gilt, gleich ob durch eine Maßnahme, eine Investition oder den Lauf des Netzes. Er läuft nie ab und kostet nichts, wenn er liegen bleibt (Säule 4).
 
@@ -93,7 +93,7 @@ Je Maßnahme im Bottom Sheet:
 
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | gibt Kommandos mit Markierung „Maßnahme“; liest Log des Besuchs, Besuchsgrenze, `eingriffe_nachweis_max` | Eingriffs-ID oder Ablehnungsgrund | Kern (Approved) |
+| Simulationskern | gibt Kommandos mit Eingriffs-ID; ruft `kommando_pruefen`; liest Log des laufenden Besuchs, Besuchsgrenze, `eingriffe_nachweis_max` | Eingriffs-ID oder Ablehnungsgrund | Kern (Approved) |
 | Engpass und Grundsätze | Engpassliste, Gründe, Lesesicht je Hafen, geltende Grundsätze; gibt `grundsatz_setzen` | Ablehnungsgrund | Engpass |
 | Liniennetz und Takt | Lage, `takt_stufe`, `schiffe_bedarf`, Linien je Hafen; gibt `takt_setzen` | Ablehnungsgrund | Liniennetz |
 | Schiffe und Reisen | `schiffe_zugeteilt`, Schiffe in Fahrt mit `ladung_teu`, Flotte unzugeteilt; gibt `schiffszahl_setzen` | Ablehnungsgrund | Schiffe |
@@ -269,12 +269,12 @@ Keine eigene Formel, nur Festlegungen:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Kommandos mit Eingriffs-ID und Ablehnung (Regeln 11 bis 15), Live-Zustand (Regel 13), Besuch und Fenster (Regel 17), `eingriffe_nachweis_max` (Regel 18), Determinismus (Regeln 7 und 8), `kommando_pruefen` ohne Wirkung | Approved; nennt dieses System. Vorläufig: Markierung „Maßnahme“ am Kommando, Lesen des Besuch-Logs und `kommando_pruefen` (Nachzug) |
+| Simulationskern | hart | Kommandos mit Eingriffs-ID und Ablehnung (Regeln 11 bis 15), Live-Zustand (Regel 13), Besuch und Fenster (Regel 17), `eingriffe_nachweis_max` (Regel 18), Determinismus (Regeln 7 und 8), `kommando_pruefen` ohne Wirkung (Regel 14), Log des laufenden Besuchs | Approved; nennt dieses System mit diesen Schnittstellen (Nachzug 2026-11-13) |
 | Engpass und Grundsätze | hart | Engpassliste mit Gründen und `schwere_pm`, `engpass_max`, Lesesicht je Hafen, geltende Grundsätze, wartende Schiffe je Linie; Kommando `grundsatz_setzen` | Approved; nennt dieses System |
 | Liniennetz und Takt | hart | Lage mit Fensterwerten, `takt_stufe`, `takt_stufen_s`, `schiffe_bedarf`, `lage_schwelle_pm`, Bezugsklasse, Linien je Hafen; Kommando `takt_setzen` | Approved; nennt dieses System |
 | Schiffe und Reisen | hart | `schiffe_zugeteilt`, Schiffe mit `zustand`, `linie`, `ladung_teu`, `ausscheidend`, unzugeteilte Flotte; Kommando `schiffszahl_setzen` | Approved; nennt dieses System |
-| Fracht und Nachfrage | hart | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel | Approved; nennt Brennpunkte nur im Overview, nicht in Dependencies (Nachzug) |
-| Weltdaten | weich | `kapazitaet` je Klasse für `frachtberg_teu` und `fuellung_pm` | Approved; nennt dieses System nicht (Nachzug) |
+| Fracht und Nachfrage | hart | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel | Approved; nennt dieses System in Dependencies (Nachzug 2026-11-13) |
+| Weltdaten | weich | `kapazitaet` je Klasse für `frachtberg_teu` und `fuellung_pm` | Approved; nennt dieses System (Nachzug 2026-11-13) |
 
 **Nachgelagert** (lesen dieses System)
 
@@ -460,16 +460,16 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 ## Cross-References
 
-**Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers und nicht in dieser Session. Die GDDs mit Status „offen“ existieren noch nicht und bestätigen ihren Teil beim Schreiben.
+**Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers. Alle sechs Nachzüge sind am 2026-11-13 mit Freigabe des Nutzers ausgeführt. Die GDDs mit Status „offen“ existieren noch nicht und bestätigen ihren Teil beim Schreiben.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
-| Overview, Regeln 1 bis 4, 13, 14 | `design/gdd/simulationskern.md` Regeln 7, 8, 11 bis 15, 17 bis 19, 25 | Kommando mit Eingriffs-ID, Live-Zustand, Ablehnung, Besuch und Fenster, `eingriffe_nachweis_max`, Fork für die Prognose, Determinismus | vorhanden (Approved); **Nachzug**: Markierung „Maßnahme“ am Kommando, Lesen des Besuch-Logs und `kommando_pruefen` ohne Wirkung |
-| Regeln 5 bis 7, 9, Katalog | `design/gdd/engpass-und-grundsaetze.md` Regeln 13 und 14, Grundsätze-Blatt, Open Questions | Engpassliste mit Gründen und `schwere_pm`, `engpass_max`, wartende Schiffe je Linie, `grundsatz_setzen` | vorhanden; **Nachzug**: zwei Open Questions als beantwortet markieren (Grundsatz-Wechsel ist Maßnahme, Zuordnung über den Kontrollverlauf); Prüfung über `kommando_pruefen` aufrufbar |
-| Regeln 5, 6, 9, 10, Formulas | `design/gdd/liniennetz-und-takt.md` Regel 1, Lage, `takt_stufen_s`, `schiffe_bedarf`, Bezugsklasse, Open Questions | Linie aus dem Takt, Takt-Maßnahmen, `quelle` | vorhanden; **Nachzug**: drei Open Questions als beantwortet markieren (`unterbesetzt`, Kosten und Zeitpunkt, Stau gegen `unterbesetzt`); Prüfung über `kommando_pruefen` aufrufbar |
-| Regeln 5, 9, Formulas | `design/gdd/schiffe-und-reisen.md` | `schiffe_zugeteilt`, `zustand`, `ladung_teu`, `ausscheidend`, freie Flotte, `schiffszahl_setzen`, Umriss-Rumpf | vorhanden; **Nachzug**: Prüfung über `kommando_pruefen` aufrufbar |
-| Regeln 5, 10, Formulas | `design/gdd/fracht-und-nachfrage.md` Regel 14, Visual/Audio „Brennpunkte ohne Engpass“ | wartende TEU je Hafen und Ziel, erste Linie des Wegplans, Frachtpunkte, `deckel_teu`, `umstieg_grenze_teu` | vorhanden; **Nachzug**: Abhängigkeitszeile für dieses System |
-| Formulas | `design/gdd/weltdaten.md` | `kapazitaet` je Klasse | vorhanden; **Nachzug**: Abhängigkeitszeile für dieses System |
+| Overview, Regeln 1 bis 4, 13, 14 | `design/gdd/simulationskern.md` Regeln 7, 8, 11 bis 15, 17 bis 19, 25 | Kommando mit Eingriffs-ID, Live-Zustand, Ablehnung, Besuch und Fenster, `eingriffe_nachweis_max`, Fork für die Prognose, Determinismus | vorhanden (Approved); Nachzug ausgeführt 2026-11-13: `kommando_pruefen` (Regel 14), Eingriff statt Maßnahme (Regel 15), Log des Besuchs in Interfaces; keine eigene Markierung |
+| Regeln 5 bis 7, 9, Katalog | `design/gdd/engpass-und-grundsaetze.md` Regeln 13 und 14, Grundsätze-Blatt, Open Questions | Engpassliste mit Gründen und `schwere_pm`, `engpass_max`, wartende Schiffe je Linie, `grundsatz_setzen` | vorhanden; Nachzug ausgeführt 2026-11-13: zwei Open Questions als beantwortet markieren (Grundsatz-Wechsel ist Maßnahme, Zuordnung über den Kontrollverlauf); Prüfung über `kommando_pruefen` aufrufbar |
+| Regeln 5, 6, 9, 10, Formulas | `design/gdd/liniennetz-und-takt.md` Regel 1, Lage, `takt_stufen_s`, `schiffe_bedarf`, Bezugsklasse, Open Questions | Linie aus dem Takt, Takt-Maßnahmen, `quelle` | vorhanden; Nachzug ausgeführt 2026-11-13: drei Open Questions als beantwortet markieren (`unterbesetzt`, Kosten und Zeitpunkt, Stau gegen `unterbesetzt`); Prüfung über `kommando_pruefen` aufrufbar |
+| Regeln 5, 9, Formulas | `design/gdd/schiffe-und-reisen.md` | `schiffe_zugeteilt`, `zustand`, `ladung_teu`, `ausscheidend`, freie Flotte, `schiffszahl_setzen`, Umriss-Rumpf | vorhanden; Nachzug ausgeführt 2026-11-13: Prüfung über `kommando_pruefen` aufrufbar |
+| Regeln 5, 10, Formulas | `design/gdd/fracht-und-nachfrage.md` Regel 14, Visual/Audio „Brennpunkte ohne Engpass“ | wartende TEU je Hafen und Ziel, erste Linie des Wegplans, Frachtpunkte, `deckel_teu`, `umstieg_grenze_teu` | vorhanden; Nachzug ausgeführt 2026-11-13: Abhängigkeitszeile für dieses System |
+| Formulas | `design/gdd/weltdaten.md` | `kapazitaet` je Klasse | vorhanden; Nachzug ausgeführt 2026-11-13: Abhängigkeitszeile für dieses System |
 | Overview, Regel 11 | `design/gdd/game-concept.md` Säulen 1 bis 4, Kernschleife | Brennpunkt mit Prognose, natürlicher Stopp | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Brennpunkt mit Prognose, Messing nur gestrichelt, Abdeckung, Nachweis, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeilen 9 und 11 | Abhängigkeiten dieses Systems; Nachweis | Zeile 9 in Phase 5 dieser Session; Zeile 11 nennt dieses System nicht |
@@ -498,7 +498,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - `Prognose-Double` (vorläufig: Prognose): protokolliert nur die übergebenen Kommandos.
   - `WA-Double`: Kontostand.
 - **Bezeichner:** P ist die Zustandsprüfsumme, E der Fehlerzähler. Ein Brennpunkt wird als (Art, Ort) geschrieben, zum Beispiel FB(1, A) für einen Frachtberg an Hafen 1 auf Linie A.
-- **Vorbehalt:** Die Markierung „Maßnahme“, das Lesen des Besuch-Logs und `kommando_pruefen` sind im Simulationskern noch nachzuziehen; die ACs, die sie nutzen, gelten vorläufig.
+- **Vorbehalt:** keiner; `kommando_pruefen` und das Log des laufenden Besuchs stehen im Simulationskern (Regel 14, Interfaces).
 - **Testorte:** Logic in `tests/unit/brennpunkte_und_massnahmen/`, Integration in `tests/integration/brennpunkte_und_massnahmen/`. Es gibt keine `@playwright/test`-Suite. Web-Prüfungen laufen über das Plugin `playwright@claude-plugins-official`, nicht über den eingebauten Browser. Screenshots (Hochformat, iPhone 18 Pro) liegen in `production/qa/evidence/`.
 
 **Formeln**
@@ -546,7 +546,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 **Maßnahme (Regeln 1 bis 4)**
 
-- **AC-6** (Integration, vorläufig: Entscheidungs-Oberfläche) **GIVEN** BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, **WHEN** `takt_setzen(B, 2)` am Brennpunkt, `grundsatz_setzen(bei_stau, kurz_laden)` im Grundsätze-Blatt und `schiffszahl_setzen(A, 3)` im Linien-Panel angenommen werden, **THEN** trägt jedes Kommando die Markierung „Maßnahme“ und genau eine eigene Eingriffs-ID. Die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und keine ID ist 0. Kein Logeintrag enthält mehr als ein Kommando.
+- **AC-6** (Integration, vorläufig: Entscheidungs-Oberfläche) **GIVEN** BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, **WHEN** `takt_setzen(B, 2)` am Brennpunkt, `grundsatz_setzen(bei_stau, kurz_laden)` im Grundsätze-Blatt und `schiffszahl_setzen(A, 3)` im Linien-Panel angenommen werden, **THEN** gilt jedes Kommando als Maßnahme (Art, Besitzer 1, ID ungleich 0) und trägt genau eine eigene Eingriffs-ID. Die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und keine ID ist 0. Kein Logeintrag enthält mehr als ein Kommando.
 - **AC-7** (Logic) **GIVEN** die KI (Besitzer 2) gibt `schiffszahl_setzen(N, 3)` und der Spieler `linie_anlegen`, **WHEN** das Log gelesen wird, **THEN** trägt das KI-Kommando ID 0, ist keine Maßnahme und erscheint nicht in der Liste des Spielers. `linie_anlegen` trägt eine ID, zählt zum Fenster, ist aber keine Maßnahme.
 - **AC-8** (Logic) **GIVEN** das System ist geladen, **WHEN** die Kommandoregistrierung gelesen wird, **THEN** registriert dieses System 0 Kommandos. **GIVEN** `SR-Double` lehnt mit `zu_wenig_schiffe` und `LT-Double` mit `takt_unveraendert` ab, **WHEN** die Maßnahmen bestätigt werden, **THEN** zeigt das Sheet genau diese Gründe ohne eigenen Zusatzgrund, und Log, P und E bleiben unverändert.
 - **AC-9** (Integration) **GIVEN** im laufenden Fenster sind 2 Maßnahmen und 1 `linie_anlegen` angenommen, **WHEN** eine weitere Maßnahme gewählt wird, **THEN** liefert die Lesesicht vor dem Bestätigen den Hinweis „Ohne eigenen Nachweis“, die Maßnahme wird angenommen, wirkt und hat eine ID. Der Kern meldet für sie keinen Kontrollverlauf. Bei 2 Eingriffen fehlt der Hinweis. Nach Beginn eines neuen Besuchs fehlt er wieder. Es wird nie etwas gesperrt.
@@ -563,7 +563,8 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 - **AC-11** (Logic, Verdeckung) **GIVEN** jeder Fall einzeln, **THEN** gilt:
   - Engpass an Hafen 2 und `wartend_hl`(2, A) = 200 ergeben nur Engpass(2).
   - B mit `hinkt` und `fuellung_pm` 100 ergibt nur Takt(B).
-  - B mit `unterbesetzt` und 1 Schiff von B in der Kai-Warteschlange an Hafen 3 ergibt keinen Takt(B).
+  - B mit `unterbesetzt` und 1 Schiff von B in der Kai-Warteschlange an Hafen 3, der Kai-Engpass ist, ergibt Engpass(3) und keinen Takt(B).
+  - B mit `unterbesetzt` und 1 Schiff von B in der Kai-Warteschlange an Hafen 3, der Stau dauert aber erst `stau_dauer_s` − 1 Sekunden, ergibt Takt(B) und keinen Engpass(3).
   - Engpass an Hafen 3, `wartend_hl`(3, C) = 180 und `fuellung_pm`(C) 208 ergeben Engpass(3), aber weder FB(3, C) noch Leer(C). Der verdeckte Frachtberg sperrt also die leere Linie.
 - **AC-12** (Logic) **GIVEN** die Befunde Engpass(3), FB(1, A) mit 2000, Leer(C) mit 1168, FB(5, D) mit 1067 (`wartend_hl` 192) und Takt(B) mit 1067, **WHEN** die Liste gelesen wird, **THEN** meldet sie Engpass(3), FB(1, A), Leer(C) und die Gesamtzahl 5. Auf Rang 4 steht FB(5, D) vor Takt(B), weil bei Gleichstand die Art entscheidet. Bei zwei Engpässen aus `EG-Double` gilt deren Reihenfolge, auch wenn ein Frachtberg schwerer ist. Bei Gleichstand in Schwere und Art entscheidet die kleinere Hafenkennung, dann die kleinere `quelle`. Liegen an Hafen 2 die Linien B und D beide über der Schwelle, entstehen FB(2, B) und FB(2, D).
 - **AC-13** (Logic, Zustände) **GIVEN** die Lage aus AC-12, **WHEN** Engpass(3) wegfällt, **THEN** rückt FB(5, D) auf Rang 3, und die Gesamtzahl ist 4.
@@ -640,8 +641,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Wie markiert der Kern ein Kommando als „Maßnahme“, wie liest dieses System das Log des Besuchs, und wie entsteht `kommando_pruefen` ohne Wirkung (eigener Lesezugriff oder ein Fork nach Regel 25)? | Simulationskern, Nutzer | Nachzug vor dem Design-Review dieses GDDs |
-| Nachzüge in Engpass und Grundsätze, Liniennetz und Takt, Schiffe und Reisen, Fracht und Nachfrage sowie Weltdaten ausführen (siehe Cross-References) | Nutzer, je GDD einzeln freigegeben | Vor der Freigabe dieses GDDs |
+| Nachzüge im Simulationskern, in Engpass und Grundsätze, Liniennetz und Takt, Schiffe und Reisen, Fracht und Nachfrage sowie Weltdaten | Nutzer, je GDD einzeln freigegeben | Ausgeführt am 2026-11-13, soweit freigegeben (Blocker 1 und 2 des Design-Reviews); Stand je GDD in Cross-References |
 | Systemindex Zeile 11: Nachweis hängt von diesem System ab (Definition „Maßnahme“), die Zeile nennt es nicht | Nachweis, `/map-systems` | Beim GDD Nachweis |
 | Art Bible ergänzen: (1) Linie aus dem Takt im Abschnitt „Brennpunkt mit Prognose“ und genaue Zuordnung der Kartenbelege; (2) Abdeckung 70 % nur über den Netz-Ebenen, weicher Rand 16 dp (entschieden); (3) Ort der Prognose für `grundsatz_setzen`; (4) bestätigte Strichelung bleibt bis zum Nachweis (entschieden); (5) Form für die Richtung einer Prognose; (6) Umriss-Rumpf nur für „außerhalb des Takts“; (7) Abschnitt 7 UI/HUD | `art-director`, Nutzer | Vor Karte und Netzdarstellung |
 | Bestätigen Prognose und Nachweis, dass die Strichelung bis zum Nachweis stehen bleibt und dass die Prognose höchstens 3 Stufen hat? | Prognose, Nachweis | Bei deren GDDs |

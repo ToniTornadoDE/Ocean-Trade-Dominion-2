@@ -260,6 +260,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | nicht entworfen |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | nicht entworfen |
 | Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | nicht entworfen |
+| Brennpunkte und Maßnahmen | hart, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel (Frachtberg, leere Linie) | `design/gdd/brennpunkte-und-massnahmen.md` (Nachzug 2026-11-13) |
 | Prognose, Nachweis | hart | Zustand `fracht` muss im Fork mitlaufen | nicht entworfen |
 
 Liniennetz und Takt meldet `linie_angelegt` und `linie_aufgeloest`, Schiffe und Reisen ruft `linie_bedient`; nur dann rechnet Fracht seinen Wegplan neu, und nur, wenn sich die Menge der aktiven, bedienten Linien des Besitzers ändert (Regel 8), nie bei jeder Anfrage. Ein Taktwechsel braucht kein Signal, weil der Wegplan nur an Linien, Schiffszuteilung und Distanzen hängt. Die Kante Fracht und Nachfrage → Liniennetz und Takt steht im Systemindex. `linie_bedient` geht von Schiffe und Reisen zu Fracht, wie die übrigen Aufrufe; es entsteht keine neue Kante.

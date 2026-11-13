@@ -326,7 +326,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | ---- | ---- | ---- | ---- |
 | Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | In Design |
 | Investitionen und Netzstile | hart (für Kais) | gibt `kais_setzen`, besitzt später `kais_max` | nicht entworfen |
-| Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen` | nicht entworfen |
+| Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | nicht entworfen |
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
@@ -475,7 +475,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Overview, Regeln 10 bis 13 | `design/gdd/game-concept.md` Säulen 1 und 4, Kernmechanik 4 | Rückfallregeln, stabiles Niveau, zwei bis drei Grundsätze | vorhanden |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
 | Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | offen |
-| Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | offen |
+| Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | vorhanden (Nachzug 2026-11-13) |
 | Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | offen |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | offen |
 | Regel 9, Open Questions | Nachweis, Prognose | Zuordnung von Grundsatz-Wechseln, Fork | offen |
@@ -607,8 +607,8 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Ein Grundsatz-Wechsel plant kein Ereignis und gibt keine Tags weiter. Wie ordnet der Nachweis die Wirkung zu (Säule 3)? | Brennpunkte und Maßnahmen, Nachweis | Bei deren GDDs |
-| Ist ein Grundsatz-Wechsel eine Maßnahme mit Eingriffs-ID und Prognose, oder eine Einstellung außerhalb der Brennpunkte? | Brennpunkte und Maßnahmen | Beim GDD Brennpunkte und Maßnahmen |
+| Ein Grundsatz-Wechsel plant kein Ereignis und gibt keine Tags weiter. Wie ordnet der Nachweis die Wirkung zu (Säule 3)? | Brennpunkte und Maßnahmen, Nachweis | Beantwortet von Brennpunkte und Maßnahmen: über den Kontrollverlauf ohne genau dieses Kommando (Kern Regeln 17 bis 19); Tags sind nicht nötig |
+| Ist ein Grundsatz-Wechsel eine Maßnahme mit Eingriffs-ID und Prognose, oder eine Einstellung außerhalb der Brennpunkte? | Brennpunkte und Maßnahmen | Beantwortet: Jeder `grundsatz_setzen` des Spielers ist eine Maßnahme mit eigener ID, auch im Grundsätze-Blatt (Brennpunkte und Maßnahmen Regel 1) |
 | `wert_ersatz` auf `erloes_je_teu` umstellen, sobald Wirtschaft und Abrechnung freigegeben ist | Engpass und Grundsätze, Wirtschaft und Abrechnung | Nach Freigabe Wirtschaft |
 | Welche Grundsätze wählt die KI-Reederei, und wechselt sie? | KI-Reederei | Beim GDD KI-Reederei |
 | Kaikauf: Preis, Erlaubnis, Besitz von `kais_max`; ist ein Rückbau möglich? | Investitionen und Netzstile | Beim GDD Investitionen und Netzstile |
