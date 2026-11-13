@@ -73,24 +73,32 @@ entities:
       - design/gdd/weltdaten.md
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/wirtschaft-und-abrechnung.md
     kennung: 1
     kapazitaet: 120
     geschwindigkeit: 1200
-    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig."
+    kaufpreis: 7200000
+    betriebskosten_tag: 800000
+    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig. kaufpreis und betriebskosten_tag: Rohzahlen mit skala_geld 100, Werte von design/gdd/wirtschaft-und-abrechnung.md, Feld der Weltdaten."
     added: 2026-11-08
-    revised: ""
+    revised: 2026-11-13
   - name: hochseefrachter
     status: active
     source: design/gdd/weltdaten.md
     referenced_by:
       - design/gdd/weltdaten.md
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/wirtschaft-und-abrechnung.md
     kennung: 2
     kapazitaet: 300
     geschwindigkeit: 1800
-    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig."
+    kaufpreis: 24000000
+    betriebskosten_tag: 2600000
+    notes: "Schiffsklasse, kapazitaet in TEU, geschwindigkeit in Knoten mit skala 100. Werte vorläufig. kaufpreis und betriebskosten_tag: Rohzahlen mit skala_geld 100, Werte von design/gdd/wirtschaft-und-abrechnung.md, Feld der Weltdaten."
     added: 2026-11-08
-    revised: ""
+    revised: 2026-11-13
 
 # ─── ITEMS ───────────────────────────────────────────────────────────────────
 # Named collectables, equipment, consumables, crafting materials, currency.
@@ -170,6 +178,8 @@ formulas:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/schiffe-und-reisen.md
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/wirtschaft-und-abrechnung.md
     variables:
       - p
       - d
@@ -216,6 +226,22 @@ formulas:
 #       damage_cap in combat.md clamps at 999."
 #     added: 2026-03-26
 #     revised: ""
+  - name: schwere_pm
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    variables:
+      - jetzt
+      - stau_seit
+      - stau_dauer_s
+      - wartend_b
+      - umstieg_grenze_teu
+    output_range: [1000, 397682157]
+    expression: "max(rund_div((jetzt - stau_seit) * 1000, stau_dauer_s), rund_div(wartend_b * 1000, umstieg_grenze_teu))"
+    notes: "Je Teil nur bei erfülltem Grund, sonst 0. Gemeldete Engpässe haben immer mindestens 1000. Ordnet die Engpassliste (Brennpunkte, Karte lesen sie)."
+    added: 2026-11-13
+    revised: ""
   - name: distanz_band
     status: active
     source: design/gdd/weltdaten.md
@@ -297,6 +323,7 @@ formulas:
     source: design/gdd/schiffe-und-reisen.md
     referenced_by:
       - design/gdd/schiffe-und-reisen.md
+      - design/gdd/engpass-und-grundsaetze.md
     variables:
       - grund_s
       - je_teu_s
@@ -313,6 +340,7 @@ formulas:
     referenced_by:
       - design/gdd/schiffe-und-reisen.md
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/engpass-und-grundsaetze.md
     variables:
       - grund_s
       - je_teu_s
@@ -366,6 +394,33 @@ formulas:
     expression: "auf_eff = rund_div(aufkommen · f, 1000); anz_eff = rund_div(anziehung · f, 1000); f = faktor_pm, wenn jetzt < faktor_ende_s, sonst 1000"
     notes: "Schnittstelle für Ereignisse (klein): Faktor je Hafen in Promille, auf 250 bis 3000 geklemmt; dauer_s ≤ 0 oder unbekannter Hafen wird abgelehnt."
     added: 2026-11-11
+    revised: ""
+  - name: erloes_je_teu
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/engpass-und-grundsaetze.md
+    variables:
+      - erloes_grund
+      - erloes_je_sm
+      - distanz
+    output_range: [0, 1000000000]
+    expression: "erloes_grund + erloes_je_sm * distanz; erloes = menge * erloes_je_teu"
+    notes: "Reine Funktion, Geld mit skala_geld 100. distanz ist die Direktdistanz aus den Weltdaten, 0 bei herkunft = ziel oder fehlendem Paar. Im MVP 3 500 bis 52 000. Engpass und Grundsätze stellt nach Freigabe von Wirtschaft von wert_ersatz darauf um."
+    added: 2026-11-13
+    revised: ""
+  - name: naechster_stichtag
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    variables:
+      - t
+    output_range: [21600, 1099511670000]
+    expression: "43200 * ab_div(t + 21600, 43200) + 21600"
+    notes: "Stichtage um 06:00 und 18:00 Weltzeit, immer größer als t, höchstens t + 43200. periode_nr = ab_div(t_stichtag, 43200) + 1."
+    added: 2026-11-13
     revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
@@ -464,6 +519,7 @@ constants:
     source: design/gdd/liniennetz-und-takt.md
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/engpass-und-grundsaetze.md
     value: 12
     unit: aktive Linien je Besitzer
     added: 2026-11-09
@@ -527,6 +583,7 @@ constants:
     source: design/gdd/fracht-und-nachfrage.md
     referenced_by:
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/engpass-und-grundsaetze.md
     value: 600
     unit: TEU je gerichtetem Hafenpaar (begrenzt nur die Entstehung)
     added: 2026-11-11
@@ -548,4 +605,103 @@ constants:
     value: 1000
     unit: Summe der Anziehung aller Häfen (bleibt beim Wandern gleich)
     added: 2026-11-11
+    revised: ""
+  - name: stau_dauer_s
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 21600
+    unit: Sekunden ununterbrochener Stau bis Kai-Engpass; auch Schwelle der Alterssicherung
+    added: 2026-11-13
+    revised: ""
+  - name: umstieg_grenze_teu
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 600
+    unit: TEU wartende eigene Ladung je Hafen, ab der die Umsteige-Bremse greift
+    added: 2026-11-13
+    revised: ""
+  - name: kurz_teu
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 60
+    unit: TEU Höchstlademenge bei kurz_laden
+    added: 2026-11-13
+    revised: ""
+  - name: kais_max
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 4
+    unit: Kais je Reederei und Hafen (vorläufig; Besitz später Investitionen und Netzstile)
+    added: 2026-11-13
+    revised: ""
+  - name: engpass_max
+    status: active
+    source: design/gdd/engpass-und-grundsaetze.md
+    referenced_by:
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 3
+    unit: gemeldete Engpässe je Besitzer (Art Bible Abschnitt 2)
+    added: 2026-11-13
+    revised: ""
+  - name: skala_geld
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 100
+    unit: Rohzahl je Geld (Festkomma, Änderung braucht Migration)
+    added: 2026-11-13
+    revised: ""
+  - name: erloes_grund
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 2000
+    unit: Geld-Rohzahl je TEU (Tuning Knob)
+    added: 2026-11-13
+    revised: ""
+  - name: erloes_je_sm
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 50
+    unit: Geld-Rohzahl je TEU und Seemeile Direktdistanz (Tuning Knob)
+    added: 2026-11-13
+    revised: ""
+  - name: startkapital
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 10000000
+    unit: Geld-Rohzahl je Konto im Startzustand (Einstieg liest es)
+    added: 2026-11-13
+    revised: ""
+  - name: stichtag_phase
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 50
+    unit: Phase des Ereignisses stichtag im Terminkalender des Simulationskerns
+    added: 2026-11-13
+    revised: ""
+  - name: perioden_max
+    status: active
+    source: design/gdd/wirtschaft-und-abrechnung.md
+    referenced_by:
+      - design/gdd/wirtschaft-und-abrechnung.md
+    value: 14
+    unit: gehaltene Perioden im Hauptbuch (Nachweis und UI lesen es)
+    added: 2026-11-13
     revised: ""

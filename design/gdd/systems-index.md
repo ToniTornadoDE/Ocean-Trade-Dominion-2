@@ -34,18 +34,18 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 3 | Liniennetz und Takt | Gameplay | MVP | Approved | `design/gdd/liniennetz-und-takt.md` | Simulationskern, Weltdaten; weich: Schiffe und Reisen |
 | 4 | Fracht und Nachfrage | Gameplay | MVP | Approved | `design/gdd/fracht-und-nachfrage.md` | Simulationskern, Weltdaten, Liniennetz und Takt |
 | 5 | Schiffe und Reisen | Gameplay | MVP | Approved | `design/gdd/schiffe-und-reisen.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage |
-| 6 | Engpass und Grundsätze | Gameplay | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen |
-| 7 | Wirtschaft und Abrechnung | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
+| 6 | Engpass und Grundsätze | Gameplay | MVP | Approved | `design/gdd/engpass-und-grundsaetze.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen |
+| 7 | Wirtschaft und Abrechnung | Economy | MVP | Approved | `design/gdd/wirtschaft-und-abrechnung.md` | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
 | 8 | Spielstand | Persistence | MVP | Not Started | — | Simulationskern |
 | 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen |
 | 10 | Prognose | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen |
 | 11 | Nachweis | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung |
-| 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen |
-| 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen |
+| 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze |
+| 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Not Started | — | Simulationskern, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Not Started | — | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis |
-| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis |
-| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen |
+| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis; weich: Wirtschaft und Abrechnung |
+| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Not Started | — | Weltdaten, Karte und Netzdarstellung |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
 | 20 | Test-Messung (inferred) | Meta | MVP | Not Started | — | Spielstand, Prognose, Nachweis |
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 5 |
+| Design docs started | 7 |
 | Design docs reviewed | 0 |
 | Design docs approved | 2 |
-| MVP systems designed | 5/20 |
+| MVP systems designed | 7/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

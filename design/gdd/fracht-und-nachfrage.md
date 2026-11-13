@@ -34,7 +34,7 @@ Der Spieler steuert keine einzelne Ladung (Säule 1). Er sieht wartende Fracht a
 6. **Wachstum und Wandern.** Einmal je Spieltag (Weltzeit 00:00, Phase 5) wendet das Ereignis `nachfrage_wandel` das Wachstum auf alle `aufkommen` an und verschiebt nach festem Plan `anziehung` zwischen Häfen (Formulas). Ereignisse (klein) kann über `nachfrage_faktor` zeitweise einen Hafen verstärken oder schwächen.
 7. **Besitz (Entscheidung des Nutzers: geteilt, wer zuerst lädt).** Wartende Ladung mit `besitzer` 0 kann jedes Schiff laden, dessen Besitzer einen Weg zum Ziel hat. Beim Laden erhält die Ladung den Besitzer des Schiffs und behält ihn. Hat dieser Besitzer vom aktuellen Hafen keinen Weg mehr zum Ziel, wird sie wieder Welt-Ladung (`besitzer` 0).
 8. **Wegplan (Entscheidung des Nutzers: wenigste Umstiege).** Je Besitzer hält Fracht und Nachfrage einen Wegplan: für jeden Hafen und jedes Ziel die erste Linie, ihre Richtung und den Ausstiegshafen. Es zählen nur bediente Linien: aktive Linien des Besitzers mit mindestens einem zugeteilten Schiff (Regel 15; Entscheidung des Nutzers nach dem Review vom 2026-11-12). Eine Linie ohne Schiffe ist kein Weg. Kriterien in dieser Reihenfolge: wenigste Linien, dann kürzeste Summe der Distanzen entlang der Hafenfolgen der genutzten Abschnitte, dann kleinere `quelle` der ersten Linie, dann kleinere Kennung des Ausstiegshafens. Der Ausstiegshafen legt die Richtung fest, weil eine Pendellinie keinen Hafen zweimal anläuft. Der Ausstiegshafen ist das Ziel, wenn die Linie es anläuft, sonst der Umstieghafen. Der Plan hängt an der Menge der Linien des Besitzers, die bei Liniennetz aktiv und bei Fracht bedient sind. Er wird genau dann neu gerechnet, wenn `linie_angelegt`, `linie_aufgeloest` oder `linie_bedient` diese Menge ändert; ein Signal oder Ruf, der sie nicht ändert, rechnet nichts neu. Beim Auflösen einer bedienten Linie kommen `linie_aufgeloest` und `linie_bedient(nein)` im selben Kommando; gleich in welcher Reihenfolge, nur der erste ändert die Menge, der Plan rechnet also genau einmal. Ein Taktwechsel ändert den Plan nicht.
-9. **`ladung_holen(hafen, linie, richtung, frei)`.** Kandidaten sind die wartenden Ladungen am Hafen mit `besitzer` 0 oder dem Besitzer des Schiffs, deren Wegplan dieses Besitzers genau diese Linie und Richtung nennt. Reihenfolge: früheste `warten_seit`, dann kleinere Kennung (vorläufig; Engpass und Grundsätze kann sie ersetzen). Fracht füllt bis `frei`. Passt die letzte Ladung nicht ganz, wird sie geteilt: Der fahrende Teil bekommt eine neue Kennung und dieselbe Tag-Liste, der Rest behält Kennung und `warten_seit`. Die geladene Ladung behält `warten_seit` und setzt `lade_hafen` auf diesen Hafen; der fahrende Teil einer geteilten Ladung übernimmt `warten_seit` des Rests. Jede Ladung wird als Posten übergeben: Kennung, Menge, Ausstiegshafen, Tag-Liste.
+9. **`ladung_holen(hafen, linie, richtung, frei)`.** Kandidaten sind die wartenden Ladungen am Hafen mit `besitzer` 0 oder dem Besitzer des Schiffs, deren Wegplan dieses Besitzers genau diese Linie und Richtung nennt. Vor der Auswahl holt Fracht bei Engpass und Grundsätze `lade_regeln(besitzer, hafen)` ab (dort Regel 12): Es streicht Welt-Ladung, deren Weg über einen Umsteigehafen führt, an dem die Umsteige-Bremse greift (dort Regel 10), ordnet nach der Wahl Beim Laden des Besitzers (dort Regel 7; Standard `aelteste`: früheste `warten_seit`, dann kleinere Kennung) und füllt bis `min(frei, Höchstmenge)`; die Höchstmenge ist `kurz_teu` bei `kurz_laden`, sonst gilt `frei`. Passt die letzte Ladung nicht ganz, wird sie geteilt: Der fahrende Teil bekommt eine neue Kennung und dieselbe Tag-Liste, der Rest behält Kennung und `warten_seit`. Die geladene Ladung behält `warten_seit` und setzt `lade_hafen` auf diesen Hafen; der fahrende Teil einer geteilten Ladung übernimmt `warten_seit` des Rests. Jede Ladung wird als Posten übergeben: Kennung, Menge, Ausstiegshafen, Tag-Liste.
 10. **`ladung_abgeben(hafen, posten)`.** Ist `hafen` das Ziel, ist die Ladung abgeliefert: Fracht meldet `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` an Wirtschaft und Abrechnung und entfernt sie. Sonst wartet sie am Hafen mit `warten_seit` = jetzt (Umladen).
 11. **`ladung_zurueck(hafen, posten)`.** Wie `ladung_abgeben`: am Ziel abgeliefert, sonst wartend am Hafen. Ist `hafen` der `lade_hafen` der Ladung, behält sie ihr `warten_seit`, denn sie hat den Hafen nicht verlassen (Schiffe und Reisen Regel 10: der Ausstieg liegt immer in Fahrtrichtung voraus); sonst gilt `warten_seit` = jetzt (Entscheidung des Nutzers, 2026-11-12). Regel 7 gilt danach unverändert.
 12. **Determinismus.** Alle Listen sind nach Kennung oder dem genannten Schlüssel geordnet. Alle Divisionen nutzen `rund_div`, außer den in Formulas mit `ab_div` genannten Stellen; es gibt kein Fließkomma (Simulationskern Regeln 7 und 8).
@@ -60,7 +60,7 @@ Der Spieler steuert keine einzelne Ladung (Säule 1). Er sieht wartende Fracht a
 | Liniennetz und Takt | Fracht liest | Linien je Besitzer mit Hafenfolge; Signale `linie_angelegt` und `linie_aufgeloest` |
 | Schiffe und Reisen | ruft Fracht | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient` |
 | Wirtschaft und Abrechnung | Fracht meldet | `fracht_abgeliefert` |
-| Engpass und Grundsätze | vorläufig | darf die Ladereihenfolge in Regel 9 ersetzen |
+| Engpass und Grundsätze | Fracht ruft | `lade_regeln(besitzer, hafen)` für Regel 9: Umsteige-Bremse, Ladefolge, Höchstmenge |
 | Ereignisse (klein) | ruft Fracht | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` |
 | Karte, UI | lesen | Lesesicht Regel 14 |
 
@@ -256,7 +256,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | ---- | ---- | ---- | ---- |
 | Schiffe und Reisen | hart | ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`; Posten mit Kennung, Menge, Ausstiegshafen, Tags; ruft `linie_bedient(linie, bedient)` | genannt (`linie_bedient` mit dieser Überarbeitung nachgezogen) |
 | Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | nicht entworfen |
-| Engpass und Grundsätze | weich | darf die Ladereihenfolge ersetzen (Regel 9); Rückfallregel für volllaufende Umsteigehäfen | nicht entworfen |
+| Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | nicht entworfen |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | nicht entworfen |
 | Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | nicht entworfen |
@@ -299,7 +299,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 - **Skala (Entscheidung des Nutzers):** `punkte = min(5, ab_div(wartend, teu_je_punkt))`, `teu_je_punkt` 120 (eine Küstenfrachter-Ladung). Ab 720 TEU erscheint die Zahl. Unter 120 TEU zeigt der Hafen keinen Punkt; das ist der Ruhezustand. `teu_je_punkt` ist eine Stellschraube der Karte, nicht Zustand dieses Systems.
 - **Aufteilung:** Umriss-Punkte sind anteilig, `umriss = rund_div(punkte · ohne_weg, wartend)`, nur bei `punkte` > 0, sonst 0; mindestens 1, wenn `ohne_weg` ≥ `teu_je_punkt`. So zeigt ein Hafen mit 1300 TEU, davon 120 ohne Weg, einen Umriss-Punkt.
 - **Gezählt** wird alles Wartende am Hafen: Welt-Ladung und Ladung aller Besitzer. Besitz zeigt die Karte nicht, weil Hausfarbe nur auf Routen steht. Das Hafen-Panel teilt in Welt, eigen und fremd sowie je Ziel.
-- **Am Deckel und darüber:** kein eigenes Zeichen. Ein Umsteigehafen über dem Deckel zeigt 5 Punkte und eine große Zahl. Ob er eine Engpass-Marke bekommt, entscheidet Engpass und Grundsätze.
+- **Am Deckel und darüber:** kein eigenes Zeichen. Ein Umsteigehafen über dem Deckel zeigt 5 Punkte und eine große Zahl. Eine Engpass-Marke bekommt er nur, wenn die eigene Ladung am Hafen `umstieg_grenze_teu` erreicht (Engpass und Grundsätze, Visual/Audio); fünf Punkte ohne Marke sind gewollt.
 - **Platz** (Art Bible Abschnitt 3): Die Engpass-Marke wählt zuerst, dann die Frachtpunkte, zuletzt der Name. Bei Platzmangel zeigt der Hafen 1 Punkt und die Zahl.
 
 **Nachfrage je Linie und Richtung** (Entscheidung des Nutzers): Im Ruhebetrieb nicht auf der Karte. Ist eine eigene Linie gewählt, zeigen ihre Häfen nur die Punkte, deren Wegplan diese Linie nennt (Wegplan des Linienbesitzers; gezählt werden Welt-Ladung und eigene Ladung, fremde nicht), getrennt nach Richtung; die übrigen Häfen sind abgedeckt wie beim Brennpunkt. Das Linien-Panel nennt die TEU je Richtung.
@@ -356,7 +356,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Frachtpunkte, Umriss, kein Zinnober, kein Messing | vorhanden |
 | Formulas Startwerte | `design/gdd/game-concept.md` MVP | 12 Häfen, 6 Regionen, 1 Frachtart | vorhanden |
 | Regel 10 | Wirtschaft und Abrechnung | `fracht_abgeliefert` | nicht entworfen |
-| Regel 9, Edge Cases Deckel | Engpass und Grundsätze | Ladereihenfolge, Rückfallregel für Umsteigehäfen | nicht entworfen |
+| Regel 9, Edge Cases Deckel | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 10 bis 12 | Ladefolge, Umsteige-Bremse, Höchstmenge | Designed |
 | Regel 6, Formulas `nachfrage_faktor` | Ereignisse (klein) | Faktor je Hafen | nicht entworfen |
 
 ## Acceptance Criteria
@@ -627,8 +627,8 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Umsteigehafen kann ohne Grenze volllaufen, weil Umladen nie abgewiesen wird. Rückfallregel, zum Beispiel: Zubringer lädt nur, solange am Umstieghafen unter dem Deckel wartet | Engpass und Grundsätze | Beim GDD Engpass und Grundsätze |
-| Grundsatz „wertvolle Fracht zuerst“ braucht einen Wert je Ladung; woher kommt er? | Engpass und Grundsätze, Wirtschaft und Abrechnung | Bei deren GDDs |
+| Umsteigehafen kann ohne Grenze volllaufen, weil Umladen nie abgewiesen wird. Rückfallregel, zum Beispiel: Zubringer lädt nur, solange am Umstieghafen unter dem Deckel wartet | Engpass und Grundsätze | Beantwortet: Umsteige-Bremse, Engpass und Grundsätze Regeln 10 bis 12 |
+| Grundsatz „wertvolle Fracht zuerst“ braucht einen Wert je Ladung; woher kommt er? | Engpass und Grundsätze, Wirtschaft und Abrechnung | Vorläufig beantwortet: `wert_ersatz` (Distanz Herkunft–Ziel), später `erloes_je_teu` aus Wirtschaft und Abrechnung |
 | Erlös je abgelieferter TEU (Distanz, Umstiege, Wartezeit?) | Wirtschaft und Abrechnung | Beim GDD Wirtschaft und Abrechnung |
 | KI darf die Häfen des Spielers nicht leerfressen (Startregion, Kaufschwelle, Kapazitätsanteil) | KI-Reederei | Beim GDD KI-Reederei |
 | Startwerte, `region_faktor`, Deckel 600 und Wachstum 5 % im Zeitraffer über 14 Tage prüfen; zweite Wachstumsphase für längere Partien | Spieltest | Prüfpunkt A |

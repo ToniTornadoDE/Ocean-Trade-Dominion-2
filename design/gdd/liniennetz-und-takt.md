@@ -73,7 +73,7 @@ Alle Einträge außer Weltdaten sind vorläufig.
 | Weltdaten | `hat_kennung`, Häfen, Distanzen | | Weltdaten |
 | Schiffe und Reisen | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, beim Taktwechsel `abfahrten_neu` und beim Abgang eines wartenden Schiffs `abfahrt_storniert` (Dependencies); stellt `schiffe_zugeteilt` als Eingabe für `lage` bereit; führt die Zuteilung Schiff zu Linie selbst und verwirft alte Abfahrtsereignisse über eine Planungsnummer | Hafenfolge, Abfahrtszeit, neue Abfahrtszeiten beim Taktwechsel, Meldungen `takt_geaendert` und `linie_aufgeloest` | Liniennetz (Aufrufe), Schiffe (Zuteilung, Planungsnummer) |
 | Fracht und Nachfrage | liest aktive Linien je Besitzer mit Hafenfolge, erhält `linie_angelegt` und `linie_aufgeloest`; besitzt den Wegplan beim Umladen | Lesesicht, Signale | Liniennetz |
-| Engpass und Grundsätze | liest Lage und Wartezeit | Lesesicht | Liniennetz |
+| Engpass und Grundsätze | liest `takt_h` (Grundsatz `dichter_takt`) | Lesesicht | Liniennetz |
 | Brennpunkte und Maßnahmen | gibt `takt_setzen`, liest Lage | Ablehnungsgrund | Liniennetz |
 | Investitionen und Netzstile | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | Ablehnungsgrund | Liniennetz (Kommando), Investitionen (Erschließung) |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Liniennetz |
@@ -268,7 +268,7 @@ Alle Schnittstellen außer Weltdaten und Simulationskern sind vorläufig, weil d
 | System | Art | Schnittstelle | Index |
 | ---- | ---- | ---- | ---- |
 | Schiffe und Reisen | hart | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie, richtung, n)`, `abfahrt_storniert(linie, richtung, n)`; erhält `takt_geaendert`, `linie_aufgeloest`, Hafenfolge | vorhanden |
-| Engpass und Grundsätze | hart | Lesesicht: Lage, `frei_ab` | vorhanden |
+| Engpass und Grundsätze | hart | Lesesicht: `takt_h`; liefert je Linie die Zahl der Schiffe, die auf einen Kai warten | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 | Brennpunkte und Maßnahmen | hart | gibt `takt_setzen`, liest Lage | vorhanden |
 | Investitionen und Netzstile | hart | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
@@ -397,7 +397,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Ringe, Marken, Zinnober; Nachträge für Übergänge und Ring plus Ziffer | vorhanden, Nachtrag offen |
 | Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | offen |
 | Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
-| Regel 12, Lage | Engpass und Grundsätze | Reede belegt keinen Kai, Lage und `frei_ab` | offen |
+| Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | offen |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | offen |
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein `linie_anlegen` je Besitzer und Sekunde | offen |
@@ -574,7 +574,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Stillstand auf der längsten Stufe meldet `unterbesetzt`, ein Stau ist aber kein Schiffsmangel: Wie unterscheiden die Leser das? | Engpass und Grundsätze, Brennpunkte und Maßnahmen | Bei deren GDDs |
+| Stillstand auf der längsten Stufe meldet `unterbesetzt`, ein Stau ist aber kein Schiffsmangel: Wie unterscheiden die Leser das? | Engpass und Grundsätze, Brennpunkte und Maßnahmen | Teilweise beantwortet: Engpass und Grundsätze liefert je Linie die auf Kai wartenden Schiffe (Regel 15); hat eine `unterbesetzt`-Linie solche Schiffe, ist es Stau. Die Anzeige entscheidet Brennpunkte und Maßnahmen |
 | Welche Maßnahme bieten Brennpunkte bei `unterbesetzt` an, Schiffe statt Takt? | Brennpunkte und Maßnahmen | Bei dessen GDD |
 | Darf ein Takt jederzeit geändert werden, was kostet es? | Brennpunkte und Maßnahmen, Investitionen und Netzstile | Bei deren GDDs |
 | Startlinie in Bereich 1: wer legt sie an? | Einstieg, Investitionen und Netzstile | Bei deren GDDs |

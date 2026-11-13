@@ -44,7 +44,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 **Umlauf**
 
 8. Ein Schiff fährt die Hafenfolge seiner Linie bis zum letzten Hafen und über dieselben Häfen zurück. Jeder Abschnitt ist die Direktfahrt aus den Weltdaten; seine Dauer steht in den Formulas.
-9. Bei der Ankunft gibt das Schiff den Hafen an, fragt bei Engpass und Grundsätze den Kai an und geht an den Kai oder in die Warteschlange. Die Reihenfolge der Warteschlange bestimmt Engpass und Grundsätze.
+9. Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass und Grundsätze `kai_anfragen`. Bei der Antwort `am_kai` geht es an den Kai, bei `warten` in die Warteschlange. Die Reihenfolge der Warteschlange bestimmt Engpass und Grundsätze; weist es einen Kai zu, ruft es im selben Schritt `kai_zugewiesen(schiff)`, und das Schiff ist Am Kai und beginnt die Liegezeit (Regel 10). Die Lade-Reihenfolge wendet Fracht und Nachfrage an (`lade_regeln`), nicht dieses System.
 10. Zu Beginn der Liegezeit stehen Löschen und Laden fest: Es werden die Posten gelöscht, die hier aussteigen; dann fragt das Schiff so viel Ladung an, wie Platz frei ist. Am Wendehafen gilt dafür die Richtung der nächsten Abfahrt; bei `frei` 0 entfällt die Anfrage. Gültig ist ein Posten, dessen Ausstiegshafen auf der Linie in Fahrtrichtung nach dem aktuellen Hafen liegt; am Wendehafen zählt die Richtung der nächsten Abfahrt. Was danach am Hafen eintrifft, nimmt erst das nächste Schiff mit. Die Liegezeit steht in den Formulas (Grundzeit plus Menge; Entscheidung des Nutzers).
 11. Am Ende der Liegezeit gibt das Schiff den Kai frei. Jede Abfahrt läuft über das Ereignis `abfahrt` in Phase 30; bis dahin ist das Schiff „Wartet auf Abfahrt“. Am Zwischenhafen legt es in derselben Sekunde ab, ohne Takt (Liniennetz Regel 7). Am Wendehafen wechselt es die Richtung und ruft `abfahrt_reservieren` auf; es wartet auf Reede, bis `t_abfahrt` erreicht ist, und belegt keinen Kai (Liniennetz Regel 12). Es legt auch teilweise oder ganz leer ab.
 12. Beim Ablegen am Wendehafen ruft es `abfahrt_erfolgt` auf. Die Tag-Liste der Abfahrt geht auf die Reise über. Ab einem Zwischenhafen erbt die Reise die Tag-Liste der vorigen Reise. Eine Überführung ist eine Reise mit eigenem Zählerwert und leerer Tag-Liste.
@@ -75,7 +75,7 @@ Bei mehreren Fehlern gilt der zuerst genannte Grund. `zu_wenig_schiffe` lehnt da
 | Unzugeteilt | liegt auf Reede | nein | → Überführung, Am Kai oder Wartet auf Kai durch `schiffszahl_setzen` |
 | Überführung | fährt leer zum Wendehafen | nein | → Am Kai oder Wartet auf Kai bei Ankunft; → Unzugeteilt, wenn `ausscheidend` |
 | Fährt | Abschnitt der Linie | nein | → Am Kai oder Wartet auf Kai bei Ankunft; → Unzugeteilt, wenn `ausscheidend` |
-| Wartet auf Kai | auf Reede in der Warteschlange | nein | → Am Kai, sobald Engpass den Kai zuweist; → Unzugeteilt durch Regeln 6, 16 |
+| Wartet auf Kai | auf Reede in der Warteschlange | nein | → Am Kai bei `kai_zugewiesen`; → Unzugeteilt durch Regeln 6, 16 |
 | Am Kai | löscht und lädt | ja | → Fährt (Zwischenhafen oder Abfahrt jetzt); → Wartet auf Abfahrt (Abfahrt später); → Unzugeteilt, wenn `ausscheidend` |
 | Wartet auf Abfahrt | auf Reede, reserviert | nein | → Fährt bei `t_abfahrt`; → Unzugeteilt durch Regeln 6, 16 |
 
@@ -89,7 +89,7 @@ Alle Einträge außer Simulationskern, Weltdaten und Liniennetz und Takt sind vo
 | Weltdaten | Distanzen, `kapazitaet`, `geschwindigkeit`, `hat_kennung` | | Weltdaten |
 | Liniennetz und Takt | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, liest die Hafenfolge | `takt_geaendert`, `linie_aufgeloest`; gibt `schiffe_zugeteilt` und Planungswerte | Liniennetz (Aufrufe), Schiffe (Zuteilung, Planungsnummer) |
 | Fracht und Nachfrage | ruft `ladung_holen(hafen, linie, richtung, frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie, bedient)` | Posten | Schiffe (Schnittstelle), Fracht (Inhalt) |
-| Engpass und Grundsätze | ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen`; füllt die Lade-Reihenfolge | Kai-Zuweisung | Engpass (Kai), Schiffe (Lade-Schnittstelle) |
+| Engpass und Grundsätze | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen` | Rückruf `kai_zugewiesen(schiff)` | Engpass |
 | Investitionen und Netzstile | gibt `schiff_anlegen`, `schiffszahl_setzen` | Ablehnungsgrund | Schiffe |
 | Brennpunkte und Maßnahmen | gibt `schiffszahl_setzen`, liest Lesesicht | Ablehnungsgrund | Schiffe |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Schiffe |
@@ -257,7 +257,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Weltdaten | hart | Distanzen, `kapazitaet`, `geschwindigkeit`, `hat_kennung` | genannt |
 | Liniennetz und Takt | hart | Hafenfolge, `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`; meldet `takt_geaendert`, `linie_aufgeloest` | genannt |
 | Fracht und Nachfrage | hart | `ladung_holen(hafen, linie, richtung, frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`; die Schnittstelle gehört diesem GDD, der Inhalt Fracht und Nachfrage | vorhanden: Fracht und Nachfrage Regeln 9 bis 11 und 15 |
-| Engpass und Grundsätze | hart | `kai_anfragen`, `kai_freigeben`, `kai_verlassen`, Lade-Reihenfolge | offen, GDD fehlt |
+| Engpass und Grundsätze | hart | `kai_anfragen` mit Antwort `am_kai` oder `warten`, `kai_freigeben`, `kai_verlassen`, Rückruf `kai_zugewiesen`; die Lade-Reihenfolge läuft über Fracht und Nachfrage | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 
 **Von Schiffe und Reisen hängen ab**
 
@@ -432,7 +432,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 3, Game Feel | `design/gdd/game-concept.md` | Keine Einzeldisposition, Zeitraffer, sichtbar fahrende Schiffe | vorhanden |
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Rümpfe, Umriss-Ausnahme, Freiraum, Farbreservierung | vorhanden |
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
-| Regeln 9, 11, Visual/Audio | Engpass und Grundsätze | Kai, Warteschlange, Lade-Reihenfolge, Stau-Marke | offen |
+| Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
 | Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
@@ -450,7 +450,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - Linien über das echte System Liniennetz und Takt: L = [1, 2, 3] und M = [4, 5] von Besitzer 1, N = [5, 6] von Besitzer 2, alle Stufe 3 (`takt_s` 21600), solange nichts anderes genannt ist.
 - S1, S2, … sind Schiffe von Besitzer 1 mit aufsteigender `quelle`. Zahlenwerte für `quelle` stehen nur in AC-7, weil sich Linien und Schiffe je Besitzer und Bereich einen Zähler teilen (Simulationskern Regel 16).
 - T ist 1794090000. E ist der Fehlerzähler des Kerns, P die Zustandsprüfsumme.
-- `EG-Double` ersetzt Engpass und Grundsätze, solange dessen GDD fehlt: je Hafen eine einstellbare Kaizahl (Standard 1), Warteschlange in Anfragereihenfolge, protokolliert `kai_anfragen`, `kai_freigeben`, `kai_verlassen`.
+- `EG-Double` ersetzt Engpass und Grundsätze in diesen ACs: je Hafen eine einstellbare Kaizahl (Standard 1), Warteschlange in Anfragereihenfolge (wie Grundsatz `zuerst_da`), antwortet `am_kai` oder `warten`, ruft bei Freigabe `kai_zugewiesen` für das nächste wartende Schiff und protokolliert `kai_anfragen`, `kai_freigeben`, `kai_verlassen`.
 - `FN-Double` ersetzt Fracht und Nachfrage in den Integrationstests dieses GDD; das echte Verhalten steht in Fracht und Nachfrage (Regeln 9 bis 11, dort AC-49): liefert voreingestellte Posten je `(hafen, linie, richtung, frei)`, Standard keine, und protokolliert `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` und `linie_bedient`.
 - Zustände werden, wo nichts anderes steht, am Ende der genannten Sekunde gelesen.
 - Szenario `SR`: `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen, `FN-Double` mit 20 TEU je Anfrage (höchstens `frei`) und dem nächsten Hafen der Richtung als Ausstiegshafen. Besitzer 1 hat K an den Häfen 1, 4, 6 und H an 2, 5; Besitzer 2 hat zwei H an Hafen 5. Tag 0: `schiffszahl_setzen` L auf 4 und N auf 2. Tag 1: L auf 2. Tag 2: `takt_setzen` L auf Stufe 1. Tag 3: L auf 5. Tag 4: `linie_aufloesen` L. Ende nach Tag 6.
@@ -703,7 +703,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Kai-Zahl, Reihenfolge, Position in der Warteschlange | Engpass und Grundsätze | Beim GDD Engpass und Grundsätze |
+| Kai-Zahl, Reihenfolge, Position in der Warteschlange | Engpass und Grundsätze | Beantwortet: Engpass und Grundsätze Regeln 1 bis 8 |
 | Kosten der Klassen, Ausgleich der 3,7-fachen Leistung | Wirtschaft und Abrechnung | Beim GDD Wirtschaft und Abrechnung |
 | Zoom, Kartenmaßstab, Kollisionskriterium und Hysterese der Dichte-Stufen | Karte und Netzdarstellung | Beim GDD Karte und Netzdarstellung |
 | `ereignisse_pro_tag`, `anteil_schiffe_pm`, Render-Budget messen; Schwellen in AC-61 und AC-62 sind Vorschläge | Spike oder Prüfpunkt A | Vor der Produktion |
