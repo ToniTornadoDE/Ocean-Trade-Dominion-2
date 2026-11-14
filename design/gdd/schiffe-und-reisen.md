@@ -434,7 +434,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
 | Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
-| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei offen |
+| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 
@@ -553,7 +553,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | L, 1 unzugeteilt, soll 151 | `soll_ungueltig`, nicht `zu_wenig_schiffe` |
 
 - **AC-11** (Logic) **GIVEN** L mit 1 zugeteilten Schiff, dazu je 1 unzugeteiltes eigenes Schiff, 1 ausscheidendes Schiff von L, 1 ausscheidendes Schiff von M, 1 Schiff in Fahrt auf M und 1 unzugeteiltes Schiff von Besitzer 2, **WHEN** soll 3 beziehungsweise 4 geprüft wird, **THEN** wird soll 3 angenommen und soll 4 mit `zu_wenig_schiffe` abgelehnt.
-- **AC-12** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `schiffszahl_setzen`; `schiff_anlegen` ist kein Eintrag, sondern Teil von `schiff_kaufen` (Investitionen und Netzstile AC-6). `schiffszahl_setzen` nimmt ein einzelnes Schiff, einen Zielhafen oder eine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag (Regel 3).
+- **AC-12** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `schiffszahl_setzen`; `schiff_anlegen` ist kein Eintrag, sondern Teil von `schiff_kaufen` (Investitionen und Netzstile AC-6). `schiffszahl_setzen` nimmt kein einzelnes Schiff, keinen Zielhafen und keine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag (Regel 3).
 
 **Zuteilung (Regeln 4 bis 6)**
 

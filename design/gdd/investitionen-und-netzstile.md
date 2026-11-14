@@ -1,6 +1,6 @@
 # Investitionen und Netzstile
 
-> **Status**: In Design
+> **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
 > **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-14
@@ -18,17 +18,21 @@ Investitionen und Netzstile ist der Ort, an dem der Spieler Geld in Netz verwand
 
 Für den Spieler beantwortet das System die Frage „Was mache ich mit dem Gewinn?“. Einen Netzstil wählt niemand, er entsteht aus dem, was gekauft wird (Entscheidung des Nutzers, 2026-11-14). Wer Linien sternförmig über einen Hafen legt und dort Kais ausbaut, baut einen Hub. Wer Häfen direkt verbindet und neue Regionen öffnet, baut Direkt. Das System sorgt dafür, dass im MVP beide Wege kaufbar sind. Es zeigt in einer Lesesicht ein Stilmaß, das die Test-Messung und später die Chronik lesen; auf Erlöse wirkt es nicht. Ohne dieses System gäbe es kein Wachstum und keinen Grund, zwischen Möglichkeiten abzuwägen, und jedes Netz bliebe das Startnetz (Säule 5). Die Gleichwertigkeit der Stile ist kein Ziel des MVP; das Konzept nimmt das Balancing der Netzstile ausdrücklich aus.
 
+## Player Fantasy
+
+„Ich baue mein Netz, nicht irgendeins.“ Der Spieler fühlt sich als Reeder, der Gewinn in Netz verwandelt. Er überlegt am Morgen nach dem Stichtag, ob er Rotterdam einen zweiten Kai gibt oder Nordamerika öffnet. Jede Unterschrift ist sofort auf der Karte zu sehen und nicht mehr umkehrbar. Nach zwei Wochen erkennt er an der Form seines Netzes, ob er Hub oder Direkt gebaut hat, ohne dass er es je gewählt hätte (Säule 5). Ein Kauf ist ruhig und endgültig, kein Gewinnspiel (Game Feel).
+
 ## Detailed Design
 
-`economy-designer`, `systems-designer` und `game-designer` nicht konsultiert — Lean-Modus. Vor der Produktion von Hand prüfen.
+Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `systems-designer` und `economy-designer` gesehen (siehe dort). Vor der Produktion von Hand prüfen.
 
 ### Core Rules
 
 **Kaufkommandos**
 
 1. Das System besitzt vier Kaufkommandos: `schiff_kaufen`, `linie_kaufen`, `kai_kaufen` und `region_erschliessen` (Tabelle unten). Jedes ist genau ein Kommando des Simulationskerns (Regeln 11 bis 14) mit einem Eintrag im Log. Spieler und KI-Reederei nutzen dieselben Kommandos und Preise (Regel 12 des Kerns). Die KI-Reederei gibt je Besitzer und Sekunde höchstens ein Kaufkommando, weil ihre Kommandos direkt nach der Prüfung angenommen werden und erst am Ende der Sekunde wirken (Kern Regeln 11 und 13).
-2. Die Prüfung eines Kaufkommandos läuft in fester Reihenfolge: eigene Nutzdaten, dann die Prüfung des Zielsystems in dessen Reihenfolge, zuletzt `kauf_pruefen(besitzer, preis)` von Wirtschaft und Abrechnung. Es gilt der erste Grund. Eine Kasse, die nicht reicht, wird also nur gemeldet, wenn der Kauf sonst möglich wäre. Die Prüfung ist ohne Wirkung und über `kommando_pruefen` einzeln aufrufbar (Kern Regel 14).
-3. Die Wirkung wiederholt zuerst die ganze Prüfung aus Regel 2, Ziel und Kasse. Besteht sie, bucht sie mit `kauf_buchen(besitzer, preis, art, klasse, tags)` und führt dann die Teilwirkung des Zielsystems mit denselben Nutzdaten aus, im selben Schritt. `art` ist `schiff`, `linie`, `kai` oder `region`; `klasse` gilt nur bei `schiff` (Wirtschaft Regel 7). So laufen Kaufzeile und Netz nie auseinander, und ein Kauf bringt die Kasse nie unter null. Scheitert die wiederholte Prüfung, bucht die Wirkung nichts und ändert nichts. Bei einem Spielerkommando ist das ein Programmfehler, und der Fehlerzähler steigt um 1. Bei einem KI-Kommando ist es regulär, etwa wenn ein Stichtag derselben Sekunde die Kasse gesenkt hat, und der Fehlerzähler bleibt unverändert. `schiff_anlegen`, `linie_anlegen` und `kais_setzen` sind keine eigenen Kommandos, sondern Teilprüfung und Teilwirkung ihrer Systeme, die nur ein Kaufkommando oder der Startzustand aufruft (Nachzug in Schiffe und Reisen, Liniennetz und Takt sowie Engpass und Grundsätze, mit Freigabe des Nutzers). Ein Kauf an der Kasse vorbei ist so ausgeschlossen.
+2. Die Prüfung eines Kaufkommandos läuft in fester Reihenfolge: eigene Nutzdaten, dann die Prüfung des Zielsystems in dessen Reihenfolge, zuletzt `kauf_pruefen(besitzer, preis)` von Wirtschaft und Abrechnung. Es gilt der erste Grund. Eine Kasse, die nicht reicht, wird also nur gemeldet, wenn der Kauf sonst möglich wäre. Die Prüfung ist ohne Wirkung und über `kommando_pruefen` einzeln aufrufbar (Kern Regel 14). Ausnahme `kai_kaufen`: Zuerst prüft Engpass die Kennung (`hafen_unbekannt`), weil `kein_rueckbau` die aktuelle Zahl am Hafen braucht; danach folgen `kein_rueckbau`, die übrige Prüfung von `kais_setzen` und die Kasse (Kommandotabelle).
+3. Die Wirkung wiederholt zuerst die ganze Prüfung aus Regel 2, Ziel und Kasse. Besteht sie, bucht sie mit `kauf_buchen(besitzer, preis, art, klasse, tags)` und führt dann die Teilwirkung des Zielsystems mit denselben Nutzdaten aus, im selben Schritt. `art` ist `schiff`, `linie`, `kai` oder `region`; `klasse` gilt nur bei `schiff` (Wirtschaft Regel 7). So laufen Kaufzeile und Netz nie auseinander, und ein Kauf bringt die Kasse nie unter null. Scheitert die wiederholte Prüfung, bucht die Wirkung nichts und ändert nichts. Bei einem Spielerkommando ist das ein Programmfehler, und der Fehlerzähler steigt um 1. Bei einem KI-Kommando ist es regulär, etwa wenn ein Stichtag derselben Sekunde die Kasse gesenkt hat, und der Fehlerzähler bleibt unverändert. Im Kontrollverlauf des Nachweises lehnt der Kern ein geloggtes Kaufkommando, dessen Prüfung dort scheitert, schon in der Prüfung ab; der Fehlerzähler bleibt gleich (AC-33). Fehlerzähler + 1 gilt nur im Hauptverlauf. `schiff_anlegen`, `linie_anlegen` und `kais_setzen` sind keine eigenen Kommandos, sondern Teilprüfung und Teilwirkung ihrer Systeme, die nur ein Kaufkommando oder der Startzustand aufruft (Nachzug in Schiffe und Reisen, Liniennetz und Takt sowie Engpass und Grundsätze, mit Freigabe des Nutzers). Ein Kauf an der Kasse vorbei ist so ausgeschlossen.
 4. Erzeugt ein Kauf ein Stammobjekt (Schiff, Linie), merkt die Prüfung dessen `quelle` vor und schreibt sie in die Nutzdaten, wie es das Zielsystem verlangt (Kern Regeln 11 und 16). Spielerkäufe liegen in Bereich 0, KI-Käufe in Bereich 1.
 5. Gekauft wird jederzeit, solange der Kern ein Spielerkommando annimmt (Live), für die KI in jedem rechnenden Zustand. Es gibt kein Kaufenster und keine Sperrfrist (Säule 4; Entscheidung des Nutzers, 2026-11-14). Der Stichtag ist nur der Zeitpunkt, an dem der Saldo in die Kasse kommt.
 6. **Preise.** Ein Schiff kostet `kaufpreis` seiner Klasse aus den Weltdaten. Eine Linie kostet `linie_preis`, ein Kai `kai_preis` je zusätzlichem Kai, beide fest. Eine Region kostet `region_preis(n)`, wobei n die Zahl der schon erschlossenen Regionen des Besitzers ist; jede weitere ist teurer als die vorige (Formulas). Es gibt keine Rabatte, keine Erstattung und keinen Verkauf.
@@ -158,10 +162,12 @@ The region_preis formula is defined as:
 
 `region_preis(n) = rund_div(region_preis(n − 1) · region_faktor_pm, 1000)` für n ≥ 2
 
+Zählt n keine Region, weil eine Regeldaten-Version die Heimatregion entfernt hat, gilt n = 1, also `region_basis`.
+
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| n | int | 1 bis `regionen_zahl` − 1 (MVP 1 bis 5) | calculated | schon erschlossene Regionen des Käufers |
+| n | int | 1 bis `regionen_zahl` − 1 (MVP 1 bis 5); kleinster Wert 1 (siehe oben) | calculated | schon erschlossene Regionen des Käufers |
 | region_basis | int | 1 bis 10^12 | data file | Preis der ersten zusätzlichen Region |
 | region_faktor_pm | int | 1001 bis 3000 | data file | Faktor je weiterer Region in Promille; > 1000 sichert, dass jede weitere Region teurer ist |
 | regionen_zahl | int | 2 bis Zahl der Weltdaten-Regionen | calculated (Weltdaten) | im MVP 6 |
@@ -208,7 +214,7 @@ Die Heimatregion hat nur 2 Häfen, deshalb brauchen beide Stile früh Region 1. 
 
 ## Edge Cases
 
-`systems-designer` nicht konsultiert — Lean-Modus. Vor der Produktion von Hand prüfen.
+Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `systems-designer` und `economy-designer` gesehen (siehe dort). Vor der Produktion von Hand prüfen.
 
 **Geld**
 
@@ -234,6 +240,7 @@ Die Heimatregion hat nur 2 Häfen, deshalb brauchen beide Stile früh Region 1. 
 - **If ein Hafen nicht erschlossen ist**: Die Vorprüfung `kauf_vorpruefen` meldet `hafen_nicht_erschlossen`, es entsteht kein Kommando (Regel 11). Die Oberfläche zeigt den Hafen hohl (Liniennetz und Takt).
 - **If eine neue Regeldaten-Version Regionen oder Häfen ergänzt**: Sie sind für alle Besitzer nicht erschlossen. `n` zählt die erschlossenen Regionen weiter, der Preis der nächsten Region folgt der Kurve.
 - **If eine Regeldaten-Version eine erschlossene Region entfernt**: Die Kennung bleibt im Zustand und in der Prüfsumme, wird aber beim Lesen übergangen und zählt nicht in `n` (Weltdaten, Edge Cases „entfernte Kennung“).
+- **If eine Regeldaten-Version die Heimatregion entfernt und n dadurch 0 wäre**: Es gilt n = 1, der nächste Regionspreis ist `region_basis` (Formulas, `region_preis`).
 - **If eine Heimatregion nur einen Hafen hat**: Der Startzustand hat keine Linie; das Schiff liegt unzugeteilt am Heimathafen. Im MVP hat jede Region zwei Häfen.
 - **If Reederei-Identität keinen Heimathafen liefert** (noch nicht entworfen): Vorläufig gilt der Hafen mit der kleinsten Kennung, Hamburg (1), für den Spieler. Die KI-Reederei legt ihren Heimathafen in ihrem GDD fest.
 
@@ -297,6 +304,21 @@ Die Heimatregion hat nur 2 Häfen, deshalb brauchen beide Stile früh Region 1. 
 | Game Concept | MVP-Punkt 11 und Kernmechanik 1: „Investitionen an festen Abrechnungszeitpunkten“ wird zu „jederzeit aus der Kasse; der Stichtag bringt das Geld“ |
 
 **Systemindex:** Zeile 12 bekommt Reederei-Identität als weiche Abhängigkeit.
+
+## Tuning Knobs
+
+Die sicheren Bereiche sind Schätzungen aus dem Frühpfad. Der Zeitraffer-Spike bestätigt sie oder ersetzt sie.
+
+| Wert | Start | sicher | Wirkung im Spiel | zu niedrig | zu hoch |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| `linie_preis` | 2 000 000 | 1 000 000 bis 4 000 000 | wie schnell das Netz in die Breite wächst | Linien werden beliebig, `linien_max` ist früh erreicht | Spieler bleiben beim Startnetz, Hub und Direkt unterscheiden sich kaum |
+| `kai_preis` | 3 000 000 | 1 500 000 bis 6 000 000 | Preis des Hub-Wegs | Engpass Kai löst sich zu billig | Hub lohnt sich nie, Stau bleibt |
+| `region_basis` | 6 000 000 | 3 000 000 bis 12 000 000 | erster Schritt in den Direkt-Weg | Regionen sind schon am Tag 1 kaufbar | erste Region erst nach etwa einer Woche |
+| `region_faktor_pm` | 1800 | 1500 bis 2200 | wie lange Regionen eine Geldsenke bleiben (etwa 22 Tage) | Senke früh erschöpft | letzte Region praktisch unerreichbar |
+| `kais_max` | 4 | 3 bis 6 (Ladebereich 2 bis 16) | Obergrenze des Hub-Wegs je Hafen | Hub stößt früh an die Decke | Kai-Last fällt unter 400 ‰, der Engpass Kai verschwindet |
+| `start_takt_stufe` | 0 | 0 bis 1 | Takt der Startlinie | — | dichterer Takt braucht mehr Schiffe als der Start hat |
+| `stil_min_linien`, `stil_min_haefen` | 4, 4 | 3 bis 6 | ab wann das Stilmaß ein Etikett zeigt | Etikett springt im Startnetz | Etikett erst spät |
+| `stil_direkt_max_pm`, `stil_hub_min_pm` | 400, 650 | 300 bis 500, 600 bis 750 | Grenzen der Etiketten | — | „gemischt“ wird zu breit oder zu schmal |
 
 ## Visual/Audio Requirements
 
@@ -449,7 +471,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 **Eingriffs-IDs (Regeln 7 bis 9)**
 
-- **AC-14** (Logic) **GIVEN** `kasse` 30 000 000 (Seam) und Region 2 erschlossen, **WHEN** in einer Periode nacheinander `linie_kaufen([1, 3], 0)`, `kai_kaufen(3, 2)`, `schiff_kaufen(1, K)` und `region_erschliessen(3)` angenommen sind, **THEN** tragen Linien- und Kaikauf die Eingriffs-IDs a < b, Schiff und Region die ID 0; der Zähler der Eingriffs-IDs steigt um genau 2. Die Kaufzeile ist 2 000 000 + 3 000 000 + 7 200 000 + 10 800 000 = 23 000 000, `kasse` danach 7 000 000. Die Tags der Kaufzeile sind [a, b]. Die neue Linie hat `eingriff_anlegen` a und die Tag-Liste [a]. Fünf Linien- oder Kaikäufe in einer Periode ergeben eine Kaufzeile mit den 4 kleinsten IDs und gesetztem `tags_gekappt`.
+- **AC-14** (Logic) **GIVEN** `kasse` 30 000 000 (Seam) und Region 2 erschlossen (Seam, ohne Kauf), **WHEN** in einer Periode nacheinander `linie_kaufen([1, 3], 0)`, `kai_kaufen(3, 2)`, `schiff_kaufen(1, K)` und `region_erschliessen(3)` angenommen sind, **THEN** tragen Linien- und Kaikauf die Eingriffs-IDs a < b, Schiff und Region die ID 0; der Zähler der Eingriffs-IDs steigt um genau 2. Die Kaufzeile ist 2 000 000 + 3 000 000 + 7 200 000 + 10 800 000 = 23 000 000, `kasse` danach 7 000 000. Die Tags der Kaufzeile sind [a, b]. Die neue Linie hat `eingriff_anlegen` a und die Tag-Liste [a]. Fünf Linien- oder Kaikäufe in einer Periode ergeben eine Kaufzeile mit den 4 kleinsten IDs und gesetztem `tags_gekappt`.
 - **AC-15** (Logic) **GIVEN** die Startlinie, **WHEN** `linie_aufloesen` angenommen ist, **THEN** trägt das Kommando eine Eingriffs-ID c ≠ 0, das `LT-Double` protokolliert die Wirkung mit unveränderten Nutzdaten, und `kasse` und Hauptbuch bleiben unverändert. Für eine unbekannte Linie lautet der Grund `linie_unbekannt` (Liniennetz und Takt).
 - **AC-16** (Integration, vorläufig: Nachweis) **GIVEN** ein Fenster mit 3 Eingriffen des `MA-Double` (`eingriffe_nachweis_max` 3), **WHEN** `linie_kaufen` und `kai_kaufen` folgen, **THEN** werden beide angenommen und wirken, tragen IDs ≠ 0 und bekommen keinen eigenen Kontrollverlauf. Kein Kauf wird gesperrt.
 

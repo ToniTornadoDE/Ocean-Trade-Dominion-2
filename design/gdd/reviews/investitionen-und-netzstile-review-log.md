@@ -38,3 +38,35 @@ Reviewed-Content-Hash: design/gdd/nachweis.md 47e86300618f9964c1fa29a6d3ad15e98e
 Reviewed-Content-Hash: design/gdd/spielstand.md f497d8241df9e808c26c319af39aceac43bb72f1
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
 Reviewed-Content-Hash: design/gdd/systems-index.md 224a11aae6fa5c6ad4be221f8927662294875d75
+
+## Review — 2026-11-14 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: keine (Lean-Modus)
+Blocking items: 3 | Recommended: 10
+Summary: Re-Review nach Commit ac40840. Die alten Blocker 2 (`kais_max` 2 bis 16, Ladeprüfung hier) und 3 (AC-12, nachgerechnet) sind behoben. Blocker 1 ist nur teilweise behoben: Beim Fix ging in Schiffe AC-12 eine Verneinung verloren, und Liniennetz AC-53, AC-54 sowie Engpass AC-32 nutzen noch `linie_anlegen` beziehungsweise `kais_setzen` als geloggte oder ausgeführte Kommandos. Alle Blocker sind mechanisch und liegen in Geschwister-GDDs; das GDD selbst ist stimmig, die Registry-Werte stimmen. Nach Nutzerregel folgt kein weiteres Re-Review.
+Prior verdict resolved: teilweise (2 von 3 Blockern)
+Findings:
+- [BLOCKING] Nachzug Schiffe AC-12 (Zeile 556): „`schiffszahl_setzen` nimmt ein einzelnes Schiff, einen Zielhafen oder eine Abfahrt entgegen“ widerspricht Schiffe Regel 3; Verneinung beim Fix verloren („nimmt kein …“).
+- [BLOCKING] Nachzug Liniennetz AC-53 und AC-54 (Zeilen 512, 513): geloggtes `linie_anlegen` gibt es nicht mehr; `linie_kaufen` nennen, in AC-53 auch keine Kaufzeile bei Ablehnung in der Wiedergabe.
+- [BLOCKING] Nachzug Engpass AC-32 (Zeile 587): Fork „führt `kais_setzen` aus“; richtig `kai_kaufen` (ändert auch die Kasse des Forks).
+- [RECOMMENDED] Core Rules Regel 2: Ausnahme `hafen_unbekannt` vor `kein_rueckbau` bei `kai_kaufen` im Text nennen (offen seit erstem Review).
+- [RECOMMENDED] Core Rules Regel 3: Ablehnung im Kontrollverlauf schon in der Prüfung, ohne Fehlerzähler (offen).
+- [RECOMMENDED] Nachzug Wirtschaft Edge Cases Zeile 296: Begründung gilt nicht für KI-Kommandos (offen).
+- [RECOMMENDED] Nachzug Engpass: tote Pfade nach „kein Rückbau“ (Edge Case Zeile 278, AC-9, AC-14) als nur im Test erreichbar vermerken (offen).
+- [RECOMMENDED] Nachzug Liniennetz: Edge Cases 242 und 247, UI Zeile 351, Zeile 403 nennen `linie_anlegen` wie ein Kommando (offen, erweitert).
+- [RECOMMENDED] Nachzug Schiffe Zeile 437: `schiff_anlegen` unter „Kommandos“ (neu).
+- [RECOMMENDED] Formulas Regionspreis: `region_preis(0)`, wenn eine Regeldaten-Version die Heimatregion entfernt (offen).
+- [RECOMMENDED] Kopfzeile und Konsultationshinweise: „In Design“ gegenüber Index „Designed“; Zeile 23 und 211 gegen Zeile 108 (offen).
+- [RECOMMENDED] Player Fantasy, Tuning Knobs: fehlen (bei standard nur Hinweis); sichere Bereiche der Startwerte fehlen (offen).
+- [RECOMMENDED] Cross-References, Open Questions: Prognose nennt noch alte Kommandonamen (Zeilen 363, 531); wird dort angeglichen, kein Blocker.
+- [NICE-TO-HAVE] AC-14: „Region 2 erschlossen“ über Seam setzen (offen).
+Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 72af42408b98fc71ed13a37cebd77b99eee78ba6
+Reviewed-Content-Hash: design/registry/entities.yaml 446813fdf46311ed0c3604f9169e2b520608ca70
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md a63d8fba9b7142eeb43791f061e2e1533c429b43
+Reviewed-Content-Hash: design/gdd/liniennetz-und-takt.md a53200d8505e41276275c8b06657ad2023fcef86
+Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md 43cb9a21c20072bcd525d912137879c972f68a79
+Reviewed-Content-Hash: design/gdd/engpass-und-grundsaetze.md 12308222356a3324392ff663ff79b137c37c3997
+Reviewed-Content-Hash: design/gdd/brennpunkte-und-massnahmen.md e789eab71473ac861e90dafdb4b18269913720de
+Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 1112f46edaf959e2d56a2ae6900661ac15768a91
+Reviewed-Content-Hash: design/gdd/systems-index.md 3404bf6215e247af19083e827ed516815cb11721

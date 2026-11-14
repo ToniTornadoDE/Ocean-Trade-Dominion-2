@@ -293,7 +293,7 @@ The periode_nr formula is defined as:
 **Kauf**
 
 - **If ein Kommando mehrere Käufe bündelt**: Das auslösende System ruft `kauf_pruefen` einmal mit der Summe aller Beträge und danach `kauf_buchen` je Kauf. Es gibt keine Teilkäufe.
-- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein, weil Prüfung und Wirkung im selben Kommando liegen und der Kern dazwischen nicht rechnet (Simulationskern Regel 11). Die Buchung erfolgt trotzdem, weil das Kommando angenommen ist, und der Fehlerzähler steigt um 1. Das Konto ist dann im Dispo.
+- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein: Investitionen und Netzstile wiederholt vor `kauf_buchen` die ganze Prüfung (dort Regel 3). Senkt ein Stichtag derselben Sekunde die Kasse vor einem KI-Kauf, ruft es `kauf_buchen` gar nicht. Die Buchung erfolgt trotzdem, weil das Kommando angenommen ist, und der Fehlerzähler steigt um 1. Das Konto ist dann im Dispo.
 - **If ein Kauf in einem Fork der Prognose geprüft wird**: Prüfung und Buchung laufen im Fork mit dessen Kasse; der Hauptverlauf bleibt unberührt (Simulationskern Regel 25).
 
 **Erlös**

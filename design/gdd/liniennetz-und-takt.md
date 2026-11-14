@@ -239,12 +239,12 @@ The abfahrten_pro_tag_netz formula is defined as:
 **Kommandos und Spielstand**
 
 - **If die umgekehrte Hafenfolge einer aktiven eigenen Linie angelegt wird**: Ablehnung `linie_doppelt`. Aufgelöste Linien zählen nicht; dieselbe Folge darf neu entstehen, mit neuer Kennung.
-- **If in einem Kontrollverlauf `linie_anlegen` fehlt und danach `takt_setzen` kommt**: Das Kommando wird dort mit `linie_unbekannt` abgelehnt, der Fehlerzähler bleibt unverändert (Simulationskern, Edge Cases).
+- **If in einem Kontrollverlauf `linie_kaufen` fehlt und danach `takt_setzen` kommt**: Das Kommando wird dort mit `linie_unbekannt` abgelehnt, der Fehlerzähler bleibt unverändert (Simulationskern, Edge Cases).
 - **If eine Regeldaten-Version `takt_stufen_s` ändert**: Gespeichert ist der Stufen-Index, die neue Zeit gilt ab der gespeicherten Spielzeit (Simulationskern, Edge Cases). Wartende werden nicht neu eingeplant, die Fenster bleiben; eine kleinere Fensterlänge entfernt die ältesten Werte. Liegt der Index außerhalb der neuen Liste, gilt das als gescheiterte Migration.
 - **If der Zustand auf einen Hafen verweist, den es nicht mehr gibt**: `hat_kennung` beim Laden; ohne Migration gescheiterte Migration (Weltdaten, Edge Cases).
 - **If ein geloggtes Kommando auf einen entfernten Hafen verweist**: Das Kommando wird verworfen, der Eingriff lautet „nicht ermittelt (Regeländerung)“.
 - **If die Tag-Liste einer Abfahrt die Grenze überschreitet**: Es gilt der Kern (Regel 15): Überzählige IDs entfallen von oben, auch die der aktuellen Maßnahme, und `tags_gekappt` wird gesetzt. Das ist gewollt, weil Tags nur vorsortieren und das Ergebnis aus dem Kontrollverlauf kommt (Regel 19; Entscheidung des Nutzers, 2026-11-09).
-- **If ein Kontrollverlauf eine Erschließung weglässt, ein späteres `linie_anlegen` aber nicht**: Das geloggte Kommando läuft dort weiter, weil „erschlossen“ außerhalb des Kommandos geprüft wird. Das Ergebnis der Erschließung rechnet die spätere Linie daher nicht ein (Entscheidung des Nutzers, 2026-11-09; Nachweis bestätigt das beim GDD).
+- **If ein Kontrollverlauf eine Erschließung weglässt, ein späteres `linie_kaufen` aber nicht**: Das geloggte Kommando läuft dort weiter, weil „erschlossen“ außerhalb des Kommandos geprüft wird. Das Ergebnis der Erschließung rechnet die spätere Linie daher nicht ein (Entscheidung des Nutzers, 2026-11-09; Nachweis bestätigt das beim GDD).
 
 **Mögliche Ausnutzung**
 
@@ -348,7 +348,7 @@ Das System besitzt keine eigenen Screens. Es liefert Inhalte an Karte und Netzda
 
 | Ablauf | Inhalt | Kommando |
 | ---- | ---- | ---- |
-| Linie anlegen | Häfen auf der Karte der Reihe nach antippen, 2 bis 4; erneutes Antippen entfernt den Hafen. Nicht erschlossene Häfen sind hohl und nicht wählbar. Danach Takt wählen (`schiffe_bedarf` aus `bedarf_vorschau`) und bestätigen | `linie_anlegen` |
+| Linie anlegen | Häfen auf der Karte der Reihe nach antippen, 2 bis 4; erneutes Antippen entfernt den Hafen. Nicht erschlossene Häfen sind hohl und nicht wählbar. Danach Takt wählen (`schiffe_bedarf` aus `bedarf_vorschau`) und bestätigen | `linie_kaufen` (Investitionen und Netzstile) |
 | Takt ändern | Vier Stufen mit Abstand, Ringen und `schiffe_bedarf_je_stufe`, die aktuelle Stufe ist markiert. Sie lässt sich nicht erneut setzen | `takt_setzen` |
 | Linie auflösen | Bestätigung nennt die Zahl betroffener Schiffe und dass sie danach unzugeteilt sind; Umriss-Button | `linie_aufloesen` |
 
@@ -400,7 +400,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Designed): `linie_preis`, Erschließung je Region, Startlinie |
-| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein `linie_anlegen` je Besitzer und Sekunde | offen |
+| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | offen |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
 | UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | offen |
@@ -509,8 +509,8 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-50** (Integration) **GIVEN** ein Spielstand aus `R1` mit Stufe 3 und `letzte_abfahrt` 1794100000, `R2` setzt Index 3 auf 14400, **WHEN** geladen und bei Spielzeit 1794105000 reserviert wird, auch im Nachholen, **THEN** ist der Index weiter 3, das Ergebnis 1794114400, wartende Abfahrten bleiben.
 - **AC-51** (Integration) **GIVEN** ein Spielstand mit Stufe 3, `R3` enthält nur 3 Stufen, **WHEN** geladen wird, **THEN** gilt die gescheiterte Migration: Der Kern bleibt in Laden, kein System ist teilweise geladen, beide Plätze bleiben bytegleich.
 - **AC-52** (Integration) **GIVEN** ein Zustand mit Hafen 3 und Weltdaten ohne Hafen 3, ohne Migration, **WHEN** geladen wird, **THEN** liefert `hat_kennung` falsch, und es gilt die gescheiterte Migration wie in AC-51.
-- **AC-53** (Integration) **GIVEN** ein geloggtes `linie_anlegen` mit Häfen [1, 3], Hafen 3 ist entfernt, **WHEN** die Wiedergabe es erreicht, **THEN** wird es verworfen, E bleibt unverändert, der Eingriff lautet „nicht ermittelt (Regeländerung)“, das Laden scheitert nicht.
-- **AC-54** (Integration) **GIVEN** ein Kontrollverlauf ohne `linie_anlegen`, gefolgt vom geloggten `takt_setzen`, **WHEN** er rechnet, **THEN** wird `takt_setzen` mit `linie_unbekannt` abgelehnt, E bleibt unverändert.
+- **AC-53** (Integration) **GIVEN** ein geloggtes `linie_kaufen` mit Häfen [1, 3], Hafen 3 ist entfernt, **WHEN** die Wiedergabe es erreicht, **THEN** wird es verworfen, es entsteht keine Kaufzeile, E bleibt unverändert, der Eingriff lautet „nicht ermittelt (Regeländerung)“, das Laden scheitert nicht.
+- **AC-54** (Integration) **GIVEN** ein Kontrollverlauf ohne `linie_kaufen`, gefolgt vom geloggten `takt_setzen`, **WHEN** er rechnet, **THEN** wird `takt_setzen` mit `linie_unbekannt` abgelehnt, E bleibt unverändert.
 
 **Übergreifend**
 
