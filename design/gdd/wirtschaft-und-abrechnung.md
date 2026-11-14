@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-13
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -46,7 +46,7 @@ Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Pro
 
 **Ausgeben**
 
-7. **Kauf.** Wirtschaft entscheidet nicht, was gekauft wird; das tut das auslösende System, im MVP Investitionen und Netzstile. In der Prüfung seines Kommandos ruft es `kauf_pruefen(besitzer, betrag)`. Die Antwort ist in dieser Reihenfolge `betrag_ungueltig` (Betrag ≤ 0), `kein_konto` (Besitzer 0 oder ohne Konto), `kasse_reicht_nicht` (`kasse` < `betrag`) oder `ok`. Nimmt der Kern das Kommando an, ruft es in der Wirkung `kauf_buchen(besitzer, betrag, art, klasse, tags)`. `art` ist `schiff` oder eine Investitionsart, die Investitionen und Netzstile festlegt; `klasse` gilt nur bei `schiff`. Der Betrag geht sofort von der Kasse ab und als Kaufzeile in die laufende Periode. Findet `kauf_buchen` einen Betrag ≤ 0, einen Besitzer ohne Konto oder bei `schiff` eine unbekannte Klasse, bucht es nichts und erhöht den Fehlerzähler um 1. Ist `art` ein Schiff, vermerkt das Konto die Klasse und die Kaufsekunde als Kaufmarke für die Betriebskosten (Regel 9). Den Kaufpreis eines Schiffs liest das auslösende System aus `kaufpreis` seiner Klasse in den Weltdaten; Preise anderer Investitionen legt Investitionen und Netzstile fest.
+7. **Kauf.** Wirtschaft entscheidet nicht, was gekauft wird; das tut das auslösende System, im MVP Investitionen und Netzstile. In der Prüfung seines Kommandos ruft es `kauf_pruefen(besitzer, betrag)`. Die Antwort ist in dieser Reihenfolge `betrag_ungueltig` (Betrag ≤ 0), `kein_konto` (Besitzer 0 oder ohne Konto), `kasse_reicht_nicht` (`kasse` < `betrag`) oder `ok`. Nimmt der Kern das Kommando an, ruft es in der Wirkung `kauf_buchen(besitzer, betrag, art, klasse, tags)`. `art` ist `schiff` oder eine Investitionsart, die Investitionen und Netzstile festlegt (`linie`, `kai`, `region`; Nachzug 2026-11-14); `klasse` gilt nur bei `schiff`. Der Betrag geht sofort von der Kasse ab und als Kaufzeile in die laufende Periode. Findet `kauf_buchen` einen Betrag ≤ 0, einen Besitzer ohne Konto oder bei `schiff` eine unbekannte Klasse, bucht es nichts und erhöht den Fehlerzähler um 1. Ist `art` ein Schiff, vermerkt das Konto die Klasse und die Kaufsekunde als Kaufmarke für die Betriebskosten (Regel 9). Den Kaufpreis eines Schiffs liest das auslösende System aus `kaufpreis` seiner Klasse in den Weltdaten; Preise anderer Investitionen legt Investitionen und Netzstile fest.
 8. **Kredit.** Mit `kredit_aufnehmen(betrag)` erhöhen sich `kasse` und `schuld` sofort um `betrag`, solange `schuld` danach höchstens den Kreditrahmen erreicht. Der Rahmen ist ein Anteil des Flottenwerts, der Summe von `kaufpreis` über alle eigenen Schiffe (Formulas). Mit `kredit_tilgen(betrag)` sinken `kasse` und `schuld` sofort um `betrag`; dafür muss `kasse` ≥ `betrag` und `schuld` ≥ `betrag` sein. Beide Kommandos gehören Wirtschaft und Abrechnung, Spieler und KI nutzen sie gleich.
 
 **Stichtag**
@@ -311,7 +311,7 @@ The periode_nr formula is defined as:
 **Abhängige Systeme**
 
 - **If ein Engpass entsteht (Überlast, Wartezeit am Kai)**: Er kostet keine eigene Kostenart, nur entgangene Erlöse (Entscheidung des Nutzers vom 13. November 2026, Säule 4; Engpass und Grundsätze, Dependencies).
-- **If Investitionen und Netzstile keine weiteren Geldsenken liefert**: Nach der Sättigung mit Schiffen wächst die Kasse ohne Grenze. Das ist offen (Open Questions).
+- **If Investitionen und Netzstile keine weiteren Geldsenken liefert**: Nach der Sättigung mit Schiffen wächst die Kasse ohne Grenze. Im MVP sind die steigenden Regionspreise die einzige Senke; nach etwa 22 Tagen sind alle Regionen erschlossen, weitere Senken liefert Fortschritt (Investitionen und Netzstile, Open Questions).
 
 `systems-designer` für diesen Abschnitt nicht eigens konsultiert (Lean-Modus); seine Hinweise aus Formulas sind eingearbeitet.
 
@@ -330,7 +330,7 @@ The periode_nr formula is defined as:
 
 | System | Art | Schnittstelle | Stand |
 | ---- | ---- | ---- | ---- |
-| Investitionen und Netzstile | hart | `kauf_pruefen`, `kauf_buchen`; liest `kaufpreis` aus den Weltdaten | nicht entworfen |
+| Investitionen und Netzstile | hart | `kauf_pruefen`, `kauf_buchen`; liest `kaufpreis` aus den Weltdaten | Designed |
 | Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | nicht entworfen |
 | Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | nicht entworfen |
 | KI-Reederei | hart | `kredit_aufnehmen`, `kredit_tilgen`, Lesesicht; eigenes Konto | nicht entworfen |
@@ -583,7 +583,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | 3 | – | 100 | `kein_konto` |
 | 0 | – | 100 | `kein_konto` |
 
-- **AC-14** (Logic, vorläufig: Investitionen und Netzstile) **GIVEN** `kasse` 10 000 000, 1 K und `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, **WHEN** `IN-Double` bei +10 800 einen K mit `kauf_buchen(1, 7 200 000, schiff, K, {9})` kauft, **THEN** gilt:
+- **AC-14** (Logic, `IN-Double`; das echte `schiff_kaufen` bucht ohne Tags, Investitionen und Netzstile Regel 8) **GIVEN** `kasse` 10 000 000, 1 K und `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, **WHEN** `IN-Double` bei +10 800 einen K mit `kauf_buchen(1, 7 200 000, schiff, K, {9})` kauft, **THEN** gilt:
   - `kasse` ist sofort 2 800 000.
   - Die Kaufzeile hat 7 200 000 und die Tags {9}.
   - Die Kaufmarke ist (K, +10 800).
@@ -802,14 +802,14 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | Frage | Zuständig | Bis wann |
 | ---- | ---- | ---- |
 | Sind zwei Netzstile wirtschaftlich gleichwertig (Säule 5)? Im gleichseitigen Rechenbeispiel liegt der Hub 14 % hinter Direkt. Zeitraffer-Spike mit echter Weltgeometrie, `erloes_grund` und `erloes_je_sm` gemeinsam einstellen. | economy-designer, Spike | vor Prüfpunkt A |
-| Welche Geldsenken gibt es nach der Sättigung mit Schiffen (etwa ab Tag 14)? Ohne sie wächst die Kasse ohne Grenze. | Investitionen und Netzstile | beim GDD Investitionen und Netzstile |
+| Welche Geldsenken gibt es nach der Sättigung mit Schiffen (etwa ab Tag 14)? Ohne sie wächst die Kasse ohne Grenze. | Investitionen und Netzstile | Beantwortet: im MVP nur Regionspreise, danach Fortschritt (Investitionen und Netzstile Formulas) |
 | Text in Schiffe und Reisen, „Folgen für die Planung“: 370 gegen 101 TEU je Tag gelten bei voller Füllung, nicht bei 50 % Planungsfüllung; das Verhältnis 3,7 stimmt. Korrektur mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Schiffe und Reisen | beim nächsten Nachzug von Schiffe und Reisen |
-| Startflotte und Startzustand der Konten (Annahme: 1 Küstenfrachter, 1 Linie) | Einstieg, Investitionen und Netzstile | bei deren GDDs |
-| Gibt es im MVP einen Schiffsverkauf? Dann braucht `betrieb_periode` Verkaufsmarken, und der Kreditrahmen kann unter die Schuld sinken. | Investitionen und Netzstile | beim GDD Investitionen und Netzstile |
+| Startflotte und Startzustand der Konten (Annahme: 1 Küstenfrachter, 1 Linie) | Einstieg, Investitionen und Netzstile | Teilweise beantwortet: je Konto 1 Küstenfrachter auf 1 Linie vom Heimathafen, ohne Kosten (Investitionen und Netzstile Regel 15); die Anzeige legt Einstieg fest |
+| Gibt es im MVP einen Schiffsverkauf? Dann braucht `betrieb_periode` Verkaufsmarken, und der Kreditrahmen kann unter die Schuld sinken. | Investitionen und Netzstile | Beantwortet: kein Verkauf und kein Umrüsten im MVP (Investitionen und Netzstile Regel 14) |
 | Welcher Wert misst das Ergebnis eines Eingriffs (Kasse, Saldo, Erlöse)? | Nachweis | beim GDD Nachweis |
 | Wie erscheint der Stichtag im Zeitraffer und im Logbuch? | Zeitraffer, Rückkehr, Logbuch | bei dessen GDD |
 | Name der Währung und Zeichen in der Anzeige | Nutzer, writer | vor `/ux-design` |
-| Wer verbindet Kauf und Anlage eines Schiffs? Vorschlag: Investitionen und Netzstile ruft in einem Kommando `kauf_pruefen`, dann `kauf_buchen` und `schiff_anlegen` (Schiffe und Reisen), damit Kaufmarke und Flotte nie auseinanderlaufen. | Investitionen und Netzstile | beim GDD Investitionen und Netzstile |
+| Wer verbindet Kauf und Anlage eines Schiffs? Vorschlag: Investitionen und Netzstile ruft in einem Kommando `kauf_pruefen`, dann `kauf_buchen` und `schiff_anlegen` (Schiffe und Reisen), damit Kaufmarke und Flotte nie auseinanderlaufen. | Investitionen und Netzstile | Beantwortet wie vorgeschlagen: `schiff_kaufen` prüft und bucht in einem Kommando, `schiff_anlegen` ist nur noch Teilwirkung (Investitionen und Netzstile Regeln 1 bis 3) |
 | Zeitanker in zwei freigegebenen GDDs: Fracht und Nachfrage (AC-Einleitung) und Schiffe und Reisen (AC-Einleitung) nennen T = 1794090000 als 00:00 Weltzeit. Es gilt 1794090000 mod 86400 = 80400, also 22:20 Uhr; Mitternacht wäre 1794096000. Die ACs dieses GDD nutzen 1794096000. Korrektur dort mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Fracht und Nachfrage, Schiffe und Reisen | beim nächsten Nachzug der beiden GDDs |
 | Zeitbudget für nachgeholte Stichtage: Nach 101 Tagen laufen 202 Stichtage je Konto (AC-31). Das GDD nennt kein Budget; der Aufwand gilt als klein gegen Fracht und Schiffe, ist aber nicht gemessen. | performance-analyst, Simulationskern-Spike | vor Prüfpunkt A |
 | Fixture `WP` stammt aus Fracht und Nachfrage mit dem falschen Zeitanker 1794090000. AC-43 nutzt daraus nur Häfen, Distanzen und Linien, nicht T. Nach der Korrektur dort prüfen. | qa-lead | beim Nachzug von Fracht und Nachfrage |

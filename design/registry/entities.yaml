@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-13"
+last_updated: "2026-11-14"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -76,6 +76,7 @@ entities:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/investitionen-und-netzstile.md
     kennung: 1
     kapazitaet: 120
     geschwindigkeit: 1200
@@ -93,6 +94,7 @@ entities:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/investitionen-und-netzstile.md
     kennung: 2
     kapazitaet: 300
     geschwindigkeit: 1800
@@ -183,6 +185,7 @@ formulas:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/investitionen-und-netzstile.md
     variables:
       - p
       - d
@@ -427,6 +430,128 @@ formulas:
     notes: "Stichtage um 06:00 und 18:00 Weltzeit, immer größer als t, höchstens t + 43200. periode_nr = ab_div(t_stichtag, 43200) + 1."
     added: 2026-11-13
     revised: ""
+  - name: region_preis
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    variables:
+      - n
+      - region_basis
+      - region_faktor_pm
+    output_range: [6000000, 10000000000000]
+    expression: "n = 1: region_basis; sonst rund_div(region_preis(n - 1) * region_faktor_pm, 1000)"
+    notes: "Preis der n-ten zugekauften Region eines Besitzers, Geld-Rohzahl mit skala_geld 100. Ladeprüfungen: region_preis(regionen_zahl - 1) <= 10^13 und region_basis * (region_faktor_pm - 1000) >= 500. Startwerte: 6 000 000, 10 800 000, 19 440 000, 34 992 000, 62 985 600."
+    added: 2026-11-14
+    revised: ""
+  - name: hub_pm
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    variables:
+      - T
+      - L
+      - P
+      - stil_min_linien
+      - stil_min_haefen
+    output_range: [0, 1000]
+    expression: "L >= stil_min_linien und P >= stil_min_haefen: rund_div(1000 * T, L); sonst 0"
+    notes: "Stilmaß, reine Lesesicht. T = größter Grad eines Hafens über die aktiven eigenen Linien, L = aktive eigene Linien, P = angelaufene Häfen. Gültige Werte 167 bis 1000; 0 heißt zu klein. Etikett: unter stil_direkt_max_pm Direkt, ab stil_hub_min_pm Hub, dazwischen gemischt."
+    added: 2026-11-14
+    revised: ""
+  - name: wert_kumuliert
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
+    variables:
+      - seit_beginn
+      - gehaltene_zeilen
+      - laufende_periode
+      - t
+    output_range: [-9223372036854775807, 9223372036854775807]
+    expression: "seit_beginn + Summe gehaltene Zeilen + laufende Periode bis t; betriebsergebnis = erloes - betrieb"
+    notes: "Je Fluss 0 bis 2^63-1. Käufe, Kredit, Zinsen und Tilgung zählen nie. Betriebskosten der laufenden Periode bis zur Sekunde (Wirtschaft und Abrechnung Regeln 11 und 13)."
+    added: 2026-11-14
+    revised: ""
+  - name: basis
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
+    variables:
+      - erloese_fenster_x
+      - deckel
+      - laenge_s
+      - bk_min
+    output_range: [1, 9000000000000000]
+    expression: "max(min(erloese_fenster_x, deckel), basis_boden); basis_boden = max(1, rund_div(laenge_s * bk_min, 86400))"
+    notes: "deckel = 9*10^15. Auch von der Prognose je Messpunkt genutzt (prognose.md, Formulas)."
+    added: 2026-11-14
+    revised: ""
+  - name: stufe
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
+    variables:
+      - ergebnis
+      - basis
+      - stufe_klein_pm
+      - stufe_mittel_pm
+      - stufe_gross_pm
+    output_range: [-3, 3]
+    expression: "sign(ergebnis) * ebene; ebene per Kreuzmultiplikation |ergebnis| * 1000 >= schwelle * basis"
+    notes: "Schwellen gehören der Prognose (prognose.md, Tuning Knobs). Wörter: Plus/Minus · klein/mittel/groß, 0 = kaum Wirkung."
+    added: 2026-11-14
+    revised: ""
+  - name: vergleich
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    variables:
+      - sp
+      - se
+    output_range: [-1, 9]
+    expression: "9 ohne benötigten Messpunkt; 2 bei Richtung abweichend; sonst sign(|se| - |sp|)"
+    notes: "Codes -1 schwächer, 0 wie, +1 stärker, 2 anders, 9 ohne Prognose; dazu abstand. sp am letzten Messpunkt <= Fensterlänge."
+    added: 2026-11-14
+    revised: ""
+  - name: erklaerwert_rang
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    variables:
+      - ergebnis
+      - c_teu
+      - c_bk
+      - c_wz
+      - c_wt
+      - ursache_min_pm
+    output_range: [0, 4]
+    expression: "argmax |c_v| mit sign(c_v) = sign(ergebnis) und |c_v| * 1000 >= ursache_min_pm * |ergebnis|; sonst 0"
+    notes: "1 teu, 2 betriebskosten, 3 wartezeit_kai_s, 4 wartende Fracht; Gleichstand kleinerer Index. Gewichte gew_wz_pm, gew_wt_pm."
+    added: 2026-11-14
+    revised: ""
+  - name: wert_gueltig
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    variables:
+      - erloes
+      - betrieb
+    output_range: [0, 1]
+    expression: "falsch, wenn ein Summand von erloes oder betrieb in einem Verlauf gesättigt ist"
+    notes: "Falsch ergibt nicht ermittelt mit Grund Wert ungültig."
+    added: 2026-11-14
+    revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
 # Named numerical values referenced across multiple systems.
@@ -462,6 +587,9 @@ constants:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
     value: 3
     unit: Eingriffe je Fenster (vorläufig, Spike)
     added: 2026-11-08
@@ -481,8 +609,9 @@ constants:
     source: design/gdd/simulationskern.md
     referenced_by:
       - design/gdd/simulationskern.md
+      - design/gdd/nachweis.md
     value: 14400
-    unit: Sekunden (vorläufig, Spike)
+    unit: Sekunden (vorläufig, Spike); Nachweis nutzt 21 600 (Entscheidung des Nutzers), Nachzug im Simulationskern offen
     added: 2026-11-08
     revised: ""
   - name: fenster_max_s
@@ -492,6 +621,8 @@ constants:
       - design/gdd/simulationskern.md
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/spielstand.md
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
     value: 172800
     unit: Sekunden (Entscheidung des Nutzers nach Spike 2, Klasse B)
     added: 2026-11-13
@@ -511,6 +642,7 @@ constants:
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/investitionen-und-netzstile.md
     value: [86400, 43200, 28800, 21600]
     unit: Sekunden je Stufe
     added: 2026-11-09
@@ -540,6 +672,7 @@ constants:
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/investitionen-und-netzstile.md
     value: 12
     unit: aktive Linien je Besitzer
     added: 2026-11-09
@@ -657,13 +790,15 @@ constants:
     revised: ""
   - name: kais_max
     status: active
-    source: design/gdd/engpass-und-grundsaetze.md
+    # source bis 2026-11-14: design/gdd/engpass-und-grundsaetze.md (Besitz geht laut Regel 13 an Investitionen und Netzstile über)
+    source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/investitionen-und-netzstile.md
     value: 4
-    unit: Kais je Reederei und Hafen (vorläufig; Besitz später Investitionen und Netzstile)
+    unit: Kais je Reederei und Hafen (Obergrenze für kai_kaufen)
     added: 2026-11-13
-    revised: ""
+    revised: 2026-11-14
   - name: engpass_max
     status: active
     source: design/gdd/engpass-und-grundsaetze.md
@@ -679,6 +814,9 @@ constants:
     source: design/gdd/wirtschaft-und-abrechnung.md
     referenced_by:
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/nachweis.md
+      - design/gdd/prognose.md
     value: 100
     unit: Rohzahl je Geld (Festkomma, Änderung braucht Migration)
     added: 2026-11-13
@@ -688,6 +826,7 @@ constants:
     source: design/gdd/wirtschaft-und-abrechnung.md
     referenced_by:
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/nachweis.md
     value: 2000
     unit: Geld-Rohzahl je TEU (Tuning Knob)
     added: 2026-11-13
@@ -706,6 +845,7 @@ constants:
     source: design/gdd/wirtschaft-und-abrechnung.md
     referenced_by:
       - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/investitionen-und-netzstile.md
     value: 10000000
     unit: Geld-Rohzahl je Konto im Startzustand (Einstieg liest es)
     added: 2026-11-13
@@ -752,6 +892,7 @@ constants:
     source: design/gdd/brennpunkte-und-massnahmen.md
     referenced_by:
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/prognose.md
     value: 3
     unit: angebotene Maßnahmen je Brennpunkt (Spanne 2 bis 3; je Maßnahme ein Fork der Prognose)
     added: 2026-11-13
@@ -764,4 +905,161 @@ constants:
     value: 1500
     unit: Promille der Bezugskapazität, ab der wartende Ladung je Hafen und Linie ein Frachtberg ist (höchstens 2000 wegen deckel_teu und umstieg_grenze_teu)
     added: 2026-11-13
+    revised: ""
+  - name: linie_preis
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 2000000
+    unit: Geld-Rohzahl je neue Linie (linie_kaufen)
+    added: 2026-11-14
+    revised: ""
+  - name: kai_preis
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 3000000
+    unit: Geld-Rohzahl je zusätzlicher Kai (kai_kaufen)
+    added: 2026-11-14
+    revised: ""
+  - name: region_basis
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 6000000
+    unit: Geld-Rohzahl, Preis der ersten zugekauften Region (region_preis)
+    added: 2026-11-14
+    revised: ""
+  - name: region_faktor_pm
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 1800
+    unit: Promille-Faktor je weiterer Region (region_preis)
+    added: 2026-11-14
+    revised: ""
+  - name: start_takt_stufe
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 0
+    unit: Taktstufe der Startlinie, Index in takt_stufen_s
+    added: 2026-11-14
+    revised: ""
+  - name: stil_min_linien
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 4
+    unit: aktive eigene Linien, ab denen das Stilmaß gilt
+    added: 2026-11-14
+    revised: ""
+  - name: stil_min_haefen
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 4
+    unit: angelaufene Häfen, ab denen das Stilmaß gilt
+    added: 2026-11-14
+    revised: ""
+  - name: stil_direkt_max_pm
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 400
+    unit: hub_pm, unter dem das Etikett Direkt heißt
+    added: 2026-11-14
+    revised: ""
+  - name: stil_hub_min_pm
+    status: active
+    source: design/gdd/investitionen-und-netzstile.md
+    referenced_by:
+      - design/gdd/investitionen-und-netzstile.md
+    value: 650
+    unit: hub_pm, ab dem das Etikett Hub heißt
+    added: 2026-11-14
+    revised: ""
+  - name: nachweis_fenster_max
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    value: 21
+    unit: gehaltene Fenster (Tuning Knob, 7 bis 60)
+    added: 2026-11-14
+    revised: ""
+  - name: ursache_min_pm
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    value: 200
+    unit: Promille des Ergebnisses (Tuning Knob, 100 bis 500)
+    added: 2026-11-14
+    revised: ""
+  - name: gew_wz_pm
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    value: 1000
+    unit: Promille, 0 solange der Zähler wartezeit_kai_s fehlt (0 bis 2000)
+    added: 2026-11-14
+    revised: ""
+  - name: gew_wt_pm
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+    value: 500
+    unit: Promille (Tuning Knob, 0 bis 2000)
+    added: 2026-11-14
+    revised: ""
+  - name: stufe_klein_pm
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+      - design/gdd/nachweis.md
+    value: 20
+    unit: Promille der Basis, ab hier „klein“ (Spanne 10 bis 50; vorläufig, Kalibrierung per Simulation)
+    added: 2026-11-14
+    revised: ""
+  - name: stufe_mittel_pm
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+      - design/gdd/nachweis.md
+    value: 80
+    unit: Promille der Basis, ab hier „mittel“ (Spanne 50 bis 150; vorläufig)
+    added: 2026-11-14
+    revised: ""
+  - name: stufe_gross_pm
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+      - design/gdd/nachweis.md
+    value: 200
+    unit: Promille der Basis, ab hier „groß“ (Spanne 120 bis 400; vorläufig)
+    added: 2026-11-14
+    revised: ""
+  - name: horizont_s
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+      - design/gdd/simulationskern.md
+    value: 172800
+    unit: Sekunden, gleich fenster_max_s (simulationskern.md nennt in den Tuning Knobs noch „höchstens 2880“; Nachzug offen, Prognose Open Question 3)
+    added: 2026-11-14
     revised: ""

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-13
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -29,7 +29,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 **Maßnahme**
 
 1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht. Der Kern führt keine eigene Markierung: Ein Kommando ist genau dann eine Maßnahme, wenn es eine dieser drei Arten hat, dem Spieler gehört und eine Eingriffs-ID ungleich 0 trägt (Design-Review, 2026-11-13).
-2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`kais_setzen`, `schiff_anlegen`, `linie_anlegen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; ob sie eine Eingriffs-ID tragen, legt das jeweilige System fest (`linie_anlegen` trägt eine, Liniennetz und Takt Regel 15). Ein Brennpunkt verweist nur auf sie.
+2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, die anderen ID 0 (Investitionen und Netzstile Regeln 7 und 8, Nachzug 2026-11-14). Ein Brennpunkt verweist nur auf sie.
 3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13).
 4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Eingriffe (Kern, Start 3, Investitionen mit ID eingeschlossen), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
 
@@ -55,7 +55,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 | Art | Katalog (Ziel-Linie siehe Regel 10) | Verweis auf Investitionen |
 | ---- | ---- | ---- |
 | Engpass, Grund Kai | 1. `schiffszahl_setzen` −1, nie unter 1, auf der Linie mit den meisten Schiffen in der Warteschlange; 2. `takt_setzen` eine Stufe länger auf der Linie mit dem kürzesten Takt unter den Linien mit Schiffen in der Warteschlange; 3. `grundsatz_setzen(bei_stau, kurz_laden)`, wenn er nicht gilt | Kai bauen |
-| Engpass, Grund Umstieg | 1. `schiffszahl_setzen` +1 auf der Weiterlinie, höchstens bis `schiffe_bedarf`; 2. `takt_setzen` eine Stufe dichter auf der Weiterlinie; 3. `grundsatz_setzen(beim_laden, direkt)`, wenn er nicht gilt | direkte Linie, größere Klasse (offen) |
+| Engpass, Grund Umstieg | 1. `schiffszahl_setzen` +1 auf der Weiterlinie, höchstens bis `schiffe_bedarf`; 2. `takt_setzen` eine Stufe dichter auf der Weiterlinie; 3. `grundsatz_setzen(beim_laden, direkt)`, wenn er nicht gilt | direkte Linie, größere Klasse (Hochseefrachter kaufen) |
 | Frachtberg | 1. `schiffszahl_setzen` +1 auf der Linie, höchstens bis `schiffe_bedarf` (Entscheidung des Nutzers); 2. `takt_setzen` eine Stufe dichter auf der Linie | Schiff kaufen |
 | Linie aus dem Takt | 1. `schiffszahl_setzen` +1, höchstens bis `schiffe_bedarf`; 2. `takt_setzen` eine Stufe länger (entfällt bei `unterbesetzt`, dort ist der Takt schon der längste) | Schiff kaufen |
 | Leere Linie | 1. `schiffszahl_setzen` −1, nie unter 1; 2. `takt_setzen` eine Stufe länger | keiner |
@@ -101,7 +101,7 @@ Je Maßnahme im Bottom Sheet:
 | Weltdaten | `kapazitaet` je Klasse | | Weltdaten |
 | Prognose | bekommt die angebotenen Maßnahmen des geöffneten Brennpunkts | Stufen je Maßnahme | Prognose |
 | Nachweis | liest Eingriffs-ID und Kommando jeder Maßnahme | | Kern, Nachweis |
-| Investitionen und Netzstile | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie) | | Investitionen |
+| Investitionen und Netzstile | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | | Investitionen |
 | KI-Reederei | kann die Lesesicht nutzen; ihre Kommandos sind keine Maßnahmen | | Brennpunkte |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht: Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“ | | Brennpunkte |
 
@@ -284,7 +284,7 @@ Keine eigene Formel, nur Festlegungen:
 | Nachweis | hart | Definition „Maßnahme“: jede mit eigener Eingriffs-ID; Kommando und ID je Maßnahme | nicht entworfen |
 | Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | nicht entworfen |
 | Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | nicht entworfen |
-| Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie) | nicht entworfen |
+| Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
 | KI-Reederei | weich | kann die Lesesicht je Besitzer nutzen; ihre Kommandos sind keine Maßnahmen | nicht entworfen |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
 
@@ -420,7 +420,7 @@ Das System besitzt die Inhalte von Brennpunktliste und Brennpunkt-Sheet; die ver
 | Brennpunkte ansehen | Liste mit höchstens `brennpunkt_max` Einträgen: Ort, Art als Wort, Zusatz „Maßnahme gesetzt“ oder „Hier hilft gerade keine Maßnahme“; darunter „und N weitere“. Erreichbar über einen Knopf im Daumenbereich der Karte und beim Öffnen nach dem Zeitraffer | keines |
 | Brennpunkt öffnen | Tipp auf Listeneintrag oder auf den Ort auf der Karte: Fokus und Bottom Sheet mit Titel, Beleg-Zeile, bis zu `massnahmen_je_brennpunkt` Maßnahmen mit Prognose, Knopf „Maßnahme bestätigen“, darunter Verweis auf Investitionen | keines |
 | Maßnahme geben | Maßnahme wählen (gefüllt), Prognose auf Karte und im Sheet, „Maßnahme bestätigen“ | `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` |
-| Verweis folgen | „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“ öffnen den Ablauf von Investitionen und Netzstile; der Brennpunkt bleibt in der Liste | keines (Investitionen) |
+| Verweis folgen | „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“ und „Größere Klasse“ öffnen den Ablauf von Investitionen und Netzstile vorbelegt (Investitionen und Netzstile UI-2, UI-3); der Brennpunkt bleibt in der Liste | keines (Investitionen) |
 | Grundsätze-Blatt | bleibt wie in Engpass und Grundsätze; jeder Wechsel dort ist eine Maßnahme und zeigt Prognose und den Hinweis „Ohne eigenen Nachweis“ wie das Sheet (Regel 1) | `grundsatz_setzen` |
 
 **Anzeige aus der Lesesicht**
@@ -476,7 +476,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Regeln 9, 12, Visual/Audio | Prognose | angebotene Kommandos, Fork je Maßnahme, höchstens 3 Stufen als Wort | offen |
 | Overview, Regeln 1, 4 | Nachweis | Definition „Maßnahme“, Eingriffs-ID, Strich bleibt bis zum Nachweis | offen |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | offen |
-| Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | offen |
+| Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | vorhanden (Designed) |
 | Regel 2 | KI-Reederei | Lesesicht je Besitzer; KI-Kommandos sind keine Maßnahmen | offen |
 | Edge Cases, AC-26 | Zeitraffer | Planen während des Zeitraffers | offen |
 
@@ -647,7 +647,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Bestätigen Prognose und Nachweis, dass die Strichelung bis zum Nachweis stehen bleibt und dass die Prognose höchstens 3 Stufen hat? | Prognose, Nachweis | Bei deren GDDs |
 | Passen `massnahmen_je_brennpunkt` (3) Forks in das Prognose-Budget von unter 100 ms auf dem günstigen Gerät? | Prognose, Spike | Prüfpunkt A |
 | Darf während des Zeitraffers schon geplant werden (wählen ohne Bestätigen)? | Zeitraffer | Beim GDD Zeitraffer |
-| „Größere Klasse“ am Umstieg-Engpass hat kein Kommando; gibt es einen Klassenwechsel als Investition? | Investitionen und Netzstile | Beim GDD Investitionen und Netzstile |
+| „Größere Klasse“ am Umstieg-Engpass hat kein Kommando; gibt es einen Klassenwechsel als Investition? | Investitionen und Netzstile | Beantwortet: kein Umrüsten; „Größere Klasse“ ist der Kauf eines Hochseefrachters mit `schiff_kaufen` (Investitionen und Netzstile Regel 14) |
 | Stimmen `frachtberg_pm` 1500 und `leer_schwelle_pm` 250 im Spiel: meldet sich der Frachtberg rechtzeitig, flattert die leere Linie nicht? | Spieltest | Prüfpunkt A |
 | Ein neutraler Bedienton je angenommenem Spielerbefehl, systemweit einheitlich? | `audio-director` | Bei Audio |
 | Form von Brennpunktliste und Brennpunkt-Sheet | `/ux-design` | Vor den Epics |

@@ -68,7 +68,7 @@ Bewusst verworfene Alternativen aus dem Konzeptvergleich: *Frachtkontor* (Auftr�
 
 ### Core Mechanics (Systems we build)
 
-1. Lebendiges Liniennetz mit sichtbar fahrenden Schiffen, wartender Fracht und Stau; bleibende Brennpunkte bieten konkrete Maßnahmen (ersetzt die im Prototyp gescheiterten Regler). Reisen dauern reale Stunden; beim Öffnen spielt das Netz die Zeit seit dem letzten Besuch im Zeitraffer ab. An festen Abrechnungszeitpunkten, etwa zweimal täglich, stehen Investitionen an, darunter neue Häfen und Linien, aus denen der Netzstil entsteht.
+1. Lebendiges Liniennetz mit sichtbar fahrenden Schiffen, wartender Fracht und Stau; bleibende Brennpunkte bieten konkrete Maßnahmen (ersetzt die im Prototyp gescheiterten Regler). Reisen dauern reale Stunden; beim Öffnen spielt das Netz die Zeit seit dem letzten Besuch im Zeitraffer ab. An festen Abrechnungszeitpunkten, etwa zweimal täglich, kommt das verdiente Geld in die Kasse; investiert wird jederzeit aus der Kasse, darunter in neue Regionen, Linien und Kais, aus denen der Netzstil entsteht.
 2. Deterministische Simulation über reale Stunden, die beim Öffnen nachholt.
 3. Sofortprognose je Maßnahme, die Richtung und längerfristigen Nutzen zeigt, und späterer Nachweis je Maßnahme als Satz.
 4. Engpässe mit Rückfallregeln, die auf ein stabiles Niveau bremsen. Der Spieler legt sie als zwei bis drei Reederei-Grundsätze fest, etwa „wertvolle Fracht zuerst“.
@@ -337,7 +337,7 @@ Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms b
 8. 1 KI-Reederei über dieselbe Kommando-API.
 9. Spielstand: Installation als Home-Screen-App für Dauerspiel, Tab als Probe mit Warnung, Export und Import.
 10. Kurzer Einstieg, der Schiffe, wartende Fracht und Brennpunkte zeigt.
-11. Investitionen an festen Abrechnungszeitpunkten, zwischen denen abgewogen werden muss.
+11. Investitionen jederzeit aus der Kasse, zwischen denen abgewogen werden muss; der Stichtag zweimal täglich bringt das Geld (Nachzug 2026-11-14, Investitionen und Netzstile).
 12. Kleine Ereignisse, etwa Nachfrage-Verschiebungen, damit die 14 Tage Echtzeit-Test nicht eintönig werden.
 13. Test-Messung: Protokoll von Rückkehr-Tagen und Prognose-Trefferquote im Spielstand, von Testenden exportierbar, damit die Abbruchkriterien ohne Server messbar sind.
 

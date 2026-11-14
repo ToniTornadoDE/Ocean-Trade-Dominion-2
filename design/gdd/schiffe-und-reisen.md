@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-12
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -31,7 +31,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 **Schiff**
 
 1. Ein Schiff ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `klasse`, `linie` (0 heißt unzugeteilt), `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Liste der Posten und Tag-Liste. `abschnitt` ist der Index in der Hafenfolge, `planungsnummer` beginnt bei 0, die Tag-Liste ist die der laufenden Reise. Eine Reise ist ein Bewegungsobjekt mit dem Schiff als Stammobjekt und gilt für genau einen Abschnitt von Hafen zu Hafen.
-2. Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunächst unzugeteilt. Ob und wo ein Kauf erlaubt ist und was er kostet, entscheidet das auslösende System, vorläufig Investitionen und Netzstile.
+2. Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunächst unzugeteilt. `schiff_anlegen` ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `schiff_kaufen` aus Investitionen und Netzstile; das legt Ort, Erlaubnis und Preis (`kaufpreis` der Klasse) fest (Nachzug 2026-11-14).
 3. Niemand steuert ein einzelnes Schiff, einen Zielhafen oder eine einzelne Abfahrt. Der einzige Hebel ist die Schiffszahl einer Linie (Entscheidung des Nutzers).
 
 **Zuteilung**
@@ -63,7 +63,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
-| `schiff_anlegen` | Hafen, Klasse, von der Prüfung vorgemerkte `quelle` | neues unzugeteiltes Schiff | `hafen_unbekannt`, `klasse_unbekannt`, `flotte_max` |
+| `schiff_anlegen` (Teilprüfung von `schiff_kaufen`) | Hafen, Klasse, von der Prüfung vorgemerkte `quelle` | neues unzugeteiltes Schiff | `hafen_unbekannt`, `klasse_unbekannt`, `flotte_max` |
 | `schiffszahl_setzen` | Linie, Soll | Zuteilung nach Regeln 4 bis 6 | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest`, `soll_ungueltig`, `soll_unveraendert`, `zu_wenig_schiffe` |
 
 Bei mehreren Fehlern gilt der zuerst genannte Grund. `zu_wenig_schiffe` lehnt das ganze Kommando ab, es gibt keine Teilzuteilung. Spieler und KI nutzen dieselben Kommandos. Kosten und Erlaubnis entscheidet das auslösende System. Die Prüfung ist ohne Wirkung; der Kern ruft sie auch über `kommando_pruefen` auf. Brennpunkte und Maßnahmen zeigt eine Maßnahme, die nur an `zu_wenig_schiffe` scheitert, gesperrt (Nachzug 2026-11-13).
@@ -90,7 +90,7 @@ Alle Einträge außer Simulationskern, Weltdaten und Liniennetz und Takt sind vo
 | Liniennetz und Takt | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, liest die Hafenfolge | `takt_geaendert`, `linie_aufgeloest`; gibt `schiffe_zugeteilt` und Planungswerte | Liniennetz (Aufrufe), Schiffe (Zuteilung, Planungsnummer) |
 | Fracht und Nachfrage | ruft `ladung_holen(hafen, linie, richtung, frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie, bedient)` | Posten | Schiffe (Schnittstelle), Fracht (Inhalt) |
 | Engpass und Grundsätze | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen` | Rückruf `kai_zugewiesen(schiff)` | Engpass |
-| Investitionen und Netzstile | gibt `schiff_anlegen`, `schiffszahl_setzen` | Ablehnungsgrund | Schiffe |
+| Investitionen und Netzstile | ruft `schiff_anlegen` als Teil von `schiff_kaufen`; gibt kein `schiffszahl_setzen` | Ablehnungsgrund | Schiffe |
 | Brennpunkte und Maßnahmen | gibt `schiffszahl_setzen`, liest Lesesicht | Ablehnungsgrund | Schiffe |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Schiffe |
 | Wirtschaft und Abrechnung | liest Flotte je Klasse | Lesesicht | Schiffe |
@@ -267,7 +267,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Fracht und Nachfrage | hart | Posten und ihre Abgabe | vorhanden |
 | Engpass und Grundsätze | hart | Zustand der Schiffe, Warteschlange | vorhanden |
 | Wirtschaft und Abrechnung | hart | Flotte je Klasse | vorhanden |
-| Investitionen und Netzstile | hart | gibt `schiff_anlegen`, `schiffszahl_setzen` | vorhanden |
+| Investitionen und Netzstile | hart | ruft `schiff_anlegen` als Teil von `schiff_kaufen`; gibt kein `schiffszahl_setzen` | Designed |
 | Brennpunkte und Maßnahmen | hart | gibt `schiffszahl_setzen`, liest Lesesicht | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | hart | Lesesicht | vorhanden |
@@ -388,7 +388,7 @@ Das System besitzt keine eigenen Screens. Es liefert Inhalte an Karte und Netzda
 | Schiff ansehen | Tipp auf einen Rumpf öffnet das Schiffs-Panel, von dort „Zur Linie“ | keines |
 | Hafen ansehen | Tipp auf Hafen oder Ziffer öffnet die Aufteilung je Zustand, von dort die Liste der Schiffe | keines |
 
-Das Anlegen neuer Schiffe gehört Investitionen und Netzstile. Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende System.
+Das Anlegen neuer Schiffe gehört Investitionen und Netzstile (`schiff_kaufen`); danach bietet die Oberfläche das Zuteilen als Maßnahme an (Investitionen und Netzstile UI-4). Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende System.
 
 **Tippziel.** Ein Rumpf hat ein kreisförmiges Tippziel von 44 dp Durchmesser um die Rumpfmitte. Liegen mehrere darin, gilt der nächstgelegene, bei Gleichstand die kleinste `quelle`. Überlappen sich mehr als drei Rümpfe im Tippziel, öffnet sich statt eines Schiffs die Liste dieser Schiffe.
 
@@ -434,7 +434,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
 | Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
-| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; übrige offen |
+| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_anlegen`, `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 

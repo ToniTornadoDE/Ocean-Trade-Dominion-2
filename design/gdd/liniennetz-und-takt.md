@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-12
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -48,11 +48,11 @@ Spieler und KI-Reederei ändern Linien über dieselben Kommandos: Neue Linien en
 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
-| `linie_anlegen` | Hafenfolge, Stufe, von der Prüfung vorgemerkte `quelle` | neue aktive Linie, Bereich nach Regel 16; meldet `linie_angelegt` an Fracht und Nachfrage | `haefen_zahl`, `hafen_unbekannt`, `hafen_doppelt`, `linie_doppelt`, `linien_max`, `takt_ungueltig` |
+| `linie_anlegen` (Teilprüfung von `linie_kaufen`) | Hafenfolge, Stufe, von der Prüfung vorgemerkte `quelle` | neue aktive Linie, Bereich nach Regel 16; meldet `linie_angelegt` an Fracht und Nachfrage | `haefen_zahl`, `hafen_unbekannt`, `hafen_doppelt`, `linie_doppelt`, `linien_max`, `takt_ungueltig` |
 | `takt_setzen` | Linie, Stufe | neue Stufe, Eingriffs-ID ersetzt `eingriff_takt` der Linie (Entscheidung des Nutzers) | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest`, `takt_ungueltig`, `takt_unveraendert` |
 | `linie_aufloesen` | Linie | Status Aufgelöst, meldet es an Schiffe und Reisen und an Fracht und Nachfrage | `linie_unbekannt`, `nicht_besitzer`, `linie_aufgeloest` |
 
-Die Prüfung liest nur Zustand und Weltdaten (`hat_kennung`). Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht. Ein Kommando mit Eingriffs-ID 0 ändert die Tag-Liste nicht. Kosten und Erlaubnis entscheidet das auslösende System, vorläufig Investitionen und Netzstile sowie Brennpunkte und Maßnahmen. Die Prüfung ist ohne Wirkung; der Kern ruft sie auch über `kommando_pruefen` auf (Nachzug 2026-11-13). „Erschlossen“ prüft Investitionen und Netzstile vor dem Kommando mit dem Grund `hafen_nicht_erschlossen` (Entscheidung des Nutzers); Spieler und KI nutzen denselben Weg. Spieler und KI-Reederei nutzen dieselben Kommandos (Regel 12). KI-Kommandos werden direkt nach der Prüfung angenommen und wirken erst am Ende der Sekunde (Regeln 11 und 13). Darum gibt die KI-Reederei je Besitzer und Sekunde höchstens ein `linie_anlegen` (Entscheidung des Nutzers, 2026-11-09); sonst würden zwei Kommandos `linien_max` und `linie_doppelt` gegen denselben Zustand prüfen.
+Die Prüfung liest nur Zustand und Weltdaten (`hat_kennung`). Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht. Ein Kommando mit Eingriffs-ID 0 ändert die Tag-Liste nicht. Kosten und Erlaubnis entscheidet das auslösende System: `linie_anlegen` ist kein eigenes Kommando, sondern Teil von `linie_kaufen` mit `linie_preis`; `linie_aufloesen` bleibt Kommando, kostenlos und mit Eingriffs-ID; `takt_setzen` gehört Brennpunkte und Maßnahmen (Investitionen und Netzstile Regeln 3 und 9, Nachzug 2026-11-14). Die Prüfung ist ohne Wirkung; der Kern ruft sie auch über `kommando_pruefen` auf (Nachzug 2026-11-13). „Erschlossen“ prüft Investitionen und Netzstile vor dem Kommando mit dem Grund `hafen_nicht_erschlossen` (Entscheidung des Nutzers); Spieler und KI nutzen denselben Weg. Spieler und KI-Reederei nutzen dieselben Kommandos (Regel 12). KI-Kommandos werden direkt nach der Prüfung angenommen und wirken erst am Ende der Sekunde (Regeln 11 und 13). Darum gibt die KI-Reederei je Besitzer und Sekunde höchstens ein Kaufkommando, also höchstens ein `linie_kaufen` (Entscheidung des Nutzers, 2026-11-09; Investitionen und Netzstile Regel 1); sonst würden zwei Kommandos `linien_max` und `linie_doppelt` gegen denselben Zustand prüfen.
 
 ### States and Transitions
 
@@ -75,7 +75,7 @@ Alle Einträge außer Weltdaten sind vorläufig.
 | Fracht und Nachfrage | liest aktive Linien je Besitzer mit Hafenfolge, erhält `linie_angelegt` und `linie_aufgeloest`; besitzt den Wegplan beim Umladen | Lesesicht, Signale | Liniennetz |
 | Engpass und Grundsätze | liest `takt_h` (Grundsatz `dichter_takt`) | Lesesicht | Liniennetz |
 | Brennpunkte und Maßnahmen | gibt `takt_setzen`, liest Lage | Ablehnungsgrund | Liniennetz |
-| Investitionen und Netzstile | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | Ablehnungsgrund | Liniennetz (Kommando), Investitionen (Erschließung) |
+| Investitionen und Netzstile | ruft `linie_anlegen` als Teil von `linie_kaufen`, legt Kosten und ID von `linie_aufloesen` fest; prüft „erschlossen“ vor dem Kommando | Ablehnungsgrund | Liniennetz (Kommando), Investitionen (Erschließung) |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Liniennetz |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht | | Liniennetz |
 
@@ -270,7 +270,7 @@ Alle Schnittstellen außer Weltdaten und Simulationskern sind vorläufig, weil d
 | Schiffe und Reisen | hart | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie, richtung, n)`, `abfahrt_storniert(linie, richtung, n)`; erhält `takt_geaendert`, `linie_aufgeloest`, Hafenfolge | vorhanden |
 | Engpass und Grundsätze | hart | Lesesicht: `takt_h`; liefert je Linie die Zahl der Schiffe, die auf einen Kai warten | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 | Brennpunkte und Maßnahmen | hart | gibt `takt_setzen`, liest Lage | vorhanden |
-| Investitionen und Netzstile | hart | gibt `linie_anlegen`, `linie_aufloesen`; prüft „erschlossen“ vor dem Kommando | vorhanden |
+| Investitionen und Netzstile | hart | ruft `linie_anlegen` als Teil von `linie_kaufen`, legt Kosten und ID von `linie_aufloesen` fest; prüft „erschlossen“ vor dem Kommando | Designed |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung | hart | Lesesicht | vorhanden |
 | Fracht und Nachfrage | hart | Lesesicht (Linien je Besitzer mit Hafenfolge), Signale `linie_angelegt` und `linie_aufgeloest`; das Routing beim Umladen gehört Fracht und Nachfrage | vorhanden |
@@ -399,7 +399,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
 | Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
-| Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | offen |
+| Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Designed): `linie_preis`, Erschließung je Region, Startlinie |
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein `linie_anlegen` je Besitzer und Sekunde | offen |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
@@ -490,7 +490,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 - **AC-38** (Logic) **GIVEN** eine unbekannte und eine aufgelöste Linie, **WHEN** bei Spielzeit 1794090000 `abfahrt_reservieren` gerufen wird, **THEN** ist das Ergebnis 1794090000, es entsteht keine Kennung, `liniennetz` bleibt unverändert, E steigt je Aufruf um 1. `abfahrt_erfolgt` verhält sich ebenso.
 - **AC-39** (Logic) **GIVEN** eine Linie, deren Zähler `abfahrt` den letzten Wert 2^32−1 vergeben hat, **WHEN** reserviert wird, **THEN** ist das Ergebnis `t_bereit`, es entsteht keine Kennung, `letzte_abfahrt` bleibt, E steigt um 1.
-- **AC-40** (Integration, offen bis Investitionen und Netzstile) **GIVEN** das echte System und ein nicht erschlossener Hafen, **WHEN** eine Linie darüber angelegt werden soll, **THEN** lehnt die Vorprüfung mit `hafen_nicht_erschlossen` ab, und es entsteht kein Kommando.
+- **AC-40** (Integration; abgedeckt durch Investitionen und Netzstile AC-29) **GIVEN** das echte System und ein nicht erschlossener Hafen, **WHEN** eine Linie darüber angelegt werden soll, **THEN** lehnt die Vorprüfung mit `hafen_nicht_erschlossen` ab, und es entsteht kein Kommando.
 
 **Taktwechsel** (Kommandosekunde 1794110000, Richtung `hin`, `n` aus dem `SR-Double`, alle Fenster danach leer; `abfahrten_neu` schreibt nicht in `abstaende`)
 
@@ -568,7 +568,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 - **AC-89** (Logic) **GIVEN** eine unbekannte und eine aufgelöste Linie, **WHEN** `abfahrten_neu` beziehungsweise `abfahrt_storniert` mit n = 2 läuft, **THEN** ist das Ergebnis eine leere Liste, `liniennetz` bleibt unverändert, E steigt je Aufruf um 1.
 - **AC-90** (Logic) **GIVEN** `takt_s` 21600 und ein Schiff, **WHEN** `lage` rechnet, **THEN** ist `lage_grund` bei vollem Fenster über der Schwelle `abstaende`, bei leerem Fenster und `t_jetzt − letzte_abfahrt` 43201 `stillstand`, wenn beides gilt `abstaende`, und bei `im_takt`, `wird_gemessen` und `ohne_schiffe` `KEINE`.
 - **AC-91** (UI) **GIVEN** Stufe 3 und `lage` `hinkt`, **WHEN** das Panel mit `lage_grund` `abstaende` und `ist_abstand_h` 12 und 9 beziehungsweise mit `stillstand` und `KEINE` gezeigt wird, **THEN** steht unter dem Titel „Soll 6 h, Ist 12 h“ beziehungsweise „Seit mehr als zwei Takten keine Abfahrt“; bei `im_takt` steht dort keine Zeile.
-- **AC-92** (Integration, offen bis KI-Reederei) **GIVEN** das echte System, **WHEN** die KI in einer Spielsekunde Linien anlegt, **THEN** gibt sie je Besitzer höchstens ein `linie_anlegen` in dieser Sekunde.
+- **AC-92** (Integration, offen bis KI-Reederei) **GIVEN** das echte System, **WHEN** die KI in einer Spielsekunde Linien anlegt, **THEN** gibt sie je Besitzer höchstens ein Kaufkommando in dieser Sekunde (Investitionen und Netzstile Regel 1).
 
 ## Open Questions
 
@@ -577,7 +577,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 | Stillstand auf der längsten Stufe meldet `unterbesetzt`, ein Stau ist aber kein Schiffsmangel: Wie unterscheiden die Leser das? | Engpass und Grundsätze, Brennpunkte und Maßnahmen | Teilweise beantwortet: Engpass und Grundsätze liefert je Linie die auf Kai wartenden Schiffe (Regel 15); hat eine `unterbesetzt`-Linie solche Schiffe, ist es Stau. Die Anzeige entscheidet Brennpunkte und Maßnahmen |
 | Welche Maßnahme bieten Brennpunkte bei `unterbesetzt` an, Schiffe statt Takt? | Brennpunkte und Maßnahmen | Beantwortet: „+1 Schiff“ bis `schiffe_bedarf`, „Takt länger“ entfällt (Brennpunkte und Maßnahmen Regel 9) |
 | Darf ein Takt jederzeit geändert werden, was kostet es? | Brennpunkte und Maßnahmen, Investitionen und Netzstile | Beantwortet: jederzeit in Live, ohne Geld und ohne Sperrfrist (Brennpunkte und Maßnahmen Regel 14) |
-| Startlinie in Bereich 1: wer legt sie an? | Einstieg, Investitionen und Netzstile | Bei deren GDDs |
+| Startlinie in Bereich 1: wer legt sie an? | Einstieg, Investitionen und Netzstile | Beantwortet: Investitionen und Netzstile legt sie im Startzustand an, Heimathafen zum nächsten Hafen der Region, Stufe `start_takt_stufe` (Regel 15); die Anzeige legt Einstieg fest |
 | Art-Bible-Nachtrag für einmalige Übergänge und Ring plus Ziffer | `art-director` | Vor `/asset-spec` |
 | Bestätigungs- und Ablehnungsklang: ja oder nein | `audio-director` | Vor `/asset-spec` |
 | Bestätigt der Kern den Vertrag, und schließt er seine offene Zeile? Kern ist In Review | Simulationskern | Beim Re-Review des Kerns |

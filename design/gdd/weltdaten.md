@@ -2,7 +2,7 @@
 
 > **Status**: In Review (überarbeitet nach dem Design-Review vom 2026-11-08)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-12
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -273,7 +273,7 @@ Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis
 | Schiffe und Reisen | liest Weltdaten | hart | Distanzen, `kapazitaet`, `geschwindigkeit` | vorhanden |
 | Engpass und Grundsätze | liest Weltdaten | hart | `start_kais` | vorhanden |
 | Wirtschaft und Abrechnung | liest Weltdaten, liefert die Zahlen | hart | `kaufpreis`, `betriebskosten_tag` und deren `skala` | vorhanden |
-| Investitionen und Netzstile | liest Weltdaten | hart | Regionen, Häfen, Schiffsklassen | vorhanden |
+| Investitionen und Netzstile | liest Weltdaten | hart | Regionen, Häfen, Schiffsklassen, `kaufpreis` | Designed |
 | Karte und Netzdarstellung | liest Weltdaten | hart | Darstellungsdaten, Namen | vorhanden |
 | Reederei-Identität | liest Weltdaten | weich | Häfen für den Heimathafen | vorhanden |
 | Fortschritt (Alpha) | liest Weltdaten | weich | Regionen, Häfen, Schiffsklassen | vorhanden |
@@ -338,7 +338,7 @@ Die genannten GDDs außer Simulationskern, Konzept, Art Bible und Systemindex ex
 | Edge Cases, entfernte Kennung | Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Investitionen und Netzstile, Reederei-Identität | Jedes prüft seine Kennungen beim Laden und beim Ausführen von Kommandos | offen |
 | Regel 10, Wertebereiche | Wirtschaft und Abrechnung | Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag` | offen |
 | UI Requirements, Meldung | Spielstand | Export der Plätze, auch ohne gültige Regeldaten | offen |
-| Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | offen |
+| Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | vorhanden (Designed): Erschließung je Besitzer und Region, Heimatregion offen ab Start; `kais_max` 4 gehört Investitionen und Netzstile (Regeln 10, 13, 15) |
 | Plausibilität, Edge Case laufende Reise | Schiffe und Reisen | Reisedauer-Formel, Zeitfaktor, Umgang mit geänderter Distanz | offen |
 | `start_kais` | Engpass und Grundsätze | Ausgangswert der Kaikapazität | offen |
 | Regel 8, Edge Case gleicher Umweg | Liniennetz und Takt | Häfen, Distanzen, Fahrtwahl | offen |

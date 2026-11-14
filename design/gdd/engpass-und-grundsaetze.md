@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-13
+> **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -30,7 +30,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 3. **`kai_anfragen(schiff, hafen)`** (Schiffe und Reisen Regeln 5 und 9). Ist `belegt < kais`, steigt `belegt` um 1, und die Antwort ist `am_kai`. Sonst kommt das Schiff mit `anfrage_t` = jetzt in die Warteschlange, und die Antwort ist `warten`; war die Warteschlange leer, gilt `stau_seit` = jetzt.
 4. **`kai_freigeben(schiff, hafen)`.** `belegt` sinkt um 1. Danach weist das System zu, solange `belegt < kais` und die Warteschlange nicht leer ist: Der Grundsatz Am Kai wählt das nächste Schiff, es verlässt die Warteschlange, `belegt` steigt um 1, und das System ruft im selben Schritt `kai_zugewiesen(schiff)` bei Schiffe und Reisen. Erst danach wählt es das nächste Schiff; mehrere Zuweisungen laufen also Schiff für Schiff, und ein zugewiesenes Schiff sieht die noch Wartenden (wichtig für `kurz_laden`). Ist die Warteschlange danach leer, gilt `stau_seit` = `KEINE`. Weil `liegezeit_ende` in Phase 20 und `ankunft` in Phase 40 laufen, gehen Wartende in derselben Sekunde vor neu Ankommenden an den Kai.
 5. **`kai_verlassen(schiff, hafen)`** nimmt das Schiff aus der Warteschlange, ohne `belegt` zu ändern. Ist sie danach leer, gilt `stau_seit` = `KEINE`.
-6. **`kais_setzen(hafen, zahl)`** setzt `kais` für den Besitzer des Kommandos. Ob und was es kostet, entscheidet das auslösende System, vorläufig Investitionen und Netzstile. Nur dieses System gibt das Kommando; die Oberfläche gibt es nie direkt, damit kein Kai ohne Kostenprüfung entsteht. Setzt das Kommando die Zahl zurück auf `start_kais`, wird die gespeicherte Abweichung gelöscht. Steigt die Zahl, weist das System sofort nach Regel 4 zu. Sinkt sie unter `belegt`, bleiben die Schiffe am Kai bis zum Ende ihrer Liegezeit; neue Zuweisungen gibt es erst wieder bei `belegt < kais`.
+6. **`kais_setzen(hafen, zahl)`** setzt `kais` für den Besitzer. Es ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `kai_kaufen` aus Investitionen und Netzstile; nur dieses Kommando ruft es (Nachzug 2026-11-14). Preis und Erlaubnis legt Investitionen und Netzstile fest; einen Rückbau gibt es nicht (`kein_rueckbau`). So entsteht kein Kai ohne Kostenprüfung. Setzt das Kommando die Zahl zurück auf `start_kais`, wird die gespeicherte Abweichung gelöscht. Steigt die Zahl, weist das System sofort nach Regel 4 zu. Sinkt sie unter `belegt`, bleiben die Schiffe am Kai bis zum Ende ihrer Liegezeit; neue Zuweisungen gibt es erst wieder bei `belegt < kais`.
 
 **Grundsätze**
 
@@ -67,7 +67,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 
     | Grund | Löst ihn | Mildert | Löst ihn nicht |
     | ---- | ---- | ---- | ---- |
-    | Kai | ein weiterer Kai (`kais_setzen` über Investitionen und Netzstile); eine Maßnahme, die die Anläufe am Hafen senkt (Takt, Schiffe) | `kurz_laden`: kürzere Liegezeit nur, wenn Schiffe mehr als `kurz_teu` laden würden; mehr Kai-Durchsatz beim Küstenfrachter mit Planfüllung 0 %, voll beladen etwa 16 %, Hochseefrachter etwa 22 bis 43 %. Es löst den Stau nur, wenn die Überlast (`kai_last_pm` über 1000 ‰) kleiner ist als dieser Gewinn | Wahlen Am Kai: Sie bestimmen nur, welches Schiff wartet. Im Dauerstau greift zudem die Alterssicherung |
+    | Kai | ein weiterer Kai (`kai_kaufen` aus Investitionen und Netzstile); eine Maßnahme, die die Anläufe am Hafen senkt (Takt, Schiffe) | `kurz_laden`: kürzere Liegezeit nur, wenn Schiffe mehr als `kurz_teu` laden würden; mehr Kai-Durchsatz beim Küstenfrachter mit Planfüllung 0 %, voll beladen etwa 16 %, Hochseefrachter etwa 22 bis 43 %. Es löst den Stau nur, wenn die Überlast (`kai_last_pm` über 1000 ‰) kleiner ist als dieser Gewinn | Wahlen Am Kai: Sie bestimmen nur, welches Schiff wartet. Im Dauerstau greift zudem die Alterssicherung |
     | Umstieg | eine Maßnahme an der Weiterlinie (mehr Schiffe, dichterer Takt, größere Klasse, direkte Linie) | `direkt` am Herkunftshafen: Liegt Direktfracht bereit, fahren weniger Umsteiger los | Am Kai, Bei Stau |
 
 14. Die Lesesicht meldet je Besitzer höchstens `engpass_max` Engpässe (3, Art Bible Abschnitt 2), geordnet nach Schwere (Formulas), dann kleinerer Hafenkennung. Weitere Engpässe erscheinen nur als Gesamtzahl; die Oberfläche zeigt sie als „und N weitere“ mit N = Gesamtzahl − gemeldete Engpässe.
@@ -80,7 +80,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
 | `grundsatz_setzen` | Fach, Wahl | Regel 9 | `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `wahl_unveraendert` |
-| `kais_setzen` | Hafen, Zahl | Regel 6 | `hafen_unbekannt`, `kais_ungueltig` (unter 1 oder über `kais_max`), `kais_unveraendert` |
+| `kais_setzen` (Teilprüfung von `kai_kaufen`) | Hafen, Zahl | Regel 6 | `hafen_unbekannt`, `kais_ungueltig` (unter 1 oder über `kais_max`), `kais_unveraendert` |
 
 Bei mehreren Fehlern gilt der zuerst genannte Grund. Spieler und KI nutzen dieselben Kommandos.
 
@@ -109,7 +109,7 @@ Je (Besitzer, Hafen), gelesen, nicht gespeichert:
 | Liniennetz und Takt | liest `takt_h` je Linie | Zahl wartender Schiffe je Linie für die Lage-Leser | Liniennetz (Lesesicht) |
 | Schiffe und Reisen | ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`, liest Posten, Linie und `quelle` der Schiffe | `am_kai` oder `warten` | Engpass (Kai) |
 | Fracht und Nachfrage | ruft `lade_regeln(besitzer, hafen)`, wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen | Lade-Regeln | Engpass (Regeln), Fracht (Anwendung, Wegplan) |
-| Investitionen und Netzstile | gibt `kais_setzen`, besitzt `kais_max` | Ablehnungsgrund | Engpass |
+| Investitionen und Netzstile | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Ablehnungsgrund | Engpass |
 | Brennpunkte und Maßnahmen | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen` | Ablehnungsgrund | Engpass |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Engpass |
 | Wirtschaft und Abrechnung | ersetzt später `wert_ersatz` | | offen |
@@ -205,7 +205,7 @@ Die Formel `kais_max` ist definiert als:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 | ---- | ---- | ---- | ---- | ---- |
-| kais_max | int | 1 bis 8, Start 4 | data file (vorläufig; Besitz später Investitionen und Netzstile) | Obergrenze für `kais_setzen` (Regel 6) |
+| kais_max | int | 1 bis 8, Start 4 | data file (Besitz: Investitionen und Netzstile, Regel 13) | Obergrenze für `kais_setzen` (Regel 6) |
 
 **Output Range:** konstant.
 **Example:** Der ungünstigste MVP-Knoten (12 Linien, Takt 6 h, Hochseefrachter) hat mit 1 bis 4 Kais eine `kai_last_pm` von 1667, 833, 556 und 417.
@@ -325,7 +325,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | In Design |
-| Investitionen und Netzstile | hart (für Kais) | gibt `kais_setzen`, besitzt später `kais_max` | nicht entworfen |
+| Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Designed |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | nicht entworfen |
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
@@ -474,7 +474,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Regel 7 `wertvoll`, Dependencies | `design/gdd/wirtschaft-und-abrechnung.md` Regel 6, Edge Case Kosten | `erloes_je_teu` als späterer Ersatz für `wert_ersatz`; Engpass ohne Kosten | In Design; Antwort am 2026-11-13 an die Wirtschaft-Session gemeldet |
 | Overview, Regeln 10 bis 13 | `design/gdd/game-concept.md` Säulen 1 und 4, Kernmechanik 4 | Rückfallregeln, stabiles Niveau, zwei bis drei Grundsätze | vorhanden |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
-| Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | offen |
+| Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Designed): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
 | Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | vorhanden (Nachzug 2026-11-13) |
 | Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | offen |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | offen |
@@ -611,7 +611,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Ist ein Grundsatz-Wechsel eine Maßnahme mit Eingriffs-ID und Prognose, oder eine Einstellung außerhalb der Brennpunkte? | Brennpunkte und Maßnahmen | Beantwortet: Jeder `grundsatz_setzen` des Spielers ist eine Maßnahme mit eigener ID, auch im Grundsätze-Blatt (Brennpunkte und Maßnahmen Regel 1) |
 | `wert_ersatz` auf `erloes_je_teu` umstellen, sobald Wirtschaft und Abrechnung freigegeben ist | Engpass und Grundsätze, Wirtschaft und Abrechnung | Nach Freigabe Wirtschaft |
 | Welche Grundsätze wählt die KI-Reederei, und wechselt sie? | KI-Reederei | Beim GDD KI-Reederei |
-| Kaikauf: Preis, Erlaubnis, Besitz von `kais_max`; ist ein Rückbau möglich? | Investitionen und Netzstile | Beim GDD Investitionen und Netzstile |
+| Kaikauf: Preis, Erlaubnis, Besitz von `kais_max`; ist ein Rückbau möglich? | Investitionen und Netzstile | Beantwortet: fester Preis `kai_preis` je Kai, Besitz von `kais_max` bei Investitionen und Netzstile, kein Rückbau (Investitionen und Netzstile Regel 13) |
 | `umstieg_grenze_teu` 600 an Knoten mit vielen Weiterlinien zu früh? Zeitraffer prüfen, eventuell 1200 | Spieltest | Prüfpunkt A |
 | Reichen 16 dp Marke bei Protanopie im Freien; liest man „Kette mit Marke“ schnell genug; findet die Marke an Knoten mit 12 Linien Platz? | Spieltest, Karte und Netzdarstellung | Prüfpunkt A |
 | Nachzug in Fracht und Nachfrage, Schiffe und Reisen, Liniennetz und Takt sowie Kern Regel 16 ausführen | Nutzer, je GDD einzeln freigegeben | Erledigt am 2026-11-13 (Blocker 1 des Design-Reviews) |

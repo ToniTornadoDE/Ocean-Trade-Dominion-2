@@ -39,8 +39,8 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 8 | Spielstand | Persistence | MVP | Approved | `design/gdd/spielstand.md` | Simulationskern |
 | 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Approved | `design/gdd/brennpunkte-und-massnahmen.md` | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen, Fracht und Nachfrage, Weltdaten |
 | 10 | Prognose | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen |
-| 11 | Nachweis | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung |
-| 12 | Investitionen und Netzstile | Economy | MVP | Not Started | — | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze |
+| 11 | Nachweis | Gameplay | MVP | Designed | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
+| 12 | Investitionen und Netzstile | Economy | MVP | Designed | `design/gdd/investitionen-und-netzstile.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Not Started | — | Simulationskern, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Not Started | — | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis |
@@ -120,7 +120,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 
 1. Brennpunkte und Maßnahmen — depends on: Simulationskern, Liniennetz und Takt, Engpass und Grundsätze.
 2. Prognose — depends on: Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen. Flaschenhals.
-3. Nachweis — depends on: Simulationskern, Wirtschaft und Abrechnung. Die Zuordnung läuft über Hauptbuch und Kommando-Log; den Vergleich mit der Prognose macht die Test-Messung.
+3. Nachweis — depends on: Simulationskern, Wirtschaft und Abrechnung. Die Zuordnung läuft über Hauptbuch und Kommando-Log; den Vergleich mit der Prognose macht der Nachweis; die Test-Messung rechnet daraus die Trefferquote.
 4. Investitionen und Netzstile — depends on: Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung.
 5. KI-Reederei — depends on: Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile. Kein anderes System nutzt sie, aber die Besitzer-Zuordnung muss ab dem Simulationskern mitgeplant sein.
 6. Ereignisse (klein) — depends on: Simulationskern, Fracht und Nachfrage. Nichts hängt daran.
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 9 |
+| Design docs started | 11 |
 | Design docs reviewed | 9 |
 | Design docs approved | 9 |
-| MVP systems designed | 9/20 |
+| MVP systems designed | 11/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---
