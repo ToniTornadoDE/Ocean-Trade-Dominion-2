@@ -200,12 +200,12 @@ Die Formel `kurz_teu` ist definiert als:
 
 Die Formel `kais_max` ist definiert als:
 
-`kais_max = 4`; Ladeprüfung: `start_kais ≤ kais_max` für jeden Hafen
+`kais_max = 4`; Ladeprüfung bei Investitionen und Netzstile (Formulas, Wertebereiche)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 | ---- | ---- | ---- | ---- | ---- |
-| kais_max | int | 1 bis 8, Start 4 | data file (Besitz: Investitionen und Netzstile, Regel 13) | Obergrenze für `kais_setzen` (Regel 6) |
+| kais_max | int | 2 bis 16, Start 4 (Investitionen und Netzstile) | data file (Besitz: Investitionen und Netzstile, Regel 13) | Obergrenze für `kais_setzen` (Regel 6) |
 
 **Output Range:** konstant.
 **Example:** Der ungünstigste MVP-Knoten (12 Linien, Takt 6 h, Hochseefrachter) hat mit 1 bis 4 Kais eine `kai_last_pm` von 1667, 833, 556 und 417.
@@ -515,7 +515,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 
 - **AC-3** (Logic) **GIVEN** `kapazitaet_max` 300, **WHEN** `umstieg_grenze_teu` 600 beziehungsweise 599 geladen wird, **THEN** wird 600 angenommen, 599 abgelehnt, und die alten Regeldaten bleiben gültig.
 - **AC-4** (Logic) **GIVEN** `kurz_teu` 60, **WHEN** `liegezeit_kurz_s` für (geloescht, geladen) rechnet, **THEN** ergibt (300, 300) 3360, (120, 120) 2280, (100, 40) 2040, (0, 0) 1200. `kurz_teu` 120 bei `kapazitaet_min` 120 erzeugt die Warnung.
-- **AC-5** (Logic) **GIVEN** `kais_max` 4, **WHEN** `start_kais` 4 beziehungsweise 5 an Hafen 3 geladen wird, **THEN** wird 4 angenommen und 5 abgelehnt.
+- **AC-5** (Logic; die Prüfung gehört Investitionen und Netzstile, dort AC-4) **GIVEN** `kais_max` 4, **WHEN** `start_kais` 4 beziehungsweise 5 an Hafen 3 geladen wird, **THEN** wird 4 angenommen und 5 abgelehnt.
 - **AC-6** (Logic) **GIVEN** Kai-Staus von Besitzer 1 seit 38880, 32400, 32400, 25920, 21600 s an den Häfen 4, 3, 2, 6, 1 (Schweren 1800, 1500, 1500, 1200, 1000) und F1 seit 50000 s wartend an Hafen 5, **WHEN** die Engpassliste von Besitzer 1 gelesen wird, **THEN** nennt sie die Häfen 4, 2, 3 in dieser Folge und die Gesamtzahl 5; Hafen 5 fehlt.
 - **AC-7** (Logic, vorläufig: Wirtschaft und Abrechnung) **GIVEN** an Hafen 2 Welt-Ladung 2→3 und 2→4 und Ladung von b 1→3, **WHEN** `wert_ersatz` gelesen wird, **THEN** ist er 200, 120 und 300; es zählt die Herkunft, nicht der aktuelle Hafen.
 - **AC-8** (Logic) **GIVEN** die Tabelle, **WHEN** `kai_last_pm` und `kais_noetig` rechnen, **THEN** gilt die Ergebnisspalte, P bleibt unverändert.
@@ -577,7 +577,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | `am_kai` | `zuerst_da` | `wahl_unveraendert` |
 | `bei_stau` | `kurz_laden` | angenommen, Besitzer 2 unverändert |
 
-- **AC-28** (Logic, vorläufig: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`. Die Registrierung enthält genau diese zwei Kommandos, keines nimmt ein Schiff, Spieler und KI teilen den Eintrag.
+- **AC-28** (Logic, vorläufig: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`. Die Registrierung enthält für dieses System genau `grundsatz_setzen`; `kais_setzen` ist nur Teilprüfung von `kai_kaufen` (Investitionen und Netzstile AC-6). Kein Kommando nimmt ein Schiff, Spieler und KI teilen den Eintrag.
 
 **Determinismus und Zustand (Regeln 16 und 17)**
 

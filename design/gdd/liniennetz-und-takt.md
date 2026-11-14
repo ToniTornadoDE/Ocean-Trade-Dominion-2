@@ -426,7 +426,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-3** (Logic) **GIVEN** die Linie [1, 2, 3], **WHEN** die Hafenfolge je Richtung gelesen wird, **THEN** lautet sie `hin` [1, 2, 3] und `zurueck` [3, 2, 1], die Wendehäfen sind 1 und 3. Anlegen mit 2 und mit 4 Häfen wird angenommen.
 - **AC-4** (Logic) **GIVEN** Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Hochseefrachter (Geschwindigkeit 1800, `halt_s` 3000), `zeit_faktor_pm` 500, **WHEN** `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, **THEN** ist es 66000 beziehungsweise 72000. Der gleich lange Umweg ersetzt keinen Abschnitt.
 - **AC-5** (Logic) **GIVEN** Besitzer 1 mit aktiver Linie [1, 2], **WHEN** er [1, 2, 3] anlegt und Besitzer 2 ebenfalls [1, 2], **THEN** werden beide angenommen. **GIVEN** 12 aktive Linien, von denen eine aufgelöst wird, **WHEN** eine weitere angelegt wird, **THEN** wird sie angenommen, mit neuer `quelle`.
-- **AC-6** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `linie_anlegen`, `takt_setzen`, `linie_aufloesen`; nach `takt_setzen`, `linie_aufloesen` und Laden ist `haefen` unverändert.
+- **AC-6** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `takt_setzen` und `linie_aufloesen`; `linie_anlegen` ist kein Eintrag, sondern Teil von `linie_kaufen` (Investitionen und Netzstile AC-6); nach `takt_setzen`, `linie_aufloesen` und Laden ist `haefen` unverändert.
 
 **Takt und `t_abfahrt` (Regeln 6 bis 11)**
 

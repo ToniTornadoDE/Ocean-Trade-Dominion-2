@@ -534,9 +534,9 @@ formulas:
       - c_wz
       - c_wt
       - ursache_min_pm
-    output_range: [0, 4]
+    output_range: [0, 3]
     expression: "argmax |c_v| mit sign(c_v) = sign(ergebnis) und |c_v| * 1000 >= ursache_min_pm * |ergebnis|; sonst 0"
-    notes: "1 teu, 2 betriebskosten, 3 wartezeit_kai_s, 4 wartende Fracht; Gleichstand kleinerer Index. Gewichte gew_wz_pm, gew_wt_pm."
+    notes: "1 teu, 2 wartezeit_kai_s, 3 wartende Fracht (Betrieb ist keine Ursache, Δbetrieb im MVP 0); Gleichstand kleinerer Index. Gewichte gew_wz_pm, gew_wt_pm."
     added: 2026-11-14
     revised: ""
   - name: wert_gueltig
@@ -610,10 +610,10 @@ constants:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/nachweis.md
-    value: 14400
-    unit: Sekunden (vorläufig, Spike); Nachweis nutzt 21 600 (Entscheidung des Nutzers), Nachzug im Simulationskern offen
+    value: 21600
+    unit: Sekunden (Entscheidung des Nutzers im Nachweis-GDD, Klasse B)
     added: 2026-11-08
-    revised: ""
+    revised: 2026-11-14
   - name: fenster_max_s
     status: active
     source: design/gdd/simulationskern.md

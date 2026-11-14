@@ -472,7 +472,7 @@ Werte mit der Markierung `vorläufig, Spike` sind Platzhalter, die die Spikes vo
 | `eingriffe_nachweis_max` | 3, vorläufig, Spike | gerechnet mindestens 2, sonst fehlt der Rest; geschätzt höchstens 5 | Rechenzeit wächst linear | Mehr Eingriffe „nicht ermittelt“ | B |
 | `fenster_max_s` | 172 800, Entscheidung des Nutzers nach Spike 2; das Nachweis-GDD übernimmt den Wert | gemessen 14 400 (142 ms) und 172 800 (1 683 ms), 3 Eingriffe, künstliche Ereignisse | Rechenzeit | Spätere Wirkung fehlt im Ergebnis | B |
 | `besuch_pause_s` | 300, vorläufig, Spike | geschätzt 60 bis 1800 | Lange Pausen bleiben ein Besuch, Fenster werden zu lang | Ein kurzer Tabwechsel beendet den Besuch | B |
-| `fenster_min_s` | 14 400, vorläufig, Spike | geschätzt 3600 bis 43 200; Nachweis-GDD legt fest | Nachweis erscheint erst viele Besuche später | Fenster endet vor der Wirkung, Ergebnis nahe 0 | B |
+| `fenster_min_s` | 21 600 (6 h), festgelegt im Nachweis-GDD (Entscheidung des Nutzers, Nachzug 2026-11-14) | geschätzt 3600 bis 43 200; Nachweis-GDD legt fest | Nachweis erscheint erst viele Besuche später | Fenster endet vor der Wirkung, Ergebnis nahe 0 | B |
 | `tags_je_objekt_max` | 4, vorläufig, Spike | geschätzt 2 bis 8 | Größerer Zustand und Fork | Mehr Objekte mit `tags_gekappt` | A, vor dem ersten Golden-Run festlegen |
 | `zuletzt_aktiv_takt_s` | 60, vorläufig, Spike | gerechnet unter `besuch_pause_s`; geschätzt 15 bis 120 | Ein kurzer Reload zählt als Öffnen | Schreiblast | B |
 | `reserve_us` | 2000, vorläufig, Spike | geschätzt 1000 bis 4000 | Scheibe schrumpft | Bilder überziehen | B |
@@ -659,5 +659,5 @@ Die Spikes vom 2026-11-09 sind abgeschlossen (Notizen in den Ordnern `prototypes
 | Endgültiger Wert von `ereignisse_je_sekunde_max` | Messung mit echten Systemen | vor dem ersten Golden-Run |
 | Schreibdauer eines vollen Platzes in IndexedDB auf dem Referenzgerät, Größe des echten Spielstands | Messung mit echten Systemen | vor der ADR zum Speicher, spätestens vor dem ersten Sprint mit Spielstand (Entscheidung des Nutzers, 2026-11-13) |
 | Darf das Log im Spielerbetrieb gekürzt werden? Der Golden-Run braucht es ab Start | Spielstand-GDD | Freigabe des Spielstand-GDD |
-| Endgültiger Wert von `fenster_min_s` und gemessener Wert des Nachweises | Nachweis-GDD | Freigabe des Nachweis-GDD |
+| ~~Endgültiger Wert von `fenster_min_s` und gemessener Wert des Nachweises~~ Beantwortet 2026-11-14: `fenster_min_s` = 21 600; gemessen wird das Betriebsergebnis im Fenster (Nachweis-GDD, Regel 3) | Nachweis-GDD | erledigt |
 | Das Konzept nennt beim Budget noch nicht ausdrücklich „Rechenzeit“ | Nutzer | Erledigt (2026-11-09) |

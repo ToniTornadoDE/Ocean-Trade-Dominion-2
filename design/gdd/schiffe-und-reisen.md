@@ -515,7 +515,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 **Schiff und Kommandos**
 
-- **AC-7** (Logic) **GIVEN** ein Zustand ohne Stammobjekte der Besitzer 1 und 2, **WHEN** Besitzer 1 `schiff_anlegen` mit Hafen 4 und Klasse K gibt und die KI (Besitzer 2) dasselbe, **THEN** haben die Schiffe `quelle` 8388608 beziehungsweise 20971520. Das Schiff von Besitzer 1 hat `linie` 0, `hafen` 4, Zustand Unzugeteilt, `ausscheidend` falsch, keine Posten und alle Felder aus Regel 1. `kai_anfragen` wird nicht gerufen (Regeln 1, 2, 7).
+- **AC-7** (Logic) **GIVEN** ein Zustand ohne Stammobjekte der Besitzer 1 und 2, **WHEN** die Teilwirkung `schiff_anlegen` mit Hafen 4 und Klasse K für Besitzer 1 und für die KI (Besitzer 2) läuft, je mit der von der Prüfung vorgemerkten `quelle`, **THEN** haben die Schiffe `quelle` 8388608 beziehungsweise 20971520. Das Schiff von Besitzer 1 hat `linie` 0, `hafen` 4, Zustand Unzugeteilt, `ausscheidend` falsch, keine Posten und alle Felder aus Regel 1. `kai_anfragen` wird nicht gerufen (Regeln 1, 2, 7).
 - **AC-8** (Logic) **GIVEN** Besitzer 1 und die Fälle der Tabelle, **WHEN** `schiff_anlegen` geprüft wird, **THEN** gilt die Ergebnisspalte. Jede Ablehnung lässt Log, P und E unverändert. 150 Schiffe von Besitzer 2 sperren Besitzer 1 nicht.
 
 | Hafen | Klasse | Bestand | Ergebnis |
@@ -553,7 +553,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | L, 1 unzugeteilt, soll 151 | `soll_ungueltig`, nicht `zu_wenig_schiffe` |
 
 - **AC-11** (Logic) **GIVEN** L mit 1 zugeteilten Schiff, dazu je 1 unzugeteiltes eigenes Schiff, 1 ausscheidendes Schiff von L, 1 ausscheidendes Schiff von M, 1 Schiff in Fahrt auf M und 1 unzugeteiltes Schiff von Besitzer 2, **WHEN** soll 3 beziehungsweise 4 geprüft wird, **THEN** wird soll 3 angenommen und soll 4 mit `zu_wenig_schiffe` abgelehnt.
-- **AC-12** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `schiff_anlegen` und `schiffszahl_setzen`, keines nimmt ein einzelnes Schiff, einen Zielhafen oder eine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag (Regel 3).
+- **AC-12** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System genau `schiffszahl_setzen`; `schiff_anlegen` ist kein Eintrag, sondern Teil von `schiff_kaufen` (Investitionen und Netzstile AC-6). `schiffszahl_setzen` nimmt ein einzelnes Schiff, einen Zielhafen oder eine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag (Regel 3).
 
 **Zuteilung (Regeln 4 bis 6)**
 
