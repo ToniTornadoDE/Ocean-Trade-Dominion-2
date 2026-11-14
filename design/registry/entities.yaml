@@ -1062,3 +1062,12 @@ constants:
     unit: Sekunden, gleich fenster_max_s (simulationskern.md nennt in den Tuning Knobs noch „höchstens 2880“; Nachzug offen, Prognose Open Question 3)
     added: 2026-11-14
     revised: ""
+  - name: abschluesse_max
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+    value: 3
+    unit: gleichzeitig laufende Abschlüsse der Prognose (Spanne 1 bis 6, mindestens eingriffe_nachweis_max; Design-Review 2026-11-14)
+    added: 2026-11-14
+    revised: ""
