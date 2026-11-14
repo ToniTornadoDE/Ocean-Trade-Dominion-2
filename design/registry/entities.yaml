@@ -489,9 +489,9 @@ formulas:
       - bk_min
     output_range: [1, 9000000000000000]
     expression: "max(min(erloese_fenster_x, deckel), basis_boden); basis_boden = max(1, rund_div(laenge_s * bk_min, 86400))"
-    notes: "deckel = 9*10^15. Auch von der Prognose je Messpunkt genutzt (prognose.md, Formulas)."
+    notes: "deckel = 9*10^15. laenge_s = t_ende - t_i je Eingriff, t_ende - t_z bei Rest und zusammen. Auch von der Prognose je Messpunkt genutzt (prognose.md, Formulas)."
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-14
   - name: stufe
     status: active
     source: design/gdd/nachweis.md
@@ -530,7 +530,6 @@ formulas:
     variables:
       - ergebnis
       - c_teu
-      - c_bk
       - c_wz
       - c_wt
       - ursache_min_pm
@@ -538,7 +537,7 @@ formulas:
     expression: "argmax |c_v| mit sign(c_v) = sign(ergebnis) und |c_v| * 1000 >= ursache_min_pm * |ergebnis|; sonst 0"
     notes: "1 teu, 2 wartezeit_kai_s, 3 wartende Fracht (Betrieb ist keine Ursache, Δbetrieb im MVP 0); Gleichstand kleinerer Index. Gewichte gew_wz_pm, gew_wt_pm."
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-14
   - name: wert_gueltig
     status: active
     source: design/gdd/nachweis.md

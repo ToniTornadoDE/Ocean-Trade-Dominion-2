@@ -39,7 +39,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 8 | Spielstand | Persistence | MVP | Approved | `design/gdd/spielstand.md` | Simulationskern |
 | 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Approved | `design/gdd/brennpunkte-und-massnahmen.md` | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen, Fracht und Nachfrage, Weltdaten |
 | 10 | Prognose | Gameplay | MVP | Not Started | — | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen |
-| 11 | Nachweis | Gameplay | MVP | Designed | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
+| 11 | Nachweis | Gameplay | MVP | Approved | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
 | 12 | Investitionen und Netzstile | Economy | MVP | Approved | `design/gdd/investitionen-und-netzstile.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Not Started | — | Simulationskern, Fracht und Nachfrage |
@@ -204,7 +204,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Total systems identified | 29 |
 | Design docs started | 12 |
 | Design docs reviewed | 11 |
-| Design docs approved | 10 |
+| Design docs approved | 11 |
 | MVP systems designed | 11/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 

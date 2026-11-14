@@ -1,6 +1,6 @@
 # Nachweis
 
-> **Status**: Designed
+> **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
 > **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-13
@@ -22,7 +22,7 @@ Ohne dieses System bliebe Säule 3 halb erfüllt: Die Prognose verspräche eine 
 
 ## Player Fantasy
 
-**Das Gefühl ist „schwarz auf weiß“.** Am Abend hat der Spieler an einem Brennpunkt den Takt verdichtet und die Messing-Strichelung gesehen. Am Morgen öffnet er die App, und an derselben Stelle steht eine knochenweiße Linie mit Kerbe: „Plus · mittel, wie prognostiziert. Takt 24 h → 12 h: Die zusätzlichen Abfahrten holten 140 TEU mehr ab.“ Das Ergebnis gehört zu genau dieser Maßnahme und nicht zum Netz insgesamt, und der Spieler kann es sich selbst erklären (Art Bible, Nachweis: festgehalten, klar, belegt, endgültig).
+**Das Gefühl ist „schwarz auf weiß“.** Am Abend hat der Spieler an einem Brennpunkt den Takt verdichtet und die Messing-Strichelung gesehen. Am Morgen öffnet er die App, und an derselben Stelle steht eine knochenweiße Linie mit Kerbe: „Plus · mittel, wie prognostiziert. Takt Rotterdam–Singapur von 24 h auf 12 h: 140 TEU mehr abgeliefert.“ Das Ergebnis gehört zu genau dieser Maßnahme und nicht zum Netz insgesamt, und der Spieler kann es sich selbst erklären (Art Bible, Nachweis: festgehalten, klar, belegt, endgültig).
 
 Der Moment ist ruhig. Es gibt keine Jubelform, keinen Ton und kein Hochzählen, auch nicht bei großen Ergebnissen (Art Bible; Wirtschaft und Abrechnung, Game Feel). Ein negatives Ergebnis steht genauso nüchtern da wie ein positives. Es ist kein Tadel, sondern ein Beleg, der die nächste Entscheidung besser macht. Der Spieler prüft sein Logbuch wie ein Reeder und zieht nicht am Hebel eines Automaten.
 
@@ -52,17 +52,17 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 
 **Ablauf**
 
-6. Nimmt der Kern einen Eingriff an, legt der Nachweis einen Eintrag an: Eingriffs-ID, Kommando-Art, Ziel (Linie, Grundsatz oder Investition), alter und neuer Wert, bei einem Kauf der gezahlte Betrag, und die Spielzeit. Die Erwartung hält die Prognose unter ihrem Schlüssel `prognose` je Eingriffs-ID (Prognose, Detailed Design); der Nachweis speichert keine eigene Kopie und liest sie beim Fertigstellen (Formel `vergleich`). Fehlt dort der benötigte Messpunkt (Investitionen ohne Prognose, unvollständiger Abschluss nach Pause oder Neuladen), gilt „ohne Prognose“. Wurde die Maßnahme vor dem Fertigwerden der Prognose bestätigt, rechnet die Prognose als Abschluss weiter (Prognose Regel 12), und der Vergleich gilt normal. Der Eintrag liegt in `verwaltung` und gehört nicht zur Prüfsumme (Simulationskern Regel 26, AC-17).
+6. Nimmt der Kern einen Eingriff an, legt der Nachweis einen Eintrag an: Eingriffs-ID, Kommando-Art, Ziel (Linie, Grundsatz oder Investition), alter und neuer Wert, bei einem Kauf der gezahlte Betrag, die Spielzeit `t_i` und die kumulierten Erlöse des Spielers in dieser Sekunde (`erl_ti`). Bis `t_i` sind Haupt- und Kontrollverlauf gleich; ab `t_i` misst der Nachweis diesen Eingriff (Formel `basis`). Die Erwartung hält die Prognose unter ihrem Schlüssel `prognose` je Eingriffs-ID (Prognose, Detailed Design); der Nachweis speichert keine eigene Kopie und liest sie beim Fertigstellen (Formel `vergleich`). Fehlt dort der benötigte Messpunkt (Investitionen ohne Prognose, unvollständiger Abschluss nach Pause oder Neuladen), gilt „ohne Prognose“. Wurde die Maßnahme vor dem Fertigwerden der Prognose bestätigt, rechnet die Prognose als Abschluss weiter (Prognose Regel 12), und der Vergleich gilt normal. Der Eintrag liegt in `verwaltung` und gehört nicht zur Prüfsumme (Simulationskern Regel 26, AC-17).
 7. Die Ergebnisse eines Fensters erscheinen gemeinsam, erst wenn alle Verläufe dieses Fensters fertig sind oder endgültig „nicht ermittelt“ lauten. Teilergebnisse gibt es nicht.
 8. **Stufe.** Der Betrag von `betriebsergebnis` wird in dieselben Stufen mit denselben Schwellen eingeteilt wie die Prognose, mit denselben Wörtern: erst die Richtung, dann die Stärke („Plus · mittel“, „Minus · klein“, „kaum Wirkung“; Prognose, UI Requirements). Die Schwellen legt die Prognose fest (Formulas).
 9. **Satz.** Er nennt das Was (Kommando mit altem und neuem Wert) und das Warum (den Erklärwert mit der größten Bedeutung, Rangfolge in den Formulas). Die Texte stehen in den UI Requirements.
 10. **Vergleich mit der Prognose.** „wie prognostiziert“, „stärker als prognostiziert“, „schwächer als prognostiziert“, „anders als prognostiziert“ (Richtung abweichend) oder „ohne Prognose“.
-11. **Rest.** Ab zwei Eingriffen mit Kontrollverlauf steht „Zusammenspiel/Markt“ als eigene Karte unter den Eingriffen. Pille, Satz und Betrag zeigen den Rest (`rest_v`) wie bei einem Eingriff. Darunter steht immer eine Zeile „zusammen“ mit kleiner Pille und Betrag für die Gesamtwirkung des Fensters `wert_haupt − wert_ohne_alle`, eingestuft mit der Basis von OhneAlle. Die Karte wird nie versteckt. Bei einem Eingriff entfallen Rest und „zusammen“.
+11. **Rest.** Ab zwei Eingriffen mit Kontrollverlauf steht „Zusammenspiel/Markt“ als eigene Karte unter den Eingriffen. Pille und Betrag zeigen den Rest (`rest_v`). Der Satz ist fest und nennt danach das Warum aus `erklaerwert_rang` gegen OhneAlle, falls `ursache` ≠ 0. Einen Vergleich gibt es nicht; die Stelle bleibt leer. Darunter steht immer eine Zeile „zusammen“ mit kleiner Pille und Betrag für die Gesamtwirkung des Fensters `wert_haupt − wert_ohne_alle`, eingestuft mit der Basis von OhneAlle. Die Karte wird nie versteckt. Bei einem Eingriff entfallen Rest und „zusammen“.
 12. **Nicht ermittelt.** Ohne Stufe und Betrag. Der Satz nennt einen von fünf Gründen: Grenze `eingriffe_nachweis_max` erreicht, Zwischenstand fehlt (auch wenn der Kern einen Auftrag wegen `zwischenstand_max` verwirft), Versuche erschöpft (`kontroll_versuche_max`), Regeldaten geändert oder Wert ungültig (Formel `wert_gueltig`). Geschätzt wird nie (Simulationskern Regel 19).
 
 **Anzeige**
 
-13. Bei einem Eingriff mit Bahn (Takt, Schiffszahl, `linie_kaufen`; `grundsatz_setzen` als Bogen um den Hafen) bleibt die Messing-Prognose bis zum Nachweis stehen (bestätigt die Bitte aus Brennpunkte und Maßnahmen): Strichelung bei Plus, Strich-Punkt bei Minus, offener Bogen beim Grundsatz (Prognose, Visual/Audio). Beim Nachweis schließt sie sich zur knochenweißen Linie oder zum knochenweißen Bogen mit V-Kerbe. Steht keine Prognose (letzte Stufe „kaum Wirkung“ oder kein Messpunkt erreicht), erscheint die Nachweislinie für sich. Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien. Lautet das Ergebnis „nicht ermittelt“, verschwindet die Prognose ohne Kerbe.
+13. Bei einem Eingriff mit Bahn (Takt, Schiffszahl, `linie_kaufen`; `grundsatz_setzen` als Bogen um den Hafen) bleibt die Messing-Prognose, falls es eine gibt, bis zum Nachweis stehen (bestätigt die Bitte aus Brennpunkte und Maßnahmen): Strichelung bei Plus, Strich-Punkt bei Minus, offener Bogen beim Grundsatz (Prognose, Visual/Audio). Beim Nachweis schließt sie sich zur knochenweißen Linie oder zum knochenweißen Bogen mit V-Kerbe. Steht keine Prognose (letzte Stufe „kaum Wirkung“, kein Messpunkt erreicht, unvollständiger Abschluss nach Prognose Regel 14 oder ein Eingriff ohne Prognose wie `linie_kaufen`), erscheint die Nachweislinie für sich. Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien. Lautet das Ergebnis „nicht ermittelt“, verschwindet die Prognose ohne Kerbe.
 14. Ein Kaikauf hat keine Bahn; sein Nachweis steht nur als Karte in der Liste. Bei einem Linien- oder Kaikauf steht unter dem Betrag klein „Einmalig gezahlt“ mit dem Preis; er geht nie in eine Stufe ein.
 15. Rückkehr-Ansicht und Logbuch zeigen die Nachweise je Fenster. Gehalten werden die letzten `nachweis_fenster_max` Fenster.
 16. Erschließung: `region_erschliessen` trägt die ID 0 (Investitionen und Netzstile Regel 8), ist kein Eingriff und bekommt keinen Nachweis. Kein Kontrollverlauf lässt sie weg; der Edge Case in Liniennetz und Takt zur Erschließung ohne spätere Linie tritt deshalb nicht ein (Open Questions).
@@ -136,22 +136,23 @@ The fenster_delta formula is defined as:
 | rest_v | int | Betrag bis 2^61 | calculated | Kernformel `zusammenspiel_rest` für Messwert v; entfällt bei k < 2 |
 
 **Output Range:** Betrag bis 2^61, negativ erlaubt. Der Startwert am Zwischenstand ist in allen Verläufen gleich und kürzt sich im Ergebnis heraus; er wird nur für die Basis der Stufe gebraucht.
-**Example:** Fenster 28 800 s, Eingriff `takt_setzen(A, 24 h → 12 h)`; die zusätzlichen Abfahrten fahren Schiffe, die vorher unzugeteilt auf Reede lagen. Haupt: Erlöse 2 205 000, TEU 420, Betrieb 800 000, Wartezeit 14 400 s, wartend 10 TEU. Kontrolle: Erlöse 1 575 000, TEU 300, Betrieb 800 000, Wartezeit 7 200 s, wartend 6 TEU. Der Betrieb ist gleich, weil beide Verläufe dieselben drei Schiffe besitzen und Schiffe auf Reede dieselben Kosten tragen (Wirtschaft und Abrechnung Regel 9, Punkt 1). `ergebnis_betriebsergebnis` = 1 405 000 − 775 000 = 630 000 (6 300,00 Geld). Erklärwerte: Δteu +120, Δbetrieb 0, Δwartezeit +7 200, Δwartend +4.
+**Example:** Fenster 28 800 s, Eingriff `takt_setzen(A, 24 h → 12 h)`; die zusätzlichen Abfahrten fahren zugeteilte Schiffe, die sonst auf Reede auf ihre Abfahrt warten (Liniennetz und Takt Regel 12). Haupt: Erlöse 2 205 000, TEU 420, Betrieb 800 000, Wartezeit 14 400 s, wartend 10 TEU. Kontrolle: Erlöse 1 575 000, TEU 300, Betrieb 800 000, Wartezeit 7 200 s, wartend 6 TEU. Der Betrieb ist gleich, weil beide Verläufe dieselben drei Schiffe besitzen und Schiffe auf Reede dieselben Kosten tragen (Wirtschaft und Abrechnung Regel 9, Punkt 1). `ergebnis_betriebsergebnis` = 1 405 000 − 775 000 = 630 000 (6 300,00 Geld). Erklärwerte: Δteu +120, Δbetrieb 0, Δwartezeit +7 200, Δwartend +4.
 
 ### basis
 
 The basis formula is defined as:
 
-`basis = max(min(erloese_fenster_x, deckel), basis_boden)` mit `basis_boden = max(1, rund_div(laenge_s · bk_min, 86 400))`; `laenge_s` ist beim Nachweis `t_ende − t_z`, bei der Prognose-Stufe `sp` die Länge des gewählten Messpunkts
+`basis = max(min(erloese_fenster_x, deckel), basis_boden)` mit `basis_boden = max(1, rund_div(laenge_s · bk_min, 86 400))`; `laenge_s` ist beim Eingriff i `t_ende − t_i`, beim Rest und bei „zusammen“ `t_ende − t_z`, bei der Prognose-Stufe `sp` die Länge des gewählten Messpunkts (Entscheidung des Nutzers, 2026-11-14: Messung je Eingriff ab dem Eingriff)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| erloese_fenster_x | int | 0 bis 2^63−1 | calculated | `fenster_delta(erloes, Kontrolle_i)`; für den Rest und für „zusammen“ der Verlauf OhneAlle; bei `sp` die Erlöse der Basis am Messpunkt aus der Ablage der Prognose |
+| erloese_fenster_x | int | 0 bis 2^63−1 | calculated | beim Eingriff i `wert_kumuliert(erloes, Kontrolle_i, t_ende) − erl_ti` (Regel 6); für den Rest und für „zusammen“ der Verlauf OhneAlle; bei `sp` die Erlöse der Basis am Messpunkt aus der Ablage der Prognose |
 | deckel | int | 9 · 10^15 | constant | Klemme gegen Überlauf in `stufe`; im Spiel nie erreicht |
 | bk_min | int | 1 bis 10^9 | calculated | Kleinstes `betriebskosten_tag` aller Schiffsklassen (Weltdaten, Zahlen aus Wirtschaft); Start 800 000 |
 | basis_boden | int | 1 bis 2 · 10^9 | calculated | Betrieb eines Schiffs der günstigsten Klasse über `laenge_s`, mindestens 1 |
-| laenge_s | int | 0 bis `fenster_max_s` | calculated | Fensterlänge beim Nachweis, Messpunktlänge bei `sp` |
+| laenge_s | int | 0 bis `fenster_max_s` | calculated | `t_ende − t_i` je Eingriff, `t_ende − t_z` bei Rest und „zusammen“, Messpunktlänge bei `sp` |
+| t_i, erl_ti | int | t_z bis t_ende; 0 bis 2^63−1 | calculated | Spielzeit des Eingriffs i und kumulierte Erlöse in dieser Sekunde (Regel 6) |
 
 **Output Range:** Mindestens `basis_boden` > 0, also nie Division durch null. Der Boden wächst mit der Fensterlänge, damit kurze und lange Fenster ohne Erlös vergleichbar bleiben.
 **Example:** Fenster 28 800 s: `basis_boden` = rund_div(28 800 · 800 000, 86 400) = 266 667. Mit `erloese_fenster_x` = 1 575 000 ist `basis` = 1 575 000. Ein Fenster von 48 h ohne Erlös hat `basis` = 1 600 000.
@@ -173,7 +174,7 @@ The stufe formula is defined as:
 | ebene | int | 0 bis 3 | calculated | 0 kaum Wirkung, 1 klein, 2 mittel, 3 groß |
 | stufe_idx | int | −3 bis +3 | calculated | Stufe mit Richtung |
 
-**Output Range:** −3 bis +3. Die drei Schwellen sind streng aufsteigend. Es gibt keine Division; das größte Produkt ist 400 · 9 · 10^15 = 3,6 · 10^18 < 2^63. Ergebnis 0 ergibt Ebene 0.
+**Output Range:** −3 bis +3. Die drei Schwellen sind streng aufsteigend. Es gibt keine Division; das größte Produkt ist d · 1000 ≤ 9 · 10^18 < 2^63 (d ist durch `deckel` begrenzt; Schwelle · `basis` ≤ 400 · 9 · 10^15 = 3,6 · 10^18). Ergebnis 0 ergibt Ebene 0.
 **Example:** `basis` = 1 575 000, `ergebnis` = 630 000: d · 1000 = 630 000 000 erreicht 31 500 000, 126 000 000 und 315 000 000, also `stufe_idx` = +3 (Plus · groß). Ein Ergebnis von 100 000 ergibt Ebene 1 (klein). Ein Rest von 25 000 bei `basis` 1 500 000 bleibt unter 30 000 000, also Ebene 0.
 
 ### vergleich
@@ -185,7 +186,7 @@ The vergleich formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| sp | int | −3 bis +3 | calculated | Prognose-Stufe am letzten erreichten Messpunkt der Prognose, der höchstens `t_ende − t_z` liegt (bei kürzerem Fenster der erste Messpunkt, falls erreicht; sonst „ohne Prognose“); gerechnet mit `stufe` aus `delta` und `basis` dieses Messpunkts (Regel 6) |
+| sp | int | −3 bis +3 | calculated | Prognose-Stufe am letzten erreichten Messpunkt der Prognose, der höchstens `t_ende − t_i` liegt (bei kürzerer Länge der erste Messpunkt, falls erreicht; sonst „ohne Prognose“); gerechnet mit `stufe` aus `delta` und `basis` dieses Messpunkts (Regel 6) |
 | se | int | −3 bis +3 | calculated | `stufe_idx` des Nachweises |
 | vergleich | int | −1, 0, +1, 2, 9 | calculated | −1 schwächer, 0 wie, +1 stärker, 2 anders (Richtung abweichend), 9 ohne Prognose |
 | abstand | int | −6 bis +6 | calculated | Für die Test-Messung; entfällt bei 9 |
@@ -208,13 +209,13 @@ The erklaerwert_rang formula is defined as:
 | m | int | 2 000 bis 52 000 | calculated | Mittlerer Erlös je TEU im Fenster; Rückfall `erloes_grund` (Wirtschaft) |
 | n_c, betriebskosten_tag_c | int | wie Wirtschaft | calculated | Eigene Schiffe je Klasse im Hauptverlauf am Fensterende und ihre Tageskosten |
 | bk | int | 0 bis 10^9 | calculated | Mittlere Betriebskosten je Schiff und Tag |
-| Δteu, Δws, Δw | int | Betrag bis 2^61 | calculated | `ergebnis_v` für teu, wartezeit_kai_s, fracht_wartend_teu |
+| Δteu, Δws, Δw | int | Δws bis 1,728 · 10^8 (1 000 Schiffe · 172 800 s), Δteu und Δw bis 10^7 | calculated | `ergebnis_v` für teu, wartezeit_kai_s, fracht_wartend_teu |
 | gew_wz_pm | int | 0 bis 2000 | data file | Gewicht der Wartezeit, Start 1000; 0, solange der Zähler fehlt |
 | gew_wt_pm | int | 0 bis 2000 | data file | Gewicht der wartenden Fracht, Start 500 |
 | ursache_min_pm | int | 100 bis 500 | data file | Mindestanteil am Ergebnis, Start 200 |
 | ursache | int | 0 bis 3 | calculated | Dominanter Erklärwert für den Satz, 0 = keine eindeutige Ursache |
 
-**Output Range:** 0 bis 3, deterministisch. Größtes Produkt Δws · bk ≤ 1,73 · 10^17 < 2^63; geteilt wird vor der Gewichtung. Wartezeit und wartende Fracht sind Ursachen, keine Bestandteile des Betriebsergebnisses; `c_teu` ergibt das Ergebnis bis auf den Streckenmix. Ohne eindeutige Ursache nennt der Satz nur das Was. Die Betriebskosten sind keine Ursache: Kein Eingriff mit ID ändert den Flottenbesitz (Investitionen und Netzstile Regeln 8 und 14), und Schiffe auf Reede kosten wie fahrende (Wirtschaft und Abrechnung Regel 9, Punkt 1). Δbetrieb ist zwischen Haupt- und Kontrollverlauf daher im MVP 0 (Entscheidung des Nutzers, 2026-11-14).
+**Output Range:** 0 bis 3, deterministisch. Größtes Produkt Δws · bk ≤ 1,73 · 10^17 < 2^63, unter der Annahme von höchstens 1 000 eigenen Schiffen und einem Fenster von höchstens 172 800 s (Δws ≤ 1,728 · 10^8, bk ≤ 10^9); geteilt wird vor der Gewichtung. Wartezeit und wartende Fracht sind Ursachen, keine Bestandteile des Betriebsergebnisses; `c_teu` ergibt das Ergebnis bis auf den Streckenmix. Ohne eindeutige Ursache nennt der Satz nur das Was. Die Betriebskosten sind keine Ursache: Kein Eingriff mit ID ändert den Flottenbesitz (Investitionen und Netzstile Regeln 8 und 14), und Schiffe auf Reede kosten wie fahrende (Wirtschaft und Abrechnung Regel 9, Punkt 1). Δbetrieb ist zwischen Haupt- und Kontrollverlauf daher meist 0 (Entscheidung des Nutzers, 2026-11-14); die Ausnahme steht in den Edge Cases.
 **Example:** Werte aus `fenster_delta`: m = rund_div(3 780 000, 720) = 5 250, bk = 800 000. c_teu = 630 000, c_wz = −66 667, c_wt = −10 500. Das Ergebnis ist positiv; nur c_teu hat dasselbe Vorzeichen und 630 000 · 1000 ≥ 200 · 630 000. `ursache` = 1: „120 TEU mehr abgeliefert“. Probe: c_teu = 630 000 = `ergebnis`.
 
 ### wert_gueltig
@@ -238,14 +239,14 @@ The wert_gueltig formula is defined as:
 
 **Mehrere Eingriffe im Fenster**
 
-- **If ein späterer Eingriff einen früheren auf demselben Ziel zurücknimmt** (etwa Takt 24 h → 12 h, dann 12 h → 24 h): Beide behalten ihren eigenen Nachweis (Brennpunkte und Maßnahmen, Edge Cases; Simulationskern Regel 18). Der Kontrollverlauf ohne den ersten enthält noch die Rücknahme, sein Ergebnis liegt daher nahe 0; das Ergebnis der Rücknahme ist deutlich, und der Rest gleicht beides aus. Der Satz erkennt den Fall daran, dass ein späterer Eingriff dasselbe Ziel und denselben Parameter auf den Wert vor dem früheren setzt, und nutzt den Baustein „Rücknahme“: der erste „galt nur N Minuten“, die Rücknahme „ohne sie hätte …“, der Rest „Die Rücknahme hob den ersten Eingriff auf“. Die Zeile „zusammen“ der Rest-Karte (Regel 11) zeigt hier die Gesamtwirkung beider Eingriffe, meist nahe 0. Zusammenfassen gibt es nicht, weil es Simulationskern Regel 18 ändern würde (Open Questions).
-- **If zwei Eingriffe auf dasselbe Ziel in dieselbe Richtung gehen** (Takt 24 h → 16 h → 12 h): Beide bekommen einen eigenen Nachweis; der Satz nennt jeweils alten und neuen Wert. Die gemeinsame Wirkung steht in der Zeile „zusammen“ der Rest-Karte (Regel 11).
+- **If ein späterer Eingriff einen früheren auf demselben Ziel zurücknimmt** (etwa Takt 24 h → 12 h, dann 12 h → 24 h): Beide behalten ihren eigenen Nachweis (Brennpunkte und Maßnahmen, Edge Cases; Simulationskern Regel 18). Der Kontrollverlauf ohne den ersten enthält noch die Rücknahme, sein Ergebnis liegt daher nahe 0; das Ergebnis der Rücknahme ist deutlich, und der Rest gleicht beides aus. Der Satz erkennt den Fall daran, dass ein späterer Eingriff dasselbe Ziel und denselben Parameter auf den Wert vor dem früheren setzt, und nutzt den Baustein „Rücknahme“: der erste „galt nur {Dauer}“, die Rücknahme „ohne sie hätte …“, der Rest „Die Rücknahme hob den ersten Eingriff auf“. Die Zeile „zusammen“ der Rest-Karte (Regel 11) zeigt hier die Gesamtwirkung beider Eingriffe, meist nahe 0. Zusammenfassen gibt es nicht, weil es Simulationskern Regel 18 ändern würde (Open Questions).
+- **If zwei Eingriffe auf dasselbe Ziel in dieselbe Richtung gehen** (Takt 24 h → 12 h → 8 h): Beide bekommen einen eigenen Nachweis; der Satz nennt jeweils alten und neuen Wert. Die gemeinsame Wirkung steht in der Zeile „zusammen“ der Rest-Karte (Regel 11).
 - **If der Spieler viele kleine Schritte setzt, um mehr Nachweise zu bekommen**: Nur `eingriffe_nachweis_max` Eingriffe je Fenster haben einen Kontrollverlauf, die übrigen sind „nicht ermittelt“ (Regel 2). Es gibt weder Belohnung noch Strafe; der Nachweis zahlt nichts aus.
 - **If ein Fenster mehr als `eingriffe_nachweis_max` Eingriffe hat**: Die Plätze gehen in Log-Reihenfolge an die ersten Eingriffe (Simulationskern Regel 18). Die späteren lauten „nicht ermittelt“ mit Grund „Grenze erreicht“; ihre Wirkung steckt im Rest, sobald k ≥ 2 ist. Bei k = 1 gibt es keinen Rest, und die Wirkung der späteren bleibt unbenannt; die Liste sagt das im Satz der nicht ermittelten Karte.
 
 **Fenster und Zeit**
 
-- **If das Fenster kürzer ist als ein Umlauf der betroffenen Linie** (vorzeitiges Ende durch einen neuen Eingriff nach Simulationskern Regel 17 oder Umlauf über `fenster_max_s`): Die Stufe gilt. Der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (X h von Y h); spätere Wirkung fehlt.“ Den Umlauf liest der Nachweis aus Liniennetz und Takt zum Fensterende. Bei einem Grundsatz-Wechsel oder Kaikauf entfällt der Hinweis. Minuten werden im Satz abgerundet, Stunden auf ganze Stunden gerundet (`rund_div`).
+- **If das Fenster kürzer ist als ein Umlauf der betroffenen Linie** (vorzeitiges Ende durch einen neuen Eingriff nach Simulationskern Regel 17 oder Umlauf über `fenster_max_s`): Die Stufe gilt. Der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (X h von Y h); spätere Wirkung fehlt.“ X ist die Länge ab dem Eingriff (`t_ende − t_i`). Den Umlauf liest der Nachweis aus Liniennetz und Takt zum Fensterende; bei einer im Fenster aufgelösten Linie gilt der Umlauf zum Zeitpunkt der Auflösung. Bei einem Grundsatz-Wechsel oder Kaikauf entfällt der Hinweis. Minuten werden im Satz abgerundet, Stunden auf ganze Stunden gerundet (`rund_div`).
 - **If der Spieler neun Tage fehlt**: Das Fenster endete nach `fenster_max_s`, der Hauptwert ist dort gesichert (Simulationskern AC-70). Der Nachweis erscheint beim nächsten Öffnen mit „Fenster 48 h“; das Öffnen ändert den Wert nicht.
 - **If ein Eingriff in der Sekunde eines Stichtags liegt**: Kein Sprung im Messwert, weil der Nachweis die laufenden Betriebskosten bis zur Sekunde liest (Regel 4, Wirtschaft und Abrechnung Regel 13); dieselbe Maßnahme eine Sekunde vor und nach dem Stichtag misst bis auf die Fensterlage gleich.
 - **If ein neuer Besuch beginnt, während ein Fenster noch „Wird gerechnet“ ist**: Neue Eingriffe sind erlaubt und öffnen ein neues Fenster; das alte rechnet zuerst weiter (Simulationskern Edge Cases). Die Liste zeigt das alte Fenster als „Nachweis wird gerechnet“ über dem neuen.
@@ -262,6 +263,7 @@ The wert_gueltig formula is defined as:
 - **If mehr als `nachweis_fenster_max` Fenster gehalten würden**: Das älteste Fenster entfällt ganz, mit allen Einträgen. Die Test-Messung muss ihre Werte vorher übernommen haben (Abhängigkeit, Test-Messung).
 - **If die Regeldaten zwischen Zwischenstand und Rechnung geändert werden**: „nicht ermittelt“ mit Grund „Regeln geändert“ (Simulationskern Edge Cases).
 - **If der Zähler `wartezeit_kai_s` fehlt** (Nachzug nicht ausgeführt): `gew_wz_pm` = 0, der Erklärwert entfällt, Ranking und Satz arbeiten mit zwei Werten.
+- **If ein `schiff_kaufen` (ID 0) im Kontrollverlauf an der Kasse scheitert** (Investitionen und Netzstile AC-33), weil der weggelassene Eingriff die Kasse verändert hat: Die Flotte weicht ab, und Δbetrieb ist nicht 0. Der Betrieb zählt im Ergebnis, ist aber keine Ursache. Die Probe `c_teu` = `ergebnis` gilt dann nicht; erreicht kein Erklärwert das Mindestmaß, nennt der Satz nur das Was.
 - **If eine Summe in Wirtschaft gesättigt ist**: „nicht ermittelt“ mit Grund „Wert ungültig“ (`wert_gueltig`).
 
 `systems-designer` nicht eigens konsultiert (Lean-Modus); die Fälle zu Rücknahme, kleinen Schritten, kurzen Fenstern und Stichtag stammen aus den Bewertungen von `systems-designer` und `economy-designer` zu den Formulas.
@@ -276,11 +278,11 @@ The wert_gueltig formula is defined as:
 | Wirtschaft und Abrechnung | hart | kumulierte Erlöse, Betriebskosten und TEU in Haupt- und Kontrollverlauf (Regeln 11 und 13), `erloes_grund` | Approved; nennt Nachweis; seine Open Question „Welcher Wert misst das Ergebnis?“ beantwortet dieses GDD (Regel 3) |
 | Brennpunkte und Maßnahmen | hart | Kommando und ID je Maßnahme (Regel 1) | Approved; nennt Nachweis |
 | Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` | Approved; nennt Nachweis nicht als Abhängigen (Open Questions) |
-| Spielstand | hart | `verwaltung` übersteht Neuladen und Import | In Review; nennt Nachweis |
-| Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | In Design; nennt Nachweis |
+| Spielstand | hart | `verwaltung` übersteht Neuladen und Import | Approved; nennt Nachweis |
+| Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | In Review; nennt Nachweis |
 | Fracht und Nachfrage | weich | wartende TEU auf den eigenen Linien | Approved; nennt Nachweis |
 | Liniennetz und Takt | weich | Umlauf, Bahn, Zustand Aufgelöst | Approved; nennt Nachweis |
-| Investitionen und Netzstile | weich | Investitionen mit ID, Preis | In Design; nennt Nachweis |
+| Investitionen und Netzstile | weich | Investitionen mit ID, Preis | Designed; nennt Nachweis |
 | Schiffe und Reisen oder Engpass und Grundsätze | weich | `wartezeit_kai_s`; der Zähler fehlt im Zustand | Approved; Nachzug offen (Open Questions) |
 
 **Nachgelagert: von Nachweis hängen ab**
@@ -393,7 +395,7 @@ Die Karte steht auf einem Panel in Petrol-Hoch `#184C58` (UI-Palette) mit Radius
 | Stufe | Pille mit „Richtung · Stufe“ wie in der Prognose, etwa „Plus · mittel“, „Minus · mittel“, „kaum Wirkung“ | positiv: gefüllt in Knochenweiß, Schrift Petrol-Grund (10,51:1); negativ: Umriss 1,5 dp in Knochenweiß, Schrift Knochenweiß (7,51:1 auf Petrol-Hoch); Stufe 0: Umriss 1,5 dp in Knochen-Zwei; Höhe 24 dp, gleiche Breite und Schrift (Entscheidung des Nutzers, 2026-11-14) | wie links |
 | Vergleich | „wie prognostiziert“, „stärker …“, „schwächer …“, „anders …“, „ohne Prognose“ | Text hinter der Pille | Knochen-Zwei `#C8C0B0` (5,25:1) |
 | Satz | Was und Warum (Regel 9), Texte in den UI Requirements | Fließtext, Grundgröße | Knochenweiß |
-| Betrag | Betriebsergebnis-Differenz mit Vorzeichen: „+6 300,00 Geld“ oder „−1 200,00 Geld“ (Format in den UI Requirements); darunter bei Kauf „Einmalig gezahlt: 4 200,00 Geld“ | kleiner als der Satz, gleich breite Ziffern, echtes Minuszeichen U+2212, Pluszeichen auch bei positiv | Knochen-Zwei |
+| Betrag | Betriebsergebnis-Differenz mit Vorzeichen: „+6 300,00 Geld“ oder „−1 200,00 Geld“ (Format in den UI Requirements); darunter bei Kauf „Einmalig gezahlt: 20 000,00 Geld“ (Linienkauf) | kleiner als der Satz, gleich breite Ziffern, echtes Minuszeichen U+2212, Pluszeichen auch bei positiv | Knochen-Zwei |
 | Zusatz | „aufgelöst“, „Fenster 48 h“, „Fenster kürzer als ein Umlauf …“ | eigene Zeile | Knochen-Zwei |
 
 | Kartenart | Unterschied zur Ergebniskarte |
@@ -490,10 +492,10 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 | Fall | Text |
 | ---- | ---- |
-| Rücknahme, erster Eingriff | „{Was}: galt nur {N} Minuten, dann zurückgenommen.“ |
+| Rücknahme, erster Eingriff | „{Was}: galt nur {Dauer}, dann zurückgenommen.“ ({Dauer} im Dauerformat unten) |
 | Rücknahme, zweiter Eingriff | „{Was}, Rücknahme. Ohne sie {Warum im Konjunktiv}.“ Konjunktiv je Ursache: „wären {n} TEU mehr abgeliefert worden“, „hätten Schiffe {Dauer} kürzer am Kai gewartet“, „hätten am Ende {n} TEU weniger gewartet“ (Richtung jeweils umgekehrt nach Vorzeichen) |
 | Rücknahme, Rest | „Die Rücknahme hob den ersten Eingriff auf.“ |
-| Rest, Grundsatz | „Was nach den einzelnen Eingriffen übrig bleibt: Markt, KI-Reederei und das Zusammenwirken.“ Dazu immer die Zeile „zusammen: {Pille Richtung · Stufe} {Geld}“ (Regel 11) |
+| Rest, Grundsatz | „Was nach den einzelnen Eingriffen übrig bleibt: Markt, KI-Reederei und das Zusammenwirken.“ Danach das Warum wie bei einem Eingriff, falls `ursache` ≠ 0, etwa „Dabei 30 TEU weniger abgeliefert.“ Kein Vergleich. Dazu immer die Zeile „zusammen: {Pille Richtung · Stufe} {Geld}“ (Regel 11) |
 | Kurzes Fenster | „Das Fenster war kürzer als ein Umlauf ({x} von {y}); spätere Wirkung fehlt.“ Entfällt ohne Umlauf (Grundsatz, Kaikauf) |
 | Fenster am Höchstwert | Zusatz „Fenster 48 h“ |
 | Linie aufgelöst | Zusatz „aufgelöst“ |
@@ -519,7 +521,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 **Zugänglichkeit**
 
-- Vorleser: Eine Karte liest sich als ein Satz: „{Ziel}. {Stufe}, {Vergleich}. {Satz}. {Betrag}.“ Die zitierte Kerbe und der gestrichelte Rand sind Schmuck und werden nicht vorgelesen; die Rest-Karte beginnt mit „Zusammenspiel und Markt“.
+- Vorleser: Eine Karte liest sich als ein Satz: „{Ziel}. {Stufe}, {Vergleich}. {Satz}. {Betrag}.“ Die zitierte Kerbe und der gestrichelte Rand sind Schmuck und werden nicht vorgelesen; die Rest-Karte liest sich als „Zusammenspiel und Markt. {Stufe}. {Satz}. {Betrag}. Zusammen: {Stufe}, {Betrag}.“
 - Die Richtung steckt immer im Wort „Plus“ oder „Minus“; gefüllte und umrandete Pille sind nur eine zweite Spur (Visual/Audio, Richtung ohne Farbe).
 - Bei großer Schrift wächst die Karte nach unten; Satz und Grund werden nie gekürzt oder mit „…“ abgeschnitten.
 - Keine Zeitgrenze: Die Liste bleibt, bis der Spieler sie schließt.
@@ -534,14 +536,14 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 2, 5, 7, 12, Formulas, Edge Cases | `design/gdd/simulationskern.md` Regeln 15 bis 19, 26, Tuning Knobs, AC-17, AC-29, AC-35 bis AC-39, AC-63, AC-70, AC-72 | Kontrollverlauf, Zwischenstand, Fenster, Rest, „nicht ermittelt“, `verwaltung`, Grenzen | vorhanden (Approved); Nachzug ausgeführt 2026-11-14: `fenster_min_s` = 21 600 |
 | Regeln 3, 4, Formulas `wert_kumuliert`, `wert_gueltig` | `design/gdd/wirtschaft-und-abrechnung.md` Regeln 11 und 13, Open Questions | kumulierte Erlöse, Betrieb, TEU, `erloes_grund`, `skala_geld`, Sättigung | vorhanden (Approved); Nachzug offen: Open Question „Welcher Wert …“ als beantwortet markieren |
-| Regeln 1, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1 und 4, Edge Cases, AC-7, AC-9 | Kommando und ID je Maßnahme, Strich bleibt bis zum Nachweis, Rücknahme | vorhanden (Approved); Nachzug offen: `linie_anlegen` in AC-7 und AC-9, Grundsatz-Strichelung |
+| Regeln 1, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1 und 4, Edge Cases, AC-7, AC-9 | Kommando und ID je Maßnahme, Strich bleibt bis zum Nachweis, Rücknahme | vorhanden (Approved); `linie_kaufen` in AC-7 und AC-9 nachgezogen; Nachzug offen: Grundsatz-Strichelung |
 | Formulas `basis` | `design/gdd/weltdaten.md` | `betriebskosten_tag` je Klasse, `bk_min` | vorhanden (Approved); Nachzug offen: Nachweis als Abhängigen nennen |
-| Regel 6, Edge Cases | `design/gdd/spielstand.md` | `verwaltung` übersteht Neuladen und Import | vorhanden; nennt Nachweis |
+| Regel 6, Edge Cases | `design/gdd/spielstand.md` | `verwaltung` übersteht Neuladen und Import | vorhanden (Approved); nennt Nachweis |
 | Formulas `erklaerwert_rang` | `design/gdd/fracht-und-nachfrage.md` | wartende TEU auf eigenen Linien | vorhanden (Approved); nennt Nachweis |
 | Regel 13, Edge Cases | `design/gdd/liniennetz-und-takt.md` | Umlauf, Bahn, Zustand Aufgelöst, Erschließung | vorhanden (Approved); Nachzug offen: Edge Case Erschließung tritt nicht ein |
 | Formulas `erklaerwert_rang` | `design/gdd/schiffe-und-reisen.md`, `design/gdd/engpass-und-grundsaetze.md` | `wartezeit_kai_s` | vorhanden (Approved); Nachzug offen: Zähler fehlt |
-| Regeln 6, 8, 10, 13, Formulas `stufe`, `vergleich`, Visual/Audio, UI | `design/gdd/prognose.md` Regeln 7, 12, Formulas, Tuning Knobs, Visual/Audio | Ablage je Eingriffs-ID mit Abschluss, Schwellen, Stufenwörter, Strichelung, Strich-Punkt, Bogen | In Design; abgestimmt über Notizen vom 2026-11-14 |
-| Regeln 1, 6, 14, Edge Cases | `design/gdd/investitionen-und-netzstile.md` Regeln 7 bis 9 | IDs für `linie_kaufen`, `kai_kaufen`, `linie_aufloesen`; ID 0 für `schiff_kaufen`, `region_erschliessen`; Preis | In Design; abgestimmt über Notizen vom 2026-11-14 |
+| Regeln 6, 8, 10, 13, Formulas `stufe`, `vergleich`, Visual/Audio, UI | `design/gdd/prognose.md` Regeln 7, 12, Formulas, Tuning Knobs, Visual/Audio | Ablage je Eingriffs-ID mit Abschluss, Schwellen, Stufenwörter, Strichelung, Strich-Punkt, Bogen | In Review; abgestimmt über Notizen vom 2026-11-14 |
+| Regeln 1, 6, 14, Edge Cases | `design/gdd/investitionen-und-netzstile.md` Regeln 7 bis 9 | IDs für `linie_kaufen`, `kai_kaufen`, `linie_aufloesen`; ID 0 für `schiff_kaufen`, `region_erschliessen`; Preis | Designed; abgestimmt über Notizen vom 2026-11-14 |
 | Overview, Player Fantasy | `design/gdd/game-concept.md` Säulen 3 und 4 | Jeder Eingriff zeigt sich, kurzer Besuch | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Nachweis „schwarz auf weiß“, V-Kerbe, Messing nur gestrichelt, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeile 11 | Abhängigkeiten und Status dieses Systems | Phase 5 dieser Session |
@@ -577,7 +579,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 - **AC-1** (Logic) **GIVEN** ein Spieler mit einem K in der ersten Periode, `S` = 0, keine gehaltenen Zeilen, laufende Erlöse 1 575 000, **WHEN** `wert_kumuliert` bei t = 28 800 s gelesen wird, **THEN** ist `betrieb` = rund_div(28 800 · 800 000, 86 400) = 266 667 und BE = 1 308 333 (13 083,33 Geld).
 - **AC-2** (Logic) **GIVEN** für erloes `S` = 500 000, zwei gehaltene Zeilen 300 000 und 200 000 und laufend 1 575 000, **WHEN** `wert_kumuliert(erloes, t)` gelesen wird, **THEN** ist der Wert 2 575 000. **GIVEN** 14 gehaltene Zeilen (`perioden_max`), **THEN** gehen alle 14 ein. Eine 15. Zeile liefert das `WA-Double` nicht, und der Nachweis fordert sie nicht an.
-- **AC-3** (Logic) **GIVEN** das Hauptbuch enthält zusätzlich einen Kauf über 5 000 000, Kreditaufnahme, Zinsen und Tilgung, **WHEN** BE gelesen wird, **THEN** ist BE gleich dem Wert ohne diese Zeilen.
+- **AC-3** (Logic) **GIVEN** das Hauptbuch enthält zusätzlich einen Kauf über 7 200 000 (`kaufpreis` K), Kreditaufnahme, Zinsen und Tilgung, **WHEN** BE gelesen wird, **THEN** ist BE gleich dem Wert ohne diese Zeilen.
 - **AC-4** (Logic; für `wartezeit_kai_s` bedingt) **GIVEN** Besitzer 2 hat im selben Fenster Erlöse von 900 000 und eigene Schiffe in „Wartet auf Kai“, **WHEN** die Messwerte BE, `teu_abgeliefert`, `betriebskosten` und `fracht_wartend_teu` gelesen werden, **THEN** enthalten sie nur Werte von Besitzer 1, und eine Änderung der Werte von Besitzer 2 ändert keinen von ihnen. **(bedingt: `wartezeit_kai_s`)** Dasselbe gilt für `wartezeit_kai_s`: Wartende Schiffe von Besitzer 2 zählen nicht.
 - **AC-5** (Logic) **GIVEN** dieselbe Sekunde t, **WHEN** `wert_kumuliert` zweimal hintereinander gelesen wird, **THEN** sind beide Werte gleich. Auch mitten in einer Periode liegt der Wert ohne Rundungsrest vor.
 
@@ -638,17 +640,18 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | keine | +2 | 9 | entfällt | ohne Prognose |
 
 - **AC-17** (Logic) **GIVEN** eine Ablage mit allen fünf Messpunkten, **WHEN** `sp` für die Fensterlängen 28 800, 1 800, 86 399 und 172 800 s gewählt wird, **THEN** stammt `sp` aus dem Messpunkt 14 400, 3 600 (erster Messpunkt, weil das Fenster kürzer ist), 43 200 beziehungsweise 172 800 s.
+- **AC-73** (Logic, Zeitbezug) **GIVEN** ein Fenster von `t_z` = 0 bis `t_ende` = 28 800, E1 bei 0 und E2 bei `t_2` = 7 200 mit `erl_t2` − Erlöse bei `t_z` = 400 000, Kontrolle_2 mit Fenster-Erlösen 1 400 000 ab `t_z`, **WHEN** Basis und `sp` für E2 rechnen, **THEN** ist `laenge_s` = 21 600, `basis_boden` = 200 000, `erloese_fenster_x` = 1 000 000, `basis` = 1 000 000, und `sp` stammt aus dem Messpunkt 14 400 s. Rest und „zusammen“ rechnen mit `laenge_s` = 28 800.
 - **AC-18** (Logic) **GIVEN** am gewählten Messpunkt `delta` = 100 000 und `erl(Basis)` = 1 575 000, **WHEN** `sp` gerechnet wird, **THEN** nutzt der Nachweis die Formel `stufe` mit diesen Werten und erhält `sp` = +1. Er nutzt nicht eine in der Ablage gespeicherte Stufe.
 
 **Formel `erklaerwert_rang` (Regel 9)**
 
 - **AC-19** (Logic) **GIVEN** die Werte aus AC-6 und drei K im Hauptverlauf am Fensterende, **WHEN** `erklaerwert_rang` rechnet, **THEN** ist m = rund_div(3 780 000, 720) = 5 250, bk = 800 000, c_teu = +630 000, c_wt = −10 500 und `ursache` = 1 (teu). Probe: c_teu = `ergebnis` = 630 000.
-- **AC-20** (Logic, bedingt: `wartezeit_kai_s`) **GIVEN** AC-19 mit Δws = +7 200 und `gew_wz_pm` = 1000, **WHEN** gerechnet wird, **THEN** ist c_wz = −66 667 und `ursache` bleibt 1. **GIVEN** Δws = −14 400, `ergebnis` = +200 000, c_teu = +10 000 und Δbetrieb = 0, **THEN** ist c_wz = +133 333 und `ursache` = 2.
+- **AC-20** (Logic, bedingt: `wartezeit_kai_s`) **GIVEN** AC-19 (`basis` 1 575 000, Ebene 3) mit Δws = +7 200 und `gew_wz_pm` = 1000, **WHEN** gerechnet wird, **THEN** ist c_wz = −66 667 und `ursache` bleibt 1. **GIVEN** Δws = −14 400, `ergebnis` = +200 000, `basis` = 1 000 000 (Ebene 2), Δteu = +2 bei m = 5 000 (c_teu = +10 000) und Δbetrieb = 0, **THEN** ist c_wz = +133 333 und `ursache` = 2.
 - **AC-21** (Logic) **GIVEN** `gew_wz_pm` = 0 und dieselben Werte wie AC-20, **WHEN** gerechnet wird, **THEN** ist c_wz = 0, und die Rangfolge arbeitet mit zwei Werten.
-- **AC-22** (Logic) **GIVEN** `ergebnis` = +300 000, erl_H + erl_X = 1 050 000 bei 200 TEU (m = 5 250), Δteu = +19, Δw = −40 und Δbetrieb = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = +99 750, c_wt = +105 000 und `ursache` = 3 (wartend).
-- **AC-23** (Logic, Grenze `ursache_min_pm`) **GIVEN** `ergebnis` = +100 000, erl_H + erl_X = 1 000 000 bei 200 TEU (m = 5 000), Δteu = +4 und alle anderen Δ = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = 20 000 und `ursache` = 1 (20 000 000 ≥ 20 000 000). **GIVEN** dieselben Werte mit `ursache_min_pm` = 201, **THEN** ist `ursache` = 0 (20 000 000 < 20 100 000).
-- **AC-24** (Logic, Gleichstand) **GIVEN** erl_H + erl_X = 1 000 000 bei 200 TEU (m = 5 000), `ergebnis` = +100 000, Δteu = +10 und Δw = −20, **WHEN** gerechnet wird, **THEN** ist c_teu = c_wt = +50 000, und `ursache` = 1 (kleinerer Index).
-- **AC-25** (Logic) **GIVEN** `ergebnis` = +100 000 und alle c_v ≤ 0, **WHEN** gerechnet wird, **THEN** ist `ursache` = 0. **GIVEN** Ebene 0, **THEN** ist `ursache` = 0, auch wenn ein c_v das Mindestmaß erreicht.
+- **AC-22** (Logic) **GIVEN** `ergebnis` = +300 000, `basis` = 500 000 (Ebene 3), erl_H + erl_X = 1 050 000 bei 200 TEU (m = 5 250), Δteu = +19, Δw = −40 und Δbetrieb = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = +99 750, c_wt = +105 000 und `ursache` = 3 (wartend).
+- **AC-23** (Logic, Grenze `ursache_min_pm`) **GIVEN** `ergebnis` = +100 000, `basis` = 1 000 000 (Ebene 2), erl_H + erl_X = 1 000 000 bei 200 TEU (m = 5 000), Δteu = +4 und alle anderen Δ = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = 20 000 und `ursache` = 1 (20 000 000 ≥ 20 000 000). **GIVEN** dieselben Werte mit `ursache_min_pm` = 201, **THEN** ist `ursache` = 0 (20 000 000 < 20 100 000).
+- **AC-24** (Logic, Gleichstand) **GIVEN** erl_H + erl_X = 1 000 000 bei 200 TEU (m = 5 000), `ergebnis` = +100 000, `basis` = 1 000 000 (Ebene 2), Δteu = +10 und Δw = −20, **WHEN** gerechnet wird, **THEN** ist c_teu = c_wt = +50 000, und `ursache` = 1 (kleinerer Index).
+- **AC-25** (Logic) **GIVEN** `ergebnis` = +100 000, `basis` = 1 000 000 (Ebene 2) und alle c_v ≤ 0, **WHEN** gerechnet wird, **THEN** ist `ursache` = 0. **GIVEN** `ergebnis` = +10 000 bei `basis` = 1 000 000 (Ebene 0, 10 000 000 < 20 000 000), **THEN** ist `ursache` = 0, auch wenn ein c_v das Mindestmaß erreicht.
 - **AC-26** (Logic) **GIVEN** teu_H + teu_X = 0, **WHEN** m gerechnet wird, **THEN** ist m = `erloes_grund` = 2 000. **GIVEN** Σ n_c = 0, **THEN** ist bk = 0 und c_wz = 0, ohne Division durch null.
 
 **Formel `wert_gueltig`**
@@ -671,14 +674,14 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 **Edge Cases (Logik)**
 
-- **AC-39** (Logic, Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 12 h)` und 1 800 s später E2 `takt_setzen(A, 12 h → 24 h)`, im Fenster BE Haupt 1 000 000, Kontrolle_1 990 000, Kontrolle_2 1 200 000, OhneAlle 1 000 000, **WHEN** das Fenster fertig wird, **THEN** ist `ergebnis` E1 = +10 000, E2 = −200 000 und Rest = +190 000. E2 wird als Rücknahme von E1 erkannt; die Sätze nutzen den Baustein „Rücknahme“ (E1 „galt nur 30 Minuten“). Die Rest-Karte zeigt „zusammen“ = 0 mit Stufe 0. Beide Eingriffe behalten ihren eigenen Nachweis. (Texte: UI Requirements)
-- **AC-40** (Logic, keine Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 16 h)` und E2 `takt_setzen(A, 16 h → 12 h)` beziehungsweise E2 auf Linie B, **WHEN** die Sätze gebildet werden, **THEN** nutzt keiner den Baustein „Rücknahme“, und in beiden Fällen zeigt die Rest-Karte die Stufe des Rests und darunter die Zeile „zusammen“ mit eigener Stufe (Regel 11).
+- **AC-39** (Logic, Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 12 h)` und 1 800 s später E2 `takt_setzen(A, 12 h → 24 h)`, im Fenster BE Haupt 1 000 000, Kontrolle_1 990 000, Kontrolle_2 1 200 000, OhneAlle 1 000 000, **WHEN** das Fenster fertig wird, **THEN** ist `ergebnis` E1 = +10 000, E2 = −200 000 und Rest = +190 000. E2 wird als Rücknahme von E1 erkannt; die Sätze nutzen den Baustein „Rücknahme“ (E1 „galt nur 30 min“). Die Rest-Karte zeigt „zusammen“ = 0 mit Stufe 0. Beide Eingriffe behalten ihren eigenen Nachweis. (Texte: UI Requirements)
+- **AC-40** (Logic, keine Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 12 h)` und E2 `takt_setzen(A, 12 h → 8 h)` beziehungsweise E2 auf Linie B, **WHEN** die Sätze gebildet werden, **THEN** nutzt keiner den Baustein „Rücknahme“, und in beiden Fällen zeigt die Rest-Karte die Stufe des Rests und darunter die Zeile „zusammen“ mit eigener Stufe (Regel 11).
 - **AC-41** (Logic, k = 1 an der Grenze) **GIVEN** `eingriffe_nachweis_max` = 1 und zwei Eingriffe, **WHEN** das Fenster fertig wird, **THEN** gibt es keine Rest-Karte, E2 lautet „nicht ermittelt (Grenze erreicht)“, und sein Satz sagt, dass seine Wirkung unbenannt bleibt.
 - **AC-42** (Logic, kurzes Fenster) **GIVEN** E1 auf Linie A (Umlauf 43 200 s) und ein Fenster von 10 800 s, **WHEN** der Satz gebildet wird, **THEN** gilt die Stufe, und der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (3 h von 12 h); spätere Wirkung fehlt.“ **GIVEN** ein Fenster von 43 200 s, **THEN** fehlt der Hinweis. **GIVEN** ein `grundsatz_setzen` mit Fenster 10 800 s, **THEN** fehlt der Hinweis.
 - **AC-43** (Logic, Ergebnis 0) **GIVEN** `ergebnis` = 0, **WHEN** gerechnet wird, **THEN** ist die Stufe 0 „kaum Wirkung“, `ursache` = 0, und der Satz nennt nur das Was.
 - **AC-44** (Logic, ohne Prognose) **GIVEN** E1 ohne Ablage im `PG-Double`, **WHEN** das Fenster fertig wird, **THEN** ist `vergleich` = 9, `abstand` fehlt, und die Lesesicht für die Test-Messung markiert E1 als „nicht für die Trefferquote“. **GIVEN** E1 wurde vor dem Fertigwerden der Prognose bestätigt und der Abschluss hat den benötigten Messpunkt geschrieben, **THEN** ist `vergleich` ≠ 9, und E1 zählt für die Trefferquote. **GIVEN** der Abschluss endete vor dem benötigten Messpunkt, **THEN** ist `vergleich` = 9.
 - **AC-45** (Logic, Schwellen geändert) **GIVEN** am gewählten Messpunkt `delta` = 100 000 und `erl(Basis)` = 1 575 000, beim Bestätigen `stufe_mittel_pm` = 80, vor dem Fertigstellen 60, **WHEN** das Fenster fertig wird, **THEN** ist `sp` = +2 (100 000 000 ≥ 94 500 000), und auch `se` rechnet mit 60. **WHEN** die Schwelle danach wieder auf 80 steht, **THEN** bleiben `sp`, `stufe_idx`, `ergebnis` und `basis` im Eintrag unverändert.
-- **AC-46** (Logic, Investition) **GIVEN** E1 `linie_kaufen` über 5 000 000 auf eine neue Linie ohne Schiffe, **WHEN** das Fenster fertig wird, **THEN** enthält BE den Preis nicht, die Stufe ist 0, `vergleich` = 9, und der Satz ergänzt „noch kein Schiff zugeteilt“.
+- **AC-46** (Logic, Investition) **GIVEN** E1 `linie_kaufen` über 2 000 000 (`linie_preis`) auf eine neue Linie ohne Schiffe, **WHEN** das Fenster fertig wird, **THEN** enthält BE den Preis nicht, die Stufe ist 0, `vergleich` = 9, und der Satz ergänzt „noch kein Schiff zugeteilt“.
 - **AC-47** (Logic, Linie aufgelöst) **GIVEN** E1 `takt_setzen(A, …)` und im selben Fenster ist A aufgelöst, **WHEN** das Fenster fertig wird, **THEN** hat E1 Stufe und Betrag, die Lesesicht meldet für die Karte keine Bahn und keine Kerbe, und der Eintrag trägt den Zusatz „aufgelöst“.
 - **AC-48** (Logic, Determinismus) **GIVEN** dieselben Eingaben aller Doubles, **WHEN** ein Fenster zweimal fertiggestellt wird, **THEN** sind alle Einträge wortgleich. Ein Architektur-Scan findet im Quelltext des Nachweises 0 Fließkomma-Typen und -Literale.
 
@@ -708,10 +711,13 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 - **AC-63** (UI, Regeln 8 bis 10) **GIVEN** E1 aus AC-6 mit `sp` = +2, **WHEN** die Liste geöffnet wird, **THEN** zeigt die Karte das Stufenwort „Plus · groß“ als gefüllte Pille (Knochenweiß, Text Petrol), „stärker als prognostiziert“, den Satz mit „120 TEU“, den Zusatz „Das Fenster war kürzer als ein Umlauf (8 h von 12 h); spätere Wirkung fehlt.“ und darunter klein „+6 300,00 Geld in 8 h“.
 - **AC-63b** (UI, Pille) **GIVEN** ein Ergebnis mit Stufe −2 und eines mit Stufe 0, **WHEN** die Liste geöffnet wird, **THEN** zeigt die negative Karte die Pille als Umriss in Knochenweiß und die Karte mit Stufe 0 als Umriss in Knochen-Zwei; keine der beiden ist gefüllt.
 - **AC-64** (UI, Regeln 11 und 12) **GIVEN** das Fenster aus AC-39 und ein weiteres mit E4 „nicht ermittelt (Grenze erreicht)“, **WHEN** die Liste geöffnet wird, **THEN** steht die Karte „Zusammenspiel/Markt“ unter den Eingriffen, ihre Pille zeigt den Rest, und darunter steht die Zeile „zusammen“ mit kleiner Pille und Betrag, und die Karte von E4 zeigt den Grund ohne Stufe und ohne Betrag.
-- **AC-65** (UI, Regeln 13 und 14) **GIVEN** ein `grundsatz_setzen` aus dem Grundsätze-Blatt und ein `kai_kaufen` über 2 000 000, **WHEN** Karte und Liste nach dem Nachweis geöffnet werden, **THEN** zeigt die Karte um den Heimathafen einen knochenweißen Bogen mit Kerbe, der Kaikauf hat keine Bahn, und die Kaikauf-Karte zeigt unter dem Betrag klein „Einmalig gezahlt“ mit 20 000,00 Geld.
+- **AC-65** (UI, Regeln 13 und 14) **GIVEN** ein `grundsatz_setzen` aus dem Grundsätze-Blatt und ein `kai_kaufen` über 3 000 000 (`kai_preis`), **WHEN** Karte und Liste nach dem Nachweis geöffnet werden, **THEN** zeigt die Karte um den Heimathafen einen knochenweißen Bogen mit Kerbe, der Kaikauf hat keine Bahn, und die Kaikauf-Karte zeigt unter dem Betrag klein „Einmalig gezahlt: 30 000,00 Geld“.
 - **AC-66** (UI, Regel 15 und neuer Besuch) **GIVEN** der Spielstand aus AC-54, **WHEN** Rückkehr-Ansicht und Logbuch geöffnet werden, **THEN** stehen die Nachweise je Fenster, und F1 steht mit „Nachweis wird gerechnet“ über F2.
 - **AC-67** (UI, aufgelöst und Fensterlänge) **GIVEN** der Spielstand aus AC-47 und der aus AC-55, **WHEN** die Liste geöffnet wird, **THEN** trägt die Karte aus AC-47 den Zusatz „aufgelöst“ und keine Kerbe auf der Karte, und die Karte aus AC-55 nennt „Fenster 48 h“.
 - **AC-68** (UI, Game Feel) **GIVEN** ein Nachweis im Zustand Bereit, **WHEN** die Liste geöffnet wird und Screenshots nach 0 ms und nach 1 000 ms entstehen, **THEN** zeigen beide denselben Betrag (kein Hochzählen). Dass kein Ton erklingt, prüft AC-69, weil Playwright Godot-Audio nicht sieht.
+- **AC-70** (UI, Graustufen) **GIVEN** eine Liste mit je einer Karte Plus, Minus, „kaum Wirkung“, Rest und „nicht ermittelt“ sowie eine Karte mit Strichelung und Nachweislinie, **WHEN** Screenshots in Graustufen umgerechnet werden, **THEN** unterscheiden sich alle fünf Karten über Text und Form (gefüllt, Umriss, gestrichelter Rand, Wort), und Strichelung und Nachweislinie über gestrichelt gegen durchgezogen mit V-Kerbe.
+- **AC-71** (UI, Drei-Sekunden-Blick) **GIVEN** ein Spielstand mit einem bereiten Fenster, **WHEN** die App geöffnet wird und ein Screenshot 3 000 ms nach Ende des Zeitraffers entsteht, **THEN** zeigt er die Nachweislinie mit Kerbe im Schlussbild und den Eintrag des Fensters in der Rückkehr-Ansicht.
+- **AC-72** (UI, Trefferfläche) **GIVEN** eine Kerbe auf der Karte, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
 
 ## Open Questions
 
@@ -722,11 +728,11 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 3. **Weltdaten:** Nachweis als Abhängigen nennen (`betriebskosten_tag` für `basis_boden`).
 4. **Zähler `wartezeit_kai_s`:** fehlt im Zustand. Zu entscheiden, ob Schiffe und Reisen oder Engpass und Grundsätze ihn führt. Bis dahin gilt `gew_wz_pm` = 0, und der Erklärwert entfällt.
 5. **Liniennetz und Takt:** Der Edge Case zur Erschließung ohne spätere Linie tritt nicht ein, weil `region_erschliessen` die ID 0 trägt (Regel 16).
-6. **Brennpunkte und Maßnahmen:** AC-7 und AC-9 nennen noch `linie_anlegen` statt `linie_kaufen`. Die vorläufige Grundsatz-Strichelung auf den Katalog-Linien ist durch den Bogen der Prognose ersetzt.
+6. **Brennpunkte und Maßnahmen:** AC-7 und AC-9 nennen inzwischen `linie_kaufen` (erledigt). Offen: Die vorläufige Grundsatz-Strichelung auf den Katalog-Linien ist durch den Bogen der Prognose ersetzt.
 
 **Abstimmung mit GDDs in Arbeit**
 
-7. **Prognose:** `basis_m` mit `max(1, …)` rechnen wie `basis_boden` hier (Notiz Punkt 13). Offen ist auch, ob die Prognose-Forks denselben Seed wie der Kontrollverlauf nutzen; sonst weicht der Vergleich aus Zufall ab.
+7. ~~**Prognose:** `basis_m` mit `max(1, …)` und eigener Seed.~~ Erledigt: Die Prognose rechnet `basis_m` mit `max(1, …)` und nutzt einen eigenen Prognose-Seed (Prognose Regel 4). Zufällige Abweichungen zwischen Prognose und Nachweis wertet die Test-Messung.
 8. **Investitionen und Netzstile:** Der Preis muss im Kommando oder in der Kaufzeile lesbar sein, damit die Karte „Einmalig gezahlt“ zeigen kann.
 
 **Abgelehnt, weil sie freigegebene GDDs ändern würden** (bei Bedarf neu aufnehmen)
