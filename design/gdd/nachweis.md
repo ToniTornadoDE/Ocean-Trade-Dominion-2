@@ -1,6 +1,6 @@
 # Nachweis
 
-> **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
+> **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
 > **Last Updated**: 2026-11-14
 > **Last Verified**: 2026-11-13
@@ -62,7 +62,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 
 **Anzeige**
 
-13. Bei einem Eingriff mit Bahn (Takt, Schiffszahl, `linie_kaufen`; `grundsatz_setzen` als Bogen um den Hafen) bleibt die Messing-Prognose, falls es eine gibt, bis zum Nachweis stehen (bestätigt die Bitte aus Brennpunkte und Maßnahmen): Strichelung bei Plus, Strich-Punkt bei Minus, offener Bogen beim Grundsatz (Prognose, Visual/Audio). Beim Nachweis schließt sie sich zur knochenweißen Linie oder zum knochenweißen Bogen mit V-Kerbe. Steht keine Prognose (letzte Stufe „kaum Wirkung“, kein Messpunkt erreicht, unvollständiger Abschluss nach Prognose Regel 14 oder ein Eingriff ohne Prognose wie `linie_kaufen`), erscheint die Nachweislinie für sich. Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien. Lautet das Ergebnis „nicht ermittelt“, verschwindet die Prognose ohne Kerbe.
+13. Bei einer Maßnahme mit Bahn und Prognose (Takt, Schiffszahl; `grundsatz_setzen` als Bogen um den Hafen) steht die Messing-Prognose bis zum Nachweis (bestätigt die Bitte aus Brennpunkte und Maßnahmen): Strichelung bei Plus, Strich-Punkt bei Minus, offener Bogen beim Grundsatz (Prognose, Visual/Audio). Sie zeigt die Stufe am Messpunkt `strich_m`, der der Spielzeit seit der Annahme folgt; ab dem Fensterende ist das die Stufe `sp`, mit der der Nachweis vergleicht (Prognose Regel 14). In der ersten Stunde nach der Annahme steht kein Strich. Beim Nachweis schließt sie sich zur knochenweißen Linie oder zum knochenweißen Bogen mit V-Kerbe. Kein Vorstrich steht, wenn die Stufe an `strich_m` „kaum Wirkung“ ist, kein Messpunkt erreicht wurde oder der Abschluss unvollständig endete; eine schon stehende Strichelung verschwindet dann ohne Übergang, und die Nachweislinie erscheint für sich. Ein `linie_kaufen` hat eine Bahn, aber keine Prognose (Investitionen und Netzstile); seine Nachweislinie erscheint immer für sich. Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien. Lautet das Ergebnis „nicht ermittelt“, verschwindet die Prognose ohne Kerbe.
 14. Ein Kaikauf hat keine Bahn; sein Nachweis steht nur als Karte in der Liste. Bei einem Linien- oder Kaikauf steht unter dem Betrag klein „Einmalig gezahlt“ mit dem Preis; er geht nie in eine Stufe ein.
 15. Rückkehr-Ansicht und Logbuch zeigen die Nachweise je Fenster. Gehalten werden die letzten `nachweis_fenster_max` Fenster.
 16. Erschließung: `region_erschliessen` trägt die ID 0 (Investitionen und Netzstile Regel 8), ist kein Eingriff und bekommt keinen Nachweis. Kein Kontrollverlauf lässt sie weg; der Edge Case in Liniennetz und Takt zur Erschließung ohne spätere Linie tritt deshalb nicht ein (Open Questions).
@@ -71,9 +71,9 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 
 | Zustand | Bedeutung | Karte | Übergang |
 | ---- | ---- | ---- | ---- |
-| Offen | Eingriff angenommen, Fenster läuft | Messing gestrichelt | → Wartet am Fensterende (Simulationskern Regel 17) |
-| Wartet | Hauptwerte gesichert, Kontrollverlauf noch nicht gestartet | gestrichelt | → Wird gerechnet, sobald Rechenbudget frei ist |
-| Wird gerechnet | Kontrollverläufe laufen im Restbudget | gestrichelt; Liste zeigt „Nachweis wird gerechnet“ | → Bereit, wenn alle Verläufe des Fensters fertig oder „nicht ermittelt“ sind |
+| Offen | Eingriff angenommen, Fenster läuft | in der ersten Stunde nach der Annahme kein Strich, danach Messing in der Stufe an `strich_m` (Regel 13) | → Wartet am Fensterende (Simulationskern Regel 17) |
+| Wartet | Hauptwerte gesichert, Kontrollverlauf noch nicht gestartet | Strich fest in der Stufe `sp` | → Wird gerechnet, sobald Rechenbudget frei ist |
+| Wird gerechnet | Kontrollverläufe laufen im Restbudget | Strich fest in der Stufe `sp`; Liste zeigt „Nachweis wird gerechnet“ | → Bereit, wenn alle Verläufe des Fensters fertig oder „nicht ermittelt“ sind |
 | Bereit | Ergebnis liegt vor, noch nicht gesehen | Linie mit Kerbe | → Gesehen beim ersten Öffnen danach; wird es während eines Besuchs fertig, sofort bei freier Karte, sonst sobald die Karte wieder frei ist (Visual/Audio Requirements) |
 | Gesehen | im laufenden Besuch angezeigt | Linie mit Kerbe | → Im Logbuch, wenn dieser Besuch endet |
 | Im Logbuch | nur noch in der Liste | nichts | → Verworfen, wenn älter als `nachweis_fenster_max` Fenster |
@@ -334,7 +334,7 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 | V-Kerbe | offener V-Knick im Strich, kein Rand, keine Fläche | etwa 10 × 6 dp | in der Mitte der Bahn; der Knick zeigt immer von der Route weg, damit er sie nicht berührt. Die Knickrichtung trägt keine Bedeutung | wie Nachweislinie |
 | Mehrere Nachweise auf derselben Linie | eine Linie, je Nachweis eine Kerbe; Abstand zwischen zwei Kerben mindestens 16 dp, gemeinsam um die Bahnmitte zentriert | wie oben | eine Bahn je Route | zwei oder mehr ermittelte Eingriffe mit Bahn auf derselben Linie im selben Fenster (etwa Rücknahme, Edge Cases) |
 | „Nicht ermittelt“ | keine Linie, keine Kerbe; die Strichelung verschwindet | | | Regel 12 |
-| Ohne Vorstrich | Nachweislinie erscheint für sich: Einblenden über die Deckkraft, dann Kerbe | 280 ms, dann 120 ms | wie Nachweislinie | letzte Prognose-Stufe „kaum Wirkung“ oder kein Messpunkt (Prognose, Visual/Audio) |
+| Ohne Vorstrich | Nachweislinie erscheint für sich: Einblenden über die Deckkraft, dann Kerbe | 280 ms, dann 120 ms | wie Nachweislinie | Stufe an `strich_m` „kaum Wirkung“, kein Messpunkt erreicht, Abschluss unvollständig (Prognose Regel 14) oder Eingriff ohne Prognose (`linie_kaufen`) |
 | Positiv, negativ, Stufe 0 | auf der Karte identisch | | | Die Karte zeigt „belegt“, die Liste zeigt „wie“ |
 
 - **Dicke und Farbe beim Schließen:** Die Prognose steht je Stufe in 2, 3 oder 4 dp. Beim Schließen geht die Stärke linear auf 3 dp und die Farbe linear von Messing `#D4A848` auf Knochenweiß `#ECE4D4`. Beide Töne sind hell (6,01:1 und 10,51:1 auf Petrol-Grund); die Mischung fällt nie unter 6:1 und erzeugt keinen dunklen Zwischenton.
@@ -362,7 +362,7 @@ Das Schließen ist ein Akzent je Fenster, kein Akzent je Eingriff, weil die Erge
 | Schritt | Form | Dauer | Bedingung |
 | ---- | ---- | ---- | ---- |
 | 0. Auslöser | Übergang Bereit → Gesehen | | erstes Öffnen nach Bereit, nachdem der Logstreifen hinausgefahren ist (150 ms, Art Bible Zeitraffer) und die Karte frei ist (kein Sheet, kein Fokus, kein Einstieg) |
-| 1. Halten | Die Prognose (Strichelung 6/4 bei Plus, Strich-Punkt 6/2/2/2 bei Minus, Bogen beim Grundsatz) steht so, wie sie beim Bestätigen stand, damit die Prognose vom Abend wiedererkannt wird. Während des Zeitraffers ist sie aus (Art Bible: keine Prognose im Lauf) und erscheint mit dem Schlussbild | 400 ms | alle Bahnen des Fensters gleichzeitig; ohne Vorstrich entfallen Schritte 1 und 2, die Linie blendet ein (Formtabelle) |
+| 1. Halten | Die Prognose (Strichelung 6/4 bei Plus, Strich-Punkt 6/2/2/2 bei Minus, Bogen beim Grundsatz) steht in der Stufe `sp` (Prognose Regel 14, `strich_m`), also in der Stufe, mit der der Nachweis vergleicht; so wird die Erwartung vom Abend wiedererkannt. Während des Zeitraffers ist sie aus (Art Bible: keine Prognose im Lauf) und erscheint mit dem Schlussbild | 400 ms | alle Bahnen des Fensters gleichzeitig; ohne Vorstrich entfallen Schritte 1 und 2, die Linie blendet ein (Formtabelle) |
 | 2. Schließen | Die Lücken (4 dp) schließen sich von der Bahnmitte nach außen; zugleich Stärke auf 3 dp und Farbe auf Knochenweiß. Ease-out | 280 ms je Bahn | je ermittelter Bahn |
 | 3. Kerbe | Der V-Knick knickt aus der geraden Linie auf seine volle Tiefe von 6 dp. Ease-out | 120 ms, direkt nach Schritt 2 | wie Schritt 2 |
 | 2a. „Nicht ermittelt“ | Die Strichelung blendet über die Deckkraft aus, ohne sich zu schließen | 200 ms | Regel 12 |
@@ -705,8 +705,9 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs folgen den UI Requirements und sind **vorläufig: UX-Spezifikation**; die Karten-ACs sind zusätzlich vorläufig, bis Karte und Netzdarstellung (15) entworfen ist.
 
-- **AC-61** (UI, Regel 13) **GIVEN** ein Spielstand mit E1 `takt_setzen(A, 24 h → 12 h)` im Zustand Offen und derselbe Spielstand im Zustand Bereit, **WHEN** die Karte geöffnet wird, **THEN** zeigt der erste Screenshot auf A die Messing-Strichelung und der zweite die knochenweiße Linie mit V-Kerbe an derselben Stelle.
-- **AC-62b** (UI, Regel 13) **GIVEN** E1 mit Prognose Minus (Strich-Punkt) und E2 mit letzter Prognose-Stufe „kaum Wirkung“ (kein Vorstrich), beide im Zustand Bereit, **WHEN** die Karte geöffnet wird und das Schlussbild steht, **THEN** zeigen beide Bahnen die knochenweiße Linie mit Kerbe, und vor dem Öffnen zeigt E2 keinen Strich.
+- **AC-61** (UI, Regel 13) **GIVEN** ein Spielstand mit E1 `takt_setzen(A, 24 h → 12 h)` und einem vollständigen Abschluss mit Stufe +2 am Messpunkt 3 600 s, einmal 1 800 s und einmal 7 200 s nach der Annahme im Zustand Offen und einmal im Zustand Bereit, **WHEN** die Karte geöffnet wird, **THEN** zeigt der erste Screenshot auf A keinen Strich, der zweite die Messing-Strichelung in Stufe +2 und der dritte die knochenweiße Linie mit V-Kerbe an derselben Stelle.
+- **AC-62b** (UI, Regel 13) **GIVEN** E1 mit Prognose Minus (Strich-Punkt) und E2 mit letzter Prognose-Stufe „kaum Wirkung“ (kein Vorstrich), beide im Zustand Bereit, **WHEN** die Karte geöffnet wird und das Schlussbild steht, **THEN** zeigen beide Bahnen die knochenweiße Linie mit Kerbe. Vor dem Öffnen zeigt E1 den Strich-Punkt in der Stufe `sp` = −2 und E2 keinen Strich.
+- **AC-62c** (UI, Regel 13) **GIVEN** E1 mit stehender Strichelung, dessen Abschluss vor dem benötigten Messpunkt unvollständig endet (Prognose Regel 14), **WHEN** die Karte danach und nach dem Nachweis geöffnet wird, **THEN** zeigt sie zuerst keinen Strich und dann die Nachweislinie ohne Vorstrich; `vergleich` = 9.
 - **AC-62** (UI, Regel 13) **GIVEN** E1 lautet „nicht ermittelt“, **WHEN** die Karte geöffnet wird, **THEN** zeigt der Screenshot auf A weder Strichelung noch Kerbe.
 - **AC-63** (UI, Regeln 8 bis 10) **GIVEN** E1 aus AC-6 mit `sp` = +2, **WHEN** die Liste geöffnet wird, **THEN** zeigt die Karte das Stufenwort „Plus · groß“ als gefüllte Pille (Knochenweiß, Text Petrol), „stärker als prognostiziert“, den Satz mit „120 TEU“, den Zusatz „Das Fenster war kürzer als ein Umlauf (8 h von 12 h); spätere Wirkung fehlt.“ und darunter klein „+6 300,00 Geld in 8 h“.
 - **AC-63b** (UI, Pille) **GIVEN** ein Ergebnis mit Stufe −2 und eines mit Stufe 0, **WHEN** die Liste geöffnet wird, **THEN** zeigt die negative Karte die Pille als Umriss in Knochenweiß und die Karte mit Stufe 0 als Umriss in Knochen-Zwei; keine der beiden ist gefüllt.
