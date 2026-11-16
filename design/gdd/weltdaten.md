@@ -278,6 +278,7 @@ Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis
 | Reederei-Identität | liest Weltdaten | weich | Häfen für den Heimathafen | vorhanden |
 | Fortschritt (Alpha) | liest Weltdaten | weich | Regionen, Häfen, Schiffsklassen | vorhanden |
 | Brennpunkte und Maßnahmen | liest Weltdaten | weich | `kapazitaet` je Klasse (Frachtberg-Schwelle, Füllung) | vorhanden (Nachzug 2026-11-13) |
+| Ereignisse (klein) | liest Weltdaten | hart | Häfen | Designed (Nachzug 2026-11-16) |
 
 Außerdem gilt: Die Art Bible (Küsten, Hafenzeichen, Namensregeln) setzt die Grenzen der Darstellungsdaten. Die Weltkarte hat das Konzept geändert: Regionen statt Ozeane, 12 Häfen im MVP.
 

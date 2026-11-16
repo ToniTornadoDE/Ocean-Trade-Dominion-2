@@ -42,7 +42,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 11 | Nachweis | Gameplay | MVP | Approved | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
 | 12 | Investitionen und Netzstile | Economy | MVP | Approved | `design/gdd/investitionen-und-netzstile.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
-| 14 | Ereignisse (klein) | Gameplay | MVP | Not Started | — | Simulationskern, Fracht und Nachfrage |
+| 14 | Ereignisse (klein) | Gameplay | MVP | Designed | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Not Started | — | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis |
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis; weich: Wirtschaft und Abrechnung |
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 12 |
+| Design docs started | 13 |
 | Design docs reviewed | 12 |
 | Design docs approved | 12 |
-| MVP systems designed | 12/20 |
+| MVP systems designed | 13/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

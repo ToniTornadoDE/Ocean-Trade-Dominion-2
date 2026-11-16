@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-14"
+last_updated: "2026-11-16"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -163,6 +163,7 @@ formulas:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/ereignisse.md
     variables:
       - welt_seed
       - quelle
@@ -393,6 +394,7 @@ formulas:
     source: design/gdd/fracht-und-nachfrage.md
     referenced_by:
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/ereignisse.md
     variables:
       - aufkommen
       - anziehung
@@ -737,6 +739,7 @@ constants:
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/ereignisse.md
     value: 600
     unit: TEU je gerichtetem Hafenpaar (begrenzt nur die Entstehung)
     added: 2026-11-11
@@ -1058,9 +1061,19 @@ constants:
     referenced_by:
       - design/gdd/prognose.md
       - design/gdd/simulationskern.md
+      - design/gdd/ereignisse.md
     value: 172800
     unit: Sekunden, gleich fenster_max_s (simulationskern.md nennt in den Tuning Knobs noch „höchstens 2880“; Nachzug offen, Prognose Open Question 3)
     added: 2026-11-14
+    revised: ""
+  - name: vorlauf_s
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 176400
+    unit: Sekunden zwischen Planung und Beginn eines Ereignisses (49 h); muss größer als horizont_s sein und höchstens 604800 (Ladeprüfung 1), damit die Prognose keine Ereignisse selbst zieht
+    added: 2026-11-16
     revised: ""
   - name: abschluesse_max
     status: active

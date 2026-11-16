@@ -257,7 +257,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | Schiffe und Reisen | hart | ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`; Posten mit Kennung, Menge, Ausstiegshafen, Tags; ruft `linie_bedient(linie, bedient)` | genannt (`linie_bedient` mit dieser Überarbeitung nachgezogen) |
 | Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | nicht entworfen |
 | Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Designed |
-| Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | nicht entworfen |
+| Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Designed (`design/gdd/ereignisse.md`) |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | nicht entworfen |
 | Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | nicht entworfen |
 | Brennpunkte und Maßnahmen | hart, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel (Frachtberg, leere Linie) | `design/gdd/brennpunkte-und-massnahmen.md` (Nachzug 2026-11-13) |
@@ -358,7 +358,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | Formulas Startwerte | `design/gdd/game-concept.md` MVP | 12 Häfen, 6 Regionen, 1 Frachtart | vorhanden |
 | Regel 10 | Wirtschaft und Abrechnung | `fracht_abgeliefert` | nicht entworfen |
 | Regel 9, Edge Cases Deckel | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 10 bis 12 | Ladefolge, Umsteige-Bremse, Höchstmenge | Designed |
-| Regel 6, Formulas `nachfrage_faktor` | Ereignisse (klein) | Faktor je Hafen | nicht entworfen |
+| Regel 6, Formulas `nachfrage_faktor` | Ereignisse (klein) | Faktor je Hafen | Designed (`design/gdd/ereignisse.md`) |
 
 ## Acceptance Criteria
 
@@ -372,7 +372,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 - **Fixture `WG`** für Gleichstände im Wegplan: Häfen 1 bis 4, alle Distanzen 100 sm; Besitzer 1 legt in dieser Reihenfolge A = [2, 1, 3], B = [2, 4], C = [3, 4] an, alle bedient.
 - **`ZW-Stub`** ersetzt `zufall_wert` in allen Logic-ACs. Er ist eine reine Funktion von (`quelle`, Ereignisart, Index): Zuerst gilt die Tabelle des ACs, sonst der feste Rückfallwert `w = (index · 2654435761 + quelle · 40503 + art_nr · 97) mod 2^32`. Der Stub darf nicht von der Aufrufreihenfolge abhängen, sonst können die ACs zu Nachholen und Fork nicht scheitern. Er protokolliert jeden Aufruf als (`quelle`, Art, Index). Echte Seeds kommen in keinem AC vor.
 - **Test-Seams**, die das GDD nicht nennt und die die Implementierung bereitstellen muss: `ladung_anlegen(herkunft, ziel, menge, besitzer, hafen, warten_seit)` nur für Tests, wendet Regel 7 nicht an (Fixtures dürfen Ladung eines Besitzers ohne Weg setzen); ein Zähler `wegplan_rechnungen`; Lesezugriff auf den Index n je Hafen, den Kennungszähler je Hafen und den Fehlerzähler F von Fracht und Nachfrage.
-- **Doubles:** `SR-Double` ersetzt Schiffe und Reisen in Logic-ACs und ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` und `linie_bedient` mit vorgegebenen Werten. `WA-Double` ersetzt Wirtschaft und Abrechnung und protokolliert `fracht_abgeliefert` (vorläufig: Wirtschaft und Abrechnung). `nachfrage_faktor` wird direkt aufgerufen (vorläufig: Ereignisse (klein)).
+- **Doubles:** `SR-Double` ersetzt Schiffe und Reisen in Logic-ACs und ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` und `linie_bedient` mit vorgegebenen Werten. `WA-Double` ersetzt Wirtschaft und Abrechnung und protokolliert `fracht_abgeliefert` (vorläufig: Wirtschaft und Abrechnung). `nachfrage_faktor` wird direkt aufgerufen.
 - `rund_div` ist die Definition des Simulationskerns: Halbe runden von null weg, symmetrisch für negative Werte. Für positive Werte ist das `(2a + b) div (2b)`; für negative Werte gilt diese Kurzform nicht (AC-15). `zufall_bereich(w, n) = (w · n) >> 32`.
 - T ist 1794090000 und liegt auf 00:00 Weltzeit (T div 86400 = 20 765, Rest 0). P ist die Zustandsprüfsumme, F der Fehlerzähler von Fracht und Nachfrage, E der Fehlerzähler des Kerns. Zustände werden am Ende der genannten Sekunde gelesen.
 - Der Simulationskern ist noch nicht freigegeben; das gilt für alle ACs und ist nicht einzeln vermerkt. „vorläufig“ kennzeichnet die Abhängigkeit von einem noch fehlenden GDD.
@@ -470,7 +470,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 
 **Formel `nachfrage_faktor` (Regel 6)**
 
-- **AC-21** (Logic, vorläufig: Ereignisse (klein)) **GIVEN** Hamburg `aufkommen` 480, `anziehung` 100, alle Wellen bei 0, **WHEN** in Sekunde T `nachfrage_faktor(1, faktor_pm, 3600)` kommt, **THEN** gilt bis T + 3599 die Tabelle; ab T + 3600 gilt wieder f = 1000 (`auf_eff` 480, `anz_eff` 100), ohne dass dafür ein Ereignis geplant wurde.
+- **AC-21** (Logic) **GIVEN** Hamburg `aufkommen` 480, `anziehung` 100, alle Wellen bei 0, **WHEN** in Sekunde T `nachfrage_faktor(1, faktor_pm, 3600)` kommt, **THEN** gilt bis T + 3599 die Tabelle; ab T + 3600 gilt wieder f = 1000 (`auf_eff` 480, `anz_eff` 100), ohne dass dafür ein Ereignis geplant wurde.
 
 | faktor_pm gesendet | f | auf_eff | anz_eff | Gewicht als Ziel aus Rotterdam |
 | ---- | ---- | ---- | ---- | ---- |
@@ -478,9 +478,9 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | 100 | 250 | 120 | 25 | 100 |
 | 5000 | 3000 | 1440 | 300 | 1200 |
 
-- **AC-22** (Logic, vorläufig: Ereignisse (klein)) **GIVEN** Hamburg ohne Faktor, P vor dem Aufruf, **WHEN** `nachfrage_faktor` mit `dauer_s` 0, mit `dauer_s` −5 oder für Hafen 99 kommt, **THEN** wird jeder Aufruf abgelehnt, und P ist danach gleich.
-- **AC-23** (Logic, vorläufig: Ereignisse (klein)) **GIVEN** Hamburg mit Faktor 1500 bis T + 3600, **WHEN** in T + 100 `nachfrage_faktor(1, 500, 7200)` kommt, **THEN** gilt ab T + 100 f = 500 bis T + 7300, danach 1000; der Faktor 1500 wirkt nie wieder.
-- **AC-24** (Logic, vorläufig: Ereignisse (klein)) **GIVEN** Hamburg ohne Faktor mit einem `fracht_entsteht` geplant bei T + 5000, **WHEN** in T + 1000 Faktor 1500 beginnt, **THEN** bleibt das Ereignis bei T + 5000; dort wird der nächste Abstand mit T = 4200 gezogen (Edge Case „Faktor während eines geplanten Ereignisses“).
+- **AC-22** (Logic) **GIVEN** Hamburg ohne Faktor, P vor dem Aufruf, **WHEN** `nachfrage_faktor` mit `dauer_s` 0, mit `dauer_s` −5 oder für Hafen 99 kommt, **THEN** wird jeder Aufruf abgelehnt, und P ist danach gleich.
+- **AC-23** (Logic) **GIVEN** Hamburg mit Faktor 1500 bis T + 3600, **WHEN** in T + 100 `nachfrage_faktor(1, 500, 7200)` kommt, **THEN** gilt ab T + 100 f = 500 bis T + 7300, danach 1000; der Faktor 1500 wirkt nie wieder.
+- **AC-24** (Logic) **GIVEN** Hamburg ohne Faktor mit einem `fracht_entsteht` geplant bei T + 5000, **WHEN** in T + 1000 Faktor 1500 beginnt, **THEN** bleibt das Ereignis bei T + 5000; dort wird der nächste Abstand mit T = 4200 gezogen (Edge Case „Faktor während eines geplanten Ereignisses“).
 
 **Wegplan (Regel 8)**
 
