@@ -77,6 +77,7 @@ entities:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     kennung: 1
     kapazitaet: 120
     geschwindigkeit: 1200
@@ -95,6 +96,7 @@ entities:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     kennung: 2
     kapazitaet: 300
     geschwindigkeit: 1800
@@ -164,6 +166,7 @@ formulas:
       - design/gdd/simulationskern.md
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/ereignisse.md
+      - design/gdd/ki-reederei.md
     variables:
       - welt_seed
       - quelle
@@ -187,6 +190,7 @@ formulas:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     variables:
       - p
       - d
@@ -302,6 +306,7 @@ formulas:
     referenced_by:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/schiffe-und-reisen.md
+      - design/gdd/ki-reederei.md
     variables:
       - umlauf_s
       - takt_s
@@ -318,6 +323,7 @@ formulas:
     referenced_by:
       - design/gdd/schiffe-und-reisen.md
       - design/gdd/liniennetz-und-takt.md
+      - design/gdd/ki-reederei.md
     variables:
       - distanz
       - geschwindigkeit
@@ -437,6 +443,7 @@ formulas:
     source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     variables:
       - n
       - region_basis
@@ -578,6 +585,7 @@ constants:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/schiffe-und-reisen.md
+      - design/gdd/ki-reederei.md
     value: 7000
     unit: Ereignisse je Spielsekunde (vorläufig, Spike)
     added: 2026-11-08
@@ -644,6 +652,7 @@ constants:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: [86400, 43200, 28800, 21600]
     unit: Sekunden je Stufe
     added: 2026-11-09
@@ -674,6 +683,7 @@ constants:
       - design/gdd/liniennetz-und-takt.md
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 12
     unit: aktive Linien je Besitzer
     added: 2026-11-09
@@ -728,6 +738,7 @@ constants:
     source: design/gdd/schiffe-und-reisen.md
     referenced_by:
       - design/gdd/schiffe-und-reisen.md
+      - design/gdd/ki-reederei.md
     value: 500
     unit: Promille, Spielzeit gegen reale Fahrzeit (Entscheidung des Nutzers)
     added: 2026-11-10
@@ -740,6 +751,7 @@ constants:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/ereignisse.md
+      - design/gdd/ki-reederei.md
     value: 600
     unit: TEU je gerichtetem Hafenpaar (begrenzt nur die Entstehung)
     added: 2026-11-11
@@ -767,6 +779,7 @@ constants:
     source: design/gdd/engpass-und-grundsaetze.md
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
+      - design/gdd/ki-reederei.md
     value: 21600
     unit: Sekunden ununterbrochener Stau bis Kai-Engpass; auch Schwelle der Alterssicherung
     added: 2026-11-13
@@ -797,6 +810,7 @@ constants:
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 4
     unit: Kais je Reederei und Hafen (Obergrenze für kai_kaufen)
     added: 2026-11-13
@@ -819,6 +833,7 @@ constants:
       - design/gdd/investitionen-und-netzstile.md
       - design/gdd/nachweis.md
       - design/gdd/prognose.md
+      - design/gdd/ki-reederei.md
     value: 100
     unit: Rohzahl je Geld (Festkomma, Änderung braucht Migration)
     added: 2026-11-13
@@ -848,6 +863,7 @@ constants:
     referenced_by:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 10000000
     unit: Geld-Rohzahl je Konto im Startzustand (Einstieg liest es)
     added: 2026-11-13
@@ -904,6 +920,7 @@ constants:
     source: design/gdd/brennpunkte-und-massnahmen.md
     referenced_by:
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/ki-reederei.md
     value: 1500
     unit: Promille der Bezugskapazität, ab der wartende Ladung je Hafen und Linie ein Frachtberg ist (höchstens 2000 wegen deckel_teu und umstieg_grenze_teu)
     added: 2026-11-13
@@ -913,6 +930,7 @@ constants:
     source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 2000000
     unit: Geld-Rohzahl je neue Linie (linie_kaufen)
     added: 2026-11-14
@@ -922,6 +940,7 @@ constants:
     source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 3000000
     unit: Geld-Rohzahl je zusätzlicher Kai (kai_kaufen)
     added: 2026-11-14
@@ -949,6 +968,7 @@ constants:
     source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/ki-reederei.md
     value: 0
     unit: Taktstufe der Startlinie, Index in takt_stufen_s
     added: 2026-11-14
@@ -1003,6 +1023,7 @@ constants:
     source: design/gdd/nachweis.md
     referenced_by:
       - design/gdd/nachweis.md
+      - design/gdd/ki-reederei.md
     value: 200
     unit: Promille des Ergebnisses (Tuning Knob, 100 bis 500)
     added: 2026-11-14
@@ -1083,4 +1104,49 @@ constants:
     value: 3
     unit: gleichzeitig laufende Abschlüsse der Prognose (Spanne 1 bis 6, mindestens eingriffe_nachweis_max; Design-Review 2026-11-14)
     added: 2026-11-14
+    revised: ""
+  - name: ki_zug_phase
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 60
+    unit: Phase des Ereignisses ki_zug im Terminkalender des Simulationskerns (nach stichtag 50, vor Kommandos 255)
+    added: 2026-11-16
+    revised: ""
+  - name: ki_takt_s
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 3600
+    unit: Sekunden zwischen zwei ki_zug je KI-Besitzer, zur vollen Stunde Weltzeit (Spanne 1800 bis 86400, Teiler von 86400)
+    added: 2026-11-16
+    revised: ""
+  - name: ki_heimathaefen
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: [5]
+    unit: "Heimathafen je KI-Besitzer ab Besitzer 2 (MVP: Besitzer 2 → Hafen 5 Santos); Startzustand nach Investitionen und Netzstile Regel 15"
+    added: 2026-11-16
+    revised: ""
+  - name: ki_heimathafen_ersatz
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 1
+    unit: Hafen (Hamburg), wenn der Spieler die Heimatregion der KI wählt; darf nicht in derselben Region liegen wie ki_heimathaefen
+    added: 2026-11-16
+    revised: ""
+  - name: ki_name
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: "Südkreuz"
+    unit: Anzeigename der KI-Reederei in Infokarte und Logbuch (Klasse B)
+    added: 2026-11-16
     revised: ""

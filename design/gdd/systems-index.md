@@ -41,7 +41,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 10 | Prognose | Gameplay | MVP | Approved | `design/gdd/prognose.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Nachweis, Weltdaten, Spielstand |
 | 11 | Nachweis | Gameplay | MVP | Approved | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
 | 12 | Investitionen und Netzstile | Economy | MVP | Approved | `design/gdd/investitionen-und-netzstile.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
-| 13 | KI-Reederei | Gameplay | MVP | Not Started | — | Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
+| 13 | KI-Reederei | Gameplay | MVP | Designed | `design/gdd/ki-reederei.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Designed | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Not Started | — | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis |
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis; weich: Wirtschaft und Abrechnung |
@@ -122,7 +122,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 2. Prognose — depends on: Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen. Flaschenhals.
 3. Nachweis — depends on: Simulationskern, Wirtschaft und Abrechnung. Die Zuordnung läuft über Hauptbuch und Kommando-Log; den Vergleich mit der Prognose macht der Nachweis; die Test-Messung rechnet daraus die Trefferquote.
 4. Investitionen und Netzstile — depends on: Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung.
-5. KI-Reederei — depends on: Simulationskern, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile. Kein anderes System nutzt sie, aber die Besitzer-Zuordnung muss ab dem Simulationskern mitgeplant sein.
+5. KI-Reederei — depends on: Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität. Gemeinsame Welt baut auf ihr auf; Spielstand legt ihren Zustand ab; Nachweis und Prognose rechnen sie im Kontrollverlauf und im Fork mit.
 6. Ereignisse (klein) — depends on: Simulationskern, Fracht und Nachfrage. Nichts hängt daran.
 
 ### Presentation Layer (depends on features)
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 13 |
+| Design docs started | 14 |
 | Design docs reviewed | 12 |
 | Design docs approved | 12 |
-| MVP systems designed | 13/20 |
+| MVP systems designed | 14/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---
