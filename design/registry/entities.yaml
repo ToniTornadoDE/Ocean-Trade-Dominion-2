@@ -458,6 +458,7 @@ formulas:
     source: design/gdd/investitionen-und-netzstile.md
     referenced_by:
       - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/test-messung.md
     variables:
       - T
       - L
@@ -523,6 +524,7 @@ formulas:
     source: design/gdd/nachweis.md
     referenced_by:
       - design/gdd/nachweis.md
+      - design/gdd/test-messung.md
     variables:
       - sp
       - se
@@ -559,6 +561,36 @@ formulas:
     expression: "falsch, wenn ein Summand von erloes oder betrieb in einem Verlauf gesättigt ist"
     notes: "Falsch ergibt nicht ermittelt mit Grund Wert ungültig."
     added: 2026-11-14
+    revised: ""
+  - name: rueckkehr_tage
+    status: active
+    source: design/gdd/test-messung.md
+    referenced_by:
+      - design/gdd/test-messung.md
+      - design/gdd/game-concept.md
+    variables:
+      - N
+      - R
+    output_range: [0, 13]
+    expression: "Zahl der verschiedenen lokalen Testtage 2 bis N mit mindestens einem Besuchsbeginn, Builds in R"
+    notes: "Auswertungsformel (Werkzeug tools/test-messung/), nie im Spiel gerechnet. Testtag 1 (Start) zählt nicht. Bereich 0 bis N-1, bei test_tage 14 also 0 bis 13. Abbruchkriterium 4: mindestens 10."
+    added: 2026-11-16
+    revised: ""
+  - name: trefferquote_pm
+    status: active
+    source: design/gdd/test-messung.md
+    referenced_by:
+      - design/gdd/test-messung.md
+      - design/gdd/game-concept.md
+    variables:
+      - sp
+      - se
+      - bewertet_n
+      - treffer_n
+    output_range: [0, 1000]
+    expression: "treffer = [sign(sp) = sign(se)] je Satz mit Status 0; floor(1000 * treffer_n / bewertet_n), nur bei bewertet_n >= 1"
+    notes: "Auswertungsformel, nie im Spiel angezeigt. bewertet_n = 0 heißt keine Daten. Kaum Wirkung ist eigene Richtung. Schwelle für Abbruchkriterium 2 legt technical-director fest."
+    added: 2026-11-16
     revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
@@ -599,6 +631,7 @@ constants:
       - design/gdd/investitionen-und-netzstile.md
       - design/gdd/nachweis.md
       - design/gdd/prognose.md
+      - design/gdd/test-messung.md
     value: 3
     unit: Eingriffe je Fenster (vorläufig, Spike)
     added: 2026-11-08
@@ -609,6 +642,7 @@ constants:
     referenced_by:
       - design/gdd/simulationskern.md
       - design/gdd/spielstand.md
+      - design/gdd/test-messung.md
     value: 300
     unit: Sekunden (vorläufig, Spike)
     added: 2026-11-08
@@ -1014,6 +1048,7 @@ constants:
     source: design/gdd/nachweis.md
     referenced_by:
       - design/gdd/nachweis.md
+      - design/gdd/test-messung.md
     value: 21
     unit: gehaltene Fenster (Tuning Knob, 7 bis 60)
     added: 2026-11-14
@@ -1148,5 +1183,15 @@ constants:
       - design/gdd/ki-reederei.md
     value: "Südkreuz"
     unit: Anzeigename der KI-Reederei in Infokarte und Logbuch (Klasse B)
+    added: 2026-11-16
+    revised: ""
+  - name: test_tage
+    status: active
+    source: design/gdd/test-messung.md
+    referenced_by:
+      - design/gdd/test-messung.md
+      - design/gdd/game-concept.md
+    value: 14
+    unit: Tage Echtzeit-Test (data file, 2 bis 60; Abbruchkriterium 4)
     added: 2026-11-16
     revised: ""

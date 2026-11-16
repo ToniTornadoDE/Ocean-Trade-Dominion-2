@@ -48,7 +48,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Not Started | — | Weltdaten, Karte und Netzdarstellung |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
-| 20 | Test-Messung (inferred) | Meta | MVP | Not Started | — | Spielstand, Prognose, Nachweis |
+| 20 | Test-Messung (inferred) | Meta | MVP | Designed | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
 | 21 | Fortschritt | Progression | Alpha | Not Started | — | Investitionen und Netzstile, Weltdaten |
 | 22 | Chronik | Narrative | Alpha | Not Started | — | Nachweis, Zeitraffer, Rückkehr, Logbuch |
 | 23 | Flagge | Meta | Alpha | Not Started | — | Reederei-Identität |
@@ -135,7 +135,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 ### Polish Layer (depends on everything)
 
 1. Einstieg — depends on: Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche.
-2. Test-Messung — depends on: Spielstand, Prognose, Nachweis.
+2. Test-Messung — depends on: Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile.
 
 ---
 
@@ -202,10 +202,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 14 |
+| Design docs started | 15 |
 | Design docs reviewed | 12 |
 | Design docs approved | 12 |
-| MVP systems designed | 14/20 |
+| MVP systems designed | 15/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---
