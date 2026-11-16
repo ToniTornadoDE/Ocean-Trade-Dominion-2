@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -434,7 +434,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
 | Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
-| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei offen |
+| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Designed: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 

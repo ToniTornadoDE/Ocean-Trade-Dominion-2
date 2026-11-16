@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -102,7 +102,7 @@ Je Maßnahme im Bottom Sheet:
 | Prognose | bekommt die angebotenen Maßnahmen des geöffneten Brennpunkts | Stufen je Maßnahme | Prognose |
 | Nachweis | liest Eingriffs-ID und Kommando jeder Maßnahme | | Kern, Nachweis |
 | Investitionen und Netzstile | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | | Investitionen |
-| KI-Reederei | kann die Lesesicht nutzen; ihre Kommandos sind keine Maßnahmen | | Brennpunkte |
+| KI-Reederei | nutzt die Lesesicht nicht, sie liest Engpass und Grundsätze direkt; ihre Kommandos sind keine Maßnahmen | | Brennpunkte |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht: Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“ | | Brennpunkte |
 
 ## Formulas
@@ -261,7 +261,7 @@ Keine eigene Formel, nur Festlegungen:
 
 **KI-Reederei**
 
-- **If die KI-Reederei dieselbe Lesesicht nutzt**: Sie bekommt ihre eigenen Brennpunkte je Besitzer. Ihre Kommandos sind keine Maßnahmen (ID 0) und erscheinen nie in der Liste des Spielers.
+- **If die KI-Reederei zieht**: Sie nutzt diese Lesesicht nicht, sondern liest die Engpassliste von Engpass und Grundsätze direkt (KI-Reederei Regel 7). Ihre Kommandos sind keine Maßnahmen (ID 0) und erscheinen nie in der Liste des Spielers.
 
 ## Dependencies
 
@@ -285,7 +285,7 @@ Keine eigene Formel, nur Festlegungen:
 | Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | nicht entworfen |
 | Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | nicht entworfen |
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
-| KI-Reederei | weich | kann die Lesesicht je Besitzer nutzen; ihre Kommandos sind keine Maßnahmen | nicht entworfen |
+| KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Designed (`design/gdd/ki-reederei.md`) |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
 
 **Antworten auf offene Fragen anderer GDDs** (Entscheidungen des Nutzers, 2026-11-13)
@@ -477,7 +477,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Overview, Regeln 1, 4 | Nachweis | Definition „Maßnahme“, Eingriffs-ID, Strich bleibt bis zum Nachweis | offen |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | offen |
 | Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | vorhanden (Designed) |
-| Regel 2 | KI-Reederei | Lesesicht je Besitzer; KI-Kommandos sind keine Maßnahmen | offen |
+| Regel 2 | KI-Reederei | KI-Kommandos sind keine Maßnahmen; die KI nutzt die Lesesicht nicht | vorhanden (Designed) |
 | Edge Cases, AC-26 | Zeitraffer | Planen während des Zeitraffers | offen |
 
 ## Acceptance Criteria

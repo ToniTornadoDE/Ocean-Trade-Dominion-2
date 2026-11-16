@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -242,7 +242,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 - **If eine Regeldaten-Version eine erschlossene Region entfernt**: Die Kennung bleibt im Zustand und in der Prüfsumme, wird aber beim Lesen übergangen und zählt nicht in `n` (Weltdaten, Edge Cases „entfernte Kennung“).
 - **If eine Regeldaten-Version die Heimatregion entfernt und n dadurch 0 wäre**: Es gilt n = 1, der nächste Regionspreis ist `region_basis` (Formulas, `region_preis`).
 - **If eine Heimatregion nur einen Hafen hat**: Der Startzustand hat keine Linie; das Schiff liegt unzugeteilt am Heimathafen. Im MVP hat jede Region zwei Häfen.
-- **If Reederei-Identität keinen Heimathafen liefert** (noch nicht entworfen): Vorläufig gilt der Hafen mit der kleinsten Kennung, Hamburg (1), für den Spieler. Die KI-Reederei legt ihren Heimathafen in ihrem GDD fest.
+- **If Reederei-Identität keinen Heimathafen liefert** (noch nicht entworfen): Vorläufig gilt der Hafen mit der kleinsten Kennung, Hamburg (1), für den Spieler. Die KI-Reederei hat den Heimathafen Santos (5), bei Kollision mit der Heimatregion des Spielers Hamburg (1) (KI-Reederei Regel 2, `ki_heimathaefen`, `ki_heimathafen_ersatz`).
 
 **Nachweis und Kontrollverlauf**
 
@@ -280,7 +280,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 
 | System | Art | Schnittstelle | Status des GDD |
 | ---- | ---- | ---- | ---- |
-| KI-Reederei | hart | dieselben Kaufkommandos, Lesesicht, eigener Heimathafen | nicht entworfen |
+| KI-Reederei | hart | dieselben Kaufkommandos, Lesesicht, eigener Heimathafen | Designed (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | nicht entworfen |
 | Brennpunkte und Maßnahmen | weich | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“ | Approved |
 | Spielstand | hart für dieses System | Abschnitt `investitionen`, Version 1 | Approved |
@@ -386,7 +386,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Overview, Regel 5 | `design/gdd/game-concept.md` Säule 5, MVP-Punkte 7 und 11, Kernmechanik 1 | Netzstil aus Investitionen; Kauf jederzeit statt an festen Zeitpunkten | vorhanden; Nachzug ausgeführt 2026-11-14 (MVP-Punkt 11 und Kernmechanik 1) |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitt 2 | Knochenweiß-Bogen, Petrol-Kopf mit Hausfarbe, Messing nur Prognose, Zinnober nur Engpass | vorhanden |
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
-| Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | offen |
+| Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Designed): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
 | UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen, Kai und Region auf der Karte | offen |
 | Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | offen |
 | Regel 17, Formulas | Test-Messung, Chronik (Alpha) | Stilmaß `hub_pm`, Käufe aus dem Hauptbuch | offen |
@@ -401,7 +401,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 - **Fixture `IN-Welt`** in `tests/fixtures/investitionen-und-netzstile/`: Regionen und Häfen wie im MVP der Weltdaten, also Region r mit den Häfen 2r − 1 und 2r, Hamburg (1) und Rotterdam (2) in Region 1. Alle Distanzen sind 100 sm, nur d(1, 2) ist 65. Klassen K (`kaufpreis` 7 200 000) und H (24 000 000). Die Kennung 99 ist ein unbekannter Hafen, eine unbekannte Region und eine unbekannte Klasse.
 - **Fixture `IN-Gleich`**: Region 1 mit den Häfen 1, 2 und 3, d(1, 2) = d(1, 3) = 100. Die Variante `IN-Gleich-90` hat d(1, 3) = 90. **Fixture `IN-Solo`**: Region 1 mit nur Hafen 1.
 - **Regeldaten `IN0`** sind die Startwerte dieses GDD: `linie_preis` 2 000 000, `kai_preis` 3 000 000, `region_basis` 6 000 000, `region_faktor_pm` 1800, `start_takt_stufe` 0, `stil_min_linien` 4, `stil_min_haefen` 4, `stil_direkt_max_pm` 400, `stil_hub_min_pm` 650, `kais_max` 4. Dazu `start_kais` 1 (Weltdaten), `R1` aus Liniennetz und Takt (`takt_stufen_s` [86400, 43200, 28800, 21600], `linien_max` 12, `tags_je_objekt_max` 4), `S1` aus Schiffe und Reisen (`flotte_max` 150) und `WA0` aus Wirtschaft und Abrechnung (`startkapital` 10 000 000, `skala_geld` 100).
-- **Besitzer:** 1 ist der Spieler mit Heimathafen 1 (vorläufig: Reederei-Identität), 2 die KI-Reederei mit Heimathafen 5 (vorläufig: KI-Reederei). Beide bekommen bei der Anlage der Welt ein Konto.
+- **Besitzer:** 1 ist der Spieler mit Heimathafen 1 (vorläufig: Reederei-Identität), 2 die KI-Reederei mit Heimathafen 5 (KI-Reederei Regel 2). Beide bekommen bei der Anlage der Welt ein Konto.
 - **Zeit:** `T_W` = 1 794 096 000 liegt auf 00:00 Weltzeit (wie Wirtschaft und Abrechnung); „+x“ heißt `T_W` + x. Konten und Startzustand entstehen bei +0, Stichtage liegen bei +21 600 und +64 800. Zustände werden am Ende der genannten Sekunde gelesen.
 - **Abkürzungen:** E ist der Fehlerzähler des Kerns, P die Zustandsprüfsumme. „Kaufzeile“ ist die Hauptbuch-Zeile der Art `kauf` der laufenden Periode; Wirtschaft führt je Periode und Art nur eine Zeile, mehrere Käufe summieren sich, ihre Tags vereinigen sich.
 - **Echter Kern** mit Fake-Speicher. Seams aus Wirtschaft: `kasse` direkt setzen, Bestätigung des Journals verzögern. E und P sind lesbar.
@@ -464,7 +464,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 - **AC-7** (Logic) **GIVEN** `kasse` 10 000 000 und das `SR-Double` mit Grund `ok`, **WHEN** `kommando_pruefen(schiff_kaufen(1, K))` läuft, **THEN** steht im Aufrufprotokoll erst die Ziel-Prüfung, dann `kauf_pruefen(1, 7 200 000)`, die Antwort ist `ok`, und Log, P, E und die Zähler für `quelle` und Eingriffs-ID bleiben unverändert. **GIVEN** das `SR-Double` mit `flotte_max` und `kasse` 0, **THEN** lautet die Antwort `flotte_max`, und `kauf_pruefen` wird nicht gerufen.
 - **AC-8** (Logic) **GIVEN** `kasse` 10 000 000, **WHEN** `linie_kaufen([1, 2, 3], 0)` mit Eingriffs-ID a angenommen ist, **THEN** lautet das Aufrufprotokoll der Wirkung: Ziel-Prüfung, `kauf_pruefen(1, 2 000 000)`, `kauf_buchen(1, 2 000 000, linie, –, [a])`, dann die Teilwirkung `linie_anlegen` mit denselben Nutzdaten und der vorgemerkten `quelle`. `kasse` ist in derselben Sekunde 8 000 000.
 - **AC-9** (Logic) **GIVEN** `kasse` 10 000 000 und eine verzögerte Journal-Bestätigung, **WHEN** der Spieler `schiff_kaufen(1, K)` gibt, der Seam während der Verzögerung `kasse` auf 7 199 999 setzt und danach bestätigt, **THEN** steht das Kommando im Log, aber `kauf_buchen` und die Teilwirkung werden nicht gerufen. Es gibt keine Kaufzeile und kein neues Schiff, `kasse` bleibt 7 199 999, E steigt um 1 (Spielerkommando).
-- **AC-10** (Logic, vorläufig: KI-Reederei) **GIVEN** Besitzer 2 mit `kasse` 10 000 000, **WHEN** das `KI-Double` fehlerhaft zwei `schiff_kaufen(5, K)` in der Sekunde +3600 gibt, **THEN** werden beide nach der Prüfung angenommen. Am Ende der Sekunde wirkt nur der erste: 1 neues Schiff, `kasse` 2 800 000. Der zweite bleibt ohne Wirkung, E bleibt unverändert (KI-Kommando), und `kasse` wird nie negativ. **GIVEN** das echte KI-GDD, **WHEN** Szenario `IN` 7 Tage mit KI läuft, **THEN** enthält das Log je Besitzer und Sekunde höchstens ein Kaufkommando von Besitzer 2.
+- **AC-10** (Logic; zweiter Teil erfüllt durch KI-Reederei AC-39) **GIVEN** Besitzer 2 mit `kasse` 10 000 000, **WHEN** das `KI-Double` fehlerhaft zwei `schiff_kaufen(5, K)` in der Sekunde +3600 gibt, **THEN** werden beide nach der Prüfung angenommen. Am Ende der Sekunde wirkt nur der erste: 1 neues Schiff, `kasse` 2 800 000. Der zweite bleibt ohne Wirkung, E bleibt unverändert (KI-Kommando), und `kasse` wird nie negativ. **GIVEN** das echte KI-GDD, **WHEN** Szenario `IN` 7 Tage mit KI läuft, **THEN** enthält das Log je Besitzer und Sekunde höchstens ein Kaufkommando von Besitzer 2.
 - **AC-11** (Logic) **GIVEN** den Startzustand der Besitzer 1 und 2 und `kasse` 20 000 000, **WHEN** Besitzer 1 nacheinander `linie_kaufen([2, 1], 0)` (abgelehnt, `linie_doppelt`), `schiff_kaufen(1, K)` und `linie_kaufen([1, 2, 3, 4], 0)` gibt und Besitzer 2 `schiff_kaufen(5, K)`, **THEN** hat das Schiff von Besitzer 1 die `quelle` 8 388 608 (Bereich 0, Laufnummer 0), die Linie von Besitzer 1 8 388 609 und das Schiff von Besitzer 2 20 971 522 (Bereich 1 nach zwei Objekten des Startzustands). Jede steht in den Nutzdaten ihres Log-Eintrags. Die Ablehnung verbraucht keinen Zähler. `region_erschliessen` und `kai_kaufen` vergeben keine `quelle`.
 - **AC-12** (Logic) **GIVEN** `kasse` 7 300 000 bei +0 und 1 K, **WHEN** der Spieler `schiff_kaufen(1, K)` in +21 599 beziehungsweise in der Stichtagssekunde +21 600 gibt, **THEN** wird er in +21 599 angenommen. In +21 600 lautet die Ablehnung `kasse_reicht_nicht`, weil der Stichtag zuerst `betrieb` 200 000 bucht und `kasse` 7 100 000 ist. Je in einem eigenen Lauf ab +0: In +1 wird `schiff_kaufen(1, K)` angenommen (`kasse` 7 300 000 ≥ 7 200 000). In +43 200 ist `kasse` 7 100 000, also reicht sie nicht für K; `kai_kaufen(2, 2)` für 3 000 000 wird dort angenommen, danach ist `kasse` 4 100 000. Es gibt kein Kaufenster. **GIVEN** der Kern in Nachholen beziehungsweise Pausiert, **THEN** lehnt er Spielerkäufe mit seinem Grund ohne Vormerkung ab, und das `KI-Double` kauft in Nachholen.
 - **AC-13** (Logic) **GIVEN** `kasse` 134 217 600 (Seam), **WHEN** Besitzer 1 die Regionen 2, 3, 4, 5 und 6 nacheinander erschließt, **THEN** zahlt er 6 000 000, 10 800 000, 19 440 000, 34 992 000 und 62 985 600. `kasse` ist danach 0, die Kaufzeile 134 217 600 mit leeren Tags. Jedes weitere `region_erschliessen` lautet `region_erschlossen`. **GIVEN** `kasse` −1 (Dispo), **THEN** scheitert jedes der vier Kaufkommandos mit sonst gültigen Nutzdaten an `kasse_reicht_nicht`, und Schiffe, Linien und Kais bleiben unverändert.
@@ -488,7 +488,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 **Startzustand (Regel 15)**
 
-- **AC-22** (Logic, vorläufig: Reederei-Identität, KI-Reederei) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
+- **AC-22** (Logic, vorläufig: Reederei-Identität; Besitzer 2 erfüllt durch KI-Reederei AC-4) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
 - **AC-23** (Logic) **GIVEN** `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, **WHEN** der Startzustand von Besitzer 1 entsteht, **THEN** ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1, und E ist 0.
 
 **Stilmaß, Zustand und Lesesicht (Regeln 16 bis 19)**

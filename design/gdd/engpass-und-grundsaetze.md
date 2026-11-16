@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -327,7 +327,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | In Design |
 | Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Designed |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
-| KI-Reederei | hart | dieselben Kommandos und Lesesicht | nicht entworfen |
+| KI-Reederei | hart | dieselben Kommandos und Lesesicht | Designed (`design/gdd/ki-reederei.md`) |
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
 | Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | nicht entworfen |
@@ -476,7 +476,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
 | Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Designed): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
 | Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | vorhanden (Nachzug 2026-11-13) |
-| Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | offen |
+| Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | vorhanden (Designed): `grundsatz_setzen` nur für Bei Stau und Beim Laden, nie Am Kai (KI-Reederei Regel 7) |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | offen |
 | Regel 9, Open Questions | Nachweis, Prognose | Zuordnung von Grundsatz-Wechseln, Fork | offen |
 
@@ -610,7 +610,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Ein Grundsatz-Wechsel plant kein Ereignis und gibt keine Tags weiter. Wie ordnet der Nachweis die Wirkung zu (Säule 3)? | Brennpunkte und Maßnahmen, Nachweis | Beantwortet von Brennpunkte und Maßnahmen: über den Kontrollverlauf ohne genau dieses Kommando (Kern Regeln 17 bis 19); Tags sind nicht nötig |
 | Ist ein Grundsatz-Wechsel eine Maßnahme mit Eingriffs-ID und Prognose, oder eine Einstellung außerhalb der Brennpunkte? | Brennpunkte und Maßnahmen | Beantwortet: Jeder `grundsatz_setzen` des Spielers ist eine Maßnahme mit eigener ID, auch im Grundsätze-Blatt (Brennpunkte und Maßnahmen Regel 1) |
 | `wert_ersatz` auf `erloes_je_teu` umstellen, sobald Wirtschaft und Abrechnung freigegeben ist | Engpass und Grundsätze, Wirtschaft und Abrechnung | Nach Freigabe Wirtschaft |
-| Welche Grundsätze wählt die KI-Reederei, und wechselt sie? | KI-Reederei | Beim GDD KI-Reederei |
+| Welche Grundsätze wählt die KI-Reederei, und wechselt sie? | KI-Reederei | Beantwortet: Start mit dem Standard; Bei Stau auf `kurz_laden` bei einem Kai-Engpass, den ein Kaikauf nicht löst; Beim Laden auf `direkt` bei einem Umstieg-Engpass; Rückkehr zum Standard nach `ki_ruhe_s`; Am Kai bleibt fest (KI-Reederei Regel 7) |
 | Kaikauf: Preis, Erlaubnis, Besitz von `kais_max`; ist ein Rückbau möglich? | Investitionen und Netzstile | Beantwortet: fester Preis `kai_preis` je Kai, Besitz von `kais_max` bei Investitionen und Netzstile, kein Rückbau (Investitionen und Netzstile Regel 13) |
 | `umstieg_grenze_teu` 600 an Knoten mit vielen Weiterlinien zu früh? Zeitraffer prüfen, eventuell 1200 | Spieltest | Prüfpunkt A |
 | Reichen 16 dp Marke bei Protanopie im Freien; liest man „Kette mit Marke“ schnell genug; findet die Marke an Knoten mit 12 Linien Platz? | Spieltest, Karte und Netzdarstellung | Prüfpunkt A |

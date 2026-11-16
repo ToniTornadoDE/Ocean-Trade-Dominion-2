@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-09 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-13
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -411,7 +411,7 @@ Werte mit der Markierung `vorläufig, Spike` sind Platzhalter. Entscheidungen de
 - **If der Ereignispuffer voll ist und der Spieler überspringt**: Der Abnehmer meldet sich ab, der Puffer wird geleert, der Gegendruck endet, das Rechnen läuft weiter. Gegendruck gibt es nur bei einem angemeldeten Abnehmer, headless also nie. Zusammenfassungen für das Logbuch entstehen unabhängig vom Puffer.
 - **If der Zeitraffer den Puffer leergespielt hat und das Rechnen noch läuft**: Der Zeitraffer wartet auf die nächste Scheibe und erfindet keine Ereignisse.
 - **If die Höchstzahl an Ereignissen je Spielsekunde (`ereignisse_je_sekunde_max`, 7 000, vorläufig, Spike) überschritten wird**: Überzählige Ereignisse wandern mit unveränderter Phase, Quelle und Nummer in die nächste Sekunde, der Fehlerzähler steigt je Verschiebung um 1. Der Sekundenzähler liegt im Zustand, Kommandos zählen nicht mit.
-- **If ein Wert seinen Bereich verlässt**: Ein Ereignis mit `t` über 2^33−1 wird nicht geplant. Sind `quelle`, `nummer` oder der Zähler eines Bewegungsobjekts erschöpft, entsteht weder Objekt noch Ereignis, und der Fehlerzähler steigt. Ist der Log-Index erschöpft, wird das Kommando abgelehnt. Ein Zufallsindex über 2^32−1 wird maskiert und erhöht den Fehlerzähler; ein zusätzlicher Indexverstoß zählt getrennt. Eine Phase außerhalb von 0 bis 254 lässt die Regeldaten beim Laden scheitern. Bei Spielzeit 2^33−1 steht die Zeit.
+- **If ein Wert seinen Bereich verlässt**: Ein Ereignis mit `t` über 2^33−1 wird nicht geplant. Sind `quelle`, `nummer` oder der Zähler eines Bewegungsobjekts erschöpft, entsteht weder Objekt noch Ereignis, und der Fehlerzähler steigt. Ist der Log-Index erschöpft, wird das Kommando abgelehnt. Würde ein KI-Kommando ein Stammobjekt in einem erschöpften Bereich 1 anlegen, lehnt `kommando_pruefen` es mit `quelle_erschoepft` ab; es steht nicht im Log, der Fehlerzähler bleibt unverändert (KI-Reederei, Edge Cases; Entscheidung des Nutzers, 2026-11-16). Ein Zufallsindex über 2^32−1 wird maskiert und erhöht den Fehlerzähler; ein zusätzlicher Indexverstoß zählt getrennt. Eine Phase außerhalb von 0 bis 254 lässt die Regeldaten beim Laden scheitern. Bei Spielzeit 2^33−1 steht die Zeit.
 - **If es keine Ereignisse gibt oder die Abwesenheit 0 ist**: Bei Abwesenheit 0 gibt es 0 Scheiben, und der Kern geht sofort nach Live. Bei Abwesenheit über 0 und leerer Warteschlange springt eine Scheibe zur Uhr. Der Puffer ist leer, der Zeitraffer endet sofort, die Prüfsumme bleibt gültig.
 
 **Kommandos und Kontrollverläufe**
@@ -544,7 +544,7 @@ Die genannten GDDs außer `game-concept.md` und `systems-index.md` existieren no
 | Regel 26, Status | Spielstand | Zwei Plätze und Journal in IndexedDB (Regel 26), `journal_basis`, Datenprüfsumme, Generation, Sicherungstakt in Live, Weg der Meldungen | offen |
 | Regeln 22 und 24, `zeitraffer_us` | Zeitraffer, Rückkehr, Logbuch | Abnehmer, Überspringen, Eingriffe während des Zeitraffers | offen |
 | Regeln 11 bis 15, `eingriffe_nachweis_max` | Brennpunkte und Maßnahmen | Maßnahme als Kommando, Eingriffs-IDs, `kommando_pruefen`, Log des Besuchs | vorhanden (`design/gdd/brennpunkte-und-massnahmen.md`) |
-| Regeln 12 und 17 | KI-Reederei | Gleiche Schnittstelle, Neuberechnung im Kontrollverlauf | offen |
+| Regeln 12 und 17 | KI-Reederei | Gleiche Schnittstelle, Neuberechnung im Kontrollverlauf | vorhanden (Designed): Ereignis `ki_zug` in Phase 60, Zustand `ki` |
 | Regeln 5 und 9, `phase`, `skala` | Fachsysteme der Simulation | Phasen, Zufallsindizes, Skalen, Stammobjekte und Eltern-Quelle der Bewegungsobjekte, Lesesichten für die UI | offen |
 | Regel 27 | Engpass und Grundsätze | Rückfallregeln und Stabilisierung | offen |
 

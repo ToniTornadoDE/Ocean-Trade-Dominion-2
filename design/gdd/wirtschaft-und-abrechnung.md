@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -96,7 +96,7 @@ Unabhängig davon hat das Konto einen Kredit (`schuld` > 0) oder keinen. Es gibt
 | Engpass und Grundsätze | liest | `erloes_je_teu` (vorläufig, für „wertvolle Fracht zuerst“) | Wirtschaft |
 | Prognose | liest im Fork | Lesesicht, `erloes_je_teu` | Wirtschaft |
 | Nachweis | liest | Lesesicht in Haupt- und Kontrollverlauf | Wirtschaft (Werte), Nachweis (Wahl des Werts) |
-| KI-Reederei | Kommandos, liest | `kredit_aufnehmen`, `kredit_tilgen`, Lesesicht | Wirtschaft |
+| KI-Reederei | Kommandos, liest | `kredit_aufnehmen`, Lesesicht; die KI gibt nie `kredit_tilgen`, sie tilgt nur automatisch am Stichtag (Regel 9) | Wirtschaft |
 | Entscheidungs-Oberfläche, Zeitraffer und Logbuch | lesen | Lesesicht, Stichtage als Ereignisse im Ereignisstrom | Wirtschaft |
 
 Alle Einträge außer Simulationskern, Weltdaten, Fracht und Nachfrage sowie Schiffe und Reisen sind vorläufig.
@@ -293,7 +293,7 @@ The periode_nr formula is defined as:
 **Kauf**
 
 - **If ein Kommando mehrere Käufe bündelt**: Das auslösende System ruft `kauf_pruefen` einmal mit der Summe aller Beträge und danach `kauf_buchen` je Kauf. Es gibt keine Teilkäufe.
-- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein: Investitionen und Netzstile wiederholt vor `kauf_buchen` die ganze Prüfung (dort Regel 3). Senkt ein Stichtag derselben Sekunde die Kasse vor einem KI-Kauf, ruft es `kauf_buchen` gar nicht. Die Buchung erfolgt trotzdem, weil das Kommando angenommen ist, und der Fehlerzähler steigt um 1. Das Konto ist dann im Dispo.
+- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein: Investitionen und Netzstile wiederholt vor `kauf_buchen` die ganze Prüfung (dort Regel 3). Scheitert diese wiederholte Prüfung bei einem KI-Kauf, ruft es `kauf_buchen` nicht: Der Kauf bleibt ohne Wirkung, ohne Buchung und ohne Fehlerzähler (Investitionen und Netzstile Regel 3, KI-Reederei Regel 10). Ein Stichtag derselben Sekunde läuft in Phase 50 vor dem Zug der KI in Phase 60; die KI prüft also schon gegen die gesenkte Kasse.
 - **If ein Kauf in einem Fork der Prognose geprüft wird**: Prüfung und Buchung laufen im Fork mit dessen Kasse; der Hauptverlauf bleibt unberührt (Simulationskern Regel 25).
 
 **Erlös**
@@ -333,7 +333,7 @@ The periode_nr formula is defined as:
 | Investitionen und Netzstile | hart | `kauf_pruefen`, `kauf_buchen`; liest `kaufpreis` aus den Weltdaten | Designed |
 | Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | nicht entworfen |
 | Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | nicht entworfen |
-| KI-Reederei | hart | `kredit_aufnehmen`, `kredit_tilgen`, Lesesicht; eigenes Konto | nicht entworfen |
+| KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Designed (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | nicht entworfen |
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
 | Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode | nicht entworfen |

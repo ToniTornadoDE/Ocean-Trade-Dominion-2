@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -400,7 +400,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Designed): `linie_preis`, Erschließung je Region, Startlinie |
-| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | offen |
+| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Designed): ein Kommando je Zug (KI-Reederei Regel 4) |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
 | UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | offen |
@@ -568,7 +568,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 - **AC-89** (Logic) **GIVEN** eine unbekannte und eine aufgelöste Linie, **WHEN** `abfahrten_neu` beziehungsweise `abfahrt_storniert` mit n = 2 läuft, **THEN** ist das Ergebnis eine leere Liste, `liniennetz` bleibt unverändert, E steigt je Aufruf um 1.
 - **AC-90** (Logic) **GIVEN** `takt_s` 21600 und ein Schiff, **WHEN** `lage` rechnet, **THEN** ist `lage_grund` bei vollem Fenster über der Schwelle `abstaende`, bei leerem Fenster und `t_jetzt − letzte_abfahrt` 43201 `stillstand`, wenn beides gilt `abstaende`, und bei `im_takt`, `wird_gemessen` und `ohne_schiffe` `KEINE`.
 - **AC-91** (UI) **GIVEN** Stufe 3 und `lage` `hinkt`, **WHEN** das Panel mit `lage_grund` `abstaende` und `ist_abstand_h` 12 und 9 beziehungsweise mit `stillstand` und `KEINE` gezeigt wird, **THEN** steht unter dem Titel „Soll 6 h, Ist 12 h“ beziehungsweise „Seit mehr als zwei Takten keine Abfahrt“; bei `im_takt` steht dort keine Zeile.
-- **AC-92** (Integration, offen bis KI-Reederei) **GIVEN** das echte System, **WHEN** die KI in einer Spielsekunde Linien anlegt, **THEN** gibt sie je Besitzer höchstens ein Kaufkommando in dieser Sekunde (Investitionen und Netzstile Regel 1).
+- **AC-92** (Integration; erfüllt durch KI-Reederei AC-39) **GIVEN** das echte System, **WHEN** die KI in einer Spielsekunde Linien anlegt, **THEN** gibt sie je Besitzer höchstens ein Kaufkommando in dieser Sekunde (Investitionen und Netzstile Regel 1).
 
 ## Open Questions
 

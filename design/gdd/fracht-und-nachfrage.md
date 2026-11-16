@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Re-Reviews eingearbeitet; Nachtrag T_min_s 1800 und Player Fantasy)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-12
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-12
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -258,7 +258,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | nicht entworfen |
 | Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Designed (`design/gdd/ereignisse.md`) |
-| KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | nicht entworfen |
+| KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | Designed (`design/gdd/ki-reederei.md`) |
 | Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | nicht entworfen |
 | Brennpunkte und Maßnahmen | hart, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel (Frachtberg, leere Linie) | `design/gdd/brennpunkte-und-massnahmen.md` (Nachzug 2026-11-13) |
 | Prognose, Nachweis | hart | Zustand `fracht` muss im Fork mitlaufen | nicht entworfen |
@@ -631,7 +631,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | Umsteigehafen kann ohne Grenze volllaufen, weil Umladen nie abgewiesen wird. Rückfallregel, zum Beispiel: Zubringer lädt nur, solange am Umstieghafen unter dem Deckel wartet | Engpass und Grundsätze | Beantwortet: Umsteige-Bremse, Engpass und Grundsätze Regeln 10 bis 12 |
 | Grundsatz „wertvolle Fracht zuerst“ braucht einen Wert je Ladung; woher kommt er? | Engpass und Grundsätze, Wirtschaft und Abrechnung | Vorläufig beantwortet: `wert_ersatz` (Distanz Herkunft–Ziel), später `erloes_je_teu` aus Wirtschaft und Abrechnung |
 | Erlös je abgelieferter TEU (Distanz, Umstiege, Wartezeit?) | Wirtschaft und Abrechnung | Beim GDD Wirtschaft und Abrechnung |
-| KI darf die Häfen des Spielers nicht leerfressen (Startregion, Kaufschwelle, Kapazitätsanteil) | KI-Reederei | Beim GDD KI-Reederei |
+| KI darf die Häfen des Spielers nicht leerfressen (Startregion, Kaufschwelle, Kapazitätsanteil) | KI-Reederei | Beantwortet: Startregion fern vom Spieler (Heimathafen Santos, Ersatz Hamburg) und Kaufschwelle `offen(z)` ≥ `ki_schwelle_teu` je Hafenpaar (KI-Reederei Regeln 2 und 6) |
 | Startwerte, `region_faktor`, Deckel 600 und Wachstum 5 % im Zeitraffer über 14 Tage prüfen; zweite Wachstumsphase für längere Partien | Spieltest | Prüfpunkt A |
 | Lesbarkeit von Umriss-Punkten bei 5 dp; wirkt der Start ohne Startbestand leer? | Spieltest | Prüfpunkt A |
 | Anteil der Fracht-Ereignisse am gemeinsamen Budget von 7800 je Tag messen | Spike oder Prüfpunkt A | Vor der Produktion |
