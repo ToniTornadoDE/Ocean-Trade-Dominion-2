@@ -288,7 +288,8 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | Engpass und Grundsätze | Abschnitt `engpass` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Wirtschaft und Abrechnung | Abschnitt `wirtschaft` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | KI-Reederei | Abschnitt `ki`, Version 1 (`grundsatz_seit`); fehlt er, setzt die Migration 0 (KI-Reederei Regel 11) | Abschnitt, Version 1, Migrationen | hart für sie | Designed |
-| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, Ereignisse (klein) | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | nicht entworfen bzw. in Arbeit |
+| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | nicht entworfen bzw. in Arbeit |
+| Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Designed |
 | Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | nicht entworfen |
 | Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | nicht entworfen |
 | Zeitraffer, Rückkehr, Logbuch | Status „nicht gesichert“ zur Anzeige während des Besuchs | nichts | weich | nicht entworfen |

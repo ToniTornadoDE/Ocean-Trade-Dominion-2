@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -289,7 +289,7 @@ The wert_gueltig formula is defined as:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | nicht entworfen |
+| Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | Designed |
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | nicht entworfen |
 | Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | nicht entworfen |
 | Chronik (22, Alpha) | weich | gehaltene Nachweise | nicht entworfen |
@@ -547,7 +547,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | Overview, Player Fantasy | `design/gdd/game-concept.md` Säulen 3 und 4 | Jeder Eingriff zeigt sich, kurzer Besuch | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Nachweis „schwarz auf weiß“, V-Kerbe, Messing nur gestrichelt, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeile 11 | Abhängigkeiten und Status dieses Systems | Phase 5 dieser Session |
-| Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | offen (nicht entworfen) |
+| Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | Designed |
 | UI Requirements | Zeitraffer, Rückkehr, Logbuch (16) | Liste je Fenster, „Nachweis wird gerechnet“ | offen (nicht entworfen) |
 | Dependencies, Edge Cases | Test-Messung (20) | `sp`, `se`, `abstand`, Trefferquote | offen (nicht entworfen) |
 | Dependencies | Chronik (22) | gehaltene Nachweise | offen (Alpha) |

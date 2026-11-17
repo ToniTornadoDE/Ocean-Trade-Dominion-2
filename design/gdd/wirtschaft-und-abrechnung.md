@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-16 (Nachzüge KI-Reederei und Review)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -293,7 +293,7 @@ The periode_nr formula is defined as:
 **Kauf**
 
 - **If ein Kommando mehrere Käufe bündelt**: Das auslösende System ruft `kauf_pruefen` einmal mit der Summe aller Beträge und danach `kauf_buchen` je Kauf. Es gibt keine Teilkäufe.
-- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein: Investitionen und Netzstile wiederholt vor `kauf_buchen` die ganze Prüfung (dort Regel 3). Scheitert diese wiederholte Prüfung bei einem KI-Kauf, ruft es `kauf_buchen` nicht: Der Kauf bleibt ohne Wirkung, ohne Buchung und ohne Fehlerzähler (Investitionen und Netzstile Regel 3, KI-Reederei Regel 10). Ein Stichtag derselben Sekunde läuft in Phase 50 vor dem Zug der KI in Phase 60; die KI prüft also schon gegen die gesenkte Kasse.
+- **If `kauf_buchen` eine Kasse unter dem Betrag vorfindet**: Das kann nur ein Programmfehler sein: Investitionen und Netzstile wiederholt vor `kauf_buchen` die ganze Prüfung (dort Regel 3). Wird `kauf_buchen` trotzdem mit zu kleiner Kasse gerufen (Programmfehler), bucht es die Kaufzeile, der Fehlerzähler steigt um 1, und das Konto ist im Dispo (Regel 3, AC-15). Scheitert diese wiederholte Prüfung bei einem KI-Kauf, ruft es `kauf_buchen` nicht: Der Kauf bleibt ohne Wirkung, ohne Buchung und ohne Fehlerzähler (Investitionen und Netzstile Regel 3, KI-Reederei Regel 10). Ein Stichtag derselben Sekunde läuft in Phase 50 vor dem Zug der KI in Phase 60; die KI prüft also schon gegen die gesenkte Kasse.
 - **If ein Kauf in einem Fork der Prognose geprüft wird**: Prüfung und Buchung laufen im Fork mit dessen Kasse; der Hauptverlauf bleibt unberührt (Simulationskern Regel 25).
 
 **Erlös**

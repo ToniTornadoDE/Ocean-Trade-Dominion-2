@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -330,7 +330,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | Designed (`design/gdd/ki-reederei.md`) |
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
-| Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | nicht entworfen |
+| Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Designed |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | nicht entworfen |
 
 **Systemindex:** Zeile 6 nennt alle fünf vorgelagerten Systeme. In Phase 5 kommen Engpass und Grundsätze bei Investitionen und Netzstile (12), KI-Reederei (13) und Entscheidungs-Oberfläche (17) als Abhängigkeit hinzu; Brennpunkte (9) und Karte (15) nennen es schon.
@@ -360,7 +360,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 - **Fremde Reedereien:** keine Marke. Zinnober heißt „Eingriff nötig“, fremde Regeln kann der Spieler nicht ändern (Prinzip 3). Die Darstellung liest die Engpassliste nur für den Besitzer des Spielers.
 - **Kais:** Die Kaizahl steht nicht auf der Karte. Kerben nutzten spitze Winkel, die Marke und Nachweis vorbehalten sind; Querstriche wären mit den Stundenmarken verwechselbar; im 10-dp-Kern ist kein Platz. Das Hafen-Panel nennt `kais`, `belegt`, `kai_last_pm` und `kais_noetig`.
 
-**Platzwahl** (Art Bible Abschnitt 3, Schiffe und Reisen): Fest stehen Hafen, Ringe, Routen und der Korridor der Abfahrtsreihe. Die Prognose-Bahn gilt immer als reserviert, auch ohne aktive Prognose, damit die Marke beim Öffnen eines Brennpunkts nicht springt. Danach wählt die Marke, dann die Frachtpunkte, dann der Name, zuletzt das Reede-Feld, das nie im Sektor der Marke liegt. Die Marke sitzt neben dem Hafen, nie an der Route, weil ein Engpass einem Hafen gehört: im größten routenfreien Sektor, mindestens 4 dp zu Ring und Route, mindestens 6 dp zu Name und Frachtpunkten. **Rückfall (Ergänzung zur Art Bible):** Reicht kein Sektor, rückt die Marke auf der Winkelhalbierenden des größten Sektors nach außen, bis die Abstände gelten, mit 12 dp zum Bildrand; reicht auch das nicht, nimmt sie den nächstgrößeren Sektor. Frachtpunkte und Name weichen nach ihren Dichte-Stufen.
+**Platzwahl** (Art Bible Abschnitt 3, Schiffe und Reisen): Fest stehen Hafen, Ringe, Routen und der Korridor der Abfahrtsreihe. Das Bahnenband (14 dp, Karte und Netzdarstellung) gilt immer als reserviert, auch ohne aktive Prognose, damit die Marke beim Öffnen eines Brennpunkts nicht springt. Danach wählt die Marke, dann die Frachtpunkte, dann der Name, zuletzt das Reede-Feld, das nie im Sektor der Marke liegt. Die Marke sitzt neben dem Hafen, nie an der Route, weil ein Engpass einem Hafen gehört: im größten routenfreien Sektor, mindestens 4 dp zu Ring und Route, mindestens 6 dp zu Name und Frachtpunkten. **Rückfall (Ergänzung zur Art Bible):** Reicht kein Sektor, rückt die Marke auf der Winkelhalbierenden des größten Sektors nach außen, bis die Abstände gelten, mit 12 dp zum Bildrand; reicht auch das nicht, nimmt sie den nächstgrößeren Sektor. Frachtpunkte und Name weichen nach ihren Dichte-Stufen.
 
 **Wechsel und Rückmeldungen**
 

@@ -2,7 +2,7 @@
 
 > **Status**: In Review (überarbeitet nach dem Design-Review vom 2026-11-08)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -279,6 +279,7 @@ Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis
 | Fortschritt (Alpha) | liest Weltdaten | weich | Regionen, Häfen, Schiffsklassen | vorhanden |
 | Brennpunkte und Maßnahmen | liest Weltdaten | weich | `kapazitaet` je Klasse (Frachtberg-Schwelle, Füllung) | vorhanden (Nachzug 2026-11-13) |
 | Ereignisse (klein) | liest Weltdaten | hart | Häfen | Designed (Nachzug 2026-11-16) |
+| KI-Reederei | liest Weltdaten | hart | Regionen, Häfen, Distanzen (Hub, `ki_klasse`), `kaufpreis`, `betriebskosten_tag`, `kapazitaet` | Designed (Nachzug 2026-11-16) |
 
 Außerdem gilt: Die Art Bible (Küsten, Hafenzeichen, Namensregeln) setzt die Grenzen der Darstellungsdaten. Die Weltkarte hat das Konzept geändert: Regionen statt Ozeane, 12 Häfen im MVP.
 

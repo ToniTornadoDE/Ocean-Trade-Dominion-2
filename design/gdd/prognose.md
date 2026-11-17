@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-14
+> **Last Updated**: 2026-11-16 (Nachzüge Karte und Netzdarstellung, KI-Reederei)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -353,12 +353,12 @@ The ablage_groesse formula is defined as:
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Nachweis | hart | Schwellen `stufe_klein_pm`, `stufe_mittel_pm`, `stufe_gross_pm`; Ablage für `vergleich` | Designed |
-| Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | nicht entworfen |
+| Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Designed |
 | Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | nicht entworfen |
 | Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | nicht entworfen |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
 
-Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen sowie Engpass und Grundsätze laufen im Fork nur mit. Eine eigene Schnittstelle zur Prognose haben sie nicht.
+Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen sowie Engpass und Grundsätze laufen im Fork nur mit. Eine eigene Schnittstelle zur Prognose haben sie nicht. Die KI-Reederei rechnet im Fork ihre Züge neu, unabhängig vom `prognose_seed` (KI-Reederei Regel 9, AC-34).
 
 **Rückrichtung:** Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Spielstand sowie Engpass und Grundsätze nennen Prognose bereits. Weltdaten nennt Prognose im Überblick als Leser der Klassenwerte; ein Nachtrag ist dort nicht nötig. Der Systemindex, Zeile 10, bekommt Nachweis, Weltdaten und Spielstand dazu.
 
@@ -383,6 +383,7 @@ Abgeleitet aus dem Formel-Vorschlag von `systems-designer`. Alle Startwerte sind
 - Die Rechenzeit eines Laufs wächst mit (Kandidaten + 1) · `horizont_s` · `q_ns`.
 - Erster Messpunkt · (Kandidaten + 1) entscheidet, ob die erste Stufe unter `prognose_erstanzeige_us` erscheint.
 - `horizont_s` muss gleich `fenster_max_s` bleiben. Ändert sich das Nachweis-Fenster, ändern sich `horizont_s` und der letzte Messpunkt mit.
+- Ereignisse (klein) verlangt `vorlauf_s` > `horizont_s` (Ladeprüfung 1 dort). Wächst `horizont_s`, muss `vorlauf_s` mitwachsen, sonst lädt die Welt nicht (Nachzug 2026-11-16).
 - Die drei Schwellen müssen streng ansteigen. Ein kleiner Boden (`bk_min`) macht frühe Messpunkte empfindlicher.
 - Messpunktzahl · `ablage_max` bestimmt die Größe der Ablage.
 - Höchstens `abschluesse_max` Abschlüsse zu je 2 Forks laufen neben einem Lauf mit bis zu `massnahmen_je_brennpunkt` + 1 Forks. Weil Abschlüsse vorgehen, verzögert jeder laufende Abschluss die erste Stufe des sichtbaren Laufs.
@@ -451,7 +452,7 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 | Formel `basis_m` | `design/gdd/weltdaten.md` Schiffsklassen | `betriebskosten_tag`, daraus `bk_min` | vorhanden |
 | Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden; der Abschnitt folgt dem Kern-Nachzug zu Regel 26 |
 | Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | nicht entworfen |
-| Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | nicht entworfen |
+| Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Designed |
 | Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | nicht entworfen |
 | Overview, Player Fantasy, Visual/Audio | `design/gdd/game-concept.md` Säulen 3 und 4, Design test; `design/art/art-bible.md` Abschnitte 1 bis 4 | Richtung und Zeitraum statt Summe, Messing gestrichelt, Ruhe | vorhanden; die Art Bible braucht die Ergänzungen aus Visual/Audio |
 

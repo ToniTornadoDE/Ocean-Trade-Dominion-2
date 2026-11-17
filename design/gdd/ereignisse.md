@@ -2,7 +2,7 @@
 
 > **Status**: Designed
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -28,13 +28,13 @@ Der Spieler löst keine Ereignisse aus und kann sie nicht verhindern. Er sieht d
 4. **Hafenwahl und Sperre.** Gezogen wird unter den Häfen der Weltdaten, die weder ein angekündigtes noch ein aktives Ereignis haben, geordnet nach Hafenkennung. Ist keiner frei, entsteht kein Ereignis. k steigt trotzdem, und die nächste Planung wird geplant. Die Sperre liest nur den eigenen Zustand, nie Netz, Fracht oder Kasse eines Spielers.
 5. **Anlässe.** Die Regeldatei führt eine Liste von Anlässen. Jeder Anlass hat einen Schlüssel, einen Sprachschlüssel, eine Richtung (Schub oder Flaute), einen Faktorbereich, einen Dauerbereich und ein Gewicht. Schübe liegen über 1000, Flauten unter 1000, beide innerhalb 250 bis 3000, Grenzen eingeschlossen. So ändert das Klemmen von Fracht und Nachfrage nie einen Wert. Der Anlass wird nach Gewicht gezogen, Faktor und Dauer gleichverteilt in seinem Bereich (Formulas).
 6. **Vorlauf.** `vorlauf_s` ist größer als `horizont_s` der Prognose (172 800 s); Start 176 400 s, 49 h (Entscheidung des Nutzers, 2026-11-15). Beim Laden der Regeldaten wird das geprüft; ein Verstoß ist ein Datenfehler. Damit liegt jedes Ereignis, das im Prognose-Horizont beginnt, bei deren Start schon im Zustand. Ein Fork zieht nur Ereignisse, die hinter seinem Horizont beginnen. Das gilt auch, wenn ein Fork in der Sekunde einer Planung startet.
-7. **Beginn.** `ereignis_beginn` setzt das Ereignis auf Aktiv und ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)` bei Fracht und Nachfrage. Danach plant es `ereignis_ende` zu `beginn + dauer_s`. Lehnt Fracht ab, steigt der Fehlerzähler des Systems, und das Ereignis gilt sofort als Beendet. Das kann nur bei falschen Regeldaten geschehen.
+7. **Beginn.** `ereignis_beginn` setzt das Ereignis auf Aktiv und ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)` bei Fracht und Nachfrage. Beginn ist die Sekunde, in der `ereignis_beginn` tatsächlich läuft; läuft es später als geplant (Höchstzahl je Sekunde), überschreibt diese Sekunde den Beginn im Zustand. Danach plant es `ereignis_ende` zu `jetzt + dauer_s`. Lehnt Fracht ab, steigt der Fehlerzähler des Systems, die Dauer im Zustand wird 0, und das Ereignis ist sofort Beendet mit Ende = Beginn; es wird kein `ereignis_ende` geplant. Das geschieht nur, wenn Regeldaten oder Weltdaten nicht zum gespeicherten Ereignis passen (Edge Cases „Fracht lehnt ab“ und „Hafen unbekannt“).
 8. **Ende.** `ereignis_ende` setzt das Ereignis auf Beendet und gibt den Hafen frei. Es ruft Fracht nicht, denn dort endet der Faktor beim Lesen von selbst. Ein beendetes Ereignis bleibt bis `nachlauf_s` nach seinem Ende in der Lesesicht (fürs Logbuch). Jedes `ereignis_planen` entfernt vor seinen Ziehungen alle Ereignisse mit `ende + nachlauf_s ≤ jetzt` aus dem Zustand; ein eigenes Kern-Ereignis dafür gibt es nicht (Entscheidung des Nutzers, 2026-11-15).
 9. **Erste Planung.** Beim Anlegen der Welt setzt das System k = 0 und plant das erste `ereignis_planen` zur Startsekunde. Das erste Ereignis beginnt also nach 49 h, angekündigt ist es ab der ersten Minute.
 10. **Unabhängigkeit vom Spieler.** Ob, wo, wann, wie stark und wie lange ein Ereignis wirkt, hängt nur von Welt-Seed, k, Zeit, Regeldaten und dem eigenen Zustand ab. Spielerkommandos und KI-Kommandos ändern nichts daran. Darum sieht ein Kontrollverlauf des Nachweises dieselben Ereignisse wie der Hauptverlauf (Simulationskern Regel 17). Der Rest „Zusammenspiel/Markt“ enthält darum keine Ereignis-Unterschiede.
 11. **Determinismus.** Listen werden nach Kennung geordnet, Hafenlisten nach Hafenkennung. Es gibt kein Fließkomma (Simulationskern Regeln 7 und 8).
 12. **Zustand.** Abschnitt `ereignisse`, Version 1: `quelle` des Weltplans, k, Zeitpunkt der nächsten Planung, Liste der Ereignisse mit Kennung, Hafen, Anlass, Faktor, Beginn, Dauer und Zustand, sowie der Fehlerzähler.
-13. **Lesesicht.** Sie zeigt nur Ereignisse, die Angekündigt oder Aktiv sind oder deren `ende + nachlauf_s` größer als jetzt ist. Je Ereignis: Kennung, Hafen, Sprachschlüssel des Anlasses, Richtung, Faktor, Beginn, Ende und Zustand. Dazu je Hafen das angekündigte oder aktive Ereignis oder einen leeren Wert. Der Sprachschlüssel der Richtung ist `ereignis.richtung.schub` bzw. `ereignis.richtung.flaute`. Die Lesesicht gibt es auch im Fork.
+13. **Lesesicht.** Sie zeigt nur Ereignisse, die Angekündigt oder Aktiv sind oder deren `ende + nachlauf_s` größer als jetzt ist. Je Ereignis: Kennung, Hafen, Sprachschlüssel des Anlasses, Richtung, Faktor, Beginn, Ende und Zustand. Dazu je Hafen das angekündigte oder aktive Ereignis oder einen leeren Wert. Die Richtung folgt aus dem Faktor: über 1000 Schub, sonst Flaute (Regel 5); so bleibt sie auch bekannt, wenn der Anlass in neuen Regeldaten fehlt. Der Sprachschlüssel der Richtung ist `ereignis.richtung.schub` bzw. `ereignis.richtung.flaute`. Ende ist Beginn + Dauer. Die Lesesicht gibt es auch im Fork. Die KI-Reederei liest die Lesesicht nicht. Ein Ereignis wirkt auf sie nur über die verschobene Fracht (`offen(z)`), weil ein Fork Ankündigungen mit dem Prognose-Seed zieht und eine lesende KI die Prognose verfälschen würde (AC-26; Review 2026-11-16).
 14. **Ereignisstrom.** Die drei Ereignisarten erscheinen wie alle Kern-Ereignisse im Ereignisstrom (Simulationskern Regel 24). Zeitraffer und Logbuch lesen dort Ankündigung, Beginn und Ende.
 
 ### States and Transitions
@@ -58,7 +58,8 @@ Der Weltplan selbst hat keinen Zustand außer k und der nächsten Planung. Er l�
 | Nachweis | liest indirekt | Kontrollverläufe rechnen dieselben Ereignisse; keine eigene Schnittstelle |
 | Spielstand | sichert | Abschnitt `ereignisse` mit Version |
 | Zeitraffer, Rückkehr, Logbuch | lesen | Ereignisstrom und Lesesicht Regel 13 |
-| Karte und Netzdarstellung, Entscheidungs-Oberfläche, KI-Reederei | lesen | Lesesicht Regel 13 |
+| Karte und Netzdarstellung, Entscheidungs-Oberfläche | lesen | Lesesicht Regel 13 |
+| KI-Reederei | indirekt | verschobene Fracht über `offen(z)`; liest die Lesesicht nicht (Regel 13) |
 
 Ein Ereignis ist kein Brennpunkt. Seine Wirkung zeigt sich über Frachtberg und leere Linie, wie Brennpunkte und Maßnahmen sie schon liest.
 
@@ -187,7 +188,7 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 **Prüfung beim Laden** (ein Verstoß ist ein Datenfehler und wird nie still korrigiert). Wie bei Weltdaten Regel 13 meldet der Lader den ersten Verstoß mit Prüfnummer und, falls vorhanden, dem Schlüssel des Anlasses; der Kern lädt dann nicht, und es entsteht keine Welt (Entscheidung des Nutzers, 2026-11-15). Die Warnung aus Prüfung 7 geht nur ins Entwicklerprotokoll.
 1. `vorlauf_s` > `horizont_s` und ≤ 604 800.
 2. Je Anlass: gültige Richtung; 250 ≤ f_min ≤ f_max ≤ 3000; Schub f_min > 1000, Flaute f_max < 1000.
-3. f_schritt und d_schritt ≥ 1, und beide teilen ihre Spanne ohne Rest; d_min ≥ 86 400; d_max ≤ 604 800.
+3. f_schritt 1 bis 500 und d_schritt 3 600 bis 86 400, und beide teilen ihre Spanne ohne Rest; d_min ≥ 86 400; d_max ≤ 604 800.
 4. Gewichte ≥ 0, G zwischen 1 und 2^31, Schlüssel eindeutig.
 5. `takt_s` 21 600 bis 259 200, `streu_pm` 0 bis 900 und `a_lo` ≥ 1.
 6. `nachlauf_s` ≥ 0, mindestens ein Hafen in den Weltdaten.
@@ -204,9 +205,9 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 - **If die Planung mit k = 2^29 − 1 läuft**: Sie zieht und legt ihr Ereignis normal an, plant aber kein weiteres `ereignis_planen`. k bleibt 2^29 − 1, und der Fehlerzähler steigt um 1. Vor dem Ende der Spielzeit ist das unerreichbar (Formulas `ereignis_index`).
 
 **Beginn und Ende**
-- **If die Höchstzahl an Ereignissen je Spielsekunde ein `ereignis_beginn` in die nächste Sekunde schiebt**: Beginn ist die tatsächliche Sekunde. `ereignis_ende` wird zu `jetzt + dauer_s` geplant, also genau zum Ende des Faktors bei Fracht und Nachfrage. Das Überschreiten der Höchstzahl ist ein Fehlerfall des Kerns (Fehlerzähler, CI schlägt an). Nur in diesem Fall kann ein Kontrollverlauf des Nachweises einen um eine Sekunde anderen Beginn sehen, weil Spieler- und KI-Ereignisse mitzählen; Ereignisse (klein) nimmt sich davon nicht aus (Entscheidung des Nutzers, 2026-11-15).
+- **If die Höchstzahl an Ereignissen je Spielsekunde ein `ereignis_beginn` in die nächste Sekunde schiebt**: Beginn ist die tatsächliche Sekunde (Regel 7). `ereignis_ende` wird zu `jetzt + dauer_s` geplant, also genau zum Ende des Faktors bei Fracht und Nachfrage. Wird ein `ereignis_planen` verschoben, plant es die nächste Planung und den Beginn ab der tatsächlichen Sekunde; die ganze folgende Kette rückt um diese Verschiebung nach hinten. Das Überschreiten der Höchstzahl ist ein Fehlerfall des Kerns (Fehlerzähler, CI schlägt an). Nur in diesem Fall kann ein Kontrollverlauf des Nachweises einen um eine Sekunde anderen Beginn sehen, weil Spieler- und KI-Ereignisse mitzählen; Ereignisse (klein) nimmt sich davon nicht aus (Entscheidung des Nutzers, 2026-11-15).
 - **If `ereignis_beginn` und `nachfrage_wandel` um 00:00 Weltzeit in derselben Sekunde liegen**: Der Faktor gilt ab Phase 4, das Wachstum ab Phase 5. Beide wirken unabhängig, denn der Faktor multipliziert das jeweils aktuelle `aufkommen` (Fracht Formulas `nachfrage_faktor`).
-- **If Fracht und Nachfrage `nachfrage_faktor` ablehnt**: Das Ereignis wird sofort Beendet, der Fehlerzähler steigt um 1, und es wird kein `ereignis_ende` geplant. Das tritt nur bei Regeldaten auf, die die Ladeprüfung hätte abweisen müssen.
+- **If Fracht und Nachfrage `nachfrage_faktor` ablehnt**: Das Ereignis wird sofort Beendet, der Fehlerzähler steigt um 1, die Dauer im Zustand wird 0 (Ende = Beginn), und es wird kein `ereignis_ende` geplant. Es steht bis Beginn + `nachlauf_s` als Beendet in der Lesesicht und wird bei der ersten Planung danach entfernt. Weil kein `ereignis_ende` im Ereignisstrom steht, liest das Logbuch „Beendet“ für dieses Ereignis aus der Lesesicht. Das tritt nur auf, wenn Regel- oder Weltdaten nicht zum gespeicherten Ereignis passen, etwa beim Edge Case „Hafen unbekannt“.
 - **If `nachlauf_s` 0 ist**: Ein beendetes Ereignis verschwindet sofort aus der Lesesicht und wird bei der nächsten Planung aus dem Zustand entfernt. Logbuch und Zeitraffer sehen es dann nur im Ereignisstrom.
 
 **Prognose und Nachweis**
@@ -217,7 +218,7 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 - **If nach langer Abwesenheit viele Ereignisse nachgeholt werden**: Sie laufen einzeln in Schlüsselreihenfolge mit denselben Regeln wie live (Simulationskern Regel 20). Beim Öffnen stehen nur Ereignisse in der Lesesicht, deren Ende höchstens `nachlauf_s` zurückliegt. Ältere sieht der Spieler nur im Zeitraffer über den Ereignisstrom.
 - **If ein Spielstand geladen wird**: Der Abschnitt `ereignisse` stellt k, die Ereignisliste und den Fehlerzähler wieder her. Die geplanten Ereignisse liegen im Terminkalender des Kerns. Fehlt der Abschnitt oder hat er eine unbekannte Version, gilt die Regel des Simulationskerns für unbekannte Abschnitte.
 - **If beim Laden andere Regeldaten vorliegen**: Angekündigte und aktive Ereignisse behalten Hafen, Anlass, Faktor und Dauer, die bei ihrer Planung gezogen wurden. Neue Werte für `takt_s`, `vorlauf_s` und die Anlassliste gelten ab der nächsten Planung; die schon geplante nächste Planung bleibt.
-- **If der Anlass eines gespeicherten Ereignisses in den neuen Regeldaten fehlt**: Das Ereignis wirkt weiter. Die Lesesicht nennt statt des Anlasses den allgemeinen Sprachschlüssel seiner Richtung, `ereignis.richtung.schub` („Mehr Fracht“) bzw. `ereignis.richtung.flaute` („Weniger Fracht“).
+- **If der Anlass eines gespeicherten Ereignisses in den neuen Regeldaten fehlt**: Das Ereignis wirkt weiter. Die Richtung folgt aus dem gespeicherten Faktor (Regel 13). Die Lesesicht nennt statt des Anlasses den allgemeinen Sprachschlüssel dieser Richtung, `ereignis.richtung.schub` („Mehr Fracht“) bzw. `ereignis.richtung.flaute` („Weniger Fracht“).
 - **If ein Ereignis einen Hafen nennt, den die Weltdaten nicht mehr kennen**: Beim Beginn lehnt Fracht ab, und es gilt der Edge Case „Fracht lehnt ab“. Ein angekündigtes Ereignis an einem solchen Hafen sperrt keinen anderen Hafen.
 
 **Wechselwirkung mit Fracht**
@@ -232,20 +233,20 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Stammobjekt Weltplan (Regel 16), Ereignisarten und Phasen, `zufall_wert`, `zufall_bereich`, `rund_div`, `ab_div`, Terminkalender, Zustand `ereignisse` (Regel 26), Ereignisstrom (Regel 24), Fork (Regel 25), Nachholen (Regel 20) | genannt (Interactions, „Ereignisse (klein)“) |
-| Fracht und Nachfrage | hart | ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)`; Formel `nachfrage_faktor` und deren Ablehnungsregeln | genannt, Status dort „nicht entworfen“ (Nachzug offen) |
-| Weltdaten | hart, nur Lesen | Häfen und Kennungen für die Hafenwahl (Regel 4); Prüfung „mindestens ein Hafen“ | nicht genannt (Nachzug offen); fehlt auch in der Index-Spalte „Depends On“ |
-| Prognose | Wert | `horizont_s` für die Ladeprüfung `vorlauf_s > horizont_s` (Regel 6) | nicht genannt; Prognose braucht keine Schnittstelle |
+| Fracht und Nachfrage | hart | ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)`; Formel `nachfrage_faktor` und deren Ablehnungsregeln | genannt, Status Designed (Nachzug 2026-11-16) |
+| Weltdaten | hart, nur Lesen | Häfen und Kennungen für die Hafenwahl (Regel 4); Prüfung „mindestens ein Hafen“ | genannt (Dependencies, Nachzug 2026-11-16); im Index unter „Depends On“ |
+| Prognose | Wert | `horizont_s` für die Ladeprüfung `vorlauf_s > horizont_s` (Regel 6) | genannt bei `horizont_s` (Nachzug 2026-11-16); keine Schnittstelle |
 
 **Von Ereignisse (klein) hängen ab**
 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
-| Spielstand | hart | Abschnitt `ereignisse` mit Version 1 (Regel 12) | genannt (`spielstand.md` Zeile 290, „falls sie Zustand halten“) |
+| Spielstand | hart | Abschnitt `ereignisse` mit Version 1 (Regel 12) | genannt (`spielstand.md`, eigene Zeile, Nachzug 2026-11-16) |
 | Prognose | indirekt | Zustand `ereignisse` läuft im Fork mit; angekündigte Ereignisse sind darum in jeder Prognose enthalten | keine Schnittstelle nötig |
 | Nachweis | indirekt | Kontrollverläufe sehen dieselben Ereignisse (Regel 10) | keine Schnittstelle nötig |
 | Zeitraffer, Rückkehr, Logbuch | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`), Lesesicht Regel 13 | nicht entworfen |
-| Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 13 | nicht entworfen |
-| KI-Reederei | weich, nur Lesen | Lesesicht Regel 13; darf auf Ankündigungen reagieren wie der Spieler | in Arbeit (parallele Session) |
+| Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 13 | Designed |
+| KI-Reederei | indirekt | verschobene Fracht wirkt über `offen(z)` auf die Linienwahl; liest weder Lesesicht noch Ankündigungen (Regel 13) | genannt (`ki-reederei.md` Dependencies, „indirekt“); Designed |
 
 Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis auf Spielstand, der jeden Zustand sichert. Die übrigen Kanten sind weich und nur lesend.
 
@@ -283,8 +284,8 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | Ort | Inhalt | Regel |
 | ---- | ---- | ---- |
 | Karte | Winkel am Hafennamen, mit Grundstrich, wenn aktiv (Visual/Audio) | ohne Zahl, ohne Anlassname, ohne Antippen sichtbar |
-| Hafen-Panel | Ereigniszeile über den übrigen Hafendaten: Winkel, Anlassname, „mehr Fracht“ bzw. „weniger Fracht“; „beginnt in 30 h (Di 14:00) · 2 Tage“ bzw. „endet in 20 h (Mi 10:00)“; „Nachfrage +60 %“ bzw. „Nachfrage −45 %“ | Prozent = `(faktor_pm − 1000) / 10`, auf ganze Prozent gerundet mit `rund_div`; bis 72 h in Stunden, darüber in Tagen; Weltzeit wie im übrigen Spiel |
-| Logbuch | drei Eintragsarten mit Winkel-Glyphe und Weltzeit: „Angekündigt: Hafenmesse in Hamburg, mehr Fracht ab Di 14:00 für 2 Tage“, „Begonnen: …, mehr Fracht bis Do 14:00“, „Beendet: …, Fracht wieder normal“; bei einer Flaute zusätzlich „wirkt bis zu 18 h nach“ | Quelle ist der Ereignisstrom; das Rückkehr-Logbuch zeigt Ereignisse aus der Lesesicht (Regel 13) |
+| Hafen-Panel | Ereigniszeile über den übrigen Hafendaten: Winkel, Anlassname, „mehr Fracht“ bzw. „weniger Fracht“; „beginnt in 30 h (Di 14:00) · 2 Tage“ bzw. „endet in 20 h (Mi 10:00)“; „Nachfrage +60 %“ bzw. „Nachfrage −45 %“ | Prozent = `(faktor_pm − 1000) / 10`, auf ganze Prozent gerundet mit `rund_div`; „beginnt in“ und „endet in“ bis 72 h in ganzen Stunden („30 h“), darüber in Tagen und Stunden; die Dauer immer in Tagen und Stunden („2 Tage“, „1 Tag 18 h“), was die 6-h-Stufen von `d_schritt` genau zeigt; Weltzeit wie im übrigen Spiel |
+| Logbuch | drei Eintragsarten mit Winkel-Glyphe und Weltzeit: „Angekündigt: Hafenmesse in Hamburg, mehr Fracht ab Di 14:00 für 2 Tage“, „Begonnen: …, mehr Fracht bis Do 14:00“, „Beendet: …, Fracht wieder normal“; bei einer Flaute zusätzlich „wirkt einige Stunden nach“, weil die Nachwirkung von der Hafengröße abhängt (bis etwa 18 h nur bei kleinen Häfen) | Quelle ist der Ereignisstrom; das Rückkehr-Logbuch zeigt Ereignisse aus der Lesesicht (Regel 13) |
 | Zeitraffer | Klammer im Logstreifen (Visual/Audio) | keine Ankündigungen |
 
 - **Vorleser:** Der Winkel wird gesprochen, nicht nur gezeigt: „Hafenmesse, mehr Fracht, beginnt in 30 Stunden“. Das Zeichen allein trägt für Vorleser keine Bedeutung.
@@ -298,11 +299,11 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | Stelle in diesem GDD | Bezug | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 2, 3, 11, 12, 14; Formulas | `design/gdd/simulationskern.md` Regeln 5, 7, 8, 9, 16, 20, 24, 25, 26; `zufall_wert`, `zufall_bereich`, `rund_div`, `ab_div` | Stammobjekt, Phasen, Zufall, Determinismus, Zustand, Ereignisstrom, Fork, Nachholen | vorhanden |
-| Regeln 7, 8; Formulas `ereignis_wirkung`; Edge Cases | `design/gdd/fracht-und-nachfrage.md` Regel 6, Formeln `nachfrage_faktor` und `abstand_s`, `deckel_teu`, `T_min_s`, Edge Cases Faktoren, AC-21 bis AC-24, Fixture `FN-Welt12`, `ZW-Stub` | Schnittstelle und Wirkung des Faktors | vorhanden; Status „nicht entworfen“ dort ist Nachzug |
+| Regeln 7, 8; Formulas `ereignis_wirkung`; Edge Cases | `design/gdd/fracht-und-nachfrage.md` Regel 6, Formeln `nachfrage_faktor` und `abstand_s`, `deckel_teu`, `T_min_s`, Edge Cases Faktoren, AC-21 bis AC-24, Fixture `FN-Welt12`, `ZW-Stub` | Schnittstelle und Wirkung des Faktors | vorhanden; Status dort Designed |
 | Regeln 4, 6; Overview | `design/gdd/prognose.md` Regeln 4 und 6, `horizont_s` | Prognose-Seed, Horizont 48 h | vorhanden |
 | Regel 10; Edge Cases | `design/gdd/nachweis.md` Regeln 5 und 11; Simulationskern Regel 17 | Kontrollverlauf, Rest „Zusammenspiel/Markt“ | vorhanden |
-| Regel 4; Formulas Prüfung beim Laden | `design/gdd/weltdaten.md` Regeln 4, 5, 13 | Hafen-Kennungen, Reihenfolge, Meldung eines Datenfehlers | vorhanden; Ereignisse dort nicht genannt (Nachzug) |
-| Regel 12; Edge Cases | `design/gdd/spielstand.md` Zeile 290 | eigener Abschnitt `ereignisse` | vorhanden |
+| Regel 4; Formulas Prüfung beim Laden | `design/gdd/weltdaten.md` Regeln 4, 5, 13 | Hafen-Kennungen, Reihenfolge, Meldung eines Datenfehlers | vorhanden; Ereignisse dort genannt |
+| Regel 12; Edge Cases | `design/gdd/spielstand.md` Dependencies, Zeile Ereignisse (klein) | eigener Abschnitt `ereignisse`, Version 1 | vorhanden |
 | Interactions | `design/gdd/brennpunkte-und-massnahmen.md` | Ereignis ist kein Brennpunkt | vorhanden, kein Nachzug |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Palette, Prinzip 3, „Ecke heißt Aussage“, Farbfehlsicht | vorhanden |
 | Overview | `design/gdd/game-concept.md` MVP-Punkt 12, Risiko „nicht mehr wirklich viel Neues“ | Zweck des Systems | vorhanden |
@@ -319,7 +320,6 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 - **`FN-Double`** ersetzt in Logic-ACs Fracht und Nachfrage. Er protokolliert jeden Aufruf `nachfrage_faktor(hafen, faktor_pm, dauer_s)` mit Sekunde und Phase und nimmt jeden Aufruf an, sofern ein AC keine Ablehnung vorgibt.
 - **Test-Seams**, die die Implementierung bereitstellen muss: `ereignisse_setzen(k, naechste_planung, liste, F)` nur für Tests; Lesezugriff auf k, den Fehlerzähler F dieses Systems und den Terminkalender; ein Schalter, der nur im Test-Fork `ereignis_planen` abschaltet (AC-26); eine einstellbare Höchstzahl an Ereignissen je Sekunde im Kern (AC-30).
 - **Zeiten und Größen:** S = 1 794 090 000 liegt auf 00:00 Weltzeit. W ist die `quelle` des Weltplans, P die Zustandsprüfsumme. Zustände werden am Ende der genannten Sekunde gelesen. „Gesperrt“ heißt: Der Hafen hat ein angekündigtes oder aktives Ereignis. „Datenfehler“ heißt: Der Lader meldet den ersten Verstoß mit Prüfnummer, der Kern lädt nicht, es entsteht keine Welt, und kein Wert wird korrigiert.
-- **Vorläufig** markiert die Abhängigkeit von der KI-Reederei, die noch nicht entworfen ist.
 - **Testorte:** Logic in `tests/unit/ereignisse/`, Integration in `tests/integration/ereignisse/`.
 - **`ereignis_wirkung` bekommt bewusst kein AC.** Die Formel ist eine Entwurfsrechnung und läuft nicht zur Laufzeit; die TEU entstehen stochastisch in Fracht und Nachfrage, gedämpft durch `deckel_teu` und `T_min_s`. Ein AC dazu würde Fracht testen. Die Wirkung des Faktors sichern Fracht AC-21 bis AC-24 und hier AC-29; die Plausibilität gehört in den Playtest bei Prüfpunkt A.
 
@@ -362,13 +362,13 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 - **AC-12** (Logic, Regel 4, Edge Case „Ende und Planung in derselben Sekunde“) **GIVEN** Hafen 1 Aktiv mit `ereignis_ende` bei S, die Häfen 2, 3 und 5 bis 12 gesperrt, nur Hafen 4 frei, **WHEN** in S geplant wird, **THEN** liegt das neue Ereignis für jedes w_h an Hafen 4, am Ende von S ist das Ereignis an Hafen 1 Beendet, und bei der nächsten Planung ist Hafen 1 der einzige freie Hafen und wird gewählt.
 - **AC-13** (Logic, Regel 5) **GIVEN** `EV-R0` und die Rückfallwerte des `ZW-Stub`, **WHEN** 2000 Planungen laufen und vor jeder Planung alle Häfen frei sind, **THEN** hat jedes Ereignis einen Anlass mit Gewicht > 0; ein Schub hat einen Faktor von 1001 bis 3000, eine Flaute von 250 bis 999; (faktor − f_min) mod 50 = 0 und (dauer − d_min) mod 21 600 = 0; Faktor und Dauer liegen im Bereich ihres Anlasses.
 - **AC-14** (Logic, Regel 7) **GIVEN** den Zustand nach AC-10, **WHEN** S + 176 400 erreicht ist, **THEN** ist (W, 5) Aktiv, `FN-Double` hat in Phase 4 genau einen Aufruf `nachfrage_faktor(9, 550, 172800)` protokolliert, `ereignis_ende` (W, 5) ist für S + 349 200 geplant, und F bleibt unverändert.
-- **AC-15** (Logic, Regel 7, Edge Case „Fracht lehnt ab“) **GIVEN** AC-14, aber `FN-Double` lehnt ab, **WHEN** S + 176 400 läuft, **THEN** ist (W, 5) am Ende der Sekunde Beendet, F ist um 1 gestiegen, für (W, 5) ist kein `ereignis_ende` geplant, es folgt kein weiterer Aufruf bei `FN-Double`, und Hafen 9 ist bei der nächsten Planung frei.
+- **AC-15** (Logic, Regel 7, Edge Case „Fracht lehnt ab“) **GIVEN** AC-14, aber `FN-Double` lehnt ab, **WHEN** S + 176 400 läuft, **THEN** ist (W, 5) am Ende der Sekunde Beendet mit Dauer 0 und Ende S + 176 400, F ist um 1 gestiegen, für (W, 5) ist kein `ereignis_ende` geplant, es folgt kein weiterer Aufruf bei `FN-Double`, und Hafen 9 ist bei der nächsten Planung frei. (W, 5) steht bis S + 435 599 in der Lesesicht und ist nach der ersten Planung ab S + 435 600 aus dem Zustand entfernt.
 - **AC-16** (Logic, Regel 8, Edge Case `nachlauf_s` 0) **GIVEN** AC-14 und Planungen alle 86 400 s, **WHEN** S + 349 200 läuft, **THEN** ist (W, 5) Beendet, Hafen 9 ist frei, und `FN-Double` protokolliert in dieser Sekunde keinen Aufruf. (W, 5) steht am Ende von S + 608 399 in der Lesesicht und ab S + 608 400 nicht mehr. Im Zustand steht es bis zur ersten Planung mit jetzt ≥ S + 608 400 und ist nach dieser Planung entfernt. Mit `nachlauf_s` 0 ist (W, 5) ab S + 349 200 nicht mehr in der Lesesicht, wird bei der nächsten Planung entfernt, und `ereignis_ende` steht weiter im Ereignisstrom.
 - **AC-17** (Integration, Regel 10) **GIVEN** zwei Läufe mit demselben Seed, `FN-Welt12`, `EV-R0` und echter Fracht und Nachfrage über 14 Tage (1 209 600 s); Lauf A ohne Kommandos, Lauf B mit drei eröffneten Linien, Schiffskäufen und aktiver KI-Reederei; in keinem Lauf wird die Höchstzahl je Sekunde erreicht, **WHEN** beide Läufe enden, **THEN** ist der Abschnitt `ereignisse` in beiden bytegleich, die Folge (Sekunde, Art, Kennung) der drei Ereignisarten im Ereignisstrom ist gleich, und P unterscheidet sich zwischen A und B.
 - **AC-18** (Integration, Regel 11) **GIVEN** denselben Seed und dieselben Kommandos, **WHEN** ein Lauf über 14 Tage zweimal im selben Prozess und einmal in einem frischen Prozess läuft, **THEN** sind P und der Abschnitt `ereignisse` in allen drei Läufen gleich.
 - **AC-19** (Logic, Regel 12) **GIVEN** den Zustand nach AC-10, **WHEN** der Abschnitt `ereignisse` serialisiert wird, **THEN** enthält er Version 1, `quelle` W, k 6, die nächste Planung S + 103 550, die 4 Ereignisse nach Kennung aufsteigend mit Kennung, Hafen, Anlass, Faktor, Beginn, Dauer und Zustand, und F.
 - **AC-20** (Logic, Regel 13) **GIVEN** den Zustand nach AC-10, **WHEN** die Lesesicht gelesen wird, **THEN** zeigt (W, 5) Hafen 9, den Sprachschlüssel von `hafenstreik`, Richtung Flaute mit `ereignis.richtung.flaute`, Faktor 550, Beginn S + 176 400, Ende S + 349 200 und Zustand Angekündigt. Je Hafen zeigen 1, 2, 3 und 9 ihr Ereignis, alle anderen einen leeren Wert. Ein Prognose-Fork, der in S nach der Planung startet, liefert dieselbe Lesesicht.
-- **AC-21** (Logic, Regel 14) **GIVEN** AC-10, **WHEN** die Zeit bis S + 349 200 läuft, **THEN** enthält der Ereignisstrom in dieser Reihenfolge `ereignis_planen` in S (k 5), `ereignis_planen` in S + 103 550 (k 6), `ereignis_beginn` (W, 5) in S + 176 400 und `ereignis_ende` (W, 5) in S + 349 200; dazwischen dürfen Beginne weiterer Planungen stehen.
+- **AC-21** (Logic, Regel 14) **GIVEN** AC-10, **WHEN** die Zeit bis S + 349 200 läuft, **THEN** enthält der Ereignisstrom diese vier Einträge als Teilfolge in dieser Reihenfolge: `ereignis_planen` in S (k 5), `ereignis_planen` in S + 103 550 (k 6), `ereignis_beginn` (W, 5) in S + 176 400 und `ereignis_ende` (W, 5) in S + 349 200. Andere Einträge dürfen dazwischen stehen, etwa die Planung k 7 (spätestens S + 233 150), `ereignis_beginn` (W, 6) in S + 279 950 oder Beginn und Ende an den Häfen 1 bis 3. Für (W, 5) stehen genau ein `ereignis_beginn` und genau ein `ereignis_ende` im Strom.
 
 **Ladeprüfungen**
 
@@ -387,6 +387,8 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | 2 | ernte mit f_max 3001 (Schritt 1) | Fehler |
 | 3 | hafenstreik mit f_schritt 30 (200 mod 30 ≠ 0) | Fehler |
 | 3 | f_schritt 0 oder d_schritt 0 | Fehler |
+| 3 | f_schritt 501 oder d_schritt 3 599 bzw. 86 401 | Fehler |
+| 3 | ernte mit f_schritt 400 (Spanne 400), hafenstreik mit d_schritt 43 200 (Spanne 129 600) | angenommen |
 | 3 | hafenstreik mit d_schritt 50 000 | Fehler |
 | 3 | d_min 64 800 (d_schritt 21 600) | Fehler |
 | 3 | d_max 626 400 | Fehler |
@@ -404,7 +406,7 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 
 **Integration**
 
-- **AC-25** (Integration, Regel 10, Nachweis; vorläufig: KI-Reederei) **GIVEN** einen Hauptverlauf über 7 Tage mit Seed, `FN-Welt12`, `EV-R0`, einem Spielereingriff X an Tag 3 und aktiver KI-Reederei, dazu einen Kontrollverlauf vom Zwischenstand vor X mit dem Seed des Hauptverlaufs ohne X; mindestens ein KI-Kommando unterscheidet sich zwischen den Verläufen, und die Höchstzahl je Sekunde wird nie erreicht, **WHEN** beide Verläufe bis Tag 7 rechnen, **THEN** hat jedes Ereignis, das im Fenster angekündigt, aktiv oder beendet ist, in beiden Verläufen dieselbe Kennung, denselben Hafen, Anlass, Faktor, Beginn und dieselbe Dauer, und der Abschnitt `ereignisse` ist am Ende bytegleich.
+- **AC-25** (Integration, Regel 10, Nachweis) **GIVEN** einen Hauptverlauf über 7 Tage mit Seed, `FN-Welt12`, `EV-R0`, einem Spielereingriff X an Tag 3 und aktiver KI-Reederei, dazu einen Kontrollverlauf vom Zwischenstand vor X mit dem Seed des Hauptverlaufs ohne X; mindestens ein KI-Kommando unterscheidet sich zwischen den Verläufen, und die Höchstzahl je Sekunde wird nie erreicht, **WHEN** beide Verläufe bis Tag 7 rechnen, **THEN** hat jedes Ereignis, das im Fenster angekündigt, aktiv oder beendet ist, in beiden Verläufen dieselbe Kennung, denselben Hafen, Anlass, Faktor, Beginn und dieselbe Dauer, und der Abschnitt `ereignisse` ist am Ende bytegleich.
 - **AC-26** (Integration, Regel 6, Edge Case „Prognose in der Planungssekunde“) **GIVEN** einen Hauptverlauf mit `ereignis_planen` für Sekunde Sp und eine Prognose, die in Sp vor Phase 3 startet, **WHEN** die Prognose bis zum letzten Messpunkt Sp + 172 800 rechnet, **THEN** gilt: (a) Jedes im Fork entstandene Ereignis, auch (W, k) mit Prognose-Seed, beginnt bei Sp + 176 400 oder später. (b) Jedes Ereignis im Fork mit Beginn ≤ Sp + 172 800 stand schon zu Beginn von Sp im Hauptzustand, mit gleichem Tupel. (c) Alle Messpunkte sind gleich denen eines zweiten Forks mit abgeschaltetem `ereignis_planen`.
 - **AC-27** (Integration, Edge Case „Nachholen“) **GIVEN** einen Zwischenstand Z ohne Spielerkommandos, **WHEN** Lauf A von Z 14 Tage live Sekunde für Sekunde rechnet und Lauf B dieselben 14 Tage in einem Aufruf nachholt, **THEN** sind P, der Abschnitt `ereignisse` und die Folge der drei Ereignisarten im Ereignisstrom gleich, und die Lesesicht enthält nach dem Nachholen nur angekündigte oder aktive Ereignisse und beendete mit Ende + 259 200 > jetzt.
 - **AC-28** (Integration, Regel 12, Edge Case „Spielstand laden“) **GIVEN** den Verlauf aus AC-10, gespeichert in S + 200 000, mit (W, 5) Aktiv und (W, 6) Angekündigt, **WHEN** der Spielstand in eine frische Instanz geladen wird und bis S + 1 209 600 weiterrechnet, **THEN** sind k, die Liste, F und die nächste Planung gleich wie vor dem Speichern, der Terminkalender enthält `ereignis_ende` (W, 5) bei S + 349 200 und `ereignis_beginn` (W, 6) bei S + 279 950, und P am Ende ist gleich dem P eines ununterbrochenen Laufs.
@@ -412,11 +414,12 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 
 **Weitere Edge Cases und Kosten**
 
-- **AC-30** (Logic, Edge Case „Höchstzahl je Sekunde“) **GIVEN** AC-10, eine Höchstzahl von 1 Ereignis je Sekunde (Test-Seam) und ein anderes Kern-Ereignis mit kleinerem Schlüssel bei S + 176 400, **WHEN** die Zeit läuft, **THEN** läuft `ereignis_beginn` (W, 5) in S + 176 401, der Beginn im Zustand ist S + 176 401, `FN-Double` protokolliert `(9, 550, 172800)` in S + 176 401, `ereignis_ende` ist für S + 349 201 geplant, und der Fehlerzähler des Kerns ist gestiegen.
+- **AC-30** (Logic, Edge Case „Höchstzahl je Sekunde“) **GIVEN** AC-10, eine Höchstzahl von 1 Ereignis je Sekunde (Test-Seam) und ein anderes Kern-Ereignis mit kleinerem Schlüssel bei S + 176 400, **WHEN** die Zeit läuft, **THEN** läuft `ereignis_beginn` (W, 5) in S + 176 401, der Beginn im Zustand ist S + 176 401, `FN-Double` protokolliert `(9, 550, 172800)` in S + 176 401, `ereignis_ende` ist für S + 349 201 geplant, und der Fehlerzähler des Kerns ist gestiegen. Läuft stattdessen `ereignis_planen` k 5 durch die Höchstzahl erst in S + 1, liegen die nächste Planung bei S + 103 551 und der Beginn von (W, 5) bei S + 176 401.
 - **AC-31** (Logic, Edge Case „Planung mit k = 2^29 − 1“) **GIVEN** k = 536 870 911 und einen freien Hafen, **WHEN** diese Planung läuft, **THEN** nutzt sie die Indizes 4 294 967 288 bis 4 294 967 292, legt ihr Ereignis normal an, plant kein weiteres `ereignis_planen`, k bleibt 536 870 911, und F ist um genau 1 gestiegen.
 - **AC-32** (Integration, Edge Cases „andere Regeldaten“ und „Anlass fehlt“) **GIVEN** einen Spielstand mit (W, 5) angekündigt (hafenstreik, 550, 172 800) und der nächsten Planung bei S + 103 550, geladen mit Regeldaten ohne `hafenstreik` und mit `takt_s` 43 200, **WHEN** die Zeit läuft und w_t dieser Planung 3 000 000 000 ist, **THEN** nennt die Lesesicht für (W, 5) den Sprachschlüssel `ereignis.richtung.flaute`, der Beginn ruft `nachfrage_faktor(9, 550, 172800)`, die Planung läuft bei S + 103 550, und die folgende liegt bei S + 155 325 (a_lo 21 600, n 43 201, Zug 30 175).
 - **AC-33** (Integration, Edge Case „Hafen unbekannt“) **GIVEN** einen Spielstand mit einem angekündigten Ereignis an Hafen 12, geladen mit Weltdaten ohne Hafen 12, sonst kein Hafen gesperrt, **WHEN** die nächste Planung und danach der Beginn des Ereignisses laufen, **THEN** ist bei der Planung n_f = 11, und beim Beginn lehnt die echte Fracht ab: Das Ereignis wird Beendet, F steigt um 1, und kein `ereignis_ende` ist geplant.
 - **AC-34** (Logic, Kosten) **GIVEN** `EV-R0` und einen `ZW-Stub`, der für jeden Abstandsindex 8k + 4 den Wert 0 liefert (immer 43 200 s), **WHEN** 14 Tage ab S laufen (bis S + 1 209 599), **THEN** gibt es genau 28 `ereignis_planen` bei S + 43 200 · j für j = 0 bis 27, am Ende ist k = 28, jeder Spieltag enthält genau 2 Planungen, und es gibt höchstens 28 `ereignis_beginn` und 28 `ereignis_ende`, zusammen höchstens 84 Kern-Ereignisse dieses Systems. Dieses AC misst keine Zeit.
+- **AC-35** (UI, UI Requirements, Visual/Audio) **GIVEN** den Zustand nach AC-10 in S + 72 000 mit Wochentag und Uhrzeit der Weltzeit, **WHEN** Hafen-Panel von Singapur, Logbuch, Vorleser und Zeitraffer gezeigt werden, **THEN** zeigt das Panel Winkel nach unten ohne Grundstrich, Anlassname Hafenstreik, „weniger Fracht“, „beginnt in 29 h (Wochentag und Uhrzeit von S + 176 400) · 2 Tage“ und „Nachfrage −45 %“; das Logbuch hat genau einen Eintrag „Angekündigt“ mit Winkel-Glyphe; der Vorleser spricht Anlass, Richtung und „beginnt in 29 Stunden“; der Zeitraffer zeigt keine Klammer für (W, 5); es spielt kein Ton. Mit Dauer 237 600 s zeigt das Panel „2 Tage 18 h“, mit Faktor 1600 „Nachfrage +60 %“. Nachweis: je ein Screenshot in `production/qa/evidence/`.
 
 ## Open Questions
 
@@ -428,5 +431,5 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | 4 | Eine Flaute wirkt bei kleinen Häfen bis zu 18 h nach. Abhilfe ginge nur über eine Neuplanung in Fracht und Nachfrage beim Faktorwechsel | Nutzer | Prüfpunkt A |
 | 5 | Testvektor für `zufall_wert` mit den Indizes 8k + i (AC-7) und Belege zur Verteilung | Spike des Simulationskerns | vor dem ersten Code |
 | 6 | Statische Prüfung gegen Fließkomma (`float`, Dezimal-Literale, `randf`, `randi`) als CI-Lint in `tools/ci/`, weil Unit-Tests keine Dateien lesen | `lead-programmer`, `devops-engineer` | vor dem ersten Code |
-| 7 | Reagiert die KI-Reederei auf Ankündigungen, und wie stark? | GDD KI-Reederei | mit dessen Entwurf |
+| 7 | ~~Reagiert die KI-Reederei auf Ankündigungen?~~ Beantwortet 2026-11-16 (Review): nein, sie liest die Lesesicht nicht (Regel 13) | — | erledigt |
 | 8 | Breite der Zeitraffer-Klammer gegen Logstreifen von 56 dp und Lochung | GDD Zeitraffer, Rückkehr, Logbuch | mit dessen Entwurf |

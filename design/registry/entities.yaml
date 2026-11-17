@@ -592,6 +592,35 @@ formulas:
     notes: "Auswertungsformel, nie im Spiel angezeigt. bewertet_n = 0 heißt keine Daten. Kaum Wirkung ist eigene Richtung. Schwelle für Abbruchkriterium 2 legt technical-director fest."
     added: 2026-11-16
     revised: ""
+  - name: massstab_ue
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    variables:
+      - B
+      - H
+      - rand_seite
+      - safe_o
+      - leiste_h
+      - safe_u
+    output_range: [0.5, 1.5]
+    expression: "min((B - 2*rand_seite)/390, (H - safe_o - leiste_h - safe_u)/844)"
+    notes: "Übersichtsmaßstab der Welt im Referenzraum 390 x 844 dp; 0,819 bei 390 x 844 mit Safe Area 47/34. Nur Positionen skalieren."
+    added: 2026-11-16
+    revised: ""
+  - name: stauchung_x
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    variables:
+      - B
+    output_range: [0.8, 0.95]
+    expression: "(B - 56)/B"
+    notes: "Waagrechte Stauchung der Karte im Lauf für den 56-dp-Streifen von System 16; 0,856 bei 390 dp."
+    added: 2026-11-16
+    revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
 # Named numerical values referenced across multiple systems.
@@ -795,6 +824,7 @@ constants:
     source: design/gdd/fracht-und-nachfrage.md
     referenced_by:
       - design/gdd/fracht-und-nachfrage.md
+      - design/gdd/karte-und-netzdarstellung.md
     value: 120
     unit: TEU je Frachtpunkt (Stellschraube der Karte, gleich kapazitaet des kuestenfrachter)
     added: 2026-11-11
@@ -855,6 +885,7 @@ constants:
     referenced_by:
       - design/gdd/engpass-und-grundsaetze.md
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/karte-und-netzdarstellung.md
     value: 3
     unit: gemeldete Engpässe je Besitzer (Art Bible Abschnitt 2)
     added: 2026-11-13
@@ -935,6 +966,7 @@ constants:
     source: design/gdd/brennpunkte-und-massnahmen.md
     referenced_by:
       - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/karte-und-netzdarstellung.md
     value: 3
     unit: gemeldete Brennpunkte je Besitzer (Spanne 1 bis engpass_max; Art Bible Abschnitt 2)
     added: 2026-11-13
@@ -1193,5 +1225,69 @@ constants:
       - design/gdd/game-concept.md
     value: 14
     unit: Tage Echtzeit-Test (data file, 2 bis 60; Abbruchkriterium 4)
+    added: 2026-11-16
+    revised: ""
+  - name: leiste_h
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 72
+    unit: dp Höhe der Leiste von System 17 plus Safe Area (Freihaltezone der Karte; data file, 56 bis 96)
+    added: 2026-11-16
+    revised: ""
+  - name: rand_seite
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 20
+    unit: dp gesperrter Rand links und rechts ohne Kartengeste (data file, 12 bis 32)
+    added: 2026-11-16
+    revised: ""
+  - name: rand_oben
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 24
+    unit: dp gesperrter Rand unter der Safe Area oben ohne Kartengeste (data file, 16 bis 40)
+    added: 2026-11-16
+    revised: ""
+  - name: r_hafen
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 22
+    unit: dp Trefferradius Hafen und Marke, 44 dp Ziel (data file, 18 bis 28)
+    added: 2026-11-16
+    revised: ""
+  - name: r_linie
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 22
+    unit: dp Trefferabstand zu einer Linie (data file, 14 bis 28)
+    added: 2026-11-16
+    revised: ""
+  - name: bahnenband
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/engpass-und-grundsaetze.md
+    value: 14
+    unit: dp reserviertes Band für vier Prognose- und Nachweis-Bahnen je Route (data file, 14 bis 20)
+    added: 2026-11-16
+    revised: ""
+  - name: welle_fps
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 10
+    unit: Bilder je Sekunde für die Heckwelle eigener Rümpfe (data file, 4 bis 15; Gerätetest entscheidet)
     added: 2026-11-16
     revised: ""

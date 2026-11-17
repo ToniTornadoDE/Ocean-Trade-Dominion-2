@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -282,7 +282,7 @@ Keine eigene Formel, nur Festlegungen:
 | ---- | ---- | ---- | ---- |
 | Prognose | hart | angebotene Maßnahmen des geöffneten Brennpunkts als fertige Kommandos; rechnet je Maßnahme im Fork | nicht entworfen |
 | Nachweis | hart | Definition „Maßnahme“: jede mit eigener Eingriffs-ID; Kommando und ID je Maßnahme | nicht entworfen |
-| Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | nicht entworfen |
+| Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | Designed |
 | Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | nicht entworfen |
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
 | KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Designed (`design/gdd/ki-reederei.md`) |
@@ -359,7 +359,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 | Ort | Form |
 | ---- | ---- |
 | Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus, eigene Bahn 3 dp neben der Ziel-Route, Stärke 2, 3 oder 4 dp je Stufe, mindestens 2 × längster Rumpf lang |
-| Karte, `grundsatz_setzen` | Strichelung auf den Katalog-Linien am Brennpunkt-Hafen, Abschnitt bis zum nächsten Hafen (vorläufig, Ergänzung der Art Bible nötig) |
+| Karte, `grundsatz_setzen` | offener Messing-Bogen um den Brennpunkt-Hafen nach Prognose; gezeichnet von Karte und Netzdarstellung (2026-11-16) |
 | Sheet | Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente |
 | Gesperrt | Eintrag in Knochen-Zwei, ohne Strichmuster, mit Verweis „Schiff kaufen“ |
 | „Ohne eigenen Nachweis“ | Hinweiszeile über dem Knopf in Knochen-Zwei, ohne Icon in Signalfarbe |

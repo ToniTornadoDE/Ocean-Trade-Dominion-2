@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -705,7 +705,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | ---- | ---- | ---- |
 | Kai-Zahl, Reihenfolge, Position in der Warteschlange | Engpass und Grundsätze | Beantwortet: Engpass und Grundsätze Regeln 1 bis 8 |
 | Kosten der Klassen, Ausgleich der 3,7-fachen Leistung | Wirtschaft und Abrechnung | Beim GDD Wirtschaft und Abrechnung |
-| Zoom, Kartenmaßstab, Kollisionskriterium und Hysterese der Dichte-Stufen | Karte und Netzdarstellung | Beim GDD Karte und Netzdarstellung |
+| Zoom, Kartenmaßstab, Kollisionskriterium und Hysterese der Dichte-Stufen | Karte und Netzdarstellung | Beantwortet 2026-11-16: Karte und Netzdarstellung, Regeln 4, 5, 11 und Formel `dichte_stufe` |
 | `ereignisse_pro_tag`, `anteil_schiffe_pm`, Render-Budget messen; Schwellen in AC-61 und AC-62 sind Vorschläge | Spike oder Prüfpunkt A | Vor der Produktion |
 | Beleg für 100 ms, 200 ms und „Rümpfe springen nie“ braucht eine Aufnahme mit Frame-Zeiten | UX-Spezifikation, QA | Vor der Produktion |
 | Töne für Spielerbefehle | `audio-director` | Bei Audio |

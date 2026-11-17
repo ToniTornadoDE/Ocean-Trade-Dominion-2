@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Re-Reviews eingearbeitet; Nachtrag T_min_s 1800 und Player Fantasy)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-12
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -259,7 +259,7 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Designed |
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Designed (`design/gdd/ereignisse.md`) |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | Designed (`design/gdd/ki-reederei.md`) |
-| Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | nicht entworfen |
+| Karte und Netzdarstellung, UI | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | Designed |
 | Brennpunkte und Maßnahmen | hart, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel (Frachtberg, leere Linie) | `design/gdd/brennpunkte-und-massnahmen.md` (Nachzug 2026-11-13) |
 | Prognose, Nachweis | hart | Zustand `fracht` muss im Fork mitlaufen | nicht entworfen |
 
