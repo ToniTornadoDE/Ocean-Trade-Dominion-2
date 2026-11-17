@@ -98,7 +98,7 @@ Journal-Einträge schreibt Spielstand in jedem Zustand außer Laden gescheitert 
 | Fachsysteme (Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, später alle weiteren) | ihren Abschnitt als Wertbaum beim Laden | ihren Abschnitt als Wertbaum mit Version, ihre Migrationen; über den Kern |
 | Weltdaten | nichts | Ergebnis der Regeldaten-Prüfung vor dem Laden; bei beschädigten Spieldaten bleibt der Export erreichbar |
 | Einstieg | Ladezustand, Meldungen, Tab oder App | Wahl „neue Welt“, Import-Auftrag, Antwort auf die Uhr-Rückfrage |
-| Test-Messung | Abschnitt `messung` beim Laden | Abschnitt `messung` zum Sichern |
+| Test-Messung | Abschnitt `messung` beim Laden; Ereignisse „neue Welt bereit“ (Bereit nach bestätigter neuer Welt) und „Import geladen“ als Besuchsbeginn (Test-Messung Regel 3) | Abschnitt `messung` zum Sichern |
 | Push (Alpha) | offen | offen |
 
 ## Formulas

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung; Review-Blocker behoben)
+> **Last Updated**: 2026-11-17 (Empfehlungen des Re-Reviews: AC-46, Status Ereignisse)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
@@ -358,7 +358,7 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 | Brennpunkte und Maßnahmen | keine | Die KI nutzt diese Lesesicht nicht; sie liest Engpass und Grundsätze direkt | Approved |
 | Gemeinsame Welt (29) | hart | KI-Besitzer neben menschlichen Spielern | nicht entworfen |
 | Chronik (Alpha) | weich | benannte Rivalen, Käufe der KI | nicht entworfen |
-| Ereignisse (klein) | indirekt | verschobene Nachfrage wirkt über `offen(z)` auf die Linienwahl | in Arbeit |
+| Ereignisse (klein) | indirekt | verschobene Nachfrage wirkt über `offen(z)` auf die Linienwahl | Designed |
 
 **Nachzüge in freigegebenen GDDs** (alle am 2026-11-16 mit Freigabe des Nutzers umgesetzt)
 
@@ -533,7 +533,7 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 
 **Visual und UI**
 
-- **AC-46** (Visual) **GIVEN** den Web-Build mit dem Zustand nach AC-15 (KI-Linien [5, 6] und [5, 7]) und einer Linie von Besitzer 1, **WHEN** die Karte bei 390 × 844 gezeigt wird, **THEN** hat der Mittelpixel jeder KI-Linie `#9C9888` und die KI-Linie ist schmaler als die eigene (Maß: vorläufig, Open Question 6); die KI-Rümpfe haben die gedämpfte Knochenweiß-Stufe; an KI-Linien gibt es kein Zinnober, kein Messing und keine Nachweis-Kerbe. Nachweis: `production/qa/evidence/ki-reederei-fremd1-[datum].png` mit Freigabe der Lead-Rolle.
+- **AC-46** (Visual) **GIVEN** den Web-Build mit dem Zustand nach AC-15 (KI-Linien [5, 6] und [5, 7]) und einer Linie von Besitzer 1, **WHEN** die Karte bei 390 × 844 gezeigt wird, **THEN** hat der Mittelpixel jeder KI-Linie `#9C9888` und die KI-Linie ist 2 dp breit, die eigene Route 3 bis 5 dp (Karte und Netzdarstellung, Regel 8, Ebenen 3 und 4; Open Question 6); die KI-Rümpfe haben die gedämpfte Knochenweiß-Stufe; an KI-Linien gibt es kein Zinnober, kein Messing und keine Nachweis-Kerbe. Nachweis: `production/qa/evidence/ki-reederei-fremd1-[datum].png` mit Freigabe der Lead-Rolle.
 - **AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
 - **AC-48** (UI) **GIVEN** den Lauf AC-22 im Fall 7 200 000 (`region_erschliessen(4)`, `kredit_aufnehmen`, `linie_kaufen([5, 7], 0)`), **WHEN** das Logbuch geöffnet wird, **THEN** zeigt es genau zwei KI-Zeilen, „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“; für den Kredit gibt es keine Zeile. Nachweis: `production/qa/evidence/ki-reederei-logbuch-[datum].png`.
 

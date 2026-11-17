@@ -571,11 +571,11 @@ formulas:
     variables:
       - N
       - R
-    output_range: [0, 13]
+    output_range: [0, 59]
     expression: "Zahl der verschiedenen lokalen Testtage 2 bis N mit mindestens einem Besuchsbeginn, Builds in R"
     notes: "Auswertungsformel (Werkzeug tools/test-messung/), nie im Spiel gerechnet. Testtag 1 (Start) zählt nicht. Bereich 0 bis N-1, bei test_tage 14 also 0 bis 13. Abbruchkriterium 4: mindestens 10."
     added: 2026-11-16
-    revised: ""
+    revised: "2026-11-17"  # output_range war [0, 13] (nur für N = 14); Design-Review test-messung
   - name: trefferquote_pm
     status: active
     source: design/gdd/test-messung.md
@@ -602,13 +602,14 @@ formulas:
       - H
       - rand_seite
       - safe_o
+      - rand_oben
       - leiste_h
       - safe_u
     output_range: [0.5, 1.5]
-    expression: "min((B - 2*rand_seite)/390, (H - safe_o - leiste_h - safe_u)/844)"
-    notes: "Übersichtsmaßstab der Welt im Referenzraum 390 x 844 dp; 0,819 bei 390 x 844 mit Safe Area 47/34. Nur Positionen skalieren."
+    expression: "min((B - 2*rand_seite)/390, (H - safe_o - rand_oben - leiste_h - safe_u)/844)"
+    notes: "Übersichtsmaßstab der Welt im Referenzraum 390 x 844 dp; 0,790 bei 390 x 844 mit Safe Area 47/34. Nur Positionen skalieren. Alt 0,819 ohne rand_oben, geändert nach Design-Review 2026-11-17 (Kartenfläche ohne gesperrten oberen Rand)."
     added: 2026-11-16
-    revised: ""
+    revised: 2026-11-17
   - name: stauchung_x
     status: active
     source: design/gdd/karte-und-netzdarstellung.md

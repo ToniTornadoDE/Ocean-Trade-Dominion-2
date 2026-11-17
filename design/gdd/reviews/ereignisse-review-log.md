@@ -29,3 +29,25 @@ Reviewed-Content-Hash: design/gdd/ki-reederei.md 0a3ca714553287f77844844c8e883e4
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
 Reviewed-Content-Hash: design/art/art-bible.md e734cf3ce413dccc634b43ca0dfd2c76df0bce19
 Reviewed-Content-Hash: design/gdd/systems-index.md 867f1f929f40d9f7ac3cbe548d97910be0bd465d
+
+## Review — 2026-11-17 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 2
+Summary: Re-Review nach den Blocker-Fixes aus 60046a1. Beide Blocker sind behoben: Die KI-Reederei liest die Lesesicht nicht (Regel 13, Open Question 7 geschlossen), und AC-21 prüft eine Teilfolge. 7 von 8 früheren Empfehlungen sind erledigt, die geänderten ACs nachgerechnet, die Registry zeigt in 44 Zeilen keinen Konflikt.
+Prior verdict resolved: Yes
+Findings:
+- [RECOMMENDED] Dependencies (Gegenstück KI-Reederei): ki-reederei.md Z. 17 lässt die KI alle Lesesichten der Oberfläche lesen und nimmt die Ereignis-Lesesicht nicht aus; Z. 361 nennt Ereignisse noch „in Arbeit“.
+- [RECOMMENDED] Registry: `vorlauf_s` ohne `prognose.md` unter `referenced_by`, obwohl prognose.md Z. 386 den Wert nennt.
+- [NICE-TO-HAVE] Acceptance Criteria AC-35: Anzeige-Variante mit 237 600 s liegt über d_max von hafenstreik (216 000); als reine Anzeige kennzeichnen.
+Reviewed-Content-Hash: design/gdd/ereignisse.md 9af52346cb67e475ed607223cae474a7a7b4cadd
+Reviewed-Content-Hash: design/registry/entities.yaml 71dea262747f22171c8444e8c3b5300f85c36241
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md d1592a1b316f67804d10fc65fbec4176019b5024
+Reviewed-Content-Hash: design/gdd/prognose.md d22975ad03f5b2b59ebbc6cd3a670b0fa6035331
+Reviewed-Content-Hash: design/gdd/weltdaten.md a6486f1d682b6f26947fdce599bd2f645c66c54e
+Reviewed-Content-Hash: design/gdd/spielstand.md 9379823b77771da5d795d4a41a75dea35721ae0d
+Reviewed-Content-Hash: design/gdd/ki-reederei.md 8f608344e2a735d6a954a27e6f9a33c3654fa238
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 6a5a1f633ff90437425c7953416f924929c3a820
+Reviewed-Content-Hash: design/gdd/systems-index.md e01206c1ceda1a1448a785d37c1e75c2780ec7d8

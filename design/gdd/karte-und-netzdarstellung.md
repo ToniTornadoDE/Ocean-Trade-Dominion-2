@@ -2,7 +2,7 @@
 
 > **Status**: Designed
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-16
+> **Last Updated**: 2026-11-17 (Blocker aus dem Design-Review behoben)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -32,7 +32,7 @@ Der Spieler bedient die Karte mit einem Daumen: Er tippt einen Hafen, eine Linie
 
 **Ausschnitt** (Entscheidung des Nutzers: Übersicht und Nahsicht im MVP)
 
-3. **Referenzraum und Kartenfläche.** Weltdaten liegen im Referenzraum 390 × 844 dp. Die Kartenfläche ist der Bildschirm ohne Safe Area oben und ohne Freihaltezone unten (Regel 13).
+3. **Referenzraum und Kartenfläche.** Weltdaten liegen im Referenzraum 390 × 844 dp. Die Kartenfläche ist der Bildschirm ohne Safe Area oben, ohne die gesperrten Ränder `rand_oben` und `rand_seite` (Regel 14) und ohne Freihaltezone unten (Regel 13); sie deckt sich mit den Zonen in UI Requirements. So liegt in der Übersicht kein Hafen in einem gesperrten Rand, und in der Nahsicht lässt sich jeder Hafen aus den Rändern ziehen.
 4. **Übersicht.** Die ganze Welt passt mit dem Maßstab `massstab_ue` (F) mittig in die Kartenfläche. Sie ist der Grundzustand jedes Besuchs; in ihr gibt es kein Ziehen.
 5. **Nahsicht.** Maßstab `nah_faktor · massstab_ue` (Startwert 2). Ein Finger verschiebt die Karte (Regel 14), der Rand der Welt bremst (F). Mitte beim Einschalten ist der zuletzt angetippte Hafen oder Linienpunkt dieses Besuchs, sonst die Mitte der Kartenfläche (Entscheidung des Nutzers). System 17 stellt den Knopf in seiner Leiste („Nah“ beziehungsweise „Welt“) und ruft die Karte; die Karte besitzt Zustand, Mitte und Verschieben (Entscheidung des Nutzers). Wechsel in 250 ms.
 6. **Nur Positionen skalieren.** In Übersicht, Nahsicht und bei der Stauchung im Zeitraffer skalieren nur Positionen. Strichstärken, Zeichengrößen und Schrift bleiben in dp gleich (Art Bible: „Die Schriftgröße schrumpft nicht“).
@@ -73,11 +73,11 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 
 13. **Freihaltezone.** Unten liegt die Leiste von System 17, `leiste_h` 72 dp plus Safe Area; ein offenes Sheet gehört ebenfalls System 17. Die Karte zeichnet darunter weiter, nimmt dort aber keine Geste an. In der Übersicht liegt dort kein Kartenelement, weil die Kartenfläche über der Zone endet.
 14. **Gesten der Karte.** Tipp: Bewegung unter `tipp_weg` 12 dp und Dauer unter `tipp_dauer` 500 ms. Ziehen nur in der Nahsicht, ab 12 dp Bewegung; die Karte folgt dem Finger 1:1 und hält beim Loslassen an, ohne Nachlauf. Nur der erste Finger zählt; seine Touch-ID wird beim Aufsetzen gemerkt (iOS liefert IDs ungleich 0, Spike `netz-web-spike-2026-11-08`). Nie: Pinch, Doppeltipp, Langdruck, Ziehen in der Übersicht. Gesperrte Ränder: links und rechts je `rand_seite` 20 dp (Zurück-Wischen im Safari-Tab), oben `rand_oben` 24 dp plus Safe Area (Pull-to-Refresh); dort nimmt die Karte nichts an.
-15. **Treffer.** Ein Tipp meldet genau ein Ziel an System 17, im Vorrang: Brennpunkt (Hafen oder Linie mit Brennpunkt, mit Art und Ort) > Hafen > eigene Linie > fremde Linie > leer. Liegt an einem Hafen ein Brennpunkt, meldet die Karte den Brennpunkt; das Hafen-Panel öffnet System 17 aus dem Sheet. Rümpfe sind kein Ziel: Ein Tipp auf einen Rumpf trifft seine Linie, ein Rumpf ohne Linie (Überführung, Reede) den nächsten Hafen (Entscheidung des Nutzers). „Leer“ nutzt System 17, um Panel oder Fokus zu schließen. Trefferradien und Gleichstand stehen in Formulas.
+15. **Treffer.** Ein Tipp meldet genau ein Ziel an System 17, im Vorrang: Brennpunkt (Hafen oder Linie mit Brennpunkt, mit Art und Ort) > Hafen > eigene Linie > fremde Linie > leer. Liegt an einem Hafen ein Brennpunkt, meldet die Karte den Brennpunkt; das Hafen-Panel öffnet System 17 aus dem Sheet. Rümpfe sind kein Ziel: Ein Tipp auf einen Rumpf trifft seine Linie, ein Rumpf ohne Linie (Überführung, Reede) den nächsten Hafen (Entscheidung des Nutzers). Der Kreis mit `r_hafen` um einen Hafenkern gehört dem Hafen: Liegt der Tipp darin, zählen nur die Ziele dieses Hafens (Brennpunkt am Hafen, Hafen). Ein Brennpunkt an einer Linie ist auf dem Bogen außerhalb der Hafenkreise und über die Rümpfe der Linie tippbar, außerdem über die Brennpunkt-Liste von System 17. „Leer“ nutzt System 17, um Panel oder Fokus zu schließen. Trefferradien und Gleichstand stehen in Formulas.
 
 **Takt und Akku**
 
-16. **Render-on-Demand.** Neu gezeichnet wird nur bei neuem Snapshot, während eines Übergangs oder beim Ziehen, für die Bewegung der Rümpfe mit höchstens `rumpf_fps` 1 Bild/s und für die Heckwelle mit `welle_fps` 10 Bildern/s, solange ein eigener Rumpf fährt und im Bild ist. Ohne fahrende eigene Rümpfe im Bild und ohne Übergang ruht die Karte. Reduzierte Bewegung schaltet Heckwelle und alle Übergänge der Karte ab; es erscheint nur das Schlussbild.
+16. **Render-on-Demand.** Neu gezeichnet wird nur bei neuem Snapshot, während eines Übergangs oder beim Ziehen, für die Bewegung der Rümpfe mit höchstens `rumpf_fps` 1 Bild/s und für die Heckwelle mit `welle_fps` 10 Bildern/s, solange ein eigener Rumpf fährt und im Bild ist. Fahren nur fremde Rümpfe im Bild, zeichnet die Karte mit `rumpf_fps`; ohne fahrende Rümpfe im Bild und ohne Übergang ruht sie (Formel `bildrate`). Reduzierte Bewegung schaltet Heckwelle und alle Übergänge der Karte ab; es erscheint nur das Schlussbild.
 
 ### States and Transitions
 
@@ -135,7 +135,7 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 
 The massstab_ue formula is defined as:
 
-`massstab_ue = min((B − 2·rand_seite) / 390, (H − safe_o − leiste_h − safe_u) / 844)`
+`massstab_ue = min((B − 2·rand_seite) / 390, (H − safe_o − rand_oben − leiste_h − safe_u) / 844)`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -143,11 +143,12 @@ The massstab_ue formula is defined as:
 | B | float | 320 bis 480 | calculated | Bildbreite in dp (Hochformat) |
 | H | float | 568 bis 1000 | calculated | Bildhöhe in dp |
 | rand_seite | float | 12 bis 32 | data file | Gesperrter Seitenrand (Regel 14), Startwert 20 |
+| rand_oben | float | 16 bis 40 | data file | Gesperrter Rand unter der Safe Area oben (Regel 14), Startwert 24 |
 | safe_o, safe_u | float | 0 bis 60 | calculated | Safe Area oben und unten, vom Betriebssystem |
 | leiste_h | float | 56 bis 96 | data file | Höhe der Leiste von System 17, Startwert 72 |
 
-**Output Range:** etwa 0,55 bis 1,1. Keine Untergrenze (Entscheidung des Nutzers): Auf kleinen Geräten rücken die Häfen enger, Ringstapel fallen nach `ringe_ueberlappen` auf einen Ring plus Ziffer, die Nahsicht hilft. Die Welt steht mittig in der Kartenfläche; die übrige Breite verteilt sich links und rechts.
-**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 691 / 844 = 0,819) = **0,819**. Die Welt ist 319 dp breit, 35 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 0,681) = 0,681.
+**Output Range:** etwa 0,5 bis 1,1. Keine Untergrenze (Entscheidung des Nutzers): Auf kleinen Geräten rücken die Häfen enger, Ringstapel fallen nach `ringe_ueberlappen` auf einen Ring plus Ziffer, die Nahsicht hilft. Die Welt steht mittig in der Kartenfläche; die übrige Breite verteilt sich links und rechts.
+**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653.
 
 ### nah_versatz
 
@@ -164,7 +165,7 @@ The nah_versatz formula is defined as:
 | kf_links, kf_rechts, kf_oben, kf_unten | float | Bildmaße | calculated | Ränder der Kartenfläche (Regel 3) |
 
 **Output Range:** Die Welt bedeckt die Kartenfläche immer ganz oder steht in der zu schmalen Richtung mittig. Der Rand bremst hart, ohne Gummiband. Beim Einschalten ist `vx` so gewählt, dass die Mitte (Regel 5) in der Mitte der Kartenfläche liegt, danach geklemmt.
-**Example:** 390 × 844, `s_n` = 1,638: Die Welt ist 639 dp breit, die Kartenfläche 350 dp (`kf_links` 20, `kf_rechts` 370). `vx` liegt zwischen 370 − 639 = −269 und 20. Mitte Hamburg (Referenz 192): `vx` = 195 − 192 · 1,638 = −119, zulässig.
+**Example:** 390 × 844, `s_n` = 1,581: Die Welt ist 616 dp breit, die Kartenfläche 350 dp (`kf_links` 20, `kf_rechts` 370, `kf_oben` 71). `vx` liegt zwischen 370 − 616,4 = −246,4 und 20. Mitte Hamburg (Referenz 192): `vx` = 195 − 192 · 1,581 = −108,5, zulässig.
 
 ### auto_versatz
 
@@ -184,7 +185,7 @@ The auto_versatz formula is defined as:
 `clamp(x, lo, hi)` liefert x, begrenzt auf [lo, hi]. Steht das Rechteck schon frei, ist `dy` = 0 und die Karte bewegt sich nicht.
 
 **Output Range:** Betrag höchstens Bildhöhe. Liegt `sheet_oben` unter `kf_oben` + 44, gilt der Fall „passt nicht“.
-**Example:** Rechteck 160 bis 560, `kf_oben` 47, Sheet ab 470: `frei_u` = 454, Höhe 400 ≤ 407, also `dy` = clamp(0, −113, −106) = **−106**.
+**Example:** Rechteck 160 bis 520, `kf_oben` 71 (Safe Area 47 plus `rand_oben` 24), Sheet ab 470: `frei_u` = 454, Höhe 360 ≤ 383, also `dy` = clamp(0, −89, −66) = **−66**.
 
 ### platz_kosten
 
@@ -201,7 +202,7 @@ The platz_kosten formula is defined as:
 
 Vorzugssektor eines Namens: Bei `namen_seite` = `land` jeder Sektor, dessen Mittelpunkt im Abstand `vorzug_r` 24 dp vom Hafen in einem Land-Umriss liegt; bei `see` jeder, dessen Mittelpunkt im Meer liegt. Gibt es keinen, ist `schritte_vorzug` 0 für alle. Der kleinste Wert gewinnt; der Summand `0,01 · sektor_nr` macht den Gleichstand eindeutig.
 
-**Output Range:** 0 bis etwa 20 060. Ab 1000 hat der Sektor eine Kollision; ist das Minimum ≥ 1000, folgt der Ablauf der Art Bible (Name: wandern, umbrechen, kürzen; Frachtpunkte: 1 Punkt plus Zahl; Reihe und Reede: nächste Dichte-Stufe), jeder Schritt neu bewertet.
+**Output Range:** 0 bis etwa 20 060. Ab 1000 hat der Sektor eine Kollision; ist das Minimum ≥ 1000, folgt für die Engpass-Marke der Rückfall aus Engpass und Grundsätze (Edge Cases), für die übrigen der Ablauf der Art Bible (Name: wandern, umbrechen, kürzen; Frachtpunkte: 1 Punkt plus Zahl; Reihe und Reede: nächste Dichte-Stufe), jeder Schritt neu bewertet.
 **Example:** Rotterdam, Name `land`. Routen belegen die Sektoren 0, 1, 3, 4, 10. Die routenfreien Folgen sind {2}, {5 bis 9} und {11}; die größte hat die Mitte 7, die Marke wählt Sektor 7 (Kosten 0,07; Sektor 2 hätte 50,02). Für den Namen liegen die Sektoren 2, 5 und 6 auf Land; Sektor 2 kostet 0,02 und gewinnt. Der Name steht in Sektor 2.
 
 ### dichte_stufe
@@ -237,7 +238,7 @@ The ringe_ueberlappen formula is defined as:
 | ring_luft | float | 0 bis 6 | data file | Mindestluft zwischen zwei Stapeln, Startwert 2 |
 
 **Output Range:** wahr oder falsch, je Hafenpaar mit mindestens einer dort wendenden eigenen Linie. Wahr: Beide zeigen einen Ring und die Ziffer der Abfahrten in Knochen-Zwei (Liniennetz und Takt AC-85). Im Wechsel zur Nahsicht neu bewertet.
-**Example:** Hamburg–Rotterdam, Referenzabstand 60,4: Übersicht 0,819 → 49,5 dp, nicht überlappend. iPhone SE 0,681 → 41,1 dp, nicht überlappend. 320 × 568 bei 0,564 → 34,1 dp, überlappend.
+**Example:** Hamburg–Rotterdam, Referenzabstand 60,4: Übersicht 0,790 → 47,7 dp, nicht überlappend. iPhone SE 0,653 → 39,4 dp, überlappend. 320 × 568 bei 0,536 → 32,3 dp, überlappend.
 
 ### treffer
 
@@ -254,9 +255,9 @@ The treffer formula is defined as:
 | rang(z) | int | 1 bis 4 | constant | 1 Brennpunkt, 2 Hafen, 3 eigene Linie, 4 fremde Linie |
 | kennung(z) | int | ≥ 1 | calculated | Hafenkennung beziehungsweise `quelle` der Linie |
 
-Ein Hafen oder eine Linie mit Brennpunkt hat Rang 1. Ein Rumpf auf einer Linie zählt als Punkt dieser Linie; ein Rumpf ohne Linie als Punkt am nächsten Hafen. Tipps in gesperrten Rändern, in der Freihaltezone oder auf einem Sheet werden nicht bewertet.
+Ein Hafen oder eine Linie mit Brennpunkt hat Rang 1. Liegt der Tipp im Kreis `r_hafen` um einen Hafenkern, sind nur Ziele dieses Hafens Kandidaten (Brennpunkt am Hafen, Hafen); bei zwei solchen Kreisen gilt der nähere Hafen, bei Gleichstand die kleinere Kennung. Linien, auch mit Brennpunkt, sind nur außerhalb aller Hafenkreise Kandidaten (Regel 15). Ein Rumpf auf einer Linie zählt als Punkt dieser Linie; ein Rumpf ohne Linie als Punkt am nächsten Hafen. Tipps in gesperrten Rändern, in der Freihaltezone oder auf einem Sheet werden nicht bewertet.
 
-**Output Range:** genau ein Ziel oder „leer“. **Example:** Tipp 10 dp neben Rotterdam und 6 dp neben der Route Rotterdam–Dakar: Hafen (Rang 2) schlägt Linie (Rang 3). Hat Rotterdam einen Engpass, meldet die Karte den Brennpunkt (Rang 1).
+**Output Range:** genau ein Ziel oder „leer“. **Example:** Tipp 10 dp neben Rotterdam und 6 dp neben der Route Rotterdam–Dakar: Hafen (Rang 2) schlägt Linie (Rang 3). Hat Rotterdam einen Engpass, meldet die Karte den Brennpunkt (Rang 1). Ist die Linie Rotterdam–Dakar aus dem Takt, meldet derselbe Tipp trotzdem den Hafen Rotterdam, weil er im Hafenkreis liegt; ein Tipp auf den Bogen 40 dp von beiden Häfen meldet den Brennpunkt der Linie.
 
 ### bildrate
 
@@ -293,15 +294,16 @@ The rumpf_ort formula is defined as:
 
 The stauchung_x formula is defined as:
 
-`stauchung_x = (B − streifen_b) / B`; Bild-x im Lauf = `streifen_b + x · stauchung_x`
+`stauchung_x = (B − streifen_b) / B`; Bild-x im Lauf = `streifen_b + x_ue · stauchung_x`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | streifen_b | float | 56 | constant | Breite des Logstreifens (Art Bible, Zeitraffer; besitzt System 16) |
 | B | float | 320 bis 480 | calculated | Bildbreite |
+| x_ue | float | 0 bis B | calculated | Bild-x eines Punkts in der Übersicht; der ganze Bildschirm wird gestaucht, nicht nur die Welt (Entscheidung des Nutzers) |
 
-**Output Range:** 0,825 bis 0,883. **Example:** 390 dp: 334 / 390 = **0,856**. Nur Positionen werden gestaucht (Regel 6).
+**Output Range:** 0,825 bis 0,883. **Example:** 390 dp: 334 / 390 = **0,856**. Referenz-x 0 liegt in der Übersicht bei 40,9 dp, im Lauf bei 56 + 40,9 · 0,856 = 91,0 dp. Nur Positionen werden gestaucht (Regel 6).
 
 ## Edge Cases
 
@@ -318,7 +320,7 @@ The stauchung_x formula is defined as:
 **Platz**
 
 - **If an einer Route Bahnen gestapelt sind** (Prognose: bis zu 3 bestätigte und 1 gewählte, je 3 dp weiter außen): Die Platzwahl reserviert immer das volle Bahnenband von `bahnenband` 14 dp (4 × 3 dp plus 2 dp halbe Höchststärke) auf der Seite gegenüber den Stundenmarken, auch ohne Prognose (Entscheidung des Nutzers). So springt keine Marke und kein Name, wenn eine Bahn dazukommt.
-- **If die Engpass-Marke keinen Sektor mit `platz_kosten` < 1000 findet**: Sie steht im Sektor mit den wenigsten Kollisionen und entfällt nie (Entscheidung geht vor Orientierung, Art Bible). Der Name weicht nach der Folge der Art Bible aus.
+- **If die Engpass-Marke keinen Sektor mit `platz_kosten` < 1000 findet**: Es gilt der Rückfall aus Engpass und Grundsätze (Platzwahl): Die Marke rückt auf der Winkelhalbierenden des größten routenfreien Sektors nach außen, bis die Abstände gelten, mit 12 dp zum Bildrand; reicht das nicht, nimmt sie den nächstgrößeren Sektor. Scheitert das an allen Sektoren, steht sie im Sektor mit den wenigsten Kollisionen und entfällt nie (Entscheidung geht vor Orientierung, Art Bible). Der Name weicht nach der Folge der Art Bible aus.
 - **If der Name auch nach Wandern und Umbrechen keinen Platz findet**: Er wird gekürzt; den vollen Namen nennt das Hafen-Panel (System 17). Der Ereignis-Winkel bleibt stehen (Ereignisse).
 - **If die Nahsicht aktiv ist**: Als Bildrand für die 12-dp-Regel zählt der Rand der Welt, nicht der Bildschirm. Beim Ziehen dürfen Namen aus dem Bild laufen; die Platzwahl läuft nicht neu.
 
@@ -399,7 +401,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | `r_hafen` | 22 dp | 18 bis 28 | Linien nahe Häfen nicht mehr tippbar | Ziel unter 44 dp (Säule 2) | `r_linie` |
 | `r_linie` | 22 dp | 14 bis 28 | Falsche Linie an Knoten | Linie schwer zu treffen | `r_hafen` (ein großer Hafenradius überdeckt Linien in Hafennähe) |
 | `rand_seite` | 20 dp | 12 bis 32 | Welt kleiner (`massstab_ue`) | Zurück-Wischen im Safari-Tab löst aus | `massstab_ue` |
-| `rand_oben` | 24 dp | 16 bis 40 | Obere Häfen schwer tippbar | Pull-to-Refresh löst aus | – |
+| `rand_oben` | 24 dp | 16 bis 40 | Welt kleiner (`massstab_ue`) | Pull-to-Refresh löst aus | `massstab_ue` |
 | `tipp_weg` | 12 dp | 8 bis 20 | Kurzes Ziehen wird zum Tipp | Zittriger Tipp wird Ziehen | – |
 | `tipp_dauer` | 500 ms | 300 bis 800 | Langdruck zählt als Tipp | Langsamer Tipp geht verloren | – |
 | `fokus_luft` | 16 dp | 8 bis 32 | Karte fährt weiter als nötig | Fokus klebt am Sheet | – |
@@ -522,16 +524,16 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 
 **Logic (automatisiert)**
 
-- **AC-1** (`massstab_ue`) **GIVEN** `KN_REF`, **WHEN** der Maßstab gerechnet wird, **THEN** ist er 0,819, und die Welt steht mit 35,3 dp Rand links und rechts. Mit 375 × 667 und Safe Area 20 und 0 ist er 0,681, mit 320 × 568 0,564; es gibt keine Untergrenze.
-- **AC-2** (`nah_versatz`) **GIVEN** `KN_REF` in der Nahsicht (`s_n` 1,638), **WHEN** `vx` auf −300, auf 50 und auf die Mitte Hamburg gesetzt wird, **THEN** ergibt sich −269, 20 und −119. Mit einer Fake-Kartenfläche von 700 dp Breite steht die Welt waagrecht mittig.
-- **AC-3** (`auto_versatz`) **GIVEN** `KN_REF` und ein Fokus-Rechteck 160 bis 560, **WHEN** `FAKE_17` die Sheet-Oberkante 470 meldet, **THEN** ist `dy` −106. Liegt das Rechteck schon frei (100 bis 300), ist `dy` 0. Ist es höher als der freie Teil (100 bis 700), ist `dy` −53 (Oberkante an `kf_oben`).
-- **AC-4** (`platz_kosten`) **GIVEN** Rotterdam mit Routen in den Sektoren 0, 1, 3, 4, 10, Landsektoren 2, 5, 6, Name `land` und einem Engpass, **WHEN** die Platzwahl läuft, **THEN** steht die Marke in Sektor 7 und der Name in Sektor 2. Ohne Engpass steht der Name ebenfalls in Sektor 2. Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt.
+- **AC-1** (`massstab_ue`) **GIVEN** `KN_REF`, **WHEN** der Maßstab gerechnet wird, **THEN** ist er 0,790, und die Welt steht mit 40,9 dp Rand links und rechts; ihr oberer Rand liegt bei 71 dp (Safe Area 47 plus `rand_oben` 24). Mit 375 × 667 und Safe Area 20 und 0 ist er 0,653, mit 320 × 568 (Safe Area 20 und 0) 0,536; es gibt keine Untergrenze.
+- **AC-2** (`nah_versatz`) **GIVEN** `KN_REF` in der Nahsicht (`s_n` 1,581), **WHEN** `vx` auf −300, auf 50 und auf die Mitte Hamburg gesetzt wird, **THEN** ergibt sich −246,4, 20 und −108,5. Mit einer Fake-Kartenfläche von 700 dp Breite steht die Welt waagrecht mittig.
+- **AC-3** (`auto_versatz`) **GIVEN** `KN_REF` und ein Fokus-Rechteck 160 bis 520, **WHEN** `FAKE_17` die Sheet-Oberkante 470 meldet, **THEN** ist `dy` −66. Liegt das Rechteck schon frei (100 bis 300), ist `dy` 0. Ist es höher als der freie Teil (100 bis 700), ist `dy` −29 (Oberkante an `kf_oben` 71).
+- **AC-4** (`platz_kosten`) **GIVEN** Rotterdam mit Routen in den Sektoren 0, 1, 3, 4, 10, Landsektoren 2, 5, 6, Name `land` und einem Engpass, **WHEN** die Platzwahl läuft, **THEN** steht die Marke in Sektor 7 und der Name in Sektor 2. Kollidiert die Marke in allen Sektoren, rückt sie zuerst auf der Winkelhalbierenden von Sektor 7 nach außen, dann in den nächstgrößeren routenfreien Sektor; erst wenn beides scheitert, steht sie im Sektor mit den wenigsten Kollisionen. Ohne Engpass steht der Name ebenfalls in Sektor 2. Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt.
 - **AC-5** (`dichte_stufe`) **GIVEN** einen Hafen, dessen Korridor eine fremde Route berührt, **WHEN** die Platzwahl läuft, **THEN** ist die Stufe 2. Wird die Route entfernt und ist der Korridor nur ohne `dichte_puffer` frei, bleibt Stufe 2; ist er mit Puffer frei, ist die Stufe beim nächsten Lauf 1. Ankünfte und Abfahrten ohne Platzwahl ändern die Stufe nie. Ohne Platz für Reihe und Reede ist die Stufe 3.
-- **AC-6** (`ringe_ueberlappen`) **GIVEN** Hamburg und Rotterdam mit eigenen wendenden Linien, **WHEN** bei den Maßstäben 0,819, 0,681 und 0,564 gerechnet wird, **THEN** ist das Ergebnis falsch, falsch und wahr. Bei genau 40 dp Abstand ist es falsch.
-- **AC-7** (`treffer`) **GIVEN** `KN_M` in der Übersicht, **WHEN** getippt wird, **THEN** gilt: 10 dp neben Rotterdam und 6 dp neben der Route Rotterdam–Dakar → Hafen Rotterdam; dasselbe mit Engpass in Rotterdam → Brennpunkt; auf einen fahrenden Rumpf → seine Linie; auf einen Rumpf im Reede-Feld → nächster Hafen; 23 dp neben allem → leer; gleicher Abstand zu zwei Häfen → kleinere Kennung; bei x = 20 oder in der Freihaltezone → keine Meldung.
+- **AC-6** (`ringe_ueberlappen`) **GIVEN** Hamburg und Rotterdam mit eigenen wendenden Linien, **WHEN** bei den Maßstäben 0,790, 0,653 und 0,536 gerechnet wird, **THEN** ist das Ergebnis falsch, wahr und wahr. Bei genau 40 dp Abstand ist es falsch.
+- **AC-7** (`treffer`) **GIVEN** `KN_M` in der Übersicht, **WHEN** getippt wird, **THEN** gilt: 10 dp neben Rotterdam und 6 dp neben der Route Rotterdam–Dakar → Hafen Rotterdam; dasselbe mit Engpass in Rotterdam → Brennpunkt; auf einen fahrenden Rumpf → seine Linie; auf einen Rumpf im Reede-Feld → nächster Hafen; 23 dp neben allem → leer; gleicher Abstand zu zwei Häfen → kleinere Kennung; ist die Linie Rotterdam–Dakar aus dem Takt, meldet ein Tipp 10 dp neben Rotterdam den Hafen und ein Tipp auf den Bogen außerhalb beider Hafenkreise den Brennpunkt der Linie; bei x = 20 oder in der Freihaltezone → keine Meldung.
 - **AC-8** (`bildrate`) **GIVEN** Fake-Lesesichten, **WHEN** die Bildrate im Leerlauf bestimmt wird, **THEN** ist sie 10 mit einem fahrenden eigenen Rumpf im Bild, 1 mit nur fremden fahrenden, 0 ohne fahrende und 1 bei reduzierter Bewegung mit eigenem fahrenden Rumpf.
 - **AC-9** (`rumpf_ort`) **GIVEN** einen Abschnitt von 10 000 s auf einem Bogen von 120 dp, **WHEN** `t − t_start` 3600 ist, **THEN** steht der Rumpf 43,2 dp hinter dem Start. Bei `t_ankunft = t_start` steht er am Ziel, bei `t < t_start` am Start, bei `t > t_ankunft` am Ziel.
-- **AC-10** (`stauchung_x`) **GIVEN** 390 dp Breite im Lauf, **WHEN** gestaucht wird, **THEN** ist der Faktor 0,856, Referenz-x 0 liegt bei 56 dp, und Strichstärken und Zeichengrößen der Zeichenliste sind unverändert.
+- **AC-10** (`stauchung_x`) **GIVEN** 390 dp Breite im Lauf, **WHEN** gestaucht wird, **THEN** ist der Faktor 0,856, Bild-x 0 der Übersicht liegt bei 56 dp, Referenz-x 0 bei 91,0 dp, und Strichstärken und Zeichengrößen der Zeichenliste sind unverändert.
 - **AC-11** (Regel 14, Gesten) **GIVEN** eine Fake-Eingabe mit Touch-ID −160538692, **WHEN** Bewegungen von 11 und 12 dp sowie Dauern von 499 und 500 ms gesendet werden, **THEN** ist nur 11 dp bei 499 ms ein Tipp. In der Übersicht ändert Ziehen den Ausschnitt nicht, in der Nahsicht folgt er 1:1 ohne Nachlauf. Ein zweiter Finger ändert nichts.
 - **AC-12** (Regel 1) **GIVEN** `KN_M` mit Prüfsumme P des Simulationszustands, **WHEN** die Karte 1000 Bilder zeichnet und 50 Tipps, 10 Wechsel Nah und Welt und 10 Fokus-Rufe erhält, **THEN** ist das Kommando-Log leer und P unverändert.
 - **AC-13** (Regel 2) **GIVEN** zwei Fake-Snapshots mit den Kennungen 7 und 8, **WHEN** ein Bild gezeichnet wird, während Snapshot 8 eintrifft, **THEN** tragen alle Ebenen des Bildes dieselbe Kennung.
@@ -551,14 +553,14 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 
 **Integration**
 
-- **AC-24** (Regel 7, 17) **GIVEN** `KN_REF`, `FAKE_17` und den Brennpunkt Rotterdam (Fokus-Rechteck 160 bis 560), **WHEN** `FAKE_17` Fokus ruft und die Sheet-Oberkante 470 meldet, **THEN** verschiebt sich die Karte in 200 ms um −106 dp, die Abdeckung liegt mit 70 % auf den Ebenen 3 bis 12; beim Schließen fährt sie in 200 ms zurück. Bei reduzierter Bewegung beides ohne Übergang.
+- **AC-24** (Regel 7, 17) **GIVEN** `KN_REF`, `FAKE_17` und den Brennpunkt Rotterdam (Fokus-Rechteck 160 bis 520), **WHEN** `FAKE_17` Fokus ruft und die Sheet-Oberkante 470 meldet, **THEN** verschiebt sich die Karte in 200 ms um −66 dp, die Abdeckung liegt mit 70 % auf den Ebenen 3 bis 12; beim Schließen fährt sie in 200 ms zurück. Bei reduzierter Bewegung beides ohne Übergang.
 - **AC-25** (Lauf, 16) **GIVEN** `FAKE_16` ruft Lauf auf `KN_M` mit Engpass, Prognose, Nachweis und fahrenden Rümpfen, **WHEN** gezeichnet wird, **THEN** enthält die Zeichenliste keine Namen, Marken, Frachtpunkte, Bahnen und keine Heckwelle, der Grund ist `#082C38`, und ein Tipp sendet „Lauf beenden“. Meldet `FAKE_16` das Ende, ist die Karte nach 150 ms auf voller Breite, und die Marken setzen nach Engpass und Grundsätze ein.
 - **AC-26** (KI-Reederei, Engpass) **GIVEN** eine KI-Linie mit Stau und eine eigene Linie, **WHEN** gezeichnet wird, **THEN** ist die KI-Linie 2 dp in `#9C9888` ohne Ringe, Stundenmarken, Messing, Nachweis und Engpass-Marke.
 - **AC-27** (Einstieg, 19) **GIVEN** `FAKE_19` ruft den Führungsring für Hafen Hamburg, **WHEN** die Karte antwortet, **THEN** liefert sie das Element-Rechteck von Hamburg samt Ringen und Name, und Fokus oder Linienfilter enden (der letzte Ruf gilt).
 
 **Visual und UI** (Screenshot je Fall, `production/qa/evidence/`, auf dem iPhone 18 Pro im Web-Build; Sign-off `art-director`)
 
-- **AC-28** `kn-ruhe.png` und `kn-ruhe-grau.png` **GIVEN** `KN_M` in Ruhe, **WHEN** aufgenommen, **THEN** liegt in der Übersicht kein Kartenelement in der Freihaltezone und kein Hafen in den 20-dp-Rändern; in Graustufen sind Route, fremde Linie, Prognose, Nachweis und Engpass-Marke unterscheidbar.
+- **AC-28** `kn-ruhe.png` und `kn-ruhe-grau.png` **GIVEN** `KN_M` in Ruhe, **WHEN** aufgenommen, **THEN** liegt in der Übersicht kein Kartenelement in der Freihaltezone und kein Hafen in den 20-dp-Rändern seitlich oder im 24-dp-Rand unter der Safe Area; in Graustufen sind Route, fremde Linie, Prognose, Nachweis und Engpass-Marke unterscheidbar.
 - **AC-29** `kn-fokus.png` **GIVEN** Fokus auf Rotterdam, **WHEN** aufgenommen, **THEN** sind Land und Küste nicht abgedeckt, der Rand der Freistellung ist weich (16 dp), und es gibt keine Kreiskante in der Landfläche.
 - **AC-30** `kn-nah.png` **GIVEN** Nahsicht Europa, **WHEN** aufgenommen, **THEN** sind Zeichen und Schrift gleich groß wie in `kn-ruhe.png`.
 - **AC-31** `kn-klein.png` **GIVEN** `KN_M` auf 320 × 568, **WHEN** aufgenommen, **THEN** zeigen Hamburg und Rotterdam je einen Ring und die Ziffer.
