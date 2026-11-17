@@ -1,6 +1,6 @@
 # Test-Messung
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
 > **Last Updated**: 2026-11-17
 > **Last Verified**: 2026-11-16
@@ -50,7 +50,7 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 **Eingriffe**
 
 5. Erreicht ein Nachweis-Fenster den Zustand Bereit (Nachweis, States and Transitions), übernimmt die Test-Messung für jeden Eingriff dieses Fensters einen **Eingriffssatz**:
-   - `eingriffs_id` und `art` (Kommando-Art) aus der Lesesicht des Nachweises;
+   - `eingriffs_id` und `art` (Kommando-Art) aus der Lesesicht des Nachweises. `art` ist der Index in die feste Liste `arten`: 0 `takt_setzen`, 1 `schiffszahl_setzen`, 2 `grundsatz_setzen`, 3 `linie_kaufen`, 4 `kai_kaufen`, 5 `linie_aufloesen`. Das sind genau die Kommandos mit Eingriffs-ID (Nachweis Regel 1). Kommandos mit ID 0 (`schiff_kaufen`, `region_erschliessen`, alle KI-Kommandos) erzeugen nie einen Satz. Eine neue Eingriffs-Art braucht eine neue `LWME`-Version;
    - `status`: 0 = bewertet, 1 = ohne Prognose (`vergleich` = 9), 2 = nicht ermittelt (Nachweis Regel 12);
    - bei Status 0: `sp`, `se`, `vergleich` und `abstand` genau so, wie der Nachweis sie rechnet (Formel `vergleich`). Die Test-Messung rechnet keine eigene Prognose-Stufe;
    - `vollstaendig`: das Flag „vollständig“ des Ablage-Eintrags der Prognose zu dieser Eingriffs-ID (Prognose Regel 13). Fehlt der Eintrag, steht 0;
@@ -185,7 +185,7 @@ The lwme_groesse formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| 368 | int | 368 | constant | Gerüst ohne Listeneinträge: Feldnamen, Klammern, `fmt`, `person` (8 Hex), `erzeugt` und `start` (je höchstens 10-stellige UTC, Offset −720), `arten` (6 Kommando-Namen), `test_tage` 2-stellig, vier Zähler `verworfen` je höchstens 10-stellig |
+| 368 | int | 368 | constant | Gerüst ohne Listeneinträge: Feldnamen, Klammern, `fmt`, `person` (8 Hex), `erzeugt` und `start` (je höchstens 10-stellige UTC, Offset −720), `arten` (die 6 Namen aus Regel 5, 99 Byte), `test_tage` 2-stellig, vier Zähler `verworfen` je höchstens 10-stellig |
 | 35 | int | 35 | constant | Build-Eintrag: Kennung bis 32 Byte, 2 Anführungszeichen, Komma (Regel 9) |
 | 21 | int | 21 | constant | Weltwechsel `[UTC 10, Position 3, Position 3]` mit Klammern und Kommas, plus Trennkomma |
 | 29 | int | 29 | constant | Besuchssatz `[UTC 10, Offset 4 (−720), build 2, hub_pm 4 (1000), regionen 2]`, plus Trennkomma |
@@ -193,7 +193,7 @@ The lwme_groesse formula is defined as:
 | builds_max, weltwechsel_max, besuche_max, eingriffe_max | int | wie oben | data file (Klasse B) | Höchstzahlen aus Formel `messung_groesse` |
 
 **Output Range:** Beim Start (16, 16, 512, 512) höchstens 368 + 559 + 335 + 14 847 + 21 503 = 37 612 Byte. An der Obergrenze aller Spannen (64, 64, 2048, 2048) sind es 149 356 Byte; der Text bleibt auch dann für Zwischenablage und Nachricht handhabbar.
-**Example:** 14 Tage mit 56 Besuchen und 168 Eingriffen mit Status 0, zwei Builds „0.3.1“ und „0.4.0“, keine Weltwechsel, alle Zähler 0: 5 381 Byte.
+**Example:** 14 Tage mit `person` „a1b2c3d4“, `erzeugt` (1 796 210 000, 60), `start` (1 795 000 000, 60), `test_tage` 14, Builds „0.3.1“ und „0.4.0“, keinen Weltwechseln, 56 gleichen Besuchssätzen (1 795 000 000, 60, 0, 500, 3), 168 gleichen Eingriffssätzen (123, 1, 0, +2, +3, +1, +1, 1, 0) und allen vier Zählern 0: genau 5 381 Byte.
 
 **Grenzläufe.** Alle Listen leer ergeben `rueckkehr_tage` = 0 und „keine Daten“ für die Quote. Ein Offset an der Grenze (+840) verschiebt nur den Tag. Bei voller Liste wachsen nur die Zähler, die Größe bleibt bei `messung_byte`. Es gibt keine Rückkopplung, weil die Messung nie auf die Simulation wirkt.
 
@@ -308,7 +308,7 @@ Die Bedienelemente liegen im unteren Drittel (Säule 2). Die Texte sind vorläuf
 | `person` | 8 Hex-Zeichen, Pseudonym der Testperson (Regel 4) |
 | `erzeugt` | [UTC-Sekunden, Offset-Minuten] beim Teilen |
 | `builds` | Liste der Build-Kennungen, der Index ist der Wert `build` |
-| `arten` | Liste der Kommando-Namen, der Index ist der Wert `art` |
+| `arten` | feste Liste der 6 Eingriffs-Arten in der Reihenfolge von Regel 5; der Index (eine Stelle) ist der Wert `art` |
 | `test_tage` | N |
 | `start` | [`start_utc_s`, `start_offset_min`] |
 | `weltwechsel` | [[UTC, Position Besuche, Position Eingriffe], …] |
@@ -352,7 +352,7 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 - **AC-11** (Regel 10, Grenze) **GIVEN** `besuche_max` = 512 und 512 Besuchssätze, **WHEN** der 513. Besuch beginnt, **THEN** bleibt die Liste bei 512, der erste Satz ist unverändert, und `besuche_verworfen` steht auf 1. **GIVEN** `eingriffe_max` = 512 und 511 Eingriffssätze, **WHEN** ein Fenster mit 3 Eingriffen Bereit wird, **THEN** kommt der erste dazu, und `eingriffe_verworfen` steht auf 2.
 - **AC-12** (Formel `testtag`) **GIVEN** Start bei 2027-09-01 18:00:00 UTC mit Offset +120, **WHEN** Besuche bei 2027-09-01 21:59:59 UTC (+120), 2027-09-01 22:00:00 UTC (+120) und 2027-10-31 23:30:00 UTC (+60) beginnen, **THEN** sind die Testtage 1, 2 und 62. Ein Besuch bei 2027-09-01 17:00:00 UTC (+120) hat Testtag 1, einer bei 2027-08-31 21:00:00 UTC (+120) Testtag 0.
 - **AC-13** (Formel `messung_groesse`, Grenze) **GIVEN** volle Listen (512 und 512), 16 Build-Kennungen zu je 32 Byte und 16 Weltwechsel, **WHEN** `messung` kodiert wird, **THEN** ist er höchstens 14 072 Byte groß.
-- **AC-13b** (Formel `lwme_groesse`, Grenze und typischer Fall) **GIVEN** eine Messung mit 16 Build-Kennungen aus je 32 Byte „x“, 16 Weltwechseln (9 999 999 999, 512, 512), 512 Besuchssätzen (9 999 999 999, −720, 15, 1000, 12), 512 Eingriffssätzen mit Status 2 (ID 4 294 967 295, `art` 5, `vollstaendig` 1, `build` 15), `person` „a1b2c3d4“, `erzeugt` und `start` (9 999 999 999, −720), `test_tage` 60 und allen vier Zählern 2 147 483 647, **WHEN** „Messung teilen“ den Text baut, **THEN** ist er genau 37 612 Byte lang. **GIVEN** das Beispiel der Formel (56 Besuche, 168 Eingriffe mit Status 0, Builds „0.3.1“ und „0.4.0“, `person` „a1b2c3d4“), **THEN** ist er genau 5 381 Byte lang.
+- **AC-13b** (Formel `lwme_groesse`, Grenze und typischer Fall) **GIVEN** eine Messung mit 16 Build-Kennungen aus je 32 Byte „x“, 16 Weltwechseln (9 999 999 999, 512, 512), 512 Besuchssätzen (9 999 999 999, −720, 15, 1000, 12), 512 Eingriffssätzen mit Status 2 (ID 4 294 967 295, `art` 5, `vollstaendig` 1, `build` 15), `person` „a1b2c3d4“, `erzeugt` und `start` (9 999 999 999, −720), `test_tage` 60 und allen vier Zählern 2 147 483 647, **WHEN** „Messung teilen“ den Text baut, **THEN** ist er genau 37 612 Byte lang. **GIVEN** genau die Werte aus dem Beispiel der Formel `lwme_groesse` (`person` „a1b2c3d4“, `erzeugt` (1 796 210 000, 60), `start` (1 795 000 000, 60), `test_tage` 14, Builds „0.3.1“ und „0.4.0“, keine Weltwechsel, 56 Besuchssätze (1 795 000 000, 60, 0, 500, 3), 168 Eingriffssätze (123, 1, 0, +2, +3, +1, +1, 1, 0), alle Zähler 0), **THEN** ist er genau 5 381 Byte lang.
 
 ### Auswertung: `tests/unit/test-messung/` gegen das Werkzeug in `tools/test-messung/`
 

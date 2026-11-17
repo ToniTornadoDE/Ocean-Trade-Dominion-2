@@ -42,13 +42,13 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 11 | Nachweis | Gameplay | MVP | Approved | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |
 | 12 | Investitionen und Netzstile | Economy | MVP | Approved | `design/gdd/investitionen-und-netzstile.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Wirtschaft und Abrechnung, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 13 | KI-Reederei | Gameplay | MVP | Approved | `design/gdd/ki-reederei.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
-| 14 | Ereignisse (klein) | Gameplay | MVP | Designed | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
-| 15 | Karte und Netzdarstellung | UI | MVP | Designed | `design/gdd/karte-und-netzdarstellung.md` | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis; weich: Fracht und Nachfrage, Ereignisse (klein), Reederei-Identität |
+| 14 | Ereignisse (klein) | Gameplay | MVP | Approved | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
+| 15 | Karte und Netzdarstellung | UI | MVP | Approved | `design/gdd/karte-und-netzdarstellung.md` | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis; weich: Fracht und Nachfrage, Ereignisse (klein), Reederei-Identität |
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis; weich: Wirtschaft und Abrechnung |
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Not Started | — | Weltdaten, Karte und Netzdarstellung |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
-| 20 | Test-Messung (inferred) | Meta | MVP | Designed | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
+| 20 | Test-Messung (inferred) | Meta | MVP | Approved | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
 | 21 | Fortschritt | Progression | Alpha | Not Started | — | Investitionen und Netzstile, Weltdaten |
 | 22 | Chronik | Narrative | Alpha | Not Started | — | Nachweis, Zeitraffer, Rückkehr, Logbuch |
 | 23 | Flagge | Meta | Alpha | Not Started | — | Reederei-Identität |
@@ -205,8 +205,8 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 |--------|-------|
 | Total systems identified | 29 |
 | Design docs started | 16 |
-| Design docs reviewed | 12 |
-| Design docs approved | 12 |
+| Design docs reviewed | 16 |
+| Design docs approved | 16 |
 | MVP systems designed | 16/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 

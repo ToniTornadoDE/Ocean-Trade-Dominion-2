@@ -33,3 +33,27 @@ Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md cb03ed4b2e18e6331d81687d
 Reviewed-Content-Hash: design/gdd/ereignisse.md 9af52346cb67e475ed607223cae474a7a7b4cadd
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
 Reviewed-Content-Hash: design/art/art-bible.md e734cf3ce413dccc634b43ca0dfd2c76df0bce19
+
+## Review — 2026-11-17 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: keine (Lean-Modus; Urteil des Hauptreviews)
+Blocking items: 0 | Recommended: 10
+Summary: Re-Review nach Commit 930b10a. Alle fünf Blocker sind behoben und nachgerechnet (bildrate, Hafenkreis in treffer, rand_oben in Kartenfläche und massstab_ue 0,790, Rückfall der Engpass-Marke nach Engpass und Grundsätze, x_ue in stauchung_x); Registry ohne Konflikt, keine Altwerte mehr. Neu nur zwei Empfehlungen zur Trefferregel; acht Empfehlungen und ein Hinweis aus dem ersten Review bleiben offen.
+Prior verdict resolved: Yes
+Findings:
+- [RECOMMENDED] Core Rules 15 / Formulas `treffer`: Rumpf am Kai liegt im Hafenkreis; Vorrang gegenüber „Tipp auf Rumpf trifft seine Linie“ festlegen.
+- [RECOMMENDED] Formulas `treffer`: Auf 320 × 568 (Hamburg–Rotterdam 32 dp) überlappen die Hafenkreise; eigene Trefferfläche je Hafen etwa 16 dp statt 44 dp. Folge von „keine Untergrenze“, im Dokument nennen.
+- [RECOMMENDED] Formulas `massstab_ue`: Output Range „etwa 0,5“ gegen etwa 0,37 bei Extremwerten und Registry [0,5; 1,5] (offen aus Review 1).
+- [RECOMMENDED] Offen aus Review 1, unverändert: Bildrate im Lauf; Hysterese `dichte_stufe`; Regel 11 neue Zeichen im Besuch; Einheit `rumpf_ort`; `auto_versatz` „kf_oben + 44“; AC-34 „im selben Bild“; AC-4 Fixture; Player Fantasy (bei `standard` Hinweis).
+- [NICE-TO-HAVE] Dependencies / Visual/Audio / Game Feel: Verweise „Regel 14“, „Ebenenfolge, Regel 3“, „(F2)“ weiter falsch.
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 42f57657b25b28aa459ed917368f884b6f38381e
+Reviewed-Content-Hash: design/registry/entities.yaml e297aba5135628fa7850923c5ced3672cce52b30
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/weltdaten.md a6486f1d682b6f26947fdce599bd2f645c66c54e
+Reviewed-Content-Hash: design/gdd/brennpunkte-und-massnahmen.md 3c3693b891fb864ca7bf6d89b9b51f4065b540ec
+Reviewed-Content-Hash: design/gdd/engpass-und-grundsaetze.md e2146da4761cf48e050db1b71671a3e35dd9bb57
+Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md cb03ed4b2e18e6331d81687d8d92c40ee0fa194d
+Reviewed-Content-Hash: design/gdd/ereignisse.md 9af52346cb67e475ed607223cae474a7a7b4cadd
+Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
+Reviewed-Content-Hash: design/art/art-bible.md e734cf3ce413dccc634b43ca0dfd2c76df0bce19

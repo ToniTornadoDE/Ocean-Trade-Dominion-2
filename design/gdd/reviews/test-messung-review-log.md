@@ -32,3 +32,29 @@ Reviewed-Content-Hash: design/gdd/spielstand.md cff2d3165730af3459b17339b7f29e92
 Reviewed-Content-Hash: design/gdd/simulationskern.md 0fa579857206e02534af05d23a706f0ffbb8fb1f
 Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 494230a4c6a1ae774c3a37667a753abf1aa5e2e1
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
+
+## Review — 2026-11-17 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M
+Specialists: none (lean)
+Blocking items: 1 | Recommended: 8
+Summary: Re-Review nach Commit 930b10a. B2 bis B4 und alle 11 Empfehlungen sind behoben. B1 ist nur teilweise behoben: Die Formel `lwme_groesse` ist neu, ihre Listenbreiten sind nachgerechnet und stimmen. Die Konstante 368 setzt aber 99 Byte für sechs ungenannte Kommando-Namen voraus (Gerüst ohne `arten` 269 Byte), während die GDDs mindestens 8 bis 10 Spieler-Kommandos kennen. Die „genau“-Werte in AC-13b lassen sich deshalb nicht nachbauen. Registry ohne Konflikt (52 Treffer). Nach der Regel „höchstens ein Re-Review“ wird der Blocker direkt behoben, ohne weiteren Lauf.
+Prior verdict resolved: Partial (B2, B3, B4 Yes; B1 No)
+Findings:
+- [BLOCKING] Formulas `lwme_groesse`, AC-13b: `arten` (Namen und Anzahl) festlegen, danach Gerüst, Index-Breite von `art` und 37 612 neu rechnen. Für den typischen Fall „genau 5 381“ fehlen alle Feldwerte: feste Werte nennen oder auf „höchstens“ umstellen.
+- [RECOMMENDED] Regel 3: Der Satz zu Weltstart oder Import wird erst nach dem Schreiben beider Plätze angehängt, gesichert erst nach `platz_takt_s` (120 s). Die Aussage „ein kurzer Besuch steht im nächsten Platz“ gilt dort nicht, und ohne den ersten Satz fehlt `start_utc_s`.
+- [RECOMMENDED] Formulas `messung_groesse`: „`kopf_byte` höchstens 760“ gilt nur für die Startwerte, bei 64/64 sind es etwa 2,9 KB.
+- [RECOMMENDED] Formulas `lwme_groesse`: An den oberen Spannen brauchen die Positionen 4 Stellen, die 149 356 Byte sind zu niedrig.
+- [RECOMMENDED] AC-26: „30 s“ ist gleich `nachhol_sicherung_s` (30), ein Wettlauf. „nach bestätigtem Sicherungspunkt“ oder mehr als 30 s verwenden.
+- [RECOMMENDED] Edge Cases Tab und App, AC-17: Gleiche `person` gibt es nur nach einem Import. Bei zwei getrennten Starts greift die Vereinigung nie.
+- [RECOMMENDED] States and Transitions: Die Übergänge Läuft → Aus und Voll → Aus fehlen.
+- [RECOMMENDED] Interactions: Die Zeile Spielstand nennt die Ereignisse „neue Welt bereit“ und „Import geladen“ nicht. Das Beispiel `messung_groesse` (2 800 Byte) zählt den Kopf nicht mit.
+Reviewed-Content-Hash: design/gdd/test-messung.md 14c93fcd9f0b12da7d99788aedb1557bd928f381
+Reviewed-Content-Hash: design/registry/entities.yaml e297aba5135628fa7850923c5ced3672cce52b30
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/nachweis.md 2194659da1a57fbb7f0c35438695d8f78e0dd960
+Reviewed-Content-Hash: design/gdd/prognose.md d22975ad03f5b2b59ebbc6cd3a670b0fa6035331
+Reviewed-Content-Hash: design/gdd/spielstand.md 9379823b77771da5d795d4a41a75dea35721ae0d
+Reviewed-Content-Hash: design/gdd/simulationskern.md 0fa579857206e02534af05d23a706f0ffbb8fb1f
+Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 494230a4c6a1ae774c3a37667a753abf1aa5e2e1
+Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63

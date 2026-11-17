@@ -1,6 +1,6 @@
 # Karte und Netzdarstellung
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
 > **Last Updated**: 2026-11-17 (Blocker aus dem Design-Review behoben)
 > **Last Verified**: 2026-11-16

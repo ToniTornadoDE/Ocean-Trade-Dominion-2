@@ -1,6 +1,6 @@
 # Ereignisse (klein)
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
 > **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
 > **Last Verified**: 2026-11-14
