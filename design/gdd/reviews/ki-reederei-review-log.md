@@ -24,3 +24,31 @@ Reviewed-Content-Hash: design/gdd/simulationskern.md da612b610fa5233e35063f14f32
 Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md 6adea206f7362acc4dfc8777c6a65b21cb28ff9b
 Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md 671c002ffa8f508e0384e8f805ba3cb869084889
 Reviewed-Content-Hash: design/gdd/nachweis.md 18e6372ad3c745fe47c45fab31487b33fc94dd79
+
+## Review — 2026-11-17 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: keine (Lean-Modus)
+Blocking items: 0 | Recommended: 5
+Summary: Re-Review nach den Fixes in Commit 60046a1. Beide Blocker sind behoben. Die Kasse nach `linie_kaufen` zieht jetzt nur `linie_preis` ab (AC-11 28 000 000, AC-12e 25 600 000, AC-15 20 800 000 / 13 600 000 / 13 600 000, AC-22 8 800 000). AC-13 schließt S1 bis S5 aus, und alle drei Hub-Fälle gehen auf. Nachgerechnet und stimmig sind außerdem AC-9, AC-18, AC-23, AC-25, AC-34, AC-35, AC-39, AC-48 und der Frühpfad. Alle fünf Empfehlungen des ersten Reviews sind umgesetzt: Investitionen Regel 3 und Edge Case Stichtag, Wirtschaft Edge Case Kauf, Kern-AC-79 mit Rangfolge von `quelle_erschoepft`, Seam-Zeitpunkt in AC-12, Vorsprung `ki_klasse` sowie Weltdaten und Prognose. Die Registry-Werte stimmen (`ki_zug_phase` 60, `ki_takt_s` 3600, `ki_heimathaefen` [5], Ersatz 1, `ki_name`, Preise, `startkapital`, `deckel_teu`, `frachtberg_pm`, `stau_dauer_s`, `kais_max`, `linien_max`). Die Registry hat sich nur durch Einträge der Karte geändert.
+Prior verdict resolved: Yes
+Findings:
+- [RECOMMENDED] Acceptance Criteria AC-46 (Zeile 536): Dort steht noch „Maß: vorläufig, Open Question 6“. Open Question 6 ist beantwortet: 2 dp in Fremd 1 (Karte und Netzdarstellung, Regel 3). Das Kriterium kann jetzt eine messbare Breite nennen.
+- [RECOMMENDED] Dependencies, nachgelagert (Zeile 361): Ereignisse (klein) steht noch auf „in Arbeit“. `ereignisse.md` ist Designed und nennt die KI-Reederei (Regel 13).
+- [RECOMMENDED] Dependencies, vorgelagert (Zeile 341): Weltdaten steht dort und im Systemindex auf Approved. Der Kopf von `weltdaten.md` sagt aber „In Review“. Die Abweichung liegt bei Weltdaten, nicht in diesem GDD; zu klären beim nächsten Nachzug der Weltdaten.
+- [RECOMMENDED] Player Fantasy und Tuning Knobs fehlen weiter. Bei `standard` ist das nur ein Hinweis. Die Knöpfe stehen verteilt in den Variablentabellen der Formulas.
+- [RECOMMENDED] Open Questions 1 (`quelle` des KI-Kontos, `q(K2)`) und 3 (Seam `wartend_setzen`) sind noch offen. Sie blockieren das Design nicht, müssen aber vor dem Code des Spikes beziehungsweise vor den ersten KI-Tests geklärt sein.
+Reviewed-Content-Hash: design/gdd/ki-reederei.md 8f608344e2a735d6a954a27e6f9a33c3654fa238
+Reviewed-Content-Hash: design/registry/entities.yaml 71dea262747f22171c8444e8c3b5300f85c36241
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 4a36938c50a3194937aa597564e09e30265dedc7
+Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 494230a4c6a1ae774c3a37667a753abf1aa5e2e1
+Reviewed-Content-Hash: design/gdd/simulationskern.md 0fa579857206e02534af05d23a706f0ffbb8fb1f
+Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md d1592a1b316f67804d10fc65fbec4176019b5024
+Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md cb03ed4b2e18e6331d81687d8d92c40ee0fa194d
+Reviewed-Content-Hash: design/gdd/nachweis.md 2194659da1a57fbb7f0c35438695d8f78e0dd960
+Reviewed-Content-Hash: design/gdd/weltdaten.md a6486f1d682b6f26947fdce599bd2f645c66c54e
+Reviewed-Content-Hash: design/gdd/prognose.md d22975ad03f5b2b59ebbc6cd3a670b0fa6035331
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 6a5a1f633ff90437425c7953416f924929c3a820
+Reviewed-Content-Hash: design/gdd/ereignisse.md 9af52346cb67e475ed607223cae474a7a7b4cadd
+Reviewed-Content-Hash: design/gdd/spielstand.md 9379823b77771da5d795d4a41a75dea35721ae0d
