@@ -450,6 +450,7 @@ Der Kern hängt von keinem anderen GDD-System ab; er läuft headless aus Seed un
 | Nachweis | Kontrollverlauf, Log, Eingriffs-IDs, Status „nicht ermittelt“ | Wert und Fenster, Ende nach Regel 17 |
 | Spielstand | Zustand je Schlüssel, Seed, Log, Vorgaben aus Regel 26, Status („nicht gesichert“, „woanders geöffnet“, Uhr-Rückfrage) | geladener Zustand, Schreibstatus, Antwort auf die Uhr-Rückfrage |
 | Zeitraffer, Rückkehr, Logbuch | Ereignisstrom, An- und Abmeldung als Abnehmer, Zusammenfassungen | nichts |
+| Test-Messung | Signal „Öffnen“ (Regel 17, `besuch_pause_s`) | nichts |
 | Gemeinsame Welt (Full Vision) | geteilte Welt, Besitzer | offen |
 
 **Keine direkte Abhängigkeit:** Karte und Netzdarstellung sowie Entscheidungs-Oberfläche lesen den Kern nicht selbst (Entscheidung des Nutzers, 2026-11-08). Sie nutzen Lesesichten, die die Fachsysteme aus dem Snapshot anbieten; jedes Fachsystem-GDD muss seine Lesesicht festlegen. Statusmeldungen des Kerns laufen über den Spielstand; welcher Bildschirm sie zeigt, legen die GDDs von Spielstand und Einstieg fest (vorläufig).

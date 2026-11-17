@@ -291,7 +291,7 @@ The wert_gueltig formula is defined as:
 | ---- | ---- | ---- | ---- |
 | Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | Designed |
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | nicht entworfen |
-| Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | nicht entworfen |
+| Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | Approved |
 | Chronik (22, Alpha) | weich | gehaltene Nachweise | nicht entworfen |
 
 **Nachzüge:** Systemindex Zeile 11 in Phase 5 dieser Session. Weltdaten (Nachweis als Abhängigen), Wirtschaft und Abrechnung (Open Question erledigt) und der Zähler `wartezeit_kai_s` stehen unter Open Questions, weil sie Approved-GDDs ändern.
@@ -549,7 +549,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | Dependencies | `design/gdd/systems-index.md` Zeile 11 | Abhängigkeiten und Status dieses Systems | Phase 5 dieser Session |
 | Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | Designed |
 | UI Requirements | Zeitraffer, Rückkehr, Logbuch (16) | Liste je Fenster, „Nachweis wird gerechnet“ | offen (nicht entworfen) |
-| Dependencies, Edge Cases | Test-Messung (20) | `sp`, `se`, `abstand`, Trefferquote | offen (nicht entworfen) |
+| Dependencies, Edge Cases | Test-Messung (20) | `sp`, `se`, `abstand`, Trefferquote | Approved |
 | Dependencies | Chronik (22) | gehaltene Nachweise | offen (Alpha) |
 
 ## Acceptance Criteria

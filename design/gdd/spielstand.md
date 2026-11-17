@@ -24,7 +24,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 **Speicher**
 
-1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung; vorher bietet das Spiel den Export an (Regel 15).
+1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung; vorher bietet das Spiel den Export an (Regel 15). Der Abschnitt `messung` wird in den ersten Platz der neuen Welt übernommen (Test-Messung, Edge Cases).
 2. Spielstand ist der Host-Speicher, den Simulationskern Regel 26 verlangt: zwei Plätze, ein Anhänge-Journal und die kleinen Einträge für Generation, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Im Web-Build liegen sie in einer eigenen IndexedDB-Datenbank, getrennt von Godots `/userfs`; headless und in Tests tritt ein Fake-Speicher mit derselben Schnittstelle an ihre Stelle. Die Datenbank hat drei Stores: `klein` (Generation, `zuletzt_aktiv`, Zielzeit), `journal` und `plaetze`; `journal` und `plaetze` tragen je eine Wächterkopie der beanspruchten Generation. Das Beanspruchen der Generation beim Laden schreibt in einer Transaktion über alle drei Stores den Generationseintrag und beide Kopien; jede andere Transaktion umfasst genau einen Store. IndexedDB reiht Lese-Schreib-Transaktionen nur bei überlappendem Umfang ein (W3C IndexedDB 3.0, §2.7.2), ein Platzschreiben hält so nie einen Journal-Eintrag auf. Der Fake-Speicher kann jedes Schreiben verzögern, scheitern lassen oder nie beantworten und reiht Transaktionen ebenso ein. Wie Plätze, Journal und Generation zusammenwirken, regelt allein Regel 26; dieses GDD wiederholt es nicht.
 3. Spielstand meldet ein Schreiben erst als bestätigt, wenn die Transaktion `oncomplete` meldet, und als gescheitert bei `onerror` oder `onabort`. Jeder Platz wird in einer eigenen Transaktion geschrieben. Jede Transaktion auf `plaetze` oder `journal` liest zuerst die Wächterkopie ihres Stores, jede Transaktion auf `klein` den Generationseintrag im selben Store; ist der gelesene Wert höher als die eigene Generation, bricht Spielstand ab, ohne zu schreiben, und geht nach Gesperrt mit „woanders geöffnet“. Das gilt für Plätze, Journal-Einträge, das Löschen nach Regel 9, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Das Beanspruchen bleibt die einzige Transaktion über mehrere Stores.
 
@@ -287,11 +287,11 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | Schiffe und Reisen | Abschnitt `schiffe` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Engpass und Grundsätze | Abschnitt `engpass` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Wirtschaft und Abrechnung | Abschnitt `wirtschaft` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
-| KI-Reederei | Abschnitt `ki`, Version 1 (`grundsatz_seit`); fehlt er, setzt die Migration 0 (KI-Reederei Regel 11) | Abschnitt, Version 1, Migrationen | hart für sie | Designed |
-| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | nicht entworfen bzw. in Arbeit |
-| Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Designed |
+| KI-Reederei | Abschnitt `ki`, Version 1 (`grundsatz_seit`); fehlt er, setzt die Migration 0 (KI-Reederei Regel 11) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
+| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | Approved |
+| Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | nicht entworfen |
-| Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | nicht entworfen |
+| Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | Approved |
 | Zeitraffer, Rückkehr, Logbuch | Status „nicht gesichert“ zur Anzeige während des Besuchs | nichts | weich | nicht entworfen |
 | Push (Alpha) | offen | offen | weich | nicht entworfen |
 
@@ -319,6 +319,7 @@ Spielstand besitzt keinen eigenen Bildschirm außer dem Menü Spielstand und den
 | Stand | Zeit der letzten bestätigten Sicherung; bei „nicht gesichert“ dieser Hinweis | keine |
 | Exportieren | Dialog mit Dateiname `linienwerk-JJJJ-MM-TT.lws` | „Datei sichern / teilen“, „Als Text kopieren“ |
 | Importieren | Datei wählen oder Text einfügen, danach Vergleich (Regel 16) | „Alten zuerst exportieren“, „Ersetzen“, „Abbrechen“ |
+| Messung teilen | Untertitel „Für die Testauswertung“; nur sichtbar, wenn `messung_aktiv` true ist (Test-Messung Regel 12) | öffnet das Sheet „Messung teilen“ |
 | Neue Welt | Hinweis, dass die Welt ersetzt wird; Angebot zum Export | Bestätigung, Umriss-Button |
 
 **Meldungen**
@@ -352,7 +353,7 @@ Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_liv
 | Visual/Audio, UI Requirements | `design/art/art-bible.md` Abschnitt 2 (Speicher-Warnung im Tab), Abschnitt 4 (Destruktive Aktionen, Palette) | Petrol-Hoch, Knochenweiß, kein Zinnober, Umriss-Button mit Bestätigung | vorhanden |
 | Regeln 2, 3, 10; Edge Cases | W3C IndexedDB 3.0, §2.7.1 und §2.7.2 (zitiert im Review-Log `design/gdd/reviews/spielstand-review-log.md`) | Zurückrollen bei Abbruch, Einreihung bei überlappendem Umfang | extern; Einhaltung durch WebKit NOT SOURCEABLE |
 | Regeln 2, 7, 18; Edge Cases | `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md` | IndexedDB direkt, 2,44 ms, Signale beim Verlassen, getrennte Speicher, `persist()` | vorhanden |
-| Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | offen, nicht entworfen |
+| Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | geregelt, Approved |
 | Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | offen, nicht entworfen |
 | UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand | offen, nicht entworfen |
 
@@ -465,4 +466,4 @@ Nicht automatisch prüfbar: Einfrieren unter iOS, die 7-Tage-Löschung im Safari
 | Base64-Auffüllung in Godot und Textgrenze der Zwischenablage auf dem iPhone (NOT SOURCEABLE) | Messung (AC-11, AC-41) | vor dem ersten Sprint mit Spielstand |
 | Speicherweg IndexedDB über `JavaScriptBridge` und Ersatz für andere Ziele | `/architecture-decision` | ADR vor dem Bau |
 | Nachtrag: Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze und Weltdaten nennen Spielstand nicht in ihren Dependencies | jeweiliges GDD | nächste Überarbeitung dieser GDDs |
-| Inhalt von `messung` | GDD Test-Messung | beim Entwurf von System 20 |
+| Inhalt von `messung` | GDD Test-Messung | erledigt (Test-Messung Approved, 2026-11-17) |

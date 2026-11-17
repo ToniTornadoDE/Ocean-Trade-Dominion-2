@@ -355,7 +355,7 @@ The ablage_groesse formula is defined as:
 | Nachweis | hart | Schwellen `stufe_klein_pm`, `stufe_mittel_pm`, `stufe_gross_pm`; Ablage für `vergleich` | Designed |
 | Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Designed |
 | Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | nicht entworfen |
-| Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | nicht entworfen |
+| Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | Approved |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
 
 Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen sowie Engpass und Grundsätze laufen im Fork nur mit. Eine eigene Schnittstelle zur Prognose haben sie nicht. Die KI-Reederei rechnet im Fork ihre Züge neu, unabhängig vom `prognose_seed` (KI-Reederei Regel 9, AC-34).
@@ -453,7 +453,7 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 | Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden; der Abschnitt folgt dem Kern-Nachzug zu Regel 26 |
 | Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | nicht entworfen |
 | Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Designed |
-| Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | nicht entworfen |
+| Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | Approved |
 | Overview, Player Fantasy, Visual/Audio | `design/gdd/game-concept.md` Säulen 3 und 4, Design test; `design/art/art-bible.md` Abschnitte 1 bis 4 | Richtung und Zeitraum statt Summe, Messing gestrichelt, Ruhe | vorhanden; die Art Bible braucht die Ergänzungen aus Visual/Audio |
 
 ## Acceptance Criteria

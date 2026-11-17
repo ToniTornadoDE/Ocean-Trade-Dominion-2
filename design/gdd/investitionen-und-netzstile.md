@@ -287,7 +287,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | in Arbeit |
 | Prognose | offen | ob Käufe eine Prognose bekommen, entscheidet Prognose | in Arbeit |
 | Einstieg | weich | zeigt den Startzustand | nicht entworfen |
-| Test-Messung | weich | Stilmaß `hub_pm`, erschlossene Regionen | nicht entworfen |
+| Test-Messung | weich | Stilmaß `hub_pm`, erschlossene Regionen | Approved |
 | Fortschritt (Alpha) | hart | erschlossene Regionen, weitere Senken | nicht entworfen |
 | Chronik (Alpha) | weich | Stilmaß, Käufe aus dem Hauptbuch | nicht entworfen |
 

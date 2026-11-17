@@ -257,7 +257,7 @@ Die Test-Messung hängt von fünf Systemen ab, vier davon hart; nur Investitione
 
 **Downstream:** keine im Spiel. Ausgewertet wird außerhalb des Spiels durch die Testleitung, mit den Abbruchkriterien 2 und 4 des Konzepts.
 
-**Bidirektionalität.** Spielstand, Nachweis, Prognose und Investitionen nennen die Test-Messung schon. Der Simulationskern nennt sie nicht; das ist ein Nachtrag für seine nächste Überarbeitung (Open Questions). Die Status-Einträge „nicht entworfen“ zur Test-Messung in diesen GDDs werden nach dem Design-Review nachgezogen.
+**Bidirektionalität.** Spielstand, Nachweis, Prognose und Investitionen nennen die Test-Messung schon. Der Simulationskern nennt sie seit dem Nachzug vom 2026-11-17 ebenfalls. Die Status-Einträge „nicht entworfen“ zur Test-Messung in diesen GDDs werden nach dem Design-Review nachgezogen.
 
 **Nachzüge** (je mit Freigabe, nicht Teil dieses GDD):
 
@@ -329,9 +329,9 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 | Regeln 5 und 7, Formel `trefferquote_pm` | Nachweis Regel 12, Formel `vergleich`, Interactions | `sp`, `se`, `vergleich`, `abstand`, „nicht ermittelt“, Lesesicht | vorhanden |
 | Regel 5 | Prognose Regeln 12 und 13 | Flag „vollständig“, `ablage_max` | vorhanden |
 | Regel 3 | Investitionen und Netzstile Regel 17, Formel Stilmaß | `hub_pm`, Regionen | vorhanden |
-| Regeln 8 und 13, Edge Cases | Spielstand Regeln 1, 6, 12, 15, 16 | Abschnitt `messung`, neue Welt, Migration, Export, Import | Regel 1 und Menü: Nachzug offen |
+| Regeln 8 und 13, Edge Cases | Spielstand Regeln 1, 6, 12, 15, 16 | Abschnitt `messung`, neue Welt, Migration, Export, Import | vorhanden |
 | Formeln `rueckkehr_tage`, `trefferquote_pm` | Game Concept, Abbruchkriterien 2 und 4, MVP-Punkt 13 | 14 Tage, mindestens 10 Tage, Schwelle durch technical-director | vorhanden |
-| Dependencies | Simulationskern Dependencies | nennt Test-Messung nicht | Nachtrag offen |
+| Dependencies | Simulationskern Dependencies | nennt Test-Messung | vorhanden |
 
 ## Acceptance Criteria
 
@@ -388,8 +388,8 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 
 | # | Frage | Wer | Bis |
 | ---- | ---- | ---- | ---- |
-| 1 | Spielstand Regel 1 übernimmt `messung` bei neuer Welt; Menüpunkt „Messung teilen“ | game-designer | vor dem Bau des Spielstands |
-| 2 | Simulationskern nennt die Test-Messung in Dependencies | game-designer | nächste Überarbeitung des Kerns |
+| 1 | Spielstand Regel 1 übernimmt `messung` bei neuer Welt; Menüpunkt „Messung teilen“ | game-designer | erledigt (Nachzug 2026-11-17) |
+| 2 | Simulationskern nennt die Test-Messung in Dependencies | game-designer | erledigt (Nachzug 2026-11-17) |
 | 3 | Schwelle der Trefferquote für Kriterium 2 | technical-director | vor Prüfpunkt C |
 | 4 | Testprotokoll: Home-Screen-App, „Messung teilen“ am Ende jeder Runde, Hinweis „unaufgefordert“ (eigene Erinnerung erlaubt, keine Bitte der Testleitung); ab der dritten Runde beginnt jede Runde in einem leeren Speicher (Regel 10) | qa-lead | vor Prüfpunkt C |
 | 5 | Besuche ohne Eingriff: Gilt ein Öffnen ohne Eingriff als Rückkehr? Vorerst ja; die Auswertung meldet den Anteil daneben | game-designer, qa-lead | vor Prüfpunkt C |
