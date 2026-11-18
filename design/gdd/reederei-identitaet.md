@@ -1,0 +1,257 @@
+# Reederei-Identität
+
+> **Status**: Designed
+> **Author**: Nutzer + Claude (`/design-system`)
+> **Last Updated**: 2026-11-18
+> **Last Verified**: 2026-11-17
+> **Implements Pillar**: Säule 5 (Meine Reederei)
+
+## Summary
+
+Reederei-Identität lässt den Spieler vor der ersten Welt seine Reederei gründen: einen eigenen Namen und eine von sieben Hausfarben. Der Heimathafen ist im MVP fest Hamburg. Die Werte stehen danach fest, liegen als kleiner Abschnitt im Simulationszustand und färben und benennen Netz, Bogenkopf und Logbuch.
+
+> **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung`
+
+## Overview
+
+Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neuen Welt legt der Spieler auf einem Gründungsblatt zwei Dinge fest: einen eigenen Reedereinamen und eine Hausfarbe aus den sieben Werten der Art Bible. Der Heimathafen ist im MVP fest Hamburg. Alle drei Werte stehen danach für diese Welt fest. Das System schreibt sie einmal bei der Anlage der Welt in einen eigenen Abschnitt des Simulationszustands. Danach bietet es nur noch eine Lesesicht an: Die Karte malt das eigene Netz in der Hausfarbe, Investitionen und Netzstile baut den Startzustand am Heimathafen, die KI-Reederei weicht der Heimatregion des Spielers aus, und Oberfläche und Logbuch zeigen den Namen. Es gibt keine Kommandos, keine Zufallszüge und keine Änderung im laufenden Spiel. Ohne dieses System wäre das Netz eine namenlose Minze-Linie; mit ihm sagt die Karte auf einen Blick: Das ist meine Reederei. Farbe und Name erfüllen Säule 5 nicht allein, das leistet das Netz selbst. Sie machen das Netz aber als meines lesbar.
+
+## Detailed Design
+
+### Core Rules
+
+**Gründung**
+
+1. Reederei-Identität gilt nur für Besitzer 1, den Spieler. Name und Flagge der KI-Reederei regelt deren GDD (`ki_name`).
+2. Eine Welt entsteht nur über das Gründungsblatt. Den Platz im Ablauf legt Einstieg fest: Beim ersten Start mit leerem Speicher folgt das Blatt direkt. Bei einer bestehenden Welt folgt es erst nach der Bestätigung „neue Welt“ und dem Export-Angebot (Spielstand Regel 1). Das Blatt zeigt drei Dinge:
+   - ein Namensfeld, leer, mit dem Platzhalter „Name der Reederei“ und dem Zähler „n / 24“;
+   - die sieben Farbtupfen der Liste `hausfarben`, Minze ist vorausgewählt;
+   - den Heimathafen als Text, nicht wählbar, dazu den Satz „Name und Farbe gelten für diese Welt und lassen sich später nicht ändern.“
+3. Name: Er wird nach der Formel `name_normalisiert` aufbereitet und ist gültig nach `name_gueltig` (Formulas): 1 bis 24 Zeichen, erlaubt sind lateinische Buchstaben, Ziffern, Leerzeichen und `. - & ' ’`, mindestens ein Buchstabe oder eine Ziffer, und er darf keinem `ki_name` gleichen. Unerlaubte Zeichen nimmt das Feld nicht an. Ab 24 Zeichen nimmt es nichts mehr an.
+4. Solange der Name ungültig ist, ist „Reederei gründen“ gesperrt. Unter dem Feld steht genau ein Hinweis in dieser Reihenfolge: leer → „Gib deiner Reederei einen Namen.“; ohne Buchstabe oder Ziffer → „Der Name braucht mindestens einen Buchstaben oder eine Ziffer.“; gleich `ki_name` → „So heißt schon eine andere Reederei.“ Der leere Hinweis erscheint erst nach dem ersten Antippen des Felds.
+5. Hausfarbe: Ein Tipp auf einen Tupfen wählt ihn, es ist immer genau einer gewählt. Gespeichert wird der Schlüssel (`minze`, `blattgruen`, `himmel`, `kornblume`, `violett`, `orchidee`, `rose`), nie der Hex-Wert. Die Hex-Werte stehen in den Darstellungsdaten nach der Art Bible.
+6. Heimathafen: Im MVP gilt der Regeldaten-Wert `spieler_heimathafen` = 1 (Hamburg, Klasse A). Bei der Gründung kopiert das System ihn in den Zustand. Eine spätere Regeldaten-Version mit anderem Wert ändert eine bestehende Welt nicht.
+7. „Reederei gründen“ übergibt Name, Schlüssel und Heimathafen als Gründungsparameter an die Anlage der Welt. Abbrechen verwirft die Eingabe. Gab es vorher eine Welt, bleibt sie unverändert, weil Spielstand erst bei der Anlage eine neue Generation beansprucht.
+
+**Zustand**
+
+8. Bei der Anlage der Welt legt das System als Erstes den Abschnitt `identitaet` (Version 1) an, mit den Feldern `name` (Text), `hausfarbe` (Text) und `heimathafen` (Ganzzahl). Danach liest Investitionen und Netzstile den Heimathafen für Regel 15 und die KI-Reederei die Heimatregion für Regel 2.
+9. Der Abschnitt ändert sich nach der Anlage nie. Es gibt kein Kommando, keinen Zufallszug und kein geplantes Ereignis. Er zählt zur Prüfsumme des Simulationszustands. Zwischenstand, Fork der Prognose und Kontrollverlauf kopieren ihn unverändert. Abschnitt und Lesesicht laufen headless und deterministisch, auch im Golden-Run; nur das Gründungsblatt ist UI.
+10. Lesesicht `identitaet_lesen()` mit diesen Feldern: `name`, `hausfarbe_schluessel`, `hausfarbe_hex` (aus den Darstellungsdaten), `heimathafen`, `heimatregion` (aus den Weltdaten). Die Sicht liest nur und gibt nie eine veränderbare Referenz heraus.
+
+### States and Transitions
+
+| Zustand | Bedeutung | Übergang |
+| ---- | ---- | ---- |
+| Ohne Welt | Speicher leer oder beide Plätze ungültig; die Lesesicht ist leer | Einstieg öffnet das Blatt → Gründung |
+| Gründung | Blatt offen, Eingabe läuft | „Reederei gründen“ bei gültigem Namen → Gegründet; Abbrechen → zurück zum vorherigen Zustand (Ohne Welt oder Gegründet mit alter Welt) |
+| Gegründet | Abschnitt steht, nur Lesen | bestätigte neue Welt → Gründung; Import → Gegründet mit den Werten des Imports |
+
+### Interactions with Other Systems
+
+| System | Richtung | Daten | Besitzer der Schnittstelle |
+| ---- | ---- | ---- | ---- |
+| Weltdaten | liest | Hafen 1, `name_key`, Region des Hafens | Weltdaten |
+| Darstellungsdaten (Art Bible) | liest | Hex je Schlüssel in `hausfarben` | Reederei-Identität (Liste), Art Bible (Werte) |
+| KI-Reederei | liest | `ki_name` für die Namensprüfung; liefert die Heimatregion von Besitzer 1 | KI-Reederei (`ki_name`), Reederei-Identität (Heimatregion) |
+| Investitionen und Netzstile | liefert | Heimathafen bei der Anlage (Regel 15) | Reederei-Identität |
+| Karte und Netzdarstellung | liefert | `hausfarbe_hex` für eigene Routen, Ringe, Marken; ohne Wert Minze | Reederei-Identität |
+| Entscheidungs-Oberfläche | liefert | Name und Hausfarben-Kennung im Bogenkopf | Reederei-Identität |
+| Zeitraffer, Rückkehr, Logbuch | liefert | Name, wo das Logbuch die Reederei nennt | Reederei-Identität |
+| Spielstand | liefert | Abschnitt `identitaet` beim Sichern und Laden, Migration ab Version 1 | Spielstand (Format), Reederei-Identität (Inhalt) |
+| Einstieg | liest / liefert | öffnet das Blatt im Ablauf und empfängt die Gründungsparameter | Einstieg (Ablauf), Reederei-Identität (Blatt) |
+| Prognose, Nachweis | indirekt | kopieren den Abschnitt im Fork und im Kontrollverlauf | Simulationskern |
+
+**Technisches Risiko:** Die Bildschirmtastatur für das Namensfeld im Godot-Web-Build ist auf iPhone und Android ungeprüft, und die Engine-Referenz deckt sie nicht ab. Vor dem Bau prüft ein kleiner Spike Eingabe, Umlaute und das automatische `’` von iOS.
+
+**Abweichung von der Art Bible:** Zum Einstieg heißt es dort „Einer zeigt, nichts wird abgefragt.“ Das Gründungsblatt fragt trotzdem ab, laut Entscheidung des Nutzers vom 2026-11-17. Der Nachzug steht in Cross-References.
+
+## Formulas
+
+Alle Formeln laufen nur auf dem Gründungsblatt. Sie gehören nicht zu Klasse A und berühren den Zustand nicht. Den Zustand berührt nur ihr Ergebnis, der Name, und der wird einmal geschrieben (Regel 8).
+
+### Eingabe beim Tippen
+
+The `name_live` formula is defined as:
+
+`name_live(alt, z) = alt + z`, wenn `erlaubt(z)` ∧ ¬(z = Leerzeichen ∧ (alt leer ∨ alt endet auf Leerzeichen)) ∧ `laenge(alt) < name_max`; sonst `alt`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| alt | Text | 0 bis `name_max` Zeichen | calculated | bisheriger Feldinhalt |
+| z | Zeichen | ein Unicode-Codepunkt | Eingabe | neu getipptes Zeichen; ein Einfügen läuft Zeichen für Zeichen durch die Formel |
+| erlaubt(z) | bool | — | constant | wahr für Buchstaben (Kategorie L*) aus Basis-Latein, Latin-1-Ergänzung und Latin Extended-A (U+0000 bis U+017F), für kombinierende Akzente U+0300 bis U+036F, für die Ziffern 0 bis 9, für das Leerzeichen U+0020 und für `. - & ' ’` (U+002E, U+002D, U+0026, U+0027, U+2019); nur lateinische Schrift, weil das MVP nur deutsch ist (Entscheidung des Nutzers) |
+| laenge | int | 0 bis `name_max` | calculated | Unicode-Codepunkte nach NFC |
+| name_max | int | 16 bis 32, Start 24 | data file | Höchstlänge |
+
+**Output Range:** 0 bis `name_max` Zeichen. Es gibt kein führendes und kein doppeltes Leerzeichen. Ein Leerzeichen am Ende ist erlaubt, damit ein zweites Wort beginnen kann (Entscheidung des Nutzers).
+**Example:** `alt` „Nordlicht“ und z = Leerzeichen ergibt „Nordlicht “ (10). Mit einem zweiten Leerzeichen bleibt „Nordlicht “. 30 eingefügte Zeichen ergeben die ersten 24 erlaubten.
+
+### Normalisieren beim Gründen
+
+The `name_normalisiert` formula is defined as:
+
+`name_normalisiert(e) = rechts_kuerzen(NFC(e))`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| e | Text | Ergebnis von `name_live` | calculated | Feldinhalt beim Tipp auf „Reederei gründen“ |
+
+**Output Range:** 0 bis `name_max` Zeichen, ohne Leerzeichen am Rand. NFC macht eine Zeichenkette nie länger, als sie war.
+**Example:** „Nordlicht “ wird „Nordlicht“ (9); e + U+0301 wird é (1).
+
+### Gültigkeit
+
+The `name_gueltig` formula is defined as:
+
+`name_gueltig(n) = 1 ≤ laenge(n) ≤ name_max ∧ ∃ Buchstabe oder Ziffer im Sinne von erlaubt(z) in n ∧ ∀ k ∈ ki_namen: casefold(n) ≠ casefold(name_normalisiert(k))`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| n | Text | Ergebnis von `name_normalisiert` | calculated | Kandidat |
+| ki_namen | Liste Text | MVP 1 Eintrag („Südkreuz“) | data file (KI-Reederei, `ki_name`) | Namen aller KI-Besitzer |
+| casefold | Funktion | — | constant | Unicode-Casefolding; „SÜDKREUZ“ und „südkreuz“ sind gleich |
+
+**Output Range:** wahr oder falsch. Ist es falsch, ist „Reederei gründen“ gesperrt, und der Hinweis folgt Regel 4.
+**Example:** „Müller & Söhne“ → wahr. „---“ → falsch (keine Buchstaben oder Ziffern). „SÜDKREUZ“ → falsch (gleicht der KI).
+
+**Grenzen geprüft:** Bei `name_max` 16 passen typische Namen gerade noch, bei 32 kürzt der Bogenkopf öfter (UI Requirements). Bei 0 wäre keine Gründung möglich, deshalb verlangt die Ladeprüfung der Regeldaten mindestens 16.
+
+## Edge Cases
+
+**Gründung**
+
+- **If der Spieler zweimal schnell auf „Reederei gründen“ tippt**: Der erste Tipp sperrt den Knopf mit der Aufschrift „Wird gegründet …“, bis Spielstand beide Plätze bestätigt hat oder das Schreiben scheitert. Es entsteht genau eine Welt.
+- **If das Schreiben der neuen Welt scheitert** („Speichern nicht möglich“, Spielstand AC-15): Das Blatt bleibt offen, und die Eingaben stehen noch darin, bis die App schließt. Ein neuer Tipp auf „Reederei gründen“ versucht es erneut. Gespeichert wird nichts.
+- **If die App schließt, während das Blatt offen ist**: Die Eingabe geht verloren. Beim nächsten Start gilt der vorherige Zustand: Ohne Welt zeigt ein leeres Blatt, eine alte Welt bleibt erhalten.
+- **If ein eingefügter Text Zeilenumbrüche, Tabs, Emoji oder nicht-lateinische Buchstaben enthält**: `name_live` lässt diese Zeichen fallen. Der Rest kommt bis `name_max` an.
+- **If die Bildschirmtastatur das Blatt verdecken würde**: Das Blatt rückt über die Tastatur, und „Reederei gründen“ bleibt sichtbar (UI Requirements).
+- **If der Name nur aus Leerzeichen und Satzzeichen besteht**: `name_gueltig` ist falsch, es erscheint der zweite Hinweis aus Regel 4.
+
+**Laden und Versionen**
+
+- **If ein geladener Platz keinen Abschnitt `identitaet` hat**: Das Laden scheitert nach Spielstand Regel 12, es gibt keine Migration (Entscheidung des Nutzers).
+- **If der geladene Name leer ist oder mehr als 32 Codepunkte hat** (die Obergrenze der Spanne von `name_max`): Der Abschnitt gilt als beschädigt, und das Laden scheitert. Andere Abweichungen, etwa ein Name über einem später gesenkten `name_max` oder ein Name gleich einem später geänderten `ki_name`, nimmt das Laden an. Die Prüfung beim Laden ist bewusst lockerer als die beim Gründen, damit Regeldaten-Updates keine bestehende Welt brechen.
+- **If `hausfarbe` einen Schlüssel trägt, den die Darstellungsdaten nicht mehr kennen**: Der Schlüssel bleibt im Zustand, sodass die Prüfsumme unverändert bleibt. Die Lesesicht liefert den Hex-Wert von Minze `#40D0B0`, ohne Hinweis, wie Karte AC-20.
+- **If eine Regeldaten-Version den Hafen `heimathafen` entfernt** (Weltdaten, „entfernte Kennung“): Die Kennung bleibt im Zustand. Die Lesesicht liefert `heimatregion` leer und für den Heimathafen den Text „—“. Investitionen liest den Heimathafen nur bei der Anlage und ist nicht betroffen. Wie die KI mit leerer Heimatregion umgeht, regelt ihr GDD (Nachzug in Cross-References).
+- **If `spieler_heimathafen` in einer neuen Regeldaten-Version wechselt**: Bestehende Welten behalten ihren Heimathafen (Regel 6), nur neue Welten nehmen den neuen.
+- **If eine importierte Welt eine andere Identität trägt**: Die Werte des Imports gelten vollständig. Nach Rückfrage ersetzt der Import die bisherige Welt, wie Spielstand es regelt.
+
+**Zusammenspiel**
+
+- **If `spieler_heimathafen` in der Region von `ki_heimathafen` läge**: Die Ersatzregel der KI greift (KI-Reederei Regel 2). Im MVP kommt das nicht vor, weil Hamburg in Region 1 liegt und Santos in Region 3.
+- **If die Lesesicht vor der Anlage der Welt gelesen wird** (Zustand Ohne Welt): Sie ist leer. Die Karte zeichnet dann nichts Eigenes, und wo eine Farbe gebraucht wird, gilt Minze.
+
+## Dependencies
+
+**Upstream (dieses System liest)**
+
+| System | Art | Schnittstelle | Status | Gegenseite nennt 18 |
+| ---- | ---- | ---- | ---- | ---- |
+| Simulationskern | hart | Anlage der Welt mit Gründungsparametern; Abschnitt `identitaet` im Zustand und in der Prüfsumme (Regel 26) | Approved | nein; Reihenfolge der Anlage (Identität vor Investitionen) ist Nachzug |
+| Weltdaten | hart | Hafen `spieler_heimathafen`, seine Region, `name_key` | Approved | ja |
+| Spielstand | hart | Abschnitt `identitaet` sichern, laden, Regel 12 | Approved | nein, Nachzug |
+| Karte und Netzdarstellung | hart | Kartenfläche hinter dem Gründungsblatt, Heimathafen hervorgehoben | Approved | ja |
+| KI-Reederei | weich | `ki_name` für `name_gueltig`; ohne ihn entfällt die Prüfung auf Gleichheit | Approved | ja, Status „nicht entworfen“ veraltet |
+
+**Downstream (liest dieses System)**
+
+| System | Art | Schnittstelle | Status |
+| ---- | ---- | ---- | ---- |
+| Karte und Netzdarstellung | weich | `hausfarbe_hex`; ohne ihn Minze | Approved |
+| Investitionen und Netzstile | weich | `heimathafen` bei der Anlage (Regel 15, AC-22 vorläufig) | Approved, Nachzug: vorläufig → endgültig |
+| KI-Reederei | weich | `heimatregion` von Besitzer 1 (Regel 2, AC-42) | Approved, Nachzug: vorläufig → endgültig; leere Heimatregion |
+| Entscheidungs-Oberfläche | weich | `name`, Hausfarben-Kennung im Bogenkopf | In Design (Notiz an die Session) |
+| Zeitraffer, Rückkehr, Logbuch | weich | `name` | In Design (Notiz an die Session) |
+| Einstieg | hart | öffnet das Gründungsblatt im Ablauf, empfängt die Gründungsparameter | nicht entworfen |
+| Flagge (23), Plakate (24), Monetarisierung (28) | hart | Erweiterungspunkt: weitere Felder im Abschnitt `identitaet` ab Version 2 | Alpha |
+
+**Systemindex Zeile 18:** „Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei“.
+
+## Visual/Audio Requirements
+
+- **Blatt:** Das Gründungsblatt ist Knochenweiß `#ECE4D4` mit Petrol-Text, wie die Textkarte des Einstiegs (Art Bible, Abschnitt 2). Dahinter liegt die Karte, abgedeckt wie beim Einstieg. Hamburg trägt den offenen Knochenweiß-Führungsring.
+- **Tupfen:** sieben Kreise mit 40 dp Durchmesser, jeder mit einem Petrol-Rand von 2 dp (Art Bible: kein direkter Kontakt zwischen Hausfarbe und Knochenweiß). Der gewählte Tupfen bekommt einen Knochenweiß-Ring von 3 dp und einen weiteren Petrol-Ring von 2 dp, dazu ein Petrol-Häkchen. Den Farbnamen zeigt die Zeile „Hausfarbe: Minze“. So ist die Auswahl nie allein an der Farbe erkennbar.
+- **Hinweise unter dem Feld:** Petrol-Text mit einem Strich in Küstenlinie `#648084`. Zinnober und Messing kommen nie vor, beide sind laut Art Bible reserviert.
+- **Hausfarben-Kennung** (für Leser wie den Bogenkopf): ein senkrechter Strich von 4 × 22 dp in Hausfarbe auf Petrol, mit Petrol-Rand. Eine Fläche in Hausfarbe gibt es im MVP nicht, sie bleibt dem Plakat vorbehalten.
+- **Nach dem Gründen:** Die Karte zeigt die Startlinie sofort in Hausfarbe. Sie wird nicht gezeichnet, und es gibt weder Glühen noch Pulsieren (Karte und Netzdarstellung, Visual Requirements).
+- **Audio:** keines im MVP, Audio ist System 26 in Alpha.
+
+## Game Feel
+
+- Ein Tipp auf einen Tupfen oder eine Zeicheneingabe zeigt seine Wirkung innerhalb von 100 ms. Ring, Häkchen, Zähler und Hinweis wechseln ohne Animation.
+- Das Blatt gleitet in 200 ms von unten herein (ease-out). Bei offener Tastatur folgt es ihr ohne eigene Verzögerung.
+- „Reederei gründen“: Der Knopf wechselt sofort zu „Wird gegründet …“. Nach der Bestätigung durch Spielstand gleitet das Blatt in 250 ms ab, und die Abdeckung blendet gleichzeitig aus. Danach übernimmt Einstieg.
+- Gefühlsziel: ruhig und endgültig wie eine Unterschrift. Es gibt kein Konfetti und keinen Jubel.
+
+## UI Requirements
+
+- **Größe:** Das Blatt passt bei 390 × 844 ohne Scrollen. Bei offener Tastatur scrollt es, und der Knopf „Reederei gründen“ bleibt sichtbar über der Tastatur.
+- **Reihenfolge von oben:** Titel, Namensfeld mit Zähler, Hinweiszeile, Hausfarbe, Heimathafen, Satz zur Endgültigkeit, Knopf. Der Knopf liegt in der Daumenzone, 48 dp hoch, über die volle Breite.
+- **Trefferflächen:** Jeder Tupfen hat mindestens 48 × 48 dp. Das Namensfeld öffnet die Tastatur mit Großschreibung am Wortanfang und ohne Autokorrektur.
+- **Abbrechen:** nur, wenn es eine alte Welt gibt, als Text-Knopf „Abbrechen“ oben rechts. Beim ersten Start gibt es kein Abbrechen.
+- **Anzeige des Namens bei anderen Systemen:** einzeilig, bei Platzmangel am Ende mit „…“ gekürzt. Den vollen Namen zeigt das Spielstand-Menü als Kopfzeile. Wo genau, entscheiden Entscheidungs-Oberfläche und Logbuch.
+- **Texte:** alle über Textschlüssel (Weltdaten Regel 7), etwa `identitaet.titel`.
+
+## Cross-References
+
+| Dieses GDD | Anderes Dokument | Stelle | Was | Status |
+| ---- | ---- | ---- | ---- | ---- |
+| Regel 6, 8 | `design/gdd/investitionen-und-netzstile.md` | Regel 15, Edge Case „keinen Heimathafen“, Dependencies, Cross-References, AC-22, Open Questions | Heimathafen endgültig aus `identitaet` (MVP Hamburg); „vorläufig“ und „nicht entworfen“ streichen | Nachzug offen |
+| Regel 8, Edge Cases | `design/gdd/ki-reederei.md` | Dependencies, Edge Case „Heimathafen des Spielers in der Region von `ki_heimathafen`“, AC-42 | Heimatregion endgültig; Status „vorhanden“; Verhalten bei leerer Heimatregion festlegen | Nachzug offen |
+| Regel 3, Formel `name_gueltig` | `design/gdd/ki-reederei.md` | `ki_name` (Klasse B) | Ein Spielername darf `ki_name` nicht gleichen; KI weiß davon nichts | vorhanden |
+| Regel 10 | `design/gdd/karte-und-netzdarstellung.md` | Interactions, Dependencies („kein GDD“), AC-20 | liest `hausfarbe_hex`; Status wird „Designed“ | Nachzug offen |
+| Regel 8, 9 | `design/gdd/simulationskern.md` | Regel 26, Anlage der Welt | Gründungsparameter an die Anlage; Identität legt ihren Abschnitt vor Investitionen an | Nachzug offen |
+| Regel 8, Edge Cases | `design/gdd/spielstand.md` | Regel 12, Interactions | Abschnitt `identitaet` Version 1; fehlender Abschnitt lässt das Laden scheitern | Nachzug offen |
+| Regel 2, 7 | `design/gdd/spielstand.md` | Regel 1, AC-14, AC-15 | Blatt nach Bestätigung „neue Welt“, vor der Generation | vorhanden |
+| Regel 6 | `design/gdd/weltdaten.md` | Interactions, Cross-References („offen“) | liest Hafen und Region; Status wird „vorhanden“ | Nachzug offen |
+| Regel 5, Visual | `design/art/art-bible.md` | Hausfarben-Palette; Abschnitt 2, Einstieg | Schlüssel für die sieben Werte; das Blatt fragt ab, obwohl die Art Bible zum Einstieg „nichts wird abgefragt“ sagt (Entscheidung des Nutzers, 2026-11-17) | Nachzug: Satz um „außer der Gründung“ ergänzen |
+| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt beim ersten Start und nach „neue Welt“ | nicht entworfen |
+| Interactions | Entscheidungs-Oberfläche (17) | Bogenkopf | Name und Kennung 4 × 22 dp | In Design |
+| Interactions | Zeitraffer, Rückkehr, Logbuch (16) | Logbuch | Name | In Design |
+| Overview | `design/gdd/game-concept.md` | Säule 5, MVP-Punkt Identität | Farbe, Name, Heimathafen; Flagge nach dem MVP | vorhanden |
+
+## Acceptance Criteria
+
+**Fixtures:** `RI-Daten` sind Regeldaten wie die Weltdaten, mit `spieler_heimathafen` 1, `name_max` 24, `hausfarben` [minze, blattgruen, himmel, kornblume, violett, orchidee, rose] und `ki_name` „Südkreuz“. `FS` ist der Fake-Speicher aus Spielstand.
+
+### Logic (automatisiert, `tests/unit/reederei_identitaet/`)
+
+- **AC-1** (Regel 2, 5) **GIVEN** `RI-Daten` und einen leeren `FS`, **WHEN** das Blatt öffnet, **THEN** ist das Namensfeld leer, der Zähler zeigt „0 / 24“, genau ein Tupfen ist gewählt (`minze`), der Heimathafen-Text lautet „Hamburg“, „Reederei gründen“ ist gesperrt, und es steht kein Hinweis da. Nach dem Antippen des Felds und einem Fokuswechsel ohne Eingabe steht „Gib deiner Reederei einen Namen.“ da.
+- **AC-2** (Formel `name_live`) **GIVEN** `name_max` 24, **WHEN** die Formel rechnet, **THEN** gilt: "" + Leerzeichen → ""; "Nordlicht" + Leerzeichen → "Nordlicht "; "Nordlicht " + Leerzeichen → "Nordlicht "; "A" + 🚢 → "A"; "A" + Zeilenumbruch → "A"; "A" + „Ж“ → "A"; "A" + „ł“ → "Ał"; 24 Zeichen + „x“ → unverändert; 30 eingefügte „a“ → 24 „a“.
+- **AC-3** (Formel `name_normalisiert`) **WHEN** sie rechnet, **THEN** gilt "Nordlicht " → "Nordlicht" (9) und „e“ + U+0301 → „é“ (Länge 1).
+- **AC-4** (Formel `name_gueltig`) **WHEN** sie rechnet, **THEN** ist sie falsch für "", "---", „SÜDKREUZ“ und „südkreuz“ und wahr für „Müller & Söhne“ und einen Namen mit genau 24 Zeichen. Mit `name_max` 16 ist sie für einen Namen mit 17 Zeichen falsch.
+- **AC-5** (Regel 4) **GIVEN** das offene Blatt, **WHEN** der Name „---“ und danach „südkreuz“ ist, **THEN** steht genau ein Hinweis da: zuerst „Der Name braucht mindestens einen Buchstaben oder eine Ziffer.“, danach „So heißt schon eine andere Reederei.“ Der Knopf ist in beiden Fällen gesperrt.
+- **AC-8** (Regel 6) **GIVEN** eine Welt, gegründet mit Regeldaten-Version 1 (`spieler_heimathafen` 1), **WHEN** sie mit Version 2 und `spieler_heimathafen` 3 geladen wird, **THEN** ist `heimathafen` 1. Eine neue Welt unter Version 2 hat dagegen `heimathafen` 3.
+- **AC-9** (Regel 10) **GIVEN** eine Welt mit `violett`, **WHEN** `identitaet_lesen()` gelesen wird, **THEN** gilt: `hausfarbe_hex` `#B884F0`, `heimathafen` 1, `heimatregion` 1. Ein Schreibversuch auf das Ergebnis lässt die Prüfsumme des Zustands unverändert.
+- **AC-10** (Edge Case Farbe) **GIVEN** einen geladenen Abschnitt mit `hausfarbe` „gold“, **WHEN** gelesen wird, **THEN** gilt: `hausfarbe_hex` `#40D0B0`, im Zustand bleibt „gold“ stehen, und die Prüfsumme gleicht der vor dem Laden.
+- **AC-11** (Edge Cases Laden) **GIVEN** drei Plätze in `FS`, **WHEN** jeder geladen wird, **THEN** scheitert das Laden ohne Abschnitt `identitaet` und mit leerem Namen oder einem Namen von 33 Codepunkten; mit einem Namen von 30 Codepunkten lädt die Welt.
+- **AC-12** (Edge Case Hafen entfernt) **GIVEN** eine Welt mit `heimathafen` 1 und eine Regeldaten-Version ohne Hafen 1, **WHEN** gelesen wird, **THEN** gilt: `heimatregion` leer, der Heimathafen-Text ist „—“, und `heimathafen` im Zustand bleibt 1.
+
+### Integration (automatisiert, `tests/integration/reederei_identitaet/`)
+
+- **AC-6** (Regel 1, 6, 8; erfüllt Investitionen und Netzstile AC-22 für Besitzer 1) **GIVEN** `RI-Daten` und die Gründung mit „Nordlicht“ und `violett`, **WHEN** die Welt bei +0 entsteht, **THEN** ist der Abschnitt `identitaet` (Version 1) {name „Nordlicht“, hausfarbe „violett“, heimathafen 1}. Besitzer 1 hat Region 1 erschlossen und die Linie [1, 2], Besitzer 2 den Heimathafen 5. Die Lesesicht kennt keine Identität für Besitzer 2.
+- **AC-7** (Regel 9) **GIVEN** die Welt aus AC-6 nach 7 Spieltagen mit Eingriffen, **WHEN** Zwischenstand, Fork der Prognose und ein Kontrollverlauf gelesen werden, **THEN** ist der Abschnitt in allen dreien bytegleich zu dem bei +0. Kein Kommando im Log berührt ihn.
+- **AC-13** (Regel 7, Edge Cases Gründung) **GIVEN** eine Welt in `FS`, **WHEN** der Spieler „neue Welt“ wählt und auf dem Blatt abbricht, **THEN** sind beide Plätze bytegleich und die Generation unverändert. **WHEN** er zweimal innerhalb von 50 ms auf „Reederei gründen“ tippt, **THEN** steigt die Generation genau um 1. **WHEN** `FS` das Schreiben scheitern lässt, **THEN** bleibt das Blatt mit Name und Farbe offen, und das Journal hat 0 Einträge.
+- **AC-14** (Edge Case Import) **GIVEN** eine Welt „Nordlicht“ und einen Import „Südwind“ mit `himmel`, **WHEN** der Import bestätigt wird, **THEN** liefert die Lesesicht „Südwind“ und `#58B0F0`.
+
+### Visual und UI (Screenshot in `production/qa/evidence/`, Web-Build bei 390 × 844)
+
+- **AC-15** (Visual) **GIVEN** das offene Blatt, **WHEN** ein Screenshot entsteht, **THEN** sind alle Elemente ohne Scrollen sichtbar. Zwischen jedem Tupfen und dem Knochenweiß liegt ein Ring aus `#0C3440` von mindestens 2 dp. Der gewählte Tupfen trägt einen Häkchen-Pixel in `#0C3440`, und die Zeile zeigt den Farbnamen. Auf dem Blatt kommt kein Pixel in Zinnober oder Messing vor.
+- **AC-16** (Visual, mit Karte) **GIVEN** die Gründung mit `violett`, **WHEN** die Karte erscheint, **THEN** hat der Mittelpixel der Startlinie [1, 2] den Wert `#B884F0`.
+- **AC-17** (UI, manuell auf dem Referenzgerät) **GIVEN** das Blatt auf iPhone und Android, **WHEN** das Namensfeld angetippt wird, **THEN** öffnet sich die Tastatur, Umlaute und `’` kommen an, und „Reederei gründen“ liegt vollständig über der Tastatur.
+- **AC-18** (Game Feel, Frame-Protokoll) **WHEN** ein Tupfen angetippt wird, **THEN** wechselt der Ring nach höchstens 100 ms. Das Blatt braucht zum Hereingleiten 200 ms und zum Abgleiten 250 ms, je ±1 Frame.
+- **AC-19** (UI) **GIVEN** einen leeren `FS`, **WHEN** das Blatt offen ist, **THEN** fehlt „Abbrechen“. **GIVEN** eine bestehende Welt nach „neue Welt“, **THEN** steht „Abbrechen“ oben rechts.
+
+## Open Questions
+
+| # | Frage | Wer | Bis wann |
+| ---- | ---- | ---- | ---- |
+| 1 | Funktioniert die Bildschirmtastatur im Godot-Web-Build auf iPhone und Android, mit Eingabe, Umlauten und `’`? Wenn nicht: Ersatz über ein HTML-Eingabefeld per JavaScriptBridge? | technical-director, godot-specialist | Spike vor dem Bau des Blatts |
+| 2 | Heimathafen-Wahl ab Alpha: Welche Häfen stehen zur Wahl, und wie werden die Regionen ausgeglichen? | game-designer, economy-designer | Alpha-Entscheidung nach dem MVP-Test |
+| 3 | Flagge und Emblem als Felder ab Version 2 des Abschnitts | art-director (Flagge, 23) | GDD Flagge |
+| 4 | Name im Export: Testende teilen Spielstände, also sehen Auswertende den Namen. Braucht es einen Hinweis? | producer | vor dem 14-Tage-Test |
+| 5 | Wie verhält sich die KI, wenn die Heimatregion von Besitzer 1 leer ist? | KI-Reederei-GDD | Nachzug KI |

@@ -15,11 +15,11 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 
 **Entscheiden.** Brennpunkte und Maßnahmen sind der Ort, an dem der Spieler eingreift; Prognose und Nachweis machen jeden Eingriff lesbar (Säule 3, Jeder Eingriff zeigt sich). Investitionen und Netzstile lassen unterschiedliche Netze entstehen (Säule 5, Meine Reederei). Die KI-Reederei nutzt dieselbe Kommando-API wie der Spieler. Kleine Ereignisse verschieben die Nachfrage, damit die 14 Tage Test nicht eintönig werden.
 
-**Anzeige und Rahmen.** Karte und Netzdarstellung setzen die Art Bible um, Zeitraffer, Rückkehr und Logbuch tragen den Besuchsbeginn, die Entscheidungs-Oberfläche hält alles einhändig (Säule 2, Tiefe in einfacher Hand). Reederei-Identität legt im MVP nur Hausfarbe und Heimathafen an. Der Einstieg führt in Spiel und Installation. Die Test-Messung protokolliert Rückkehr-Tage und Prognose-Trefferquote im Spielstand, damit die Abbruchkriterien ohne Server messbar sind.
+**Anzeige und Rahmen.** Karte und Netzdarstellung setzen die Art Bible um, Zeitraffer, Rückkehr und Logbuch tragen den Besuchsbeginn, die Entscheidungs-Oberfläche hält alles einhändig (Säule 2, Tiefe in einfacher Hand). Reederei-Identität legt im MVP nur Name, Hausfarbe und Heimathafen an. Der Einstieg führt in Spiel und Installation. Die Test-Messung protokolliert Rückkehr-Tage und Prognose-Trefferquote im Spielstand, damit die Abbruchkriterien ohne Server messbar sind.
 
 **Verträge im Simulationskern (TD-PHASE-GATE).** Das GDD des Simulationskerns legt von Anfang an fest: billige Zustandskopie (Fork) mit PRNG-Zustand für Prognose und Kontrollverlauf; Tag-Schema der Eingriffs-IDs je Abfahrt und Ladung, das Fracht, Schiffe und Wirtschaft ab dem ersten GDD nutzen; Besitzer-Zuordnung für Linien, Schiffe, Kaikapazität und Hauptbuch, damit die KI-Reederei nichts nachrüsten muss; Ereignisstrom für den Zeitraffer; Schema, mit dem Systeme ihren Zustand im Spielstand ablegen; Zeitscheiben für das Nachholen, weil der Web-Build keinen zweiten Thread nutzt.
 
-**Headless oder Snapshot.** Die Systeme 1 bis 7 und 9 bis 14 laufen headless und deterministisch. Spielstand (8) ist reine Persistenz. Die Systeme 15, 17 und 18 lesen den Kern nicht direkt, sondern Lesesichten der Fachsysteme, System 17 zusätzlich die Prognose (Entscheidung des Nutzers, 2026-11-08, abweichend vom TD-PHASE-GATE-Vertrag). System 16 liest den Ereignisstrom direkt vom Kern. Die Systeme 19 und 20 hängen an Spielstand, Prognose und Nachweis.
+**Headless oder Snapshot.** Die Systeme 1 bis 7 und 9 bis 14 laufen headless und deterministisch. Spielstand (8) ist reine Persistenz. Die Systeme 15, 17 und 18 lesen den Kern nicht direkt, sondern Lesesichten der Fachsysteme, System 17 zusätzlich die Prognose (Entscheidung des Nutzers, 2026-11-08, abweichend vom TD-PHASE-GATE-Vertrag). System 16 liest den Ereignisstrom direkt vom Kern. Die Systeme 19 und 20 hängen an Spielstand, Prognose und Nachweis. Ausnahme: Reederei-Identität (18) legt bei der Anlage der Welt ihren Abschnitt `identitaet` headless und deterministisch an; nur das Gründungsblatt ist UI.
 
 **Offen aus dem Design-Review:** Vor oder im GDD Wirtschaft und Abrechnung ist zu klären, was bei einem verpassten Abrechnungszeitpunkt passiert (Säule 4, kein ablaufendes Zeitfenster). Im GDD Brennpunkte und Maßnahmen ist „Maßnahme“ zu definieren.
 
@@ -44,9 +44,9 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 13 | KI-Reederei | Gameplay | MVP | Approved | `design/gdd/ki-reederei.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Approved | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Approved | `design/gdd/karte-und-netzdarstellung.md` | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis; weich: Fracht und Nachfrage, Ereignisse (klein), Reederei-Identität |
-| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Not Started | — | Simulationskern, Karte und Netzdarstellung, Nachweis; weich: Wirtschaft und Abrechnung |
+| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Designed | `design/gdd/zeitraffer-rueckkehr-logbuch.md` | Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen |
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
-| 18 | Reederei-Identität (inferred) | UI | MVP | Not Started | — | Weltdaten, Karte und Netzdarstellung |
+| 18 | Reederei-Identität (inferred) | UI | MVP | Designed | `design/gdd/reederei-identitaet.md` | Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
 | 20 | Test-Messung (inferred) | Meta | MVP | Approved | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
 | 21 | Fortschritt | Progression | Alpha | Not Started | — | Investitionen und Netzstile, Weltdaten |
@@ -128,9 +128,9 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 ### Presentation Layer (depends on features)
 
 1. Karte und Netzdarstellung — depends on: Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis. Flaschenhals.
-2. Zeitraffer, Rückkehr, Logbuch — depends on: Simulationskern, Karte und Netzdarstellung, Nachweis.
+2. Zeitraffer, Rückkehr, Logbuch — depends on: Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen. Hat UI (Lauf, Rückkehr, Logbuch): vor den Epics `/ux-design`.
 3. Entscheidungs-Oberfläche — depends on: Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile.
-4. Reederei-Identität — depends on: Weltdaten, Karte und Netzdarstellung.
+4. Reederei-Identität — depends on: Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei. Hat UI (Gründungsblatt): vor den Epics `/ux-design`.
 
 ### Polish Layer (depends on everything)
 
@@ -179,6 +179,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 
 - Schiffe und Reisen <-> Engpass und Grundsätze: Schiffe laden nach den Reederei-Grundsätzen, Engpass liest den Zustand der Schiffe. Auflösung: Schiffe und Reisen definiert eine Lade-Schnittstelle, Engpass und Grundsätze füllt sie.
 - Liniennetz und Takt <-> Schiffe und Reisen: Schiffe rufen die Abfahrts-Schnittstelle von Liniennetz und Takt, Liniennetz und Takt liest nur `schiffe_zugeteilt` für `lage`. Auflösung: Die Rückrichtung ist weich und nur lesend zur Laufzeit; bis zum GDD Schiffe und Reisen ersetzt sie in Tests das `SR-Double`.
+- Zeitraffer, Rückkehr, Logbuch <-> Entscheidungs-Oberfläche: Zeitraffer, Rückkehr, Logbuch meldet das Ende der Rückkehr (Knopf oder Wischen), die Entscheidungs-Oberfläche führt danach die Folge (Abrechnungsbogen bei Stichtag, dann Brennpunkt-Liste) und ruft „Logbuch öffnen“ aus dem Kontor (Abgleich 2026-11-18). Auflösung: nur benannte Rufe; die Schnittstelle besitzt das System, das das Blatt zeigt.
 
 ---
 
@@ -204,10 +205,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 16 |
+| Design docs started | 18 |
 | Design docs reviewed | 16 |
 | Design docs approved | 16 |
-| MVP systems designed | 16/20 |
+| MVP systems designed | 18/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

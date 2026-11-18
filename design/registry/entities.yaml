@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-16"
+last_updated: "2026-11-18"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -631,6 +631,23 @@ formulas:
 #
 # Required fields: name, status, source, referenced_by, value, unit, added
 
+  - name: lauf_ms
+    status: active
+    source: design/gdd/zeitraffer-rueckkehr-logbuch.md
+    referenced_by:
+      - design/gdd/zeitraffer-rueckkehr-logbuch.md
+    variables:
+      - abw_s
+      - lauf_min_s
+      - lauf_min_ms
+      - lauf_max_ms
+      - lauf_voll_s
+    output_range: [2000, 5000]
+    expression: "lauf_min_ms + rund_div((lauf_max_ms - lauf_min_ms) * min(abw_s, lauf_voll_s), lauf_voll_s), nur wenn abw_s >= lauf_min_s"
+    notes: "Wanduhr-Dauer des Zeitraffer-Laufs (F1). zeitraffer_us des Simulationskerns = lauf_ms * 1000 (F6; Nachzug Kern offen, danach simulationskern.md in referenced_by; ersetzt Platzhalter 20 000 000). Startwerte 1800 s, 2000 ms, 5000 ms, 43200 s."
+    added: 2026-11-18
+    revised: ""
+
 constants:
   - name: spielsekunde
     status: active
@@ -673,6 +690,7 @@ constants:
       - design/gdd/simulationskern.md
       - design/gdd/spielstand.md
       - design/gdd/test-messung.md
+      - design/gdd/zeitraffer-rueckkehr-logbuch.md
     value: 300
     unit: Sekunden (vorläufig, Spike)
     added: 2026-11-08
@@ -1082,6 +1100,7 @@ constants:
     referenced_by:
       - design/gdd/nachweis.md
       - design/gdd/test-messung.md
+      - design/gdd/zeitraffer-rueckkehr-logbuch.md
     value: 21
     unit: gehaltene Fenster (Tuning Knob, 7 bis 60)
     added: 2026-11-14
@@ -1196,6 +1215,7 @@ constants:
     source: design/gdd/ki-reederei.md
     referenced_by:
       - design/gdd/ki-reederei.md
+      - design/gdd/reederei-identitaet.md
     value: [5]
     unit: "Heimathafen je KI-Besitzer ab Besitzer 2 (MVP: Besitzer 2 → Hafen 5 Santos); Startzustand nach Investitionen und Netzstile Regel 15"
     added: 2026-11-16
@@ -1205,6 +1225,7 @@ constants:
     source: design/gdd/ki-reederei.md
     referenced_by:
       - design/gdd/ki-reederei.md
+      - design/gdd/reederei-identitaet.md
     value: 1
     unit: Hafen (Hamburg), wenn der Spieler die Heimatregion der KI wählt; darf nicht in derselben Region liegen wie ki_heimathaefen
     added: 2026-11-16
@@ -1214,6 +1235,7 @@ constants:
     source: design/gdd/ki-reederei.md
     referenced_by:
       - design/gdd/ki-reederei.md
+      - design/gdd/reederei-identitaet.md
     value: "Südkreuz"
     unit: Anzeigename der KI-Reederei in Infokarte und Logbuch (Klasse B)
     added: 2026-11-16
@@ -1291,4 +1313,42 @@ constants:
     value: 10
     unit: Bilder je Sekunde für die Heckwelle eigener Rümpfe (data file, 4 bis 15; Gerätetest entscheidet)
     added: 2026-11-16
+    revised: ""
+  - name: spieler_heimathafen
+    status: active
+    source: design/gdd/reederei-identitaet.md
+    referenced_by:
+      - design/gdd/reederei-identitaet.md
+    value: 1
+    unit: "Hafen (Hamburg), Heimathafen des Spielers im MVP; Regeldaten Klasse A, bei der Gründung in den Abschnitt identitaet kopiert; Investitionen und Netzstile Regel 15 liest ihn"
+    added: 2026-11-18
+    revised: ""
+  - name: name_max
+    status: active
+    source: design/gdd/reederei-identitaet.md
+    referenced_by:
+      - design/gdd/reederei-identitaet.md
+    value: 24
+    unit: Höchstlänge des Reedereinamens in Unicode-Codepunkten nach NFC (data file, 16 bis 32; Laden akzeptiert bis 32)
+    added: 2026-11-18
+    revised: ""
+  - name: hausfarben
+    status: active
+    source: design/gdd/reederei-identitaet.md
+    referenced_by:
+      - design/gdd/reederei-identitaet.md
+      - design/gdd/karte-und-netzdarstellung.md
+    value: [minze, blattgruen, himmel, kornblume, violett, orchidee, rose]
+    unit: "Schlüssel der Hausfarben-Palette; Hex-Werte in den Darstellungsdaten nach Art Bible; Vorauswahl und Ersatz minze (#40D0B0)"
+    added: 2026-11-18
+    revised: ""
+  - name: streifen_b
+    status: active
+    source: design/gdd/zeitraffer-rueckkehr-logbuch.md
+    referenced_by:
+      - design/gdd/zeitraffer-rueckkehr-logbuch.md
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 56
+    unit: dp, Breite des Logstreifens im Zeitraffer (Art Bible; constant)
+    added: 2026-11-18
     revised: ""
