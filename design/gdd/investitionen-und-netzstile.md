@@ -387,7 +387,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitt 2 | Knochenweiß-Bogen, Petrol-Kopf mit Hausfarbe, Messing nur Prognose, Zinnober nur Engpass | vorhanden |
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
 | Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Designed): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
-| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen, Kai und Region auf der Karte | Designed |
+| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen mit Hafenwahl auf der Karte, Kai im Hafen-Panel, Region in der Liste des Blatts (die Karte zeigt deren Häfen nur an; Nachzug 2026-11-18 zu K2a) | Designed |
 | Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | offen |
 | Regel 17, Formulas | Test-Messung, Chronik (Alpha) | Stilmaß `hub_pm`, Käufe aus dem Hauptbuch | offen |
 | Formulas, Open Questions | Fortschritt (Alpha) | erschlossene Regionen, weitere Senken | offen |

@@ -101,7 +101,7 @@ Zwei unabhängige Achsen.
 | Fokus | Abdeckung, Freistellung nach Brennpunkte und Maßnahmen | Ruf von 17 mit Brennpunkt | Ruf von 17, 200 ms |
 | Linienfilter | Abdeckung, Frachtpunkte nur der Linie | Ruf von 17 mit Linie | Ruf von 17, 200 ms |
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
-| Hafenwahl | Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge; Treffer Hafen wie bisher (Entscheidungs-Oberfläche Regel 19) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen | Ruf von 17, 200 ms |
+| Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
 | Einstieg | Abdeckung neutral und höher, Führungsring um ein Element | Ruf von 19 | Ruf von 19 |
 
 Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt.

@@ -59,3 +59,10 @@ Reviewed-Content-Hash: design/gdd/fracht-und-nachfrage.md 3158e627cc37ba5b4b4fb7
 Reviewed-Content-Hash: design/gdd/ki-reederei.md bc8bc07d8fdf2dc338fc602bc8b3c0585613dd7a
 Reviewed-Content-Hash: design/gdd/ereignisse.md 0704d22e242cce18065447e6f01861de4d6f7c30
 Reviewed-Content-Hash: design/gdd/systems-index.md 8b7f59d550a8899d566bb1716082e47f5a5abcd7
+
+Blocker behoben — 2026-11-18 (Autoren-Session, ohne neues Review):
+1. Regel 19 und Edge Cases: In der Hafenwahl wertet 17 einen Treffer „Brennpunkt an einem Hafen“ als Treffer dieses Hafens; Brennpunkt an Linie, Linien und „leer“ ändern nichts und schließen nichts (Regel 6 angepasst). Karte (Darstellungstabelle, Zeile Hafenwahl) trägt dieselbe Regel; AC-23 hat den Fall „Direkte Linie planen“ mit Brennpunkt-Hafen.
+2. Regel 19: zweite Form „nur zeigen“ für Region erschließen; die Häfen der Region sind freigestellt, bleiben aber hohl (nicht erschlossen), ohne Ziffern, kein Treffer wirkt. Nachzug in Karte (Zeile Hafenwahl) und Investitionen (UI-Requirements-Zeile) mit Datum; AC-23 prüft die Form.
+3. Regel 5: „‹ Zurück“ führt zur Herkunft; öffnet Ebene 2 eine weitere Oberfläche, rückt der Stapel nach (weiter höchstens 2 Ebenen). Linie anlegen ist ein Zustand des Investieren-Blatts, kein Sheet; „Abbrechen“ → Liste des Blatts, „‹ Zurück“ → Herkunft, „‹ Häfen“ im Schritt Takt. Regel 8, Zustandstabelle, UI-Flüsse, AC-11 angepasst.
+4. Regel 1: alle Felder, Primärknöpfe, Streifen-Knöpfe, Verweise und Listeneinträge unter `daumen_oben`; Listen scrollen in einem Listenbereich ab `daumen_oben` (Kontor: 7 Einträge, sichtbar 4,9). Darüber nur Lesezeilen und vier benannte Ansichts-Elemente (Hinweisband, Griff, „‹ Zurück“, Reiter des Grundsätze-Blatts). `bedien_h` gilt für jede Oberfläche (Erläuterung in Formulas); Edge Case Listen, UI Requirements, AC-8 angepasst. Säule 2 bleibt unverändert: jede Entscheidung liegt im Daumenbereich.
+Mockup: `.playwright-mcp/eo-blocker.png`. Empfehlungen nicht bearbeitet.
