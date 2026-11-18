@@ -1,6 +1,6 @@
 # Reederei-Identität
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
 > **Last Updated**: 2026-11-18
 > **Last Verified**: 2026-11-17
@@ -28,6 +28,8 @@ Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neue
    - Der Spieler wählt bei einer gültigen Welt „neue Welt“: Das Blatt folgt sofort, noch vor jeder Bestätigung.
    - Spielstand steht in „Laden gescheitert“ (beide Plätze ungültig, „Bitte aktualisieren“ oder Migration gescheitert): Einstieg zeigt zuerst die Meldung von Spielstand mit Export. Erst wenn der Spieler dort „neue Welt“ wählt, öffnet das Blatt.
 
+   Weitere Wege gibt es nicht. Nach einem gescheiterten Schreiben öffnet das Blatt erst nach einem Neuladen wieder, und zwar über einen dieser drei Fälle (Edge Case „Schreiben scheitert“).
+
    Das Blatt zeigt drei Dinge:
    - ein Namensfeld, leer, mit dem Platzhalter „Name der Reederei“ und dem Zähler „n / 24“;
    - die sieben Farbtupfen der Liste `hausfarben`, Minze ist vorausgewählt;
@@ -40,6 +42,7 @@ Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neue
    - Ersetzt die neue Welt eine bestehende oder steht Spielstand in „Laden gescheitert“, folgt der Dialog „Neue Welt“ von Spielstand mit Hinweis, Export-Angebot und Bestätigung. Erst die Bestätigung beansprucht die neue Generation und schreibt den Startzustand mit dem Abschnitt `identitaet` in beide Plätze. Lehnt der Spieler im Dialog ab, kehrt er mit seinen Eingaben auf das Blatt zurück; beide Plätze bleiben bytegleich.
    - Bei leerem Speicher gilt der Tipp auf „Reederei gründen“ als Bestätigung, weil nichts ersetzt wird.
    - Abbrechen auf dem Blatt verwirft die Eingabe. Plätze und Generation bleiben unverändert, und der vorherige Zustand gilt wieder (Gegründet mit der alten Welt oder Laden gescheitert). Nach der Bestätigung gibt es kein Abbrechen mehr.
+   - Scheitert das Schreiben nach der Bestätigung, gilt der Edge Case „Schreiben scheitert“.
 
 **Zustand**
 
@@ -53,8 +56,9 @@ Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neue
 | ---- | ---- | ---- |
 | Ohne Welt | Spielstand meldet „leer“; die Lesesicht ist leer | Einstieg öffnet das Blatt → Gründung; Import → Gegründet mit den Werten des Imports (Spielstand Regel 16) |
 | Laden gescheitert | Zustand von Spielstand: Plätze ungültig, neuerer Stand oder Migration gescheitert. Die Lesesicht ist leer, nichts wird geschrieben, Export ist möglich (Spielstand AC-36) | „neue Welt“ in der Meldung von Spielstand → Gründung; Neuladen oder Update → Spielstand lädt erneut |
-| Gründung | Blatt offen, Eingabe läuft | „Reederei gründen“ bei gültigem Namen → bei leerem Speicher sofort, sonst nach der Bestätigung im Dialog von Spielstand → Gegründet, sobald beide Plätze bestätigt sind; Ablehnen im Dialog → Gründung; Abbrechen → vorheriger Zustand (Gegründet mit alter Welt oder Laden gescheitert; bei leerem Speicher gibt es kein Abbrechen); Schreibfehler nach der Bestätigung → Einstieg mit „Speichern nicht möglich“ |
-| Gegründet | Abschnitt steht, nur Lesen | bestätigte neue Welt → Gründung; Import → Gegründet mit den Werten des Imports |
+| Gründung | Blatt offen, Eingabe läuft | „Reederei gründen“ bei gültigem Namen → bei leerem Speicher sofort, sonst nach der Bestätigung im Dialog von Spielstand → Gegründet, sobald beide Plätze bestätigt sind; Ablehnen im Dialog → Gründung; Abbrechen → vorheriger Zustand (Gegründet mit alter Welt oder Laden gescheitert; bei leerem Speicher gibt es kein Abbrechen); Schreibfehler nach der Bestätigung → Schreiben gescheitert |
+| Gegründet | Abschnitt steht, nur Lesen | „neue Welt“ → Gründung (Blatt vor der Bestätigung, Regel 2); Import → Gegründet mit den Werten des Imports |
+| Schreiben gescheitert | Generation schon gestiegen; Dialog „Speichern nicht möglich“ von Spielstand, nach „Verstanden“ das Hinweisband beim Einstieg. Die Lesesicht ist leer, die Eingaben sind verworfen | Kein Bedienelement öffnet das Blatt. Neuladen → Spielstand lädt, und sein Ergebnis führt nach Ohne Welt, Gegründet oder Laden gescheitert |
 
 ### Interactions with Other Systems
 
@@ -134,7 +138,7 @@ The `name_gueltig` formula is defined as:
 **Gründung**
 
 - **If der Spieler zweimal schnell auf „Reederei gründen“ tippt**: Der erste Tipp sperrt den Knopf mit der Aufschrift „Wird gegründet …“, bis Spielstand beide Plätze bestätigt hat oder das Schreiben scheitert. Es entsteht genau eine Welt.
-- **If das Schreiben der neuen Welt nach der Bestätigung scheitert** (Spielstand, Edge Case „neue Welt angelegt“, AC-15): Das Spiel bleibt beim Einstieg mit dem Dialog „Speichern nicht möglich“ von Spielstand, und das Journal hat 0 Einträge. Die Generation ist schon gestiegen; die alte Welt ist nicht mehr zurückzuholen, auch wenn nur ein Platz geschrieben wurde. Deshalb steht das Export-Angebot vor der Bestätigung. Was beim nächsten Laden gilt, regelt Spielstand. Einen neuen Versuch startet der Spieler über „neue Welt“ beim Einstieg. Das Blatt öffnet mit den Eingaben des gescheiterten Versuchs, solange die App offen ist, und Abbrechen führt zur Meldung zurück. Jeder bestätigte Versuch beansprucht eine neue Generation (+1).
+- **If das Schreiben der neuen Welt nach der Bestätigung scheitert** (Spielstand, Edge Case „neue Welt angelegt“, AC-15): Das Spiel zeigt beim Einstieg den Dialog „Speichern nicht möglich“ von Spielstand, und das Journal hat 0 Einträge. Die Generation ist schon gestiegen; die alte Welt ist nicht mehr zurückzuholen, auch wenn nur ein Platz geschrieben wurde. Deshalb steht das Export-Angebot vor der Bestätigung. Nach „Verstanden“ bleibt das Hinweisband stehen (Spielstand, UI Requirements). Dieses System steht dann in „Schreiben gescheitert“: Die Lesesicht ist leer, die Eingaben sind verworfen, und es gibt keinen Weg zum Blatt, weil Spielstand dort nur „Verstanden“ anbietet. Erst ein Neuladen der App führt über das Ladeergebnis von Spielstand zu einem der drei Fälle aus Regel 2. Jeder neue bestätigte Versuch beansprucht eine neue Generation.
 - **If die App schließt, während das Blatt offen ist** (vor der Bestätigung): Die Eingabe geht verloren. Beim nächsten Start gilt der vorherige Zustand: Ohne Welt zeigt ein leeres Blatt, eine alte Welt bleibt erhalten.
 - **If ein eingefügter Text Zeilenumbrüche, Tabs, Emoji oder nicht-lateinische Buchstaben enthält**: `name_live` lässt diese Zeichen fallen. Der Rest kommt bis `name_max` an.
 - **If die Bildschirmtastatur das Blatt verdecken würde**: Das Blatt rückt über die Tastatur, und „Reederei gründen“ bleibt sichtbar (UI Requirements).
@@ -201,7 +205,7 @@ The `name_gueltig` formula is defined as:
 - **Größe:** Das Blatt passt bei 390 × 844 ohne Scrollen. Bei offener Tastatur scrollt es, und der Knopf „Reederei gründen“ bleibt sichtbar über der Tastatur.
 - **Reihenfolge von oben:** Titel, Namensfeld mit Zähler, Hinweiszeile, Hausfarbe, Heimathafen, Satz zur Endgültigkeit, Knopf. Der Knopf liegt in der Daumenzone, 48 dp hoch, über die volle Breite.
 - **Trefferflächen:** Jeder Tupfen hat mindestens 48 × 48 dp. Das Namensfeld öffnet die Tastatur mit Großschreibung am Wortanfang und ohne Autokorrektur.
-- **Abbrechen:** als Text-Knopf „Abbrechen“ oben rechts, wenn es eine alte Welt gibt oder Spielstand in „Laden gescheitert“ steht. Bei leerem Speicher (erster Start) gibt es kein Abbrechen.
+- **Abbrechen:** als Text-Knopf „Abbrechen“ oben rechts, wenn es eine alte Welt gibt oder Spielstand in „Laden gescheitert“ steht. Bei leerem Speicher (erster Start) gibt es kein Abbrechen. Andere Fälle gibt es nicht; nach einem gescheiterten Schreiben öffnet das Blatt erst nach einem Neuladen.
 - **Anzeige des Namens bei anderen Systemen:** einzeilig, bei Platzmangel am Ende mit „…“ gekürzt. Den vollen Namen zeigt das Spielstand-Menü als Kopfzeile. Wo genau, entscheiden Entscheidungs-Oberfläche und Logbuch.
 - **Texte:** alle über Textschlüssel (Weltdaten Regel 7), etwa `identitaet.titel`.
 
@@ -215,10 +219,10 @@ The `name_gueltig` formula is defined as:
 | Regel 10 | `design/gdd/karte-und-netzdarstellung.md` | Interactions, Dependencies („kein GDD“), AC-20 | liest `hausfarbe_hex`; Status wird „Designed“ | Nachzug offen |
 | Regel 8, 9 | `design/gdd/simulationskern.md` | Regel 26, Anlage der Welt | Gründungsparameter an die Anlage; Identität legt ihren Abschnitt vor Investitionen an | Nachzug offen |
 | Regel 8, Edge Cases | `design/gdd/spielstand.md` | Regel 12, Interactions | Abschnitt `identitaet` Version 1; fehlender Abschnitt lässt das Laden scheitern | Nachzug offen |
-| Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig |
+| Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg, Zustand Schreiben gescheitert, danach nur Neuladen; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig: 18 verlangt nach dem Fehler keine Aktion außer „Verstanden“ und Neuladen |
 | Regel 6 | `design/gdd/weltdaten.md` | Interactions, Cross-References („offen“) | liest Hafen und Region; Status wird „vorhanden“ | Nachzug offen |
 | Regel 5, Visual | `design/art/art-bible.md` | Hausfarben-Palette; Abschnitt 2, Einstieg | Schlüssel für die sieben Werte; das Blatt fragt ab, obwohl die Art Bible zum Einstieg „nichts wird abgefragt“ sagt (Entscheidung des Nutzers, 2026-11-17) | Nachzug: Satz um „außer der Gründung“ ergänzen |
-| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“ | nicht entworfen |
+| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“; nach einem gescheiterten Schreiben kein Blatt bis zum Neuladen | nicht entworfen |
 | Interactions | Entscheidungs-Oberfläche (17) | Bogenkopf | Name und Kennung 4 × 22 dp | In Design |
 | Interactions | Zeitraffer, Rückkehr, Logbuch (16) | Logbuch | Name | In Design |
 | Overview | `design/gdd/game-concept.md` | Säule 5, MVP-Punkt Identität | Farbe, Name, Heimathafen; Flagge nach dem MVP | vorhanden |
@@ -244,7 +248,7 @@ The `name_gueltig` formula is defined as:
 
 - **AC-6** (Regel 1, 6, 8; erfüllt Investitionen und Netzstile AC-22 für Besitzer 1) **GIVEN** `RI-Daten` und die Gründung mit „Nordlicht“ und `violett`, **WHEN** die Welt bei +0 entsteht, **THEN** ist der Abschnitt `identitaet` (Version 1) {name „Nordlicht“, hausfarbe „violett“, heimathafen 1}. Besitzer 1 hat Region 1 erschlossen und die Linie [1, 2], Besitzer 2 den Heimathafen 5. Die Lesesicht kennt keine Identität für Besitzer 2.
 - **AC-7** (Regel 9) **GIVEN** die Welt aus AC-6 nach 7 Spieltagen mit Eingriffen, **WHEN** Zwischenstand, Fork der Prognose und ein Kontrollverlauf gelesen werden, **THEN** ist der Abschnitt in allen dreien bytegleich zu dem bei +0. Kein Kommando im Log berührt ihn.
-- **AC-13** (Regel 7, Edge Cases Gründung) **GIVEN** eine Welt in `FS`, **WHEN** der Spieler „neue Welt“ wählt und auf dem Blatt abbricht, **THEN** sind beide Plätze bytegleich und die Generation unverändert. **WHEN** er gründet und im Dialog „Neue Welt“ von Spielstand ablehnt, **THEN** steht das Blatt mit seinen Eingaben wieder da, beide Plätze sind bytegleich, und die Generation ist unverändert. **WHEN** er zweimal innerhalb von 50 ms auf „Reederei gründen“ tippt und dann bestätigt, **THEN** erscheint der Dialog genau einmal, und die Generation steigt genau um 1. **WHEN** `FS` das Schreiben nach der Bestätigung scheitern lässt, **THEN** zeigt der Einstieg „Speichern nicht möglich“, und das Journal hat 0 Einträge; ein zweiter bestätigter Versuch über „neue Welt“ erhöht die Generation um genau 1 weiter.
+- **AC-13** (Regel 7, Edge Cases Gründung) **GIVEN** eine Welt in `FS`, **WHEN** der Spieler „neue Welt“ wählt und auf dem Blatt abbricht, **THEN** sind beide Plätze bytegleich und die Generation unverändert. **WHEN** er gründet und im Dialog „Neue Welt“ von Spielstand ablehnt, **THEN** steht das Blatt mit seinen Eingaben wieder da, beide Plätze sind bytegleich, und die Generation ist unverändert. **WHEN** er zweimal innerhalb von 50 ms auf „Reederei gründen“ tippt und dann bestätigt, **THEN** erscheint der Dialog genau einmal, und die Generation steigt genau um 1. **WHEN** `FS` das Schreiben nach der Bestätigung scheitern lässt, **THEN** zeigt der Einstieg „Speichern nicht möglich“, und das Journal hat 0 Einträge. Nach „Verstanden“ ist die Lesesicht leer, und kein Bedienelement öffnet das Blatt. Nach dem Neuladen öffnet das Blatt nur so, wie es das Ladeergebnis von Spielstand nach Regel 2 vorgibt.
 - **AC-14** (Edge Case Import) **GIVEN** eine Welt „Nordlicht“ und einen Import „Südwind“ mit `himmel`, **WHEN** der Import bestätigt wird, **THEN** liefert die Lesesicht „Südwind“ und `#58B0F0`.
 
 ### Visual und UI (Screenshot in `production/qa/evidence/`, Web-Build bei 390 × 844)
