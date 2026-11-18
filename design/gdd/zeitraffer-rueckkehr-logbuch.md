@@ -1,6 +1,6 @@
 # Zeitraffer, Rückkehr, Logbuch
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
 > **Last Updated**: 2026-11-18
 > **Last Verified**: 2026-11-18

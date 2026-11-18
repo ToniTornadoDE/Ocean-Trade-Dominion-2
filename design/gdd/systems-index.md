@@ -44,7 +44,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 13 | KI-Reederei | Gameplay | MVP | Approved | `design/gdd/ki-reederei.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Wirtschaft und Abrechnung, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze; weich: Reederei-Identität |
 | 14 | Ereignisse (klein) | Gameplay | MVP | Approved | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Approved | `design/gdd/karte-und-netzdarstellung.md` | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis; weich: Fracht und Nachfrage, Ereignisse (klein), Reederei-Identität |
-| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Designed | `design/gdd/zeitraffer-rueckkehr-logbuch.md` | Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen |
+| 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Approved | `design/gdd/zeitraffer-rueckkehr-logbuch.md` | Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen |
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Designed | `design/gdd/reederei-identitaet.md` | Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
@@ -206,8 +206,8 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 |--------|-------|
 | Total systems identified | 29 |
 | Design docs started | 18 |
-| Design docs reviewed | 16 |
-| Design docs approved | 16 |
+| Design docs reviewed | 17 |
+| Design docs approved | 17 |
 | MVP systems designed | 18/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 

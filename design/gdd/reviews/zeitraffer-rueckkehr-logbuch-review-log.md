@@ -36,3 +36,33 @@ Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 7bda82c5d68248ab3
 Reviewed-Content-Hash: design/gdd/ki-reederei.md bc8bc07d8fdf2dc338fc602bc8b3c0585613dd7a
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
 Reviewed-Content-Hash: design/art/art-bible.md e734cf3ce413dccc634b43ca0dfd2c76df0bce19
+
+## Review — 2026-11-18 — Verdict: APPROVED
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: none (lean)
+Blocking items: 0 | Recommended: 6 neu, 8 weiter offen
+Summary: Re-Review des ganzen GDD in eigener Session. Die drei Blocker sind behoben. Zu Blocker 1: Regel 14, Zustandstabelle und AC-37 sind schlüssig. Zu Blocker 2: F3 ist halboffen, alle 11 Werte in AC-8 sind nachgerechnet, und die Grenze von 28 Strichen hält in allen drei Stufen. Zu Blocker 3: Regel 18a, F7 und AC-38 legen `gesehen_bis_s` und `neu_ab_s` fest. Die Registry zeigt in 37 Trefferzeilen keinen Konflikt. F1, F2 und F5 sind nachgerechnet. Es gibt keine neuen Blocker; die übrigen Lücken sind Empfehlungen. Gelesen wurde `entscheidungs-oberflaeche.md` im uncommitteten Entwurfsstand (Hash unten). Status in GDD und Systemindex nicht geändert; die Freigabe liegt beim Nutzer.
+Prior verdict resolved: Yes
+Findings:
+- [RECOMMENDED] Dependencies (Zeile Entscheidungs-Oberfläche), Cross-References: Beide nennen nur „Knopf oder Wischen“. Das Schließen des Logbuchs mit Merker `aus_rueckkehr` fehlt (Regel 14). In 17 fehlt es ebenso: Regel 18, Interactions und Dependencies. Das ist ein Nachzug über OQ-7 von 17.
+- [RECOMMENDED] Interactions, Regel 18a: 17 Regel 18 und Wirtschaft und Abrechnung (UI Requirements, AC-48) sagen „seit dem letzten Besuch“, legen die Grenze aber nicht fest. 16 besitzt die Grenze `neu_ab_s`, bietet sie aber nicht als Lesung an. Nach einem abgebrochenen Besuch können der Abrechnungsbogen und der Kopf des Halbblatts deshalb verschiedene Zeiträume abdecken.
+- [RECOMMENDED] Regel 18a: Der Zustand Rückkehr (Halbblatt offen) steht weder bei „rückt vor“ noch bei „steht still“. Damit ist offen, ob Zeilen, die bei offenem Halbblatt entstehen, im nächsten Besuch als „Neu“ zählen.
+- [RECOMMENDED] Regel 12, UI Requirements: Nach einem abgebrochenen Besuch rechnet die Unterzeile „{Abwesenheit}“ ab dem neuen `t0`, der Kopf „Seit …“ aber ab `neu_ab_s`. Festlegen, welche Spanne die Unterzeile zeigt.
+- [RECOMMENDED] Edge Cases, F7: Wann das Kennzeichen „verworfen“ im Schlüssel `logbuch` zurückgesetzt wird, steht nirgends.
+- [RECOMMENDED] AC-28: Die Formulierung „auf dem Wert vor dem abgebrochenen Besuch“ ist für `neu_ab_s` zweideutig. Besser: `gesehen_bis_s` = `neu_ab_s` = G.
+- [RECOMMENDED] Weiter offen aus dem ersten Review, alle 8 unverändert: Einheitenfehler in F5 (Output Range ergibt Sekunden, abgezogen werden ms); AC-13, AC-17 und AC-19 ohne Kennzeichen „vorläufig“ und die doppelte Regelangabe in der Spielstand-Zeile; Regel 8 für Aufholen und Einsetzen, jetzt auch für die Sichtbarkeit der Leiste im Logbuch mit `aus_rueckkehr` (17 AC-22: verdeckt bis „Ende der Rückkehr“); Halt des Läufers gegen die Art Bible („Keine Ausnahme“); „Beendet“ aus der Lesesicht nach mehr als `nachlauf_s`; kein Abnehmer und `zeitraffer_us` 0 ohne Lauf; Unterzeile „letzte 7 Tage“; Wiedergabe nach einem Platz-Rückfall.
+- [NICE-TO-HAVE] Weiter offen: `ceil` ohne Hilfsfunktion des Kerns; `accessibility_live` ungeprüft; Benennung „Tipp im Lauf“ und „Lauf beenden“; Regel 1 und Kern Regel 17.
+Reviewed-Content-Hash: design/gdd/zeitraffer-rueckkehr-logbuch.md 94f7eb712928527c037c80641dca5341ed5367ef
+Reviewed-Content-Hash: design/registry/entities.yaml 416cf2edbceb5fad6c2e7bbd921fa9b68f511d94
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/simulationskern.md c387a3bf1954ceb4eafdcbb27bb72fd0c4af33fb
+Reviewed-Content-Hash: design/gdd/spielstand.md 6fc8edc2ca38f6f1264efe3fb2d22901bf83a69e
+Reviewed-Content-Hash: design/gdd/nachweis.md 03f02f98371526d5a77f51f688a60f419857c5fd
+Reviewed-Content-Hash: design/gdd/entscheidungs-oberflaeche.md 214cbf7c7e5ee87ce4a2642eed3b16f29f606f31
+Reviewed-Content-Hash: design/gdd/ereignisse.md 0704d22e242cce18065447e6f01861de4d6f7c30
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md b50994a82398203db10423c2f0a2ba591893e820
+Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 7bda82c5d68248ab3075f008ab592f5b5c768104
+Reviewed-Content-Hash: design/gdd/ki-reederei.md bc8bc07d8fdf2dc338fc602bc8b3c0585613dd7a
+Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
+Reviewed-Content-Hash: design/art/art-bible.md e734cf3ce413dccc634b43ca0dfd2c76df0bce19
