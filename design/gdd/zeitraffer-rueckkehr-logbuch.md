@@ -46,9 +46,9 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 **Rückkehr-Ansicht**
 
 11. Das Halbblatt fährt hoch, sobald die Nachweis-Folge geendet hat, ohne bereiten Nachweis nach dem Einsetzen der Marken. Ein Tipp auf die Karte während der Folge zeigt sofort das Schlussbild; das Halbblatt folgt direkt.
-12. **Inhalt.** Kopf „Seit {Wochentag Uhrzeit des letzten Besuchsendes}“, Unterzeile „{Abwesenheit} · {N} Fenster“. Block NACHWEIS: die Fenster, die seit dem letzten Besuch fertig wurden oder noch rechnen, in Reihenfolge und Form nach Nachweis (älteres oben, „Nachweis wird gerechnet“ an seinem Platz). Block VERLAUF: die Logbuch-Zeilen seit dem letzten Besuch, chronologisch. Leere Blöcke entfallen. Sind beide leer, erscheint kein Halbblatt, und die Leiste der Entscheidungs-Oberfläche folgt direkt; die Ruhezeile steht dann nur im Logbuch unter „Neu“ (UI Requirements).
+12. **Inhalt.** Kopf „Seit {Wochentag Uhrzeit von `neu_ab_s`}“, Unterzeile „{Abwesenheit} · {N} Fenster“. „Seit dem letzten Besuch“ heißt in diesem GDD immer: nach `neu_ab_s` (Regel 18a). Block NACHWEIS: die Fenster, die seit dem letzten Besuch fertig wurden oder noch rechnen, in Reihenfolge und Form nach Nachweis (älteres oben, „Nachweis wird gerechnet“ an seinem Platz). Block VERLAUF: die Logbuch-Zeilen seit dem letzten Besuch, chronologisch. Leere Blöcke entfallen. Sind beide leer, erscheint kein Halbblatt, und die Leiste der Entscheidungs-Oberfläche folgt direkt; die Ruhezeile steht dann nur im Logbuch unter „Neu“ (UI Requirements).
 13. **Knopf.** Unten steht „Weiter“. Knopf und Wischen nach unten wirken gleich (Entscheidung des Nutzers, Abgleich mit der Entscheidungs-Oberfläche am 2026-11-18): Das Halbblatt schließt, und das System meldet der Entscheidungs-Oberfläche „Ende der Rückkehr“. Was dann folgt (Abrechnungsbogen, falls ein Stichtag lag, danach die Brennpunktliste, sonst Ruhe), legt deren Regel 18 fest; dieses System ruft keine ihrer Oberflächen selbst. Gibt es kein Halbblatt (Regel 12), meldet das System „Ende der Rückkehr“ direkt nach der Einsetz-Folge.
-14. **Größe.** Das Halbblatt ist höchstens `blatt_hoehe_max` hoch, die Liste scrollt darin; Hochziehen macht es zum Logbuch mit Filter „Neu“. Es meldet seine Oberkante an die Karte, damit sie den Auto-Versatz wie bei Sheets der Entscheidungs-Oberfläche anwendet (Nachzug Karte und Netzdarstellung).
+14. **Größe.** Das Halbblatt ist höchstens `blatt_hoehe_max` hoch, die Liste scrollt darin; Hochziehen macht es zum Logbuch mit Filter „Neu“; dieses Logbuch trägt den Merker `aus_rueckkehr` (nur im Speicher, nicht im Spielstand). Beim Schließen eines solchen Logbuchs meldet das System „Ende der Rückkehr“, genau wie Knopf und Wischen in Regel 13; ein über „Logbuch öffnen“ gerufenes Logbuch meldet beim Schließen nichts. „Ende der Rückkehr“ geht je Besuch höchstens einmal hinaus. Es meldet seine Oberkante an die Karte, damit sie den Auto-Versatz wie bei Sheets der Entscheidungs-Oberfläche anwendet (Nachzug Karte und Netzdarstellung).
 15. Die Rückkehr-Ansicht erscheint einmal je Besuch; danach steht ihr Inhalt im Logbuch unter „Neu“.
 
 **Logbuch**
@@ -62,6 +62,10 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 
     Eigene Eingriffe erscheinen nur über ihren Nachweis, nicht als eigene Zeile.
 18. **Haltung.** Abrechnungs-, Ereignis- und KI-Zeilen entstehen aus den Logbuch-Zusammenfassungen des Kerns, unabhängig vom Puffer (Simulationskern Regel 24), und gehen deshalb auch beim Überspringen nicht verloren. Das System legt sie unter einem eigenen Spielstand-Abschnitt `logbuch` ab, höchstens `logbuch_zeilen_max`; die älteste fällt zuerst. `logbuch` ist Darstellung, kein Simulationszustand (Entscheidung des Nutzers): Wie `verwaltung` und `messung` gehört er nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes (Spielstand Regel 6). Headless und im Golden-Run gibt es ihn nicht. Nachweis-Fenster kopiert es nicht, sondern liest sie bei jedem Öffnen aus Nachweis, der die letzten `nachweis_fenster_max` hält.
+18a. **Besuchsgrenze** (Entscheidung des Nutzers, Review 2026-11-18). Der Abschnitt `logbuch` hält neben den Zeilen zwei Spielzeiten:
+    - `gesehen_bis_s`: bis wohin der Spieler das Netz zuletzt gesehen hat. Erscheint die Rückkehr-Ansicht (Halbblatt sichtbar oder, ohne Halbblatt, Ende der Einsetz-Folge), springt es auf die Zielzeit. Danach rückt es in Ruhe und Logbuch bei jedem Sichern des Spielstands auf die aktuelle Spielzeit vor. In Lauf, Warten, Aufholen und Einsetzen steht es still.
+    - `neu_ab_s`: die Grenze dieses Besuchs. Bei „Öffnen“ gilt `neu_ab_s` := `gesehen_bis_s`, bevor der Lauf beginnt; bis zum nächsten „Öffnen“ ändert es sich nicht.
+    Kopf „Seit …“, Block VERLAUF, Block NACHWEIS und der Filter „Neu“ lesen nur `neu_ab_s`. Ein abgebrochener Besuch (Tab im Lauf über `besuch_pause_s` versteckt) erreicht die Rückkehr-Ansicht nie und rückt `gesehen_bis_s` deshalb nicht vor. Fehlt der Abschnitt `logbuch`, gelten beide Felder als `t0`. `zuletzt_aktiv` des Spielstands bestimmt nur den Besuchsbeginn (Regel 1), nicht diese Grenze.
 19. **Nur lesen.** Kein Eintrag ist ein Befehl. Ergebniskarten reagieren wie in Nachweis (Tipp zeigt die Bahn, Tipp auf die Kerbe öffnet die Karten der Linie). Abrechnungs-, Ereignis- und KI-Zeilen sind im MVP nicht antippbar.
 20. Meldet der Spielstand „nicht gesichert“, stehen im Kopf von Halbblatt und Logbuch „Nicht gesichert“ und der Grund.
 
@@ -75,9 +79,9 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 | Aufholen | gedämpfter Stand, Fortschrittszeile, kein Streifen | Tipp vor Live; reduzierte Bewegung vor Live | → Einsetzen, wenn der Kern Live meldet |
 | Einsetzen | Folge der Karte (Marken, Nachweis) | Ende von Lauf oder Aufholen | → Rückkehr, wenn die Folge endet oder getippt wird |
 | Rückkehr | Halbblatt | Einsetzen | → Ruhe und Meldung „Ende der Rückkehr“ an die Entscheidungs-Oberfläche bei Knopf oder Wischen; → Logbuch „Neu“ beim Hochziehen |
-| Logbuch | Vollblatt mit Filter | Ruf der Entscheidungs-Oberfläche, Hochziehen | → Ruhe beim Schließen |
+| Logbuch | Vollblatt mit Filter | Ruf der Entscheidungs-Oberfläche, Hochziehen (Merker `aus_rueckkehr`) | → Ruhe beim Schließen; mit Merker `aus_rueckkehr` zusätzlich Meldung „Ende der Rückkehr“ an die Entscheidungs-Oberfläche (Regel 14) |
 
-Ein neues „Öffnen“ bei offenem Logbuch schließt das Logbuch und startet den Lauf.
+Ein neues „Öffnen“ bei offenem Logbuch schließt das Logbuch und startet den Lauf, ohne „Ende der Rückkehr“ zu melden; die Folge der Entscheidungs-Oberfläche kommt dann nach der nächsten Rückkehr.
 
 ### Interactions with Other Systems
 
@@ -144,11 +148,12 @@ The `schritt_s` formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| schritt_s | int (s) | 3600, 21600 oder ganze Tage | calculated | Abstand der Zeitstriche; Striche stehen auf vollen Vielfachen von `schritt_s` in Weltzeit |
+| schritt_s | int (s) | 3600, 21600 oder ganze Tage | calculated | Abstand der Zeitstriche; Striche stehen auf vollen Vielfachen `k · schritt_s` in Weltzeit mit `t0 < k · schritt_s ≤ t0 + abw_s` (halboffen: links offen, rechts geschlossen) |
+| striche | int | 0 bis 28 | calculated | `ab_div(t0 + abw_s, schritt_s) − ab_div(t0, schritt_s)`; bei `abw_s` < 3 600 immer 0 |
 | y_oben, y_unten | int (dp) | Start 70 und Bildhöhe − 44 | constant | erste und letzte Zeile des Streifens unter der Gesamtzeit |
 | striche_max | int | 28 | constant | Art Bible, Zeitraffer |
 
-**Output Range:** höchstens 28 Striche. Bis 24 h ein Strich je Stunde (höchstens 24), bis 168 h je 6 h (höchstens 28), darüber je ganze Tage, sodass es höchstens 28 bleiben. Ein langer Strich steht um 00:00 Weltzeit, wenn `schritt_s` kleiner als ein Tag ist. Unter einer Stunde Abwesenheit gibt es keinen Strich.
+**Output Range:** höchstens 28 Striche. Im halboffenen Intervall gilt `striche ≤ ceil(abw_s / schritt_s)`, und das ist in jeder Stufe höchstens 28: bis 86 400 s höchstens 24, bis 604 800 s höchstens 28, darüber mit `n = ceil(abw_s / 2 419 200)` höchstens `ceil(abw_s / (n · 86 400))` ≤ 28. Ein langer Strich steht um 00:00 Weltzeit, wenn `schritt_s` kleiner als ein Tag ist. Unter 3 600 s Abwesenheit gibt es keinen Strich, auch wenn das Intervall eine volle Stunde überdeckt (feste Regel, nicht aus der Formel). Die Zahl hängt von `t0` ab: 86 401 s ergeben ab 00:00 vier Striche, ab 05:59:59 fünf.
 **Example:** 40 Tage: `ceil(3 456 000 / 2 419 200)` = 2, also ein Strich je 2 Tage, 20 Striche. 28 Tage: 28 Striche je Tag. Die Art-Bible-Regel „darüber je Tag“ hätte bei 40 Tagen 40 Striche ergeben; der letzte Term ist deren Ergänzung.
 
 **F4 · Zeichendichte im Streifen**
@@ -209,8 +214,10 @@ The `zeile_halten` rule is defined as:
 | zeile_bytes | int | 16 | constant | Weltzeit, Art und Bezüge einer Zeile |
 | t_zeile | int (s) | ≥ 0 | calculated | Weltzeit des Ereignisses, aus dem die Zeile stammt |
 | jetzt | int (s) | ≥ 0 | calculated | Spielzeit beim Laden oder Schreiben des Schlüssels `logbuch` |
+| gesehen_bis_s | int (s) | ≥ 0 | stored (`logbuch`) | Spielzeit, bis zu der der Spieler das Netz zuletzt gesehen hat (Regel 18a) |
+| neu_ab_s | int (s) | 0 bis `gesehen_bis_s` | stored (`logbuch`) | Grenze „seit dem letzten Besuch“ für Kopf, Blöcke und Filter „Neu“ (Regel 18a) |
 
-**Output Range:** 0 bis `logbuch_zeilen_max` Zeilen, höchstens 128 · 16 = 2 048 Byte. Erwartet werden etwa 9 Zeilen je Tag (2 Stichtage, 3 Ereigniszeilen bei einem Ereignis je Tag, höchstens 4 KI-Zeilen), also rund 63 in 7 Tagen; die Obergrenze lässt doppelten Puffer. Bei langer Abwesenheit fallen die ältesten Zeilen (Edge Cases).
+**Output Range:** 0 bis `logbuch_zeilen_max` Zeilen, höchstens 128 · 16 = 2 048 Byte, dazu 16 Byte für `gesehen_bis_s` und `neu_ab_s`. Erwartet werden etwa 9 Zeilen je Tag (2 Stichtage, 3 Ereigniszeilen bei einem Ereignis je Tag, höchstens 4 KI-Zeilen), also rund 63 in 7 Tagen; die Obergrenze lässt doppelten Puffer. Bei langer Abwesenheit fallen die ältesten Zeilen (Edge Cases).
 **Example:** 100 Tage Abwesenheit erzeugen rund 900 Zeilen; gehalten werden die neuesten 128 innerhalb von 7 Tagen.
 
 **F8 · Darstellungswerte**
@@ -232,7 +239,7 @@ The `zeile_halten` rule is defined as:
 - **If der Kern in Laden bleibt** (Uhr-Rückfrage, ungültiger Spielstand): Kein Lauf; das System wartet auf Nachholen. Die Rückfrage gehört Simulationskern und Spielstand.
 - **If die Uhr vor der Spielzeit steht** (`abw_s` ≤ 0): Kein Lauf; die Rückkehr-Ansicht erscheint nur, wenn sie Einträge hat.
 - **If der Tab im Lauf versteckt wird und vor `besuch_pause_s` zurückkehrt**: Lauf-Uhr und Rechnen ruhen (Kern Pausiert); der Lauf läuft an derselben Stelle weiter.
-- **If der Tab im Lauf versteckt wird und nach `besuch_pause_s` zurückkehrt**: Das neue „Öffnen“ beendet den alten Lauf ohne Einsetz-Folge, und ein neuer Lauf beginnt mit `t0` = zuletzt gerechneter Stand (wegen Regel 4 gleich `t_lauf`). Die Rückkehr-Ansicht deckt die Zeit seit dem letzten Besuch ab, in dem sie erschienen ist; der abgebrochene Besuch zählt dafür nicht.
+- **If der Tab im Lauf versteckt wird und nach `besuch_pause_s` zurückkehrt**: Das neue „Öffnen“ beendet den alten Lauf ohne Einsetz-Folge, und ein neuer Lauf beginnt mit `t0` = zuletzt gerechneter Stand (wegen Regel 4 gleich `t_lauf`). Die Rückkehr-Ansicht deckt die Zeit ab `neu_ab_s` ab; weil der abgebrochene Besuch die Rückkehr-Ansicht nie erreichte, steht `gesehen_bis_s` noch auf dem Stand des letzten Besuchs mit Rückkehr-Ansicht (Regel 18a).
 - **If reduzierte Bewegung im Lauf eingeschaltet wird**: Der Lauf endet wie bei einem Tipp (Regel 7).
 - **If sich das Bildmaß im Lauf ändert** (Drehung, Browserleiste, Safe Area): `y(t)` und die Stauchung werden ohne Übergang neu gerechnet; der Lauf läuft weiter.
 - **If mehr als zwei Ereignisse gleichzeitig aktiv sind**: Der Streifen zeigt die Klammern der zwei frühesten Beginne; die übrigen stehen nur in der Liste (Ereignisse (klein), Visual/Audio).
@@ -398,7 +405,7 @@ The `zeile_halten` rule is defined as:
 - **AC-5** (Logic, Regel 3, F2) **GIVEN** ein `Fake-Kern`, der sofort fertig ist, `abw_s` 50 400 und `lauf_ms` 5 000, **WHEN** `e_ms` 2 750 ist, **THEN** ist `t_lauf` = t0 + 27 720; **WHEN** `e_ms` 5 000 ist, **THEN** ist `t_lauf` die Zielzeit.
 - **AC-6** (Integration, Regel 4, **vorläufig: Nachzug**) **GIVEN** `SZ` mit angemeldetem Abnehmer, **WHEN** der Lauf läuft, **THEN** liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und Prüfsumme und Zusammenfassungen am Ende gleichen dem Lauf ohne Abnehmer (Simulationskern AC-31).
 - **AC-7** (Logic, Regel 5, F2) **GIVEN** ein `Fake-Kern` mit `t_fertig` = t0 + 10 000, **WHEN** der ungekappte Wert darüber liegt, **THEN** steht der Läufer auf `t_fertig`, `e_ms` wächst nicht, und der Hinweis erscheint bei 600 ms, nicht bei 599 ms. **WHEN** die nächste Scheibe fertig ist, **THEN** läuft der Läufer weiter.
-- **AC-8** (Logic, F3) **WHEN** `abw_s` 3 599, 86 400, 86 401, 604 800, 604 801, 2 419 200, 2 419 201, 3 456 000 und 8 640 000 ist, **THEN** ist die Zahl der Striche 0, 24, 4, 28, 7, 28, 14, 20 und 25. Für eine feste Liste von 1 000 Werten bis 10^8 ist sie nie größer als 28.
+- **AC-8** (Logic, F3) **GIVEN** `t0` = 0 (00:00 Weltzeit), **WHEN** `abw_s` 3 599, 86 400, 86 401, 604 800, 604 801, 2 419 200, 2 419 201, 3 456 000 und 8 640 000 ist, **THEN** ist die Zahl der Striche 0, 24, 4, 28, 7, 28, 14, 20 und 25. **GIVEN** `t0` = 21 599 (05:59:59), **WHEN** `abw_s` 86 401 ist, **THEN** sind es 5 Striche; **GIVEN** `t0` = 3 599, **WHEN** `abw_s` 3 599 ist, **THEN** sind es 0. Für eine feste Liste von 1 000 Paaren (`t0`, `abw_s`) mit `abw_s` bis 10^8 ist die Zahl nie größer als 28.
 - **AC-9** (Logic, F4) **GIVEN** zwei Ankünfte, die im Streifen 2,6 dp beziehungsweise 4 dp auseinander liegen, **THEN** zeichnet der Streifen 1 beziehungsweise 2 Punkte. **GIVEN** `abw_s` 604 800 beziehungsweise 604 801, **THEN** erscheinen Stichtags-Marken beziehungsweise keine.
 - **AC-10** (Logic, F6) **GIVEN** 6 h Abwesenheit, **THEN** meldet das System `zeitraffer_us` 3 500 000; **WHEN** getippt wird, **THEN** meldet es 0.
 - **AC-11** (Logic, F7, Edge Cases) **GIVEN** 200 Zusammenfassungen über 10 Tage, **WHEN** der Besuch beginnt, **THEN** hält `logbuch` höchstens 128 Zeilen, alle höchstens 604 800 s alt und die neuesten, das Kennzeichen „verworfen“ ist gesetzt, und die erste Zeile von VERLAUF lautet „Ältere Einträge nicht gehalten“.
@@ -430,7 +437,7 @@ The `zeile_halten` rule is defined as:
 
 **Edge Cases**
 
-- **AC-28** **GIVEN** der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, **WHEN** er wieder sichtbar wird, **THEN** beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, und die Rückkehr-Ansicht reicht bis zum letzten Besuch mit Rückkehr-Ansicht.
+- **AC-28** **GIVEN** der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, **WHEN** er wieder sichtbar wird, **THEN** beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s` und `neu_ab_s` stehen auf dem Wert vor dem abgebrochenen Besuch, und Kopf „Seit …“ sowie Block VERLAUF beginnen bei diesem Wert.
 - **AC-29** **GIVEN** 3 gleichzeitig aktive Ereignisse, **THEN** zeigt der Streifen die 2 Klammern mit dem frühesten Beginn, und das dritte steht nur in der Liste.
 - **AC-30** **GIVEN** ein offenes Halbblatt und ein Fenster, das Bereit wird, **THEN** wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft erst nach dem Schließen.
 - **AC-31** **GIVEN** ein offenes Logbuch, **WHEN** „Öffnen“ kommt, **THEN** schließt es ohne Übergang, und der Lauf beginnt.
@@ -442,8 +449,10 @@ The `zeile_halten` rule is defined as:
 - **AC-34** (UI, Zugänglichkeit) **GIVEN** ein aktiver Vorleser, **THEN** wird der Lauf-Satz genau einmal angesagt; Leertaste und Escape beenden den Lauf.
 - **AC-35** (Performance, **vorläufig: Spike**) **GIVEN** das Referenzgerät im Web-Build und 14 h Abwesenheit, **THEN** dauert kein Bild des Laufs länger als 33 ms.
 - **AC-36** (Visual, Abnahme durch den Lead) **GIVEN** `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, **THEN** sind alle Glyphen ohne Farbe unterscheidbar.
+- **AC-37** (Integration, Regel 14, Blocker 1 des Reviews) **GIVEN** ein Halbblatt und ein Double der Entscheidungs-Oberfläche, **WHEN** zum Logbuch hochgezogen und das Logbuch geschlossen wird, **THEN** erhält das Double „Ende der Rückkehr“ genau einmal, beim Schließen und nicht beim Hochziehen. **GIVEN** ein Logbuch über „Logbuch öffnen“, **WHEN** es geschlossen wird, **THEN** erhält das Double nichts. **GIVEN** ein Logbuch mit Merker `aus_rueckkehr`, **WHEN** ein neues „Öffnen“ kommt, **THEN** erhält das Double nichts, und der Lauf beginnt.
+- **AC-38** (Logic, Regel 18a, Blocker 3 des Reviews) **GIVEN** `gesehen_bis_s` = G und ein Besuch mit Rückkehr-Ansicht bis Zielzeit Z, **THEN** gilt nach dem Öffnen `neu_ab_s` = G, beim Erscheinen der Rückkehr-Ansicht `gesehen_bis_s` = Z, und nach jedem Sichern in Ruhe ist `gesehen_bis_s` die aktuelle Spielzeit. **GIVEN** ein Lauf, **THEN** ändert sich `gesehen_bis_s` bis zur Rückkehr-Ansicht nicht. **GIVEN** ein Spielstand ohne Abschnitt `logbuch`, **THEN** gilt `gesehen_bis_s` = `neu_ab_s` = `t0`.
 
-**Abdeckung:** Alle 20 Regeln und F1 bis F7 haben ein Kriterium; F5 ist abgeleitet und über AC-7 und AC-35 gedeckt, F8 über AC-7 und AC-21. „Gleichmäßig wie ein Schreiber“ ist nicht automatisierbar und eine Spieltest-Frage.
+**Abdeckung:** Alle 20 Regeln, Regel 18a (AC-38) und F1 bis F7 haben ein Kriterium; Regel 14 mit dem Logbuch-Weg deckt AC-37; F5 ist abgeleitet und über AC-7 und AC-35 gedeckt, F8 über AC-7 und AC-21. „Gleichmäßig wie ein Schreiber“ ist nicht automatisierbar und eine Spieltest-Frage.
 
 ## Open Questions
 
