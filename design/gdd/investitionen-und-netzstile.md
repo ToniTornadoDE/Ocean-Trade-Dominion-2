@@ -281,7 +281,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | System | Art | Schnittstelle | Status des GDD |
 | ---- | ---- | ---- | ---- |
 | KI-Reederei | hart | dieselben Kaufkommandos, Lesesicht, eigener Heimathafen | Designed (`design/gdd/ki-reederei.md`) |
-| Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | nicht entworfen |
+| Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | Designed |
 | Brennpunkte und Maßnahmen | weich | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“ | Approved |
 | Spielstand | hart für dieses System | Abschnitt `investitionen`, Version 1 | Approved |
 | Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | in Arbeit |
@@ -356,10 +356,10 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Nr. | Ansicht | Inhalt | Öffnet aus |
 | ---- | ---- | ---- | ---- |
 | UI-1 | Investieren-Blatt | Kasse; Gruppen Schiffe, Linien, Kais, Regionen mit Preis aus der Lesesicht (Regel 19); nicht gedeckte Einträge gedimmt mit Satz; Netzstil als Wort | Kasse, Hafen-Panel, Verweise der Brennpunkte |
-| UI-2 | Bestätigung | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“; Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
-| UI-3 | Linie anlegen | Häfen auf der Karte antippen (2 bis 4, nur erschlossene); danach UI-2 | Eintrag „Neue Linie“ |
+| UI-2 | Bestätigung (Bestätigungsstreifen im Sheet, Entscheidungs-Oberfläche Regel 7) | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“; Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
+| UI-3 | Linie anlegen | Häfen auf der Karte antippen (2 bis 4, nur erschlossene; Ruf Hafenwahl der Karte, Entscheidungs-Oberfläche Regel 19); danach UI-2 | Eintrag „Neue Linie“ |
 | UI-4 | Nach dem Schiffskauf | Ort des Schiffs; Angebot zum Zuteilen als Maßnahme (`schiffszahl_setzen`, mit Prognose); „Später“ | Kauf eines Schiffs |
-| UI-5 | Region erschließen | Region auf der Karte antippen; Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“, Antippen einer Region |
+| UI-5 | Region erschließen | Region in der Liste des Investieren-Blatts wählen, die Karte zeigt deren Häfen nur an (Entscheidung des Nutzers, Entscheidungs-Oberfläche K2a); Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“ |
 
 - Ein abgelehnter Kauf zeigt den Grund als Satz am Eintrag, nicht als Dialog.
 - Verweise aus Brennpunkten („Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“) öffnen UI-2 oder UI-3 vorbelegt.
@@ -387,7 +387,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitt 2 | Knochenweiß-Bogen, Petrol-Kopf mit Hausfarbe, Messing nur Prognose, Zinnober nur Engpass | vorhanden |
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
 | Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Designed): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
-| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen, Kai und Region auf der Karte | offen |
+| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen, Kai und Region auf der Karte | Designed |
 | Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | offen |
 | Regel 17, Formulas | Test-Messung, Chronik (Alpha) | Stilmaß `hub_pm`, Käufe aus dem Hauptbuch | offen |
 | Formulas, Open Questions | Fortschritt (Alpha) | erschlossene Regionen, weitere Senken | offen |

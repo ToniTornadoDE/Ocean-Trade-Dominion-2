@@ -355,7 +355,7 @@ Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_liv
 | Regeln 2, 7, 18; Edge Cases | `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md` | IndexedDB direkt, 2,44 ms, Signale beim Verlassen, getrennte Speicher, `persist()` | vorhanden |
 | Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | geregelt, Approved |
 | Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | offen, nicht entworfen |
-| UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand | offen, nicht entworfen |
+| UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand: Kontor → Spielstand und Tipp auf das Hinweisband (Entscheidungs-Oberfläche Regeln 8 und 21) | Designed, beantwortet |
 
 
 ## Acceptance Criteria

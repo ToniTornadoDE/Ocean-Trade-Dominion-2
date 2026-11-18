@@ -385,12 +385,12 @@ Das System besitzt keine eigenen Screens. Es liefert Inhalte an Karte und Netzda
 | Ablauf | Inhalt | Kommando |
 | ---- | ---- | ---- |
 | Schiffszahl ändern | Im Panel der Linie: Plus, Minus, „Auf Bedarf“, Vorschau der Folge, „Schiffszahl setzen“. Minus endet bei 0, Plus bei `flotte_max`. Der Bedarf nennt `schiffe_bedarf` der aktuellen Stufe | `schiffszahl_setzen` |
-| Schiff ansehen | Tipp auf einen Rumpf öffnet das Schiffs-Panel, von dort „Zur Linie“ | keines |
+| Schiff ansehen | „Schiffe dieser Linie“ im Panel der Linie oder die Schiffsliste im Hafen-Panel öffnet das Schiffs-Panel, von dort „Zur Linie“ (Entscheidungs-Oberfläche Regel 8) | keines |
 | Hafen ansehen | Tipp auf Hafen oder Ziffer öffnet die Aufteilung je Zustand, von dort die Liste der Schiffe | keines |
 
 Das Anlegen neuer Schiffe gehört Investitionen und Netzstile (`schiff_kaufen`); danach bietet die Oberfläche das Zuteilen als Maßnahme an (Investitionen und Netzstile UI-4). Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende System.
 
-**Tippziel.** Ein Rumpf hat ein kreisförmiges Tippziel von 44 dp Durchmesser um die Rumpfmitte. Liegen mehrere darin, gilt der nächstgelegene, bei Gleichstand die kleinste `quelle`. Überlappen sich mehr als drei Rümpfe im Tippziel, öffnet sich statt eines Schiffs die Liste dieser Schiffe.
+**Tippziel.** Ein Rumpf hat kein eigenes Tippziel. Ein Tipp auf einen Rumpf trifft seine Linie (Karte und Netzdarstellung Regel 15) und öffnet das Panel der Linie; einzelne Schiffe erreicht der Spieler über dessen Schiffsliste (Entscheidung des Nutzers, Entscheidungs-Oberfläche K1, 2026-11-17).
 
 **Anzeige aus der Lesesicht**
 
@@ -435,7 +435,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
 | Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Designed: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
-| Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | offen |
+| Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | Designed |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 
 ## Acceptance Criteria
@@ -676,7 +676,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-51** (Visual) **GIVEN** live eigene Rümpfe in Fährt, in Überführung und `ausscheidend` in Fahrt, dazu stehende und fremde fahrende Rümpfe, **WHEN** der Screenshot `sr-heckwelle.png` entsteht, **THEN** tragen die drei eigenen fahrenden Rümpfe je 3 Marken im Abstand von 8 dp, auf der Route Striche von 2 × 4 dp in Petrol, auf der Überführung Punkte von 2 dp in Knochen-Zwei. Stehende und fremde Rümpfe tragen keine.
 - **AC-52** (Visual) **GIVEN** dieselbe Szene, **WHEN** bei reduzierter Bewegung (`sr-heckwelle-reduziert.png`) und im Zeitraffer (`sr-heckwelle-zeitraffer.png`) aufgenommen wird, **THEN** ist in beiden Bildern keine Marke zu sehen, die Rümpfe bleiben sichtbar.
 - **AC-53** (Logic) **GIVEN** `SR`, **WHEN** es einmal mit Heckwelle und einmal ohne läuft, **THEN** ist P gleich. Die Phase der Heckwelle je Rumpf ist `quelle mod 1600` ms.
-- **AC-54** (UI) **GIVEN** ein Rumpf, **WHEN** auf der Achse 21 dp beziehungsweise 23 dp neben der Mitte getippt wird, **THEN** öffnet sich das Schiffs-Panel beziehungsweise nichts. **GIVEN** zwei Rümpfe im Tippziel, **THEN** gilt der nähere, bei gleichem Abstand die kleinere `quelle`. **GIVEN** 3 beziehungsweise 4 sich überlappende Rümpfe, **THEN** öffnet sich ein Schiffs-Panel beziehungsweise die Liste der Schiffe. Beleg: `sr-tippziel-panel.png`, `sr-tippziel-liste.png`.
+- **AC-54** (UI) **GIVEN** ein fahrender Rumpf der Linie Nord, **WHEN** auf seine Mitte getippt wird, **THEN** meldet die Karte den Treffer eigene Linie Nord, und das Panel der Linie öffnet; ein Schiffs-Panel öffnet nicht. **GIVEN** das Panel der Linie Nord, **WHEN** „Schiffe dieser Linie“ und dann ein Schiff getippt wird, **THEN** öffnet dessen Schiffs-Panel; dasselbe gilt für die Schiffsliste im Hafen-Panel. Beleg: `sr-schiff-ansehen.png`.
 - **AC-55** (UI) **GIVEN** das Panel der Linie und das Schiffs-Panel, **WHEN** die Größen gemessen werden, **THEN** messen Plus, Minus, „Auf Bedarf“, „Schiffszahl setzen“ und „Zur Linie“ je mindestens 44 × 44 dp. Beleg: `sr-tippflaechen.png` mit eingeblendeten Rahmen.
 - **AC-56** (UI) **GIVEN** die Fälle der Tabelle, **WHEN** das Kommando abgelehnt wird, **THEN** steht der Text im Knochenweiß des Panels, die Karte gleicht dem Bild davor, kein Zinnober erscheint, P bleibt unverändert. Unerreichbare Gründe werden per Test-Hook ausgelöst. Beleg: `sr-ablehnung-[grund].png`.
 

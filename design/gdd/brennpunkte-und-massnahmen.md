@@ -283,7 +283,7 @@ Keine eigene Formel, nur Festlegungen:
 | Prognose | hart | angebotene Maßnahmen des geöffneten Brennpunkts als fertige Kommandos; rechnet je Maßnahme im Fork | nicht entworfen |
 | Nachweis | hart | Definition „Maßnahme“: jede mit eigener Eingriffs-ID; Kommando und ID je Maßnahme | nicht entworfen |
 | Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | Designed |
-| Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | nicht entworfen |
+| Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | Designed |
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
 | KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Designed (`design/gdd/ki-reederei.md`) |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
@@ -475,7 +475,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Dependencies | `design/gdd/systems-index.md` Zeilen 9 und 11 | Abhängigkeiten dieses Systems; Nachweis | Zeile 9 in Phase 5 dieser Session; Zeile 11 nennt dieses System nicht |
 | Regeln 9, 12, Visual/Audio | Prognose | angebotene Kommandos, Fork je Maßnahme, höchstens 3 Stufen als Wort | offen |
 | Overview, Regeln 1, 4 | Nachweis | Definition „Maßnahme“, Eingriffs-ID, Strich bleibt bis zum Nachweis | offen |
-| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | offen |
+| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | Designed |
 | Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | vorhanden (Designed) |
 | Regel 2 | KI-Reederei | KI-Kommandos sind keine Maßnahmen; die KI nutzt die Lesesicht nicht | vorhanden (Designed) |
 | Edge Cases, AC-26 | Zeitraffer | Planen während des Zeitraffers | offen |

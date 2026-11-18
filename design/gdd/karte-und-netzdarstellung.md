@@ -101,9 +101,10 @@ Zwei unabhängige Achsen.
 | Fokus | Abdeckung, Freistellung nach Brennpunkte und Maßnahmen | Ruf von 17 mit Brennpunkt | Ruf von 17, 200 ms |
 | Linienfilter | Abdeckung, Frachtpunkte nur der Linie | Ruf von 17 mit Linie | Ruf von 17, 200 ms |
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
+| Hafenwahl | Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge; Treffer Hafen wie bisher (Entscheidungs-Oberfläche Regel 19) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen | Ruf von 17, 200 ms |
 | Einstieg | Abdeckung neutral und höher, Führungsring um ein Element | Ruf von 19 | Ruf von 19 |
 
-Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl und Einstieg schließen einander aus; der letzte Ruf gilt.
+Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt.
 
 ### Interactions with Other Systems
 
@@ -121,7 +122,7 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 | KI-Reederei | indirekt | Linien und Rümpfe über Liniennetz und Schiffe; Fremd 1, Linie 2 dp (beantwortet KI-Reederei Open Question 6) | Karte |
 | Reederei-Identität (18) | liest | Hausfarbe | Reederei-Identität |
 | Zeitraffer, Rückkehr, Logbuch (16) | gibt und erhält | 16 ruft Lauf, gibt die Zeit des gezeigten Stands, meldet Ende; die Karte meldet „Tipp im Lauf“ | Karte |
-| Entscheidungs-Oberfläche (17) | gibt und erhält | 17 ruft Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, meldet Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte |
+| Entscheidungs-Oberfläche (17) | gibt und erhält | 17 ruft Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, meldet Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte |
 | Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element; die Karte liefert dessen Rechteck | Karte |
 | Audio (26) | – | Die Karte spielt keine Töne | – |
 
@@ -145,7 +146,7 @@ The massstab_ue formula is defined as:
 | rand_seite | float | 12 bis 32 | data file | Gesperrter Seitenrand (Regel 14), Startwert 20 |
 | rand_oben | float | 16 bis 40 | data file | Gesperrter Rand unter der Safe Area oben (Regel 14), Startwert 24 |
 | safe_o, safe_u | float | 0 bis 60 | calculated | Safe Area oben und unten, vom Betriebssystem |
-| leiste_h | float | 56 bis 96 | data file | Höhe der Leiste von System 17, Startwert 72 |
+| leiste_h | float | 56 bis 96 | data file | Höhe der Leiste von System 17, Startwert 72; gehört 17 (Entscheidungs-Oberfläche, Formulas) |
 
 **Output Range:** etwa 0,5 bis 1,1. Keine Untergrenze (Entscheidung des Nutzers): Auf kleinen Geräten rücken die Häfen enger, Ringstapel fallen nach `ringe_ueberlappen` auf einen Ring plus Ziffer, die Nahsicht hilft. Die Welt steht mittig in der Kartenfläche; die übrige Breite verteilt sich links und rechts.
 **Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653.
@@ -376,7 +377,7 @@ Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weite
 | System | Art | Was es von der Karte braucht |
 | ---- | ---- | ---- |
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Darstellung Lauf (Stauchung, ohne Namen, Marken, Prognose), Ende des Laufs, Rückkehr-Einsetzen |
-| Entscheidungs-Oberfläche (17) | hart | Treffer, Ruf Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Auto-Versatz bei Sheet-Oberkante, Element-Rechtecke, Freihaltezone |
+| Entscheidungs-Oberfläche (17) | hart | Treffer, Ruf Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Auto-Versatz bei Sheet-Oberkante, Element-Rechtecke, Freihaltezone |
 | Reederei-Identität (18) | hart | Karte als Fläche, auf der die Hausfarbe sichtbar wird |
 | Einstieg (19) | hart | Abdeckung Einstieg, Führungsring, Element-Rechtecke |
 | Audio (26, Alpha) | weich | Nichts; die Karte spielt keine Töne |
@@ -484,7 +485,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 
 - **Element-Rechtecke.** Für jedes tippbare Ziel (Hafen, Linie, Brennpunkt) liefert die Karte auf Anfrage ein Rechteck in Bildschirm-dp, damit 17 Sheets und 19 Führungsringe anlegen können.
 - **Treffer-Meldung.** Je Tipp genau eine Meldung mit Ziel-Art und Kennung (Regel 15).
-- **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Sheet-Oberkante (für den Auto-Versatz), Lauf und Lauf-Ende (16), Einstieg (19). Die Ruf-Formate stehen in Detailed Design (Interactions) und sind vorläufig, bis 16, 17 und 19 entworfen sind.
+- **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Sheet-Oberkante (für den Auto-Versatz), Lauf und Lauf-Ende (16), Einstieg (19). Die Ruf-Formate stehen in Detailed Design (Interactions) und sind vorläufig, bis 16, 17 und 19 entworfen sind.
 - **Tippziele.** Jedes Ziel hat mindestens 44 dp Trefferfläche (`r_hafen` und `r_linie` je 22 dp, Formel `treffer`).
 
 **Text.** Auf der Karte stehen nur Hafennamen und die Ziffern der Ringstapel, in Knochen-Zwei nach der Art Bible. Die Schriftgröße legt die UX-Spec des Hauptbildschirms fest; sie schrumpft nie, auch nicht in der Übersicht (Regel 6).
@@ -584,7 +585,7 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | ---- | ---- | ---- | ---- |
 | OQ-1 | Hält die Platzwahl aller Häfen ihr Budget von 16 ms je Snapshot? Der Wert ist geschätzt, nicht gemessen. | `performance-analyst` | Messung am Referenzgerät vor `/create-epics` |
 | OQ-2 | Erkennt ein Spieler in drei Sekunden, wo es klemmt („Drei-Sekunden-Blick“)? | `game-designer` | erster MVP-Spieltest |
-| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. | `game-designer` | `/design-system` für 16, 17 und 19 |
+| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). | `game-designer` | `/design-system` für 16 und 19 |
 | OQ-4 | Wie werden Browser-Zoom und Doppeltipp-Zoom im Web-Export technisch gesperrt? | `technical-director` (ADR) | vor `/create-epics` |
 | OQ-5 | Wie viel Akku kostet die Heckwelle mit `welle_fps` 10 (AC-36)? Über dem 1,5-fachen entscheidet der Nutzer über `welle_fps`. | `performance-analyst` | Prüfpunkt A |
 | OQ-6 | Wirken 1,5-dp-Ringe in Godot 4.7 ohne Antialiasing-Saum zu dünn? | `technical-artist` | Gerätetest vor `/create-epics` |

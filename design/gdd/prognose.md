@@ -346,7 +346,7 @@ The ablage_groesse formula is defined as:
 | Nachweis | hart | `wert_kumuliert`, `wert_gueltig`, Form der `basis`, Messwert | Designed |
 | Weltdaten | hart | `bk_min`, das kleinste `betriebskosten_tag` | Approved |
 | Spielstand | hart für die Ablage | Verwaltungsabschnitt `prognose` mit Version | Approved |
-| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | nicht entworfen |
+| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Designed |
 
 **Von Prognose hängen ab**
 
@@ -354,7 +354,7 @@ The ablage_groesse formula is defined as:
 | ---- | ---- | ---- | ---- |
 | Nachweis | hart | Schwellen `stufe_klein_pm`, `stufe_mittel_pm`, `stufe_gross_pm`; Ablage für `vergleich` | Designed |
 | Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Designed |
-| Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | nicht entworfen |
+| Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | Designed |
 | Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | Approved |
 | Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
 
@@ -451,7 +451,7 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 | Regeln 5, 7; Formeln `basis_m`, `stufe`; Edge Cases; UI | `design/gdd/nachweis.md` Overview; `wert_kumuliert`, `wert_gueltig`, `basis`, `stufe`, `vergleich` | Messwert, Basis, Schwellen, Vergleichs-Messpunkt, Stufenwörter | Designed; abgestimmt über Notizen vom 2026-11-14. Code 9 und Stufenwörter hat der Nachweis übernommen. **Nachzug offen** (Open Question 16): Schritt „Halten“ zeigt die Stufe `sp` statt der Stufe beim Bestätigen; „Ohne Vorstrich“ auch bei unvollständigem Abschluss; `linie_kaufen` in Regel 13 streichen |
 | Formel `basis_m` | `design/gdd/weltdaten.md` Schiffsklassen | `betriebskosten_tag`, daraus `bk_min` | vorhanden |
 | Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden; der Abschnitt folgt dem Kern-Nachzug zu Regel 26 |
-| Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | nicht entworfen |
+| Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | Designed |
 | Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Designed |
 | Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | Approved |
 | Overview, Player Fantasy, Visual/Audio | `design/gdd/game-concept.md` Säulen 3 und 4, Design test; `design/art/art-bible.md` Abschnitte 1 bis 4 | Richtung und Zeitraum statt Summe, Messing gestrichelt, Ruhe | vorhanden; die Art Bible braucht die Ergänzungen aus Visual/Audio |
@@ -587,7 +587,7 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 | 6 | Die Schwellen 20 / 80 / 200 ‰ per Simulation gegen die Verteilung von \|delta\| / basis_m kalibrieren | `systems-designer` | vor dem Vertical Slice |
 | 7 | Wirtschaft und Abrechnung: Testvektor für den anteiligen Betrieb einer Periode über einen Messpunkt (für AC-49; AC-13 nutzt nur den linearen `WA-Double`); `wert_kumuliert` in der Lesesicht nennen | Wirtschaft und Abrechnung | vor den Stories |
 | 8 | Scheduler-Schnittstelle des Kerns für die Reihenfolge sichtbarer Lauf, Abschlüsse, Kontrollverläufe (Regel 11, AC-29) | Simulationskern (Architektur) | `/create-architecture` |
-| 9 | Wer meldet „Katalog neu lesen“ (Regel 10), und startet der Lauf neu, wenn die Kandidaten gleich bleiben? | Entscheidungs-Oberfläche | deren GDD |
+| 9 | Wer meldet „Katalog neu lesen“ (Regel 10), und startet der Lauf neu, wenn die Kandidaten gleich bleiben? Beantwortet: die Entscheidungs-Oberfläche, nur bei geänderter Kandidatenliste; bei gleicher Liste kein Neustart (Entscheidungs-Oberfläche Regel 15, 2026-11-18). | Entscheidungs-Oberfläche | erledigt |
 | 10 | Der Prognose-Seed hängt an der Startsekunde, deshalb kann die Stufe beim Wiederöffnen kippen. Stört das im Spiel? | Nutzer, Playtest | Vertical Slice |
 | 11 | `audio-director` bestätigt, dass die Prognose keine Töne hat | `audio-director` | vor den Epics |
 | 12 | Art Bible ergänzen: Minus im Strich-Punkt-Muster, Grundsatz-Bogen, Bahnen und Stapelregel | `art-director` | vor den Assets |

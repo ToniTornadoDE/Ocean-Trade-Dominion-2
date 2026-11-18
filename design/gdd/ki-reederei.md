@@ -353,6 +353,7 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 | ---- | ---- | ---- | ---- |
 | Spielstand | hart für dieses System | Abschnitt `ki`, Version 1 | Approved |
 | Karte und Netzdarstellung | weich | zeigt KI-Linien und -Rümpfe über die Lesesichten der Fachsysteme | Designed |
+| Entscheidungs-Oberfläche | weich | Infokarte fremde Linie mit `ki_name`, ohne Knöpfe | Designed |
 | Nachweis | weich | KI-Reaktion steckt im Rest, weil der Kontrollverlauf neu rechnet | Approved |
 | Prognose | weich | KI-Kommandos starten keinen Lauf; die KI läuft im Fork mit (Prognose nennt das, Nachzug 2026-11-16) | Approved |
 | Brennpunkte und Maßnahmen | keine | Die KI nutzt diese Lesesicht nicht; sie liest Engpass und Grundsätze direkt | Approved |

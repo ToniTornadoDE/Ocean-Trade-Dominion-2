@@ -403,7 +403,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Designed): ein Kommando je Zug (KI-Reederei Regel 4) |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
-| UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | offen |
+| UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | Designed |
 | Interactions | Fracht und Nachfrage | Linien je Besitzer, Signale `linie_angelegt` und `linie_aufgeloest`, Wegplan bei Fracht und Nachfrage | vorhanden |
 
 ## Acceptance Criteria

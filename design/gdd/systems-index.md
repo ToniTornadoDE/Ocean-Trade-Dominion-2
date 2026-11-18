@@ -45,7 +45,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 14 | Ereignisse (klein) | Gameplay | MVP | Approved | `design/gdd/ereignisse.md` | Simulationskern, Weltdaten, Fracht und Nachfrage |
 | 15 | Karte und Netzdarstellung | UI | MVP | Approved | `design/gdd/karte-und-netzdarstellung.md` | Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis; weich: Fracht und Nachfrage, Ereignisse (klein), Reederei-Identität |
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Approved | `design/gdd/zeitraffer-rueckkehr-logbuch.md` | Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen |
-| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Not Started | — | Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Schiffe und Reisen, Engpass und Grundsätze |
+| 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Designed | `design/gdd/entscheidungs-oberflaeche.md` | Simulationskern, Karte und Netzdarstellung, Brennpunkte und Maßnahmen, Prognose, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Investitionen und Netzstile, Wirtschaft und Abrechnung, Spielstand; weich: Fracht und Nachfrage, Ereignisse (klein), KI-Reederei |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Approved | `design/gdd/reederei-identitaet.md` | Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei |
 | 19 | Einstieg | Meta | MVP | Not Started | — | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
 | 20 | Test-Messung (inferred) | Meta | MVP | Approved | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
@@ -129,7 +129,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 
 1. Karte und Netzdarstellung — depends on: Weltdaten, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Brennpunkte und Maßnahmen, Prognose, Nachweis. Flaschenhals.
 2. Zeitraffer, Rückkehr, Logbuch — depends on: Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen. Hat UI (Lauf, Rückkehr, Logbuch): vor den Epics `/ux-design`.
-3. Entscheidungs-Oberfläche — depends on: Liniennetz und Takt, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile.
+3. Entscheidungs-Oberfläche — depends on: Simulationskern, Karte und Netzdarstellung, Brennpunkte und Maßnahmen, Prognose, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Investitionen und Netzstile, Wirtschaft und Abrechnung, Spielstand; weich: Fracht und Nachfrage, Ereignisse (klein), KI-Reederei. Hat UI (Leiste, Sheets, Kontor, Investieren): vor den Epics `/ux-design` (sechs UX-Specs, GDD UI Requirements).
 4. Reederei-Identität — depends on: Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei. Hat UI (Gründungsblatt): vor den Epics `/ux-design`.
 
 ### Polish Layer (depends on everything)
@@ -205,10 +205,10 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Metric | Count |
 |--------|-------|
 | Total systems identified | 29 |
-| Design docs started | 18 |
+| Design docs started | 19 |
 | Design docs reviewed | 18 |
 | Design docs approved | 18 |
-| MVP systems designed | 18/20 |
+| MVP systems designed | 19/20 |
 | Vertical Slice systems designed | 0/0 (mit MVP zusammengelegt) |
 
 ---

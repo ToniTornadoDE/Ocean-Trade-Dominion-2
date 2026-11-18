@@ -648,6 +648,38 @@ formulas:
     added: 2026-11-18
     revised: ""
 
+  - name: leiste_gesamt
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/gdd/karte-und-netzdarstellung.md
+    variables:
+      - leiste_h
+      - safe_u
+    output_range: [56, 156]
+    expression: "leiste_h + safe_u"
+    notes: "Höhe der Leiste samt Safe Area unten; Freihaltezone der Karte. Referenz 72 + 34 = 106 dp."
+    added: 2026-11-18
+    revised: ""
+  - name: sheet_oben
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/gdd/karte-und-netzdarstellung.md
+    variables:
+      - H
+      - safe_u
+      - inhalt_h
+      - kf_oben
+      - karte_rest
+      - sheet_min
+    output_range: [0, 1000]
+    expression: "clamp(H - safe_u - inhalt_h, kf_oben + karte_rest, H - safe_u - sheet_min)"
+    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Referenz 390 × 844: 271 bis 570, Brennpunkt-Sheet 496."
+    added: 2026-11-18
+    revised: ""
 constants:
   - name: spielsekunde
     status: active
@@ -986,6 +1018,7 @@ constants:
     referenced_by:
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/entscheidungs-oberflaeche.md
     value: 3
     unit: gemeldete Brennpunkte je Besitzer (Spanne 1 bis engpass_max; Art Bible Abschnitt 2)
     added: 2026-11-13
@@ -996,6 +1029,7 @@ constants:
     referenced_by:
       - design/gdd/brennpunkte-und-massnahmen.md
       - design/gdd/prognose.md
+      - design/gdd/entscheidungs-oberflaeche.md
     value: 3
     unit: angebotene Maßnahmen je Brennpunkt (Spanne 2 bis 3; je Maßnahme ein Fork der Prognose)
     added: 2026-11-13
@@ -1252,13 +1286,15 @@ constants:
     revised: ""
   - name: leiste_h
     status: active
-    source: design/gdd/karte-und-netzdarstellung.md
+    # source war design/gdd/karte-und-netzdarstellung.md; Eigentum an System 17 übergeben (entscheidungs-oberflaeche.md, Dependencies, 2026-11-18); Wert unverändert
+    source: design/gdd/entscheidungs-oberflaeche.md
     referenced_by:
       - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/entscheidungs-oberflaeche.md
     value: 72
     unit: dp Höhe der Leiste von System 17 plus Safe Area (Freihaltezone der Karte; data file, 56 bis 96)
     added: 2026-11-16
-    revised: ""
+    revised: "2026-11-18"
   - name: rand_seite
     status: active
     source: design/gdd/karte-und-netzdarstellung.md
@@ -1273,6 +1309,7 @@ constants:
     source: design/gdd/karte-und-netzdarstellung.md
     referenced_by:
       - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/entscheidungs-oberflaeche.md
     value: 24
     unit: dp gesperrter Rand unter der Safe Area oben ohne Kartengeste (data file, 16 bis 40)
     added: 2026-11-16
@@ -1350,5 +1387,27 @@ constants:
       - design/gdd/karte-und-netzdarstellung.md
     value: 56
     unit: dp, Breite des Logstreifens im Zeitraffer (Art Bible; constant)
+    added: 2026-11-18
+    revised: ""
+  - name: massnahmen_je_screen
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/gdd/game-concept.md
+    value: 3
+    unit: höchstens angebotene Maßnahmen je Screen (N der Säule 2; Regel 3)
+    added: 2026-11-18
+    revised: ""
+  - name: daumen_anteil
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/gdd/wirtschaft-und-abrechnung.md
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/spielstand.md
+    value: 0.3333
+    unit: Anteil der nutzbaren Bildhöhe für Bedienelemente („unteres Drittel“; data file, 0,30 bis 0,45)
     added: 2026-11-18
     revised: ""

@@ -334,7 +334,7 @@ The periode_nr formula is defined as:
 | Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | nicht entworfen |
 | Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | nicht entworfen |
 | KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Designed (`design/gdd/ki-reederei.md`) |
-| Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | nicht entworfen |
+| Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | Designed |
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
 | Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode | nicht entworfen |
 | Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | nicht entworfen |

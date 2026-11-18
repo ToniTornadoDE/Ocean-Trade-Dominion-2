@@ -331,7 +331,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
 | Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Designed |
-| Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | nicht entworfen |
+| Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | Designed |
 
 **Systemindex:** Zeile 6 nennt alle fünf vorgelagerten Systeme. In Phase 5 kommen Engpass und Grundsätze bei Investitionen und Netzstile (12), KI-Reederei (13) und Entscheidungs-Oberfläche (17) als Abhängigkeit hinzu; Brennpunkte (9) und Karte (15) nennen es schon.
 
@@ -477,7 +477,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Designed): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
 | Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | vorhanden (Nachzug 2026-11-13) |
 | Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | vorhanden (Designed): `grundsatz_setzen` nur für Bei Stau und Beim Laden, nie Am Kai (KI-Reederei Regel 7) |
-| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | offen |
+| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | Designed |
 | Regel 9, Open Questions | Nachweis, Prognose | Zuordnung von Grundsatz-Wechseln, Fork | offen |
 
 ## Acceptance Criteria

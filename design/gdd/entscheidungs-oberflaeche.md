@@ -1,0 +1,569 @@
+# Entscheidungs-Oberfläche
+
+> **Status**: Designed
+> **Author**: Nutzer + Claude (`/design-system`)
+> **Last Updated**: 2026-11-18
+> **Last Verified**: 2026-11-17
+> **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand); Säule 3 (Jeder Eingriff zeigt sich)
+
+## Summary
+
+Die Entscheidungs-Oberfläche ist der Ort, an dem der Spieler eingreift: eine Leiste mit drei Knöpfen, Sheets im Daumenbereich und höchstens drei Maßnahmen je Screen, jede mit der Prognose als Wort. Sie liest nur Lesesichten und sendet Kommandos an den Kern.
+
+> **Quick reference** — Layer: `Presentation` · Priority: `MVP` · Key deps: `Simulationskern, Karte und Netzdarstellung, Brennpunkte und Maßnahmen, Prognose, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Investitionen und Netzstile, Wirtschaft und Abrechnung, Spielstand`
+
+## Overview
+
+Mockup: `.playwright-mcp/eo-overview.png`.
+
+Die Entscheidungs-Oberfläche ist alles, was der Spieler außer der Karte anfasst: die Leiste am unteren Rand, die Sheets, Panels und Blätter darüber und die Hinweise am Bildrand. Sie ist der einzige Ort, an dem Spielerkommandos entstehen. Sie liest die Lesesichten der Fachsysteme und die Prognose, nie den Simulationskern selbst (Entscheidung des Nutzers, 2026-11-08). Jedes Kommando prüft sie vor der Anzeige mit `kommando_pruefen` und schickt es erst nach dem Bestätigen ab. Die Karte meldet ihr, was getroffen wurde; die Oberfläche entscheidet, was sich öffnet, und ruft die Karte für Nah oder Welt, Fokus, Linienfilter und Hafenauswahl. Wortlaute und Ablehnungstexte gehören den Fachsystemen. Dieses GDD legt Ort, Reihenfolge, Erreichbarkeit und Ablauf fest, dazu die Zahl N aus dem Design-Test von Säule 2.
+
+Für den Spieler heißt das: Jeder Eingriff, vom Takt bis zum Kredit, liegt im unteren Drittel des Hochformats und ist mit einem Daumen erreichbar, ohne Tastatur und ohne Suchen. Ein Besuch von 3 bis 10 Minuten führt über die Leiste zu den höchstens drei Brennpunkten. Vor dem Bestätigen steht die Prognose als Wort, und der Besuch endet, wenn alles bearbeitet ist. Das Gefühl ist die Hand am Hebel, ruhig wie am Kontortisch. Ohne dieses System hätte die Simulation keine Hände: Die Fachsysteme wüssten, was möglich ist, aber der Spieler käme nicht daran.
+
+## Detailed Design
+
+`game-designer`, `ux-designer`, `ui-programmer`, `art-director` und `technical-artist` nicht konsultiert — Lean-Modus. Vor der Produktion von Hand prüfen. Mockups: `.playwright-mcp/eo-grundfragen.png`, `.playwright-mcp/eo-konflikte.png`, `.playwright-mcp/eo-dd.png`.
+
+### Core Rules
+
+**Bildschirm und Leiste**
+
+1. **Zonen.** Die Oberfläche nutzt die Zonen der Karte (Karte und Netzdarstellung, UI Requirements). Ihr gehören die Leiste unten, alle Sheets und Bögen, das Hinweisband oben und der Querformat-Hinweis. Die Höhe der Leiste `leiste_h` (72 dp plus Safe Area unten) legt dieses GDD fest; die Karte führt sie bis jetzt vorläufig. Jedes Bedienelement misst mindestens 44 × 44 dp und liegt unter `daumen_oben` (Formulas). Die einzige Ausnahme ist das Hinweisband oben (Regel 21); was es anbietet, ist auch über Kontor → Spielstand erreichbar.
+2. **Leiste** (Entscheidung des Nutzers). Drei Pillen gleicher Breite, von links: Brennpunkte, Kontor, Nah beziehungsweise Welt.
+   - **Brennpunkte** trägt „N Brennpunkte“, N = gemeldete Brennpunkte ohne gesetzte Maßnahme (Lesesicht Brennpunkte und Maßnahmen). Bei N > 0 ist sie der Primärknopf (Knochenweiß-Fläche), bei N = 0 ein Umriss mit „Brennpunkte“. Ein Tipp öffnet die Brennpunktliste.
+   - **Kontor** öffnet das Kontor (Regel 8).
+   - **Nah/Welt** ruft die Karte „Nah“ oder „Welt“ und zeigt das Ziel des nächsten Tipps (Karte Regel 5). Jeder Besuch beginnt in der Übersicht, der Knopf zeigt dann „Nah“.
+   Während des Laufs (System 16) und solange ein Sheet offen ist, ist die Leiste verdeckt.
+3. **N = 3** (Säule 2, Design-Test; Entscheidung des Nutzers). Ein Screen zeigt höchstens 3 Maßnahmen-Felder. Ein Feld ist ein Kommando, das eine Maßnahme ist (`takt_setzen`, `schiffszahl_setzen`, `grundsatz_setzen`; Brennpunkte und Maßnahmen Regel 1), mit seinen Stufen oder Wahlen. Verweise auf Investitionen, „‹ Zurück“, Bestätigen-Knöpfe, Käufe und `linie_aufloesen` zählen nicht. Braucht ein Screen ein viertes Feld, ersetzt oder bündelt es ein altes (Säule 2). N ist gleich `massnahmen_je_brennpunkt` 3.
+
+**Sheets**
+
+4. **Sheet.** Ein Sheet ist eine Fläche in Petrol-Hoch mit Knochenweiß-Text (Art Bible, UI-Palette), Radius 12 dp oben, Griff oben in der Mitte. Es fährt von unten über Karte und Leiste; sein Primärknopf liegt dort, wo die Leiste war. Die Höhe folgt dem Inhalt, begrenzt nach `sheet_oben` (Formulas). Der Abrechnungsbogen ist ein **Bogen**: Knochenweiß mit Petrol-Text und Petrol-Kopf mit Hausfarben-Kennung, Oberkante fest bei `bogen_oben`, darüber bleibt die Karte als Petrol-Einsatz sichtbar (Art Bible, „Abrechnung und Investition“).
+5. **Stapel, höchstens 2 Ebenen** (Entscheidung des Nutzers). Ebene 1 öffnet aus der Leiste, aus einem Kartentreffer oder in der Folge nach dem Zeitraffer (Regel 18). Ebene 2 öffnet aus Ebene 1 und trägt links oben „‹ Zurück“. Öffnet Ebene 2 eine weitere Oberfläche, ersetzt diese die Ebene 2; „‹ Zurück“ führt immer zu Ebene 1. Ein Tipp auf die Leiste oder ein neuer Kartentreffer ersetzt den ganzen Stapel.
+6. **Schließen.** Ein Sheet schließt, wenn der Spieler es am Griff nach unten zieht (mindestens `zieh_zu` dp, Formulas), auf „‹ Zurück“ tippt (nur Ebene 2) oder auf der Karte „leer“ trifft (schließt den Stapel). Beim Schließen des Stapels beendet 17 Fokus, Linienfilter, Hafenauswahl oder Hafenwahl und meldet der Karte die Sheet-Oberkante H (kein Sheet).
+7. **Bestätigungsstreifen.** Rückfragen vor einem Kauf (Investitionen UI-2), vor `linie_aufloesen`, vor „Neue Welt“ und vor „Ersetzen“ beim Import sind keine eigene Ebene. Sie klappen im unteren Teil des offenen Sheets auf, mit dem Inhalt des besitzenden Systems und zwei Knöpfen: Ausführen (rechts, Primär; bei Auflösen, Neue Welt und Ersetzen ein Umriss-Knopf ohne Zinnober, Art Bible) und „Abbrechen“ (links).
+
+**Oberflächen**
+
+8. Bestand. Inhalte, Wortlaute und Ablehnungstexte kommen aus der genannten Quelle; 17 legt Ort, Reihenfolge und Ablauf fest.
+
+| Oberfläche | Ebene | Öffnet aus | Inhalt aus | Ruf an die Karte | Kommandos |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| Brennpunktliste | 1 | Leiste; Folge nach dem Zeitraffer | Brennpunkte und Maßnahmen (Liste, „und N weitere“, „Alles bearbeitet. Das Netz läuft.“) | keiner | keine |
+| Brennpunkt-Sheet | 1 aus der Karte, 2 aus der Liste | Treffer Brennpunkt; Eintrag der Liste | Brennpunkte und Maßnahmen (Titel, Beleg, ≤ 3 Maßnahmen, Verweise, Hinweis „Ohne eigenen Nachweis“); Prognose (Zeile je Maßnahme) | Fokus | `takt_setzen`, `schiffszahl_setzen`, `grundsatz_setzen` |
+| Hafen-Panel | 1 aus der Karte, 2 aus Brennpunkt-Sheet | Treffer Hafen; „Hafen ansehen“ im Brennpunkt-Sheet eines Hafens | Engpass und Grundsätze (Kai), Fracht und Nachfrage (wartend, Ziele), Ereignisse (Ereigniszeile), Liniennetz und Takt (Linien je Hafen), Schiffe und Reisen (Aufteilung je Zustand, Liste) | Hafenauswahl | keine; Verweise „Maßnahmen ansehen“, Kaikauf, „Kurz laden einstellen“ |
+| Linien-Panel | 1 aus der Karte, 2 aus Hafen- oder Schiffs-Panel | Treffer eigene Linie (auch über einen Rumpf); Linien je Hafen; „Zur Linie“ | Liniennetz und Takt (Takt, Ist-Abstand, Lage), Schiffe und Reisen (Schiffszahl, Vorschau, „Schiffe dieser Linie“), Fracht und Nachfrage (wartend je Richtung), Engpass und Grundsätze (wartende Schiffe) | Linienfilter | `takt_setzen`, `schiffszahl_setzen`; `linie_aufloesen` im Bestätigungsstreifen |
+| Schiffs-Panel | 2 | „Schiffe dieser Linie“; Schiffsliste im Hafen-Panel | Schiffe und Reisen | keiner | keine; „Zur Linie“ |
+| Fremde Linie | 1 | Treffer fremde Linie | KI-Reederei (Infokarte, keine Knöpfe) | keiner | keine |
+| Kontor | 1 | Leiste | Wirtschaft und Abrechnung (Kasse, nächster Stichtag, Dispo-Band) | keiner | keine; Einträge: Abrechnung, Logbuch (öffnet das Blatt von 16 mit Filter „Alle“ und ersetzt den Stapel), Investieren, Grundsätze der Reederei, Kredit, Tilgen (nur bei offener Schuld), Spielstand |
+| Abrechnungsbogen | 1 nach dem Zeitraffer, 2 aus Kontor | Regel 18; Kontor | Wirtschaft und Abrechnung | keiner | keine; „Investieren“, „Kredit“, „Weiter“ (nur in der Folge nach dem Zeitraffer) |
+| Kredit-Sheet, Tilgen-Sheet | 2 | Kontor; Abrechnungsbogen | Wirtschaft und Abrechnung (vier Stufen-Chips, keine Tastatur) | keiner | `kredit_aufnehmen`, `kredit_tilgen` |
+| Grundsätze-Blatt | 2 | Kontor; „Kurz laden einstellen“ (öffnet Reiter Bei Stau) | Engpass und Grundsätze (drei Reiter); Prognose | keiner | `grundsatz_setzen` |
+| Investieren-Blatt | 2 | Kontor; Kaikauf im Hafen-Panel; Verweise der Brennpunkte | Investitionen und Netzstile UI-1, UI-2, UI-5 | Hafenwahl nur zeigen (Region) | `schiff_kaufen`, `kai_kaufen`, `region_erschliessen` im Bestätigungsstreifen |
+| Linie anlegen | Modus der Ebene 2 | „Neue Linie“ im Investieren-Blatt; „Direkte Linie planen“ | Investitionen UI-3, Liniennetz und Takt (Takt, Bedarf) | Hafenwahl | `linie_kaufen` |
+| Nach dem Schiffskauf | ersetzt Ebene 2 | angenommenes `schiff_kaufen` | Investitionen UI-4; Schiffe und Reisen; Prognose | Linienfilter der gewählten Linie | `schiffszahl_setzen` |
+| Menü Spielstand | 1 aus dem Hinweisband, 2 aus dem Kontor | Kontor; Hinweisband | Spielstand (Stand, Export, Import, Neue Welt) | keiner | keine Spielkommandos |
+
+Bei einem Verweis aus einem Brennpunkt („Kai bauen“, „Schiff kaufen“, „Größere Klasse“) öffnet das Investieren-Blatt als Ebene 2 mit dem passenden Eintrag und offenem Bestätigungsstreifen; „Direkte Linie planen“ öffnet Linie anlegen mit dem Hafen des Brennpunkts als erstem Hafen. Der Brennpunkt bleibt in der Liste (Brennpunkte und Maßnahmen, UI Requirements).
+
+**Kommandos**
+
+9. **Prüfen vor dem Zeigen.** Jedes Maßnahmen-Feld prüft 17 beim Öffnen und bei jedem neuen Snapshot mit `kommando_pruefen` (Simulationskern Regel 14), jeden Kaufeintrag mit `kauf_vorpruefen` (Investitionen und Netzstile). Ein gesperrtes Feld ist gedimmt und trägt den Grund als Satz des besitzenden Systems am Eintrag; es gibt keinen Fehlerdialog.
+10. **Wählen, dann bestätigen.** Ein Tipp wählt ein Feld oder eine Stufe (gefüllt); ein zweiter Tipp auf dieselbe Wahl hebt sie auf. Je Sheet gibt es höchstens eine Wahl. Erst der Primärknopf („Maßnahme bestätigen“, „Schiffszahl setzen“, „Grundsatz setzen“, „Kaufen“; Texte der Fachsysteme) schickt das Kommando. Ohne Wahl ist er gesperrt. Kein Feld schickt beim ersten Tipp.
+11. **Nach dem Senden.** Ab dem Senden nimmt 17 keine Eingabe an, bis der Kern das Kommando im Journal bestätigt hat (Simulationskern Regeln 11 und 26). Der Primärknopf bleibt im Druckzustand; bleibt die Antwort länger als `sichern_verzug_ms` (Startwert 100, data file, Game Feel) aus, zeigt er „Wird gesichert“ (`bm_sichern`). Dann gilt:
+    - **angenommen:** Das Sheet bleibt offen. Der Eintrag trägt „Maßnahme gesetzt“, die Wahl ist aufgehoben. Sind noch Kandidaten offen, startet die Prognose neu (Prognose Regel 10).
+    - **abgelehnt:** Der Grund steht als Satz am Eintrag, die Wahl bleibt.
+    - **`nicht_gesichert`:** Text des Kerns am Knopf, die Wahl bleibt.
+    Nur ein Kommando ist zugleich unterwegs; alle Primärknöpfe sind bis zur Antwort gesperrt.
+12. **Nicht live.** Solange der Kern nicht Live ist, sind alle Primärknöpfe gesperrt und tragen „Netz holt auf“ (`bm_nicht_live`). Ansehen bleibt möglich (Säule 4).
+13. **Keine Tastatur.** Beträge wählt der Spieler nur über Stufen-Chips (Wirtschaft und Abrechnung), Häfen nur über die Karte oder Listen. Ein Textfeld gibt es nur beim Import als Text (Spielstand).
+
+**Prognose**
+
+14. **Kandidaten** (Prognose Regel 2). Das Brennpunkt-Sheet liefert seine nicht gesperrten Maßnahmen in Anzeigereihenfolge, höchstens 3. Grundsätze-Blatt, Linien-Panel und „Nach dem Schiffskauf“ liefern genau die gewählte Änderung, sobald sie gewählt ist; ohne Wahl gibt es keinen Lauf.
+15. **Lauf und Neustart.** Ein Lauf startet beim Öffnen des Brennpunkt-Sheets und bei jeder neuen Wahl in den anderen drei Oberflächen. Er wird verworfen, wenn das Sheet schließt oder eine andere Oberfläche oben liegt, auch eine Ebene 2; nach „‹ Zurück“ startet er neu (Prognose Regel 10). **Katalog neu lesen** (Antwort auf Prognose Open Question 9): Bei jedem neuen Snapshot liest 17 den Katalog des offenen Brennpunkt-Sheets und prüft die Felder neu. Nur wenn sich die Kandidatenliste ändert (andere Kommandos, andere Ziele oder andere Reihenfolge), meldet 17 „Katalog neu lesen“, und der Lauf startet neu. Bleibt die Liste gleich, läuft er weiter.
+16. **Prognose-Zeile.** In jedem Kandidaten-Feld steht rechtsbündig die Zeile mit den Wörtern der Prognose („Plus · groß · lohnt ab morgen“), Knochenweiß, links davon ein kurzes Messing-Strichmuster (Art Bible, Signalfarben im UI; Formel `bedien_h`, Entscheidung des Nutzers). Passt die Zeile nicht neben den Namen der Maßnahme, bricht das Feld zweizeilig um; die Feldhöhe wächst dann, `bedien_h` gilt mit der größeren `zeile_h`. Vor dem ersten Messpunkt steht ab 150 ms „wird gerechnet“ (Brennpunkte und Maßnahmen, Game Feel). Die Zeile zeigt nie Zahl, Betrag oder Prozent (Säule 3). Käufe, `linie_aufloesen` und Kredit haben keine Zeile (Prognose Regel 2).
+
+**Karte**
+
+17. **Treffer** (Karte Regel 15). Je Meldung der Karte gilt:
+
+| Treffer | 17 öffnet (Ebene 1) | Ruf an die Karte |
+| ---- | ---- | ---- |
+| Brennpunkt | Brennpunkt-Sheet | Fokus mit dem Brennpunkt |
+| Hafen | Hafen-Panel | Hafenauswahl mit dem Hafen |
+| eigene Linie | Linien-Panel | Linienfilter mit der Linie |
+| fremde Linie | Infokarte fremde Linie | keiner |
+| leer | schließt den Stapel; ohne Sheet nichts | Ende der Abdeckung |
+
+Ein Tipp auf einen Rumpf trifft seine Linie (Karte Regel 15; Entscheidung des Nutzers, K1). Das Schiffs-Panel ist nur über „Schiffe dieser Linie“ und die Schiffsliste im Hafen-Panel erreichbar. Im Modus Hafenwahl gilt Regel 19.
+18. **Folge nach dem Zeitraffer** (Entscheidung des Nutzers, 4A; Abgleich mit 16 am 2026-11-18: 16 übergibt). Meldet System 16 das Ende von Lauf und Rückkehr-Ansicht, gleich ob über dessen Knopf oder durch Wischen, öffnet 17 der Reihe nach: den Abrechnungsbogen, wenn seit dem letzten Besuch mindestens ein Stichtag lag (Wirtschaft und Abrechnung, UI Requirements), mit „Weiter“; danach die Brennpunktliste, wenn N > 0 ist; sonst Ruhe. Jeder Schritt lässt sich schließen, dann endet die Folge.
+19. **Hafenwahl** (neuer Ruf, Entscheidung des Nutzers, K2a; Nachzug Karte). Für Linie anlegen ruft 17 „Hafenwahl“ mit den wählbaren Häfen (erschlossen, Investitionen und Netzstile) und den gewählten in ihrer Reihenfolge. Die Karte deckt ab wie bei der Hafenauswahl, lässt wählbare Häfen frei, zeichnet nicht erschlossene hohl und gewählte mit ihrer Ziffer. Ein Treffer Hafen auf einen wählbaren Hafen hängt ihn an oder nimmt ihn heraus (Liniennetz und Takt, „erneutes Antippen entfernt den Hafen“); alle anderen Treffer ändern nichts. Das Sheet bleibt dabei auf der Mindesthöhe (`sheet_min`) und listet die gewählten Häfen mit „entfernen“. Bei 2 bis 4 Häfen wird „Weiter: Takt wählen“ frei; danach folgen Takt mit Bedarf und der Bestätigungsstreifen des Kaufs. Für Region erschließen ruft 17 „Hafenwahl“ nur zum Zeigen: die Häfen der gewählten Region frei, keine Auswahl. Die Region selbst wählt der Spieler in der Liste des Investieren-Blatts.
+20. **Sheet-Oberkante.** Bei jedem Öffnen, Wechseln, Ändern der Höhe und Schließen meldet 17 die Oberkante `sheet_oben` an die Karte; die Karte verschiebt dann ihren Ausschnitt (Karte Regel 7).
+
+**Hinweise**
+
+21. **Hinweisband oben.** Die Bänder des Spielstands („Probe im Browser“, „Exportiert, weiter in der App“, „Nicht gesichert“; Spielstand, UI Requirements) zeichnet 17 unter der Safe Area über der Karte, 32 dp hoch mit 44 dp Trefferfläche. Ein Tipp öffnet das Menü Spielstand als Ebene 1. Text und Auslöser gehören dem Spielstand.
+22. **Dispo-Band** (Wirtschaft und Abrechnung). Es steht im Kopf von Kontor und Abrechnungsbogen, nicht über der Karte.
+23. **Querformat.** Liegt das Gerät quer, deckt 17 das ganze Bild in Petrol-Grund ab und zeigt in Knochenweiß „Linienwerk läuft im Hochformat. Bitte das Gerät drehen.“ Es gibt keine Eingabe. Offene Sheets und Wahlen bleiben erhalten; die Simulation läuft weiter.
+
+### States and Transitions
+
+| Zustand | Was zu sehen ist | Eintritt | Austritt |
+| ---- | ---- | ---- | ---- |
+| Ruhe | Karte und Leiste | Start des Besuchs ohne Folge; Stapel geschlossen | Tipp auf Leiste, Kartentreffer, Folge nach dem Zeitraffer |
+| Lauf | nur Karte und Streifen von 16; Leiste verdeckt | Ruf von 16 beim Öffnen | 16 meldet Ende: Folge (Regel 18) |
+| Folge | Abrechnungsbogen, dann Brennpunktliste | Ende von 16 | „Weiter“, Schließen, Leiste oder Kartentreffer |
+| Ebene 1 | ein Sheet oder Bogen | Leiste, Kartentreffer, Folge, Hinweisband | Schließen → Ruhe; Öffnen aus dem Sheet → Ebene 2 |
+| Ebene 2 | Kind-Sheet mit „‹ Zurück“ | Öffnen aus Ebene 1 | „‹ Zurück“ → Ebene 1; Schließen → Ruhe |
+| Hafenwahl | Sheet auf Mindesthöhe, Karte im Ruf Hafenwahl | Linie anlegen | „Weiter“ → Takt und Bestätigung; „Abbrechen“ oder „‹ Zurück“ → Investieren-Blatt beziehungsweise Brennpunkt-Sheet |
+| Senden | Primärknopf im Druckzustand, nach `sichern_verzug_ms` „Wird gesichert“; alle Primärknöpfe gesperrt | Bestätigen | Antwort des Kerns |
+| Gesperrt | Primärknöpfe „Netz holt auf“ | Kern nicht Live | Kern Live |
+| Querformat | Hinweis über allem | Gerät quer | Gerät hoch: vorheriger Zustand |
+
+Lauf und Querformat schließen jede Eingabe an 17 aus. Senden und Gesperrt liegen über Ebene 1 oder 2 und ändern den Stapel nicht.
+
+### Interactions with Other Systems
+
+| System | Richtung | Was fließt | Besitzer der Schnittstelle |
+| ---- | ---- | ---- | ---- |
+| Karte und Netzdarstellung (15) | gibt und erhält | 17 ruft Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl (neu, Nachzug) und meldet die Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte; Ruf Hafenwahl hier vorgeschlagen |
+| Brennpunkte und Maßnahmen (9) | liest | Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“, Verweise, Texte | Brennpunkte |
+| Prognose (10) | gibt und erhält | 17 liefert Kandidaten und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“; die Prognose liefert je Kandidat Stufe, „lohnt ab“ und Zustand des Laufs | Prognose |
+| Liniennetz und Takt (3) | liest, sendet | Lesesicht Linien; `takt_setzen`, `linie_aufloesen`; Ablehnungstexte | Liniennetz |
+| Schiffe und Reisen (5) | liest, sendet | Lesesicht je Schiff und Hafen, `zuteilung_vorschau`; `schiffszahl_setzen`; Ablehnungstexte | Schiffe |
+| Engpass und Grundsätze (6) | liest, sendet | Lesesicht Kai, Engpässe, Grundsätze; `grundsatz_setzen`; Texte der Wahlen, Ablehnungstexte | Engpass |
+| Investitionen und Netzstile (12) | liest, sendet | Lesesicht mit Preisen und `erschlossen`, `kauf_vorpruefen`; vier Kaufkommandos | Investitionen |
+| Wirtschaft und Abrechnung (7) | liest, sendet | Lesesicht Konto, Stichtage, Perioden; `kredit_aufnehmen`, `kredit_tilgen`; Ablehnungstexte | Wirtschaft |
+| Simulationskern (1) | sendet, erhält | Kommandos, `kommando_pruefen`, Antwort (angenommen, Grund, `nicht_gesichert`), Zustand Live; 17 liest keinen Kernzustand | Kern |
+| Spielstand (8) | liest, ruft | Hinweisbänder, Menü Spielstand, Export, Import, Neue Welt | Spielstand |
+| Fracht und Nachfrage (4) | liest (weich) | wartende TEU je Hafen, Ziele, je Linie und Richtung | Fracht |
+| Ereignisse (14) | liest (weich) | Ereigniszeile im Hafen-Panel | Ereignisse |
+| KI-Reederei (13) | liest (weich) | Infokarte fremde Linie | KI-Reederei |
+| Zeitraffer, Rückkehr, Logbuch (16) | erhält und ruft | Ende von Lauf und Rückkehr-Ansicht (Knopf oder Wischen) startet die Folge; 17 blendet sich in Lauf und Rückkehr aus; 17 ruft „Logbuch öffnen“ aus dem Kontor | 16 (Designed; vorläufig bis dessen Freigabe) |
+| Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und Knöpfe der Leiste hervorheben; Führungsringe zeichnet die Karte | 19 (vorläufig bis dessen GDD) |
+
+## Formulas
+
+`systems-designer`-Linse angewendet (Lean-Modus, Abschnitt mit hohem Risiko). Mockup: `.playwright-mcp/eo-formeln.png`. Alle dp-Werte sind Startwerte für das Referenzbild 390 × 844 dp (Safe Area 47 oben, 34 unten) und am Gerät zu prüfen. Die Zonen `rand_oben` und `rand_seite` gehören der Karte.
+
+### leiste_gesamt
+
+The leiste_gesamt formula is defined as:
+
+`leiste_gesamt = leiste_h + safe_u`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| leiste_h | float | 56 bis 96 | data file | Höhe der Leiste ohne Safe Area, Startwert 72 (44 dp Pille plus je 14 dp Luft) |
+| safe_u | float | 0 bis 60 | calculated | Safe Area unten, vom Betriebssystem |
+
+**Output Range:** 56 bis 156 dp. Unter 56 dp passt keine 44-dp-Pille mit 6 dp Luft. Die Karte nimmt den Wert als Freihaltezone (Karte Regel 13, `massstab_ue`).
+**Example:** 72 + 34 = **106 dp**; iPhone SE mit Safe Area 0: 72 dp.
+
+### pille_b
+
+The pille_b formula is defined as:
+
+`pille_b = (B − 2·rand_ui − 2·luecke) / 3`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| B | float | 320 bis 480 | calculated | Bildbreite in dp |
+| rand_ui | float | 12 bis 24 | data file | Seitenrand der Oberfläche, Startwert 16 |
+| luecke | float | 4 bis 12 | data file | Abstand zwischen Pillen und Zeilen, Startwert 8 |
+
+**Output Range:** 90 bis 145 dp. Bei 320 dp Breite bleiben 90,7 dp; „3 Brennpunkte“ passt dort in 13 dp Schrift knapp (Edge Cases).
+**Example:** (390 − 32 − 16) / 3 = **114 dp**.
+
+### daumen_oben
+
+The daumen_oben formula is defined as:
+
+`daumen_h = max(daumen_anteil · (H − safe_o − safe_u), bedien_h)`
+`daumen_oben = H − safe_u − daumen_h`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| H | float | 568 bis 1000 | calculated | Bildhöhe in dp |
+| safe_o, safe_u | float | 0 bis 60 | calculated | Safe Area oben und unten |
+| daumen_anteil | float | 0,30 bis 0,45 | data file | Anteil der nutzbaren Höhe für Bedienelemente, Startwert 1/3 („unteres Drittel“: Wirtschaft und Abrechnung, Investitionen und Netzstile, Spielstand) |
+| bedien_h | float | 150 bis 260 | calculated | Höhe der Bedienelemente des größten Sheets (Formel `bedien_h`) |
+
+**Output Range:** `daumen_oben` liegt zwischen der Bildmitte und `H − safe_u − 150`. Reicht das Drittel nicht für `bedien_h`, wächst der Daumenbereich so weit, wie `bedien_h` verlangt. Der Inhalt wird nie gekürzt und N nie unterschritten (Entscheidung des Nutzers).
+**Example:** Referenz: 763 / 3 = 254,3 ≥ 208, also `daumen_oben` = 810 − 254,3 = **555,7 dp**. iPhone SE (667, 20/0): 215,7 ≥ 208 → 451,3 dp. 320 × 568 (20/0): 182,7 < 208 → `daumen_h` = 208, `daumen_oben` = 360 dp.
+
+### bedien_h
+
+The bedien_h formula is defined as:
+
+`bedien_h = N · zeile_h + knopf_zone`
+`knopf_zone = knopf_h + rand_unten`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| N | int | 3 | constant | Maßnahmen-Felder je Screen (Regel 3, Säule 2); gleich `massnahmen_je_brennpunkt` |
+| zeile_h | float | 48 bis 60 | data file | Höhe eines Maßnahmen-Felds samt Abstand, Startwert 48 (44 dp Feld plus 4 dp); die Prognose-Zeile steht im Feld, rechtsbündig |
+| knopf_h | float | 44 bis 56 | data file | Höhe der Knopfzeile, Startwert 48 |
+| rand_unten | float | 8 bis 24 | data file | Luft unter der Knopfzeile über der Safe Area, Startwert 16 |
+
+Die Knopfzeile trägt den Primärknopf. Hat ein Sheet Verweise auf Investitionen, steht links in derselben Zeile ein Verweis-Knopf mit halber Breite, rechts der Primärknopf mit halber Breite (Entscheidung des Nutzers). Bei mehr als einem Verweis heißt der Knopf „Investieren ›“ und öffnet das Investieren-Blatt mit den Verweisen oben.
+
+**Output Range:** 188 bis 260 dp. Mit eigener Verweis-Zeile (3 · 52 + 52 + 64 = 272 dp) passte das Brennpunkt-Sheet weder auf der Referenz (254 dp) noch auf dem iPhone SE in das Drittel; deshalb die gemeinsame Knopfzeile.
+**Example:** 3 · 48 + 48 + 16 = **208 dp**.
+
+### sheet_oben
+
+The sheet_oben formula is defined as:
+
+`sheet_oben = clamp(H − safe_u − inhalt_h, kf_oben + karte_rest, H − safe_u − sheet_min)`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| inhalt_h | float | 0 bis H | calculated | Höhe des Inhalts: Griff, Kopf, Zeilen, Knopfzeile |
+| kf_oben | float | 20 bis 100 | calculated | Oberkante der Kartenfläche: `safe_o + rand_oben` (Karte) |
+| karte_rest | float | 120 bis 300 | data file | Mindesthöhe der Karte über dem Sheet, Startwert 200; damit der Fokus sichtbar bleibt (Karte, `auto_versatz`) |
+| sheet_min | float | 160 bis 300 | data file | Mindesthöhe eines Sheets und Höhe in der Hafenwahl, Startwert 240 |
+
+Ist der Inhalt höher als der Platz bis `kf_oben + karte_rest`, scrollt der Bereich über der Knopfzeile; die Knopfzeile scrollt nie. `clamp(x, lo, hi)` begrenzt x auf [lo, hi]; ist `lo > hi` (sehr kleines Bild), gilt `lo`.
+
+**Output Range:** Auf der Referenz 271 bis 570 dp. Die Karte erhält diesen Wert als `sheet_oben` (Karte, `auto_versatz`); da `karte_rest` ≥ 120 ist, tritt der Karten-Fall „passt nicht“ (`sheet_oben` < `kf_oben` + 44) nie auf.
+**Example:** Brennpunkt-Sheet mit Kopf 70 dp, Beleg 24 dp und 208 dp `bedien_h`: `inhalt_h` = 302 + 12 (Griff) = 314; 810 − 314 = 496, innerhalb [271, 570] → **496 dp**. Hafenwahl: 810 − 240 = 570 dp.
+
+### bogen_oben
+
+The bogen_oben formula is defined as:
+
+`bogen_oben = kf_oben + einsatz_h`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| kf_oben | float | 20 bis 100 | calculated | Oberkante der Kartenfläche (Karte) |
+| einsatz_h | float | 100 bis 240 | data file | Höhe des sichtbaren Karten-Einsatzes über dem Bogen, Startwert 160 (Art Bible: Karte bleibt als Petrol-Einsatz oben sichtbar) |
+
+**Output Range:** 120 bis 340 dp. Der Bogen deckt so 60 bis 85 % der nutzbaren Höhe, „den Großteil des Bildes“ (Art Bible).
+**Example:** 71 + 160 = **231 dp**; der Bogen ist 810 − 231 = 579 dp hoch, 76 % von 763.
+
+### zieh_zu
+
+The zieh_zu formula is defined as:
+
+`zu = (zug ≥ min(zieh_zu_max, zieh_zu_anteil · (H − safe_u − sheet_oben)))`
+
+**Variables:**
+| Variable | Type | Range | Source | Description |
+|----------|------|-------|--------|-------------|
+| zug | float | 0 bis H | calculated | Weg des Fingers nach unten seit dem Aufsetzen auf Griff oder Kopf, in dp |
+| zieh_zu_max | float | 60 bis 160 | data file | Größter nötiger Weg, Startwert 96 |
+| zieh_zu_anteil | float | 0,2 bis 0,5 | data file | Anteil der Sheet-Höhe, Startwert 0,3 |
+
+Unter der Schwelle fährt das Sheet beim Loslassen in 150 ms zurück. Es gibt keinen Schwung und keine Geschwindigkeitsregel (wie die Karte, Game Feel). Ziehen nach oben ändert nichts.
+
+**Output Range:** 48 bis 160 dp. Kleine Sheets schließen mit kurzem Weg, große höchstens mit `zieh_zu_max`.
+**Example:** Sheet ab 496: 0,3 · 314 = 94,2 < 96 → schließt ab **94,2 dp** Zug. Hafenwahl-Sheet (240 dp): 72 dp.
+
+## Edge Cases
+
+`systems-designer` nicht konsultiert — Lean-Modus. Vor der Produktion von Hand prüfen. Mockup: `.playwright-mcp/eo-edge.png`.
+
+**Brennpunkte und Prognose**
+
+- **If ein Brennpunkt bei offenem Sheet verschwindet**: Das Sheet bleibt offen und zeigt „Hier klemmt nichts mehr.“ (`bm_geloest`). Felder, Verweise und Primärknopf sind gesperrt, der Lauf wird verworfen. Fokus und Versatz der Karte bleiben, bis der Spieler schließt (Karte, Edge Cases). Kam das Sheet aus der Liste, steht der Eintrag dort nicht mehr.
+- **If ein gewähltes Feld nach einem neuen Snapshot nicht mehr annehmbar ist**: Die Wahl wird aufgehoben, das Feld gedimmt und mit dem Grund des besitzenden Systems versehen. Die Kandidatenliste hat sich geändert, also meldet 17 „Katalog neu lesen“ und der Lauf startet neu (Regel 15).
+- **If kein Kandidat eines Brennpunkts annehmbar ist**: Das Sheet zeigt „Hier hilft gerade keine Maßnahme.“ (`bm_keine_massnahme`). Der Primärknopf ist gesperrt, Verweise bleiben bedienbar. Es gibt keinen Lauf.
+- **If der Spieler bestätigt, bevor die Prognose fertig ist**: Das Kommando geht ab; die Zeile zeigt „wird gerechnet“ oder die letzte erreichte Stufe. Die Prognose übernimmt den Kandidaten als Abschluss (Prognose Regel 12). 17 wartet nicht auf die Prognose.
+- **If ein neuer Brennpunkt erscheint, während die Liste offen ist**: Die Liste übernimmt ihn beim nächsten Snapshot in der Reihenfolge von Brennpunkte und Maßnahmen; die Zahl in der Leiste folgt. Ein offenes Brennpunkt-Sheet bleibt unverändert.
+- **If die Liste keine gemeldeten Brennpunkte enthält**: Sie zeigt „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`); die Pille der Leiste ist ein Umriss.
+
+**Kommandos und Zustand des Kerns**
+
+- **If ein Kommando unterwegs ist (Senden)**: 17 nimmt bis zur Antwort keine Eingabe an, auch kein Schließen und keinen Kartentreffer. Treffer in dieser Zeit verfallen. Die Antwort bleibt aus, bis das Journal bestätigt oder der Kern `nicht_gesichert` meldet (Simulationskern Regel 11).
+- **If der Kern nicht Live ist, während eine Wahl besteht**: Wahl und Prognose-Zeile bleiben; der Primärknopf ist gesperrt und trägt „Netz holt auf“. Ist der Kern wieder Live, prüft 17 die Wahl neu und gibt den Knopf frei.
+- **If ein neuer Besuch beginnt, während ein Sheet offen ist** (App war im Hintergrund, Besuchsgrenze des Kerns): Der Stapel schließt, jede Wahl ist verworfen, nichts wird gesendet. Es folgen Lauf und Folge (Regel 18). Die Oberfläche merkt sich keine offene Wahl über Besuche.
+- **If zwei Tipps auf den Primärknopf kurz nacheinander kommen**: Der erste sendet, der zweite fällt in Senden und verfällt.
+- **If ein Kauf abgelehnt wird, weil sich die Kasse seit der Vorprüfung geändert hat**: Der Grund des besitzenden Systems steht am Eintrag („Die Kasse reicht dafür nicht.“), der Bestätigungsstreifen bleibt offen, der Kaufknopf ist gesperrt.
+
+**Navigation und Karte**
+
+- **If während Ebene 2 ein Kartentreffer kommt**: Der Stapel wird ersetzt (Regel 5); eine Wahl in Ebene 2 ist verworfen.
+- **If in der Hafenwahl ein nicht erschlossener Hafen getroffen wird**: Die Auswahl ändert sich nicht; im Sheet steht der Satz von Liniennetz und Takt „Dieser Hafen ist noch nicht erschlossen.“ (`hafen_nicht_erschlossen`).
+- **If in der Hafenwahl ein fünfter Hafen getroffen wird**: Er wird nicht angehängt; im Sheet steht „Eine Linie braucht 2 bis 4 Häfen.“ (`haefen_zahl`).
+- **If in der Hafenwahl die Leiste nicht sichtbar ist und der Spieler abbrechen will**: „Abbrechen“ steht links in der Knopfzeile; „‹ Zurück“ und Ziehen am Griff beenden die Hafenwahl ebenso, ohne Kauf.
+- **If die Systemgeste Zurück kommt** (Android, Wischen vom Rand im Browser): Sie wirkt in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen und in Ruhe gar nicht; die App wird nie verlassen. Wie die Geste im Web-Export abgefangen wird, entscheidet ein ADR (Open Questions).
+- **If die Bildbreite unter 380 dp liegt und „N Brennpunkte“ nicht in `pille_b` passt**: Die Brennpunkte-Pille nimmt die Breite, die ihr Text braucht; Kontor und Nah/Welt teilen sich den Rest, jede mindestens 44 dp. Die Schrift schrumpft nicht.
+- **If der Inhalt eines Sheets höher ist als der Platz bis `kf_oben + karte_rest`**: Der Bereich über der Knopfzeile scrollt; Knopfzeile und Kopf scrollen nicht (Formel `sheet_oben`).
+- **If eine Liste (Schiffe dieser Linie, Linien je Hafen) Einträge über `daumen_oben` hat**: Sie scrollt in ihrem Bereich; jeder Eintrag lässt sich mit dem Daumen in den Daumenbereich ziehen. Maßnahmen-Felder und Primärknopf liegen immer darunter.
+
+**Folge, Hinweise, Gerät**
+
+- **If nach dem Zeitraffer weder ein Stichtag lag noch Brennpunkte offen sind**: Es folgt Ruhe ohne Sheet.
+- **If seit dem letzten Besuch mehrere Stichtage lagen**: Ein Abrechnungsbogen zeigt alle gehaltenen Perioden (Wirtschaft und Abrechnung, Verlauf); es gibt keinen Bogen je Stichtag.
+- **If der Spieler in der Folge auf die Karte tippt oder die Leiste nutzt**: Die Folge endet; der Treffer oder Knopf wirkt wie in Ruhe.
+- **If das Gerät während Senden in das Querformat dreht**: Die Antwort wird verarbeitet; der Spieler sieht sie, wenn das Gerät wieder hoch steht.
+- **If ein Hinweisband und ein Sheet zugleich offen sind**: Das Band bleibt sichtbar; es liegt über `kf_oben`, das Sheet beginnt frühestens bei `kf_oben + karte_rest`.
+- **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (vorläufig bis zum GDD Einstieg).
+- **If die Lesesicht eines Fachsystems für eine Oberfläche fehlt oder ungültig ist**: Die betroffene Zeile entfällt; Felder, die von ihr abhängen, sind gesperrt mit „Das geht gerade nicht.“ (eigener Sprachschlüssel `eo_nicht_verfuegbar`). Die übrigen Zeilen bleiben.
+
+## Dependencies
+
+Mockup: `.playwright-mcp/eo-deps.png`. Begriffe der Schnittstellen stehen in Detailed Design, Interactions.
+
+**Vorgelagert**
+
+| System | Art | Schnittstelle | Status und Gegenrichtung |
+| ---- | ---- | ---- | ---- |
+| Karte und Netzdarstellung (15) | hart | Treffer, Ausschnitt-Zustand, Element-Rechtecke; Rufe Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl (neu), Sheet-Oberkante; Freihaltezone `leiste_gesamt` | Approved; nennt dieses System; Open Question 3 für 17 hier beantwortet (Formate bestätigt, Hafenwahl neu, Nachzug 1) |
+| Brennpunkte und Maßnahmen (9) | hart | Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“, Verweise, Texte `bm_*` | Approved; nennt dieses System |
+| Prognose (10) | hart | Stufe, „lohnt ab“, Zustand des Laufs je Kandidat; Eingänge Kandidaten, Öffnen, Schließen, „Katalog neu lesen“ | Approved; nennt dieses System; Open Question 9 hier beantwortet (Regel 15, Nachzug 4) |
+| Liniennetz und Takt (3) | hart | Lesesicht Linien, `takt_setzen`, `linie_aufloesen`, Ablehnungstexte | Approved; nennt dieses System (weich) |
+| Schiffe und Reisen (5) | hart | Lesesicht je Schiff und Hafen, `zuteilung_vorschau`, `schiffszahl_setzen`, Ablehnungstexte | Approved; nennt dieses System; Ablauf „Schiff ansehen“ weicht ab (K1, Nachzug 2) |
+| Engpass und Grundsätze (6) | hart | Lesesicht Kai und Engpässe, Grundsätze, `grundsatz_setzen`, Texte der Wahlen | Approved; nennt dieses System |
+| Investitionen und Netzstile (12) | hart | Lesesicht mit Preisen und `erschlossen`, `kauf_vorpruefen`, vier Kaufkommandos, UI-1 bis UI-5 | Approved; nennt dieses System; UI-5 weicht ab (K2a, Nachzug 3) |
+| Wirtschaft und Abrechnung (7) | hart | Lesesicht Konto, Stichtage, Perioden, Deckung; `kredit_aufnehmen`, `kredit_tilgen`; Abrechnungsbogen, Kredit- und Tilgen-Sheet, Dispo-Band | Approved; nennt dieses System |
+| Simulationskern (1) | hart | Kommandos, `kommando_pruefen`, Antwort und `nicht_gesichert`, Zustand Live, Besuchsgrenze; kein Lesen von Kernzustand | Approved; nennt dieses System („keine direkte Abhängigkeit“ beim Lesen) |
+| Spielstand (8) | hart | Hinweisbänder, Menü Spielstand, Export, Import, Neue Welt | Approved; nennt dieses System; Ort des Menüs hier beantwortet: Kontor → Spielstand und Hinweisband (Nachzug 4) |
+| Fracht und Nachfrage (4) | weich | wartende TEU je Hafen und Ziel, je Linie und Richtung | Approved; nennt dieses System nicht (Nachzug 5) |
+| Ereignisse (14) | weich | Ereigniszeile im Hafen-Panel (Lesesicht Regel 13) | Approved; nennt dieses System |
+| KI-Reederei (13) | weich | Infokarte fremde Linie, `ki_name` | Approved; nennt dieses System nicht (Nachzug 5) |
+
+Ohne ein hartes System fehlt die zugehörige Oberfläche oder ihr Kommando; die übrigen Oberflächen laufen weiter (Edge Cases, Lesesicht fehlt). Ohne die Karte gibt es keine Treffer; Leiste, Brennpunktliste und Kontor bleiben bedienbar.
+
+**Nachgelagert** (16 Designed, 19 und 25 ohne GDD; die Verträge sind vorläufig, bis diese GDDs freigegeben sind)
+
+| System | Art | Was es von 17 braucht |
+| ---- | ---- | ---- |
+| Zeitraffer, Rückkehr, Logbuch (16) | hart | Leiste und Sheets ausgeblendet in Lauf und Rückkehr; Ende der Rückkehr (Knopf oder Wischen) startet die Folge (Regel 18), der Knopf ruft nicht selbst die Brennpunktliste; Einstieg „Logbuch“ im Kontor ruft „Logbuch öffnen“ (GDD Designed, Abgleich 2026-11-18) |
+| Einstieg (19) | hart | Sheets öffnen, Leistenknöpfe hervorheben, Element-Rechtecke der Leiste; Ruf ersetzt den Stapel |
+| Zweite Sprache (25, Alpha) | weich | alle Texte über Sprachschlüssel; Pillen und Felder brechen um, statt die Schrift zu verkleinern |
+
+**Nachzüge in anderen GDDs** (je eigene Freigabe des Nutzers in Phase 5; alle sechs erledigt am 2026-11-18)
+
+1. **Karte und Netzdarstellung:** Ruf „Hafenwahl“ als Zustand in die Darstellungstabelle (Abdeckung wie Hafenauswahl; wählbare Häfen frei, nicht erschlossene hohl, gewählte mit Ziffer; Treffer Hafen wie bisher) und in Interactions und Dependencies, Zeile 17. `leiste_h` gehört 17 (Tuning Knobs, Spalte Anmerkung). Open Question 3 für 17 als beantwortet markieren.
+2. **Schiffe und Reisen:** Ablauf „Schiff ansehen“: Das Schiffs-Panel öffnet über „Schiffe dieser Linie“ im Linien-Panel und die Schiffsliste im Hafen-Panel; ein Tipp auf einen Rumpf trifft seine Linie (Karte Regel 15). Absatz „Tippziel“ und AC-54 entsprechend ändern; Status-Spalte auf Designed.
+3. **Investitionen und Netzstile:** UI-5: Region in der Liste des Investieren-Blatts wählen; die Karte zeigt deren Häfen (Hafenwahl nur zum Zeigen). UI-2 als Bestätigungsstreifen im Sheet. Status-Spalte auf Designed.
+4. **Prognose, Spielstand, Brennpunkte und Maßnahmen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Liniennetz und Takt:** Status-Spalten „nicht entworfen“ beziehungsweise „offen“ auf Designed; Prognose Open Question 9 und Spielstand „Ort des Menüs“ als beantwortet markieren.
+5. **Fracht und Nachfrage, KI-Reederei:** in Dependencies eine weiche Zeile Entscheidungs-Oberfläche ergänzen (Gegenrichtung).
+6. **Systemindex Zeile 17:** Depends On um Simulationskern, Karte und Netzdarstellung, Spielstand ergänzen, weich: Fracht und Nachfrage, Ereignisse (klein), KI-Reederei; Status Designed.
+
+## Visual/Audio Requirements
+
+`art-director`-Linse angewendet (Lean-Modus, Pflicht für UI). Mockup: `.playwright-mcp/eo-va.png`. Grundlage: Art Bible Abschnitte 1 bis 4, besonders Prinzip 3 „Ruhe ist der Normalzustand“, UI-Formgrammatik „Echo der Karte“ und UI-Palette.
+
+**Rückmeldung je Ereignis**
+
+| Ereignis | Bild | Art-Bible-Grund |
+| ---- | ---- | ---- |
+| Brennpunkt-Sheet öffnet | Sheet fährt in 200 ms von unten ein; die Karte deckt den Rest ab (Karte, Fokus), 17 legt selbst keine Abdeckung | „Fokus entsteht durch Wegnehmen, nicht durch ein zusätzliches Signal“ (Brennpunkt mit Prognose) |
+| Prognose fertig | Wort in Knochenweiß, rechtsbündig neben einem kurzen Messing-Strichmuster (Regel 16) | Signalfarben im UI nur als zitierte Marke |
+| Prognose läuft | „wird gerechnet“ in Knochen-Zwei neben einer punktierten Knochen-Zwei-Linie; kein Spinner, keine Bewegung | Prinzip 3 |
+| Feld gewählt | Umriss 3 dp in Knochenweiß statt 1,5 dp in Knochen-Zwei; keine Füllung, kein Farbwechsel | Form vor Farbe (Visuelle Regel) |
+| Feld gesperrt | Deckkraft 40 %, Grund des besitzenden Systems in Knochen-Zwei rechts im Feld | Zustand nie nur über Farbe |
+| Senden | Primärknopf im Druckzustand; nach `sichern_verzug_ms` Umriss mit „Wird gesichert“; ohne Spinner, ohne Pulsieren | Prinzip 3, „Pulsieren und Glow ausgeschlossen“ |
+| Angenommen | „Maßnahme gesetzt“ mit zitierter V-Kerbe des Nachweises am Eintrag | Nachweis-Form (Festlegungen, Nachweis) |
+| Abgelehnt, `nicht_gesichert` | Text des Kerns oder Grund am Knopf beziehungsweise Eintrag, Knochenweiß; kein Rot | Zinnober nur am Engpass |
+| Engpass in Liste und Sheet-Kopf | kleine gekerbte Zinnober-Raute als Zitat, nie roter Text | UI-Palette, Signalfarben |
+| Destruktive Aktion (`linie_aufloesen`) | Umriss-Knopf mit Icon im Bestätigungsstreifen | „Destruktive Aktionen: kein Zinnober“ |
+| Abrechnungsbogen | Knochenweiß-Bogen ab `bogen_oben`, Kopf als Petrol-Band mit Hausfarben-Kennung, Karte darüber als Petrol-Einsatz; Messing nur im Einsatz; „Weiter“ als Petrol-Pille | Abrechnung und Investition, Prinzip 2 |
+| Dispo-Band | Umriss-Band mit Icon und Satz in Petrol (im Bogen) beziehungsweise Knochenweiß (im Kontor); keine Signalfarbe | Speicher-Warnung analog, kein Zinnober |
+| Hinweisband (Spielstand) | Petrol-Hoch mit Knochenweiß-Text und Umriss-Icon | Einstieg, Speicher-Warnung im Tab |
+| Leiste, Brennpunkte offen | Knochenweiß-Pille mit Zahl; ohne offene Brennpunkte Umriss | Primärbutton Knochenweiß, Ruhe als Normalzustand |
+
+**Form und Stil**
+
+- Panels und Sheets Petrol-Hoch `#184C58`, Radius 12 dp oben; Text Knochenweiß `#ECE4D4` (7,51:1) oder Knochen-Zwei `#C8C0B0` (5,25:1). Bogen Knochenweiß mit Petrol-Text (10,51:1).
+- Alle Knöpfe und Maßnahmen-Felder sind Pillen. Winkel unter 90 Grad nur in zitierten Marken (Engpass-Raute, V-Kerbe).
+- Primärknopf Knochenweiß mit Petrol-Text; nie Hausfarbe. Hausfarbe erscheint in 17 nur als Kennung im Bogenkopf und als Linienzeichen in Listen.
+- Die Schrift schrumpft nie; lange Texte brechen um (Edge Cases, Dependencies Zweite Sprache).
+
+**Bewegung** (Rahmen der Karte: 150 bis 250 ms)
+
+| Übergang | Dauer |
+| ---- | ---- |
+| Sheet öffnen | 200 ms, von unten |
+| Sheet schließen, zurückfedern (`zieh_zu`) | 150 ms |
+| Ebene 2 ersetzt Ebene 1 und zurück | 150 ms Überblendung |
+| Bestätigungsstreifen auf und zu | 150 ms |
+| Abrechnungsbogen öffnen | 250 ms, von unten |
+| Leiste aus und ein (Zeitraffer) | 150 ms |
+
+Bei reduzierter Bewegung (Systemeinstellung) springen alle Übergänge sofort in den Endzustand. Ausgeschlossen sind Pulsieren, Glow, Spinner, Zinnober als Fläche oder Text und Bewegung in Ruhe.
+
+**Audio**
+
+Im MVP spielt 17 keine Töne und nutzt keine Haptik (Entscheidung des Nutzers 2026-11-17; Konzept „Audio minimal“). 17 meldet die Signale Sheet geöffnet, Sheet geschlossen, Kommando angenommen, Kommando abgelehnt und Bogen geöffnet, damit Audio (26, Alpha) sie ohne Änderung an 17 mit Tönen belegen kann.
+
+> **Asset-Spec-Hinweis:** 17 braucht außer einem Icon-Satz (Umriss: Hinweis, Dispo, Auflösen, Zurück, Griff) keine eigenen Bild-Assets; Marken werden aus den Formen der Karte zitiert.
+
+## Game Feel
+
+Mockup: `.playwright-mcp/eo-feel.png`. Gefühl: am Kontortisch. Wählen ist leicht und sofort, Bestätigen hat einen kurzen, spürbaren Moment, danach ist wieder Ruhe.
+
+| Ziel | Wert | Messung |
+| ---- | ---- | ---- |
+| Wahl eines Maßnahmen-Felds sichtbar | im nächsten Bild nach Finger hoch (höchstens 16 ms bei 60 Bildern/s); Primärknopf im selben Bild frei | Bildaufnahme am Referenzgerät |
+| Sheet nach Kartentreffer | beginnt höchstens 33 ms nach der Meldung der Karte, fährt in 200 ms ein (AC-40) | Zeitstempel Meldung gegen erstes Bild der Bewegung |
+| Druckzustand | solange der Finger auf einem Knopf oder Feld liegt: Füllung Knochen-Zwei; Loslassen außerhalb ist kein Tipp | Sichtprüfung |
+| Senden bis Antwort | Druckzustand bleibt; „Wird gesichert“ erst nach `sichern_verzug_ms` (Startwert 100, Bereich 50 bis 300, data file), damit der Text bei der gemessenen Bestätigung (Spike 3, im Mittel 2,44 ms) nicht aufblitzt | Bildaufnahme mit `FAKE_KERN` (AC-16) |
+| Griff ziehen | Sheet folgt dem Finger 1:1, höchstens ein Bild Versatz | Bildaufnahme am Referenzgerät |
+| Loslassen unter `zieh_zu` | Sheet fährt in 150 ms ease-out zurück, ohne Überschießen | Sichtprüfung |
+
+- **Gewicht.** Kein Federn, kein Überschießen, kein Nachschwingen; alle Kurven ease-out oder ease-in-out wie auf der Karte (Karte, Game Feel).
+- **Listen im Sheet** (Schiffe dieser Linie, Linien je Hafen, Investieren) scrollen mit dem Schwung des Systems und mit Gummiband nur an den Enden (Entscheidung des Nutzers 2026-11-17). Die Karte bleibt ohne Schwung.
+- **Kein Tipp-Echo.** Kein Ring, Puls oder Farbblitz. Die Antwort ist der Zustand selbst: Umriss, Sheet, Text am Knopf.
+- **Unterbrechung.** Ein Tipp während eines Übergangs setzt den Übergang ans Ende; die Eingabe gilt im Endzustand. Während Senden verfallen Tipps (Regel 11).
+- **Reduzierte Bewegung.** Alle Übergänge springen sofort in den Endzustand (Visual/Audio); die Zeitziele für die erste Antwort gelten unverändert.
+
+## UI Requirements
+
+`ux-designer`-Linse angewendet (Lean-Modus, nicht eigens konsultiert). Mockup: `.playwright-mcp/eo-ui.png`. Bestand und Abläufe stehen in Detailed Design (Regel 8, States and Transitions); hier stehen die Anforderungen, die für alle Oberflächen gelten, und der Zuschnitt der UX-Specs.
+
+**Flüsse**
+
+| Einstieg | Weg | Ende |
+| ---- | ---- | ---- |
+| Leiste „Brennpunkte“ | Brennpunktliste (1) → Brennpunkt-Sheet (2) → Investieren oder Hafen (ersetzt 2) | Bestätigen oder Schließen |
+| Leiste „Kontor“ | Kontor (1) → Abrechnungsbogen, Investieren, Grundsätze, Kredit, Tilgen oder Spielstand (2); „Logbuch“ ruft das Blatt von 16 | Schließen |
+| Leiste „Nah“/„Welt“ | Ruf an die Karte | kein Sheet |
+| Kartentreffer | Brennpunkt, Hafen, Linie, Fremde Linie (1) → Hafen, Linie, Schiff (2) | Schließen oder Treffer „leer“ |
+| „Neue Linie“ | Linie anlegen mit Hafenwahl → Takt wählen → Bestätigungsstreifen | Kaufen oder Abbrechen |
+| Ende des Zeitraffers | Abrechnungsbogen, falls Stichtag → Brennpunktliste, falls offen | Ruhe |
+| Hinweisband | Menü Spielstand (1) | Schließen |
+
+**Für alle Oberflächen**
+
+- **Einhand.** Jedes Bedienelement misst mindestens 44 × 44 dp. Maßnahmen-Felder, Primärknöpfe und Bestätigungsstreifen liegen unter `daumen_oben`; nur Hinweisband, Griff und Kopfzeilen dürfen darüber liegen (Regel 1, Formel `daumen_oben`).
+- **Höchstens 3 Maßnahmen je Screen** (Regel 3, Säule 2).
+- **Text.** Kontrast mindestens 4,5:1; die UI-Palette liefert 5,25:1 bis 10,51:1. Die Schrift schrumpft nie; Mindestgrößen je Textrolle legt die UX-Spec Hauptbildschirm fest (Startwerte im Mockup: Titel 16 dp, Feld 13 dp, Nebentext 12 dp). Lange Texte brechen um.
+- **Zustand nie nur über Farbe.** Gewählt, gesperrt, gesetzt und Engpass tragen jeweils eine Form oder einen Text (Visual/Audio).
+- **Keine Tastatur** außer „Import als Text“ im Menü Spielstand (Regel 13).
+- **Nur Hochformat**; im Querformat zeigt 17 nur einen Hinweis (Regel 23).
+- **Reduzierte Bewegung** nach Systemeinstellung (Visual/Audio).
+- **Texte** nur über Sprachschlüssel der besitzenden Systeme; eigene Schlüssel von 17 tragen das Präfix `eo_`.
+- **Screenreader** im MVP nicht vorgesehen; Lesesicht und AccessKit im Web sind eine Open Question.
+
+**Zuschnitt der UX-Specs** (Vorschlag für `/ux-design`)
+
+| UX-Spec | Inhalt |
+| ---- | ---- |
+| `design/ux/hauptbildschirm.md` | Leiste, Zonen, Hinweisband, Schriftrollen; gemeinsam mit der Karte (deren UX Flag) |
+| `design/ux/brennpunkt.md` | Brennpunktliste, Brennpunkt-Sheet, Prognose-Zeile, Verweise |
+| `design/ux/panels.md` | Hafen-, Linien-, Schiffs-Panel, Fremde Linie |
+| `design/ux/kontor.md` | Kontor (mit Eintrag Logbuch), Abrechnungsbogen, Kredit, Tilgen, Grundsätze-Blatt, Dispo-Band |
+| `design/ux/investieren.md` | Investieren-Blatt, Bestätigungsstreifen, Linie anlegen mit Hafenwahl, Nach dem Schiffskauf |
+| `design/ux/spielstand.md` | Menü Spielstand, Export, Import, Neue Welt |
+
+> **📌 UX Flag — Entscheidungs-Oberfläche**: Dieses System hat UI-Anforderungen. In Phase 4 (Pre-Production) mit `/ux-design` die UX-Specs oben anlegen, **bevor** Epics geschrieben werden. Stories mit UI zitieren `design/ux/[screen].md`, nicht dieses GDD.
+
+## Cross-References
+
+Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelagerten GDDs stehen hier, dazu Konzept, Art Bible und das GDD Zeitraffer, Rückkehr, Logbuch (Designed). Einstieg (19) und Zweite Sprache (25) haben noch kein GDD und daher keine Zeile.
+
+| Dieses Dokument nutzt | Quelle | Art | Stelle hier |
+| ---- | ---- | ---- | ---- |
+| Säule 2 (Tiefe in einfacher Hand, N Maßnahmen je Screen), Säule 3 (Prognose als Wort), Hochformat, Einhandbedienung | `design/gdd/game-concept.md` | Vorgabe | Overview; Regeln 1, 3, 16; `daumen_oben` |
+| UI-Formgrammatik, UI-Palette, Prinzipien 2 und 3, Brennpunkt mit Prognose, Abrechnung und Investition, Kontraste | `design/art/art-bible.md` Abschnitte 1–4 | Regel | Visual/Audio; Regeln 4, 7, 22 |
+| Treffer-Tabelle (Regel 15), Rufe, `auto_versatz`, `rand_oben`, `kf_oben`, Bewegung 150–250 ms, kein Schwung | `design/gdd/karte-und-netzdarstellung.md` | Schnittstelle, Wert | Regeln 17–20; `sheet_oben`; Game Feel |
+| Brennpunktliste, `brennpunkt_max` 3, `massnahmen_je_brennpunkt` 3, Katalog, Verweise, Texte `bm_*` | `design/gdd/brennpunkte-und-massnahmen.md` | Regel, Wert, Text | Regeln 3, 9, 10; Edge Cases |
+| Stufe, „lohnt ab“, ein Lauf zugleich, Abschluss bei Bestätigen (Regel 12), Open Question 9 | `design/gdd/prognose.md` | Schnittstelle | Regeln 14–16 |
+| Kommandos, `kommando_pruefen`, Journal-Bestätigung (Regeln 11, 26), `nicht_gesichert`, Live, Besuchsgrenze, Spike 3 (2,44 ms) | `design/gdd/simulationskern.md` | Schnittstelle, Wert | Regeln 9, 11, 12; `sichern_verzug_ms` |
+| `takt_setzen`, `linie_aufloesen`, `hafen_nicht_erschlossen`, `haefen_zahl` | `design/gdd/liniennetz-und-takt.md` | Kommando, Text | Regel 19; Edge Cases |
+| Lesesicht Schiff, `schiffszahl_setzen`, Ablauf „Schiff ansehen“ (AC-54) | `design/gdd/schiffe-und-reisen.md` | Schnittstelle | Regel 17 (K1); Nachzug 2 |
+| Kai, Grundsätze, `grundsatz_setzen` | `design/gdd/engpass-und-grundsaetze.md` | Kommando, Text | Regel 8 (Grundsätze-Blatt) |
+| UI-1 bis UI-5, `kauf_vorpruefen`, Kaufkommandos | `design/gdd/investitionen-und-netzstile.md` | Ablauf | Regeln 7, 8, 19 (K2a); Nachzug 3 |
+| Abrechnungsbogen von selbst nach Stichtag (AC-48), Kredit- und Tilgen-Sheet, Dispo-Band, unteres Drittel | `design/gdd/wirtschaft-und-abrechnung.md` | Ablauf, Vorgabe | Regeln 13, 18, 22; `daumen_anteil` |
+| Hinweisbänder, Menü Spielstand, unteres Drittel | `design/gdd/spielstand.md` | Ablauf | Regel 21 |
+| Wartende TEU je Hafen und Linie | `design/gdd/fracht-und-nachfrage.md` | Lesesicht | Regel 8 (Hafen-, Linien-Panel) |
+| Ereigniszeile (Regel 13) | `design/gdd/ereignisse.md` | Lesesicht | Regel 8 (Hafen-Panel) |
+| Infokarte fremde Linie, `ki_name` | `design/gdd/ki-reederei.md` | Lesesicht | Regel 8 (Fremde Linie) |
+| Rückkehr-Halbblatt, Ende der Rückkehr, „Logbuch öffnen“ | `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Designed) | Schnittstelle | Regel 18; Kontor; Dependencies |
+| Godot-UI: Control-Knoten, Safe Area, Dual-Focus ab 4.6 | `docs/engine-reference/godot/modules/ui.md` | Technik | Open Questions |
+
+## Acceptance Criteria
+
+`qa-lead`-Linse angewendet (Lean-Modus, Abschnitt mit hohem Risiko). Mockup der Abdeckung: `.playwright-mcp/eo-ac.png`.
+
+**Fixtures.** `EO_REF`: Bild 390 × 844 dp, Safe Area 47 oben und 34 unten, alle Werte auf Startwert. `EO_SE`: 375 × 667, Safe Area 20 und 0. `EO_KLEIN`: 320 × 568, Safe Area 20 und 0. `FAKE_KARTE`: Double der Karte, das Treffer sendet und Rufe samt Sheet-Oberkante protokolliert. `FAKE_LS`: Fake-Lesesichten je Fachsystem, die Tests direkt setzen (Dependency Injection, kein Simulationskern). `FAKE_KERN`: Double des Kerns mit einstellbarer Antwort auf `kommando_pruefen`, `kauf_vorpruefen` und Kommandos (angenommen, Grund, `nicht_gesichert`), einstellbarer Verzögerung bis zur Journal-Bestätigung und Schalter Live. `Stufen-Double`: das Double der Prognose (Prognose, Acceptance Criteria), das je Kandidat Stufe, „lohnt ab“ und Zustand vorgibt und Läufe protokolliert. `FAKE_16`: Double von Zeitraffer, Rückkehr, Logbuch, das Beginn des Laufs und „Ende der Rückkehr“ meldet und „Logbuch öffnen“ protokolliert. `BM_R`: Brennpunkt „Rotterdam · Engpass · Kai“ mit drei annehmbaren Maßnahmen (`schiffszahl_setzen(Nord, 4)`, `grundsatz_setzen(bei_stau, kurz_laden)`, `takt_setzen(Süd, 43 200)`) und dem Verweis „Kai bauen“. Logic-Tests liegen unter `tests/unit/entscheidungs_oberflaeche/`, Integration unter `tests/integration/entscheidungs_oberflaeche/`, Belege unter `production/qa/evidence/`. Toleranz für dp-Werte ±0,5 dp. UI-Prüfungen laufen mit `playwright@claude-plugins-official` im Web-Build.
+
+**Logic: Formeln (automatisiert)**
+
+- **AC-1** (`leiste_gesamt`) **GIVEN** `EO_REF` und `EO_SE`, **WHEN** die Leiste gemessen wird, **THEN** ist sie 106 und 72 dp hoch. Mit `leiste_h` = 56 bei `EO_REF` ist sie 90 dp, die Pillen sind 44 dp hoch.
+- **AC-2** (`pille_b`) **GIVEN** `EO_REF` und `EO_KLEIN`, **WHEN** die Leiste aufgebaut wird, **THEN** ist jede Pille 114 dp beziehungsweise 90,7 dp breit.
+- **AC-3** (`daumen_oben`) **GIVEN** `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** `daumen_oben` gerechnet wird, **THEN** ist er 555,7, 451,3 und 360 dp; bei `EO_KLEIN` gilt `daumen_h` = `bedien_h` = 208. Mit `daumen_anteil` = 0,30 bei `EO_REF` ist er 581,1 dp.
+- **AC-4** (`bedien_h`) **GIVEN** `BM_R` in `EO_REF`, **WHEN** das Brennpunkt-Sheet aufgebaut wird, **THEN** liegen die drei Felder und die Knopfzeile in den untersten 208 dp über der Safe Area (Oberkante des ersten Felds bei 602 dp); in der Knopfzeile stehen links „Kai bauen ›“, rechts „Maßnahme bestätigen“, je 175 dp breit.
+- **AC-5** (`sheet_oben`) **GIVEN** `EO_REF`, **WHEN** Sheets mit `inhalt_h` 314, 100 und 700 dp öffnen, **THEN** meldet 17 an `FAKE_KARTE` die Oberkanten 496, 570 und 271 dp; beim 700-dp-Inhalt scrollt der Bereich über der Knopfzeile, die Knopfzeile bleibt stehen.
+- **AC-6** (`bogen_oben`) **GIVEN** `EO_REF`, **WHEN** der Abrechnungsbogen öffnet, **THEN** liegt seine Oberkante bei 231 dp, und `FAKE_KARTE` erhält 231 als Sheet-Oberkante.
+- **AC-7** (`zieh_zu`) **GIVEN** `EO_REF` mit Sheet ab 496 dp, **WHEN** der Griff 94 dp und 95 dp nach unten gezogen und losgelassen wird, **THEN** fährt das Sheet beim ersten Mal in 150 ms zurück und schließt beim zweiten Mal. Ein Sheet ab 271 dp schließt erst ab 96 dp Zug, das Hafenwahl-Sheet (ab 570 dp) schon ab 72 dp Zug.
+
+**Logic: Regeln (automatisiert)**
+
+- **AC-8** (Regel 1) **GIVEN** jede Oberfläche aus Regel 8 mit `FAKE_LS` in `EO_REF`, **WHEN** die Bedienelemente vermessen werden, **THEN** misst jedes mindestens 44 × 44 dp, und jedes Maßnahmen-Feld und jeder Primärknopf liegt ganz unter `daumen_oben`. Ausnahme ist nur das Hinweisband (AC-31).
+- **AC-9** (Regel 2) **GIVEN** `FAKE_LS` mit 3 gemeldeten Brennpunkten, davon 1 mit gesetzter Maßnahme, **WHEN** die Leiste gezeichnet wird, **THEN** steht links „2 Brennpunkte“ als Knochenweiß-Fläche, in der Mitte „Kontor“, rechts „Nah“. Mit 0 offenen steht „Brennpunkte“ als Umriss. Nach einem Tipp auf „Nah“ erhält `FAKE_KARTE` den Ruf Nah, und der Knopf zeigt „Welt“.
+- **AC-10** (Regel 3) **GIVEN** `FAKE_LS` mit einem Brennpunkt, dessen Katalog 4 annehmbare Maßnahmen liefert, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** zeigt es genau 3 Maßnahmen-Felder in Lieferreihenfolge. Kein Screen aus Regel 8 zeigt mehr als 3 Maßnahmen-Felder.
+- **AC-11** (Regel 5) **GIVEN** das Brennpunkt-Sheet von `BM_R` aus der Liste (Ebene 2), **WHEN** „Hafen ansehen“ getippt und dann „‹ Zurück“ getippt wird, **THEN** ersetzt das Hafen-Panel die Ebene 2, und „‹ Zurück“ führt zur Brennpunktliste (Ebene 1). Ein Tipp auf „Kontor“ in der Leiste ist bei offenem Stapel nicht möglich, weil die Leiste verdeckt ist; ein Kartentreffer Hafen ersetzt den Stapel durch das Hafen-Panel auf Ebene 1.
+- **AC-12** (Regel 6) **GIVEN** ein offenes Linien-Panel, **WHEN** `FAKE_KARTE` „leer“ meldet, **THEN** schließt der Stapel, `FAKE_KARTE` erhält das Ende des Linienfilters und die Oberkante 844 (H).
+- **AC-13** (Regel 7) **GIVEN** das Investieren-Blatt mit annehmbarem `kai_kaufen`, **WHEN** der Eintrag getippt wird, **THEN** klappt im selben Sheet ein Bestätigungsstreifen mit Preis, Kasse danach, Nachweis-Hinweis und „nicht rückbaubar“ auf; der Stapel bleibt bei 2 Ebenen. „Abbrechen“ schließt nur den Streifen. Bei `linie_aufloesen` ist der Ausführen-Knopf ein Umriss ohne Zinnober.
+- **AC-14** (Regel 9) **GIVEN** `FAKE_KERN` lehnt `takt_setzen(Süd, 43 200)` mit `takt_unveraendert` ab, **WHEN** das Sheet von `BM_R` öffnet, **THEN** ist das Feld gedimmt und trägt „Dieser Takt gilt schon.“; es erscheint kein Dialog, und die Prognose erhält nur 2 Kandidaten.
+- **AC-15** (Regel 10) **GIVEN** das Sheet von `BM_R`, **WHEN** „Kurz laden“ einmal, dann noch einmal getippt wird, **THEN** ist es nach dem ersten Tipp gewählt und der Primärknopf frei, nach dem zweiten nicht mehr gewählt und der Knopf gesperrt. `FAKE_KERN` hat kein Kommando erhalten.
+- **AC-16** (Regel 11) **GIVEN** `FAKE_KERN` mit 300 ms Verzögerung und Antwort „angenommen“, **WHEN** „Kurz laden“ gewählt und bestätigt wird, **THEN** zeigt der Knopf bis 100 ms den Druckzustand und von 100 bis 300 ms „Wird gesichert“; bei 50 ms Verzögerung erscheint der Text nie. In der ganzen Wartezeit ändern Tipps auf Felder, Griff und Karte nichts; danach trägt der Eintrag „Maßnahme gesetzt“, das Sheet ist offen, und der `Stufen-Double` protokolliert einen neuen Lauf mit 2 Kandidaten. Mit Antwort `nicht_gesichert` steht der Text des Kerns am Knopf, und die Wahl bleibt.
+- **AC-17** (Regel 12) **GIVEN** eine Wahl im Linien-Panel und `FAKE_KERN` schaltet auf nicht Live, **WHEN** das Sheet gezeichnet wird, **THEN** trägt der Primärknopf „Netz holt auf“ und ist gesperrt; Wahl und Prognose-Zeile bleiben. Schaltet er zurück auf Live, ist der Knopf nach der erneuten Prüfung frei.
+- **AC-18** (Regel 13) **GIVEN** Kredit- und Tilgen-Sheet, **WHEN** sie geöffnet werden, **THEN** gibt es genau vier Stufen-Chips und kein Textfeld; kein Bildschirm außer „Import als Text“ öffnet die Tastatur.
+- **AC-19** (Regeln 14, 15) **GIVEN** `BM_R` mit `Stufen-Double`, **WHEN** das Sheet öffnet, dann ein Snapshot mit gleichem Katalog und danach ein Snapshot mit geändertem Ziel einer Maßnahme eintrifft, **THEN** protokolliert der Double genau 2 Läufe (Öffnen, zweiter Snapshot) und einmal „Katalog neu lesen“. Öffnet das Hafen-Panel als Ebene 2, ist der Lauf verworfen; nach „‹ Zurück“ startet ein dritter.
+- **AC-20** (Regel 16) **GIVEN** der `Stufen-Double` gibt „Plus · groß · lohnt ab morgen“, „Minus · mittel“ und „kaum Wirkung“ vor, **WHEN** das Sheet von `BM_R` gezeichnet wird, **THEN** steht je Feld rechtsbündig genau dieser Text neben einem Messing-Strichmuster, und kein Text im Sheet enthält eine Ziffer außer in Titel, Beleg und Maßnahmennamen. Liefert der Double 200 ms nichts, steht „wird gerechnet“.
+- **AC-21** (Regel 17) **GIVEN** `FAKE_KARTE`, **WHEN** nacheinander Brennpunkt Rotterdam, Hafen Hamburg, eigene Linie Nord, fremde Linie und leer gemeldet werden, **THEN** öffnen Brennpunkt-Sheet (Ruf Fokus), Hafen-Panel (Ruf Hafenauswahl), Linien-Panel (Ruf Linienfilter), Infokarte ohne Knöpfe (kein Ruf), und zuletzt schließt der Stapel. Kein Treffer öffnet das Schiffs-Panel.
+- **AC-22** (Regel 18) **GIVEN** `FAKE_16` meldet „Ende der Rückkehr“, seit dem letzten Besuch lag ein Stichtag, und 2 Brennpunkte sind offen, **WHEN** die Folge läuft, **THEN** öffnet zuerst der Abrechnungsbogen mit „Weiter“, nach „Weiter“ die Brennpunktliste. Ohne Stichtag öffnet direkt die Liste; ohne Stichtag und ohne offene Brennpunkte bleibt Ruhe. Vom Beginn des Laufs bis „Ende der Rückkehr“ ist die Leiste verdeckt. Der Eintrag „Logbuch“ im Kontor schließt den Stapel, und `FAKE_16` protokolliert „Logbuch öffnen“.
+- **AC-23** (Regel 19) **GIVEN** Linie anlegen mit wählbaren Häfen Hamburg, Rotterdam, New York, Dakar und nicht erschlossenem Savannah, **WHEN** Hamburg, New York, Savannah, Dakar, Rotterdam und noch einmal New York gemeldet werden, **THEN** erhält `FAKE_KARTE` Hafenwahl-Rufe mit den Folgen [Hamburg], [Hamburg, New York], unverändert mit Satz „Dieser Hafen ist noch nicht erschlossen.“, [Hamburg, New York, Dakar], [Hamburg, New York, Dakar, Rotterdam], [Hamburg, Dakar, Rotterdam]; „Weiter: Takt wählen“ ist ab 2 Häfen frei. Ein fünfter wählbarer Hafen bei 4 gewählten ergibt „Eine Linie braucht 2 bis 4 Häfen.“.
+- **AC-24** (Regel 20) **GIVEN** `FAKE_KARTE` protokolliert Oberkanten, **WHEN** Brennpunkt-Sheet öffnet, Hafen-Panel als Ebene 2 folgt, „‹ Zurück“ getippt und dann geschlossen wird, **THEN** erhält die Karte 4 Meldungen in dieser Reihenfolge, die letzte mit 844.
+- **AC-25** (Regel 22) **GIVEN** `FAKE_LS` mit Kasse unter null, **WHEN** Kontor und Bogen öffnen, **THEN** steht das Dispo-Band in beiden Köpfen und nirgends über der Karte.
+- **AC-26** (Regel 23) **GIVEN** offenes Linien-Panel mit Wahl, **WHEN** das Bild auf 844 × 390 wechselt und zurück, **THEN** zeigt 17 dazwischen nur den Querformat-Hinweis, nimmt keine Eingabe an, und danach ist das Panel mit derselben Wahl offen; `FAKE_KERN` hat kein Kommando erhalten.
+
+**Edge Cases (automatisiert)**
+
+- **AC-27** **GIVEN** offenes Sheet von `BM_R`, **WHEN** `FAKE_LS` den Brennpunkt entfernt, **THEN** steht „Hier klemmt nichts mehr.“, alle Felder, der Verweis und der Primärknopf sind gesperrt, der Lauf ist verworfen, und `FAKE_KARTE` erhält kein Ende des Fokus, bis der Spieler schließt.
+- **AC-28** **GIVEN** eine Wahl im Brennpunkt-Sheet, **WHEN** ein neuer Besuch beginnt, **THEN** ist der Stapel geschlossen, `FAKE_KERN` hat kein Kommando erhalten, und nach dem Lauf öffnet die Folge ohne Wahl.
+- **AC-29** **GIVEN** `EO_KLEIN` mit 3 offenen Brennpunkten, **WHEN** die Leiste gezeichnet wird, **THEN** ist „3 Brennpunkte“ ungekürzt in Schriftgröße wie bei `EO_REF`, die Pille so breit wie ihr Text plus Rand, und Kontor und Nah sind je mindestens 44 dp breit.
+- **AC-30** **GIVEN** die Systemgeste Zurück im Web-Build, **WHEN** sie in Ebene 2, in Ebene 1 und in Ruhe kommt, **THEN** wirkt sie wie „‹ Zurück“, wie Schließen und gar nicht; die Seite lädt nicht neu und wird nicht verlassen.
+
+**Integration**
+
+- **AC-31** (Regel 21, Spielstand) **GIVEN** Start im Safari-Tab, **WHEN** das Hinweisband „Probe im Browser“ erscheint und getippt wird, **THEN** hat es eine Trefferfläche von mindestens 44 dp Höhe, liegt unter der Safe Area, und das Menü Spielstand öffnet als Ebene 1; dasselbe Menü öffnet über Kontor → Spielstand.
+- **AC-32** (Karte, Auto-Versatz) **GIVEN** echte Karte und Brennpunkt Rotterdam in `EO_REF`, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** liegt das Fokus-Rechteck nach 200 ms ganz über der gemeldeten Oberkante (Karte AC-24).
+- **AC-33** (Investitionen, Verweis) **GIVEN** `BM_R` und `kai_kaufen` annehmbar, **WHEN** „Kai bauen ›“ getippt wird, **THEN** öffnet das Investieren-Blatt als Ebene 2 mit dem Kai-Eintrag für Rotterdam und offenem Bestätigungsstreifen; nach „Kaufen“ und Annahme steht der Brennpunkt weiter in der Liste.
+- **AC-34** (Investitionen UI-4) **GIVEN** ein angenommenes `schiff_kaufen`, **WHEN** die Antwort kommt, **THEN** ersetzt „Nach dem Schiffskauf“ die Ebene 2, bietet `schiffszahl_setzen` mit Prognose-Zeile an, und „Später“ schließt ohne Kommando.
+
+**UI und Visual** (Screenshot je Fall, `production/qa/evidence/`, Web-Build auf dem iPhone 18 Pro; Sign-off `art-director` für den Bogen)
+
+- **AC-35** `eo-ruhe.png` **GIVEN** Ruhe mit 3 offenen Brennpunkten, **WHEN** aufgenommen, **THEN** zeigt die Leiste drei Pillen gleicher Breite, keine Pille überlappt die Safe Area, und kein Kartenelement liegt in der Leiste.
+- **AC-36** `eo-brennpunkt.png` **GIVEN** das Sheet von `BM_R` mit Prognose, **WHEN** aufgenommen, **THEN** liegen alle Bedienelemente unter `daumen_oben` (Linie im Beleg eingezeichnet), die Prognose steht als Wort ohne Zahl, und Zinnober erscheint nur als zitierte Marke.
+- **AC-37** `eo-bogen.png` **GIVEN** der Abrechnungsbogen nach dem Zeitraffer, **WHEN** aufgenommen, **THEN** ist er Knochenweiß mit Petrol-Text und Petrol-Kopf mit Hausfarben-Kennung, die Karte ist darüber 160 dp als Einsatz sichtbar, und Messing erscheint nur im Einsatz.
+- **AC-38** `eo-hafenwahl.png` **GIVEN** Linie anlegen mit 3 gewählten Häfen und 2 nicht erschlossenen, **WHEN** aufgenommen, **THEN** sind gewählte Häfen mit Ziffer 1 bis 3, nicht erschlossene hohl, und das Sheet ist 240 dp hoch.
+- **AC-39** `eo-querformat.png` und `eo-klein.png` **GIVEN** Querformat beziehungsweise `EO_KLEIN` mit offenem Brennpunkt-Sheet, **WHEN** aufgenommen, **THEN** zeigt das erste nur den Hinweis, das zweite alle 3 Felder und die Knopfzeile ohne Überlappung.
+
+**Game Feel und Gerät** (iPhone 18 Pro, Safari-Tab und Home-Screen-App)
+
+- **AC-40** **GIVEN** `BM_R`, **WHEN** 20 Mal ein Kartentreffer gemeldet wird, **THEN** beginnt das Sheet jedes Mal im selben oder nächsten Bild zu öffnen (höchstens 33 ms nach der Meldung).
+- **AC-41** (Advisory, Spieltest) **GIVEN** 5 Testende ohne Erklärung, **WHEN** sie den Auftrag „Gib am Engpass in Rotterdam eine Maßnahme und kaufe danach einen Kai“ mit einer Hand ausführen, **THEN** schaffen es mindestens 4 ohne Hilfe und ohne die zweite Hand; die Zeiten stehen im Beleg `eo-einhand.md`.
+
+**Abdeckung.** Regeln 1 bis 23 und alle 7 Formeln haben mindestens ein Kriterium; Regel 4 (Form des Sheets) und Regel 8 (Bestand) sind über AC-35 bis AC-39 und AC-8 abgedeckt. Nicht automatisch prüfbar sind „ruhig wie am Kontortisch“ (Overview) und die Einhand-Bedienung als Gefühl; dafür steht AC-41 als Spieltest.
+
+## Open Questions
+
+Mockup: `.playwright-mcp/eo-oq.png`. Beantwortet sind hier Karte Open Question 3 (für 17), Prognose Open Question 9 und Spielstand „Ort des Menüs“ (Dependencies, Nachzüge).
+
+| Nr. | Frage | Besitzer | Klären bis |
+| ---- | ---- | ---- | ---- |
+| OQ-1 | Liefert der Godot-Web-Export die Safe-Area-Maße von iOS Safari und der Home-Screen-App (`safe_o`, `safe_u`)? Ohne sie stimmen `leiste_gesamt` und `daumen_oben` nicht. | `technical-director` (ADR) | vor `/create-epics` |
+| OQ-2 | Wie wird die Systemgeste Zurück im Web abgefangen, ohne die Seite zu verlassen (Edge Cases, AC-30)? | `technical-director` (ADR) | vor `/create-epics` |
+| OQ-3 | Braucht 17 eine Lesesicht für Screenreader, und trägt AccessKit (Godot 4.5) im Web-Export? | `ux-designer`, `technical-director` | bis Alpha |
+| OQ-4 | Reichen 3 Maßnahmen je Screen (N = 3) im Spieltest, oder vermissen Spieler Optionen? | `game-designer` | erster MVP-Spieltest (AC-41) |
+| OQ-5 | Erreicht der Daumen das untere Drittel auf großen Geräten mit einer Hand (`daumen_anteil` 1/3)? | `ux-designer` | Gerätetest vor `/create-epics` |
+| OQ-6 | Welche Mindestgrößen haben die Schriftrollen, und folgt die Oberfläche der Textgröße des Systems? | `ux-designer` | `/ux-design` Hauptbildschirm |
+| OQ-7 | Stimmt der Vertrag mit 16 (Ende der Rückkehr startet die Folge; Knopf-Beschriftung; „Logbuch öffnen“)? Er ist vorläufig. | `game-designer` | Freigabe des GDD 16 |
+| OQ-8 | Wie ruft Einstieg (19) Oberflächen und hebt Leistenknöpfe hervor? Der Vertrag (Ruf ersetzt den Stapel) ist vorläufig. | `game-designer` | `/design-system` für 19 |
+| OQ-9 | Zeigt der getrennte Touch-Fokus von Godot 4.6 (Dual-Focus) Druckzustand und Wahl wie beschrieben? | `ui-programmer` | erster UI-Spike |
+| OQ-10 | Bleibt die Journal-Bestätigung auch unter Last unter `sichern_verzug_ms` (Spike 3 misst nur das Mittel)? | `performance-analyst` | Prüfpunkt A |
