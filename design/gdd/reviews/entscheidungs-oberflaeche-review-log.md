@@ -66,3 +66,44 @@ Blocker behoben — 2026-11-18 (Autoren-Session, ohne neues Review):
 3. Regel 5: „‹ Zurück“ führt zur Herkunft; öffnet Ebene 2 eine weitere Oberfläche, rückt der Stapel nach (weiter höchstens 2 Ebenen). Linie anlegen ist ein Zustand des Investieren-Blatts, kein Sheet; „Abbrechen“ → Liste des Blatts, „‹ Zurück“ → Herkunft, „‹ Häfen“ im Schritt Takt. Regel 8, Zustandstabelle, UI-Flüsse, AC-11 angepasst.
 4. Regel 1: alle Felder, Primärknöpfe, Streifen-Knöpfe, Verweise und Listeneinträge unter `daumen_oben`; Listen scrollen in einem Listenbereich ab `daumen_oben` (Kontor: 7 Einträge, sichtbar 4,9). Darüber nur Lesezeilen und vier benannte Ansichts-Elemente (Hinweisband, Griff, „‹ Zurück“, Reiter des Grundsätze-Blatts). `bedien_h` gilt für jede Oberfläche (Erläuterung in Formulas); Edge Case Listen, UI Requirements, AC-8 angepasst. Säule 2 bleibt unverändert: jede Entscheidung liegt im Daumenbereich.
 Mockup: `.playwright-mcp/eo-blocker.png`. Empfehlungen nicht bearbeitet.
+
+## Review — 2026-11-19 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: L
+Specialists: keine (Lean-Modus)
+Blocking items: 2 | Recommended: 12
+Summary: Re-Review nach fe92810. Die Blocker 1 bis 3 sind behoben: Regel 19, Edge Cases, AC-23 und AC-11 stimmen mit Karte Zeile 104 und Investitionen Zeilen 360, 362 und 390 überein. Blocker 4 ist nur teilweise behoben. Regel 1 legt jetzt einen Listenbereich ab `daumen_oben` fest, aber Formel `sheet_oben`, ein Edge Case und AC-5 rechnen noch nach dem alten Modell. Zudem hat der Verweis „Hafen ansehen“ keinen Platz unter `daumen_oben`. Beide Reste sind klein und ohne neue Nutzerentscheidung lösbar.
+Prior verdict resolved: teilweise (Blocker 1, 2, 3 ja; Blocker 4 teilweise)
+
+Vollständigkeit: 6 von 6 Pflichtabschnitten (Overview, Detailed Design, Formulas, Edge Cases, Dependencies, Acceptance Criteria). Formulas ist Pflicht, weil es sieben dp-Formeln gibt. Player Fantasy und Tuning Knobs fehlen weiter; bei `standard` ist das nur ein Hinweis.
+
+Registry: Die Einträge mit Quelle 17 (`leiste_gesamt`, `sheet_oben`, `leiste_h`, `massnahmen_je_screen`, `daumen_anteil`) und `brennpunkt_max` und `massnahmen_je_brennpunkt` stimmen mit dem GDD überein. Die Registry ist seit dem ersten Review unverändert. Es gibt keinen Widerspruch; nur der Wortlaut von `leiste_h` ist weiter offen (Empfehlung unten).
+
+Nachzüge geprüft: Karte Zeile 104 (Zustand Hafenwahl) nennt jetzt beide Formen „Wählen“ und „nur zeigen“, die Wertung eines Brennpunkts am Hafen und den Eintritt „nur zeigen“. Die Zeilen 125, 380, 488 und OQ-3 bleiben stimmig. Investitionen UI-3, UI-5 und Zeile 390 stimmen mit Regel 19 überein. Kein Widerspruch.
+
+Findings:
+
+Blocker (nummeriert):
+
+1. [BLOCKING] Formulas `sheet_oben` und `bedien_h`, Edge Cases, AC-5 gegen Regel 1 (Rest von Blocker 4): Regel 1, der Edge Case zu Listen und AC-8 setzen die Oberkante des Listenbereichs fest auf `daumen_oben`. Die Erläuterung zu `sheet_oben` („scrollt der Bereich über der Knopfzeile“), der Edge Case „Inhalt höher als der Platz bis `kf_oben + karte_rest`“ und AC-5 (700 dp Inhalt, Oberkante 271, Bereich über der Knopfzeile scrollt) lassen Einträge aber zwischen 271 und 555,7 dp scrollen, also über `daumen_oben`. Außerdem zählt `inhalt_h` alle Zeilen. Rechnung Kontor auf `EO_REF`: Griff 12, Kopf etwa 80, 7 Einträge zu 48 = 336, `rand_unten` 16, also `inhalt_h` ≈ 444. `sheet_oben` ist dann ≈ 366, die Liste müsste ab ≈ 458 beginnen. Nach Regel 1 beginnt sie aber erst bei 555,7. Die Karte erhält damit eine falsche Oberkante für `auto_versatz`, oder zwischen Kopf und Liste entsteht leerer Raum. Lösung: In `inhalt_h` zählen Listeneinträge höchstens mit `daumen_h − rand_unten` (bzw. bis zur Knopfzeile), der Kopf sitzt direkt über `daumen_oben`, und nur Lesezeilen über `daumen_oben` dürfen scrollen. Erläuterung, Edge Case und AC-5 angleichen. AC-8 sollte das Kontor auch auf `EO_SE` prüfen.
+2. [BLOCKING] Regel 8 (Hafen-Panel „Hafen ansehen“), AC-11, Formel `bedien_h`: Der Verweis „Hafen ansehen“ im Brennpunkt-Sheet eines Hafens kommt nur in 17 vor (Regel 8, AC-11). Brennpunkte und Maßnahmen kennt ihn nicht; dort gibt es nur die Verweise auf Investitionen (Zeilen 421, 423). Sein Platz ist nirgends festgelegt. Die Knopfzeile ist bei `BM_R` schon mit „Kai bauen ›“ und dem Primärknopf belegt (AC-4). Über den Feldern bleibt bis `daumen_oben` auf `EO_REF` 46,3 dp Platz, auf `EO_SE` 7,7 dp und auf `EO_KLEIN` 0 dp (`daumen_h` = `bedien_h` = 208). Auf den beiden kleinen Fixtures liegt der Verweis also zwangsläufig über `daumen_oben` und verletzt Regel 1. AC-11, der Test für den Rückweg (früher Blocker 3), hängt an diesem Element. Lösung zum Beispiel: Platz für einen Eintrag in `daumen_h` einrechnen (`daumen_h = max(…, bedien_h + zeile_h)`, wenn die Oberfläche Listeneinträge hat), oder „Hafen ansehen“ in die Knopfzeile ziehen (Verweis-Knopf „Mehr ›“), oder den Weg zum Hafen-Panel nur über den Kartentreffer lassen und AC-11 auf einen anderen Verweis umstellen. Allgemein gilt: Der Listenbereich braucht eine Mindesthöhe von einem Eintrag.
+
+Empfehlungen:
+
+- [RECOMMENDED] Zeitraffer, Rückkehr, Logbuch (16): 16 ist seit 68a06be Approved. Interactions (Zeile 147), Dependencies (Zeilen 344 und 348), Cross-References (Zeilen 472 und 491) und OQ-7 führen 16 noch als „Designed“ bzw. „vorläufig“. OQ-7 schließen (16 verlangt das). Die Lücken im Wortlaut zum Vertrag mit 16 aus dem ersten Review (Logbuch mit `aus_rueckkehr`, Meldung ohne Halbblatt, Leiste bei offenem Logbuch) bleiben offen.
+- [RECOMMENDED] Regel 5 und Edge Cases (Folge): „Ein Tipp auf die Leiste … ersetzt den ganzen Stapel“ und „in der Folge … die Leiste nutzt“ greifen nie, weil die Leiste bei offenem Sheet verdeckt ist. AC-11 sagt das jetzt selbst. Die Sätze streichen.
+- [RECOMMENDED] States and Transitions, Zeile Hafenwahl: Die Form „nur zeigen“ (Region erschließen) fehlt als Eintritt. „‹ Zurück → Herkunft (Kontor oder Brennpunkt-Sheet)“ übergeht die Herkunft Hafen-Panel (Kaikauf → Investieren → Neue Linie).
+- [RECOMMENDED] Regel 8, „Nach dem Schiffskauf“ (ersetzt Ebene 2): Wohin „‹ Zurück“ von dort führt, ist nicht gesagt; vermutlich zur Herkunft der ersetzten Ebene 2.
+- [RECOMMENDED] Formulas `bedien_h`: „sichtbar etwa 4,9 Einträge“ ergibt 238,3 / 48 = 4,96. Wert oder Wortlaut angleichen, auch in Regel 1.
+- [RECOMMENDED] Hafenwahl-Sheet auf `sheet_min` 240: Griff 12 und Knopfzeile 64 lassen 164 dp für Kopf und bis zu 4 gewählte Häfen mit „entfernen“ (4 × 48 = 192). Die Liste scrollt also schon bei 3 Häfen. Klären, ob das gewollt ist oder ob `sheet_min` in der Hafenwahl wachsen darf.
+- [RECOMMENDED] Aus dem ersten Review, nicht bearbeitet: Tipp auf das Hinweisband bei offenem Stapel (Regel 21); Wortlaut `leiste_h` „plus Safe Area“ in Regel 1 und Registry; Schiffe und Reisen Zeile 393 (Rumpf ohne Linie); Wirtschaft AC-48 („über die Kasse erreichbar“); Tuning-Knobs-Tabelle (advisory); Output Range `zieh_zu` (Untergrenze 32 statt 48 dp); Karte ziehen und zoomen in der Hafenwahl; N fest 3 gegen die Spanne 2 bis 3 von `massnahmen_je_brennpunkt`.
+
+Hinweis zum Ablauf: Das ist das eine Re-Review für GDD 17. Die Autoren-Session behebt die 2 Blocker direkt, ohne neuen Review-Lauf. Nicht geändert: das GDD, der Systemindex und die anderen GDDs. Kein Approved gesetzt, nichts committet.
+
+Reviewed-Content-Hash: design/gdd/entscheidungs-oberflaeche.md 2ad4facf6fd0fec599eb8643273c0d2e3d2440e1
+Reviewed-Content-Hash: design/registry/entities.yaml 416cf2edbceb5fad6c2e7bbd921fa9b68f511d94
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 8de3738dbd60772b420861e2a8c16aaf93f6233a
+Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 5ba7dab0d265ec6c0b1f36439b2778e150f2509e
+Reviewed-Content-Hash: design/gdd/brennpunkte-und-massnahmen.md 29025186e55139a909f2e51066d79a854feca28d
+Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md 6e9c86b3f96da182c11ab0dcca0934a319e0c344
