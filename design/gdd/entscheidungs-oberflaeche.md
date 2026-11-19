@@ -2,7 +2,7 @@
 
 > **Status**: Designed
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-18
+> **Last Updated**: 2026-11-19
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand); Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -29,7 +29,7 @@ Für den Spieler heißt das: Jeder Eingriff, vom Takt bis zum Kredit, liegt im u
 **Bildschirm und Leiste**
 
 1. **Zonen.** Die Oberfläche nutzt die Zonen der Karte (Karte und Netzdarstellung, UI Requirements). Ihr gehören die Leiste unten, alle Sheets und Bögen, das Hinweisband oben und der Querformat-Hinweis. Die Höhe der Leiste `leiste_h` (72 dp plus Safe Area unten) legt dieses GDD fest; die Karte führt sie bis jetzt vorläufig. Jedes Bedienelement misst mindestens 44 × 44 dp. Für die Lage gilt (Review-Blocker, 2026-11-18):
-   - **Unter `daumen_oben`, nie darüber:** Maßnahmen-Felder mit ihren Stufen, Stufen-Chips, Primärknöpfe, die Knöpfe des Bestätigungsstreifens, Verweise und jeder Eintrag, der eine Oberfläche öffnet oder ein Kommando vorbereitet (Einträge von Kontor, Brennpunktliste, Investieren-Blatt, Schiffs- und Linienlisten). Die Felder und die Knopfzeile stehen fest unten (Formel `bedien_h`); alle übrigen Einträge stehen darüber in einem **Listenbereich**, dessen Oberkante nie über `daumen_oben` liegt. Passen sie nicht hinein, scrollt der Listenbereich in sich (Beispiel Kontor: 7 Einträge, sichtbar etwa 4,9; Formulas, `daumen_oben`).
+   - **Unter `daumen_oben`, nie darüber:** Maßnahmen-Felder mit ihren Stufen, Stufen-Chips, Primärknöpfe, die Knöpfe des Bestätigungsstreifens, Verweise und jeder Eintrag, der eine Oberfläche öffnet oder ein Kommando vorbereitet (Einträge von Kontor, Brennpunktliste, Investieren-Blatt, Schiffs- und Linienlisten). Die Felder und die Knopfzeile stehen fest unten (Formel `bedien_h`); alle übrigen Einträge stehen darüber in einem **Listenbereich**, dessen Oberkante nie über `daumen_oben` liegt. Passen sie nicht hinein, scrollt der Listenbereich in sich (Beispiel Kontor: 7 Einträge, sichtbar 4,96; Formulas, `bedien_h`). Hat eine Oberfläche Felder und Listeneinträge, hält ihr Daumenbereich Platz für mindestens einen Eintrag frei (`liste_min`, Formel `daumen_oben`; Review-Blocker, 2026-11-19); `daumen_oben` gilt je Oberfläche. Darüber steht der Kopf; Listeneinträge stehen nie darin (Formel `sheet_oben`).
    - **Über `daumen_oben` stehen nur Lesezeilen** (Kopf, Kasse, Beleg, Dispo-Band, Text des Bestätigungsstreifens) und genau vier benannte Bedienelemente, die nur die Ansicht wechseln und nie ein Kommando auslösen: das Hinweisband (Regel 21; sein Ziel ist auch über Kontor → Spielstand erreichbar), der Griff (Regel 6; Ziehen wirkt auf der ganzen Kopffläche), „‹ Zurück“ im Kopf (Regel 5; auch über die Systemgeste) und die drei Reiter des Grundsätze-Blatts.
 2. **Leiste** (Entscheidung des Nutzers). Drei Pillen gleicher Breite, von links: Brennpunkte, Kontor, Nah beziehungsweise Welt.
    - **Brennpunkte** trägt „N Brennpunkte“, N = gemeldete Brennpunkte ohne gesetzte Maßnahme (Lesesicht Brennpunkte und Maßnahmen). Bei N > 0 ist sie der Primärknopf (Knochenweiß-Fläche), bei N = 0 ein Umriss mit „Brennpunkte“. Ein Tipp öffnet die Brennpunktliste.
@@ -41,7 +41,7 @@ Für den Spieler heißt das: Jeder Eingriff, vom Takt bis zum Kredit, liegt im u
 **Sheets**
 
 4. **Sheet.** Ein Sheet ist eine Fläche in Petrol-Hoch mit Knochenweiß-Text (Art Bible, UI-Palette), Radius 12 dp oben, Griff oben in der Mitte. Es fährt von unten über Karte und Leiste; sein Primärknopf liegt dort, wo die Leiste war. Die Höhe folgt dem Inhalt, begrenzt nach `sheet_oben` (Formulas). Der Abrechnungsbogen ist ein **Bogen**: Knochenweiß mit Petrol-Text und Petrol-Kopf mit Hausfarben-Kennung, Oberkante fest bei `bogen_oben`, darüber bleibt die Karte als Petrol-Einsatz sichtbar (Art Bible, „Abrechnung und Investition“).
-5. **Stapel, höchstens 2 Ebenen** (Entscheidung des Nutzers). Ebene 1 öffnet aus der Leiste, aus einem Kartentreffer oder in der Folge nach dem Zeitraffer (Regel 18). Ebene 2 öffnet aus Ebene 1 und trägt links oben „‹ Zurück“. „‹ Zurück“ führt immer zu der Oberfläche, aus der die Ebene 2 geöffnet wurde. Öffnet Ebene 2 eine weitere Oberfläche (etwa einen Verweis), **rückt der Stapel nach** (Review-Blocker, 2026-11-18): die bisherige Ebene 2 wird Ebene 1, die neue Oberfläche Ebene 2, die alte Ebene 1 schließt. So bleibt der Stapel bei 2 Ebenen, und „‹ Zurück“ führt immer einen Schritt zurück. Ein Unterablauf innerhalb eines Sheets (Bestätigungsstreifen, Linie anlegen mit Hafenwahl und Takt) ist keine Ebene, sondern ein Zustand dieses Sheets; „Abbrechen“ beendet ihn und zeigt das Sheet wieder wie vorher, „‹ Zurück“ wirkt auch dort wie hier beschrieben und beendet ihn ohne Kauf. Ein Tipp auf die Leiste oder ein neuer Kartentreffer ersetzt den ganzen Stapel; in der Hafenwahl gilt für Kartentreffer Regel 19.
+5. **Stapel, höchstens 2 Ebenen** (Entscheidung des Nutzers). Ebene 1 öffnet aus der Leiste, aus einem Kartentreffer oder in der Folge nach dem Zeitraffer (Regel 18). Ebene 2 öffnet aus Ebene 1 und trägt links oben „‹ Zurück“. „‹ Zurück“ führt immer zu der Oberfläche, aus der die Ebene 2 geöffnet wurde. Öffnet Ebene 2 eine weitere Oberfläche (etwa einen Verweis), **rückt der Stapel nach** (Review-Blocker, 2026-11-18): die bisherige Ebene 2 wird Ebene 1, die neue Oberfläche Ebene 2, die alte Ebene 1 schließt. So bleibt der Stapel bei 2 Ebenen, und „‹ Zurück“ führt immer einen Schritt zurück. Ein Unterablauf innerhalb eines Sheets (Bestätigungsstreifen, Linie anlegen mit Hafenwahl und Takt) ist keine Ebene, sondern ein Zustand dieses Sheets; „Abbrechen“ beendet ihn und zeigt das Sheet wieder wie vorher, „‹ Zurück“ wirkt auch dort wie hier beschrieben und beendet ihn ohne Kauf. Ein neuer Kartentreffer ersetzt den ganzen Stapel; in der Hafenwahl gilt für Kartentreffer Regel 19. Die Leiste ist bei offenem Sheet verdeckt (Regel 2).
 6. **Schließen.** Ein Sheet schließt, wenn der Spieler es am Griff nach unten zieht (mindestens `zieh_zu` dp, Formulas), auf „‹ Zurück“ tippt (nur Ebene 2) oder auf der Karte „leer“ trifft (schließt den Stapel; nicht in der Hafenwahl, Regel 19). Beim Schließen des Stapels beendet 17 Fokus, Linienfilter, Hafenauswahl oder Hafenwahl und meldet der Karte die Sheet-Oberkante H (kein Sheet).
 7. **Bestätigungsstreifen.** Rückfragen vor einem Kauf (Investitionen UI-2), vor `linie_aufloesen`, vor „Neue Welt“ und vor „Ersetzen“ beim Import sind keine eigene Ebene. Sie klappen im unteren Teil des offenen Sheets auf, mit dem Inhalt des besitzenden Systems und zwei Knöpfen: Ausführen (rechts, Primär; bei Auflösen, Neue Welt und Ersetzen ein Umriss-Knopf ohne Zinnober, Art Bible) und „Abbrechen“ (links).
 
@@ -67,6 +67,8 @@ Für den Spieler heißt das: Jeder Eingriff, vom Takt bis zum Kredit, liegt im u
 | Menü Spielstand | 1 aus dem Hinweisband, 2 aus dem Kontor | Kontor; Hinweisband | Spielstand (Stand, Export, Import, Neue Welt) | keiner | keine Spielkommandos |
 
 Bei einem Verweis aus einem Brennpunkt („Kai bauen“, „Schiff kaufen“, „Größere Klasse“) öffnet das Investieren-Blatt als Ebene 2 mit dem passenden Eintrag und offenem Bestätigungsstreifen; „Direkte Linie planen“ öffnet das Investieren-Blatt als Ebene 2 im Zustand Linie anlegen, mit dem Hafen des Brennpunkts als erstem Hafen. Das Brennpunkt-Sheet ist dann Ebene 1 (Regel 5); „‹ Zurück“ führt zu ihm, „Abbrechen“ zur Liste des Investieren-Blatts. Der Brennpunkt bleibt in der Liste (Brennpunkte und Maßnahmen, UI Requirements).
+
+„Hafen ansehen“ (nur im Brennpunkt-Sheet eines Hafens; Karte Regel 15: liegt am Hafen ein Brennpunkt, öffnet 17 das Hafen-Panel aus dem Sheet) ist ein Eintrag im Listenbereich direkt über dem ersten Feld, nicht in der Knopfzeile. Der Daumenbereich dieses Sheets hält dafür `liste_min` frei; der Eintrag liegt so auf jedem Bild ganz unter `daumen_oben` (Formel `daumen_oben`; Review-Blocker, 2026-11-19).
 
 **Kommandos**
 
@@ -117,7 +119,7 @@ Ein Tipp auf einen Rumpf trifft seine Linie (Karte Regel 15; Entscheidung des Nu
 | ---- | ---- | ---- | ---- |
 | Ruhe | Karte und Leiste | Start des Besuchs ohne Folge; Stapel geschlossen | Tipp auf Leiste, Kartentreffer, Folge nach dem Zeitraffer |
 | Lauf | nur Karte und Streifen von 16; Leiste verdeckt | Ruf von 16 beim Öffnen | 16 meldet Ende: Folge (Regel 18) |
-| Folge | Abrechnungsbogen, dann Brennpunktliste | Ende von 16 | „Weiter“, Schließen, Leiste oder Kartentreffer |
+| Folge | Abrechnungsbogen, dann Brennpunktliste | Ende von 16 | „Weiter“, Schließen oder Kartentreffer |
 | Ebene 1 | ein Sheet oder Bogen | Leiste, Kartentreffer, Folge, Hinweisband | Schließen → Ruhe; Öffnen aus dem Sheet → Ebene 2 |
 | Ebene 2 | Kind-Sheet mit „‹ Zurück“ | Öffnen aus Ebene 1; Öffnen aus Ebene 2 (Stapel rückt nach, Regel 5) | „‹ Zurück“ → Herkunft (Ebene 1); Schließen → Ruhe |
 | Hafenwahl | Investieren-Blatt (Ebene 2) auf Mindesthöhe, Karte im Ruf Hafenwahl | „Neue Linie“, „Direkte Linie planen“; „‹ Häfen“ im Schritt Takt | „Weiter“ → Takt und Bestätigung; „Abbrechen“ → Liste des Investieren-Blatts; „‹ Zurück“ → Herkunft (Kontor oder Brennpunkt-Sheet, Ebene 1); Ziehen → Ruhe |
@@ -144,7 +146,7 @@ Lauf und Querformat schließen jede Eingabe an 17 aus. Senden und Gesperrt liege
 | Fracht und Nachfrage (4) | liest (weich) | wartende TEU je Hafen, Ziele, je Linie und Richtung | Fracht |
 | Ereignisse (14) | liest (weich) | Ereigniszeile im Hafen-Panel | Ereignisse |
 | KI-Reederei (13) | liest (weich) | Infokarte fremde Linie | KI-Reederei |
-| Zeitraffer, Rückkehr, Logbuch (16) | erhält und ruft | Ende von Lauf und Rückkehr-Ansicht (Knopf oder Wischen) startet die Folge; 17 blendet sich in Lauf und Rückkehr aus; 17 ruft „Logbuch öffnen“ aus dem Kontor | 16 (Designed; vorläufig bis dessen Freigabe) |
+| Zeitraffer, Rückkehr, Logbuch (16) | erhält und ruft | Ende von Lauf und Rückkehr-Ansicht (Knopf oder Wischen) startet die Folge; 17 blendet sich in Lauf und Rückkehr aus; 17 ruft „Logbuch öffnen“ aus dem Kontor | 16 (Approved 2026-11-18) |
 | Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und Knöpfe der Leiste hervorheben; Führungsringe zeichnet die Karte | 19 (vorläufig bis dessen GDD) |
 
 ## Formulas
@@ -186,7 +188,7 @@ The pille_b formula is defined as:
 
 The daumen_oben formula is defined as:
 
-`daumen_h = max(daumen_anteil · (H − safe_o − safe_u), bedien_h)`
+`daumen_h = max(daumen_anteil · (H − safe_o − safe_u), bedien_h + liste_min)`
 `daumen_oben = H − safe_u − daumen_h`
 
 **Variables:**
@@ -196,9 +198,12 @@ The daumen_oben formula is defined as:
 | safe_o, safe_u | float | 0 bis 60 | calculated | Safe Area oben und unten |
 | daumen_anteil | float | 0,30 bis 0,45 | data file | Anteil der nutzbaren Höhe für Bedienelemente, Startwert 1/3 („unteres Drittel“: Wirtschaft und Abrechnung, Investitionen und Netzstile, Spielstand) |
 | bedien_h | float | 150 bis 260 | calculated | Höhe des festen Bedienbereichs jeder Oberfläche: höchstens N Felder plus Knopfzeile (Formel `bedien_h`); alle übrigen Einträge stehen im scrollenden Listenbereich (Regel 1) |
+| liste_min | float | 0 oder `zeile_h` | calculated | Mindesthöhe des Listenbereichs (Review-Blocker, 2026-11-19): `zeile_h`, wenn die Oberfläche Felder **und** mindestens einen Listeneintrag hat (Brennpunkt-Sheet eines Hafens mit „Hafen ansehen“, Linien-Panel mit „Schiffe dieser Linie“); sonst 0 |
 
-**Output Range:** `daumen_oben` liegt zwischen der Bildmitte und `H − safe_u − 150`. Reicht das Drittel nicht für `bedien_h`, wächst der Daumenbereich so weit, wie `bedien_h` verlangt. Der Inhalt wird nie gekürzt und N nie unterschritten (Entscheidung des Nutzers).
-**Example:** Referenz: 763 / 3 = 254,3 ≥ 208, also `daumen_oben` = 810 − 254,3 = **555,7 dp**. iPhone SE (667, 20/0): 215,7 ≥ 208 → 451,3 dp. 320 × 568 (20/0): 182,7 < 208 → `daumen_h` = 208, `daumen_oben` = 360 dp.
+`daumen_h` und `daumen_oben` gelten je Oberfläche. `liste_min` sorgt dafür, dass über den Feldern immer mindestens ein Listeneintrag ganz unter `daumen_oben` Platz hat. Oberflächen ohne Felder (Kontor, Brennpunktliste, Investieren-Blatt, Hafen-Panel, Menü Spielstand) und Oberflächen ohne Listeneintrag behalten `liste_min` = 0; für sie bleibt der Daumenbereich das untere Drittel (Wirtschaft und Abrechnung, Investitionen und Netzstile, Spielstand).
+
+**Output Range:** `daumen_h` liegt zwischen 150 und 320 dp, `daumen_oben` zwischen `H − safe_u − 320` und `H − safe_u − 150`. Reicht das Drittel nicht für `bedien_h + liste_min`, wächst der Daumenbereich so weit, wie diese Summe verlangt. Mit Startwerten bleibt `daumen_oben` auf allen drei Fixtures unter der Bildmitte; erst mit `zeile_h` = 60 auf 320 × 568 (3 · 60 + 64 + 60 = 304, `daumen_oben` 264) liegt er darüber. Der Inhalt wird nie gekürzt und N nie unterschritten (Entscheidung des Nutzers).
+**Example:** Referenz ohne Listeneintrag: 763 / 3 = 254,3 ≥ 208, also `daumen_oben` = 810 − 254,3 = **555,7 dp**. iPhone SE (667, 20/0): 215,7 ≥ 208 → 451,3 dp. 320 × 568 (20/0): 182,7 < 208 → `daumen_h` = 208, `daumen_oben` = 360 dp. Brennpunkt-Sheet eines Hafens (`liste_min` 48, also 256): Referenz 254,3 < 256 → **554 dp**; iPhone SE 411 dp; 320 × 568 312 dp. Zwischen `daumen_oben` und dem ersten Feld (602, 459 und 360 dp) liegen dann genau 48 dp für „Hafen ansehen“.
 
 ### bedien_h
 
@@ -207,7 +212,9 @@ The bedien_h formula is defined as:
 `bedien_h = N · zeile_h + knopf_zone`
 `knopf_zone = knopf_h + rand_unten`
 
-`bedien_h` gilt für jede Oberfläche, nicht nur das Brennpunkt-Sheet (Review-Blocker, 2026-11-18): Keine Oberfläche hat mehr als N Felder (Regel 3) und mehr als eine Knopfzeile. Linien-Panel (2 Felder), Grundsätze-Blatt (1 Feld je Reiter), Kredit- und Tilgen-Sheet (1 Feld aus vier Stufen-Chips) und der Bestätigungsstreifen (nur Knopfzeile; sein Text ist Lesezeile) bleiben darunter. Kontor, Brennpunktliste, Investieren-Blatt, Hafen-Panel und Menü Spielstand haben keine Felder; ihre Einträge stehen im Listenbereich zwischen `daumen_oben` und der Knopfzeile beziehungsweise `H − safe_u − rand_unten`, sichtbar `daumen_h − rand_unten` (Referenz 238,3 dp, 4,9 Einträge zu 48 dp), und scrollen darin.
+`bedien_h` gilt für jede Oberfläche, nicht nur das Brennpunkt-Sheet (Review-Blocker, 2026-11-18): Keine Oberfläche hat mehr als N Felder (Regel 3) und mehr als eine Knopfzeile. Linien-Panel (2 Felder), Grundsätze-Blatt (1 Feld je Reiter), Kredit- und Tilgen-Sheet (1 Feld aus vier Stufen-Chips) und der Bestätigungsstreifen (nur Knopfzeile; sein Text ist Lesezeile) bleiben darunter. Kontor, Brennpunktliste, Investieren-Blatt, Hafen-Panel und Menü Spielstand haben keine Felder; ihre Einträge stehen im Listenbereich zwischen `daumen_oben` und der Knopfzeile beziehungsweise `H − safe_u − rand_unten`, sichtbar `daumen_h − rand_unten` (Referenz 238,3 dp, 4,96 Einträge zu 48 dp; iPhone SE 199,7 dp, 4,16 Einträge), und scrollen darin. Hat eine Oberfläche Felder und Listeneinträge, steht der Listenbereich zwischen `daumen_oben` und dem ersten Feld und ist mindestens `liste_min` hoch (Formel `daumen_oben`).
+
+**Aufbau jeder Oberfläche** (Review-Blocker, 2026-11-19), von unten: Knopfzeile (oder nur `rand_unten`), Felder, Listenbereich, darüber der **Kopf**. Der untere Teil ist höchstens `daumen_h` hoch; Listeneinträge, die nicht hineinpassen, scrollen im Listenbereich. Ist der untere Teil voll, endet der Kopf genau bei `daumen_oben`. Der Kopf besteht aus der festen Titelzeile (mit „‹ Zurück“ auf Ebene 2) und den Lesezeilen darunter; nur diese Lesezeilen dürfen scrollen, und nur über `daumen_oben` (Formel `sheet_oben`).
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -226,20 +233,29 @@ Die Knopfzeile trägt den Primärknopf. Hat ein Sheet Verweise auf Investitionen
 
 The sheet_oben formula is defined as:
 
-`sheet_oben = clamp(H − safe_u − inhalt_h, kf_oben + karte_rest, H − safe_u − sheet_min)`
+`inhalt_h = griff_h + kopf_h + unten_h`
+`unten_h = min(felder_h + liste_h + knopf_zone, daumen_h)`
+`sheet_oben = clamp(H − safe_u − inhalt_h, min(kf_oben + karte_rest, daumen_oben − griff_h − kopf_min), H − safe_u − sheet_min)`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| inhalt_h | float | 0 bis H | calculated | Höhe des Inhalts: Griff, Kopf, Zeilen, Knopfzeile |
+| inhalt_h | float | 0 bis H | calculated | Höhe des Inhalts der Oberfläche |
+| griff_h | float | 12 | constant | Höhe der Griffzone oben |
+| kopf_h | float | 44 bis H | calculated | Titelzeile (44 dp) plus alle Lesezeilen (Kasse, Beleg, Dispo-Band, Text des Bestätigungsstreifens) |
+| unten_h | float | 16 bis `daumen_h` | calculated | Höhe des unteren Teils; Listeneinträge zählen höchstens bis `daumen_h` (Review-Blocker, 2026-11-19) |
+| felder_h | float | 0 bis N · `zeile_h` | calculated | Höhe der Felder |
+| liste_h | float | 0 bis H | calculated | Höhe aller Listeneinträge, je `zeile_h` |
+| knopf_zone | float | 16 bis 80 | calculated | `knopf_h + rand_unten` mit Knopfzeile, sonst nur `rand_unten` (Formel `bedien_h`) |
+| kopf_min | float | 56 bis 120 | data file | Mindesthöhe des Kopfs, Startwert 68 (Titelzeile 44 plus eine Lesezeile 24); nur auf sehr kleinen Bildern wirksam |
 | kf_oben | float | 20 bis 100 | calculated | Oberkante der Kartenfläche: `safe_o + rand_oben` (Karte) |
 | karte_rest | float | 120 bis 300 | data file | Mindesthöhe der Karte über dem Sheet, Startwert 200; damit der Fokus sichtbar bleibt (Karte, `auto_versatz`) |
 | sheet_min | float | 160 bis 300 | data file | Mindesthöhe eines Sheets und Höhe in der Hafenwahl, Startwert 240 |
 
-Ist der Inhalt höher als der Platz bis `kf_oben + karte_rest`, scrollt der Bereich über der Knopfzeile; die Knopfzeile scrollt nie. `clamp(x, lo, hi)` begrenzt x auf [lo, hi]; ist `lo > hi` (sehr kleines Bild), gilt `lo`.
+Weil Listeneinträge in `unten_h` höchstens bis `daumen_h` zählen, beginnt eine lange Liste immer bei `daumen_oben`, und der Kopf sitzt direkt darüber; die Karte erhält die wahre Oberkante. Wird `sheet_oben` durch die untere Grenze gekappt (Kopf höher als der Platz), scrollen nur die Lesezeilen des Kopfs zwischen Titelzeile und `daumen_oben`. Titelzeile, Felder und Knopfzeile scrollen nie; der Listenbereich scrollt nur in sich. Die untere Grenze ist `kf_oben + karte_rest`; nur wenn darunter keine `kopf_min` mehr bis `daumen_oben` Platz hätten (sehr kleines Bild), rückt sie so weit nach oben, dass `kopf_min` passt. `clamp(x, lo, hi)` begrenzt x auf [lo, hi]; ist `lo > hi`, gilt `lo`.
 
-**Output Range:** Auf der Referenz 271 bis 570 dp. Die Karte erhält diesen Wert als `sheet_oben` (Karte, `auto_versatz`); da `karte_rest` ≥ 120 ist, tritt der Karten-Fall „passt nicht“ (`sheet_oben` < `kf_oben` + 44) nie auf.
-**Example:** Brennpunkt-Sheet mit Kopf 70 dp, Beleg 24 dp und 208 dp `bedien_h`: `inhalt_h` = 302 + 12 (Griff) = 314; 810 − 314 = 496, innerhalb [271, 570] → **496 dp**. Hafenwahl: 810 − 240 = 570 dp.
+**Output Range:** Auf der Referenz 271 bis 570 dp. Die Karte erhält diesen Wert als `sheet_oben` (Karte, `auto_versatz`). Der Karten-Fall „passt nicht“ (`sheet_oben` < `kf_oben` + 44) tritt nie auf: `karte_rest` ist mindestens 120, und auch die gerückte Grenze liegt auf 320 × 568 bei 232 dp, weit unter `kf_oben` + 44 = 88.
+**Example:** Brennpunkt an einer Linie (kein Listeneintrag) mit Titelzeile 44, Lesezeilen 26 und Beleg 24 (`kopf_h` 94) und 208 dp Feldern samt Knopfzeile: `inhalt_h` = 12 + 94 + 208 = 314; 810 − 314 = **496 dp**. Brennpunkt-Sheet von Rotterdam mit „Hafen ansehen“: `unten_h` = min(144 + 48 + 64, 256) = 256, `inhalt_h` = 362 → **448 dp**; der Kopf endet bei 554 = `daumen_oben`. Kontor mit 7 Einträgen (Kopf 80, keine Knopfzeile): `unten_h` = min(336 + 16, 254,3) = 254,3, `inhalt_h` = 346,3 → **463,7 dp**; die Liste beginnt bei 555,7. Dasselbe Brennpunkt-Sheet auf 320 × 568: 568 − 362 = 206 liegt unter der Grenze min(44 + 200, 312 − 12 − 68) = 232 → **232 dp**; die Lesezeilen scrollen in 24 dp unter der Titelzeile. Hafenwahl: 810 − 240 = 570 dp.
 
 ### bogen_oben
 
@@ -304,14 +320,14 @@ Unter der Schwelle fährt das Sheet beim Loslassen in 150 ms zurück. Es gibt ke
 - **If in der Hafenwahl ein Hafen mit Brennpunkt getroffen wird** (die Karte meldet „Brennpunkt“, Karte Regel 15): 17 wertet ihn als Treffer dieses Hafens und hängt ihn an oder nimmt ihn heraus; ein Brennpunkt an einer Linie ändert nichts (Regel 19).
 - **If die Systemgeste Zurück kommt** (Android, Wischen vom Rand im Browser): Sie wirkt in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen und in Ruhe gar nicht; die App wird nie verlassen. Wie die Geste im Web-Export abgefangen wird, entscheidet ein ADR (Open Questions).
 - **If die Bildbreite unter 380 dp liegt und „N Brennpunkte“ nicht in `pille_b` passt**: Die Brennpunkte-Pille nimmt die Breite, die ihr Text braucht; Kontor und Nah/Welt teilen sich den Rest, jede mindestens 44 dp. Die Schrift schrumpft nicht.
-- **If der Inhalt eines Sheets höher ist als der Platz bis `kf_oben + karte_rest`**: Der Bereich über der Knopfzeile scrollt; Knopfzeile und Kopf scrollen nicht (Formel `sheet_oben`).
-- **If eine Liste mehr Einträge hat, als im Listenbereich Platz finden** (Kontor mit 7 Einträgen, Schiffe dieser Linie, Linien je Hafen, Investieren): Der Listenbereich scrollt in sich; seine Oberkante bleibt bei `daumen_oben`, kein Eintrag steht je darüber (Regel 1). Ein angeschnittener Eintrag am oberen Rand zeigt, dass mehr kommt.
+- **If der Kopf eines Sheets höher ist als der Platz zwischen der Grenze von `sheet_oben` und `daumen_oben`** (Formel `sheet_oben`): Nur die Lesezeilen des Kopfs scrollen, unter der festen Titelzeile und über `daumen_oben`. Titelzeile, Felder und Knopfzeile scrollen nie; Listeneinträge zählen für die Höhe nur bis `daumen_h` und scrollen im Listenbereich (Review-Blocker, 2026-11-19). Auf 320 × 568 bleiben im Brennpunkt-Sheet eines Hafens 24 dp für die Lesezeilen; die Karte darüber schrumpft dafür auf 188 dp (`kopf_min`).
+- **If eine Liste mehr Einträge hat, als im Listenbereich Platz finden** (Kontor mit 7 Einträgen, Schiffe dieser Linie, Linien je Hafen, Investieren): Der Listenbereich scrollt in sich; seine Oberkante bleibt bei `daumen_oben`, kein Eintrag steht je darüber (Regel 1). Hat die Oberfläche auch Felder, ist der Listenbereich mindestens einen Eintrag hoch (`liste_min`). Ein angeschnittener Eintrag am oberen Rand zeigt, dass mehr kommt.
 
 **Folge, Hinweise, Gerät**
 
 - **If nach dem Zeitraffer weder ein Stichtag lag noch Brennpunkte offen sind**: Es folgt Ruhe ohne Sheet.
 - **If seit dem letzten Besuch mehrere Stichtage lagen**: Ein Abrechnungsbogen zeigt alle gehaltenen Perioden (Wirtschaft und Abrechnung, Verlauf); es gibt keinen Bogen je Stichtag.
-- **If der Spieler in der Folge auf die Karte tippt oder die Leiste nutzt**: Die Folge endet; der Treffer oder Knopf wirkt wie in Ruhe.
+- **If der Spieler in der Folge auf die Karte tippt**: Die Folge endet; der Treffer wirkt wie in Ruhe.
 - **If das Gerät während Senden in das Querformat dreht**: Die Antwort wird verarbeitet; der Spieler sieht sie, wenn das Gerät wieder hoch steht.
 - **If ein Hinweisband und ein Sheet zugleich offen sind**: Das Band bleibt sichtbar; es liegt über `kf_oben`, das Sheet beginnt frühestens bei `kf_oben + karte_rest`.
 - **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (vorläufig bis zum GDD Einstieg).
@@ -341,11 +357,11 @@ Mockup: `.playwright-mcp/eo-deps.png`. Begriffe der Schnittstellen stehen in Det
 
 Ohne ein hartes System fehlt die zugehörige Oberfläche oder ihr Kommando; die übrigen Oberflächen laufen weiter (Edge Cases, Lesesicht fehlt). Ohne die Karte gibt es keine Treffer; Leiste, Brennpunktliste und Kontor bleiben bedienbar.
 
-**Nachgelagert** (16 Designed, 19 und 25 ohne GDD; die Verträge sind vorläufig, bis diese GDDs freigegeben sind)
+**Nachgelagert** (16 Approved; 19 und 25 ohne GDD, deren Verträge sind vorläufig, bis diese GDDs freigegeben sind)
 
 | System | Art | Was es von 17 braucht |
 | ---- | ---- | ---- |
-| Zeitraffer, Rückkehr, Logbuch (16) | hart | Leiste und Sheets ausgeblendet in Lauf und Rückkehr; Ende der Rückkehr (Knopf oder Wischen) startet die Folge (Regel 18), der Knopf ruft nicht selbst die Brennpunktliste; Einstieg „Logbuch“ im Kontor ruft „Logbuch öffnen“ (GDD Designed, Abgleich 2026-11-18) |
+| Zeitraffer, Rückkehr, Logbuch (16) | hart | Leiste und Sheets ausgeblendet in Lauf und Rückkehr; Ende der Rückkehr (Knopf oder Wischen) startet die Folge (Regel 18), der Knopf ruft nicht selbst die Brennpunktliste; Einstieg „Logbuch“ im Kontor ruft „Logbuch öffnen“ (GDD Approved 2026-11-18, Abgleich 2026-11-18) |
 | Einstieg (19) | hart | Sheets öffnen, Leistenknöpfe hervorheben, Element-Rechtecke der Leiste; Ruf ersetzt den Stapel |
 | Zweite Sprache (25, Alpha) | weich | alle Texte über Sprachschlüssel; Pillen und Felder brechen um, statt die Schrift zu verkleinern |
 
@@ -444,7 +460,7 @@ Mockup: `.playwright-mcp/eo-feel.png`. Gefühl: am Kontortisch. Wählen ist leic
 
 **Für alle Oberflächen**
 
-- **Einhand.** Jedes Bedienelement misst mindestens 44 × 44 dp. Felder, Primärknöpfe, Knöpfe des Bestätigungsstreifens, Verweise und alle Listeneinträge liegen unter `daumen_oben`; lange Listen scrollen im Listenbereich. Darüber stehen nur Lesezeilen und die vier benannten Ansichts-Elemente Hinweisband, Griff, „‹ Zurück“ und Reiter des Grundsätze-Blatts (Regel 1, Formel `daumen_oben`).
+- **Einhand.** Jedes Bedienelement misst mindestens 44 × 44 dp. Felder, Primärknöpfe, Knöpfe des Bestätigungsstreifens, Verweise und alle Listeneinträge liegen unter `daumen_oben`; lange Listen scrollen im Listenbereich, der neben Feldern mindestens einen Eintrag hoch ist (`liste_min`). Darüber stehen nur Lesezeilen (nur sie dürfen dort scrollen) und die vier benannten Ansichts-Elemente Hinweisband, Griff, „‹ Zurück“ und Reiter des Grundsätze-Blatts (Regel 1, Formel `daumen_oben`).
 - **Höchstens 3 Maßnahmen je Screen** (Regel 3, Säule 2).
 - **Text.** Kontrast mindestens 4,5:1; die UI-Palette liefert 5,25:1 bis 10,51:1. Die Schrift schrumpft nie; Mindestgrößen je Textrolle legt die UX-Spec Hauptbildschirm fest (Startwerte im Mockup: Titel 16 dp, Feld 13 dp, Nebentext 12 dp). Lange Texte brechen um.
 - **Zustand nie nur über Farbe.** Gewählt, gesperrt, gesetzt und Engpass tragen jeweils eine Form oder einen Text (Visual/Audio).
@@ -469,7 +485,7 @@ Mockup: `.playwright-mcp/eo-feel.png`. Gefühl: am Kontortisch. Wählen ist leic
 
 ## Cross-References
 
-Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelagerten GDDs stehen hier, dazu Konzept, Art Bible und das GDD Zeitraffer, Rückkehr, Logbuch (Designed). Einstieg (19) und Zweite Sprache (25) haben noch kein GDD und daher keine Zeile.
+Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelagerten GDDs stehen hier, dazu Konzept, Art Bible und das GDD Zeitraffer, Rückkehr, Logbuch (Approved). Einstieg (19) und Zweite Sprache (25) haben noch kein GDD und daher keine Zeile.
 
 | Dieses Dokument nutzt | Quelle | Art | Stelle hier |
 | ---- | ---- | ---- | ---- |
@@ -488,7 +504,7 @@ Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelag
 | Wartende TEU je Hafen und Linie | `design/gdd/fracht-und-nachfrage.md` | Lesesicht | Regel 8 (Hafen-, Linien-Panel) |
 | Ereigniszeile (Regel 13) | `design/gdd/ereignisse.md` | Lesesicht | Regel 8 (Hafen-Panel) |
 | Infokarte fremde Linie, `ki_name` | `design/gdd/ki-reederei.md` | Lesesicht | Regel 8 (Fremde Linie) |
-| Rückkehr-Halbblatt, Ende der Rückkehr, „Logbuch öffnen“ | `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Designed) | Schnittstelle | Regel 18; Kontor; Dependencies |
+| Rückkehr-Halbblatt, Ende der Rückkehr, „Logbuch öffnen“ | `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Approved) | Schnittstelle | Regel 18; Kontor; Dependencies |
 | Godot-UI: Control-Knoten, Safe Area, Dual-Focus ab 4.6 | `docs/engine-reference/godot/modules/ui.md` | Technik | Open Questions |
 
 ## Acceptance Criteria
@@ -501,18 +517,18 @@ Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelag
 
 - **AC-1** (`leiste_gesamt`) **GIVEN** `EO_REF` und `EO_SE`, **WHEN** die Leiste gemessen wird, **THEN** ist sie 106 und 72 dp hoch. Mit `leiste_h` = 56 bei `EO_REF` ist sie 90 dp, die Pillen sind 44 dp hoch.
 - **AC-2** (`pille_b`) **GIVEN** `EO_REF` und `EO_KLEIN`, **WHEN** die Leiste aufgebaut wird, **THEN** ist jede Pille 114 dp beziehungsweise 90,7 dp breit.
-- **AC-3** (`daumen_oben`) **GIVEN** `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** `daumen_oben` gerechnet wird, **THEN** ist er 555,7, 451,3 und 360 dp; bei `EO_KLEIN` gilt `daumen_h` = `bedien_h` = 208. Mit `daumen_anteil` = 0,30 bei `EO_REF` ist er 581,1 dp.
+- **AC-3** (`daumen_oben`) **GIVEN** `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** `daumen_oben` gerechnet wird, **THEN** ist er für eine Oberfläche ohne Listeneintrag 555,7, 451,3 und 360 dp; bei `EO_KLEIN` gilt `daumen_h` = `bedien_h` = 208. Mit `daumen_anteil` = 0,30 bei `EO_REF` ist er 581,1 dp. Für das Brennpunkt-Sheet von `BM_R` (`liste_min` = 48) ist er 554, 411 und 312 dp.
 - **AC-4** (`bedien_h`) **GIVEN** `BM_R` in `EO_REF`, **WHEN** das Brennpunkt-Sheet aufgebaut wird, **THEN** liegen die drei Felder und die Knopfzeile in den untersten 208 dp über der Safe Area (Oberkante des ersten Felds bei 602 dp); in der Knopfzeile stehen links „Kai bauen ›“, rechts „Maßnahme bestätigen“, je 175 dp breit.
-- **AC-5** (`sheet_oben`) **GIVEN** `EO_REF`, **WHEN** Sheets mit `inhalt_h` 314, 100 und 700 dp öffnen, **THEN** meldet 17 an `FAKE_KARTE` die Oberkanten 496, 570 und 271 dp; beim 700-dp-Inhalt scrollt der Bereich über der Knopfzeile, die Knopfzeile bleibt stehen.
+- **AC-5** (`sheet_oben`) **GIVEN** `EO_REF`, **WHEN** ein Sheet mit `inhalt_h` 314 dp, ein Sheet mit 100 dp, das Brennpunkt-Sheet von `BM_R` (Kopf 94) und das Kontor mit 7 Einträgen (Kopf 80) öffnen, **THEN** meldet 17 an `FAKE_KARTE` die Oberkanten 496, 570, 448 und 463,7 dp; beim Kontor zählt `unten_h` 254,3 statt 352, und der Kopf endet bei 555,7. **GIVEN** `EO_KLEIN`, **WHEN** das Brennpunkt-Sheet von `BM_R` öffnet, **THEN** meldet 17 die Oberkante 232 dp; die Titelzeile steht fest, die Lesezeilen scrollen in 24 dp bis 312 dp, und Felder, „Hafen ansehen“ und Knopfzeile bewegen sich dabei nicht.
 - **AC-6** (`bogen_oben`) **GIVEN** `EO_REF`, **WHEN** der Abrechnungsbogen öffnet, **THEN** liegt seine Oberkante bei 231 dp, und `FAKE_KARTE` erhält 231 als Sheet-Oberkante.
 - **AC-7** (`zieh_zu`) **GIVEN** `EO_REF` mit Sheet ab 496 dp, **WHEN** der Griff 94 dp und 95 dp nach unten gezogen und losgelassen wird, **THEN** fährt das Sheet beim ersten Mal in 150 ms zurück und schließt beim zweiten Mal. Ein Sheet ab 271 dp schließt erst ab 96 dp Zug, das Hafenwahl-Sheet (ab 570 dp) schon ab 72 dp Zug.
 
 **Logic: Regeln (automatisiert)**
 
-- **AC-8** (Regel 1) **GIVEN** jede Oberfläche aus Regel 8 mit `FAKE_LS` in `EO_REF`, **WHEN** die Bedienelemente vermessen werden, **THEN** misst jedes mindestens 44 × 44 dp, und jedes Bedienelement liegt ganz unter `daumen_oben` außer Hinweisband, Griff, „‹ Zurück“ und den Reitern des Grundsätze-Blatts. Im Kontor mit 7 Einträgen (offene Schuld) beginnt der Listenbereich bei 555,7 dp, zeigt den ersten Eintrag ganz und scrollt; nach Scrollen bis zum Ende liegt „Spielstand“ ganz unter `daumen_oben`, und kein Eintrag erscheint je darüber.
+- **AC-8** (Regel 1) **GIVEN** jede Oberfläche aus Regel 8 mit `FAKE_LS` in `EO_REF`, **WHEN** die Bedienelemente vermessen werden, **THEN** misst jedes mindestens 44 × 44 dp, und jedes Bedienelement liegt ganz unter `daumen_oben` außer Hinweisband, Griff, „‹ Zurück“ und den Reitern des Grundsätze-Blatts. Im Kontor mit 7 Einträgen (offene Schuld) beginnt der Listenbereich bei 555,7 dp, direkt unter dem Kopf, zeigt den ersten Eintrag ganz und scrollt; nach Scrollen bis zum Ende liegt „Spielstand“ ganz unter `daumen_oben`, und kein Eintrag erscheint je darüber. Dasselbe gilt in `EO_SE` mit Listenbereich ab 451,3 dp.
 - **AC-9** (Regel 2) **GIVEN** `FAKE_LS` mit 3 gemeldeten Brennpunkten, davon 1 mit gesetzter Maßnahme, **WHEN** die Leiste gezeichnet wird, **THEN** steht links „2 Brennpunkte“ als Knochenweiß-Fläche, in der Mitte „Kontor“, rechts „Nah“. Mit 0 offenen steht „Brennpunkte“ als Umriss. Nach einem Tipp auf „Nah“ erhält `FAKE_KARTE` den Ruf Nah, und der Knopf zeigt „Welt“.
 - **AC-10** (Regel 3) **GIVEN** `FAKE_LS` mit einem Brennpunkt, dessen Katalog 4 annehmbare Maßnahmen liefert, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** zeigt es genau 3 Maßnahmen-Felder in Lieferreihenfolge. Kein Screen aus Regel 8 zeigt mehr als 3 Maßnahmen-Felder.
-- **AC-11** (Regel 5) **GIVEN** das Brennpunkt-Sheet von `BM_R` aus der Liste (Ebene 2), **WHEN** „Hafen ansehen“ getippt und dann „‹ Zurück“ getippt wird, **THEN** rückt der Stapel nach: Das Brennpunkt-Sheet ist Ebene 1, das Hafen-Panel Ebene 2, die Brennpunktliste ist geschlossen; „‹ Zurück“ führt zum Brennpunkt-Sheet. **GIVEN** Kontor → Investieren → „Neue Linie“ mit 2 gewählten Häfen, **WHEN** „Abbrechen“ getippt wird, **THEN** zeigt das Investieren-Blatt seine Liste, `FAKE_KARTE` erhält das Ende der Hafenwahl, `FAKE_KERN` kein Kommando; **WHEN** stattdessen „‹ Zurück“, **THEN** ist das Kontor offen. Aus „Direkte Linie planen“ führt „‹ Zurück“ zum Brennpunkt-Sheet. Ein Tipp auf „Kontor“ in der Leiste ist bei offenem Stapel nicht möglich, weil die Leiste verdeckt ist; ein Kartentreffer Hafen ersetzt den Stapel durch das Hafen-Panel auf Ebene 1.
+- **AC-11** (Regel 5) **GIVEN** das Brennpunkt-Sheet von `BM_R` in `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** es aufgebaut wird, **THEN** liegt „Hafen ansehen“ als Listeneintrag direkt über dem ersten Feld, 48 dp hoch, ganz unter `daumen_oben` (554 bis 602, 411 bis 459 und 312 bis 360 dp). **GIVEN** dasselbe Sheet aus der Liste (Ebene 2), **WHEN** „Hafen ansehen“ getippt und dann „‹ Zurück“ getippt wird, **THEN** rückt der Stapel nach: Das Brennpunkt-Sheet ist Ebene 1, das Hafen-Panel Ebene 2, die Brennpunktliste ist geschlossen; „‹ Zurück“ führt zum Brennpunkt-Sheet. **GIVEN** Kontor → Investieren → „Neue Linie“ mit 2 gewählten Häfen, **WHEN** „Abbrechen“ getippt wird, **THEN** zeigt das Investieren-Blatt seine Liste, `FAKE_KARTE` erhält das Ende der Hafenwahl, `FAKE_KERN` kein Kommando; **WHEN** stattdessen „‹ Zurück“, **THEN** ist das Kontor offen. Aus „Direkte Linie planen“ führt „‹ Zurück“ zum Brennpunkt-Sheet. Ein Tipp auf „Kontor“ in der Leiste ist bei offenem Stapel nicht möglich, weil die Leiste verdeckt ist; ein Kartentreffer Hafen ersetzt den Stapel durch das Hafen-Panel auf Ebene 1.
 - **AC-12** (Regel 6) **GIVEN** ein offenes Linien-Panel, **WHEN** `FAKE_KARTE` „leer“ meldet, **THEN** schließt der Stapel, `FAKE_KARTE` erhält das Ende des Linienfilters und die Oberkante 844 (H).
 - **AC-13** (Regel 7) **GIVEN** das Investieren-Blatt mit annehmbarem `kai_kaufen`, **WHEN** der Eintrag getippt wird, **THEN** klappt im selben Sheet ein Bestätigungsstreifen mit Preis, Kasse danach, Nachweis-Hinweis und „nicht rückbaubar“ auf; der Stapel bleibt bei 2 Ebenen. „Abbrechen“ schließt nur den Streifen. Bei `linie_aufloesen` ist der Ausführen-Knopf ein Umriss ohne Zinnober.
 - **AC-14** (Regel 9) **GIVEN** `FAKE_KERN` lehnt `takt_setzen(Süd, 43 200)` mit `takt_unveraendert` ab, **WHEN** das Sheet von `BM_R` öffnet, **THEN** ist das Feld gedimmt und trägt „Dieser Takt gilt schon.“; es erscheint kein Dialog, und die Prognose erhält nur 2 Kandidaten.
@@ -546,10 +562,10 @@ Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelag
 **UI und Visual** (Screenshot je Fall, `production/qa/evidence/`, Web-Build auf dem iPhone 18 Pro; Sign-off `art-director` für den Bogen)
 
 - **AC-35** `eo-ruhe.png` **GIVEN** Ruhe mit 3 offenen Brennpunkten, **WHEN** aufgenommen, **THEN** zeigt die Leiste drei Pillen gleicher Breite, keine Pille überlappt die Safe Area, und kein Kartenelement liegt in der Leiste.
-- **AC-36** `eo-brennpunkt.png` **GIVEN** das Sheet von `BM_R` mit Prognose, **WHEN** aufgenommen, **THEN** liegen alle Bedienelemente unter `daumen_oben` (Linie im Beleg eingezeichnet), die Prognose steht als Wort ohne Zahl, und Zinnober erscheint nur als zitierte Marke.
+- **AC-36** `eo-brennpunkt.png` **GIVEN** das Sheet von `BM_R` mit Prognose, **WHEN** aufgenommen, **THEN** liegen alle Bedienelemente einschließlich „Hafen ansehen“ unter `daumen_oben` (554 dp, Linie im Beleg eingezeichnet), die Prognose steht als Wort ohne Zahl, und Zinnober erscheint nur als zitierte Marke.
 - **AC-37** `eo-bogen.png` **GIVEN** der Abrechnungsbogen nach dem Zeitraffer, **WHEN** aufgenommen, **THEN** ist er Knochenweiß mit Petrol-Text und Petrol-Kopf mit Hausfarben-Kennung, die Karte ist darüber 160 dp als Einsatz sichtbar, und Messing erscheint nur im Einsatz.
 - **AC-38** `eo-hafenwahl.png` **GIVEN** Linie anlegen mit 3 gewählten Häfen und 2 nicht erschlossenen, **WHEN** aufgenommen, **THEN** sind gewählte Häfen mit Ziffer 1 bis 3, nicht erschlossene hohl, und das Sheet ist 240 dp hoch.
-- **AC-39** `eo-querformat.png` und `eo-klein.png` **GIVEN** Querformat beziehungsweise `EO_KLEIN` mit offenem Brennpunkt-Sheet, **WHEN** aufgenommen, **THEN** zeigt das erste nur den Hinweis, das zweite alle 3 Felder und die Knopfzeile ohne Überlappung.
+- **AC-39** `eo-querformat.png` und `eo-klein.png` **GIVEN** Querformat beziehungsweise `EO_KLEIN` mit offenem Brennpunkt-Sheet, **WHEN** aufgenommen, **THEN** zeigt das erste nur den Hinweis, das zweite alle 3 Felder, „Hafen ansehen“ und die Knopfzeile ohne Überlappung.
 
 **Game Feel und Gerät** (iPhone 18 Pro, Safari-Tab und Home-Screen-App)
 
@@ -570,7 +586,7 @@ Mockup: `.playwright-mcp/eo-oq.png`. Beantwortet sind hier Karte Open Question 3
 | OQ-4 | Reichen 3 Maßnahmen je Screen (N = 3) im Spieltest, oder vermissen Spieler Optionen? | `game-designer` | erster MVP-Spieltest (AC-41) |
 | OQ-5 | Erreicht der Daumen das untere Drittel auf großen Geräten mit einer Hand (`daumen_anteil` 1/3)? | `ux-designer` | Gerätetest vor `/create-epics` |
 | OQ-6 | Welche Mindestgrößen haben die Schriftrollen, und folgt die Oberfläche der Textgröße des Systems? | `ux-designer` | `/ux-design` Hauptbildschirm |
-| OQ-7 | Stimmt der Vertrag mit 16 (Ende der Rückkehr startet die Folge; Knopf-Beschriftung; „Logbuch öffnen“)? Er ist vorläufig. | `game-designer` | Freigabe des GDD 16 |
+| OQ-7 | ~~Stimmt der Vertrag mit 16 (Ende der Rückkehr startet die Folge; Knopf-Beschriftung; „Logbuch öffnen“)?~~ Geschlossen 2026-11-19: GDD 16 ist seit 2026-11-18 Approved und bestätigt den Vertrag (dort Open Question 4). | `game-designer` | erledigt |
 | OQ-8 | Wie ruft Einstieg (19) Oberflächen und hebt Leistenknöpfe hervor? Der Vertrag (Ruf ersetzt den Stapel) ist vorläufig. | `game-designer` | `/design-system` für 19 |
 | OQ-9 | Zeigt der getrennte Touch-Fokus von Godot 4.6 (Dual-Focus) Druckzustand und Wahl wie beschrieben? | `ui-programmer` | erster UI-Spike |
 | OQ-10 | Bleibt die Journal-Bestätigung auch unter Last unter `sichern_verzug_ms` (Spike 3 misst nur das Mittel)? | `performance-analyst` | Prüfpunkt A |

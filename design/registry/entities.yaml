@@ -675,11 +675,13 @@ formulas:
       - kf_oben
       - karte_rest
       - sheet_min
+      - daumen_oben
+      - kopf_min
     output_range: [0, 1000]
-    expression: "clamp(H - safe_u - inhalt_h, kf_oben + karte_rest, H - safe_u - sheet_min)"
-    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Referenz 390 × 844: 271 bis 570, Brennpunkt-Sheet 496."
+    expression: "clamp(H - safe_u - inhalt_h, min(kf_oben + karte_rest, daumen_oben - griff_h - kopf_min), H - safe_u - sheet_min); inhalt_h = griff_h + kopf_h + min(felder_h + liste_h + knopf_zone, daumen_h)"
+    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570; Brennpunkt an einer Linie 496, Brennpunkt-Sheet eines Hafens 448, Kontor mit 7 Einträgen 463,7."
     added: 2026-11-18
-    revised: ""
+    revised: 2026-11-19
 constants:
   - name: spielsekunde
     status: active

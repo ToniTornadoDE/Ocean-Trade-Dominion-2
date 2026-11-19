@@ -107,3 +107,23 @@ Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 8de3738dbd60772b4
 Reviewed-Content-Hash: design/gdd/investitionen-und-netzstile.md 5ba7dab0d265ec6c0b1f36439b2778e150f2509e
 Reviewed-Content-Hash: design/gdd/brennpunkte-und-massnahmen.md 29025186e55139a909f2e51066d79a854feca28d
 Reviewed-Content-Hash: design/gdd/schiffe-und-reisen.md 6e9c86b3f96da182c11ab0dcca0934a319e0c344
+
+### Restblocker behoben — 2026-11-19
+
+Autoren-Session, ohne neuen Review-Lauf (Vorgabe: höchstens ein Re-Review je GDD). Mockup: `.playwright-mcp/eo-rest.png`. Nichts committet.
+
+1. **Blocker 1 (Scroll-Modell):** Formel `sheet_oben` definiert jetzt `inhalt_h = griff_h + kopf_h + unten_h` mit `unten_h = min(felder_h + liste_h + knopf_zone, daumen_h)`. Listeneinträge zählen also höchstens bis `daumen_h`, eine lange Liste beginnt bei `daumen_oben`, und der Kopf sitzt direkt darüber. Über `daumen_oben` scrollen nur die Lesezeilen unter der festen Titelzeile mit „‹ Zurück“. Neu ist `kopf_min` (68 dp, data file): Auf sehr kleinen Bildern rückt die Grenze von `sheet_oben` so weit nach oben, dass Titelzeile und eine Lesezeile Platz haben. Das betrifft nur `EO_KLEIN`, dort 232 statt 244 dp. Geändert: Erläuterungen zu `bedien_h` (neuer Absatz „Aufbau jeder Oberfläche“) und `sheet_oben`, Beispiele (Kontor 463,7 dp statt ≈ 366), Edge Case zum Kopf, Edge Case zu Listen, AC-5 (echte Fälle statt 700 dp, dazu `EO_KLEIN`), AC-8 (Kontor zusätzlich auf `EO_SE`, Liste ab 451,3), UI-Requirements-Zeile Einhand. Registry: `sheet_oben` mit neuem Ausdruck, revised 2026-11-19; `validate` meldet 0 Befunde.
+2. **Blocker 2 („Hafen ansehen“):** Gewählt ist die Mindesthöhe des Listenbereichs, aber nur für Oberflächen mit Feldern und Listeneintrag: `daumen_h = max(daumen_anteil · nutzbar, bedien_h + liste_min)`, `liste_min` = `zeile_h`, sonst 0. Gründe:
+   - Die Knopfzeile ist bei `BM_R` voll.
+   - Der Weg nur über den Kartentreffer scheidet aus: Karte Regel 15 setzt voraus, dass das Hafen-Panel aus dem Sheet öffnet.
+   - Global gesetzt hätte die Mindesthöhe das „untere Drittel“ der Approved-GDDs Wirtschaft, Investitionen und Spielstand verschoben.
+
+   „Hafen ansehen“ steht als Listeneintrag direkt über dem ersten Feld (Regel 8, neuer Absatz). Für das Brennpunkt-Sheet eines Hafens ist `daumen_oben` 554, 411 und 312 dp, der Eintrag liegt bei 554–602, 411–459 und 312–360 dp. Für Oberflächen ohne Listeneintrag bleibt `daumen_oben` bei 555,7, 451,3 und 360 dp. Angepasst: Regel 1, Formel `daumen_oben` (Variable, Output Range, Beispiele), AC-3, AC-11 (Lage auf allen drei Fixtures), AC-36, AC-39.
+3. **Mitgenommene Empfehlungen:**
+   - 16 als Approved geführt (Interactions, Dependencies, Cross-References); OQ-7 geschlossen.
+   - Die toten Sätze zur Leiste gestrichen: Regel 5, Zustand Folge, Edge Case Folge.
+   - „4,9“ zu „4,96“ geändert.
+
+   Die übrigen Empfehlungen bleiben offen.
+
+Kein Approved-GDD geändert. Status von 17 bleibt Designed.
