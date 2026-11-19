@@ -24,7 +24,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 **Speicher**
 
-1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung; vorher bietet das Spiel den Export an (Regel 15). Der Abschnitt `messung` wird in den ersten Platz der neuen Welt übernommen (Test-Messung, Edge Cases).
+1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung; vorher bietet das Spiel den Export an (Regel 15). Die Abschnitte `messung` und `einstieg` werden in den ersten Platz der neuen Welt übernommen (Test-Messung, Edge Cases; Einstieg Regel 12).
 2. Spielstand ist der Host-Speicher, den Simulationskern Regel 26 verlangt: zwei Plätze, ein Anhänge-Journal und die kleinen Einträge für Generation, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Im Web-Build liegen sie in einer eigenen IndexedDB-Datenbank, getrennt von Godots `/userfs`; headless und in Tests tritt ein Fake-Speicher mit derselben Schnittstelle an ihre Stelle. Die Datenbank hat drei Stores: `klein` (Generation, `zuletzt_aktiv`, Zielzeit), `journal` und `plaetze`; `journal` und `plaetze` tragen je eine Wächterkopie der beanspruchten Generation. Das Beanspruchen der Generation beim Laden schreibt in einer Transaktion über alle drei Stores den Generationseintrag und beide Kopien; jede andere Transaktion umfasst genau einen Store. IndexedDB reiht Lese-Schreib-Transaktionen nur bei überlappendem Umfang ein (W3C IndexedDB 3.0, §2.7.2), ein Platzschreiben hält so nie einen Journal-Eintrag auf. Der Fake-Speicher kann jedes Schreiben verzögern, scheitern lassen oder nie beantworten und reiht Transaktionen ebenso ein. Wie Plätze, Journal und Generation zusammenwirken, regelt allein Regel 26; dieses GDD wiederholt es nicht.
 3. Spielstand meldet ein Schreiben erst als bestätigt, wenn die Transaktion `oncomplete` meldet, und als gescheitert bei `onerror` oder `onabort`. Jeder Platz wird in einer eigenen Transaktion geschrieben. Jede Transaktion auf `plaetze` oder `journal` liest zuerst die Wächterkopie ihres Stores, jede Transaktion auf `klein` den Generationseintrag im selben Store; ist der gelesene Wert höher als die eigene Generation, bricht Spielstand ab, ohne zu schreiben, und geht nach Gesperrt mit „woanders geöffnet“. Das gilt für Plätze, Journal-Einträge, das Löschen nach Regel 9, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Das Beanspruchen bleibt die einzige Transaktion über mehrere Stores.
 
@@ -32,7 +32,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 4. Ein Platz ist ein Block im kanonischen Binärformat. Er beginnt mit einem Kopf: Kennung `LWSS` (4 Byte), danach Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Länge, Datenprüfsumme und Anzahl der Abschnitte, jedes Feld als int64 in 8 Byte Little Endian. Danach folgen die Abschnitte, aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel (als Text-Wert), Version und Länge (je int64) und dem Inhalt als Wert nach Regel 5.
 5. Systeme liefern ihren Abschnitt als Wertbaum aus fünf Arten. Spielstand kodiert jeden Wert als Typmarke von 1 Byte und Inhalt: 0 Ganzzahl (int64, 8 Byte Little Endian), 1 Text (Länge, dann UTF-8), 2 Bytes (Länge, dann Inhalt), 3 Liste (Anzahl, dann die Werte), 4 Tabelle (Anzahl, dann Paare aus Schlüssel und Wert). Längen und Anzahlen sind int64 in 8 Byte. Eine Tabelle hat entweder nur Ganzzahl- oder nur Text-Schlüssel; Ganzzahlen sortieren aufsteigend mit Vorzeichen, Texte nach UTF-8-Bytes. Gemischte Schlüssel oder ein Fließkommawert lassen das Kodieren scheitern; das gilt als gescheitertes Platzschreiben (Regel 10), und der Host protokolliert System und Schlüssel lokal. Fließkomma gibt es im Zustand nicht (Simulationskern Regel 7). Derselbe Zustand ergibt so auf jedem Gerät einen bytegleichen Block, und kein Wert verliert Bits, auch nicht über 2^53.
-6. Neben den Abschnitten der Systeme enthält ein Platz drei eigene: `log` (Regel 14), `verwaltung` mit den Verwaltungsdaten aus Regel 26 und `messung` für die Test-Messung. `verwaltung` und `messung` gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes. Den Inhalt von `messung` legt das GDD Test-Messung fest. Die Schlüssel `log`, `verwaltung` und `messung` sind reserviert; meldet ein System einen davon an, scheitert der Build.
+6. Neben den Abschnitten der Systeme enthält ein Platz vier eigene: `log` (Regel 14), `verwaltung` mit den Verwaltungsdaten aus Regel 26, `messung` für die Test-Messung und `einstieg` für den Fortschritt des Einstiegs. `verwaltung`, `messung` und `einstieg` gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes. Den Inhalt von `messung` legt das GDD Test-Messung fest, den von `einstieg` das GDD Einstieg (Regel 12). Die Schlüssel `log`, `verwaltung`, `messung` und `einstieg` sind reserviert; meldet ein System einen davon an, scheitert der Build.
 
 **Sichern**
 
@@ -290,7 +290,7 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | KI-Reederei | Abschnitt `ki`, Version 1 (`grundsatz_seit`); fehlt er, setzt die Migration 0 (KI-Reederei Regel 11) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | Approved |
 | Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
-| Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | nicht entworfen |
+| Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | Designed |
 | Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | Approved |
 | Zeitraffer, Rückkehr, Logbuch | Status „nicht gesichert“ zur Anzeige während des Besuchs | nichts | weich | nicht entworfen |
 | Push (Alpha) | offen | offen | weich | nicht entworfen |
@@ -320,6 +320,7 @@ Spielstand besitzt keinen eigenen Bildschirm außer dem Menü Spielstand und den
 | Exportieren | Dialog mit Dateiname `linienwerk-JJJJ-MM-TT.lws` | „Datei sichern / teilen“, „Als Text kopieren“ |
 | Importieren | Datei wählen oder Text einfügen, danach Vergleich (Regel 16) | „Alten zuerst exportieren“, „Ersetzen“, „Abbrechen“ |
 | Messung teilen | Untertitel „Für die Testauswertung“; nur sichtbar, wenn `messung_aktiv` true ist (Test-Messung Regel 12) | öffnet das Sheet „Messung teilen“ |
+| In die App umziehen | nur im Browser-Tab sichtbar; öffnet die Installationsanleitung von Einstieg | „Exportieren“, „Schließen“ |
 | Neue Welt | Hinweis, dass die Welt ersetzt wird; Angebot zum Export | Bestätigung, Umriss-Button |
 
 **Meldungen**
@@ -354,7 +355,8 @@ Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_liv
 | Regeln 2, 3, 10; Edge Cases | W3C IndexedDB 3.0, §2.7.1 und §2.7.2 (zitiert im Review-Log `design/gdd/reviews/spielstand-review-log.md`) | Zurückrollen bei Abbruch, Einreihung bei überlappendem Umfang | extern; Einhaltung durch WebKit NOT SOURCEABLE |
 | Regeln 2, 7, 18; Edge Cases | `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md` | IndexedDB direkt, 2,44 ms, Signale beim Verlassen, getrennte Speicher, `persist()` | vorhanden |
 | Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | geregelt, Approved |
-| Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | offen, nicht entworfen |
+| Regel 6, Abschnitt `einstieg` | Einstieg | Inhalt des Abschnitts | geregelt, Designed |
+| Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | geregelt in Einstieg Regel 2 und UI Requirements, Designed |
 | UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand: Kontor → Spielstand und Tipp auf das Hinweisband (Entscheidungs-Oberfläche Regeln 8 und 21) | Designed, beantwortet |
 
 
@@ -394,7 +396,7 @@ Schwellen wie `platz_takt_s` liest jeder Test aus der Datendatei.
 - **AC-10** (Logic) **GIVEN** ein Schreiben, das bei `t_start_ms` 0 beginnt, **WHEN** 4999 beziehungsweise 5000 ms sichtbare Zeit vergehen, **THEN** ist `platz_frist_abgelaufen` falsch beziehungsweise wahr; weitere 60 000 ms bei verstecktem Tab ändern den Wert nicht.
 - **AC-11** (Logic) **GIVEN** Blöcke mit n = 0, 1, 2, 3, 4 und 1000 Byte, **WHEN** sie als Base64 kodiert werden, **THEN** ist die Länge 0, 4, 4, 4, 8 beziehungsweise 1336 Zeichen, gleich `export_text_laenge`; die Ausgabe enthält keine Zeilenumbrüche, und n = 1000 endet auf „=“.
 - **AC-12** (Logic) **GIVEN** Plätze mit den Sicherungsnummern (7, 8) beziehungsweise (ungültig, 5), **WHEN** gesichert wird, **THEN** geht das Schreiben auf den Platz mit Nummer 7 und trägt Nummer 9, beziehungsweise auf den ungültigen Platz und trägt Nummer 6 (Regel 8).
-- **AC-13** (Logic) **GIVEN** ein Stub-System, das den Schlüssel `log`, `verwaltung` beziehungsweise `messung` anmeldet, **WHEN** der Build die Systeme prüft, **THEN** scheitert er mit Nennung des Schlüssels (Regel 6).
+- **AC-13** (Logic) **GIVEN** ein Stub-System, das den Schlüssel `log`, `verwaltung`, `messung` beziehungsweise `einstieg` anmeldet, **WHEN** der Build die Systeme prüft, **THEN** scheitert er mit Nennung des Schlüssels (Regel 6).
 
 ### Integration: `tests/integration/spielstand/` (FS, U, V, Stub-Systeme; deterministisch)
 

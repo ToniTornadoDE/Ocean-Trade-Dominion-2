@@ -24,7 +24,7 @@ Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neue
 
 1. Reederei-Identität gilt nur für Besitzer 1, den Spieler. Name und Flagge der KI-Reederei regelt deren GDD (`ki_name`).
 2. Neu angelegt wird eine Welt nur über das Gründungsblatt; ein Import bringt eine fertige Welt ohne Blatt (Spielstand Regel 16). Den Platz im Ablauf legt Einstieg fest. Das Blatt öffnet in drei Fällen:
-   - Spielstand meldet „leer“ (erster Start): Das Blatt folgt direkt, ohne Abbrechen.
+   - Spielstand meldet „leer“ (erster Start): Das Blatt folgt direkt, ohne Abbrechen. Unter „Reederei gründen“ steht der Link „Spielstand importieren“ (Einstieg, Edge Case Umzug).
    - Der Spieler wählt bei einer gültigen Welt „neue Welt“: Das Blatt folgt sofort, noch vor jeder Bestätigung.
    - Spielstand steht in „Laden gescheitert“ (beide Plätze ungültig, „Bitte aktualisieren“ oder Migration gescheitert): Einstieg zeigt zuerst die Meldung von Spielstand mit Export. Erst wenn der Spieler dort „neue Welt“ wählt, öffnet das Blatt.
 
@@ -179,7 +179,7 @@ The `name_gueltig` formula is defined as:
 | KI-Reederei | weich | `heimatregion` von Besitzer 1 (Regel 2, AC-42) | Approved, Nachzug: vorläufig → endgültig; leere Heimatregion |
 | Entscheidungs-Oberfläche | weich | `name`, Hausfarben-Kennung im Bogenkopf | In Design (Notiz an die Session) |
 | Zeitraffer, Rückkehr, Logbuch | weich | `name` | In Design (Notiz an die Session) |
-| Einstieg | hart | öffnet das Gründungsblatt im Ablauf, empfängt die Gründungsparameter | nicht entworfen |
+| Einstieg | hart | öffnet das Gründungsblatt im Ablauf, empfängt die Gründungsparameter | Designed |
 | Flagge (23), Plakate (24), Monetarisierung (28) | hart | Erweiterungspunkt: weitere Felder im Abschnitt `identitaet` ab Version 2 | Alpha |
 
 **Systemindex Zeile 18:** „Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei“.
@@ -222,7 +222,7 @@ The `name_gueltig` formula is defined as:
 | Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg, Zustand Schreiben gescheitert, danach nur Neuladen; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig: 18 verlangt nach dem Fehler keine Aktion außer „Verstanden“ und Neuladen |
 | Regel 6 | `design/gdd/weltdaten.md` | Interactions, Cross-References („offen“) | liest Hafen und Region; Status wird „vorhanden“ | Nachzug offen |
 | Regel 5, Visual | `design/art/art-bible.md` | Hausfarben-Palette; Abschnitt 2, Einstieg | Schlüssel für die sieben Werte; das Blatt fragt ab, obwohl die Art Bible zum Einstieg „nichts wird abgefragt“ sagt (Entscheidung des Nutzers, 2026-11-17) | Nachzug: Satz um „außer der Gründung“ ergänzen |
-| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“; nach einem gescheiterten Schreiben kein Blatt bis zum Neuladen | nicht entworfen |
+| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“; nach einem gescheiterten Schreiben kein Blatt bis zum Neuladen | Designed |
 | Interactions | Entscheidungs-Oberfläche (17) | Bogenkopf | Name und Kennung 4 × 22 dp | In Design |
 | Interactions | Zeitraffer, Rückkehr, Logbuch (16) | Logbuch | Name | In Design |
 | Overview | `design/gdd/game-concept.md` | Säule 5, MVP-Punkt Identität | Farbe, Name, Heimathafen; Flagge nach dem MVP | vorhanden |

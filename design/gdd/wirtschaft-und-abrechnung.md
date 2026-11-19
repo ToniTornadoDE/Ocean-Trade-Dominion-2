@@ -338,7 +338,7 @@ The periode_nr formula is defined as:
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
 | Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode | nicht entworfen |
 | Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | nicht entworfen |
-| Einstieg | weich | Startkapital und Startflotte (1 Küstenfrachter, Annahme der Formulas) | nicht entworfen |
+| Einstieg | weich | Startkapital und Startflotte (1 Küstenfrachter, Annahme der Formulas) | Designed |
 
 Liniennetz und Takt ist keine Abhängigkeit: Linien kosten im MVP nichts, und `fracht_abgeliefert` nennt keine Linie.
 

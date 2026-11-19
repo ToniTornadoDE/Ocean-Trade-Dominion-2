@@ -585,7 +585,7 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | ---- | ---- | ---- | ---- |
 | OQ-1 | Hält die Platzwahl aller Häfen ihr Budget von 16 ms je Snapshot? Der Wert ist geschätzt, nicht gemessen. | `performance-analyst` | Messung am Referenzgerät vor `/create-epics` |
 | OQ-2 | Erkennt ein Spieler in drei Sekunden, wo es klemmt („Drei-Sekunden-Blick“)? | `game-designer` | erster MVP-Spieltest |
-| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). | `game-designer` | `/design-system` für 16 und 19 |
+| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). Für 19 beantwortet (Einstieg, Interactions, 2026-11-19: Ruf mit oder ohne Element, Rechteck, Ende des Rufs; Ring als offener Bogen). | `game-designer` | `/design-system` für 16 und 19 |
 | OQ-4 | Wie werden Browser-Zoom und Doppeltipp-Zoom im Web-Export technisch gesperrt? | `technical-director` (ADR) | vor `/create-epics` |
 | OQ-5 | Wie viel Akku kostet die Heckwelle mit `welle_fps` 10 (AC-36)? Über dem 1,5-fachen entscheidet der Nutzer über `welle_fps`. | `performance-analyst` | Prüfpunkt A |
 | OQ-6 | Wirken 1,5-dp-Ringe in Godot 4.7 ohne Antialiasing-Saum zu dünn? | `technical-artist` | Gerätetest vor `/create-epics` |

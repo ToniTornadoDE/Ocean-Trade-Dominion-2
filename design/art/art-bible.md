@@ -135,7 +135,7 @@ Offen: Der Rand der Abdeckung darf keine sichtbare Kreisform in die Landfläche 
 
 ### Einstieg (Onboarding)
 
-- **Gefühlsziel:** Geführtes erstes Sehen, wie mit einem Lotsen an Bord. Einer zeigt, nichts wird abgefragt.
+- **Gefühlsziel:** Geführtes erstes Sehen, wie mit einem Lotsen an Bord. Einer zeigt, nichts wird abgefragt außer der Gründung (Reederei-Identität, Entscheidung des Nutzers vom 2026-11-17).
 - **Fläche:** Karte abgedeckt wie beim Brennpunkt, aber neutral und mit höherer Abdeckung. Die Textkarte ist Knochenweiß.
 - **Adjektive:** geleitet, geduldig, übersichtlich.
 - **Energie:** niedrig, schrittweise.

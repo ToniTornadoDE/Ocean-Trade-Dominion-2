@@ -286,7 +286,7 @@ Keine eigene Formel, nur Festlegungen:
 | Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | Designed |
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
 | KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Designed (`design/gdd/ki-reederei.md`) |
-| Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
+| Einstieg | hart für Teil 2 | Liste, „bearbeitet“, annehmbare Maßnahme; erster Brennpunkt mit Prognose im Onboarding | Designed |
 
 **Antworten auf offene Fragen anderer GDDs** (Entscheidungen des Nutzers, 2026-11-13)
 

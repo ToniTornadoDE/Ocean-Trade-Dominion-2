@@ -356,7 +356,7 @@ The ablage_groesse formula is defined as:
 | Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Designed |
 | Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | Designed |
 | Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | Approved |
-| Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | nicht entworfen |
+| Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | Designed |
 
 Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen sowie Engpass und Grundsätze laufen im Fork nur mit. Eine eigene Schnittstelle zur Prognose haben sie nicht. Die KI-Reederei rechnet im Fork ihre Züge neu, unabhängig vom `prognose_seed` (KI-Reederei Regel 9, AC-34).
 

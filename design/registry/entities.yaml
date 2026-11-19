@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-18"
+last_updated: "2026-11-19"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -713,6 +713,7 @@ constants:
       - design/gdd/nachweis.md
       - design/gdd/prognose.md
       - design/gdd/test-messung.md
+      - design/gdd/einstieg.md
     value: 3
     unit: Eingriffe je Fenster (vorläufig, Spike)
     added: 2026-11-08
@@ -878,6 +879,7 @@ constants:
     referenced_by:
       - design/gdd/fracht-und-nachfrage.md
       - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/einstieg.md
     value: 120
     unit: TEU je Frachtpunkt (Stellschraube der Karte, gleich kapazitaet des kuestenfrachter)
     added: 2026-11-11
@@ -982,6 +984,7 @@ constants:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/investitionen-und-netzstile.md
       - design/gdd/ki-reederei.md
+      - design/gdd/einstieg.md
     value: 10000000
     unit: Geld-Rohzahl je Konto im Startzustand (Einstieg liest es)
     added: 2026-11-13
@@ -1409,7 +1412,28 @@ constants:
       - design/gdd/wirtschaft-und-abrechnung.md
       - design/gdd/investitionen-und-netzstile.md
       - design/gdd/spielstand.md
+      - design/gdd/einstieg.md
     value: 0.3333
     unit: Anteil der nutzbaren Bildhöhe für Bedienelemente („unteres Drittel“; data file, 0,30 bis 0,45)
     added: 2026-11-18
+    revised: ""
+  - name: einstieg_abdeckung
+    status: active
+    source: design/gdd/einstieg.md
+    referenced_by:
+      - design/gdd/einstieg.md
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 82
+    unit: Prozent Deckkraft der neutralen Abdeckung im Zustand Einstieg (über Fokus 70 %; Art Bible „höher“)
+    added: 2026-11-19
+    revised: ""
+  - name: fuehrungsring_luecke
+    status: active
+    source: design/gdd/einstieg.md
+    referenced_by:
+      - design/gdd/einstieg.md
+      - design/gdd/karte-und-netzdarstellung.md
+    value: 60
+    unit: Grad Lücke oben rechts im offenen Führungsring (Knochenweiß, 2 dp, 6 dp Abstand; Karte Ebene 14)
+    added: 2026-11-19
     revised: ""

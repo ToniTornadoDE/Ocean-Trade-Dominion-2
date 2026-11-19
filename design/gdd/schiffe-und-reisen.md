@@ -271,6 +271,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Brennpunkte und Maßnahmen | hart | gibt `schiffszahl_setzen`, liest Lesesicht | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | hart | Lesesicht | vorhanden |
+| Einstieg | weich | Rumpf des Startschiffs als gezeigtes Element (über die Karte) | Designed |
 
 **Gegenseitige Abhängigkeiten:** Fracht und Nachfrage und Engpass und Grundsätze sind wechselseitig mit diesem GDD verbunden. Die Auflösung folgt dem Systemindex: Dieses GDD definiert die Schnittstelle, das andere füllt den Inhalt.
 

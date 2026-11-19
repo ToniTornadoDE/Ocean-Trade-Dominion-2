@@ -273,7 +273,7 @@ The `zeile_halten` rule is defined as:
 | Brennpunkte und Maßnahmen | weich | Sperre der Planung im Lauf (Regel 8); die Anzahl liest seit dem Abgleich die Entscheidungs-Oberfläche | Approved |
 | Test-Messung | indirekt | keine Zähler, Quoten, Prozentzeichen oder Serien auf diesen Screens (Test-Messung AC-23) | Approved |
 
-**Abhängig von diesem System:** Chronik (22, Alpha, weich) liest das Logbuch. Test-Messung prüft die Screens dieses Systems (AC-23).
+**Abhängig von diesem System:** Chronik (22, Alpha, weich) liest das Logbuch. Einstieg (19, weich) wartet Lauf und Rückkehr-Ansicht ab, bevor ein Schritt beginnt. Test-Messung prüft die Screens dieses Systems (AC-23).
 
 **Gegenrichtung.** Simulationskern, Karte und Netzdarstellung, Nachweis, Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei und Spielstand nennen dieses System bereits. Brennpunkte und Maßnahmen sowie Test-Messung nennen es nur indirekt; bei deren nächstem Nachzug gehört es in ihre Dependencies. Die Entscheidungs-Oberfläche trägt es in ihrem eigenen GDD ein.
 

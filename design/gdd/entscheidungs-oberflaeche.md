@@ -57,7 +57,7 @@ Für den Spieler heißt das: Jeder Eingriff, vom Takt bis zum Kredit, liegt im u
 | Linien-Panel | 1 aus der Karte, 2 aus Hafen- oder Schiffs-Panel | Treffer eigene Linie (auch über einen Rumpf); Linien je Hafen; „Zur Linie“ | Liniennetz und Takt (Takt, Ist-Abstand, Lage), Schiffe und Reisen (Schiffszahl, Vorschau, „Schiffe dieser Linie“), Fracht und Nachfrage (wartend je Richtung), Engpass und Grundsätze (wartende Schiffe) | Linienfilter | `takt_setzen`, `schiffszahl_setzen`; `linie_aufloesen` im Bestätigungsstreifen |
 | Schiffs-Panel | 2 | „Schiffe dieser Linie“; Schiffsliste im Hafen-Panel | Schiffe und Reisen | keiner | keine; „Zur Linie“ |
 | Fremde Linie | 1 | Treffer fremde Linie | KI-Reederei (Infokarte, keine Knöpfe) | keiner | keine |
-| Kontor | 1 | Leiste | Wirtschaft und Abrechnung (Kasse, nächster Stichtag, Dispo-Band) | keiner | keine; Einträge: Abrechnung, Logbuch (öffnet das Blatt von 16 mit Filter „Alle“ und ersetzt den Stapel), Investieren, Grundsätze der Reederei, Kredit, Tilgen (nur bei offener Schuld), Spielstand |
+| Kontor | 1 | Leiste | Wirtschaft und Abrechnung (Kasse, nächster Stichtag, Dispo-Band) | keiner | keine; Einträge: Abrechnung, Logbuch (öffnet das Blatt von 16 mit Filter „Alle“ und ersetzt den Stapel), Investieren, Grundsätze der Reederei, Kredit, Tilgen (nur bei offener Schuld), Einstieg wiederholen (Einstieg Regel 13), Spielstand |
 | Abrechnungsbogen | 1 nach dem Zeitraffer, 2 aus Kontor | Regel 18; Kontor | Wirtschaft und Abrechnung | keiner | keine; „Investieren“, „Kredit“, „Weiter“ (nur in der Folge nach dem Zeitraffer) |
 | Kredit-Sheet, Tilgen-Sheet | 2 | Kontor; Abrechnungsbogen | Wirtschaft und Abrechnung (vier Stufen-Chips, keine Tastatur) | keiner | `kredit_aufnehmen`, `kredit_tilgen` |
 | Grundsätze-Blatt | 2 | Kontor; „Kurz laden einstellen“ (öffnet Reiter Bei Stau) | Engpass und Grundsätze (drei Reiter); Prognose | keiner | `grundsatz_setzen` |
@@ -147,7 +147,7 @@ Lauf und Querformat schließen jede Eingabe an 17 aus. Senden und Gesperrt liege
 | Ereignisse (14) | liest (weich) | Ereigniszeile im Hafen-Panel | Ereignisse |
 | KI-Reederei (13) | liest (weich) | Infokarte fremde Linie | KI-Reederei |
 | Zeitraffer, Rückkehr, Logbuch (16) | erhält und ruft | Ende von Lauf und Rückkehr-Ansicht (Knopf oder Wischen) startet die Folge; 17 blendet sich in Lauf und Rückkehr aus; 17 ruft „Logbuch öffnen“ aus dem Kontor | 16 (Approved 2026-11-18) |
-| Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und Knöpfe der Leiste hervorheben; Führungsringe zeichnet die Karte | 19 (vorläufig bis dessen GDD) |
+| Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und über den Ruf „Hervorheben“ Leiste, Hinweisband und Sheet-Zeilen hervorheben; Führungsringe zeichnet die Karte | 19 (Einstieg, Interactions) |
 
 ## Formulas
 
@@ -330,7 +330,7 @@ Unter der Schwelle fährt das Sheet beim Loslassen in 150 ms zurück. Es gibt ke
 - **If der Spieler in der Folge auf die Karte tippt**: Die Folge endet; der Treffer wirkt wie in Ruhe.
 - **If das Gerät während Senden in das Querformat dreht**: Die Antwort wird verarbeitet; der Spieler sieht sie, wenn das Gerät wieder hoch steht.
 - **If ein Hinweisband und ein Sheet zugleich offen sind**: Das Band bleibt sichtbar; es liegt über `kf_oben`, das Sheet beginnt frühestens bei `kf_oben + karte_rest`.
-- **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (vorläufig bis zum GDD Einstieg).
+- **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (Einstieg Regel 5).
 - **If die Lesesicht eines Fachsystems für eine Oberfläche fehlt oder ungültig ist**: Die betroffene Zeile entfällt; Felder, die von ihr abhängen, sind gesperrt mit „Das geht gerade nicht.“ (eigener Sprachschlüssel `eo_nicht_verfuegbar`). Die übrigen Zeilen bleiben.
 
 ## Dependencies
@@ -587,6 +587,6 @@ Mockup: `.playwright-mcp/eo-oq.png`. Beantwortet sind hier Karte Open Question 3
 | OQ-5 | Erreicht der Daumen das untere Drittel auf großen Geräten mit einer Hand (`daumen_anteil` 1/3)? | `ux-designer` | Gerätetest vor `/create-epics` |
 | OQ-6 | Welche Mindestgrößen haben die Schriftrollen, und folgt die Oberfläche der Textgröße des Systems? | `ux-designer` | `/ux-design` Hauptbildschirm |
 | OQ-7 | ~~Stimmt der Vertrag mit 16 (Ende der Rückkehr startet die Folge; Knopf-Beschriftung; „Logbuch öffnen“)?~~ Geschlossen 2026-11-19: GDD 16 ist seit 2026-11-18 Approved und bestätigt den Vertrag (dort Open Question 4). | `game-designer` | erledigt |
-| OQ-8 | Wie ruft Einstieg (19) Oberflächen und hebt Leistenknöpfe hervor? Der Vertrag (Ruf ersetzt den Stapel) ist vorläufig. | `game-designer` | `/design-system` für 19 |
+| OQ-8 | Wie ruft Einstieg (19) Oberflächen und hebt Leistenknöpfe hervor? Beantwortet (Einstieg, Interactions, 2026-11-19): Ruf ersetzt den Stapel, Ruf „Hervorheben“, Kontor-Eintrag „Einstieg wiederholen“. | `game-designer` | `/design-system` für 19 |
 | OQ-9 | Zeigt der getrennte Touch-Fokus von Godot 4.6 (Dual-Focus) Druckzustand und Wahl wie beschrieben? | `ui-programmer` | erster UI-Spike |
 | OQ-10 | Bleibt die Journal-Bestätigung auch unter Last unter `sichern_verzug_ms` (Spike 3 misst nur das Mittel)? | `performance-analyst` | Prüfpunkt A |

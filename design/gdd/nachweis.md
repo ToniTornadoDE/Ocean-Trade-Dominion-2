@@ -293,6 +293,7 @@ The wert_gueltig formula is defined as:
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | nicht entworfen |
 | Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | Approved |
 | Chronik (22, Alpha) | weich | gehaltene Nachweise | nicht entworfen |
+| Einstieg (19) | weich | Zustand „Einstieg offen“ hält die Folge an; Teil 2 wartet auf Gesehen | Designed |
 
 **Nachzüge:** Systemindex Zeile 11 in Phase 5 dieser Session. Weltdaten (Nachweis als Abhängigen), Wirtschaft und Abrechnung (Open Question erledigt) und der Zähler `wartezeit_kai_s` stehen unter Open Questions, weil sie Approved-GDDs ändern.
 
