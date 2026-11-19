@@ -100,3 +100,29 @@ Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 8abee053e91ccf01f
 Reviewed-Content-Hash: design/gdd/reederei-identitaet.md 9f3374bc3ccace4978dfed38409eef7cd00d4024
 Reviewed-Content-Hash: design/gdd/systems-index.md cc16d8dd6768ca54816335a16e65f3e3e9ebfbaa
 Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1fa41dc8e63
+
+## Behebung der Blocker — 2026-11-19 (Autoren-Session)
+
+- **Blocker 1, behoben.** AC-7 nennt jetzt die Kasse 100 000. In Regel 7, Spalte „Quelle der Werte“, steht der Anzeigebetrag `rund_div(roh, 100)` nach Wirtschaft. Das Währungszeichen bleibt offen.
+- **Blocker 2, behoben, nur in GDD 19.**
+  - Regel 9 hat zwei neue Bedingungen: „Einstieg in Bereit (nicht in Teil 1)“ und „kein Nachweis in Bereit“.
+  - Es gibt jetzt vier Prüfzeitpunkte: Eintritt in Ruhe, Änderung der Liste, Ende von Teil 1 und Nachweis → Gesehen.
+  - Die States-Zeile „Bereit“ ist angeglichen.
+  - Interactions: Einstieg liest den Zustand des Nachweises.
+  - Dependencies: Nachweis steht in beiden Richtungen als „weich“.
+  - AC-9 ist erweitert, ebenso die Edge Cases zur Gleichzeitigkeit.
+  - Nachweis selbst ist unverändert.
+- **Blocker 4, behoben.**
+  - Regel 2 enthält jetzt die geschlossene Liste L1 bis L10: gültig, leer in App und Tab, 4 Gründe, 2 Uhr-Fälle und „Speichern nicht möglich“ → „Ohne Speicher“.
+  - „Neue Welt“ gibt es nur bei L4 bis L6.
+  - Regel 1, Overview, die States-Zeile „Laden“ und AC-2 sind auf die Liste gesetzt.
+- **Blocker 3, teilweise.**
+  - In GDD 19 gelöst: Einstieg ruft vor dem ersten Schritt eines Teils „Welt“, wenn die Karte in der Nahsicht steht (Regel 5). Die Karte hat keinen „Nah“-Ruf mit Element; „Nah“ zentriert nur auf den zuletzt angetippten Hafen.
+  - T2-1 ohne Rechteck: Die Textkarte steht ohne Ring, und das Sheet öffnet trotzdem (Regel 10).
+  - Offen: Für Rumpf und Frachtpunkte liefert die Karte keine Rechtecke. Dafür ist Nachzug N9 an der Karte vorgeschlagen, aber nicht geschrieben, weil die Karte Approved ist.
+  - Der Wortlaut steht in der Notiz `einstieg-karte-n9-vorschlag-2026-11-19.md` im Notizordner der Session-Gruppe.
+  - Bei Ablehnung entfallen die Schritte 3 und 4 (Regel 7, OQ-7).
+- **Empfehlungen übernommen:** 1 (Statusspalten, 17 auf Approved), 2 (kein Screenreader im MVP), 4 (Übergang Bereit → Gründung; „Gesperrt“ heißt jetzt „Ohne Speicher“), 6 (AC-17 mit WHEN), 7 (Teil-1-Dauer ist Richtwert), 8 (AC-3 gilt nach der ADR zu OQ-1).
+- **Als Open Questions geführt:** Empfehlung 11 als OQ-8, Empfehlung 10 als OQ-9.
+- **Offen:** Empfehlungen 3, 5 und 9.
+- Mockup: `.playwright-mcp/ei-review-fix.png`. Nichts committet.
