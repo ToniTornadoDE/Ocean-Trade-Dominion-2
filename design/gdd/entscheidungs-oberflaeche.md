@@ -1,6 +1,6 @@
 # Entscheidungs-Oberfläche
 
-> **Status**: Designed
+> **Status**: Approved (Re-Review vom 2026-11-19, Rest-Blocker danach behoben, vom Nutzer am 2026-11-19 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
 > **Last Updated**: 2026-11-19
 > **Last Verified**: 2026-11-17
