@@ -2,7 +2,7 @@
 
 > **Status**: Designed (nicht reviewt)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-19
+> **Last Updated**: 2026-11-20
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -72,12 +72,14 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 
    Der letzte Schritt (5 in der App, 6 im Tab) trägt „Los geht’s“. Wartet am Heimathafen noch keine Fracht, zeigt Schritt 4 den Platz der Frachtpunkte mit dem Text „Hier sammelt sich wartende Fracht. Jeder Punkt steht für {teu_je_punkt} TEU.“
 
-   Für die Schritte 3 und 4 liefert die Karte Rechtecke für den Rumpf des Startschiffs und für die Frachtpunkte des Heimathafens, bei leerem Platz für den Platz der Frachtpunkte; im Zustand „Einstieg“ bleibt genau dieses Element frei (Karte, Pflichten und Zustände; Nachzug N9, Entscheidung des Nutzers 2026-11-19).
+   Für die Schritte 3 und 4 liefert die Karte Rechtecke für den Rumpf des Startschiffs und für die Frachtpunkte des Heimathafens, bei leerem Platz für den Platz der Frachtpunkte; im Zustand „Einstieg“ bleibt genau dieses Element frei (Karte, Pflichten und Zustände; Nachzug N9, Entscheidung des Nutzers 2026-11-20).
 8. **Ende von Teil 1.** „Los geht’s“ oder „Überspringen“ setzt `teil1_fertig` auf true und beendet den Ruf an Karte und 17 (Abdeckung blendet in 200 ms aus, Karte, Zustände). Danach ist 17 in Ruhe.
 
 **Teil 2**
 
-9. **Beginn.** Teil 2 beginnt, sobald alle Bedingungen gelten: `teil1_fertig` true, `teil2_fertig` false, 17 in Ruhe (kein Sheet, keine Folge, kein Lauf und keine Rückkehr-Ansicht von 16), Einstieg in Bereit (also nicht in Teil 1), kein Nachweis in Bereit (Nachweis, Zustände; dessen Folge läuft zuerst), der Kern in Live, und die Lesesicht von Brennpunkte und Maßnahmen meldet mindestens einen nicht bearbeiteten Brennpunkt mit mindestens einer annehmbaren Maßnahme (Brennpunkte und Maßnahmen Regeln 3 und 11). Einstieg prüft das zu vier Zeitpunkten: bei jedem Eintritt in Ruhe, bei jeder Änderung der Brennpunktliste in Ruhe, am Ende von Teil 1 (Regel 8, auch nach „Einstieg wiederholen“) und wenn ein Nachweis nach Gesehen wechselt (Review 2026-11-19, Blocker 2). Gezeigt wird der erste solche Brennpunkt in der Reihenfolge der Liste (Brennpunkte und Maßnahmen Regel 7).
+9. **Beginn.** Teil 2 beginnt, sobald alle Bedingungen gelten: `teil1_fertig` true, `teil2_fertig` false, 17 in Ruhe (kein Sheet, keine Folge, kein Lauf und keine Rückkehr-Ansicht von 16), Einstieg in Bereit (also nicht in Teil 1), kein Nachweis in Bereit (Nachweis, Zustände; dessen Folge läuft zuerst), kein Nachweis im Schließen, der Kern in Live, und die Lesesicht von Brennpunkte und Maßnahmen meldet mindestens einen nicht bearbeiteten Brennpunkt mit mindestens einer annehmbaren Maßnahme (Brennpunkte und Maßnahmen Regeln 3 und 11). Einstieg prüft das zu vier Zeitpunkten: bei jedem Eintritt in Ruhe, bei jeder Änderung der Brennpunktliste in Ruhe, am Ende von Teil 1 (Regel 8, auch nach „Einstieg wiederholen“) und wenn das Schließen eines Nachweises beendet ist (Review 2026-11-19, Blocker 2). Gezeigt wird der erste solche Brennpunkt in der Reihenfolge der Liste (Brennpunkte und Maßnahmen Regel 7).
+
+   **Schließen abwarten.** Nachweis wechselt schon im Auslöser nach Gesehen (Nachweis, Visual/Audio, Folge Schritt 0); danach laufen noch Halten, Schließen und Kerbe auf der Karte. Ein Nachweis gilt deshalb ab dem Wechsel nach Gesehen für `einstieg_nachweis_warten_ms` als „im Schließen“. Der Wert ist die Obergrenze aus Nachweis: Halten 400 ms plus höchstens 1 600 ms ab Schritt 2 für zwei Fenster, also 2 000 ms. Bei reduzierter Bewegung zeigt Nachweis nur das Schlussbild, und die Wartezeit ist 0 ms (Nachweis, Visual/Audio). Einstieg liest beide Dauern als Datenwerte aus der Regeldatei von Nachweis und rechnet die Summe; ändert Nachweis sie, folgt die Wartezeit. Dasselbe gilt am Prüfzeitpunkt „Ende von Teil 1“ und für den Beginn von Teil 1 (Edge Cases): Steht dann ein Nachweis in Bereit oder im Schließen, beginnt kein Teil, bevor das Schließen beendet ist (Re-Review 2026-11-20, Restblocker, Option b).
 10. **Schritte von Teil 2.**
 
 | Nr | Element | Wer zeigt | Text (vorläufig) |
@@ -134,7 +136,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 - **If die App zum ersten Mal startet und der Spieler seinen Stand aus dem Tab mitbringen will** (Speicher leer, Tab und App getrennt): Das Gründungsblatt trägt bei leerem Speicher, in App und Tab, unter „Reederei gründen“ den Link „Spielstand importieren“. Er öffnet den Import-Dialog von Spielstand (Regel 16); gelingt der Import, lädt das Spiel neu, und die Verteilung zeigt die Karte (Entscheidung des Nutzers, 2026-11-19; Nachzug Reederei-Identität Regel 2). Bricht der Spieler den Import ab, steht wieder das Blatt.
 - **If Safari den Speicher des Tabs gelöscht hat**: Spielstand meldet „leer“ (Spielstand, Edge Cases), und Einstieg zeigt wieder die Installationsanleitung. Einen Hinweis auf den Verlust gibt es nicht, weil sich die Löschung nicht von einem ersten Start unterscheiden lässt.
 - **If IndexedDB fehlt** (privates Fenster, blockierter Speicher): Spielstand meldet „Speichern nicht möglich“ (Regel 2, L10); Einstieg zeigt den Dialog und danach den Ladebildschirm mit Band, wie nach einem Schreibfehler (Regel 4). Ein Gründungsblatt öffnet nicht, weil keine Welt angelegt werden kann.
-- **If ein gültiger Stand mit `teil1_fertig` false lädt** (Teil 1 abgebrochen, bevor ein Platz geschrieben war, oder Stand ohne Abschnitt `einstieg`): Teil 1 beginnt beim ersten Eintritt in Ruhe, nach Lauf und Folge. Ohne diese Regel bliebe Teil 2 für immer gesperrt (Regel 2).
+- **If ein gültiger Stand mit `teil1_fertig` false lädt** (Teil 1 abgebrochen, bevor ein Platz geschrieben war, oder Stand ohne Abschnitt `einstieg`): Teil 1 beginnt beim ersten Eintritt in Ruhe, nach Lauf, Folge und dem Schließen eines Nachweises (Regel 9, „Schließen abwarten“). Ohne diese Regel bliebe Teil 2 für immer gesperrt (Regel 2).
 
 **Unterbrechungen**
 
@@ -155,7 +157,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 
 **Gleichzeitigkeit**
 
-- **If die Bedingung von Teil 2 gilt, während ein Nachweis in Bereit auf die freie Karte wartet**: Erst läuft die Folge des Nachweises (Nachweis, Zustände), danach beginnt Teil 2, sobald der Nachweis nach Gesehen wechselt (Regel 9). So sieht der Spieler kein Ergebnis, das hinter einer Abdeckung wartet.
+- **If die Bedingung von Teil 2 gilt, während ein Nachweis in Bereit auf die freie Karte wartet**: Erst läuft die Folge des Nachweises (Nachweis, Zustände), danach beginnt Teil 2, sobald das Schließen beendet ist, also `einstieg_nachweis_warten_ms` nach dem Wechsel nach Gesehen (Regel 9). So sieht der Spieler kein Ergebnis, das hinter einer Abdeckung wartet.
 - **If während Teil 1 ein Brennpunkt entsteht**: Teil 1 läuft zu Ende; Teil 2 beginnt am Ende von Teil 1, ohne auf eine weitere Änderung der Liste zu warten (Regel 9).
 - **If „Einstieg wiederholen“ gewählt wird und kein passender Brennpunkt besteht**: Nur Teil 1 läuft; danach Ruhe.
 - **If eine neue Welt angelegt wird, während beide Teile fertig sind**: Kein Teil läuft; die Werte reisen mit in den ersten Platz (Regel 12).
@@ -302,7 +304,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 
 **Teil 2**
 
-- **AC-9** (Logic, Regel 9) **GIVEN** alle Bedingungen aus Regel 9 gelten, **WHEN** je eine davon einzeln falsch gesetzt wird (`teil1_fertig` false, `teil2_fertig` true, 17 in Folge, Lauf, Einstieg in Teil 1 nach „Einstieg wiederholen“, Nachweis in Bereit, Kern in Nachholen, kein Brennpunkt, Brennpunkt bearbeitet, keine annehmbare Maßnahme), **THEN** beginnt Teil 2 nicht; mit allen wahren beginnt er. **GIVEN** alle Bedingungen außer „kein Nachweis in Bereit“ und 17 bleibt in Ruhe, **WHEN** der Nachweis nach Gesehen wechselt, **THEN** beginnt Teil 2 ohne neuen Eintritt in Ruhe. **GIVEN** während Teil 1 meldet die Liste einen passenden Brennpunkt, **WHEN** Teil 1 endet, **THEN** beginnt Teil 2 ohne weitere Änderung der Liste.
+- **AC-9** (Logic, Regel 9) **GIVEN** alle Bedingungen aus Regel 9 gelten, **WHEN** je eine davon einzeln falsch gesetzt wird (`teil1_fertig` false, `teil2_fertig` true, 17 in Folge, Lauf, Einstieg in Teil 1 nach „Einstieg wiederholen“, Nachweis in Bereit, Kern in Nachholen, kein Brennpunkt, Brennpunkt bearbeitet, keine annehmbare Maßnahme), **THEN** beginnt Teil 2 nicht; mit allen wahren beginnt er. **GIVEN** alle Bedingungen außer „kein Nachweis in Bereit“ und 17 bleibt in Ruhe, **WHEN** der Nachweis nach Gesehen wechselt, **THEN** beginnt Teil 2 nicht vor Ablauf von `einstieg_nachweis_warten_ms` (2 000 ms) und dann ohne neuen Eintritt in Ruhe; bei reduzierter Bewegung sofort. **GIVEN** ein Nachweis wird während Teil 1 Bereit, **WHEN** Teil 1 endet, **THEN** beginnt Teil 2 erst nach dessen Folge und Schließen. **GIVEN** während Teil 1 meldet die Liste einen passenden Brennpunkt, **WHEN** Teil 1 endet, **THEN** beginnt Teil 2 ohne weitere Änderung der Liste.
 - **AC-10** (Logic, Regel 9) **GIVEN** `FAKE_BRENNPUNKTE` meldet zwei Brennpunkte, der erste ohne annehmbare Maßnahme, **WHEN** 17 nach Ruhe wechselt, **THEN** zeigt T2-1 die Marke des zweiten. **GIVEN** Ruhe ohne Brennpunkt, **WHEN** die Liste einen passenden Brennpunkt meldet, **THEN** beginnt Teil 2 ohne Wechsel des Zustands von 17.
 - **AC-11** (Integration, Regeln 10 und 11) **GIVEN** T2-1 steht und ein Stapel ist offen, **WHEN** „Weiter ›“ getippt wird, **THEN** ersetzt das Brennpunkt-Sheet dieses Brennpunkts den Stapel als Ebene 1 mit Fokus, und 17 hebt die Prognose-Zeile der ersten Maßnahme hervor. **WHEN** „Verstanden“ getippt wird, **THEN** ist `teil2_fertig` true, das Sheet bleibt offen, und der Kern hat in Teil 2 kein Kommando erhalten.
 
@@ -318,7 +320,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 - **AC-16** (Logic, Edge Case Unterbrechung) **GIVEN** Teil 1 bei Schritt 3, **WHEN** der Tab versteckt wird und 16 bei der Rückkehr einen Lauf beginnt, **THEN** endet der Schritt, beide Werte bleiben false, und beim nächsten Eintritt in Ruhe beginnt Teil 1 bei Schritt 1. Beginnt kein Lauf, steht Schritt 3 weiter.
 - **AC-17** (Logic, Edge Cases Elemente; Regeln 5 und 10) **GIVEN** `FAKE_KARTE` liefert für die Linie kein Rechteck, **WHEN** Schritt 1 mit „Weiter ›“ endet, **THEN** folgt Schritt 3. **GIVEN** am Heimathafen warten 0 TEU, **WHEN** Schritt 4 erscheint, **THEN** zeigt er den Ersatztext. **GIVEN** T2-1 und `FAKE_KARTE` liefert für die Marke kein Rechteck, **WHEN** T2-1 erscheint und „Weiter ›“ getippt wird, **THEN** steht die Textkarte ohne Ring, und danach öffnet das Sheet mit T2-2. **GIVEN** der Ausschnitt steht in der Nahsicht, **WHEN** Teil 2 beginnt, **THEN** hat `FAKE_KARTE` vor dem Ruf „Einstieg“ den Ruf „Welt“ erhalten.
 - **AC-18** (Logic, Edge Case Brennpunkt verschwindet) **GIVEN** T2-1 steht, **WHEN** der Brennpunkt vor „Weiter ›“ aus der Liste fällt, **THEN** endet der Schritt, `teil2_fertig` bleibt false, und Teil 2 beginnt mit dem nächsten passenden Brennpunkt ab T2-1 oder gar nicht.
-- **AC-19** (Integration, Edge Case Nachweis) **GIVEN** ein Nachweis in Bereit und die Bedingung von Teil 2, **WHEN** 17 nach Ruhe wechselt, **THEN** läuft zuerst die Folge des Nachweises bis Gesehen, danach beginnt Teil 2.
+- **AC-19** (Integration, Edge Case Nachweis) **GIVEN** ein Nachweis in Bereit und die Bedingung von Teil 2, **WHEN** 17 nach Ruhe wechselt, **THEN** läuft zuerst die Folge des Nachweises bis Gesehen und das Schließen bis zur Kerbe; Teil 2 beginnt erst nach dem Schließen, und ein Screenshot beim Beginn von T2-1 zeigt die geschlossene Linie mit Kerbe unter der Abdeckung, nicht die Strichelung.
 - **AC-20** (Logic, Edge Cases Unterbrechungen) **GIVEN** ein Schritt steht, **WHEN** der Kern nach Laden mit Uhr-Rückfrage wechselt beziehungsweise ein anderer Tab die Generation beansprucht, **THEN** endet der Schritt, die Rückfrage beziehungsweise die Sperre steht, und beide Werte sind unverändert.
 - **AC-21** (UI, Edge Case Querformat) **GIVEN** Schritt 2 steht, **WHEN** das Gerät quer und wieder hoch gehalten wird, **THEN** liegt quer der Hinweis von 17 über allem, und hoch steht wieder Schritt 2.
 

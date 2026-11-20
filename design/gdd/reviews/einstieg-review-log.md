@@ -222,3 +222,18 @@ Reviewed-Content-Hash: design/gdd/nachweis.md b60af9266004e3cbe9819ebc899b50dc6f
 Reviewed-Content-Hash: design/gdd/spielstand.md 36da1e5fbeb7f9ef575774b817072cbc7fa678c8
 Reviewed-Content-Hash: design/gdd/reederei-identitaet.md 9f3374bc3ccace4978dfed38409eef7cd00d4024
 Reviewed-Content-Hash: design/gdd/entscheidungs-oberflaeche.md fcba07bde985453100d134cfdd0e12664de74c6c
+
+## Behebung Restblocker — 2026-11-20 (Autoren-Session)
+
+- **B1 (Regel 9, Schließen), behoben mit Option (b), nur in GDD 19.**
+  - Regel 9 hat die neue Bedingung „kein Nachweis im Schließen“ und den Absatz „Schließen abwarten“.
+  - Ab dem Wechsel nach Gesehen gilt ein Nachweis für `einstieg_nachweis_warten_ms` als „im Schließen“. Bei reduzierter Bewegung sind es 0 ms, weil Nachweis dann nur das Schlussbild zeigt.
+  - Der Prüfzeitpunkt heißt jetzt „Schließen beendet“ statt „nach Gesehen“. Dieselbe Wartezeit gilt am Ende von Teil 1 und beim Beginn von Teil 1 (Edge Case `teil1_fertig` false). Damit ist auch die Empfehlung „Teil 1 gegen Nachweis“ erledigt.
+  - Der Edge Case „Gleichzeitigkeit“ ist angeglichen.
+  - AC-9 prüft jetzt: kein Beginn vor Ablauf der Wartezeit; Nachweis wird während Teil 1 Bereit.
+  - AC-19 prüft jetzt nach dem Schließen, mit einem Screenshot, der die geschlossene Linie samt Kerbe zeigt.
+- **Wert.** 2 000 ms statt der im Auftrag genannten 1 600 ms. Nach Nachweis (Visual/Audio, Folge) gilt die Obergrenze von 1 600 ms erst ab Schritt 2, davor liegt das Halten mit 400 ms. Einstieg liest beide Dauern aus der Regeldatei von Nachweis.
+- **Registry.** Neuer Eintrag `einstieg_nachweis_warten_ms` = 2000, Quelle GDD 19, abgeleitet aus Nachweis. `last_updated` steht auf 2026-11-20. `registry.sh validate` meldet 0 Fehler.
+- **Empfehlungen übernommen:** Kopfdatum von GDD 19 auf 2026-11-20; Datum von N9 in Regel 7 auf 2026-11-20.
+- **Nicht übernommen:** Datum und Kopf der Karte, weil sie Approved ist. Nachweis ist unverändert, auch der Widerspruch zwischen Zeile 365 und Zeile 384 (ein späterer Nachzug, vorgemerkt von der Elternsession).
+- Nichts committet.
