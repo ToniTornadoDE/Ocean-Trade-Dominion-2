@@ -138,3 +138,87 @@ Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1
   - Ebenso angeglichen: States, Interactions, Dependencies (N9 eingearbeitet), Cross-References, AC-7 und OQ-7 (erledigt).
 - Registry: keine Änderung nötig, denn N9 bringt keinen neuen Wert.
 - Damit sind alle 4 Blocker behoben. Nichts committet.
+
+## Review — 2026-11-20 — Verdict: NEEDS REVISION
+Review mode: lean · Workflow: standard
+Scope signal: M (wie im Erst-Review; Producer prüft vor der Sprintplanung)
+Specialists: keine (Lean-Modus, Einzelanalyse)
+Blocking items: 1 | Recommended: 8
+Summary: Das ist das einzige Re-Review für GDD 19. Die Blocker 1, 3 und 4 sind behoben, ebenso der Nachzug N9 an der Karte, der wortgleich zum Vorschlag eingetragen ist. Bei Blocker 2 bleibt ein Rest. Regel 9 startet Teil 2, wenn ein Nachweis nach Gesehen wechselt. Nach Nachweis Zeile 365 ist dieser Wechsel aber Schritt 0, also der Auslöser vor dem Schließen der Striche. Teil 2 kann damit während des Schließens beginnen, und die Abdeckung von 82 % liegt über dem einmaligen Akzent. Das widerspricht dem eigenen Edge Case (Zeile 158). Der Rest ist klein und wird nach der Pipeline-Regel direkt von der Autoren-Session behoben, ohne ein weiteres Re-Review.
+Prior verdict resolved: Teilweise (Blocker 1, 3, 4 ja; Blocker 2 mit Restblocker)
+
+Vollständigkeit: 5/5 Pflichtabschnitte bei `standard`. Player Fantasy, Formulas und Tuning Knobs fehlen weiter, das ist advisory. Formulas bleibt vertretbar, weil das GDD keine eigene Zahlenregel hat.
+
+Abhängigkeiten: Alle genannten GDDs liegen vor. `design/ux/einstieg.md` kommt erst mit `/ux-design`.
+
+Registry-Abgleich: Gesucht wurde mit allen Registry-Namen (`_` als `[_ ]`). Die Suche ergab 7 Zeilen (69, 70, 73, 154, 215, 275, 300). Es gibt keinen Konflikt:
+- `teu_je_punkt`, `startkapital` und `eingriffe_nachweis_max` werden nur genannt.
+- `fuehrungsring_luecke` (60°) und `einstieg_abdeckung` (82 %) sind deckungsgleich mit der Registry.
+- AC-7 nennt jetzt den Anzeigebetrag 100 000.
+
+Prüfung der Blocker aus dem Erst-Review:
+
+1. **Blocker 1 (AC-7, Kasse): behoben.**
+   - Regel 7 (Zeile 70) nennt den Anzeigebetrag `rund_div(roh, 100)` nach Wirtschaft.
+   - AC-7 (Zeile 300) prüft 100 000.
+2. **Blocker 2 (Regel 9, Nachweis): teilweise behoben, ein Rest bleibt (siehe B1 unten).**
+   - Erledigt:
+     - Regel 9 hat die Bedingungen „Einstieg in Bereit“ und „kein Nachweis in Bereit“.
+     - Es gibt vier Prüfzeitpunkte.
+     - Die Interactions haben eine Lesezeile für Nachweis.
+     - Dependencies führt Nachweis in beiden Richtungen als „weich“.
+     - AC-9 ist erweitert.
+     - Die Lücke bei „Einstieg wiederholen“ ist geschlossen.
+   - Offen: Der Prüfzeitpunkt „Nachweis → Gesehen“ ist nach Nachweis nicht das Ende der Folge.
+3. **Blocker 3 (Rechtecke, Element im Bild): behoben.**
+   - Regel 5 ruft vor einem Teil „Welt“, wenn die Karte in der Nahsicht steht. Nach Karte Regel 4 liegt die ganze Welt in der Kartenfläche.
+   - Regel 10 regelt T2-1 ohne Rechteck: Die Textkarte steht ohne Ring, und das Sheet öffnet trotzdem.
+   - AC-17 deckt beides ab.
+   - N9 an der Karte:
+     - Die Pflichten (Zeile 486) nennen Rechtecke für Rumpf und Frachtpunkte, auch für den leeren Platz. Beide sind keine Tipp-Ziele.
+     - Die Zustandszeile „Einstieg“ (Zeile 105) stellt nur das gerufene Element frei.
+     - Interactions (Zeile 126): „19 ruft vor einem Teil ‚Welt‘“.
+   - Der Text ist wortgleich zum Vorschlag in der Notiz `einstieg-karte-n9-vorschlag-2026-11-19.md`. Den Rückfall bei Ablehnung hat Regel 7 gestrichen, und OQ-7 ist erledigt.
+4. **Blocker 4 (Ladeergebnisse): behoben.**
+   - Regel 2 listet L1 bis L10 als geschlossene Liste.
+   - Abgleich mit Spielstand:
+     - Die vier Gründe und die zwei Uhr-Fälle stimmen mit Zeile 335 überein.
+     - „Speichern nicht möglich“ läuft als Dialog (Zeile 334).
+     - Den Rohexport gibt es nur, wenn beide Plätze ungültig sind (Zeile 335 und 426).
+   - Abgleich mit Reederei-Identität: „Neue Welt“ gibt es nur bei L4 bis L6, wie in Identität Regel 2 (Zeile 29) und Zeile 58.
+   - States „Laden“ und AC-2 entsprechen der Liste.
+
+Findings:
+- [BLOCKING] Detailed Design, Regel 9 (Zeile 80), gegen Edge Case „Gleichzeitigkeit“ (Zeile 158) und Nachweis: Teil 2 kann während des Schließens der Striche beginnen.
+  - Regel 9 prüft, „wenn ein Nachweis nach Gesehen wechselt“. Nachweis setzt Gesehen in Schritt 0, dem Auslöser (Zeile 365). Danach laufen noch Halten, Schließen und Kerbe: 400 ms plus bis zu 1 000 ms, bei zwei Fenstern bis zu 1 600 ms.
+  - Das Schließen ist keine Folge von 17. Die Bedingung „17 in Ruhe“ hält Teil 2 also nicht auf.
+  - Teil 2 legt dann die Abdeckung von 82 % über den einmaligen Akzent. Der Edge Case verspricht genau das Gegenteil: „Erst läuft die Folge des Nachweises … So sieht der Spieler kein Ergebnis, das hinter einer Abdeckung wartet.“
+  - Derselbe Fall tritt am Prüfzeitpunkt „Ende von Teil 1“ auf, wenn ein Nachweis während Teil 1 Bereit wurde.
+  - AC-9 und AC-19 prüfen nur „nach Gesehen“, nicht „nach dem Schließen“.
+  - Behebung, Wahl bei Autoren-Session und Nutzer:
+    - (a) Nachzug an Nachweis (Approved, braucht die Freigabe des Nutzers wie N9): Gesehen gilt erst nach Schritt 3, oder Nachweis beziehungsweise Karte meldet „Schließen beendet“. Regel 9 nutzt dieses Signal.
+    - (b) Nur GDD 19: Regel 9 wartet nach Gesehen das Schließen ab, mit der Obergrenze aus Nachweis (1 600 ms) als Datenwert. Bei reduzierter Bewegung sind es 0 ms.
+    - (c) Den Edge Case umformulieren und die Überlappung hinnehmen.
+    - In jedem Fall AC-9 und AC-19 angleichen.
+- [RECOMMENDED] Nachweis (Approved), Visual/Audio: Nachweis widerspricht sich selbst. Zeile 365 setzt Gesehen in Schritt 0. Zeile 384 sagt: „der Zustand bleibt Bereit, bis die Karte das Schließen gezeigt hat“. Diesen Widerspruch klärt erst eine Nachzugsfrage an Nachweis, nicht GDD 19 allein. Mit Option (a) oben ist er mit erledigt.
+- [RECOMMENDED] Karte, Acceptance Criteria: AC-27 prüft nur das Rechteck eines Hafens. Für die neuen Pflichten aus N9 fehlt ein Kriterium auf Seiten der Karte: Rumpf fahrend und stehend, Frachtpunkte, leerer Platz und Freistellung nur dieses Elements.
+- [RECOMMENDED] Karte, Ausschnitt-Tabelle (Zeile 90): Die Zeile „Übersicht“ nennt nur 17 als Rufer von „Welt“. Seit N9 ruft auch 19.
+- [RECOMMENDED] Karte, Regel 10 (Platzwahl): Ungeregelt ist, ob der Sektor der Frachtpunkte bei 0 TEU reserviert wird. Davon hängt das Rechteck „leerer Platz“ aus N9 ab. Nicht blockierend, weil der Edge Case „kein Rechteck → Schritt überspringen“ den Fall auffängt.
+- [RECOMMENDED] Karte: Wie der Ring einem fahrenden Rumpf folgt, ist offen. Die Karte zeichnet den Ring (Ebene 14) und kennt das Element. Offen ist aber, ob er bei der sparsamen Bildrate je Bild nachgeführt wird oder am Startpunkt stehen bleibt.
+- [RECOMMENDED] Kopf und Datum:
+  - GDD 19 steht auf „Designed (nicht reviewt)“ und „Last Updated 2026-11-19“, obwohl es am 2026-11-20 geändert wurde.
+  - In der Karte ist „Last Updated“ nicht nachgezogen.
+  - N9 trägt in der Karte (Zeile 486) und in GDD 19 Regel 7 das Datum 2026-11-19, die Freigabe des Nutzers war am 2026-11-20.
+- [RECOMMENDED] Detailed Design, Teil 1 gegen Nachweis: Teil 1 wartet auf „Lauf und Folge“ (Edge Case Zeile 137), nicht auf einen Nachweis in Bereit. Bei einem importierten Stand mit `teil1_fertig` false (OQ-8) kann Teil 1 das Schließen ebenso abdecken. Mit B1 klären.
+- [RECOMMENDED] Weiter offen aus dem Erst-Review: Empfehlung 3 (Textkarte überdeckt die Prognose-Zeile in T2-2), Empfehlung 5 (Tuning Knobs) und Empfehlung 9 („Neue Welt“ bei „Bitte aktualisieren“).
+
+Hinweis zum Ablauf: Das ist das einzige Re-Review für GDD 19 (Pipeline-Regel). Den Restblocker B1 behebt die Autoren-Session direkt, ohne neuen Review-Lauf. Option (a) braucht vorher die Freigabe des Nutzers, weil Nachweis Approved ist. Nicht geändert: das GDD, die Karte, der Systemindex und die anderen GDDs. Kein Approved gesetzt, nichts committet.
+
+Reviewed-Content-Hash: design/gdd/einstieg.md aa24a1055deaa0a754780030c58cb368c59890c4
+Reviewed-Content-Hash: design/registry/entities.yaml 99bc355e4a390507277640c22c6af49c3368ada6
+Reviewed-Content-Hash: .claude/skills/design-review/SKILL.md 4dcc8b81162613c757144532f1b72708ab3ba27f
+Reviewed-Content-Hash: design/gdd/karte-und-netzdarstellung.md 9ded0d49fd54db7999b4263cd50a2c27af8462d1
+Reviewed-Content-Hash: design/gdd/nachweis.md b60af9266004e3cbe9819ebc899b50dc6faceebc
+Reviewed-Content-Hash: design/gdd/spielstand.md 36da1e5fbeb7f9ef575774b817072cbc7fa678c8
+Reviewed-Content-Hash: design/gdd/reederei-identitaet.md 9f3374bc3ccace4978dfed38409eef7cd00d4024
+Reviewed-Content-Hash: design/gdd/entscheidungs-oberflaeche.md fcba07bde985453100d134cfdd0e12664de74c6c
