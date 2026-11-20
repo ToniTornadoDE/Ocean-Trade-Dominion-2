@@ -126,3 +126,15 @@ Reviewed-Content-Hash: design/gdd/game-concept.md 0abbf5c38bcd7dadff88697f320ff1
 - **Als Open Questions geführt:** Empfehlung 11 als OQ-8, Empfehlung 10 als OQ-9.
 - **Offen:** Empfehlungen 3, 5 und 9.
 - Mockup: `.playwright-mcp/ei-review-fix.png`. Nichts committet.
+
+### Nachtrag 2026-11-20 — Blocker 3 abgeschlossen
+
+- Der Nutzer hat N9 freigegeben („Ja, N9 eintragen“, über die Elternsession). Eingetragen in `design/gdd/karte-und-netzdarstellung.md` wie im Vorschlag:
+  - Pflichten, Element-Rechtecke: zusätzlich Rumpf und Frachtpunkte eines Hafens, auch ein leerer Platz; beides sind keine Tipp-Ziele.
+  - Zustandstabelle, Zeile „Einstieg“: frei bleibt nur das gerufene Element samt Führungsring.
+  - Interactions: 19 ruft vor einem Teil „Welt“.
+- GDD 19:
+  - Regel 7: Die Schritte 3 und 4 bekommen ihr Rechteck von der Karte; der Rückfall bei Ablehnung ist gestrichen.
+  - Ebenso angeglichen: States, Interactions, Dependencies (N9 eingearbeitet), Cross-References, AC-7 und OQ-7 (erledigt).
+- Registry: keine Änderung nötig, denn N9 bringt keinen neuen Wert.
+- Damit sind alle 4 Blocker behoben. Nichts committet.

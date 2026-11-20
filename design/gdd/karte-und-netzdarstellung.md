@@ -102,7 +102,7 @@ Zwei unabhängige Achsen.
 | Linienfilter | Abdeckung, Frachtpunkte nur der Linie | Ruf von 17 mit Linie | Ruf von 17, 200 ms |
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
 | Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
-| Einstieg | Abdeckung neutral und höher, Führungsring um ein Element | Ruf von 19 | Ruf von 19 |
+| Einstieg | Abdeckung neutral und höher; frei bleibt nur das gerufene Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens oder Brennpunkt-Marke) samt Führungsring | Ruf von 19 | Ruf von 19 |
 
 Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt.
 
@@ -123,7 +123,7 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 | Reederei-Identität (18) | liest | Hausfarbe | Reederei-Identität |
 | Zeitraffer, Rückkehr, Logbuch (16) | gibt und erhält | 16 ruft Lauf, gibt die Zeit des gezeigten Stands, meldet Ende; die Karte meldet „Tipp im Lauf“ | Karte |
 | Entscheidungs-Oberfläche (17) | gibt und erhält | 17 ruft Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, meldet Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte |
-| Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element; die Karte liefert dessen Rechteck | Karte |
+| Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element und vor einem Teil „Welt“; die Karte liefert dessen Rechteck | Karte |
 | Audio (26) | – | Die Karte spielt keine Töne | – |
 
 **Abweichung:** Brennpunkte und Maßnahmen (Visual/Audio, Zeile „Karte, `grundsatz_setzen`“, vorläufig) nennt Strichelung auf den Katalog-Linien; Prognose (Visual/Audio, Entscheidung des Nutzers 2026-11-14) zeichnet einen offenen Messing-Bogen um den Hafen. Die Karte folgt Prognose; Nachzug in Brennpunkte und Maßnahmen siehe Dependencies.
@@ -483,7 +483,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 
 **Pflichten der Karte gegenüber anderen Oberflächen**
 
-- **Element-Rechtecke.** Für jedes tippbare Ziel (Hafen, Linie, Brennpunkt) liefert die Karte auf Anfrage ein Rechteck in Bildschirm-dp, damit 17 Sheets und 19 Führungsringe anlegen können.
+- **Element-Rechtecke.** Für jedes tippbare Ziel (Hafen, Linie, Brennpunkt) liefert die Karte auf Anfrage ein Rechteck in Bildschirm-dp, damit 17 Sheets und 19 Führungsringe anlegen können. Für System 19 liefert sie zusätzlich Rechtecke für einen eigenen Rumpf (fahrend oder stehend) und für die Frachtpunkte eines Hafens; wartet dort keine Fracht, ist es der Platz, den die Platzwahl (Regel 10) den Frachtpunkten gibt. Diese beiden sind keine Tipp-Ziele (Nachzug Einstieg N9, 2026-11-19).
 - **Treffer-Meldung.** Je Tipp genau eine Meldung mit Ziel-Art und Kennung (Regel 15).
 - **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Sheet-Oberkante (für den Auto-Versatz), Lauf und Lauf-Ende (16), Einstieg (19). Die Ruf-Formate stehen in Detailed Design (Interactions) und sind vorläufig, bis 16, 17 und 19 entworfen sind.
 - **Tippziele.** Jedes Ziel hat mindestens 44 dp Trefferfläche (`r_hafen` und `r_linie` je 22 dp, Formel `treffer`).

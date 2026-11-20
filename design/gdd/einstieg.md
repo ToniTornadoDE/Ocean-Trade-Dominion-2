@@ -72,7 +72,7 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 
    Der letzte Schritt (5 in der App, 6 im Tab) trägt „Los geht’s“. Wartet am Heimathafen noch keine Fracht, zeigt Schritt 4 den Platz der Frachtpunkte mit dem Text „Hier sammelt sich wartende Fracht. Jeder Punkt steht für {teu_je_punkt} TEU.“
 
-   Die Schritte 3 und 4 brauchen Rechtecke für Rumpf und Frachtpunkte (auch einen leeren Platz). Die Karte liefert Rechtecke heute nur für tippbare Ziele (Karte, Pflichten). Dafür ist Nachzug N9 an der Karte vorgeschlagen (Dependencies, Open Questions OQ-7). Lehnt der Nutzer N9 ab, entfallen die Schritte 3 und 4; Teil 1 hat dann 3 Schritte (4 im Tab), und Schritt 1 endet zusätzlich mit „Die Punkte am Hafen sind wartende Fracht.“
+   Für die Schritte 3 und 4 liefert die Karte Rechtecke für den Rumpf des Startschiffs und für die Frachtpunkte des Heimathafens, bei leerem Platz für den Platz der Frachtpunkte; im Zustand „Einstieg“ bleibt genau dieses Element frei (Karte, Pflichten und Zustände; Nachzug N9, Entscheidung des Nutzers 2026-11-19).
 8. **Ende von Teil 1.** „Los geht’s“ oder „Überspringen“ setzt `teil1_fertig` auf true und beendet den Ruf an Karte und 17 (Abdeckung blendet in 200 ms aus, Karte, Zustände). Danach ist 17 in Ruhe.
 
 **Teil 2**
@@ -103,7 +103,7 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 | Meldung | Meldebildschirm oder Uhr-Rückfrage (Regel 2) | → Laden nach Neuladen oder Antwort; → Gründung über „Neue Welt“ |
 | Wartet auf Live | Blatt gleitet ab, Karte | → Teil 1, wenn `teil1_fertig` false; sonst → Bereit. Schreibfehler → Ohne Speicher |
 | Ohne Speicher | Ladebildschirm mit Hinweisband „Speichern nicht möglich“ (heißt so, weil Spielstand einen eigenen Zustand „Gesperrt“ hat) | → Laden nur durch Neuladen |
-| Teil 1 | Schritt 1 bis 5 (6 im Tab; ohne N9 3 bzw. 4) | → Bereit nach „Los geht’s“ oder „Überspringen“; danach sofort Prüfung von Regel 9 |
+| Teil 1 | Schritt 1 bis 5 (6 im Tab) | → Bereit nach „Los geht’s“ oder „Überspringen“; danach sofort Prüfung von Regel 9 |
 | Bereit | Karte gehört 16 und 17; Einstieg prüft die Bedingungen von Teil 1 und Teil 2 | → Teil 1 beim Eintritt in Ruhe, wenn `teil1_fertig` false (Edge Cases), oder über „Einstieg wiederholen“; → Teil 2 zu den vier Prüfzeitpunkten aus Regel 9; → Gründung über „Neue Welt“ im Menü Spielstand (Identität Regel 2) |
 | Teil 2 | T2-1, T2-2 | → Bereit nach „Verstanden“ oder „Überspringen“ |
 
@@ -115,7 +115,7 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 | ---- | ---- | ---- | ---- |
 | Spielstand (8) | liest, gibt | liest Ladeergebnis, Grund, Tab oder App, Meldungen; gibt „neue Welt“, Import-Auftrag aus der Meldung, Antwort auf die Uhr-Rückfrage; Abschnitt `einstieg` zum Sichern | Spielstand (Ladezustand), Einstieg (Abschnitt) |
 | Reederei-Identität (18) | ruft, liest | öffnet das Gründungsblatt in den drei Fällen von Identität Regel 2; liest Name und Heimathafen | Identität (Blatt), Einstieg (Ablauf) |
-| Karte und Netzdarstellung (15) | ruft, erhält | Ruf „Einstieg“ mit Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens, Brennpunkt-Marke) oder ohne Element; Ende des Rufs; Karte liefert das Rechteck; Ruf „Welt“ vor dem ersten Schritt eines Teils, wenn der Ausschnitt in der Nahsicht steht (Regel 5); Rechtecke für Rumpf und Frachtpunkte nach Nachzug N9 | Karte |
+| Karte und Netzdarstellung (15) | ruft, erhält | Ruf „Einstieg“ mit Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens, Brennpunkt-Marke) oder ohne Element; Ende des Rufs; Karte liefert das Rechteck; Ruf „Welt“ vor dem ersten Schritt eines Teils, wenn der Ausschnitt in der Nahsicht steht (Regel 5); Rechtecke auch für Rumpf und Frachtpunkte (N9) | Karte |
 | Entscheidungs-Oberfläche (17) | ruft | „Hervorheben“ für Leiste, Hinweisband, Prognose-Zeile im Brennpunkt-Sheet; Brennpunkt-Sheet öffnen (ersetzt den Stapel); liest den Zustand Ruhe; Kontor-Eintrag „Einstieg wiederholen“ | 17 (Nachzug) |
 | Zeitraffer, Rückkehr, Logbuch (16) | liest | Lauf und Rückkehr-Ansicht laufen; Teil 2 wartet darauf | 16 |
 | Brennpunkte und Maßnahmen (9) | liest | Brennpunktliste, bearbeitet, annehmbare Maßnahmen, Art und Ort | Brennpunkte |
@@ -146,7 +146,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 
 **Elemente**
 
-- **If die Karte für ein Element von Teil 1 kein Rechteck liefert** (etwa Linie aufgelöst, Rumpf ohne N9): Einstieg überspringt diesen Schritt ohne Text und zeigt den nächsten. Ist es der letzte Schritt, endet der Teil wie mit dem Schlusswort. In der Übersicht liegt jedes vorhandene Element im Bild (Regel 5). Für T2-1 gilt Regel 10: kein Überspringen, Sheet öffnet trotzdem.
+- **If die Karte für ein Element von Teil 1 kein Rechteck liefert** (etwa Linie aufgelöst): Einstieg überspringt diesen Schritt ohne Text und zeigt den nächsten. Ist es der letzte Schritt, endet der Teil wie mit dem Schlusswort. In der Übersicht liegt jedes vorhandene Element im Bild (Regel 5). Für T2-1 gilt Regel 10: kein Überspringen, Sheet öffnet trotzdem.
 - **If am Heimathafen noch keine Fracht wartet**: Schritt 4 zeigt den Platz der Frachtpunkte mit dem Ersatztext aus Regel 7.
 - **If der Brennpunkt aus T2-1 vor „Weiter ›“ verschwindet**: Der Schritt endet ohne `teil2_fertig`; Einstieg prüft Regel 9 neu und zeigt, falls vorhanden, den nächsten passenden Brennpunkt ab T2-1.
 - **If der Brennpunkt nach dem Öffnen des Sheets verschwindet oder seine Maßnahme nicht mehr annehmbar ist**: Das regelt 17 am Sheet. T2-2 bleibt stehen, bis „Verstanden“ getippt ist.
@@ -173,7 +173,7 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Spielstand (8) | hart | Ladeergebnis „leer“, „gültig“, „gescheitert“ mit Grund; Tab oder App; Meldungen und Aktionen; Import-Dialog; Abschnitt `einstieg` im Platz | Approved; nennt Einstieg (hart für ihn, Designed; N1) |
-| Karte und Netzdarstellung (15) | hart | Zustand „Einstieg“ mit Element oder ohne, Ende des Rufs, Element-Rechteck | Approved; nennt Einstieg; OQ-3 für 19 beantwortet (N4); Rechtecke für Rumpf und Frachtpunkte: Nachzug N9 vorgeschlagen |
+| Karte und Netzdarstellung (15) | hart | Zustand „Einstieg“ mit Element oder ohne, Ende des Rufs, Element-Rechteck | Approved; nennt Einstieg; OQ-3 für 19 beantwortet (N4); Rechtecke und Freistellung für Rumpf und Frachtpunkte (N9) |
 | Entscheidungs-Oberfläche (17) | hart | Ruhe als Zustand, „Hervorheben“, Brennpunkt-Sheet öffnen (ersetzt den Stapel), Kontor-Eintrag „Einstieg wiederholen“, Querformat-Hinweis | Approved (8a00447); nennt Einstieg; OQ-8 beantwortet (N3) |
 | Reederei-Identität (18) | hart | Gründungsblatt in den drei Fällen aus Regel 2, Link „Spielstand importieren“, Lesesicht `identitaet_lesen()` | Approved; nennt Einstieg |
 | Brennpunkte und Maßnahmen (9) | hart für Teil 2 | Liste, Reihenfolge, bearbeitet, annehmbare Maßnahme, Art und Ort | Approved; nennt Einstieg (hart für Teil 2, Designed; N5) |
@@ -203,7 +203,7 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 | N5 | Brennpunkte und Maßnahmen, Prognose, Investitionen und Netzstile, Wirtschaft und Abrechnung | Status der Zeile Einstieg von „nicht entworfen“ auf „Designed“; Brennpunkte: Art „hart für Teil 2“ |
 | N6 | Nachweis | Dependencies-Zeile Einstieg: „Einstieg offen“ hält die Folge an |
 | N7 | Zeitraffer, Rückkehr, Logbuch; Schiffe und Reisen | Zeile Einstieg ergänzen (weich, liest Lauf-Zustand beziehungsweise Startschiff) |
-| N9 | Karte und Netzdarstellung | Vorgeschlagen, wartet auf Entscheidung des Nutzers (Review 2026-11-19, Blocker 3): Pflichten, Element-Rechtecke auch für Rumpf und Frachtpunkte eines Hafens samt leerem Platz; Freistellung im Zustand „Einstieg“ für diese Elemente. Wortlaut im Review-Log |
+| N9 | Karte und Netzdarstellung | Eingearbeitet nach Freigabe des Nutzers (Review 2026-11-19, Blocker 3): Pflichten, Element-Rechtecke auch für Rumpf und Frachtpunkte eines Hafens samt leerem Platz; Freistellung im Zustand „Einstieg“ für diese Elemente; Interactions: 19 ruft vor einem Teil „Welt“ |
 | N8 | Art Bible | Abschnitt 2, Einstieg: „nichts wird abgefragt“ um „außer der Gründung“ ergänzen (schon von Identität offen) |
 
 ## Visual/Audio Requirements
@@ -267,7 +267,7 @@ Gefühl: ein Lotse, der zeigt und wartet. Nichts drängt, nichts läuft von alle
 | Regel 12 | `design/gdd/spielstand.md` Regeln 1, 6, 7 | Abschnitt `einstieg` neben `messung`, Übernahme bei neuer Welt, Sicherungspunkte | Nachzug N1 eingearbeitet |
 | Regel 2, Uhr-Rückfrage | `design/gdd/simulationskern.md` States (Live, Laden), UI Requirements „Uhr unplausibel“, „Ungültige Geräteuhr“ | Rückfrage mit Ja oder Nein, ohne Ja bei ungültiger Uhr | vorhanden (Approved) |
 | Regeln 2, 4; Edge Case Umzug | `design/gdd/reederei-identitaet.md` Regel 2, States, Game Feel („Danach übernimmt Einstieg“) | drei Fälle des Blatts, kein Blatt nach Schreibfehler, Link „Spielstand importieren“ | vorhanden (Approved); Nachzug N2 eingearbeitet |
-| Regeln 5, 8, 10; Visual/Audio | `design/gdd/karte-und-netzdarstellung.md` Ebenen 13 und 14, Zustand „Einstieg“, Interactions, AC-27, OQ-3 | Ruf mit Element, Rechteck, Abdeckung, Ring; Form des Rings legt 19 fest | vorhanden (Approved); Nachzug N4 eingearbeitet; N9 vorgeschlagen |
+| Regeln 5, 8, 10; Visual/Audio | `design/gdd/karte-und-netzdarstellung.md` Ebenen 13 und 14, Zustand „Einstieg“, Interactions, AC-27, OQ-3 | Ruf mit Element, Rechteck, Abdeckung, Ring; Form des Rings legt 19 fest | vorhanden (Approved); Nachzüge N4 und N9 eingearbeitet |
 | Regeln 5, 6, 9, 10, 13; Game Feel | `design/gdd/entscheidungs-oberflaeche.md` Regeln 1, 5, 18, 21; States; Edge Case „Einstieg-System“; Game Feel; Formulas `daumen_oben`; OQ-8 | Ruhe, Folge, Stapel ersetzen, Hinweisband, Daumenbereich, Zeitziele | vorhanden (Approved); Nachzug N3 eingearbeitet |
 | Regel 9; Edge Cases Unterbrechungen | `design/gdd/zeitraffer-rueckkehr-logbuch.md` Regeln 1, 9; Edge Cases; Tuning `lauf_min_s` | Lauf und Rückkehr-Ansicht vor Ruhe | vorhanden (Approved); Nachzug N7 eingearbeitet |
 | Regeln 9, 10, 11 | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 3, 4, 5, 7, 11; Formulas `frachtberg_teu`, `leere_linie` | Reihenfolge, bearbeitet, annehmbar; Befund „kein Brennpunkt bei t = 0“ | vorhanden (Approved); Nachzug N5 eingearbeitet |
@@ -297,7 +297,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 
 - **AC-5** (Logic, Regeln 5 und 6) **GIVEN** Schritt 1 steht, **WHEN** auf Karte, Leiste und Hinweisband getippt wird, **THEN** erhalten Karte und 17 keinen Treffer und keinen Ruf; `FAKE_KARTE` hat genau einen Ruf „Einstieg“ mit dem Element Hafen 1 erhalten. In Schritt 5 erhält `FAKE_17` „Hervorheben“ für die Leiste, und die Karte steht im Zustand „Einstieg“ ohne Element.
 - **AC-6** (UI, Regel 5) **GIVEN** das Referenzbild 390 × 844 dp, **WHEN** jeder Schritt von Teil 1 und Teil 2 steht, **THEN** liegt die Oberkante jedes Knopfs der Textkarte unter `daumen_oben`, auch in T2-2 bei offenem Sheet.
-- **AC-7** (Logic, Regel 7) **GIVEN** eine neue Welt mit dem Namen „Nordlicht“ in der App, **WHEN** Teil 1 mit „Weiter ›“ durchlaufen wird, **THEN** zeigt er genau die Elemente Hafen 1, Linie mit kleinster `quelle`, Rumpf des Startschiffs, Frachtpunkte von Hafen 1 und Leiste; Schritt 1 nennt „Hamburg“ und „Nordlicht“, Schritt 5 die Kasse 100 000 (Anzeigebetrag von `startkapital` 10 000 000, Regel 7), und Schritt 5 trägt „Los geht’s“. Im Tab folgt Schritt 6 mit dem Hinweisband, und erst er trägt „Los geht’s“. Ohne N9 entfallen Rumpf und Frachtpunkte, die Leiste ist Schritt 3, und Schritt 1 endet mit dem Satz zu den Punkten (Regel 7).
+- **AC-7** (Logic, Regel 7) **GIVEN** eine neue Welt mit dem Namen „Nordlicht“ in der App, **WHEN** Teil 1 mit „Weiter ›“ durchlaufen wird, **THEN** zeigt er genau die Elemente Hafen 1, Linie mit kleinster `quelle`, Rumpf des Startschiffs, Frachtpunkte von Hafen 1 und Leiste; Schritt 1 nennt „Hamburg“ und „Nordlicht“, Schritt 5 die Kasse 100 000 (Anzeigebetrag von `startkapital` 10 000 000, Regel 7), und Schritt 5 trägt „Los geht’s“. Im Tab folgt Schritt 6 mit dem Hinweisband, und erst er trägt „Los geht’s“.
 - **AC-8** (Logic, Regel 8) **GIVEN** Teil 1 bei Schritt 2, **WHEN** „Überspringen“ getippt wird, **THEN** ist `teil1_fertig` true, es folgt kein weiterer Schritt, `FAKE_KARTE` erhält das Ende des Rufs, und 17 ist in Ruhe. Dasselbe gilt für „Los geht’s“ im letzten Schritt.
 
 **Teil 2**
@@ -340,6 +340,6 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 | OQ-4 | Wie lange dauert es in der Startwelt bis zum ersten Brennpunkt mit annehmbarer Maßnahme? Bestimmt, ob Teil 2 im zweiten oder erst in einem späteren Besuch kommt. | `systems-designer` (Golden-Run-Messung) | vor Prüfpunkt A |
 | OQ-5 | Reicht die Lücke von 60° oben rechts bei dichten Hafenlagen, oder muss sie zur freien Seite zeigen (`namen_seite` der Karte)? | `art-director` am Gerät | Vertical Slice |
 | OQ-6 | Nachzüge N1 bis N8 in den anderen GDDs einarbeiten (Dependencies). Erledigt am 2026-11-19 (Entscheidung des Nutzers, alle acht eingearbeitet). | Nutzer mit Claude | erledigt |
-| OQ-7 | Nachzug N9 an der Karte: Rechtecke und Freistellung für Rumpf und Frachtpunkte (Regel 7)? Ohne N9 entfallen die Schritte 3 und 4. | Nutzer | vor dem Re-Review |
+| OQ-7 | Nachzug N9 an der Karte: Rechtecke und Freistellung für Rumpf und Frachtpunkte (Regel 7)? Erledigt: freigegeben vom Nutzer („Ja, N9 eintragen“) und eingearbeitet. | Nutzer | erledigt |
 | OQ-8 | Soll ein geladener Stand ohne Abschnitt `einstieg`, aber mit gespielter Zeit (Import oder Migration eines alten Stands), als `teil1_fertig` und `teil2_fertig` true gelten, statt Teil 1 und „Dein erster Brennpunkt“ zu zeigen (Regel 12; Review-Empfehlung 11)? | `game-designer` | vor `/create-epics` |
 | OQ-9 | Beendet ein Hinweisband mit Aktion („Speicher voll“) einen laufenden Schritt, damit der Export erreichbar bleibt (Regel 6; Review-Empfehlung 10)? | `ux-designer` | UX-Spec |
