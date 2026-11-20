@@ -1,6 +1,6 @@
 # Einstieg
 
-> **Status**: Designed (nicht reviewt)
+> **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
 > **Last Updated**: 2026-11-20
 > **Last Verified**: 2026-11-19
