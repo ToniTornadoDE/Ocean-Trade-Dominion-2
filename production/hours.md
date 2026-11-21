@@ -1,0 +1,32 @@
+# Stundenliste
+
+Hier stehen die Personenstunden des Entwicklers, getrennt nach Topf. Agenten-Laufzeit zählt nicht.
+
+**Deckel:**
+- Bau: 300 h. Technical Setup und Spikes zählen mit.
+- Design: 90 h.
+- Stopp am 31. Oktober 2027.
+
+**Prüfpunkt A:** 40 h Bau, gezählt ab dem Ende von Technical Setup (Entscheidung vom 2026-11-21).
+
+**Pflege:**
+- Claude schlägt den Eintrag am Ende jeder Sitzung vor, der Nutzer bestätigt ihn.
+- Einmal pro Woche wird die Liste mit den Zeitstempeln der Transkripte abgeglichen.
+
+Schätzung: `production/estimates/mvp-estimate-2026-11-21.md`.
+
+| Datum | Topf | Stunden | Notiz |
+|---|---|---|---|
+| 2026-11-08 | (vor Gate) | 3,0 | Konzepttag mit Prototypen, Netz-Web-Spike und Engine-Setup. Zählt nicht gegen einen Deckel. |
+| 2026-11-08 bis 2026-11-21 | Design | 15,0 | Rekonstruiert aus Transkripten, Spanne 12 bis 18 h. Festgelegt vom Nutzer am 2026-11-21. |
+| 2026-11-09 | Bau | 2,1 | Spikes Simulationskern 1 bis 3 (40 + 17 + 70 Min). |
+| 2026-11-21 | Setup | 0,5 | `bdd745f`: Web-Export-Referenz und Leistungsbudgets. Rekonstruiert. |
+| 2026-11-21 | Setup | 0,5 | `/estimate` für das MVP. Vorschlag, bitte bestätigen. |
+
+## Stand
+
+| Topf | Verbraucht | Deckel | Rest |
+|---|---|---|---|
+| Design | 15,0 | 90 | 75,0 |
+| Bau, davon Setup 1,0 und Spikes 2,1 | 3,1 | 300 | 296,9 |
+| Prüfpunkt A, ab Setup-Ende | 0 | 40 | 40 |
