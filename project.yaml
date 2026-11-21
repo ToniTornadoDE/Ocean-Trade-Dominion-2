@@ -61,6 +61,23 @@ naming:
   files: snake_case
   scenes: snake_case
 
+performance:
+  target_framerate: 60        # Netz-Web-Spike 2026-11-08: 60 FPS beim Ziehen auf dem iPhone
+  frame_budget_ms: 16.67      # = 1000 / 60
+  draw_call_limit: null       # nicht gemessen; erst nach dem ersten Bau-Profil setzen
+  memory_ceiling_mb: 512      # Höchststand des Wasm-Heaps; Annahme ohne Quelle, weit unter dem unbelegten iOS-Tab-Limit
+  enforce: warn
+  # Projektspezifisch, noch kein Skill liest diese Schlüssel (Gate-Check Technical Setup 2026-11-20, TD Punkt 7):
+  load_first_ms: 3000         # Spike: 2 650 ms beim ersten Aufruf im Heimnetz; mobiles Netz nicht gemessen
+  load_cached_ms: 1000        # Spike: 784 ms aus dem Cache
+  download_gzip_mb: 10        # Spike: index.wasm 9 MB gzip, dazu .pck
+  wasm_raw_mb: 40             # Spike: index.wasm 39,5 MB; ein eigenes Export-Template kann das senken
+  # Messweg Speicher: OS.get_static_memory_usage() liefert im Web 0. Ein Head-Include-Skript fängt
+  # WebAssembly.instantiate ab und liest memory.buffer.byteLength; der Wasm-Speicher wächst nur,
+  # der Wert ist also der Höchststand. Ungeprüft, im ersten Bau-Spike bestätigen.
+  # Siehe docs/engine-reference/godot/modules/web-export.md.
+  memory_measure: "wasm_heap_peak"
+
 commands:
   # TODO: build needs a Web export preset; set it once export_presets.cfg exists
   build: "[TO BE CONFIGURED]"
