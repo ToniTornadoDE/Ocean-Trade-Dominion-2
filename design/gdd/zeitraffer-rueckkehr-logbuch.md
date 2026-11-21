@@ -248,7 +248,7 @@ The `zeile_halten` rule is defined as:
 
 **Rückkehr und Logbuch**
 
-- **If ein Fenster noch rechnet**: Es steht als „Nachweis wird gerechnet“ an seinem Platz. Wird es bei offenem Halbblatt Bereit, wechselt die Zeile ohne Animation zur Ergebniskarte; auf der Karte bleibt der Nachweis Bereit, bis das Halbblatt schließt, dann läuft die Folge (Nachweis, AC-56).
+- **If ein Fenster noch rechnet**: Es steht als „Nachweis wird gerechnet“ an seinem Platz. Wird es bei offenem Halbblatt Bereit, wechselt die Zeile ohne Animation zur Ergebniskarte; auf der Karte bleibt der Nachweis Bereit, bis das Halbblatt schließt. Dann läuft seine Folge auf der freien Karte, bevor die Entscheidungs-Oberfläche den ersten Schritt ihrer Folge öffnet (deren Regel 18; Nachweis, AC-56; Entscheidung des Nutzers, 2026-11-21).
 - **If nach langer Abwesenheit mehr Zeilen anfallen als `logbuch_zeilen_max` oder Zeilen älter als `logbuch_alter_s` sind**: Die ältesten Zeilen fallen (F7). Fiel seit dem letzten Besuch eine Zeile, steht oben im Block VERLAUF „Ältere Einträge nicht gehalten“; das System merkt sich dafür im Schlüssel `logbuch` ein Kennzeichen.
 - **If eine Ereigniszeile nicht mehr in der Lesesicht von Ereignisse (klein) steht** (`nachlauf_s` vorbei): Die Zeile bleibt im Logbuch, weil sie aus den Zusammenfassungen stammt.
 - **If die Liste länger als das Halbblatt ist**: Sie scrollt im Halbblatt; der Knopf bleibt unten stehen.
@@ -439,7 +439,7 @@ The `zeile_halten` rule is defined as:
 
 - **AC-28** **GIVEN** der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, **WHEN** er wieder sichtbar wird, **THEN** beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s` und `neu_ab_s` stehen auf dem Wert vor dem abgebrochenen Besuch, und Kopf „Seit …“ sowie Block VERLAUF beginnen bei diesem Wert.
 - **AC-29** **GIVEN** 3 gleichzeitig aktive Ereignisse, **THEN** zeigt der Streifen die 2 Klammern mit dem frühesten Beginn, und das dritte steht nur in der Liste.
-- **AC-30** **GIVEN** ein offenes Halbblatt und ein Fenster, das Bereit wird, **THEN** wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft erst nach dem Schließen.
+- **AC-30** **GIVEN** ein offenes Halbblatt und ein Fenster, das Bereit wird, **THEN** wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft nach dem Schließen und vor dem Abrechnungsbogen der Entscheidungs-Oberfläche.
 - **AC-31** **GIVEN** ein offenes Logbuch, **WHEN** „Öffnen“ kommt, **THEN** schließt es ohne Übergang, und der Lauf beginnt.
 - **AC-32** **GIVEN** die Uhr steht vor der Spielzeit, **THEN** gibt es keinen Lauf. **WHEN** im Lauf reduzierte Bewegung eingeschaltet wird, **THEN** endet der Lauf wie bei einem Tipp.
 
