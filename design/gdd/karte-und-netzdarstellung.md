@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-17 (Blocker aus dem Design-Review behoben)
+> **Last Updated**: 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -36,7 +36,7 @@ Der Spieler bedient die Karte mit einem Daumen: Er tippt einen Hafen, eine Linie
 4. **Übersicht.** Die ganze Welt passt mit dem Maßstab `massstab_ue` (F) mittig in die Kartenfläche. Sie ist der Grundzustand jedes Besuchs; in ihr gibt es kein Ziehen.
 5. **Nahsicht.** Maßstab `nah_faktor · massstab_ue` (Startwert 2). Ein Finger verschiebt die Karte (Regel 14), der Rand der Welt bremst (F). Mitte beim Einschalten ist der zuletzt angetippte Hafen oder Linienpunkt dieses Besuchs, sonst die Mitte der Kartenfläche (Entscheidung des Nutzers). System 17 stellt den Knopf in seiner Leiste („Nah“ beziehungsweise „Welt“) und ruft die Karte; die Karte besitzt Zustand, Mitte und Verschieben (Entscheidung des Nutzers). Wechsel in 250 ms.
 6. **Nur Positionen skalieren.** In Übersicht, Nahsicht und bei der Stauchung im Zeitraffer skalieren nur Positionen. Strichstärken, Zeichengrößen und Schrift bleiben in dp gleich (Art Bible: „Die Schriftgröße schrumpft nicht“).
-7. **Auto-Versatz beim Sheet** (Entscheidung des Nutzers). Öffnet System 17 ein Sheet, meldet es dessen Oberkante. Die Karte bildet das Fokus-Rechteck aus den freigestellten Elementen und verschiebt sich in 200 ms (ease-out) so, dass es über dem Sheet liegt (F). Sie zoomt dabei nicht. Passt das Rechteck nicht, steht seine Oberkante am oberen Rand der Kartenfläche. Schließt das Sheet, fährt die Karte in 200 ms zurück. Der Versatz gilt in Übersicht und Nahsicht gleich.
+7. **Auto-Versatz beim Sheet** (Entscheidung des Nutzers). Öffnet System 17 ein Sheet, meldet es dessen Oberkante. Die Karte bildet das Fokus-Rechteck aus den freigestellten Elementen und verschiebt sich in 200 ms (ease-out) so, dass es über dem Sheet liegt (F). Sie zoomt dabei nicht. Passt das Rechteck nicht, steht seine Oberkante am oberen Rand der Kartenfläche. Schließt das Sheet, fährt die Karte in 200 ms zurück. Der Versatz gilt in Übersicht und Nahsicht gleich. Dasselbe gilt für das Rückkehr-Halbblatt von System 16: 16 meldet dessen Oberkante. Das Fokus-Rechteck bilden die Bahnen der Nachweise, die das Halbblatt im Block NACHWEIS zeigt. Ohne solche Bahnen verschiebt sich die Karte nicht. Schließt das Halbblatt oder zieht der Spieler es zum Logbuch hoch, fährt die Karte in 200 ms zurück (Nachzug Zeitraffer, 2026-11-21).
 
 **Bildaufbau**
 
@@ -62,7 +62,7 @@ Der Spieler bedient die Karte mit einem Daumen: Er tippt einen Hafen, eine Linie
 Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert (Schiffe und Reisen).
 
 9. **Rümpfe.** Ort und Zustand kommen aus der Lesesicht von Schiffe und Reisen. Ein fahrender Rumpf steht auf dem Punkt des Bogens, der dem Zeitanteil `(t − t_start) / (t_ankunft − t_start)` der **Bogenlänge** entspricht, nicht dem Kurvenparameter; so ist die Fahrt gleichmäßig. Rümpfe schrumpfen nicht, fahrende werden nie ausgedünnt.
-10. **Platzwahl je Hafen** (Art Bible „Beschriftung und Freiraum“, Schiffe und Reisen, Engpass und Grundsätze). Fest stehen Hafenkern, Ringstapel (immer mit vier Ringen gerechnet), Routen, Korridor der Abfahrtsreihe und das Bahnenband (`bahnenband` 14 dp, Platz für vier Bahnen; Edge Cases); das Band gilt immer als belegt, auch ohne Prognose. Danach wählen in dieser Folge: Engpass-Marke, Frachtpunkte, Name samt Ereignis-Winkel, zuletzt das Reede-Feld, das nie im Sektor der Marke liegt. Kandidaten sind 12 Sektoren zu 30 Grad um den Hafen, bewertet nach `platz_kosten` (F). Der Name bevorzugt `namen_seite` aus Weltdaten. Reicht der Platz nicht, gilt die Folge der Art Bible: wandern auf dem Bogen, zweizeilig umbrechen, zuletzt kürzen.
+10. **Platzwahl je Hafen** (Art Bible „Beschriftung und Freiraum“, Schiffe und Reisen, Engpass und Grundsätze). Fest stehen Hafenkern, Ringstapel (immer mit vier Ringen gerechnet), Routen, Korridor der Abfahrtsreihe und das Bahnenband (`bahnenband` 14 dp, Platz für vier Bahnen; Edge Cases); das Band gilt immer als belegt, auch ohne Prognose. Danach wählen in dieser Folge: Engpass-Marke, Frachtpunkte, Name samt Ereignis-Winkel, zuletzt das Reede-Feld, das nie im Sektor der Marke liegt. Die Frachtpunkte wählen ihren Sektor immer, auch bei `punkte` = 0 (unter `teu_je_punkt`), mit der Ausdehnung von 5 Punkten plus Zahl; der Sektor gilt dann als belegt, wie das Bahnenband (Entscheidung des Nutzers 2026-11-21). Kandidaten sind 12 Sektoren zu 30 Grad um den Hafen, bewertet nach `platz_kosten` (F). Der Name bevorzugt `namen_seite` aus Weltdaten. Reicht der Platz nicht, gilt die Folge der Art Bible: wandern auf dem Bogen, zweizeilig umbrechen, zuletzt kürzen.
 11. **Wann die Platzwahl läuft.** Nur bei geänderter Geometrie: Linie angelegt oder aufgelöst, Takt geändert, Wechsel zwischen Übersicht und Nahsicht, Öffnen (Rückkehr-Ansicht, denn erst dann setzen die Marken ein). Nie je Bild und nie beim Verschieben. Im selben Lauf bestimmt sich die Dichte-Stufe je Hafen (Schiffe und Reisen, Tabelle Dichte) nach Kollisionskriterium und Hysterese (F). Überlappen die Ringstapel zweier Häfen (F), zeigt jeder einen Ring und die Ziffer der Abfahrten in Knochen-Zwei (Liniennetz und Takt, AC-85).
 
 **Fokus und Abdeckung**
@@ -71,7 +71,7 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 
 **Bedienung** (Entscheidungen des Nutzers)
 
-13. **Freihaltezone.** Unten liegt die Leiste von System 17, `leiste_h` 72 dp plus Safe Area; ein offenes Sheet gehört ebenfalls System 17. Die Karte zeichnet darunter weiter, nimmt dort aber keine Geste an. In der Übersicht liegt dort kein Kartenelement, weil die Kartenfläche über der Zone endet.
+13. **Freihaltezone.** Unten liegt die Leiste von System 17, `leiste_h` 72 dp plus Safe Area (Wert von System 17); ein offenes Sheet gehört ebenfalls System 17. Die Karte zeichnet darunter weiter, nimmt dort aber keine Geste an. In der Übersicht liegt dort kein Kartenelement, weil die Kartenfläche über der Zone endet.
 14. **Gesten der Karte.** Tipp: Bewegung unter `tipp_weg` 12 dp und Dauer unter `tipp_dauer` 500 ms. Ziehen nur in der Nahsicht, ab 12 dp Bewegung; die Karte folgt dem Finger 1:1 und hält beim Loslassen an, ohne Nachlauf. Nur der erste Finger zählt; seine Touch-ID wird beim Aufsetzen gemerkt (iOS liefert IDs ungleich 0, Spike `netz-web-spike-2026-11-08`). Nie: Pinch, Doppeltipp, Langdruck, Ziehen in der Übersicht. Gesperrte Ränder: links und rechts je `rand_seite` 20 dp (Zurück-Wischen im Safari-Tab), oben `rand_oben` 24 dp plus Safe Area (Pull-to-Refresh); dort nimmt die Karte nichts an.
 15. **Treffer.** Ein Tipp meldet genau ein Ziel an System 17, im Vorrang: Brennpunkt (Hafen oder Linie mit Brennpunkt, mit Art und Ort) > Hafen > eigene Linie > fremde Linie > leer. Liegt an einem Hafen ein Brennpunkt, meldet die Karte den Brennpunkt; das Hafen-Panel öffnet System 17 aus dem Sheet. Rümpfe sind kein Ziel: Ein Tipp auf einen Rumpf trifft seine Linie, ein Rumpf ohne Linie (Überführung, Reede) den nächsten Hafen (Entscheidung des Nutzers). Der Kreis mit `r_hafen` um einen Hafenkern gehört dem Hafen: Liegt der Tipp darin, zählen nur die Ziele dieses Hafens (Brennpunkt am Hafen, Hafen). Ein Brennpunkt an einer Linie ist auf dem Bogen außerhalb der Hafenkreise und über die Rümpfe der Linie tippbar, außerdem über die Brennpunkt-Liste von System 17. „Leer“ nutzt System 17, um Panel oder Fokus zu schließen. Trefferradien und Gleichstand stehen in Formulas.
 
@@ -87,7 +87,7 @@ Zwei unabhängige Achsen.
 
 | Zustand | Maßstab | Ziehen | Übergang hinein |
 | ---- | ---- | ---- | ---- |
-| Übersicht | `massstab_ue` | nein | Ruf „Welt“ von 17, 250 ms; Start jedes Besuchs |
+| Übersicht | `massstab_ue` | nein | Ruf „Welt“ von 17 oder von 19 (vor dem ersten Schritt eines Teils; Nachzug N9), 250 ms; Start jedes Besuchs |
 | Nahsicht | `nah_faktor · massstab_ue` | ein Finger | Ruf „Nah“ von 17, 250 ms |
 | Auto-Versatz (Zusatz zu beiden) | unverändert | in der Nahsicht ja | Sheet auf oder zu, 200 ms |
 
@@ -97,14 +97,15 @@ Zwei unabhängige Achsen.
 | ---- | ---- | ---- | ---- |
 | Ruhe | Grundbild | Standard | – |
 | Lauf (Zeitraffer) | Petrol-Tief; Positionen waagrecht gestaucht für den 56-dp-Streifen von System 16; keine Namen, Marken, Frachtpunkte, Prognose, Nachweis, Heckwelle; ein Tipp meldet nur „Lauf beenden“ an 16; Ausschnitt fest auf Übersicht | Ruf von 16 beim Öffnen | 16 meldet Ende: Streifen hinaus (16), Karte in 150 ms auf volle Breite und Petrol-Grund |
-| Rückkehr-Einsetzen | Marken und Frachtpunkte setzen ein (Engpass und Grundsätze, 200 ms), danach schließt der Nachweis (Folge in Nachweis) | Ende des Laufs | Ende der Folge, oder Tipp: sofort Schlussbild |
+| Rückkehr-Einsetzen | Marken und Frachtpunkte setzen ein (Engpass und Grundsätze, 200 ms), danach schließt der Nachweis (Folge in Nachweis) | Meldung „Ende“ von 16, nach Lauf, nach Aufholen oder ohne Lauf (Zeitraffer, Zustände) | Ende der Folge, oder Tipp: sofort Schlussbild. In beiden Fällen meldet die Karte 16 einmal „Ende der Einsetz-Folge“, ohne bereiten Nachweis direkt nach den Marken, bei reduzierter Bewegung im selben Bild wie das Schlussbild |
+| Nachweis-Folge (im Besuch) | Folge des Schließens nach Nachweis (Visual/Audio), ohne Einsetzen der Marken | ein Nachweis wird Bereit, während die Karte frei ist (kein Sheet, Fokus, Einstieg, Halbblatt), oder die Karte wird mit einem bereiten Nachweis frei, auch direkt nach dem Schließen des Halbblatts (Nachweis, „Ergebnis wird während eines Besuchs fertig“; Zeitraffer, Edge Cases) | Ende der Folge, oder Tipp: sofort Schlussbild. Keine Meldung; 17 wartet nach seiner Regel 18 |
 | Fokus | Abdeckung, Freistellung nach Brennpunkte und Maßnahmen | Ruf von 17 mit Brennpunkt | Ruf von 17, 200 ms |
 | Linienfilter | Abdeckung, Frachtpunkte nur der Linie | Ruf von 17 mit Linie | Ruf von 17, 200 ms |
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
 | Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
 | Einstieg | Abdeckung neutral und höher; frei bleibt nur das gerufene Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens oder Brennpunkt-Marke) samt Führungsring | Ruf von 19 | Ruf von 19 |
 
-Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt.
+Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt. Kommt während Rückkehr-Einsetzen oder Nachweis-Folge ein solcher Ruf, steht zuerst das Schlussbild, dann gilt der Ruf.
 
 ### Interactions with Other Systems
 
@@ -121,7 +122,7 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 | Ereignisse (klein) | liest | Ereignis je Hafen: angekündigt oder aktiv, Schub oder Flaute | Ereignisse |
 | KI-Reederei | indirekt | Linien und Rümpfe über Liniennetz und Schiffe; Fremd 1, Linie 2 dp (beantwortet KI-Reederei Open Question 6) | Karte |
 | Reederei-Identität (18) | liest | Hausfarbe | Reederei-Identität |
-| Zeitraffer, Rückkehr, Logbuch (16) | gibt und erhält | 16 ruft Lauf, gibt die Zeit des gezeigten Stands, meldet Ende; die Karte meldet „Tipp im Lauf“ | Karte |
+| Zeitraffer, Rückkehr, Logbuch (16) | gibt und erhält | 16 ruft Lauf, gibt die Zeit des gezeigten Stands, meldet Ende und die Halbblatt-Oberkante (Regel 7); die Karte meldet „Tipp im Lauf“ und „Ende der Einsetz-Folge“ | Karte |
 | Entscheidungs-Oberfläche (17) | gibt und erhält | 17 ruft Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, meldet Sheet-Oberkante; die Karte meldet Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand und Element-Rechtecke | Karte |
 | Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element und vor einem Teil „Welt“; die Karte liefert dessen Rechteck | Karte |
 | Audio (26) | – | Die Karte spielt keine Töne | – |
@@ -178,7 +179,7 @@ The auto_versatz formula is defined as:
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| sheet_oben | float | kf_oben bis H | calculated | Oberkante des Sheets, gemeldet von System 17 |
+| sheet_oben | float | kf_oben bis H | calculated | Oberkante des Sheets (gemeldet von System 17) oder des Rückkehr-Halbblatts (gemeldet von System 16, Regel 7) |
 | fokus_luft | float | 8 bis 32 | data file | Abstand des Fokus zur Sheet-Kante, Startwert 16 (gleich dem weichen Rand der Freistellung) |
 | r_oben, r_unten | float | Bildmaße | calculated | Fokus-Rechteck: Hülle aller freigestellten Elemente samt Namen |
 | dy | float | negativ bis positiv | calculated | Verschiebung der Karte, Übergang 200 ms ease-out |
@@ -372,11 +373,11 @@ Mockup: `.playwright-mcp/kn-deps.png`.
 
 Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weiter (Edge Cases, Daten).
 
-**Nachgelagert** (alle ohne GDD; die Verträge in Detailed Design, Interactions sind vorläufig, bis diese GDDs sie bestätigen)
+**Nachgelagert** (die Verträge in Detailed Design, Interactions; von 16, 17 und 19 bestätigt)
 
 | System | Art | Was es von der Karte braucht |
 | ---- | ---- | ---- |
-| Zeitraffer, Rückkehr, Logbuch (16) | hart | Darstellung Lauf (Stauchung, ohne Namen, Marken, Prognose), Ende des Laufs, Rückkehr-Einsetzen |
+| Zeitraffer, Rückkehr, Logbuch (16) | hart | Darstellung Lauf (Stauchung, ohne Namen, Marken, Prognose), Ende des Laufs, Rückkehr-Einsetzen mit Meldung „Ende der Einsetz-Folge“, Auto-Versatz bei Halbblatt-Oberkante |
 | Entscheidungs-Oberfläche (17) | hart | Treffer, Ruf Nah oder Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Auto-Versatz bei Sheet-Oberkante, Element-Rechtecke, Freihaltezone |
 | Reederei-Identität (18) | hart | Karte als Fläche, auf der die Hausfarbe sichtbar wird |
 | Einstieg (19) | hart | Abdeckung Einstieg, Führungsring, Element-Rechtecke |
@@ -410,9 +411,8 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | `ring_luft` | 2 dp | 0 bis 6 | Früher ein Ring plus Ziffer | Stapel berühren sich | `nah_faktor` |
 | `bahnenband` | 14 dp | 14 bis 20 | Platz an dichten Häfen | Unter 14 dp hat die vierte Bahn keinen Platz; nicht zulässig | `dichte_puffer`; Prognose (höchstens 3 bestätigte und 1 gewählte Bahn) |
 | `vorzug_r` | 24 dp | 16 bis 40 | Ferne Landflächen zählen als Landseite | Nur der Hafenkern statt seiner Umgebung wird geprüft | – |
-| `leiste_h` | 72 dp | 56 bis 96 | Kartenfläche kleiner | Knöpfe unter 44 dp plus Rand | Gehört System 17; hier vorläufig bis zu dessen GDD |
 
-**Verwiesen, nicht dupliziert:** `teu_je_punkt` 120 (Fracht und Nachfrage, Registry), Abdeckung 70 % und weicher Rand 16 dp (Brennpunkte und Maßnahmen), Dauern der Übergänge der Fachsysteme (jeweiliges GDD).
+**Verwiesen, nicht dupliziert:** `leiste_h` 72 dp (Entscheidungs-Oberfläche, Tuning Knobs; Registry), `teu_je_punkt` 120 (Fracht und Nachfrage, Registry), Abdeckung 70 % und weicher Rand 16 dp (Brennpunkte und Maßnahmen), Dauern der Übergänge der Fachsysteme (jeweiliges GDD).
 
 ## Visual/Audio Requirements
 
@@ -483,9 +483,9 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 
 **Pflichten der Karte gegenüber anderen Oberflächen**
 
-- **Element-Rechtecke.** Für jedes tippbare Ziel (Hafen, Linie, Brennpunkt) liefert die Karte auf Anfrage ein Rechteck in Bildschirm-dp, damit 17 Sheets und 19 Führungsringe anlegen können. Für System 19 liefert sie zusätzlich Rechtecke für einen eigenen Rumpf (fahrend oder stehend) und für die Frachtpunkte eines Hafens; wartet dort keine Fracht, ist es der Platz, den die Platzwahl (Regel 10) den Frachtpunkten gibt. Diese beiden sind keine Tipp-Ziele (Nachzug Einstieg N9, 2026-11-19).
+- **Element-Rechtecke.** Für jedes tippbare Ziel (Hafen, Linie, Brennpunkt) liefert die Karte auf Anfrage ein Rechteck in Bildschirm-dp, damit 17 Sheets und 19 Führungsringe anlegen können. Für System 19 liefert sie zusätzlich Rechtecke für einen eigenen Rumpf (fahrend oder stehend) und für die Frachtpunkte eines Hafens; das ist immer der Platz, den die Platzwahl (Regel 10) den Frachtpunkten gibt, auch bei `punkte` = 0 (unter `teu_je_punkt`). Diese beiden sind keine Tipp-Ziele (Nachzug Einstieg N9, Freigabe des Nutzers 2026-11-20).
 - **Treffer-Meldung.** Je Tipp genau eine Meldung mit Ziel-Art und Kennung (Regel 15).
-- **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl, Sheet-Oberkante (für den Auto-Versatz), Lauf und Lauf-Ende (16), Einstieg (19). Die Ruf-Formate stehen in Detailed Design (Interactions) und sind vorläufig, bis 16, 17 und 19 entworfen sind.
+- **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Sheet-Oberkante für den Auto-Versatz (17); Lauf, Lauf-Ende und Halbblatt-Oberkante (16); Einstieg und Welt (19). Ausgehend: Treffer und Ausschnitt-Zustand (17), Element-Rechtecke (17 und 19), „Tipp im Lauf“ und „Ende der Einsetz-Folge“ (16). Die Ruf-Formate stehen in Detailed Design (Interactions).
 - **Tippziele.** Jedes Ziel hat mindestens 44 dp Trefferfläche (`r_hafen` und `r_linie` je 22 dp, Formel `treffer`).
 
 **Text.** Auf der Karte stehen nur Hafennamen und die Ziffern der Ringstapel, in Knochen-Zwei nach der Art Bible. Die Schriftgröße legt die UX-Spec des Hauptbildschirms fest; sie schrumpft nie, auch nicht in der Übersicht (Regel 6).
@@ -576,6 +576,10 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 - **AC-37** (Hafenauswahl) **GIVEN** `KN_M` und `FAKE_17`, **WHEN** `FAKE_17` Hafenauswahl für Rotterdam ruft, **THEN** liegt in 200 ms die Abdeckung mit 70 % auf den Ebenen 3 bis 12, frei bleiben Rotterdam, seine Marke und die eigenen Routen, die Rotterdam anlaufen; ein folgender Ruf Fokus ersetzt die Hafenauswahl (der letzte Ruf gilt).
 - **AC-38** (Platzwahl-Wechsel) **GIVEN** `KN_M` mit dem Namen Rotterdam in Sektor 2, **WHEN** ein neuer Snapshot eine Route durch Sektor 2 legt, **THEN** gleitet der Name in 150 ms in seinen neuen Sektor; bei reduzierter Bewegung steht er im nächsten Bild dort.
 - **AC-39** (Game Feel) **GIVEN** Nahsicht und ein Ziehen von 100 dp, **WHEN** der Finger losgelassen wird, **THEN** ändert sich der Versatz im nächsten Bild nicht mehr (kein Schwung), und während des Ziehens weicht der Versatz höchstens ein Bild vom Finger ab.
+- **AC-40** (Integration, Einstieg 19, Nachzug N9) **GIVEN** `KN_M` in der Nahsicht, `FAKE_19`, ein fahrender und ein stehender eigener Rumpf, Hamburg mit 360 TEU wartend, Rotterdam mit 0 TEU, **WHEN** `FAKE_19` „Welt“ ruft, **THEN** steht nach 250 ms die Übersicht. **WHEN** `FAKE_19` danach nacheinander „Einstieg“ mit dem fahrenden Rumpf, dem stehenden Rumpf, den Frachtpunkten von Hamburg, den Frachtpunkten von Rotterdam und ohne Element ruft, **THEN** liefert die Karte je ein Rechteck in Bildschirm-dp: um den Rumpf an seinem `rumpf_ort` zum Zeitpunkt des Rufs, um den Frachtpunkt-Platz von Hamburg und um den von Rotterdam. Die Abdeckung liegt jeweils auf den Ebenen 3 bis 12; frei bleibt nur das gerufene Element samt Führungsring, ohne Element ist nichts frei. Mit 100 TEU und mit 130 TEU in Rotterdam ist dessen Rechteck gleich, und der Zähler der Platzwahl-Läufe bleibt 0. Ein Tipp auf Rumpf oder Frachtpunkte meldet an `FAKE_17` nur Ziele nach Regel 15 (Linie, Hafen), nie Rumpf oder Frachtpunkte. Ob der Ring einem fahrenden Rumpf folgt, prüft dieses AC nicht.
+- **AC-41** (Regel 7, Halbblatt, 16) **GIVEN** `KN_REF`, `FAKE_16` und ein bereiter Nachweis, dessen Bahn das Fokus-Rechteck 160 bis 520 bildet, **WHEN** `FAKE_16` die Halbblatt-Oberkante 470 meldet, **THEN** verschiebt sich die Karte in 200 ms um −66 dp. Zeigt der Block NACHWEIS keine Bahn, ist `dy` 0. Schließt das Halbblatt oder wird es zum Logbuch hochgezogen, fährt die Karte in 200 ms zurück. Bei reduzierter Bewegung beides ohne Übergang.
+- **AC-42** (Rückkehr-Einsetzen, 16) **GIVEN** `KN_M` und `FAKE_16`, **WHEN** `FAKE_16` „Ende“ meldet, **THEN** meldet die Karte genau einmal „Ende der Einsetz-Folge“, und zwar: mit einem bereiten Nachweis im Bild, in dem das Schlussbild seiner letzten Bahn steht; nach einem Tipp während der Folge im Bild des Schlussbilds; ohne bereiten Nachweis im Bild, in dem die Marken stehen (nach 200 ms); bei reduzierter Bewegung im ersten Bild. Dasselbe gilt, wenn `FAKE_16` „Ende“ ohne vorherigen Lauf meldet.
+- **AC-43** (Nachweis-Folge im Besuch) **GIVEN** `KN_M` in Ruhe, **WHEN** ein Nachweis der Fake-Lesesicht Bereit wird, **THEN** läuft seine Folge sofort, und weder `FAKE_16` noch `FAKE_17` erhalten eine Meldung. **GIVEN** ein offener Fokus, **WHEN** der Nachweis Bereit wird, **THEN** bleibt die Strichelung stehen, und die Folge läuft, sobald `FAKE_17` den Fokus beendet. **GIVEN** eine laufende Folge, **WHEN** `FAKE_17` Fokus ruft, **THEN** steht im selben Bild das Schlussbild, danach blendet der Fokus in 200 ms ein.
 
 ## Open Questions
 
@@ -585,7 +589,7 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | ---- | ---- | ---- | ---- |
 | OQ-1 | Hält die Platzwahl aller Häfen ihr Budget von 16 ms je Snapshot? Der Wert ist geschätzt, nicht gemessen. | `performance-analyst` | Messung am Referenzgerät vor `/create-epics` |
 | OQ-2 | Erkennt ein Spieler in drei Sekunden, wo es klemmt („Drei-Sekunden-Blick“)? | `game-designer` | erster MVP-Spieltest |
-| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). Für 19 beantwortet (Einstieg, Interactions, 2026-11-19: Ruf mit oder ohne Element, Rechteck, Ende des Rufs; Ring als offener Bogen). | `game-designer` | `/design-system` für 16 und 19 |
+| OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). Für 19 beantwortet (Einstieg, Interactions, 2026-11-19: Ruf mit oder ohne Element, Rechteck, Ende des Rufs; Ring als offener Bogen). Für 16 beantwortet (Zeitraffer, Rückkehr, Logbuch, Interactions, 2026-11-21: Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; Meldungen „Tipp im Lauf“ und „Ende der Einsetz-Folge“). | `game-designer` | `/design-system` für 16 und 19 |
 | OQ-4 | Wie werden Browser-Zoom und Doppeltipp-Zoom im Web-Export technisch gesperrt? | `technical-director` (ADR) | vor `/create-epics` |
 | OQ-5 | Wie viel Akku kostet die Heckwelle mit `welle_fps` 10 (AC-36)? Über dem 1,5-fachen entscheidet der Nutzer über `welle_fps`. | `performance-analyst` | Prüfpunkt A |
 | OQ-6 | Wirken 1,5-dp-Ringe in Godot 4.7 ohne Antialiasing-Saum zu dünn? | `technical-artist` | Gerätetest vor `/create-epics` |
