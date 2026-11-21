@@ -341,7 +341,7 @@ Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms b
 12. Kleine Ereignisse, etwa Nachfrage-Verschiebungen, damit die 14 Tage Echtzeit-Test nicht eintönig werden.
 13. Test-Messung: Protokoll von Rückkehr-Tagen und Prognose-Trefferquote im Spielstand, von Testenden exportierbar, damit die Abbruchkriterien ohne Server messbar sind.
 
-Die Punkte 12 und 13 kamen mit `/map-systems` dazu; die Zeitschätzung ist nicht neu gerechnet, die 300 Bau-Stunden bleiben.
+Die Punkte 12 und 13 kamen mit `/map-systems` dazu. Die Neuschätzung vom 2026-11-21 (`production/estimates/mvp-estimate-2026-11-21.md`) erwartet etwa 200 Bau-Stunden (Spanne 100 bis 385); der Deckel von 300 Bau-Stunden bleibt.
 
 **Explicitly NOT in MVP** (defer to later):
 
@@ -352,11 +352,11 @@ Die Punkte 12 und 13 kamen mit `/map-systems` dazu; die Zeitschätzung ist nicht
 - Englisch (Vorschlag: Texte von Anfang an extern, MVP nur auf Deutsch)
 - Balancing der Netzstile
 
-**Deckel:** 300 Stunden Bau, Spikes eingerechnet. Design zählt zusätzlich, grob 45 bis 90 Stunden, höchstens 90 Stunden; ist die Grenze erreicht, bekommen offene Systeme weniger Tiefe. Harter Stopp am 31. Oktober 2027, unabhängig vom Stundenstand. Erwartetes Ende etwa Mitte September bis Ende Oktober 2027 statt Anfang August. Design und Bau werden ab der ersten Stunde getrennt mitgeschrieben. Die Stunden der Prüfpunkte sind Bau-Stunden. (Entscheidungen des Nutzers beim Gate Systems Design.)
+**Deckel:** 300 Stunden Bau, Spikes eingerechnet. Design zählt zusätzlich, grob 45 bis 90 Stunden, höchstens 90 Stunden; ist die Grenze erreicht, bekommen offene Systeme weniger Tiefe. Harter Stopp am 31. Oktober 2027, unabhängig vom Stundenstand. Erwartetes Ende etwa Mitte September bis Ende Oktober 2027 statt Anfang August. Design und Bau werden ab der ersten Stunde getrennt mitgeschrieben, in `production/hours.md`. Die Stunden der Prüfpunkte sind Bau-Stunden. Technical Setup zählt als Bau gegen die 300 Stunden; die 40 Stunden von Prüfpunkt A zählen erst ab dem Ende von Technical Setup. Design-Verbrauch bis 2026-11-21: etwa 15 von 90 Stunden, der Konzepttag vor dem Gate zählt nicht. (Entscheidungen des Nutzers beim Gate Systems Design und bei der Neuschätzung vom 2026-11-21.)
 
 | Prüfpunkt | Stand | Muss erfüllt sein |
 | ---- | ---- | ---- |
-| A | 40 Stunden Bau | Simulation und Prognose laufen im Handybrowser auf Android und iPhone; Spielstand übersteht 8 Tage Pause |
+| A | 40 Stunden Bau nach Technical Setup | Simulation und Prognose laufen im Handybrowser auf Android und iPhone; Spielstand übersteht 8 Tage Pause |
 | B | 150 Stunden Bau | Kernschleife mit beiden Netzstilen im Zeitraffer spielbar |
 | C | 230 Stunden Bau | Feature-Stopp, Echtzeit-Test startet |
 
