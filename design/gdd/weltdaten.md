@@ -346,7 +346,7 @@ Die genannten GDDs außer Simulationskern, Konzept, Art Bible und Systemindex ex
 | Regel 8, Edge Case gleicher Umweg | Liniennetz und Takt | Häfen, Distanzen, Fahrtwahl | offen |
 | Interactions | Fracht und Nachfrage | Nachfragewerte je Kennung (Startwerte `aufkommen` und `anziehung` in der Regeldatei von Fracht und Nachfrage) | vorhanden |
 | Regel 11, Edge Cases Darstellung | Karte und Netzdarstellung | Zeichnen, Ersatzlinie, Screenshot-Abnahme | offen |
-| Interactions | Reederei-Identität | Häfen für den Heimathafen | offen |
+| Interactions | Reederei-Identität | Häfen für den Heimathafen | vorhanden (Reederei-Identität Regel 6, Approved; Nachzug 2026-11-21) |
 | Interactions | Fortschritt | Regionen, Häfen, Schiffsklassen | offen |
 
 ## Acceptance Criteria

@@ -369,7 +369,7 @@ Mockup: `.playwright-mcp/kn-deps.png`.
 | Fracht und Nachfrage | weich | Wartende TEU je Hafen mit und ohne Weg, je Linie und Richtung; `teu_je_punkt` | Approved; nennt dieses System |
 | Ereignisse (klein) | weich | Ereignis je Hafen (Lesesicht Regel 13) | Designed; nennt dieses System |
 | KI-Reederei | weich, indirekt | über Liniennetz und Schiffe; Linie 2 dp in Fremd 1 (beantwortet deren Open Question 6) | Designed; nennt dieses System |
-| Reederei-Identität (18) | weich | Hausfarbe; ohne sie Minze `#40D0B0` | kein GDD; weicher Kreis 15 ↔ 18: die Karte liest nur einen Farbwert, 18 zeichnet über die Karte |
+| Reederei-Identität (18) | weich | Hausfarbe (`hausfarbe_hex`); ohne sie Minze `#40D0B0` | Approved (Nachzug 2026-11-21); weicher Kreis 15 ↔ 18: die Karte liest nur einen Farbwert, 18 zeichnet über die Karte |
 
 Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weiter (Edge Cases, Daten).
 
@@ -498,7 +498,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 
 ## Cross-References
 
-Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs dort stehen hier; Reederei-Identität (18) und die nachgelagerten Systeme 16, 17, 19 und 26 haben noch kein GDD und daher keine Zeile.
+Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs dort stehen hier; Reederei-Identität (18) und die nachgelagerten Systeme 16, 17 und 19 haben inzwischen eine Zeile (Nachzug 2026-11-21); 26 hat noch kein GDD und daher keine Zeile.
 
 | Dieses Dokument nutzt | Quelle | Art | Stelle hier |
 | ---- | ---- | ---- | ---- |
