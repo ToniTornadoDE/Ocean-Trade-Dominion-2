@@ -18,7 +18,7 @@
 | Aspect | Detail |
 | ---- | ---- |
 | **Genre** | Wirtschafts- und Aufbausimulation, Logistik/Netzbau, asynchron |
-| **Platform** | Mobile: Web-App im Handy-Browser und als Home-Screen-App, iOS und Android, nur Hochformat, einhändig. Keine Store-Builds |
+| **Platform** | Mobile: Web-App im Handy-Browser und als Home-Screen-App, iOS und Android, nur Hochformat; im MVP wird nur das iPhone getestet, Android bleibt ungeprüft (Entscheidung des Nutzers 2026-11-21), einhändig. Keine Store-Builds |
 | **Target Audience** | Planer und Optimierer, siehe Target Player Profile |
 | **Player Count** | MVP: Einzelspieler gegen KI-Reederei. Vision: gemeinsame Welt mit Menschen und KI, nur indirekt über den Markt |
 | **Session Length** | 2 bis 4 Besuche täglich, je 3 bis 10 Minuten |
@@ -308,7 +308,7 @@ Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms b
 
 ### Open Questions
 
-- Taugt Godot auch auf Android, als Home-Screen-App und über längere Laufzeit? Belegt sind Safari-Tab und Home-Screen-App auf dem iPhone 18 Pro (Spikes vom 2026-11-09); Android und längere Laufzeit bleiben offen bis Prüfpunkt A.
+- Taugt Godot auch auf Android, als Home-Screen-App und über längere Laufzeit? Belegt sind Safari-Tab und Home-Screen-App auf dem iPhone 18 Pro (Spikes vom 2026-11-09); Die längere Laufzeit bleibt offen bis Prüfpunkt A. Android wird im MVP nicht getestet (Entscheidung des Nutzers 2026-11-21).
 - Definition der Nachweis-Zuordnung: Headless-Spike vor dem MVP.
 - Genaue Abrechnungszeitpunkte (festgelegt: etwa zweimal täglich, damit Wettbewerb Besuchshäufigkeit nicht belohnt): game-designer.
 - Onboarding zur Home-Screen-Installation auf iOS: UX. Install-Aufforderung auf iOS: NOT SOURCEABLE.
@@ -356,7 +356,7 @@ Die Punkte 12 und 13 kamen mit `/map-systems` dazu. Die Neuschätzung vom 2026-1
 
 | Prüfpunkt | Stand | Muss erfüllt sein |
 | ---- | ---- | ---- |
-| A | 40 Stunden Bau nach Technical Setup | Simulation und Prognose laufen im Handybrowser auf Android und iPhone; Spielstand übersteht 8 Tage Pause |
+| A | 40 Stunden Bau nach Technical Setup | Simulation und Prognose laufen im Handybrowser auf dem iPhone; Spielstand übersteht 8 Tage Pause |
 | B | 150 Stunden Bau | Kernschleife mit beiden Netzstilen im Zeitraffer spielbar |
 | C | 230 Stunden Bau | Feature-Stopp, Echtzeit-Test startet |
 

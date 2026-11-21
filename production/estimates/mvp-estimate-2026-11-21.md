@@ -184,3 +184,8 @@ A kann deshalb scheitern, obwohl noch Stunden übrig sind.
   - Zeilen 355 bis 363 nachziehen: Zählung von Prüfpunkt A ab Setup-Ende, Topf Setup.
   - Die Änderung braucht eine eigene Freigabe. GDDs sind hier nicht geändert.
 - `production/gate-checks/gate-check-technical-setup-2026-11-20.md`: Die Producer-Concerns 1 bis 3 sind mit diesem Dokument abgearbeitet. Bestätigen soll das der nächste Gate-Lauf.
+
+## Nachtrag 2026-11-21
+
+- Der Nutzer hat entschieden: kein Android-Test im MVP. Prüfpunkt A gilt nur für das iPhone. Damit entfallen das Android-Referenzgerät und der Android-Anteil der Zusätze für Prüfpunkt A (Zeilen 87, 90, 125, 147, 158, 166); die Zahlen sind nicht neu gerechnet, der Effekt liegt innerhalb der Spanne.
+- Das Konzept ist nachgezogen (Commit bd409db und der Folgecommit).
