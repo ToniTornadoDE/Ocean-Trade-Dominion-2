@@ -376,7 +376,7 @@ Das Schließen ist ein Akzent je Fenster, kein Akzent je Eingriff, weil die Erge
 
 **Ergebnis wird während eines Besuchs fertig**
 
-Die Zustandstabelle nennt nur „beim ersten Öffnen danach“. Wird ein Fenster während eines laufenden Besuchs Bereit:
+Die Zustandstabelle (Zeile Bereit) nennt beide Fälle; im Einzelnen gilt, wenn ein Fenster während eines laufenden Besuchs Bereit wird:
 
 | Lage | Karte | Liste |
 | ---- | ---- | ---- |

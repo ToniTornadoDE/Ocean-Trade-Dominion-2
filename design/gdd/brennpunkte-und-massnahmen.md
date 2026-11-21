@@ -358,7 +358,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 
 | Ort | Form |
 | ---- | ---- |
-| Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus, eigene Bahn 3 dp neben der Ziel-Route, Stärke 2, 3 oder 4 dp je Stufe, mindestens 2 × längster Rumpf lang |
+| Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus (bei Minus Strich-Punkt 6/2/2/2; Prognose, Visual/Audio), eigene Bahn 3 dp neben der Ziel-Route, Stärke 2, 3 oder 4 dp je Stufe, mindestens 2 × längster Rumpf lang |
 | Karte, `grundsatz_setzen` | offener Messing-Bogen um den Brennpunkt-Hafen nach Prognose; gezeichnet von Karte und Netzdarstellung (2026-11-16) |
 | Sheet | Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente |
 | Gesperrt | Eintrag in Knochen-Zwei, ohne Strichmuster, mit Verweis „Schiff kaufen“ |
@@ -376,7 +376,7 @@ Messing steht nie auf dem Knochenweiß-Bogen (1,75:1). Zahl und Wörter der Stuf
 | Brennpunkt verschwindet bei offenem Sheet | Text „Hier klemmt nichts mehr“, Freistellung bleibt | ohne Übergang |
 | Bearbeitet, Liste | Eintrag bleibt, Zusatz „Maßnahme gesetzt“ in Knochen-Zwei, ohne Gewichtswechsel | |
 | Bearbeitet, Karte | keine Änderung am Brennpunkt; die Engpass-Marke bleibt, bis die Bedingung endet | |
-| Bestätigte Prognose | Die Messing-Strichelung der angenommenen Maßnahme bleibt bis zum Nachweis auf ihrer Bahn stehen und schließt sich dann zur Knochenweiß-Linie des Nachweises (Entscheidung des Nutzers, 2026-11-13; Art Bible, Nachweis). Nur bei Maßnahmen mit eigenem Nachweis, also höchstens `eingriffe_nachweis_max` Bahnen | bis zum Nachweis |
+| Bestätigte Prognose | Die Messing-Strichelung der angenommenen Maßnahme bleibt bis zum Nachweis auf ihrer Bahn stehen und schließt sich dann zur Knochenweiß-Linie des Nachweises (Entscheidung des Nutzers, 2026-11-13; Art Bible, Nachweis). Nur bei Maßnahmen mit eigenem Nachweis, also höchstens `eingriffe_nachweis_max` Bahnen. Beim Bestätigen verschwindet der Vorschau-Strich der Wahl ohne Übergang. Danach steht 1 h Spielzeit lang kein Strich. Ab dann zeigt er die Stufe an `strich_m` und folgt still der vergangenen Zeit (Prognose Regel 14) | bis zum Nachweis |
 
 Bei reduzierter Bewegung erscheint nur das Schlussbild.
 
@@ -399,7 +399,7 @@ Bei reduzierter Bewegung erscheint nur das Schlussbild.
 | ---- | ---- | ---- |
 | Tipp auf Brennpunkt (Liste oder Karte) bis Sheet und Fokus stehen | unmittelbar | höchstens 100 ms bis zum ersten Bild des Sheets, Fokus-Übergang 200 ms |
 | Prognose je Maßnahme | erscheint ohne Warten, darf nachreifen | Stufe innerhalb des Prognose-Budgets (unter 100 ms auf günstigem Gerät, Systemindex High-Risk); dauert es länger als 150 ms, steht „wird gerechnet“ an der Stelle der Stufe, ohne Spinner |
-| Wahl einer Maßnahme | die Karte antwortet am selben Ort | Messing-Strich erscheint in höchstens 100 ms nach dem Tipp |
+| Wahl einer Maßnahme | die Karte antwortet am selben Ort | Messing-Strich erscheint, sobald die Prognose den ersten Messpunkt erreicht hat, ohne Platzhalter-Strich; davor steht ab 150 ms „wird gerechnet“ (Prognose, Game Feel) |
 | Bestätigen | fest, nicht feierlich | Knopf sofort gesperrt; „Wird gesichert“ erst ab 150 ms, damit ein schnelles Sichern nicht flackert |
 | Natürlicher Stopp | ruhiger Abschluss | Ist alles bearbeitet oder ohne Maßnahme, zeigt die Liste „Alles bearbeitet. Das Netz läuft.“; kein Sound, keine Animation |
 
@@ -620,7 +620,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - Der gewählte Eintrag zeigt die Prognose des Doubles und den Knopf „Maßnahme bestätigen“.
   - Davor steht „Ohne eigenen Nachweis“.
   - Der Verweis auf Investitionen ist sichtbar.
-  - Das erste Bild des Sheets steht höchstens 100 ms nach dem Tipp, der Messing-Strich höchstens 100 ms nach der Wahl (Performance-Marken). Der gesperrte Eintrag steht in Knochen-Zwei ohne Strichmuster.
+  - Das erste Bild des Sheets steht höchstens 100 ms nach dem Tipp, der Messing-Strich im ersten Bild, nachdem das Prognose-Double den ersten Messpunkt geliefert hat; vorher gibt es keinen Strich (Performance-Marken; Prognose, Game Feel). Der gesperrte Eintrag steht in Knochen-Zwei ohne Strichmuster.
 - **AC-33** (UI) **GIVEN** die drei Sonderlagen, **WHEN** `bm-nichts-mehr.png`, `bm-keine-massnahme.png` und `bm-netz-holt-auf.png` entstehen, **THEN** gilt:
   - Das erste Sheet zeigt „Hier klemmt nichts mehr“ mit weiter wählbaren Maßnahmen. Wird eine bestätigt, nimmt der Kern sie mit ID an.
   - Das zweite zeigt nur „Hier hilft gerade keine Maßnahme.“ und den Verweis.
@@ -643,8 +643,8 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | ---- | ---- | ---- |
 | Nachzüge im Simulationskern, in Engpass und Grundsätze, Liniennetz und Takt, Schiffe und Reisen, Fracht und Nachfrage sowie Weltdaten | Nutzer, je GDD einzeln freigegeben | Ausgeführt am 2026-11-13, soweit freigegeben (Blocker 1 und 2 des Design-Reviews); Stand je GDD in Cross-References |
 | Systemindex Zeile 11: Nachweis hängt von diesem System ab (Definition „Maßnahme“), die Zeile nennt es nicht | Nachweis, `/map-systems` | Beim GDD Nachweis |
-| Art Bible ergänzen: (1) Linie aus dem Takt im Abschnitt „Brennpunkt mit Prognose“ und genaue Zuordnung der Kartenbelege; (2) Abdeckung 70 % nur über den Netz-Ebenen, weicher Rand 16 dp (entschieden); (3) Ort der Prognose für `grundsatz_setzen`; (4) bestätigte Strichelung bleibt bis zum Nachweis (entschieden); (5) Form für die Richtung einer Prognose; (6) Umriss-Rumpf nur für „außerhalb des Takts“; (7) Abschnitt 7 UI/HUD | `art-director`, Nutzer | Vor Karte und Netzdarstellung |
-| Bestätigen Prognose und Nachweis, dass die Strichelung bis zum Nachweis stehen bleibt und dass die Prognose höchstens 3 Stufen hat? | Prognose, Nachweis | Bei deren GDDs |
+| Art Bible ergänzen: (1) Linie aus dem Takt im Abschnitt „Brennpunkt mit Prognose“ und genaue Zuordnung der Kartenbelege; (2) Abdeckung 70 % nur über den Netz-Ebenen, weicher Rand 16 dp (entschieden); (3) Ort der Prognose für `grundsatz_setzen` (beantwortet: offener Bogen um den Hafen, Prognose und Karte); (4) bestätigte Strichelung bleibt bis zum Nachweis (entschieden); (5) Form für die Richtung einer Prognose (beantwortet: Strichelung bei Plus, Strich-Punkt bei Minus, Prognose); (6) Umriss-Rumpf nur für „außerhalb des Takts“; (7) Abschnitt 7 UI/HUD | `art-director`, Nutzer | Vor Karte und Netzdarstellung |
+| Bestätigen Prognose und Nachweis, dass die Strichelung bis zum Nachweis stehen bleibt und dass die Prognose höchstens 3 Stufen hat? | Prognose, Nachweis | Beantwortet 2026-11-21: ja; Prognose Regeln 7 und 14, Nachweis Regel 13 |
 | Passen `massnahmen_je_brennpunkt` (3) Forks in das Prognose-Budget von unter 100 ms auf dem günstigen Gerät? | Prognose, Spike | Prüfpunkt A |
 | Darf während des Zeitraffers schon geplant werden (wählen ohne Bestätigen)? | Zeitraffer | Beim GDD Zeitraffer |
 | „Größere Klasse“ am Umstieg-Engpass hat kein Kommando; gibt es einen Klassenwechsel als Investition? | Investitionen und Netzstile | Beantwortet: kein Umrüsten; „Größere Klasse“ ist der Kauf eines Hochseefrachters mit `schiff_kaufen` (Investitionen und Netzstile Regel 14) |

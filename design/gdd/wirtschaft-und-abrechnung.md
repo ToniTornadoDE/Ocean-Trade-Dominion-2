@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-16 (Nachzüge KI-Reederei und Review)
+> **Last Updated**: 2026-11-21 (Cross-Review S1-b)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -97,7 +97,7 @@ Unabhängig davon hat das Konto einen Kredit (`schuld` > 0) oder keinen. Es gibt
 | Prognose | liest im Fork | Lesesicht, `erloes_je_teu` | Wirtschaft |
 | Nachweis | liest | Lesesicht in Haupt- und Kontrollverlauf | Wirtschaft (Werte), Nachweis (Wahl des Werts) |
 | KI-Reederei | Kommandos, liest | `kredit_aufnehmen`, Lesesicht; die KI gibt nie `kredit_tilgen`, sie tilgt nur automatisch am Stichtag (Regel 9) | Wirtschaft |
-| Entscheidungs-Oberfläche, Zeitraffer und Logbuch | lesen | Lesesicht, Stichtage als Ereignisse im Ereignisstrom | Wirtschaft |
+| Entscheidungs-Oberfläche, Zeitraffer und Logbuch | lesen | Lesesicht, Stichtage als Ereignisse im Ereignisstrom; Zeitraffer merkt `kasse` an der Besuchsgrenze und liefert `kasse_neu_ab` für den Bogen | Wirtschaft (Werte), Zeitraffer (Grenze) |
 
 Alle Einträge außer Simulationskern, Weltdaten, Fracht und Nachfrage sowie Schiffe und Reisen sind vorläufig.
 
@@ -336,7 +336,7 @@ The periode_nr formula is defined as:
 | KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Designed (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | Designed |
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
-| Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode | nicht entworfen |
+| Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode; liest `kasse`, liefert `neu_ab_s` und `kasse_neu_ab` für den Bogen (Regel 18a) | Approved |
 | Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | nicht entworfen |
 | Einstieg | weich | Startkapital und Startflotte (1 Küstenfrachter, Annahme der Formulas) | Designed |
 
@@ -401,7 +401,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 
 | Teil | Inhalt | Quelle |
 | ---- | ---- | ---- |
-| Abrechnungsbogen | Kasse, Saldo seit letztem Besuch (Kassenänderung seit dem letzten Besuch), nächster Stichtag; Erlöse mit TEU, Betrieb mit Schiffszahl, Zinsen, Tilgung, offene Schuld; Verlauf der gehaltenen Perioden; „Investieren“, „Kredit“ | Lesesicht Regel 13 |
+| Abrechnungsbogen | Kasse, Saldo seit letztem Besuch (`kasse` − `kasse_neu_ab`, Grenze `neu_ab_s`; Zeitraffer, Rückkehr, Logbuch, Regel 18a; fehlt der Wert, entfällt die Angabe), nächster Stichtag; Erlöse mit TEU, Betrieb mit Schiffszahl, Zinsen, Tilgung, offene Schuld; Verlauf der gehaltenen Perioden; „Investieren“, „Kredit“ | Lesesicht Regel 13; `kasse_neu_ab` von Zeitraffer, Rückkehr, Logbuch |
 | Kredit-Sheet | freier Rahmen, Betrag in vier Stufen (25, 50, 75, 100 % des freien Rahmens, ohne Tastatur), Zinssatz als Satz „1 % der Schuld je Abrechnung“ mit Hinweis auf den Deckel (kein Betrag), Tilgungsregel; Bestätigen, Abbrechen | Lesesicht, Formulas |
 | Tilgen-Sheet | offene Schuld, Betrag in vier Stufen (25, 50, 75, 100 % von min(Schuld, Kasse)); Bestätigen, Abbrechen | Lesesicht |
 | Dispo-Band | Hinweis „Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.“ | Zustand Im Dispo |
@@ -412,7 +412,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 - Einhändig im Hochformat: alle Schaltflächen im unteren Drittel, Stufen-Chips statt Zahlentastatur (Säule 2).
 - Der Spieler sieht keine Belege und keine Einzelbuchungen, nur Summen je Art und Periode (Player Fantasy).
 - Beträge in ganzen Geld ohne Nachkommastellen; die `skala` 100 bleibt intern. Gerundet wird nur in der Anzeige, mit `rund_div(roh, 100)` (Halbe von null weg): −101 000 roh erscheint als −1 010. Die Stufen der Sheets rechnen auf Rohzahlen mit `rund_div(basis · p, 100)` für p = 25, 50, 75, 100 und werden danach wie jeder Betrag angezeigt.
-- Der Bogen erscheint nach einer Rückkehr, wenn seit dem letzten Besuch mindestens ein Stichtag lag; sonst ist er über die Kasse erreichbar.
+- Der Bogen erscheint nach einer Rückkehr, wenn nach `neu_ab_s` (Zeitraffer, Rückkehr, Logbuch, Regel 18a) mindestens ein Stichtag lag; sonst ist er über die Kasse erreichbar.
 - Ablehnungen erscheinen als Satz am Sheet: `rahmen_ueberschritten` „Der Kreditrahmen reicht dafür nicht.“, `kasse_reicht_nicht` „Die Kasse reicht dafür nicht.“, `keine_schuld` „Es ist kein Kredit offen.“, `schuld_kleiner` „Der Betrag ist größer als der offene Kredit.“, `betrag_ungueltig` „Der Betrag muss größer als null sein.“. Mit Stufen-Chips treten die meisten Gründe nicht auf; sie bleiben für die KI und für Tests.
 - Die KI-Reederei hat dieselbe Lesesicht; die Oberfläche zeigt im MVP nur das eigene Konto.
 
@@ -752,7 +752,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 
 **Oberfläche** (vorläufig: Entscheidungs-Oberfläche; Nachweis sind Screenshots in `production/qa/evidence/`)
 
-- **AC-48** (UI) **GIVEN** den Zustand aus AC-20 nach dem Stichtag +64 800 und einen letzten Besuch bei +30 000, **WHEN** der Spieler bei +70 000 öffnet, **THEN** erscheint der Abrechnungsbogen von selbst. Er zeigt:
+- **AC-48** (UI) **GIVEN** den Zustand aus AC-20 nach dem Stichtag +64 800 und `neu_ab_s` = 30 000 mit `kasse_neu_ab` 13 600 000 (Zeitraffer Regel 18a), **WHEN** der Spieler bei +70 000 öffnet, **THEN** erscheint der Abrechnungsbogen von selbst. Er zeigt:
   - Die Kasse sofort als 141 002, ohne Hochzählen, und daneben den Saldo seit dem letzten Besuch + 5 002 (Kassenänderung von 13 600 000 auf 14 100 200).
   - Den nächsten Stichtag 06:00.
   - Erlöse 11 660 mit 158 TEU, Betrieb 4 000 mit 1 Schiff, Zinsen 360, Tilgung 2 298 und offene Schuld 33 702.

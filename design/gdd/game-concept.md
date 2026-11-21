@@ -84,7 +84,7 @@ Bewusst verworfene Alternativen aus dem Konzeptvergleich: *Frachtkontor* (Auftr�
 | ---- | ---- | ---- |
 | **Autonomy** (freedom, meaningful choice) | Netzaufbau per Investition in neue Häfen und Linien, gleichwertige Netzstile | Core |
 | **Competence** (mastery, skill growth) | Sichtbar steigende Auslastung, Prognose und Nachweis | Core |
-| **Relatedness** (connection, belonging) | Benannte KI-Rivalen, eigene Chronik; später geteilte Häfen | Supporting |
+| **Relatedness** (connection, belonging) | Benannte KI-Rivalen (im MVP zuerst Kartenbelebung und benannter Nachbar, Maßstab erst ab ihrer zweiten Linie; KI-Reederei, Cross-Review D6), eigene Chronik; später geteilte Häfen | Supporting |
 
 ### Player Type Appeal (Bartle Taxonomy)
 
@@ -128,7 +128,7 @@ Ein Frachter, eine Linie, eine Region, ein Weltnetz. Größere Schiffsklassen, H
 
 - **Curiosity**: Ist die Prognose eingetroffen? Was wächst als Nächstes?
 - **Investment**: Das eigene Netz, die eigene Chronik.
-- **Social**: KI-Rivalen im MVP, geteilte Häfen in der Vision.
+- **Social**: KI-Rivalen im MVP, in den ersten Tagen eher belebte Karte als Konkurrenz (Prüfung bei Prüfpunkt A, KI-Reederei Open Question 8); geteilte Häfen in der Vision.
 - **Mastery**: Auslastung steigern, einen zweiten Netzstil beherrschen.
 
 ---

@@ -249,7 +249,7 @@ Nachweis gegen eigenen Rumpf ist das heikelste Paar, denn der Ton ist gleich. Es
 
 Ein Hafenname steht landseitig, radial vom Hafen weg, wenn dort Platz ist. Sonst steht er seewärts, solange er nichts kreuzt (Entscheidung des Nutzers nach Mockup: Häfen liegen an den Küsten nah am Bildrand, streng landseitige Namen würden abgeschnitten).
 
-- Von innen nach außen: Hafenkern, Taktringe, Frachtpunkte (mindestens 3 dp vom äußersten Ring), dann der Name (mindestens 4 dp von den Frachtpunkten, ohne Frachtpunkte 4 dp vom Ring).
+- Von innen nach außen: Hafenkern, Taktringe, Frachtpunkte (mindestens 3 dp vom äußersten Ring), dann der Name (mindestens 4 dp von den Frachtpunkten; ohne Fracht 4 dp vom freigehaltenen Platz der Frachtpunkte, Karte Regel 10).
 - Die Engpass-Marke steht im größten routenfreien Sektor außerhalb der Ringe, mit mindestens 4 dp zu Ring und Route und mindestens 6 dp zum Namen und zu den Frachtpunkten.
 - Ein Name kreuzt nie eine Route, einen Ring oder eine Marke und hält mindestens 4 dp zu jeder Route und 12 dp zum Bildrand. Ein Petrol-Rand um den Text ersetzt diesen Abstand nicht.
 - Reihenfolge der Platzwahl: Fest stehen Hafen, Ringe und Routen. Die Engpass-Marke wählt als Nächste, dann die Frachtpunkte, zuletzt der Name, denn Entscheidung geht vor Orientierung.

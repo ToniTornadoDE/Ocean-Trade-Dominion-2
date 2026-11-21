@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-18
+> **Last Updated**: 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b)
 > **Last Verified**: 2026-11-18
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Implements Pillar**: Säule 1 (Das Netz lebt); Säule 3 (Jeder Eingriff zeigt sich); Säule 4 (Kurzer Besuch, volle Wirkung)
@@ -41,7 +41,7 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 7. **Tippen beendet den Lauf sofort.** Die Karte meldet „Tipp im Lauf“; ein Tipp auf den Streifen wirkt ebenso. Das System meldet sich als Abnehmer ab (der Kern leert den Puffer, die Grenze aus Regel 4 entfällt), und der Streifen fährt hinaus. Ist der Kern noch nicht in Live, folgt der Zustand Aufholen: Der zuletzt gezeigte Stand steht gedämpft mit „Netz holt auf · {gerechnete Zeit} von {Zielzeit}“, danach das Schlussbild.
 8. **Im Lauf gibt es keine andere Eingabe** (Entscheidung des Nutzers). Leiste und Sheets der Entscheidungs-Oberfläche sind aus, Zoom und Ziehen werden ignoriert, die Karte bleibt in der Übersicht. Planen beginnt mit der Rückkehr-Ansicht; „Maßnahme bestätigen“ bleibt bis Live gesperrt (Brennpunkte und Maßnahmen, AC-26).
 9. **Reduzierte Bewegung.** Kein Lauf und kein Streifen. Falls nötig folgt zuerst Aufholen, dann Schlussbild und Rückkehr-Ansicht.
-10. **Ende.** Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Das System meldet der Karte „Ende“, der Streifen fährt in 150 ms nach links hinaus, und die Karte setzt ein: Marken und Frachtpunkte in 200 ms, dann die Nachweis-Folge (Karte und Netzdarstellung, Engpass und Grundsätze, Nachweis).
+10. **Ende.** Der Lauf endet, wenn `t_lauf` die Zielzeit erreicht und der Kern Live meldet. Das System meldet der Karte „Ende“, der Streifen fährt in 150 ms nach links hinaus, und die Karte setzt ein: Marken und Frachtpunkte in 200 ms, dann die Nachweis-Folge (Karte und Netzdarstellung, Engpass und Grundsätze, Nachweis). Auch ohne Lauf, also nach Aufholen oder wenn kein Lauf nötig war (Zustände, Ruhe), meldet das System der Karte „Ende“, sobald der Kern Live meldet. Die Karte setzt dann ebenso ein und meldet „Ende der Einsetz-Folge“ (Karte und Netzdarstellung, Zustand Rückkehr-Einsetzen; Cross-Review K4).
 
 **Rückkehr-Ansicht**
 
@@ -62,10 +62,12 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 
     Eigene Eingriffe erscheinen nur über ihren Nachweis, nicht als eigene Zeile.
 18. **Haltung.** Abrechnungs-, Ereignis- und KI-Zeilen entstehen aus den Logbuch-Zusammenfassungen des Kerns, unabhängig vom Puffer (Simulationskern Regel 24), und gehen deshalb auch beim Überspringen nicht verloren. Das System legt sie unter einem eigenen Spielstand-Abschnitt `logbuch` ab, höchstens `logbuch_zeilen_max`; die älteste fällt zuerst. `logbuch` ist Darstellung, kein Simulationszustand (Entscheidung des Nutzers): Wie `verwaltung` und `messung` gehört er nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes (Spielstand Regel 6). Headless und im Golden-Run gibt es ihn nicht. Nachweis-Fenster kopiert es nicht, sondern liest sie bei jedem Öffnen aus Nachweis, der die letzten `nachweis_fenster_max` hält.
-18a. **Besuchsgrenze** (Entscheidung des Nutzers, Review 2026-11-18). Der Abschnitt `logbuch` hält neben den Zeilen zwei Spielzeiten:
+18a. **Besuchsgrenze** (Entscheidung des Nutzers, Review 2026-11-18). Der Abschnitt `logbuch` hält neben den Zeilen zwei Spielzeiten und zwei Kassenstände:
     - `gesehen_bis_s`: bis wohin der Spieler das Netz zuletzt gesehen hat. Erscheint die Rückkehr-Ansicht (Halbblatt sichtbar oder, ohne Halbblatt, Ende der Einsetz-Folge), springt es auf die Zielzeit. Danach rückt es in Ruhe und Logbuch bei jedem Sichern des Spielstands auf die aktuelle Spielzeit vor. In Lauf, Warten, Aufholen und Einsetzen steht es still.
     - `neu_ab_s`: die Grenze dieses Besuchs. Bei „Öffnen“ gilt `neu_ab_s` := `gesehen_bis_s`, bevor der Lauf beginnt; bis zum nächsten „Öffnen“ ändert es sich nicht.
-    Kopf „Seit …“, Block VERLAUF, Block NACHWEIS und der Filter „Neu“ lesen nur `neu_ab_s`. Ein abgebrochener Besuch (Tab im Lauf über `besuch_pause_s` versteckt) erreicht die Rückkehr-Ansicht nie und rückt `gesehen_bis_s` deshalb nicht vor. Fehlt der Abschnitt `logbuch`, gelten beide Felder als `t0`. `zuletzt_aktiv` des Spielstands bestimmt nur den Besuchsbeginn (Regel 1), nicht diese Grenze.
+    - `kasse_gesehen`: `kasse` von Besitzer 1 (Lesesicht Wirtschaft und Abrechnung, Regel 13) in dem Moment, in dem `gesehen_bis_s` gesetzt wird. Es rückt nur zusammen mit `gesehen_bis_s` vor.
+    - `kasse_neu_ab`: Bei „Öffnen“ gilt `kasse_neu_ab` := `kasse_gesehen`, zusammen mit `neu_ab_s`.
+    Kopf „Seit …“, Block VERLAUF, Block NACHWEIS und der Filter „Neu“ lesen nur `neu_ab_s`. Ein abgebrochener Besuch (Tab im Lauf über `besuch_pause_s` versteckt) erreicht die Rückkehr-Ansicht nie und rückt `gesehen_bis_s` deshalb nicht vor. Fehlt der Abschnitt `logbuch`, gelten beide Spielzeiten als `t0`, und beide Kassenstände fehlen. `zuletzt_aktiv` des Spielstands bestimmt nur den Besuchsbeginn (Regel 1), nicht diese Grenze. Das System bietet `neu_ab_s` und `kasse_neu_ab` als Lesung an. Die Entscheidungs-Oberfläche liest beide für ihre Folge (deren Regel 18) und für den Abrechnungsbogen: Saldo seit letztem Besuch = `kasse` − `kasse_neu_ab` (Wirtschaft und Abrechnung, UI Requirements). Fehlt `kasse_neu_ab`, entfällt die Angabe (Entscheidung des Nutzers, 2026-11-21, Cross-Review S1-b).
 19. **Nur lesen.** Kein Eintrag ist ein Befehl. Ergebniskarten reagieren wie in Nachweis (Tipp zeigt die Bahn, Tipp auf die Kerbe öffnet die Karten der Linie). Abrechnungs-, Ereignis- und KI-Zeilen sind im MVP nicht antippbar.
 20. Meldet der Spielstand „nicht gesichert“, stehen im Kopf von Halbblatt und Logbuch „Nicht gesichert“ und der Grund.
 
@@ -77,7 +79,7 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 | Lauf | Streifen, Karte im Lauf | Öffnen | → Warten, wenn die Scheibe fehlt; → Aufholen bei Tipp vor Live; → Einsetzen bei Ende |
 | Warten | Läufer steht, Rest getönt, Hinweis | Scheibe fehlt | → Lauf, wenn die Scheibe fertig ist; → Aufholen bei Tipp |
 | Aufholen | gedämpfter Stand, Fortschrittszeile, kein Streifen | Tipp vor Live; reduzierte Bewegung vor Live | → Einsetzen, wenn der Kern Live meldet |
-| Einsetzen | Folge der Karte (Marken, Nachweis) | Ende von Lauf oder Aufholen | → Rückkehr, wenn die Folge endet oder getippt wird |
+| Einsetzen | Folge der Karte (Marken, Nachweis) | Ende von Lauf oder Aufholen, oder Öffnen ohne Lauf; in jedem Fall geht „Ende“ an die Karte (Regel 10) | → Rückkehr, wenn die Folge endet oder getippt wird |
 | Rückkehr | Halbblatt | Einsetzen | → Ruhe und Meldung „Ende der Rückkehr“ an die Entscheidungs-Oberfläche bei Knopf oder Wischen; → Logbuch „Neu“ beim Hochziehen |
 | Logbuch | Vollblatt mit Filter | Ruf der Entscheidungs-Oberfläche, Hochziehen (Merker `aus_rueckkehr`) | → Ruhe beim Schließen; mit Merker `aus_rueckkehr` zusätzlich Meldung „Ende der Rückkehr“ an die Entscheidungs-Oberfläche (Regel 14) |
 
@@ -90,11 +92,11 @@ Ein neues „Öffnen“ bei offenem Logbuch schließt das Logbuch und startet de
 | Simulationskern | liest und meldet | Öffnen, Zielzeit, Abnehmer an und ab, `t_lauf` als Rechengrenze (Nachzug), Ereignisstrom, Zusammenfassungen, Nachholfortschritt, Live | Simulationskern |
 | Karte und Netzdarstellung | ruft und erhält | Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge | Karte und Netzdarstellung |
 | Nachweis | liest | Fenster, Zustände, Ergebniskarten | Nachweis |
-| Wirtschaft und Abrechnung | liest | Stichtage im Ereignisstrom, Saldo je Periode | Wirtschaft und Abrechnung |
+| Wirtschaft und Abrechnung | liest | Stichtage im Ereignisstrom, Saldo je Periode, `kasse` von Besitzer 1 an der Besuchsgrenze (Regel 18a) | Wirtschaft und Abrechnung |
 | Ereignisse (klein) | liest | Ereignisstrom, Lesesicht Regel 13, Satzbausteine | Ereignisse (klein) |
 | KI-Reederei | liest | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom | KI-Reederei |
 | Brennpunkte und Maßnahmen | — | keine Lesung mehr; die Anzahl liest die Entscheidungs-Oberfläche für ihre Folge | Brennpunkte und Maßnahmen |
-| Entscheidungs-Oberfläche (17) | meldet und erhält | Meldung „Ende der Rückkehr“ (startet deren Folge, Regel 18); Ruf „Logbuch öffnen“; Leiste aus in Lauf und Rückkehr | Entscheidungs-Oberfläche (Folge), dieses System (Meldung) |
+| Entscheidungs-Oberfläche (17) | meldet und erhält | Meldung „Ende der Rückkehr“ (startet deren Folge, Regel 18); Ruf „Logbuch öffnen“; Leiste aus in Lauf und Rückkehr; 17 liest `neu_ab_s` und `kasse_neu_ab` (Regel 18a) | Entscheidungs-Oberfläche (Folge), dieses System (Meldung) |
 | Spielstand | liest und legt ab | Status „nicht gesichert“; Schlüssel `logbuch` | Spielstand (Schema), dieses System (Inhalt) |
 | Test-Messung | indirekt | keine Zähler, Quoten, Prozentzeichen oder Serien auf diesen Screens (Test-Messung AC-23) | Test-Messung |
 
@@ -216,8 +218,10 @@ The `zeile_halten` rule is defined as:
 | jetzt | int (s) | ≥ 0 | calculated | Spielzeit beim Laden oder Schreiben des Schlüssels `logbuch` |
 | gesehen_bis_s | int (s) | ≥ 0 | stored (`logbuch`) | Spielzeit, bis zu der der Spieler das Netz zuletzt gesehen hat (Regel 18a) |
 | neu_ab_s | int (s) | 0 bis `gesehen_bis_s` | stored (`logbuch`) | Grenze „seit dem letzten Besuch“ für Kopf, Blöcke und Filter „Neu“ (Regel 18a) |
+| kasse_gesehen | int (Geld, roh) | wie `kasse` | stored (`logbuch`) | `kasse` von Besitzer 1 beim letzten Setzen von `gesehen_bis_s` (Regel 18a) |
+| kasse_neu_ab | int (Geld, roh) | wie `kasse` | stored (`logbuch`) | Kassenstand an der Grenze `neu_ab_s`, Basis des Saldos seit letztem Besuch (Regel 18a) |
 
-**Output Range:** 0 bis `logbuch_zeilen_max` Zeilen, höchstens 128 · 16 = 2 048 Byte, dazu 16 Byte für `gesehen_bis_s` und `neu_ab_s`. Erwartet werden etwa 9 Zeilen je Tag (2 Stichtage, 3 Ereigniszeilen bei einem Ereignis je Tag, höchstens 4 KI-Zeilen), also rund 63 in 7 Tagen; die Obergrenze lässt doppelten Puffer. Bei langer Abwesenheit fallen die ältesten Zeilen (Edge Cases).
+**Output Range:** 0 bis `logbuch_zeilen_max` Zeilen, höchstens 128 · 16 = 2 048 Byte, dazu 32 Byte für `gesehen_bis_s`, `neu_ab_s`, `kasse_gesehen` und `kasse_neu_ab`. Erwartet werden etwa 9 Zeilen je Tag (2 Stichtage, 3 Ereigniszeilen bei einem Ereignis je Tag, höchstens 4 KI-Zeilen), also rund 63 in 7 Tagen; die Obergrenze lässt doppelten Puffer. Bei langer Abwesenheit fallen die ältesten Zeilen (Edge Cases).
 **Example:** 100 Tage Abwesenheit erzeugen rund 900 Zeilen; gehalten werden die neuesten 128 innerhalb von 7 Tagen.
 
 **F8 · Darstellungswerte**
@@ -266,8 +270,8 @@ The `zeile_halten` rule is defined as:
 | Karte und Netzdarstellung | hart | Lauf, `t_lauf`, Ende; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge; Halbblatt-Oberkante für den Auto-Versatz | Approved |
 | Nachweis | hart | Fenster je Besuch, Zustände, Ergebniskarte, Reihenfolge in der Liste | Approved |
 | Spielstand | hart | Schlüssel `logbuch` (Simulationskern Regel 26), Status „nicht gesichert“ | Approved |
-| Entscheidungs-Oberfläche (17) | hart, wechselseitig | Dieses System meldet „Ende der Rückkehr“ (Knopf oder Wischen), 17 startet seine Folge (deren Regel 18); 17 ruft „Logbuch öffnen“ und blendet seine Leiste in Lauf und Rückkehr aus | In Design, Abgleich 2026-11-18 |
-| Wirtschaft und Abrechnung | weich | Stichtage im Ereignisstrom, Saldo je Periode | Approved |
+| Entscheidungs-Oberfläche (17) | hart, wechselseitig | Dieses System meldet „Ende der Rückkehr“ (Knopf oder Wischen), 17 startet seine Folge (deren Regel 18); 17 ruft „Logbuch öffnen“ und blendet seine Leiste in Lauf und Rückkehr aus; 17 liest `neu_ab_s` und `kasse_neu_ab` (Regel 18a) | In Design, Abgleich 2026-11-18 |
+| Wirtschaft und Abrechnung | weich | Stichtage im Ereignisstrom, Saldo je Periode, `kasse` von Besitzer 1 an der Besuchsgrenze (Regel 18a) | Approved |
 | Ereignisse (klein) | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`), Lesesicht Regel 13, Satzbausteine | Approved |
 | KI-Reederei | weich | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom, Anzeigename | Approved |
 | Brennpunkte und Maßnahmen | weich | Sperre der Planung im Lauf (Regel 8); die Anzahl liest seit dem Abgleich die Entscheidungs-Oberfläche | Approved |
@@ -437,7 +441,7 @@ The `zeile_halten` rule is defined as:
 
 **Edge Cases**
 
-- **AC-28** **GIVEN** der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, **WHEN** er wieder sichtbar wird, **THEN** beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s` und `neu_ab_s` stehen auf dem Wert vor dem abgebrochenen Besuch, und Kopf „Seit …“ sowie Block VERLAUF beginnen bei diesem Wert.
+- **AC-28** **GIVEN** der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, **WHEN** er wieder sichtbar wird, **THEN** beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s`, `neu_ab_s` und `kasse_neu_ab` stehen auf dem Wert vor dem abgebrochenen Besuch, und Kopf „Seit …“ sowie Block VERLAUF beginnen bei diesem Wert.
 - **AC-29** **GIVEN** 3 gleichzeitig aktive Ereignisse, **THEN** zeigt der Streifen die 2 Klammern mit dem frühesten Beginn, und das dritte steht nur in der Liste.
 - **AC-30** **GIVEN** ein offenes Halbblatt und ein Fenster, das Bereit wird, **THEN** wechselt die Zeile ohne Animation, und die Folge auf der Karte läuft nach dem Schließen und vor dem Abrechnungsbogen der Entscheidungs-Oberfläche.
 - **AC-31** **GIVEN** ein offenes Logbuch, **WHEN** „Öffnen“ kommt, **THEN** schließt es ohne Übergang, und der Lauf beginnt.
@@ -450,7 +454,7 @@ The `zeile_halten` rule is defined as:
 - **AC-35** (Performance, **vorläufig: Spike**) **GIVEN** das Referenzgerät im Web-Build und 14 h Abwesenheit, **THEN** dauert kein Bild des Laufs länger als 33 ms.
 - **AC-36** (Visual, Abnahme durch den Lead) **GIVEN** `zr-graustufen.png` von Rückkehr-Ansicht und Logbuch, **THEN** sind alle Glyphen ohne Farbe unterscheidbar.
 - **AC-37** (Integration, Regel 14, Blocker 1 des Reviews) **GIVEN** ein Halbblatt und ein Double der Entscheidungs-Oberfläche, **WHEN** zum Logbuch hochgezogen und das Logbuch geschlossen wird, **THEN** erhält das Double „Ende der Rückkehr“ genau einmal, beim Schließen und nicht beim Hochziehen. **GIVEN** ein Logbuch über „Logbuch öffnen“, **WHEN** es geschlossen wird, **THEN** erhält das Double nichts. **GIVEN** ein Logbuch mit Merker `aus_rueckkehr`, **WHEN** ein neues „Öffnen“ kommt, **THEN** erhält das Double nichts, und der Lauf beginnt.
-- **AC-38** (Logic, Regel 18a, Blocker 3 des Reviews) **GIVEN** `gesehen_bis_s` = G und ein Besuch mit Rückkehr-Ansicht bis Zielzeit Z, **THEN** gilt nach dem Öffnen `neu_ab_s` = G, beim Erscheinen der Rückkehr-Ansicht `gesehen_bis_s` = Z, und nach jedem Sichern in Ruhe ist `gesehen_bis_s` die aktuelle Spielzeit. **GIVEN** ein Lauf, **THEN** ändert sich `gesehen_bis_s` bis zur Rückkehr-Ansicht nicht. **GIVEN** ein Spielstand ohne Abschnitt `logbuch`, **THEN** gilt `gesehen_bis_s` = `neu_ab_s` = `t0`.
+- **AC-38** (Logic, Regel 18a, Blocker 3 des Reviews) **GIVEN** `gesehen_bis_s` = G und ein Besuch mit Rückkehr-Ansicht bis Zielzeit Z, **THEN** gilt nach dem Öffnen `neu_ab_s` = G, beim Erscheinen der Rückkehr-Ansicht `gesehen_bis_s` = Z, und nach jedem Sichern in Ruhe ist `gesehen_bis_s` die aktuelle Spielzeit. Bei jedem Setzen von `gesehen_bis_s` ist `kasse_gesehen` die `kasse` von Besitzer 1 in diesem Moment, und nach dem Öffnen gilt `kasse_neu_ab` = `kasse_gesehen` vor dem Öffnen. **GIVEN** ein Lauf, **THEN** ändert sich `gesehen_bis_s` bis zur Rückkehr-Ansicht nicht. **GIVEN** ein Spielstand ohne Abschnitt `logbuch`, **THEN** gilt `gesehen_bis_s` = `neu_ab_s` = `t0`, und `kasse_gesehen` und `kasse_neu_ab` fehlen.
 
 **Abdeckung:** Alle 20 Regeln, Regel 18a (AC-38) und F1 bis F7 haben ein Kriterium; Regel 14 mit dem Logbuch-Weg deckt AC-37; F5 ist abgeleitet und über AC-7 und AC-35 gedeckt, F8 über AC-7 und AC-21. „Gleichmäßig wie ein Schreiber“ ist nicht automatisierbar und eine Spieltest-Frage.
 

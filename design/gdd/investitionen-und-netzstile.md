@@ -242,7 +242,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 - **If eine Regeldaten-Version eine erschlossene Region entfernt**: Die Kennung bleibt im Zustand und in der Prüfsumme, wird aber beim Lesen übergangen und zählt nicht in `n` (Weltdaten, Edge Cases „entfernte Kennung“).
 - **If eine Regeldaten-Version die Heimatregion entfernt und n dadurch 0 wäre**: Es gilt n = 1, der nächste Regionspreis ist `region_basis` (Formulas, `region_preis`).
 - **If eine Heimatregion nur einen Hafen hat**: Der Startzustand hat keine Linie; das Schiff liegt unzugeteilt am Heimathafen. Im MVP hat jede Region zwei Häfen.
-- **If Reederei-Identität keinen Heimathafen liefert** (noch nicht entworfen): Vorläufig gilt der Hafen mit der kleinsten Kennung, Hamburg (1), für den Spieler. Die KI-Reederei hat den Heimathafen Santos (5), bei Kollision mit der Heimatregion des Spielers Hamburg (1) (KI-Reederei Regel 2, `ki_heimathaefen`, `ki_heimathafen_ersatz`).
+- **If Reederei-Identität keinen Heimathafen liefert**: Kommt nicht vor. Reederei-Identität legt `identitaet` bei der Anlage der Welt als Erstes an, mit `spieler_heimathafen` (MVP Hamburg, 1), und dieses System liest den Heimathafen nur bei der Anlage (Reederei-Identität Regeln 6 und 8, Edge Cases). Die KI-Reederei hat den Heimathafen Santos (5), bei Kollision mit der Heimatregion des Spielers Hamburg (1) (KI-Reederei Regel 2, `ki_heimathaefen`, `ki_heimathafen_ersatz`).
 
 **Nachweis und Kontrollverlauf**
 
@@ -274,7 +274,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | Schiffe und Reisen | hart | Prüfung und Wirkung von `schiff_anlegen` | Approved | ja |
 | Liniennetz und Takt | hart | Prüfung und Wirkung von `linie_anlegen`, `linie_aufloesen`; aktive Linien je Besitzer | Approved | ja |
 | Engpass und Grundsätze | hart | Prüfung und Wirkung von `kais_setzen`; Kais je Besitzer und Hafen | Approved | ja |
-| Reederei-Identität | weich | Heimathafen des Spielers; vorläufig Hamburg (1), solange das GDD fehlt | nicht entworfen | neu |
+| Reederei-Identität | weich | Heimathafen des Spielers aus `identitaet` (MVP Hamburg, 1), gelesen bei der Anlage der Welt (Regel 15) | Approved | ja |
 
 **Nachgelagert (hängen von diesem System ab)**
 
@@ -388,7 +388,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
 | Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Designed): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
 | UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen mit Hafenwahl auf der Karte, Kai im Hafen-Panel, Region in der Liste des Blatts (die Karte zeigt deren Häfen nur an; Nachzug 2026-11-18 zu K2a) | Designed |
-| Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | geregelt in Einstieg Regel 7, Designed |
+| Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | geregelt in Reederei-Identität Regeln 6 und 8 und in Einstieg Regel 7, beide Approved |
 | Regel 17, Formulas | Test-Messung, Chronik (Alpha) | Stilmaß `hub_pm`, Käufe aus dem Hauptbuch | offen |
 | Formulas, Open Questions | Fortschritt (Alpha) | erschlossene Regionen, weitere Senken | offen |
 
@@ -401,7 +401,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 - **Fixture `IN-Welt`** in `tests/fixtures/investitionen-und-netzstile/`: Regionen und Häfen wie im MVP der Weltdaten, also Region r mit den Häfen 2r − 1 und 2r, Hamburg (1) und Rotterdam (2) in Region 1. Alle Distanzen sind 100 sm, nur d(1, 2) ist 65. Klassen K (`kaufpreis` 7 200 000) und H (24 000 000). Die Kennung 99 ist ein unbekannter Hafen, eine unbekannte Region und eine unbekannte Klasse.
 - **Fixture `IN-Gleich`**: Region 1 mit den Häfen 1, 2 und 3, d(1, 2) = d(1, 3) = 100. Die Variante `IN-Gleich-90` hat d(1, 3) = 90. **Fixture `IN-Solo`**: Region 1 mit nur Hafen 1.
 - **Regeldaten `IN0`** sind die Startwerte dieses GDD: `linie_preis` 2 000 000, `kai_preis` 3 000 000, `region_basis` 6 000 000, `region_faktor_pm` 1800, `start_takt_stufe` 0, `stil_min_linien` 4, `stil_min_haefen` 4, `stil_direkt_max_pm` 400, `stil_hub_min_pm` 650, `kais_max` 4. Dazu `start_kais` 1 (Weltdaten), `R1` aus Liniennetz und Takt (`takt_stufen_s` [86400, 43200, 28800, 21600], `linien_max` 12, `tags_je_objekt_max` 4), `S1` aus Schiffe und Reisen (`flotte_max` 150) und `WA0` aus Wirtschaft und Abrechnung (`startkapital` 10 000 000, `skala_geld` 100).
-- **Besitzer:** 1 ist der Spieler mit Heimathafen 1 (vorläufig: Reederei-Identität), 2 die KI-Reederei mit Heimathafen 5 (KI-Reederei Regel 2). Beide bekommen bei der Anlage der Welt ein Konto.
+- **Besitzer:** 1 ist der Spieler mit Heimathafen 1 (Reederei-Identität, `spieler_heimathafen`), 2 die KI-Reederei mit Heimathafen 5 (KI-Reederei Regel 2). Beide bekommen bei der Anlage der Welt ein Konto.
 - **Zeit:** `T_W` = 1 794 096 000 liegt auf 00:00 Weltzeit (wie Wirtschaft und Abrechnung); „+x“ heißt `T_W` + x. Konten und Startzustand entstehen bei +0, Stichtage liegen bei +21 600 und +64 800. Zustände werden am Ende der genannten Sekunde gelesen.
 - **Abkürzungen:** E ist der Fehlerzähler des Kerns, P die Zustandsprüfsumme. „Kaufzeile“ ist die Hauptbuch-Zeile der Art `kauf` der laufenden Periode; Wirtschaft führt je Periode und Art nur eine Zeile, mehrere Käufe summieren sich, ihre Tags vereinigen sich.
 - **Echter Kern** mit Fake-Speicher. Seams aus Wirtschaft: `kasse` direkt setzen, Bestätigung des Journals verzögern. E und P sind lesbar.
@@ -488,7 +488,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 **Startzustand (Regel 15)**
 
-- **AC-22** (Logic, vorläufig: Reederei-Identität; Besitzer 2 erfüllt durch KI-Reederei AC-4) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
+- **AC-22** (Logic; Heimathafen aus Reederei-Identität; Besitzer 2 erfüllt durch KI-Reederei AC-4) **GIVEN** `IN-Welt` und `IN0`, **WHEN** eine neue Welt bei +0 entsteht, **THEN** hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
 - **AC-23** (Logic) **GIVEN** `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, **WHEN** der Startzustand von Besitzer 1 entsteht, **THEN** ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1, und E ist 0.
 
 **Stilmaß, Zustand und Lesesicht (Regeln 16 bis 19)**
@@ -553,6 +553,6 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Prognose nennt noch `kais_setzen`, `schiff_anlegen`, `linie_anlegen` als Investitions-Kommandos (Brennpunkte: Nachzug ausgeführt 2026-11-14). | Prognose (in Arbeit) | beim GDD Prognose |
 | Darf der Kreditrahmen sich nach Linien, Kais und Regionen richten, oder bleibt er unabhängig davon? | Wirtschaft | Balancing nach dem Spike |
 | Nach etwa 22 Tagen sind alle Regionen erschlossen; danach fehlt eine Senke. | Fortschritt (Alpha) | Fortschritt-GDD |
-| Woher kommt der Heimathafen? Bis dahin gilt Hamburg (1). | Reederei-Identität | Reederei-Identität-GDD |
+| Woher kommt der Heimathafen? | Reederei-Identität | Beantwortet 2026-11-21: Reederei-Identität Regel 6, `spieler_heimathafen` = 1 (Hamburg) |
 | Erreicht das Stilmaß in der kleinen MVP-Welt (`stil_min_linien` 4, `stil_min_haefen` 4) überhaupt „Hub“ und „Direkt“ sichtbar getrennt? | Test-Messung | Zeitraffer-Spike |
 | Soll eine aktive Linie ohne Schiffe (Lage `ohne_schiffe`) für das Stilmaß zählen? Vorläufig ja: Jede aktive Linie zählt ab dem Kauf. | Liniennetz, Test-Messung | Zeitraffer-Spike |
