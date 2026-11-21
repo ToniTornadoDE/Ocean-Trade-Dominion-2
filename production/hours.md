@@ -21,7 +21,7 @@ Schätzung: `production/estimates/mvp-estimate-2026-11-21.md`.
 | 2026-11-08 bis 2026-11-21 | Design | 15,0 | Rekonstruiert aus Transkripten, Spanne 12 bis 18 h. Festgelegt vom Nutzer am 2026-11-21. |
 | 2026-11-09 | Bau | 2,1 | Spikes Simulationskern 1 bis 3 (40 + 17 + 70 Min). |
 | 2026-11-21 | Setup | 0,5 | `bdd745f`: Web-Export-Referenz und Leistungsbudgets. Rekonstruiert. |
-| 2026-11-21 | Setup | 0,5 | `/estimate` für das MVP. Vorschlag, bitte bestätigen. |
+| 2026-11-21 | Setup | 0,5 | `/estimate` für das MVP. Vom Nutzer bestätigt. |
 
 ## Stand
 
