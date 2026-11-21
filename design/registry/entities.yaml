@@ -1210,8 +1210,18 @@ constants:
       - design/gdd/simulationskern.md
       - design/gdd/ereignisse.md
     value: 172800
-    unit: Sekunden, gleich fenster_max_s (simulationskern.md nennt in den Tuning Knobs noch „höchstens 2880“; Nachzug offen, Prognose Open Question 3)
+    unit: Sekunden, gleich fenster_max_s; ohne Zwischenanzeige rechnet der Kern höchstens 2880 (simulationskern.md, prognose_rechenzeit)
     added: 2026-11-14
+    revised: 2026-11-21
+  - name: art_prognose_seed
+    status: active
+    source: design/gdd/prognose.md
+    referenced_by:
+      - design/gdd/prognose.md
+      - design/gdd/simulationskern.md
+    value: 65535
+    unit: Ereignisart-ID, reserviert für die Ableitung von prognose_seed; kein System zieht damit (Simulationskern Regel 25; bestätigt vom Nutzer 2026-11-21)
+    added: 2026-11-21
     revised: ""
   - name: vorlauf_s
     status: active
@@ -1266,9 +1276,9 @@ constants:
       - design/gdd/ki-reederei.md
       - design/gdd/reederei-identitaet.md
     value: 1
-    unit: Hafen (Hamburg), wenn der Spieler die Heimatregion der KI wählt; darf nicht in derselben Region liegen wie ki_heimathaefen
+    unit: Hafen (Hamburg), Startregion der KI, wenn spieler_heimathafen in der Region von ki_heimathaefen liegt (nur über Regeldaten); muss ein Hafen der Regeldaten sein und darf nicht in derselben Region liegen wie ki_heimathaefen
     added: 2026-11-16
-    revised: ""
+    revised: 2026-11-21
   - name: ki_name
     status: active
     source: design/gdd/ki-reederei.md

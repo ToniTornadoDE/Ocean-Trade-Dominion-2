@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-16 (Nachzüge Karte und Netzdarstellung, KI-Reederei)
+> **Last Updated**: 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -67,8 +67,8 @@ Die Prognose bleibt ruhig. Sie erscheint ohne Warten, reift nach, wenn sie läng
     - ob die Maßnahme einen eigenen Nachweis hat;
     - ob der Abschluss vollständig ist.
 
-    Die Ablage wächst mit jedem Messpunkt. Sie liegt in den Verwaltungsdaten des Spielstands unter dem Schlüssel `prognose` mit eigener Version. Zur Prüfsumme gehört sie nicht. Dafür ist ein Nachzug in Simulationskern Regel 26 nötig (Open Questions). Höchstens `ablage_max` Einträge werden gehalten. Beim Überlauf fällt zuerst der älteste Eintrag ohne eigenen Nachweis weg, danach der älteste überhaupt (Entscheidung des Nutzers, 2026-11-14).
-14. **Sichtbare Erwartung.** Bei Maßnahmen mit eigenem Nachweis bleibt die Messing-Strichelung bis zum Nachweis stehen (Brennpunkte und Maßnahmen, Bestätigte Prognose; bestätigt vom Nutzer, 2026-11-14). Sie zeigt die Stufe am letzten erreichten Messpunkt, der höchstens so lang ist wie die Spielzeit seit der Annahme. Ist das Nachweis-Fenster schon beendet, zählt die Spielzeit nur bis zu seinem Ende (Formel `strich_m`). Vor dem ersten solchen Messpunkt steht kein Strich. So zeigt die Karte beim Nachweis genau die Stufe, mit der der Nachweis vergleicht (Nachweis, Formel `vergleich`, `sp`; Entscheidung des Nutzers nach dem Re-Review, 2026-11-14). Die Stufe am Horizont bleibt dem Sheet vorbehalten (Regel 9). Endet der Abschluss unvollständig, entfällt die stehende Strichelung, und der Nachweis erscheint später ohne Vorstrich. So zeigt die Karte nie eine Erwartung, die der Nachweis „ohne Prognose“ nennt (Entscheidung des Nutzers, 2026-11-14). Gezeichnet wird sie von Karte und Netzdarstellung.
+    Die Ablage wächst mit jedem Messpunkt. Sie liegt in den Verwaltungsdaten des Spielstands unter dem Schlüssel `prognose` mit eigener Version. Zur Prüfsumme gehört sie nicht (Simulationskern Regel 26, Spielstand Regeln 6 und 12). Höchstens `ablage_max` Einträge werden gehalten. Beim Überlauf fällt zuerst der älteste Eintrag ohne eigenen Nachweis weg, danach der älteste überhaupt (Entscheidung des Nutzers, 2026-11-14).
+14. **Sichtbare Erwartung.** Bei Maßnahmen mit eigenem Nachweis bleibt die Messing-Strichelung bis zum Nachweis stehen (Brennpunkte und Maßnahmen, Bestätigte Prognose; bestätigt vom Nutzer, 2026-11-14). Sie zeigt die Stufe am letzten erreichten Messpunkt, der höchstens so lang ist wie die Spielzeit seit der Annahme. Ist das Nachweis-Fenster schon beendet, zählt die Spielzeit nur bis zu seinem Ende (Formel `strich_m`). Vor dem ersten solchen Messpunkt steht kein Strich. Lag die Annahme weniger als einen Messpunkt vor dem Fensterende, zeigt der Strich nach dem Fensterende die Stufe des ersten Messpunkts, sobald dieser in der Ablage liegt (wie `sp` im Nachweis; W1 des Cross-GDD-Reviews, Entscheidung des Nutzers, 2026-11-21). So zeigt die Karte beim Nachweis genau die Stufe, mit der der Nachweis vergleicht (Nachweis, Formel `vergleich`, `sp`; Entscheidung des Nutzers nach dem Re-Review, 2026-11-14). Die Stufe am Horizont bleibt dem Sheet vorbehalten (Regel 9). Endet der Abschluss unvollständig, entfällt die stehende Strichelung, und der Nachweis erscheint später ohne Vorstrich. So zeigt die Karte nie eine Erwartung, die der Nachweis „ohne Prognose“ nennt (Entscheidung des Nutzers, 2026-11-14). Gezeichnet wird sie von Karte und Netzdarstellung.
 15. **Keine Wirkung nach außen.** Die Prognose schreibt nie in Log, Journal oder Ereignisstrom. Sie vergibt keine Eingriffs-IDs im Hauptverlauf, erhöht keinen Fehlerzähler des Hauptverlaufs und hält keinen Simulationszustand. Nach dem Laden gibt es weder Lauf noch Abschluss, nur die Ablage. Abschlüsse, die vor dem Laden noch liefen, sind darin als unvollständig vermerkt.
 
 ### States and Transitions
@@ -98,11 +98,11 @@ Bestätigt der Spieler in Rechnet, Reift oder Fertig, geht der angenommene Kandi
 
 | System | Hinein in die Prognose | Heraus aus der Prognose | Eigentümer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | Fork mit Prognose-Seed, Scheibenbudget, Signal Pausiert | Prognose-Kommando im Fork | Kern; Prognose-Seed als Nachzug |
+| Simulationskern | Fork mit Prognose-Seed, Scheibenbudget, Signal Pausiert | Prognose-Kommando im Fork | Kern (Regel 25) |
 | Brennpunkte und Maßnahmen | Kandidaten des Sheets, Annahme mit Eingriffs-ID, Hinweis „Ohne eigenen Nachweis“ | Stufe und „lohnt ab“ je Kandidat | Prognose (Schnittstelle Lauf) |
 | Entscheidungs-Oberfläche | Kandidat aus Grundsätze-Blatt und Linien-Panel | Stufe, „lohnt ab“, Zustand des Laufs | Prognose |
 | Wirtschaft und Abrechnung | Lesesicht im Fork: Erlöse und Betriebskosten | nichts | Wirtschaft |
-| Nachweis | Definition des Messwerts; Annahmezeit t_z und Fensterende t_ende für `strich_m` | Stufen und Schwellen, Ablage | Nachweis (Messwert), Prognose (Stufen und Schwellen) |
+| Nachweis | Definition des Messwerts; Annahmezeit t_i und Fensterende t_ende für `strich_m` | Stufen und Schwellen, Ablage | Nachweis (Messwert), Prognose (Stufen und Schwellen) |
 | Spielstand | Verwaltungsabschnitt `prognose` beim Laden | Ablage beim Sichern | Spielstand; Simulationskern Regel 26 |
 | Karte und Netzdarstellung | nichts | Stufe, Stärke, Bahn der bestätigten Strichelung | Prognose |
 | Test-Messung | nichts | Ablage für die Trefferquote | Prognose |
@@ -123,7 +123,7 @@ The prognose_seed formula is defined as:
 | welt_seed | int | 0 bis 2^32−1 | calculated | Seed der Welt im Zustand (Simulationskern, `zufall_wert`) |
 | start_s | int | 0 bis 2^40 | calculated | Startsekunde des Laufs |
 | log_laenge | int | 0 bis 2^32−1 | calculated | Länge des Kommando-Logs beim Start |
-| ART_PROGNOSE_SEED | int | Vorschlag 65535 | constant | Reservierte Ereignisart-ID (Nachzug im Kern) |
+| ART_PROGNOSE_SEED | int | 65535 | constant | Reservierte Ereignisart-ID (Simulationskern Regel 25; bestätigt vom Nutzer, 2026-11-21) |
 | s1 | int | 0 bis 2^32−1 | calculated | Zwischenwert |
 | prognose_seed | int | 0 bis 2^32−1 | calculated | Ersetzt `welt_seed` in allen Forks des Laufs |
 
@@ -244,19 +244,19 @@ The lohnt_ab formula is defined as:
 
 The strich_m formula is defined as:
 
-`strich_m = max{ m ∈ messpunkte_s : m erreicht, m ≤ min(t, t_ende) − t_z }`; gibt es keinen solchen Messpunkt, steht kein Strich. Die Stufe des Strichs ist `stufe_idx` an `strich_m`.
+`strich_m = max{ m ∈ messpunkte_s : m erreicht, m ≤ min(t, t_ende) − t_i }`; gibt es keinen solchen Messpunkt, gilt nach dem Fensterende (t ≥ t_ende) der erste Messpunkt, sobald er in der Ablage liegt (wie `sp` im Nachweis); sonst steht kein Strich. Die Stufe des Strichs ist `stufe_idx` an `strich_m`.
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | t | int | 0 bis 2^40 | calculated | Aktuelle Spielzeit im Hauptverlauf |
-| t_z | int | 0 bis 2^40 | calculated | Spielzeit der Annahme (wie `t_z` im Nachweis) |
-| t_ende | int | t_z bis 2^40 oder offen | calculated | Ende des Nachweis-Fensters (Simulationskern Regel 17); solange das Fenster offen ist, gilt t |
+| t_i | int | 0 bis 2^40 | calculated | Spielzeit der Annahme des Eingriffs i (wie `t_i` im Nachweis; `t_z` ist dort der Zwischenstand) |
+| t_ende | int | t_i bis 2^40 oder offen | calculated | Ende des Nachweis-Fensters (Simulationskern Regel 17); solange das Fenster offen ist, gilt t |
 | m erreicht | bool | – | calculated | Der Messpunkt liegt in der Ablage |
 | strich_m | int | ein Wert aus `messpunkte_s` oder keiner | calculated | Messpunkt, dessen Stufe die Karte zeigt |
 
-**Output Range:** Ein Messpunkt oder keiner. In der ersten Stunde nach der Annahme gibt es keinen. Nach dem Ende des Fensters ändert sich `strich_m` nur noch, wenn der Abschluss einen Messpunkt nachliefert, der vor dem Fensterende liegt. Der Wert entspricht dem Messpunkt von `sp` im Nachweis, solange das Fenster mindestens 1 h lang ist (`fenster_min_s` 21 600).
-**Example:** Stufen −3, −2, +2, +3, +3, Annahme bei t_z. Bei t_z + 1 800 steht kein Strich, bei t_z + 3 600 Minus · groß, bei t_z + 36 000 (10 h) Minus · mittel (4 h), bei t_z + 172 800 Plus · groß. Endet das Fenster bei t_z + 36 000, bleibt der Strich bis zum Nachweis bei Minus · mittel; das ist `sp`.
+**Output Range:** Ein Messpunkt oder keiner. Solange das Fenster läuft, gibt es in der ersten Stunde nach der Annahme keinen. Nach dem Ende des Fensters ändert sich `strich_m` nur noch, wenn der Abschluss einen Messpunkt nachliefert, der vor dem Fensterende liegt. Nach dem Fensterende entspricht der Wert immer dem Messpunkt von `sp` im Nachweis, auch wenn der Eingriff weniger als 1 h vor dem Fensterende lag.
+**Example:** Stufen −3, −2, +2, +3, +3, Annahme bei t_i. Bei t_i + 1 800 steht kein Strich, bei t_i + 3 600 Minus · groß, bei t_i + 36 000 (10 h) Minus · mittel (4 h), bei t_i + 172 800 Plus · groß. Endet das Fenster bei t_i + 36 000, bleibt der Strich bis zum Nachweis bei Minus · mittel; das ist `sp`.
 
 ### lauf_rechenzeit
 
@@ -340,7 +340,7 @@ The ablage_groesse formula is defined as:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Fork, Scheibenbudget, Signal Pausiert. Nachzug: Fork mit Prognose-Seed und Ereignisart `ART_PROGNOSE_SEED`, Prognose-Ablage als Verwaltungsdaten (Regel 26) | Approved; Nachzug offen |
+| Simulationskern | hart | Fork mit Ersatz-Seed (`prognose_seed`, Ereignisart `ART_PROGNOSE_SEED`, Regel 25), Scheibenbudget, Signal Pausiert, Prognose-Ablage als Verwaltungsdaten (Regel 26) | Approved |
 | Brennpunkte und Maßnahmen | hart | Kandidaten des Sheets, Annahme mit Eingriffs-ID, Hinweis „Ohne eigenen Nachweis“ | Approved |
 | Wirtschaft und Abrechnung | hart | Lesesicht im Fork: Erlöse, Betriebskosten, `betrieb_periode` | Approved |
 | Nachweis | hart | `wert_kumuliert`, `wert_gueltig`, Form der `basis`, Messwert | Designed |
@@ -406,7 +406,7 @@ Abgeleitet aus dem Formel-Vorschlag von `systems-designer`. Alle Startwerte sind
 | `grundsatz_setzen` | offener Messing-Bogen um den Hafen, 4 dp außerhalb des äußersten Taktrings, mindestens 2 × längster Rumpf lang, im routenfreien Sektor gegenüber der Engpass-Marke. Aus dem Grundsätze-Blatt sitzt er am Heimathafen (Entscheidung des Nutzers, 2026-11-14) | wie oben |
 | Mehrere Bahnen an einer Route | alle auf der Seite gegenüber den Stundenmarken: die erste 3 dp neben der Route, jede weitere 3 dp weiter außen. Bestätigte Bahnen liegen innen (die älteste zuerst), die gewählte außen; höchstens 3 bestätigte und 1 gewählte | – |
 | Nach dem Bestätigen | Die Strichelung bleibt bis zum Nachweis stehen und zeigt die Stufe an `strich_m` (Regel 14). Erreicht die Spielzeit seit der Annahme den nächsten Messpunkt, springen Stärke und Muster ohne Übergang, auch beim Wechsel von Minus zu Plus. Nach dem Ende des Nachweis-Fensters ändert sie sich nicht mehr | – |
-| Ohne Strich | In der ersten Stunde nach der Annahme steht kein Strich (Regel 14). War die Stufe an `strich_m` „kaum Wirkung“, wurde kein Messpunkt erreicht oder endete der Abschluss unvollständig, bleibt nichts stehen. Eine schon stehende Strichelung verschwindet beim Abbruch ohne Übergang. Der Nachweis erscheint später ohne Vorstrich (Entscheidungen des Nutzers, 2026-11-14) | – |
+| Ohne Strich | Solange das Nachweis-Fenster läuft, steht in der ersten Stunde nach der Annahme kein Strich (Regel 14). War die Stufe an `strich_m` „kaum Wirkung“, wurde kein Messpunkt erreicht oder endete der Abschluss unvollständig, bleibt nichts stehen. Eine schon stehende Strichelung verschwindet beim Abbruch ohne Übergang. Der Nachweis erscheint später ohne Vorstrich (Entscheidungen des Nutzers, 2026-11-14) | – |
 
 Zinnober, Pfeile und spitze Winkel unter 90 Grad sind nie erlaubt. Messing heißt „vorausgerechnet“, nicht „gut“; deshalb gilt es auch für Minus. In Graustufen trennt der Rhythmus die Richtungen: gleichmäßig bei Plus, lang-kurz bei Minus. Ob die Lücken von 2 dp im Freien lesbar bleiben, zeigt ein Gerätetest.
 
@@ -445,12 +445,12 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 |---|---|---|---|
-| Regeln 3, 4, 10, 11, 15; Formeln `prognose_seed`, `lauf_rechenzeit` | `design/gdd/simulationskern.md` Regeln 7, 8, 13, 17, 25, 26; `zufall_wert`, `prognose_rechenzeit`; Tuning Knobs | Fork, Prognose-Kommando, Scheibenbudget, Pausiert, `fenster_max_s`, `prognose_erstanzeige_us`, `fork_us`, `q_ns` | vorhanden. **Nachzug offen:** Fork mit Prognose-Seed und `ART_PROGNOSE_SEED`; Prognose-Ablage als Verwaltungsdaten in Regel 26; `horizont_s` = 172 800 in den Tuning Knobs; Faktor n + 1 in `prognose_rechenzeit` |
+| Regeln 3, 4, 10, 11, 15; Formeln `prognose_seed`, `lauf_rechenzeit` | `design/gdd/simulationskern.md` Regeln 7, 8, 13, 17, 25, 26; `zufall_wert`, `prognose_rechenzeit`; Tuning Knobs | Fork, Prognose-Kommando, Scheibenbudget, Pausiert, `fenster_max_s`, `prognose_erstanzeige_us`, `fork_us`, `q_ns` | vorhanden. Nachzug eingetragen 2026-11-21: Regel 25 (Ersatz-Seed, `ART_PROGNOSE_SEED`), Regel 26 (Ablage), Tuning Knobs `horizont_s` = 172 800, Hinweis n + 1 bei `prognose_rechenzeit` |
 | Regeln 1, 2, 12, 14; Edge Cases; Game Feel | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1, 3, 4, 9, 12; Visual/Audio; Game Feel; Open Questions | Maßnahme, Kandidaten, `massnahmen_je_brennpunkt`, „ohne eigenen Nachweis“, Strichelung bis zum Nachweis | vorhanden. **Nachzug offen:** Messing-Strich erst am ersten Messpunkt statt höchstens 100 ms nach dem Tipp; Open Questions 3 und 5 sowie „Prognose bestätigt drei Stufen und Strichelung“ als beantwortet markieren; Katalog-Linien beim Grundsatz durch den Bogen am Hafen ersetzen; stehender Strich erst nach 1 h und mit der Stufe an `strich_m` (Visual/Audio, Bestätigte Prognose) |
 | Regel 5; Formeln `erl` und `be` | `design/gdd/wirtschaft-und-abrechnung.md` Regel 13; `betrieb_periode`; `skala_geld` | Lesesicht im Fork, Erlöse und Betriebskosten | vorhanden |
 | Regeln 5, 7; Formeln `basis_m`, `stufe`; Edge Cases; UI | `design/gdd/nachweis.md` Overview; `wert_kumuliert`, `wert_gueltig`, `basis`, `stufe`, `vergleich` | Messwert, Basis, Schwellen, Vergleichs-Messpunkt, Stufenwörter | Designed; abgestimmt über Notizen vom 2026-11-14. Code 9 und Stufenwörter hat der Nachweis übernommen. **Nachzug offen** (Open Question 16): Schritt „Halten“ zeigt die Stufe `sp` statt der Stufe beim Bestätigen; „Ohne Vorstrich“ auch bei unvollständigem Abschluss; `linie_kaufen` in Regel 13 streichen |
 | Formel `basis_m` | `design/gdd/weltdaten.md` Schiffsklassen | `betriebskosten_tag`, daraus `bk_min` | vorhanden |
-| Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden; der Abschnitt folgt dem Kern-Nachzug zu Regel 26 |
+| Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden (Spielstand Regeln 6 und 12: Eintrag `prognose` in `verwaltung`) |
 | Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | Designed |
 | Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Designed |
 | Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | Approved |
@@ -543,13 +543,13 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 
 **Nachtrag aus dem Design-Review vom 2026-11-14**
 
-- **AC-48** (Logic, Regeln 14 und 15, Edge Case Pausiert) **GIVEN** ein Abschluss mit eigenem Nachweis hat Messpunkt 1 h mit Stufe −3 erreicht, seit der Annahme ist 1 h Spielzeit vergangen (t ≥ t_z + 3 600), und der `Karte-Double` hat die stehende Strichelung gemeldet bekommen, **WHEN** der `Kern-Double` Pausiert signalisiert, **THEN** endet der Abschluss als „Abgelegt unvollständig“ mit r = 1, und der `Karte-Double` erhält die Meldung, dass die Strichelung entfällt. Nach Sichern und Laden über den `Spielstand-Double` meldet die Prognose für diesen Eintrag keine stehende Strichelung.
+- **AC-48** (Logic, Regeln 14 und 15, Edge Case Pausiert) **GIVEN** ein Abschluss mit eigenem Nachweis hat Messpunkt 1 h mit Stufe −3 erreicht, seit der Annahme ist 1 h Spielzeit vergangen (t ≥ t_i + 3 600), und der `Karte-Double` hat die stehende Strichelung gemeldet bekommen, **WHEN** der `Kern-Double` Pausiert signalisiert, **THEN** endet der Abschluss als „Abgelegt unvollständig“ mit r = 1, und der `Karte-Double` erhält die Meldung, dass die Strichelung entfällt. Nach Sichern und Laden über den `Spielstand-Double` meldet die Prognose für diesen Eintrag keine stehende Strichelung.
 - **AC-49** (Integration, `erl`/`be`, echter Fork) **GIVEN** `PG-1` im echten Simulationskern mit echtem Wirtschaft und Abrechnung, **WHEN** der Basis-Fork bis zum Horizont rechnet, **THEN** gilt an jedem Messpunkt m: `erl(Basis, m)` ist gleich der Summe der Erlöse aller `fracht_abgeliefert` in den Sekunden start_s + 1 bis start_s + m, und `be(Basis, m)` ist gleich `erl(Basis, m)` minus den anteiligen Betriebskosten nach `betrieb_periode` über dieselben Sekunden. Zwischen zwei Ablieferungen bleibt `erl` gleich.
 - **AC-50** (Logic, Regel 12, `abschluesse_max`) **GIVEN** `abschluesse_max` = 3 und drei laufende Abschlüsse mit den Eingriffs-IDs 5, 7 und 9, **WHEN** Eingriff 11 mit eigenem Nachweis angenommen wird, **THEN** endet Abschluss 5 als „Abgelegt unvollständig“ ohne stehende Strichelung, und es laufen genau die Abschlüsse 7, 9 und 11. Regeldaten mit `abschluesse_max` 0, 7 oder kleiner als `eingriffe_nachweis_max` werden beim Laden als Datenfehler abgewiesen.
 
 **Nachtrag aus dem Re-Review vom 2026-11-14**
 
-- **AC-51** (Logic, Regel 14, `strich_m`) **GIVEN** ein vollständiger Abschluss mit den Stufen −3, −2, +2, +3, +3 und der Annahme bei t_z, **WHEN** der `Karte-Double` die stehende Strichelung bei t_z + 1 800, t_z + 3 600, t_z + 36 000 und t_z + 172 800 abfragt, **THEN** meldet die Prognose keinen Strich, dann −3, dann −2, dann +3. Endet das Nachweis-Fenster bei t_z + 36 000, meldet sie bei t_z + 172 800 weiter −2, und das ist dieselbe Stufe, die der Nachweis als `sp` liest.
+- **AC-51** (Logic, Regel 14, `strich_m`) **GIVEN** ein vollständiger Abschluss mit den Stufen −3, −2, +2, +3, +3 und der Annahme bei t_i, **WHEN** der `Karte-Double` die stehende Strichelung bei t_i + 1 800, t_i + 3 600, t_i + 36 000 und t_i + 172 800 abfragt, **THEN** meldet die Prognose keinen Strich, dann −3, dann −2, dann +3. Endet das Nachweis-Fenster bei t_i + 36 000, meldet sie bei t_i + 172 800 weiter −2, und das ist dieselbe Stufe, die der Nachweis als `sp` liest. Liegt die Annahme 1 800 s vor dem Fensterende, meldet sie vor dem Fensterende keinen Strich und danach −3, sobald Messpunkt 1 h in der Ablage liegt; das ist `sp`.
 
 **Abdeckung:** Regel 1 AC-1; Regel 2 AC-2 bis AC-5; Regel 3 AC-6 und AC-7; Regel 4 AC-10 bis AC-12; Regel 5 AC-14; Regel 6 AC-19; Regel 7 AC-20 bis AC-23; Regel 8 AC-24 und AC-25; Regel 9 AC-26, AC-42 und AC-43; Regel 10 AC-27 und AC-28; Regel 11 AC-29 und AC-47; Regel 12 AC-31 bis AC-34 und AC-50; Regel 13 AC-35 bis AC-38; Regel 14 AC-44, AC-45, AC-48 und AC-51; Regel 15 AC-38, AC-39 und AC-48. Formeln: `prognose_seed` AC-8 und AC-9; `erl`/`be` AC-13, AC-15 und AC-49; `delta` AC-16 und AC-17; `basis_m` AC-18; `stufe` AC-20 bis AC-23; `lohnt_ab` AC-24 und AC-25; `strich_m` AC-51; `lauf_rechenzeit` AC-46 und AC-47; `ablage_groesse` AC-37.
 
@@ -558,7 +558,7 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 **Fixtures**
 
 - **`PG-1`** in `tests/fixtures/prognose/`: 1 Spieler-Linie mit 1 Küstenfrachter, 65 sm und Füllung 50 %. Im Tagesmittel 2 332 000 Erlös und 800 000 Betrieb, beides roh (`skala_geld` 100). Der Erlös fällt je Ablieferung an, der Betrieb je Sekunde.
-- **`P0`** (Regeldaten): `messpunkte_s` [3600, 14400, 43200, 86400, 172800] mit den fünf Sprachschlüsseln, `horizont_s` 172 800, Schwellen 20 / 80 / 200, `ablage_max` 256, `abschluesse_max` 3, `bk_min` 800 000, `massnahmen_je_brennpunkt` 3, `eingriffe_nachweis_max` 3, `ART_PROGNOSE_SEED` 65535 (vorläufig).
+- **`P0`** (Regeldaten): `messpunkte_s` [3600, 14400, 43200, 86400, 172800] mit den fünf Sprachschlüsseln, `horizont_s` 172 800, Schwellen 20 / 80 / 200, `ablage_max` 256, `abschluesse_max` 3, `bk_min` 800 000, `massnahmen_je_brennpunkt` 3, `eingriffe_nachweis_max` 3, `ART_PROGNOSE_SEED` 65535.
 - **`P0-128`**: `P0` mit `ablage_max` 128.
 - **`ablage_voll_128`**: 128 Einträge mit festen Eingriffs-IDs, abwechselnd mit und ohne eigenen Nachweis.
 - **„zweites Schiff“**: Kandidat mit den Folgen für Mehr-Erlös und Mehr-Betrieb aus AC-16.
@@ -579,9 +579,9 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 
 | # | Frage | Eigentümer | Bis |
 |---|---|---|---|
-| 1 | Kern-Nachzug: Fork mit Prognose-Seed; `ART_PROGNOSE_SEED` = 65535 bestätigen; Testvektor für `prognose_seed` (AC-8 prüft bis dahin nur Beziehungen) | Nutzer und Simulationskern | vor den Epics |
-| 2 | Kern-Nachzug Regel 26: Prognose-Ablage als Verwaltungsdaten außerhalb der Prüfsumme; passender Abschnitt `prognose` im Spielstand | Nutzer, Simulationskern und Spielstand | vor den Epics |
-| 3 | Kern-Nachzug Tuning Knobs: Die Zeile `horizont_s` („höchstens 2880“) ist veraltet und wird 172 800; `prognose_rechenzeit` erhält den Hinweis auf den Faktor n + 1 | Nutzer und Simulationskern | vor den Epics |
+| 1 | ~~Kern-Nachzug: Fork mit Prognose-Seed; `ART_PROGNOSE_SEED` = 65535 bestätigen~~ erledigt 2026-11-21 (Kern Regel 25; 65535 vom Nutzer bestätigt). Offen: Testvektor für `prognose_seed` (AC-8 prüft bis dahin nur Beziehungen) | Nutzer und Simulationskern | vor den Epics |
+| 2 | Kern-Nachzug Regel 26: Prognose-Ablage als Verwaltungsdaten außerhalb der Prüfsumme; passender Abschnitt `prognose` im Spielstand | Nutzer, Simulationskern und Spielstand | erledigt 2026-11-21 (Kern Regel 26, Spielstand Regeln 6 und 12) |
+| 3 | Kern-Nachzug Tuning Knobs: Die Zeile `horizont_s` („höchstens 2880“) ist veraltet und wird 172 800; `prognose_rechenzeit` erhält den Hinweis auf den Faktor n + 1 | Nutzer und Simulationskern | erledigt 2026-11-21 (Kern Tuning Knobs und `prognose_rechenzeit`) |
 | 4 | Brennpunkte-Nachzug: Der Messing-Strich erscheint erst am ersten Messpunkt statt höchstens 100 ms nach dem Tipp; dortige Open Questions 3 und 5 schließen; Bogen am Hafen statt Katalog-Linien; nach der Annahme steht 1 h lang kein Strich, danach folgt er der Spielzeit (Prognose Regel 14, `strich_m`) | Nutzer und Brennpunkte und Maßnahmen | vor den Epics |
 | 5 | Prüfpunkt A: Hält die erste Stufe unter `prognose_erstanzeige_us` (100 ms) mit 4 Forks und laufenden Abschlüssen? Referenzgerät wie im Simulationskern (AC-47) | `performance-analyst` | Prüfpunkt A |
 | 6 | Die Schwellen 20 / 80 / 200 ‰ per Simulation gegen die Verteilung von \|delta\| / basis_m kalibrieren | `systems-designer` | vor dem Vertical Slice |

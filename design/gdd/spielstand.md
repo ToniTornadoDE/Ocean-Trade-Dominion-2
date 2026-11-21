@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-13 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -32,7 +32,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 4. Ein Platz ist ein Block im kanonischen Binärformat. Er beginnt mit einem Kopf: Kennung `LWSS` (4 Byte), danach Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Länge, Datenprüfsumme und Anzahl der Abschnitte, jedes Feld als int64 in 8 Byte Little Endian. Danach folgen die Abschnitte, aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel (als Text-Wert), Version und Länge (je int64) und dem Inhalt als Wert nach Regel 5.
 5. Systeme liefern ihren Abschnitt als Wertbaum aus fünf Arten. Spielstand kodiert jeden Wert als Typmarke von 1 Byte und Inhalt: 0 Ganzzahl (int64, 8 Byte Little Endian), 1 Text (Länge, dann UTF-8), 2 Bytes (Länge, dann Inhalt), 3 Liste (Anzahl, dann die Werte), 4 Tabelle (Anzahl, dann Paare aus Schlüssel und Wert). Längen und Anzahlen sind int64 in 8 Byte. Eine Tabelle hat entweder nur Ganzzahl- oder nur Text-Schlüssel; Ganzzahlen sortieren aufsteigend mit Vorzeichen, Texte nach UTF-8-Bytes. Gemischte Schlüssel oder ein Fließkommawert lassen das Kodieren scheitern; das gilt als gescheitertes Platzschreiben (Regel 10), und der Host protokolliert System und Schlüssel lokal. Fließkomma gibt es im Zustand nicht (Simulationskern Regel 7). Derselbe Zustand ergibt so auf jedem Gerät einen bytegleichen Block, und kein Wert verliert Bits, auch nicht über 2^53.
-6. Neben den Abschnitten der Systeme enthält ein Platz vier eigene: `log` (Regel 14), `verwaltung` mit den Verwaltungsdaten aus Regel 26, `messung` für die Test-Messung und `einstieg` für den Fortschritt des Einstiegs. `verwaltung`, `messung` und `einstieg` gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes. Den Inhalt von `messung` legt das GDD Test-Messung fest, den von `einstieg` das GDD Einstieg (Regel 12). Die Schlüssel `log`, `verwaltung`, `messung` und `einstieg` sind reserviert; meldet ein System einen davon an, scheitert der Build.
+6. Neben den Abschnitten der Systeme enthält ein Platz fünf eigene: `log` (Regel 14), `verwaltung` mit den Verwaltungsdaten aus Regel 26, `messung` für die Test-Messung, `einstieg` für den Fortschritt des Einstiegs und `logbuch` für die Zeilen des Logbuchs. `verwaltung`, `messung`, `einstieg` und `logbuch` gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes. In `verwaltung` liegt unter dem Schlüssel `prognose` mit eigener Version die Ablage der Prognose. Den Inhalt von `messung` legt das GDD Test-Messung fest, den von `einstieg` das GDD Einstieg (Regel 12), den von `logbuch` das GDD Zeitraffer, Rückkehr, Logbuch (Regel 18) und den von `prognose` das GDD Prognose (Regel 13). Die Schlüssel `log`, `verwaltung`, `messung`, `einstieg` und `logbuch` sind reserviert; meldet ein System einen davon an, scheitert der Build (Nachzug Zeitraffer und Prognose, 2026-11-21).
 
 **Sichern**
 
@@ -50,8 +50,9 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 12. Für jeden Abschnitt gilt beim Laden:
     - Version kleiner als im Build: Die Migrationen des Systems laufen Schritt für Schritt von dieser Version bis zur aktuellen.
     - Version größer als im Build: Laden scheitert mit „Bitte aktualisieren“.
-    - Abschnitt `messung` fehlt: Er wird leer angelegt, weil er kein Simulationszustand ist.
-    - Abschnitt eines Systems fehlt: Das System legt seinen Startzustand nur an, wenn seine Migration das für die gespeicherte Schema-Version ausdrücklich vorsieht, etwa bei einem neu hinzugekommenen System; sonst scheitert die Migration.
+    - Abschnitt `messung`, `einstieg` oder `logbuch` fehlt: Er wird leer angelegt, weil er kein Simulationszustand ist. Was leer heißt, legt das besitzende GDD fest (Einstieg Regel 12: `teil1_fertig` und `teil2_fertig` false; Zeitraffer, Rückkehr, Logbuch: keine Zeile).
+    - Für den Eintrag `prognose` in `verwaltung` gelten die ersten beiden Punkte wie für einen Abschnitt. Fehlt er, wird er leer angelegt, also ohne Einträge (Prognose Regel 13).
+    - Abschnitt eines Systems fehlt: Das System legt seinen Startzustand nur an, wenn seine Migration das für die gespeicherte Schema-Version ausdrücklich vorsieht, etwa bei einem neu hinzugekommenen System; sonst scheitert die Migration. Für `identitaet` sieht Reederei-Identität das nicht vor; ein Platz ohne diesen Abschnitt lädt nicht (Reederei-Identität, Edge Cases).
     - Unbekannter Schlüssel: Laden scheitert wie bei einer größeren Version.
     Scheitert ein einziger Abschnitt, scheitert der ganze Ladevorgang (Simulationskern, Edge Cases).
 13. Migrationen laufen auf einer Kopie. Beide Plätze bleiben bytegleich, bis der Kern läuft und die erste Sicherung nach Regel 8 den älteren Platz überschreibt; der ursprüngliche Stand übersteht so mindestens eine Sicherung.
@@ -95,10 +96,12 @@ Journal-Einträge schreibt Spielstand in jedem Zustand außer Laden gescheitert 
 | System | Bekommt von Spielstand | Gibt an Spielstand |
 | ---- | ---- | ---- |
 | Simulationskern | Geladener Zustand je Schlüssel, Seed, Log, Journal-Einträge; Bestätigung oder Scheitern jedes Schreibens; Generation | Abschnitte je Schlüssel, Seed, Log ab `log_beginn`, Verwaltungsdaten, Journal-Einträge und kleine Einträge zum Schreiben; Ereignisrand und Zustand; Meldungen (Regel 19) |
-| Fachsysteme (Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, später alle weiteren) | ihren Abschnitt als Wertbaum beim Laden | ihren Abschnitt als Wertbaum mit Version, ihre Migrationen; über den Kern |
+| Fachsysteme (Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Reederei-Identität, später alle weiteren) | ihren Abschnitt als Wertbaum beim Laden | ihren Abschnitt als Wertbaum mit Version, ihre Migrationen; über den Kern |
 | Weltdaten | nichts | Ergebnis der Regeldaten-Prüfung vor dem Laden; bei beschädigten Spieldaten bleibt der Export erreichbar |
 | Einstieg | Ladezustand, Meldungen, Tab oder App | Wahl „neue Welt“, Import-Auftrag, Antwort auf die Uhr-Rückfrage |
 | Test-Messung | Abschnitt `messung` beim Laden; Ereignisse „neue Welt bereit“ (Bereit nach bestätigter neuer Welt) und „Import geladen“ als Besuchsbeginn (Test-Messung Regel 3) | Abschnitt `messung` zum Sichern |
+| Prognose | Eintrag `prognose` in `verwaltung` beim Laden | Ablage mit Version zum Sichern (Prognose Regel 13) |
+| Zeitraffer, Rückkehr, Logbuch | Abschnitt `logbuch` beim Laden; Status „nicht gesichert“ | Abschnitt `logbuch` zum Sichern (Zeitraffer Regel 18) |
 | Push (Alpha) | offen | offen |
 
 ## Formulas
@@ -288,11 +291,12 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | Engpass und Grundsätze | Abschnitt `engpass` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Wirtschaft und Abrechnung | Abschnitt `wirtschaft` | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | KI-Reederei | Abschnitt `ki`, Version 1 (`grundsatz_seit`); fehlt er, setzt die Migration 0 (KI-Reederei Regel 11) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
-| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | Approved |
+| Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse und die Prognose-Ablage (Eintrag `prognose`) liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | Approved |
 | Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
+| Reederei-Identität | Abschnitt `identitaet`, Version 1; fehlt er, scheitert das Laden (Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | Designed |
 | Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | Approved |
-| Zeitraffer, Rückkehr, Logbuch | Status „nicht gesichert“ zur Anzeige während des Besuchs | nichts | weich | nicht entworfen |
+| Zeitraffer, Rückkehr, Logbuch | Abschnitt `logbuch` (Regel 6), Status „nicht gesichert“ zur Anzeige während des Besuchs | Inhalt von `logbuch` | hart für ihn | Approved |
 | Push (Alpha) | offen | offen | weich | nicht entworfen |
 
 **Bidirektionalität.** Simulationskern, Wirtschaft und Abrechnung sowie Liniennetz und Takt nennen Spielstand in ihren Dependencies. Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze und Weltdaten nennen ihren Abschnitt oder den Export, aber Spielstand nicht in ihren Dependencies; das ist ein Nachtrag für deren nächste Überarbeitung (Open Questions). Dieses GDD ändert die anderen GDDs nicht.
@@ -356,6 +360,9 @@ Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_liv
 | Regeln 2, 7, 18; Edge Cases | `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md` | IndexedDB direkt, 2,44 ms, Signale beim Verlassen, getrennte Speicher, `persist()` | vorhanden |
 | Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | geregelt, Approved |
 | Regel 6, Abschnitt `einstieg` | Einstieg | Inhalt des Abschnitts | geregelt, Designed |
+| Regel 6, Abschnitt `logbuch` | Zeitraffer, Rückkehr, Logbuch | Inhalt des Abschnitts (Regel 18), leer beim Fehlen | geregelt, Approved |
+| Regel 6, Eintrag `prognose` in `verwaltung` | Prognose | Inhalt der Ablage (Regel 13), leer beim Fehlen | geregelt, Approved |
+| Regel 12 | Reederei-Identität | Abschnitt `identitaet` Version 1; ohne ihn scheitert das Laden | geregelt, Approved |
 | Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | geregelt in Einstieg Regel 2 und UI Requirements, Designed |
 | UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand: Kontor → Spielstand und Tipp auf das Hinweisband (Entscheidungs-Oberfläche Regeln 8 und 21) | Designed, beantwortet |
 
@@ -396,7 +403,7 @@ Schwellen wie `platz_takt_s` liest jeder Test aus der Datendatei.
 - **AC-10** (Logic) **GIVEN** ein Schreiben, das bei `t_start_ms` 0 beginnt, **WHEN** 4999 beziehungsweise 5000 ms sichtbare Zeit vergehen, **THEN** ist `platz_frist_abgelaufen` falsch beziehungsweise wahr; weitere 60 000 ms bei verstecktem Tab ändern den Wert nicht.
 - **AC-11** (Logic) **GIVEN** Blöcke mit n = 0, 1, 2, 3, 4 und 1000 Byte, **WHEN** sie als Base64 kodiert werden, **THEN** ist die Länge 0, 4, 4, 4, 8 beziehungsweise 1336 Zeichen, gleich `export_text_laenge`; die Ausgabe enthält keine Zeilenumbrüche, und n = 1000 endet auf „=“.
 - **AC-12** (Logic) **GIVEN** Plätze mit den Sicherungsnummern (7, 8) beziehungsweise (ungültig, 5), **WHEN** gesichert wird, **THEN** geht das Schreiben auf den Platz mit Nummer 7 und trägt Nummer 9, beziehungsweise auf den ungültigen Platz und trägt Nummer 6 (Regel 8).
-- **AC-13** (Logic) **GIVEN** ein Stub-System, das den Schlüssel `log`, `verwaltung`, `messung` beziehungsweise `einstieg` anmeldet, **WHEN** der Build die Systeme prüft, **THEN** scheitert er mit Nennung des Schlüssels (Regel 6).
+- **AC-13** (Logic) **GIVEN** ein Stub-System, das den Schlüssel `log`, `verwaltung`, `messung`, `einstieg` beziehungsweise `logbuch` anmeldet, **WHEN** der Build die Systeme prüft, **THEN** scheitert er mit Nennung des Schlüssels (Regel 6).
 
 ### Integration: `tests/integration/spielstand/` (FS, U, V, Stub-Systeme; deterministisch)
 
@@ -409,12 +416,14 @@ Schwellen wie `platz_takt_s` liest jeder Test aus der Datendatei.
 - **AC-20** (Integration) **GIVEN** ein bestätigtes Schreiben des ersten Platzes und ein offenes Schreiben des zweiten, **WHEN** das zweite scheitert, **THEN** stehen alle Einträge noch im Journal; erst nach zwei Bestätigungen fehlen die Einträge bis zum Log-Ende (Regel 9, ergänzt Kern AC-75).
 - **AC-21** (Integration) **GIVEN** ein `FS`, der Lese-Schreib-Transaktionen mit überlappendem Umfang wie IndexedDB nacheinander startet (W3C §2.7.2), und ein Platzschreiben, auf das er nicht antwortet, **WHEN** `platz_frist_ms` sichtbare Zeit vergeht, **THEN** gilt „nicht gesichert“, der Kern rechnet weiter, das Protokoll zeigt keine zweite Platztransaktion, und ein Spielerkommando in dieser Zeit wird im Journal bestätigt. Bestätigt `FS` danach die alte Transaktion, endet „nicht gesichert“, und der Platz lädt als gültig; meldet `FS` stattdessen `onabort`, geht der nächste Versuch auf denselben Platz (Regel 10, ergänzt Kern AC-41).
 - **AC-22** (Integration) **GIVEN** ein Platz mit falscher Kennung und einer mit falscher Länge, **WHEN** geladen wird, **THEN** zeigt das Protokoll das Beanspruchen der Generation vor dem ersten Lesen, und die Stub-Systeme erhalten für beide Plätze 0 Aufrufe (Regel 11).
-- **AC-23** (Integration) **GIVEN** ein Platz mit `alpha` Version 1, mit `alpha` Version 3, ohne `beta` mit beziehungsweise ohne vorgesehene Migration, ohne `messung` oder mit dem unbekannten Schlüssel `gamma`, **WHEN** geladen wird, **THEN** gilt:
+- **AC-23** (Integration) **GIVEN** ein Platz mit `alpha` Version 1, mit `alpha` Version 3, ohne `beta` mit beziehungsweise ohne vorgesehene Migration, ohne `messung`, ohne `logbuch`, ohne Eintrag `prognose` in `verwaltung` oder mit dem unbekannten Schlüssel `gamma`, **WHEN** geladen wird, **THEN** gilt:
   - `alpha` Version 1: Die Migration 1→2 läuft genau einmal.
   - `alpha` Version 3: „Bitte aktualisieren“.
   - `beta` fehlt mit vorgesehener Migration: Es lädt mit dem Startzustand von `beta`.
   - `beta` fehlt ohne vorgesehene Migration: Laden scheitert.
   - `messung` fehlt: Es lädt mit leerem `messung`.
+  - `logbuch` fehlt: Es lädt mit leerem `logbuch`.
+  - `prognose` fehlt: Es lädt mit leerer Ablage.
   - `gamma`: „Bitte aktualisieren“.
   In jedem Fall des Scheiterns ist kein System teilweise geladen (Regel 12, Kern AC-46).
 - **AC-24** (Integration) **GIVEN** ein migrierter Stand, **WHEN** der Kern läuft, **THEN** sind beide Plätze bis zur ersten Sicherung bytegleich zum Zustand vor dem Laden, und die erste Sicherung überschreibt nur den Platz mit der niedrigeren Nummer (Regel 13).

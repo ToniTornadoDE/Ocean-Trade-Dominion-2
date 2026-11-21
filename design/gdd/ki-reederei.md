@@ -2,13 +2,13 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-17 (Empfehlungen des Re-Reviews: AC-46, Status Ereignisse)
+> **Last Updated**: 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
 ## Summary
 
-Die KI-Reederei ist eine zweite Reederei auf derselben Karte. Sie baut ihr Netz um Santos nach festen, lesbaren Regeln: jede volle Stunde höchstens ein Kommando, dieselben Preise und Grenzen wie für den Spieler. Für den Spieler ist sie Maßstab und Marktdruck, weil sie an geteilten Häfen um Welt-Ladung konkurriert und zeigt, wie ein anderes Netz aussieht. Ihr Verhalten hängt nie von der Anwesenheit des Spielers ab, damit Wettbewerb nicht häufige Besuche belohnt (Säule 4).
+Die KI-Reederei ist eine zweite Reederei auf derselben Karte. Sie baut ihr Netz um Santos nach festen, lesbaren Regeln: jede volle Stunde höchstens ein Kommando, dieselben Preise und Grenzen wie für den Spieler. Für den Spieler belebt sie zuerst die Karte und zeigt, wie ein anderes Netz aussieht; Maßstab und Marktdruck wird sie erst, wenn ihre zweite Linie fährt (Frühpfad: um Tag 13), weil sie dann an geteilten Häfen um Welt-Ladung konkurriert. Ihr Verhalten hängt nie von der Anwesenheit des Spielers ab, damit Wettbewerb nicht häufige Besuche belohnt (Säule 4).
 
 > **Quick reference** — Layer: `Feature` · Priority: `MVP` · Key deps: `Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Investitionen und Netzstile`
 
@@ -18,7 +18,7 @@ Die KI-Reederei ist im MVP eine zweite Reederei im selben Simulationskern: Besit
 
 Ihr Verhalten hängt nur vom Weltzustand und den Regeldaten ab, nie von Anwesenheit, Besuchen oder Stärke des Spielers. Deshalb rechnet sie beim Nachholen, in jedem Fork und im Kontrollverlauf dasselbe, und Wettbewerb belohnt nie die Besuchshäufigkeit (Säule 4).
 
-Für den Spieler ist sie Maßstab und Marktdruck. An geteilten Häfen lädt sie Welt-Ladung, wer zuerst kommt, bekommt sie. Auf der Karte zeigt sie in gedämpften Knochentönen, wie ein anderes Netz aussieht (Säule 5). Sie ist bewusst etwas schwächer als ein aufmerksamer Spieler. Sie sabotiert nicht und sperrt keine Liegeplätze. Ohne sie wäre die Karte leer, und die gemeinsame Kommando-API bliebe ungeprüft. Wird die Zeit knapp, ist sie das erste System, das vereinfacht wird, aber nicht gestrichen.
+Für den Spieler ist sie in den ersten Tagen vor allem Kartenbelebung und ein benannter Nachbar, danach Maßstab und Marktdruck (Frühpfad; Cross-Review D6). An geteilten Häfen lädt sie Welt-Ladung, wer zuerst kommt, bekommt sie. Auf der Karte zeigt sie in gedämpften Knochentönen, wie ein anderes Netz aussieht (Säule 5). Sie ist bewusst etwas schwächer als ein aufmerksamer Spieler. Sie sabotiert nicht und sperrt keine Liegeplätze. Ohne sie wäre die Karte leer, und die gemeinsame Kommando-API bliebe ungeprüft. Wird die Zeit knapp, ist sie das erste System, das vereinfacht wird, aber nicht gestrichen.
 
 ## Detailed Design
 
@@ -42,7 +42,7 @@ Für den Spieler ist sie Maßstab und Marktdruck. An geteilten Häfen lädt sie 
    - **S4 Schiff.** Eine eigene Linie hat einen Fehlbestand, und kein Schiff ist frei. Die Linie mit dem größten Fehlbestand bekommt `schiff_kaufen(erster Hafen der Linie, Klasse)`. Die Klasse ist Hochseefrachter, wenn die Linie mindestens `ki_hochsee_sm` lang ist, sonst Küstenfrachter. Bedingung ist `kasse` ≥ `kaufpreis` + `ki_reserve`.
    - **S5 Takt.** Eine eigene Linie in der Lage `im_takt` hat in einer Richtung mindestens `ki_last_teu` wartende TEU nach dem eigenen Wegplan, und es gibt eine dichtere Stufe. Die Linie mit den meisten wartenden TEU bekommt `takt_setzen` eine Stufe dichter (bei Gleichstand die kleinere `quelle`, dann die Richtung vom ersten Hafen weg). Der höhere Bedarf führt in späteren Zügen über S4 und S1 zu Schiffen.
    - **S6 Linie.** Nach Regel 6.
-   - **S7 Region.** S6 findet kein Ziel (auch, wenn `linien_max` erreicht ist), und es gibt eine nicht erschlossene Region. Gewählt wird die Region, deren nächster Hafen am kürzesten vom Hub entfernt ist; die Heimatregion des Spielers kommt immer zuletzt, bei Gleichstand gewinnt die kleinere Kennung. Bedingung ist `kasse` ≥ `region_preis(n)` + `ki_reserve`.
+   - **S7 Region.** S6 findet kein Ziel (auch, wenn `linien_max` erreicht ist), und es gibt eine nicht erschlossene Region. Gewählt wird die Region, deren nächster Hafen am kürzesten vom Hub entfernt ist; die Heimatregion des Spielers kommt immer zuletzt (ist sie leer, entfällt das; Edge Cases), bei Gleichstand gewinnt die kleinere Kennung. Bedingung ist `kasse` ≥ `region_preis(n)` + `ki_reserve`.
    - **S8 Kredit.** Ein Kauf aus S3, S4, S6 oder S7 hatte eine wahre Bedingung und scheiterte nur an Kasse plus Reserve. Das Konto ist gedeckt, und der freie Kreditrahmen deckt die Lücke. Dann folgt `kredit_aufnehmen(lücke)` für den ersten solchen Kauf der Leiter; der Kauf selbst kommt im nächsten Zug. Getilgt wird nur automatisch am Stichtag (Wirtschaft und Abrechnung Regel 9, Schritt 4). `kredit_tilgen` gibt die KI nie.
 6. **Linienwahl (Hub-Stil).**
    - Der **Hub** ist der Hafen mit den meisten aktiven KI-Linien. Bei Gleichstand gewinnt der Heimathafen, danach die kleinere Kennung.
@@ -303,7 +303,8 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 
 **Start und Heimathafen**
 
-- **If der Heimathafen des Spielers in der Region von `ki_heimathafen` liegt**: Die KI nimmt den Ersatzhafen `ki_heimathafen_ersatz` (MVP: Hamburg, 1), also die Startregion, die sonst der Spieler hätte (Entscheidung des Nutzers, 2026-11-15). Die Ladeprüfung der Regeldaten lehnt ab, wenn `ki_heimathafen_ersatz` in derselben Region wie `ki_heimathafen` liegt. Dass der Spieler nicht in der Region des Ersatzhafens beginnt, wenn er die Region von `ki_heimathafen` gewählt hat, folgt daraus; die Wahl des Spielers selbst prüft Reederei-Identität beim Anlegen der Welt. Die KI ist in Hamburg stärker als in Santos; das folgt aus der Wahl des Spielers, nicht aus den KI-Regeln.
+- **If `spieler_heimathafen` in der Region von `ki_heimathafen` liegt** (nur über die Regeldaten möglich; im MVP liegt Hamburg in Region 1, Santos in Region 3): Die KI nimmt den Ersatzhafen `ki_heimathafen_ersatz` (MVP: Hamburg, 1), also die Startregion, die sonst der Spieler hätte (Entscheidung des Nutzers, 2026-11-15). Die Ladeprüfung der Regeldaten lehnt ab, wenn `ki_heimathafen_ersatz` keinen Hafen nennt oder in derselben Region wie `ki_heimathafen` liegt. Daraus folgt, dass der Spieler nie in der Region des Ersatzhafens beginnt. Die KI prüft das nur bei der Anlage der Welt; eine spätere Regeldaten-Version verlegt sie nicht. Die KI ist in Hamburg stärker als in Santos; das folgt aus den Regeldaten, nicht aus den KI-Regeln.
+- **If die Heimatregion des Spielers leer ist** (eine Regeldaten-Version hat seinen Heimathafen entfernt; Reederei-Identität, Edge Cases): S7 behandelt keine Region als nachrangig. Es zählt nur die Entfernung zum Hub, bei Gleichstand gewinnt die kleinere Kennung. Regel 8 bleibt: Von Besitzer 1 liest die KI weiterhin nur `heimatregion`, und die ist leer (Nachzug Reederei-Identität, 2026-11-21).
 - **If die Region von `ki_heimathafen` nur einen Hafen hat**: Investitionen und Netzstile Regel 15 findet keinen zweiten Hafen; die Ladeprüfung lehnt die Daten ab. Im MVP haben alle Regionen zwei Häfen.
 - **If ein Spielstand keinen Schlüssel `ki` hat**: Die Migration setzt den Startzustand (`grundsatz_seit` 0). Fehlt der Welt auch das KI-Konto, bleibt sie ohne KI, und es wird kein `ki_zug` geplant. Eine KI wird nie nachträglich angelegt.
 
@@ -345,7 +346,7 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 | Engpass und Grundsätze | hart | Engpassliste je Besitzer, `kais`, `grundsatz_setzen` | Approved | ja |
 | Wirtschaft und Abrechnung | hart | `kasse`, Zustand, Kreditrahmen, `kredit_aufnehmen`; automatische Tilgung | Approved | ja |
 | Investitionen und Netzstile | hart | vier Kaufkommandos, `kauf_vorpruefen`, Preise, Startzustand (Regel 15) | Approved | ja |
-| Reederei-Identität | weich | Heimatregion des Spielers; vorläufig Hamburg (1), solange das GDD fehlt | nicht entworfen | neu |
+| Reederei-Identität | weich | Lesesicht `identitaet_lesen()`, Feld `heimatregion` von Besitzer 1 (Regel 2, S7, Regel 8); leer nach Edge Cases | Approved | ja |
 
 **Nachgelagert (hängen von diesem System ab)**
 
@@ -524,8 +525,9 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 - **AC-39** (Integration; erfüllt Liniennetz und Takt AC-92 und den zweiten Teil von Investitionen AC-10) **GIVEN** echten Kern, Liniennetz, Schiffe, Fracht, Wirtschaft und Investitionen, **WHEN** Szenario `IN` 7 Tage, `KI-Kette` bis +18 000 und `KI-Lauf` 8 Tage laufen, **THEN** enthält in jedem Lauf das Log je Sekunde höchstens ein Kaufkommando von Besitzer 2; in `IN` genau eines bei +3600; in `KI-Kette` drei bei +3600, +10 800 und +14 400 mit nur Nicht-Käufen dazwischen; kein Kauf der KI bleibt ohne Wirkung.
 - **AC-40** (Logic; erfüllt Investitionen AC-11 mit echter KI) **GIVEN** `KI-Kette`, **WHEN** die KI bei +3600 ihr erstes Stammobjekt kauft, **THEN** hat es die `quelle` 20 971 522, und die Nutzdaten des Log-Eintrags enthalten sie. `region_erschliessen` aus AC-8 vergibt keine `quelle`; die erste Linie in AC-11 hat deshalb ebenfalls 20 971 522.
 - **AC-41** (Logic; erfüllt Brennpunkte AC-7, Prognose AC-4, Nachweis AC-29 und AC-49) **GIVEN** `KI-Kette` und bei +7300 `linie_kaufen([1, 3], 0)` von Besitzer 1, **WHEN** Log, Brennpunkte, Prognose und Nachweis gelesen werden, **THEN** tragen alle fünf KI-Kommandos die Eingriffs-ID 0 und die Tag-Liste ihrer Linie ist leer; `schiffszahl_setzen(20 971 520, 2)` erscheint nicht in der Maßnahmenliste von Besitzer 1; Prognose startet für KI-Kommandos 0 Läufe (`Kern-Double` zählt 0 Forks); der Nachweis legt für KI-Kommandos keinen Eintrag an; das Kommando von Besitzer 1 trägt eine ID ungleich 0.
-- **AC-42** (Logic, Regel 8; erfüllt Brennpunkte AC-30) **GIVEN** `KI-Lauf` und das Leseprotokoll, **WHEN** die 24 Züge des ersten Tages laufen, **THEN** nennt jeder Lesezugriff der KI Besitzer 2 oder 0 (Welt-Ladung), einzige Ausnahme ist die Heimatregion von Besitzer 1; es gibt keinen Zugriff auf Prognose, Nachweis, Besuche oder Anwesenheit; die Brennpunkt-Liste von Besitzer 1 ist vor und nach jedem Zug gleich.
+- **AC-42** (Logic, Regel 8; erfüllt Brennpunkte AC-30) **GIVEN** `KI-Lauf` und das Leseprotokoll, **WHEN** die 24 Züge des ersten Tages laufen, **THEN** nennt jeder Lesezugriff der KI Besitzer 2 oder 0 (Welt-Ladung), einzige Ausnahme ist die Heimatregion von Besitzer 1; es gibt keinen Zugriff auf Prognose, Nachweis, Besuche oder Anwesenheit; die Brennpunkt-Liste von Besitzer 1 ist vor und nach jedem Zug gleich. Ist die Heimatregion von Besitzer 1 leer, bleibt es bei diesem einen Lesezugriff (AC-49).
 - **AC-43** (Logic, Regel 11, fehlender Schlüssel `ki`) **GIVEN** den Lauf aus AC-20, **WHEN** er bei +60 000 gespeichert, geladen und fortgesetzt wird, **THEN** enthält der Schlüssel `ki` v1 `grundsatz_seit` (Bei Stau 1 794 121 200, Beim Laden 0), die Rücknahme kommt genau bei +111 600 und P ist gleich wie im ungeteilten Lauf. **GIVEN** denselben Spielstand ohne Schlüssel `ki`, **THEN** setzt die Migration 0, und schon der erste Zug nach dem Laden nimmt `kurz_laden` zurück. **GIVEN** eine Welt ohne KI-Konto, **THEN** wird in 24 h kein `ki_zug` geplant und kein Besitzer 2 entsteht.
+- **AC-49** (Logic, Edge Case leere Heimatregion; Gegenstück zu AC-8) **GIVEN** `KI-Welt` ohne Ladung und ein Double der Lesesicht `identitaet_lesen()`, das für Besitzer 1 `heimatregion` leer liefert, **WHEN** der Zug +3600 läuft, **THEN** gibt er `region_erschliessen(1)`, weil Region 1 mit 150 sm am nächsten liegt und nicht mehr übergangen wird; am Sekundenende ist `kasse` 4 000 000; das Leseprotokoll zeigt für Besitzer 1 nur den Zugriff auf `heimatregion`.
 
 **Rechenbudget**
 
@@ -538,7 +540,7 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 - **AC-47** (UI) **GIVEN** denselben Zustand, **WHEN** eine KI-Linie angetippt wird, **THEN** zeigt die Infokarte „Südkreuz“, die Hafenfolge „Santos – Dakar“, Takt und Schiffszahl und wörtlich „Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.“; Playwright zählt in der Karte 0 Elemente mit der Rolle `button`. Nachweis: `production/qa/evidence/ki-reederei-infokarte-[datum].png`.
 - **AC-48** (UI) **GIVEN** den Lauf AC-22 im Fall 7 200 000 (`region_erschliessen(4)`, `kredit_aufnehmen`, `linie_kaufen([5, 7], 0)`), **WHEN** das Logbuch geöffnet wird, **THEN** zeigt es genau zwei KI-Zeilen, „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“; für den Kredit gibt es keine Zeile. Nachweis: `production/qa/evidence/ki-reederei-logbuch-[datum].png`.
 
-**Zahl der Kriterien:** 48, davon 39 Logic, 4 Integration (AC-31, AC-35, AC-39, AC-45), 1 Config (AC-7), 1 Visual (AC-46), 2 UI (AC-47, AC-48). Jede Regel 1 bis 11, jede Stufe S1 bis S8, jede Formel und jeder Edge Case hat mindestens ein Kriterium; „gleiche Hafenfolge bei Spieler und KI“ prüft Liniennetz und Takt (`linie_doppelt` je Besitzer).
+**Zahl der Kriterien:** 49, davon 40 Logic, 4 Integration (AC-31, AC-35, AC-39, AC-45), 1 Config (AC-7), 1 Visual (AC-46), 2 UI (AC-47, AC-48). Jede Regel 1 bis 11, jede Stufe S1 bis S8, jede Formel und jeder Edge Case hat mindestens ein Kriterium; „gleiche Hafenfolge bei Spieler und KI“ prüft Liniennetz und Takt (`linie_doppelt` je Besitzer).
 
 ## Open Questions
 
@@ -553,7 +555,7 @@ Offen seit 2026-11-16. Die Nummern sind die, auf die die Acceptance Criteria mit
 | 5 | Betriebskosten und Dispo im Langlauf: AC-24 rechnet die Kasse von Szenario `IN` mit der Betriebskosten-Formel der Wirtschaft nach. Stimmen die Werte nach der Abrechnung je Stichtag und nach Zinsen, wenn Wirtschaft nachgezogen ist? | `economy-designer` | nach Open Question 4 | AC-24 |
 | 6 | Breite der KI-Linie auf der Karte: Das GDD verlangt nur „schmaler als die eigene“. Das Maß legt Karte und Netzdarstellung fest. | `art-director` mit `ux-designer` | beantwortet 2026-11-16: 2 dp in Fremd 1 (Karte und Netzdarstellung, Regel 3) | AC-46 |
 | 7 | Ist Santos–Durban in den echten Weltdaten unter 400 sm? Sonst braucht die zweite KI-Linie einen Hochseefrachter und kommt erst um Tag 30 (Edge Cases, Frühpfad). | `systems-designer` | beim Bau der Weltdaten | Frühpfad, Formel `ki_klasse` |
-| 8 | Liegt die KI wirklich etwa 12 Tage hinter einem aktiven Spieler (Frühpfad)? Prüfen mit einem Langlauf im Spike oder im Playtest; erst dann `ki_schwelle_teu`, `ki_reserve_tage` und `ki_last_pm` nachstellen. | `game-designer` | Prüfpunkt A | Säule 4, Rolle „Maßstab und Marktdruck“ |
+| 8 | Liegt die KI wirklich etwa 12 Tage hinter einem aktiven Spieler (Frühpfad)? Prüfen mit einem Langlauf im Spike oder im Playtest; erst dann `ki_schwelle_teu`, `ki_reserve_tage` und `ki_last_pm` nachstellen. Bestätigt der Langlauf den Rückstand, entscheidet der Nutzer bei Prüfpunkt A zwischen stärkerem Heimathafen und der Rolle „Kartenbelebung“ für den Test (Cross-Review D6). | `game-designer` | Prüfpunkt A | Säule 4, Rolle „Maßstab und Marktdruck“ |
 | 9 | Messwert `ki_zug_us` auf dem Referenzgerät (Budget 380 µs je Zug, 9 ‰ der Rechenzeit). Ein Wert über 3800 µs ist ein Befund; Vorschlag dann `ki_takt_s` 7200. | `performance-analyst` an `technical-director` | im Zeitraffer-Spike | AC-45 |
 | 10 | Stufe 1 mit drei KI-Reedereien: Heimathäfen der Besitzer 3 und 4 in `ki_heimathaefen`, Wirkung auf `besitzer_anz` und `flotte_max` (bei vier Besitzern ergibt Schiffe und Reisen eine Obergrenze von 133 statt 150) und ob KI-Besitzer auch nach dem Weltstart entstehen können. | `game-designer` mit `systems-designer` | vor dem Design von Stufe 1 | AC-38, Regel 1 |
 | 11 | Nachzüge in freigegebenen GDDs (Tabelle in Dependencies, dazu Open Question 2 und 4; der Systemindex ist erledigt). Jeder Nachzug braucht die Freigabe des Nutzers. | Nutzer, umgesetzt von `producer` | erledigt 2026-11-16 | Dependencies |

@@ -149,7 +149,7 @@ The `name_gueltig` formula is defined as:
 - **If ein geladener Platz keinen Abschnitt `identitaet` hat**: Das Laden scheitert nach Spielstand Regel 12, es gibt keine Migration (Entscheidung des Nutzers).
 - **If der geladene Name leer ist oder mehr als 32 Codepunkte hat** (die Obergrenze der Spanne von `name_max`): Der Abschnitt gilt als beschädigt, und das Laden scheitert. Andere Abweichungen, etwa ein Name über einem später gesenkten `name_max` oder ein Name gleich einem später geänderten `ki_name`, nimmt das Laden an. Die Prüfung beim Laden ist bewusst lockerer als die beim Gründen, damit Regeldaten-Updates keine bestehende Welt brechen.
 - **If `hausfarbe` einen Schlüssel trägt, den die Darstellungsdaten nicht mehr kennen**: Der Schlüssel bleibt im Zustand, sodass die Prüfsumme unverändert bleibt. Die Lesesicht liefert den Hex-Wert von Minze `#40D0B0`, ohne Hinweis, wie Karte AC-20.
-- **If eine Regeldaten-Version den Hafen `heimathafen` entfernt** (Weltdaten, „entfernte Kennung“): Die Kennung bleibt im Zustand. Die Lesesicht liefert `heimatregion` leer und für den Heimathafen den Text „—“. Investitionen liest den Heimathafen nur bei der Anlage und ist nicht betroffen. Wie die KI mit leerer Heimatregion umgeht, regelt ihr GDD (Nachzug in Cross-References).
+- **If eine Regeldaten-Version den Hafen `heimathafen` entfernt** (Weltdaten, „entfernte Kennung“): Die Kennung bleibt im Zustand. Die Lesesicht liefert `heimatregion` leer und für den Heimathafen den Text „—“. Investitionen liest den Heimathafen nur bei der Anlage und ist nicht betroffen. Wie die KI mit leerer Heimatregion umgeht, regelt ihr GDD (KI-Reederei, Edge Cases).
 - **If `spieler_heimathafen` in einer neuen Regeldaten-Version wechselt**: Bestehende Welten behalten ihren Heimathafen (Regel 6), nur neue Welten nehmen den neuen.
 - **If eine importierte Welt eine andere Identität trägt**: Die Werte des Imports gelten vollständig. Nach Rückfrage ersetzt der Import die bisherige Welt, wie Spielstand es regelt.
 
@@ -214,11 +214,11 @@ The `name_gueltig` formula is defined as:
 | Dieses GDD | Anderes Dokument | Stelle | Was | Status |
 | ---- | ---- | ---- | ---- | ---- |
 | Regel 6, 8 | `design/gdd/investitionen-und-netzstile.md` | Regel 15, Edge Case „keinen Heimathafen“, Dependencies, Cross-References, AC-22, Open Questions | Heimathafen endgültig aus `identitaet` (MVP Hamburg); „vorläufig“ und „nicht entworfen“ streichen | Nachzug offen |
-| Regel 8, Edge Cases | `design/gdd/ki-reederei.md` | Dependencies, Edge Case „Heimathafen des Spielers in der Region von `ki_heimathafen`“, AC-42 | Heimatregion endgültig; Status „vorhanden“; Verhalten bei leerer Heimatregion festlegen | Nachzug offen |
+| Regel 8, Edge Cases | `design/gdd/ki-reederei.md` | Dependencies, Edge Case „Heimathafen des Spielers in der Region von `ki_heimathafen`“, AC-42 | Heimatregion endgültig; Status „vorhanden“; Verhalten bei leerer Heimatregion festlegen | Verhalten eingetragen 2026-11-21 (KI-Reederei, Edge Cases); übrige Punkte offen |
 | Regel 3, Formel `name_gueltig` | `design/gdd/ki-reederei.md` | `ki_name` (Klasse B) | Ein Spielername darf `ki_name` nicht gleichen; KI weiß davon nichts | vorhanden |
 | Regel 10 | `design/gdd/karte-und-netzdarstellung.md` | Interactions, Dependencies („kein GDD“), AC-20 | liest `hausfarbe_hex`; Status wird „Designed“ | Nachzug offen |
 | Regel 8, 9 | `design/gdd/simulationskern.md` | Regel 26, Anlage der Welt | Gründungsparameter an die Anlage; Identität legt ihren Abschnitt vor Investitionen an | Nachzug offen |
-| Regel 8, Edge Cases | `design/gdd/spielstand.md` | Regel 12, Interactions | Abschnitt `identitaet` Version 1; fehlender Abschnitt lässt das Laden scheitern | Nachzug offen |
+| Regel 8, Edge Cases | `design/gdd/spielstand.md` | Regel 12, Interactions | Abschnitt `identitaet` Version 1; fehlender Abschnitt lässt das Laden scheitern | Nachzug eingetragen 2026-11-21 |
 | Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg, Zustand Schreiben gescheitert, danach nur Neuladen; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig: 18 verlangt nach dem Fehler keine Aktion außer „Verstanden“ und Neuladen |
 | Regel 6 | `design/gdd/weltdaten.md` | Interactions, Cross-References („offen“) | liest Hafen und Region; Status wird „vorhanden“ | Nachzug offen |
 | Regel 5, Visual | `design/art/art-bible.md` | Hausfarben-Palette; Abschnitt 2, Einstieg | Schlüssel für die sieben Werte; das Blatt fragt ab, obwohl die Art Bible zum Einstieg „nichts wird abgefragt“ sagt (Entscheidung des Nutzers, 2026-11-17) | Nachzug: Satz um „außer der Gründung“ ergänzen |
@@ -269,4 +269,4 @@ The `name_gueltig` formula is defined as:
 | 2 | Heimathafen-Wahl ab Alpha: Welche Häfen stehen zur Wahl, und wie werden die Regionen ausgeglichen? | game-designer, economy-designer | Alpha-Entscheidung nach dem MVP-Test |
 | 3 | Flagge und Emblem als Felder ab Version 2 des Abschnitts | art-director (Flagge, 23) | GDD Flagge |
 | 4 | Name im Export: Testende teilen Spielstände, also sehen Auswertende den Namen. Braucht es einen Hinweis? | producer | vor dem 14-Tage-Test |
-| 5 | Wie verhält sich die KI, wenn die Heimatregion von Besitzer 1 leer ist? | KI-Reederei-GDD | Nachzug KI |
+| 5 | ~~Wie verhält sich die KI, wenn die Heimatregion von Besitzer 1 leer ist?~~ — erledigt 2026-11-21 (KI-Reederei, Edge Cases) | KI-Reederei-GDD | erledigt |
