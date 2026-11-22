@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -233,7 +233,7 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Stammobjekt Weltplan (Regel 16), Ereignisarten und Phasen, `zufall_wert`, `zufall_bereich`, `rund_div`, `ab_div`, Terminkalender, Zustand `ereignisse` (Regel 26), Ereignisstrom (Regel 24), Fork (Regel 25), Nachholen (Regel 20) | genannt (Interactions, „Ereignisse (klein)“) |
-| Fracht und Nachfrage | hart | ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)`; Formel `nachfrage_faktor` und deren Ablehnungsregeln | genannt, Status Designed (Nachzug 2026-11-16) |
+| Fracht und Nachfrage | hart | ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)`; Formel `nachfrage_faktor` und deren Ablehnungsregeln | genannt, Status Approved (Nachzug 2026-11-16) |
 | Weltdaten | hart, nur Lesen | Häfen und Kennungen für die Hafenwahl (Regel 4); Prüfung „mindestens ein Hafen“ | genannt (Dependencies, Nachzug 2026-11-16); im Index unter „Depends On“ |
 | Prognose | Wert | `horizont_s` für die Ladeprüfung `vorlauf_s > horizont_s` (Regel 6) | genannt bei `horizont_s` (Nachzug 2026-11-16); keine Schnittstelle |
 
@@ -245,8 +245,8 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 | Prognose | indirekt | Zustand `ereignisse` läuft im Fork mit; angekündigte Ereignisse sind darum in jeder Prognose enthalten | keine Schnittstelle nötig |
 | Nachweis | indirekt | Kontrollverläufe sehen dieselben Ereignisse (Regel 10) | keine Schnittstelle nötig |
 | Zeitraffer, Rückkehr, Logbuch | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`) für die Klammer, Logbuch-Zusammenfassungen des Kerns für die Zeilen, Lesesicht Regel 13 nur für „Beendet“ ohne `ereignis_ende` | genannt (`zeitraffer-rueckkehr-logbuch.md`); Approved |
-| Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 13 | Designed |
-| KI-Reederei | indirekt | verschobene Fracht wirkt über `offen(z)` auf die Linienwahl; liest weder Lesesicht noch Ankündigungen (Regel 13) | genannt (`ki-reederei.md` Dependencies, „indirekt“); Designed |
+| Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 13 | Approved |
+| KI-Reederei | indirekt | verschobene Fracht wirkt über `offen(z)` auf die Linienwahl; liest weder Lesesicht noch Ankündigungen (Regel 13) | genannt (`ki-reederei.md` Dependencies, „indirekt“); Approved |
 
 Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis auf Spielstand, der jeden Zustand sichert. Die übrigen Kanten sind weich und nur lesend.
 
@@ -299,7 +299,7 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | Stelle in diesem GDD | Bezug | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 2, 3, 11, 12, 14; Formulas | `design/gdd/simulationskern.md` Regeln 5, 7, 8, 9, 16, 20, 24, 25, 26; `zufall_wert`, `zufall_bereich`, `rund_div`, `ab_div` | Stammobjekt, Phasen, Zufall, Determinismus, Zustand, Ereignisstrom, Fork, Nachholen | vorhanden |
-| Regeln 7, 8; Formulas `ereignis_wirkung`; Edge Cases | `design/gdd/fracht-und-nachfrage.md` Regel 6, Formeln `nachfrage_faktor` und `abstand_s`, `deckel_teu`, `T_min_s`, Edge Cases Faktoren, AC-21 bis AC-24, Fixture `FN-Welt12`, `ZW-Stub` | Schnittstelle und Wirkung des Faktors | vorhanden; Status dort Designed |
+| Regeln 7, 8; Formulas `ereignis_wirkung`; Edge Cases | `design/gdd/fracht-und-nachfrage.md` Regel 6, Formeln `nachfrage_faktor` und `abstand_s`, `deckel_teu`, `T_min_s`, Edge Cases Faktoren, AC-21 bis AC-24, Fixture `FN-Welt12`, `ZW-Stub` | Schnittstelle und Wirkung des Faktors | vorhanden; Status dort Approved |
 | Regeln 4, 6; Overview | `design/gdd/prognose.md` Regeln 4 und 6, `horizont_s` | Prognose-Seed, Horizont 48 h | vorhanden |
 | Regel 10; Edge Cases | `design/gdd/nachweis.md` Regeln 5 und 11; Simulationskern Regel 17 | Kontrollverlauf, Rest „Zusammenspiel/Markt“ | vorhanden |
 | Regel 4; Formulas Prüfung beim Laden | `design/gdd/weltdaten.md` Regeln 4, 5, 13 | Hafen-Kennungen, Reihenfolge, Meldung eines Datenfehlers | vorhanden; Ereignisse dort genannt |

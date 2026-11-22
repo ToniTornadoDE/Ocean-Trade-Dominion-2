@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -282,7 +282,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Weltdaten | hart | Distanzen, `kapazitaet`, `geschwindigkeit`, `hat_kennung` | genannt |
 | Liniennetz und Takt | hart | Hafenfolge, `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`; meldet `takt_geaendert`, `linie_aufgeloest` | genannt |
 | Fracht und Nachfrage | hart | `ladung_holen(hafen, linie, richtung, frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`; die Schnittstelle gehört diesem GDD, der Inhalt Fracht und Nachfrage | vorhanden: Fracht und Nachfrage Regeln 9 bis 11 und 15 |
-| Engpass und Grundsätze | hart | `kai_anfragen` mit Antwort `am_kai` oder `warten`, `kai_freigeben`, `kai_verlassen`, Rückruf `kai_zugewiesen`; die Lade-Reihenfolge läuft über Fracht und Nachfrage | `design/gdd/engpass-und-grundsaetze.md`, Designed |
+| Engpass und Grundsätze | hart | `kai_anfragen` mit Antwort `am_kai` oder `warten`, `kai_freigeben`, `kai_verlassen`, Rückruf `kai_zugewiesen`; die Lade-Reihenfolge läuft über Fracht und Nachfrage | `design/gdd/engpass-und-grundsaetze.md`, Approved |
 
 **Von Schiffe und Reisen hängen ab**
 
@@ -293,11 +293,11 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Engpass und Grundsätze | hart | Zustand der Schiffe, Warteschlange | vorhanden |
 | Wirtschaft und Abrechnung | hart | Flotte je Klasse | vorhanden |
 | Nachweis | weich | Zähler `wartezeit_kai_s` je Besitzer (Regel 20, Formel `wartezeit_kai_s`) | Approved (Nachzug eingetragen 2026-11-21) |
-| Investitionen und Netzstile | hart | ruft `schiff_anlegen` als Teil von `schiff_kaufen`; gibt kein `schiffszahl_setzen` | Designed |
+| Investitionen und Netzstile | hart | ruft `schiff_anlegen` als Teil von `schiff_kaufen`; gibt kein `schiffszahl_setzen` | Approved |
 | Brennpunkte und Maßnahmen | hart | gibt `schiffszahl_setzen`, liest Lesesicht | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | hart | Lesesicht | vorhanden |
-| Einstieg | weich | Rumpf des Startschiffs als gezeigtes Element (über die Karte) | Designed |
+| Einstieg | weich | Rumpf des Startschiffs als gezeigtes Element (über die Karte) | Approved |
 
 **Gegenseitige Abhängigkeiten:** Fracht und Nachfrage und Engpass und Grundsätze sind wechselseitig mit diesem GDD verbunden. Die Auflösung folgt dem Systemindex: Dieses GDD definiert die Schnittstelle, das andere füllt den Inhalt.
 
@@ -459,10 +459,10 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 3, Game Feel | `design/gdd/game-concept.md` | Keine Einzeldisposition, Zeitraffer, sichtbar fahrende Schiffe | vorhanden |
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Rümpfe, Umriss-Ausnahme, Freiraum, Farbreservierung | vorhanden |
 | Regeln 4, 9, 10, 16 bis 19 | `design/gdd/fracht-und-nachfrage.md` Regeln 9 bis 11 und 15 | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`, Umladen | vorhanden |
-| Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Designed |
+| Regeln 9, 11, Visual/Audio | `design/gdd/engpass-und-grundsaetze.md` Regeln 2 bis 5, 13, Visual/Audio | Kai, Warteschlange, `kai_zugewiesen`, Stau-Marke | Approved |
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
-| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Designed: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
-| Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | Designed |
+| Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Approved: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Approved: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
+| Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | Approved |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
 | Regel 20, Formel `wartezeit_kai_s` | `design/gdd/nachweis.md` Regel 3, Formulas `erklaerwert_rang` | Zähler der Wartezeit am Kai | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
 

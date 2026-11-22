@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -325,13 +325,13 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | In Design |
-| Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Designed |
+| Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Approved |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
-| KI-Reederei | hart | dieselben Kommandos und Lesesicht | Designed (`design/gdd/ki-reederei.md`) |
+| KI-Reederei | hart | dieselben Kommandos und Lesesicht | Approved (`design/gdd/ki-reederei.md`) |
 | Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
-| Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Designed |
-| Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | Designed |
+| Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Approved |
+| Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | Approved |
 
 **Systemindex:** Zeile 6 nennt alle fünf vorgelagerten Systeme. In Phase 5 kommen Engpass und Grundsätze bei Investitionen und Netzstile (12), KI-Reederei (13) und Entscheidungs-Oberfläche (17) als Abhängigkeit hinzu; Brennpunkte (9) und Karte (15) nennen es schon.
 
@@ -474,10 +474,10 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | Regel 7 `wertvoll`, Dependencies | `design/gdd/wirtschaft-und-abrechnung.md` Regel 6, Edge Case Kosten | `erloes_je_teu` als späterer Ersatz für `wert_ersatz`; Engpass ohne Kosten | In Design; Antwort am 2026-11-13 an die Wirtschaft-Session gemeldet |
 | Overview, Regeln 10 bis 13 | `design/gdd/game-concept.md` Säulen 1 und 4, Kernmechanik 4 | Rückfallregeln, stabiles Niveau, zwei bis drei Grundsätze | vorhanden |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
-| Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Designed): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
+| Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Approved): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
 | Engpassliste, `grundsatz_setzen` | Brennpunkte und Maßnahmen | Engpass als Brennpunkt, Grundsatz als Maßnahme | vorhanden (Nachzug 2026-11-13) |
-| Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | vorhanden (Designed): `grundsatz_setzen` nur für Bei Stau und Beim Laden, nie Am Kai (KI-Reederei Regel 7) |
-| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | Designed |
+| Kommandos | KI-Reederei | dieselben Kommandos, Standard-Grundsätze | vorhanden (Approved): `grundsatz_setzen` nur für Bei Stau und Beim Laden, nie Am Kai (KI-Reederei Regel 7) |
+| Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Marke, Platzwahl, Grundsätze-Blatt, Hafen-Panel | Approved |
 | Regel 9, Open Questions | Nachweis, Prognose | Zuordnung von Grundsatz-Wechseln, Fork | offen |
 
 ## Acceptance Criteria

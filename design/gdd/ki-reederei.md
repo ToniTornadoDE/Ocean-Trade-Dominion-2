@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
@@ -353,14 +353,14 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 | System | Art | Schnittstelle | Status des GDD |
 | ---- | ---- | ---- | ---- |
 | Spielstand | hart für dieses System | Abschnitt `ki`, Version 1 | Approved |
-| Karte und Netzdarstellung | weich | zeigt KI-Linien und -Rümpfe über die Lesesichten der Fachsysteme | Designed |
-| Entscheidungs-Oberfläche | weich | Infokarte fremde Linie mit `ki_name`, ohne Knöpfe | Designed |
+| Karte und Netzdarstellung | weich | zeigt KI-Linien und -Rümpfe über die Lesesichten der Fachsysteme | Approved |
+| Entscheidungs-Oberfläche | weich | Infokarte fremde Linie mit `ki_name`, ohne Knöpfe | Approved |
 | Nachweis | weich | KI-Reaktion steckt im Rest, weil der Kontrollverlauf neu rechnet | Approved |
 | Prognose | weich | KI-Kommandos starten keinen Lauf; die KI läuft im Fork mit (Prognose nennt das, Nachzug 2026-11-16) | Approved |
 | Brennpunkte und Maßnahmen | keine | Die KI nutzt diese Lesesicht nicht; sie liest Engpass und Grundsätze direkt | Approved |
 | Gemeinsame Welt (29) | hart | KI-Besitzer neben menschlichen Spielern | nicht entworfen |
 | Chronik (Alpha) | weich | benannte Rivalen, Käufe der KI | nicht entworfen |
-| Ereignisse (klein) | indirekt | verschobene Nachfrage wirkt über `offen(z)` auf die Linienwahl | Designed |
+| Ereignisse (klein) | indirekt | verschobene Nachfrage wirkt über `offen(z)` auf die Linienwahl | Approved |
 
 **Nachzüge in freigegebenen GDDs** (alle am 2026-11-16 mit Freigabe des Nutzers umgesetzt)
 

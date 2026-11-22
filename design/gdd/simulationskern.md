@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-09 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -545,7 +545,7 @@ Die genannten GDDs außer `game-concept.md` und `systems-index.md` existieren no
 | Regel 26, Status | Spielstand | Zwei Plätze und Journal in IndexedDB (Regel 26), `journal_basis`, Datenprüfsumme, Generation, Sicherungstakt in Live, Weg der Meldungen | offen |
 | Regeln 22 und 24, `zeitraffer_us` | Zeitraffer, Rückkehr, Logbuch | Abnehmer, Überspringen, Eingriffe während des Zeitraffers | vorhanden (Approved; `zeitraffer-rueckkehr-logbuch.md` Regeln 4, 7, 8, F6); Nachzug eingetragen 2026-11-21 |
 | Regeln 11 bis 15, `eingriffe_nachweis_max` | Brennpunkte und Maßnahmen | Maßnahme als Kommando, Eingriffs-IDs, `kommando_pruefen`, Log des Besuchs | vorhanden (`design/gdd/brennpunkte-und-massnahmen.md`) |
-| Regeln 12 und 17 | KI-Reederei | Gleiche Schnittstelle, Neuberechnung im Kontrollverlauf | vorhanden (Designed): Ereignis `ki_zug` in Phase 60, Zustand `ki` |
+| Regeln 12 und 17 | KI-Reederei | Gleiche Schnittstelle, Neuberechnung im Kontrollverlauf | vorhanden (Approved): Ereignis `ki_zug` in Phase 60, Zustand `ki` |
 | Regeln 5 und 9, `phase`, `skala` | Fachsysteme der Simulation | Phasen, Zufallsindizes, Skalen, Stammobjekte und Eltern-Quelle der Bewegungsobjekte, Lesesichten für die UI | offen |
 | Regel 27 | Engpass und Grundsätze | Rückfallregeln und Stabilisierung | offen |
 

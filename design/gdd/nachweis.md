@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -282,18 +282,18 @@ The wert_gueltig formula is defined as:
 | Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | In Review; nennt Nachweis |
 | Fracht und Nachfrage | weich | wartende TEU auf den eigenen Linien | Approved; nennt Nachweis |
 | Liniennetz und Takt | weich | Umlauf, Bahn, Zustand Aufgelöst | Approved; nennt Nachweis |
-| Investitionen und Netzstile | weich | Investitionen mit ID, Preis | Designed; nennt Nachweis |
+| Investitionen und Netzstile | weich | Investitionen mit ID, Preis | Approved; nennt Nachweis |
 | Schiffe und Reisen | weich | `wartezeit_kai_s` (Regel 20, Formel `wartezeit_kai_s`) | Approved; Nachzug eingetragen 2026-11-21 |
 
 **Nachgelagert: von Nachweis hängen ab**
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | Designed |
+| Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | Approved |
 | Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | Approved; nennt Nachweis |
 | Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | Approved |
 | Chronik (22, Alpha) | weich | gehaltene Nachweise | nicht entworfen |
-| Einstieg (19) | weich | Zustand „Einstieg offen“ hält die Folge an; Teil 2 wartet auf Gesehen | Designed |
+| Einstieg (19) | weich | Zustand „Einstieg offen“ hält die Folge an; Teil 2 wartet auf Gesehen | Approved |
 
 **Nachzüge:** Systemindex Zeile 11 in Phase 5 dieser Session. Weltdaten (Nachweis als Abhängigen) und Wirtschaft und Abrechnung (Open Question erledigt) sind am 2026-11-21 nachgezogen. Den Zähler `wartezeit_kai_s` führt seit dem Nachzug vom 2026-11-21 Schiffe und Reisen (Regel 20).
 
@@ -543,11 +543,11 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | Regel 13, Edge Cases | `design/gdd/liniennetz-und-takt.md` | Umlauf, Bahn, Zustand Aufgelöst, Erschließung | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Edge Case Erschließung: tritt nicht ein) |
 | Formulas `erklaerwert_rang` | `design/gdd/schiffe-und-reisen.md` Regel 20, Formel `wartezeit_kai_s` | `wartezeit_kai_s` | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
 | Regeln 6, 8, 10, 13, Formulas `stufe`, `vergleich`, Visual/Audio, UI | `design/gdd/prognose.md` Regeln 7, 12, Formulas, Tuning Knobs, Visual/Audio | Ablage je Eingriffs-ID mit Abschluss, Schwellen, Stufenwörter, Strichelung, Strich-Punkt, Bogen | In Review; abgestimmt über Notizen vom 2026-11-14 |
-| Regeln 1, 6, 14, Edge Cases | `design/gdd/investitionen-und-netzstile.md` Regeln 7 bis 9 | IDs für `linie_kaufen`, `kai_kaufen`, `linie_aufloesen`; ID 0 für `schiff_kaufen`, `region_erschliessen`; Preis | Designed; abgestimmt über Notizen vom 2026-11-14 |
+| Regeln 1, 6, 14, Edge Cases | `design/gdd/investitionen-und-netzstile.md` Regeln 7 bis 9 | IDs für `linie_kaufen`, `kai_kaufen`, `linie_aufloesen`; ID 0 für `schiff_kaufen`, `region_erschliessen`; Preis | Approved; abgestimmt über Notizen vom 2026-11-14 |
 | Overview, Player Fantasy | `design/gdd/game-concept.md` Säulen 3 und 4 | Jeder Eingriff zeigt sich, kurzer Besuch | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Nachweis „schwarz auf weiß“, V-Kerbe, Messing nur gestrichelt, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeile 11 | Abhängigkeiten und Status dieses Systems | Phase 5 dieser Session |
-| Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | Designed |
+| Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | Approved |
 | UI Requirements | Zeitraffer, Rückkehr, Logbuch (16) | Liste je Fenster, „Nachweis wird gerechnet“ | vorhanden (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Approved) |
 | Dependencies, Edge Cases | Test-Messung (20) | `sp`, `se`, `abstand`, Trefferquote | Approved |
 | Dependencies | Chronik (22) | gehaltene Nachweise | offen (Alpha) |

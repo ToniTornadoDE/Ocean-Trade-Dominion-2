@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-13 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -294,7 +294,7 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile | eigener Abschnitt, falls sie Zustand halten; Nachweis-Ergebnisse und die Prognose-Ablage (Eintrag `prognose`) liegen in `verwaltung` (Simulationskern Regel 26) | Abschnitt mit Version und Migrationen | hart für sie | Approved |
 | Ereignisse (klein) | Abschnitt `ereignisse`, Version 1 (Ereignisse Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
 | Reederei-Identität | Abschnitt `identitaet`, Version 1; fehlt er, scheitert das Laden (Regel 12) | Abschnitt, Version 1, Migrationen | hart für sie | Approved |
-| Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | Designed |
+| Einstieg | Ladezustand „leer“, „gültig“, „gescheitert“ mit Grund, Meldungen, Tab oder App, Export und Import als Aktionen | neue Welt, Import-Auftrag, Antwort auf die Uhr-Rückfrage | hart für ihn | Approved |
 | Test-Messung | Abschnitt `messung` beim Laden, Export | Inhalt von `messung` | hart für sie | Approved |
 | Zeitraffer, Rückkehr, Logbuch | Abschnitt `logbuch` (Regel 6), Status „nicht gesichert“ zur Anzeige während des Besuchs | Inhalt von `logbuch` | hart für ihn | Approved |
 | Push (Alpha) | offen | offen | weich | nicht entworfen |
@@ -359,12 +359,12 @@ Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_liv
 | Regeln 2, 3, 10; Edge Cases | W3C IndexedDB 3.0, §2.7.1 und §2.7.2 (zitiert im Review-Log `design/gdd/reviews/spielstand-review-log.md`) | Zurückrollen bei Abbruch, Einreihung bei überlappendem Umfang | extern; Einhaltung durch WebKit NOT SOURCEABLE |
 | Regeln 2, 7, 18; Edge Cases | `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md` | IndexedDB direkt, 2,44 ms, Signale beim Verlassen, getrennte Speicher, `persist()` | vorhanden |
 | Regel 6, Abschnitt `messung` | Test-Messung | Inhalt des Abschnitts | geregelt, Approved |
-| Regel 6, Abschnitt `einstieg` | Einstieg | Inhalt des Abschnitts | geregelt, Designed |
+| Regel 6, Abschnitt `einstieg` | Einstieg | Inhalt des Abschnitts | geregelt, Approved |
 | Regel 6, Abschnitt `logbuch` | Zeitraffer, Rückkehr, Logbuch | Inhalt des Abschnitts (Regel 18), leer beim Fehlen | geregelt, Approved |
 | Regel 6, Eintrag `prognose` in `verwaltung` | Prognose | Inhalt der Ablage (Regel 13), leer beim Fehlen | geregelt, Approved |
 | Regel 12 | Reederei-Identität | Abschnitt `identitaet` Version 1; ohne ihn scheitert das Laden | geregelt, Approved |
-| Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | geregelt in Einstieg Regel 2 und UI Requirements, Designed |
-| UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand: Kontor → Spielstand und Tipp auf das Hinweisband (Entscheidungs-Oberfläche Regeln 8 und 21) | Designed, beantwortet |
+| Regel 19, UI Requirements | Einstieg | Layout der Ladebildschirme, neue Welt, Uhr-Rückfrage | geregelt in Einstieg Regel 2 und UI Requirements, Approved |
+| UI Requirements | Entscheidungs-Oberfläche | Ort des Menüs Spielstand: Kontor → Spielstand und Tipp auf das Hinweisband (Entscheidungs-Oberfläche Regeln 8 und 21) | Approved, beantwortet |
 
 
 ## Acceptance Criteria

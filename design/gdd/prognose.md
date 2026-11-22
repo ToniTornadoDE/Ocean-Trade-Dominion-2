@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -343,20 +343,20 @@ The ablage_groesse formula is defined as:
 | Simulationskern | hart | Fork mit Ersatz-Seed (`prognose_seed`, Ereignisart `ART_PROGNOSE_SEED`, Regel 25), Scheibenbudget, Signal Pausiert, Prognose-Ablage als Verwaltungsdaten (Regel 26) | Approved |
 | Brennpunkte und Maßnahmen | hart | Kandidaten des Sheets, Annahme mit Eingriffs-ID, Hinweis „Ohne eigenen Nachweis“ | Approved |
 | Wirtschaft und Abrechnung | hart | Lesesicht im Fork: Erlöse, Betriebskosten, `betrieb_periode` | Approved |
-| Nachweis | hart | `wert_kumuliert`, `wert_gueltig`, Form der `basis`, Messwert | Designed |
+| Nachweis | hart | `wert_kumuliert`, `wert_gueltig`, Form der `basis`, Messwert | Approved |
 | Weltdaten | hart | `bk_min`, das kleinste `betriebskosten_tag` | Approved |
 | Spielstand | hart für die Ablage | Verwaltungsabschnitt `prognose` mit Version | Approved |
-| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Designed |
+| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Approved |
 
 **Von Prognose hängen ab**
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Nachweis | hart | Schwellen `stufe_klein_pm`, `stufe_mittel_pm`, `stufe_gross_pm`; Ablage für `vergleich` | Designed |
-| Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Designed |
-| Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | Designed |
+| Nachweis | hart | Schwellen `stufe_klein_pm`, `stufe_mittel_pm`, `stufe_gross_pm`; Ablage für `vergleich` | Approved |
+| Karte und Netzdarstellung | hart | Stufe, Stärke, Bahn der stehenden Strichelung | Approved |
+| Entscheidungs-Oberfläche | hart | Stufe, „lohnt ab“, Zustand des Laufs | Approved |
 | Test-Messung | hart | Ablage; Vergleich über den Nachweis; Anteil unvollständiger Abschlüsse aus dem Flag „vollständig“ | Approved |
-| Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | Designed |
+| Einstieg | weich | erster Brennpunkt mit Prognose im Onboarding | Approved |
 
 Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen sowie Engpass und Grundsätze laufen im Fork nur mit. Eine eigene Schnittstelle zur Prognose haben sie nicht. Die KI-Reederei rechnet im Fork ihre Züge neu, unabhängig vom `prognose_seed` (KI-Reederei Regel 9, AC-34).
 
@@ -448,11 +448,11 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 | Regeln 3, 4, 10, 11, 15; Formeln `prognose_seed`, `lauf_rechenzeit` | `design/gdd/simulationskern.md` Regeln 7, 8, 13, 17, 25, 26; `zufall_wert`, `prognose_rechenzeit`; Tuning Knobs | Fork, Prognose-Kommando, Scheibenbudget, Pausiert, `fenster_max_s`, `prognose_erstanzeige_us`, `fork_us`, `q_ns` | vorhanden. Nachzug eingetragen 2026-11-21: Regel 25 (Ersatz-Seed, `ART_PROGNOSE_SEED`), Regel 26 (Ablage), Tuning Knobs `horizont_s` = 172 800, Hinweis n + 1 bei `prognose_rechenzeit` |
 | Regeln 1, 2, 12, 14; Edge Cases; Game Feel | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1, 3, 4, 9, 12; Visual/Audio; Game Feel; Open Questions | Maßnahme, Kandidaten, `massnahmen_je_brennpunkt`, „ohne eigenen Nachweis“, Strichelung bis zum Nachweis | vorhanden. Nachzug eingetragen 2026-11-21 (Brennpunkte: Game Feel, Visual, AC-32, Open Questions) |
 | Regel 5; Formeln `erl` und `be` | `design/gdd/wirtschaft-und-abrechnung.md` Regel 13; `betrieb_periode`; `skala_geld` | Lesesicht im Fork, Erlöse und Betriebskosten | vorhanden |
-| Regeln 5, 7; Formeln `basis_m`, `stufe`; Edge Cases; UI | `design/gdd/nachweis.md` Overview; `wert_kumuliert`, `wert_gueltig`, `basis`, `stufe`, `vergleich` | Messwert, Basis, Schwellen, Vergleichs-Messpunkt, Stufenwörter | Designed; abgestimmt über Notizen vom 2026-11-14. Code 9 und Stufenwörter hat der Nachweis übernommen. Nachzug erledigt (Open Question 16): Halten in Stufe `sp` (Nachweis Visual/Audio), „Ohne Vorstrich“ bei unvollständigem Abschluss, `linie_kaufen` in Regel 13 nur noch als Fall ohne Prognose |
+| Regeln 5, 7; Formeln `basis_m`, `stufe`; Edge Cases; UI | `design/gdd/nachweis.md` Overview; `wert_kumuliert`, `wert_gueltig`, `basis`, `stufe`, `vergleich` | Messwert, Basis, Schwellen, Vergleichs-Messpunkt, Stufenwörter | Approved; abgestimmt über Notizen vom 2026-11-14. Code 9 und Stufenwörter hat der Nachweis übernommen. Nachzug erledigt (Open Question 16): Halten in Stufe `sp` (Nachweis Visual/Audio), „Ohne Vorstrich“ bei unvollständigem Abschluss, `linie_kaufen` in Regel 13 nur noch als Fall ohne Prognose |
 | Formel `basis_m` | `design/gdd/weltdaten.md` Schiffsklassen | `betriebskosten_tag`, daraus `bk_min` | vorhanden |
 | Regel 13; Formel `ablage_groesse` | `design/gdd/spielstand.md` | Verwaltungsabschnitt `prognose` mit eigener Version | vorhanden (Spielstand Regeln 6 und 12: Eintrag `prognose` in `verwaltung`) |
-| Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | Designed |
-| Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Designed |
+| Regel 2; UI Requirements | Entscheidungs-Oberfläche | Grundsätze-Blatt, Linien-Panel, Prognose-Zeile | Approved |
+| Regel 14; Visual/Audio | Karte und Netzdarstellung | Strichelung, Stapelregel, Grundsatz-Bogen | Approved |
 | Regel 13 | Test-Messung | Ablage, Trefferquote über `vergleich` | Approved |
 | Overview, Player Fantasy, Visual/Audio | `design/gdd/game-concept.md` Säulen 3 und 4, Design test; `design/art/art-bible.md` Abschnitte 1 bis 4 | Richtung und Zeitraum statt Summe, Messing gestrichelt, Ruhe | vorhanden; die Art Bible braucht die Ergänzungen aus Visual/Audio |
 

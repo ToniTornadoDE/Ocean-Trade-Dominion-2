@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-09, Verdikt APPROVED; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -273,13 +273,13 @@ Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis
 | Schiffe und Reisen | liest Weltdaten | hart | Distanzen, `kapazitaet`, `geschwindigkeit` | vorhanden |
 | Engpass und Grundsätze | liest Weltdaten | hart | `start_kais` | vorhanden |
 | Wirtschaft und Abrechnung | liest Weltdaten, liefert die Zahlen | hart | `kaufpreis`, `betriebskosten_tag` und deren `skala` | vorhanden |
-| Investitionen und Netzstile | liest Weltdaten | hart | Regionen, Häfen, Schiffsklassen, `kaufpreis` | Designed |
+| Investitionen und Netzstile | liest Weltdaten | hart | Regionen, Häfen, Schiffsklassen, `kaufpreis` | Approved |
 | Karte und Netzdarstellung | liest Weltdaten | hart | Darstellungsdaten, Namen | vorhanden |
 | Reederei-Identität | liest Weltdaten | weich | Häfen für den Heimathafen | vorhanden |
 | Fortschritt (Alpha) | liest Weltdaten | weich | Regionen, Häfen, Schiffsklassen | vorhanden |
 | Brennpunkte und Maßnahmen | liest Weltdaten | weich | `kapazitaet` je Klasse (Frachtberg-Schwelle, Füllung) | vorhanden (Nachzug 2026-11-13) |
-| Ereignisse (klein) | liest Weltdaten | hart | Häfen | Designed (Nachzug 2026-11-16) |
-| KI-Reederei | liest Weltdaten | hart | Regionen, Häfen, Distanzen (Hub, `ki_klasse`), `kaufpreis`, `betriebskosten_tag`, `kapazitaet` | Designed (Nachzug 2026-11-16) |
+| Ereignisse (klein) | liest Weltdaten | hart | Häfen | Approved (Nachzug 2026-11-16) |
+| KI-Reederei | liest Weltdaten | hart | Regionen, Häfen, Distanzen (Hub, `ki_klasse`), `kaufpreis`, `betriebskosten_tag`, `kapazitaet` | Approved (Nachzug 2026-11-16) |
 | Nachweis | liest Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` (Formel `basis`) | Approved (Nachzug 2026-11-21) |
 
 Außerdem gilt: Die Art Bible (Küsten, Hafenzeichen, Namensregeln) setzt die Grenzen der Darstellungsdaten. Die Weltkarte hat das Konzept geändert: Regionen statt Ozeane, 12 Häfen im MVP.
@@ -341,7 +341,7 @@ Die genannten GDDs außer Simulationskern, Konzept, Art Bible und Systemindex ex
 | Edge Cases, entfernte Kennung | Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Investitionen und Netzstile, Reederei-Identität | Jedes prüft seine Kennungen beim Laden und beim Ausführen von Kommandos | offen |
 | Regel 10, Wertebereiche | Wirtschaft und Abrechnung | Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag` | offen |
 | UI Requirements, Meldung | Spielstand | Export der Plätze, auch ohne gültige Regeldaten | offen |
-| Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | vorhanden (Designed): Erschließung je Besitzer und Region, Heimatregion offen ab Start; `kais_max` 4 gehört Investitionen und Netzstile (Regeln 10, 13, 15) |
+| Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | vorhanden (Approved): Erschließung je Besitzer und Region, Heimatregion offen ab Start; `kais_max` 4 gehört Investitionen und Netzstile (Regeln 10, 13, 15) |
 | Plausibilität, Edge Case laufende Reise | Schiffe und Reisen | Reisedauer-Formel, Zeitfaktor, Umgang mit geänderter Distanz | offen |
 | `start_kais` | Engpass und Grundsätze | Ausgangswert der Kaikapazität | offen |
 | Regel 8, Edge Case gleicher Umweg | Liniennetz und Takt | Häfen, Distanzen, Fahrtwahl | offen |

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzüge KI-Reederei und Review)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -280,13 +280,13 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 
 | System | Art | Schnittstelle | Status des GDD |
 | ---- | ---- | ---- | ---- |
-| KI-Reederei | hart | dieselben Kaufkommandos, Lesesicht, eigener Heimathafen | Designed (`design/gdd/ki-reederei.md`) |
-| Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | Designed |
+| KI-Reederei | hart | dieselben Kaufkommandos, Lesesicht, eigener Heimathafen | Approved (`design/gdd/ki-reederei.md`) |
+| Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | Approved |
 | Brennpunkte und Maßnahmen | weich | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“ | Approved |
 | Spielstand | hart für dieses System | Abschnitt `investitionen`, Version 1 | Approved |
 | Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | in Arbeit |
 | Prognose | offen | ob Käufe eine Prognose bekommen, entscheidet Prognose | in Arbeit |
-| Einstieg | weich | zeigt den Startzustand | Designed |
+| Einstieg | weich | zeigt den Startzustand | Approved |
 | Test-Messung | weich | Stilmaß `hub_pm`, erschlossene Regionen | Approved |
 | Fortschritt (Alpha) | hart | erschlossene Regionen, weitere Senken | nicht entworfen |
 | Chronik (Alpha) | weich | Stilmaß, Käufe aus dem Hauptbuch | nicht entworfen |
@@ -386,8 +386,8 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Overview, Regel 5 | `design/gdd/game-concept.md` Säule 5, MVP-Punkte 7 und 11, Kernmechanik 1 | Netzstil aus Investitionen; Kauf jederzeit statt an festen Zeitpunkten | vorhanden; Nachzug ausgeführt 2026-11-14 (MVP-Punkt 11 und Kernmechanik 1) |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitt 2 | Knochenweiß-Bogen, Petrol-Kopf mit Hausfarbe, Messing nur Prognose, Zinnober nur Engpass | vorhanden |
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
-| Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Designed): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
-| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen mit Hafenwahl auf der Karte, Kai im Hafen-Panel, Region in der Liste des Blatts (die Karte zeigt deren Häfen nur an; Nachzug 2026-11-18 zu K2a) | Designed |
+| Regeln 1, 15, Edge Cases | KI-Reederei | dieselben Kaufkommandos, höchstens ein Kauf je Besitzer und Sekunde, eigener Heimathafen | vorhanden (Approved): ein Kommando je Zug, Heimathafen 5, Ersatz 1 |
+| UI Requirements | Entscheidungs-Oberfläche, Karte und Netzdarstellung | Investieren-Blatt, Linie anlegen mit Hafenwahl auf der Karte, Kai im Hafen-Panel, Region in der Liste des Blatts (die Karte zeigt deren Häfen nur an; Nachzug 2026-11-18 zu K2a) | Approved |
 | Regel 15 | Reederei-Identität, Einstieg | Heimathafen, Anzeige des Startzustands | geregelt in Reederei-Identität Regeln 6 und 8 und in Einstieg Regel 7, beide Approved |
 | Regel 17, Formulas | Test-Messung, Chronik (Alpha) | Stilmaß `hub_pm`, Käufe aus dem Hauptbuch | offen |
 | Formulas, Open Questions | Fortschritt (Alpha) | erschlossene Regionen, weitere Senken | offen |

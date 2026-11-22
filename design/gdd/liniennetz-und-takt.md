@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -268,9 +268,9 @@ Die lesenden GDDs liegen inzwischen vor (Stand 2026-11-22); jedes nennt Linienne
 | System | Art | Schnittstelle | Index |
 | ---- | ---- | ---- | ---- |
 | Schiffe und Reisen | hart | ruft `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie, richtung, n)`, `abfahrt_storniert(linie, richtung, n)`; erhält `takt_geaendert`, `linie_aufgeloest`, Hafenfolge | vorhanden |
-| Engpass und Grundsätze | hart | Lesesicht: `takt_h`; liefert je Linie die Zahl der Schiffe, die auf einen Kai warten | `design/gdd/engpass-und-grundsaetze.md`, Designed |
+| Engpass und Grundsätze | hart | Lesesicht: `takt_h`; liefert je Linie die Zahl der Schiffe, die auf einen Kai warten | `design/gdd/engpass-und-grundsaetze.md`, Approved |
 | Brennpunkte und Maßnahmen | hart | gibt `takt_setzen`, liest Lage | vorhanden |
-| Investitionen und Netzstile | hart | ruft `linie_anlegen` als Teil von `linie_kaufen`, legt Kosten und ID von `linie_aufloesen` fest; prüft „erschlossen“ vor dem Kommando | Designed |
+| Investitionen und Netzstile | hart | ruft `linie_anlegen` als Teil von `linie_kaufen`, legt Kosten und ID von `linie_aufloesen` fest; prüft „erschlossen“ vor dem Kommando | Approved |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung | hart | Lesesicht | vorhanden |
 | Fracht und Nachfrage | hart | Lesesicht (Linien je Besitzer mit Hafenfolge), Signale `linie_angelegt` und `linie_aufgeloest`; das Routing beim Umladen gehört Fracht und Nachfrage | vorhanden |
@@ -397,13 +397,13 @@ Alle hier genannten GDDs liegen vor (Stand 2026-11-22). Ein Status „offen“ h
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Ringe, Marken, Zinnober; Nachträge für Übergänge und Ring plus Ziffer | vorhanden, Nachtrag offen |
 | Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | vorhanden (`design/gdd/schiffe-und-reisen.md`, Approved; nennt Liniennetz und Takt) |
 | Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
-| Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
+| Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Approved |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
-| Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Designed): `linie_preis`, Erschließung je Region, Startlinie |
-| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Designed): ein Kommando je Zug (KI-Reederei Regel 4) |
+| Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Approved): `linie_preis`, Erschließung je Region, Startlinie |
+| Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Approved): ein Kommando je Zug (KI-Reederei Regel 4) |
 | Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | vorhanden (`design/gdd/nachweis.md`, Approved); Nachweis nennt die Tag-Liste nicht, er misst über Kontrollverläufe (Nachweis Regel 1); offen, ob sie gebraucht wird |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | vorhanden (`design/gdd/karte-und-netzdarstellung.md`, Approved; nennt Liniennetz und Takt) |
-| UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | Designed |
+| UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | Approved |
 | Interactions | Fracht und Nachfrage | Linien je Besitzer, Signale `linie_angelegt` und `linie_aufgeloest`, Wegplan bei Fracht und Nachfrage | vorhanden |
 
 ## Acceptance Criteria

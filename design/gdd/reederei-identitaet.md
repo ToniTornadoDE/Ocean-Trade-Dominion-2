@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-21
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 5 (Meine Reederei)
 
@@ -179,7 +179,7 @@ The `name_gueltig` formula is defined as:
 | KI-Reederei | weich | `heimatregion` von Besitzer 1 (Regel 2, AC-42) | Approved, Nachzug: vorläufig → endgültig; leere Heimatregion |
 | Entscheidungs-Oberfläche | weich | `name`, Hausfarben-Kennung im Bogenkopf | In Design (Notiz an die Session) |
 | Zeitraffer, Rückkehr, Logbuch | weich | `name` | In Design (Notiz an die Session) |
-| Einstieg | hart | öffnet das Gründungsblatt im Ablauf, empfängt die Gründungsparameter | Designed |
+| Einstieg | hart | öffnet das Gründungsblatt im Ablauf, empfängt die Gründungsparameter | Approved |
 | Flagge (23), Plakate (24), Monetarisierung (28) | hart | Erweiterungspunkt: weitere Felder im Abschnitt `identitaet` ab Version 2 | Alpha |
 
 **Systemindex Zeile 18:** „Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei“.
@@ -222,7 +222,7 @@ The `name_gueltig` formula is defined as:
 | Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg, Zustand Schreiben gescheitert, danach nur Neuladen; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig: 18 verlangt nach dem Fehler keine Aktion außer „Verstanden“ und Neuladen |
 | Regel 6 | `design/gdd/weltdaten.md` | Interactions, Cross-References („offen“) | liest Hafen und Region; Status wird „vorhanden“ | Nachzug eingetragen 2026-11-21 (Weltdaten: Cross-References) |
 | Regel 5, Visual | `design/art/art-bible.md` | Hausfarben-Palette; Abschnitt 2, Einstieg | Schlüssel für die sieben Werte; das Blatt fragt ab, obwohl die Art Bible zum Einstieg „nichts wird abgefragt“ sagt (Entscheidung des Nutzers, 2026-11-17) | Nachzug: Satz um „außer der Gründung“ ergänzen |
-| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“; nach einem gescheiterten Schreiben kein Blatt bis zum Neuladen | Designed |
+| Regel 2, UI | Einstieg (19) | Ablauf | öffnet das Blatt bei leerem Speicher, nach „neue Welt“ bei gültiger Welt und aus der Meldung „Laden gescheitert“; nach einem gescheiterten Schreiben kein Blatt bis zum Neuladen | Approved |
 | Interactions | Entscheidungs-Oberfläche (17) | Bogenkopf | Name und Kennung 4 × 22 dp | In Design |
 | Interactions | Zeitraffer, Rückkehr, Logbuch (16) | Logbuch | Name | In Design |
 | Overview | `design/gdd/game-concept.md` | Säule 5, MVP-Punkt Identität | Farbe, Name, Heimathafen; Flagge nach dem MVP | vorhanden |

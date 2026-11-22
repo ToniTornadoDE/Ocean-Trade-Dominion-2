@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14)
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -367,8 +367,8 @@ Mockup: `.playwright-mcp/kn-deps.png`.
 | Prognose | hart | Stufe, Muster, Bahnen, Grundsatz-Bogen (Regel 14) | Approved; nennt dieses System |
 | Nachweis | hart | Bahnen, Zustand Bereit oder Gesehen, Folge des Schließens | Approved; nennt dieses System |
 | Fracht und Nachfrage | weich | Wartende TEU je Hafen mit und ohne Weg, je Linie und Richtung; `teu_je_punkt` | Approved; nennt dieses System |
-| Ereignisse (klein) | weich | Ereignis je Hafen (Lesesicht Regel 13) | Designed; nennt dieses System |
-| KI-Reederei | weich, indirekt | über Liniennetz und Schiffe; Linie 2 dp in Fremd 1 (beantwortet deren Open Question 6) | Designed; nennt dieses System |
+| Ereignisse (klein) | weich | Ereignis je Hafen (Lesesicht Regel 13) | Approved; nennt dieses System |
+| KI-Reederei | weich, indirekt | über Liniennetz und Schiffe; Linie 2 dp in Fremd 1 (beantwortet deren Open Question 6) | Approved; nennt dieses System |
 | Reederei-Identität (18) | weich | Hausfarbe (`hausfarbe_hex`); ohne sie Minze `#40D0B0` | Approved (Nachzug 2026-11-21); weicher Kreis 15 ↔ 18: die Karte liest nur einen Farbwert, 18 zeichnet über die Karte |
 
 Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weiter (Edge Cases, Daten).

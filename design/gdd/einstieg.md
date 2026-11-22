@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-20
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -174,11 +174,11 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Spielstand (8) | hart | Ladeergebnis „leer“, „gültig“, „gescheitert“ mit Grund; Tab oder App; Meldungen und Aktionen; Import-Dialog; Abschnitt `einstieg` im Platz | Approved; nennt Einstieg (hart für ihn, Designed; N1) |
+| Spielstand (8) | hart | Ladeergebnis „leer“, „gültig“, „gescheitert“ mit Grund; Tab oder App; Meldungen und Aktionen; Import-Dialog; Abschnitt `einstieg` im Platz | Approved; nennt Einstieg (hart für ihn, Approved; N1) |
 | Karte und Netzdarstellung (15) | hart | Zustand „Einstieg“ mit Element oder ohne, Ende des Rufs, Element-Rechteck | Approved; nennt Einstieg; OQ-3 für 19 beantwortet (N4); Rechtecke und Freistellung für Rumpf und Frachtpunkte (N9) |
 | Entscheidungs-Oberfläche (17) | hart | Ruhe als Zustand, „Hervorheben“, Brennpunkt-Sheet öffnen (ersetzt den Stapel), Kontor-Eintrag „Einstieg wiederholen“, Querformat-Hinweis | Approved (8a00447); nennt Einstieg; OQ-8 beantwortet (N3) |
 | Reederei-Identität (18) | hart | Gründungsblatt in den drei Fällen aus Regel 2, Link „Spielstand importieren“, Lesesicht `identitaet_lesen()` | Approved; nennt Einstieg |
-| Brennpunkte und Maßnahmen (9) | hart für Teil 2 | Liste, Reihenfolge, bearbeitet, annehmbare Maßnahme, Art und Ort | Approved; nennt Einstieg (hart für Teil 2, Designed; N5) |
+| Brennpunkte und Maßnahmen (9) | hart für Teil 2 | Liste, Reihenfolge, bearbeitet, annehmbare Maßnahme, Art und Ort | Approved; nennt Einstieg (hart für Teil 2, Approved; N5) |
 | Zeitraffer, Rückkehr, Logbuch (16) | weich | Lauf und Rückkehr-Ansicht laufen; Teil 1 und Teil 2 warten | Approved; nennt Einstieg (weich; N7) |
 | Liniennetz und Takt (3), Schiffe und Reisen (5), Wirtschaft und Abrechnung (7) | weich | Startlinie, Startschiff, Kasse für die Texte von Teil 1 | Approved; alle drei nennen Einstieg (Schiffe seit N7) |
 | Investitionen und Netzstile (12) | weich | Startzustand (Regel 15), den Teil 1 zeigt | Approved; nennt Einstieg |
