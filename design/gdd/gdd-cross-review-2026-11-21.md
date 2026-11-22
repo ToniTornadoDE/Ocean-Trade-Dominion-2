@@ -493,3 +493,19 @@ Gefunden wurden 7 Blocker: K1–K5 aus der Konsistenzprüfung und S1-a sowie S1-
 7. **Offene Nachzüge:** Die übrigen Vermerke „Nachzug offen“ (zusammen 25) als Sammel-Nachzug abarbeiten.
 
 Alle betroffenen GDDs sind Approved. Jede Änderung braucht die Freigabe des Nutzers je GDD.
+
+## Nachtrag 2026-11-22: Stand der Blocker
+
+Das Urteil oben bleibt der Stand vom 2026-11-21. Alle 7 Blocker wurden danach mit Freigabe des Nutzers je GDD behoben. Der technical-director hat beim zweiten Gate-Check (`production/gate-checks/gate-check-technical-setup-2026-11-22.md`) alle 7 stichprobenartig im Text bestätigt. Ein erneuter Lauf von `/review-all-gdds` hat nicht stattgefunden.
+
+| Blocker | Entscheidung | Commit | Stelle (Stichprobe des technical-director) |
+|---|---|---|---|
+| K1 | Option (a): Gesehen ab Schritt 0 | 5ed9a53 | `nachweis.md:77, 364, 382`, AC-56 |
+| S1-a | Option (b): Nachweis-Folge vor dem Abrechnungsbogen | 5ed9a53 | Entscheidungs-Oberfläche Regel 18 |
+| K2 | Abschnitte `logbuch`, `prognose`, `identitaet` in Prüfsumme und Reihenfolge | db13caa | `spielstand.md:35, 53–54`, Kern Regel 26 |
+| K3 | Ersatz-Seed im Fork | db13caa | Kern Regel 25 |
+| K5 | Option (a), Regel für leere Heimatregion | db13caa | `ki-reederei.md:45, 307` |
+| K4 | Halbblatt-Oberkante, Ende der Einsetz-Folge, Fokus-Rechteck | f5b7eb9 | Karte Regel 7, Zeile 100 und 125 |
+| S1-b | Option (b): `kasse_gesehen`/`kasse_neu_ab` an der Besuchsgrenze | a6e69d3 | Zeitraffer Zeile 69–70, Wirtschaft |
+
+Punkt 7 („Nachzug offen“, 25 Stellen) ist erledigt: Der Vermerk steht in keinem GDD mehr (Folgecommits 86e2454, a209b07, 9ba0818, f9d49f1, 932eebf, 497f645, 61fc392). Nicht erledigt und weder behoben noch akzeptiert sind die Warnungen W1–W19, D1–D7, S1-c, S2-a/b und S3-a/b; ihre Fristen stehen im Gate-Bericht vom 2026-11-22.
