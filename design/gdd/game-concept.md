@@ -312,7 +312,7 @@ Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms b
 - Definition der Nachweis-Zuordnung: Headless-Spike vor dem MVP.
 - Genaue Abrechnungszeitpunkte (festgelegt: etwa zweimal täglich, damit Wettbewerb Besuchshäufigkeit nicht belohnt): game-designer.
 - Onboarding zur Home-Screen-Installation auf iOS: UX. Install-Aufforderung auf iOS: NOT SOURCEABLE.
-- `persist()` und getrennter Speicher von Safari-Tab und Home-Screen-App: gemessen in Spike 3. `persist()` ergibt im Tab false und in der App true, die Speicher sind getrennt. Beim Installieren ist der Spielstand also nicht in der App, Export und Import sind Pflicht. Die 7-Tage-Regel selbst bleibt bis zur Nachprüfung ab 2026-11-17 ungeprüft.
+- `persist()` und getrennter Speicher von Safari-Tab und Home-Screen-App: gemessen in Spike 3. `persist()` ergibt im Tab false und in der App true, die Speicher sind getrennt. Beim Installieren ist der Spielstand also nicht in der App, Export und Import sind Pflicht. Die 7-Tage-Regel wurde einmal geprüft: Nach 13 Tagen mit Safari-Nutzung an 7 oder mehr Tagen waren Tab und App noch vollständig, der Tab ohne `persist()` (Spike 3, Nachprüfung 2026-11-22). Eine Beobachtung auf einem Gerät; Band, Export und Import bleiben.
 - Ladezeit, Akku und Touch-Konflikte (Pull-to-Refresh, Zurück-Wischen, Doppeltipp-Zoom) je Stack: NOT SOURCEABLE, auf Geräten messen.
 - Impressum, Datenschutz, Kündigungspflichten und Zahlungsanbieter vor jeder Monetarisierung: NOT SOURCEABLE, prüfen.
 - Kosmetik oder Unterstützer-Abo: nach dem MVP.
@@ -395,7 +395,7 @@ Solo-Spielstände wandern nicht in gemeinsame Welten; Stufe 2 bedeutet dort Neus
 - [x] Technik wählen (`/setup-engine`): Godot 4.7.2 mit GDScript
 - [x] Kurztest: Godot-Web-Build mit Dummy-Netz auf echtem iPhone (bestanden; Android ungeprüft)
 - [x] **Prototype core idea** (`/prototype`, drei Durchgänge, siehe `prototypes/index.md`); Netzbedienung einhändig auf echtem iPhone in Stufe-1-Dichte
-- [x] Headless-Spike für Determinismus, Nachholen und Zuordnung (drei Spikes vom 2026-11-09, jeweils PARTIAL; geprüft mit künstlichen Ereignissen, die Zuordnung am echten Kern und die 8-Tage-Pause stehen noch aus)
+- [x] Headless-Spike für Determinismus, Nachholen und Zuordnung (drei Spikes vom 2026-11-09, jeweils PARTIAL; geprüft mit künstlichen Ereignissen, die Zuordnung am echten Kern steht noch aus; die 8-Tage-Pause ist am 2026-11-22 nachgeprüft)
 - [x] If prototype PROCEEDS: Art Bible (`/art-bible`, Abschnitte 1 bis 4), dann Systeme zerlegen (`/map-systems`)
 - [x] Nach `/map-systems`: Simulationskern, Prognose und Nachweis unter `workflow_overrides.system_overrides` auf `full` gesetzt, mit den echten GDD-Namen
 - [ ] Design each system (`/design-system [system-name]`)

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-13 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2))
+> **Last Updated**: 2026-11-22 (Befund der 8-Tage-Nachprüfung aus Spike 3 nachgetragen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -256,7 +256,7 @@ Fälle, die der Simulationskern bereits regelt (zweiter Tab, ausbleibende Journa
 **Tab und App**
 
 - **If `persist()` in der App false liefert**: Spielstand fragt beim nächsten Start erneut an und zeigt kein Band, weil die App laut Konzept von der 7-Tage-Löschung ausgenommen ist.
-- **If Safari den Speicher eines Tabs gelöscht hat**: Beim nächsten Start ist der Speicher leer, und Spielstand kann das nicht von einem ersten Start unterscheiden. Davor schützt nur das Hinweisband mit dem Weg zu Export und Installation. Ob die Löschung eintritt, prüft die 8-Tage-Nachprüfung ab 2026-11-17 (Open Questions).
+- **If Safari den Speicher eines Tabs gelöscht hat**: Beim nächsten Start ist der Speicher leer, und Spielstand kann das nicht von einem ersten Start unterscheiden. Davor schützt nur das Hinweisband mit dem Weg zu Export und Installation. Die 8-Tage-Nachprüfung sah nach 13 Tagen keine Löschung, auch im Tab ohne `persist()` und bei Safari-Nutzung an 7 oder mehr Tagen (Spike 3, Nachprüfung 2026-11-22). Das ist eine einzelne Beobachtung; der Fall bleibt möglich, und das Band bleibt nötig.
 - **If das Spiel als installierte App auf einem anderen System als iOS läuft**: Erkannt wird es ebenfalls über `display-mode: standalone`. Android ist nicht geprüft (Open Questions).
 
 ## Dependencies
@@ -459,7 +459,7 @@ Schwellen wie `platz_takt_s` liest jeder Test aus der Datendatei.
 - **AC-42** (Messung) **GIVEN** echte Systeme auf dem iPhone, **WHEN** 100 Platzschreiben laufen, **THEN** dokumentiert das Protokoll `platz_bytes`, Median und Maximum der Schreibdauer und `k_schreiben`; liegt das Maximum über `platz_frist_ms`, ist das Kriterium nicht bestanden.
 - **AC-43** (Messung) **GIVEN** `navigator.storage.estimate` vor und nach dem Anlegen einer Welt sowie nach N Journal-Einträgen, **WHEN** gemessen wird, **THEN** sind `o_idb`, `o_eintrag` und `klein_bytes` dokumentiert, und `speicher_bytes` ist gegen den gemessenen Zuwachs geprüft.
 
-Nicht automatisch prüfbar: Einfrieren unter iOS, die 7-Tage-Löschung im Safari-Tab (Nachprüfung frühestens 2026-11-17), Android, und ob WebKit eine abgebrochene Transaktion vollständig zurückrollt (W3C §2.7.1; Einhaltung NOT SOURCEABLE; AC-37 stützt sich deshalb auf die Datenprüfsumme).
+Nicht automatisch prüfbar: Einfrieren unter iOS, die 7-Tage-Löschung im Safari-Tab (einmal von Hand geprüft: nach 13 Tagen keine Löschung, Spike 3, Nachprüfung 2026-11-22), Android, und ob WebKit eine abgebrochene Transaktion vollständig zurückrollt (W3C §2.7.1; Einhaltung NOT SOURCEABLE; AC-37 stützt sich deshalb auf die Datenprüfsumme).
 
 ## Open Questions
 
@@ -470,7 +470,7 @@ Nicht automatisch prüfbar: Einfrieren unter iOS, die 7-Tage-Löschung im Safari
 | Wiedergabezeit je Journal-Eintrag, `k_schreiben`, Zahl der KI-Kommandos im Log über `fenster_max_s` | Messung | mit AC-42 |
 | Braucht das Journal eine harte Grenze bei dauerhaft scheiternden Plätzen? Im MVP nicht (Entscheidung des Nutzers, 2026-11-13) | Nutzer nach Messung von Speichermangel | Prüfpunkt A |
 | Verhalten bei Speichermangel auf dem Referenzgerät; Vorabprüfung über `speicher_frei` | Messung | Prüfpunkt A |
-| Löscht Safari den Tab-Speicher nach 7 Tagen? Bleibt der App-Speicher? | 8-Tage-Nachprüfung aus Spike 3 | frühestens 2026-11-17, Prüfpunkt A |
+| Löscht Safari den Tab-Speicher nach 7 Tagen? Bleibt der App-Speicher? Beantwortet für das Referenzgerät: nach 13 Tagen blieben beide, der Tab ohne `persist()` (Spike 3, Nachprüfung 2026-11-22). Offen bleibt, ob spätere WebKit-Versionen löschen; das Band bleibt deshalb. | 8-Tage-Nachprüfung aus Spike 3 | erledigt am 2026-11-22 |
 | Einfrieren unter iOS ohne `freeze`-Signal: Folgen für Frist und Platzschreiben | Spike oder Messung | Prüfpunkt A |
 | Android: `standalone`-Erkennung, `persist()`, IndexedDB | Spike | Prüfpunkt A |
 | Hält WebKit das Zurückrollen (W3C IndexedDB 3.0, §2.7.1) und die Einreihung (§2.7.2) ein, und beendet es eine hängende Platztransaktion, hinter der ein neuer Tab beim Beanspruchen wartet? NOT SOURCEABLE | `engine-programmer`, Quellen oder Messung | vor der ADR zum Speicher |

@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Created**: 2026-11-08
-> **Last Updated**: 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
+> **Last Updated**: 2026-11-22 (Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -190,7 +190,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 | Simulationskern | Technical | Determinismus über Browser und Catch-up über reale Stunden sind ungeprüft. | Headless-Spike gegen den GDD-Entwurf, Golden-Run über Safari und Chrome |
 | Prognose | Design / Technical | Zu exakt nimmt sie die Abwägung, zu grob bringt sie nichts; Budget unter 100 ms auf günstigem Gerät. | Stufen statt Summen, Kalibrierung messen, Abbruchkriterium 2 |
 | Nachweis | Design / Technical | Zuordnung zur Maßnahme bleibt für Testspieler unverständlich oder ist nicht definierbar. | Headless-Spike zur Zuordnung gegen den GDD-Entwurf; entscheidet zwischen vollem und begrenztem Kontrollverlauf, Kausal-Tags nur zur Vorsortierung |
-| Spielstand | Technical | Löschung nach 7 Tagen im Safari-Tab ungeprüft (Nachprüfung ab 2026-11-17). Tab und Home-Screen-App haben getrennte Speicher, `persist()` ist nur in der App true (Spike 3). Befunde zu `user://` und IndexedDB stehen in `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`. | IndexedDB direkt fürs Journal (Regel 26 Simulationskern), Export und Import, Nachprüfung, Prüfpunkt A |
+| Spielstand | Technical | Löschung nach 7 Tagen im Safari-Tab einmal geprüft: nach 13 Tagen keine Löschung, auch ohne `persist()` (Spike 3, Nachprüfung 2026-11-22); eine Beobachtung auf einem Gerät, das Band im Tab bleibt. Tab und Home-Screen-App haben getrennte Speicher, `persist()` ist nur in der App true (Spike 3). Befunde zu `user://` und IndexedDB stehen in `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`. | IndexedDB direkt fürs Journal (Regel 26 Simulationskern), Export und Import, Nachprüfung, Prüfpunkt A |
 | Engpass und Grundsätze | Design | Rückfallregeln müssen auf ein stabiles Niveau bremsen, ohne Herausforderung zu nehmen. | Früher Test im Simulationskern |
 | Karte und Netzdarstellung | Technical / Design | Lesbarkeit und einhändige Bedienung bei Stufe-1-Dichte, Beschriftungsregel auf der Karte. | Mockups, Gerätetest, Art Bible Section 3 |
 
