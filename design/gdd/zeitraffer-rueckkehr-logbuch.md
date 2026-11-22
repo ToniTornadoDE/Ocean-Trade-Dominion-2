@@ -398,7 +398,7 @@ The `zeile_halten` rule is defined as:
 
 ## Acceptance Criteria
 
-`qa-lead`-Lens in dieser Session angewendet (Lean-Modus, Pflicht für diesen Abschnitt). Logic-Tests laufen mit gdUnit4, Fake-Uhr und dem Standardszenario `SZ` des Simulationskerns; ein `Fake-Kern` liefert Scheiben nach Vorgabe. UI- und Visual-Nachweise sind Playwright-Screenshots des Web-Builds in `production/qa/evidence/`. Kriterien mit **(vorläufig: Nachzug)** gelten, sobald Simulationskern oder Karte und Netzdarstellung nachgezogen sind.
+`qa-lead`-Lens in dieser Session angewendet (Lean-Modus, Pflicht für diesen Abschnitt). Logic-Tests laufen mit gdUnit4, Fake-Uhr und dem Standardszenario `SZ` des Simulationskerns; ein `Fake-Kern` liefert Scheiben nach Vorgabe. UI- und Visual-Nachweise sind Playwright-Screenshots des Web-Builds in `production/qa/evidence/`.
 
 **Lauf und Formeln**
 
