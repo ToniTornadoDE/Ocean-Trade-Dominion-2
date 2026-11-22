@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
+> **Last Updated**: 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -59,6 +59,10 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 18. Die Summe der Posten überschreitet nie `kapazitaet` der Klasse; einzige Ausnahme ist eine gesunkene `kapazitaet` (Edge Cases).
 19. Wird ein Schiff unzugeteilt und hat noch Posten, gehen sie im selben Schritt an Fracht und Nachfrage am aktuellen Hafen zurück.
 
+**Zähler** (Nachzug Nachweis, Entscheidung des Nutzers 2026-11-21)
+
+20. Je Besitzer führt das System den Zähler `wartezeit_kai_s` aus drei ganzen Zahlen: `wz_summe`, `wz_n` (eigene Schiffe im Zustand Wartet auf Kai) und `wz_t` (Sekunde der letzten Änderung). Tritt ein Schiff dieses Besitzers in Wartet auf Kai ein oder aus, gilt zuerst `wz_summe` += `wz_n` · (t − `wz_t`) und `wz_t` = t, danach ändert sich `wz_n` um 1. Der Zähler gehört zum Abschnitt `schiffe` und zur Prüfsumme und sinkt nie. Nachweis liest ihn (Formel `wartezeit_kai_s`).
+
 **Kommandos** (Simulationskern Regeln 11 bis 14)
 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
@@ -94,6 +98,7 @@ Alle Einträge außer Simulationskern, Weltdaten und Liniennetz und Takt sind vo
 | Brennpunkte und Maßnahmen | gibt `schiffszahl_setzen`, liest Lesesicht | Ablehnungsgrund | Schiffe |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Schiffe |
 | Wirtschaft und Abrechnung | liest Flotte je Klasse | Lesesicht | Schiffe |
+| Nachweis | liest `wartezeit_kai_s` je Besitzer (Regel 20) | Lesesicht | Schiffe |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht | | Schiffe |
 
 #### Vertrag mit dem Simulationskern
@@ -108,7 +113,7 @@ Der Kern ist noch nicht freigegeben, Regelnummern können sich ändern.
 | Bewegungsobjekte, Eltern-Quelle | Reise: Kennung aus der `quelle` des Schiffs und einem Zähler je Schiff |
 | Zustandsschlüssel (Regel 26) | `schiffe`, Version 1, Schiffe aufsteigend nach `quelle` |
 | Fork (Regel 25) | Der gesamte Zustand liegt unter dem Schlüssel |
-| Lesesicht für die UI | Je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen`, `richtung`, `t_start`, `t_ankunft`, `ladung_teu`; je Linie `schiffe_zugeteilt`; je Besitzer die Flotte je Klasse; `zuteilung_vorschau(linie, soll)` liefert die Zahl der betroffenen Schiffe und die früheste Ankunft nach Regeln 4 bis 6, ohne den Zustand zu ändern |
+| Lesesicht für die UI | Je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen`, `richtung`, `t_start`, `t_ankunft`, `ladung_teu`; je Linie `schiffe_zugeteilt`; je Besitzer die Flotte je Klasse und `wartezeit_kai_s(t)` (Regel 20); `zuteilung_vorschau(linie, soll)` liefert die Zahl der betroffenen Schiffe und die früheste Ankunft nach Regeln 4 bis 6, ohne den Zustand zu ändern |
 
 ## Formulas
 
@@ -198,6 +203,26 @@ The `flotte_grenze` formula is defined as:
 
 **Example:** 65 sm, Hochseefrachter: 266 899 / 7700 = 34 Ereignisse je Schiff und Tag; 18 200 / 68 = 267. Ein Schiff erzeugt höchstens 2 Ereignisse je Sekunde (`liegezeit_ende` und `abfahrt`), ein Burst von 300 Schiffen also höchstens 600; die Grenze des Kerns ist 7000.
 
+### Wartezeit am Kai
+
+The `wartezeit_kai_s` formula is defined as:
+
+`wartezeit_kai_s(b, t) = wz_summe_b + wz_n_b · (t − wz_t_b)`
+
+**Variables:**
+
+| Variable | Type | Range | Source | Description |
+| ---- | ---- | ---- | ---- | ---- |
+| b | int | 0 bis 255 | Kern | Besitzer |
+| t | int | `wz_t_b` bis 2^33 − 1 | Kern | Spielsekunde des Lesens |
+| wz_summe_b | int | 0 bis 2^63 − 1 | Zustand `schiffe` | aufgelaufene Schiffssekunden bis `wz_t_b` |
+| wz_n_b | int | 0 bis `flotte_max` | Zustand `schiffe` | eigene Schiffe in Wartet auf Kai |
+| wz_t_b | int | 0 bis 2^33 − 1 | Zustand `schiffe` | Sekunde der letzten Änderung von `wz_n_b` |
+
+**Output Range:** 0 bis 2^63 − 1; der Wert sinkt nie (Regel 20).
+
+**Example:** S1 tritt in T ein, S2 in T + 100, S1 tritt in T + 400 aus. Gelesen in T + 1000: 700 + 1 · 600 = 1 300 Schiffssekunden (AC-63).
+
 ### Folgen für die Planung
 
 | Strecke, Klasse | `umlauf_s` | 24 h | 12 h | 6 h |
@@ -267,6 +292,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | Fracht und Nachfrage | hart | Posten und ihre Abgabe | vorhanden |
 | Engpass und Grundsätze | hart | Zustand der Schiffe, Warteschlange | vorhanden |
 | Wirtschaft und Abrechnung | hart | Flotte je Klasse | vorhanden |
+| Nachweis | weich | Zähler `wartezeit_kai_s` je Besitzer (Regel 20, Formel `wartezeit_kai_s`) | Approved (Nachzug eingetragen 2026-11-21) |
 | Investitionen und Netzstile | hart | ruft `schiff_anlegen` als Teil von `schiff_kaufen`; gibt kein `schiffszahl_setzen` | Designed |
 | Brennpunkte und Maßnahmen | hart | gibt `schiffszahl_setzen`, liest Lesesicht | vorhanden |
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
@@ -438,6 +464,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Designed: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Designed: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | Designed |
 | Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | offen |
+| Regel 20, Formel `wartezeit_kai_s` | `design/gdd/nachweis.md` Regel 3, Formulas `erklaerwert_rang` | Zähler der Wartezeit am Kai | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
 
 ## Acceptance Criteria
 
@@ -658,7 +685,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 **Lesesicht**
 
-- **AC-46** (Logic) **GIVEN** H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, **WHEN** die Lesesicht gelesen wird, **THEN** enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse. P und E bleiben unverändert, die Protokolle der Attrappen bleiben leer.
+- **AC-46** (Logic) **GIVEN** H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, **WHEN** die Lesesicht gelesen wird, **THEN** enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse und `wartezeit_kai_s`. P und E bleiben unverändert, die Protokolle der Attrappen bleiben leer.
 - **AC-47** (Logic) **GIVEN** L ohne Schiffe, K an Hafen 6 und K an Hafen 4, **WHEN** in T `zuteilung_vorschau(L, 2)` tausendmal gelesen wird, **THEN** liefert sie jedes Mal 2 Schiffe und früheste Ankunft T + 9000; P, Log, E und alle Zähler bleiben unverändert, die Protokolle der Attrappen bleiben leer. Das anschließende Kommando ergibt 2 Überführungen mit kleinstem `t_ankunft` T + 9000.
 - **AC-48** (Logic) **GIVEN** L mit 3 zugeteilten Schiffen, **WHEN** `zuteilung_vorschau(L, 1)` gelesen wird, **THEN** liefert sie 2 betroffene Schiffe, und P bleibt unverändert. Die früheste Ankunft ist `KEINE`.
 
@@ -699,6 +726,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - **AC-60** (Integration, vorläufig: Engpass und Grundsätze, Wert 7000 aus dem Spike) **GIVEN** per Fixture 3500 Schiffe mit `liegezeit_ende` in t am Zwischenhafen, **WHEN** t läuft, **THEN** laufen 7000 Ereignisse in t, und E bleibt unverändert. **GIVEN** 3501 Schiffe, **THEN** laufen in t 3501 Ereignisse in Phase 20 und 3499 in Phase 30, die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, E steigt um 2, und diese Schiffe haben `t_start` t + 1.
 - **AC-61** (Integration, Messung am Gerät, vorläufig: Engpass und Grundsätze, Wert 7000 aus dem Spike; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, Web-Build, das Fixture mit 3500 Schiffen aus AC-60 und echte Ereignis-Handler, **WHEN** die 7000 Ereignisse fällig werden, gemessen in 5 Läufen nach einem Warmlauf, Median und Maximum berichtet, **THEN** bleibt der Kern in allen Läufen in Live, der Rückstand bleibt unter `live_rueckstand_max_s` 5, alle 7000 Ereignisse sind nach höchstens 1000 ms Wanduhr abgearbeitet, und im Messfenster liegen höchstens 3 Bildintervalle bei 33 ms oder mehr. Rechnerisch ergeben die Platzhalter 266000 µs, 31 Scheiben und 516677 µs. Die Grenze `scheiben_budget_us` + `c_max_us` ist hier nicht prüfbar, weil sie unter der Messschwelle von 10 ms liegt.
 - **AC-62** (Visual, Messung am Gerät; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, 150 eigene fahrende Rümpfe, **WHEN** dieselbe Szene je 5-mal nach einem Warmlauf 60 s lang mit und ohne Heckwelle läuft, einmal im Ruhezustand und einmal mit laufender Prognose bei vollem `scheiben_budget_us`, **THEN** gilt je Bedingung mit Heckwelle: mindestens 3564 Bilder in 60 s, höchstens 36 Intervalle bei 33 ms oder mehr, höchstens 36 Bilder weniger als ohne Heckwelle, und die Draw-Calls je Bild steigen um höchstens 1. JSON je Lauf in `production/qa/evidence/`.
+- **AC-63** (Logic, Regel 20, Formel `wartezeit_kai_s`) **GIVEN** S1 von Besitzer 1 tritt in T in Wartet auf Kai ein, S2 von Besitzer 1 in T + 100, S1 verlässt die Warteschlange in T + 400, **WHEN** in T + 1000 gelesen wird, **THEN** ist `wartezeit_kai_s` von Besitzer 1 gleich 1 300 (400 + 900); ein Schiff von Besitzer 2 in der Warteschlange ändert den Wert nicht. Der Zähler liegt unter `schiffe`, Version 1, und geht in P ein.
 
 ## Open Questions
 

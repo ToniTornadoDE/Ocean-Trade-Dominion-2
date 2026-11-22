@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-21 (Cross-Review S1-b)
+> **Last Updated**: 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -332,7 +332,7 @@ The periode_nr formula is defined as:
 | ---- | ---- | ---- | ---- |
 | Investitionen und Netzstile | hart | `kauf_pruefen`, `kauf_buchen`; liest `kaufpreis` aus den Weltdaten | Designed |
 | Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | nicht entworfen |
-| Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | nicht entworfen |
+| Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | Approved; nennt Wirtschaft |
 | KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Designed (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | Designed |
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
@@ -381,7 +381,7 @@ Grundlage ist die Art Bible, Abschnitt 2 „Abrechnung und Investition“: beson
 - **Zahlen.** Beträge stehen in Petrol auf Knochenweiß mit gleich breiten Ziffern und echtem Minuszeichen. Gewinn und Verlust tragen keine Farbe: kein Grün, kein Rot und kein Zinnober, denn Zinnober ist nur die Engpass-Marke (Art Bible, Primärpalette). Vorzeichen und Beschriftung tragen die Aussage. Der Hexwert des Zinnobers aus der Art Bible ist Testkonstante der Pixelprüfung (AC-51).
 - **Verlauf.** Der Saldo der gehaltenen Perioden erscheint als Balken um eine Nulllinie in Küstenlinie-Ton: positive Perioden gefüllt in Petrol nach oben, negative als Umriss nach unten. So liest man Verlust über die Form, nicht über die Farbe.
 - **Dispo.** Ein Hinweisband in Petrol-Hoch mit Knochenweiß-Text und Umriss-Icon, sachlich und ohne Schuldton, nach dem Muster der Speicher-Warnung (Art Bible, Einstieg). Kein Zinnober.
-- **Karte.** Der Stichtag zeichnet nichts auf die Karte; sie gehört dem Netz. Im Zeitraffer erscheint der Stichtag als eine Zeile im Logbuch-Streifen, etwa „06:00 Abrechnung + 94 400“. Die Form legt das GDD Zeitraffer, Rückkehr, Logbuch fest.
+- **Karte.** Der Stichtag zeichnet nichts auf die Karte; sie gehört dem Netz. Im Zeitraffer erscheint der Stichtag als Stichtags-Marke im Streifen, ohne Text. Der Satz, etwa „06:00 Abrechnung + 94 400“, steht in der Rückkehr-Ansicht und im Logbuch. Die Form legt das GDD Zeitraffer, Rückkehr, Logbuch fest (Regeln 6 und 17).
 - **Buttons.** Primär ist eine Pille in Petrol auf dem Bogen („Investieren“), sekundär eine Umriss-Pille („Kredit“). Gesperrt ist eine Pille mit verminderter Deckkraft und dem Grund im Text.
 - **Audio.** Im MVP gibt es keine Töne für die Abrechnung. Audio ist ein Alpha-System.
 
@@ -806,8 +806,8 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | Text in Schiffe und Reisen, „Folgen für die Planung“: 370 gegen 101 TEU je Tag gelten bei voller Füllung, nicht bei 50 % Planungsfüllung; das Verhältnis 3,7 stimmt. Korrektur mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Schiffe und Reisen | beim nächsten Nachzug von Schiffe und Reisen |
 | Startflotte und Startzustand der Konten (Annahme: 1 Küstenfrachter, 1 Linie) | Einstieg, Investitionen und Netzstile | Teilweise beantwortet: je Konto 1 Küstenfrachter auf 1 Linie vom Heimathafen, ohne Kosten (Investitionen und Netzstile Regel 15); die Anzeige legt Einstieg fest |
 | Gibt es im MVP einen Schiffsverkauf? Dann braucht `betrieb_periode` Verkaufsmarken, und der Kreditrahmen kann unter die Schuld sinken. | Investitionen und Netzstile | Beantwortet: kein Verkauf und kein Umrüsten im MVP (Investitionen und Netzstile Regel 14) |
-| Welcher Wert misst das Ergebnis eines Eingriffs (Kasse, Saldo, Erlöse)? | Nachweis | beim GDD Nachweis |
-| Wie erscheint der Stichtag im Zeitraffer und im Logbuch? | Zeitraffer, Rückkehr, Logbuch | bei dessen GDD |
+| ~~Welcher Wert misst das Ergebnis eines Eingriffs (Kasse, Saldo, Erlöse)?~~ | Nachweis | Beantwortet 2026-11-21: das Betriebsergebnis aus kumulierten Erlösen minus Betriebskosten im Fenster (Nachweis Regel 3, Formel `wert_kumuliert`) |
+| ~~Wie erscheint der Stichtag im Zeitraffer und im Logbuch?~~ | Zeitraffer, Rückkehr, Logbuch | Beantwortet 2026-11-21: als Stichtags-Marke im Streifen, ohne Text; der Satz „06:00 Abrechnung + 94 400“ steht in Rückkehr-Ansicht und Logbuch (Zeitraffer, Rückkehr, Logbuch, Regeln 6 und 17) |
 | Name der Währung und Zeichen in der Anzeige | Nutzer, writer | vor `/ux-design` |
 | Wer verbindet Kauf und Anlage eines Schiffs? Vorschlag: Investitionen und Netzstile ruft in einem Kommando `kauf_pruefen`, dann `kauf_buchen` und `schiff_anlegen` (Schiffe und Reisen), damit Kaufmarke und Flotte nie auseinanderlaufen. | Investitionen und Netzstile | Beantwortet wie vorgeschlagen: `schiff_kaufen` prüft und bucht in einem Kommando, `schiff_anlegen` ist nur noch Teilwirkung (Investitionen und Netzstile Regeln 1 bis 3) |
 | Zeitanker in zwei freigegebenen GDDs: Fracht und Nachfrage (AC-Einleitung) und Schiffe und Reisen (AC-Einleitung) nennen T = 1794090000 als 00:00 Weltzeit. Es gilt 1794090000 mod 86400 = 80400, also 22:20 Uhr; Mitternacht wäre 1794096000. Die ACs dieses GDD nutzen 1794096000. Korrektur dort mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Fracht und Nachfrage, Schiffe und Reisen | beim nächsten Nachzug der beiden GDDs |

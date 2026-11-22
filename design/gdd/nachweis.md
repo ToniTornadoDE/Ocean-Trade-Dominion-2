@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
+> **Last Updated**: 2026-11-21 (Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -45,7 +45,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
    - **`betriebsergebnis`** (Hauptwert): kumulierte Erlöse minus kumulierte Betriebskosten. Käufe, Kredit, Zinsen und Tilgung zählen nicht.
    - **`teu_abgeliefert`**: kumulierte abgelieferte TEU.
    - **`betriebskosten`**: kumulierte Betriebskosten. Sie gehen in den Hauptwert ein, sind aber keine Ursache im Satz, weil kein Eingriff mit ID die Flotte ändert (Formel `erklaerwert_rang`).
-   - **`wartezeit_kai_s`**: kumulierte Schiffssekunden eigener Schiffe im Zustand „Wartet auf Kai“. Vorläufig; der Zähler fehlt im Zustand und braucht einen Nachzug (Open Questions).
+   - **`wartezeit_kai_s`**: kumulierte Schiffssekunden eigener Schiffe im Zustand „Wartet auf Kai“. Den Zähler führt Schiffe und Reisen (dessen Regel 20 und Formel `wartezeit_kai_s`).
    - **`fracht_wartend_teu`**: wartende Fracht auf den eigenen Linien am Fensterende. Dieser Wert ist ein Bestand, keine Differenz über die Zeit.
 4. Ein kumulierter Wert ist die Summe aus „seit Spielbeginn“, den gehaltenen Hauptbuch-Zeilen und der laufenden Periode; für die laufende Periode zählen die bis zu dieser Sekunde aufgelaufenen Betriebskosten (Wirtschaft und Abrechnung Regeln 11 und 13). So ist der Wert zu jeder Spielsekunde deterministisch lesbar, auch mitten in einer Periode.
 5. Das Ergebnis je Wert folgt der Kernformel `wert_haupt − wert_kontrolle_i` je Eingriff und ab zwei Eingriffen dem Rest „Zusammenspiel/Markt“ (Simulationskern Regeln 17 und 18).
@@ -87,7 +87,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 | Simulationskern | Nachweis nutzt | Kontrollverläufe, Zwischenstand, Fensterende, Eingriffs-IDs, Log, Status „nicht ermittelt“, `verwaltung` | Kern |
 | Wirtschaft und Abrechnung | liest in Haupt- und Kontrollverlauf | kumulierte Erlöse, Betriebskosten, TEU | Wirtschaft (Werte), Nachweis (Wahl des Werts) |
 | Fracht und Nachfrage | liest | wartende TEU auf den eigenen Linien | Fracht |
-| Schiffe und Reisen oder Engpass und Grundsätze | liest | `wartezeit_kai_s` je Besitzer, neu, Nachzug nötig | offen |
+| Schiffe und Reisen | liest | `wartezeit_kai_s` je Besitzer (Schiffe und Reisen Regel 20) | Schiffe und Reisen |
 | Brennpunkte und Maßnahmen | liest | Kommando und ID je Maßnahme | Kern, Brennpunkte |
 | Investitionen und Netzstile | liest | Investitionen mit ID (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`) und ihr Preis | Investitionen |
 | Prognose | liest | Ablage je Eingriffs-ID (`delta` und Basis je Messpunkt), Schwellen der Stufen | Prognose |
@@ -104,7 +104,7 @@ Alle Werte sind Ganzzahlen; Geld steht als Rohzahl mit `skala_geld` = 100 (Wirts
 
 The wert_kumuliert formula is defined as:
 
-`wert_kumuliert(v, t) = S_v + Σ_(p gehalten) Z_v,p + L_v(t)` für v ∈ {erloes, teu, betrieb}; `wert_kumuliert(betriebsergebnis, t) = wert_kumuliert(erloes, t) − wert_kumuliert(betrieb, t)`; `wert_kumuliert(wartezeit_kai_s, t) = zaehler_wartezeit(t)`
+`wert_kumuliert(v, t) = S_v + Σ_(p gehalten) Z_v,p + L_v(t)` für v ∈ {erloes, teu, betrieb}; `wert_kumuliert(betriebsergebnis, t) = wert_kumuliert(erloes, t) − wert_kumuliert(betrieb, t)`; `wert_kumuliert(wartezeit_kai_s, t) = wartezeit_kai_s(1, t)` (Schiffe und Reisen, Formel `wartezeit_kai_s`)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -114,7 +114,7 @@ The wert_kumuliert formula is defined as:
 | S_v | int | 0 bis 2^63−1 | calculated | Summe seit Spielbeginn je Art (Wirtschaft Regel 11), sättigend |
 | Z_v,p | int | 0 bis 2^63−1 | calculated | Hauptbuch-Zeile der gehaltenen Periode p, höchstens `perioden_max` (14) |
 | L_v(t) | int | 0 bis 5 · 10^14 | calculated | Laufende Periode bis Sekunde t; bei `betrieb` die Betriebskosten-Formel aus Wirtschaft mit Periodenende t |
-| zaehler_wartezeit | int | 0 bis 1000 · 2^40 | calculated | Schiffssekunden eigener Schiffe in „Wartet auf Kai“; Zähler fehlt im Zustand (Open Questions) |
+| wartezeit_kai_s(1, t) | int | 0 bis 1000 · 2^40 | Schiffe und Reisen | Schiffssekunden eigener Schiffe in „Wartet auf Kai“ (Schiffe und Reisen Regel 20) |
 
 **Output Range:** Je Fluss 0 bis 2^63−1, `betriebsergebnis` ±(2^63−1). Käufe, Kredit, Zinsen und Tilgung sind nie enthalten. Ist ein Summand gesättigt, ist der Wert ungültig (`wert_gueltig`).
 **Example:** Spieler mit einem Küstenfrachter, erste Periode. S = 0, keine gehaltenen Zeilen, laufende Erlöse 1 575 000, Betrieb nach 28 800 s: rund_div(28 800 · 800 000, 86 400) = 266 667. `betriebsergebnis` = 1 575 000 − 266 667 = 1 308 333 (13 083,33 Geld).
@@ -210,7 +210,7 @@ The erklaerwert_rang formula is defined as:
 | n_c, betriebskosten_tag_c | int | wie Wirtschaft | calculated | Eigene Schiffe je Klasse im Hauptverlauf am Fensterende und ihre Tageskosten |
 | bk | int | 0 bis 10^9 | calculated | Mittlere Betriebskosten je Schiff und Tag |
 | Δteu, Δws, Δw | int | Δws bis 1,728 · 10^8 (1 000 Schiffe · 172 800 s), Δteu und Δw bis 10^7 | calculated | `ergebnis_v` für teu, wartezeit_kai_s, fracht_wartend_teu |
-| gew_wz_pm | int | 0 bis 2000 | data file | Gewicht der Wartezeit, Start 1000; 0, solange der Zähler fehlt |
+| gew_wz_pm | int | 0 bis 2000 | data file | Gewicht der Wartezeit, Start 1000 |
 | gew_wt_pm | int | 0 bis 2000 | data file | Gewicht der wartenden Fracht, Start 500 |
 | ursache_min_pm | int | 100 bis 500 | data file | Mindestanteil am Ergebnis, Start 200 |
 | ursache | int | 0 bis 3 | calculated | Dominanter Erklärwert für den Satz, 0 = keine eindeutige Ursache |
@@ -262,7 +262,7 @@ The wert_gueltig formula is defined as:
 - **If ein Linien- oder Kaikauf ein Eingriff ist**: Sein Preis zählt nicht zum Messwert; die Karte nennt ihn klein als „Einmalig gezahlt“ (Regel 14). Investitionen bekommen keine Prognose (Prognose, Detailed Design), der Vergleich lautet daher „ohne Prognose“, und die Test-Messung zählt sie nicht für die Trefferquote. Eine neue Linie ohne zugeteilte Schiffe zeigt meist Stufe 0; der Satz ergänzt „noch kein Schiff zugeteilt“.
 - **If mehr als `nachweis_fenster_max` Fenster gehalten würden**: Das älteste Fenster entfällt ganz, mit allen Einträgen. Die Test-Messung muss ihre Werte vorher übernommen haben (Abhängigkeit, Test-Messung).
 - **If die Regeldaten zwischen Zwischenstand und Rechnung geändert werden**: „nicht ermittelt“ mit Grund „Regeln geändert“ (Simulationskern Edge Cases).
-- **If der Zähler `wartezeit_kai_s` fehlt** (Nachzug nicht ausgeführt): `gew_wz_pm` = 0, der Erklärwert entfällt, Ranking und Satz arbeiten mit zwei Werten.
+- **If `gew_wz_pm` auf 0 gestellt ist**: Der Erklärwert Wartezeit entfällt, Ranking und Satz arbeiten mit zwei Werten (AC-21).
 - **If ein `schiff_kaufen` (ID 0) im Kontrollverlauf an der Kasse scheitert** (Investitionen und Netzstile AC-33), weil der weggelassene Eingriff die Kasse verändert hat: Die Flotte weicht ab, und Δbetrieb ist nicht 0. Der Betrieb zählt im Ergebnis, ist aber keine Ursache. Die Probe `c_teu` = `ergebnis` gilt dann nicht; erreicht kein Erklärwert das Mindestmaß, nennt der Satz nur das Was.
 - **If eine Summe in Wirtschaft gesättigt ist**: „nicht ermittelt“ mit Grund „Wert ungültig“ (`wert_gueltig`).
 
@@ -275,27 +275,27 @@ The wert_gueltig formula is defined as:
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Kontrollverläufe, Zwischenstand, Fensterende, Eingriffs-IDs, Status „nicht ermittelt“, `verwaltung`, `fenster_max_s`, `eingriffe_nachweis_max`, `kontroll_versuche_max` (Regeln 15 bis 19, 26) | Approved; nennt Nachweis |
-| Wirtschaft und Abrechnung | hart | kumulierte Erlöse, Betriebskosten und TEU in Haupt- und Kontrollverlauf (Regeln 11 und 13), `erloes_grund` | Approved; nennt Nachweis; seine Open Question „Welcher Wert misst das Ergebnis?“ beantwortet dieses GDD (Regel 3) |
+| Wirtschaft und Abrechnung | hart | kumulierte Erlöse, Betriebskosten und TEU in Haupt- und Kontrollverlauf (Regeln 11 und 13), `erloes_grund` | Approved; nennt Nachweis; seine Open Question „Welcher Wert misst das Ergebnis?“ ist als beantwortet markiert (Regel 3, Nachzug eingetragen 2026-11-21) |
 | Brennpunkte und Maßnahmen | hart | Kommando und ID je Maßnahme (Regel 1) | Approved; nennt Nachweis |
-| Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` | Approved; nennt Nachweis nicht als Abhängigen (Open Questions) |
+| Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` | Approved; nennt Nachweis (Nachzug eingetragen 2026-11-21) |
 | Spielstand | hart | `verwaltung` übersteht Neuladen und Import | Approved; nennt Nachweis |
 | Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | In Review; nennt Nachweis |
 | Fracht und Nachfrage | weich | wartende TEU auf den eigenen Linien | Approved; nennt Nachweis |
 | Liniennetz und Takt | weich | Umlauf, Bahn, Zustand Aufgelöst | Approved; nennt Nachweis |
 | Investitionen und Netzstile | weich | Investitionen mit ID, Preis | Designed; nennt Nachweis |
-| Schiffe und Reisen oder Engpass und Grundsätze | weich | `wartezeit_kai_s`; der Zähler fehlt im Zustand | Approved; Nachzug offen (Open Questions) |
+| Schiffe und Reisen | weich | `wartezeit_kai_s` (Regel 20, Formel `wartezeit_kai_s`) | Approved; Nachzug eingetragen 2026-11-21 |
 
 **Nachgelagert: von Nachweis hängen ab**
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Karte und Netzdarstellung (15) | hart | Linie mit Kerbe, Strichelung bis zum Nachweis, Lesesicht | Designed |
-| Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | nicht entworfen |
+| Zeitraffer, Rückkehr, Logbuch (16) | hart | Liste je Fenster, Zustand „Nachweis wird gerechnet“ | Approved; nennt Nachweis |
 | Test-Messung (20) | hart | `sp`, `se`, `abstand`, Vergleich je Eingriff; übernimmt die Werte, bevor ein Fenster nach `nachweis_fenster_max` entfällt | Approved |
 | Chronik (22, Alpha) | weich | gehaltene Nachweise | nicht entworfen |
 | Einstieg (19) | weich | Zustand „Einstieg offen“ hält die Folge an; Teil 2 wartet auf Gesehen | Designed |
 
-**Nachzüge:** Systemindex Zeile 11 in Phase 5 dieser Session. Weltdaten (Nachweis als Abhängigen), Wirtschaft und Abrechnung (Open Question erledigt) und der Zähler `wartezeit_kai_s` stehen unter Open Questions, weil sie Approved-GDDs ändern.
+**Nachzüge:** Systemindex Zeile 11 in Phase 5 dieser Session. Weltdaten (Nachweis als Abhängigen) und Wirtschaft und Abrechnung (Open Question erledigt) sind am 2026-11-21 nachgezogen. Den Zähler `wartezeit_kai_s` führt seit dem Nachzug vom 2026-11-21 Schiffe und Reisen (Regel 20).
 
 ## Tuning Knobs
 
@@ -309,13 +309,12 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 | `stufe_mittel_pm` | 80 | 50 bis 150 | „mittel“ selten | „mittel“ inflationär | gemeinsam mit Prognose, Prognose führt |
 | `stufe_gross_pm` | 200 | 120 bis 400 | „groß“ selten | „groß“ inflationär | gemeinsam mit Prognose, Prognose führt |
 | `ursache_min_pm` | 200 | 100 bis 500 | Satz nennt oft keine Ursache | Satz nennt schwache Ursachen | Nachweis |
-| `gew_wz_pm` | 1000; 0, solange der Zähler fehlt | 0 bis 2000 | Wartezeit dominiert den Satz | Wartezeit nie genannt | Nachweis |
+| `gew_wz_pm` | 1000 | 0 bis 2000 | Wartezeit dominiert den Satz | Wartezeit nie genannt | Nachweis |
 | `gew_wt_pm` | 500 | 0 bis 2000 | Wartende Fracht dominiert den Satz | Wartende Fracht nie genannt | Nachweis |
 
 **Zusammenhänge**
 
 - Die drei Stufen-Schwellen müssen streng aufsteigen. Eine Änderung gilt für Prognose und Nachweis zugleich, sonst stimmt der Vergleich nicht.
-- `gew_wz_pm` ist wirkungslos, solange der Zähler `wartezeit_kai_s` fehlt.
 - `nachweis_fenster_max` muss so groß sein, dass die Test-Messung jedes Fenster übernommen hat, bevor es entfällt.
 - `fenster_min_s` muss unter `fenster_max_s` (172 800) liegen.
 
@@ -536,20 +535,20 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 2, 5, 7, 12, Formulas, Edge Cases | `design/gdd/simulationskern.md` Regeln 15 bis 19, 26, Tuning Knobs, AC-17, AC-29, AC-35 bis AC-39, AC-63, AC-70, AC-72 | Kontrollverlauf, Zwischenstand, Fenster, Rest, „nicht ermittelt“, `verwaltung`, Grenzen | vorhanden (Approved); Nachzug ausgeführt 2026-11-14: `fenster_min_s` = 21 600 |
-| Regeln 3, 4, Formulas `wert_kumuliert`, `wert_gueltig` | `design/gdd/wirtschaft-und-abrechnung.md` Regeln 11 und 13, Open Questions | kumulierte Erlöse, Betrieb, TEU, `erloes_grund`, `skala_geld`, Sättigung | vorhanden (Approved); Nachzug offen: Open Question „Welcher Wert …“ als beantwortet markieren |
-| Regeln 1, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1 und 4, Edge Cases, AC-7, AC-9 | Kommando und ID je Maßnahme, Strich bleibt bis zum Nachweis, Rücknahme | vorhanden (Approved); `linie_kaufen` in AC-7 und AC-9 nachgezogen; Nachzug offen: Grundsatz-Strichelung |
-| Formulas `basis` | `design/gdd/weltdaten.md` | `betriebskosten_tag` je Klasse, `bk_min` | vorhanden (Approved); Nachzug offen: Nachweis als Abhängigen nennen |
+| Regeln 3, 4, Formulas `wert_kumuliert`, `wert_gueltig` | `design/gdd/wirtschaft-und-abrechnung.md` Regeln 11 und 13, Open Questions | kumulierte Erlöse, Betrieb, TEU, `erloes_grund`, `skala_geld`, Sättigung | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Open Question „Welcher Wert …“ als beantwortet markiert) |
+| Regeln 1, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 1 und 4, Edge Cases, AC-7, AC-9 | Kommando und ID je Maßnahme, Strich bleibt bis zum Nachweis, Rücknahme | vorhanden (Approved); `linie_kaufen` in AC-7 und AC-9 nachgezogen; Nachzug eingetragen 2026-11-21 (Grundsatz-Strichelung: Bogen der Prognose steht seit dem Nachzug Karte und Netzdarstellung vom 2026-11-16 in Visual/Audio) |
+| Formulas `basis` | `design/gdd/weltdaten.md` | `betriebskosten_tag` je Klasse, `bk_min` | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Nachweis in Dependencies) |
 | Regel 6, Edge Cases | `design/gdd/spielstand.md` | `verwaltung` übersteht Neuladen und Import | vorhanden (Approved); nennt Nachweis |
 | Formulas `erklaerwert_rang` | `design/gdd/fracht-und-nachfrage.md` | wartende TEU auf eigenen Linien | vorhanden (Approved); nennt Nachweis |
-| Regel 13, Edge Cases | `design/gdd/liniennetz-und-takt.md` | Umlauf, Bahn, Zustand Aufgelöst, Erschließung | vorhanden (Approved); Nachzug offen: Edge Case Erschließung tritt nicht ein |
-| Formulas `erklaerwert_rang` | `design/gdd/schiffe-und-reisen.md`, `design/gdd/engpass-und-grundsaetze.md` | `wartezeit_kai_s` | vorhanden (Approved); Nachzug offen: Zähler fehlt |
+| Regel 13, Edge Cases | `design/gdd/liniennetz-und-takt.md` | Umlauf, Bahn, Zustand Aufgelöst, Erschließung | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Edge Case Erschließung: tritt nicht ein) |
+| Formulas `erklaerwert_rang` | `design/gdd/schiffe-und-reisen.md` Regel 20, Formel `wartezeit_kai_s` | `wartezeit_kai_s` | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
 | Regeln 6, 8, 10, 13, Formulas `stufe`, `vergleich`, Visual/Audio, UI | `design/gdd/prognose.md` Regeln 7, 12, Formulas, Tuning Knobs, Visual/Audio | Ablage je Eingriffs-ID mit Abschluss, Schwellen, Stufenwörter, Strichelung, Strich-Punkt, Bogen | In Review; abgestimmt über Notizen vom 2026-11-14 |
 | Regeln 1, 6, 14, Edge Cases | `design/gdd/investitionen-und-netzstile.md` Regeln 7 bis 9 | IDs für `linie_kaufen`, `kai_kaufen`, `linie_aufloesen`; ID 0 für `schiff_kaufen`, `region_erschliessen`; Preis | Designed; abgestimmt über Notizen vom 2026-11-14 |
 | Overview, Player Fantasy | `design/gdd/game-concept.md` Säulen 3 und 4 | Jeder Eingriff zeigt sich, kurzer Besuch | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Nachweis „schwarz auf weiß“, V-Kerbe, Messing nur gestrichelt, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeile 11 | Abhängigkeiten und Status dieses Systems | Phase 5 dieser Session |
 | Dependencies, Visual/Audio | Karte und Netzdarstellung (15) | Nachweislinie, Kerbe, Lesesicht | Designed |
-| UI Requirements | Zeitraffer, Rückkehr, Logbuch (16) | Liste je Fenster, „Nachweis wird gerechnet“ | offen (nicht entworfen) |
+| UI Requirements | Zeitraffer, Rückkehr, Logbuch (16) | Liste je Fenster, „Nachweis wird gerechnet“ | vorhanden (`design/gdd/zeitraffer-rueckkehr-logbuch.md`, Approved) |
 | Dependencies, Edge Cases | Test-Messung (20) | `sp`, `se`, `abstand`, Trefferquote | Approved |
 | Dependencies | Chronik (22) | gehaltene Nachweise | offen (Alpha) |
 
@@ -560,17 +559,16 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 **Testvoraussetzungen**
 
 - **Netz NW-1** in `tests/fixtures/nachweis/`: Besitzer 1 ist der Spieler, Besitzer 2 die KI-Reederei. Der Spieler hat die Linie A = [1, 2] mit Umlauf 43 200 s (12 h) und die Linie B = [2, 3]. Schiffsklasse K (Küstenfrachter) hat `betriebskosten_tag` 800 000, Klasse H einen höheren Wert; damit ist `bk_min` = 800 000. Eine Region R ist für Besitzer 1 noch nicht erschlossen.
-- **Regeldaten:** `skala_geld` 100, `stufe_klein_pm` 20, `stufe_mittel_pm` 80, `stufe_gross_pm` 200, `fenster_min_s` 21 600, `fenster_max_s` 172 800, `nachweis_fenster_max` 21, `ursache_min_pm` 200, `gew_wz_pm` 1000 (bei fehlendem Zähler 0), `gew_wt_pm` 500, `eingriffe_nachweis_max` 3, `kontroll_versuche_max` 3, `perioden_max` 14, `erloes_grund` 2 000, `deckel` 9 · 10^15. Benannte Werte liest jeder Test aus der Datendatei und nicht aus einem Literal. Ausnahme sind die Grenzwerttests, bei denen die genaue Zahl der Prüfpunkt ist.
+- **Regeldaten:** `skala_geld` 100, `stufe_klein_pm` 20, `stufe_mittel_pm` 80, `stufe_gross_pm` 200, `fenster_min_s` 21 600, `fenster_max_s` 172 800, `nachweis_fenster_max` 21, `ursache_min_pm` 200, `gew_wz_pm` 1000, `gew_wt_pm` 500, `eingriffe_nachweis_max` 3, `kontroll_versuche_max` 3, `perioden_max` 14, `erloes_grund` 2 000, `deckel` 9 · 10^15. Benannte Werte liest jeder Test aus der Datendatei und nicht aus einem Literal. Ausnahme sind die Grenzwerttests, bei denen die genaue Zahl der Prüfpunkt ist.
 - **Prognose-Messpunkte:** 3 600, 14 400, 43 200, 86 400 und 172 800 s (Prognose Regel 6).
 - **Doubles für Logic-ACs:**
   - `Kern-Double`: liefert je Fenster `t_z`, `t_ende`, die Verläufe Haupt, Kontrolle_i und OhneAlle, je Verlauf entweder fertig oder „nicht ermittelt“ mit Grund, das Eingriffs-Log mit IDs und Besitzer sowie die Ereignisse Fensterende, Öffnen und Besuchsende.
   - `WA-Double`: liefert je Verlauf und Spielsekunde `S_v`, die gehaltenen Zeilen `Z_v,p` und `L_v(t)` für erloes, teu und betrieb. Jeder Summand ist einzeln auf 2^63−1 stellbar.
   - `FN-Double`: liefert `bestand_wartend` je Verlauf am Fensterende.
-  - `SR-Double`: liefert `n_c` je Klasse im Hauptverlauf am Fensterende und, **bedingt**, den Zähler `wartezeit_kai_s`.
+  - `SR-Double`: liefert `n_c` je Klasse im Hauptverlauf am Fensterende und den Zähler `wartezeit_kai_s` (Schiffe und Reisen Regel 20).
   - `LT-Double`: liefert Umlauf, Bahn und den Zustand Aufgelöst je Linie.
   - `PG-Double` (Prognose-Ablage): liefert je Eingriffs-ID `delta` und `erl(Basis)` je erreichtem Messpunkt. Ein Eintrag lässt sich entfernen.
 - **Bezeichner:** BE ist `betriebsergebnis`. Ein Eingriff wird als E1, E2 … in Log-Reihenfolge geschrieben. „Lesesicht“ ist die Schnittstelle des Nachweises an Karte, Logbuch und Test-Messung.
-- **Bedingt:** ACs mit dem Zusatz **(bedingt: `wartezeit_kai_s`)** gelten erst, wenn der Zähler im Zustand nachgezogen ist (Open Questions). Bis dahin läuft jeweils die Variante mit `gew_wz_pm` = 0.
 - **Vorläufig:** ACs mit dem Zusatz **(vorläufig: UX-Spezifikation)** prüfen Texte und Anordnung. Die Texte stehen in den UI Requirements; Karte und Netzdarstellung (15) sowie Zeitraffer, Rückkehr, Logbuch (16) sind noch nicht entworfen. Die Kriterien prüfen deshalb nur die Bausteine, die dieses GDD wörtlich nennt, und gelten vorläufig, bis die Spezifikation aus `/ux-design` vorliegt.
 - **Testorte:** Logic in `tests/unit/nachweis/`, Integration in `tests/integration/nachweis/`. Es gibt keine `@playwright/test`-Suite. Web-Prüfungen laufen im Web-Build hochkant 390 × 844 über das Plugin `playwright@claude-plugins-official`, nicht über den eingebauten Browser. Screenshots liegen in `production/qa/evidence/`. Die UI-ACs brauchen vorbereitete Spielstände je Zustand, die per Import (Spielstand) geladen werden.
 
@@ -581,15 +579,15 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 - **AC-1** (Logic) **GIVEN** ein Spieler mit einem K in der ersten Periode, `S` = 0, keine gehaltenen Zeilen, laufende Erlöse 1 575 000, **WHEN** `wert_kumuliert` bei t = 28 800 s gelesen wird, **THEN** ist `betrieb` = rund_div(28 800 · 800 000, 86 400) = 266 667 und BE = 1 308 333 (13 083,33 Geld).
 - **AC-2** (Logic) **GIVEN** für erloes `S` = 500 000, zwei gehaltene Zeilen 300 000 und 200 000 und laufend 1 575 000, **WHEN** `wert_kumuliert(erloes, t)` gelesen wird, **THEN** ist der Wert 2 575 000. **GIVEN** 14 gehaltene Zeilen (`perioden_max`), **THEN** gehen alle 14 ein. Eine 15. Zeile liefert das `WA-Double` nicht, und der Nachweis fordert sie nicht an.
 - **AC-3** (Logic) **GIVEN** das Hauptbuch enthält zusätzlich einen Kauf über 7 200 000 (`kaufpreis` K), Kreditaufnahme, Zinsen und Tilgung, **WHEN** BE gelesen wird, **THEN** ist BE gleich dem Wert ohne diese Zeilen.
-- **AC-4** (Logic; für `wartezeit_kai_s` bedingt) **GIVEN** Besitzer 2 hat im selben Fenster Erlöse von 900 000 und eigene Schiffe in „Wartet auf Kai“, **WHEN** die Messwerte BE, `teu_abgeliefert`, `betriebskosten` und `fracht_wartend_teu` gelesen werden, **THEN** enthalten sie nur Werte von Besitzer 1, und eine Änderung der Werte von Besitzer 2 ändert keinen von ihnen. **(bedingt: `wartezeit_kai_s`)** Dasselbe gilt für `wartezeit_kai_s`: Wartende Schiffe von Besitzer 2 zählen nicht.
+- **AC-4** (Logic) **GIVEN** Besitzer 2 hat im selben Fenster Erlöse von 900 000 und eigene Schiffe in „Wartet auf Kai“, **WHEN** die Messwerte BE, `teu_abgeliefert`, `betriebskosten` und `fracht_wartend_teu` gelesen werden, **THEN** enthalten sie nur Werte von Besitzer 1, und eine Änderung der Werte von Besitzer 2 ändert keinen von ihnen. Dasselbe gilt für `wartezeit_kai_s`: Wartende Schiffe von Besitzer 2 zählen nicht.
 - **AC-5** (Logic) **GIVEN** dieselbe Sekunde t, **WHEN** `wert_kumuliert` zweimal hintereinander gelesen wird, **THEN** sind beide Werte gleich. Auch mitten in einer Periode liegt der Wert ohne Rundungsrest vor.
 
 **Formel `fenster_delta` und Ergebnis je Messwert (Regel 5)**
 
 - **AC-6** (Logic) **GIVEN** Fenster 28 800 s, Eingriff E1 `takt_setzen(A, 24 h → 12 h)` in NW-1, drei K in beiden Verläufen, im Fenster Haupt: Erlöse 2 205 000, TEU 420, Betrieb 800 000, wartend am Ende 10; Kontrolle: Erlöse 1 575 000, TEU 300, Betrieb 800 000, wartend 6, **WHEN** die Ergebnisse rechnen, **THEN** ist `ergebnis_BE` = 1 405 000 − 775 000 = 630 000 (6 300,00 Geld), Δteu = +120, Δbetrieb = 0 und Δw = +4.
-- **AC-7** (Logic, bedingt: `wartezeit_kai_s`) **GIVEN** AC-6 mit Wartezeit Haupt 14 400 s und Kontrolle 7 200 s, **WHEN** gerechnet wird, **THEN** ist Δws = +7 200.
+- **AC-7** (Logic) **GIVEN** AC-6 mit Wartezeit Haupt 14 400 s und Kontrolle 7 200 s, **WHEN** gerechnet wird, **THEN** ist Δws = +7 200.
 - **AC-8** (Logic) **GIVEN** `fracht_wartend_teu` am Zwischenstand 50 und am Fensterende 10 (Haupt) beziehungsweise 6 (Kontrolle), **WHEN** `fenster_delta` rechnet, **THEN** ist es 10 beziehungsweise 6 und Δw = +4; der Wert am Zwischenstand geht nicht ein.
-- **AC-9** (Logic; für `wartezeit_kai_s` bedingt) **GIVEN** für TEU Haupt 420, Kontrolle_1 300, Kontrolle_2 400 und OhneAlle 290 im Fenster, **WHEN** Ergebnisse und Rest je Messwert rechnen, **THEN** sind sie +120, +20 und `rest_teu` = (420 − 290) − 140 = −10. Ergebnis und Rest werden auch für BE, `betriebskosten` und `fracht_wartend_teu` gerechnet, nicht nur für TEU. **(bedingt: `wartezeit_kai_s`)** Dasselbe gilt für `wartezeit_kai_s`.
+- **AC-9** (Logic) **GIVEN** für TEU Haupt 420, Kontrolle_1 300, Kontrolle_2 400 und OhneAlle 290 im Fenster, **WHEN** Ergebnisse und Rest je Messwert rechnen, **THEN** sind sie +120, +20 und `rest_teu` = (420 − 290) − 140 = −10. Ergebnis und Rest werden auch für BE, `betriebskosten` und `fracht_wartend_teu` gerechnet, nicht nur für TEU. Dasselbe gilt für `wartezeit_kai_s`.
 - **AC-10** (Logic) **GIVEN** in allen Verläufen eines Fensters ist der Wert am Zwischenstand gleich, einmal 0 und einmal 7 000 000, **WHEN** gerechnet wird, **THEN** ist `ergebnis_v` in beiden Fällen gleich.
 
 **Formel `basis`**
@@ -647,7 +645,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 **Formel `erklaerwert_rang` (Regel 9)**
 
 - **AC-19** (Logic) **GIVEN** die Werte aus AC-6 und drei K im Hauptverlauf am Fensterende, **WHEN** `erklaerwert_rang` rechnet, **THEN** ist m = rund_div(3 780 000, 720) = 5 250, bk = 800 000, c_teu = +630 000, c_wt = −10 500 und `ursache` = 1 (teu). Probe: c_teu = `ergebnis` = 630 000.
-- **AC-20** (Logic, bedingt: `wartezeit_kai_s`) **GIVEN** AC-19 (`basis` 1 575 000, Ebene 3) mit Δws = +7 200 und `gew_wz_pm` = 1000, **WHEN** gerechnet wird, **THEN** ist c_wz = −66 667 und `ursache` bleibt 1. **GIVEN** Δws = −14 400, `ergebnis` = +200 000, `basis` = 1 000 000 (Ebene 2), Δteu = +2 bei m = 5 000 (c_teu = +10 000) und Δbetrieb = 0, **THEN** ist c_wz = +133 333 und `ursache` = 2.
+- **AC-20** (Logic) **GIVEN** AC-19 (`basis` 1 575 000, Ebene 3) mit Δws = +7 200 und `gew_wz_pm` = 1000, **WHEN** gerechnet wird, **THEN** ist c_wz = −66 667 und `ursache` bleibt 1. **GIVEN** Δws = −14 400, `ergebnis` = +200 000, `basis` = 1 000 000 (Ebene 2), Δteu = +2 bei m = 5 000 (c_teu = +10 000) und Δbetrieb = 0, **THEN** ist c_wz = +133 333 und `ursache` = 2.
 - **AC-21** (Logic) **GIVEN** `gew_wz_pm` = 0 und dieselben Werte wie AC-20, **WHEN** gerechnet wird, **THEN** ist c_wz = 0, und die Rangfolge arbeitet mit zwei Werten.
 - **AC-22** (Logic) **GIVEN** `ergebnis` = +300 000, `basis` = 500 000 (Ebene 3), erl_H + erl_X = 1 050 000 bei 200 TEU (m = 5 250), Δteu = +19, Δw = −40 und Δbetrieb = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = +99 750, c_wt = +105 000 und `ursache` = 3 (wartend).
 - **AC-23** (Logic, Grenze `ursache_min_pm`) **GIVEN** `ergebnis` = +100 000, `basis` = 1 000 000 (Ebene 2), erl_H + erl_X = 1 000 000 bei 200 TEU (m = 5 000), Δteu = +4 und alle anderen Δ = 0, **WHEN** gerechnet wird, **THEN** ist c_teu = 20 000 und `ursache` = 1 (20 000 000 ≥ 20 000 000). **GIVEN** dieselben Werte mit `ursache_min_pm` = 201, **THEN** ist `ursache` = 0 (20 000 000 < 20 100 000).
@@ -726,11 +724,11 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 **Nachzüge in freigegebenen GDDs** (je eigene Freigabe des Nutzers)
 
 1. ~~**Simulationskern:** `fenster_min_s` auf 21 600 s setzen.~~ Erledigt 2026-11-14 mit Freigabe des Nutzers (Kern Tuning Knobs und Open Questions, Registry).
-2. **Wirtschaft und Abrechnung:** Open Question „Welcher Wert misst das Ergebnis?“ als beantwortet markieren (Regel 3 dieses GDD).
-3. **Weltdaten:** Nachweis als Abhängigen nennen (`betriebskosten_tag` für `basis_boden`).
-4. **Zähler `wartezeit_kai_s`:** fehlt im Zustand. Zu entscheiden, ob Schiffe und Reisen oder Engpass und Grundsätze ihn führt. Bis dahin gilt `gew_wz_pm` = 0, und der Erklärwert entfällt.
-5. **Liniennetz und Takt:** Der Edge Case zur Erschließung ohne spätere Linie tritt nicht ein, weil `region_erschliessen` die ID 0 trägt (Regel 16).
-6. **Brennpunkte und Maßnahmen:** AC-7 und AC-9 nennen inzwischen `linie_kaufen` (erledigt). Offen: Die vorläufige Grundsatz-Strichelung auf den Katalog-Linien ist durch den Bogen der Prognose ersetzt.
+2. ~~**Wirtschaft und Abrechnung:** Open Question „Welcher Wert misst das Ergebnis?“ als beantwortet markieren (Regel 3 dieses GDD).~~ Erledigt 2026-11-21.
+3. ~~**Weltdaten:** Nachweis als Abhängigen nennen (`betriebskosten_tag` für `basis_boden`).~~ Erledigt 2026-11-21.
+4. ~~**Zähler `wartezeit_kai_s`:** fehlt im Zustand. Zu entscheiden, ob Schiffe und Reisen oder Engpass und Grundsätze ihn führt.~~ Erledigt 2026-11-21 mit Freigabe des Nutzers: Schiffe und Reisen führt ihn (Regel 20, AC-63).
+5. ~~**Liniennetz und Takt:** Der Edge Case zur Erschließung ohne spätere Linie tritt nicht ein, weil `region_erschliessen` die ID 0 trägt (Regel 16).~~ Erledigt 2026-11-21 mit Freigabe des Nutzers (Liniennetz und Takt, Edge Cases).
+6. ~~**Brennpunkte und Maßnahmen:** AC-7 und AC-9 nennen inzwischen `linie_kaufen`; die vorläufige Grundsatz-Strichelung auf den Katalog-Linien ist durch den Bogen der Prognose ersetzt.~~ Erledigt: Der Bogen steht seit dem 2026-11-16 in Visual/Audio von Brennpunkte und Maßnahmen.
 
 **Abstimmung mit GDDs in Arbeit**
 
@@ -747,7 +745,7 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 
 12. **Art Bible ergänzen:** gestrichelter Rand in Knochen-Zwei für die Rest-Karte (Strichelung im UI ohne Messing heißt „zusammen“); Kerbe in der Bahnmitte; eine Kerbe je Nachweis mit 16 dp Abstand; Bogen mit Kerbe beim Grundsatz. Besitzer: `art-director`.
 13. **Neue Maßnahme auf einer Linie mit stehender Kerbe:** Die neue Prognose ersetzt die Nachweislinie ohne Übergang (Visual/Audio). Zu bestätigen mit Brennpunkte und Maßnahmen.
-14. **Nachweis und Engpass-Marken in der Rückkehr-Ansicht:** unabhängig, der Nachweis verzögert keine Marke (Vorschlag). Festzulegen in Zeitraffer, Rückkehr, Logbuch (16).
+14. ~~**Nachweis und Engpass-Marken in der Rückkehr-Ansicht:** unabhängig, der Nachweis verzögert keine Marke (Vorschlag).~~ Beantwortet 2026-11-21 durch Zeitraffer, Rückkehr, Logbuch: Die Marken sind unabhängig, das Halbblatt erscheint nach der Folge.
 
 **Daten**
 

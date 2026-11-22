@@ -636,6 +636,7 @@ formulas:
     source: design/gdd/zeitraffer-rueckkehr-logbuch.md
     referenced_by:
       - design/gdd/zeitraffer-rueckkehr-logbuch.md
+      - design/gdd/simulationskern.md
     variables:
       - abw_s
       - lauf_min_s
@@ -644,8 +645,24 @@ formulas:
       - lauf_voll_s
     output_range: [2000, 5000]
     expression: "lauf_min_ms + rund_div((lauf_max_ms - lauf_min_ms) * min(abw_s, lauf_voll_s), lauf_voll_s), nur wenn abw_s >= lauf_min_s"
-    notes: "Wanduhr-Dauer des Zeitraffer-Laufs (F1). zeitraffer_us des Simulationskerns = lauf_ms * 1000 (F6; Nachzug Kern offen, danach simulationskern.md in referenced_by; ersetzt Platzhalter 20 000 000). Startwerte 1800 s, 2000 ms, 5000 ms, 43200 s."
+    notes: "Wanduhr-Dauer des Zeitraffer-Laufs (F1). zeitraffer_us des Simulationskerns = lauf_ms * 1000 (F6; im Kern nachgezogen 2026-11-21, Variable und Tuning Knob zeitraffer_us; ersetzt Platzhalter 20 000 000). Startwerte 1800 s, 2000 ms, 5000 ms, 43200 s."
     added: 2026-11-18
+    revised: 2026-11-21
+
+  - name: wartezeit_kai_s
+    status: active
+    source: design/gdd/schiffe-und-reisen.md
+    referenced_by:
+      - design/gdd/schiffe-und-reisen.md
+      - design/gdd/nachweis.md
+    variables:
+      - wz_summe
+      - wz_n
+      - wz_t
+    output_range: [0, 9223372036854775807]
+    expression: "wz_summe_b + wz_n_b * (t - wz_t_b)"
+    notes: "Schiffssekunden eigener Schiffe in Wartet auf Kai je Besitzer (Schiffe und Reisen Regel 20); im Abschnitt schiffe und in der Prüfsumme; Nachweis liest ihn für erklaerwert_rang."
+    added: 2026-11-21
     revised: ""
 
   - name: leiste_gesamt
@@ -1160,9 +1177,9 @@ constants:
     referenced_by:
       - design/gdd/nachweis.md
     value: 1000
-    unit: Promille, 0 solange der Zähler wartezeit_kai_s fehlt (0 bis 2000)
+    unit: Promille (0 bis 2000)
     added: 2026-11-14
-    revised: ""
+    revised: 2026-11-21
   - name: gew_wt_pm
     status: active
     source: design/gdd/nachweis.md

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
+> **Last Updated**: 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -249,7 +249,7 @@ Keine eigene Formel, nur Festlegungen:
 **Bestätigen**
 
 - **If sich der Zustand zwischen Prognose und Bestätigen ändert**: Jede Maßnahme trägt einen absoluten Zielwert (Soll-Schiffszahl, Stufe, Wahl), nie „+1“. Das besitzende System prüft ihn neu; ist er inzwischen erreicht, kommt `soll_unveraendert`, `takt_unveraendert` oder `wahl_unveraendert`, und das Sheet liest den Katalog neu.
-- **If der Kern nicht in Live ist** (Nachholen, Pausiert, Zeitraffer läuft): Spielerkommandos werden nicht angenommen (Kern Regel 13). Liste und Sheets sind lesbar, der Knopf „Maßnahme bestätigen“ ist gesperrt und nennt den Grund („Netz holt auf“). Ob schon während des Zeitraffers geplant werden darf, entscheidet dessen GDD.
+- **If der Kern nicht in Live ist** (Nachholen, Pausiert, Zeitraffer läuft): Spielerkommandos werden nicht angenommen (Kern Regel 13). Liste und Sheets sind lesbar, der Knopf „Maßnahme bestätigen“ ist gesperrt und nennt den Grund („Netz holt auf“). Während des Zeitraffers gibt es keine Eingabe, auch kein Planen (Zeitraffer, Rückkehr, Logbuch, Regel 8).
 - **If der Spieler erneut tippt, während das Journal noch sichert**: Der Knopf ist ab dem ersten Tipp gesperrt. Kommt doch ein zweites Kommando an, lehnt der Kern es mit `wartet_auf_sicherung` ab (Kern Regel 11).
 - **If das Sichern scheitert** (`nicht_gesichert`): Die Maßnahme wirkt nicht und bekommt keine ID. Das Sheet bleibt mit derselben Wahl offen und zeigt den Grund.
 - **If der Spieler eine Maßnahme zurücknimmt** (etwa den Takt wieder auf die alte Stufe setzt): Das ist eine neue Maßnahme mit neuer ID, kein Löschen. Beide bekommen ihren Nachweis; zusammen ergeben sie etwa null.
@@ -287,6 +287,7 @@ Keine eigene Formel, nur Festlegungen:
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
 | KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Designed (`design/gdd/ki-reederei.md`) |
 | Einstieg | hart für Teil 2 | Liste, „bearbeitet“, annehmbare Maßnahme; erster Brennpunkt mit Prognose im Onboarding | Designed |
+| Zeitraffer, Rückkehr, Logbuch | weich | Sperre der Planung im Lauf (dessen Regel 8); die Zahl der Brennpunkte liest die Entscheidungs-Oberfläche | Approved (Nachzug 2026-11-21) |
 
 **Antworten auf offene Fragen anderer GDDs** (Entscheidungen des Nutzers, 2026-11-13)
 
@@ -478,7 +479,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | Designed |
 | Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | vorhanden (Designed) |
 | Regel 2 | KI-Reederei | KI-Kommandos sind keine Maßnahmen; die KI nutzt die Lesesicht nicht | vorhanden (Designed) |
-| Edge Cases, AC-26 | Zeitraffer | Planen während des Zeitraffers | offen |
+| Edge Cases, AC-26 | `design/gdd/zeitraffer-rueckkehr-logbuch.md` Regel 8 | Planen während des Zeitraffers: nein | vorhanden (Approved) |
 
 ## Acceptance Criteria
 
@@ -646,7 +647,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Art Bible ergänzen: (1) Linie aus dem Takt im Abschnitt „Brennpunkt mit Prognose“ und genaue Zuordnung der Kartenbelege; (2) Abdeckung 70 % nur über den Netz-Ebenen, weicher Rand 16 dp (entschieden); (3) Ort der Prognose für `grundsatz_setzen` (beantwortet: offener Bogen um den Hafen, Prognose und Karte); (4) bestätigte Strichelung bleibt bis zum Nachweis (entschieden); (5) Form für die Richtung einer Prognose (beantwortet: Strichelung bei Plus, Strich-Punkt bei Minus, Prognose); (6) Umriss-Rumpf nur für „außerhalb des Takts“; (7) Abschnitt 7 UI/HUD | `art-director`, Nutzer | Vor Karte und Netzdarstellung |
 | Bestätigen Prognose und Nachweis, dass die Strichelung bis zum Nachweis stehen bleibt und dass die Prognose höchstens 3 Stufen hat? | Prognose, Nachweis | Beantwortet 2026-11-21: ja; Prognose Regeln 7 und 14, Nachweis Regel 13 |
 | Passen `massnahmen_je_brennpunkt` (3) Forks in das Prognose-Budget von unter 100 ms auf dem günstigen Gerät? | Prognose, Spike | Prüfpunkt A |
-| Darf während des Zeitraffers schon geplant werden (wählen ohne Bestätigen)? | Zeitraffer | Beim GDD Zeitraffer |
+| Darf während des Zeitraffers schon geplant werden (wählen ohne Bestätigen)? | Zeitraffer | Beantwortet 2026-11-21: nein, im Lauf gibt es keine Eingabe (Zeitraffer, Rückkehr, Logbuch, Regel 8) |
 | „Größere Klasse“ am Umstieg-Engpass hat kein Kommando; gibt es einen Klassenwechsel als Investition? | Investitionen und Netzstile | Beantwortet: kein Umrüsten; „Größere Klasse“ ist der Kauf eines Hochseefrachters mit `schiff_kaufen` (Investitionen und Netzstile Regel 14) |
 | Stimmen `frachtberg_pm` 1500 und `leer_schwelle_pm` 250 im Spiel: meldet sich der Frachtberg rechtzeitig, flattert die leere Linie nicht? | Spieltest | Prüfpunkt A |
 | Ein neutraler Bedienton je angenommenem Spielerbefehl, systemweit einheitlich? | `audio-director` | Bei Audio |

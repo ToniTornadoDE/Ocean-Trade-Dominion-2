@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b)
+> **Last Updated**: 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
 > **Last Verified**: 2026-11-18
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Implements Pillar**: Säule 1 (Das Netz lebt); Säule 3 (Jeder Eingriff zeigt sich); Säule 4 (Kurzer Besuch, volle Wirkung)
@@ -35,7 +35,7 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 **Lauf**
 
 3. Das System meldet sich am Ereignisstrom als Abnehmer an und ruft die Karte in die Darstellung Lauf. Der Lauf dauert `lauf_ms` Wanduhrzeit (Formulas, höchstens 5 000 ms). Die gezeigte Zeit `t_lauf` wächst gleichmäßig vom geladenen Stand bis zur Zielzeit; das System gibt sie je Bild an die Karte.
-4. **Rechengrenze** (Entscheidung des Nutzers, Nachzug Simulationskern): Solange ein Abnehmer angemeldet ist, rechnet der Kern höchstens bis `t_lauf` plus eine Scheibe. So zeigt der Snapshot, den die Karte liest, den Stand zur gezeigten Stunde. Prüfsumme und Logbuch-Zusammenfassungen ändern sich dadurch nicht, weil Scheiben nur zwischen Ereignissen enden (Simulationskern Regel 21, AC-31).
+4. **Rechengrenze** (Entscheidung des Nutzers; im Kern Simulationskern Regel 24): Solange ein Abnehmer angemeldet ist, rechnet der Kern höchstens bis `t_lauf` plus eine Scheibe. So zeigt der Snapshot, den die Karte liest, den Stand zur gezeigten Stunde. Prüfsumme und Logbuch-Zusammenfassungen ändern sich dadurch nicht, weil Scheiben nur zwischen Ereignissen enden (Simulationskern Regel 21, AC-31).
 5. **Läufer hält.** Liegt die letzte fertige Scheibe vor `t_lauf`, bleibt der Läufer dort stehen und die Lauf-Uhr ruht. Der Streifen unter dem Läufer ist getönt; nach `warte_hinweis_ms` erscheint „Netz holt auf …“. Sobald gerechnet ist, läuft der Läufer im Lauftempo weiter. Beim Referenzbudget tritt das erst ab rund 2,6 Tagen Abwesenheit auf (Formulas, F5).
 6. **Streifen.** Oben steht die Gesamtzeit, darunter die Zeitstriche (Formulas), Ankunftspunkte je Ankunft eines eigenen Schiffs, Ereignis-Klammern je während der Abwesenheit aktivem Ereignis (höchstens zwei Spuren, Ereignisse (klein)) und je Stichtag eine Stichtags-Marke (Strich 10 × 4 dp am linken Rand). Der Läufer trägt Wochentag und Uhrzeit von `t_lauf`. Jedes Zeichen erscheint, wenn der Läufer es erreicht; das System entnimmt es dabei dem Puffer. Außer Gesamtzeit und Läufer-Uhr steht im Streifen kein Text; Sätze wie „06:00 Abrechnung + 94 400“ stehen in der Rückkehr-Ansicht (beantwortet die Fragen von Wirtschaft und Abrechnung und Ereignisse (klein) Open Question 8).
 7. **Tippen beendet den Lauf sofort.** Die Karte meldet „Tipp im Lauf“; ein Tipp auf den Streifen wirkt ebenso. Das System meldet sich als Abnehmer ab (der Kern leert den Puffer, die Grenze aus Regel 4 entfällt), und der Streifen fährt hinaus. Ist der Kern noch nicht in Live, folgt der Zustand Aufholen: Der zuletzt gezeigte Stand steht gedämpft mit „Netz holt auf · {gerechnete Zeit} von {Zielzeit}“, danach das Schlussbild.
@@ -89,7 +89,7 @@ Ein neues „Öffnen“ bei offenem Logbuch schließt das Logbuch und startet de
 
 | System | Richtung | Was fließt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | liest und meldet | Öffnen, Zielzeit, Abnehmer an und ab, `t_lauf` als Rechengrenze (Nachzug), Ereignisstrom, Zusammenfassungen, Nachholfortschritt, Live | Simulationskern |
+| Simulationskern | liest und meldet | Öffnen, Zielzeit, Abnehmer an und ab, `t_lauf` als Rechengrenze (Simulationskern Regel 24), Ereignisstrom, Zusammenfassungen, Nachholfortschritt, Live | Simulationskern |
 | Karte und Netzdarstellung | ruft und erhält | Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge | Karte und Netzdarstellung |
 | Nachweis | liest | Fenster, Zustände, Ergebniskarten | Nachweis |
 | Wirtschaft und Abrechnung | liest | Stichtage im Ereignisstrom, Saldo je Periode, `kasse` von Besitzer 1 an der Besuchsgrenze (Regel 18a) | Wirtschaft und Abrechnung |
@@ -199,7 +199,7 @@ The `zeitraffer_us` formula is defined as:
 |----------|------|-------|--------|-------------|
 | lauf_ms | int | wie F1 | calculated | |
 
-**Output Range:** 2 000 000 bis 5 000 000; 0 bedeutet Überspringen (Simulationskern). Der Platzhalter 20 000 000 im Simulationskern entfällt (Nachzug). Wegen der Rechengrenze (Regel 4) hält der Puffer im Lauf nur Ereignisse bis `t_lauf` plus eine Scheibe; ein voller Puffer tritt im Lauf nicht auf.
+**Output Range:** 2 000 000 bis 5 000 000; 0 bedeutet Überspringen (Simulationskern). Der Platzhalter 20 000 000 im Simulationskern ist ersetzt (Nachzug 2026-11-21). Wegen der Rechengrenze (Regel 4) hält der Puffer im Lauf nur Ereignisse bis `t_lauf` plus eine Scheibe; ein voller Puffer tritt im Lauf nicht auf.
 **Example:** 6 h Abwesenheit: 3 500 000 µs.
 
 **F7 · Logbuch-Haltung**
@@ -266,7 +266,7 @@ The `zeile_halten` rule is defined as:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Öffnen, Zielzeit, Abnehmer an und ab, Rechengrenze `t_lauf` (Nachzug zu Regel 24), Ereignisstrom, Zusammenfassungen, Nachholfortschritt, Live; `zeitraffer_us` (F6) | Approved, Nachzug offen |
+| Simulationskern | hart | Öffnen, Zielzeit, Abnehmer an und ab, Rechengrenze `t_lauf` (Simulationskern Regel 24), Ereignisstrom, Zusammenfassungen, Nachholfortschritt, Live; `zeitraffer_us` (F6) | Approved; Nachzug eingetragen 2026-11-21 |
 | Karte und Netzdarstellung | hart | Lauf, `t_lauf`, Ende; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge; Halbblatt-Oberkante für den Auto-Versatz | Approved |
 | Nachweis | hart | Fenster je Besuch, Zustände, Ergebniskarte, Reihenfolge in der Liste | Approved |
 | Spielstand | hart | Schlüssel `logbuch` (Simulationskern Regel 26), Status „nicht gesichert“ | Approved |
@@ -279,7 +279,7 @@ The `zeile_halten` rule is defined as:
 
 **Abhängig von diesem System:** Chronik (22, Alpha, weich) liest das Logbuch. Einstieg (19, weich) wartet Lauf und Rückkehr-Ansicht ab, bevor ein Schritt beginnt. Test-Messung prüft die Screens dieses Systems (AC-23).
 
-**Gegenrichtung.** Simulationskern, Karte und Netzdarstellung, Nachweis, Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei und Spielstand nennen dieses System bereits. Brennpunkte und Maßnahmen sowie Test-Messung nennen es nur indirekt; bei deren nächstem Nachzug gehört es in ihre Dependencies. Die Entscheidungs-Oberfläche trägt es in ihrem eigenen GDD ein.
+**Gegenrichtung.** Simulationskern, Karte und Netzdarstellung, Nachweis, Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Spielstand und seit dem Nachzug vom 2026-11-21 auch Brennpunkte und Maßnahmen nennen dieses System bereits. Test-Messung nennt es nur indirekt; bei deren nächstem Nachzug gehört es in ihre Dependencies. Die Entscheidungs-Oberfläche trägt es in ihrem eigenen GDD ein.
 
 **Kreis mit der Entscheidungs-Oberfläche.** Beide Systeme rufen sich nur über benannte Rufe, wie Karte und Netzdarstellung mit der Entscheidungs-Oberfläche. Die Schnittstelle besitzt jeweils das System, das das Blatt zeigt.
 
@@ -383,13 +383,13 @@ The `zeile_halten` rule is defined as:
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 2, Edge Cases | `design/gdd/simulationskern.md` Regel 17, `besuch_pause_s` | Besuchsbeginn | vorhanden (Approved) |
-| Regeln 3 bis 7, F5, F6 | `design/gdd/simulationskern.md` Regeln 21, 22, 24, States and Transitions, Formulas (`zeitraffer_us`, `puffer_max`, `q_ns`), Zeile „Regeln 22 und 24, `zeitraffer_us`“ der offenen Punkte | Abnehmer, Überspringen, Puffer | vorhanden (Approved); **Nachzug offen**: Rechengrenze `t_lauf` (Regel 4); `zeitraffer_us` = `lauf_ms` · 1000 statt Platzhalter 20 000 000 (F6); „Eingriffe während des Zeitraffers“ beantwortet: nein (Regel 8) |
+| Regeln 3 bis 7, F5, F6 | `design/gdd/simulationskern.md` Regeln 21, 22, 24, States and Transitions, Formulas (`zeitraffer_us`, `puffer_max`, `q_ns`), Zeile „Regeln 22 und 24, `zeitraffer_us`“ der offenen Punkte | Abnehmer, Überspringen, Puffer | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Rechengrenze `t_lauf` in Regel 24 und AC-80; `zeitraffer_us` = `lauf_ms` · 1000 statt Platzhalter 20 000 000; „Eingriffe während des Zeitraffers“ beantwortet: nein) |
 | Regeln 3, 7, 10, 14, Edge Cases | `design/gdd/karte-und-netzdarstellung.md` Darstellung Lauf und Rückkehr-Einsetzen, Interactions, `streifen_b` | Lauf, Ende, „Tipp im Lauf“ | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
-| Regeln 11, 12, 16, 17, 19, Edge Cases | `design/gdd/nachweis.md` Regel 15, Zustände, Folge, Ergebniskarte, Reihenfolge in der Liste, AC-56, AC-66, AC-71, Open Question 14 | Liste je Fenster, „Nachweis wird gerechnet“ | vorhanden (Approved); **Nachzug offen**: Zeilen „nicht entworfen“ auf vorhanden; Open Question 14 beantwortet (Marken unabhängig, Halbblatt nach der Folge) |
-| Regeln 6, 17, UI Requirements | `design/gdd/wirtschaft-und-abrechnung.md` Visual/Audio („Karte“), Open Question zum Stichtag | Stichtag | vorhanden (Approved); **Nachzug offen**: Stichtag als Marke im Streifen, Satz in Rückkehr-Ansicht und Logbuch; Open Question beantwortet |
-| Regeln 6, 17, Edge Cases, UI Requirements | `design/gdd/ereignisse.md` Regeln 13 und 14, Edge Cases, UI Requirements, Open Question 8 | Klammer, Logbuch-Sätze | vorhanden (Approved); **Nachzug offen**: Open Question 8 beantwortet (zwei Spuren im 56-dp-Streifen); Quelle der Zeilen sind die Zusammenfassungen, die Lesesicht nur für „Beendet“ ohne `ereignis_ende` |
+| Regeln 11, 12, 16, 17, 19, Edge Cases | `design/gdd/nachweis.md` Regel 15, Zustände, Folge, Ergebniskarte, Reihenfolge in der Liste, AC-56, AC-66, AC-71, Open Question 14 | Liste je Fenster, „Nachweis wird gerechnet“ | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Zeilen „nicht entworfen“ auf vorhanden; Open Question 14 beantwortet: Marken unabhängig, Halbblatt nach der Folge) |
+| Regeln 6, 17, UI Requirements | `design/gdd/wirtschaft-und-abrechnung.md` Visual/Audio („Karte“), Open Question zum Stichtag | Stichtag | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Stichtag als Marke im Streifen, Satz in Rückkehr-Ansicht und Logbuch; Open Question beantwortet) |
+| Regeln 6, 17, Edge Cases, UI Requirements | `design/gdd/ereignisse.md` Regeln 13 und 14, Edge Cases, UI Requirements, Open Question 8 | Klammer, Logbuch-Sätze | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Open Question 8 beantwortet: zwei Spuren im 56-dp-Streifen; Quelle der Zeilen sind die Zusammenfassungen, die Lesesicht nur für „Beendet“ ohne `ereignis_ende`) |
 | Regel 17 | `design/gdd/ki-reederei.md` UI-Zeilen, AC-48 | KI-Zeilen | vorhanden (Approved) |
-| Regeln 8, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Edge Cases, AC-26, Open Question „Planen während des Zeitraffers“ | Sperre, Anzahl der Brennpunkte | vorhanden (Approved); **Nachzug offen**: Open Question beantwortet (nein); dieses System in die Dependencies |
+| Regeln 8, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Edge Cases, AC-26, Open Question „Planen während des Zeitraffers“ | Sperre, Anzahl der Brennpunkte | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Open Question beantwortet: nein; dieses System in den Dependencies) |
 | Regeln 18, 20 | `design/gdd/spielstand.md` Regel 6, Status „nicht gesichert“ | Abschnitt `logbuch` außerhalb der Prüfsumme des Simulationszustands | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Regel 6 und Regel 12) |
 | UI Requirements (Verbote) | `design/gdd/test-messung.md` AC-23 | keine Zähler, Quoten, Serien | vorhanden (Approved); dieses System in die Dependencies |
 | Regeln 8, 13, 16 | `design/gdd/entscheidungs-oberflaeche.md` Regel 18, Dependencies, OQ-7 | Leiste aus, Meldung „Ende der Rückkehr“, Logbuch-Einstieg | abgeglichen 2026-11-18 (beide In Design); OQ-7 dort mit Freigabe dieses GDD schließen |
@@ -407,7 +407,7 @@ The `zeile_halten` rule is defined as:
 - **AC-3** (Logic, F1, Grenzen) **WHEN** `abw_s` 1 799, 1 800, 21 600, 43 200 und 8 640 000 ist, **THEN** gibt es keinen Lauf beziehungsweise ist `lauf_ms` 2 125, 3 500, 5 000 und 5 000.
 - **AC-4** (Logic, F1, Regeldaten) **GIVEN** eine Regeldatei mit `lauf_min_ms` 4 000 und `lauf_max_ms` 3 000 oder mit `lauf_voll_s` 0, **WHEN** sie geladen wird, **THEN** wird sie abgelehnt.
 - **AC-5** (Logic, Regel 3, F2) **GIVEN** ein `Fake-Kern`, der sofort fertig ist, `abw_s` 50 400 und `lauf_ms` 5 000, **WHEN** `e_ms` 2 750 ist, **THEN** ist `t_lauf` = t0 + 27 720; **WHEN** `e_ms` 5 000 ist, **THEN** ist `t_lauf` die Zielzeit.
-- **AC-6** (Integration, Regel 4, **vorläufig: Nachzug**) **GIVEN** `SZ` mit angemeldetem Abnehmer, **WHEN** der Lauf läuft, **THEN** liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und Prüfsumme und Zusammenfassungen am Ende gleichen dem Lauf ohne Abnehmer (Simulationskern AC-31).
+- **AC-6** (Integration, Regel 4; Simulationskern AC-80) **GIVEN** `SZ` mit angemeldetem Abnehmer, **WHEN** der Lauf läuft, **THEN** liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und Prüfsumme und Zusammenfassungen am Ende gleichen dem Lauf ohne Abnehmer (Simulationskern AC-31).
 - **AC-7** (Logic, Regel 5, F2) **GIVEN** ein `Fake-Kern` mit `t_fertig` = t0 + 10 000, **WHEN** der ungekappte Wert darüber liegt, **THEN** steht der Läufer auf `t_fertig`, `e_ms` wächst nicht, und der Hinweis erscheint bei 600 ms, nicht bei 599 ms. **WHEN** die nächste Scheibe fertig ist, **THEN** läuft der Läufer weiter.
 - **AC-8** (Logic, F3) **GIVEN** `t0` = 0 (00:00 Weltzeit), **WHEN** `abw_s` 3 599, 86 400, 86 401, 604 800, 604 801, 2 419 200, 2 419 201, 3 456 000 und 8 640 000 ist, **THEN** ist die Zahl der Striche 0, 24, 4, 28, 7, 28, 14, 20 und 25. **GIVEN** `t0` = 21 599 (05:59:59), **WHEN** `abw_s` 86 401 ist, **THEN** sind es 5 Striche; **GIVEN** `t0` = 3 599, **WHEN** `abw_s` 3 599 ist, **THEN** sind es 0. Für eine feste Liste von 1 000 Paaren (`t0`, `abw_s`) mit `abw_s` bis 10^8 ist die Zahl nie größer als 28.
 - **AC-9** (Logic, F4) **GIVEN** zwei Ankünfte, die im Streifen 2,6 dp beziehungsweise 4 dp auseinander liegen, **THEN** zeichnet der Streifen 1 beziehungsweise 2 Punkte. **GIVEN** `abw_s` 604 800 beziehungsweise 604 801, **THEN** erscheinen Stichtags-Marken beziehungsweise keine.
@@ -462,9 +462,9 @@ The `zeile_halten` rule is defined as:
 
 | # | Frage | Wer | Bis wann |
 | ---- | ---- | ---- | ---- |
-| 1 | Nachzug Simulationskern: Rechengrenze `t_lauf` (Regel 4) in Regel 24 oder als eigene Regel; `zeitraffer_us` nach F6; Zeile „Eingriffe während des Zeitraffers“ schließen (nein, Regel 8) | `technical-director` mit `systems-designer`, Freigabe Nutzer | vor dem Code des Zeitraffer-Spikes |
+| 1 | ~~Nachzug Simulationskern: Rechengrenze `t_lauf` (Regel 4) in Regel 24 oder als eigene Regel; `zeitraffer_us` nach F6; Zeile „Eingriffe während des Zeitraffers“ schließen (nein, Regel 8)~~ — erledigt 2026-11-21 (Regel 24, AC-80) | `technical-director` mit `systems-designer`, Freigabe Nutzer | vor dem Code des Zeitraffer-Spikes |
 | 2 | ~~Nachzug Karte und Netzdarstellung: Halbblatt-Oberkante dieses Systems für den Auto-Versatz; Meldung „Ende der Einsetz-Folge“ an dieses System~~ — erledigt 2026-11-21 | `ux-designer`, Freigabe Nutzer | vor `/ux-design` |
-| 3 | Weitere Nachzüge: Open Questions in Nachweis (14), Wirtschaft und Abrechnung (Stichtag), Ereignisse (klein) (8) und Brennpunkte und Maßnahmen (Planen im Zeitraffer) als beantwortet markieren; Spielstand Regel 6: Abschnitt `logbuch` außerhalb der Prüfsumme des Simulationszustands; dieses System in die Dependencies von Brennpunkte und Maßnahmen und Test-Messung | `producer` | nächster Nachzug-Lauf |
+| 3 | Weitere Nachzüge: ~~Open Questions in Nachweis (14), Wirtschaft und Abrechnung (Stichtag), Ereignisse (klein) (8) und Brennpunkte und Maßnahmen (Planen im Zeitraffer) als beantwortet markieren; Spielstand Regel 6; dieses System in die Dependencies von Brennpunkte und Maßnahmen~~ — erledigt 2026-11-21. Offen: dieses System in die Dependencies von Test-Messung | `producer` | nächster Nachzug-Lauf |
 | 4 | ~~Grenze zur Entscheidungs-Oberfläche~~ — beantwortet 2026-11-18: Knopf „Weiter“ und Wischen melden „Ende der Rückkehr“, die Folge gehört der Entscheidungs-Oberfläche (deren Regel 18). Offen bleibt nur, deren OQ-7 mit der Freigabe dieses GDD zu schließen | Session GDD Entscheidungs-Oberfläche | Freigabe dieses GDD |
 | 5 | Liest der Web-Build die Systemeinstellung „reduzierte Bewegung“ (`prefers-reduced-motion`) auf iPhone und Android zuverlässig? | `godot-specialist` | Zeitraffer-Spike |
 | 6 | Sind `lauf_min_s` 1 800, `lauf_voll_s` 43 200 und 5 s am Gerät richtig, auch nach 8 Tagen Test? | Spieltest | Prüfpunkt A |

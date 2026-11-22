@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug KI-Reederei)
+> **Last Updated**: 2026-11-21 (Nachzug Nachweis: Edge Case Erschließung)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -244,7 +244,7 @@ The abfahrten_pro_tag_netz formula is defined as:
 - **If der Zustand auf einen Hafen verweist, den es nicht mehr gibt**: `hat_kennung` beim Laden; ohne Migration gescheiterte Migration (Weltdaten, Edge Cases).
 - **If ein geloggtes Kommando auf einen entfernten Hafen verweist**: Das Kommando wird verworfen, der Eingriff lautet „nicht ermittelt (Regeländerung)“.
 - **If die Tag-Liste einer Abfahrt die Grenze überschreitet**: Es gilt der Kern (Regel 15): Überzählige IDs entfallen von oben, auch die der aktuellen Maßnahme, und `tags_gekappt` wird gesetzt. Das ist gewollt, weil Tags nur vorsortieren und das Ergebnis aus dem Kontrollverlauf kommt (Regel 19; Entscheidung des Nutzers, 2026-11-09).
-- **If ein Kontrollverlauf eine Erschließung weglässt, ein späteres `linie_kaufen` aber nicht**: Das geloggte Kommando läuft dort weiter, weil „erschlossen“ außerhalb des Kommandos geprüft wird. Das Ergebnis der Erschließung rechnet die spätere Linie daher nicht ein (Entscheidung des Nutzers, 2026-11-09; Nachweis bestätigt das beim GDD).
+- **If ein Kontrollverlauf eine Erschließung weglassen müsste**: Das tritt nicht ein. `region_erschliessen` trägt die ID 0 (Investitionen und Netzstile Regel 8) und ist kein Eingriff (Simulationskern Regel 15); jeder Kontrollverlauf enthält die Erschließung. Ihre Wirkung zeigt sich erst im Nachweis der späteren `linie_kaufen` (Nachweis, Open Question 5; Nachzug 2026-11-21).
 
 **Mögliche Ausnutzung**
 

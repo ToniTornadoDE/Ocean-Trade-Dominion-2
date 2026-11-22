@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-16 (Nachzug Karte und Netzdarstellung)
+> **Last Updated**: 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch)
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -244,7 +244,7 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 | Spielstand | hart | Abschnitt `ereignisse` mit Version 1 (Regel 12) | genannt (`spielstand.md`, eigene Zeile, Nachzug 2026-11-16) |
 | Prognose | indirekt | Zustand `ereignisse` läuft im Fork mit; angekündigte Ereignisse sind darum in jeder Prognose enthalten | keine Schnittstelle nötig |
 | Nachweis | indirekt | Kontrollverläufe sehen dieselben Ereignisse (Regel 10) | keine Schnittstelle nötig |
-| Zeitraffer, Rückkehr, Logbuch | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`), Lesesicht Regel 13 | nicht entworfen |
+| Zeitraffer, Rückkehr, Logbuch | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`) für die Klammer, Logbuch-Zusammenfassungen des Kerns für die Zeilen, Lesesicht Regel 13 nur für „Beendet“ ohne `ereignis_ende` | genannt (`zeitraffer-rueckkehr-logbuch.md`); Approved |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 13 | Designed |
 | KI-Reederei | indirekt | verschobene Fracht wirkt über `offen(z)` auf die Linienwahl; liest weder Lesesicht noch Ankündigungen (Regel 13) | genannt (`ki-reederei.md` Dependencies, „indirekt“); Designed |
 
@@ -285,7 +285,7 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | ---- | ---- | ---- |
 | Karte | Winkel am Hafennamen, mit Grundstrich, wenn aktiv (Visual/Audio) | ohne Zahl, ohne Anlassname, ohne Antippen sichtbar |
 | Hafen-Panel | Ereigniszeile über den übrigen Hafendaten: Winkel, Anlassname, „mehr Fracht“ bzw. „weniger Fracht“; „beginnt in 30 h (Di 14:00) · 2 Tage“ bzw. „endet in 20 h (Mi 10:00)“; „Nachfrage +60 %“ bzw. „Nachfrage −45 %“ | Prozent = `(faktor_pm − 1000) / 10`, auf ganze Prozent gerundet mit `rund_div`; „beginnt in“ und „endet in“ bis 72 h in ganzen Stunden („30 h“), darüber in Tagen und Stunden; die Dauer immer in Tagen und Stunden („2 Tage“, „1 Tag 18 h“), was die 6-h-Stufen von `d_schritt` genau zeigt; Weltzeit wie im übrigen Spiel |
-| Logbuch | drei Eintragsarten mit Winkel-Glyphe und Weltzeit: „Angekündigt: Hafenmesse in Hamburg, mehr Fracht ab Di 14:00 für 2 Tage“, „Begonnen: …, mehr Fracht bis Do 14:00“, „Beendet: …, Fracht wieder normal“; bei einer Flaute zusätzlich „wirkt einige Stunden nach“, weil die Nachwirkung von der Hafengröße abhängt (bis etwa 18 h nur bei kleinen Häfen) | Quelle ist der Ereignisstrom; das Rückkehr-Logbuch zeigt Ereignisse aus der Lesesicht (Regel 13) |
+| Logbuch | drei Eintragsarten mit Winkel-Glyphe und Weltzeit: „Angekündigt: Hafenmesse in Hamburg, mehr Fracht ab Di 14:00 für 2 Tage“, „Begonnen: …, mehr Fracht bis Do 14:00“, „Beendet: …, Fracht wieder normal“; bei einer Flaute zusätzlich „wirkt einige Stunden nach“, weil die Nachwirkung von der Hafengröße abhängt (bis etwa 18 h nur bei kleinen Häfen) | Quelle sind die Logbuch-Zusammenfassungen des Kerns (Zeitraffer, Rückkehr, Logbuch, Regel 18); nur „Beendet“ ohne `ereignis_ende` (Edge Cases) schreibt das Logbuch aus der Lesesicht (Regel 13) |
 | Zeitraffer | Klammer im Logstreifen (Visual/Audio) | keine Ankündigungen |
 
 - **Vorleser:** Der Winkel wird gesprochen, nicht nur gezeigt: „Hafenmesse, mehr Fracht, beginnt in 30 Stunden“. Das Zeichen allein trägt für Vorleser keine Bedeutung.
@@ -432,4 +432,4 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | 5 | Testvektor für `zufall_wert` mit den Indizes 8k + i (AC-7) und Belege zur Verteilung | Spike des Simulationskerns | vor dem ersten Code |
 | 6 | Statische Prüfung gegen Fließkomma (`float`, Dezimal-Literale, `randf`, `randi`) als CI-Lint in `tools/ci/`, weil Unit-Tests keine Dateien lesen | `lead-programmer`, `devops-engineer` | vor dem ersten Code |
 | 7 | ~~Reagiert die KI-Reederei auf Ankündigungen?~~ Beantwortet 2026-11-16 (Review): nein, sie liest die Lesesicht nicht (Regel 13) | — | erledigt |
-| 8 | Breite der Zeitraffer-Klammer gegen Logstreifen von 56 dp und Lochung | GDD Zeitraffer, Rückkehr, Logbuch | mit dessen Entwurf |
+| 8 | ~~Breite der Zeitraffer-Klammer gegen Logstreifen von 56 dp und Lochung~~ Beantwortet 2026-11-21: zwei Spuren passen in den 56-dp-Streifen (Zeitraffer, Rückkehr, Logbuch, Regel 6) | — | erledigt |
