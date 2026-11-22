@@ -8,14 +8,14 @@ Ist ein bestätigtes Spielerkommando auf dem iPhone 18 Pro beim nächsten Start 
 
 ## Ergebnis
 
-**PARTIAL.** AC-53 ist mit IndexedDB direkt (Weg B) erfüllt. Offen ist die 8-Tage-Pause aus Prüfpunkt A; sie lässt sich frühestens am 2026-11-17 nachprüfen.
+**PARTIAL.** AC-53 ist mit IndexedDB direkt (Weg B) erfüllt. Die 8-Tage-Nachprüfung am 2026-11-22 fand nach 13 Tagen alle Marken in Tab und App, auf beiden Wegen (siehe unten). Eine Löschung im Tab trat nicht ein.
 
 | Kriterium | Ergebnis |
 | ---- | ---- |
 | AC-53 Tab direkt nach dem Kommando geschlossen, Weg B | JA, 10 von 10 |
 | Offene Frage Sichtbarkeitssignal | Teilweise: `visibilitychange` kommt an, `freeze` und `resume` nie. Das Einfrieren selbst wurde nicht isoliert geprüft. |
 | Offene Frage Trennung Tab und Home-Screen-App | JA, getrennt |
-| Offene Frage 7-Tage-Löschung und `persist()` | `persist()` beantwortet (Tab nein, App ja); Löschung NICHT GEMESSEN bis zur Nachprüfung |
+| Offene Frage 7-Tage-Löschung und `persist()` | `persist()` beantwortet (Tab nein, App ja); nach 13 Tagen keine Löschung, weder im Tab noch in der App (Nachprüfung 2026-11-22) |
 | Offene Frage Speichermangel | NICHT GEMESSEN |
 
 ### Zählungen
@@ -76,11 +76,20 @@ Die App hat trotz selbst signiertem Zertifikat geladen.
 
 ## Nicht geprüft
 
-8-Tage-Pause und 7-Tage-Löschung, Speichermangel, Android, zwei Spielstandplätze und Generationen (Logik für den Fake-Speicher), Größe eines echten Spielstands. Die Seite kann nicht feststellen, ob ein Handversuch den Tab wirklich geschlossen hat; das stützt sich auf die Durchführung durch den Nutzer. Einfrieren und Wiederaufnehmen ohne Schließen wurden nicht eigens geprüft.
+Speichermangel, Android, zwei Spielstandplätze und Generationen (Logik für den Fake-Speicher), Größe eines echten Spielstands. Die Seite kann nicht feststellen, ob ein Handversuch den Tab wirklich geschlossen hat; das stützt sich auf die Durchführung durch den Nutzer. Einfrieren und Wiederaufnehmen ohne Schließen wurden nicht eigens geprüft.
 
 ## 8-Tage-Nachprüfung
 
-Marken liegen im Safari-Tab (`marke_tab`, gesetzt 2026-11-09 14:34) und in der App (`marke_app`, 14:35). Frühestens am 2026-11-17 beide öffnen; bis dahin die Seite nicht aufrufen. Die 7-Tage-Regel zählt Tage mit Safari-Nutzung ohne Interaktion mit der Seite, deshalb Safari in der Pause an den meisten Tagen auf anderen Seiten nutzen und die Tage grob festhalten. Die App wird voraussichtlich bestehen, weil `persist()` true meldet; aussagekräftig ist vor allem der Tab. Dafür muss der Server wieder laufen und die `ufw`-Regel für Port 8943 gesetzt sein. Das Zertifikat in `cert/` gilt bis 2027-01-08 und darf bis dahin nicht ersetzt werden.
+Marken: im Safari-Tab `marke_tab` (gesetzt 2026-11-09 14:34), in der App `marke_app` (14:35). Beide wurden am 2026-11-22 um 21:47 bis 21:50 geöffnet, also nach 13 Tagen. Laut Nutzer wurde Safari in der Pause an 7 oder mehr Tagen für andere Seiten genutzt, und die Spike-Seite war in der Zeit nicht geöffnet. Gleiches Gerät, gleicher Build `s3-2`, gleiches Zertifikat.
+
+| Kontext | Weg A (`user://`) | Weg B (IndexedDB) | `persisted()` | Ergebnisdatei |
+| ---- | ---- | ---- | ---- | ---- |
+| Safari-Tab | Marke da | `marke_tab` = 1794231260912, unverändert | false | `ergebnisse/20261122-214721-281394.json` |
+| Home-Screen-App | Marke da | `marke_app` = 1794231302150, unverändert | true | `ergebnisse/20261122-215007-480822.json` |
+
+Die Zähler im Tab liefen auf den alten Werten weiter (`visibility_hidden` 74 auf 77), der Speicher wurde also gelesen und nicht neu angelegt. Zwei weitere Tab-Ergebnisse um 21:48 und 21:49 entstanden, weil die App zuerst über Safari statt über das Home-Symbol geöffnet wurde; sie zeigen dasselbe.
+
+**Deutung:** Unter diesen Bedingungen hat Safari 27.2 auf iOS 18.7 den Tab-Speicher ohne `persist()` nicht gelöscht. Das ist eine einzelne Beobachtung auf einem Gerät mit grob geschätzten Nutzungstagen. Sie widerlegt die 7-Tage-Regel nicht: WebKit kann sie anders zählen oder in späteren Versionen wieder anwenden. Für die Produktion bleibt deshalb der Schutz aus Konzept und Spielstand-GDD nötig (Hinweisband im Tab, Export und Import, Dauerspiel nach Installation). Der Befund senkt nur das Risiko, dass ein Probespieler im Tab nach einer Woche alles verliert.
 
 ## Bau-Zeit
 
@@ -88,4 +97,4 @@ Rund 70 Minuten laut Zeitstempeln von der Freigabe bis zum iPhone-Ergebnis, eins
 
 ## Nächster Schritt
 
-Investigate further: 8-Tage-Nachprüfung frühestens am 2026-11-17. Parallel können die Spike-Werte aus allen drei Spikes mit eigener Freigabe ins GDD und der Haken ins Konzept. Der Speicherweg wird im Spielstand-GDD entschieden.
+Spike abgeschlossen. Die Werte aus allen drei Spikes können mit eigener Freigabe ins Spielstand-GDD, den Systemindex (Risikozeile Spielstand) und das Konzept. Der Speicherweg ist im Spielstand-GDD entschieden (IndexedDB direkt).

@@ -2,7 +2,7 @@
 
 # Simulationskern-Spike 3: Spielstand (2026-11-09)
 
-**Status:** concluded (Nachtrag zur 8-Tage-Probe frühestens am 2026-11-17)
+**Status:** concluded (8-Tage-Nachprüfung am 2026-11-22 nachgetragen)
 
 **Hypothese:** Ein Spielerkommando, dessen IndexedDB-Transaktion auf dem iPhone 18 Pro `oncomplete` gemeldet hat, ist beim nächsten Start noch vorhanden, auch wenn der Tab direkt danach geschlossen wird (AC-53). `user://` kann diese Bestätigung nicht liefern, weil `FileAccess.close()` in Godot 4.7.2 den Sync nur vormerkt und das Spiel über sein Ende nicht informiert (`platform/web/os_web.cpp`).
 
@@ -17,7 +17,7 @@
 
 Außerdem: Mittel aus 100 Schreibvorgängen mit `durability: strict`, Signale beim Verlassen (ausgelöst gegen gespeichert), `persisted()` und `persist()`, Vergleich von Safari-Tab und Home-Screen-App über Marken.
 
-**8-Tage-Nachprüfung:** Frühestens am 2026-11-17 Tab und App wieder öffnen; bis dahin die Seite nicht aufrufen. Die 7-Tage-Regel zählt Tage mit Safari-Nutzung ohne Interaktion mit der Seite, daher in der Pause Safari an den meisten Tagen auf anderen Seiten nutzen und die Tage grob festhalten. Das Zertifikat in `cert/` gilt 60 Tage und bleibt bis dahin unverändert, weil die Home-Screen-App keine Zertifikatswarnung anzeigen kann.
+**8-Tage-Nachprüfung (2026-11-22):** Nach 13 Tagen waren die Marken in Tab und App auf beiden Wegen noch da, im Tab ohne `persist()`. Safari wurde in der Pause laut Nutzer an 7 oder mehr Tagen genutzt. Einzelheiten und Deutung in `SPIKE-NOTE.md`. Das Zertifikat in `cert/` gilt bis 2027-01-08.
 
 **Nicht geprüft:** zwei Spielstandplätze und Generationen, Speichermangel, Android.
 
