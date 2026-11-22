@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
+> **Last Updated**: 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -401,7 +401,7 @@ Alle hier genannten GDDs liegen vor (Stand 2026-11-22). Ein Status „offen“ h
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Approved): `linie_preis`, Erschließung je Region, Startlinie |
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Approved): ein Kommando je Zug (KI-Reederei Regel 4) |
-| Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | vorhanden (`design/gdd/nachweis.md`, Approved); Nachweis nennt die Tag-Liste nicht, er misst über Kontrollverläufe (Nachweis Regel 1); offen, ob sie gebraucht wird |
+| Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | vorhanden (`design/gdd/nachweis.md`, Approved); Nachweis nennt die Tag-Liste nicht, er misst über Kontrollverläufe (Nachweis Regel 1). Kein MVP-System liest die Tag-Liste; ob sie gebaut wird, entscheidet die Kern-ADR in `/create-architecture` (Entscheidung des Nutzers, 2026-11-22) |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | vorhanden (`design/gdd/karte-und-netzdarstellung.md`, Approved; nennt Liniennetz und Takt) |
 | UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | Approved |
 | Interactions | Fracht und Nachfrage | Linien je Besitzer, Signale `linie_angelegt` und `linie_aufgeloest`, Wegplan bei Fracht und Nachfrage | vorhanden |
