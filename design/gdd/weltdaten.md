@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-09, Verdikt APPROVED; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
+> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -95,7 +95,7 @@ Weltdaten haben zur Laufzeit keine Zustände. Nur das Laden kennt zwei Ergebniss
 
 ### Interactions with Other Systems
 
-Weltdaten liefern nur und empfangen nichts. Die Schnittstellen sind vorläufig, weil die lesenden GDDs noch nicht existieren.
+Weltdaten liefern nur und empfangen nichts. Die lesenden GDDs sind Approved und legen ihre Schnittstellen dort fest.
 
 | System | Liest aus den Weltdaten | Besitzer der Schnittstelle |
 | ---- | ---- | ---- |
@@ -263,7 +263,7 @@ The distanz_start formula is defined as:
 
 ## Dependencies
 
-Weltdaten hängen von keinem anderen System ab. Die lesenden GDDs existieren bis auf den Simulationskern noch nicht; alle Schnittstellen sind vorläufig. Jedes dieser GDDs muss Weltdaten als Abhängigkeit nennen.
+Weltdaten hängen von keinem anderen System ab. Alle lesenden GDDs sind Approved; ihre Schnittstellen sind dort festgelegt. Jedes dieser GDDs muss Weltdaten als Abhängigkeit nennen.
 
 | System | Richtung | Art | Schnittstelle | Status im Index |
 | ---- | ---- | ---- | ---- | ---- |
@@ -327,7 +327,7 @@ Weltdaten besitzen keine Oberfläche. Namen erscheinen über `name_key` in Karte
 
 ## Cross-References
 
-Die genannten GDDs außer Simulationskern, Konzept, Art Bible und Systemindex existieren noch nicht. Beim Schreiben müssen sie ihren Teil bestätigen.
+Alle genannten GDDs existieren und sind Approved.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |

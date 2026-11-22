@@ -1,8 +1,8 @@
 # Systems Index: Linienwerk mit Hausflagge (Arbeitstitel)
 
-> **Status**: Draft
+> **Status**: Approved (alle 20 MVP-Systeme Approved; Kopf nachgezogen 2026-11-22)
 > **Created**: 2026-11-08
-> **Last Updated**: 2026-11-22 (Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
+> **Last Updated**: 2026-11-22 (Kopf auf Approved; Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---

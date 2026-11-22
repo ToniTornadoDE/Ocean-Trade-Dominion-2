@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-09 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13))
+> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -98,7 +98,7 @@ Forks und Kontrollverläufe laufen nur neben Live. Der Zeitraffer gehört zur An
 
 ### Interactions with Other Systems
 
-Alle Einträge sind vorläufig, weil noch keins dieser GDDs existiert. Die Schnittstellen gehören dem Kern.
+Alle genannten GDDs sind Approved. Die Schnittstellen gehören dem Kern.
 
 | System | Bekommt vom Kern | Gibt an den Kern |
 | ---- | ---- | ---- |
@@ -427,7 +427,7 @@ Werte mit der Markierung `vorläufig, Spike` sind Platzhalter. Entscheidungen de
 
 ## Dependencies
 
-Der Kern hängt von keinem anderen GDD-System ab; er läuft headless aus Seed und Regeldaten. Keins der unten genannten GDDs existiert bisher, alle Schnittstellen sind vorläufig. Jedes dieser GDDs muss den Simulationskern als Abhängigkeit nennen. `Weltdaten` gehört nicht dazu: Der Kern kennt keine Häfen oder Distanzen, das tun die Systeme, die ihn nutzen. Die Regeldaten der Weltdaten versioniert der Kern als Teil der Regeldaten mit; ihren Inhalt prüft er nicht, das tut der Lader der Weltdaten vor dem Laden des Kerns (`design/gdd/weltdaten.md`, Regel 13).
+Der Kern hängt von keinem anderen GDD-System ab; er läuft headless aus Seed und Regeldaten. Alle unten genannten GDDs sind Approved; ihre Schnittstellen sind dort festgelegt. Jedes dieser GDDs muss den Simulationskern als Abhängigkeit nennen. `Weltdaten` gehört nicht dazu: Der Kern kennt keine Häfen oder Distanzen, das tun die Systeme, die ihn nutzen. Die Regeldaten der Weltdaten versioniert der Kern als Teil der Regeldaten mit; ihren Inhalt prüft er nicht, das tut der Lader der Weltdaten vor dem Laden des Kerns (`design/gdd/weltdaten.md`, Regel 13).
 
 **Eingänge von außen (kein eigenes System)**
 

@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -104,8 +104,8 @@ Je (Besitzer, Hafen), gelesen, nicht gespeichert:
 
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | Kommandoprüfung, Besitzer, Zustandsschlüssel, Fork | | Kern (vorläufig, In Review) |
-| Weltdaten | `start_kais`, Häfen, Distanzen für `wert_ersatz` | | Weltdaten (vorläufig, In Review) |
+| Simulationskern | Kommandoprüfung, Besitzer, Zustandsschlüssel, Fork | | Approved |
+| Weltdaten | `start_kais`, Häfen, Distanzen für `wert_ersatz` | | Approved |
 | Liniennetz und Takt | liest `takt_h` je Linie | Zahl wartender Schiffe je Linie für die Lage-Leser | Liniennetz (Lesesicht) |
 | Schiffe und Reisen | ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`, liest Posten, Linie und `quelle` der Schiffe | `am_kai` oder `warten` | Engpass (Kai) |
 | Fracht und Nachfrage | ruft `lade_regeln(besitzer, hafen)`, wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen | Lade-Regeln | Engpass (Regeln), Fracht (Anwendung, Wegplan) |
@@ -315,7 +315,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Kommandos und Ablehnung (Regeln 11 bis 14), Besitzer (Regel 16), Zustandsschlüssel (Regel 26), Fork (Regel 25), Fehlerzähler (Regel 7); keine Ereignisarten, keine Zufallsindizes | In Review; Abweichung „Kai ohne `quelle`“ zu bestätigen (Nachzug) |
-| Weltdaten | hart | `start_kais` je Hafen, Häfen, Distanzen (`wert_ersatz`), `kapazitaet` (Ladeprüfungen) | In Review |
+| Weltdaten | hart | `start_kais` je Hafen, Häfen, Distanzen (`wert_ersatz`), `kapazitaet` (Ladeprüfungen) | Approved |
 | Liniennetz und Takt | hart | `takt_h` je Linie (Lesesicht) für `dichter_takt`, `takt_stufen_s` und `linien_max` als Bezugswerte; dieses System liefert die Zahl wartender Schiffe je Linie | Approved; Nachzug: dessen Abhängigkeitszeile nennt noch „Lage, `frei_ab`“ |
 | Fracht und Nachfrage | hart | ruft `lade_regeln(besitzer, hafen)` und wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen; `deckel_teu` als Bezug | Approved; Nachzug: Regel 9 und Abhängigkeitszeile (weich wird hart) |
 | Schiffe und Reisen | hart | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`; liest Posten, Linie und `quelle` je Schiff; `grund_s`, `je_teu_s`, `halt_s` als Bezug | Approved; Nachzug: `kai_zugewiesen`, Antwortwerte, Lade-Reihenfolge läuft über Fracht |
@@ -324,7 +324,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | In Design |
+| Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | Approved |
 | Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Approved |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | Approved (`design/gdd/ki-reederei.md`) |
@@ -462,7 +462,7 @@ Zustände erscheinen immer als Wort, nie nur als Form; die Marke wird in Listen 
 
 ## Cross-References
 
-Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können sich ändern. Die GDDs mit Status „offen“ existieren noch nicht und bestätigen ihren Teil beim Schreiben. **Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers. Alle vier Nachzüge sind am 2026-11-13 mit Freigabe des Nutzers ausgeführt.
+Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers. Alle vier Nachzüge sind am 2026-11-13 mit Freigabe des Nutzers ausgeführt.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
@@ -490,7 +490,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 - Regeldaten `E0`: `stau_dauer_s` 21600, `umstieg_grenze_teu` 600, `kurz_teu` 60, `kais_max` 4, `engpass_max` 3, `start_kais` 1, an Hafen 5 2 (vorläufig: Weltdaten); `grund_s` 1200, `je_teu_s` 6.
 - `SR-Double` ersetzt Schiffe und Reisen in Logic-ACs: ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen` in vorgegebener Folge, liefert je Schiff `quelle`, Besitzer, Linie, `takt_h` und Lösch-Menge und protokolliert jedes `kai_zugewiesen` mit Sekunde.
 - `FN-Double` ersetzt Fracht und Nachfrage in Logic-ACs: liefert die eingestellte wartende Ladung je (Besitzer, Hafen), Standard 0, und protokolliert die Antworten auf `lade_regeln`.
-- Bremse, Ladefolge und `kurz_laden` laufen mit dem echten Fracht und Nachfrage (Testseam `ladung_anlegen`, `ZW-Stub`-Rückfall, kein Seed) und dem echten Schiffe und Reisen; diese ACs sind „vorläufig: Nachzug Fracht Regel 9 und Schiffe `kai_zugewiesen`“.
+- Bremse, Ladefolge und `kurz_laden` laufen mit dem echten Fracht und Nachfrage (Testseam `ladung_anlegen`, `ZW-Stub`-Rückfall, kein Seed) und dem echten Schiffe und Reisen; die Nachzüge in Fracht Regel 9 und Schiffe `kai_zugewiesen` sind ausgeführt.
 - S1, S2, … sind Schiffe von Besitzer 1 mit aufsteigender `quelle`, F1 gehört Besitzer 2. w(h) ist die wartende Ladung von Besitzer 1 an Hafen h. T ist 1794090000, E der Fehlerzähler des Kerns, P die Zustandsprüfsumme. Gelesen wird am Ende der genannten Sekunde.
 - Szenario `EG`: `EG-Netz`, `E0`, Schiffe-Regeldaten `S1`, alle Kais 1, X und Y je 2 K, Z 1 K. Keine Entstehung (`aufkommen` 0); ein Testtreiber legt alle 3600 s 60 TEU Welt-Ladung 1→4 an Hafen 1 an, solange dort weniger als 600 TEU davon warten. 60 Tage.
 - Der Simulationskern ist noch nicht freigegeben; das gilt für alle ACs.
@@ -530,10 +530,10 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 
 **Kais (Regeln 1 bis 6)**
 
-- **AC-9** (Logic, vorläufig: Weltdaten) **GIVEN** `E0` und ein neuer Zustand, **WHEN** die Lesesicht gelesen wird, **THEN** hat Besitzer 1 an Hafen 5 2 Kais, sonst 1, Besitzer 0 keine, und `engpass` hat keinen Eintrag für Paare ohne Schiffe. **WHEN** `kais_setzen(3, 2)`, dann `kais_setzen(3, 1)` angenommen sind (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** ist der Schlüssel bitgleich mit dem neuen Zustand.
+- **AC-9** (Logic, Quelle: Weltdaten) **GIVEN** `E0` und ein neuer Zustand, **WHEN** die Lesesicht gelesen wird, **THEN** hat Besitzer 1 an Hafen 5 2 Kais, sonst 1, Besitzer 0 keine, und `engpass` hat keinen Eintrag für Paare ohne Schiffe. **WHEN** `kais_setzen(3, 2)`, dann `kais_setzen(3, 1)` angenommen sind (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** ist der Schlüssel bitgleich mit dem neuen Zustand.
 - **AC-10** (Logic) **GIVEN** Hafen 2 mit 1 Kai, **WHEN** `kai_anfragen` in T für S1, in T + 10 für S2 und in T + 20 für F1 kommt, **THEN** lauten die Antworten `am_kai`, `warten`, `am_kai`; Besitzer 1 hat `belegt` 1, Warteschlange nur S2 mit `anfrage_t` T + 10, `stau_seit` T + 10.
 - **AC-11** (Logic) **GIVEN** Hafen 2 mit 1 Kai, S1 am Kai, S2 und S3 wartend seit T, **WHEN** in T + 100 `kai_freigeben(S1)` kommt, **THEN** protokolliert `SR-Double` genau ein `kai_zugewiesen(S2)` in T + 100, `belegt` ist 1, `stau_seit` bleibt T. Nach `kai_freigeben(S2)` folgt `kai_zugewiesen(S3)`, `stau_seit` ist `KEINE`.
-- **AC-12** (Integration, vorläufig: Nachzug Schiffe `kai_zugewiesen`) **GIVEN** Hafen 2 mit 1 Kai, A am Kai mit `liegezeit_ende` t, W1 wartend seit t − 100, C mit `ankunft` in t, eingefügt in der Folge C, A, **WHEN** t läuft, **THEN** kommt `kai_freigeben(A)` (Phase 20) vor `kai_anfragen(C)` (Phase 40), W1 ist am Kai, C wartet, `stau_seit` ist t, die Schwere 0. **GIVEN** zusätzlich W2 wartend seit t − 50, **THEN** warten danach W2 und C, und `stau_seit` bleibt t − 100.
+- **AC-12** (Integration; Schiffe `kai_zugewiesen`) **GIVEN** Hafen 2 mit 1 Kai, A am Kai mit `liegezeit_ende` t, W1 wartend seit t − 100, C mit `ankunft` in t, eingefügt in der Folge C, A, **WHEN** t läuft, **THEN** kommt `kai_freigeben(A)` (Phase 20) vor `kai_anfragen(C)` (Phase 40), W1 ist am Kai, C wartet, `stau_seit` ist t, die Schwere 0. **GIVEN** zusätzlich W2 wartend seit t − 50, **THEN** warten danach W2 und C, und `stau_seit` bleibt t − 100.
 - **AC-13** (Logic) **GIVEN** S2 als einzigen Wartenden, **WHEN** `kai_verlassen(S2)` kommt, **THEN** bleibt `belegt`, die Warteschlange ist leer, `stau_seit` `KEINE`, kein `kai_zugewiesen`.
 - **AC-14** (Logic) **GIVEN** Hafen 2 mit 1 Kai, S1 am Kai, S2, S3, S4 wartend, **WHEN** `kais_setzen(2, 3)` in T angenommen ist, **THEN** kommen in T `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. **GIVEN** 2 Kais belegt und S3 wartend, **WHEN** `kais_setzen(2, 1)` angenommen ist (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** bleibt `belegt` 2; erst das zweite `kai_freigeben` weist S3 zu.
 - **AC-15** (Logic) **GIVEN** S1 am Kai, S2 wartend, **WHEN** `kai_anfragen(S1)`, `kai_anfragen(S2)`, `kai_freigeben(S2)`, `kai_verlassen(S1)` kommen, **THEN** bleiben `belegt`, Warteschlange und `stau_seit` unverändert, E steigt um 4. `kai_freigeben` bei `belegt` 0 lässt `belegt` 0, E steigt um 1.
@@ -577,7 +577,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 | `am_kai` | `zuerst_da` | `wahl_unveraendert` |
 | `bei_stau` | `kurz_laden` | angenommen, Besitzer 2 unverändert |
 
-- **AC-28** (Logic, vorläufig: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`. Die Registrierung enthält für dieses System genau `grundsatz_setzen`; `kais_setzen` ist nur Teilprüfung von `kai_kaufen` (Investitionen und Netzstile AC-6). Kein Kommando nimmt ein Schiff, Spieler und KI teilen den Eintrag.
+- **AC-28** (Logic, Quelle: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`. Die Registrierung enthält für dieses System genau `grundsatz_setzen`; `kais_setzen` ist nur Teilprüfung von `kai_kaufen` (Investitionen und Netzstile AC-6). Kein Kommando nimmt ein Schiff, Spieler und KI teilen den Eintrag.
 
 **Determinismus und Zustand (Regeln 16 und 17)**
 
@@ -586,7 +586,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 - **AC-31** (Logic) **GIVEN** zwei Zustände mit denselben Wartenden, eingereiht als S3, S1, S2 beziehungsweise S1, S2, S3, und Abweichungen an (2, 3) und (1, 5), **WHEN** gespeichert wird, **THEN** sind beide Schlüssel bitgleich: Version 1, Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`, mit `anfrage_t`, `stau_seit` und Grundsätzen.
 - **AC-32** (Integration) **GIVEN** `EG` an Tag 12, **WHEN** ein Fork `grundsatz_setzen` und `kai_kaufen` ausführt und 5 Tage rechnet, **THEN** bleiben P, `engpass` und `kasse` des Hauptverlaufs unverändert, und der Fork startet mit bitgleicher Kopie.
 
-**Visual** (vorläufig: Karte und Netzdarstellung)
+**Visual** (umgesetzt in Karte und Netzdarstellung)
 
 - **AC-33** **GIVEN** Hafen 3 mit Stau seit 21599 s, seit 21600 s und mit Kai 1500 plus w 780, **WHEN** `eg-stau-ohne-marke.png`, `eg-kai-engpass.png`, `eg-beide-gruende.png` entstehen, **THEN** zeigt das erste die Kette ohne Marke, die anderen genau einen gefüllten Rhombus von 16 dp mit 2 dp Rand in Knochenweiß und Kerbe an der abgewandten Spitze, das dritte mit Kette, Punkten und Panel „Kai und Umstieg“. Kein Pulsieren, Glühen oder roter Text.
 - **AC-34** **GIVEN** w(3) 600 beziehungsweise 600 TEU Welt-Ladung am Deckel bei w 0, **WHEN** `eg-umstieg-engpass.png` und `eg-frachtberg-ohne-marke.png` entstehen, **THEN** zeigt das erste Rhombus, 5 Punkte und „Umstieg“, das zweite 5 Punkte ohne Marke.
@@ -595,7 +595,7 @@ Simulationskern und Weltdaten stehen auf In Review; ihre Regelnummern können si
 - **AC-37** **GIVEN** ein Knoten mit 12 Linien, Dichte-Stufe 2 oder 3 und reservierter Prognose-Bahn sowie ein Hafen 20 dp vom Bildrand, **WHEN** `eg-platzwahl-knoten.png` und `eg-platzwahl-bildrand.png` mit eingeblendeten Abständen entstehen, **THEN** liegt die Marke nie an einer Route, mindestens 4 dp von Ring und Route, 6 dp von Name und Frachtpunkten, 12 dp vom Bildrand.
 - **AC-38** **GIVEN** die Szene aus AC-35, **WHEN** `eg-graustufen.png`, `eg-protanopie.png`, `eg-deuteranopie.png` entstehen, **THEN** sind Marke, Rand und Kerbe erkennbar, und die Zinnober-Grenzwerte der Art Bible Abschnitt 4 gelten. Lesbarkeit im Freien beurteilt der Spieltest.
 
-**UI** (vorläufig: Entscheidungs-Oberfläche, Brennpunkte und Maßnahmen)
+**UI** (umgesetzt in Entscheidungs-Oberfläche, Brennpunkte und Maßnahmen)
 
 - **AC-39** (UI, Messung am Gerät) **GIVEN** das Blatt „Grundsätze der Reederei“, **WHEN** 20-mal eine andere Wahl getippt wird, **THEN** ändert sich die Anzeige nach höchstens 100 ms (Maximum, JSON), Log und P bleiben unverändert. Bei der geltenden Wahl ist „Grundsatz setzen“ gesperrt, kein Kommando erreicht den Kern.
 - **AC-40** (UI) **GIVEN** ein Test-Hook verzögert die Antwort des Kerns um 300 ms beziehungsweise 100 ms, **WHEN** „Grundsatz setzen“ getippt wird, **THEN** ist der Knopf ab dem ersten Tipp gesperrt; „Wird gesichert“ erscheint bei 300 ms frühestens 150 ms nach dem Tipp, bei 100 ms nie. Nach der Journal-Bestätigung steht „Gilt ab der nächsten Zuweisung.“, die Marke bleibt. Eine Ablehnung zeigt den Grund im selben Frame. Beleg: `eg-wird-gesichert.png`.

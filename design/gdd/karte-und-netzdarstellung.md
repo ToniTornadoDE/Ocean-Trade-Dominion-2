@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
+> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -127,7 +127,7 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 | Einstieg (19) | gibt und erhält | 19 ruft Abdeckung und Führungsring für ein Element und vor einem Teil „Welt“; die Karte liefert dessen Rechteck | Karte |
 | Audio (26) | – | Die Karte spielt keine Töne | – |
 
-**Abweichung:** Brennpunkte und Maßnahmen (Visual/Audio, Zeile „Karte, `grundsatz_setzen`“, vorläufig) nennt Strichelung auf den Katalog-Linien; Prognose (Visual/Audio, Entscheidung des Nutzers 2026-11-14) zeichnet einen offenen Messing-Bogen um den Hafen. Die Karte folgt Prognose; Nachzug in Brennpunkte und Maßnahmen siehe Dependencies.
+**Abgleich:** Brennpunkte und Maßnahmen (Visual/Audio, Zeile „Karte, `grundsatz_setzen`“) und Prognose (Visual/Audio, Entscheidung des Nutzers 2026-11-14) zeichnen beide einen offenen Messing-Bogen um den Hafen; die Karte folgt Prognose. Der Nachzug in Brennpunkte und Maßnahmen ist ausgeführt (2026-11-16).
 
 ## Formulas
 
