@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzug Nachweis: Edge Case Erschließung)
+> **Last Updated**: 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung)
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -81,7 +81,7 @@ Alle Einträge außer Weltdaten sind vorläufig.
 
 #### Vertrag mit dem Simulationskern
 
-Der Kern ist In Review, Regelnummern können sich ändern.
+Der Kern ist Approved (Stand 2026-11-22).
 
 | Vertragspunkt | Festlegung |
 | ---- | ---- |
@@ -253,13 +253,13 @@ The abfahrten_pro_tag_netz formula is defined as:
 
 ## Dependencies
 
-Alle Schnittstellen außer Weltdaten und Simulationskern sind vorläufig, weil die lesenden GDDs noch fehlen. Jedes dieser GDDs muss Liniennetz und Takt als Abhängigkeit nennen.
+Die lesenden GDDs liegen inzwischen vor (Stand 2026-11-22); jedes nennt Liniennetz und Takt als Abhängigkeit.
 
 **Liniennetz und Takt hängt ab von**
 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Kommandos, Eingriffs-IDs, Besitzer, Zustandsschlüssel, Fork (Vertrag in Detailed Design) | genannt; Vertrag steht dort noch offen |
+| Simulationskern | hart | Kommandos, Eingriffs-IDs, Besitzer, Zustandsschlüssel, Fork (Vertrag in Detailed Design) | Approved; nennt Liniennetz und Takt |
 | Weltdaten | hart | `hat_kennung`, Häfen, Distanzen | genannt |
 | Schiffe und Reisen | weich, nur Lesen zur Laufzeit | `schiffe_zugeteilt` als Eingabe für `lage`; `reise_s`, `halt_s` und Bezugsklasse für `schiffe_bedarf` | genannt |
 
@@ -385,7 +385,7 @@ Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende Syste
 
 ## Cross-References
 
-Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil beim Schreiben bestätigen. Der Kern ist In Review, seine Regelnummern können sich ändern.
+Alle hier genannten GDDs liegen vor (Stand 2026-11-22). Ein Status „offen“ heißt, dass das andere GDD den Punkt noch nicht bestätigt hat.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
@@ -395,14 +395,14 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | Regel 3, Edge Cases | `design/gdd/weltdaten.md` | `hat_kennung`, Direktfahrt, Fahrtwahl bei gleichem Umweg, entfernte Kennung | vorhanden |
 | Regel 11, UI Requirements, Overview | `design/gdd/game-concept.md` | Säulen 1, 2, 4, 5 | vorhanden |
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Ringe, Marken, Zinnober; Nachträge für Übergänge und Ring plus Ziffer | vorhanden, Nachtrag offen |
-| Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | offen |
+| Regeln 8, 12, 13, 14, Taktwechsel, Lage | Schiffe und Reisen | Reservieren, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, `schiffe_zugeteilt`, Planungsnummer, Reede, Reiseende | vorhanden (`design/gdd/schiffe-und-reisen.md`, Approved; nennt Liniennetz und Takt) |
 | Formulas `schiffe_bedarf` | `design/gdd/schiffe-und-reisen.md` | `reise_s`, `halt_s`, `e_etappe`, Bezugsklasse | vorhanden |
 | Regel 12, Lesesicht | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 15 | Reede belegt keinen Kai, `takt_h`, wartende Schiffe je Linie | Designed |
 | Kommandos | Brennpunkte und Maßnahmen | `takt_setzen`, Eingriffs-ID, Erlaubnis und Kosten | vorhanden: jederzeit in Live, ohne Kosten (Nachzug 2026-11-13) |
 | Kommandos | Investitionen und Netzstile | `linie_anlegen`, `linie_aufloesen`, „erschlossen“, Kosten | vorhanden (Designed): `linie_preis`, Erschließung je Region, Startlinie |
 | Kommandos, Vertrag | KI-Reederei | Gleiche Schnittstelle, Bereich 1, höchstens ein Kaufkommando je Besitzer und Sekunde | vorhanden (Designed): ein Kommando je Zug (KI-Reederei Regel 4) |
-| Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | offen |
-| Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | offen |
+| Regel 9, Tag-Liste | Nachweis | Eingriffs-ID auf Abfahrten, auch neu geplanten | vorhanden (`design/gdd/nachweis.md`, Approved); Nachweis nennt die Tag-Liste nicht, er misst über Kontrollverläufe (Nachweis Regel 1); offen, ob sie gebraucht wird |
+| Visual/Audio, Lesesicht | Karte und Netzdarstellung | Ringe, Marken, Lage | vorhanden (`design/gdd/karte-und-netzdarstellung.md`, Approved; nennt Liniennetz und Takt) |
 | UI Requirements | Entscheidungs-Oberfläche | Abläufe, Ablehnungstexte | Designed |
 | Interactions | Fracht und Nachfrage | Linien je Besitzer, Signale `linie_angelegt` und `linie_aufgeloest`, Wegplan bei Fracht und Nachfrage | vorhanden |
 
