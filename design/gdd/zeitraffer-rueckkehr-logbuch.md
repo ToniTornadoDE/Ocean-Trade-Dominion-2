@@ -279,7 +279,7 @@ The `zeile_halten` rule is defined as:
 
 **Abhängig von diesem System:** Chronik (22, Alpha, weich) liest das Logbuch. Einstieg (19, weich) wartet Lauf und Rückkehr-Ansicht ab, bevor ein Schritt beginnt. Test-Messung prüft die Screens dieses Systems (AC-23).
 
-**Gegenrichtung.** Simulationskern, Karte und Netzdarstellung, Nachweis, Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Spielstand und seit dem Nachzug vom 2026-11-21 auch Brennpunkte und Maßnahmen nennen dieses System bereits. Test-Messung nennt es nur indirekt; bei deren nächstem Nachzug gehört es in ihre Dependencies. Die Entscheidungs-Oberfläche trägt es in ihrem eigenen GDD ein.
+**Gegenrichtung.** Simulationskern, Karte und Netzdarstellung, Nachweis, Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Spielstand und seit dem Nachzug vom 2026-11-21 auch Brennpunkte und Maßnahmen nennen dieses System bereits. Test-Messung nennt es seit dem 2026-11-22 als indirekte Abhängigkeit (AC-23). Die Entscheidungs-Oberfläche trägt es in ihrem eigenen GDD ein.
 
 **Kreis mit der Entscheidungs-Oberfläche.** Beide Systeme rufen sich nur über benannte Rufe, wie Karte und Netzdarstellung mit der Entscheidungs-Oberfläche. Die Schnittstelle besitzt jeweils das System, das das Blatt zeigt.
 
@@ -464,7 +464,7 @@ The `zeile_halten` rule is defined as:
 | ---- | ---- | ---- | ---- |
 | 1 | ~~Nachzug Simulationskern: Rechengrenze `t_lauf` (Regel 4) in Regel 24 oder als eigene Regel; `zeitraffer_us` nach F6; Zeile „Eingriffe während des Zeitraffers“ schließen (nein, Regel 8)~~ — erledigt 2026-11-21 (Regel 24, AC-80) | `technical-director` mit `systems-designer`, Freigabe Nutzer | vor dem Code des Zeitraffer-Spikes |
 | 2 | ~~Nachzug Karte und Netzdarstellung: Halbblatt-Oberkante dieses Systems für den Auto-Versatz; Meldung „Ende der Einsetz-Folge“ an dieses System~~ — erledigt 2026-11-21 | `ux-designer`, Freigabe Nutzer | vor `/ux-design` |
-| 3 | Weitere Nachzüge: ~~Open Questions in Nachweis (14), Wirtschaft und Abrechnung (Stichtag), Ereignisse (klein) (8) und Brennpunkte und Maßnahmen (Planen im Zeitraffer) als beantwortet markieren; Spielstand Regel 6; dieses System in die Dependencies von Brennpunkte und Maßnahmen~~ — erledigt 2026-11-21. Offen: dieses System in die Dependencies von Test-Messung | `producer` | nächster Nachzug-Lauf |
+| 3 | Weitere Nachzüge: ~~Open Questions in Nachweis (14), Wirtschaft und Abrechnung (Stichtag), Ereignisse (klein) (8) und Brennpunkte und Maßnahmen (Planen im Zeitraffer) als beantwortet markieren; Spielstand Regel 6; dieses System in die Dependencies von Brennpunkte und Maßnahmen~~ — erledigt 2026-11-21; Test-Messung erledigt 2026-11-22 | `producer` | nächster Nachzug-Lauf |
 | 4 | ~~Grenze zur Entscheidungs-Oberfläche~~ — beantwortet 2026-11-18: Knopf „Weiter“ und Wischen melden „Ende der Rückkehr“, die Folge gehört der Entscheidungs-Oberfläche (deren Regel 18). Offen bleibt nur, deren OQ-7 mit der Freigabe dieses GDD zu schließen | Session GDD Entscheidungs-Oberfläche | Freigabe dieses GDD |
 | 5 | Liest der Web-Build die Systemeinstellung „reduzierte Bewegung“ (`prefers-reduced-motion`) auf iPhone und Android zuverlässig? | `godot-specialist` | Zeitraffer-Spike |
 | 6 | Sind `lauf_min_s` 1 800, `lauf_voll_s` 43 200 und 5 s am Gerät richtig, auch nach 8 Tagen Test? | Spieltest | Prüfpunkt A |

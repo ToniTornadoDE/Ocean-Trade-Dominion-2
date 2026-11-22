@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch)
+> **Last Updated**: 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -280,8 +280,8 @@ Keine eigene Formel, nur Festlegungen:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Prognose | hart | angebotene Maßnahmen des geöffneten Brennpunkts als fertige Kommandos; rechnet je Maßnahme im Fork | nicht entworfen |
-| Nachweis | hart | Definition „Maßnahme“: jede mit eigener Eingriffs-ID; Kommando und ID je Maßnahme | nicht entworfen |
+| Prognose | hart | angebotene Maßnahmen des geöffneten Brennpunkts als fertige Kommandos; rechnet je Maßnahme im Fork | Approved (Prognose Regeln 1, 7, 9) |
+| Nachweis | hart | Definition „Maßnahme“: jede mit eigener Eingriffs-ID; Kommando und ID je Maßnahme | Approved (Nachweis Regeln 1 und 6) |
 | Karte und Netzdarstellung | hart | Brennpunktliste, Art und Ort für Marke und Messing-Strichelung | Designed |
 | Entscheidungs-Oberfläche | hart | Liste, Gesamtzahl, Katalog je Brennpunkt, Zustände, Hinweis „Ohne eigenen Nachweis“, Verweise | Designed |
 | Investitionen und Netzstile | weich | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | Designed |
@@ -474,8 +474,8 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | Overview, Regel 11 | `design/gdd/game-concept.md` Säulen 1 bis 4, Kernschleife | Brennpunkt mit Prognose, natürlicher Stopp | vorhanden |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Brennpunkt mit Prognose, Messing nur gestrichelt, Abdeckung, Nachweis, Farbfehlsicht | vorhanden; Ergänzungen unter Open Questions |
 | Dependencies | `design/gdd/systems-index.md` Zeilen 9 und 11 | Abhängigkeiten dieses Systems; Nachweis | Zeile 9 in Phase 5 dieser Session; Zeile 11 nennt dieses System nicht |
-| Regeln 9, 12, Visual/Audio | Prognose | angebotene Kommandos, Fork je Maßnahme, höchstens 3 Stufen als Wort | offen |
-| Overview, Regeln 1, 4 | Nachweis | Definition „Maßnahme“, Eingriffs-ID, Strich bleibt bis zum Nachweis | offen |
+| Regeln 9, 12, Visual/Audio | Prognose | angebotene Kommandos, Fork je Maßnahme, höchstens 3 Stufen als Wort | vorhanden (`design/gdd/prognose.md`, Approved; Regeln 1, 7, 9) |
+| Overview, Regeln 1, 4 | Nachweis | Definition „Maßnahme“, Eingriffs-ID, Strich bleibt bis zum Nachweis | vorhanden (`design/gdd/nachweis.md`, Approved; Regeln 1 und 6) |
 | Visual/Audio, UI | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Fokus, Abdeckung, Prognose-Bahn, Liste, Sheet | Designed |
 | Katalog, Verweise | Investitionen und Netzstile | Kai bauen, Schiff kaufen, direkte Linie, größere Klasse | vorhanden (Designed) |
 | Regel 2 | KI-Reederei | KI-Kommandos sind keine Maßnahmen; die KI nutzt die Lesesicht nicht | vorhanden (Designed) |

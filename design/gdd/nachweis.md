@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-21 (Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz)
+> **Last Updated**: 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz)
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -569,7 +569,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
   - `LT-Double`: liefert Umlauf, Bahn und den Zustand Aufgelöst je Linie.
   - `PG-Double` (Prognose-Ablage): liefert je Eingriffs-ID `delta` und `erl(Basis)` je erreichtem Messpunkt. Ein Eintrag lässt sich entfernen.
 - **Bezeichner:** BE ist `betriebsergebnis`. Ein Eingriff wird als E1, E2 … in Log-Reihenfolge geschrieben. „Lesesicht“ ist die Schnittstelle des Nachweises an Karte, Logbuch und Test-Messung.
-- **Vorläufig:** ACs mit dem Zusatz **(vorläufig: UX-Spezifikation)** prüfen Texte und Anordnung. Die Texte stehen in den UI Requirements; Karte und Netzdarstellung (15) sowie Zeitraffer, Rückkehr, Logbuch (16) sind noch nicht entworfen. Die Kriterien prüfen deshalb nur die Bausteine, die dieses GDD wörtlich nennt, und gelten vorläufig, bis die Spezifikation aus `/ux-design` vorliegt.
+- **Vorläufig:** ACs mit dem Zusatz **(vorläufig: UX-Spezifikation)** prüfen Texte und Anordnung. Die Texte stehen in den UI Requirements; Karte und Netzdarstellung (15) sowie Zeitraffer, Rückkehr, Logbuch (16) sind inzwischen Approved, eine UX-Spezifikation fehlt noch. Die Kriterien prüfen deshalb nur die Bausteine, die dieses GDD wörtlich nennt, und gelten vorläufig, bis die Spezifikation aus `/ux-design` vorliegt.
 - **Testorte:** Logic in `tests/unit/nachweis/`, Integration in `tests/integration/nachweis/`. Es gibt keine `@playwright/test`-Suite. Web-Prüfungen laufen im Web-Build hochkant 390 × 844 über das Plugin `playwright@claude-plugins-official`, nicht über den eingebauten Browser. Screenshots liegen in `production/qa/evidence/`. Die UI-ACs brauchen vorbereitete Spielstände je Zustand, die per Import (Spielstand) geladen werden.
 
 ### Logik-Einheitstests: `tests/unit/nachweis/` (deterministisch)

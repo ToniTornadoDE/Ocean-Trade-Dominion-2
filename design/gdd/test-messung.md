@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-17
+> **Last Updated**: 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -233,7 +233,7 @@ The lwme_groesse formula is defined as:
 
 ## Dependencies
 
-Die Test-Messung hängt von fünf Systemen ab, vier davon hart; nur Investitionen und Netzstile ist weich. Kein System hängt von ihr ab. Sie ist ein reiner Leser und Endpunkt.
+Die Test-Messung hängt von fünf Systemen ab, vier davon hart; nur Investitionen und Netzstile ist weich. Dazu kommt Zeitraffer, Rückkehr, Logbuch als indirekte Abhängigkeit ohne Daten (AC-23). Kein System hängt von ihr ab. Sie ist ein reiner Leser und Endpunkt.
 
 **Eingänge von außen (kein eigenes System)**
 
@@ -254,6 +254,7 @@ Die Test-Messung hängt von fünf Systemen ab, vier davon hart; nur Investitione
 | Nachweis | Lesesicht je Fenster: Eingriffs-ID, Art, `sp`, `se`, `vergleich`, `abstand`, „nicht ermittelt“, Fensterzustand | hart | Approved |
 | Prognose | Ablage: Flag „vollständig“ je Eingriffs-ID; über den Nachweis auch `sp` | hart (ohne Prognose gibt es keine bewerteten Sätze); fehlt ein einzelner Eintrag, gilt `vollstaendig` 0 | Approved |
 | Investitionen und Netzstile | `hub_pm`, Zahl der erschlossenen Regionen | weich; fehlt es, gilt 0 | Approved |
+| Zeitraffer, Rückkehr, Logbuch | keine Daten; seine Screens halten die Verbote aus AC-23 ein (keine Zähler, Quoten, Prozentzeichen oder Serien) | indirekt | Approved (Nachzug 2026-11-22) |
 
 **Downstream:** keine im Spiel. Ausgewertet wird außerhalb des Spiels durch die Testleitung, mit den Abbruchkriterien 2 und 4 des Konzepts.
 
