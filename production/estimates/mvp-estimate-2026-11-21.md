@@ -20,6 +20,7 @@ Gesucht ist der Bau des MVP aus den 20 Approved-GDDs in `design/gdd/systems-inde
 1. **Topf für Technical Setup:** Die Stunden zählen als Bau gegen die 300 h. Die 40 h von Prüfpunkt A zählen erst ab dem Ende von Technical Setup. Das Konzept ist noch nicht angepasst, das ist ein Folgepunkt mit eigener Freigabe.
 2. **Bisheriger Design-Verbrauch:** 15 h seit dem Gate vom 2026-11-08. Der Konzepttag vor dem Gate zählt nicht.
 3. **Erfassung ab jetzt:** Stundenliste `production/hours.md`. Claude schlägt am Ende jeder Sitzung einen Eintrag vor, der Nutzer bestätigt ihn. Einmal pro Woche wird die Liste mit den Zeitstempeln der Transkripte abgeglichen.
+4. **Grenze für Technical Setup (2026-11-22):** Der pessimistische Wert von 35 h gilt als Auslöser. Erreicht der Topf Setup 35 h, prüft der Nutzer neu (Producer-Concern 3, `production/gate-checks/gate-check-technical-setup-2026-11-22.md`).
 
 ## Messgrundlage
 
