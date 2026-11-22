@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies)
+> **Last Updated**: 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -258,7 +258,7 @@ Die Test-Messung hängt von fünf Systemen ab, vier davon hart; nur Investitione
 
 **Downstream:** keine im Spiel. Ausgewertet wird außerhalb des Spiels durch die Testleitung, mit den Abbruchkriterien 2 und 4 des Konzepts.
 
-**Bidirektionalität.** Spielstand, Nachweis, Prognose und Investitionen nennen die Test-Messung schon. Der Simulationskern nennt sie seit dem Nachzug vom 2026-11-17 ebenfalls. Die Status-Einträge „nicht entworfen“ zur Test-Messung in diesen GDDs werden nach dem Design-Review nachgezogen.
+**Bidirektionalität.** Spielstand, Nachweis, Prognose und Investitionen nennen die Test-Messung schon. Der Simulationskern nennt sie seit dem Nachzug vom 2026-11-17 ebenfalls. Die Status-Einträge zur Test-Messung in diesen GDDs sind nachgezogen (Stand 2026-11-22).
 
 **Nachzüge** (je mit Freigabe, nicht Teil dieses GDD):
 

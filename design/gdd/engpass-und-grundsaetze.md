@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -328,8 +328,8 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Approved |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | Approved (`design/gdd/ki-reederei.md`) |
-| Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | nicht entworfen |
-| Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | nicht entworfen |
+| Prognose | weich | rechnet im Fork mit dem ganzen Schlüssel `engpass` | Approved (Stand 2026-11-22) |
+| Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | Approved (Stand 2026-11-22) |
 | Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Approved |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | Approved |
 

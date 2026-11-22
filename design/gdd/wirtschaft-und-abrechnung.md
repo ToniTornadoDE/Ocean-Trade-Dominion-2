@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -331,13 +331,13 @@ The periode_nr formula is defined as:
 | System | Art | Schnittstelle | Stand |
 | ---- | ---- | ---- | ---- |
 | Investitionen und Netzstile | hart | `kauf_pruefen`, `kauf_buchen`; liest `kaufpreis` aus den Weltdaten | Approved |
-| Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | nicht entworfen |
+| Prognose | hart | Lesesicht im Fork, `erloes_je_teu` | Approved (Stand 2026-11-22) |
 | Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | Approved; nennt Wirtschaft |
 | KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Approved (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | Approved |
 | Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
 | Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode; liest `kasse`, liefert `neu_ab_s` und `kasse_neu_ab` für den Bogen (Regel 18a) | Approved |
-| Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | nicht entworfen |
+| Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | Approved (Stand 2026-11-22) |
 | Einstieg | weich | Startkapital und Startflotte (1 Küstenfrachter, Annahme der Formulas) | Approved |
 
 Liniennetz und Takt ist keine Abhängigkeit: Linien kosten im MVP nichts, und `fracht_abgeliefert` nennt keine Linie.

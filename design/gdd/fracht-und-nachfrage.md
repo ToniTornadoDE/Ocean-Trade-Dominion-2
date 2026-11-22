@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Re-Reviews eingearbeitet; Nachtrag T_min_s 1800 und Player Fantasy)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-12
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -255,13 +255,13 @@ Rangfolge nach echten Häfen; jede Region hat einen starken und einen schwachen 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
 | Schiffe und Reisen | hart | ruft `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`; Posten mit Kennung, Menge, Ausstiegshafen, Tags; ruft `linie_bedient(linie, bedient)` | genannt (`linie_bedient` mit dieser Überarbeitung nachgezogen) |
-| Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | nicht entworfen |
+| Wirtschaft und Abrechnung | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | Approved (Stand 2026-11-22) |
 | Engpass und Grundsätze | hart | `lade_regeln` für Regel 9 (Umsteige-Bremse, Ladefolge, Höchstmenge) | `design/gdd/engpass-und-grundsaetze.md`, Approved |
 | Ereignisse (klein) | weich | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Approved (`design/gdd/ereignisse.md`) |
 | KI-Reederei | weich | Lesesicht; lädt Welt-Ladung wie der Spieler | Approved (`design/gdd/ki-reederei.md`) |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | weich, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen, je Ziel, je Linie und Richtung; Weg ja oder nein | Approved |
 | Brennpunkte und Maßnahmen | hart, nur Lesen | Lesesicht Regel 14: wartende TEU je Hafen und Ziel, erste Linie des Wegplans je Besitzer, Hafen und Ziel (Frachtberg, leere Linie) | `design/gdd/brennpunkte-und-massnahmen.md` (Nachzug 2026-11-13) |
-| Prognose, Nachweis | hart | Zustand `fracht` muss im Fork mitlaufen | nicht entworfen |
+| Prognose, Nachweis | hart | Zustand `fracht` muss im Fork mitlaufen | Approved (Stand 2026-11-22) |
 
 Liniennetz und Takt meldet `linie_angelegt` und `linie_aufgeloest`, Schiffe und Reisen ruft `linie_bedient`; nur dann rechnet Fracht seinen Wegplan neu, und nur, wenn sich die Menge der aktiven, bedienten Linien des Besitzers ändert (Regel 8), nie bei jeder Anfrage. Ein Taktwechsel braucht kein Signal, weil der Wegplan nur an Linien, Schiffszuteilung und Distanzen hängt. Die Kante Fracht und Nachfrage → Liniennetz und Takt steht im Systemindex. `linie_bedient` geht von Schiffe und Reisen zu Fracht, wie die übrigen Aufrufe; es entsteht keine neue Kante.
 
@@ -356,7 +356,7 @@ Alle Werte stehen in der Regeldatei von Fracht und Nachfrage. Die Bereiche sind 
 | Regeln 9 bis 11, 15 | `design/gdd/schiffe-und-reisen.md` Regeln 4, 9, 10, 16 bis 19 | Vertrag `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`; das `FN-Double` dort wird durch dieses GDD ersetzt | vorhanden |
 | Visual/Audio Requirements | `design/art/art-bible.md` Abschnitte 1 bis 4 | Frachtpunkte, Umriss, kein Zinnober, kein Messing | vorhanden |
 | Formulas Startwerte | `design/gdd/game-concept.md` MVP | 12 Häfen, 6 Regionen, 1 Frachtart | vorhanden |
-| Regel 10 | Wirtschaft und Abrechnung | `fracht_abgeliefert` | nicht entworfen |
+| Regel 10 | Wirtschaft und Abrechnung | `fracht_abgeliefert` | vorhanden (`design/gdd/wirtschaft-und-abrechnung.md`, Approved; Regel 5) |
 | Regel 9, Edge Cases Deckel | `design/gdd/engpass-und-grundsaetze.md` Regeln 7, 10 bis 12 | Ladefolge, Umsteige-Bremse, Höchstmenge | Approved |
 | Regel 6, Formulas `nachfrage_faktor` | Ereignisse (klein) | Faktor je Hafen | Approved (`design/gdd/ereignisse.md`) |
 
