@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -31,7 +31,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht. Der Kern führt keine eigene Markierung: Ein Kommando ist genau dann eine Maßnahme, wenn es eine dieser drei Arten hat, dem Spieler gehört und eine Eingriffs-ID ungleich 0 trägt (Design-Review, 2026-11-13).
 2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, die anderen ID 0; `linie_aufloesen` (Kommando von Liniennetz und Takt, ID nach Investitionen und Netzstile) trägt ebenfalls eine Eingriffs-ID (Investitionen und Netzstile Regeln 7 und 8, Nachzug 2026-11-14). Ein Brennpunkt verweist nur auf sie.
 3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13).
-4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Eingriffe (Kern, Start 3, Investitionen mit ID eingeschlossen), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
+4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Maßnahmen (Kern, Start 3; Investitionen mit ID zählen nicht mit, sie haben die eigene Grenze `investitionen_nachweis_max`, Kern Regel 18; Entscheidung des Nutzers, 2026-11-22, Cross-Review D5), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
 
 **Brennpunkte**
 
@@ -256,8 +256,8 @@ Keine eigene Formel, nur Festlegungen:
 
 **Nachweis-Grenze**
 
-- **If das Fenster schon `eingriffe_nachweis_max` Eingriffe hat**: Weitere Maßnahmen wirken und tragen den Hinweis „Ohne eigenen Nachweis“ (Regel 4). Investitionen mit ID zählen mit. Ein neuer Besuch schließt das alte Fenster (Kern Regel 17), die Zählung beginnt neu.
-- **If der Spieler viele kleine Maßnahmen setzt, um mehr Nachweise zu bekommen**: Das bringt nichts, weil nur `eingriffe_nachweis_max` Eingriffe je Fenster einen Kontrollverlauf haben. Es kostet auch nichts; es gibt keine Strafe für viele Eingriffe (Säule 4).
+- **If das Fenster schon `eingriffe_nachweis_max` Maßnahmen hat**: Weitere Maßnahmen wirken und tragen den Hinweis „Ohne eigenen Nachweis“ (Regel 4). Investitionen mit ID zählen nicht mit (Cross-Review D5). Ein neuer Besuch schließt das alte Fenster (Kern Regel 17), die Zählung beginnt neu.
+- **If der Spieler viele kleine Maßnahmen setzt, um mehr Nachweise zu bekommen**: Das bringt nichts, weil nur `eingriffe_nachweis_max` Maßnahmen je Fenster einen Kontrollverlauf haben. Es kostet auch nichts; es gibt keine Strafe für viele Eingriffe (Säule 4).
 
 **KI-Reederei**
 
@@ -323,7 +323,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 - `frachtberg_pm` und `deckel_teu` hängen zusammen: `rund_div(300 · frachtberg_pm, 1000) ≤ deckel_teu` und `≤ umstieg_grenze_teu`. Wer `deckel_teu` senkt, muss `frachtberg_pm` mitprüfen.
 - `leer_schwelle_pm` und `frachtberg_pm` wirken gemeinsam auf die leere Linie, weil sie keinen Frachtberg auf der Linie zulässt.
 
-**Von anderen GDDs, hier nur gelesen:** `engpass_max`, `schwere_pm` (Engpass und Grundsätze); `eingriffe_nachweis_max` (Simulationskern); `lage_schwelle_pm`, `takt_stufen_s` (Liniennetz und Takt); `deckel_teu` (Fracht und Nachfrage); `kapazitaet` (Weltdaten).
+**Von anderen GDDs, hier nur gelesen:** `engpass_max`, `schwere_pm` (Engpass und Grundsätze); `eingriffe_nachweis_max`, `investitionen_nachweis_max` (Simulationskern); `lage_schwelle_pm`, `takt_stufen_s` (Liniennetz und Takt); `deckel_teu` (Fracht und Nachfrage); `kapazitaet` (Weltdaten).
 
 ## Visual/Audio Requirements
 
@@ -438,7 +438,7 @@ Das System besitzt die Inhalte von Brennpunktliste und Brennpunkt-Sheet; die ver
 | Maßnahme Takt | „Linie Nord: Takt 12 h statt 6 h“ | |
 | Maßnahme Grundsatz | Name der Wahl aus Engpass und Grundsätze („Kurz laden“, „Direkte Fracht zuerst“) mit Satz zur Folge | |
 | Prognose | Stufe als Wort aus der Prognose | über 150 ms: „wird gerechnet“ |
-| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Eingriffe.“ mit N = `eingriffe_nachweis_max` | nur bei erreichter Grenze |
+| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen.“ mit N = `eingriffe_nachweis_max` | nur bei erreichter Grenze |
 | Knopf | „Maßnahme bestätigen“; gesperrt ohne Wahl | nicht Live: „Netz holt auf“ |
 
 Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden System (Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze); `nicht_gesichert` und `wartet_auf_sicherung` dem Kern.
@@ -456,7 +456,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 | `bm_bestaetigen` | Maßnahme bestätigen |
 | `bm_sichern` | Wird gesichert |
 | `bm_nicht_live` | Netz holt auf |
-| `bm_ohne_nachweis` | Ohne eigenen Nachweis: In diesem Fenster laufen schon N Eingriffe. |
+| `bm_ohne_nachweis` | Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen. |
 | `bm_kein_schiff` | Kein freies Schiff |
 | `bm_art_frachtberg`, `bm_art_hinkt`, `bm_art_unterbesetzt`, `bm_art_leer` | Frachtberg; Hinkt; Unterbesetzt; Fährt fast leer |
 
@@ -551,7 +551,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 - **AC-6** (Integration, vorläufig: Entscheidungs-Oberfläche) **GIVEN** BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, **WHEN** `takt_setzen(B, 2)` am Brennpunkt, `grundsatz_setzen(bei_stau, kurz_laden)` im Grundsätze-Blatt und `schiffszahl_setzen(A, 3)` im Linien-Panel angenommen werden, **THEN** gilt jedes Kommando als Maßnahme (Art, Besitzer 1, ID ungleich 0) und trägt genau eine eigene Eingriffs-ID. Die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und keine ID ist 0. Kein Logeintrag enthält mehr als ein Kommando.
 - **AC-7** (Logic) **GIVEN** die KI (Besitzer 2) gibt `schiffszahl_setzen(N, 3)` und der Spieler `linie_kaufen`, **WHEN** das Log gelesen wird, **THEN** trägt das KI-Kommando ID 0, ist keine Maßnahme und erscheint nicht in der Liste des Spielers. `linie_kaufen` trägt eine ID, zählt zum Fenster, ist aber keine Maßnahme.
 - **AC-8** (Logic) **GIVEN** das System ist geladen, **WHEN** die Kommandoregistrierung gelesen wird, **THEN** registriert dieses System 0 Kommandos. **GIVEN** `SR-Double` lehnt mit `zu_wenig_schiffe` und `LT-Double` mit `takt_unveraendert` ab, **WHEN** die Maßnahmen bestätigt werden, **THEN** zeigt das Sheet genau diese Gründe ohne eigenen Zusatzgrund, und Log, P und E bleiben unverändert.
-- **AC-9** (Integration) **GIVEN** im laufenden Fenster sind 2 Maßnahmen und 1 `linie_kaufen` angenommen, **WHEN** eine weitere Maßnahme gewählt wird, **THEN** liefert die Lesesicht vor dem Bestätigen den Hinweis „Ohne eigenen Nachweis“, die Maßnahme wird angenommen, wirkt und hat eine ID. Der Kern meldet für sie keinen Kontrollverlauf. Bei 2 Eingriffen fehlt der Hinweis. Nach Beginn eines neuen Besuchs fehlt er wieder. Es wird nie etwas gesperrt.
+- **AC-9** (Integration; Cross-Review D5) **GIVEN** im laufenden Fenster sind 2 Maßnahmen und 1 `linie_kaufen` angenommen, **WHEN** eine weitere Maßnahme gewählt wird, **THEN** fehlt der Hinweis „Ohne eigenen Nachweis“, weil Investitionen nicht mitzählen. Ist auch diese dritte Maßnahme angenommen und wird eine vierte gewählt, liefert die Lesesicht vor dem Bestätigen den Hinweis; die Maßnahme wird angenommen, wirkt und hat eine ID. Der Kern meldet für sie keinen Kontrollverlauf. Nach Beginn eines neuen Besuchs fehlt der Hinweis wieder. Es wird nie etwas gesperrt.
 
 **Brennpunkte (Regeln 5 bis 8)**
 
@@ -617,7 +617,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 **UI und Visual** (vorläufig: Entscheidungs-Oberfläche, Karte und Netzdarstellung). Alle Prüfungen laufen über `playwright@claude-plugins-official`. Die Screenshots werden aufbewahrt.
 
 - **AC-31** (UI) **GIVEN** die Lage aus AC-12, **WHEN** `bm-brennpunktliste.png` entsteht, **THEN** zeigt sie genau Engpass(3), FB(1, A) und Leer(C) in dieser Reihenfolge, dazu „und 2 weitere“. Die Liste liegt im unteren Daumenbereich, jede Zeile misst mindestens 44 dp. Ein bearbeiteter Brennpunkt trägt „Maßnahme gesetzt“ (`bm-liste-bearbeitet.png`).
-- **AC-32** (UI) **GIVEN** FB(1, A) mit gesperrtem „+1 Schiff“ (AC-17) und 3 Eingriffen im Fenster, **WHEN** das Sheet geöffnet und „Takt dichter“ gewählt wird (`bm-sheet-brennpunkt.png`), **THEN** gilt:
+- **AC-32** (UI) **GIVEN** FB(1, A) mit gesperrtem „+1 Schiff“ (AC-17) und 3 Maßnahmen im Fenster, **WHEN** das Sheet geöffnet und „Takt dichter“ gewählt wird (`bm-sheet-brennpunkt.png`), **THEN** gilt:
   - Der gesperrte Eintrag zeigt den Verweis auf Schiff kaufen und ist nicht wählbar.
   - Der gewählte Eintrag zeigt die Prognose des Doubles und den Knopf „Maßnahme bestätigen“.
   - Davor steht „Ohne eigenen Nachweis“.

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
+> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -153,7 +153,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 - **If der Brennpunkt aus T2-1 vor „Weiter ›“ verschwindet**: Der Schritt endet ohne `teil2_fertig`; Einstieg prüft Regel 9 neu und zeigt, falls vorhanden, den nächsten passenden Brennpunkt ab T2-1.
 - **If der Brennpunkt nach dem Öffnen des Sheets verschwindet oder seine Maßnahme nicht mehr annehmbar ist**: Das regelt 17 am Sheet. T2-2 bleibt stehen, bis „Verstanden“ getippt ist.
 - **If die Prognose der ersten Maßnahme in T2-2 noch rechnet**: 17 hebt die Zeile im Zustand des Laufs hervor; der Text bleibt gleich.
-- **If im Fenster schon `eingriffe_nachweis_max` Eingriffe liegen**: Das Sheet zeigt „Ohne eigenen Nachweis“ (Brennpunkte und Maßnahmen Regel 4). Teil 2 läuft unverändert.
+- **If im Fenster schon `eingriffe_nachweis_max` Maßnahmen liegen**: Das Sheet zeigt „Ohne eigenen Nachweis“ (Brennpunkte und Maßnahmen Regel 4). Teil 2 läuft unverändert.
 
 **Gleichzeitigkeit**
 

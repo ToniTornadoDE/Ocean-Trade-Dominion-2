@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -39,9 +39,9 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 
 **Eingriffs-IDs**
 
-7. `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, weil sie das laufende Netz sofort ändern (Entscheidung des Nutzers, 2026-11-14). Die Kaufzeile bekommt als Tag-Liste die ID; die Linie übernimmt sie als `eingriff_anlegen` (Liniennetz und Takt). Beide zählen bei `eingriffe_nachweis_max` mit (Brennpunkte und Maßnahmen Regel 4).
+7. `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, weil sie das laufende Netz sofort ändern (Entscheidung des Nutzers, 2026-11-14). Die Kaufzeile bekommt als Tag-Liste die ID; die Linie übernimmt sie als `eingriff_anlegen` (Liniennetz und Takt). Beide zählen nicht gegen `eingriffe_nachweis_max`, sondern gegen die eigene Grenze `investitionen_nachweis_max` (Simulationskern Regel 18, Start 2): Bis zu dieser Zahl bekommt jede Investition mit ID je Fenster einen eigenen Kontrollverlauf, gleich wie viele Maßnahmen schon laufen (Entscheidung des Nutzers, 2026-11-22, Cross-Review D5).
 8. `schiff_kaufen` und `region_erschliessen` tragen die ID 0 und keine Tags. Ein gekauftes Schiff liegt unzugeteilt auf Reede; seine Wirkung entsteht erst durch `schiffszahl_setzen`, eine Maßnahme mit eigenem Nachweis. Eine Region erlaubt nur und wirkt allein nicht.
-9. `linie_aufloesen` bleibt Kommando von Liniennetz und Takt. Dieses System legt dafür nur fest: Es kostet nichts, es gibt keine Erstattung, und es trägt eine Eingriffs-ID, weil es das laufende Netz sofort ändert.
+9. `linie_aufloesen` bleibt Kommando von Liniennetz und Takt. Dieses System legt dafür nur fest: Es kostet nichts, es gibt keine Erstattung, und es trägt eine Eingriffs-ID, weil es das laufende Netz sofort ändert. Es zählt wie Regel 7 gegen `investitionen_nachweis_max`.
 
 **Erschließung**
 
@@ -249,7 +249,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 - **If ein Kontrollverlauf einen Linien- oder Kaikauf weglässt**: Mit dem Kommando entfallen Kaufzeile und Netzänderung; die Kasse der Kontrolle ist um den Preis höher. Das Ergebnis des Kaufs enthält also seinen Preis. Welcher Wert gemessen wird, legt Nachweis fest.
 - **If ein Kontrollverlauf eine Maßnahme weglässt und dort die Kasse für einen späteren geloggten Kauf nicht reicht**: Der Kauf wird im Kontrollverlauf abgelehnt, der Fehlerzähler bleibt unverändert, seine Wirkung fließt in das Ergebnis der Maßnahme (Kern, Edge Cases).
 - **If ein Kauf ohne Eingriffs-ID (Schiff, Region) wirkt**: Er wird in keinem Kontrollverlauf weggelassen. Ein Schiff wirkt erst über `schiffszahl_setzen`, das den Nachweis trägt.
-- **If das Fenster schon `eingriffe_nachweis_max` Eingriffe hat**: `linie_kaufen`, `kai_kaufen` und `linie_aufloesen` wirken normal, bekommen aber keinen eigenen Kontrollverlauf; vor dem Bestätigen steht „Ohne eigenen Nachweis“ (wie Brennpunkte und Maßnahmen Regel 4). Ein Kauf wird nie gesperrt.
+- **If das Fenster schon `investitionen_nachweis_max` Investitionen mit ID hat**: Eine weitere `linie_kaufen`, `kai_kaufen` oder `linie_aufloesen` wirkt normal, bekommt aber keinen eigenen Kontrollverlauf; vor dem Bestätigen steht „Ohne eigenen Nachweis“ (wie Brennpunkte und Maßnahmen Regel 4). Wie viele Maßnahmen im Fenster laufen, spielt dafür keine Rolle (Cross-Review D5). Ein Kauf wird nie gesperrt.
 
 **Stilmaß**
 
@@ -356,7 +356,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Nr. | Ansicht | Inhalt | Öffnet aus |
 | ---- | ---- | ---- | ---- |
 | UI-1 | Investieren-Blatt | Kasse; Gruppen Schiffe, Linien, Kais, Regionen mit Preis aus der Lesesicht (Regel 19); nicht gedeckte Einträge gedimmt mit Satz; Netzstil als Wort | Kasse, Hafen-Panel, Verweise der Brennpunkte |
-| UI-2 | Bestätigung (Bestätigungsstreifen im Sheet, Entscheidungs-Oberfläche Regel 7) | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“; Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
+| UI-2 | Bestätigung (Bestätigungsstreifen im Sheet, Entscheidungs-Oberfläche Regel 7) | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“ (Grenze `investitionen_nachweis_max`); Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
 | UI-3 | Linie anlegen | Häfen auf der Karte antippen (2 bis 4, nur erschlossene; Ruf Hafenwahl der Karte, Entscheidungs-Oberfläche Regel 19); danach UI-2 | Eintrag „Neue Linie“ |
 | UI-4 | Nach dem Schiffskauf | Ort des Schiffs; Angebot zum Zuteilen als Maßnahme (`schiffszahl_setzen`, mit Prognose); „Später“ | Kauf eines Schiffs |
 | UI-5 | Region erschließen | Region in der Liste des Investieren-Blatts wählen, die Karte zeigt deren Häfen nur an (Entscheidung des Nutzers, Entscheidungs-Oberfläche K2a); Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“ |
@@ -373,14 +373,14 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
-| Regeln 1 bis 4, 7 bis 9, 15, 18 | `design/gdd/simulationskern.md` Regeln 11, 13 bis 17 | Kommando mit Prüfung und Wirkung, `kommando_pruefen`, Vormerkung von `quelle`, Eingriffs-IDs, Kontrollverlauf, Zustand je Schlüssel, Startzustand in Bereich 1 | vorhanden (Approved); kein Nachzug |
+| Regeln 1 bis 4, 7 bis 9, 15, 18 | `design/gdd/simulationskern.md` Regeln 11, 13 bis 18 | Kommando mit Prüfung und Wirkung, `kommando_pruefen`, Vormerkung von `quelle`, Eingriffs-IDs, Kontrollverlauf, Zustand je Schlüssel, Startzustand in Bereich 1 | vorhanden (Approved); kein Nachzug |
 | Regeln 1 bis 3, 6, Formulas | `design/gdd/wirtschaft-und-abrechnung.md` Regeln 3, 7, 11 | `kauf_pruefen`, `kauf_buchen`, Kauf nie unter null, eine Zeile `kauf` je Periode | vorhanden; Nachzug ausgeführt 2026-11-14 (Investitionsarten, beantwortete Open Questions, AC-14) |
 | Regeln 3, 12, 15 | `design/gdd/schiffe-und-reisen.md` Regel 2, Kommandotabelle | `schiff_anlegen` als Teilwirkung, unzugeteiltes Schiff, `flotte_max` | vorhanden; Nachzug ausgeführt 2026-11-14 (`schiff_anlegen` nur über `schiff_kaufen`, kein `schiffszahl_setzen` aus diesem System) |
 | Regeln 3, 9 bis 11, 15 | `design/gdd/liniennetz-und-takt.md` Regel 1, Kommandotabelle, Edge Cases | `linie_anlegen` als Teilwirkung, `linie_aufloesen`, „erschlossen“ vor dem Kommando, `takt_stufen_s` | vorhanden; Nachzug ausgeführt 2026-11-14 (`linie_anlegen` nur über `linie_kaufen`, Startlinie) |
 | Regel 13, Formulas | `design/gdd/engpass-und-grundsaetze.md` Regel 6, `kais_max` | `kais_setzen` als Teilwirkung, Obergrenze der Kais | vorhanden; Nachzug ausgeführt 2026-11-14 (`kais_max` wechselt zu diesem GDD, Open Question Kaikauf) |
 | Regeln 6, 10, 15, Formulas | `design/gdd/weltdaten.md` Regeln 15, Regionen, Häfen, `start_kais`, `kaufpreis` | Regionen als Einheit der Erschließung, Preise der Schiffsklassen | vorhanden; Nachzug ausgeführt 2026-11-14 (Open Questions beantwortet) |
 | Regel 18 | `design/gdd/spielstand.md` | Abschnitt `investitionen` Version 1 | vorhanden; kein Nachzug |
-| UI Requirements, Overview | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 2, 4, Katalog, Open Questions | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“; Investitionen mit ID zählen zu `eingriffe_nachweis_max` | vorhanden; Nachzug ausgeführt 2026-11-14 (Kaufkommandos in Regel 2, „Größere Klasse“ beantwortet) |
+| UI Requirements, Overview | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 2, 4, Katalog, Open Questions | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“; Investitionen mit ID zählen nicht zu `eingriffe_nachweis_max`, sondern zu `investitionen_nachweis_max` (Kern Regel 18; Cross-Review D5) | vorhanden; Nachzug ausgeführt 2026-11-14 (Kaufkommandos in Regel 2, „Größere Klasse“ beantwortet) |
 | Regeln 7 bis 9, UI-2 | `design/gdd/nachweis.md` Regeln 1, 6, 14, Edge Cases | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe; der Preis zählt nicht zum Messwert, „Einmalig gezahlt“ | in Arbeit; stimmt überein |
 | UI-2, UI-4 | `design/gdd/prognose.md` Regel 1 | Investitionen bekommen keine Prognose; Prognose nennt noch die alten Kommandonamen | in Arbeit; Kommandonamen beim GDD angleichen |
 | Overview, Regel 5 | `design/gdd/game-concept.md` Säule 5, MVP-Punkte 7 und 11, Kernmechanik 1 | Netzstil aus Investitionen; Kauf jederzeit statt an festen Zeitpunkten | vorhanden; Nachzug ausgeführt 2026-11-14 (MVP-Punkt 11 und Kernmechanik 1) |
@@ -473,7 +473,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 - **AC-14** (Logic) **GIVEN** `kasse` 30 000 000 (Seam) und Region 2 erschlossen (Seam, ohne Kauf), **WHEN** in einer Periode nacheinander `linie_kaufen([1, 3], 0)`, `kai_kaufen(3, 2)`, `schiff_kaufen(1, K)` und `region_erschliessen(3)` angenommen sind, **THEN** tragen Linien- und Kaikauf die Eingriffs-IDs a < b, Schiff und Region die ID 0; der Zähler der Eingriffs-IDs steigt um genau 2. Die Kaufzeile ist 2 000 000 + 3 000 000 + 7 200 000 + 10 800 000 = 23 000 000, `kasse` danach 7 000 000. Die Tags der Kaufzeile sind [a, b]. Die neue Linie hat `eingriff_anlegen` a und die Tag-Liste [a]. Fünf Linien- oder Kaikäufe in einer Periode ergeben eine Kaufzeile mit den 4 kleinsten IDs und gesetztem `tags_gekappt`.
 - **AC-15** (Logic) **GIVEN** die Startlinie, **WHEN** `linie_aufloesen` angenommen ist, **THEN** trägt das Kommando eine Eingriffs-ID c ≠ 0, das `LT-Double` protokolliert die Wirkung mit unveränderten Nutzdaten, und `kasse` und Hauptbuch bleiben unverändert. Für eine unbekannte Linie lautet der Grund `linie_unbekannt` (Liniennetz und Takt).
-- **AC-16** (Integration, vorläufig: Nachweis) **GIVEN** ein Fenster mit 3 Eingriffen des `MA-Double` (`eingriffe_nachweis_max` 3), **WHEN** `linie_kaufen` und `kai_kaufen` folgen, **THEN** werden beide angenommen und wirken, tragen IDs ≠ 0 und bekommen keinen eigenen Kontrollverlauf. Kein Kauf wird gesperrt.
+- **AC-16** (Integration, vorläufig: Nachweis; Cross-Review D5) **GIVEN** ein Fenster mit 3 Eingriffen des `MA-Double` (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), **WHEN** `linie_kaufen`, `kai_kaufen` und `linie_aufloesen` folgen, **THEN** werden alle drei angenommen, wirken und tragen IDs ≠ 0. `linie_kaufen` und `kai_kaufen` bekommen je einen eigenen Kontrollverlauf, `linie_aufloesen` keinen, und nur vor `linie_aufloesen` steht „Ohne eigenen Nachweis“. Kein Kauf wird gesperrt.
 
 **Erschließung (Regeln 10 und 11)**
 

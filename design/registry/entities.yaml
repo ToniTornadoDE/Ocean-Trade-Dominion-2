@@ -732,8 +732,21 @@ constants:
       - design/gdd/test-messung.md
       - design/gdd/einstieg.md
     value: 3
-    unit: Eingriffe je Fenster (vorläufig, Spike)
+    unit: Maßnahmen je Fenster; Investitionen mit ID zählen in investitionen_nachweis_max (vorläufig, Spike; Cross-Review D5)
     added: 2026-11-08
+    revised: 2026-11-23
+  - name: investitionen_nachweis_max
+    status: active
+    source: design/gdd/simulationskern.md
+    referenced_by:
+      - design/gdd/simulationskern.md
+      - design/gdd/nachweis.md
+      - design/gdd/investitionen-und-netzstile.md
+      - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/test-messung.md
+    value: 2
+    unit: Investitionen mit ID je Fenster mit eigenem Kontrollverlauf (vorläufig, Spike; Entscheidung des Nutzers 2026-11-22, Cross-Review D5)
+    added: 2026-11-23
     revised: ""
   - name: besuch_pause_s
     status: active

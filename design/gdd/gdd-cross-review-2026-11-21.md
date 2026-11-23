@@ -512,7 +512,7 @@ Punkt 7 („Nachzug offen“, 25 Stellen) ist erledigt: Der Vermerk steht in kei
 
 ## Einordnung der Warnungen (2026-11-22)
 
-Entscheidung des Nutzers vom 2026-11-22. „Jetzt behoben“ heißt: Der Text ist am 2026-11-22 in den genannten GDDs geändert, im Arbeitsbaum, aber noch nicht committet. Den Commit führt der Nutzer aus. A9, A15, S1-c, S2-a und S2-b entscheidet die Kern-ADR. D5 und D7 sind offen, weil die freigegebene Option so nicht umsetzbar ist (Rückfrage).
+Entscheidung des Nutzers vom 2026-11-22. „Jetzt behoben“ heißt: Der Text ist am 2026-11-22 in den genannten GDDs geändert und mit Commit 4f00e7e eingetragen. Alle Annahmen aus dieser Umsetzung hat der Nutzer bestätigt. A9, A15, S1-c, S2-a und S2-b entscheidet die Kern-ADR. D5 und D7 hat der Nutzer nach Rückfrage entschieden (2026-11-22): D5 ist am 2026-11-23 umgesetzt (nicht in 4f00e7e), D7 ist zurückgestellt.
 
 | ID | Einordnung | Beleg oder Frist |
 |---|---|---|
@@ -541,7 +541,7 @@ Entscheidung des Nutzers vom 2026-11-22. „Jetzt behoben“ heißt: Der Text is
 | K-a bis K-d | behoben | Karte AC-40, Zeilen 90, 486, 488, Regel 10; Art Bible Zeile 252 |
 | I1 | jetzt behoben (Reste) | Nachweis, Liniennetz, Zeitraffer, EO, Reederei-Identität, Engpass, Wirtschaft, Weltdaten, Registry; historische Nachzug-Listen bleiben als Protokoll |
 | I2, I5, I6, I7, I8, I10 | jetzt behoben | Engpass Formel Example; Brennpunkte Regel 2; EO Edge Case und Regel 18; Einstieg AC-11; Registry |
-| I3 | war bereits geregelt | Engpass AC-42: „Unerreichbare Gründe löst ein Test-Hook aus“ |
+| I3 | war bereits geregelt (vom Nutzer bestätigt) | Engpass AC-42: „Unerreichbare Gründe löst ein Test-Hook aus“ |
 | I4 | akzeptiert | Tuning Knobs bei `standard` keine Pflicht |
 | I9 | jetzt behoben | Ereignisse `takt_s` → `ereignis_takt_s`; 10 Registry-Einträge |
 | I11 | jetzt behoben, Option (a) | Nachweis „Drei und mehr bereite Fenster“, AC-74 |
@@ -550,9 +550,9 @@ Entscheidung des Nutzers vom 2026-11-22. „Jetzt behoben“ heißt: Der Text is
 | D2 | akzeptiert | Engpass Edge Case; Playtest beobachtet |
 | D3 | jetzt behoben, Option (a) | Konzept, Risiken; Wirtschaft OQ 1 (Spike-Messung bleibt) |
 | D4 | Text jetzt behoben; Messung zurückgestellt bis Prüfpunkt A | Investitionen Edge Case, Tuning Knobs, Open Questions |
-| D5 | offen, Rückfrage an den Nutzer | Option (a) hebt die Nutzerentscheidung vom 2026-11-14 (Investitionen Regel 7) und den Investitions-Nachweis auf |
+| D5 | behoben am 2026-11-23, Option (a1) nach Rückfrage: Investitionen mit ID zählen nicht gegen `eingriffe_nachweis_max`, eigene Grenze `investitionen_nachweis_max` 2; die Entscheidung vom 2026-11-14 bleibt | Kern Regel 18, Formeln, Edge Case, Tuning Knobs, AC-39, AC-81; Nachweis Regeln 2, 12, Edge Cases, AC-75; Investitionen Regeln 7, 9, Edge Case, AC-16; Brennpunkte Regel 4, Edge Cases, AC-9, AC-32; Test-Messung Regel 7; Prognose; Einstieg; Registry |
 | D6 | behoben (2026-11-21); Messung zurückgestellt bis Prüfpunkt A | KI Overview, Konzept; KI OQ 8 |
-| D7 | offen, Rückfrage an den Nutzer | `start_kais` steht schon in allen Häfen auf 1 (Weltdaten), Option (a) ist nicht umsetzbar; Messung bis Prüfpunkt A |
+| D7 | zurückgestellt bis Prüfpunkt A (Entscheidung des Nutzers, 2026-11-22): erst messen, ob der Kai-Engpass im Test fehlt | `start_kais` steht schon in allen Häfen auf 1 (Weltdaten), Option (a) entfällt |
 | G1, G5, G7 | akzeptiert | – |
 | G2, G3 | zurückgestellt bis Prüfpunkt A (Messung) | Test-Messung, Spike |
 | G4 | zurückgestellt bis Playtest / Vertical Slice | – |

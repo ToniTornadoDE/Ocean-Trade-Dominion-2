@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -37,7 +37,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 **Eingriff und Fenster**
 
 1. Ein Eingriff ist jedes Spielerkommando mit Eingriffs-ID ungleich 0 (Simulationskern Regel 15): die Maßnahmen (Brennpunkte und Maßnahmen Regel 1) und die Investitionen mit ID, nämlich `linie_kaufen`, `kai_kaufen` und `linie_aufloesen` (Investitionen und Netzstile Regeln 7 und 9). `schiff_kaufen` und `region_erschliessen` tragen die ID 0 und sind keine Eingriffe; ein gekauftes Schiff wirkt erst über `schiffszahl_setzen`, eine Maßnahme mit eigenem Nachweis. Kommandos der KI-Reederei tragen die ID 0 und bekommen nie einen Nachweis. Für Zwischenstand, Fenster, Blick und das Schließen bei einem neuen Eingriff gilt Simulationskern Regel 17; dieses GDD definiert sie nicht neu.
-2. Einen eigenen Nachweis bekommt jeder Eingriff mit eigenem Kontrollverlauf, also höchstens `eingriffe_nachweis_max` je Fenster (Simulationskern Regel 18). Weitere Eingriffe sind „nicht ermittelt“; ihre Wirkung steckt im Rest.
+2. Einen eigenen Nachweis bekommt jeder Eingriff mit eigenem Kontrollverlauf, also je Fenster höchstens `eingriffe_nachweis_max` Maßnahmen und daneben höchstens `investitionen_nachweis_max` Investitionen mit ID. Die beiden Grenzen zählen getrennt; ein Kauf nimmt keiner Maßnahme den Platz (Simulationskern Regel 18; Entscheidung des Nutzers, 2026-11-22, Cross-Review D5). Weitere Eingriffe derselben Art sind „nicht ermittelt“; ihre Wirkung steckt im Rest.
 
 **Messwerte**
 
@@ -58,7 +58,7 @@ Hier löst sich Säule 3 ein: „Vor dem Bestätigen die Prognose, danach der Na
 9. **Satz.** Er nennt das Was (Kommando mit altem und neuem Wert) und das Warum (den Erklärwert mit der größten Bedeutung, Rangfolge in den Formulas). Die Texte stehen in den UI Requirements.
 10. **Vergleich mit der Prognose.** „wie prognostiziert“, „stärker als prognostiziert“, „schwächer als prognostiziert“, „anders als prognostiziert“ (Richtung abweichend) oder „ohne Prognose“.
 11. **Rest.** Ab zwei Eingriffen mit Kontrollverlauf steht „Zusammenspiel/Markt“ als eigene Karte unter den Eingriffen. Pille und Betrag zeigen den Rest (`rest_v`). Der Satz ist fest und nennt danach das Warum aus `erklaerwert_rang` gegen OhneAlle, falls `ursache` ≠ 0. Einen Vergleich gibt es nicht; die Stelle bleibt leer. Darunter steht immer eine Zeile „zusammen“ mit kleiner Pille und Betrag für die Gesamtwirkung des Fensters `wert_haupt − wert_ohne_alle`, eingestuft mit der Basis von OhneAlle. Die Karte wird nie versteckt. Bei einem Eingriff entfallen Rest und „zusammen“.
-12. **Nicht ermittelt.** Ohne Stufe und Betrag. Der Satz nennt einen von fünf Gründen: Grenze `eingriffe_nachweis_max` erreicht, Zwischenstand fehlt (auch wenn der Kern einen Auftrag wegen `zwischenstand_max` verwirft), Versuche erschöpft (`kontroll_versuche_max`), Regeldaten geändert oder Wert ungültig (Formel `wert_gueltig`). Geschätzt wird nie (Simulationskern Regel 19).
+12. **Nicht ermittelt.** Ohne Stufe und Betrag. Der Satz nennt einen von fünf Gründen: Grenze erreicht (`eingriffe_nachweis_max` bei Maßnahmen, `investitionen_nachweis_max` bei Investitionen), Zwischenstand fehlt (auch wenn der Kern einen Auftrag wegen `zwischenstand_max` verwirft), Versuche erschöpft (`kontroll_versuche_max`), Regeldaten geändert oder Wert ungültig (Formel `wert_gueltig`). Geschätzt wird nie (Simulationskern Regel 19).
 
 **Anzeige**
 
@@ -241,8 +241,8 @@ The wert_gueltig formula is defined as:
 
 - **If ein späterer Eingriff einen früheren auf demselben Ziel zurücknimmt** (etwa Takt 24 h → 12 h, dann 12 h → 24 h): Beide behalten ihren eigenen Nachweis (Brennpunkte und Maßnahmen, Edge Cases; Simulationskern Regel 18). Der Kontrollverlauf ohne den ersten enthält noch die Rücknahme, sein Ergebnis liegt daher nahe 0; das Ergebnis der Rücknahme ist deutlich, und der Rest gleicht beides aus. Der Satz erkennt den Fall daran, dass ein späterer Eingriff dasselbe Ziel und denselben Parameter auf den Wert vor dem früheren setzt, und nutzt den Baustein „Rücknahme“: der erste „galt nur {Dauer}“, die Rücknahme „ohne sie hätte …“, der Rest „Die Rücknahme hob den ersten Eingriff auf“. Die Zeile „zusammen“ der Rest-Karte (Regel 11) zeigt hier die Gesamtwirkung beider Eingriffe, meist nahe 0. Zusammenfassen gibt es nicht, weil es Simulationskern Regel 18 ändern würde (Open Questions).
 - **If zwei Eingriffe auf dasselbe Ziel in dieselbe Richtung gehen** (Takt 24 h → 12 h → 8 h): Beide bekommen einen eigenen Nachweis; der Satz nennt jeweils alten und neuen Wert. Die gemeinsame Wirkung steht in der Zeile „zusammen“ der Rest-Karte (Regel 11).
-- **If der Spieler viele kleine Schritte setzt, um mehr Nachweise zu bekommen**: Nur `eingriffe_nachweis_max` Eingriffe je Fenster haben einen Kontrollverlauf, die übrigen sind „nicht ermittelt“ (Regel 2). Es gibt weder Belohnung noch Strafe; der Nachweis zahlt nichts aus.
-- **If ein Fenster mehr als `eingriffe_nachweis_max` Eingriffe hat**: Die Plätze gehen in Log-Reihenfolge an die ersten Eingriffe (Simulationskern Regel 18). Die späteren lauten „nicht ermittelt“ mit Grund „Grenze erreicht“; ihre Wirkung steckt im Rest, sobald k ≥ 2 ist. Bei k = 1 gibt es keinen Rest, und die Wirkung der späteren bleibt unbenannt; die Liste sagt das im Satz der nicht ermittelten Karte.
+- **If der Spieler viele kleine Schritte setzt, um mehr Nachweise zu bekommen**: Nur `eingriffe_nachweis_max` Maßnahmen und `investitionen_nachweis_max` Investitionen je Fenster haben einen Kontrollverlauf, die übrigen sind „nicht ermittelt“ (Regel 2). Es gibt weder Belohnung noch Strafe; der Nachweis zahlt nichts aus.
+- **If ein Fenster mehr als `eingriffe_nachweis_max` Maßnahmen oder mehr als `investitionen_nachweis_max` Investitionen hat**: Die Plätze gehen je Art in Log-Reihenfolge an die ersten Eingriffe (Simulationskern Regel 18). Die späteren lauten „nicht ermittelt“ mit Grund „Grenze erreicht“; ihre Wirkung steckt im Rest, sobald k ≥ 2 ist. Bei k = 1 gibt es keinen Rest, und die Wirkung der späteren bleibt unbenannt; die Liste sagt das im Satz der nicht ermittelten Karte.
 
 **Fenster und Zeit**
 
@@ -274,7 +274,7 @@ The wert_gueltig formula is defined as:
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Kontrollverläufe, Zwischenstand, Fensterende, Eingriffs-IDs, Status „nicht ermittelt“, `verwaltung`, `fenster_max_s`, `eingriffe_nachweis_max`, `kontroll_versuche_max` (Regeln 15 bis 19, 26) | Approved; nennt Nachweis |
+| Simulationskern | hart | Kontrollverläufe, Zwischenstand, Fensterende, Eingriffs-IDs, Status „nicht ermittelt“, `verwaltung`, `fenster_max_s`, `eingriffe_nachweis_max`, `investitionen_nachweis_max`, `kontroll_versuche_max` (Regeln 15 bis 19, 26) | Approved; nennt Nachweis |
 | Wirtschaft und Abrechnung | hart | kumulierte Erlöse, Betriebskosten und TEU in Haupt- und Kontrollverlauf (Regeln 11 und 13), `erloes_grund` | Approved; nennt Nachweis; seine Open Question „Welcher Wert misst das Ergebnis?“ ist als beantwortet markiert (Regel 3, Nachzug eingetragen 2026-11-21) |
 | Brennpunkte und Maßnahmen | hart | Kommando und ID je Maßnahme (Regel 1) | Approved; nennt Nachweis |
 | Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` | Approved; nennt Nachweis (Nachzug eingetragen 2026-11-21) |
@@ -304,7 +304,7 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 | Name | Start | Sichere Spanne | Zu hoch | Zu niedrig | Besitzer |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 | `fenster_min_s` | 21 600 (6 h) | 3 600 bis 43 200 | Nachweis erst viele Besuche später; bei 4 Besuchen am Tag wird fast jedes Öffnen ein Blick | Fenster endet vor der Wirkung, viele Ergebnisse in der Totzone | Wert vom Nachweis festgelegt (Simulationskern Open Questions), Tabelle im Simulationskern |
-| `nachweis_fenster_max` | 21 (etwa 7 Tage bei 3 Fenstern am Tag) | 7 bis 60 | Speicher in `verwaltung`, höchstens 1 024 Byte je Fenster mit 3 Eingriffen und Rest | Logbuch zu kurz, Test-Messung verliert Werte | Nachweis |
+| `nachweis_fenster_max` | 21 (etwa 7 Tage bei 3 Fenstern am Tag) | 7 bis 60 | Speicher in `verwaltung`, höchstens 1 024 Byte je Fenster mit 3 Eingriffen und Rest; mit 3 Maßnahmen, 2 Investitionen und Rest hochgerechnet höchstens 1 536 Byte (Cross-Review D5) | Logbuch zu kurz, Test-Messung verliert Werte | Nachweis |
 | `stufe_klein_pm` | 20 | 10 bis 50 | Totzone zu breit | Rauschen erscheint als Wirkung | gemeinsam mit Prognose, Prognose führt |
 | `stufe_mittel_pm` | 80 | 50 bis 150 | „mittel“ selten | „mittel“ inflationär | gemeinsam mit Prognose, Prognose führt |
 | `stufe_gross_pm` | 200 | 120 bis 400 | „groß“ selten | „groß“ inflationär | gemeinsam mit Prognose, Prognose führt |
@@ -320,7 +320,7 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 - `nachweis_fenster_max` muss so groß sein, dass die Test-Messung jedes Fenster übernommen hat, bevor es entfällt.
 - `fenster_min_s` muss unter `fenster_max_s` (172 800) liegen.
 
-**Nur gelesen, Wert gehört anderen GDDs:** `fenster_max_s`, `eingriffe_nachweis_max`, `kontroll_versuche_max` (Simulationskern); `perioden_max`, `erloes_grund`, `skala_geld` (Wirtschaft und Abrechnung); `betriebskosten_tag` (Weltdaten, Zahlen aus Wirtschaft und Abrechnung).
+**Nur gelesen, Wert gehört anderen GDDs:** `fenster_max_s`, `eingriffe_nachweis_max`, `investitionen_nachweis_max`, `kontroll_versuche_max` (Simulationskern); `perioden_max`, `erloes_grund`, `skala_geld` (Wirtschaft und Abrechnung); `betriebskosten_tag` (Weltdaten, Zahlen aus Wirtschaft und Abrechnung).
 
 ## Visual/Audio Requirements
 
@@ -509,7 +509,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 | Grund | Text |
 | ---- | ---- |
-| Grenze erreicht | „In diesem Fenster hatten schon {eingriffe_nachweis_max} Eingriffe einen Nachweis.“ Bei k ≥ 2 folgt „Die Wirkung steckt in Zusammenspiel/Markt.“, bei k = 1 „Ihre Wirkung bleibt ohne Namen.“ |
+| Grenze erreicht | Bei einer Maßnahme „In diesem Fenster hatten schon {eingriffe_nachweis_max} Maßnahmen einen Nachweis.“, bei einer Investition „In diesem Fenster hatten schon {investitionen_nachweis_max} Investitionen einen Nachweis.“ Bei k ≥ 2 folgt „Die Wirkung steckt in Zusammenspiel/Markt.“, bei k = 1 „Ihre Wirkung bleibt ohne Namen.“ |
 | Zwischenstand fehlt | „Der Ausgangsstand für den Vergleich fehlt.“ |
 | Versuche erschöpft | „Die Vergleichsrechnung brach {kontroll_versuche_max}-mal ab.“ |
 | Regeln geändert | „Die Spielregeln wurden während der Rechnung geändert.“ |
@@ -562,7 +562,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 **Testvoraussetzungen**
 
 - **Netz NW-1** in `tests/fixtures/nachweis/`: Besitzer 1 ist der Spieler, Besitzer 2 die KI-Reederei. Der Spieler hat die Linie A = [1, 2] mit Umlauf 43 200 s (12 h) und die Linie B = [2, 3]. Schiffsklasse K (Küstenfrachter) hat `betriebskosten_tag` 800 000, Klasse H einen höheren Wert; damit ist `bk_min` = 800 000. Eine Region R ist für Besitzer 1 noch nicht erschlossen.
-- **Regeldaten:** `skala_geld` 100, `stufe_klein_pm` 20, `stufe_mittel_pm` 80, `stufe_gross_pm` 200, `fenster_min_s` 21 600, `fenster_max_s` 172 800, `nachweis_fenster_max` 21, `ursache_min_pm` 200, `gew_wz_pm` 1000, `gew_wt_pm` 500, `eingriffe_nachweis_max` 3, `kontroll_versuche_max` 3, `perioden_max` 14, `erloes_grund` 2 000, `deckel` 9 · 10^15. Benannte Werte liest jeder Test aus der Datendatei und nicht aus einem Literal. Ausnahme sind die Grenzwerttests, bei denen die genaue Zahl der Prüfpunkt ist.
+- **Regeldaten:** `skala_geld` 100, `stufe_klein_pm` 20, `stufe_mittel_pm` 80, `stufe_gross_pm` 200, `fenster_min_s` 21 600, `fenster_max_s` 172 800, `nachweis_fenster_max` 21, `ursache_min_pm` 200, `gew_wz_pm` 1000, `gew_wt_pm` 500, `eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2, `kontroll_versuche_max` 3, `perioden_max` 14, `erloes_grund` 2 000, `deckel` 9 · 10^15. Benannte Werte liest jeder Test aus der Datendatei und nicht aus einem Literal. Ausnahme sind die Grenzwerttests, bei denen die genaue Zahl der Prüfpunkt ist.
 - **Prognose-Messpunkte:** 3 600, 14 400, 43 200, 86 400 und 172 800 s (Prognose Regel 6).
 - **Doubles für Logic-ACs:**
   - `Kern-Double`: liefert je Fenster `t_z`, `t_ende`, die Verläufe Haupt, Kontrolle_i und OhneAlle, je Verlauf entweder fertig oder „nicht ermittelt“ mit Grund, das Eingriffs-Log mit IDs und Besitzer sowie die Ereignisse Fensterende, Öffnen und Besuchsende.
@@ -678,7 +678,8 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 - **AC-39** (Logic, Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 12 h)` und 1 800 s später E2 `takt_setzen(A, 12 h → 24 h)`, im Fenster BE Haupt 1 000 000, Kontrolle_1 990 000, Kontrolle_2 1 200 000, OhneAlle 1 000 000, **WHEN** das Fenster fertig wird, **THEN** ist `ergebnis` E1 = +10 000, E2 = −200 000 und Rest = +190 000. E2 wird als Rücknahme von E1 erkannt; die Sätze nutzen den Baustein „Rücknahme“ (E1 „galt nur 30 min“). Die Rest-Karte zeigt „zusammen“ = 0 mit Stufe 0. Beide Eingriffe behalten ihren eigenen Nachweis. (Texte: UI Requirements)
 - **AC-40** (Logic, keine Rücknahme) **GIVEN** E1 `takt_setzen(A, 24 h → 12 h)` und E2 `takt_setzen(A, 12 h → 8 h)` beziehungsweise E2 auf Linie B, **WHEN** die Sätze gebildet werden, **THEN** nutzt keiner den Baustein „Rücknahme“, und in beiden Fällen zeigt die Rest-Karte die Stufe des Rests und darunter die Zeile „zusammen“ mit eigener Stufe (Regel 11).
-- **AC-41** (Logic, k = 1 an der Grenze) **GIVEN** `eingriffe_nachweis_max` = 1 und zwei Eingriffe, **WHEN** das Fenster fertig wird, **THEN** gibt es keine Rest-Karte, E2 lautet „nicht ermittelt (Grenze erreicht)“, und sein Satz sagt, dass seine Wirkung unbenannt bleibt.
+- **AC-41** (Logic, k = 1 an der Grenze) **GIVEN** `eingriffe_nachweis_max` = 1 und zwei Maßnahmen, **WHEN** das Fenster fertig wird, **THEN** gibt es keine Rest-Karte, E2 lautet „nicht ermittelt (Grenze erreicht)“, und sein Satz sagt, dass seine Wirkung unbenannt bleibt.
+- **AC-75** (Logic, Regel 2, Cross-Review D5) **GIVEN** `eingriffe_nachweis_max` = 3, `investitionen_nachweis_max` = 2 und im Fenster in Log-Reihenfolge E1 `linie_kaufen`, E2 bis E4 Maßnahmen, E5 `kai_kaufen` und E6 `linie_aufloesen`, **WHEN** das Fenster fertig wird, **THEN** haben E1 bis E5 einen eigenen Nachweis, E6 lautet „nicht ermittelt (Grenze erreicht)“ mit dem Satz über 2 Investitionen, und seine Wirkung steckt in der Rest-Karte.
 - **AC-42** (Logic, kurzes Fenster) **GIVEN** E1 auf Linie A (Umlauf 43 200 s) und ein Fenster von 10 800 s, **WHEN** der Satz gebildet wird, **THEN** gilt die Stufe, und der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (3 h von 12 h); spätere Wirkung fehlt.“ **GIVEN** ein Fenster von 43 200 s, **THEN** fehlt der Hinweis. **GIVEN** ein `grundsatz_setzen` mit Fenster 10 800 s, **THEN** fehlt der Hinweis.
 - **AC-43** (Logic, Ergebnis 0) **GIVEN** `ergebnis` = 0, **WHEN** gerechnet wird, **THEN** ist die Stufe 0 „kaum Wirkung“, `ursache` = 0, und der Satz nennt nur das Was.
 - **AC-44** (Logic, ohne Prognose) **GIVEN** E1 ohne Ablage im `PG-Double`, **WHEN** das Fenster fertig wird, **THEN** ist `vergleich` = 9, `abstand` fehlt, und die Lesesicht für die Test-Messung markiert E1 als „nicht für die Trefferquote“. **GIVEN** E1 wurde vor dem Fertigwerden der Prognose bestätigt und der Abschluss hat den benötigten Messpunkt geschrieben, **THEN** ist `vergleich` ≠ 9, und E1 zählt für die Trefferquote. **GIVEN** der Abschluss endete vor dem benötigten Messpunkt, **THEN** ist `vergleich` = 9.

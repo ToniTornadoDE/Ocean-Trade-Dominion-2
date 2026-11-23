@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
+> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -58,7 +58,7 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 
    Kommandos der KI-Reederei tragen die ID 0. Sie sind keine Eingriffe und erscheinen nie.
 6. Jede Eingriffs-ID wird je Welt höchstens einmal übernommen. Der Kern vergibt die IDs aufsteigend aus einem Zähler (Simulationskern Regel 15). Die Messung hält deshalb im Kopf `letzte_id` (4 Byte): die höchste ID, die sie behandelt hat, übernommen oder verworfen. Eine ID ≤ `letzte_id` wird übersprungen. Erreicht dasselbe Fenster nach einem Neuladen erneut Bereit, kommen keine doppelten Sätze dazu, und `eingriffe_verworfen` steigt nicht erneut. Ein Weltwechsel setzt `letzte_id` auf 0 (Edge Cases).
-7. Investitionen ohne Prognose (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`) bekommen Status 1. Eingriffe über `eingriffe_nachweis_max` hinaus bekommen Status 2; das gilt auch für eine Investition, denn „nicht ermittelt“ geht vor „ohne Prognose“. Beide zählen nicht für die Trefferquote, stehen aber in der Liste. Hat der Spieler im selben Nachweis-Fenster nach `t_i` dieses Eingriffs einen Kauf angenommen (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`, `linie_aufloesen`; gelesen aus dem Log des Kerns mit Spielzeit), bekommt ein sonst bewerteter Eingriff Status 3: `sp`, `se`, `vergleich` und `abstand` stehen wie bei Status 0, er zählt aber nicht für die Trefferquote und wird getrennt ausgewertet, weil der Kontrollverlauf den Kauf enthält, die Prognose nicht (Entscheidung des Nutzers, 2026-11-22, Cross-Review S3-b).
+7. Investitionen ohne Prognose (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`) bekommen Status 1. Maßnahmen über `eingriffe_nachweis_max` und Investitionen über `investitionen_nachweis_max` hinaus bekommen Status 2 (Simulationskern Regel 18; Cross-Review D5); bei einer Investition gilt das, weil „nicht ermittelt“ vor „ohne Prognose“ geht. Beide zählen nicht für die Trefferquote, stehen aber in der Liste. Hat der Spieler im selben Nachweis-Fenster nach `t_i` dieses Eingriffs einen Kauf angenommen (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`, `linie_aufloesen`; gelesen aus dem Log des Kerns mit Spielzeit), bekommt ein sonst bewerteter Eingriff Status 3: `sp`, `se`, `vergleich` und `abstand` stehen wie bei Status 0, er zählt aber nicht für die Trefferquote und wird getrennt ausgewertet, weil der Kontrollverlauf den Kauf enthält, die Prognose nicht (Entscheidung des Nutzers, 2026-11-22, Cross-Review S3-b).
 
 **Halten**
 
