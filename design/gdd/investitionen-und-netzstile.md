@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -284,8 +284,8 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 | Entscheidungs-Oberfläche | hart | Lesesicht, `erschlossen`, Kaufkommandos | Approved |
 | Brennpunkte und Maßnahmen | weich | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“ | Approved |
 | Spielstand | hart für dieses System | Abschnitt `investitionen`, Version 1 | Approved |
-| Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | in Arbeit |
-| Prognose | offen | ob Käufe eine Prognose bekommen, entscheidet Prognose | in Arbeit |
+| Nachweis | hart | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe mit ID | Approved |
+| Prognose | weich | Käufe bekommen keine Prognose (Prognose, Detailed Design) | Approved |
 | Einstieg | weich | zeigt den Startzustand | Approved |
 | Test-Messung | weich | Stilmaß `hub_pm`, erschlossene Regionen | Approved |
 | Fortschritt (Alpha) | hart | erschlossene Regionen, weitere Senken | nicht entworfen |
@@ -369,7 +369,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 ## Cross-References
 
-**Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers und ist nicht Teil dieses GDD (Dependencies, Nachzüge). Die GDDs mit Status „offen“ existieren noch nicht und bestätigen ihren Teil beim Schreiben.
+**Nachzug** heißt: Ein freigegebenes GDD muss Text ändern; das geschieht nur mit eigener Freigabe des Nutzers und ist nicht Teil dieses GDD (Dependencies, Nachzüge). „offen“ steht nur noch in Zeilen mit Alpha-Systemen, die noch nicht entworfen sind; sie bestätigen ihren Teil beim Schreiben.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
@@ -382,7 +382,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Regel 18 | `design/gdd/spielstand.md` | Abschnitt `investitionen` Version 1 | vorhanden; kein Nachzug |
 | UI Requirements, Overview | `design/gdd/brennpunkte-und-massnahmen.md` Regeln 2, 4, Katalog, Open Questions | Verweise „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“; Investitionen mit ID zählen nicht zu `eingriffe_nachweis_max`, sondern zu `investitionen_nachweis_max` (Kern Regel 18; Cross-Review D5) | vorhanden; Nachzug ausgeführt 2026-11-14 (Kaufkommandos in Regel 2, „Größere Klasse“ beantwortet) |
 | Regeln 7 bis 9, UI-2 | `design/gdd/nachweis.md` Regeln 1, 6, 14, Edge Cases | `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` sind Eingriffe; der Preis zählt nicht zum Messwert, „Einmalig gezahlt“ | in Arbeit; stimmt überein |
-| UI-2, UI-4 | `design/gdd/prognose.md` Regel 1 | Investitionen bekommen keine Prognose; Prognose nennt noch die alten Kommandonamen | in Arbeit; Kommandonamen beim GDD angleichen |
+| UI-2, UI-4 | `design/gdd/prognose.md` Regel 1 | Investitionen bekommen keine Prognose | Approved; Prognose nennt die neuen Kommandonamen (Detailed Design) |
 | Overview, Regel 5 | `design/gdd/game-concept.md` Säule 5, MVP-Punkte 7 und 11, Kernmechanik 1 | Netzstil aus Investitionen; Kauf jederzeit statt an festen Zeitpunkten | vorhanden; Nachzug ausgeführt 2026-11-14 (MVP-Punkt 11 und Kernmechanik 1) |
 | Visual/Audio, Game Feel, UI | `design/art/art-bible.md` Abschnitt 2 | Knochenweiß-Bogen, Petrol-Kopf mit Hausfarbe, Messing nur Prognose, Zinnober nur Engpass | vorhanden |
 | Dependencies | `design/gdd/systems-index.md` Zeile 12 | Abhängigkeiten, Reederei-Identität als weiche Abhängigkeit | geändert 2026-11-14 (Designed) |
@@ -408,7 +408,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 - **Ziel-Doubles für Logic-ACs:** `SR-Double` ersetzt die Teilwirkung `schiff_anlegen`, `LT-Double` die Teilwirkung `linie_anlegen` und das Kommando `linie_aufloesen`, `EG-Double` die Teilwirkung `kais_setzen`. Jedes liefert einen einstellbaren Prüfgrund (Standard `ok`) und hat eine leere Wirkung. Alle Doubles und die echte Wirtschaft schreiben in ein gemeinsames **Aufrufprotokoll** (Ziel-Prüfung, `kauf_pruefen`, `kauf_buchen`, Ziel-Wirkung, mit Argumenten).
 - **`KI-Double`** gibt Kommandos als Besitzer 2 zu vorgegebenen Sekunden. **`MA-Double`** ist eine Testmaßnahme mit Eingriffs-ID ohne Kosten. **`FA-Double`** (aus Wirtschaft) ruft `fracht_abgeliefert` in Phase 30.
 - **Szenario `IN`:** `IN-Welt`, `IN0`, Startzustand für die Besitzer 1 und 2, `aufkommen` 0 (keine Erlöse), 7 Tage. Kaufkommandos von Besitzer 1: +3600 `region_erschliessen(2)`, +7200 `linie_kaufen([1, 3], 0)`, +10 800 `kai_kaufen(3, 2)`, Tag 2 `schiff_kaufen(1, K)`. Das `KI-Double` gibt an Tag 3 `region_erschliessen(1)`.
-- **Kennzeichnung:** „vorläufig: X“ heißt, das Kriterium hängt an einem nicht entworfenen GDD oder einem offenen Nachzug. Alle Kriterien mit `kauf_buchen` für `linie`, `kai` oder `region` und alle mit Teilwirkungen hängen am jeweiligen Nachzug (Dependencies), ohne dass das einzeln vermerkt ist.
+- **Kennzeichnung:** „vorläufig“ kennzeichnet nur noch Kriterien, die an einer offenen Frage, einer Messung oder einer noch fehlenden UX-Spezifikation hängen. Alle MVP-GDDs, auch der Simulationskern, sind Approved (Gate-Check Lauf 3, 2026-11-23). Die Nachzüge, an denen die Kriterien mit `kauf_buchen` für `linie`, `kai` oder `region` und die mit Teilwirkungen hingen, sind ausgeführt (Cross-References, 2026-11-14).
 - **Ablage:** Logic-Tests in `tests/unit/investitionen-und-netzstile/`, Integration-Tests in `tests/integration/investitionen-und-netzstile/`. UI-Nachweise sind Screenshots in `production/qa/evidence/`, aufgenommen mit `playwright@claude-plugins-official` im Web-Build bei 390 × 844 Hochformat.
 
 **Formeln**
@@ -460,7 +460,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 **Kaufkommandos und Prüfung (Regeln 1 bis 6)**
 
-- **AC-6** (Logic, vorläufig: Nachzüge Schiffe, Liniennetz, Engpass) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System `schiff_kaufen`, `linie_kaufen`, `kai_kaufen` und `region_erschliessen`. `linie_aufloesen` ist bei Liniennetz und Takt registriert, nicht doppelt. Es gibt kein eigenes Kommando `schiff_anlegen`, `linie_anlegen` oder `kais_setzen` und keines für Verkauf, Umrüsten, Kai-Rückbau oder `schiffszahl_setzen` aus diesem System. Spieler und KI teilen jeden Eintrag. **WHEN** ein Kauf angenommen ist, **THEN** steht genau ein Log-Eintrag mit der Art des Kaufkommandos im Log.
+- **AC-6** (Logic) **GIVEN** die Kommandoregistrierung, **WHEN** sie gelesen wird, **THEN** enthält sie für dieses System `schiff_kaufen`, `linie_kaufen`, `kai_kaufen` und `region_erschliessen`. `linie_aufloesen` ist bei Liniennetz und Takt registriert, nicht doppelt. Es gibt kein eigenes Kommando `schiff_anlegen`, `linie_anlegen` oder `kais_setzen` und keines für Verkauf, Umrüsten, Kai-Rückbau oder `schiffszahl_setzen` aus diesem System. Spieler und KI teilen jeden Eintrag. **WHEN** ein Kauf angenommen ist, **THEN** steht genau ein Log-Eintrag mit der Art des Kaufkommandos im Log.
 - **AC-7** (Logic) **GIVEN** `kasse` 10 000 000 und das `SR-Double` mit Grund `ok`, **WHEN** `kommando_pruefen(schiff_kaufen(1, K))` läuft, **THEN** steht im Aufrufprotokoll erst die Ziel-Prüfung, dann `kauf_pruefen(1, 7 200 000)`, die Antwort ist `ok`, und Log, P, E und die Zähler für `quelle` und Eingriffs-ID bleiben unverändert. **GIVEN** das `SR-Double` mit `flotte_max` und `kasse` 0, **THEN** lautet die Antwort `flotte_max`, und `kauf_pruefen` wird nicht gerufen.
 - **AC-8** (Logic) **GIVEN** `kasse` 10 000 000, **WHEN** `linie_kaufen([1, 2, 3], 0)` mit Eingriffs-ID a angenommen ist, **THEN** lautet das Aufrufprotokoll der Wirkung: Ziel-Prüfung, `kauf_pruefen(1, 2 000 000)`, `kauf_buchen(1, 2 000 000, linie, –, [a])`, dann die Teilwirkung `linie_anlegen` mit denselben Nutzdaten und der vorgemerkten `quelle`. `kasse` ist in derselben Sekunde 8 000 000.
 - **AC-9** (Logic) **GIVEN** `kasse` 10 000 000 und eine verzögerte Journal-Bestätigung, **WHEN** der Spieler `schiff_kaufen(1, K)` gibt, der Seam während der Verzögerung `kasse` auf 7 199 999 setzt und danach bestätigt, **THEN** steht das Kommando im Log, aber `kauf_buchen` und die Teilwirkung werden nicht gerufen. Es gibt keine Kaufzeile und kein neues Schiff, `kasse` bleibt 7 199 999, E steigt um 1 (Spielerkommando).
@@ -473,7 +473,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 
 - **AC-14** (Logic) **GIVEN** `kasse` 30 000 000 (Seam) und Region 2 erschlossen (Seam, ohne Kauf), **WHEN** in einer Periode nacheinander `linie_kaufen([1, 3], 0)`, `kai_kaufen(3, 2)`, `schiff_kaufen(1, K)` und `region_erschliessen(3)` angenommen sind, **THEN** tragen Linien- und Kaikauf die Eingriffs-IDs a < b, Schiff und Region die ID 0; der Zähler der Eingriffs-IDs steigt um genau 2. Die Kaufzeile ist 2 000 000 + 3 000 000 + 7 200 000 + 10 800 000 = 23 000 000, `kasse` danach 7 000 000. Die Tags der Kaufzeile sind [a, b]. Die neue Linie hat `eingriff_anlegen` a und die Tag-Liste [a]. Fünf Linien- oder Kaikäufe in einer Periode ergeben eine Kaufzeile mit den 4 kleinsten IDs und gesetztem `tags_gekappt`.
 - **AC-15** (Logic) **GIVEN** die Startlinie, **WHEN** `linie_aufloesen` angenommen ist, **THEN** trägt das Kommando eine Eingriffs-ID c ≠ 0, das `LT-Double` protokolliert die Wirkung mit unveränderten Nutzdaten, und `kasse` und Hauptbuch bleiben unverändert. Für eine unbekannte Linie lautet der Grund `linie_unbekannt` (Liniennetz und Takt).
-- **AC-16** (Integration, vorläufig: Nachweis; Cross-Review D5) **GIVEN** ein Fenster mit 3 Eingriffen des `MA-Double` (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), **WHEN** `linie_kaufen`, `kai_kaufen` und `linie_aufloesen` folgen, **THEN** werden alle drei angenommen, wirken und tragen IDs ≠ 0. `linie_kaufen` und `kai_kaufen` bekommen je einen eigenen Kontrollverlauf, `linie_aufloesen` keinen, und nur vor `linie_aufloesen` steht „Ohne eigenen Nachweis“. Kein Kauf wird gesperrt.
+- **AC-16** (Integration; Cross-Review D5) **GIVEN** ein Fenster mit 3 Eingriffen des `MA-Double` (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), **WHEN** `linie_kaufen`, `kai_kaufen` und `linie_aufloesen` folgen, **THEN** werden alle drei angenommen, wirken und tragen IDs ≠ 0. `linie_kaufen` und `kai_kaufen` bekommen je einen eigenen Kontrollverlauf, `linie_aufloesen` keinen, und nur vor `linie_aufloesen` steht „Ohne eigenen Nachweis“. Kein Kauf wird gesperrt.
 
 **Erschließung (Regeln 10 und 11)**
 
@@ -529,15 +529,15 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 - **AC-29** (Integration) **GIVEN** das echte Liniennetz und Takt, **WHEN** `linie_kaufen([1, 3], 0)` nach `region_erschliessen(2)` angenommen ist, **THEN** ist die Linie aktiv, ihre Lage `ohne_schiffe`, und 7 Tage lang entsteht keine Abfahrt. Mit 12 aktiven Linien lautet ein weiterer Kauf `linien_max`, auch bei `kasse` 0. Über einen nicht erschlossenen Hafen lehnt `kauf_vorpruefen` mit `hafen_nicht_erschlossen` ab, und es entsteht kein Kommando; damit ist Liniennetz und Takt AC-40 erfüllt.
 - **AC-30** (Integration) **GIVEN** das echte Schiffe und Reisen, **WHEN** `schiff_kaufen(3, H)` nach `region_erschliessen(2)` angenommen ist, **THEN** liegt das Schiff unzugeteilt an Hafen 3 und fährt nicht. Erst ein `schiffszahl_setzen` aus Brennpunkte und Maßnahmen teilt es einer Linie zu. Kein Kaufkommando erzeugt ein `schiffszahl_setzen` im Log.
 - **AC-31** (Integration) **GIVEN** das echte Engpass und Grundsätze, Hafen 2 mit 1 Kai, S1 am Kai, S2, S3 und S4 wartend und `kasse` 10 000 000, **WHEN** `kai_kaufen(2, 3)` in t angenommen ist, **THEN** kommen in t `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. Die Lesesicht von Engpass zeigt 3 Kais, `kasse` ist 4 000 000.
-- **AC-32** (Integration, vorläufig: Nachweis) **GIVEN** Szenario `IN` ohne KI, **WHEN** ein Kontrollverlauf ohne `linie_kaufen` von +7200 bis +86 400 rechnet, **THEN** ist seine `kasse` um genau 2 000 000 höher als im Hauptverlauf, die Linie [1, 3] fehlt dort, das Schiff aus Tag 2 hat in beiden Verläufen dieselbe `quelle`, und E bleibt unverändert. Ohne `kai_kaufen` von +10 800 ist die Differenz 3 000 000. `region_erschliessen` und `schiff_kaufen` werden in keinem Kontrollverlauf weggelassen.
-- **AC-33** (Integration, vorläufig: Nachweis) **GIVEN** `kasse` 6 150 000 bei +0, eine Maßnahme des `MA-Double` mit ID m bei +60 und das `FA-Double`, das nur bei wirksamer Maßnahme 400 TEU 1→2 abliefert (2 100 000), **WHEN** bei +25 200 `region_erschliessen(2)` und bei +28 800 `linie_kaufen([1, 3], 0)` geloggt sind und der Kontrollverlauf ohne m rechnet, **THEN** ist im Hauptverlauf `kasse` nach dem Stichtag 8 050 000 und nach beiden Käufen 50 000. Im Kontrollverlauf ist `kasse` 5 950 000, `region_erschliessen` wird mit `kasse_reicht_nicht` abgelehnt, E bleibt unverändert, und `linie_kaufen` läuft trotzdem: Die Linie [1, 3] entsteht ohne erschlossene Region 2, `kasse` ist 3 950 000.
+- **AC-32** (Integration) **GIVEN** Szenario `IN` ohne KI, **WHEN** ein Kontrollverlauf ohne `linie_kaufen` von +7200 bis +86 400 rechnet, **THEN** ist seine `kasse` um genau 2 000 000 höher als im Hauptverlauf, die Linie [1, 3] fehlt dort, das Schiff aus Tag 2 hat in beiden Verläufen dieselbe `quelle`, und E bleibt unverändert. Ohne `kai_kaufen` von +10 800 ist die Differenz 3 000 000. `region_erschliessen` und `schiff_kaufen` werden in keinem Kontrollverlauf weggelassen.
+- **AC-33** (Integration) **GIVEN** `kasse` 6 150 000 bei +0, eine Maßnahme des `MA-Double` mit ID m bei +60 und das `FA-Double`, das nur bei wirksamer Maßnahme 400 TEU 1→2 abliefert (2 100 000), **WHEN** bei +25 200 `region_erschliessen(2)` und bei +28 800 `linie_kaufen([1, 3], 0)` geloggt sind und der Kontrollverlauf ohne m rechnet, **THEN** ist im Hauptverlauf `kasse` nach dem Stichtag 8 050 000 und nach beiden Käufen 50 000. Im Kontrollverlauf ist `kasse` 5 950 000, `region_erschliessen` wird mit `kasse_reicht_nicht` abgelehnt, E bleibt unverändert, und `linie_kaufen` läuft trotzdem: Die Linie [1, 3] entsteht ohne erschlossene Region 2, `kasse` ist 3 950 000.
 - **AC-34** (Integration) **GIVEN** Szenario `IN`, **WHEN** es dreimal headless läuft, einmal live, einmal in einem Stück nachgeholt und einmal mit Speichern und Laden an Tag 4, **THEN** sind P, Log und `investitionen` in allen Läufen bitgleich. Das System zieht 0 Zufallswerte, plant 0 Ereignisse, und E ist 0.
 
 **Config**
 
 - **AC-35** (Config) **GIVEN** die ausgelieferten Regeldaten, **WHEN** der Smoke-Check läuft, **THEN** entsprechen die Werte den Startwerten, bestehen alle Prüfungen aus AC-4 einschließlich der Kreuzprüfungen (`region_preis(5)` = 62 985 600 ≤ 10^13; 6 000 000 · 800 ≥ 500; 3 000 000 · 3 ≤ 10^13), `kaufpreis` ist 7 200 000 für K und 24 000 000 für H, und `kais_max` ist 4. Ein Verstoß bricht den Bau ab.
 
-**UI** (vorläufig: Entscheidungs-Oberfläche und `/ux-design`)
+**UI** (vorläufig: `/ux-design`)
 
 - **AC-36** (UI) **GIVEN** der Kern in Nachholen beziehungsweise Pausiert, **WHEN** `in-kauf-gesperrt-nachholen.png` und `in-kauf-gesperrt-pausiert.png` entstehen, **THEN** sind alle Kaufknöpfe gesperrt, und ein Tipp erreicht den Kern nicht (Log unverändert).
 - **AC-37** (UI) **GIVEN** den Startzustand, **WHEN** „Linie anlegen“ geöffnet ist und `in-haefen-hohl.png` entsteht, **THEN** sind die Häfen 3 bis 12 hohl und nicht wählbar, die Häfen 1 und 2 wählbar. Bei `kasse` 2 999 999 zeigt `in-kasse-deckt-nicht.png` die Käufe K, H, Kai und Region als nicht gedeckt, ohne Zinnober.
@@ -550,7 +550,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Konzept MVP-Punkt 11 und Kernmechanik 1 sagten „an festen Abrechnungszeitpunkten“. | Nutzer, Nachzug Game Concept | Beantwortet: Nachzug ausgeführt 2026-11-14 („jederzeit aus der Kasse; der Stichtag bringt das Geld“) |
 | Das Hauptbuch summiert alle Käufe einer Periode in einer Zeile `kauf`; Wirtschaft AC-14 gibt einem Schiffskauf Tags. Braucht Chronik die Kaufarten getrennt? (G-14) | Wirtschaft, Chronik | Nachzug Wirtschaft; spätestens Chronik (Alpha) |
 | Fixture-Ordner werden mal mit Bindestrich, mal mit Unterstrich benannt; dieses GDD nutzt `investitionen-und-netzstile/`. (G-18) | qa-lead | `/test-setup` |
-| Prognose nennt noch `kais_setzen`, `schiff_anlegen`, `linie_anlegen` als Investitions-Kommandos (Brennpunkte: Nachzug ausgeführt 2026-11-14). | Prognose (in Arbeit) | beim GDD Prognose |
+| Prognose nennt noch `kais_setzen`, `schiff_anlegen`, `linie_anlegen` als Investitions-Kommandos (Brennpunkte: Nachzug ausgeführt 2026-11-14). | Prognose | Beantwortet: Prognose nennt `schiff_kaufen`, `linie_kaufen`, `kai_kaufen` und `region_erschliessen` (Detailed Design) |
 | Darf der Kreditrahmen sich nach Linien, Kais und Regionen richten, oder bleibt er unabhängig davon? | Wirtschaft | Balancing nach dem Spike |
 | Sind alle Regionen, Linien und Kais gekauft (Zeitpunkt im Spike messen, Cross-Review D4), fehlt eine Senke. | Fortschritt (Alpha) | Fortschritt-GDD |
 | Woher kommt der Heimathafen? | Reederei-Identität | Beantwortet 2026-11-21: Reederei-Identität Regel 6, `spieler_heimathafen` = 1 (Hamburg) |

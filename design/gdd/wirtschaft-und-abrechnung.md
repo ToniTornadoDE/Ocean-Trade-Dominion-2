@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -99,7 +99,7 @@ Unabhängig davon hat das Konto einen Kredit (`schuld` > 0) oder keinen. Es gibt
 | KI-Reederei | Kommandos, liest | `kredit_aufnehmen`, Lesesicht; die KI gibt nie `kredit_tilgen`, sie tilgt nur automatisch am Stichtag (Regel 9) | Wirtschaft |
 | Entscheidungs-Oberfläche, Zeitraffer und Logbuch | lesen | Lesesicht, Stichtage als Ereignisse im Ereignisstrom; Zeitraffer merkt `kasse` an der Besuchsgrenze und liefert `kasse_neu_ab` für den Bogen | Wirtschaft (Werte), Zeitraffer (Grenze) |
 
-Alle Einträge außer Simulationskern, Weltdaten, Fracht und Nachfrage sowie Schiffe und Reisen sind vorläufig.
+Alle MVP-Systeme dieser Tabelle sind Approved (Stand 2026-11-23).
 
 `economy-designer`, `systems-designer` und `game-designer` nicht konsultiert (Lean-Modus); vor der Produktion manuell prüfen.
 
@@ -454,13 +454,13 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 - **Echter Kern:** Der echte Simulationskern läuft mit den Phasen 5, 10, 20 bis 40, 50 (`stichtag`) und 255 (Kommandos). Headless ersetzt ein Fake-Speicher das Journal (Simulationskern Regel 26).
 - **`SR-Lesesicht-Double`** ersetzt die Flotten-Lesesicht von Schiffe und Reisen. Die Zahl n_c ist je Besitzer und Klasse einstellbar.
 - **`FA-Double`** ersetzt Fracht und Nachfrage in Logic-ACs. Es plant Ereignisse in Phase 30, die `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` rufen.
-- **`IN-Double`** (vorläufig: Investitionen und Netzstile) ist ein Testkommando. Es ruft in der Prüfung `kauf_pruefen` und in der Wirkung `kauf_buchen`, und es protokolliert die Antworten.
+- **`IN-Double`** ist ein Testkommando. Es ruft in der Prüfung `kauf_pruefen` und in der Wirkung `kauf_buchen`, und es protokolliert die Antworten.
 - **Test-Seams:**
   - `kasse`, `schuld`, die Summe seit Spielbeginn und die Kaufmarken lassen sich direkt setzen.
   - `kauf_buchen` lässt sich ohne vorherige Prüfung rufen.
   - Die Bestätigung des Journals lässt sich verzögern oder scheitern lassen.
   - E und P lassen sich lesen.
-- **Kennzeichnung:** Der Simulationskern ist noch nicht freigegeben. Das gilt für alle ACs und ist nicht einzeln vermerkt. „vorläufig“ kennzeichnet die Abhängigkeit von einem noch fehlenden GDD.
+- **Kennzeichnung:** „vorläufig“ kennzeichnet nur noch Kriterien, die an einer offenen Frage, einer Messung oder einer noch fehlenden UX-Spezifikation hängen. Alle MVP-GDDs, auch der Simulationskern, sind Approved (Gate-Check Lauf 3, 2026-11-23).
 - **Ablage und Nachweise:**
   - Logic-Tests liegen in `tests/unit/wirtschaft_und_abrechnung/`, Integration-Tests in `tests/integration/wirtschaft_und_abrechnung/`.
   - UI-Nachweise sind Screenshots in `production/qa/evidence/`, aufgenommen über `playwright@claude-plugins-official` im Web-Build bei 390 × 844 Hochformat.
@@ -570,7 +570,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - Jeder der beiden Aufrufe bucht 20 000 als Erlös.
   - E steigt je Aufruf um 1.
   - 1 000 Aufrufe von `erloes_je_teu(1, 1)` liefern jeweils 2 000 und lassen P und E gleich (Regel 6).
-- **AC-13** (Logic, vorläufig: Investitionen und Netzstile) **GIVEN** die Werte der Tabelle, **WHEN** `IN-Double` `kauf_pruefen(besitzer, betrag)` ruft, **THEN** gilt die Antwortspalte. Es gilt die Reihenfolge der Gründe aus Regel 7, und P und E bleiben gleich.
+- **AC-13** (Logic) **GIVEN** die Werte der Tabelle, **WHEN** `IN-Double` `kauf_pruefen(besitzer, betrag)` ruft, **THEN** gilt die Antwortspalte. Es gilt die Reihenfolge der Gründe aus Regel 7, und P und E bleiben gleich.
 
 | besitzer | kasse | betrag | Antwort |
 | ---- | ---- | ---- | ---- |
@@ -736,7 +736,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 - **AC-44** (Integration) **GIVEN** das echte Schiffe und Reisen. Im Startzustand bei +0 hat Besitzer 1 2 K und 1 H, Besitzer 2 hat 2 H. **WHEN** die Stichtage +21 600 und +64 800 laufen, **THEN** gilt:
   - **Besitzer 1:** `betrieb` ist 1 050 000 und 2 100 000, der Rahmen 19 200 000.
   - **Besitzer 2:** `betrieb` ist 1 300 000 und 2 600 000, der Rahmen 24 000 000.
-- **AC-45** (Integration, vorläufig: Investitionen und Netzstile) **GIVEN** 1 K von Besitzer 1, **WHEN** `IN-Double` bei +32 400 in einem Kommando `kauf_pruefen` ruft, `kauf_buchen` bucht und das echte `schiff_anlegen` mit K ausführt, **THEN** liest der Stichtag +64 800 n_K = 2, und `betrieb` ist 700 000, ohne dass E steigt.
+- **AC-45** (Integration) **GIVEN** 1 K von Besitzer 1, **WHEN** `IN-Double` bei +32 400 in einem Kommando `kauf_pruefen` ruft, `kauf_buchen` bucht und das echte `schiff_anlegen` mit K ausführt, **THEN** liest der Stichtag +64 800 n_K = 2, und `betrieb` ist 700 000, ohne dass E steigt.
 
 **Fork und Kontrollverlauf**
 
@@ -750,7 +750,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - Beide haben `betrieb` 200 000 und 400 000.
   - Ein Kontrollverlauf ohne Ausschluss hat dieselbe P wie der Hauptverlauf.
 
-**Oberfläche** (vorläufig: Entscheidungs-Oberfläche; Nachweis sind Screenshots in `production/qa/evidence/`)
+**Oberfläche** (Nachweis sind Screenshots in `production/qa/evidence/`)
 
 - **AC-48** (UI) **GIVEN** den Zustand aus AC-20 nach dem Stichtag +64 800 und `neu_ab_s` = 30 000 mit `kasse_neu_ab` 13 600 000 (Zeitraffer Regel 18a), **WHEN** der Spieler bei +70 000 öffnet, **THEN** erscheint der Abrechnungsbogen von selbst. Er zeigt:
   - Die Kasse sofort als 141 002, ohne Hochzählen, und daneben den Saldo seit dem letzten Besuch + 5 002 (Kassenänderung von 13 600 000 auf 14 100 200).

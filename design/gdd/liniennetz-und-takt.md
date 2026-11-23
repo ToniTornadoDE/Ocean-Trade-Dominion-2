@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W11, W12, A7, A8, A10, I1); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W11, W12, A7, A8, A10, I1); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -65,7 +65,7 @@ Die **Lage** ist kein Zustand, sondern wird gelesen: `ohne_schiffe`, `wird_gemes
 
 ### Interactions with Other Systems
 
-Alle Einträge außer Weltdaten sind vorläufig.
+Alle MVP-Systeme dieser Tabelle sind Approved (Stand 2026-11-23).
 
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |

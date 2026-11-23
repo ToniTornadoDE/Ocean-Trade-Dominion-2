@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W9, X1, A7, I1, I2, D2); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W9, X1, A7, I1, I2, D2); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -472,7 +472,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 | Regel 1, Formulas | `design/gdd/weltdaten.md` | `start_kais`, Distanzen, `kapazitaet` | vorhanden; Weltdaten nennt `start_kais` als offen bei diesem GDD, jetzt beantwortet |
 | Regeln 7, 8, 15 | `design/gdd/liniennetz-und-takt.md` Lesesicht, Regel 12, Open Question „unterbesetzt gegen Stau“ | `takt_h`, Reede belegt keinen Kai, wartende Schiffe je Linie | vorhanden; **Nachzug**: Abhängigkeitszeile von „Lage, `frei_ab`“ auf „`takt_h`; liefert wartende Schiffe je Linie“, Open Question beantwortet |
 | Regeln 10 bis 12, Formulas | `design/gdd/fracht-und-nachfrage.md` Regeln 4, 5, 7 bis 9, 14; Visual/Audio „Am Deckel“; Open Questions | Bremse, Lade-Reihenfolge, Höchstmenge, Deckel, Wegplan, Marke über dem Deckel, Umsteigehafen ohne Grenze | vorhanden; **Nachzug**: Regel 9 ruft `lade_regeln` und wendet Filter, Ordnung und Höchstmenge an; Abhängigkeit wird hart; Visual-Zeile verweist auf dieses GDD; zwei Open Questions beantwortet |
-| Regeln 2 bis 5, 8, Formulas | `design/gdd/schiffe-und-reisen.md` Regeln 5, 6, 9 bis 11, 16, 19; Phasen 20/30/40; `grund_s`, `je_teu_s`, `halt_s` | Kai-Aufrufe, Warteschlange, Liegezeit | vorhanden; **Nachzug**: Rückruf `kai_zugewiesen`, Antwort `am_kai`/`warten`, Lade-Reihenfolge läuft über Fracht; `EG-Double` und ACs „vorläufig: Engpass“ gegen dieses GDD prüfen |
+| Regeln 2 bis 5, 8, Formulas | `design/gdd/schiffe-und-reisen.md` Regeln 5, 6, 9 bis 11, 16, 19; Phasen 20/30/40; `grund_s`, `je_teu_s`, `halt_s` | Kai-Aufrufe, Warteschlange, Liegezeit | vorhanden; **Nachzug**: Rückruf `kai_zugewiesen`, Antwort `am_kai`/`warten`, Lade-Reihenfolge läuft über Fracht; `EG-Double` und die früher mit „vorläufig: Engpass und Grundsätze“ markierten ACs gegen dieses GDD prüfen (Tags dort am 2026-11-23 gestrichen) |
 | Regel 7 `wertvoll`, Dependencies | `design/gdd/wirtschaft-und-abrechnung.md` Regel 6, Edge Case Kosten | `erloes_je_teu` als Ordnungswert in `wert_ersatz`; Engpass ohne Kosten | Approved; umgestellt 2026-11-22 (Cross-Review W9) |
 | Overview, Regeln 10 bis 13 | `design/gdd/game-concept.md` Säulen 1 und 4, Kernmechanik 4 | Rückfallregeln, stabiles Niveau, zwei bis drei Grundsätze | vorhanden |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
@@ -489,13 +489,13 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 **Testvoraussetzungen**
 
 - Fixture `EG-Netz` in `tests/fixtures/engpass_und_grundsaetze/`: Häfen 1 bis 6 und Distanzen `W1` aus `tests/fixtures/schiffe-und-reisen/`, Kennung 99 unbekannt, Klassen K (`kapazitaet` 120) und H (300). Besitzer 1 (Spieler) hat X = [1, 2], Y = [2, 3], Z = [3, 4], alle `takt_s` 21600; Besitzer 2 hat N = [5, 6]. Umsteigehäfen von Besitzer 1 sind 2 und 3. Ketten nach Wegplan: 1→4 [2, 3], 4→1 [3, 2], 2→4 [3], 3→1 [2], 1→3 [2], 1→2 [].
-- Regeldaten `E0`: `stau_dauer_s` 21600, `umstieg_grenze_teu` 600, `kurz_teu` 60, `kais_max` 4, `engpass_max` 3, `start_kais` 1, an Hafen 5 2 (vorläufig: Weltdaten); `grund_s` 1200, `je_teu_s` 6.
+- Regeldaten `E0`: `stau_dauer_s` 21600, `umstieg_grenze_teu` 600, `kurz_teu` 60, `kais_max` 4, `engpass_max` 3, `start_kais` 1, an Hafen 5 2 (Testwert; Weltdaten setzt `start_kais` überall auf 1); `grund_s` 1200, `je_teu_s` 6.
 - `SR-Double` ersetzt Schiffe und Reisen in Logic-ACs: ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen` in vorgegebener Folge, liefert je Schiff `quelle`, Besitzer, Linie, `takt_h` und Lösch-Menge und protokolliert jedes `kai_zugewiesen` mit Sekunde.
 - `FN-Double` ersetzt Fracht und Nachfrage in Logic-ACs: liefert die eingestellte wartende Ladung je (Besitzer, Hafen), Standard 0, und protokolliert die Antworten auf `lade_regeln`.
 - Bremse, Ladefolge und `kurz_laden` laufen mit dem echten Fracht und Nachfrage (Testseam `ladung_anlegen`, `ZW-Stub`-Rückfall, kein Seed) und dem echten Schiffe und Reisen; die Nachzüge in Fracht Regel 9 und Schiffe `kai_zugewiesen` sind ausgeführt.
 - S1, S2, … sind Schiffe von Besitzer 1 mit aufsteigender `quelle`, F1 gehört Besitzer 2. w(h) ist die wartende Ladung von Besitzer 1 an Hafen h. T ist 1794090000, E der Fehlerzähler des Kerns, P die Zustandsprüfsumme. Gelesen wird am Ende der genannten Sekunde.
 - Szenario `EG`: `EG-Netz`, `E0`, Schiffe-Regeldaten `S1`, alle Kais 1, X und Y je 2 K, Z 1 K. Keine Entstehung (`aufkommen` 0); ein Testtreiber legt alle 3600 s 60 TEU Welt-Ladung 1→4 an Hafen 1 an, solange dort weniger als 600 TEU davon warten. 60 Tage.
-- Der Simulationskern ist noch nicht freigegeben; das gilt für alle ACs.
+- „vorläufig“ kennzeichnet nur noch Kriterien, die an einer offenen Frage, einer Messung oder einer noch fehlenden UX-Spezifikation hängen. Alle MVP-GDDs, auch der Simulationskern, sind Approved (Gate-Check Lauf 3, 2026-11-23).
 - Logic liegt in `tests/unit/engpass_und_grundsaetze/`, Integration in `tests/integration/engpass_und_grundsaetze/`. Es gibt keine `@playwright/test`-Suite; Web-Prüfungen laufen über `playwright@claude-plugins-official`. Screenshots (Hochformat, iPhone 18 Pro) und JSON der Messseite liegen in `production/qa/evidence/`.
 
 **Formeln**

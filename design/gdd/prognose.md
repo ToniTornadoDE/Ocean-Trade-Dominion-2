@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A6); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A6); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -525,8 +525,8 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 
 **UI und Visual**
 
-- **AC-42** (UI, vorläufig bis zur Entscheidungs-Oberfläche) **GIVEN** der Web-Build mit `PG-1`, und der `Stufen-Double` gibt drei Kandidaten die Endstufen +3 mit lohnt ab 86 400, −2 und 0 vor, **WHEN** das Brennpunkt-Sheet geöffnet und der Lauf fertig ist, **THEN** stehen dort „Plus · groß · lohnt ab morgen“, „Minus · mittel“ und „kaum Wirkung“, ohne Zahl, Betrag oder Prozent. Der Screenshot liegt in `production/qa/evidence/`, ebenso je ein Screenshot vom Grundsätze-Blatt und vom Linien-Panel mit je 1 Zeile.
-- **AC-43** (UI, vorläufig bis zur Entscheidungs-Oberfläche) **GIVEN** die Messpunkte 3 600 / 14 400 / 43 200 / 86 400 / 172 800 als `lohnt_ab`, **WHEN** die Zeile gebaut wird, **THEN** lauten die Wortformen „lohnt sofort“ / „lohnt bald“ / „lohnt ab einem halben Tag“ / „lohnt ab morgen“ / „lohnt ab übermorgen“. Die Zustände Reift, Rechnet und Fork-Ablehnung zeigen „vorläufig“, „wird gerechnet“ (ohne Spinner) und „keine Prognose“. Alle Wörter kommen als Sprachschlüssel aus den Daten, und der Screenreader liest die Zeile vor, während das Muster als Dekoration gilt.
+- **AC-42** (UI) **GIVEN** der Web-Build mit `PG-1`, und der `Stufen-Double` gibt drei Kandidaten die Endstufen +3 mit lohnt ab 86 400, −2 und 0 vor, **WHEN** das Brennpunkt-Sheet geöffnet und der Lauf fertig ist, **THEN** stehen dort „Plus · groß · lohnt ab morgen“, „Minus · mittel“ und „kaum Wirkung“, ohne Zahl, Betrag oder Prozent. Der Screenshot liegt in `production/qa/evidence/`, ebenso je ein Screenshot vom Grundsätze-Blatt und vom Linien-Panel mit je 1 Zeile.
+- **AC-43** (UI) **GIVEN** die Messpunkte 3 600 / 14 400 / 43 200 / 86 400 / 172 800 als `lohnt_ab`, **WHEN** die Zeile gebaut wird, **THEN** lauten die Wortformen „lohnt sofort“ / „lohnt bald“ / „lohnt ab einem halben Tag“ / „lohnt ab morgen“ / „lohnt ab übermorgen“. Die Zustände Reift, Rechnet und Fork-Ablehnung zeigen „vorläufig“, „wird gerechnet“ (ohne Spinner) und „keine Prognose“. Alle Wörter kommen als Sprachschlüssel aus den Daten, und der Screenreader liest die Zeile vor, während das Muster als Dekoration gilt.
 - **AC-44** (Visual, vorläufig bis zu Karte und Netzdarstellung, Sign-off `art-director`) **GIVEN** auf einer Route die bestätigten Prognosen +1, +2 und −2 an `strich_m` und die gewählte Prognose +3, dazu an einem anderen Hafen ein `grundsatz_setzen` aus dem Grundsätze-Blatt, **WHEN** die Karte gezeichnet wird, **THEN** gilt alles Folgende:
   - Plus erscheint als Messing `#D4A848` mit 6/4 dp, Minus mit Strich-Punkt 6/2/2/2 dp.
   - Die Stärken sind 2 / 3 / 4 dp.

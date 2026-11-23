@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -497,7 +497,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - `FN-Double`: wartend(h, z) und erste Linie je (Besitzer, h, z).
   - Jedes Kommando-Double liefert einen einstellbaren Prüfungsausgang und protokolliert die Aufrufe, auch die von `kommando_pruefen`.
   - `Kern-Double`: Zustand Live/Nachholen/Pausiert, ID-Zähler, Log des Besuchs, Fensterzählung, einstellbare Sicherungsantwort und -verzögerung.
-  - `Prognose-Double` (vorläufig: Prognose): protokolliert nur die übergebenen Kommandos.
+  - `Prognose-Double`: protokolliert nur die übergebenen Kommandos.
   - `WA-Double`: Kontostand.
 - **Bezeichner:** P ist die Zustandsprüfsumme, E der Fehlerzähler. Ein Brennpunkt wird als (Art, Ort) geschrieben, zum Beispiel FB(1, A) für einen Frachtberg an Hafen 1 auf Linie A.
 - **Vorbehalt:** keiner; `kommando_pruefen` und das Log des laufenden Besuchs stehen im Simulationskern (Regel 14, Interfaces).
@@ -548,7 +548,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 **Maßnahme (Regeln 1 bis 4)**
 
-- **AC-6** (Integration, vorläufig: Entscheidungs-Oberfläche) **GIVEN** BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, **WHEN** `takt_setzen(B, 2)` am Brennpunkt, `grundsatz_setzen(bei_stau, kurz_laden)` im Grundsätze-Blatt und `schiffszahl_setzen(A, 3)` im Linien-Panel angenommen werden, **THEN** gilt jedes Kommando als Maßnahme (Art, Besitzer 1, ID ungleich 0) und trägt genau eine eigene Eingriffs-ID. Die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und keine ID ist 0. Kein Logeintrag enthält mehr als ein Kommando.
+- **AC-6** (Integration) **GIVEN** BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, **WHEN** `takt_setzen(B, 2)` am Brennpunkt, `grundsatz_setzen(bei_stau, kurz_laden)` im Grundsätze-Blatt und `schiffszahl_setzen(A, 3)` im Linien-Panel angenommen werden, **THEN** gilt jedes Kommando als Maßnahme (Art, Besitzer 1, ID ungleich 0) und trägt genau eine eigene Eingriffs-ID. Die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und keine ID ist 0. Kein Logeintrag enthält mehr als ein Kommando.
 - **AC-7** (Logic) **GIVEN** die KI (Besitzer 2) gibt `schiffszahl_setzen(N, 3)` und der Spieler `linie_kaufen`, **WHEN** das Log gelesen wird, **THEN** trägt das KI-Kommando ID 0, ist keine Maßnahme und erscheint nicht in der Liste des Spielers. `linie_kaufen` trägt eine ID, zählt zum Fenster, ist aber keine Maßnahme.
 - **AC-8** (Logic) **GIVEN** das System ist geladen, **WHEN** die Kommandoregistrierung gelesen wird, **THEN** registriert dieses System 0 Kommandos. **GIVEN** `SR-Double` lehnt mit `zu_wenig_schiffe` und `LT-Double` mit `takt_unveraendert` ab, **WHEN** die Maßnahmen bestätigt werden, **THEN** zeigt das Sheet genau diese Gründe ohne eigenen Zusatzgrund, und Log, P und E bleiben unverändert.
 - **AC-9** (Integration; Cross-Review D5) **GIVEN** im laufenden Fenster sind 2 Maßnahmen und 1 `linie_kaufen` angenommen, **WHEN** eine weitere Maßnahme gewählt wird, **THEN** fehlt der Hinweis „Ohne eigenen Nachweis“, weil Investitionen nicht mitzählen. Ist auch diese dritte Maßnahme angenommen und wird eine vierte gewählt, liefert die Lesesicht vor dem Bestätigen den Hinweis; die Maßnahme wird angenommen, wirkt und hat eine ID. Der Kern meldet für sie keinen Kontrollverlauf. Nach Beginn eines neuen Besuchs fehlt der Hinweis wieder. Es wird nie etwas gesperrt.
@@ -601,7 +601,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - Ohne eigene Linie gibt es 0 Brennpunkte, und der Stopp ist sofort erreicht.
   - Gibt es nur Brennpunkte mit „keine gültige Maßnahme“, ist der Stopp ebenfalls erreicht.
   - Gibt es einen gemeldeten Brennpunkt mit gültiger Maßnahme, ist der Stopp nicht erreicht.
-- **AC-22** (Logic, vorläufig: Prognose) **GIVEN** BM-1 mit drei Brennpunkten, **WHEN** die Liste geöffnet wird, **THEN** erhält das `Prognose-Double` 0 Aufrufe. **WHEN** FB(1, A) geöffnet wird, **THEN** erhält es genau die angebotenen Kommandos mit absolutem Ziel, also `schiffszahl_setzen(A, 3)` und nie „+1“. Dieses System rechnet dabei keinen Verlauf.
+- **AC-22** (Logic) **GIVEN** BM-1 mit drei Brennpunkten, **WHEN** die Liste geöffnet wird, **THEN** erhält das `Prognose-Double` 0 Aufrufe. **WHEN** FB(1, A) geöffnet wird, **THEN** erhält es genau die angebotenen Kommandos mit absolutem Ziel, also `schiffszahl_setzen(A, 3)` und nie „+1“. Dieses System rechnet dabei keinen Verlauf.
 - **AC-23** (Integration) **GIVEN** BM-1 mit allen Befundarten über echte Systeme, 10 Tage, **WHEN** der Lauf zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, und nach jedem Ereignis 1000 Lesungen stattfinden, **THEN** sind Listen, Kataloge, Log und P bitgleich. Das System zieht 0 Zufallswerte, plant 0 Ereignisse und schreibt keinen Zustandsschlüssel. E ist 0. Dasselbe gilt im Web-Build in Chromium und Safari.
 - **AC-24** (Integration) **GIVEN** Live, **WHEN** in derselben Spielsekunde `takt_setzen(A, 2)` und `schiffszahl_setzen(C, 1)` bestätigt werden, **THEN** werden beide angenommen, und `WA-Double` meldet keine Buchung. Unmittelbar danach wird `takt_setzen(A, 3)` angenommen (Rücknahme). Alle drei haben verschiedene IDs.
 
@@ -614,7 +614,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 - **AC-29** (Integration) **GIVEN** FB(2, B), **WHEN** B aufgelöst wird, **THEN** trägt B keinen Brennpunkt mehr, und die Ladung zählt nach dem neuen Wegplan, gegebenenfalls als „kein Weg“ zu keiner Linie.
 - **AC-30** (Logic) **GIVEN** BM-1 mit Befunden bei beiden Besitzern, **WHEN** die Lesesicht für Besitzer 2 gelesen wird, **THEN** enthält sie nur Brennpunkte von N, und die Liste von Besitzer 1 ist unverändert.
 
-**UI und Visual** (vorläufig: Entscheidungs-Oberfläche, Karte und Netzdarstellung). Alle Prüfungen laufen über `playwright@claude-plugins-official`. Die Screenshots werden aufbewahrt.
+**UI und Visual**. Alle Prüfungen laufen über `playwright@claude-plugins-official`. Die Screenshots werden aufbewahrt.
 
 - **AC-31** (UI) **GIVEN** die Lage aus AC-12, **WHEN** `bm-brennpunktliste.png` entsteht, **THEN** zeigt sie genau Engpass(3), FB(1, A) und Leer(C) in dieser Reihenfolge, dazu „und 2 weitere“. Die Liste liegt im unteren Daumenbereich, jede Zeile misst mindestens 44 dp. Ein bearbeiteter Brennpunkt trägt „Maßnahme gesetzt“ (`bm-liste-bearbeitet.png`).
 - **AC-32** (UI) **GIVEN** FB(1, A) mit gesperrtem „+1 Schiff“ (AC-17) und 3 Maßnahmen im Fenster, **WHEN** das Sheet geöffnet und „Takt dichter“ gewählt wird (`bm-sheet-brennpunkt.png`), **THEN** gilt:
@@ -628,7 +628,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - Das zweite zeigt nur „Hier hilft gerade keine Maßnahme.“ und den Verweis.
   - Das dritte zeigt den gesperrten Knopf mit „Netz holt auf“.
 - **AC-34** (UI) **GIVEN** die Liste ist offen, **WHEN** per Test-Hook ein neuer Brennpunkt entsteht, **THEN** ändert sich die angezeigte Liste nicht. Sie aktualisiert sich erst beim Schließen eines Sheets, beim erneuten Öffnen oder nach einer angenommenen Maßnahme (`bm-liste-aktualisiert.png`).
-- **AC-35** (Visual, vorläufig: Karte) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt:
+- **AC-35** (Visual) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt:
   - Im Ruhebetrieb zeigt die Karte kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke.
   - Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei.
   - Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A.

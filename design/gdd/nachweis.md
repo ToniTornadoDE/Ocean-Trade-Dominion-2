@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -706,7 +706,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 
 ### UI: Web-Build hochkant 390 × 844, Screenshots in `production/qa/evidence/`
 
-Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs folgen den UI Requirements und sind **vorläufig: UX-Spezifikation**; die Karten-ACs sind zusätzlich vorläufig, bis Karte und Netzdarstellung (15) entworfen ist.
+Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs folgen den UI Requirements und sind **vorläufig: UX-Spezifikation**.
 
 - **AC-61** (UI, Regel 13) **GIVEN** ein Spielstand mit E1 `takt_setzen(A, 24 h → 12 h)` und einem vollständigen Abschluss mit Stufe +2 am Messpunkt 3 600 s, einmal 1 800 s und einmal 7 200 s nach der Annahme im Zustand Offen und einmal im Zustand Bereit, **WHEN** die Karte geöffnet wird, **THEN** zeigt der erste Screenshot auf A keinen Strich, der zweite die Messing-Strichelung in Stufe +2 und der dritte die knochenweiße Linie mit V-Kerbe an derselben Stelle.
 - **AC-62b** (UI, Regel 13) **GIVEN** E1 mit Prognose Minus (Strich-Punkt) und E2 mit letzter Prognose-Stufe „kaum Wirkung“ (kein Vorstrich), beide im Zustand Bereit, **WHEN** die Karte geöffnet wird und das Schlussbild steht, **THEN** zeigen beide Bahnen die knochenweiße Linie mit Kerbe. Vor dem Öffnen zeigt E1 den Strich-Punkt in der Stufe `sp` = −2 und E2 keinen Strich.

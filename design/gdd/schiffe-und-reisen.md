@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -85,7 +85,7 @@ Bei mehreren Fehlern gilt der zuerst genannte Grund. `zu_wenig_schiffe` lehnt da
 
 ### Interactions with Other Systems
 
-Alle Einträge außer Simulationskern, Weltdaten und Liniennetz und Takt sind vorläufig.
+Alle MVP-Systeme dieser Tabelle sind Approved (Stand 2026-11-23).
 
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
@@ -103,7 +103,7 @@ Alle Einträge außer Simulationskern, Weltdaten und Liniennetz und Takt sind vo
 
 #### Vertrag mit dem Simulationskern
 
-Der Kern ist noch nicht freigegeben, Regelnummern können sich ändern.
+Der Kern ist Approved; die Regelnummern beziehen sich auf den freigegebenen Stand.
 
 | Vertragspunkt | Festlegung |
 | ---- | ---- |
@@ -272,13 +272,13 @@ The `wartezeit_kai_s` formula is defined as:
 
 ## Dependencies
 
-Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt sind vorläufig, weil die übrigen GDDs noch fehlen. Jedes dieser GDDs muss Schiffe und Reisen als Abhängigkeit nennen.
+Alle MVP-Partner sind Approved (Stand 2026-11-23). Jedes dieser GDDs muss Schiffe und Reisen als Abhängigkeit nennen.
 
 **Schiffe und Reisen hängt ab von**
 
 | System | Art | Schnittstelle | Gegenstück |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Ereignisse, Kommandos, Stamm- und Bewegungsobjekte, Zustandsschlüssel (Vertrag in Detailed Design) | genannt; der Kern ist noch nicht freigegeben |
+| Simulationskern | hart | Ereignisse, Kommandos, Stamm- und Bewegungsobjekte, Zustandsschlüssel (Vertrag in Detailed Design) | Approved; nennt dieses System |
 | Weltdaten | hart | Distanzen, `kapazitaet`, `geschwindigkeit`, `hat_kennung` | genannt |
 | Liniennetz und Takt | hart | Hafenfolge, `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`; meldet `takt_geaendert`, `linie_aufgeloest` | genannt |
 | Fracht und Nachfrage | hart | `ladung_holen(hafen, linie, richtung, frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`; die Schnittstelle gehört diesem GDD, der Inhalt Fracht und Nachfrage | vorhanden: Fracht und Nachfrage Regeln 9 bis 11 und 15 |
@@ -447,7 +447,7 @@ Zustände erscheinen immer als Wort, nie nur als Form.
 
 ## Cross-References
 
-Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil beim Schreiben bestätigen. Der Kern ist nicht freigegeben, seine Regelnummern können sich ändern.
+Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrücklich bestätigt. Der Kern ist Approved.
 
 | Dieses GDD | Bezieht sich auf | Inhalt | Status |
 | ---- | ---- | ---- | ---- |
@@ -483,7 +483,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 - `FN-Double` ersetzt Fracht und Nachfrage in den Integrationstests dieses GDD; das echte Verhalten steht in Fracht und Nachfrage (Regeln 9 bis 11, dort AC-49): liefert voreingestellte Posten je `(hafen, linie, richtung, frei)`, Standard keine, und protokolliert `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` und `linie_bedient`.
 - Zustände werden, wo nichts anderes steht, am Ende der genannten Sekunde gelesen.
 - Szenario `SR`: `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen, `FN-Double` mit 20 TEU je Anfrage (höchstens `frei`) und dem nächsten Hafen der Richtung als Ausstiegshafen. Besitzer 1 hat K an den Häfen 1, 4, 6 und H an 2, 5; Besitzer 2 hat zwei H an Hafen 5. Tag 0: `schiffszahl_setzen` L auf 4 und N auf 2. Tag 1: L auf 2. Tag 2: `takt_setzen` L auf Stufe 1. Tag 3: L auf 5. Tag 4: `linie_aufloesen` L. Ende nach Tag 6.
-- Der Simulationskern ist noch nicht freigegeben; das gilt für alle ACs und ist nicht einzeln vermerkt. „vorläufig“ kennzeichnet die Abhängigkeit von einem noch fehlenden GDD.
+- „vorläufig“ kennzeichnet nur noch Kriterien, die an einer offenen Frage, einer Messung oder einer noch fehlenden UX-Spezifikation hängen. Alle MVP-GDDs, auch der Simulationskern, sind Approved (Gate-Check Lauf 3, 2026-11-23).
 - Logic liegt in `tests/unit/schiffe_und_reisen/`, Integration in `tests/integration/schiffe_und_reisen/`. UI und Visual belegen Screenshots in `production/qa/evidence/`. Web-Prüfungen laufen über `playwright@claude-plugins-official`. Messungen auf dem iPhone 18 Pro laufen über eine Messseite auf dem Gerät, ihre JSON-Ergebnisse liegen ebenfalls in `production/qa/evidence/`.
 
 **Formeln**
@@ -596,21 +596,21 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | 6 | H | 60 / 240 | 1 | 6000 | T + 6000 |
 | 2 | H | 100 / 200 | 1 | 10000 | T + 10000 |
 
-- **AC-15** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** ein unzugeteiltes Schiff an Wendehafen 1 beziehungsweise 3, **WHEN** es in Sekunde T zugeteilt wird, **THEN** entsteht keine Reise, `kai_anfragen` kommt genau einmal in Sekunde T, und das Schiff ist bei freiem Kai Am Kai und bei belegtem Kai Wartet auf Kai.
-- **AC-16** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** H von Hafen 6, zugeteilt in T, **WHEN** es bei T + 6000 ankommt und seine Liegezeit bei T + 7200 endet, **THEN** reserviert es in Richtung `hin`, legt nach Hafen 2 ab und hat `t_ankunft` T + 17200. **GIVEN** K von Hafen 4, **WHEN** es bei T + 22500 an Hafen 3 ankommt und die Liegezeit bei T + 23700 endet, **THEN** reserviert es in Richtung `zurueck`, legt nach Hafen 2 ab und hat `t_ankunft` T + 53700.
-- **AC-17** (Logic, vorläufig: Engpass und Grundsätze) **GIVEN** L mit S1 Fährt, S2 Überführung, S3 Am Kai, S4 Wartet auf Kai, S5 Wartet auf Abfahrt bis T + 43200, S6 Wartet auf Abfahrt bis T + 21600, S7 Fährt, **WHEN** soll in je eigenem Lauf von 7 auf 6, 5, 4, 3, 2, 1, 0 gesenkt wird, **THEN** kommt je Lauf das nächste Schiff der Folge S5, S6, S4, S3, S2, S7, S1 hinzu.
-- **AC-18** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** das Aufgebot aus AC-17, **WHEN** soll 0 angenommen ist, **THEN** sind S4, S5, S6 sofort unzugeteilt, `kai_verlassen` kommt genau einmal für S4, S1, S2, S3, S7 behalten ihren Zustand und sind `ausscheidend`. `schiffe_zugeteilt` ist 0, L bleibt aktiv, der Takt bleibt, und `lage` ist `ohne_schiffe`. `FN-Double` protokolliert genau ein `linie_bedient(L, nein)`.
-- **AC-19** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** ein ausscheidendes Schiff in Fahrt mit `t_ankunft` T + 30000 und ein ausscheidendes Schiff Am Kai, **WHEN** soll bei T + 100 so erhöht wird, dass beide zurückkommen, **THEN** ist `ausscheidend` gelöscht, `t_ankunft`, Liegezeitende, `planungsnummer` und geplante Ereignisse bleiben unverändert, und beide fahren danach normal weiter.
-- **AC-20** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** L mit S1 Fährt und S2 K an Hafen 1 Wartet auf Abfahrt bis T + 20600, `letzte_gefahren` `hin` T − 1000, **WHEN** in Sekunde T zuerst soll 0 und dann soll 2 angenommen werden, **THEN** ist S2 nach dem ersten Kommando unzugeteilt und S1 `ausscheidend`. Nach dem zweiten ist S1 nicht mehr `ausscheidend`, S2 ist nach Regel 4 wieder zugeteilt und Am Kai, und seine Liegezeit endet bei T + 1200. Es reserviert T + 20600, bei T + 20600 entstehen genau eine Reise und ein `abfahrt_erfolgt`, `t_ankunft` ist T + 35600, und E bleibt unverändert. Das erste Kommando führt zu genau einem `linie_bedient(L, nein)`, das zweite zu genau einem `linie_bedient(L, ja)` im Protokoll des `FN-Double`.
+- **AC-15** (Integration) **GIVEN** ein unzugeteiltes Schiff an Wendehafen 1 beziehungsweise 3, **WHEN** es in Sekunde T zugeteilt wird, **THEN** entsteht keine Reise, `kai_anfragen` kommt genau einmal in Sekunde T, und das Schiff ist bei freiem Kai Am Kai und bei belegtem Kai Wartet auf Kai.
+- **AC-16** (Integration) **GIVEN** H von Hafen 6, zugeteilt in T, **WHEN** es bei T + 6000 ankommt und seine Liegezeit bei T + 7200 endet, **THEN** reserviert es in Richtung `hin`, legt nach Hafen 2 ab und hat `t_ankunft` T + 17200. **GIVEN** K von Hafen 4, **WHEN** es bei T + 22500 an Hafen 3 ankommt und die Liegezeit bei T + 23700 endet, **THEN** reserviert es in Richtung `zurueck`, legt nach Hafen 2 ab und hat `t_ankunft` T + 53700.
+- **AC-17** (Logic) **GIVEN** L mit S1 Fährt, S2 Überführung, S3 Am Kai, S4 Wartet auf Kai, S5 Wartet auf Abfahrt bis T + 43200, S6 Wartet auf Abfahrt bis T + 21600, S7 Fährt, **WHEN** soll in je eigenem Lauf von 7 auf 6, 5, 4, 3, 2, 1, 0 gesenkt wird, **THEN** kommt je Lauf das nächste Schiff der Folge S5, S6, S4, S3, S2, S7, S1 hinzu.
+- **AC-18** (Integration) **GIVEN** das Aufgebot aus AC-17, **WHEN** soll 0 angenommen ist, **THEN** sind S4, S5, S6 sofort unzugeteilt, `kai_verlassen` kommt genau einmal für S4, S1, S2, S3, S7 behalten ihren Zustand und sind `ausscheidend`. `schiffe_zugeteilt` ist 0, L bleibt aktiv, der Takt bleibt, und `lage` ist `ohne_schiffe`. `FN-Double` protokolliert genau ein `linie_bedient(L, nein)`.
+- **AC-19** (Integration) **GIVEN** ein ausscheidendes Schiff in Fahrt mit `t_ankunft` T + 30000 und ein ausscheidendes Schiff Am Kai, **WHEN** soll bei T + 100 so erhöht wird, dass beide zurückkommen, **THEN** ist `ausscheidend` gelöscht, `t_ankunft`, Liegezeitende, `planungsnummer` und geplante Ereignisse bleiben unverändert, und beide fahren danach normal weiter.
+- **AC-20** (Integration) **GIVEN** L mit S1 Fährt und S2 K an Hafen 1 Wartet auf Abfahrt bis T + 20600, `letzte_gefahren` `hin` T − 1000, **WHEN** in Sekunde T zuerst soll 0 und dann soll 2 angenommen werden, **THEN** ist S2 nach dem ersten Kommando unzugeteilt und S1 `ausscheidend`. Nach dem zweiten ist S1 nicht mehr `ausscheidend`, S2 ist nach Regel 4 wieder zugeteilt und Am Kai, und seine Liegezeit endet bei T + 1200. Es reserviert T + 20600, bei T + 20600 entstehen genau eine Reise und ein `abfahrt_erfolgt`, `t_ankunft` ist T + 35600, und E bleibt unverändert. Das erste Kommando führt zu genau einem `linie_bedient(L, nein)`, das zweite zu genau einem `linie_bedient(L, ja)` im Protokoll des `FN-Double`.
 
 **Ausscheiden am Ende**
 
-- **AC-21** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** ein ausscheidendes Schiff in Überführung von Hafen 6 zu Hafen 1 mit H, **WHEN** es bei T + 6000 ankommt, **THEN** ist es an Hafen 1 unzugeteilt, ohne `kai_anfragen`. **GIVEN** ein ausscheidendes Schiff in Fahrt mit Posten 60 TEU (Ausstieg 3) und 40 TEU (Ausstieg 1), **WHEN** es an Hafen 2 ankommt, **THEN** gehen beide Posten mit 100 TEU über `ladung_zurueck` an Hafen 2, es gibt weder `ladung_abgeben` noch `kai_anfragen` noch `abfahrt_reservieren`, und das Schiff ist mit `ladung_teu` 0 unzugeteilt.
-- **AC-22** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** das Schiff aus AC-25 mit Liegezeitende t + 1980, **WHEN** es während der Liegezeit `ausscheidend` wird, **THEN** bleibt das Liegezeitende t + 1980, bei t + 1980 kommt `kai_freigeben` genau einmal, alle 110 TEU gehen über `ladung_zurueck` an Hafen 2 zurück, es gibt kein `abfahrt_reservieren` und kein `abfahrt`-Ereignis, und das Schiff ist unzugeteilt.
+- **AC-21** (Integration) **GIVEN** ein ausscheidendes Schiff in Überführung von Hafen 6 zu Hafen 1 mit H, **WHEN** es bei T + 6000 ankommt, **THEN** ist es an Hafen 1 unzugeteilt, ohne `kai_anfragen`. **GIVEN** ein ausscheidendes Schiff in Fahrt mit Posten 60 TEU (Ausstieg 3) und 40 TEU (Ausstieg 1), **WHEN** es an Hafen 2 ankommt, **THEN** gehen beide Posten mit 100 TEU über `ladung_zurueck` an Hafen 2, es gibt weder `ladung_abgeben` noch `kai_anfragen` noch `abfahrt_reservieren`, und das Schiff ist mit `ladung_teu` 0 unzugeteilt.
+- **AC-22** (Integration) **GIVEN** das Schiff aus AC-25 mit Liegezeitende t + 1980, **WHEN** es während der Liegezeit `ausscheidend` wird, **THEN** bleibt das Liegezeitende t + 1980, bei t + 1980 kommt `kai_freigeben` genau einmal, alle 110 TEU gehen über `ladung_zurueck` an Hafen 2 zurück, es gibt kein `abfahrt_reservieren` und kein `abfahrt`-Ereignis, und das Schiff ist unzugeteilt.
 
 **Umlauf (Regeln 8 bis 13)**
 
-- **AC-23** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** S1 mit K an Hafen 1, freie Kais, keine Ladung, `letzte_abfahrt` in beiden Richtungen −1, **WHEN** S1 in Sekunde T L zugeteilt wird, **THEN** gilt die Tabelle. Zwischen den beiden Abfahrten aus Hafen 1 liegen 94800 s (2 · 45000 + 4 · 1200). Von T bis T + 96000 laufen 5 `liegezeit_ende`, 5 `abfahrt` und 4 `ankunft`. Die Reisen tragen die Kennungen (`quelle`, 0) bis (`quelle`, 4).
+- **AC-23** (Integration) **GIVEN** S1 mit K an Hafen 1, freie Kais, keine Ladung, `letzte_abfahrt` in beiden Richtungen −1, **WHEN** S1 in Sekunde T L zugeteilt wird, **THEN** gilt die Tabelle. Zwischen den beiden Abfahrten aus Hafen 1 liegen 94800 s (2 · 45000 + 4 · 1200). Von T bis T + 96000 laufen 5 `liegezeit_ende`, 5 `abfahrt` und 4 `ankunft`. Die Reisen tragen die Kennungen (`quelle`, 0) bis (`quelle`, 4).
 
 | Sekunde | Ereignis | Hafen | Reservierung | Ziel | t_ankunft |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -624,17 +624,17 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | T + 94800 | Phase 40 | 1 | | | |
 | T + 96000 | Phase 20, dann 30 | 1 | `hin`, T + 96000 | 2 | T + 111000 |
 
-- **AC-24** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** 2 Kais an Hafen 1, S1 aus AC-23 und S2 mit K, das bei T + 800 zugeteilt wird, **WHEN** die Liegezeit von S2 bei T + 2000 endet, **THEN** ruft S2 `kai_freigeben`, ist Wartet auf Abfahrt mit `t_abfahrt` T + 22800 und belegt 0 Kaiplätze. Bei T + 22800 legt S2 in Phase 30 ab und hat `t_ankunft` T + 37800.
-- **AC-25** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), **WHEN** es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, **THEN** kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`. `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`. Ein Schiff in der Warteschlange löscht und lädt erst bei der Kai-Zuweisung. Am Wendehafen ist `richtung` die der nächsten Abfahrt.
+- **AC-24** (Integration) **GIVEN** 2 Kais an Hafen 1, S1 aus AC-23 und S2 mit K, das bei T + 800 zugeteilt wird, **WHEN** die Liegezeit von S2 bei T + 2000 endet, **THEN** ruft S2 `kai_freigeben`, ist Wartet auf Abfahrt mit `t_abfahrt` T + 22800 und belegt 0 Kaiplätze. Bei T + 22800 legt S2 in Phase 30 ab und hat `t_ankunft` T + 37800.
+- **AC-25** (Integration) **GIVEN** K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), **WHEN** es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, **THEN** kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`. `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`. Ein Schiff in der Warteschlange löscht und lädt erst bei der Kai-Zuweisung. Am Wendehafen ist `richtung` die der nächsten Abfahrt.
 - **AC-26** (Integration) **GIVEN** Linien-Tag-Liste [7, 9] und ein `liegezeit_ende` mit Tag-Liste [3, 9] am Wendehafen, **WHEN** das Schiff reserviert und ablegt, **THEN** trägt die Reise die Tag-Liste [3, 7, 9]. **GIVEN** der Ablauf aus AC-23, **THEN** gibt es je 3 `abfahrt_reservieren` und `abfahrt_erfolgt`, keines davon an Hafen 2.
 - **AC-27** (Logic) **GIVEN** ein Schiff Wartet auf Abfahrt mit `planungsnummer` 5 und ein `abfahrt`-Ereignis mit Nummer 4, **WHEN** es läuft, **THEN** bleibt der Zustand, es gibt keine Reise und kein `abfahrt_erfolgt`, und E bleibt unverändert.
 
 **Taktwechsel, Storno, Auflösung (Regeln 14 bis 16)**
 
 - **AC-28** (Integration) **GIVEN** Stufe 1, `letzte_gefahren` beider Richtungen 1794100000, Wartende S1 `hin` auf 1794143200, S2 `hin` auf 1794186400, S3 `zurueck`, alle mit `planungsnummer` 4, **WHEN** in Sekunde 1794110000 `takt_setzen` auf Stufe 3 angenommen ist, **THEN** kommen `abfahrten_neu(L, hin, 2)` und `abfahrten_neu(L, zurueck, 1)` genau einmal. S1 hat 1794121600, S2 1794143200, S3 1794121600, alle `planungsnummer` 5. Bei 1794143200 legt nur S2 ab, das alte Ereignis von S1 tut nichts, bei 1794186400 geschieht nichts, und E bleibt unverändert. Die Zuordnung folgt bisheriger `t_abfahrt`, dann `quelle`, unabhängig von der Einfügefolge.
-- **AC-29** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** S1 Am Kai an Hafen 1 mit Liegezeitende T + 1000 und `letzte_abfahrt` `hin` T, **WHEN** bei T + 100 von Stufe 3 auf Stufe 1 gewechselt wird, **THEN** ist S1 nicht unter den wartenden Schiffen, seine `planungsnummer` bleibt, und bei T + 1000 reserviert es T + 43200.
+- **AC-29** (Integration) **GIVEN** S1 Am Kai an Hafen 1 mit Liegezeitende T + 1000 und `letzte_abfahrt` `hin` T, **WHEN** bei T + 100 von Stufe 3 auf Stufe 1 gewechselt wird, **THEN** ist S1 nicht unter den wartenden Schiffen, seine `planungsnummer` bleibt, und bei T + 1000 reserviert es T + 43200.
 - **AC-30** (Integration) **GIVEN** `takt_s` 21600, `letzte_gefahren` 1794090000, Wartende S1 auf 1794111600 und S2 auf 1794133200, **WHEN** bei 1794095000 soll um 1 gesenkt wird, **THEN** wird S2 unzugeteilt, `abfahrt_storniert(L, hin, 1)` wird im selben Schritt gerufen, S1 behält 1794111600 mit erhöhter `planungsnummer` und legt dort genau einmal ab, das alte Ereignis von S2 tut nichts, und E bleibt unverändert.
-- **AC-31** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** L mit S1 Wartet auf Abfahrt mit 20 TEU an Hafen 1, S2 Wartet auf Kai, S3 Am Kai, S4 Fährt zu Hafen 2, **WHEN** `linie_aufgeloest` eintrifft, **THEN** sind S1 und S2 sofort unzugeteilt, `abfahrt_storniert` wird nicht gerufen, die 20 TEU gehen an Hafen 1 zurück, und das alte Abfahrtsereignis tut nichts. S3 und S4 sind `ausscheidend`, S4 ist nach Ankunft an Hafen 2 unzugeteilt, es gibt kein weiteres `abfahrt_reservieren`, und E bleibt unverändert. `FN-Double` protokolliert genau ein `linie_bedient(L, nein)`, im selben Schritt wie die Rückgabe der 20 TEU.
+- **AC-31** (Integration) **GIVEN** L mit S1 Wartet auf Abfahrt mit 20 TEU an Hafen 1, S2 Wartet auf Kai, S3 Am Kai, S4 Fährt zu Hafen 2, **WHEN** `linie_aufgeloest` eintrifft, **THEN** sind S1 und S2 sofort unzugeteilt, `abfahrt_storniert` wird nicht gerufen, die 20 TEU gehen an Hafen 1 zurück, und das alte Abfahrtsereignis tut nichts. S3 und S4 sind `ausscheidend`, S4 ist nach Ankunft an Hafen 2 unzugeteilt, es gibt kein weiteres `abfahrt_reservieren`, und E bleibt unverändert. `FN-Double` protokolliert genau ein `linie_bedient(L, nein)`, im selben Schritt wie die Rückgabe der 20 TEU.
 
 **Ladung (Regeln 17 bis 19)**
 
@@ -644,7 +644,7 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 **Zustände**
 
-- **AC-35** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** ein Schiff im Ausgangszustand der Tabelle, **WHEN** der Auslöser eintritt, **THEN** erreicht es den Zielzustand; `kai_freigeben` und `kai_anfragen` passen zur Kai-Spalte des GDD.
+- **AC-35** (Integration) **GIVEN** ein Schiff im Ausgangszustand der Tabelle, **WHEN** der Auslöser eintritt, **THEN** erreicht es den Zielzustand; `kai_freigeben` und `kai_anfragen` passen zur Kai-Spalte des GDD.
 
 | Nr. | Von | Auslöser | Nach |
 | ---- | ---- | ---- | ---- |
@@ -664,25 +664,25 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 | 17 | Wartet auf Abfahrt | `t_abfahrt` erreicht | Fährt |
 | 18, 19 | Wartet auf Abfahrt | Regel 6 beziehungsweise Regel 16 | Unzugeteilt |
 
-- **AC-36** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** `SR`, **WHEN** nach jedem Ereignis und Kommando jedes Schiff gelesen wird, **THEN** ist jeder Zustandswechsel eines der Paare aus AC-35, und die Zahl der Schiffe Am Kai je Hafen gleicht der Kaibelegung im `EG-Double`.
+- **AC-36** (Integration) **GIVEN** `SR`, **WHEN** nach jedem Ereignis und Kommando jedes Schiff gelesen wird, **THEN** ist jeder Zustandswechsel eines der Paare aus AC-35, und die Zahl der Schiffe Am Kai je Hafen gleicht der Kaibelegung im `EG-Double`.
 
 **Phasen**
 
-- **AC-37** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** an Hafen 2 mit einem Kai in Sekunde t `liegezeit_ende` von A, `abfahrt` von B, `ankunft` von C, eingefügt in der Folge C, B, A, **WHEN** t läuft, **THEN** ist die Reihenfolge A (Phase 20), B (30), C (40), `kai_freigeben` von A kommt vor `kai_anfragen` von C, und C ist Am Kai. Kommen zwei Schiffe in derselben Sekunde an, erhält die kleinere `quelle` den Kai. Ein Reservieren in Phase 20 mit Ergebnis t führt zur Abfahrt in Phase 30 derselben Sekunde, E bleibt unverändert.
-- **AC-38** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** L mit genau zwei Schiffen, S1 mit `ankunft` und S2 Wartet auf Abfahrt mit `abfahrt` in Sekunde t, **WHEN** in t soll 1 angenommen wird, **THEN** wirkt das Kommando in Phase 255 nach beiden Ereignissen: S1 (Am Kai) wird `ausscheidend`, S2 (Fährt) bleibt zugeteilt.
+- **AC-37** (Integration) **GIVEN** an Hafen 2 mit einem Kai in Sekunde t `liegezeit_ende` von A, `abfahrt` von B, `ankunft` von C, eingefügt in der Folge C, B, A, **WHEN** t läuft, **THEN** ist die Reihenfolge A (Phase 20), B (30), C (40), `kai_freigeben` von A kommt vor `kai_anfragen` von C, und C ist Am Kai. Kommen zwei Schiffe in derselben Sekunde an, erhält die kleinere `quelle` den Kai. Ein Reservieren in Phase 20 mit Ergebnis t führt zur Abfahrt in Phase 30 derselben Sekunde, E bleibt unverändert.
+- **AC-38** (Integration) **GIVEN** L mit genau zwei Schiffen, S1 mit `ankunft` und S2 Wartet auf Abfahrt mit `abfahrt` in Sekunde t, **WHEN** in t soll 1 angenommen wird, **THEN** wirkt das Kommando in Phase 255 nach beiden Ereignissen: S1 (Am Kai) wird `ausscheidend`, S2 (Fährt) bleibt zugeteilt.
 - **AC-39** (Integration) **GIVEN** `letzte_gefahren` −1 und ein Taktwechsel auf `takt_s` 21600 mit n = 1 in Sekunde 1794110000, **WHEN** `abfahrten_neu` 1794110001 liefert, **THEN** läuft die Abfahrt in Phase 30 von 1794110001. **WHEN** eine Attrappe von Liniennetz und Takt die Kommandosekunde 1794110000 liefert, **THEN** läuft die Abfahrt ebenfalls in Phase 30 von 1794110001, und E bleibt unverändert.
 
 **Daten und Grenzen**
 
-- **AC-40** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** S1 in Fahrt mit `t_ankunft` X und S2 Am Kai mit Liegezeitende Y, **WHEN** Regeldaten mit `zeit_faktor_pm` 250 und `grund_s` 600 geladen werden, **THEN** bleiben X und Y. Die nächste Reise von K über 200 sm dauert 15000 s, die nächste leere Liegezeit 600 s.
+- **AC-40** (Integration) **GIVEN** S1 in Fahrt mit `t_ankunft` X und S2 Am Kai mit Liegezeitende Y, **WHEN** Regeldaten mit `zeit_faktor_pm` 250 und `grund_s` 600 geladen werden, **THEN** bleiben X und Y. Die nächste Reise von K über 200 sm dauert 15000 s, die nächste leere Liegezeit 600 s.
 - **AC-41** (Logic) **GIVEN** Bestand 5 und `flotte_max` 3, **WHEN** Regeldaten geladen werden und `schiff_anlegen` läuft, **THEN** bleibt der Bestand 5, die Prüfung liefert `flotte_max` bei Bestand 5 und 3 und nimmt bei Bestand 2 an (Bestand aus Fixture gesetzt).
 - **AC-42** (Logic) **GIVEN** S1 Wartet auf Abfahrt mit erschöpftem Reisezähler, **WHEN** `abfahrt` läuft, **THEN** entsteht weder Reise noch Ereignis, E steigt um 1, der Zustand bleibt. **GIVEN** K über 100 sm, **WHEN** die Abfahrt bei 8589919591 beziehungsweise 8589919592 läuft, **THEN** ist `t_ankunft` 8589934591 und geplant, beziehungsweise es wird nichts geplant, E steigt um 1, der Zustand bleibt.
 
 **Determinismus**
 
-- **AC-43** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** `SR`, **WHEN** es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, **THEN** sind der Zustandsschlüssel `schiffe`, Log und P bitgleich, und E ist 0. Dasselbe gilt für den Web-Build in Chromium und in Safari auf dem iPhone 18 Pro.
-- **AC-44** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** `SR`, **WHEN** es sekundenweise live, in einem Stück nachgeholt und mit Speichern und Laden am Ende von Tag 3 läuft, **THEN** ist P in allen drei Läufen gleich.
-- **AC-45** (Integration, vorläufig: Engpass und Grundsätze) **GIVEN** `SR`, **WHEN** der Zustand gelesen wird, **THEN** liegt er unter `schiffe`, Version 1, Schiffe aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen. **WHEN** ein Fork `schiffszahl_setzen` ausführt, **THEN** bleibt P des Hauptverlaufs unverändert.
+- **AC-43** (Integration) **GIVEN** `SR`, **WHEN** es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, **THEN** sind der Zustandsschlüssel `schiffe`, Log und P bitgleich, und E ist 0. Dasselbe gilt für den Web-Build in Chromium und in Safari auf dem iPhone 18 Pro.
+- **AC-44** (Integration) **GIVEN** `SR`, **WHEN** es sekundenweise live, in einem Stück nachgeholt und mit Speichern und Laden am Ende von Tag 3 läuft, **THEN** ist P in allen drei Läufen gleich.
+- **AC-45** (Integration) **GIVEN** `SR`, **WHEN** der Zustand gelesen wird, **THEN** liegt er unter `schiffe`, Version 1, Schiffe aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen. **WHEN** ein Fork `schiffszahl_setzen` ausführt, **THEN** bleibt P des Hauptverlaufs unverändert.
 
 **Lesesicht**
 
@@ -692,8 +692,8 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 **UI und Visual** (Screenshots im Hochformat des iPhone 18 Pro)
 
-- **AC-49** (Visual, vorläufig: Engpass und Grundsätze) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
-- **AC-50** (Visual, vorläufig: Engpass und Grundsätze) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
+- **AC-49** (Visual) **GIVEN** eine Szene mit je einem eigenen Schiff je Zustand, einem ausscheidenden in Fahrt und einem fremden auf einer Linie, **WHEN** der Screenshot `sr-zustaende.png` entsteht, **THEN** sind Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt und das fremde Schiff gefüllt, Überführung, Unzugeteilt und `ausscheidend` sind Umriss mit Kontur in Knochenweiß. Der Hochseefrachter behält im Umriss seinen Querstrich. Kein Rumpf trägt Hausfarbe, Zinnober, Messing oder Glow.
+- **AC-50** (Visual) **GIVEN** per Fixture erzwungene Dichte-Stufen, **WHEN** die Screenshots `sr-dichte-1.png` bis `sr-dichte-3.png` entstehen, **THEN** gilt die Tabelle; die Ziffer nennt immer die Gesamtzahl der Gruppe, am Kai steht höchstens ein Rumpf je Route. Bei 150 fahrenden eigenen Rümpfen sind alle 150 gezeichnet.
 
 | Stufe | Schiffe je Gruppe | Kette Wartet auf Kai | Abfahrtsreihe | Reede-Feld |
 | ---- | ---- | ---- | ---- | ---- |
@@ -723,9 +723,9 @@ Die GDDs mit Status „offen“ existieren noch nicht und müssen ihren Teil bei
 
 **Performance**
 
-- **AC-59** (Integration, vorläufig: Engpass und Grundsätze, Wert 7000 aus dem Spike) **GIVEN** 2 × 150 Schiffe am Zwischenhafen mit `liegezeit_ende` in derselben Sekunde t, **WHEN** t läuft, **THEN** laufen in t genau 600 Ereignisse, keines wird verschoben, E bleibt unverändert. **GIVEN** `SR`, **THEN** erzeugt kein Schiff mehr als 2 Ereignisse je Sekunde, weil `grund_s` ≥ 600 und `reise_s` ≥ 720 gelten.
-- **AC-60** (Integration, vorläufig: Engpass und Grundsätze, Wert 7000 aus dem Spike) **GIVEN** per Fixture 3500 Schiffe mit `liegezeit_ende` in t am Zwischenhafen, **WHEN** t läuft, **THEN** laufen 7000 Ereignisse in t, und E bleibt unverändert. **GIVEN** 3501 Schiffe, **THEN** laufen in t 3501 Ereignisse in Phase 20 und 3499 in Phase 30, die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, E steigt um 2, und diese Schiffe haben `t_start` t + 1.
-- **AC-61** (Integration, Messung am Gerät, vorläufig: Engpass und Grundsätze, Wert 7000 aus dem Spike; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, Web-Build, das Fixture mit 3500 Schiffen aus AC-60 und echte Ereignis-Handler, **WHEN** die 7000 Ereignisse fällig werden, gemessen in 5 Läufen nach einem Warmlauf, Median und Maximum berichtet, **THEN** bleibt der Kern in allen Läufen in Live, der Rückstand bleibt unter `live_rueckstand_max_s` 5, alle 7000 Ereignisse sind nach höchstens 1000 ms Wanduhr abgearbeitet, und im Messfenster liegen höchstens 3 Bildintervalle bei 33 ms oder mehr. Rechnerisch ergeben die Platzhalter 266000 µs, 31 Scheiben und 516677 µs. Die Grenze `scheiben_budget_us` + `c_max_us` ist hier nicht prüfbar, weil sie unter der Messschwelle von 10 ms liegt.
+- **AC-59** (Integration, Spike-Wert 7000) **GIVEN** 2 × 150 Schiffe am Zwischenhafen mit `liegezeit_ende` in derselben Sekunde t, **WHEN** t läuft, **THEN** laufen in t genau 600 Ereignisse, keines wird verschoben, E bleibt unverändert. **GIVEN** `SR`, **THEN** erzeugt kein Schiff mehr als 2 Ereignisse je Sekunde, weil `grund_s` ≥ 600 und `reise_s` ≥ 720 gelten.
+- **AC-60** (Integration, Spike-Wert 7000) **GIVEN** per Fixture 3500 Schiffe mit `liegezeit_ende` in t am Zwischenhafen, **WHEN** t läuft, **THEN** laufen 7000 Ereignisse in t, und E bleibt unverändert. **GIVEN** 3501 Schiffe, **THEN** laufen in t 3501 Ereignisse in Phase 20 und 3499 in Phase 30, die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, E steigt um 2, und diese Schiffe haben `t_start` t + 1.
+- **AC-61** (Integration, Messung am Gerät, Spike-Wert 7000; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, Web-Build, das Fixture mit 3500 Schiffen aus AC-60 und echte Ereignis-Handler, **WHEN** die 7000 Ereignisse fällig werden, gemessen in 5 Läufen nach einem Warmlauf, Median und Maximum berichtet, **THEN** bleibt der Kern in allen Läufen in Live, der Rückstand bleibt unter `live_rueckstand_max_s` 5, alle 7000 Ereignisse sind nach höchstens 1000 ms Wanduhr abgearbeitet, und im Messfenster liegen höchstens 3 Bildintervalle bei 33 ms oder mehr. Rechnerisch ergeben die Platzhalter 266000 µs, 31 Scheiben und 516677 µs. Die Grenze `scheiben_budget_us` + `c_max_us` ist hier nicht prüfbar, weil sie unter der Messschwelle von 10 ms liegt.
 - **AC-62** (Visual, Messung am Gerät; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, 150 eigene fahrende Rümpfe, **WHEN** dieselbe Szene je 5-mal nach einem Warmlauf 60 s lang mit und ohne Heckwelle läuft, einmal im Ruhezustand und einmal mit laufender Prognose bei vollem `scheiben_budget_us`, **THEN** gilt je Bedingung mit Heckwelle: mindestens 3564 Bilder in 60 s, höchstens 36 Intervalle bei 33 ms oder mehr, höchstens 36 Bilder weniger als ohne Heckwelle, und die Draw-Calls je Bild steigen um höchstens 1. JSON je Lauf in `production/qa/evidence/`.
 - **AC-63** (Logic, Regel 20, Formel `wartezeit_kai_s`) **GIVEN** S1 von Besitzer 1 tritt in T in Wartet auf Kai ein, S2 von Besitzer 1 in T + 100, S1 verlässt die Warteschlange in T + 400, **WHEN** in T + 1000 gelesen wird, **THEN** ist `wartezeit_kai_s` von Besitzer 1 gleich 1 300 (400 + 900); ein Schiff von Besitzer 2 in der Warteschlange ändert den Wert nicht. Der Zähler liegt unter `schiffe`, Version 1, und geht in P ein.
 
