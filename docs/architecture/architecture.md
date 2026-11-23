@@ -8,7 +8,7 @@
 - **Referenzgerät:** iPhone mit Safari (Tab und Home-Screen-App)
 - **GDDs Covered:** alle 20 Approved-MVP-GDDs aus `design/gdd/systems-index.md`: Simulationskern, Weltdaten, Spielstand, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, KI-Reederei, Ereignisse, Karte und Netzdarstellung, Zeitraffer/Rückkehr/Logbuch, Entscheidungs-Oberfläche, Reederei-Identität, Einstieg, Test-Messung
 - **ADRs Referenced:** ADR-0001 bis ADR-0008 (alle Proposed, siehe „Required ADRs“)
-- **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 224 vorläufige TR-IDs (83 Fundament, 75 Entscheiden, 66 Anzeige)
+- **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 224 vorläufige TR-IDs (83 Fundament, 75 Entscheiden, 66 Anzeige) plus TR-kern-001 bis TR-kern-014 aus ADR-0001, zusammen 238
 - **TD-ARCHITECTURE:** 2026-11-23 — skipped — lean mode
 - **LP-FEASIBILITY:** 2026-11-23 — skipped — lean mode
 - **Messpunkte:** Die offenen Messungen stehen in `production/estimates/pruefpunkt-a-messliste.md` (Commit ed9fe58). Dieses Dokument und die ADRs verweisen nur darauf und kopieren die Liste nicht.
@@ -119,10 +119,13 @@ Oberfläche wartet auf Bestätigung (EO L77); nach journal_frist_ms 2000 ohne Be
 ### 3. Laden und Nachholen
 
 ```
-Start → Host lädt Regeldaten (Klasse A + B gemeinsam geprüft, ADR-0004)
-      → SpeicherPort.laden(): neuester gültiger Platz (Prüfsumme) + Journal ab journal_basis
-      → Migrationen → Fachsysteme rekonstruieren Abgeleitetes (feste Reihenfolge, ADR-0002)
-      → Kern Zustand Nachholen: Zeitscheiben bis Uhrzeit
+Start → Regeldaten laden (Klasse A + B gemeinsam geprüft, ADR-0004)
+      → Generation beanspruchen → Plätze lesen, gültigen wählen (Prüfsumme)
+      → Formatmigration → Abschnitts-Migrationen mit hat_kennung
+      → Journal ab journal_basis anhängen (wirkt noch nicht)
+      → Abgeleitetes neu bauen (Fracht-Wegplan, Kai-Zuweisung) → Invarianten über Systemgrenzen
+        (11 Schritte, verbindlich in ADR-0002 Abschnitt 9)
+      → Kern Zustand Nachholen: Journal-Kommandos wirken an ihrem Log-Index; Zeitscheiben bis Uhrzeit
            └─ fällige Kontrollverläufe laufen im Nachweis-Vorlauf mit (S1-c, ADR-0001/0006)
       → Live; Zeitraffer spielt den Ereignisstrom mit Gegendruck t_lauf ab
 ```
@@ -242,13 +245,24 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 | `game-concept.md` | Bedingung 8 | „Zuordnung über Eingriffs-ID im Kommando-Log und Kontrollverlauf“ statt Kausal-Tags |
 | `game-concept.md` | nach Bedingung 10 | Neue Bedingung 11: Zustand vollständig und billig kopierbar (Fork), bitgleiches Weiterrechnen |
 | `simulationskern.md` | Regel 25, Z.97 | Kontrollverläufe auch im Nachholen (Nachweis-Vorlauf mit Budget) |
-| `simulationskern.md` | Regel 15, `tags_je_objekt_max` | Tag-Listen streichen |
+| `simulationskern.md` | Regel 15, Regel 19, `tags_je_objekt_max`, AC-22, AC-58 | Tag-Listen und `tags_gekappt` streichen |
+| `simulationskern.md` | Regel 25 „je Bild“ | heißt je Durchlauf der Hauptschleife; `gedrosselt` stellt Kontrollverläufe zurück (ADR-0003) |
+| `simulationskern.md` | Z.426 | Fehlerzähler um die System-Zähler erweitern (ADR-0005) |
 | `simulationskern.md` | Z.103–112, Z.446, Z.456, Z.458 | Entscheidungs-Oberfläche als Kommando-Sender und Status-Leser über Ports; Zeitraffer über `EreignisstromPort`; Lücken der Tabelle (Ereignisse, KI, Prognose, Nachweis, Investitionen) |
 | `simulationskern.md` | Z.422 gegen Z.398 | Wortlaut „setzt fort“ an Neustart ab Zwischenstand angleichen |
 | `simulationskern.md` | Tuning-Tabelle | neue Klasse-B-Werte `nachweis_vorlauf_us`, `kontroll_anteil_min` |
 | `nachweis.md` | Z.250, Z.252, AC-55 | an Nachweis-Vorlauf und Verdrängung des ältesten Zwischenstands anpassen |
 | Liniennetz, Schiffe, Fracht, Wirtschaft, Ereignisse, KI-Reederei, Investitionen | Tag-Felder und -Weitergabe | Tag-Listen streichen |
-| `ki-reederei.md` | Z.284, AC-45, Z.560 | Befund-Schwelle = `c_max_us` |
+| `ki-reederei.md` | Z.284, AC-45, Z.560 | Befund-Schwelle = `c_max_us`; Gegenmittel ist das Teilen des Zugs |
+| `ki-reederei.md` | OQ 1 | `ki_zug` ID 30, Phase 60; das Konto ist erstes Stammobjekt eines Besitzers (ADR-0005) |
+| `spielstand.md` | Regel 11 | Ladereihenfolge nach ADR-0002 Abschnitt 9 klarstellen (Journal anhängen getrennt von Wirken) |
+| `spielstand.md` | Journal | Obergrenze `journal_eintraege_max` nur, wenn der Nutzer seine Entscheidung vom 2026-11-13 („keine harte Grenze im MVP“) ändert; sonst nur zählen und protokollieren |
+| `engpass-und-grundsaetze.md` | Z.121, Z.280 | Z.121 an Weltdaten angleichen (Spiel startet nicht, alte Regeldaten werden nicht mitgeliefert); Z.280 nach ADR-0002 Schritt 9 präzisieren |
+| `brennpunkte-und-massnahmen.md` | Tuning-Tabelle, Z.320 | Stellschrauben auf Klasse B (W8); Z.320 an Weltdaten angleichen |
+| `prognose.md` | Tuning-Tabelle | Klassen nennen: `horizont_s`, `eingriffe_nachweis_max`, `abschluesse_max` sind Klasse B; „Datenfehler“ bei B heißt „Datei abgelehnt, Vorgaben gelten“ |
+| `ereignisse.md` | Regel 6 | auf die Querprüfung A gegen B verweisen (ADR-0004) |
+| `weltdaten.md` | Open Questions, Regel 14 | Format und Abdruck als entschieden vermerken; Abdruck je Abschnitt (ADR-0004) |
+| `karte-und-netzdarstellung.md` | Regel 11, AC-34, Tuning | Platzwahl in Schritten von `platzwahl_bild_us` über mehrere Bilder (ADR-0007) |
 | `test-messung.md` | L61 | Log über Log-Lesesicht |
 | `entscheidungs-oberflaeche.md` / `reederei-identitaet.md` | Tastatur | Namensfeld im Gründungsblatt erlauben (spätere Web-Plattform-ADR) |
 | `systems-index.md` | Z.39 | Vermerk: Abhängigkeit über `SpeicherPort` |
@@ -265,5 +279,5 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 | Platzwahl der Karte (bis 16 ms) gegen Rechenscheibe (8,6 ms) im selben Bild | ADR-0007 legt Verteilung fest, Messung bestätigt | Bau der Karte |
 | Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | ADR-0006 legt Verhalten fest | vor ADR-0006 Accepted |
 | Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
-| Phase des KI-Zugs (Wirtschaft nennt 60, Liniennetz 255 für KI-Kommandos) | ADR-0005 Ereignisart-Liste | vor ADR-0005 Accepted |
+| Phase des KI-Zugs | Vorschlag in ADR-0005: `ki_zug` Phase 60, ID 30; die KI-Kommandos wirken in Phase 255 (so meint es Liniennetz). Wird mit ADR-0005 Accepted fest | vor ADR-0005 Accepted |
 | Speicher und Ladezeit (keine GDD gibt sie vor) | `project.yaml` (512 MB, 3000/1000 ms) gilt; Messung | Prüfpunkt C |

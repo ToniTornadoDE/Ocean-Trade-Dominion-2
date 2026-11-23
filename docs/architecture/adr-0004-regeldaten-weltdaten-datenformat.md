@@ -158,7 +158,12 @@ Weitere Querbedingungen aus den GDDs prüft der Lader in derselben Stufe:
 - Der letzte Wert von `messpunkte_s` ist gleich `horizont_s` und gleich `fenster_max_s` (Prognose, Prüfung beim Laden).
 - `brennpunkt_max` ≤ `engpass_max` und `frachtberg_pm` ≤ 2000 (Brennpunkte und Maßnahmen).
 - `platz_frist_ms` ≥ `journal_frist_ms` (Spielstand, Formel `platz_frist_abgelaufen`).
-- Neue Klasse-B-Werte aus ADR-0001: `nachweis_vorlauf_us`, `vorlauf_anteil` und `kontroll_anteil_min` liegen in Vorgaben und aktiver Klasse-B-Datei. Zu prüfen: ob `vorlauf_anteil` + `kontroll_anteil_min` ≤ 100 % als Invariante gilt; ADR-0001 nennt keine solche Grenze.
+- Neue Klasse-B-Werte liegen in Vorgaben und aktiver Klasse-B-Datei:
+  - aus ADR-0001: `nachweis_vorlauf_us`, `vorlauf_anteil`, `kontroll_anteil_min`. `vorlauf_anteil` gilt nur im Nachholen, `kontroll_anteil_min` nur in Live; eine Summengrenze ist nicht nötig. Jeder der beiden Anteile muss zwischen 0 und 100 % liegen.
+  - aus ADR-0003: `render_leer_us`, `leerlauf_takt_fps`, `sichtbar_luecke_ms`, `drossel_fenster_s`, `drossel_faktor_pm`, `drossel_pause_s`, `akku_min_pm`.
+  - aus ADR-0007: `platzwahl_bild_us`.
+  - aus ADR-0002 (Vorschlag, wartet auf den Nutzer): `journal_eintraege_max`.
+  Für alle prüft der Lader die sicheren Bereiche aus der jeweiligen ADR.
 - `tags_je_objekt_max` entfällt (ADR-0001, Tag-Listen gestrichen) und kommt in keiner Datei vor.
 
 Wo eine Invariante einen Klasse-A-Wert mit einem Klasse-B-Wert verbindet, gilt: Verletzt Klasse A die Invariante schon gegen die Vorgaben, ist Klasse A ungültig (Stufe 3 oder 4). Verletzt erst die aktive Klasse-B-Datei sie, wird diese abgelehnt (Stufe 5). Ereignisse AC-22 bleibt damit erfüllt: `vorlauf_s` 172 800 bei `horizont_s` 172 800 ist ein Datenfehler der Regeldaten.

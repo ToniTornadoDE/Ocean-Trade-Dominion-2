@@ -258,6 +258,12 @@ func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
 var kommandos: KommandoPort
 var lesesichten: LesesichtPort
 var ereignisstrom: EreignisstromPort
+
+# Port-Methoden (verbindlich in ADR-0003, ADR-0005, ADR-0007)
+# LesesichtPort:      snapshot(), kern_status() (zustand, grund, arbeit_offen, …), log_lesen(ab_index, max_n)
+# EreignisstromPort:  abonnieren(), t_lauf_melden(t_lauf), entnehmen(max_n), abmelden()
+# ScheibenPort:       budget_us(), messen_us(), gedrosselt()
+# UhrPort:            jetzt_s()
 ```
 
 ### Implementation Guidelines
