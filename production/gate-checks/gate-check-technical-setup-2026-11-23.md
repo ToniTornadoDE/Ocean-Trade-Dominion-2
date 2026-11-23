@@ -63,3 +63,21 @@ Panel: 2 of 4. Creative- und Art-Perspektive wurden nicht befragt. Für das voll
 ## Verdict: CONCERNS
 
 Chain-of-Verification: 5 questions checked (2 mit Grep: `fracht-und-nachfrage.md:379`, `schiffe-und-reisen.md:106`, Zählung der „vorläufig:“-Tags) — verdict unchanged
+
+## Nachtrag 2026-11-23: Bereinigung und Stage
+
+- Befund 1 des technical-director behoben: veraltete Sätze „Kern noch nicht freigegeben“ und 69 von 82 „vorläufig: X“-Tags gestrichen, 13 mit offenem Bezug behalten (c8be63b). Producer-Punkte 1 und 2 erledigt (b957266); die 8-Tage-Pause entfällt für Prüfpunkt A (Entscheidung des Nutzers).
+- Stage auf `Technical Setup` gesetzt (`project.yaml`, `production/stage.txt`). Damit gilt auch das offene CONCERNS des Gates Concept → Systems Design vom 2026-11-08 als akzeptiert.
+
+### Accepted Risks
+
+Vom Nutzer am 2026-11-23 akzeptiert, jeweils mit Frist:
+
+1. D5-Rechenzeit (6 Kontrollverläufe) nur hochgerechnet — Messung im Spike an Prüfpunkt A, vor Accepted der Kern-ADR und der ADR zu Nachweis
+2. Worst Case 72 s je 48 h — Dauerlast im Spike messen; Kern-ADR regelt Zurückstellen bei niedrigem Akku oder Drosselung
+3. Invariante „beide Nachweis-Grenzen zusammen ≤ 5“ ohne Prüfung — Kern-ADR, als Lader-Prüfung und AC
+4. S1-c, S2-a, S2-b, A9, A15 und Tag-Listen — Kern-ADR vor Accepted
+5. WebKit-Rollback NOT SOURCEABLE — vor Accepted der Speicher-ADR
+6. Zustandskopie fehlt in den 10 Bedingungen des Konzepts — mit der Kern-ADR
+7. Acht Messungen (D1, D3, D4, D6, D7, G2, G3, P5) an Prüfpunkt A ohne Stundenbudget — Messliste mit Zeitbox vor `/create-epics`
+8. Kein Puffer zum Stopp am 31. Oktober 2027 im pessimistischen Fall — Wochenabgleich der Stundenliste, Setup-Grenze 35 h
