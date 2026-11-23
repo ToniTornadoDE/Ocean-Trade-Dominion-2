@@ -81,3 +81,13 @@ Vom Nutzer am 2026-11-23 akzeptiert, jeweils mit Frist:
 6. Zustandskopie fehlt in den 10 Bedingungen des Konzepts — mit der Kern-ADR
 7. Acht Messungen (D1, D3, D4, D6, D7, G2, G3, P5) an Prüfpunkt A ohne Stundenbudget — Messliste mit Zeitbox vor `/create-epics`
 8. Kein Puffer zum Stopp am 31. Oktober 2027 im pessimistischen Fall — Wochenabgleich der Stundenliste, Setup-Grenze 35 h
+
+### Nachtrag 2026-11-23: Messliste
+
+Risiko 7 ist mit `production/estimates/pruefpunkt-a-messliste.md` aufgelöst. Zeitbox höchstens 5 h Bau. Auf Entscheidung des Nutzers vom 2026-11-23 gelten neue Fristen, weil die nötigen Systeme an Prüfpunkt A noch nicht gebaut sind:
+
+- Prüfpunkt A: D5-Rechenzeit (Risiko 1), Dauerlast (Risiko 2) und Prognose-Laufzeit (S2-b)
+- Prüfpunkt B: D1, D3, D4, D7, G3 im kopflosen 14-Tage-Lauf
+- Prüfpunkt C oder Echtzeit-Test: D6, P5, G2
+
+Die Kern-ADR bleibt bis zur gemessenen D5-Rechenzeit Proposed; der Bau bis A stützt sich auf den Entwurf.
