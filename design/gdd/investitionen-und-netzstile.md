@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -56,7 +56,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 
 **Startzustand**
 
-15. Dieses System legt den Startzustand fest, in Bereich 1 und ohne Kosten, für jeden Besitzer, der bei der Anlage der Welt ein Konto bekommt. Die Heimatregion ist erschlossen. Zuerst entsteht eine Linie vom Heimathafen zum nächstgelegenen anderen Hafen seiner Region (bei gleicher Distanz die kleinere Kennung) auf der Stufe `start_takt_stufe`, danach ein Küstenfrachter am Heimathafen, der ihr zugeteilt ist. Diese Reihenfolge legt die `quelle`-Werte fest. Den Heimathafen liefert Reederei-Identität, für die KI-Reederei deren GDD. Einstieg zeigt den Startzustand nur.
+15. Dieses System legt den Startzustand fest, in Bereich 1 und ohne Kosten, für jeden Besitzer, der bei der Anlage der Welt ein Konto bekommt. Die Heimatregion ist erschlossen. Zuerst entsteht eine Linie vom Heimathafen zum nächstgelegenen anderen Hafen seiner Region (bei gleicher Distanz die kleinere Kennung) auf der Stufe `start_takt_stufe`, danach ein Küstenfrachter am Heimathafen (`schiff_anlegen`), der ihr mit `schiffszahl_setzen(linie, 1)` zugeteilt wird; das löst `linie_bedient(linie, ja)` aus. Der Aufbau ruft diese Teilwirkungen ohne Kommando-Log (Schiffe und Reisen Regel 2; Cross-Review W8). Diese Reihenfolge legt die `quelle`-Werte fest. Den Heimathafen liefert Reederei-Identität, für die KI-Reederei deren GDD. Einstieg zeigt den Startzustand nur.
 
 **Netzstil**
 
@@ -260,7 +260,7 @@ Für diesen Abschnitt nicht konsultiert (Lean-Modus); die Formulas haben `system
 **Dominante Wege (bekannt, im MVP hingenommen)**
 
 - **If ein Spieler sofort Regionen statt Kais kauft**: Das ist im MVP der stärkere Weg, weil die Heimatregion nur 2 Häfen hat und Kais erst bei etwa 36 Anläufen am Tag nötig werden. Das Konzept nimmt das Balancing der Netzstile aus dem MVP; der Zeitraffer-Spike prüft es (Open Questions).
-- **If die Kasse nach der Sättigung wächst**: Nach etwa 22 Tagen Ertrag sind alle Senken gekauft, danach wächst die Kasse ohne Grenze. Das ist im MVP hingenommen; weitere Senken gehören Fortschritt (Entscheidung des Nutzers, 2026-11-14).
+- **If die Kasse nach der Sättigung wächst**: Die Senken summieren sich auf etwa 2,66 Mio. Geld; wann sie gekauft sind, hängt vom Erlös je TEU ab (Schätzung Cross-Review D4: etwa Tag 28 bis 35) und wird im Spike gemessen. Danach wächst die Kasse ohne Grenze. Das ist im MVP hingenommen; weitere Senken gehören Fortschritt (Entscheidung des Nutzers, 2026-11-14).
 
 ## Dependencies
 
@@ -314,7 +314,7 @@ Die sicheren Bereiche sind Schätzungen aus dem Frühpfad. Der Zeitraffer-Spike 
 | `linie_preis` | 2 000 000 | 1 000 000 bis 4 000 000 | wie schnell das Netz in die Breite wächst | Linien werden beliebig, `linien_max` ist früh erreicht | Spieler bleiben beim Startnetz, Hub und Direkt unterscheiden sich kaum |
 | `kai_preis` | 3 000 000 | 1 500 000 bis 6 000 000 | Preis des Hub-Wegs | Engpass Kai löst sich zu billig | Hub lohnt sich nie, Stau bleibt |
 | `region_basis` | 6 000 000 | 3 000 000 bis 12 000 000 | erster Schritt in den Direkt-Weg | Regionen sind schon am Tag 1 kaufbar | erste Region erst nach etwa einer Woche |
-| `region_faktor_pm` | 1800 | 1500 bis 2200 | wie lange Regionen eine Geldsenke bleiben (etwa 22 Tage) | Senke früh erschöpft | letzte Region praktisch unerreichbar |
+| `region_faktor_pm` | 1800 | 1500 bis 2200 | wie lange Regionen eine Geldsenke bleiben (Zeitpunkt im Spike messen, Cross-Review D4) | Senke früh erschöpft | letzte Region praktisch unerreichbar |
 | `kais_max` | 4 | 3 bis 6 (Ladebereich 2 bis 16) | Obergrenze des Hub-Wegs je Hafen | Hub stößt früh an die Decke | Kai-Last fällt unter 400 ‰, der Engpass Kai verschwindet |
 | `start_takt_stufe` | 0 | 0 bis 1 | Takt der Startlinie | — | dichterer Takt braucht mehr Schiffe als der Start hat |
 | `stil_min_linien`, `stil_min_haefen` | 4, 4 | 3 bis 6 | ab wann das Stilmaß ein Etikett zeigt | Etikett springt im Startnetz | Etikett erst spät |
@@ -552,7 +552,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | Fixture-Ordner werden mal mit Bindestrich, mal mit Unterstrich benannt; dieses GDD nutzt `investitionen-und-netzstile/`. (G-18) | qa-lead | `/test-setup` |
 | Prognose nennt noch `kais_setzen`, `schiff_anlegen`, `linie_anlegen` als Investitions-Kommandos (Brennpunkte: Nachzug ausgeführt 2026-11-14). | Prognose (in Arbeit) | beim GDD Prognose |
 | Darf der Kreditrahmen sich nach Linien, Kais und Regionen richten, oder bleibt er unabhängig davon? | Wirtschaft | Balancing nach dem Spike |
-| Nach etwa 22 Tagen sind alle Regionen erschlossen; danach fehlt eine Senke. | Fortschritt (Alpha) | Fortschritt-GDD |
+| Sind alle Regionen, Linien und Kais gekauft (Zeitpunkt im Spike messen, Cross-Review D4), fehlt eine Senke. | Fortschritt (Alpha) | Fortschritt-GDD |
 | Woher kommt der Heimathafen? | Reederei-Identität | Beantwortet 2026-11-21: Reederei-Identität Regel 6, `spieler_heimathafen` = 1 (Hamburg) |
 | Erreicht das Stilmaß in der kleinen MVP-Welt (`stil_min_linien` 4, `stil_min_haefen` 4) überhaupt „Hub“ und „Direkt“ sichtbar getrennt? | Test-Messung | Zeitraffer-Spike |
 | Soll eine aktive Linie ohne Schiffe (Lage `ohne_schiffe`) für das Stilmaß zählen? Vorläufig ja: Jede aktive Linie zählt ab dem Kauf. | Liniennetz, Test-Messung | Zeitraffer-Spike |

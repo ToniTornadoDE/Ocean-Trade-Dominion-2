@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-09, Verdikt APPROVED; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W10, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -217,7 +217,7 @@ The distanz_start formula is defined as:
 | `kapazitaet` | 20 bis 2000 TEU | Küstenfrachter 120, Hochseefrachter 300 | Schätzung, Schiffe und Reisen prüft |
 | `geschwindigkeit` | 300 bis 3000 (`skala` 100) | Küstenfrachter 1200, Hochseefrachter 1800 | Schätzung, Schiffe und Reisen prüft |
 | `start_kais` | 1 bis 4 | 1 in allen Häfen | Prototyp mit einem Kai als Engpass; die Obergrenze besitzt Investitionen und Netzstile |
-| `kaufpreis`, `betriebskosten_tag` | legt Wirtschaft und Abrechnung fest | offen | GDD Wirtschaft und Abrechnung |
+| `kaufpreis`, `betriebskosten_tag` | legt Wirtschaft und Abrechnung fest | K 7 200 000 / 800 000, H 24 000 000 / 2 600 000 (roh, `skala_geld` 100) | GDD Wirtschaft und Abrechnung |
 
 **Plausibilität, nur als Annahme:** Mit 1 `sm` je Knoten und Stunde dauert die kürzeste Strecke (65 `sm`) 5,4 Stunden mit dem Küstenfrachter und 3,6 mit dem Hochseefrachter, die längste (etwa 670 `sm`) 55,8 und 37,2 Stunden. Sollen kurze Strecken schneller sein, setzt Schiffe und Reisen einen Zeitfaktor.
 
@@ -296,7 +296,7 @@ Regeldaten-Werte brauchen bei jeder Änderung eine neue Regeldaten-Version (Rege
 | `kapazitaet` Küstenfrachter | 120 TEU | 50 bis 250 | Fracht wartet nie | Frachtberge schon zu Beginn | Regeldaten |
 | `kapazitaet` Hochseefrachter | 300 TEU | 150 bis 500 | Eine Linie reicht für alles | Kein Grund zum Aufrüsten | Regeldaten |
 | `start_kais` | 1 | 1 bis 2 | Kein früher Engpass | unter 1 ungültig | Regeldaten |
-| `kaufpreis`, `betriebskosten_tag` | offen | legt Wirtschaft und Abrechnung fest | siehe dort | siehe dort | Regeldaten |
+| `kaufpreis`, `betriebskosten_tag` | K 7 200 000 / 800 000, H 24 000 000 / 2 600 000 | legt Wirtschaft und Abrechnung fest | siehe dort | siehe dort | Regeldaten |
 | `toleranz_pm` | 150 | 50 bis 250 | Karte und Distanz laufen auseinander | Dreiecksregel oft nicht erfüllbar | Werkzeug |
 | `segmente` | 64 | 32 bis 128 | Nur längere Bauzeit | Längen werden ungenau | Werkzeug |
 | `sehne_min` | 40 dp | 30 bis 60 | Weniger Freiheit bei der Hafenlage | Ringe und Namen überlappen | Werkzeug |
@@ -339,11 +339,11 @@ Alle genannten GDDs existieren und sind Approved.
 | Abhängigkeiten | `design/gdd/systems-index.md` | Kanten zu den lesenden Systemen | vorhanden |
 | Edge Cases, entfernte Kennung | `design/gdd/simulationskern.md` | „Migration gescheitert“ für Zustände, Regel für andere Regeldaten für Kommandos | vorhanden |
 | Edge Cases, entfernte Kennung | Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Investitionen und Netzstile, Reederei-Identität | Jedes prüft seine Kennungen beim Laden und beim Ausführen von Kommandos | offen |
-| Regel 10, Wertebereiche | Wirtschaft und Abrechnung | Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag` | offen |
+| Regel 10, Wertebereiche | Wirtschaft und Abrechnung | Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag` | vorhanden (Wirtschaft und Abrechnung, Tuning Knobs, Approved) |
 | UI Requirements, Meldung | Spielstand | Export der Plätze, auch ohne gültige Regeldaten | offen |
 | Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | vorhanden (Approved): Erschließung je Besitzer und Region, Heimatregion offen ab Start; `kais_max` 4 gehört Investitionen und Netzstile (Regeln 10, 13, 15) |
 | Plausibilität, Edge Case laufende Reise | Schiffe und Reisen | Reisedauer-Formel, Zeitfaktor, Umgang mit geänderter Distanz | offen |
-| `start_kais` | Engpass und Grundsätze | Ausgangswert der Kaikapazität | offen |
+| `start_kais` | Engpass und Grundsätze | Ausgangswert der Kaikapazität | vorhanden (Approved) |
 | Regel 8, Edge Case gleicher Umweg | Liniennetz und Takt | Häfen, Distanzen, Fahrtwahl | offen |
 | Interactions | Fracht und Nachfrage | Nachfragewerte je Kennung (Startwerte `aufkommen` und `anziehung` in der Regeldatei von Fracht und Nachfrage) | vorhanden |
 | Regel 11, Edge Cases Darstellung | Karte und Netzdarstellung | Zeichnen, Ersatzlinie, Screenshot-Abnahme | offen |
@@ -400,7 +400,7 @@ Pfad `tests/integration/weltdaten/`.
 - **AC-29** (Entfernte Kennung im Kommando) **GIVEN** ein Journal-Eintrag aus `SZ_M` mit einem Kommando auf Hafen 4, geladen mit `R2o` und einer Migration für den Zustand, **WHEN** nachgeholt wird, **THEN** wird das Kommando verworfen, E bleibt unverändert, und sein Eingriff lautet „nicht ermittelt (Regeländerung)“.
 - **AC-26** (Ergänzung) **GIVEN** ein Stand aus `SZ_M`, geladen mit `R2h`, **WHEN** geladen wird, **THEN** liefert `hat_kennung` für die Häfen 1 bis 5 wahr, der Zustand von `kennung_test` ist gültig, und Hafen 5 ist über den Leser lesbar.
 - **AC-27** (Darstellung fehlt) **GIVEN** fehlende Darstellungsdaten oder ein fehlerhafter Bogen, **WHEN** das Spiel startet, **THEN** ist die Prüfsumme gleich wie mit Daten, der Leser liefert für das Paar eine leere Bogenliste, das Paar steht in `darstellungsfehler`, und das Protokoll erhält einen Eintrag.
-- **AC-28** (Regel 3, MVP-Inhalt) **GIVEN** die reale Datendatei, **WHEN** ihre Einträge gezählt werden, **THEN** sind es 6 Regionen, 12 Häfen, 66 Distanzen und 2 Klassen mit den Kennungen aus „Inhalt des MVP“. Dieses Kriterium kann erst bestehen, wenn Wirtschaft und Abrechnung `kaufpreis` und `betriebskosten_tag` geliefert hat.
+- **AC-28** (Regel 3, MVP-Inhalt) **GIVEN** die reale Datendatei, **WHEN** ihre Einträge gezählt werden, **THEN** sind es 6 Regionen, 12 Häfen, 66 Distanzen und 2 Klassen mit den Kennungen aus „Inhalt des MVP“.
 
 ### Nicht als eigenes Kriterium prüfbar
 
@@ -414,6 +414,6 @@ Pfad `tests/integration/weltdaten/`.
 | ---- | ---- | ---- |
 | Datenformat, Ladeweg, Verfahren des Fingerabdrucks, Sprache und Ort des Bauwerkzeugs samt Testpfad | ADR zum Datenformat | vor dem Gate Technical Setup |
 | Lassen sich 65 und 65.0 im gewählten Format unterscheiden, oder liefert der Lader alle Zahlen als Fließkomma? Das Godot-JSON ist bereits eine offene Frage im Simulationskern; `docs/engine-reference/godot/` deckt es nicht ab | Spike, danach ADR | Spike |
-| Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag`; bis dahin scheitert jeder Build mit echten Daten | GDD Wirtschaft und Abrechnung | vor dem ersten Build mit Schiffsklassen |
+| ~~Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag`~~ | GDD Wirtschaft und Abrechnung | Erledigt 2026-11-22: Wirtschaft und Abrechnung, Tuning Knobs (`kaufpreis` ≤ 10^12, `betriebskosten_tag` ≤ 10^9; Cross-Review W10) |
 | Reichweiten- oder Einsatzregel je Schiffsklasse, Prüfung von `kapazitaet` und `geschwindigkeit` | GDD Schiffe und Reisen | Freigabe des GDD Schiffe und Reisen |
 | Endgültige Küsten und Bögen; genügen zwei Bögen für Savannah–Schanghai und Rotterdam–Singapur? | Arbeit an der Karte, Bauwerkzeug | vor dem ersten Build mit Karte |

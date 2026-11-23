@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10, I1, I8, W2, I11); zuvor 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
 > **Last Verified**: 2026-11-18
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Implements Pillar**: Säule 1 (Das Netz lebt); Säule 3 (Jeder Eingriff zeigt sich); Säule 4 (Kurzer Besuch, volle Wirkung)
@@ -270,12 +270,14 @@ The `zeile_halten` rule is defined as:
 | Karte und Netzdarstellung | hart | Lauf, `t_lauf`, Ende; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge; Halbblatt-Oberkante für den Auto-Versatz | Approved |
 | Nachweis | hart | Fenster je Besuch, Zustände, Ergebniskarte, Reihenfolge in der Liste | Approved |
 | Spielstand | hart | Schlüssel `logbuch` (Simulationskern Regel 26), Status „nicht gesichert“ | Approved |
-| Entscheidungs-Oberfläche (17) | hart, wechselseitig | Dieses System meldet „Ende der Rückkehr“ (Knopf oder Wischen), 17 startet seine Folge (deren Regel 18); 17 ruft „Logbuch öffnen“ und blendet seine Leiste in Lauf und Rückkehr aus; 17 liest `neu_ab_s` und `kasse_neu_ab` (Regel 18a) | In Design, Abgleich 2026-11-18 |
+| Entscheidungs-Oberfläche (17) | hart, wechselseitig | Dieses System meldet „Ende der Rückkehr“ (Knopf, Wischen oder Schließen des hochgezogenen Logbuchs, Regeln 13 und 14), 17 startet seine Folge (deren Regel 18); 17 ruft „Logbuch öffnen“ und blendet seine Leiste in Lauf und Rückkehr aus; 17 liest `neu_ab_s` und `kasse_neu_ab` (Regel 18a) | In Design, Abgleich 2026-11-18 |
 | Wirtschaft und Abrechnung | weich | Stichtage im Ereignisstrom, Saldo je Periode, `kasse` von Besitzer 1 an der Besuchsgrenze (Regel 18a) | Approved |
 | Ereignisse (klein) | weich | Ereignisstrom (`ereignis_planen`, `ereignis_beginn`, `ereignis_ende`), Lesesicht Regel 13, Satzbausteine | Approved |
 | KI-Reederei | weich | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom, Anzeigename | Approved |
 | Brennpunkte und Maßnahmen | weich | Sperre der Planung im Lauf (Regel 8); die Anzahl liest seit dem Abgleich die Entscheidungs-Oberfläche | Approved |
 | Test-Messung | indirekt | keine Zähler, Quoten, Prozentzeichen oder Serien auf diesen Screens (Test-Messung AC-23) | Approved |
+| Reederei-Identität | weich | `name` | Approved |
+| Einstieg (19) | weich, hängt von diesem System ab | wartet Lauf und Rückkehr-Ansicht ab, bevor ein Schritt beginnt | Approved |
 
 **Abhängig von diesem System:** Chronik (22, Alpha, weich) liest das Logbuch. Einstieg (19, weich) wartet Lauf und Rückkehr-Ansicht ab, bevor ein Schritt beginnt. Test-Messung prüft die Screens dieses Systems (AC-23).
 
@@ -331,7 +333,7 @@ The `zeile_halten` rule is defined as:
 | Öffnen bis erstes Lauf-Bild | sofort | höchstens 100 ms ab „Öffnen“; der Lauf startet ab der ersten fertigen Scheibe (Simulationskern Regel 22) |
 | Läufer | gleichmäßig wie ein Schreiber | linear, ohne Beschleunigung, Bildrate des Geräts; kein Sprung über mehr als 2 Zeitstriche zwischen zwei Bildern |
 | Tipp im Lauf | Abbruch ohne Verlust | Der Streifen fährt im nächsten Bild an (höchstens 16 ms bei 60 fps); kein zweiter Tipp, keine Rückfrage |
-| Lauf-Ende bis Halbblatt steht | einmal, kurz | Streifen 150 ms, Marken 200 ms, Ende der Nachweis-Folge höchstens 1 400 ms nach Lauf-Ende (Nachweis), Halbblatt 250 ms: steht höchstens 1 650 ms nach Lauf-Ende, bei zwei Fenstern höchstens 2 250 ms |
+| Lauf-Ende bis Halbblatt steht | einmal, kurz | Streifen 150 ms, Marken 200 ms, Ende der Nachweis-Folge höchstens 1 400 ms nach den Marken (Nachweis), Halbblatt 250 ms: steht höchstens 2 000 ms nach Lauf-Ende, bei zwei und mehr Fenstern höchstens 2 600 ms (ab dem dritten Fenster nur Schlussbild, Nachweis; Entscheidung des Nutzers, 2026-11-22, Cross-Review W2 und I11) |
 | Drei-Sekunden-Blick (Prinzip 3) | klar, ob etwas zu tun ist | 3 s nach Lauf-Ende sind Kerbe, Eintrag und Knopf „Weiter“ sichtbar (Nachweis AC-71) |
 | Halbblatt ziehen | folgt dem Finger | 1:1; Loslassen über 30 % Zusatzhöhe oder mit Wischbewegung nach oben öffnet das Logbuch, sonst federt es in 200 ms zurück |
 | Knopf „Weiter“ und Wischen | Übergabe ohne Bruch | Halbblatt schließt in 200 ms; die Meldung „Ende der Rückkehr“ geht höchstens 100 ms nach dem Tipp oder dem Ende des Wischens hinaus |
@@ -392,7 +394,7 @@ The `zeile_halten` rule is defined as:
 | Regeln 8, 13 | `design/gdd/brennpunkte-und-massnahmen.md` Edge Cases, AC-26, Open Question „Planen während des Zeitraffers“ | Sperre, Anzahl der Brennpunkte | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Open Question beantwortet: nein; dieses System in den Dependencies) |
 | Regeln 18, 20 | `design/gdd/spielstand.md` Regel 6, Status „nicht gesichert“ | Abschnitt `logbuch` außerhalb der Prüfsumme des Simulationszustands | vorhanden (Approved); Nachzug eingetragen 2026-11-21 (Regel 6 und Regel 12) |
 | UI Requirements (Verbote) | `design/gdd/test-messung.md` AC-23 | keine Zähler, Quoten, Serien | vorhanden (Approved); dieses System in die Dependencies |
-| Regeln 8, 13, 16 | `design/gdd/entscheidungs-oberflaeche.md` Regel 18, Dependencies, OQ-7 | Leiste aus, Meldung „Ende der Rückkehr“, Logbuch-Einstieg | abgeglichen 2026-11-18 (beide In Design); OQ-7 dort mit Freigabe dieses GDD schließen |
+| Regeln 8, 13, 16 | `design/gdd/entscheidungs-oberflaeche.md` Regel 18, Dependencies, OQ-7 | Leiste aus, Meldung „Ende der Rückkehr“, Logbuch-Einstieg | abgeglichen 2026-11-18; beide Approved, OQ-7 dort geschlossen |
 | Visual/Audio, F3, F4 | `design/art/art-bible.md` Abschnitt 2, Zeitraffer und Rückkehr | Logstreifen | vorhanden; Ergänzung Strichregel über 28 Tage; offener Punkt „Gesamtzeit gegen Lochung“ beantwortet (Kurzform) |
 | Overview | `design/gdd/game-concept.md` Kürzungsfolge, Feedback clarity, MVP-Punkt 6 | Logbuch in die Rückkehr-Ansicht ziehen | vorhanden |
 
@@ -421,7 +423,7 @@ The `zeile_halten` rule is defined as:
 - **AC-14** (UI, Regel 8) **GIVEN** ein Lauf, **WHEN** gezogen, gezoomt und auf den Ort der Leiste getippt wird, **THEN** ist die Leiste der Entscheidungs-Oberfläche nicht sichtbar, der Ausschnitt bleibt Übersicht, und „Maßnahme bestätigen“ ist bis Live gesperrt (Brennpunkte und Maßnahmen AC-26).
 - **AC-15** (UI, Regel 9) **GIVEN** reduzierte Bewegung, **WHEN** die App nach 14 h geöffnet wird und alle 100 ms ein Screenshot entsteht, **THEN** zeigt kein Bild den Streifen, und das Halbblatt erscheint.
 - **AC-16** (Visual, Regeln 6 und 10) **GIVEN** 14 h mit 8 Ankünften, einem Ereignis und einem Stichtag, **WHEN** bei 50 % des Laufs `zr-lauf.png` entsteht, **THEN** ist der Streifen 56 dp breit und zeigt „14 h“ und das Läufer-Etikett, Ankunftspunkte stehen nur über dem Läufer, und die Karte zeigt keine Namen, Marken, Frachtpunkte oder Prognose.
-- **AC-17** (Integration, Regeln 10 und 11, Game Feel) **GIVEN** ein bereites Fenster, **WHEN** der Lauf endet, **THEN** zeigen die Playwright-Zeitstempel: Streifen nach 150 ms draußen, Marken danach, Beginn des Halbblatts erst nach dem Ende der Nachweis-Folge, Halbblatt steht höchstens 1 650 ms nach Lauf-Ende; der Screenshot bei 3 000 ms zeigt Kerbe, Eintrag und Knopf (Nachweis AC-71).
+- **AC-17** (Integration, Regeln 10 und 11, Game Feel) **GIVEN** ein bereites Fenster, **WHEN** der Lauf endet, **THEN** zeigen die Playwright-Zeitstempel: Streifen nach 150 ms draußen, Marken danach, Beginn des Halbblatts erst nach dem Ende der Nachweis-Folge, Halbblatt steht höchstens 2 000 ms nach Lauf-Ende; der Screenshot bei 3 000 ms zeigt Kerbe, Eintrag und Knopf (Nachweis AC-71).
 
 **Rückkehr-Ansicht**
 

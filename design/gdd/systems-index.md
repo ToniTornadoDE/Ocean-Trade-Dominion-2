@@ -2,7 +2,7 @@
 
 > **Status**: Approved (alle 20 MVP-Systeme Approved; Kopf nachgezogen 2026-11-22)
 > **Created**: 2026-11-08
-> **Last Updated**: 2026-11-22 (Kopf auf Approved; Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A12, A13, A16, W9); zuvor 2026-11-22 (Kopf auf Approved; Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -33,8 +33,8 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 2 | Weltdaten (inferred) | Core | MVP | Approved | `design/gdd/weltdaten.md` | — |
 | 3 | Liniennetz und Takt | Gameplay | MVP | Approved | `design/gdd/liniennetz-und-takt.md` | Simulationskern, Weltdaten; weich: Schiffe und Reisen |
 | 4 | Fracht und Nachfrage | Gameplay | MVP | Approved | `design/gdd/fracht-und-nachfrage.md` | Simulationskern, Weltdaten, Liniennetz und Takt |
-| 5 | Schiffe und Reisen | Gameplay | MVP | Approved | `design/gdd/schiffe-und-reisen.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage |
-| 6 | Engpass und Grundsätze | Gameplay | MVP | Approved | `design/gdd/engpass-und-grundsaetze.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen |
+| 5 | Schiffe und Reisen | Gameplay | MVP | Approved | `design/gdd/schiffe-und-reisen.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Engpass und Grundsätze |
+| 6 | Engpass und Grundsätze | Gameplay | MVP | Approved | `design/gdd/engpass-und-grundsaetze.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen; weich: Wirtschaft und Abrechnung |
 | 7 | Wirtschaft und Abrechnung | Economy | MVP | Approved | `design/gdd/wirtschaft-und-abrechnung.md` | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
 | 8 | Spielstand | Persistence | MVP | Approved | `design/gdd/spielstand.md` | Simulationskern |
 | 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Approved | `design/gdd/brennpunkte-und-massnahmen.md` | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen, Fracht und Nachfrage, Weltdaten |
@@ -47,7 +47,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 16 | Zeitraffer, Rückkehr, Logbuch | UI | MVP | Approved | `design/gdd/zeitraffer-rueckkehr-logbuch.md` | Simulationskern, Karte und Netzdarstellung, Nachweis, Spielstand, Entscheidungs-Oberfläche; weich: Wirtschaft und Abrechnung, Ereignisse (klein), KI-Reederei, Brennpunkte und Maßnahmen |
 | 17 | Entscheidungs-Oberfläche (inferred) | UI | MVP | Approved | `design/gdd/entscheidungs-oberflaeche.md` | Simulationskern, Karte und Netzdarstellung, Brennpunkte und Maßnahmen, Prognose, Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze, Investitionen und Netzstile, Wirtschaft und Abrechnung, Spielstand; weich: Fracht und Nachfrage, Ereignisse (klein), KI-Reederei |
 | 18 | Reederei-Identität (inferred) | UI | MVP | Approved | `design/gdd/reederei-identitaet.md` | Simulationskern, Weltdaten, Spielstand, Karte und Netzdarstellung; weich: KI-Reederei |
-| 19 | Einstieg | Meta | MVP | Approved | `design/gdd/einstieg.md` | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche |
+| 19 | Einstieg | Meta | MVP | Approved | `design/gdd/einstieg.md` | Spielstand, Karte und Netzdarstellung, Entscheidungs-Oberfläche, Reederei-Identität, Brennpunkte und Maßnahmen (Teil 2); weich: Zeitraffer, Rückkehr, Logbuch, Liniennetz und Takt, Schiffe und Reisen, Wirtschaft und Abrechnung, Investitionen und Netzstile, Nachweis |
 | 20 | Test-Messung (inferred) | Meta | MVP | Approved | `design/gdd/test-messung.md` | Simulationskern, Spielstand, Prognose, Nachweis; weich: Investitionen und Netzstile |
 | 21 | Fortschritt | Progression | Alpha | Not Started | — | Investitionen und Netzstile, Weltdaten |
 | 22 | Chronik | Narrative | Alpha | Not Started | — | Nachweis, Zeitraffer, Rückkehr, Logbuch |
@@ -180,6 +180,7 @@ Der Simulationskern ist Basis fast aller Systeme. Innerhalb einer Schicht könne
 - Schiffe und Reisen <-> Engpass und Grundsätze: Schiffe laden nach den Reederei-Grundsätzen, Engpass liest den Zustand der Schiffe. Auflösung: Schiffe und Reisen definiert eine Lade-Schnittstelle, Engpass und Grundsätze füllt sie.
 - Liniennetz und Takt <-> Schiffe und Reisen: Schiffe rufen die Abfahrts-Schnittstelle von Liniennetz und Takt, Liniennetz und Takt liest nur `schiffe_zugeteilt` für `lage`. Auflösung: Die Rückrichtung ist weich und nur lesend zur Laufzeit; bis zum GDD Schiffe und Reisen ersetzt sie in Tests das `SR-Double`.
 - Zeitraffer, Rückkehr, Logbuch <-> Entscheidungs-Oberfläche: Zeitraffer, Rückkehr, Logbuch meldet das Ende der Rückkehr (Knopf oder Wischen), die Entscheidungs-Oberfläche führt danach die Folge (Abrechnungsbogen bei Stichtag, dann Brennpunkt-Liste) und ruft „Logbuch öffnen“ aus dem Kontor (Abgleich 2026-11-18). Auflösung: nur benannte Rufe; die Schnittstelle besitzt das System, das das Blatt zeigt.
+- Prognose <-> Nachweis: Prognose liest Messwert und Form der Basis des Nachweises, Nachweis liest die Ablage der Prognose für `vergleich`. Auflösung: Die Stufen-Schwellen gehören Prognose, der Messwert gehört Nachweis; jede Seite liest die andere nur über ihre Lesesicht (Cross-Review A16).
 
 ---
 

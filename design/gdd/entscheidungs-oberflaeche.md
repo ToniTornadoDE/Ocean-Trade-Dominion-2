@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-19, Rest-Blocker danach behoben, vom Nutzer am 2026-11-19 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-19
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W15, A4, I1, I6, I8); zuvor 2026-11-19
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand); Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -101,7 +101,7 @@ Bei einem Verweis aus einem Brennpunkt („Kai bauen“, „Schiff kaufen“, �
 | leer | schließt den Stapel; ohne Sheet nichts | Ende der Abdeckung |
 
 Ein Tipp auf einen Rumpf trifft seine Linie (Karte Regel 15; Entscheidung des Nutzers, K1). Das Schiffs-Panel ist nur über „Schiffe dieser Linie“ und die Schiffsliste im Hafen-Panel erreichbar. In der Hafenwahl gilt Regel 19.
-18. **Folge nach dem Zeitraffer** (Entscheidung des Nutzers, 4A; Abgleich mit 16 am 2026-11-18: 16 übergibt). Meldet System 16 das Ende von Lauf und Rückkehr-Ansicht, gleich ob über dessen Knopf oder durch Wischen, öffnet 17 der Reihe nach: zuerst wartet 17 die Nachweis-Folge ab, wenn beim Ende der Rückkehr ein Nachweis in Bereit liegt (er wurde bei offenem Halbblatt fertig; Zeitraffer, Edge Cases). Die Folge läuft auf der freien Karte (Nachweis, Visual/Audio). 17 öffnet den nächsten Schritt nach Halten plus Obergrenze des Schließens, gerechnet ab dem Wechsel nach Gesehen, also nach denselben Datenwerten aus der Regeldatei von Nachweis wie Einstieg Regel 9. Ein Tipp auf die Karte zeigt das Schlussbild und kürzt die Wartezeit ab. Danach folgt der Abrechnungsbogen, wenn nach `neu_ab_s` mindestens ein Stichtag lag (Lesung von 16, dessen Regel 18a; Wirtschaft und Abrechnung, UI Requirements), mit „Weiter“; danach die Brennpunktliste, wenn N > 0 ist; sonst Ruhe. Jeder Schritt lässt sich schließen, dann endet die Folge (Nachweis-Folge vor dem Bogen: Entscheidung des Nutzers, 2026-11-21).
+18. **Folge nach dem Zeitraffer** (Entscheidung des Nutzers, 4A; Abgleich mit 16 am 2026-11-18: 16 übergibt). Meldet System 16 das Ende von Lauf und Rückkehr-Ansicht, gleich ob über dessen Knopf, durch Wischen oder beim Schließen des aus der Rückkehr hochgezogenen Logbuchs (Zeitraffer Regeln 13 und 14), öffnet 17 der Reihe nach: zuerst wartet 17 die Nachweis-Folge ab, wenn beim Ende der Rückkehr ein Nachweis in Bereit liegt (er wurde bei offenem Halbblatt fertig; Zeitraffer, Edge Cases). Die Folge läuft auf der freien Karte (Nachweis, Visual/Audio). 17 öffnet den nächsten Schritt nach Halten plus Obergrenze des Schließens, gerechnet ab dem Wechsel nach Gesehen, also nach denselben Datenwerten aus der Regeldatei von Nachweis wie Einstieg Regel 9. Ein Tipp auf die Karte zeigt das Schlussbild und kürzt die Wartezeit ab. Danach folgt der Abrechnungsbogen, wenn nach `neu_ab_s` mindestens ein Stichtag lag (Lesung von 16, dessen Regel 18a; Wirtschaft und Abrechnung, UI Requirements), mit „Weiter“; danach die Brennpunktliste, wenn N > 0 ist; sonst Ruhe. Jeder Schritt lässt sich schließen, dann endet die Folge (Nachweis-Folge vor dem Bogen: Entscheidung des Nutzers, 2026-11-21).
 19. **Hafenwahl** (neuer Ruf, Entscheidung des Nutzers, K2a; Nachzug Karte; präzisiert (Review-Blocker, 2026-11-18)). Der Ruf hat zwei Formen.
    - **Wählen** (Linie anlegen). 17 ruft „Hafenwahl“ mit den wählbaren Häfen (erschlossen, Investitionen und Netzstile) und den gewählten in ihrer Reihenfolge. Die Karte deckt ab wie bei der Hafenauswahl, lässt wählbare Häfen frei, zeichnet nicht erschlossene hohl und gewählte mit ihrer Ziffer. Die Karte meldet Treffer wie immer (Karte Regel 15); 17 wertet sie in der Hafenwahl so: Ein Treffer **Hafen** oder ein Treffer **Brennpunkt an einem Hafen** zählt als Treffer dieses Hafens. Ist er wählbar, hängt 17 ihn an oder nimmt ihn heraus (Liniennetz und Takt, „erneutes Antippen entfernt den Hafen“); ist er nicht erschlossen, gilt Edge Cases. Alle anderen Treffer (Brennpunkt an einer Linie, eigene oder fremde Linie, leer) ändern nichts und schließen nichts. Das Sheet bleibt auf der Mindesthöhe (`sheet_min`) und listet die gewählten Häfen mit „entfernen“. Bei 2 bis 4 Häfen wird „Weiter: Takt wählen“ frei; im Schritt Takt steht links „‹ Häfen“ (zurück zur Hafenwahl, Auswahl bleibt), danach folgt der Bestätigungsstreifen des Kaufs. „Abbrechen“ (links in der Knopfzeile der Hafenwahl) beendet Linie anlegen und zeigt die Liste des Investieren-Blatts; „‹ Zurück“ führt zur Herkunft (Regel 5); Ziehen am Griff schließt den Stapel. Nichts davon kauft.
    - **Nur zeigen** (Region erschließen). Wählt der Spieler in der Liste des Investieren-Blatts „Nächste Region“, öffnet der Bestätigungsstreifen, und 17 ruft „Hafenwahl“ mit dem Merkmal „nur zeigen“ und den Häfen dieser Region. Die Karte stellt genau diese Häfen frei; sie bleiben hohl, weil sie noch nicht erschlossen sind, tragen ihre Namen und keine Ziffern. 17 wertet in dieser Form keinen Treffer aus. „Abbrechen“ oder „Kaufen“ beenden den Ruf.
@@ -126,8 +126,9 @@ Ein Tipp auf einen Rumpf trifft seine Linie (Karte Regel 15; Entscheidung des Nu
 | Senden | Primärknopf im Druckzustand, nach `sichern_verzug_ms` „Wird gesichert“; alle Primärknöpfe gesperrt | Bestätigen | Antwort des Kerns |
 | Gesperrt | Primärknöpfe „Netz holt auf“ | Kern nicht Live | Kern Live |
 | Querformat | Hinweis über allem | Gerät quer | Gerät hoch: vorheriger Zustand |
+| Einstieg | Rufe von 19 (Sheet öffnen, „Hervorheben“) wirken; Tipps auf Leiste, Hinweisband und Sheet sind ohne Wirkung; der Querformat-Hinweis liegt darüber | Schritt von 19 steht (Einstieg Regel 6) | Schritt endet |
 
-Lauf und Querformat schließen jede Eingabe an 17 aus. Senden und Gesperrt liegen über Ebene 1 oder 2 und ändern den Stapel nicht.
+Lauf, Querformat und ein stehender Einstieg-Schritt (Einstieg Regel 6; Cross-Review W15) schließen jede Eingabe an 17 aus. Senden und Gesperrt liegen über Ebene 1 oder 2 und ändern den Stapel nicht.
 
 ### Interactions with Other Systems
 
@@ -147,7 +148,7 @@ Lauf und Querformat schließen jede Eingabe an 17 aus. Senden und Gesperrt liege
 | Ereignisse (14) | liest (weich) | Ereigniszeile im Hafen-Panel | Ereignisse |
 | KI-Reederei (13) | liest (weich) | Infokarte fremde Linie | KI-Reederei |
 | Zeitraffer, Rückkehr, Logbuch (16) | erhält und ruft | Ende von Lauf und Rückkehr-Ansicht (Knopf oder Wischen) startet die Folge; 17 blendet sich in Lauf und Rückkehr aus; 17 ruft „Logbuch öffnen“ aus dem Kontor; 17 liest `neu_ab_s` und `kasse_neu_ab` für Folge und Abrechnungsbogen (16 Regel 18a) | 16 (Approved 2026-11-18) |
-| Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und über den Ruf „Hervorheben“ Leiste, Hinweisband und Sheet-Zeilen hervorheben; Führungsringe zeichnet die Karte | 19 (Einstieg, Interactions) |
+| Einstieg (19) | wird gerufen | 19 darf Sheets von 17 öffnen und über den Ruf „Hervorheben“ Leiste, Hinweisband und Sheet-Zeilen hervorheben; Führungsringe zeichnet die Karte; solange ein Schritt steht, nimmt 17 keine eigene Eingabe an (Zustand Einstieg) | 19 (Einstieg, Interactions) |
 
 ## Formulas
 
@@ -330,7 +331,7 @@ Unter der Schwelle fährt das Sheet beim Loslassen in 150 ms zurück. Es gibt ke
 - **If der Spieler in der Folge auf die Karte tippt**: Die Folge endet; der Treffer wirkt wie in Ruhe.
 - **If das Gerät während Senden in das Querformat dreht**: Die Antwort wird verarbeitet; der Spieler sieht sie, wenn das Gerät wieder hoch steht.
 - **If ein Hinweisband und ein Sheet zugleich offen sind**: Das Band bleibt sichtbar; es liegt über `kf_oben`, das Sheet beginnt frühestens bei `kf_oben + karte_rest`.
-- **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (Einstieg Regel 5).
+- **If das Einstieg-System (19) eine Oberfläche öffnet, während ein Stapel offen ist**: Der Ruf von 19 ersetzt den Stapel (Einstieg Regeln 10 und 13).
 - **If die Lesesicht eines Fachsystems für eine Oberfläche fehlt oder ungültig ist**: Die betroffene Zeile entfällt; Felder, die von ihr abhängen, sind gesperrt mit „Das geht gerade nicht.“ (eigener Sprachschlüssel `eo_nicht_verfuegbar`). Die übrigen Zeilen bleiben.
 
 ## Dependencies
@@ -354,14 +355,15 @@ Mockup: `.playwright-mcp/eo-deps.png`. Begriffe der Schnittstellen stehen in Det
 | Fracht und Nachfrage (4) | weich | wartende TEU je Hafen und Ziel, je Linie und Richtung | Approved; nennt dieses System nicht (Nachzug 5) |
 | Ereignisse (14) | weich | Ereigniszeile im Hafen-Panel (Lesesicht Regel 13) | Approved; nennt dieses System |
 | KI-Reederei (13) | weich | Infokarte fremde Linie, `ki_name` | Approved; nennt dieses System nicht (Nachzug 5) |
+| Reederei-Identität (18) | weich | `name`, Hausfarben-Kennung im Bogenkopf | Approved; nennt dieses System |
 
 Ohne ein hartes System fehlt die zugehörige Oberfläche oder ihr Kommando; die übrigen Oberflächen laufen weiter (Edge Cases, Lesesicht fehlt). Ohne die Karte gibt es keine Treffer; Leiste, Brennpunktliste und Kontor bleiben bedienbar.
 
-**Nachgelagert** (16 Approved; 19 und 25 ohne GDD, deren Verträge sind vorläufig, bis diese GDDs freigegeben sind)
+**Nachgelagert** (16 und 19 Approved; 25 ohne GDD, sein Vertrag bleibt vorläufig, bis es freigegeben ist)
 
 | System | Art | Was es von 17 braucht |
 | ---- | ---- | ---- |
-| Zeitraffer, Rückkehr, Logbuch (16) | hart | Leiste und Sheets ausgeblendet in Lauf und Rückkehr; Ende der Rückkehr (Knopf oder Wischen) startet die Folge (Regel 18), der Knopf ruft nicht selbst die Brennpunktliste; Einstieg „Logbuch“ im Kontor ruft „Logbuch öffnen“; 17 liest `neu_ab_s` und `kasse_neu_ab` für Folge und Abrechnungsbogen (16 Regel 18a) (GDD Approved 2026-11-18, Abgleich 2026-11-18) |
+| Zeitraffer, Rückkehr, Logbuch (16) | hart | Leiste und Sheets ausgeblendet in Lauf und Rückkehr; Ende der Rückkehr (Knopf, Wischen oder Schließen des hochgezogenen Logbuchs) startet die Folge (Regel 18), der Knopf ruft nicht selbst die Brennpunktliste; Einstieg „Logbuch“ im Kontor ruft „Logbuch öffnen“; 17 liest `neu_ab_s` und `kasse_neu_ab` für Folge und Abrechnungsbogen (16 Regel 18a) (GDD Approved 2026-11-18, Abgleich 2026-11-18) |
 | Einstieg (19) | hart | Sheets öffnen, Leistenknöpfe hervorheben, Element-Rechtecke der Leiste; Ruf ersetzt den Stapel |
 | Zweite Sprache (25, Alpha) | weich | alle Texte über Sprachschlüssel; Pillen und Felder brechen um, statt die Schrift zu verkleinern |
 
@@ -485,7 +487,7 @@ Mockup: `.playwright-mcp/eo-feel.png`. Gefühl: am Kontortisch. Wählen ist leic
 
 ## Cross-References
 
-Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelagerten GDDs stehen hier, dazu Konzept, Art Bible und das GDD Zeitraffer, Rückkehr, Logbuch (Approved). Einstieg (19) und Zweite Sprache (25) haben noch kein GDD und daher keine Zeile.
+Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelagerten GDDs stehen hier, dazu Konzept, Art Bible und das GDD Zeitraffer, Rückkehr, Logbuch (Approved). Zweite Sprache (25) hat noch kein GDD und daher keine Zeile; Einstieg (19) steht unter Nachgelagert.
 
 | Dieses Dokument nutzt | Quelle | Art | Stelle hier |
 | ---- | ---- | ---- | ---- |
@@ -571,6 +573,7 @@ Mockup: `.playwright-mcp/eo-xr.png`. Abgleich mit Dependencies: alle 13 vorgelag
 
 - **AC-40** **GIVEN** `BM_R`, **WHEN** 20 Mal ein Kartentreffer gemeldet wird, **THEN** beginnt das Sheet jedes Mal im selben oder nächsten Bild zu öffnen (höchstens 33 ms nach der Meldung).
 - **AC-41** (Advisory, Spieltest) **GIVEN** 5 Testende ohne Erklärung, **WHEN** sie den Auftrag „Gib am Engpass in Rotterdam eine Maßnahme und kaufe danach einen Kai“ mit einer Hand ausführen, **THEN** schaffen es mindestens 4 ohne Hilfe und ohne die zweite Hand; die Zeiten stehen im Beleg `eo-einhand.md`.
+- **AC-42** (Zustand Einstieg, Cross-Review W15) **GIVEN** `FAKE_19` meldet einen stehenden Schritt, **WHEN** auf Leiste, Hinweisband und ein offenes Sheet getippt wird, **THEN** öffnet 17 nichts, sendet kein Kommando und meldet keinen Treffer an `FAKE_KARTE`; ein Ruf „Hervorheben“ von `FAKE_19` wirkt, und der Querformat-Hinweis erscheint beim Drehen über allem.
 
 **Abdeckung.** Regeln 1 bis 23 und alle 7 Formeln haben mindestens ein Kriterium; Regel 4 (Form des Sheets) und Regel 8 (Bestand) sind über AC-35 bis AC-39 und AC-8 abgedeckt. Nicht automatisch prüfbar sind „ruhig wie am Kontortisch“ (Overview) und die Einhand-Bedienung als Gefühl; dafür steht AC-41 als Spieltest.
 

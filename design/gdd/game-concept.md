@@ -279,7 +279,7 @@ Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms b
 - Die Nachweis-Zuordnung bleibt für Testspieler unverständlich; das trifft die Kernschleife.
 - Exakte Prognose plus unbegrenztes Planen nimmt die Herausforderung; deshalb zeigt die Prognose nur Richtung und Zeitraum.
 - Der Zeitraffer beim Besuch ist ungetestet: Die Prototypen liefen ohne reale Pausen.
-- Optimieren läuft auf eine beste Lösung zu, alle Netze sehen gleich aus (Säule 5). Der zweite Netzstil im MVP belegt nur Spielbarkeit, nicht Gleichwertigkeit.
+- Optimieren läuft auf eine beste Lösung zu, alle Netze sehen gleich aus (Säule 5). Der zweite Netzstil im MVP belegt nur Spielbarkeit, nicht Gleichwertigkeit. Säule 5 ist nicht Gegenstand des MVP-Tests; die Gleichwertigkeit misst der Zeitraffer-Spike (Wirtschaft und Abrechnung, Open Questions) (Entscheidung des Nutzers, 2026-11-22, Cross-Review D3).
 - Ohne Push im MVP bleibt der echte Besuchsrhythmus unbewiesen; Testende nutzen eine eigene Erinnerung.
 - Nach einigen Runden passiert laut Prototyp „nicht mehr wirklich viel Neues“; ohne Ereignisse und Fortschritt lässt der Reiz nach.
 - Maßnahmen, die sich erst später lohnen, werden abgelehnt, wenn die Prognose kurzfristig ein Minus zeigt.

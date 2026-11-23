@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, Rest-Blocker B1 danach behoben; vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: S3-b); zuvor 2026-11-22 (Zeitraffer, Rückkehr, Logbuch in den Dependencies; Satz Bidirektionalität)
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich) und Säule 4 (Kurzer Besuch, volle Wirkung) als Messgrundlage der Abbruchkriterien 2 und 4
@@ -51,14 +51,14 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 
 5. Erreicht ein Nachweis-Fenster den Zustand Bereit (Nachweis, States and Transitions), übernimmt die Test-Messung für jeden Eingriff dieses Fensters einen **Eingriffssatz**:
    - `eingriffs_id` und `art` (Kommando-Art) aus der Lesesicht des Nachweises. `art` ist der Index in die feste Liste `arten`: 0 `takt_setzen`, 1 `schiffszahl_setzen`, 2 `grundsatz_setzen`, 3 `linie_kaufen`, 4 `kai_kaufen`, 5 `linie_aufloesen`. Das sind genau die Kommandos mit Eingriffs-ID (Nachweis Regel 1). Kommandos mit ID 0 (`schiff_kaufen`, `region_erschliessen`, alle KI-Kommandos) erzeugen nie einen Satz. Eine neue Eingriffs-Art braucht eine neue `LWME`-Version;
-   - `status`: 0 = bewertet, 1 = ohne Prognose (`vergleich` = 9), 2 = nicht ermittelt (Nachweis Regel 12);
+   - `status`: 0 = bewertet, 1 = ohne Prognose (`vergleich` = 9), 2 = nicht ermittelt (Nachweis Regel 12), 3 = bewertet, aber mit Kauf im Fenster (Regel 7);
    - bei Status 0: `sp`, `se`, `vergleich` und `abstand` genau so, wie der Nachweis sie rechnet (Formel `vergleich`). Die Test-Messung rechnet keine eigene Prognose-Stufe;
    - `vollstaendig`: das Flag „vollständig“ des Ablage-Eintrags der Prognose zu dieser Eingriffs-ID (Prognose Regel 13). Fehlt der Eintrag, steht 0;
    - `build`: Index des Builds zum Zeitpunkt der Übernahme.
 
    Kommandos der KI-Reederei tragen die ID 0. Sie sind keine Eingriffe und erscheinen nie.
 6. Jede Eingriffs-ID wird je Welt höchstens einmal übernommen. Der Kern vergibt die IDs aufsteigend aus einem Zähler (Simulationskern Regel 15). Die Messung hält deshalb im Kopf `letzte_id` (4 Byte): die höchste ID, die sie behandelt hat, übernommen oder verworfen. Eine ID ≤ `letzte_id` wird übersprungen. Erreicht dasselbe Fenster nach einem Neuladen erneut Bereit, kommen keine doppelten Sätze dazu, und `eingriffe_verworfen` steigt nicht erneut. Ein Weltwechsel setzt `letzte_id` auf 0 (Edge Cases).
-7. Investitionen ohne Prognose (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`) bekommen Status 1. Eingriffe über `eingriffe_nachweis_max` hinaus bekommen Status 2; das gilt auch für eine Investition, denn „nicht ermittelt“ geht vor „ohne Prognose“. Beide zählen nicht für die Trefferquote, stehen aber in der Liste.
+7. Investitionen ohne Prognose (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`) bekommen Status 1. Eingriffe über `eingriffe_nachweis_max` hinaus bekommen Status 2; das gilt auch für eine Investition, denn „nicht ermittelt“ geht vor „ohne Prognose“. Beide zählen nicht für die Trefferquote, stehen aber in der Liste. Hat der Spieler im selben Nachweis-Fenster nach `t_i` dieses Eingriffs einen Kauf angenommen (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`, `linie_aufloesen`; gelesen aus dem Log des Kerns mit Spielzeit), bekommt ein sonst bewerteter Eingriff Status 3: `sp`, `se`, `vergleich` und `abstand` stehen wie bei Status 0, er zählt aber nicht für die Trefferquote und wird getrennt ausgewertet, weil der Kontrollverlauf den Kauf enthält, die Prognose nicht (Entscheidung des Nutzers, 2026-11-22, Cross-Review S3-b).
 
 **Halten**
 
@@ -189,7 +189,7 @@ The lwme_groesse formula is defined as:
 | 35 | int | 35 | constant | Build-Eintrag: Kennung bis 32 Byte, 2 Anführungszeichen, Komma (Regel 9) |
 | 21 | int | 21 | constant | Weltwechsel `[UTC 10, Position 3, Position 3]` mit Klammern und Kommas, plus Trennkomma |
 | 29 | int | 29 | constant | Besuchssatz `[UTC 10, Offset 4 (−720), build 2, hub_pm 4 (1000), regionen 2]`, plus Trennkomma |
-| 42 | int | 42 | constant | Eingriffssatz im ungünstigsten Fall Status 2: `[ID 10, art 1, status 1, viermal null, vollstaendig 1, build 2]`, plus Trennkomma; bei Status 0 sind es höchstens 34 |
+| 42 | int | 42 | constant | Eingriffssatz im ungünstigsten Fall Status 2: `[ID 10, art 1, status 1, viermal null, vollstaendig 1, build 2]`, plus Trennkomma; bei Status 0 und 3 sind es höchstens 34 |
 | builds_max, weltwechsel_max, besuche_max, eingriffe_max | int | wie oben | data file (Klasse B) | Höchstzahlen aus Formel `messung_groesse` |
 
 **Output Range:** Beim Start (16, 16, 512, 512) höchstens 368 + 559 + 335 + 14 847 + 21 503 = 37 612 Byte. An der Obergrenze aller Spannen (64, 64, 2048, 2048) sind es 149 356 Byte; der Text bleibt auch dann für Zwischenablage und Nachricht handhabbar.
@@ -314,7 +314,7 @@ Die Bedienelemente liegen im unteren Drittel (Säule 2). Die Texte sind vorläuf
 | `start` | [`start_utc_s`, `start_offset_min`] |
 | `weltwechsel` | [[UTC, Position Besuche, Position Eingriffe], …] |
 | `besuche` | [[`wand_utc_s`, `offset_min`, `build`, `hub_pm`, `regionen`], …] |
-| `eingriffe` | [[`eingriffs_id`, `art`, `status`, `sp`, `se`, `vergleich`, `abstand`, `vollstaendig`, `build`], …]; bei Status 1 und 2 stehen `sp`, `se`, `vergleich` und `abstand` als `null` |
+| `eingriffe` | [[`eingriffs_id`, `art`, `status`, `sp`, `se`, `vergleich`, `abstand`, `vollstaendig`, `build`], …]; bei Status 1 und 2 stehen `sp`, `se`, `vergleich` und `abstand` als `null`, bei Status 3 wie bei Status 0 |
 | `verworfen` | {`besuche`, `eingriffe`, `builds`, `weltwechsel`} |
 
 Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und keine Quote.
@@ -382,6 +382,7 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 ### Messung auf dem Referenzgerät iPhone 18 Pro
 
 - **AC-25** (Budget) **GIVEN** volle Listen, **WHEN** „Messung teilen“ geöffnet wird, **THEN** steht der Text in höchstens 100 ms, und die Übernahme eines Fensters mit 3 Eingriffen kostet höchstens 1 ms. Messverfahren: Build-Profiler, 3 Warmläufe, danach 20 Läufe; die Grenze gilt für das Maximum der 20 Läufe, der Median wird mit berichtet.
+- **AC-28** (Regel 7, Cross-Review S3-b) **GIVEN** ein Fenster mit E1 `takt_setzen` bei `t_i` = T, einem `kai_kaufen` bei T + 600 und E2 `grundsatz_setzen` bei T + 1 200, beide mit vollständigem Abschluss, **WHEN** das Fenster Bereit wird, **THEN** hat E1 Status 3 mit `sp`, `se`, `vergleich` und `abstand` wie der Nachweis, E2 Status 0, der Kauf Status 1, und `trefferquote_pm` zählt nur E2. Ein `schiff_kaufen` bei T − 60 ändert nichts.
 
 **Abdeckung (qa-lead-Lens, in dieser Session angewendet):** Jede Regel 1 bis 13 und jede Formel hat mindestens ein AC; Regel 3 zusätzlich AC-26 für die Sicherung. Die Edge Cases Safari-Löschung und absichtliches Öffnen sind nicht automatisierbar; sie gehören ins Testprotokoll (Open Questions).
 

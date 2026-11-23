@@ -509,3 +509,56 @@ Das Urteil oben bleibt der Stand vom 2026-11-21. Alle 7 Blocker wurden danach mi
 | S1-b | Option (b): `kasse_gesehen`/`kasse_neu_ab` an der Besuchsgrenze | a6e69d3 | Zeitraffer Zeile 69–70, Wirtschaft |
 
 Punkt 7 („Nachzug offen“, 25 Stellen) ist erledigt: Der Vermerk steht in keinem GDD mehr (Folgecommits 86e2454, a209b07, 9ba0818, f9d49f1, 932eebf, 497f645, 61fc392). Nicht erledigt und weder behoben noch akzeptiert sind die Warnungen W1–W19, D1–D7, S1-c, S2-a/b und S3-a/b; ihre Fristen stehen im Gate-Bericht vom 2026-11-22.
+
+## Einordnung der Warnungen (2026-11-22)
+
+Entscheidung des Nutzers vom 2026-11-22. „Jetzt behoben“ heißt: Der Text ist am 2026-11-22 in den genannten GDDs geändert, im Arbeitsbaum, aber noch nicht committet. Den Commit führt der Nutzer aus. A9, A15, S1-c, S2-a und S2-b entscheidet die Kern-ADR. D5 und D7 sind offen, weil die freigegebene Option so nicht umsetzbar ist (Rückfrage).
+
+| ID | Einordnung | Beleg oder Frist |
+|---|---|---|
+| W1 | behoben (vor 2026-11-22) | `prognose.md` Formel `strich_m` (`t_i`), `nachweis.md` `basis`, `sp`, AC-73 |
+| W2 | jetzt behoben, Option (a): 2 000 / 2 600 ms | Zeitraffer Game Feel und AC-17, Nachweis Schritt 0 und Game Feel |
+| W3 | jetzt behoben | Nachweis Tuning Knobs `schliessen_halten_ms`, `schliessen_max_ms`; Einstieg Regel 9; Registry |
+| W4 | behoben | Karte Zustand „Nachweis-Folge (im Besuch)“, AC-43 |
+| W5 | behoben | Brennpunkte AC zum Messing-Strich; Prognose OQ 4 erledigt |
+| W6 | jetzt behoben | Wirtschaft Edge Case Senken, Dependencies, Open Questions |
+| W7 | jetzt behoben, Option (a) | Fracht Regel 7, Edge Case „letztes Schiff“, AC-34 |
+| W8 | jetzt behoben (Annahme: Aufbau ohne Kommando-Log) | Schiffe Regel 2, Investitionen Regel 15 |
+| W9 | jetzt behoben (Nutzerentscheidung 2026-11-13 ausgeführt) | Engpass Regel 7, Formel `wert_ersatz`, AC-7; Wirtschaft Dependencies; Index Zeile 6 |
+| W10 | jetzt behoben | Weltdaten Regeldaten, Tuning Knobs, AC-28, Open Questions |
+| W11 | jetzt behoben | Liniennetz `lage_schwelle_pm`, AC-78 |
+| W12 | jetzt behoben | Liniennetz AC-37 |
+| W13 | behoben | Kern `horizont_s` 172 800 |
+| W14 | behoben | Karte `leiste_h` als Verweis; Registry-Quelle EO |
+| W15 | jetzt behoben | EO Zustand Einstieg, Interactions, AC-42 |
+| W16 | jetzt behoben | Einstieg Regel 9 (kein Logbuch von 16) |
+| W17 | behoben | Investitionen und KI nennen Reederei-Identität Approved |
+| W18 | behoben | KI Edge Case „nur über die Regeldaten“; Registry |
+| W19 | jetzt behoben | Ereignisse AC-Einleitung S = 1 794 096 000; dazu Fracht AC-Einleitung (W19-b); Wirtschaft OQs geschlossen |
+| A1–A8, A10–A13, A16 | jetzt behoben | Dependencies-Zeilen in Spielstand-Gegenseiten, Kern, Zeitraffer, EO, Prognose, Liniennetz, KI; Index Zeilen 5, 6, 19, Circular Prognose ↔ Nachweis |
+| A5, A14, A17 | behoben beziehungsweise kein Widerspruch | Test-Messung ↔ Zeitraffer; Test-Messung führt Investitionen selbst als weich; Index-Kopf |
+| A9, A15 | Kern-ADR | Kommando-Sender und Satz „Karte und EO lesen den Kern nicht“; Richtung Spielstand ↔ Kern |
+| K-a bis K-d | behoben | Karte AC-40, Zeilen 90, 486, 488, Regel 10; Art Bible Zeile 252 |
+| I1 | jetzt behoben (Reste) | Nachweis, Liniennetz, Zeitraffer, EO, Reederei-Identität, Engpass, Wirtschaft, Weltdaten, Registry; historische Nachzug-Listen bleiben als Protokoll |
+| I2, I5, I6, I7, I8, I10 | jetzt behoben | Engpass Formel Example; Brennpunkte Regel 2; EO Edge Case und Regel 18; Einstieg AC-11; Registry |
+| I3 | war bereits geregelt | Engpass AC-42: „Unerreichbare Gründe löst ein Test-Hook aus“ |
+| I4 | akzeptiert | Tuning Knobs bei `standard` keine Pflicht |
+| I9 | jetzt behoben | Ereignisse `takt_s` → `ereignis_takt_s`; 10 Registry-Einträge |
+| I11 | jetzt behoben, Option (a) | Nachweis „Drei und mehr bereite Fenster“, AC-74 |
+| X1 | jetzt behoben (mit W9) | Engpass Dependencies |
+| D1 | jetzt behoben, Option (a): Hebel, Dominanz hingenommen | Wirtschaft Player Fantasy und Tuning Knobs; `zins_bp` im Spike messen (Prüfpunkt A) |
+| D2 | akzeptiert | Engpass Edge Case; Playtest beobachtet |
+| D3 | jetzt behoben, Option (a) | Konzept, Risiken; Wirtschaft OQ 1 (Spike-Messung bleibt) |
+| D4 | Text jetzt behoben; Messung zurückgestellt bis Prüfpunkt A | Investitionen Edge Case, Tuning Knobs, Open Questions |
+| D5 | offen, Rückfrage an den Nutzer | Option (a) hebt die Nutzerentscheidung vom 2026-11-14 (Investitionen Regel 7) und den Investitions-Nachweis auf |
+| D6 | behoben (2026-11-21); Messung zurückgestellt bis Prüfpunkt A | KI Overview, Konzept; KI OQ 8 |
+| D7 | offen, Rückfrage an den Nutzer | `start_kais` steht schon in allen Häfen auf 1 (Weltdaten), Option (a) ist nicht umsetzbar; Messung bis Prüfpunkt A |
+| G1, G5, G7 | akzeptiert | – |
+| G2, G3 | zurückgestellt bis Prüfpunkt A (Messung) | Test-Messung, Spike |
+| G4 | zurückgestellt bis Playtest / Vertical Slice | – |
+| G6 | behoben (keine Verstöße) | – |
+| S1-c, S2-a, S2-b | Kern-ADR | vor Accepted der Kern-ADR |
+| S3-a | jetzt behoben, Option (a) | Brennpunkte Regel 11, Zustand Bearbeitet, AC-38 |
+| S3-b | jetzt behoben, Option (a) | Test-Messung Regel 5 (Status 3), Regel 7, `LWME`, AC-28 |
+| P1–P4 | behoben beziehungsweise konsistent | P4: Kern Regel 17, AC-62, AC-67 |
+| P5 | zurückgestellt bis Prüfpunkt A (Messung) | – |

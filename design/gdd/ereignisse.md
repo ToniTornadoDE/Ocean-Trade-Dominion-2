@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W19, I9); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -139,12 +139,12 @@ The faktor_dauer formula is defined as:
 
 The abstand_plan formula is defined as:
 
-`a_lo = rund_div(takt_s · (1000 − streu_pm), 1000)`; `a_hi = rund_div(takt_s · (1000 + streu_pm), 1000)`; `abstand_s = a_lo + zufall_bereich(w_t, a_hi − a_lo + 1)`
+`a_lo = rund_div(ereignis_takt_s · (1000 − streu_pm), 1000)`; `a_hi = rund_div(ereignis_takt_s · (1000 + streu_pm), 1000)`; `abstand_s = a_lo + zufall_bereich(w_t, a_hi − a_lo + 1)`
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
-| takt_s | int | 21 600 bis 259 200, Start 86 400 | data file | mittlerer Abstand der Planungen |
+| ereignis_takt_s | int | 21 600 bis 259 200, Start 86 400 | data file | mittlerer Abstand der Planungen |
 | streu_pm | int | 0 bis 900, Start 500 | data file | halbe Breite der Gleichverteilung |
 | w_t | int | 0 bis 2^32−1 | calculated | `zufall_wert` mit i = 4 |
 
@@ -183,14 +183,14 @@ The ereignis_wirkung formula is defined as:
 
 Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, also fast neutral.
 
-**Weitere Startwerte:** `vorlauf_s` 176 400 (eine Stunde über `horizont_s`, damit auch eine Planung in der Startsekunde einer Prognose erst nach deren letztem Messpunkt beginnt), `nachlauf_s` 259 200 (3 Tage fürs Logbuch), `takt_s` 86 400, `streu_pm` 500.
+**Weitere Startwerte:** `vorlauf_s` 176 400 (eine Stunde über `horizont_s`, damit auch eine Planung in der Startsekunde einer Prognose erst nach deren letztem Messpunkt beginnt), `nachlauf_s` 259 200 (3 Tage fürs Logbuch), `ereignis_takt_s` 86 400, `streu_pm` 500.
 
 **Prüfung beim Laden** (ein Verstoß ist ein Datenfehler und wird nie still korrigiert). Wie bei Weltdaten Regel 13 meldet der Lader den ersten Verstoß mit Prüfnummer und, falls vorhanden, dem Schlüssel des Anlasses; der Kern lädt dann nicht, und es entsteht keine Welt (Entscheidung des Nutzers, 2026-11-15). Die Warnung aus Prüfung 7 geht nur ins Entwicklerprotokoll.
 1. `vorlauf_s` > `horizont_s` und ≤ 604 800.
 2. Je Anlass: gültige Richtung; 250 ≤ f_min ≤ f_max ≤ 3000; Schub f_min > 1000, Flaute f_max < 1000.
 3. f_schritt 1 bis 500 und d_schritt 3 600 bis 86 400, und beide teilen ihre Spanne ohne Rest; d_min ≥ 86 400; d_max ≤ 604 800.
 4. Gewichte ≥ 0, G zwischen 1 und 2^31, Schlüssel eindeutig.
-5. `takt_s` 21 600 bis 259 200, `streu_pm` 0 bis 900 und `a_lo` ≥ 1.
+5. `ereignis_takt_s` 21 600 bis 259 200, `streu_pm` 0 bis 900 und `a_lo` ≥ 1.
 6. `nachlauf_s` ≥ 0, mindestens ein Hafen in den Weltdaten.
 7. Nur eine Warnung: Es gibt keinen Schub oder keine Flaute mit Gewicht > 0.
 
@@ -217,7 +217,7 @@ Mittlere Dauer etwa 2 Tage. Netto ändert sich das Welt-Aufkommen um etwa +1 %, 
 **Nachholen, Laden und Regeldaten**
 - **If nach langer Abwesenheit viele Ereignisse nachgeholt werden**: Sie laufen einzeln in Schlüsselreihenfolge mit denselben Regeln wie live (Simulationskern Regel 20). Beim Öffnen stehen nur Ereignisse in der Lesesicht, deren Ende höchstens `nachlauf_s` zurückliegt. Ältere sieht der Spieler nur im Zeitraffer über den Ereignisstrom.
 - **If ein Spielstand geladen wird**: Der Abschnitt `ereignisse` stellt k, die Ereignisliste und den Fehlerzähler wieder her. Die geplanten Ereignisse liegen im Terminkalender des Kerns. Fehlt der Abschnitt oder hat er eine unbekannte Version, gilt die Regel des Simulationskerns für unbekannte Abschnitte.
-- **If beim Laden andere Regeldaten vorliegen**: Angekündigte und aktive Ereignisse behalten Hafen, Anlass, Faktor und Dauer, die bei ihrer Planung gezogen wurden. Neue Werte für `takt_s`, `vorlauf_s` und die Anlassliste gelten ab der nächsten Planung; die schon geplante nächste Planung bleibt.
+- **If beim Laden andere Regeldaten vorliegen**: Angekündigte und aktive Ereignisse behalten Hafen, Anlass, Faktor und Dauer, die bei ihrer Planung gezogen wurden. Neue Werte für `ereignis_takt_s`, `vorlauf_s` und die Anlassliste gelten ab der nächsten Planung; die schon geplante nächste Planung bleibt.
 - **If der Anlass eines gespeicherten Ereignisses in den neuen Regeldaten fehlt**: Das Ereignis wirkt weiter. Die Richtung folgt aus dem gespeicherten Faktor (Regel 13). Die Lesesicht nennt statt des Anlasses den allgemeinen Sprachschlüssel dieser Richtung, `ereignis.richtung.schub` („Mehr Fracht“) bzw. `ereignis.richtung.flaute` („Weniger Fracht“).
 - **If ein Ereignis einen Hafen nennt, den die Weltdaten nicht mehr kennen**: Beim Beginn lehnt Fracht ab, und es gilt der Edge Case „Fracht lehnt ab“. Ein angekündigtes Ereignis an einem solchen Hafen sperrt keinen anderen Hafen.
 
@@ -315,11 +315,11 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 **Testvoraussetzungen**
 
 - **Fixture `FN-Welt12`** aus `tests/fixtures/fracht_und_nachfrage/` wird mitbenutzt: 12 Häfen mit den Kennungen 1 bis 12 (1 Hamburg, 2 Rotterdam, 3 New York, 4 Savannah, 5 Santos, 6 Buenos Aires, 7 Dakar, 8 Durban, 9 Singapur, 10 Schanghai, 11 Sydney, 12 Perth).
-- **Regeldaten `EV-R0`** sind die Startwerte aus Formulas: Startliste der Anlässe, `vorlauf_s` 176 400, `nachlauf_s` 259 200, `takt_s` 86 400, `streu_pm` 500, `f_schritt` 50, `d_schritt` 21 600; `horizont_s` der Prognose 172 800. Anlässe in Schlüsselreihenfolge mit kum-Werten bei G = 100: ernte 10, hafenmesse 35, hafenstreik 60, handelsabkommen 70, sturmsaison 90, zollstreit 100.
+- **Regeldaten `EV-R0`** sind die Startwerte aus Formulas: Startliste der Anlässe, `vorlauf_s` 176 400, `nachlauf_s` 259 200, `ereignis_takt_s` 86 400, `streu_pm` 500, `f_schritt` 50, `d_schritt` 21 600; `horizont_s` der Prognose 172 800. Anlässe in Schlüsselreihenfolge mit kum-Werten bei G = 100: ernte 10, hafenmesse 35, hafenstreik 60, handelsabkommen 70, sturmsaison 90, zollstreit 100.
 - **`ZW-Stub`** ersetzt `zufall_wert` in allen Logic-ACs, definiert wie in Fracht und Nachfrage: eine reine Funktion von (`quelle`, Ereignisart, Index). Zuerst gilt die Tabelle des jeweiligen ACs, sonst der Rückfallwert `w = (index · 2654435761 + quelle · 40503 + art_nr · 97) mod 2^32`. Er protokolliert jeden Aufruf und hängt nicht von der Aufrufreihenfolge ab. Echte Seeds nutzt nur AC-7, als Testvektor aus dem Spike.
 - **`FN-Double`** ersetzt in Logic-ACs Fracht und Nachfrage. Er protokolliert jeden Aufruf `nachfrage_faktor(hafen, faktor_pm, dauer_s)` mit Sekunde und Phase und nimmt jeden Aufruf an, sofern ein AC keine Ablehnung vorgibt.
 - **Test-Seams**, die die Implementierung bereitstellen muss: `ereignisse_setzen(k, naechste_planung, liste, F)` nur für Tests; Lesezugriff auf k, den Fehlerzähler F dieses Systems und den Terminkalender; ein Schalter, der nur im Test-Fork `ereignis_planen` abschaltet (AC-26); eine einstellbare Höchstzahl an Ereignissen je Sekunde im Kern (AC-30).
-- **Zeiten und Größen:** S = 1 794 090 000 liegt auf 00:00 Weltzeit. W ist die `quelle` des Weltplans, P die Zustandsprüfsumme. Zustände werden am Ende der genannten Sekunde gelesen. „Gesperrt“ heißt: Der Hafen hat ein angekündigtes oder aktives Ereignis. „Datenfehler“ heißt: Der Lader meldet den ersten Verstoß mit Prüfnummer, der Kern lädt nicht, es entsteht keine Welt, und kein Wert wird korrigiert.
+- **Zeiten und Größen:** S = 1 794 096 000 liegt auf 00:00 Weltzeit (S mod 86 400 = 0, wie `T_W` in Wirtschaft und Abrechnung). W ist die `quelle` des Weltplans, P die Zustandsprüfsumme. Zustände werden am Ende der genannten Sekunde gelesen. „Gesperrt“ heißt: Der Hafen hat ein angekündigtes oder aktives Ereignis. „Datenfehler“ heißt: Der Lader meldet den ersten Verstoß mit Prüfnummer, der Kern lädt nicht, es entsteht keine Welt, und kein Wert wird korrigiert.
 - **Testorte:** Logic in `tests/unit/ereignisse/`, Integration in `tests/integration/ereignisse/`.
 - **`ereignis_wirkung` bekommt bewusst kein AC.** Die Formel ist eine Entwurfsrechnung und läuft nicht zur Laufzeit; die TEU entstehen stochastisch in Fracht und Nachfrage, gedämpft durch `deckel_teu` und `T_min_s`. Ein AC dazu würde Fracht testen. Die Wirkung des Faktors sichern Fracht AC-21 bis AC-24 und hier AC-29; die Plausibilität gehört in den Playtest bei Prüfpunkt A.
 
@@ -350,7 +350,7 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 
 - **AC-4** (Logic, `anlass_wahl`, Gewicht 0) **GIVEN** `EV-R0`, aber `handelsabkommen` mit Gewicht 0; damit G = 90 und kum ernte 10, hafenmesse 35, hafenstreik 60, handelsabkommen 60, sturmsaison 80, zollstreit 90, **WHEN** die Anlasswahl mit w_a 2 863 311 531 (r = 60) und 2 863 311 530 (r = 59) rechnet, **THEN** ist das Ergebnis `sturmsaison` bzw. `hafenstreik`. Über 1000 Rückfallwerte des `ZW-Stub` wird `handelsabkommen` nie gezogen.
 - **AC-5** (Logic, `faktor_dauer`) **GIVEN** den Anlass `hafenstreik` (500 bis 700 in 50, 5 Stufen; 86 400 bis 216 000 in 21 600, 7 Stufen), **WHEN** Faktor und Dauer gezogen werden, **THEN** gilt: w_f 1 234 567 890 ergibt 550, w_f 0 ergibt 500, w_f 2^32 − 1 ergibt 700; w_d 3 000 000 000 ergibt 172 800, w_d 0 ergibt 86 400, w_d 2^32 − 1 ergibt 216 000. Ein Testanlass mit f_min = f_max = 600 ergibt für jedes w_f 600.
-- **AC-6** (Logic, `abstand_plan`) **GIVEN** `takt_s` 86 400 und `streu_pm` 500, also a_lo 43 200, a_hi 129 600, n 86 401, **WHEN** der Abstand mit w_t gezogen wird, **THEN** gilt: w_t 3 000 000 000 ergibt 103 550, w_t 0 ergibt 43 200, w_t 2^32 − 1 ergibt 129 600. Mit `streu_pm` 0 ist `abstand_s` für jedes w_t 86 400.
+- **AC-6** (Logic, `abstand_plan`) **GIVEN** `ereignis_takt_s` 86 400 und `streu_pm` 500, also a_lo 43 200, a_hi 129 600, n 86 401, **WHEN** der Abstand mit w_t gezogen wird, **THEN** gilt: w_t 3 000 000 000 ergibt 103 550, w_t 0 ergibt 43 200, w_t 2^32 − 1 ergibt 129 600. Mit `streu_pm` 0 ist `abstand_s` für jedes w_t 86 400.
 - **AC-7** (Logic, alle Formeln, echter `zufall_wert`) **GIVEN** `FN-Welt12`, `EV-R0` und den echten `zufall_wert` mit dem festen Welt-Seed der Spike-Fixture, **WHEN** die Planungen k = 0, 1 und 2 laufen, **THEN** stimmen die 15 w-Werte und die drei Tupel (Hafen, Anlass, Faktor, Dauer, Abstand) mit dem Testvektor aus dem Spike überein. Bis der Spike die Werte einträgt, ist dieses AC offen.
 
 **Core Rules**
@@ -395,8 +395,8 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 | 4 | ein Gewicht −1 | Fehler |
 | 4 | alle Gewichte 0 (G = 0) | Fehler |
 | 4 | Schlüssel `ernte` doppelt | Fehler |
-| 5 | `takt_s` 21 599 oder 259 201 | Fehler |
-| 5 | `takt_s` 21 600 mit `streu_pm` 900 | angenommen |
+| 5 | `ereignis_takt_s` 21 599 oder 259 201 | Fehler |
+| 5 | `ereignis_takt_s` 21 600 mit `streu_pm` 900 | angenommen |
 | 5 | `streu_pm` 901 | Fehler |
 | 6 | `nachlauf_s` −1 | Fehler |
 | 6 | `nachlauf_s` 0 | angenommen |
@@ -416,7 +416,7 @@ Der Systemindex sagt „Nichts hängt daran“. Das gilt für harte Kanten bis a
 
 - **AC-30** (Logic, Edge Case „Höchstzahl je Sekunde“) **GIVEN** AC-10, eine Höchstzahl von 1 Ereignis je Sekunde (Test-Seam) und ein anderes Kern-Ereignis mit kleinerem Schlüssel bei S + 176 400, **WHEN** die Zeit läuft, **THEN** läuft `ereignis_beginn` (W, 5) in S + 176 401, der Beginn im Zustand ist S + 176 401, `FN-Double` protokolliert `(9, 550, 172800)` in S + 176 401, `ereignis_ende` ist für S + 349 201 geplant, und der Fehlerzähler des Kerns ist gestiegen. Läuft stattdessen `ereignis_planen` k 5 durch die Höchstzahl erst in S + 1, liegen die nächste Planung bei S + 103 551 und der Beginn von (W, 5) bei S + 176 401.
 - **AC-31** (Logic, Edge Case „Planung mit k = 2^29 − 1“) **GIVEN** k = 536 870 911 und einen freien Hafen, **WHEN** diese Planung läuft, **THEN** nutzt sie die Indizes 4 294 967 288 bis 4 294 967 292, legt ihr Ereignis normal an, plant kein weiteres `ereignis_planen`, k bleibt 536 870 911, und F ist um genau 1 gestiegen.
-- **AC-32** (Integration, Edge Cases „andere Regeldaten“ und „Anlass fehlt“) **GIVEN** einen Spielstand mit (W, 5) angekündigt (hafenstreik, 550, 172 800) und der nächsten Planung bei S + 103 550, geladen mit Regeldaten ohne `hafenstreik` und mit `takt_s` 43 200, **WHEN** die Zeit läuft und w_t dieser Planung 3 000 000 000 ist, **THEN** nennt die Lesesicht für (W, 5) den Sprachschlüssel `ereignis.richtung.flaute`, der Beginn ruft `nachfrage_faktor(9, 550, 172800)`, die Planung läuft bei S + 103 550, und die folgende liegt bei S + 155 325 (a_lo 21 600, n 43 201, Zug 30 175).
+- **AC-32** (Integration, Edge Cases „andere Regeldaten“ und „Anlass fehlt“) **GIVEN** einen Spielstand mit (W, 5) angekündigt (hafenstreik, 550, 172 800) und der nächsten Planung bei S + 103 550, geladen mit Regeldaten ohne `hafenstreik` und mit `ereignis_takt_s` 43 200, **WHEN** die Zeit läuft und w_t dieser Planung 3 000 000 000 ist, **THEN** nennt die Lesesicht für (W, 5) den Sprachschlüssel `ereignis.richtung.flaute`, der Beginn ruft `nachfrage_faktor(9, 550, 172800)`, die Planung läuft bei S + 103 550, und die folgende liegt bei S + 155 325 (a_lo 21 600, n 43 201, Zug 30 175).
 - **AC-33** (Integration, Edge Case „Hafen unbekannt“) **GIVEN** einen Spielstand mit einem angekündigten Ereignis an Hafen 12, geladen mit Weltdaten ohne Hafen 12, sonst kein Hafen gesperrt, **WHEN** die nächste Planung und danach der Beginn des Ereignisses laufen, **THEN** ist bei der Planung n_f = 11, und beim Beginn lehnt die echte Fracht ab: Das Ereignis wird Beendet, F steigt um 1, und kein `ereignis_ende` ist geplant.
 - **AC-34** (Logic, Kosten) **GIVEN** `EV-R0` und einen `ZW-Stub`, der für jeden Abstandsindex 8k + 4 den Wert 0 liefert (immer 43 200 s), **WHEN** 14 Tage ab S laufen (bis S + 1 209 599), **THEN** gibt es genau 28 `ereignis_planen` bei S + 43 200 · j für j = 0 bis 27, am Ende ist k = 28, jeder Spieltag enthält genau 2 Planungen, und es gibt höchstens 28 `ereignis_beginn` und 28 `ereignis_ende`, zusammen höchstens 84 Kern-Ereignisse dieses Systems. Dieses AC misst keine Zeit.
 - **AC-35** (UI, UI Requirements, Visual/Audio) **GIVEN** den Zustand nach AC-10 in S + 72 000 mit Wochentag und Uhrzeit der Weltzeit, **WHEN** Hafen-Panel von Singapur, Logbuch, Vorleser und Zeitraffer gezeigt werden, **THEN** zeigt das Panel Winkel nach unten ohne Grundstrich, Anlassname Hafenstreik, „weniger Fracht“, „beginnt in 29 h (Wochentag und Uhrzeit von S + 176 400) · 2 Tage“ und „Nachfrage −45 %“; das Logbuch hat genau einen Eintrag „Angekündigt“ mit Winkel-Glyphe; der Vorleser spricht Anlass, Richtung und „beginnt in 29 Stunden“; der Zeitraffer zeigt keine Klammer für (W, 5); es spielt kein Ton. Mit Dauer 237 600 s zeigt das Panel „2 Tage 18 h“, mit Faktor 1600 „Nachfrage +60 %“. Nachweis: je ein Screenshot in `production/qa/evidence/`.

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A6); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -347,6 +347,7 @@ The ablage_groesse formula is defined as:
 | Weltdaten | hart | `bk_min`, das kleinste `betriebskosten_tag` | Approved |
 | Spielstand | hart für die Ablage | Verwaltungsabschnitt `prognose` mit Version | Approved |
 | Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Approved |
+| Fracht und Nachfrage, Engpass und Grundsätze, KI-Reederei, Investitionen und Netzstile, Ereignisse (klein) | weich | laufen im Fork mit ihrem ganzen Zustandsschlüssel mit; keine eigene Schnittstelle (Cross-Review A6) | Approved |
 
 **Von Prognose hängen ab**
 

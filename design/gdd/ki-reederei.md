@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Cross-Review: K5 leere Heimatregion, W17, W18, D6))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung); berührt Säule 5 (Meine Reederei)
 
@@ -361,6 +361,7 @@ Der Spieler kann auf Hamburg–Rotterdam (etwa +1 263 000 je Tag) Region, Linie 
 | Gemeinsame Welt (29) | hart | KI-Besitzer neben menschlichen Spielern | nicht entworfen |
 | Chronik (Alpha) | weich | benannte Rivalen, Käufe der KI | nicht entworfen |
 | Ereignisse (klein) | indirekt | verschobene Nachfrage wirkt über `offen(z)` auf die Linienwahl | Approved |
+| Zeitraffer, Rückkehr, Logbuch | weich | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom, Anzeigename | Approved |
 
 **Nachzüge in freigegebenen GDDs** (alle am 2026-11-16 mit Freigabe des Nutzers umgesetzt)
 

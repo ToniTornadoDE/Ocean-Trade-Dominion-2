@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -29,7 +29,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 **Maßnahme**
 
 1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht. Der Kern führt keine eigene Markierung: Ein Kommando ist genau dann eine Maßnahme, wenn es eine dieser drei Arten hat, dem Spieler gehört und eine Eingriffs-ID ungleich 0 trägt (Design-Review, 2026-11-13).
-2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, die anderen ID 0 (Investitionen und Netzstile Regeln 7 und 8, Nachzug 2026-11-14). Ein Brennpunkt verweist nur auf sie.
+2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, die anderen ID 0; `linie_aufloesen` (Kommando von Liniennetz und Takt, ID nach Investitionen und Netzstile) trägt ebenfalls eine Eingriffs-ID (Investitionen und Netzstile Regeln 7 und 8, Nachzug 2026-11-14). Ein Brennpunkt verweist nur auf sie.
 3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13).
 4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Eingriffe (Kern, Start 3, Investitionen mit ID eingeschlossen), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
 
@@ -62,7 +62,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 
    Am Kai-Grundsatz wird nie angeboten, weil er nur bestimmt, wer wartet (Engpass Regel 13). Ein Engpass mit beiden Gründen nutzt den Katalog seines schwereren Grunds.
 10. **Ziel-Linie.** „Weiterlinie“ ist die eigene Linie mit dem größten `wartend_hl` am Hafen (Formulas). Bei Gleichstand gewinnt die kleinere `quelle`; dasselbe gilt für „meiste Schiffe in der Warteschlange“ und „kürzester Takt“. So ist jede Auswahl eindeutig und deterministisch.
-11. **Bearbeitet.** Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch eine Maßnahme angenommen wurde, die eine Ziel-Linie oder ein Fach seines Katalogs ändert; dazu zählt jede Maßnahme auf diese Linie, auch eine andere als die angebotene (Entscheidung des Nutzers, 2026-11-13). Das wird aus dem Log des Besuchs gelesen, nicht gespeichert. Ein bearbeiteter Brennpunkt bleibt sichtbar, solange seine Bedingung gilt, und trägt „Maßnahme gesetzt“. Sind alle gemeldeten Brennpunkte bearbeitet oder ohne gültige Maßnahme (Edge Cases; ein Brennpunkt mit nur gesperrten Einträgen zählt dazu), oder gibt es keine, ist der natürliche Stopp des Besuchs erreicht (Konzept, Kernschleife).
+11. **Bearbeitet.** Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch eine Maßnahme angenommen wurde, die eine Ziel-Linie oder ein Fach seines Katalogs ändert; dazu zählt jede Maßnahme auf diese Linie, auch eine andere als die angebotene (Entscheidung des Nutzers, 2026-11-13). Als passende Maßnahme zählt auch ein angenommener Kauf am Hafen des Brennpunkts: `kai_kaufen` an diesem Hafen oder `linie_kaufen` mit diesem Hafen in der Hafenfolge; beide tragen eine Eingriffs-ID und stehen im Log (Entscheidung des Nutzers, 2026-11-22, Cross-Review S3-a). Das wird aus dem Log des Besuchs gelesen, nicht gespeichert. Ein bearbeiteter Brennpunkt bleibt sichtbar, solange seine Bedingung gilt, und trägt „Maßnahme gesetzt“. Sind alle gemeldeten Brennpunkte bearbeitet oder ohne gültige Maßnahme (Edge Cases; ein Brennpunkt mit nur gesperrten Einträgen zählt dazu), oder gibt es keine, ist der natürliche Stopp des Besuchs erreicht (Konzept, Kernschleife).
 12. **Prognose.** Für den geöffneten Brennpunkt reicht dieses System die angebotenen Maßnahmen als fertige Kommandos an die Prognose. Prognose rechnet sie im Fork; dieses System rechnet nichts vorher.
 13. **Determinismus.** Keine Zufallsziehungen, keine Ereignisse, kein eigener Zustandsschlüssel; jede Auswahl endet mit Hafenkennung oder `quelle`; Divisionen über `rund_div` (Simulationskern Regeln 7 und 8).
 14. **Kosten und Zeitpunkt.** Maßnahmen kosten kein Geld und haben keine Sperrfrist; der Spieler kann sie jederzeit im Zustand Live geben (Entscheidung des Nutzers, 2026-11-13; Säule 4). Ihre Wirkung kostet nur Zeit, etwa die Überführung eines Schiffs oder das Messfenster der Lage.
@@ -76,7 +76,7 @@ Je Brennpunkt, gelesen, nicht gespeichert:
 | Keiner | Bedingung nach Regel 5 gilt nicht | → Gemeldet oder Weitere, sobald sie gilt |
 | Weitere | Bedingung gilt, Rang über `brennpunkt_max` | → Gemeldet, wenn ein höherer Brennpunkt wegfällt; → Keiner |
 | Gemeldet | Bedingung gilt, Rang bis `brennpunkt_max` | → Bearbeitet nach einer passenden Maßnahme im Besuch; → Weitere; → Keiner |
-| Bearbeitet | gemeldet und im laufenden Besuch eine passende Maßnahme angenommen | → Gemeldet beim nächsten Besuch, wenn die Bedingung noch gilt; → Keiner |
+| Bearbeitet | gemeldet und im laufenden Besuch eine passende Maßnahme oder ein passender Kauf angenommen (Regel 11) | → Gemeldet beim nächsten Besuch, wenn die Bedingung noch gilt; → Keiner |
 
 Je Maßnahme im Bottom Sheet:
 
@@ -288,6 +288,7 @@ Keine eigene Formel, nur Festlegungen:
 | KI-Reederei | keine | nutzt die Lesesicht nicht; ihre Kommandos sind keine Maßnahmen | Approved (`design/gdd/ki-reederei.md`) |
 | Einstieg | hart für Teil 2 | Liste, „bearbeitet“, annehmbare Maßnahme; erster Brennpunkt mit Prognose im Onboarding | Approved |
 | Zeitraffer, Rückkehr, Logbuch | weich | Sperre der Planung im Lauf (dessen Regel 8); die Zahl der Brennpunkte liest die Entscheidungs-Oberfläche | Approved (Nachzug 2026-11-21) |
+| Spielstand | hart für dieses System, falls es Zustand hält | eigener Abschnitt nach Spielstand Regel 6; „bearbeitet“ liest dieses System aus dem Log des Besuchs, nicht aus einem Abschnitt | Approved |
 
 **Antworten auf offene Fragen anderer GDDs** (Entscheidungen des Nutzers, 2026-11-13)
 
@@ -637,6 +638,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 **Regeldaten**
 
 - **AC-37** (Logic) **GIVEN** gültige Regeldaten `BM0`, **WHEN** Regeldaten mit `frachtberg_pm` 2001 beziehungsweise mit `brennpunkt_max` 4 bei `engpass_max` 3 geladen werden, **THEN** werden sie abgelehnt, ein Ladefehler wird gemeldet, und `BM0` bleibt gültig. Mit `frachtberg_pm` 2000 und `brennpunkt_max` 3 werden sie angenommen.
+- **AC-38** (Logic, Regel 11, Cross-Review S3-a) **GIVEN** ein gemeldeter Kai-Engpass an Hafen 2 und ein gemeldeter Frachtberg an Hafen 3, **WHEN** im selben Besuch `kai_kaufen(2, 2)` und `linie_kaufen([3, 4])` angenommen werden, **THEN** sind beide Brennpunkte Bearbeitet und tragen „Maßnahme gesetzt“. **GIVEN** stattdessen `kai_kaufen(4, 2)`, **THEN** bleiben beide Gemeldet. `schiff_kaufen` allein setzt nichts; erst `schiffszahl_setzen` auf die Ziel-Linie zählt wie bisher.
 
 ## Open Questions
 

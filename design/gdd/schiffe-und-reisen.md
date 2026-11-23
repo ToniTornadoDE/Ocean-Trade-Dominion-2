@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -31,7 +31,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 **Schiff**
 
 1. Ein Schiff ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `klasse`, `linie` (0 heißt unzugeteilt), `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Liste der Posten und Tag-Liste. `abschnitt` ist der Index in der Hafenfolge, `planungsnummer` beginnt bei 0, die Tag-Liste ist die der laufenden Reise. Eine Reise ist ein Bewegungsobjekt mit dem Schiff als Stammobjekt und gilt für genau einen Abschnitt von Hafen zu Hafen.
-2. Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunächst unzugeteilt. `schiff_anlegen` ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `schiff_kaufen` aus Investitionen und Netzstile; das legt Ort, Erlaubnis und Preis (`kaufpreis` der Klasse) fest (Nachzug 2026-11-14).
+2. Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunächst unzugeteilt. `schiff_anlegen` ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `schiff_kaufen` aus Investitionen und Netzstile; das legt Ort, Erlaubnis und Preis (`kaufpreis` der Klasse) fest (Nachzug 2026-11-14). Einzige Ausnahme ist der Startzustand: Investitionen und Netzstile Regel 15 legt das Startschiff mit `schiff_anlegen` an und teilt es im selben Schritt mit `schiffszahl_setzen(linie, 1)` der Startlinie zu; dabei ruft Schiffe und Reisen `linie_bedient(linie, ja)` (Fracht und Nachfrage Regel 15). Der Aufbau ruft diese Teilwirkungen ohne Kommando-Log (Cross-Review W8).
 3. Niemand steuert ein einzelnes Schiff, einen Zielhafen oder eine einzelne Abfahrt. Der einzige Hebel ist die Schiffszahl einer Linie (Entscheidung des Nutzers).
 
 **Zuteilung**
@@ -298,6 +298,7 @@ Alle Schnittstellen außer Simulationskern, Weltdaten und Liniennetz und Takt si
 | KI-Reederei | hart | dieselben Kommandos, Lesesicht | vorhanden |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | hart | Lesesicht | vorhanden |
 | Einstieg | weich | Rumpf des Startschiffs als gezeigtes Element (über die Karte) | Approved |
+| Spielstand | hart für dieses System | Abschnitt `schiffe` sichern und laden, Version 1, Migrationen (Spielstand Regeln 6 und 12) | Approved |
 
 **Gegenseitige Abhängigkeiten:** Fracht und Nachfrage und Engpass und Grundsätze sind wechselseitig mit diesem GDD verbunden. Die Auflösung folgt dem Systemindex: Dieses GDD definiert die Schnittstelle, das andere füllt den Inhalt.
 

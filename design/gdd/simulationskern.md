@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-09 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Prognose, Spielstand und Zeitraffer, Rückkehr, Logbuch; Cross-GDD-Review K2, K3, W13))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -451,6 +451,8 @@ Der Kern hängt von keinem anderen GDD-System ab; er läuft headless aus Seed un
 | Spielstand | Zustand je Schlüssel, Seed, Log, Vorgaben aus Regel 26, Status („nicht gesichert“, „woanders geöffnet“, Uhr-Rückfrage) | geladener Zustand, Schreibstatus, Antwort auf die Uhr-Rückfrage |
 | Zeitraffer, Rückkehr, Logbuch | Ereignisstrom, An- und Abmeldung als Abnehmer, Zusammenfassungen | `t_lauf` als Rechengrenze (Regel 24), `zeitraffer_us` |
 | Test-Messung | Signal „Öffnen“ (Regel 17, `besuch_pause_s`) | nichts |
+| Reederei-Identität | Anlage der Welt mit Gründungsparametern; Zustandsschlüssel `identitaet` in der Prüfsumme (Regel 26) | Abschnitt `identitaet` |
+| Einstieg (indirekt) | Zustand Live und Nachholen; Uhr-Rückfrage über Spielstand (Einstieg Regel 9, Edge Cases) | nichts |
 | Gemeinsame Welt (Full Vision) | geteilte Welt, Besitzer | offen |
 
 **Keine direkte Abhängigkeit:** Karte und Netzdarstellung sowie Entscheidungs-Oberfläche lesen den Kern nicht selbst (Entscheidung des Nutzers, 2026-11-08). Sie nutzen Lesesichten, die die Fachsysteme aus dem Snapshot anbieten; jedes Fachsystem-GDD muss seine Lesesicht festlegen. Statusmeldungen des Kerns laufen über den Spielstand; welcher Bildschirm sie zeigt, legen die GDDs von Spielstand und Einstieg fest (vorläufig).

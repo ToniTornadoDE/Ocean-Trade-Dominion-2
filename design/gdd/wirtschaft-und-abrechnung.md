@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -24,7 +24,7 @@ Für den Spieler ist die Abrechnung der Takt des Geldes: Zweimal am Tag sieht er
 
 „Mein Netz hat über Nacht verdient.“ Der Spieler ist Reeder, der Bilanz zieht, nicht Buchhalter. Er öffnet morgens, und die Abrechnung um 06:00 ist schon gelaufen, auch während er schlief (Säule 4). Ein Blick zeigt den Saldo der Nacht, den Verlauf über die letzten Perioden und was die Kasse jetzt erlaubt. Es gibt keine Belege und keine Einzelbuchungen, nur die Frage „Wohin mit dem Geld?“. Diese Frage führt direkt zu Investitionen, und dort entsteht der eigene Netzstil (Säule 5).
 
-Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Prognose und Nachweis zeigen, ob ein Eingriff sich lohnt (Säule 3). Der Kredit ist eine bewusste Wette auf das eigene Netz („Ich setze auf meine Linie“). Er bleibt gedeckelt, damit aus einer Wette nie eine Sorge wird, die nur Anwesenheit lindert.
+Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Prognose und Nachweis zeigen, ob ein Eingriff sich lohnt (Säule 3). Der Kredit ist ein Hebel für das eigene Netz („Ich setze auf meine Linie“): Wer ihn nutzt, wächst schneller. Er bleibt gedeckelt, damit aus dem Hebel nie eine Sorge wird, die nur Anwesenheit lindert. Dass volles Ausschöpfen fast immer richtig ist, ist hingenommen; `zins_bp` bleibt 100 und wird im Spike gemessen (Entscheidung des Nutzers, 2026-11-22, Cross-Review D1).
 
 `creative-director` nicht konsultiert (Lean-Modus); vor der Produktion manuell prüfen.
 
@@ -311,7 +311,7 @@ The periode_nr formula is defined as:
 **Abhängige Systeme**
 
 - **If ein Engpass entsteht (Überlast, Wartezeit am Kai)**: Er kostet keine eigene Kostenart, nur entgangene Erlöse (Entscheidung des Nutzers vom 13. November 2026, Säule 4; Engpass und Grundsätze, Dependencies).
-- **If Investitionen und Netzstile keine weiteren Geldsenken liefert**: Nach der Sättigung mit Schiffen wächst die Kasse ohne Grenze. Im MVP sind die steigenden Regionspreise die einzige Senke; nach etwa 22 Tagen sind alle Regionen erschlossen, weitere Senken liefert Fortschritt (Investitionen und Netzstile, Open Questions).
+- **If Investitionen und Netzstile keine weiteren Geldsenken liefert**: Nach der Sättigung mit Schiffen wächst die Kasse ohne Grenze. Im MVP sind Regionen (`region_preis(n)`), Linien (`linie_preis`) und zusätzliche Kais (`kai_preis`) die Senken (Investitionen und Netzstile Regel 6); sind sie gekauft, liefert Fortschritt weitere Senken (Investitionen und Netzstile, Open Questions).
 
 `systems-designer` für diesen Abschnitt nicht eigens konsultiert (Lean-Modus); seine Hinweise aus Formulas sind eingearbeitet.
 
@@ -335,14 +335,14 @@ The periode_nr formula is defined as:
 | Nachweis | hart | Lesesicht in Haupt- und Kontrollverlauf; wählt den Wert | Approved; nennt Wirtschaft |
 | KI-Reederei | hart | `kredit_aufnehmen`, Lesesicht; eigenes Konto; nie `kredit_tilgen` | Approved (`design/gdd/ki-reederei.md`) |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Kreditkommandos | Approved |
-| Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` kann `wert_ersatz` (Distanz) beim Grundsatz „wertvoll“ ersetzen; die Reihenfolge bleibt gleich, weil der Erlös mit der Distanz steigt | im Entwurf; vorerst ordnet „wertvoll“ nach `wert_ersatz`, Umstellung auf `erloes_je_teu`, sobald dieses GDD Approved ist (Entscheidung des Nutzers vom 13. November 2026) |
+| Engpass und Grundsätze | weich | `erloes_je_teu(herkunft, ziel)` ist der Ordnungswert `wert_ersatz` beim Grundsatz „wertvoll“ | Approved; „wertvoll“ ordnet nach `erloes_je_teu` (Engpass und Grundsätze, Formel `wert_ersatz`; Entscheidung des Nutzers vom 13. November 2026, umgesetzt 2026-11-22) |
 | Zeitraffer, Rückkehr, Logbuch | weich | Stichtage als Ereignisse im Ereignisstrom; Saldo je Periode; liest `kasse`, liefert `neu_ab_s` und `kasse_neu_ab` für den Bogen (Regel 18a) | Approved |
 | Spielstand | hart für ihn | Abschnitt `wirtschaft`, Version 1 | Approved (Stand 2026-11-22) |
 | Einstieg | weich | Startkapital und Startflotte (1 Küstenfrachter, Annahme der Formulas) | Approved |
 
-Liniennetz und Takt ist keine Abhängigkeit: Linien kosten im MVP nichts, und `fracht_abgeliefert` nennt keine Linie.
+Liniennetz und Takt ist keine Abhängigkeit: den Preis einer Linie (`linie_preis`) legt Investitionen und Netzstile fest und bucht ihn über `kauf_buchen`, und `fracht_abgeliefert` nennt keine Linie.
 
-**Für den Systemindex (Phase 5):** Zeile 7 nennt die vier vorgelagerten Systeme richtig. Bei Engpass und Grundsätze (Zeile 6) fehlt Wirtschaft als weiche Abhängigkeit; das trägt die Session des Engpass-GDD ein, falls sie die Ersetzung von `wert_ersatz` übernimmt. Zeitraffer, Rückkehr, Logbuch (Zeile 16) bekommt Wirtschaft als weiche Abhängigkeit.
+**Für den Systemindex (Phase 5):** Zeile 7 nennt die vier vorgelagerten Systeme richtig. Bei Engpass und Grundsätze (Zeile 6) steht Wirtschaft seit 2026-11-22 als weiche Abhängigkeit (Cross-Review W9). Zeitraffer, Rückkehr, Logbuch (Zeile 16) bekommt Wirtschaft als weiche Abhängigkeit.
 
 ## Tuning Knobs
 
@@ -355,7 +355,7 @@ Alle Stellschrauben stehen in den Regeldaten; `kaufpreis` und `betriebskosten_ta
 | `kaufpreis` K / H | 7 200 000 / 24 000 000 | ≤ 10^12 / Verhältnis H zu K 3,2 bis 3,5 | Investitionstempo, Amortisation 4,7 bis 7,2 Tage | Schiffe kosten fast nichts, Abwägen entfällt | Zweiter Kauf erst nach über 10 Tagen, das Spiel stockt | `rahmen_pm`, `startkapital` |
 | `betriebskosten_tag` K / H | 800 000 / 2 600 000 | ≤ 10^9 / Verhältnis H zu K 3,1 bis 3,5 | Gewinnschwelle bei etwa 20 % Füllung | Fehlplanung und Schiffe auf Reede kosten fast nichts | Gewinnschwelle über 40 %, Abwesenheit führt regelmäßig in den Dispo | Säule 4, Erlösformel |
 | `startkapital` | 10 000 000 | ≤ 10^12 / 7 200 000 bis 17 000 000 | Erste Entscheidung des Spielers | Unter einem Küstenfrachter kein zweites Schiff, der Start ist nur Warten | Ab zwei Küstenfrachtern entfällt die erste Abwägung | `kaufpreis` K |
-| `zins_bp` | 100 | 0 bis 2000 / 50 bis 400 | Preis der Wette auf das eigene Netz | Kredit fast gratis und immer richtig | Ab etwa 1000 (20 % je Tag) nahe am Schiffsertrag von rund 21 % je Tag, Kredit lohnt nie | `zinsdeckel_pm`, Ertrag je Schiff |
+| `zins_bp` | 100 | 0 bis 2000 / 50 bis 400 | Preis des Hebels auf das eigene Netz | Kredit fast gratis und immer richtig | Ab etwa 1000 (20 % je Tag) nahe am Schiffsertrag von rund 21 % je Tag, Kredit lohnt nie | `zinsdeckel_pm`, Ertrag je Schiff |
 | `zinsdeckel_pm` | 150 | 0 bis 1000 / 50 bis 300 | Schutz vor einer Spirale in schwachen Perioden | Deckel greift fast immer, `zins_bp` wird wirkungslos | Eine schwache Periode frisst die Erlöse, fühlt sich wie eine Spirale an | `zins_bp`, Säule 4 |
 | `tilgung_pm` | 300 | 0 bis 1000 / 100 bis 600 | Wie schnell Schulden von selbst verschwinden | Schuld und Zinsen bleiben dauerhaft | Nach jedem Stichtag ist die Kasse leer, Kaufen ist blockiert | `zins_bp` |
 | `rahmen_pm` | 500 | 0 bis 800 / 300 bis 700 | Hebel: Kredit als Anteil des Flottenwerts | Kredit spielt keine Rolle | Hebelschleife 1 / (1 − r) erreicht bei 800 das Fünffache des Eigenkapitals | `kaufpreis` |
@@ -367,7 +367,7 @@ Alle Stellschrauben stehen in den Regeldaten; `kaufpreis` und `betriebskosten_ta
 - **`rahmen_pm` wirkt über `kaufpreis`.** Steigen die Preise, wächst der Rahmen im selben Verhältnis. Der relative Hebel bleibt, die absolute Schuld und damit die Zinslast steigen.
 - **`erloes_grund` gegen `erloes_je_sm` bei Hub gegen Direkt.** Bezahlt wird die Direktdistanz, nicht der gefahrene Weg; ein Umweg über einen Hub kostet Schiffszeit ohne Erlös. Das Verhältnis beider Werte (heute 40 sm) verschiebt den Wert kurzer gegen langer Fracht. In welche Richtung es den Rückstand des Hubs von 14 % schließt, ist offen; beide Werte werden im Zeitraffer-Spike gemeinsam eingestellt (Open Questions).
 - **`kaufpreis` und `betriebskosten_tag` gegen den Leistungsvorteil von 3,1 bis 3,7.** Fallen die Verhältnisse H zu K unter 3,1, dominiert der Hochseefrachter überall; steigen sie über 3,7, dominiert der Küstenfrachter überall. Heute liegen sie bei 3,33 und 3,25.
-- **`tilgung_pm` und `zins_bp`.** Hohe Tilgung bei niedrigem Zins nimmt dem Kredit seinen Preis; die Wette wird bedeutungslos.
+- **`tilgung_pm` und `zins_bp`.** Hohe Tilgung bei niedrigem Zins nimmt dem Kredit seinen Preis; der Hebel kostet dann nichts.
 
 **Keine Stellschrauben:** die Stichtage 06:00 und 18:00 Weltzeit mit 21 600, 43 200 und 86 400 (Entscheidung des Nutzers), Phase 50, die Nenner 1000 und 10 000, `skala_geld` 100 (eine Änderung braucht eine Migration), die Grenzen der Lade-Prüfung einschließlich der Obergrenze 800 für `rahmen_pm`, die sechs Arten des Hauptbuchs, die Schrittfolge des Stichtags, die Sättigung bei 2^63−1 und die Startflotte von einem Küstenfrachter (Konzeptentscheidung).
 
@@ -435,7 +435,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | Formulas, Tuning Knobs | Schiffe und Reisen | Formulas, „Folgen für die Planung“: Leistungsvorteil 3,1 bis 3,7, `flotte_max` 150, Kapazitäten | vorhanden; Ausgleich hier über Kaufpreis und Betrieb |
 | Regel 9, Formulas | Schiffe und Reisen | Lesesicht Flotte je Klasse und Besitzer | vorhanden |
 | Regel 7 | Schiffe und Reisen | Regel 2: Kosten und Erlaubnis eines Kaufs entscheidet das auslösende System | vorhanden |
-| Dependencies, Edge Cases | Engpass und Grundsätze | Grundsatz „wertvoll“ nutzt vorerst `wert_ersatz` (Distanz), nach Freigabe dieses GDD `erloes_je_teu`, gleiche Reihenfolge; ein Engpass kostet nur entgangene Erlöse | im Entwurf, beides vom Nutzer entschieden |
+| Dependencies, Edge Cases | Engpass und Grundsätze | Grundsatz „wertvoll“ ordnet nach `erloes_je_teu` (Formel `wert_ersatz`); ein Engpass kostet nur entgangene Erlöse | umgesetzt, beides vom Nutzer entschieden |
 | Visual/Audio, UI | Art Bible | Abschnitt 2 „Abrechnung und Investition“, Primärpalette (Zinnober nur Engpass), Speicher-Warnung als Muster | vorhanden |
 | Overview, Edge Cases | Spielkonzept | Säulen 3, 4 und 5; „etwa zweimal täglich“ abrechnen | vorhanden |
 
@@ -801,8 +801,8 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 
 | Frage | Zuständig | Bis wann |
 | ---- | ---- | ---- |
-| Sind zwei Netzstile wirtschaftlich gleichwertig (Säule 5)? Im gleichseitigen Rechenbeispiel liegt der Hub 14 % hinter Direkt. Zeitraffer-Spike mit echter Weltgeometrie, `erloes_grund` und `erloes_je_sm` gemeinsam einstellen. | economy-designer, Spike | vor Prüfpunkt A |
-| Welche Geldsenken gibt es nach der Sättigung mit Schiffen (etwa ab Tag 14)? Ohne sie wächst die Kasse ohne Grenze. | Investitionen und Netzstile | Beantwortet: im MVP nur Regionspreise, danach Fortschritt (Investitionen und Netzstile Formulas) |
+| Sind zwei Netzstile wirtschaftlich gleichwertig (Säule 5)? Im gleichseitigen Rechenbeispiel liegt der Hub 14 % hinter Direkt. Zeitraffer-Spike mit echter Weltgeometrie, `erloes_grund` und `erloes_je_sm` gemeinsam einstellen. Säule 5 ist nicht Gegenstand des MVP-Tests (Entscheidung des Nutzers, 2026-11-22, Cross-Review D3); diese Spike-Messung bleibt. | economy-designer, Spike | vor Prüfpunkt A |
+| Welche Geldsenken gibt es nach der Sättigung mit Schiffen (etwa ab Tag 14)? Ohne sie wächst die Kasse ohne Grenze. | Investitionen und Netzstile | Beantwortet: im MVP Regionen, Linien und Kais (Investitionen und Netzstile Regel 6), danach Fortschritt |
 | Text in Schiffe und Reisen, „Folgen für die Planung“: 370 gegen 101 TEU je Tag gelten bei voller Füllung, nicht bei 50 % Planungsfüllung; das Verhältnis 3,7 stimmt. Korrektur mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Schiffe und Reisen | beim nächsten Nachzug von Schiffe und Reisen |
 | Startflotte und Startzustand der Konten (Annahme: 1 Küstenfrachter, 1 Linie) | Einstieg, Investitionen und Netzstile | Teilweise beantwortet: je Konto 1 Küstenfrachter auf 1 Linie vom Heimathafen, ohne Kosten (Investitionen und Netzstile Regel 15); die Anzeige legt Einstieg fest |
 | Gibt es im MVP einen Schiffsverkauf? Dann braucht `betrieb_periode` Verkaufsmarken, und der Kreditrahmen kann unter die Schuld sinken. | Investitionen und Netzstile | Beantwortet: kein Verkauf und kein Umrüsten im MVP (Investitionen und Netzstile Regel 14) |
@@ -810,6 +810,6 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | ~~Wie erscheint der Stichtag im Zeitraffer und im Logbuch?~~ | Zeitraffer, Rückkehr, Logbuch | Beantwortet 2026-11-21: als Stichtags-Marke im Streifen, ohne Text; der Satz „06:00 Abrechnung + 94 400“ steht in Rückkehr-Ansicht und Logbuch (Zeitraffer, Rückkehr, Logbuch, Regeln 6 und 17) |
 | Name der Währung und Zeichen in der Anzeige | Nutzer, writer | vor `/ux-design` |
 | Wer verbindet Kauf und Anlage eines Schiffs? Vorschlag: Investitionen und Netzstile ruft in einem Kommando `kauf_pruefen`, dann `kauf_buchen` und `schiff_anlegen` (Schiffe und Reisen), damit Kaufmarke und Flotte nie auseinanderlaufen. | Investitionen und Netzstile | Beantwortet wie vorgeschlagen: `schiff_kaufen` prüft und bucht in einem Kommando, `schiff_anlegen` ist nur noch Teilwirkung (Investitionen und Netzstile Regeln 1 bis 3) |
-| Zeitanker in zwei freigegebenen GDDs: Fracht und Nachfrage (AC-Einleitung) und Schiffe und Reisen (AC-Einleitung) nennen T = 1794090000 als 00:00 Weltzeit. Es gilt 1794090000 mod 86400 = 80400, also 22:20 Uhr; Mitternacht wäre 1794096000. Die ACs dieses GDD nutzen 1794096000. Korrektur dort mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Fracht und Nachfrage, Schiffe und Reisen | beim nächsten Nachzug der beiden GDDs |
+| Zeitanker in zwei freigegebenen GDDs: Fracht und Nachfrage (AC-Einleitung) und Schiffe und Reisen (AC-Einleitung) nennen T = 1794090000 als 00:00 Weltzeit. Es gilt 1794090000 mod 86400 = 80400, also 22:20 Uhr; Mitternacht wäre 1794096000. Die ACs dieses GDD nutzen 1794096000. Korrektur dort mit eigener Freigabe (Entscheidung des Nutzers: zunächst nur hier vermerkt). | Nutzer, Fracht und Nachfrage, Schiffe und Reisen | Erledigt 2026-11-22: Fracht und Nachfrage nutzt 1794096000 (Cross-Review W19); Schiffe und Reisen nennt T ohne Uhrzeit und bleibt unverändert |
 | Zeitbudget für nachgeholte Stichtage: Nach 101 Tagen laufen 202 Stichtage je Konto (AC-31). Das GDD nennt kein Budget; der Aufwand gilt als klein gegen Fracht und Schiffe, ist aber nicht gemessen. | performance-analyst, Simulationskern-Spike | vor Prüfpunkt A |
-| Fixture `WP` stammt aus Fracht und Nachfrage mit dem falschen Zeitanker 1794090000. AC-43 nutzt daraus nur Häfen, Distanzen und Linien, nicht T. Nach der Korrektur dort prüfen. | qa-lead | beim Nachzug von Fracht und Nachfrage |
+| Fixture `WP` stammt aus Fracht und Nachfrage mit dem falschen Zeitanker 1794090000. AC-43 nutzt daraus nur Häfen, Distanzen und Linien, nicht T. Nach der Korrektur dort prüfen. | qa-lead | Erledigt 2026-11-22: Zeitanker in Fracht korrigiert, AC-43 unberührt |

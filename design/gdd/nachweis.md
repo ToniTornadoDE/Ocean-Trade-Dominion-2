@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -279,7 +279,7 @@ The wert_gueltig formula is defined as:
 | Brennpunkte und Maßnahmen | hart | Kommando und ID je Maßnahme (Regel 1) | Approved; nennt Nachweis |
 | Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` | Approved; nennt Nachweis (Nachzug eingetragen 2026-11-21) |
 | Spielstand | hart | `verwaltung` übersteht Neuladen und Import | Approved; nennt Nachweis |
-| Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | In Review; nennt Nachweis |
+| Prognose | weich; ohne sie gilt „ohne Prognose“ | Ablage je Eingriffs-ID mit Abschluss, Schwellen und Wörter der Stufen, Kartenformen (Strichelung, Strich-Punkt, Bogen) | Approved; nennt Nachweis |
 | Fracht und Nachfrage | weich | wartende TEU auf den eigenen Linien | Approved; nennt Nachweis |
 | Liniennetz und Takt | weich | Umlauf, Bahn, Zustand Aufgelöst | Approved; nennt Nachweis |
 | Investitionen und Netzstile | weich | Investitionen mit ID, Preis | Approved; nennt Nachweis |
@@ -311,6 +311,8 @@ Alle Werte sind Klasse B im Sinn des Simulationskerns: Die Ergebnisse des Nachwe
 | `ursache_min_pm` | 200 | 100 bis 500 | Satz nennt oft keine Ursache | Satz nennt schwache Ursachen | Nachweis |
 | `gew_wz_pm` | 1000 | 0 bis 2000 | Wartezeit dominiert den Satz | Wartezeit nie genannt | Nachweis |
 | `gew_wt_pm` | 500 | 0 bis 2000 | Wartende Fracht dominiert den Satz | Wartende Fracht nie genannt | Nachweis |
+| `schliessen_halten_ms` | 400 | 250 bis 600 | Einstieg und Halbblatt warten länger | Vorstrich wird nicht wiedererkannt | Nachweis (Cross-Review W3) |
+| `schliessen_max_ms` | 1 000 für ein Fenster, 1 600 für zwei, je ab Schritt 2 | 700 bis 1 600 / 1 200 bis 2 400 | Rückkehr-Folge zu lang (Zeitraffer AC-17) | Versatz schrumpft unter die Lesbarkeit | Nachweis (Cross-Review W3) |
 
 **Zusammenhänge**
 
@@ -361,13 +363,14 @@ Das Schließen ist ein Akzent je Fenster, kein Akzent je Eingriff, weil die Erge
 
 | Schritt | Form | Dauer | Bedingung |
 | ---- | ---- | ---- | ---- |
-| 0. Auslöser | Übergang Bereit → Gesehen | | erstes Öffnen nach Bereit, nachdem der Logstreifen hinausgefahren ist (150 ms, Art Bible Zeitraffer) und die Karte frei ist (kein Sheet, kein Fokus, kein Einstieg) |
+| 0. Auslöser | Übergang Bereit → Gesehen | | erstes Öffnen nach Bereit, nachdem der Logstreifen hinausgefahren ist (150 ms, Art Bible Zeitraffer), nach einem Lauf die Marken eingesetzt haben (200 ms; Karte, Rückkehr-Einsetzen) und die Karte frei ist (kein Sheet, kein Fokus, kein Einstieg) |
 | 1. Halten | Die Prognose (Strichelung 6/4 bei Plus, Strich-Punkt 6/2/2/2 bei Minus, Bogen beim Grundsatz) steht in der Stufe `sp` (Prognose Regel 14, `strich_m`), also in der Stufe, mit der der Nachweis vergleicht; so wird die Erwartung vom Abend wiedererkannt. Während des Zeitraffers ist sie aus (Art Bible: keine Prognose im Lauf) und erscheint mit dem Schlussbild | 400 ms | alle Bahnen des Fensters gleichzeitig; ohne Vorstrich entfallen Schritte 1 und 2, die Linie blendet ein (Formtabelle) |
 | 2. Schließen | Die Lücken (4 dp) schließen sich von der Bahnmitte nach außen; zugleich Stärke auf 3 dp und Farbe auf Knochenweiß. Ease-out | 280 ms je Bahn | je ermittelter Bahn |
 | 3. Kerbe | Der V-Knick knickt aus der geraden Linie auf seine volle Tiefe von 6 dp. Ease-out | 120 ms, direkt nach Schritt 2 | wie Schritt 2 |
 | 2a. „Nicht ermittelt“ | Die Strichelung blendet über die Deckkraft aus, ohne sich zu schließen | 200 ms | Regel 12 |
-| Reihenfolge | Bahnen nacheinander in Log-Reihenfolge der Eingriffe, versetzt um 150 ms | Gesamtdauer ab Schritt 2 bei 3 Bahnen: 2 × 150 + 400 = 700 ms; bei 5 Bahnen 1 000 ms | Obergrenze 1 000 ms ab Schritt 2; reicht sie nicht, schrumpft der Versatz |
+| Reihenfolge | Bahnen nacheinander in Log-Reihenfolge der Eingriffe, versetzt um 150 ms | Gesamtdauer ab Schritt 2 bei 3 Bahnen: 2 × 150 + 400 = 700 ms; bei 5 Bahnen 1 000 ms | Obergrenze `schliessen_max_ms` (1 000 ms) ab Schritt 2; reicht sie nicht, schrumpft der Versatz |
 | Zwei bereite Fenster | Das ältere Fenster schließt zuerst, das jüngere schließt direkt danach mit derselben Folge; Halten nur einmal | wie oben, Obergrenze 1 600 ms ab Schritt 2 für beide Fenster zusammen | Rückkehr nach langer Abwesenheit |
+| Drei und mehr bereite Fenster | Die beiden ältesten schließen mit der Folge wie oben; jedes weitere zeigt sofort sein Schlussbild ohne Halten und Schließen (Entscheidung des Nutzers, 2026-11-22, Cross-Review I11) | 0 ms ab dem dritten Fenster | Die Obergrenze von zwei Fenstern bleibt, auf die Einstieg (`einstieg_nachweis_warten_ms`) und Zeitraffer warten |
 | Engpass-Marken | Die Marken setzen nach ihrem eigenen GDD ein und warten nicht auf den Nachweis; beide liegen räumlich getrennt | | Der Nachweis verzögert keine Warnung (Art Bible Prinzip 3) |
 | Antippen während des Schließens | sofort Schlussbild aller Bahnen | höchstens ein Bild | jeder Tipp auf die Karte |
 | Reduzierte Bewegung | nur das Schlussbild, wie bei Zeitraffer und Brennpunkte | 0 ms | Systemeinstellung oder Spiel-Option |
@@ -429,7 +432,7 @@ Die Karte steht auf einem Panel in Petrol-Hoch `#184C58` (UI-Palette) mit Radius
 
 | Moment | Ziel | Startwert |
 | ---- | ---- | ---- |
-| Logstreifen draußen bis Ende des Schließens | einmal, kurz, ablesbar | Halten 400 ms, je Bahn 280 + 120 ms, Versatz 150 ms; bei 3 Bahnen 1 100 ms ab Streifenende; Obergrenze 1 400 ms für ein Fenster, 2 000 ms für zwei |
+| Logstreifen draußen bis Ende des Schließens | einmal, kurz, ablesbar | Halten 400 ms, je Bahn 280 + 120 ms, Versatz 150 ms; bei 3 Bahnen 1 100 ms ab Schritt 1 (nach einem Lauf: nach Streifen 150 ms und Marken 200 ms); Obergrenze 1 400 ms für ein Fenster, 2 000 ms für zwei und mehr (Entscheidung des Nutzers, 2026-11-22, Cross-Review W2) |
 | Drei-Sekunden-Blick (Prinzip 3) | Nach höchstens 3 s ab Öffnen ist klar, ob ein Nachweis vorliegt und ob etwas zu tun ist | Zeitraffer höchstens 5 s ist ausgenommen; gemessen ab Ende des Zeitraffers |
 | Tipp während des Schließens | Abbruch ohne Verlust | Schlussbild im nächsten Bild (höchstens 16 ms bei 60 fps); kein zweiter Tipp nötig |
 | Tipp auf die Kerbe | die Karte antwortet am selben Ort | Trefferfläche mindestens 44 × 44 dp um die Kerbe; erstes Bild des Sheets in höchstens 100 ms; Sheet steht nach 200 ms und zeigt die Ergebniskarte(n) dieser Linie |
@@ -718,6 +721,7 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 - **AC-70** (UI, Graustufen) **GIVEN** eine Liste mit je einer Karte Plus, Minus, „kaum Wirkung“, Rest und „nicht ermittelt“ sowie eine Karte mit Strichelung und Nachweislinie, **WHEN** Screenshots in Graustufen umgerechnet werden, **THEN** unterscheiden sich alle fünf Karten über Text und Form (gefüllt, Umriss, gestrichelter Rand, Wort), und Strichelung und Nachweislinie über gestrichelt gegen durchgezogen mit V-Kerbe.
 - **AC-71** (UI, Drei-Sekunden-Blick) **GIVEN** ein Spielstand mit einem bereiten Fenster, **WHEN** die App geöffnet wird und ein Screenshot 3 000 ms nach Ende des Zeitraffers entsteht, **THEN** zeigt er die Nachweislinie mit Kerbe im Schlussbild und den Eintrag des Fensters in der Rückkehr-Ansicht.
 - **AC-72** (UI, Trefferfläche) **GIVEN** eine Kerbe auf der Karte, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
+- **AC-74** (Logic, Folge, Cross-Review I11) **GIVEN** drei bereite Fenster F1 (ältestes), F2 und F3 und eine freie Karte, **WHEN** die Folge läuft, **THEN** schließen F1 und dann F2 mit Halten und Schließen innerhalb von 2 000 ms ab Schritt 1, F3 zeigt im ersten Bild nach Schritt 0 sein Schlussbild, und alle drei sind Gesehen.
 
 ## Open Questions
 

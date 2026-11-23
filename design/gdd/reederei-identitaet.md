@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 5 (Meine Reederei)
 
@@ -166,9 +166,9 @@ The `name_gueltig` formula is defined as:
 | ---- | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Anlage der Welt mit Gründungsparametern; Abschnitt `identitaet` im Zustand und in der Prüfsumme (Regel 26) | Approved | nein; Reihenfolge der Anlage (Identität vor Investitionen) ist Nachzug |
 | Weltdaten | hart | Hafen `spieler_heimathafen`, seine Region, `name_key` | Approved | ja |
-| Spielstand | hart | Abschnitt `identitaet` sichern, laden, Regel 12 | Approved | nein, Nachzug |
+| Spielstand | hart | Abschnitt `identitaet` sichern, laden, Regel 12 | Approved | ja |
 | Karte und Netzdarstellung | hart | Kartenfläche hinter dem Gründungsblatt, Heimathafen hervorgehoben | Approved | ja |
-| KI-Reederei | weich | `ki_name` für `name_gueltig`; ohne ihn entfällt die Prüfung auf Gleichheit | Approved | ja, Status „nicht entworfen“ veraltet |
+| KI-Reederei | weich | `ki_name` für `name_gueltig`; ohne ihn entfällt die Prüfung auf Gleichheit | Approved | ja |
 
 **Downstream (liest dieses System)**
 
@@ -216,7 +216,7 @@ The `name_gueltig` formula is defined as:
 | Regel 6, 8 | `design/gdd/investitionen-und-netzstile.md` | Regel 15, Edge Case „keinen Heimathafen“, Dependencies, Cross-References, AC-22, Open Questions | Heimathafen endgültig aus `identitaet` (MVP Hamburg); „vorläufig“ und „nicht entworfen“ streichen | Nachzug eingetragen 2026-11-21 (Investitionen: Edge Case, Dependencies, Cross-References, AC-22, Open Questions) |
 | Regel 8, Edge Cases | `design/gdd/ki-reederei.md` | Dependencies, Edge Case „Heimathafen des Spielers in der Region von `ki_heimathafen`“, AC-42 | Heimatregion endgültig; Status „vorhanden“; Verhalten bei leerer Heimatregion festlegen | eingetragen 2026-11-21 (KI-Reederei: Dependencies Approved, Edge Cases mit leerer Heimatregion, AC-42, AC-49) |
 | Regel 3, Formel `name_gueltig` | `design/gdd/ki-reederei.md` | `ki_name` (Klasse B) | Ein Spielername darf `ki_name` nicht gleichen; KI weiß davon nichts | vorhanden |
-| Regel 10 | `design/gdd/karte-und-netzdarstellung.md` | Interactions, Dependencies („kein GDD“), AC-20 | liest `hausfarbe_hex`; Status wird „Designed“ | Nachzug eingetragen 2026-11-21 (Karte: Dependencies Approved, Abgleich-Satz; AC-20 bleibt als Rückfall Minze) |
+| Regel 10 | `design/gdd/karte-und-netzdarstellung.md` | Interactions, Dependencies („kein GDD“), AC-20 | liest `hausfarbe_hex`; Status Approved | Nachzug eingetragen 2026-11-21 (Karte: Dependencies Approved, Abgleich-Satz; AC-20 bleibt als Rückfall Minze) |
 | Regel 8, 9 | `design/gdd/simulationskern.md` | Regel 26, Anlage der Welt | Gründungsparameter an die Anlage; Identität legt ihren Abschnitt vor Investitionen an | Nachzug eingetragen 2026-11-21 (Kern Regel 26) |
 | Regel 8, Edge Cases | `design/gdd/spielstand.md` | Regel 12, Interactions | Abschnitt `identitaet` Version 1; fehlender Abschnitt lässt das Laden scheitern | Nachzug eingetragen 2026-11-21 |
 | Regel 2, 7, States and Transitions | `design/gdd/spielstand.md` | Regel 1 und 16, States „Laden gescheitert“, Edge Case „neue Welt angelegt“, AC-14, AC-15, AC-36 | Blatt vor der Bestätigung; erst die Bestätigung im Dialog „Neue Welt“ beansprucht die Generation; Schreibfehler → „Speichern nicht möglich“ beim Einstieg, Zustand Schreiben gescheitert, danach nur Neuladen; aus „Laden gescheitert“ öffnet das Blatt nur über „neue Welt“; Import ohne Blatt | abgeglichen 2026-11-18, keine Änderung an Spielstand nötig: 18 verlangt nach dem Fehler keine Aktion außer „Verstanden“ und Neuladen |

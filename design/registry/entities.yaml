@@ -330,7 +330,7 @@ formulas:
       - zeit_faktor_pm
     output_range: [720, 1200000]
     expression: "rund_div(distanz * 360 * zeit_faktor_pm, geschwindigkeit)"
-    notes: "Sekunden je Abschnitt oder Überführung. Im MVP bei zeit_faktor_pm 500: 6500 bis 100500. Liniennetz und Takt rechnet noch ohne Zeitfaktor (Nachzug offen)."
+    notes: "Sekunden je Abschnitt oder Überführung. Im MVP bei zeit_faktor_pm 500: 6500 bis 100500. Liniennetz und Takt rechnet mit zeit_faktor_pm (Formel schiffe_bedarf)."
     added: 2026-11-10
     revised: ""
   - name: liegezeit_s
@@ -363,7 +363,7 @@ formulas:
       - fuell_plan_pm
     output_range: [624, 83600]
     expression: "grund_s + je_teu_s * rund_div(2 * kapazitaet * fuell_plan_pm, 1000)"
-    notes: "Planungswert je Halt für schiffe_bedarf; ersetzt 7200 in Liniennetz und Takt (Nachzug offen). MVP 1920 (Küstenfrachter), 3000 (Hochseefrachter). Bezugsklasse: häufigste zugeteilte Klasse, bei Gleichstand die langsamere, ohne Schiffe Küstenfrachter."
+    notes: "Planungswert je Halt für schiffe_bedarf; ersetzt 7200 in Liniennetz und Takt. MVP 1920 (Küstenfrachter), 3000 (Hochseefrachter). Bezugsklasse: häufigste zugeteilte Klasse, bei Gleichstand die langsamere, ohne Schiffe Küstenfrachter."
     added: 2026-11-10
     revised: ""
   - name: flotte_grenze
@@ -423,7 +423,7 @@ formulas:
       - distanz
     output_range: [0, 1000000000]
     expression: "erloes_grund + erloes_je_sm * distanz; erloes = menge * erloes_je_teu"
-    notes: "Reine Funktion, Geld mit skala_geld 100. distanz ist die Direktdistanz aus den Weltdaten, 0 bei herkunft = ziel oder fehlendem Paar. Im MVP 3 500 bis 52 000. Engpass und Grundsätze stellt nach Freigabe von Wirtschaft von wert_ersatz darauf um."
+    notes: "Reine Funktion, Geld mit skala_geld 100. distanz ist die Direktdistanz aus den Weltdaten, 0 bei herkunft = ziel oder fehlendem Paar. Im MVP 3 500 bis 52 000. Engpass und Grundsätze nutzt sie als wert_ersatz für den Grundsatz wertvoll (umgestellt 2026-11-22)."
     added: 2026-11-13
     revised: ""
   - name: naechster_stichtag
@@ -1249,6 +1249,116 @@ constants:
     unit: Sekunden zwischen Planung und Beginn eines Ereignisses (49 h); muss größer als horizont_s sein und höchstens 604800 (Ladeprüfung 1), damit die Prognose keine Ereignisse selbst zieht
     added: 2026-11-16
     revised: ""
+  - name: ki_reserve_tage
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 2
+    unit: "Tage Betriebskosten, die nach einem Kauf der KI in der Kasse bleiben (0 bis 10, sicher 1 bis 5), Klasse A"
+    added: 2026-11-22
+    revised: ""
+  - name: ki_hochsee_sm
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 400
+    unit: "sm Mindestlänge einer KI-Linie für Hochseefrachter (100 bis 1001; 1001 heißt nie), Klasse A"
+    added: 2026-11-22
+    revised: ""
+  - name: ki_schwelle_teu
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 120
+    unit: "TEU offene Ladung als Mindestmenge für eine neue KI-Linie (1 bis deckel_teu, sicher 60 bis 600), Klasse A"
+    added: 2026-11-22
+    revised: ""
+  - name: ki_last_pm
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 1500
+    unit: "Promille einer Schiffsladung als Lastschwelle der KI (500 bis 2000; Start gleich frachtberg_pm), Klasse A"
+    added: 2026-11-22
+    revised: ""
+  - name: ki_ruhe_s
+    status: active
+    source: design/gdd/ki-reederei.md
+    referenced_by:
+      - design/gdd/ki-reederei.md
+    value: 86400
+    unit: "Sekunden Mindestabstand seit der letzten Änderung eines Fachs, bevor die KI es auf den Standard zurückstellt (stau_dauer_s bis 604800), Klasse A"
+    added: 2026-11-22
+    revised: ""
+  - name: nachlauf_s
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 259200
+    unit: "Sekunden, die ein beendetes Ereignis in der Lesesicht bleibt (3 Tage fürs Logbuch; mindestens 0)"
+    added: 2026-11-22
+    revised: ""
+  - name: ereignis_takt_s
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 86400
+    unit: "Sekunden mittlerer Abstand der Ereignis-Planungen (21600 bis 259200); umbenannt aus takt_s wegen Namensgleichheit mit Liniennetz und Takt"
+    added: 2026-11-22
+    revised: ""
+  - name: streu_pm
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 500
+    unit: "Promille halbe Breite der Gleichverteilung um ereignis_takt_s (0 bis 900)"
+    added: 2026-11-22
+    revised: ""
+  - name: f_schritt
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 50
+    unit: "Stufe des Nachfrage-Faktors je Anlass, Startwert (1 bis 500, teilt die Spanne ohne Rest)"
+    added: 2026-11-22
+    revised: ""
+  - name: d_schritt
+    status: active
+    source: design/gdd/ereignisse.md
+    referenced_by:
+      - design/gdd/ereignisse.md
+    value: 21600
+    unit: "Sekunden Stufe der Ereignisdauer je Anlass, Startwert (3600 bis 86400, teilt die Spanne ohne Rest)"
+    added: 2026-11-22
+    revised: ""
+  - name: schliessen_halten_ms
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+      - design/gdd/einstieg.md
+    value: 400
+    unit: "ms Halten der Prognose vor dem Schließen des Nachweises (250 bis 600)"
+    added: 2026-11-22
+    revised: ""
+  - name: schliessen_max_ms
+    status: active
+    source: design/gdd/nachweis.md
+    referenced_by:
+      - design/gdd/nachweis.md
+      - design/gdd/einstieg.md
+    value: [1000, 1600]
+    unit: "ms Obergrenze des Schließens ab Schritt 2 für ein beziehungsweise zwei Fenster; ab dem dritten Fenster nur Schlussbild"
+    added: 2026-11-22
+    revised: ""
   - name: abschluesse_max
     status: active
     source: design/gdd/prognose.md
@@ -1388,6 +1498,7 @@ constants:
     source: design/gdd/reederei-identitaet.md
     referenced_by:
       - design/gdd/reederei-identitaet.md
+      - design/gdd/investitionen-und-netzstile.md
     value: 1
     unit: "Hafen (Hamburg), Heimathafen des Spielers im MVP; Regeldaten Klasse A, bei der Gründung in den Abschnitt identitaet kopiert; Investitionen und Netzstile Regel 15 liest ihn"
     added: 2026-11-18
@@ -1470,6 +1581,6 @@ constants:
     referenced_by:
       - design/gdd/einstieg.md
     value: 2000
-    unit: ms Wartezeit nach Nachweis → Gesehen, bevor Einstieg einen Teil beginnt; abgeleitet aus Nachweis (Halten 400 ms + Obergrenze 1 600 ms ab Schritt 2), bei reduzierter Bewegung 0
+    unit: ms Wartezeit nach Nachweis → Gesehen, bevor Einstieg einen Teil beginnt; abgeleitet aus Nachweis (schliessen_halten_ms 400 + schliessen_max_ms 1 600 für zwei Fenster; ab dem dritten Fenster nur Schlussbild), bei reduzierter Bewegung 0
     added: 2026-11-20
     revised: ""

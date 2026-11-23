@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W9, X1, A7, I1, I2, D2); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -43,7 +43,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 | Am Kai | `wenig_arbeit` | kleinere Lösch-Menge (Summe der Posten mit Ausstiegshafen hier), dann `anfrage_t`, dann `quelle`; die Lademenge ist vorher unbekannt und zählt nicht |
 | Beim Laden | `aelteste` (Standard) | früheste `warten_seit`, dann kleinere Kennung (bisherige Regel 9 von Fracht und Nachfrage) |
 | Beim Laden | `direkt` | zuerst Ladung, deren Ausstiegshafen ihr Ziel ist, dann Umsteige-Ladung; innerhalb `warten_seit`, Kennung |
-| Beim Laden | `wertvoll` (vorläufig) | größerer `wert_ersatz` zuerst, dann `warten_seit`, Kennung; `wert_ersatz` ist die Distanz Herkunft–Ziel aus den Weltdaten, bis Wirtschaft und Abrechnung einen Wert festlegt (Entscheidung des Nutzers). Dessen Entwurf rechnet den Erlös als Grundbetrag plus Betrag je sm Direktdistanz; die Ordnung wäre dieselbe |
+| Beim Laden | `wertvoll` | größerer `wert_ersatz` zuerst, dann `warten_seit`, Kennung; `wert_ersatz` ist `erloes_je_teu(herkunft, ziel)` aus Wirtschaft und Abrechnung (Entscheidung des Nutzers vom 2026-11-13, umgestellt nach deren Freigabe am 2026-11-22, Cross-Review W9) |
 | Bei Stau | `voll_laden` (Standard) | keine Wirkung |
 | Bei Stau | `kurz_laden` | Wartet zu Beginn der Liegezeit eines Schiffs mindestens ein Schiff desselben Besitzers in der Warteschlange dieses Hafens, lädt es höchstens `kurz_teu` (Formulas). Löschen bleibt unverändert |
 
@@ -105,14 +105,14 @@ Je (Besitzer, Hafen), gelesen, nicht gespeichert:
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | Kommandoprüfung, Besitzer, Zustandsschlüssel, Fork | | Approved |
-| Weltdaten | `start_kais`, Häfen, Distanzen für `wert_ersatz` | | Approved |
+| Weltdaten | `start_kais`, Häfen | | Approved |
 | Liniennetz und Takt | liest `takt_h` je Linie | Zahl wartender Schiffe je Linie für die Lage-Leser | Liniennetz (Lesesicht) |
 | Schiffe und Reisen | ruft `kai_anfragen`, `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`, liest Posten, Linie und `quelle` der Schiffe | `am_kai` oder `warten` | Engpass (Kai) |
 | Fracht und Nachfrage | ruft `lade_regeln(besitzer, hafen)`, wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen | Lade-Regeln | Engpass (Regeln), Fracht (Anwendung, Wegplan) |
 | Investitionen und Netzstile | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Ablehnungsgrund | Engpass |
 | Brennpunkte und Maßnahmen | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen` | Ablehnungsgrund | Engpass |
 | KI-Reederei | dieselben Kommandos, Lesesicht | Ablehnungsgrund | Kern, Engpass |
-| Wirtschaft und Abrechnung | ersetzt später `wert_ersatz` | | offen |
+| Wirtschaft und Abrechnung | liefert `erloes_je_teu` für `wert_ersatz` | | Approved |
 | Prognose | rechnet im Fork | | Kern |
 | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht, Engpass-Marke | | Engpass |
 
@@ -192,7 +192,7 @@ Die Formel `kurz_teu` ist definiert als:
 | geladen_teu | int (TEU) | 0 bis `frei` | calculated | Lademenge ohne Grundsatz |
 
 **Output Range:** Küstenfrachter 1200 bis 2280 s statt höchstens 2640 s, Hochseefrachter 1200 bis 3360 s statt höchstens 4800 s. Ab `kurz_teu ≥ kapazitaet_min` wirkt der Grundsatz auf die kleinste Klasse nicht mehr; die Ladeprüfung warnt.
-**Example:** Ein Hochseefrachter löscht 300 und würde 300 laden; kurz geladen 1200 + 6 · 360 = 3360 s. Ein Kai schafft dann 25,7 statt 18 Anläufe je Tag (+43 %), beim Küstenfrachter etwa +14 %.
+**Example:** Ein Hochseefrachter löscht 300 und würde 300 laden; kurz geladen 1200 + 6 · 360 = 3360 s. Ein Kai schafft dann 25,7 statt 18 Anläufe je Tag (+43 %), beim Küstenfrachter etwa +16 % (15,8 %).
 
 60 TEU sind ein halber Küstenfrachter und gleich `menge_max` aus Fracht und Nachfrage; ein Schiff fährt nie fast leer. Ladungen sind teilbar (Fracht Regel 9), darum braucht `kurz_teu` keine Mindestgröße. Liegen gebliebene Ladung erhöht `wartend_b` und kann die Umsteige-Bremse auslösen; diese Rückkopplung dämpft und ist gewollt (Säule 4).
 
@@ -230,18 +230,18 @@ Die Formel `engpass_max` ist definiert als:
 
 Die Formel `wert_ersatz` ist definiert als:
 
-`wert_ersatz = distanz(herkunft, ziel)`
+`wert_ersatz = erloes_je_teu(herkunft, ziel)` (Wirtschaft und Abrechnung Regel 6, reine Funktion)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 | ---- | ---- | ---- | ---- | ---- |
-| distanz | int (sm) | 30 bis 1000 | data file (Weltdaten) | Direktdistanz Herkunft–Ziel, unabhängig vom Weg |
-| wert_ersatz | int (sm) | 30 bis 1000 | calculated | Ordnungswert bei `wertvoll` (vorläufig, Regel 7) |
+| erloes_je_teu | int (Geld, roh) | MVP 3 500 bis 52 000 | Wirtschaft und Abrechnung | Erlös je TEU für Herkunft–Ziel, unabhängig vom Weg |
+| wert_ersatz | int (Geld, roh) | wie `erloes_je_teu` | calculated | Ordnungswert bei `wertvoll` (Regel 7) |
 
 **Output Range:** 30 bis 1000; Herkunft und Ziel sind nie gleich (Fracht und Nachfrage).
 **Example:** In Rotterdam warten Ladungen nach Hamburg (65 sm) und Dakar (185 sm); bei `wertvoll` geht Dakar zuerst.
 
-Legt Wirtschaft und Abrechnung den Erlös als Grundbetrag plus Betrag je sm fest, ist die Ordnung dieselbe. Wird der Erlös nicht linear, muss `wert_ersatz` nachgezogen werden.
+Bei gleichem Erlös (etwa `erloes_je_sm` = 0) entscheiden `warten_seit` und Kennung; `wertvoll` wirkt dann wie `aelteste`.
 
 ### kai_last_pm und kais_noetig (nur Lesesicht)
 
@@ -307,6 +307,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 - **If mehr als `engpass_max` Engpässe bestehen**: Die Lesesicht nennt die drei schwersten und die Gesamtzahl.
 - **If die Lesesicht im Zeitraffer gelesen wird**: Sie liefert den Stand zur gelesenen Zeit; ob Marken erscheinen, entscheidet die Darstellung (Art Bible: keine Engpass-Marken im Lauf).
 - **If ein Spielstand geladen wird**: `belegt`, Warteschlangen und `stau_seit` kommen aus dem Schlüssel `engpass`; nichts wird neu berechnet. Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft und fällt unter die Prüfsummen-Regeln des Kerns.
+- **If `wertvoll` immer mindestens so gut ist wie `aelteste`** (nichts verfällt, liegengelassene billige Fracht kostet nichts): Das ist für den MVP hingenommen; das Fach Beim Laden wird im Playtest beobachtet (Entscheidung des Nutzers, 2026-11-22, Cross-Review D2).
 
 ## Dependencies
 
@@ -315,7 +316,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
 | Simulationskern | hart | Kommandos und Ablehnung (Regeln 11 bis 14), Besitzer (Regel 16), Zustandsschlüssel (Regel 26), Fork (Regel 25), Fehlerzähler (Regel 7); keine Ereignisarten, keine Zufallsindizes | In Review; Abweichung „Kai ohne `quelle`“ zu bestätigen (Nachzug) |
-| Weltdaten | hart | `start_kais` je Hafen, Häfen, Distanzen (`wert_ersatz`), `kapazitaet` (Ladeprüfungen) | Approved |
+| Weltdaten | hart | `start_kais` je Hafen, Häfen, Distanzen, `kapazitaet` (Ladeprüfungen) | Approved |
 | Liniennetz und Takt | hart | `takt_h` je Linie (Lesesicht) für `dichter_takt`, `takt_stufen_s` und `linien_max` als Bezugswerte; dieses System liefert die Zahl wartender Schiffe je Linie | Approved; Nachzug: dessen Abhängigkeitszeile nennt noch „Lage, `frei_ab`“ |
 | Fracht und Nachfrage | hart | ruft `lade_regeln(besitzer, hafen)` und wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen; `deckel_teu` als Bezug | Approved; Nachzug: Regel 9 und Abhängigkeitszeile (weich wird hart) |
 | Schiffe und Reisen | hart | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`; liest Posten, Linie und `quelle` je Schiff; `grund_s`, `je_teu_s`, `halt_s` als Bezug | Approved; Nachzug: `kai_zugewiesen`, Antwortwerte, Lade-Reihenfolge läuft über Fracht |
@@ -324,7 +325,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` bleibt die Distanz, bis Wirtschaft freigegeben ist (Entscheidung des Nutzers, 2026-11-13). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | Approved |
+| Wirtschaft und Abrechnung | weich | bietet `erloes_je_teu(herkunft, ziel)` an; `wert_ersatz` ist `erloes_je_teu` (Entscheidung des Nutzers, 2026-11-13; umgestellt 2026-11-22, Cross-Review W9). Ein Engpass verursacht keine Kosten, nur entgangene Erlöse (Entscheidung des Nutzers, Säule 4) | Approved |
 | Investitionen und Netzstile | hart (für Kais) | ruft `kais_setzen` als Teil von `kai_kaufen`, besitzt `kais_max` | Approved |
 | Brennpunkte und Maßnahmen | hart | liest Engpassliste und Lesesicht, gibt `grundsatz_setzen`, ruft dessen Prüfung über `kommando_pruefen` ohne Wirkung | `design/gdd/brennpunkte-und-massnahmen.md` |
 | KI-Reederei | hart | dieselben Kommandos und Lesesicht | Approved (`design/gdd/ki-reederei.md`) |
@@ -332,6 +333,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 | Nachweis | weich | Zuordnung von Grundsatz-Wechseln offen (Open Questions) | Approved (Stand 2026-11-22) |
 | Karte und Netzdarstellung | hart | Lesesicht, Engpass-Marke | Approved |
 | Entscheidungs-Oberfläche | hart | Lesesicht, Grundsätze-Blatt | Approved |
+| Spielstand | hart für dieses System | Abschnitt `engpass` sichern und laden, Version 1, Migrationen (Spielstand Regeln 6 und 12) | Approved |
 
 **Systemindex:** Zeile 6 nennt alle fünf vorgelagerten Systeme. In Phase 5 kommen Engpass und Grundsätze bei Investitionen und Netzstile (12), KI-Reederei (13) und Entscheidungs-Oberfläche (17) als Abhängigkeit hinzu; Brennpunkte (9) und Karte (15) nennen es schon.
 
@@ -471,7 +473,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 | Regeln 7, 8, 15 | `design/gdd/liniennetz-und-takt.md` Lesesicht, Regel 12, Open Question „unterbesetzt gegen Stau“ | `takt_h`, Reede belegt keinen Kai, wartende Schiffe je Linie | vorhanden; **Nachzug**: Abhängigkeitszeile von „Lage, `frei_ab`“ auf „`takt_h`; liefert wartende Schiffe je Linie“, Open Question beantwortet |
 | Regeln 10 bis 12, Formulas | `design/gdd/fracht-und-nachfrage.md` Regeln 4, 5, 7 bis 9, 14; Visual/Audio „Am Deckel“; Open Questions | Bremse, Lade-Reihenfolge, Höchstmenge, Deckel, Wegplan, Marke über dem Deckel, Umsteigehafen ohne Grenze | vorhanden; **Nachzug**: Regel 9 ruft `lade_regeln` und wendet Filter, Ordnung und Höchstmenge an; Abhängigkeit wird hart; Visual-Zeile verweist auf dieses GDD; zwei Open Questions beantwortet |
 | Regeln 2 bis 5, 8, Formulas | `design/gdd/schiffe-und-reisen.md` Regeln 5, 6, 9 bis 11, 16, 19; Phasen 20/30/40; `grund_s`, `je_teu_s`, `halt_s` | Kai-Aufrufe, Warteschlange, Liegezeit | vorhanden; **Nachzug**: Rückruf `kai_zugewiesen`, Antwort `am_kai`/`warten`, Lade-Reihenfolge läuft über Fracht; `EG-Double` und ACs „vorläufig: Engpass“ gegen dieses GDD prüfen |
-| Regel 7 `wertvoll`, Dependencies | `design/gdd/wirtschaft-und-abrechnung.md` Regel 6, Edge Case Kosten | `erloes_je_teu` als späterer Ersatz für `wert_ersatz`; Engpass ohne Kosten | In Design; Antwort am 2026-11-13 an die Wirtschaft-Session gemeldet |
+| Regel 7 `wertvoll`, Dependencies | `design/gdd/wirtschaft-und-abrechnung.md` Regel 6, Edge Case Kosten | `erloes_je_teu` als Ordnungswert in `wert_ersatz`; Engpass ohne Kosten | Approved; umgestellt 2026-11-22 (Cross-Review W9) |
 | Overview, Regeln 10 bis 13 | `design/gdd/game-concept.md` Säulen 1 und 4, Kernmechanik 4 | Rückfallregeln, stabiles Niveau, zwei bis drei Grundsätze | vorhanden |
 | Visual/Audio, UI | `design/art/art-bible.md` Abschnitte 1 bis 4 | Zinnober-Rhombus, höchstens 3 Marken, Platzwahl, Farbfehlsicht | vorhanden; zwei Ergänzungen (Rückfall der Platzwahl, Satz beim Öffnen) |
 | Kommando `kais_setzen`, `kais_max` | Investitionen und Netzstile | Kaikauf, Kosten, Besitz von `kais_max` | vorhanden (Approved): `kai_kaufen` mit festem `kai_preis`, kein Rückbau |
@@ -517,7 +519,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 - **AC-4** (Logic) **GIVEN** `kurz_teu` 60, **WHEN** `liegezeit_kurz_s` für (geloescht, geladen) rechnet, **THEN** ergibt (300, 300) 3360, (120, 120) 2280, (100, 40) 2040, (0, 0) 1200. `kurz_teu` 120 bei `kapazitaet_min` 120 erzeugt die Warnung.
 - **AC-5** (Logic; die Prüfung gehört Investitionen und Netzstile, dort AC-4) **GIVEN** `kais_max` 4, **WHEN** `start_kais` 4 beziehungsweise 5 an Hafen 3 geladen wird, **THEN** wird 4 angenommen und 5 abgelehnt.
 - **AC-6** (Logic) **GIVEN** Kai-Staus von Besitzer 1 seit 38880, 32400, 32400, 25920, 21600 s an den Häfen 4, 3, 2, 6, 1 (Schweren 1800, 1500, 1500, 1200, 1000) und F1 seit 50000 s wartend an Hafen 5, **WHEN** die Engpassliste von Besitzer 1 gelesen wird, **THEN** nennt sie die Häfen 4, 2, 3 in dieser Folge und die Gesamtzahl 5; Hafen 5 fehlt.
-- **AC-7** (Logic, vorläufig: Wirtschaft und Abrechnung) **GIVEN** an Hafen 2 Welt-Ladung 2→3 und 2→4 und Ladung von b 1→3, **WHEN** `wert_ersatz` gelesen wird, **THEN** ist er 200, 120 und 300; es zählt die Herkunft, nicht der aktuelle Hafen.
+- **AC-7** (Logic) **GIVEN** an Hafen 2 Welt-Ladung 2→3 und 2→4 und Ladung von b 1→3, **WHEN** `wert_ersatz` gelesen wird, **THEN** ist er 12 000, 8 000 und 17 000 (`erloes_grund` 2 000, `erloes_je_sm` 50; Distanzen 200, 120 und 300 sm); es zählt die Herkunft, nicht der aktuelle Hafen.
 - **AC-8** (Logic) **GIVEN** die Tabelle, **WHEN** `kai_last_pm` und `kais_noetig` rechnen, **THEN** gilt die Ergebnisspalte, P bleibt unverändert.
 
 | anlaeufe_tag | halt_s | kais | kai_last_pm | kais_noetig | Prüfpunkt |
@@ -542,7 +544,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 
 - **AC-16** (Logic) **GIVEN** Hafen 2 mit 1 Kai, wartend S1 (`anfrage_t` T, `takt_h` 24, Lösch-Menge 120), S2 (T + 100, 6, 0), S3 (T + 50, 6, 40), **WHEN** in T + 1000, T + 2000, T + 3000 freigegeben wird, **THEN** ist die Folge bei `zuerst_da` S1, S3, S2, bei `dichter_takt` S3, S2, S1, bei `wenig_arbeit` S2, S3, S1. Bei gleicher `anfrage_t` geht die kleinere `quelle` vor. Neue Reedereien haben `zuerst_da`, `aelteste`, `voll_laden`.
 - **AC-17** (Logic, Alterssicherung) **GIVEN** `dichter_takt`, wartend S1 (`anfrage_t` T, `takt_h` 24) und S2 (T + 3600, 6), **WHEN** in T + 21599 freigegeben wird, **THEN** geht S2 an den Kai; **WHEN** in T + 21600, **THEN** S1, und die Lesesicht davor markiert nur S1. **GIVEN** S1 und S3 (`takt_h` 6) beide mit `anfrage_t` T, **WHEN** in T + 21600 freigegeben wird, **THEN** geht S1 vor.
-- **AC-18** (Integration) **GIVEN** ein leeres Y-Schiff (K) an Hafen 2 Richtung 3 und dort P1 Welt 2→3 (60 TEU, `warten_seit` T + 100), P2 von b 1→3 (60, T + 200), P3 Welt 2→4 (60, T), **WHEN** geladen wird, **THEN** lädt es bei `aelteste` P3, P1, bei `direkt` P1, P2, bei `wertvoll` (vorläufig: Wirtschaft) P2, P1.
+- **AC-18** (Integration) **GIVEN** ein leeres Y-Schiff (K) an Hafen 2 Richtung 3 und dort P1 Welt 2→3 (60 TEU, `warten_seit` T + 100), P2 von b 1→3 (60, T + 200), P3 Welt 2→4 (60, T), **WHEN** geladen wird, **THEN** lädt es bei `aelteste` P3, P1, bei `direkt` P1, P2, bei `wertvoll` P2, P1.
 - **AC-19** (Logic) **GIVEN** S1 am Kai, wartend S2 (T, Lösch-Menge 120), S3 (T + 10, 80), S4 (T + 20, 0), **WHEN** in t `liegezeit_ende` von S1 und `grundsatz_setzen(am_kai, wenig_arbeit)` zusammenfallen, **THEN** geht in t S2 an den Kai, bei der nächsten Freigabe S4; Liegezeit und Posten von S1 bleiben unverändert.
 - **AC-20** (Integration) **GIVEN** `kurz_laden`, ein Y-Schiff (K) mit 100 TEU für Hafen 2 und 200 TEU ladbarer Fracht, **WHEN** es den Kai bekommt, während S9 wartet, **THEN** liefert `lade_regeln(1, 2)` 60, es lädt 60 TEU und liegt 2160 s. Ohne Wartenden lädt es 120 TEU (2520 s), bei nur 40 TEU Fracht 40 (2040 s); bei `voll_laden` liefert `lade_regeln` `KEINE`. Bei `kais_setzen` um 2 sieht das erste zugewiesene Schiff den zweiten Wartenden noch.
 
@@ -609,7 +611,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 | ---- | ---- | ---- |
 | Ein Grundsatz-Wechsel plant kein Ereignis und gibt keine Tags weiter. Wie ordnet der Nachweis die Wirkung zu (Säule 3)? | Brennpunkte und Maßnahmen, Nachweis | Beantwortet von Brennpunkte und Maßnahmen: über den Kontrollverlauf ohne genau dieses Kommando (Kern Regeln 17 bis 19); Tags sind nicht nötig |
 | Ist ein Grundsatz-Wechsel eine Maßnahme mit Eingriffs-ID und Prognose, oder eine Einstellung außerhalb der Brennpunkte? | Brennpunkte und Maßnahmen | Beantwortet: Jeder `grundsatz_setzen` des Spielers ist eine Maßnahme mit eigener ID, auch im Grundsätze-Blatt (Brennpunkte und Maßnahmen Regel 1) |
-| `wert_ersatz` auf `erloes_je_teu` umstellen, sobald Wirtschaft und Abrechnung freigegeben ist | Engpass und Grundsätze, Wirtschaft und Abrechnung | Nach Freigabe Wirtschaft |
+| ~~`wert_ersatz` auf `erloes_je_teu` umstellen, sobald Wirtschaft und Abrechnung freigegeben ist~~ | Engpass und Grundsätze, Wirtschaft und Abrechnung | Erledigt 2026-11-22 (Formel `wert_ersatz`, Cross-Review W9) |
 | Welche Grundsätze wählt die KI-Reederei, und wechselt sie? | KI-Reederei | Beantwortet: Start mit dem Standard; Bei Stau auf `kurz_laden` bei einem Kai-Engpass, den ein Kaikauf nicht löst; Beim Laden auf `direkt` bei einem Umstieg-Engpass; Rückkehr zum Standard nach `ki_ruhe_s`; Am Kai bleibt fest (KI-Reederei Regel 7) |
 | Kaikauf: Preis, Erlaubnis, Besitz von `kais_max`; ist ein Rückbau möglich? | Investitionen und Netzstile | Beantwortet: fester Preis `kai_preis` je Kai, Besitz von `kais_max` bei Investitionen und Netzstile, kein Rückbau (Investitionen und Netzstile Regel 13) |
 | `umstieg_grenze_teu` 600 an Knoten mit vielen Weiterlinien zu früh? Zeitraffer prüfen, eventuell 1200 | Spieltest | Prüfpunkt A |

@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
+> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W11, W12, A7, A8, A10, I1); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -142,7 +142,7 @@ The lage formula is defined as:
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | schiffe_zugeteilt | int | 0 bis Flotte | calculated | Eingabe an `lage` aus der Lesesicht von Schiffe und Reisen, vorläufig; Liniennetz hält sie nicht im Zustand |
-| lage_schwelle_pm | int | 200 bis 400, Start 250; mindestens 1000/N | data file | Klasse A |
+| lage_schwelle_pm | int | max(200, ⌈1000/N⌉) bis 400, Start 250 | data file | Klasse A |
 | t_jetzt | int | 0 bis 2^33−1 | calculated | Spielzeit beim Lesen |
 
 **Output Range:** Fünf Werte. Keine Division, das größte Produkt ist `summe · 1000` mit höchstens rund 5,2 · 10^13, 64 Bit reichen. Eine einzelne ausgefallene Abfahrt (1,17 × Soll) bleibt `im_takt`. `unterbesetzt` sagt, dass der Takt nicht mehr helfen kann, nur mehr Schiffe; `wird_gemessen` sagt, dass das Fenster noch kein Urteil erlaubt (Entscheidungen des Nutzers). Die zweite Bedingung erkennt Stillstand (Entscheidung des Nutzers); ohne sie bliebe eine Linie mit festsitzenden Schiffen `im_takt`, weil keine Reservierung mehr kommt. Die mittlere Bedingung ist das Frühurteil (Entscheidung des Nutzers, 2026-11-09): Liegen alle bisher gemessenen Abstände einer Richtung über der Schwelle, gilt die Linie schon vor dem vollen Fenster als zu langsam. Ohne sie fiele die Lage bei wenigen Schiffen nach jeder Abfahrt auf `wird_gemessen` zurück. Ein normaler Abstand im Fenster hebt das Frühurteil auf. `lage_grund` ist bei `hinkt` und `unterbesetzt` `abstaende`, wenn die Fenster- oder die Frühurteil-Bedingung einer Richtung gilt, sonst `stillstand`; bei allen anderen Lagen ist er `KEINE`.
@@ -275,8 +275,11 @@ Die lesenden GDDs liegen inzwischen vor (Stand 2026-11-22); jedes nennt Linienne
 | Karte und Netzdarstellung | hart | Lesesicht | vorhanden |
 | Fracht und Nachfrage | hart | Lesesicht (Linien je Besitzer mit Hafenfolge), Signale `linie_angelegt` und `linie_aufgeloest`; das Routing beim Umladen gehört Fracht und Nachfrage | vorhanden |
 | Entscheidungs-Oberfläche | weich | Lesesicht | vorhanden |
+| Nachweis | weich | Umlauf je Linie zum Fensterende (Nachweis, Edge Cases); sonst nur über den Kern | Approved |
+| Spielstand | hart für dieses System | Abschnitt `liniennetz` sichern und laden, Version 1, Migrationen (Spielstand Regeln 6 und 12) | Approved |
+| Einstieg | weich | Startlinie als gezeigtes Element (über die Karte) | Approved |
 
-Nachweis, Prognose und Spielstand nutzen das System nur über den Kern: Eingriffs-IDs in der Tag-Liste, Fork, Schlüssel `liniennetz`. Sie haben keine eigene Schnittstelle.
+Prognose nutzt das System nur über den Kern (Fork); Nachweis liest außerdem den Umlauf, Spielstand sichert den Schlüssel `liniennetz` (Tabelle oben).
 
 **Taktwechsel, einseitig.** Liniennetz hält keinen Schiffszustand; nur die Zahl `schiffe_zugeteilt` kommt als Eingabe für `lage` herein. Bei `takt_setzen` meldet es im selben Kommando `takt_geaendert(linie)`. Schiffe und Reisen ruft je Richtung `abfahrten_neu(linie, richtung, n)` mit der Zahl wartender Schiffe auf und erhält `n` neue Zeiten in Reservierungsreihenfolge und die Tag-Liste der Linie. Danach erhöht Schiffe und Reisen die Planungsnummer. Die Meldung ist ein direkter Aufruf, keine eigene Ereignisart.
 
@@ -469,7 +472,7 @@ Alle hier genannten GDDs liegen vor (Stand 2026-11-22). Ein Status „offen“ h
 - **AC-34** (Integration) **GIVEN** eine aktive Linie, Stufe 3, Eingriffs-ID 9, **WHEN** `takt_setzen` auf Stufe 1 angenommen ist, **THEN** ist die Stufe 1, die Tag-Liste enthält 9, `takt_geaendert` kam genau einmal im selben Kommando, und es wurde kein Ereignis geplant.
 - **AC-35** (Integration) **GIVEN** eine aktive Linie, **WHEN** `linie_aufloesen` angenommen ist, **THEN** ist der Status Aufgelöst, die Linie bleibt im Zustand, `lage` ist `KEINE`, `linie_aufgeloest` kam genau einmal.
 - **AC-36** (Logic) **GIVEN** eine aufgelöste Linie, **WHEN** dieselbe Hafenfolge neu angelegt wird, **THEN** wird das Kommando angenommen, mit neuer `quelle`.
-- **AC-37** (Logic) **GIVEN** für jede Zeile genau einen Fehler und sonst gültige Eingaben, **WHEN** das Kommando eintrifft, **THEN** lautet der Grund wie in der Tabelle, und Log-Länge, Zähler, P und E bleiben unverändert. Bei mehreren Fehlern gilt der Grund, der in der Kommandotabelle zuerst steht.
+- **AC-37** (Logic) **GIVEN** für jede Zeile genau einen Fehler und sonst gültige Eingaben, **WHEN** das Kommando eintrifft (Zeilen `linie_anlegen`: als Teilprüfung von `linie_kaufen` mit ausreichender Kasse, Investitionen und Netzstile AC-6), **THEN** lautet der Grund wie in der Tabelle, und Log-Länge, Zähler, P und E bleiben unverändert. Bei mehreren Fehlern gilt der Grund, der in der Kommandotabelle zuerst steht.
 
 | Kommando | Ausgangslage und Eingabe | Grund |
 | ---- | ---- | ---- |
@@ -548,7 +551,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 
 **Config**
 
-- **AC-78** (Config) **GIVEN** die ausgelieferten Regeldaten, **WHEN** der Smoke-Check läuft, **THEN** teilt jede Stufe 86400 ohne Rest, N liegt in 4 bis 8, `lage_schwelle_pm` in 200 bis 400 und mindestens bei 1000/N, `haefen_je_linie_max` in 2 bis 5, `linien_max` in 6 bis 20. Ein Verstoß bricht den Bau ab.
+- **AC-78** (Config) **GIVEN** die ausgelieferten Regeldaten, **WHEN** der Smoke-Check läuft, **THEN** teilt jede Stufe 86400 ohne Rest, N liegt in 4 bis 8, `lage_schwelle_pm` in max(200, ⌈1000/N⌉) bis 400, `haefen_je_linie_max` in 2 bis 5, `linien_max` in 6 bis 20. Ein Verstoß bricht den Bau ab.
 
 **Nachträge aus dem Design-Review vom 2026-11-09**
 
@@ -580,6 +583,6 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 | Startlinie in Bereich 1: wer legt sie an? | Einstieg, Investitionen und Netzstile | Beantwortet: Investitionen und Netzstile legt sie im Startzustand an, Heimathafen zum nächsten Hafen der Region, Stufe `start_takt_stufe` (Regel 15); die Anzeige legt Einstieg fest |
 | Art-Bible-Nachtrag für einmalige Übergänge und Ring plus Ziffer | `art-director` | Vor `/asset-spec` |
 | Bestätigungs- und Ablehnungsklang: ja oder nein | `audio-director` | Vor `/asset-spec` |
-| Bestätigt der Kern den Vertrag, und schließt er seine offene Zeile? Kern ist In Review | Simulationskern | Beim Re-Review des Kerns |
+| ~~Bestätigt der Kern den Vertrag, und schließt er seine offene Zeile?~~ | Simulationskern | Erledigt: Kern Approved, Vertrag bestätigt |
 | Budget je `abfahrt_reservieren`: Aufteilung der 38 µs je System fehlt | `technical-director` | Vor `/create-architecture` |
 | Machbarkeit gegen Godot 4.7.2 nicht geprüft, `docs/engine-reference/godot/modules/scripting.md` fehlt | `godot-specialist` | Vor `/create-architecture` |
