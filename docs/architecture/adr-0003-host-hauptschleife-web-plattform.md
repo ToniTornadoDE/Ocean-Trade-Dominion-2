@@ -1,0 +1,324 @@
+# ADR-0003: Host, Hauptschleife und Web-Plattform
+
+## Status
+
+Proposed
+
+> **Who may move this to `Accepted`: the user, or `technical-director` on the
+> user's explicit confirmation. No other agent, and no skill on its own.**
+>
+> Bedingung laut `architecture.md` („Required ADRs“): Diese ADR bleibt Proposed, bis die Dauerlast an Prüfpunkt A gemessen ist (`production/estimates/pruefpunkt-a-messliste.md`, Zeile „Dauerlast“). Die mit „zu prüfen“ markierten Punkte dieser ADR müssen bis dahin ebenfalls geklärt sein.
+
+## Date
+
+2026-11-23
+
+## Last Verified
+
+2026-11-23
+
+## Decision Makers
+
+godot-specialist (Agent, Entwurf); Nutzer entscheidet über Accepted
+
+## Summary
+
+Der Web-Build von „Linienwerk mit Hausflagge“ läuft in einem einzigen Thread, und Rechnen, Zeichnen, Sichern und Eingabe teilen sich den Hauptthread. Diese ADR legt fest, dass ein einziger Host-Knoten die Hauptschleife besitzt, den knotenfreien Kern aus `_process` mit einem gemessenen Scheibenbudget treibt, Uhr, Sichtbarkeit, Drosselung und Akku erkennt und den Leerlauf über Render-on-Demand regelt, ohne die Rechenarbeit auszuhungern.
+
+## Engine Compatibility
+
+| Field | Value |
+|-------|-------|
+| **Engine** | Godot 4.7.2 (`.godot-sdk/`, Web-Exportvorlagen) |
+| **Domain** | Core (Hauptschleife, Zeit, Plattform/Web) |
+| **Layer** | Foundation |
+| **Knowledge Risk** | HIGH — Web-Export und das Verhalten von `low_processor_mode` im Browser liegen nach dem Wissensstand des Modells (etwa 4.3) bzw. sind nur durch Spikes belegt |
+| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `breaking-changes.md`, `deprecated-apis.md`, `current-best-practices.md`, `modules/web-export.md`; `prototypes/netz-web-spike-2026-11-08/SPIKE-NOTE.md` und `main.gd`; `prototypes/simulationskern-spike2-2026-11-09/SPIKE-NOTE.md`; Spike-3-Befunde über `tr-baseline-vorlaeufig.md` und `web-export.md`; `docs/architecture/architecture.md`; `docs/architecture/adr-0001-simulationskern.md` |
+| **Post-Cutoff APIs Used** | Keine neue API aus 4.5 bis 4.7 ist tragend. Tragend sind ältere APIs mit Web-Verhalten, das nach dem Cutoff liegt oder nur gemessen ist: der Single-Thread-Export (`variant/thread_support=false`, ab 4.3), `JavaScriptBridge.create_callback` (Referenz muss gehalten werden, Spike 3) und `application/run/low_processor_mode` im Web (Spike 1). `@abstract` (4.5) wird für `UhrPort` und `ScheibenPort` genutzt, wie in ADR-0001 festgelegt. |
+| **Verification Required** | (1) Läuft `_process` im Web-Export mit `low_processor_mode=true` im vollen `requestAnimationFrame`-Takt, auch wenn nichts gezeichnet wird? **Zu prüfen.** (2) Drosselt `Engine.max_fps` die Hauptschleife im Web? **Zu prüfen.** (3) Läuft ein `visibilitychange`-Callback aus `JavaScriptBridge` synchron, bevor Safari den Tab einfriert? **Zu prüfen.** (4) Drosselt der Stromsparmodus von iOS `requestAnimationFrame` auf 30 Hz? **Zu prüfen.** (5) Dauerlast laut Messliste. |
+
+> **Geprüft am 2026-11-23 im installierten Godot 4.7.2 (headless):** `OS.low_processor_usage_mode` (true bei gesetzter Projekteinstellung), `OS.low_processor_usage_mode_sleep_usec` (Standard 6900), `Engine.max_fps` (Standard 0), `Node.process_priority`, `Time.get_unix_time_from_system()`, `Time.get_ticks_usec()` und `JavaScriptBridge` existieren. Das Verhalten im Browser ist damit nicht geprüft.
+
+## ADR Dependencies
+
+| Field | Value |
+|-------|-------|
+| **Depends On** | ADR-0001 (Simulationskern: definiert `UhrPort`, `ScheibenPort`, die Rangfolge der Rechenarbeit und das Signal `gedrosselt`); ADR-0002 (Spielstand: `SpeicherPort`, den der Host verdrahtet und beim Verstecken anstößt); ADR-0004 (Klasse-B-Datei, in der die neuen Host-Werte stehen) |
+| **Enables** | ADR-0007 (Render-on-Demand und Bildkosten der Darstellung); ADR-0006 (Zurückstellen der Kontrollverläufe bei Drosselung); ADR-0008 (Host-seitige Messung: Wanduhr, Zeitzone, Build-Kennung); spätere ADRs „Web-Plattform-Bündel“ und „Offline-Start, Service Worker und PWA-Manifest“ |
+| **Blocks** | Epic „Host und Hauptschleife“ sowie jede Story, die im Web-Build rechnet, zeichnet oder sichert |
+| **Ordering Note** | Der Bau bis Prüfpunkt A stützt sich auf diesen Entwurf (Entscheidung des Nutzers vom 2026-11-23 zur Kern-ADR, sinngemäß übertragen). Accepted erst nach der Dauerlast-Messung. ADR-0001 wird parallel geschrieben; bei Abweichungen gilt ADR-0001 für die Rangfolge und diese ADR für Takt, Uhr und Erkennung. |
+
+## Context
+
+### Problem Statement
+
+Der Web-Export läuft ohne Threads. Nachholen, Prognose, Kontrollverläufe, Zeichnen, Eingabe und das Sichern in IndexedDB teilen sich deshalb einen Hauptthread. Gleichzeitig will die Karte im Leerlauf kaum zeichnen, um Akku zu sparen (Render-on-Demand), während der Kern sein Scheibenbudget „je Bild“ verteilt. Dieser Widerspruch (W6 in `tr-baseline-vorlaeufig.md`) muss vor dem Bau des Hosts entschieden sein. Dazu kommen Safaris grobe Zeitauflösung, ein unzuverlässiges Verstecken-Signal und das Fehlen einer Battery API auf dem Referenzgerät.
+
+### Current State
+
+Es gibt noch keinen Produktionscode. Die Spikes zeigen:
+
+- Spike 1 (`netz-web-spike`): `run/low_processor_mode=true` ergab im Leerlauf 2 gezeichnete Bilder je Sekunde und 60 FPS beim Ziehen. Der Spike-Code ruft selbst alle 0,5 s `queue_redraw()` auf und zählt `Engine.get_frames_drawn()`. Gezählt wurden also Zeichnungen; `_process` lief weiter, aber wie oft, wurde nicht gemessen.
+- Spike 2: Bildzeit 16 641 µs, Scheibenbudget 8 641 µs, längste Scheibe 9 ms, 0 von 149 Scheiben über der Grenze. Der Timer in Safari löst 1 000 µs auf.
+- Spike 3: Beim Verlassen bleiben Schreibvorgänge kaum erhalten (`pagehide` 0 von 68, `visibilitychange` 8 von 74; `freeze` und `resume` kamen nie).
+
+### Constraints
+
+- Nur Single-Thread-Export (`variant/thread_support=false`), denn Threads brauchen COOP/COEP-Header und sind ungeprüft (Spike 1, O6).
+- Nur der Compatibility-Renderer (WebGL 2.0); Forward+ und Mobile laufen im Web nicht.
+- HTTPS ist Pflicht: Auf dem iPhone startet der Build über HTTP nicht (Spike 1).
+- Der Kern darf `Node`, `Time`, `OS`, `Engine` und `JavaScriptBridge` nicht verwenden (ADR-0001).
+- Im versteckten Tab laufen `_process` und `_physics_process` nicht.
+- Safari bietet keine Battery API.
+- Die Zeitbox der Messliste gilt; diese ADR fügt der Messliste nichts hinzu.
+
+### Requirements
+
+- Spielzeit in ganzen Sekunden ab UTC-Epoche, nur über die injizierte Uhr (Kern Regeln 1 bis 3).
+- Scheibenbudget je Bild nach `scheiben_budget_us = clamp(frame_us − render_us − reserve_us, budget_min_us, budget_max_us)` (Kern, Formulas); eine Scheibe darf höchstens `scheiben_budget_us + c_max_us` dauern (AC-52).
+- Versteckter Tab: Kern nach Pausiert und sofortiger Sicherungsversuch (Kern Edge Cases „Tab und Abbruch“); die Journal-Frist zählt nur sichtbare Zeit (Kern Regel 11, AC-78).
+- Render-on-Demand der Karte: `welle_fps` 10, `rumpf_fps` 1, 0 ohne Bewegung (KN Regel 16, AC-8, AC-33).
+- Kontrollverläufe werden bei Drosselung oder niedrigem Akku zurückgestellt (ADR-0001, Entscheidung 3).
+
+## Decision
+
+### 1. Export und Auslieferung
+
+- Export-Preset: `variant/thread_support=false`, `variant/extensions_support=false`, Renderer Compatibility.
+- Auslieferung nur über HTTPS, auch für jeden Test am iPhone.
+- Ein Web-Manifest mit `display: standalone` wird für die Home-Screen-App gebraucht (Spike 3: ein handgeschriebenes `manifest.json` genügte). Diese ADR benennt das nur. Service Worker, Offline-Start, Godots PWA-Option, Brotli und Cache-Busting gehören in die spätere ADR „Offline-Start, Service Worker und PWA-Manifest“.
+
+### 2. Der Host ist der einzige Ort für Knoten, Uhr und Plattform
+
+- Ein einziger Knoten `Host` (`src/host/host.gd`) ist die Wurzel der Hauptszene. Er besitzt die Hauptschleife und ist der einzige Code mit Zugriff auf `Time`, `OS`, `Engine` und `JavaScriptBridge`. Der Spielstand-Adapter aus ADR-0002 nutzt `JavaScriptBridge` ebenfalls, aber nur für IndexedDB.
+- Der Host erzeugt Regeldaten, Spielstand-Adapter und Kern (`RefCounted`, ohne Knoten) und injiziert `HostUhr` (implementiert `UhrPort`) und `HostScheiben` (implementiert `ScheibenPort`).
+- Der Host setzt `process_priority` auf einen niedrigeren Wert als jeder Darstellungsknoten. So läuft seine Kern-Scheibe in jedem Bild vor der Darstellung, und die Darstellung liest den Snapshot dieses Bildes.
+- Je Bild ruft der Host in `_process` genau einmal `Kern.bild()` auf (ADR-0001). Danach liest die Darstellung über `LesesichtPort` (ADR-0007).
+
+### 3. Uhr
+
+- `HostUhr.jetzt_s()` liefert `int(floor(Time.get_unix_time_from_system()))`, also ganzzahlige Sekunden ab UTC-Epoche. Plausibilität und Rückfrage bleiben im Kern (Kern Edge Cases „Uhr“).
+- In Tests ersetzt eine Fake-Uhr die `HostUhr`.
+
+### 4. Scheibenbudget mit Einheit Wanduhr-µs des Hauptthreads
+
+- `HostScheiben.messen_us()` liefert `Time.get_ticks_usec()`, eine monotone Wanduhr. Eine getrennte CPU-Zeit gibt es im Web nicht (ADR-0001, „Einheit aller Budgets“).
+- `HostScheiben.budget_us()` rechnet die Kern-Formel. `frame_us` ist der Median der Abstände der letzten 30 Hauptschleifen-Durchläufe. `render_us` ist ein Klasse-B-Wert mit zwei Fällen: `render_us` (Platzhalter 6 000) für Bilder, die zeichnen, und `render_leer_us` (Platzhalter 1 000, neu) für Bilder ohne Zeichnen. Ob ein Bild zeichnet, meldet die Darstellung im Bild davor (ADR-0007, „Bildkosten“).
+- Die Darstellung kann für das nächste Bild zusätzliche Kosten anmelden (`bildkosten_anmelden(us)`, ADR-0007). Der Host zieht sie vom Budget ab, aber nie unter `budget_min_us`.
+- **Überzugsregel:** Liegt der Median der Bildabstände über ein Fenster von 60 Bildern mehr als `reserve_us` über dem Soll-Takt, senkt der Host das Budget schrittweise um `reserve_us` bis höchstens `budget_min_us`. Hält das Fenster wieder, steigt das Budget schrittweise zurück. Das gleicht den ungemessenen Anteil von Rendering und Browser aus.
+- **Folge der Safari-Auflösung von 1 ms:** Eine einzelne Scheibe kann wegen der Rundung bis zu 1 000 µs länger dauern, als der Timer anzeigt. Deshalb muss `reserve_us` mindestens 1 000 µs betragen (der Platzhalter 2 000 erfüllt das). Für die Messung gilt: Einzelne Scheiben unter 10 ms gelten wie in Spike 2 als nicht gemessen. Budgettreue und Kosten je Ereignis werden über Summen gemessen, etwa die Wanduhr-Summe vieler Scheiben geteilt durch die Zahl der Ereignisse. Bei einem Fenster von 10 s mit rund 5 s Rechenzeit liegt der Rundungsfehler unter 1 %.
+
+### 5. W6: Zeichnen gegen Rechnen
+
+**Entscheidung.** Rechnen und Zeichnen werden getrennt geregelt. Die Hauptschleife läuft, solange Rechenarbeit offen ist, im vollen Takt des Browsers (`requestAnimationFrame`, auf dem Referenzgerät 60 Hz). Das Zeichnen folgt nur dem Bedarf der Darstellung (Render-on-Demand). Nur ohne offene Arbeit gilt Leerlauf.
+
+- `application/run/low_processor_mode=true` bleibt dauerhaft gesetzt. Damit zeichnet Godot nur, wenn sich etwas geändert hat, also nach `queue_redraw()`, nach einer Änderung an einem `Control` oder während eines Tweens. Die Karte ruft `queue_redraw()` nur nach den Regeln aus ADR-0007 auf.
+- **Offene Arbeit** heißt: Kern im Zustand Nachholen, Nachweis-Vorlauf, laufende Prognose, offener Kontrollverlauf, angemeldeter Ereignisstrom-Abnehmer oder Live mit Rückstand nach der Scheibe. Der Host liest das aus dem Kern-Status (`LesesichtPort`, Feld `arbeit_offen`; Ergänzung zu ADR-0001).
+- **Mit offener Arbeit** setzt der Host `Engine.max_fps = 0`. Jede Iteration bekommt eine Scheibe, auch ohne Zeichnen. In Bildern ohne Zeichnen gilt `render_leer_us`, das Budget steigt also bis `budget_max_us`.
+- **Ohne offene Arbeit (Leerlauf)** setzt der Host `Engine.max_fps = leerlauf_takt_fps`. Der Startwert ist 0, also kein Deckel. Grund: Die Eingabe wird erst in der nächsten Iteration verarbeitet. Ein Deckel von 10 Hz könnte die Treffer-Meldung um bis zu 100 ms verzögern, und KN AC-34 und EO verlangen sie im selben bzw. nächsten Bild. Der Akku-Gewinn steckt im Nicht-Zeichnen, nicht im Nicht-Iterieren. Ein Deckel wird erst nach der Akku-Messung (KN OQ-5, Prüfpunkt A) erwogen.
+- `OS.low_processor_usage_mode_sleep_usec` trägt die Entscheidung im Web nicht. Der Wert schläft zwischen zwei Iterationen auf Desktop-Plattformen (Standard 6 900 µs). Im Web treibt nach dem Kenntnisstand des Modells `requestAnimationFrame` die Schleife, und der Schlafwert wirkt dort nicht. **Zu prüfen.** Headless und in Tests treibt kein Host den Kern, deshalb ist der Wert dort ohne Bedeutung.
+- **Rückfallregel, falls Prüfung (1) scheitert:** Zeigt die Messung, dass `_process` mit `low_processor_mode` im Web nicht im vollen Takt läuft, schaltet der Host `OS.low_processor_usage_mode` zur Laufzeit auf `false`, solange Arbeit offen ist, und danach wieder auf `true`. Dann zeichnet Godot in diesen Bildern jedes Mal; der Host rechnet in dieser Zeit mit `render_us` statt mit `render_leer_us`.
+- **Folge für die Wartezeit:** Bei 8,6 ms Budget je 16,6-ms-Bild dauern 1 683 ms Rechenzeit rund 3,2 s Wanduhr (Spike 2). Der schlimmste Fall des Kerns, 72 s Rechenzeit je 48 h (Kern Z.498), braucht bei vollem Budget rund 140 s Wanduhr bei sichtbarem Tab. Ein Leerlauf mit 1 Bild/s würde daraus über zwei Stunden machen. Das ist der Grund, warum Leerlauf nur ohne offene Arbeit gilt.
+
+### 6. Sichtbarkeit
+
+- Der Host meldet sich beim Start über `JavaScriptBridge` an `document.visibilitychange` und zusätzlich an `pagehide` an. Die Callbacks aus `JavaScriptBridge.create_callback` hält er als Felder, sonst werden sie freigegeben und nie gerufen. Jeder Callback nimmt genau einen `Array`-Parameter.
+- **Versteckt:** Im Callback selbst, nicht erst im nächsten Bild, ruft der Host `Kern.sichtbarkeit_setzen(false)`. Der Kern geht damit nach Pausiert (eine laufende Scheibe gibt es dann nicht, weil JavaScript-Ereignisse nur zwischen zwei Iterationen laufen). Danach stößt der Host sofort die Sicherung an: Platz und `zuletzt_aktiv` über `SpeicherPort` (ADR-0002). Ob der Callback noch vor dem Einfrieren läuft, ist **zu prüfen**.
+- **Unzuverlässigkeit (Spike 3):** Bei `pagehide` blieben 0 von 68 Schreibvorgängen erhalten, bei `visibilitychange` 8 von 74; `freeze` und `resume` kamen nie. Das Sichern beim Verstecken ist deshalb nur ein Zusatzversuch. Alles, was einen geschlossenen Tab überleben muss (Journal, Generation, `zuletzt_aktiv`, Zielzeit eines endenden Fensters), ist vorher bestätigt (Kern Regel 26, Spielstand-Sicherungspunkte).
+- **Lücken-Erkennung als zweiter Weg:** Liegt zwischen zwei Iterationen mehr als `sichtbar_luecke_ms` (neu, Platzhalter 1 000), behandelt der Host das wie Versteckt und wieder Sichtbar. Der Kern holt dann mit neuer Zielzeit nach. So wird auch ein verpasstes Ereignis erkannt.
+- **Sichtbar:** `Kern.sichtbarkeit_setzen(true)`; der Kern geht mit neuer Zielzeit nach Nachholen (Kern-Zustandstabelle).
+- **Fristen:** `journal_frist_ms`, `platz_frist_ms` und `nachhol_sicherung_s` misst der Host nur in sichtbarer Zeit mit `Time.get_ticks_msec()`.
+- Headless gibt es kein Sichtbarkeitssignal und damit keinen Zustand Pausiert. Tests dürfen das Signal einspeisen (Kern, States).
+
+### 7. Akku und Drosselung
+
+Der Host meldet den Zustand `gedrosselt` über `ScheibenPort.gedrosselt()` an den Kern. Der Kern stellt dann Kontrollverläufe und Nachweis-Vorlauf zurück, ohne einen Versuch zu zählen; Hauptverlauf und Prognose laufen weiter (ADR-0001, Entscheidung 3). Kontrollverläufe rechnen ohnehin nur bei sichtbarem Tab, weil der versteckte Tab den Kern pausiert.
+
+`gedrosselt` ist wahr, wenn eine der folgenden Bedingungen gilt:
+
+1. **Durchsatz-Proxy (alle Browser, auch Safari).** Der Host misst über ein Fenster von `drossel_fenster_s` (Y, Platzhalter 10 s) die Wanduhr-Summe aller Kern-Scheiben und die Zahl der dabei gerechneten Ereignisse. Daraus ergibt sich `us_je_ereignis` des Fensters. Referenz ist der beste (kleinste) Fensterwert des laufenden Besuchs. Liegt der aktuelle Wert bei mindestens `drossel_faktor_pm` Promille der Referenz (Platzhalter 1 500, also das 1,5-Fache), gilt das Gerät als gedrosselt. Die Messung über Summen umgeht die 1-ms-Auflösung von Safari (Abschnitt 4).
+2. **30-Hz-Deckel.** Liegt `frame_us` über das ganze Fenster bei mindestens 30 000 µs, wertet der Host das als Stromsparmodus. Dass iOS dann `requestAnimationFrame` auf 30 Hz senkt, ist **zu prüfen**.
+3. **Battery API (nur wo vorhanden, etwa Chromium).** Der Host fragt `navigator.getBattery()` über `JavaScriptBridge` ab und hört auf `levelchange` und `chargingchange`. Unter `akku_min_pm` (Platzhalter 200, also 20 %) und ohne Laden gilt `gedrosselt`. Der Akkustand kommt als JavaScript-Zahl und wird an der Grenze in Promille als `int` umgerechnet.
+
+**Aufheben.** Nach `drossel_pause_s` (Platzhalter 120 s) gibt der Host Kontrollverläufe für ein Probefenster frei. Liegt der Durchsatz dann unter der Schwelle, endet `gedrosselt`. Bei der Battery API endet der Zustand mit Laden oder einem Stand ab `akku_min_pm`.
+
+**Grenzen des Proxys.** Die Kosten je Ereignis schwanken mit der Ereignisart. Ein Fenster von 10 s glättet das, kann aber eine echte Drosselung unter 50 % übersehen oder eine teure Phase für eine Drosselung halten. Die Dauerlast-Messung an Prüfpunkt A liefert die Daten für `drossel_faktor_pm` und `drossel_fenster_s`. Die Referenz gilt nur je Besuch; ein über Besuche gespeicherter Wert ist eine offene Frage.
+
+### Architecture Diagram
+
+```
+ Browser (rAF, visibilitychange, pagehide, getBattery)
+     │  JavaScriptBridge (Callbacks als Felder gehalten)
+     ▼
+ ┌──────────────────────────── Host (Node, process_priority niedrig) ───────────────┐
+ │ _process(delta):                                                                │
+ │   1 Takt messen (frame_us, Median 30)      5 Kern.bild()                         │
+ │   2 Sichtbarkeit / Lücke prüfen            6 Fristen (nur sichtbare Zeit)        │
+ │   3 Drossel-Fenster auswerten              7 arbeit_offen → Engine.max_fps       │
+ │   4 budget_us = Formel − Bildkosten                                              │
+ │ HostUhr ──UhrPort──▶  Kern  ◀──ScheibenPort── HostScheiben (budget, messen,      │
+ │                       │                         gedrosselt)                      │
+ │ Spielstand-Adapter ◀──SpeicherPort──┘                                            │
+ └───────────────────────────────────────────────────────────────────────────────┘
+     │ danach im selben Bild
+     ▼
+ Darstellung (ADR-0007): liest Snapshot, zeichnet nur bei Bedarf (low_processor_mode)
+```
+
+### Key Interfaces
+
+```gdscript
+# src/host/host_uhr.gd
+class_name HostUhr extends UhrPort
+func jetzt_s() -> int                      # floor(Time.get_unix_time_from_system())
+
+# src/host/host_scheiben.gd
+class_name HostScheiben extends ScheibenPort
+func budget_us() -> int                    # Kern-Formel, minus angemeldete Bildkosten, ≥ budget_min_us
+func messen_us() -> int                    # Time.get_ticks_usec()
+func gedrosselt() -> bool                  # Proxy, 30-Hz-Deckel, Battery API
+
+# src/host/host.gd — Dienste für die Darstellung (ADR-0007)
+func bildkosten_anmelden(us: int) -> void  # gilt für das nächste Bild
+func zeichnen_angekuendigt(ja: bool) -> void  # nächstes Bild zeichnet: render_us statt render_leer_us
+func ist_sichtbar() -> bool
+```
+
+### Implementation Guidelines
+
+- Der Host **muss** der einzige Knoten sein, der `Kern.bild()` aufruft, und zwar genau einmal je `_process`.
+- Kein Code außer Host und Spielstand-Adapter **darf** `Time`, `OS`, `Engine` oder `JavaScriptBridge` verwenden.
+- `OS.get_ticks_msec()` **darf nie** verwendet werden; es gilt `Time.get_ticks_msec()` bzw. `Time.get_ticks_usec()` (`deprecated-apis.md`).
+- Jeder `JavaScriptBridge.create_callback` **muss** in einem Feld gehalten werden, und jede Callback-Funktion **muss** genau einen `Array`-Parameter haben.
+- Der Host **muss** das Scheibenbudget als Wanduhr-µs des Hauptthreads angeben und **darf nie** einzelne Scheiben unter 10 ms als Messwert berichten.
+- Leerlauf **darf nur** gelten, wenn der Kern-Status `arbeit_offen` falsch ist.
+- `variant/thread_support` **muss** `false` bleiben; ein Build mit Threads braucht eine neue ADR.
+- Sichern beim Verstecken **darf nie** der einzige Weg sein, um Daten zu bestätigen.
+
+## Alternatives Considered
+
+### Alternative 1: `low_processor_mode` aus, immer 60 Bilder/s zeichnen
+
+- **Description**: Die Engine zeichnet jedes Bild; das Budget bleibt konstant.
+- **Pros**: Einfach; das Budget ist vorhersagbar.
+- **Cons**: Widerspricht KN Regel 16 und AC-33 (Leerlauf höchstens 1 Bild/s ohne eigenen fahrenden Rumpf) und kostet Akku.
+- **Estimated Effort**: Geringer.
+- **Rejection Reason**: Verletzt eine Approved-GDD-Vorgabe und das Akku-Ziel.
+
+### Alternative 2: Leerlauf mit gedrosselter Schleife (1 bis 10 Hz), auch bei offener Arbeit
+
+- **Description**: Die Schleife läuft immer im Takt der Darstellung; der Kern rechnet je Iteration.
+- **Pros**: Geringste Last.
+- **Cons**: 72 s Rechenzeit würden bei 1 Hz über zwei Stunden dauern; die Eingabe wartet bis zu einer Sekunde.
+- **Estimated Effort**: Ähnlich.
+- **Rejection Reason**: Der Nachweis würde oft nie fertig, und EO und KN verlangen eine Antwort im nächsten Bild.
+
+### Alternative 3: Rechnen in einem Web Worker über `JavaScriptBridge`
+
+- **Description**: Der Kern rechnet außerhalb des Hauptthreads.
+- **Pros**: Der Hauptthread bleibt frei.
+- **Cons**: Der Kern ist GDScript; ein Worker bräuchte eine zweite Engine-Instanz oder einen Nachbau, und der Determinismus wäre neu zu belegen.
+- **Estimated Effort**: Sehr viel höher.
+- **Rejection Reason**: Unverhältnismäßig für das MVP; Threads sind ungeprüft.
+
+### Alternative 4: Drosselung nur über die Battery API
+
+- **Description**: Zurückstellen nur bei niedrigem Akku.
+- **Pros**: Eindeutiges Signal.
+- **Cons**: Safari, also das Referenzgerät, hat keine Battery API.
+- **Estimated Effort**: Geringer.
+- **Rejection Reason**: Wirkt auf dem Referenzgerät nie.
+
+## Consequences
+
+### Positive
+
+- W6 ist aufgelöst: Rechenarbeit verhungert nicht, und das Zeichnen bleibt sparsam.
+- Uhr und Plattform liegen an einer Stelle; der Kern bleibt headless testbar.
+- Drosselung wirkt auch in Safari.
+
+### Negative
+
+- Bei offener Arbeit läuft die Schleife im vollen Takt, auch wenn nichts gezeichnet wird. Das kostet Akku, solange Nachholen, Prognose oder Kontrollverläufe laufen.
+- Der Durchsatz-Proxy ist eine Heuristik mit Fehlalarmen in beide Richtungen.
+- Sechs neue Klasse-B-Werte müssen gemessen und abgestimmt werden.
+
+### Neutral
+
+- Der Kern-Status bekommt das Feld `arbeit_offen`; das ist eine Ergänzung zu ADR-0001.
+- „Je Bild“ in Kern Regel 25 heißt künftig „je Iteration der Hauptschleife“, auch ohne Zeichnen.
+
+## Risks
+
+- **`_process` läuft mit `low_processor_mode` im Web nicht im vollen Takt.** *Gegenmaßnahme:* Rückfallregel aus Abschnitt 5 (Modus zur Laufzeit abschalten, solange Arbeit offen ist).
+- **Safari friert den Tab vor dem `visibilitychange`-Callback ein.** *Gegenmaßnahme:* Lücken-Erkennung und vorher bestätigte Daten; Sichern beim Verstecken bleibt ein Zusatzversuch.
+- **Der Proxy hält eine teure Spielphase für Drosselung.** *Gegenmaßnahme:* Fenster von 10 s, Schwelle beim 1,5-Fachen, Probefenster nach `drossel_pause_s`; die Werte setzt die Dauerlast-Messung.
+- **Wärme bei 140 s Volllast.** *Gegenmaßnahme:* Drosselung stellt Kontrollverläufe zurück; die Messung an Prüfpunkt A liefert die Daten.
+- **Stromsparmodus senkt den Takt auf 30 Hz.** *Gegenmaßnahme:* Die Kern-Formel klemmt bei 30 Hz auf `budget_max_us`; der Host wertet das als Drosselung.
+
+## GDD Requirements Addressed
+
+| GDD System | Requirement | How This ADR Addresses It |
+|------------|-------------|--------------------------|
+| simulationskern.md | Regeln 1 bis 3: ganzzahlige Spielzeit ab UTC-Epoche, nur injizierte Uhr | `HostUhr` liefert `floor(Time.get_unix_time_from_system())` über `UhrPort` |
+| simulationskern.md | Regel 21 und Formel `scheiben_budget`: Zeitscheiben, Echtzeit misst der Host | `HostScheiben.budget_us()` und `messen_us()`, Überzugsregel, Einheit Wanduhr-µs |
+| simulationskern.md | Regel 11 und AC-78: Journal-Frist ruht im versteckten Tab | Fristen zählen nur sichtbare Zeit |
+| simulationskern.md | Edge Cases „Tab und Abbruch“: Pausiert und sofort sichern; `nachhol_sicherung_s` | Sichtbarkeits-Callbacks, Lücken-Erkennung, Sicherungsanstoß |
+| simulationskern.md | Z.498: schlimmster Fall 72 s je 48 h | Voller Takt bei offener Arbeit, Zurückstellen bei Drosselung |
+| TR-spielstand-005 (provisional) | Sicherungspunkte, Zusatzversuch beim Verstecken | Abschnitt 6 |
+| TR-spielstand-006 (provisional) | `platz_frist_ms` nur in sichtbarer Zeit | Abschnitt 6, Fristen |
+| TR-karte-003 (provisional) | Render-on-Demand im Leerlauf | `low_processor_mode` dauerhaft an; Zeichnen nur bei Bedarf (Details ADR-0007) |
+| TR-karte-010 (provisional) | Im versteckten Tab zeichnet die Karte nichts | Versteckter Tab stoppt die Schleife; Rückkehr über Nachholen |
+| TR-zeitraffer-010 (provisional) | Versteckter Tab im Lauf: Lauf-Uhr und Rechnen ruhen | Kern Pausiert über `sichtbarkeit_setzen(false)` |
+| TR-messung-002 (provisional) | Host-Eingänge Wanduhr UTC, Zeitzone, Build-Kennung | Host ist der einzige Ort für Uhr und Plattform; Details ADR-0008 |
+| TR-prognose-008 (provisional) | Live verliert keinen Frame; Prognose-Wartezeit | Budget mit Reserve, voller Takt bei offener Arbeit |
+| TR-nachweis-007 (provisional) | Kontrollverläufe im Restbudget | Signal `gedrosselt` und voller Takt; Rangfolge in ADR-0001 |
+| TR-einstieg-004 (provisional) | Web-Manifest mit `display: standalone` | Nur benannt; spätere ADR „Offline-Start, Service Worker und PWA-Manifest“ |
+
+## Performance Implications
+
+- **CPU**: Bei offener Arbeit bis zu `budget_max_us` je Iteration; im Leerlauf nur Host-Verwaltung (geschätzt unter 0,2 ms je Iteration, zu messen).
+- **Memory**: Vernachlässigbar (Fenster mit 60 Werten).
+- **Load Time**: Keine Wirkung.
+- **Network**: Keine Wirkung.
+
+## Migration Plan
+
+Es gibt keinen Bestandscode. Die Spike-Projekte bleiben unverändert.
+
+**Rollback plan**: Scheitert die Trennung von Rechnen und Zeichnen, gilt die Rückfallregel aus Abschnitt 5. Scheitert der Durchsatz-Proxy, bleibt `gedrosselt` außer bei der Battery API immer falsch, und die Kontrollverläufe laufen ungedrosselt; das entscheidet dann der Nutzer.
+
+## Validation Criteria
+
+- Dauerlast laut Messliste gemessen; erst danach ist Accepted möglich.
+- **Zu prüfen (Host-Bau, nicht Teil der Messliste):** `_process`-Rate mit `low_processor_mode=true` im Web, mit und ohne Zeichnen, gezählt über `Engine.get_process_frames()` je Sekunde; Wirkung von `Engine.max_fps` im Web; `visibilitychange`-Callback vor dem Einfrieren; 30-Hz-Takt im Stromsparmodus. Ob diese Prüfungen in die Zeitbox der Messliste fallen, entscheidet der Nutzer.
+- AC-Vorschlag „Leerlauf“: Mit `arbeit_offen` falsch und ohne Bewegung zeichnet die Karte 0 Bilder je Sekunde; mit `arbeit_offen` wahr erhält jede Iteration eine Scheibe.
+- AC-Vorschlag „Sichtbarkeit“: Ein eingespeistes Versteckt-Signal bringt den Kern ohne weitere Iteration nach Pausiert, und ein Sicherungsauftrag geht an den Fake-Speicher.
+- AC-Vorschlag „Drosselung“: Mit einer Fake-Wanduhr, die die Kosten je Ereignis auf das 1,5-Fache hebt, meldet `gedrosselt()` nach `drossel_fenster_s` wahr.
+
+## Related
+
+- ADR-0001 (Simulationskern) — definiert Ports, Rangfolge und `gedrosselt`; diese ADR hängt davon ab.
+- ADR-0002 (Spielstand) — `SpeicherPort`; Sicherungsanstoß beim Verstecken.
+- ADR-0004 (Regeldaten) — Klasse-B-Datei für die neuen Werte.
+- ADR-0007 (Darstellung) — Render-on-Demand, Bildkosten, Platzwahl.
+- `docs/architecture/architecture.md`, `docs/architecture/tr-baseline-vorlaeufig.md` (W6, O6, O9, O12)
+- `production/estimates/pruefpunkt-a-messliste.md` (nur Verweis)
+
+### Neue Klasse-B-Werte (Vorschlag)
+
+| Name | Platzhalter | Sichere Spanne (geschätzt) | Wirkung |
+|---|---|---|---|
+| `render_leer_us` | 1 000 | 500 bis 3 000 | Anteil der Schleife in Bildern ohne Zeichnen |
+| `leerlauf_takt_fps` | 0 (kein Deckel) | 0 oder 10 bis 60 | Takt der Schleife im Leerlauf; über 0 erst nach Akku-Messung |
+| `sichtbar_luecke_ms` | 1 000 | 500 bis 5 000 | Lücke zwischen Iterationen, die als Verstecken gilt |
+| `drossel_fenster_s` | 10 | 5 bis 60 | Fenster Y des Durchsatz-Proxys |
+| `drossel_faktor_pm` | 1 500 | 1 200 bis 3 000 | Schwelle gegen die Referenz in Promille |
+| `drossel_pause_s` | 120 | 30 bis 600 | Wartezeit bis zum Probefenster |
+| `akku_min_pm` | 200 | 100 bis 300 | Akku-Grenze, nur mit Battery API |
+
+### GDD-Folge-Änderungen (Freigabe je GDD durch den Nutzer)
+
+- `simulationskern.md` Regel 25: „je Bild“ als „je Iteration der Hauptschleife, auch ohne Zeichnen“ präzisieren; Zurückstellen bei `gedrosselt` aufnehmen.
+- `simulationskern.md` Tuning-Tabelle: die Werte der Tabelle oben aufnehmen.
+- `simulationskern.md` Dependencies, Host-Eingänge: Eingang „Host: Drosselzustand“ ergänzen.

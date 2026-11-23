@@ -1,0 +1,402 @@
+# ADR-0002: Spielstand und Speicher-Port
+
+## Status
+
+Proposed
+
+> **Bedingung für Accepted.** Ob WebKit eine abgebrochene IndexedDB-Transaktion vollständig zurückrollt (W3C IndexedDB 3.0, §2.7.1), ist NOT SOURCEABLE (Spielstand Open Questions; `tr-baseline-vorlaeufig.md`, Widerspruch 15). Diese ADR wird erst Accepted, wenn eine der beiden Bedingungen erfüllt ist:
+>
+> 1. Der Abbruchtest am iPhone (Abschnitt „Validation Criteria“, Testskizze) ist bestanden.
+> 2. Der Nutzer nimmt das Risiko ausdrücklich an. Als Absicherung gelten dann das Journal, die zwei Plätze im Wechsel und die Datenprüfsumme je Platz.
+>
+> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+
+## Date
+
+2026-11-23
+
+## Last Verified
+
+2026-11-23
+
+## Decision Makers
+
+technical-director (Agent, Entwurf); Nutzer entscheidet über Accepted.
+
+## Summary
+
+Der Spielstand muss Kommandos so sichern, dass ein bestätigtes Kommando einen sofort geschlossenen Safari-Tab übersteht, und den Zustand bytegleich, versioniert und ohne Bitverlust bei int64 ablegen. Entschieden wird eine eigene IndexedDB über `JavaScriptBridge` mit den Stores `klein`, `journal` und `plaetze`, zwei Plätzen im Wechsel, Append-Journal, Generations-Wächter in derselben Transaktion, dem Binärformat `LWSS` und dem Export `LWEX`; der Spielstand implementiert den `SpeicherPort` des Kerns, und headless tritt ein Fake-Speicher an die Stelle der Datenbank.
+
+## Engine Compatibility
+
+| Field | Value |
+|-------|-------|
+| **Engine** | Godot 4.7.2 (`.godot-sdk/`, Web-Export, `thread_support=false`) |
+| **Domain** | Core (Speicher, Plattform-Brücke Web) |
+| **Layer** | Foundation |
+| **Knowledge Risk** | HIGH. Web-Export und `JavaScriptBridge` sind laut `architecture.md` HOCH; GDScript 4.5 bis 4.7 ist HOCH. |
+| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `docs/engine-reference/godot/modules/web-export.md`, `docs/engine-reference/godot/breaking-changes.md`, `docs/engine-reference/godot/current-best-practices.md`, `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`, `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md` |
+| **Post-Cutoff APIs Used** | `@abstract` (4.5) für `SpeicherPort` und `SpeicherAdapter`; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7). `JavaScriptBridge`, `HashingContext` und `Marshalls` sind älter, ihr Web-Verhalten ist aber nur teilweise belegt. |
+| **Verification Required** | (1) Rollback abgebrochener Transaktionen in WebKit (Abbruchtest, Bedingung für Accepted). (2) Übergabe eines `PackedByteArray` von GDScript an JavaScript; belegt ist nur die Richtung JS → GDScript (`js_buffer_to_packed_byte_array`). (3) Binäre IndexedDB-Schlüssel (ArrayBuffer) und `DataView.getBigInt64` in Safari 27.2. (4) Base64-Auffüllung von `Marshalls.raw_to_base64` (Spielstand AC-11). (5) Laden des Brücken-Skripts aus `res://` im Export. |
+
+> **Note**: Knowledge Risk ist HIGH. Bei einem Engine-Upgrade ist diese ADR neu zu prüfen; bei Abweichung wird sie Superseded und neu geschrieben.
+
+## ADR Dependencies
+
+| Field | Value |
+|-------|-------|
+| **Depends On** | ADR-0001 (Simulationskern; definiert `SpeicherPort`, Journal-Pflicht und Zustände, Datei `docs/architecture/adr-0001-simulationskern.md`, Proposed). ADR-0004 (Regeldaten, Weltdaten und Datenformat; der Regeldaten-Lader läuft vor dem Laden des Spielstands und liefert `hat_kennung`, Proposed). |
+| **Enables** | ADR-0005 (Modulvertrag: Abschnitt, Version, Migrationen und Post-Load-Haken je Fachsystem), ADR-0006 (Persistenz von Zwischenständen und Kontrollaufträgen in `verwaltung`), ADR-0008 (Fake-Speicher als Testmittel) |
+| **Blocks** | Epic Spielstand; jede Story, die Spielerkommandos annimmt (Journal-Pflicht aus Kern Regel 11); Export und Import im Einstieg |
+| **Ordering Note** | ADR-0004 hängt nur von ADR-0001 ab, nicht von dieser ADR; so entsteht kein Kreis. Der Bau bis Prüfpunkt A darf sich auf diesen Entwurf stützen, solange er Proposed ist; die zugehörigen Stories bleiben laut Vorlage blockiert, bis die Bedingung für Accepted erfüllt ist. |
+
+## Context
+
+### Problem Statement
+
+Säule 4 verlangt, dass Abwesenheit nie Substanz kostet. Der Kern nimmt ein Spielerkommando erst an, wenn sein Journal-Eintrag bestätigt ist (Kern Regel 11 und 26). Im Web gibt es nur einen Hauptthread, und das Verlassen der Seite liefert auf dem iPhone kein verlässliches Signal (Spike 3: 0 von 68 Schreibvorgängen bei `pagehide`, 8 von 74 bei `visibilitychange`). Der Speicherweg, das Format und die Ladereihenfolge müssen vor dem Bau des Spielstands feststehen, weil jedes Fachsystem seinen Abschnitt und seine Migrationen danach baut.
+
+### Current State
+
+Es gibt keinen Produktionscode. Spike 3 hat zwei Wege verglichen: `user://` mit `FileAccess` (Weg A) und IndexedDB direkt über `JavaScriptBridge` (Weg B). Nur Weg B liefert mit `oncomplete` eine Bestätigung; AC-53 bestand mit 10 von 10, im Mittel 2,44 ms bis `oncomplete`. Spike 1 belegt, dass Godots JSON jede Zahl als Float liest. Die Brücke des Spikes hat nur kleine Marken und Zeitstempel übertragen, keine Byteblöcke.
+
+### Constraints
+
+- Single-Thread-Web: Kodieren, Prüfsumme und Brückenaufrufe laufen im Hauptthread am Ereignisrand (ADR-0001).
+- Safari auf dem iPhone ist das Referenzgerät; HTTPS ist Pflicht; Tab und Home-Screen-App haben getrennte Speicher.
+- Der Kern darf `JavaScriptBridge`, `OS` und `Time` nicht kennen (ADR-0001, Entscheidung 1).
+- int64-Werte bis 2^63−1 kommen im Zustand vor (Wirtschaft, Kern-Zähler) und dürfen nie eine JS-Zahl (53 Bit Mantisse) durchlaufen.
+- Keine Threads, kein `SharedArrayBuffer`; `freeze` und `resume` kommen unter iOS nicht an.
+- Ladezeit-Budget aus `project.yaml`: `load_cached_ms` 1000 und `load_first_ms` 3000. Der Spielstand hat daran einen Anteil, der noch nicht gemessen ist.
+
+### Requirements
+
+- Bestätigung eines Schreibens erst bei `oncomplete` der Transaktion (Spielstand Regel 3).
+- Generations-Wächter gegen einen zweiten Tab; Prüfung und Schreiben in derselben Transaktion (Kern Regel 26, Spielstand Regel 3).
+- Bytegleicher Block für denselben Zustand auf jedem Gerät, ohne Bitverlust über 2^53 (Spielstand Regel 5).
+- Versionierte Abschnitte je System mit Migration beim Laden; ein scheiternder Abschnitt lässt das ganze Laden scheitern (Spielstand Regel 12).
+- Export und Import als portabler Block, unabhängig von Regeldaten und laufendem Kern (Spielstand Regeln 15 bis 17).
+- Gleiche Schnittstelle headless und in Tests über einen steuerbaren Fake-Speicher (Spielstand Regel 2, AC-38).
+
+## Decision
+
+### 1. Schichten und Ports
+
+Der Kern definiert den Port `SpeicherPort` (ADR-0001). Der Spielstand unter `src/spielstand/` implementiert ihn. Er enthält Schema, Kodierung, Platzwahl, Journal-Logik, Migrationsablauf sowie Export und Import. Den rohen Speicher spricht er über eine eigene Schnittstelle `SpeicherAdapter` an. Diese hat zwei Implementierungen: `IdbAdapter` für den Web-Build und `FakeAdapter` für headless, CI und Tests. Der Host wählt den Adapter über `OS.has_feature("web")` und verdrahtet Spielstand und Kern beim Start.
+
+Plattformcode liegt nur in `src/spielstand/adapter/idb_adapter.gd` und im Brücken-Skript `src/spielstand/adapter/idb_bruecke.js`. Kein anderes Modul ruft `JavaScriptBridge` für den Spielstand.
+
+### 2. Eigene IndexedDB mit drei Stores
+
+Die Datenbank heißt `linienwerk_spielstand` und ist von Godots `/userfs` getrennt. Sie hat drei Object Stores:
+
+| Store | Inhalt | Schlüssel |
+|---|---|---|
+| `klein` | Generationseintrag, `zuletzt_aktiv`, Zielzeit eines endenden Fensters | Text (`generation`, `zuletzt_aktiv`, `zielzeit`) |
+| `journal` | Wächterkopie der Generation; Journal-Einträge | Wächter: Text `waechter`. Einträge: ArrayBuffer aus Log-Index und Generation, je 8 Byte Big Endian |
+| `plaetze` | Wächterkopie der Generation; Platz A und Platz B | Text `waechter`, `A`, `B` |
+
+Alle Werte sind ArrayBuffer. Die Journal-Schlüssel sind binär, damit die Sortierung der Datenbank der Reihenfolge nach Log-Index entspricht, ohne dass ein Log-Index je eine JS-Zahl wird. Big Endian sorgt dafür, dass die byteweise Ordnung der Schlüssel der numerischen Ordnung nicht negativer Werte gleicht.
+
+Jede Transaktion außer dem Beanspruchen umfasst genau einen Store. So reiht IndexedDB ein Platzschreiben nie vor einen Journal-Eintrag (W3C §2.7.2, Spielstand Regel 2). Jede Lese-Schreib-Transaktion wird mit `durability: 'strict'` geöffnet; fehlt die Option, öffnet die Brücke sie ohne, wie im Spike.
+
+### 3. Bestätigung und Callback-Referenzen
+
+Ein Schreiben gilt erst als bestätigt, wenn die Transaktion `oncomplete` meldet. `onerror` und `onabort` gelten als gescheitert. Die Brücke ruft GDScript über Callbacks zurück, die `IdbAdapter` mit `JavaScriptBridge.create_callback` anlegt und als Mitgliedsvariablen hält, solange der Adapter lebt. Jeder Callback hat genau einen Parameter vom Typ `Array`. Jedes Schreiben trägt eine Auftrags-ID, einen Zähler unter 2^31, der als JS-Zahl über die Brücke gehen darf.
+
+### 4. Wächter: Lesen und Schreiben in derselben Transaktion
+
+Jede Transaktion auf `plaetze` oder `journal` liest zuerst die Wächterkopie ihres Stores; jede Transaktion auf `klein` liest zuerst den Generationseintrag. Der Vergleich und das `put` stehen im Brücken-Skript im `onsuccess` der Leseanfrage, in derselben Transaktion. Es gibt keinen Rundweg nach GDScript zwischen Lesen und Schreiben, weil IndexedDB eine Transaktion festschreibt, sobald keine Anfrage mehr offen ist. Ist der gelesene Wert höher als die eigene Generation, bricht die Brücke die Transaktion mit `abort()` ab, ohne zu schreiben, und meldet `woanders_geoeffnet`. Der Spielstand geht dann nach Gesperrt.
+
+Das Beanspruchen der Generation ist die einzige Transaktion über alle drei Stores. Sie liest den Generationseintrag, erhöht ihn um 1 und schreibt Generationseintrag und beide Wächterkopien.
+
+### 5. int64 über die Brücke nur als Byte-Puffer
+
+Kein int64-Wert geht als JS-Zahl über die Brücke. Das gilt für Generation, Log-Index, Sicherungsnummer, Spielzeit und alle Zustandswerte.
+
+- **GDScript → JS:** Der Adapter übergibt Blöcke als `PackedByteArray`. Ob Godot 4.7.2 ein `PackedByteArray` als Argument eines `JavaScriptObject`-Aufrufs in einen JS-Puffer wandelt, ist nicht belegt. Der Ausweichweg ist Base64-Text (`Marshalls.raw_to_base64`), den die Brücke mit `atob` in ein `Uint8Array` wandelt. Der Prüftest aus „Verification Required“ (2) entscheidet vor dem Bau, welcher Weg gilt; der Adapter kapselt beide hinter einer Funktion.
+- **JS → GDScript:** Die Brücke liefert `ArrayBuffer` oder `Uint8Array`; der Adapter wandelt sie mit `JavaScriptBridge.js_buffer_to_packed_byte_array`.
+- **Vergleiche in JS:** Die Brücke vergleicht Generationen mit `DataView.getBigInt64` als BigInt, nie als Number.
+
+### 6. Zwei Plätze, Journal und Generation
+
+Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
+
+- Zwei Plätze werden im Wechsel geschrieben; der Platz mit der niedrigeren Sicherungsnummer wird überschrieben, ein ungültiger zuerst. Höchstens eine Platztransaktion ist offen, auch nach Ablauf von `platz_frist_ms`.
+- Journal-Einträge werden angehängt, bevor ein Spielerkommando wirkt. Ein Eintrag trägt Log-Index, Generation, Länge, Datenprüfsumme und das Kommando als Wertbaum. Einträge entfallen erst, wenn beide Plätze sie enthalten und beide bestätigt sind.
+- Jeder Platz trägt `journal_basis`. Beim Laden gelten Einträge hinter dem Log-Ende des Platzes mit einer Generation von mindestens `journal_basis`, bei gleichem Log-Index die höhere Generation.
+- Jeder Tab beansprucht beim Laden eine eigene Generation (Zweit-Tab-Regel). Der ältere Tab scheitert am Wächter und geht nach Gesperrt mit „woanders geöffnet“.
+
+### 7. Binärformat `LWSS`
+
+Das Format folgt Spielstand Regeln 4 bis 6:
+
+- Kopf: Kennung `LWSS` (4 Byte), dann zehn int64-Felder in 8 Byte Little Endian: Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Länge, Datenprüfsumme, Anzahl der Abschnitte. Der Kopf ist 84 Byte lang.
+- Abschnitte aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel, Version, Länge und Inhalt.
+- Wertbaum aus fünf Arten mit Typmarke: 0 Ganzzahl, 1 Text, 2 Bytes, 3 Liste, 4 Tabelle. Tabellen haben nur Ganzzahl- oder nur Text-Schlüssel und sind sortiert. Fließkomma und gemischte Schlüssel lassen das Kodieren scheitern.
+- Datenprüfsumme nach Formel `daten_pruefsumme`, mit dem Prüfsummenfeld als Nullen und vorangestelltem Längenwort.
+
+Der Kodierer für den Wertbaum liegt in `src/gemeinsam/wertbaum/`, weil auch der Abdruck der Regeldaten ihn nutzt (ADR-0004). Er hängt von keinem anderen Modul ab. Dieser Pfad ist eine Ergänzung der Tabelle „Module Ownership“ in `architecture.md`.
+
+### 8. Versionierte Abschnitte und Migration
+
+Jedes Fachsystem meldet seinen Abschnitt mit Schlüssel, Version und einer Kette von Migrationen `n → n+1` an (Vertrag in ADR-0005). Die Formatversion des Kopfes migriert der Spielstand selbst und vor allen Abschnitten. Migrationen laufen auf einer Kopie des dekodierten Wertbaums. Beide Plätze bleiben bytegleich, bis die erste Sicherung nach dem Laden den älteren überschreibt (Spielstand Regel 13). Eine Migration, die Kennungen der Weltdaten hält, prüft sie über `hat_kennung` aus ADR-0004.
+
+Kommandos im Journal und im Log tragen das Format ihres Builds. Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
+
+### 9. Feste Ladereihenfolge
+
+Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wiedergabe → Migrationen → Wegplan → Kai-Zuweisung → Invarianten. Die Prüfung gegen die GDDs ergibt drei Abweichungen; diese ADR legt deshalb die folgende, GDD-konforme Reihenfolge fest:
+
+| Schritt | Was | Quelle |
+|---|---|---|
+| 1 | Regeldaten-Lader prüft Klasse A und B gemeinsam (ADR-0004). Bei ungültiger Klasse A: Ende, „Spieldaten beschädigt“, nichts wird geschrieben, auch keine Generation; Export liest nur. | Spielstand Regel 11, Weltdaten Regel 13, AC-22 |
+| 2 | Generation beanspruchen (einzige Mehr-Store-Transaktion). | Kern Regel 26, Spielstand Regel 11, AC-22 |
+| 3 | Beide Plätze lesen; je Platz Kennung, Formatversion, Länge und Datenprüfsumme prüfen; Platz wählen (höchste Sicherungsnummer, dann höhere Generation, dann Platz A). | Spielstand Regel 11, AC-45 |
+| 4 | Formatmigration des Kopfes und der Kodierung, vor allen Abschnitten. | Spielstand Edge Cases, AC-25 |
+| 5 | Abschnitte prüfen und migrieren, auf einer Kopie, mit `hat_kennung`. Ein Abschnitt scheitert, alles scheitert. | Spielstand Regel 12, Weltdaten Edge Cases, AC-25 Weltdaten |
+| 6 | Journal lesen: Einträge ab `journal_basis` auswählen, bei erster beschädigter Stelle abschneiden, an den Kern anhängen. Die Einträge **wirken hier noch nicht**. | Kern Regel 26, Spielstand Regel 11 |
+| 7 | Kern übernimmt den Zustand. Bei anderer Regeldaten-Version als im Platz: neue Warteschlangenschlüssel bei geänderten Phasen, Zwischenstände und offene Kontrollverläufe verwerfen (ADR-0006). | Kern Edge Cases „andere Regeldaten“ |
+| 8 | Abgeleitetes neu bauen: Fracht-Wegplan je Besitzer. | Fracht Edge Cases (FN:241), TR-fracht-006 |
+| 9 | Kai-Zuweisung bei gestiegenem `start_kais`, mit Rückruf `kai_zugewiesen` in Schiffe. Sie kommt nach dem Wegplan, weil ein Schiff am Kai über Fracht lädt und Fracht dafür den Wegplan braucht. | Engpass Edge Cases (EG:280), TR-engpass-009 |
+| 10 | Invarianten-Prüfung über Systemgrenzen (ADR-0005): Engpass `belegt` gegen Schiffe „Am Kai“, bediente Linien gegen `schiffe_zugeteilt`, Kaufmarken gegen Flotte. Die Folge eines Verstoßes legt ADR-0005 fest (Entwurf dort: Laden gelingt, Fehlerzähler E steigt, Protokoll). | Engpass Edge Cases, Fracht Regel 15, Wirtschaft (WA:195) |
+| 11 | Kern geht nach Nachholen. Die Journal-Einträge aus Schritt 6 wirken jetzt an ihrem Log-Index und Zeitstempel. | Kern Regeln 11, 20 bis 22 |
+
+**Die drei Abweichungen vom Auftrag:**
+
+- Der Auftrag stellt die Journal-Wiedergabe vor die Migrationen. Spielstand Regel 11 und TR-spielstand-008 verlangen erst Migration, dann Journal. Ein Kommando kann nur auf dem migrierten Zustand mit den neuen Regeldaten wirken; sonst kann ein Fachsystem auch kein Kommando mit entfernter Kennung verwerfen (Weltdaten AC-29). Diese ADR trennt daher „Journal anhängen“ (Schritt 6) von „Kommandos wirken“ (Schritt 11).
+- Der Auftrag nennt das Beanspruchen der Generation nicht. Kern Regel 26 verlangt es vor dem Lesen der Plätze (Schritt 2).
+- Der Auftrag nennt die Formatmigration nicht. Spielstand Edge Cases und AC-25 verlangen sie vor den Abschnittsmigrationen (Schritt 4).
+
+### 10. Kodieren am Ereignisrand
+
+Der Kern verlangt das Schreiben eines Platzes nur am Ereignisrand und nur ohne offenen Journal-Eintrag (Spielstand Regel 8). Der Spielstand kodiert den Platz dort im Hauptthread und misst die Dauer mit der Wanduhr aus `ScheibenPort.messen_us()`. Die Dauer ist eine offene Messung (Spielstand AC-42, Open Questions).
+
+Liegt das gemessene Maximum über `c_max_us` (2000 µs, Kern Tuning), gilt dieser Ausweichweg: Am Ereignisrand wird eine Zustandskopie angelegt, wie beim Fork (Spike 2: 442 KB in 0,561 ms). Die Kopie wird dann in Scheiben aus dem Restbudget kodiert, nach Live und vor Prognose. Der Kern rechnet derweil weiter. Der Platz trägt die Spielzeit der Kopie. Eine zweite Platztransaktion beginnt erst, wenn diese bestätigt oder gescheitert ist.
+
+### 11. Journal-Obergrenze (Vorschlag, braucht GDD-Änderung)
+
+Scheitert das Platzschreiben dauerhaft, wächst das Journal heute ohne Grenze (Spielstand Formel `wiedergabe_max`, Edge Cases). Diese ADR schlägt eine Klasse-B-Stellschraube `journal_eintraege_max` vor, vorläufig 1024:
+
+- Erreicht das Journal diese Zahl, lehnt der Kern jedes weitere Spielerkommando mit `nicht_gesichert` ab. Die Meldung „nicht gesichert“ nennt den Weg zum Export.
+- Zuschauen bleibt möglich; ein später bestätigter Platz löst die Grenze nach Spielstand Regel 9 wieder.
+- Begründung: Ohne Grenze wachsen Ladezeit (Wiedergabe je Eintrag ist eine Messgröße) und Speicher unbegrenzt. 1024 Spielerkommandos ohne einen einzigen bestätigten Platz deuten auf einen Defekt, nicht auf normales Spiel.
+
+**Widerspruch:** Spielstand Edge Cases und Open Questions halten fest: „Eine harte Grenze gibt es im MVP nicht (Entscheidung des Nutzers, 2026-11-13)“, mit Wiedervorlage an Prüfpunkt A. Die Grenze gilt deshalb erst, wenn der Nutzer die GDD-Folge-Änderung freigibt. Bis dahin baut der Spielstand den Zähler und protokolliert das Überschreiten, lehnt aber nichts ab.
+
+### 12. `user://` wird verworfen
+
+`user://` mit `FileAccess` liefert keine Bestätigung: `FileAccess.close()` setzt nur `idb_needs_sync`, der Sync startet im nächsten Bild, und GDScript erfährt sein Ende nicht. Godot liest `/userfs` nur beim Start, ein zweiter Tab bliebe unsichtbar. In Chromium fehlten nach dem Neuladen alle 4 Einträge (Spike 3). Für den Spielstand ist `user://` verboten.
+
+### 13. Export `LWEX` und Import
+
+Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endian: Formatversion, Länge, Datenprüfsumme, Länge des Platzes und Anzahl der Journal-Einträge. Dann folgen der Platz bytegleich und je Journal-Eintrag Länge und Bytes. Der Export arbeitet auf den zuletzt bestätigten oder geladenen Bytes im Speicher des Tabs. Er braucht weder Regeldaten noch Kern (Spielstand Regel 15). Datei und Base64-Text entstehen aus demselben Block; `JavaScriptBridge.download_buffer` läuft nur aus einem Tipp heraus. Import und Ersetzen folgen Spielstand Regeln 16 und 17.
+
+### 14. Fake-Speicher headless
+
+`FakeAdapter` hält die drei Stores im Speicher und bildet die Einreihung nach W3C §2.7.2 nach. Er kann jedes Schreiben verzögern, scheitern lassen, nie beantworten, abbrechen oder halb schreiben. Er führt ein Protokoll aller Transaktionen. Golden-Run und CI nutzen ihn mit `log_voll`.
+
+### Architecture Diagram
+
+```
+ Host ──wählt Adapter (OS.has_feature("web"))──┐
+   │ verdrahtet                                 │
+   ▼                                            ▼
+ Kern ──SpeicherPort──▶ Spielstand (src/spielstand/)
+ (ADR-0001)              ├─ Schema, Platzwahl, Journal, Migration, Export/Import
+                         ├─ Kodierer LWSS / LWEX ──▶ src/gemeinsam/wertbaum/
+                         └─ SpeicherAdapter (@abstract)
+                              ├─ IdbAdapter ──JavaScriptBridge──▶ idb_bruecke.js
+                              │      Callbacks als Mitglieder gehalten     │
+                              │                                            ▼
+                              │                       IndexedDB "linienwerk_spielstand"
+                              │                       ├─ klein   (Generation, zuletzt_aktiv, Zielzeit)
+                              │                       ├─ journal (Wächter + Einträge, Binärschlüssel)
+                              │                       └─ plaetze (Wächter + A + B)
+                              └─ FakeAdapter (headless, Tests, CI)
+
+ Transaktion (ein Store):  get(waechter) ─onsuccess─▶ BigInt-Vergleich ─▶ put(...) │ abort()
+                           └──────────────── dieselbe Transaktion ────────────────┘
+                           oncomplete ─▶ Callback(auftrag_id, ok) ─▶ SpeicherPort.geschrieben
+```
+
+### Key Interfaces
+
+Die Signaturen ersetzen den Pseudocode in `architecture.md`, Abschnitt „API Boundaries“. Dort ist `laden()` synchron; IndexedDB ist asynchron, deshalb liefert der Port Ergebnisse über Signale.
+
+```gdscript
+# src/kern/ports/speicher_port.gd — definiert vom Kern (ADR-0001), implementiert vom Spielstand
+@abstract class_name SpeicherPort extends RefCounted
+
+signal geschrieben(auftrag_id: int, ergebnis: StringName)   # &"ok", &"gescheitert", &"woanders_geoeffnet", &"speicher_voll"
+signal geladen(ergebnis: LadeErgebnis)
+
+## Beansprucht die nächste Generation und lädt (Schritte 2 bis 6 der Ladereihenfolge).
+@abstract func laden_starten(regeln: Regeldaten) -> void
+## Schreibt einen Platz; der Spielstand wählt A oder B nach Regel 8.
+@abstract func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int        # Auftrags-ID
+## Hängt einen Journal-Eintrag an; Wächterprüfung in derselben Transaktion.
+@abstract func journal_anhaengen(log_index: int, kommando: Kommando) -> int          # Auftrags-ID
+## Entfernt Einträge bis log_ende, wenn beide Plätze sie bestätigt enthalten (Regel 9).
+@abstract func journal_kuerzen(log_ende: int) -> int
+@abstract func klein_schreiben(schluessel: StringName, wert: int) -> int             # zuletzt_aktiv, zielzeit
+@abstract func schreibt() -> bool                                                     # offene Platztransaktion
+@abstract func generation() -> int
+
+# src/spielstand/adapter/speicher_adapter.gd — intern im Spielstand
+@abstract class_name SpeicherAdapter extends RefCounted
+signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
+@abstract func beanspruchen(auftrag_id: int) -> void
+@abstract func schreiben(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
+		daten: PackedByteArray, generation: int) -> void
+@abstract func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,
+		generation: int) -> void
+@abstract func lesen_alle(auftrag_id: int, store: StringName) -> void
+
+# src/spielstand/export.gd
+func exportieren() -> PackedByteArray          # LWEX aus bestätigten Bytes, ohne Kern und Regeldaten
+func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
+```
+
+`Dictionary` erscheint hier nur als Übergabe der Abschnitte; der Kodierer sortiert die Schlüssel nach UTF-8-Bytes, bevor er kodiert. Kein Kernzustand iteriert über ein `Dictionary` (ADR-0001).
+
+### Implementation Guidelines
+
+- Ein Schreiben **darf nie** vor `oncomplete` als bestätigt gelten. `onerror` und `onabort` **müssen** als gescheitert gemeldet werden.
+- Wächterlesen und Schreiben **müssen** in derselben Transaktion liegen, im `onsuccess` der Leseanfrage im Brücken-Skript. Zwischen Lesen und Schreiben **darf es nie** einen Rundweg nach GDScript geben.
+- Außer dem Beanspruchen **muss** jede Transaktion genau einen Store umfassen.
+- int64-Werte **dürfen nie** als JS-Number über die Brücke gehen. Vergleiche in JS **müssen** über `DataView.getBigInt64` laufen.
+- Callbacks aus `JavaScriptBridge.create_callback` **müssen** als Mitgliedsvariable gehalten werden und **müssen** genau einen Parameter `args: Array` haben.
+- Der Spielstand **darf nie** `user://`, `FileAccess` oder `localStorage` für Plätze, Journal oder kleine Einträge nutzen.
+- Höchstens eine Platztransaktion **darf** offen sein, auch nach Fristablauf.
+- Kodieren **muss** am Ereignisrand beginnen. Ein Fließkommawert oder gemischte Tabellenschlüssel **müssen** das Kodieren scheitern lassen und System und Schlüssel protokollieren.
+- Die Ladereihenfolge aus Abschnitt 9 **muss** genau so eingehalten werden. Kein Journal-Kommando **darf** vor Schritt 11 wirken.
+- Migrationen **müssen** auf einer Kopie laufen. Ein scheiternder Abschnitt **muss** das ganze Laden scheitern lassen, ohne ein Byte der Plätze zu ändern.
+- Jede Spielstand-Logik **muss** gegen `FakeAdapter` testbar sein; `IdbAdapter` **darf** keine Logik außer Übersetzung enthalten.
+- Export und Download **müssen** aus einem Tipp des Spielers ausgelöst werden.
+
+## Alternatives Considered
+
+### Alternative 1: `user://` mit `FileAccess`
+- **Description**: Plätze und Journal als Dateien unter `user://`, Godot synchronisiert sie in seine eigene IndexedDB.
+- **Pros**: Plattformneutral, kein JavaScript, gleicher Code für alle Ziele.
+- **Cons**: Keine Bestätigung; `close()` setzt nur `idb_needs_sync`. Godot liest `/userfs` nur beim Start, ein zweiter Tab bleibt unsichtbar. In Chromium gingen alle 4 Einträge verloren (Spike 3).
+- **Estimated Effort**: Geringer als die gewählte Lösung.
+- **Rejection Reason**: Kern Regel 11 und 26 verlangen eine Bestätigung vor der Wirkung; `user://` kann sie nicht liefern.
+
+### Alternative 2: `localStorage`
+- **Description**: Plätze als Base64-Text in `localStorage`.
+- **Pros**: Synchron, einfach, keine Transaktionen.
+- **Cons**: Nur Text, rund ein Drittel größer; kleine Quote (meist rund 5 MB je Ursprung, für Safari nicht belegt); kein Transaktionsbegriff, also kein Wächter in derselben Transaktion; synchrones Schreiben blockiert den Hauptthread; Persistenz nach dem Schließen ist für iOS nicht belegt.
+- **Estimated Effort**: Geringer als die gewählte Lösung.
+- **Rejection Reason**: Kein atomarer Wächter, Größe und Dauerhaftigkeit unbelegt.
+
+### Alternative 3: Origin Private File System (OPFS)
+- **Description**: Dateien im privaten Dateisystem des Ursprungs, geschrieben über `FileSystemWritableFileStream` oder synchron im Worker.
+- **Pros**: Binärdaten nativ, schnelle Schreibvorgänge, große Quote.
+- **Cons**: Der synchrone Zugriff gibt es nur in einem Worker, und Worker sind im Single-Thread-Export nicht vorgesehen. Die asynchrone Variante kennt keine Transaktion über Wächter und Daten. Kein Spike hat OPFS auf dem iPhone geprüft.
+- **Estimated Effort**: Höher als die gewählte Lösung, dazu ein neuer Spike.
+- **Rejection Reason**: Kein atomarer Wächter, ungeprüft auf dem Referenzgerät.
+
+## Consequences
+
+### Positive
+- Ein bestätigtes Kommando übersteht einen sofort geschlossenen Tab; das ist für Weg B gemessen (10 von 10).
+- Zwei Tabs können sich nicht gegenseitig überschreiben.
+- Ein halb geschriebener Platz fällt an der Datenprüfsumme auf; der andere Platz gilt.
+- Gleicher Block auf jedem Gerät, ohne Bitverlust; Golden-Run und Export vergleichen Bytes.
+- Der Kern bleibt frei von Plattformcode und ist headless testbar.
+
+### Negative
+- Eigener JavaScript-Code muss gepflegt werden; er hat keine Entsprechung auf anderen Zielen.
+- Zwei Brückenwege (Puffer oder Base64) bleiben bis zum Prüftest offen.
+- Die Ladereihenfolge ist lang und muss für jedes neue Fachsystem mit abgeleitetem Zustand erweitert werden.
+- Der Ausweichweg „Kopie, dann Kodieren in Scheiben“ kostet eine weitere Zustandskopie im Speicher.
+
+### Neutral
+- Der Spielstand kennt die Inhalte der Abschnitte nicht; die Fachsysteme tragen ihre Migrationen.
+- `src/gemeinsam/wertbaum/` kommt als neuer Modulpfad hinzu.
+
+## Risks
+
+- **WebKit rollt eine abgebrochene Transaktion nicht vollständig zurück.** Gegenmaßnahme: Datenprüfsumme je Platz, zwei Plätze im Wechsel, Journal; Abbruchtest vor Accepted.
+- **`PackedByteArray` kommt nicht als Puffer in JS an.** Gegenmaßnahme: Base64-Weg hinter derselben Adapterfunktion; Prüftest vor dem Bau.
+- **Eine hängende Platztransaktion blockiert das Beanspruchen eines neuen Tabs** (NOT SOURCEABLE). Gegenmaßnahme: Ladebildschirm im neuen Tab; Beobachtung im Abbruchtest, Fall B.
+- **Kodieren dauert länger als `c_max_us`.** Gegenmaßnahme: Ausweichweg aus Abschnitt 10; Messung mit Spielstand AC-42.
+- **Speichermangel wird erst am Scheitern erkannt.** Gegenmaßnahme: Meldung „Speicher voll“ mit Export; Messung an Prüfpunkt A laut Spielstand Open Questions.
+- **Journal wächst ohne Grenze, solange die GDD-Änderung nicht freigegeben ist.** Gegenmaßnahme: Zähler und Protokoll; Entscheidung des Nutzers an Prüfpunkt A.
+- **Einfrieren unter iOS lässt die Frist ablaufen.** Gegenmaßnahme: „nicht gesichert“ endet bei späterer Bestätigung (Spielstand Edge Cases).
+
+## GDD Requirements Addressed
+
+| GDD System | Requirement | How This ADR Addresses It |
+|------------|-------------|--------------------------|
+| simulationskern.md | Regel 26, TR-kern-011 (provisional, vergeben in ADR-0001): zwei Plätze, Journal, Generation, `journal_basis`, IndexedDB über `JavaScriptBridge`, Bestätigung bei `oncomplete` | Abschnitte 2, 3, 4 und 6 |
+| simulationskern.md | Regel 11, TR-kern-003: Journal vor Wirkung, `journal_frist_ms`, `nicht_gesichert` | Abschnitt 6; Port `journal_anhaengen` mit Signal `geschrieben` |
+| spielstand.md | TR-spielstand-001: eigene IndexedDB, drei Stores, Fake-Speicher | Abschnitte 1, 2 und 14 |
+| spielstand.md | TR-spielstand-002, TR-spielstand-003: Binärformat `LWSS`, bytegleich, kein Bitverlust über 2^53 | Abschnitte 5 und 7 |
+| spielstand.md | TR-spielstand-004: reservierte Eigenabschnitte | Abschnitt 7; Build-Prüfung im Modulvertrag (ADR-0005) |
+| spielstand.md | TR-spielstand-005, TR-spielstand-006: Sicherungspunkte, Bestätigung nur bei `oncomplete`, Frist | Abschnitte 3 und 6 |
+| spielstand.md | TR-spielstand-007: Generations-Wächter in derselben Transaktion | Abschnitt 4 |
+| spielstand.md | TR-spielstand-008, TR-spielstand-009: Ladepipeline, Migration, Formatversion zuerst | Abschnitte 8 und 9 |
+| spielstand.md | TR-spielstand-010: Datenprüfsumme | Abschnitt 7 |
+| spielstand.md | TR-spielstand-011: Log ab `log_beginn`, `log_voll` | Abschnitt 14; Formel bleibt im GDD |
+| spielstand.md | TR-spielstand-012, TR-spielstand-013: Export `LWEX`, Import | Abschnitt 13 |
+| spielstand.md | TR-spielstand-014: Tab oder App, `persist()` | Adapter fragt `display-mode` und `persist()` über die Brücke ab; Abschnitt 1 |
+| spielstand.md | TR-spielstand-015: Kodieren am Ereignisrand, Dauer gemessen, notfalls in Scheiben | Abschnitt 10 |
+| spielstand.md | Formel `wiedergabe_max`, Edge Case „dauerhaft scheiternde Plätze“ | Abschnitt 11 (Vorschlag, braucht GDD-Änderung) |
+| weltdaten.md | TR-weltdaten-006: ungültige Regeldaten lassen beide Plätze bytegleich, Export bleibt | Ladereihenfolge Schritt 1; keine Generation vor gültigen Regeldaten |
+| weltdaten.md | TR-weltdaten-012: entfernte Kennung in Zustand oder Kommando | Schritt 5 (`hat_kennung` in Migrationen), Schritt 11 (Kommando verworfen) |
+| fracht-und-nachfrage.md | TR-fracht-006, TR-fracht-012: Wegplan nach dem Laden vor dem ersten Ereignis; Abschnitt nach Spielstand Regel 12 | Schritt 8 |
+| engpass-und-grundsaetze.md | TR-engpass-006, TR-engpass-009: nichts neu berechnet; Zuweisung bei gestiegenem `start_kais` | Schritte 9 und 10 |
+| liniennetz-und-takt.md, schiffe-und-reisen.md, wirtschaft-und-abrechnung.md | TR-liniennetz-002, TR-schiffe-005, TR-wirtschaft-002, TR-wirtschaft-007: Abschnitt mit Version, int64 in der Prüfsumme | Abschnitte 5, 7 und 8 |
+
+## Performance Implications
+
+- **CPU**: Journal-Eintrag im Mittel 2,44 ms bis `oncomplete` (Spike 3); das blockiert den Hauptthread nicht, weil die Bestätigung asynchron kommt. Kodieren eines Platzes und Datenprüfsumme laufen im Hauptthread; Dauer offen (Spielstand AC-42). Ausweichweg ab `c_max_us`.
+- **Memory**: Ein dekodierter Platz und eine Kopie während der Migration; im Ausweichweg eine Zustandskopie mehr (Spike 2: 442 KB je Kopie mit künstlichen Systemen).
+- **Load Time**: Lesen zweier Plätze, Datenprüfsumme, Migration und Journal-Auswahl zählen zu `load_cached_ms` 1000. Gemessen ist davon nichts; `platz_bytes` und die Wiedergabezeit je Eintrag sind Messgrößen.
+- **Network**: Keine. Export und Import laufen lokal.
+
+**Messungen.** Die Kodierdauer, `platz_bytes`, die Schreibdauer und `k_schreiben` (Spielstand AC-42) stehen in `architecture.md` als „Prüfpunkt B laut Messliste“. `production/estimates/pruefpunkt-a-messliste.md` enthält dafür derzeit keine Zeile. Die Aufnahme in die Messliste ist eine Entscheidung des Nutzers; diese ADR ändert die Liste nicht.
+
+## Migration Plan
+
+Es gibt keinen bestehenden Code. Bauabfolge: Wertbaum-Kodierer mit Tests; `FakeAdapter`; Spielstand-Logik gegen den Fake (Spielstand AC-01 bis AC-37, AC-44, AC-45); Brücken-Skript und `IdbAdapter`; Prüftest der Brückenwege und Abbruchtest am iPhone; Integration mit dem Kern.
+
+**Rollback plan**: Fällt der Abbruchtest durch und lehnt der Nutzer das Risiko ab, bleibt das Format `LWSS`; nur der Adapter wird ersetzt. In Frage kommt dann ein Copy-on-Write-Schema mit neuen Schlüsseln je Sicherungsnummer statt Überschreiben der Plätze A und B. Das ändert nur `IdbAdapter` und das Brücken-Skript, nicht den Port.
+
+## Validation Criteria
+
+- Spielstand AC-01 bis AC-37, AC-44 und AC-45 bestehen headless gegen `FakeAdapter`.
+- Spielstand AC-38 besteht im Web-Build in Chromium über Playwright (`playwright@claude-plugins-official`) und von Hand auf dem iPhone 18 Pro.
+- Prüftest Brücke: ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) 100 Rundwege ohne Abweichung.
+- Spielstand AC-42 liefert Kodierdauer, `platz_bytes` und Schreibdauer; liegt das Kodier-Maximum über `c_max_us`, wird der Ausweichweg gebaut.
+
+**Testskizze Abbruchtest am iPhone (Bedingung für Accepted).** Aufbau wie Spike 3: eigener Build über HTTPS, Versuchsprotokoll auf dem Server, damit ein verlorener Zähler nicht wie ein verlorener Eintrag aussieht. Platz A enthält einen bekannten alten Block mit gültiger Datenprüfsumme.
+
+- **Fall A, ausdrücklicher Abbruch (W3C §2.7.1):** Eine Transaktion auf `plaetze` schreibt Wächter und einen neuen Block von rund 1 MB in mehreren `put`-Aufrufen und ruft vor dem Ende `tx.abort()`. Danach liest eine neue Transaktion Platz A. Bestanden heißt: 50 von 50 Mal ist der alte Block bytegleich da, und der Wächter ist unverändert.
+- **Fall B, harter Abbruch:** Ein Platzschreiben von rund 5 MB läuft; der Nutzer wischt Safari während des Schreibens weg (Startzeitpunkt im Protokoll). Nach dem Neustart wird Platz A gelesen. Bestanden heißt: 20 von 20 Mal ist Platz A entweder der alte oder der neue Block mit gültiger Datenprüfsumme, nie eine Mischung. Zusätzlich wird beobachtet, ob ein zweiter Tab beim Beanspruchen hinter einer hängenden Transaktion wartet und wie lange.
+- **Auswertung:** Ein Mischblock in Fall B oder ein veränderter Block in Fall A ist ein Befund. Dann bleibt die ADR Proposed, und der Rollback-Plan wird geprüft. Die Datenprüfsumme fängt einen Mischblock trotzdem ab; der Befund betrifft nur, ob der Spielstand sich darauf verlassen darf.
+
+## Related
+
+- `docs/architecture/architecture.md` (Ports, Module Ownership, Ladefluss, Required ADRs, Open Questions)
+- `docs/architecture/adr-0001-simulationskern.md` (definiert `SpeicherPort`, Journal-Pflicht; Abhängigkeit)
+- `docs/architecture/adr-0004-regeldaten-weltdaten-datenformat.md` (Regeldaten-Lader, `hat_kennung`; Abhängigkeit)
+- ADR-0005 (Modulvertrag, Migrationen, Invarianten-Prüfung), ADR-0006 (Zwischenstände und Kontrollaufträge bei Regeldaten-Wechsel), ADR-0008 (Fake-Speicher in Tests)
+- `docs/architecture/tr-baseline-vorlaeufig.md`, Teil A
+- `design/gdd/spielstand.md`, `design/gdd/simulationskern.md` (Regeln 11, 26; Edge Cases), `design/gdd/weltdaten.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/engpass-und-grundsaetze.md`
+- `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`, `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md`
+
+## GDD-Folge-Änderungen
+
+Diese ADR ändert keine GDD. Jede Änderung braucht die Freigabe des Nutzers.
+
+| GDD | Stelle | Änderung |
+|---|---|---|
+| `spielstand.md` | Edge Case „Platzschreiben dauerhaft scheitern“, Formel `wiedergabe_max`, Open Questions | Journal-Obergrenze `journal_eintraege_max` (Klasse B, vorläufig 1024) statt „keine harte Grenze“, falls der Nutzer zustimmt |
+| `spielstand.md` | Regel 11 | Klarstellen, dass „Journal anhängen“ die Einträge nur übergibt und sie erst im Nachholen wirken; Post-Load-Schritte (Regeldaten-Wechsel, Wegplan, Kai-Zuweisung, Invarianten) zwischen Übernahme und erstem Ereignis nennen |
+| `spielstand.md` | Open Questions „Speicherweg“ | als entschieden in ADR-0002 vermerken |
+| `engpass-und-grundsaetze.md` | Edge Case (EG:280) „beim Laden der Regeldaten“ | auf „nach der Übernahme des Spielstands, nach dem Wegplan“ präzisieren |
+| `architecture.md` | API Boundaries, Module Ownership | asynchrone Signaturen des `SpeicherPort`; Pfad `src/gemeinsam/wertbaum/` (kein GDD; Dokumentpflege) |

@@ -1,0 +1,269 @@
+# Linienwerk mit Hausflagge — Master Architecture
+
+## Document Status
+
+- **Version:** 1 (Entwurf)
+- **Last Updated:** 2026-11-23
+- **Engine:** Godot 4.7.2 (`.godot-sdk/`, nur Web-Exportvorlagen), GDScript, Web-Export, Compatibility-Renderer
+- **Referenzgerät:** iPhone mit Safari (Tab und Home-Screen-App)
+- **GDDs Covered:** alle 20 Approved-MVP-GDDs aus `design/gdd/systems-index.md`: Simulationskern, Weltdaten, Spielstand, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, KI-Reederei, Ereignisse, Karte und Netzdarstellung, Zeitraffer/Rückkehr/Logbuch, Entscheidungs-Oberfläche, Reederei-Identität, Einstieg, Test-Messung
+- **ADRs Referenced:** ADR-0001 bis ADR-0008 (alle Proposed, siehe „Required ADRs“)
+- **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 224 vorläufige TR-IDs (83 Fundament, 75 Entscheiden, 66 Anzeige)
+- **TD-ARCHITECTURE:** 2026-11-23 — skipped — lean mode
+- **LP-FEASIBILITY:** 2026-11-23 — skipped — lean mode
+- **Messpunkte:** Die offenen Messungen stehen in `production/estimates/pruefpunkt-a-messliste.md` (Commit ed9fe58). Dieses Dokument und die ADRs verweisen nur darauf und kopieren die Liste nicht.
+
+## Engine Knowledge Gap Summary
+
+Das Sprachmodell kennt Godot etwa bis 4.3. Die Versionen 4.5, 4.6 und 4.7 liegen nach dem Wissensstand; maßgeblich ist `docs/engine-reference/godot/`.
+
+| Bereich | Risiko | Wirkung auf diese Architektur |
+|---|---|---|
+| GDScript-Sprache (4.5–4.7) | HOCH | Überschreibungen erben typisierte Rückgaben und brauchen ein explizites `return`; `@abstract` und variadische Argumente sind verfügbar; das Schreiben eines Elements eines Packed-Arrays ruft keinen Setter mehr. Der Modulvertrag (ADR-0005) nutzt `@abstract` für Fachsystem-Basisklassen. |
+| Web-Export | HOCH | Nur Single-Thread-Export (`thread_support=false`): alle Rechenarbeit läuft in Zeitscheiben im Hauptthread. HTTPS ist auf dem iPhone Pflicht. `user://` bestätigt das Schreiben nicht und ist für Spielstände ungeeignet; der Spielstand nutzt eine eigene IndexedDB über `JavaScriptBridge` (ADR-0002). JavaScriptBridge-Callbacks müssen als Referenz gehalten werden. `pagehide` und `visibilitychange` sind unzuverlässig (Spike 3: 0 von 68 Schreibvorgängen bei `pagehide`). |
+| JSON und Zahlen | HOCH | Godots JSON liest Zahlen als Float (Spike 1). Regeldaten dürfen Zahlen nicht als JSON-Zahl tragen (ADR-0004). int64-Werte gehen nie als JS-Zahl über die `JavaScriptBridge`, nur als Byte-Puffer (ADR-0002). |
+| Eingabe (4.6+) | MITTEL | Maus und Tastatur nutzen `DEVICE_ID_MOUSE` und `DEVICE_ID_KEYBOARD`, nicht Gerät 0; doppelter Fokus seit 4.6. Betrifft Karte und Entscheidungs-Oberfläche (ADR-0007). |
+| Leerlauf und Zeichnen | MITTEL | `low_processor_mode` zeichnete im Spike 2 Bilder/s im Leerlauf und 60 Bilder/s beim Ziehen. Er verträgt sich nicht ohne Weiteres mit Rechenscheiben, die je Bild verteilt werden (ADR-0003). |
+| Speicher-Messung | MITTEL | `OS.get_static_memory_usage()` liefert im Web 0. Speicher wird als WASM-Heap-Spitze gemessen (`project.yaml`: `memory_measure: wasm_heap_peak`, ADR-0008). |
+| Barrierefreiheit (AccessKit, 4.5+) | MITTEL | Nicht Teil dieser ADR-Runde; im späteren Web-Plattform-Bündel. |
+| WebKit-IndexedDB | NICHT BELEGBAR | Ob WebKit abgebrochene Transaktionen vollständig zurückrollt, ist ungeprüft. ADR-0002 bleibt deshalb Proposed. |
+
+## Technical Requirements Baseline
+
+Die 224 vorläufigen Anforderungen stehen mit Zeilenverweisen in `docs/architecture/tr-baseline-vorlaeufig.md`. `/architecture-review` vergibt die endgültigen IDs und füllt `docs/architecture/tr-registry.yaml`. Die Kausal-Tag-Anforderungen dort gelten seit der Entscheidung vom 2026-11-23 als überholt (ADR-0001, Abschnitt Tags).
+
+## System Layer Map
+
+```
+┌───────────────────────────────────────────────────────────────────────────┐
+│ PRESENTATION   Karte und Netzdarstellung · Zeitraffer/Rückkehr/Logbuch ·  │
+│                Entscheidungs-Oberfläche · Reederei-Identität (UI) ·      │
+│                Einstieg                                                   │
+├───────────────────────────────────────────────────────────────────────────┤
+│ FEATURE        Brennpunkte und Maßnahmen · Prognose · Nachweis ·          │
+│                Investitionen und Netzstile · KI-Reederei · Ereignisse ·   │
+│                Test-Messung                                               │
+├───────────────────────────────────────────────────────────────────────────┤
+│ CORE           Liniennetz und Takt · Fracht und Nachfrage ·               │
+│                Schiffe und Reisen · Engpass und Grundsätze ·              │
+│                Wirtschaft und Abrechnung                                  │
+├───────────────────────────────────────────────────────────────────────────┤
+│ FOUNDATION     Simulationskern · Weltdaten/Regeldaten-Lader · Spielstand  │
+│                · Host (Uhr, Sichtbarkeit, Scheibenbudget, Hauptschleife)  │
+├───────────────────────────────────────────────────────────────────────────┤
+│ PLATFORM       Godot 4.7.2 Web (Single-Thread, Compatibility) · WebKit/   │
+│                Safari · IndexedDB · JavaScriptBridge · Service Worker     │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+**Warum so geschnitten.** Der Simulationskern ist die Stelle, an der Determinismus, Nachholen, Fork und Speichern zusammenlaufen; er darf nichts von Engine, Szene oder Oberfläche wissen (Konzept-Bedingung 1). Deshalb liegen Kern, Regeldaten-Lader und Spielstand in der Foundation, aber getrennt: Der Kern definiert die Ports, der Host und der Spielstand füllen sie. Der Host ist die einzige Schicht, die Godot-Knoten, Uhr und Browser-Ereignisse kennt.
+
+Die fünf Core-Systeme sind die Fachlogik des Liniennetzes. Sie rufen sich innerhalb eines Ereignisses synchron auf (zum Beispiel Schiffe → Liniennetz `abfahrt_reservieren`), wie die GDDs es festlegen; das ist erlaubt, weil sie alle im selben Kernschritt und im selben Zustand laufen.
+
+Die Feature-Systeme bauen darauf auf: Entscheiden (Brennpunkte, Prognose, Nachweis, Investitionen), Gegenspieler (KI-Reederei), Störungen (Ereignisse) und Messung. Prognose und Nachweis brauchen den Fork des Kerns.
+
+Presentation liest nur Lesesichten (Snapshots) und den Ereignisstrom. Sie schreibt nie in den Zustand. Der einzige Schreibweg ist der Kommando-Port, und den benutzt nur die Entscheidungs-Oberfläche.
+
+**Zu Index-Zeile 39 (A15).** Der Index sagt „Spielstand hängt vom Simulationskern ab“. Das bleibt richtig: Der Kern definiert den Port `SpeicherPort` (Schnittstelle, keine Implementierung), der Spielstand implementiert ihn samt Schema, und der Host verdrahtet beide. Der Kern hängt damit nur von seiner eigenen Schnittstelle ab, nie vom Spielstand. Die Abhängigkeit „hart“ in der Kern-Tabelle meint den Port, nicht das Modul (ADR-0001, ADR-0002).
+
+## Module Ownership
+
+Code-Wurzel `src/` (Godot), Tests unter `tests/unit/<system>/` und `tests/integration/<system>/`.
+
+| Modul | Pfad | Besitzt | Stellt bereit | Verbraucht | Engine-APIs (Risiko) |
+|---|---|---|---|---|---|
+| Simulationskern | `src/kern/` | Ereigniswarteschlange, Spielzeit, PRNG-Zustand, Kommando-Log, Journal-Auftrag, Eingriffs-IDs, Besitzer und `quelle`, Zustand Laden/Nachholen/Live/Pausiert, Fork, Zwischenstände, Kontrollverläufe | `KommandoPort`, `LesesichtPort`, `EreignisstromPort`, Fork-API, Modul-Registrierung | `SpeicherPort`, `UhrPort`, `ScheibenPort` (vom Host injiziert); Regeldaten | nur `RefCounted`, `PackedByteArray`, `PackedInt64Array` (NIEDRIG); keine Knoten, kein `Time`, kein `OS` |
+| Gemeinsamer Wertbaum-Kodierer | `src/gemeinsam/wertbaum/` | kanonische Kodierung für Prüfsumme, Abdruck und Spielstand | Kodieren/Dekodieren | nichts | keine (NIEDRIG) |
+| Regeldaten/Weltdaten | `src/welt/` | Regeldaten (Klasse A), Darstellungsdaten, Klasse-B-Stellschrauben, Abdruck | unveränderliche Lese-Objekte, `hat_kennung`, Ladeprüfung | Dateien aus `assets/data/` | `FileAccess` (NIEDRIG), eigener Zahlenparser statt JSON-Zahlen (ADR-0004) |
+| Spielstand | `src/spielstand/` | Schema `LWSS`, Plätze, Journal-Store, Generation, Migrationen, Export `LWEX` | Implementierung von `SpeicherPort`, Export/Import | Kern-Zustandsblöcke je Abschnitt | `JavaScriptBridge` (HOCH), IndexedDB, Fake-Speicher headless |
+| Host | `src/host/` | Hauptschleife, Uhr, Sichtbarkeit, Scheibenbudget, Leerlaufmodus, Drosselungs-Erkennung | `UhrPort`, `ScheibenPort`, Lebenszyklus | Kern, Spielstand, Presentation | `Node._process`, `OS.low_processor_usage_mode`, `JavaScriptBridge` (HOCH) |
+| Core-Fachsysteme | `src/systeme/<system>/` (`liniennetz`, `fracht`, `schiffe`, `engpass`, `wirtschaft`) | je ihren Zustandsabschnitt | Kommando-Prüfung ihrer Kommandoarten, Lesesichten, synchrone Fachaufrufe | Kern-Modulvertrag, Regeldaten | keine (Kernlogik, `RefCounted`) |
+| Feature-Fachsysteme | `src/systeme/<system>/` (`brennpunkte`, `prognose`, `nachweis`, `investitionen`, `ki`, `ereignisse`, `messung`) | je ihren Abschnitt bzw. `verwaltung` | Lesesichten, Kommandoarten (Investitionen), Fork-Aufträge (Prognose, Nachweis) | Kern, Core-Lesesichten | keine |
+| Presentation | `src/anzeige/<screen>/` (`karte`, `zeitraffer`, `oberflaeche`, `identitaet`, `einstieg`) | Szenen, Darstellungszustand (Kamera, Auswahl) | Darstellung, Eingabe | Lesesichten, Ereignisstrom, `KommandoPort` (nur Oberfläche) | `Control`, `CanvasItem`, Eingabe 4.6+ (MITTEL) |
+
+**Kommando-Sender (A9, vollständig).** Kommandos erreichen den Kern nur über den `KommandoPort` (`kommando_pruefen`, `kommando_senden`).
+
+- **Entscheidungs-Oberfläche:** die einzige Spieler-Front. Sie sendet alle Spielerkommandos und ruft `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot. Sie liest keinen Kernzustand, nur Lesesichten und den Kern-Status über `LesesichtPort`.
+- **KI-Reederei:** sendet ihre Kommandos innerhalb des Kerns über dieselbe Kommando-API (Konzept-Bedingung 4), mit Eingriffs-ID 0.
+- **Prognose und Nachweis:** senden Kommandos nur in ihre eigenen Forks, nie in Live.
+- **Testgerüst:** sendet über den Port nur in Testbauten. Test-Messung sendet nie (Test-Messung AC-1/AC-2), sie liest nur.
+
+Die Systeme Liniennetz (`takt_setzen`, `linie_aufloesen`), Schiffe (`schiffszahl_setzen`), Engpass (`grundsatz_setzen`), Wirtschaft (`kredit_aufnehmen`, `kredit_tilgen`) und Investitionen (`linie_kaufen`, `kai_kaufen`, `schiff_kaufen`, `region_erschliessen`) sind keine Sender. Sie **besitzen** ihre Kommandoarten, das heißt, sie prüfen sie und führen sie aus. Brennpunkte erzeugt die Kandidaten für Maßnahmen und erhält angenommene Kommandos als Meldung (Kern Z.106), um Maßnahmen zu zählen; gesendet wird von der Oberfläche.
+
+## Data Flow
+
+### 1. Bild-Schleife (Live)
+
+```
+Host._process(delta)
+  ├─ UhrPort.jetzt() → Zielzeit
+  ├─ Kern.scheibe(budget_us)         # Live-Ereignisse bis Zielzeit
+  │    └─ danach Restbudget: Kontrollverlauf-Anteil, Prognose-Fork (Rangfolge ADR-0001)
+  ├─ Kern.snapshot_wenn_neu() → Lesesichten (unveränderlich, Snapshot-ID)
+  ├─ Presentation liest Snapshot; Karte zeichnet nur bei neuem Snapshot/Übergang/Ziehen
+  └─ Leerlauf: keine Rechenarbeit offen → low_processor_mode an (ADR-0003)
+```
+
+Synchron, im Hauptthread. Der Kern hält keine Godot-Referenzen; Lesesichten sind Kopien oder unveränderliche Objekte.
+
+### 2. Kommando-Pfad
+
+```
+Oberfläche ──kommando_pruefen──▶ Kern ──▶ besitzendes Fachsystem (wirkungsfreie Prüfung) ──▶ Ergebnis
+Oberfläche ──kommando_senden──▶ Kern: Prüfung → Log-Index → Journal-Auftrag an SpeicherPort
+                                          ◀── oncomplete (Bestätigung) ──┘
+                                  Kern wendet Kommando in Phase 255 an → Meldung an Brennpunkte/Nachweis
+Oberfläche wartet auf Bestätigung (EO L77); nach journal_frist_ms 2000 ohne Bestätigung: Pausiert, „Sichern hängt“
+```
+
+### 3. Laden und Nachholen
+
+```
+Start → Host lädt Regeldaten (Klasse A + B gemeinsam geprüft, ADR-0004)
+      → SpeicherPort.laden(): neuester gültiger Platz (Prüfsumme) + Journal ab journal_basis
+      → Migrationen → Fachsysteme rekonstruieren Abgeleitetes (feste Reihenfolge, ADR-0002)
+      → Kern Zustand Nachholen: Zeitscheiben bis Uhrzeit
+           └─ fällige Kontrollverläufe laufen im Nachweis-Vorlauf mit (S1-c, ADR-0001/0006)
+      → Live; Zeitraffer spielt den Ereignisstrom mit Gegendruck t_lauf ab
+```
+
+### 4. Sichern
+
+Der Kern sichert am Ereignisrand: bei jedem Kommando (Journal), alle `nachhol_sicherung_s` im Nachholen, beim Wechsel nach Pausiert. Plätze werden abwechselnd geschrieben; Bestätigung erst auf `oncomplete` der IndexedDB-Transaktion. Headless nutzt der Kern einen Fake-Speicher.
+
+### 5. Fork (Prognose und Kontrollverlauf)
+
+```
+Kern.fork(art, seed_ersatz) → tiefe Kopie aller Zustandsabschnitte (Spike 2: 442 KB, 0,56 ms)
+                            + geteilte Referenz auf unveränderliche abgeleitete Objekte (Fracht-Wegplan)
+Fork rechnet in Restbudget-Scheiben, sendet eigene Kommandos, liefert Ergebnis an Prognose/Nachweis, wird verworfen
+```
+
+### 6. Ereignisstrom zum Zeitraffer
+
+Der Kern bietet einen `EreignisstromPort`: Der Zeitraffer abonniert Ereignisse des Nachholens und meldet seinen Abspielstand `t_lauf` als Gegendruck zurück. Das ist ein deklarierter Port, keine Abhängigkeit des Kerns vom Zeitraffer (Folge-Änderung Kern L111/L114).
+
+### 7. Messung
+
+Test-Messung liest das Kommando-Log und die Zähler über eine deklarierte Log-Lesesicht des `LesesichtPort`, nicht über Kern-Interna (Folge-Änderung Test-Messung L61).
+
+## API Boundaries
+
+Pseudocode in GDScript-Notation; die verbindlichen Signaturen legen die ADRs fest.
+
+```gdscript
+# src/kern/ports/kommando_port.gd — einzige Schreibschnittstelle
+class_name KommandoPort extends RefCounted
+func kommando_pruefen(kommando: Kommando) -> PruefErgebnis      # wirkungsfrei, deterministisch
+func kommando_senden(kommando: Kommando) -> KommandoAuftrag       # liefert Log-Index; Bestätigung später
+signal kommando_bestaetigt(log_index: int)
+signal kommando_abgelehnt(log_index: int, grund: StringName)
+
+# src/kern/ports/speicher_port.gd — vom Spielstand implementiert, vom Host injiziert
+@abstract class_name SpeicherPort extends RefCounted
+@abstract func platz_schreiben(nummer: int, daten: PackedByteArray, generation: int) -> void
+@abstract func journal_anhaengen(eintrag: PackedByteArray, generation: int) -> void
+@abstract func laden() -> LadeErgebnis
+signal geschrieben(auftrag_id: int, ok: bool)
+
+# src/kern/ports/uhr_port.gd und scheiben_port.gd — vom Host injiziert
+@abstract class_name UhrPort extends RefCounted
+@abstract func jetzt_s() -> int                 # ganzzahlige Spielzeit ab UTC-Epoche
+@abstract class_name ScheibenPort extends RefCounted
+@abstract func budget_us() -> int               # Rechenbudget dieses Bildes
+@abstract func messen_us() -> int               # monotone Wanduhr für Scheibenende
+```
+
+**Invarianten der Grenzen.**
+
+- Presentation ruft nur `LesesichtPort`, `EreignisstromPort` und (nur Oberfläche) `KommandoPort`.
+- Fachsysteme kennen keine Godot-Knoten, keine Uhr und keinen Browser. Ihre Zeit ist die Spielzeit des Kerns.
+- Lesesichten sind unveränderlich oder Kopien; Schreiben in eine Rückgabe ändert den Zustand nicht (Weltdaten AC-19, Karte AC-12).
+- Kein System iteriert über ungeordnete Container im Kern (Konzept-Bedingung 5).
+- Werte, die zwei Systeme halten (Engpass `belegt` gegen Schiffe „Am Kai“, Fracht bediente Linien gegen `schiffe_zugeteilt`, Kaufmarken gegen Flotte), prüft eine Invarianten-Prüfung über Systemgrenzen nach dem Laden und in Testbauten nach jedem Ereignis (ADR-0005).
+
+## ADR Audit
+
+Unter `docs/architecture/` lag vor dieser Runde kein ADR. Es gibt nichts zu prüfen; alle Entscheidungen entstehen mit ADR-0001 bis ADR-0008.
+
+## Required ADRs
+
+### Diese Runde (alle Proposed)
+
+| ADR | Titel | Schicht | Bedingung für Accepted |
+|---|---|---|---|
+| ADR-0001 | Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge | Foundation | D5-Rechenzeit, Dauerlast und Prognose-Laufzeit gemessen an Prüfpunkt A (Messliste); Nutzerfreigabe |
+| ADR-0002 | Spielstand und Speicher-Port | Foundation | WebKit-Rollback abgebrochener Transaktionen geklärt (Abbruchtest am iPhone) oder Risiko vom Nutzer ausdrücklich angenommen |
+| ADR-0003 | Host, Hauptschleife und Web-Plattform | Foundation | Dauerlast an Prüfpunkt A gemessen |
+| ADR-0004 | Regeldaten, Weltdaten und Datenformat | Foundation | Nutzerfreigabe |
+| ADR-0005 | Fachsystem-Modulvertrag | Core | Nutzerfreigabe |
+| ADR-0006 | Prognose- und Nachweis-Pipeline (Kontrollverläufe) | Feature | D5 und Prognose-Laufzeit an Prüfpunkt A gemessen |
+| ADR-0007 | Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand | Presentation | Nutzerfreigabe |
+| ADR-0008 | Test- und Messinfrastruktur | Foundation | Nutzerfreigabe |
+
+### Später (vor `/create-epics` der betroffenen Schicht)
+
+- **Web-Plattform-Bündel:** Zoom und Gesten sperren, Safe Area, Systemgeste Zurück, iOS-Erkennung, `prefers-reduced-motion`, Bildschirmtastatur (Namensfeld des Gründungsblatts gegen EO „Import als Text“), AccessKit.
+- **Offline-Start, Service Worker und PWA-Manifest** (ungeprüft in allen Spikes).
+- **Text und Lokalisierung:** Unicode-NFC und Casefolding für die Namensprüfung (Identität O10, in GDScript ungeprüft).
+- **Build und Auslieferung:** Build-Befehl in `project.yaml` fehlt; Brotli, Cache, HTTPS-Zertifikat.
+
+## Architecture Principles
+
+1. **Der Kern ist headless, deterministisch und billig kopierbar.** Nur Ganzzahl- und Festkommawerte, PRNG je Ziehung aus Weltseed, Quelle, Ereignisart und Index, keine Godot-Knoten im Kern, Zustand als kopierbare Blöcke (Konzept-Bedingungen 1, 5 und neu 11).
+2. **Ein Schreibweg.** Jede Zustandsänderung ist ein geprüftes Kommando im Log; Spieler und KI nutzen dieselbe API, Forks ihre eigene Instanz (Konzept-Bedingung 4).
+3. **Abhängigkeiten zeigen auf Schnittstellen.** Der Kern definiert Ports, Host und Spielstand füllen sie. Plattformcode (`JavaScriptBridge`, `Time`, `OS`) liegt nur im Host und im Spielstand-Adapter.
+4. **Rechnen in Zeitscheiben mit klarer Rangfolge.** Single-Thread-Web erlaubt nur Arbeit in Bildscheiben; jede Arbeit hat ein Budget mit Einheit (Wanduhr des Hauptthreads in µs) und eine Rangfolge (ADR-0001).
+5. **Daten statt Code, zweimal geprüft.** Regeln und Stellschrauben kommen aus versionierten Dateien, Klasse A und Klasse B werden gemeinsam geprüft, Zahlen nie als Float gelesen.
+
+## Entscheidungen dieser Runde zu den angenommenen Risiken des Gate-Checks
+
+Quelle der Risiken: `production/gate-checks/gate-check-technical-setup-2026-11-23.md`. Die vollständige Abdeckung mit Abschnitt und Status steht am Anfang von ADR-0001.
+
+| Punkt | Entscheidung | Wo | Status |
+|---|---|---|---|
+| S1-c | Fällige Kontrollverläufe laufen mit eigenem Budget im Nachholen mit (Nachweis-Vorlauf), der Rest neben Live | ADR-0001, ADR-0006 | Nutzer entschieden 2026-11-23 |
+| S2-a | `zwischenstand_max` bleibt 2; der älteste rechnet zuerst; ein dritter macht den ältesten „nicht ermittelt“ | ADR-0006 | entschieden; Warnhinweis vor dem Bestätigen ist optionale GDD-Folge |
+| S2-b | Rangfolge Live → Nachweis-Vorlauf → Prognose → Kontrollverlauf, mit garantiertem Mindestanteil `kontroll_anteil_min` für Kontrollverläufe | ADR-0001 | entschieden; Prognose-Laufzeit wird an A gemessen |
+| A9 | Vollständige Sender-Liste und Lesewege (oben) | dieses Dokument, ADR-0005, ADR-0007 | entschieden |
+| A15 | Port-Umkehr: Kern definiert `SpeicherPort`, Spielstand implementiert; Index bleibt „Spielstand → Kern“ | dieses Dokument, ADR-0001, ADR-0002 | entschieden |
+| Tag-Listen | Entfallen im MVP; Eingriffs-ID nur in Kommando und Log | ADR-0001 | Nutzer entschieden 2026-11-23 |
+| Invariante | Lader prüft `eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5 und Querbedingungen über Klasse A und B | ADR-0004 | entschieden |
+| Akku/Drosselung | Kontrollverläufe zurückstellen bei gemessener Drosselung oder niedrigem Akku | ADR-0003, ADR-0001 | entschieden |
+| Zustandskopie | Wird Konzept-Bedingung 11 | ADR-0001; Folge-Änderung `game-concept.md` | Nutzer entschieden 2026-11-23 |
+| KI-Zug-Schwelle | Befund-Schwelle der KI wird an `c_max_us` gekoppelt | ADR-0005 | Nutzer entschieden 2026-11-23 |
+
+## GDD-Folge-Änderungen
+
+Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je GDD; dieses Dokument ändert keine GDD.
+
+| GDD | Stelle | Änderung |
+|---|---|---|
+| `game-concept.md` | Bedingung 8 | „Zuordnung über Eingriffs-ID im Kommando-Log und Kontrollverlauf“ statt Kausal-Tags |
+| `game-concept.md` | nach Bedingung 10 | Neue Bedingung 11: Zustand vollständig und billig kopierbar (Fork), bitgleiches Weiterrechnen |
+| `simulationskern.md` | Regel 25, Z.97 | Kontrollverläufe auch im Nachholen (Nachweis-Vorlauf mit Budget) |
+| `simulationskern.md` | Regel 15, `tags_je_objekt_max` | Tag-Listen streichen |
+| `simulationskern.md` | Z.103–112, Z.446, Z.456, Z.458 | Entscheidungs-Oberfläche als Kommando-Sender und Status-Leser über Ports; Zeitraffer über `EreignisstromPort`; Lücken der Tabelle (Ereignisse, KI, Prognose, Nachweis, Investitionen) |
+| `simulationskern.md` | Z.422 gegen Z.398 | Wortlaut „setzt fort“ an Neustart ab Zwischenstand angleichen |
+| `simulationskern.md` | Tuning-Tabelle | neue Klasse-B-Werte `nachweis_vorlauf_us`, `kontroll_anteil_min` |
+| `nachweis.md` | Z.250, Z.252, AC-55 | an Nachweis-Vorlauf und Verdrängung des ältesten Zwischenstands anpassen |
+| Liniennetz, Schiffe, Fracht, Wirtschaft, Ereignisse, KI-Reederei, Investitionen | Tag-Felder und -Weitergabe | Tag-Listen streichen |
+| `ki-reederei.md` | Z.284, AC-45, Z.560 | Befund-Schwelle = `c_max_us` |
+| `test-messung.md` | L61 | Log über Log-Lesesicht |
+| `entscheidungs-oberflaeche.md` / `reederei-identitaet.md` | Tastatur | Namensfeld im Gründungsblatt erlauben (spätere Web-Plattform-ADR) |
+| `systems-index.md` | Z.39 | Vermerk: Abhängigkeit über `SpeicherPort` |
+| veraltete Vermerke | Engpass Z.28/318/320–322, Spielstand Z.302/479, Weltdaten Z.255/345, Zeitraffer L273, Identität L167 | nachziehen |
+
+## Open Questions
+
+| Frage | Klärt | Bis |
+|---|---|---|
+| D5-Rechenzeit, Dauerlast, Prognose-Laufzeit | Messung, `production/estimates/pruefpunkt-a-messliste.md` | Prüfpunkt A |
+| WebKit-Rollback abgebrochener Transaktionen | Abbruchtest am iPhone oder Risikoannahme durch den Nutzer | vor ADR-0002 Accepted |
+| Ereignisbudget je System (Aufteilung der ~38 µs je Ereignis; `ereignisse_pro_tag` nur Platzhalter 26 000) | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
+| Dauer des Platz-Kodierens und `platz_bytes`; eventuell in Scheiben (ADR-0002) | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
+| Platzwahl der Karte (bis 16 ms) gegen Rechenscheibe (8,6 ms) im selben Bild | ADR-0007 legt Verteilung fest, Messung bestätigt | Bau der Karte |
+| Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | ADR-0006 legt Verhalten fest | vor ADR-0006 Accepted |
+| Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
+| Phase des KI-Zugs (Wirtschaft nennt 60, Liniennetz 255 für KI-Kommandos) | ADR-0005 Ereignisart-Liste | vor ADR-0005 Accepted |
+| Speicher und Ladezeit (keine GDD gibt sie vor) | `project.yaml` (512 MB, 3000/1000 ms) gilt; Messung | Prüfpunkt C |

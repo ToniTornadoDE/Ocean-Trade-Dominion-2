@@ -1,0 +1,393 @@
+# ADR-0004: Regeldaten, Weltdaten und Datenformat
+
+## Status
+
+Proposed
+
+> **Bedingung für Accepted:** Freigabe durch den Nutzer (`architecture.md`, „Required ADRs“). Das vorgeschlagene Startbudget der Regeldaten-Prüfung ist vorläufig und wird gemessen; die Messung ist keine Bedingung für Accepted.
+>
+> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+
+## Date
+
+2026-11-23
+
+## Last Verified
+
+2026-11-23
+
+## Decision Makers
+
+technical-director (Agent, Entwurf); Nutzer entscheidet über Accepted.
+
+## Summary
+
+Regeldaten (Klasse A), Stellschrauben (Klasse B) und Darstellungsdaten brauchen ein Format, das Ganzzahlen verlustfrei liest, einen prüfbaren Fingerabdruck und eine Ladeprüfung, die Klasse A und B gemeinsam prüft; Godots JSON liest jede Zahl als Float und scheidet deshalb als Zahlenträger aus. Entschieden wird JSON als Container, in dem jede Zahl als Text-String steht und ein eigener Ganzzahl-Parser sie liest, ein SHA-256-Abdruck je Regeldaten-Abschnitt über eine kanonische, sortierte Kodierung, unveränderliche Leser mit `hat_kennung`, eine feste Prüfreihenfolge über A, B-Vorgaben und B-Datei und ein Bauwerkzeug in headless GDScript.
+
+## Engine Compatibility
+
+| Field | Value |
+|-------|-------|
+| **Engine** | Godot 4.7.2 (`.godot-sdk/`, Web-Export) |
+| **Domain** | Core (Daten, Laden) |
+| **Layer** | Foundation |
+| **Knowledge Risk** | HIGH für das JSON-Verhalten (in Spike 1 belegt, in der Engine-Referenz nicht dokumentiert); MEDIUM für den Rest |
+| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `docs/engine-reference/godot/breaking-changes.md`, `docs/engine-reference/godot/current-best-practices.md`, `docs/engine-reference/godot/modules/web-export.md`, `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md` (L32: JSON liest Zahlen als Float; L34: SHA-256 mit `HashingContext` im Web) |
+| **Post-Cutoff APIs Used** | `@abstract` (4.5) für die Leser-Schnittstelle; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7). `JSON`, `FileAccess` und `HashingContext` sind älter. |
+| **Verification Required** | (1) `JSON.parse` in 4.7.2 liefert JSON-Strings unverändert als `String` und unterscheidet sie per `typeof` von Zahlen. (2) `HashingContext` SHA-256 liefert im Web, in Chromium und headless denselben Abdruck für dieselben Bytes (Spike 1 belegt die Funktion, nicht den Abgleich mit dem Bauwerkzeug). (3) Die Dateien unter `assets/data/` landen ohne Import-Umwandlung im Export (Exportfilter für `*.json`). |
+
+> **Note**: Knowledge Risk ist HIGH. Bei einem Engine-Upgrade ist das JSON-Verhalten neu zu prüfen; bei Abweichung wird diese ADR Superseded und neu geschrieben.
+
+## ADR Dependencies
+
+| Field | Value |
+|-------|-------|
+| **Depends On** | ADR-0001 (Simulationskern: Klasse-A-/B-Begriff, Konstruktor `Kern._init(..., regeln: Regeldaten)`, Invariante der Nachweis-Kontingente; Datei `docs/architecture/adr-0001-simulationskern.md`, Proposed) |
+| **Enables** | ADR-0002 (Ladereihenfolge Schritt 1, `hat_kennung` in Migrationen), ADR-0005 (Regeldaten-Abschnitt je Fachsystem, Prüfhaken), ADR-0006 (Verhalten bei Regeldaten-Wechsel), ADR-0008 (Fixtures `M`, `K`, `D`, `U`, Bauwerkzeug-Tests) |
+| **Blocks** | Epic Weltdaten; jedes Fachsystem, das Regeldaten liest; das Bauwerkzeug |
+| **Ordering Note** | Diese ADR hängt nicht von ADR-0002 ab; so entsteht kein Kreis. Der kanonische Wertbaum-Kodierer (`src/gemeinsam/wertbaum/`) wird hier genutzt und in ADR-0002 beschrieben; er ist ein eigenes Modul ohne Abhängigkeiten. |
+
+## Context
+
+### Problem Statement
+
+Alle Fachsysteme lesen Regeln aus Daten statt aus Code (Coding Standards, Architekturprinzip 5). Regeldaten bestimmen Zustand und Prüfsumme; jede Abweichung zwischen Geräten bricht den Determinismus. Godots JSON liest jede Zahl als Float: `9007199254740993` wird `9007199254740992.0` (Spike 1). Weltdaten Regel 6 verlangt, dass 65.0 als 65 gilt und 65.5 ungültig ist, und lässt offen, wie das Format das unterscheidet (Weltdaten Open Questions). Format, Ladeweg, Abdruck-Verfahren und Bauwerkzeug sind vor dem Gate Technical Setup zu entscheiden (Weltdaten Open Questions).
+
+Dazu kommt ein Querproblem (Widerspruch W9 in `tr-baseline-vorlaeufig.md`): Mehrere Invarianten verbinden Werte der Klasse A mit Werten der Klasse B. Eine Änderung der Klasse-B-Datei kann so eine Invariante brechen, ohne dass die Regeldaten-Version steigt.
+
+### Current State
+
+Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wertebereiche und die Prüfreihenfolge `abdruck` … `distanz_tabelle` fest. Der Kern legt fest, welche Werte Klasse A und welche Klasse B sind (Simulationskern, Tuning Knobs). Spike 1 hat SHA-256 über `HashingContext` im Web erfolgreich laufen lassen.
+
+### Constraints
+
+- Kein Fließkomma in Regeldaten und Zustand (Kern Regel 7, Weltdaten Regel 6).
+- Regeldaten werden mit dem Build ausgeliefert; alte Regeldaten liegen nie bei (Kern Edge Cases „andere Regeldaten“).
+- Die Prüfung läuft beim Start im Hauptthread und zählt zur Startzeit (Weltdaten, TR-weltdaten-011). `project.yaml`: `load_cached_ms` 1000.
+- Wachstum auf 25 Häfen und 300 Distanzen ist vorgesehen (Weltdaten Edge Cases).
+- Das Bauwerkzeug läuft offline; Toleranzband, Dreiecksregel, Land, Knick und Hafenabstand werden nie auf dem Gerät geprüft (Weltdaten Regel 12).
+
+### Requirements
+
+- Ganzzahlen bis int64 ohne Verlust lesen; 65.0 gilt als 65, 65.5 ist `nicht_ganzzahlig`; nie runden, nie klemmen.
+- Regeldaten, Klasse-B-Stellschrauben und Darstellungsdaten getrennt; Darstellungsdaten außerhalb von Abdruck, Version und Prüfsumme.
+- Abdruck je `regeldaten_version`; der Build bricht ab, wenn sich der Inhalt bei gleicher Version ändert; der Lader prüft denselben Abdruck; Reihenfolge in der Datei ist bedeutungslos.
+- Feste Prüfreihenfolge; ein Verstoß der Klasse A erzeugt kein Regeldaten-Objekt, und das Spiel startet nicht.
+- Unveränderliche Leser; `hat_kennung(art, id)` für alle Fachsysteme.
+- Gemeinsame Prüfung von Klasse A und B mit festgelegter Folge bei Verstoß.
+
+## Decision
+
+### 1. Drei Datenklassen in getrennten Dateien
+
+| Datei | Klasse | Inhalt | Version und Abdruck | In der Prüfsumme |
+|---|---|---|---|---|
+| `assets/data/regeldaten/regeldaten.json` | A | Regeldaten aller Systeme, ein Abschnitt je System: `welt`, `kern`, `liniennetz`, `fracht`, `schiffe`, `engpass`, `wirtschaft`, `ereignisse`, `ki`, `investitionen` und weitere | eine `regeldaten_version` für das Bündel; ein Abdruck je Abschnitt | ja, über den Zustand |
+| `assets/data/stellschrauben/vorgaben.json` | B | Vorgaben aller Klasse-B-Werte; vom Build gegen Klasse A geprüft | keine | nein |
+| `assets/data/stellschrauben/stellschrauben.json` | B | aktive Klasse-B-Werte; dieselben Schlüssel wie die Vorgaben | keine | nein |
+| `assets/data/darstellung/weltkarte.json` | Darstellung | Hafenlagen, Namensseite, Bögen, Küstenlinien | keine | nein |
+| `assets/data/regeldaten/abdruecke.json` | Bauwerkzeug | Liste aus Version und Abdruck je Abschnitt für jede je gebaute Version | — | — |
+| `assets/data/regeldaten/kennungen.json` | Bauwerkzeug | alle je vergebenen Kennungen je Art (Weltdaten Regel 4) | — | — |
+
+Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
+
+### 2. Zahlenformat: JSON-Container, Zahlen als Text
+
+Die Dateien sind JSON. Godot liest damit Struktur, Schlüssel und Texte. **Jeder Zahlenwert steht als JSON-String**, zum Beispiel `"distanz": "65"`. Ein eigener Ganzzahl-Parser liest ihn.
+
+**Grammatik eines Zahlen-Strings:**
+
+```
+zahl := ["-"] ziffern ["." nullen]
+ziffern := "0" | ziffer_1_9 { ziffer }
+nullen := "0" { "0" }
+```
+
+- Erlaubt sind also `65`, `-3`, `0`, `65.0` und `65.000`. `65.0` ergibt die Ganzzahl 65.
+- Nicht erlaubt sind `65.5`, `6.5e1`, `+65`, `065`, ` 65`, `65.` und der leere String. Jeder dieser Fälle ergibt `nicht_ganzzahlig`.
+- `-0` ergibt 0.
+- Der Parser akkumuliert Ziffer für Ziffer in int64 und prüft vor jedem Schritt, ob `wert · 10 + ziffer` den Bereich −2^63 bis 2^63−1 verlässt. Ein Überlauf ergibt `bereich`. Der Parser nutzt kein `to_float`, kein `to_int` und keine Float-Zwischenwerte.
+- Ein Feld, dessen Wert nach `typeof` kein `String` ist, also eine rohe JSON-Zahl, ein Wahrheitswert oder `null`, ergibt `nicht_ganzzahlig`. Das Bauwerkzeug schreibt nie rohe Zahlen; eine rohe Zahl in der Datei ist ein Defekt.
+
+**Warum dieses Format.** Es erfüllt Weltdaten Regel 6 unmittelbar: „65.0 gilt als 65, 65.5 ungültig“ ist eine Regel der Grammatik und mit Weltdaten AC-14 prüfbar. Es nutzt den robusten JSON-Leser der Engine für alles außer Zahlen. Das Bauwerkzeug und jede andere Sprache können es schreiben. Der Parser ist klein, ohne Engine-Abhängigkeit und vollständig einheitentestbar.
+
+### 3. Abdruck-Verfahren
+
+- **Verfahren:** SHA-256 über `HashingContext`, Ausgabe als 64 Hex-Zeichen in Kleinbuchstaben.
+- **Umfang:** ein Abdruck je Abschnitt der Regeldaten. Der Abdruck des Abschnitts `welt` deckt genau die Regeldaten der Weltdaten (Weltdaten Regel 14); die Abdrücke der anderen Abschnitte decken deren Regeldaten, zum Beispiel die Phasen im Abschnitt `kern`. `regeldaten_version` und die Abdrücke selbst zählen nicht dazu.
+- **Eingabe:** die kanonische Kodierung des Abschnitts als Wertbaum nach Spielstand Regel 5, mit dem Kodierer aus `src/gemeinsam/wertbaum/`. Vorher wird normalisiert:
+  - Ein Zahlen-String, der die Grammatik erfüllt und in int64 passt, wird zur Ganzzahl. So haben `"65"` und `"65.0"` denselben Abdruck.
+  - Jeder andere Wert bleibt, wie er ist, als Text. So kann der Fixture-Helfer `mit_abdruck(roh)` auch ungültigen Inhalt wie `"65.5"` mit einem gültigen Abdruck versehen (Weltdaten AC-14 bis AC-18).
+  - Listen von Einträgen werden nach der kanonischen Kodierung jedes Eintrags sortiert. Das braucht keine gültige Kennung und macht die Reihenfolge in der Datei bedeutungslos (Weltdaten AC-11, AC-13).
+- **Build:** Das Bauwerkzeug rechnet die Abdrücke. Ist für eine bestehende `regeldaten_version` in `abdruecke.json` ein anderer Abdruck eingetragen, bricht der Build ab.
+- **Lader:** Der Lader rechnet dieselben Abdrücke mit demselben Code und vergleicht sie mit den Einträgen in `regeldaten.json`.
+
+### 4. Unveränderliche Leser und `hat_kennung`
+
+Der Lader liefert ein Objekt `Regeldaten` (RefCounted) mit je einem Leser je Abschnitt. Ein Leser gibt nur Ganzzahlen, `StringName` oder Kopien zurück; Listen gibt er als `PackedInt64Array` oder als neue Arrays aus. Eine Änderung an einer Rückgabe ändert den Katalog nicht (Weltdaten AC-19). Kein Leser hat einen Setter. Listen werden aufsteigend nach Kennung durchlaufen, Distanzen nach (`hafen_a`, `hafen_b`).
+
+`Regeldaten.welt.hat_kennung(art: StringName, id: int) -> bool` beantwortet für `&"region"`, `&"hafen"` und `&"klasse"`, ob ein Eintrag existiert. Die Fachsysteme rufen sie in ihren Migrationen und bei der Prüfung von Kommandos (ADR-0002, Schritte 5 und 11).
+
+Darstellungsdaten liest ein eigener Leser `Darstellung`. Er gehört nicht zu `Regeldaten` und wird nicht an den Kern übergeben.
+
+### 5. Feste Prüfreihenfolge beim Laden
+
+Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und Kennung.
+
+| Stufe | Prüfung | Bei Verstoß |
+|---|---|---|
+| 1 | Klasse A, je Abschnitt in Schlüsselreihenfolge (UTF-8-Bytes): `abdruck`. | Klasse A ungültig: kein `Regeldaten`-Objekt, Spiel startet nicht, „Spieldaten beschädigt …“, beide Plätze bytegleich, Export erreichbar (Weltdaten Edge Cases, AC-22). |
+| 2 | Klasse A, Inhalt je Abschnitt. Im Abschnitt `welt` genau die Reihenfolge aus Weltdaten Regel 13: `tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, `kennung`, `verweis`, `region_ohne_hafen`, `distanz_tabelle`. In den anderen Abschnitten `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, dann die eigenen Prüfungen des Systems in der Reihenfolge seines GDD. | wie Stufe 1 |
+| 3 | Querbedingungen innerhalb der Klasse A, etwa `vorlauf_s` ≤ 604 800 (Ereignisse), jede Stufe von `takt_stufen_s` teilt 86 400 (Liniennetz). | wie Stufe 1 |
+| 4 | Vorgabe-Datei der Klasse B: Felder, Grammatik, Bereiche, Invarianten innerhalb B und gegen Klasse A. | Wie Stufe 1. Ein Verstoß hier ist ein Defekt im Build oder im Cache, weil der Build dieselbe Prüfung ausführt. |
+| 5 | Aktive Klasse-B-Datei: Felder, Grammatik, Bereiche, Invarianten innerhalb B und gegen Klasse A. | Die ganze Klasse-B-Datei wird abgelehnt. Die Vorgaben gelten. Ein Protokolleintrag nennt Stufe, Invariante und Werte. Das Spiel startet. |
+| 6 | Darstellungsdaten. | Nie blockierend: leere Bogenliste, Paar in `darstellungsfehler`, Protokolleintrag (Weltdaten Edge Cases, AC-27). |
+
+Eine Klasse-B-Datei wird nur ganz angenommen oder ganz abgelehnt, nie feldweise. Das hält die Invarianten einfach: Entweder gilt ein geprüfter Satz aus der Datei, oder es gilt der geprüfte Satz der Vorgaben.
+
+### 6. Pflicht-Invarianten über Klasse A und B
+
+| Nr. | Invariante | Klassen | Quelle |
+|---|---|---|---|
+| INV-1 | `eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5, `eingriffe_nachweis_max` ≥ 2, `investitionen_nachweis_max` ≥ 1 | B, B | Kern Tuning Knobs, ADR-0001 Entscheidung 6 |
+| INV-2 | `vorlauf_s` > `horizont_s` | A (Ereignisse), B (Prognose) | Ereignisse Regel 6, Prüfung 1 |
+| INV-3 | `abschluesse_max` ≥ `eingriffe_nachweis_max` | Prognose, B | Prognose, Prüfung beim Laden |
+
+Weitere Querbedingungen aus den GDDs prüft der Lader in derselben Stufe:
+
+- Der letzte Wert von `messpunkte_s` ist gleich `horizont_s` und gleich `fenster_max_s` (Prognose, Prüfung beim Laden).
+- `brennpunkt_max` ≤ `engpass_max` und `frachtberg_pm` ≤ 2000 (Brennpunkte und Maßnahmen).
+- `platz_frist_ms` ≥ `journal_frist_ms` (Spielstand, Formel `platz_frist_abgelaufen`).
+- Neue Klasse-B-Werte aus ADR-0001: `nachweis_vorlauf_us`, `vorlauf_anteil` und `kontroll_anteil_min` liegen in Vorgaben und aktiver Klasse-B-Datei. Zu prüfen: ob `vorlauf_anteil` + `kontroll_anteil_min` ≤ 100 % als Invariante gilt; ADR-0001 nennt keine solche Grenze.
+- `tags_je_objekt_max` entfällt (ADR-0001, Tag-Listen gestrichen) und kommt in keiner Datei vor.
+
+Wo eine Invariante einen Klasse-A-Wert mit einem Klasse-B-Wert verbindet, gilt: Verletzt Klasse A die Invariante schon gegen die Vorgaben, ist Klasse A ungültig (Stufe 3 oder 4). Verletzt erst die aktive Klasse-B-Datei sie, wird diese abgelehnt (Stufe 5). Ereignisse AC-22 bleibt damit erfüllt: `vorlauf_s` 172 800 bei `horizont_s` 172 800 ist ein Datenfehler der Regeldaten.
+
+**AC-Vorschläge** (Pfad `tests/unit/weltdaten/`, Fixtures in `tests/fixtures/weltdaten/`; Regeldaten `R1_M`, Vorgaben `B0` mit `eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2, `abschluesse_max` 3, `horizont_s` 172 800, `vorlauf_s` 176 400 in `R1_M`):
+
+- **AC-RD-01** (Logic, INV-1) **GIVEN** `R1_M` und `B0`, **WHEN** die aktive Klasse-B-Datei die Paare (3, 2), (4, 1), (2, 3), (3, 3), (1, 2), (4, 0) und (5, 1) für (`eingriffe_nachweis_max`, `investitionen_nachweis_max`) trägt, **THEN** werden (3, 2), (4, 1) und (2, 3) angenommen; (3, 3), (1, 2), (4, 0) und (5, 1) lassen die Datei ablehnen, die Werte aus `B0` gelten, das Spiel startet, und je Fall entsteht genau ein Protokolleintrag mit `INV-1` und den Werten.
+- **AC-RD-02** (Logic, INV-2) **GIVEN** `R1_M` mit `vorlauf_s` 176 400, **WHEN** die aktive Klasse-B-Datei `horizont_s` 176 399 beziehungsweise 176 400 trägt, **THEN** wird 176 399 angenommen, und 176 400 lässt die Datei ablehnen; es gilt `horizont_s` 172 800 aus `B0`. **WHEN** stattdessen `R1_M` `vorlauf_s` 172 800 trägt, **THEN** ist Klasse A ungültig, es entsteht kein `Regeldaten`-Objekt, und das Spiel startet nicht.
+- **AC-RD-03** (Logic, INV-3) **GIVEN** `R1_M` und `B0`, **WHEN** die aktive Klasse-B-Datei `abschluesse_max` 2 bei `eingriffe_nachweis_max` 3 beziehungsweise `abschluesse_max` 3 bei `eingriffe_nachweis_max` 3 trägt, **THEN** wird die erste Datei abgelehnt und die zweite angenommen.
+- **AC-RD-04** (Logic, Ganzheit) **GIVEN** eine aktive Klasse-B-Datei mit einem einzigen verletzten Feld und sonst geänderten gültigen Werten, **WHEN** geladen wird, **THEN** gilt kein einziger Wert dieser Datei; alle Werte kommen aus `B0`.
+- **AC-RD-05** (Integration, Build) **GIVEN** eine Vorgabe-Datei, die INV-1 verletzt, **WHEN** der Build läuft, **THEN** bricht er ab und nennt die Invariante; **WHEN** dieselbe Datei an der Prüfung des Builds vorbei geladen wird, **THEN** startet das Spiel nicht.
+- **AC-RD-06** (Logic, Zahlen-Grammatik) **GIVEN** die Strings `"65"`, `"65.0"`, `"65.000"`, `"-0"`, `"65.5"`, `"6.5e1"`, `"+65"`, `"065"`, `""`, die rohe JSON-Zahl 65 und `"9223372036854775808"`, **WHEN** der Parser sie liest, **THEN** ergeben die ersten drei 65 und `"-0"` 0; die nächsten sechs ergeben `nicht_ganzzahlig`, der letzte `bereich`. `"9223372036854775807"` ergibt 2^63−1 bitgleich.
+
+### 7. Bauwerkzeug offline
+
+Das Bauwerkzeug ist headless GDScript unter `tools/weltdaten/`. Es läuft mit dem Godot-Binärprogramm aus `.godot-sdk/` im Modus `--headless --script`. Es nutzt denselben Ganzzahl-Parser, denselben Wertbaum-Kodierer und denselben Abdruck-Code wie der Lader. So können Lader und Werkzeug beim Abdruck nicht auseinanderlaufen.
+
+- Es prüft Toleranzband, Dreiecksregel, Land-Kollision, Knick, Hafenabstand und Referenzraum 390 × 844 dp (Weltdaten Regeln 11 und 12, Edge Cases), dazu alle Prüfungen der Stufen 1 bis 5 für Vorgaben und aktive Klasse-B-Datei.
+- Es schreibt `regeldaten.json` mit Abdrücken, ergänzt `abdruecke.json` und `kennungen.json` und bricht bei jedem Verstoß mit Nennung von Paar, Häfen, Winkel oder Punkt ab.
+- Werkzeug-Konstanten (`toleranz_pm`, `segmente`, `sehne_min`, `hafen_freiraum`, `knick_max`, `sm_je_dp`) liegen in `tools/weltdaten/werkzeug.json` und gehören zu keiner Datenklasse.
+- Testpfad: `tests/unit/weltdaten_bau/` für Weltdaten AC-01 bis AC-12 und AC-30, AC-31.
+- `tools/` ist vom Export ausgeschlossen. Die CI ruft das Werkzeug vor dem Export auf; scheitert es, scheitert der Build.
+
+### 8. Startbudget der Regeldaten-Prüfung (vorläufig)
+
+Weltdaten verlangt eine Zahl (TR-weltdaten-011). Vorschlag: **höchstens 100 ms** für Stufen 1 bis 6 auf dem iPhone 18 Pro mit dem MVP-Umfang (6 Regionen, 12 Häfen, 66 Distanzen, 2 Klassen und die übrigen Abschnitte), **höchstens 250 ms** beim vorgesehenen Wachstum auf 25 Häfen und 300 Distanzen. Das sind 10 beziehungsweise 25 % von `load_cached_ms` 1000.
+
+Begründung: Die Daten umfassen wenige Kilobyte. Die teuren Prüfungen (Dreiecksregel, Geometrie) laufen nur im Bauwerkzeug. Auf dem Gerät bleiben JSON-Parsen, Ganzzahl-Parser, Sortieren, kanonisches Kodieren und SHA-256 über die Abschnitte. Der Rest der Startzeit gehört Engine-Start, Spielstand und Nachholen.
+
+Messung: Die Timer-Auflösung in Safari auf dem iPhone beträgt 1 ms (Spike 1). Gemessen wird deshalb als Summe über 100 Prüfläufe im selben Aufruf, geteilt durch 100. Gemessen wird beim ersten Bau mit Weltdaten. `production/estimates/pruefpunkt-a-messliste.md` enthält für diese Messung derzeit keine Zeile; `architecture.md` legt sie auf Prüfpunkt B. Die Aufnahme in die Messliste entscheidet der Nutzer; diese ADR ändert die Liste nicht.
+
+### 9. Regeldaten-Deploy
+
+Ein Deploy mit neuer `regeldaten_version` verwirft beim nächsten Laden Zwischenstände und offene Kontrollverläufe; die betroffenen Eingriffe erhalten „nicht ermittelt (Regeländerung)“ (Kern Edge Cases, Z.406; Widerspruch W15). Diese ADR benennt die Folge nur. Wie der Nachweis damit umgeht und wie die Release-Taktung das berücksichtigt, legt ADR-0006 fest. Die Trennung von Klasse A und B ist die wichtigste Gegenmaßnahme: Eine Änderung, die nur Klasse B betrifft, erhöht die Version nicht und verwirft nichts.
+
+### Architecture Diagram
+
+```
+ offline (CI, vor dem Export)                   Gerät (Start, Hauptthread)
+ ─────────────────────────────                  ───────────────────────────────────────────
+ Quelle + werkzeug.json                          regeldaten.json ─┐
+        │                                        vorgaben.json  ──┤
+        ▼                                        stellschrauben.json ─┤
+ tools/weltdaten/bauen.gd                        weltkarte.json ──┘
+  ├─ Geometrie, Band, Dreieck, Land                      │
+  ├─ Stufen 1–5 (gleicher Code wie Lader)                ▼
+  ├─ Abdruck je Abschnitt (SHA-256)             src/welt/lader.gd
+  └─▶ regeldaten.json, abdruecke.json,            ├─ JSON.parse (Struktur)
+      kennungen.json                              ├─ Ganzzahl-Parser (Zahlen-Strings)
+                                                  ├─ Stufe 1–3: Klasse A ──✗──▶ Spiel startet nicht
+           src/gemeinsam/wertbaum/  ◀── geteilt ──┤─ Stufe 4: B-Vorgaben ─✗──▶ Spiel startet nicht
+           (kanonische Kodierung)                 ├─ Stufe 5: B aktiv ────✗──▶ Vorgaben gelten + Protokoll
+                                                  └─ Stufe 6: Darstellung ✗──▶ Gerade + Protokoll
+                                                          │
+                                                          ▼
+                                     Regeldaten (unveränderlich, hat_kennung) ─▶ Kern, Fachsysteme
+                                     Stellschrauben (B, geprüft)              ─▶ Kern, Host, Spielstand
+                                     Darstellung                              ─▶ Karte
+```
+
+### Key Interfaces
+
+```gdscript
+# src/welt/ganzzahl.gd
+class_name Ganzzahl extends RefCounted
+## Liest einen Zahlen-String nach der Grammatik aus ADR-0004. Ergebnis: ok, wert, art (&"", &"nicht_ganzzahlig", &"bereich").
+static func lesen(roh: Variant) -> GanzzahlErgebnis
+
+# src/welt/lader.gd
+class_name RegeldatenLader extends RefCounted
+func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: String,
+		darstellung_roh: String) -> LadeBefund
+# LadeBefund: regeln (Regeldaten oder null), stellschrauben (Stellschrauben, immer gesetzt, wenn regeln gesetzt),
+#             darstellung (Darstellung), verstoss_a (Verstoss oder null), protokoll (Array[Verstoss])
+
+# src/welt/regeldaten.gd
+class_name Regeldaten extends RefCounted
+func version() -> int
+func abschnitt(schluessel: StringName) -> RegelLeser      # unveränderlich
+var welt: WeltLeser
+
+# src/welt/welt_leser.gd
+class_name WeltLeser extends RegelLeser
+func hat_kennung(art: StringName, id: int) -> bool        # &"region", &"hafen", &"klasse"
+func haefen() -> PackedInt64Array                          # aufsteigend
+func distanz(hafen_a: int, hafen_b: int) -> int            # hafen_a < hafen_b
+func feld(art: StringName, id: int, feld: StringName) -> int
+
+# src/welt/abdruck.gd
+class_name Abdruck extends RefCounted
+static func rechnen(abschnitt_roh: Dictionary) -> String  # 64 Hex-Zeichen; nimmt auch ungültigen Inhalt an
+```
+
+Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur der Host. So bleibt der Lader ohne Dateisystem testbar (Weltdaten AC-Fixtures `M`).
+
+### Implementation Guidelines
+
+- Zahlenwerte in Daten **dürfen nie** als JSON-Zahl geschrieben oder gelesen werden. Jeder Zahlenwert **muss** durch `Ganzzahl.lesen` laufen.
+- Der Parser **darf nie** `to_float`, `to_int`, `float()` oder `int()` auf den Rohtext anwenden. Überlauf **muss** vor jedem Ziffernschritt geprüft werden.
+- Leser **dürfen nie** einen Setter oder eine Referenz auf interne Container herausgeben.
+- Durchläufe **müssen** aufsteigend nach Kennung beziehungsweise nach (`hafen_a`, `hafen_b`) laufen. `Dictionary`-Iteration über Regeldaten ist im Kern verboten.
+- Die Prüfreihenfolge aus Abschnitt 5 **muss** genau eingehalten werden; gemeldet wird der erste Verstoß.
+- Eine Klasse-B-Datei **muss** ganz angenommen oder ganz abgelehnt werden.
+- Lader und Bauwerkzeug **müssen** denselben Parser, Kodierer und Abdruck-Code nutzen.
+- Darstellungsdaten **dürfen nie** in Abdruck, Version oder Prüfsumme eingehen.
+- Ein neuer Wert **muss** beim Anlegen nach der Kern-Definition als Klasse A oder B eingeordnet werden; die Einordnung steht im GDD des besitzenden Systems.
+- Eine Kennung **darf nie** wiederverwendet werden; das Werkzeug **muss** `kennungen.json` prüfen.
+
+## Alternatives Considered
+
+### Alternative 1: JSON mit rohen Zahlen und Prüfung auf Ganzzahligkeit
+- **Description**: Zahlen als JSON-Zahl; der Lader prüft, ob der Float ganzzahlig ist, und wandelt ihn um.
+- **Pros**: Lesbare Dateien, kein eigener Parser.
+- **Cons**: Godot liest jede Zahl als Float; über 2^53 gehen Bits verloren, ohne dass der Lader es bemerkt (Spike 1). Ein Wert wie 65.0000000000000001 wird still zu 65.0.
+- **Estimated Effort**: Etwas geringer.
+- **Rejection Reason**: Verlustbehaftet und nicht prüfbar; widerspricht Kern Regel 7 und Weltdaten Regel 6.
+
+### Alternative 2: Eigenes Textformat (Zeilen mit Schlüssel und Wert)
+- **Description**: Ein einfaches Zeilenformat mit eigenem Leser für Struktur und Zahlen.
+- **Pros**: Volle Kontrolle über jedes Zeichen; keine Abhängigkeit vom JSON-Leser.
+- **Cons**: Verschachtelte Listen und Tabellen (Distanzen, Anlässe, Takt-Stufen, Küstenlinien) brauchen eine eigene Grammatik und einen eigenen Leser; mehr Code, mehr Tests, keine Werkzeuge.
+- **Estimated Effort**: Deutlich höher.
+- **Rejection Reason**: Der Gewinn gegenüber „JSON mit Zahlen als Text“ beschränkt sich auf die Zahlen, und die löst schon der Ganzzahl-Parser.
+
+### Alternative 3: Godots Variant-Textformat (`ConfigFile`, `.tres`, `str_to_var`)
+- **Description**: Regeldaten als `ConfigFile` oder Ressource; der Variant-Parser unterscheidet `65` (int) und `65.0` (float).
+- **Pros**: int64 ohne Verlust, kein eigener Parser, Editor-Unterstützung.
+- **Cons**: Bindet das Format an die Grammatik der Engine, die sich zwischen Versionen ändern kann (Knowledge Risk HIGH). `65.0` ist dort ein Float und müsste wieder gesondert behandelt werden. Ein Abdruck über die Datei ist nicht reihenfolgefrei; eine kanonische Kodierung braucht es ohnehin. Ressourcen können Objekte erzeugen.
+- **Estimated Effort**: Ähnlich.
+- **Rejection Reason**: Engine-Bindung des Formats und kein Vorteil bei Abdruck und Prüfreihenfolge.
+
+### Alternative 4: Klasse B als Teil der Regeldaten
+- **Description**: Eine Datei, eine Version für alle Werte.
+- **Pros**: Eine Prüfung, keine Querinvarianten über Dateigrenzen.
+- **Cons**: Jede Änderung eines Rechenzeit-Werts erhöht die Version und verwirft Zwischenstände und offene Nachweise (W15).
+- **Estimated Effort**: Geringer.
+- **Rejection Reason**: Widerspricht der Klassen-Definition des Kerns.
+
+## Consequences
+
+### Positive
+- Ganzzahlen bis int64 kommen bitgleich an; „65.0 gilt als 65, 65.5 ungültig“ ist eine Regel der Grammatik und testbar.
+- Abdruck und Prüfung laufen in Lader und Werkzeug mit demselben Code.
+- Ein Klasse-B-Fehler hält das Spiel nicht an; ein Klasse-A-Fehler startet es nie mit falschen Regeln.
+- Änderungen an Klasse B und an Darstellungsdaten verwerfen nichts.
+
+### Negative
+- Datendateien sind weniger bequem von Hand zu pflegen, weil Zahlen in Anführungszeichen stehen.
+- Ein eigener Parser muss gepflegt und getestet werden.
+- Querinvarianten über A und B verteilen sich auf mehrere GDDs; der Lader muss sie alle kennen.
+- Das Bauwerkzeug braucht das Godot-Binärprogramm in der CI.
+
+### Neutral
+- Texte und Lokalisierung bleiben einer späteren ADR vorbehalten.
+- Die Vorgabe-Datei verdoppelt die Klasse-B-Schlüssel; der Build hält beide gleich im Schema.
+
+## Risks
+
+- **Godots JSON ändert die Behandlung von Strings oder Schlüsseln.** Gegenmaßnahme: Parser-Tests in der CI (AC-RD-06); Neuprüfung bei jedem Engine-Upgrade.
+- **Abdruck in Werkzeug und Gerät weicht ab** (etwa durch UTF-8-Sortierung). Gegenmaßnahme: Abgleichtest headless, Chromium und iPhone mit einem goldenen Abdruck.
+- **Querinvarianten fehlen in der Prüfung**, weil ein GDD sie später ergänzt. Gegenmaßnahme: ADR-0005 verlangt, dass jedes System seine Ladeprüfungen als Prüfhaken anmeldet; `/architecture-review` gleicht sie mit den GDDs ab.
+- **Startbudget wird überschritten.** Gegenmaßnahme: Messung beim ersten Bau mit Weltdaten; der Abdruck kann notfalls nur beim ersten Start nach einem Update gerechnet und gecacht werden.
+- **Einordnung A/B einzelner Werte ist in den GDDs widersprüchlich** (siehe GDD-Folge-Änderungen). Gegenmaßnahme: Einordnung nach der Kern-Definition in dieser ADR; Nachzug in den GDDs mit Freigabe.
+
+## GDD Requirements Addressed
+
+| GDD System | Requirement | How This ADR Addresses It |
+|------------|-------------|--------------------------|
+| weltdaten.md | TR-weltdaten-001: Regeldaten und Darstellungsdaten getrennt | Abschnitt 1 |
+| weltdaten.md | TR-weltdaten-002: Weltdaten unveränderlich, Leser liefern Kopien | Abschnitt 4 |
+| weltdaten.md | TR-weltdaten-003: stabile Kennungen, `hat_kennung`, Liste aller vergebenen Kennungen | Abschnitte 4 und 7 (`kennungen.json`) |
+| weltdaten.md | TR-weltdaten-004: geordnete Durchläufe, Dateireihenfolge bedeutungslos | Abschnitte 3 und 4 |
+| weltdaten.md | TR-weltdaten-005: Ganzzahlen, 65.0 gilt als 65, 65.5 ungültig | Abschnitt 2, AC-RD-06 |
+| weltdaten.md | TR-weltdaten-006: feste Prüfreihenfolge, kein Regeldaten-Objekt bei Verstoß | Abschnitt 5 |
+| weltdaten.md | TR-weltdaten-007: Abdruck je Version, Build bricht ab | Abschnitt 3 |
+| weltdaten.md | TR-weltdaten-008: Bauwerkzeug offline, Sprache, Ort, Testpfad | Abschnitt 7 |
+| weltdaten.md | TR-weltdaten-009, TR-weltdaten-010: Darstellungsdaten blockieren nicht; Texte außerhalb des Abdrucks | Abschnitte 1 und 5 (Stufe 6) |
+| weltdaten.md | TR-weltdaten-011: Startbudget der Prüfung | Abschnitt 8 |
+| weltdaten.md | TR-weltdaten-012: `hat_kennung` für entfernte Kennungen | Abschnitt 4; Ablauf in ADR-0002 |
+| simulationskern.md | Tuning Knobs, Klasse A und B; TR-kern-007 (provisional, ADR-0001): Kontingente ≤ 5 | Abschnitte 1 und 6 (INV-1) |
+| ereignisse.md | TR-ereignisse-005: `vorlauf_s` > `horizont_s` | Abschnitt 6 (INV-2), AC-RD-02 |
+| prognose.md | TR-prognose-014: Ladeprüfung, `abschluesse_max` ≥ `eingriffe_nachweis_max`, letzter Messpunkt | Abschnitt 6 (INV-3) |
+| brennpunkte-und-massnahmen.md | TR-brennpunkte-010: Ladeprüfung `frachtberg_pm`, `brennpunkt_max` | Abschnitt 6; Einordnung als GDD-Folge-Änderung |
+| liniennetz-und-takt.md | TR-liniennetz-010: Regeldaten Klasse A, `takt_stufen_s` teilt 86 400 | Abschnitt 5 (Stufe 3) |
+| engpass-und-grundsaetze.md | TR-engpass-009: Regeldaten außerhalb des Bereichs werden abgelehnt | Abschnitt 5 (Stufe 2) |
+| investitionen-und-netzstile.md, ki-reederei.md | TR-investitionen-013, TR-ki-010: Regeldaten Klasse A mit Ladeprüfung | Abschnitte 1 und 5; Prüfhaken je System nach ADR-0005 |
+
+## Performance Implications
+
+- **CPU**: Einmal beim Start: JSON-Parsen weniger Kilobyte, Ganzzahl-Parser, Sortieren, kanonisches Kodieren, SHA-256. Vorschlag höchstens 100 ms im MVP (Abschnitt 8). Zur Laufzeit keine Kosten außer Leser-Aufrufen.
+- **Memory**: Regeldaten und Darstellungsdaten im MVP unter 1 MB; die Rohtexte werden nach dem Laden freigegeben.
+- **Load Time**: Anteil an `load_cached_ms` 1000 höchstens 10 % im MVP.
+- **Network**: Die Dateien liegen im `.pck` und werden mit ihm geladen; keine zusätzlichen Anfragen.
+
+## Migration Plan
+
+Es gibt keinen bestehenden Code. Bauabfolge: Ganzzahl-Parser mit AC-RD-06; Wertbaum-Kodierer (gemeinsam mit ADR-0002); Abdruck; Lader mit Weltdaten AC-13 bis AC-21 gegen Fixture `M`; Querinvarianten AC-RD-01 bis AC-RD-05; Bauwerkzeug mit Weltdaten AC-01 bis AC-12, AC-30, AC-31; Integration Weltdaten AC-22 bis AC-29.
+
+**Rollback plan**: Das Format ist hinter `RegeldatenLader` gekapselt. Ein Wechsel auf ein anderes Containerformat ändert nur Lader und Werkzeug, nicht die Leser. Der Abdruck hängt an der kanonischen Kodierung, nicht an der Datei; ein Formatwechsel ändert ihn deshalb nicht.
+
+## Validation Criteria
+
+- Weltdaten AC-01 bis AC-31 bestehen; AC-14 mit `"65.0"` und `"65.5"` nach der Grammatik aus Abschnitt 2.
+- AC-RD-01 bis AC-RD-06 bestehen.
+- Derselbe Abdruck entsteht im Bauwerkzeug, headless, in Chromium über Playwright (`playwright@claude-plugins-official`) und auf dem iPhone.
+- Die Prüfzeit liegt im Mittel über 100 Läufe unter 100 ms auf dem iPhone 18 Pro mit MVP-Daten.
+- Eine Änderung nur an Darstellungsdaten oder Klasse B ändert weder `regeldaten_version` noch Prüfsumme noch Zwischenstände (Weltdaten AC-23).
+
+## Related
+
+- `docs/architecture/architecture.md` (Module Ownership `src/welt/`, Architekturprinzip 5, Open Questions)
+- `docs/architecture/adr-0001-simulationskern.md` (Klasse A/B, Invariante der Kontingente; Abhängigkeit)
+- `docs/architecture/adr-0002-spielstand-und-speicher-port.md` (Ladereihenfolge, Wertbaum-Kodierer; hängt von dieser ADR ab)
+- ADR-0005 (Prüfhaken je System), ADR-0006 (Regeldaten-Deploy und Kontrollverläufe), ADR-0008 (Fixtures und Bauwerkzeug-Tests)
+- `docs/architecture/tr-baseline-vorlaeufig.md` (Teil A; W8, W9, W15)
+- `design/gdd/weltdaten.md`, `design/gdd/simulationskern.md` (Tuning Knobs), `design/gdd/ereignisse.md`, `design/gdd/prognose.md`, `design/gdd/brennpunkte-und-massnahmen.md`, `design/gdd/engpass-und-grundsaetze.md`
+- `production/estimates/pruefpunkt-a-messliste.md` (Messungen; nur verwiesen)
+- `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md`
+
+## GDD-Folge-Änderungen
+
+Diese ADR ändert keine GDD. Jede Änderung braucht die Freigabe des Nutzers.
+
+| GDD | Stelle | Änderung |
+|---|---|---|
+| `brennpunkte-und-massnahmen.md` | Tuning Knobs (Z.308) | Stellschrauben auf Klasse B; die Begründung „weil die KI-Reederei die Lesesicht nutzt“ ist veraltet (KI-Reederei Z.62, Z.105, Z.360; W8) |
+| `brennpunkte-und-massnahmen.md` | Z.320 | „die alten Regeldaten bleiben gültig“ ersetzen: Bei Klasse B wird die Datei abgelehnt und die Vorgaben gelten; alte Regeldaten liegen nie bei |
+| `engpass-und-grundsaetze.md` | Formulas, Einleitung (Z.121) | „die alten Regeldaten bleiben gültig, wie in den Weltdaten“ ersetzen: Klasse A ungültig heißt, das Spiel startet nicht (Weltdaten Edge Cases) |
+| `prognose.md` | Prüfung beim Laden (Z.394), AC-23, AC-50, Fixture `P0` (Z.562) | Klasse je Stellschraube nennen; `horizont_s`, `eingriffe_nachweis_max` und `abschluesse_max` sind Klasse B; „als Datenfehler abgewiesen“ heißt für Klasse B „Datei abgelehnt, Vorgaben gelten“ |
+| `ereignisse.md` | Regel 6, Prüfung 1 | auf die Querprüfung A gegen B aus ADR-0004 verweisen |
+| `weltdaten.md` | Open Questions (Format, Bauwerkzeug, 65 gegen 65.0), Bauwerkzeug-Testpfad | als entschieden in ADR-0004 vermerken; Testpfad `tests/unit/weltdaten_bau/` |
+| `weltdaten.md` | Regel 14 | Ergänzen, dass jeder Regeldaten-Abschnitt einen eigenen Abdruck nach demselben Verfahren trägt |

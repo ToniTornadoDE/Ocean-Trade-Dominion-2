@@ -1,0 +1,379 @@
+# ADR-0001: Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge
+
+## Status
+
+Proposed
+
+> **Bleibt Proposed bis Prüfpunkt A.** Entscheidung des Nutzers vom 2026-11-23: Diese ADR wird erst Accepted, wenn an Prüfpunkt A die D5-Rechenzeit, die Dauerlast und die Prognose-Laufzeit (S2-b) gemessen sind. Was gemessen wird, steht in `production/estimates/pruefpunkt-a-messliste.md` (Commit ed9fe58); diese ADR kopiert die Liste nicht.
+>
+> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+
+## Date
+
+2026-11-23
+
+## Last Verified
+
+2026-11-23
+
+## Decision Makers
+
+Nutzer (Entscheidungen zu S1-c, Tag-Listen, Zustandskopie und KI-Schwelle am 2026-11-23); Architektur-Entwurf in der Session `/create-architecture`. TD-ARCHITECTURE und LP-FEASIBILITY im Lean-Modus übersprungen.
+
+## Summary
+
+Der Simulationskern muss headless, deterministisch und im Single-Thread-Web gleichzeitig nachholen, live rechnen, Prognosen forken und Kontrollverläufe für den Nachweis rechnen. Entschieden wird: Der Kern ist reines GDScript ohne Knoten hinter Ports, die der Host injiziert, und hat einen einzigen Kommando-Port. Eine feste Rechenrangfolge teilt jedes Bildbudget auf Live, Nachweis-Vorlauf, Prognose und Kontrollverläufe auf. Die Zustandskopie ist eine tiefe Kopie aller Abschnitte, und die Kausal-Tag-Listen entfallen im MVP.
+
+## Abdeckung der Pflichtpunkte
+
+Diese Tabelle ist die Prüfliste für „fertig“. Quelle der Punkte: `production/gate-checks/gate-check-technical-setup-2026-11-23.md` (angenommene Risiken) und der Auftrag zu `/create-architecture`.
+
+| Punkt | Inhalt | Abschnitt | Status |
+|---|---|---|---|
+| S1-c | Kontrollverläufe nur neben Live gegen Nachweis Z.250/AC-55 | Entscheidung 3, „Nachweis-Vorlauf“ | entschieden (Nutzer, Option A) |
+| S2-a | `zwischenstand_max` 2 gegen Nachweis Z.252 | Entscheidung 3, „Zwischenstände“ | entschieden; GDD-Folge |
+| S2-b | Rangfolge Live → Prognose → Kontrollverlauf, „wird gerechnet“ beim Planen | Entscheidung 3, „Rangfolge“ | entschieden; Laufzeit wartet auf Messung A |
+| A9 | vollständige Kommando-Sender und Lesewege | Entscheidung 2 | entschieden |
+| A15 | Richtung Spielstand ↔ Kern | Entscheidung 1, „Ports“ | entschieden |
+| Tag-Listen | bauen oder streichen | Entscheidung 5 | entschieden (Nutzer: streichen) |
+| Invariante | `eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5 | Entscheidung 6 | entschieden; Prüfung in ADR-0004 |
+| Akku/Drosselung | Kontrollverläufe zurückstellen, schlimmster Fall 72 s je 48 h | Entscheidung 3, „Drosselung“ | entschieden; Erkennung in ADR-0003 |
+| Zustandskopie | Fork als Konzept-Bedingung | Entscheidung 4 | entschieden (Nutzer: Bedingung 11); GDD-Folge |
+| D5-Rechenzeit | sechs Kontrollverläufe ≈ 2 525 ms je 48 h (hochgerechnet) | Performance Implications | wartet auf Messung A |
+| KI-Zug gegen `c_max_us` | Schwelle 3800 µs gegen 2000 µs | Entscheidung 3, „Ereignisgrenze“ | entschieden (Nutzer); Details ADR-0005 |
+
+## Engine Compatibility
+
+| Field | Value |
+|-------|-------|
+| **Engine** | Godot 4.7.2 (Web-Export, Single-Thread) |
+| **Domain** | Core |
+| **Layer** | Foundation |
+| **Knowledge Risk** | HIGH (GDScript 4.5–4.7 nach dem Wissensstand des Modells) |
+| **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `breaking-changes.md`, `current-best-practices.md`, `modules/web-export.md`; Spikes `prototypes/simulationskern-spike-2026-11-09/`, `-spike2-`, `-spike3-` |
+| **Post-Cutoff APIs Used** | `@abstract` (4.5) für Port-Klassen; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7) |
+| **Verification Required** | Bitgleichheit Chrome/Safari im Golden-Run (Spike 1 bestanden, mit vollen Fachsystemen erneut); Packed-Array-Elementschreiben ohne Setter (4.5+) darf keine Zustandsänderung verlieren; Messungen an Prüfpunkt A |
+
+## ADR Dependencies
+
+| Field | Value |
+|-------|-------|
+| **Depends On** | None (Grund-ADR) |
+| **Enables** | ADR-0002 (Spielstand), ADR-0003 (Host), ADR-0005 (Modulvertrag), ADR-0006 (Prognose/Nachweis), ADR-0007 (Darstellung), ADR-0008 (Tests) |
+| **Blocks** | Epics Simulationskern und alle Fachsystem-Epics |
+| **Ordering Note** | ADR-0004 (Regeldaten) ist parallel; der Kern liest Regeldaten nur über deren unveränderliche Leser. |
+
+## Context
+
+### Problem Statement
+
+Der Kern ist das Fundament aller 20 MVP-Systeme. Sieben Punkte aus dem Gate-Check Technical Setup sind als Risiken angenommen und müssen vor Accepted entschieden sein. Der wichtigste: Nach Kern Regel 25 (Z.97) laufen Kontrollverläufe nur neben Live. Ein Fenster, das in der Abwesenheit oder durch das Öffnen endet, zeigt sein Ergebnis dann erst mitten im Besuch. Das widerspricht Nachweis Z.250 und AC-55.
+
+### Current State
+
+Es gibt keinen Produktionscode. Drei Spikes belegen:
+- bitgleiche Rechnung (Spike 1);
+- 8,0 µs je künstlichem Ereignis, 414 ms für 48 h Nachholen, 7 ms erste Prognose-Anzeige, Zustandskopie 442 KB in 0,56 ms, voller Kontrollverlauf 1 683 ms (Spike 2);
+- IndexedDB-Bestätigung im Mittel nach 2,44 ms und 0 von 68 Schreibvorgängen bei `pagehide` (Spike 3).
+
+### Constraints
+
+- Web-Export nur Single-Thread: Alle Arbeit läuft in Zeitscheiben im Hauptthread.
+- Determinismus: nur Ganzzahlen und Festkomma, PRNG je Ziehung, keine ungeordneten Container (Konzept-Bedingung 5).
+- Safari-Timer löst 1 ms auf; Budgets unter 1 ms sind einzeln nicht messbar.
+- Stopp-Datum 31. Oktober 2027; Design-Stunden begrenzt.
+
+### Requirements
+
+- Nachholen bis 48 h innerhalb `nachhol_budget_us` 2 000 000 µs Wanduhr; erste Prognose-Anzeige unter `prognose_erstanzeige_us` 100 000 µs.
+- Kein Bild über `scheiben_budget_us` + `c_max_us`.
+- Ergebnis je Eingriff als Differenz zu einem Kontrollverlauf (Kern Regeln 17–19).
+- Kontrollverläufe für Fenster, die in der Abwesenheit enden, möglichst beim Öffnen fertig (Nachweis Z.250, AC-55).
+
+## Decision
+
+### Entscheidung 1: Aufbau und Ports
+
+Der Kern liegt unter `src/kern/` und besteht aus `RefCounted`-Klassen ohne Knoten, ohne `Time`, `OS` und `JavaScriptBridge`. Der Host treibt ihn aus `_process` (ADR-0003).
+
+Der Kern definiert diese Ports als `@abstract`-Klassen:
+
+| Port | Richtung | Implementiert von |
+|---|---|---|
+| `KommandoPort` | hinein, einziger Schreibweg | Kern selbst; genutzt von Entscheidungs-Oberfläche, intern von KI, in Forks von Prognose und Nachweis |
+| `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
+| `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf` | Kern selbst; genutzt vom Zeitraffer |
+| `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
+| `UhrPort` | hinein (Kern ruft) | Host; Fake-Uhr in Tests |
+| `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
+
+**A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.
+
+Der Zustand besteht aus Abschnitten je System mit Schlüssel und Version (Kern Regel 26). Die Ereigniswarteschlange ordnet nach (Zeit, Phase, Quelle, Nummer). Kommandos haben Phase 255 und Quelle 0. Die Liste der Ereignisarten und Phasen legt ADR-0005 fest.
+
+### Entscheidung 2: Kommandos, Sender und Lesewege (A9)
+
+Alle Zustandsänderungen laufen über `KommandoPort.kommando_pruefen` (wirkungsfrei) und `kommando_senden`. Die vollständige Liste:
+
+| Wer | Sendet | Liest | Bemerkung |
+|---|---|---|---|
+| Entscheidungs-Oberfläche | alle Spielerkommandos; `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot | Lesesichten, Kern-Status (Live, Pausiert, „Sichern hängt“, „woanders geöffnet“) | einzige Spieler-Front; liest keinen Kernzustand direkt |
+| KI-Reederei | KI-Kommandos über dieselbe API im Kern, Eingriffs-ID 0 | Lesesichten im Kern | Konzept-Bedingung 4 |
+| Prognose | Kommandos nur in den eigenen Fork | Fork-Ergebnis | nie in Live |
+| Nachweis | Kommandos des Logs ohne den gemessenen Eingriff nur in Kontrollverläufe | Kontrollverlauf-Ergebnis, Log | nie in Live |
+| Brennpunkte | sendet nicht | Meldung über angenommene Kommandos (Kern Z.106) | zählt Maßnahmen |
+| Karte, Identität (Anzeige), Einstieg | senden nicht | Lesesichten | — |
+| Zeitraffer | sendet nicht | `EreignisstromPort`, meldet `t_lauf` zurück | — |
+| Test-Messung | sendet nie (Test-Messung AC-1/AC-2) | Log-Lesesicht, Zähler | Testgerüst sendet nur in Testbauten |
+
+Liniennetz, Schiffe, Engpass, Wirtschaft und Investitionen **besitzen** ihre Kommandoarten: Sie prüfen und führen aus, senden aber nicht. Die Sätze „Karte und EO lesen den Kern nicht“ (Kern Z.446/Z.456/Z.458) werden als GDD-Folge-Änderung so umformuliert: Die EO sendet über `KommandoPort` und liest den Status über `LesesichtPort`; keine Anzeige liest Kern-Interna.
+
+### Entscheidung 3: Rechenarbeit und Rangfolge (S1-c, S2-a, S2-b, Drosselung)
+
+**Arbeiter.** Je Bild teilen sich vier Arbeiter das Budget, das `ScheibenPort.budget_us()` liefert:
+
+1. **Hauptverlauf** — Nachholen oder Live-Ereignisse bis zur Zielzeit.
+2. **Nachweis-Vorlauf** — fällige Kontrollverläufe während des Zustands Nachholen (neu, S1-c).
+3. **Prognose** — ein Fork mit Ersatz-Seed (Prognose Regel 4).
+4. **Kontrollverläufe** — neben Live, der älteste zuerst, nacheinander, nie parallel.
+
+**Nachweis-Vorlauf (S1-c, Entscheidung des Nutzers vom 2026-11-23).** Ein Kontrollverlauf braucht nur den Zwischenstand, die geloggten Spielerkommandos bis zur Zielzeit und den Welt-Seed. Er hängt nicht vom Fortschritt des Hauptverlaufs ab. Deshalb gilt:
+
+- Ein Kontrollauftrag ist **fällig**, sobald die Zielzeit seines Fensters feststeht. Das ist beim Öffnen der Fall (die Zielzeit steht bestätigt in `zuletzt_aktiv`, Regel 17) oder wenn die Grenze aus `fenster_max_s` in der Abwesenheit liegt.
+- Im Zustand Nachholen bekommt der Nachweis-Vorlauf je Bild den Anteil `vorlauf_anteil` des Budgets (vorläufig 50 %). Insgesamt bekommt er höchstens `nachweis_vorlauf_us` Wanduhr je Öffnen (vorläufig 2 000 000 µs, Klasse B).
+- Ist das Vorlauf-Budget verbraucht oder sind alle fälligen Aufträge fertig, bekommt der Hauptverlauf wieder das ganze Budget. Was übrig ist, rechnet neben Live weiter.
+- Die Ladeanzeige läuft bis Live weiter. Live kommt also um höchstens `nachweis_vorlauf_us` später. Dafür steht das Ergebnis beim Übergang nach Live meist schon fest.
+- Kern Regel 25 Z.97 („nur neben Live“) wird als GDD-Folge-Änderung angepasst.
+
+**Rangfolge in Live (S2-b).**
+
+- Zuerst kommen die Live-Ereignisse.
+- Vom Restbudget erhält die Prognose bis zur Erstanzeige alles.
+- Danach erhalten Kontrollverläufe mindestens den Anteil `kontroll_anteil_min` (vorläufig 25 %, Klasse B), solange Aufträge offen sind. Die Prognose bekommt den Rest.
+- Ohne laufende Prognose erhalten Kontrollverläufe das ganze Restbudget.
+
+So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet“ stehen. Die Prognose wird um höchstens `kontroll_anteil_min` langsamer. Ob 15,5 s je Prognose-Lauf (Platzhalter) zutreffen, misst Prüfpunkt A. Danach werden `kontroll_anteil_min` und `vorlauf_anteil` gesetzt.
+
+**Zwischenstände (S2-a).**
+
+- `zwischenstand_max` bleibt 2. Der älteste Auftrag rechnet zuerst.
+- Entsteht ein dritter Zwischenstand, gilt der älteste offene Auftrag als „nicht ermittelt“. Das entspricht Nachweis Z.252 („das alte rechnet zuerst weiter“), solange nur zwei offen sind.
+- Ein Warnhinweis vor dem Bestätigen eines Eingriffs, der einen Auftrag verdrängen würde, ist eine optionale GDD-Folge für Nachweis und EO. Der Kern liefert dafür in der Lesesicht `verdraengt_bei_naechstem_eingriff`.
+
+**Rückfall und Unterbrechung.**
+
+- **Rückfall Live → Nachholen wegen Rückstand (W7):** Die Prognose wird verworfen, weil ihr Stand veraltet. Kontrollverläufe pausieren am Ereignisrand und rechnen im Nachweis-Vorlauf weiter.
+- **Versteckter Tab:** Der Kern geht nach Pausiert. Kontrollverläufe behalten ihren Fortschritt im Speicher (Kern Z.396).
+- **Geschlossener Tab oder Absturz:** Ein Kontrollverlauf startet beim nächsten Besuch neu ab seinem Zwischenstand und zählt einen Versuch, höchstens `kontroll_versuche_max` 3 (Kern Z.398). Kern Z.422 („setzt beim nächsten Besuch fort“) wird als GDD-Folge an diesen Wortlaut angeglichen.
+- Der Nachweis-Vorlauf senkt die Zahl der Abbrüche, weil fällige Läufe meist im selben Besuch enden.
+
+**Drosselung und Akku.**
+
+- Meldet `ScheibenPort` den Zustand `gedrosselt` (Erkennung in ADR-0003), werden Kontrollverläufe und Nachweis-Vorlauf zurückgestellt. Das gilt für Durchsatz unter dem Referenzwert und, wo es eine Battery API gibt, für einen Akkustand unter 20 % ohne Laden.
+- Zurückstellen zählt keinen Versuch. Der Nachweis zeigt dann „wird gerechnet“.
+- Hauptverlauf und Prognose laufen weiter.
+- Kontrollverläufe rechnen nur bei sichtbarem Tab. Der schlimmste Fall der GDD, 72 s Rechenzeit je 48 h (Kern Z.498), verteilt sich damit nur auf Zeiten ohne Drosselung.
+
+**Ereignisgrenze.**
+
+- Kein Ereignis darf `c_max_us` überschreiten. Das besitzende System teilt große Arbeit.
+- Für die KI gilt die Entscheidung des Nutzers vom 2026-11-23: Die Befund-Schwelle von `ki_zug_us` wird an `c_max_us` gekoppelt statt an 3800 µs. Das ist eine Folge-Änderung in KI-Reederei Z.284, AC-45 und Z.560; Details in ADR-0005.
+
+**Einheit aller Budgets (W3).** Alle `*_us`-Budgets sind Wanduhr-Mikrosekunden des Hauptthreads, gemessen über `ScheibenPort.messen_us()`. Im Web gibt es keine getrennte CPU-Zeit.
+
+Die drei Kostenangaben des Kerns je Kontrollverlauf haben verschiedene Grundlagen:
+- etwa 420 ms aus Spike-Werten (Z.476);
+- 2 s als Platzhalter (Z.498);
+- 1 683 ms gemessen mit künstlichen Ereignissen (Z.477).
+
+Die gültige Zahl liefert Prüfpunkt A (Messliste).
+
+### Entscheidung 4: Zustandskopie (Fork)
+
+- `Kern.fork(art, seed_ersatz)` erzeugt eine tiefe Kopie aller Zustandsabschnitte, über die Serialisierungsfunktion jedes Moduls oder eine typisierte Kopierfunktion. Der Modulvertrag regelt das in ADR-0005.
+- Der Fork hat eine eigene Ereigniswarteschlange, ein eigenes Kommando-Log und eine eigene `KommandoPort`-Instanz. Er schreibt nie in Journal, Speicher oder Ereignisstrom.
+- **Abgeleitete, unveränderliche Objekte** wie der Fracht-Wegplan (Fracht Z.41/241) werden nicht kopiert, sondern als Referenz geteilt. Ändert ein Kommando im Fork das Netz, baut der Fork einen neuen Wegplan für sich. Das Original bleibt unberührt.
+  - Weil der Wegplan eine reine Funktion aus Weltdaten und Liniennetz ist, bleibt das deterministisch.
+  - Die Kopierkosten bleiben bei der Spike-Größe (442 KB, 0,56 ms).
+- **Speicher (W6):** Gleichzeitig leben höchstens:
+  - Live;
+  - 2 Zwischenstände;
+  - 1 aktiver Kontrollverlauf (nacheinander);
+  - bis zu 10 Prognose-Kopien (Prognose OQ 14);
+  - 1 Arbeitspuffer.
+
+  Das sind 15 Zustände zu je 442 KB, rund 6,6 MB. Mit einem Sicherheitsfaktor von 4 für volle Fachsysteme sind es rund 26 MB, deutlich unter `memory_ceiling_mb` 512. Gemessen wird die WASM-Heap-Spitze (ADR-0008).
+- Die Zustandskopie wird als **Konzept-Bedingung 11** aufgenommen (Entscheidung des Nutzers vom 2026-11-23; Folge-Änderung `game-concept.md`): „Der Kernzustand ist vollständig und billig kopierbar, ohne Engine-Objekte; Kopie und Original rechnen bitgleich weiter.“
+
+### Entscheidung 5: Kausal-Tag-Listen entfallen im MVP
+
+Entscheidung des Nutzers vom 2026-11-23. Begründung: Kein MVP-System liest die Tag-Listen. Das Ergebnis eines Eingriffs kommt nach Kern Regel 19 ausschließlich aus Kontrollverläufen.
+
+- Die Eingriffs-ID steht nur im Kommando, im Log und im Nachweis-Eintrag.
+- Den gezahlten Kaufpreis legt der Nachweis bei der Annahme aus dem Kommando ab (Nachweis Regel 6, AC-31). Das Hauptbuch braucht dafür keine Tags.
+- Entfallen:
+  - die Tag-Liste je Ereignis, Linie, Abfahrt, Ladung und Buchung;
+  - `tags_gekappt`;
+  - `tags_je_objekt_max`;
+  - die Tag-Anteile der Prüfsumme.
+- Konzept-Bedingung 8 wird umformuliert zu „Zuordnung über Eingriffs-ID im Kommando-Log und Kontrollverlauf“.
+- Folge-Änderungen betreffen Kern Regel 15 und 19 sowie Liniennetz, Schiffe, Fracht, Wirtschaft, Ereignisse, KI-Reederei und Investitionen.
+- Ein späterer Server kann Tags nachrüsten. Dazu braucht es einen neuen Abschnitt in der jeweiligen Version mit Migration.
+
+### Entscheidung 6: Invariante der Nachweis-Kontingente
+
+`eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5, `eingriffe_nachweis_max` ≥ 2 und `investitionen_nachweis_max` ≥ 1. Damit laufen je Fenster höchstens 6 Kontrollverläufe. Geprüft wird beim Laden der Klasse-B-Datei, gemeinsam mit Klasse A (ADR-0004). Bei Verstoß wird die Datei abgelehnt, die Vorgaben gelten, und ein Protokolleintrag entsteht.
+
+### Architecture Diagram
+
+```
+                 Host (_process)                          Spielstand
+   UhrPort ─────┐   │ budget_us, gedrosselt                   ▲
+   ScheibenPort ┼──▶│                                          │ SpeicherPort
+                    ▼                                          │
+ ┌──────────────────────── Simulationskern ───────────────────┴─────┐
+ │ Rangfolge je Bild:                                               │
+ │  1 Hauptverlauf ─ 2 Nachweis-Vorlauf (nur Nachholen) ─           │
+ │  3 Prognose (Erstanzeige zuerst) ─ 4 Kontrollverläufe (≥ Anteil) │
+ │                                                                  │
+ │ Zustand: Abschnitte je System ── fork() ──▶ Fork (eigene Queue,  │
+ │                                             Log, KommandoPort)   │
+ └─▲───────────────┬──────────────────┬────────────────────────────-┘
+   │KommandoPort   │LesesichtPort     │EreignisstromPort (t_lauf ◀)
+ Entscheidungs-   Karte, EO, Einstieg,   Zeitraffer
+ Oberfläche       Identität, Messung
+```
+
+### Key Interfaces
+
+```gdscript
+class_name Kern extends RefCounted
+func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten) -> void
+func modul_registrieren(modul: Fachsystem) -> void          # ADR-0005
+func bild() -> void                                          # eine Bildscheibe nach Rangfolge
+func zustand() -> StringName                                 # &"laden", &"nachholen", &"live", &"pausiert"
+func arbeit_offen() -> bool                                  # Nachholen, Prognose oder Kontrollverlauf offen; Host hält dann vollen Takt (ADR-0003)
+func sichtbarkeit_setzen(sichtbar: bool) -> void
+func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
+var kommandos: KommandoPort
+var lesesichten: LesesichtPort
+var ereignisstrom: EreignisstromPort
+```
+
+### Implementation Guidelines
+
+- Der Kern **muss** ohne Szene laufen. Er **darf nie** `Node`, `Time`, `OS`, `Engine` oder `JavaScriptBridge` verwenden.
+- Jede Zustandsänderung **muss** über ein Ereignis oder ein Kommando laufen. Fachsysteme **dürfen nie** Zustand außerhalb ihres Abschnitts schreiben, außer über die synchronen Fachaufrufe aus ADR-0005.
+- Container im Zustand **müssen** geordnet durchlaufen werden: Arrays oder nach Schlüssel sortierte Durchläufe. `Dictionary`-Iteration im Kern ist verboten.
+- Budgets **müssen** an Ereignisrändern geprüft werden. Eine Scheibe endet nie mitten in einem Ereignis.
+- Forks **dürfen nie** Journal, Speicher oder Ereignisstrom berühren.
+- Kontrollverläufe **müssen** nacheinander laufen, der älteste zuerst.
+- Neue Klasse-B-Werte: `nachweis_vorlauf_us` 2 000 000, `vorlauf_anteil` 50 %, `kontroll_anteil_min` 25 %, alle vorläufig bis Prüfpunkt A. `vorlauf_anteil` gilt nur im Zustand Nachholen, `kontroll_anteil_min` nur in Live; sie wirken nie gleichzeitig, eine Summengrenze ist nicht nötig.
+
+## Alternatives Considered
+
+### Alternative 1: Kontrollverläufe nur neben Live, Nachweis-GDD ändern (S1-c Option B)
+- **Description**: Kern Regel 25 bleibt; Nachweis zeigt beim Öffnen „wird gerechnet“.
+- **Pros**: Live kommt sofort; keine neue Rangfolge im Nachholen.
+- **Cons**: Der Drei-Sekunden-Blick zeigt bei Abwesenheits-Fenstern keinen Wert. Auf iPhone Safari brechen mehr Läufe ab, und „nicht ermittelt“ wird häufig.
+- **Estimated Effort**: etwas geringer.
+- **Rejection Reason**: Der Nutzer hat Option A gewählt (2026-11-23).
+
+### Alternative 2: Tag-Listen bauen
+- **Description**: Tags wie in den GDDs, höchstens 2 je Linie, weiter bis `erloes`/`kauf`.
+- **Pros**: Grundlage für spätere Vorsortierung auf einem Server.
+- **Cons**: Speicher und Rechenzeit je Ereignis, größere Prüfsumme und größerer Fork, kein Leser im MVP.
+- **Estimated Effort**: höher (8 Systeme).
+- **Rejection Reason**: Entscheidung des Nutzers (2026-11-23).
+
+### Alternative 3: Kontrollverläufe parallel
+- **Description**: Alle Kontrollverläufe eines Fensters gleichzeitig in Scheiben.
+- **Pros**: Alle Ergebnisse erscheinen gleichzeitig.
+- **Cons**: Mehr Speicher (bis 6 Arbeitskopien); kein Zeitgewinn im Single-Thread.
+- **Estimated Effort**: gleich.
+- **Rejection Reason**: Im Single-Thread bringt Parallelität keine Zeit, nur Speicher.
+
+### Alternative 4: Kern als Godot-Knotenbaum
+- **Description**: Fachsysteme als Knoten mit Signalen.
+- **Pros**: Vertraute Godot-Muster.
+- **Cons**: Nicht headless und nicht billig kopierbar; die Signalreihenfolge ist für Determinismus ungeeignet.
+- **Estimated Effort**: anfangs geringer.
+- **Rejection Reason**: Verstößt gegen Konzept-Bedingungen 1, 5 und 11.
+
+## Consequences
+
+### Positive
+- Nachweis-Ergebnisse stehen nach Abwesenheit meist schon beim Übergang nach Live fest.
+- Ein Schreibweg und deklarierte Lesewege: Jede Abhängigkeit ist im Code sichtbar.
+- Weniger Zustand und kleinere Forks durch den Wegfall der Tags.
+
+### Negative
+- Live kommt nach Abwesenheit bis zu `nachweis_vorlauf_us` später.
+- Neue Stellschrauben (`nachweis_vorlauf_us`, `vorlauf_anteil`, `kontroll_anteil_min`) brauchen Messung und Abstimmung.
+- Mehrere GDD-Folge-Änderungen in Approved-GDDs; jede braucht die Freigabe des Nutzers.
+
+### Neutral
+- Die Index-Richtung Spielstand → Kern bleibt; nur die Bedeutung von „hart“ wird präzisiert.
+
+## Risks
+
+- **Messung A widerlegt die Hochrechnung** (sechs Verläufe deutlich über 2,5 s je 48 h): Dann reicht `nachweis_vorlauf_us` nicht für alle fälligen Läufe. *Gegenmaßnahme:* Der Rest läuft neben Live; die Werte werden nach Messung A gesetzt; diese ADR bleibt bis dahin Proposed.
+- **Fork wird mit vollen Fachsystemen teuer:** *Gegenmaßnahme:* Messung der Kopie an A; geteilte unveränderliche Objekte; Speicher-Sicherheitsfaktor 4.
+- **Packed-Array-Setter-Änderung (4.5+)** verliert eine Änderung in einem Modul mit Setter-Logik. *Gegenmaßnahme:* Der Modulvertrag verbietet Setter-Logik in Zustandsfeldern (ADR-0005); Golden-Run.
+- **Drosselungs-Erkennung irrt** und stellt zu oft zurück: *Gegenmaßnahme:* Sie stellt nur Kontrollverläufe zurück, nie den Hauptverlauf; die Schwelle ist Klasse B.
+
+## GDD Requirements Addressed
+
+Der Simulationskern ist in `docs/architecture/tr-baseline-vorlaeufig.md` noch nicht aufgeführt. Die folgenden vorläufigen TR-IDs werden hier vergeben und dort nachgetragen.
+
+| TR-ID (provisional) | GDD-Stelle | Anforderung | Wie diese ADR sie erfüllt |
+|---|---|---|---|
+| TR-kern-001 | Kern Regeln 1–5, Konzept-Bed. 1/5 | headless, ganzzahlig, deterministisch | Entscheidung 1, Guidelines |
+| TR-kern-002 | Kern Regeln 6–10 | Ereigniswarteschlange (Zeit, Phase, Quelle, Nummer), PRNG je Ziehung | Entscheidung 1; Phasenliste ADR-0005 |
+| TR-kern-003 | Kern Regeln 11–14, Konzept-Bed. 4 | Kommando-Log, Journal, `kommando_pruefen` | Entscheidung 2 |
+| TR-kern-004 | Kern Regel 15 | Eingriffs-IDs | Entscheidung 5 (ohne Tags) |
+| TR-kern-005 | Kern Regel 16 | Besitzer und `quelle` | Entscheidung 1; Details ADR-0005 |
+| TR-kern-006 | Kern Regeln 17–19 | Ergebnis je Eingriff aus Kontrollverlauf | Entscheidung 3; Pipeline ADR-0006 |
+| TR-kern-007 | Kern Regel 18, Tuning | Kontingente ≤ 5 | Entscheidung 6 |
+| TR-kern-008 | Kern Regeln 20–22 | Nachholen in Zeitscheiben | Entscheidung 3 |
+| TR-kern-009 | Kern Regeln 23–24 | Snapshot, Ereignisstrom mit `t_lauf` | Entscheidung 1/2; ADR-0007 |
+| TR-kern-010 | Kern Regel 25 | Fork mit Ersatz-Seed, Rangfolge | Entscheidungen 3, 4 |
+| TR-kern-011 | Kern Regel 26 | Speichern über eigene IndexedDB | Entscheidung 1 (Port); ADR-0002 |
+| TR-kern-012 | Kern States | Laden, Nachholen, Live, Pausiert | Entscheidung 3 (Rückfall, Pausiert) |
+| TR-kern-013 | Kern Tuning `c_max_us`, `scheiben_budget` | kein Bild über Budget + `c_max_us` | Entscheidung 3, Ereignisgrenze |
+| TR-kern-014 | Kern Z.398, Z.422 | Versuche nach Abbruch | Entscheidung 3, Rückfall |
+| TR-nachweis (Z.250, Z.252, AC-55) | Nachweis | Ergebnis beim Öffnen; ältestes rechnet zuerst | Nachweis-Vorlauf; Zwischenstände |
+| TR-prognose (Erstanzeige, Laufzeit) | Prognose AC-47, Z.282 | Erstanzeige 100 ms | Rangfolge in Live |
+| TR-ki (Z.284, AC-45) | KI-Reederei | Befund-Schwelle | Ereignisgrenze |
+
+## Performance Implications
+
+- **CPU (Wanduhr Hauptthread):**
+  - Nachholen 48 h gemessen 414 ms (nur Kern, Spike 2).
+  - Sechs Kontrollverläufe hochgerechnet ≈ 2 525 ms je 48 h; Grundlage ist die Annahme aus dem Cross-Review D5, nicht gemessen.
+  - Nachweis-Vorlauf höchstens `nachweis_vorlauf_us` je Öffnen.
+- **Speicher:** rund 6,6 MB Zustandskopien, mit Faktor 4 rund 26 MB.
+- **Ladezeit:** Live kommt um höchstens `nachweis_vorlauf_us` später.
+- **Messung:** D5-Rechenzeit, Dauerlast und Prognose-Laufzeit an Prüfpunkt A laut `production/estimates/pruefpunkt-a-messliste.md`.
+
+## Migration Plan
+
+Kein bestehender Code. Die Spike-Prototypen werden nicht übernommen, nur ihre Erkenntnisse.
+
+## Validation Criteria
+
+- Golden-Run Chrome/Safari bitgleich mit allen Fachsystemen.
+- AC-Vorschlag „Vorlauf“: Bei Abwesenheit 48 h mit 2 fälligen Fenstern und 6 Kontrollverläufen sind alle Ergebnisse beim Übergang nach Live fertig, wenn ihre Summe unter `nachweis_vorlauf_us` liegt. Live wird höchstens `nachweis_vorlauf_us` + ein Bild später erreicht als ohne Vorlauf.
+- AC-Vorschlag „Anteil“: Bei laufender Prognose und offenem Kontrollauftrag erhält der Kontrollverlauf nach der Erstanzeige in jedem Fenster von 60 Bildern mindestens `kontroll_anteil_min` des Restbudgets.
+- AC-Vorschlag „Drosselung“: Bei `gedrosselt` rechnet kein Kontrollverlauf, und der Versuchszähler bleibt unverändert.
+- AC-Vorschlag „Invariante“: Eine Klasse-B-Datei mit 3 + 3 wird abgelehnt; es gelten 3 + 2, und ein Protokolleintrag entsteht (ADR-0004).
+- AC-Vorschlag „Fork-Isolation“: 1 000 Kommandos in einem Fork ändern Prüfsumme, Journal und Ereignisstrom des Hauptverlaufs nicht.
+- Messung A erfüllt: D5 ≤ `nachweis_vorlauf_us` für den typischen Fall; sonst werden die Werte angepasst, bevor Accepted gesetzt wird.
+
+## Related Decisions
+
+- `docs/architecture/architecture.md`
+- ADR-0002 Spielstand und Speicher-Port; ADR-0003 Host; ADR-0004 Regeldaten; ADR-0005 Modulvertrag; ADR-0006 Prognose- und Nachweis-Pipeline; ADR-0007 Darstellung; ADR-0008 Tests
+- `production/gate-checks/gate-check-technical-setup-2026-11-23.md`
+- `design/gdd/gdd-cross-review-2026-11-21.md` (S1-c, S2-a, S2-b, A9, A15, D5)
+- `production/estimates/pruefpunkt-a-messliste.md`
