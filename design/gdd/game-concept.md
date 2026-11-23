@@ -356,7 +356,7 @@ Die Punkte 12 und 13 kamen mit `/map-systems` dazu. Die Neuschätzung vom 2026-1
 
 | Prüfpunkt | Stand | Muss erfüllt sein |
 | ---- | ---- | ---- |
-| A | 40 Stunden Bau nach Technical Setup | Simulation und Prognose laufen im Handybrowser auf dem iPhone; Spielstand übersteht 8 Tage Pause |
+| A | 40 Stunden Bau nach Technical Setup | Simulation und Prognose laufen im Handybrowser auf dem iPhone; Spielstand übersteht eine Pause; belegt mit 13 Tagen in Spike 3, eine eigene 8-Tage-Pause mit dem echten Build entfällt (Entscheidung des Nutzers, 2026-11-23) |
 | B | 150 Stunden Bau | Kernschleife mit beiden Netzstilen im Zeitraffer spielbar |
 | C | 230 Stunden Bau | Feature-Stopp, Echtzeit-Test startet |
 

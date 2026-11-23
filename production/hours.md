@@ -25,12 +25,13 @@ Schätzung: `production/estimates/mvp-estimate-2026-11-21.md`.
 | 2026-11-21 | Setup | 0,5 | `bdd745f`: Web-Export-Referenz und Leistungsbudgets. Rekonstruiert. |
 | 2026-11-21 | Setup | 0,5 | `/estimate` für das MVP. Vom Nutzer bestätigt. |
 | 2026-11-21 (ab 22:41) bis 2026-11-22 | Design | 2,0 | Nachzüge aus dem Cross-Review, Status-Zellen, Tag-Listen, Safari-Recheck, Gate-Check Technical Setup Lauf 2. Vom Nutzer genannt. |
+| 2026-11-22 (ab 22:30) bis 2026-11-23 | Design | 1,0 | Warnungen des Cross-Reviews eingeordnet und behoben, D5, Gate-Check Lauf 3. Vom Nutzer genannt. |
 
 ## Stand
 
 | Topf | Verbraucht | Deckel | Rest |
 |---|---|---|---|
-| Design | 17,0 | 90 | 73,0 |
+| Design | 18,0 | 90 | 72,0 |
 | Bau, davon Setup 1,0 und Spikes 2,1 | 3,1 | 300 | 296,9 |
 | Prüfpunkt A, ab Setup-Ende | 0 | 40 | 40 |
 | Setup (Auslöser für neue Prüfung) | 1,0 | 35 | 34,0 |

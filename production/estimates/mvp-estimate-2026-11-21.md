@@ -85,10 +85,10 @@ Nachrichten mit höchstens 30 Minuten Abstand bilden einen Arbeitsblock. Jeder B
 
 | Block | Opt. | Erw. | Pess. |
 |---|---|---|---|
-| Technical Setup: Architektur, etwa 8 kritische ADRs, gdUnit4 und CI, Control Manifest, Epics, Stories, Safari-Recheck, Android-Gerät | 10 | 20 | 35 |
+| Technical Setup: Architektur, etwa 8 kritische ADRs, gdUnit4 und CI, Control Manifest, Epics, Stories | 10 | 20 | 35 |
 | Stories, etwa 120 | 60 | 120 | 240 |
 | Integration, Leistung mit echten Fachsystemen, Fehler außerhalb von Stories | 15 | 30 | 60 |
-| Zusätze für Prüfpunkt A: Android, Home-Screen-App, 8-Tage-Pause | 3 | 6 | 12 |
+| Zusätze für Prüfpunkt A: Home-Screen-App, Messliste (siehe Nachtrag 2026-11-23) | 3 | 6 | 12 |
 | Echtzeit-Test, 2 Runden mit Fixes | 10 | 20 | 35 |
 | Bereits verbraucht: Spikes | 2 | 2 | 2 |
 | **Summe** | **≈ 100** | **≈ 200** | **≈ 385** |
@@ -122,12 +122,7 @@ Prüfpunkt A zählt nach Entscheidung 1 ab dem Ende von Technical Setup. B, C un
 
 **Inhalt von A:** Simulationskern, Weltdaten, ein minimales Netz mit Fracht und Schiffen, Spielstand und Prognose. Das sind etwa 310 ACs oder etwa 39 Stories.
 
-**Grenzen von A, die keine Stunden sind:**
-- Das Android-Referenzgerät ist nicht benannt.
-- Der Safari-Recheck (7-Tage-Löschung) ist seit dem 2026-11-17 fällig.
-- Die 8-Tage-Pause braucht Kalenderzeit.
-
-A kann deshalb scheitern, obwohl noch Stunden übrig sind.
+**Grenzen von A, die keine Stunden sind:** keine mehr. Android entfällt (Nachtrag 2026-11-21), der Safari-Recheck ist erledigt und die 8-Tage-Pause entfällt (Nachtrag 2026-11-23).
 
 **Kalender bis zum Stopp:**
 - Vom 2026-11-23 bis zum 2027-10-31 sind es 49 Wochen.
@@ -145,7 +140,7 @@ A kann deshalb scheitern, obwohl noch Stunden übrig sind.
 | Risiko | Wahrscheinlichkeit | Wirkung | Gegenmaßnahme |
 |---|---|---|---|
 | Leistung mit echten Fachsystemen auf dem iPhone. Die Hochrechnung aus Spike 2 ergibt bis zu 15,6 s Wartezeit im Nachweis. | mittel | hoch, bis zum pessimistischen Fall | Budgets je Fachsystem im Setup festlegen. Nach den ersten Kern-Stories auf dem Referenzgerät messen. |
-| Prüfpunkt A wird wegen Android und der 8-Tage-Pause nicht im Stundenrahmen erfüllt | hoch | mittel, Prüfentscheidung | Android-Gerät im Setup benennen. Die Pause früh starten. |
+| Prüfpunkt A wird wegen der Messungen nicht im Stundenrahmen erfüllt | mittel | mittel, Prüfentscheidung | Messliste mit Zeitbox (Nachtrag 2026-11-23). |
 | Story-Zeit liegt über 1 h | mittel | hoch, 120 h je 1 h Abweichung | Nach 10 Stories die Ist-Zeit aus `production/hours.md` gegen die Schätzung halten und neu rechnen |
 | Scope-Creep aus offenen Review-Empfehlungen | mittel | mittel | Die Kürzungsfolge im Konzept gilt. Empfehlungen vor den Epics sichten. |
 | Kapazität unter 8 h je Woche | mittel | hoch für das Stopp-Datum | Abbruchkriterium 5 des Konzepts: 6 Wochen unter 5 h, dann neu planen |
@@ -156,15 +151,14 @@ A kann deshalb scheitern, obwohl noch Stunden übrig sind.
 |---|---|---|
 | Neuer `/gate-check technical-setup` | offen | Bau darf nicht beginnen. |
 | Architektur und kritische ADRs | offen | Stories lassen sich nicht schneiden. |
-| Android-Referenzgerät | nicht benannt | Prüfpunkt A ist nicht prüfbar. |
-| Safari-Recheck mit dem iPhone | fällig seit 2026-11-17 | Die Spielstand-ADR ist blockiert. |
+| Safari-Recheck mit dem iPhone | erledigt am 2026-11-22 (13 Tage, keine Löschung) | Die Spielstand-ADR ist nicht mehr blockiert. |
 
 ## Aufteilung
 
 | # | Teil | Erwartet | Anmerkung |
 |---|---|---|---|
 | 1 | Technical Setup | 20 h | Zählt als Bau. Danach beginnt die Zählung für A. |
-| 2 | Bis Prüfpunkt A: Kern, Weltdaten, Netz minimal, Spielstand, Prognose, Android, 8 Tage | 47 h | |
+| 2 | Bis Prüfpunkt A: Kern, Weltdaten, Netz minimal, Spielstand, Prognose | 47 h | |
 | 3 | Bis Prüfpunkt B: Kernschleife mit beiden Netzstilen | etwa 80 h | |
 | 4 | Bis Prüfpunkt C: KI-Reederei, Ereignisse, Identität, Einstieg, Test-Messung, Integration | etwa 35 h | |
 | 5 | Echtzeit-Test, 2 Runden | 20 h | |
@@ -190,3 +184,9 @@ A kann deshalb scheitern, obwohl noch Stunden übrig sind.
 
 - Der Nutzer hat entschieden: kein Android-Test im MVP. Prüfpunkt A gilt nur für das iPhone. Damit entfallen das Android-Referenzgerät und der Android-Anteil der Zusätze für Prüfpunkt A (Zeilen 87, 90, 125, 147, 158, 166); die Zahlen sind nicht neu gerechnet, der Effekt liegt innerhalb der Spanne.
 - Das Konzept ist nachgezogen (Commit bd409db und der Folgecommit).
+
+## Nachtrag 2026-11-23
+
+- Die 8-Tage-Pause mit dem echten Build entfällt als Pflicht für Prüfpunkt A (Entscheidung des Nutzers, 2026-11-23). Grundlage: Spike 3 hat nach 13 Tagen keine Löschung gezeigt, im Tab ohne `persist()` und in der App (`prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`).
+- Die Zeilen zu Android, Safari-Recheck und 8-Tage-Pause sind bereinigt (Producer-Punkt 2 aus `production/gate-checks/gate-check-technical-setup-2026-11-23.md`). Die Zahlen sind nicht neu gerechnet; der Wegfall liegt innerhalb der Spanne.
+- Offen bleibt die Messliste für Prüfpunkt A mit Zeitbox (Producer-Punkt 3): D1, D3, D4, D6, D7, G2, G3, P5 aus dem Cross-Review und die D5-Rechenzeit. Frist: vor `/create-epics`.
