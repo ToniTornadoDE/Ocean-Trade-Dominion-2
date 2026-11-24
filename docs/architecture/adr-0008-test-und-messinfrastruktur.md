@@ -171,7 +171,7 @@ Messungen laufen nur im Messbau und ändern keinen Zustand.
 
 ### 8. Messungen: nur verweisen
 
-Die Messungen D5 (Kontrollverläufe über 48 h), Dauerlast (Akku, Wärme, Drosselung), S2-b (Prognose-Laufzeit) an Prüfpunkt A sowie D1, D3, D4, D7, G3 an B und D6, P5, G2 an C stehen mit Frage, Messweg, Art und Folge in `production/estimates/pruefpunkt-a-messliste.md`, ebenso die Zeitbox. Dieses ADR kopiert und ändert die Liste nicht. Es stellt nur die Werkzeuge bereit (Fakes, Sonden, kopfloser 14-Tage-Lauf als einmal gebauter Lauf, den die Messungen von B auslesen). Die Messungen „Ereignisbudget je System“, „Dauer des Platz-Kodierens“ und „Startbudget der Regeldaten-Prüfung“ wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
+Die Messungen D5 (Kontrollverläufe über 48 h), Dauerlast (Akku, Wärme, Drosselung), S2-b (Prognose-Laufzeit) an Prüfpunkt A sowie D1, D3, D4, D7, G3 an B und D6, P5, G2 an C stehen mit Frage, Messweg, Art und Folge in `production/estimates/pruefpunkt-a-messliste.md`, ebenso die Zeitbox. Dieses ADR kopiert und ändert die Liste nicht. Es stellt nur die Werkzeuge bereit (Fakes, Sonden, kopfloser 14-Tage-Lauf als einmal gebauter Lauf, den die Messungen von B auslesen). Die Messungen „Ereignisbudget je System“, „Dauer des Platz-Kodierens“ und „Startbudget der Regeldaten-Prüfung“ werden in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste).
 
 ### 9. Browser-Prüfungen: nur Playwright
 
@@ -338,7 +338,7 @@ Es gibt keinen bestehenden Testcode. Reihenfolge: (1) gdUnit4 installieren und d
 
 Dieses ADR ändert keine GDD und keine Datei der Messliste.
 
-- „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
+- „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ werden in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste).
 - `architecture.md` listet für ADR-0008 die Schicht „übergreifend“; die Vorlage kennt nur Foundation, Core, Feature und Presentation. Dieses ADR führt Foundation.
 - `simulationskern.md` Z.426 (Fehlerzähler in CI) ist um die System-Zähler zu erweitern (ADR-0005).
 - `project.yaml` führt den Testbefehl mit absolutem Pfad; die CI braucht eine Fassung ohne festen Pfad (`devops-engineer`).

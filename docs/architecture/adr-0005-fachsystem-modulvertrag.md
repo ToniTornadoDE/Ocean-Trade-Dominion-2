@@ -53,7 +53,7 @@ Die Fachsysteme (Liniennetz, Fracht, Schiffe, Engpass, Wirtschaft, Investitionen
 | **Depends On** | ADR-0001 (Simulationskern: Ports, Terminkalender, Kommando-Pfad, Fork; wird parallel geschrieben, hier nur verwiesen); ADR-0004 (Regeldaten: Datei der Ereignisarten, Klasse A und B) |
 | **Enables** | ADR-0006 (Prognose und Nachweis nutzen `Fachsystem.kopieren()` und die Fork-Regeln); ADR-0007 (Darstellung liest nur die hier festgelegten Lesesichten); ADR-0008 (Seams und Fehlerzähler-Prüfung) |
 | **Blocks** | Epics und Stories der Core-Systeme (Liniennetz, Fracht, Schiffe, Engpass, Wirtschaft) sowie der zustandshaltenden Feature-Systeme (Investitionen, KI, Ereignisse) |
-| **Ordering Note** | ADR-0001 und ADR-0004 müssen vor diesem ADR Accepted sein oder gleichzeitig. Das Ereignisbudget je System wird in der jeweiligen Story über ihre Abnahmekriterien gemessen: Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.) |
+| **Ordering Note** | ADR-0001 und ADR-0004 müssen vor diesem ADR Accepted sein oder gleichzeitig. Das Ereignisbudget je System wird in der jeweiligen Story über ihre Abnahmekriterien gemessen: Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
 
 ## Context
 
@@ -494,7 +494,7 @@ Dieses ADR ändert keine GDD. Die Folge-Änderungen brauchen die Freigabe des Nu
 4. `liniennetz-und-takt.md` Z.55 („KI-Kommandos wirken in Phase 255“) und `wirtschaft-und-abrechnung.md` Z.296 („KI-Zug Phase 60“) sind kein Widerspruch: Wirkung gegen Ereignisphase (Abschnitt 5).
 5. `ki-reederei.md` Z.284, AC-45, Z.560 nennen den Befund über 3 800 µs; die Nutzerentscheidung vom 2026-11-23 setzt `c_max_us`.
 6. `simulationskern.md` Z.426 nennt nur den Zähler E; die CI-Regel gilt hier für E und alle System-Zähler.
-7. Die Messungen „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ stehen nicht in der Messliste; sie wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
+7. Die Messungen „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ stehen nicht in der Messliste; sie werden in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste).
 
 **GDD-Folge-Änderungen:**
 
