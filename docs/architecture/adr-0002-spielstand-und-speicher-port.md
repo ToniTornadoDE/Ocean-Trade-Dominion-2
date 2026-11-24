@@ -358,7 +358,7 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 - **Load Time**: Lesen zweier Plätze, Datenprüfsumme, Migration und Journal-Auswahl zählen zu `load_cached_ms` 1000. Gemessen ist davon nichts; `platz_bytes` und die Wiedergabezeit je Eintrag sind Messgrößen.
 - **Network**: Keine. Export und Import laufen lokal.
 
-**Messungen.** Die Kodierdauer, `platz_bytes`, die Schreibdauer und `k_schreiben` (Spielstand AC-42) stehen in `architecture.md` als „Prüfpunkt B laut Messliste“. `production/estimates/pruefpunkt-a-messliste.md` enthält dafür derzeit keine Zeile. Die Aufnahme in die Messliste ist eine Entscheidung des Nutzers; diese ADR ändert die Liste nicht.
+**Messungen.** Die Kodierdauer, `platz_bytes`, die Schreibdauer und `k_schreiben` (Spielstand AC-42) wird in der jeweiligen Story über ihre Abnahmekriterien gemessen. Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.
 
 ## Migration Plan
 

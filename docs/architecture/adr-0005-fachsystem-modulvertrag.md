@@ -53,7 +53,7 @@ Die Fachsysteme (Liniennetz, Fracht, Schiffe, Engpass, Wirtschaft, Investitionen
 | **Depends On** | ADR-0001 (Simulationskern: Ports, Terminkalender, Kommando-Pfad, Fork; wird parallel geschrieben, hier nur verwiesen); ADR-0004 (Regeldaten: Datei der Ereignisarten, Klasse A und B) |
 | **Enables** | ADR-0006 (Prognose und Nachweis nutzen `Fachsystem.kopieren()` und die Fork-Regeln); ADR-0007 (Darstellung liest nur die hier festgelegten Lesesichten); ADR-0008 (Seams und Fehlerzähler-Prüfung) |
 | **Blocks** | Epics und Stories der Core-Systeme (Liniennetz, Fracht, Schiffe, Engpass, Wirtschaft) sowie der zustandshaltenden Feature-Systeme (Investitionen, KI, Ereignisse) |
-| **Ordering Note** | ADR-0001 und ADR-0004 müssen vor diesem ADR Accepted sein oder gleichzeitig. Die Zahlen für das Ereignisbudget je System entstehen erst mit den gebauten Systemen und stehen als offene Messung in diesem ADR (Abschnitt Ereignisbudget). |
+| **Ordering Note** | ADR-0001 und ADR-0004 müssen vor diesem ADR Accepted sein oder gleichzeitig. Das Ereignisbudget je System wird in der jeweiligen Story über ihre Abnahmekriterien gemessen: Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.) |
 
 ## Context
 
@@ -262,7 +262,7 @@ Der Messbau (nicht der Spielerbetrieb) erfasst je Ereignisart Anzahl, Summe und 
 
 ### 12. Ereignisbudget je System: offene Messung
 
-Die Kernkosten betragen 8,0 µs je Ereignis (Spike 2, künstliche Ereignisse, iPhone), das Planungsmittel über alle Systeme 38 µs je Ereignis (`c_e_us`, Platzhalter); es bleiben 30,6 µs je Ereignis für alle Fachsysteme. `ereignisse_pro_tag` ist nur der Platzhalter 26 000; daraus folgen `flotte_max` 150 (Schiffe) und der gemeinsame Anteil 7 800 Ereignisse je Tag für Fracht, KI, Abrechnung und Ereignisse (Fracht Z.173 bis 183; Schiffe `anteil_schiffe_pm` 700 ‰). **Es gibt keine Aufteilung der 38 µs je System**, und die Messliste `production/estimates/pruefpunkt-a-messliste.md` enthält keine Zeile dafür. `architecture.md` verweist unter „Open Questions“ für diese Messung auf „Prüfpunkt B laut Messliste“; dort steht sie nicht. Die Messung bleibt deshalb **offen und ohne Messlisten-Kennung**. Dieses ADR legt nur das Messwerkzeug fest (Kosten je Ereignisart im Messbau, Abschnitt 11) und lässt die Zahlen leer. Das Ergebnis geht an den `technical-director`; die Aufnahme in die Messliste ist Sache des `producer`.
+Die Kernkosten betragen 8,0 µs je Ereignis (Spike 2, künstliche Ereignisse, iPhone), das Planungsmittel über alle Systeme 38 µs je Ereignis (`c_e_us`, Platzhalter); es bleiben 30,6 µs je Ereignis für alle Fachsysteme. `ereignisse_pro_tag` ist nur der Platzhalter 26 000; daraus folgen `flotte_max` 150 (Schiffe) und der gemeinsame Anteil 7 800 Ereignisse je Tag für Fracht, KI, Abrechnung und Ereignisse (Fracht Z.173 bis 183; Schiffe `anteil_schiffe_pm` 700 ‰). **Es gibt keine Aufteilung der 38 µs je System**, und die Messliste `production/estimates/pruefpunkt-a-messliste.md` enthält keine Zeile dafür. Nach der Nutzerentscheidung vom 2026-11-24 kommt sie nicht in die Messliste: Sie wird in der jeweiligen Story über ihre Abnahmekriterien gemessen, und zwar in der Story, die `flotte_max` festlegt. Dieses ADR legt nur das Messwerkzeug fest (Kosten je Ereignisart im Messbau, Abschnitt 11) und lässt die Zahlen leer. Das Ergebnis geht an den `technical-director`; die Aufnahme in die Messliste ist Sache des `producer`.
 
 ### 13. Doppelter Fehlerzähler: Ereignisse (F) gegen Kern (E)
 
@@ -424,7 +424,7 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 - **Ereignisart-IDs ändern sich nach dem ersten Golden-Run.** Mitigation: Die Liste wird mit Accepted fest; Änderungen brauchen eine Regeldaten-Version.
 - **Messbau misst bei Safari unter der Timer-Auflösung.** Mitigation: Aggregation über viele Scheiben, Werte unter 10 ms gelten als „nicht gemessen“.
 - **Die Invariante nach dem Laden ist E+1 statt Laden-scheitert.** Mitigation: Entscheidung des Nutzers bei Accepted; beide Wege sind im Aufbau gleich.
-- **Das Ereignisbudget je System bleibt ungemessen.** Mitigation: Das Messwerkzeug ist festgelegt; ohne Zahlen bleibt `flotte_max` 150 ein Platzhalter. Die Messung braucht eine Messlisten-Zeile.
+- **Das Ereignisbudget je System bleibt ungemessen.** Mitigation: Das Messwerkzeug ist festgelegt (ADR-0008); die Story, die `flotte_max` festlegt, misst es über ihre Abnahmekriterien. Bis dahin bleibt `flotte_max` 150 ein Platzhalter.
 - **Systeme ohne Zustand (Brennpunkte) fallen aus dem Vertrag.** Mitigation: Der Vertrag verlangt `Fachsystem` nur für Systeme mit Abschnitt, Ereignissen oder Kommandoarten.
 
 ## GDD Requirements Addressed
@@ -494,7 +494,7 @@ Dieses ADR ändert keine GDD. Die Folge-Änderungen brauchen die Freigabe des Nu
 4. `liniennetz-und-takt.md` Z.55 („KI-Kommandos wirken in Phase 255“) und `wirtschaft-und-abrechnung.md` Z.296 („KI-Zug Phase 60“) sind kein Widerspruch: Wirkung gegen Ereignisphase (Abschnitt 5).
 5. `ki-reederei.md` Z.284, AC-45, Z.560 nennen den Befund über 3 800 µs; die Nutzerentscheidung vom 2026-11-23 setzt `c_max_us`.
 6. `simulationskern.md` Z.426 nennt nur den Zähler E; die CI-Regel gilt hier für E und alle System-Zähler.
-7. Die Messung „Ereignisbudget je System“ steht nicht in `production/estimates/pruefpunkt-a-messliste.md`, obwohl `architecture.md` („Open Questions“) auf „Prüfpunkt B laut Messliste“ verweist; Gleiches gilt für „Dauer des Platz-Kodierens“.
+7. Die Messungen „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ stehen nicht in der Messliste; sie wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
 
 **GDD-Folge-Änderungen:**
 

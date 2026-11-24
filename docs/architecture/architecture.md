@@ -274,10 +274,10 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 |---|---|---|
 | D5-Rechenzeit, Dauerlast, Prognose-Laufzeit | Messung, `production/estimates/pruefpunkt-a-messliste.md` | Prüfpunkt A |
 | WebKit-Rollback abgebrochener Transaktionen | Abbruchtest am iPhone oder Risikoannahme durch den Nutzer | vor ADR-0002 Accepted |
-| Ereignisbudget je System (Aufteilung der ~38 µs je Ereignis; `ereignisse_pro_tag` nur Platzhalter 26 000) | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
-| Dauer des Platz-Kodierens und `platz_bytes`; eventuell in Scheiben (ADR-0002) | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
+| Ereignisbudget je System (Aufteilung der ~38 µs je Ereignis; `ereignisse_pro_tag` nur Platzhalter 26 000) | Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.) |
+| Dauer des Platz-Kodierens und `platz_bytes`; eventuell in Scheiben (ADR-0002, Spielstand AC-42) | Story des Spielstands | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.) |
 | Platzwahl der Karte (bis 16 ms) gegen Rechenscheibe (8,6 ms) im selben Bild | ADR-0007 legt Verteilung fest, Messung bestätigt | Bau der Karte |
 | Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | ADR-0006 legt Verhalten fest | vor ADR-0006 Accepted |
-| Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Messung | offen: nicht in der Messliste; Aufnahme entscheidet der Nutzer |
+| Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Story des Regeldaten-Laders bzw. der Wirtschaft | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.) |
 | Phase des KI-Zugs | Vorschlag in ADR-0005: `ki_zug` Phase 60, ID 30; die KI-Kommandos wirken in Phase 255 (so meint es Liniennetz). Wird mit ADR-0005 Accepted fest | vor ADR-0005 Accepted |
 | Speicher und Ladezeit (keine GDD gibt sie vor) | `project.yaml` (512 MB, 3000/1000 ms) gilt; Messung | Prüfpunkt C |

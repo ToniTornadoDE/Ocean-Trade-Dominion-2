@@ -166,12 +166,12 @@ Messungen laufen nur im Messbau und ändern keinen Zustand.
 
 - **Scheibenzeit.** Die Sonde misst Scheibendauer und Ereigniskosten mit der Uhr des `ScheibenPort`. Im Safari-Tab des Referenzgeräts löst `Time.get_ticks_usec()` nur 1 000 µs auf (Spike 1). Deshalb gilt: Werte unter dem Zehnfachen der Auflösung (unter 10 ms) sind „nicht gemessen“; die Sonde aggregiert über viele Scheiben (Anzahl, Summe, Maximum, Median) und meldet Median und Maximum nach einem Warmlauf (Spike 2). Die Sonde meldet „nicht gemessen“, wenn die Gesamtdauer der Stichprobe unter der Schwelle bleibt. Einzelne Ereignisse, die `c_max_us` überschreiten, fallen im Messbau durch (ADR-0005, Abschnitt 11).
 - **Speicher.** `OS.get_static_memory_usage()` liefert im Web 0 und ist dort unbrauchbar. Die Sonde `SpeicherSonde` hat zwei Implementierungen: Desktop und Headless nutzen `OS.get_static_memory_usage()`, der Web-Build liest den **Höchststand des WASM-Heaps**. Dafür fängt ein Head-Include-Skript `WebAssembly.instantiate` ab und liest `memory.buffer.byteLength` über `JavaScriptBridge`; der Wasm-Speicher wächst nur, der Wert ist also der Höchststand (`project.yaml`, `memory_measure: "wasm_heap_peak"`). Dieser Weg ist **ungeprüft** und im ersten Bau-Spike zu bestätigen; Callbacks halten ihre Referenz (Web-Export-Referenz). Gegen `memory_ceiling_mb` 512 (`project.yaml`) wird der Höchststand verglichen.
-- **Kosten je Ereignisart.** Der Messbau führt je Ereignisart Anzahl, Summe und Maximum. Die Zahlen dienen der offenen Messung „Ereignisbudget je System“ (ADR-0005, Abschnitt 12), die in der Messliste keine Zeile hat.
+- **Kosten je Ereignisart.** Der Messbau führt je Ereignisart Anzahl, Summe und Maximum. Die Zahlen dienen der Messung „Ereignisbudget je System“ (ADR-0005, Abschnitt 12); die Story, die `flotte_max` festlegt, misst es damit über ihre Abnahmekriterien.
 - **Headless-Zeiten sind Hinweise.** Laufzeiten auf Linux-Headless gelten als Regressionshinweis, nicht als Nachweis gegen die Budgets; die Budgets des Referenzgeräts misst nur der Lauf auf dem iPhone (Kern AC-51 bis AC-54). Ein Performance-Test nennt seine Schwelle und scheitert bei Überschreitung (`.claude/rules/test-standards.md`), und seine Schwelle kommt aus der Klasse-B-Datei.
 
 ### 8. Messungen: nur verweisen
 
-Die Messungen D5 (Kontrollverläufe über 48 h), Dauerlast (Akku, Wärme, Drosselung), S2-b (Prognose-Laufzeit) an Prüfpunkt A sowie D1, D3, D4, D7, G3 an B und D6, P5, G2 an C stehen mit Frage, Messweg, Art und Folge in `production/estimates/pruefpunkt-a-messliste.md`, ebenso die Zeitbox. Dieses ADR kopiert und ändert die Liste nicht. Es stellt nur die Werkzeuge bereit (Fakes, Sonden, kopfloser 14-Tage-Lauf als einmal gebauter Lauf, den die Messungen von B auslesen). Die Messung „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ erscheinen in `architecture.md` mit dem Vermerk „laut Messliste“, stehen dort aber nicht; die Lücke ist gemeldet (ADR-0005).
+Die Messungen D5 (Kontrollverläufe über 48 h), Dauerlast (Akku, Wärme, Drosselung), S2-b (Prognose-Laufzeit) an Prüfpunkt A sowie D1, D3, D4, D7, G3 an B und D6, P5, G2 an C stehen mit Frage, Messweg, Art und Folge in `production/estimates/pruefpunkt-a-messliste.md`, ebenso die Zeitbox. Dieses ADR kopiert und ändert die Liste nicht. Es stellt nur die Werkzeuge bereit (Fakes, Sonden, kopfloser 14-Tage-Lauf als einmal gebauter Lauf, den die Messungen von B auslesen). Die Messungen „Ereignisbudget je System“, „Dauer des Platz-Kodierens“ und „Startbudget der Regeldaten-Prüfung“ wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
 
 ### 9. Browser-Prüfungen: nur Playwright
 
@@ -338,7 +338,7 @@ Es gibt keinen bestehenden Testcode. Reihenfolge: (1) gdUnit4 installieren und d
 
 Dieses ADR ändert keine GDD und keine Datei der Messliste.
 
-- `architecture.md` verweist für „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ auf „Prüfpunkt B laut Messliste“; die Messliste enthält diese Zeilen nicht. Der `producer` ergänzt sie oder streicht den Verweis.
+- „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.).
 - `architecture.md` listet für ADR-0008 die Schicht „übergreifend“; die Vorlage kennt nur Foundation, Core, Feature und Presentation. Dieses ADR führt Foundation.
 - `simulationskern.md` Z.426 (Fehlerzähler in CI) ist um die System-Zähler zu erweitern (ADR-0005).
 - `project.yaml` führt den Testbefehl mit absolutem Pfad; die CI braucht eine Fassung ohne festen Pfad (`devops-engineer`).

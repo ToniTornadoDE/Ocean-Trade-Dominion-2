@@ -193,7 +193,7 @@ Weltdaten verlangt eine Zahl (TR-weltdaten-011). Vorschlag: **höchstens 100 ms*
 
 Begründung: Die Daten umfassen wenige Kilobyte. Die teuren Prüfungen (Dreiecksregel, Geometrie) laufen nur im Bauwerkzeug. Auf dem Gerät bleiben JSON-Parsen, Ganzzahl-Parser, Sortieren, kanonisches Kodieren und SHA-256 über die Abschnitte. Der Rest der Startzeit gehört Engine-Start, Spielstand und Nachholen.
 
-Messung: Die Timer-Auflösung in Safari auf dem iPhone beträgt 1 ms (Spike 1). Gemessen wird deshalb als Summe über 100 Prüfläufe im selben Aufruf, geteilt durch 100. Gemessen wird beim ersten Bau mit Weltdaten. `production/estimates/pruefpunkt-a-messliste.md` enthält für diese Messung derzeit keine Zeile; `architecture.md` legt sie auf Prüfpunkt B. Die Aufnahme in die Messliste entscheidet der Nutzer; diese ADR ändert die Liste nicht.
+Messung: Die Timer-Auflösung in Safari auf dem iPhone beträgt 1 ms (Spike 1). Gemessen wird deshalb als Summe über 100 Prüfläufe im selben Aufruf, geteilt durch 100. Gemessen wird beim ersten Bau mit Weltdaten. Das Startbudget wird in der jeweiligen Story über ihre Abnahmekriterien gemessen, in der Story des Regeldaten-Laders. Nutzerentscheidung vom 2026-11-24: nicht in der Messliste.
 
 ### 9. Regeldaten-Deploy
 
