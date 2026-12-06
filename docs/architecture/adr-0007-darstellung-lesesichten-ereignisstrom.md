@@ -13,6 +13,10 @@ Proposed
 
 2026-11-23
 
+## Last Updated
+
+2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
+
 ## Last Verified
 
 2026-11-23
@@ -87,14 +91,33 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Nach `kommando_senden` sperrt EO alle Primärknöpfe, bis `kommando_bestaetigt` oder `kommando_abgelehnt` eintrifft (EO Regel 11). Nach `sichern_verzug_ms` zeigt EO „Wird gesichert“. Es ist immer nur ein Kommando unterwegs.
 - Den Kern-Status (Laden, Nachholen, Live, Pausiert und Gründe wie „Sichern hängt“ oder „woanders geöffnet“) liest EO über `LesesichtPort.kern_status()`, nicht über den Spielstand. Meldungen, die dem Spielstand gehören (etwa „nicht gesichert“ als Band), liest EO weiter über die Lesesicht des Spielstands. Das ist eine **Folge-Änderung Kern Z.458**.
 - Karte, Zeitraffer, Identität (UI) und Einstieg erhalten keine Referenz auf `KommandoPort`. Ein Architektur-Scan prüft das (KN AC-12).
+- `KommandoPort` ist der einzige Schreibweg in den Simulationszustand. Die Spielstand-Abschnitte `einstieg`, `logbuch` und `messung` sind Darstellung, kein Simulationszustand; sie liegen außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004). Den Schreibweg der Darstellung in diese Abschnitte legt ADR-0005 Abschnitt 7 fest; diese ADR regelt ihn nicht.
 
 ### 3. Zeitraffer über `EreignisstromPort` mit Gegendruck
 
-- Der Zeitraffer meldet sich beim Lauf-Beginn als Abnehmer an (`abonnieren`) und meldet je Bild `t_lauf_melden(t_lauf)` (ZR Regel 3 und 4, Kern Regel 24).
+- Der Zeitraffer meldet sich beim Lauf-Beginn als Abnehmer an (`abonnieren(zeitraffer_us)`) und meldet je Bild `t_lauf_melden(t_lauf)` (ZR Regel 3 und 4, Kern Regel 24).
+- **`zeitraffer_us` beim Abonnieren (W-E).** Der Zeitraffer übergibt mit `abonnieren` die Abspieldauer `zeitraffer_us` = `lauf_ms` · 1000, also 2 000 000 bis 5 000 000; 0 bedeutet Überspringen (ZR F6, Kern Z.376). Der Kern bemisst damit den Puffer nach `ereignis_puffer = 0, wenn zeitraffer_us = 0; sonst min(N_e, puffer_max)` (Kern Z.369). Kern Z.458 nennt `zeitraffer_us` als Wert, den der Zeitraffer an den Kern gibt; ohne diesen Parameter erreichte er den Kern nicht.
 - Er entnimmt Ereignisse im Pull-Verfahren je Bild (`entnehmen(max_n)` als `PackedInt64Array`, 6 Werte je Ereignis), nicht über ein Signal je Ereignis. So bleibt die Bildzeit begrenzt.
 - Ein Tipp, Überspringen oder reduzierte Bewegung führt zu `abmelden()`; der Kern leert den Puffer und hebt die Grenze auf (ZR Regel 7).
 - Der Kern hängt dabei nicht vom Zeitraffer ab: `EreignisstromPort` ist ein Port des Kerns, und `t_lauf` ist ein Wert, den ein beliebiger Abnehmer meldet. Das ist eine **Folge-Änderung Kern L111 und L114**.
 - Das Signal „Öffnen“ und den Nachholfortschritt liest der Zeitraffer aus `kern_status()`.
+
+**Inhalt des Ereignisstroms.** Der Strom gibt die Ereignisse des Hauptverlaufs geordnet aus (Kern Regel 24). Forks schreiben nicht hinein (Kern Regel 25, AC-34). Ereignisse (klein) Regel 14 bestätigt das für die eigenen Arten („wie alle Kern-Ereignisse“). Die GDDs verlangen namentlich diese Einträge:
+
+| Eintrag | Besitzer | Wofür der Abnehmer ihn liest | Fundstelle |
+|---|---|---|---|
+| `ankunft` (Phase 40) | Schiffe und Reisen | Ankunftspunkt je Ankunft eines eigenen Schiffs im Streifen | ZR Regel 6; Schiffe Z.110 |
+| `ereignis_planen`, `ereignis_beginn`, `ereignis_ende` | Ereignisse (klein) | Ankündigung, Beginn und Ende; Ereignis-Klammer im Streifen (höchstens zwei Spuren) | Ereignisse Regel 14 (Z.38), AC-17, AC-21, AC-27; ZR Regel 6, Z.96, Z.275 (TR-ereignisse-009) |
+| `stichtag` (Phase 50, Quelle ist das Konto, 06:00 und 18:00) | Wirtschaft und Abrechnung | Stichtags-Marke im Streifen, nur bis 7 Tage Abwesenheit | Wirtschaft Regel 9 (Z.54), Z.100, Z.338; ZR Regel 6, Z.173 (TR-wirtschaft-009) |
+| KI-Kommandos `linie_kaufen` und `region_erschliessen` | KI-Reederei | in den GDDs nur als Abhängigkeit genannt (siehe offene Fragen) | KI Z.364; ZR Z.97, Z.276 (TR-ki-011) |
+
+- Endet ein abgelehntes Ereignis ohne `ereignis_ende` im Strom, liest das Logbuch „Beendet“ aus der Lesesicht von Ereignisse (klein) (Ereignisse Z.210, ZR Z.368).
+- Die Zeilen des Logbuchs kommen aus den Zusammenfassungen des Kerns, nicht aus dem Strom und unabhängig vom Puffer (Kern Regel 24, ZR Regel 18). Deshalb ergeben Zuschauen und Überspringen ein byte-gleiches `logbuch` (ZR AC-13, TR-zeitraffer-008).
+- **Die 6 Werte je Eintrag.** Fest steht: Ein Eintrag besteht aus 6 Ganzzahlen in einem gepackten Array, `bytes_je_ereignis` 48 (Kern Z.378). Die Bedeutung der sechs Werte legt keine GDD fest. Die Abnehmer brauchen laut GDDs mindestens die Spielsekunde, die Ereignisart und eine Kennung (Ereignisse AC-17: Folge „(Sekunde, Art, Kennung)“) sowie für `ankunft` den Besitzer, weil nur eigene Schiffe einen Punkt erhalten (ZR Regel 6). Der Ordnungsschlüssel der Warteschlange ist (Zeit, Phase, Quelle, Nummer) (Kern Regel 5). Die Belegung ist eine **offene Frage** (siehe unten); diese ADR legt sie nicht fest.
+- **Offene Fragen zum Inhalt:**
+  1. Belegung der 6 Werte je Eintrag (Kern Z.378 nennt nur die Zahl).
+  2. Kommandos im Strom: KI-Reederei Z.364 und ZR Z.97 verlangen die KI-Kommandos `linie_kaufen` und `region_erschliessen` im Strom. Kern Regel 24 spricht nur von Ereignissen. Ob auch Spielerkommandos und andere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen, legt keine GDD fest.
+  3. Wofür der Zeitraffer die KI-Kommandos aus dem Strom liest: Der Streifen zeigt keine KI-Zeichen (ZR Regel 6), und die KI-Zeilen des Logbuchs kommen aus den Zusammenfassungen (ZR Regel 18). Die GDDs nennen keinen Abnehmer-Zweck.
 
 ### 4. Log-Lesesicht für die Test-Messung
 
@@ -112,6 +135,8 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Zwischen zwei Snapshots interpoliert die Karte nur fahrende Rümpfe (KN Regel 9).
 - **Zusammenspiel mit ADR-0003:** Die Karte weiß im Bild N, ob sie im Bild N+1 zeichnen wird (Ziehen, Übergang, Takt fällig). Sie meldet das mit `Host.zeichnen_angekuendigt(true)`. Der Host rechnet dann mit `render_us` statt `render_leer_us`. Ein Rechentakt ohne Zeichnen bleibt Sache des Hosts; die Karte erzwingt nie ein Bild, um den Kern rechnen zu lassen.
 - Im versteckten Tab zeichnet die Karte nichts, weil die Schleife steht. Nach der Rückkehr und bei einem Snapshot, der in der Zeit zurückspringt, erscheint das neue Bild ohne Übergang (KN Edge Cases).
+- **Antwortbudget auf Tippen: 100 ms.** Auf einen Tipp steht die sichtbare Antwort höchstens 100 ms nach dem Tipp. Gemessen wird vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort, im Web-Build auf dem iPhone 18 Pro; berichtet wird das Maximum, die Werte liegen als JSON in `production/qa/evidence/` (FN AC-68; EG AC-39 mit 20 Tipps). Das gilt für Stufe und Bestätigen (LN Z.330, AC-74), Hafen-Panel und Linienfilter (FN Z.332, AC-68), Plus, Minus und „Auf Bedarf“ (Schiffe Z.391, AC-58), eine Wahl im Fach (EG Z.396, AC-39), jede Schaltfläche der Wirtschaft (WA Z.392, Z.786) und das erste Bild des Brennpunkte-Sheets (BM AC Z.625). Die Antwort kommt vom Bedienelement und wartet nicht auf den Kern (LN Z.330); sie liest aus dem Snapshot des Bildes (Abschnitt 1). Ein Kommando wartet weiter auf die Journal-Bestätigung (Abschnitt 2; Schiffe AC-58). Den Messweg beschreibt ADR-0008 Abschnitt 7.
+- **Schiffe AC-62 misst die Zeichen-Fähigkeit, nicht die Leerlauf-Rate (W-D).** AC-62 verlangt mit 150 eigenen fahrenden Rümpfen mit Heckwelle mindestens 3 564 Bilder in 60 s (TR-schiffe-008). Im Leerlauf zeichnet die Karte mit eigenem fahrendem Rumpf im Bild nur mit `welle_fps` (siehe oben). AC-62 misst deshalb, wie viele Bilder die Karte bei erzwungenem Zeichnen schafft, also wenn der Testaufbau sie dauerhaft zeichnen lässt (Ziehen oder erzwungenes Zeichnen). Die Leerlauf-Rate misst AC-62 nicht. Wie der Testaufbau das dauerhafte Zeichnen erzwingt, legt keine GDD fest (offene Frage).
 
 ### 6. Platzwahl gegen Rechenscheibe
 
@@ -164,7 +189,7 @@ func kern_status() -> KernStatus                   # zustand, grund, arbeit_offe
 func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]   # Kopien, nur Lesen
 
 class_name EreignisstromPort extends RefCounted
-func abonnieren() -> bool
+func abonnieren(zeitraffer_us: int) -> bool        # zeitraffer_us = lauf_ms · 1000; 0 = Überspringen (Kern Z.369)
 func t_lauf_melden(t_lauf: int) -> void
 func entnehmen(max_n: int) -> PackedInt64Array     # 6 Werte je Ereignis
 func abmelden() -> void
@@ -225,7 +250,7 @@ func zeichnen_angekuendigt(ja: bool) -> void
 
 ### Neutral
 
-- Drei Folge-Änderungen in Approved-GDDs (Kern Z.458, Kern L111/L114, TM L61).
+- Sechs Folge-Änderungen in Approved-GDDs (Kern Z.458, Kern L111/L114, TM L61, Karte Regel 11/AC-34, Karte Tuning, Zeitraffer Regel 3 und Z.92); die Liste steht unter „GDD-Folge-Änderungen“.
 
 ## Risks
 
@@ -238,27 +263,34 @@ func zeichnen_angekuendigt(ja: bool) -> void
 
 | GDD System | Requirement | How This ADR Addresses It |
 |------------|-------------|--------------------------|
-| TR-karte-001 (provisional) | Karte liest nur Lesesichten, schreibt nie | Abschnitte 1 und 2; Architektur-Scan |
-| TR-karte-002 (provisional) | Ein Bild, ein Snapshot; Interpolation nur fahrender Rümpfe | Abschnitte 1, 5 und 6 |
-| TR-karte-003 (provisional) | Render-on-Demand mit `welle_fps`, `rumpf_fps`, 0 | Abschnitt 5 |
-| TR-karte-004 (provisional) | Nur der erste Finger, Touch-ID merken | Abschnitt 7 |
-| TR-karte-006 (provisional) | Platzwahl nur bei geänderter Geometrie, ≤ 16 ms | Abschnitt 6 |
-| TR-karte-007 (provisional) | ≥ 55 FPS beim Ziehen, Treffer im selben Bild | Abschnitte 5 bis 7; Leerlauf ohne Takt-Deckel (ADR-0003) |
-| TR-karte-010 (provisional) | Versteckter Tab zeichnet nichts, Rückkehr ohne Übergang | Abschnitt 5 |
-| TR-zeitraffer-002 (provisional) | Abnehmer am Ereignisstrom, `t_lauf` je Bild | Abschnitt 3 |
-| TR-zeitraffer-006 (provisional) | Tipp beendet den Lauf: Abnehmer ab, Puffer leer | Abschnitt 3 |
-| TR-zeitraffer-009 (provisional) | Kein Lauf-Bild über 33 ms | Abschnitt 6 (gekürzte Scheibe) |
-| TR-zeitraffer-012 (provisional) | Live-Region `accessibility_live` | Abschnitt 7 |
-| TR-oberflaeche-001 (provisional) | 17 liest keinen Kernzustand; Live-Status | Abschnitt 2 über `kern_status()` |
-| TR-oberflaeche-002 (provisional) | `kommando_pruefen` beim Öffnen und je Snapshot | Abschnitt 2 |
-| TR-oberflaeche-003 (provisional) | Warten auf Journal-Bestätigung, ein Kommando unterwegs | Abschnitt 2 |
-| TR-oberflaeche-004 (provisional) | Gesperrt außerhalb von Live | Abschnitt 2 |
-| TR-oberflaeche-010 (provisional) | Wahl im nächsten Bild sichtbar | Abschnitte 5 und 7 |
-| TR-oberflaeche-012 (provisional) | Doppelter Fokus (4.6) | Abschnitt 7 |
-| TR-einstieg-008 (provisional) | Zentrale Eingabe-Sperre | Abschnitt 7, `EingabeSperre` |
-| TR-messung-001 (provisional) | Messung sendet nie | Abschnitt 4 |
-| TR-messung-006 (provisional) | Lesezugriff auf das Kern-Log | Abschnitt 4, `log_lesen` |
-| TR-karte-005, TR-karte-009, TR-oberflaeche-007, TR-oberflaeche-008, TR-oberflaeche-009, TR-identitaet-005, TR-identitaet-009 (provisional) | Zoom, Safe Area, Zurück-Geste, Tastatur | Nicht entschieden; spätere ADR „Web-Plattform-Bündel“ |
+| TR-karte-001 | Karte liest nur Lesesichten, schreibt nie | Abschnitte 1 und 2; Architektur-Scan |
+| TR-karte-002 | Ein Bild, ein Snapshot; Interpolation nur fahrender Rümpfe | Abschnitte 1, 5 und 6 |
+| TR-karte-003 | Render-on-Demand mit `welle_fps`, `rumpf_fps`, 0 | Abschnitt 5 |
+| TR-karte-004 | Nur der erste Finger, Touch-ID merken | Abschnitt 7 |
+| TR-karte-006 | Platzwahl nur bei geänderter Geometrie, ≤ 16 ms | Abschnitt 6 |
+| TR-karte-007 | ≥ 55 FPS beim Ziehen, Treffer im selben Bild | Abschnitte 5 bis 7; Leerlauf ohne Takt-Deckel (ADR-0003) |
+| TR-karte-010 | Versteckter Tab zeichnet nichts, Rückkehr ohne Übergang | Abschnitt 5 |
+| TR-engpass-010, TR-fracht-011, TR-liniennetz-012, TR-wirtschaft-010, TR-schiffe-012, TR-brennpunkte-009 | Sichtbare Antwort auf Tippen in höchstens 100 ms | Abschnitt 5, Antwortbudget; Messweg ADR-0008 Abschnitt 7 |
+| TR-schiffe-008 | 150 fahrende Rümpfe mit Heckwelle ≥ 3 564 Bilder in 60 s | Abschnitt 5: misst die Zeichen-Fähigkeit bei erzwungenem Zeichnen, nicht die Leerlauf-Rate |
+| TR-zeitraffer-002 | Abnehmer am Ereignisstrom, `t_lauf` je Bild | Abschnitt 3 |
+| TR-zeitraffer-003 | `zeitraffer_us` = `lauf_ms` · 1000 geht an den Kern, 0 heißt Überspringen | Abschnitt 3, `abonnieren(zeitraffer_us)` |
+| TR-zeitraffer-008 | Logbuch-Zeilen aus den Zusammenfassungen, unabhängig vom Puffer | Abschnitt 3, Inhalt des Ereignisstroms |
+| TR-ereignisse-009 | Alle drei Ereignisarten im Ereignisstrom | Abschnitt 3, Inhalt des Ereignisstroms; Belegung der 6 Werte offen |
+| TR-wirtschaft-009 | Stichtage im Ereignisstrom (Teil Ereignisstrom; die Lesesicht je Konto regelt ADR-0005) | Abschnitt 3, Inhalt des Ereignisstroms |
+| TR-ki-011 | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom | Abschnitt 3, Inhalt des Ereignisstroms; Kommandos im Strom offen |
+| TR-zeitraffer-006 | Tipp beendet den Lauf: Abnehmer ab, Puffer leer | Abschnitt 3 |
+| TR-zeitraffer-009 | Kein Lauf-Bild über 33 ms | Abschnitt 6 (gekürzte Scheibe) |
+| TR-zeitraffer-012 | Live-Region `accessibility_live` | Abschnitt 7 |
+| TR-oberflaeche-001 | 17 liest keinen Kernzustand; Live-Status | Abschnitt 2 über `kern_status()` |
+| TR-oberflaeche-002 | `kommando_pruefen` beim Öffnen und je Snapshot | Abschnitt 2 |
+| TR-oberflaeche-003 | Warten auf Journal-Bestätigung, ein Kommando unterwegs | Abschnitt 2 |
+| TR-oberflaeche-004 | Gesperrt außerhalb von Live | Abschnitt 2 |
+| TR-oberflaeche-010 | Wahl im nächsten Bild sichtbar | Abschnitte 5 und 7 |
+| TR-oberflaeche-012 | Doppelter Fokus (4.6) | Abschnitt 7 |
+| TR-einstieg-008 | Zentrale Eingabe-Sperre | Abschnitt 7, `EingabeSperre` |
+| TR-messung-001 | Messung sendet nie | Abschnitt 4 |
+| TR-messung-006 | Lesezugriff auf das Kern-Log | Abschnitt 4, `log_lesen` |
+| TR-karte-005, TR-karte-009, TR-oberflaeche-007, TR-oberflaeche-008, TR-oberflaeche-009, TR-identitaet-005, TR-identitaet-009 | Zoom, Safe Area, Zurück-Geste, Tastatur | Nicht entschieden; spätere ADR „Web-Plattform-Bündel“ |
 
 ## Performance Implications
 
@@ -279,6 +311,8 @@ Es gibt keinen Bestandscode.
 - AC-Vorschlag „Platzwahl in Schritten“: Für `KN_M` ergeben ein Lauf am Stück und ein Lauf mit `platzwahl_bild_us` = 1 000 dieselbe Platzwahl.
 - AC-Vorschlag „Ein Kommando-Halter“: Ein Architektur-Scan findet `KommandoPort` nur unter `src/anzeige/oberflaeche/`.
 - Messung beim Bau der Karte: Platzwahl-Dauer, `render_us`, Bilder über 16,6 ms beim Bestätigen einer neuen Linie.
+- Antwortbudget: LN AC-74, FN AC-68, Schiffe AC-58, EG AC-39, WA Z.786 und BM AC Z.625 halten höchstens 100 ms vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort (Maximum).
+- Schiffe AC-62 läuft mit dauerhaft erzwungenem Zeichnen; ein Ergebnis aus dem Leerlauf mit `welle_fps` gilt nicht als Nachweis.
 
 ## Related
 
@@ -295,3 +329,4 @@ Es gibt keinen Bestandscode.
 - `test-messung.md` L61: Log über `log_lesen` (Log-Lesesicht).
 - `karte-und-netzdarstellung.md` Regel 11 und AC-34: Platzwahl darf über mehrere Bilder laufen; 16 ms gelten als Summe.
 - `karte-und-netzdarstellung.md` Tuning: neuer Wert `platzwahl_bild_us` (Platzhalter 4 000).
+- `zeitraffer-rueckkehr-logbuch.md` Regel 3 (Z.37) und Interactions (Z.92): `EreignisstromPort.abonnieren()` wird zu `abonnieren(zeitraffer_us)` (W-E, Architektur-Review 2026-12-06); Z.269 nennt `zeitraffer_us` schon als Abhängigkeit.

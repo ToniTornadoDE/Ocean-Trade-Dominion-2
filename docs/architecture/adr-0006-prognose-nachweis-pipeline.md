@@ -12,6 +12,8 @@ Proposed
 
 2026-11-23
 
+**Last Updated:** 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Wartet nach Rückfall (W-A), Verwerfen beim Schließen oder Überdecken der Oberfläche, Zählung der Zustände nach ADR-0001 (K4), Hinweis vor dem Bestätigen (N18), TR-Nummern); zuvor 2026-11-23
+
 ## Last Verified
 
 2026-11-23
@@ -94,7 +96,9 @@ Damit ist Prognose OQ 8 beantwortet.
 
 - Ein Lauf legt n + 1 Forks an. Ein Lauf-Rechner rechnet sie reihum Messpunkt für Messpunkt, damit alle Kandidaten gleichzeitig die nächste Stufe erreichen. Ergebnisse gehen in die Ablage `prognose` (Verwaltungsdaten, Prognose Regel 13).
 - Beim Bestätigen werden aus dem Lauf der Kandidaten- und der Basis-Fork zum Abschluss-Rechner. Die übrigen Forks fallen weg.
-- **Verwerfen:** Wechselt der Kern nach Pausiert oder wegen Rückstand von Live nach Nachholen, verwirft er Lauf und Abschlüsse. Abschlüsse werden in der Ablage als „unvollständig“ markiert (Prognose Regel 10 und 15, ADR-0001 W7).
+- **Verwerfen:** Wechselt der Kern nach Pausiert oder wegen Rückstand von Live nach Nachholen, verwirft er Lauf und Abschlüsse. Abschlüsse enden in der Ablage als „Abgelegt unvollständig“ (Prognose Regel 10 und 15, ADR-0001 W7).
+- **Rückfall bei offener Oberfläche (W-A):** Fällt der Kern wegen Rückstand von Live nach Nachholen zurück, während die Oberfläche offen ist, bleiben die Kandidaten erhalten. Lauf und Abschlüsse werden wie oben verworfen, und jeder laufende Abschluss endet als „Abgelegt unvollständig“. Der Lauf geht nach „Wartet“. Beim nächsten Wechsel auf Live startet er mit den offenen Kandidaten vom dann aktuellen Stand neu (Prognose Z.42, Regel 10 Z.56, Laufzustände Z.84–85 und Z.95, AC-28).
+- **Steuerung durch die Entscheidungs-Oberfläche:** Die Oberfläche liefert die Kandidaten und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Schließt die Oberfläche oder liegt eine andere Oberfläche oben, auch eine Ebene 2, wird der Lauf verworfen; nach „‹ Zurück“ startet er neu. Bei einem neuen Snapshot startet der Lauf nur dann neu, wenn sich die Kandidatenliste ändert (andere Kommandos, andere Ziele oder andere Reihenfolge); bleibt sie gleich, läuft er weiter. Die übrigen Neustarts nach Prognose Regel 10 bleiben bestehen: nach dem Bestätigen einer Maßnahme, solange noch Kandidaten offen sind, und beim erneuten Öffnen der Oberfläche. Dass die Spielzeit weiterläuft, startet keinen Lauf neu (Entscheidungs-Oberfläche Regel 15 Z.88, AC-19; Prognose Regel 10).
 - Forks werden nie gespeichert. Nach dem Laden gibt es nur die Ablage.
 
 ### 3. Nachweis und Kontrollaufträge
@@ -119,7 +123,7 @@ Je Auftrag werden gespeichert:
 
 **Reihenfolge.** Das älteste Fenster zuerst. Im Fenster laufen die Aufträge in Log-Reihenfolge, der Verlauf ohne alle zuletzt. Immer rechnet höchstens ein Kontrollrechner. Seine Arbeitskopie entsteht aus dem Zwischenstand und wird nach dem Ende verworfen. Die Ergebnisse eines Fensters werden erst freigegeben, wenn alle seine Aufträge fertig oder endgültig „nicht ermittelt“ sind (Nachweis Regel 7).
 
-**Verdrängung (S2-a).** Es bleibt bei `zwischenstand_max` 2. Ein dritter Zwischenstand macht alle offenen Aufträge des ältesten Fensters zu „nicht ermittelt“ (Grund „Zwischenstand fehlt“). Die Lesesicht `verdraengt_bei_naechstem_eingriff` erlaubt der EO, das vor dem Bestätigen anzuzeigen; das ist eine optionale GDD-Folge-Änderung.
+**Verdrängung (S2-a).** Es bleibt bei `zwischenstand_max` 2. Ein dritter Zwischenstand macht alle offenen Aufträge des ältesten Fensters zu „nicht ermittelt“ (Grund „Zwischenstand fehlt“). Die Lesesicht `verdraengt_bei_naechstem_eingriff` meldet der EO vor dem Bestätigen das betroffene Fenster. Die EO zeigt dann den Hinweis des Nachweises „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Das ist seit 2026-12-06 entschieden (Nachweis Z.508, N18; Entscheidungs-Oberfläche Regel 10, Entscheidung des Nutzers nach Mockup): Wird der Eingriff über den Primärknopf eines Sheets bestätigt, steht der Hinweis als unterste Lesezeile des Kopfs; wird er im Bestätigungsstreifen bestätigt, steht er als Zeile im Text des Streifens. Der Hinweis sperrt nichts und kostet keinen Tipp.
 
 **Unterbrechungen.**
 - Versteckter Tab: Der Rechner behält seinen Stand im Speicher.
@@ -130,13 +134,7 @@ Je Auftrag werden gespeichert:
 
 ### 4. Speicher je Zeitpunkt
 
-Gleichzeitig existieren höchstens:
-- 4 Lauf-Forks;
-- 6 Abschluss-Forks;
-- 1 Kontroll-Arbeitskopie;
-- 2 Zwischenstände.
-
-Zusammen mit Live sind das 14 Zustände, rund 6,2 MB bei Spike-Größe (Rechnung und Faktor 4 in ADR-0001, Entscheidung 4).
+Die Zahl der gleichzeitig lebenden Zustände zählt nur ADR-0001, Entscheidung 4 (Speicher, W6); diese ADR führt keine eigene Zählung. Dort stehen Live, 2 Zwischenstände, 1 aktiver Kontrollverlauf, bis zu 10 Prognose-Kopien und 1 Arbeitspuffer, zusammen 15 Zustände zu je 442 KB, rund 6,6 MB bei Spike-Größe, mit Sicherheitsfaktor 4 rund 26 MB. Die 10 Prognose-Kopien teilen sich in dieser ADR auf höchstens 4 Lauf-Forks und 6 Abschluss-Forks auf.
 
 ### Architecture Diagram
 
@@ -203,20 +201,29 @@ Kern-Planer (je Bild)
 
 ## GDD Requirements Addressed
 
-TR-IDs vorläufig, aus `docs/architecture/tr-baseline-vorlaeufig.md`, Teil B, sowie TR-kern aus ADR-0001.
+TR-IDs aus `docs/architecture/tr-baseline-vorlaeufig.md`, Teil B, sowie TR-kern aus ADR-0001; seit dem Architektur-Review vom 2026-12-06 fest (`docs/architecture/tr-registry.yaml`).
 
 | Anforderung | Quelle | Wie erfüllt |
 |---|---|---|
-| Rechenreihenfolge Prognose/Kontrolle (OQ 8) | Prognose Regel 11, OQ 8; TR-prognose (provisional) | Rechner-Schnittstelle und Planer |
-| Lauf mit n + 1 Forks, Abschlüsse, Ablage | Prognose Regeln 3, 12, 13; TR-prognose (provisional) | Abschnitt 2 |
-| Verwerfen bei Pausiert und Rückfall | Prognose Regeln 10, 15 | Abschnitt 2 |
-| Ergebnis beim Öffnen | Nachweis Z.250, AC-55 | Fälligkeit und Vorlauf |
+| Rechenreihenfolge Prognose/Kontrolle (OQ 8) | Prognose Regel 11, OQ 8; TR-prognose-007 | Rechner-Schnittstelle und Planer |
+| Lauf mit n + 1 Forks, Abschlüsse, Ablage | Prognose Regeln 3, 12, 13; TR-prognose-001, TR-prognose-003, TR-prognose-006, TR-prognose-010 | Abschnitt 2 |
+| Verwerfen bei Pausiert und Rückfall; Wartet nach Rückfall bei offener Oberfläche; Verwerfen beim Schließen oder Überdecken | Prognose Regeln 10, 15, AC-28; Entscheidungs-Oberfläche Regel 15, AC-19; TR-prognose-005, TR-oberflaeche-005 | Abschnitt 2 |
+| Forks nie gespeichert, nach dem Laden nur die Ablage | Prognose Z.72, AC-38; TR-prognose-011 | Abschnitt 2, Alternative 3 |
+| Ergebnis beim Öffnen | Nachweis Z.250, AC-55; TR-nachweis-004 | Fälligkeit und Vorlauf; das Sichern des Hauptwerts mitten im Nachholen ist hier noch nicht geregelt (Review: teilweise) |
 | Ältestes rechnet zuerst | Nachweis Z.252, Kern Z.422 | Reihenfolge, Verdrängung |
-| Gemeinsame Freigabe je Fenster | Nachweis Regel 7 | Abschnitt 3 |
+| Gemeinsame Freigabe je Fenster | Nachweis Regel 7; TR-nachweis-005 | Abschnitt 3 |
+| Zustand je Eintrag, Neustart nach Tab-Schließen | TR-nachweis-006, TR-nachweis-008 | Abschnitt 3, Auftrag (Status) und Unterbrechungen |
 | Kaufpreis je Eingriff | Nachweis Regel 6, AC-31, OQ 8 | Auftrag speichert Betrag aus dem Kommando |
-| Gründe „nicht ermittelt“ | Nachweis Regel 12 | Verdrängung, Versuche, Regeldaten |
-| Kontingente und Rest | Kern Regel 18; TR-kern-007 | Auftragsliste |
-| Fork mit Ersatz-Seed | Kern Regel 25; TR-kern-010 | Guidelines |
+| Gründe „nicht ermittelt“ | Nachweis Regel 12; TR-nachweis-009 | Verdrängung, Versuche, Regeldaten |
+| Persistenz der Einträge in den Verwaltungsdaten | TR-nachweis-010 | Guidelines |
+| Messwerte und Lesesicht des Nachweises | TR-nachweis-003, TR-nachweis-012 | Abschnitt 3, Diagramm; die Messung am Zwischenstand `t_z` und der Halt auf der Sekundengrenze im Kontrollrechner sind hier noch nicht geregelt (Review: teilweise) |
+| Prognose-Ablage beim Fertigstellen lesen | TR-nachweis-015 | Abschnitt 2 (Ablage); der Leseweg vom Nachweis zur Ablage ist hier noch nicht geregelt (Review: teilweise) |
+| Verdrängung und Hinweis vor dem Bestätigen | Nachweis Z.508, N18; Entscheidungs-Oberfläche Regel 10; TR-nachweis-016, TR-nachweis-017 | Abschnitt 3, Verdrängung |
+| Kontingente und Rest | Kern Regel 18; TR-kern-007; TR-nachweis-002 | Auftragsliste |
+| Ergebnis je Eingriff aus dem Kontrollverlauf | Kern; TR-kern-006 | Abschnitte 2 und 3 (Zuordnung laut Rückverfolgungsmatrix des Architektur-Reviews vom 2026-12-06) |
+| Kontrollverläufe sehen dieselben Ereignisse, unabhängig von Spieler- und KI-Kommandos | Ereignisse; TR-ereignisse-004 | Welt-Seed-Ziehung (Guidelines); die Ausnahme der Verschiebung nach t + 1 regelt ADR-0001 Entscheidung 1 |
+| Abschnitt und Lesesicht der Identität headless und deterministisch, auch in Zwischenstand, Prognose-Fork und Kontrollverlauf | Reederei-Identität; TR-identitaet-004 | Abschnitt 3 (Forks und Zwischenstände als Zustandskopie, ADR-0001 Entscheidung 4) |
+| Fork mit Ersatz-Seed | Kern Regel 25; TR-kern-010; TR-prognose-002 | Guidelines |
 
 ## Performance Implications
 
@@ -224,7 +231,7 @@ TR-IDs vorläufig, aus `docs/architecture/tr-baseline-vorlaeufig.md`, Teil B, so
   - Ein Kontrollverlauf über 48 h kostete gemessen 1 683 ms mit künstlichen Ereignissen.
   - Sechs Verläufe sind hochgerechnet ≈ 2 525 ms (D5), wartet auf Messung A.
   - Ein Prognose-Lauf dauert 3,2 s (Spike-Werte) bzw. 15,5 s (Platzhalter), wartet auf Messung A.
-- **Speicher:** rund 6,2 MB bei Spike-Größe.
+- **Speicher:** Zählung in ADR-0001, Entscheidung 4: 15 Zustände, rund 6,6 MB bei Spike-Größe (Abschnitt 4).
 - **Spielstand:** bis 2 Zwischenstände in den Verwaltungsdaten.
 
 ## Migration Plan

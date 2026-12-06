@@ -24,6 +24,10 @@ Proposed
 
 2026-11-23
 
+## Last Updated
+
+2026-12-06: Ergänzungen aus dem Architektur-Review (`architecture-review-2026-12-06.md`, W-B, W-C, eigene Abschnitte außerhalb der Prüfsumme). Geändert sind Abschnitt 7 (Prognose-Ablage für den Nachweis, `kauf_vorpruefen`, Schreibweg in `einstieg`, `logbuch` und `messung`, Zeile Test-Messung präzisiert), die Tabelle „GDD Requirements Addressed“ und die Liste „Offene Fragen aus dem Architektur-Review“. Eine neue Entscheidung enthält diese Ergänzung nicht.
+
 ## Decision Makers
 
 lead-programmer (Agent, Entwurf); Nutzer entscheidet über Accepted
@@ -186,18 +190,28 @@ Der Kern nimmt Spielerkommandos nur im Zustand Live an (Kern Regel 13). Ein Fork
 
 | Leser | Darf lesen | Darf nicht lesen |
 |---|---|---|
-| Entscheidungs-Oberfläche | Lesesichten aller Fachsysteme; Kern-Status (Live, „Netz holt auf“, „wird gesichert“, „nicht gesichert“, „woanders geöffnet“) über `LesesichtPort.kern_status()` | Kernzustand, Zustandsabschnitte |
+| Entscheidungs-Oberfläche | Lesesichten aller Fachsysteme, darunter die wirkungsfreie Abfrage `kauf_vorpruefen` der Investitionen-Lesesicht für jeden Kaufeintrag (Oberfläche Regel 9); Kern-Status (Live, „Netz holt auf“, „wird gesichert“, „nicht gesichert“, „woanders geöffnet“) über `LesesichtPort.kern_status()` | Kernzustand, Zustandsabschnitte |
 | Karte und Netzdarstellung | Lesesichten von Weltdaten, Liniennetz, Schiffe, Engpass, Fracht, Brennpunkte, Prognose, Nachweis, Ereignisse, Identität | alles andere; kein Schreiben, kein Senden (Karte AC-12) |
 | Zeitraffer, Rückkehr, Logbuch | `EreignisstromPort` (An- und Abmeldung, `t_lauf`), Zusammenfassungen, Lesesichten von Wirtschaft (`kasse_neu_ab`) und Nachweis | Kernzustand |
-| KI-Reederei | Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung), Engpass, Wirtschaft, Investitionen, `identitaet_lesen()` (nur `heimatregion` von Besitzer 1) | Brennpunkte, Prognose, Nachweis, Lesesicht der Ereignisse, Anwesenheit, Besuch, Log (KI Regel 11, AC-42) |
+| KI-Reederei | Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung), Engpass, Wirtschaft, Investitionen (einschließlich `kauf_vorpruefen`, höchstens 4 je Zug, KI Regel 5), `identitaet_lesen()` (nur `heimatregion` von Besitzer 1) | Brennpunkte, Prognose, Nachweis, Lesesicht der Ereignisse, Anwesenheit, Besuch, Log (KI Regel 11, AC-42) |
 | Brennpunkte und Maßnahmen | Lesesichten von Engpass, Liniennetz, Schiffe, Fracht; **Log-Lesesicht** (angenommene Spielerkommandos des laufenden Besuchs, Besuchsgrenze) | Zustandsabschnitte |
 | Prognose | Fork des Kerns; im Fork Lesesichten von Wirtschaft (`wert_kumuliert`) | Hauptverlauf-Zustand außer über den Fork |
-| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)` | Zustandsabschnitte |
-| Test-Messung (System `messung`) | Nachweis-Lesesicht, Prognose-Ablage, Investitionen, **Log-Lesesicht** (nur lesen, Baseline Teil C W3) | jedes Schreiben (Test-Messung AC-1 und AC-2) |
+| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)`; **Prognose-Ablage** (Schlüssel `prognose` in `verwaltung`, Spielstand Regel 6), beim Fertigstellen je Eingriffs-ID gelesen, ohne eigene Kopie (Nachweis Regel 6) | Zustandsabschnitte |
+| Test-Messung (System `messung`) | Nachweis-Lesesicht, Prognose-Ablage, Investitionen, **Log-Lesesicht** (nur lesen, Baseline Teil C W3) | jedes Schreiben in Kernzustand, Log oder Journal und jeder Aufruf von `KommandoPort` (Test-Messung AC-1 und AC-2); den eigenen Abschnitt `messung` gibt sie an den Spielstand (siehe unten) |
 | Einstieg | Lesesichten, Kern-Status | Zustandsabschnitte; sendet nichts (Einstieg AC-11) |
 | Spielstand | Zustandsabschnitte über `abschnitt_schreiben` des Kerns, nicht über Lesesichten | – |
 
 Die **Log-Lesesicht** ist neu gegenüber der Master-Architektur-Fassung nur im Namen; sie ist dort in Datenfluss 7 bereits vorgesehen. Sie liefert angenommene Spielerkommandos mit Log-Index, Zeit, Art, Besitzer, Eingriffs-ID und gezahltem Betrag, und sie ist selbst unveränderlich.
+
+**`kauf_vorpruefen` (Ergänzung aus dem Architektur-Review, W-C).** `kauf_vorpruefen(besitzer, kommando)` ist eine wirkungsfreie Abfrage der Investitionen-Lesesicht. Sie hängt am `LesesichtPort`, nicht am `KommandoPort`. Sie ist kein Kommando und nicht Teil von `kommando_pruefen`. Sie liest `erschlossen(besitzer, hafen)` für jeden betroffenen bekannten Hafen: bei `linie_kaufen` alle Häfen der Folge, bei `schiff_kaufen` und `kai_kaufen` den Hafen. Die Antwort lautet `ok` oder `hafen_nicht_erschlossen`. Unbekannte Kennungen lässt sie durch; das Kommando lehnt sie dann mit `hafen_unbekannt` ab (Investitionen Regel 11). Die Abfrage ändert keinen Zustand und vergibt keine Eingriffs-ID. Eine Ablehnung steht nicht im Log und erhöht den Fehlerzähler nicht (KI Edge Cases, Z.327). Aufrufer sind nur die Entscheidungs-Oberfläche und die KI-Reederei (Investitionen Z.49 und Z.105, KI Z.38 und Z.94). Die Oberfläche prüft damit jeden Kaufeintrag, bevor sie ihn zeigt (Oberfläche Regel 9). Die KI ruft sie bei Käufen vor `kommando_pruefen`, höchstens viermal je Zug in den Stufen S3, S4, S6 und S7 (KI Regel 5). Weil „erschlossen“ nur vorgeprüft wird, läuft ein geloggter Kauf im Kontrollverlauf auch dann, wenn dort eine frühere Erschließung fehlt (Investitionen Regel 11). Der Matrix in Abschnitt 8 fügt diese Ergänzung keine Zeile hinzu, weil die Lesewege der KI dort auch sonst nicht stehen (siehe offene Fragen).
+
+**Schreibweg in die eigenen Abschnitte `einstieg`, `logbuch` und `messung` (Ergänzung aus dem Architektur-Review).** Diese drei Schlüssel sind reservierte Abschnitte des Platzes, keine Zustandsabschnitte eines Fachsystems. Meldet ein Fachsystem einen davon an, scheitert der Build (Spielstand Regel 6). Sie gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes (Spielstand Regel 6; Einstieg Regel 12; Zeitraffer Regel 18; Test-Messung Regel 8). Sie laufen deshalb nicht durch die Prüfsummen-Senke des `AbschnittSchreiber` (Abschnitt 2). Den Inhalt legt jeweils der Eigentümer fest: Einstieg für `einstieg`, Zeitraffer, Rückkehr, Logbuch für `logbuch`, Test-Messung für `messung` (Spielstand Regel 6). Einstieg und Zeitraffer gehören zur Darstellung (ADR-0007). Die Test-Messung ist eine Messschicht auf der Host-Seite (Test-Messung Z.18).
+
+- **Wer und wohin.** Der Eigentümer gibt seinen Abschnitt an den Spielstand, der ihn mit dem Platz sichert und beim Laden zurückgibt (Einstieg Z.118, Zeitraffer Z.100, Test-Messung Z.94). Der Weg führt nicht über `KommandoPort` und nicht in den Kernzustand; kein Eigentümer sendet dafür ein Kommando.
+- **Über welche Schnittstelle.** Das legen weder die GDDs noch ADR-0002 fest. `SpeicherPort.platz_schreiben` nimmt nur das fertige Dictionary `abschnitte` an, und die Darstellung darf den Spielstand-Adapter nicht direkt nutzen (ADR-0007). Diese Lücke steht unter den offenen Fragen.
+- **Wann.** Der Eigentümer setzt die Werte sofort im Speicher. Gesichert werden sie mit dem nächsten vollen Platz an den Sicherungspunkten (Spielstand Regel 7), also am Ereignisrand und ohne offenen Journal-Eintrag (Spielstand Regel 8; Einstieg Regel 12). Den Besuchssatz der Test-Messung hängt sie beim Öffnen an, also vor dem Sicherungspunkt am Ende des Nachholens (Test-Messung Z.47, TR-messung-003).
+- **Laden und neue Welt.** Fehlt `einstieg` beim Laden, legt Einstieg ihn mit false und false an (Einstieg Regel 12). Fehlt `logbuch`, beginnt das Logbuch leer (Zeitraffer, Edge Cases). Eine höhere Version von `messung` als im Build lässt das Laden scheitern; bei kleinerer Version laufen die Migrationen der Test-Messung (Test-Messung, Edge Cases). Bei einer neuen Welt übernimmt der Spielstand `messung` und `einstieg` in den ersten Platz (Spielstand Regel 1). Für `logbuch` regelt keine Quelle die neue Welt.
+- **Headless.** `logbuch` gibt es headless und im Golden-Run nicht (Zeitraffer Regel 18).
 
 Zwei Punkte weichen von Wortlauten ab und stehen in der Liste „Widersprüche“ weiter unten: Test-Messung ist **kein** Sender (anders als in `architecture.md`, Abschnitt „Kommando-Sender“, Zeile „Test-Messung und Testgerüst“), und Brennpunkte **sendet** nicht, sondern erzeugt Kandidaten (anders als Kern Z.106, „gibt an den Kern: Maßnahmen als Kommandos“, wenn man „gibt“ als Senden liest).
 
@@ -436,28 +450,31 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 | simulationskern.md | Regel 16 (`quelle`, Besitzer, Bereiche) | Abschnitt 6, Quelle des KI-Kontos, Besitzer 2 bis 4 |
 | simulationskern.md | Z.289, `c_max_us` (Einzelereignis teilen) | Abschnitt 11, allgemeine Regel |
 | simulationskern.md | Z.426 (Fehlerzähler E in CI) | Abschnitt 13, CI prüft E und System-Zähler |
-| TR-liniennetz-003 (provisional) | Synchrone Aufruf-API für Schiffe (ohne Tag-Liste, insoweit überholt) | Abschnitt 8, Matrix |
-| TR-liniennetz-004, TR-liniennetz-005 (provisional) | Kommandoprüfung wirkungsfrei, KI-Kommandos wirken in Phase 255 | Abschnitt 4 und 5, Phase von `ki_zug` |
-| TR-liniennetz-006 (provisional) | Meldungen sind direkte Aufrufe, keine Ereignisart | Abschnitt 8 |
-| TR-liniennetz-008 (provisional) | Lesesicht je Linie, `bedarf_vorschau` ohne Zustandsänderung | Abschnitt 3 |
-| TR-fracht-002, TR-fracht-003 (provisional) | Ereignisse `fracht_entsteht` Phase 10, `nachfrage_wandel` Phase 5; Zufall über `zufall_wert` | Abschnitt 5, Liste |
-| TR-fracht-006 (provisional) | Wegplan als abgeleiteter Cache, genau einmal neu gerechnet | Abschnitt 2, `nach_laden_ableiten`, `abschluss_nach_aufruf` |
-| TR-fracht-007, TR-fracht-008 (provisional) | Synchrone API Fracht (ohne Tag-Liste, insoweit überholt) | Abschnitt 8, Matrix |
-| TR-schiffe-003 (provisional) | Ereignisarten `liegezeit_ende` 20, `abfahrt` 30, `ankunft` 40 | Abschnitt 5, Liste |
-| TR-schiffe-004, TR-schiffe-009, TR-schiffe-010 (provisional) | Kommandos mit Ablehnungsgründen in Reihenfolge; `flotte_max` aus Ereignisbudget; Lesesichten | Abschnitt 4, 12 und 3 |
-| TR-engpass-002, TR-engpass-005 (provisional) | Synchrone API, Rückruf `kai_zugewiesen`, Fehlaufrufe E+1 | Abschnitt 8, Wiedereintritt |
-| TR-engpass-006, TR-engpass-009 (provisional) | Zustandsschlüssel `engpass`, Paare geordnet; `start_kais` beim Laden | Abschnitt 2, Systemordnung |
-| TR-wirtschaft-003, TR-wirtschaft-005, TR-wirtschaft-008 (provisional) | `stichtag` Phase 50; `kauf_pruefen`/`kauf_buchen` (ohne Tags); Kaufmarken gegen Flotte | Abschnitt 5, 8 und 9 |
-| TR-investitionen-002, TR-investitionen-003, TR-investitionen-004 (provisional) | Prüfkette Nutzdaten, Zielsystem, `kauf_pruefen`; Wirkung wiederholt Prüfung; KI am Sekundenende | Abschnitt 4 und 8 |
-| TR-investitionen-005, TR-investitionen-010 (provisional) | Vormerkung der `quelle`; Startzustand in Bereich 1 in fester Reihenfolge | Abschnitt 6, Konto mit reservierter Laufnummer |
-| TR-ki-002, TR-ki-003 (provisional) | `ki_zug` Phase 60, Quelle = Konto; läuft in Nachholen, Live, Forks, Kontrollverläufen; ID offen | Abschnitt 5 und 6, ID 30 |
-| TR-ki-004, TR-ki-006, TR-ki-008, TR-ki-009 (provisional) | Höchstens ein Kommando je Zug; ohne Journal; erlaubte Lesesichten; Budget und Befund | Abschnitt 7 und 11, Befund-Schwelle `c_max_us` |
-| TR-ereignisse-001 bis TR-ereignisse-003, TR-ereignisse-006, TR-ereignisse-011 (provisional) | Weltplan als Quelle; Ereignisarten Phase 3 und 4; Ziehungen unter `ereignis_planen`; `nachfrage_faktor`; Test-Seams | Abschnitt 5, 8 und 13 |
-| TR-brennpunkte-002, TR-brennpunkte-004 (provisional) | Nur Annehmbares anbieten über `kommando_pruefen`; „bearbeitet“ aus dem Log des Besuchs | Abschnitt 4 und 7, Log-Lesesicht |
-| TR-oberflaeche-001, TR-oberflaeche-002 (provisional) | Oberfläche liest nur Lesesichten, prüft mit `kommando_pruefen` | Abschnitt 7, Sender und Lesewege (Widerspruch W1 der Baseline Teil C) |
-| TR-messung-001 (provisional) | Test-Messung sendet nie, 0 Aufrufe der Kommando-Schnittstelle | Abschnitt 7, Nicht-Sender |
-| TR-nachweis-001 (provisional) | Eintrag je angenommenem Spielerkommando mit Betrag | `kommando_anwenden` liefert `Wirkung`, Meldung `kommando_angenommen` (Baseline Teil B, W12) |
-| TR-weltdaten-002, TR-weltdaten-004 (provisional) | Weltdaten unveränderlich, geordnete Durchläufe | Lesesichten unveränderlich, feste Reihenfolge |
+| TR-liniennetz-003 | Synchrone Aufruf-API für Schiffe (ohne Tag-Liste, insoweit überholt) | Abschnitt 8, Matrix |
+| TR-liniennetz-004, TR-liniennetz-005 | Kommandoprüfung wirkungsfrei, KI-Kommandos wirken in Phase 255 | Abschnitt 4 und 5, Phase von `ki_zug` |
+| TR-liniennetz-006 | Meldungen sind direkte Aufrufe, keine Ereignisart | Abschnitt 8 |
+| TR-liniennetz-008 | Lesesicht je Linie, `bedarf_vorschau` ohne Zustandsänderung | Abschnitt 3 |
+| TR-fracht-002, TR-fracht-003 | Ereignisse `fracht_entsteht` Phase 10, `nachfrage_wandel` Phase 5; Zufall über `zufall_wert` | Abschnitt 5, Liste |
+| TR-fracht-006 | Wegplan als abgeleiteter Cache, genau einmal neu gerechnet | Abschnitt 2, `nach_laden_ableiten`, `abschluss_nach_aufruf` |
+| TR-fracht-007, TR-fracht-008 | Synchrone API Fracht (ohne Tag-Liste, insoweit überholt) | Abschnitt 8, Matrix |
+| TR-schiffe-003 | Ereignisarten `liegezeit_ende` 20, `abfahrt` 30, `ankunft` 40 | Abschnitt 5, Liste |
+| TR-schiffe-004, TR-schiffe-009, TR-schiffe-010 | Kommandos mit Ablehnungsgründen in Reihenfolge; `flotte_max` aus Ereignisbudget; Lesesichten | Abschnitt 4, 12 und 3 |
+| TR-engpass-002, TR-engpass-005 | Synchrone API, Rückruf `kai_zugewiesen`, Fehlaufrufe E+1 | Abschnitt 8, Wiedereintritt |
+| TR-engpass-006, TR-engpass-009 | Zustandsschlüssel `engpass`, Paare geordnet; `start_kais` beim Laden | Abschnitt 2, Systemordnung |
+| TR-wirtschaft-003, TR-wirtschaft-005, TR-wirtschaft-008 | `stichtag` Phase 50; `kauf_pruefen`/`kauf_buchen` (ohne Tags); Kaufmarken gegen Flotte | Abschnitt 5, 8 und 9 |
+| TR-investitionen-002, TR-investitionen-003, TR-investitionen-004 | Prüfkette Nutzdaten, Zielsystem, `kauf_pruefen`; Wirkung wiederholt Prüfung; KI am Sekundenende | Abschnitt 4 und 8 |
+| TR-investitionen-005, TR-investitionen-010 | Vormerkung der `quelle`; Startzustand in Bereich 1 in fester Reihenfolge | Abschnitt 6, Konto mit reservierter Laufnummer |
+| TR-ki-002, TR-ki-003 | `ki_zug` Phase 60, Quelle = Konto; läuft in Nachholen, Live, Forks, Kontrollverläufen; ID offen | Abschnitt 5 und 6, ID 30 |
+| TR-ki-004, TR-ki-006, TR-ki-008, TR-ki-009 | Höchstens ein Kommando je Zug; ohne Journal; erlaubte Lesesichten; Budget und Befund | Abschnitt 7 und 11, Befund-Schwelle `c_max_us` |
+| TR-ereignisse-001 bis TR-ereignisse-003, TR-ereignisse-006, TR-ereignisse-011 | Weltplan als Quelle; Ereignisarten Phase 3 und 4; Ziehungen unter `ereignis_planen`; `nachfrage_faktor`; Test-Seams | Abschnitt 5, 8 und 13 |
+| TR-brennpunkte-002, TR-brennpunkte-004 | Nur Annehmbares anbieten über `kommando_pruefen`; „bearbeitet“ aus dem Log des Besuchs | Abschnitt 4 und 7, Log-Lesesicht |
+| TR-oberflaeche-001, TR-oberflaeche-002 | Oberfläche liest nur Lesesichten, prüft mit `kommando_pruefen` | Abschnitt 7, Sender und Lesewege (Widerspruch W1 der Baseline Teil C) |
+| TR-messung-001 | Test-Messung sendet nie, 0 Aufrufe der Kommando-Schnittstelle | Abschnitt 7, Nicht-Sender |
+| TR-nachweis-001 | Eintrag je angenommenem Spielerkommando mit Betrag | `kommando_anwenden` liefert `Wirkung`, Meldung `kommando_angenommen` (Baseline Teil B, W12) |
+| TR-weltdaten-002, TR-weltdaten-004 | Weltdaten unveränderlich, geordnete Durchläufe | Lesesichten unveränderlich, feste Reihenfolge |
+| TR-nachweis-015 | Nachweis liest beim Fertigstellen die Prognose-Ablage der Eingriffs-ID | Abschnitt 7, Leseweg-Tabelle, Zeile Nachweis (Review W-B) |
+| TR-investitionen-008 | `kauf_vorpruefen` als eigene Vorprüfung außerhalb der Kommandoprüfung | Abschnitt 7, wirkungsfreie Abfrage der Investitionen-Lesesicht für Oberfläche und KI (Review W-C) |
+| TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004 | Abschnitte `einstieg`, `logbuch`, `messung` außerhalb der Prüfsumme des Simulationszustands, in der Datenprüfsumme | Abschnitt 7, Schreibweg in die eigenen Abschnitte; die Schnittstelle zum Spielstand ist offen (offene Frage 1) |
 
 ## Performance Implications
 - **CPU**: Der Vertrag selbst kostet je Ereignis einen virtuellen Aufruf `ereignis_behandeln` und je Aufrufbaum einen Aufruf `abschluss_nach_aufruf()` je System (neun Systeme). Der Betrag ist ungemessen und liegt im Budget der 30,6 µs je Ereignis für alle Fachsysteme; die Messung steht aus (Abschnitt 12). Die Invarianten-Prüfung läuft im Spielerbetrieb nur nach dem Laden; ihr Umfang folgt der Zahl der Paare (Besitzer, Hafen), im MVP 12 Häfen mal höchstens 2 Besitzer.
@@ -495,6 +512,13 @@ Dieses ADR ändert keine GDD. Die Folge-Änderungen brauchen die Freigabe des Nu
 5. `ki-reederei.md` Z.284, AC-45, Z.560 nennen den Befund über 3 800 µs; die Nutzerentscheidung vom 2026-11-23 setzt `c_max_us`.
 6. `simulationskern.md` Z.426 nennt nur den Zähler E; die CI-Regel gilt hier für E und alle System-Zähler.
 7. Die Messungen „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ stehen nicht in der Messliste; sie werden in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste).
+
+**Offene Fragen aus dem Architektur-Review vom 2026-12-06 (nur gemeldet, nicht entschieden):**
+
+1. **Schnittstelle für `einstieg`, `logbuch` und `messung`.** Die GDDs sagen, dass der Eigentümer seinen Abschnitt an den Spielstand gibt und dieser ihn mit dem nächsten Platz sichert. Über welche Methode oder welchen Port der Abschnitt dorthin kommt und wie er in das Dictionary `abschnitte` von `SpeicherPort.platz_schreiben` gelangt, legen weder die GDDs noch ADR-0002 fest. Die Frage gehört nach ADR-0002 (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004).
+2. **Wartezeit des Einstiegs aus den Werten des Nachweises (TR-einstieg-009).** Einstieg liest `schliessen_halten_ms` und `schliessen_max_ms` „aus der Regeldatei von Nachweis“ (Einstieg Regel 9, Z.82). Beide Werte sind Klasse B (Nachweis, Tuning Knobs: „Alle Werte sind Klasse B“), liegen also in den Stellschrauben. ADR-0004 gibt die Stellschrauben nur an Kern, Host und Spielstand weiter, nicht an die Darstellung, und Abschnitt 7 erlaubt dem Einstieg nur Lesesichten und den Kern-Status. Ein Leseweg folgt aus GDD und ADR-0004 nicht.
+3. **Hex-Wert der Hausfarbe in `identitaet_lesen()` (TR-identitaet-002, TR-identitaet-003).** Die Lesesicht des Kern-Systems `identitaet` soll `hausfarbe_hex` aus den Darstellungsdaten liefern (Reederei-Identität Regel 10, Regel 5). ADR-0004 Abschnitt 4 übergibt den Leser `Darstellung` nicht an den Kern. Woher die Lesesicht den Hex-Wert bekommt, ist offen.
+4. **Lesewege der KI und der Matrix-Scan.** Die KI liest Lesesichten anderer Fachsysteme (Abschnitt 7, jetzt auch `kauf_vorpruefen`), diese Paare stehen aber nicht in der Matrix von Abschnitt 8. Der Scan-Test in Abschnitt 8 lässt nur `*Api`- und `Lesesicht`-Klassen aus der Matrix zu. Ob die Lesewege aus Abschnitt 7 für den Scan als erlaubt gelten oder in die Matrix gehören, ist offen.
 
 **GDD-Folge-Änderungen:**
 

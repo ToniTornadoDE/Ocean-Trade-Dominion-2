@@ -265,15 +265,15 @@ func ist_sichtbar() -> bool
 | simulationskern.md | Regel 11 und AC-78: Journal-Frist ruht im versteckten Tab | Fristen zählen nur sichtbare Zeit |
 | simulationskern.md | Edge Cases „Tab und Abbruch“: Pausiert und sofort sichern; `nachhol_sicherung_s` | Sichtbarkeits-Callbacks, Lücken-Erkennung, Sicherungsanstoß |
 | simulationskern.md | Z.498: schlimmster Fall 72 s je 48 h | Voller Takt bei offener Arbeit, Zurückstellen bei Drosselung |
-| TR-spielstand-005 (provisional) | Sicherungspunkte, Zusatzversuch beim Verstecken | Abschnitt 6 |
-| TR-spielstand-006 (provisional) | `platz_frist_ms` nur in sichtbarer Zeit | Abschnitt 6, Fristen |
-| TR-karte-003 (provisional) | Render-on-Demand im Leerlauf | `low_processor_mode` dauerhaft an; Zeichnen nur bei Bedarf (Details ADR-0007) |
-| TR-karte-010 (provisional) | Im versteckten Tab zeichnet die Karte nichts | Versteckter Tab stoppt die Schleife; Rückkehr über Nachholen |
-| TR-zeitraffer-010 (provisional) | Versteckter Tab im Lauf: Lauf-Uhr und Rechnen ruhen | Kern Pausiert über `sichtbarkeit_setzen(false)` |
-| TR-messung-002 (provisional) | Host-Eingänge Wanduhr UTC, Zeitzone, Build-Kennung | Host ist der einzige Ort für Uhr und Plattform; Details ADR-0008 |
-| TR-prognose-008 (provisional) | Live verliert keinen Frame; Prognose-Wartezeit | Budget mit Reserve, voller Takt bei offener Arbeit |
-| TR-nachweis-007 (provisional) | Kontrollverläufe im Restbudget | Signal `gedrosselt` und voller Takt; Rangfolge in ADR-0001 |
-| TR-einstieg-004 (provisional) | Web-Manifest mit `display: standalone` | Nur benannt; spätere ADR „Offline-Start, Service Worker und PWA-Manifest“ |
+| TR-spielstand-005 | Sicherungspunkte, Zusatzversuch beim Verstecken | Abschnitt 6 |
+| TR-spielstand-006 | `platz_frist_ms` nur in sichtbarer Zeit | Abschnitt 6, Fristen |
+| TR-karte-003 | Render-on-Demand im Leerlauf | `low_processor_mode` dauerhaft an; Zeichnen nur bei Bedarf (Details ADR-0007) |
+| TR-karte-010 | Im versteckten Tab zeichnet die Karte nichts | Versteckter Tab stoppt die Schleife; Rückkehr über Nachholen |
+| TR-zeitraffer-010 | Versteckter Tab im Lauf: Lauf-Uhr und Rechnen ruhen | Kern Pausiert über `sichtbarkeit_setzen(false)` |
+| TR-messung-002 | Host-Eingänge Wanduhr UTC, Zeitzone, Build-Kennung | Host ist der einzige Ort für Uhr und Plattform; Details ADR-0008 |
+| TR-prognose-008 | Live verliert keinen Frame; Prognose-Wartezeit | Budget mit Reserve, voller Takt bei offener Arbeit |
+| TR-nachweis-007 | Kontrollverläufe im Restbudget | Signal `gedrosselt` und voller Takt; Rangfolge in ADR-0001 |
+| TR-einstieg-004 | Web-Manifest mit `display: standalone` | Nur benannt; spätere ADR „Offline-Start, Service Worker und PWA-Manifest“ |
 
 ## Performance Implications
 

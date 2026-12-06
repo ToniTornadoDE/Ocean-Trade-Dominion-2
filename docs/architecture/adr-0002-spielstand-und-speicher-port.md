@@ -17,7 +17,7 @@ Proposed
 
 ## Last Verified
 
-2026-11-23
+2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
 
 ## Decision Makers
 
@@ -142,6 +142,15 @@ Der Kodierer für den Wertbaum liegt in `src/gemeinsam/wertbaum/`, weil auch der
 
 Jedes Fachsystem meldet seinen Abschnitt mit Schlüssel, Version und einer Kette von Migrationen `n → n+1` an (Vertrag in ADR-0005). Die Formatversion des Kopfes migriert der Spielstand selbst und vor allen Abschnitten. Migrationen laufen auf einer Kopie des dekodierten Wertbaums. Beide Plätze bleiben bytegleich, bis die erste Sicherung nach dem Laden den älteren überschreibt (Spielstand Regel 13). Eine Migration, die Kennungen der Weltdaten hält, prüft sie über `hat_kennung` aus ADR-0004.
 
+Für jeden Abschnitt prüft der Spielstand beim Laden die Fälle aus Spielstand Regel 12 (geprüft durch Spielstand AC-23):
+
+- **Version kleiner als im Build:** Die Migrationen des Systems laufen Schritt für Schritt bis zur aktuellen Version.
+- **Version größer als im Build:** Das Laden scheitert mit „Bitte aktualisieren“. Das gilt für jeden Abschnitt, auch für `messung` (Test-Messung, Edge Cases) und für den Eintrag `prognose` in `verwaltung` (Prognose Regel 13). Ein unbekannter Schlüssel scheitert ebenso. Der Spielstand geht nach „Laden gescheitert“, der Kern bleibt in Laden, und kein System ist teilweise geladen (Kern Edge Cases, Kern AC-46). Nach dem Scheitern schreibt der Spielstand nichts mehr; beide Plätze bleiben bytegleich. Die in Schritt 2 beanspruchte Generation bleibt bestehen, weil das Beanspruchen vor dem Lesen der Plätze liegt. Einstieg zeigt das Ergebnis als L4 (Einstieg Regel 2).
+- **Abschnitt `messung`, `einstieg` oder `logbuch` fehlt:** Der Spielstand legt ihn leer an, weil er kein Simulationszustand ist. Was leer heißt, legt das besitzende GDD fest. Fehlt der Eintrag `prognose` in `verwaltung`, wird er ohne Einträge angelegt.
+- **Abschnitt eines Fachsystems fehlt:** Das System legt seinen Startzustand nur an, wenn seine Migration das für die gespeicherte Schema-Version ausdrücklich vorsieht; sonst scheitert die Migration und damit das ganze Laden. Ein fehlender Abschnitt ist also kein eigener Ausweg neben der Migrationskette, sondern ein Fall, den die Migration des Systems ausdrücklich abdecken muss. Beispiel mit vorgesehener Migration: Fehlt der Schlüssel `ki`, setzt die Migration den Startzustand (`grundsatz_seit` 0 je KI-Besitzer). Fehlt der Welt auch das KI-Konto, bleibt sie ohne KI; eine KI wird nie nachträglich angelegt (KI-Reederei Regel 11, Edge Cases, AC-43). Beispiel ohne vorgesehene Migration: Ein Platz ohne `identitaet` lädt nicht (Reederei-Identität, Edge Cases).
+
+Die Regel „Scheitert ein einziger Abschnitt, scheitert der ganze Ladevorgang“ gilt unverändert. Ein fehlender Abschnitt mit vorgesehener Migration scheitert nicht, ein fehlender Abschnitt ohne sie scheitert.
+
 Kommandos im Journal und im Log tragen das Format ihres Builds. Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
 
 ### 9. Feste Ladereihenfolge
@@ -151,10 +160,10 @@ Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wi
 | Schritt | Was | Quelle |
 |---|---|---|
 | 1 | Regeldaten-Lader prüft Klasse A und B gemeinsam (ADR-0004). Bei ungültiger Klasse A: Ende, „Spieldaten beschädigt“, nichts wird geschrieben, auch keine Generation; Export liest nur. | Spielstand Regel 11, Weltdaten Regel 13, AC-22 |
-| 2 | Generation beanspruchen (einzige Mehr-Store-Transaktion). | Kern Regel 26, Spielstand Regel 11, AC-22 |
+| 2 | Generation beanspruchen (einzige Mehr-Store-Transaktion). Lässt sich die Datenbank nicht öffnen, weil IndexedDB fehlt (privates Fenster, blockierter Speicher), scheitert dieser Schritt: Das Laden endet mit dem Ergebnis „Speichern nicht möglich“ (Einstieg L10, Port-Wert `nicht_verfuegbar`, siehe Key Interfaces). Es wird nichts geschrieben, kein Platz gelesen und keine neue Welt angelegt; ein Gründungsblatt öffnet nicht. Jedes Spielerkommando gilt als `nicht_gesichert`. Einstieg geht in den Zustand „Ohne Speicher“, den nur ein Neuladen verlässt. Schritt 1 läuft vorher; bei ungültiger Klasse A gilt daher „Spieldaten beschädigt“ und nicht L10. | Kern Regel 26, Spielstand Regel 11, AC-22; Spielstand Edge Cases „IndexedDB nicht verfügbar“, AC-34; Einstieg Regel 2 (L10), States, Edge Cases |
 | 3 | Beide Plätze lesen; je Platz Kennung, Formatversion, Länge und Datenprüfsumme prüfen; Platz wählen (höchste Sicherungsnummer, dann höhere Generation, dann Platz A). | Spielstand Regel 11, AC-45 |
 | 4 | Formatmigration des Kopfes und der Kodierung, vor allen Abschnitten. | Spielstand Edge Cases, AC-25 |
-| 5 | Abschnitte prüfen und migrieren, auf einer Kopie, mit `hat_kennung`. Ein Abschnitt scheitert, alles scheitert. | Spielstand Regel 12, Weltdaten Edge Cases, AC-25 Weltdaten |
+| 5 | Abschnitte prüfen und migrieren, auf einer Kopie, mit `hat_kennung`. Ein Abschnitt scheitert, alles scheitert. Fehlende Abschnitte und zu neue Versionen regelt Abschnitt 8. | Spielstand Regel 12, Weltdaten Edge Cases, AC-25 Weltdaten |
 | 6 | Journal lesen: Einträge ab `journal_basis` auswählen, bei erster beschädigter Stelle abschneiden, an den Kern anhängen. Die Einträge **wirken hier noch nicht**. | Kern Regel 26, Spielstand Regel 11 |
 | 7 | Kern übernimmt den Zustand. Bei anderer Regeldaten-Version als im Platz: neue Warteschlangenschlüssel bei geänderten Phasen, Zwischenstände und offene Kontrollverläufe verwerfen (ADR-0006). | Kern Edge Cases „andere Regeldaten“ |
 | 8 | Abgeleitetes neu bauen: Fracht-Wegplan je Besitzer. | Fracht Edge Cases (FN:241), TR-fracht-006 |
@@ -194,7 +203,7 @@ Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endi
 
 ### 14. Fake-Speicher headless
 
-`FakeAdapter` hält die drei Stores im Speicher und bildet die Einreihung nach W3C §2.7.2 nach. Er kann jedes Schreiben verzögern, scheitern lassen, nie beantworten, abbrechen oder halb schreiben. Er führt ein Protokoll aller Transaktionen. Golden-Run und CI nutzen ihn mit `log_voll`.
+`FakeAdapter` hält die drei Stores im Speicher und bildet die Einreihung nach W3C §2.7.2 nach. Er kann jedes Schreiben verzögern, scheitern lassen, nie beantworten, abbrechen oder halb schreiben. Er kann auch eine fehlende Datenbank nachbilden, bei der schon das Öffnen scheitert (Spielstand AC-34). Er führt ein Protokoll aller Transaktionen. Golden-Run und CI nutzen ihn mit `log_voll`.
 
 ### Architecture Diagram
 
@@ -229,7 +238,8 @@ Die Signaturen ersetzen den Pseudocode in `architecture.md`, Abschnitt „API Bo
 @abstract class_name SpeicherPort extends RefCounted
 
 signal geschrieben(auftrag_id: int, ergebnis: StringName)   # &"ok", &"gescheitert", &"woanders_geoeffnet", &"speicher_voll"
-signal geladen(ergebnis: LadeErgebnis)
+signal geladen(ergebnis: LadeErgebnis)   # Ergebnisse L1 bis L10 aus Einstieg Regel 2; L10 „Speichern nicht möglich“
+                                         # (IndexedDB fehlt) heißt &"nicht_verfuegbar" (Vorschlag), siehe Ladereihenfolge Schritt 2
 
 ## Beansprucht die nächste Generation und lädt (Schritte 2 bis 6 der Ladereihenfolge).
 @abstract func laden_starten(regeln: Regeldaten) -> void
@@ -331,7 +341,7 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 
 | GDD System | Requirement | How This ADR Addresses It |
 |------------|-------------|--------------------------|
-| simulationskern.md | Regel 26, TR-kern-011 (provisional, vergeben in ADR-0001): zwei Plätze, Journal, Generation, `journal_basis`, IndexedDB über `JavaScriptBridge`, Bestätigung bei `oncomplete` | Abschnitte 2, 3, 4 und 6 |
+| simulationskern.md | Regel 26, TR-kern-011 (vergeben in ADR-0001): zwei Plätze, Journal, Generation, `journal_basis`, IndexedDB über `JavaScriptBridge`, Bestätigung bei `oncomplete` | Abschnitte 2, 3, 4 und 6 |
 | simulationskern.md | Regel 11, TR-kern-003: Journal vor Wirkung, `journal_frist_ms`, `nicht_gesichert` | Abschnitt 6; Port `journal_anhaengen` mit Signal `geschrieben` |
 | spielstand.md | TR-spielstand-001: eigene IndexedDB, drei Stores, Fake-Speicher | Abschnitte 1, 2 und 14 |
 | spielstand.md | TR-spielstand-002, TR-spielstand-003: Binärformat `LWSS`, bytegleich, kein Bitverlust über 2^53 | Abschnitte 5 und 7 |
@@ -348,6 +358,9 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 | weltdaten.md | TR-weltdaten-006: ungültige Regeldaten lassen beide Plätze bytegleich, Export bleibt | Ladereihenfolge Schritt 1; keine Generation vor gültigen Regeldaten |
 | weltdaten.md | TR-weltdaten-012: entfernte Kennung in Zustand oder Kommando | Schritt 5 (`hat_kennung` in Migrationen), Schritt 11 (Kommando verworfen) |
 | fracht-und-nachfrage.md | TR-fracht-006, TR-fracht-012: Wegplan nach dem Laden vor dem ersten Ereignis; Abschnitt nach Spielstand Regel 12 | Schritt 8 |
+| einstieg.md | TR-einstieg-005: Fehlt IndexedDB, Zustand „Ohne Speicher“, kein Gründungsblatt | Ladereihenfolge Schritt 2; Key Interfaces (`nicht_verfuegbar`); Abschnitt 14 (fehlende Datenbank im Fake) |
+| ki-reederei.md | TR-ki-007: fehlender Schlüssel `ki` → Migration auf den Startzustand, nie nachträgliche KI | Abschnitt 8 (fehlender Abschnitt nach Spielstand Regel 12) |
+| test-messung.md | TR-messung-011: Version von `messung` höher als im Build → „Bitte aktualisieren“, kleiner → Migrationen | Abschnitt 8 (zu neue Abschnittsversion nach Spielstand Regel 12) |
 | engpass-und-grundsaetze.md | TR-engpass-006, TR-engpass-009: nichts neu berechnet; Zuweisung bei gestiegenem `start_kais` | Schritte 9 und 10 |
 | liniennetz-und-takt.md, schiffe-und-reisen.md, wirtschaft-und-abrechnung.md | TR-liniennetz-002, TR-schiffe-005, TR-wirtschaft-002, TR-wirtschaft-007: Abschnitt mit Version, int64 in der Prüfsumme | Abschnitte 5, 7 und 8 |
 

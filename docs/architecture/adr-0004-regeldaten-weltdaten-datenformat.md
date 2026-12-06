@@ -343,7 +343,7 @@ Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur de
 | weltdaten.md | TR-weltdaten-009, TR-weltdaten-010: Darstellungsdaten blockieren nicht; Texte außerhalb des Abdrucks | Abschnitte 1 und 5 (Stufe 6) |
 | weltdaten.md | TR-weltdaten-011: Startbudget der Prüfung | Abschnitt 8 |
 | weltdaten.md | TR-weltdaten-012: `hat_kennung` für entfernte Kennungen | Abschnitt 4; Ablauf in ADR-0002 |
-| simulationskern.md | Tuning Knobs, Klasse A und B; TR-kern-007 (provisional, ADR-0001): Kontingente ≤ 5 | Abschnitte 1 und 6 (INV-1) |
+| simulationskern.md | Tuning Knobs, Klasse A und B; TR-kern-007 (ADR-0001): Kontingente ≤ 5 | Abschnitte 1 und 6 (INV-1) |
 | ereignisse.md | TR-ereignisse-005: `vorlauf_s` > `horizont_s` | Abschnitt 6 (INV-2), AC-RD-02 |
 | prognose.md | TR-prognose-014: Ladeprüfung, `abschluesse_max` ≥ `eingriffe_nachweis_max`, letzter Messpunkt | Abschnitt 6 (INV-3) |
 | brennpunkte-und-massnahmen.md | TR-brennpunkte-010: Ladeprüfung `frachtberg_pm`, `brennpunkt_max` | Abschnitt 6; Einordnung als GDD-Folge-Änderung |

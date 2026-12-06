@@ -12,6 +12,10 @@ Proposed
 
 2026-11-23
 
+## Last Updated
+
+2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
+
 ## Last Verified
 
 2026-11-23
@@ -32,7 +36,7 @@ Diese Tabelle ist die Prüfliste für „fertig“. Quelle der Punkte: `producti
 |---|---|---|---|
 | S1-c | Kontrollverläufe nur neben Live gegen Nachweis Z.250/AC-55 | Entscheidung 3, „Nachweis-Vorlauf“ | entschieden (Nutzer, Option A) |
 | S2-a | `zwischenstand_max` 2 gegen Nachweis Z.252 | Entscheidung 3, „Zwischenstände“ | entschieden; GDD-Folge |
-| S2-b | Rangfolge Live → Prognose → Kontrollverlauf, „wird gerechnet“ beim Planen | Entscheidung 3, „Rangfolge“ | entschieden; Laufzeit wartet auf Messung A |
+| S2-b | Rangfolge Live → Nachweis-Vorlauf → Prognose → Kontrollverlauf, Mindestanteil `kontroll_anteil_min` für Kontrollverläufe, „wird gerechnet“ beim Planen | Entscheidung 3, „Rangfolge“ | entschieden; Laufzeit wartet auf Messung A |
 | A9 | vollständige Kommando-Sender und Lesewege | Entscheidung 2 | entschieden |
 | A15 | Richtung Spielstand ↔ Kern | Entscheidung 1, „Ports“ | entschieden |
 | Tag-Listen | bauen oder streichen | Entscheidung 5 | entschieden (Nutzer: streichen) |
@@ -102,7 +106,7 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 |---|---|---|
 | `KommandoPort` | hinein, einziger Schreibweg | Kern selbst; genutzt von Entscheidungs-Oberfläche, intern von KI, in Forks von Prognose und Nachweis |
 | `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
-| `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf` | Kern selbst; genutzt vom Zeitraffer |
+| `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
 | `UhrPort` | hinein (Kern ruft) | Host; Fake-Uhr in Tests |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
@@ -110,6 +114,8 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 **A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.
 
 Der Zustand besteht aus Abschnitten je System mit Schlüssel und Version (Kern Regel 26). Die Ereigniswarteschlange ordnet nach (Zeit, Phase, Quelle, Nummer). Kommandos haben Phase 255 und Quelle 0. Die Liste der Ereignisarten und Phasen legt ADR-0005 fest.
+
+**Überlauf je Sekunde nach t + 1 (TR-schiffe-006, TR-ereignisse-004).** Je Spielsekunde laufen höchstens `ereignisse_je_sekunde_max` Ereignisse (7 000, vorläufig, Spike; Kern Z.417, Z.472). Kommandos zählen nicht mit, und der Sekundenzähler liegt im Zustand. Überzählige Ereignisse wandern mit unveränderter Phase, Quelle und Nummer in die nächste Sekunde t + 1, und der Fehlerzähler E steigt je Verschiebung um 1 (Kern Z.417, AC-06). Es wandern die Ereignisse, die in der Schlüsselreihenfolge zuletzt kommen: In Schiffe AC-60 laufen bei 3 501 Schiffen alle 3 501 Ereignisse der Phase 20 und 3 499 der Phase 30; die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, und diese Schiffe haben `t_start` t + 1. Ein verschobenes Ereignis wirkt in der tatsächlichen Sekunde; ein verschobenes `ereignis_beginn` plant sein Ende ab dieser Sekunde, ein verschobenes `ereignis_planen` schiebt die ganze folgende Kette nach hinten (Ereignisse Z.208). Das Überschreiten ist ein Fehlerfall des Kerns, die CI schlägt an (Kern Z.472, Ereignisse Z.208). Nur in diesem Fall kann ein Kontrollverlauf andere Ereignisse sehen als der Hauptverlauf (Ereignisse Regel 10, Z.208, AC-25). Der Testbau kann die Höchstzahl einstellen (ADR-0008 Abschnitt 6). Der endgültige Wert wird vor dem ersten Golden-Run mit echten Systemen gemessen (Kern Z.472, Z.679).
 
 ### Entscheidung 2: Kommandos, Sender und Lesewege (A9)
 
@@ -158,7 +164,7 @@ So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet�
 
 - `zwischenstand_max` bleibt 2. Der älteste Auftrag rechnet zuerst.
 - Entsteht ein dritter Zwischenstand, gelten alle offenen Aufträge des ältesten Fensters als „nicht ermittelt“ (ADR-0006; die Ergebnisse eines Fensters erscheinen nur gemeinsam, Nachweis Regel 7). Das entspricht Nachweis Z.252 („das alte rechnet zuerst weiter“), solange nur zwei offen sind.
-- Ein Warnhinweis vor dem Bestätigen eines Eingriffs, der einen Auftrag verdrängen würde, ist eine optionale GDD-Folge für Nachweis und EO. Der Kern liefert dafür in der Lesesicht `verdraengt_bei_naechstem_eingriff`.
+- Den Hinweis vor dem Bestätigen eines Eingriffs, der einen Auftrag verdrängen würde, hat der Nutzer am 2026-12-06 nach Mockup entschieden (Nachweis Z.508, EO Regel 10). Die EO zeigt „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ dort, wo der Eingriff bestätigt wird: im Sheet mit Primärknopf als unterste Lesezeile des Kopfs über `daumen_oben`, im Bestätigungsstreifen als Zeile seines Texts. Der Hinweis sperrt nichts und kostet keinen Tipp. Der Kern liefert dafür in der Lesesicht `verdraengt_bei_naechstem_eingriff` das betroffene Fenster; bei nur einem offenen Fenster meldet sie nichts (Nachweis AC-77, TR-nachweis-017).
 
 **Rückfall und Unterbrechung.**
 
@@ -261,7 +267,7 @@ var ereignisstrom: EreignisstromPort
 
 # Port-Methoden (verbindlich in ADR-0003, ADR-0005, ADR-0007)
 # LesesichtPort:      snapshot(), kern_status() (zustand, grund, arbeit_offen, …), log_lesen(ab_index, max_n)
-# EreignisstromPort:  abonnieren(), t_lauf_melden(t_lauf), entnehmen(max_n), abmelden()
+# EreignisstromPort:  abonnieren(zeitraffer_us), t_lauf_melden(t_lauf), entnehmen(max_n), abmelden()
 # ScheibenPort:       budget_us(), messen_us(), gedrosselt()
 # UhrPort:            jetzt_s()
 ```
@@ -330,9 +336,9 @@ var ereignisstrom: EreignisstromPort
 
 ## GDD Requirements Addressed
 
-Der Simulationskern ist in `docs/architecture/tr-baseline-vorlaeufig.md` noch nicht aufgeführt. Die folgenden vorläufigen TR-IDs werden hier vergeben und dort nachgetragen.
+Der Simulationskern ist in `docs/architecture/tr-baseline-vorlaeufig.md` nicht aufgeführt. Die folgenden TR-IDs sind hier vergeben; seit dem Architektur-Review vom 2026-12-06 sind sie fest und stehen in `docs/architecture/tr-registry.yaml`.
 
-| TR-ID (provisional) | GDD-Stelle | Anforderung | Wie diese ADR sie erfüllt |
+| TR-ID | GDD-Stelle | Anforderung | Wie diese ADR sie erfüllt |
 |---|---|---|---|
 | TR-kern-001 | Kern Regeln 1–5, Konzept-Bed. 1/5 | headless, ganzzahlig, deterministisch | Entscheidung 1, Guidelines |
 | TR-kern-002 | Kern Regeln 6–10 | Ereigniswarteschlange (Zeit, Phase, Quelle, Nummer), PRNG je Ziehung | Entscheidung 1; Phasenliste ADR-0005 |
@@ -348,6 +354,10 @@ Der Simulationskern ist in `docs/architecture/tr-baseline-vorlaeufig.md` noch ni
 | TR-kern-012 | Kern States | Laden, Nachholen, Live, Pausiert | Entscheidung 3 (Rückfall, Pausiert) |
 | TR-kern-013 | Kern Tuning `c_max_us`, `scheiben_budget` | kein Bild über Budget + `c_max_us` | Entscheidung 3, Ereignisgrenze |
 | TR-kern-014 | Kern Z.398, Z.422 | Versuche nach Abbruch | Entscheidung 3, Rückfall |
+| TR-schiffe-006 | Schiffe AC-59, AC-60, Z.204 | Höchstzahl 7 000 Ereignisse je Spielsekunde; Überschuss der größten `quelle` nach t + 1, E steigt | Entscheidung 1, Überlauf je Sekunde |
+| TR-ereignisse-004 | Ereignisse Z.34, Z.208, AC-25 | Kontrollverläufe sehen dieselben Ereignisse; einzige Ausnahme ist eine Verschiebung durch `ereignisse_je_sekunde_max` | Entscheidung 1, Überlauf je Sekunde |
+| TR-zeitraffer-003 | ZR F6; Kern Z.369, Z.458 | `zeitraffer_us` = `lauf_ms` · 1000 geht an den Kern, 0 heißt Überspringen | Entscheidung 1, `EreignisstromPort`; Signatur ADR-0007 Abschnitt 3 |
+| TR-nachweis-017 | Nachweis Z.508, AC-77; EO Regel 10 | Lesesicht `verdraengt_bei_naechstem_eingriff` für den Hinweis vor dem Bestätigen | Entscheidung 3, Zwischenstände |
 | TR-nachweis (Z.250, Z.252, AC-55) | Nachweis | Ergebnis beim Öffnen; ältestes rechnet zuerst | Nachweis-Vorlauf; Zwischenstände |
 | TR-prognose (Erstanzeige, Laufzeit) | Prognose AC-47, Z.282 | Erstanzeige 100 ms | Rangfolge in Live |
 | TR-ki (Z.284, AC-45) | KI-Reederei | Befund-Schwelle | Ereignisgrenze |
@@ -373,6 +383,7 @@ Kein bestehender Code. Die Spike-Prototypen werden nicht übernommen, nur ihre E
 - AC-Vorschlag „Anteil“: Bei laufender Prognose und offenem Kontrollauftrag erhält der Kontrollverlauf nach der Erstanzeige in jedem Fenster von 60 Bildern mindestens `kontroll_anteil_min` des Restbudgets.
 - AC-Vorschlag „Drosselung“: Bei `gedrosselt` rechnet kein Kontrollverlauf, und der Versuchszähler bleibt unverändert.
 - AC-Vorschlag „Invariante“: Eine Klasse-B-Datei mit 3 + 3 wird abgelehnt; es gelten 3 + 2, und ein Protokolleintrag entsteht (ADR-0004).
+- Überlauf je Sekunde: Kern AC-06 und Schiffe AC-60 bestehen (Verschiebung nach t + 1, E steigt je Verschiebung um 1).
 - AC-Vorschlag „Fork-Isolation“: 1 000 Kommandos in einem Fork ändern Prüfsumme, Journal und Ereignisstrom des Hauptverlaufs nicht.
 - Messung A erfüllt: D5 ≤ `nachweis_vorlauf_us` für den typischen Fall; sonst werden die Werte angepasst, bevor Accepted gesetzt wird.
 

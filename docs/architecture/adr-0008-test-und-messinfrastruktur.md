@@ -20,6 +20,10 @@ Proposed
 
 2026-11-23
 
+## Last Updated
+
+2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Sonde für das 100-ms-Antwortbudget auf Tippen (Abschnitt 7; Budget in ADR-0007 Abschnitt 5). Status bleibt Proposed.
+
 ## Last Verified
 
 2026-11-23
@@ -166,6 +170,7 @@ Messungen laufen nur im Messbau und ändern keinen Zustand.
 
 - **Scheibenzeit.** Die Sonde misst Scheibendauer und Ereigniskosten mit der Uhr des `ScheibenPort`. Im Safari-Tab des Referenzgeräts löst `Time.get_ticks_usec()` nur 1 000 µs auf (Spike 1). Deshalb gilt: Werte unter dem Zehnfachen der Auflösung (unter 10 ms) sind „nicht gemessen“; die Sonde aggregiert über viele Scheiben (Anzahl, Summe, Maximum, Median) und meldet Median und Maximum nach einem Warmlauf (Spike 2). Die Sonde meldet „nicht gemessen“, wenn die Gesamtdauer der Stichprobe unter der Schwelle bleibt. Einzelne Ereignisse, die `c_max_us` überschreiten, fallen im Messbau durch (ADR-0005, Abschnitt 11).
 - **Speicher.** `OS.get_static_memory_usage()` liefert im Web 0 und ist dort unbrauchbar. Die Sonde `SpeicherSonde` hat zwei Implementierungen: Desktop und Headless nutzen `OS.get_static_memory_usage()`, der Web-Build liest den **Höchststand des WASM-Heaps**. Dafür fängt ein Head-Include-Skript `WebAssembly.instantiate` ab und liest `memory.buffer.byteLength` über `JavaScriptBridge`; der Wasm-Speicher wächst nur, der Wert ist also der Höchststand (`project.yaml`, `memory_measure: "wasm_heap_peak"`). Dieser Weg ist **ungeprüft** und im ersten Bau-Spike zu bestätigen; Callbacks halten ihre Referenz (Web-Export-Referenz). Gegen `memory_ceiling_mb` 512 (`project.yaml`) wird der Höchststand verglichen.
+- **Antwortzeit auf Tippen.** Die Sonde misst je Tipp die Zeit vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort (FN AC-68), im Web-Build auf dem iPhone 18 Pro. Die Grenze ist 100 ms (ADR-0007 Abschnitt 5; LN AC-74, FN AC-68, Schiffe AC-58, EG AC-39, WA Z.786, BM AC Z.625). Berichtet wird das Maximum über die Tipps der jeweiligen AC (FN AC-68 und EG AC-39: 20 Tipps); die Werte liegen als JSON in `production/qa/evidence/` (FN: `fn-antwortzeit.json`). 100 ms liegen über der Schwelle von 10 ms, ein Einzelwert ist bei 1 000 µs Auflösung also „gemessen“. Wo die Sonde im Web den Zeitpunkt des Touch-Ereignisses abgreift und woran sie das erste Bild mit sichtbarer Antwort erkennt, legen weder GDD noch ADR fest; das ist **zu prüfen**.
 - **Kosten je Ereignisart.** Der Messbau führt je Ereignisart Anzahl, Summe und Maximum. Die Zahlen dienen der Messung „Ereignisbudget je System“ (ADR-0005, Abschnitt 12); die Story, die `flotte_max` festlegt, misst es damit über ihre Abnahmekriterien.
 - **Headless-Zeiten sind Hinweise.** Laufzeiten auf Linux-Headless gelten als Regressionshinweis, nicht als Nachweis gegen die Budgets; die Budgets des Referenzgeräts misst nur der Lauf auf dem iPhone (Kern AC-51 bis AC-54). Ein Performance-Test nennt seine Schwelle und scheitert bei Überschreitung (`.claude/rules/test-standards.md`), und seine Schwelle kommt aus der Klasse-B-Datei.
 
@@ -301,16 +306,17 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 | simulationskern.md | AC-49, AC-50 (Golden-Run Chrome und Safari) | Abschnitt 5 |
 | simulationskern.md | AC-51 bis AC-54 (Messung auf dem Referenzgerät) | Abschnitt 7 und 8 |
 | simulationskern.md | Z.426 (Fehlerzähler E in CI) | Abschnitt 4, Fehlerzähler |
-| TR-ereignisse-011, TR-ereignisse-012 (provisional) | Test-Seams im Kern; Nachholen gleich Sekunde für Sekunde | Abschnitt 6 und 4 |
-| TR-fracht-006, TR-fracht-012 (provisional) | Seam `wegplan_rechnungen`; Speichern und Laden identisch | Abschnitt 6 und 4 |
-| TR-spielstand-001 (provisional) | Fake-Speicher mit gleicher Schnittstelle headless und in Tests | Abschnitt 3 |
-| TR-ki-008, TR-ki-009 (provisional) | Leseprotokoll der KI; Messung von `ki_zug_us` auf dem Gerät | Abschnitt 6 und 7 |
-| TR-messung-001 (provisional) | Architektur-Scan: 0 Aufrufe der Kommando-Schnittstelle in der Messung | Abschnitt 4, Scans |
-| TR-nachweis-011 (provisional) | 0 Fließkomma-Typen und -Literale im Quelltext | Abschnitt 4, Scans |
-| TR-karte-001 (provisional) | 1 000 Bilder plus Tipps ergeben ein leeres Kommando-Log | Integrationstest unter `tests/integration/karte/` |
-| TR-schiffe-007 (provisional) | Gerätebudget iPhone: 7 000 Ereignisse in höchstens 1 000 ms | Abschnitt 7, Gerätemessung |
-| TR-liniennetz-011 (provisional) | 48 h Nachholen unter `nachhol_budget_us` auf dem iPhone | Abschnitt 7 und 8 |
-| TR-prognose-012 (provisional) | Keine Wirkung des Forks nach außen | Abschnitt 4, Fork |
+| TR-ereignisse-011, TR-ereignisse-012 | Test-Seams im Kern; Nachholen gleich Sekunde für Sekunde | Abschnitt 6 und 4 |
+| TR-fracht-006, TR-fracht-012 | Seam `wegplan_rechnungen`; Speichern und Laden identisch | Abschnitt 6 und 4 |
+| TR-spielstand-001 | Fake-Speicher mit gleicher Schnittstelle headless und in Tests | Abschnitt 3 |
+| TR-ki-008, TR-ki-009 | Leseprotokoll der KI; Messung von `ki_zug_us` auf dem Gerät | Abschnitt 6 und 7 |
+| TR-messung-001 | Architektur-Scan: 0 Aufrufe der Kommando-Schnittstelle in der Messung | Abschnitt 4, Scans |
+| TR-nachweis-011 | 0 Fließkomma-Typen und -Literale im Quelltext | Abschnitt 4, Scans |
+| TR-karte-001 | 1 000 Bilder plus Tipps ergeben ein leeres Kommando-Log | Integrationstest unter `tests/integration/karte/` |
+| TR-schiffe-007 | Gerätebudget iPhone: 7 000 Ereignisse in höchstens 1 000 ms | Abschnitt 7, Gerätemessung |
+| TR-liniennetz-011 | 48 h Nachholen unter `nachhol_budget_us` auf dem iPhone | Abschnitt 7 und 8 |
+| TR-prognose-012 | Keine Wirkung des Forks nach außen | Abschnitt 4, Fork |
+| TR-engpass-010, TR-fracht-011, TR-liniennetz-012, TR-wirtschaft-010, TR-schiffe-012, TR-brennpunkte-009 | Sichtbare Antwort auf Tippen in höchstens 100 ms, gemessen am Gerät | Abschnitt 7, Sonde „Antwortzeit auf Tippen“; Budget in ADR-0007 Abschnitt 5 |
 
 ## Performance Implications
 - **CPU**: Das Testgerüst läuft nicht im Spielerbetrieb. Die Sonden laufen nur im Messbau; ihr Eigenaufwand ist ungemessen und muss in der Messung als Fehlerquelle genannt werden. Die Invarianten-Prüfung nach jedem Ereignis (ADR-0005) verlangsamt nur Testbauten.
