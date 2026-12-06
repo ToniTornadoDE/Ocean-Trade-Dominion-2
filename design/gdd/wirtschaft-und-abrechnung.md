@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -14,7 +14,7 @@ Wirtschaft und Abrechnung führt das Geld jeder Reederei. Abgelieferte Fracht br
 
 ## Overview
 
-Wirtschaft und Abrechnung führt das Geld jeder Reederei. Jede abgelieferte Ladung bringt einen Erlös aus einem Grundbetrag und einem Betrag je Seemeile der Direktdistanz von Herkunft zu Ziel aus den Weltdaten. Jedes Schiff kostet einen festen Betrag je Tag, ob es fährt oder auf Reede liegt, und beim Kauf seinen Kaufpreis. Beide Werte stehen in der Zeile seiner Klasse in den Weltdaten, ihre Zahlen legt dieses GDD fest. Erlöse und Kosten sammeln sich in der laufenden Periode im Hauptbuch. Das Hauptbuch ist je Besitzer und Art verdichtet und trägt die Tags der Eingriffe für den Nachweis. Zweimal täglich, um 06:00 und 18:00 Weltzeit, bucht ein Stichtag den Saldo der Periode auf die Kasse (Gutschrift am Stichtag, Entscheidung des Nutzers). Der Stichtag ist ein Ereignis im Terminkalender des Simulationskerns und läuft beim Nachholen genau wie live. Eine Abrechnung kann deshalb nicht verpasst werden, und wer seltener kommt, verliert nichts (Säule 4).
+Wirtschaft und Abrechnung führt das Geld jeder Reederei. Jede abgelieferte Ladung bringt einen Erlös aus einem Grundbetrag und einem Betrag je Seemeile der Direktdistanz von Herkunft zu Ziel aus den Weltdaten. Jedes Schiff kostet einen festen Betrag je Tag, ob es fährt oder auf Reede liegt, und beim Kauf seinen Kaufpreis. Beide Werte stehen in der Zeile seiner Klasse in den Weltdaten, ihre Zahlen legt dieses GDD fest. Erlöse und Kosten sammeln sich in der laufenden Periode im Hauptbuch. Das Hauptbuch ist je Besitzer und Art verdichtet. Zweimal täglich, um 06:00 und 18:00 Weltzeit, bucht ein Stichtag den Saldo der Periode auf die Kasse (Gutschrift am Stichtag, Entscheidung des Nutzers). Der Stichtag ist ein Ereignis im Terminkalender des Simulationskerns und läuft beim Nachholen genau wie live. Eine Abrechnung kann deshalb nicht verpasst werden, und wer seltener kommt, verliert nichts (Säule 4).
 
 Ausgeben darf der Spieler jederzeit, aber nur aus der Kasse. Was gekauft wird, entscheidet Investitionen und Netzstile; Wirtschaft liefert Preis, Deckungsprüfung und Buchung. Fällt die Kasse an einem Stichtag unter null, wird das Minus automatisch zum Dispo. Daneben kann der Spieler bis zu einem Rahmen bewusst Kredit aufnehmen, um früher zu investieren. Zinsen fallen nur am Stichtag an und sind gedeckelt, damit Abwesenheit keine Spirale auslöst. Es gibt keinen Konkurs und keine Zwangsverkäufe.
 
@@ -34,19 +34,19 @@ Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Pro
 
 **Konto**
 
-1. Jeder Besitzer ab 1 (Spieler und KI-Reederei) hat genau ein Konto. Das Konto ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `kasse`, `schuld`, der laufenden Periode, dem Hauptbuch und den Kaufmarken der Periode. Es entsteht mit dem Besitzer im Startzustand und hat dann `kasse` = `startkapital` und `schuld` = 0. Die Welt (Besitzer 0) hat kein Konto.
+1. Jeder Besitzer ab 1 (Spieler und KI-Reederei) hat genau ein Konto. Das Konto ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `kasse`, `schuld`, der laufenden Periode, dem Hauptbuch und den Kaufmarken der Periode. Es entsteht mit dem Besitzer im Startzustand und hat dann `kasse` = `startkapital` und `schuld` = 0. Die Welt (Besitzer 0) hat kein Konto. Die `quelle` des Kontos ist die reservierte letzte Laufnummer des Besitzers in Bereich 1: `quelle = besitzer · 2^23 + (2^23 − 1)`, also 16 777 215 für Besitzer 1 und 25 165 823 für Besitzer 2 (ADR-0005 Abschnitt 6). Kein Zähler vergibt diese Nummer; das Konto verschiebt deshalb keine andere `quelle`.
 2. Alle Geldwerte sind Ganzzahlen in der Einheit Geld mit der `skala` aus den Formulas. Alle Divisionen nutzen `rund_div`; `ab_div` gilt nur an den in den Formulas genannten Stellen. Es gibt kein Fließkomma (Simulationskern Regeln 7 und 8). Spieler und KI-Reederei rechnen nach denselben Regeln und Werten.
 3. `kasse` darf negativ werden, aber nur durch einen Stichtag (Regel 9). Ein Kauf oder eine Tilgung führt nie unter null; einzige Ausnahme ist ein Programmfehler in `kauf_buchen` (Edge Cases, Kauf). Ist `kasse` negativ, heißt dieser Betrag Dispo.
 
 **Laufende Periode**
 
-4. Eine Periode reicht von einem Stichtag bis zum nächsten. Die erste Periode eines Kontos beginnt mit seiner Anlage. Die laufende Periode sammelt Erlöse, abgelieferte TEU, Käufe, Kreditaufnahmen und Tilgungen. Erlöse und Käufe tragen eine Tag-Liste, die übrigen Arten nicht (Regel 11).
-5. **Erlös.** Meldet Fracht und Nachfrage `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)`, rechnet Wirtschaft den Erlös nach den Formulas aus Herkunft, Ziel und Menge. Er kommt sofort in die laufende Periode des Besitzers, nicht in die Kasse. Die Tag-Liste geht nach Simulationskern Regel 15 in die Erlöszeile der Periode ein (Vereinigung, gekappt bei `tags_je_objekt_max`).
+4. Eine Periode reicht von einem Stichtag bis zum nächsten. Die erste Periode eines Kontos beginnt mit seiner Anlage. Die laufende Periode sammelt Erlöse, abgelieferte TEU, Käufe, Kreditaufnahmen und Tilgungen.
+5. **Erlös.** Meldet Fracht und Nachfrage `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`, rechnet Wirtschaft den Erlös nach den Formulas aus Herkunft, Ziel und Menge. Er kommt sofort in die laufende Periode des Besitzers, nicht in die Kasse.
 6. **`erloes_je_teu(herkunft, ziel)`** ist eine reine Funktion ohne Zustandsänderung; sie erhöht auch keinen Fehlerzähler. Fehlt das Paar oder ist Herkunft gleich Ziel, liefert sie nur den Grundanteil. Den Fehlerzähler erhöht allein der Pfad von `fracht_abgeliefert` (Regel 5, Edge Cases). Prognose, Engpass und Grundsätze („wertvolle Fracht zuerst“) und die Oberfläche können damit den Wert einer Ladung lesen.
 
 **Ausgeben**
 
-7. **Kauf.** Wirtschaft entscheidet nicht, was gekauft wird; das tut das auslösende System, im MVP Investitionen und Netzstile. In der Prüfung seines Kommandos ruft es `kauf_pruefen(besitzer, betrag)`. Die Antwort ist in dieser Reihenfolge `betrag_ungueltig` (Betrag ≤ 0), `kein_konto` (Besitzer 0 oder ohne Konto), `kasse_reicht_nicht` (`kasse` < `betrag`) oder `ok`. Nimmt der Kern das Kommando an, ruft es in der Wirkung `kauf_buchen(besitzer, betrag, art, klasse, tags)`. `art` ist `schiff` oder eine Investitionsart, die Investitionen und Netzstile festlegt (`linie`, `kai`, `region`; Nachzug 2026-11-14); `klasse` gilt nur bei `schiff`. Der Betrag geht sofort von der Kasse ab und als Kaufzeile in die laufende Periode. Findet `kauf_buchen` einen Betrag ≤ 0, einen Besitzer ohne Konto oder bei `schiff` eine unbekannte Klasse, bucht es nichts und erhöht den Fehlerzähler um 1. Ist `art` ein Schiff, vermerkt das Konto die Klasse und die Kaufsekunde als Kaufmarke für die Betriebskosten (Regel 9). Den Kaufpreis eines Schiffs liest das auslösende System aus `kaufpreis` seiner Klasse in den Weltdaten; Preise anderer Investitionen legt Investitionen und Netzstile fest.
+7. **Kauf.** Wirtschaft entscheidet nicht, was gekauft wird; das tut das auslösende System, im MVP Investitionen und Netzstile. In der Prüfung seines Kommandos ruft es `kauf_pruefen(besitzer, betrag)`. Die Antwort ist in dieser Reihenfolge `betrag_ungueltig` (Betrag ≤ 0), `kein_konto` (Besitzer 0 oder ohne Konto), `kasse_reicht_nicht` (`kasse` < `betrag`) oder `ok`. Nimmt der Kern das Kommando an, ruft es in der Wirkung `kauf_buchen(besitzer, betrag, art, klasse)`. `art` ist `schiff` oder eine Investitionsart, die Investitionen und Netzstile festlegt (`linie`, `kai`, `region`; Nachzug 2026-11-14); `klasse` gilt nur bei `schiff`. Der Betrag geht sofort von der Kasse ab und als Kaufzeile in die laufende Periode. Findet `kauf_buchen` einen Betrag ≤ 0, einen Besitzer ohne Konto oder bei `schiff` eine unbekannte Klasse, bucht es nichts und erhöht den Fehlerzähler um 1. Ist `art` ein Schiff, vermerkt das Konto die Klasse und die Kaufsekunde als Kaufmarke für die Betriebskosten (Regel 9). Den Kaufpreis eines Schiffs liest das auslösende System aus `kaufpreis` seiner Klasse in den Weltdaten; Preise anderer Investitionen legt Investitionen und Netzstile fest.
 8. **Kredit.** Mit `kredit_aufnehmen(betrag)` erhöhen sich `kasse` und `schuld` sofort um `betrag`, solange `schuld` danach höchstens den Kreditrahmen erreicht. Der Rahmen ist ein Anteil des Flottenwerts, der Summe von `kaufpreis` über alle eigenen Schiffe (Formulas). Mit `kredit_tilgen(betrag)` sinken `kasse` und `schuld` sofort um `betrag`; dafür muss `kasse` ≥ `betrag` und `schuld` ≥ `betrag` sein. Beide Kommandos gehören Wirtschaft und Abrechnung, Spieler und KI nutzen sie gleich.
 
 **Stichtag**
@@ -62,7 +62,7 @@ Darunter wirkt das System indirekt: Geld ist der gemeinsame Maßstab, in dem Pro
 
 **Hauptbuch**
 
-11. Eine Hauptbuch-Zeile ist ein Bewegungsobjekt mit dem Konto als Stammobjekt (Simulationskern Regel 16): Besitzer, Periodennummer, Art, Betrag, TEU (nur bei `erloes`), Tag-Liste und `tags_gekappt`. Arten sind `erloes`, `betrieb`, `zins`, `kauf`, `kredit` und `tilgung`. Beträge sind immer positiv; die Art bestimmt die Richtung. `erloes` und `kredit` erhöhen die Kasse, `betrieb`, `zins`, `kauf` und `tilgung` senken sie. Je Periode und Art gibt es höchstens eine Zeile; Arten ohne Betrag entfallen. Automatische Tilgung am Stichtag und manuelle Tilgung per Kommando gehen gemeinsam in die eine Zeile `tilgung`. Tags tragen nur `erloes` (aus `fracht_abgeliefert`) und `kauf` (aus `kauf_buchen`); die anderen Arten haben eine leere Tag-Liste. Die Summe seit Spielbeginn hält je Art einen Betrag und die TEU, ohne Tags.
+11. Eine Hauptbuch-Zeile ist ein Bewegungsobjekt mit dem Konto als Stammobjekt (Simulationskern Regel 16): Besitzer, Periodennummer, Art, Betrag, TEU (nur bei `erloes`). Arten sind `erloes`, `betrieb`, `zins`, `kauf`, `kredit` und `tilgung`. Beträge sind immer positiv; die Art bestimmt die Richtung. `erloes` und `kredit` erhöhen die Kasse, `betrieb`, `zins`, `kauf` und `tilgung` senken sie. Je Periode und Art gibt es höchstens eine Zeile; Arten ohne Betrag entfallen. Automatische Tilgung am Stichtag und manuelle Tilgung per Kommando gehen gemeinsam in die eine Zeile `tilgung`. Die Summe seit Spielbeginn hält je Art einen Betrag und die TEU.
 12. **Zustand.** Abschnitt `wirtschaft`, Version 1: je Konto `kasse`, `schuld`, laufende Periode, Kaufmarken, Hauptbuch der letzten `perioden_max` Perioden, Summe seit Spielbeginn und der Index des nächsten Stichtags. Alles gehört zur Prüfsumme.
 13. **Lesesicht.** Je Konto: `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt oder im Dispo), Erlöse und TEU der laufenden Periode, die bisher aufgelaufenen Betriebskosten zur Anzeige, Zeitpunkt des nächsten Stichtags, die Hauptbuch-Zeilen der letzten Perioden, die Summen seit Spielbeginn und je Schiffsklasse, ob die Kasse den `kaufpreis` deckt. Prognose und Nachweis lesen dieselben Werte; welcher Wert ein Eingriffsergebnis misst, legt der Nachweis fest.
 
@@ -88,9 +88,9 @@ Unabhängig davon hat das Konto einen Kredit (`schuld` > 0) oder keinen. Es gibt
 
 | System | Richtung | Daten | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | Wirtschaft nutzt | Ereignis `stichtag` (Phase 50), Konto als Stammobjekt, Hauptbuch-Zeilen als Bewegungsobjekte, Tags, Zustand `wirtschaft`, Kommandoprüfung | Kern |
+| Simulationskern | Wirtschaft nutzt | Ereignis `stichtag` (Phase 50), Konto als Stammobjekt, Hauptbuch-Zeilen als Bewegungsobjekte, Zustand `wirtschaft`, Kommandoprüfung | Kern |
 | Weltdaten | Wirtschaft liest | Distanzen; `kaufpreis` und `betriebskosten_tag` je Klasse | Weltdaten (Felder), Wirtschaft (Zahlen, `skala`) |
-| Fracht und Nachfrage | Fracht meldet | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | Fracht |
+| Fracht und Nachfrage | Fracht meldet | `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` | Fracht |
 | Schiffe und Reisen | Wirtschaft liest | Flotte je Klasse und Besitzer (Lesesicht) | Schiffe |
 | Investitionen und Netzstile | ruft Wirtschaft | `kauf_pruefen`, `kauf_buchen` | Wirtschaft |
 | Engpass und Grundsätze | liest | `erloes_je_teu` (vorläufig, für „wertvolle Fracht zuerst“) | Wirtschaft |
@@ -300,7 +300,6 @@ The periode_nr formula is defined as:
 
 - **If `fracht_abgeliefert` mit Besitzer 0 oder einem Besitzer ohne Konto kommt**: Es wird nichts gebucht, und der Fehlerzähler steigt um 1. Nach Fracht und Nachfrage Regel 7 hat abgelieferte Ladung immer den Besitzer des Schiffs, der Fall ist also ein Programmfehler.
 - **If Herkunft gleich Ziel ist oder das Paar in den Weltdaten fehlt**: `distanz` gilt als 0, der Erlös ist nur der Grundanteil. Bei einer Ablieferung steigt der Fehlerzähler um 1; ein Aufruf von `erloes_je_teu` allein ändert ihn nicht.
-- **If mehr Tags zusammenkommen als `tags_je_objekt_max`**: Die Erlöszeile behält die kleinsten Tags, setzt `tags_gekappt`, und der Betrag bleibt vollständig (Simulationskern Regel 15). Das Ergebnis eines Eingriffs kommt ohnehin aus dem Kontrollverlauf, nicht aus Tags.
 
 **Daten und Zustand**
 
@@ -321,9 +320,9 @@ The periode_nr formula is defined as:
 
 | System | Art | Schnittstelle | Gegenrichtung im anderen GDD |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Terminkalender (`stichtag`, Phase 50), Konto als Stammobjekt, Hauptbuch-Zeilen als Bewegungsobjekte, Tags, Zustand `wirtschaft`, Kommandoprüfung, `rund_div`, Fehlerzähler | vorhanden (Interactions, Dependencies) |
+| Simulationskern | hart | Terminkalender (`stichtag`, Phase 50), Konto als Stammobjekt, Hauptbuch-Zeilen als Bewegungsobjekte, Zustand `wirtschaft`, Kommandoprüfung, `rund_div`, Fehlerzähler | vorhanden (Interactions, Dependencies) |
 | Weltdaten | hart | Distanzen; `kaufpreis` und `betriebskosten_tag` je Klasse, deren Zahlen und `skala` dieses GDD liefert (Formulas) | vorhanden (Regel 10, Dependencies) |
-| Fracht und Nachfrage | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` | vorhanden (Regel 10, Dependencies) |
+| Fracht und Nachfrage | hart | `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` | vorhanden (Regel 10, Dependencies) |
 | Schiffe und Reisen | hart | Flotte je Klasse und Besitzer aus der Lesesicht | vorhanden (Interactions, Dependencies) |
 
 **Nachgelagert** (diese Systeme brauchen Wirtschaft)
@@ -424,13 +423,12 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | ---- | ---- | ---- | ---- |
 | Regeln 1, 11 | Simulationskern | Regel 16: Konto als Stammobjekt, Hauptbuch-Zeile als Bewegungsobjekt, Besitzer 0 bis 255 | vorhanden |
 | Regeln 2, Formulas | Simulationskern | Regel 7 und Formulas: `rund_div`, `skala`, Sättigung, Fehlerzähler | vorhanden |
-| Regel 5, Edge Cases | Simulationskern | Regel 15: Tag-Liste, Vereinigung, `tags_je_objekt_max`, `tags_gekappt` | vorhanden |
 | Regel 9 | Simulationskern | Regeln 5 und 6: Terminkalender, Phase je Ereignisart, Kommandos in Phase 255 | vorhanden |
 | Regel 10, Edge Cases | Simulationskern | Regeln 20 und 25: Nachholen mit denselben Regeln, Forks; `uhr_plausibel_s` | vorhanden |
 | Kommandos, Game Feel | Simulationskern | Regeln 11 bis 14: Prüfung, Journal, `nicht_gesichert` | vorhanden |
 | Regel 7, Formulas, Tuning Knobs | Weltdaten | Regel 10 und Feldtabelle: `kaufpreis`, `betriebskosten_tag` je Klasse; Zahlen und `skala` liefert dieses GDD | Werte hier festgelegt, Weltdaten AC-28 kann damit bestehen |
 | Formulas (Erlös) | Weltdaten | Distanzen 30 bis 1000 sm, eine Zeile je Paar | vorhanden |
-| Regel 5, Edge Cases | Fracht und Nachfrage | Regel 10: `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)`; Regel 7: abgelieferte Ladung hat immer einen Besitzer | vorhanden |
+| Regel 5, Edge Cases | Fracht und Nachfrage | Regel 10: `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`; Regel 7: abgelieferte Ladung hat immer einen Besitzer | vorhanden |
 | Regel 6 | Fracht und Nachfrage | Open Questions: Wert je Ladung, Erlös je TEU | hier beantwortet (`erloes_je_teu`) |
 | Formulas, Tuning Knobs | Schiffe und Reisen | Formulas, „Folgen für die Planung“: Leistungsvorteil 3,1 bis 3,7, `flotte_max` 150, Kapazitäten | vorhanden; Ausgleich hier über Kaufpreis und Betrieb |
 | Regel 9, Formulas | Schiffe und Reisen | Lesesicht Flotte je Klasse und Besitzer | vorhanden |
@@ -453,7 +451,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 - **Abkürzungen:** E ist der Fehlerzähler des Kerns, P die Zustandsprüfsumme. Zustände werden am Ende der genannten Sekunde gelesen.
 - **Echter Kern:** Der echte Simulationskern läuft mit den Phasen 5, 10, 20 bis 40, 50 (`stichtag`) und 255 (Kommandos). Headless ersetzt ein Fake-Speicher das Journal (Simulationskern Regel 26).
 - **`SR-Lesesicht-Double`** ersetzt die Flotten-Lesesicht von Schiffe und Reisen. Die Zahl n_c ist je Besitzer und Klasse einstellbar.
-- **`FA-Double`** ersetzt Fracht und Nachfrage in Logic-ACs. Es plant Ereignisse in Phase 30, die `fracht_abgeliefert(besitzer, herkunft, ziel, menge, tags)` rufen.
+- **`FA-Double`** ersetzt Fracht und Nachfrage in Logic-ACs. Es plant Ereignisse in Phase 30, die `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` rufen.
 - **`IN-Double`** ist ein Testkommando. Es ruft in der Prüfung `kauf_pruefen` und in der Wirkung `kauf_buchen`, und es protokolliert die Antworten.
 - **Test-Seams:**
   - `kasse`, `schuld`, die Summe seit Spielbeginn und die Kaufmarken lassen sich direkt setzen.
@@ -558,15 +556,13 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - Der nächste Stichtag ist +21 600.
   - Besitzer 0 hat kein Konto.
   - Die `quelle` von Konto 1 ist kleiner als die von Konto 2 (Regel 1).
-- **AC-9** (Logic) **GIVEN** Konto 1 mit `kasse` 10 000 000, **WHEN** bei +100 `fracht_abgeliefert(1, 1, 3, 30, {2, 5})` kommt, **THEN** gilt:
-  - Die laufende Periode hat Erlöse 510 000 und 30 TEU, und die Tags sind {2, 5}.
+- **AC-9** (Logic) **GIVEN** Konto 1 mit `kasse` 10 000 000, **WHEN** bei +100 `fracht_abgeliefert(1, 1, 3, 30)` kommt, **THEN** gilt:
+  - Die laufende Periode hat Erlöse 510 000 und 30 TEU.
   - `kasse` bleibt 10 000 000 (Regel 5).
-- **AC-10** (Logic) **GIVEN** `tags_je_objekt_max` 4 und drei Ablieferungen in einer Periode: (1, 1, 2, 10, {1, 2}), (1, 1, 3, 5, {3}) und (1, 2, 3, 1, {5, 7}). **WHEN** der Stichtag +21 600 läuft, **THEN** gilt:
+- **AC-10** (Logic) **GIVEN** drei Ablieferungen in einer Periode: (1, 1, 2, 10), (1, 1, 3, 5) und (1, 2, 3, 1). **WHEN** der Stichtag +21 600 läuft, **THEN** gilt:
   - Die Periode 41 531 hat genau eine `erloes`-Zeile mit 167 000 (70 000 + 85 000 + 12 000) und 16 TEU.
-  - Die Zeile trägt die Tags {1, 2, 3, 5} und `tags_gekappt` wahr.
-  - Die `betrieb`-Zeile hat eine leere Tag-Liste (Regeln 4, 5 und 11).
 - **AC-11** (Logic) **GIVEN** `fracht_abgeliefert` mit Besitzer 0 beziehungsweise 3, **WHEN** der Aufruf kommt, **THEN** wird nichts gebucht, und E steigt je Aufruf um 1.
-- **AC-12** (Logic) **GIVEN** Konto 1, **WHEN** `fracht_abgeliefert(1, 1, 1, 10, {})` und `fracht_abgeliefert(1, 1, 99, 10, {})` kommen, **THEN** gilt:
+- **AC-12** (Logic) **GIVEN** Konto 1, **WHEN** `fracht_abgeliefert(1, 1, 1, 10)` und `fracht_abgeliefert(1, 1, 99, 10)` kommen, **THEN** gilt:
   - Jeder der beiden Aufrufe bucht 20 000 als Erlös.
   - E steigt je Aufruf um 1.
   - 1 000 Aufrufe von `erloes_je_teu(1, 1)` liefern jeweils 2 000 und lassen P und E gleich (Regel 6).
@@ -583,13 +579,13 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | 3 | – | 100 | `kein_konto` |
 | 0 | – | 100 | `kein_konto` |
 
-- **AC-14** (Logic, `IN-Double`; das echte `schiff_kaufen` bucht ohne Tags, Investitionen und Netzstile Regel 8) **GIVEN** `kasse` 10 000 000, 1 K und `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, **WHEN** `IN-Double` bei +10 800 einen K mit `kauf_buchen(1, 7 200 000, schiff, K, {9})` kauft, **THEN** gilt:
+- **AC-14** (Logic, `IN-Double`) **GIVEN** `kasse` 10 000 000, 1 K und `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, **WHEN** `IN-Double` bei +10 800 einen K mit `kauf_buchen(1, 7 200 000, schiff, K)` kauft, **THEN** gilt:
   - `kasse` ist sofort 2 800 000.
-  - Die Kaufzeile hat 7 200 000 und die Tags {9}.
+  - Die Kaufzeile hat 7 200 000.
   - Die Kaufmarke ist (K, +10 800).
   - Der Stichtag +21 600 bucht `betrieb` = rund_div(32 400 · 800 000, 86 400) = 300 000; danach ist `kasse` 2 500 000.
   - Ein Kauf mit einer Investitionsart, die kein `schiff` ist, legt keine Kaufmarke an.
-- **AC-15** (Logic) **GIVEN** `kasse` 1 000 000, **WHEN** der Seam `kauf_buchen(1, 7 200 000, schiff, K, {})` ohne Prüfung ruft, **THEN** gilt:
+- **AC-15** (Logic) **GIVEN** `kasse` 1 000 000, **WHEN** der Seam `kauf_buchen(1, 7 200 000, schiff, K)` ohne Prüfung ruft, **THEN** gilt:
   - Die Kaufzeile wird gebucht.
   - `kasse` ist −6 200 000, und E steigt um 1.
   - Das Konto wechselt von „Gedeckt“ nach „Im Dispo“ (Regel 3, Zustandstabelle).
@@ -648,7 +644,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - Nach dem Tilgen sind `kasse` 12 600 000 und `schuld` 2 600 000.
   - Am Stichtag sind die Zinsen 26 000 und die automatische Tilgung 229 800.
   - Danach sind `kasse` 13 110 200 und `schuld` 2 370 200.
-  - Die Periode hat genau eine `tilgung`-Zeile mit 1 229 800 und leeren Tags (Regel 11).
+  - Die Periode hat genau eine `tilgung`-Zeile mit 1 229 800 (Regel 11).
 
 **Zustände und Übergänge**
 
@@ -708,7 +704,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - `kasse` = `kasse_anfang` + (`erloes` + `kredit`) − (`betrieb` + `zins` + `kauf` + `tilgung`), jeweils über die im Lauf gebuchten Beträge (Summe seit Spielbeginn plus gehaltene Zeilen, abzüglich der Werte zu Beginn des Laufs).
   - `schuld` = `schuld_anfang` + Σ `kredit` − Σ `tilgung` über denselben Lauf.
   - Ein Lauf ab Startzustand ohne Seam (etwa AC-21, AC-30, AC-35) hat `kasse_anfang` = `startkapital` und `schuld_anfang` = 0.
-- **AC-38** (Logic) **GIVEN** ein Konto mit Zeilen, Kaufmarken und Tags, **WHEN** je genau ein Feld geändert wird, **THEN** ändert sich P. Die Felder sind: `kasse`, `schuld`, die Erlöse der laufenden Periode, eine Kaufmarke, eine Tag-Liste einer Zeile, `tags_gekappt`, eine Summe seit Spielbeginn und der Index des nächsten Stichtags (Regel 12).
+- **AC-38** (Logic) **GIVEN** ein Konto mit Zeilen und Kaufmarken, **WHEN** je genau ein Feld geändert wird, **THEN** ändert sich P. Die Felder sind: `kasse`, `schuld`, die Erlöse der laufenden Periode, eine Kaufmarke, eine Summe seit Spielbeginn und der Index des nächsten Stichtags (Regel 12).
 - **AC-39** (Logic) **GIVEN** den Zustand aus AC-21 bei +30 000, **WHEN** er gespeichert und geladen wird, **THEN** gilt:
   - P ist gleich, und es wird nichts neu gerechnet.
   - `stichtag` +64 800 steht genau einmal im Terminkalender.
@@ -731,7 +727,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 **Integration**
 
 - **AC-43** (Integration) **GIVEN** Fixture `WP` mit `W1` und den echten Systemen Fracht und Nachfrage, Schiffe und Reisen sowie Liniennetz und Takt. Ein K von Besitzer 1 fährt auf L = [1, 2, 3], und an Hafen 1 liegen 120 TEU nach 3. **WHEN** K an Hafen 3 abliefert, **THEN** gilt:
-  - Die Periode erhält `erloes` 120 · 17 000 = 2 040 000 mit 120 TEU und den Tags der Ladung.
+  - Die Periode erhält `erloes` 120 · 17 000 = 2 040 000 mit 120 TEU.
   - `kasse` bleibt bis zum Stichtag gleich.
 - **AC-44** (Integration) **GIVEN** das echte Schiffe und Reisen. Im Startzustand bei +0 hat Besitzer 1 2 K und 1 H, Besitzer 2 hat 2 H. **WHEN** die Stichtage +21 600 und +64 800 laufen, **THEN** gilt:
   - **Besitzer 1:** `betrieb` ist 1 050 000 und 2 100 000, der Rahmen 19 200 000.

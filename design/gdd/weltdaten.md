@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-09, Verdikt APPROVED; Empfehlungen offen im Review-Log)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: W10, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W10, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis; Kopf an Review-Log und Systemindex angeglichen))
 > **Last Verified**: 2026-11-08
 > **Implements Pillar**: Indirekt Säule 3 (Jeder Eingriff zeigt sich) und Säule 5 (Meine Reederei)
 
@@ -49,14 +49,14 @@ Alle Werte in diesem Abschnitt sind Strukturvorgaben; die Zahlen selbst folgen i
 **Prüfung und Version**
 
 13. Bevor der Kern lädt, prüft der Lader der Weltdaten die Regeldaten in dieser Reihenfolge und meldet den ersten Verstoß mit Art und Kennung: `abdruck` (Fingerabdruck passt nicht), `tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich` (Zahlenwert außerhalb seines Bereichs, ohne Kennungen), `kennung` (doppelt oder kleiner 1), `verweis` (nicht auflösbar), `region_ohne_hafen`, `distanz_tabelle` (Zeile fehlt oder doppelt, `hafen_a` ≥ `hafen_b`). Ein einziger Verstoß macht die Regeldaten ungültig. Den Inhalt der Weltdaten prüft nur dieser Lader; der Simulationskern vergleicht für sie nur die Version und prüft seine eigenen Regeldaten wie Phasen selbst.
-14. Jede Änderung an den Regeldaten verlangt eine neue Regeldaten-Version. Der Build speichert je Version einen Fingerabdruck der sortierten Regeldaten und bricht ab, wenn sich der Inhalt bei gleicher Version ändert; denselben Abdruck prüft der Lader (Entscheidung des Nutzers). Der Abdruck deckt nur die Regeldaten der Weltdaten, also nicht die Phasen des Kerns; Version und Abdruck selbst zählen nicht dazu. Eine Änderung an den Darstellungsdaten verlangt nie eine; sie berührt keinen Spielstand.
+14. Jede Änderung an den Regeldaten verlangt eine neue Regeldaten-Version. Jeder Abschnitt der Regeldaten trägt einen eigenen Abdruck: SHA-256 über die kanonische Kodierung des Abschnitts (Spielstand Regel 5), ausgegeben als 64 Hex-Zeichen in Kleinbuchstaben. Vor dem Kodieren wird normalisiert: Ein gültiger Zahlen-String wird zur Ganzzahl, und Listen von Einträgen werden sortiert, damit die Reihenfolge in der Datei keine Rolle spielt (ADR-0004 Abschnitt 3). Der Build speichert je Version die Abdrücke aller Abschnitte und bricht ab, wenn sich der Inhalt eines Abschnitts bei gleicher Version ändert; dieselben Abdrücke rechnet und prüft der Lader mit demselben Code (Entscheidung des Nutzers). Der Abdruck des Abschnitts `welt` deckt genau die Regeldaten der Weltdaten. Die Phasen des Kerns und die Regeldaten der anderen Systeme decken die Abdrücke ihrer eigenen Abschnitte, zum Beispiel `kern`. Version und Abdrücke selbst zählen nicht dazu. Eine Änderung an den Darstellungsdaten verlangt nie eine; sie berührt keinen Spielstand.
 15. Was der Spieler besitzt oder erschlossen hat, steht nicht in den Weltdaten. Regionen sind die Einheit, in der Investitionen und Netzstile erschließen; der Zustand dazu gehört Investitionen und Netzstile.
 
 **Felder**
 
 | Eintrag | Feld | Art | Einheit, `skala` | Bedeutung |
 | ---- | ---- | ---- | ---- | ---- |
-| Welt | `regeldaten_version`, `abdruck` | Kopf | Ganzzahl, Text | Version und Fingerabdruck (Regel 14) |
+| Welt | `regeldaten_version`, `abdruck` | Kopf | Ganzzahl, Text | Version des Regeldaten-Bündels und Abdruck des Abschnitts `welt` (Regel 14) |
 | Region | `id`, `name_key` | Regeldaten | Kennung, Textschlüssel | Einheit der Erschließung |
 | Hafen | `id`, `name_key`, `region_id` | Regeldaten | Kennung, Textschlüssel, Verweis | Ein Hafen gehört zu genau einer Region |
 | Hafen | `start_kais` | Regeldaten | Anzahl, `skala` 1 | Kais zu Spielbeginn; Ausbau und Obergrenze regelt Investitionen und Netzstile |
@@ -252,7 +252,7 @@ The distanz_start formula is defined as:
 - **If der Zustand eines Fachsystems auf eine Kennung verweist, die es nicht mehr gibt**: Jedes Fachsystem, das Kennungen unter seinem Spielstand-Schlüssel hält, prüft sie beim Laden über `hat_kennung`. Der Kern kennt keine Häfen und kann das nicht. Ohne Migration meldet das Fachsystem eine gescheiterte Migration, und es gilt der Fall „Migration gescheitert“ des Simulationskerns: Der Spielstand bleibt unverändert, die Fehlermeldung bietet den Export an. Einträge werden deshalb nur zusammen mit einer Migration entfernt.
 - **If ein Kommando in Log oder Journal auf eine Kennung verweist, die es nicht mehr gibt**: Das Fachsystem, das das Kommando ausführt, behandelt es als ungültig, und es gilt die Regel des Simulationskerns für andere Regeldaten: Das Kommando wird verworfen, der Fehlerzähler bleibt unverändert, sein Eingriff lautet „nicht ermittelt (Regeländerung)“. Das Laden scheitert daran nicht.
 - **If eine neue Regeldaten-Version Häfen, Regionen oder Klassen ergänzt**: Bestehende Kennungen bleiben gültig, die neuen Einträge sind sofort lesbar. Ob sie erschlossen sind, entscheidet Investitionen und Netzstile.
-- **If eine neue Version eine Distanz ändert, während ein Schiff auf dieser Strecke fährt**: Weltdaten liefern ab dem Laden nur den neuen Wert. Wie die laufende Reise damit umgeht, muss Schiffe und Reisen festlegen.
+- **If eine neue Version eine Distanz ändert, während ein Schiff auf dieser Strecke fährt**: Weltdaten liefern ab dem Laden nur den neuen Wert. Die laufende Reise behält ihre geplante Ankunft; der neue Wert gilt ab der nächsten Reise (Schiffe und Reisen, Edge Case „beim Laden andere Regeldaten“).
 
 **Regelgrenzen**
 
@@ -281,6 +281,7 @@ Weltdaten hängen von keinem anderen System ab. Alle lesenden GDDs sind Approved
 | Ereignisse (klein) | liest Weltdaten | hart | Häfen | Approved (Nachzug 2026-11-16) |
 | KI-Reederei | liest Weltdaten | hart | Regionen, Häfen, Distanzen (Hub, `ki_klasse`), `kaufpreis`, `betriebskosten_tag`, `kapazitaet` | Approved (Nachzug 2026-11-16) |
 | Nachweis | liest Weltdaten | hart | `betriebskosten_tag` je Klasse für `basis_boden` (Formel `basis`) | Approved (Nachzug 2026-11-21) |
+| Spielstand | prüft vor dem Laden über den Lader der Weltdaten | hart für das Laden, nicht für den Export | Ergebnis der Regeldaten-Prüfung vor dem Laden; bei ungültigen Regeldaten bleibt der Export der Plätze erreichbar (UI Requirements, Edge Cases) | Approved |
 
 Außerdem gilt: Die Art Bible (Küsten, Hafenzeichen, Namensregeln) setzt die Grenzen der Darstellungsdaten. Die Weltkarte hat das Konzept geändert: Regionen statt Ozeane, 12 Häfen im MVP.
 
@@ -342,7 +343,7 @@ Alle genannten GDDs existieren und sind Approved.
 | Regel 10, Wertebereiche | Wirtschaft und Abrechnung | Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag` | vorhanden (Wirtschaft und Abrechnung, Tuning Knobs, Approved) |
 | UI Requirements, Meldung | Spielstand | Export der Plätze, auch ohne gültige Regeldaten | offen |
 | Regel 15, `start_kais` | Investitionen und Netzstile | Erschließung der Regionen, Obergrenze der Kais | vorhanden (Approved): Erschließung je Besitzer und Region, Heimatregion offen ab Start; `kais_max` 4 gehört Investitionen und Netzstile (Regeln 10, 13, 15) |
-| Plausibilität, Edge Case laufende Reise | Schiffe und Reisen | Reisedauer-Formel, Zeitfaktor, Umgang mit geänderter Distanz | offen |
+| Plausibilität, Edge Case laufende Reise | Schiffe und Reisen | Reisedauer-Formel, Zeitfaktor, Umgang mit geänderter Distanz (Edge Case „beim Laden andere Regeldaten“) | vorhanden |
 | `start_kais` | Engpass und Grundsätze | Ausgangswert der Kaikapazität | vorhanden (Approved) |
 | Regel 8, Edge Case gleicher Umweg | Liniennetz und Takt | Häfen, Distanzen, Fahrtwahl | offen |
 | Interactions | Fracht und Nachfrage | Nachfragewerte je Kennung (Startwerte `aufkommen` und `anziehung` in der Regeldatei von Fracht und Nachfrage) | vorhanden |
@@ -412,8 +413,8 @@ Pfad `tests/integration/weltdaten/`.
 
 | Frage | Verantwortlich | Ziel |
 | ---- | ---- | ---- |
-| Datenformat, Ladeweg, Verfahren des Fingerabdrucks, Sprache und Ort des Bauwerkzeugs samt Testpfad | ADR zum Datenformat | vor dem Gate Technical Setup |
-| Lassen sich 65 und 65.0 im gewählten Format unterscheiden, oder liefert der Lader alle Zahlen als Fließkomma? Das Godot-JSON ist bereits eine offene Frage im Simulationskern; `docs/engine-reference/godot/` deckt es nicht ab | Spike, danach ADR | Spike |
+| ~~Datenformat, Ladeweg, Verfahren des Fingerabdrucks, Sprache und Ort des Bauwerkzeugs samt Testpfad~~ | ADR zum Datenformat | Entschieden in ADR-0004 (Proposed, fest mit Accepted): JSON mit Zahlen als Text und eigenem Ganzzahl-Parser; Abdruck SHA-256 je Abschnitt (Regel 14); Bauwerkzeug als headless GDScript unter `tools/weltdaten/`; Testpfad `tests/unit/weltdaten_bau/` |
+| ~~Lassen sich 65 und 65.0 im gewählten Format unterscheiden, oder liefert der Lader alle Zahlen als Fließkomma?~~ | Spike, danach ADR | Entschieden in ADR-0004 (Proposed, fest mit Accepted): Jeder Zahlenwert steht als JSON-String und wird ohne Fließkomma gelesen; `65` und `65.0` ergeben 65, `65.5` ergibt `nicht_ganzzahlig` (Regel 6) |
 | ~~Werte, `skala` und Bereiche von `kaufpreis` und `betriebskosten_tag`~~ | GDD Wirtschaft und Abrechnung | Erledigt 2026-11-22: Wirtschaft und Abrechnung, Tuning Knobs (`kaufpreis` ≤ 10^12, `betriebskosten_tag` ≤ 10^9; Cross-Review W10) |
 | Reichweiten- oder Einsatzregel je Schiffsklasse, Prüfung von `kapazitaet` und `geschwindigkeit` | GDD Schiffe und Reisen | Freigabe des GDD Schiffe und Reisen |
 | Endgültige Küsten und Bögen; genügen zwei Bögen für Savannah–Schanghai und Rotterdam–Singapur? | Arbeit an der Karte, Bauwerkzeug | vor dem ersten Build mit Karte |

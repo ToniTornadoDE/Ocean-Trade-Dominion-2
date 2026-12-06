@@ -2,7 +2,7 @@
 
 > **Status**: Approved (alle 20 MVP-Systeme Approved; Kopf nachgezogen 2026-11-22)
 > **Created**: 2026-11-08
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A12, A13, A16, W9); zuvor 2026-11-22 (Kopf auf Approved; Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A12, A13, A16, W9); zuvor 2026-11-22 (Kopf auf Approved; Risikozeile Spielstand: Befund der 8-Tage-Nachprüfung aus Spike 3); zuvor 2026-11-21 (Blocker K1–K5, S1-a, S1-b aus `gdd-cross-review-2026-11-21.md` behoben; Systeme 1, 7, 8, 11, 13, 15, 16, 17 vom Nutzer wieder Approved)
 > **Source Concept**: design/gdd/game-concept.md
 
 ---
@@ -17,7 +17,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 
 **Anzeige und Rahmen.** Karte und Netzdarstellung setzen die Art Bible um, Zeitraffer, Rückkehr und Logbuch tragen den Besuchsbeginn, die Entscheidungs-Oberfläche hält alles einhändig (Säule 2, Tiefe in einfacher Hand). Reederei-Identität legt im MVP nur Name, Hausfarbe und Heimathafen an. Der Einstieg führt in Spiel und Installation. Die Test-Messung protokolliert Rückkehr-Tage und Prognose-Trefferquote im Spielstand, damit die Abbruchkriterien ohne Server messbar sind.
 
-**Verträge im Simulationskern (TD-PHASE-GATE).** Das GDD des Simulationskerns legt von Anfang an fest: billige Zustandskopie (Fork) mit PRNG-Zustand für Prognose und Kontrollverlauf; Tag-Schema der Eingriffs-IDs je Abfahrt und Ladung, das Fracht, Schiffe und Wirtschaft ab dem ersten GDD nutzen; Besitzer-Zuordnung für Linien, Schiffe, Kaikapazität und Hauptbuch, damit die KI-Reederei nichts nachrüsten muss; Ereignisstrom für den Zeitraffer; Schema, mit dem Systeme ihren Zustand im Spielstand ablegen; Zeitscheiben für das Nachholen, weil der Web-Build keinen zweiten Thread nutzt.
+**Verträge im Simulationskern (TD-PHASE-GATE).** Das GDD des Simulationskerns legt von Anfang an fest: billige Zustandskopie (Fork) mit PRNG-Zustand für Prognose und Kontrollverlauf; Eingriffs-IDs im Kommando und im Kommando-Log, über die Kontrollverläufe die Wirkung eines Eingriffs zuordnen (Tag-Listen entfallen im MVP, Entscheidung des Nutzers vom 2026-11-23); Besitzer-Zuordnung für Linien, Schiffe, Kaikapazität und Hauptbuch, damit die KI-Reederei nichts nachrüsten muss; Ereignisstrom für den Zeitraffer; Schema, mit dem Systeme ihren Zustand im Spielstand ablegen; Zeitscheiben für das Nachholen, weil der Web-Build keinen zweiten Thread nutzt.
 
 **Headless oder Snapshot.** Die Systeme 1 bis 7 und 9 bis 14 laufen headless und deterministisch. Spielstand (8) ist reine Persistenz. Die Systeme 15, 17 und 18 lesen den Kern nicht direkt, sondern Lesesichten der Fachsysteme, System 17 zusätzlich die Prognose (Entscheidung des Nutzers, 2026-11-08, abweichend vom TD-PHASE-GATE-Vertrag). System 16 liest den Ereignisstrom direkt vom Kern. Die Systeme 19 und 20 hängen an Spielstand, Prognose und Nachweis. Ausnahme: Reederei-Identität (18) legt bei der Anlage der Welt ihren Abschnitt `identitaet` headless und deterministisch an; nur das Gründungsblatt ist UI.
 
@@ -36,7 +36,7 @@ Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme
 | 5 | Schiffe und Reisen | Gameplay | MVP | Approved | `design/gdd/schiffe-und-reisen.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Engpass und Grundsätze |
 | 6 | Engpass und Grundsätze | Gameplay | MVP | Approved | `design/gdd/engpass-und-grundsaetze.md` | Simulationskern, Weltdaten, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen; weich: Wirtschaft und Abrechnung |
 | 7 | Wirtschaft und Abrechnung | Economy | MVP | Approved | `design/gdd/wirtschaft-und-abrechnung.md` | Simulationskern, Weltdaten, Fracht und Nachfrage, Schiffe und Reisen |
-| 8 | Spielstand | Persistence | MVP | Approved | `design/gdd/spielstand.md` | Simulationskern |
+| 8 | Spielstand | Persistence | MVP | Approved | `design/gdd/spielstand.md` | Simulationskern (über `SpeicherPort`: der Kern definiert die Schnittstelle, der Spielstand setzt sie um, der Host verdrahtet beide; A15) |
 | 9 | Brennpunkte und Maßnahmen | Gameplay | MVP | Approved | `design/gdd/brennpunkte-und-massnahmen.md` | Simulationskern, Liniennetz und Takt, Engpass und Grundsätze, Schiffe und Reisen, Fracht und Nachfrage, Weltdaten |
 | 10 | Prognose | Gameplay | MVP | Approved | `design/gdd/prognose.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Nachweis, Weltdaten, Spielstand |
 | 11 | Nachweis | Gameplay | MVP | Approved | `design/gdd/nachweis.md` | Simulationskern, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Weltdaten, Spielstand; weich: Prognose, Fracht und Nachfrage, Liniennetz und Takt, Investitionen und Netzstile |

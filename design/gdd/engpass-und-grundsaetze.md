@@ -3,7 +3,7 @@
 > **Status**: Approved (Re-Review 2026-11-13, Rest-Blocker behoben, vom Nutzer freigegeben)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W9, X1, A7, I1, I2, D2); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W9, X1, A7, I1, I2, D2); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-16 (Nachzug Karte und Netzdarstellung))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 1 (Läuft von selbst)
 
@@ -25,7 +25,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 
 **Kais**
 
-1. Jede Reederei (Besitzer 1 bis 255) hat an jedem Hafen der Weltdaten `kais` eigene Kaiplätze, anfangs `start_kais` des Hafens (Weltdaten; Entscheidung des Nutzers, 2026-11-12). Die Welt (Besitzer 0) hat keine Kais. Eine Kaikapazität gehört dem Paar (Besitzer, Hafen); sie hat keine eigene `quelle`, weil dieses System weder Ereignisse plant noch Zufall zieht (Simulationskern Regel 16 überlässt die Arten der Stammobjekte dem besitzenden System; vorläufig, der Kern steht auf In Review). Der Zustand hält `kais` nur, wo er von `start_kais` abweicht.
+1. Jede Reederei (Besitzer 1 bis 255) hat an jedem Hafen der Weltdaten `kais` eigene Kaiplätze, anfangs `start_kais` des Hafens (Weltdaten; Entscheidung des Nutzers, 2026-11-12). Die Welt (Besitzer 0) hat keine Kais. Eine Kaikapazität gehört dem Paar (Besitzer, Hafen); sie hat keine eigene `quelle`, weil dieses System weder Ereignisse plant noch Zufall zieht (Simulationskern Regel 16 überlässt die Arten der Stammobjekte dem besitzenden System und nennt die Kaikapazität ohne eigene `quelle`). Der Zustand hält `kais` nur, wo er von `start_kais` abweicht.
 2. Je (Besitzer, Hafen) führt das System `belegt` (Zahl der Schiffe Am Kai), die Warteschlange (Schiffe mit Anfragezeit `anfrage_t`) und `stau_seit`, die Zeit, seit der die Warteschlange ohne Unterbrechung nicht leer ist, sonst `KEINE`. Ein Schiff belegt nur Kais seines Besitzers; fremde Schiffe stehen nie in der eigenen Warteschlange.
 3. **`kai_anfragen(schiff, hafen)`** (Schiffe und Reisen Regeln 5 und 9). Ist `belegt < kais`, steigt `belegt` um 1, und die Antwort ist `am_kai`. Sonst kommt das Schiff mit `anfrage_t` = jetzt in die Warteschlange, und die Antwort ist `warten`; war die Warteschlange leer, gilt `stau_seit` = jetzt.
 4. **`kai_freigeben(schiff, hafen)`.** `belegt` sinkt um 1. Danach weist das System zu, solange `belegt < kais` und die Warteschlange nicht leer ist: Der Grundsatz Am Kai wählt das nächste Schiff, es verlässt die Warteschlange, `belegt` steigt um 1, und das System ruft im selben Schritt `kai_zugewiesen(schiff)` bei Schiffe und Reisen. Erst danach wählt es das nächste Schiff; mehrere Zuweisungen laufen also Schiff für Schiff, und ein zugewiesenes Schiff sieht die noch Wartenden (wichtig für `kurz_laden`). Ist die Warteschlange danach leer, gilt `stau_seit` = `KEINE`. Weil `liegezeit_ende` in Phase 20 und `ankunft` in Phase 40 laufen, gehen Wartende in derselben Sekunde vor neu Ankommenden an den Kai.
@@ -118,7 +118,7 @@ Je (Besitzer, Hafen), gelesen, nicht gespeichert:
 
 ## Formulas
 
-Regeldaten mit einem Wert außerhalb seines Bereichs lehnt die Ladeprüfung ab, wie in den Weltdaten; die alten Regeldaten bleiben gültig. Eine Warnung lehnt nicht ab. Alle Formeln sind ganzzahlig, Divisionen nutzen `rund_div` (Simulationskern Regeln 7 und 8). Einzige Ausnahme ist `kais_noetig`: Eine Kaizahl darf nie abgerundet werden, darum rechnet sie wie `e_schiff_max` in Schiffe und Reisen mit `ab_div` nach Addition von `86400 − 1`. Startwerte vom `systems-designer`, Lean-Modus.
+Regeldaten mit einem Wert außerhalb seines Bereichs sind ungültig, wie in den Weltdaten: Das Spiel startet nicht und zeigt „Spieldaten beschädigt …“, und beide Spielstandplätze bleiben unberührt (Weltdaten Edge Cases; ADR-0004, Abschnitt 5). Alte Regeldaten werden nicht mitgeliefert; einen Rückfall auf sie gibt es nicht. Eine Warnung lehnt nicht ab. Alle Formeln sind ganzzahlig, Divisionen nutzen `rund_div` (Simulationskern Regeln 7 und 8). Einzige Ausnahme ist `kais_noetig`: Eine Kaizahl darf nie abgerundet werden, darum rechnet sie wie `e_schiff_max` in Schiffe und Reisen mit `ab_div` nach Addition von `86400 − 1`. Startwerte vom `systems-designer`, Lean-Modus.
 
 ### stau_dauer_s
 
@@ -277,7 +277,7 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 - **If `jetzt − stau_seit` genau `stau_dauer_s` ist**: Der Hafen ist Kai-Engpass mit `schwere_pm` 1000 (Bedingung `≥`). Dasselbe gilt für die Alterssicherung.
 - **If `kais_setzen` die Zahl unter `belegt` senkt, während Schiffe warten** (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13): Die Schiffe am Kai bleiben, `stau_seit` läuft weiter, und neue Zuweisungen gibt es erst bei `belegt < kais`. Der Engpass ist dann selbst verursacht und wird trotzdem gemeldet.
 - **If `kais_setzen` die Zahl erhöht, während Schiffe warten**: Die Zuweisung nach Regel 4 läuft im selben Kommando in Phase 255; jedes zugewiesene Schiff bekommt `kai_zugewiesen` in dieser Sekunde.
-- **If neue Regeldaten `start_kais` eines Hafens ändern**: Ohne gespeicherte Abweichung gilt der neue Wert sofort; liegt er unter `belegt`, gilt dasselbe wie bei einer Senkung über `kais_setzen`. Steigt er, weist das System beim Laden der Regeldaten nach Regel 4 zu, damit kein Neuankömmling an Wartenden vorbeikommt.
+- **If neue Regeldaten `start_kais` eines Hafens ändern**: Ohne gespeicherte Abweichung gilt der neue Wert sofort; liegt er unter `belegt`, gilt dasselbe wie bei einer Senkung über `kais_setzen`. Steigt er, weist das System nach Regel 4 zu, damit kein Neuankömmling an Wartenden vorbeikommt. Das geschieht beim Laden nach der Übernahme des Spielstands und nach dem Neubau des Fracht-Wegplans, vor der Invarianten-Prüfung und bevor die Journal-Einträge wirken (ADR-0002, Abschnitt 9, Schritt 9). Für jedes zugewiesene Schiff ruft es im selben Schritt `kai_zugewiesen` bei Schiffe und Reisen; das Schiff lädt dann über Fracht und Nachfrage, die dafür den Wegplan braucht.
 - **If die Alterssicherung alle Wartenden erfasst**: Die Zuweisung ist reine Ankunftsfolge, der Grundsatz Am Kai wirkt in diesem Moment nicht. Die Lesesicht markiert jedes Schiff, das über die Alterssicherung vorgeht, damit die Oberfläche das zeigen kann.
 - **If zwei Wartende in allen Ordnungsschlüsseln gleich sind**: Die kleinere `quelle` geht vor; zwei Schiffe haben nie dieselbe `quelle`.
 - **If bei `dichter_takt` der Takt einer Linie wechselt, während ihre Schiffe warten**: Es zählt `takt_h` im Moment der Zuweisung.
@@ -315,11 +315,11 @@ Ein Planungswert mit 50 % Füllung (`halt_s`): Er hilft dem Spieler zu sehen, wa
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Kommandos und Ablehnung (Regeln 11 bis 14), Besitzer (Regel 16), Zustandsschlüssel (Regel 26), Fork (Regel 25), Fehlerzähler (Regel 7); keine Ereignisarten, keine Zufallsindizes | In Review; Abweichung „Kai ohne `quelle`“ zu bestätigen (Nachzug) |
+| Simulationskern | hart | Kommandos und Ablehnung (Regeln 11 bis 14), Besitzer (Regel 16), Zustandsschlüssel (Regel 26), Fork (Regel 25), Fehlerzähler (Regel 7); keine Ereignisarten, keine Zufallsindizes | Approved; Regel 16 nennt die Kaikapazität ohne eigene `quelle` (Nachzug 2026-11-13 ausgeführt) |
 | Weltdaten | hart | `start_kais` je Hafen, Häfen, Distanzen, `kapazitaet` (Ladeprüfungen) | Approved |
-| Liniennetz und Takt | hart | `takt_h` je Linie (Lesesicht) für `dichter_takt`, `takt_stufen_s` und `linien_max` als Bezugswerte; dieses System liefert die Zahl wartender Schiffe je Linie | Approved; Nachzug: dessen Abhängigkeitszeile nennt noch „Lage, `frei_ab`“ |
-| Fracht und Nachfrage | hart | ruft `lade_regeln(besitzer, hafen)` und wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen; `deckel_teu` als Bezug | Approved; Nachzug: Regel 9 und Abhängigkeitszeile (weich wird hart) |
-| Schiffe und Reisen | hart | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`; liest Posten, Linie und `quelle` je Schiff; `grund_s`, `je_teu_s`, `halt_s` als Bezug | Approved; Nachzug: `kai_zugewiesen`, Antwortwerte, Lade-Reihenfolge läuft über Fracht |
+| Liniennetz und Takt | hart | `takt_h` je Linie (Lesesicht) für `dichter_takt`, `takt_stufen_s` und `linien_max` als Bezugswerte; dieses System liefert die Zahl wartender Schiffe je Linie | Approved; nennt dieses System mit `takt_h` und den wartenden Schiffen je Linie (Nachzug 2026-11-13 ausgeführt) |
+| Fracht und Nachfrage | hart | ruft `lade_regeln(besitzer, hafen)` und wendet Bremse, Reihenfolge und Höchstmenge in `ladung_holen` an; dieses System liest wartende Ladung je Besitzer und Hafen; `deckel_teu` als Bezug | Approved; Regel 9 ruft `lade_regeln`, die Abhängigkeit ist hart (Nachzug 2026-11-13 ausgeführt) |
+| Schiffe und Reisen | hart | ruft `kai_anfragen` (Antwort `am_kai` oder `warten`), `kai_freigeben`, `kai_verlassen`; dieses System ruft `kai_zugewiesen`; liest Posten, Linie und `quelle` je Schiff; `grund_s`, `je_teu_s`, `halt_s` als Bezug | Approved; Regel 9 nennt `kai_zugewiesen` und die Antworten `am_kai` und `warten`, die Lade-Reihenfolge läuft über Fracht (Nachzug 2026-11-13 ausgeführt) |
 
 **Nachgelagert** (lesen dieses System oder geben ihm Kommandos)
 

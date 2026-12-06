@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -30,7 +30,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 
 **Schiff**
 
-1. Ein Schiff ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `klasse`, `linie` (0 heißt unzugeteilt), `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Liste der Posten und Tag-Liste. `abschnitt` ist der Index in der Hafenfolge, `planungsnummer` beginnt bei 0, die Tag-Liste ist die der laufenden Reise. Eine Reise ist ein Bewegungsobjekt mit dem Schiff als Stammobjekt und gilt für genau einen Abschnitt von Hafen zu Hafen.
+1. Ein Schiff ist ein Stammobjekt (Simulationskern Regel 16) mit `quelle`, `besitzer`, `klasse`, `linie` (0 heißt unzugeteilt), `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend` und Liste der Posten. `abschnitt` ist der Index in der Hafenfolge, und `planungsnummer` beginnt bei 0. Eine Reise ist ein Bewegungsobjekt mit dem Schiff als Stammobjekt und gilt für genau einen Abschnitt von Hafen zu Hafen.
 2. Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunächst unzugeteilt. `schiff_anlegen` ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `schiff_kaufen` aus Investitionen und Netzstile; das legt Ort, Erlaubnis und Preis (`kaufpreis` der Klasse) fest (Nachzug 2026-11-14). Einzige Ausnahme ist der Startzustand: Investitionen und Netzstile Regel 15 legt das Startschiff mit `schiff_anlegen` an und teilt es im selben Schritt mit `schiffszahl_setzen(linie, 1)` der Startlinie zu; dabei ruft Schiffe und Reisen `linie_bedient(linie, ja)` (Fracht und Nachfrage Regel 15). Der Aufbau ruft diese Teilwirkungen ohne Kommando-Log (Cross-Review W8).
 3. Niemand steuert ein einzelnes Schiff, einen Zielhafen oder eine einzelne Abfahrt. Der einzige Hebel ist die Schiffszahl einer Linie (Entscheidung des Nutzers).
 
@@ -47,7 +47,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 9. Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass und Grundsätze `kai_anfragen`. Bei der Antwort `am_kai` geht es an den Kai, bei `warten` in die Warteschlange. Die Reihenfolge der Warteschlange bestimmt Engpass und Grundsätze; weist es einen Kai zu, ruft es im selben Schritt `kai_zugewiesen(schiff)`, und das Schiff ist Am Kai und beginnt die Liegezeit (Regel 10). Die Lade-Reihenfolge wendet Fracht und Nachfrage an (`lade_regeln`), nicht dieses System.
 10. Zu Beginn der Liegezeit stehen Löschen und Laden fest: Es werden die Posten gelöscht, die hier aussteigen; dann fragt das Schiff so viel Ladung an, wie Platz frei ist. Am Wendehafen gilt dafür die Richtung der nächsten Abfahrt; bei `frei` 0 entfällt die Anfrage. Gültig ist ein Posten, dessen Ausstiegshafen auf der Linie in Fahrtrichtung nach dem aktuellen Hafen liegt; am Wendehafen zählt die Richtung der nächsten Abfahrt. Was danach am Hafen eintrifft, nimmt erst das nächste Schiff mit. Die Liegezeit steht in den Formulas (Grundzeit plus Menge; Entscheidung des Nutzers).
 11. Am Ende der Liegezeit gibt das Schiff den Kai frei. Jede Abfahrt läuft über das Ereignis `abfahrt` in Phase 30; bis dahin ist das Schiff „Wartet auf Abfahrt“. Am Zwischenhafen legt es in derselben Sekunde ab, ohne Takt (Liniennetz Regel 7). Am Wendehafen wechselt es die Richtung und ruft `abfahrt_reservieren` auf; es wartet auf Reede, bis `t_abfahrt` erreicht ist, und belegt keinen Kai (Liniennetz Regel 12). Es legt auch teilweise oder ganz leer ab.
-12. Beim Ablegen am Wendehafen ruft es `abfahrt_erfolgt` auf. Die Tag-Liste der Abfahrt geht auf die Reise über. Ab einem Zwischenhafen erbt die Reise die Tag-Liste der vorigen Reise. Eine Überführung ist eine Reise mit eigenem Zählerwert und leerer Tag-Liste.
+12. Beim Ablegen am Wendehafen ruft es `abfahrt_erfolgt` auf. Eine Überführung ist eine Reise mit eigenem Zählerwert.
 13. Jedes geplante Abfahrtsereignis trägt die `planungsnummer` des Schiffs. Ein Ereignis mit veralteter Nummer tut nichts.
 14. Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung, n)` auf, mit den Wartenden geordnet nach bisheriger `t_abfahrt` und danach `quelle`. Jedes Schiff übernimmt seine neue Zeit, erhöht die `planungsnummer` und plant neu.
 15. Verlässt ein Schiff auf Reede die Linie, ohne dass sie aufgelöst wird, ruft das System im selben Schritt `abfahrt_storniert(linie, richtung, n)` auf, einmal je Richtung nach allen Abgängen des Kommandos, und übernimmt die neuen Zeiten wie in Regel 14.
@@ -55,7 +55,7 @@ Der Spieler ist Reeder, nicht Kapitän. Er sieht seine Rümpfe in gleichmäßige
 
 **Ladung**
 
-17. Ein Posten besteht aus Kennung, Menge in TEU, Ausstiegshafen und Tag-Liste. Das Schiff kennt das Endziel nicht; ob ein Posten am Ausstiegshafen am Ziel ist oder umgeladen wird, entscheidet Fracht und Nachfrage (Entscheidung des Nutzers: Ziel, Umladen möglich).
+17. Ein Posten besteht aus Kennung, Menge in TEU und Ausstiegshafen. Das Schiff kennt das Endziel nicht; ob ein Posten am Ausstiegshafen am Ziel ist oder umgeladen wird, entscheidet Fracht und Nachfrage (Entscheidung des Nutzers: Ziel, Umladen möglich).
 18. Die Summe der Posten überschreitet nie `kapazitaet` der Klasse; einzige Ausnahme ist eine gesunkene `kapazitaet` (Edge Cases).
 19. Wird ein Schiff unzugeteilt und hat noch Posten, gehen sie im selben Schritt an Fracht und Nachfrage am aktuellen Hafen zurück.
 
@@ -464,7 +464,6 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 | Hinweise in Formulas | Wirtschaft und Abrechnung | Kosten der Klassen, Ausgleich 3,7-fach | offen |
 | Kommandos | Investitionen und Netzstile, Brennpunkte und Maßnahmen, KI-Reederei | `schiff_kaufen` (Teilwirkung `schiff_anlegen`), `schiffszahl_setzen`, Erlaubnis und Kosten | Brennpunkte und Maßnahmen vorhanden: `schiffszahl_setzen` jederzeit in Live, ohne Kosten; Investitionen und Netzstile Approved: `schiff_kaufen` mit `kaufpreis`, kein Verkauf; KI-Reederei Approved: dieselben Kommandos, `schiffszahl_setzen` nur nach oben (KI-Reederei Regeln 5 und 8) |
 | Visual/Audio, Lesesicht | Karte und Netzdarstellung, Entscheidungs-Oberfläche | Zustände, Dichte-Stufen, Heckwelle, Panels | Approved |
-| Regel 12, Tag-Liste | Nachweis | Tag-Liste geht von der Abfahrt auf die Reise über | Nachweis Approved, nennt die Tag-Liste nicht und misst über Kontrollverläufe (Nachweis Regel 1). Kein MVP-System liest die Tag-Liste; ob sie gebaut wird, entscheidet die Kern-ADR in `/create-architecture` (Entscheidung des Nutzers, 2026-11-22) |
 | Regel 20, Formel `wartezeit_kai_s` | `design/gdd/nachweis.md` Regel 3, Formulas `erklaerwert_rang` | Zähler der Wartezeit am Kai | vorhanden (Approved); Nachzug eingetragen 2026-11-21 |
 
 ## Acceptance Criteria
@@ -626,7 +625,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 
 - **AC-24** (Integration) **GIVEN** 2 Kais an Hafen 1, S1 aus AC-23 und S2 mit K, das bei T + 800 zugeteilt wird, **WHEN** die Liegezeit von S2 bei T + 2000 endet, **THEN** ruft S2 `kai_freigeben`, ist Wartet auf Abfahrt mit `t_abfahrt` T + 22800 und belegt 0 Kaiplätze. Bei T + 22800 legt S2 in Phase 30 ab und hat `t_ankunft` T + 37800.
 - **AC-25** (Integration) **GIVEN** K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), **WHEN** es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, **THEN** kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`. `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`. Ein Schiff in der Warteschlange löscht und lädt erst bei der Kai-Zuweisung. Am Wendehafen ist `richtung` die der nächsten Abfahrt.
-- **AC-26** (Integration) **GIVEN** Linien-Tag-Liste [7, 9] und ein `liegezeit_ende` mit Tag-Liste [3, 9] am Wendehafen, **WHEN** das Schiff reserviert und ablegt, **THEN** trägt die Reise die Tag-Liste [3, 7, 9]. **GIVEN** der Ablauf aus AC-23, **THEN** gibt es je 3 `abfahrt_reservieren` und `abfahrt_erfolgt`, keines davon an Hafen 2.
+- **AC-26** (Integration) **GIVEN** der Ablauf aus AC-23, **WHEN** die Schiffe reservieren und ablegen, **THEN** gibt es je 3 `abfahrt_reservieren` und `abfahrt_erfolgt`, keines davon an Hafen 2.
 - **AC-27** (Logic) **GIVEN** ein Schiff Wartet auf Abfahrt mit `planungsnummer` 5 und ein `abfahrt`-Ereignis mit Nummer 4, **WHEN** es läuft, **THEN** bleibt der Zustand, es gibt keine Reise und kein `abfahrt_erfolgt`, und E bleibt unverändert.
 
 **Taktwechsel, Storno, Auflösung (Regeln 14 bis 16)**
@@ -638,7 +637,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 
 **Ladung (Regeln 17 bis 19)**
 
-- **AC-32** (Integration) **GIVEN** `SR`, **WHEN** nach jedem Ereignis die Posten summiert werden, **THEN** ist die Summe nie größer als `kapazitaet`, und jeder an `ladung_abgeben` übergebene Posten hat unveränderte Kennung, Menge, Ausstiegshafen und Tag-Liste. **GIVEN** ein Schiff Wartet auf Abfahrt mit 80 TEU an Hafen 1, **WHEN** es unzugeteilt wird, **THEN** gehen die 80 TEU im selben Schritt über `ladung_zurueck` an Hafen 1, `ladung_teu` ist 0. Für Wartet auf Kai gilt dasselbe.
+- **AC-32** (Integration) **GIVEN** `SR`, **WHEN** nach jedem Ereignis die Posten summiert werden, **THEN** ist die Summe nie größer als `kapazitaet`, und jeder an `ladung_abgeben` übergebene Posten hat unveränderte Kennung, Menge und Ausstiegshafen. **GIVEN** ein Schiff Wartet auf Abfahrt mit 80 TEU an Hafen 1, **WHEN** es unzugeteilt wird, **THEN** gehen die 80 TEU im selben Schritt über `ladung_zurueck` an Hafen 1, `ladung_teu` ist 0. Für Wartet auf Kai gilt dasselbe.
 - **AC-33** (Integration) **GIVEN** K mit 40 TEU an Bord, nichts zu löschen, `frei` 80, **WHEN** `FN-Double` einen Posten von 90 TEU liefert, **THEN** gehen die 90 TEU im selben Schritt zurück, E steigt um 1, `ladung_teu` bleibt 40, die Liegezeit ist 1200 s. **WHEN** es stattdessen 30 TEU gültig und 20 TEU mit Ausstieg 6 liefert, **THEN** bleiben die 30 TEU an Bord, die 20 TEU gehen zurück, E steigt um 1, `ladung_teu` ist 70, die Liegezeit ist 1380 s. **GIVEN** K leer an Hafen 2 auf L in Richtung `hin`, **WHEN** `FN-Double` je 20 TEU mit Ausstieg 3, 2 und 1 liefert, **THEN** bleiben nur die 20 TEU mit Ausstieg 3 an Bord, 40 TEU gehen im selben Schritt zurück, E steigt um 1.
 - **AC-34** (Integration) **GIVEN** K mit 110 TEU an Bord, davon 60 TEU mit Ausstieg 2, und Regeldaten mit `kapazitaet` 100, **WHEN** geladen wird, **THEN** bleiben alle Posten an Bord und `frei` ist 0. **WHEN** das Schiff an Hafen 2 die 60 TEU löscht, **THEN** ist `frei` 50.
 

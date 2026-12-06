@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 5 (Meine Reederei)
 
@@ -164,7 +164,7 @@ The `name_gueltig` formula is defined as:
 
 | System | Art | Schnittstelle | Status | Gegenseite nennt 18 |
 | ---- | ---- | ---- | ---- | ---- |
-| Simulationskern | hart | Anlage der Welt mit Gründungsparametern; Abschnitt `identitaet` im Zustand und in der Prüfsumme (Regel 26) | Approved | nein; Reihenfolge der Anlage (Identität vor Investitionen) ist Nachzug |
+| Simulationskern | hart | Anlage der Welt mit Gründungsparametern; Abschnitt `identitaet` im Zustand und in der Prüfsumme (Regel 26) | Approved | ja: Regel 26 nennt die Anlage von `identitaet` vor Investitionen, die Schnittstellentabelle nennt dieses System (Nachzug 2026-11-21 ausgeführt) |
 | Weltdaten | hart | Hafen `spieler_heimathafen`, seine Region, `name_key` | Approved | ja |
 | Spielstand | hart | Abschnitt `identitaet` sichern, laden, Regel 12 | Approved | ja |
 | Karte und Netzdarstellung | hart | Kartenfläche hinter dem Gründungsblatt, Heimathafen hervorgehoben | Approved | ja |

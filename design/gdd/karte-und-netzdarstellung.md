@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -63,7 +63,7 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 
 9. **Rümpfe.** Ort und Zustand kommen aus der Lesesicht von Schiffe und Reisen. Ein fahrender Rumpf steht auf dem Punkt des Bogens, der dem Zeitanteil `(t − t_start) / (t_ankunft − t_start)` der **Bogenlänge** entspricht, nicht dem Kurvenparameter; so ist die Fahrt gleichmäßig. Rümpfe schrumpfen nicht, fahrende werden nie ausgedünnt.
 10. **Platzwahl je Hafen** (Art Bible „Beschriftung und Freiraum“, Schiffe und Reisen, Engpass und Grundsätze). Fest stehen Hafenkern, Ringstapel (immer mit vier Ringen gerechnet), Routen, Korridor der Abfahrtsreihe und das Bahnenband (`bahnenband` 14 dp, Platz für vier Bahnen; Edge Cases); das Band gilt immer als belegt, auch ohne Prognose. Danach wählen in dieser Folge: Engpass-Marke, Frachtpunkte, Name samt Ereignis-Winkel, zuletzt das Reede-Feld, das nie im Sektor der Marke liegt. Die Frachtpunkte wählen ihren Sektor immer, auch bei `punkte` = 0 (unter `teu_je_punkt`), mit der Ausdehnung von 5 Punkten plus Zahl; der Sektor gilt dann als belegt, wie das Bahnenband (Entscheidung des Nutzers 2026-11-21). Kandidaten sind 12 Sektoren zu 30 Grad um den Hafen, bewertet nach `platz_kosten` (F). Der Name bevorzugt `namen_seite` aus Weltdaten. Reicht der Platz nicht, gilt die Folge der Art Bible: wandern auf dem Bogen, zweizeilig umbrechen, zuletzt kürzen.
-11. **Wann die Platzwahl läuft.** Nur bei geänderter Geometrie: Linie angelegt oder aufgelöst, Takt geändert, Wechsel zwischen Übersicht und Nahsicht, Öffnen (Rückkehr-Ansicht, denn erst dann setzen die Marken ein). Nie je Bild und nie beim Verschieben. Im selben Lauf bestimmt sich die Dichte-Stufe je Hafen (Schiffe und Reisen, Tabelle Dichte) nach Kollisionskriterium und Hysterese (F). Überlappen die Ringstapel zweier Häfen (F), zeigt jeder einen Ring und die Ziffer der Abfahrten in Knochen-Zwei (Liniennetz und Takt, AC-85).
+11. **Wann die Platzwahl läuft.** Nur bei geänderter Geometrie: Linie angelegt oder aufgelöst, Takt geändert, Wechsel zwischen Übersicht und Nahsicht, Öffnen (Rückkehr-Ansicht, denn erst dann setzen die Marken ein). Nie je Bild und nie beim Verschieben. Ein Lauf darf über mehrere Bilder gehen: Je Bild rechnet die Karte Häfen in der festen Reihenfolge eines Laufs am Stück, bis `platzwahl_bild_us` verbraucht ist, und teilt nie einen Hafen. Jeden Schritt meldet sie im Bild davor beim Host an; der Host kürzt die Rechenscheibe des Kerns um denselben Betrag, aber nie unter `budget_min_us` (ADR-0003; ADR-0007, Abschnitt 6). Bis der Lauf fertig ist, zeichnet die Karte den alten Snapshot mit der alten Platzwahl; dann wechselt sie auf beide neuen zugleich (Regel 2). Das Ergebnis gleicht dem eines Laufs am Stück. Im selben Lauf bestimmt sich die Dichte-Stufe je Hafen (Schiffe und Reisen, Tabelle Dichte) nach Kollisionskriterium und Hysterese (F). Überlappen die Ringstapel zweier Häfen (F), zeigt jeder einen Ring und die Ziffer der Abfahrten in Knochen-Zwei (Liniennetz und Takt, AC-85).
 
 **Fokus und Abdeckung**
 
@@ -393,7 +393,7 @@ Ohne ein hartes System fehlt eine Ebene der Karte, die Karte selbst läuft weite
 
 ## Tuning Knobs
 
-Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet aus den Variablen mit Quelle `data file` in Formulas. Mockup: `.playwright-mcp/kn-knobs.png`. Alle Knöpfe sind reine Darstellung: Sie gehören nicht zu den Regeldaten der Klasse A und zählen weder zur Prüfsumme noch zur Regeldaten-Version.
+Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet aus den Variablen mit Quelle `data file` in Formulas. Mockup: `.playwright-mcp/kn-knobs.png`. Alle Knöpfe sind reine Darstellung: Sie gehören nicht zu den Regeldaten der Klasse A und zählen weder zur Prüfsumme noch zur Regeldaten-Version. Ausnahme ist `platzwahl_bild_us`: Er plant Rechenzeit, ist Klasse B und steht in der Klasse-B-Datei (ADR-0004, Abschnitt 6; ADR-0007).
 
 | Knopf | Start | Sichere Spanne | Zu hoch | Zu niedrig | Hängt zusammen mit |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -411,6 +411,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | `ring_luft` | 2 dp | 0 bis 6 | Früher ein Ring plus Ziffer | Stapel berühren sich | `nah_faktor` |
 | `bahnenband` | 14 dp | 14 bis 20 | Platz an dichten Häfen | Unter 14 dp hat die vierte Bahn keinen Platz; nicht zulässig | `dichte_puffer`; Prognose (höchstens 3 bestätigte und 1 gewählte Bahn) |
 | `vorzug_r` | 24 dp | 16 bis 40 | Ferne Landflächen zählen als Landseite | Nur der Hafenkern statt seiner Umgebung wird geprüft | – |
+| `platzwahl_bild_us` | 4 000 µs (Platzhalter, ADR-0007) | offen bis zur Messung beim Bau der Karte | Die Rechenscheibe des Kerns wird im Bild der Platzwahl kleiner; Nachholen und Live rechnen langsamer | Mehr Bilder je Lauf; die Karte zeigt länger den alten Stand, über 150 ms entscheidet der Nutzer über eine einfachere Platzwahl | Rechenscheibe und `budget_min_us` (ADR-0003); Platzwahl-Übergang 150 ms; Regel 11 |
 
 **Verwiesen, nicht dupliziert:** `leiste_h` 72 dp (Entscheidungs-Oberfläche, Tuning Knobs; Registry), `teu_je_punkt` 120 (Fracht und Nachfrage, Registry), Abdeckung 70 % und weicher Rand 16 dp (Brennpunkte und Maßnahmen), Dauern der Übergänge der Fachsysteme (jeweiliges GDD).
 
@@ -570,7 +571,7 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 **Leistung und Gerät** (iPhone 18 Pro, Safari-Tab, Web-Build)
 
 - **AC-33** **GIVEN** `KN_S1` mit fahrenden eigenen Rümpfen, **WHEN** 60 s Leerlauf gemessen werden, **THEN** liegt die Bildrate bei 10 ± 1; ohne fahrende eigene Rümpfe bei höchstens 1; beim Ziehen in der Nahsicht bei mindestens 55 FPS.
-- **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; ein Platzwahl-Lauf dauert höchstens 16 ms (vorläufig, Open Questions).
+- **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; jeder Platzwahl-Schritt endet nach dem Hafen, mit dem `platzwahl_bild_us` erreicht ist, gemessen mit einem eingespeisten Messgerät statt der Wanduhr. Die Summe eines Laufs von höchstens 16 ms ist ein Messwert am Referenzgerät beim Bau der Karte (vorläufig, Open Questions OQ-1) und kein Teil dieses Tests.
 - **AC-35** **GIVEN** den Safari-Tab, **WHEN** gepincht, doppelt getippt, oben nach unten gezogen und vom linken Rand gewischt wird, **THEN** ändert sich der Seitenzoom nicht, die Seite lädt nicht neu, und die Karte meldet nichts.
 - **AC-36** (Advisory) **GIVEN** 30 min Leerlauf mit und ohne Heckwelle, **WHEN** der Akkuverbrauch gemessen wird, **THEN** stehen beide Werte im Beleg `kn-akku.md`; über das 1,5-fache entscheidet der Nutzer über `welle_fps`.
 - **AC-37** (Hafenauswahl) **GIVEN** `KN_M` und `FAKE_17`, **WHEN** `FAKE_17` Hafenauswahl für Rotterdam ruft, **THEN** liegt in 200 ms die Abdeckung mit 70 % auf den Ebenen 3 bis 12, frei bleiben Rotterdam, seine Marke und die eigenen Routen, die Rotterdam anlaufen; ein folgender Ruf Fokus ersetzt die Hafenauswahl (der letzte Ruf gilt).
@@ -580,6 +581,7 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 - **AC-41** (Regel 7, Halbblatt, 16) **GIVEN** `KN_REF`, `FAKE_16` und ein bereiter Nachweis, dessen Bahn das Fokus-Rechteck 160 bis 520 bildet, **WHEN** `FAKE_16` die Halbblatt-Oberkante 470 meldet, **THEN** verschiebt sich die Karte in 200 ms um −66 dp. Zeigt der Block NACHWEIS keine Bahn, ist `dy` 0. Schließt das Halbblatt oder wird es zum Logbuch hochgezogen, fährt die Karte in 200 ms zurück. Bei reduzierter Bewegung beides ohne Übergang.
 - **AC-42** (Rückkehr-Einsetzen, 16) **GIVEN** `KN_M` und `FAKE_16`, **WHEN** `FAKE_16` „Ende“ meldet, **THEN** meldet die Karte genau einmal „Ende der Einsetz-Folge“, und zwar: mit einem bereiten Nachweis im Bild, in dem das Schlussbild seiner letzten Bahn steht; nach einem Tipp während der Folge im Bild des Schlussbilds; ohne bereiten Nachweis im Bild, in dem die Marken stehen (nach 200 ms); bei reduzierter Bewegung im ersten Bild. Dasselbe gilt, wenn `FAKE_16` „Ende“ ohne vorherigen Lauf meldet.
 - **AC-43** (Nachweis-Folge im Besuch) **GIVEN** `KN_M` in Ruhe, **WHEN** ein Nachweis der Fake-Lesesicht Bereit wird, **THEN** läuft seine Folge sofort, und weder `FAKE_16` noch `FAKE_17` erhalten eine Meldung. **GIVEN** ein offener Fokus, **WHEN** der Nachweis Bereit wird, **THEN** bleibt die Strichelung stehen, und die Folge läuft, sobald `FAKE_17` den Fokus beendet. **GIVEN** eine laufende Folge, **WHEN** `FAKE_17` Fokus ruft, **THEN** steht im selben Bild das Schlussbild, danach blendet der Fokus in 200 ms ein.
+- **AC-44** (Regel 11, Platzwahl in Schritten) **GIVEN** `KN_M` und ein eingespeistes Messgerät, das je Hafen feste Kosten meldet, **WHEN** die Platzwahl einmal am Stück und einmal mit `platzwahl_bild_us` = 1 000 läuft, **THEN** ist das Ergebnis beider Läufe gleich (Sektor, Dichte-Stufe und Umbruch je Element). Während des Laufs in Schritten zeichnet jedes Bild alle Elemente aus dem alten Snapshot mit der alten Platzwahl, und vor jedem Schritt liegt genau eine Anmeldung beim Host-Double.
 
 ## Open Questions
 
@@ -587,7 +589,7 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
-| OQ-1 | Hält die Platzwahl aller Häfen ihr Budget von 16 ms je Snapshot? Der Wert ist geschätzt, nicht gemessen. | `performance-analyst` | Messung am Referenzgerät vor `/create-epics` |
+| OQ-1 | Wie lange dauert ein Platzwahl-Lauf aller Häfen am Referenzgerät, und bleibt die Verzögerung bei `platzwahl_bild_us` 4 000 unter 150 ms? Die 16 ms sind eine geschätzte Summe, kein Messwert; seit Regel 11 läuft die Platzwahl in Schritten und belastet so kein einzelnes Bild über `platzwahl_bild_us` (ADR-0007). Gemessen wird beim Bau der Karte, dazu `render_us` und die Zahl der Bilder über 16,6 ms beim Bestätigen einer neuen Linie. | `performance-analyst` | Messung am Referenzgerät vor `/create-epics` |
 | OQ-2 | Erkennt ein Spieler in drei Sekunden, wo es klemmt („Drei-Sekunden-Blick“)? | `game-designer` | erster MVP-Spieltest |
 | OQ-3 | Stimmen die Ruf-Formate an 16, 17 und 19 (Detailed Design, Interactions)? Sie sind vorläufig. Für 17 beantwortet (Entscheidungs-Oberfläche, Dependencies, 2026-11-18: Formate bestätigt, Ruf Hafenwahl neu). Für 19 beantwortet (Einstieg, Interactions, 2026-11-19: Ruf mit oder ohne Element, Rechteck, Ende des Rufs; Ring als offener Bogen). Für 16 beantwortet (Zeitraffer, Rückkehr, Logbuch, Interactions, 2026-11-21: Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; Meldungen „Tipp im Lauf“ und „Ende der Einsetz-Folge“). | `game-designer` | `/design-system` für 16 und 19 |
 | OQ-4 | Wie werden Browser-Zoom und Doppeltipp-Zoom im Web-Export technisch gesperrt? | `technical-director` (ADR) | vor `/create-epics` |

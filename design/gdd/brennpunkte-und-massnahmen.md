@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -30,7 +30,7 @@ Der Spieler erlebt dabei Abwägen mit der Hand am Hebel. Er tippt einen Brennpun
 
 1. Eine **Maßnahme** ist ein Spielerkommando einer der drei Arten `takt_setzen` (Liniennetz und Takt), `schiffszahl_setzen` (Schiffe und Reisen) oder `grundsatz_setzen` (Engpass und Grundsätze). Jede Maßnahme trägt genau eine eigene Eingriffs-ID, die der Kern bei der Prüfung vormerkt (Simulationskern Regeln 11 und 15; Entscheidung des Nutzers, 2026-11-13). Das gilt unabhängig davon, wo der Spieler das Kommando gibt: am Brennpunkt, im Grundsätze-Blatt oder im Linien-Panel (Entscheidung des Nutzers). Ein Bündel mehrerer Kommandos unter einer ID gibt es nicht. Der Kern führt keine eigene Markierung: Ein Kommando ist genau dann eine Maßnahme, wenn es eine dieser drei Arten hat, dem Spieler gehört und eine Eingriffs-ID ungleich 0 trägt (Design-Review, 2026-11-13).
 2. Kommandos der KI-Reederei sind keine Maßnahmen und tragen die Eingriffs-ID 0. Investitions-Kommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) gehören Investitionen und Netzstile und sind keine Maßnahmen dieses Systems; `linie_kaufen` und `kai_kaufen` tragen eine Eingriffs-ID, die anderen ID 0; `linie_aufloesen` (Kommando von Liniennetz und Takt, ID nach Investitionen und Netzstile) trägt ebenfalls eine Eingriffs-ID (Investitionen und Netzstile Regeln 7 und 8, Nachzug 2026-11-14). Ein Brennpunkt verweist nur auf sie.
-3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13).
+3. Prüfung, Wirkung und Ablehnungsgründe einer Maßnahme gehören dem System, das das Kommando besitzt. Dieses System fügt keine eigene Prüfung hinzu und hat keine eigenen Kommandos. Damit es nur Annehmbares anbietet, fragt es den Kern mit `kommando_pruefen(kommando)` ohne Wirkung; die Antwort ist die Prüfung des besitzenden Systems (Lesezugriff; Entscheidung des Nutzers, 2026-11-13). Dieses System sendet nie ein Kommando. Es erzeugt die Maßnahmen als fertige Kommandos (Kandidaten). Bestätigt der Spieler einen Kandidaten, sendet ihn die Entscheidungs-Oberfläche über `KommandoPort`; angenommene Kommandos liest dieses System über die Log-Lesesicht (Regel 11; ADR-0001, Entscheidung 2; ADR-0005).
 4. Hat das laufende Fenster schon `eingriffe_nachweis_max` Maßnahmen (Kern, Start 3; Investitionen mit ID zählen nicht mit, sie haben die eigene Grenze `investitionen_nachweis_max`, Kern Regel 18; Entscheidung des Nutzers, 2026-11-22, Cross-Review D5), wirkt jede weitere Maßnahme normal, bekommt aber keinen eigenen Kontrollverlauf; ihr Ergebnis zählt zum Rest „Zusammenspiel/Markt“ (Kern Regel 18). Vor dem Bestätigen steht dann der Hinweis „Ohne eigenen Nachweis“. Das Planen wird nie gesperrt (Säule 4; Entscheidung des Nutzers).
 
 **Brennpunkte**
@@ -93,7 +93,7 @@ Je Maßnahme im Bottom Sheet:
 
 | System | Liest oder ruft | Bekommt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | gibt Kommandos mit Eingriffs-ID; ruft `kommando_pruefen`; liest Log des laufenden Besuchs, Besuchsgrenze, `eingriffe_nachweis_max` | Eingriffs-ID oder Ablehnungsgrund | Kern (Approved) |
+| Simulationskern | erzeugt die Maßnahmen als fertige Kommandos (Kandidaten) und sendet nie; ruft `kommando_pruefen` (wirkungsfrei); liest über die Log-Lesesicht die angenommenen Spielerkommandos des laufenden Besuchs und die Besuchsgrenze, dazu `eingriffe_nachweis_max` | Eingriffs-ID oder Ablehnungsgrund | Kern (Approved) |
 | Engpass und Grundsätze | Engpassliste, Gründe, Lesesicht je Hafen, geltende Grundsätze; gibt `grundsatz_setzen` | Ablehnungsgrund | Engpass |
 | Liniennetz und Takt | Lage, `takt_stufe`, `schiffe_bedarf`, Linien je Hafen; gibt `takt_setzen` | Ablehnungsgrund | Liniennetz |
 | Schiffe und Reisen | `schiffe_zugeteilt`, Schiffe in Fahrt mit `ladung_teu`, Flotte unzugeteilt; gibt `schiffszahl_setzen` | Ablehnungsgrund | Schiffe |
@@ -103,7 +103,7 @@ Je Maßnahme im Bottom Sheet:
 | Nachweis | liest Eingriffs-ID und Kommando jeder Maßnahme | | Kern, Nachweis |
 | Investitionen und Netzstile | wird verlinkt (Kai bauen, Schiff kaufen, direkte Linie, größere Klasse) | | Investitionen |
 | KI-Reederei | nutzt die Lesesicht nicht, sie liest Engpass und Grundsätze direkt; ihre Kommandos sind keine Maßnahmen | | Brennpunkte |
-| Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht: Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“ | | Brennpunkte |
+| Karte und Netzdarstellung, Entscheidungs-Oberfläche | Lesesicht: Brennpunktliste, Gesamtzahl, Katalog je Brennpunkt als fertige Kommandos, Zustand Bearbeitet, Hinweis „Ohne eigenen Nachweis“; die Entscheidungs-Oberfläche sendet den bestätigten Kandidaten über `KommandoPort`, der Kern vergibt die Eingriffs-ID bei der Annahme in `kommando_senden`; `kommando_pruefen` vergibt keine (Regel 1) | | Brennpunkte |
 
 ## Formulas
 
@@ -305,7 +305,7 @@ Keine eigene Formel, nur Festlegungen:
 
 ## Tuning Knobs
 
-Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-designer` nicht eigens konsultiert — Lean-Modus; die Werte stammen aus seinem Formel-Vorschlag. Alle Stellschrauben stehen in Regeldaten der Klasse A, weil die KI-Reederei die Lesesicht nutzen und damit Kommandos auslösen kann; eine Änderung wirkt so auf den Verlauf.
+Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-designer` nicht eigens konsultiert — Lean-Modus; die Werte stammen aus seinem Formel-Vorschlag. Alle Stellschrauben sind Klasse B im Sinn des Simulationskerns und stehen in der Klasse-B-Datei (ADR-0004). Sie bestimmen nur, was die Lesesicht dem Spieler anbietet, nicht den Verlauf: Die KI-Reederei nutzt die Lesesicht nicht (Interactions; KI-Reederei), und eine Maßnahme wirkt erst, wenn der Spieler sie bestätigt. Dann steht sie mit allen Werten im Log, und ein Kontrollverlauf spielt sie aus dem Log nach, ohne Brennpunkte neu zu lesen. Eine Änderung erhöht deshalb die Regeldaten-Version nicht und verwirft keine Zwischenstände (Simulationskern Edge Cases „andere Regeldaten“; ADR-0004, W8).
 
 | Stellschraube | Start | Sicherer Bereich | Zu hoch | Zu niedrig | Wirkt auf |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -318,7 +318,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 **Zusammenhänge**
 
 - `brennpunkt_max` darf `engpass_max` (Engpass und Grundsätze, 3) nicht übersteigen, weil die Engpassliste nur so viele Engpässe liefert.
-- Die Ladeprüfung lehnt Regeldaten mit `frachtberg_pm` über 2000 oder `brennpunkt_max` über `engpass_max` ab; die alten Regeldaten bleiben gültig, wie in Engpass und Grundsätze (Entscheidung des Nutzers, 2026-11-13).
+- Die Ladeprüfung prüft `frachtberg_pm` ≤ 2000 und `brennpunkt_max` ≤ `engpass_max` gemeinsam mit den Regeldaten der Klasse A (ADR-0004, Abschnitt 6). Verletzt nur die aktive Klasse-B-Datei eine Bedingung, wird die ganze Datei abgelehnt, die Vorgaben gelten, ein Protokolleintrag nennt Bedingung und Werte, und das Spiel startet. Verletzen schon die Vorgaben oder die Regeldaten der Klasse A sie, sind die Regeldaten ungültig: Das Spiel startet nicht und zeigt „Spieldaten beschädigt …“ wie in den Weltdaten (Edge Cases). Alte Regeldaten werden nicht mitgeliefert, einen Rückfall auf sie gibt es nicht.
 - `massnahmen_je_brennpunkt` × Forks der Prognose muss in deren Budget passen (unter 100 ms auf günstigem Gerät, Systemindex High-Risk). Gerechnet wird nur für den geöffneten Brennpunkt (Regel 12).
 - `frachtberg_pm` und `deckel_teu` hängen zusammen: `rund_div(300 · frachtberg_pm, 1000) ≤ deckel_teu` und `≤ umstieg_grenze_teu`. Wer `deckel_teu` senkt, muss `frachtberg_pm` mitprüfen.
 - `leer_schwelle_pm` und `frachtberg_pm` wirken gemeinsam auf die leere Linie, weil sie keinen Frachtberg auf der Linie zulässt.

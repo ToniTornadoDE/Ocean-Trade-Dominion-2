@@ -264,9 +264,10 @@ Netz und Geschichte sind unverkennbar deine; die Chronik entsteht aus deinen eig
 5. Determinismus: Seed-PRNG im Zustand, Geld und Wirtschaftswerte als Ganzzahl oder Festkomma, keine transzendenten Funktionen im Kern, keine Iteration über ungeordnete Container; Golden-Run über Safari und Chrome.
 6. Zustand trennen in geteilte Welt und Spielerbesitz, nur als billige Naht.
 7. UI liest nur Snapshot plus Prognose, nur als billige Naht.
-8. Zuordnung über Kausal-Tags im Hauptbuch (Eingriffs-ID je Abfahrt und Ladung).
+8. Zuordnung über Eingriffs-ID im Kommando-Log und Kontrollverlauf.
 9. Rückfallregeln und Stabilisierung sind Teil der Simulation, nicht der UI.
 10. Save- und Zustandsschema ab Tag 1 versioniert, Migration beim Laden Pflicht, portabler Speicherblock für Export und Import.
+11. Der Kernzustand ist vollständig und billig kopierbar, ohne Engine-Objekte; Kopie und Original rechnen bitgleich weiter.
 
 Budget-Vorschläge auf dem Referenzgerät iPhone 18 Pro: Prognose unter 100 ms bis zur ersten Anzeige, Catch-up für 48 Stunden unter 2 Sekunden reine Rechenzeit. Risiko: Die Leistung auf schwächeren Geräten ist nicht gemessen.
 

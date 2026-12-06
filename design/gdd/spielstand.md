@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-13 behoben, vom Nutzer am 2026-11-13 freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-11-22 (Befund der 8-Tage-Nachprüfung aus Spike 3 nachgetragen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2))
+> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Befund der 8-Tage-Nachprüfung aus Spike 3 nachgetragen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge Zeitraffer, Prognose, Reederei-Identität; Cross-GDD-Review K2))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -46,7 +46,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 **Laden**
 
-11. Laden läuft in dieser Reihenfolge: Generation beanspruchen (Regel 26), beide Plätze lesen, je Platz Kennung, Formatversion, Länge und Datenprüfsumme prüfen, den gültigen Platz mit der höchsten Sicherungsnummer wählen (bei gleicher Nummer gilt die höhere Generation, bei gleicher Generation Platz A), seine Abschnitte nach Regel 12 prüfen und migrieren, die Journal-Einträge nach Regel 26 anhängen und das Ergebnis an den Kern geben. Die Regeldaten prüft vorher der Lader der Weltdaten; was bei anderen Regeldaten als beim Sichern gilt, regelt der Simulationskern.
+11. Laden läuft in dieser festen Reihenfolge (ADR-0002 Abschnitt 9): (1) Der Lader der Weltdaten prüft die Regeldaten der Klasse A und B gemeinsam. Ist Klasse A ungültig, endet das Laden; nichts wird geschrieben, auch keine Generation. (2) Generation beanspruchen (Regel 26). (3) Beide Plätze lesen, je Platz Kennung, Formatversion, Länge und Datenprüfsumme prüfen und den gültigen Platz mit der höchsten Sicherungsnummer wählen (bei gleicher Nummer gilt die höhere Generation, bei gleicher Generation Platz A). (4) Kopf und Kodierung migrieren (Formatmigration), vor allen Abschnitten. (5) Die Abschnitte nach Regel 12 auf einer Kopie prüfen und migrieren; scheitert einer, scheitert das Laden. (6) Die Journal-Einträge nach Regel 26 lesen und an den Kern anhängen. Sie wirken hier noch nicht. (7) Der Kern übernimmt den Zustand; was bei anderen Regeldaten als beim Sichern gilt, regelt der Simulationskern. (8) Fracht und Nachfrage rechnet den Wegplan je Besitzer neu. (9) Engpass und Grundsätze weist Kais zu, wenn `start_kais` gestiegen ist; das kommt nach dem Wegplan, weil ein Schiff am Kai über Fracht lädt. (10) Der Kern prüft die Invarianten über Systemgrenzen (ADR-0005). (11) Der Kern geht nach Nachholen. Erst jetzt wirken die angehängten Journal-Einträge, jeder an seinem Log-Index und Zeitstempel.
 12. Für jeden Abschnitt gilt beim Laden:
     - Version kleiner als im Build: Die Migrationen des Systems laufen Schritt für Schritt von dieser Version bis zur aktuellen.
     - Version größer als im Build: Laden scheitert mit „Bitte aktualisieren“.
@@ -299,7 +299,7 @@ Spielstand hängt hart nur vom Simulationskern ab. Die Fachsysteme erreicht es a
 | Zeitraffer, Rückkehr, Logbuch | Abschnitt `logbuch` (Regel 6), Status „nicht gesichert“ zur Anzeige während des Besuchs | Inhalt von `logbuch` | hart für ihn | Approved |
 | Push (Alpha) | offen | offen | weich | nicht entworfen |
 
-**Bidirektionalität.** Simulationskern, Wirtschaft und Abrechnung sowie Liniennetz und Takt nennen Spielstand in ihren Dependencies. Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze und Weltdaten nennen ihren Abschnitt oder den Export, aber Spielstand nicht in ihren Dependencies; das ist ein Nachtrag für deren nächste Überarbeitung (Open Questions). Dieses GDD ändert die anderen GDDs nicht.
+**Bidirektionalität.** Simulationskern, Wirtschaft und Abrechnung, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze sowie Weltdaten nennen Spielstand in ihren Dependencies. Dieses GDD ändert die anderen GDDs nicht.
 
 ## Visual/Audio Requirements
 
@@ -476,5 +476,5 @@ Nicht automatisch prüfbar: Einfrieren unter iOS, die 7-Tage-Löschung im Safari
 | Hält WebKit das Zurückrollen (W3C IndexedDB 3.0, §2.7.1) und die Einreihung (§2.7.2) ein, und beendet es eine hängende Platztransaktion, hinter der ein neuer Tab beim Beanspruchen wartet? NOT SOURCEABLE | `engine-programmer`, Quellen oder Messung | vor der ADR zum Speicher |
 | Base64-Auffüllung in Godot und Textgrenze der Zwischenablage auf dem iPhone (NOT SOURCEABLE) | Messung (AC-11, AC-41) | vor dem ersten Sprint mit Spielstand |
 | Speicherweg IndexedDB über `JavaScriptBridge` und Ersatz für andere Ziele | `/architecture-decision` | ADR vor dem Bau |
-| Nachtrag: Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze und Weltdaten nennen Spielstand nicht in ihren Dependencies | jeweiliges GDD | nächste Überarbeitung dieser GDDs |
+| ~~Nachtrag: Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze und Weltdaten nennen Spielstand nicht in ihren Dependencies~~ | jeweiliges GDD | Erledigt 2026-11-24: Fracht, Schiffe und Engpass sind nachgezogen, Weltdaten mit D7 |
 | Inhalt von `messung` | GDD Test-Messung | erledigt (Test-Messung Approved, 2026-11-17) |
