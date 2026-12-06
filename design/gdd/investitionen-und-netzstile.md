@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-12-06 (AC-27 und UI Requirements: `preis_abweichend`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -362,6 +362,7 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | UI-5 | Region erschließen | Region in der Liste des Investieren-Blatts wählen, die Karte zeigt deren Häfen nur an (Entscheidung des Nutzers, Entscheidungs-Oberfläche K2a); Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“ |
 
 - Ein abgelehnter Kauf zeigt den Grund als Satz am Eintrag, nicht als Dialog.
+- Bei `preis_abweichend` zeigt der Bestätigungsstreifen den neuen Preis und die neue Kasse danach mit dem Satz „Der Preis hat sich geändert.“; der Kaufknopf bleibt frei.
 - Verweise aus Brennpunkten („Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“) öffnen UI-2 oder UI-3 vorbelegt.
 - Das Stilmaß als Zahl (`hub_pm`) zeigt nur Test-Messung.
 
@@ -513,15 +514,19 @@ Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltfl�
 | `linie_kaufen` | 12 aktive Linien, neue Folge, `kasse` 0 | `linien_max` |
 | `linie_kaufen` | [1, 2, 3], Stufe 4 | `takt_ungueltig` |
 | `linie_kaufen` | [1, 3] bei erschlossener Region 2, `kasse` 1 999 999 | `kasse_reicht_nicht` |
+| `linie_kaufen` | [1, 3] bei erschlossener Region 2, Kaufpreis 1 999 999 statt 2 000 000, `kasse` 0 | `preis_abweichend` |
 | `kai_kaufen` | (99, 2), `kasse` 0 | `hafen_unbekannt` |
 | `kai_kaufen` | (1, 1) bei 1 Kai, `kasse` 0 | `kein_rueckbau` |
 | `kai_kaufen` | (1, 5) | `kais_ungueltig` |
 | `kai_kaufen` | (1, 2), `kasse` 2 999 999 | `kasse_reicht_nicht` |
+| `kai_kaufen` | (1, 2), Kaufpreis 2 999 999 statt 3 000 000, `kasse` 0 | `preis_abweichend` |
 | `region_erschliessen` | 99, `kasse` 0 | `region_unbekannt` |
 | `region_erschliessen` | 1, `kasse` 0 | `region_erschlossen` |
 | `region_erschliessen` | 2, `kasse` 5 999 999 | `kasse_reicht_nicht` |
 | `linie_aufloesen` | unbekannte Linie | `linie_unbekannt` (Liniennetz) |
 | `kauf_vorpruefen`, kein Kommando | `linie_kaufen` [1, 3]; `schiff_kaufen` Hafen 3; `kai_kaufen` (3, 2); Region 2 nicht erschlossen | `hafen_nicht_erschlossen` |
+
+Wo die Tabelle keinen Kaufpreis nennt, tragen die Nutzdaten den aktuellen Preis. Die beiden Zeilen mit `preis_abweichend` und `kasse` 0 zeigen, dass dieser Grund vor `kasse_reicht_nicht` geprüft wird.
 
 **Integration**
 

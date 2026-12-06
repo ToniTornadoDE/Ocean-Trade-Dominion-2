@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-19, Rest-Blocker danach behoben, vom Nutzer am 2026-11-19 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W15, A4, I1, I6, I8); zuvor 2026-11-19
+> **Last Updated**: 2026-12-06 (Regel 10: Ort der Nachweis-Warnung nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W15, A4, I1, I6, I8); zuvor 2026-11-19
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand); Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -73,7 +73,7 @@ Bei einem Verweis aus einem Brennpunkt („Kai bauen“, „Schiff kaufen“, �
 **Kommandos**
 
 9. **Prüfen vor dem Zeigen.** Jedes Maßnahmen-Feld prüft 17 beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` (Simulationskern Regel 14; wirkungsfrei), bei unveränderter Snapshot-ID nicht erneut (ADR-0007, Abschnitt 2), jeden Kaufeintrag mit `kauf_vorpruefen` (Investitionen und Netzstile). Ein gesperrtes Feld ist gedimmt und trägt den Grund als Satz des besitzenden Systems am Eintrag; es gibt keinen Fehlerdialog.
-10. **Wählen, dann bestätigen.** Ein Tipp wählt ein Feld oder eine Stufe (gefüllt); ein zweiter Tipp auf dieselbe Wahl hebt sie auf. Je Sheet gibt es höchstens eine Wahl. Erst der Primärknopf („Maßnahme bestätigen“, „Schiffszahl setzen“, „Grundsatz setzen“, „Kaufen“; Texte der Fachsysteme) schickt das Kommando. Ohne Wahl ist er gesperrt. Kein Feld schickt beim ersten Tipp. Vor dem Bestätigen eines Eingriffs liest 17 über `LesesichtPort` den Wert `verdraengt_bei_naechstem_eingriff` und zeigt bei „wahr“ eine Warnung mit dem Hinweistext des Nachweises; die Warnung sperrt nichts (Nachweis N18, AC-77). Aussehen: offen, wird dem Nutzer als Mockup vorgelegt.
+10. **Wählen, dann bestätigen.** Ein Tipp wählt ein Feld oder eine Stufe (gefüllt); ein zweiter Tipp auf dieselbe Wahl hebt sie auf. Je Sheet gibt es höchstens eine Wahl. Erst der Primärknopf („Maßnahme bestätigen“, „Schiffszahl setzen“, „Grundsatz setzen“, „Kaufen“; Texte der Fachsysteme) schickt das Kommando. Ohne Wahl ist er gesperrt. Kein Feld schickt beim ersten Tipp. Vor dem Bestätigen eines Eingriffs liest 17 über `LesesichtPort` den Wert `verdraengt_bei_naechstem_eingriff` und zeigt bei „wahr“ eine Warnung mit dem Hinweistext des Nachweises; die Warnung sperrt nichts und kostet keinen Tipp (Nachweis N18, AC-77). Ort (Entscheidung des Nutzers nach Mockup, 2026-12-06): Wird der Eingriff über den Primärknopf eines Sheets bestätigt, steht die Warnung als unterste Lesezeile des Kopfs über `daumen_oben`, sobald eine Wahl besteht. Wird er im Bestätigungsstreifen bestätigt (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`), steht sie als Zeile im Text des Streifens. Beide Male trägt sie das Nachweis-Zeichen (offener Strich mit V-Knick, Knochenweiß) und den Hinweistext; kein Zinnober, kein Messing.
 11. **Nach dem Senden.** 17 sendet das Kommando über `KommandoPort.kommando_senden` (ADR-0001, Entscheidung 2; ADR-0007). Ab dem Senden nimmt 17 keine Eingabe an, bis der Kern das Kommando im Journal bestätigt hat (Simulationskern Regeln 11 und 26). Der Primärknopf bleibt im Druckzustand; bleibt die Antwort länger als `sichern_verzug_ms` (Startwert 100, data file, Game Feel) aus, zeigt er „Wird gesichert“ (`bm_sichern`). Dann gilt:
     - **angenommen:** Das Sheet bleibt offen. Der Eintrag trägt „Maßnahme gesetzt“, die Wahl ist aufgehoben. Sind noch Kandidaten offen, startet die Prognose neu (Prognose Regel 10).
     - **abgelehnt:** Der Grund steht als Satz am Eintrag, die Wahl bleibt.
@@ -243,7 +243,7 @@ The sheet_oben formula is defined as:
 |----------|------|-------|--------|-------------|
 | inhalt_h | float | 0 bis H | calculated | Höhe des Inhalts der Oberfläche |
 | griff_h | float | 12 | constant | Höhe der Griffzone oben |
-| kopf_h | float | 44 bis H | calculated | Titelzeile (44 dp) plus alle Lesezeilen (Kasse, Beleg, Dispo-Band, Text des Bestätigungsstreifens) |
+| kopf_h | float | 44 bis H | calculated | Titelzeile (44 dp) plus alle Lesezeilen (Kasse, Beleg, Dispo-Band, Nachweis-Warnung nach Regel 10, Text des Bestätigungsstreifens) |
 | unten_h | float | 16 bis `daumen_h` | calculated | Höhe des unteren Teils; Listeneinträge zählen höchstens bis `daumen_h` (Review-Blocker, 2026-11-19) |
 | felder_h | float | 0 bis N · `zeile_h` | calculated | Höhe der Felder |
 | liste_h | float | 0 bis H | calculated | Höhe aller Listeneinträge, je `zeile_h` |

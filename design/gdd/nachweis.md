@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-12-06 (Ort des Hinweises vor dem Bestätigen nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -505,7 +505,7 @@ Die Richtung im Warum folgt dem Vorzeichen des Erklärwerts, nicht dem des Ergeb
 | Linie aufgelöst | Zusatz „aufgelöst“ |
 | Kauf | „Einmalig gezahlt: {Geld}“ unter dem Betrag |
 | Rechnet noch | „Nachweis wird gerechnet“ |
-| Hinweis vor dem Bestätigen | „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Die Entscheidungs-Oberfläche zeigt ihn im Bestätigungsstreifen, wenn die Lesesicht des Kerns `verdraengt_bei_naechstem_eingriff` meldet (ADR-0001, ADR-0006). Der Hinweis sperrt nichts. |
+| Hinweis vor dem Bestätigen | „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Die Entscheidungs-Oberfläche zeigt ihn dort, wo der Eingriff bestätigt wird (Entscheidungs-Oberfläche Regel 10): im Sheet mit Primärknopf als unterste Lesezeile des Kopfs, im Bestätigungsstreifen als Zeile seines Texts. Sie zeigt ihn, wenn die Lesesicht des Kerns `verdraengt_bei_naechstem_eingriff` meldet (ADR-0001, ADR-0006). Der Hinweis sperrt nichts. |
 
 **„Nicht ermittelt“ (Regel 12).** Der Satz lautet „{Was}: {Grund}“.
 
