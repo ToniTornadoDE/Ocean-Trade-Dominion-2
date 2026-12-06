@@ -1,0 +1,52 @@
+name: Automated Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# ADR-0008, section 1: every exit code except 0 fails the job, 101 (orphan
+# nodes) included. That is why this workflow runs tools/ci/run-tests.sh with a
+# pinned Godot instead of gdUnit4-action: the same script runs locally, and it
+# passes gdUnit4's exit code through unchanged.
+jobs:
+  test:
+    name: Run GdUnit4 Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    env:
+      GODOT_VERSION: 4.7.2
+      GODOT_ZIP: Godot_v4.7.2-stable_linux.x86_64.zip
+      # From the official SHA512-SUMS.txt of the 4.7.2-stable release.
+      GODOT_SHA512: 9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Install Godot
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/$GODOT_ZIP" \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${GODOT_ZIP}"
+          echo "$GODOT_SHA512  $RUNNER_TEMP/$GODOT_ZIP" | sha512sum -c -
+          unzip -q "$RUNNER_TEMP/$GODOT_ZIP" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      # Imports first (a fresh clone has no .godot/ class cache), then runs
+      # every suite under res://tests with gdUnit4 from addons/gdUnit4.
+      - name: Run GdUnit4 Tests
+        run: tools/ci/run-tests.sh "$GODOT"
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: reports/
+          if-no-files-found: ignore
