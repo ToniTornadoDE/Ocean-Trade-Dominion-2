@@ -114,8 +114,9 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Endet ein abgelehntes Ereignis ohne `ereignis_ende` im Strom, liest das Logbuch „Beendet“ aus der Lesesicht von Ereignisse (klein) (Ereignisse Z.210, ZR Z.368).
 - Die Zeilen des Logbuchs kommen aus den Zusammenfassungen des Kerns, nicht aus dem Strom und unabhängig vom Puffer (Kern Regel 24, ZR Regel 18). Deshalb ergeben Zuschauen und Überspringen ein byte-gleiches `logbuch` (ZR AC-13, TR-zeitraffer-008).
 - **Die 6 Werte je Eintrag.** Fest steht: Ein Eintrag besteht aus 6 Ganzzahlen in einem gepackten Array, `bytes_je_ereignis` 48 (Kern Z.378). Die Bedeutung der sechs Werte legt keine GDD fest. Die Abnehmer brauchen laut GDDs mindestens die Spielsekunde, die Ereignisart und eine Kennung (Ereignisse AC-17: Folge „(Sekunde, Art, Kennung)“) sowie für `ankunft` den Besitzer, weil nur eigene Schiffe einen Punkt erhalten (ZR Regel 6). Der Ordnungsschlüssel der Warteschlange ist (Zeit, Phase, Quelle, Nummer) (Kern Regel 5). Die Belegung ist eine **offene Frage** (siehe unten); diese ADR legt sie nicht fest.
+- **Belegung der 6 Werte (Vorschlag, Proposed).** Aus den Bedarfen der Abnehmer und dem Ordnungsschlüssel folgt diese Belegung: Wert 0 die Spielsekunde t; Wert 1 die Art (Ereignis-ID nach ADR-0005, bei einem Kommando dessen Kommando-ID); Wert 2 die `quelle` des betroffenen Stammobjekts (Schiff, Linie, Ereignis oder Konto); Wert 3 der `besitzer`; Werte 4 und 5 artabhängige Nutzwerte (bei `ankunft` der Hafen, sonst 0, solange keine GDD mehr verlangt). Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Fest wird die Belegung in der Story des Zeitraffers.
 - **Offene Fragen zum Inhalt:**
-  1. Belegung der 6 Werte je Eintrag (Kern Z.378 nennt nur die Zahl).
+  1. Belegung der 6 Werte je Eintrag: Vorschlag oben; fest in der Story des Zeitraffers.
   2. Kommandos im Strom: KI-Reederei Z.364 und ZR Z.97 verlangen die KI-Kommandos `linie_kaufen` und `region_erschliessen` im Strom. Kern Regel 24 spricht nur von Ereignissen. Ob auch Spielerkommandos und andere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen, legt keine GDD fest.
   3. Wofür der Zeitraffer die KI-Kommandos aus dem Strom liest: Der Streifen zeigt keine KI-Zeichen (ZR Regel 6), und die KI-Zeilen des Logbuchs kommen aus den Zusammenfassungen (ZR Regel 18). Die GDDs nennen keinen Abnehmer-Zweck.
 
@@ -329,4 +330,4 @@ Es gibt keinen Bestandscode.
 - `test-messung.md` L61: Log über `log_lesen` (Log-Lesesicht).
 - `karte-und-netzdarstellung.md` Regel 11 und AC-34: Platzwahl darf über mehrere Bilder laufen; 16 ms gelten als Summe.
 - `karte-und-netzdarstellung.md` Tuning: neuer Wert `platzwahl_bild_us` (Platzhalter 4 000).
-- `zeitraffer-rueckkehr-logbuch.md` Regel 3 (Z.37) und Interactions (Z.92): `EreignisstromPort.abonnieren()` wird zu `abonnieren(zeitraffer_us)` (W-E, Architektur-Review 2026-12-06); Z.269 nennt `zeitraffer_us` schon als Abhängigkeit.
+- `zeitraffer-rueckkehr-logbuch.md` Regel 3 (Z.37) und Interactions (Z.92): `EreignisstromPort.abonnieren()` wird zu `abonnieren(zeitraffer_us)` (W-E, Architektur-Review 2026-12-06); Z.269 nennt `zeitraffer_us` schon als Abhängigkeit. Erledigt am 2026-12-06 (vom Nutzer freigegeben).

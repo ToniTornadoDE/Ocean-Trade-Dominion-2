@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
+> **Last Updated**: 2026-12-06 (L10: Gründung ohne Speicher, Welt im Arbeitsspeicher, Entscheidung des Nutzers); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -43,7 +43,7 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 | L7 | gescheitert: Spieldaten beschädigt | beide | Meldebildschirm mit Grund; Export, „Neu laden“; kein „Neue Welt“, weil die Spieldaten fehlen, nicht der Stand | Meldung |
 | L8 | Uhr unplausibel | beide | Uhr-Rückfrage: Datum der Geräteuhr mit „Ja, stimmt“ und „Nein“; die Antwort geht an Spielstand | Meldung |
 | L9 | Ungültige Geräteuhr | beide | Uhr-Rückfrage nur mit dem Hinweis, ohne „Ja“ (Simulationskern, UI Requirements) | Meldung |
-| L10 | Speichern nicht möglich (IndexedDB fehlt) | beide | Dialog „Speichern nicht möglich“, danach Ladebildschirm mit Hinweisband; kein Gründungsblatt (Edge Cases) | Ohne Speicher |
+| L10 | Speichern nicht möglich (IndexedDB fehlt) | beide | Dialog „Speichern nicht möglich“, danach das Gründungsblatt wie bei „leer“; die gegründete Welt lebt nur im Arbeitsspeicher (Edge Cases) | Gründung, danach Ohne Speicher |
 
    Derselbe Dialog nach einem Schreibfehler der neuen Welt ist kein Ladeergebnis; ihn regelt Regel 4.
 
@@ -99,12 +99,12 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 
 | Zustand | Was zu sehen ist | Übergang |
 | ---- | ---- | ---- |
-| Laden | Ladebildschirm (Regel 1) | → Verteilung nach dem Ergebnis von Spielstand (Regel 2): L1 → Bereit; L2 → Gründung; L3 → Anleitung; L4 bis L9 → Meldung; L10 → Ohne Speicher |
+| Laden | Ladebildschirm (Regel 1) | → Verteilung nach dem Ergebnis von Spielstand (Regel 2): L1 → Bereit; L2 → Gründung; L3 → Anleitung; L4 bis L9 → Meldung; L10 → Gründung nach dem Dialog „Speichern nicht möglich“ |
 | Anleitung | Installationsanleitung, nur Tab und leer | → Gründung mit „Im Browser probieren“ |
 | Gründung | Gründungsblatt von 18 | → Wartet auf Live nach „Reederei gründen“ und Bestätigung; → vorheriger Zustand bei Abbrechen (nur wenn es eine Welt oder eine Meldung gab) |
 | Meldung | Meldebildschirm oder Uhr-Rückfrage (Regel 2) | → Laden nach Neuladen oder Antwort; → Gründung über „Neue Welt“ |
 | Wartet auf Live | Blatt gleitet ab, Karte | → Teil 1, wenn `teil1_fertig` false; sonst → Bereit. Schreibfehler → Ohne Speicher |
-| Ohne Speicher | Ladebildschirm mit Hinweisband „Speichern nicht möglich“ (heißt so, weil Spielstand einen eigenen Zustand „Gesperrt“ hat) | → Laden nur durch Neuladen |
+| Ohne Speicher | Nach L10: Karte mit Hinweisband „Speichern nicht möglich“; der Kern läuft weiter, jedes Spielerkommando wird mit `nicht_gesichert` abgelehnt (Spielstand, Edge Case „IndexedDB nicht verfügbar“, AC-34). Nach einem Schreibfehler der neuen Welt (Regel 4): Ladebildschirm mit Hinweisband, ohne Welt. Der Zustand heißt so, weil Spielstand einen eigenen Zustand „Gesperrt“ hat | → Laden nur durch Neuladen |
 | Teil 1 | Schritt 1 bis 5 (6 im Tab) | → Bereit nach „Los geht’s“ oder „Überspringen“; danach sofort Prüfung von Regel 9 |
 | Bereit | Karte gehört 16 und 17; Einstieg prüft die Bedingungen von Teil 1 und Teil 2 | → Teil 1 beim Eintritt in Ruhe, wenn `teil1_fertig` false (Edge Cases), oder über „Einstieg wiederholen“; → Teil 2 zu den vier Prüfzeitpunkten aus Regel 9; → Gründung über „Neue Welt“ im Menü Spielstand (Identität Regel 2) |
 | Teil 2 | T2-1, T2-2 | → Bereit nach „Verstanden“ oder „Überspringen“ |
@@ -135,7 +135,7 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 
 - **If die App zum ersten Mal startet und der Spieler seinen Stand aus dem Tab mitbringen will** (Speicher leer, Tab und App getrennt): Das Gründungsblatt trägt bei leerem Speicher, in App und Tab, unter „Reederei gründen“ den Link „Spielstand importieren“. Er öffnet den Import-Dialog von Spielstand (Regel 16); gelingt der Import, lädt das Spiel neu, und die Verteilung zeigt die Karte (Entscheidung des Nutzers, 2026-11-19; Nachzug Reederei-Identität Regel 2). Bricht der Spieler den Import ab, steht wieder das Blatt.
 - **If Safari den Speicher des Tabs gelöscht hat**: Spielstand meldet „leer“ (Spielstand, Edge Cases), und Einstieg zeigt wieder die Installationsanleitung. Einen Hinweis auf den Verlust gibt es nicht, weil sich die Löschung nicht von einem ersten Start unterscheiden lässt.
-- **If IndexedDB fehlt** (privates Fenster, blockierter Speicher): Spielstand meldet „Speichern nicht möglich“ (Regel 2, L10); Einstieg zeigt den Dialog und danach den Ladebildschirm mit Band, wie nach einem Schreibfehler (Regel 4). Ein Gründungsblatt öffnet nicht, weil keine Welt angelegt werden kann.
+- **If IndexedDB fehlt** (privates Fenster, blockierter Speicher): Spielstand meldet „Speichern nicht möglich“ (Regel 2, L10). Einstieg zeigt den Dialog und danach das Gründungsblatt wie bei „leer“ (Entscheidung des Nutzers, 2026-12-06). Nach „Reederei gründen“ lebt die Welt nur im Arbeitsspeicher: Spielstand schreibt keine Plätze, der Kern läuft weiter und lehnt jedes Spielerkommando mit `nicht_gesichert` ab, und das Hinweisband bleibt bis zum Neuladen stehen (Zustand „Ohne Speicher“ mit Karte; Spielstand AC-34). Regel 4 („Scheitert das Schreiben“) gilt hier nicht, weil kein Schreiben versucht wird.
 - **If ein gültiger Stand mit `teil1_fertig` false lädt** (Teil 1 abgebrochen, bevor ein Platz geschrieben war, oder Stand ohne Abschnitt `einstieg`): Teil 1 beginnt beim ersten Eintritt in Ruhe, nach Lauf, Folge und dem Schließen eines Nachweises (Regel 9, „Schließen abwarten“). Ohne diese Regel bliebe Teil 2 für immer gesperrt (Regel 2).
 
 **Unterbrechungen**
@@ -249,7 +249,7 @@ Gefühl: ein Lotse, der zeigt und wartet. Nichts drängt, nichts läuft von alle
 
 | Bildschirm | Wann | Inhalt | Aktionen |
 | ---- | ---- | ---- | ---- |
-| Ladebildschirm | Laden; Ohne Speicher | Schriftzug, ggf. Hinweisband | keine |
+| Ladebildschirm | Laden; Ohne Speicher nach einem Schreibfehler (Regel 4) | Schriftzug, ggf. Hinweisband | keine |
 | Installationsanleitung | Tab und leer (Regel 3); Menü Spielstand „In die App umziehen“ | Titel, Satz zur Sicherheit, drei Schritte, Hinweis auf begrenzte Haltbarkeit im Browser | „Im Browser probieren“ (nur beim Start); im Menü stattdessen „Exportieren“ und „Schließen“ |
 | Meldebildschirm | gescheitert (Regel 2) | Titel, Grund aus Spielstand | Export oder Rohexport, „Neu laden“, „Neue Welt“ nur bei L4 bis L6 (Regel 2) |
 | Uhr-Rückfrage | Kern meldet Uhr unplausibel | Datum der Geräteuhr, Frage | „Ja, stimmt“, „Nein“; bei ungültiger Uhr keine |
@@ -291,7 +291,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 **Start und Verteilung**
 
 - **AC-1** (UI, Regel 1) **GIVEN** `FAKE_SPIELSTAND` meldet sein Ergebnis erst nach 2 s, **WHEN** das Spiel startet, **THEN** steht der Ladebildschirm mit „Linienwerk“ ohne Bedienelement, und Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
-- **AC-2** (Logic, Regel 2) **GIVEN** `FAKE_SPIELSTAND`, **WHEN** er nacheinander die Ergebnisse L1 bis L10 aus Regel 2 meldet, jedes mit „beide“ einmal im Tab und einmal in der App, **THEN** zeigt Einstieg je Fall genau den Bildschirm und Zustand der Zeile. „Neue Welt“ steht genau bei L4, L5 und L6; L6 bietet Rohexport statt Export; L9 hat kein „Ja“; L10 öffnet kein Gründungsblatt.
+- **AC-2** (Logic, Regel 2) **GIVEN** `FAKE_SPIELSTAND`, **WHEN** er nacheinander die Ergebnisse L1 bis L10 aus Regel 2 meldet, jedes mit „beide“ einmal im Tab und einmal in der App, **THEN** zeigt Einstieg je Fall genau den Bildschirm und Zustand der Zeile. „Neue Welt“ steht genau bei L4, L5 und L6; L6 bietet Rohexport statt Export; L9 hat kein „Ja“; L10 zeigt den Dialog „Speichern nicht möglich“ und danach das Gründungsblatt.
 - **AC-3** (UI, Regel 3) **GIVEN** Chromium ohne Emulation von `display-mode: standalone` und ein leerer Speicher, **WHEN** das Spiel startet, **THEN** steht die Installationsanleitung mit drei Schritten und genau einem Knopf „Im Browser probieren“; ein Tipp darauf öffnet das Gründungsblatt. Mit einem User-Agent ohne iOS steht der allgemeine Text; dieser Teil gilt erst nach der ADR zu OQ-1. Auf dem iPhone im Safari-Tab wird dasselbe von Hand geprüft.
 - **AC-4** (Integration, Regel 4) **GIVEN** `FAKE_SPIELSTAND` bestätigt die beiden Plätze einer neuen Welt mit 1 s Verzug und `teil1_fertig` ist false, **WHEN** der Spieler gründet, **THEN** erscheint vor der zweiten Bestätigung kein Schritt und danach Schritt 1. Mit `teil1_fertig` true ist 17 danach in Ruhe. Scheitert das Schreiben, steht der Ladebildschirm mit „Speichern nicht möglich“, und kein Bedienelement öffnet das Blatt.
 

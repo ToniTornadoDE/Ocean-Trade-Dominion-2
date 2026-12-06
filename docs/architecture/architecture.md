@@ -281,4 +281,12 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 | Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | ADR-0006 legt Verhalten fest | vor ADR-0006 Accepted |
 | Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Story des Regeldaten-Laders bzw. der Wirtschaft | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
 | Phase des KI-Zugs | Vorschlag in ADR-0005: `ki_zug` Phase 60, ID 30; die KI-Kommandos wirken in Phase 255 (so meint es Liniennetz). Wird mit ADR-0005 Accepted fest | vor ADR-0005 Accepted |
+| Inhalt des Ereignisstroms: ob Spielerkommandos und weitere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen und wofür der Zeitraffer die KI-Kommandos liest (ADR-0007 §3) | Story des Zeitraffers, zusammen mit der Belegung der 6 Werte (Vorschlag in ADR-0007 §3) | vor ADR-0007 Accepted |
+| Schnittstelle, über die Einstieg, Zeitraffer und Test-Messung ihre Abschnitte `einstieg`, `logbuch` und `messung` an den Spielstand geben (ADR-0005 §7, ADR-0002) | Story des Spielstands | vor ADR-0002 Accepted |
+| Leseweg für `schliessen_halten_ms` und `schliessen_max_ms` (Klasse B des Nachweises) zum Einstieg (TR-einstieg-009) | Story des Einstiegs, mit ADR-0004 | vor `/create-epics` der Presentation-Schicht |
+| Quelle von `hausfarbe_hex` für `identitaet_lesen()`: ADR-0004 gibt den Leser `Darstellung` nicht an den Kern (TR-identitaet-002, -003) | Story der Reederei-Identität, mit ADR-0004 | vor ADR-0004 Accepted |
+| Steuerweg der Prognose aus der Oberfläche: Port für Öffnen, Schließen, Wahl und „Katalog neu lesen“ (TR-oberflaeche-005, ADR-0006 §2) | Story der Entscheidungs-Oberfläche, mit ADR-0006 | vor ADR-0006 Accepted |
+| Messpunkt der 100-ms-Sonde im Web: Zeitpunkt des Touch-Ereignisses und Erkennen des ersten Bilds mit Antwort (ADR-0007 §5, ADR-0008 §7) | Story der Test-Messung; Messung am iPhone | Prüfpunkt A |
+| Erzwungenes Zeichnen im Test für Schiffe AC-62 (simuliertes Ziehen oder Test-Seam; ADR-0007 §5) | Story der Karte bzw. der Schiffe | vor ADR-0007 Accepted |
+| Beanspruchen der Generation scheitert bei geöffneter Datenbank aus anderem Grund: Ladeergebnis und Bildschirm (ADR-0002 §9) | Story des Spielstands | vor ADR-0002 Accepted |
 | Speicher und Ladezeit (keine GDD gibt sie vor) | `project.yaml` (512 MB, 3000/1000 ms) gilt; Messung | Prüfpunkt C |

@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10, I1, I8, W2, I11); zuvor 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
+> **Last Updated**: 2026-12-06 (Regel 3 und Interactions: `abonnieren(zeitraffer_us)`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10, I1, I8, W2, I11); zuvor 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
 > **Last Verified**: 2026-11-18
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Implements Pillar**: Säule 1 (Das Netz lebt); Säule 3 (Jeder Eingriff zeigt sich); Säule 4 (Kurzer Besuch, volle Wirkung)
@@ -34,7 +34,7 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
 
 **Lauf**
 
-3. Das System meldet sich mit `EreignisstromPort.abonnieren()` als Abnehmer an und ruft die Karte in die Darstellung Lauf. Der Lauf dauert `lauf_ms` Wanduhrzeit (Formulas, höchstens 5 000 ms). Die gezeigte Zeit `t_lauf` wächst gleichmäßig vom geladenen Stand bis zur Zielzeit; das System gibt sie je Bild an die Karte und meldet sie mit `t_lauf_melden(t_lauf)` an den Kern (Regel 4).
+3. Das System meldet sich mit `EreignisstromPort.abonnieren(zeitraffer_us)` als Abnehmer an (Formulas F6; der Kern bemisst daraus `ereignis_puffer`, Simulationskern Formel `ereignis_puffer`, ADR-0007 §3) und ruft die Karte in die Darstellung Lauf. Der Lauf dauert `lauf_ms` Wanduhrzeit (Formulas, höchstens 5 000 ms). Die gezeigte Zeit `t_lauf` wächst gleichmäßig vom geladenen Stand bis zur Zielzeit; das System gibt sie je Bild an die Karte und meldet sie mit `t_lauf_melden(t_lauf)` an den Kern (Regel 4).
 4. **Rechengrenze** (Entscheidung des Nutzers; im Kern Simulationskern Regel 24): Solange ein Abnehmer angemeldet ist, rechnet der Kern höchstens bis zum zuletzt gemeldeten `t_lauf` plus eine Scheibe. `t_lauf` ist ein Wert, den ein beliebiger Abnehmer meldet; der Kern hängt nicht von diesem System ab (ADR-0007, Abschnitt 3). So zeigt der Snapshot, den die Karte liest, den Stand zur gezeigten Stunde. Prüfsumme und Logbuch-Zusammenfassungen ändern sich dadurch nicht, weil Scheiben nur zwischen Ereignissen enden (Simulationskern Regel 21, AC-31).
 5. **Läufer hält.** Liegt die letzte fertige Scheibe vor `t_lauf`, bleibt der Läufer dort stehen und die Lauf-Uhr ruht. Der Streifen unter dem Läufer ist getönt; nach `warte_hinweis_ms` erscheint „Netz holt auf …“. Sobald gerechnet ist, läuft der Läufer im Lauftempo weiter. Beim Referenzbudget tritt das erst ab rund 2,6 Tagen Abwesenheit auf (Formulas, F5).
 6. **Streifen.** Oben steht die Gesamtzeit, darunter die Zeitstriche (Formulas), Ankunftspunkte je Ankunft eines eigenen Schiffs, Ereignis-Klammern je während der Abwesenheit aktivem Ereignis (höchstens zwei Spuren, Ereignisse (klein)) und je Stichtag eine Stichtags-Marke (Strich 10 × 4 dp am linken Rand). Der Läufer trägt Wochentag und Uhrzeit von `t_lauf`. Jedes Zeichen erscheint, wenn der Läufer es erreicht; das System entnimmt es dabei dem Puffer, im Pull-Verfahren mit `entnehmen(max_n)` je Bild und nicht über ein Signal je Ereignis (ADR-0007, Abschnitt 3). Außer Gesamtzeit und Läufer-Uhr steht im Streifen kein Text; Sätze wie „06:00 Abrechnung + 94 400“ stehen in der Rückkehr-Ansicht (beantwortet die Fragen von Wirtschaft und Abrechnung und Ereignisse (klein) Open Question 8).
@@ -89,7 +89,7 @@ Ein neues „Öffnen“ bei offenem Logbuch schließt das Logbuch und startet de
 
 | System | Richtung | Was fließt | Besitzer der Schnittstelle |
 | ---- | ---- | ---- | ---- |
-| Simulationskern | liest und meldet | über `EreignisstromPort`: `abonnieren`, `t_lauf_melden(t_lauf)` als Rechengrenze (Simulationskern Regel 24), `entnehmen(max_n)`, `abmelden`; über `LesesichtPort`: Öffnen, Zielzeit, Nachholfortschritt und Live aus `kern_status()`, dazu die Zusammenfassungen | Simulationskern |
+| Simulationskern | liest und meldet | über `EreignisstromPort`: `abonnieren(zeitraffer_us)`, `t_lauf_melden(t_lauf)` als Rechengrenze (Simulationskern Regel 24), `entnehmen(max_n)`, `abmelden`; über `LesesichtPort`: Öffnen, Zielzeit, Nachholfortschritt und Live aus `kern_status()`, dazu die Zusammenfassungen | Simulationskern |
 | Karte und Netzdarstellung | ruft und erhält | Lauf, `t_lauf`, Ende, Halbblatt-Oberkante; die Karte meldet „Tipp im Lauf“ und das Ende der Einsetz-Folge | Karte und Netzdarstellung |
 | Nachweis | liest | Fenster, Zustände, Ergebniskarten | Nachweis |
 | Wirtschaft und Abrechnung | liest | Stichtage im Ereignisstrom, Saldo je Periode, `kasse` von Besitzer 1 an der Besuchsgrenze (Regel 18a) | Wirtschaft und Abrechnung |
