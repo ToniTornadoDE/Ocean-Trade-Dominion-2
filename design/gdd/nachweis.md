@@ -742,7 +742,7 @@ Aufgenommen mit dem Plugin `playwright@claude-plugins-official`. Alle UI-ACs fol
 **Abstimmung mit GDDs in Arbeit**
 
 7. ~~**Prognose:** `basis_m` mit `max(1, …)` und eigener Seed.~~ Erledigt: Die Prognose rechnet `basis_m` mit `max(1, …)` und nutzt einen eigenen Prognose-Seed (Prognose Regel 4). Zufällige Abweichungen zwischen Prognose und Nachweis wertet die Test-Messung.
-8. ~~**Investitionen und Netzstile:** Der Preis muss im Kommando oder in der Kaufzeile lesbar sein, damit die Karte „Einmalig gezahlt“ zeigen kann.~~ Entschieden in ADR-0006: Der Nachweis übernimmt den gezahlten Betrag bei der Annahme aus dem Kommando (Regel 6). Offen bleibt der Nachzug in Investitionen und Netzstile: Das angenommene Kommando muss den gebuchten Preis tragen.
+8. ~~**Investitionen und Netzstile:** Der Preis muss im Kommando oder in der Kaufzeile lesbar sein, damit die Karte „Einmalig gezahlt“ zeigen kann.~~ Entschieden in ADR-0006: Der Nachweis übernimmt den gezahlten Betrag bei der Annahme aus dem Kommando (Regel 6). Der Nachzug in Investitionen und Netzstile ist erledigt (cfb3d9f): `linie_kaufen` und `kai_kaufen` tragen den Kaufpreis in den Nutzdaten, abweichend gilt `preis_abweichend` (Investitionen und Netzstile, Kommandotabelle, AC-27).
 
 **Abgelehnt, weil sie freigegebene GDDs ändern würden** (bei Bedarf neu aufnehmen)
 

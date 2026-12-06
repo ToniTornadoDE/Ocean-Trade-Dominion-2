@@ -37,33 +37,1934 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 1
-last_updated: ""
+version: 2
+last_updated: "2026-12-06"
 
-requirements: []
+requirements:
+- id: TR-weltdaten-001
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Weltdaten zerfallen in Regeldaten (Klasse A des Kerns, Teil von Version und Abdruck) und Darstellungsdaten (nicht in Prüfsumme, nicht in Regeldaten-Version). Zwei getrennte Datenpfade."
+  created: 2026-12-06
+  revised: ""
+  status: active
 
-# --- EXAMPLE ENTRIES (remove when first real entries are added) ---
-#
-# - id: TR-combat-001
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Player takes damage from enemies based on attack power minus defence"
-#   created: 2026-03-10
-#   revised: ""
-#   status: active
-#
-# - id: TR-combat-002
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Combo window timing is 0.4 seconds between hits"
-#   created: 2026-03-10
-#   revised: "2026-04-01"
-#   status: active
-#
-# - id: TR-combat-003
-#   system: combat
-#   gdd: design/gdd/combat-system.md
-#   requirement: "Old damage formula using raw stats"
-#   created: 2026-03-10
-#   revised: ""
-#   status: "superseded-by: TR-combat-001"
+- id: TR-weltdaten-002
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Weltdaten sind zur Laufzeit unveränderlich; Leser liefert Kopien/Readonly-Werte, Änderung einer Rückgabe ändert den Katalog nicht. Architektur-Scan: Fachsysteme schreiben nie hinein."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-003
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Stabile ganzzahlige Kennungen ab 1 für Region, Hafen, Schiffsklasse; nie wiederverwendet; Bauwerkzeug führt Liste aller je vergebenen Kennungen. Abfrage `hat_kennung(art, id)` für alle Fachsysteme."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-004
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Geordnete Durchläufe: Listen aufsteigend nach Kennung, Distanzen nach (`hafen_a`,`hafen_b`); Lader sortiert, Dateireihenfolge bedeutungslos; ungeordnete Container im Kern verboten."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-005
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Alle Regeldaten-Zahlen sind Ganzzahlen mit fester Einheit/`skala`; 65.0 gilt als 65, 65.5 ungültig, nie runden oder klemmen. Entschieden in ADR-0004: Jeder Zahlenwert steht als JSON-String und wird von einem eigenen Ganzzahl-Parser ohne Fließkomma gelesen; `65.5` ergibt `nicht_ganzzahlig`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-006
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Lade-Prüfung in fester Reihenfolge mit Fehlerarten `abdruck` … `distanz_tabelle`; ein Verstoß → kein Regeldaten-Objekt, Spiel startet nicht, beide Spielstandplätze bytegleich, Export bleibt erreichbar."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-007
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Jeder Abschnitt der Regeldaten trägt einen eigenen Abdruck: SHA-256 über die kanonische Kodierung des Abschnitts nach Normalisierung (Zahlen-Strings zu Ganzzahlen, Listen sortiert), als 64 Hex-Zeichen in Kleinbuchstaben. Der Build speichert je `regeldaten_version` die Abdrücke aller Abschnitte und bricht bei Inhaltsänderung ohne Versionssprung ab; der Lader rechnet und prüft sie mit demselben Code. Der Abdruck des Abschnitts `welt` deckt die Weltdaten, die Phasen des Kerns deckt der Abschnitt `kern`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-008
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Bauwerkzeug (offline) prüft Toleranzband, Dreiecksregel, Land-Kollision, Knick, Hafenabstand, Referenzraum 390 × 844 dp; diese Prüfungen laufen nie auf dem Gerät. Entschieden in ADR-0004: Das Bauwerkzeug ist headless GDScript unter `tools/weltdaten/`, der Testpfad ist `tests/unit/weltdaten_bau/`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-009
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Fehlerhafte Darstellungsdaten blockieren die Simulation nicht: Leser liefert leere Bogenliste (= Gerade), Paar in `darstellungsfehler`, Protokolleintrag; Prüfsumme unverändert. Fehlender Text → „Hafen 3“, nie roher Schlüssel."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-010
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Namen nur als `name_key` (`[a-z][a-z0-9_.]*`); Texte gehören nicht zu Regeldaten/Abdruck; neue Sprachfassung braucht keine neue Version."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-011
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Laufzeit der Regeldaten-Prüfung zählt zur Startzeit; ADR-0004 Abschnitt 8 setzt das Budget vorläufig auf ≤ 100 ms. MVP-Umfang 6/12/66/2, Wachstum auf 25 Häfen/300 Distanzen vorgesehen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-weltdaten-012
+  system: weltdaten
+  gdd: design/gdd/weltdaten.md
+  requirement: "Entfernte Kennung im Zustand eines Fachsystems → dieses System meldet „Migration gescheitert“ (kein Teil-Laden); entfernte Kennung in geloggtem Kommando → Kommando verworfen, Eingriff „nicht ermittelt (Regeländerung)“, E unverändert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-001
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Linie ist Stammobjekt mit fester Feldliste (`quelle`, `besitzer`, `haefen`, `takt_stufe`, `takt_seit`, `status`, `letzte_abfahrt`/`letzte_gefahren`/`abstaende` je Richtung, `zaehler_abfahrt`). Die Linie speichert keine Eingriffs-ID und keine Tag-Liste; die IDs von `linie_kaufen`, `takt_setzen` und `linie_aufloesen` stehen nur in Kommando, Log und Nachweis-Eintrag. Hafenfolge unveränderlich."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-002
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1; gesamter Zustand unter dem Schlüssel (Fork kopiert alles). Gespeichert wird der Stufen-Index, nicht die Sekunden."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-003
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Synchrone Aufruf-API für Schiffe und Reisen: `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie,richtung,n)`, `abfahrt_storniert(linie,richtung,n)`; Rückgabe ist nur die Zeit mit der Kennung der Abfahrt bzw. die Zeiten, ohne Tag-Liste; im selben Ereignis/Kommando. Fehlaufrufe: Zustand bleibt, Fehlerzähler +1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-004
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Kommandos `takt_setzen`, `linie_aufloesen` (eigene), `linie_anlegen` nur als Teilprüfung/-wirkung von `linie_kaufen`; feste Ablehnungsgründe in Tabellenreihenfolge; Prüfung wirkungsfrei, auch über `kommando_pruefen`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-005
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "KI-Kommandos werden nach Prüfung angenommen, wirken am Ende der Sekunde (Phase 255); KI gibt höchstens ein Kaufkommando je Besitzer und Sekunde, damit `linien_max`/`linie_doppelt` nicht gegen denselben Zustand prüfen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-006
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Keine eigenen Ereignisarten, keine Zufallsziehungen, alle Zeiten Sekunden `skala` 1, `KEINE` = −1. Meldungen `takt_geaendert`, `linie_angelegt`, `linie_aufgeloest` sind direkte Aufrufe, keine Ereignisart."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-007
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Abfahrt ist Bewegungsobjekt mit Kennung aus `quelle` der Linie + Zähler `abfahrt` (2^32 je Linie); keine Liste offener Abfahrten im Zustand."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-008
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Lesesicht je Linie (`takt_h`, `abfahrten_je_tag`, `ist_abstand_h`, `lage`, `lage_grund`, `frei_ab`, `schiffe_bedarf`, `schiffe_bedarf_je_stufe`) und `bedarf_vorschau(haefen)` ohne Zustandsänderung; `lage` wird gelesen, nicht gespeichert; Eingabe `schiffe_zugeteilt` kommt aus Schiffe."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-009
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "64-Bit-Ganzzahlarithmetik ohne Division in `lage` (größtes Produkt ≈ 5,2·10^13)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-010
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Regeldaten Klasse A: `takt_stufen_s` (jede Stufe teilt 86400), `haefen_je_linie_max` 4, `linien_max` 12, `abstaende_fenster`, `lage_schwelle_pm`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-011
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPhone 18 Pro. Kein Budget je `abfahrt_reservieren`; Kern nennt nur Mittel 38 µs je Ereignis über alle Systeme. Aufruf berührt konstant viele Felder."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-liniennetz-012
+  system: liniennetz
+  gdd: design/gdd/liniennetz-und-takt.md
+  requirement: "Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-001
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Ladung ist Bewegungsobjekt (Kennung = `quelle` Ursprungshafen + Zähler; Felder `herkunft`, `ziel`, `menge`, `besitzer`, `hafen`, `warten_seit`, `lade_hafen`, ohne Tag-Liste); Häfen sind Stammobjekte der Welt (Besitzer 0). Beim Teilen bekommt der fahrende Teil nur eine neue Kennung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-002
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Ereignisse `fracht_entsteht` (Phase 10, genau eins je Hafen mit `aufkommen` > 0) und `nachfrage_wandel` (Phase 5, 00:00 Weltzeit, je Spieltag einzeln nachgeholt)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-003
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Zufall nur über `zufall_wert(welt_seed, quelle_hafen, art, index)` mit Index 3n/3n+1/3n+2; Index steigt auch ohne Ladung; Start über Art `fracht_start` Index 0. Stub muss reihenfolgeunabhängig sein."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-004
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Ganzzahl-Determinismus: `rund_div` überall, `ab_div` nur an drei benannten Stellen, `zufall_bereich(w,n) = (w·n) >> 32`, kein Fließkomma, alle Listen nach Kennung/Schlüssel geordnet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-005
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Zustand `fracht` Version 1: Gewichte, Faktoren, wartende und fahrende Ladungen, Zähler und Index je Hafen, Menge bedienter Linien, TEU-Zähler (gesamt je Besitzer, heute je Besitzer und Zielhafen)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-006
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Wegplan je Besitzer ist abgeleiteter Cache außerhalb des Zustands; wird nach Laden vor dem ersten Ereignis neu gerechnet und sonst nur, wenn sich die Menge aktiver und bedienter Linien ändert (genau einmal je Kommando). Im Ladeablauf ist das Schritt 8, nach der Übernahme durch den Kern und vor der Kai-Zuweisung von Engpass. Test-Seam `wegplan_rechnungen`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-007
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Synchrone API für Schiffe: `ladung_holen(hafen,linie,richtung,frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie,bedient)`; Posten = Kennung, Menge, Ausstiegshafen, ohne Tag-Liste; holt vorher `lade_regeln(besitzer,hafen)` bei Engpass."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-008
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Meldet `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` ohne Tags synchron an Wirtschaft. Nimmt `nachfrage_faktor(hafen, faktor_pm, dauer_s)` von Ereignisse (klein) an; Ende beim Lesen geprüft, kein Ereignis."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-009
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Lesesicht Regel 14: wartende TEU je Hafen (Welt/je Besitzer/je Ziel), erste Linie des Wegplans je (Besitzer, Hafen, Ziel), wartende TEU je Linie/Richtung, Weg ja/nein, abgelieferte TEU."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-010
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Ereignisbudget: `fracht_ereignisse_tag` ≤ 12·86400/`T_min_s`+1 (Start ≈ 130/Tag, max. 577); Anteil am gemeinsamen Budget 7800/Tag (Fracht, KI, Abrechnung, Ereignisse). Messung offen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-011
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-fracht-012
+  system: fracht
+  gdd: design/gdd/fracht-und-nachfrage.md
+  requirement: "Fork der Prognose/Nachweis muss `fracht` vollständig mitführen; Speichern/Laden in frischer Instanz liefert identischen Verlauf; fehlender/unbekannter Abschnitt nach Spielstand Regel 12."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-001
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Schiff ist Stammobjekt mit Feldern (`quelle`, `besitzer`, `klasse`, `linie`, `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Posten), ohne Tag-Liste; Reise ist Bewegungsobjekt mit Zähler je Schiff, eine Überführung ist eine Reise mit eigenem Zählerwert. Ein Posten besteht aus Kennung, Menge und Ausstiegshafen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-002
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Zustandsmaschine mit sechs Zuständen (Unzugeteilt, Überführung, Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-003
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Ereignisarten `liegezeit_ende` (Phase 20), `abfahrt` (Phase 30), `ankunft` (Phase 40); keine Zufallsziehungen. Veraltete Ereignisse über `planungsnummer` verworfen, kein Fehler – Kern braucht kein Löschen geplanter Ereignisse."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-004
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Kommandos `schiffszahl_setzen` (eigen) und `schiff_anlegen` (Teil von `schiff_kaufen`), Ablehnungsgründe in Reihenfolge, keine Teilzuteilung. Startzustand ruft Teilwirkungen ohne Kommando-Log."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-005
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Zustandsschlüssel `schiffe` Version 1, Schiffe aufsteigend nach `quelle`, inkl. Zähler `wartezeit_kai_s` je Besitzer (`wz_summe`, `wz_n`, `wz_t`, int64, monoton) in der Prüfsumme."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-006
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss (größte `quelle`) nach t+1, E steigt. Ein Schiff erzeugt ≤ 2 Ereignisse je Sekunde."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-007
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Gerätebudget iPhone 18 Pro/Safari: 7000 Ereignisse in ≤ 1000 ms Wanduhr, Kern bleibt Live, Rückstand < `live_rueckstand_max_s` 5, ≤ 3 Bildintervalle ≥ 33 ms. Schwellen sind Vorschlag."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-008
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw-Call, auch mit laufender Prognose bei vollem `scheiben_budget_us`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-009
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "`flotte_max` 150 je Besitzer ist aus Ereignisbudget abgeleitet (`flotte_grenze` = `ereignisse_pro_tag`·`anteil_schiffe_pm`/(1000·`besitzer_anz`·`e_schiff_max`); Platzhalter 26 000, Anteil 700 ‰)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-010
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Lesesicht je Schiff, je Linie (`schiffe_zugeteilt`), je Besitzer (Flotte je Klasse, `wartezeit_kai_s(t)`), `zuteilung_vorschau(linie, soll)` ohne Zustandsänderung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-011
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter Ladung fallen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-schiffe-012
+  system: schiffe
+  gdd: design/gdd/schiffe-und-reisen.md
+  requirement: "Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-001
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Kaikapazität je (Besitzer 1–255, Hafen) ohne eigene `quelle`; Kern Regel 16 nennt diese Ausnahme inzwischen selbst. Zustand hält `kais` nur bei Abweichung von `start_kais`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-002
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Synchrone API: `kai_anfragen` (→ `am_kai`/`warten`), `kai_freigeben`, `kai_verlassen`; Rückruf `kai_zugewiesen(schiff)` an Schiffe im selben Schritt, Zuweisung Schiff für Schiff. Fehlaufrufe: nichts ändert sich, Kern-Fehlerzähler +1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-003
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Warteschlange speichert keine Reihenfolge; Ordnung wird bei jeder Zuweisung aus Grundsatz + Alterssicherung + `quelle` berechnet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-004
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "`lade_regeln(besitzer, hafen)` liefert Wahl Beim Laden, Höchstmenge, `umstieg_grenze_teu`; Bremse prüft bei jedem Aufruf die aktuelle Kette, kein gespeicherter Bremszustand."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-005
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Keine Ereignisse, keine Zufallsziehungen, `rund_div`, kein Fließkomma; einzige `ab_div`-Ausnahme `kais_noetig`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-006
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Zustandsschlüssel `engpass` Version 1: abweichende `kais`, `belegt`, Warteschlangen mit `anfrage_t`, `stau_seit`, Grundsätze je Besitzer; Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`; bitgleich unabhängig von Einfügefolge. Beim Laden nichts neu berechnet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-007
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Kommandos `grundsatz_setzen` (eigen) und `kais_setzen` (nur Teil von `kai_kaufen`), Ablehnungsgründe in Reihenfolge."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-008
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Engpass ist gelesen, nicht gespeichert; Lesesicht je (Besitzer, Hafen) und je Besitzer höchstens `engpass_max` 3 nach Schwere plus Gesamtzahl; je Linie wartende Schiffe. Lesesicht im Zeitraffer liefert Stand zur gelesenen Zeit."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-009
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Steigt `start_kais` durch neue Regeldaten, weist Engpass beim Laden nach Regel 4 zu: nach der Übernahme des Spielstands und dem Neubau des Fracht-Wegplans, vor der Invarianten-Prüfung und bevor die Journal-Einträge wirken (Schritt 9 der Ladefolge); je zugewiesenem Schiff im selben Schritt Rückruf `kai_zugewiesen` in Schiffe. Regeldaten außerhalb des Bereichs sind ungültig: Das Spiel startet nicht, beide Plätze bleiben unberührt, einen Rückfall auf alte Regeldaten gibt es nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-engpass-010
+  system: engpass
+  gdd: design/gdd/engpass-und-grundsaetze.md
+  requirement: "Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-001
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Konto je Besitzer ≥ 1 als Stammobjekt mit `quelle` = besitzer · 2^23 + (2^23 − 1), der reservierten letzten Laufnummer (16 777 215 für Besitzer 1, 25 165 823 für Besitzer 2); kein Zähler vergibt sie, das Konto verschiebt keine andere `quelle`. Hauptbuch-Zeile als Bewegungsobjekt ohne Tag-Liste und ohne `tags_gekappt`; höchstens eine Zeile je Periode und Art, sechs Arten."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-002
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Geld int64 mit `skala_geld` 100; Sättigung bei ±(2^63−1) mit Fehlerzähler; Lade-Wertebereiche garantieren überlauffreie Formeln (größtes Produkt ≈ 4·10^18)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-003
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Ereignis `stichtag` Phase 50, je Konto genau eins, 06:00/18:00 Weltzeit, Reihenfolge nach `quelle`; feste Schrittfolge Betrieb–Saldo–Zinsen–Tilgung–Hauptbuch–Neue Periode."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-004
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nachzuholen. Kein Budget dafür."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-005
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Synchrone API: `kauf_pruefen(besitzer, betrag)` (reine Prüfung) und `kauf_buchen(besitzer, betrag, art, klasse)` ohne Tags (Wirkung); `erloes_je_teu(herkunft, ziel)` reine Funktion ohne Fehlerzähler. Den gezahlten Kaufpreis für den Nachweis liefert das Kommando, nicht das Hauptbuch."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-006
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Kommandos `kredit_aufnehmen`, `kredit_tilgen` mit Ablehnungsgründen in Reihenfolge; Käufe sind keine Wirtschafts-Kommandos."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-007
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Zustand `wirtschaft` Version 1: je Konto `kasse`, `schuld`, laufende Periode, Kaufmarken, Hauptbuch der letzten `perioden_max` Perioden, Summe seit Spielbeginn, Index nächster Stichtag; alles in Prüfsumme; beim Laden nichts neu gerechnet. Größe: bis `perioden_max`·6 Zeilen + 6 Summen je Konto."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-008
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Betriebskosten lesen Flotte je Klasse aus der Lesesicht Schiffe am Stichtag; Kaufmarken müssen dazu passen, sonst `sekunden_c` = 0 + Fehlerzähler."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-009
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Lesesicht je Konto (Kasse, Schuld, Rahmen, Dispo, laufende Periode, aufgelaufene Betriebskosten, nächster Stichtag, Hauptbuch, Summen, Kaufbarkeit je Klasse) für UI, Prognose, Nachweis. Stichtage erscheinen im Ereignisstrom."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-wirtschaft-010
+  system: wirtschaft
+  gdd: design/gdd/wirtschaft-und-abrechnung.md
+  requirement: "Tippantwort ≤ 100 ms."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-001
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Eigene IndexedDB-Datenbank (getrennt von Godots `/userfs`) mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fake-Speicher mit gleicher Schnittstelle headless/Tests. Speicherweg als ADR offen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-002
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder (84 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-003
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-004
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Reservierte Eigenabschnitte `log`, `verwaltung` (mit `prognose`), `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein System einen davon anmeldet; diese außer `log`-Inhalt nicht in der Simulations-Prüfsumme, aber in der Datenprüfsumme."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-005
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` (120) oder `journal_platz_max` (8); Zusatzversuch beim Verstecken; nur am Ereignisrand, kein offener Journal-Eintrag, höchstens eine Platztransaktion."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-006
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Bestätigt nur bei `oncomplete`; Frist `platz_frist_ms` 5000 nur sichtbare Zeit → „nicht gesichert“, Transaktion bleibt offen, keine zweite."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-007
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Generations-Wächter: jede Transaktion liest zuerst Wächterkopie/Generationseintrag im eigenen Store; höher → Abbruch ohne Schreiben, Zustand Gesperrt „woanders geöffnet“; Beanspruchen ist die einzige Mehr-Store-Transaktion."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-008
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Ladepipeline in fester Reihenfolge: (1) Lader der Weltdaten prüft Regeldaten Klasse A und B gemeinsam, bei ungültiger Klasse A Ende ohne Schreiben, auch ohne Generation → (2) Generation beanspruchen → (3) beide Plätze lesen, Kennung/Format/Länge/Datenprüfsumme prüfen, Wahl (Sicherungsnummer, Generation, Platz A) → (4) Formatmigration → (5) Abschnitte auf Kopie prüfen/migrieren → (6) Journal lesen und anhängen, noch ohne Wirkung → (7) Kern übernimmt → (8) Fracht-Wegplan neu → (9) Engpass-Kaizuweisung bei gestiegenem `start_kais` → (10) Invarianten-Prüfung über Systemgrenzen → (11) Nachholen; erst jetzt wirken die Journal-Einträge an Log-Index und Zeitstempel. Ein Abschnitt scheitert → alles scheitert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-009
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“; fehlender Systemabschnitt nur mit ausdrücklicher Migration; Formatversion getrennt von Schema-Version und zuerst migriert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-010
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Datenprüfsumme über ganzen Block (Prüfsummenfeld als Null, Längenwort vorangestellt), gleiche Rechnung wie Kern-`pruefsumme`, aber eigener Wert; deckt auch halb geschriebene Plätze."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-011
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Log im Spielerbetrieb ab `log_beginn` gekürzt, `log_voll` für Golden-Run/CI; Log nicht in Simulations-Prüfsumme."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-012
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Export `LWEX` aus gespeicherten Bytes (nicht laufendem Kern, ohne Regeldaten, ohne Warten auf offene Transaktion), als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne gültigen Platz."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-013
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-014
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Tab/App-Erkennung über `display-mode: standalone`, `persist()` bis true in der App, Band „Probe im Browser“ im Tab; `navigator.storage.estimate` für Speicherbedarf."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-spielstand-015
+  system: spielstand
+  gdd: design/gdd/spielstand.md
+  requirement: "Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodieren in Scheiben. Eingriff wartet nur auf Journal (Mittel 2,44 ms)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-001
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Eine Maßnahme ist genau ein Spielerkommando `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` mit eigener Eingriffs-ID ≠ 0; kein Bündel, keine eigene Markierung im Kern. Brennpunkte erzeugt die Maßnahmen nur als fertige Kommandos (Kandidaten) und sendet nie; die Entscheidungs-Oberfläche sendet den bestätigten Kandidaten über `KommandoPort`, und der Kern vergibt die Eingriffs-ID bei der Annahmeprüfung in `kommando_senden`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-002
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Angeboten wird nur, was `kommando_pruefen` annimmt; der Aufruf ist wirkungsfrei (keine Vormerkung, kein Zähler, kein Log, kein Journal). Bis zu 3 Brennpunkte × 3 Maßnahmen = 9 Prüfaufrufe je Lesung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-003
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Die Brennpunktliste ist eine ungespeicherte Lesesicht je Besitzer, berechnet aus Lesesichten von Engpass, Liniennetz, Schiffe und Fracht; deterministisch (Ganzzahl, `rund_div`, Ordnung nach Kennung/`quelle`), höchstens `brennpunkt_max` (3) mit fester Sortierung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-004
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "„Bearbeitet“ wird aus dem Log des laufenden Besuchs gelesen, nicht gespeichert; der Kern liefert die angenommenen Spielerkommandos seit dem Öffnen und die Besuchsgrenze über die Log-Lesesicht. Auch `kai_kaufen`/`linie_kaufen` am Ort zählen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-005
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Hinweis „Ohne eigenen Nachweis“: Die Oberfläche braucht die Zahl der Maßnahmen im laufenden Fenster gegen `eingriffe_nachweis_max` (3); Investitionen mit ID zählen getrennt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-006
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Bestätigen nur im Kernzustand Live; in Nachholen, Pausiert und während des Zeitraffers gesperrt mit Grund „Netz holt auf“. Zwischenzustand „Wird gesichert“ bis zur Journal-Bestätigung; zweites Kommando → `wartet_auf_sicherung`; Scheitern → `nicht_gesichert` ohne ID."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-007
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Kandidaten für die Prognose sind fertige Kommandos mit absolutem Zielwert (höchstens `massnahmen_je_brennpunkt` = 3, gesperrte nicht); beim Bestätigen prüft das besitzende System neu (`*_unveraendert` → Katalog neu lesen)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-008
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Kein eigener Zustandsschlüssel, keine Zufallsziehung, keine Ereignisse → kein Spielstand-Abschnitt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-009
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenommenen Maßnahme; die Lesesicht selbst ist immer aktuell. Erstes Bild des Sheets ≤ 100 ms nach dem Tipp."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-brennpunkte-010
+  system: brennpunkte
+  gdd: design/gdd/brennpunkte-und-massnahmen.md
+  requirement: "Alle Stellschrauben sind Klasse B und stehen in der Klasse-B-Datei; eine Änderung erhöht die Regeldaten-Version nicht und verwirft keine Zwischenstände. Der Lader prüft `frachtberg_pm` ≤ 2000 und `brennpunkt_max` ≤ `engpass_max` gemeinsam mit Klasse A: Verletzt nur die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-001
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Ein Lauf legt vom selben Stand einen Basis-Fork und je Kandidat einen Kandidaten-Fork an (n ≤ 3 → 4 Forks); das Kandidatenkommando wirkt im Fork in der Startsekunde als Prognose-Kommando über die Fork-Schnittstelle."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-002
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Fork mit Ersatz-Seed: `prognose_seed` aus `zufall_wert(welt_seed, start_s, ART_PROGNOSE_SEED = 65535, log_laenge)` als reine Funktion, ohne Änderung von Zufallsindex oder Fehlerzähler; alle Forks eines Laufs teilen den Seed."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-003
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Forks rechnen reihum Messpunkt für Messpunkt (3 600 / 14 400 / 43 200 / 86 400 / 172 800 s); kein Fork erreicht Messpunkt j+1, solange ein anderer j nicht erreicht hat. Der Scheduler muss Forks also auf Zielzeit-Barrieren anhalten können."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-004
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Messwert ist das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`wert_kumuliert`), gelesen nach allen Ereignissen der Messsekunde."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-005
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rückfall von Live nach Nachholen wegen Rückstand, jeweils mit allen Abschlüssen (diese enden als „Abgelegt unvollständig“). Nach einem Rückfall bei offener Oberfläche bleiben die Kandidaten erhalten, und der Lauf geht nach Wartet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-006
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Abschluss: Nach Annahme einer Maßnahme mit eigenem Nachweis rechnen Kandidaten- und Basis-Fork bis 48 h weiter; höchstens `abschluesse_max` = 3 gleichzeitig, Überlauf beendet den ältesten. Gleichzeitig bis zu 4 + 2 · 3 = 10 Zustandskopien."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-007
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Scheduling: Die Prognose rechnet nur in Live im vom Kern zugeteilten Budget, nach den Live-Ereignissen; intern zuerst Abschlüsse (älteste Eingriffs-ID zuerst), dann der sichtbare Lauf. Bis zur Erstanzeige des sichtbaren Laufs bekommt sie das ganze Restbudget; danach erhalten offene Kontrollaufträge mindestens `kontroll_anteil_min` (Klasse B, vorläufig 25 %) des Restbudgets. Die Scheduler-Schnittstelle ist durch ADR-0006 Abschnitt 1 beantwortet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-008
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Zeitbudget sichtbarer Lauf (4 Forks): erste Stufe < `prognose_erstanzeige_us` 100 ms (nur mit Spike-Werten erreichbar: 83 ms Wand; Platzhalter 0,40 s Wand); fertig nach ≤ 15,5 s Wand (Platzhalter, 8,04 s CPU) bzw. 3,2 s Wand (Spike); „wird gerechnet“ erst ab 150 ms; Abschluss je ≤ 7,7 s; Live verliert keinen Frame."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-009
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Liefert eine Oberfläche Kandidaten außerhalb von Live (Laden, Nachholen), startet kein Fork; Zustand Wartet, Start beim Wechsel auf Live mit dessen Startsekunde. Der Kern muss Zustandswechsel signalisieren."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-010
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Ablage je Eingriffs-ID unter Schlüssel `prognose` mit eigener Version in den Verwaltungsdaten, außerhalb der Prüfsumme; `ablage_max` 256 × 89 Byte binär (≈ 22,8 KB; als Text ≈ 80 KB), Überlaufregel fest."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-011
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Nach dem Laden gibt es weder Lauf noch Abschluss; vorher laufende Abschlüsse sind „unvollständig“. Forks werden nie persistiert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-012
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Keine Wirkung nach außen: Log, Journal, Ereignisstrom, ID-Zähler, E und P des Hauptverlaufs unverändert, auch wenn E im Fork steigt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-013
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Lesesichten: Stufe, „lohnt ab“, Laufzustand je Kandidat für die Oberflächen; stehende Strichelung je Eingriff nach `strich_m` für die Karte."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-prognose-014
+  system: prognose
+  gdd: design/gdd/prognose.md
+  requirement: "Alle Stellschrauben der Prognose sind Klasse B. Ladeprüfung gemeinsam mit Klasse A: Schwellen streng steigend, `messpunkte_s` 2 bis 5 Punkte, letzter = `horizont_s` = `fenster_max_s`, `abschluesse_max` 1–6 und ≥ `eingriffe_nachweis_max`, je Messpunkt ein Sprachschlüssel, `vorlauf_s` aus Ereignisse > `horizont_s`. Verletzt die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt und die Vorgaben gelten; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-001
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag; KI-Kommandos und ID 0 nie. Den gezahlten Betrag übernimmt der Nachweis bei der Annahme aus dem Kommando, nicht aus dem Hauptbuch. Der Annahme-Pfad muss diese Daten liefern."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-002
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), Plätze in Log-Reihenfolge, plus ab k ≥ 2 ein Verlauf „ohne alle“: höchstens 6 Verläufe je Fenster."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-003
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar (kumulierte Erlöse, TEU, Betrieb inkl. laufender Periode; `wartezeit_kai_s`; Bestand `fracht_wartend_teu`), nur Besitzer 1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-004
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Der Hauptwert wird am Fensterende gesichert (Zielzeit des Öffnens, Grenze `fenster_max_s` oder vor einem neuen Eingriff), auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-005
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Die Ergebnisse eines Fensters werden atomar sichtbar, erst wenn alle Verläufe fertig oder endgültig „nicht ermittelt“ sind."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-006
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Zustandsautomat je Eintrag Offen → Wartet → Wird gerechnet → Bereit → Gesehen → Im Logbuch → Verworfen; „Wird gerechnet“ übersteht Neuladen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-007
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Kontrollverläufe rechnen nacheinander, nie parallel, das älteste Fenster zuerst. Fällige Aufträge rechnen im Nachholen im Nachweis-Vorlauf (Anteil `vorlauf_anteil` des Budgets, je Öffnen höchstens `nachweis_vorlauf_us`), der Rest neben Live, neben einer laufenden Prognose mit mindestens `kontroll_anteil_min` des Restbudgets. Bei `gedrosselt` ruhen sie ohne Versuchsverbrauch. Ein noch rechnendes Fenster rechnet im neuen Besuch zuerst weiter, während der neue Besuch ein neues Fenster öffnet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-008
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Nach Tab-Schließen startet ein Verlauf neu ab seinem Zwischenstand, höchstens `kontroll_versuche_max` (3) Mal, danach „Versuche erschöpft“. Zwischenstände und Versuchszähler müssen persistiert sein."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-009
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "„Nicht ermittelt“ mit genau fünf Gründen (Grenze, Zwischenstand fehlt inkl. Verdrängung durch einen dritten Zwischenstand über `zwischenstand_max`, Versuche erschöpft, Regeln geändert, Wert ungültig); nie geschätzt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-010
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Persistenz der Einträge in `verwaltung`, außerhalb der Prüfsumme; `nachweis_fenster_max` 21 Fenster, ≤ 1 536 Byte je Fenster (≈ 32 KB)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-011
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Determinismus: nur Ganzzahl, 0 Fließkomma-Typen und -Literale im Quelltext (Architektur-Scan); Schwellen beim Fertigstellen festgeschrieben."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-012
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Lesesicht für Karte, Rückkehr-Ansicht, Logbuch und Test-Messung: Fenster nach Beginn, Einträge in Log-Reihenfolge, Zustand, Stufe, Satz, Betrag, Vergleich, Bahn/Kerbe, „aufgelöst“. Muss nach dem Laden ohne Rechnung verfügbar sein."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-013
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Rendering-Budget der Schließ-Folge: Halten 400 ms, Versatz 150 ms je Bahn, ab Schritt 2 ≤ 1 000 ms (1 Fenster) bzw. ≤ 1 600 ms (2 Fenster), ab dem 3. Fenster 0 ms; Nachweislinie spätestens 3 000 ms nach Ende des Zeitraffers im Bild."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-014
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Nachweis-Stellschrauben stehen in einer Klasse-B-Datei außerhalb der Regeldaten-Version; eine Änderung verwirft keine Zwischenstände."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-015
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` und `erl(Basis)`; fehlt der Messpunkt → „ohne Prognose“."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-016
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Verdrängung: Es gibt höchstens `zwischenstand_max` (2) Zwischenstände. Legt ein Eingriff einen dritten an, verdrängt er den des ältesten Fensters; alle offenen Aufträge dieses Fensters werden „nicht ermittelt (Zwischenstand fehlt)“, fertige behalten ihr Ergebnis, und das Fenster wird atomar freigegeben. Der neue Eingriff wird normal angenommen, das Planen nie gesperrt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-nachweis-017
+  system: nachweis
+  gdd: design/gdd/nachweis.md
+  requirement: "Der Kern bietet die Lesesicht `verdraengt_bei_naechstem_eingriff` mit dem betroffenen Fenster; die Entscheidungs-Oberfläche zeigt damit vor dem Bestätigen den Hinweis „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Der Hinweis sperrt nichts und kostet keinen Tipp; im Sheet mit Primärknopf steht er als unterste Lesezeile des Kopfs über `daumen_oben`, im Bestätigungsstreifen als Zeile seines Texts (Entscheidung des Nutzers nach Mockup, 2026-12-06; EO Regel 10 L76). Bei nur einem offenen Fenster meldet die Lesesicht nichts."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-001
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Vier Kaufkommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) über die gemeinsame Kommandoschnittstelle, gleich für Spieler und KI."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-002
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Prüfreihenfolge Nutzdaten → Zielsystem → `kauf_pruefen`, erster Grund gilt; Ausnahme `kai_kaufen` (`hafen_unbekannt` zuerst); bei `linie_kaufen` und `kai_kaufen` steht `preis_abweichend` zwischen den Gründen des Zielsystems und denen von `kauf_pruefen`; über `kommando_pruefen` einzeln aufrufbar. Der Kern muss die Prüfung an das besitzende System delegieren, das Teilprüfungen anderer Systeme verkettet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-003
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Wirkung wiederholt die ganze Prüfung; Buchung (`kauf_buchen`) und Teilwirkung des Zielsystems atomar im selben Schritt; Scheitern: Spieler im Hauptverlauf E+1, KI ohne E; im Kontrollverlauf Ablehnung schon in der Prüfung ohne E."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-004
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "KI-Kommandos sind direkt nach der Prüfung angenommen, wirken aber erst am Ende der Sekunde; höchstens ein Kaufkommando je KI-Besitzer und Sekunde. Der Kern braucht eine Kommando-Warteschlange je Sekunde mit Anwendung nach den Ereignissen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-005
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Die Prüfung merkt die `quelle` neuer Stammobjekte vor und schreibt sie in die Nutzdaten (Spieler Bereich 0, KI Bereich 1)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-006
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Eingriffs-IDs: `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` ja (Kontingent `investitionen_nachweis_max`), `schiff_kaufen`, `region_erschliessen` ID 0. Die ID steht nur in Kommando, Log und Nachweis-Eintrag; Kaufzeile und neue Linie speichern sie nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-007
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Tag-Listen und eingriff_anlegen in der Kaufzeile (entfallen seit dff2672; IDs stehen nach TR-investitionen-006 nur in Kommando, Log und Nachweis-Eintrag)"
+  created: 2026-12-06
+  revised: ""
+  status: deprecated
+
+- id: TR-investitionen-008
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "`kauf_vorpruefen(besitzer, kommando)` als eigene Vorprüfung (erschlossen) außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf laufen, auch wenn dort eine Erschließung fehlt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-009
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Zustand `investitionen` v1 (sortierte Regionslisten je Besitzer), in der Prüfsumme."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-010
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge (Linie, dann Schiff, dann Zuteilung), nach `identitaet`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-011
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Lesesicht je Besitzer: Regionen, `erschlossen(hafen)`, Preise, Deckung durch die Kasse, Stilmaß (Stilmaß nicht in der Prüfsumme)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-012
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Determinismus: 0 Zufall, 0 Ereignisse; live, in einem Stück nachgeholt und nach Speichern/Laden bitgleiche P, Log und `investitionen`. Spielerkäufe nur in Live, Knöpfe sonst gesperrt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-013
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "Preise und Grenzen in Regeldaten Klasse A, `kaufpreis` aus den Weltdaten; Ladeprüfung inkl. Kreuzprüfungen, Smoke-Check bricht den Bau ab."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-investitionen-014
+  system: investitionen
+  gdd: design/gdd/investitionen-und-netzstile.md
+  requirement: "`linie_kaufen` und `kai_kaufen` tragen den Kaufpreis in den Nutzdaten. Prüfung und wiederholte Prüfung in der Wirkung vergleichen ihn mit `kaufpreis_von(linie)` bzw. `kaufpreis_von(kai, hafen, zahl)`; bei Abweichung lautet die Ablehnung `preis_abweichend`. So bucht ein Kommando aus dem Journal nach einem Regeldatenwechsel nie einen anderen Preis, als der Nachweis aus dem Kommando abgelegt hat. `schiff_kaufen` und `region_erschliessen` brauchen den Preis nicht in den Nutzdaten."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-001
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Besitzer 2 im MVP, Besitzer 2–4 in Stufe 1; Konto und Startzustand bei der Weltanlage."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-002
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60 (nach Stichtag 50, vor Kommandos 255), Quelle = `quelle` des KI-Kontos (für Besitzer 2: 2 · 2^23 + (2^23 − 1) = 25 165 823), Takt `ki_takt_s` 3 600 s, erster Zug auf der nächsten vollen Stunde. OQ 1 ist durch ADR-0005 beantwortet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-003
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf; in Forks und Kontrollverläufen werden KI-Kommandos neu berechnet, nicht aus dem Log gelesen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-004
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Höchstens ein Kommando je Zug mit Eingriffs-ID 0, ohne Tag-Liste; je Zug ≤ 8 `kommando_pruefen` und ≤ 4 `kauf_vorpruefen`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-005
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Kein Zufall, nur Ganzzahl; gleicher Zustand → gleiches Kommando, auch im Prognose-Fork."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-006
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "KI-Kommandos werden ohne Journal direkt nach der Prüfung angenommen, stehen im Log vor Spielerkommandos derselben Sekunde und wirken am Sekundenende mit erneuter Prüfung ohne Fehlerzähler."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-007
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startzustand, nie nachträgliche KI."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-008
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Pro Zug Lesezugriff auf Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung je Hafenpaar), Engpass, Wirtschaft, Investitionen und `identitaet_lesen()` (nur `heimatregion` von Besitzer 1); nie Brennpunkte, Prognose, Nachweis, Ereignis-Lesesicht oder Anwesenheit."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-009
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Budget `ki_zug_us`: Planwert ≤ 380 µs (p99) auf dem Referenzgerät, Summe 72 960 µs für 8 Tage Nachholen (9 ‰); ein p99 zwischen 380 µs und `c_max_us` ist im Messbau eine Warnung, ein Zug über `c_max_us` lässt den Messbau durchfallen und ist ein Befund für `technical-director`. Die KI teilt ihren Zug nicht und verteilt ihre Arbeit über `ki_takt_s`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-010
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "Regeldaten Klasse A (alle Verhaltenswerte), nur `ki_zug_us` und `ki_name` Klasse B; Ladeprüfung Heimathafen/Ersatzhafen. Eigener Abschnitt Tuning Knobs fehlt, Werte stehen in den Formulas."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ki-011
+  system: ki
+  gdd: design/gdd/ki-reederei.md
+  requirement: "`linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-001
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Ein Stammobjekt „Weltplan“ (Besitzer 0, Bereich 1) nach den Häfen; seine `quelle` ist Quelle aller Ereignisse und Ziehungen des Systems."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-002
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Drei Ereignisarten `ereignis_planen` (Phase 3), `ereignis_beginn`, `ereignis_ende` (Phase 4), Phasen aus der Regeldatei; Ereignisse tragen keine Tag-Liste."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-003
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Fünf Ziehungen je Planung über `zufall_wert`/`zufall_bereich` mit Index `8·k + i`, streng steigend je Quelle und Ereignisart; Ziehungen laufen auch ohne freien Hafen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-004
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe (Welt-Seed) sehen dieselben Ereignisse; einzige Ausnahme ist eine Verschiebung durch `ereignisse_je_sekunde_max`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-005
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "`vorlauf_s` (176 400, Klasse A) > `horizont_s` (172 800, Klasse B) als Querprüfung von Klasse A gegen Klasse B: Verletzt `vorlauf_s` sie schon gegen die Vorgabe von `horizont_s`, sind die Regeldaten ungültig und das Spiel startet nicht; verletzt erst die aktive Klasse-B-Datei sie, wird diese ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet. Ein Prognose-Fork zieht nur Ereignisse jenseits seines Horizonts."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-006
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Beginn ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)` bei Fracht und Nachfrage; Ablehnung → sofort Beendet, eigener Fehlerzähler +1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-007
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Zustand `ereignisse` v1 (Weltplan-`quelle`, k, nächste Planung, Ereignisliste, eigener Fehlerzähler F), in der Prüfsumme; Aufräumen nur in `ereignis_planen`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-008
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Lesesicht (Angekündigt, Aktiv, Beendet bis `nachlauf_s`) auch im Fork; die KI liest sie nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-009
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-010
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Kosten etwa 3 Kern-Ereignisse und 15 Ziehungen je Spieltag, vernachlässigbar gegen 26 000 Ereignisse je Tag."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-011
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Test-Seams im Kern: `ereignisse_setzen(...)`, Lesezugriff auf k, F und den Terminkalender, Schalter „`ereignis_planen` aus“ nur im Test-Fork, einstellbare Höchstzahl je Sekunde."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-ereignisse-012
+  system: ereignisse
+  gdd: design/gdd/ereignisse.md
+  requirement: "Nachholen in einem Aufruf ergibt dieselbe P, denselben Abschnitt und denselben Ereignisstrom wie Sekunde-für-Sekunde-Rechnen; Laden in frische Instanz identisch."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-001
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Die Karte liest nur Lesesichten von Weltdaten, Liniennetz, Schiffe, Engpass, Fracht, Brennpunkte, Prognose, Nachweis, Ereignisse und Identität. Sie schreibt nie, sendet kein Kommando und ändert die Prüfsumme nicht. Test: 1000 Bilder plus Tipps ergeben ein leeres Kommando-Log."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-002
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Ein Bild, ein Snapshot: Alle Ebenen eines Bildes tragen dieselbe Snapshot-Kennung. Nur fahrende Rümpfe werden zwischen zwei Snapshots interpoliert (`rumpf_ort`, Bogenlänge, L64)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-003
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Render-on-Demand: Neu gezeichnet wird nur bei neuem Snapshot, Übergang oder Ziehen. Im Leerlauf gilt `welle_fps` 10 bei eigenem fahrendem Rumpf im Bild, sonst `rumpf_fps` 1, ohne Bewegung 0. Am Gerät: 10 ± 1 Bilder/s, ohne eigenen Rumpf ≤ 1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-004
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Touch: Nur der erste Finger zählt. Seine Touch-ID wird beim Aufsetzen gemerkt, denn iOS liefert IDs ≠ 0. Ein Tipp liegt unter 12 dp und 500 ms. Ziehen geht nur in der Nahsicht, 1:1 ohne Nachlauf. Pinch, Doppeltipp und Langdruck sind ohne Wirkung. Gesperrte Ränder: 20 dp seitlich, 24 dp plus Safe Area oben."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-005
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Im Web-Export sind Browser-Zoom, Doppeltipp-Zoom, Pull-to-Refresh und Zurück-Wischen technisch gesperrt. Die Seite zoomt nicht und lädt nicht neu. Ein ADR ist vor `/create-epics` gefordert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-006
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Die Platzwahl (12 Sektoren je Hafen, Dichte-Stufe) läuft nur bei geänderter Geometrie, nie je Bild und nie beim Ziehen. Ein Lauf darf über mehrere Bilder gehen: Je Bild rechnet die Karte ganze Häfen, bis `platzwahl_bild_us` (Klasse B, Platzhalter 4 000 µs) verbraucht ist, meldet jeden Schritt im Bild davor beim Host an, und der Host kürzt die Rechenscheibe des Kerns um denselben Betrag, nie unter `budget_min_us`. Bis zum Ende zeichnet sie den alten Snapshot mit der alten Platzwahl; das Ergebnis gleicht einem Lauf am Stück. Die Summe ≤ 16 ms je Lauf ist geschätzt und wird beim Bau der Karte gemessen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-007
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Bildrate: Beim Ziehen in der Nahsicht ≥ 55 FPS, höchstens ein Bild Versatz zum Finger. Die Treffer-Meldung an 17 steht im selben Bild wie das Ende des Tipps. Referenz: iPhone 18 Pro im Safari-Tab."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-008
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Schnittstellen: Ruf-Eingänge Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Sheet-Oberkante (von 17), Lauf, `t_lauf`, Ende und Halbblatt-Oberkante (von 16), Einstieg und Welt (von 19). Ausgänge: Treffer (Art, Kennung, Bildpunkt), Ausschnitt-Zustand, Element-Rechtecke in Bildschirm-dp (auch für Rumpf und Frachtpunkte), „Tipp im Lauf“, „Ende der Einsetz-Folge“."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-009
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Ändern sich Bildmaß, Drehung, Browserleiste oder Safe Area, werden `massstab_ue` und Platzwahl ohne Übergang neu gerechnet. Die Formel braucht `safe_o` und `safe_u` vom Host."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-010
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Im versteckten Tab zeichnet die Karte nichts. Bei der Rückkehr und bei einem Snapshot, der in der Zeit zurückspringt, erscheint das neue Bild ohne Übergang."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-011
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Reduzierte Bewegung schaltet die Heckwelle und alle Übergänge ab; es erscheint nur das Schlussbild. Ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-karte-012
+  system: karte
+  gdd: design/gdd/karte-und-netzdarstellung.md
+  requirement: "Feste Ebenenfolge 1 bis 14. Innerhalb einer Ebene ist nach `quelle` sortiert, damit nichts flackert. Die Zeichenliste ist für Tests lesbar."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-001
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Ein Lauf beginnt nur auf das Kern-Signal „Öffnen“ (Pause ≥ `besuch_pause_s`), das 16 über `LesesichtPort.kern_status()` liest. Bei einer neuen Welt gibt es keinen Lauf und keine Rückkehr-Ansicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-002
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "16 meldet sich über `EreignisstromPort.abonnieren()` als Abnehmer an, meldet `t_lauf` je Bild mit `t_lauf_melden(t_lauf)` und entnimmt Ereignisse im Pull-Verfahren mit `entnehmen(max_n)` je Bild, nicht über ein Signal je Ereignis. Der Kern rechnet dann höchstens eine Scheibe über den zuletzt gemeldeten `t_lauf`; er hängt nicht von 16 ab, jeder Abnehmer kann `t_lauf` melden. Prüfsumme und Zusammenfassungen bleiben gleich. Der Wert von `max_n` ist offen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-003
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Die Laufdauer `lauf_ms` liegt bei 2000 bis 5000 ms Wanduhr (Art Bible: höchstens 5 s). `zeitraffer_us` = `lauf_ms`·1000 geht an den Kern, 0 heißt Überspringen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-004
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl (bis 4,3·10¹⁰). Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-005
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Fehlt die Scheibe, hält der Läufer, und nach 600 ms erscheint „Netz holt auf …“. Ab etwa 2,6 Tagen Abwesenheit tritt das auf, bei 100 Tagen sind es rund 187 s Halt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-006
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Ein Tipp beendet den Lauf sofort: Abmelden mit `EreignisstromPort.abmelden()`, Puffer leer, Grenze `t_lauf` entfällt, Zustand Aufholen bis Live."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-007
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B (`gesehen_bis_s`, `neu_ab_s`, `kasse_gesehen`, `kasse_neu_ab`) plus ein Kennzeichen „verworfen“. Er liegt außerhalb der Prüfsumme des Simulationszustands, aber in der Datenprüfsumme des Platzes. Headless gibt es ihn nicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-008
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen ergeben ein byte-gleiches `logbuch`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-009
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Kein Bild des Laufs dauert länger als 33 ms (14 h Abwesenheit, Referenzgerät). Das Kriterium ist vorläufig bis zum Zeitraffer-Spike; `wand_pct` ist dort zu messen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-010
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Sichtbarkeit: Ist der Tab im Lauf kürzer als `besuch_pause_s` versteckt, ruhen Lauf-Uhr und Rechnen. Ist er länger versteckt, beginnt ein neues „Öffnen“ einen neuen Lauf ab `t_lauf`, und `gesehen_bis_s` rückt nicht vor."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-011
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Reduzierte Bewegung kommt aus der Systemeinstellung (`prefers-reduced-motion`) oder einer Spiel-Option. Dann gibt es keinen Lauf und keinen Streifen. Ob der Web-Build die Einstellung liest, ist offen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-zeitraffer-012
+  system: zeitraffer
+  gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
+  requirement: "Zugänglichkeit: Der Lauf-Satz wird genau einmal über eine Live-Region (`accessibility_live`, Godot 4.7) angesagt. Leertaste und Escape beenden den Lauf, Escape schließt Halbblatt und Logbuch."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-001
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "17 liest keinen Kernzustand direkt, nur Lesesichten über `LesesichtPort`, dazu den Kern-Status mit Zustand und Grund über `kern_status()`. Kommandos prüft und sendet 17 über `KommandoPort` (`kommando_pruefen`, `kommando_senden`, Antwort); 17 ist die einzige Darstellungskomponente mit Zugriff auf diesen Port."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-002
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Jedes Maßnahmen-Feld wird beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` geprüft, bei unveränderter Snapshot-ID nicht erneut; jeder Kauf mit `kauf_vorpruefen`. Beides wirkt nicht auf den Zustand und vergibt keine Eingriffs-ID."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-003
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "17 sendet über `KommandoPort.kommando_senden`; dort vergibt der Kern bei der Annahmeprüfung die Eingriffs-ID. Danach nimmt 17 keine Eingabe an, bis der Kern das Journal bestätigt (IndexedDB `oncomplete`) oder `nicht_gesichert` meldet. Es ist immer nur ein Kommando unterwegs. Nach `sichern_verzug_ms` 100 ms erscheint „Wird gesichert“."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-004
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "17 liest Zustand und Grund des Kerns über `LesesichtPort.kern_status()`, nicht über den Spielstand. Ist der Kern nicht Live, sind alle Primärknöpfe gesperrt („Netz holt auf“), und Ansehen bleibt möglich. Nach der Rückkehr zu Live wird neu geprüft. Meldungen des Spielstands wie „Nicht gesichert“ liest 17 über dessen Lesesicht."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-005
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf wird beim Schließen oder Überdecken verworfen und nur bei geänderter Kandidatenliste neu gestartet."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-006
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Der Sheet-Stapel hat höchstens 2 Ebenen und rückt nach. Bei jedem Öffnen, Wechsel, Höhenwechsel und Schließen geht die Oberkante `sheet_oben` an die Karte."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-007
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Der Web-Export muss die Safe-Area-Maße von iOS Safari und der Home-Screen-App liefern (`safe_o`, `safe_u`). Ohne sie stimmen `leiste_gesamt`, `daumen_oben` und `massstab_ue` nicht. Ein ADR ist gefordert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-008
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Die Systemgeste Zurück wird abgefangen: in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in Ruhe ohne Wirkung. Die Seite wird nie verlassen oder neu geladen. Ein ADR ist gefordert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-009
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Keine Bildschirmtastatur außer bei „Import als Text“. Beträge gehen über Stufen-Chips, Häfen über die Karte (siehe Widerspruch W4)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-010
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Eine Wahl ist im nächsten Bild sichtbar (≤ 16 ms bei 60 Hz). Ein Sheet beginnt ≤ 33 ms nach dem Kartentreffer und fährt in 200 ms ein. Der Griff folgt dem Finger 1:1."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-011
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalten, die Simulation läuft weiter."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-012
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Alle Texte laufen über Sprachschlüssel der besitzenden Systeme, die eigenen mit Präfix `eo_`. Ob der getrennte Touch-Fokus (Dual-Focus, Godot 4.6) Druckzustand und Wahl wie beschrieben zeigt, ist offen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-001
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Bei der Anlage einer Welt entsteht als Erstes der Abschnitt `identitaet` (v1: `name`, `hausfarbe`, `heimathafen`), noch vor dem Startzustand von Investitionen. Er ändert sich nie und zählt zur Prüfsumme des Simulationszustands."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-002
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Die Lesesicht `identitaet_lesen()` liefert `name`, `hausfarbe_schluessel`, `hausfarbe_hex`, `heimathafen`, `heimatregion`. Sie gibt keine veränderbare Referenz heraus."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-003
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Die Hausfarbe wird als Schlüssel gespeichert. Den Hex-Wert liefern die Darstellungsdaten. Ist der Schlüssel unbekannt, gilt Minze `#40D0B0`, und der Zustand bleibt unverändert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-004
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Abschnitt und Lesesicht laufen headless und deterministisch. Zwischenstand, Prognose-Fork und Kontrollverlauf kopieren den Abschnitt byte-gleich."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-005
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Texteingabe im Godot-Web-Build auf iPhone und Android: Tastatur, Umlaute und das automatische `’` von iOS. Das ist ungeprüft. Der Rückweg ist ein HTML-Eingabefeld über `JavaScriptBridge`. Ein Spike ist vor dem Bau gefordert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-006
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Die Namensformeln brauchen Unicode-Kategorien (L*, U+0000 bis U+017F), NFC-Normalisierung und Casefolding. Ob GDScript oder die Engine das liefern, nennt das GDD nicht (siehe O10)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-007
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Gründung: Erst die Bestätigung beansprucht eine neue Generation und schreibt den Startzustand in beide Plätze. Ein Doppeltipp ist gesperrt, es entsteht genau eine Welt. Scheitert das Schreiben, gilt der Zustand „Schreiben gescheitert“ bis zum Neuladen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-008
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Ladeprüfung: Fehlt `identitaet`, ist der Name leer oder länger als 32 Codepunkte, scheitert das Laden. Für `identitaet` gibt es keine Migration."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-identitaet-009
+  system: identitaet
+  gdd: design/gdd/reederei-identitaet.md
+  requirement: "Bei offener Bildschirmtastatur rückt das Blatt darüber, und „Reederei gründen“ bleibt sichtbar. Dafür braucht es die Tastaturhöhe bzw. das Visual Viewport vom Host."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-001
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Der Ladebildschirm steht bis zum Ladeergebnis von Spielstand: statisch, ohne Bewegung, ohne Bedienelement. Eine Ladezeit-Vorgabe fehlt (siehe O12)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-002
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Die Verteilung auf genau einen Bildschirm folgt dem Ladeergebnis L1 bis L10 und dem Kontext Tab oder App."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-003
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Der Host erkennt Tab gegenüber Home-Screen-App (Spike 3: `display-mode: standalone`, `navigator.standalone`) und iOS gegenüber anderen Systemen für den Text der Anleitung. Für die iOS-Erkennung ist ein ADR gefordert, und der User-Agent ist eingefroren (Spike 1 L37)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-004
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Installation: Die Anleitung hat keinen Install-Knopf, weil iOS keine Aufforderung bietet. Ein Web-Manifest mit `display: standalone` genügt. Die App startet mit leerem Speicher, daher ist der Umzug nur über Export und Import möglich (Link „Spielstand importieren“, L136)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-005
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Fehlt IndexedDB (privates Fenster): Zustand „Ohne Speicher“, Dialog und Hinweisband, kein Gründungsblatt."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-006
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Der Abschnitt `einstieg` (v1, `teil1_fertig`, `teil2_fertig`) liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme. Er reist mit Export und Import und wird in die neue Welt übernommen. Fehlt er, gilt false, false."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-007
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Einstieg sendet keine Kommandos und liest nur Lesesichten. Ein Lauf mit Einstieg und einer ohne ergeben dieselbe Prüfsumme und dasselbe Log."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-008
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Solange ein Schritt steht, wirken nur die Knöpfe der Textkarte. Karte, Leiste und Sheets nehmen nichts an, der Querformat-Hinweis liegt darüber. Das verlangt eine zentrale Eingabe-Sperre über 15 und 17."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-009
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereigniszeitpunkten. Die Wartezeit liest Einstieg aus der Regeldatei des Nachweises (`schliessen_halten_ms`, `schliessen_max_ms`)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-einstieg-010
+  system: einstieg
+  gdd: design/gdd/einstieg.md
+  requirement: "Der Text skaliert mit der Systemschrift bis 200 %. Die Textkarte wächst nach oben, die Knöpfe bleiben unter `daumen_oben`."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-001
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Die Messung läuft nur auf der Host-Seite. Sie schreibt nie in Simulationszustand, Log oder Journal und vergibt keine Kommandos. Ein Architektur-Scan findet 0 Aufrufe von `KommandoPort` oder von Kern-Schreibern; Aufrufe von `LesesichtPort.log_lesen` sind erlaubt und zählen als Lesen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-002
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Host-Eingänge: Wanduhr UTC, Zeitzonen-Offset (Web: `Date.getTimezoneOffset`, Vorzeichen umgekehrt, fehlt er, gilt 0) und Build-Kennung. Der Kern sieht keine Wanduhr."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-003
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Ein Besuchssatz entsteht bei einem von drei Auslösern (Öffnen, Live nach neuer Welt, Import ohne Öffnen). Er wird vor dem Sicherungspunkt am Ende des Nachholens angehängt, nicht erst beim Verstecken."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-004
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Der Abschnitt `messung` (v1) hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme, reist mit `LWEX` und wird bei neuer Welt übernommen."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-005
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Die Schalter (`messung_aktiv`, `*_max`, `test_tage`) sind Klasse-B-Daten außerhalb der Regeldaten-Version. Ein Umschalten ändert weder Version noch Zwischenstände."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-006
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage („vollständig“ je Eingriffs-ID), Investitionen (`hub_pm`, Regionen) und Käufe nach `t_i` für Status 3 über `LesesichtPort.log_lesen(ab_index, max_n)`, die Kopien der Log-Einträge mit Spielzeit liefert."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-007
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "„Messung teilen“ erzeugt kompaktes JSON `LWME` v1 (≤ 37 612 B beim Start), mit „Als Text kopieren“ (Zwischenablage) und „Datei teilen“ (`.json`). Große Ganzzahlen dürfen dabei nicht als Float verloren gehen (Spike 1 L32)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-008
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Budget auf dem Referenzgerät: Teilen ≤ 100 ms, Übernahme eines Fensters mit 3 Eingriffen ≤ 1 ms (Maximum aus 20 Läufen)."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-009
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Der Export-Build muss eine Versionskennung (≤ 32 B) setzen, die das Spiel zur Laufzeit lesen kann."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-010
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Das Spiel zeigt aus der Messung nichts an: keinen Tageszähler, keine Quote, kein Prozent, keine Serie. Ein Schlüssel-Scan der Texttabelle prüft das."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-messung-011
+  system: messung
+  gdd: design/gdd/test-messung.md
+  requirement: "Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie kleiner, laufen die Migrationen der Messung."
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-001
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Kern headless, ganzzahlig, deterministisch (Regeln 1–5, Konzept-Bedingungen 1 und 5)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-002
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Ereigniswarteschlange nach Zeit, Phase, Quelle und Nummer; PRNG je Ziehung (Regeln 6–10)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-003
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Kommando-Log, Journal vor Wirkung, wirkungsfreies kommando_pruefen (Regeln 11–14, Konzept-Bedingung 4)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-004
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Eingriffs-IDs 1 bis 2^32−1, nur in Kommando, Log und Nachweis-Eintrag (Regel 15)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-005
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Besitzer und quelle je Stammobjekt (Regel 16)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-006
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Ergebnis je Eingriff allein aus Kontrollverläufen (Regeln 17–19)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-007
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Kontingente eingriffe_nachweis_max + investitionen_nachweis_max ≤ 5 (Regel 18)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-008
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Nachholen in Zeitscheiben (Regeln 20–22)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-009
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Snapshot und Ereignisstrom mit t_lauf als Rechengrenze (Regeln 23–24)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-010
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Fork mit Ersatz-Seed und Rangfolge der Rechenarbeit (Regel 25)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-011
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Speichern über eigene IndexedDB mit zwei Plätzen und Journal (Regel 26)"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-012
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Zustände Laden, Nachholen, Live, Pausiert"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-013
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Keine Scheibe über scheiben_budget_us + c_max_us"
+  created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-014
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Begrenzte Versuche nach Abbruch eines Kontrollverlaufs (Z.398, Z.422)"
+  created: 2026-12-06
+  revised: ""
+  status: active

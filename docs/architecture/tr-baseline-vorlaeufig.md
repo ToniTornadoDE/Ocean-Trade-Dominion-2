@@ -107,6 +107,8 @@ Anzahl: weltdaten 12, liniennetz 12, fracht 12, schiffe 12, engpass 10, wirtscha
 
 ### Widersprüche und offene Punkte (Fundament)
 
+> Stand 2026-11-23, nicht nachgepflegt. Den aktuellen Stand je Punkt führt `docs/architecture/architecture-review-2026-12-06.md`, Abschnitt „Stand der Baseline-Widersprüche“.
+
 1. **Fork und Fracht-Wegplan.** Wegplan liegt außerhalb des Zustands und wird nach dem Laden neu gerechnet (FN:41, FN:241). Fracht muss im Fork mitlaufen (FN:264); Liniennetz/Schiffe betonen „nichts außerhalb des Schlüssels“ (LN:95, SR:115). Kein GDD sagt, ob ein Fork den Wegplan-Cache kopiert oder neu rechnet. Wirkung: Fork-Kosten auf dem iPhone, Fork-API (Hook „nach Fork/Laden“).
 2. **„Signale“ sind synchrone Aufrufe.** `takt_geaendert` ist direkter Aufruf, keine Ereignisart (LN:284). Fracht verlangt bei `linie_aufgeloest` + `linie_bedient(nein)` im selben Kommando genau eine Neuberechnung, unabhängig von der Reihenfolge (FN:36). Engpass ruft `kai_zugewiesen` mitten in `kai_freigeben` (EG:31). Wirkung: Systemkopplung über deterministische direkte Aufrufe; Godot-Signale mit Verbindungsreihenfolge sind ein Determinismusrisiko (abgeleitet). Re-Entranz (Schiffe → Engpass → Schiffe) muss erlaubt und definiert sein.
 3. **Post-Load-Reihenfolge nicht zentral definiert.** Weltdaten-Lader zuerst (SP:49), `hat_kennung` in Migrationen (WD:252), Wegplan vor erstem Ereignis (FN:241), Kai-Zuweisung bei gestiegenem `start_kais` beim Laden der Regeldaten (EG:280, mit Rückruf in Schiffe). Wirkung: Architektur braucht eine definierte Post-Load-Phase mit fester Systemreihenfolge.
@@ -244,6 +246,8 @@ Kürzel: BM = Brennpunkte und Maßnahmen, PG = Prognose, NW = Nachweis, IN = Inv
 
 
 ### Widersprüche und offene Punkte (Entscheiden)
+
+> Stand 2026-11-23, nicht nachgepflegt. Den aktuellen Stand je Punkt führt `docs/architecture/architecture-review-2026-12-06.md`, Abschnitt „Stand der Baseline-Widersprüche“.
 
 **W1 (zentral): Kontrollverläufe nur neben Live gegen Erwartungen an den Zeitpunkt des Nachweises.**
 Kern Z.97: „Forks und Kontrollverläufe laufen nur neben Live.“ Kern Regel 25 (Z.82) sagt dasselbe („neben Live“), nennt in der Rangfolge aber nur „Live-Ereignisse → Prognose → Kontrollverläufe“ und lässt offen, ob Nachholscheiben mitzählen. Kern Z.498 sagt, die Verläufe „verzögern das Öffnen nicht, nur das Erscheinen des Nachweises“; Z.422 sagt, der älteste Auftrag „setzt beim nächsten Besuch fort“.
@@ -415,6 +419,8 @@ Zählung: karte 12, zeitraffer 12, oberflaeche 12, identitaet 9, einstieg 10, me
 ---
 
 ### Widersprüche und offene Punkte (Anzeige)
+
+> Stand 2026-11-23, nicht nachgepflegt. Den aktuellen Stand je Punkt führt `docs/architecture/architecture-review-2026-12-06.md`, Abschnitt „Stand der Baseline-Widersprüche“.
 
 **Widersprüche**
 
