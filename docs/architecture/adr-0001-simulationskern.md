@@ -120,7 +120,7 @@ Alle Zustandsänderungen laufen über `KommandoPort.kommando_pruefen` (wirkungsf
 | Entscheidungs-Oberfläche | alle Spielerkommandos; `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot | Lesesichten, Kern-Status (Live, Pausiert, „Sichern hängt“, „woanders geöffnet“) | einzige Spieler-Front; liest keinen Kernzustand direkt |
 | KI-Reederei | KI-Kommandos über dieselbe API im Kern, Eingriffs-ID 0 | Lesesichten im Kern | Konzept-Bedingung 4 |
 | Prognose | Kommandos nur in den eigenen Fork | Fork-Ergebnis | nie in Live |
-| Nachweis | Kommandos des Logs ohne den gemessenen Eingriff nur in Kontrollverläufe | Kontrollverlauf-Ergebnis, Log | nie in Live |
+| Nachweis | sendet nicht; legt Kontrollaufträge an. Der Kern spielt im Kontrollverlauf die geloggten Spielerkommandos ohne den gemessenen Eingriff selbst ab (Kern Regel 17, ADR-0005) | Kontrollverlauf-Ergebnis, Log | nie in Live |
 | Brennpunkte | sendet nicht | Meldung über angenommene Kommandos (Kern Z.106) | zählt Maßnahmen |
 | Karte, Identität (Anzeige), Einstieg | senden nicht | Lesesichten | — |
 | Zeitraffer | sendet nicht | `EreignisstromPort`, meldet `t_lauf` zurück | — |
@@ -157,7 +157,7 @@ So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet�
 **Zwischenstände (S2-a).**
 
 - `zwischenstand_max` bleibt 2. Der älteste Auftrag rechnet zuerst.
-- Entsteht ein dritter Zwischenstand, gilt der älteste offene Auftrag als „nicht ermittelt“. Das entspricht Nachweis Z.252 („das alte rechnet zuerst weiter“), solange nur zwei offen sind.
+- Entsteht ein dritter Zwischenstand, gelten alle offenen Aufträge des ältesten Fensters als „nicht ermittelt“ (ADR-0006; die Ergebnisse eines Fensters erscheinen nur gemeinsam, Nachweis Regel 7). Das entspricht Nachweis Z.252 („das alte rechnet zuerst weiter“), solange nur zwei offen sind.
 - Ein Warnhinweis vor dem Bestätigen eines Eingriffs, der einen Auftrag verdrängen würde, ist eine optionale GDD-Folge für Nachweis und EO. Der Kern liefert dafür in der Lesesicht `verdraengt_bei_naechstem_eingriff`.
 
 **Rückfall und Unterbrechung.**

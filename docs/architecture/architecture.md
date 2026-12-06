@@ -85,7 +85,8 @@ Code-Wurzel `src/` (Godot), Tests unter `tests/unit/<system>/` und `tests/integr
 
 - **Entscheidungs-Oberfläche:** die einzige Spieler-Front. Sie sendet alle Spielerkommandos und ruft `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot. Sie liest keinen Kernzustand, nur Lesesichten und den Kern-Status über `LesesichtPort`.
 - **KI-Reederei:** sendet ihre Kommandos innerhalb des Kerns über dieselbe Kommando-API (Konzept-Bedingung 4), mit Eingriffs-ID 0.
-- **Prognose und Nachweis:** senden Kommandos nur in ihre eigenen Forks, nie in Live.
+- **Prognose:** sendet Kandidaten-Kommandos nur in ihre eigenen Forks, nie in Live.
+- **Nachweis:** sendet nicht. Im Kontrollverlauf spielt der Kern die geloggten Spielerkommandos ohne den gemessenen Eingriff selbst ab (Kern Regel 17).
 - **Testgerüst:** sendet über den Port nur in Testbauten. Test-Messung sendet nie (Test-Messung AC-1/AC-2), sie liest nur.
 
 Die Systeme Liniennetz (`takt_setzen`, `linie_aufloesen`), Schiffe (`schiffszahl_setzen`), Engpass (`grundsatz_setzen`), Wirtschaft (`kredit_aufnehmen`, `kredit_tilgen`) und Investitionen (`linie_kaufen`, `kai_kaufen`, `schiff_kaufen`, `region_erschliessen`) sind keine Sender. Sie **besitzen** ihre Kommandoarten, das heißt, sie prüfen sie und führen sie aus. Brennpunkte erzeugt die Kandidaten für Maßnahmen und erhält angenommene Kommandos als Meldung (Kern Z.106), um Maßnahmen zu zählen; gesendet wird von der Oberfläche.
@@ -253,7 +254,7 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 | `simulationskern.md` | Tuning-Tabelle | neue Klasse-B-Werte `nachweis_vorlauf_us`, `kontroll_anteil_min` |
 | `nachweis.md` | Z.250, Z.252, AC-55 | an Nachweis-Vorlauf und Verdrängung des ältesten Zwischenstands anpassen |
 | Liniennetz, Schiffe, Fracht, Wirtschaft, Ereignisse, KI-Reederei, Investitionen | Tag-Felder und -Weitergabe | Tag-Listen streichen |
-| `ki-reederei.md` | Z.284, AC-45, Z.560 | Befund-Schwelle = `c_max_us`; Gegenmittel ist das Teilen des Zugs |
+| `ki-reederei.md` | Z.284, AC-45, Z.560 | Befund-Schwelle = `c_max_us`; über `c_max_us` entscheidet `technical-director` (möglich: Teilen des Zugs, ADR-0005) |
 | `ki-reederei.md` | OQ 1 | `ki_zug` ID 30, Phase 60; das Konto ist erstes Stammobjekt eines Besitzers (ADR-0005) |
 | `spielstand.md` | Regel 11 | Ladereihenfolge nach ADR-0002 Abschnitt 9 klarstellen (Journal anhängen getrennt von Wirken) |
 | `spielstand.md` | Journal | Obergrenze `journal_eintraege_max` nur, wenn der Nutzer seine Entscheidung vom 2026-11-13 („keine harte Grenze im MVP“) ändert; sonst nur zählen und protokollieren |
