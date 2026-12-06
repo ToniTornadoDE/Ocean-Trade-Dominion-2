@@ -44,7 +44,7 @@ requirements:
 - id: TR-weltdaten-001
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Weltdaten zerfallen in Regeldaten (Klasse A des Kerns, Teil von Version und Abdruck) und Darstellungsdaten (nicht in Prüfsumme, nicht in Regeldaten-Version). Zwei getrennte Datenpfade."
+  requirement: "Weltdaten zerfallen in Regeldaten (Klasse A des Kerns, Teil von Version und Abdruck) und Darstellungsdaten (nicht in Prüfsumme, nicht in Regeldaten-Version). Zwei getrennte Datenpfade (WD:27, WD:52)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -52,7 +52,7 @@ requirements:
 - id: TR-weltdaten-002
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Weltdaten sind zur Laufzeit unveränderlich; Leser liefert Kopien/Readonly-Werte, Änderung einer Rückgabe ändert den Katalog nicht. Architektur-Scan: Fachsysteme schreiben nie hinein."
+  requirement: "Weltdaten sind zur Laufzeit unveränderlich; Leser liefert Kopien/Readonly-Werte, Änderung einer Rückgabe ändert den Katalog nicht (WD:28, AC-19 WD:389). Architektur-Scan: Fachsysteme schreiben nie hinein (WD:408)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -60,7 +60,7 @@ requirements:
 - id: TR-weltdaten-003
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Stabile ganzzahlige Kennungen ab 1 für Region, Hafen, Schiffsklasse; nie wiederverwendet; Bauwerkzeug führt Liste aller je vergebenen Kennungen. Abfrage `hat_kennung(art, id)` für alle Fachsysteme."
+  requirement: "Stabile ganzzahlige Kennungen ab 1 für Region, Hafen, Schiffsklasse; nie wiederverwendet; Bauwerkzeug führt Liste aller je vergebenen Kennungen (WD:33, AC-12 WD:377). Abfrage `hat_kennung(art, id)` für alle Fachsysteme (WD:33, WD:113)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -68,7 +68,7 @@ requirements:
 - id: TR-weltdaten-004
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Geordnete Durchläufe: Listen aufsteigend nach Kennung, Distanzen nach (`hafen_a`,`hafen_b`); Lader sortiert, Dateireihenfolge bedeutungslos; ungeordnete Container im Kern verboten."
+  requirement: "Geordnete Durchläufe: Listen aufsteigend nach Kennung, Distanzen nach (`hafen_a`,`hafen_b`); Lader sortiert, Dateireihenfolge bedeutungslos; ungeordnete Container im Kern verboten (WD:34, AC-13 WD:383)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -76,7 +76,7 @@ requirements:
 - id: TR-weltdaten-005
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Alle Regeldaten-Zahlen sind Ganzzahlen mit fester Einheit/`skala`; 65.0 gilt als 65, 65.5 ungültig, nie runden oder klemmen. Entschieden in ADR-0004: Jeder Zahlenwert steht als JSON-String und wird von einem eigenen Ganzzahl-Parser ohne Fließkomma gelesen; `65.5` ergibt `nicht_ganzzahlig`."
+  requirement: "Alle Regeldaten-Zahlen sind Ganzzahlen mit fester Einheit/`skala`; 65.0 gilt als 65, 65.5 ungültig, nie runden oder klemmen (WD:38, WD:246, AC-14/15 WD:384-385). Entschieden in ADR-0004: Jeder Zahlenwert steht als JSON-String und wird von einem eigenen Ganzzahl-Parser ohne Fließkomma gelesen; `65.5` ergibt `nicht_ganzzahlig` (WD:417)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -84,7 +84,7 @@ requirements:
 - id: TR-weltdaten-006
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Lade-Prüfung in fester Reihenfolge mit Fehlerarten `abdruck` … `distanz_tabelle`; ein Verstoß → kein Regeldaten-Objekt, Spiel startet nicht, beide Spielstandplätze bytegleich, Export bleibt erreichbar."
+  requirement: "Lade-Prüfung in fester Reihenfolge mit Fehlerarten `abdruck` … `distanz_tabelle`; ein Verstoß → kein Regeldaten-Objekt, Spiel startet nicht, beide Spielstandplätze bytegleich, Export bleibt erreichbar (WD:51, WD:244, AC-22 WD:397)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -92,7 +92,7 @@ requirements:
 - id: TR-weltdaten-007
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Jeder Abschnitt der Regeldaten trägt einen eigenen Abdruck: SHA-256 über die kanonische Kodierung des Abschnitts nach Normalisierung (Zahlen-Strings zu Ganzzahlen, Listen sortiert), als 64 Hex-Zeichen in Kleinbuchstaben. Der Build speichert je `regeldaten_version` die Abdrücke aller Abschnitte und bricht bei Inhaltsänderung ohne Versionssprung ab; der Lader rechnet und prüft sie mit demselben Code. Der Abdruck des Abschnitts `welt` deckt die Weltdaten, die Phasen des Kerns deckt der Abschnitt `kern`."
+  requirement: "Jeder Abschnitt der Regeldaten trägt einen eigenen Abdruck: SHA-256 über die kanonische Kodierung des Abschnitts nach Normalisierung (Zahlen-Strings zu Ganzzahlen, Listen sortiert), als 64 Hex-Zeichen in Kleinbuchstaben. Der Build speichert je `regeldaten_version` die Abdrücke aller Abschnitte und bricht bei Inhaltsänderung ohne Versionssprung ab; der Lader rechnet und prüft sie mit demselben Code. Der Abdruck des Abschnitts `welt` deckt die Weltdaten, die Phasen des Kerns deckt der Abschnitt `kern` (WD:52, WD:59, AC-11 WD:376, AC-21 WD:391; ADR-0004 Abschnitt 3, WD:416)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -100,7 +100,7 @@ requirements:
 - id: TR-weltdaten-008
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Bauwerkzeug (offline) prüft Toleranzband, Dreiecksregel, Land-Kollision, Knick, Hafenabstand, Referenzraum 390 × 844 dp; diese Prüfungen laufen nie auf dem Gerät. Entschieden in ADR-0004: Das Bauwerkzeug ist headless GDScript unter `tools/weltdaten/`, der Testpfad ist `tests/unit/weltdaten_bau/`."
+  requirement: "Bauwerkzeug (offline) prüft Toleranzband, Dreiecksregel, Land-Kollision, Knick, Hafenabstand, Referenzraum 390 × 844 dp; diese Prüfungen laufen nie auf dem Gerät (WD:47, WD:230-240, WD:262). Entschieden in ADR-0004: Das Bauwerkzeug ist headless GDScript unter `tools/weltdaten/`, der Testpfad ist `tests/unit/weltdaten_bau/` (WD:362, WD:416)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -108,7 +108,7 @@ requirements:
 - id: TR-weltdaten-009
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Fehlerhafte Darstellungsdaten blockieren die Simulation nicht: Leser liefert leere Bogenliste (= Gerade), Paar in `darstellungsfehler`, Protokolleintrag; Prüfsumme unverändert. Fehlender Text → „Hafen 3“, nie roher Schlüssel."
+  requirement: "Fehlerhafte Darstellungsdaten blockieren die Simulation nicht: Leser liefert leere Bogenliste (= Gerade), Paar in `darstellungsfehler`, Protokolleintrag; Prüfsumme unverändert (WD:247, AC-27 WD:403). Fehlender Text → „Hafen 3“, nie roher Schlüssel (WD:248)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -116,7 +116,7 @@ requirements:
 - id: TR-weltdaten-010
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Namen nur als `name_key` (`[a-z][a-z0-9_.]*`); Texte gehören nicht zu Regeldaten/Abdruck; neue Sprachfassung braucht keine neue Version."
+  requirement: "Namen nur als `name_key` (`[a-z][a-z0-9_.]*`); Texte gehören nicht zu Regeldaten/Abdruck; neue Sprachfassung braucht keine neue Version (WD:39, WD:248)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -124,7 +124,7 @@ requirements:
 - id: TR-weltdaten-011
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Laufzeit der Regeldaten-Prüfung zählt zur Startzeit; ADR-0004 Abschnitt 8 setzt das Budget vorläufig auf ≤ 100 ms. MVP-Umfang 6/12/66/2, Wachstum auf 25 Häfen/300 Distanzen vorgesehen."
+  requirement: "Laufzeit der Regeldaten-Prüfung zählt zur Startzeit (WD:319); ADR-0004 Abschnitt 8 setzt das Budget vorläufig auf ≤ 100 ms. MVP-Umfang 6/12/66/2 (WD:29, AC-28 WD:404), Wachstum auf 25 Häfen/300 Distanzen vorgesehen (WD:262)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -132,7 +132,7 @@ requirements:
 - id: TR-weltdaten-012
   system: weltdaten
   gdd: design/gdd/weltdaten.md
-  requirement: "Entfernte Kennung im Zustand eines Fachsystems → dieses System meldet „Migration gescheitert“ (kein Teil-Laden); entfernte Kennung in geloggtem Kommando → Kommando verworfen, Eingriff „nicht ermittelt (Regeländerung)“, E unverändert."
+  requirement: "Entfernte Kennung im Zustand eines Fachsystems → dieses System meldet „Migration gescheitert“ (kein Teil-Laden); entfernte Kennung in geloggtem Kommando → Kommando verworfen, Eingriff „nicht ermittelt (Regeländerung)“, E unverändert (WD:252-253, AC-25/29 WD:400-401)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -140,7 +140,7 @@ requirements:
 - id: TR-liniennetz-001
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Linie ist Stammobjekt mit fester Feldliste (`quelle`, `besitzer`, `haefen`, `takt_stufe`, `takt_seit`, `status`, `letzte_abfahrt`/`letzte_gefahren`/`abstaende` je Richtung, `zaehler_abfahrt`). Die Linie speichert keine Eingriffs-ID und keine Tag-Liste; die IDs von `linie_kaufen`, `takt_setzen` und `linie_aufloesen` stehen nur in Kommando, Log und Nachweis-Eintrag. Hafenfolge unveränderlich."
+  requirement: "Linie ist Stammobjekt mit fester Feldliste (`quelle`, `besitzer`, `haefen`, `takt_stufe`, `takt_seit`, `status`, `letzte_abfahrt`/`letzte_gefahren`/`abstaende` je Richtung, `zaehler_abfahrt`) (LN:29). Die Linie speichert keine Eingriffs-ID und keine Tag-Liste; die IDs von `linie_kaufen`, `takt_setzen` und `linie_aufloesen` stehen nur in Kommando, Log und Nachweis-Eintrag (LN:29, LN:52, LN:93; ADR-0001 Entscheidung 5). Hafenfolge unveränderlich (LN:33)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -148,7 +148,7 @@ requirements:
 - id: TR-liniennetz-002
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1; gesamter Zustand unter dem Schlüssel (Fork kopiert alles). Gespeichert wird der Stufen-Index, nicht die Sekunden."
+  requirement: "Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1; gesamter Zustand unter dem Schlüssel (Fork kopiert alles) (LN:94-95, AC-58 LN:521). Gespeichert wird der Stufen-Index, nicht die Sekunden (LN:243)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -156,7 +156,7 @@ requirements:
 - id: TR-liniennetz-003
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Synchrone Aufruf-API für Schiffe und Reisen: `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie,richtung,n)`, `abfahrt_storniert(linie,richtung,n)`; Rückgabe ist nur die Zeit mit der Kennung der Abfahrt bzw. die Zeiten, ohne Tag-Liste; im selben Ereignis/Kommando. Fehlaufrufe: Zustand bleibt, Fehlerzähler +1."
+  requirement: "Synchrone Aufruf-API für Schiffe und Reisen: `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu(linie,richtung,n)`, `abfahrt_storniert(linie,richtung,n)`; Rückgabe ist nur die Zeit mit der Kennung der Abfahrt bzw. die Zeiten, ohne Tag-Liste; im selben Ereignis/Kommando (LN:39, LN:215, LN:220, LN:269). Fehlaufrufe: Zustand bleibt, Fehlerzähler +1 (LN:213)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -164,7 +164,7 @@ requirements:
 - id: TR-liniennetz-004
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Kommandos `takt_setzen`, `linie_aufloesen` (eigene), `linie_anlegen` nur als Teilprüfung/-wirkung von `linie_kaufen`; feste Ablehnungsgründe in Tabellenreihenfolge; Prüfung wirkungsfrei, auch über `kommando_pruefen`."
+  requirement: "Kommandos `takt_setzen`, `linie_aufloesen` (eigene), `linie_anlegen` nur als Teilprüfung/-wirkung von `linie_kaufen`; feste Ablehnungsgründe in Tabellenreihenfolge; Prüfung wirkungsfrei, auch über `kommando_pruefen` (LN:49-55)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -172,7 +172,7 @@ requirements:
 - id: TR-liniennetz-005
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "KI-Kommandos werden nach Prüfung angenommen, wirken am Ende der Sekunde (Phase 255); KI gibt höchstens ein Kaufkommando je Besitzer und Sekunde, damit `linien_max`/`linie_doppelt` nicht gegen denselben Zustand prüfen."
+  requirement: "KI-Kommandos werden nach Prüfung angenommen, wirken am Ende der Sekunde (Phase 255); KI gibt höchstens ein Kaufkommando je Besitzer und Sekunde, damit `linien_max`/`linie_doppelt` nicht gegen denselben Zustand prüfen (LN:55, LN:221)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -180,7 +180,7 @@ requirements:
 - id: TR-liniennetz-006
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Keine eigenen Ereignisarten, keine Zufallsziehungen, alle Zeiten Sekunden `skala` 1, `KEINE` = −1. Meldungen `takt_geaendert`, `linie_angelegt`, `linie_aufgeloest` sind direkte Aufrufe, keine Ereignisart."
+  requirement: "Keine eigenen Ereignisarten, keine Zufallsziehungen, alle Zeiten Sekunden `skala` 1, `KEINE` = −1 (LN:88-90, LN:103). Meldungen `takt_geaendert`, `linie_angelegt`, `linie_aufgeloest` sind direkte Aufrufe, keine Ereignisart (LN:283)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -188,7 +188,7 @@ requirements:
 - id: TR-liniennetz-007
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Abfahrt ist Bewegungsobjekt mit Kennung aus `quelle` der Linie + Zähler `abfahrt` (2^32 je Linie); keine Liste offener Abfahrten im Zustand."
+  requirement: "Abfahrt ist Bewegungsobjekt mit Kennung aus `quelle` der Linie + Zähler `abfahrt` (2^32 je Linie); keine Liste offener Abfahrten im Zustand (LN:40, LN:92, LN:214)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -196,7 +196,7 @@ requirements:
 - id: TR-liniennetz-008
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Lesesicht je Linie (`takt_h`, `abfahrten_je_tag`, `ist_abstand_h`, `lage`, `lage_grund`, `frei_ab`, `schiffe_bedarf`, `schiffe_bedarf_je_stufe`) und `bedarf_vorschau(haefen)` ohne Zustandsänderung; `lage` wird gelesen, nicht gespeichert; Eingabe `schiffe_zugeteilt` kommt aus Schiffe."
+  requirement: "Lesesicht je Linie (`takt_h`, `abfahrten_je_tag`, `ist_abstand_h`, `lage`, `lage_grund`, `frei_ab`, `schiffe_bedarf`, `schiffe_bedarf_je_stufe`) und `bedarf_vorschau(haefen)` ohne Zustandsänderung; `lage` wird gelesen, nicht gespeichert; Eingabe `schiffe_zugeteilt` kommt aus Schiffe (LN:64, LN:97, LN:144)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -204,7 +204,7 @@ requirements:
 - id: TR-liniennetz-009
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "64-Bit-Ganzzahlarithmetik ohne Division in `lage` (größtes Produkt ≈ 5,2·10^13)."
+  requirement: "64-Bit-Ganzzahlarithmetik ohne Division in `lage` (größtes Produkt ≈ 5,2·10^13) (LN:148)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -212,7 +212,7 @@ requirements:
 - id: TR-liniennetz-010
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Regeldaten Klasse A: `takt_stufen_s` (jede Stufe teilt 86400), `haefen_je_linie_max` 4, `linien_max` 12, `abstaende_fenster`, `lage_schwelle_pm`."
+  requirement: "Regeldaten Klasse A: `takt_stufen_s` (jede Stufe teilt 86400), `haefen_je_linie_max` 4, `linien_max` 12, `abstaende_fenster`, `lage_schwelle_pm` (LN:96, LN:114, LN:127, LN:201)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -220,7 +220,7 @@ requirements:
 - id: TR-liniennetz-011
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPhone 18 Pro. Kein Budget je `abfahrt_reservieren`; Kern nennt nur Mittel 38 µs je Ereignis über alle Systeme. Aufruf berührt konstant viele Felder."
+  requirement: "Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPhone 18 Pro (AC-66, LN:534). Kein Budget je `abfahrt_reservieren`; Kern nennt nur Mittel 38 µs je Ereignis über alle Systeme (LN:531). Aufruf berührt konstant viele Felder (AC-65, LN:533)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -228,7 +228,7 @@ requirements:
 - id: TR-liniennetz-012
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten."
+  requirement: "Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten (LN:330, AC-74 LN:545)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -236,7 +236,7 @@ requirements:
 - id: TR-fracht-001
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Ladung ist Bewegungsobjekt (Kennung = `quelle` Ursprungshafen + Zähler; Felder `herkunft`, `ziel`, `menge`, `besitzer`, `hafen`, `warten_seit`, `lade_hafen`, ohne Tag-Liste); Häfen sind Stammobjekte der Welt (Besitzer 0). Beim Teilen bekommt der fahrende Teil nur eine neue Kennung."
+  requirement: "Ladung ist Bewegungsobjekt (Kennung = `quelle` Ursprungshafen + Zähler; Felder `herkunft`, `ziel`, `menge`, `besitzer`, `hafen`, `warten_seit`, `lade_hafen`, ohne Tag-Liste); Häfen sind Stammobjekte der Welt (Besitzer 0) (FN:30). Beim Teilen bekommt der fahrende Teil nur eine neue Kennung (FN:37, FN:222)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -244,7 +244,7 @@ requirements:
 - id: TR-fracht-002
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Ereignisse `fracht_entsteht` (Phase 10, genau eins je Hafen mit `aufkommen` > 0) und `nachfrage_wandel` (Phase 5, 00:00 Weltzeit, je Spieltag einzeln nachgeholt)."
+  requirement: "Ereignisse `fracht_entsteht` (Phase 10, genau eins je Hafen mit `aufkommen` > 0) und `nachfrage_wandel` (Phase 5, 00:00 Weltzeit, je Spieltag einzeln nachgeholt) (FN:31, FN:34, FN:212)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -252,7 +252,7 @@ requirements:
 - id: TR-fracht-003
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Zufall nur über `zufall_wert(welt_seed, quelle_hafen, art, index)` mit Index 3n/3n+1/3n+2; Index steigt auch ohne Ladung; Start über Art `fracht_start` Index 0. Stub muss reihenfolgeunabhängig sein."
+  requirement: "Zufall nur über `zufall_wert(welt_seed, quelle_hafen, art, index)` mit Index 3n/3n+1/3n+2; Index steigt auch ohne Ladung; Start über Art `fracht_start` Index 0 (FN:31, FN:69). Stub muss reihenfolgeunabhängig sein (FN:375)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -260,7 +260,7 @@ requirements:
 - id: TR-fracht-004
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Ganzzahl-Determinismus: `rund_div` überall, `ab_div` nur an drei benannten Stellen, `zufall_bereich(w,n) = (w·n) >> 32`, kein Fließkomma, alle Listen nach Kennung/Schlüssel geordnet."
+  requirement: "Ganzzahl-Determinismus: `rund_div` überall, `ab_div` nur an drei benannten Stellen, `zufall_bereich(w,n) = (w·n) >> 32`, kein Fließkomma, alle Listen nach Kennung/Schlüssel geordnet (FN:40, FN:69)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -268,7 +268,7 @@ requirements:
 - id: TR-fracht-005
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Zustand `fracht` Version 1: Gewichte, Faktoren, wartende und fahrende Ladungen, Zähler und Index je Hafen, Menge bedienter Linien, TEU-Zähler (gesamt je Besitzer, heute je Besitzer und Zielhafen)."
+  requirement: "Zustand `fracht` Version 1: Gewichte, Faktoren, wartende und fahrende Ladungen, Zähler und Index je Hafen, Menge bedienter Linien, TEU-Zähler (gesamt je Besitzer, heute je Besitzer und Zielhafen) (FN:41)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -276,7 +276,7 @@ requirements:
 - id: TR-fracht-006
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Wegplan je Besitzer ist abgeleiteter Cache außerhalb des Zustands; wird nach Laden vor dem ersten Ereignis neu gerechnet und sonst nur, wenn sich die Menge aktiver und bedienter Linien ändert (genau einmal je Kommando). Im Ladeablauf ist das Schritt 8, nach der Übernahme durch den Kern und vor der Kai-Zuweisung von Engpass. Test-Seam `wegplan_rechnungen`."
+  requirement: "Wegplan je Besitzer ist abgeleiteter Cache außerhalb des Zustands; wird nach Laden vor dem ersten Ereignis neu gerechnet und sonst nur, wenn sich die Menge aktiver und bedienter Linien ändert (genau einmal je Kommando) (FN:36, FN:41, FN:241, FN:267). Im Ladeablauf ist das Schritt 8, nach der Übernahme durch den Kern und vor der Kai-Zuweisung von Engpass (SP:49; ADR-0002 Abschnitt 9). Test-Seam `wegplan_rechnungen` (FN:376)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -284,7 +284,7 @@ requirements:
 - id: TR-fracht-007
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Synchrone API für Schiffe: `ladung_holen(hafen,linie,richtung,frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie,bedient)`; Posten = Kennung, Menge, Ausstiegshafen, ohne Tag-Liste; holt vorher `lade_regeln(besitzer,hafen)` bei Engpass."
+  requirement: "Synchrone API für Schiffe: `ladung_holen(hafen,linie,richtung,frei)`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie,bedient)`; Posten = Kennung, Menge, Ausstiegshafen, ohne Tag-Liste; holt vorher `lade_regeln(besitzer,hafen)` bei Engpass (FN:37-43, FN:61-63, FN:257)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -292,7 +292,7 @@ requirements:
 - id: TR-fracht-008
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Meldet `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` ohne Tags synchron an Wirtschaft. Nimmt `nachfrage_faktor(hafen, faktor_pm, dauer_s)` von Ereignisse (klein) an; Ende beim Lesen geprüft, kein Ereignis."
+  requirement: "Meldet `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` ohne Tags synchron an Wirtschaft (FN:38, FN:62, FN:258). Nimmt `nachfrage_faktor(hafen, faktor_pm, dauer_s)` von Ereignisse (klein) an; Ende beim Lesen geprüft, kein Ereignis (FN:64, FN:158)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -300,7 +300,7 @@ requirements:
 - id: TR-fracht-009
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Lesesicht Regel 14: wartende TEU je Hafen (Welt/je Besitzer/je Ziel), erste Linie des Wegplans je (Besitzer, Hafen, Ziel), wartende TEU je Linie/Richtung, Weg ja/nein, abgelieferte TEU."
+  requirement: "Lesesicht Regel 14: wartende TEU je Hafen (Welt/je Besitzer/je Ziel), erste Linie des Wegplans je (Besitzer, Hafen, Ziel), wartende TEU je Linie/Richtung, Weg ja/nein, abgelieferte TEU (FN:42)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -308,7 +308,7 @@ requirements:
 - id: TR-fracht-010
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Ereignisbudget: `fracht_ereignisse_tag` ≤ 12·86400/`T_min_s`+1 (Start ≈ 130/Tag, max. 577); Anteil am gemeinsamen Budget 7800/Tag (Fracht, KI, Abrechnung, Ereignisse). Messung offen."
+  requirement: "Ereignisbudget: `fracht_ereignisse_tag` ≤ 12·86400/`T_min_s`+1 (Start ≈ 130/Tag, max. 577); Anteil am gemeinsamen Budget 7800/Tag (Fracht, KI, Abrechnung, Ereignisse) (FN:173-183, FN:279). Messung offen (FN:637)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -316,7 +316,7 @@ requirements:
 - id: TR-fracht-011
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro."
+  requirement: "Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro (FN:332, AC-68 FN:619)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -324,7 +324,7 @@ requirements:
 - id: TR-fracht-012
   system: fracht
   gdd: design/gdd/fracht-und-nachfrage.md
-  requirement: "Fork der Prognose/Nachweis muss `fracht` vollständig mitführen; Speichern/Laden in frischer Instanz liefert identischen Verlauf; fehlender/unbekannter Abschnitt nach Spielstand Regel 12."
+  requirement: "Fork der Prognose/Nachweis muss `fracht` vollständig mitführen (FN:264); Speichern/Laden in frischer Instanz liefert identischen Verlauf (AC-45 FN:543); fehlender/unbekannter Abschnitt nach Spielstand Regel 12 (AC-47 FN:545)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -332,7 +332,7 @@ requirements:
 - id: TR-schiffe-001
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Schiff ist Stammobjekt mit Feldern (`quelle`, `besitzer`, `klasse`, `linie`, `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Posten), ohne Tag-Liste; Reise ist Bewegungsobjekt mit Zähler je Schiff, eine Überführung ist eine Reise mit eigenem Zählerwert. Ein Posten besteht aus Kennung, Menge und Ausstiegshafen."
+  requirement: "Schiff ist Stammobjekt mit Feldern (`quelle`, `besitzer`, `klasse`, `linie`, `hafen`, `richtung`, `abschnitt`, `zustand`, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer`, `ausscheidend`, Posten), ohne Tag-Liste; Reise ist Bewegungsobjekt mit Zähler je Schiff, eine Überführung ist eine Reise mit eigenem Zählerwert (SR:33, SR:50, SR:113). Ein Posten besteht aus Kennung, Menge und Ausstiegshafen (SR:58)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -340,7 +340,7 @@ requirements:
 - id: TR-schiffe-002
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Zustandsmaschine mit sechs Zuständen (Unzugeteilt, Überführung, Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt)."
+  requirement: "Zustandsmaschine mit sechs Zuständen (Unzugeteilt, Überführung, Fährt, Wartet auf Kai, Am Kai, Wartet auf Abfahrt) (SR:77-84)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -348,7 +348,7 @@ requirements:
 - id: TR-schiffe-003
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Ereignisarten `liegezeit_ende` (Phase 20), `abfahrt` (Phase 30), `ankunft` (Phase 40); keine Zufallsziehungen. Veraltete Ereignisse über `planungsnummer` verworfen, kein Fehler – Kern braucht kein Löschen geplanter Ereignisse."
+  requirement: "Ereignisarten `liegezeit_ende` (Phase 20), `abfahrt` (Phase 30), `ankunft` (Phase 40); keine Zufallsziehungen (SR:110-111). Veraltete Ereignisse über `planungsnummer` verworfen, kein Fehler (SR:51-52, SR:264) – Kern braucht kein Löschen geplanter Ereignisse."
   created: 2026-12-06
   revised: ""
   status: active
@@ -356,7 +356,7 @@ requirements:
 - id: TR-schiffe-004
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Kommandos `schiffszahl_setzen` (eigen) und `schiff_anlegen` (Teil von `schiff_kaufen`), Ablehnungsgründe in Reihenfolge, keine Teilzuteilung. Startzustand ruft Teilwirkungen ohne Kommando-Log."
+  requirement: "Kommandos `schiffszahl_setzen` (eigen) und `schiff_anlegen` (Teil von `schiff_kaufen`), Ablehnungsgründe in Reihenfolge, keine Teilzuteilung (SR:68-73). Startzustand ruft Teilwirkungen ohne Kommando-Log (SR:34)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -364,7 +364,7 @@ requirements:
 - id: TR-schiffe-005
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Zustandsschlüssel `schiffe` Version 1, Schiffe aufsteigend nach `quelle`, inkl. Zähler `wartezeit_kai_s` je Besitzer (`wz_summe`, `wz_n`, `wz_t`, int64, monoton) in der Prüfsumme."
+  requirement: "Zustandsschlüssel `schiffe` Version 1, Schiffe aufsteigend nach `quelle`, inkl. Zähler `wartezeit_kai_s` je Besitzer (`wz_summe`, `wz_n`, `wz_t`, int64, monoton) in der Prüfsumme (SR:64, SR:114, AC-45 SR:684, AC-63 SR:729)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -372,7 +372,7 @@ requirements:
 - id: TR-schiffe-006
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss (größte `quelle`) nach t+1, E steigt. Ein Schiff erzeugt ≤ 2 Ereignisse je Sekunde."
+  requirement: "Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss (größte `quelle`) nach t+1, E steigt (AC-59/60 SR:725-726). Ein Schiff erzeugt ≤ 2 Ereignisse je Sekunde (SR:204)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -380,7 +380,7 @@ requirements:
 - id: TR-schiffe-007
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Gerätebudget iPhone 18 Pro/Safari: 7000 Ereignisse in ≤ 1000 ms Wanduhr, Kern bleibt Live, Rückstand < `live_rueckstand_max_s` 5, ≤ 3 Bildintervalle ≥ 33 ms. Schwellen sind Vorschlag."
+  requirement: "Gerätebudget iPhone 18 Pro/Safari: 7000 Ereignisse in ≤ 1000 ms Wanduhr, Kern bleibt Live, Rückstand < `live_rueckstand_max_s` 5, ≤ 3 Bildintervalle ≥ 33 ms (AC-61 SR:727). Schwellen sind Vorschlag."
   created: 2026-12-06
   revised: ""
   status: active
@@ -388,7 +388,7 @@ requirements:
 - id: TR-schiffe-008
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw-Call, auch mit laufender Prognose bei vollem `scheiben_budget_us`."
+  requirement: "Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw-Call, auch mit laufender Prognose bei vollem `scheiben_budget_us` (AC-62 SR:728)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -396,7 +396,7 @@ requirements:
 - id: TR-schiffe-009
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "`flotte_max` 150 je Besitzer ist aus Ereignisbudget abgeleitet (`flotte_grenze` = `ereignisse_pro_tag`·`anteil_schiffe_pm`/(1000·`besitzer_anz`·`e_schiff_max`); Platzhalter 26 000, Anteil 700 ‰)."
+  requirement: "`flotte_max` 150 je Besitzer ist aus Ereignisbudget abgeleitet (`flotte_grenze` = `ereignisse_pro_tag`·`anteil_schiffe_pm`/(1000·`besitzer_anz`·`e_schiff_max`); Platzhalter 26 000, Anteil 700 ‰) (SR:184-202, SR:315-316)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -404,7 +404,7 @@ requirements:
 - id: TR-schiffe-010
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Lesesicht je Schiff, je Linie (`schiffe_zugeteilt`), je Besitzer (Flotte je Klasse, `wartezeit_kai_s(t)`), `zuteilung_vorschau(linie, soll)` ohne Zustandsänderung."
+  requirement: "Lesesicht je Schiff, je Linie (`schiffe_zugeteilt`), je Besitzer (Flotte je Klasse, `wartezeit_kai_s(t)`), `zuteilung_vorschau(linie, soll)` ohne Zustandsänderung (SR:116)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -412,7 +412,7 @@ requirements:
 - id: TR-schiffe-011
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter Ladung fallen."
+  requirement: "Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben (SR:268); `kapazitaet` kann unter Ladung fallen (SR:269)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -420,7 +420,7 @@ requirements:
 - id: TR-schiffe-012
   system: schiffe
   gdd: design/gdd/schiffe-und-reisen.md
-  requirement: "Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung."
+  requirement: "Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung (SR:391, AC-58 SR:721)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -428,7 +428,7 @@ requirements:
 - id: TR-engpass-001
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Kaikapazität je (Besitzer 1–255, Hafen) ohne eigene `quelle`; Kern Regel 16 nennt diese Ausnahme inzwischen selbst. Zustand hält `kais` nur bei Abweichung von `start_kais`."
+  requirement: "Kaikapazität je (Besitzer 1–255, Hafen) ohne eigene `quelle`; Kern Regel 16 nennt diese Ausnahme inzwischen selbst (EG:28, EG:318). Zustand hält `kais` nur bei Abweichung von `start_kais` (EG:28)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -436,7 +436,7 @@ requirements:
 - id: TR-engpass-002
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Synchrone API: `kai_anfragen` (→ `am_kai`/`warten`), `kai_freigeben`, `kai_verlassen`; Rückruf `kai_zugewiesen(schiff)` an Schiffe im selben Schritt, Zuweisung Schiff für Schiff. Fehlaufrufe: nichts ändert sich, Kern-Fehlerzähler +1."
+  requirement: "Synchrone API: `kai_anfragen` (→ `am_kai`/`warten`), `kai_freigeben`, `kai_verlassen`; Rückruf `kai_zugewiesen(schiff)` an Schiffe im selben Schritt, Zuweisung Schiff für Schiff (EG:30-32, EG:110). Fehlaufrufe: nichts ändert sich, Kern-Fehlerzähler +1 (EG:285)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -444,7 +444,7 @@ requirements:
 - id: TR-engpass-003
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Warteschlange speichert keine Reihenfolge; Ordnung wird bei jeder Zuweisung aus Grundsatz + Alterssicherung + `quelle` berechnet."
+  requirement: "Warteschlange speichert keine Reihenfolge; Ordnung wird bei jeder Zuweisung aus Grundsatz + Alterssicherung + `quelle` berechnet (EG:50)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -452,7 +452,7 @@ requirements:
 - id: TR-engpass-004
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "`lade_regeln(besitzer, hafen)` liefert Wahl Beim Laden, Höchstmenge, `umstieg_grenze_teu`; Bremse prüft bei jedem Aufruf die aktuelle Kette, kein gespeicherter Bremszustand."
+  requirement: "`lade_regeln(besitzer, hafen)` liefert Wahl Beim Laden, Höchstmenge, `umstieg_grenze_teu`; Bremse prüft bei jedem Aufruf die aktuelle Kette, kein gespeicherter Bremszustand (EG:57, EG:300)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -460,7 +460,7 @@ requirements:
 - id: TR-engpass-005
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Keine Ereignisse, keine Zufallsziehungen, `rund_div`, kein Fließkomma; einzige `ab_div`-Ausnahme `kais_noetig`."
+  requirement: "Keine Ereignisse, keine Zufallsziehungen, `rund_div`, kein Fließkomma; einzige `ab_div`-Ausnahme `kais_noetig` (EG:75, EG:121)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -468,7 +468,7 @@ requirements:
 - id: TR-engpass-006
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Zustandsschlüssel `engpass` Version 1: abweichende `kais`, `belegt`, Warteschlangen mit `anfrage_t`, `stau_seit`, Grundsätze je Besitzer; Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`; bitgleich unabhängig von Einfügefolge. Beim Laden nichts neu berechnet."
+  requirement: "Zustandsschlüssel `engpass` Version 1: abweichende `kais`, `belegt`, Warteschlangen mit `anfrage_t`, `stau_seit`, Grundsätze je Besitzer; Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`; bitgleich unabhängig von Einfügefolge (EG:76, AC-31 EG:588). Beim Laden nichts neu berechnet (EG:309)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -476,7 +476,7 @@ requirements:
 - id: TR-engpass-007
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Kommandos `grundsatz_setzen` (eigen) und `kais_setzen` (nur Teil von `kai_kaufen`), Ablehnungsgründe in Reihenfolge."
+  requirement: "Kommandos `grundsatz_setzen` (eigen) und `kais_setzen` (nur Teil von `kai_kaufen`), Ablehnungsgründe in Reihenfolge (EG:80-85)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -484,7 +484,7 @@ requirements:
 - id: TR-engpass-008
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Engpass ist gelesen, nicht gespeichert; Lesesicht je (Besitzer, Hafen) und je Besitzer höchstens `engpass_max` 3 nach Schwere plus Gesamtzahl; je Linie wartende Schiffe. Lesesicht im Zeitraffer liefert Stand zur gelesenen Zeit."
+  requirement: "Engpass ist gelesen, nicht gespeichert; Lesesicht je (Besitzer, Hafen) und je Besitzer höchstens `engpass_max` 3 nach Schwere plus Gesamtzahl; je Linie wartende Schiffe (EG:61, EG:73-74). Lesesicht im Zeitraffer liefert Stand zur gelesenen Zeit (EG:308)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -492,7 +492,7 @@ requirements:
 - id: TR-engpass-009
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Steigt `start_kais` durch neue Regeldaten, weist Engpass beim Laden nach Regel 4 zu: nach der Übernahme des Spielstands und dem Neubau des Fracht-Wegplans, vor der Invarianten-Prüfung und bevor die Journal-Einträge wirken (Schritt 9 der Ladefolge); je zugewiesenem Schiff im selben Schritt Rückruf `kai_zugewiesen` in Schiffe. Regeldaten außerhalb des Bereichs sind ungültig: Das Spiel startet nicht, beide Plätze bleiben unberührt, einen Rückfall auf alte Regeldaten gibt es nicht."
+  requirement: "Steigt `start_kais` durch neue Regeldaten, weist Engpass beim Laden nach Regel 4 zu: nach der Übernahme des Spielstands und dem Neubau des Fracht-Wegplans, vor der Invarianten-Prüfung und bevor die Journal-Einträge wirken (Schritt 9 der Ladefolge); je zugewiesenem Schiff im selben Schritt Rückruf `kai_zugewiesen` in Schiffe (EG:280; SP:49; ADR-0002 Abschnitt 9). Regeldaten außerhalb des Bereichs sind ungültig: Das Spiel startet nicht, beide Plätze bleiben unberührt, einen Rückfall auf alte Regeldaten gibt es nicht (EG:121; ADR-0004 Abschnitt 5)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -500,7 +500,7 @@ requirements:
 - id: TR-engpass-010
   system: engpass
   gdd: design/gdd/engpass-und-grundsaetze.md
-  requirement: "Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige."
+  requirement: "Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige (EG:396, AC-39 EG:602)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -508,7 +508,7 @@ requirements:
 - id: TR-wirtschaft-001
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Konto je Besitzer ≥ 1 als Stammobjekt mit `quelle` = besitzer · 2^23 + (2^23 − 1), der reservierten letzten Laufnummer (16 777 215 für Besitzer 1, 25 165 823 für Besitzer 2); kein Zähler vergibt sie, das Konto verschiebt keine andere `quelle`. Hauptbuch-Zeile als Bewegungsobjekt ohne Tag-Liste und ohne `tags_gekappt`; höchstens eine Zeile je Periode und Art, sechs Arten."
+  requirement: "Konto je Besitzer ≥ 1 als Stammobjekt mit `quelle` = besitzer · 2^23 + (2^23 − 1), der reservierten letzten Laufnummer (16 777 215 für Besitzer 1, 25 165 823 für Besitzer 2); kein Zähler vergibt sie, das Konto verschiebt keine andere `quelle` (WA:37; Kern Regel 16; ADR-0005 Abschnitt 6). Hauptbuch-Zeile als Bewegungsobjekt ohne Tag-Liste und ohne `tags_gekappt`; höchstens eine Zeile je Periode und Art, sechs Arten (WA:37, WA:65)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -516,7 +516,7 @@ requirements:
 - id: TR-wirtschaft-002
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Geld int64 mit `skala_geld` 100; Sättigung bei ±(2^63−1) mit Fehlerzähler; Lade-Wertebereiche garantieren überlauffreie Formeln (größtes Produkt ≈ 4·10^18)."
+  requirement: "Geld int64 mit `skala_geld` 100; Sättigung bei ±(2^63−1) mit Fehlerzähler; Lade-Wertebereiche garantieren überlauffreie Formeln (größtes Produkt ≈ 4·10^18) (WA:110-112, WA:215)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -524,7 +524,7 @@ requirements:
 - id: TR-wirtschaft-003
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Ereignis `stichtag` Phase 50, je Konto genau eins, 06:00/18:00 Weltzeit, Reihenfolge nach `quelle`; feste Schrittfolge Betrieb–Saldo–Zinsen–Tilgung–Hauptbuch–Neue Periode."
+  requirement: "Ereignis `stichtag` Phase 50, je Konto genau eins, 06:00/18:00 Weltzeit, Reihenfolge nach `quelle`; feste Schrittfolge Betrieb–Saldo–Zinsen–Tilgung–Hauptbuch–Neue Periode (WA:54-60, WA:278)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -532,7 +532,7 @@ requirements:
 - id: TR-wirtschaft-004
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nachzuholen. Kein Budget dafür."
+  requirement: "Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nachzuholen (WA:61, WA:279). Kein Budget dafür (WA:808)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -540,7 +540,7 @@ requirements:
 - id: TR-wirtschaft-005
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Synchrone API: `kauf_pruefen(besitzer, betrag)` (reine Prüfung) und `kauf_buchen(besitzer, betrag, art, klasse)` ohne Tags (Wirkung); `erloes_je_teu(herkunft, ziel)` reine Funktion ohne Fehlerzähler. Den gezahlten Kaufpreis für den Nachweis liefert das Kommando, nicht das Hauptbuch."
+  requirement: "Synchrone API: `kauf_pruefen(besitzer, betrag)` (reine Prüfung) und `kauf_buchen(besitzer, betrag, art, klasse)` ohne Tags (Wirkung); `erloes_je_teu(herkunft, ziel)` reine Funktion ohne Fehlerzähler (WA:45, WA:49). Den gezahlten Kaufpreis für den Nachweis liefert das Kommando, nicht das Hauptbuch (WA:17)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -548,7 +548,7 @@ requirements:
 - id: TR-wirtschaft-006
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Kommandos `kredit_aufnehmen`, `kredit_tilgen` mit Ablehnungsgründen in Reihenfolge; Käufe sind keine Wirtschafts-Kommandos."
+  requirement: "Kommandos `kredit_aufnehmen`, `kredit_tilgen` mit Ablehnungsgründen in Reihenfolge; Käufe sind keine Wirtschafts-Kommandos (WA:71-76)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -556,7 +556,7 @@ requirements:
 - id: TR-wirtschaft-007
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Zustand `wirtschaft` Version 1: je Konto `kasse`, `schuld`, laufende Periode, Kaufmarken, Hauptbuch der letzten `perioden_max` Perioden, Summe seit Spielbeginn, Index nächster Stichtag; alles in Prüfsumme; beim Laden nichts neu gerechnet. Größe: bis `perioden_max`·6 Zeilen + 6 Summen je Konto."
+  requirement: "Zustand `wirtschaft` Version 1: je Konto `kasse`, `schuld`, laufende Periode, Kaufmarken, Hauptbuch der letzten `perioden_max` Perioden, Summe seit Spielbeginn, Index nächster Stichtag; alles in Prüfsumme; beim Laden nichts neu gerechnet (WA:66, WA:308). Größe: bis `perioden_max`·6 Zeilen + 6 Summen je Konto (WA:267, WA:361)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -564,7 +564,7 @@ requirements:
 - id: TR-wirtschaft-008
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Betriebskosten lesen Flotte je Klasse aus der Lesesicht Schiffe am Stichtag; Kaufmarken müssen dazu passen, sonst `sekunden_c` = 0 + Fehlerzähler."
+  requirement: "Betriebskosten lesen Flotte je Klasse aus der Lesesicht Schiffe am Stichtag; Kaufmarken müssen dazu passen, sonst `sekunden_c` = 0 + Fehlerzähler (WA:55, WA:195, WA:306)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -572,7 +572,7 @@ requirements:
 - id: TR-wirtschaft-009
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Lesesicht je Konto (Kasse, Schuld, Rahmen, Dispo, laufende Periode, aufgelaufene Betriebskosten, nächster Stichtag, Hauptbuch, Summen, Kaufbarkeit je Klasse) für UI, Prognose, Nachweis. Stichtage erscheinen im Ereignisstrom."
+  requirement: "Lesesicht je Konto (Kasse, Schuld, Rahmen, Dispo, laufende Periode, aufgelaufene Betriebskosten, nächster Stichtag, Hauptbuch, Summen, Kaufbarkeit je Klasse) für UI, Prognose, Nachweis (WA:67). Stichtage erscheinen im Ereignisstrom (WA:100, WA:338)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -580,7 +580,7 @@ requirements:
 - id: TR-wirtschaft-010
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Tippantwort ≤ 100 ms."
+  requirement: "Tippantwort ≤ 100 ms (WA:392, AC WA:786)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -588,7 +588,7 @@ requirements:
 - id: TR-spielstand-001
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Eigene IndexedDB-Datenbank (getrennt von Godots `/userfs`) mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fake-Speicher mit gleicher Schnittstelle headless/Tests. Speicherweg als ADR offen."
+  requirement: "Eigene IndexedDB-Datenbank (getrennt von Godots `/userfs`) mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fake-Speicher mit gleicher Schnittstelle headless/Tests (SP:28, SP:270-271, AC-38 SP:452). Speicherweg als ADR offen (SP:478)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -596,7 +596,7 @@ requirements:
 - id: TR-spielstand-002
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder (84 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert."
+  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder (84 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert (SP:33-34, AC-01..04 SP:383-386)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -604,7 +604,7 @@ requirements:
 - id: TR-spielstand-003
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53."
+  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53 (SP:34, AC-02 SP:384, AC-38 SP:452)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -612,7 +612,7 @@ requirements:
 - id: TR-spielstand-004
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Reservierte Eigenabschnitte `log`, `verwaltung` (mit `prognose`), `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein System einen davon anmeldet; diese außer `log`-Inhalt nicht in der Simulations-Prüfsumme, aber in der Datenprüfsumme."
+  requirement: "Reservierte Eigenabschnitte `log`, `verwaltung` (mit `prognose`), `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein System einen davon anmeldet; diese außer `log`-Inhalt nicht in der Simulations-Prüfsumme, aber in der Datenprüfsumme (SP:35, AC-05 SP:387, AC-13 SP:406)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -620,7 +620,7 @@ requirements:
 - id: TR-spielstand-005
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` (120) oder `journal_platz_max` (8); Zusatzversuch beim Verstecken; nur am Ereignisrand, kein offener Journal-Eintrag, höchstens eine Platztransaktion."
+  requirement: "Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` (120) oder `journal_platz_max` (8); Zusatzversuch beim Verstecken; nur am Ereignisrand, kein offener Journal-Eintrag, höchstens eine Platztransaktion (SP:39-43, SP:113)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -628,7 +628,7 @@ requirements:
 - id: TR-spielstand-006
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Bestätigt nur bei `oncomplete`; Frist `platz_frist_ms` 5000 nur sichtbare Zeit → „nicht gesichert“, Transaktion bleibt offen, keine zweite."
+  requirement: "Bestätigt nur bei `oncomplete`; Frist `platz_frist_ms` 5000 nur sichtbare Zeit → „nicht gesichert“, Transaktion bleibt offen, keine zweite (SP:29, SP:45, SP:173-181)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -636,7 +636,7 @@ requirements:
 - id: TR-spielstand-007
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Generations-Wächter: jede Transaktion liest zuerst Wächterkopie/Generationseintrag im eigenen Store; höher → Abbruch ohne Schreiben, Zustand Gesperrt „woanders geöffnet“; Beanspruchen ist die einzige Mehr-Store-Transaktion."
+  requirement: "Generations-Wächter: jede Transaktion liest zuerst Wächterkopie/Generationseintrag im eigenen Store; höher → Abbruch ohne Schreiben, Zustand Gesperrt „woanders geöffnet“; Beanspruchen ist die einzige Mehr-Store-Transaktion (SP:28-29, AC-44 SP:447)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -644,7 +644,7 @@ requirements:
 - id: TR-spielstand-008
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Ladepipeline in fester Reihenfolge: (1) Lader der Weltdaten prüft Regeldaten Klasse A und B gemeinsam, bei ungültiger Klasse A Ende ohne Schreiben, auch ohne Generation → (2) Generation beanspruchen → (3) beide Plätze lesen, Kennung/Format/Länge/Datenprüfsumme prüfen, Wahl (Sicherungsnummer, Generation, Platz A) → (4) Formatmigration → (5) Abschnitte auf Kopie prüfen/migrieren → (6) Journal lesen und anhängen, noch ohne Wirkung → (7) Kern übernimmt → (8) Fracht-Wegplan neu → (9) Engpass-Kaizuweisung bei gestiegenem `start_kais` → (10) Invarianten-Prüfung über Systemgrenzen → (11) Nachholen; erst jetzt wirken die Journal-Einträge an Log-Index und Zeitstempel. Ein Abschnitt scheitert → alles scheitert."
+  requirement: "Ladepipeline in fester Reihenfolge (ADR-0002 Abschnitt 9): (1) Lader der Weltdaten prüft Regeldaten Klasse A und B gemeinsam, bei ungültiger Klasse A Ende ohne Schreiben, auch ohne Generation → (2) Generation beanspruchen → (3) beide Plätze lesen, Kennung/Format/Länge/Datenprüfsumme prüfen, Wahl (Sicherungsnummer, Generation, Platz A) → (4) Formatmigration → (5) Abschnitte auf Kopie prüfen/migrieren → (6) Journal lesen und anhängen, noch ohne Wirkung → (7) Kern übernimmt → (8) Fracht-Wegplan neu → (9) Engpass-Kaizuweisung bei gestiegenem `start_kais` → (10) Invarianten-Prüfung über Systemgrenzen → (11) Nachholen; erst jetzt wirken die Journal-Einträge an Log-Index und Zeitstempel (SP:49, SP:58, AC-45 SP:448). Ein Abschnitt scheitert → alles scheitert (SP:57)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -652,7 +652,7 @@ requirements:
 - id: TR-spielstand-009
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“; fehlender Systemabschnitt nur mit ausdrücklicher Migration; Formatversion getrennt von Schema-Version und zuerst migriert."
+  requirement: "Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“; fehlender Systemabschnitt nur mit ausdrücklicher Migration; Formatversion getrennt von Schema-Version und zuerst migriert (SP:51-57, SP:239-240, AC-23/25 SP:419, SP:430)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -660,7 +660,7 @@ requirements:
 - id: TR-spielstand-010
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Datenprüfsumme über ganzen Block (Prüfsummenfeld als Null, Längenwort vorangestellt), gleiche Rechnung wie Kern-`pruefsumme`, aber eigener Wert; deckt auch halb geschriebene Plätze."
+  requirement: "Datenprüfsumme über ganzen Block (Prüfsummenfeld als Null, Längenwort vorangestellt), gleiche Rechnung wie Kern-`pruefsumme`, aber eigener Wert; deckt auch halb geschriebene Plätze (SP:143-156, SP:227)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -668,7 +668,7 @@ requirements:
 - id: TR-spielstand-011
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Log im Spielerbetrieb ab `log_beginn` gekürzt, `log_voll` für Golden-Run/CI; Log nicht in Simulations-Prüfsumme."
+  requirement: "Log im Spielerbetrieb ab `log_beginn` gekürzt, `log_voll` für Golden-Run/CI; Log nicht in Simulations-Prüfsumme (SP:62, SP:128-141)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -676,7 +676,7 @@ requirements:
 - id: TR-spielstand-012
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Export `LWEX` aus gespeicherten Bytes (nicht laufendem Kern, ohne Regeldaten, ohne Warten auf offene Transaktion), als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne gültigen Platz."
+  requirement: "Export `LWEX` aus gespeicherten Bytes (nicht laufendem Kern, ohne Regeldaten, ohne Warten auf offene Transaktion), als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne gültigen Platz (SP:66, AC-27 SP:432-436)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -684,7 +684,7 @@ requirements:
 - id: TR-spielstand-013
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen."
+  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:440)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -692,7 +692,7 @@ requirements:
 - id: TR-spielstand-014
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Tab/App-Erkennung über `display-mode: standalone`, `persist()` bis true in der App, Band „Probe im Browser“ im Tab; `navigator.storage.estimate` für Speicherbedarf."
+  requirement: "Tab/App-Erkennung über `display-mode: standalone`, `persist()` bis true in der App, Band „Probe im Browser“ im Tab; `navigator.storage.estimate` für Speicherbedarf (SP:72, SP:198-208, SP:273)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -700,7 +700,7 @@ requirements:
 - id: TR-spielstand-015
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodieren in Scheiben. Eingriff wartet nur auf Journal (Mittel 2,44 ms)."
+  requirement: "Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodieren in Scheiben (SP:312, SP:469, AC-42 SP:459). Eingriff wartet nur auf Journal (Mittel 2,44 ms) (SP:313)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -708,7 +708,7 @@ requirements:
 - id: TR-brennpunkte-001
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Eine Maßnahme ist genau ein Spielerkommando `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` mit eigener Eingriffs-ID ≠ 0; kein Bündel, keine eigene Markierung im Kern. Brennpunkte erzeugt die Maßnahmen nur als fertige Kommandos (Kandidaten) und sendet nie; die Entscheidungs-Oberfläche sendet den bestätigten Kandidaten über `KommandoPort`, und der Kern vergibt die Eingriffs-ID bei der Annahmeprüfung in `kommando_senden`."
+  requirement: "Eine Maßnahme ist genau ein Spielerkommando `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` mit eigener Eingriffs-ID ≠ 0; kein Bündel, keine eigene Markierung im Kern (Z.31). Brennpunkte erzeugt die Maßnahmen nur als fertige Kommandos (Kandidaten) und sendet nie; die Entscheidungs-Oberfläche sendet den bestätigten Kandidaten über `KommandoPort`, und der Kern vergibt die Eingriffs-ID bei der Annahmeprüfung in `kommando_senden` (Z.33, Z.96, Z.106; Kern Regeln 11, 15; ADR-0005 Abschnitt 7)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -716,7 +716,7 @@ requirements:
 - id: TR-brennpunkte-002
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Angeboten wird nur, was `kommando_pruefen` annimmt; der Aufruf ist wirkungsfrei (keine Vormerkung, kein Zähler, kein Log, kein Journal). Bis zu 3 Brennpunkte × 3 Maßnahmen = 9 Prüfaufrufe je Lesung."
+  requirement: "Angeboten wird nur, was `kommando_pruefen` annimmt; der Aufruf ist wirkungsfrei (keine Vormerkung, kein Zähler, kein Log, kein Journal). Bis zu 3 Brennpunkte × 3 Maßnahmen = 9 Prüfaufrufe je Lesung (Z.33, Z.53; Kern Z.59)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -724,7 +724,7 @@ requirements:
 - id: TR-brennpunkte-003
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Die Brennpunktliste ist eine ungespeicherte Lesesicht je Besitzer, berechnet aus Lesesichten von Engpass, Liniennetz, Schiffe und Fracht; deterministisch (Ganzzahl, `rund_div`, Ordnung nach Kennung/`quelle`), höchstens `brennpunkt_max` (3) mit fester Sortierung."
+  requirement: "Die Brennpunktliste ist eine ungespeicherte Lesesicht je Besitzer, berechnet aus Lesesichten von Engpass, Liniennetz, Schiffe und Fracht; deterministisch (Ganzzahl, `rund_div`, Ordnung nach Kennung/`quelle`), höchstens `brennpunkt_max` (3) mit fester Sortierung (Z.38–48, Z.64, Z.67)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -732,7 +732,7 @@ requirements:
 - id: TR-brennpunkte-004
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "„Bearbeitet“ wird aus dem Log des laufenden Besuchs gelesen, nicht gespeichert; der Kern liefert die angenommenen Spielerkommandos seit dem Öffnen und die Besuchsgrenze über die Log-Lesesicht. Auch `kai_kaufen`/`linie_kaufen` am Ort zählen."
+  requirement: "„Bearbeitet“ wird aus dem Log des laufenden Besuchs gelesen, nicht gespeichert; der Kern liefert die angenommenen Spielerkommandos seit dem Öffnen und die Besuchsgrenze über die Log-Lesesicht (Z.65, Z.96; Kern Z.106). Auch `kai_kaufen`/`linie_kaufen` am Ort zählen."
   created: 2026-12-06
   revised: ""
   status: active
@@ -740,7 +740,7 @@ requirements:
 - id: TR-brennpunkte-005
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Hinweis „Ohne eigenen Nachweis“: Die Oberfläche braucht die Zahl der Maßnahmen im laufenden Fenster gegen `eingriffe_nachweis_max` (3); Investitionen mit ID zählen getrennt."
+  requirement: "Hinweis „Ohne eigenen Nachweis“: Die Oberfläche braucht die Zahl der Maßnahmen im laufenden Fenster gegen `eingriffe_nachweis_max` (3); Investitionen mit ID zählen getrennt (Z.34, Z.259)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -748,7 +748,7 @@ requirements:
 - id: TR-brennpunkte-006
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Bestätigen nur im Kernzustand Live; in Nachholen, Pausiert und während des Zeitraffers gesperrt mit Grund „Netz holt auf“. Zwischenzustand „Wird gesichert“ bis zur Journal-Bestätigung; zweites Kommando → `wartet_auf_sicherung`; Scheitern → `nicht_gesichert` ohne ID."
+  requirement: "Bestätigen nur im Kernzustand Live; in Nachholen, Pausiert und während des Zeitraffers gesperrt mit Grund „Netz holt auf“. Zwischenzustand „Wird gesichert“ bis zur Journal-Bestätigung; zweites Kommando → `wartet_auf_sicherung`; Scheitern → `nicht_gesichert` ohne ID (Z.88, Z.252–254, AC-26 Z.611, AC-27 Z.612)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -756,7 +756,7 @@ requirements:
 - id: TR-brennpunkte-007
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Kandidaten für die Prognose sind fertige Kommandos mit absolutem Zielwert (höchstens `massnahmen_je_brennpunkt` = 3, gesperrte nicht); beim Bestätigen prüft das besitzende System neu (`*_unveraendert` → Katalog neu lesen)."
+  requirement: "Kandidaten für die Prognose sind fertige Kommandos mit absolutem Zielwert (höchstens `massnahmen_je_brennpunkt` = 3, gesperrte nicht); beim Bestätigen prüft das besitzende System neu (`*_unveraendert` → Katalog neu lesen) (Z.53, Z.66, Z.251)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -764,7 +764,7 @@ requirements:
 - id: TR-brennpunkte-008
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Kein eigener Zustandsschlüssel, keine Zufallsziehung, keine Ereignisse → kein Spielstand-Abschnitt."
+  requirement: "Kein eigener Zustandsschlüssel, keine Zufallsziehung, keine Ereignisse → kein Spielstand-Abschnitt (Z.67, Z.291)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -772,7 +772,7 @@ requirements:
 - id: TR-brennpunkte-009
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenommenen Maßnahme; die Lesesicht selbst ist immer aktuell. Erstes Bild des Sheets ≤ 100 ms nach dem Tipp."
+  requirement: "Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenommenen Maßnahme; die Lesesicht selbst ist immer aktuell (Z.233). Erstes Bild des Sheets ≤ 100 ms nach dem Tipp (AC Z.625)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -780,7 +780,7 @@ requirements:
 - id: TR-brennpunkte-010
   system: brennpunkte
   gdd: design/gdd/brennpunkte-und-massnahmen.md
-  requirement: "Alle Stellschrauben sind Klasse B und stehen in der Klasse-B-Datei; eine Änderung erhöht die Regeldaten-Version nicht und verwirft keine Zwischenstände. Der Lader prüft `frachtberg_pm` ≤ 2000 und `brennpunkt_max` ≤ `engpass_max` gemeinsam mit Klasse A: Verletzt nur die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht."
+  requirement: "Alle Stellschrauben sind Klasse B und stehen in der Klasse-B-Datei; eine Änderung erhöht die Regeldaten-Version nicht und verwirft keine Zwischenstände (Z.308; ADR-0004). Der Lader prüft `frachtberg_pm` ≤ 2000 und `brennpunkt_max` ≤ `engpass_max` gemeinsam mit Klasse A: Verletzt nur die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht (Z.321; ADR-0004 Abschnitt 6)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -788,7 +788,7 @@ requirements:
 - id: TR-prognose-001
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Ein Lauf legt vom selben Stand einen Basis-Fork und je Kandidat einen Kandidaten-Fork an (n ≤ 3 → 4 Forks); das Kandidatenkommando wirkt im Fork in der Startsekunde als Prognose-Kommando über die Fork-Schnittstelle."
+  requirement: "Ein Lauf legt vom selben Stand einen Basis-Fork und je Kandidat einen Kandidaten-Fork an (n ≤ 3 → 4 Forks); das Kandidatenkommando wirkt im Fork in der Startsekunde als Prognose-Kommando über die Fork-Schnittstelle (Z.43; Kern Z.58, Z.82)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -796,7 +796,7 @@ requirements:
 - id: TR-prognose-002
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Fork mit Ersatz-Seed: `prognose_seed` aus `zufall_wert(welt_seed, start_s, ART_PROGNOSE_SEED = 65535, log_laenge)` als reine Funktion, ohne Änderung von Zufallsindex oder Fehlerzähler; alle Forks eines Laufs teilen den Seed."
+  requirement: "Fork mit Ersatz-Seed: `prognose_seed` aus `zufall_wert(welt_seed, start_s, ART_PROGNOSE_SEED = 65535, log_laenge)` als reine Funktion, ohne Änderung von Zufallsindex oder Fehlerzähler; alle Forks eines Laufs teilen den Seed (Z.44, Formel Z.114–131; Kern Z.82; AC-8 bis AC-10 Z.476–478)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -804,7 +804,7 @@ requirements:
 - id: TR-prognose-003
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Forks rechnen reihum Messpunkt für Messpunkt (3 600 / 14 400 / 43 200 / 86 400 / 172 800 s); kein Fork erreicht Messpunkt j+1, solange ein anderer j nicht erreicht hat. Der Scheduler muss Forks also auf Zielzeit-Barrieren anhalten können."
+  requirement: "Forks rechnen reihum Messpunkt für Messpunkt (3 600 / 14 400 / 43 200 / 86 400 / 172 800 s); kein Fork erreicht Messpunkt j+1, solange ein anderer j nicht erreicht hat (Z.49, AC-19 Z.490). Der Scheduler muss Forks also auf Zielzeit-Barrieren anhalten können."
   created: 2026-12-06
   revised: ""
   status: active
@@ -812,7 +812,7 @@ requirements:
 - id: TR-prognose-004
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Messwert ist das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`wert_kumuliert`), gelesen nach allen Ereignissen der Messsekunde."
+  requirement: "Messwert ist das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`wert_kumuliert`), gelesen nach allen Ereignissen der Messsekunde (Z.48, Z.104, AC-15 Z.486)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -820,7 +820,7 @@ requirements:
 - id: TR-prognose-005
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rückfall von Live nach Nachholen wegen Rückstand, jeweils mit allen Abschlüssen (diese enden als „Abgelegt unvollständig“). Nach einem Rückfall bei offener Oberfläche bleiben die Kandidaten erhalten, und der Lauf geht nach Wartet."
+  requirement: "Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rückfall von Live nach Nachholen wegen Rückstand, jeweils mit allen Abschlüssen (diese enden als „Abgelegt unvollständig“). Nach einem Rückfall bei offener Oberfläche bleiben die Kandidaten erhalten, und der Lauf geht nach Wartet (Z.42, Z.56, Z.84–85, Z.95, Z.329, AC-28 Z.505)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -828,7 +828,7 @@ requirements:
 - id: TR-prognose-006
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Abschluss: Nach Annahme einer Maßnahme mit eigenem Nachweis rechnen Kandidaten- und Basis-Fork bis 48 h weiter; höchstens `abschluesse_max` = 3 gleichzeitig, Überlauf beendet den ältesten. Gleichzeitig bis zu 4 + 2 · 3 = 10 Zustandskopien."
+  requirement: "Abschluss: Nach Annahme einer Maßnahme mit eigenem Nachweis rechnen Kandidaten- und Basis-Fork bis 48 h weiter; höchstens `abschluesse_max` = 3 gleichzeitig, Überlauf beendet den ältesten. Gleichzeitig bis zu 4 + 2 · 3 = 10 Zustandskopien (Z.61, Edge Cases Z.327, OQ 14 Z.597)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -836,7 +836,7 @@ requirements:
 - id: TR-prognose-007
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Scheduling: Die Prognose rechnet nur in Live im vom Kern zugeteilten Budget, nach den Live-Ereignissen; intern zuerst Abschlüsse (älteste Eingriffs-ID zuerst), dann der sichtbare Lauf. Bis zur Erstanzeige des sichtbaren Laufs bekommt sie das ganze Restbudget; danach erhalten offene Kontrollaufträge mindestens `kontroll_anteil_min` (Klasse B, vorläufig 25 %) des Restbudgets. Die Scheduler-Schnittstelle ist durch ADR-0006 Abschnitt 1 beantwortet."
+  requirement: "Scheduling: Die Prognose rechnet nur in Live im vom Kern zugeteilten Budget, nach den Live-Ereignissen; intern zuerst Abschlüsse (älteste Eingriffs-ID zuerst), dann der sichtbare Lauf. Bis zur Erstanzeige des sichtbaren Laufs bekommt sie das ganze Restbudget; danach erhalten offene Kontrollaufträge mindestens `kontroll_anteil_min` (Klasse B, vorläufig 25 %) des Restbudgets (Z.57, Z.93, AC-29 Z.506, AC-52 Z.554; Kern Regel 25). Die Scheduler-Schnittstelle ist durch ADR-0006 Abschnitt 1 beantwortet (OQ 8 Z.591)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -844,7 +844,7 @@ requirements:
 - id: TR-prognose-008
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Zeitbudget sichtbarer Lauf (4 Forks): erste Stufe < `prognose_erstanzeige_us` 100 ms (nur mit Spike-Werten erreichbar: 83 ms Wand; Platzhalter 0,40 s Wand); fertig nach ≤ 15,5 s Wand (Platzhalter, 8,04 s CPU) bzw. 3,2 s Wand (Spike); „wird gerechnet“ erst ab 150 ms; Abschluss je ≤ 7,7 s; Live verliert keinen Frame."
+  requirement: "Zeitbudget sichtbarer Lauf (4 Forks): erste Stufe < `prognose_erstanzeige_us` 100 ms (nur mit Spike-Werten erreichbar: 83 ms Wand; Platzhalter 0,40 s Wand); fertig nach ≤ 15,5 s Wand (Platzhalter, 8,04 s CPU) bzw. 3,2 s Wand (Spike); „wird gerechnet“ erst ab 150 ms; Abschluss je ≤ 7,7 s; Live verliert keinen Frame (Z.52, Z.282–285, AC-47 Z.543)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -852,7 +852,7 @@ requirements:
 - id: TR-prognose-009
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Liefert eine Oberfläche Kandidaten außerhalb von Live (Laden, Nachholen), startet kein Fork; Zustand Wartet, Start beim Wechsel auf Live mit dessen Startsekunde. Der Kern muss Zustandswechsel signalisieren."
+  requirement: "Liefert eine Oberfläche Kandidaten außerhalb von Live (Laden, Nachholen), startet kein Fork; Zustand Wartet, Start beim Wechsel auf Live mit dessen Startsekunde (Z.80–81, AC-30 Z.507). Der Kern muss Zustandswechsel signalisieren."
   created: 2026-12-06
   revised: ""
   status: active
@@ -860,7 +860,7 @@ requirements:
 - id: TR-prognose-010
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Ablage je Eingriffs-ID unter Schlüssel `prognose` mit eigener Version in den Verwaltungsdaten, außerhalb der Prüfsumme; `ablage_max` 256 × 89 Byte binär (≈ 22,8 KB; als Text ≈ 80 KB), Überlaufregel fest."
+  requirement: "Ablage je Eingriffs-ID unter Schlüssel `prognose` mit eigener Version in den Verwaltungsdaten, außerhalb der Prüfsumme; `ablage_max` 256 × 89 Byte binär (≈ 22,8 KB; als Text ≈ 80 KB), Überlaufregel fest (Z.62–70, Formel Z.287–302, AC-36/37 Z.516–517)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -868,7 +868,7 @@ requirements:
 - id: TR-prognose-011
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Nach dem Laden gibt es weder Lauf noch Abschluss; vorher laufende Abschlüsse sind „unvollständig“. Forks werden nie persistiert."
+  requirement: "Nach dem Laden gibt es weder Lauf noch Abschluss; vorher laufende Abschlüsse sind „unvollständig“ (Z.72, AC-38 Z.518). Forks werden nie persistiert."
   created: 2026-12-06
   revised: ""
   status: active
@@ -876,7 +876,7 @@ requirements:
 - id: TR-prognose-012
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Keine Wirkung nach außen: Log, Journal, Ereignisstrom, ID-Zähler, E und P des Hauptverlaufs unverändert, auch wenn E im Fork steigt."
+  requirement: "Keine Wirkung nach außen: Log, Journal, Ereignisstrom, ID-Zähler, E und P des Hauptverlaufs unverändert, auch wenn E im Fork steigt (Z.72, AC-39 Z.519; Kern AC-34)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -884,7 +884,7 @@ requirements:
 - id: TR-prognose-013
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Lesesichten: Stufe, „lohnt ab“, Laufzustand je Kandidat für die Oberflächen; stehende Strichelung je Eingriff nach `strich_m` für die Karte."
+  requirement: "Lesesichten: Stufe, „lohnt ab“, Laufzustand je Kandidat für die Oberflächen; stehende Strichelung je Eingriff nach `strich_m` für die Karte (Z.71, Z.102–107, AC-26 Z.500, AC-51 Z.553)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -892,7 +892,7 @@ requirements:
 - id: TR-prognose-014
   system: prognose
   gdd: design/gdd/prognose.md
-  requirement: "Alle Stellschrauben der Prognose sind Klasse B. Ladeprüfung gemeinsam mit Klasse A: Schwellen streng steigend, `messpunkte_s` 2 bis 5 Punkte, letzter = `horizont_s` = `fenster_max_s`, `abschluesse_max` 1–6 und ≥ `eingriffe_nachweis_max`, je Messpunkt ein Sprachschlüssel, `vorlauf_s` aus Ereignisse > `horizont_s`. Verletzt die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt und die Vorgaben gelten; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht."
+  requirement: "Alle Stellschrauben der Prognose sind Klasse B (Z.368). Ladeprüfung gemeinsam mit Klasse A: Schwellen streng steigend, `messpunkte_s` 2 bis 5 Punkte, letzter = `horizont_s` = `fenster_max_s`, `abschluesse_max` 1–6 und ≥ `eingriffe_nachweis_max` (INV-3), je Messpunkt ein Sprachschlüssel, `vorlauf_s` aus Ereignisse > `horizont_s` (INV-2). Verletzt die aktive Klasse-B-Datei eine Bedingung, wird sie ganz abgelehnt und die Vorgaben gelten; verletzen schon Vorgaben oder Klasse A sie, startet das Spiel nicht (Z.394, AC-23 Z.497, AC-50 Z.549; ADR-0004 Abschnitte 5 und 6)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -900,7 +900,7 @@ requirements:
 - id: TR-nachweis-001
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag; KI-Kommandos und ID 0 nie. Den gezahlten Betrag übernimmt der Nachweis bei der Annahme aus dem Kommando, nicht aus dem Hauptbuch. Der Annahme-Pfad muss diese Daten liefern."
+  requirement: "Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag (ID, Art, Ziel, alt/neu, gezahlter Betrag bei Kauf, `t_i`, `erl_ti`); KI-Kommandos und ID 0 nie. Den gezahlten Betrag übernimmt der Nachweis bei der Annahme aus dem Kommando, nicht aus dem Hauptbuch (Z.55, AC-29 Z.668, AC-31 Z.670, AC-49 Z.695; ADR-0006). Der Annahme-Pfad muss diese Daten liefern."
   created: 2026-12-06
   revised: ""
   status: active
@@ -908,7 +908,7 @@ requirements:
 - id: TR-nachweis-002
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), Plätze in Log-Reihenfolge, plus ab k ≥ 2 ein Verlauf „ohne alle“: höchstens 6 Verläufe je Fenster."
+  requirement: "Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten (`eingriffe_nachweis_max` 3, `investitionen_nachweis_max` 2), Plätze in Log-Reihenfolge, plus ab k ≥ 2 ein Verlauf „ohne alle“: höchstens 6 Verläufe je Fenster (Z.40; Kern Z.69, Z.506; AC-75 Z.684)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -916,7 +916,7 @@ requirements:
 - id: TR-nachweis-003
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar (kumulierte Erlöse, TEU, Betrieb inkl. laufender Periode; `wartezeit_kai_s`; Bestand `fracht_wartend_teu`), nur Besitzer 1."
+  requirement: "Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar (kumulierte Erlöse, TEU, Betrieb inkl. laufender Periode; `wartezeit_kai_s`; Bestand `fracht_wartend_teu`), nur Besitzer 1 (Z.44–50, Formel Z.103, AC-4/5 Z.587–588)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -924,7 +924,7 @@ requirements:
 - id: TR-nachweis-004
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Der Hauptwert wird am Fensterende gesichert (Zielzeit des Öffnens, Grenze `fenster_max_s` oder vor einem neuen Eingriff), auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht."
+  requirement: "Der Hauptwert wird am Fensterende gesichert (Zielzeit des Öffnens, Grenze `fenster_max_s` oder vor einem neuen Eingriff), auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht (Z.250, AC-55 Z.701; Kern Z.68, AC-70 Z.638)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -932,7 +932,7 @@ requirements:
 - id: TR-nachweis-005
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Die Ergebnisse eines Fensters werden atomar sichtbar, erst wenn alle Verläufe fertig oder endgültig „nicht ermittelt“ sind."
+  requirement: "Die Ergebnisse eines Fensters werden atomar sichtbar, erst wenn alle Verläufe fertig oder endgültig „nicht ermittelt“ sind (Z.56, AC-33 Z.672)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -940,7 +940,7 @@ requirements:
 - id: TR-nachweis-006
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Zustandsautomat je Eintrag Offen → Wartet → Wird gerechnet → Bereit → Gesehen → Im Logbuch → Verworfen; „Wird gerechnet“ übersteht Neuladen."
+  requirement: "Zustandsautomat je Eintrag Offen → Wartet → Wird gerechnet → Bereit → Gesehen → Im Logbuch → Verworfen; „Wird gerechnet“ übersteht Neuladen (Z.70–81, AC-38 Z.677, AC-53 Z.699)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -948,7 +948,7 @@ requirements:
 - id: TR-nachweis-007
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Kontrollverläufe rechnen nacheinander, nie parallel, das älteste Fenster zuerst. Fällige Aufträge rechnen im Nachholen im Nachweis-Vorlauf (Anteil `vorlauf_anteil` des Budgets, je Öffnen höchstens `nachweis_vorlauf_us`), der Rest neben Live, neben einer laufenden Prognose mit mindestens `kontroll_anteil_min` des Restbudgets. Bei `gedrosselt` ruhen sie ohne Versuchsverbrauch. Ein noch rechnendes Fenster rechnet im neuen Besuch zuerst weiter, während der neue Besuch ein neues Fenster öffnet."
+  requirement: "Kontrollverläufe rechnen nacheinander, nie parallel, das älteste Fenster zuerst. Fällige Aufträge rechnen im Nachholen im Nachweis-Vorlauf (Anteil `vorlauf_anteil` des Budgets, je Öffnen höchstens `nachweis_vorlauf_us`), der Rest neben Live, neben einer laufenden Prognose mit mindestens `kontroll_anteil_min` des Restbudgets. Bei `gedrosselt` ruhen sie ohne Versuchsverbrauch. Ein noch rechnendes Fenster rechnet im neuen Besuch zuerst weiter, während der neue Besuch ein neues Fenster öffnet (Z.75–76, Z.250, Z.252, AC-54 Z.700, AC-55 Z.701; Kern Regel 25, Z.426; ADR-0001 Entscheidung 3, ADR-0006)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -956,7 +956,7 @@ requirements:
 - id: TR-nachweis-008
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Nach Tab-Schließen startet ein Verlauf neu ab seinem Zwischenstand, höchstens `kontroll_versuche_max` (3) Mal, danach „Versuche erschöpft“. Zwischenstände und Versuchszähler müssen persistiert sein."
+  requirement: "Nach Tab-Schließen startet ein Verlauf neu ab seinem Zwischenstand, höchstens `kontroll_versuche_max` (3) Mal, danach „Versuche erschöpft“ (Z.254, AC-53; Kern Z.400). Zwischenstände und Versuchszähler müssen persistiert sein."
   created: 2026-12-06
   revised: ""
   status: active
@@ -964,7 +964,7 @@ requirements:
 - id: TR-nachweis-009
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "„Nicht ermittelt“ mit genau fünf Gründen (Grenze, Zwischenstand fehlt inkl. Verdrängung durch einen dritten Zwischenstand über `zwischenstand_max`, Versuche erschöpft, Regeln geändert, Wert ungültig); nie geschätzt."
+  requirement: "„Nicht ermittelt“ mit genau fünf Gründen (Grenze, Zwischenstand fehlt inkl. Verdrängung durch einen dritten Zwischenstand über `zwischenstand_max`, Versuche erschöpft, Regeln geändert, Wert ungültig); nie geschätzt (Z.61, AC-36 Z.675)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -972,7 +972,7 @@ requirements:
 - id: TR-nachweis-010
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Persistenz der Einträge in `verwaltung`, außerhalb der Prüfsumme; `nachweis_fenster_max` 21 Fenster, ≤ 1 536 Byte je Fenster (≈ 32 KB)."
+  requirement: "Persistenz der Einträge in `verwaltung`, außerhalb der Prüfsumme; `nachweis_fenster_max` 21 Fenster, ≤ 1 536 Byte je Fenster (≈ 32 KB) (Z.303, Z.308, AC-37 Z.676, AC-52 Z.698)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -980,7 +980,7 @@ requirements:
 - id: TR-nachweis-011
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Determinismus: nur Ganzzahl, 0 Fließkomma-Typen und -Literale im Quelltext (Architektur-Scan); Schwellen beim Fertigstellen festgeschrieben."
+  requirement: "Determinismus: nur Ganzzahl, 0 Fließkomma-Typen und -Literale im Quelltext (Architektur-Scan); Schwellen beim Fertigstellen festgeschrieben (AC-48 Z.691, AC-45 Z.688)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -988,7 +988,7 @@ requirements:
 - id: TR-nachweis-012
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Lesesicht für Karte, Rückkehr-Ansicht, Logbuch und Test-Messung: Fenster nach Beginn, Einträge in Log-Reihenfolge, Zustand, Stufe, Satz, Betrag, Vergleich, Bahn/Kerbe, „aufgelöst“. Muss nach dem Laden ohne Rechnung verfügbar sein."
+  requirement: "Lesesicht für Karte, Rückkehr-Ansicht, Logbuch und Test-Messung: Fenster nach Beginn, Einträge in Log-Reihenfolge, Zustand, Stufe, Satz, Betrag, Vergleich, Bahn/Kerbe, „aufgelöst“ (Z.93–94, Z.465–468, AC-66/67 Z.723–724). Muss nach dem Laden ohne Rechnung verfügbar sein (AC-71)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -996,7 +996,7 @@ requirements:
 - id: TR-nachweis-013
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Rendering-Budget der Schließ-Folge: Halten 400 ms, Versatz 150 ms je Bahn, ab Schritt 2 ≤ 1 000 ms (1 Fenster) bzw. ≤ 1 600 ms (2 Fenster), ab dem 3. Fenster 0 ms; Nachweislinie spätestens 3 000 ms nach Ende des Zeitraffers im Bild."
+  requirement: "Rendering-Budget der Schließ-Folge: Halten 400 ms, Versatz 150 ms je Bahn, ab Schritt 2 ≤ 1 000 ms (1 Fenster) bzw. ≤ 1 600 ms (2 Fenster), ab dem 3. Fenster 0 ms; Nachweislinie spätestens 3 000 ms nach Ende des Zeitraffers im Bild (Z.372–374, AC-71 Z.727, AC-74 Z.729)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1004,7 +1004,7 @@ requirements:
 - id: TR-nachweis-014
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Nachweis-Stellschrauben stehen in einer Klasse-B-Datei außerhalb der Regeldaten-Version; eine Änderung verwirft keine Zwischenstände."
+  requirement: "Nachweis-Stellschrauben stehen in einer Klasse-B-Datei außerhalb der Regeldaten-Version; eine Änderung verwirft keine Zwischenstände (Z.303, AC-59 Z.705)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1012,7 +1012,7 @@ requirements:
 - id: TR-nachweis-015
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` und `erl(Basis)`; fehlt der Messpunkt → „ohne Prognose“."
+  requirement: "Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` und `erl(Basis)`; fehlt der Messpunkt → „ohne Prognose“ (Z.55, AC-18 Z.648, AC-32 Z.671)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1020,7 +1020,7 @@ requirements:
 - id: TR-nachweis-016
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Verdrängung: Es gibt höchstens `zwischenstand_max` (2) Zwischenstände. Legt ein Eingriff einen dritten an, verdrängt er den des ältesten Fensters; alle offenen Aufträge dieses Fensters werden „nicht ermittelt (Zwischenstand fehlt)“, fertige behalten ihr Ergebnis, und das Fenster wird atomar freigegeben. Der neue Eingriff wird normal angenommen, das Planen nie gesperrt."
+  requirement: "Verdrängung: Es gibt höchstens `zwischenstand_max` (2) Zwischenstände. Legt ein Eingriff einen dritten an, verdrängt er den des ältesten Fensters; alle offenen Aufträge dieses Fensters werden „nicht ermittelt (Zwischenstand fehlt)“, fertige behalten ihr Ergebnis, und das Fenster wird atomar freigegeben. Der neue Eingriff wird normal angenommen, das Planen nie gesperrt (Z.252–254, AC-54 Z.700, AC-76 Z.708; ADR-0006, ADR-0001 Entscheidung 3)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1028,7 +1028,7 @@ requirements:
 - id: TR-nachweis-017
   system: nachweis
   gdd: design/gdd/nachweis.md
-  requirement: "Der Kern bietet die Lesesicht `verdraengt_bei_naechstem_eingriff` mit dem betroffenen Fenster; die Entscheidungs-Oberfläche zeigt damit vor dem Bestätigen den Hinweis „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Der Hinweis sperrt nichts und kostet keinen Tipp; im Sheet mit Primärknopf steht er als unterste Lesezeile des Kopfs über `daumen_oben`, im Bestätigungsstreifen als Zeile seines Texts (Entscheidung des Nutzers nach Mockup, 2026-12-06; EO Regel 10 L76). Bei nur einem offenen Fenster meldet die Lesesicht nichts."
+  requirement: "Der Kern bietet die Lesesicht `verdraengt_bei_naechstem_eingriff` mit dem betroffenen Fenster; die Entscheidungs-Oberfläche zeigt damit vor dem Bestätigen den Hinweis „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ Der Hinweis sperrt nichts und kostet keinen Tipp; im Sheet mit Primärknopf steht er als unterste Lesezeile des Kopfs über `daumen_oben`, im Bestätigungsstreifen als Zeile seines Texts (Entscheidung des Nutzers nach Mockup, 2026-12-06; EO Regel 10 L76). Bei nur einem offenen Fenster meldet die Lesesicht nichts (Z.508, AC-77 Z.709; ADR-0001, ADR-0006)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1036,7 +1036,7 @@ requirements:
 - id: TR-investitionen-001
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Vier Kaufkommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) über die gemeinsame Kommandoschnittstelle, gleich für Spieler und KI."
+  requirement: "Vier Kaufkommandos (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`) über die gemeinsame Kommandoschnittstelle, gleich für Spieler und KI (Z.33, Tabelle Z.73–79)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1044,7 +1044,7 @@ requirements:
 - id: TR-investitionen-002
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Prüfreihenfolge Nutzdaten → Zielsystem → `kauf_pruefen`, erster Grund gilt; Ausnahme `kai_kaufen` (`hafen_unbekannt` zuerst); bei `linie_kaufen` und `kai_kaufen` steht `preis_abweichend` zwischen den Gründen des Zielsystems und denen von `kauf_pruefen`; über `kommando_pruefen` einzeln aufrufbar. Der Kern muss die Prüfung an das besitzende System delegieren, das Teilprüfungen anderer Systeme verkettet."
+  requirement: "Prüfreihenfolge Nutzdaten → Zielsystem → `kauf_pruefen`, erster Grund gilt; Ausnahme `kai_kaufen` (`hafen_unbekannt` zuerst); bei `linie_kaufen` und `kai_kaufen` steht `preis_abweichend` zwischen den Gründen des Zielsystems und denen von `kauf_pruefen`; über `kommando_pruefen` einzeln aufrufbar (Z.34, Z.76–77). Der Kern muss die Prüfung an das besitzende System delegieren, das Teilprüfungen anderer Systeme verkettet."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1052,7 +1052,7 @@ requirements:
 - id: TR-investitionen-003
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Wirkung wiederholt die ganze Prüfung; Buchung (`kauf_buchen`) und Teilwirkung des Zielsystems atomar im selben Schritt; Scheitern: Spieler im Hauptverlauf E+1, KI ohne E; im Kontrollverlauf Ablehnung schon in der Prüfung ohne E."
+  requirement: "Wirkung wiederholt die ganze Prüfung; Buchung (`kauf_buchen`) und Teilwirkung des Zielsystems atomar im selben Schritt; Scheitern: Spieler im Hauptverlauf E+1, KI ohne E; im Kontrollverlauf Ablehnung schon in der Prüfung ohne E (Z.35, Z.250, AC-33 Z.538)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1060,7 +1060,7 @@ requirements:
 - id: TR-investitionen-004
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "KI-Kommandos sind direkt nach der Prüfung angenommen, wirken aber erst am Ende der Sekunde; höchstens ein Kaufkommando je KI-Besitzer und Sekunde. Der Kern braucht eine Kommando-Warteschlange je Sekunde mit Anwendung nach den Ereignissen."
+  requirement: "KI-Kommandos sind direkt nach der Prüfung angenommen, wirken aber erst am Ende der Sekunde; höchstens ein Kaufkommando je KI-Besitzer und Sekunde (Z.33, AC-10 Z.468; Kern Z.58). Der Kern braucht eine Kommando-Warteschlange je Sekunde mit Anwendung nach den Ereignissen."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1068,7 +1068,7 @@ requirements:
 - id: TR-investitionen-005
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Die Prüfung merkt die `quelle` neuer Stammobjekte vor und schreibt sie in die Nutzdaten (Spieler Bereich 0, KI Bereich 1)."
+  requirement: "Die Prüfung merkt die `quelle` neuer Stammobjekte vor und schreibt sie in die Nutzdaten (Spieler Bereich 0, KI Bereich 1) (Z.36, AC-11 Z.469; Kern Z.64)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1076,7 +1076,7 @@ requirements:
 - id: TR-investitionen-006
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Eingriffs-IDs: `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` ja (Kontingent `investitionen_nachweis_max`), `schiff_kaufen`, `region_erschliessen` ID 0. Die ID steht nur in Kommando, Log und Nachweis-Eintrag; Kaufzeile und neue Linie speichern sie nicht."
+  requirement: "Eingriffs-IDs: `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` ja (Kontingent `investitionen_nachweis_max`), `schiff_kaufen`, `region_erschliessen` ID 0. Die ID steht nur in Kommando, Log und Nachweis-Eintrag; Kaufzeile und neue Linie speichern sie nicht (Z.42–43, AC-14 Z.475; ADR-0001 Entscheidung 5)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1092,7 +1092,7 @@ requirements:
 - id: TR-investitionen-008
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "`kauf_vorpruefen(besitzer, kommando)` als eigene Vorprüfung (erschlossen) außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf laufen, auch wenn dort eine Erschließung fehlt."
+  requirement: "`kauf_vorpruefen(besitzer, kommando)` als eigene Vorprüfung (erschlossen) außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf laufen, auch wenn dort eine Erschließung fehlt (Z.49)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1100,7 +1100,7 @@ requirements:
 - id: TR-investitionen-009
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Zustand `investitionen` v1 (sortierte Regionslisten je Besitzer), in der Prüfsumme."
+  requirement: "Zustand `investitionen` v1 (sortierte Regionslisten je Besitzer), in der Prüfsumme (Z.68)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1108,7 +1108,7 @@ requirements:
 - id: TR-investitionen-010
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge (Linie, dann Schiff, dann Zuteilung), nach `identitaet`."
+  requirement: "Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge (Linie, dann Schiff, dann Zuteilung), nach `identitaet` (Z.59; Kern Z.83)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1116,7 +1116,7 @@ requirements:
 - id: TR-investitionen-011
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Lesesicht je Besitzer: Regionen, `erschlossen(hafen)`, Preise, Deckung durch die Kasse, Stilmaß (Stilmaß nicht in der Prüfsumme)."
+  requirement: "Lesesicht je Besitzer: Regionen, `erschlossen(hafen)`, Preise, Deckung durch die Kasse, Stilmaß (Stilmaß nicht in der Prüfsumme) (Z.64, Z.69)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1124,7 +1124,7 @@ requirements:
 - id: TR-investitionen-012
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Determinismus: 0 Zufall, 0 Ereignisse; live, in einem Stück nachgeholt und nach Speichern/Laden bitgleiche P, Log und `investitionen`. Spielerkäufe nur in Live, Knöpfe sonst gesperrt."
+  requirement: "Determinismus: 0 Zufall, 0 Ereignisse; live, in einem Stück nachgeholt und nach Speichern/Laden bitgleiche P, Log und `investitionen` (AC-34 Z.539). Spielerkäufe nur in Live, Knöpfe sonst gesperrt (Z.236, AC-36 Z.547)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1132,7 +1132,7 @@ requirements:
 - id: TR-investitionen-013
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "Preise und Grenzen in Regeldaten Klasse A, `kaufpreis` aus den Weltdaten; Ladeprüfung inkl. Kreuzprüfungen, Smoke-Check bricht den Bau ab."
+  requirement: "Preise und Grenzen in Regeldaten Klasse A, `kaufpreis` aus den Weltdaten; Ladeprüfung inkl. Kreuzprüfungen, Smoke-Check bricht den Bau ab (Z.110, AC-35 Z.543)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1140,7 +1140,7 @@ requirements:
 - id: TR-investitionen-014
   system: investitionen
   gdd: design/gdd/investitionen-und-netzstile.md
-  requirement: "`linie_kaufen` und `kai_kaufen` tragen den Kaufpreis in den Nutzdaten. Prüfung und wiederholte Prüfung in der Wirkung vergleichen ihn mit `kaufpreis_von(linie)` bzw. `kaufpreis_von(kai, hafen, zahl)`; bei Abweichung lautet die Ablehnung `preis_abweichend`. So bucht ein Kommando aus dem Journal nach einem Regeldatenwechsel nie einen anderen Preis, als der Nachweis aus dem Kommando abgelegt hat. `schiff_kaufen` und `region_erschliessen` brauchen den Preis nicht in den Nutzdaten."
+  requirement: "`linie_kaufen` und `kai_kaufen` tragen den Kaufpreis in den Nutzdaten. Prüfung und wiederholte Prüfung in der Wirkung vergleichen ihn mit `kaufpreis_von(linie)` bzw. `kaufpreis_von(kai, hafen, zahl)`; bei Abweichung lautet die Ablehnung `preis_abweichend`. So bucht ein Kommando aus dem Journal nach einem Regeldatenwechsel nie einen anderen Preis, als der Nachweis aus dem Kommando abgelegt hat (Z.76–77; AC-27 Z.517 und Z.522; UI Requirements Z.365; Nachweis Z.55). `schiff_kaufen` und `region_erschliessen` brauchen den Preis nicht in den Nutzdaten."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1148,7 +1148,7 @@ requirements:
 - id: TR-ki-001
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Besitzer 2 im MVP, Besitzer 2–4 in Stufe 1; Konto und Startzustand bei der Weltanlage."
+  requirement: "Besitzer 2 im MVP, Besitzer 2–4 in Stufe 1; Konto und Startzustand bei der Weltanlage (Z.31–32)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1156,7 +1156,7 @@ requirements:
 - id: TR-ki-002
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60 (nach Stichtag 50, vor Kommandos 255), Quelle = `quelle` des KI-Kontos (für Besitzer 2: 2 · 2^23 + (2^23 − 1) = 25 165 823), Takt `ki_takt_s` 3 600 s, erster Zug auf der nächsten vollen Stunde. OQ 1 ist durch ADR-0005 beantwortet."
+  requirement: "Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60 (nach Stichtag 50, vor Kommandos 255), Quelle = `quelle` des KI-Kontos (für Besitzer 2: 2 · 2^23 + (2^23 − 1) = 25 165 823), Takt `ki_takt_s` 3 600 s, erster Zug auf der nächsten vollen Stunde (Z.36, Formel Z.105–119, Z.444). OQ 1 ist durch ADR-0005 beantwortet (Z.552)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1164,7 +1164,7 @@ requirements:
 - id: TR-ki-003
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf; in Forks und Kontrollverläufen werden KI-Kommandos neu berechnet, nicht aus dem Log gelesen."
+  requirement: "Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf; in Forks und Kontrollverläufen werden KI-Kommandos neu berechnet, nicht aus dem Log gelesen (Z.36, Z.69, Z.330; Kern Z.68)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1172,7 +1172,7 @@ requirements:
 - id: TR-ki-004
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Höchstens ein Kommando je Zug mit Eingriffs-ID 0, ohne Tag-Liste; je Zug ≤ 8 `kommando_pruefen` und ≤ 4 `kauf_vorpruefen`."
+  requirement: "Höchstens ein Kommando je Zug mit Eingriffs-ID 0, ohne Tag-Liste; je Zug ≤ 8 `kommando_pruefen` und ≤ 4 `kauf_vorpruefen` (Z.37–38, AC-41 Z.528, AC-44 Z.535)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1180,7 +1180,7 @@ requirements:
 - id: TR-ki-005
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Kein Zufall, nur Ganzzahl; gleicher Zustand → gleiches Kommando, auch im Prognose-Fork."
+  requirement: "Kein Zufall, nur Ganzzahl; gleicher Zustand → gleiches Kommando, auch im Prognose-Fork (Z.66–69, AC-30 Z.514, AC-34 Z.518)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1188,7 +1188,7 @@ requirements:
 - id: TR-ki-006
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "KI-Kommandos werden ohne Journal direkt nach der Prüfung angenommen, stehen im Log vor Spielerkommandos derselben Sekunde und wirken am Sekundenende mit erneuter Prüfung ohne Fehlerzähler."
+  requirement: "KI-Kommandos werden ohne Journal direkt nach der Prüfung angenommen, stehen im Log vor Spielerkommandos derselben Sekunde und wirken am Sekundenende mit erneuter Prüfung ohne Fehlerzähler (Z.70; Kern Z.56, Z.58)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1196,7 +1196,7 @@ requirements:
 - id: TR-ki-007
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startzustand, nie nachträgliche KI."
+  requirement: "Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startzustand, nie nachträgliche KI (Z.71, Z.309, AC-43 Z.530)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1204,7 +1204,7 @@ requirements:
 - id: TR-ki-008
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Pro Zug Lesezugriff auf Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung je Hafenpaar), Engpass, Wirtschaft, Investitionen und `identitaet_lesen()` (nur `heimatregion` von Besitzer 1); nie Brennpunkte, Prognose, Nachweis, Ereignis-Lesesicht oder Anwesenheit."
+  requirement: "Pro Zug Lesezugriff auf Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung je Hafenpaar), Engpass, Wirtschaft, Investitionen und `identitaet_lesen()` (nur `heimatregion` von Besitzer 1); nie Brennpunkte, Prognose, Nachweis, Ereignis-Lesesicht oder Anwesenheit (Z.62, Z.86–96, AC-42 Z.529)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1212,7 +1212,7 @@ requirements:
 - id: TR-ki-009
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Budget `ki_zug_us`: Planwert ≤ 380 µs (p99) auf dem Referenzgerät, Summe 72 960 µs für 8 Tage Nachholen (9 ‰); ein p99 zwischen 380 µs und `c_max_us` ist im Messbau eine Warnung, ein Zug über `c_max_us` lässt den Messbau durchfallen und ist ein Befund für `technical-director`. Die KI teilt ihren Zug nicht und verteilt ihre Arbeit über `ki_takt_s`."
+  requirement: "Budget `ki_zug_us`: Planwert ≤ 380 µs (p99) auf dem Referenzgerät, Summe 72 960 µs für 8 Tage Nachholen (9 ‰); ein p99 zwischen 380 µs und `c_max_us` ist im Messbau eine Warnung, ein Zug über `c_max_us` lässt den Messbau durchfallen und ist ein Befund für `technical-director`. Die KI teilt ihren Zug nicht und verteilt ihre Arbeit über `ki_takt_s` (Z.269, Z.279–284, AC-45 Z.536, Z.560; ADR-0005)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1220,7 +1220,7 @@ requirements:
 - id: TR-ki-010
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "Regeldaten Klasse A (alle Verhaltenswerte), nur `ki_zug_us` und `ki_name` Klasse B; Ladeprüfung Heimathafen/Ersatzhafen. Eigener Abschnitt Tuning Knobs fehlt, Werte stehen in den Formulas."
+  requirement: "Regeldaten Klasse A (alle Verhaltenswerte), nur `ki_zug_us` und `ki_name` Klasse B; Ladeprüfung Heimathafen/Ersatzhafen (Z.101, Z.306–308, Z.414, AC-6 Z.463). Eigener Abschnitt Tuning Knobs fehlt, Werte stehen in den Formulas."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1228,7 +1228,7 @@ requirements:
 - id: TR-ki-011
   system: ki
   gdd: design/gdd/ki-reederei.md
-  requirement: "`linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch."
+  requirement: "`linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch (Z.364, AC-48 Z.542)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1236,7 +1236,7 @@ requirements:
 - id: TR-ereignisse-001
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Ein Stammobjekt „Weltplan“ (Besitzer 0, Bereich 1) nach den Häfen; seine `quelle` ist Quelle aller Ereignisse und Ziehungen des Systems."
+  requirement: "Ein Stammobjekt „Weltplan“ (Besitzer 0, Bereich 1) nach den Häfen; seine `quelle` ist Quelle aller Ereignisse und Ziehungen des Systems (Z.25)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1244,7 +1244,7 @@ requirements:
 - id: TR-ereignisse-002
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Drei Ereignisarten `ereignis_planen` (Phase 3), `ereignis_beginn`, `ereignis_ende` (Phase 4), Phasen aus der Regeldatei; Ereignisse tragen keine Tag-Liste."
+  requirement: "Drei Ereignisarten `ereignis_planen` (Phase 3), `ereignis_beginn`, `ereignis_ende` (Phase 4), Phasen aus der Regeldatei; Ereignisse tragen keine Tag-Liste (Z.26, AC-9 Z.359)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1252,7 +1252,7 @@ requirements:
 - id: TR-ereignisse-003
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Fünf Ziehungen je Planung über `zufall_wert`/`zufall_bereich` mit Index `8·k + i`, streng steigend je Quelle und Ereignisart; Ziehungen laufen auch ohne freien Hafen."
+  requirement: "Fünf Ziehungen je Planung über `zufall_wert`/`zufall_bereich` mit Index `8·k + i`, streng steigend je Quelle und Ereignisart; Ziehungen laufen auch ohne freien Hafen (Z.27, Formel Z.70–84)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1260,7 +1260,7 @@ requirements:
 - id: TR-ereignisse-004
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe (Welt-Seed) sehen dieselben Ereignisse; einzige Ausnahme ist eine Verschiebung durch `ereignisse_je_sekunde_max`."
+  requirement: "Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe (Welt-Seed) sehen dieselben Ereignisse; einzige Ausnahme ist eine Verschiebung durch `ereignisse_je_sekunde_max` (Z.34, Z.208, Z.215, AC-25 Z.409)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1268,7 +1268,7 @@ requirements:
 - id: TR-ereignisse-005
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "`vorlauf_s` (176 400, Klasse A) > `horizont_s` (172 800, Klasse B) als Querprüfung von Klasse A gegen Klasse B: Verletzt `vorlauf_s` sie schon gegen die Vorgabe von `horizont_s`, sind die Regeldaten ungültig und das Spiel startet nicht; verletzt erst die aktive Klasse-B-Datei sie, wird diese ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet. Ein Prognose-Fork zieht nur Ereignisse jenseits seines Horizonts."
+  requirement: "`vorlauf_s` (176 400, Klasse A) > `horizont_s` (172 800, Klasse B) als Querprüfung von Klasse A gegen Klasse B (INV-2): Verletzt `vorlauf_s` sie schon gegen die Vorgabe von `horizont_s`, sind die Regeldaten ungültig und das Spiel startet nicht; verletzt erst die aktive Klasse-B-Datei sie, wird diese ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag entsteht und das Spiel startet. Ein Prognose-Fork zieht nur Ereignisse jenseits seines Horizonts (Z.30, Z.186, Z.188–195, AC-26 Z.410; ADR-0004 Abschnitte 5 und 6)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1276,7 +1276,7 @@ requirements:
 - id: TR-ereignisse-006
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Beginn ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)` bei Fracht und Nachfrage; Ablehnung → sofort Beendet, eigener Fehlerzähler +1."
+  requirement: "Beginn ruft `nachfrage_faktor(hafen, faktor_pm, dauer_s)` bei Fracht und Nachfrage; Ablehnung → sofort Beendet, eigener Fehlerzähler +1 (Z.31, Z.210)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1284,7 +1284,7 @@ requirements:
 - id: TR-ereignisse-007
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Zustand `ereignisse` v1 (Weltplan-`quelle`, k, nächste Planung, Ereignisliste, eigener Fehlerzähler F), in der Prüfsumme; Aufräumen nur in `ereignis_planen`."
+  requirement: "Zustand `ereignisse` v1 (Weltplan-`quelle`, k, nächste Planung, Ereignisliste, eigener Fehlerzähler F), in der Prüfsumme; Aufräumen nur in `ereignis_planen` (Z.32, Z.36, AC-28 Z.412)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1292,7 +1292,7 @@ requirements:
 - id: TR-ereignisse-008
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Lesesicht (Angekündigt, Aktiv, Beendet bis `nachlauf_s`) auch im Fork; die KI liest sie nicht."
+  requirement: "Lesesicht (Angekündigt, Aktiv, Beendet bis `nachlauf_s`) auch im Fork; die KI liest sie nicht (Z.37)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1300,7 +1300,7 @@ requirements:
 - id: TR-ereignisse-009
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch."
+  requirement: "Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch (Z.38, Z.247)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1308,7 +1308,7 @@ requirements:
 - id: TR-ereignisse-010
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Kosten etwa 3 Kern-Ereignisse und 15 Ziehungen je Spieltag, vernachlässigbar gegen 26 000 Ereignisse je Tag."
+  requirement: "Kosten etwa 3 Kern-Ereignisse und 15 Ziehungen je Spieltag, vernachlässigbar gegen 26 000 Ereignisse je Tag (Z.197)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1316,7 +1316,7 @@ requirements:
 - id: TR-ereignisse-011
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Test-Seams im Kern: `ereignisse_setzen(...)`, Lesezugriff auf k, F und den Terminkalender, Schalter „`ereignis_planen` aus“ nur im Test-Fork, einstellbare Höchstzahl je Sekunde."
+  requirement: "Test-Seams im Kern: `ereignisse_setzen(...)`, Lesezugriff auf k, F und den Terminkalender, Schalter „`ereignis_planen` aus“ nur im Test-Fork, einstellbare Höchstzahl je Sekunde (Z.321, AC-26, AC-30)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1324,7 +1324,7 @@ requirements:
 - id: TR-ereignisse-012
   system: ereignisse
   gdd: design/gdd/ereignisse.md
-  requirement: "Nachholen in einem Aufruf ergibt dieselbe P, denselben Abschnitt und denselben Ereignisstrom wie Sekunde-für-Sekunde-Rechnen; Laden in frische Instanz identisch."
+  requirement: "Nachholen in einem Aufruf ergibt dieselbe P, denselben Abschnitt und denselben Ereignisstrom wie Sekunde-für-Sekunde-Rechnen; Laden in frische Instanz identisch (AC-18 Z.368, AC-27 Z.411, AC-28 Z.412)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1372,7 +1372,7 @@ requirements:
 - id: TR-karte-006
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Die Platzwahl (12 Sektoren je Hafen, Dichte-Stufe) läuft nur bei geänderter Geometrie, nie je Bild und nie beim Ziehen. Ein Lauf darf über mehrere Bilder gehen: Je Bild rechnet die Karte ganze Häfen, bis `platzwahl_bild_us` (Klasse B, Platzhalter 4 000 µs) verbraucht ist, meldet jeden Schritt im Bild davor beim Host an, und der Host kürzt die Rechenscheibe des Kerns um denselben Betrag, nie unter `budget_min_us`. Bis zum Ende zeichnet sie den alten Snapshot mit der alten Platzwahl; das Ergebnis gleicht einem Lauf am Stück. Die Summe ≤ 16 ms je Lauf ist geschätzt und wird beim Bau der Karte gemessen."
+  requirement: "Die Platzwahl (12 Sektoren je Hafen, Dichte-Stufe) läuft nur bei geänderter Geometrie, nie je Bild und nie beim Ziehen. Ein Lauf darf über mehrere Bilder gehen: Je Bild rechnet die Karte ganze Häfen, bis `platzwahl_bild_us` (Klasse B, Platzhalter 4 000 µs) verbraucht ist, meldet jeden Schritt im Bild davor beim Host an, und der Host kürzt die Rechenscheibe des Kerns um denselben Betrag, nie unter `budget_min_us`. Bis zum Ende zeichnet sie den alten Snapshot mit der alten Platzwahl; das Ergebnis gleicht einem Lauf am Stück. Die Summe ≤ 16 ms je Lauf ist geschätzt und wird beim Bau der Karte gemessen (ADR-0003, ADR-0007 Abschnitt 6)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1436,7 +1436,7 @@ requirements:
 - id: TR-zeitraffer-002
   system: zeitraffer
   gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
-  requirement: "16 meldet sich über `EreignisstromPort.abonnieren()` als Abnehmer an, meldet `t_lauf` je Bild mit `t_lauf_melden(t_lauf)` und entnimmt Ereignisse im Pull-Verfahren mit `entnehmen(max_n)` je Bild, nicht über ein Signal je Ereignis. Der Kern rechnet dann höchstens eine Scheibe über den zuletzt gemeldeten `t_lauf`; er hängt nicht von 16 ab, jeder Abnehmer kann `t_lauf` melden. Prüfsumme und Zusammenfassungen bleiben gleich. Der Wert von `max_n` ist offen."
+  requirement: "16 meldet sich über `EreignisstromPort.abonnieren()` als Abnehmer an, meldet `t_lauf` je Bild mit `t_lauf_melden(t_lauf)` und entnimmt Ereignisse im Pull-Verfahren mit `entnehmen(max_n)` je Bild, nicht über ein Signal je Ereignis. Der Kern rechnet dann höchstens eine Scheibe über den zuletzt gemeldeten `t_lauf`; er hängt nicht von 16 ab, jeder Abnehmer kann `t_lauf` melden. Prüfsumme und Zusammenfassungen bleiben gleich (ADR-0007 Abschnitt 3). Der Wert von `max_n` ist offen."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1524,7 +1524,7 @@ requirements:
 - id: TR-oberflaeche-001
   system: oberflaeche
   gdd: design/gdd/entscheidungs-oberflaeche.md
-  requirement: "17 liest keinen Kernzustand direkt, nur Lesesichten über `LesesichtPort`, dazu den Kern-Status mit Zustand und Grund über `kern_status()`. Kommandos prüft und sendet 17 über `KommandoPort` (`kommando_pruefen`, `kommando_senden`, Antwort); 17 ist die einzige Darstellungskomponente mit Zugriff auf diesen Port."
+  requirement: "17 liest keinen Kernzustand direkt, nur Lesesichten über `LesesichtPort`, dazu den Kern-Status mit Zustand und Grund über `kern_status()`. Kommandos prüft und sendet 17 über `KommandoPort` (`kommando_pruefen`, `kommando_senden`, Antwort); 17 ist die einzige Darstellungskomponente mit Zugriff auf diesen Port (ADR-0001 Entscheidung 2, ADR-0007 Abschnitt 2)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1532,7 +1532,7 @@ requirements:
 - id: TR-oberflaeche-002
   system: oberflaeche
   gdd: design/gdd/entscheidungs-oberflaeche.md
-  requirement: "Jedes Maßnahmen-Feld wird beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` geprüft, bei unveränderter Snapshot-ID nicht erneut; jeder Kauf mit `kauf_vorpruefen`. Beides wirkt nicht auf den Zustand und vergibt keine Eingriffs-ID."
+  requirement: "Jedes Maßnahmen-Feld wird beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` geprüft, bei unveränderter Snapshot-ID nicht erneut; jeder Kauf mit `kauf_vorpruefen`. Beides wirkt nicht auf den Zustand und vergibt keine Eingriffs-ID (SK Regel 14 L59; ADR-0007 Abschnitt 2)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1772,7 +1772,7 @@ requirements:
 - id: TR-messung-001
   system: messung
   gdd: design/gdd/test-messung.md
-  requirement: "Die Messung läuft nur auf der Host-Seite. Sie schreibt nie in Simulationszustand, Log oder Journal und vergibt keine Kommandos. Ein Architektur-Scan findet 0 Aufrufe von `KommandoPort` oder von Kern-Schreibern; Aufrufe von `LesesichtPort.log_lesen` sind erlaubt und zählen als Lesen."
+  requirement: "Die Messung läuft nur auf der Host-Seite. Sie schreibt nie in Simulationszustand, Log oder Journal und vergibt keine Kommandos. Ein Architektur-Scan findet 0 Aufrufe von `KommandoPort` oder von Kern-Schreibern; Aufrufe von `LesesichtPort.log_lesen` sind erlaubt und zählen als Lesen (ADR-0007 Abschnitt 4)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1796,7 +1796,7 @@ requirements:
 - id: TR-messung-004
   system: messung
   gdd: design/gdd/test-messung.md
-  requirement: "Der Abschnitt `messung` (v1) hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme, reist mit `LWEX` und wird bei neuer Welt übernommen."
+  requirement: "Der Abschnitt `messung` (v1) hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme, reist mit `LWEX` und wird bei neuer Welt übernommen (L206)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1812,7 +1812,7 @@ requirements:
 - id: TR-messung-006
   system: messung
   gdd: design/gdd/test-messung.md
-  requirement: "Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage („vollständig“ je Eingriffs-ID), Investitionen (`hub_pm`, Regionen) und Käufe nach `t_i` für Status 3 über `LesesichtPort.log_lesen(ab_index, max_n)`, die Kopien der Log-Einträge mit Spielzeit liefert."
+  requirement: "Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage („vollständig“ je Eingriffs-ID), Investitionen (`hub_pm`, Regionen) und Käufe nach `t_i` für Status 3 über `LesesichtPort.log_lesen(ab_index, max_n)`, die Kopien der Log-Einträge mit Spielzeit liefert (ADR-0007 Abschnitt 4)."
   created: 2026-12-06
   revised: ""
   status: active

@@ -3,7 +3,8 @@
 > Erstellt mit `/architecture-review` (Modus full). Mit dieser Review sind `docs/architecture/tr-registry.yaml` (241 feste IDs, die vorläufigen IDs der Baseline sind unverändert übernommen) und `docs/architecture/requirements-traceability.md` geschrieben.
 
 Mode: full
-Workflow: standard (Simulationskern, Prognose und Nachweis: full)
+Workflow: standard
+Workflow-Overrides: Simulationskern, Prognose und Nachweis auf full
 Engine: Godot 4.7.2 (GDScript, Web-Export, Compatibility, `thread_support=false`)
 Stand: Commit cfb3d9f
 GDDs Reviewed: 20 Approved-MVP-GDDs (über `docs/architecture/tr-baseline-vorlaeufig.md`), dazu `simulationskern.md`, `ki-reederei.md`, `brennpunkte-und-massnahmen.md`, `nachweis.md`, `investitionen-und-netzstile.md` direkt
@@ -42,7 +43,7 @@ Reviewed-Content-Hash: design/gdd/test-messung.md 3871dba78946eb869d6859fb7630a8
 Reviewed-Content-Hash: design/gdd/weltdaten.md d8015b1fa331dc67452ea4367bfff523272430af
 Reviewed-Content-Hash: design/gdd/wirtschaft-und-abrechnung.md 6bd05906edc42c00d21c4c56a703b9d7b660d6f9
 Reviewed-Content-Hash: design/gdd/zeitraffer-rueckkehr-logbuch.md 0808e81428bc440a1d6cb23a936d3cd6d9982015
-Reviewed-Content-Hash: docs/architecture/tr-registry.yaml 079a0bfcdedcc46a6dd9daa1de375757ed239bdb
+Reviewed-Content-Hash: docs/architecture/tr-registry.yaml 93c083bd722cfc7c6287b6566629e8a052b55842
 Reviewed-Content-Hash: docs/architecture/tr-baseline-vorlaeufig.md 335842571fc19d663af259d7bc9baaf92ac7135f
 Reviewed-Content-Hash: docs/architecture/architecture.md f61f167fc1945c36a21c69592584043cbb513420
 Reviewed-Content-Hash: docs/engine-reference/godot/breaking-changes.md c01fad937ab444eeb872a94549355eeb4f4ee216
