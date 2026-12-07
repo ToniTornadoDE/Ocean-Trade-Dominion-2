@@ -22,11 +22,13 @@ Proposed
 
 ## Last Updated
 
+2026-12-07 — Ergebnisse aus `/test-setup` nachgetragen (Commits b2a2a1f und f632d7e): gdUnit4 6.2.3, Exit-Codes, frischer Klon, `@abstract`-Fakes, CI über `tools/ci/run-tests.sh`. Status bleibt Proposed.
+
 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Sonde für das 100-ms-Antwortbudget auf Tippen (Abschnitt 7; Budget in ADR-0007 Abschnitt 5). Status bleibt Proposed.
 
 ## Last Verified
 
-2026-11-23
+2026-12-07 (Verification Required, Punkte 1 bis 3, gegen Godot 4.7.2 headless mit gdUnit4 6.2.3); davor 2026-11-23
 
 ## Decision Makers
 
@@ -43,10 +45,10 @@ Das Projekt hat noch kein Testgerüst (weder `addons/` noch `tests/`), aber die 
 | **Engine** | Godot 4.7.2 (Web-Export, `thread_support=false`; headless auf Linux für Tests) |
 | **Domain** | Core |
 | **Layer** | Foundation |
-| **Knowledge Risk** | HIGH (Web-Export und GDScript 4.5 bis 4.7 liegen nach dem Wissensstand; gdUnit4 ist im Projekt noch nicht installiert) |
+| **Knowledge Risk** | HIGH (Web-Export und GDScript 4.5 bis 4.7 liegen nach dem Wissensstand; gdUnit4 6.2.3 ist seit b2a2a1f installiert und headless geprüft) |
 | **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `docs/engine-reference/godot/breaking-changes.md`, `docs/engine-reference/godot/current-best-practices.md`, `docs/engine-reference/godot/modules/web-export.md` (Abschnitte Export-Preset, Secure Context, JavaScriptBridge); Spike-Notizen `prototypes/simulationskern-spike*-2026-11-09/` und `prototypes/netz-web-spike-2026-11-08/` |
 | **Post-Cutoff APIs Used** | `@abstract` für die Port-Basisklassen, von denen die Fakes erben (4.5); `JavaScriptBridge` mit gehaltener Callback-Referenz für die Heap-Sonde (Web, dokumentiert) |
-| **Verification Required** | Alles Folgende ist **zu prüfen**, weil nichts davon im Projekt gelaufen ist: (1) Welche gdUnit4-Version mit Godot 4.7.2 läuft; die Version wird erst beim Installieren festgelegt und hier nicht genannt. (2) Der Befehl aus `project.yaml` (`commands.test`) startet auf einem frischen Klon nach `--import` und liefert die Exit-Codes 0 (Erfolg), 100 (Testfehler), 101 (Orphans) und 105 (Parse-Fehler). (3) `@abstract`-Basisklassen lassen sich in gdUnit4-Testklassen ableiten. (4) Die WASM-Heap-Sonde (Abschnitt 6) liefert im Safari-Tab und in der Home-Screen-App einen Wert; `project.yaml` führt sie als „ungeprüft“. (5) Playwright-Chromium startet den HTTPS-Web-Build des Spikes. |
+| **Verification Required** | (1) **Geprüft am 2026-12-06:** gdUnit4 **6.2.3** läuft mit Godot 4.7.2 (Quell-Tarball vom Tag v6.2.3, unter `addons/gdUnit4/`, Commit b2a2a1f). (2) **Geprüft am 2026-12-06:** `commands.test` ist `tools/ci/run-tests.sh` (Commit f632d7e); es führt zuerst `--import` aus. Ein frischer Klon ohne `.godot/` läuft damit grün. Die Exit-Codes 0 (Erfolg), 100 (Testfehler), 101 (Orphans) und 105 (Parse-Fehler, ohne Hänger am `debug>`-Prompt) sind belegt. Meldet gdUnit4 „No test cases found“ bei Exit 0, gibt das Skript 3 zurück. (3) **Geprüft am 2026-12-07:** Eine `@abstract`-Port-Basisklasse parst; Fakes als konkrete Unterklassen (`FakeUhr extends UhrPort` unter `tests/support/fakes/`) und innere Klassen in der Testsuite funktionieren, `is UhrPort` stimmt, `mock(FakeUhr)` und `spy(FakeUhr.new())` gehen. `mock()` direkt auf die abstrakte Basisklasse scheitert mit dem Parse Error „Cannot call the parent class' abstract function“. Noch **zu prüfen**: (4) Die WASM-Heap-Sonde (Abschnitt 6) liefert im Safari-Tab und in der Home-Screen-App einen Wert; `project.yaml` führt sie als „ungeprüft“. (5) Playwright-Chromium startet den HTTPS-Web-Build des Spikes. |
 
 > **Note**: Knowledge Risk ist HIGH. Dieses ADR muss bei einem Engine-Upgrade neu geprüft werden.
 
@@ -97,11 +99,11 @@ Tests laufen mit gdUnit4 im Headless-Modus. Der Befehl steht in `project.yaml` (
 godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests --ignoreHeadlessMode
 ```
 
-Exit-Codes (zu prüfen, siehe Engine Compatibility): 0 alle Tests bestanden, 100 mindestens ein Test fehlgeschlagen, 101 Orphan-Nodes entdeckt, 105 Parse-Fehler in einem Skript. Die CI behandelt jeden Wert außer 0 als Fehlschlag; sie schaltet weder Tests ab noch ignoriert sie 101 (`coding-standards.md`, CI/CD Rules). Orphans vermeiden die Tests mit `auto_free(...)` (`.claude/rules/test-standards.md`); die Kern- und Fachsystem-Klassen sind `RefCounted` und erzeugen keine Orphans.
+Exit-Codes (geprüft am 2026-12-06, siehe Engine Compatibility): 0 alle Tests bestanden, 100 mindestens ein Test fehlgeschlagen, 101 Orphan-Nodes entdeckt, 105 Parse-Fehler in einem Skript. Die CI behandelt jeden Wert außer 0 als Fehlschlag; sie schaltet weder Tests ab noch ignoriert sie 101 (`coding-standards.md`, CI/CD Rules). Orphans vermeiden die Tests mit `auto_free(...)` (`.claude/rules/test-standards.md`); die Kern- und Fachsystem-Klassen sind `RefCounted` und erzeugen keine Orphans.
 
-**Frischer Klon.** Ein frischer Klon hat keinen `.godot/`-Ordner. Der Lauf muss deshalb **zuerst** `godot --headless --import` ausführen und erst danach den Testbefehl; sonst schlagen Skript-Klassen-Auflösungen fehl. Die Reihenfolge steht in der CI-Konfiguration (Zuständigkeit `devops-engineer`) und in einem kurzen Hilfsskript unter `tools/ci/`; dieses ADR ändert beides nicht.
+**Frischer Klon.** Ein frischer Klon hat keinen `.godot/`-Ordner. Der Lauf muss deshalb **zuerst** `godot --headless --import` ausführen und erst danach den Testbefehl; sonst schlagen Skript-Klassen-Auflösungen fehl. Die Reihenfolge steht in `tools/ci/run-tests.sh`, das `commands.test` aufruft (Commit f632d7e). Das Skript wertet „No test cases found“ als Fehlschlag (Exit 3). Die CI (`.github/workflows/tests.yml`) nutzt keine fertige gdUnit4-Action: Sie lädt Godot 4.7.2, prüft das Archiv gegen SHA-512 und ruft dasselbe Skript auf. So läuft lokal und in der CI derselbe Weg, und 101 zählt sicher als Fehlschlag. Auf GitHub ist die CI noch nicht gelaufen (nichts gepusht).
 
-**Installation.** gdUnit4 wird unter `addons/gdUnit4/` abgelegt und in `project.godot` aktiviert. Die konkrete Version wird bei der Installation anhand der Kompatibilität mit 4.7.2 gewählt und mit diesem ADR nachgetragen; bis dahin ist sie **zu prüfen**.
+**Installation.** gdUnit4 wird unter `addons/gdUnit4/` abgelegt und in `project.godot` aktiviert. Installiert ist Version **6.2.3** (Quell-Tarball vom Tag v6.2.3, sha256 `42dc61721b1b6bc40dac0ff34a71d2b0811ca92109add0b923ad01f96f04abf8`; Commit b2a2a1f).
 
 ### 2. Verzeichnisse und Namen
 
@@ -234,6 +236,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 ### Implementation Guidelines
 
 - Tests **müssen** gdUnit4 headless mit dem Befehl aus `project.yaml` laufen; auf einem frischen Klon **muss** `--import` vorausgehen.
+- Fakes **müssen** konkrete Unterklassen der Port-Basisklassen sein; `mock()` **darf nie** direkt auf eine `@abstract`-Port-Basisklasse angewandt werden (geprüft am 2026-12-07: Parse Error). `mock()` und `spy()` auf einen konkreten Fake sind erlaubt.
 - Testdateien **müssen** `<system>_<feature>_test.gd` heißen, Funktionen `test_<szenario>_<erwartung>()`; jeder Test **muss** Arrange, Act und Assert zeigen.
 - Unit-Tests **dürfen nicht** Dateisystem, Netzwerk, Datenbank, `Time` oder `OS` berühren; Uhr, Scheibe, Sichtbarkeit und Speicher **müssen** Fakes sein.
 - Jeder Test **muss** seinen Zustand selbst aufbauen und abbauen; Testreihenfolge **darf nicht** zählen. Knoten **müssen** mit `auto_free` freigegeben werden.
@@ -281,7 +284,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 ### Negative
 - Der Golden-Run auf dem iPhone bleibt Handarbeit und ist nicht in die CI einbaubar.
 - Seams und Fakes sind zusätzlicher Code, der selbst Tests braucht.
-- gdUnit4 und 4.7.2 sind ungeprüft; ein Versionsproblem kann den Start verzögern.
+- gdUnit4 6.2.3 läuft mit 4.7.2 headless; ungeprüft ist nur der erste CI-Lauf auf GitHub.
 
 ### Neutral
 - Headless-Laufzeiten sind nur Hinweise, die Budgets bestimmt allein das Referenzgerät.
@@ -289,8 +292,8 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 
 ## Risks
 
-- **gdUnit4 läuft nicht mit 4.7.2.** Mitigation: Installation und Befehl sind als erste Story angelegt; bei Scheitern entscheidet der Nutzer über eine ältere Godot-Version für Tests oder Alternative 1.
-- **Exit-Codes weichen ab.** Mitigation: Die CI wertet jeden Wert außer 0 als Fehlschlag, die Einzelwerte sind nur Diagnose; die Zuordnung wird beim ersten Lauf geprüft.
+- **gdUnit4 läuft nicht mit 4.7.2.** Erledigt am 2026-12-06: 6.2.3 läuft (b2a2a1f). Ursprüngliche Mitigation: Installation und Befehl sind als erste Story angelegt; bei Scheitern entscheidet der Nutzer über eine ältere Godot-Version für Tests oder Alternative 1.
+- **Exit-Codes weichen ab.** Mitigation: Die CI wertet jeden Wert außer 0 als Fehlschlag, die Einzelwerte sind nur Diagnose. Die Zuordnung ist am 2026-12-06 lokal geprüft; offen ist nur der erste Lauf auf GitHub.
 - **WASM-Heap-Sonde liefert nichts.** Mitigation: Prüfung im ersten Bau-Spike; Rückfall auf Browser-seitige Messung über Playwright für Chromium, am iPhone auf manuelle Ablesung.
 - **Der Fake-Speicher weicht vom IndexedDB-Verhalten ab** (WebKit-Rollback ist ungeprüft, ADR-0002). Mitigation: Die Spielstand-Messungen auf dem Gerät bleiben maßgeblich; der Fake gilt nur für Logik.
 - **Seams leaken in den Spielerbetrieb.** Mitigation: `KernEinstellungen.testbau` und der Scan-Test; Seams ohne Wirkung außerhalb des Testbaus.
@@ -347,7 +350,7 @@ Dieses ADR ändert keine GDD und keine Datei der Messliste.
 - „Ereignisbudget je System“ und „Dauer des Platz-Kodierens“ werden in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste).
 - `architecture.md` listet für ADR-0008 die Schicht „übergreifend“; die Vorlage kennt nur Foundation, Core, Feature und Presentation. Dieses ADR führt Foundation.
 - `simulationskern.md` Z.426 (Fehlerzähler in CI) ist um die System-Zähler zu erweitern (ADR-0005).
-- `project.yaml` führt den Testbefehl mit absolutem Pfad; die CI braucht eine Fassung ohne festen Pfad (`devops-engineer`).
+- ~~`project.yaml` führt den Testbefehl mit absolutem Pfad~~ — erledigt in f632d7e: `commands.test` ist `tools/ci/run-tests.sh`. `commands.run` und `commands.smoke` führen weiter einen absoluten Pfad.
 
 ## Related
 
