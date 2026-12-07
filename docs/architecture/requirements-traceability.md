@@ -1,19 +1,19 @@
 # Architecture Traceability Index
-Last Updated: 2026-12-06
+Last Updated: 2026-12-07
 Engine: Godot 4.7.2
-Quelle: `docs/architecture/architecture-review-2026-12-06.md` (Verdikt CONCERNS), Stand cfb3d9f
+Quelle: `docs/architecture/architecture-review-2026-12-07.md` (Verdikt CONCERNS), Stand f0487e7
 
 ## Coverage Summary
 - Total requirements: 241 IDs, davon 240 aktiv (TR-investitionen-007 entfallen)
-- Covered: 0 durch Accepted-ADRs; 186 (78 %) durch Proposed-ADRs (170 gedeckt, 16 über Modulvertrag/Datenformat)
-- Partial: 40
-- Gaps: 14 (12 mit geplanter späterer ADR, 2 ohne)
+- Covered: 0 durch Accepted-ADRs; 205 (85 %) durch Proposed-ADRs (189 gedeckt, 16 über Modulvertrag/Datenformat)
+- Partial: 21
+- Gaps: 14, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
 
 ## Full Matrix
 
-Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-0005) bzw. Datenformat (ADR-0004) aufgenommen · ⚠️ teilweise · ❌ geplant = spätere ADR vorgesehen · ❌ keine ADR. Anforderungen gekürzt; der volle Wortlaut steht in `tr-registry.yaml`.
+Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-0005) bzw. Datenformat (ADR-0004) aufgenommen · ⚠️ teilweise · ❌ geplant = spätere ADR vorgesehen. Anforderungen gekürzt; der volle Wortlaut steht in `tr-registry.yaml`.
 
 | TR-ID (vorläufig) | System | Anforderung (gekürzt) | ADR | Status |
 |---|---|---|---|---|
@@ -25,18 +25,18 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-brennpunkte-006 | BM | Bestätigen nur im Kernzustand Live; in Nachholen, Pausiert und während des Zeitraffers gesperrt mit Grund „Net… | ADR-0005 §4 (Z.129); ADR-0007 §2, §7 (EingabeSperre) | 🟡 |
 | TR-brennpunkte-007 | BM | Kandidaten für die Prognose sind fertige Kommandos mit absolutem Zielwert; beim Bestätigen prüft das besitzend… | ADR-0005 §7 (Z.175), §4 | 🟡 |
 | TR-brennpunkte-008 | BM | Kein eigener Zustandsschlüssel, keine Zufallsziehung, keine Ereignisse → kein Spielstand-Abschnitt. | ADR-0005 §1 (Systemordnung), Risks Z.428, Neutral Z.419 | 🟡 |
-| TR-brennpunkte-009 | BM | Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenomme… | ADR-0007 §1, §2; ADR-0005 §7 — Übernahmezeitpunkte Darstellungszustand; ≤ 100 ms mit bis zu 9 `kommando_pruefen` ohne Budget. | ⚠️ |
+| TR-brennpunkte-009 | BM | Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenomme… | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-brennpunkte-010 | BM | Alle Stellschrauben sind Klasse B und stehen in der Klasse-B-Datei; eine Änderung erhöht die Regeldaten-Versio… | ADR-0004 | 🟡 |
 | TR-einstieg-001 | EI L32, AC-1 L293 | Der Ladebildschirm steht bis zum Ladeergebnis von Spielstand: statisch, ohne Bewegung, ohne Bedienelement. Ein… | ADR-0002 Constraints L70; ADR-0005 L465 — Statischer Ladebildschirm ist UI; Ladezeit-Budget `project.yaml` nur genannt, auf keine Schicht verteilt, ungemessen. | ⚠️ |
-| TR-einstieg-002 | EI L35–46, AC-2 L294 | Die Verteilung auf genau einen Bildschirm folgt dem Ladeergebnis L1 bis L10 und dem Kontext Tab oder App. | ADR-0002 Key Interfaces L232 (`geladen(LadeErgebnis)`); ADR-0007 §2 — Signal existiert, aber Werte L1–L10 und Weg des Ladeergebnisses zum Einstieg sind nicht festgelegt. | ⚠️ |
+| TR-einstieg-002 | EI L35–46, AC-2 L294 | Die Verteilung auf genau einen Bildschirm folgt dem Ladeergebnis L1 bis L10 und dem Kontext Tab oder App. | ADR-0002 Key Interfaces (`geladen`, L1 bis L10) | 🟡 |
 | TR-einstieg-003 | EI L39, L50, AC-3 L295, OQ-1 L339 | Der Host erkennt Tab gegenüber Home-Screen-App und iOS gegenüber anderen Systemen für den Text der Anleitung. … | Web-Plattform-Bündel (architecture.md L210; ADR-0007 §8 L140) — iOS-Erkennung ausdrücklich dorthin verschoben; `display-mode` nur im Spielstand-Adapter (ADR-0002 §1, TR-spielstand-014). | ❌ geplant |
 | TR-einstieg-004 | EI L50; Spike 3 L72–75 | Installation: Die Anleitung hat keinen Install-Knopf, weil iOS keine Aufforderung bietet. Ein Web-Manifest mit… | ADR-0003 (benannt, entschieden in späterer ADR) | ❌ geplant |
-| TR-einstieg-005 | EI L46, L138 | Fehlt IndexedDB: Zustand „Ohne Speicher“, Dialog und Hinweisband, kein Gründungsblatt. | — (ADR-0002 §1/§2 nur `IdbAdapter`) — Fehlende IndexedDB (privates Fenster) als Ladeergebnis/Zustand nirgends behandelt, nicht in „Später“; Ergänzung ADR-0002 nötig. | ❌ |
-| TR-einstieg-006 | EI L95, AC-12 L313 | Der Abschnitt `einstieg` liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme. Er r… | ADR-0002 §7 + Tabelle L338 (TR-spielstand-004) — Reservierter Abschnitt und Prüfsummen-Einordnung gedeckt; Schreibweg aus Darstellung und Übernahme in neue Welt fehlen. | ⚠️ |
+| TR-einstieg-005 | EI L46, L138 | Fehlt IndexedDB (privates Fenster): Dialog, danach Gründungsblatt; die Welt lebt nur im Arbeitsspeicher, der K… | ADR-0002 §9 Schritt 2, Key Interfaces (`nicht_verfuegbar`), §14 (Fake) | 🟡 |
+| TR-einstieg-006 | EI L95, AC-12 L313 | Der Abschnitt `einstieg` liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme. Er r… | ADR-0005 §7 (Schreibweg) — Schnittstelle zum Spielstand offen (ADR-0005 offene Frage 1) | ⚠️ |
 | TR-einstieg-007 | EI L58, AC-11 L309, AC-22 L329 | Einstieg sendet keine Kommandos und liest nur Lesesichten. Ein Lauf mit Einstieg und einer ohne ergeben diesel… | ADR-0007 §2 L89; ADR-0005 §7 L181/L197; ADR-0008 §4 Scans | 🟡 |
 | TR-einstieg-008 | EI L58, AC-5 L300; EO L129–131 | Solange ein Schritt steht, wirken nur die Knöpfe der Textkarte. Karte, Leiste und Sheets nehmen nichts an, der… | ADR-0007 | 🟡 |
-| TR-einstieg-009 | EI L80–82, AC-9 L307 | Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereignis… | ADR-0007 §1/§2 (`kern_status`); ADR-0004 §4 L127 — Bedingung über Lesesichten ist UI; Zugriff der Darstellung auf den `Regeldaten`-Leser des Nachweises ist nicht vorgesehen. | ⚠️ |
-| TR-einstieg-010 | EI L260 | Der Text skaliert mit der Systemschrift bis 200 %. Die Textkarte wächst nach oben, die Knöpfe bleiben unter `d… | — — Systemschrift-Skalierung bis 200 % braucht Plattform-API im Web-Build; weder ADR noch Web-Plattform-Bündel nennen sie. | ❌ |
+| TR-einstieg-009 | EI L80–82, AC-9 L307 | Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereignis… | ADR-0005 §7 — Leseweg der Klasse-B-Werte des Nachweises offen (ADR-0005 offene Frage 2) | ⚠️ |
+| TR-einstieg-010 | EI L260 | Der Text skaliert mit der Systemschrift bis 200 %. Die Textkarte wächst nach oben, die Knöpfe bleiben unter `d… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
 | TR-engpass-001 | engpass | Kaikapazität je ohne eigene `quelle`; Kern Regel 16 nennt diese Ausnahme inzwischen selbst. Zustand hält `kais… | ADR-0005 §6 (Z.164), §2; Folge-Tabelle Z.509 | 🟡 |
 | TR-engpass-002 | engpass | Synchrone API: `kai_anfragen`, `kai_freigeben`, `kai_verlassen`; Rückruf `kai_zugewiesen` an Schiffe im selben… | ADR-0005 | 🟡 |
 | TR-engpass-003 | engpass | Warteschlange speichert keine Reihenfolge; Ordnung wird bei jeder Zuweisung aus Grundsatz + Alterssicherung + … | ADR-0005 §2; ADR-0001 Constraints Z.82 | 🟡 Vertrag |
@@ -46,16 +46,16 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-engpass-007 | engpass | Kommandos `grundsatz_setzen` und `kais_setzen`, Ablehnungsgründe in Reihenfolge. | ADR-0005 §4, Z.122 und Z.127 | 🟡 |
 | TR-engpass-008 | engpass | Engpass ist gelesen, nicht gespeichert; Lesesicht je und je Besitzer höchstens `engpass_max` 3 nach Schwere pl… | ADR-0005 §3 (Z.112), §7 Lesewege; ADR-0007 §1 | 🟡 |
 | TR-engpass-009 | engpass | Steigt `start_kais` durch neue Regeldaten, weist Engpass beim Laden nach Regel 4 zu: nach der Übernahme des Sp… | ADR-0004, ADR-0002, ADR-0005 | 🟡 |
-| TR-engpass-010 | engpass | Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige. | ADR-0007 §1; ADR-0003 §5 (Z.118) — Snapshot-Lesen und kein Leerlauf-Deckel tragen es; 100-ms-Budget und Messweg nennt keine ADR. | ⚠️ |
+| TR-engpass-010 | engpass | Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-ereignisse-001 | EV | Ein Stammobjekt „Weltplan“ nach den Häfen; seine `quelle` ist Quelle aller Ereignisse und Ziehungen des System… | ADR-0005 | 🟡 |
 | TR-ereignisse-002 | EV | Drei Ereignisarten `ereignis_planen`, `ereignis_beginn`, `ereignis_ende`, Phasen aus der Regeldatei; Ereigniss… | ADR-0005 | 🟡 |
 | TR-ereignisse-003 | EV | Fünf Ziehungen je Planung über `zufall_wert`/`zufall_bereich` mit Index `8·k + i`, streng steigend je Quelle u… | ADR-0005 | 🟡 |
-| TR-ereignisse-004 | EV | Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe sehen dieselben Ereignisse; einzige Ausnahme ist ei… | ADR-0005 §5 (Z.152); ADR-0006 Guidelines Z.158 — Welt-Seed-Ziehung trägt Unabhängigkeit; Ausnahme „Verschiebung durch `ereignisse_je_sekunde_max`“ ungeregelt (wie schiffe-006). | ⚠️ |
+| TR-ereignisse-004 | EV | Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe sehen dieselben Ereignisse; einzige Ausnahme ist ei… | ADR-0001 Entscheidung 1 (Überlauf nach t + 1); ADR-0006 Guidelines | 🟡 |
 | TR-ereignisse-005 | EV | `vorlauf_s` > `horizont_s` als Querprüfung von Klasse A gegen Klasse B: Verletzt `vorlauf_s` sie schon gegen d… | ADR-0004 | 🟡 |
 | TR-ereignisse-006 | EV | Beginn ruft `nachfrage_faktor` bei Fracht und Nachfrage; Ablehnung → sofort Beendet, eigener Fehlerzähler +1. | ADR-0005 | 🟡 |
 | TR-ereignisse-007 | EV | Zustand `ereignisse` v1, in der Prüfsumme; Aufräumen nur in `ereignis_planen`. | ADR-0005 §2, §13 (Z.269) | 🟡 |
 | TR-ereignisse-008 | EV | Lesesicht auch im Fork; die KI liest sie nicht. | ADR-0005 §7 (Z.192); ADR-0001 E4 | 🟡 |
-| TR-ereignisse-009 | EV | Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch. | ADR-0007 §3 (Z.94); ADR-0001 E1 — Strom-Mechanik da; Auswahl der Arten und Bedeutung der 6 Werte je Eintrag fehlen. | ⚠️ |
+| TR-ereignisse-009 | EV | Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch. | ADR-0007 §3 (Inhalt des Ereignisstroms: `ereignis_*`) | 🟡 |
 | TR-ereignisse-010 | EV | Kosten etwa 3 Kern-Ereignisse und 15 Ziehungen je Spieltag, vernachlässigbar gegen 26 000 Ereignisse je Tag. | ADR-0005 §12 — Kosten plausibel klein, aber Ereignisbudget je System bewusst ungemessen und unverteilt. | ⚠️ |
 | TR-ereignisse-011 | EV | Test-Seams im Kern: `ereignisse_setzen`, Lesezugriff auf k, F und den Terminkalender, Schalter „`ereignis_plan… | ADR-0008, ADR-0005 | 🟡 |
 | TR-ereignisse-012 | EV | Nachholen in einem Aufruf ergibt dieselbe P, denselben Abschnitt und denselben Ereignisstrom wie Sekunde-für-S… | ADR-0008 | 🟡 |
@@ -69,11 +69,11 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-fracht-008 | fracht | Meldet `fracht_abgeliefert` ohne Tags synchron an Wirtschaft. Nimmt `nachfrage_faktor` von Ereignisse an; Ende… | ADR-0005 | 🟡 |
 | TR-fracht-009 | fracht | Lesesicht Regel 14: wartende TEU je Hafen, erste Linie des Wegplans je, wartende TEU je Linie/Richtung, Weg ja… | ADR-0005 §3, §2 (Wegplan abgeleitet) | 🟡 Vertrag |
 | TR-fracht-010 | fracht | Ereignisbudget: `fracht_ereignisse_tag` ≤ 12·86400/`T_min_s`+1; Anteil am gemeinsamen Budget 7800/Tag. Messung… | ADR-0005 §12 (Z.265); ADR-0008 §7 — Ereignisbudget je System bewusst offen, nur Messwerkzeug festgelegt; 7 800/Tag nicht aufgeteilt. | ⚠️ |
-| TR-fracht-011 | fracht | Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro. | ADR-0007 §1; ADR-0003 §5 — Wie engpass-010: Architekturbasis da, 100-ms-Panelbudget und Messung am iPhone ohne ADR. | ⚠️ |
+| TR-fracht-011 | fracht | Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-fracht-012 | fracht | Fork der Prognose/Nachweis muss `fracht` vollständig mitführen; Speichern/Laden in frischer Instanz liefert id… | ADR-0002, ADR-0008 | 🟡 |
 | TR-identitaet-001 | RI L49–50; SK Regel 26 L83 | Bei der Anlage einer Welt entsteht als Erstes der Abschnitt `identitaet`, noch vor dem Startzustand von Invest… | ADR-0005 §1 L92 (Systemordnung `identitaet` zuerst), §2 | 🟡 |
 | TR-identitaet-002 | RI L51, AC-9 L242 | Die Lesesicht `identitaet_lesen` liefert `name`, `hausfarbe_schluessel`, `hausfarbe_hex`, `heimathafen`, `heim… | ADR-0005 §3; §7 L192 | 🟡 |
-| TR-identitaet-003 | RI L39, L151, AC-10 L243 | Die Hausfarbe wird als Schlüssel gespeichert. Den Hex-Wert liefern die Darstellungsdaten. Ist der Schlüssel un… | ADR-0005 §2; ADR-0004 §1 L88, §4 L131 — Schlüssel im Zustand passt; Ort der Hex-Palette in Darstellungsdaten (ADR-0004 nennt nur `weltkarte.json`) offen. | ⚠️ |
+| TR-identitaet-003 | RI L39, L151, AC-10 L243 | Die Hausfarbe wird als Schlüssel gespeichert. Den Hex-Wert liefern die Darstellungsdaten. Ist der Schlüssel un… | ADR-0004 §4 — Quelle von `hausfarbe_hex` offen (ADR-0005 offene Frage 3) | ⚠️ |
 | TR-identitaet-004 | RI L50, AC-7 L250 | Abschnitt und Lesesicht laufen headless und deterministisch. Zwischenstand, Prognose-Fork und Kontrollverlauf … | ADR-0001 Entscheidung 4; ADR-0005 §1/§2 (`kopieren`); ADR-0006 §3 | 🟡 |
 | TR-identitaet-005 | RI L78, AC-17 L258, OQ-1 L268 | Texteingabe im Godot-Web-Build auf iPhone und Android: Tastatur, Umlaute und das automatische `’` von iOS. Das… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-identitaet-006 | RI L90–98, L108, L122 | Die Namensformeln brauchen Unicode-Kategorien, NFC-Normalisierung und Casefolding. Ob GDScript oder die Engine… | „Text und Lokalisierung“ (architecture.md L212) — NFC und Casefolding ausdrücklich dort vorgesehen, in GDScript ungeprüft. | ❌ geplant |
@@ -87,7 +87,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-investitionen-005 | IN | Die Prüfung merkt die `quelle` neuer Stammobjekte vor und schreibt sie in die Nutzdaten. | ADR-0005 | 🟡 |
 | TR-investitionen-006 | IN | Eingriffs-IDs: `linie_kaufen`, `kai_kaufen`, `linie_aufloesen` ja, `schiff_kaufen`, `region_erschliessen` ID 0… | ADR-0005 §4 (Z.120, Z.124–125); ADR-0001 E5 | 🟡 |
 | TR-investitionen-007 | IN | Entfallen: Tag-Listen, `tags_je_objekt_max`, `tags_gekappt` und `eingriff_anlegen` gibt es im MVP nicht mehr; … | — (entfallen seit dff2672) | entfallen |
-| TR-investitionen-008 | IN | `kauf_vorpruefen` als eigene Vorprüfung außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf… | ADR-0008 §6 (Z.157); ADR-0005 §3, §7, §8 — `kauf_vorpruefen` nur als Seam erwähnt; Aufrufweg für EO und KI nicht festgelegt (W5). | ⚠️ |
+| TR-investitionen-008 | IN | `kauf_vorpruefen` als eigene Vorprüfung außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf… | ADR-0005 §7 (`kauf_vorpruefen` als Abfrage der Investitionen-Lesesicht) | 🟡 |
 | TR-investitionen-009 | IN | Zustand `investitionen` v1, in der Prüfsumme. | ADR-0005 §2 | 🟡 Vertrag |
 | TR-investitionen-010 | IN | Startzustand je Besitzer ohne Kommando-Log in Bereich 1 und in fester Reihenfolge, nach `identitaet`. | ADR-0005 | 🟡 |
 | TR-investitionen-011 | IN | Lesesicht je Besitzer: Regionen, `erschlossen`, Preise, Deckung durch die Kasse, Stilmaß. | ADR-0005 §3 | 🟡 Vertrag |
@@ -126,11 +126,11 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-ki-004 | KI | Höchstens ein Kommando je Zug mit Eingriffs-ID 0, ohne Tag-Liste; je Zug ≤ 8 `kommando_pruefen` und ≤ 4 `kauf_… | ADR-0005 | 🟡 |
 | TR-ki-005 | KI | Kein Zufall, nur Ganzzahl; gleicher Zustand → gleiches Kommando, auch im Prognose-Fork. | ADR-0005 §7 (Z.176); ADR-0001 Constraints Z.82 | 🟡 |
 | TR-ki-006 | KI | KI-Kommandos werden ohne Journal direkt nach der Prüfung angenommen, stehen im Log vor Spielerkommandos dersel… | ADR-0005 | 🟡 |
-| TR-ki-007 | KI | Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startz… | ADR-0005 §2; ADR-0002 §8, §9 Schritt 5 — Migration Version für Version geregelt; fehlender Abschnitt in altem Spielstand nicht (W6). | ⚠️ |
+| TR-ki-007 | KI | Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startz… | ADR-0002 §8 (fehlender Abschnitt mit vorgesehener Migration) | 🟡 |
 | TR-ki-008 | KI | Pro Zug Lesezugriff auf Lesesichten von Liniennetz, Schiffe, Fracht, Engpass, Wirtschaft, Investitionen und `i… | ADR-0008, ADR-0005 | 🟡 |
 | TR-ki-009 | KI | Budget `ki_zug_us`: Planwert ≤ 380 µs auf dem Referenzgerät, Summe 72 960 µs für 8 Tage Nachholen; ein p99 zwi… | ADR-0008, ADR-0005 | 🟡 |
 | TR-ki-010 | KI | Regeldaten Klasse A, nur `ki_zug_us` und `ki_name` Klasse B; Ladeprüfung Heimathafen/Ersatzhafen. Eigener Absc… | ADR-0004 | 🟡 |
-| TR-ki-011 | KI | `linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch. | ADR-0007 §3 — Ob Kommandos (Phase 255) im Ereignisstrom erscheinen, legt keine ADR fest. | ⚠️ |
+| TR-ki-011 | KI | `linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch. | ADR-0007 §3 — KI-Kommandos im Strom und ihr Zweck offen (ADR-0007 §3, offene Fragen 2 und 3) | ⚠️ |
 | TR-liniennetz-001 | liniennetz | Linie ist Stammobjekt mit fester Feldliste. Die Linie speichert keine Eingriffs-ID und keine Tag-Liste; die ID… | ADR-0001 Entscheidung 5, ADR-0005 §2; in ADR-0005 §10 als „überholt“ genannt | 🟡 Vertrag |
 | TR-liniennetz-002 | liniennetz | Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1;… | ADR-0002 | 🟡 |
 | TR-liniennetz-003 | liniennetz | Synchrone Aufruf-API für Schiffe und Reisen: `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfah… | ADR-0005 | 🟡 |
@@ -142,18 +142,18 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-liniennetz-009 | liniennetz | 64-Bit-Ganzzahlarithmetik ohne Division in `lage`. | ADR-0001 Constraints Z.82; ADR-0005 §3 (`lage`) | 🟡 Vertrag |
 | TR-liniennetz-010 | liniennetz | Regeldaten Klasse A: `takt_stufen_s`, `haefen_je_linie_max` 4, `linien_max` 12, `abstaende_fenster`, `lage_sch… | ADR-0004 | 🟡 |
 | TR-liniennetz-011 | liniennetz | Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPh… | ADR-0008 | 🟡 |
-| TR-liniennetz-012 | liniennetz | Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten. | ADR-0007 §1; ADR-0003 §5 — „Ohne auf den Kern zu warten“ getragen durch Snapshot; 100-ms-Budget ungeregelt. | ⚠️ |
+| TR-liniennetz-012 | liniennetz | Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-messung-001 | TM L28, AC-1 L343, AC-2 L344 | Die Messung läuft nur auf der Host-Seite. Sie schreibt nie in Simulationszustand, Log oder Journal und vergibt… | ADR-0005, ADR-0008, ADR-0007 | 🟡 |
 | TR-messung-002 | TM L28, L242–244, AC-22 L371 | Host-Eingänge: Wanduhr UTC, Zeitzonen-Offset und Build-Kennung. Der Kern sieht keine Wanduhr. | ADR-0003 | 🟡 |
-| TR-messung-003 | TM L33–47, AC-4 L346, AC-26 L373, AC-27 L375 | Ein Besuchssatz entsteht bei einem von drei Auslösern. Er wird vor dem Sicherungspunkt am Ende des Nachholens … | ADR-0002 §6; ADR-0003 §6; ADR-0007 §4 — Sicherungspunkte gedeckt; wie `messung` vor dem Sicherungspunkt am Nachhol-Ende in den Platz kommt, offen. | ⚠️ |
-| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0002 §7 + L338 (TR-spielstand-004); §13 `LWEX` — Reservierter Abschnitt reist mit Export; Obergrenze 14 072 B, Schreibweg und Übernahme bei neuer Welt fehlen. | ⚠️ |
+| TR-messung-003 | TM L33–47, AC-4 L346, AC-26 L373, AC-27 L375 | Ein Besuchssatz entsteht bei einem von drei Auslösern. Er wird vor dem Sicherungspunkt am Ende des Nachholens … | ADR-0005 §7 (Schreibweg, Zeitpunkt) — Schnittstelle offen | ⚠️ |
+| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0005 §7 (Schreibweg) — Schnittstelle und Obergrenze offen | ⚠️ |
 | TR-messung-005 | TM L29 | Die Schalter sind Klasse-B-Daten außerhalb der Regeldaten-Version. Ein Umschalten ändert weder Version noch Zw… | ADR-0004 §1 L86–87 | 🟡 |
 | TR-messung-006 | TM L52–61, L89–93 | Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage, Investitionen und Käufe nach `t_i` für S… | ADR-0007 | 🟡 |
 | TR-messung-007 | TM L72, L181–195, L304–318, AC-24 L380 | „Messung teilen“ erzeugt kompaktes JSON `LWME` v1, mit „Als Text kopieren“ und „Datei teilen“. Große Ganzzahle… | ADR-0002 §13 (`download_buffer` aus Tipp); ADR-0004 §2 — Datei-Download-Muster vorhanden; Zwischenablage, Teilen-API und int64-sichere `LWME`-Kodierung nicht entschieden. | ⚠️ |
 | TR-messung-008 | TM AC-25 L384 | Budget auf dem Referenzgerät: Teilen ≤ 100 ms, Übernahme eines Fensters mit 3 Eingriffen ≤ 1 ms. | ADR-0008 §7/§8 (Sonden, Messung in der Story) — Messwerkzeug vorhanden; Budget 100 ms/1 ms in keiner ADR, Teilen im Hauptthread ohne Scheibenplanung. | ⚠️ |
 | TR-messung-009 | TM L66, OQ-7 L399 | Der Export-Build muss eine Versionskennung setzen, die das Spiel zur Laufzeit lesen kann. | ADR-0003 L273 → ADR-0008 L138 — Build-Kennung als Host-Eingang benannt; wie der Export sie setzt, regelt keine ADR, „Build und Auslieferung“ nennt sie nicht. | ⚠️ |
 | TR-messung-010 | TM L71, AC-23 L379 | Das Spiel zeigt aus der Messung nichts an: keinen Tageszähler, keine Quote, kein Prozent, keine Serie. Ein Sch… | ADR-0007 §4; ADR-0008 §4 Scans | 🟡 Vertrag |
-| TR-messung-011 | TM L210 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie… | ADR-0002 §8 — Migrationskette n→n+1 gedeckt; Fall „Abschnittsversion höher als Build“ („Bitte aktualisieren“) nirgends geregelt. | ⚠️ |
+| TR-messung-011 | TM L210 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie… | ADR-0002 §8 (zu neue Abschnittsversion) | 🟡 |
 | TR-nachweis-001 | NW | Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag; KI-Kommandos und ID 0 nie. Den gezahlten B… | ADR-0005 | 🟡 |
 | TR-nachweis-002 | NW | Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten, Plätze in Log-Reihenfolge, plus ab… | ADR-0006 §3 Auftrag (Z.106–109); ADR-0001 E6 | 🟡 |
 | TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §7 (Z.195); ADR-0006 §3, Diagramm Z.150 — Lesewege da; Messung am Zwischenstand `t_z` und Halt auf Sekundengrenze im Kontrollrechner nicht geregelt. | ⚠️ |
@@ -168,26 +168,26 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-nachweis-012 | NW | Lesesicht für Karte, Rückkehr-Ansicht, Logbuch und Test-Messung: Fenster nach Beginn, Einträge in Log-Reihenfo… | ADR-0005 §7 (Z.190–191); ADR-0006 Diagramm Z.151 | 🟡 |
 | TR-nachweis-013 | NW | Rendering-Budget der Schließ-Folge: Halten 400 ms, Versatz 150 ms je Bahn, ab Schritt 2 ≤ 1 000 ms bzw. ≤ 1 60… | ADR-0007 §5 (Tween, Render-on-Demand) | 🟡 Vertrag |
 | TR-nachweis-014 | NW | Nachweis-Stellschrauben stehen in einer Klasse-B-Datei außerhalb der Regeldaten-Version; eine Änderung verwirf… | ADR-0004 §1 (Z.92), Validation Z.373 | 🟡 |
-| TR-nachweis-015 | NW | Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` un… | ADR-0006 §2; ADR-0005 §7 (Z.195) — Prognose-Ablage existiert, aber Leseweg Nachweis → Ablage fehlt in der Lesewege-Tabelle (W4). | ⚠️ |
+| TR-nachweis-015 | NW | Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` un… | ADR-0005 §7 (Leseweg Prognose-Ablage); ADR-0006 §2 | 🟡 |
 | TR-nachweis-016 | NW | Verdrängung: Es gibt höchstens `zwischenstand_max` Zwischenstände. Legt ein Eingriff einen dritten an, verdrän… | ADR-0006 §3 Verdrängung (Z.122); ADR-0001 E3 (Z.157–161) | 🟡 |
 | TR-nachweis-017 | NW | Der Kern bietet die Lesesicht `verdraengt_bei_naechstem_eingriff` mit dem betroffenen Fenster; die Entscheidun… | ADR-0001 E3 (Z.161); ADR-0006 §3 (Z.122) | 🟡 |
 | TR-oberflaeche-001 | EO L19, L145, L353; SK L464 | 17 liest keinen Kernzustand direkt, nur Lesesichten über `LesesichtPort`, dazu den Kern-Status mit Zustand und… | ADR-0005, ADR-0007 | 🟡 |
 | TR-oberflaeche-002 | EO L75, AC-14 L536 | Jedes Maßnahmen-Feld wird beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` geprüft… | ADR-0007, ADR-0005 | 🟡 |
 | TR-oberflaeche-003 | EO L77–81, AC-16 L538, OQ-10 L595 | 17 sendet über `KommandoPort.kommando_senden`; dort vergibt der Kern bei der Annahmeprüfung die Eingriffs-ID. … | ADR-0007 | 🟡 |
 | TR-oberflaeche-004 | EO L82, AC-17 L539 | 17 liest Zustand und Grund des Kerns über `LesesichtPort.kern_status`, nicht über den Spielstand. Ist der Kern… | ADR-0007 | 🟡 |
-| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf… | ADR-0006 §2; ADR-0001 Entscheidung 4 — Lauf/Forks gedeckt; Steuerweg EO→Prognose und Verwerfen beim Schließen/Überdecken fehlen (nur Pausiert/Nachholen L97). | ⚠️ |
+| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 — Verwerfen geregelt; Steuerweg (Port) offen, `architecture.md` Open Questions | ⚠️ |
 | TR-oberflaeche-006 | EO L44, L108, AC-11 L533, AC-24 L546 | Der Sheet-Stapel hat höchstens 2 Ebenen und rückt nach. Bei jedem Öffnen, Wechsel, Höhenwechsel und Schließen … | ADR-0007 §1 L81 (offene Sheets als Darstellungszustand) | 🟡 Vertrag |
 | TR-oberflaeche-007 | EO OQ-1 L586, AC-1 L520 | Der Web-Export muss die Safe-Area-Maße von iOS Safari und der Home-Screen-App liefern. Ohne sie stimmen `leist… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-008 | EO L322, AC-30 L555, OQ-2 L587 | Die Systemgeste Zurück wird abgefangen: in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in Ruhe ohne Wirk… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-009 | EO L83, AC-18 L540 | Keine Bildschirmtastatur außer bei „Import als Text“. Beträge gehen über Stufen-Chips, Häfen über die Karte. | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-010 | EO L434–435, AC-40 L574 | Eine Wahl ist im nächsten Bild sichtbar. Ein Sheet beginnt ≤ 33 ms nach dem Kartentreffer und fährt in 200 ms … | ADR-0007 | 🟡 |
-| TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | ADR-0007 §7 `EingabeSperre` L135 — Eingabesperre im Querformat gedeckt; Erkennung der Ausrichtung im Web nicht entschieden, nicht im Web-Plattform-Bündel. | ⚠️ |
+| TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
 | TR-oberflaeche-012 | EO L472, L594 (OQ-9) | Alle Texte laufen über Sprachschlüssel der besitzenden Systeme, die eigenen mit Präfix `eo_`. Ob der getrennte… | ADR-0007 | 🟡 |
 | TR-prognose-001 | PG | Ein Lauf legt vom selben Stand einen Basis-Fork und je Kandidat einen Kandidaten-Fork an; das Kandidatenkomman… | ADR-0006 §2 (Z.95); ADR-0005 §7 (Z.177) | 🟡 |
 | TR-prognose-002 | PG | Fork mit Ersatz-Seed: `prognose_seed` aus `zufall_wert` als reine Funktion, ohne Änderung von Zufallsindex ode… | ADR-0005 §5 (Z.155); ADR-0001 E4; ADR-0006 Z.158 | 🟡 |
 | TR-prognose-003 | PG | Forks rechnen reihum Messpunkt für Messpunkt; kein Fork erreicht Messpunkt j+1, solange ein anderer j nicht er… | ADR-0006 §2 (Z.95) | 🟡 |
 | TR-prognose-004 | PG | Messwert ist das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork, gelesen nach allen Ereignissen der… | ADR-0005 §7 (Z.194) | 🟡 |
-| TR-prognose-005 | PG | Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rüc… | ADR-0006 §2 (Z.97); ADR-0001 E3 (Z.165) — Pausiert und Rückfall geregelt; Schließen der Oberfläche und Rückkehr nach „Wartet“ mit Kandidaten fehlen (W2). | ⚠️ |
+| TR-prognose-005 | PG | Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rüc… | ADR-0006 §2 (Wartet nach Rückfall, Verwerfen beim Schließen) | 🟡 |
 | TR-prognose-006 | PG | Abschluss: Nach Annahme einer Maßnahme mit eigenem Nachweis rechnen Kandidaten- und Basis-Fork bis 48 h weiter… | ADR-0006 §2 (Z.96), §4 (Z.134–135); ADR-0001 E4 (Z.202) | 🟡 |
 | TR-prognose-007 | PG | Scheduling: Die Prognose rechnet nur in Live im vom Kern zugeteilten Budget, nach den Live-Ereignissen; intern… | ADR-0001 E3 (Z.148–153); ADR-0006 §1 | 🟡 |
 | TR-prognose-008 | PG | Zeitbudget sichtbarer Lauf: erste Stufe < `prognose_erstanzeige_us` 100 ms; fertig nach ≤ 15,5 s Wand bzw. 3,2… | ADR-0003 | 🟡 |
@@ -202,13 +202,13 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-schiffe-003 | schiffe | Ereignisarten `liegezeit_ende`, `abfahrt`, `ankunft`; keine Zufallsziehungen. Veraltete Ereignisse über `planu… | ADR-0005 | 🟡 |
 | TR-schiffe-004 | schiffe | Kommandos `schiffszahl_setzen` und `schiff_anlegen`, Ablehnungsgründe in Reihenfolge, keine Teilzuteilung. Sta… | ADR-0005 | 🟡 |
 | TR-schiffe-005 | schiffe | Zustandsschlüssel `schiffe` Version 1, Schiffe aufsteigend nach `quelle`, inkl. Zähler `wartezeit_kai_s` je Be… | ADR-0002 | 🟡 |
-| TR-schiffe-006 | schiffe | Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss nach t+1, E steigt. Ein Schiff erzeugt ≤ 2 … | ADR-0008 §5 (Z.142), §6 (Z.153); ADR-0001 E1 — `ereignisse_je_sekunde_max` nur als Seam/Pflichtwert; Verschiebung des Überschusses nach t+1 regelt keine ADR. | ⚠️ |
+| TR-schiffe-006 | schiffe | Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss nach t+1, E steigt. Ein Schiff erzeugt ≤ 2 … | ADR-0001 Entscheidung 1 (Überlauf je Sekunde nach t + 1) | 🟡 |
 | TR-schiffe-007 | schiffe | Gerätebudget iPhone 18 Pro/Safari: 7000 Ereignisse in ≤ 1000 ms Wanduhr, Kern bleibt Live, Rückstand < `live_r… | ADR-0008 | 🟡 |
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
 | TR-schiffe-009 | schiffe | `flotte_max` 150 je Besitzer ist aus Ereignisbudget abgeleitet. | ADR-0005 | 🟡 |
 | TR-schiffe-010 | schiffe | Lesesicht je Schiff, je Linie, je Besitzer, `zuteilung_vorschau` ohne Zustandsänderung. | ADR-0005 | 🟡 |
 | TR-schiffe-011 | schiffe | Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter … | ADR-0002 §9 Schritt 7 (Z.159); ADR-0004 §9 | 🟡 |
-| TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §2 (Z.87); ADR-0002 §3 — Journal-Bestätigung vor Wirkung geregelt; 100-ms-Tippantwort ohne Budget/Messweg. | ⚠️ |
+| TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-spielstand-001 | spielstand | Eigene IndexedDB-Datenbank mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fak… | ADR-0002, ADR-0008 | 🟡 |
 | TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder, Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 | 🟡 |
 | TR-spielstand-003 | spielstand | Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53. | ADR-0002 | 🟡 |
@@ -244,16 +244,16 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-wirtschaft-006 | wirtschaft | Kommandos `kredit_aufnehmen`, `kredit_tilgen` mit Ablehnungsgründen in Reihenfolge; Käufe sind keine Wirtschaf… | ADR-0005 §4 (Z.123) | 🟡 |
 | TR-wirtschaft-007 | wirtschaft | Zustand `wirtschaft` Version 1: je Konto `kasse`, `schuld`, laufende Periode, Kaufmarken, Hauptbuch der letzte… | ADR-0002 | 🟡 |
 | TR-wirtschaft-008 | wirtschaft | Betriebskosten lesen Flotte je Klasse aus der Lesesicht Schiffe am Stichtag; Kaufmarken müssen dazu passen, so… | ADR-0005 | 🟡 |
-| TR-wirtschaft-009 | wirtschaft | Lesesicht je Konto für UI, Prognose, Nachweis. Stichtage erscheinen im Ereignisstrom. | ADR-0005 §3, §7; ADR-0007 §3 — Lesesicht und Leser geregelt; welche Arten der Ereignisstrom führt (Stichtage), legt keine ADR fest. | ⚠️ |
-| TR-wirtschaft-010 | wirtschaft | Tippantwort ≤ 100 ms. | ADR-0007 §1; ADR-0003 §5 — Wie engpass-010. | ⚠️ |
+| TR-wirtschaft-009 | wirtschaft | Lesesicht je Konto für UI, Prognose, Nachweis. Stichtage erscheinen im Ereignisstrom. | ADR-0007 §3 (Inhalt des Ereignisstroms: `stichtag`) | 🟡 |
+| TR-wirtschaft-010 | wirtschaft | Tippantwort ≤ 100 ms. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-zeitraffer-001 | ZR L32, L92, AC-1 L407, AC-2 L408 | Ein Lauf beginnt nur auf das Kern-Signal „Öffnen“, das 16 über `LesesichtPort.kern_status` liest. Bei einer ne… | ADR-0007 §3 L97; Key Interfaces L163 (`oeffnen_seit`) | 🟡 |
 | TR-zeitraffer-002 | ZR L20, L37–38, L40, L92, L269, F2 L127–140, AC-6 L412; SK Regel 24 L81, AC-80 L648 | 16 meldet sich über `EreignisstromPort.abonnieren` als Abnehmer an, meldet `t_lauf` je Bild mit `t_lauf_melden… | ADR-0007 | 🟡 |
-| TR-zeitraffer-003 | ZR F1 L111–123, F6 L195–203, AC-3 L409 | Die Laufdauer `lauf_ms` liegt bei 2000 bis 5000 ms Wanduhr. `zeitraffer_us` = `lauf_ms`·1000 geht an den Kern,… | ADR-0007 §3, Key Interfaces L166–170 — Ereignisstrom gedeckt; Übergabe `zeitraffer_us` an den Kern fehlt in der Port-Signatur. | ⚠️ |
+| TR-zeitraffer-003 | ZR F1 L111–123, F6 L195–203, AC-3 L409 | Die Laufdauer `lauf_ms` liegt bei 2000 bis 5000 ms Wanduhr. `zeitraffer_us` = `lauf_ms`·1000 geht an den Kern,… | ADR-0007 §3 `abonnieren(zeitraffer_us)`; ADR-0001 Entscheidung 1 | 🟡 |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
 | TR-zeitraffer-005 | ZR L39, F5 L180–189, AC-7 L413 | Fehlt die Scheibe, hält der Läufer, und nach 600 ms erscheint „Netz holt auf …“. Ab etwa 2,6 Tagen Abwesenheit… | ADR-0007 §3 (Pull mit Gegendruck); ADR-0005 §7 L189 („Netz holt auf“) | 🟡 |
 | TR-zeitraffer-006 | ZR L41, AC-12 L421 | Ein Tipp beendet den Lauf sofort: Abmelden mit `EreignisstromPort.abmelden`, Puffer leer, Grenze `t_lauf` entf… | ADR-0007 | 🟡 |
-| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0002 §7 + L338 (TR-spielstand-004) — `logbuch` als reservierter Abschnitt eingeordnet; Größe, Schreibweg aus Darstellung und Headless-Fehlen nicht festgelegt. | ⚠️ |
-| TR-zeitraffer-008 | ZR L64, AC-13 L422 | Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen er… | ADR-0005 §7 L191 („Zusammenfassungen“); ADR-0007 §3 — Zusammenfassungen nur benannt; keine Port-Methode in ADR-0007 Key Interfaces, Byte-Gleichheit nicht abgesichert. | ⚠️ |
+| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg) — Schnittstelle offen; neue Welt für `logbuch` ungeregelt | ⚠️ |
+| TR-zeitraffer-008 | ZR L64, AC-13 L422 | Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen er… | ADR-0007 §3 (Logbuch aus Zusammenfassungen, byte-gleich) | 🟡 |
 | TR-zeitraffer-009 | ZR AC-35 L456, OQ-8 L474 | Kein Bild des Laufs dauert länger als 33 ms. Das Kriterium ist vorläufig bis zum Zeitraffer-Spike; `wand_pct` … | ADR-0007 | 🟡 |
 | TR-zeitraffer-010 | ZR L245–246, AC-22 L434, AC-28 L446 | Sichtbarkeit: Ist der Tab im Lauf kürzer als `besuch_pause_s` versteckt, ruhen Lauf-Uhr und Rechnen. Ist er lä… | ADR-0003 | 🟡 |
 | TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus der Systemeinstellung oder einer Spiel-Option. Dann gibt es keinen Lauf und kein… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
@@ -261,12 +261,11 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 
 ## Known Gaps
 
-| TR-ID | System | Anforderung | ADR | Status |
+| TR-ID (vorläufig) | System | Anforderung (gekürzt) | ADR | Status |
 |---|---|---|---|---|
 | TR-einstieg-003 | EI L39, L50, AC-3 L295, OQ-1 L339 | Der Host erkennt Tab gegenüber Home-Screen-App und iOS gegenüber anderen Systemen für den Text der Anleitung. … | Web-Plattform-Bündel (architecture.md L210; ADR-0007 §8 L140) — iOS-Erkennung ausdrücklich dorthin verschoben; `display-mode` nur im Spielstand-Adapter (ADR-0002 §1, TR-spielstand-014). | ❌ geplant |
 | TR-einstieg-004 | EI L50; Spike 3 L72–75 | Installation: Die Anleitung hat keinen Install-Knopf, weil iOS keine Aufforderung bietet. Ein Web-Manifest mit… | ADR-0003 (benannt, entschieden in späterer ADR) | ❌ geplant |
-| TR-einstieg-005 | EI L46, L138 | Fehlt IndexedDB: Zustand „Ohne Speicher“, Dialog und Hinweisband, kein Gründungsblatt. | — (ADR-0002 §1/§2 nur `IdbAdapter`) — Fehlende IndexedDB (privates Fenster) als Ladeergebnis/Zustand nirgends behandelt, nicht in „Später“; Ergänzung ADR-0002 nötig. | ❌ |
-| TR-einstieg-010 | EI L260 | Der Text skaliert mit der Systemschrift bis 200 %. Die Textkarte wächst nach oben, die Knöpfe bleiben unter `d… | — — Systemschrift-Skalierung bis 200 % braucht Plattform-API im Web-Build; weder ADR noch Web-Plattform-Bündel nennen sie. | ❌ |
+| TR-einstieg-010 | EI L260 | Der Text skaliert mit der Systemschrift bis 200 %. Die Textkarte wächst nach oben, die Knöpfe bleiben unter `d… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
 | TR-identitaet-005 | RI L78, AC-17 L258, OQ-1 L268 | Texteingabe im Godot-Web-Build auf iPhone und Android: Tastatur, Umlaute und das automatische `’` von iOS. Das… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-identitaet-006 | RI L90–98, L108, L122 | Die Namensformeln brauchen Unicode-Kategorien, NFC-Normalisierung und Casefolding. Ob GDScript oder die Engine… | „Text und Lokalisierung“ (architecture.md L212) — NFC und Casefolding ausdrücklich dort vorgesehen, in GDScript ungeprüft. | ❌ geplant |
 | TR-identitaet-009 | RI L144, L205 | Bei offener Bildschirmtastatur rückt das Blatt darüber, und „Reederei gründen“ bleibt sichtbar. Dafür braucht … | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
@@ -276,56 +275,41 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-oberflaeche-007 | EO OQ-1 L586, AC-1 L520 | Der Web-Export muss die Safe-Area-Maße von iOS Safari und der Home-Screen-App liefern. Ohne sie stimmen `leist… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-008 | EO L322, AC-30 L555, OQ-2 L587 | Die Systemgeste Zurück wird abgefangen: in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in Ruhe ohne Wirk… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-009 | EO L83, AC-18 L540 | Keine Bildschirmtastatur außer bei „Import als Text“. Beträge gehen über Stufen-Chips, Häfen über die Karte. | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
+| TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
 | TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus der Systemeinstellung oder einer Spiel-Option. Dann gibt es keinen Lauf und kein… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
 
-Vorschläge je Lücke: Bericht, Abschnitt „Lücken ohne ADR“.
+Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text und Lokalisierung“ oder von ADR-0007 benannt); siehe `architecture.md`, Abschnitt „Später“.
 
 ## Partial
 
-| TR-ID | System | Anforderung | ADR | Status |
+| TR-ID (vorläufig) | System | Anforderung (gekürzt) | ADR | Status |
 |---|---|---|---|---|
-| TR-brennpunkte-009 | BM | Die Oberfläche übernimmt eine neue Liste nur beim Öffnen, beim Schließen eines Sheets und nach jeder angenomme… | ADR-0007 §1, §2; ADR-0005 §7 — Übernahmezeitpunkte Darstellungszustand; ≤ 100 ms mit bis zu 9 `kommando_pruefen` ohne Budget. | ⚠️ |
 | TR-einstieg-001 | EI L32, AC-1 L293 | Der Ladebildschirm steht bis zum Ladeergebnis von Spielstand: statisch, ohne Bewegung, ohne Bedienelement. Ein… | ADR-0002 Constraints L70; ADR-0005 L465 — Statischer Ladebildschirm ist UI; Ladezeit-Budget `project.yaml` nur genannt, auf keine Schicht verteilt, ungemessen. | ⚠️ |
-| TR-einstieg-002 | EI L35–46, AC-2 L294 | Die Verteilung auf genau einen Bildschirm folgt dem Ladeergebnis L1 bis L10 und dem Kontext Tab oder App. | ADR-0002 Key Interfaces L232 (`geladen(LadeErgebnis)`); ADR-0007 §2 — Signal existiert, aber Werte L1–L10 und Weg des Ladeergebnisses zum Einstieg sind nicht festgelegt. | ⚠️ |
-| TR-einstieg-006 | EI L95, AC-12 L313 | Der Abschnitt `einstieg` liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme. Er r… | ADR-0002 §7 + Tabelle L338 (TR-spielstand-004) — Reservierter Abschnitt und Prüfsummen-Einordnung gedeckt; Schreibweg aus Darstellung und Übernahme in neue Welt fehlen. | ⚠️ |
-| TR-einstieg-009 | EI L80–82, AC-9 L307 | Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereignis… | ADR-0007 §1/§2 (`kern_status`); ADR-0004 §4 L127 — Bedingung über Lesesichten ist UI; Zugriff der Darstellung auf den `Regeldaten`-Leser des Nachweises ist nicht vorgesehen. | ⚠️ |
-| TR-engpass-010 | engpass | Tippantwort ≤ 100 ms, Wahl ändert nur Anzeige. | ADR-0007 §1; ADR-0003 §5 (Z.118) — Snapshot-Lesen und kein Leerlauf-Deckel tragen es; 100-ms-Budget und Messweg nennt keine ADR. | ⚠️ |
-| TR-ereignisse-004 | EV | Unabhängig von Spieler- und KI-Kommandos: Kontrollverläufe sehen dieselben Ereignisse; einzige Ausnahme ist ei… | ADR-0005 §5 (Z.152); ADR-0006 Guidelines Z.158 — Welt-Seed-Ziehung trägt Unabhängigkeit; Ausnahme „Verschiebung durch `ereignisse_je_sekunde_max`“ ungeregelt (wie schiffe-006). | ⚠️ |
-| TR-ereignisse-009 | EV | Alle drei Ereignisarten im Ereignisstrom für Zeitraffer und Logbuch. | ADR-0007 §3 (Z.94); ADR-0001 E1 — Strom-Mechanik da; Auswahl der Arten und Bedeutung der 6 Werte je Eintrag fehlen. | ⚠️ |
+| TR-einstieg-006 | EI L95, AC-12 L313 | Der Abschnitt `einstieg` liegt außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme. Er r… | ADR-0005 §7 (Schreibweg) — Schnittstelle zum Spielstand offen (ADR-0005 offene Frage 1) | ⚠️ |
+| TR-einstieg-009 | EI L80–82, AC-9 L307 | Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereignis… | ADR-0005 §7 — Leseweg der Klasse-B-Werte des Nachweises offen (ADR-0005 offene Frage 2) | ⚠️ |
 | TR-ereignisse-010 | EV | Kosten etwa 3 Kern-Ereignisse und 15 Ziehungen je Spieltag, vernachlässigbar gegen 26 000 Ereignisse je Tag. | ADR-0005 §12 — Kosten plausibel klein, aber Ereignisbudget je System bewusst ungemessen und unverteilt. | ⚠️ |
 | TR-fracht-010 | fracht | Ereignisbudget: `fracht_ereignisse_tag` ≤ 12·86400/`T_min_s`+1; Anteil am gemeinsamen Budget 7800/Tag. Messung… | ADR-0005 §12 (Z.265); ADR-0008 §7 — Ereignisbudget je System bewusst offen, nur Messwerkzeug festgelegt; 7 800/Tag nicht aufgeteilt. | ⚠️ |
-| TR-fracht-011 | fracht | Tipp auf Hafen/Linie → Panel ≤ 100 ms bis zum ersten Frame, gemessen auf dem iPhone 18 Pro. | ADR-0007 §1; ADR-0003 §5 — Wie engpass-010: Architekturbasis da, 100-ms-Panelbudget und Messung am iPhone ohne ADR. | ⚠️ |
-| TR-identitaet-003 | RI L39, L151, AC-10 L243 | Die Hausfarbe wird als Schlüssel gespeichert. Den Hex-Wert liefern die Darstellungsdaten. Ist der Schlüssel un… | ADR-0005 §2; ADR-0004 §1 L88, §4 L131 — Schlüssel im Zustand passt; Ort der Hex-Palette in Darstellungsdaten (ADR-0004 nennt nur `weltkarte.json`) offen. | ⚠️ |
+| TR-identitaet-003 | RI L39, L151, AC-10 L243 | Die Hausfarbe wird als Schlüssel gespeichert. Den Hex-Wert liefern die Darstellungsdaten. Ist der Schlüssel un… | ADR-0004 §4 — Quelle von `hausfarbe_hex` offen (ADR-0005 offene Frage 3) | ⚠️ |
 | TR-identitaet-007 | RI L41–45, L140–141, AC-13 L251 | Gründung: Erst die Bestätigung beansprucht eine neue Generation und schreibt den Startzustand in beide Plätze.… | ADR-0002 §6, §9 Schritt 2, Key Interfaces; ADR-0007 §7 `EingabeSperre` — Generation und zwei Plätze gedeckt; Gründungsweg (Startzustand schreiben ohne Laden) fehlt im `SpeicherPort`, ebenso Fehlerzustand. | ⚠️ |
-| TR-investitionen-008 | IN | `kauf_vorpruefen` als eigene Vorprüfung außerhalb der Kommandoprüfung, damit geloggte Käufe im Kontrollverlauf… | ADR-0008 §6 (Z.157); ADR-0005 §3, §7, §8 — `kauf_vorpruefen` nur als Seam erwähnt; Aufrufweg für EO und KI nicht festgelegt (W5). | ⚠️ |
 | TR-karte-012 | KN L43–62, AC-15 L543 | Feste Ebenenfolge 1 bis 14. Innerhalb einer Ebene ist nach `quelle` sortiert, damit nichts flackert. Die Zeich… | ADR-0007 §5; ADR-0005 §6 (`quelle`); ADR-0008 §6 — Stabile Zeichenordnung nicht festgelegt; Test-Seam „Zeichenliste“ fehlt in der Seam-Tabelle ADR-0008 §6. | ⚠️ |
-| TR-ki-007 | KI | Zustand `ki` v1 nur `grundsatz_seit` je Besitzer, in der Prüfsumme; fehlender Schlüssel → Migration auf Startz… | ADR-0005 §2; ADR-0002 §8, §9 Schritt 5 — Migration Version für Version geregelt; fehlender Abschnitt in altem Spielstand nicht (W6). | ⚠️ |
-| TR-ki-011 | KI | `linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch. | ADR-0007 §3 — Ob Kommandos (Phase 255) im Ereignisstrom erscheinen, legt keine ADR fest. | ⚠️ |
-| TR-liniennetz-012 | liniennetz | Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten. | ADR-0007 §1; ADR-0003 §5 — „Ohne auf den Kern zu warten“ getragen durch Snapshot; 100-ms-Budget ungeregelt. | ⚠️ |
-| TR-messung-003 | TM L33–47, AC-4 L346, AC-26 L373, AC-27 L375 | Ein Besuchssatz entsteht bei einem von drei Auslösern. Er wird vor dem Sicherungspunkt am Ende des Nachholens … | ADR-0002 §6; ADR-0003 §6; ADR-0007 §4 — Sicherungspunkte gedeckt; wie `messung` vor dem Sicherungspunkt am Nachhol-Ende in den Platz kommt, offen. | ⚠️ |
-| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0002 §7 + L338 (TR-spielstand-004); §13 `LWEX` — Reservierter Abschnitt reist mit Export; Obergrenze 14 072 B, Schreibweg und Übernahme bei neuer Welt fehlen. | ⚠️ |
+| TR-ki-011 | KI | `linie_kaufen` und `region_erschliessen` der KI erscheinen im Ereignisstrom für das Logbuch. | ADR-0007 §3 — KI-Kommandos im Strom und ihr Zweck offen (ADR-0007 §3, offene Fragen 2 und 3) | ⚠️ |
+| TR-messung-003 | TM L33–47, AC-4 L346, AC-26 L373, AC-27 L375 | Ein Besuchssatz entsteht bei einem von drei Auslösern. Er wird vor dem Sicherungspunkt am Ende des Nachholens … | ADR-0005 §7 (Schreibweg, Zeitpunkt) — Schnittstelle offen | ⚠️ |
+| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0005 §7 (Schreibweg) — Schnittstelle und Obergrenze offen | ⚠️ |
 | TR-messung-007 | TM L72, L181–195, L304–318, AC-24 L380 | „Messung teilen“ erzeugt kompaktes JSON `LWME` v1, mit „Als Text kopieren“ und „Datei teilen“. Große Ganzzahle… | ADR-0002 §13 (`download_buffer` aus Tipp); ADR-0004 §2 — Datei-Download-Muster vorhanden; Zwischenablage, Teilen-API und int64-sichere `LWME`-Kodierung nicht entschieden. | ⚠️ |
 | TR-messung-008 | TM AC-25 L384 | Budget auf dem Referenzgerät: Teilen ≤ 100 ms, Übernahme eines Fensters mit 3 Eingriffen ≤ 1 ms. | ADR-0008 §7/§8 (Sonden, Messung in der Story) — Messwerkzeug vorhanden; Budget 100 ms/1 ms in keiner ADR, Teilen im Hauptthread ohne Scheibenplanung. | ⚠️ |
 | TR-messung-009 | TM L66, OQ-7 L399 | Der Export-Build muss eine Versionskennung setzen, die das Spiel zur Laufzeit lesen kann. | ADR-0003 L273 → ADR-0008 L138 — Build-Kennung als Host-Eingang benannt; wie der Export sie setzt, regelt keine ADR, „Build und Auslieferung“ nennt sie nicht. | ⚠️ |
-| TR-messung-011 | TM L210 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie… | ADR-0002 §8 — Migrationskette n→n+1 gedeckt; Fall „Abschnittsversion höher als Build“ („Bitte aktualisieren“) nirgends geregelt. | ⚠️ |
 | TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §7 (Z.195); ADR-0006 §3, Diagramm Z.150 — Lesewege da; Messung am Zwischenstand `t_z` und Halt auf Sekundengrenze im Kontrollrechner nicht geregelt. | ⚠️ |
 | TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3 (Z.142); ADR-0006 §3 Fälligkeit — Zielzeit-Festlegung geregelt; Sichern des Hauptwerts mitten im Nachholen (Haken im Hauptverlauf) fehlt. | ⚠️ |
-| TR-nachweis-015 | NW | Beim Fertigstellen liest der Nachweis die Prognose-Ablage der Eingriffs-ID und rechnet `sp` neu aus `delta` un… | ADR-0006 §2; ADR-0005 §7 (Z.195) — Prognose-Ablage existiert, aber Leseweg Nachweis → Ablage fehlt in der Lesewege-Tabelle (W4). | ⚠️ |
-| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf… | ADR-0006 §2; ADR-0001 Entscheidung 4 — Lauf/Forks gedeckt; Steuerweg EO→Prognose und Verwerfen beim Schließen/Überdecken fehlen (nur Pausiert/Nachholen L97). | ⚠️ |
-| TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | ADR-0007 §7 `EingabeSperre` L135 — Eingabesperre im Querformat gedeckt; Erkennung der Ausrichtung im Web nicht entschieden, nicht im Web-Plattform-Bündel. | ⚠️ |
-| TR-prognose-005 | PG | Höchstens ein sichtbarer Lauf; Verwerfen beim Wechsel oder Schließen der Oberfläche, bei Pausiert und beim Rüc… | ADR-0006 §2 (Z.97); ADR-0001 E3 (Z.165) — Pausiert und Rückfall geregelt; Schließen der Oberfläche und Rückkehr nach „Wartet“ mit Kandidaten fehlen (W2). | ⚠️ |
-| TR-schiffe-006 | schiffe | Burst-Grenze des Kerns 7000 Ereignisse je Spielsekunde; Überschuss nach t+1, E steigt. Ein Schiff erzeugt ≤ 2 … | ADR-0008 §5 (Z.142), §6 (Z.153); ADR-0001 E1 — `ereignisse_je_sekunde_max` nur als Seam/Pflichtwert; Verschiebung des Überschusses nach t+1 regelt keine ADR. | ⚠️ |
+| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 — Verwerfen geregelt; Steuerweg (Port) offen, `architecture.md` Open Questions | ⚠️ |
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
-| TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §2 (Z.87); ADR-0002 §3 — Journal-Bestätigung vor Wirkung geregelt; 100-ms-Tippantwort ohne Budget/Messweg. | ⚠️ |
 | TR-wirtschaft-004 | wirtschaft | Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nach… | ADR-0001 E3; ADR-0005 §5 (Z.150) — Gleiches Verhalten in allen Läufen getragen; Nachholen über 48 h (101 Tage) ohne Budget. | ⚠️ |
-| TR-wirtschaft-009 | wirtschaft | Lesesicht je Konto für UI, Prognose, Nachweis. Stichtage erscheinen im Ereignisstrom. | ADR-0005 §3, §7; ADR-0007 §3 — Lesesicht und Leser geregelt; welche Arten der Ereignisstrom führt (Stichtage), legt keine ADR fest. | ⚠️ |
-| TR-wirtschaft-010 | wirtschaft | Tippantwort ≤ 100 ms. | ADR-0007 §1; ADR-0003 §5 — Wie engpass-010. | ⚠️ |
-| TR-zeitraffer-003 | ZR F1 L111–123, F6 L195–203, AC-3 L409 | Die Laufdauer `lauf_ms` liegt bei 2000 bis 5000 ms Wanduhr. `zeitraffer_us` = `lauf_ms`·1000 geht an den Kern,… | ADR-0007 §3, Key Interfaces L166–170 — Ereignisstrom gedeckt; Übergabe `zeitraffer_us` an den Kern fehlt in der Port-Signatur. | ⚠️ |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
-| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0002 §7 + L338 (TR-spielstand-004) — `logbuch` als reservierter Abschnitt eingeordnet; Größe, Schreibweg aus Darstellung und Headless-Fehlen nicht festgelegt. | ⚠️ |
-| TR-zeitraffer-008 | ZR L64, AC-13 L422 | Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen er… | ADR-0005 §7 L191 („Zusammenfassungen“); ADR-0007 §3 — Zusammenfassungen nur benannt; keine Port-Methode in ADR-0007 Key Interfaces, Byte-Gleichheit nicht abgesichert. | ⚠️ |
+| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg) — Schnittstelle offen; neue Welt für `logbuch` ungeregelt | ⚠️ |
+
+Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“.
 
 ## Superseded Requirements
 
 - TR-investitionen-007: entfallen seit dff2672 (Tag-Listen gibt es im MVP nicht). In der Registry `status: deprecated`.
 - TR-fracht-001, TR-schiffe-001, TR-liniennetz-001: nur ihr Tag-Teil ist überholt (ADR-0005 Abschnitt 10); der Rest gilt.
+- TR-oberflaeche-005, TR-einstieg-005: Wortlaut neu gefasst (2c51ee1, f0487e7), Registry `revised: "2026-12-07"`, IDs unverändert.

@@ -38,7 +38,7 @@
 #   line in any other shape is reported as unsupported layout, with its number.
 
 version: 2
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 
 requirements:
 - id: TR-weltdaten-001
@@ -1556,9 +1556,9 @@ requirements:
 - id: TR-oberflaeche-005
   system: oberflaeche
   gdd: design/gdd/entscheidungs-oberflaeche.md
-  requirement: "Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf wird beim Schließen oder Überdecken verworfen und nur bei geänderter Kandidatenliste neu gestartet."
+  requirement: "Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf wird beim Schließen oder Überdecken verworfen; bei einem neuen Snapshot startet er nur neu, wenn sich die Kandidatenliste geändert hat, und daneben nach dem Bestätigen sowie beim erneuten Öffnen (Prognose Regel 10, EO Regel 15; ADR-0006 §2)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-07"
   status: active
 
 - id: TR-oberflaeche-006
@@ -1724,9 +1724,9 @@ requirements:
 - id: TR-einstieg-005
   system: einstieg
   gdd: design/gdd/einstieg.md
-  requirement: "Fehlt IndexedDB (privates Fenster): Zustand „Ohne Speicher“, Dialog und Hinweisband, kein Gründungsblatt."
+  requirement: "Fehlt IndexedDB (privates Fenster): Dialog, danach Gründungsblatt; die Welt lebt nur im Arbeitsspeicher, der Kern läuft, Kommandos werden mit `nicht_gesichert` abgelehnt, Zustand „Ohne Speicher“ mit Karte und Hinweisband (Änderung vom 2026-12-06)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-07"
   status: active
 
 - id: TR-einstieg-006

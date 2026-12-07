@@ -217,7 +217,7 @@ TR-IDs aus `docs/architecture/tr-baseline-vorlaeufig.md`, Teil B, sowie TR-kern 
 | Gründe „nicht ermittelt“ | Nachweis Regel 12; TR-nachweis-009 | Verdrängung, Versuche, Regeldaten |
 | Persistenz der Einträge in den Verwaltungsdaten | TR-nachweis-010 | Guidelines |
 | Messwerte und Lesesicht des Nachweises | TR-nachweis-003, TR-nachweis-012 | Abschnitt 3, Diagramm; die Messung am Zwischenstand `t_z` und der Halt auf der Sekundengrenze im Kontrollrechner sind hier noch nicht geregelt (Review: teilweise) |
-| Prognose-Ablage beim Fertigstellen lesen | TR-nachweis-015 | Abschnitt 2 (Ablage); der Leseweg vom Nachweis zur Ablage ist hier noch nicht geregelt (Review: teilweise) |
+| Prognose-Ablage beim Fertigstellen lesen | TR-nachweis-015 | Abschnitt 2 (Ablage); den Leseweg vom Nachweis zur Ablage regelt ADR-0005 Abschnitt 7, Zeile Nachweis (Architektur-Review 2026-12-07, V2) |
 | Verdrängung und Hinweis vor dem Bestätigen | Nachweis Z.508, N18; Entscheidungs-Oberfläche Regel 10; TR-nachweis-016, TR-nachweis-017 | Abschnitt 3, Verdrängung |
 | Kontingente und Rest | Kern Regel 18; TR-kern-007; TR-nachweis-002 | Auftragsliste |
 | Ergebnis je Eingriff aus dem Kontrollverlauf | Kern; TR-kern-006 | Abschnitte 2 und 3 (Zuordnung laut Rückverfolgungsmatrix des Architektur-Reviews vom 2026-12-06) |
