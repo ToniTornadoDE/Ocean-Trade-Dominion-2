@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -43,7 +43,7 @@ Ohne diese Oberflächen hätte der Spieler keinen Ort für Geld und Regeln seine
 
 ## Navigation Position
 
-- Leiste → **Kontor (Ebene 1)** → Abrechnungsbogen, Investieren, Grundsätze-Blatt, Kredit, Tilgen oder Menü Spielstand (Ebene 2).
+- Leiste → **Kontor (Ebene 1)** → Abrechnungsbogen, Investieren, Grundsätze-Blatt, Kredit, Tilgen, Darstellung oder Menü Spielstand (Ebene 2).
 - Kontor → „Logbuch“ → das Blatt von 16 mit Filter „Alle“ ersetzt den Stapel (17 Regel 8; KO9).
 - Kontor → „Einstieg wiederholen“ → der Stapel schließt, der Einstieg startet Teil 1 (Einstieg Regel 13).
 - Folge nach dem Zeitraffer → **Abrechnungsbogen (Ebene 1)** → „Weiter“ → Brennpunktliste; „Investieren“, „Kredit“ → Ebene 2.
@@ -66,6 +66,7 @@ Mockup: `design/ux/mockups/kontor-block1.png`.
 | Tilgen-Sheet | Kontor | Eintrag „Tilgen“ (nur bei offener Schuld) | Ebene 2; aus dem Bogen siehe Block 2 (KO8) |
 | Grundsätze-Blatt | Kontor | Eintrag „Grundsätze der Reederei“ | Ebene 2, Reiter Am Kai (Vorschlag) |
 | Grundsätze-Blatt | Hafen-Panel | „Kurz laden einstellen“ | Ebene 2, Reiter Bei Stau |
+| Darstellung | Kontor | Eintrag „Darstellung“ | Ebene 2 (BF3 B) |
 | Dispo-Band | – | Kasse unter null | steht im Kopf von Kontor und Bogen, nie über der Karte (17 Regel 22) |
 | alle | Ebene 2 darüber | „‹ Zurück“ | – |
 
@@ -73,13 +74,13 @@ Mockup: `design/ux/mockups/kontor-block1.png`.
 
 | Von | Nach | Auslöser | Hinweis |
 | ---- | ---- | ---- | ---- |
-| Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Spielstand) | Listeneintrag | – |
+| Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Darstellung, Spielstand) | Listeneintrag | – |
 | Kontor | Logbuch-Blatt von 16 | „Logbuch“ | ersetzt den Stapel |
 | Kontor | Einstieg Teil 1 | „Einstieg wiederholen“ | schließt den Stapel |
 | Abrechnungsbogen (Folge) | Brennpunktliste oder Ruhe | „Weiter“ | 17 Regel 18 |
 | Abrechnungsbogen | Investieren-Blatt, Kredit-Sheet (Ebene 2) | „Investieren“, „Kredit“ | Spec `investieren` |
-| Kredit-Sheet | bleibt | Primärknopf, angenommen | **sendet `kredit_aufnehmen`** |
-| Tilgen-Sheet | bleibt | Primärknopf, angenommen | **sendet `kredit_tilgen`** |
+| Kredit-Sheet | Herkunft (Kontor oder Bogen) | Primärknopf, angenommen | **sendet `kredit_aufnehmen`**; das Sheet schließt zur Herkunft (KZ1) |
+| Tilgen-Sheet | Herkunft (Kontor oder Bogen) | Primärknopf, angenommen | **sendet `kredit_tilgen`**; das Sheet schließt zur Herkunft (KZ1) |
 | Grundsätze-Blatt | bleibt | „Grundsatz setzen“, angenommen | **sendet `grundsatz_setzen`** |
 | alle | Hauptbildschirm | Griff ziehen, Kartentreffer „leer“, Systemgeste in Ebene 1 | eine Wahl ist verworfen, nichts gesendet; ein Bogen in der Folge wie „Weiter“ (Block 3) |
 | alle | anderes Panel oder Sheet | Kartentreffer | ersetzt den Stapel |
@@ -107,7 +108,7 @@ Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen und Grunds
 │ Logbuch                    › │
 │ Investieren                › │
 │ Grundsätze · Bei Stau: …   › │
-│ … scrollt · 4 weitere        │
+│ … scrollt · 5 weitere        │
 └──────────────────────────────┘
 ```
 
@@ -176,6 +177,7 @@ Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen und Grunds
 | Bogen-Zeilen | Bogen | Kasse 17 fett, übrige 13; Beträge rechtsbündig, echtes Minus, keine Farbe für Gewinn oder Verlust | Wirtschaft und Abrechnung |
 | Verlauf | Bogen | Balken um eine Nulllinie, plus gefüllt Petrol, minus Umriss; bis `perioden_max` 14 | Wirtschaft und Abrechnung |
 | Bogen-Einträge | Bogen | Investieren, Kredit, Tilgen als Listeneinträge 48 dp | KO8, KO11 |
+| Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung“ mit Segment-Schalter System / An / Aus (Segmente 44 dp, gewählt gefüllt Knochenweiß), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“; keine Knopfzeile, kein Kommando | BF3 B, `interaction-patterns.md` E9 |
 | „Weiter“ | Bogen in der Folge | Petrol-Pille volle Breite, Primär | KO7, 17 Regel 18 |
 | Stufen-Chips | Kredit, Tilgen | vier Chips 52 dp: Betrag, darunter Prozent; gewählt Umriss 3 dp | 17 Regel 13, `panels.md` |
 | Primärknopf | Kredit, Tilgen, Grundsätze | Text des Systems („Kredit aufnehmen“, „Tilgen“, „Grundsatz setzen“); ohne Wahl gesperrt | 17 Regel 10, KO4 |
@@ -199,8 +201,8 @@ Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7). Entscheidungen d
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 8 Einträge (17 Regel 8) |
-| Ohne Schuld | Schuld 0 | „Tilgen“ fehlt, 7 Einträge; Kopfzeile Schuld entfällt |
+| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 9 Einträge mit „Darstellung“ vor „Einstieg wiederholen“ (17 Regel 8, BF3 B) |
+| Ohne Schuld | Schuld 0 | „Tilgen“ fehlt, 8 Einträge; Kopfzeile Schuld entfällt |
 | Im Dispo | Kasse unter null | Dispo-Band als unterste Lesezeile des Kopfs, Satz in Knochenweiß (KO6) |
 | Neuer Stand | Rückkehr aus Kredit oder Tilgen, neuer Snapshot | Kasse, Schuld und Unterzeilen zeigen den neuen Stand, ohne Übergang, ohne Hochzählen (Bild 3) |
 | Stichtag im Besuch | ein Stichtag fällt in den offenen Besuch | Kopf und Unterzeilen folgen; kein Bogen öffnet von selbst (erst in der nächsten Folge) |
@@ -262,6 +264,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
 | Kontor-Eintrag | Tipp | Druckzustand (BP-OQ-8) | Ebene 2; „Logbuch“ ersetzt den Stapel; „Einstieg wiederholen“ schließt ihn und startet Teil 1 |
+| Segment „System“, „An“, „Aus“ | Tipp | Segment gefüllt | wirkt sofort, nur auf diesem Gerät; kein Kommando, kein Bestätigen (BF3 B) |
 | Bogen-Eintrag | Tipp | Druckzustand | Investieren-Blatt, Kredit- oder Tilgen-Sheet als Ebene 2; in der Folge wird der Bogen Ebene 1 |
 | „Weiter“ | Tipp | Druckzustand | Folge geht weiter (17 Regel 18) |
 | Stufen-Chip | Tipp | Druckzustand, dann Umriss 3 dp | wählt den Betrag; zweiter Tipp hebt auf |
@@ -292,6 +295,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Annehmbarkeit | `KommandoPort.kommando_pruefen` | lesen (wirkungsfrei) | je Chip und Wahl |
 | Zustand des Kerns | `LesesichtPort.kern_status()` | lesen | |
 | Wahl, aktiver Reiter | 17 | eigener Zustand | nur im offenen Sheet |
+| Bewegung (System / An / Aus) | 17, Gerätespeicher | lesen und schreiben | Geräte-Einstellung, nicht im Spielstand und nicht im Export (BF3 B) |
 | Kredit, Tilgung, Grundsatz | `KommandoPort.kommando_senden` | **schreiben** (ein Kommando) | `kredit_aufnehmen`, `kredit_tilgen`, `grundsatz_setzen` |
 
 ---
@@ -302,6 +306,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | ---- | ---- | ---- |
 | „Logbuch“ | Ruf „Logbuch öffnen“ an 16 | Filter „Alle“ |
 | „Einstieg wiederholen“ | Ruf an Einstieg (19) | Teil 1 ab Schritt 1 |
+| Segment im Darstellung-Sheet | kein Signal an den Kern; 17 und Karte lesen den neuen Wert beim nächsten Übergang | System, An, Aus |
 | „Weiter“, Griff im Bogen der Folge | Folge weiter (17 Regel 18) | – |
 | Wahl eines Grundsatzes | Kandidat an die Prognose | Fach, Wahl |
 | Primärknopf | Kommando an den Kern | `kredit_aufnehmen`, `kredit_tilgen`, `grundsatz_setzen` |
@@ -343,7 +348,7 @@ Mockup: `design/ux/mockups/kontor-block4.png`. Unterstützt ist nur Touch, wie `
 
 ## Accessibility
 
-Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe festgelegt ist (HB-OQ-2). Farben auf Petrol-Hoch wie `brennpunkt.md`; neu ist der Knochenweiß-Bogen.
+Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1; HB-OQ-2 erledigt). Farben auf Petrol-Hoch wie `brennpunkt.md`; neu ist der Knochenweiß-Bogen.
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -353,7 +358,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 | Nicht-Text | Hausfarben-Kennung Messing auf Petrol-Grund 6,01:1 (Dekoration); Balken des Verlaufs Petrol-Grund auf Knochenweiß 10,51:1 | ebenso |
 | Inaktive Elemente | gesperrte Chips, „gilt jetzt“-Name, gesperrter Knopf 40 % (2,53:1), von WCAG 1.4.3 ausgenommen; der Grund steht voll lesbar daneben (KZ2) | – |
 | Zustand nie nur über Farbe | Plus-Periode gefüllt, Minus-Periode Umriss; Beträge mit echtem Minus; Dispo als Satz mit „!“; gewählt Umriss 3 dp; gilt 40 % und Wort; aktiver Reiter gefüllt; keine Farbe für Gewinn oder Verlust (Wirtschaft und Abrechnung) | Mockup Bilder 2 und 3 |
-| Reduzierte Bewegung | alle Übergänge springen; kein Hochzählen | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen; kein Hochzählen | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | keine Zeitgrenze für Wahl oder Bogen; der Bogen wartet auf „Weiter“ | – |
 | Screenreader | im MVP nicht vorgesehen (HB-OQ-9); ausgelesen würden Beträge als Zahl mit Vorzeichen | – |
 
@@ -374,7 +379,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 
 Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE_16`, `FAKE_KARTE`). UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **KO-1 (Kontor)** Auf `EO_REF` mit offener Schuld liegt das Kontor bei `sheet_oben` 463,7 ± 0,5 dp, die Liste beginnt bei 555,7, sie hat 8 Einträge zu 48 dp und scrollt; nach Scrollen liegt „Spielstand“ ganz unter `daumen_oben`. Ohne Schuld fehlt „Tilgen“.
+- [ ] **KO-1 (Kontor)** Auf `EO_REF` mit offener Schuld liegt das Kontor bei `sheet_oben` 463,7 ± 0,5 dp, die Liste beginnt bei 555,7, sie hat 9 Einträge zu 48 dp und scrollt; nach Scrollen liegt „Spielstand“ ganz unter `daumen_oben`. Ohne Schuld fehlt „Tilgen“.
 - [ ] **KO-2 (Dispo)** Mit Kasse −1 010 steht der Satz des Dispo-Bands im Kopf von Kontor (Knochenweiß) und Bogen (Petrol), als Umriss-Band, nirgends über der Karte.
 - [ ] **KO-3 (Bogen, Folge)** `FAKE_16` meldet „Ende der Rückkehr“ nach einem Stichtag: der Bogen öffnet in 250 ms bei `bogen_oben` 231 mit den Zeilen aus AC-48 von Wirtschaft und Abrechnung, Einträgen Investieren, Kredit, Tilgen und der Knopfzeile „Weiter“. „Weiter“ öffnet die Brennpunktliste; Ziehen am Griff wirkt gleich.
 - [ ] **KO-4 (Bogen, Kontor)** Über „Abrechnung“ öffnet der Bogen als Ebene 2 mit „‹ Zurück“ und ohne „Weiter“.
@@ -385,7 +390,8 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **KO-9 (Grundsätze)** Aus dem Kontor öffnet das Blatt auf Am Kai, aus „Kurz laden einstellen“ auf Bei Stau. Die Reiter liegen unter `daumen_oben` (510 auf `EO_REF`, 208 auf `EO_KLEIN`); ein Reiterwechsel ändert `daumen_oben` nicht und verwirft eine Wahl.
 - [ ] **KO-10 (Grundsatz setzen)** Wahl „Kurz laden“: Umriss 3 dp, Prognose-Zeile im Feld, Satz zur Folge im Kopf. Nach Annahme zeigt das Feld Kerbe und „Maßnahme gesetzt“, der Kopf „Gilt ab der nächsten Zuweisung.“.
 - [ ] **KO-11 (Farbe)** In Graustufen-Screenshots von Bogen und Grundsätze-Blatt sind Plus- und Minus-Perioden, gewählt, gilt jetzt, gesperrt und aktiver Reiter unterscheidbar.
-- [ ] **KO-12 (Belege)** Screenshots `ko-kontor.png`, `ko-kontor-dispo.png`, `ko-bogen-folge.png`, `ko-bogen-stichtage.png`, `ko-kredit.png`, `ko-kredit-ohne-rahmen.png`, `ko-tilgen.png`, `ko-grundsaetze.png`, `ko-grundsatz-gesetzt.png`, `ko-klein.png` liegen in `production/qa/evidence/`.
+- [ ] **KO-13 (Darstellung)** „Darstellung“ öffnet als Ebene 2 mit dem Schalter Bewegung auf „System“; ein Tipp auf „An“ füllt das Segment und wirkt sofort, ohne Kommando. Danach springen alle Übergänge ins Schlussbild (Bildaufnahme alle 100 ms); die Wahl überlebt einen Neustart und fehlt im Export.
+- [ ] **KO-12 (Belege)** Screenshots `ko-kontor.png`, `ko-kontor-dispo.png`, `ko-bogen-folge.png`, `ko-bogen-stichtage.png`, `ko-kredit.png`, `ko-kredit-ohne-rahmen.png`, `ko-tilgen.png`, `ko-grundsaetze.png`, `ko-grundsatz-gesetzt.png`, `ko-darstellung.png`, `ko-klein.png` liegen in `production/qa/evidence/`.
 
 ---
 
@@ -409,7 +415,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - **KO5, Weg zum Bogen.** Wirtschaft und Abrechnung: „über die Kasse erreichbar“. 17 Regel 8: Kontor-Eintrag „Abrechnung“; über `daumen_oben` stehen nur Lesezeilen (Regel 1).
 - **KO6, Dispo-Band.** Wirtschaft und Abrechnung (Visual/Audio, AC-51): Band in Petrol-Hoch mit Knochenweiß-Text, auch im Bogen. 17 Visual/Audio: Umriss-Band mit Icon, Satz in Petrol im Bogen, in Knochenweiß im Kontor.
 - **KO9, Logbuch.** 17 AC-22 sagt „schließt den Stapel“, Regel 8 „ersetzt den Stapel“; gleiche Wirkung: der Stapel ist weg, das Blatt von 16 offen.
-- **KO12, Zahl der Kontor-Einträge.** 17 AC-5 und AC-8 rechnen mit 7 Einträgen bei offener Schuld; Regel 8 zählt seit „Einstieg wiederholen“ 8. Es gelten 8; die Rechnung von AC-5 bleibt gleich, weil die Liste auf `daumen_h` 254,3 gekappt wird.
+- **KO12, Zahl der Kontor-Einträge.** 17 AC-5 und AC-8 rechnen mit 7 Einträgen bei offener Schuld; Regel 8 zählt seit „Einstieg wiederholen“ 8, seit „Darstellung“ (BF3 B, 2026-12-08) 9. Es gelten 9; die Rechnung von AC-5 bleibt gleich, weil die Liste auf `daumen_h` 254,3 gekappt wird.
 
 - **KO7, KO8, KO11, Knöpfe des Bogens (2026-12-07).** Wirtschaft und Abrechnung: „Investieren“ primär, „Kredit“ sekundär; 17: „Weiter“ als Petrol-Pille, Tilgen auch aus dem Bogen; die Knopfzeile trägt höchstens zwei Knöpfe. Entschieden: Knopfzeile nur „Weiter“ (in der Folge); Investieren, Kredit und Tilgen als Listeneinträge. Nachzug in Wirtschaft und Abrechnung (UI Requirements, Visual/Audio).
 - **R, Reiter des Grundsätze-Blatts (2026-12-07).** 17 lässt die Reiter über `daumen_oben` zu; auf 320 × 568 passen Titel und Reiter nicht in den Kopf. Entschieden: Reiter als Zeile unter `daumen_oben`, Höhe nach dem größten Reiter. Nachzug in 17 Regel 1 und AC-8 (Ausnahme der Reiter entfällt).

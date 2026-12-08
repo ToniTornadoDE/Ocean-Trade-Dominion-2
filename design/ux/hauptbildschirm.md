@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review (alle Abschnitte vom Nutzer freigegeben, 2026-12-06)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-06
+> **Last Updated**: 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -267,7 +267,7 @@ Mockup: `design/ux/mockups/hauptbildschirm-block4.png`. Unterstützt ist nur Tou
 
 ## Accessibility
 
-Es gibt noch keine festgelegte Zugänglichkeitsstufe (`design/accessibility-requirements.md` fehlt). Bis dahin gilt WCAG 2.1 AA als Grundlage, dazu die Vorgaben der GDDs (17, UI Requirements).
+Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1, Entscheidung des Nutzers 2026-12-08). Dazu gelten die Vorgaben der GDDs (17, UI Requirements).
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -276,7 +276,7 @@ Es gibt noch keine festgelegte Zugänglichkeitsstufe (`design/accessibility-requ
 | Korrektur | Der Druckzustand des Bands war in Block 3 Küstenlinie mit Knochenweiß (3,35:1, zu wenig) und ist jetzt Petrol-Grund mit Kante 2 dp Knochen-Zwei | – |
 | Mindestschrift | 12 dp (Hafenname); Bedientexte 13 dp und mehr (Schriftrollen) | – |
 | Zustand nie nur über Farbe | N > 0 ist eine gefüllte Fläche, N = 0 ein Umriss; Nah/Welt ändert den Text; das Band trägt Icon und Text; die Hervorhebung ist ein Umriss | Graustufen-Probe im Mockup |
-| Reduzierte Bewegung | alle Übergänge springen in den Endzustand (Transitions) | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen in den Endzustand (Transitions) | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Leiste gegen Karte | Petrol-Tief gegen Petrol-Grund hat nur 1,11:1; die Fläche trägt keine Bedeutung, die Kante in Petrol-Hoch trennt. Im Freien am Gerät prüfen | Gerätetest |
 | Screenreader | im MVP nicht vorgesehen (17 OQ-3, Karte OQ-8) | bis Alpha |
 | Systemschrift | im MVP feste Größen, Layout trägt 130 % (W2) | ADR |
@@ -319,11 +319,11 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
 | HB-OQ-1 | Es gibt keine Journey-Map. Sie wird von Hand aus `.claude/docs/templates/player-journey.md` erstellt; dann Ankunft und Stimmung abgleichen. | Nutzer, `ux-designer` | vor `/ux-review` aller Specs |
-| HB-OQ-2 | Keine Zugänglichkeitsstufe festgelegt (`design/accessibility-requirements.md` fehlt; das Gate Technical Setup → Pre-Production verlangt sie). Bis dahin WCAG 2.1 AA. | Nutzer (`/ux-design accessibility`) | vor dem Gate |
+| HB-OQ-2 | **Erledigt (2026-12-08):** Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1). Früher: keine Zugänglichkeitsstufe festgelegt, bis dahin WCAG 2.1 AA. | Nutzer (`/ux-design accessibility`) | vor dem Gate |
 | HB-OQ-3 | Schriftfamilie offen (Art Bible Abschnitt 7 fehlt). Danach Pillenbreite und HB-4 neu messen. | `art-director` | vor dem ersten UI-Spike |
 | HB-OQ-4 | Liest der Godot-Web-Export die Textgröße von iOS (W2)? **NOT SOURCEABLE** in `docs/engine-reference/godot/`. | `technical-director` (ADR) | vor `/create-epics` |
 | HB-OQ-5 | Safe-Area-Maße im Web (17 OQ-1) und Abfangen der Systemgeste Zurück (17 OQ-2). | `technical-director` (ADR) | vor `/create-epics` |
-| HB-OQ-6 | Nachzüge in den GDDs aus W1 (17 Regel 21, Spielstand-Tabelle), W2 (Einstieg, 200 %) und W3 (Karte `rand_oben`, `kf_oben`, `massstab_ue`; 17 Edge Cases, `sheet_oben`, `bogen_oben`). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
+| HB-OQ-6 | **Erledigt (2026-12-08):** W1, W2 und W3 sind in 17, Spielstand, Einstieg und Karte und Netzdarstellung eingearbeitet (Commits cd9dce82 und 670a1baf). Früher: Nachzüge in den GDDs aus W1 (17 Regel 21, Spielstand-Tabelle), W2 (Einstieg, 200 %) und W3 (Karte `rand_oben`, `kf_oben`, `massstab_ue`; 17 Edge Cases, `sheet_oben`, `bogen_oben`). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
 | HB-OQ-7 | Abstand der Hervorhebung zum Element in der Leiste; das Mockup zeigt 4 dp, 19 nennt keinen Wert. | `ux-designer` mit 19 | Spec `einstieg` |
 | HB-OQ-8 | Es gibt keine Pattern-Bibliothek. Neue Muster aus dieser Spec: Leiste, Pille (primär und Umriss), Hinweisband. | `ux-designer` (`/ux-design patterns`) | nach den sechs Specs |
 | HB-OQ-9 | Screenreader und Textalternative der Karte (17 OQ-3, Karte OQ-8). | `ux-designer`, `technical-director` | bis Alpha |

@@ -697,7 +697,7 @@ formulas:
       - kopf_min
     output_range: [0, 1000]
     expression: "clamp(H - safe_u - inhalt_h, min(kf_oben + karte_rest, daumen_oben - griff_h - kopf_min), H - safe_u - sheet_min); inhalt_h = griff_h + kopf_h + min(felder_h + liste_h + knopf_zone, daumen_h)"
-    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570, mit stehendem Hinweisband 291 bis 570 (kf_oben + 20, W3); Brennpunkt an einer Linie 460, Brennpunkt-Sheet eines Hafens 400 (zeile_h 60, K10), Kontor mit 8 Einträgen 463,7 (KO12). Nachzug UX-Specs 2026-12-08."
+    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570, mit stehendem Hinweisband 291 bis 570 (kf_oben + 20, W3); Brennpunkt an einer Linie 460, Brennpunkt-Sheet eines Hafens 400 (zeile_h 60, K10), Kontor mit 9 Einträgen 463,7 (KO12, mit „Darstellung“ nach BF3 B). Nachzug UX-Specs 2026-12-08."
     added: 2026-11-18
     revised: 2026-12-08
 constants:

@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: Besuche mit Geld in der Kasse oder mit einem Engpass, den nur ein Kauf löst (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -158,7 +158,7 @@ Mockup: `design/ux/mockups/investieren-block2.png`. Investieren-Blatt, Takt-Schr
 | Streifen (Kauf, Region) | 64 | 0; Schiff und Kai 48 | 555,7 / 451,3 / 385,3 | nur Knopfzeile (17 Formel `bedien_h`); Text als Lesezeilen; mit Hafen-Eintrag 64 + 48 = 112 < Drittel |
 | Hafenwahl | 64 | 0 | Sheet fest `sheet_min` 240: Oberkante 570 / 427 / 328 | 17 Regel 19 |
 | Takt | 96 + 64 = 160 | 0 | 555,7 / 451,3 / 385,3 | 160 < Drittel auf allen drei Bildern |
-| Nach dem Schiffskauf | 60 + 64 = 124 (SE, 320: 80 + 64 = 144) | 48 | 555,7 / 451,3 / 376 | 320: 144 + 48 = 192 > 182,7 |
+| Nach dem Schiffskauf | 60 + 64 = 124 (SE, 320: 80 + 64 = 144) | `zeile_h` 60 (SE, 320: 80; PB1 A) | 555,7 / 443 / 344 | REF: 124 + 60 = 184 < 254,3; SE: 144 + 80 = 224 > 215,7; 320: 224 > 182,7 |
 
 - **Blatt.** Kopf 62 dp (Titel 44, eine Lesezeile 18). Einträge 48 dp in der Reihenfolge Schiffe, Linien, Kais, Regionen (Investitionen und Netzstile, UI-1); die Gruppe steht in der Unterzeile, keine Zwischenüberschriften. Sichtbar 4,96 Einträge auf REF, 4,16 auf SE, 3,47 auf 320 (sichtbar `daumen_h` − `rand_unten`, 17); der Rest scrollt. Verweise aus dem Brennpunkt-Sheet stehen oben mit zitierter Raute (17 Regel 8).
 - **Streifen.** Er ersetzt die Liste (Z3). Bei Schiff und Kai steht direkt unter `daumen_oben` der Eintrag „Hafen: X · ändern ›“ (48 dp, `liste_min`, wie „Hafen ansehen“; H A, IV14); ein Tipp darauf öffnet die Hafenwahl mit einem Hafen. Darunter stehen Titel und Text des Streifens und die Knopfzeile. Auf 320 scrollt der Text, wenn er nicht passt; die Knopfzeile steht fest.
@@ -177,11 +177,11 @@ Mockup: `design/ux/mockups/investieren-block2.png`. Investieren-Blatt, Takt-Schr
 | Verweis-Eintrag | Blatt | 48 dp mit zitierter Raute, Unterzeile „Verweis · Preis“ | 17 Regel 8 |
 | Hafen-Eintrag | Streifen Schiff, Kai | Listeneintrag 48 dp unter `daumen_oben`, „Hafen: X“, Unterzeile „ändern“, › | H A, IV14 |
 | Bestätigungsstreifen | Kauf, Region | Titel 17 fett; Zeilen 13: Preis und Kasse danach, Folge, Nachweis, „Nicht rückbaubar.“ bei Kai und Region | 17 Regel 7, `panels.md` Z3 |
-| „Kaufen“ | Streifen | Primärknopf rechts, Petrol-Pille | 17 Regel 10 |
+| „Kaufen“ | Streifen | Primärknopf rechts, Knochenweiß-Fläche mit Petrol-Text halbfett (Gegenfarbe auf Petrol-Hoch); keine Signalfarbe | 17 Regel 10, `interaction-patterns.md` E6 |
 | Hafenwahl-Sheet | Linie, Schiff, Kai | Sheet `sheet_min`; Karte mit Ziffern (Linie) bzw. einem Ring (Schiff, Kai) | 17 Regel 19 |
 | Takt-Feld | Linie anlegen | vier Stufen-Chips 52 dp mit Ringen und Bedarf in einem Feld 96 dp | `panels.md` T |
 | „‹ Häfen“ | Takt | Sekundärknopf links | 17 Regel 19 |
-| Linien-Eintrag | Nach dem Schiffskauf | 48 dp, Name, Unterzeile „N Schiffe · Bedarf M“ | Investitionen und Netzstile, UI-4 |
+| Linien-Eintrag | Nach dem Schiffskauf | `zeile_h` (60, auf SE und 320 80; PB1 A), Name, Unterzeile „N Schiffe · Bedarf M“ | Investitionen und Netzstile, UI-4 |
 | Schiffszahl-Feld | Nach dem Schiffskauf | Feld wie `brennpunkt.md`, „Linie · 4 → 5 Schiffe“, Prognose-Zeile | 17 Regel 14 |
 | „Später“ | Nach dem Schiffskauf | Sekundärknopf links; sendet nichts | Investitionen und Netzstile, UI-4 |
 
@@ -338,7 +338,7 @@ Mockup: `design/ux/mockups/investieren-block4.png`. Unterstützt ist nur Touch, 
 
 - [x] Jedes bedienbare Element liegt unter `daumen_oben`: Kauf-Einträge, Verweise, „Neue Linie ›“, Linien-Einträge, Takt-Chips, Felder, Knöpfe des Streifens und der Knopfzeilen (17 Regel 1). Der Hafen-Eintrag „Hafen: X · ändern ›“ liegt ebenfalls darunter (IV14). Darüber liegen nur Lesezeilen, Griff und „‹ Zurück“.
 - [x] In der Hafenwahl ist die Karte das Ziel; Häfen sind Kartentreffer mit der Trefferfläche der Karte (Karte Regel 15), das Sheet steht auf `sheet_min`.
-- [x] Jedes Ziel misst mindestens 44 × 44 dp: Einträge 48 dp hoch, Takt-Chips etwa 80 × 52 (auf 320 etwa 66 × 52), Felder 60 oder 80, Knöpfe 48, „‹ Zurück“ 44 × 44.
+- [x] Jedes Ziel misst mindestens 44 × 44 dp: Einträge 48 dp hoch (nach dem Schiffskauf `zeile_h`, PB1 A), Takt-Chips etwa 80 × 52 (auf 320 etwa 66 × 52), Felder 60 oder 80, Knöpfe 48, „‹ Zurück“ 44 × 44.
 - [x] Jeder Kauf braucht mindestens zwei Tipps (Eintrag, „Kaufen“); Linie anlegen braucht Häfen, „Weiter“, Takt, „Weiter“, „Kaufen“. Keine Tastatur (17 Regel 13).
 - [x] Schließen auf drei Wegen: Griff, Karte (außer in der Hafenwahl), Systemgeste; keiner kauft.
 - [x] Während Senden verfallen alle Tipps.
@@ -348,7 +348,7 @@ Mockup: `design/ux/mockups/investieren-block4.png`. Unterstützt ist nur Touch, 
 
 ## Accessibility
 
-Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe festgelegt ist (HB-OQ-2). Farben wie `brennpunkt.md` und `panels.md`; neue Farben gibt es nicht.
+Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1; HB-OQ-2 erledigt). Farben wie `brennpunkt.md` und `panels.md`; neue Farben gibt es nicht.
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -357,7 +357,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 | Inaktive Elemente | nicht gedeckter Name, gesperrter „Kaufen“ 40 %, von WCAG 1.4.3 ausgenommen; „fehlen N“ und der Grund stehen voll lesbar daneben | – |
 | Zustand nie nur über Farbe | nicht gedeckt: 40 % und Wort „fehlen“; Verweis: Raute als Form; gewählt: Umriss 3 dp; gesetzt: Kerbe und Wort; unumkehrbar: „Nicht rückbaubar.“ als Wort; gewählte Häfen: Ziffer; nicht erschlossene: hohl | Graustufen-Bilder, Mockup Block 4 |
 | Unumkehrbare Käufe | zwei Schritte mit Streifen; „Kaufen“ ohne Signalfarbe | 17 Regel 7 |
-| Reduzierte Bewegung | alle Übergänge springen | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | keine Zeitgrenze für Wahl, Hafenwahl oder Streifen; das neue Schiff wartet auf Reede | – |
 | Screenreader | im MVP nicht vorgesehen (HB-OQ-9) | – |
 
@@ -387,7 +387,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **IV-7 (Kasse reicht nicht)** Antwortet `FAKE_KERN` mit dem Grund von `kauf_pruefen`, steht „Die Kasse reicht dafür nicht.“, der Streifen bleibt offen, „Kaufen“ ist gesperrt.
 - [ ] **IV-8 (Linie anlegen)** Hafenwahl wie 17 AC-23; danach öffnet „Weiter: Takt wählen“ das Takt-Feld mit vier Chips und Bedarf; „‹ Häfen“ behält Rotterdam und Dakar; Stufe 12 h und „Weiter“ öffnen den Streifen; „Kaufen“ sendet `linie_kaufen([Rotterdam, Dakar], 12 h, 20 000)`.
 - [ ] **IV-9 (Region)** „Nächste Region“ öffnet den Streifen und ruft „Hafenwahl, nur zeigen“ mit den Häfen der Region; Kartentreffer ändern nichts; „Kaufen“ sendet `region_erschliessen`.
-- [ ] **IV-10 (Nach dem Schiffskauf)** Nach angenommenem `schiff_kaufen` ersetzt das Sheet die Ebene 2; die Linie mit dem größten Fehlbedarf steht oben; ein Tipp zeigt „4 → 5 Schiffe“ mit Prognose-Zeile; „Schiffszahl setzen“ sendet `schiffszahl_setzen`, danach Kerbe und „Fertig“ (IZ2 A). „Später“ schließt ohne Kommando (17 AC-34). Auf `EO_KLEIN` liegt `daumen_oben` bei 376.
+- [ ] **IV-10 (Nach dem Schiffskauf)** Nach angenommenem `schiff_kaufen` ersetzt das Sheet die Ebene 2; die Linie mit dem größten Fehlbedarf steht oben; ein Tipp zeigt „4 → 5 Schiffe“ mit Prognose-Zeile; „Schiffszahl setzen“ sendet `schiffszahl_setzen`, danach Kerbe und „Fertig“ (IZ2 A). „Später“ schließt ohne Kommando (17 AC-34). Die Linien-Einträge sind `zeile_h` hoch (PB1 A). `daumen_oben` liegt auf `EO_SE` bei 443 und auf `EO_KLEIN` bei 344.
 - [ ] **IV-11 (Keine Linie)** Ohne eigene Linie zeigt das Sheet den Satz im Kopf, den Eintrag „Neue Linie ›“ und „Später“ (IZ3 A); „Neue Linie ›“ öffnet die Hafenwahl.
 - [ ] **IV-12 (Farbe, Belege)** In Graustufen-Screenshots sind nicht gedeckt, Verweis, gewählt, gesetzt und gesperrt unterscheidbar. Screenshots `iv-blatt.png`, `iv-blatt-verweis.png`, `iv-streifen.png`, `iv-streifen-preis.png`, `iv-streifen-kasse.png`, `iv-hafenwahl.png`, `iv-takt.png`, `iv-region.png`, `iv-nach-schiffskauf.png`, `iv-keine-linie.png`, `iv-klein.png` liegen in `production/qa/evidence/`.
 

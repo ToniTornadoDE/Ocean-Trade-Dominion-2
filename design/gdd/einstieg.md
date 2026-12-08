@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-08 (Nachzüge aus den UX-Specs: Barrierefreiheit auf feste Mindestgrößen und 130 % angeglichen (W2), „Speichern nicht möglich“ und Import als Sheet statt Dialog (SP4); Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (L10: Gründung ohne Speicher, Welt im Arbeitsspeicher, Entscheidung des Nutzers); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
+> **Last Updated**: 2026-12-08 (Barrierefreiheit verweist auf BF2 A, reduzierte Bewegung auf den Schalter „Darstellung“, BF3 B; zuvor am selben Tag Nachzüge aus den UX-Specs: Barrierefreiheit auf feste Mindestgrößen und 130 % angeglichen (W2), „Speichern nicht möglich“ und Import als Sheet statt Dialog (SP4); Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (L10: Gründung ohne Speicher, Welt im Arbeitsspeicher, Entscheidung des Nutzers); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -220,7 +220,7 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 
 **Farbe.** Keine Signalfarbe in Teil 1, Anleitung und Ladebildschirmen. In T2-1 trägt die Marke ihr Zinnober und in T2-2 die Prognose-Zeile ihr Messing, weil beide echt sind (Art Bible, Einstieg). Das Hinweisband bleibt Petrol-Hoch mit Umriss-Icon, nie Zinnober.
 
-**Bewegung.** Abdeckung ein in 200 ms (Karte); der Ring blendet danach in 150 ms ein; die Textkarte fährt in 150 ms von unten ein. Beim Schrittwechsel blendet der Ring in 200 ms vom alten zum neuen Element über, und der Text tauscht ohne Bewegung. Am Ende blendet die Abdeckung in 200 ms aus. Kein Pulsieren, kein Federn, keine Bewegung im Stand. Reduzierte Bewegung: alles sofort im Endzustand.
+**Bewegung.** Abdeckung ein in 200 ms (Karte); der Ring blendet danach in 150 ms ein; die Textkarte fährt in 150 ms von unten ein. Beim Schrittwechsel blendet der Ring in 200 ms vom alten zum neuen Element über, und der Text tauscht ohne Bewegung. Am Ende blendet die Abdeckung in 200 ms aus. Kein Pulsieren, kein Federn, keine Bewegung im Stand. Reduzierte Bewegung (Schalter Kontor → „Darstellung“, Vorgabe „System“; Entscheidungs-Oberfläche, Visual/Audio; `design/accessibility-requirements.md`, BF3 B): alles sofort im Endzustand.
 
 **Audio.** Im MVP spielt Einstieg keine Töne und nutzt keine Haptik, wie 17. Es meldet die Signale „Schritt gezeigt“ und „Teil beendet“, damit das spätere Audio-System (26) sie aufgreifen kann.
 
@@ -257,7 +257,7 @@ Gefühl: ein Lotse, der zeigt und wartet. Nichts drängt, nichts läuft von alle
 
 **Fremde Elemente, die Einstieg nutzt:** Gründungsblatt mit Link „Spielstand importieren“ (18), Import-Sheet (Spielstand), Hervorhebung und Kontor-Eintrag „Einstieg wiederholen“ (17), Ring und Abdeckung (Karte).
 
-**Barrierefreiheit.** Im MVP gelten feste Mindestgrößen der Schriftrollen (Entscheidungs-Oberfläche, UI Requirements, Text). Die Textkarte ist so gebaut, dass ihr Text bis 130 % ohne Bruch mitwachsen kann; sie wächst dann nach oben, nie über `daumen_oben` hinaus für Knöpfe, längere Texte scrollen in der Karte. Ob und wie die Textgröße des Systems gelesen wird, klärt ein ADR (Entscheidungs-Oberfläche OQ-6; UX-Spec `hauptbildschirm.md`, W2, Entscheidung des Nutzers 2026-12-06, angeglichen am 2026-12-08). Der Ring trägt die Bedeutung nicht allein: Der Text nennt das Element. Einen Screenreader sieht das MVP nicht vor (Entscheidungs-Oberfläche, Barrierefreiheit und OQ-3; Karte ohne Textalternative im MVP). Kommt er später, liest er Titel und Text der Textkarte und dann „Weiter“.
+**Barrierefreiheit.** Im MVP gelten feste Mindestgrößen der Schriftrollen (Entscheidungs-Oberfläche, UI Requirements, Text). Die Textkarte ist so gebaut, dass ihr Text bis 130 % ohne Bruch mitwachsen kann; sie wächst dann nach oben, nie über `daumen_oben` hinaus für Knöpfe, längere Texte scrollen in der Karte. Ob und wie die Textgröße des Systems gelesen wird, klärt ein ADR (Entscheidungs-Oberfläche OQ-6; UX-Spec `hauptbildschirm.md`, W2, Entscheidung des Nutzers 2026-12-06, angeglichen am 2026-12-08; `design/accessibility-requirements.md`, BF2 A: feste Größen, 130 % als Reserve). Der Ring trägt die Bedeutung nicht allein: Der Text nennt das Element. Einen Screenreader sieht das MVP nicht vor (Entscheidungs-Oberfläche, Barrierefreiheit und OQ-3; Karte ohne Textalternative im MVP). Kommt er später, liest er Titel und Text der Textkarte und dann „Weiter“.
 
 **UX-Specs:** `design/ux/einstieg.md` (Ladebildschirm, Anleitung, Meldung, Rückfrage, Textkarte, Schritte).
 
