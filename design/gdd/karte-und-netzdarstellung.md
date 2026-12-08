@@ -153,7 +153,7 @@ The massstab_ue formula is defined as:
 | leiste_h | float | 56 bis 96 | data file | Höhe der Leiste von System 17, Startwert 72; gehört 17 (Entscheidungs-Oberfläche, Formulas) |
 
 **Output Range:** etwa 0,5 bis 1,1. Keine Untergrenze (Entscheidung des Nutzers): Auf kleinen Geräten rücken die Häfen enger, Ringstapel fallen nach `ringe_ueberlappen` auf einen Ring plus Ziffer, die Nahsicht hilft. Die Welt steht mittig in der Kartenfläche; die übrige Breite verteilt sich links und rechts.
-**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653. Mit stehendem Hinweisband: Referenz 647 / 844 = **0,767**, iPhone SE 531 / 844 = 0,629 (W3). Wie die Karte beim Erscheinen oder Verschwinden eines Bands auf den neuen Maßstab wechselt, ist offen (Open Questions, OQ-10).
+**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653. Mit stehendem Hinweisband: Referenz 647 / 844 = **0,767**, iPhone SE 531 / 844 = 0,629 (W3). Erscheint oder verschwindet ein Band, wechselt die Karte ohne Übergang auf den neuen Maßstab, wie bei einer Änderung des Bildmaßes (Zeitraffer, Rückkehr, Logbuch, Edge Cases; Karte OQ-10, Entscheidung des Nutzers 2026-12-08).
 
 ### nah_versatz
 
@@ -602,4 +602,4 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | OQ-7 | Reicht die Engpass-Marke mit 16 dp bei Farbfehlsicht am Gerät? | `art-director` | Gerätetest vor `/create-epics` |
 | OQ-8 | Braucht die Karte eine Textalternative (Liste der Häfen, Linien, Brennpunkte) für Screenreader? | `ux-designer` | bis Alpha |
 | OQ-9 | ~~Welche Schriftgröße haben Hafennamen?~~ Beantwortet für das MVP: 12 dp (UX-Spec `hauptbildschirm.md`, D2, 2026-12-06; UI Requirements, Text). | `ux-designer` | erledigt |
-| OQ-10 | Wechselt die Karte ohne Übergang auf den neuen Übersichtsmaßstab, wenn ein Hinweisband erscheint oder verschwindet (`massstab_ue` mit `rand_oben_band`)? Vorschlag der UX-Spec `hauptbildschirm.md` (W3), nicht entschieden. | Nutzer, `ux-designer` | vor `/create-epics` |
+| OQ-10 | ~~Wechselt die Karte ohne Übergang auf den neuen Übersichtsmaßstab, wenn ein Hinweisband erscheint oder verschwindet?~~ Beantwortet 2026-12-08 vom Nutzer: ohne Übergang, wie bei einer Änderung des Bildmaßes (`massstab_ue`). | Nutzer | erledigt |

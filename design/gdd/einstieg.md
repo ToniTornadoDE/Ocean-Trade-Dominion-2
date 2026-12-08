@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-20, Rest-Blocker danach behoben, vom Nutzer am 2026-11-20 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-06 (L10: Gründung ohne Speicher, Welt im Arbeitsspeicher, Entscheidung des Nutzers); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
+> **Last Updated**: 2026-12-08 (Nachzüge aus den UX-Specs: Barrierefreiheit auf feste Mindestgrößen und 130 % angeglichen (W2), „Speichern nicht möglich“ und Import als Sheet statt Dialog (SP4); Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (L10: Gründung ohne Speicher, Welt im Arbeitsspeicher, Entscheidung des Nutzers); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W16, I7, W3); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-20)
 > **Last Verified**: 2026-11-19
 > **Implements Pillar**: Säule 2 (Tiefe in einfacher Hand)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
@@ -43,9 +43,9 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 | L7 | gescheitert: Spieldaten beschädigt | beide | Meldebildschirm mit Grund; Export, „Neu laden“; kein „Neue Welt“, weil die Spieldaten fehlen, nicht der Stand | Meldung |
 | L8 | Uhr unplausibel | beide | Uhr-Rückfrage: Datum der Geräteuhr mit „Ja, stimmt“ und „Nein“; die Antwort geht an Spielstand | Meldung |
 | L9 | Ungültige Geräteuhr | beide | Uhr-Rückfrage nur mit dem Hinweis, ohne „Ja“ (Simulationskern, UI Requirements) | Meldung |
-| L10 | Speichern nicht möglich (IndexedDB fehlt) | beide | Dialog „Speichern nicht möglich“, danach das Gründungsblatt wie bei „leer“; die gegründete Welt lebt nur im Arbeitsspeicher (Edge Cases) | Gründung, danach Ohne Speicher |
+| L10 | Speichern nicht möglich (IndexedDB fehlt) | beide | Sheet „Speichern nicht möglich“ (UX-Spec `spielstand.md`, SP4, Entscheidung des Nutzers 2026-12-08), danach das Gründungsblatt wie bei „leer“; die gegründete Welt lebt nur im Arbeitsspeicher (Edge Cases) | Gründung, danach Ohne Speicher |
 
-   Derselbe Dialog nach einem Schreibfehler der neuen Welt ist kein Ladeergebnis; ihn regelt Regel 4.
+   Dasselbe Sheet nach einem Schreibfehler der neuen Welt ist kein Ladeergebnis; ihn regelt Regel 4.
 
 3. **Installationsanleitung** (nur Tab, nur bei „leer“). Ein Sheet „Linienwerk installieren“ mit dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“ und drei Schritten für iOS Safari: Teilen-Symbol tippen, „Zum Home-Bildschirm“ wählen, Linienwerk vom Home-Bildschirm öffnen. Auf anderen Systemen steht ein allgemeiner Text (Browser-Menü, „Zum Startbildschirm hinzufügen“); geprüft ist nur iOS (Open Questions). Das Sheet hat genau einen Knopf, „Im Browser probieren“ als Umriss-Knopf; er öffnet das Gründungsblatt im Tab. Einen Install-Knopf gibt es nicht, weil iOS keine Install-Aufforderung anbietet (Konzept: NOT SOURCEABLE). Dieselbe Anleitung erreicht der Spieler im Tab später über den Eintrag „In die App umziehen“ im Menü Spielstand; dort steht vor den drei Schritten der Export (Nachzug Spielstand).
 4. **Nach der Gründung.** Bestätigt Spielstand beide Plätze der neuen Welt und geht der Kern nach Live (Spielstand, Edge Case „neue Welt angelegt“), übernimmt Einstieg nach dem Abgleiten des Blatts (Identität, Game Feel). Ist `teil1_fertig` false, beginnt Teil 1; sonst Ruhe bei 17. Scheitert das Schreiben, bleibt Einstieg beim Ladebildschirm mit dem Dialog „Speichern nicht möglich“ und danach dem Hinweisband; kein Bedienelement öffnet das Blatt bis zum Neuladen (Identität, Zustand Schreiben gescheitert).
@@ -99,7 +99,7 @@ Mockups: `.playwright-mcp/ei-kontext.png`, `.playwright-mcp/ei-overview.png`, `.
 
 | Zustand | Was zu sehen ist | Übergang |
 | ---- | ---- | ---- |
-| Laden | Ladebildschirm (Regel 1) | → Verteilung nach dem Ergebnis von Spielstand (Regel 2): L1 → Bereit; L2 → Gründung; L3 → Anleitung; L4 bis L9 → Meldung; L10 → Gründung nach dem Dialog „Speichern nicht möglich“ |
+| Laden | Ladebildschirm (Regel 1) | → Verteilung nach dem Ergebnis von Spielstand (Regel 2): L1 → Bereit; L2 → Gründung; L3 → Anleitung; L4 bis L9 → Meldung; L10 → Gründung nach dem Sheet „Speichern nicht möglich“ |
 | Anleitung | Installationsanleitung, nur Tab und leer | → Gründung mit „Im Browser probieren“ |
 | Gründung | Gründungsblatt von 18 | → Wartet auf Live nach „Reederei gründen“ und Bestätigung; → vorheriger Zustand bei Abbrechen (nur wenn es eine Welt oder eine Meldung gab) |
 | Meldung | Meldebildschirm oder Uhr-Rückfrage (Regel 2) | → Laden nach Neuladen oder Antwort; → Gründung über „Neue Welt“ |
@@ -133,9 +133,9 @@ Mockups: `.playwright-mcp/ei-edge-import.png`, `.playwright-mcp/ei-edge-text.png
 
 **Start und Umzug**
 
-- **If die App zum ersten Mal startet und der Spieler seinen Stand aus dem Tab mitbringen will** (Speicher leer, Tab und App getrennt): Das Gründungsblatt trägt bei leerem Speicher, in App und Tab, unter „Reederei gründen“ den Link „Spielstand importieren“. Er öffnet den Import-Dialog von Spielstand (Regel 16); gelingt der Import, lädt das Spiel neu, und die Verteilung zeigt die Karte (Entscheidung des Nutzers, 2026-11-19; Nachzug Reederei-Identität Regel 2). Bricht der Spieler den Import ab, steht wieder das Blatt.
+- **If die App zum ersten Mal startet und der Spieler seinen Stand aus dem Tab mitbringen will** (Speicher leer, Tab und App getrennt): Das Gründungsblatt trägt bei leerem Speicher, in App und Tab, unter „Reederei gründen“ den Link „Spielstand importieren“. Er öffnet den Import-Sheet von Spielstand (Regel 16); gelingt der Import, lädt das Spiel neu, und die Verteilung zeigt die Karte (Entscheidung des Nutzers, 2026-11-19; Nachzug Reederei-Identität Regel 2). Bricht der Spieler den Import ab, steht wieder das Blatt.
 - **If Safari den Speicher des Tabs gelöscht hat**: Spielstand meldet „leer“ (Spielstand, Edge Cases), und Einstieg zeigt wieder die Installationsanleitung. Einen Hinweis auf den Verlust gibt es nicht, weil sich die Löschung nicht von einem ersten Start unterscheiden lässt.
-- **If IndexedDB fehlt** (privates Fenster, blockierter Speicher): Spielstand meldet „Speichern nicht möglich“ (Regel 2, L10). Einstieg zeigt den Dialog und danach das Gründungsblatt wie bei „leer“ (Entscheidung des Nutzers, 2026-12-06). Nach „Reederei gründen“ lebt die Welt nur im Arbeitsspeicher: Spielstand schreibt keine Plätze, der Kern läuft weiter und lehnt jedes Spielerkommando mit `nicht_gesichert` ab, und das Hinweisband bleibt bis zum Neuladen stehen (Zustand „Ohne Speicher“ mit Karte; Spielstand AC-34). Regel 4 („Scheitert das Schreiben“) gilt hier nicht, weil kein Schreiben versucht wird.
+- **If IndexedDB fehlt** (privates Fenster, blockierter Speicher): Spielstand meldet „Speichern nicht möglich“ (Regel 2, L10). Einstieg zeigt das Sheet (UX-Spec `spielstand.md`, SP4, Entscheidung des Nutzers 2026-12-08) und danach das Gründungsblatt wie bei „leer“ (Entscheidung des Nutzers, 2026-12-06). Nach „Reederei gründen“ lebt die Welt nur im Arbeitsspeicher: Spielstand schreibt keine Plätze, der Kern läuft weiter und lehnt jedes Spielerkommando mit `nicht_gesichert` ab, und das Hinweisband bleibt bis zum Neuladen stehen (Zustand „Ohne Speicher“ mit Karte; Spielstand AC-34). Regel 4 („Scheitert das Schreiben“) gilt hier nicht, weil kein Schreiben versucht wird.
 - **If ein gültiger Stand mit `teil1_fertig` false lädt** (Teil 1 abgebrochen, bevor ein Platz geschrieben war, oder Stand ohne Abschnitt `einstieg`): Teil 1 beginnt beim ersten Eintritt in Ruhe, nach Lauf, Folge und dem Schließen eines Nachweises (Regel 9, „Schließen abwarten“). Ohne diese Regel bliebe Teil 2 für immer gesperrt (Regel 2).
 
 **Unterbrechungen**
@@ -174,7 +174,7 @@ Mockup: `.playwright-mcp/ei-deps.png`.
 
 | System | Art | Schnittstelle | Status |
 | ---- | ---- | ---- | ---- |
-| Spielstand (8) | hart | Ladeergebnis „leer“, „gültig“, „gescheitert“ mit Grund; Tab oder App; Meldungen und Aktionen; Import-Dialog; Abschnitt `einstieg` im Platz | Approved; nennt Einstieg (hart für ihn, Approved; N1) |
+| Spielstand (8) | hart | Ladeergebnis „leer“, „gültig“, „gescheitert“ mit Grund; Tab oder App; Meldungen und Aktionen; Import-Sheet; Abschnitt `einstieg` im Platz | Approved; nennt Einstieg (hart für ihn, Approved; N1) |
 | Karte und Netzdarstellung (15) | hart | Zustand „Einstieg“ mit Element oder ohne, Ende des Rufs, Element-Rechteck | Approved; nennt Einstieg; OQ-3 für 19 beantwortet (N4); Rechtecke und Freistellung für Rumpf und Frachtpunkte (N9) |
 | Entscheidungs-Oberfläche (17) | hart | Ruhe als Zustand, „Hervorheben“, Brennpunkt-Sheet öffnen (ersetzt den Stapel), Kontor-Eintrag „Einstieg wiederholen“, Querformat-Hinweis | Approved (8a00447); nennt Einstieg; OQ-8 beantwortet (N3) |
 | Reederei-Identität (18) | hart | Gründungsblatt in den drei Fällen aus Regel 2, Link „Spielstand importieren“, Lesesicht `identitaet_lesen()` | Approved; nennt Einstieg |
@@ -255,9 +255,9 @@ Gefühl: ein Lotse, der zeigt und wartet. Nichts drängt, nichts läuft von alle
 | Uhr-Rückfrage | Kern meldet Uhr unplausibel | Datum der Geräteuhr, Frage | „Ja, stimmt“, „Nein“; bei ungültiger Uhr keine |
 | Textkarte | Schritte von Teil 1 und Teil 2 | Titel, ein bis zwei Sätze | „Überspringen“, „Weiter ›“ beziehungsweise Schlusswort |
 
-**Fremde Elemente, die Einstieg nutzt:** Gründungsblatt mit Link „Spielstand importieren“ (18), Import-Dialog (Spielstand), Hervorhebung und Kontor-Eintrag „Einstieg wiederholen“ (17), Ring und Abdeckung (Karte).
+**Fremde Elemente, die Einstieg nutzt:** Gründungsblatt mit Link „Spielstand importieren“ (18), Import-Sheet (Spielstand), Hervorhebung und Kontor-Eintrag „Einstieg wiederholen“ (17), Ring und Abdeckung (Karte).
 
-**Barrierefreiheit.** Text skaliert mit der Systemschrift bis 200 %; die Textkarte wächst nach oben, nie über `daumen_oben` hinaus für Knöpfe, längere Texte scrollen in der Karte. Der Ring trägt die Bedeutung nicht allein: Der Text nennt das Element. Einen Screenreader sieht das MVP nicht vor (Entscheidungs-Oberfläche, Barrierefreiheit und OQ-3; Karte ohne Textalternative im MVP). Kommt er später, liest er Titel und Text der Textkarte und dann „Weiter“.
+**Barrierefreiheit.** Im MVP gelten feste Mindestgrößen der Schriftrollen (Entscheidungs-Oberfläche, UI Requirements, Text). Die Textkarte ist so gebaut, dass ihr Text bis 130 % ohne Bruch mitwachsen kann; sie wächst dann nach oben, nie über `daumen_oben` hinaus für Knöpfe, längere Texte scrollen in der Karte. Ob und wie die Textgröße des Systems gelesen wird, klärt ein ADR (Entscheidungs-Oberfläche OQ-6; UX-Spec `hauptbildschirm.md`, W2, Entscheidung des Nutzers 2026-12-06, angeglichen am 2026-12-08). Der Ring trägt die Bedeutung nicht allein: Der Text nennt das Element. Einen Screenreader sieht das MVP nicht vor (Entscheidungs-Oberfläche, Barrierefreiheit und OQ-3; Karte ohne Textalternative im MVP). Kommt er später, liest er Titel und Text der Textkarte und dann „Weiter“.
 
 **UX-Specs:** `design/ux/einstieg.md` (Ladebildschirm, Anleitung, Meldung, Rückfrage, Textkarte, Schritte).
 
@@ -315,7 +315,7 @@ Mockup: `.playwright-mcp/ei-ac.png`.
 
 **Edge Cases**
 
-- **AC-14** (Integration, Edge Case Umzug) **GIVEN** die App mit leerem Speicher, **WHEN** das Spiel startet, **THEN** trägt das Gründungsblatt „Spielstand importieren“. Ein gültiger Block führt nach dem Neuladen zur Karte; Abbrechen im Import-Dialog führt zurück zum Blatt.
+- **AC-14** (Integration, Edge Case Umzug) **GIVEN** die App mit leerem Speicher, **WHEN** das Spiel startet, **THEN** trägt das Gründungsblatt „Spielstand importieren“. Ein gültiger Block führt nach dem Neuladen zur Karte; Abbrechen im Import-Sheet führt zurück zum Blatt.
 - **AC-15** (Logic, Edge Case `teil1_fertig` false) **GIVEN** ein gültiger Stand ohne Abschnitt `einstieg` und eine Abwesenheit über `lauf_min_s`, **WHEN** das Spiel startet, **THEN** läuft zuerst der Lauf von 16 und die Folge von 17, danach beginnt Teil 1 bei Schritt 1.
 - **AC-16** (Logic, Edge Case Unterbrechung) **GIVEN** Teil 1 bei Schritt 3, **WHEN** der Tab versteckt wird und 16 bei der Rückkehr einen Lauf beginnt, **THEN** endet der Schritt, beide Werte bleiben false, und beim nächsten Eintritt in Ruhe beginnt Teil 1 bei Schritt 1. Beginnt kein Lauf, steht Schritt 3 weiter.
 - **AC-17** (Logic, Edge Cases Elemente; Regeln 5 und 10) **GIVEN** `FAKE_KARTE` liefert für die Linie kein Rechteck, **WHEN** Schritt 1 mit „Weiter ›“ endet, **THEN** folgt Schritt 3. **GIVEN** am Heimathafen warten 0 TEU und in einem zweiten Lauf 100 TEU (`punkte` = 0, unter `teu_je_punkt` 120), **WHEN** Schritt 4 erscheint, **THEN** zeigt er in beiden Läufen den Ersatztext um denselben Frachtpunkt-Platz. **GIVEN** T2-1 und `FAKE_KARTE` liefert für die Marke kein Rechteck, **WHEN** T2-1 erscheint und „Weiter ›“ getippt wird, **THEN** steht die Textkarte ohne Ring, und danach öffnet das Sheet mit T2-2. **GIVEN** der Ausschnitt steht in der Nahsicht, **WHEN** Teil 2 beginnt, **THEN** hat `FAKE_KARTE` vor dem Ruf „Einstieg“ den Ruf „Welt“ erhalten.

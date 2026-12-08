@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-06 (Regel 3 und Interactions: `abonnieren(zeitraffer_us)`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10, I1, I8, W2, I11); zuvor 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
+> **Last Updated**: 2026-12-08 (Regel 20, Visual/Audio, UI, AC-27: „Nicht gesichert“ nur als Hinweisband, keine Pille; UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers); zuvor 2026-12-06 (Regel 3 und Interactions: `abonnieren(zeitraffer_us)`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A4, A10, I1, I8, W2, I11); zuvor 2026-11-21 (Nachzüge Cross-GDD-Review, zuletzt S1-b; Nachzüge in Simulationskern, Nachweis, Wirtschaft, Ereignisse, Brennpunkte eingetragen)
 > **Last Verified**: 2026-11-18
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen — Lean-Modus
 > **Implements Pillar**: Säule 1 (Das Netz lebt); Säule 3 (Jeder Eingriff zeigt sich); Säule 4 (Kurzer Besuch, volle Wirkung)
@@ -69,7 +69,7 @@ Ohne das System fände der Spieler ein verändertes Netz ohne Geschichte vor. S�
     - `kasse_neu_ab`: Bei „Öffnen“ gilt `kasse_neu_ab` := `kasse_gesehen`, zusammen mit `neu_ab_s`.
     Kopf „Seit …“, Block VERLAUF, Block NACHWEIS und der Filter „Neu“ lesen nur `neu_ab_s`. Ein abgebrochener Besuch (Tab im Lauf über `besuch_pause_s` versteckt) erreicht die Rückkehr-Ansicht nie und rückt `gesehen_bis_s` deshalb nicht vor. Fehlt der Abschnitt `logbuch`, gelten beide Spielzeiten als `t0`, und beide Kassenstände fehlen. `zuletzt_aktiv` des Spielstands bestimmt nur den Besuchsbeginn (Regel 1), nicht diese Grenze. Das System bietet `neu_ab_s` und `kasse_neu_ab` als Lesung an. Die Entscheidungs-Oberfläche liest beide für ihre Folge (deren Regel 18) und für den Abrechnungsbogen: Saldo seit letztem Besuch = `kasse` − `kasse_neu_ab` (Wirtschaft und Abrechnung, UI Requirements). Fehlt `kasse_neu_ab`, entfällt die Angabe (Entscheidung des Nutzers, 2026-11-21, Cross-Review S1-b).
 19. **Nur lesen.** Kein Eintrag ist ein Befehl. Ergebniskarten reagieren wie in Nachweis (Tipp zeigt die Bahn, Tipp auf die Kerbe öffnet die Karten der Linie). Abrechnungs-, Ereignis- und KI-Zeilen sind im MVP nicht antippbar.
-20. Meldet der Spielstand „nicht gesichert“, stehen im Kopf von Halbblatt und Logbuch „Nicht gesichert“ und der Grund.
+20. Meldet der Spielstand „nicht gesichert“, zeigt das nur das Hinweisband „Nicht gesichert“ von 17 (Entscheidungs-Oberfläche Regel 21); es bleibt über Halbblatt und Logbuch sichtbar. Halbblatt und Logbuch tragen dafür keine eigene Pille (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
 
 ### States and Transitions
 
@@ -248,7 +248,7 @@ The `zeile_halten` rule is defined as:
 - **If sich das Bildmaß im Lauf ändert** (Drehung, Browserleiste, Safe Area): `y(t)` und die Stauchung werden ohne Übergang neu gerechnet; der Lauf läuft weiter.
 - **If mehr als zwei Ereignisse gleichzeitig aktiv sind**: Der Streifen zeigt die Klammern der zwei frühesten Beginne; die übrigen stehen nur in der Liste (Ereignisse (klein), Visual/Audio).
 - **If ein Stichtag auf derselben Höhe wie eine Ankunft liegt**: Beide werden gezeichnet; die Marke steht am linken Rand, der Punkt in der Mitte des Streifens.
-- **If der Spielstand im Lauf „nicht gesichert“ meldet**: Im Streifen steht nichts; der Status erscheint im Kopf der Rückkehr-Ansicht (Regel 20).
+- **If der Spielstand im Lauf „nicht gesichert“ meldet**: Im Streifen steht nichts; der Status steht im Hinweisband (Regel 20).
 
 **Rückkehr und Logbuch**
 
@@ -316,7 +316,7 @@ The `zeile_halten` rule is defined as:
 | KI | fremder Rumpf 14 dp im Fremd-Ton (KI-Reederei) |
 | „Ältere Einträge nicht gehalten“ | drei Lochungspunkte |
 
-**Farbe.** Hausfarbe kommt nie vor. Zinnober und Messing kommen nicht vor; die Ergebniskarte zeigt keine Messing-Strichelung (Nachweis). „Nicht gesichert“ steht als Umriss-Pille ohne Zinnober (Art Bible, Speicher-Warnung).
+**Farbe.** Hausfarbe kommt nie vor. Zinnober und Messing kommen nicht vor; die Ergebniskarte zeigt keine Messing-Strichelung (Nachweis). „Nicht gesichert“ steht nur im Hinweisband von 17, nicht als Pille in diesem System (Regel 20).
 
 **Farbfehlsicht und Graustufen.** Der Streifen ist einfarbig Petrol auf Knochenweiß; die Eintragsarten unterscheiden sich durch die Form der Glyphe, nicht durch Farbe.
 
@@ -352,7 +352,7 @@ The `zeile_halten` rule is defined as:
 | ---- | ---- | ---- |
 | Lauf | Streifen mit Gesamtzeit und Läufer-Uhr; Karte im Lauf | kein weiterer Text; Pille „Netz holt auf …“ nur beim Warten |
 | Aufholen | gedämpfter Stand, Pille „Netz holt auf · Do 22:00 von Sa 09:00“ | zwei Weltzeiten statt Prozent |
-| Rückkehr-Halbblatt | Kopf „Seit Mo 19:40“, Unterzeile „14 h · 2 Fenster“, gegebenenfalls Pille „Nicht gesichert“ mit Grund; Blöcke NACHWEIS und VERLAUF; Knopf | Knopf als Primärpille unten, immer sichtbar |
+| Rückkehr-Halbblatt | Kopf „Seit Mo 19:40“, Unterzeile „14 h · 2 Fenster“; Blöcke NACHWEIS und VERLAUF; Knopf | Knopf als Primärpille unten, immer sichtbar |
 | Logbuch | Kopf „Logbuch“, Unterzeile „letzte 7 Tage“; Schalter „Neu“ und „Alle“; Tagesköpfe „HEUTE“, „GESTERN“, sonst „DI 17.11.“ | „Alle“ öffnet am Ende; Schließen über Griff oder Wischen nach unten |
 
 **Wortlaute** (Sprachschlüssel `zr.*`, vorläufig bis zur UX-Spezifikation):
@@ -363,7 +363,7 @@ The `zeile_halten` rule is defined as:
 - Ereignis: die drei Sätze aus Ereignisse (klein), UI Requirements.
 - KI: „{Name} eröffnet {Hafen} – {Hafen}.“ und „{Name} erschließt {Region}.“ (KI-Reederei).
 - Nachweis: Kopf, Sätze und „Nachweis wird gerechnet“ aus Nachweis.
-- Ruhezeile „Ruhige Fahrt. Nichts Besonderes seit {Zeit}.“; „Ältere Einträge nicht gehalten“; Knopf „Weiter“; Status „Nicht gesichert“.
+- Ruhezeile „Ruhige Fahrt. Nichts Besonderes seit {Zeit}.“; „Ältere Einträge nicht gehalten“; Knopf „Weiter“.
 
 **Quelle der Ereigniszeilen.** Die Zeilen kommen aus den Zusammenfassungen (Regel 18). Ausnahme nach Ereignisse (klein), Edge Cases: Endet ein abgelehntes Ereignis ohne `ereignis_ende` im Ereignisstrom, schreibt das System die Zeile „Beendet“ beim Öffnen aus der Lesesicht. Das präzisiert den Satz in Ereignisse (klein), das Rückkehr-Logbuch lese die Lesesicht (Cross-References).
 
@@ -439,7 +439,7 @@ The `zeile_halten` rule is defined as:
 - **AC-24** (UI, Regel 17, Cross-System) **GIVEN** in einer Periode der Lauf aus KI-Reederei AC-48, ein Ereignis mit Ankündigung, Beginn und Ende, ein Stichtag und eine eigene Maßnahme mit Nachweis, **WHEN** das Logbuch geöffnet wird, **THEN** zeigt es genau 1 Abrechnungszeile, 3 Ereigniszeilen, die 2 KI-Zeilen „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“, 1 Ergebniskarte, keine Zeile für den Kredit und keine eigene Zeile für die Maßnahme.
 - **AC-25** (Logic, Regel 18, Edge Cases) **GIVEN** ein Ereignis, das länger als `nachlauf_s` vorbei ist, **THEN** bleibt seine Zeile im Logbuch. **GIVEN** ein Spielstand ohne Schlüssel `logbuch`, **THEN** ist das Logbuch leer, und die Nachweis-Fenster stehen trotzdem.
 - **AC-26** (UI, Regel 19) **WHEN** auf eine Abrechnungszeile getippt wird, **THEN** geschieht nichts; **WHEN** auf eine Ergebniskarte mit Kerbe getippt wird, **THEN** zeigt die Karte die Bahn (Nachweis, Game Feel).
-- **AC-27** (UI, Regel 20) **GIVEN** der Spielstand meldet „nicht gesichert“, **THEN** steht die Umriss-Pille im Kopf von Halbblatt und Logbuch, ohne Zinnober.
+- **AC-27** (UI, Regel 20) **GIVEN** der Spielstand meldet „nicht gesichert“, **THEN** steht über Halbblatt und Logbuch das Hinweisband „Nicht gesichert“ von 17, und im Kopf von Halbblatt und Logbuch steht keine Pille und kein Zinnober (UX-Spec `spielstand.md`, SP-OQ-5, Entscheidung des Nutzers 2026-12-08).
 
 **Edge Cases**
 

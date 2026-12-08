@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (AC-27 und UI Requirements: `preis_abweichend`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
+> **Last Updated**: 2026-12-08 (Nachzüge aus der UX-Spec `investieren.md`: IV3 bis IV6, IV9, IV11, IV12, IV-OQ-2; Entscheidungen des Nutzers 2026-12-08); zuvor 2026-12-06 (AC-27 und UI Requirements: `preis_abweichend`, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, D4); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-16 (Nachzüge KI-Reederei und Review))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 5 (Meine Reederei); berührt Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -331,7 +331,7 @@ Die Bildsprache folgt Art Bible Abschnitt 2 „Abrechnung und Investition“. Di
 | Preise | dunkler Text auf dem Knochenweiß-Bogen; Messing nur für Prognosewerte, nie für Preise | Art Bible 2, Prognose |
 | Gekaufte Linie | erscheint sofort in Hausfarbe auf der Karte, wie jede Linie | Liniennetz |
 | Zusätzlicher Kai | sichtbar am Hafen auf der Karte; die Form legt die Karte fest | Engpass |
-| Neues Schiff | liegt auf Reede am Heimathafen, als Rumpf in Knochenweiß | Schiffe und Reisen, Art Bible |
+| Neues Schiff | liegt unzugeteilt auf Reede am gewählten Hafen, als Umriss wie jedes unzugeteilte Schiff (Schiffe und Reisen, Zustände auf der Karte) | Schiffe und Reisen, Art Bible; UX-Spec `investieren.md`, IV6, IV11, Entscheidung des Nutzers 2026-12-08 |
 | Region | nicht erschlossene Häfen hohl; die gewählte Region als gestrichelter Umriss in Knochenweiß | Liniennetz |
 | Netzstil | als Wort („zu klein“, „Direkt“, „gemischt“, „Hub“), keine Grafik im MVP | Formulas |
 
@@ -344,7 +344,7 @@ Die Bildsprache folgt Art Bible Abschnitt 2 „Abrechnung und Investition“. Di
 Ein Kauf fühlt sich an wie eine Unterschrift, nicht wie ein Gewinn.
 
 - **Ein Tipp, eine Wirkung.** Nach „Kaufen“ ist die Wirkung in derselben Sekunde der Simulation auf der Karte. Es gibt keine Ladeanimation und kein Warten auf den Stichtag.
-- **Kein Jubel.** Kein Konfetti, kein Zählerlauf, keine Erfolgsmeldung. Die Kasse springt auf den neuen Wert.
+- **Kein Jubel.** Kein Konfetti, kein Zählerlauf, keine Erfolgsmeldung als eigene Meldung oder Toast. Die Kasse springt auf den neuen Wert. Nach einem angenommenen Kauf von Kai, Linie oder Region steht im Kopf des Investieren-Blatts die Lesezeile „Gekauft: …“ bis zur nächsten Wahl, im Eintrag die Kerbe (UX-Spec `investieren.md`, IZ1, IV-OQ-2, Entscheidung des Nutzers 2026-12-08). Die Sprachschlüssel von „Gekauft: …“ und „Noch keine Linie. …“ besitzt dieses System; den endgültigen Wortlaut liefert `writer`.
 - **Ehrliche Kosten.** Vor dem Kauf zeigt die Bestätigung Preis, „Kasse danach“ und ob der Kauf einen eigenen Nachweis bekommt. Nach dem Kauf steht nichts Neues zwischen Spieler und Karte.
 - **Endgültig, aber klein.** Kais und Regionen sind nicht rückbaubar; die Bestätigung sagt das in einem Satz. Linien lassen sich kostenlos auflösen, das Geld kommt nicht zurück.
 - **Schiff ohne Linie kostet.** Nach einem Schiffskauf bietet die Oberfläche das Zuteilen an. „Später“ ist erlaubt; das Schiff liegt dann auf Reede und kostet Betrieb.
@@ -360,7 +360,7 @@ UI-2 und UI-3 sind keine eigenen Ansichten. UI-2 ist der Bestätigungsstreifen i
 | UI-1 | Investieren-Blatt | Kasse; Gruppen Schiffe, Linien, Kais, Regionen mit Preis aus der Lesesicht (Regel 19); nicht gedeckte Einträge gedimmt mit „fehlen N“ in der Unterzeile (IV5); Netzstil als Wort in der Kopfzeile | Kontor, Abrechnungsbogen, Hafen-Panel, Verweise der Brennpunkte (UX-Spec `investieren.md`, IV9, Entscheidung des Nutzers 2026-12-08) |
 | UI-2 | Bestätigung (Bestätigungsstreifen im Sheet, Entscheidungs-Oberfläche Regel 7) | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“ (Grenze `investitionen_nachweis_max`); Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
 | UI-3 | Linie anlegen (Zustand des Investieren-Blatts) | Häfen auf der Karte antippen (2 bis 4, nur erschlossene; Ruf Hafenwahl der Karte, Entscheidungs-Oberfläche Regel 19); danach der Takt als eigener Schritt; danach UI-2 (UX-Spec `investieren.md`, T A) | Eintrag „Neue Linie“ |
-| UI-4 | Nach dem Schiffskauf | Ort des Schiffs; Angebot zum Zuteilen als Maßnahme (`schiffszahl_setzen`, mit Prognose); „Später“ | Kauf eines Schiffs |
+| UI-4 | Nach dem Schiffskauf | Ort des Schiffs; Angebot zum Zuteilen als Maßnahme (`schiffszahl_setzen`, mit Prognose); „Später“. Hat der Spieler keine eigene Linie, steht im Kopf „Noch keine Linie. …“ mit dem Eintrag „Neue Linie ›“ (IZ3) | Kauf eines Schiffs |
 | UI-5 | Region erschließen | Region in der Liste des Investieren-Blatts wählen, die Karte zeigt deren Häfen nur an (Entscheidung des Nutzers, Entscheidungs-Oberfläche K2a); Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“ |
 
 - Ein abgelehnter Kauf zeigt den Grund als Satz am Eintrag, nicht als Dialog. Lehnt der Kern einen Kauf mit `kasse_reicht_nicht` ab, obwohl der Eintrag gedeckt war, lautet der Satz „Die Kasse reicht dafür nicht.“ (UX-Spec `investieren.md`, IV5, Entscheidung des Nutzers 2026-12-08).

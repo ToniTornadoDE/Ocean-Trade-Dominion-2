@@ -437,7 +437,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 | Regel 9, Formulas | Schiffe und Reisen | Lesesicht Flotte je Klasse und Besitzer | vorhanden |
 | Regel 7 | Schiffe und Reisen | Regel 2: Kosten und Erlaubnis eines Kaufs entscheidet das auslösende System | vorhanden |
 | Dependencies, Edge Cases | Engpass und Grundsätze | Grundsatz „wertvoll“ ordnet nach `erloes_je_teu` (Formel `wert_ersatz`); ein Engpass kostet nur entgangene Erlöse | umgesetzt, beides vom Nutzer entschieden |
-| Visual/Audio, UI | Art Bible | Abschnitt 2 „Abrechnung und Investition“, Primärpalette (Zinnober nur Engpass), Speicher-Warnung als Muster | vorhanden |
+| Visual/Audio, UI | Art Bible | Abschnitt 2 „Abrechnung und Investition“, Primärpalette (Zinnober nur Engpass), Speicher-Warnung als Muster; das Dispo-Band weicht davon bewusst ab: Umriss-Band mit Icon statt Fläche in Petrol-Hoch (Visual/Audio; UX-Spec `kontor.md`, KO6, Entscheidung des Nutzers 2026-12-08) | vorhanden |
 | Overview, Edge Cases | Spielkonzept | Säulen 3, 4 und 5; „etwa zweimal täglich“ abrechnen | vorhanden |
 
 ## Acceptance Criteria
