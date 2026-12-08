@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch, Kern der Kernschleife: nach dem Zeitraffer abwägen und eingreifen (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -336,7 +336,7 @@ Mockup: `design/ux/mockups/brennpunkt-block4.png`. Unterstützt ist nur Touch, w
 
 ## Accessibility
 
-Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe festgelegt ist (HB-OQ-2).
+Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1; HB-OQ-2 erledigt).
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -346,7 +346,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 | Inaktive Elemente | Name eines gesperrten Felds und gesperrter Primärknopf mit 40 % Deckkraft 2,53:1; inaktive Bedienelemente sind von WCAG 1.4.3 ausgenommen. Der Grund steht voll lesbar daneben (K6) | – |
 | Zustand nie nur über Farbe | gewählt = Umriss 3 dp; gesperrt = 40 % und Grund als Wort; gesetzt = Kerbe und Wort; Plus gleichmäßig, Minus lang-kurz; jeder Zustand hat ein Wort (9, Zugänglichkeit) | Graustufen-Probe im Mockup |
 | Prognose ohne Farbe | Das Wort trägt die Bedeutung; das Muster ist Dekoration (10, UI Requirements) | – |
-| Reduzierte Bewegung | alle Übergänge springen in den Endzustand; die Prognose animiert nie | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen in den Endzustand; die Prognose animiert nie | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | ein Brennpunkt läuft nie ab; keine Zeitgrenze für eine Wahl (9 Game Feel) | – |
 | Screenreader | im MVP nicht vorgesehen; ausgelesen würde die Zeile als Wörter (10) | HB-OQ-9 |
 

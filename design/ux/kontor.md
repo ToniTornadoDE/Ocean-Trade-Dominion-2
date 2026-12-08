@@ -178,7 +178,7 @@ Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen und Grunds
 | Bogen-Zeilen | Bogen | Kasse 17 fett, übrige 13; Beträge rechtsbündig, echtes Minus, keine Farbe für Gewinn oder Verlust | Wirtschaft und Abrechnung |
 | Verlauf | Bogen | Balken um eine Nulllinie, plus gefüllt Petrol, minus Umriss; bis `perioden_max` 14 | Wirtschaft und Abrechnung |
 | Bogen-Einträge | Bogen | Investieren, Kredit, Tilgen als Listeneinträge 48 dp | KO8, KO11 |
-| Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung“ mit Segment-Schalter System / An / Aus (Segmente 44 dp, gewählt gefüllt Knochenweiß), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“ (Wortlaut als Vorschlag, KO-OQ-4); keine Knopfzeile, kein Kommando | BF3 B, `interaction-patterns.md` E9 |
+| Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung“ mit Segment-Schalter System / An / Aus (Segmente 44 dp, gewählt gefüllt Knochenweiß), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“; keine Knopfzeile, kein Kommando | BF3 B, `interaction-patterns.md` E9 |
 | „Weiter“ | Bogen in der Folge | Petrol-Pille volle Breite, Primär | KO7, 17 Regel 18 |
 | Stufen-Chips | Kredit, Tilgen | vier Chips 52 dp: Betrag, darunter Prozent; gewählt Umriss 3 dp | 17 Regel 13, `panels.md` |
 | Primärknopf | Kredit, Tilgen, Grundsätze | Text des Systems („Kredit aufnehmen“, „Tilgen“, „Grundsatz setzen“); ohne Wahl gesperrt | 17 Regel 10, KO4 |
@@ -296,7 +296,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Annehmbarkeit | `KommandoPort.kommando_pruefen` | lesen (wirkungsfrei) | je Chip und Wahl |
 | Zustand des Kerns | `LesesichtPort.kern_status()` | lesen | |
 | Wahl, aktiver Reiter | 17 | eigener Zustand | nur im offenen Sheet |
-| Bewegung (System / An / Aus) | 17, Gerätespeicher | lesen und schreiben | Geräte-Einstellung, nicht im Spielstand und nicht im Export (BF3 B) |
+| Bewegung (System / An / Aus) | 17, Geräte-Speicher (17 Regel 24) | lesen und schreiben | Geräte-Einstellung, nicht im Spielstand, nicht im Export; bleibt bei „Neue Welt“ und Import (BF3 B) |
 | Kredit, Tilgung, Grundsatz | `KommandoPort.kommando_senden` | **schreiben** (ein Kommando) | `kredit_aufnehmen`, `kredit_tilgen`, `grundsatz_setzen` |
 
 ---
@@ -391,7 +391,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **KO-9 (Grundsätze)** Aus dem Kontor öffnet das Blatt auf Am Kai, aus „Kurz laden einstellen“ auf Bei Stau. Die Reiter liegen unter `daumen_oben` (510 auf `EO_REF`, 208 auf `EO_KLEIN`); ein Reiterwechsel ändert `daumen_oben` nicht und verwirft eine Wahl.
 - [ ] **KO-10 (Grundsatz setzen)** Wahl „Kurz laden“: Umriss 3 dp, Prognose-Zeile im Feld, Satz zur Folge im Kopf. Nach Annahme zeigt das Feld Kerbe und „Maßnahme gesetzt“, der Kopf „Gilt ab der nächsten Zuweisung.“.
 - [ ] **KO-11 (Farbe)** In Graustufen-Screenshots von Bogen und Grundsätze-Blatt sind Plus- und Minus-Perioden, gewählt, gilt jetzt, gesperrt und aktiver Reiter unterscheidbar.
-- [ ] **KO-13 (Darstellung)** „Darstellung“ öffnet als Ebene 2 mit dem Schalter Bewegung auf „System“; ein Tipp auf „An“ füllt das Segment und wirkt sofort, ohne Kommando. Danach springen alle Übergänge ins Schlussbild (Bildaufnahme alle 100 ms); die Wahl überlebt einen Neustart und fehlt im Export.
+- [ ] **KO-13 (Darstellung)** „Darstellung“ öffnet als Ebene 2 mit dem Schalter Bewegung auf „System“; ein Tipp auf „An“ füllt das Segment und wirkt sofort, ohne Kommando. Danach springen alle Übergänge ins Schlussbild (Bildaufnahme alle 100 ms); die Wahl überlebt einen Neustart, „Neue Welt“ und einen Import und fehlt im Export (17 Regel 24).
 - [ ] **KO-12 (Belege)** Screenshots `ko-kontor.png`, `ko-kontor-dispo.png`, `ko-bogen-folge.png`, `ko-bogen-stichtage.png`, `ko-kredit.png`, `ko-kredit-ohne-rahmen.png`, `ko-tilgen.png`, `ko-grundsaetze.png`, `ko-grundsatz-gesetzt.png`, `ko-darstellung.png`, `ko-klein.png` liegen in `production/qa/evidence/`.
 
 ---

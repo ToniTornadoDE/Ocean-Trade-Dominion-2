@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -332,7 +332,7 @@ Mockup: `design/ux/mockups/spielstand-block4.png`. Unterstützt ist nur Touch, w
 
 ## Accessibility
 
-Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe festgelegt ist (HB-OQ-2). Farben wie `brennpunkt.md`; neu ist nur das Textfeld (Knochenweiß auf Petrol-Hoch, 7,51:1).
+Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1; HB-OQ-2 erledigt). Farben wie `brennpunkt.md`; neu ist nur das Textfeld (Knochenweiß auf Petrol-Hoch, 7,51:1).
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -341,7 +341,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 | Inaktive Elemente | „Prüfen“ ohne Text, „Abbrechen“ während des Ersetzens 40 %, von WCAG 1.4.3 ausgenommen | – |
 | Zustand nie nur über Farbe | Band mit Icon und Wort; „älter“ als Wort; Kerbe und Wort nach Export; „Ersetzen“ und „Neue Welt“ als Umriss mit Icon, kein Zinnober | Graustufen, Mockup Block 4 |
 | Unumkehrbares | Export-Angebot vor jeder Bestätigung; der Satz nennt, dass nichts zurückzuholen ist | S Regel 1 |
-| Reduzierte Bewegung | alle Übergänge springen | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | keine Zeitgrenze; das Band wartet | – |
 | Screenreader | im MVP nicht vorgesehen (HB-OQ-9) | – |
 

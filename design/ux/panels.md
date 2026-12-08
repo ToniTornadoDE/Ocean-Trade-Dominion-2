@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-07
+> **Last Updated**: 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -159,7 +159,7 @@ Mockup: `design/ux/mockups/panels-block2.png`. Alle vier Oberflächen sind Sheet
 | Schiffs-Eintrag | Hafen, Linie | Name · Zustand, Ladung; öffnet Schiffs-Panel Ebene 2 | Schiffe und Reisen |
 | „Linie auflösen“ | Linie | letzter Listeneintrag, ohne Pfeil, Umriss-Icon; öffnet den Bestätigungsstreifen | A, 17 Regel 7 |
 | Feld Takt | Linie | vier Stufen-Chips (≈ 80 × 52): Abstand, Ringe, Schiffsbedarf; geltende Stufe 40 % mit „gilt“, nicht wählbar; gewählt Umriss 3 dp; darunter Prognose-Zeile | T, Liniennetz AC-69 |
-| Feld Schiffszahl | Linie | Zähler − Zahl +, „Auf Bedarf“; Anzeige „4 → 6 Schiffe“; Vorschau-Satz; Prognose-Zeile. Wahl = Ziel ≠ aktuell (Umriss 3 dp); Ziel zurück auf aktuell hebt die Wahl auf. − bei 0, + bei `flotte_max` gesperrt | P8 A, Schiffe und Reisen AC-58 |
+| Feld Schiffszahl | Linie | Zähler − Zahl +, „Auf Bedarf“; Anzeige „4 → 6 Schiffe“; Vorschau-Satz; Prognose-Zeile. Wahl = Ziel ≠ aktuell (Umriss 3 dp); Ziel zurück auf aktuell hebt die Wahl auf. − bei 0 gesperrt, + bei aktuell + freie Schiffe gesperrt mit dem Grund des Systems (`zu_wenig_schiffe`, Z2) | P8 A, Schiffe und Reisen AC-58 |
 | Primärknopf | Linie | „Takt setzen“ oder „Schiffszahl setzen“, je nach Wahl; ohne Wahl gesperrt; höchstens eine Wahl je Panel | 17 Regel 10 |
 | „Zur Linie ›“ | Schiff | Umriss-Knopf volle Breite in der Knopfzeile; fehlt bei Schiff ohne Linie | 17 Regel 8 |
 | Linienzeichen | Fremde Linie | Strich in Fremd 1 `#9C9888` vor der Hafenfolge | KI-Reederei |
@@ -325,7 +325,7 @@ Mockup: `design/ux/mockups/panels-block4.png`. Unterstützt ist nur Touch, wie `
 
 ## Accessibility
 
-Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe festgelegt ist (HB-OQ-2). Farben und Kontraste wie `brennpunkt.md` (Accessibility); hier nur, was die Panels hinzufügen.
+Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1; HB-OQ-2 erledigt). Farben und Kontraste wie `brennpunkt.md` (Accessibility); hier nur, was die Panels hinzufügen.
 
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
@@ -334,7 +334,7 @@ Grundlage wie `hauptbildschirm.md`: WCAG 2.1 AA, bis eine Zugänglichkeitsstufe 
 | Inaktive Elemente | Chip „gilt“, gesperrtes − und + mit 40 % (2,53:1), von WCAG 1.4.3 ausgenommen; der Grund steht voll lesbar daneben | – |
 | Zustand nie nur über Farbe | gewählt = Umriss 3 dp; gilt = 40 % und Wort; gesperrt = 40 % und Satz; gesetzt = Kerbe und Wort; fremde Linie = Satz, Fremd 1 nur Zeichen | Mockup Bilder 2 und 3 |
 | Destruktive Aktion | „Auflösen“ als Umriss-Knopf mit Icon und Wort, kein Zinnober (17 Visual/Audio); zwei Schritte mit Streifen | – |
-| Reduzierte Bewegung | alle Übergänge springen in den Endzustand | Systemeinstellung |
+| Reduzierte Bewegung | alle Übergänge springen in den Endzustand | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | keine Zeitgrenze für Wahl oder Streifen; Langdruck zählt nicht schneller | – |
 | Screenreader | im MVP nicht vorgesehen (HB-OQ-9); Ereignisse AC-35 verlangt einen Vorleser für den Ereignis-Winkel (P9, Open Questions) | – |
 
