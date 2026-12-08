@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W11, W12, A7, A8, A10, I1); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
+> **Last Updated**: 2026-12-08 (UX-Nachzüge aus `panels.md` P1 bis P4 und A, `investieren.md` IV1 und IV2, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W11, W12, A7, A8, A10, I1); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszellen und Einleitungen; zuvor Nachzug Nachweis: Edge Case Erschließung))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 2 (Tiefe in einfacher Hand), Säule 5 (Meine Reederei)
 
@@ -311,7 +311,7 @@ Prognose nutzt das System nur über den Kern (Fork); Nachweis liest außerdem de
 | Linie angelegt | Route zeichnet sich, dann Ringe und Marken | 400 ms, dann 150 ms |
 | Takt geändert | Marken gleiten, ein Ring wächst oder schwindet | 300 ms, 200 ms |
 | Linie aufgelöst | Route zieht sich zur Mitte zurück; Umriss-Button mit Bestätigung, kein Zinnober | 400 ms |
-| Kommando abgelehnt | Karte bleibt, Bedienelement versetzt ±3 dp, Grund in Knochenweiß | 200 ms |
+| Kommando abgelehnt | Karte und Bedienelement bleiben ohne Bewegung und ohne Tipp-Echo; der Grund steht als Satz in Knochenweiß (Entscheidungs-Oberfläche, Game Feel und Visual/Audio; UX-Spec `panels.md`, P2, und `investieren.md`, IV2, Entscheidung des Nutzers 2026-12-07) | kein Übergang |
 
 Reduzierte Bewegung zeigt nur das Schlussbild, bei Ablehnung nur den Text. Nie Pulsieren oder Glow.
 
@@ -329,9 +329,9 @@ Alle ms-Werte sind Startwerte, auf dem iPhone 18 Pro zu messen.
 | ---- | ---- | ---- |
 | Tipp auf Stufe oder Bestätigen | sichtbare Antwort in höchstens 100 ms | Antwort kommt vom Bedienelement, ohne auf den Kern zu warten |
 | Stufe wählen | wirkt nicht, kostet nichts | Erst „Takt setzen“ erzeugt `takt_setzen`. Jede Stufe nennt Abstand, Ringe und `schiffe_bedarf` |
-| Ablehnung durch die Prüfung | im selben Frame wie die Antwort | Die Prüfung liest nur Zustand und Weltdaten. Danach Versatz und Grund |
+| Ablehnung durch die Prüfung | im selben Frame wie die Antwort | Die Prüfung liest nur Zustand und Weltdaten. Danach steht der Grund als Satz, ohne Versatz und ohne Tipp-Echo (UX-Spec `panels.md`, P2, Entscheidung des Nutzers 2026-12-07) |
 | Annahme | Übergang startet mit der Journal-Bestätigung (Simulationskern Regel 11) | Vorher ändert sich die Karte nicht |
-| Tipp auf Bestätigen bis zur Antwort des Kerns | Element ist ab dem ersten Tipp gesperrt; dauert das Sichern länger als 150 ms, zeigt es zusätzlich „Wird gesichert“ | Verhindert `wartet_auf_sicherung` durch Doppeltipp |
+| Tipp auf Bestätigen bis zur Antwort des Kerns | Element ist ab dem ersten Tipp gesperrt; dauert das Sichern länger als `sichern_verzug_ms` (Startwert 100 ms, data file, Besitzer Entscheidungs-Oberfläche Regel 11), zeigt es zusätzlich „Wird gesichert“ (UX-Spec `panels.md`, P1, und `investieren.md`, IV1, Entscheidung des Nutzers 2026-12-07) | Verhindert `wartet_auf_sicherung` durch Doppeltipp |
 | Schreiben scheitert | Grund `nicht_gesichert`, Karte unverändert | Hängt das Sichern über `journal_frist_ms`, gilt die Meldung des Kerns |
 
 **Gewicht.** Vier Rasterstufen, kein Schieberegler. Nur Auflösen fragt nach. Einen Takt kann der Spieler jederzeit erneut ändern, es gibt kein Rückgängig. Ein Wechsel leert die Fenster; die Messung beginnt neu, die Stillstandsbedingung kann aber sofort greifen.
@@ -351,8 +351,8 @@ Das System besitzt keine eigenen Screens. Es liefert Inhalte an Karte und Netzda
 | Ablauf | Inhalt | Kommando |
 | ---- | ---- | ---- |
 | Linie anlegen | Häfen auf der Karte der Reihe nach antippen, 2 bis 4; erneutes Antippen entfernt den Hafen. Nicht erschlossene Häfen sind hohl und nicht wählbar. Danach Takt wählen (`schiffe_bedarf` aus `bedarf_vorschau`) und bestätigen | `linie_kaufen` (Investitionen und Netzstile) |
-| Takt ändern | Vier Stufen mit Abstand, Ringen und `schiffe_bedarf_je_stufe`, die aktuelle Stufe ist markiert. Sie lässt sich nicht erneut setzen | `takt_setzen` |
-| Linie auflösen | Bestätigung nennt die Zahl betroffener Schiffe und dass sie danach unzugeteilt sind; Umriss-Button | `linie_aufloesen` |
+| Takt ändern | Feld `takt_setzen` im Linien-Panel, keine eigene Ansicht (Entscheidungs-Oberfläche Regel 8). Vier Stufen-Chips mit Abstand, Ringen und `schiffe_bedarf_je_stufe`, die aktuelle Stufe ist markiert. Sie lässt sich nicht erneut setzen (UX-Spec `panels.md`, P3, Entscheidung des Nutzers 2026-12-07) | `takt_setzen` |
+| Linie auflösen | „Linie auflösen“ ist der letzte Eintrag im Listenbereich des Linien-Panels und öffnet den Bestätigungsstreifen. Der Streifen nennt die Zahl betroffener Schiffe und dass sie danach unzugeteilt sind; Umriss-Button (UX-Spec `panels.md`, A, Entscheidung des Nutzers 2026-12-07) | `linie_aufloesen` |
 
 Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende System, vorläufig Investitionen und Netzstile sowie Brennpunkte und Maßnahmen.
 
@@ -382,6 +382,8 @@ Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende Syste
 | `hafen_unbekannt`, `nicht_besitzer`, `takt_ungueltig` | Das geht gerade nicht. (Im Normalbetrieb unerreichbar) |
 | `nicht_live` | Das geht erst, wenn das Netz wieder aktuell ist. |
 | `wartet_auf_sicherung`, `nicht_gesichert` | Text und Besitz beim Kern |
+
+Solange der Kern nicht Live ist, sind die Primärknöpfe gesperrt und tragen „Netz holt auf“ (Entscheidungs-Oberfläche Regel 12). Der Text zu `nicht_live` erscheint nur als Ablehnungstext, falls ein Kommando trotzdem ankommt (UX-Spec `panels.md`, P4, Entscheidung des Nutzers 2026-12-07).
 
 `design/accessibility-requirements.md` fehlt noch. Die Vorgaben dieses Abschnitts ersetzen sie nicht.
 
@@ -537,14 +539,14 @@ Für `abfahrt_reservieren` gibt es kein belegtes Budget je Aufruf. Der Kern nenn
 
 - **AC-67** (Logic) **GIVEN** jeder Ablehnungsgrund aus AC-37 und AC-40 sowie `nicht_live`, **WHEN** die Sprachschlüssel aufgelöst werden, **THEN** lauten die Texte wie in UI Requirements.
 - **AC-68** (UI) **GIVEN** der Ablauf „Linie anlegen“, **WHEN** 2 bis 4 Häfen angetippt werden und ein angetippter Hafen erneut angetippt wird, **THEN** entfernt der zweite Tipp den Hafen; nicht erschlossene Häfen sind hohl und nicht wählbar.
-- **AC-69** (UI) **GIVEN** eine Linie auf Stufe 6 h, **WHEN** „Takt ändern“ offen ist, **THEN** zeigen vier Stufen Abstand, Ringe und `schiffe_bedarf_je_stufe`, die aktuelle Stufe ist markiert und nicht setzbar, alle Bedienelemente messen mindestens 44 dp.
+- **AC-69** (UI) **GIVEN** eine Linie auf Stufe 6 h, **WHEN** das Feld Takt im Linien-Panel gezeigt wird (keine eigene Ansicht; UX-Spec `panels.md`, P3), **THEN** zeigen vier Stufen-Chips Abstand, Ringe und `schiffe_bedarf_je_stufe`, die aktuelle Stufe ist markiert und nicht setzbar, alle Bedienelemente messen mindestens 44 dp.
 - **AC-70** (UI) **GIVEN** die Lesesicht auf Stufe 3 mit allen fünf Lagen, `ist_abstand_h` 12 bei `hinkt` und `KEINE` bei `wird_gemessen`, **WHEN** das Panel gezeigt wird, **THEN** steht „6 h, 4 Abfahrten je Tag“, die Lage als Wort im Titel, bei `KEINE` „wird gemessen“, bei `hinkt` „Soll 6 h, Ist 12 h“; kein Zinnober.
 - **AC-71** (UI) **GIVEN** `t_jetzt` 1794100000 und `letzte_abfahrt` 1794085600 bei 6 h beziehungsweise `letzte_abfahrt` −1, **WHEN** das Panel `frei_ab` zeigt, **THEN** steht „Freie Abfahrt in 2 h“ beziehungsweise „jetzt“.
-- **AC-72** (UI) **GIVEN** „Takt ändern“, **WHEN** nur eine Stufe gewählt, aber nicht „Takt setzen“ getippt wird, **THEN** bleiben Log und P unverändert.
-- **AC-73** (UI) **GIVEN** „Linie auflösen“, **WHEN** auf den Umriss-Button getippt wird, **THEN** nennt eine Bestätigung die Zahl betroffener Schiffe und dass sie danach unzugeteilt sind, ohne Bestätigung entsteht kein Kommando; `takt_setzen` fragt nicht nach.
+- **AC-72** (UI) **GIVEN** das Feld Takt im Linien-Panel (UX-Spec `panels.md`, P3), **WHEN** nur eine Stufe gewählt, aber nicht „Takt setzen“ getippt wird, **THEN** bleiben Log und P unverändert.
+- **AC-73** (UI) **GIVEN** das Linien-Panel, **WHEN** auf „Linie auflösen“, den letzten Eintrag im Listenbereich, getippt wird, **THEN** öffnet der Bestätigungsstreifen (UX-Spec `panels.md`, A); er nennt die Zahl betroffener Schiffe und dass sie danach unzugeteilt sind, ohne Bestätigung entsteht kein Kommando; `takt_setzen` fragt nicht nach.
 - **AC-74** (Visual/Feel) **GIVEN** ein Tipp auf Stufe oder Bestätigen, **WHEN** das Bild beobachtet wird, **THEN** ist die Antwort nach höchstens 100 ms sichtbar, ohne auf den Kern zu warten; bei Ablehnung erscheint der Grund im selben Frame wie die Antwort.
-- **AC-75** (Visual/Feel) **GIVEN** ein Fake-Speicher mit Fake-Uhr und 149 ms beziehungsweise 151 ms Verzögerung, **WHEN** ein Kommando gesichert und währenddessen erneut getippt wird, **THEN** ist das Element in beiden Fällen ab dem ersten Tipp gesperrt, „Wird gesichert“ erscheint nur im zweiten Fall, und es entsteht kein `wartet_auf_sicherung`; bei scheiterndem Schreiben steht `nicht_gesichert`, die Karte bleibt unverändert.
-- **AC-76** (Visual/Feel) **GIVEN** ein angenommenes Kommando, **WHEN** die Journal-Bestätigung eintrifft, **THEN** startet erst dann der Übergang; Dauer angelegt 400 und 150 ms, Takt geändert 300 und 200 ms, aufgelöst 400 ms, abgelehnt ±3 dp mit 200 ms; beim Taktwechsel ändert sich die Position eines fahrenden Rumpfs zwischen zwei Frames höchstens um Geschwindigkeit mal Frame-Zeit, wartende Rümpfe bleiben an ihrer Position.
+- **AC-75** (Visual/Feel) **GIVEN** ein Fake-Speicher mit Fake-Uhr, `sichern_verzug_ms` 100 und 99 ms beziehungsweise 101 ms Verzögerung (UX-Spec `panels.md`, P1), **WHEN** ein Kommando gesichert und währenddessen erneut getippt wird, **THEN** ist das Element in beiden Fällen ab dem ersten Tipp gesperrt, „Wird gesichert“ erscheint nur im zweiten Fall, und es entsteht kein `wartet_auf_sicherung`; bei scheiterndem Schreiben steht `nicht_gesichert`, die Karte bleibt unverändert.
+- **AC-76** (Visual/Feel) **GIVEN** ein angenommenes Kommando, **WHEN** die Journal-Bestätigung eintrifft, **THEN** startet erst dann der Übergang; Dauer angelegt 400 und 150 ms, Takt geändert 300 und 200 ms, aufgelöst 400 ms; bei Ablehnung bewegt sich nichts, es gibt kein Tipp-Echo, und der Grund steht als Satz (UX-Spec `panels.md`, P2); beim Taktwechsel ändert sich die Position eines fahrenden Rumpfs zwischen zwei Frames höchstens um Geschwindigkeit mal Frame-Zeit, wartende Rümpfe bleiben an ihrer Position.
 - **AC-77** (Visual/Feel) **GIVEN** reduzierte Bewegung, **WHEN** die vier Übergänge ausgelöst werden, **THEN** erscheint nur das Schlussbild, bei Ablehnung nur der Text; in keinem Fall Pulsieren, Glow, Bildschirmwackeln, Hit-Stop oder Partikel.
 
 **Config**

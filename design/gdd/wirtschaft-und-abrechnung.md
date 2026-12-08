@@ -2,7 +2,7 @@
 
 > **Status**: Approved
 > **Author**: Nutzer + Claude (economy-designer, systems-designer, qa-lead)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
+> **Last Updated**: 2026-12-08 (UX-Nachzüge aus `kontor.md` KO4 bis KO8, KO11, KZ1, KZ2, KZ4 und `investieren.md` IV5, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W6, W9, W19, D1, D3); zuvor 2026-11-22 (Status-Zellen „Designed“ und „nicht entworfen“ auf Approved; zuvor 2026-11-21 (Cross-Review S1-b; Nachzüge Zeitraffer, Rückkehr, Logbuch und Nachweis))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 4 (Kurzer Besuch, volle Wirkung), Säule 5 (Meine Reederei), Säule 3 (Jeder Eingriff zeigt sich)
 
@@ -282,11 +282,11 @@ The periode_nr formula is defined as:
 
 **Konto und Kasse**
 
-- **If ein Konto keine Schiffe hat**: Betriebskosten 0, Flottenwert 0, Kreditrahmen 0. `kredit_aufnehmen` lehnt mit `rahmen_ueberschritten` ab. Ohne Erlöse sind die Zinsen 0.
+- **If ein Konto keine Schiffe hat**: Betriebskosten 0, Flottenwert 0, Kreditrahmen 0. `kredit_aufnehmen` lehnt mit `rahmen_ueberschritten` ab. Ohne Erlöse sind die Zinsen 0. Im Kredit-Sheet sind dann alle Chips gesperrt, „Der Kreditrahmen reicht dafür nicht.“ steht als Lesezeile, der Kontor-Eintrag „Kredit“ bleibt bedienbar (UX-Spec `kontor.md`, KZ2, Entscheidung des Nutzers 2026-12-08).
 - **If eine Periode keine Erlöse hat, aber Schuld oder Dispo bestehen**: Die Zinsen sind 0, weil der Deckel 0 ist (Entscheidung des Nutzers: Leerlauf zinsfrei). Die Betriebskosten laufen weiter.
 - **If ein Netz dauerhaft Verlust macht**: Der Dispo wächst je Periode um den negativen Saldo, linear und ohne Zinseszins, weil die Zinsen höchstens einen Anteil der Erlöse betragen. Es gibt keine Untergrenze der Kasse, keinen Konkurs und keine Stilllegung (Entscheidung des Nutzers). Käufe bleiben gesperrt, bis ein Stichtag oder ein Kredit die Kasse auf mindestens 0 bringt.
 - **If der Spieler im Dispo Kredit aufnimmt**: Erlaubt, solange `schuld + betrag` ≤ `kreditrahmen`. Bleibt die Kasse danach negativ, bleibt das Konto im Dispo, und Käufe bleiben gesperrt.
-- **If der Spieler im Dispo tilgen will**: `kredit_tilgen` lehnt mit `kasse_reicht_nicht` ab, weil `kasse` < `betrag`. Ein Dispo sinkt nur durch positive Salden oder Kredit.
+- **If der Spieler im Dispo tilgen will**: `kredit_tilgen` lehnt mit `kasse_reicht_nicht` ab, weil `kasse` < `betrag`. Ein Dispo sinkt nur durch positive Salden oder Kredit. Im Tilgen-Sheet sind dann alle Chips gesperrt, „Die Kasse reicht dafür nicht.“ steht als Lesezeile, der Kontor-Eintrag „Tilgen“ bleibt bedienbar (KZ2).
 - **If der Kreditrahmen unter die Schuld sinkt**: Im MVP sinkt der Flottenwert nie, weil es keinen Verkauf gibt. Eine neue Regeldaten-Version mit kleinerem `kaufpreis` oder `rahmen_pm` kann den Rahmen senken. Dann gibt es keine Zwangstilgung: `kredit_aufnehmen` lehnt mit `rahmen_ueberschritten` ab, Zinsen und automatische Tilgung laufen normal weiter.
 - **If eine Summe 2^63−1 erreicht**: Sie sättigt, der Fehlerzähler steigt (Simulationskern Regel 7). Mit den Wertebereichen der Formulas ist das im MVP ausgeschlossen; am ehesten trifft es die Summe seit Spielbeginn.
 
@@ -379,9 +379,9 @@ Grundlage ist die Art Bible, Abschnitt 2 „Abrechnung und Investition“: beson
 - **Abrechnungsbogen.** Ein Knochenweiß-Bogen deckt den Großteil des Bildes; die Karte bleibt oben als Petrol-Einsatz sichtbar. Der Bogenkopf ist ein Petrol-Band mit der Hausfarben-Kennung der Reederei. Messing erscheint hier nicht, weil Prognose auf die Karte gehört (Art Bible Prinzip 2).
 - **Zahlen.** Beträge stehen in Petrol auf Knochenweiß mit gleich breiten Ziffern und echtem Minuszeichen. Gewinn und Verlust tragen keine Farbe: kein Grün, kein Rot und kein Zinnober, denn Zinnober ist nur die Engpass-Marke (Art Bible, Primärpalette). Vorzeichen und Beschriftung tragen die Aussage. Der Hexwert des Zinnobers aus der Art Bible ist Testkonstante der Pixelprüfung (AC-51).
 - **Verlauf.** Der Saldo der gehaltenen Perioden erscheint als Balken um eine Nulllinie in Küstenlinie-Ton: positive Perioden gefüllt in Petrol nach oben, negative als Umriss nach unten. So liest man Verlust über die Form, nicht über die Farbe.
-- **Dispo.** Ein Hinweisband in Petrol-Hoch mit Knochenweiß-Text und Umriss-Icon, sachlich und ohne Schuldton, nach dem Muster der Speicher-Warnung (Art Bible, Einstieg). Kein Zinnober.
+- **Dispo.** Ein Umriss-Band mit Icon, sachlich und ohne Schuldton. Der Satz steht im Bogen in Petrol, im Kontor in Knochenweiß; das Band trägt keine Signalfarbe und keine Füllung in Petrol-Hoch, anders als die Speicher-Warnung der Art Bible (Entscheidungs-Oberfläche, Visual/Audio; UX-Spec `kontor.md`, KO6, Entscheidung des Nutzers 2026-12-07). Kein Zinnober.
 - **Karte.** Der Stichtag zeichnet nichts auf die Karte; sie gehört dem Netz. Im Zeitraffer erscheint der Stichtag als Stichtags-Marke im Streifen, ohne Text. Der Satz, etwa „06:00 Abrechnung + 94 400“, steht in der Rückkehr-Ansicht und im Logbuch. Die Form legt das GDD Zeitraffer, Rückkehr, Logbuch fest (Regeln 6 und 17).
-- **Buttons.** Primär ist eine Pille in Petrol auf dem Bogen („Investieren“), sekundär eine Umriss-Pille („Kredit“). Gesperrt ist eine Pille mit verminderter Deckkraft und dem Grund im Text.
+- **Buttons.** Die Knopfzeile des Bogens trägt nur „Weiter“ als Pille in Petrol, und nur in der Folge nach dem Zeitraffer. Investieren, Kredit und Tilgen (nur bei offener Schuld) sind Listeneinträge, keine Knöpfe. Ein gesperrter Eintrag trägt den Grund in der Unterzeile (UX-Spec `kontor.md`, KO7, KO8, KO11, Entscheidung des Nutzers 2026-12-07). Im Kredit- und Tilgen-Sheet trägt der Primärknopf den Text des Systems, in der Form der Entscheidungs-Oberfläche; gesperrt hat er verminderte Deckkraft (KO4).
 - **Audio.** Im MVP gibt es keine Töne für die Abrechnung. Audio ist ein Alpha-System.
 
 Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` nicht konsultiert (Lean-Modus, Economy); vor der Produktion manuell prüfen.
@@ -390,8 +390,8 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 
 - **Ruhe statt Spielautomat.** Die Kasse steht beim Öffnen sofort mit ihrem Wert da und zählt nicht hoch. Daneben steht der Saldo seit dem letzten Besuch. Es gibt keine Jubelform, auch nicht bei großen Salden (Art Bible: Nachweis ohne Jubelform).
 - **Tippantwort.** Jede Schaltfläche reagiert innerhalb von 100 ms sichtbar, wie in Liniennetz und Takt.
-- **Kredit wirkt nach der Sicherung.** Nach „aufnehmen“ oder „tilgen“ ist die Schaltfläche gesperrt, bis das Journal das Kommando bestätigt (Simulationskern Regel 11). Erst dann ändern sich Kasse und Schuld in der Anzeige. Scheitert die Sicherung, bleibt alles wie vorher, und der Grund `nicht_gesichert` erscheint.
-- **Deckung live.** Ob die Kasse einen Kauf deckt, steht vor dem Tippen am Kaufziel („reicht“ oder „fehlen 420 000“). Ein Kauf scheitert so nie überraschend.
+- **Kredit wirkt nach der Sicherung.** Nach „Kredit aufnehmen“ oder „Tilgen“ ist der Primärknopf gesperrt, bis das Journal das Kommando bestätigt (Simulationskern Regel 11). Erst dann ändern sich Kasse und Schuld in der Anzeige, und das Sheet schließt zur Herkunft (UX-Spec `kontor.md`, KZ1, Entscheidung des Nutzers 2026-12-08). Scheitert die Sicherung, bleibt alles wie vorher, und der Grund `nicht_gesichert` erscheint.
+- **Deckung live.** Ob die Kasse einen Kauf deckt, steht vor dem Tippen am Kaufziel („reicht“ oder „fehlen 420 000“); ein nicht gedeckter Kaufeintrag ist gedimmt und trägt „fehlen N“ in der Unterzeile. Ein Kauf scheitert so kaum überraschend; lehnt der Kern trotzdem ab, weil die Kasse seit der Vorprüfung gesunken ist, steht im Kauf-Streifen „Die Kasse reicht dafür nicht.“ (UX-Spec `investieren.md`, IV5, Entscheidung des Nutzers 2026-12-08).
 - **Stichtag während des Besuchs.** Fällt ein Stichtag in einen laufenden Besuch, aktualisiert sich die Kasse ohne Unterbrechung; ein offenes Sheet bleibt offen und rechnet seine Werte neu.
 
 ## UI Requirements
@@ -400,19 +400,22 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 
 | Teil | Inhalt | Quelle |
 | ---- | ---- | ---- |
-| Abrechnungsbogen | Kasse, Saldo seit letztem Besuch (`kasse` − `kasse_neu_ab`, Grenze `neu_ab_s`; Zeitraffer, Rückkehr, Logbuch, Regel 18a; fehlt der Wert, entfällt die Angabe), nächster Stichtag; Erlöse mit TEU, Betrieb mit Schiffszahl, Zinsen, Tilgung, offene Schuld; Verlauf der gehaltenen Perioden; „Investieren“, „Kredit“ | Lesesicht Regel 13; `kasse_neu_ab` von Zeitraffer, Rückkehr, Logbuch |
-| Kredit-Sheet | freier Rahmen, Betrag in vier Stufen (25, 50, 75, 100 % des freien Rahmens, ohne Tastatur), Zinssatz als Satz „1 % der Schuld je Abrechnung“ mit Hinweis auf den Deckel (kein Betrag), Tilgungsregel; Bestätigen, Abbrechen | Lesesicht, Formulas |
-| Tilgen-Sheet | offene Schuld, Betrag in vier Stufen (25, 50, 75, 100 % von min(Schuld, Kasse)); Bestätigen, Abbrechen | Lesesicht |
-| Dispo-Band | Hinweis „Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.“ | Zustand Im Dispo |
-| Deckung am Kaufziel | „reicht“ oder „fehlen [Betrag]“ je Kaufziel | Lesesicht, `kaufpreis` |
+| Abrechnungsbogen | Kasse, Saldo seit letztem Besuch (`kasse` − `kasse_neu_ab`, Grenze `neu_ab_s`; Zeitraffer, Rückkehr, Logbuch, Regel 18a; fehlt der Wert, entfällt die Angabe), nächster Stichtag; Erlöse mit TEU, Betrieb mit Schiffszahl, Zinsen, Tilgung, offene Schuld; Verlauf der gehaltenen Perioden; Einträge „Investieren“, „Kredit“ und „Tilgen“ (nur bei offener Schuld); in der Folge die Knopfzeile mit nur „Weiter“ (UX-Spec `kontor.md`, KO7, KO8, KO11) | Lesesicht Regel 13; `kasse_neu_ab` von Zeitraffer, Rückkehr, Logbuch |
+| Kredit-Sheet | freier Rahmen, Betrag in vier Stufen (25, 50, 75, 100 % des freien Rahmens, ohne Tastatur), Zinssatz als Satz „1 % der Schuld je Abrechnung“ mit Hinweis auf den Deckel (kein Betrag), Tilgungsregel; ein Primärknopf „Kredit aufnehmen“ (KO4) | Lesesicht, Formulas |
+| Tilgen-Sheet | offene Schuld, Betrag in vier Stufen (25, 50, 75, 100 % von min(Schuld, Kasse)); ein Primärknopf „Tilgen“ (KO4) | Lesesicht |
+| Dispo-Band | Hinweis „Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.“ als Umriss-Band mit Icon im Kopf von Kontor und Bogen (KO6) | Zustand Im Dispo |
+| Deckung am Kaufziel | „reicht“ oder „fehlen [Betrag]“ je Kaufziel; ein nicht gedeckter Eintrag ist gedimmt und trägt „fehlen N“ in der Unterzeile (IV5) | Lesesicht, `kaufpreis` |
 
 **Regeln**
 
 - Einhändig im Hochformat: alle Schaltflächen im unteren Drittel, Stufen-Chips statt Zahlentastatur (Säule 2).
 - Der Spieler sieht keine Belege und keine Einzelbuchungen, nur Summen je Art und Periode (Player Fantasy).
 - Beträge in ganzen Geld ohne Nachkommastellen; die `skala` 100 bleibt intern. Gerundet wird nur in der Anzeige, mit `rund_div(roh, 100)` (Halbe von null weg): −101 000 roh erscheint als −1 010. Die Stufen der Sheets rechnen auf Rohzahlen mit `rund_div(basis · p, 100)` für p = 25, 50, 75, 100 und werden danach wie jeder Betrag angezeigt.
-- Der Bogen erscheint nach einer Rückkehr, wenn nach `neu_ab_s` (Zeitraffer, Rückkehr, Logbuch, Regel 18a) mindestens ein Stichtag lag; sonst ist er über die Kasse erreichbar.
-- Ablehnungen erscheinen als Satz am Sheet: `rahmen_ueberschritten` „Der Kreditrahmen reicht dafür nicht.“, `kasse_reicht_nicht` „Die Kasse reicht dafür nicht.“, `keine_schuld` „Es ist kein Kredit offen.“, `schuld_kleiner` „Der Betrag ist größer als der offene Kredit.“, `betrag_ungueltig` „Der Betrag muss größer als null sein.“. Mit Stufen-Chips treten die meisten Gründe nicht auf; sie bleiben für die KI und für Tests.
+- Der Bogen erscheint nach einer Rückkehr, wenn nach `neu_ab_s` (Zeitraffer, Rückkehr, Logbuch, Regel 18a) mindestens ein Stichtag lag; sonst ist er über den Kontor-Eintrag „Abrechnung“ erreichbar, dann ohne „Weiter“ und mit „‹ Zurück“ (Entscheidungs-Oberfläche Regel 8; UX-Spec `kontor.md`, KO5, Entscheidung des Nutzers 2026-12-07). Über `daumen_oben` stehen nur Lesezeilen (Entscheidungs-Oberfläche Regel 1).
+- Wird der Bogen der Folge per Griff oder Systemgeste geschlossen, wirkt das wie „Weiter“ (UX-Spec `kontor.md`, KZ4, Entscheidung des Nutzers 2026-12-08).
+- Kredit- und Tilgen-Sheet tragen je einen Primärknopf mit dem Text des Systems statt „Bestätigen“ und „Abbrechen“. „Abbrechen“ gibt es nur im Bestätigungsstreifen; zurück führen „‹ Zurück“, Griff und Systemgeste (Entscheidungs-Oberfläche Regel 10; UX-Spec `kontor.md`, KO4, Entscheidung des Nutzers 2026-12-07).
+- Nach angenommenem Kredit oder Tilgen schließt das Sheet zur Herkunft (KZ1). Ohne freien Rahmen beziehungsweise im Dispo sind die Chips gesperrt, der Grund steht als Lesezeile, der Primärknopf ist gesperrt; der Kontor-Eintrag bleibt bedienbar (KZ2; beide UX-Spec `kontor.md`, Entscheidung des Nutzers 2026-12-08).
+- Ablehnungen erscheinen als Satz am Sheet: `rahmen_ueberschritten` „Der Kreditrahmen reicht dafür nicht.“, `kasse_reicht_nicht` „Die Kasse reicht dafür nicht.“, `keine_schuld` „Es ist kein Kredit offen.“, `schuld_kleiner` „Der Betrag ist größer als der offene Kredit.“, `betrag_ungueltig` „Der Betrag muss größer als null sein.“. Lehnt der Kern einen Kauf trotz gedeckter Anzeige mit zu wenig Kasse ab, steht im Kauf-Streifen „Die Kasse reicht dafür nicht.“ (IV5). Mit Stufen-Chips treten die meisten Gründe nicht auf; sie bleiben für die KI und für Tests.
 - Die KI-Reederei hat dieselbe Lesesicht; die Oberfläche zeigt im MVP nur das eigene Konto.
 
 `ux-designer` nicht konsultiert (Lean-Modus).
@@ -753,24 +756,25 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
   - Den nächsten Stichtag 06:00.
   - Erlöse 11 660 mit 158 TEU, Betrieb 4 000 mit 1 Schiff, Zinsen 360, Tilgung 2 298 und offene Schuld 33 702.
   - Den Verlauf der gehaltenen Perioden: positive Perioden als gefüllte Petrol-Balken nach oben, negative als Umriss nach unten.
-  - Die Schaltflächen „Investieren“ und „Kredit“ im unteren Drittel.
+  - Unter `daumen_oben` die Einträge „Investieren“, „Kredit“ und „Tilgen“ (offene Schuld 33 702) und die Knopfzeile mit nur „Weiter“ (KO7, KO8, KO11).
 
-  Es gibt keine Einzelbuchungen und kein Grün, Rot oder Zinnober. Liegt seit dem letzten Besuch kein Stichtag, erscheint der Bogen nicht von selbst, ist aber über die Kasse erreichbar.
+  Es gibt keine Einzelbuchungen und kein Grün, Rot oder Zinnober. Ziehen am Griff wirkt wie „Weiter“ (KZ4). Liegt seit dem letzten Besuch kein Stichtag, erscheint der Bogen nicht von selbst, ist aber über den Kontor-Eintrag „Abrechnung“ erreichbar, dann mit „‹ Zurück“ und ohne „Weiter“ (KO5).
 - **AC-49** (UI) **GIVEN** 1 K, `kasse` 10 000 000, `schuld` 0 und freien Rahmen 3 600 000, **WHEN** das Kredit-Sheet öffnet, **THEN** gilt:
   - Es zeigt den freien Rahmen 36 000.
   - Es bietet die Stufen 9 000, 18 000, 27 000 und 36 000 als Chips ohne Tastatur.
-  - Es zeigt Zins je Abrechnung, Deckel und Tilgungsregel sowie „Bestätigen“ und „Abbrechen“.
-  - Die Stufe 18 000 nimmt nach der Bestätigung `kredit_aufnehmen(1 800 000)` auf.
+  - Es zeigt Zins je Abrechnung, Deckel und Tilgungsregel sowie einen Primärknopf „Kredit aufnehmen“, ohne „Bestätigen“ und „Abbrechen“ (KO4).
+  - Wahl der Stufe 18 000 und Tipp auf „Kredit aufnehmen“ senden `kredit_aufnehmen(1 800 000)`.
 - **AC-50** (UI) **GIVEN** `schuld` 3 600 000 und `kasse` 2 000 000, **WHEN** das Tilgen-Sheet öffnet, **THEN** gilt:
   - Es zeigt die offene Schuld 36 000.
   - Es bietet die Stufen 5 000, 10 000, 15 000 und 20 000, also 25 bis 100 % von min(Schuld, Kasse).
-  - Es zeigt „Bestätigen“ und „Abbrechen“.
-- **AC-51** (UI) **GIVEN** `kasse` −101 000 (AC-26), **WHEN** der Bogen offen ist, **THEN** gilt:
-  - Das Dispo-Band in Petrol-Hoch zeigt wörtlich „Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.“
+  - Es zeigt einen Primärknopf „Tilgen“, ohne „Bestätigen“ und „Abbrechen“ (KO4).
+- **AC-51** (UI) **GIVEN** `kasse` −101 000 (AC-26), **WHEN** der Bogen offen ist und danach das Kontor, **THEN** gilt:
+  - Das Dispo-Band, ein Umriss-Band mit Icon und Satz in Petrol (KO6), zeigt wörtlich „Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.“
   - Die Kasse steht als −1 010 mit echtem Minuszeichen.
   - Der Screenshot enthält keinen Pixel im Zinnober-Ton der Art Bible.
-  - „Investieren“-Ziele sind gesperrt und nennen den Grund im Text.
-- **AC-52** (UI) **GIVEN** `kasse` 10 000 000, **WHEN** die Kaufziele K und H sichtbar sind, **THEN** zeigt K „reicht“ und H „fehlen 140 000“, beides vor dem Tippen.
+  - Der Eintrag „Investieren“ nennt den Grund in der Unterzeile; die Käufe im Investieren-Blatt sind gesperrt (KO7, KO8, KO11).
+  - Im Kontor steht derselbe Satz im Umriss-Band in Knochenweiß.
+- **AC-52** (UI) **GIVEN** `kasse` 10 000 000, **WHEN** die Kaufziele K und H sichtbar sind, **THEN** zeigt K „reicht“ und H gedimmt „fehlen 140 000“ in der Unterzeile, beides vor dem Tippen (IV5).
 - **AC-53** (UI) **GIVEN** einen Test-Seam, der die Kommandos mit den Gründen aus AC-17 und AC-18 auslöst, **WHEN** das Sheet die Ablehnung erhält, **THEN** steht der Satz am Sheet:
 
 | Grund | Satz |
@@ -785,7 +789,7 @@ Mockups: `wa-ui.png` (Abrechnungsbogen, Kredit-Sheet, Im Dispo). `art-director` 
 - **AC-54** (UI) **GIVEN** das Kredit-Sheet aus AC-49 und eine um 2 s verzögerte Journal-Bestätigung, **WHEN** der Spieler die Stufe 18 000 bestätigt, **THEN** gilt:
   - Die Schaltfläche reagiert innerhalb von 100 ms sichtbar und ist gesperrt.
   - Kasse und Schuld zeigen bis zur Bestätigung 100 000 und 0.
-  - Erst nach der Bestätigung zeigen sie 118 000 und 18 000.
+  - Erst nach der Bestätigung schließt das Sheet zur Herkunft, und dort zeigen sie 118 000 und 18 000 (KZ1).
   - Scheitert die Sicherung, bleiben 100 000 und 0 stehen, und der Grund `nicht_gesichert` erscheint.
 - **AC-55** (UI) **GIVEN** ein offenes Kredit-Sheet mit `schuld` 3 600 000, 1 K und dem Szenario aus AC-20, **WHEN** während des Besuchs der Stichtag +64 800 läuft, **THEN** gilt:
   - Das Sheet bleibt offen.

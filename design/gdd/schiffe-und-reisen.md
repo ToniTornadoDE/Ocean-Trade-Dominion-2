@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Review vom 2026-11-12, vom Nutzer freigegeben; Empfehlungen des Reviews eingearbeitet)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
+> **Last Updated**: 2026-12-08 (UX-Nachzüge aus `panels.md` P1, P5, P8 und Z2 sowie `investieren.md` IV1, Entscheidungen des Nutzers 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: W8, A2, A7); zuvor 2026-11-22 (Tag-Liste: Entscheidung bis Kern-ADR offen; Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzug Nachweis: Zähler `wartezeit_kai_s`, Regel 20, AC-63))
 > **Last Verified**: 2026-11-09
 > **Implements Pillar**: Säule 1 (Läuft von selbst)
 
@@ -391,7 +391,7 @@ Alle ms-Werte sind Startwerte, auf dem iPhone 18 Pro zu messen.
 | Tipp auf Plus, Minus oder „Auf Bedarf“ | sichtbare Antwort in höchstens 100 ms | Ändert nur die Anzeige, erzeugt kein Kommando. Die Anzeige nennt die Folge: Schiffe von der Reede, Dauer bis zum Wendehafen |
 | Ablehnung durch die Prüfung | im selben Frame wie die Antwort | Grund im Klartext, Karte unverändert, kein Zinnober |
 | Annahme | Übergänge starten mit der Journal-Bestätigung (Simulationskern Regel 11) | Vorher ändert sich die Karte nicht |
-| Tipp auf „Schiffszahl setzen“ bis zur Antwort des Kerns | Element ab dem ersten Tipp gesperrt; ab 150 ms zusätzlich „Wird gesichert“ | Wie Liniennetz und Takt |
+| Tipp auf „Schiffszahl setzen“ bis zur Antwort des Kerns | Element ab dem ersten Tipp gesperrt; ab `sichern_verzug_ms` (Startwert 100 ms, data file, Besitzer Entscheidungs-Oberfläche Regel 11) zusätzlich „Wird gesichert“ (UX-Spec `panels.md`, P1, und `investieren.md`, IV1, Entscheidung des Nutzers 2026-12-07) | Wie Liniennetz und Takt |
 | Schreiben scheitert | Grund `nicht_gesichert`, Karte unverändert | Es gilt die Meldung des Kerns |
 
 **Gewicht.** Plus und Minus statt Schieberegler, dazu „Auf Bedarf“ als Abkürzung auf `schiffe_bedarf`. Senken fragt nicht nach, weil ausscheidende Schiffe zurückgeholt werden können. Es gibt kein Rückgängig.
@@ -412,9 +412,9 @@ Das System besitzt keine eigenen Screens. Es liefert Inhalte an Karte und Netzda
 
 | Ablauf | Inhalt | Kommando |
 | ---- | ---- | ---- |
-| Schiffszahl ändern | Im Panel der Linie: Plus, Minus, „Auf Bedarf“, Vorschau der Folge, „Schiffszahl setzen“. Minus endet bei 0, Plus bei `flotte_max`. Der Bedarf nennt `schiffe_bedarf` der aktuellen Stufe | `schiffszahl_setzen` |
+| Schiffszahl ändern | Im Panel der Linie: ein Zähler mit Zielzahl aus Plus und Minus, dazu „Auf Bedarf“, Vorschau der Folge, „Schiffszahl setzen“. Die Wahl ist „Ziel ≠ aktuell“; zählt der Spieler das Ziel zurück auf die aktuelle Zahl, ist die Wahl aufgehoben (Entscheidungs-Oberfläche Regel 10; UX-Spec `panels.md`, P8, Entscheidung des Nutzers 2026-12-07). Minus sperrt bei 0. Plus sperrt bei Ziel = aktuell + freie Schiffe und nennt dann den Grund `zu_wenig_schiffe`; `flotte_max` bleibt die obere Grenze des Solls (UX-Spec `panels.md`, Z2, Entscheidung des Nutzers 2026-12-07). Ob die Lesesicht „freie Schiffe“ liefert, ist offen (UX-Spec `panels.md`, PN-OQ-3). Der Bedarf nennt `schiffe_bedarf` der aktuellen Stufe | `schiffszahl_setzen` |
 | Schiff ansehen | „Schiffe dieser Linie“ im Panel der Linie oder die Schiffsliste im Hafen-Panel öffnet das Schiffs-Panel, von dort „Zur Linie“ (Entscheidungs-Oberfläche Regel 8) | keines |
-| Hafen ansehen | Tipp auf Hafen oder Ziffer öffnet die Aufteilung je Zustand, von dort die Liste der Schiffe | keines |
+| Hafen ansehen | Tipp auf Hafen oder Ziffer öffnet das Hafen-Panel. Die Aufteilung je Zustand und die Schiffsliste stehen im Hafen-Panel selbst, nicht in einer eigenen Ansicht (Entscheidungs-Oberfläche Regel 8; UX-Spec `panels.md`, P5, Entscheidung des Nutzers 2026-12-07) | keines |
 
 Das Anlegen neuer Schiffe gehört Investitionen und Netzstile (`schiff_kaufen`); danach bietet die Oberfläche das Zuteilen als Maßnahme an (Investitionen und Netzstile UI-4). Ob ein Eingriff erlaubt ist und was er kostet, entscheidet das auslösende System.
 
@@ -718,7 +718,7 @@ Ein Status „offen“ heißt, das andere GDD hat seinen Teil noch nicht ausdrü
 | `hafen_unbekannt`, `klasse_unbekannt`, `nicht_besitzer`, `soll_ungueltig` | Das geht gerade nicht. |
 
 - **AC-57** (UI) **GIVEN** das Schiffs-Panel, **WHEN** die Fälle je Screenshot belegt werden, **THEN** gilt: Fährt zeigt „Fährt auf Linie X“ und „hin“ oder „zurück“. Unzugeteilt zeigt „Frei auf Reede in Hafen X“ ohne Richtungszeile. `ausscheidend` mit Ladung zeigt „Scheidet aus der Linie X aus“, „Danach frei auf Reede in Hafen X“ und „Ladung geht bei Ankunft zurück an den Hafen.“ Bei 21600 s Restzeit steht „Ankunft in 6 h“, bei 3599 s „unter 1 h“. Bei Ladung steht „180 von 300 TEU“, bei Überführung „leer“ ohne Richtungszeile. In der Hafenaufteilung entfallen Zeilen mit Wert 0. Bei Vorschau 2 und früheste Ankunft in 21600 s steht „2 Schiffe kommen dazu. Erstes am Wendehafen in etwa 6 h.“, beim Senken um 2 „2 Schiffe scheiden aus.“
-- **AC-58** (UI) **GIVEN** das Panel der Linie, **WHEN** Plus, Minus oder „Auf Bedarf“ getippt wird, **THEN** ändert sich die Anzeige, Log, P und Karte bleiben unverändert, Minus endet bei 0, Plus bei `flotte_max` 150, „Auf Bedarf“ setzt `schiffe_bedarf` der aktuellen Stufe. Erst „Schiffszahl setzen“ erzeugt ein Kommando, die Karte ändert sich erst nach der Journal-Bestätigung. Bei reduzierter Bewegung erscheint nur das Schlussbild.
+- **AC-58** (UI) **GIVEN** das Panel der Linie, **WHEN** Plus, Minus oder „Auf Bedarf“ getippt wird, **THEN** ändert sich die Zielzahl, Log, P und Karte bleiben unverändert; die Wahl besteht nur bei Ziel ≠ aktuell, Ziel zurück auf aktuell hebt sie auf (UX-Spec `panels.md`, P8). Minus sperrt bei 0, Plus bei Ziel = aktuell + freie Schiffe mit dem Text zu `zu_wenig_schiffe` (UX-Spec `panels.md`, Z2), höchstens aber bei `flotte_max` 150, „Auf Bedarf“ setzt `schiffe_bedarf` der aktuellen Stufe. Erst „Schiffszahl setzen“ erzeugt ein Kommando, die Karte ändert sich erst nach der Journal-Bestätigung. Bei reduzierter Bewegung erscheint nur das Schlussbild.
 
 **Performance**
 

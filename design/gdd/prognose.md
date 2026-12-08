@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Design-Reviews und des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben)
 > **Author**: Nutzer + Claude (design-system)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A6); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
+> **Last Updated**: 2026-12-08 (UX-Nachzüge L1 aus `design/ux/brennpunkt.md`, KO3 aus `design/ux/kontor.md` und IV7 aus `design/ux/investieren.md`, entschieden vom Nutzer 2026-12-07 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A6); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge im Kern eingetragen; Cross-GDD-Review K3, W1))
 > **Last Verified**: 2026-11-14
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich)
 > **Creative Director Review (CD-GDD-ALIGN)**: übersprungen (Lean-Modus)
@@ -34,10 +34,11 @@ Die Prognose bleibt ruhig. Sie erscheint ohne Warten, reift nach, wenn sie läng
 **Kandidaten und Lauf**
 
 1. Ein **Prognose-Lauf** rechnet für eine Menge von Kandidaten. Ein Kandidat ist ein fertiges Spielerkommando, das eine Maßnahme wäre (`takt_setzen`, `schiffszahl_setzen`, `grundsatz_setzen`; Brennpunkte und Maßnahmen Regel 1). Er hat ein absolutes Ziel. Die Prognose erzeugt keine Kandidaten und prüft sie nicht. Die liefernde Oberfläche hat sie vorher mit `kommando_pruefen` geprüft (Brennpunkte und Maßnahmen Regeln 3 und 9).
-2. Kandidaten kommen von drei Orten (Entscheidung des Nutzers, 2026-11-14):
+2. Kandidaten kommen von vier Orten (Entscheidung des Nutzers, 2026-11-14; vierter Ort: UX-Spec `investieren.md`, IV7, Entscheidung des Nutzers 2026-12-08, wie Entscheidungs-Oberfläche Regel 14):
    - aus dem geöffneten Brennpunkt-Sheet: die angebotenen, nicht gesperrten Maßnahmen, höchstens `massnahmen_je_brennpunkt` (3; Brennpunkte und Maßnahmen Regel 12). Liefert die Oberfläche mehr, rechnet die Prognose die ersten `massnahmen_je_brennpunkt` in Lieferreihenfolge (Design-Review 2026-11-14);
    - aus dem Grundsätze-Blatt: genau die gewählte Änderung;
-   - aus dem Linien-Panel: genau die gewählte Änderung.
+   - aus dem Linien-Panel: genau die gewählte Änderung;
+   - aus „Nach dem Schiffskauf“: genau die gewählte Änderung (`schiffszahl_setzen`). Der Kauf selbst bekommt weiter keine Prognose, nur die anschließende Schiffszahl.
 
    Es läuft höchstens ein Lauf zugleich. Öffnet der Spieler eine andere Oberfläche, wird der alte Lauf verworfen. Investitionen (`schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`; Investitionen und Netzstile), `linie_aufloesen` (Liniennetz und Takt) und KI-Kommandos bekommen keine Prognose (Entscheidung des Nutzers, 2026-11-14).
 3. Ein Lauf legt vom selben Stand einen **Basis-Fork** ohne Kandidaten an und je Kandidat einen **Kandidaten-Fork** (Simulationskern Regel 25). Bei 3 Kandidaten sind das 4 Forks. Im Kandidaten-Fork wirkt das Kommando in der Startsekunde als Prognose-Kommando (Simulationskern Regel 13). Lehnt der Fork das Kommando ab, gilt der Kandidat als „nicht prognostizierbar“ (Edge Cases).
@@ -100,7 +101,7 @@ Bestätigt der Spieler in Rechnet, Reift oder Fertig, geht der angenommene Kandi
 | ---- | ---- | ---- | ---- |
 | Simulationskern | Fork mit Prognose-Seed, Scheibenbudget, Signal Pausiert | Prognose-Kommando im Fork | Kern (Regel 25) |
 | Brennpunkte und Maßnahmen | Kandidaten des Sheets, Annahme mit Eingriffs-ID, Hinweis „Ohne eigenen Nachweis“ | Stufe und „lohnt ab“ je Kandidat | Prognose (Schnittstelle Lauf) |
-| Entscheidungs-Oberfläche | Kandidat aus Grundsätze-Blatt und Linien-Panel | Stufe, „lohnt ab“, Zustand des Laufs | Prognose |
+| Entscheidungs-Oberfläche | Kandidat aus Grundsätze-Blatt, Linien-Panel und „Nach dem Schiffskauf“ (IV7) | Stufe, „lohnt ab“, Zustand des Laufs | Prognose |
 | Wirtschaft und Abrechnung | Lesesicht im Fork: Erlöse und Betriebskosten | nichts | Wirtschaft |
 | Nachweis | Definition des Messwerts; Annahmezeit t_i und Fensterende t_ende für `strich_m` | Stufen und Schwellen, Ablage | Nachweis (Messwert), Prognose (Stufen und Schwellen) |
 | Spielstand | Verwaltungsabschnitt `prognose` beim Laden | Ablage beim Sichern | Spielstand; Simulationskern Regel 26 |
@@ -310,7 +311,7 @@ The ablage_groesse formula is defined as:
 - **If der Fork einen Kandidaten ablehnt** (zum Beispiel weil das Ziel im Fork schon erreicht ist): Der Kandidat zeigt „keine Prognose“, ohne Messing und ohne Stufe. Bestätigen bleibt möglich, weil das Planen nie gesperrt wird (Säule 4). Es entsteht weder ein Abschluss noch ein Eintrag in der Ablage.
 - **If Kandidat und Basis an allen Messpunkten gleich sind:** `stufe_idx` ist 0, angezeigt wird „kaum Wirkung“ ohne Strich.
 - **If der Kern nicht in Live ist** (Laden, Nachholen): Es startet kein Lauf, der Zustand ist Wartet. Die Oberfläche zeigt „wird gerechnet“, bis Live erreicht ist. Dann startet der Lauf vom aktuellen Stand.
-- **If der Spieler die Wahl im Grundsätze-Blatt oder im Linien-Panel schnell wechselt:** Jede neue Wahl verwirft den alten Lauf und startet einen neuen (Regel 2).
+- **If der Spieler die Wahl im Grundsätze-Blatt, im Linien-Panel oder in „Nach dem Schiffskauf“ schnell wechselt:** Jede neue Wahl verwirft den alten Lauf und startet einen neuen (Regel 2).
 - **If der Spieler dieselbe Oberfläche schließt und wieder öffnet:** Der neue Lauf hat eine neue Startsekunde und damit einen neuen Seed. Eine Stufe nahe an einer Schwelle kann dadurch kippen. Das ist gewollt: Die Prognose ist eine Schätzung, und der Spieler kann so keine echten Zufallszüge auslesen.
 
 **Messung**
@@ -346,7 +347,7 @@ The ablage_groesse formula is defined as:
 | Nachweis | hart | `wert_kumuliert`, `wert_gueltig`, Form der `basis`, Messwert | Approved |
 | Weltdaten | hart | `bk_min`, das kleinste `betriebskosten_tag` | Approved |
 | Spielstand | hart für die Ablage | Verwaltungsabschnitt `prognose` mit Version | Approved |
-| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt und Linien-Panel; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Approved |
+| Entscheidungs-Oberfläche | weich | Kandidaten aus Grundsätze-Blatt, Linien-Panel und „Nach dem Schiffskauf“; ohne sie gibt es nur Prognosen im Brennpunkt-Sheet | Approved |
 | Fracht und Nachfrage, Engpass und Grundsätze, KI-Reederei, Investitionen und Netzstile, Ereignisse (klein) | weich | laufen im Fork mit ihrem ganzen Zustandsschlüssel mit; keine eigene Schnittstelle (Cross-Review A6) | Approved |
 
 **Von Prognose hängen ab**
@@ -402,7 +403,7 @@ Abgeleitet aus dem Formel-Vorschlag von `systems-designer`. Alle Stellschrauben 
 | Plus | Messing `#D4A848`, Strich 6 dp an, 4 dp aus, stumpfe Enden; Stärke 2, 3 oder 4 dp für klein, mittel, groß | Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben das zitierte Muster 24 × 4 dp |
 | Minus | Messing, Strich-Punkt 6/2/2/2 dp (Periode 12 dp), gleiche Stärken (Entscheidung des Nutzers, 2026-11-14) | wie Plus, mit dem Strich-Punkt-Muster |
 | Kaum Wirkung | kein Strich | nur das Wort; der Platz für das Muster bleibt leer |
-| Reift (Messpunkte 1 bis 24 h) | kein Unterschied | zweite Zeile „vorläufig“ in Knochen-Zwei `#C8C0B0`; sie entfällt am Horizont ohne Übergang |
+| Reift (Messpunkte 1 bis 24 h) | kein Unterschied | „ · vorläufig“ in Knochen-Zwei `#C8C0B0` am Ende der Prognose-Zeile, keine eigene Zeile; es entfällt am Horizont ohne Übergang. Das Kandidaten-Feld ist immer zweizeilig: oben der Name, darunter die Prognose-Zeile (UX-Spec `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07) |
 | Wird gerechnet, keine Prognose | kein Strich | Wort in Knochen-Zwei, ohne Spinner |
 | `grundsatz_setzen` | offener Messing-Bogen um den Hafen, 4 dp außerhalb des äußersten Taktrings, mindestens 2 × längster Rumpf lang, im routenfreien Sektor gegenüber der Engpass-Marke. Aus dem Grundsätze-Blatt sitzt er am Heimathafen (Entscheidung des Nutzers, 2026-11-14) | wie oben |
 | Mehrere Bahnen an einer Route | alle auf der Seite gegenüber den Stundenmarken: die erste 3 dp neben der Route, jede weitere 3 dp weiter außen. Bestätigte Bahnen liegen innen (die älteste zuerst), die gewählte außen; höchstens 3 bestätigte und 1 gewählte | – |
@@ -431,10 +432,10 @@ Das Gefühl ist eine Wette mit Gespür, ohne Druck. Es gibt keine Fortschrittsan
 
 - Jeder Kandidat zeigt die Stufe als eine Zeile: „Richtung · Stärke · lohnt …“, zum Beispiel „Plus · groß · lohnt ab morgen“. Bei Minus und bei kaum Wirkung fällt „lohnt“ weg („Minus · mittel“, „kaum Wirkung“).
 - Wortformen für „lohnt“: „lohnt sofort“ (1 h), „lohnt bald“ (4 h), „lohnt ab einem halben Tag“ (12 h), „lohnt ab morgen“ (24 h), „lohnt ab übermorgen“ (48 h).
-- Weitere Zustandswörter: „vorläufig“, „wird gerechnet“, „keine Prognose“, „kaum Wirkung“.
+- Weitere Zustandswörter: „vorläufig“ (als „ · vorläufig“ am Ende der Zeile, L1), „wird gerechnet“, „keine Prognose“, „kaum Wirkung“.
 - Keine Zahl, kein Betrag, kein Prozent (Säule 3). Alle Wörter kommen als Sprachschlüssel.
 - Dieselben Stufenwörter in derselben Reihenfolge nutzt der Nachweis (Entscheidung des Nutzers, 2026-11-14).
-- Orte: das Brennpunkt-Sheet (bis zu 3 Zeilen), das Grundsätze-Blatt und das Linien-Panel (je 1 Zeile unter der gewählten Änderung).
+- Orte: das Brennpunkt-Sheet (bis zu 3 Zeilen), das Grundsätze-Blatt, das Linien-Panel und „Nach dem Schiffskauf“ (je 1 Zeile für die gewählte Änderung; IV7). Die Zeile steht im Kandidaten-Feld selbst, als zweite Zeile unter dem Namen (Entscheidungs-Oberfläche Regel 16; UX-Spec `kontor.md`, KO3, und `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07).
 - Gebaut wird die Zeile von der Entscheidungs-Oberfläche. Die Prognose liefert Stufe, „lohnt ab“ und den Zustand des Laufs.
 - Barrierefreiheit: Die Bedeutung hängt nie an Farbe allein, das Wort trägt sie. Der Screenreader liest die Zeile vor, das Muster gilt als Dekoration.
 
@@ -465,7 +466,7 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 
 - **AC-1** (Logic, Regel 1) **GIVEN** eine Oberfläche liefert die Kandidaten `takt_setzen(B, 2)` und `schiffszahl_setzen(A, 3)`, **WHEN** der Lauf startet, **THEN** ruft die Prognose `kommando_pruefen` kein einziges Mal auf, erzeugt keinen eigenen Kandidaten und rechnet genau diese 2 Kandidaten.
 - **AC-2** (Logic, Regel 2) **GIVEN** ein Brennpunkt-Sheet mit 3 angebotenen Maßnahmen, von denen eine gesperrt ist, **WHEN** der Lauf startet, **THEN** rechnet er genau 2 Kandidaten. Bei 4 gelieferten Kandidaten werden genau die ersten 3 in Lieferreihenfolge gerechnet (`massnahmen_je_brennpunkt` = 3), der vierte nicht.
-- **AC-3** (Logic, Regel 2) **GIVEN** das Grundsätze-Blatt oder das Linien-Panel mit einer gewählten Änderung, **WHEN** der Lauf startet, **THEN** rechnet er genau 1 Kandidaten.
+- **AC-3** (Logic, Regel 2) **GIVEN** das Grundsätze-Blatt, das Linien-Panel oder „Nach dem Schiffskauf“ mit einer gewählten Änderung, **WHEN** der Lauf startet, **THEN** rechnet er genau 1 Kandidaten. Das vorausgehende `schiff_kaufen` startet keinen Lauf (AC-4).
 - **AC-4** (Logic, Regel 2) **GIVEN** die Kandidaten `schiff_kaufen`, `linie_kaufen`, `kai_kaufen`, `region_erschliessen`, `linie_aufloesen` und ein KI-Kommando (Besitzer 2), **WHEN** sie geliefert werden, **THEN** startet kein Lauf, und der `Kern-Double` zählt 0 Forks.
 - **AC-5** (Logic, Regel 2) **GIVEN** ein Lauf im Zustand Reift, **WHEN** eine andere Oberfläche Kandidaten liefert, **THEN** wird der alte Lauf verworfen, seine Forks sind freigegeben, und es gibt genau 1 laufenden Lauf.
 - **AC-6** (Logic, Regel 3) **GIVEN** 3 Kandidaten, **WHEN** der Lauf startet, **THEN** legt der `Kern-Double` 4 Forks vom selben Stand an (1 Basis, 3 Kandidaten). Jedes Kandidatenkommando wirkt in der Startsekunde als Prognose-Kommando, und die Basis erhält kein Kommando.
@@ -569,7 +570,7 @@ Vorschlag von `qa-lead`, vom Nutzer freigegeben. Wenn nichts anderes steht, gelt
 
 - **`Kern-Double`**: Er kennt die Zustände Live, Laden, Nachholen und Pausiert und signalisiert Pausiert. Er legt Forks an und zeichnet je Fork den übergebenen Seed auf. Prognose-Kommandos nimmt er an oder lehnt sie ab, je nach Einstellung. Er teilt Scheiben mit einstellbaren µs zu und protokolliert, in welcher Reihenfolge Lauf und Abschlüsse Rechenzeit bekommen. Er führt ID-Zähler, Log, Journal, Ereignisstrom, Fehlerzähler E und Prüfsumme P zum Vergleich vorher und nachher.
 - **`WA-Double`** (Lesesicht von Wirtschaft und Abrechnung im Fork): Er liefert `wert_kumuliert(erloes|betriebsergebnis, t)` je Fork und Sekunde nach Skript. `wert_gueltig` ist einstellbar, und Sättigung lässt sich erzwingen.
-- **`Oberflaechen-Double`**: Er liefert Kandidaten aus Sheet, Grundsätze-Blatt oder Linien-Panel und meldet Öffnen, Schließen und das erneute Lesen des Katalogs.
+- **`Oberflaechen-Double`**: Er liefert Kandidaten aus Sheet, Grundsätze-Blatt, Linien-Panel oder „Nach dem Schiffskauf“ und meldet Öffnen, Schließen und das erneute Lesen des Katalogs.
 - **`BM-Double`** (Brennpunkte und Maßnahmen): Er liefert die Annahme mit Eingriffs-ID, das Flag „eigener Nachweis“ und die Ablehnungsgründe `nicht_gesichert` und `*_unveraendert`.
 - **`Spielstand-Double`**: Er bildet den Verwaltungsabschnitt `prognose` mit Version nach und simuliert Sichern, Laden und Neuladen.
 - **`Karte-Double`**: Er zeichnet gemeldete Stufe, Stärke, Bahn und die Meldung der stehenden Strichelung auf.

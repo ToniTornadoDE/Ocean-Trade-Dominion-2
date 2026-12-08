@@ -24,7 +24,7 @@ Spieler bemerken den Spielstand kaum. Sie merken nur, dass das Netz nach einem g
 
 **Speicher**
 
-1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung; vorher bietet das Spiel den Export an (Regel 15). Die Abschnitte `messung` und `einstieg` werden in den ersten Platz der neuen Welt übernommen (Test-Messung, Edge Cases; Einstieg Regel 12).
+1. Je Speicher gibt es eine Welt. Eine neue Welt ersetzt die alte nur nach ausdrücklicher Bestätigung. Wählt der Spieler „Neue Welt“, öffnet zuerst das Gründungsblatt von Reederei-Identität; danach folgt der Bestätigungsstreifen, über dem der Eintrag „Diese Welt zuerst exportieren“ den Export anbietet (Regel 15; UX-Spec `spielstand.md`, SP3, Entscheidung des Nutzers 2026-12-08). Die Abschnitte `messung` und `einstieg` werden in den ersten Platz der neuen Welt übernommen (Test-Messung, Edge Cases; Einstieg Regel 12).
 2. Spielstand ist der Host-Speicher, den Simulationskern Regel 26 verlangt: zwei Plätze, ein Anhänge-Journal und die kleinen Einträge für Generation, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Im Web-Build liegen sie in einer eigenen IndexedDB-Datenbank, getrennt von Godots `/userfs`; headless und in Tests tritt ein Fake-Speicher mit derselben Schnittstelle an ihre Stelle. Die Datenbank hat drei Stores: `klein` (Generation, `zuletzt_aktiv`, Zielzeit), `journal` und `plaetze`; `journal` und `plaetze` tragen je eine Wächterkopie der beanspruchten Generation. Das Beanspruchen der Generation beim Laden schreibt in einer Transaktion über alle drei Stores den Generationseintrag und beide Kopien; jede andere Transaktion umfasst genau einen Store. IndexedDB reiht Lese-Schreib-Transaktionen nur bei überlappendem Umfang ein (W3C IndexedDB 3.0, §2.7.2), ein Platzschreiben hält so nie einen Journal-Eintrag auf. Der Fake-Speicher kann jedes Schreiben verzögern, scheitern lassen oder nie beantworten und reiht Transaktionen ebenso ein. Wie Plätze, Journal und Generation zusammenwirken, regelt allein Regel 26; dieses GDD wiederholt es nicht.
 3. Spielstand meldet ein Schreiben erst als bestätigt, wenn die Transaktion `oncomplete` meldet, und als gescheitert bei `onerror` oder `onabort`. Jeder Platz wird in einer eigenen Transaktion geschrieben. Jede Transaktion auf `plaetze` oder `journal` liest zuerst die Wächterkopie ihres Stores, jede Transaktion auf `klein` den Generationseintrag im selben Store; ist der gelesene Wert höher als die eigene Generation, bricht Spielstand ab, ohne zu schreiben, und geht nach Gesperrt mit „woanders geöffnet“. Das gilt für Plätze, Journal-Einträge, das Löschen nach Regel 9, `zuletzt_aktiv` und die Zielzeit eines endenden Fensters. Das Beanspruchen bleibt die einzige Transaktion über mehrere Stores.
 
@@ -314,31 +314,34 @@ Spielstand hat kein eigenes Spielgefühl. Es darf das Spiel an zwei Stellen nich
 
 ## UI Requirements
 
-Spielstand besitzt keinen eigenen Bildschirm außer dem Menü Spielstand und den Dialogen für Export und Import. Wo das Menü erreichbar ist, legt die Entscheidungs-Oberfläche fest; das Layout der Bildschirme beim Laden gehört dem GDD Einstieg. Texte sind vorläufig und gehören in die UX-Spezifikation. Alle Bedienelemente liegen im unteren Drittel, damit sie einhändig erreichbar sind (Säule 2).
+Spielstand besitzt keinen eigenen Bildschirm außer dem Menü Spielstand und den Sheets für Export und Import. Export, Import, „Text einfügen“, „Speichern nicht möglich“ und Neue Welt sind Sheets beziehungsweise Bestätigungsstreifen im Sheet, keine Dialoge (Entscheidungs-Oberfläche Regel 7; UX-Spec `spielstand.md`, SP4, Entscheidung des Nutzers 2026-12-08). Wo das Menü erreichbar ist, legt die Entscheidungs-Oberfläche fest; das Layout der Bildschirme beim Laden gehört dem GDD Einstieg. Texte sind vorläufig und gehören in die UX-Spezifikation. Alle Bedienelemente liegen im unteren Drittel, damit sie einhändig erreichbar sind (Säule 2).
 
 **Menü Spielstand**
 
 | Element | Inhalt | Aktion |
 | ---- | ---- | ---- |
-| Stand | Zeit der letzten bestätigten Sicherung; bei „nicht gesichert“ dieser Hinweis | keine |
-| Exportieren | Dialog mit Dateiname `linienwerk-JJJJ-MM-TT.lws` | „Datei sichern / teilen“, „Als Text kopieren“ |
-| Importieren | Datei wählen oder Text einfügen, danach Vergleich (Regel 16) | „Alten zuerst exportieren“, „Ersetzen“, „Abbrechen“ |
-| Messung teilen | Untertitel „Für die Testauswertung“; nur sichtbar, wenn `messung_aktiv` true ist (Test-Messung Regel 12) | öffnet das Sheet „Messung teilen“ |
+| Grund | nur wenn das Menü aus einem Hinweisband geöffnet wurde: erste Lesezeile im Kopf mit dem Grund des Bands (UX-Spec `spielstand.md`, SP1, Entscheidung des Nutzers 2026-12-08) | keine |
+| Stand | Lesezeile im Kopf, kein Eintrag: Zeit der letzten bestätigten Sicherung; bei „nicht gesichert“ dieser Hinweis (UX-Spec `spielstand.md`, SP2) | keine |
+| Exportieren | Sheet mit Stand und Dateiname `linienwerk-JJJJ-MM-TT.lws` im Kopf | zwei Einträge: „Datei sichern / teilen“ (Download bzw. Teilen-Menü) und „Als Text kopieren“ (Kopie); ein Tipp löst die Aktion direkt aus (UX-Spec `spielstand.md`, SL1, Entscheidung des Nutzers 2026-12-08) |
+| Importieren | Sheet mit den Einträgen „Datei wählen“ und „Text einfügen“; „Text einfügen“ öffnet ein eigenes Sheet mit Textfeld und Knopfzeile direkt über der Tastatur (SL2). Danach Vergleich (Regel 16): beide Stände als Lesezeilen im Kopf | über dem Bestätigungsstreifen der Eintrag „Diese Welt zuerst exportieren“, darunter die Knopfzeile „Abbrechen“ / „Ersetzen“ (UX-Spec `spielstand.md`, SL2, SL3, Entscheidung des Nutzers 2026-12-08) |
 | In die App umziehen | nur im Browser-Tab sichtbar; öffnet die Installationsanleitung von Einstieg | „Exportieren“, „Schließen“ |
-| Neue Welt | Hinweis, dass die Welt ersetzt wird; Angebot zum Export | Bestätigung, Umriss-Button |
+| Messung teilen | Untertitel „Für die Testauswertung“; nur sichtbar, wenn `messung_aktiv` true ist (Test-Messung Regel 12) | öffnet das Sheet „Messung teilen“ |
+| Neue Welt | zuerst das Gründungsblatt von Reederei-Identität; danach Kopf „Neue Welt“ mit Name, Farbe und Hafen der neuen Reederei und Hinweis, dass die Welt ersetzt wird | über dem Bestätigungsstreifen der Eintrag „Diese Welt zuerst exportieren“, darunter die Knopfzeile „Abbrechen“ / „Neue Welt“ (Umriss-Button) (UX-Spec `spielstand.md`, SP3, SP4, Entscheidung des Nutzers 2026-12-08) |
 
 **Meldungen**
 
 | Meldung | Auslöser | Ort | Aktion |
 | ---- | ---- | ---- | ---- |
-| Probe im Browser | Start im Safari-Tab (Regel 18) | Hinweisband oben, dauerhaft | Tippen öffnet Anleitung zur Installation und Export |
-| Exportiert, weiter in der App | Export im Tab | Hinweisband ersetzt „Probe im Browser“ bis zum nächsten Start | wie oben |
-| Nicht gesichert | Regel 10 | Hinweisband oben, bis zum nächsten bestätigten Platz | keine |
-| Speicher voll | Platzschreiben scheitert mit Quota-Fehler | Hinweisband oben | Exportieren |
-| Speichern nicht möglich | IndexedDB fehlt oder die neue Welt lässt sich nicht schreiben | Dialog beim Einstieg, danach Hinweisband | Verstanden |
+| Probe im Browser | Start im Safari-Tab (Regel 18) | Hinweisband oben, dauerhaft | Tippen öffnet das Menü Spielstand; dort liegen Export und „In die App umziehen“ |
+| Exportiert, weiter in der App | Export im Tab | Hinweisband ersetzt „Probe im Browser“ bis zum nächsten Start | Tippen öffnet das Menü Spielstand |
+| Nicht gesichert | Regel 10 | Hinweisband oben, bis zum nächsten bestätigten Platz | Tippen öffnet das Menü Spielstand |
+| Speicher voll | Platzschreiben scheitert mit Quota-Fehler | Hinweisband oben | Tippen öffnet das Menü Spielstand; dort liegt Exportieren |
+| Speichern nicht möglich | IndexedDB fehlt oder die neue Welt lässt sich nicht schreiben | Sheet beim Einstieg (SP4), danach Hinweisband | „Verstanden“; ein Tipp auf das Band öffnet das Menü Spielstand |
 | Uhr unplausibel, Ungültige Geräteuhr, Bitte aktualisieren, Migration gescheitert, Beide Spielstandplätze ungültig, Spieldaten beschädigt | Simulationskern und Weltdaten, UI Requirements | Ladebildschirm (Einstieg), mit dem Grund | wie im Kern bzw. in den Weltdaten; Export überall, wo Plätze vorhanden sind, bei beiden ungültig als Rohexport |
 | Woanders geöffnet, Sichern hängt | Simulationskern | Sperre über der Karte | Neu laden; Exportieren |
-| Datei beschädigt, Bitte aktualisieren, Schon geladen | Import (Regel 16, Edge Cases) | Import-Dialog | Schließen |
+| Datei beschädigt, Bitte aktualisieren, Schon geladen | Import (Regel 16, Edge Cases) | Grund-Zeile im Kopf des Import-Sheets, keine eigene Meldung (UX-Spec `spielstand.md`, SZ1, Entscheidung des Nutzers 2026-12-08) | keine; das Import-Sheet bleibt offen |
+
+Jeder Tipp auf ein Hinweisband öffnet das Menü Spielstand; der Kopf des Menüs nennt den Grund des Bands (Entscheidungs-Oberfläche Regel 21; UX-Spec `spielstand.md`, SP1; UX-Spec `hauptbildschirm.md`, W1). Es steht immer nur ein Band, nach Vorrang: Speichern nicht möglich > Speicher voll > Nicht gesichert > Exportiert, weiter in der App > Probe im Browser (UX-Spec `hauptbildschirm.md`, W1, Entscheidung des Nutzers 2026-12-06).
 
 Ablehnungen von Kommandos (`nicht_gesichert`, `wartet_auf_sicherung`, `nicht_live`) zeigt das System, das das Kommando gab, nicht Spielstand (Simulationskern, UI Requirements).
 
@@ -407,7 +410,7 @@ Schwellen wie `platz_takt_s` liest jeder Test aus der Datendatei.
 
 ### Integration: `tests/integration/spielstand/` (FS, U, V, Stub-Systeme; deterministisch)
 
-- **AC-14** (Integration) **GIVEN** ein Stand in `FS`, **WHEN** „neue Welt“ gewählt wird, **THEN** wird zuerst der Export angeboten; ohne Bestätigung bleiben beide Plätze bytegleich. Mit Bestätigung steigt die Generation, beide Plätze tragen den Startzustand, und alte Journal-Einträge werden nicht wiedergegeben, auch wenn `FS` ihr Löschen unterdrückt (Regel 1, Edge Cases).
+- **AC-14** (Integration) **GIVEN** ein Stand in `FS`, **WHEN** „neue Welt“ gewählt wird, **THEN** öffnet zuerst das Gründungsblatt und danach der Bestätigungsstreifen mit dem Eintrag „Diese Welt zuerst exportieren“ (Regel 1, SP3); bricht der Spieler im Gründungsblatt oder im Streifen ab, bleiben beide Plätze bytegleich. Mit Bestätigung steigt die Generation, beide Plätze tragen den Startzustand, und alte Journal-Einträge werden nicht wiedergegeben, auch wenn `FS` ihr Löschen unterdrückt (Regel 1, Edge Cases).
 - **AC-15** (Integration) **GIVEN** eine neue Welt und ein verzögertes Schreiben der beiden ersten Plätze, **WHEN** vorher ein Spielerkommando eintrifft, **THEN** wird es abgelehnt; erst nach zwei Bestätigungen geht der Kern nach Live. Scheitert ein Schreiben, bleibt das Spiel beim Einstieg mit „Speichern nicht möglich“, und das Journal hat 0 Einträge. Wird danach einer der beiden Plätze beschädigt, lädt die neue Welt aus dem anderen.
 - **AC-16** (Integration) **GIVEN** `FS` meldet `oncomplete`, `onerror` beziehungsweise `onabort`, **WHEN** ein Platz geschrieben wird, **THEN** lautet der Status bestätigt, gescheitert beziehungsweise gescheitert; vor `oncomplete` wechselt er nie auf gesichert, und das Protokoll zeigt eine Transaktion je Platz; außer dem Beanspruchen umfasst jede Transaktion genau einen Store (Regeln 2, 3).
 - **AC-17** (Integration) **GIVEN** `ST` im Nachholen über 10 · `nachhol_sicherung_s` Wanduhrsekunden, **WHEN** `U` läuft, **THEN** gibt es genau 10 Platzschreiben und ein weiteres am Ende des Nachholens (Regel 7).

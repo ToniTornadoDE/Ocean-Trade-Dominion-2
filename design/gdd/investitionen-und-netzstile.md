@@ -327,7 +327,7 @@ Die Bildsprache folgt Art Bible Abschnitt 2 „Abrechnung und Investition“. Di
 | Element | Vorgabe | Quelle |
 | ---- | ---- | ---- |
 | Investieren-Blatt | Knochenweiß-Bogen über der Karte; Bogenkopf Petrol mit Kennung in Hausfarbe; die Karte bleibt im oberen Teil sichtbar | Art Bible 2 |
-| Nicht gedeckter Kauf | gedimmt mit einem Satz („Kasse reicht nicht“), nie Zinnober; Zinnober bleibt dem Engpass vorbehalten | Art Bible 2, Engpass |
+| Nicht gedeckter Kauf | gedimmt mit „fehlen N“ in der Unterzeile des Eintrags, nie Zinnober; Zinnober bleibt dem Engpass vorbehalten (UX-Spec `investieren.md`, IV5, Entscheidung des Nutzers 2026-12-08) | Art Bible 2, Engpass |
 | Preise | dunkler Text auf dem Knochenweiß-Bogen; Messing nur für Prognosewerte, nie für Preise | Art Bible 2, Prognose |
 | Gekaufte Linie | erscheint sofort in Hausfarbe auf der Karte, wie jede Linie | Liniennetz |
 | Zusätzlicher Kai | sichtbar am Hafen auf der Karte; die Form legt die Karte fest | Engpass |
@@ -353,17 +353,21 @@ Ein Kauf fühlt sich an wie eine Unterschrift, nicht wie ein Gewinn.
 
 Vorläufig bis `/ux-design` (G-17). Hochformat, Einhandbedienung; alle Schaltflächen im unteren Drittel.
 
+UI-2 und UI-3 sind keine eigenen Ansichten. UI-2 ist der Bestätigungsstreifen im Investieren-Blatt, UI-3 ein Zustand des Blatts; beide sind keine eigene Ebene (Entscheidungs-Oberfläche Regeln 5 und 7; UX-Spec `investieren.md`, IV3, Entscheidung des Nutzers 2026-12-08).
+
 | Nr. | Ansicht | Inhalt | Öffnet aus |
 | ---- | ---- | ---- | ---- |
-| UI-1 | Investieren-Blatt | Kasse; Gruppen Schiffe, Linien, Kais, Regionen mit Preis aus der Lesesicht (Regel 19); nicht gedeckte Einträge gedimmt mit Satz; Netzstil als Wort | Kasse, Hafen-Panel, Verweise der Brennpunkte |
+| UI-1 | Investieren-Blatt | Kasse; Gruppen Schiffe, Linien, Kais, Regionen mit Preis aus der Lesesicht (Regel 19); nicht gedeckte Einträge gedimmt mit „fehlen N“ in der Unterzeile (IV5); Netzstil als Wort in der Kopfzeile | Kontor, Abrechnungsbogen, Hafen-Panel, Verweise der Brennpunkte (UX-Spec `investieren.md`, IV9, Entscheidung des Nutzers 2026-12-08) |
 | UI-2 | Bestätigung (Bestätigungsstreifen im Sheet, Entscheidungs-Oberfläche Regel 7) | Preis, Kasse danach, Nachweis „ja“ oder „Ohne eigenen Nachweis“ (Grenze `investitionen_nachweis_max`); Hinweis bei Kai und Region: nicht rückbaubar; „Kaufen“ und „Abbrechen“ | jeder Eintrag in UI-1 |
-| UI-3 | Linie anlegen | Häfen auf der Karte antippen (2 bis 4, nur erschlossene; Ruf Hafenwahl der Karte, Entscheidungs-Oberfläche Regel 19); danach UI-2 | Eintrag „Neue Linie“ |
+| UI-3 | Linie anlegen (Zustand des Investieren-Blatts) | Häfen auf der Karte antippen (2 bis 4, nur erschlossene; Ruf Hafenwahl der Karte, Entscheidungs-Oberfläche Regel 19); danach der Takt als eigener Schritt; danach UI-2 (UX-Spec `investieren.md`, T A) | Eintrag „Neue Linie“ |
 | UI-4 | Nach dem Schiffskauf | Ort des Schiffs; Angebot zum Zuteilen als Maßnahme (`schiffszahl_setzen`, mit Prognose); „Später“ | Kauf eines Schiffs |
 | UI-5 | Region erschließen | Region in der Liste des Investieren-Blatts wählen, die Karte zeigt deren Häfen nur an (Entscheidung des Nutzers, Entscheidungs-Oberfläche K2a); Preis, Preis der nächsten Region, Kasse danach; Häfen, die wählbar werden | Eintrag „Nächste Region“ |
 
-- Ein abgelehnter Kauf zeigt den Grund als Satz am Eintrag, nicht als Dialog.
+- Ein abgelehnter Kauf zeigt den Grund als Satz am Eintrag, nicht als Dialog. Lehnt der Kern einen Kauf mit `kasse_reicht_nicht` ab, obwohl der Eintrag gedeckt war, lautet der Satz „Die Kasse reicht dafür nicht.“ (UX-Spec `investieren.md`, IV5, Entscheidung des Nutzers 2026-12-08).
 - Bei `preis_abweichend` zeigt der Bestätigungsstreifen den neuen Preis und die neue Kasse danach mit dem Satz „Der Preis hat sich geändert.“; der Kaufknopf bleibt frei.
-- Verweise aus Brennpunkten („Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“) öffnen UI-2 oder UI-3 vorbelegt.
+- Verweise aus Brennpunkten („Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“, „Größere Klasse“) öffnen das Investieren-Blatt als Ebene 2 mit dem passenden Eintrag und offenem Bestätigungsstreifen; „Direkte Linie planen“ öffnet es im Zustand Linie anlegen. Hat ein Brennpunkt mehrere Verweise, öffnet „Investieren ›“ das Blatt mit den Verweisen zuerst (Entscheidungs-Oberfläche Regel 8; UX-Spec `investieren.md`, IV4, Entscheidung des Nutzers 2026-12-08).
+- Beim Schiffskauf wählt der Spieler den Hafen des neuen Schiffs; wählbar sind seine erschlossenen Häfen. Beim Kaikauf gilt dasselbe. Ist der Hafen bekannt (Verweis, Hafen-Panel), öffnet der Streifen direkt; sonst öffnet zuerst die Hafenwahl im Modus „ein Hafen“ (Entscheidungs-Oberfläche Regel 19). Über dem Streifen steht der Eintrag „Hafen: X · ändern ›“ (UX-Spec `investieren.md`, IV11, IV14, Entscheidung des Nutzers 2026-12-08).
+- Ein Kaikauf über die Oberfläche ist immer +1 Kai: Sie gibt `kai_kaufen(hafen, aktuell + 1)`. Ein Hafen, an dem der Spieler schon `kais_max` (4) Kais hat, ist beim Kaikauf nicht wählbar und erscheint hohl. Das Kommando nimmt weiter eine absolute Zielzahl an (Regel 13) (UX-Spec `investieren.md`, IV12, Entscheidung des Nutzers 2026-12-08).
 - Das Stilmaß als Zahl (`hub_pm`) zeigt nur Test-Messung.
 
 > **UX-Hinweis:** Vor den Epics braucht dieses System eine UX-Spezifikation mit `/ux-design` für das Investieren-Blatt und den Ablauf „Linie anlegen“.

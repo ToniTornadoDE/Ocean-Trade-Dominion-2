@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-12-08 (UX-Nachzüge K1–K7 und L1 aus `design/ux/brennpunkt.md` sowie IV1/IV2 aus `design/ux/investieren.md`, entschieden vom Nutzer 2026-12-06 bis 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -231,7 +231,7 @@ Keine eigene Formel, nur Festlegungen:
 
 - **If die Reederei keine eigene Linie hat**: Es gibt keine Brennpunkte, die Liste ist leer und der natürliche Stopp ist sofort erreicht. Ein Kai-Engpass ohne Linie kann nicht entstehen, weil nur zugeteilte Schiffe den Kai anfragen.
 - **If sich die Lesung ändert, während der Spieler die Liste ansieht**: Die Lesesicht ist immer aktuell. Die Oberfläche übernimmt eine neue Liste aber nur beim Öffnen der Liste, beim Schließen eines Sheets und nach jeder angenommenen Maßnahme, damit nichts unter dem Daumen springt.
-- **If ein Brennpunkt verschwindet, während sein Sheet offen ist**: Das Sheet bleibt offen und zeigt „Hier klemmt nichts mehr“. Die Maßnahmen bleiben wählbar, weil sie weiter gültige Kommandos sind; bestätigt der Spieler eine, ist sie eine Maßnahme ohne Brennpunkt (Regel 1).
+- **If ein Brennpunkt verschwindet, während sein Sheet offen ist**: Das Sheet bleibt offen und zeigt „Hier klemmt nichts mehr.“ (`bm_geloest`). Felder, Verweise und Primärknopf sind gesperrt, der Prognose-Lauf ist verworfen. Fokus und Freistellung bleiben, bis der Spieler das Sheet schließt. Es gilt die Entscheidungs-Oberfläche (Edge Cases, AC-27; UX-Spec `brennpunkt.md`, K7, Entscheidung des Nutzers 2026-12-06).
 - **If die Bezugsklasse einer Linie wechselt**: `frachtberg_teu` springt mit ihr (etwa von 180 auf 450 TEU), und ein Frachtberg kann ohne abgebaute Ladung verschwinden oder erscheinen. Das ist gewollt: Die Schwelle misst Schiffsladungen.
 - **If die Füllung einer Linie um `leer_schwelle_pm` pendelt**: „Leere Linie“ erscheint und verschwindet mit den Abfahrten. Es gibt bewusst keine Historie; `leer_min_schiffe` und die Summe über alle Schiffe in Fahrt dämpfen das. Das Pendeln ändert nur die Liste, nie den Zustand.
 - **If eine Linie aufgelöst wird**: Sie trägt keinen Brennpunkt mehr (Lage `KEINE`, keine Schiffe in Fahrt). Ladung, deren Wegplan sie nannte, zählt nach dem neuen Wegplan von Fracht und Nachfrage.
@@ -251,7 +251,7 @@ Keine eigene Formel, nur Festlegungen:
 - **If sich der Zustand zwischen Prognose und Bestätigen ändert**: Jede Maßnahme trägt einen absoluten Zielwert (Soll-Schiffszahl, Stufe, Wahl), nie „+1“. Das besitzende System prüft ihn neu; ist er inzwischen erreicht, kommt `soll_unveraendert`, `takt_unveraendert` oder `wahl_unveraendert`, und das Sheet liest den Katalog neu.
 - **If der Kern nicht in Live ist** (Nachholen, Pausiert, Zeitraffer läuft): Spielerkommandos werden nicht angenommen (Kern Regel 13). Liste und Sheets sind lesbar, der Knopf „Maßnahme bestätigen“ ist gesperrt und nennt den Grund („Netz holt auf“). Während des Zeitraffers gibt es keine Eingabe, auch kein Planen (Zeitraffer, Rückkehr, Logbuch, Regel 8).
 - **If der Spieler erneut tippt, während das Journal noch sichert**: Der Knopf ist ab dem ersten Tipp gesperrt. Kommt doch ein zweites Kommando an, lehnt der Kern es mit `wartet_auf_sicherung` ab (Kern Regel 11).
-- **If das Sichern scheitert** (`nicht_gesichert`): Die Maßnahme wirkt nicht und bekommt keine ID. Das Sheet bleibt mit derselben Wahl offen und zeigt den Grund.
+- **If das Sichern scheitert** (`nicht_gesichert`): Die Maßnahme wirkt nicht und bekommt keine ID. Das Sheet bleibt mit derselben Wahl offen und zeigt den Text des Kerns am Knopf (Entscheidungs-Oberfläche Regel 11).
 - **If der Spieler eine Maßnahme zurücknimmt** (etwa den Takt wieder auf die alte Stufe setzt): Das ist eine neue Maßnahme mit neuer ID, kein Löschen. Beide bekommen ihren Nachweis; zusammen ergeben sie etwa null.
 
 **Nachweis-Grenze**
@@ -362,9 +362,10 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 | ---- | ---- |
 | Karte | Messing `#D4A848`, gestrichelt 6 dp an, 4 dp aus (bei Minus Strich-Punkt 6/2/2/2; Prognose, Visual/Audio), eigene Bahn 3 dp neben der Ziel-Route, Stärke 2, 3 oder 4 dp je Stufe, mindestens 2 × längster Rumpf lang |
 | Karte, `grundsatz_setzen` | offener Messing-Bogen um den Brennpunkt-Hafen nach Prognose; gezeichnet von Karte und Netzdarstellung (2026-11-16) |
-| Sheet | Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), daneben ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente |
-| Gesperrt | Eintrag in Knochen-Zwei, ohne Strichmuster, mit Verweis „Schiff kaufen“ |
-| „Ohne eigenen Nachweis“ | Hinweiszeile über dem Knopf in Knochen-Zwei, ohne Icon in Signalfarbe |
+| Sheet | Jedes Maßnahmen-Feld ist zweizeilig: oben der Name, darunter die Prognose-Zeile. Sie zeigt die Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), links davon ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente. „vorläufig“ steht als „ · vorläufig“ am Ende der Prognose-Zeile, nicht als eigene Zeile (UX-Spec `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07) |
+| Gewählt | Umriss 3 dp in Knochenweiß statt 1,5 dp in Knochen-Zwei; keine Füllung, kein Farbwechsel (UX-Spec `brennpunkt.md`, K4, Entscheidung des Nutzers 2026-12-07) |
+| Gesperrt | Name des Felds mit 40 % Deckkraft, der Grund („Kein freies Schiff“) voll in Knochen-Zwei, ohne Strichmuster; das Feld ist nicht bedienbar. Der Verweis „Schiff kaufen ›“ steht in der Knopfzeile, nicht im Eintrag; bei einem zweiten Verweis heißt der Knopf „Investieren ›“ (UX-Spec `brennpunkt.md`, K6, Entscheidung des Nutzers 2026-12-07) |
+| „Ohne eigenen Nachweis“ | Unterste Lesezeile des Sheet-Kopfs, am selben Ort wie die N18-Warnung (Entscheidungs-Oberfläche Regel 10), in Knochen-Zwei, ohne Icon in Signalfarbe. Stehen beide, stehen sie untereinander; die Reihenfolge ist offen (UX-Spec `brennpunkt.md`, K5 und BP-OQ-5, Entscheidung des Nutzers 2026-12-07) |
 
 Messing steht nie auf dem Knochenweiß-Bogen (1,75:1). Zahl und Wörter der Stufen legt Prognose fest; dieses GDD verlangt höchstens 3 Stufen, damit die Stärken 2, 3 und 4 dp ausreichen.
 
@@ -372,10 +373,13 @@ Messing steht nie auf dem Knochenweiß-Bogen (1,75:1). Zahl und Wörter der Stuf
 
 | Moment | Sichtbar | Dauer |
 | ---- | ---- | ---- |
-| Tipp | Knopf gesperrt, Text „Wird gesichert“ | sofort |
-| Angenommen | Sheet fährt nach unten, danach blendet die Abdeckung aus; parallel läuft der Übergang des besitzenden Systems (Marken gleiten, Umriss-Rumpf in Überführung) | 200 ms, dann 200 ms |
-| Abgelehnt oder `nicht_gesichert` | Sheet bleibt offen, Knopf versetzt sich um ±3 dp, Grund in Knochenweiß (wie Liniennetz und Takt) | 200 ms |
-| Brennpunkt verschwindet bei offenem Sheet | Text „Hier klemmt nichts mehr“, Freistellung bleibt | ohne Übergang |
+| Tipp | Knopf im Druckzustand, alle Eingaben gesperrt; „Wird gesichert“ erst, wenn die Antwort länger als `sichern_verzug_ms` ausbleibt (Startwert 100 ms, data file, Besitzer Entscheidungs-Oberfläche) | sofort gesperrt; Text ab 100 ms |
+| Angenommen | Das Sheet bleibt offen, Fokus und Abdeckung bleiben bis zum Schließen. Das Feld trägt die zitierte Kerbe und „Maßnahme gesetzt“, die Wahl ist aufgehoben. Parallel läuft auf der Karte der Übergang des besitzenden Systems (Marken gleiten, Umriss-Rumpf in Überführung) | am Sheet ohne Übergang |
+| Abgelehnt | Sheet bleibt offen, die Wahl bleibt. Der Grund des besitzenden Systems steht als Satz in Knochenweiß am Eintrag, an der Stelle der Prognose-Zeile. Nichts bewegt sich, es gibt kein Tipp-Echo und kein Rot | ohne Übergang |
+| `nicht_gesichert` | Sheet bleibt offen, die Wahl bleibt; der Text des Kerns steht am Knopf in Knochenweiß. Nichts bewegt sich, kein Tipp-Echo | ohne Übergang |
+| Brennpunkt verschwindet bei offenem Sheet | Text „Hier klemmt nichts mehr.“; Felder, Verweise und Primärknopf gesperrt; Freistellung bleibt bis zum Schließen (Edge Cases; K7) | ohne Übergang |
+
+Es gilt die Entscheidungs-Oberfläche (Regel 11, Visual/Audio, Game Feel, AC-16; UX-Spec `brennpunkt.md`, K1–K3, Entscheidung des Nutzers 2026-12-06; `investieren.md`, IV1/IV2, Entscheidung des Nutzers 2026-12-08).
 | Bearbeitet, Liste | Eintrag bleibt, Zusatz „Maßnahme gesetzt“ in Knochen-Zwei, ohne Gewichtswechsel | |
 | Bearbeitet, Karte | keine Änderung am Brennpunkt; die Engpass-Marke bleibt, bis die Bedingung endet | |
 | Bestätigte Prognose | Die Messing-Strichelung der angenommenen Maßnahme bleibt bis zum Nachweis auf ihrer Bahn stehen und schließt sich dann zur Knochenweiß-Linie des Nachweises (Entscheidung des Nutzers, 2026-11-13; Art Bible, Nachweis). Nur bei Maßnahmen mit eigenem Nachweis, also höchstens `eingriffe_nachweis_max` Bahnen. Beim Bestätigen verschwindet der Vorschau-Strich der Wahl ohne Übergang. Danach steht 1 h Spielzeit lang kein Strich. Ab dann zeigt er die Stufe an `strich_m` und folgt still der vergangenen Zeit (Prognose Regel 14) | bis zum Nachweis |
@@ -402,7 +406,7 @@ Bei reduzierter Bewegung erscheint nur das Schlussbild.
 | Tipp auf Brennpunkt (Liste oder Karte) bis Sheet und Fokus stehen | unmittelbar | höchstens 100 ms bis zum ersten Bild des Sheets, Fokus-Übergang 200 ms |
 | Prognose je Maßnahme | erscheint ohne Warten, darf nachreifen | Stufe innerhalb des Prognose-Budgets (unter 100 ms auf günstigem Gerät, Systemindex High-Risk); dauert es länger als 150 ms, steht „wird gerechnet“ an der Stelle der Stufe, ohne Spinner |
 | Wahl einer Maßnahme | die Karte antwortet am selben Ort | Messing-Strich erscheint, sobald die Prognose den ersten Messpunkt erreicht hat, ohne Platzhalter-Strich; davor steht ab 150 ms „wird gerechnet“ (Prognose, Game Feel) |
-| Bestätigen | fest, nicht feierlich | Knopf sofort gesperrt; „Wird gesichert“ erst ab 150 ms, damit ein schnelles Sichern nicht flackert |
+| Bestätigen | fest, nicht feierlich | Knopf sofort gesperrt (Druckzustand); „Wird gesichert“ erst nach `sichern_verzug_ms` (Startwert 100 ms, data file, Besitzer Entscheidungs-Oberfläche), damit ein schnelles Sichern nicht flackert. Kein Tipp-Echo: Die Antwort ist der Zustand selbst, auch bei einer Ablehnung bewegt sich nichts (Entscheidungs-Oberfläche, Game Feel; UX-Spec `brennpunkt.md`, K2/K3, Entscheidung des Nutzers 2026-12-06; `investieren.md`, IV1/IV2, Entscheidung des Nutzers 2026-12-08) |
 | Natürlicher Stopp | ruhiger Abschluss | Ist alles bearbeitet oder ohne Maßnahme, zeigt die Liste „Alles bearbeitet. Das Netz läuft.“; kein Sound, keine Animation |
 
 - Einhändig: Liste, Sheet, Maßnahmen und Knöpfe liegen im unteren Daumenbereich; jedes Ziel misst mindestens 44 dp (Säule 2).
@@ -420,8 +424,8 @@ Das System besitzt die Inhalte von Brennpunktliste und Brennpunkt-Sheet; die ver
 | Ablauf | Inhalt | Kommando |
 | ---- | ---- | ---- |
 | Brennpunkte ansehen | Liste mit höchstens `brennpunkt_max` Einträgen: Ort, Art als Wort, Zusatz „Maßnahme gesetzt“ oder „Hier hilft gerade keine Maßnahme“; darunter „und N weitere“. Erreichbar über einen Knopf im Daumenbereich der Karte und beim Öffnen nach dem Zeitraffer | keines |
-| Brennpunkt öffnen | Tipp auf Listeneintrag oder auf den Ort auf der Karte: Fokus und Bottom Sheet mit Titel, Beleg-Zeile, bis zu `massnahmen_je_brennpunkt` Maßnahmen mit Prognose, Knopf „Maßnahme bestätigen“, darunter Verweis auf Investitionen | keines |
-| Maßnahme geben | Maßnahme wählen (gefüllt), Prognose auf Karte und im Sheet, „Maßnahme bestätigen“ | `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` |
+| Brennpunkt öffnen | Tipp auf Listeneintrag oder auf den Ort auf der Karte: Fokus und Bottom Sheet mit Titel, Beleg-Zeile, bis zu `massnahmen_je_brennpunkt` Maßnahmen mit Prognose, Knopfzeile mit dem Verweis auf Investitionen links und „Maßnahme bestätigen“ rechts (UX-Spec `brennpunkt.md`, K6, Entscheidung des Nutzers 2026-12-07) | keines |
+| Maßnahme geben | Maßnahme wählen (Umriss 3 dp in Knochenweiß, keine Füllung; UX-Spec `brennpunkt.md`, K4, Entscheidung des Nutzers 2026-12-07), Prognose auf Karte und im Sheet, „Maßnahme bestätigen“ | `takt_setzen`, `schiffszahl_setzen` oder `grundsatz_setzen` |
 | Verweis folgen | „Kai bauen“, „Schiff kaufen“, „Direkte Linie planen“ und „Größere Klasse“ öffnen den Ablauf von Investitionen und Netzstile vorbelegt (Investitionen und Netzstile UI-2, UI-3); der Brennpunkt bleibt in der Liste | keines (Investitionen) |
 | Grundsätze-Blatt | bleibt wie in Engpass und Grundsätze; jeder Wechsel dort ist eine Maßnahme und zeigt Prognose und den Hinweis „Ohne eigenen Nachweis“ wie das Sheet (Regel 1) | `grundsatz_setzen` |
 
@@ -434,11 +438,11 @@ Das System besitzt die Inhalte von Brennpunktliste und Brennpunkt-Sheet; die ver
 | Beleg-Zeile Linie aus dem Takt | „Soll 6 h, Ist 12 h“ mit `ist_abstand_h` | `unterbesetzt`: „Takt ist schon der längste“ |
 | Beleg-Zeile leere Linie | „Schiffe in Fahrt zu N % gefüllt“ mit N = `rund_div(fuellung_pm, 10)` | |
 | Beleg-Zeile Engpass | übernimmt die Zeilen aus Engpass und Grundsätze (Stau seit, Umsteiger) | |
-| Maßnahme Schiffszahl | „Linie Nord: 1 Schiff mehr“ oder „1 Schiff weniger“ | gesperrt: „Kein freies Schiff“ und Verweis „Schiff kaufen“ |
+| Maßnahme Schiffszahl | „Linie Nord: 1 Schiff mehr“ oder „1 Schiff weniger“ | gesperrt: „Kein freies Schiff“ im Feld; der Verweis „Schiff kaufen ›“ steht in der Knopfzeile (K6) |
 | Maßnahme Takt | „Linie Nord: Takt 12 h statt 6 h“ | |
 | Maßnahme Grundsatz | Name der Wahl aus Engpass und Grundsätze („Kurz laden“, „Direkte Fracht zuerst“) mit Satz zur Folge | |
 | Prognose | Stufe als Wort aus der Prognose | über 150 ms: „wird gerechnet“ |
-| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen.“ mit N = `eingriffe_nachweis_max` | nur bei erreichter Grenze |
+| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen.“ mit N = `eingriffe_nachweis_max`, als unterste Lesezeile des Kopfs (K5) | nur bei erreichter Grenze |
 | Knopf | „Maßnahme bestätigen“; gesperrt ohne Wahl | nicht Live: „Netz holt auf“ |
 
 Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden System (Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze); `nicht_gesichert` und `wartet_auf_sicherung` dem Kern.
@@ -609,7 +613,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 - **AC-25** (Logic) **GIVEN** Takt(B) mit Angebot `schiffszahl_setzen(B, 3)`, **WHEN** B vor dem Bestätigen schon 3 Schiffe hat, **THEN** kommt `soll_unveraendert` des besitzenden Systems, und der Katalog wird neu gelesen. Das gilt entsprechend für `takt_unveraendert` und `wahl_unveraendert`.
 - **AC-26** (Logic) **GIVEN** der Kern ist in Nachholen, Pausiert beziehungsweise Zeitraffer, **WHEN** die Liste und ein Sheet gelesen werden, **THEN** sind beide lesbar, und „Maßnahme bestätigen“ ist mit dem Grund „Netz holt auf“ gesperrt. Kein Kommando erreicht den Kern. Ein trotzdem eintreffendes Kommando lehnt der Kern mit `nicht_live` ab.
-- **AC-27** (Logic) **GIVEN** das `Kern-Double` sichert mit 300 ms Verzögerung, **WHEN** zweimal getippt wird, **THEN** geht genau ein Kommando hinaus. Ein per Test-Hook eingeschleustes zweites Kommando wird mit `wartet_auf_sicherung` abgelehnt. **GIVEN** die Antwort `nicht_gesichert`, **THEN** bekommt die Maßnahme keine ID, wirkt nicht, und das Sheet bleibt mit derselben Wahl offen und zeigt den Grund.
+- **AC-27** (Logic) **GIVEN** das `Kern-Double` sichert mit 300 ms Verzögerung, **WHEN** zweimal getippt wird, **THEN** geht genau ein Kommando hinaus. Ein per Test-Hook eingeschleustes zweites Kommando wird mit `wartet_auf_sicherung` abgelehnt. **GIVEN** die Antwort `nicht_gesichert`, **THEN** bekommt die Maßnahme keine ID, wirkt nicht, und das Sheet bleibt mit derselben Wahl offen und zeigt den Text des Kerns am Knopf.
 - **AC-28** (Integration) **GIVEN** FB(1, A) mit Bezugsklasse K und 300 TEU wartend, **WHEN** die Mehrheit der Schiffe von A auf H wechselt, **THEN** steigt die Schwelle von 180 auf 450, und der Frachtberg verschwindet ohne abgebaute Ladung. Beim Rückwechsel erscheint er wieder.
 - **AC-29** (Integration) **GIVEN** FB(2, B), **WHEN** B aufgelöst wird, **THEN** trägt B keinen Brennpunkt mehr, und die Ladung zählt nach dem neuen Wegplan, gegebenenfalls als „kein Weg“ zu keiner Linie.
 - **AC-30** (Logic) **GIVEN** BM-1 mit Befunden bei beiden Besitzern, **WHEN** die Lesesicht für Besitzer 2 gelesen wird, **THEN** enthält sie nur Brennpunkte von N, und die Liste von Besitzer 1 ist unverändert.
@@ -618,13 +622,13 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 
 - **AC-31** (UI) **GIVEN** die Lage aus AC-12, **WHEN** `bm-brennpunktliste.png` entsteht, **THEN** zeigt sie genau Engpass(3), FB(1, A) und Leer(C) in dieser Reihenfolge, dazu „und 2 weitere“. Die Liste liegt im unteren Daumenbereich, jede Zeile misst mindestens 44 dp. Ein bearbeiteter Brennpunkt trägt „Maßnahme gesetzt“ (`bm-liste-bearbeitet.png`).
 - **AC-32** (UI) **GIVEN** FB(1, A) mit gesperrtem „+1 Schiff“ (AC-17) und 3 Maßnahmen im Fenster, **WHEN** das Sheet geöffnet und „Takt dichter“ gewählt wird (`bm-sheet-brennpunkt.png`), **THEN** gilt:
-  - Der gesperrte Eintrag zeigt den Verweis auf Schiff kaufen und ist nicht wählbar.
-  - Der gewählte Eintrag zeigt die Prognose des Doubles und den Knopf „Maßnahme bestätigen“.
-  - Davor steht „Ohne eigenen Nachweis“.
+  - Der gesperrte Eintrag ist nicht wählbar; der Verweis „Schiff kaufen ›“ steht in der Knopfzeile (K6).
+  - Der gewählte Eintrag trägt einen Umriss von 3 dp in Knochenweiß ohne Füllung (K4) und zeigt in seiner zweiten Zeile die Prognose des Doubles; der Knopf „Maßnahme bestätigen“ ist bedienbar.
+  - „Ohne eigenen Nachweis“ steht als unterste Lesezeile des Kopfs (K5).
   - Der Verweis auf Investitionen ist sichtbar.
-  - Das erste Bild des Sheets steht höchstens 100 ms nach dem Tipp, der Messing-Strich im ersten Bild, nachdem das Prognose-Double den ersten Messpunkt geliefert hat; vorher gibt es keinen Strich (Performance-Marken; Prognose, Game Feel). Der gesperrte Eintrag steht in Knochen-Zwei ohne Strichmuster.
+  - Das erste Bild des Sheets steht höchstens 100 ms nach dem Tipp, der Messing-Strich im ersten Bild, nachdem das Prognose-Double den ersten Messpunkt geliefert hat; vorher gibt es keinen Strich (Performance-Marken; Prognose, Game Feel). Beim gesperrten Eintrag steht der Name mit 40 % Deckkraft und der Grund voll in Knochen-Zwei, ohne Strichmuster (K6).
 - **AC-33** (UI) **GIVEN** die drei Sonderlagen, **WHEN** `bm-nichts-mehr.png`, `bm-keine-massnahme.png` und `bm-netz-holt-auf.png` entstehen, **THEN** gilt:
-  - Das erste Sheet zeigt „Hier klemmt nichts mehr“ mit weiter wählbaren Maßnahmen. Wird eine bestätigt, nimmt der Kern sie mit ID an.
+  - Das erste Sheet zeigt „Hier klemmt nichts mehr.“; Felder, Verweise und Primärknopf sind gesperrt, und kein Kommando erreicht den Kern (K7; Entscheidungs-Oberfläche AC-27).
   - Das zweite zeigt nur „Hier hilft gerade keine Maßnahme.“ und den Verweis.
   - Das dritte zeigt den gesperrten Knopf mit „Netz holt auf“.
 - **AC-34** (UI) **GIVEN** die Liste ist offen, **WHEN** per Test-Hook ein neuer Brennpunkt entsteht, **THEN** ändert sich die angezeigte Liste nicht. Sie aktualisiert sich erst beim Schließen eines Sheets, beim erneuten Öffnen oder nach einer angenommenen Maßnahme (`bm-liste-aktualisiert.png`).
@@ -633,7 +637,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
   - Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei.
   - Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A.
   - Bei reduzierter Bewegung erscheint nur das Schlussbild.
-- **AC-36** (UI) **GIVEN** das `Kern-Double` sichert mit 100 ms beziehungsweise 300 ms, und das `Prognose-Double` antwortet nach 200 ms, **WHEN** eine Maßnahme gewählt und bestätigt wird, **THEN** zeigt der Eintrag ab 150 ms „wird gerechnet“ ohne Spinner. „Wird gesichert“ erscheint bei 100 ms nie und bei 300 ms ab 150 ms. Der Knopf ist ab dem Tipp gesperrt.
+- **AC-36** (UI) **GIVEN** das `Kern-Double` sichert mit 50 ms beziehungsweise 300 ms, und das `Prognose-Double` antwortet nach 200 ms, **WHEN** eine Maßnahme gewählt und bestätigt wird, **THEN** zeigt der Eintrag ab 150 ms „wird gerechnet“ ohne Spinner. „Wird gesichert“ erscheint bei 50 ms nie und bei 300 ms ab `sichern_verzug_ms` (100 ms). Der Knopf ist ab dem Tipp gesperrt. Nach der Annahme ist das Sheet offen, das Feld trägt „Maßnahme gesetzt“, und die Wahl ist aufgehoben. **GIVEN** das `Kern-Double` lehnt mit einem Grund ab, **THEN** steht der Grund als Satz am Eintrag, die Wahl bleibt, und kein Element bewegt sich (K1–K3; Entscheidungs-Oberfläche AC-16).
 
 **Regeldaten**
 
