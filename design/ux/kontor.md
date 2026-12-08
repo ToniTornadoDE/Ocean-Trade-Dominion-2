@@ -156,6 +156,7 @@ Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen und Grunds
 | Kontor, Bogen, Kredit, Tilgen | REF 390 × 844 | 555,7 | Drittel 254,3; kein Feld (Kontor, Bogen) bzw. `bedien_h` 68 + 64 = 132 < Drittel (Kredit, Tilgen) |
 | | SE 375 × 667 | 451,3 | Drittel 215,7 |
 | | 320 × 568 | 385,3 | Drittel 182,7 |
+| Darstellung | REF / SE / 320 | 555,7 / 451,3 / 385,3 | `bedien_h` = 1 Feld `zeile_h` 60 (SE, 320: 80), keine Knopfzeile; unter dem Drittel (BF3 B) |
 | Grundsätze-Blatt | REF | 510 | `bedien_h` = Reiter 56 + 3 · 60 + 64 = 300, nach dem größten Reiter (Am Kai, 3 Wahlen) |
 | | SE | 307 | 56 + 3 · 80 + 64 = 360 (K10: längste Prognose-Zeile passt nicht) |
 | | 320 | 208 | 360; über dem Sheet mindestens 80 dp Kopf, Karte darüber |
@@ -177,7 +178,7 @@ Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen und Grunds
 | Bogen-Zeilen | Bogen | Kasse 17 fett, übrige 13; Beträge rechtsbündig, echtes Minus, keine Farbe für Gewinn oder Verlust | Wirtschaft und Abrechnung |
 | Verlauf | Bogen | Balken um eine Nulllinie, plus gefüllt Petrol, minus Umriss; bis `perioden_max` 14 | Wirtschaft und Abrechnung |
 | Bogen-Einträge | Bogen | Investieren, Kredit, Tilgen als Listeneinträge 48 dp | KO8, KO11 |
-| Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung“ mit Segment-Schalter System / An / Aus (Segmente 44 dp, gewählt gefüllt Knochenweiß), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“; keine Knopfzeile, kein Kommando | BF3 B, `interaction-patterns.md` E9 |
+| Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung“ mit Segment-Schalter System / An / Aus (Segmente 44 dp, gewählt gefüllt Knochenweiß), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“ (Wortlaut als Vorschlag, KO-OQ-4); keine Knopfzeile, kein Kommando | BF3 B, `interaction-patterns.md` E9 |
 | „Weiter“ | Bogen in der Folge | Petrol-Pille volle Breite, Primär | KO7, 17 Regel 18 |
 | Stufen-Chips | Kredit, Tilgen | vier Chips 52 dp: Betrag, darunter Prozent; gewählt Umriss 3 dp | 17 Regel 13, `panels.md` |
 | Primärknopf | Kredit, Tilgen, Grundsätze | Text des Systems („Kredit aufnehmen“, „Tilgen“, „Grundsatz setzen“); ohne Wahl gesperrt | 17 Regel 10, KO4 |

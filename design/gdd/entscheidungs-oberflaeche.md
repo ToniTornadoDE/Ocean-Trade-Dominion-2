@@ -490,7 +490,7 @@ Mockup: `.playwright-mcp/eo-feel.png`. Gefühl: am Kontortisch. Wählen ist leic
 | `design/ux/hauptbildschirm.md` | Leiste, Zonen, Hinweisband, Schriftrollen; gemeinsam mit der Karte (deren UX Flag) |
 | `design/ux/brennpunkt.md` | Brennpunktliste, Brennpunkt-Sheet, Prognose-Zeile, Verweise |
 | `design/ux/panels.md` | Hafen-, Linien-, Schiffs-Panel, Fremde Linie |
-| `design/ux/kontor.md` | Kontor (mit Eintrag Logbuch), Abrechnungsbogen, Kredit, Tilgen, Grundsätze-Blatt, Dispo-Band |
+| `design/ux/kontor.md` | Kontor (mit Einträgen Logbuch und Darstellung), Darstellung-Sheet, Abrechnungsbogen, Kredit, Tilgen, Grundsätze-Blatt, Dispo-Band |
 | `design/ux/investieren.md` | Investieren-Blatt, Bestätigungsstreifen, Linie anlegen mit Hafenwahl, Nach dem Schiffskauf |
 | `design/ux/spielstand.md` | Menü Spielstand, Export, Import, Neue Welt |
 
