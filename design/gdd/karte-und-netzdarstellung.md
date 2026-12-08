@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-17, vom Nutzer am 2026-11-17 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
+> **Last Updated**: 2026-12-08 (Nachzüge aus den UX-Specs hauptbildschirm und investieren: `rand_oben_band` (W3), Hafennamen 12 dp (D2), Hafenwahl „ein Hafen“ (IV10); Entscheidungen des Nutzers 2026-12-06 und 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21 (Nachzüge aus dem Cross-GDD-Review: K4, K-a bis K-d, W4, W14))
 > **Last Verified**: 2026-11-16
 > **Creative Director Review (CD-GDD-ALIGN)**: NOT ASSESSED 2026-11-16 — Lean-Modus, Gate übersprungen
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand); Art Bible Prinzip 3 (Ruhe ist der Normalzustand)
@@ -72,7 +72,7 @@ Innerhalb einer Ebene gilt die feste Folge nach `quelle`, damit nichts flackert 
 **Bedienung** (Entscheidungen des Nutzers)
 
 13. **Freihaltezone.** Unten liegt die Leiste von System 17, `leiste_h` 72 dp plus Safe Area (Wert von System 17); ein offenes Sheet gehört ebenfalls System 17. Die Karte zeichnet darunter weiter, nimmt dort aber keine Geste an. In der Übersicht liegt dort kein Kartenelement, weil die Kartenfläche über der Zone endet.
-14. **Gesten der Karte.** Tipp: Bewegung unter `tipp_weg` 12 dp und Dauer unter `tipp_dauer` 500 ms. Ziehen nur in der Nahsicht, ab 12 dp Bewegung; die Karte folgt dem Finger 1:1 und hält beim Loslassen an, ohne Nachlauf. Nur der erste Finger zählt; seine Touch-ID wird beim Aufsetzen gemerkt (iOS liefert IDs ungleich 0, Spike `netz-web-spike-2026-11-08`). Nie: Pinch, Doppeltipp, Langdruck, Ziehen in der Übersicht. Gesperrte Ränder: links und rechts je `rand_seite` 20 dp (Zurück-Wischen im Safari-Tab), oben `rand_oben` 24 dp plus Safe Area (Pull-to-Refresh); dort nimmt die Karte nichts an.
+14. **Gesten der Karte.** Tipp: Bewegung unter `tipp_weg` 12 dp und Dauer unter `tipp_dauer` 500 ms. Ziehen nur in der Nahsicht, ab 12 dp Bewegung; die Karte folgt dem Finger 1:1 und hält beim Loslassen an, ohne Nachlauf. Nur der erste Finger zählt; seine Touch-ID wird beim Aufsetzen gemerkt (iOS liefert IDs ungleich 0, Spike `netz-web-spike-2026-11-08`). Nie: Pinch, Doppeltipp, Langdruck, Ziehen in der Übersicht. Gesperrte Ränder: links und rechts je `rand_seite` 20 dp (Zurück-Wischen im Safari-Tab), oben `rand_oben` 24 dp plus Safe Area (Pull-to-Refresh); dort nimmt die Karte nichts an. Steht ein Hinweisband von System 17 (Regel 21), ist der gesperrte Rand oben `rand_oben_band` 44 dp, damit Band (32 dp) und seine Trefferfläche (44 dp) nicht in die Kartenfläche ragen; `kf_oben` liegt dann 20 dp tiefer (UX-Spec `hauptbildschirm.md`, W3, Entscheidung des Nutzers 2026-12-06).
 15. **Treffer.** Ein Tipp meldet genau ein Ziel an System 17, im Vorrang: Brennpunkt (Hafen oder Linie mit Brennpunkt, mit Art und Ort) > Hafen > eigene Linie > fremde Linie > leer. Liegt an einem Hafen ein Brennpunkt, meldet die Karte den Brennpunkt; das Hafen-Panel öffnet System 17 aus dem Sheet. Rümpfe sind kein Ziel: Ein Tipp auf einen Rumpf trifft seine Linie, ein Rumpf ohne Linie (Überführung, Reede) den nächsten Hafen (Entscheidung des Nutzers). Der Kreis mit `r_hafen` um einen Hafenkern gehört dem Hafen: Liegt der Tipp darin, zählen nur die Ziele dieses Hafens (Brennpunkt am Hafen, Hafen). Ein Brennpunkt an einer Linie ist auf dem Bogen außerhalb der Hafenkreise und über die Rümpfe der Linie tippbar, außerdem über die Brennpunkt-Liste von System 17. „Leer“ nutzt System 17, um Panel oder Fokus zu schließen. Trefferradien und Gleichstand stehen in Formulas.
 
 **Takt und Akku**
@@ -102,7 +102,7 @@ Zwei unabhängige Achsen.
 | Fokus | Abdeckung, Freistellung nach Brennpunkte und Maßnahmen | Ruf von 17 mit Brennpunkt | Ruf von 17, 200 ms |
 | Linienfilter | Abdeckung, Frachtpunkte nur der Linie | Ruf von 17 mit Linie | Ruf von 17, 200 ms |
 | Hafenauswahl | Abdeckung wie Fokus; frei bleiben der Hafen, seine Marke und die eigenen Routen, die ihn anlaufen (Entscheidung des Nutzers) | Ruf von 17 beim Öffnen des Hafen-Panels | Ruf von 17, 200 ms |
-| Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
+| Hafenwahl | Form „Wählen“: Abdeckung wie Hafenauswahl; frei bleiben alle wählbaren Häfen, nicht erschlossene Häfen stehen hohl, gewählte tragen ihre Ziffer 1 bis 4 in Reihenfolge. Form „ein Hafen“ (Schiffs- und Kaikauf): Abdeckung wie „Wählen“; frei bleiben die wählbaren Häfen, nicht wählbare stehen hohl, der gewählte trägt einen Ring statt einer Ziffer; Treffer wertet 17 (Entscheidungs-Oberfläche Regel 19; UX-Spec `investieren.md`, IV10, Entscheidung des Nutzers 2026-12-08, kein neues Verhalten der Karte außer dieser Kennzeichnung). Form „nur zeigen“: frei bleiben nur die übergebenen Häfen einer Region, hohl (noch nicht erschlossen), mit Namen, ohne Ziffern. Treffer meldet die Karte in beiden Formen wie in Regel 15; 17 wertet in „Wählen“ einen Brennpunkt am Hafen als Treffer dieses Hafens und in „nur zeigen“ keinen Treffer (Entscheidungs-Oberfläche Regel 19; Nachzug 2026-11-18 zu K2a, kein neues Verhalten der Karte) | Ruf von 17 bei „Linie anlegen“ mit den gewählten Häfen; Ruf von 17 „nur zeigen“ beim Erschließen einer Region | Ruf von 17, 200 ms |
 | Einstieg | Abdeckung neutral und höher; frei bleibt nur das gerufene Element (Hafen, Linie, Rumpf, Frachtpunkte eines Hafens oder Brennpunkt-Marke) samt Führungsring | Ruf von 19 | Ruf von 19 |
 
 Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Einstieg schließen einander aus; der letzte Ruf gilt. Kommt während Rückkehr-Einsetzen oder Nachweis-Folge ein solcher Ruf, steht zuerst das Schlussbild, dann gilt der Ruf.
@@ -137,7 +137,9 @@ Lauf schließt alle anderen Darstellungen aus. Fokus, Linienfilter, Hafenauswahl
 
 The massstab_ue formula is defined as:
 
-`massstab_ue = min((B − 2·rand_seite) / 390, (H − safe_o − rand_oben − leiste_h − safe_u) / 844)`
+`massstab_ue = min((B − 2·rand_seite) / 390, (H − safe_o − rand_o − leiste_h − safe_u) / 844)`
+
+`rand_o` = `rand_oben_band`, wenn ein Hinweisband steht, sonst `rand_oben` (Regel 14; W3).
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
@@ -146,11 +148,12 @@ The massstab_ue formula is defined as:
 | H | float | 568 bis 1000 | calculated | Bildhöhe in dp |
 | rand_seite | float | 12 bis 32 | data file | Gesperrter Seitenrand (Regel 14), Startwert 20 |
 | rand_oben | float | 16 bis 40 | data file | Gesperrter Rand unter der Safe Area oben (Regel 14), Startwert 24 |
+| rand_oben_band | float | 44 bis 60 | data file | Gesperrter Rand oben, solange ein Hinweisband steht (Regel 14), Startwert 44; mindestens die Trefferfläche des Bands (44 dp, 17 Regel 21) (UX-Spec `hauptbildschirm.md`, W3, Entscheidung des Nutzers 2026-12-06) |
 | safe_o, safe_u | float | 0 bis 60 | calculated | Safe Area oben und unten, vom Betriebssystem |
 | leiste_h | float | 56 bis 96 | data file | Höhe der Leiste von System 17, Startwert 72; gehört 17 (Entscheidungs-Oberfläche, Formulas) |
 
 **Output Range:** etwa 0,5 bis 1,1. Keine Untergrenze (Entscheidung des Nutzers): Auf kleinen Geräten rücken die Häfen enger, Ringstapel fallen nach `ringe_ueberlappen` auf einen Ring plus Ziffer, die Nahsicht hilft. Die Welt steht mittig in der Kartenfläche; die übrige Breite verteilt sich links und rechts.
-**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653.
+**Example:** 390 × 844 mit Safe Area 47 und 34: min(350 / 390 = 0,897; 667 / 844 = 0,790) = **0,790**. Die Welt ist 308 dp breit, 40,9 dp Rand je Seite, also mehr als `rand_seite`. iPhone SE (375 × 667, 20 und 0): min(0,859; 551 / 844 = 0,653) = 0,653. Mit stehendem Hinweisband: Referenz 647 / 844 = **0,767**, iPhone SE 531 / 844 = 0,629 (W3). Wie die Karte beim Erscheinen oder Verschwinden eines Bands auf den neuen Maßstab wechselt, ist offen (Open Questions, OQ-10).
 
 ### nah_versatz
 
@@ -404,6 +407,7 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). Abgeleitet 
 | `r_linie` | 22 dp | 14 bis 28 | Falsche Linie an Knoten | Linie schwer zu treffen | `r_hafen` (ein großer Hafenradius überdeckt Linien in Hafennähe) |
 | `rand_seite` | 20 dp | 12 bis 32 | Welt kleiner (`massstab_ue`) | Zurück-Wischen im Safari-Tab löst aus | `massstab_ue` |
 | `rand_oben` | 24 dp | 16 bis 40 | Welt kleiner (`massstab_ue`) | Pull-to-Refresh löst aus | `massstab_ue` |
+| `rand_oben_band` | 44 dp | 44 bis 60 | Welt bei stehendem Band kleiner (`massstab_ue`) | Trefferfläche des Hinweisbands ragt in die Kartenfläche | `rand_oben`, 17 Regel 21 (W3) |
 | `tipp_weg` | 12 dp | 8 bis 20 | Kurzes Ziehen wird zum Tipp | Zittriger Tipp wird Ziehen | – |
 | `tipp_dauer` | 500 ms | 300 bis 800 | Langdruck zählt als Tipp | Langsamer Tipp geht verloren | – |
 | `fokus_luft` | 16 dp | 8 bis 32 | Karte fährt weiter als nötig | Fokus klebt am Sheet | – |
@@ -477,7 +481,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 | Zone | Maß | Geste der Karte |
 | ---- | ---- | ---- |
 | Safe Area oben | vom Gerät | keine |
-| Rand oben | `rand_oben` 24 dp unter der Safe Area | keine |
+| Rand oben | `rand_oben` 24 dp unter der Safe Area; steht ein Hinweisband, `rand_oben_band` 44 dp (UX-Spec `hauptbildschirm.md`, W3, Entscheidung des Nutzers 2026-12-06) | keine |
 | Ränder seitlich | je `rand_seite` 20 dp | keine |
 | Kartenfläche | Rest | Tipp; Ziehen nur in der Nahsicht |
 | Freihaltezone unten | `leiste_h` 72 dp plus Safe Area, gehört 17 | keine; die Karte zeichnet darunter weiter |
@@ -489,7 +493,7 @@ Mockup: `.playwright-mcp/kn-feel.png`. Gefühl: eine gedruckte Seekarte, die ruh
 - **Ruf-Eingänge.** Nah, Welt, Fokus, Linienfilter, Hafenauswahl, Hafenwahl und Sheet-Oberkante für den Auto-Versatz (17); Lauf, Lauf-Ende und Halbblatt-Oberkante (16); Einstieg und Welt (19). Ausgehend: Treffer und Ausschnitt-Zustand (17), Element-Rechtecke (17 und 19), „Tipp im Lauf“ und „Ende der Einsetz-Folge“ (16). Die Ruf-Formate stehen in Detailed Design (Interactions).
 - **Tippziele.** Jedes Ziel hat mindestens 44 dp Trefferfläche (`r_hafen` und `r_linie` je 22 dp, Formel `treffer`).
 
-**Text.** Auf der Karte stehen nur Hafennamen und die Ziffern der Ringstapel, in Knochen-Zwei nach der Art Bible. Die Schriftgröße legt die UX-Spec des Hauptbildschirms fest; sie schrumpft nie, auch nicht in der Übersicht (Regel 6).
+**Text.** Auf der Karte stehen nur Hafennamen und die Ziffern der Ringstapel, in Knochen-Zwei nach der Art Bible. Hafennamen haben im MVP die feste Größe 12 dp (Schriftrolle Hafenname, UX-Spec `hauptbildschirm.md`, D2, Entscheidung des Nutzers 2026-12-06); sie schrumpft nie, auch nicht in der Übersicht (Regel 6).
 
 **Ausrichtung und Zoom.** Nur Hochformat. Einen Hinweis bei Querformat zeigt System 17. Browser-Zoom und Doppeltipp-Zoom müssen im Web-Export gesperrt sein; wie, entscheidet ein ADR (Open Question).
 
@@ -526,7 +530,7 @@ Mockup: `.playwright-mcp/kn-xr.png`. Abgleich mit Dependencies: alle zehn GDDs d
 
 **Logic (automatisiert)**
 
-- **AC-1** (`massstab_ue`) **GIVEN** `KN_REF`, **WHEN** der Maßstab gerechnet wird, **THEN** ist er 0,790, und die Welt steht mit 40,9 dp Rand links und rechts; ihr oberer Rand liegt bei 71 dp (Safe Area 47 plus `rand_oben` 24). Mit 375 × 667 und Safe Area 20 und 0 ist er 0,653, mit 320 × 568 (Safe Area 20 und 0) 0,536; es gibt keine Untergrenze.
+- **AC-1** (`massstab_ue`) **GIVEN** `KN_REF`, **WHEN** der Maßstab gerechnet wird, **THEN** ist er 0,790, und die Welt steht mit 40,9 dp Rand links und rechts; ihr oberer Rand liegt bei 71 dp (Safe Area 47 plus `rand_oben` 24). Mit stehendem Hinweisband ist er 0,767, und der obere Rand liegt bei 91 dp (`rand_oben_band` 44; W3). Mit 375 × 667 und Safe Area 20 und 0 ist er 0,653, mit 320 × 568 (Safe Area 20 und 0) 0,536; es gibt keine Untergrenze.
 - **AC-2** (`nah_versatz`) **GIVEN** `KN_REF` in der Nahsicht (`s_n` 1,581), **WHEN** `vx` auf −300, auf 50 und auf die Mitte Hamburg gesetzt wird, **THEN** ergibt sich −246,4, 20 und −108,5. Mit einer Fake-Kartenfläche von 700 dp Breite steht die Welt waagrecht mittig.
 - **AC-3** (`auto_versatz`) **GIVEN** `KN_REF` und ein Fokus-Rechteck 160 bis 520, **WHEN** `FAKE_17` die Sheet-Oberkante 470 meldet, **THEN** ist `dy` −66. Liegt das Rechteck schon frei (100 bis 300), ist `dy` 0. Ist es höher als der freie Teil (100 bis 700), ist `dy` −29 (Oberkante an `kf_oben` 71).
 - **AC-4** (`platz_kosten`) **GIVEN** Rotterdam mit Routen in den Sektoren 0, 1, 3, 4, 10, Landsektoren 2, 5, 6, Name `land` und einem Engpass, **WHEN** die Platzwahl läuft, **THEN** steht die Marke in Sektor 7 und der Name in Sektor 2. Kollidiert die Marke in allen Sektoren, rückt sie zuerst auf der Winkelhalbierenden von Sektor 7 nach außen, dann in den nächstgrößeren routenfreien Sektor; erst wenn beides scheitert, steht sie im Sektor mit den wenigsten Kollisionen. Ohne Engpass steht der Name ebenfalls in Sektor 2. Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt.
@@ -597,4 +601,5 @@ Mockup: `.playwright-mcp/kn-oq.png`. Der Querformat-Hinweis gehört System 17 un
 | OQ-6 | Wirken 1,5-dp-Ringe in Godot 4.7 ohne Antialiasing-Saum zu dünn? | `technical-artist` | Gerätetest vor `/create-epics` |
 | OQ-7 | Reicht die Engpass-Marke mit 16 dp bei Farbfehlsicht am Gerät? | `art-director` | Gerätetest vor `/create-epics` |
 | OQ-8 | Braucht die Karte eine Textalternative (Liste der Häfen, Linien, Brennpunkte) für Screenreader? | `ux-designer` | bis Alpha |
-| OQ-9 | Welche Schriftgröße haben Hafennamen? | `ux-designer` | `/ux-design` Hauptbildschirm |
+| OQ-9 | ~~Welche Schriftgröße haben Hafennamen?~~ Beantwortet für das MVP: 12 dp (UX-Spec `hauptbildschirm.md`, D2, 2026-12-06; UI Requirements, Text). | `ux-designer` | erledigt |
+| OQ-10 | Wechselt die Karte ohne Übergang auf den neuen Übersichtsmaßstab, wenn ein Hinweisband erscheint oder verschwindet (`massstab_ue` mit `rand_oben_band`)? Vorschlag der UX-Spec `hauptbildschirm.md` (W3), nicht entschieden. | Nutzer, `ux-designer` | vor `/create-epics` |

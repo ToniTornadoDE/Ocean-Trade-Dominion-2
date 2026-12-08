@@ -603,13 +603,14 @@ formulas:
       - rand_seite
       - safe_o
       - rand_oben
+      - rand_oben_band
       - leiste_h
       - safe_u
     output_range: [0.5, 1.5]
-    expression: "min((B - 2*rand_seite)/390, (H - safe_o - rand_oben - leiste_h - safe_u)/844)"
-    notes: "Übersichtsmaßstab der Welt im Referenzraum 390 x 844 dp; 0,790 bei 390 x 844 mit Safe Area 47/34. Nur Positionen skalieren. Alt 0,819 ohne rand_oben, geändert nach Design-Review 2026-11-17 (Kartenfläche ohne gesperrten oberen Rand)."
+    expression: "min((B - 2*rand_seite)/390, (H - safe_o - rand_o - leiste_h - safe_u)/844); rand_o = rand_oben_band bei stehendem Hinweisband, sonst rand_oben"
+    notes: "Übersichtsmaßstab der Welt im Referenzraum 390 x 844 dp; 0,790 bei 390 x 844 mit Safe Area 47/34, mit stehendem Hinweisband 0,767 (UX-Spec hauptbildschirm.md, W3, 2026-12-06). Nur Positionen skalieren. Alt 0,819 ohne rand_oben, geändert nach Design-Review 2026-11-17 (Kartenfläche ohne gesperrten oberen Rand)."
     added: 2026-11-16
-    revised: 2026-11-17
+    revised: 2026-12-08
   - name: stauchung_x
     status: active
     source: design/gdd/karte-und-netzdarstellung.md
@@ -696,9 +697,9 @@ formulas:
       - kopf_min
     output_range: [0, 1000]
     expression: "clamp(H - safe_u - inhalt_h, min(kf_oben + karte_rest, daumen_oben - griff_h - kopf_min), H - safe_u - sheet_min); inhalt_h = griff_h + kopf_h + min(felder_h + liste_h + knopf_zone, daumen_h)"
-    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570; Brennpunkt an einer Linie 496, Brennpunkt-Sheet eines Hafens 448, Kontor mit 7 Einträgen 463,7."
+    notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570, mit stehendem Hinweisband 291 bis 570 (kf_oben + 20, W3); Brennpunkt an einer Linie 460, Brennpunkt-Sheet eines Hafens 400 (zeile_h 60, K10), Kontor mit 8 Einträgen 463,7 (KO12). Nachzug UX-Specs 2026-12-08."
     added: 2026-11-18
-    revised: 2026-11-19
+    revised: 2026-12-08
 constants:
   - name: spielsekunde
     status: active
@@ -1466,8 +1467,18 @@ constants:
       - design/gdd/karte-und-netzdarstellung.md
       - design/gdd/entscheidungs-oberflaeche.md
     value: 24
-    unit: dp gesperrter Rand unter der Safe Area oben ohne Kartengeste (data file, 16 bis 40)
+    unit: dp gesperrter Rand unter der Safe Area oben ohne Kartengeste (data file, 16 bis 40); steht ein Hinweisband, gilt rand_oben_band
     added: 2026-11-16
+    revised: 2026-12-08
+  - name: rand_oben_band
+    status: active
+    source: design/gdd/karte-und-netzdarstellung.md
+    referenced_by:
+      - design/gdd/karte-und-netzdarstellung.md
+      - design/gdd/entscheidungs-oberflaeche.md
+    value: 44
+    unit: dp gesperrter Rand unter der Safe Area oben, solange ein Hinweisband steht (data file, 44 bis 60; UX-Spec hauptbildschirm.md, W3, Entscheidung des Nutzers 2026-12-06)
+    added: 2026-12-08
     revised: ""
   - name: r_hafen
     status: active
