@@ -596,9 +596,9 @@ requirements:
 - id: TR-spielstand-002
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder (84 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert (SP:33-34, AC-01..04 SP:383-386)."
+  requirement: "Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte; Sicherungszeit nach Spielzeit, Entscheidung des Nutzers 2026-12-09), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus 5 Typen (int64, Text, Bytes, Liste, Tabelle), Tabellen nur Int- oder nur Text-Schlüssel, sortiert; Fließkomma/gemischte Schlüssel → Kodieren scheitert (SP:33-34, AC-01..04 SP:390-393)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-09"
   status: active
 
 - id: TR-spielstand-003

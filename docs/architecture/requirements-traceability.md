@@ -210,7 +210,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-schiffe-011 | schiffe | Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter … | ADR-0002 §9 Schritt 7 (Z.159); ADR-0004 §9 | 🟡 |
 | TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-spielstand-001 | spielstand | Eigene IndexedDB-Datenbank mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fak… | ADR-0002, ADR-0008 | 🟡 |
-| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 10 int64-LE-Felder, Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 | 🟡 |
+| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 | 🟡 |
 | TR-spielstand-003 | spielstand | Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53. | ADR-0002 | 🟡 |
 | TR-spielstand-004 | spielstand | Reservierte Eigenabschnitte `log`, `verwaltung`, `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein S… | ADR-0002 | 🟡 |
 | TR-spielstand-005 | spielstand | Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` ode… | ADR-0002, ADR-0003 | 🟡 |

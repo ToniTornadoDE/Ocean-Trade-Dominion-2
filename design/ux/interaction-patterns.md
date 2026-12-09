@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
+> **Last Updated**: 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), UX-Specs `hauptbildschirm.md`, `brennpunkt.md`, `panels.md`, `kontor.md`, `investieren.md`, `spielstand.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/patterns-block1.png` (Grundform, PB1), `patterns-block2.png` (Rahmen und Eingabe), `patterns-block3.png` (Bestätigung und Lesen)
 > **Errata Mockups**: `patterns-block1.png` zeigt noch „Zu entscheiden: PB1“. PB1 ist entschieden (A: Einträge in Sheets mit Feldern `zeile_h`); es gilt der Text dieser Bibliothek.
@@ -18,7 +18,7 @@ Gemeinsamer Rahmen für alle Muster:
 
 - **Plattform.** iPhone im Hochformat, nur Touch, ein Finger. Kein Ton, keine Haptik im MVP.
 - **Daumenbereich.** Alles Bedienbare liegt unter `daumen_oben` (17 Regel 1, Formel `daumen_oben`). Darüber stehen nur Lesezeilen und genau drei Ansichts-Elemente: Hinweisband, Griff, „‹ Zurück“. Die Reiter (R5) liegen als eigene Zeile direkt unter `daumen_oben` (17 Regel 1, Entscheidung R).
-- **Maße.** Trefferfläche mindestens 44 × 44 dp. Knöpfe 48 dp. Einträge 48 dp in Sheets ohne Felder, sonst `zeile_h` (60, auf schmalen Bildern 80; PB1 A).
+- **Maße.** Trefferfläche mindestens 44 × 44 dp. Knöpfe 48 dp. Einträge 48 dp in Sheets ohne Felder, sonst `zeile_h` (60, auf schmalen Bildern 80; PB1 A). Ausnahme: „Hafen ansehen“ und die Einträge des Linien-Panels bleiben 60 dp hoch; `liste_min` ist die Höhe des jeweiligen Eintrags (17, UR17).
 - **Farbe.** Petrol-Hoch als Fläche, Knochenweiß als Text, Knochen-Zwei als Nebentext und Umriss. Messing nur für Prognose, Zinnober nur für die Engpass-Marke. Kein Zustand hängt an Farbe allein (`accessibility-requirements.md`).
 - **Bewegung.** Ease-out, kein Federn, kein Tipp-Echo. Alle Dauern, die Unterbrechungsregel und reduzierte Bewegung stehen in den Animation Standards.
 - **Texte.** Wortlaute gehören dem besitzenden System; 17 legt Ort und Ablauf fest.
@@ -49,13 +49,14 @@ Gemeinsamer Rahmen für alle Muster:
 | B1 | Bestätigungsstreifen | Modal | Rückfrage im Sheet vor Kauf und Unumkehrbarem | Investieren, Panels, Spielstand |
 | B2 | Rettungs-Eintrag | Eingabe | „Diese Welt zuerst exportieren“ vor Unumkehrbarem | Spielstand |
 | B3 | Senden-Zustand | Rückmeldung | Druckzustand, „Wird gesichert“, Tipps verfallen | alle mit Kommando |
-| B4 | Kerbe als Bestätigung | Rückmeldung | V-Kerbe und Wort nach Erfolg | Brennpunkt, Kontor, Spielstand |
+| B4 | Kerbe als Bestätigung | Rückmeldung | V-Kerbe und Wort nach Erfolg | Brennpunkt, Kontor, Spielstand, Investieren (Kai, Linie) |
 | L1 | Lesezeile und Grund-Zeile | Datenanzeige | Kopfzeilen über `daumen_oben` | alle |
 | L2 | Prognose-Zeile | Datenanzeige | Muster plus Wort unter dem Feldnamen | Brennpunkt, Panels, Kontor, Investieren |
 | L3 | Gesperrt mit Grund | Rückmeldung | 40 % plus Satz, „Netz holt auf“ | alle |
 | L4 | Fokus auf der Karte | Overlay | Ort freistellen, Rest dämpfen | Brennpunkt |
 | L5 | Band im Sheet | Rückmeldung | Umriss-Band mit „!“ und Satz | Kontor, Abrechnungsbogen (Dispo) |
 | L6 | Leerzustand | Datenanzeige | Lesezeile statt leerer Liste | Brennpunkt, Panels, Kontor |
+| L7 | Nachweis-Warnung (N18) | Rückmeldung | Lesezeile mit Nachweis-Zeichen vor dem Bestätigen eines Eingriffs | Brennpunkt, Panels, Kontor, Investieren |
 
 **Ausgeschlossene Standard-Muster.** Diese Muster der Vorlage gibt es in 17 nicht; jedes hat einen Ersatz.
 
@@ -194,7 +195,7 @@ Mockup: `patterns-block2.png`.
 **Description**: Eine Zeile mit Name, optionaler Unterzeile und Pfeil „›“ öffnet eine andere Oberfläche.
 
 **Specification**:
-- Höhe 48 dp in Sheets ohne Felder; in Sheets mit Feldern `zeile_h` (60, schmal 80), damit Felder und Liste ein Raster teilen (PB1 A, 17 `liste_min`).
+- Höhe 48 dp in Sheets ohne Felder; in Sheets mit Feldern `zeile_h` (60, schmal 80), damit Felder und Liste ein Raster teilen (PB1 A). Ausnahme: „Hafen ansehen“ und die Einträge des Linien-Panels bleiben 60 dp hoch. 17 `liste_min` ist die Höhe des jeweiligen Eintrags (UR17).
 - Name Rolle Feld, Unterzeile Rolle Nebentext mit dem Stand (Saldo, Preis, Zeit). Trennlinie 1 dp Knochen-Zwei 25 %.
 - Nicht verfügbar: Name 40 %, Grund in der Unterzeile, kein Pfeil.
 - Lange Listen scrollen im Listenbereich, „scrollt · N weitere“ am unteren Rand.
@@ -445,21 +446,22 @@ Mockup: `patterns-block3.png`.
 ### B4 Kerbe als Bestätigung
 
 **Category**: Rückmeldung
-**Used In**: Brennpunkt („Maßnahme gesetzt“), Kontor (Grundsatz gesetzt), Spielstand („Gesichert als Datei“, „Kopiert“)
+**Used In**: Brennpunkt („Maßnahme gesetzt“), Kontor (Grundsatz gesetzt), Spielstand („Gesichert als Datei“, „Kopiert“), Investieren (Kauf von Kai und Linie, IZ1)
 
-**Description**: Erfolg zeigt die V-Kerbe des Nachweises in Knochenweiß mit einem Wort, am Ort der Aktion.
+**Description**: Erfolg zeigt die V-Kerbe des Nachweises in Knochen-Zwei mit einem Wort, am Ort der Aktion (BP-OQ-10, Entscheidung des Nutzers 2026-12-09).
 
 **Specification**:
-- Kerbe 16 × 10 dp und Wort in Zeile 2 des Eintrags oder Felds.
+- Kerbe 16 × 10 dp und Wort in Zeile 2 des Eintrags oder Felds, beide in Knochen-Zwei.
+- Käufe im Investieren-Blatt: Das Blatt kehrt zur Liste zurück, die Kopfzeile „Gekauft: …“ steht oben. Beim Kai trägt der Eintrag des Kaufs die Kerbe, bei einer Linie der neue Linien-Eintrag, nicht „Neue Linie“. Kerbe und Kopfzeile stehen bis zur nächsten Wahl (Investitionen und Netzstile, Game Feel, IZ1; `investieren.md`, IV-OQ-8, Entscheidung des Nutzers 2026-12-09).
 - Wahl danach aufgehoben; das Sheet bleibt offen. Ausnahmen: Kredit und Tilgen schließen nach der Annahme zur Herkunft (17 Regel 11, KZ1); nach dem Auflösen einer Linie schließt der Stapel (`panels.md` Z1).
 - Hat das System einen Satz zur Wirkung („Gilt ab der nächsten Zuweisung.“), steht er als Lesezeile im Kopf (17 Regel 11).
 - Kein Häkchen, kein Farbblitz, kein Toast; erscheint ohne Übergang.
 
 **When to Use**: jede angenommene Aktion, die am Ort sichtbar bleiben soll.
-**When NOT to Use**: Käufe, die die Oberfläche wechseln (Investieren zeigt „Gekauft: …“ in der Liste, IZ1).
+**When NOT to Use**: Kauf einer Region (nur die Kopfzeile „Gekauft: …“, denn „Nächste Region“ zeigt danach die folgende Region oder fehlt); Kauf eines Schiffs (die Oberfläche wechselt zu „Nach dem Schiffskauf“; die Kerbe dort gehört zu `schiffszahl_setzen`).
 
 **Zustände**: gesetzt (Kerbe und Wort); nach neuer Wahl wieder wählbar.
-**Accessibility**: Kerbe plus Wort in Knochen-Zwei oder Knochenweiß, kein Farbsignal. Das Wort bricht bei 130 % um, das Feld behält seine Höhe nach K10.
+**Accessibility**: Kerbe plus Wort in Knochen-Zwei, kein Farbsignal. Das Wort bricht bei 130 % um, das Feld behält seine Höhe nach K10.
 **Umsetzung**: Satz zur Wirkung vom besitzenden System (17 Regel 11).
 
 ### Lesen und Datenanzeige
@@ -479,7 +481,7 @@ Mockup: `patterns-block3.png`.
 **When to Use**: Stand, Beleg, Grund, Satz zur Wirkung.
 **When NOT to Use**: als Bedienelement; nichts über `daumen_oben` ist tippbar außer den drei Ansichts-Elementen Hinweisband, Griff und „‹ Zurück“ (17 Regel 1).
 
-**Zustände**: Lesezeile; Grund-Zeile (Knochenweiß); Warnung zum Eingriff als unterste Lesezeile mit Nachweis-Zeichen, sobald eine Wahl besteht (17 Regel 10); leer („–“).
+**Zustände**: Lesezeile; Grund-Zeile (Knochenweiß); Warnung zum Eingriff mit Nachweis-Zeichen, sobald eine Wahl besteht, Ort und Reihenfolge nach L7 (17 Regel 10); leer („–“).
 **Accessibility**: Kontrast mindestens 4,5:1 (Knochen-Zwei 5,25:1). Bei 130 % brechen Zeilen um und der Kopf scrollt.
 **Umsetzung**: Kopfhöhe bis `sheet_oben` (17 Formulas).
 
@@ -585,6 +587,31 @@ Alle Wechsel ohne Übergang.
 **Accessibility**: Satz statt Fläche; bei 130 % bricht er um.
 **Umsetzung**: Satz vom besitzenden System.
 
+### L7 Nachweis-Warnung (N18)
+
+**Category**: Rückmeldung
+**Used In**: Brennpunkt (Kopf), Linien-Panel (Kopf), Kontor (Grundsätze, Kopf), Investieren (Streifen von `linie_kaufen` und `kai_kaufen`), Linien-Panel (Streifen von `linie_aufloesen`)
+
+**Description**: Vor dem Bestätigen eines Eingriffs sagt eine Lesezeile mit dem Nachweis-Zeichen, dass ein laufender Nachweis dadurch ohne Ergebnis bleibt. Sie warnt, sperrt aber nichts.
+
+**Specification**:
+- Auslöser: Die Lesesicht meldet `verdraengt_bei_naechstem_eingriff` = wahr. 17 liest den Wert vor dem Bestätigen über `LesesichtPort` (17 Regel 10; Nachweis N18, AC-77). Meldet die Lesesicht den Wert nicht, steht keine Warnung.
+- Inhalt: Nachweis-Zeichen (offener Strich mit V-Knick, Knochenweiß) und Hinweistext des Nachweises, Rolle Nebentext, bis 2 Zeilen. Kein Zinnober, kein Messing.
+- Ort im Sheet: Lesezeile (L1) im Kopf über `daumen_oben`, sobald eine Wahl besteht. Ohne Wahl oder nach Aufheben der Wahl entfällt sie (`panels.md`, `brennpunkt.md`).
+- Ort im Bestätigungsstreifen: Zeile im Text des Streifens, bei Kommandos mit Eingriffs-ID ungleich 0 (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`). Bei `schiff_kaufen` und `region_erschliessen` (ID 0) steht sie nie (Investitionen und Netzstile Regeln 7 bis 9; `investieren.md`, IV-OQ-7).
+- Reihenfolge von oben, im Kopf wie im Streifen: Satz zur Folge (nur bei gewählter Grundsatz-Maßnahme, UR9), N18-Warnung, „Ohne eigenen Nachweis“ direkt über `daumen_oben` bzw. als letzte Nachweis-Zeile des Streifens. Was nicht gilt, entfällt ohne Lücke (17 Regel 10; `brennpunkt.md` K5, UR8; `investieren.md`, IV-OQ-7, Entscheidung des Nutzers 2026-12-09).
+- Sprung des Kopfs: Erscheint die Warnung im Kopf, springt der Kopf ohne Animation so weit, dass die Warnung ganz sichtbar ist. Steht „Ohne eigenen Nachweis“ darunter und reicht der Platz nicht (320 × 568), wird der Hinweis angeschnitten, nicht die Warnung. Danach scrollt der Spieler frei (UR14, präzisiert durch UR16, Entscheidung des Nutzers 2026-12-09). Im Streifen gibt es keinen Sprung; sein Text scrollt nach B1.
+- `daumen_oben`, Felder und Knopfzeile ändern sich nicht. Die Warnung kostet keinen Tipp; der Primärknopf bleibt frei und sendet beim ersten Tipp.
+
+**When to Use**: jedes Bestätigen eines Eingriffs mit eigener Eingriffs-ID, wenn die Lesesicht die Verdrängung meldet.
+**When NOT to Use**: Kommandos mit Eingriffs-ID 0 (`schiff_kaufen`, `region_erschliessen`); Geräte-Einstellungen (E9); die Grenze ohne Verdrängung (dann nur „Ohne eigenen Nachweis“ als Lesezeile, L1).
+
+**Zustände**: keine Warnung; Warnung (Wahl besteht oder Streifen offen, Wert wahr); Warnung über „Ohne eigenen Nachweis“; entfallen nach Aufheben der Wahl, nach „Abbrechen“ oder nach einem neuen Snapshot mit Wert falsch. Erscheinen und Entfallen ohne Übergang.
+**Accessibility**: Zeichen plus Text, keine Signalfarbe; Kontrast wie L1. Bei 130 % bricht der Text um; der Sprung des Kopfs hält die Warnung sichtbar.
+**Umsetzung**: Wert über `LesesichtPort` (17 Regel 10); Hinweistext vom Nachweis; Kopfhöhe nach `kopf_h` (17 Formulas).
+
+**Reference**: `panels.md` (N18-Warnung, Zustand 7 · Schmales Bild), `brennpunkt.md` (K5, Komponenten N18-Warnung und „Ohne eigenen Nachweis“, BP-8), `investieren.md` (Bestätigungsstreifen, IV-4a).
+
 ---
 
 ## Animation Standards
@@ -604,7 +631,7 @@ Rahmen: 150 bis 250 ms, wie auf der Karte (17 Visual/Audio). Kurven ease-out ode
 | Hafenwahl: Sheet auf `sheet_min` | 200 | ease-out | E8 | `investieren.md` |
 | Fokus auf der Karte | 200 | – | L4 | `brennpunkt.md` (9 Game Feel) |
 | Hervorhebung von 19 | 150, Einblenden | – | Einstieg | `hauptbildschirm.md` |
-| Wahl, Aufheben, Druckzustand, „Wird gesichert“, Kerbe, Prognose-Wechsel, Reiterwechsel, Text des Hinweisbands, neuer Listeneintrag | ohne Übergang | – | E3–E6, R4, R5, B3, B4, L2, L6 | `brennpunkt.md`, `kontor.md` Bewegung |
+| Wahl, Aufheben, Druckzustand, „Wird gesichert“, Kerbe, Prognose-Wechsel, Reiterwechsel, Text des Hinweisbands, neuer Listeneintrag, Nachweis-Warnung und Sprung des Kopfs zu ihr | ohne Übergang | – | E3–E6, R4, R5, B3, B4, L2, L6, L7 | `brennpunkt.md`, `kontor.md` Bewegung |
 | „Text einfügen“ folgt der Tastatur | wie die Tastatur des Systems | wie das System | E7 | `spielstand.md` |
 
 **Zeitziele und Verzögerungen** (keine Animation):
@@ -660,6 +687,7 @@ Kein Zustand hängt an einem Ton; jedes Signal hat ein Bild (17 Visual/Audio).
 - ~~**Eintragshöhe in `investieren.md` (PB1 A).**~~ **Erledigt:** Linien-Einträge „Nach dem Schiffskauf“ stehen auf `zeile_h` (Layout Zones, Layout).
 - **Spielstand-GDD.** Dialoge werden Streifen und Sheets (B1, SP4); schon als Nachzug in `spielstand.md` geführt.
 - **Ebene 2 in `spielstand.md`.** Die Bewegungstabelle nennt für Export, Import und Vergleich als Ebene 2 200 ms; es gilt 150 ms Überblendung (17 Visual/Audio, UR7, Animation Standards). Nachzug in `spielstand.md`.
+- **Sprung des Kopfs zur N18-Warnung (UR16).** Erledigt 2026-12-09: 17 Regel 10 und `panels.md` sind nachgezogen. Das Linien-Panel hat keinen Hinweis „Ohne eigenen Nachweis“, dort springt der Kopf weiter ans Ende (UR14); sonst gilt L7.
 - **Chipbreite in `panels.md`.** Die Spec nennt den Chip auf 320 „etwa 63 × 52“; 63 dp ist die Innenbreite, außen misst er etwa 66 dp (`investieren.md`, `kontor.md`, E4). Nachzug in `panels.md`.
 
 ---

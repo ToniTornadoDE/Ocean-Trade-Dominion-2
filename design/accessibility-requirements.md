@@ -2,7 +2,7 @@
 
 > **Status**: Committed · Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
+> **Last Updated**: 2026-12-09 (Nachzug UR2 in 17 und Palette erledigt: 11,64:1 in der Art Bible belegt, 17 nennt 5,25:1 bis 11,64:1); zuvor 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
 > **Accessibility Tier Target**: Standard, Touch-Zuschnitt (Entscheidung BF1)
 > **Platform(s)**: iOS (Safari, Home-Screen-App über den Godot-Web-Export), Hochformat, nur Touch. Android ist nicht geprüft.
 > **External Standards Targeted**:
@@ -60,7 +60,7 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 | Mindestschrift Bedien-Text | Standard | alle Sheets, Panels, Blätter, Leiste | Spezifiziert | Titel 17, Feld 15, Neben 13 dp, nie unter 12 dp (Hafenname). Schrift schrumpft nie (17). |
 | Mindestschrift Karte | Standard | Hafennamen, Zahlen auf der Karte | Spezifiziert | 12 dp; bei Platzmangel wandert, bricht oder kürzt der Name, die Größe bleibt (Art Bible, Platzwahl). |
 | Textgröße einstellbar | Standard | – | Ausgeschlossen (BF2 A) | Feste Größen. Ziel: jedes Layout hält 130 % ohne Bruch (W2); Prüfung im Test. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
-| Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25). |
+| Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25; Art Bible, UI-Palette; 17 UI Requirements). |
 | Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1 auf Petrol-Grund; auf Petrol-Hoch (Land) nur 2,54:1, dort ist die Kante in Knochenweiß Pflicht (Art Bible, Grenzwerte; `brennpunkt.md`). Küstenlinie 3,14:1 trägt keine Bedienung. |
 | Farbfehlsicht | Standard | alle farbcodierten Zustände | Spezifiziert, ohne eigenen Modus | Form und Strichart tragen jede Unterscheidung (Audit unten). Simulation Machado 1,0 im Mockup; Test mit Betroffenen offen. |
 | Farbe nie allein | Basic | ganze UI und Karte | Spezifiziert | siehe Audit-Tabelle. |
@@ -261,7 +261,7 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 | BF-OQ-3: Jede der 7 Hausfarben gegen Fremd 1 bis 3 in Farbfehlsicht prüfen. | art-director | vor der KI-Reederei-Umsetzung | offen |
 | BF-OQ-4: Ort der Lautstärke-Regler ab Alpha (Kontor → „Darstellung“ oder eigener Eintrag). | ux-designer, audio-director | mit Audio (26) | offen |
 | BF-OQ-5: Reicht die 130-%-Reserve auf 320 × 568 (Block 3 verfehlt das Kriterium, UX-Review 2026-12-09)? Schalter „Größere Schrift“ vor Alpha neu entscheiden. | ux-designer | vor Alpha | offen |
-| BF-OQ-6: Nachzüge in GDDs und Specs (unten). Dieses Dokument ändert keine GDD. | Nutzer, game-designer | vor `/create-epics` | erledigt bis auf den Nachzug aus UR2 (unten): „Darstellung“ steht in 17 (Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio), in `kontor.md` und in Einstieg (feste Größen, 130 %); Commits 483871d9, 56f4fc91, 3ea98078 |
+| BF-OQ-6: Nachzüge in GDDs und Specs (unten). Dieses Dokument ändert keine GDD. | Nutzer, game-designer | vor `/create-epics` | erledigt: „Darstellung“ steht in 17 (Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio), in `kontor.md` und in Einstieg (feste Größen, 130 %); Commits 483871d9, 56f4fc91, 3ea98078; Nachzug aus UR2 und Palette erledigt (unten; Commit 9627655b und Nachzug 2026-12-09) |
 | Player Journey fehlt (`design/player-journey.md`); nach Vorlage `.claude/docs/templates/player-journey.md` anlegen. | ux-designer | vor `/gate-check` Pre-Production | offen; UX-Review 2026-12-09 lief ohne Player Journey |
 
 **Nachzüge (BF-OQ-6):**
@@ -269,5 +269,5 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 - **Erledigt, 17 Visual/Audio:** reduzierte Bewegung nennt den Spielschalter (483871d9).
 - **Erledigt, Einstieg (Barrierefreiheit):** feste Mindestgrößen, 130 % als Reserve (BF2 A; 483871d9).
 - **Erledigt, `design/ux/hauptbildschirm.md` HB-OQ-2:** mit diesem Dokument erledigt.
-- **Offen, aus UR2:** 17 Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio und AC-46 nennen das Feld noch „Bewegung“ (`kontor.md` ist nachgezogen, UX-Review 2026-12-09); umbenennen in „Bewegung reduzieren“. Die Lesezeile für den Speicherfehler (UR4) dort ergänzen.
-- **Offen, Palette:** 17 (Barrierefreiheit, Text) nennt „5,25:1 bis 10,51:1“, dieses Dokument „5,25:1 bis 11,64:1“. Die Art Bible belegt nur 10,51:1 (Knochenweiß auf Petrol-Grund); 11,64:1 für Knochenweiß auf Petrol-Tief steht dort nicht. Wert in der Art Bible prüfen, dann 17 oder dieses Dokument angleichen.
+- **Erledigt, aus UR2:** 17 Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio und AC-46 nennen das Feld „Bewegung reduzieren“ und die Lesezeile „Gilt nur bis zum Neuladen.“ für den Speicherfehler (UR4) (Commit 9627655b).
+- **Erledigt, Palette (2026-12-09):** Knochenweiß `#ECE4D4` auf Petrol-Tief `#082C38` ergibt nach WCAG 11,64:1 (nachgerechnet 2026-12-09) und steht jetzt in der Art Bible (Abschnitt 4, UI-Palette, Leiste). 17 nennt in UI Requirements und Visual/Audio wie dieses Dokument 5,25:1 bis 11,64:1.

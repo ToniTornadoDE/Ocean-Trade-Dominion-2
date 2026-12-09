@@ -2,7 +2,7 @@
 
 > **Status**: Draft
 > **Owned By**: art-director
-> **Last Updated**: 2026-11-08
+> **Last Updated**: 2026-12-09 (Abschnitt 4, UI-Palette: Kontrast der Leiste, Knochenweiß auf Petrol-Tief 11,64:1, nachgerechnet); zuvor 2026-11-08
 > **Art Director Sign-Off (AD-ART-BIBLE)**: SKIPPED 2026-11-08 — lean mode
 
 `/art-bible` writes these nine sections in this order and replaces each
@@ -337,6 +337,7 @@ Keine Farbregel je Ozean. Eine Ozeantönung wäre eine neue Bedeutung ohne Entsc
 
 - **Panel:** Petrol-Hoch mit Knochenweiß-Text (7,51:1) oder Knochen-Zwei (5,25:1).
 - **Bogen:** Knochenweiß mit Petrol-Text (10,51:1).
+- **Leiste:** Petrol-Tief mit Knochenweiß-Text (11,64:1) oder Knochen-Zwei (8,14:1), per Skript nach WCAG nachgerechnet am 2026-12-09 (UX-Spec `design/ux/hauptbildschirm.md`, Accessibility). Die Textpaare der UI-Palette liegen damit zwischen 5,25:1 (Knochen-Zwei auf Petrol-Hoch) und 11,64:1 (Knochenweiß auf Petrol-Tief).
 - **Primärbutton:** Knochenweiß-Fläche mit Petrol-Text (10,51:1), nicht Hausfarbe. Hausfarbe bedeutet Besitz und nicht „drück mich“.
 - **Abweichung 1:** Knochenweiß darf im UI Fläche sein, auf der Karte nicht.
 - **Abweichung 2:** Volles Knochenweiß ist im UI für Text erlaubt, die Reservierung gilt nur für die Karte.

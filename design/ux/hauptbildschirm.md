@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Last Updated**: 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -273,7 +273,7 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
 | Trefferflächen | mindestens 44 × 44 dp | Mockup Trefferflächen |
-| Textkontrast ≥ 4,5:1 | Knochenweiß auf Petrol-Tief 11,64:1; Knochen-Zwei-Umriss auf Petrol-Tief 8,14:1; Petrol auf Knochenweiß 10,51:1; Petrol auf Knochen-Zwei (Druck) 7,35:1; Knochenweiß auf Petrol-Hoch (Band) 7,51:1; Band gedrückt Knochenweiß auf Petrol-Grund 10,51:1; Hafenname Knochen-Zwei auf Petrol-Grund 7,35:1, über Land 5,25:1 | per Skript nach WCAG gerechnet, 2026-12-06 |
+| Textkontrast ≥ 4,5:1 | Knochenweiß auf Petrol-Tief 11,64:1; Knochen-Zwei-Umriss auf Petrol-Tief 8,14:1; Petrol auf Knochenweiß 10,51:1; Petrol auf Knochen-Zwei (Druck) 7,35:1; Knochenweiß auf Petrol-Hoch (Band) 7,51:1; Band gedrückt Knochenweiß auf Petrol-Grund 10,51:1; Hafenname Knochen-Zwei auf Petrol-Grund 7,35:1, über Land 5,25:1 | per Skript nach WCAG gerechnet, 2026-12-06; Knochenweiß auf Petrol-Tief nachgerechnet und in der Art Bible (UI-Palette) ergänzt, 2026-12-09 |
 | Korrektur | Der Druckzustand des Bands war in Block 3 Küstenlinie mit Knochenweiß (3,35:1, zu wenig) und ist jetzt Petrol-Grund mit Kante 2 dp Knochen-Zwei | – |
 | Mindestschrift | 12 dp (Hafenname); Bedientexte 13 dp und mehr (Schriftrollen) | – |
 | Zustand nie nur über Farbe | N > 0 ist eine gefüllte Fläche, N = 0 ein Umriss; Nah/Welt ändert den Text; das Band trägt Icon und Text; die Hervorhebung ist ein Umriss | Graustufen-Probe im Mockup |
@@ -342,7 +342,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 
 **GDD-Nachzüge aus dem UX-Review 2026-12-09 (nicht in dieser Spec geändert):**
 
-- GDD 17, Formel `pille_b` (Output Range): Dort steht, „3 Brennpunkte“ passe auf 320 dp in 13 dp Schrift knapp. Diese Spec misst im Mockup 109 dp gegen 90,7 dp; der Text passt nicht, der Edge Case greift. Der Satz in 17 ist anzugleichen.
+- ~~GDD 17, Formel `pille_b` (Output Range): Dort steht, „3 Brennpunkte“ passe auf 320 dp in 13 dp Schrift knapp. Diese Spec misst im Mockup 109 dp gegen 90,7 dp; der Text passt nicht, der Edge Case greift. Der Satz in 17 ist anzugleichen.~~ **Erledigt:** 17 nennt in der Output Range von `pille_b` 109 dp gegen 90,7 dp und den Edge Case (Commit 9627655b).
 - Entity-Registry: Sie kennt `pille_b`, `daumen_oben`, `zeile_h`, `bedien_h`, `luecke` und `rand_ui` nicht. Die Werte sind dort nachzutragen.
 
 **Bereits entschieden (2026-12-06, Nutzer):**

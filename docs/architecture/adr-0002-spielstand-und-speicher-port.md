@@ -17,7 +17,7 @@ Proposed
 
 ## Last Verified
 
-2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
+2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
 
 ## Decision Makers
 
@@ -112,7 +112,7 @@ Das Beanspruchen der Generation ist die einzige Transaktion über alle drei Stor
 
 ### 5. int64 über die Brücke nur als Byte-Puffer
 
-Kein int64-Wert geht als JS-Zahl über die Brücke. Das gilt für Generation, Log-Index, Sicherungsnummer, Spielzeit und alle Zustandswerte.
+Kein int64-Wert geht als JS-Zahl über die Brücke. Das gilt für Generation, Log-Index, Sicherungsnummer, Spielzeit, Sicherungszeit und alle Zustandswerte.
 
 - **GDScript → JS:** Der Adapter übergibt Blöcke als `PackedByteArray`. Ob Godot 4.7.2 ein `PackedByteArray` als Argument eines `JavaScriptObject`-Aufrufs in einen JS-Puffer wandelt, ist nicht belegt. Der Ausweichweg ist Base64-Text (`Marshalls.raw_to_base64`), den die Brücke mit `atob` in ein `Uint8Array` wandelt. Der Prüftest aus „Verification Required“ (2) entscheidet vor dem Bau, welcher Weg gilt; der Adapter kapselt beide hinter einer Funktion.
 - **JS → GDScript:** Die Brücke liefert `ArrayBuffer` oder `Uint8Array`; der Adapter wandelt sie mit `JavaScriptBridge.js_buffer_to_packed_byte_array`.
@@ -131,7 +131,7 @@ Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
 
 Das Format folgt Spielstand Regeln 4 bis 6:
 
-- Kopf: Kennung `LWSS` (4 Byte), dann zehn int64-Felder in 8 Byte Little Endian: Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Länge, Datenprüfsumme, Anzahl der Abschnitte. Der Kopf ist 84 Byte lang.
+- Kopf: Kennung `LWSS` (4 Byte), dann elf int64-Felder in 8 Byte Little Endian: Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Sicherungszeit, Länge, Datenprüfsumme, Anzahl der Abschnitte. Der Kopf ist 92 Byte lang. Die Sicherungszeit (Unix-Sekunden nach der Geräteuhr, beim Ersetzen aus dem Block übernommen) dient nur dem Vergleich beim Import; ein Platz älterer Formatversion ohne dieses Feld erhält bei der Formatmigration 0 (Spielstand Regeln 4, 16 und 17, Entscheidung des Nutzers 2026-12-09).
 - Abschnitte aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel, Version, Länge und Inhalt.
 - Wertbaum aus fünf Arten mit Typmarke: 0 Ganzzahl, 1 Text, 2 Bytes, 3 Liste, 4 Tabelle. Tabellen haben nur Ganzzahl- oder nur Text-Schlüssel und sind sortiert. Fließkomma und gemischte Schlüssel lassen das Kodieren scheitern.
 - Datenprüfsumme nach Formel `daten_pruefsumme`, mit dem Prüfsummenfeld als Nullen und vorangestelltem Längenwort.

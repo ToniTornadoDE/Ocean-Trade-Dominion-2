@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -79,12 +79,12 @@ Mockup: `design/ux/mockups/kontor-block1.png`. *Errata zu Block 1:* Das Bild zei
 | Kontor | Ebene 2 (Bogen, Investieren, Grundsätze, Kredit, Tilgen, Darstellung, Spielstand) | Listeneintrag | – |
 | Kontor | Logbuch-Blatt von 16 | „Logbuch“ | ersetzt den Stapel |
 | Kontor | Einstieg Teil 1 | „Einstieg wiederholen“ | schließt den Stapel |
-| Abrechnungsbogen (Folge) | Brennpunktliste oder Ruhe | „Weiter“, Griff | 17 Regel 18, KZ4 |
+| Abrechnungsbogen (Folge) | Brennpunktliste oder Ruhe | „Weiter“, Griff, Systemgeste | 17 Regel 18, KZ4, UR18 |
 | Abrechnungsbogen | Investieren-Blatt, Kredit-Sheet, Tilgen-Sheet (Ebene 2) | „Investieren“, „Kredit“, „Tilgen“ (nur bei offener Schuld) | Spec `investieren`; KO8 |
 | Kredit-Sheet | Herkunft (Kontor oder Bogen) | Primärknopf, angenommen | **sendet `kredit_aufnehmen`**; das Sheet schließt zur Herkunft (KZ1) |
 | Tilgen-Sheet | Herkunft (Kontor oder Bogen) | Primärknopf, angenommen | **sendet `kredit_tilgen`**; das Sheet schließt zur Herkunft (KZ1) |
 | Grundsätze-Blatt | bleibt | „Grundsatz setzen“, angenommen | **sendet `grundsatz_setzen`** |
-| alle | Hauptbildschirm | Griff ziehen, Kartentreffer „leer“, Systemgeste in Ebene 1 | eine Wahl ist verworfen, nichts gesendet; der Bogen der Folge am Griff wie „Weiter“ (KZ4; Systemgeste: KO-OQ-9) |
+| alle | Hauptbildschirm | Griff ziehen, Kartentreffer „leer“, Systemgeste in Ebene 1 | eine Wahl ist verworfen, nichts gesendet; der Bogen der Folge am Griff oder per Systemgeste wie „Weiter“ (KZ4, UR18) |
 | alle | anderes Panel oder Sheet | Kartentreffer | ersetzt den Stapel |
 
 Unumkehrbar ist hier nichts: Ein Kredit lässt sich tilgen, ein Grundsatz zurückstellen. Darum gibt es keinen Bestätigungsstreifen (17 Regel 7); jedes Kommando braucht zwei Tipps (wählen, bestätigen).
@@ -244,7 +244,7 @@ Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7). Entscheidungen d
 | 2 · Im Dispo | Kasse unter null | Dispo-Band oberste Zeile, Umriss, Satz in Petrol; „Investieren“ bleibt Eintrag mit Grund in der Unterzeile; das Investieren-Blatt sperrt die Käufe (Spec `investieren`) |
 | Ohne Schuld | Schuld 0 | Eintrag „Tilgen“ fehlt; Zeilen Zinsen, Tilgung, Schuld zeigen 0 |
 | Nur eine Periode | erster Stichtag der Welt | Verlauf mit einem Balken |
-| KZ4 · per Griff geschlossen | Griff in der Folge | wie „Weiter“: die Folge geht zur Brennpunktliste oder in Ruhe (17 Edge Cases, AC-45). Ein Kartentreffer beendet die Folge (17 Edge Cases). Systemgeste: KO-OQ-9 |
+| KZ4 · per Griff oder Systemgeste geschlossen | Griff oder Systemgeste Zurück in der Folge | wie „Weiter“: die Folge geht zur Brennpunktliste oder in Ruhe (17 Regel 18, Edge Cases, AC-45; Systemgeste: UR18, Entscheidung des Nutzers 2026-12-09). Ein Kartentreffer beendet die Folge (17 Edge Cases) |
 
 **Kredit-Sheet, Tilgen-Sheet**
 
@@ -312,7 +312,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Wahl-Feld | Tipp | Druckzustand, dann Umriss | wählt; zweiter Tipp hebt auf |
 | Wahl „gilt jetzt“ | Tipp | keine | nichts |
 | Kopf, Bogen-Zeilen | Wischen senkrecht | scrollt | nur Ansicht |
-| „‹ Zurück“, Griff, Karte, Systemgeste | wie `brennpunkt.md` | | eine Wahl ist verworfen, nichts gesendet; Bogen der Folge per Griff wie „Weiter“ (KZ4) |
+| „‹ Zurück“, Griff, Karte, Systemgeste | wie `brennpunkt.md` | | eine Wahl ist verworfen, nichts gesendet; Bogen der Folge per Griff oder Systemgeste wie „Weiter“ (KZ4, UR18) |
 
 - Während Senden verfallen alle Tipps.
 - Kein Langdruck, keine Tastatur (17 Regel 13).
@@ -381,7 +381,7 @@ Mockup: `design/ux/mockups/kontor-block4.png`. Unterstützt ist nur Touch, wie `
 - [x] Jedes Ziel misst mindestens 44 × 44 dp: Einträge 48 dp hoch, Chips etwa 80 × 52 (auf 320 etwa 66 × 52), Segmente 44 hoch, Reiter 113 × 44, Wahl-Felder 60 oder 80, Knöpfe 48, „‹ Zurück“ 44 × 44.
 - [x] Druckzustand sichtbar, solange der Finger liegt; Loslassen außerhalb ist kein Tipp.
 - [x] Jedes Kommando braucht zwei Tipps (wählen, bestätigen); keine Tastatur (17 Regel 13, AC-18).
-- [x] Schließen auf drei Wegen: Griff, Karte, Systemgeste; der Bogen der Folge per Griff wie „Weiter“ (KZ4; Systemgeste im Bogen der Folge: KO-OQ-9).
+- [x] Schließen auf drei Wegen: Griff, Karte, Systemgeste; der Bogen der Folge per Griff oder Systemgeste wie „Weiter“ (KZ4, UR18).
 - [x] Während Senden verfallen alle Tipps.
 - [ ] Systemgeste Zurück: Technik im Web-Export offen (17 OQ-2, HB-OQ-5).
 
@@ -460,11 +460,11 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 | KO-OQ-4 | Wortlaut von Kontor-Titel, Einträgen und Unterzeilen, Deckel-Hinweis, Tilgungsregel und festen Regeln; Name und Zeichen der Währung. | `writer`, Wirtschaft und Abrechnung | vor `/create-epics` |
 | KO-OQ-5 | Hausfarben-Kennung im Bogen-Kopf: Form und Farbe (Messing im Mockup als Platzhalter; 17: Messing nur im Einsatz). | `art-director` | vor dem ersten UI-Spike |
 | KO-OQ-6 | ~~Muster für die Pattern-Bibliothek.~~ **Erledigt:** Knochenweiß-Bogen als Abwandlung von R1, Reiter R5, Betrags-Chips E4, Dispo-Band L5, Segment-Schalter E9 (`interaction-patterns.md`). | – | – |
-| KO-OQ-7 | GDD-Nachzug UR2 und UR4: 17 Regel 8 (Tabelle, Kontor und Darstellung) und Regel 24 nennen den Schalter „Bewegung“; neu heißt das Feld „Bewegung reduzieren“. Regel 24 kennt den Fall „Speicher nicht beschreibbar“ noch nicht (wirkt bis zum Neuladen, Lesezeile „Gilt nur bis zum Neuladen.“). Ebenso AC-46 und `interaction-patterns.md` E9. | Nutzer, `game-designer` | vor `/create-epics` |
+| KO-OQ-7 | ~~GDD-Nachzug UR2 und UR4: 17 Regel 8 (Tabelle, Kontor und Darstellung) und Regel 24 nennen den Schalter „Bewegung“; neu heißt das Feld „Bewegung reduzieren“. Regel 24 kennt den Fall „Speicher nicht beschreibbar“ noch nicht (wirkt bis zum Neuladen, Lesezeile „Gilt nur bis zum Neuladen.“). Ebenso AC-46 und `interaction-patterns.md` E9.~~ **Erledigt:** 17 Regel 8, Regel 24, Visual/Audio und AC-46 (Commit 9627655b); E9 nennt Feld und Lesezeile ebenfalls (UR2, UR4). | Nutzer, `game-designer` | erledigt |
 | KO-OQ-8 | Mockup Darstellung-Sheet fehlt (Standard, Gewählt, „Gilt nur bis zum Neuladen.“, 320 × 568). | `ux-designer` | vor dem ersten UI-Spike |
-| KO-OQ-9 | KZ4 und Systemgeste: Wirtschaft und Abrechnung (UI Requirements) lässt den Bogen der Folge „per Griff oder Systemgeste“ wie „Weiter“ wirken; 17 Edge Cases und AC-45 nennen nur den Griff, 17 Edge Cases lässt die Systemgeste in Ebene 1 wie Schließen wirken, und 17 Regel 18 sagt „Jeder Schritt lässt sich schließen, dann endet die Folge“. Diese Spec bleibt bei „Griff“; GDD-Nachzug klären. | Nutzer, `game-designer` | vor `/create-epics` |
+| KO-OQ-9 | ~~KZ4 und Systemgeste: Wirtschaft und Abrechnung (UI Requirements) lässt den Bogen der Folge „per Griff oder Systemgeste“ wie „Weiter“ wirken; 17 Edge Cases und AC-45 nennen nur den Griff, 17 Edge Cases lässt die Systemgeste in Ebene 1 wie Schließen wirken, und 17 Regel 18 sagt „Jeder Schritt lässt sich schließen, dann endet die Folge“.~~ **Entschieden (UR18, Entscheidung des Nutzers 2026-12-09):** Die Systemgeste wirkt im Bogen der Folge wie der Griff und wie „Weiter“, die Folge geht weiter. **Erledigt:** 17 Regel 18 nennt die Ausnahme, die Edge Cases ziehen nach (Nachzug 2026-12-09); diese Spec nennt Griff und Systemgeste (Transitions, States, Interaction Map). | Nutzer, `game-designer` | erledigt |
 | KO-OQ-10 | ~~Ohne Prozentzeile steht die Stufe nur über die Lage des Chips.~~ **Teil entschieden (UR13, Entscheidung des Nutzers 2026-12-09):** Der Kopf zeigt dann die Lesezeile „Stufen: 25 · 50 · 75 · 100 % des Rahmens“ (Layout Zones, States, KO-13). Offen bleibt: Umbruch in Gebietsschemata mit anderer Zifferngruppierung und ob REF und SE dieselbe Regel brauchen. | `ux-designer`, `localization-lead` | vor dem ersten UI-Spike |
-| KO-OQ-11 | GDD-Rest: 17 Regel 1 nennt im Beispiel „Kontor: 8 Einträge, sichtbar 4,96“; seit „Darstellung“ sind es 9. | `game-designer` | vor `/create-epics` |
+| KO-OQ-11 | ~~GDD-Rest: 17 Regel 1 nennt im Beispiel „Kontor: 8 Einträge, sichtbar 4,96“; seit „Darstellung“ sind es 9.~~ **Erledigt:** 17 Regel 1 nennt 9 Einträge (Commit 9627655b). | `game-designer` | erledigt |
 
 **Bereits entschieden (Nutzer, 2026-12-07):** In KO1, KO3 bis KO6, KO9 und KO12 gilt 17; die Fach-GDDs und AC-5/AC-8 von 17 ziehen nach.
 
@@ -480,5 +480,6 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - **KO7, KO8, KO11, Knöpfe des Bogens (2026-12-07).** Wirtschaft und Abrechnung: „Investieren“ primär, „Kredit“ sekundär; 17: „Weiter“ als Petrol-Pille, Tilgen auch aus dem Bogen; die Knopfzeile trägt höchstens zwei Knöpfe. Entschieden: Knopfzeile nur „Weiter“ (in der Folge); Investieren, Kredit und Tilgen als Listeneinträge. Nachzug in Wirtschaft und Abrechnung (UI Requirements, Visual/Audio).
 - **R, Reiter des Grundsätze-Blatts (2026-12-07).** 17 lässt die Reiter über `daumen_oben` zu; auf 320 × 568 passen Titel und Reiter nicht in den Kopf. Entschieden: Reiter als Zeile unter `daumen_oben`, Höhe nach dem größten Reiter. Nachzug in 17 Regel 1 und AC-8 (Ausnahme der Reiter entfällt): erledigt.
 - **F, Satz zur Folge (2026-12-07).** Engpass und Grundsätze: je Wahl ein Satz. Entschieden: der Satz der gewählten (ohne Wahl der geltenden) Wahl steht als Lesezeile im Kopf; Felder bleiben zweizeilig.
-- **KZ1 bis KZ4 (2026-12-08).** KZ1: nach angenommenem Kredit oder Tilgen schließt das Sheet zur Herkunft. KZ2: ohne freien Rahmen bzw. im Dispo sind die Chips gesperrt, der Grund steht als Lesezeile, der Kontor-Eintrag bleibt bedienbar. KZ3: ein Reiterwechsel verwirft die Wahl. KZ4: der Bogen der Folge per Griff wirkt wie „Weiter“. Nachzug in Wirtschaft und Abrechnung (UI Requirements, Edge Cases) und 17 (Edge Cases): erledigt; zur Systemgeste KO-OQ-9.
+- **KZ1 bis KZ4 (2026-12-08).** KZ1: nach angenommenem Kredit oder Tilgen schließt das Sheet zur Herkunft. KZ2: ohne freien Rahmen bzw. im Dispo sind die Chips gesperrt, der Grund steht als Lesezeile, der Kontor-Eintrag bleibt bedienbar. KZ3: ein Reiterwechsel verwirft die Wahl. KZ4: der Bogen der Folge per Griff wirkt wie „Weiter“. Nachzug in Wirtschaft und Abrechnung (UI Requirements, Edge Cases) und 17 (Edge Cases): erledigt.
+- **UR18, Systemgeste im Bogen der Folge (Entscheidung des Nutzers 2026-12-09).** Die Systemgeste Zurück wirkt im Bogen der Folge wie der Griff und wie „Weiter“; die Folge geht weiter (wie Wirtschaft und Abrechnung, UI Requirements). Nachzug in 17 Regel 18 und Edge Cases: erledigt (KO-OQ-9).
 - **KO13, `daumen_oben` auf 320 × 568 ohne Felder.** 17 nannte im Text das untere Drittel (385,3), im Beispiel der Formel 360. Entschieden (2026-12-08): das Drittel gilt, wie in `brennpunkt.md` und `panels.md`. Nachgezogen: 17 nennt im Beispiel und in AC-3 385,3.
