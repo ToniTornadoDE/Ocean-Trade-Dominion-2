@@ -1,8 +1,8 @@
 # Brennpunkte und Maßnahmen
 
-> **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen)
+> **Status**: Approved (Re-Review 2026-11-13, vom Nutzer freigegeben; Empfehlungen offen); Nachzug UX-Review 2026-12-09
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-08 (UX-Nachzüge K1–K7 und L1 aus `design/ux/brennpunkt.md` sowie IV1/IV2 aus `design/ux/investieren.md`, entschieden vom Nutzer 2026-12-06 bis 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
+> **Last Updated**: 2026-12-09 (Nachzug UX-Review `design/ux/brennpunkt.md`, BP-OQ-11 (d): Visual/Audio und UI Requirements mit der Reihenfolge der Kopf-Lesezeilen aus UR8 und dem Satz zur Folge im Kopf aus UR9; Entscheidungen des Nutzers 2026-12-09); zuvor 2026-12-08 (UX-Nachzüge K1–K7 und L1 aus `design/ux/brennpunkt.md` sowie IV1/IV2 aus `design/ux/investieren.md`, entschieden vom Nutzer 2026-12-06 bis 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I5, A3, A7, S3-a); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (Statuszeilen Prognose und Nachweis; zuvor Nachzug Zeitraffer, Rückkehr, Logbuch))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 1 (Läuft von selbst), Säule 3 (Jeder Eingriff zeigt sich), Säule 2 (Tiefe in einfacher Hand)
 
@@ -365,7 +365,8 @@ Auf Wunsch des Nutzers aufgenommen (bei `standard` sonst entfallen). `systems-de
 | Sheet | Jedes Maßnahmen-Feld ist zweizeilig: oben der Name, darunter die Prognose-Zeile. Sie zeigt die Stufe als Wort in Knochenweiß `#ECE4D4` auf Petrol-Hoch `#184C58` (7,51:1), links davon ein zitiertes Strichmuster 24 × 4 dp in Messing; keine Zahlen, keine Prozente. „vorläufig“ steht als „ · vorläufig“ am Ende der Prognose-Zeile, nicht als eigene Zeile (UX-Spec `brennpunkt.md`, L1, Entscheidung des Nutzers 2026-12-07) |
 | Gewählt | Umriss 3 dp in Knochenweiß statt 1,5 dp in Knochen-Zwei; keine Füllung, kein Farbwechsel (UX-Spec `brennpunkt.md`, K4, Entscheidung des Nutzers 2026-12-07) |
 | Gesperrt | Name des Felds mit 40 % Deckkraft, der Grund („Kein freies Schiff“) voll in Knochen-Zwei, ohne Strichmuster; das Feld ist nicht bedienbar. Der Verweis „Schiff kaufen ›“ steht in der Knopfzeile, nicht im Eintrag; bei einem zweiten Verweis heißt der Knopf „Investieren ›“ (UX-Spec `brennpunkt.md`, K6, Entscheidung des Nutzers 2026-12-07) |
-| „Ohne eigenen Nachweis“ | Unterste Lesezeile des Sheet-Kopfs, am selben Ort wie die N18-Warnung (Entscheidungs-Oberfläche Regel 10), in Knochen-Zwei, ohne Icon in Signalfarbe. Stehen beide, stehen sie untereinander; die Reihenfolge ist offen (UX-Spec `brennpunkt.md`, K5 und BP-OQ-5, Entscheidung des Nutzers 2026-12-07) |
+| „Ohne eigenen Nachweis“ | Unterste Lesezeile des Sheet-Kopfs, am selben Ort wie die N18-Warnung (Entscheidungs-Oberfläche Regel 10), in Knochen-Zwei, ohne Icon in Signalfarbe (UX-Spec `brennpunkt.md`, K5, Entscheidung des Nutzers 2026-12-07). Stehen beide, steht die N18-Warnung oben und „Ohne eigenen Nachweis“ darunter direkt über `daumen_oben` (UX-Spec `brennpunkt.md`, UR8, Entscheidung des Nutzers 2026-12-09) |
+| Satz zur Folge | Ist eine Grundsatz-Maßnahme gewählt, steht ihr Satz zur Folge als Lesezeile im Kopf über der N18-Warnung, wie im Grundsätze-Blatt; das Feld der Maßnahme bleibt zweizeilig. Von oben nach unten enden die Lesezeilen des Kopfs so: Satz zur Folge, N18-Warnung, „Ohne eigenen Nachweis“, dann `daumen_oben`. Was davon nicht gilt, entfällt ohne Lücke. Aufheben der Wahl oder Wechsel zu einer anderen Art nimmt den Satz weg (UX-Spec `brennpunkt.md`, UR9, Entscheidung des Nutzers 2026-12-09) |
 
 Messing steht nie auf dem Knochenweiß-Bogen (1,75:1). Zahl und Wörter der Stufen legt Prognose fest; dieses GDD verlangt höchstens 3 Stufen, damit die Stärken 2, 3 und 4 dp ausreichen.
 
@@ -440,9 +441,10 @@ Das System besitzt die Inhalte von Brennpunktliste und Brennpunkt-Sheet; die ver
 | Beleg-Zeile Engpass | übernimmt die Zeilen aus Engpass und Grundsätze (Stau seit, Umsteiger) | |
 | Maßnahme Schiffszahl | „Linie Nord: 1 Schiff mehr“ oder „1 Schiff weniger“ | gesperrt: „Kein freies Schiff“ im Feld; der Verweis „Schiff kaufen ›“ steht in der Knopfzeile (K6) |
 | Maßnahme Takt | „Linie Nord: Takt 12 h statt 6 h“ | |
-| Maßnahme Grundsatz | Name der Wahl aus Engpass und Grundsätze („Kurz laden“, „Direkte Fracht zuerst“) mit Satz zur Folge | |
+| Maßnahme Grundsatz | Name der Wahl aus Engpass und Grundsätze („Kurz laden“, „Direkte Fracht zuerst“) im zweizeiligen Feld | |
+| Satz zur Folge | Satz zur Folge der gewählten Grundsatz-Maßnahme (Engpass und Grundsätze) als Lesezeile im Kopf über der N18-Warnung, nicht im Feld (UX-Spec `brennpunkt.md`, UR9, Entscheidung des Nutzers 2026-12-09) | nur bei gewählter Grundsatz-Maßnahme |
 | Prognose | Stufe als Wort aus der Prognose | über 150 ms: „wird gerechnet“ |
-| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen.“ mit N = `eingriffe_nachweis_max`, als unterste Lesezeile des Kopfs (K5) | nur bei erreichter Grenze |
+| Hinweis Nachweis | „Ohne eigenen Nachweis: In diesem Fenster laufen schon N Maßnahmen.“ mit N = `eingriffe_nachweis_max`, als unterste Lesezeile des Kopfs direkt über `daumen_oben`, unter der N18-Warnung (K5, UR8) | nur bei erreichter Grenze |
 | Knopf | „Maßnahme bestätigen“; gesperrt ohne Wahl | nicht Live: „Netz holt auf“ |
 
 Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden System (Liniennetz und Takt, Schiffe und Reisen, Engpass und Grundsätze); `nicht_gesichert` und `wartet_auf_sicherung` dem Kern.
