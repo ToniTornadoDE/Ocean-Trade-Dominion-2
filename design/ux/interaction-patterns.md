@@ -5,7 +5,7 @@
 > **Last Updated**: 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), UX-Specs `hauptbildschirm.md`, `brennpunkt.md`, `panels.md`, `kontor.md`, `investieren.md`, `spielstand.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/patterns-block1.png` (Grundform, PB1), `patterns-block2.png` (Rahmen und Eingabe), `patterns-block3.png` (Bestätigung und Lesen)
-> **Errata Mockups**: `patterns-block1.png` zeigt noch „Zu entscheiden: PB1“. PB1 ist entschieden (A: Einträge in Sheets mit Feldern `zeile_h`); es gilt der Text dieser Bibliothek.
+> **Mockup-Stand 2026-12-09**: Das Erratum ist behoben. `patterns-block1.png` zeigt PB1 als entschieden (A: Einträge in Sheets mit Feldern `zeile_h`). `patterns-block3.png` zeigt zusätzlich L7 (Nachweis-Warnung) und B4 (Kerbe bei Käufen in Knochen-Zwei); `patterns-block2.png` zeigt E9 mit dem Feld „Bewegung reduzieren“.
 > **Template**: Interaction Pattern Library
 
 ---
@@ -600,7 +600,7 @@ Alle Wechsel ohne Übergang.
 - Ort im Sheet: Lesezeile (L1) im Kopf über `daumen_oben`, sobald eine Wahl besteht. Ohne Wahl oder nach Aufheben der Wahl entfällt sie (`panels.md`, `brennpunkt.md`).
 - Ort im Bestätigungsstreifen: Zeile im Text des Streifens, bei Kommandos mit Eingriffs-ID ungleich 0 (`linie_kaufen`, `kai_kaufen`, `linie_aufloesen`). Bei `schiff_kaufen` und `region_erschliessen` (ID 0) steht sie nie (Investitionen und Netzstile Regeln 7 bis 9; `investieren.md`, IV-OQ-7).
 - Reihenfolge von oben, im Kopf wie im Streifen: Satz zur Folge (nur bei gewählter Grundsatz-Maßnahme, UR9), N18-Warnung, „Ohne eigenen Nachweis“ direkt über `daumen_oben` bzw. als letzte Nachweis-Zeile des Streifens. Was nicht gilt, entfällt ohne Lücke (17 Regel 10; `brennpunkt.md` K5, UR8; `investieren.md`, IV-OQ-7, Entscheidung des Nutzers 2026-12-09).
-- Sprung des Kopfs: Erscheint die Warnung im Kopf, springt der Kopf ohne Animation so weit, dass die Warnung ganz sichtbar ist. Steht „Ohne eigenen Nachweis“ darunter und reicht der Platz nicht (320 × 568), wird der Hinweis angeschnitten, nicht die Warnung. Danach scrollt der Spieler frei (UR14, präzisiert durch UR16, Entscheidung des Nutzers 2026-12-09). Im Streifen gibt es keinen Sprung; sein Text scrollt nach B1.
+- Sprung des Kopfs: Erscheint die Warnung im Kopf, springt der Kopf ohne Animation so weit, dass die Warnung ganz sichtbar ist. Steht „Ohne eigenen Nachweis“ darunter und reicht der Platz nicht (320 × 568), wird der Hinweis angeschnitten, nicht die Warnung. Ist die Warnung höher als der Platz der Lesezeilen, wächst der Kopf um die fehlende Höhe, auf 320 × 568 und iPhone SE höchstens um 24 dp auf 48 dp, und die Liste wird kürzer (UR19). Danach scrollt der Spieler frei (UR14, präzisiert durch UR16 und UR19, Entscheidungen des Nutzers 2026-12-09). Im Streifen gibt es keinen Sprung; sein Text scrollt nach B1.
 - `daumen_oben`, Felder und Knopfzeile ändern sich nicht. Die Warnung kostet keinen Tipp; der Primärknopf bleibt frei und sendet beim ersten Tipp.
 
 **When to Use**: jedes Bestätigen eines Eingriffs mit eigener Eingriffs-ID, wenn die Lesesicht die Verdrängung meldet.

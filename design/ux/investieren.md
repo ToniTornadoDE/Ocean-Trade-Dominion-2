@@ -82,7 +82,7 @@ Unumkehrbar sind Kai, Region, Linie (auflösen gibt nichts zurück) und Schiff. 
 
 ## Layout Specification
 
-Mockup: `design/ux/mockups/investieren-block2.png`. *Errata (2026-12-09):* Bild „H A · Hafen im Streifen“ zeigt beim Schiffskauf fälschlich „Nachweis: ja“, und die Hafenwahl zeigt den Satz „Nochmal tippen entfernt.“ (UR12) noch nicht; maßgeblich ist der Text. Investieren-Blatt, Takt-Schritt, Region und Nach dem Schiffskauf sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`); die Hafenwahl hält das Sheet auf `sheet_min` (17 Regel 19). Es gelten aus `brennpunkt.md`: Feld, Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9); aus `panels.md`: Stufen-Chips mit Bedarf (T), Bestätigungsstreifen ersetzt Liste und Felder (Z3), scrollende Liste. Entschieden vom Nutzer am 2026-12-08: Hafen im Streifen (H A), Takt als eigener Schritt (T A), Nach dem Schiffskauf mit Linienliste und einem Feld (NS A). Der Netzstil steht als Wort in der Kopfzeile des Blatts.
+Mockup: `design/ux/mockups/investieren-block2.png`. *Mockup-Stand 2026-12-09:* Die Errata sind behoben. Das Bild „H A · Hafen im Streifen“ zeigt beim Schiffskauf keine Nachweis-Zeile mehr, und die Hafenwahl zeigt den Satz „Nochmal tippen entfernt.“ (UR12). Investieren-Blatt, Takt-Schritt, Region und Nach dem Schiffskauf sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`); die Hafenwahl hält das Sheet auf `sheet_min` (17 Regel 19). Es gelten aus `brennpunkt.md`: Feld, Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9); aus `panels.md`: Stufen-Chips mit Bedarf (T), Bestätigungsstreifen ersetzt Liste und Felder (Z3), scrollende Liste. Entschieden vom Nutzer am 2026-12-08: Hafen im Streifen (H A), Takt als eigener Schritt (T A), Nach dem Schiffskauf mit Linienliste und einem Feld (NS A). Der Netzstil steht als Wort in der Kopfzeile des Blatts.
 
 ### ASCII Wireframe
 
@@ -200,7 +200,7 @@ Beispiel Schiffskauf. Die Nachweis-Zeile („Nachweis: ja“ bzw. „Ohne eigene
 
 ## States & Variants
 
-Mockup: `design/ux/mockups/investieren-block3.png` (Bilder 1 bis 6, IZ1 bis IZ3). *Errata (2026-12-09):* Bild 4 zeigt beim Schiffskauf fälschlich „Nachweis: ja“; maßgeblich ist der Text (keine Nachweis-Zeile bei Schiff und Region). Entscheidungen des Nutzers (2026-12-08): IZ1 A zurück zur Liste, IZ2 A Sheet bleibt mit Kerbe, IZ3 A Eintrag „Neue Linie“. Senden, Nicht gesichert, Nicht Live und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants) und werden hier nur genannt, wo Investieren abweicht.
+Mockup: `design/ux/mockups/investieren-block3.png` (Bilder 1 bis 6, IZ1 bis IZ3). *Mockup-Stand 2026-12-09:* Das Erratum ist behoben; Schiff und Region zeigen keine Nachweis-Zeile mehr. Das Mockup zeigt zusätzlich die Kerbe nach Käufen (IZ1 A): Kai im Eintrag des Kaufs, Linie am neuen Linien-Eintrag, Region nur mit „Gekauft: …“. Entscheidungen des Nutzers (2026-12-08): IZ1 A zurück zur Liste, IZ2 A Sheet bleibt mit Kerbe, IZ3 A Eintrag „Neue Linie“. Senden, Nicht gesichert, Nicht Live und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants) und werden hier nur genannt, wo Investieren abweicht.
 
 **Investieren-Blatt**
 
@@ -345,7 +345,7 @@ Kein Federn, kein Pulsieren, kein Tipp-Echo (17 Game Feel), auch nicht bei einem
 
 ## Input Method Completeness Checklist
 
-Mockup: `design/ux/mockups/investieren-block4.png`. *Errata (2026-12-09):* Das Mockup rechnet Nach dem Schiffskauf auf 320 noch mit `liste_min` 48 und `daumen_oben` 376; maßgeblich ist 344 mit `zeile_h` 80 (PB1 A, Layout Zones). Unterstützt ist nur Touch, wie `hauptbildschirm.md`.
+Mockup: `design/ux/mockups/investieren-block4.png`. *Mockup-Stand 2026-12-09:* Das Erratum ist behoben; das Mockup rechnet Nach dem Schiffskauf auf 320 mit `zeile_h` 80 und `daumen_oben` 344 (PB1 A, Layout Zones). Es zeigt außerdem den Bestätigungsstreifen einer Linie mit Nachweis-Warnung über „Ohne eigenen Nachweis“ und die Hafenwahl mit „Nochmal tippen entfernt.“ Unterstützt ist nur Touch, wie `hauptbildschirm.md`.
 
 **Touch**
 

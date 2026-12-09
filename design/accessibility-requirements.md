@@ -14,7 +14,7 @@
 > **Accessibility Consultant**: None engaged
 > **Linked Documents**: `design/gdd/systems-index.md`, `design/gdd/entscheidungs-oberflaeche.md` (17), `design/art/art-bible.md` (Abschnitt 4), `design/ux/hauptbildschirm.md`, `design/ux/brennpunkt.md`, `design/ux/panels.md`, `design/ux/kontor.md`, `design/ux/investieren.md`, `design/ux/spielstand.md`, `design/ux/interaction-patterns.md`
 > **Mockups**: `design/ux/mockups/barrierefreiheit-block1.png`, `barrierefreiheit-block2.png`, `barrierefreiheit-block3.png`
-> **Errata Mockups**: `barrierefreiheit-block1.png` nennt „Segmente 40 dp hoch, Trefferfläche 44“. Gültig sind Segmente von 44 dp (`design/ux/kontor.md`, Darstellung-Sheet).
+> **Mockup-Stand 2026-12-09**: Das Erratum ist behoben. `barrierefreiheit-block1.png` und `barrierefreiheit-block3.png` zeigen das Feld „Bewegung reduzieren“ (UR2) mit Segmenten von 44 dp und der Lesezeile „Gilt nur auf diesem Gerät.“ (`design/ux/kontor.md`, Darstellung-Sheet). Die Bilder bei 130 % bleiben unverändert, weil BF-OQ-5 offen ist.
 > **Template**: Accessibility Requirements
 
 > **Warum dieses Dokument.** Die UX-Specs tragen ihre Zugänglichkeit je Screen. Hier stehen die Zusagen für das ganze Projekt, die Matrix über alle Systeme, der Testplan und die Audits. Widerspricht ein Feature einer Zusage hier, ändert sich das Feature, nicht die Zusage, außer der Producer genehmigt eine Revision.

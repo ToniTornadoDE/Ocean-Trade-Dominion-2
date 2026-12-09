@@ -160,7 +160,7 @@ Ist nichts zu tun, gibt es keine gefüllte Fläche außer den Rümpfen; der Bild
 
 ## States & Variants
 
-Mockup: `design/ux/mockups/hauptbildschirm-block3.png`.
+Mockup: `design/ux/mockups/hauptbildschirm-block3.png` (Stand 2026-12-09: mit Druckzustand des Bands und der Pille bei fehlender Lesesicht, UR1).
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
@@ -252,7 +252,7 @@ Alle Kurven sind ease-out oder ease-in-out, nie federnd (17, Game Feel). Es gibt
 
 ## Input Method Completeness Checklist
 
-Mockup: `design/ux/mockups/hauptbildschirm-block4.png`. Unterstützt ist nur Touch. Tastatur, Gamepad und Maus sind keine Zielgeräte; ihre Blöcke entfallen.
+Mockup: `design/ux/mockups/hauptbildschirm-block4.png` (Stand 2026-12-09: offene und erledigte OQs wie unten). Unterstützt ist nur Touch. Tastatur, Gamepad und Maus sind keine Zielgeräte; ihre Blöcke entfallen.
 
 **Touch**
 

@@ -38,7 +38,7 @@
 #   line in any other shape is reported as unsupported layout, with its number.
 
 version: 2
-last_updated: "2026-12-07"
+last_updated: "2026-12-09"
 
 requirements:
 - id: TR-weltdaten-001
@@ -148,7 +148,7 @@ requirements:
 - id: TR-liniennetz-002
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1; gesamter Zustand unter dem Schlüssel (Fork kopiert alles) (LN:94-95, AC-58 LN:521). Gespeichert wird der Stufen-Index, nicht die Sekunden (LN:243)."
+  requirement: "Zustandsschlüssel `liniennetz` Version 1, Linien aufsteigend nach `quelle`, Felder in Reihenfolge von Regel 1; gesamter Zustand unter dem Schlüssel (Fork kopiert alles) (LN:94-95, AC-58 LN:523). Gespeichert wird der Stufen-Index, nicht die Sekunden (LN:243)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -220,7 +220,7 @@ requirements:
 - id: TR-liniennetz-011
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPhone 18 Pro (AC-66, LN:534). Kein Budget je `abfahrt_reservieren`; Kern nennt nur Mittel 38 µs je Ereignis über alle Systeme (LN:531). Aufruf berührt konstant viele Felder (AC-65, LN:533)."
+  requirement: "Nachhol-Budget: 48 h Nachholen mit `SZ`-Dichte und echten Systemen unter `nachhol_budget_us` 2 000 000 auf iPhone 18 Pro (AC-66, LN:536). Kein Budget je `abfahrt_reservieren`; Kern nennt nur Mittel 38 µs je Ereignis über alle Systeme (LN:533). Aufruf berührt konstant viele Felder (AC-65, LN:535)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -228,7 +228,7 @@ requirements:
 - id: TR-liniennetz-012
   system: liniennetz
   gdd: design/gdd/liniennetz-und-takt.md
-  requirement: "Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten (LN:330, AC-74 LN:545)."
+  requirement: "Tippantwort ≤ 100 ms vom Bedienelement, ohne auf den Kern zu warten (LN:330, AC-74 LN:547)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -532,7 +532,7 @@ requirements:
 - id: TR-wirtschaft-004
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nachzuholen (WA:61, WA:279). Kein Budget dafür (WA:808)."
+  requirement: "Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nachzuholen (WA:61, WA:279). Kein Budget dafür (WA:812)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -580,7 +580,7 @@ requirements:
 - id: TR-wirtschaft-010
   system: wirtschaft
   gdd: design/gdd/wirtschaft-und-abrechnung.md
-  requirement: "Tippantwort ≤ 100 ms (WA:392, AC WA:786)."
+  requirement: "Tippantwort ≤ 100 ms (WA:392, AC WA:790)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -588,7 +588,7 @@ requirements:
 - id: TR-spielstand-001
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Eigene IndexedDB-Datenbank (getrennt von Godots `/userfs`) mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fake-Speicher mit gleicher Schnittstelle headless/Tests (SP:28, SP:270-271, AC-38 SP:452). Speicherweg als ADR offen (SP:478)."
+  requirement: "Eigene IndexedDB-Datenbank (getrennt von Godots `/userfs`) mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fake-Speicher mit gleicher Schnittstelle headless/Tests (SP:28, SP:271-272, AC-38 SP:459). Speicherweg als ADR offen (SP:485)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -604,7 +604,7 @@ requirements:
 - id: TR-spielstand-003
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53 (SP:34, AC-02 SP:384, AC-38 SP:452)."
+  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53 (SP:34, AC-02 SP:391, AC-38 SP:459)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -612,7 +612,7 @@ requirements:
 - id: TR-spielstand-004
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Reservierte Eigenabschnitte `log`, `verwaltung` (mit `prognose`), `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein System einen davon anmeldet; diese außer `log`-Inhalt nicht in der Simulations-Prüfsumme, aber in der Datenprüfsumme (SP:35, AC-05 SP:387, AC-13 SP:406)."
+  requirement: "Reservierte Eigenabschnitte `log`, `verwaltung` (mit `prognose`), `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein System einen davon anmeldet; diese außer `log`-Inhalt nicht in der Simulations-Prüfsumme, aber in der Datenprüfsumme (SP:35, AC-05 SP:394, AC-13 SP:413)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -636,7 +636,7 @@ requirements:
 - id: TR-spielstand-007
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Generations-Wächter: jede Transaktion liest zuerst Wächterkopie/Generationseintrag im eigenen Store; höher → Abbruch ohne Schreiben, Zustand Gesperrt „woanders geöffnet“; Beanspruchen ist die einzige Mehr-Store-Transaktion (SP:28-29, AC-44 SP:447)."
+  requirement: "Generations-Wächter: jede Transaktion liest zuerst Wächterkopie/Generationseintrag im eigenen Store; höher → Abbruch ohne Schreiben, Zustand Gesperrt „woanders geöffnet“; Beanspruchen ist die einzige Mehr-Store-Transaktion (SP:28-29, AC-44 SP:454)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -644,7 +644,7 @@ requirements:
 - id: TR-spielstand-008
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Ladepipeline in fester Reihenfolge (ADR-0002 Abschnitt 9): (1) Lader der Weltdaten prüft Regeldaten Klasse A und B gemeinsam, bei ungültiger Klasse A Ende ohne Schreiben, auch ohne Generation → (2) Generation beanspruchen → (3) beide Plätze lesen, Kennung/Format/Länge/Datenprüfsumme prüfen, Wahl (Sicherungsnummer, Generation, Platz A) → (4) Formatmigration → (5) Abschnitte auf Kopie prüfen/migrieren → (6) Journal lesen und anhängen, noch ohne Wirkung → (7) Kern übernimmt → (8) Fracht-Wegplan neu → (9) Engpass-Kaizuweisung bei gestiegenem `start_kais` → (10) Invarianten-Prüfung über Systemgrenzen → (11) Nachholen; erst jetzt wirken die Journal-Einträge an Log-Index und Zeitstempel (SP:49, SP:58, AC-45 SP:448). Ein Abschnitt scheitert → alles scheitert (SP:57)."
+  requirement: "Ladepipeline in fester Reihenfolge (ADR-0002 Abschnitt 9): (1) Lader der Weltdaten prüft Regeldaten Klasse A und B gemeinsam, bei ungültiger Klasse A Ende ohne Schreiben, auch ohne Generation → (2) Generation beanspruchen → (3) beide Plätze lesen, Kennung/Format/Länge/Datenprüfsumme prüfen, Wahl (Sicherungsnummer, Generation, Platz A) → (4) Formatmigration → (5) Abschnitte auf Kopie prüfen/migrieren → (6) Journal lesen und anhängen, noch ohne Wirkung → (7) Kern übernimmt → (8) Fracht-Wegplan neu → (9) Engpass-Kaizuweisung bei gestiegenem `start_kais` → (10) Invarianten-Prüfung über Systemgrenzen → (11) Nachholen; erst jetzt wirken die Journal-Einträge an Log-Index und Zeitstempel (SP:49, SP:58, AC-45 SP:455). Ein Abschnitt scheitert → alles scheitert (SP:57)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -652,7 +652,7 @@ requirements:
 - id: TR-spielstand-009
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“; fehlender Systemabschnitt nur mit ausdrücklicher Migration; Formatversion getrennt von Schema-Version und zuerst migriert (SP:51-57, SP:239-240, AC-23/25 SP:419, SP:430)."
+  requirement: "Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“; fehlender Systemabschnitt nur mit ausdrücklicher Migration; Formatversion getrennt von Schema-Version und zuerst migriert (SP:51-57, SP:239-240, AC-23/25 SP:426, SP:437)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -676,7 +676,7 @@ requirements:
 - id: TR-spielstand-012
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Export `LWEX` aus gespeicherten Bytes (nicht laufendem Kern, ohne Regeldaten, ohne Warten auf offene Transaktion), als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne gültigen Platz (SP:66, AC-27 SP:432-436)."
+  requirement: "Export `LWEX` aus gespeicherten Bytes (nicht laufendem Kern, ohne Regeldaten, ohne Warten auf offene Transaktion), als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne gültigen Platz (SP:66, AC-27 SP:439-443)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -684,7 +684,7 @@ requirements:
 - id: TR-spielstand-013
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:440)."
+  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:447)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -692,7 +692,7 @@ requirements:
 - id: TR-spielstand-014
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Tab/App-Erkennung über `display-mode: standalone`, `persist()` bis true in der App, Band „Probe im Browser“ im Tab; `navigator.storage.estimate` für Speicherbedarf (SP:72, SP:198-208, SP:273)."
+  requirement: "Tab/App-Erkennung über `display-mode: standalone`, `persist()` bis true in der App, Band „Probe im Browser“ im Tab; `navigator.storage.estimate` für Speicherbedarf (SP:72, SP:198-208, SP:274)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -700,7 +700,7 @@ requirements:
 - id: TR-spielstand-015
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodieren in Scheiben (SP:312, SP:469, AC-42 SP:459). Eingriff wartet nur auf Journal (Mittel 2,44 ms) (SP:313)."
+  requirement: "Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodieren in Scheiben (SP:313, SP:476, AC-42 SP:466). Eingriff wartet nur auf Journal (Mittel 2,44 ms) (SP:314)."
   created: 2026-12-06
   revised: ""
   status: active
@@ -1412,9 +1412,9 @@ requirements:
 - id: TR-karte-011
   system: karte
   gdd: design/gdd/karte-und-netzdarstellung.md
-  requirement: "Reduzierte Bewegung schaltet die Heckwelle und alle Übergänge ab; es erscheint nur das Schlussbild. Ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang."
+  requirement: "Reduzierte Bewegung schaltet die Heckwelle und alle Übergänge ab; es erscheint nur das Schlussbild. Ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang. Die Quelle ist das Feld „Bewegung reduzieren“ im Sheet „Darstellung“ von 17 (System / An / Aus, Vorgabe „System“ folgt `prefers-reduced-motion`; EO Regeln 8 und 24, UR2); die Karte liest nur den wirksamen Wert."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-09"
   status: active
 
 - id: TR-karte-012
@@ -1508,9 +1508,9 @@ requirements:
 - id: TR-zeitraffer-011
   system: zeitraffer
   gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
-  requirement: "Reduzierte Bewegung kommt aus der Systemeinstellung (`prefers-reduced-motion`) oder einer Spiel-Option. Dann gibt es keinen Lauf und keinen Streifen. Ob der Web-Build die Einstellung liest, ist offen."
+  requirement: "Reduzierte Bewegung kommt aus dem Feld „Bewegung reduzieren“ im Sheet „Darstellung“ von 17 (System / An / Aus; „System“ ist die Vorgabe und folgt der Systemeinstellung `prefers-reduced-motion`; EO Regeln 8 und 24, UR2). Dann gibt es keinen Lauf und keinen Streifen. Ob der Web-Build die Systemeinstellung liest, ist offen (ZR OQ-5)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-09"
   status: active
 
 - id: TR-zeitraffer-012
@@ -1614,6 +1614,14 @@ requirements:
   gdd: design/gdd/entscheidungs-oberflaeche.md
   requirement: "Alle Texte laufen über Sprachschlüssel der besitzenden Systeme, die eigenen mit Präfix `eo_`. Ob der getrennte Touch-Fokus (Dual-Focus, Godot 4.6) Druckzustand und Wahl wie beschrieben zeigt, ist offen."
   created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-oberflaeche-013
+  system: oberflaeche
+  gdd: design/gdd/entscheidungs-oberflaeche.md
+  requirement: "Geräte-Einstellungen (Feld „Bewegung reduzieren“) liegen in einem eigenen Geräte-Speicher außerhalb des Spielstands, stehen weder im Export noch in der Welt-Datei und bleiben bei „Neue Welt“ und Import erhalten. Fehlt der Eintrag oder ist er ungültig, gilt „System“. Kann der Geräte-Speicher die Wahl nicht schreiben, wirkt sie trotzdem sofort und gilt bis zum Neuladen; die Lesezeile lautet dann „Gilt nur bis zum Neuladen.“ statt „Gilt nur auf diesem Gerät.“ (EO Regel 24, AC-46; UR4). Wie der Speicher angelegt wird, regelt die geplante ADR „Web-Plattform-Bündel“."
+  created: 2026-12-09
   revised: ""
   status: active
 

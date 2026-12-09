@@ -3,12 +3,12 @@
 ## Document Status
 
 - **Version:** 1 (Entwurf)
-- **Last Updated:** 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Zahl der TR-IDs, Leerlauf nach ADR-0003, Web-Plattform-Bündel); zuvor 2026-11-23
+- **Last Updated:** 2026-12-09 (Nachzug UX-Review 2026-12-09: Geräte-Speicher im Web-Plattform-Bündel, TR-oberflaeche-013, Zahl der TR-IDs); zuvor 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Zahl der TR-IDs, Leerlauf nach ADR-0003, Web-Plattform-Bündel); zuvor 2026-11-23
 - **Engine:** Godot 4.7.2 (`.godot-sdk/`, nur Web-Exportvorlagen), GDScript, Web-Export, Compatibility-Renderer
 - **Referenzgerät:** iPhone mit Safari (Tab und Home-Screen-App)
 - **GDDs Covered:** alle 20 Approved-MVP-GDDs aus `design/gdd/systems-index.md`: Simulationskern, Weltdaten, Spielstand, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, KI-Reederei, Ereignisse, Karte und Netzdarstellung, Zeitraffer/Rückkehr/Logbuch, Entscheidungs-Oberfläche, Reederei-Identität, Einstieg, Test-Messung
 - **ADRs Referenced:** ADR-0001 bis ADR-0008 (alle Proposed, siehe „Required ADRs“)
-- **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 227 TR-IDs plus TR-kern-001 bis TR-kern-014 aus ADR-0001, zusammen 241, davon 1 entfallen (TR-investitionen-007); die IDs sind seit dem Architektur-Review vom 2026-12-06 fest und stehen in `docs/architecture/tr-registry.yaml`
+- **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 228 TR-IDs plus TR-kern-001 bis TR-kern-014 aus ADR-0001, zusammen 242, davon 1 entfallen (TR-investitionen-007; TR-oberflaeche-013 neu am 2026-12-09); die IDs sind seit dem Architektur-Review vom 2026-12-06 fest und stehen in `docs/architecture/tr-registry.yaml`
 - **TD-ARCHITECTURE:** 2026-11-23 — skipped — lean mode
 - **LP-FEASIBILITY:** 2026-11-23 — skipped — lean mode
 - **Messpunkte:** Die offenen Messungen stehen in `production/estimates/pruefpunkt-a-messliste.md` (Commit ed9fe58). Dieses Dokument und die ADRs verweisen nur darauf und kopieren die Liste nicht.
@@ -30,7 +30,7 @@ Das Sprachmodell kennt Godot etwa bis 4.3. Die Versionen 4.5, 4.6 und 4.7 liegen
 
 ## Technical Requirements Baseline
 
-Die 227 Anforderungen stehen mit Zeilenverweisen in `docs/architecture/tr-baseline-vorlaeufig.md`; mit TR-kern-001 bis TR-kern-014 aus ADR-0001 sind es 241 IDs, davon 1 entfallen (TR-investitionen-007). `/architecture-review` hat am 2026-12-06 die IDs festgelegt und `docs/architecture/tr-registry.yaml` gefüllt. Die Kausal-Tag-Anforderungen sind seit dff2672 aus den GDDs und der Baseline entfernt (ADR-0001, Abschnitt Tags).
+Die 228 Anforderungen stehen mit Zeilenverweisen in `docs/architecture/tr-baseline-vorlaeufig.md`; mit TR-kern-001 bis TR-kern-014 aus ADR-0001 sind es 242 IDs, davon 1 entfallen (TR-investitionen-007). `/architecture-review` hat am 2026-12-06 die IDs festgelegt und `docs/architecture/tr-registry.yaml` gefüllt. Die Kausal-Tag-Anforderungen sind seit dff2672 aus den GDDs und der Baseline entfernt (ADR-0001, Abschnitt Tags).
 
 ## System Layer Map
 
@@ -207,7 +207,7 @@ Unter `docs/architecture/` lag vor dieser Runde kein ADR. Es gibt nichts zu prü
 
 ### Später (vor `/create-epics` der betroffenen Schicht)
 
-- **Web-Plattform-Bündel:** Zoom und Gesten sperren, Safe Area, Systemgeste Zurück, iOS-Erkennung, `prefers-reduced-motion`, Bildschirmtastatur (Namensfeld des Gründungsblatts gegen EO „Import als Text“), AccessKit, Schriftskalierung mit der Systemschrift bis 200 % (TR-einstieg-010: Quelle der Systemschriftgröße im Web und Weg in das Theme) und Erkennung des Querformats mit Vollbild-Hinweis ohne Eingabe (TR-oberflaeche-011). Beide Punkte hat das Architektur-Review vom 2026-12-06 hier zugeordnet; keine bestehende ADR deckt sie.
+- **Web-Plattform-Bündel:** Zoom und Gesten sperren, Safe Area, Systemgeste Zurück, iOS-Erkennung, `prefers-reduced-motion`, Bildschirmtastatur (Namensfeld des Gründungsblatts gegen EO „Import als Text“), AccessKit, Schriftskalierung mit der Systemschrift bis 200 % (TR-einstieg-010: Quelle der Systemschriftgröße im Web und Weg in das Theme) und Erkennung des Querformats mit Vollbild-Hinweis ohne Eingabe (TR-oberflaeche-011) sowie der Geräte-Speicher für Geräte-Einstellungen wie „Bewegung reduzieren“, außerhalb des Spielstands und mit Rückfall bis zum Neuladen, wenn das Schreiben scheitert (TR-oberflaeche-013, EO Regel 24; Nachzug 2026-12-09). Beide Punkte hat das Architektur-Review vom 2026-12-06 hier zugeordnet; keine bestehende ADR deckt sie.
 - **Offline-Start, Service Worker und PWA-Manifest** (ungeprüft in allen Spikes).
 - **Text und Lokalisierung:** Unicode-NFC und Casefolding für die Namensprüfung (Identität O10, in GDScript ungeprüft).
 - **Build und Auslieferung:** Build-Befehl in `project.yaml` fehlt; Brotli, Cache, HTTPS-Zertifikat.

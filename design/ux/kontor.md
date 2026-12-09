@@ -51,7 +51,7 @@ Ohne diese Oberflächen hätte der Spieler keinen Ort für Geld und Regeln seine
 - Folge nach dem Zeitraffer → **Abrechnungsbogen (Ebene 1)** → „Weiter“ → Brennpunktliste; „Investieren“, „Kredit“ → Ebene 2.
 - Hafen-Panel → „Kurz laden einstellen“ → **Grundsätze-Blatt (Ebene 2)**, Reiter Bei Stau.
 
-Mockup: `design/ux/mockups/kontor-block1.png`. *Errata zu Block 1:* Das Bild zeigt 8 bzw. 7 Einträge statt 9 bzw. 8 (ohne „Darstellung“), „4 weitere“ statt „5 weitere“ und einen Kredit, der nach der Annahme offen bleibt; es gilt der Text (9 Einträge, KZ1).
+Mockup: `design/ux/mockups/kontor-block1.png` (Stand 2026-12-09: 9 Einträge mit „Darstellung“, „5 weitere“, Kredit schließt nach der Annahme zur Herkunft, KZ1; die frühere Errata zu Block 1 ist behoben).
 
 ---
 
@@ -93,7 +93,7 @@ Unumkehrbar ist hier nichts: Ein Kredit lässt sich tilgen, ein Grundsatz zurüc
 
 ## Layout Specification
 
-Mockup: `design/ux/mockups/kontor-block2.png`. Kontor, Kredit, Tilgen, Grundsätze-Blatt und Darstellung sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`); der Abrechnungsbogen ist ein Bogen ab `bogen_oben`. Es gelten aus `brennpunkt.md`: Feld, Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9); aus `panels.md`: Stufen-Chips, scrollender Kopf, scrollende Liste. Entschieden vom Nutzer am 2026-12-07: Bogen A („Weiter“ allein), Reiter unter `daumen_oben` (R B), Satz zur Folge im Kopf (F).
+Mockup: `design/ux/mockups/kontor-block2.png` (Stand 2026-12-09: 9 Einträge, Kopf von Kredit und Tilgen endet an `daumen_oben`). Kontor, Kredit, Tilgen, Grundsätze-Blatt und Darstellung sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`); der Abrechnungsbogen ist ein Bogen ab `bogen_oben`. Es gelten aus `brennpunkt.md`: Feld, Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9); aus `panels.md`: Stufen-Chips, scrollender Kopf, scrollende Liste. Entschieden vom Nutzer am 2026-12-07: Bogen A („Weiter“ allein), Reiter unter `daumen_oben` (R B), Satz zur Folge im Kopf (F).
 
 ### ASCII Wireframe
 
@@ -221,7 +221,7 @@ Im Kopf steht dann als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des R
 
 ## States & Variants
 
-Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7). Entscheidungen des Nutzers (2026-12-08): KZ1 zurück zur Herkunft, KZ2 Chips gesperrt mit Grund, KZ3 Reiterwechsel verwirft die Wahl, KZ4 Griff wie „Weiter“. Senden, Wird gesichert, Abgelehnt, Nicht gesichert, Nicht Live und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants).
+Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7; Stand 2026-12-09: 9 Einträge, „5 weitere“). Entscheidungen des Nutzers (2026-12-08): KZ1 zurück zur Herkunft, KZ2 Chips gesperrt mit Grund, KZ3 Reiterwechsel verwirft die Wahl, KZ4 Griff wie „Weiter“. Senden, Wird gesichert, Abgelehnt, Nicht gesichert, Nicht Live und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants).
 
 **Kontor**
 
@@ -277,7 +277,7 @@ Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7). Entscheidungen d
 
 **Darstellung-Sheet**
 
-Kein Mockup (KO-OQ-8).
+Mockup: `design/ux/mockups/kontor-darstellung.png` (Standard „System“, „An“ gewählt, Druckzustand, „Gilt nur bis zum Neuladen.“, 320 × 568; KO-OQ-8).
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
@@ -373,7 +373,7 @@ Kein Federn, kein Pulsieren, kein Tipp-Echo (17 Game Feel).
 
 ## Input Method Completeness Checklist
 
-Mockup: `design/ux/mockups/kontor-block4.png`. Unterstützt ist nur Touch, wie `hauptbildschirm.md`.
+Mockup: `design/ux/mockups/kontor-block4.png` (Stand 2026-12-09: Bild 4 zeigt die zweizeiligen Beträge nach UR3 und die Lesezeile „Stufen: …“ nach UR13). Unterstützt ist nur Touch, wie `hauptbildschirm.md`.
 
 **Touch**
 
@@ -408,7 +408,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 ## Localization Considerations
 
 - **Quelltext Deutsch.** Texte gehören den Fachsystemen (Kontor-Einträge und Unterzeilen: 17; Bogen, Kredit, Tilgen, Dispo-Satz, Ablehnungen: Wirtschaft und Abrechnung; Wahlen, Satz zur Folge, „Gilt ab der nächsten Zuweisung.“: Engpass und Grundsätze). Diese Spec führt keinen eigenen Schlüssel ein.
-- **Beträge, HOHE PRIORITÄT.** Ganze Geldbeträge mit Tausendertrennung nach Gebietsschema, echtes Minus. In einem Chip auf 320 × 568 (innen etwa 63 dp) passen bei 15 dp höchstens sechs Stellen; „1 250 000“ liefe über (Mockup Block 4, Bild 4). Entschieden (UR3, 2026-12-09): Ab sieben Stellen steht der Betrag zweizeilig, ganz, mit Umbruch nach der Millionengruppe („1“ / „250 000“); die Prozentzeile entfällt in diesem Feld. Keine Kurzform. Umbruch in Gebietsschemata mit anderer Gruppierung: KO-OQ-10.
+- **Beträge, HOHE PRIORITÄT.** Ganze Geldbeträge mit Tausendertrennung nach Gebietsschema, echtes Minus. In einem Chip auf 320 × 568 (innen etwa 63 dp) passen bei 15 dp höchstens sechs Stellen; „1 250 000“ liefe über (Mockup Block 4, Bild 4 zeigt die zweizeilige Lösung). Entschieden (UR3, 2026-12-09): Ab sieben Stellen steht der Betrag zweizeilig, ganz, mit Umbruch nach der Millionengruppe („1“ / „250 000“); die Prozentzeile entfällt in diesem Feld. Keine Kurzform. Umbruch in Gebietsschemata mit anderer Gruppierung: KO-OQ-10.
 - **Richtzahlen in Zeichen** (Richtwert, gilt bis zur Festlegung der Schriftfamilie; gemessen an etwa 8 dp je Zeichen bei 15 dp und 7 dp bei 13 dp):
 
   | Text | REF 390 | 320 × 568 |
@@ -461,7 +461,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 | KO-OQ-5 | Hausfarben-Kennung im Bogen-Kopf: Form und Farbe (Messing im Mockup als Platzhalter; 17: Messing nur im Einsatz). | `art-director` | vor dem ersten UI-Spike |
 | KO-OQ-6 | ~~Muster für die Pattern-Bibliothek.~~ **Erledigt:** Knochenweiß-Bogen als Abwandlung von R1, Reiter R5, Betrags-Chips E4, Dispo-Band L5, Segment-Schalter E9 (`interaction-patterns.md`). | – | – |
 | KO-OQ-7 | ~~GDD-Nachzug UR2 und UR4: 17 Regel 8 (Tabelle, Kontor und Darstellung) und Regel 24 nennen den Schalter „Bewegung“; neu heißt das Feld „Bewegung reduzieren“. Regel 24 kennt den Fall „Speicher nicht beschreibbar“ noch nicht (wirkt bis zum Neuladen, Lesezeile „Gilt nur bis zum Neuladen.“). Ebenso AC-46 und `interaction-patterns.md` E9.~~ **Erledigt:** 17 Regel 8, Regel 24, Visual/Audio und AC-46 (Commit 9627655b); E9 nennt Feld und Lesezeile ebenfalls (UR2, UR4). | Nutzer, `game-designer` | erledigt |
-| KO-OQ-8 | Mockup Darstellung-Sheet fehlt (Standard, Gewählt, „Gilt nur bis zum Neuladen.“, 320 × 568). | `ux-designer` | vor dem ersten UI-Spike |
+| KO-OQ-8 | ~~Mockup Darstellung-Sheet fehlt (Standard, Gewählt, „Gilt nur bis zum Neuladen.“, 320 × 568).~~ **Erledigt (2026-12-09):** `design/ux/mockups/kontor-darstellung.png`. Das Bild zeigt einen Befund: Feldname 18 dp und Segment 44 dp ergeben 62 dp, mehr als `zeile_h` 60; das Maß ist nicht entschieden. | `ux-designer` | erledigt |
 | KO-OQ-9 | ~~KZ4 und Systemgeste: Wirtschaft und Abrechnung (UI Requirements) lässt den Bogen der Folge „per Griff oder Systemgeste“ wie „Weiter“ wirken; 17 Edge Cases und AC-45 nennen nur den Griff, 17 Edge Cases lässt die Systemgeste in Ebene 1 wie Schließen wirken, und 17 Regel 18 sagt „Jeder Schritt lässt sich schließen, dann endet die Folge“.~~ **Entschieden (UR18, Entscheidung des Nutzers 2026-12-09):** Die Systemgeste wirkt im Bogen der Folge wie der Griff und wie „Weiter“, die Folge geht weiter. **Erledigt:** 17 Regel 18 nennt die Ausnahme, die Edge Cases ziehen nach (Nachzug 2026-12-09); diese Spec nennt Griff und Systemgeste (Transitions, States, Interaction Map). | Nutzer, `game-designer` | erledigt |
 | KO-OQ-10 | ~~Ohne Prozentzeile steht die Stufe nur über die Lage des Chips.~~ **Teil entschieden (UR13, Entscheidung des Nutzers 2026-12-09):** Der Kopf zeigt dann die Lesezeile „Stufen: 25 · 50 · 75 · 100 % des Rahmens“ (Layout Zones, States, KO-13). Offen bleibt: Umbruch in Gebietsschemata mit anderer Zifferngruppierung und ob REF und SE dieselbe Regel brauchen. | `ux-designer`, `localization-lead` | vor dem ersten UI-Spike |
 | KO-OQ-11 | ~~GDD-Rest: 17 Regel 1 nennt im Beispiel „Kontor: 8 Einträge, sichtbar 4,96“; seit „Darstellung“ sind es 9.~~ **Erledigt:** 17 Regel 1 nennt 9 Einträge (Commit 9627655b). | `game-designer` | erledigt |

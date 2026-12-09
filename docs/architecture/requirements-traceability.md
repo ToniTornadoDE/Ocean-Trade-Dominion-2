@@ -1,13 +1,13 @@
 # Architecture Traceability Index
-Last Updated: 2026-12-07
+Last Updated: 2026-12-09
 Engine: Godot 4.7.2
 Quelle: `docs/architecture/architecture-review-2026-12-07.md` (Verdikt CONCERNS), Stand f0487e7
 
 ## Coverage Summary
-- Total requirements: 241 IDs, davon 240 aktiv (TR-investitionen-007 entfallen)
+- Total requirements: 242 IDs, davon 241 aktiv (TR-investitionen-007 entfallen; TR-oberflaeche-013 neu am 2026-12-09)
 - Covered: 0 durch Accepted-ADRs; 205 (85 %) durch Proposed-ADRs (189 gedeckt, 16 über Modulvertrag/Datenformat)
 - Partial: 21
-- Gaps: 14, alle mit geplanter späterer ADR; keine Lücke ohne ADR
+- Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
 
@@ -183,6 +183,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-oberflaeche-010 | EO L434–435, AC-40 L574 | Eine Wahl ist im nächsten Bild sichtbar. Ein Sheet beginnt ≤ 33 ms nach dem Kartentreffer und fährt in 200 ms … | ADR-0007 | 🟡 |
 | TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
 | TR-oberflaeche-012 | EO L472, L594 (OQ-9) | Alle Texte laufen über Sprachschlüssel der besitzenden Systeme, die eigenen mit Präfix `eo_`. Ob der getrennte… | ADR-0007 | 🟡 |
+| TR-oberflaeche-013 | EO L63, L117, L432, AC-46 L571 | Geräte-Einstellungen („Bewegung reduzieren“) liegen in einem Geräte-Speicher außerhalb des Spielstands; scheitert das Schreiben, gilt die Wahl bis zum Neuladen… | geplant: Web-Plattform-Bündel (`architecture.md`, Später; ADR-0007 §8) | ❌ geplant |
 | TR-prognose-001 | PG | Ein Lauf legt vom selben Stand einen Basis-Fork und je Kandidat einen Kandidaten-Fork an; das Kandidatenkomman… | ADR-0006 §2 (Z.95); ADR-0005 §7 (Z.177) | 🟡 |
 | TR-prognose-002 | PG | Fork mit Ersatz-Seed: `prognose_seed` aus `zufall_wert` als reine Funktion, ohne Änderung von Zufallsindex ode… | ADR-0005 §5 (Z.155); ADR-0001 E4; ADR-0006 Z.158 | 🟡 |
 | TR-prognose-003 | PG | Forks rechnen reihum Messpunkt für Messpunkt; kein Fork erreicht Messpunkt j+1, solange ein anderer j nicht er… | ADR-0006 §2 (Z.95) | 🟡 |
@@ -256,7 +257,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-zeitraffer-008 | ZR L64, AC-13 L422 | Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen er… | ADR-0007 §3 (Logbuch aus Zusammenfassungen, byte-gleich) | 🟡 |
 | TR-zeitraffer-009 | ZR AC-35 L456, OQ-8 L474 | Kein Bild des Laufs dauert länger als 33 ms. Das Kriterium ist vorläufig bis zum Zeitraffer-Spike; `wand_pct` … | ADR-0007 | 🟡 |
 | TR-zeitraffer-010 | ZR L245–246, AC-22 L434, AC-28 L446 | Sichtbarkeit: Ist der Tab im Lauf kürzer als `besuch_pause_s` versteckt, ruhen Lauf-Uhr und Rechnen. Ist er lä… | ADR-0003 | 🟡 |
-| TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus der Systemeinstellung oder einer Spiel-Option. Dann gibt es keinen Lauf und kein… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
+| TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus dem Feld „Bewegung reduzieren“ von 17; „System“ folgt `prefers-reduced-motion`… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
 | TR-zeitraffer-012 | ZR L372–374, AC-34 L455 | Zugänglichkeit: Der Lauf-Satz wird genau einmal über eine Live-Region angesagt. Leertaste und Escape beenden d… | ADR-0007 | 🟡 |
 
 ## Known Gaps
@@ -276,7 +277,8 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-oberflaeche-008 | EO L322, AC-30 L555, OQ-2 L587 | Die Systemgeste Zurück wird abgefangen: in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in Ruhe ohne Wirk… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-009 | EO L83, AC-18 L540 | Keine Bildschirmtastatur außer bei „Import als Text“. Beträge gehen über Stufen-Chips, Häfen über die Karte. | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-011 | EO L114, AC-26 L548 | Im Querformat liegt ein Vollbild-Hinweis über allem, und es gibt keine Eingabe. Sheets und Wahl bleiben erhalt… | geplant: Web-Plattform-Bündel (`architecture.md`, Später) | ❌ geplant |
-| TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus der Systemeinstellung oder einer Spiel-Option. Dann gibt es keinen Lauf und kein… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
+| TR-oberflaeche-013 | EO L63, L117, L432, AC-46 L571 | Geräte-Einstellungen („Bewegung reduzieren“) liegen in einem Geräte-Speicher außerhalb des Spielstands; scheitert das Schreiben, gilt die Wahl bis zum Neuladen… | geplant: Web-Plattform-Bündel (`architecture.md`, Später; ADR-0007 §8) | ❌ geplant |
+| TR-zeitraffer-011 | ZR L375, OQ-5 L471, AC-15 L424 | Reduzierte Bewegung kommt aus dem Feld „Bewegung reduzieren“ von 17; „System“ folgt `prefers-reduced-motion`… | Web-Plattform-Bündel (`prefers-reduced-motion`, L210; ADR-0007 §8 L140) — Quelle der Einstellung ausdrücklich verschoben; Abmelden bei reduzierter Bewegung in ADR-0007 §3 L95. | ❌ geplant |
 
 Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text und Lokalisierung“ oder von ADR-0007 benannt); siehe `architecture.md`, Abschnitt „Später“.
 

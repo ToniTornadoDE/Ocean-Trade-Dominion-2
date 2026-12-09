@@ -373,7 +373,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
   - Streifentitel (17 dp fett): etwa 28 Zeichen; „Diese Welt ersetzen?“ (20) hält +40 %.
   - Knopf halber Breite: etwa 16 Zeichen; „Reederei gründen“ (16) ist deutsch schon am Rand. Längere Texte brechen nach K9 zweizeilig im 48-dp-Knopf um (`brennpunkt.md`, 17 AC-44).
   - Bandtext: etwa 34 Zeichen; „Exportiert, weiter in der App“ (29) hält +40 % nicht und endet dann mit „…“ (R4).
-  - Dateiname: `linienwerk-2026-12-08.lws` passt in die Lesezeile des Export-Kopfs (Mockup Block 4 nennt 26 Zeichen, gezählt sind es 25); `linienwerk-roh-2026-12-08.lws` hat 29.
+  - Dateiname: `linienwerk-2026-12-08.lws` passt in die Lesezeile des Export-Kopfs (25 Zeichen, wie Mockup Block 4); `linienwerk-roh-2026-12-08.lws` hat 29.
 - **Schreibweise.** S schreibt „Schon geladen“ und „schon geladen“, „Nicht gesichert“ und „nicht gesichert“; diese Spec nutzt die Großschreibung am Satzanfang (SP-OQ-3).
 - **Datum und Zeit** nach Gebietsschema; im Vergleich auf 320 × 568 ohne Jahr. Dateiname `linienwerk-JJJJ-MM-TT.lws` bleibt in jeder Sprache gleich (S).
 - **Zahlen.** „1 Tag“, „3 Tage“, „1 336 Zeichen“ brauchen Einzahl, Mehrzahl und Tausendertrennung.
@@ -422,16 +422,16 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 | SP-OQ-11 | Erledigt (Entscheidung des Nutzers 2026-12-09): Scheitert das Ersetzen nach dem ersten Platz oder scheitert die Journal-Transaktion, lädt das Spiel automatisch neu. Danach meldet es, dass Einträge fehlen und ein erneuter Import sie nachholt; den Text liefert später `writer` (SP-OQ-2). Nachgezogen in S Edge Cases und AC-32. | – | – |
 | SP-OQ-12 | Erledigt (Entscheidung des Nutzers 2026-12-09): Der Rohexport heißt `linienwerk-roh-JJJJ-MM-TT.lws` wie im Mockup Block 3; nachgezogen in S Regel 15 und AC-27. | – | – |
 
-**Mockup-Errata (2026-12-09).** Die Mockups bleiben unverändert; wo sie abweichen, gilt diese Spec.
+**Mockup-Errata (2026-12-09), behoben im Mockup-Stand vom 2026-12-09.** Die Blöcke 1 bis 4 sind neu gezeichnet; wo ein Mockup weiter abweicht, gilt diese Spec.
 
-- **Block 2 gegen Block 3 (SZ2), Vergleich.** Block 2 markiert den Import (gesichert 05.12. 21:40) als „älter“. Block 3 (Bild 4, SZ2 A, SZ2 B) zeigt einen Import, gesichert 08.12. 05:50, vor dem Stand des Geräts (08.12. 06:12), ohne „älter“; nach UR10 trägt er „älter“, obwohl seine Spielzeit länger ist.
-- **Block 3, Bild 4 und SZ2.** Der Streifen zeigt nur „Danach lädt das Spiel neu.“; es fehlt „Nicht rückgängig zu machen.“ (SL3 A, Block 2).
-- **Block 3, Bild 5.** Das Sheet „Speichern nicht möglich“ liegt über der alten Karte. Nach Einstieg (Regel 4, Zustand Ohne Speicher) und Reederei-Identität (Schreiben gescheitert) steht danach der Ladebildschirm ohne Welt.
-- **Block 4, Graustufen · Menü mit Band.** Reihenfolge Exportieren, Importieren, Neue Welt, In die App umziehen; es gilt Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt.
-- **Block 4, Graustufen · Vergleich und Block 2/3.** „Ersetzen“ ist Umriss ohne Icon; die Spec verlangt Umriss mit Icon (B1). Ein Icon für „Neue Welt“ ist nirgends gezeichnet.
-- **Block 4, Text einfügen.** Bildtext nennt „Feld 90“; es gilt 96 dp.
-- **Block 4, Export.** Bildtext nennt 26 Zeichen für den Dateinamen; `linienwerk-2026-12-08.lws` hat 25.
-- **Neue-Welt-Streifen.** Nur als Text beschrieben (Layout, Wireframe); kein Mockup zeigt ihn. SP-12 erwartet trotzdem den Beleg `sp-neue-welt.png` aus dem Build.
+- **Vergleich (UR10).** Block 2 und Block 3 markieren den Stand mit der früheren Sicherungszeit als „älter“, auch den Import 08.12. 05:50 vor dem Stand des Geräts (06:12). Block 3 zeigt zusätzlich zwei Plätze mit gleicher Sicherungszeit „unbekannt“ (Zeit 0) ohne „älter“.
+- **Streifen (SL3 A).** Bild 4 und SZ2 in Block 3 sowie der Streifen in Block 4 tragen „Danach lädt das Spiel neu.“ und „Nicht rückgängig zu machen.“
+- **Block 3, Bild 5.** Nach „Speichern nicht möglich“ steht der Ladebildschirm ohne Welt (Platzhalterfläche).
+- **Ohne Speicher (UR15).** Block 3 zeigt das Menü mit gesperrtem Export, Import und Neue Welt, Grund „In diesem Fenster wird nichts gesichert.“, ohne Stand-Zeile.
+- **Block 4, Menü.** Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt.
+- **Icons (B1).** „Ersetzen“ und „Neue Welt“ sind Umriss mit Icon. Die Zeichen sind Platzhalter, weil keine Spec ein Icon festlegt.
+- **Block 4, Text.** Text einfügen nennt Feld 96 dp; der Dateiname `linienwerk-2026-12-08.lws` hat 25 Zeichen.
+- **Neue-Welt-Streifen.** Block 1 zeigt den Weg Gründungsblatt, dann Streifen mit „Diese Welt zuerst exportieren“; Block 3 zeigt den Streifen einzeln. SP-12 erwartet weiter den Beleg `sp-neue-welt.png` aus dem Build.
 
 **Bereits entschieden (Nutzer, 2026-12-08):**
 

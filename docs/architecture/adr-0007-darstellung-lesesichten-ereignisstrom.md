@@ -15,7 +15,7 @@ Proposed
 
 ## Last Updated
 
-2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
+2026-12-09 — Nachzug UX-Review 2026-12-09 (EO Regel 24, AC-46; UR2, UR4): Abschnitt 8 nennt den Geräte-Speicher für Geräte-Einstellungen mit dem Fall „Schreiben scheitert“, das Feld „Bewegung reduzieren“ als Quelle der reduzierten Bewegung sowie Schriftskalierung und Querformat aus dem Architektur-Review 2026-12-07; Tabelle der TRs um TR-oberflaeche-013, TR-oberflaeche-011, TR-einstieg-010, TR-karte-011 und TR-zeitraffer-011 ergänzt. Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
 
 ## Last Verified
 
@@ -163,7 +163,13 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 
 ### 8. Nicht Teil dieser ADR
 
-Die spätere ADR „Web-Plattform-Bündel“ entscheidet: Zoom und Gesten sperren (KN OQ-4), Safe Area (EO OQ-1), Systemgeste Zurück (EO OQ-2), Bildschirmtastatur (EO Regel 13 gegen das Namensfeld der Identität), iOS-Erkennung, `prefers-reduced-motion` und AccessKit im Web.
+Die spätere ADR „Web-Plattform-Bündel“ entscheidet: Zoom und Gesten sperren (KN OQ-4), Safe Area (EO OQ-1), Systemgeste Zurück (EO OQ-2), Bildschirmtastatur (EO Regel 13 gegen das Namensfeld der Identität), iOS-Erkennung, `prefers-reduced-motion` und AccessKit im Web, Schriftskalierung mit der Systemschrift bis 200 % (TR-einstieg-010), Erkennung des Querformats (TR-oberflaeche-011) und den Geräte-Speicher für Geräte-Einstellungen (EO Regel 24, TR-oberflaeche-013).
+
+Die Vorgaben der GDDs dazu stehen schon fest (UX-Review 2026-12-09, UR2, UR4):
+
+- **Quelle der reduzierten Bewegung** ist das Feld „Bewegung reduzieren“ im Sheet „Darstellung“ (EO Regeln 8 und 24) mit System / An / Aus. „System“ ist die Vorgabe und folgt `prefers-reduced-motion`, „An“ gilt immer, „Aus“ nie. Karte, Zeitraffer und EO lesen nur den wirksamen Wert (TR-karte-011, TR-zeitraffer-011); ein Umschalten wirkt sofort beziehungsweise ab dem nächsten Übergang.
+- **Geräte-Speicher:** Die Einstellung liegt außerhalb des Spielstands, steht weder im Export noch in der Welt-Datei und bleibt bei „Neue Welt“ und Import erhalten. Fehlt der Eintrag oder ist er ungültig, gilt „System“. Kann der Speicher die Wahl nicht schreiben, wirkt sie trotzdem sofort und gilt bis zum Neuladen; die Lesezeile lautet dann „Gilt nur bis zum Neuladen.“ (EO AC-46).
+- **Offen für das Bündel:** Ort und Technik des Geräte-Speichers (getrennt von Plätzen und Journal des `SpeicherPort`, ADR-0002) und ob der Web-Build `prefers-reduced-motion` auf iPhone und Android zuverlässig liest und Änderungen live meldet (ZR OQ-5).
 
 ### Architecture Diagram
 
@@ -292,6 +298,7 @@ func zeichnen_angekuendigt(ja: bool) -> void
 | TR-messung-001 | Messung sendet nie | Abschnitt 4 |
 | TR-messung-006 | Lesezugriff auf das Kern-Log | Abschnitt 4, `log_lesen` |
 | TR-karte-005, TR-karte-009, TR-oberflaeche-007, TR-oberflaeche-008, TR-oberflaeche-009, TR-identitaet-005, TR-identitaet-009 | Zoom, Safe Area, Zurück-Geste, Tastatur | Nicht entschieden; spätere ADR „Web-Plattform-Bündel“ |
+| TR-karte-011, TR-zeitraffer-011, TR-oberflaeche-011, TR-oberflaeche-013, TR-einstieg-010 | Reduzierte Bewegung, Geräte-Speicher, Querformat, Schriftskalierung | Vorgaben in Abschnitt 8; Technik in der späteren ADR „Web-Plattform-Bündel“ |
 
 ## Performance Implications
 

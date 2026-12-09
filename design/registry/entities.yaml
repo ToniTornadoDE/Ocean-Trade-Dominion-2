@@ -54,7 +54,7 @@
 #   in any other shape is reported as unsupported layout, with its number.
 
 version: 1
-last_updated: "2026-11-20"
+last_updated: "2026-12-09"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
@@ -700,6 +700,104 @@ formulas:
     notes: "Oberkante eines Sheets in dp, an die Karte gemeldet (Auto-Versatz). Listeneinträge zählen höchstens bis daumen_h. Referenz 390 × 844: 271 bis 570, mit stehendem Hinweisband 291 bis 570 (kf_oben + 20, W3); Brennpunkt an einer Linie 460, Brennpunkt-Sheet eines Hafens 400 (zeile_h 60, K10), Kontor mit 9 Einträgen 463,7 (KO12, mit „Darstellung“ nach BF3 B). Nachzug UX-Specs 2026-12-08."
     added: 2026-11-18
     revised: 2026-12-08
+  - name: pille_b
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/hauptbildschirm.md
+      - design/ux/interaction-patterns.md
+    variables:
+      - B
+      - rand_ui
+      - luecke
+    output_range: [90, 145]
+    expression: "(B - 2 * rand_ui - 2 * luecke) / 3"
+    notes: "Breite jeder der drei Pillen der Leiste in dp. Referenz 390 dp: 114; 320 dp: 90,7, dort greift der Edge Case „N Brennpunkte passt nicht in pille_b“ (UX-Review 2026-12-09)."
+    added: 2026-12-09
+    revised: ""
+  - name: daumen_oben
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/gdd/brennpunkte-und-massnahmen.md
+      - design/gdd/einstieg.md
+      - design/gdd/reederei-identitaet.md
+      - design/gdd/wirtschaft-und-abrechnung.md
+      - design/accessibility-requirements.md
+      - design/ux/brennpunkt.md
+      - design/ux/hauptbildschirm.md
+      - design/ux/interaction-patterns.md
+      - design/ux/investieren.md
+      - design/ux/kontor.md
+      - design/ux/panels.md
+      - design/ux/spielstand.md
+    variables:
+      - H
+      - safe_o
+      - safe_u
+      - daumen_anteil
+      - bedien_h
+      - liste_min
+    output_range: [0, 1000]
+    expression: "H - safe_u - daumen_h; daumen_h = max(daumen_anteil * (H - safe_o - safe_u), bedien_h + liste_min)"
+    notes: "Obergrenze des Daumenbereichs je Oberfläche in dp; daumen_h liegt zwischen 150 und 364. Oberflächen ohne Felder behalten das Drittel (KO13). Referenz 390 × 844 ohne Felder 555,7; Brennpunkt-Sheet eines Hafens 506 (244 + 60), iPhone SE 303, 320 × 568 204."
+    added: 2026-12-09
+    revised: ""
+  - name: bedien_h
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/brennpunkt.md
+      - design/ux/hauptbildschirm.md
+      - design/ux/interaction-patterns.md
+      - design/ux/investieren.md
+      - design/ux/kontor.md
+      - design/ux/panels.md
+      - design/ux/spielstand.md
+    variables:
+      - n_felder
+      - zeile_h
+      - knopf_h
+      - rand_unten
+    output_range: [0, 304]
+    expression: "n_felder * zeile_h + knopf_b; knopf_b = knopf_h + rand_unten mit Knopfzeile, sonst 0"
+    notes: "Höhe des festen Bedienbereichs einer Oberfläche in dp, n_felder höchstens N = 3. Brennpunkt-Sheet auf der Referenz 244 (zeile_h 60), auf iPhone SE und 320 × 568 304 (zeile_h 80); Kontor 0."
+    added: 2026-12-09
+    revised: ""
+  - name: liste_min
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/brennpunkt.md
+      - design/ux/interaction-patterns.md
+      - design/ux/investieren.md
+      - design/ux/panels.md
+      - design/ux/spielstand.md
+    variables:
+      - eintrag_h
+    output_range: [0, 80]
+    expression: "eintrag_h, wenn die Oberfläche Felder und mindestens einen Listeneintrag hat, sonst 0"
+    notes: "Mindesthöhe des Listenbereichs in dp: die Höhe des jeweiligen Eintrags, keine feste Zahl (UR17, Entscheidung des Nutzers 2026-12-09). 60 für „Hafen ansehen“ im Brennpunkt-Sheet, auch bei zeile_h 80, und für „Schiffe dieser Linie“; 48 über dem Bestätigungsstreifen; zeile_h nach dem Schiffskauf (PB1 A)."
+    added: 2026-12-09
+    revised: ""
+  - name: kopf_h
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/brennpunkt.md
+      - design/ux/interaction-patterns.md
+    variables:
+      - lesezeilen_h
+    output_range: [44, 1000]
+    expression: "44 + lesezeilen_h"
+    notes: "Höhe des Kopfs in dp: Titelzeile 44 plus alle Lesezeilen in der Reihenfolge nach Regel 10 (UR8, UR9). Eingang von sheet_oben; Brennpunkt an einer Linie 94, Kontor mit 9 Einträgen 80."
+    added: 2026-12-09
+    revised: ""
 constants:
   - name: spielsekunde
     status: active
@@ -1447,6 +1545,7 @@ constants:
     referenced_by:
       - design/gdd/karte-und-netzdarstellung.md
       - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/interaction-patterns.md
     value: 72
     unit: dp Höhe der Leiste von System 17 plus Safe Area (Freihaltezone der Karte; data file, 56 bis 96)
     added: 2026-11-16
@@ -1607,4 +1706,52 @@ constants:
     value: 2000
     unit: ms Wartezeit nach Nachweis → Gesehen, bevor Einstieg einen Teil beginnt; abgeleitet aus Nachweis (schliessen_halten_ms 400 + schliessen_max_ms 1 600 für zwei Fenster; ab dem dritten Fenster nur Schlussbild), bei reduzierter Bewegung 0
     added: 2026-11-20
+    revised: ""
+  - name: zeile_h
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/accessibility-requirements.md
+      - design/ux/brennpunkt.md
+      - design/ux/hauptbildschirm.md
+      - design/ux/interaction-patterns.md
+      - design/ux/investieren.md
+      - design/ux/kontor.md
+    value: 48
+    unit: "dp Höhe eines Felds oder Listeneintrags samt 4 dp Abstand, Startwert für Oberflächen ohne Felder (data file, 48 bis 80); Brennpunktliste 60, weil ihre Einträge zweizeilig sind (UR17, BP-OQ-11 c); Brennpunkt-Sheet 60 oder 80 je Bildbreite beim Öffnen (K10, K11)"
+    added: 2026-12-09
+    revised: ""
+  - name: luecke
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/hauptbildschirm.md
+    value: 8
+    unit: "dp Abstand zwischen Pillen und Zeilen (data file, 4 bis 12)"
+    added: 2026-12-09
+    revised: ""
+  - name: rand_ui
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/brennpunkt.md
+      - design/ux/hauptbildschirm.md
+    value: 16
+    unit: "dp Seitenrand der Oberfläche (data file, 12 bis 24)"
+    added: 2026-12-09
+    revised: ""
+  - name: sheet_min
+    status: active
+    source: design/gdd/entscheidungs-oberflaeche.md
+    referenced_by:
+      - design/gdd/entscheidungs-oberflaeche.md
+      - design/ux/brennpunkt.md
+      - design/ux/interaction-patterns.md
+      - design/ux/investieren.md
+    value: 240
+    unit: "dp Mindesthöhe eines Sheets und Höhe in der Hafenwahl (data file, 160 bis 300)"
+    added: 2026-12-09
     revised: ""

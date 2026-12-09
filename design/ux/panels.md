@@ -46,7 +46,7 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 - Schiffs-Panel → „Zur Linie“ → **Linien-Panel (Ebene 2)**; das Schiffs-Panel wird Ebene 1.
 - Karte → **Fremde Linie (Ebene 1)**; von dort geht es nicht weiter.
 
-Mockup: `design/ux/mockups/panels-block1.png`. Errata: Bild „Hafen-Panel“ zeigt den Eintrag „Kai kaufen“. Es gilt „Kai bauen“, der Verweis wie im Brennpunkt-Sheet (17 AC-33, Investitionen und Netzstile, Verweise aus Brennpunkten); „Kai kaufen“ ist der Eintrag im Investieren-Blatt und der Titel seines Streifens (`investieren.md`, IV-3).
+Mockup: `design/ux/mockups/panels-block1.png`. Errata (behoben im Bild vom 2026-12-09): Das frühere Bild „Hafen-Panel“ zeigte den Eintrag „Kai kaufen“. Es gilt „Kai bauen“, der Verweis wie im Brennpunkt-Sheet (17 AC-33, Investitionen und Netzstile, Verweise aus Brennpunkten); „Kai kaufen“ ist der Eintrag im Investieren-Blatt und der Titel seines Streifens (`investieren.md`, IV-3).
 
 ---
 
@@ -87,7 +87,7 @@ Unumkehrbar sind nur der Kaikauf (Spec `investieren`) und das Auflösen einer Li
 
 ## Layout Specification
 
-Mockup: `design/ux/mockups/panels-block2.png`. Errata: Die Bilder des Linien-Panels zeigen „Schiffe dieser Linie · 4 Schiffe ›“ als einen Sammeleintrag. Es gilt das Wireframe unten: „Schiffe dieser Linie“ ist der Name der Liste, jedes Schiff ist ein eigener Eintrag, der das Schiffs-Panel öffnet (17 Regel 8 und Edge Cases, lange Listen; PN-11). Alle vier Oberflächen sind Sheets nach 17 (Formel `sheet_oben`, `daumen_oben`). Es gelten aus `brennpunkt.md`: Feld (zweizeilig, gewählt, gesperrt, gesetzt), Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9). Entschieden vom Nutzer am 2026-12-07: H1 A, T Stufen-Chips, P8 A, A letzter Listeneintrag.
+Mockup: `design/ux/mockups/panels-block2.png`. Errata (behoben im Bild vom 2026-12-09): Die früheren Bilder des Linien-Panels zeigten „Schiffe dieser Linie · 4 Schiffe ›“ als einen Sammeleintrag. Es gilt das Wireframe unten: „Schiffe dieser Linie“ ist der Name der Liste, jedes Schiff ist ein eigener Eintrag, der das Schiffs-Panel öffnet (17 Regel 8 und Edge Cases, lange Listen; PN-11). Alle vier Oberflächen sind Sheets nach 17 (Formel `sheet_oben`, `daumen_oben`). Es gelten aus `brennpunkt.md`: Feld (zweizeilig, gewählt, gesperrt, gesetzt), Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9). Entschieden vom Nutzer am 2026-12-07: H1 A, T Stufen-Chips, P8 A, A letzter Listeneintrag.
 
 ### ASCII Wireframe
 
@@ -186,7 +186,7 @@ Zurückgestellt ist nichts: Was nicht in den Kopf passt, ist durch Scrollen erre
 
 ## States & Variants
 
-Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8). Entscheidungen des Nutzers (2026-12-07): Z1 Stapel schließt nach dem Auflösen, Z2 Zähler sperrt an der Grenze, Z3 Streifen ersetzt Liste und Felder; übrige Zustände wie im Mockup. Senden, Wird gesichert, Abgelehnt, Nicht gesichert, Nicht Live, Keine Prognose und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants) und werden hier nur genannt, wo die Panels abweichen.
+Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8; Stand 2026-12-09: Schiffe als Einzeleinträge, `daumen_oben` im Streifen 474). Nachweis-Warnung (N18): `design/ux/mockups/panels-n18.png` (Referenz: ohne Wahl, Takt gewählt, Schiffszahl gewählt, Streifen) und `design/ux/mockups/panels-n18-klein.png` (320 × 568, zweizeiliger Titel, Kopf an seinem Ende). Entscheidungen des Nutzers (2026-12-07): Z1 Stapel schließt nach dem Auflösen, Z2 Zähler sperrt an der Grenze, Z3 Streifen ersetzt Liste und Felder; übrige Zustände wie im Mockup. Senden, Wird gesichert, Abgelehnt, Nicht gesichert, Nicht Live, Keine Prognose und Lesesicht fehlt gelten wie in `brennpunkt.md` (States & Variants) und werden hier nur genannt, wo die Panels abweichen.
 
 **Linien-Panel**
 
@@ -324,7 +324,7 @@ Kein Federn, kein Pulsieren, kein Tipp-Echo (17 Game Feel).
 
 ## Input Method Completeness Checklist
 
-Mockup: `design/ux/mockups/panels-block4.png`. Unterstützt ist nur Touch, wie `hauptbildschirm.md`. Tastatur, Gamepad und Maus entfallen.
+Mockup: `design/ux/mockups/panels-block4.png` (Stand 2026-12-09: Bild 4 mit Hinweis „scrollt“ nach UR6). Unterstützt ist nur Touch, wie `hauptbildschirm.md`. Tastatur, Gamepad und Maus entfallen.
 
 **Touch**
 
