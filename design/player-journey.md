@@ -1,6 +1,6 @@
 # Player Journey Map: Linienwerk mit Hausflagge (Arbeitstitel)
 
-> **Status**: Draft
+> **Status**: Approved (vom Nutzer am 2026-12-09 freigegeben; offene Fragen OQ-PJ-1 bis OQ-PJ-8 bleiben offen)
 > **Author**: ux-designer (Entwurf für den Nutzer; nicht von game-designer oder creative-director geprüft)
 > **Last Updated**: 2026-12-09
 > **Links To**: `design/gdd/game-concept.md` (Pillars stehen dort im Abschnitt Game Pillars; ein eigenes `design/gdd/game-pillars.md` gibt es nicht), `design/gdd/systems-index.md`, `design/art/art-bible.md` Abschnitt 2
