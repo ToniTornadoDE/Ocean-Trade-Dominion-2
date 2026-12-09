@@ -34,3 +34,5 @@ Blocking items: 0 | Advisory: 7 (vom Koordinator danach behoben, außer Folgearb
 - [ADVISORY, behoben] Specs nachgezogen: `investieren.md` IV-OQ-6, `panels.md` PN-OQ-9; Katalog E3 nennt Investieren.
 - [ADVISORY, behoben] PB-OQ-5 Frist neu: vor `/gate-check` Pre-Production.
 Nebenbefund für GDD 17 (Folgearbeit): `leiste_h` 72 dp in Regel 1, AC rechnet mit 56.
+
+Status 2026-12-09: Der Nutzer hat das Dokument nach Lauf 2 auf „Approved“ gesetzt.

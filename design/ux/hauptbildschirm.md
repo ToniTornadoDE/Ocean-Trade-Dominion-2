@@ -1,6 +1,6 @@
 # UX Spec: Hauptbildschirm
 
-> **Status**: Ready for Review (alle Abschnitte vom Nutzer freigegeben, 2026-12-06)
+> **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
 > **Last Updated**: 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)

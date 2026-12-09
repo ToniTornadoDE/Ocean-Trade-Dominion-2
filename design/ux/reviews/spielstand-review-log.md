@@ -38,3 +38,5 @@ Blocking items: 0 | Advisory: 6 (vom Koordinator danach eingearbeitet)
 Folgearbeit (kein Blocker): GDD-Nachzüge in S (SP-OQ-8 Sicherungszeit, SP-OQ-9 Export ohne Speicher, SP-OQ-11, SP-OQ-12 Rohexport-Name); Einstieg „Dialog“; Pattern E7.
 
 Nachtrag 2026-12-09 (nach Lauf 2, kein neuer Lauf): Der Nutzer hat UR11 ersetzt. **UR15:** Ohne Speicher sind Export, Import und Neue Welt gesperrt, jeweils mit dem Grund „In diesem Fenster wird nichts gesichert.“; der Kopf nennt den Grund. Damit braucht S Regel 15 keine Exportquelle ohne Speicher. Spec nachgezogen (Zustand Ohne Speicher, SP-13 nicht mehr vorläufig, SP-OQ-2, SP-OQ-9, Entscheidungsliste). Folgearbeit SP-OQ-9 bleibt: S Edge Case und UI Requirements um die Sperre ergänzen.
+
+Status 2026-12-09: Der Nutzer hat das Dokument nach Lauf 2 auf „Approved“ gesetzt.

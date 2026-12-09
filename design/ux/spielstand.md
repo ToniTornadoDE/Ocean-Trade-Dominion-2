@@ -1,6 +1,6 @@
 # UX Spec: Spielstand
 
-> **Status**: Ready for Review
+> **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
 > **Last Updated**: 2026-12-09 (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)

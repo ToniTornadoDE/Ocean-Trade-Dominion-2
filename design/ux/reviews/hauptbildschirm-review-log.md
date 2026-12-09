@@ -30,3 +30,5 @@ Blocking items: 0 | Advisory: 4 (vom Koordinator danach behoben)
 - [ADVISORY, behoben] Band ohne Lesesicht blendet auch Warnungen aus: als Folge vermerkt, Verweis auf Menü Spielstand.
 - [ADVISORY, behoben] HB-OQ-1 Frist „vor /ux-review“ überschritten: neu „vor /gate-check Pre-Production“. W3 trägt „Nachzug erledigt“.
 Folgearbeit (kein Blocker): GDD 17 Formel `pille_b` („passt knapp“); Registry ohne `pille_b`, `daumen_oben`, `zeile_h`, `bedien_h`, `luecke`, `rand_ui`; HB-OQ-11 (Pillen-Tipp in der Nachweis-Folge) vor `/create-epics`.
+
+Status 2026-12-09: Der Nutzer hat das Dokument nach Lauf 2 auf „Approved“ gesetzt.

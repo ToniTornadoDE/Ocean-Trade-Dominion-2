@@ -1,6 +1,6 @@
 # Accessibility Requirements
 
-> **Status**: Committed
+> **Status**: Committed · Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
 > **Last Updated**: 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
 > **Accessibility Tier Target**: Standard, Touch-Zuschnitt (Entscheidung BF1)

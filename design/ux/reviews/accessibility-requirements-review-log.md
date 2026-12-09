@@ -26,3 +26,5 @@ Blocking items: 0 | Advisory: 3 (vom Koordinator danach behoben)
 - [ADVISORY, behoben] Nachzug UR2: `kontor.md` ist schon nachgezogen, offen bleibt nur GDD 17.
 - [ADVISORY, behoben] „Jedes Layout hält 130 %“ als Ziel formuliert, Mockup verfehlt es noch (BF-OQ-5).
 Folgearbeit (kein Blocker): GDD 17 Regel 8, Regel 24, Visual/Audio, AC-46 auf „Bewegung reduzieren“ und Lesezeile UR4; Palette 11,64:1 gegen Art Bible 10,51:1 klären; Player Journey anlegen.
+
+Status 2026-12-09: Der Nutzer hat das Dokument nach Lauf 2 auf „Approved“ gesetzt.

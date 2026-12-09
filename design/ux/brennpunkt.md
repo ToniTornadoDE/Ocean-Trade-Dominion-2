@@ -1,6 +1,6 @@
 # UX Spec: Brennpunkt
 
-> **Status**: Ready for Review
+> **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
 > **Last Updated**: 2026-12-09 (UX-Review: UR7–UR9, Angleichung an 17 und 9); 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch, Kern der Kernschleife: nach dem Zeitraffer abwägen und eingreifen (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)

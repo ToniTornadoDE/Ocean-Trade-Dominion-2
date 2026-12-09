@@ -33,3 +33,5 @@ Blocking items: 0 | Advisory: 5 (4 vom Koordinator danach behoben)
 - [ADVISORY, behoben] GDD-Nachzüge aus UR8/UR9 (GDD 9 Visual/Audio und UI Requirements; 17 Regel 10, `kopf_h`) in BP-OQ-11 (d) aufgenommen.
 - [ADVISORY, offen] BP-14: eigene Screenshots für „Abgelehnt“ und „Hinweise“ fehlen.
 Folgearbeit (kein Blocker): BP-OQ-10 Farbe der Kerbe; BP-OQ-11 a–d GDD-Nachzüge in 17 und 9; Mockups Block 2–4 mit alten Werten.
+
+Status 2026-12-09: Der Nutzer hat das Dokument nach Lauf 2 auf „Approved“ gesetzt.
