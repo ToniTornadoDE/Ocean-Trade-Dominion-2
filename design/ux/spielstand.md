@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-09 (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -30,7 +30,7 @@ Ohne diese Oberflächen verlöre ein Spieler im Browser seinen Stand, sobald Saf
 
 ## Player Context on Arrival
 
-- **Aus dem Band („Probe im Browser“, „Nicht gesichert“, „Speicher voll“, „Speichern nicht möglich“):** beunruhigt oder neugierig; er will wissen, was das Band bedeutet und was er tun soll. Das Menü nennt den Grund im Kopf.
+- **Aus dem Band („Probe im Browser“, „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“, „Speichern nicht möglich“):** beunruhigt oder neugierig; er will wissen, was das Band bedeutet und was er tun soll. Das Menü nennt den Grund im Kopf.
 - **Aus dem Kontor:** ruhig und gezielt; meist für einen Export vor dem Gerätewechsel oder für einen Neuanfang.
 - **Beim Umzug:** der Spieler hat im Browser gespielt und will in die App. Er braucht zwei Dinge in der richtigen Reihenfolge: erst exportieren, dann installieren, dann in der App importieren.
 - **Stimmung:** vorsichtig. Hier gehen Stände verloren oder werden gerettet; nichts darf überraschen, nichts drängt (Säule 4).
@@ -70,7 +70,7 @@ Mockup: `design/ux/mockups/spielstand-block1.png`.
 | Menü | Export, Import, Anleitung, Messung teilen, Gründungsblatt | Tipp auf einen Eintrag | nichts geschrieben |
 | Export | bleibt | „Datei sichern / teilen“, „Als Text kopieren“ | Download bzw. Kopie nur aus dem Tipp (ADR-0002); im Browser danach Band „Exportiert, weiter in der App“ |
 | Import | Vergleich | Datei gewählt oder Text eingefügt, Prüfung bestanden | nichts geschrieben |
-| Vergleich | Neuladen | „Ersetzen“ im Bestätigungsstreifen | **schreibt beide Plätze und das Journal, dann Neuladen**; unumkehrbar |
+| Vergleich | Neuladen | „Ersetzen“ im Bestätigungsstreifen | **beansprucht eine neue Generation, schreibt beide Plätze und das Journal, dann Neuladen** (S Regel 17); unumkehrbar |
 | Gründungsblatt (Neue Welt) | Neuladen bzw. neue Welt | „Reederei gründen“, dann Bestätigung im Streifen | **beansprucht eine neue Generation**; unumkehrbar (SP3) |
 | alle | Hauptbildschirm | Griff ziehen, Kartentreffer, Systemgeste in Ebene 1 | nichts geschrieben |
 
@@ -80,7 +80,7 @@ Unumkehrbar sind nur „Ersetzen“ beim Import und die Bestätigung von Neue We
 
 ## Layout Specification
 
-Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergleich und Neue Welt sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`); „Text einfügen“ ist das einzige Sheet mit Tastatur (17 Regel 13). Es gelten aus `panels.md` der Bestätigungsstreifen (Z3), aus `investieren.md` der Eintrag direkt über dem Streifen (IV14), aus `kontor.md` die Kerbe nach Erfolg (KO2). Entschieden vom Nutzer am 2026-12-08: Export als zwei Einträge (SL1 A), Textfeld über der Tastatur (SL2 A), Export-Eintrag über dem Streifen (SL3 A), „Abbrechen“ links in der Knopfzeile des Gründungsblatts (SL4 A).
+Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergleich und Neue Welt sind Sheets nach 17 (Formeln `sheet_oben`, `daumen_oben`). Tastatur haben nach 17 Regel 13 genau zwei Sheets: „Text einfügen“ und das Gründungsblatt (Namensfeld, Reederei-Identität; Muster E7). Im Menü Spielstand ist „Text einfügen“ das einzige; das Gründungsblatt erreicht der Spieler hier über Neue Welt, sein Feld gehört Reederei-Identität. Es gelten aus `panels.md` der Bestätigungsstreifen (Z3), aus `investieren.md` der Eintrag direkt über dem Streifen (IV14), aus `kontor.md` die Kerbe nach Erfolg (KO2). Entschieden vom Nutzer am 2026-12-08: Export als zwei Einträge (SL1 A), Textfeld über der Tastatur (SL2 A), Export-Eintrag über dem Streifen (SL3 A), „Abbrechen“ links in der Knopfzeile des Gründungsblatts (SL4 A).
 
 ### ASCII Wireframe
 
@@ -132,16 +132,17 @@ Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergle
 ```
 │ ‹ Zurück  Importieren        │
 │ Diese Welt · 3 Tage 4 h · …  │ Vergleich als Lesezeilen im Kopf
-│ Import · 1 Tag 2 h · … älter │ „älter“ ausdrücklich (S)
+│ Import · 1 Tag 2 h · … älter │ „älter“: frühere Sicherungszeit (UR10)
 ╞══════════════════════════════╡ daumen_oben
-│ Diese Welt zuerst exportieren›│ Eintrag 48 (liste_min, wie IV14)
-│ Diese Welt ersetzen?         │ Streifen (Z3)
+│ Diese Welt zuerst exportieren›│ Eintrag 48 (liste_min, wie IV14; B2)
+│ Diese Welt ersetzen?         │ Streifen (Z3, B1)
 │ Danach lädt das Spiel neu.   │
+│ Nicht rückgängig zu machen.  │ Satz zur Unumkehrbarkeit (B1, SL3 A)
 │ [Abbrechen]  [ Ersetzen ]    │ Ausführen als Umriss, kein Zinnober
 └──────────────────────────────┘
 ```
 
-**Neue Welt (SP3, SL4 A):** Gründungsblatt von Reederei-Identität mit Knopfzeile „Abbrechen“ links, „Reederei gründen“ rechts; danach Streifen wie beim Vergleich: Kopf „Neue Welt“ mit Name, Farbe, Hafen der neuen Reederei, Eintrag „Diese Welt zuerst exportieren“, Streifen „Diese Welt ersetzen?“, Knopfzeile „Abbrechen“ / „Neue Welt“ (Umriss).
+**Neue Welt (SP3, SL4 A):** Gründungsblatt von Reederei-Identität mit Knopfzeile „Abbrechen“ links, „Reederei gründen“ rechts; danach Streifen wie beim Vergleich: Kopf „Neue Welt“ mit Name, Farbe, Hafen der neuen Reederei, Eintrag „Diese Welt zuerst exportieren“, Streifen „Diese Welt ersetzen?“ mit dem Satz zur Unumkehrbarkeit (B1), Knopfzeile „Abbrechen“ / „Neue Welt“ (Umriss).
 
 ### Layout Zones
 
@@ -155,25 +156,28 @@ Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergle
 - **Menü.** Kopf: Titel 44, aus dem Band zuerst der Grund des Bands (SP1), dann der Stand (letzte bestätigte Sicherung, Spielzeit, „App“ oder „Browser“). Bei „Nicht gesichert“ steht statt der Zeit „Nicht gesichert“ (S). Einträge 48 dp in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; im Browser mit Messung 5 Einträge, sichtbar 4,96 (REF), 4,16 (SE), 3,47 (320); der Rest scrollt.
 - **Export (SL1 A).** Kopf: Stand und Dateiname `linienwerk-JJJJ-MM-TT.lws` (S). Zwei Einträge; ein Tipp löst Download oder Kopie direkt aus, weil Safari das nur aus einer Geste erlaubt (ADR-0002). Ohne gültigen Platz steht ein Eintrag „Rohexport“ (S Regel 15).
 - **Import.** Kopf: „Ein Stand ersetzt diese Welt erst nach Bestätigung.“ Zwei Einträge: „Datei wählen“ (Dateiauswahl von iOS), „Text einfügen“.
-- **Text einfügen (SL2 A).** Eigenes Sheet; seine Unterkante folgt der Oberkante der Tastatur. Textfeld 96 dp, Monospace 13 dp, darunter die Knopfzeile „Abbrechen“ / „Prüfen“. Einfügen über das System (Langdruck, „Einsetzen“). Auf 320 × 568 bleibt über dem Feld mindestens der Titel sichtbar; die Lesezeile scrollt.
-- **Vergleich (SL3 A).** Beide Stände als Lesezeilen im Kopf: Spielzeit und Sicherungsdatum, der ältere mit „älter“. Unter `daumen_oben` der Eintrag „Diese Welt zuerst exportieren“ (öffnet Export, kehrt zum Vergleich zurück), darunter der Streifen und die Knopfzeile.
+- **Text einfügen (SL2 A, Muster E7).** Eigenes Sheet; seine Unterkante folgt der Oberkante der Tastatur. Textfeld 96 dp, Monospace 13 dp, darunter die Knopfzeile „Abbrechen“ / „Prüfen“. Einfügen über das System (Langdruck, „Einsetzen“). Auf 320 × 568 bleibt über dem Feld mindestens der Titel sichtbar; die Lesezeile scrollt.
+- **Vergleich (SL3 A).** Beide Stände als Lesezeilen im Kopf (L1): Spielzeit und Sicherungszeit (als Datum und Uhrzeit angezeigt). „älter“ trägt der Stand mit der früheren Sicherungszeit; die Sicherungszeit ist ein Feld im Platzkopf (Unix-Sekunden nach Geräteuhr; Entscheidung des Nutzers UR10, 2026-12-09; GDD-Nachzug SP-OQ-8). Die Spielzeit entscheidet nicht. Was bei gleicher Sicherungszeit gilt, ist offen (SP-OQ-8). Unter `daumen_oben` der Rettungs-Eintrag „Diese Welt zuerst exportieren“ (B2; öffnet Export, kehrt zum Vergleich zurück), darunter der Streifen (B1) mit dem Satz „Nicht rückgängig zu machen.“ und die Knopfzeile (E6).
 - **Gründungsblatt (SL4 A).** „Abbrechen“ links in der Knopfzeile unter `daumen_oben` statt oben rechts.
 
 ### Component Inventory
 
 | Element | Oberfläche | Form | Quelle |
 | ---- | ---- | ---- | ---- |
-| Grund-Zeile | Menü aus dem Band | erste Lesezeile, Satz des Bands | SP1 |
-| Stand-Zeile | Menü, Export | Lesezeile: Zeit der letzten bestätigten Sicherung, Spielzeit, Ort | S UI Requirements |
-| Menü-Eintrag | Menü | 48 dp, Name, Unterzeile, › | 17 Regel 8 |
-| Export-Eintrag | Export | 48 dp; nach Erfolg Kerbe und „Gesichert als Datei“ bzw. „Kopiert“ in der Unterzeile | SL1 A, KO2 |
-| Import-Eintrag | Import | 48 dp, „Datei wählen“, „Text einfügen“ | S |
-| Textfeld | Text einfügen | 96 dp, Umriss 1,5 dp Knochenweiß, Monospace 13 dp, Zeichenzahl als Lesezeile | SL2 A, 17 Regel 13 |
-| „Prüfen“ | Text einfügen | Primärknopf rechts; ohne Text gesperrt | S Regel 16 |
-| Vergleichszeilen | Vergleich | zwei Lesezeilen, Name fett, „älter“ als Wort | S Regel 17 |
-| „Diese Welt zuerst exportieren“ | Vergleich, Neue Welt | Eintrag 48 dp über dem Streifen | SL3 A, IV14 |
-| Bestätigungsstreifen | Vergleich, Neue Welt | Titel 17 fett, Text 13; Knopfzeile „Abbrechen“ links, „Ersetzen“ bzw. „Neue Welt“ rechts als Umriss mit Icon, kein Zinnober | 17 Regel 7 |
-| „Abbrechen“ | Gründungsblatt (Neue Welt) | Sekundärknopf links in der Knopfzeile | SL4 A |
+| Hinweisband | Hauptbildschirm | Muster R4 | `hauptbildschirm.md`, SP1 |
+| Grund-Zeile | Menü aus dem Band, Import nach Fehler | Muster L1 (Grund-Zeile) | SP1, SZ1 |
+| Stand-Zeile | Menü, Export | Muster L1: Zeit der letzten bestätigten Sicherung, Spielzeit, Ort | Zeit aus S UI Requirements; Spielzeit und Ort sind ein Zusatz dieser Spec (SP2) |
+| Menü-Eintrag | Menü | Muster E1, 48 dp | 17 Regel 8 |
+| Gesperrter Eintrag | Menü ohne Speicher (UR15) | Muster L3: Name 40 %, Grund als Satz darunter | UR15 |
+| Export-Eintrag | Export | Muster E1; nach Erfolg Muster B4 („Gesichert als Datei“ bzw. „Kopiert“) | SL1 A, KO2 |
+| Import-Eintrag | Import | Muster E1, „Datei wählen“, „Text einfügen“ | S |
+| Textfeld | Text einfügen | Muster E7, Höhe 96 dp, Monospace 13 dp | SL2 A, 17 Regel 13 |
+| „Prüfen“, „Abbrechen“ | Text einfügen | Knopfzeile E6; „Prüfen“ ohne Text gesperrt (L3) | S Regel 16 |
+| Vergleichszeilen | Vergleich | zwei Lesezeilen (L1), Name fett, „älter“ als Wort nach Sicherungszeit | S Regel 16, UR10 |
+| „Diese Welt zuerst exportieren“ | Vergleich, Neue Welt | Muster B2 über dem Streifen | SL3 A, IV14 |
+| Bestätigungsstreifen | Vergleich, Neue Welt | Muster B1 mit Satz „Nicht rückgängig zu machen.“; Ausführen als Umriss mit Icon | 17 Regel 7, SL3 A |
+| Senden-Zustand | Vergleich, Neue Welt | Muster B3 („Wird ersetzt …“, „Wird angelegt …“) | S AC-31 |
+| „Abbrechen“ | Gründungsblatt (Neue Welt) | Sekundärknopf links in der Knopfzeile E6 | SL4 A |
 
 ### Information Hierarchy
 
@@ -199,6 +203,7 @@ Mockup: `design/ux/mockups/spielstand-block3.png` (Bilder 1 bis 5, SZ1, SZ2). En
 | Speicher voll | Quota-Fehler | Kopf „Speicher voll. Neues wird nicht gesichert.“; „Exportieren“ bleibt oben |
 | Netz holt auf | `kern_status` nicht Live | Kopfzeile „Netz holt auf“; alle Einträge bleiben frei (SZ2 A) |
 | Gesperrt | „Woanders geöffnet“, „Sichern hängt“ | Menü nicht erreichbar; die Sperre über der Karte bietet „Exportieren“ und „Neu laden“ (S) |
+| Ohne Speicher (UR15) | IndexedDB fehlt (S Edge Case „IndexedDB nicht verfügbar“; Einstieg, Zustand Ohne Speicher), Menü aus dem Band „Speichern nicht möglich“ oder aus dem Kontor | Kopf nennt den Grund als Grund-Zeile. „Exportieren“, „Importieren“ und „Neue Welt“ sind gesperrt (L3) und tragen jeweils den Grund „In diesem Fenster wird nichts gesichert.“ im Eintrag; ohne gesicherte Bytes hat der Export nach S Regel 15 keine Quelle. Der Link „Spielstand importieren“ auf dem Gründungsblatt ist ebenso gesperrt. Entscheidung des Nutzers UR15, 2026-12-09 (ersetzt UR11); Text vorläufig, gehört S (SP-OQ-2, SP-OQ-9) |
 
 **Export**
 
@@ -217,11 +222,15 @@ Mockup: `design/ux/mockups/spielstand-block3.png` (Bilder 1 bis 5, SZ1, SZ2). En
 | Standard | Eintrag „Importieren“ | Kopf „Ein Stand ersetzt diese Welt erst nach Bestätigung.“; zwei Einträge |
 | Text einfügen, leer | „Text einfügen“ | Textfeld leer, „Prüfen“ gesperrt |
 | Text eingefügt | Einsetzen | Zeichenzahl als Lesezeile, „Prüfen“ frei |
+| Dateiauswahl abgebrochen | Spieler schließt die Dateiauswahl von iOS ohne Wahl | Import-Sheet wie vorher; nichts ändert sich, nichts geprüft |
+| Wird geprüft | Datei gewählt oder „Prüfen“ | Import lädt den Block in eine Kopie (S Regel 16); Eintrag „Datei wählen“ bzw. Knopf „Prüfen“ im Senden-Zustand (B3), Tipps verfallen; nichts wird geschrieben. Wortlaut offen (SP-OQ-2) |
 | Fehler (SZ1 A) | Prüfung scheitert | Grund als erste Kopfzeile des Import-Sheets: „Datei beschädigt.“ bzw. „Bitte aktualisieren.“; Einträge bleiben; nichts geändert |
 | Schon geladen (SZ1 A) | bytegleich | Kopf „Schon geladen. Dieser Stand ist schon da.“; 0 Schreibvorgänge (S AC-30) |
 | Leerer Speicher | Import aus dem Gründungsblatt | kein Vergleich, kein Streifen; nach bestandener Prüfung lädt der Stand direkt (S AC-29) |
-| Vergleich | Prüfung bestanden, Speicher nicht leer | Vergleichszeilen im Kopf, älterer Stand mit „älter“; Eintrag „Diese Welt zuerst exportieren“, Streifen |
-| 4 · Ersetzen läuft | „Ersetzen“ | Knopf „Wird ersetzt …“, „Abbrechen“ 40 %; alle Tipps verfallen; wartet auf einen offenen Journal-Eintrag; danach Neuladen (S AC-31) |
+| Vergleich | Prüfung bestanden, Speicher nicht leer | Vergleichszeilen im Kopf, Stand mit der früheren Sicherungszeit mit „älter“ (UR10); Eintrag „Diese Welt zuerst exportieren“, Streifen |
+| Vergleich, gleiche Sicherungszeit | beide Stände mit derselben Sicherungszeit | offen (SP-OQ-8) |
+| 4 · Ersetzen läuft | „Ersetzen“ | Knopf „Wird ersetzt …“ (B3), „Abbrechen“ 40 %; alle Tipps verfallen; wartet auf einen offenen Journal-Eintrag; beansprucht eine neue Generation, schreibt beide Plätze und das Journal; danach Neuladen (S Regel 17, AC-31) |
+| Ersetzen scheitert | Abbruch nach dem ersten Platz oder gescheiterte Journal-Transaktion (S Edge Cases, AC-32) | Vorschlag dieser Spec: Das Spiel lädt trotzdem neu (S beschreibt nur den nächsten Ladevorgang, kein automatisches Neuladen; SP-OQ-11). Der importierte Stand gilt, weil er die höhere Sicherungsnummer trägt; die Einträge des Blocks fehlen. Ein erneuter Import desselben Blocks holt sie nach. S nennt dafür keine Meldung; ob und wie der Spieler davon erfährt, ist offen (SP-OQ-11) |
 | Netz holt auf (SZ2 A) | Kern nicht Live | Kopfzeile „Netz holt auf“; „Ersetzen“ bleibt frei |
 
 **Neue Welt**
@@ -233,13 +242,13 @@ Mockup: `design/ux/mockups/spielstand-block3.png` (Bilder 1 bis 5, SZ1, SZ2). En
 | Abgelehnt im Streifen | „Abbrechen“ | zurück aufs Blatt, Eingaben bleiben (Identität) |
 | Abgebrochen auf dem Blatt | „Abbrechen“ | alte Welt wie vorher; Menü |
 | Wird angelegt | „Neue Welt“ | Knopf „Wird angelegt …“; kein Abbrechen mehr (Identität) |
-| 5 · Speichern nicht möglich | Schreibfehler | Sheet „Speichern nicht möglich“ mit Satz und „Verstanden“ (SP4); danach Band; bis zum Neuladen öffnet nichts das Gründungsblatt (S) |
+| 5 · Speichern nicht möglich | Schreibfehler beim Anlegen der neuen Welt | Die Generation ist schon gestiegen, die Eingaben sind verworfen (Reederei-Identität, Zustand Schreiben gescheitert). Ladebildschirm ohne Welt, darüber das Sheet „Speichern nicht möglich“ mit Satz und „Verstanden“ (SP4); danach Ladebildschirm mit Hinweisband, ohne Welt; bis zum Neuladen öffnet nichts das Gründungsblatt (Einstieg Regel 4 und Zustand Ohne Speicher; S Edge Case „neue Welt angelegt“). Die alte Karte erscheint nicht mehr (Mockup-Errata) |
 
 ---
 
 ## Interaction Map
 
-Eingabe: nur Touch, ein Finger; einzige Tastatur in „Text einfügen“ (17 Regel 13).
+Eingabe: nur Touch, ein Finger. Tastatur im Menü Spielstand nur in „Text einfügen“; das Gründungsblatt über Neue Welt hat das Namensfeld von Reederei-Identität (17 Regel 13: zwei Sheets mit Tastatur).
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
@@ -247,12 +256,13 @@ Eingabe: nur Touch, ein Finger; einzige Tastatur in „Text einfügen“ (17 Reg
 | Menü-Eintrag | Tipp | Druckzustand | Export, Import, Anleitung, Messung teilen oder Gründungsblatt |
 | „Datei sichern / teilen“ | Tipp | Druckzustand | Download bzw. Teilen-Menü von iOS, im selben Tipp (ADR-0002) |
 | „Als Text kopieren“ | Tipp | Druckzustand | Text in die Zwischenablage |
-| „Datei wählen“ | Tipp | Druckzustand | Dateiauswahl von iOS; nach Wahl Prüfung |
+| „Datei wählen“ | Tipp | Druckzustand | Dateiauswahl von iOS; nach Wahl Prüfung; ohne Wahl geschlossen ändert sich nichts |
+| Gesperrter Eintrag (Ohne Speicher) | Tipp | keine | nichts; der Grund steht im Eintrag (L3, UR15) |
 | „Text einfügen“ | Tipp | Druckzustand | Sheet „Text einfügen“, Tastatur öffnet |
 | Textfeld | Tipp, Langdruck | Cursor, Menü des Systems | Text eingeben oder einsetzen |
 | „Prüfen“ | Tipp | Druckzustand | Prüfung; Ergebnis Vergleich, direkter Import oder Grund im Kopf |
 | „Diese Welt zuerst exportieren“ | Tipp | Druckzustand | Export; „‹ Zurück“ führt zum Vergleich bzw. Streifen |
-| „Ersetzen“ | Tipp | Druckzustand bis zum Neuladen | schreibt beide Plätze und das Journal, lädt neu |
+| „Ersetzen“ | Tipp | Druckzustand bis zum Neuladen | beansprucht eine neue Generation, schreibt beide Plätze und das Journal, lädt neu (S Regel 17) |
 | „Reederei gründen“ | Tipp | Druckzustand | Streifen Neue Welt |
 | „Neue Welt“ (Streifen) | Tipp | Druckzustand | beansprucht die Generation, legt die Welt an |
 | „Abbrechen“ | Tipp | Druckzustand | Streifen zu bzw. Blatt zu; nichts geschrieben |
@@ -273,10 +283,11 @@ Eingabe: nur Touch, ein Finger; einzige Tastatur in „Text einfügen“ (17 Reg
 | Zustand des Speichers (Bereit, Schreibt, Nicht gesichert, Speicher voll, Gesperrt) | Spielstand | lesen | Kopf, Bänder |
 | `messung_aktiv` | Test-Messung | lesen | Eintrag „Messung teilen“ |
 | Exportblock, Dateiname, Textlänge | Spielstand (Regel 15) | lesen | aus den zuletzt bestätigten Bytes |
-| Prüfergebnis und Vergleichsdaten des Imports | Spielstand (Regeln 16, 17) | lesen | Kennung, Version, Prüfsumme; Spielzeit, Datum |
+| Prüfergebnis und Vergleichsdaten des Imports | Spielstand (Regeln 16, 17) | lesen | Kennung, Version, Prüfsumme; Spielzeit, Sicherungszeit aus dem Platzkopf (UR10, SP-OQ-8) |
+| Speicher verfügbar | Spielstand (Edge Case „IndexedDB nicht verfügbar“) | lesen | sperrt Export, Import und Neue Welt (UR15) |
 | Zustand des Kerns | `LesesichtPort.kern_status()` | lesen | Hinweis „Netz holt auf“ |
 | Text im Textfeld, gewählte Datei | 17 | eigener Zustand | nur im offenen Sheet |
-| Ersetzen | Spielstand | **schreiben** (beide Plätze, Journal, Neuladen) | kein Spielkommando |
+| Ersetzen | Spielstand | **schreiben** (neue Generation, beide Plätze, Journal, Neuladen; S Regel 17) | kein Spielkommando |
 | Neue Welt | Spielstand, Reederei-Identität | **schreiben** (neue Generation) | kein Spielkommando |
 
 ---
@@ -292,6 +303,10 @@ Eingabe: nur Touch, ein Finger; einzige Tastatur in „Text einfügen“ (17 Reg
 | „In die App umziehen“ | Ruf an Einstieg | Installationsanleitung |
 | „Messung teilen“ | Ruf an Test-Messung | Sheet „Messung teilen“ |
 | „Neue Welt“ | Ruf an Reederei-Identität, dann Spielstand | Gründungsdaten |
+| „Datei wählen“ | keins; öffnet die Dateiauswahl von iOS. Erst die gewählte Datei löst „Import prüfen“ aus | – |
+| „Abbrechen“ (Streifen, Knopfzeile, Gründungsblatt) | keins; schließt nur, nichts wird geschrieben | – |
+| „Diese Welt zuerst exportieren“ | keins; öffnet Export als Ebene 2. Erst ein Export-Eintrag sendet | – |
+| „Verstanden“ | keins; schließt das Sheet, das Band zeigt Spielstand ohnehin | – |
 
 Keine Analytik im MVP, kein Ton.
 
@@ -302,7 +317,7 @@ Keine Analytik im MVP, kein Ton.
 | Übergang | Dauer und Kurve | Reduzierte Bewegung |
 | ---- | ---- | ---- |
 | Menü öffnet (Ebene 1 oder 2) | 200 ms von unten wie `brennpunkt.md` | sofort |
-| Export, Import, Vergleich als Ebene 2 | 200 ms | sofort |
+| Export, Import, Vergleich als Ebene 2 | 150 ms Überblendung (17 Visual/Audio) | sofort |
 | Bestätigungsstreifen auf und zu | 150 ms (17 Visual/Audio) | sofort |
 | „Text einfügen“ folgt der Tastatur | mit der Bewegung der Tastatur des Systems | wie das System |
 | Band wechselt den Text | ohne Bewegung (S, `hauptbildschirm.md`) | – |
@@ -321,10 +336,10 @@ Mockup: `design/ux/mockups/spielstand-block4.png`. Unterstützt ist nur Touch, w
 
 - [x] Jedes bedienbare Element liegt unter `daumen_oben`: Menü-, Export- und Import-Einträge, „Diese Welt zuerst exportieren“, Knöpfe des Streifens und der Knopfzeilen, „Abbrechen“ im Gründungsblatt (SL4 A). Darüber liegen nur Lesezeilen, Griff, „‹ Zurück“ und das Hinweisband (17 Regel 1).
 - [x] In „Text einfügen“ liegen Textfeld und Knopfzeile direkt über der Tastatur (SL2 A, SP5).
-- [x] Jedes Ziel misst mindestens 44 × 44 dp: Einträge 48, Knöpfe 48, Band 32 mit Trefferfläche 44, Textfeld 90 bis 96.
+- [x] Jedes Ziel misst mindestens 44 × 44 dp: Einträge 48, Knöpfe 48, Band 32 mit Trefferfläche 44, Textfeld 96.
 - [x] Unumkehrbares braucht mindestens zwei Tipps: „Ersetzen“ nach Eintrag, Prüfung und Streifen; Neue Welt nach Blatt und Streifen.
 - [x] Download und Kopie laufen im Tipp des Spielers (ADR-0002).
-- [x] Tastatur nur in „Text einfügen“ (17 Regel 13, AC-18).
+- [x] Tastatur im Menü Spielstand nur in „Text einfügen“; das zweite Sheet mit Tastatur ist das Gründungsblatt über Neue Welt (17 Regel 13, AC-18).
 - [x] Schließen auf drei Wegen: Griff, Karte, Systemgeste; keiner schreibt. Während „Wird ersetzt …“ und „Wird angelegt …“ wirken sie nicht.
 - [ ] Systemgeste Zurück: Technik im Web-Export offen (17 OQ-2, HB-OQ-5).
 
@@ -337,10 +352,11 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
 | Trefferflächen | mindestens 44 × 44 dp (Checkliste) | Mockup Block 4 |
-| Text | Knochenweiß 7,51:1, Knochen-Zwei 5,25:1 auf Petrol-Hoch; Textfeld Monospace 12 bis 13 dp | wie `brennpunkt.md` |
+| Text | Knochenweiß 7,51:1, Knochen-Zwei 5,25:1 auf Petrol-Hoch; Textfeld Monospace 13 dp | wie `brennpunkt.md` |
 | Inaktive Elemente | „Prüfen“ ohne Text, „Abbrechen“ während des Ersetzens 40 %, von WCAG 1.4.3 ausgenommen | – |
 | Zustand nie nur über Farbe | Band mit Icon und Wort; „älter“ als Wort; Kerbe und Wort nach Export; „Ersetzen“ und „Neue Welt“ als Umriss mit Icon, kein Zinnober | Graustufen, Mockup Block 4 |
-| Unumkehrbares | Export-Angebot vor jeder Bestätigung; der Satz nennt, dass nichts zurückzuholen ist | S Regel 1 |
+| Unumkehrbares | Export-Angebot vor jeder Bestätigung (B2); der Streifen trägt den Satz „Nicht rückgängig zu machen.“ (B1, SL3 A, Mockup Block 2) | S Regel 1 |
+| Textgröße | feste Größen; das Layout hält 130 % als Reserve (BF2 A, W2) | Build mit Schriftrollen × 1,3 auf 320 × 568 (SP-16) |
 | Reduzierte Bewegung | alle Übergänge springen | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Kein Zeitdruck | keine Zeitgrenze; das Band wartet | – |
 | Screenreader | im MVP nicht vorgesehen (HB-OQ-9) | – |
@@ -349,7 +365,15 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 ## Localization Considerations
 
-- **Quelltext Deutsch.** Texte gehören S (Menü, Export, Import, Meldungen, Bänder; ausdrücklich vorläufig), Reederei-Identität (Gründungsblatt, Neue Welt) und Einstieg (Anleitung). Neu und ohne Besitzer: Grund-Zeile des Menüs, „Gesichert als Datei“, „Kopiert“, „Diese Welt zuerst exportieren“, „Wird ersetzt …“, „Wird angelegt …“ (SP-OQ-2).
+- **Quelltext Deutsch.** Texte gehören S (Menü, Export, Import, Meldungen, Bänder; ausdrücklich vorläufig), Reederei-Identität (Gründungsblatt, Neue Welt) und Einstieg (Anleitung). Neu und ohne Besitzer: Grund-Zeile des Menüs, „Gesichert als Datei“, „Kopiert“, „Diese Welt zuerst exportieren“, „Wird ersetzt …“, „Wird angelegt …“, „Nicht rückgängig zu machen.“, der Ladezustand beim Prüfen (SP-OQ-2). Neu und vorläufig nach UR15: „In diesem Fenster wird nichts gesichert.“ als Grund an „Exportieren“, „Importieren“ und „Neue Welt“; der Text gehört S (SP-OQ-2, SP-OQ-9).
+- **Richtzahlen auf 320 × 568** (Zeichen, deutsch; Richtwert bis zur Schriftfamilie, PB-OQ-3). Maßgeblich bleiben die dp-Maße und die Umbruchregeln; die Zahlen sagen nur, wann eine Übersetzung eng wird. Übersetzungen sind oft bis zu 40 % länger (`hauptbildschirm.md`, `brennpunkt.md`).
+  - Eintrag, Name: etwa 32 Zeichen einzeilig; längster deutscher Name „Diese Welt zuerst exportieren“ (29), mit +40 % 41. Was ein zu langer Name tut, ist offen (SP-OQ-10).
+  - Eintrag, Unterzeile: etwa 34 Zeichen (wie `investieren.md`); „Datei wählen oder Text einfügen“ (31) und der Grund „In diesem Fenster wird nichts gesichert.“ (40) brechen schon deutsch um oder werden zu lang (SP-OQ-10).
+  - Grund-Zeile und Stand-Zeile: etwa 42 Zeichen je Zeile; sie brechen um und scrollen im Kopf (L1). „Nicht gesichert. Neues seit 06:12 fehlt noch.“ hat 45.
+  - Streifentitel (17 dp fett): etwa 28 Zeichen; „Diese Welt ersetzen?“ (20) hält +40 %.
+  - Knopf halber Breite: etwa 16 Zeichen; „Reederei gründen“ (16) ist deutsch schon am Rand. Längere Texte brechen nach K9 zweizeilig im 48-dp-Knopf um (`brennpunkt.md`, 17 AC-44).
+  - Bandtext: etwa 34 Zeichen; „Exportiert, weiter in der App“ (29) hält +40 % nicht und endet dann mit „…“ (R4).
+  - Dateiname: `linienwerk-2026-12-08.lws` passt in die Lesezeile des Export-Kopfs (Mockup Block 4 nennt 26 Zeichen, gezählt sind es 25); `linienwerk-roh-2026-12-08.lws` hat 29.
 - **Schreibweise.** S schreibt „Schon geladen“ und „schon geladen“, „Nicht gesichert“ und „nicht gesichert“; diese Spec nutzt die Großschreibung am Satzanfang (SP-OQ-3).
 - **Datum und Zeit** nach Gebietsschema; im Vergleich auf 320 × 568 ohne Jahr. Dateiname `linienwerk-JJJJ-MM-TT.lws` bleibt in jeder Sprache gleich (S).
 - **Zahlen.** „1 Tag“, „3 Tage“, „1 336 Zeichen“ brauchen Einzahl, Mehrzahl und Tausendertrennung.
@@ -361,18 +385,23 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für den Speicher ein `FAKE_SPEICHER` nach ADR-0002. UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Nicht gesichert“ und „Speicher voll“ (SP1). Im Zustand Einstieg wirkt der Tipp nicht.
+- [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“ und „Speichern nicht möglich“, also für alle fünf Bänder (SP1, 17 Regel 21). Im Zustand Einstieg wirkt der Tipp nicht.
 - [ ] **SP-2 (Menü)** Im Tab mit `messung_aktiv` hat das Menü 5 Einträge in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; in der App ohne Messung 3. Die Liste beginnt bei `daumen_oben` 555,7 (`EO_REF`) bzw. 385,3 (`EO_KLEIN`).
-- [ ] **SP-3 (Export)** „Datei sichern / teilen“ ruft `download_buffer` im selben Tipp mit `linienwerk-2026-12-08.lws`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
+- [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) ruft „Datei sichern / teilen“ `download_buffer` im selben Tipp mit `linienwerk-2026-12-08.lws`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
 - [ ] **SP-4 (Text)** „Als Text kopieren“ legt 1 336 Zeichen für einen Block von 1 000 Byte in die Zwischenablage (S AC-11).
 - [ ] **SP-5 (Rohexport)** Mit zwei ungültigen Plätzen bietet Export nur „Rohexport sichern / teilen“.
-- [ ] **SP-6 (Tastatur)** Nur „Text einfügen“ öffnet die Tastatur; Textfeld und Knopfzeile liegen ganz über ihr auf allen drei Fixtures. „Prüfen“ ist ohne Text gesperrt.
+- [ ] **SP-6 (Tastatur)** Im Menü Spielstand und seinen Sheets (Menü, Export, Import, Vergleich, Streifen) öffnet nur „Text einfügen“ die Tastatur. Ausgenommen ist das Gründungsblatt, das Neue Welt öffnet; sein Namensfeld gehört Reederei-Identität (17 Regel 13, AC-18). In „Text einfügen“ liegen Textfeld und Knopfzeile ganz über ihr auf allen drei Fixtures. „Prüfen“ ist ohne Text gesperrt.
 - [ ] **SP-7 (Fehler)** Ein abgeschnittener Text zeigt „Datei beschädigt.“ als erste Kopfzeile des Import-Sheets, die Einträge bleiben, `FAKE_SPEICHER` hat 0 Schreibvorgänge. Ein bytegleicher Block zeigt „Schon geladen.“ (SZ1 A).
-- [ ] **SP-8 (Vergleich)** Mit vorhandenem Stand zeigt der Vergleich beide Stände, den älteren mit „älter“, darunter „Diese Welt zuerst exportieren“ und den Streifen mit „Abbrechen“ / „Ersetzen“ (Umriss). „Abbrechen“ schreibt nichts.
+- [ ] **SP-8 (Vergleich)** Mit vorhandenem Stand zeigt der Vergleich beide Stände. Hat der Import die frühere Sicherungszeit und die längere Spielzeit, trägt der Import „älter“; hat er die spätere Sicherungszeit und die kürzere Spielzeit, trägt der Stand auf dem Gerät „älter“ (UR10). Darunter stehen „Diese Welt zuerst exportieren“ und der Streifen mit „Abbrechen“ / „Ersetzen“ (Umriss). „Abbrechen“ schreibt nichts.
 - [ ] **SP-9 (Ersetzen)** „Ersetzen“ zeigt „Wird ersetzt …“, schreibt Platz A, Platz B und eine Journal-Transaktion in dieser Reihenfolge und lädt neu (S AC-31). Mit Kern nicht Live bleibt „Ersetzen“ frei (SZ2 A).
 - [ ] **SP-10 (Leer)** Aus dem Gründungsblatt bei leerem Speicher lädt ein gültiger Import ohne Vergleich (S AC-29).
 - [ ] **SP-11 (Neue Welt)** „Neue Welt“ öffnet das Gründungsblatt mit „Abbrechen“ links unten (SL4 A); „Reederei gründen“ öffnet den Streifen mit Export-Eintrag; „Abbrechen“ im Streifen führt aufs Blatt mit den Eingaben zurück; ohne Bestätigung bleiben die Plätze bytegleich (S AC-14).
 - [ ] **SP-12 (Farbe, Belege)** In Graustufen-Screenshots sind Band, „älter“, Kerbe und Umriss-Knöpfe unterscheidbar. Screenshots `sp-menue-tab.png`, `sp-menue-app.png`, `sp-export.png`, `sp-exportiert.png`, `sp-rohexport.png`, `sp-text.png`, `sp-fehler.png`, `sp-vergleich.png`, `sp-ersetzen.png`, `sp-neue-welt.png`, `sp-klein.png` liegen in `production/qa/evidence/`.
+- [ ] **SP-13 (Ohne Speicher)** Mit `FAKE_SPEICHER` ohne IndexedDB öffnet ein Tipp auf das Band „Speichern nicht möglich“ das Menü; der Kopf nennt den Grund. „Exportieren“, „Importieren“ und „Neue Welt“ stehen mit 40 % und dem Grund „In diesem Fenster wird nichts gesichert.“ im Eintrag; ein Tipp darauf öffnet nichts, es entsteht kein Download, und `FAKE_SPEICHER` hat 0 Schreibvorgänge. Der Link „Spielstand importieren“ auf dem Gründungsblatt ist gesperrt (UR15).
+- [ ] **SP-14 (Ersetzen scheitert)** Bricht `FAKE_SPEICHER` das Ersetzen nach dem ersten Platz ab beziehungsweise lässt er die Journal-Transaktion scheitern, lädt das Spiel trotzdem neu, und der importierte Stand gilt ohne die Einträge des Blocks. Ein zweiter Import desselben Blocks bringt sie zurück (S AC-32).
+- [ ] **SP-15 (Leistung)** Auf `EO_REF` beginnt das Menü bei 20 Tipps auf Band beziehungsweise Kontor-Eintrag jedes Mal höchstens 33 ms nach dem Tipp zu öffnen und fährt in 200 ms ein, bei reduzierter Bewegung sofort. Eigener Zielwert dieser Spec, übertragen von 17 AC-40 (dort Sheet nach Kartentreffer).
+- [ ] **SP-16 (130 %)** Im Build mit Schriftrollen × 1,3 auf 320 × 568 sind Menü, Export, Import, „Text einfügen“ und Vergleich ohne abgeschnittenen Bedientext und ohne Überlappung; Einträge, Streifen und Knopfzeile liegen weiter unter `daumen_oben` bzw. über der Tastatur (BF2 A, W2). Beleg `sp-130.png`.
+- [ ] **SP-17 (Neue Welt scheitert)** Scheitert das Schreiben der neuen Welt, steht der Ladebildschirm ohne Welt mit dem Sheet „Speichern nicht möglich“; nach „Verstanden“ bleibt der Ladebildschirm mit Band, und kein Bedienelement öffnet das Gründungsblatt (Einstieg AC-4).
 
 ---
 
@@ -380,13 +409,29 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
-| SP-OQ-1 | Nachzüge in den GDDs aus SP1–SP5, SL1–SL4, SZ1, SZ2 (siehe unten). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
-| SP-OQ-2 | Wortlaut und Besitzer der neuen Texte (Grund-Zeile, „Gesichert als Datei“, „Kopiert“, „Diese Welt zuerst exportieren“, „Wird ersetzt …“, „Wird angelegt …“, Export gescheitert). | `writer`, Spielstand | vor `/create-epics` |
+| SP-OQ-1 | Erledigt (2026-12-09 geprüft): Die Nachzüge aus SP1–SP5, SL1–SL4, SZ1 und SZ2 stehen in S (Regel 1; UI Requirements: Menü, Meldungen, Vorrang der Bänder), in 17 (Tabelle der Oberflächen; Regeln 12, 13, 21; AC-18) und in Reederei-Identität („Abbrechen“ links in der Knopfzeile; Streifen statt Dialog). Rest: Einstieg Regel 4 und AC-2 sagen noch „Dialog ‚Speichern nicht möglich‘“ statt Sheet (SP4). | `game-designer` | vor `/create-epics` |
+| SP-OQ-2 | Wortlaut und Besitzer der neuen Texte (Grund-Zeile, „Gesichert als Datei“, „Kopiert“, „Diese Welt zuerst exportieren“, „Wird ersetzt …“, „Wird angelegt …“, „Nicht rückgängig zu machen.“, Ladezustand beim Prüfen, Export gescheitert). Neu und vorläufig nach UR15: „In diesem Fenster wird nichts gesichert.“ als Grund an „Exportieren“, „Importieren“ und „Neue Welt“; der Text gehört S. | `writer`, Spielstand | vor `/create-epics` |
 | SP-OQ-3 | Schreibweise „Schon geladen“ / „Nicht gesichert“ in S vereinheitlichen. | Spielstand | vor `/create-epics` |
-| SP-OQ-4 | 17 Regel 21 nennt 3 Bänder, S und `hauptbildschirm.md` 5; Nachzug in 17. | Entscheidungs-Oberfläche | vor `/create-epics` |
+| SP-OQ-4 | Erledigt (2026-12-09 geprüft): 17 Regel 21 nennt jetzt alle fünf Bänder in derselben Vorrangfolge wie S und `hauptbildschirm.md`. | – | – |
 | SP-OQ-5 | „Nicht gesichert“ als Band und zugleich als Pille im Kopf von Halbblatt und Logbuch (Zeitraffer): beides oder nur das Band? | Zeitraffer, `ux-designer` | vor dem ersten UI-Spike |
 | SP-OQ-6 | Höhe der Tastatur im Web-Export (`visualViewport`) und Verhalten des Sheets beim Drehen der Tastatur-Vorschläge. | `ui-programmer` | vor dem ersten UI-Spike |
-| SP-OQ-7 | Muster für die Pattern-Bibliothek: Grund-Zeile aus dem Band, Textfeld über der Tastatur, Rettungs-Eintrag vor unumkehrbaren Streifen. | `ux-designer` (HB-OQ-8) | nach den sechs Specs |
+| SP-OQ-7 | Erledigt (2026-12-09 geprüft): Die Pattern-Bibliothek führt die Muster als L1 (Grund-Zeile), E7 (Textfeld über der Tastatur) und B2 (Rettungs-Eintrag); diese Spec verweist darauf. Rest in der Bibliothek: E7 nennt noch „90 bis 96 dp“ und „das einzige Sheet mit Tastatur“. | `ux-designer` | mit der nächsten Überarbeitung der Bibliothek |
+| SP-OQ-8 | GDD-Nachzug aus UR10 (Entscheidung des Nutzers 2026-12-09): S Regel 4 (Platzkopf) und das Format um das Feld „Sicherungszeit“ (Unix-Sekunden nach Geräteuhr, int64) ergänzen; S Regel 16 „älter“ definieren als den Stand mit der früheren Sicherungszeit. Offen dazu: was bei gleicher Sicherungszeit gilt, und wie ältere Blöcke ohne das Feld verglichen werden (Formatmigration). S AC-03 (Kopf 84 Byte) ändert sich mit. | Spielstand, `game-designer` | vor `/create-epics` |
+| SP-OQ-9 | GDD-Nachzug aus UR15 (Entscheidung des Nutzers 2026-12-09, ersetzt UR11): S Edge Case „IndexedDB nicht verfügbar“ und UI Requirements um das Menü ohne Speicher ergänzen (Export, Import und Neue Welt gesperrt mit Grund, Kopf nennt den Grund; Link „Spielstand importieren“ des Gründungsblatts gesperrt). Für den Export braucht S Regel 15 keine neue Quelle, da er gesperrt ist. Offen: Stand-Zeile ohne Sicherung. | Spielstand | vor `/create-epics` |
+| SP-OQ-10 | Was tut ein Eintragsname oder eine Unterzeile, die auf 320 × 568 nicht in eine Zeile passt (umbrechen und wachsen, kürzen oder kürzeres Wort)? Betrifft schon deutsch den Grund aus UR15 (40 Zeichen). | `ux-designer`, `localization-lead` | vor dem ersten UI-Spike |
+| SP-OQ-11 | Ersetzen scheitert (S Edge Cases, AC-32): S nennt keine Meldung. Erfährt der Spieler nach dem Neuladen, dass die Einträge des Blocks fehlen und ein erneuter Import sie nachholt? Text und Ort gehören S. Offen auch, ob das Spiel nach dem Scheitern selbst neu lädt; ohne Neuladen bliebe der Spieler bei „Wird ersetzt …“. | Spielstand, `writer` | vor `/create-epics` |
+| SP-OQ-12 | GDD-Nachzug: Der Rohexport heißt im Mockup Block 3 `linienwerk-roh-JJJJ-MM-TT.lws`; S Regel 15 nennt keinen Dateinamen für den Rohexport. | Spielstand | vor `/create-epics` |
+
+**Mockup-Errata (2026-12-09).** Die Mockups bleiben unverändert; wo sie abweichen, gilt diese Spec.
+
+- **Block 2 gegen Block 3 (SZ2), Vergleich.** Block 2 markiert den Import (gesichert 05.12. 21:40) als „älter“. Block 3 (Bild 4, SZ2 A, SZ2 B) zeigt einen Import, gesichert 08.12. 05:50, vor dem Stand des Geräts (08.12. 06:12), ohne „älter“; nach UR10 trägt er „älter“, obwohl seine Spielzeit länger ist.
+- **Block 3, Bild 4 und SZ2.** Der Streifen zeigt nur „Danach lädt das Spiel neu.“; es fehlt „Nicht rückgängig zu machen.“ (SL3 A, Block 2).
+- **Block 3, Bild 5.** Das Sheet „Speichern nicht möglich“ liegt über der alten Karte. Nach Einstieg (Regel 4, Zustand Ohne Speicher) und Reederei-Identität (Schreiben gescheitert) steht danach der Ladebildschirm ohne Welt.
+- **Block 4, Graustufen · Menü mit Band.** Reihenfolge Exportieren, Importieren, Neue Welt, In die App umziehen; es gilt Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt.
+- **Block 4, Graustufen · Vergleich und Block 2/3.** „Ersetzen“ ist Umriss ohne Icon; die Spec verlangt Umriss mit Icon (B1). Ein Icon für „Neue Welt“ ist nirgends gezeichnet.
+- **Block 4, Text einfügen.** Bildtext nennt „Feld 90“; es gilt 96 dp.
+- **Block 4, Export.** Bildtext nennt 26 Zeichen für den Dateinamen; `linienwerk-2026-12-08.lws` hat 25.
+- **Neue-Welt-Streifen.** Nur als Text beschrieben (Layout, Wireframe); kein Mockup zeigt ihn. SP-12 erwartet trotzdem den Beleg `sp-neue-welt.png` aus dem Build.
 
 **Bereits entschieden (Nutzer, 2026-12-08):**
 
@@ -401,4 +446,9 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 
 **Entschieden in Block 3 (2026-12-08):** SZ1 A Grund im Kopf des Import-Sheets statt Meldung mit „Schließen“ (Nachzug in S, UI Requirements); SZ2 A Ersetzen und Neue Welt bleiben frei, solange das Netz aufholt, weil sie kein Spielkommando senden (Nachzug in 17 Regel 12).
 
-**Noch offen:** siehe SP-OQ-2 bis SP-OQ-7 in der Tabelle oben.
+**Entschieden im UX-Review (Nutzer, 2026-12-09):**
+
+- **UR10, Sicherungszeit.** Der Platzkopf bekommt ein Feld „Sicherungszeit“ (Unix-Sekunden nach Geräteuhr); „älter“ ist der Stand mit der früheren Sicherungszeit. GDD-Nachzug SP-OQ-8.
+- **UR15 (ersetzt UR11), ohne Speicher.** Ohne IndexedDB sind im Menü Spielstand Export, Import und Neue Welt gesperrt, jeweils mit dem Grund „In diesem Fenster wird nichts gesichert.“ im Eintrag; der Kopf nennt den Grund. Frühere Fassung UR11 (Export frei) ist verworfen, weil S Regel 15 ohne gesicherte Bytes keine Exportquelle kennt. GDD-Nachzug SP-OQ-9.
+
+**Nachzüge aus 2026-12-08 erledigt** (SP-OQ-1, SP-OQ-4, SP-OQ-7). **Noch offen:** SP-OQ-2, SP-OQ-3, SP-OQ-5, SP-OQ-6, SP-OQ-8 bis SP-OQ-12.

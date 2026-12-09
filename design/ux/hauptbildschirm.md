@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review (alle Abschnitte vom Nutzer freigegeben, 2026-12-06)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Last Updated**: 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -117,17 +117,17 @@ y=844  └───────────────────────�
 
 Werte auf den anderen Fixtures: iPhone SE 375 × 667 (20/0): Leiste 72 dp, `kf_oben` 44 (mit Band 64); 320 × 568 (20/0): Leiste 72 dp, Pillen 90,7 dp. Alle Maße sind Startwerte der GDDs und ändern sich nur dort.
 
-**Folge von W3 für andere Formeln.** `kf_oben` steigt bei stehendem Band um 20 dp. Daran hängen die Untergrenze von `sheet_oben` (`kf_oben + karte_rest`) und `bogen_oben` (`kf_oben + einsatz_h`) in 17 sowie `massstab_ue` der Karte. Die GDDs passen das im Nachzug an (Open Questions). Bis dahin gilt hier: Kommt ein Band hinzu oder fällt es weg, rechnen Karte und 17 mit dem neuen `kf_oben`. Vorschlag für den Nachzug, noch nicht entschieden: Die Karte wechselt ohne Übergang auf den neuen Maßstab, so wie bei einer Änderung des Bildmaßes (16, Edge Cases).
+**Folge von W3 für andere Formeln.** `kf_oben` steigt bei stehendem Band um 20 dp. Daran hängen die Untergrenze von `sheet_oben` (`kf_oben + karte_rest`) und `bogen_oben` (`kf_oben + einsatz_h`) in 17 sowie `massstab_ue` der Karte. Die GDDs sind nachgezogen (HB-OQ-6). Kommt ein Band hinzu oder fällt es weg, rechnen Karte und 17 mit dem neuen `kf_oben`. Die Karte wechselt dabei ohne Übergang auf den neuen Maßstab, so wie bei einer Änderung des Bildmaßes (Karte OQ-10, Entscheidung des Nutzers 2026-12-08).
 
 ### Component Inventory
 
 | Element | Zone | Form | Inhalt | Bedienbar | Muster |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| Hinweisband | oben | Pille 32 dp hoch, Breite B − 2 · `rand_ui`, Radius 16, Petrol-Hoch `#184C58`, Kante 1 dp Küstenlinie `#648084`, Umriss-Icon „Hinweis“ 16 dp, Pfeil „›“ rechts | Text des Spielstands in Rolle Band; einzeilig, am Ende mit „…“ gekürzt, der volle Text steht im Menü Spielstand | ja, 44 dp Trefferhöhe | neu: **Hinweisband** |
-| Leistenband | unten | Fläche Petrol-Tief `#082C38`, oben eine Kante 1 dp in Petrol-Hoch, Höhe `leiste_gesamt` | – | nein; Tipps zwischen den Pillen bleiben ohne Wirkung | neu: **Leiste** |
-| Pille Brennpunkte | Leiste links | 44 dp hoch, Breite `pille_b`, Radius 22. Bei N > 0 Knochenweiß-Fläche mit Petrol-Text, bei N = 0 Umriss 1,5 dp Knochen-Zwei mit Knochenweiß-Text | „1 Brennpunkt“, „N Brennpunkte“, bei N = 0 „Brennpunkte“ (eigener Schlüssel `eo_leiste_brennpunkte`, Einzahl und Mehrzahl) | ja | neu: **Pille** (primär oder Umriss) |
-| Pille Kontor | Leiste Mitte | Umriss wie oben | „Kontor“ (`eo_leiste_kontor`) | ja | Pille |
-| Pille Nah/Welt | Leiste rechts | Umriss wie oben | „Nah“ in der Übersicht, „Welt“ in der Nahsicht (`eo_leiste_nah`, `eo_leiste_welt`) | ja | Pille |
+| Hinweisband | oben | Pille 32 dp hoch, Breite B − 2 · `rand_ui`, Radius 16, Petrol-Hoch `#184C58`, Kante 1 dp Küstenlinie `#648084`, Umriss-Icon „Hinweis“ 16 dp, Pfeil „›“ rechts | Text des Spielstands in Rolle Band; einzeilig, am Ende mit „…“ gekürzt, der volle Text steht im Menü Spielstand | ja, 44 dp Trefferhöhe | R4 Hinweisband |
+| Leistenband | unten | Fläche Petrol-Tief `#082C38`, oben eine Kante 1 dp in Petrol-Hoch, Höhe `leiste_gesamt` | – | nein; Tipps zwischen den Pillen bleiben ohne Wirkung | R3 Leiste |
+| Pille Brennpunkte | Leiste links | 44 dp hoch, Breite `pille_b`, Radius 22. Bei N > 0 Knochenweiß-Fläche mit Petrol-Text, bei N = 0 Umriss 1,5 dp Knochen-Zwei mit Knochenweiß-Text | „1 Brennpunkt“, „N Brennpunkte“, bei N = 0 „Brennpunkte“ (eigener Schlüssel `eo_leiste_brennpunkte`, Einzahl und Mehrzahl) | ja | R3 Leiste (Pille gefüllt oder Umriss) |
+| Pille Kontor | Leiste Mitte | Umriss wie oben | „Kontor“ (`eo_leiste_kontor`) | ja | R3 Leiste |
+| Pille Nah/Welt | Leiste rechts | Umriss wie oben | „Nah“ in der Übersicht, „Welt“ in der Nahsicht (`eo_leiste_nah`, `eo_leiste_welt`) | ja | R3 Leiste |
 | Karte | Vollbild unter allem | GDD 15 | GDD 15 | ja (Treffer an 17) | – |
 | Querformat-Hinweis | Vollbild über allem | Petrol-Grund, Text mittig in Rolle Titel, Knochenweiß | „Linienwerk läuft im Hochformat. Bitte das Gerät drehen.“ (`eo_querformat`) | nein | – |
 
@@ -198,22 +198,23 @@ Eingabe: nur Touch, ein Finger (Karte Regel 14: nur der erste Finger zählt). Ke
 - Doppeltipp, Langdruck und Pinch haben keine Wirkung. Browser-Zoom ist gesperrt (Karte, UI Requirements).
 - Ein Tipp während eines Übergangs setzt den Übergang ans Ende und gilt im Endzustand (17, Game Feel).
 - Im Lauf, im Querformat und bei stehendem Einstieg-Schritt nimmt 17 keine Eingabe an.
+- In der Nachweis-Folge (17 Regel 18) zeigt ein Tipp auf die Karte das Schlussbild und kürzt die Wartezeit ab; ein Kartentreffer beendet die Folge und wirkt wie in Ruhe (17 Edge Cases). Was ein Pillen-Tipp in dieser Zeit tut, regeln weder 17 noch diese Spec (HB-OQ-11).
 - Kein Ton, keine Haptik im MVP (17, Audio).
 
-Ziele der Navigation: `design/ux/brennpunkt.md`, `design/ux/kontor.md`, `design/ux/spielstand.md` (noch nicht geschrieben; folgen in dieser Reihe).
+Ziele der Navigation: `design/ux/brennpunkt.md`, `design/ux/kontor.md`, `design/ux/spielstand.md`.
 
 ---
 
 ## Data Requirements
 
-| Daten | Quelle | Lesen/Schreiben | Hinweis |
-| ---- | ---- | ---- | ---- |
-| Zahl N der gemeldeten Brennpunkte ohne gesetzte Maßnahme | Brennpunkte und Maßnahmen, Lesesicht über `LesesichtPort` | lesen | je Snapshot neu |
-| Ausschnitt-Zustand (Übersicht oder Nahsicht) | Karte (15), Meldung an 17 | lesen | bestimmt „Nah“ oder „Welt“ |
-| anstehende Meldung für das Band, mit Vorrang | Spielstand, Lesesicht der Meldungen | lesen | Text und Auslöser gehören dem Spielstand; der Vorrang steht hier (W1) |
-| Lauf, Rückkehr, Ende der Rückkehr | Zeitraffer, Rückkehr, Logbuch (16) | lesen (Meldung) | blendet die Leiste aus und ein |
-| stehender Einstieg-Schritt, Ruf „Hervorheben“ | Einstieg (19) | lesen (Ruf) | sperrt die Eingabe |
-| Ausrichtung, Bildmaß, Safe Area | Host (Web-Export) | lesen | Safe-Area-Maße: 17 OQ-1 |
+| Daten | Quelle | Lesen/Schreiben | Aktualisierung | Fehlt oder ungültig | Hinweis |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| Zahl N der gemeldeten Brennpunkte ohne gesetzte Maßnahme | Brennpunkte und Maßnahmen (9), Lesesicht über `LesesichtPort` | lesen | je Snapshot | Die Pille hält den letzten gültigen Wert von N, bis ein neuer Snapshot gültig ist. Erst nach einem Neuladen ohne gültigen Wert zeigt sie den Umriss „Brennpunkte“ (Entscheidung des Nutzers UR1, 2026-12-09) | Die Zahl wechselt ohne Bewegung (Transitions) |
+| Ausschnitt-Zustand (Übersicht oder Nahsicht) | Karte (15), Meldung an 17 | lesen | bei jeder Meldung der Karte | Es gilt die Übersicht, der Grundzustand jedes Besuchs (Karte Regel 4); die Pille zeigt „Nah“ | bestimmt „Nah“ oder „Welt“ |
+| anstehende Meldung für das Band, mit Vorrang | Spielstand, Lesesicht der Meldungen | lesen | bei jeder Meldung des Spielstands | Kein Band ohne Meldung. Fehlt die Lesesicht oder ist sie ungültig, entfällt das Band, wie jede Zeile ohne Lesesicht (17 Edge Cases). Das blendet auch „Speichern nicht möglich“ und „Nicht gesichert“ aus; das Menü Spielstand zeigt den Grund weiter (`spielstand.md`) | Text und Auslöser gehören dem Spielstand; der Vorrang steht hier (W1) |
+| Lauf, Rückkehr, Ende der Rückkehr | Zeitraffer, Rückkehr, Logbuch (16) | lesen (Meldung) | bei jeder Meldung von 16 | Der Lauf beginnt mit „Öffnen“ des Kerns (16 Regel 1); 16 meldet „Ende der Rückkehr“ genau einmal und spätestens nach 100 ms (16 AC-20), sonst bliebe die Leiste aus | blendet die Leiste aus und ein |
+| stehender Einstieg-Schritt, Ruf „Hervorheben“ | Einstieg (19) | lesen (Ruf) | bei jedem Ruf von 19 | Ohne Ruf steht kein Schritt; der Zustand ist Ruhe ohne Sperre | sperrt die Eingabe |
+| Ausrichtung, Bildmaß, Safe Area | Host (Web-Export) | lesen | bei jeder Änderung von Ausrichtung oder Bildmaß | offen: Safe-Area-Maße im Web (17 OQ-1, HB-OQ-5) | Bei neuem Bildmaß wechselt die Karte ohne Übergang auf den neuen Maßstab |
 
 Der Hauptbildschirm schreibt nichts und sendet kein Kommando. Er braucht keinen eigenen Zustand außer „Nah/Welt“, und den meldet die Karte.
 
@@ -279,7 +280,7 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 | Reduzierte Bewegung | alle Übergänge springen in den Endzustand (Transitions) | Schalter Kontor → „Darstellung“: System (Vorgabe, folgt der Systemeinstellung) / An / Aus (BF3 B) |
 | Leiste gegen Karte | Petrol-Tief gegen Petrol-Grund hat nur 1,11:1; die Fläche trägt keine Bedeutung, die Kante in Petrol-Hoch trennt. Im Freien am Gerät prüfen | Gerätetest |
 | Screenreader | im MVP nicht vorgesehen (17 OQ-3, Karte OQ-8) | bis Alpha |
-| Systemschrift | im MVP feste Größen, Layout trägt 130 % (W2) | ADR |
+| Systemschrift | im MVP feste Größen; das Layout trägt 130 % (W2), die Leiste ist davon ausgenommen (Pille „3 Brennpunkte“; `design/accessibility-requirements.md`). Überlänge in der Leiste fängt der Edge Case `pille_b` auf | ADR; Testplan „Leiste ausgenommen“ |
 
 ---
 
@@ -290,6 +291,14 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 - **Kontor, Nah, Welt:** kurz, einzeilig, sonst wie oben.
 - **Hinweisband:** einzeilig; zu langer Text endet mit „…“, der volle Text steht im Menü Spielstand.
 - **Querformat-Hinweis:** bricht um, mittig, beliebig lang.
+- **Längengrenzen** (Richtwerte bis zur Schriftfamilie, HB-OQ-3). Maßgeblich ist die Breite in dp, nicht die Zahl der Zeichen.
+
+| Schlüssel | Grenze in dp (Rolle, 13 dp) | Richtzahl |
+| ---- | ---- | ---- |
+| `eo_leiste_brennpunkte` (Einzahl, Mehrzahl, ohne Zahl) | `pille_b` − 2 · 12 dp Innenrand: 90 dp auf der Referenz, 66,7 dp auf 320 dp; darüber greift der Edge Case `pille_b`. Die 109 dp des Mockups für „3 Brennpunkte“ sind die Pillenbreite samt Innenrand | etwa 13 Zeichen samt Ziffer auf der Referenz („3 Brennpunkte“ passt mit 85 dp), etwa 10 auf 320 dp |
+| `eo_leiste_kontor`, `eo_leiste_nah`, `eo_leiste_welt` | wie oben, `pille_b` − 24 dp; wächst die Brennpunkte-Pille, nur ihr Anteil am Rest minus 24 dp | etwa 12 Zeichen, besser deutlich weniger |
+| Bandtext (Rolle Band) | B − 2 · `rand_ui` minus Icon, Pfeil und Innenränder | einzeilig; was nicht passt, endet mit „…“ |
+| `eo_querformat` (Rolle Titel) | keine; bricht um | – |
 - **Zahlen:** N ist höchstens `brennpunkt_max` 3, immer eine Ziffer. Der Schlüssel `eo_leiste_brennpunkte` braucht Einzahl und Mehrzahl.
 - **Hafennamen** gehören den Weltdaten; ihr Umbruch folgt der Platzwahl der Karte (Art Bible, Beschriftung und Freiraum).
 
@@ -308,9 +317,10 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 - [ ] **HB-7 (Kontrast, Farbe)** Alle Textpaare dieses Bildschirms erreichen mindestens 4,5:1 (Tabelle Accessibility). In einem Graustufen-Screenshot sind N > 0 und N = 0 unterscheidbar.
 - [ ] **HB-8 (Einstieg)** Ruft `FAKE_19` „Hervorheben“ für die Pille Kontor, trägt sie einen geschlossenen Umriss 2 dp in Knochenweiß. Tipps auf Leiste, Band und Karte öffnen nichts.
 - [ ] **HB-9 (Querformat)** Bei 844 × 390 zeigt das Bild nur den Hinweis und nimmt keine Eingabe an. Zurück im Hochformat ist der vorherige Zustand unverändert.
-- [ ] **HB-10 (Lauf)** Von Beginn des Laufs bis „Ende der Rückkehr“ (`FAKE_16`) ist die Leiste nicht sichtbar und nicht tippbar. Danach erscheint sie in 150 ms.
+- [ ] **HB-10 (Lauf)** Von Beginn des Laufs bis „Ende der Rückkehr“ (`FAKE_16`) ist die Leiste nicht sichtbar und nicht tippbar. Danach erscheint sie in 150 ms. Der Fall mit Nachweis-Folge nach dem Ende der Rückkehr ist hier nicht geprüft; die Leiste ist dann sichtbar, die Wirkung eines Pillen-Tipps ist offen (HB-OQ-11).
 - [ ] **HB-11 (Ruhe)** In Ruhe ohne fahrende Rümpfe und ohne Übergang bewegt sich nichts auf dem Bildschirm (zwei Screenshots im Abstand von 2 s sind gleich).
 - [ ] **HB-12 (Belege)** Screenshots `hb-ruhe.png`, `hb-leer.png`, `hb-band.png`, `hb-einstieg.png`, `hb-querformat.png` und `hb-klein.png` liegen in `production/qa/evidence/`. Mit reduzierter Bewegung springt jeder Übergang aus Transitions in den Endzustand.
+- [ ] **HB-13 (Lesesicht fehlt)** Zeigt die Pille „3 Brennpunkte“ und liefert `FAKE_LS` danach keine oder eine ungültige Lesesicht von 9, zeigt die Pille weiter „3 Brennpunkte“. Mit dem nächsten gültigen Snapshot zeigt sie dessen Wert. Nach einem Neuladen ohne gültigen Wert zeigt sie den Umriss „Brennpunkte“ (UR1).
 
 ---
 
@@ -318,20 +328,26 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
-| HB-OQ-1 | Es gibt keine Journey-Map. Sie wird von Hand aus `.claude/docs/templates/player-journey.md` erstellt; dann Ankunft und Stimmung abgleichen. | Nutzer, `ux-designer` | vor `/ux-review` aller Specs |
+| HB-OQ-1 | Es gibt keine Journey-Map. Sie wird von Hand aus `.claude/docs/templates/player-journey.md` erstellt; dann Ankunft und Stimmung abgleichen. | Nutzer, `ux-designer` | vor `/gate-check` Pre-Production (UX-Review 2026-12-09 lief ohne Journey-Map) |
 | HB-OQ-2 | **Erledigt (2026-12-08):** Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1). Früher: keine Zugänglichkeitsstufe festgelegt, bis dahin WCAG 2.1 AA. | Nutzer (`/ux-design accessibility`) | vor dem Gate |
 | HB-OQ-3 | Schriftfamilie offen (Art Bible Abschnitt 7 fehlt). Danach Pillenbreite und HB-4 neu messen. | `art-director` | vor dem ersten UI-Spike |
 | HB-OQ-4 | Liest der Godot-Web-Export die Textgröße von iOS (W2)? **NOT SOURCEABLE** in `docs/engine-reference/godot/`. | `technical-director` (ADR) | vor `/create-epics` |
 | HB-OQ-5 | Safe-Area-Maße im Web (17 OQ-1) und Abfangen der Systemgeste Zurück (17 OQ-2). | `technical-director` (ADR) | vor `/create-epics` |
 | HB-OQ-6 | **Erledigt (2026-12-08):** W1, W2 und W3 sind in 17, Spielstand, Einstieg und Karte und Netzdarstellung eingearbeitet (Commits cd9dce82, 6dedea83 und 670a1baf). Früher: Nachzüge in den GDDs aus W1 (17 Regel 21, Spielstand-Tabelle), W2 (Einstieg, 200 %) und W3 (Karte `rand_oben`, `kf_oben`, `massstab_ue`; 17 Edge Cases, `sheet_oben`, `bogen_oben`). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
 | HB-OQ-7 | Abstand der Hervorhebung zum Element in der Leiste; das Mockup zeigt 4 dp, 19 nennt keinen Wert. | `ux-designer` mit 19 | Spec `einstieg` |
-| HB-OQ-8 | Es gibt keine Pattern-Bibliothek. Neue Muster aus dieser Spec: Leiste, Pille (primär und Umriss), Hinweisband. | `ux-designer` (`/ux-design patterns`) | nach den sechs Specs |
+| HB-OQ-8 | **Erledigt (2026-12-08):** Bibliothek angelegt (`design/ux/interaction-patterns.md`). Leiste ist R3, Hinweisband ist R4; R3 beschreibt die Pillen gefüllt und als Umriss mit. Früher: keine Pattern-Bibliothek; neue Muster Leiste, Pille, Hinweisband. | `ux-designer` (`/ux-design patterns`) | erledigt |
 | HB-OQ-9 | Screenreader und Textalternative der Karte (17 OQ-3, Karte OQ-8). | `ux-designer`, `technical-director` | bis Alpha |
 | HB-OQ-10 | Ist die Leiste im Freien von der Karte zu trennen (Petrol-Tief gegen Petrol-Grund 1,11:1, Kante 1,40:1)? | `art-director` | Gerätetest |
+| HB-OQ-11 | Pillen-Tipp während der Nachweis-Folge: Die Leiste ist sichtbar (States, Folge), aber 17 Regel 18 regelt nur den Tipp auf die Karte. Öffnet ein Pillen-Tipp sein Ziel und beendet die Folge, oder bleibt er ohne Wirkung? Danach HB-10 um diesen Fall ergänzen. | Nutzer, `ux-designer` | vor `/create-epics` |
+
+**GDD-Nachzüge aus dem UX-Review 2026-12-09 (nicht in dieser Spec geändert):**
+
+- GDD 17, Formel `pille_b` (Output Range): Dort steht, „3 Brennpunkte“ passe auf 320 dp in 13 dp Schrift knapp. Diese Spec misst im Mockup 109 dp gegen 90,7 dp; der Text passt nicht, der Edge Case greift. Der Satz in 17 ist anzugleichen.
+- Entity-Registry: Sie kennt `pille_b`, `daumen_oben`, `zeile_h`, `bedien_h`, `luecke` und `rand_ui` nicht. Die Werte sind dort nachzutragen.
 
 **Bereits entschieden (2026-12-06, Nutzer):**
 
-- **W1, Hinweisband.** GDD 17 Regel 21 nennt drei Bänder, Spielstand (UI Requirements, Meldungen) nennt fünf. Laut Spielstand öffnet „Probe im Browser“ die Installationsanleitung, laut 17 öffnet jedes Band das Menü Spielstand. Keins der beiden GDDs regelt zwei Bänder zugleich. Entscheidung: Die Spec übernimmt alle fünf Bänder von Spielstand. Jeder Tipp auf ein Band öffnet das Menü Spielstand, dort liegen Export und „In die App umziehen“. Es steht immer nur ein Band, nach Vorrang: Speichern nicht möglich > Speicher voll > Nicht gesichert > Exportiert, weiter in der App > Probe im Browser. **Nachzug für die GDDs** (nicht in dieser Spec geändert): 17 Regel 21 nennt alle fünf Bänder und den Vorrang; die Spielstand-Tabelle nennt als Aktion für „Probe im Browser“ das Menü Spielstand.
-- **W2, Systemschrift.** Einstieg (UI Requirements, Barrierefreiheit) lässt den Text der Textkarte mit der Systemschrift bis 200 % wachsen. 17 OQ-6 lässt offen, ob die Oberfläche der Systemschrift folgt. Ob der Godot-Web-Export die Textgröße von iOS lesen kann, steht nicht in `docs/engine-reference/godot/`: **NOT SOURCEABLE**. Entscheidung: Im MVP gelten feste Mindestgrößen (Accessibility). Die Layouts sind so gebaut, dass sie bis 130 % ohne Bruch mitwachsen können. Ob und wie die Systemschrift gelesen wird, klärt ein ADR. **Nachzug für Einstieg**: die 200 % angleichen.
-- **W3, Band und Rand oben.** Das Hinweisband ist 32 dp hoch, seine Trefferfläche 44 dp (17 Regel 21). `rand_oben` der Karte ist 24 dp (Karte Regel 14). 17 Edge Cases sagt, das Band liege über `kf_oben`; mit diesen Maßen ragt es 8 dp, seine Trefferfläche 20 dp in die Kartenfläche. Entscheidung: Steht ein Band, ist der gesperrte Rand oben 44 dp. **Nachzug** für Karte (Regel 14, UI Requirements, `kf_oben`, `massstab_ue`) und für 17 (Edge Cases; Folgen für `sheet_oben` und `bogen_oben`).
+- **W1, Hinweisband.** GDD 17 Regel 21 nennt drei Bänder, Spielstand (UI Requirements, Meldungen) nennt fünf. Laut Spielstand öffnet „Probe im Browser“ die Installationsanleitung, laut 17 öffnet jedes Band das Menü Spielstand. Keins der beiden GDDs regelt zwei Bänder zugleich. Entscheidung: Die Spec übernimmt alle fünf Bänder von Spielstand. Jeder Tipp auf ein Band öffnet das Menü Spielstand, dort liegen Export und „In die App umziehen“. Es steht immer nur ein Band, nach Vorrang: Speichern nicht möglich > Speicher voll > Nicht gesichert > Exportiert, weiter in der App > Probe im Browser. **Nachzug für die GDDs** (nicht in dieser Spec geändert): 17 Regel 21 nennt alle fünf Bänder und den Vorrang; die Spielstand-Tabelle nennt als Aktion für „Probe im Browser“ das Menü Spielstand. Nachzug erledigt (17 Regel 21 nennt jetzt fünf Bänder und den Vorrang).
+- **W2, Systemschrift.** Einstieg (UI Requirements, Barrierefreiheit) lässt den Text der Textkarte mit der Systemschrift bis 200 % wachsen. 17 OQ-6 lässt offen, ob die Oberfläche der Systemschrift folgt. Ob der Godot-Web-Export die Textgröße von iOS lesen kann, steht nicht in `docs/engine-reference/godot/`: **NOT SOURCEABLE**. Entscheidung: Im MVP gelten feste Mindestgrößen (Accessibility). Die Layouts sind so gebaut, dass sie bis 130 % ohne Bruch mitwachsen können; ausgenommen ist die Leiste, deren Überlänge der Edge Case `pille_b` auffängt (`design/accessibility-requirements.md`). Ob und wie die Systemschrift gelesen wird, klärt ein ADR. **Nachzug für Einstieg**: die 200 % angleichen.
+- **W3, Band und Rand oben.** Das Hinweisband ist 32 dp hoch, seine Trefferfläche 44 dp (17 Regel 21). `rand_oben` der Karte ist 24 dp (Karte Regel 14). 17 Edge Cases sagt, das Band liege über `kf_oben`; mit diesen Maßen ragt es 8 dp, seine Trefferfläche 20 dp in die Kartenfläche. Entscheidung: Steht ein Band, ist der gesperrte Rand oben 44 dp. **Nachzug** für Karte (Regel 14, UI Requirements, `kf_oben`, `massstab_ue`) und für 17 (Edge Cases; Folgen für `sheet_oben` und `bogen_oben`). Nachzug erledigt (HB-OQ-6).
 - **D1, D2.** Leiste mit eigenem Band; Schriftrollen „Lesbar“ (Layout Specification).

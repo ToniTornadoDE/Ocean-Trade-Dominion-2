@@ -2,18 +2,19 @@
 
 > **Status**: Committed
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-08
+> **Last Updated**: 2026-12-09 (UX-Review: Einhand-Test korrigiert, Feld „Bewegung reduzieren“ (UR2), Speicherfehler der Geräte-Einstellung (UR4), Wortlaut-Nachzüge); zuvor 2026-12-08
 > **Accessibility Tier Target**: Standard, Touch-Zuschnitt (Entscheidung BF1)
 > **Platform(s)**: iOS (Safari, Home-Screen-App über den Godot-Web-Export), Hochformat, nur Touch. Android ist nicht geprüft.
 > **External Standards Targeted**:
-> - WCAG 2.1 Level AA
+> - WCAG 2.1 Level AA mit Ausnahme SC 1.4.4 (siehe Known Intentional Limitations)
 > - Game Accessibility Guidelines, Stufen Basic und Intermediate, soweit sie für Touch ohne Ton gelten
 > - Xbox Accessibility Guidelines (XAG): No
 > - PlayStation Accessibility (Sony Guidelines): No
 > - Apple Accessibility Guidelines: Partial (Trefferflächen, Kontrast, reduzierte Bewegung; VoiceOver nicht im MVP)
 > **Accessibility Consultant**: None engaged
-> **Linked Documents**: `design/gdd/systems-index.md`, `design/gdd/entscheidungs-oberflaeche.md` (17), `design/art/art-bible.md` (Abschnitt 4), `design/ux/hauptbildschirm.md`, `design/ux/interaction-patterns.md` (folgt)
+> **Linked Documents**: `design/gdd/systems-index.md`, `design/gdd/entscheidungs-oberflaeche.md` (17), `design/art/art-bible.md` (Abschnitt 4), `design/ux/hauptbildschirm.md`, `design/ux/brennpunkt.md`, `design/ux/panels.md`, `design/ux/kontor.md`, `design/ux/investieren.md`, `design/ux/spielstand.md`, `design/ux/interaction-patterns.md`
 > **Mockups**: `design/ux/mockups/barrierefreiheit-block1.png`, `barrierefreiheit-block2.png`, `barrierefreiheit-block3.png`
+> **Errata Mockups**: `barrierefreiheit-block1.png` nennt „Segmente 40 dp hoch, Trefferfläche 44“. Gültig sind Segmente von 44 dp (`design/ux/kontor.md`, Darstellung-Sheet).
 > **Template**: Accessibility Requirements
 
 > **Warum dieses Dokument.** Die UX-Specs tragen ihre Zugänglichkeit je Screen. Hier stehen die Zusagen für das ganze Projekt, die Matrix über alle Systeme, der Testplan und die Audits. Widerspricht ein Feature einer Zusage hier, ändert sich das Feature, nicht die Zusage, außer der Producer genehmigt eine Revision.
@@ -40,7 +41,7 @@
 **Rationale**: Linienwerk ist ein ruhiges Netz-Spiel für kurze Besuche am iPhone, einhändig, ohne Ton und ohne Sprache im MVP. Die Struktur nimmt die größten motorischen Hürden schon weg: kein Zeitdruck (Konzept, Design-Test „kein ablaufendes Zeitfenster“), keine Mehrfinger-Geste, kein Halten, nur Tippen und Ziehen mit einem Finger. Die Last liegt beim Sehen (kleine Karte, Zustände über Farbe und Form, Blendung im Freien) und beim Verstehen (Prognose, Nachweis, Abrechnung). Standard deckt das ab. Mehrere Standard-Punkte greifen auf diesem Gerät nicht und gelten als N/A: Neubelegung der Eingaben (nur Touch, keine Belegung), Untertitel (keine Sprache), Lautstärke je Kanal (kein Ton bis System 26, Alpha). Comprehensive scheitert im MVP am Screenreader: Ob AccessKit (Godot 4.5) im Web-Export trägt, ist nicht belegt (17 OQ-3). Basic würde reduzierte Bewegung und Einhand-Bedienung nur als Wunsch führen; beides ist in 17 und allen Specs schon zugesagt.
 
 **Über der Stufe (in scope)**:
-- **Reduzierte Bewegung** (eigentlich Comprehensive): Spielschalter in Kontor → „Darstellung“ mit System / An / Aus (BF3 B), weil ungeprüft ist, ob Safari `prefers-reduced-motion` im Web-Export meldet (Zeitraffer OQ-5).
+- **Reduzierte Bewegung** (eigentlich Comprehensive): Spielschalter in Kontor → „Darstellung“, Feld „Bewegung reduzieren“ mit System / An / Aus (BF3 B, UR2), weil ungeprüft ist, ob Safari `prefers-reduced-motion` im Web-Export meldet (Zeitraffer OQ-5).
 - **Einhand-Bedienung**: alles Bedienbare unter `daumen_oben` (17, Für alle Oberflächen).
 - **Graustufen-Tauglichkeit** statt Farbmodus: Jeder Zustand trägt Form oder Wort; das ersetzt einen eigenen Modus für Farbfehlsicht (Art Bible, Farbfehlsicht).
 
@@ -58,16 +59,16 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 |---------|-------------|-------|--------|---------------------|
 | Mindestschrift Bedien-Text | Standard | alle Sheets, Panels, Blätter, Leiste | Spezifiziert | Titel 17, Feld 15, Neben 13 dp, nie unter 12 dp (Hafenname). Schrift schrumpft nie (17). |
 | Mindestschrift Karte | Standard | Hafennamen, Zahlen auf der Karte | Spezifiziert | 12 dp; bei Platzmangel wandert, bricht oder kürzt der Name, die Größe bleibt (Art Bible, Platzwahl). |
-| Textgröße einstellbar | Standard | – | Ausgeschlossen (BF2 A) | Feste Größen. Jedes Layout hält 130 % ohne Bruch (W2); Prüfung im Test. Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
+| Textgröße einstellbar | Standard | – | Ausgeschlossen (BF2 A) | Feste Größen. Ziel: jedes Layout hält 130 % ohne Bruch (W2); Prüfung im Test. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
 | Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25). |
-| Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1, dazu Kante in Knochenweiß. Küstenlinie 3,14:1 trägt keine Bedienung. |
+| Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1 auf Petrol-Grund; auf Petrol-Hoch (Land) nur 2,54:1, dort ist die Kante in Knochenweiß Pflicht (Art Bible, Grenzwerte; `brennpunkt.md`). Küstenlinie 3,14:1 trägt keine Bedienung. |
 | Farbfehlsicht | Standard | alle farbcodierten Zustände | Spezifiziert, ohne eigenen Modus | Form und Strichart tragen jede Unterscheidung (Audit unten). Simulation Machado 1,0 im Mockup; Test mit Betroffenen offen. |
 | Farbe nie allein | Basic | ganze UI und Karte | Spezifiziert | siehe Audit-Tabelle. |
 | UI-Skalierung, Browser-Zoom | Standard | – | N/A, Lücke | Ein Gerätetyp, Layout in dp an Safe Area, geprüft auf 390 × 844, 375 × 667, 320 × 568. Browser-Zoom und Doppeltipp-Zoom sind gesperrt (Karte); das verfehlt WCAG 1.4.4 und steht in Known Intentional Limitations. |
 | Hochkontrast | Comprehensive | – | Nicht geplant | Palette liegt schon bei mindestens 5,25:1 für Text. |
 | Helligkeit, Gamma | Basic | – | N/A | Gerät regelt die Helligkeit; Blendung im Freien braucht einen Gerätetest (Art Bible). |
 | Lichtblitze | Basic | alle Übergänge | Spezifiziert | Kein Blitz, kein Puls, kein Glow (17 Game Feel, Liniennetz). Keine Fläche wechselt mehr als 3-mal je Sekunde. Kein Warnbildschirm nötig. |
-| Reduzierte Bewegung | Comprehensive (hier zugesagt) | alle Übergänge, Heckwelle, Zeitraffer-Lauf | Spezifiziert | Schalter Kontor → „Darstellung“: System (Vorgabe) / An / Aus (BF3 B). „An“: jeder Übergang springt ins Schlussbild, Heckwelle aus, kein Zeitraffer-Lauf (Zeitraffer Regel 9). Zeitziele für die erste Antwort gelten unverändert. |
+| Reduzierte Bewegung | Comprehensive (hier zugesagt) | alle Übergänge, Heckwelle, Zeitraffer-Lauf | Spezifiziert | Feld „Bewegung reduzieren“ in Kontor → „Darstellung“: System (Vorgabe) / An / Aus (BF3 B, UR2). Kann der Geräte-Speicher die Wahl nicht schreiben, wirkt sie trotzdem sofort und gilt bis zum Neuladen; die Lesezeile lautet dann „Gilt nur bis zum Neuladen.“ (UR4). „An“: jeder Übergang springt ins Schlussbild, Heckwelle aus, kein Zeitraffer-Lauf (Zeitraffer Regel 9). Zeitziele für die erste Antwort gelten unverändert. |
 | Untertitel | Basic, Standard, Comprehensive | – | N/A | Keine Sprache im Spiel. |
 
 ### Color-as-Only-Indicator Audit
@@ -95,7 +96,7 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 | Neubelegung der Eingaben | Standard | – | N/A | Nur Touch, keine Belegung. Externe Tastatur im Web: Escape schließt, Leertaste beendet den Lauf (Zeitraffer); keine Pflicht. |
 | Wechsel der Eingabeart | Standard | – | N/A | eine Eingabeart. |
 | Einhand-Bedienung | Standard (hier zugesagt) | alle Bedienelemente | Spezifiziert | Alles Bedienbare unter `daumen_oben` (REF 555,7; SE 451,3; 320 × 568 385,3). Darüber nur Lesezeilen, Griff, „‹ Zurück“, Hinweisband (17 Regel 1). |
-| Trefferflächen | Standard | alle Ziele | Spezifiziert | mindestens 44 × 44 dp; Einträge und Knöpfe 48 dp; Band 32 dp mit Trefferfläche 44. |
+| Trefferflächen | Standard | alle Ziele | Spezifiziert | mindestens 44 × 44 dp; Einträge und Knöpfe mindestens 48 dp; Feldhöhe je UX-Spec (`zeile_h` 60 oder 80 dp; im Linien-Panel Takt 96 und Schiffszahl 116 dp, 17 Regel 16); Band 32 dp mit Trefferfläche 44. |
 | Halten statt Drücken | Standard | – | Erfüllt | Kein Halten. Langdruck nur im Textfeld „Text einfügen“ (System). |
 | Schnelle Eingaben | Standard | – | Erfüllt | keine Folge schneller Tipps. |
 | Zeitfenster | Standard | – | Erfüllt | Keine Eingabe mit Frist. Nichts verfällt, weil der Spieler fehlt (Konzept, Design-Test). Ein Stichtag zieht nur die Abrechnung. |
@@ -201,10 +202,10 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 | Farbe nie allein | Graustufen- und Machado-Filter auf Screenshots | Hauptbildschirm, Brennpunkt-Sheet, Nachweis, Spielstand-Vergleich | jeder Eintrag der Audit-Tabelle bleibt unterscheidbar | ux-designer | Mockups bestanden; Build offen |
 | Farbfehlsicht mit Betroffenen | Nutzertest | Karte mit Engpass, Prognose, Nachweis, fremder Linie | keine Rückfrage zur Bedeutung einer Farbe | producer | Not Started |
 | Trefferflächen | Playwright: Bounding Box jedes bedienbaren Knotens | alle Sheets auf drei Fixtures | jede Fläche ≥ 44 × 44 dp | qa-tester | Not Started |
-| Einhand | Playwright: Oberkante jedes bedienbaren Knotens | alle Sheets auf drei Fixtures | Oberkante ≥ `daumen_oben`, außer Griff, „‹ Zurück“, Band, Reiter (17 Regel 1) | qa-tester | Not Started |
-| Reserve 130 % (BF2 A) | Build mit Schriftrollen × 1,3 | Kontor, Brennpunkt-Sheet, Investieren, Spielstand auf 320 × 568 | kein abgeschnittener Bedientext, nichts überlappt; Leiste ausgenommen | ux-designer | Mockup: knapp (Block 3) |
-| Reduzierte Bewegung | Darstellung „An“; Bildaufnahme alle 100 ms | jeder Übergang, Heckwelle, Rückkehr nach 14 h | kein Zwischenbild, kein Zeitraffer-Lauf (Zeitraffer AC-15) | qa-tester | Not Started |
-| Systemwert reduzierte Bewegung | iPhone mit „Bewegung reduzieren“, Darstellung „System“ | Safari-Tab und Home-Screen-App | Spiel verhält sich wie „An“; sonst BF-OQ-1 | godot-specialist | Not Started |
+| Einhand | Playwright: Oberkante jedes bedienbaren Knotens | alle Sheets auf drei Fixtures | Oberkante ≥ `daumen_oben`, außer Griff, „‹ Zurück“, Band (17 Regel 1); die Reiter liegen seit Entscheidung R unter `daumen_oben` | qa-tester | Not Started |
+| Reserve 130 % (BF2 A) | Build mit Schriftrollen × 1,3 | Kontor, Brennpunkt-Sheet, Panels (`design/ux/panels.md`), Sheets mit Feldern, Investieren, Spielstand auf 320 × 568 | kein abgeschnittener Bedientext, nichts überlappt; Leiste ausgenommen | ux-designer | Mockup verfehlt das Kriterium (Titel gekürzt statt umgebrochen, „Bestätigen“ statt „Maßnahme bestätigen“), siehe BF-OQ-5 |
+| Reduzierte Bewegung | „Bewegung reduzieren“ auf „An“; Bildaufnahme alle 100 ms | jeder Übergang, Heckwelle, Rückkehr nach 14 h | kein Zwischenbild, kein Zeitraffer-Lauf (Zeitraffer AC-15) | qa-tester | Not Started |
+| Systemwert reduzierte Bewegung | iPhone mit „Bewegung reduzieren“ in den Bedienungshilfen, Feld „Bewegung reduzieren“ auf „System“ | Safari-Tab und Home-Screen-App | Spiel verhält sich wie „An“; sonst BF-OQ-1 | godot-specialist | Not Started |
 | Kein Zeitdruck | Durchsicht der GDDs und Specs | alle Hinweise, Bänder, Folgen | kein Element mit Inhalt verschwindet von selbst; keine Eingabe mit Frist | ux-designer | Durchsicht 2026-12-08 bestanden |
 | Lichtblitze | Bildaufnahme | Nachweis, Zeitraffer-Lauf, Übergänge | keine Fläche wechselt öfter als 3-mal je Sekunde stark die Helligkeit | qa-tester | Not Started |
 | Blendung im Freien | Gerätetest am Referenzgerät | Karte mit Linien, Hafennamen, Raute | Linien und Namen bei voller Helligkeit im Tageslicht lesbar | producer | Not Started |
@@ -234,6 +235,7 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 | 2026-11-08 | art-director (Skript) | Kontrast und Farbfehlsicht | Palette, Mockup Karte | alle Text-Paare ≥ 5,25:1; Blattgrün gegen Messing 1,05:1 nur über Form abgesichert | Abgeschlossen (Art Bible 4) |
 | 2026-12-06 | ux-designer (Skript) | Kontrast | Hauptbildschirm, Band | Druckzustand des Bands 3,35:1 zu wenig, korrigiert auf 10,51:1 | Abgeschlossen (HB) |
 | 2026-12-08 | ux-designer | Simulation Machado 1,0, Graustufen | Hauptbildschirm | Raute, Pille, Band unterscheidbar | Abgeschlossen (Block 1) |
+| 2026-12-09 | UX-Review (ux-review) | Dokument-Review | ganzes Dokument | Einhand-Test korrigiert, UR2, UR4, Wortlaut-Nachzüge | Abgeschlossen |
 | – | extern | – | – | kein externes Audit geplant | – |
 
 ---
@@ -258,12 +260,14 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 | BF-OQ-2: Wirkt der Zoom der iOS-Bedienungshilfen im Web-Export, wenn Browser-Zoom gesperrt ist? | technical-director | vor dem ersten UI-Spike | offen |
 | BF-OQ-3: Jede der 7 Hausfarben gegen Fremd 1 bis 3 in Farbfehlsicht prüfen. | art-director | vor der KI-Reederei-Umsetzung | offen |
 | BF-OQ-4: Ort der Lautstärke-Regler ab Alpha (Kontor → „Darstellung“ oder eigener Eintrag). | ux-designer, audio-director | mit Audio (26) | offen |
-| BF-OQ-5: Reicht die 130-%-Reserve auf 320 × 568 (Block 3 knapp)? Schalter „Größere Schrift“ vor Alpha neu entscheiden. | ux-designer | vor Alpha | offen |
-| BF-OQ-6: Nachzüge in GDDs und Specs (unten). Dieses Dokument ändert keine GDD. | Nutzer, game-designer | vor `/create-epics` | offen |
-| Player Journey fehlt (`design/player-journey.md`); nach Vorlage `.claude/docs/templates/player-journey.md` anlegen. | ux-designer | vor `/ux-review` | offen |
+| BF-OQ-5: Reicht die 130-%-Reserve auf 320 × 568 (Block 3 verfehlt das Kriterium, UX-Review 2026-12-09)? Schalter „Größere Schrift“ vor Alpha neu entscheiden. | ux-designer | vor Alpha | offen |
+| BF-OQ-6: Nachzüge in GDDs und Specs (unten). Dieses Dokument ändert keine GDD. | Nutzer, game-designer | vor `/create-epics` | erledigt bis auf den Nachzug aus UR2 (unten): „Darstellung“ steht in 17 (Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio), in `kontor.md` und in Einstieg (feste Größen, 130 %); Commits 483871d9, 56f4fc91, 3ea98078 |
+| Player Journey fehlt (`design/player-journey.md`); nach Vorlage `.claude/docs/templates/player-journey.md` anlegen. | ux-designer | vor `/gate-check` Pre-Production | offen; UX-Review 2026-12-09 lief ohne Player Journey |
 
 **Nachzüge (BF-OQ-6):**
-- **17 Regel 8 und `design/ux/kontor.md`:** neunter Kontor-Eintrag „Darstellung“ vor „Einstieg wiederholen“ mit Sheet (Ebene 2) und Schalter Bewegung System / An / Aus (BF3 B).
-- **17 Visual/Audio, „Reduzierte Bewegung nach Systemeinstellung“:** ergänzen um den Spielschalter.
-- **Einstieg (Barrierefreiheit):** „Text skaliert mit der Systemschrift bis 200 %“ widerspricht BF2 A (feste Größen); schon als HB W2 offen.
-- **`design/ux/hauptbildschirm.md` HB-OQ-2:** mit diesem Dokument erledigt.
+- **Erledigt, 17 Regel 8 und `design/ux/kontor.md`:** neunter Kontor-Eintrag „Darstellung“ vor „Einstieg wiederholen“ mit Sheet (Ebene 2) und Segment-Schalter System / An / Aus (BF3 B; 483871d9, 56f4fc91).
+- **Erledigt, 17 Visual/Audio:** reduzierte Bewegung nennt den Spielschalter (483871d9).
+- **Erledigt, Einstieg (Barrierefreiheit):** feste Mindestgrößen, 130 % als Reserve (BF2 A; 483871d9).
+- **Erledigt, `design/ux/hauptbildschirm.md` HB-OQ-2:** mit diesem Dokument erledigt.
+- **Offen, aus UR2:** 17 Regel 8, Sheet-Tabelle, Regel 24, Visual/Audio und AC-46 nennen das Feld noch „Bewegung“ (`kontor.md` ist nachgezogen, UX-Review 2026-12-09); umbenennen in „Bewegung reduzieren“. Die Lesezeile für den Speicherfehler (UR4) dort ergänzen.
+- **Offen, Palette:** 17 (Barrierefreiheit, Text) nennt „5,25:1 bis 10,51:1“, dieses Dokument „5,25:1 bis 11,64:1“. Die Art Bible belegt nur 10,51:1 (Knochenweiß auf Petrol-Grund); 11,64:1 für Knochenweiß auf Petrol-Tief steht dort nicht. Wert in der Art Bible prüfen, dann 17 oder dieses Dokument angleichen.

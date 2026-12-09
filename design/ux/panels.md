@@ -2,11 +2,11 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
-> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/ereignisse.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/ki-reederei.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/investitionen-und-netzstile.md`, `design/art/art-bible.md`
+> **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/ereignisse.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/ki-reederei.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/investitionen-und-netzstile.md`, `design/gdd/nachweis.md` (N18), `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/panels-*.png`
 > **Baut auf**: `design/ux/hauptbildschirm.md` (Schriftrollen, Zonen, Pille, Druckzustand), `design/ux/brennpunkt.md` (Feld, Prognose-Zeile, Feldhöhe nach Bildbreite, Knopftext)
 
@@ -32,7 +32,7 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 
 - **Wann:** in jedem Besuch, meist vor oder nach dem Bearbeiten der Brennpunkte. Der Spieler tippt auf der Karte etwas an, das ihm auffällt, oder kommt aus einem Brennpunkt-Sheet („Hafen ansehen“).
 - **Stimmung:** Neugier statt Auftrag. Er will verstehen, bevor er eingreift. Kein Zeitdruck (Säule 4).
-- **Freiwillig oder geschickt:** immer freiwillig. Das Spiel öffnet keines dieser Panels von selbst; nur ein Ruf von Einstieg (19) kann eines öffnen.
+- **Freiwillig oder geschickt:** immer freiwillig. Das Spiel öffnet keines dieser Panels von selbst. Auch Einstieg (19) öffnet keines: Er ruft die Karte und in Teil 2 über 17 das Brennpunkt-Sheet (Einstieg, Regeln 5 und 10).
 
 *Annahme:* keine Journey-Map (`hauptbildschirm.md`, HB-OQ-1).
 
@@ -46,7 +46,7 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 - Schiffs-Panel → „Zur Linie“ → **Linien-Panel (Ebene 2)**; das Schiffs-Panel wird Ebene 1.
 - Karte → **Fremde Linie (Ebene 1)**; von dort geht es nicht weiter.
 
-Mockup: `design/ux/mockups/panels-block1.png`.
+Mockup: `design/ux/mockups/panels-block1.png`. Errata: Bild „Hafen-Panel“ zeigt den Eintrag „Kai kaufen“. Es gilt „Kai bauen“, der Verweis wie im Brennpunkt-Sheet (17 AC-33, Investitionen und Netzstile, Verweise aus Brennpunkten); „Kai kaufen“ ist der Eintrag im Investieren-Blatt und der Titel seines Streifens (`investieren.md`, IV-3).
 
 ---
 
@@ -87,7 +87,7 @@ Unumkehrbar sind nur der Kaikauf (Spec `investieren`) und das Auflösen einer Li
 
 ## Layout Specification
 
-Mockup: `design/ux/mockups/panels-block2.png`. Alle vier Oberflächen sind Sheets nach 17 (Formel `sheet_oben`, `daumen_oben`). Es gelten aus `brennpunkt.md`: Feld (zweizeilig, gewählt, gesperrt, gesetzt), Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9). Entschieden vom Nutzer am 2026-12-07: H1 A, T Stufen-Chips, P8 A, A letzter Listeneintrag.
+Mockup: `design/ux/mockups/panels-block2.png`. Errata: Die Bilder des Linien-Panels zeigen „Schiffe dieser Linie · 4 Schiffe ›“ als einen Sammeleintrag. Es gilt das Wireframe unten: „Schiffe dieser Linie“ ist der Name der Liste, jedes Schiff ist ein eigener Eintrag, der das Schiffs-Panel öffnet (17 Regel 8 und Edge Cases, lange Listen; PN-11). Alle vier Oberflächen sind Sheets nach 17 (Formel `sheet_oben`, `daumen_oben`). Es gelten aus `brennpunkt.md`: Feld (zweizeilig, gewählt, gesperrt, gesetzt), Prognose-Zeile, Feldhöhe nach Bildbreite (K10), Knopftext (K9). Entschieden vom Nutzer am 2026-12-07: H1 A, T Stufen-Chips, P8 A, A letzter Listeneintrag.
 
 ### ASCII Wireframe
 
@@ -117,6 +117,7 @@ Mockup: `design/ux/mockups/panels-block2.png`. Alle vier Oberflächen sind Sheet
 ├──────────── ═ ───────────────┤
 │ Linie Nord · hinkt           │ Titel
 │ Soll 6 h, Ist 12 h · …       │ Lesezeilen
+│ ⋎ Damit bleibt der Nachweis …│ N18-Warnung, nur bei Wahl
 ╞══════════════════════════════╡ daumen_oben 474
 │ Feeder · hin, 180 TEU      › │ Liste: Schiffe der Linie,
 │ … Linie auflösen             │ zuletzt „Linie auflösen“
@@ -142,32 +143,40 @@ Mockup: `design/ux/mockups/panels-block2.png`. Alle vier Oberflächen sind Sheet
 | | SE | 291 | 116, 136 | längste Prognose-Zeile 323 dp passt nicht (K10): je Feld +20; 376 |
 | | 320 | 192 | 116, 136 | 376; über dem Sheet bleiben 112 dp Karte (siehe BP-OQ-3) |
 
-- **Kopf.** Beginnt bei `sheet_oben` und reicht bis `daumen_oben`. Passen die Lesezeilen nicht, scrollt der Kopf in sich; ein Scrollbalken zeigt es (H1 A, 17 Formel `sheet_oben`).
+- **Kopf.** Beginnt bei `sheet_oben` und reicht bis `daumen_oben`. Passen die Lesezeilen nicht, scrollt der Kopf in sich; ein Scrollbalken zeigt es (H1 A, 17 Formel `sheet_oben`). Der Titel scrollt nie mit. Auf 320 × 568 bleibt auch ein zweizeiliger Titel stehen, die Lesezeilen scrollen darunter im Kopf, und ein Hinweis „scrollt“ zeigt, dass mehr Inhalt kommt (UR6, Entscheidung des Nutzers 2026-12-09).
+- **N18-Warnung.** Besteht im Linien-Panel eine Wahl und meldet die Lesesicht `verdraengt_bei_naechstem_eingriff`, steht die Warnung als unterste Lesezeile des Kopfs über `daumen_oben`. Sie ist eine Kopfzeile; `daumen_oben` ändert sich nicht (17 Regel 10). Erscheint sie, springt der Kopf ohne Animation an sein Ende, sodass die Warnung direkt über `daumen_oben` steht; der Spieler kann danach wieder nach oben scrollen (UR14, Entscheidung des Nutzers 2026-12-09).
 - **Listenbereich.** Beginnt bei `daumen_oben` und endet über den Feldern oder dem Knopf. Er zeigt mindestens einen Eintrag (`liste_min` 60) und scrollt in sich; der letzte sichtbare Platz trägt unten „scrollt · N weitere“ mit Verlauf. Kein Eintrag wird über `daumen_oben` gezeichnet.
 - **Felder und Knopfzeile** liegen fest am unteren Rand über `safe_u`; sie scrollen nie.
 - **Feldhöhen.** Takt 96 dp (Chipzeile 52 + Prognose-Zeile), Schiffszahl 116 dp (Zählerzeile 40 + Vorschau-Satz zweizeilig + Prognose-Zeile). Passt die längste Prognose-Zeile nicht in eine Zeile, wächst das Feld um 20 dp; die Höhe gilt je Bildbreite fest (K10, BP-OQ-2 hiermit für Panels beantwortet).
 
 ### Component Inventory
 
-| Element | Oberfläche | Form | Quelle |
-| ---- | ---- | ---- | ---- |
-| Griff, Titel, „‹ Zurück“ | alle | wie `brennpunkt.md`; „‹ Zurück“ nur auf Ebene 2 | 17 Regel 5 |
-| Lesezeile | alle | 24 dp, Nebentext 13; bricht um | 17 |
-| Ereignis-Zeile | Hafen | erste Lesezeile, Winkel ⌃/⌄ + Name fett + Restdauer | Ereignisse |
-| Verweis-Eintrag | Hafen | Listeneintrag 60 dp mit ›: „Maßnahmen ansehen“ (nur bei Brennpunkt), „Kai bauen“, „Kurz laden einstellen“ | 17 Regel 8, P6 |
-| Linien-Eintrag | Hafen | Name · Lage, ›; öffnet Linien-Panel Ebene 2; höchstens 12 | Liniennetz |
-| Schiffs-Eintrag | Hafen, Linie | Name · Zustand, Ladung; öffnet Schiffs-Panel Ebene 2 | Schiffe und Reisen |
-| „Linie auflösen“ | Linie | letzter Listeneintrag, ohne Pfeil, Umriss-Icon; öffnet den Bestätigungsstreifen | A, 17 Regel 7 |
-| Feld Takt | Linie | vier Stufen-Chips (≈ 80 × 52): Abstand, Ringe, Schiffsbedarf; geltende Stufe 40 % mit „gilt“, nicht wählbar; gewählt Umriss 3 dp; darunter Prognose-Zeile | T, Liniennetz AC-69 |
-| Feld Schiffszahl | Linie | Zähler − Zahl +, „Auf Bedarf“; Anzeige „4 → 6 Schiffe“; Vorschau-Satz; Prognose-Zeile. Wahl = Ziel ≠ aktuell (Umriss 3 dp); Ziel zurück auf aktuell hebt die Wahl auf. − bei 0 gesperrt, + bei aktuell + freie Schiffe gesperrt mit dem Grund des Systems (`zu_wenig_schiffe`, Z2) | P8 A, Schiffe und Reisen AC-58 |
-| Primärknopf | Linie | „Takt setzen“ oder „Schiffszahl setzen“, je nach Wahl; ohne Wahl gesperrt; höchstens eine Wahl je Panel | 17 Regel 10 |
-| „Zur Linie ›“ | Schiff | Umriss-Knopf volle Breite in der Knopfzeile; fehlt bei Schiff ohne Linie | 17 Regel 8 |
-| Linienzeichen | Fremde Linie | Strich in Fremd 1 `#9C9888` vor der Hafenfolge | KI-Reederei |
+Muster-IDs aus `design/ux/interaction-patterns.md`; hier steht nur, was die Panels darüber hinaus festlegen.
+
+| Element | Oberfläche | Muster | Form hier | Quelle |
+| ---- | ---- | ---- | ---- | ---- |
+| Sheet, Griff, Titel, „‹ Zurück“ | alle | R1, R2 | „‹ Zurück“ nur auf Ebene 2 | 17 Regel 5 |
+| Lesezeile | alle | L1 | 24 dp, Nebentext 13; bricht um; scrollt im Kopf unter dem Titel (Layout Zones, UR6) | 17 |
+| Ereignis-Zeile | Hafen | L1 | erste Lesezeile, Winkel ⌃/⌄ + Name fett + Restdauer | Ereignisse |
+| N18-Warnung | Linie | L1 | unterste Lesezeile des Kopfs, nur bei Wahl und `verdraengt_bei_naechstem_eingriff`; Nachweis-Zeichen (offener Strich mit V-Knick, Knochenweiß) + Hinweistext des Nachweises, Nebentext Knochenweiß, bis 2 Zeilen; kein Zinnober, kein Messing; sperrt nichts | 17 Regel 10, Nachweis N18 |
+| Verweis-Eintrag | Hafen | E2 | 60 dp: „Maßnahmen ansehen“ (nur bei Brennpunkt), „Kai bauen“, „Kurz laden einstellen“ | 17 Regel 8, P6 |
+| Linien-Eintrag | Hafen | E1 | Name · Lage; öffnet Linien-Panel Ebene 2; höchstens 12 | Liniennetz |
+| Schiffs-Eintrag | Hafen, Linie | E1 | Name · Zustand, Ladung; öffnet Schiffs-Panel Ebene 2. Im Linien-Panel bilden die Einträge die Liste „Schiffe dieser Linie“ | Schiffe und Reisen |
+| „Linie auflösen“ | Linie | E1 | letzter Listeneintrag, ohne Pfeil, Umriss-Icon; öffnet den Bestätigungsstreifen | A, 17 Regel 7 |
+| Bestätigungsstreifen | Linie | B1 | ersetzt Liste und Felder (Z3); „Auflösen“ als Umriss-Knopf mit Icon | 17 Regel 7 |
+| Feld Takt | Linie | E3, E4, L2 | vier Chips ≈ 80 × 52: Abstand, Ringe, Schiffsbedarf; geltende Stufe 40 % mit „gilt“, nicht wählbar | T, Liniennetz AC-69 |
+| Feld Schiffszahl | Linie | E3, E5, L2 | „Auf Bedarf“; Anzeige „4 → 6 Schiffe“; Vorschau-Satz. Grenzen: − bei 0, + bei aktuell + freie Schiffe mit dem Grund des Systems (`zu_wenig_schiffe`, Z2), höchstens `flotte_max` | P8 A, Schiffe und Reisen AC-58 |
+| Gesperrt mit Grund | Linie | L3 | Grund am Zähler, „Netz holt auf“ am Primärknopf | 17 Regeln 9, 12 |
+| Primärknopf | Linie | E6, B3 | „Takt setzen“ oder „Schiffszahl setzen“, je nach Wahl; ohne Wahl gesperrt; höchstens eine Wahl je Panel | 17 Regel 10 |
+| Gesetzt | Linie | B4 | Kerbe und „Maßnahme gesetzt“ im Feld | 17 Regel 11 |
+| „Zur Linie ›“ | Schiff | E6 | Umriss-Knopf volle Breite in der Knopfzeile; fehlt bei Schiff ohne Linie | 17 Regel 8 |
+| Infokarte | Fremde Linie | – (Lücke der Bibliothek) | Sheet ohne Knopfzeile, nur Lesezeilen | KI-Reederei, 17 Regel 8 |
+| Linienzeichen | Fremde Linie | – | Strich in Fremd 1 `#9C9888` vor der Hafenfolge | KI-Reederei |
 
 ### Information Hierarchy
 
 1. **Titel**: Was ist das, und in welcher Lage? („Rotterdam · Kai“, „Linie Nord · hinkt“).
-2. **Lesezeilen** in fester Reihenfolge nach der Frage des Spielers. Hafen: Ereignis, Fracht und Nachfrage, Ziele, Kai, wartende Schiffe, Umsteiger, „Hilft hier“, Schiffe je Zustand, Fußzeile. Linie: Takt Soll/Ist, Umlauf, Wartend hin/zurück. Schiff: Linie und Richtung, Ziel und Ankunft, Ladung.
+2. **Lesezeilen** in fester Reihenfolge nach der Frage des Spielers (UR7, Entscheidung des Nutzers 2026-12-09: diese Reihenfolge gilt; die Fachsysteme dürfen sie später ändern). Hafen: Ereignis, Fracht und Nachfrage, Ziele, Kai, wartende Schiffe, Umsteiger, „Hilft hier“, Schiffe je Zustand, Fußzeile. Linie: Takt Soll/Ist, Umlauf, Wartend hin/zurück, wartende Schiffe (Engpass und Grundsätze, 17 Regel 8), bei Wahl zuletzt die N18-Warnung. Schiff: Linie und Richtung (oder „Scheidet aus der Linie X aus“), Ziel und Ankunft, Ladung.
 3. **Liste**: Wohin geht es weiter (Verweise vor Linien vor Schiffen).
 4. **Felder und Knopf**: Was ändere ich (nur Linien-Panel).
 
@@ -186,6 +195,7 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8). Entscheidungen d
 | Ohne Wahl | Panel öffnet | Takt-Feld zeigt „Takt wählen“, Schiffszahl-Feld „Bedarf N“. Kein Lauf der Prognose (17 Regel 14); Primärknopf „Takt setzen“ gesperrt |
 | Takt gewählt | Tipp auf einen Chip | Chip mit Umriss 3 dp; Prognose-Zeile im Takt-Feld; Primärknopf „Takt setzen“ frei. Zweiter Tipp hebt auf, Tipp auf einen anderen Chip wechselt. Eine Wahl im Schiffszahl-Feld ist verworfen (eine Wahl je Panel, 17 Regel 10) |
 | Schiffszahl gewählt | Ziel ≠ aktuell über −, + oder „Auf Bedarf“ | Feld mit Umriss 3 dp, Anzeige „4 → 6 Schiffe“, Vorschau-Satz, Prognose-Zeile; Primärknopf „Schiffszahl setzen“. Ziel zurück auf aktuell hebt die Wahl auf (P8). Eine Takt-Wahl ist verworfen |
+| Nachweis-Warnung (N18) | Wahl besteht (Takt oder Schiffszahl) und die Lesesicht meldet `verdraengt_bei_naechstem_eingriff` | Warnung als unterste Lesezeile des Kopfs über `daumen_oben`: Nachweis-Zeichen und Hinweistext des Nachweises („Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“). Sie sperrt nichts und kostet keinen Tipp; der Primärknopf bleibt frei. Erscheint sie, springt der Kopf ohne Animation an sein Ende, damit sie auch auf 320 × 568 sichtbar ist (UR14, Entscheidung des Nutzers 2026-12-09). Ohne Wahl oder nach Aufheben der Wahl entfällt sie (17 Regel 10, Nachweis N18) |
 | 3 · Zähler an der Grenze | Ziel = aktuell + freie Schiffe, oder Ziel = 0 | + beziehungsweise − mit 40 %, ohne Wirkung. An der oberen Grenze steht der Grund des Systems („Nur 2 freie Schiffe.“, `zu_wenig_schiffe`) als Zeile 1 des Vorschau-Satzes in Knochenweiß (Z2) |
 | „Auf Bedarf“ nicht möglich | Bedarf = aktuell oder Bedarf > aktuell + frei | „Auf Bedarf“ gesperrt; bei zu wenig Schiffen springt es auf die Grenze und zeigt den Grund |
 | Geltende Stufe | immer | Chip der geltenden Stufe 40 %, „gilt“, nicht wählbar (Liniennetz AC-69, `takt_unveraendert` entsteht so nicht) |
@@ -194,11 +204,12 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8). Entscheidungen d
 | 4 · Abgelehnt | Kern lehnt ab (etwa weil sich die Zahl freier Schiffe geändert hat) | Grund in Knochenweiß an Stelle des Vorschau-Satzes oder der Prognose-Zeile; Wahl bleibt; ohne Bewegung (P2) |
 | Nicht Live | `kern_status()` nicht Live | Primärknopf „Netz holt auf“, gesperrt (P4); Wahl bleibt |
 | 5 · Bestätigungsstreifen | Tipp auf „Linie auflösen“ | Streifen ersetzt Liste und Felder (Z3): Titel „Linie Nord auflösen?“, Text von Liniennetz und Takt mit Zahl der Schiffe und „danach unzugeteilt“ (AC-73). Knopfzeile: „Abbrechen“ links, „Auflösen“ rechts als Umriss-Knopf mit Icon, kein Zinnober (17 Regel 7). Eine Wahl ist verworfen |
+| Streifen mit Nachweis-Warnung (N18) | Streifen offen und die Lesesicht meldet `verdraengt_bei_naechstem_eingriff` | Warnung als Zeile im Text des Streifens, mit Nachweis-Zeichen und Hinweistext; „Auflösen“ bleibt frei (17 Regel 7 und 10, B1) |
 | Streifen abgebrochen | „Abbrechen“ | Panel wie vor dem Streifen, ohne Wahl |
 | Aufgelöst | Kern bestätigt `linie_aufloesen` | Der Stapel schließt (Z1); die Karte zeigt die Schiffe als unzugeteilt. Nichts bleibt von der Linie offen |
 | Linie verschwindet bei offenem Panel | nur über den Spielstand denkbar (Laden, neuer Besuch) | Der Stapel schließt (17 Edge Cases, neuer Besuch) |
 | Linie ohne Schiffe | aktuell 0 | Liste zeigt nur „Linie auflösen“; − gesperrt |
-| 7 · Schmales Bild | 320 × 568 oder SE | Felder 116 und 136 dp (Layout Zones), `daumen_oben` 192 auf 320. Im Kopf ist Platz für eine Lesezeile, der Rest scrollt dort. Chips 63 dp breit: Ringe und Bedarf untereinander, Schrift 12 |
+| 7 · Schmales Bild | 320 × 568 oder SE | Felder 116 und 136 dp (Layout Zones), `daumen_oben` 192 auf 320. Der Kopf ist dort 80 dp hoch (`sheet_oben` 112 bis `daumen_oben` 192); Platz für eine Lesezeile, der Rest scrollt dort. Erscheint die N18-Warnung, springt der Kopf an sein Ende (UR14, Entscheidung des Nutzers 2026-12-09). Ein zweizeiliger Titel bleibt stehen; die Lesezeilen scrollen darunter, der Hinweis „scrollt“ zeigt mehr Inhalt (UR6). Chips 63 dp breit: Ringe und Bedarf untereinander, Schrift 12. Bei Schriftrollen × 1,3 (Reserve 130 %, BF2 A) bricht kein Chip-Text ab und nichts überlappt (Localization, PN-16) |
 
 **Hafen-Panel**
 
@@ -208,7 +219,8 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8). Entscheidungen d
 | 6 · Ohne Brennpunkt | kein Brennpunkt | „Maßnahmen ansehen“ fehlt, die übrigen Verweise rücken nach oben; Titel nur der Name |
 | Ereignis läuft / angekündigt | Ereignisse, Lesesicht | erste Lesezeile mit Winkel ⌃ (läuft, „endet in …“) oder ⌄ (angekündigt, „beginnt in …“), Name fett |
 | Kein Ereignis | – | Zeile entfällt |
-| Leere Angabe | etwa kein „Hilft hier“ | Zeile bleibt mit „–“; die Reihenfolge der Zeilen ändert sich nie |
+| Aufteilung mit Wert 0 | eine Zeile der Hafenaufteilung (Am Kai, Wartet auf Kai, Wartet auf Abfahrt, Frei auf Reede, freie Schiffe je Klasse) hat den Wert 0 | Zeile entfällt (Schiffe und Reisen, UI Requirements, AC-57; UR5, Entscheidung des Nutzers 2026-12-09) |
+| Leere Angabe | jede andere Lesezeile ohne Angabe, etwa kein „Hilft hier“ | Zeile bleibt mit „–“; die Reihenfolge der übrigen Zeilen ändert sich nie |
 | Kaikauf nicht möglich | Investitionen meldet Grund | „Kai bauen“ bleibt Eintrag; der Grund steht im Investieren-Blatt, nicht hier |
 | Viele Linien und Schiffe | mehr Einträge als Platz | Liste scrollt in sich, „scrollt · N weitere“ (17 Edge Cases) |
 | Ebene 2 | aus „Hafen ansehen“ | mit „‹ Zurück“ |
@@ -218,7 +230,8 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8). Entscheidungen d
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
 | Zugeteilt | Schiff fährt für eine Linie | Lesezeilen Linie und Richtung, Ziel und Ankunft, Ladung; Umriss-Knopf „Zur Linie ›“ |
-| 8 · Unzugeteilt | Reede, Überführung oder Linie aufgelöst | ohne „Zur Linie“; Lesezeilen sagen, wo es liegt oder wohin es die laufende Reise beendet |
+| 8 · Unzugeteilt | Reede, Überführung oder Linie aufgelöst | ohne „Zur Linie“; Lesezeilen sagen, wo es liegt oder wohin es die laufende Reise beendet: auf Reede „Frei auf Reede in Hafen X“ ohne Richtungszeile (Schiffe und Reisen AC-57) |
+| Ausscheidend | `ausscheidend` (nach dem Senken der Schiffszahl) | Lesezeilen „Scheidet aus der Linie X aus“ und „Danach frei auf Reede in Hafen X“; mit Ladung dazu „Ladung geht bei Ankunft zurück an den Hafen.“ (Schiffe und Reisen, UI Requirements, AC-57). Ob „Zur Linie ›“ steht, ist offen (PN-OQ-11) |
 | Zustand ändert sich bei offenem Panel | neuer Snapshot | Lesezeilen folgen ohne Übergang |
 
 **Fremde Linie**
@@ -238,7 +251,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| Listeneintrag (Verweis, Linie, Schiff) | Tipp | Druckzustand wie `brennpunkt.md` (BP-OQ-8) | Ziel-Oberfläche als Ebene 2; der Stapel rückt nach (17 Regel 5) |
+| Listeneintrag (Verweis, Linie, Schiff) | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % (UR7, Entscheidung des Nutzers 2026-12-09; vormals BP-OQ-8) | Ziel-Oberfläche als Ebene 2; der Stapel rückt nach (17 Regel 5) |
 | „Maßnahmen ansehen“ | Tipp | Druckzustand | Brennpunkt-Sheet als Ebene 2 |
 | „Kai bauen“ | Tipp | Druckzustand | Investieren-Blatt als Ebene 2 mit dem Kai dieses Hafens und offenem Bestätigungsstreifen |
 | „Kurz laden einstellen“ | Tipp | Druckzustand | Grundsätze-Blatt als Ebene 2, Reiter Bei Stau |
@@ -265,6 +278,8 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Daten | Quelle | Lesen/Schreiben | Hinweis |
 | ---- | ---- | ---- | ---- |
 | Kai, Stau, „Hilft hier“, Grundsatz | Engpass und Grundsätze, Lesesicht | lesen | Hafen-Panel |
+| Wartende Schiffe der Linie | Engpass und Grundsätze, Lesesicht | lesen | Linien-Panel (17 Regel 8) |
+| `verdraengt_bei_naechstem_eingriff`, Hinweistext | Nachweis über `LesesichtPort` | lesen | Linien-Panel, nur bei Wahl oder offenem Streifen (17 Regel 10, Nachweis N18, AC-77) |
 | Wartend, Ziele, Nachfrage | Fracht und Nachfrage, Lesesicht | lesen | Hafen-Panel; wartend je Richtung im Linien-Panel |
 | Ereigniszeile | Ereignisse, Lesesicht Regel 13 | lesen (weich) | fehlt sie, entfällt die Zeile |
 | Linien je Hafen, Takt, Ist-Abstand, Lage | Liniennetz und Takt, Lesesicht | lesen | |
@@ -297,7 +312,7 @@ Keine Analytik im MVP, kein Ton.
 | Übergang | Dauer und Kurve | Reduzierte Bewegung |
 | ---- | ---- | ---- |
 | Panel öffnet, Fokus der Karte | wie `brennpunkt.md` (100 ms erstes Bild, 200 ms Fokus) | sofort |
-| Stapel rückt nach | 200 ms, wie `brennpunkt.md` (BP-OQ-8) | sofort |
+| Stapel rückt nach | 150 ms Überblendung (17 Visual/Audio, „Ebene 2 ersetzt Ebene 1 und zurück“; UR7, Entscheidung des Nutzers 2026-12-09; vormals BP-OQ-8) | sofort |
 | Bestätigungsstreifen auf und zu | 150 ms (17 Visual/Audio) | sofort |
 | Stapel schließt nach dem Auflösen | 150 ms nach unten | sofort |
 | Wahl, Zielzahl, „gilt“ wechselt | ohne Übergang | – |
@@ -314,7 +329,7 @@ Mockup: `design/ux/mockups/panels-block4.png`. Unterstützt ist nur Touch, wie `
 **Touch**
 
 - [x] Jedes bedienbare Element liegt unter `daumen_oben`: Listeneinträge, „Linie auflösen“, Chips, −, +, „Auf Bedarf“, Primärknopf, Knöpfe des Bestätigungsstreifens, „Zur Linie ›“ (17 Regel 1). Darüber liegen nur Lesezeilen, Griff und „‹ Zurück“.
-- [x] Jedes Ziel misst mindestens 44 × 44 dp: Listeneintrag 60 dp hoch, Chip etwa 80 × 52 (auf 320 etwa 63 × 52), − und + sichtbar 44 × 40 mit Trefferfläche 48 × 48 bis an den Feldrand, „Auf Bedarf“ 84 × 48, Knöpfe 48 hoch, „‹ Zurück“ 44 × 44.
+- [x] Jedes Ziel misst mindestens 44 × 44 dp: Listeneintrag 60 dp hoch, Chip etwa 80 × 52 (auf 320 etwa 66 × 52, innen etwa 63 dp), − und + sichtbar 44 × 40 mit Trefferfläche 48 × 48 bis an den Feldrand, „Auf Bedarf“ 84 × 48, Knöpfe 48 hoch, „‹ Zurück“ 44 × 44.
 - [x] Druckzustand sichtbar, solange der Finger liegt; Loslassen außerhalb ist kein Tipp.
 - [x] Eine Änderung braucht zwei Tipps (wählen, setzen); das Auflösen braucht zwei Tipps und den Streifen.
 - [x] Schließen auf drei Wegen: Griff, Karte, Systemgeste. Die Infokarte hat keinen eigenen Knopf.
@@ -343,8 +358,16 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 ## Localization Considerations
 
 - **Quelltext Deutsch.** Texte gehören den Fachsystemen (Lesezeilen, Gründe, Vorschau-Satz, Text des Streifens, Infokarte). Diese Spec führt keinen eigenen Schlüssel ein.
-- **Chips, HOHE PRIORITÄT.** Ein Chip ist auf 320 etwa 63 dp breit. Abstand („24 h“) und Bedarf („3 Sch.“) dürfen nicht umbrechen; jede Sprache braucht eine Kurzform, die in 63 dp bei 12 dp passt (Open Questions).
-- **Titel.** Bricht in die zweite Zeile um, erst die dritte wird gekürzt. Auf 320 × 568 lässt ein zweizeiliger Titel im Kopf keine Lesezeile sichtbar; sie bleiben durch Scrollen erreichbar (Befund, Open Questions).
+- **Chips, HOHE PRIORITÄT.** Ein Chip ist auf 320 etwa 66 dp breit, innen etwa 63 dp. Abstand („24 h“) und Bedarf („3 Sch.“) dürfen nicht umbrechen; jede Sprache braucht eine Kurzform, die in 63 dp bei 12 dp passt (Open Questions). Die Kurzform muss auch die Reserve 130 % halten (BF2 A, `design/accessibility-requirements.md`): auch bei Schrift 12 × 1,3 ≈ 15,6 dp muss sie in 63 dp passen (PN-16).
+- **Titel.** Bricht in die zweite Zeile um, erst die dritte wird gekürzt. Auf 320 × 568 bleibt ein zweizeiliger Titel stehen; die Lesezeilen scrollen darunter im Kopf, der Hinweis „scrollt“ zeigt mehr Inhalt (UR6).
+- **Richtzahlen in Zeichen** (Richtwert, gilt bis zur Festlegung der Schriftfamilie; gemessen wie in `kontor.md` an etwa 8 dp je Zeichen bei 15 dp und 7 dp bei 13 dp, 6 dp bei 12 dp):
+
+  | Text | REF 390 | 320 × 568 |
+  | ---- | ---- | ---- |
+  | Titel je Zeile (15 dp) | 36 | 28 |
+  | Lesezeile, N18-Warnung je Zeile (13 dp) | 42 | 34 |
+  | Chip-Text je Zeile (Abstand, Bedarf; 12 dp, auf REF 13 dp) | 9 | 7 (bei 130 % 6) |
+  | Listeneintrag (15 dp) | 36 | 28 |
 - **Knopftexte** („Schiffszahl setzen“, „Auflösen“, „Zur Linie ›“) brechen im Knopf um (K9).
 - **Prognose-Zeile und Vorschau-Satz** bestimmen die Feldhöhe je Bildbreite (K10); die Höhe ändert sich im offenen Panel nie.
 - **Lesezeilen** brechen um; der Kopf scrollt.
@@ -358,18 +381,20 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 
 - [ ] **PN-1 (Öffnen)** Ein Kartentreffer auf Hafen, eigene Linie oder fremde Linie zeigt Hafen-Panel, Linien-Panel oder Infokarte höchstens 100 ms später; `FAKE_KARTE` erhält Hafenauswahl, Linienfilter oder keinen Ruf.
 - [ ] **PN-2 (Maße)** Auf `EO_REF` liegt `daumen_oben` beim Hafen-Panel bei 555,7 ± 0,5 dp, beim Linien-Panel bei 474; Felder 96 und 116 dp. Auf `EO_KLEIN` beim Linien-Panel 192, Felder 116 und 136. Kein Bedienelement und kein Listeneintrag liegt über `daumen_oben`.
-- [ ] **PN-3 (Hafen-Kopf)** Mit 16 Lesezeilen scrollt der Kopf in sich; Titelzeile und Listenbereich bleiben stehen. Die Reihenfolge der Zeilen ist fest; eine leere Angabe zeigt „–“.
+- [ ] **PN-3 (Hafen-Kopf)** Mit 16 Lesezeilen scrollt der Kopf in sich; Titelzeile und Listenbereich bleiben stehen. Die Reihenfolge der Zeilen ist fest. Ohne „Hilft hier“ steht die Zeile mit „–“. Mit 0 Schiffen „Wartet auf Abfahrt“ fehlt diese Zeile der Hafenaufteilung; die übrigen Zeilen behalten ihre Reihenfolge (UR5).
 - [ ] **PN-4 (Liste)** Mit 6 Linien und 8 Schiffen am Hafen scrollt der Listenbereich in sich und zeigt „scrollt · N weitere“; seine Oberkante bleibt bei `daumen_oben`. Ohne Brennpunkt fehlt „Maßnahmen ansehen“.
 - [ ] **PN-5 (Takt)** Die geltende Stufe trägt „gilt“ und wählt nichts. Ein Tipp auf „8 h“ gibt Umriss 3 dp und gibt „Takt setzen“ frei; ein zweiter Tipp hebt beides auf. `FAKE_KERN` hat kein Kommando erhalten.
-- [ ] **PN-6 (Zähler)** Bei 4 Schiffen und 2 freien zählt + bis 6 und ist dann gesperrt mit „Nur 2 freie Schiffe.“; − zählt bis 0. Zurück auf 4 hebt die Wahl auf. „Auf Bedarf“ setzt das Ziel auf den Bedarf, höchstens 6.
+- [ ] **PN-6 (Zähler)** Bei 4 Schiffen, 2 freien und Bedarf 7 zählt + bis 6 und ist dann gesperrt mit „Nur 2 freie Schiffe.“; − zählt bis 0. Zurück auf 4 hebt die Wahl auf. „Auf Bedarf“ setzt das Ziel auf 6 und zeigt den Text zu `zu_wenig_schiffe`; bei Bedarf = aktuell ist „Auf Bedarf“ gesperrt. Bei aktuell + freie Schiffe > `flotte_max` 150 sperrt + bei 150 mit dem Grund „Mehr Schiffe gehen nicht.“ (Schiffe und Reisen AC-58, UI Requirements).
 - [ ] **PN-7 (Eine Wahl)** Eine Takt-Wahl verwirft eine Schiffszahl-Wahl und umgekehrt.
 - [ ] **PN-8 (Senden)** Mit `FAKE_KERN` 300 ms und „angenommen“ für `takt_setzen`: Druckzustand, dann „Wird gesichert“, danach ist „8 h“ die Stufe mit „gilt“ und das Feld zeigt Kerbe und „Maßnahme gesetzt“; das Panel bleibt offen.
 - [ ] **PN-9 (Abgelehnt)** Mit Antwort `zu_wenig_schiffe` steht „Nur 1 freies Schiff.“ in Knochenweiß im Feld, die Wahl bleibt, kein Element bewegt sich (zwei Screenshots im Abstand von 200 ms sind gleich).
 - [ ] **PN-10 (Auflösen)** Ein Tipp auf „Linie auflösen“ öffnet in 150 ms den Streifen mit der Zahl der Schiffe und „unzugeteilt“; eine Wahl ist verworfen; `FAKE_KERN` hat kein Kommando erhalten. „Abbrechen“ stellt das Panel ohne Wahl wieder her. „Auflösen“ sendet `linie_aufloesen`; nach Annahme ist der Stapel geschlossen.
-- [ ] **PN-11 (Schiff)** Aus „Schiffe dieser Linie“ öffnet das Schiffs-Panel als Ebene 2 mit „‹ Zurück“; „Zur Linie ›“ öffnet das Linien-Panel als Ebene 2. Ein unzugeteiltes Schiff hat kein „Zur Linie“.
+- [ ] **PN-11 (Schiff)** Aus „Schiffe dieser Linie“ öffnet das Schiffs-Panel als Ebene 2 mit „‹ Zurück“; „Zur Linie ›“ öffnet das Linien-Panel als Ebene 2. Ein unzugeteiltes Schiff hat kein „Zur Linie“. Ein ausscheidendes Schiff mit Ladung zeigt „Scheidet aus der Linie X aus“, „Danach frei auf Reede in Hafen X“ und „Ladung geht bei Ankunft zurück an den Hafen.“
 - [ ] **PN-12 (Fremde Linie)** Die Infokarte hat keinen Knopf; ein Tipp auf sie wirkt nicht; sie schließt über Griff oder Karte.
 - [ ] **PN-13 (Farbe)** In einem Graustufen-Screenshot sind gewählt, gilt, gesperrt, gesetzt und Plus unterscheidbar.
-- [ ] **PN-14 (Belege)** Screenshots `pn-hafen.png`, `pn-hafen-ohne-bp.png`, `pn-linie.png`, `pn-takt-gewaehlt.png`, `pn-zaehler-grenze.png`, `pn-gesetzt.png`, `pn-abgelehnt.png`, `pn-streifen.png`, `pn-schiff.png`, `pn-fremd.png`, `pn-klein.png` liegen in `production/qa/evidence/`.
+- [ ] **PN-14 (Belege)** Screenshots `pn-hafen.png`, `pn-hafen-ohne-bp.png`, `pn-linie.png`, `pn-takt-gewaehlt.png`, `pn-zaehler-grenze.png`, `pn-gesetzt.png`, `pn-abgelehnt.png`, `pn-streifen.png`, `pn-schiff.png`, `pn-schiff-ausscheidend.png`, `pn-fremd.png`, `pn-klein.png`, `pn-n18.png` (Fixture `EO_REF`, `FAKE_LS` wahr), `pn-n18-klein.png` (`EO_KLEIN`), `pn-n18-streifen.png`, `pn-klein-130.png` liegen in `production/qa/evidence/`.
+- [ ] **PN-15 (Nachweis-Warnung, N18)** Mit `FAKE_LS` `verdraengt_bei_naechstem_eingriff` = wahr: Ohne Wahl steht keine Warnung. Nach Tipp auf „8 h“ steht sie als unterste Lesezeile des Kopfs über `daumen_oben`, mit Nachweis-Zeichen und Hinweistext; „Takt setzen“ ist frei, `daumen_oben` bleibt 474. Auf `EO_KLEIN` (320 × 568) mit zweizeiligem Titel springt der Kopf nach dem Tipp ohne Animation an sein Ende; die letzte Zeile der Warnung ist ohne Scrollen sichtbar und endet über `daumen_oben` (Beleg `pn-n18-klein.png`). Aufheben der Wahl nimmt sie weg. Im Streifen „Linie auflösen“ steht sie als Zeile im Text, „Auflösen“ ist frei. Mit „falsch“ steht sie nirgends.
+- [ ] **PN-16 (Reserve 130 %)** Auf `EO_KLEIN` mit Schriftrollen × 1,3 (BF2 A) zeigen Linien-Panel (beide Felder, Chips mit Schrift 12) und Hafen-Panel keinen abgeschnittenen Bedientext; nichts überlappt; Titel und Felder bleiben stehen, die Lesezeilen scrollen.
 
 ---
 
@@ -377,16 +402,20 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
-| PN-OQ-1 | Nachzüge in den GDDs aus P1–P8, A, Z1–Z3 (siehe unten). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
+| PN-OQ-1 | ~~Nachzüge in den GDDs aus P1–P8, A, Z1–Z3 (siehe unten).~~ **Erledigt:** Liniennetz und Takt (P1–P4, A), Schiffe und Reisen (P1, P5, P8, Z2), Engpass und Grundsätze (P1, P6, P7) und 17 (Regel 7: Z3; Regel 10: P8; Edge Cases: Z1) nennen die Festlegungen (siehe unten). | Nutzer, `game-designer` | erledigt |
 | PN-OQ-2 | P9: Ereignisse AC-35 verlangt einen Vorleser für den Ereignis-Winkel; 17 sieht im MVP keinen Screenreader vor. | Nutzer, `accessibility-specialist` | mit HB-OQ-9 |
 | PN-OQ-3 | Liefert die Lesesicht von Schiffe und Reisen „freie Schiffe“ (unzugeteilte plus ausscheidende dieser Linie) und den Bedarf je Takt-Stufe? Z2 und die Chips brauchen beides. | Schiffe und Reisen, Liniennetz | vor `/create-epics` |
-| PN-OQ-4 | 320 × 568: Ein zweizeiliger Titel lässt im Kopf des Linien-Panels keine Lesezeile sichtbar. Hinnehmen (Scrollen) oder `kopf_min` anheben? | `ux-designer`, 17 Formel `sheet_oben` | vor `/ux-review` |
+| PN-OQ-4 | ~~320 × 568: Ein zweizeiliger Titel lässt im Kopf des Linien-Panels keine Lesezeile sichtbar.~~ **Entschieden (UR6, 2026-12-09):** Der Titel bleibt stehen, die Lesezeilen scrollen im Kopf, ein Hinweis „scrollt“ zeigt mehr Inhalt (Layout Zones, Zustand 7). | `ux-designer` | erledigt |
 | PN-OQ-5 | Kurzformen je Sprache für Chips („3 Sch.“) in 63 dp. | Lokalisierung (System 25) | mit System 25 |
-| PN-OQ-6 | Reihenfolge der Lesezeilen im Hafen-Panel ist Vorschlag dieser Spec; die Fachsysteme bestätigen. | `game-designer` | vor `/ux-review` |
+| PN-OQ-6 | ~~Reihenfolge der Lesezeilen im Hafen-Panel ist Vorschlag dieser Spec.~~ **Entschieden (UR7, 2026-12-09):** Die Reihenfolge gilt (Information Hierarchy); die Fachsysteme dürfen sie später ändern. | `game-designer` | erledigt |
 | PN-OQ-7 | Infokarte einer KI-Linie, die bei offener Karte aufgelöst wird: zeigt bis zum Schließen den letzten Stand (Vorschlag). | KI-Reederei | vor `/create-epics` |
-| PN-OQ-8 | Muster für die Pattern-Bibliothek: Stufen-Chips, Zähler mit Ziel, Bestätigungsstreifen (destruktiv), scrollender Kopf. | `ux-designer` (HB-OQ-8) | nach den sechs Specs |
+| PN-OQ-8 | ~~Muster für die Pattern-Bibliothek: Stufen-Chips, Zähler mit Ziel, Bestätigungsstreifen (destruktiv), scrollender Kopf.~~ **Erledigt:** `interaction-patterns.md` führt E4, E5, B1 und den scrollenden Kopf in R1 und L1 (Component Inventory). Offen bleibt nur „Infokarte ohne Knöpfe“, die die Bibliothek als Lücke führt (Gaps & Patterns Needed). | `ux-designer` | Infokarte: mit PB-OQ-2 |
+| PN-OQ-9 | **Erledigt (2026-12-09):** B1 ist an Z3 angeglichen (`interaction-patterns.md`, UX-Review Lauf 1). Früher: Pattern B1 sagte „Abbrechen … die Eingaben davor bleiben“; Z3 und 17 Regel 7 verwerfen eine Wahl beim Öffnen des Streifens, „Abbrechen“ zeigt das Panel ohne Wahl. B1 an Z3 angleichen. | `ux-designer` (Pattern-Bibliothek) | vor `/create-epics` |
+| PN-OQ-10 | GDD-Nachzug, hier nicht geändert: 17 Regel 5 sagt, „Abbrechen“ zeige das Sheet „wieder wie vorher“; Regel 7 (Z3) verwirft eine Wahl. Regel 5 auf „wie vorher, ohne Wahl“ angleichen. | Nutzer, `game-designer` (17) | vor `/create-epics` |
+| PN-OQ-11 | Ausscheidendes Schiff: Zeigt das Schiffs-Panel „Zur Linie ›“, solange es noch für die Linie fährt? Schiffe und Reisen und 17 regeln es nicht. | Schiffe und Reisen, `ux-designer` | vor `/create-epics` |
+| PN-OQ-12 | ~~320 × 568: Die N18-Warnung als unterste Lesezeile kann im Kopf weggescrollt sein.~~ **Entschieden (UR14, 2026-12-09):** Erscheint die Warnung, springt der Kopf ohne Animation an sein Ende; sie steht direkt über `daumen_oben` (Layout, States, PN-15). | `ux-designer`, 17 Regel 10 | vor `/create-epics` |
 
-**Bereits entschieden (Nutzer, 2026-12-07):** In P1 bis P7 gilt 17; die Fach-GDDs ziehen nach. P8, A und Z1 bis Z3 sind neue Festlegungen dieser Spec mit Nachzügen in den genannten GDDs.
+**Bereits entschieden (Nutzer, 2026-12-07):** In P1 bis P7 gilt 17; die Fach-GDDs ziehen nach. P8, A und Z1 bis Z3 sind neue Festlegungen dieser Spec mit Nachzügen in den genannten GDDs. **Alle Nachzüge sind erledigt** (Stand 2026-12-09, per Grep belegt): Liniennetz und Takt nennt P1 bis P4 und A (Header, AC-69, AC-72, AC-73, AC-75, UI Requirements), Schiffe und Reisen P1, P5, P8 und Z2 (Header, UI Requirements, AC-58), Engpass und Grundsätze P1, P6 und P7 (Header, UI Requirements), 17 Z3 in Regel 7, P8 und N18 in Regel 10 und Z1 in den Edge Cases.
 
 - **P1, „Wird gesichert“.** Liniennetz und Takt (Game Feel, AC-75), Schiffe und Reisen (Game Feel) und Engpass und Grundsätze (Game Feel) zeigen den Text ab 150 ms. 17 Regel 11 zeigt ihn ab `sichern_verzug_ms` 100. Wie K2 in `brennpunkt.md`.
 - **P2, Ablehnung.** Liniennetz und Takt (Visual/Audio, AC-76) versetzt das Bedienelement um ±3 dp. 17 (Game Feel, Visual/Audio): kein Tipp-Echo, der Grund steht als Text. Wie K3.
@@ -396,10 +425,10 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - **P6, Knöpfe im Hafen-Panel.** Engpass und Grundsätze (UI Requirements) nennt Knöpfe, den Kaikauf „als dritten“. 17: Verweise als Einträge im Listenbereich, keine Felder.
 - **P7, Engpassliste.** Engpass und Grundsätze (UI Requirements): ein Tipp öffnet das Hafen-Panel. 17: Die Brennpunktliste öffnet das Brennpunkt-Sheet (Spec `brennpunkt`).
 
-- **P8, Schiffszahl (2026-12-07).** Schiffe und Reisen (UI Requirements, AC-58): Plus und Minus zählen weiter. 17 Regel 10: ein zweiter Tipp hebt die Wahl auf. Entschieden: Zähler mit Zielzahl; die Wahl ist „Ziel ≠ aktuell“, Ziel zurück auf aktuell hebt sie auf. Nachzug in 17 Regel 10.
-- **A, „Linie auflösen“ (2026-12-07).** In den GDDs ohne Ort. Entschieden: letzter Eintrag im Listenbereich des Linien-Panels. Nachzug in Liniennetz und Takt (UI Requirements).
-- **Z1, nach dem Auflösen (2026-12-07).** In den GDDs offen. Entschieden: der Stapel schließt. Nachzug in 17 (Edge Cases).
-- **Z2, Grenze des Zählers (2026-12-07).** Entschieden: + sperrt bei Ziel = aktuell + freie Schiffe mit dem Grund `zu_wenig_schiffe`, − bei 0. Nachzug in Schiffe und Reisen (UI Requirements); Lesesicht siehe PN-OQ-3.
-- **Z3, Bestätigungsstreifen (2026-12-07).** Entschieden: der Streifen ersetzt Liste und Felder und verwirft eine Wahl. Nachzug in 17 Regel 7.
+- **P8, Schiffszahl (2026-12-07).** Schiffe und Reisen (UI Requirements, AC-58): Plus und Minus zählen weiter. 17 Regel 10: ein zweiter Tipp hebt die Wahl auf. Entschieden: Zähler mit Zielzahl; die Wahl ist „Ziel ≠ aktuell“, Ziel zurück auf aktuell hebt sie auf. Nachzug (erledigt) in 17 Regel 10.
+- **A, „Linie auflösen“ (2026-12-07).** In den GDDs ohne Ort. Entschieden: letzter Eintrag im Listenbereich des Linien-Panels. Nachzug (erledigt) in Liniennetz und Takt (UI Requirements).
+- **Z1, nach dem Auflösen (2026-12-07).** In den GDDs offen. Entschieden: der Stapel schließt. Nachzug (erledigt) in 17 (Edge Cases).
+- **Z2, Grenze des Zählers (2026-12-07).** Entschieden: + sperrt bei Ziel = aktuell + freie Schiffe mit dem Grund `zu_wenig_schiffe`, − bei 0. Nachzug (erledigt) in Schiffe und Reisen (UI Requirements); Lesesicht siehe PN-OQ-3.
+- **Z3, Bestätigungsstreifen (2026-12-07).** Entschieden: der Streifen ersetzt Liste und Felder und verwirft eine Wahl. Nachzug (erledigt) in 17 Regel 7.
 
 **Noch offen:** P9, siehe PN-OQ-2.

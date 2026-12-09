@@ -2,7 +2,7 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-09 (UX-Review: UR7–UR9, Angleichung an 17 und 9); 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch, Kern der Kernschleife: nach dem Zeitraffer abwägen und eingreifen (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -82,7 +82,8 @@ Entscheidungen des Nutzers (2026-12-07):
 
 - **L1 · Felder immer zweizeilig.** Name und Prognose-Zeile passen auf 358 dp meist nicht nebeneinander („Nord: 1 Schiff weniger“ mit „Plus · groß · lohnt ab morgen“ braucht 354 dp von 327). Jedes Maßnahmen-Feld hat deshalb zwei Zeilen: oben der Name, darunter die Prognose-Zeile. Für diese Spec gilt `zeile_h` = 60 (Feld 56 dp plus 4 dp Abstand; auf schmalen Bildern 80, siehe Layout Zones; 17 Regel 16 erlaubt den Umbruch, `zeile_h` liegt im Bereich 48 bis 60). „vorläufig“ steht als „ · vorläufig“ am Ende der Prognose-Zeile, nicht als eigene Zeile.
 - **K4 A · Wahl als Umriss.** Ein gewähltes Feld hat einen Umriss von 3 dp in Knochenweiß statt 1,5 dp in Knochen-Zwei. Keine Füllung, kein Farbwechsel; Muster und Messing bleiben sichtbar.
-- **K5 A · „Ohne eigenen Nachweis“ im Kopf.** Der Hinweis steht als unterste Lesezeile des Kopfs, am selben Ort wie die N18-Warnung (17 Regel 10). Stehen beide, stehen sie untereinander; die Reihenfolge ist offen (Open Questions).
+- **K5 A · „Ohne eigenen Nachweis“ im Kopf.** Der Hinweis steht als unterste Lesezeile des Kopfs, am selben Ort wie die N18-Warnung (17 Regel 10). Stehen beide, stehen sie untereinander: die N18-Warnung oben, „Ohne eigenen Nachweis“ darunter direkt über `daumen_oben` (UR8, Entscheidung des Nutzers 2026-12-09).
+- **UR9 · Satz zur Folge im Kopf (Entscheidung des Nutzers 2026-12-09).** Ist eine Grundsatz-Maßnahme gewählt, steht ihr Satz zur Folge (9, Tabelle der Wortlaute) als Lesezeile im Kopf über der N18-Warnung, wie im Grundsätze-Blatt (`kontor.md`, F). Das Feld bleibt zweizeilig. Von oben nach unten enden die Lesezeilen des Kopfs damit so: Satz zur Folge, N18-Warnung, „Ohne eigenen Nachweis“, dann `daumen_oben`. Was davon nicht gilt, entfällt ohne Lücke.
 - **K6 C · Gesperrtes Feld gemischt.** Der Name steht mit 40 % Deckkraft, der Grund („Kein freies Schiff“) voll in Knochen-Zwei (5,25:1 auf Petrol-Hoch). Kein Strichmuster, das Feld ist nicht bedienbar. Der Verweis „Schiff kaufen“ steht in der Knopfzeile; mit einem zweiten Verweis heißt der Knopf „Investieren ›“ (17 Formel `bedien_h`).
 
 ### ASCII Wireframe
@@ -96,20 +97,20 @@ y=0    ┌───────────────────────�
        │    ◆   ◎ Rotterdam   (Fokus)         │  Karte, Fokus auf dem Brennpunkt
        │  ◎ New York                          │
 y=426  │╭────────────── ═══ ─────────────────╮│  sheet_oben; Griff 12 dp
-       ││ ‹ Zurück  Rotterdam · Engpass · Kai ││  Titelzeile 44
+       ││ ‹ Zurück ◆ Rotterdam · Engpass · Kai││  Titelzeile 44, Raute nur bei Engpass
        ││ Stau seit 9 h · 4 Schiffe warten …  ││  Beleg (Lesezeile 24)
 y=506  ││- - - - - - - - - - - - - - - - - - -││  daumen_oben
        ││   Hafen ansehen                   › ││  Listenbereich, 60
        ││ ╭─────────────────────────────────╮ ││
-       ││ │ Nord: 1 Schiff mehr        (40 %)│ ││  Feld gesperrt, 56 + 4
+       ││ │ Linie Nord: 1 Schiff mehr  (40 %)│ ││  Feld gesperrt, 56 + 4
        ││ │ Kein freies Schiff              │ ││
        ││ ╰─────────────────────────────────╯ ││
        ││ ╭─────────────────────────────────╮ ││
-       ││ │ Bei Stau: kurz laden            │ ││  Feld, 56 + 4
+       ││ │ Kurz laden                      │ ││  Feld, 56 + 4
        ││ │ ┄┄┄ Plus · mittel · lohnt ab …  │ ││  Prognose-Zeile mit Muster
        ││ ╰─────────────────────────────────╯ ││
        ││ ╭─────────────────────────────────╮ ││
-       ││ │ Süd: Takt 12 h statt 6 h        │ ││
+       ││ │ Linie Süd: Takt 12 h statt 6 h  │ ││
        ││ │ ┄·┄ Minus · klein               │ ││
        ││ ╰─────────────────────────────────╯ ││
        ││ ╭──────────────╮ ╭────────────────╮ ││
@@ -123,7 +124,7 @@ Brennpunktliste (Ebene 1), Referenz:
 ```text
 y=534  ╭────────────── ═══ ─────────────────╮  sheet_oben
        │ Brennpunkte                         │  Titelzeile 44
-y=556  │- - - - - - - - - - - - - - - - - - -│  daumen_oben 555,7
+y=556  │- - - - - - - - - - - - - - - - - - -│  daumen_oben 555,7 (liegt in der Titelzeile; schematisch, Liste ab 590)
        │ ◆ Rotterdam · Engpass · Kai       › │  Eintrag 60: Ort · Art,
        │   4 Schiffe warten                  │  darunter der Beleg
        │   Hamburg · Frachtberg            › │  bearbeitet: Zeile 2 Kerbe
@@ -148,15 +149,15 @@ Alle Werte nach den Formeln von 17 (`daumen_oben`, `bedien_h`, `sheet_oben`). Li
 | … `sheet_oben` (Kopf 68) | 810 − (12 + 68 + 304) = **426** | 667 − 444 = **223** | gekappt auf `daumen_oben` − 12 − 68 = **124** |
 | … mit Hinweis „Ohne eigenen Nachweis“ (Kopf 116) | **378** | **223**; Lesezeilen scrollen | **124**; Lesezeilen scrollen |
 | Sheet einer Linie (kein Listeneintrag): `bedien_h` | 244 < Drittel 254,3 → `daumen_oben` **555,7**, `sheet_oben` **486** | 304 → **363**, **283** | 304 → **264**, **184** |
-| Brennpunktliste, 3 Einträge + Folgezeile | `daumen_oben` **555,7**, `sheet_oben` **534** | **451,3**, **395** | **385,3**, **328** |
+| Brennpunktliste, 3 Einträge + Folgezeile | `daumen_oben` **555,7**, `sheet_oben` **534** | **451,3**, **395,3** | **385,3**; 568 − (12 + 44 + 182,7) = 329,3, gekappt durch `sheet_min` 240 auf **328**; die Titelzeile endet bei 384, die Liste beginnt bei `daumen_oben` 385,3 (17 Regel 1) |
 
-Gilt `sheet_oben` an der unteren Grenze, scrollen nur die Lesezeilen des Kopfs zwischen Titelzeile und `daumen_oben` (17 Formel `sheet_oben`). Titelzeile, Felder und Knopfzeile scrollen nie. Die Karte erhält `sheet_oben` für den Fokus (Karte, `auto_versatz`).
+Gilt `sheet_oben` an der unteren Grenze, scrollen nur die Lesezeilen des Kopfs zwischen Titelzeile und `daumen_oben` (17 Formel `sheet_oben`). Titelzeile, Felder und Knopfzeile scrollen nie. Satz zur Folge und N18-Warnung erscheinen erst mit einer Wahl; der Kopf wächst dann nach oben, `daumen_oben` bleibt. Die Karte erhält `sheet_oben` für den Fokus (Karte, `auto_versatz`); 17 meldet die Oberkante bei jedem Öffnen, Wechseln, Ändern der Höhe und Schließen (17 Regel 20).
 
 **Folgen für 17 (Nachzug).**
 
-- `daumen_h` erreicht auf iPhone SE und 320 × 568 364 dp und liegt damit über dem Bereich 150 bis 320 dp aus 17 (Formel `daumen_oben`, Output Range).
+- `daumen_h` erreicht auf iPhone SE und 320 × 568 364 dp. 17 hat den Bereich nachgezogen: 150 bis 364 dp (Formel `daumen_oben`, Output Range). Erledigt.
 - Auf 320 × 568 bleiben über dem Sheet eines Hafens nur 80 dp Karte (`kf_oben` 44 bis 124), weniger als `karte_rest` 200. Die Formel `sheet_oben` erlaubt das über `min(…)`; ob der Fokus dann sichtbar bleibt, klärt die Karte (Open Questions).
-- Die Beispiele in 17 (Rotterdam 448 und 554 dp) rechnen mit `zeile_h` 48. Ob die Feldhöhe nach Bildbreite für alle Oberflächen mit Feldern gilt, klären die Specs `panels` und `kontor` (Open Questions).
+- Die Beispiele in 17 rechnen inzwischen mit `zeile_h` 60 und 80: Rotterdam mit „Hafen ansehen“ `daumen_oben` 506, 303 und 204 dp wie hier; `sheet_oben` 400 dp auf der Referenz, weil 17 dort mit Kopf 94 rechnet (diese Spec: Kopf 68, 426 dp). Die Feldhöhe nach Bildbreite gilt für alle Oberflächen mit Feldern (17 Regel 16, OQ-11). Erledigt (BP-OQ-2).
 
 **Knopftext (K9, Entscheidung des Nutzers 2026-12-07).** „Maßnahme bestätigen“ braucht 158 dp; die halbe Breite ist 175 (Referenz), 167,5 (SE) und 140 dp (320), abzüglich Innenrand. Passt ein Knopftext nicht in eine Zeile, bricht er im 48-dp-Knopf zweizeilig um (Zeilenhöhe 1,15). Die Schrift schrumpft nie, die Knopfzeile bleibt gleich. Nachzug in 17 Edge Cases.
 
@@ -164,23 +165,24 @@ Gilt `sheet_oben` an der unteren Grenze, scrollen nur die Lesezeilen des Kopfs z
 
 | Element | Ort | Form | Inhalt | Bedienbar | Muster |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| Sheet | unten, ab `sheet_oben` | Petrol-Hoch `#184C58`, Radius 12 oben, Griff 36 × 5 dp Knochen-Zwei in 12 dp Griffzone | – | Griff und Kopf ziehen (`zieh_zu`) | Sheet (17) |
-| Titelzeile | Kopf | 44 dp; „‹ Zurück“ links nur in Ebene 2 (Treffer 44 × 44), Titel Rolle Titel; ein langer Titel bricht in eine zweite Zeile um (2 · 22 dp passen in 44 dp), erst danach wird mit „…“ gekürzt | „Ort · Art · Fach“ aus 9; Liste: „Brennpunkte“ | „‹ Zurück“ ja | Titelzeile |
-| Beleg | Kopf, Lesezeile | 24 dp, Rolle Nebentext | Beleg-Zeile aus 9 („Stau seit 9 h · 4 Schiffe warten am Kai“) | nein | Lesezeile |
-| N18-Warnung | Kopf, unterste Lesezeile, nur bei Wahl und `verdraengt_bei_naechstem_eingriff` | Nachweis-Zeichen (Knochenweiß) + Text Rolle Nebentext Knochenweiß, bis 2 Zeilen | Hinweistext des Nachweises | nein | Lesezeile mit Zeichen |
-| Hinweis „Ohne eigenen Nachweis“ | Kopf, unterste Lesezeile, sobald die Grenze erreicht ist | Umriss-Icon „Hinweis“ 16 dp + Text Rolle Nebentext Knochenweiß, bis 2 Zeilen (48 dp) | `bm_ohne_nachweis` | nein | Lesezeile mit Icon |
-| „Hafen ansehen“ | Listenbereich | Eintrag `zeile_h`, Rolle Feld, Pfeil „›“, Trennlinie 1 dp Knochen-Zwei 25 % | – | ja | Listeneintrag |
-| Maßnahmen-Feld | Felder, höchstens 3 | (`zeile_h` − 4) × (B − 32) dp, also 56 oder 76 dp hoch, Radius 22, Umriss 1,5 dp Knochen-Zwei; zweizeilig: Name Rolle Feld, darunter Prognose-Zeile | Name aus 9, Prognose-Zeile aus 10 | ja (wählen) | **Feld** |
-| Feld gewählt | Felder | Umriss 3 dp Knochenweiß, sonst gleich | – | ja (Wahl aufheben) | Feld |
-| Feld gesperrt | Felder | Name 40 % Deckkraft, darunter Grund Rolle Nebentext Knochen-Zwei voll, kein Strichmuster | Grund des besitzenden Systems („Kein freies Schiff“, `bm_kein_schiff`) | nein | Feld |
-| Feld „Maßnahme gesetzt“ | Felder | Kerbe + „Maßnahme gesetzt“ in Zeile 2, Knochen-Zwei | – | ja (neue Wahl) | Feld |
-| Prognose-Zeile | Zeile 2 des Felds | Muster 24 × 4 dp (Plus 6/4 Messing, Minus 6/2/2/2 Messing; bei „kaum Wirkung“ kein Muster, der Platz bleibt leer, Prognose Visual/Audio), 6 dp Abstand, Wörter Rolle Nebentext Knochenweiß; „ · vorläufig“ in Knochen-Zwei am Ende; vor dem ersten Messpunkt ab 150 ms „wird gerechnet“ in Knochen-Zwei ohne Muster | Wörter der Prognose (10); nie Zahl, Betrag oder Prozent | nein | **Prognose-Zeile** |
-| Verweis-Knopf | Knopfzeile links, halbe Breite | Umriss-Knopf 48 dp, Radius 24, 1,5 dp Knochen-Zwei | ein Verweis: sein Text („Kai bauen ›“, „Schiff kaufen ›“); mehrere: „Investieren ›“ | ja | Knopf sekundär |
-| Primärknopf | Knopfzeile rechts, halbe Breite (ohne Verweis volle Breite) | Knochenweiß-Fläche 48 dp, Petrol-Text halbfett; gesperrt 40 % | „Maßnahme bestätigen“; nicht Live „Netz holt auf“; senden „Wird gesichert“ | ja, ohne Wahl gesperrt | Knopf primär |
-| Listeneintrag Brennpunkt | Liste | `zeile_h`; links 14 dp Raute (Engpass-Marke) nur bei der Art Engpass, sonst leer (Zinnober nur Engpass, Art Bible); Zeile 1 „Ort · Art“ Rolle Feld, Zeile 2 Beleg Rolle Nebentext, Pfeil „›“ | aus 9 | ja | Listeneintrag |
-| Eintrag bearbeitet | Liste | Zeile 1 unverändert, Raute bleibt, solange die Bedingung gilt; Zeile 2 Kerbe + „Maßnahme gesetzt“ in Knochen-Zwei statt Beleg, ohne Gewichtswechsel (9, Visual/Audio) | – | ja | Listeneintrag |
-| Folgezeile | Liste, unter dem letzten Eintrag | 24 dp, Rolle Nebentext Knochen-Zwei, eingerückt wie der Text | „und N weitere“ (`bm_weitere`) | nein | Lesezeile |
-| Leere Liste | Kopf | Lesezeile | „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`) | nein | Lesezeile |
+| Sheet | unten, ab `sheet_oben` | Petrol-Hoch `#184C58`, Radius 12 oben, Griff 36 × 5 dp Knochen-Zwei in 12 dp Griffzone | – | Griff und Kopf ziehen (`zieh_zu`) | Sheet (17), R1 |
+| Titelzeile | Kopf | 44 dp; „‹ Zurück“ links nur in Ebene 2 (Treffer 44 × 44), Titel Rolle Titel; bei der Art Engpass steht vor dem Titel die gekerbte Zinnober-Raute 14 dp wie im Listeneintrag (17 Visual/Audio: „in Liste und Sheet-Kopf“); ein langer Titel bricht in eine zweite Zeile um (2 · 22 dp passen in 44 dp), erst danach wird mit „…“ gekürzt | „Ort · Art · Fach“ aus 9; Liste: „Brennpunkte“ | „‹ Zurück“ ja | Titelzeile, R2 |
+| Beleg | Kopf, Lesezeile | 24 dp, Rolle Nebentext | Beleg-Zeile aus 9 („Stau seit 9 h · 4 Schiffe warten am Kai“) | nein | Lesezeile, L1 |
+| Satz zur Folge | Kopf, Lesezeile über der N18-Warnung, nur bei gewählter Grundsatz-Maßnahme (UR9) | Text Rolle Nebentext, bricht um | Satz zur Folge der gewählten Wahl aus 9 (Engpass und Grundsätze) | nein | Lesezeile, L1 |
+| N18-Warnung | Kopf, Lesezeile unter dem Satz zur Folge und über „Ohne eigenen Nachweis“ (UR8), nur bei Wahl und `verdraengt_bei_naechstem_eingriff` | Nachweis-Zeichen (Knochenweiß) + Text Rolle Nebentext Knochenweiß, bis 2 Zeilen | Hinweistext des Nachweises | nein | Lesezeile mit Zeichen, L1 |
+| Hinweis „Ohne eigenen Nachweis“ | Kopf, unterste Lesezeile direkt über `daumen_oben` (UR8), sobald die Grenze erreicht ist | Umriss-Icon „Hinweis“ 16 dp ohne Signalfarbe + Text Rolle Nebentext in Knochen-Zwei, bis 2 Zeilen (48 dp) (9 Visual/Audio) | `bm_ohne_nachweis` | nein | Lesezeile mit Icon, L1 |
+| „Hafen ansehen“ | Listenbereich | Eintrag 60 dp (`liste_min`), Rolle Feld, Pfeil „›“, Trennlinie 1 dp Knochen-Zwei 25 % | – | ja | Listeneintrag, E1 |
+| Maßnahmen-Feld | Felder, höchstens 3 | (`zeile_h` − 4) × (B − 32) dp, also 56 oder 76 dp hoch, Radius 22, Umriss 1,5 dp Knochen-Zwei; zweizeilig: Name Rolle Feld, darunter Prognose-Zeile | Name aus 9, Prognose-Zeile aus 10 | ja (wählen) | **Feld**, E3 |
+| Feld gewählt | Felder | Umriss 3 dp Knochenweiß, sonst gleich | – | ja (Wahl aufheben) | Feld, E3 |
+| Feld gesperrt | Felder | Name 40 % Deckkraft, darunter Grund Rolle Nebentext Knochen-Zwei voll, kein Strichmuster | Grund des besitzenden Systems („Kein freies Schiff“, `bm_kein_schiff`) | nein | Feld, L3 |
+| Feld „Maßnahme gesetzt“ | Felder | Kerbe + „Maßnahme gesetzt“ in Zeile 2, Knochen-Zwei | – | ja (neue Wahl) | Feld, B4 |
+| Prognose-Zeile | Zeile 2 des Felds | Muster 24 × 4 dp (Plus 6/4 Messing, Minus 6/2/2/2 Messing; bei „kaum Wirkung“ kein Muster, der Platz bleibt leer, Prognose Visual/Audio), 6 dp Abstand, Wörter Rolle Nebentext Knochenweiß; „ · vorläufig“ in Knochen-Zwei am Ende; vor dem ersten Messpunkt ab 150 ms „wird gerechnet“ in Knochen-Zwei neben einer punktierten Knochen-Zwei-Linie (17 Visual/Audio) | Wörter der Prognose (10); nie Zahl, Betrag oder Prozent | nein | **Prognose-Zeile**, L2 |
+| Verweis-Knopf | Knopfzeile links, halbe Breite | Umriss-Knopf 48 dp, Radius 24, 1,5 dp Knochen-Zwei | ein Verweis: sein Text („Kai bauen ›“, „Schiff kaufen ›“); mehrere: „Investieren ›“ | ja | Knopf sekundär, E2, E6 |
+| Primärknopf | Knopfzeile rechts, halbe Breite (ohne Verweis volle Breite) | Knochenweiß-Fläche 48 dp, Petrol-Text halbfett; gesperrt 40 % | „Maßnahme bestätigen“; nicht Live „Netz holt auf“; senden „Wird gesichert“ | ja, ohne Wahl gesperrt | Knopf primär, E6, B3, L3 |
+| Listeneintrag Brennpunkt | Liste | 60 dp (wie `liste_min`); links 14 dp Raute (Engpass-Marke) nur bei der Art Engpass, sonst leer (Zinnober nur Engpass, Art Bible); Zeile 1 „Ort · Art“ Rolle Feld, Zeile 2 Beleg Rolle Nebentext, Pfeil „›“ | aus 9 | ja | Listeneintrag, E1 |
+| Eintrag bearbeitet | Liste | Zeile 1 unverändert, Raute bleibt, solange die Bedingung gilt; Zeile 2 Kerbe + „Maßnahme gesetzt“ in Knochen-Zwei statt Beleg, ohne Gewichtswechsel (9, Visual/Audio) | – | ja | Listeneintrag, E1, B4 |
+| Folgezeile | Liste, unter dem letzten Eintrag | 24 dp, Rolle Nebentext Knochen-Zwei, eingerückt wie der Text | „und N weitere“ (`bm_weitere`) | nein | Lesezeile, L1 |
+| Lesezeile natürlicher Stopp | Kopf der Liste, unter der Titelzeile, über den Einträgen | Lesezeile; ohne Einträge allein (Leer), sonst über den bearbeiteten Einträgen (Alles bearbeitet) | „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`) | nein | Lesezeile, L6 |
 
 ### Information Hierarchy
 
@@ -189,7 +191,7 @@ Sheet:
 1. **Wo und was klemmt?** Titel „Ort · Art“ und der Fokus auf der Karte.
 2. **Was bringt welche Maßnahme?** Die Prognose-Zeilen der Felder, als Wort und Muster.
 3. **Wahl und Bestätigen.** Umriss der Wahl, dann der Primärknopf als einzige helle Fläche.
-4. **Beleg und Hinweise.** Beleg-Zeile, N18-Warnung, „Ohne eigenen Nachweis“.
+4. **Beleg und Hinweise.** Beleg-Zeile, Satz zur Folge, N18-Warnung, „Ohne eigenen Nachweis“.
 5. **Alternativen.** Verweis-Knopf, „Hafen ansehen“.
 
 Liste:
@@ -210,11 +212,12 @@ Mockup: `design/ux/mockups/brennpunkt-block3.png` (Bilder 1 bis 11, K9, K10). En
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| 1 · Geöffnet, Lauf rechnet | Sheet öffnet, die Prognose hat noch keinen Messpunkt | Zeile 2 jedes Felds bleibt leer; ab 150 ms steht „wird gerechnet“ in Knochen-Zwei, ohne Muster, ohne Spinner (10 Regel 9). Primärknopf gesperrt, weil keine Wahl besteht |
+| 1 · Geöffnet, Lauf rechnet | Sheet öffnet, die Prognose hat noch keinen Messpunkt | Zeile 2 jedes Felds bleibt leer; ab 150 ms steht „wird gerechnet“ in Knochen-Zwei neben einer punktierten Knochen-Zwei-Linie, ohne Spinner (10 Regel 9; 17 Visual/Audio). Primärknopf gesperrt, weil keine Wahl besteht |
 | 2 · Prognose reift | erster Messpunkt erreicht (10, Reift) | Zeile 2 zeigt Muster und Wörter, dahinter „ · vorläufig“ in Knochen-Zwei. Am Horizont entfällt „vorläufig“ ohne Übergang. Stufenwechsel springen ohne Tween (10, Game Feel) |
 | Gewählt | Tipp auf ein Feld | Umriss 3 dp Knochenweiß; Primärknopf frei. Ein zweiter Tipp auf dasselbe Feld hebt die Wahl auf, ein Tipp auf ein anderes Feld wechselt sie (höchstens eine Wahl, 17 Regel 10) |
-| Gewählt, N18-Warnung | Wahl besteht und `verdraengt_bei_naechstem_eingriff` ist wahr | Warnung als unterste Lesezeile des Kopfs (17 Regel 10); sperrt nichts |
-| Grenze erreicht | `eingriffe_nachweis_max` Maßnahmen im Fenster | „Ohne eigenen Nachweis: …“ als unterste Lesezeile des Kopfs (K5); sperrt nichts |
+| Gewählt, Grundsatz | Wahl einer Grundsatz-Maßnahme („Kurz laden“) | Satz zur Folge der Wahl als Lesezeile im Kopf über der N18-Warnung (UR9, wie `kontor.md` F); das Feld bleibt zweizeilig. Aufheben oder Wechsel zu einer anderen Art nimmt den Satz weg |
+| Gewählt, N18-Warnung | Wahl besteht und `verdraengt_bei_naechstem_eingriff` ist wahr | Warnung als Lesezeile im Kopf (17 Regel 10), unter dem Satz zur Folge und über „Ohne eigenen Nachweis“ (UR8); sonst unterste Lesezeile; sperrt nichts |
+| Grenze erreicht | `eingriffe_nachweis_max` Maßnahmen im Fenster | „Ohne eigenen Nachweis: …“ als unterste Lesezeile des Kopfs, direkt über `daumen_oben` (K5, UR8); Text in Knochen-Zwei, Icon ohne Signalfarbe; sperrt nichts |
 | 3 · Senden | Tipp auf „Maßnahme bestätigen“ | Primärknopf im Druckzustand (Fläche Knochen-Zwei), alle Eingaben gesperrt. Nach `sichern_verzug_ms` (100 ms): Umriss-Knopf mit „Wird gesichert“ (`bm_sichern`) (17 Regel 11, K2) |
 | 4 · Angenommen | Kern bestätigt im Journal | Sheet bleibt offen (K1). Das Feld trägt Kerbe und „Maßnahme gesetzt“ (`bm_gesetzt`) in Zeile 2, die Wahl ist aufgehoben, der Primärknopf gesperrt. Die übrigen Felder rechnen neu und zeigen so lange „wird gerechnet“ (nach Abschlüssen etwa 1,6 s je Abschluss, 10 Game Feel) |
 | 5 · Abgelehnt | Kern lehnt mit Grund ab | Grund des besitzenden Systems als Satz in Zeile 2 des gewählten Felds, Knochenweiß, an Stelle der Prognose; die Wahl bleibt. Ohne Bewegung, kein Rot (K3; 17 Visual/Audio). Beim nächsten Snapshot prüft 17 das Feld neu |
@@ -236,10 +239,11 @@ Mockup: `design/ux/mockups/brennpunkt-block3.png` (Bilder 1 bis 11, K9, K10). En
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
 | Standard | 1 bis `brennpunkt_max` gemeldete Brennpunkte | Einträge in der Reihenfolge von 9 (Regel 7). Zeile 2 trägt den Beleg |
-| 11 · Bearbeitet | Maßnahme für diesen Brennpunkt im Besuch angenommen | Zeile 2: Kerbe und „Maßnahme gesetzt“ in Knochen-Zwei. Der Eintrag bleibt an seinem Platz |
+| 11 · Bearbeitet | im Besuch angenommen: eine Maßnahme auf eine Ziel-Linie oder ein Fach des Katalogs (auch eine andere als die angebotene), `kai_kaufen` an diesem Hafen oder `linie_kaufen` mit diesem Hafen in der Hafenfolge (9 Regel 11; gelesen aus dem Log des Besuchs) | Zeile 2: Kerbe und „Maßnahme gesetzt“ in Knochen-Zwei. Der Eintrag bleibt an seinem Platz und sichtbar, solange seine Bedingung gilt |
 | 11 · Ohne Maßnahme | kein Kandidat annehmbar | Zeile 2: „Hier hilft gerade keine Maßnahme.“ |
 | Weitere | mehr gemeldete Brennpunkte als `brennpunkt_max` | Folgezeile „und N weitere“ (`bm_weitere`) |
-| Leer | keine gemeldeten Brennpunkte | Lesezeile „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`); der natürliche Stopp |
+| Leer | keine gemeldeten Brennpunkte | Lesezeile „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`) im Kopf, keine Einträge; der natürliche Stopp (9 Regel 11) |
+| Alles bearbeitet | jeder gemeldete Brennpunkt ist bearbeitet oder ohne gültige Maßnahme; ein Brennpunkt mit nur gesperrten Einträgen zählt dazu (9 Regel 11) | Lesezeile „Alles bearbeitet. Das Netz läuft.“ (`bm_alles_bearbeitet`) im Kopf unter der Titelzeile, über der Liste. Die Einträge bleiben darunter mit „Maßnahme gesetzt“ beziehungsweise „Hier hilft gerade keine Maßnahme.“ sichtbar, solange ihre Bedingung gilt. Der natürliche Stopp |
 | Neuer Brennpunkt | 9 meldet ihn | die Liste übernimmt ihn erst beim Öffnen, beim Schließen eines Sheets oder nach einer angenommenen Maßnahme; nichts springt unter dem Daumen (K8) |
 | Aus der Folge | Ende des Zeitraffers, N > 0 | öffnet von selbst als Ebene 1 nach dem Bogen (17 Regel 18) |
 
@@ -251,7 +255,7 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| Listeneintrag | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % hinter dem Eintrag (Vorschlag; 17 Game Feel nennt den Druckzustand nur für Knöpfe und Felder) | Brennpunkt-Sheet als Ebene 2, Fokus auf der Karte (200 ms) |
+| Listeneintrag | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % hinter dem Eintrag (UR7, Entscheidung des Nutzers 2026-12-09) | Brennpunkt-Sheet als Ebene 2, Fokus auf der Karte (200 ms) |
 | Maßnahmen-Feld | Tipp | Druckzustand (Füllung Knochen-Zwei, 17 Game Feel), solange der Finger liegt; beim Loslassen Umriss 3 dp | wählt das Feld; zweiter Tipp hebt auf; ein anderes Feld wechselt die Wahl. Die Karte zeigt den Vorschau-Strich ab dem ersten Messpunkt (10) |
 | Feld gesperrt | Tipp | keine | nichts |
 | Primärknopf | Tipp | Druckzustand, bleibt bis zur Antwort | sendet die Wahl über `KommandoPort.kommando_senden` |
@@ -290,12 +294,19 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 
 | Aktion des Spielers | Signal | Daten |
 | ---- | ---- | ---- |
-| Tipp auf Listeneintrag, „Hafen ansehen“, Verweis | „Sheet geöffnet“ (17, Audio) | welche Oberfläche |
-| Wahl, Aufheben, Wechsel | Kandidaten an die Prognose; Vorschau an die Karte | Kandidat |
+| Brennpunkt-Sheet öffnet (Listeneintrag, Kartentreffer, Einstieg) | „Sheet geöffnet“; Kandidaten an die Prognose, der Lauf startet (17 Regeln 14, 15); Fokus und `sheet_oben` an die Karte (17 Regel 20) | welche Oberfläche; nicht gesperrte Kandidaten in Anzeigereihenfolge, höchstens 3 |
+| Liste öffnet (Pille, Folge) | „Sheet geöffnet“; `sheet_oben` an die Karte | welche Oberfläche |
+| Wahl, Aufheben, Wechsel | Vorschau an die Karte; **kein** neuer Lauf | Kandidat |
+| „Hafen ansehen“, Verweis | „Sheet geöffnet“ für die neue Ebene 2; der Lauf ist verworfen (andere Oberfläche oben, 17 Regel 15); `sheet_oben` an die Karte | welche Oberfläche |
+| „‹ Zurück“ aus Ebene 2 ins Brennpunkt-Sheet | Kandidaten an die Prognose, der Lauf startet neu (17 Regel 15); `sheet_oben` an die Karte | Kandidaten |
+| neuer Snapshot, Kandidatenliste ändert sich | „Katalog neu lesen“, der Lauf startet neu (17 Regel 15); bleibt die Liste gleich, läuft er weiter | Kandidaten |
 | „Maßnahme bestätigen“ | Kommando an den Kern | fertiges Kommando aus dem Katalog |
-| Schließen, Kartentreffer | Ende des Fokus an die Karte; der Lauf ist verworfen | – |
+| Antwort angenommen | „Kommando angenommen“ | Eingriffs-ID |
+| Antwort abgelehnt | „Kommando abgelehnt“ | Grund |
+| Höhe des Sheets ändert sich (Kopf wächst, Wechsel) | `sheet_oben` an die Karte (17 Regel 20) | `sheet_oben` |
+| Schließen, Kartentreffer | „Sheet geschlossen“; Ende des Fokus und `sheet_oben` an die Karte; der Lauf ist verworfen | – |
 
-Keine Analytik im MVP. Die Test-Messung zählt Eingriffe über das Log des Kerns, nicht über Tipps. Kein Ton (9 Audio).
+„Sheet geöffnet“, „Sheet geschlossen“, „Kommando angenommen“ und „Kommando abgelehnt“ meldet 17, damit Audio (26) sie später ohne Änderung belegen kann; im MVP ohne Ton und ohne Haptik (17 Audio; 9 Audio). Keine Analytik im MVP. Die Test-Messung zählt Eingriffe über das Log des Kerns, nicht über Tipps.
 
 ---
 
@@ -305,7 +316,7 @@ Keine Analytik im MVP. Die Test-Messung zählt Eingriffe über das Log des Kerns
 | ---- | ---- | ---- |
 | Liste öffnet | 200 ms von unten, ease-out | sofort |
 | Sheet öffnet, Fokus | erstes Bild höchstens 100 ms nach dem Tipp; Fokus 200 ms (9 Game Feel) | sofort |
-| Stapel rückt nach (Verweis, Hafen) | wie Öffnen, 200 ms; das neue Sheet ersetzt das alte (Kurve und Ablauf nicht in 17 festgelegt, Vorschlag) | sofort |
+| Stapel rückt nach (Verweis, Hafen): Ebene 2 ersetzt Ebene 1, und zurück | 150 ms Überblendung (17 Visual/Audio, Bewegung; UR7) | sofort |
 | Schließen, Ziehen über `zieh_zu` | 150 ms nach unten | sofort |
 | Ziehen unter `zieh_zu`, Loslassen | 150 ms ease-out zurück, ohne Überschießen | sofort |
 | Wahl, Aufheben | ohne Übergang | – |
@@ -341,8 +352,8 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
 | Trefferflächen | mindestens 44 × 44 dp (Checkliste) | Mockup |
-| Textkontrast ≥ 4,5:1 auf Petrol-Hoch `#184C58` | Knochenweiß (Titel, Feldname, Prognose-Wörter, Grund bei Ablehnung) 7,51:1; Knochen-Zwei (Beleg, „wird gerechnet“, „vorläufig“, „keine Prognose“, Grund gesperrt, Folgezeile) 5,25:1; Petrol-Grund auf Knochenweiß (Primärknopf) 10,51:1; Petrol-Grund auf Knochen-Zwei (Druckzustand) 7,35:1 | per Skript nach WCAG gerechnet, 2026-12-07 |
-| Nicht-Text ≥ 3:1 | Messing-Muster 4,29:1; Umriss gewählt 7,51:1, Umriss Feld 5,25:1; Raute Zinnober 2,54:1, ihr Knochenweiß-Rand 7,51:1 | ebenso |
+| Textkontrast ≥ 4,5:1 auf Petrol-Hoch `#184C58` | Knochenweiß (Titel, Feldname, Prognose-Wörter, Grund bei Ablehnung) 7,51:1; Knochen-Zwei (Beleg, „Ohne eigenen Nachweis“, „wird gerechnet“, „vorläufig“, „keine Prognose“, Grund gesperrt, Folgezeile) 5,25:1; Petrol-Grund auf Knochenweiß (Primärknopf) 10,51:1; Petrol-Grund auf Knochen-Zwei (Druckzustand) 7,35:1 | per Skript nach WCAG gerechnet, 2026-12-07 |
+| Nicht-Text ≥ 3:1 | Messing-Muster 4,29:1; Umriss gewählt 7,51:1, Umriss Feld 5,25:1, punktierte Linie bei „wird gerechnet“ 5,25:1; Raute Zinnober 2,54:1, ihr Knochenweiß-Rand 7,51:1 | ebenso |
 | Inaktive Elemente | Name eines gesperrten Felds und gesperrter Primärknopf mit 40 % Deckkraft 2,53:1; inaktive Bedienelemente sind von WCAG 1.4.3 ausgenommen. Der Grund steht voll lesbar daneben (K6) | – |
 | Zustand nie nur über Farbe | gewählt = Umriss 3 dp; gesperrt = 40 % und Grund als Wort; gesetzt = Kerbe und Wort; Plus gleichmäßig, Minus lang-kurz; jeder Zustand hat ein Wort (9, Zugänglichkeit) | Graustufen-Probe im Mockup |
 | Prognose ohne Farbe | Das Wort trägt die Bedeutung; das Muster ist Dekoration (10, UI Requirements) | – |
@@ -361,6 +372,16 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 - **Knopftexte.** Brechen im Knopf um (K9).
 - **Lesezeilen** (Beleg, Hinweise, „Hier klemmt nichts mehr.“) brechen um; der Kopf wächst oder scrollt (Layout Zones).
 - **Zahlen.** N in „und N weitere“ und in `bm_ohne_nachweis` ist eine Ziffer; die Schlüssel brauchen Einzahl und Mehrzahl.
+- **Richtzahlen in Zeichen** (Richtwerte bis zur Schriftfamilie, BP-OQ-4; maßgeblich bleiben die Breite in dp und der Umbruch). Gemessen an der Prognose-Zeile (Liberation Sans 13 dp, etwa 5,7 dp je Zeichen); Rolle Feld 15 dp etwa 6,5, Rolle Titel 17 dp halbfett etwa 7,8 dp je Zeichen. Schmalstes Bild 320 dp.
+
+| Text | Breite auf 320 dp | Richtzahl |
+| ---- | ---- | ---- |
+| Titel (Rolle Titel), Ebene 2 mit „‹ Zurück“ und Raute | etwa 230 dp je Zeile, 2 Zeilen | etwa 30 Zeichen je Zeile, 60 gesamt; „Rotterdam · Engpass · Kai und Umstieg“ (37) bricht um |
+| Beleg und Lesezeilen im Kopf (Rolle Nebentext) | B − 2 · `rand_ui` = 288 dp | etwa 50 Zeichen je Zeile; brechen um |
+| Grund im gesperrten oder abgelehnten Feld (Zeile 2, Rolle Nebentext) | B − 67 = 253 dp; Referenz 323 dp | etwa 40 Zeichen, damit er auf allen Bildern in einer Zeile steht |
+| `bm_gesetzt` (Zeile 2, nach Kerbe 16 dp und Abstand) | etwa 230 dp | etwa 35 Zeichen |
+| `bm_weitere`, `bm_alles_bearbeitet`, `bm_geloest`, `bm_keine_massnahme`, `bm_ohne_nachweis` (Lesezeilen) | 288 dp | etwa 50 Zeichen je Zeile; brechen um, `bm_ohne_nachweis` höchstens 2 Zeilen |
+| `bm_sichern`, `bm_nicht_live` (halbbreiter Knopf, Rolle Feld halbfett) | 140 dp minus Innenrand | etwa 15 Zeichen je Zeile, 2 Zeilen (K9) |
 
 ---
 
@@ -375,13 +396,15 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `Stuf
 - [ ] **BP-5 (Senden)** Mit `FAKE_KERN` 300 ms und „angenommen“: Druckzustand bis 100 ms, dann Umriss mit „Wird gesichert“, danach „Maßnahme gesetzt“ mit Kerbe am Feld; das Sheet bleibt offen, die Wahl ist aufgehoben. Mit 50 ms erscheint „Wird gesichert“ nie.
 - [ ] **BP-6 (Abgelehnt)** Mit Antwort „Grund“ steht der Grund in Zeile 2 des gewählten Felds in Knochenweiß, die Wahl bleibt, kein Element bewegt sich (zwei Screenshots im Abstand von 200 ms sind gleich).
 - [ ] **BP-7 (gesperrt)** Lehnt `kommando_pruefen` „1 Schiff mehr“ mit `zu_wenig_schiffe` ab, steht das Feld mit Name 40 %, „Kein freies Schiff“ in voller Deckkraft und ohne Muster; ein Tipp darauf wählt nichts. Mit „Kai bauen“ heißt der Verweis-Knopf „Investieren ›“.
-- [ ] **BP-8 (Hinweise)** Bei erreichter Grenze steht „Ohne eigenen Nachweis: …“ als unterste Lesezeile des Kopfs über `daumen_oben`; der Daumenbereich ändert sich nicht.
+- [ ] **BP-8 (Hinweise)** Bei erreichter Grenze steht „Ohne eigenen Nachweis: …“ in Knochen-Zwei mit Icon ohne Signalfarbe als unterste Lesezeile des Kopfs über `daumen_oben`; der Daumenbereich ändert sich nicht. Ist zusätzlich „Kurz laden“ gewählt und `verdraengt_bei_naechstem_eingriff` wahr, stehen von oben: Satz zur Folge, N18-Warnung, „Ohne eigenen Nachweis“ (UR8, UR9); das Feld „Kurz laden“ bleibt zweizeilig.
 - [ ] **BP-9 (Nicht Live)** Schaltet `FAKE_KERN` auf nicht Live, trägt der Primärknopf „Netz holt auf“ und ist gesperrt; Wahl bleibt; die Felder zeigen „wird gerechnet“.
 - [ ] **BP-10 (Sonderfälle)** Entfernt `FAKE_LS` den Brennpunkt, steht „Hier klemmt nichts mehr.“, alle Bedienelemente sind auf 40 % und ohne Wirkung. Ohne annehmbaren Kandidaten steht „Hier hilft gerade keine Maßnahme.“, keine Felder, Verweis bedienbar.
 - [ ] **BP-11 (Liste)** Mit 5 gemeldeten Brennpunkten zeigt die Liste 3 Einträge und „und 2 weitere“; nur Engpässe tragen die Raute. Ein bearbeiteter Eintrag zeigt Kerbe und „Maßnahme gesetzt“ in Zeile 2 und behält seinen Platz. Ein neuer Brennpunkt erscheint in der offenen Liste erst nach Schließen eines Sheets (K8).
 - [ ] **BP-12 (Knopf, Text)** Auf `EO_KLEIN` steht „Maßnahme bestätigen“ ungekürzt in zwei Zeilen im 48-dp-Knopf, Schrift 15 dp. Kein Text des Sheets ist kleiner als 12 dp.
 - [ ] **BP-13 (Farbe)** In einem Graustufen-Screenshot sind gewählt, gesperrt, gesetzt, Plus und Minus unterscheidbar.
-- [ ] **BP-14 (Belege)** Screenshots `bp-liste.png`, `bp-liste-leer.png`, `bp-sheet.png`, `bp-gewaehlt.png`, `bp-senden.png`, `bp-gesetzt.png`, `bp-gesperrt.png`, `bp-nicht-live.png`, `bp-geloest.png`, `bp-klein.png` liegen in `production/qa/evidence/`.
+- [ ] **BP-14 (Belege)** Screenshots `bp-liste.png`, `bp-liste-leer.png`, `bp-sheet.png`, `bp-gewaehlt.png`, `bp-senden.png`, `bp-gesetzt.png`, `bp-gesperrt.png`, `bp-nicht-live.png`, `bp-geloest.png`, `bp-klein.png`, `bp-liste-alles-bearbeitet.png`, `bp-klein-130.png` liegen in `production/qa/evidence/`.
+- [ ] **BP-15 (Alles bearbeitet)** Mit 3 gemeldeten Brennpunkten, von denen zwei eine angenommene Maßnahme haben (einer davon über `kai_kaufen` an seinem Hafen) und einer nur gesperrte Einträge hat, zeigt die Liste „Alles bearbeitet. Das Netz läuft.“ im Kopf über der Liste. Alle drei Einträge bleiben sichtbar; die bearbeiteten tragen Kerbe und „Maßnahme gesetzt“, der dritte „Hier hilft gerade keine Maßnahme.“. Ohne gemeldete Brennpunkte steht nur die Lesezeile.
+- [ ] **BP-16 (130 %)** Auf `EO_KLEIN` mit allen Schriftrollen × 1,3 zeigt das Brennpunkt-Sheet von `BM_R` keinen abgeschnittenen Bedientext: Feldnamen und Prognose-Zeilen stehen ganz, der Titel bricht um statt zu kürzen, „Maßnahme bestätigen“ steht ungekürzt im Knopf. Kein Bedienelement liegt über `daumen_oben`.
 
 ---
 
@@ -390,14 +413,16 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `Stuf
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
 | BP-OQ-1 | Nachzüge in den GDDs aus K1–K11 und L1 (siehe unten). Diese Spec ändert keine GDD. | Nutzer, `game-designer` | vor `/create-epics` |
-| BP-OQ-2 | Gilt die Feldhöhe nach Bildbreite (`zeile_h` 60/80) für alle Oberflächen mit Feldern? | `ux-designer` | Specs `panels`, `kontor` |
+| BP-OQ-2 | ~~Gilt die Feldhöhe nach Bildbreite (`zeile_h` 60/80) für alle Oberflächen mit Feldern?~~ Erledigt: ja, Werte je UX-Spec (17 Regel 16, OQ-11). | `ux-designer` | erledigt |
 | BP-OQ-3 | 320 × 568: Über dem Sheet eines Hafens bleiben 80 dp Karte. Bleibt der Fokus sichtbar (Karte, `auto_versatz`)? | Karte, `ux-designer` | vor `/create-epics` |
 | BP-OQ-4 | Schriftfamilie offen; die Messungen (323 dp, 158 dp, 320 dp) mit der endgültigen Schrift wiederholen. | `art-director` (HB-OQ-3) | vor dem ersten UI-Spike |
-| BP-OQ-5 | Reihenfolge, wenn N18-Warnung und „Ohne eigenen Nachweis“ zugleich stehen. | `ux-designer` | vor `/ux-review` |
+| BP-OQ-5 | ~~Reihenfolge, wenn N18-Warnung und „Ohne eigenen Nachweis“ zugleich stehen.~~ Entschieden UR8 (2026-12-09): N18-Warnung oben, „Ohne eigenen Nachweis“ darunter direkt über `daumen_oben`; mit UR9 steht der Satz zur Folge darüber. | `ux-designer` | erledigt |
 | BP-OQ-6 | Wortlaut des Kerns bei `nicht_gesichert` am Knopf (Länge, Sprachschlüssel). | Simulationskern | vor `/create-epics` |
 | BP-OQ-7 | Was gilt, wenn eine Übersetzung der Prognose-Zeile auch in zwei Zeilen nicht passt? | Lokalisierung (System 25) | mit System 25 |
-| BP-OQ-8 | Druckzustand eines Listeneintrags und Dauer des Nachrückens im Stapel: in 17 nicht festgelegt, hier Vorschlag. | `ux-designer`, 17 | vor `/ux-review` |
-| BP-OQ-9 | Muster dieser Spec für die Pattern-Bibliothek: Feld (zweizeilig, gewählt, gesperrt, gesetzt), Prognose-Zeile, Folgezeile. | `ux-designer` (HB-OQ-8) | nach den sechs Specs |
+| BP-OQ-8 | ~~Druckzustand eines Listeneintrags und Dauer des Nachrückens im Stapel.~~ Entschieden UR7 (2026-12-09): Druckzustand Fläche Knochen-Zwei 25 %; Nachrücken 150 ms Überblendung (17 Visual/Audio). | `ux-designer`, 17 | erledigt |
+| BP-OQ-9 | ~~Muster dieser Spec für die Pattern-Bibliothek.~~ Erledigt: Feld als E3, Prognose-Zeile als L2, gesperrt als L3, Kerbe als B4, Leerzustand als L6 (`interaction-patterns.md`); IDs stehen in der Spalte „Muster“. | `ux-designer` (HB-OQ-8) | erledigt |
+| BP-OQ-10 | Farbe der Kerbe: Diese Spec zeigt „Maßnahme gesetzt“ samt Kerbe in Knochen-Zwei, Pattern B4 die Kerbe in Knochenweiß. 17 und 9 legen die Farbe nicht fest. Welche gilt? | `ux-designer`, `art-director` | vor `/create-epics` |
+| BP-OQ-11 | GDD-Nachzüge für 17 (hier nicht geändert): (a) `liste_min` ist als `zeile_h` definiert (Variablen `daumen_oben`), 17 rechnet aber überall mit 60, auch bei `zeile_h` 80 (3 · 80 + 64 + 60); diese Spec setzt `liste_min` 60. (b) 17 Edge Cases „Kern nicht Live“ sagt „Wahl und Prognose-Zeile bleiben“; Prognose (10, Edge Cases „Kern nicht in Live“) und diese Spec (Zustand 7) zeigen „wird gerechnet“. (c) `zeile_h` gibt für Oberflächen ohne Felder 48 an; die Einträge der Brennpunktliste sind hier 60 hoch (zweizeilig). (d) Aus UR8 und UR9 (2026-12-09): GDD 9 Visual/Audio nennt die Reihenfolge von N18-Warnung und Hinweis noch offen, GDD 9 UI Requirements setzt den Satz zur Folge an den Namen der Maßnahme statt in den Kopf; 17 Regel 10 nennt die N18-Warnung „unterste Lesezeile“ (gilt nicht mehr, wenn der Hinweis steht); 17 `kopf_h` nennt Satz zur Folge und Hinweis nicht. | Nutzer, `game-designer` | vor `/create-epics` |
 
 **Bereits entschieden (Nutzer, 2026-12-06 und 2026-12-07):**
 
@@ -410,4 +435,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `Stuf
 - **K6, gesperrtes Feld (2026-12-07).** Brennpunkte und Maßnahmen: Knochen-Zwei ohne Muster, Verweis im Eintrag. 17: Deckkraft 40 %, Grund rechts. Entscheidung: **Name 40 %, Grund voll in Knochen-Zwei, kein Muster, Verweis in der Knopfzeile.** Nachzug für beide GDDs.
 - **K9, Knopftext (2026-12-07).** Passt ein Knopftext nicht in den halbbreiten Knopf, bricht er im Knopf um. Nachzug für 17 Edge Cases.
 - **K10, Länge der Prognose-Zeile (2026-12-07).** Feldhöhe je Bildbreite fest: 60, oder 80, wenn die längste Wortform nicht in Zeile 2 passt. Nachzug für 17 (Output Range von `daumen_h`).
+- **UR7, Druckzustand und Nachrücken (2026-12-09).** Listeneintrag im Druckzustand: Fläche Knochen-Zwei 25 %. Nachrücken im Stapel: 150 ms Überblendung nach 17 (Visual/Audio, Bewegung).
+- **UR8, Reihenfolge der Hinweise (2026-12-09).** N18-Warnung oben, „Ohne eigenen Nachweis“ darunter direkt über `daumen_oben`.
+- **UR9, Satz zur Folge (2026-12-09).** Bei gewählter Grundsatz-Maßnahme steht der Satz zur Folge als Lesezeile im Kopf über der N18-Warnung, wie im Grundsätze-Blatt (`kontor.md`, F); das Feld bleibt zweizeilig. Feldname „Kurz laden“.
 - **K11, langer Feldname (2026-12-07).** Passt ein Feldname nicht in Zeile 1, wird das Feld dreizeilig wie bei K10 (`zeile_h` 80 für alle Felder des Sheets); gekürzt wird nie. Nachzug für 17 Regel 16.
