@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Re-Review vom 2026-11-18, Rest-Blocker danach behoben, vom Nutzer am 2026-11-18 freigegeben)
 > **Author**: Nutzer + Claude (`/design-system`)
-> **Last Updated**: 2026-12-08 (Nachzüge aus der UX-Spec `spielstand.md`: SL4, SP4; Entscheidung des Nutzers 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
+> **Last Updated**: 2026-12-10 (Nachzüge aus der UX-Spec `einstieg.md`: Titel „Deine Reederei“ (EI-UX-OQ-4), Namensfeld als Ausnahme vom Daumenbereich nach E7 und Tupfen unter `daumen_oben` (EI-UX-OQ-5); Entscheidung des Nutzers 2026-12-10); zuvor 2026-12-08 (Nachzüge aus der UX-Spec `spielstand.md`: SL4, SP4; Entscheidung des Nutzers 2026-12-08); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: A1, I1); zuvor 2026-11-22 (veraltete Vorläufig-Vermerke bereinigt, Gate-Check Technical Setup Lauf 2); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-21)
 > **Last Verified**: 2026-11-17
 > **Implements Pillar**: Säule 5 (Meine Reederei)
 
@@ -203,7 +203,7 @@ The `name_gueltig` formula is defined as:
 ## UI Requirements
 
 - **Größe:** Das Blatt passt bei 390 × 844 ohne Scrollen. Bei offener Tastatur scrollt es, und der Knopf „Reederei gründen“ bleibt sichtbar über der Tastatur.
-- **Reihenfolge von oben:** Titel, Namensfeld mit Zähler, Hinweiszeile, Hausfarbe, Heimathafen, Satz zur Endgültigkeit, Knopf. Der Knopf liegt in der Daumenzone, 48 dp hoch, über die volle Breite; gibt es „Abbrechen“, teilen sich beide die Knopfzeile (siehe Abbrechen).
+- **Reihenfolge von oben:** Titel „Deine Reederei“ (UX-Spec `einstieg.md`, EI-UX-OQ-4, Entscheidung des Nutzers 2026-12-10), Namensfeld mit Zähler, Hinweiszeile, Hausfarbe, Heimathafen, Satz zur Endgültigkeit, Knopf. Der Knopf liegt in der Daumenzone, 48 dp hoch, über die volle Breite; gibt es „Abbrechen“, teilen sich beide die Knopfzeile (siehe Abbrechen). Das Namensfeld liegt über `daumen_oben` und gilt als Ausnahme vom Daumenbereich (Entscheidungs-Oberfläche Regel 1), weil beim Tippen die Tastatur den Daumenbereich belegt (`interaction-patterns.md` E7; Entscheidungs-Oberfläche Regel 13); das Blatt ist so hoch, dass die Tupfenreihe unter `daumen_oben` liegt, mit Maßen je Gerät in der UX-Spec `einstieg.md`, Layout Zones (EI-UX-OQ-5, Entscheidung des Nutzers 2026-12-10).
 - **Trefferflächen:** Jeder Tupfen hat mindestens 48 × 48 dp. Das Namensfeld öffnet die Tastatur mit Großschreibung am Wortanfang und ohne Autokorrektur.
 - **Abbrechen:** als Knopf „Abbrechen“ links in der Knopfzeile unter `daumen_oben`, „Reederei gründen“ rechts, nicht oben rechts (UX-Spec `spielstand.md`, SL4, Entscheidung des Nutzers 2026-12-08). Er steht da, wenn es eine alte Welt gibt oder Spielstand in „Laden gescheitert“ steht. Bei leerem Speicher (erster Start) gibt es kein Abbrechen. Andere Fälle gibt es nicht; nach einem gescheiterten Schreiben öffnet das Blatt erst nach einem Neuladen.
 - **Anzeige des Namens bei anderen Systemen:** einzeilig, bei Platzmangel am Ende mit „…“ gekürzt. Den vollen Namen zeigt das Spielstand-Menü als Kopfzeile. Wo genau, entscheiden Entscheidungs-Oberfläche und Logbuch.
