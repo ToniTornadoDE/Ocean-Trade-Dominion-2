@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (SP-OQ-8, SP-OQ-9, SP-OQ-11 und SP-OQ-12 geschlossen nach Entscheidungen des Nutzers 2026-12-09: gleiche Sicherungszeit ohne „älter“, Sicherungszeit 0 als „unbekannt“, Neuladen nach gescheitertem Ersetzen, Dateiname des Rohexports, keine Stand-Zeile ohne Speicher; GDD-Nachzug in S); zuvor am selben Tag (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf ein Band nichts, auch in Zustand 5; ergänzt in Entry & Exit, Interaction Map, SP-1); zuvor 2026-12-09 (SP-OQ-8, SP-OQ-9, SP-OQ-11 und SP-OQ-12 geschlossen nach Entscheidungen des Nutzers 2026-12-09: gleiche Sicherungszeit ohne „älter“, Sicherungszeit 0 als „unbekannt“, Neuladen nach gescheitertem Ersetzen, Dateiname des Rohexports, keine Stand-Zeile ohne Speicher; GDD-Nachzug in S); zuvor am selben Tag (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -56,7 +56,7 @@ Mockup: `design/ux/mockups/spielstand-block1.png`.
 
 | Von | Auslöser | Öffnet | Hinweis |
 | ---- | ---- | ---- | ---- |
-| Hauptbildschirm | Tipp auf ein Hinweisband | Menü Spielstand, Ebene 1 | jedes Band (SP1); Kopf nennt den Grund; im Zustand Einstieg wirkt der Tipp nicht (17) |
+| Hauptbildschirm | Tipp auf ein Hinweisband | Menü Spielstand, Ebene 1 | jedes Band (SP1); Kopf nennt den Grund; im Zustand Einstieg wirkt der Tipp nicht (17); ebenso nicht, solange keine Welt angelegt oder geladen ist, etwa über Gründungsblatt, Meldebildschirm oder Ladebildschirm in Zustand 5 (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) |
 | Kontor | Eintrag „Spielstand“ | Menü Spielstand, Ebene 2 | `kontor.md` |
 | Gründungsblatt (leerer Speicher) | „Spielstand importieren“ | Import | Einstieg; Abbrechen führt zurück aufs Blatt |
 | Sperre über der Karte („Woanders geöffnet“, „Sichern hängt“) | „Exportieren“ | Export | S; die Sperre bleibt darunter |
@@ -252,7 +252,7 @@ Eingabe: nur Touch, ein Finger. Tastatur im Menü Spielstand nur in „Text einf
 
 | Element | Geste | Sofortige Rückmeldung | Ergebnis |
 | ---- | ---- | ---- | ---- |
-| Hinweisband | Tipp | Druckzustand (hauptbildschirm.md) | Menü Spielstand, Ebene 1 (SP1); im Zustand Einstieg wirkungslos |
+| Hinweisband | Tipp | Druckzustand (hauptbildschirm.md); ohne Welt keiner (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) | Menü Spielstand, Ebene 1 (SP1); im Zustand Einstieg wirkungslos; ohne Welt wirkungslos (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) |
 | Menü-Eintrag | Tipp | Druckzustand | Export, Import, Anleitung, Messung teilen oder Gründungsblatt |
 | „Datei sichern / teilen“ | Tipp | Druckzustand | Download bzw. Teilen-Menü von iOS, im selben Tipp (ADR-0002) |
 | „Als Text kopieren“ | Tipp | Druckzustand | Text in die Zwischenablage |
@@ -385,7 +385,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für den Speicher ein `FAKE_SPEICHER` nach ADR-0002. UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“ und „Speichern nicht möglich“, also für alle fünf Bänder (SP1, 17 Regel 21). Im Zustand Einstieg wirkt der Tipp nicht.
+- [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“ und „Speichern nicht möglich“, also für alle fünf Bänder (SP1, 17 Regel 21). Im Zustand Einstieg wirkt der Tipp nicht. Solange keine Welt angelegt oder geladen ist (Ladebildschirm, Installationsanleitung beim Start, Gründungsblatt vor dem Gründen, auch nach L10, Meldebildschirm, Uhr-Rückfrage und Ladebildschirm in Zustand 5; Prüfung in `einstieg.md`, EI-UX-AC-27), wirkt der Tipp auf kein Band (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **SP-2 (Menü)** Im Tab mit `messung_aktiv` hat das Menü 5 Einträge in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; in der App ohne Messung 3. Die Liste beginnt bei `daumen_oben` 555,7 (`EO_REF`) bzw. 385,3 (`EO_KLEIN`).
 - [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) ruft „Datei sichern / teilen“ `download_buffer` im selben Tipp mit `linienwerk-2026-12-08.lws`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
 - [ ] **SP-4 (Text)** „Als Text kopieren“ legt 1 336 Zeichen für einen Block von 1 000 Byte in die Zwischenablage (S AC-11).

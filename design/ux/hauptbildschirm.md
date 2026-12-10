@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Last Updated**: 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
 > **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
@@ -108,7 +108,7 @@ y=844  └───────────────────────�
 | Zone | Maß auf der Referenz | Besitzer | Geste | Quelle |
 | ---- | ---- | ---- | ---- | ---- |
 | Safe Area oben | 0 bis `safe_o` (47) | Gerät | keine | Karte, UI Requirements |
-| Hinweisband | sichtbar `safe_o` bis `safe_o` + 32 (47–79), Treffer bis `safe_o` + 44 (91); seitlich `rand_ui` 16 | 17 | Tipp öffnet Menü Spielstand | 17 Regel 21 |
+| Hinweisband | sichtbar `safe_o` bis `safe_o` + 32 (47–79), Treffer bis `safe_o` + 44 (91); seitlich `rand_ui` 16 | 17 | Tipp öffnet Menü Spielstand; ohne Welt keine Wirkung (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) | 17 Regel 21 |
 | Rand oben | `rand_oben` 24 dp unter der Safe Area; **steht ein Band, 44 dp** (W3) | Karte | keine | Karte Regel 14; W3 |
 | Ränder seitlich | je `rand_seite` 20 dp | Karte | keine | Karte Regel 14 |
 | Kartenfläche | `kf_oben` (71, mit Band 91) bis `H − leiste_gesamt` (738) | Karte | Tipp; Ziehen nur in der Nahsicht | Karte Regel 3 |
@@ -188,7 +188,7 @@ Eingabe: nur Touch, ein Finger (Karte Regel 14: nur der erste Finger zählt). Ke
 | Pille Brennpunkte | Tipp | Druckzustand: Fläche Knochen-Zwei, solange der Finger liegt (17, Game Feel) | Brennpunktliste öffnet als Ebene 1 in 200 ms und deckt die Leiste (Spec `brennpunkt`) |
 | Pille Kontor | Tipp | Druckzustand | Kontor öffnet als Ebene 1 (Spec `kontor`) |
 | Pille Nah/Welt | Tipp | Druckzustand; der Text wechselt beim Loslassen auf das Ziel des nächsten Tipps | Ruf „Nah“ oder „Welt“ an die Karte, Wechsel in 250 ms (Karte Regel 5) |
-| Hinweisband | Tipp in der 44-dp-Trefferfläche | Druckzustand: Fläche Petrol-Grund `#0C3440` mit Kante 2 dp Knochen-Zwei (Knochenweiß auf Küstenlinie hätte nur 3,35:1; geändert nach der Kontrastprüfung in Block 4) | Menü Spielstand als Ebene 1 (Spec `spielstand`) |
+| Hinweisband | Tipp in der 44-dp-Trefferfläche | Druckzustand: Fläche Petrol-Grund `#0C3440` mit Kante 2 dp Knochen-Zwei (Knochenweiß auf Küstenlinie hätte nur 3,35:1; geändert nach der Kontrastprüfung in Block 4); ohne Welt keiner (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) | Menü Spielstand als Ebene 1 (Spec `spielstand`); solange keine Welt angelegt oder geladen ist, nichts (`einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)) |
 | Karte | Tipp | keine eigene; die Antwort ist Abdeckung oder Sheet (Karte, Game Feel) | Treffer nach 17 Regel 17; „leer“ ohne Sheet tut nichts |
 | Karte | Ziehen (nur Nahsicht) | Karte folgt 1:1 | Ausschnitt verschiebt sich, ohne Schwung |
 | Leistenband, gesperrte Ränder | jede | keine | nichts |
@@ -309,10 +309,10 @@ Festgelegt ist die Stufe Standard mit Touch-Zuschnitt (`design/accessibility-req
 Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAKE_16`, `FAKE_19`). UI-Prüfungen laufen mit Playwright im Web-Build; Belege kommen nach `production/qa/evidence/`.
 
 - [ ] **HB-1 (Antwortzeit)** Nach einem Tipp auf eine Pille erscheint der Druckzustand im nächsten Bild (höchstens 16 ms bei 60 Bildern/s). Das Sheet beginnt höchstens 33 ms nach Finger hoch zu öffnen (wie 17 AC-40).
-- [ ] **HB-2 (Navigation)** Ein Tipp auf „N Brennpunkte“ öffnet die Brennpunktliste, auf „Kontor“ das Kontor, auf das Band das Menü Spielstand, jeweils als Ebene 1. Ein Tipp auf „Nah“ schickt den Ruf Nah an `FAKE_KARTE`, und die Pille zeigt danach „Welt“.
+- [ ] **HB-2 (Navigation)** Ein Tipp auf „N Brennpunkte“ öffnet die Brennpunktliste, auf „Kontor“ das Kontor, auf das Band das Menü Spielstand, jeweils als Ebene 1; ohne Welt öffnet ein Tipp auf das Band nichts (`einstieg.md`, EI-UX-AC-27; Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)). Ein Tipp auf „Nah“ schickt den Ruf Nah an `FAKE_KARTE`, und die Pille zeigt danach „Welt“.
 - [ ] **HB-3 (leer)** Mit N = 0 sind alle drei Pillen Umrisse, links steht „Brennpunkte“. Ein Tipp darauf zeigt „Alles bearbeitet. Das Netz läuft.“
 - [ ] **HB-4 (Maße)** Auf `EO_REF` liegt die Leiste von 738 bis 844 dp, die Pillen messen 114 × 44 dp, mit 16 dp Rand und 8 dp Abstand. Auf `EO_SE` ist die Leiste 72 dp hoch. Auf `EO_KLEIN` steht „1 Brennpunkt“ ungekürzt in 13 dp, Kontor und Nah/Welt sind je mindestens 44 dp breit.
-- [ ] **HB-5 (Band, Vorrang)** Meldet Spielstand „Nicht gesichert“ und „Speicher voll“ zugleich, steht nur „Speicher voll“. Mit Band liegt das Band bei `safe_o` bis `safe_o` + 32 dp; ein Tipp zwischen `safe_o` und `safe_o` + 44 öffnet das Menü Spielstand und meldet keinen Kartentreffer.
+- [ ] **HB-5 (Band, Vorrang)** Meldet Spielstand „Nicht gesichert“ und „Speicher voll“ zugleich, steht nur „Speicher voll“. Mit Band liegt das Band bei `safe_o` bis `safe_o` + 32 dp; ein Tipp zwischen `safe_o` und `safe_o` + 44 öffnet das Menü Spielstand und meldet keinen Kartentreffer; solange keine Welt angelegt oder geladen ist, öffnet er nichts (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **HB-6 (Schrift)** Kein Text auf dem Hauptbildschirm und in der Leiste ist kleiner als 12 dp. Pille und Band 13 dp, Hafennamen 12 dp.
 - [ ] **HB-7 (Kontrast, Farbe)** Alle Textpaare dieses Bildschirms erreichen mindestens 4,5:1 (Tabelle Accessibility). In einem Graustufen-Screenshot sind N > 0 und N = 0 unterscheidbar.
 - [ ] **HB-8 (Einstieg)** Ruft `FAKE_19` „Hervorheben“ für die Pille Kontor, trägt sie einen geschlossenen Umriss 2 dp in Knochenweiß. Tipps auf Leiste, Band und Karte öffnen nichts.
