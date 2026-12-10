@@ -59,3 +59,6 @@ Panel: 2 von 4 (`workflow: standard`). Creative und Art wurden nicht befragt; da
 
 ### Verdict: FAIL
 Ein Director meldet NOT READY; nach Abschnitt 4b ist das Verdikt mindestens FAIL. Die Artefakte und Qualitätsprüfungen der Gate-Datei sind erfüllt; der Blocker ist der fehlende Weg vom Proposed-Status zur ersten Story. Die Stage bleibt **Technical Setup**.
+
+### Entscheidung des Nutzers zu B1 (2026-12-10)
+Weg „Accepted mit Revisionsklausel“: Zuerst läuft ein neuer `/architecture-review full`. Danach werden alle acht ADRs dem Nutzer zur Freigabe vorgelegt. ADR-0001, ADR-0003 und ADR-0006 tragen die Klausel „Messung an Prüfpunkt A“, ADR-0002 die Klausel „WebKit-Rollback-Test“; liegt ein Messwert außerhalb des Rahmens, wird die ADR per Superseded ersetzt. Danach `/create-control-manifest` und erneuter Gate-Check.
