@@ -45,3 +45,58 @@ Blocking items: 3 | Advisory: 11
 - Texte von Teil 1, T2-1 je Art und T2-2 stimmen wörtlich mit 19 Regeln 7 und 10 überein; Titel „Deine Reederei“ mit 18 UI Requirements.
 - Purpose, Kontext bei Ankunft und Critical Moments stimmen mit `design/player-journey.md` überein.
 - Leistungskriterium (EI-UX-AC-13), Auflösungskriterien (Fixtures), Kein Selbstlauf, Reduzierte Bewegung und 130 % sind als Kriterien vorhanden.
+
+## UX-Review — 2026-12-10 — Lauf 2 (Re-Review) — Verdict: NEEDS REVISION
+Skill: `/ux-review` · Checkliste: 3A (Template UX Spec) · Workflow: standard · Review mode: lean
+Dokument: `design/ux/einstieg.md`, Status In Design, Stand Commit 6510b9dd; Mockups `design/ux/mockups/einstieg-block1.png` bis `einstieg-block4.png`
+Plattform: Web-Export iPhone Safari, Hochformat, nur Touch (Quelle wie Lauf 1: `.claude/docs/technical-preferences.md` § Input & Platform; Spec-Kopf stimmt damit überein)
+Accessibility-Tier: Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1, committed)
+Reviewer: unabhängige Neben-Session, nur lesend, ohne Vorannahmen. Dies ist das einzige erlaubte Re-Review; was danach blockiert, behebt die Hauptsession ohne weiteren Lauf.
+Abgleich: 19 (Regeln 1 bis 6, States, Interactions, Edge Cases, Visual/Audio, UI Requirements), Simulationskern (Edge Cases Uhr, UI Requirements), Weltdaten (Edge Case Regeldaten, AC-22), S (Regel 18, UI Requirements Meldungen), 18 (States), 17 (Regeln 5, 6, 21), `spielstand.md` (UR15, Zustand 5, SP1), `hauptbildschirm.md` (W1), `interaction-patterns.md` (R1, Gaps). Alle Maße der neuen Abschnitte und alle Kontraste der Accessibility-Tabelle nachgerechnet (WCAG).
+Dimensionen: Completeness 15/15 Abschnitte, inhaltlich vollständig · GDD Alignment GAPS (gering, Nachzüge) · Accessibility COMPLIANT mit einem Hinweis · Pattern Library CONSISTENT (Abweichungen in EI-UX-OQ-10 geführt)
+Blocking items: 1 | Advisory: 6
+
+### Stand der Befunde aus Lauf 1
+
+| Nr | Befund | Stand | Beleg |
+| ---- | ---- | ---- | ---- |
+| 1 | Meldebildschirm und Uhr-Rückfrage fehlen | erledigt | Wireframes 7, 8, 8b; Layout Zones mit Tabelle je Fixture; Inventar und Tabelle „Meldung und Uhr-Rückfrage je Grund“; States L4 bis L9 und nach „Nein“; Interaction Map; EI-UX-AC-23 bis -26; Belege in EI-UX-AC-21. Formfrage gelöst: Sheets von 17 nach 19 Visual/Audio, `interaction-patterns.md` Gaps nachgezogen. Texte geprüft: Grund-Zeilen wörtlich nach Kern und S, L7 zusammen wörtlich Weltdaten AC-22. Mockup Block 4 stimmt mit den Maßen überein |
+| 2 | Band „Probe im Browser“ vor der Gründung | teilweise erledigt | Entscheidung des Nutzers umgesetzt (Wireframes 1 bis 4 und 7, States Tab, Interaction Map, EI-UX-AC-27, Mockup Block 1 und 4). Offen: Der Nachzug in S und 17 fehlt und hat keine Open Question (neuer Hinweis 2); die anderen Bänder ohne Welt sind ungeklärt (neuer Blocker 1) |
+| 3 | Anleitung aus dem Menü ohne Speicher | erledigt | Wireframe 2c, Layout Zones, Inventar, States, Interaction Map, EI-UX-AC-28, Mockup Block 4; der Menü-Eintrag bleibt nach UR15 frei |
+| 4 | Mockup Gründungsblatt zeigt Hinweis vor dem Antippen | erledigt | Block 1, Bilder 3 und 3 (320): Hinweiszeile leer bis zum ersten Antippen |
+| 5 | T2-2 dämpft das Sheet nur im Mockup | erledigt | Layout Zones „Sheet in T2-2 gedämpft“ mit Kontrast; Transitions; EI-UX-AC-11 |
+| 6 | Form des Rings im Mockup Teil 1 | erledigt | Block 2: Oval um die Startlinie (Schritt 2) und um die Frachtpunkte (Schritt 4), Kreis um Hamburg (Schritt 1) |
+| 7 | „ein bis zwei Sätze“ gegen T2-1 | erledigt | Accessibility „höchstens drei Sätze“; 19 UI Requirements nachgezogen |
+| 8 | Kriterium der Lage in T2-2 uneinheitlich | erledigt | ein Maß 626 / 447 / 348 dp in Layout Zones und EI-UX-AC-11; nachgerechnet |
+| 9 | Ohne Speicher: Übergang ohne Auslöser | erledigt | Entry & Exit, States, EI-UX-AC-29; GDD-Nachzug als EI-UX-OQ-13 geführt (vor `/create-epics`) |
+| 10 | Offene Checklistenpunkte ohne Open Question | erledigt | Checkliste und Interaction Map nennen HB-OQ-5 als Besitzer |
+| 11 | Musterbezüge | erledigt | in EI-UX-OQ-10 aufgenommen, dazu die neuen Abweichungen (Grund-Zeile über der Knopfzeile, unumkehrbare Antwort, Grund-Zeile halbfett) |
+| 12 | Kontrast Schrittanzeige und Ring nicht eingetragen | teilweise erledigt | 5,35:1, 6,48:1, 9,96:1 und 10,51:1 eingetragen und nachgerechnet; der Kontrast im weichen Rand bleibt offen (neuer Hinweis 6) |
+| 13 | Höhe der Textkarte um 0,5 dp | erledigt | 155 / 174,5 dp; Folgewerte 575 / 555,5 und alle Knopflagen nachgerechnet |
+| 14 | Richtzahlen der Localization unvollständig | erledigt | Export-Hinweis, Satz zur Sicherheit, Haltbarkeit, Titel und die neuen Texte ergänzt |
+
+### Neue Befunde
+
+1. **[BLOCKING, Design-Frage] EI-UX-OQ-14 ist offen, die Spec selbst verlangt die Klärung vor ihrer Freigabe.** Ohne Welt stehen auch andere Bänder als „Probe im Browser“: nach L10 „Speichern nicht möglich“ über dem Gründungsblatt (States, Ohne Speicher) und nach einem Schreibfehler der neuen Welt dasselbe Band über dem Ladebildschirm (19 Regel 4; `spielstand.md` Zustand 5). Nach S (UI Requirements, Meldungen) und 17 Regel 21 öffnet ein Tipp darauf das Menü Spielstand, das dort keine Welt hat; über einem offenen Gründungsblatt wäre der Stapel ungeregelt, und im Zustand 5 böte das Menü „Neue Welt“ an, obwohl bis zum Neuladen nichts das Blatt öffnen darf. Die Spec weitet die Regel bewusst nicht aus und setzt als Frist „vor der Freigabe dieser Spec“; der Besitzer ist der Nutzer. Dazu passt EI-UX-AC-27 nicht ganz: „In der App steht vor der Gründung kein Band“ gilt nur bei leerem Speicher, nach L10 steht auch in der App „Speichern nicht möglich“. Quelle: Spec EI-UX-OQ-14, States (Ohne Speicher, Schreiben der neuen Welt scheitert), EI-UX-AC-27; S UI Requirements; 17 Regel 21; `spielstand.md` Zustand 5. → Der Nutzer entscheidet, ob ein Tipp auf jedes Band ohne Welt wirkungslos ist (Empfehlung der Spec); danach States, Interaction Map und EI-UX-AC-27 (auf „bei leerem Speicher“ eingrenzen, L10 ergänzen) nachziehen und den Nachzug mit Hinweis 2 bündeln.
+
+2. **[ADVISORY] Nachzug für „Tipp ohne Wirkung vor der Welt“ ohne Open Question.** Die Spec schreibt „kein GDD geändert“, führt aber keine Frage für den Nachzug, obwohl S (Regel 18: „mit dem Weg zu Export und Installation“; UI Requirements, Meldungen: „Jeder Tipp auf ein Hinweisband öffnet das Menü Spielstand“), 17 Regel 21 („Ein Tipp auf jedes Band öffnet das Menü Spielstand“), `hauptbildschirm.md` (Layout Zones, Interaction Map, HB-2, HB-5) und `spielstand.md` (Entry, Interaction Map, SP-1: „im Zustand Einstieg wirkt der Tipp nicht“) die Ausnahme nicht kennen. Das widerspricht der eigenen Kennzeichnungsregel (Spec Z. 15). → Eine Open Question mit diesen Stellen anlegen (Besitzer `game-designer`, `ux-designer`), zusammen mit der Antwort auf Blocker 1.
+
+3. **[ADVISORY] Zeilenzahl des Satzes der Meldung auf 320 × 568.** Der L4-Satz (87 Zeichen) bricht bei etwa 44 Zeichen je Zeile nach ganzen Wörtern in 3 Zeilen um („… neueren / Version von Linienwerk. Er bleibt / unverändert.“); Mockup Block 4, Bild L4 320 × 568, zeigt ebenfalls 3 Zeilen. Layout Zones rechnet für 320 × 568 aber mit 2 Zeilen (`sheet_oben` 328 statt 321,5), und Localization nennt „L4, 87 (2 Zeilen)“. Die Lage von Eintrag und Knöpfen ändert sich nicht (unten verankert), die ACs bleiben gültig. Quelle: Spec Layout Zones (Tabelle Meldung), Localization (Satz der Meldung); `einstieg-block4.png`. → Je Grund die Zeilenzahl auf 320 × 568 angeben oder die Zeile „Satz 3 Zeilen“ ausdrücklich für L4 auf 320 × 568 gelten lassen.
+
+4. **[ADVISORY] 19 Interactions nennt einen Import aus der Meldung, Regel 2 nicht.** 19 Interactions (Zeile Spielstand) sagt „gibt … Import-Auftrag aus der Meldung“; Regel 2 nennt ihre Liste abschließend und gibt dem Meldebildschirm keinen Import, ebenso 19 UI Requirements. Die Spec folgt richtig der Regel. Für den Spieler fehlt damit nach L5 oder L6 ein direkter Weg, eine gesicherte `.lws` zurückzuholen: Das Blatt über „Neue Welt“ hat keinen Import-Link, weil der Speicher nicht leer ist. Quelle: 19 Interactions with Other Systems, Regel 2, UI Requirements; 18 Regel 2. → Open Question an `game-designer`: Satz in 19 Interactions streichen oder „Importieren“ in die Meldung aufnehmen (mindestens bei L6).
+
+5. **[ADVISORY] Kleinigkeiten in Daten und Localization.** Data Requirements nennt für Datum und Uhrzeit zwei Quellen („Kern bzw. Host über Spielstand“); der Kern liefert das angezeigte Datum (Simulationskern, UI Requirements: „Angezeigtes Datum“), also ihn als Quelle nennen. Localization führt die Sätze von L8 und L9, aber nicht den Satz nach „Nein“ („Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“, 95 Zeichen). Quelle: Spec Data Requirements, Localization. → Quelle eindeutig machen, Zeile ergänzen.
+
+6. **[ADVISORY] Kontrast des Rings im weichen Rand bleibt offen.** Die Spec nennt die Einschränkung selbst („Die Rechnung für den Rand folgt mit dem Mockup“): Der Ring liegt mit 6 dp Abstand im weichen Rand von 16 dp, wo die Abdeckung unter 82 % fällt. Ein Wert fehlt. Quelle: Spec Accessibility (Ring und Umriss). → Kontrast an der Stelle des Rings (6 dp im Rand) über dem hellsten Kartengrund rechnen und eintragen, oder den Ring außerhalb des weichen Rands festlegen.
+
+### Geprüft ohne Befund
+- Maße der neuen Abschnitte: Meldung 227 → 240 dp, `sheet_oben` 570 / 427 / 328; Eintrag 698–746 / 555–603 / 456–504; Knöpfe 746–794 / 603–651 / 504–552; drei Satzzeilen 246,5 dp (563,5 / 420,5 / 321,5); Uhr-Rückfrage 222,5 → 240; L9 und nach „Nein“ 142,5 → 240; Anleitung ohne Speicher Grund 722–746 / 579–603 / 480–504. Alle Ziele liegen unter `daumen_oben`.
+- Textkarte und T2-2 nach der Korrektur: 575 / 432 / 333 und 555,5 / 412,5 / 313,5; T2-2 635,5 / 492,5 / 393,5 mit Luft 17,5 / 53,5 / 53,5 dp.
+- Kontraste nachgerechnet: Abdeckung über Knochenweiß `#34545B` 6,48:1, über Petrol-Hoch `#0E3844` 9,96:1, Petrol-Grund 10,51:1, Schrittanzeige `#446065` 5,35:1, Knochenweiß auf Petrol-Hoch 7,51:1.
+- Texte der Meldung: Grund-Zeilen wörtlich nach Simulationskern und S; L7 zusammen wörtlich Weltdaten AC-22; Aktionen je Grund nach 19 Regel 2 (L7 ohne „Neue Welt“, L6 Rohexport nach S Regel 15); „Neue Welt“ bei L6 mit dem Bestätigungsstreifen nach Kern („nur nach Bestätigung“).
+- Uhr-Rückfrage: L8 mit „Nein“ / „Ja, stimmt“, L9 ohne Aktion nach Kern; Verhalten nach „Nein“ und mitten im Besuch als Spec-Entscheidung mit Nachzug EI-UX-OQ-15 geführt.
+- Mockups: Block 1 (Band ab dem Start, Hinweiszeile leer), Block 2 (Ovale), Block 3 (Dämpfung wie Spec), Block 4 (Lagen von Sheet, Eintrag und Knöpfen auf REF und 320 × 568 wie Layout Zones; „Ja, stimmt“ als Umriss ohne Zinnober; 2c mit gesperrtem „Exportieren“ und Grund darüber). `sheet_oben` von 2c liegt im Mockup tiefer als der Richtwert 396; die Spec nennt ihn ausdrücklich Richtwert.
+- Ohne Speicher: Anleitung aus dem Menü passt zu UR15 (Eintrag frei, Export gesperrt); Übergang Blatt → Teil 1 passt zu 18 States „Gegründet ohne Platzbestätigung“.
+
+### Verdikt
+NEEDS REVISION mit einem Blocker: die Entscheidung des Nutzers zu EI-UX-OQ-14 und ihr Nachzug. Alle drei Blocker aus Lauf 1 sind in der Sache behoben. Nach diesem einzigen Re-Review behebt die Hauptsession den Blocker ohne weiteren Lauf; die sechs Hinweise sind nicht blockierend.
