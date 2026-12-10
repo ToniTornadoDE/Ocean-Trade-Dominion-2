@@ -2,7 +2,7 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + ux-designer
-> **Last Updated**: 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
+> **Last Updated**: 2026-12-10 (PB-OQ-5 erledigt nach OQ-PJ-7 aus `design/player-journey.md`); zuvor 2026-12-09 (Nachzug UX-Review `investieren.md`: B4 gilt auch für Käufe von Kai und Linie, Kerbe in Knochen-Zwei, IV-OQ-8, BP-OQ-10; neues Muster L7 Nachweis-Warnung aus dem Panels-Review; Entscheidung des Nutzers 2026-12-09); zuvor 2026-12-09 (UX-Review: Animation/Sound Standards, Zustände je Muster, Q1/Q2; Nutzerentscheidungen UR2, UR7, UR12); zuvor 2026-12-08
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), UX-Specs `hauptbildschirm.md`, `brennpunkt.md`, `panels.md`, `kontor.md`, `investieren.md`, `spielstand.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md`
 > **Mockups**: `design/ux/mockups/patterns-block1.png` (Grundform, PB1), `patterns-block2.png` (Rahmen und Eingabe), `patterns-block3.png` (Bestätigung und Lesen)
 > **Mockup-Stand 2026-12-09**: Das Erratum ist behoben. `patterns-block1.png` zeigt PB1 als entschieden (A: Einträge in Sheets mit Feldern `zeile_h`). `patterns-block3.png` zeigt zusätzlich L7 (Nachweis-Warnung) und B4 (Kerbe bei Käufen in Knochen-Zwei); `patterns-block2.png` zeigt E9 mit dem Feld „Bewegung reduzieren“.
@@ -700,4 +700,4 @@ Kein Zustand hängt an einem Ton; jedes Signal hat ein Bild (17 Visual/Audio).
 | PB-OQ-2 | Muster der Lücken-Tabelle mit den UX-Specs für Einstieg, 16 und 18 festlegen. | `ux-designer` | mit den jeweiligen `/ux-design` |
 | PB-OQ-3 | Schriftfamilie offen (HB-OQ-3); alle Maße hier gelten für die Platzhalterschrift. | `art-director` | vor dem ersten UI-Spike |
 | PB-OQ-4 | Ein Godot-Theme mit diesen Mustern als Szenen (Sheet, Eintrag, Feld, Chips, Knopfzeile) vor dem ersten UI-Spike anlegen? | `ui-programmer` | vor dem ersten UI-Spike |
-| PB-OQ-5 | Player Journey fehlt (`design/player-journey.md`); nach Vorlage anlegen. UX-Review 2026-12-09 lief ohne sie. | `ux-designer` | vor `/gate-check` Pre-Production |
+| PB-OQ-5 | ~~Player Journey fehlt (`design/player-journey.md`); nach Vorlage anlegen. UX-Review 2026-12-09 lief ohne sie.~~ **Erledigt** (erledigt 2026-12-10, Journey-Map Approved am 2026-12-09; die sechs UX-Specs verweisen auf die Phasen, OQ-PJ-7). | – | – |

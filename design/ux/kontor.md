@@ -2,8 +2,8 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
-> **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
+> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
+> **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (`design/player-journey.md`, Phasen 2 „Orientierung“ bis 5 „Gewohnheit“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/wirtschaft-und-abrechnung.md`, `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/prognose.md`, `design/gdd/zeitraffer-rueckkehr-logbuch.md`, `design/gdd/einstieg.md`, `design/art/art-bible.md`
@@ -39,7 +39,7 @@ Ohne diese Oberflächen hätte der Spieler keinen Ort für Geld und Regeln seine
 - **Kredit, Tilgen:** freiwillig, aus Kontor oder Bogen; oft nach einer schwachen Periode oder vor einem Kauf.
 - **Grundsätze-Blatt:** freiwillig aus dem Kontor oder aus dem Hafen-Panel („Kurz laden einstellen“), dann mit einem Engpass vor Augen.
 
-*Annahme:* keine Journey-Map (`hauptbildschirm.md`, HB-OQ-1).
+*Journey:* Der erste Abrechnungsbogen ist ein Critical Moment in Phase 2 „Orientierung“, mit einer Ankunft, die interessiert, aber noch ohne Aufgabe ist, und dem Ziel „besonnener Stolz am Kontortisch“; das Grundsätze-Blatt gehört zu Phase 4 „Tiefenentdeckung“ (OQ-PJ-5), der Bogen in Phase 5 „Gewohnheit“ zur täglichen Neugier auf die Abrechnung (`design/player-journey.md`, Phasen 2, 4 und 5, Critical Moments „Erster Abrechnungsbogen“ und „Erster Grundsatz-Wechsel als Maßnahme“).
 
 ---
 

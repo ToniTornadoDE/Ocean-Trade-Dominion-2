@@ -2,8 +2,8 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
-> **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
+> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“, Schwerpunkt Phase 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/engpass-und-grundsaetze.md`, `design/gdd/fracht-und-nachfrage.md`, `design/gdd/ereignisse.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/ki-reederei.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/investitionen-und-netzstile.md`, `design/gdd/nachweis.md` (N18), `design/art/art-bible.md`
@@ -34,7 +34,7 @@ Ohne diese Oberflächen könnte der Spieler die Karte nicht befragen; er sähe Z
 - **Stimmung:** Neugier statt Auftrag. Er will verstehen, bevor er eingreift. Kein Zeitdruck (Säule 4).
 - **Freiwillig oder geschickt:** immer freiwillig. Das Spiel öffnet keines dieser Panels von selbst. Auch Einstieg (19) öffnet keines: Er ruft die Karte und in Teil 2 über 17 das Brennpunkt-Sheet (Einstieg, Regeln 5 und 10).
 
-*Annahme:* keine Journey-Map (`hauptbildschirm.md`, HB-OQ-1).
+*Journey:* Hafen- und Linien-Panel sind wichtigste Oberflächen in Phase 4 „Tiefenentdeckung“, mit einer Ankunft, bei der die eigene Arbeitsweise steht und ihre Grenzen sichtbar werden, und der Frage „Wohin wächst mein Netz, und gibt es einen besseren Weg?“; die fremde Linie belebt die Karte schon ab Phase 2 „Orientierung“ (`design/player-journey.md`, Phasen 2 und 4, Critical Moments „Erstes angekündigtes Ereignis“ und „KI-Reederei wird Maßstab“).
 
 ---
 

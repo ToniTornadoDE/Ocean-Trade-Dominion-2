@@ -2,8 +2,8 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers); alle Abschnitte vom Nutzer freigegeben 2026-12-06
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
-> **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (keine Journey-Map; siehe Open Questions)
+> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen; HB-OQ-1 erledigt; neu HB-OQ-12); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf das Band nichts; ergänzt in Layout Zones, Interaction Map, HB-2, HB-5); zuvor 2026-12-09 (Nachzug `pille_b` in 17 erledigt; Kontrast Knochenweiß auf Petrol-Tief 11,64:1 in der Art Bible belegt); zuvor 2026-12-09 (UX-Review: Null-Regeln, Muster-IDs, UR1); davor 2026-12-08 (HB-OQ-2 und HB-OQ-6 erledigt; Schalter für reduzierte Bewegung nach BF3 B)
+> **Journey Phase(s)**: jeder Besuch, Normalzustand zwischen den Eingriffen (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“)
 > **Platform Target**: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch, ein Finger; keine Tastatur, kein Gamepad, keine Maus als Zielgerät
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/karte-und-netzdarstellung.md` (15), `design/gdd/zeitraffer-rueckkehr-logbuch.md` (16), `design/gdd/einstieg.md` (19), `design/gdd/spielstand.md`, `design/art/art-bible.md` Abschnitte 1–4
@@ -28,7 +28,7 @@ Ohne ihn hätte der Besuch keinen Anfang und kein Ende. Säule 4 (kurzer Besuch,
 - **Stimmung:** ruhig und neugierig, nicht in Zeitnot. Die Simulation läuft weiter, aber nichts verlangt eine Antwort in Sekunden.
 - **Freiwillig oder geschickt:** Das Spiel schickt den Spieler nur am Ende der Folge hierher. Sonst kommt er von selbst zurück, indem er ein Sheet schließt.
 
-*Annahme:* Es gibt keine Journey-Map (`design/player-journey.md`). Die Stimmung ist aus Konzept und Art Bible abgeleitet (Open Questions).
+*Journey:* Der Hauptbildschirm in Ruhe ist wichtigste Oberfläche in Phase 1 „Erster Kontakt“ und Phase 5 „Gewohnheit“; die Ankunft ist beim ersten Besuch neugierig und vorsichtig skeptisch, in Phase 2 „Orientierung“ interessiert, aber noch ohne Aufgabe, und in Phase 5 kompetent und routiniert (`design/player-journey.md`, Phasen 1, 2 und 5; zum ersten Besuch siehe HB-OQ-12).
 
 ---
 
@@ -328,7 +328,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 
 | Nr. | Frage | Besitzer | Klären bis |
 | ---- | ---- | ---- | ---- |
-| HB-OQ-1 | Es gibt keine Journey-Map. Sie wird von Hand aus `.claude/docs/templates/player-journey.md` erstellt; dann Ankunft und Stimmung abgleichen. | Nutzer, `ux-designer` | vor `/gate-check` Pre-Production (UX-Review 2026-12-09 lief ohne Journey-Map) |
+| HB-OQ-1 | **Erledigt (2026-12-10, Journey-Map Approved am 2026-12-09):** `design/player-journey.md` liegt vor; Kopfzeile Journey Phase(s) und Player Context der sechs Specs verweisen auf die Phasen, Ankunft und Stimmung sind abgeglichen (neue Fragen aus dem Abgleich: HB-OQ-12, BP-OQ-12). Früher: Es gibt keine Journey-Map. Sie wird von Hand aus `.claude/docs/templates/player-journey.md` erstellt; dann Ankunft und Stimmung abgleichen. | Nutzer, `ux-designer` | vor `/gate-check` Pre-Production (UX-Review 2026-12-09 lief ohne Journey-Map) |
 | HB-OQ-2 | **Erledigt (2026-12-08):** Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.md`, BF1). Früher: keine Zugänglichkeitsstufe festgelegt, bis dahin WCAG 2.1 AA. | Nutzer (`/ux-design accessibility`) | vor dem Gate |
 | HB-OQ-3 | Schriftfamilie offen (Art Bible Abschnitt 7 fehlt). Danach Pillenbreite und HB-4 neu messen. | `art-director` | vor dem ersten UI-Spike |
 | HB-OQ-4 | Liest der Godot-Web-Export die Textgröße von iOS (W2)? **NOT SOURCEABLE** in `docs/engine-reference/godot/`. | `technical-director` (ADR) | vor `/create-epics` |
@@ -339,6 +339,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_KARTE`, `FAKE_LS`, `FAK
 | HB-OQ-9 | Screenreader und Textalternative der Karte (17 OQ-3, Karte OQ-8). | `ux-designer`, `technical-director` | bis Alpha |
 | HB-OQ-10 | Ist die Leiste im Freien von der Karte zu trennen (Petrol-Tief gegen Petrol-Grund 1,11:1, Kante 1,40:1)? | `art-director` | Gerätetest |
 | HB-OQ-11 | Pillen-Tipp während der Nachweis-Folge: Die Leiste ist sichtbar (States, Folge), aber 17 Regel 18 regelt nur den Tipp auf die Karte. Öffnet ein Pillen-Tipp sein Ziel und beendet die Folge, oder bleibt er ohne Wirkung? Danach HB-10 um diesen Fall ergänzen. | Nutzer, `ux-designer` | vor `/create-epics` |
+| HB-OQ-12 | Journey-Abgleich, erster Besuch: Player Context sagt, das Spiel schicke den Spieler „nur am Ende der Folge“ hierher. Die Journey führt in Phase 1 „Erster Kontakt“ nach Einstieg Teil 1 auf den Hauptbildschirm in Ruhe (`design/player-journey.md`, Phase 1, Wichtigste Oberflächen), ebenso die Eingangstabelle dieser Spec (Einstieg (19), „Schritt endet“). Soll der Satz in Player Context den Einstieg als zweiten geschickten Weg nennen? | `ux-designer` | vor `/create-epics` |
 
 **GDD-Nachzüge aus dem UX-Review 2026-12-09 (nicht in dieser Spec geändert):**
 

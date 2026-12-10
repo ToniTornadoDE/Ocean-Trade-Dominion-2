@@ -2,8 +2,8 @@
 
 > **Status**: Ready for Review
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
-> **Journey Phase(s)**: Besuche mit Geld in der Kasse oder mit einem Engpass, den nur ein Kauf löst (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
+> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
+> **Journey Phase(s)**: Besuche mit Geld in der Kasse oder mit einem Engpass, den nur ein Kauf löst (`design/player-journey.md`, Phasen 2 „Orientierung“ und 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/investitionen-und-netzstile.md`, `design/gdd/liniennetz-und-takt.md`, `design/gdd/schiffe-und-reisen.md`, `design/gdd/karte-und-netzdarstellung.md`, `design/gdd/wirtschaft-und-abrechnung.md`, `design/gdd/brennpunkte-und-massnahmen.md`, `design/gdd/prognose.md`, `design/art/art-bible.md`
@@ -36,7 +36,7 @@ Ohne diese Oberflächen könnte der Spieler sein Netz nicht wachsen lassen; Maß
 - **Aus einem Brennpunkt oder dem Hafen-Panel:** gezielt, mit einem Engpass vor Augen („Kai bauen“, „Schiff kaufen“, „Größere Klasse“, „Direkte Linie planen“). Der Spieler erwartet den passenden Kauf schon vorbereitet.
 - **Stimmung:** ruhig und abwägend. Käufe sind die größten und meist unumkehrbaren Eingriffe des Spiels; kein Zeitdruck (Säule 4).
 
-*Annahme:* keine Journey-Map (`hauptbildschirm.md`, HB-OQ-1).
+*Journey:* Die erste Ankunft liegt in Phase 2 „Orientierung“, interessiert, aber noch ohne Aufgabe, mit der Frage „Wohin mit dem Geld?“ und dem Ziel „Jede Unterschrift ist sofort auf der Karte zu sehen.“; in Phase 4 „Tiefenentdeckung“ kommen Linie anlegen und Region erschließen dazu, wenn die Grenzen der eigenen Arbeitsweise sichtbar werden (`design/player-journey.md`, Phasen 2 und 4, Critical Moments „Erster Kauf“ und „Erste neue Region“).
 
 ---
 

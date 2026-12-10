@@ -2,8 +2,8 @@
 
 > **Status**: Approved (UX-Review 2026-12-09, Freigabe des Nutzers)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf ein Band nichts, auch in Zustand 5; ergänzt in Entry & Exit, Interaction Map, SP-1); zuvor 2026-12-09 (SP-OQ-8, SP-OQ-9, SP-OQ-11 und SP-OQ-12 geschlossen nach Entscheidungen des Nutzers 2026-12-09: gleiche Sicherungszeit ohne „älter“, Sicherungszeit 0 als „unbekannt“, Neuladen nach gescheitertem Ersetzen, Dateiname des Rohexports, keine Stand-Zeile ohne Speicher; GDD-Nachzug in S); zuvor am selben Tag (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
-> **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (keine Journey-Map; siehe `hauptbildschirm.md`, HB-OQ-1)
+> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-10 (Nachzug UX-Spec `einstieg.md`, Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14): solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp auf ein Band nichts, auch in Zustand 5; ergänzt in Entry & Exit, Interaction Map, SP-1); zuvor 2026-12-09 (SP-OQ-8, SP-OQ-9, SP-OQ-11 und SP-OQ-12 geschlossen nach Entscheidungen des Nutzers 2026-12-09: gleiche Sicherungszeit ohne „älter“, Sicherungszeit 0 als „unbekannt“, Neuladen nach gescheitertem Ersetzen, Dateiname des Rohexports, keine Stand-Zeile ohne Speicher; GDD-Nachzug in S); zuvor am selben Tag (UX-Review: UR10, UR15, Tastatur, Fehlerzustände; dazu Localization, ACs, Open Questions, Mockup-Errata); zuvor 2026-12-08 (Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Journey Phase(s)**: jeder Besuch (Bänder), Umzug vom Browser in die App, Gerätewechsel, Neuanfang (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“; Critical Moment „Installationsanleitung im Safari-Tab“, Anti-Pattern „Stand geht im Tab verloren“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/spielstand.md` (S), `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/einstieg.md`, `design/gdd/reederei-identitaet.md`, `design/gdd/zeitraffer-rueckkehr-logbuch.md`, `docs/architecture/adr-0002-spielstand-und-speicher-port.md`, `design/art/art-bible.md`
@@ -35,7 +35,7 @@ Ohne diese Oberflächen verlöre ein Spieler im Browser seinen Stand, sobald Saf
 - **Beim Umzug:** der Spieler hat im Browser gespielt und will in die App. Er braucht zwei Dinge in der richtigen Reihenfolge: erst exportieren, dann installieren, dann in der App importieren.
 - **Stimmung:** vorsichtig. Hier gehen Stände verloren oder werden gerettet; nichts darf überraschen, nichts drängt (Säule 4).
 
-*Annahme:* keine Journey-Map (`hauptbildschirm.md`, HB-OQ-1).
+*Journey:* Der Weg aus dem Tab beginnt in Phase 1 „Erster Kontakt“, mit einer Ankunft, die neugierig und vorsichtig skeptisch ist, und dem Ziel Vertrauen („Mein Stand ist sicher, wenn ich installiere.“); die Bänder begleiten danach jede Phase bis Phase 5 „Gewohnheit“ (`design/player-journey.md`, Phase 1, Critical Moments, Anti-Pattern „Stand geht im Tab verloren“).
 
 ---
 
