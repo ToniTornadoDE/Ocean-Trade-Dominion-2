@@ -17,7 +17,7 @@ Proposed
 
 ## Last Verified
 
-2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
+2026-12-10 (Uhrweg I1, Weg a: Spielstand erhält `HostUhr` über `UhrPort`, §1, §7, Key Interfaces; Entscheidung des Nutzers 2026-12-10); davor 2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
 
 ## Decision Makers
 
@@ -84,6 +84,14 @@ Es gibt keinen Produktionscode. Spike 3 hat zwei Wege verglichen: `user://` mit 
 
 Der Kern definiert den Port `SpeicherPort` (ADR-0001). Der Spielstand unter `src/spielstand/` implementiert ihn. Er enthält Schema, Kodierung, Platzwahl, Journal-Logik, Migrationsablauf sowie Export und Import. Den rohen Speicher spricht er über eine eigene Schnittstelle `SpeicherAdapter` an. Diese hat zwei Implementierungen: `IdbAdapter` für den Web-Build und `FakeAdapter` für headless, CI und Tests. Der Host wählt den Adapter über `OS.has_feature("web")` und verdrahtet Spielstand und Kern beim Start.
 
+**Uhr (I1, Entscheidung des Nutzers 2026-12-10).** Der Host injiziert dieselbe `HostUhr` (`UhrPort`, ADR-0001 und ADR-0003 §3), die auch der Kern erhält, in den Spielstand. Der Spielstand liest daraus:
+
+- die Sicherungszeit im Kopf `LWSS` (§7); er setzt sie selbst beim Bauen des Platzes, der Kern übergibt sie nicht im `PlatzKopf`;
+- die Wanduhr `t_uhr` der Formel `platz_faellig` (Spielstand Regel 7);
+- mit dem Zeitzonenversatz, den der Host beim Export übergibt (TR-messung-002), das lokale Datum im Dateinamen des Exports (Spielstand Regel 15).
+
+Die Prüfung „Uhr unplausibel“ bleibt im Kern. Der Spielstand schreibt einen Platz nur auf Verlangen des Kerns, also nach bestandener Prüfung. Beim Ersetzen (Regel 17) übernimmt er die Sicherungszeit aus dem Block. Liegt ein Uhrwert außerhalb 0 bis 2^33−1 (Wertebereich von `t_uhr`, Spielstand Formeln), schreibt der Spielstand 0 („unbekannt“). In Tests ersetzt die Fake-Uhr `U` die `HostUhr`.
+
 Plattformcode liegt nur in `src/spielstand/adapter/idb_adapter.gd` und im Brücken-Skript `src/spielstand/adapter/idb_bruecke.js`. Kein anderes Modul ruft `JavaScriptBridge` für den Spielstand.
 
 ### 2. Eigene IndexedDB mit drei Stores
@@ -131,7 +139,7 @@ Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
 
 Das Format folgt Spielstand Regeln 4 bis 6:
 
-- Kopf: Kennung `LWSS` (4 Byte), dann elf int64-Felder in 8 Byte Little Endian: Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Sicherungszeit, Länge, Datenprüfsumme, Anzahl der Abschnitte. Der Kopf ist 92 Byte lang. Die Sicherungszeit (Unix-Sekunden nach der Geräteuhr, beim Ersetzen aus dem Block übernommen) dient nur dem Vergleich beim Import; ein Platz älterer Formatversion ohne dieses Feld erhält bei der Formatmigration 0 (Spielstand Regeln 4, 16 und 17, Entscheidung des Nutzers 2026-12-09).
+- Kopf: Kennung `LWSS` (4 Byte), dann elf int64-Felder in 8 Byte Little Endian: Formatversion, Schema-Version, Regeldaten-Version, Generation, `journal_basis`, Sicherungsnummer, Spielzeit, Sicherungszeit, Länge, Datenprüfsumme, Anzahl der Abschnitte. Der Kopf ist 92 Byte lang. Die Sicherungszeit (Unix-Sekunden aus dem `UhrPort` des Spielstands, §1; beim Ersetzen aus dem Block übernommen) dient nur dem Vergleich beim Import; ein Platz älterer Formatversion ohne dieses Feld erhält bei der Formatmigration 0 (Spielstand Regeln 4, 16 und 17, Entscheidung des Nutzers 2026-12-09).
 - Abschnitte aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel, Version, Länge und Inhalt.
 - Wertbaum aus fünf Arten mit Typmarke: 0 Ganzzahl, 1 Text, 2 Bytes, 3 Liste, 4 Tabelle. Tabellen haben nur Ganzzahl- oder nur Text-Schlüssel und sind sortiert. Fließkomma und gemischte Schlüssel lassen das Kodieren scheitern.
 - Datenprüfsumme nach Formel `daten_pruefsumme`, mit dem Prüfsummenfeld als Nullen und vorangestelltem Längenwort.
@@ -253,6 +261,9 @@ signal geladen(ergebnis: LadeErgebnis)   # Ergebnisse L1 bis L10 aus Einstieg Re
 @abstract func schreibt() -> bool                                                     # offene Platztransaktion
 @abstract func generation() -> int
 
+# src/spielstand/spielstand.gd — Implementierung; der Host erzeugt und verdrahtet sie
+func _init(uhr: UhrPort, adapter: SpeicherAdapter) -> void   # dieselbe HostUhr wie der Kern (I1)
+
 # src/spielstand/adapter/speicher_adapter.gd — intern im Spielstand
 @abstract class_name SpeicherAdapter extends RefCounted
 signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
@@ -265,6 +276,7 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 
 # src/spielstand/export.gd
 func exportieren() -> PackedByteArray          # LWEX aus bestätigten Bytes, ohne Kern und Regeldaten
+func dateiname(zeitzone_versatz_s: int) -> String   # lokales Datum aus UhrPort + Versatz vom Host (Regel 15)
 func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 ```
 

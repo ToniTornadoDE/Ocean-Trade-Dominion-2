@@ -15,7 +15,7 @@ Proposed
 
 ## Last Verified
 
-2026-11-23
+2026-12-10 (Uhrweg I1, §2 und §3); davor 2026-11-23
 
 ## Decision Makers
 
@@ -91,14 +91,15 @@ Es gibt noch keinen Produktionscode. Die Spikes zeigen:
 ### 2. Der Host ist der einzige Ort für Knoten, Uhr und Plattform
 
 - Ein einziger Knoten `Host` (`src/host/host.gd`) ist die Wurzel der Hauptszene. Er besitzt die Hauptschleife und ist der einzige Code mit Zugriff auf `Time`, `OS`, `Engine` und `JavaScriptBridge`. Der Spielstand-Adapter aus ADR-0002 nutzt `JavaScriptBridge` ebenfalls, aber nur für IndexedDB.
-- Der Host erzeugt Regeldaten, Spielstand-Adapter und Kern (`RefCounted`, ohne Knoten) und injiziert `HostUhr` (implementiert `UhrPort`) und `HostScheiben` (implementiert `ScheibenPort`).
+- Der Host erzeugt Regeldaten, Spielstand-Adapter und Kern (`RefCounted`, ohne Knoten) und injiziert `HostUhr` (implementiert `UhrPort`) und `HostScheiben` (implementiert `ScheibenPort`). Dieselbe `HostUhr`-Instanz erhält auch der Spielstand (ADR-0002 §1, I1).
 - Der Host setzt `process_priority` auf einen niedrigeren Wert als jeder Darstellungsknoten. So läuft seine Kern-Scheibe in jedem Bild vor der Darstellung, und die Darstellung liest den Snapshot dieses Bildes.
 - Je Bild ruft der Host in `_process` genau einmal `Kern.bild()` auf (ADR-0001). Danach liest die Darstellung über `LesesichtPort` (ADR-0007).
 
 ### 3. Uhr
 
 - `HostUhr.jetzt_s()` liefert `int(floor(Time.get_unix_time_from_system()))`, also ganzzahlige Sekunden ab UTC-Epoche. Plausibilität und Rückfrage bleiben im Kern (Kern Edge Cases „Uhr“).
-- In Tests ersetzt eine Fake-Uhr die `HostUhr`.
+- Der Host übergibt dieselbe `HostUhr` an Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, Uhrweg I1). Der Spielstand liest daraus Sicherungszeit, `t_uhr` und, mit dem Zeitzonenversatz aus `Time.get_time_zone_from_system()`, das lokale Datum des Exports.
+- In Tests ersetzt eine Fake-Uhr die `HostUhr`, für Kern und Spielstand dieselbe.
 
 ### 4. Scheibenbudget mit Einheit Wanduhr-µs des Hauptthreads
 

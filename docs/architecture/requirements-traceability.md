@@ -5,8 +5,8 @@ Quelle: `docs/architecture/architecture-review-2026-12-10.md` (Verdikt CONCERNS)
 
 ## Coverage Summary
 - Total requirements: 242 IDs, davon 241 aktiv (TR-investitionen-007 entfallen; TR-oberflaeche-013 neu am 2026-12-09)
-- Covered: 0 durch Accepted-ADRs; 203 (84 %) durch Proposed-ADRs (187 gedeckt, 16 über Modulvertrag/Datenformat)
-- Partial: 23 (neu 2026-12-10: TR-spielstand-002, TR-spielstand-013)
+- Covered: 0 durch Accepted-ADRs; 204 (85 %) durch Proposed-ADRs (188 gedeckt, 16 über Modulvertrag/Datenformat)
+- Partial: 22 (neu 2026-12-10: TR-spielstand-013; TR-spielstand-002 nach Entscheidung I1 am selben Tag wieder gedeckt)
 - Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
@@ -211,7 +211,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-schiffe-011 | schiffe | Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter … | ADR-0002 §9 Schritt 7 (Z.159); ADR-0004 §9 | 🟡 |
 | TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-spielstand-001 | spielstand | Eigene IndexedDB-Datenbank mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fak… | ADR-0002, ADR-0008 | 🟡 |
-| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 §7 — Quelle der Sicherungszeit (Uhrweg des Spielstands) offen (Review 2026-12-10, I1) | ⚠️ |
+| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 §1 (Uhr, I1 Weg a, Entscheidung des Nutzers 2026-12-10), §7 | 🟡 |
 | TR-spielstand-003 | spielstand | Bytegleicher Block für gleichen Zustand und gleiche Kopffelder (einschließlich Sicherungszeit); Kodierung unabhängig von Gerät und Uhr, kein Bitverlust über 2^53. | ADR-0002 | 🟡 |
 | TR-spielstand-004 | spielstand | Reservierte Eigenabschnitte `log`, `verwaltung`, `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein S… | ADR-0002 | 🟡 |
 | TR-spielstand-005 | spielstand | Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` ode… | ADR-0002, ADR-0003 | 🟡 |
@@ -304,7 +304,6 @@ Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text
 | TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3 (Z.142); ADR-0006 §3 Fälligkeit — Zielzeit-Festlegung geregelt; Sichern des Hauptwerts mitten im Nachholen (Haken im Hauptverlauf) fehlt. | ⚠️ |
 | TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 — Verwerfen geregelt; Steuerweg (Port) offen, `architecture.md` Open Questions | ⚠️ |
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
-| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 §7 — Quelle der Sicherungszeit (Uhrweg des Spielstands) offen (Review 2026-12-10, I1) | ⚠️ |
 | TR-spielstand-013 | spielstand | Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journa…; Meldung „Einträge fehlen“ nach dem Neuladen | ADR-0002 §13 — Träger der Meldung über das Neuladen offen (Review 2026-12-10, I2) | ⚠️ |
 | TR-wirtschaft-004 | wirtschaft | Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nach… | ADR-0001 E3; ADR-0005 §5 (Z.150) — Gleiches Verhalten in allen Läufen getragen; Nachholen über 48 h (101 Tage) ohne Budget. | ⚠️ |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |

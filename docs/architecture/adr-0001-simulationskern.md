@@ -14,7 +14,7 @@ Proposed
 
 ## Last Updated
 
-2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
+2026-12-10 — Uhrweg I1 aus dem Architektur-Review 2026-12-10 (Weg a): `UhrPort` hat auch den Spielstand als Abnehmer; Befund E1 berichtigt (Packed-Array-Setter 4.7 statt 4.5+). Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
 
 ## Last Verified
 
@@ -56,7 +56,7 @@ Diese Tabelle ist die Prüfliste für „fertig“. Quelle der Punkte: `producti
 | **Knowledge Risk** | HIGH (GDScript 4.5–4.7 nach dem Wissensstand des Modells) |
 | **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `breaking-changes.md`, `current-best-practices.md`, `modules/web-export.md`; Spikes `prototypes/simulationskern-spike-2026-11-09/`, `-spike2-`, `-spike3-` |
 | **Post-Cutoff APIs Used** | `@abstract` (4.5) für Port-Klassen; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7) |
-| **Verification Required** | Bitgleichheit Chrome/Safari im Golden-Run (Spike 1 bestanden, mit vollen Fachsystemen erneut); Packed-Array-Elementschreiben ohne Setter (4.5+) darf keine Zustandsänderung verlieren; Messungen an Prüfpunkt A |
+| **Verification Required** | Bitgleichheit Chrome/Safari im Golden-Run (Spike 1 bestanden, mit vollen Fachsystemen erneut); Packed-Array-Elementschreiben ohne Setter (4.7) darf keine Zustandsänderung verlieren; Messungen an Prüfpunkt A |
 
 ## ADR Dependencies
 
@@ -108,7 +108,7 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 | `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
-| `UhrPort` | hinein (Kern ruft) | Host; Fake-Uhr in Tests |
+| `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
 
 **A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.
@@ -331,7 +331,7 @@ var ereignisstrom: EreignisstromPort
 
 - **Messung A widerlegt die Hochrechnung** (sechs Verläufe deutlich über 2,5 s je 48 h): Dann reicht `nachweis_vorlauf_us` nicht für alle fälligen Läufe. *Gegenmaßnahme:* Der Rest läuft neben Live; die Werte werden nach Messung A gesetzt; diese ADR bleibt bis dahin Proposed.
 - **Fork wird mit vollen Fachsystemen teuer:** *Gegenmaßnahme:* Messung der Kopie an A; geteilte unveränderliche Objekte; Speicher-Sicherheitsfaktor 4.
-- **Packed-Array-Setter-Änderung (4.5+)** verliert eine Änderung in einem Modul mit Setter-Logik. *Gegenmaßnahme:* Der Modulvertrag verbietet Setter-Logik in Zustandsfeldern (ADR-0005); Golden-Run.
+- **Packed-Array-Setter-Änderung (4.7)** verliert eine Änderung in einem Modul mit Setter-Logik. *Gegenmaßnahme:* Der Modulvertrag verbietet Setter-Logik in Zustandsfeldern (ADR-0005); Golden-Run.
 - **Drosselungs-Erkennung irrt** und stellt zu oft zurück: *Gegenmaßnahme:* Sie stellt nur Kontrollverläufe zurück, nie den Hauptverlauf; die Schwelle ist Klasse B.
 
 ## GDD Requirements Addressed

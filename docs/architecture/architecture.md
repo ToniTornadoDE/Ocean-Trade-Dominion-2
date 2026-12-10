@@ -273,6 +273,8 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 
 | Frage | Klärt | Bis |
 |---|---|---|
+| Uhrweg des Spielstands (I1, Review 2026-12-10) | Entschieden 2026-12-10: Weg (a), der Host injiziert dieselbe `HostUhr` in Kern und Spielstand (ADR-0001 Port-Tabelle, ADR-0002 §1, ADR-0003 §3) | erledigt |
+| Meldung „Einträge fehlen“ über das Neuladen (I2, Review 2026-12-10) | ADR-0002 §2, Träger im Store `klein` oder abgeleitet | vor ADR-0002 Accepted |
 | D5-Rechenzeit, Dauerlast, Prognose-Laufzeit | Messung, `production/estimates/pruefpunkt-a-messliste.md` | Prüfpunkt A |
 | WebKit-Rollback abgebrochener Transaktionen | Abbruchtest am iPhone oder Risikoannahme durch den Nutzer | vor ADR-0002 Accepted |
 | Ereignisbudget je System (Aufteilung der ~38 µs je Ereignis; `ereignisse_pro_tag` nur Platzhalter 26 000) | Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
