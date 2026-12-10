@@ -1,12 +1,12 @@
 # Architecture Traceability Index
-Last Updated: 2026-12-09
+Last Updated: 2026-12-10
 Engine: Godot 4.7.2
-Quelle: `docs/architecture/architecture-review-2026-12-07.md` (Verdikt CONCERNS), Stand f0487e7
+Quelle: `docs/architecture/architecture-review-2026-12-10.md` (Verdikt CONCERNS), Stand 307bee27. Die Nachträge vom 2026-12-09 (TR-oberflaeche-013, Revisionen) entstanden ohne Review und sind mit diesem Bericht geprüft.
 
 ## Coverage Summary
 - Total requirements: 242 IDs, davon 241 aktiv (TR-investitionen-007 entfallen; TR-oberflaeche-013 neu am 2026-12-09)
-- Covered: 0 durch Accepted-ADRs; 205 (85 %) durch Proposed-ADRs (189 gedeckt, 16 über Modulvertrag/Datenformat)
-- Partial: 21
+- Covered: 0 durch Accepted-ADRs; 203 (84 %) durch Proposed-ADRs (187 gedeckt, 16 über Modulvertrag/Datenformat)
+- Partial: 23 (neu 2026-12-10: TR-spielstand-002, TR-spielstand-013)
 - Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
@@ -211,8 +211,8 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-schiffe-011 | schiffe | Neue Regeldaten wirken erst ab nächster Reise/Liegezeit; geplante Ereignisse bleiben; `kapazitaet` kann unter … | ADR-0002 §9 Schritt 7 (Z.159); ADR-0004 §9 | 🟡 |
 | TR-schiffe-012 | schiffe | Tippantwort ≤ 100 ms ohne Kommando; Karte ändert sich erst nach Journal-Bestätigung. | ADR-0007 §5 (Antwortbudget 100 ms), ADR-0008 §7 (Sonde) | 🟡 |
 | TR-spielstand-001 | spielstand | Eigene IndexedDB-Datenbank mit drei Stores `klein`, `journal`, `plaetze`; Zugriff über `JavaScriptBridge`; Fak… | ADR-0002, ADR-0008 | 🟡 |
-| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 | 🟡 |
-| TR-spielstand-003 | spielstand | Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53. | ADR-0002 | 🟡 |
+| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 §7 — Quelle der Sicherungszeit (Uhrweg des Spielstands) offen (Review 2026-12-10, I1) | ⚠️ |
+| TR-spielstand-003 | spielstand | Bytegleicher Block für gleichen Zustand und gleiche Kopffelder (einschließlich Sicherungszeit); Kodierung unabhängig von Gerät und Uhr, kein Bitverlust über 2^53. | ADR-0002 | 🟡 |
 | TR-spielstand-004 | spielstand | Reservierte Eigenabschnitte `log`, `verwaltung`, `messung`, `einstieg`, `logbuch`; Build scheitert, wenn ein S… | ADR-0002 | 🟡 |
 | TR-spielstand-005 | spielstand | Sicherungspunkte: Nachholen alle `nachhol_sicherung_s` + Ende; Live bei sichtbarem Tab nach `platz_takt_s` ode… | ADR-0002, ADR-0003 | 🟡 |
 | TR-spielstand-006 | spielstand | Bestätigt nur bei `oncomplete`; Frist `platz_frist_ms` 5000 nur sichtbare Zeit → „nicht gesichert“, Transaktio… | ADR-0003, ADR-0002 | 🟡 |
@@ -222,7 +222,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-spielstand-010 | spielstand | Datenprüfsumme über ganzen Block, gleiche Rechnung wie Kern-`pruefsumme`, aber eigener Wert; deckt auch halb g… | ADR-0002 | 🟡 |
 | TR-spielstand-011 | spielstand | Log im Spielerbetrieb ab `log_beginn` gekürzt, `log_voll` für Golden-Run/CI; Log nicht in Simulations-Prüfsumm… | ADR-0002, ADR-0008 | 🟡 |
 | TR-spielstand-012 | spielstand | Export `LWEX` aus gespeicherten Bytes, als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne g… | ADR-0002 | 🟡 |
-| TR-spielstand-013 | spielstand | Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journa… | ADR-0002 | 🟡 |
+| TR-spielstand-013 | spielstand | Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journa…; Meldung „Einträge fehlen“ nach dem Neuladen | ADR-0002 §13 — Träger der Meldung über das Neuladen offen (Review 2026-12-10, I2) | ⚠️ |
 | TR-spielstand-014 | spielstand | Tab/App-Erkennung über `display-mode: standalone`, `persist` bis true in der App, Band „Probe im Browser“ im T… | ADR-0002 | 🟡 |
 | TR-spielstand-015 | spielstand | Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodi… | ADR-0002 | 🟡 |
 | TR-weltdaten-001 | weltdaten | Weltdaten zerfallen in Regeldaten und Darstellungsdaten. Zwei getrennte Datenpfade. | ADR-0004 | 🟡 |
@@ -304,6 +304,8 @@ Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text
 | TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3 (Z.142); ADR-0006 §3 Fälligkeit — Zielzeit-Festlegung geregelt; Sichern des Hauptwerts mitten im Nachholen (Haken im Hauptverlauf) fehlt. | ⚠️ |
 | TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 — Verwerfen geregelt; Steuerweg (Port) offen, `architecture.md` Open Questions | ⚠️ |
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
+| TR-spielstand-002 | spielstand | Kanonisches Binärformat: Kopf `LWSS` + 11 int64-LE-Felder (92 Byte), Abschnitte nach UTF-8-Byte-Schlüssel; Wertbaum aus … | ADR-0002 §7 — Quelle der Sicherungszeit (Uhrweg des Spielstands) offen (Review 2026-12-10, I1) | ⚠️ |
+| TR-spielstand-013 | spielstand | Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journa…; Meldung „Einträge fehlen“ nach dem Neuladen | ADR-0002 §13 — Träger der Meldung über das Neuladen offen (Review 2026-12-10, I2) | ⚠️ |
 | TR-wirtschaft-004 | wirtschaft | Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nach… | ADR-0001 E3; ADR-0005 §5 (Z.150) — Gleiches Verhalten in allen Läufen getragen; Nachholen über 48 h (101 Tage) ohne Budget. | ⚠️ |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
 | TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg) — Schnittstelle offen; neue Welt für `logbuch` ungeregelt | ⚠️ |
@@ -315,3 +317,5 @@ Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“.
 - TR-investitionen-007: entfallen seit dff2672 (Tag-Listen gibt es im MVP nicht). In der Registry `status: deprecated`.
 - TR-fracht-001, TR-schiffe-001, TR-liniennetz-001: nur ihr Tag-Teil ist überholt (ADR-0005 Abschnitt 10); der Rest gilt.
 - TR-oberflaeche-005, TR-einstieg-005: Wortlaut neu gefasst (2c51ee1, f0487e7), Registry `revised: "2026-12-07"`, IDs unverändert.
+- TR-spielstand-002, TR-karte-011, TR-zeitraffer-011: Wortlaut neu gefasst am 2026-12-09 (Sicherungszeit; Feld „Bewegung reduzieren“), IDs unverändert.
+- TR-spielstand-003, TR-spielstand-013: Wortlaut neu gefasst am 2026-12-10 (Bytegleichheit mit Sicherungszeit; Meldung nach gescheitertem Ersetzen, SP-OQ-11), IDs unverändert.

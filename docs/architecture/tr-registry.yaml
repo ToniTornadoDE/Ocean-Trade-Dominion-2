@@ -38,7 +38,7 @@
 #   line in any other shape is reported as unsupported layout, with its number.
 
 version: 2
-last_updated: "2026-12-09"
+last_updated: "2026-12-10"
 
 requirements:
 - id: TR-weltdaten-001
@@ -604,9 +604,9 @@ requirements:
 - id: TR-spielstand-003
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Bytegleicher Block für gleichen Zustand auf jedem Gerät, kein Bitverlust über 2^53 (SP:34, AC-02 SP:391, AC-38 SP:459)."
+  requirement: "Bytegleicher Block für gleichen Zustand und gleiche Kopffelder (einschließlich der Sicherungszeit aus der Geräteuhr, Regel 4) auf jedem Gerät; die Kodierung von Wertbaum und Abschnitten hängt nicht von Gerät oder Uhr ab; kein Bitverlust über 2^53 (SP:33-34, AC-02 SP:391, AC-38 SP:459)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-10"
   status: active
 
 - id: TR-spielstand-004
@@ -684,9 +684,9 @@ requirements:
 - id: TR-spielstand-013
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:447)."
+  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:447). Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach, dass Einträge fehlen; diese Information muss das Neuladen überstehen (SP:253-254, AC-32 SP:448; SP-OQ-11)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-10"
   status: active
 
 - id: TR-spielstand-014
