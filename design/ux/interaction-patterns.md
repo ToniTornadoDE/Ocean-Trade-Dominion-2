@@ -678,7 +678,7 @@ Kein Zustand hängt an einem Ton; jedes Signal hat ein Bild (17 Visual/Audio).
 | Rückkehr-Liste und Logbuch-Filter „Neu“/„Alle“ | 16 | 16 Regel 16 | prüfen, ob Filter = R5 Reiter |
 | Nachweis-Folge nach dem Zeitraffer | Nachweis (11), Folge (17 Regel 18) | Nachweis UI | Reihenfolge Nachweis → Bogen → Brennpunkte |
 | Farbwahl-Tupfen | Gründungsblatt (18) | Identität Regel 5 | 7 Tupfen, 48 × 48 dp, genau einer gewählt |
-| Ladebildschirm, Uhr-Rückfrage, Querformat-Hinweis | Einstieg, 17 Regel 23 | Einstieg, 17 | Vollbild-Zustände ohne Sheet |
+| Ladebildschirm, Querformat-Hinweis | Einstieg, 17 Regel 23 | Einstieg, 17 | Vollbild-Zustände ohne Sheet; Uhr-Rückfrage und Meldebildschirm sind Sheets von 17 über dem Ladebildschirm (Einstieg Visual/Audio; UX-Spec `einstieg.md`, Wireframes 7 und 8). Abgleich mit 19 Visual/Audio, 2026-12-10 |
 
 **Widersprüche und Konsolidierung:**
 

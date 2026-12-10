@@ -2,15 +2,15 @@
 
 > **Status**: In Design
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
+> **Last Updated**: 2026-12-10 (UX-Review Lauf 1 eingearbeitet, `design/ux/reviews/einstieg-review-log.md`: Blocker 1 Meldebildschirm und Uhr-Rückfrage als Sheets von 17 über dem Ladebildschirm mit Wireframes 7 und 8, Inventar, Zuständen L4 bis L9, Interaktion und EI-UX-AC-23 bis -26, Nachzug Gaps in `interaction-patterns.md`; Blocker 2 Band „Probe im Browser“ im Tab ab dem Start, ohne Wirkung bis zur Welt, Entscheidung des Nutzers 2026-12-10, EI-UX-AC-27; Blocker 3 Variante Menü ohne Speicher mit gesperrtem „Exportieren“, EI-UX-AC-28; Hinweise 5 und 7 bis 14 eingearbeitet (T2-2 dämpft das Sheet, höchstens drei Sätze mit Nachzug in 19 UI Requirements, ein Maß in EI-UX-AC-11, Auslöser ohne Speicher mit EI-UX-AC-29, HB-OQ-5 als Besitzer, Musterbezüge in EI-UX-OQ-10, Kontraste gerechnet, Textkarte 155 dp, Richtzahlen ergänzt); Hinweise 4 und 6 betreffen nur Mockups; Status bleibt In Design); zuvor 2026-12-10 (Entscheidung des Nutzers 2026-12-10: Empfehlungen zu EI-UX-OQ-1, -2, -4, -5, -6 und -7 übernommen; T2-1 je Art ein ganzer Satz, Textkarte in T2-2 deckt die Knopfzeile des Sheets, T2-2-Text „so wirkt“, Titel „Deine Reederei“, Namensfeld als Ausnahme nach E7 mit Maßen des Gründungsblatts, ohne Speicher kein Schritt 6; Nachzüge in 19, 18 und 17); zuvor 2026-12-10 (Entwurf; schließt nach Freigabe OQ-PJ-6 in `design/player-journey.md`)
 > **Journey Phase(s)**: Phase 1 „Erster Kontakt“ (Besuch 1, Tag 0: Installationsanleitung, Gründungsblatt, Einstieg Teil 1) und Beginn von Phase 3 „Erste Meisterschaft“ (Einstieg Teil 2 beim ersten echten Brennpunkt) (`design/player-journey.md`, Phasen 1 und 3, Critical Moments)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export (Godot 4.7.2) für iPhone Safari, Tab und Home-Screen-App; nur Hochformat; nur Touch mit einem Finger
 > **Template**: UX Spec
 > **Quellen**: `design/gdd/einstieg.md` (19), `design/gdd/reederei-identitaet.md` (18), `design/gdd/entscheidungs-oberflaeche.md` (17), `design/gdd/spielstand.md` (S), `design/gdd/karte-und-netzdarstellung.md` (15), `design/player-journey.md`, `design/accessibility-requirements.md`, `design/art/art-bible.md` Abschnitte 2 bis 4, `design/registry/entities.yaml`
-> **Mockups**: `design/ux/mockups/einstieg-block1.png` (Laden, Anleitung, Gründungsblatt mit den Maßen vom 2026-12-10), `einstieg-block2.png` (Teil 1), `einstieg-block3.png` (Teil 2, Variante A nach Entscheidung des Nutzers 2026-12-10, T2-1 für die Art Engpass). Bei Abweichungen gelten Wireframes und Tabellen dieser Spec
+> **Mockups**: `design/ux/mockups/einstieg-block1.png` (Laden, Anleitung, Gründungsblatt; Band im Tab ab dem Start), `einstieg-block2.png` (Teil 1, Ovale um Linie und Fracht), `einstieg-block3.png` (Teil 2, Variante A nach Entscheidung des Nutzers 2026-12-10, T2-1 für die Art Engpass), `einstieg-block4.png` (Meldung L4 und L7, Uhr-Rückfrage L8 und nach „Nein“, Anleitung aus dem Menü ohne Speicher; Stand UX-Review Lauf 1). Bei Abweichungen gelten Wireframes und Tabellen dieser Spec
 > **Baut auf**: `design/ux/hauptbildschirm.md` (Leiste, Zonen, Schriftrollen, Hinweisband, Hervorhebung), `design/ux/brennpunkt.md` (Brennpunkt-Sheet, Prognose-Zeile, Feldhöhe), `design/ux/spielstand.md` (Menü Spielstand, Sheet „Speichern nicht möglich“, Umzug), `design/ux/interaction-patterns.md` (R1, R4, E6, E7, L1, L3)
 
-Diese Spec deckt die Bildschirme von Einstieg ab: Ladebildschirm, Installationsanleitung (beim Start und aus dem Menü Spielstand), Meldebildschirm und Uhr-Rückfrage in ihrer Form, die Textkarte mit Schrittanzeige und Ziel-Hervorhebung für Teil 1 und Teil 2 sowie den Platz des Gründungsblatts im Ablauf (19, UI Requirements). Das Gründungsblatt selbst gehört Reederei-Identität; diese Spec zeigt es nur im Ablauf des Einstiegs. Ablauf, Bedingungen und Zustände gehören dem GDD; diese Spec legt Texte, Form, Ort und Maße fest (19 Regel 7: „Texte sind vorläufig und gehören in die UX-Spezifikation“).
+Diese Spec deckt die Bildschirme von Einstieg ab: Ladebildschirm, Installationsanleitung (beim Start und aus dem Menü Spielstand), Meldebildschirm und Uhr-Rückfrage (Sheets von 17 über dem Ladebildschirm, 19 Visual/Audio; Wireframes 7 und 8), die Textkarte mit Schrittanzeige und Ziel-Hervorhebung für Teil 1 und Teil 2 sowie den Platz des Gründungsblatts im Ablauf (19, UI Requirements). Das Gründungsblatt selbst gehört Reederei-Identität; diese Spec zeigt es nur im Ablauf des Einstiegs. Ablauf, Bedingungen und Zustände gehören dem GDD; diese Spec legt Texte, Form, Ort und Maße fest (19 Regel 7: „Texte sind vorläufig und gehören in die UX-Spezifikation“).
 
 **Kennzeichnung.** „Spec-Entscheidung“ heißt: Das GDD lässt die Frage offen, diese Spec entscheidet sie und nennt den Grund. Wo die Spec dem GDD widersprechen müsste, steht stattdessen eine Open Question mit Empfehlung.
 
@@ -34,6 +34,7 @@ Gefühl über alle Bildschirme: ein Lotse, der zeigt und wartet; nichts drängt,
 
 - **Ladebildschirm:** bei jedem Start, vor allem anderen (19 Regel 1).
 - **Installationsanleitung:** Erster Start im Tab, Speicher leer (19 Regel 2, L3); oder später im Tab über Menü Spielstand → „In die App umziehen“ (19 Regel 3; `spielstand.md`, Navigation). Stimmung: neugierig und vorsichtig skeptisch; der Spieler kennt mobile Reedereispiele mit Timern (`player-journey.md`, Phase 1).
+- **Meldebildschirm und Uhr-Rückfrage:** beim Start nach L4 bis L9 (19 Regel 2), die Uhr-Rückfrage auch mitten im Besuch, wenn der Kern beim Übergang nach Nachholen eine unplausible Uhr findet (19 Edge Cases, Unterbrechungen). Stimmung: verunsichert, „ist mein Spiel weg?“; der erste Satz sagt deshalb, dass der Stand unverändert ist, wo das stimmt.
 - **Gründungsblatt:** direkt nach der Anleitung („Im Browser probieren“) oder beim ersten Start in der App (L2), nach L10 ohne Speicher, oder aus der Meldung über „Neue Welt“ (19 Regel 2; 18 Regel 2).
 - **Teil 1:** direkt nach dem Abgleiten des Gründungsblatts, wenn `teil1_fertig` false ist (19 Regel 4); später auch beim ersten Eintritt in Ruhe nach einem Abbruch (19 Edge Cases) oder über Kontor → „Einstieg wiederholen“ (19 Regel 13). Der Spieler sieht die Startlinie schon in seiner Hausfarbe (18 Visual).
 - **Teil 2:** frühestens im Besuch nach der Gründung, vielleicht erst Tage später (19 OQ-4; `player-journey.md`, OQ-PJ-1). Der Spieler kommt aus Lauf, Rückkehr und Folge (16, 17 Regel 18) und ist in Ruhe. Stimmung: aufmerksam, „zum ersten Mal klemmt etwas“ (`player-journey.md`, Phase 3).
@@ -64,7 +65,11 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | Ladebildschirm | L2 (leer, App) | Gründungsblatt mit „Spielstand importieren“, ohne „Abbrechen“ | 19 Regel 2; 18 Regel 2 |
 | Ladebildschirm | L10 (IndexedDB fehlt) | Sheet „Speichern nicht möglich“ (`spielstand.md`, SP4), dann Gründungsblatt | 19 Regel 2 |
 | Installationsanleitung | „Im Browser probieren“ | Gründungsblatt | 19 Regel 3 |
+| Ladebildschirm | L4 bis L7 (gescheitert) | Meldebildschirm (Wireframe 7) | 19 Regel 2 |
+| Ladebildschirm | L8 (Uhr unplausibel), L9 (Ungültige Geräteuhr) | Uhr-Rückfrage (Wireframe 8) | 19 Regel 2 |
+| Karte, ein Schritt oder ein Sheet | Kern wechselt nach Laden mit Uhr-Rückfrage | Ladebildschirm mit Uhr-Rückfrage; ein Schritt endet, Werte unverändert | 19 Edge Cases (Unterbrechungen) |
 | Gründungsblatt | Bestätigung beider Plätze, Kern Live, Blatt abgeglitten | Teil 1, Schritt 1 (wenn `teil1_fertig` false) | 19 Regel 4 |
+| Gründungsblatt (ohne Speicher, L10) | Kern Live, Blatt abgeglitten; keine Platzbestätigung, weil nichts geschrieben wird (Spec-Entscheidung, Nachzug in 19 offen: EI-UX-OQ-13) | Teil 1, Schritt 1 (wenn `teil1_fertig` false) | 19 Edge Cases „IndexedDB fehlt“; 18 States „Gegründet ohne Platzbestätigung“ |
 | Ruhe | Bedingung 19 Regel 9 an einem der vier Prüfzeitpunkte | Teil 2, T2-1 | 19 Regel 9 |
 | Ruhe (erster Eintritt) | gültiger Stand mit `teil1_fertig` false | Teil 1, Schritt 1 | 19 Edge Cases |
 | Kontor | „Einstieg wiederholen“ | Teil 1, Schritt 1 | 19 Regel 13 |
@@ -76,8 +81,14 @@ Einstieg ist die Ablaufsteuerung vor und über dem Hauptbildschirm; er hat keine
 | ---- | ---- | ---- | ---- |
 | Installationsanleitung (Start) | Gründungsblatt | „Im Browser probieren“ | einziger Knopf (19 Regel 3) |
 | Installationsanleitung (Start) | Home-Bildschirm von iOS | Spieler folgt den drei Schritten | das Spiel sieht das nicht; die App startet mit leerem Speicher (L2) |
-| Installationsanleitung (Menü) | Export (`spielstand.md`) | „Exportieren“ | Export als Ebene 2; „‹ Zurück“ führt zur Anleitung |
+| Installationsanleitung (Menü, mit Speicher) | Export (`spielstand.md`) | „Exportieren“ | Export als Ebene 2; „‹ Zurück“ führt zur Anleitung. Ohne Speicher ist „Exportieren“ gesperrt (Wireframe 2c) |
 | Installationsanleitung (Menü) | Menü Spielstand | „Schließen“ oder „‹ Zurück“ | nichts geschrieben |
+| Meldebildschirm | Export-Sheet (`spielstand.md`, SL1; bei L6 Zustand 3 Rohexport) | „Exportieren ›“ bzw. „Rohexport ›“ | Export als Ebene 2; „‹ Zurück“, Griff und Systemgeste führen zur Meldung zurück, nie auf den leeren Ladebildschirm (Spec-Entscheidung) |
+| Meldebildschirm | Ladebildschirm, neue Verteilung | „Neu laden“ | Seite lädt neu (19 States: Meldung → Laden) |
+| Meldebildschirm (L4 bis L6) | Gründungsblatt mit „Abbrechen“ | „Neue Welt“ | „Abbrechen“ führt zur Meldung zurück; nach „Reederei gründen“ folgt der Bestätigungsstreifen „Neue Welt“ von Spielstand (18 Regel 2, AC-19, AC-20) |
+| Uhr-Rückfrage (L8) | Ladebildschirm, Kern holt nach, dann Verteilung | „Ja, stimmt“ | Antwort an Spielstand; **unumkehrbar**, die Spielzeit kann danach nicht zurück (Kern, Edge Cases Uhr) |
+| Uhr-Rückfrage (L8) | Uhr-Rückfrage im Zustand „Nein“ (Hinweis ohne Knöpfe) | „Nein“ | Antwort an Spielstand; der Kern rechnet nicht und fragt beim nächsten Start erneut (Spec-Entscheidung zum Bild danach, EI-UX-OQ-15) |
+| Uhr-Rückfrage (L9, nach „Nein“) | – | keiner | nur durch neues Öffnen des Spiels (19 UI Requirements: „bei ungültiger Uhr keine“) |
 | Gründungsblatt | Import-Sheet (S Regel 16) | „Spielstand importieren“ | Abbrechen führt zurück aufs Blatt (19 Edge Cases) |
 | Teil 1 | Ruhe | „Los geht’s“ oder „Überspringen“ | **setzt `teil1_fertig` true** (19 Regel 8) |
 | T2-1 | Brennpunkt-Sheet mit T2-2 | „Weiter ›“ | Sheet ersetzt den Stapel (19 Regel 10) |
@@ -109,20 +120,25 @@ Feste Maße aus der Registry und den Specs, auf die diese Spec rechnet:
 ```text
 y=0    ┌──────────────────────────────────────┐
        │                                      │  Petrol-Grund #0C3440, ganzflächig
-       │                                      │
+y=47   │ ╭──────────────────────────────────╮ │
+       │ │ (!) Probe im Browser · …       › │ │  nur im Tab (S Regel 18), REF 47–79,
+y=79   │ ╰──────────────────────────────────╯ │  Tipp ohne Wirkung bis zur Welt
 y≈422  │          L I N I E N W E R K         │  Schriftzug mittig, Knochenweiß,
        │                                      │  gesperrt gesetzt
        │                                      │  kein Bedienelement, keine Bewegung
 y=844  └──────────────────────────────────────┘
 ```
 
-Hinweisbänder von Spielstand dürfen über dem Ladebildschirm stehen (19 Regel 1). Schriftzug: Spec-Entscheidung 28 dp halbfett, Laufweite +15 %, Mittelpunkt in der Bildmitte (19 Visual/Audio nennt nur „gesperrt gesetzt“).
+Hinweisbänder von Spielstand dürfen über dem Ladebildschirm stehen (19 Regel 1). Im Safari-Tab steht das Band „Probe im Browser“ ab dem Start (S Regel 18), also schon über dem Ladebildschirm (REF 47–79, SE und 320 × 568 20–52; `hauptbildschirm.md`), und ebenso über Anleitung, Gründungsblatt, Meldebildschirm und Uhr-Rückfrage. Solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp darauf nichts, wie während eines Einstieg-Schritts (Entscheidung des Nutzers 2026-12-10, Review-Befund 2; für Meldebildschirm und Uhr-Rückfrage Spec-Entscheidung in derselben Linie, weil auch dort keine Welt geladen ist und der Export in der Meldung selbst liegt). Schriftzug: Spec-Entscheidung 28 dp halbfett, Laufweite +15 %, Mittelpunkt in der Bildmitte (19 Visual/Audio nennt nur „gesperrt gesetzt“).
 
 **2 · Installationsanleitung, Variante Start (Tab, leer; REF)**
 
 ```text
 y=0    ┌──────────────────────────────────────┐
        │ 9:41                          ●●● ▮  │  Safe Area oben (47)
+y=47   │ ╭──────────────────────────────────╮ │
+       │ │ (!) Probe im Browser · …       › │ │  Band ab dem Start (S Regel 18),
+y=79   │ ╰──────────────────────────────────╯ │  Tipp ohne Wirkung bis zur Welt
        │          L I N I E N W E R K         │  Ladebildschirm bleibt dahinter
 y≈470  │╭────────────────────────────────────╮│  sheet_oben (Richtwert, Kopf misst)
        ││ Linienwerk installieren             ││  Titelzeile 44, kein Griff
@@ -142,7 +158,7 @@ y=810  │╰──────────────────────�
 y=844  └──────────────────────────────────────┘  Safe Area unten (34)
 ```
 
-**2b · Installationsanleitung, Variante Menü (Tab, Ebene 2; REF)**
+**2b · Installationsanleitung, Variante Menü (Tab mit Speicher, Ebene 2; REF)**
 
 ```text
 y≈420  ╭─────────────── ═══ ──────────────────╮  sheet_oben; Griff 12
@@ -162,11 +178,35 @@ y=794  │ ╰──────────────╯ ╰─────�
 y=810  ╰──────────────────────────────────────╯
 ```
 
+**2c · Installationsanleitung, Variante Menü ohne Speicher (Tab, L10, Ebene 2; REF)** — Review-Befund 3, Spec-Entscheidung des Nutzers 2026-12-10. Der Eintrag „In die App umziehen“ bleibt im Menü frei (`spielstand.md`, UR15); die Anleitung zeigt statt des Export-Hinweises den Satz zum leeren Fenster, und „Exportieren“ ist nach L3 gesperrt.
+
+```text
+y≈396  ╭─────────────── ═══ ──────────────────╮  sheet_oben (Richtwert, Kopf misst)
+       │ ‹ Zurück  Linienwerk installieren    │  Titelzeile 44
+       │ Dein Spielstand ist nur in der App   │  Lesezeile Sicherheit (Rolle Feld)
+       │ dauerhaft sicher.                    │
+       │ In diesem Fenster ist nichts         │  Lesezeile statt Export-Hinweis,
+       │ gesichert. In der App beginnst du    │  Rolle Nebentext (Spec-Entscheidung)
+       │ mit einer neuen Welt.                │
+       │ (1) Tippe auf das Teilen-Symbol [⍐]. │
+       │ (2) Wähle „Zum Home-Bildschirm“.     │
+       │ (3) Öffne Linienwerk vom Home-Bild.. │
+y=555,7│- - - - - - - - - - - - - - - - - - - │  daumen_oben
+y=722  │     In diesem Fenster wird nichts …  │  Grund nach L3 (im Bild ganz, einzeilig), 24 dp, Rolle
+y=746  │ ╭──────────────╮ ╭────────────────╮  │  Nebentext Knochenweiß, rechtsbündig
+       │ │  Schließen   │ │  Exportieren   │  │  „Exportieren“ 40 %, ohne Wirkung
+y=794  │ ╰──────────────╯ ╰────────────────╯  │
+y=810  ╰──────────────────────────────────────╯
+```
+
+Der Grund steht als eigene Zeile direkt über der Knopfzeile, weil unter ihr nur `rand_unten` liegt (L3: „darunter oder am Knopf“; Spec-Entscheidung). Er läuft über die volle Innenbreite, rechtsbündig unter dem Ende von „Exportieren“, und ist auf allen Fixtures einzeilig (40 Zeichen, etwa 224 dp in Rolle Nebentext; 320 × 568 hat 288 dp). Die Zeile zählt zum Bedienbereich: Knopfzeile 64 + Grund 24 = 88 dp, weit unter dem Drittel; `daumen_oben` bleibt 555,7 / 451,3 / 385,3. Lage REF: Grund 722–746, Knöpfe 746–794; SE 579–603 und 603–651; 320 × 568 480–504 und 504–552.
+
 **3 · Gründungsblatt im Ablauf (erster Start, leer; REF)** — Form und Inhalt gehören 18; hier nur, wie es im Einstieg erscheint, mit den Maßen aus Layout Zones (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-5).
 
 ```text
 y=0    ┌──────────────────────────────────────┐
-       │ (!) Probe im Browser · …           › │  nur im Tab: Band (über der Abdeckung)
+       │ (!) Probe im Browser · …           › │  nur im Tab: Band (über der Abdeckung),
+       │                                      │  Tipp ohne Wirkung bis zur Welt
        │   Karte, Abdeckung 82 %              │
        │      ◜ Hamburg ◝                     │  offener Führungsring um Hamburg
 y=439  │╭────────────────────────────────────╮│  Blatt Knochenweiß, Petrol-Text
@@ -222,11 +262,11 @@ y=844  └───────────────────────�
 **4b · Textkarte, Teil 1, Schritt 5 „Leiste“ (App, REF)**
 
 ```text
-y=575  │ ╭──────────────────────────────────╮ │
+y=555,5│ ╭──────────────────────────────────╮ │
        │ │ Leiste                     5 / 5 │ │
        │ │ Braucht dich das Netz, zeigt es  │ │
        │ │ hier Brennpunkte. Im Kontor:     │ │
-       │ │ Kasse 100 000 und Spielstand.    │ │  3 Zeilen → Karte beginnt bei 555
+       │ │ Kasse 100 000 und Spielstand.    │ │  3 Zeilen → Karte beginnt bei 555,5
 y=666  │ │ ╭────────────╮  ╭──────────────╮ │ │
        │ │ │Überspringen│  │  Los geht’s  │ │ │  Schlusswort statt „Weiter ›“
 y=730  │ ╰──────────────────────────────────╯ │
@@ -237,7 +277,7 @@ y=734  │ ┏━━━━━━━━━━━━━━━━━━━━━━
 y=844  └──────────────────────────────────────┘
 ```
 
-Bei drei Textzeilen ist die Karte 175 dp hoch (Oberkante 555); damit 4 dp Luft zur Hervorhebung bleiben, rückt die Hervorhebung nicht, sondern die Textkarte endet 8 dp über der Leiste und der Umriss liegt in diesen 8 dp (Spec-Entscheidung: Abstand Umriss–Pille 4 dp, Linie 2 dp, 2 dp Luft zur Karte).
+Bei drei Textzeilen ist die Karte 174,5 dp hoch (Oberkante 555,5); damit 4 dp Luft zur Hervorhebung bleiben, rückt die Hervorhebung nicht, sondern die Textkarte endet 8 dp über der Leiste und der Umriss liegt in diesen 8 dp (Spec-Entscheidung: Abstand Umriss–Pille 4 dp, Linie 2 dp, 2 dp Luft zur Karte).
 
 **5 · Teil 2, T2-1 „Marke“ (REF, Art Engpass)**
 
@@ -245,7 +285,7 @@ Bei drei Textzeilen ist die Karte 175 dp hoch (Oberkante 555); damit 4 dp Luft z
        │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  Abdeckung 82 %
        │░░░░░░░░░ ◜ ◆ ◝ Rotterdam ░░░░░░░░░░░░│  Marke in Zinnober (echt), offener
        │░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░│  Ring Knochenweiß, Kreis
-y=575  │ ╭──────────────────────────────────╮ │
+y=555,5│ ╭──────────────────────────────────╮ │  3 Zeilen (2 Zeilen: 575)
        │ │ Brennpunkt                 1 / 2 │ │
        │ │ Dein erster Brennpunkt. Eine Ecke│ │  Text je Art (`ei_t2_art_<art>`,
        │ │ auf der Karte heißt: hier stockt │ │  Tabelle unten); der Satz über die
@@ -263,7 +303,8 @@ Der Ring ist um einen Hafen (Engpass, Frachtberg) ein Kreis, um eine Linie (Hink
 
 ```text
 y=426  │╭────────────── ═══ ─────────────────╮│  sheet_oben (brennpunkt.md)
-       ││ ◆ Rotterdam · Engpass · Kai         ││  Titelzeile, Ebene 1 ohne „‹ Zurück“
+       ││ ◆ Rotterdam · Engpass · Kai         ││  Titelzeile, Ebene 1 ohne „‹ Zurück“;
+       ││ ░ Sheet außer Zeile 2 von Feld 1 ░  ││  unter Abdeckung 82 % (Layout Zones)
        ││ Stau seit 9 h · 4 Schiffe warten …  ││  Beleg
 y=506  ││- - - - - - - - - - - - - - - - - - -││  daumen_oben
        ││   Hafen ansehen                   › ││  60
@@ -273,7 +314,7 @@ y=506  ││- - - - - - - - - - - - - - - - - - -││  daumen_oben
        ││ │┃┄┄┄ Plus · mittel · lohnt ab …┃ │ ││  Knochenweiß um Zeile 2, Abstand 4,
        ││ │┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │ ││  Radius 6; Messing bleibt (echt)
 y=626  ││ ╰─────────────────────────────────╯ ││
-y=635  ││ ╭─────────────────────────────────╮ ││  Textkarte liegt über Feld 2, Feld 3
+y=635,5││ ╭─────────────────────────────────╮ ││  Textkarte liegt über Feld 2, Feld 3
        ││ │ Prognose                  2 / 2 │ ││  und der Knopfzeile des Sheets, sie
        ││ │ Vor dem Bestätigen steht die    │ ││  deckend (EI-UX-OQ-2, entschieden)
        ││ │ Prognose: so wirkt die Maßnahme │ ││
@@ -285,14 +326,74 @@ y=810  │╰─┴─────────────────┴──�
 y=844  └──────────────────────────────────────┘
 ```
 
+**7 · Meldebildschirm, Beispiel L4 „Bitte aktualisieren“ (Tab, REF)** — Sheet von 17 über dem Ladebildschirm (19 Visual/Audio; Review-Befund 1). Maße in Layout Zones, Texte je Grund in Component Inventory.
+
+```text
+y=0    ┌──────────────────────────────────────┐
+       │ 9:41                          ●●● ▮  │
+y=47   │ ╭──────────────────────────────────╮ │
+       │ │ (!) Probe im Browser · …       › │ │  nur im Tab; Tipp ohne Wirkung
+y=79   │ ╰──────────────────────────────────╯ │
+y≈422  │          L I N I E N W E R K         │  Ladebildschirm dahinter, unverändert
+y=570  │╭────────────────────────────────────╮│  sheet_oben = H − safe_u − sheet_min
+       ││ Laden gescheitert                   ││  Titelzeile 44, kein Griff, kein „‹ Zurück“
+y=614  ││ Bitte aktualisieren.                ││  Grund-Zeile 24, Knochenweiß, Feld halbfett
+y=638  ││ Dein Spielstand stammt aus einer    ││  Satz Rolle Feld, 2 Zeilen à 19,5
+       ││ neueren Version von Linienwerk. Er  ││
+       ││ bleibt unverändert.                 ││  (ASCII bricht enger als 358 dp)
+y=677  ││                                     ││  Luft ≥ 8
+y=698  ││ Exportieren                       › ││  Eintrag E1, 48, Trennlinie oben
+y=746  ││ ╭───────────────╮ ╭───────────────╮ ││
+       ││ │   Neue Welt   │ │   Neu laden   │ ││  Knopfzeile E6: links Umriss (kein
+y=794  ││ ╰───────────────╯ ╰───────────────╯ ││  Zinnober), rechts Primär-Fläche
+y=810  │╰────────────────────────────────────╯│  rand_unten 16
+y=844  └──────────────────────────────────────┘
+```
+
+L6 trägt den Eintrag „Rohexport ›“ statt „Exportieren ›“. L7 hat keinen Knopf „Neue Welt“; „Neu laden“ nimmt die volle Breite (E6). In der App fehlt das Band, sonst gleich.
+
+**8 · Uhr-Rückfrage, L8 „Uhr unplausibel“ (App, REF)** — Sheet von 17 über dem Ladebildschirm (19 Visual/Audio).
+
+```text
+y=0    ┌──────────────────────────────────────┐
+y≈422  │          L I N I E N W E R K         │  Ladebildschirm dahinter
+y=570  │╭────────────────────────────────────╮│  sheet_oben (sheet_min)
+       ││ Stimmt das Datum?                   ││  Titelzeile 44, kein Griff
+y=614  ││ Uhr unplausibel.                    ││  Grund-Zeile 24
+y=638  ││ 10. Dezember 2026, 14:32            ││  Datumszeile 24, Rolle Titel 17 fett
+y=662  ││ Das zeigt die Uhr deines Geräts.    ││  Satz Rolle Feld, 3 Zeilen à 19,5
+       ││ Stimmt es, rechnet das Netz die     ││
+       ││ ganze Zeit nach. Die Spielzeit kann ││
+       ││ danach nicht zurück.                ││  (ASCII bricht enger als 358 dp)
+y=720,5││                                     ││
+y=746  ││ ╭───────────────╮ ╭───────────────╮ ││
+       ││ │     Nein      │ │[Icon]Ja,stimmt│ ││  links Sekundär (Umriss), rechts
+y=794  ││ ╰───────────────╯ ╰───────────────╯ ││  Primär als Umriss mit Icon (E6,
+y=810  │╰────────────────────────────────────╯│  unumkehrbar), kein Zinnober
+y=844  └──────────────────────────────────────┘
+```
+
+**8b · Uhr-Rückfrage, L9 „Ungültige Geräteuhr“ und Zustand nach „Nein“ (REF)** — R1 ohne Knopfzeile und ohne Griff; es gibt keine Aktion (19 UI Requirements: „bei ungültiger Uhr keine“).
+
+```text
+y=570  │╭────────────────────────────────────╮│  sheet_oben (sheet_min)
+       ││ Geräteuhr prüfen                    ││  Titelzeile 44
+y=614  ││ Ungültige Geräteuhr.                ││  Grund-Zeile 24 (nach „Nein“:
+y=638  ││ Dein Gerät meldet ein Datum, mit    ││  „Uhr unplausibel.“), Satz Rolle Feld
+       ││ dem Linienwerk nicht rechnen kann.  ││  3 Zeilen
+       ││ Stell die Uhr richtig und öffne     ││
+       ││ Linienwerk neu.                     ││
+y=810  │╰────────────────────────────────────╯│  kein Bedienelement
+```
+
 ### Layout Zones
 
-**Textkarte, Lage (alle Schritte außer T2-2).** Breite B − 2 · `rand_ui`, seitlich `rand_ui` 16. Unterkante 8 dp über der Oberkante der Leiste: REF 730, SE 587, 320 × 568 488 (19 Regel 5: „über der Leiste“). Innenrand 16 dp. Aufbau von oben: Titelzeile 20 dp (Titel links, Schrittanzeige rechts), 4 dp, Text (Zeilen à 19,5 dp), 12 dp, Knopfzeile 48 dp, 16 dp.
+**Textkarte, Lage (alle Schritte außer T2-2).** Breite B − 2 · `rand_ui`, seitlich `rand_ui` 16. Unterkante 8 dp über der Oberkante der Leiste: REF 730, SE 587, 320 × 568 488 (19 Regel 5: „über der Leiste“). Innenrand 16 dp. Aufbau von oben: Titelzeile 20 dp (Titel links, Schrittanzeige rechts), 4 dp, Text (Zeilen à 19,5 dp), 12 dp, Knopfzeile 48 dp, 16 dp. Höhe der Karte bei n Textzeilen: 16 + 20 + 4 + n · 19,5 + 12 + 48 + 16 = 116 + n · 19,5 dp (2 Zeilen 155, 3 Zeilen 174,5, 6 Zeilen 233; nachgerechnet nach Review-Befund 13, die Tabelle nannte vorher 155,5 und 175).
 
 | Text | Höhe der Karte | Oberkante REF / SE / 320 | Knöpfe REF / SE / 320 |
 | ---- | ---- | ---- | ---- |
-| 2 Zeilen | 155,5 | 574,5 / 431,5 / 332,5 | 666–714 / 523–571 / 424–472 |
-| 3 Zeilen | 175 | 555 / 412 / 313 | wie oben |
+| 2 Zeilen | 155 | 575 / 432 / 333 | 666–714 / 523–571 / 424–472 |
+| 3 Zeilen | 174,5 | 555,5 / 412,5 / 313,5 | wie oben |
 | Obergrenze (Spec-Entscheidung) | Text höchstens 6 Zeilen, darüber scrollt der Text in der Karte | – | Knöpfe bleiben unten |
 
 Alle Knöpfe liegen unter `daumen_oben` (555,7 / 451,3 / 385,3), auch bei 130 %: Die Karte wächst nur nach oben, die Knopfzeile bleibt (19 UI Requirements, Barrierefreiheit; AC-6).
@@ -301,13 +402,32 @@ Alle Knöpfe liegen unter `daumen_oben` (555,7 / 451,3 / 385,3), auch bei 130 %:
 
 | Fixture | Hervorhebung endet | Knopfzeile Karte | Oberkante bei 3 Zeilen | Luft |
 | ---- | ---- | ---- | ---- | ---- |
-| REF, Sheet eines Hafens, `zeile_h` 60 | 618 | 746–794 | 635 | 17 dp |
-| SE, `zeile_h` 80 | 439 | 603–651 | 492 | 53 dp |
-| 320 × 568, `zeile_h` 80 | 340 | 504–552 | 393 | 53 dp |
+| REF, Sheet eines Hafens, `zeile_h` 60 | 618 | 746–794 | 635,5 | 17,5 dp |
+| SE, `zeile_h` 80 | 439 | 603–651 | 492,5 | 53,5 dp |
+| 320 × 568, `zeile_h` 80 | 340 | 504–552 | 393,5 | 53,5 dp |
 
-Feldmaße aus `brennpunkt.md`, Layout Zones (`daumen_oben` 506 / 303 / 204; „Hafen ansehen“ 60; Feld 56 bzw. 76 + 4).
+Feldmaße aus `brennpunkt.md`, Layout Zones (`daumen_oben` 506 / 303 / 204; „Hafen ansehen“ 60; Feld 56 bzw. 76 + 4). Ein Maß für alle Fixtures (Review-Befund 8): Die Oberkante der Karte liegt nie über der Unterkante des Umrisses + 8 dp, also 626 / 447 / 348 dp.
+
+**Sheet in T2-2 gedämpft (Spec-Entscheidung, Review-Befund 5; so im Mockup Block 3).** Solange T2-2 steht, liegt über dem Brennpunkt-Sheet dieselbe Abdeckung wie über der Karte: Petrol-Grund `#0C3440` mit 82 %, ohne weichen Rand an den Sheet-Kanten. Frei bleiben nur die hervorgehobene Prognose-Zeile samt Umriss (4 dp Abstand, Radius 6) und die Textkarte, die ohnehin darüber liegt. Gedämpft sind also Griff, Titelzeile, Beleg, „Hafen ansehen“, der Rest von Feld 1 und, unter der Karte, Feld 2, Feld 3 und die Knopfzeile. Kontrast wie bei der Karte: Der Umriss Knochenweiß gegen die Abdeckung über Petrol-Hoch hat 9,96:1, im ungünstigsten Fall über einer Knochenweiß-Fläche 6,48:1 (Accessibility). Nach „Verstanden“ fällt die Dämpfung mit der Karte weg (Transitions).
 
 **Installationsanleitung.** Sheet nach 17 (R1) ohne Felder: `bedien_h` 0, `daumen_oben` = Drittel. Knopfzeile 48 + `rand_unten` 16 an der Unterkante. Kopf: Titelzeile 44; Lesezeile Sicherheit (Rolle Feld, 2 Zeilen); drei Schrittzeilen je mindestens 44 dp (Ziffernkreis 24 dp Umriss Knochen-Zwei, Text Rolle Feld, bricht um); Lesezeile Haltbarkeit (Rolle Nebentext). Richtwert `sheet_oben` REF etwa 470, 320 × 568 etwa 204; reicht der Platz nicht, scrollt der Kopf (17 Formel `sheet_oben`). Variante Start: kein Griff, kein Schließen außer dem Knopf (Spec-Entscheidung; es gibt keine Karte zum Antippen, und ein Zuziehen ließe einen leeren Ladebildschirm zurück).
+
+**Installationsanleitung, Variante Menü ohne Speicher (Wireframe 2c).** Kopf wie Variante Menü, die Lesezeile Export-Hinweis ist durch den Satz zum leeren Fenster ersetzt (Rolle Nebentext). Bedienbereich von unten: `rand_unten` 16, Knopfzeile 48, Grund-Zeile 24 (L3); zusammen 88 dp, unter dem Drittel, also `daumen_oben` 555,7 / 451,3 / 385,3. Grund REF 722–746 / SE 579–603 / 320 × 568 480–504; Knöpfe 746–794 / 603–651 / 504–552.
+
+**Meldebildschirm und Uhr-Rückfrage (Wireframes 7, 8, 8b; Spec-Entscheidung zur Form nach 19 Visual/Audio: „Sheets von 17“).** Sheet nach R1 als Ebene 1 über dem Ladebildschirm, Petrol-Hoch `#184C58`, Radius 12 oben, **ohne Griff** und ohne Schließen außer den Knöpfen, wie die Anleitung, Variante Start: Unter dem Sheet liegt keine Karte, ein Zuziehen ließe einen leeren Ladebildschirm zurück. Keine Felder, `liste_min` 0, `daumen_oben` = Drittel (555,7 / 451,3 / 385,3).
+
+- **Kopf von oben:** Titelzeile 44 (Rolle Titel); Grund-Zeile 24 (L1, Knochenweiß, Rolle Feld halbfett statt Nebentext wie in L1, Spec-Entscheidung: auf diesen Bildschirmen ist der Grund die Hauptaussage; in EI-UX-OQ-10 geführt); nur Uhr-Rückfrage L8: Datumszeile 24 (Rolle Titel 17 dp fett); Satz in Rolle Feld, Knochenweiß, Zeilen à 19,5 dp; darunter mindestens 8 dp Luft.
+- **Bedienbereich von unten:** `rand_unten` 16, Knopfzeile 48 (E6); beim Meldebildschirm darüber der Eintrag „Exportieren ›“ bzw. „Rohexport ›“ 48 dp (E1, ohne Felder 48 dp), direkt auf der Knopfzeile. L9 und der Zustand nach „Nein“ haben keinen Bedienbereich, nur `rand_unten` (R1, Variante ohne Knopfzeile).
+- **Höhe** nach 17 Formel `sheet_oben`: Inhalt = Kopf + Luft 8 + Bedienbereich, mindestens `sheet_min` 240. Bei kurzem Inhalt gilt `sheet_min`; der Kopf beginnt dann an der Oberkante, der Bedienbereich bleibt unten, die Luft liegt dazwischen.
+
+| Bildschirm | Inhalt REF (Satzzeilen) | `sheet_oben` REF / SE / 320 | Eintrag REF / SE / 320 | Knöpfe REF / SE / 320 |
+| ---- | ---- | ---- | ---- | ---- |
+| Meldung L4 bis L7, Satz 2 Zeilen | 44 + 24 + 39 + 8 + 48 + 64 = 227 → 240 | 570 / 427 / 328 | 698–746 / 555–603 / 456–504 | 746–794 / 603–651 / 504–552 |
+| Meldung, Satz 3 Zeilen (320 × 568 bei langer Sprache) | 246,5 | 563,5 / 420,5 / 321,5 | wie oben | wie oben |
+| Uhr-Rückfrage L8, Satz 3 Zeilen | 44 + 24 + 24 + 58,5 + 8 + 64 = 222,5 → 240 | 570 / 427 / 328 | – | 746–794 / 603–651 / 504–552 |
+| L9, nach „Nein“, Satz 3 Zeilen | 44 + 24 + 58,5 + 16 = 142,5 → 240 | 570 / 427 / 328 | – | – |
+
+Kopf auf REF, Meldung L4: Titel 570–614, Grund 614–638, Satz 638–677. Uhr-Rückfrage L8: Titel 570–614, Grund 614–638, Datum 638–662, Satz 662–720,5. Eintrag und Knöpfe liegen auf allen Fixtures unter `daumen_oben` (Eintrag ab 698 / 555 / 456 gegen 555,7 / 451,3 / 385,3). Die Knöpfe sind halbe Breite: REF (358 − 8) / 2 = 175 dp, 320 × 568 (288 − 8) / 2 = 140 dp, Abstand 8 dp (Spec-Entscheidung wie Variante Menü). Im Tab steht über allem das Band (REF 47–79); es berührt das Sheet auf keinem Fixture. Bei 130 % wächst der Kopf nach oben bis `sheet_oben` nach 17 und scrollt dann; Eintrag und Knopfzeile bleiben stehen.
 
 **Gründungsblatt (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-5).** Inhalt, Reihenfolge und Elementmaße gehören 18 (UI Requirements); diese Spec legt die Lage bei geschlossener Tastatur fest. Bei offener Tastatur gelten 18 UI Requirements und 17 Regel 13 (`interaction-patterns.md` E7).
 
@@ -334,11 +454,24 @@ Gibt es „Abbrechen“ (alte Welt, „Laden gescheitert“; 18 UI Requirements)
 | Anleitung, Sheet | unten | Petrol-Hoch `#184C58`, Radius 12 oben; Variante Start ohne Griff | – | Variante Menü: Griff, „‹ Zurück“ | R1, R2 |
 | Titelzeile | Kopf | 44 dp, Rolle Titel | „Linienwerk installieren“ | „‹ Zurück“ nur Variante Menü | R2 |
 | Satz zur Sicherheit | Kopf | Lesezeile Rolle Feld, Knochenweiß | „Dein Spielstand ist nur in der App dauerhaft sicher.“ | nein | L1 |
-| Export-Hinweis (nur Menü) | Kopf | Lesezeile Rolle Nebentext | „Exportiere zuerst deinen Stand. In der App holst du ihn mit „Spielstand importieren“ zurück.“ | nein | L1 |
+| Export-Hinweis (nur Menü, mit Speicher) | Kopf | Lesezeile Rolle Nebentext | „Exportiere zuerst deinen Stand. In der App holst du ihn mit „Spielstand importieren“ zurück.“ | nein | L1 |
 | Schrittzeile | Kopf | ≥ 44 dp; Ziffer 13 dp im Kreis 24 dp (Umriss 1,5 Knochen-Zwei), Text Rolle Feld; Teilen-Symbol als Umriss-Icon 16 dp im Text | iOS: „Tippe auf das Teilen-Symbol [⍐].“, „Wähle „Zum Home-Bildschirm“.“, „Öffne Linienwerk vom Home-Bildschirm.“ Sonst: „Öffne das Menü des Browsers.“, „Wähle „Zum Startbildschirm hinzufügen“.“, „Öffne Linienwerk vom Startbildschirm.“ | nein | L1 (nummeriert, neu) |
 | Haltbarkeit | Kopf | Lesezeile Rolle Nebentext, Knochen-Zwei | „Im Browser bleibt dein Stand womöglich nur einige Tage.“ | nein | L1 |
 | „Im Browser probieren“ | Knopfzeile | Umriss-Knopf 48 dp, volle Breite, Radius 24, 1,5 dp Knochen-Zwei | „Im Browser probieren“ | ja | E6 (ein Knopf) |
 | „Schließen“, „Exportieren“ | Knopfzeile (Menü) | sekundär links, primär rechts (Knochenweiß-Fläche, Petrol-Text) | – | ja | E6 |
+| Satz zum leeren Fenster (nur Menü ohne Speicher, L10) | Kopf, statt Export-Hinweis | Lesezeile Rolle Nebentext | „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ (Spec-Entscheidung, Review-Befund 3) | nein | L1 |
+| Grund am Knopf „Exportieren“ (nur Menü ohne Speicher) | Zeile 24 dp direkt über der Knopfzeile, rechtsbündig | Rolle Nebentext, Knochenweiß, volle Deckkraft; „Exportieren“ 40 % | „In diesem Fenster wird nichts gesichert.“ (Satz von S, UI Requirements, wie beim Import; `spielstand.md`, UR15) | „Exportieren“ ohne Wirkung | L3 |
+| Meldebildschirm, Sheet | unten, über dem Ladebildschirm | Petrol-Hoch, Radius 12 oben, ohne Griff | – | nur Eintrag und Knöpfe | R1 (ohne Griff, siehe EI-UX-OQ-10) |
+| Titel der Meldung | Kopf | Titelzeile 44, Rolle Titel | „Laden gescheitert“ (Spec-Entscheidung: Name des Zustands bei S und 18) | nein | R2 ohne „‹ Zurück“ |
+| Grund-Zeile | erste Lesezeile | 24 dp, Knochenweiß, Rolle Feld halbfett | je Grund, Tabelle „Meldung und Uhr-Rückfrage je Grund“ | nein | L1 (Grund-Zeile) |
+| Satz zur Meldung | Kopf | Rolle Feld, Knochenweiß, bricht um | je Grund, Tabelle unten | nein | L1 |
+| „Exportieren ›“ bzw. „Rohexport ›“ | über der Knopfzeile | Eintrag 48 dp, Trennlinie 1 dp Knochen-Zwei 25 % oben | „Exportieren“ (L4, L5, L7), „Rohexport“ (L6) (`spielstand.md`, Zeile Meldebildschirm; 19 Regel 2) | ja | E1 |
+| „Neue Welt“ | Knopfzeile links (L4 bis L6) | Umriss-Knopf 48 dp, Radius 24, 1,5 dp Knochen-Zwei, kein Zinnober (19 Visual/Audio) | „Neue Welt“ | ja | E6 (Sekundär) |
+| „Neu laden“ | Knopfzeile rechts; L7 volle Breite | Primär: Knochenweiß-Fläche, Petrol-Text halbfett | „Neu laden“ | ja | E6 |
+| Uhr-Rückfrage, Sheet | wie Meldebildschirm | wie Meldebildschirm; L9 und nach „Nein“ ohne Knopfzeile | – | L8: zwei Knöpfe | R1 (ohne Griff; ohne Knopfzeile) |
+| Datumszeile (nur L8) | unter der Grund-Zeile | 24 dp, Rolle Titel 17 dp fett, Knochenweiß | Datum und Uhrzeit der Geräteuhr nach Gebietsschema, etwa „10. Dezember 2026, 14:32“ | nein | L1 |
+| „Nein“ | Knopfzeile links (L8) | Sekundär, Umriss Knochen-Zwei | „Nein“ | ja | E6 |
+| „Ja, stimmt“ | Knopfzeile rechts (L8) | Primär als Umriss mit Icon für Unumkehrbares, kein Zinnober (Spec-Entscheidung nach E6: Die Spielzeit kann danach nicht zurück; Icon wie bei „Neue Welt“ und „Ersetzen“, Art Bible Abschnitt 7 offen) | „Ja, stimmt“ | ja | E6 (unumkehrbar) |
 | Gründungsblatt | unten, Lage nach Layout Zones | nach 18 | nach 18; Titel „Deine Reederei“ (`identitaet.titel`, EI-UX-OQ-4) | ja | E7 (Namensfeld als Ausnahme über `daumen_oben`), Tupfen (Gaps) |
 | Link „Spielstand importieren“ | unter „Reederei gründen“ | Textzeile 44 dp, Rolle Feld, Petrol, unterstrichen; ohne Speicher 40 % mit Grund (`spielstand.md`, UR15) | „Spielstand importieren“ | ja | E1 (Textform) |
 | Textkarte | über der Leiste; T2-2 über der Knopfzeile des Sheets | Knochenweiß `#ECE4D4`, Radius 12, Innenrand 16, Schatten keiner | Titel, Schrittanzeige, Text | Knöpfe | neu: Textkarte (Gaps) |
@@ -379,6 +512,18 @@ Beispielwerte der Startwelt: {Hafen} „Hamburg“, {Hafen A}–{Hafen B} „Ham
 
 **Schrittanzeige (Spec-Entscheidung).** „n / N“: N ist die Zahl der Schritte, für die die Karte beim Beginn des Teils ein Rechteck liefert (Teil 1: 5 in der App, 6 im Tab, 5 im Tab ohne Speicher; Teil 2: 2). Ohne Speicher (L10) zählt Schritt 6 nicht mit, obwohl das Band ein Rechteck liefert (EI-UX-OQ-7). Fällt ein Element während des Teils weg (19 Edge Cases, kein Rechteck), sinkt N beim nächsten Schritt ohne Bewegung; n zählt nur gezeigte Schritte. Grund: „4 / 6“ sagt dem Spieler, wie lange der Lotse noch spricht; eine Lücke („1 / 5“, dann „3 / 5“) sähe wie ein Fehler aus.
 
+**Meldung und Uhr-Rückfrage je Grund** (Review-Befund 1). Die Grund-Zeile übernimmt den Namen der Meldung wörtlich aus S (UI Requirements, Meldungstabelle) und dem Kern (UI Requirements), mit Punkt. L7 übernimmt den ganzen Text aus Weltdaten (Edge Cases, UI Requirements, AC-22) wörtlich: Der erste Satz steht als Grund-Zeile, der Rest als Satz, zusammen genau der Text von Weltdaten. Aktionen nach 19 Regel 2 und UI Requirements. Titel und alle übrigen Sätze sind Spec-Entscheidungen; sie versprechen nichts, was keine Quelle deckt (etwa nicht, dass „Neu laden“ eine neue Version holt).
+
+| Nr | Titel | Grund-Zeile (Quelle) | Satz | Eintrag | Knopfzeile links / rechts |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| L4 | Laden gescheitert | „Bitte aktualisieren.“ (Kern, S) | „Dein Spielstand stammt aus einer neueren Version von Linienwerk. Er bleibt unverändert.“ (Kern: „Spielstand ist neuer als der Build“) | „Exportieren ›“ | „Neue Welt“ / „Neu laden“ |
+| L5 | Laden gescheitert | „Migration gescheitert.“ (Kern, S) | „Dein Spielstand ließ sich nicht auf diese Version übertragen. Er bleibt unverändert.“ (Kern: „Fehlermeldung, Spielstand unverändert“) | „Exportieren ›“ | „Neue Welt“ / „Neu laden“ |
+| L6 | Laden gescheitert | „Beide Spielstandplätze ungültig.“ (Kern, S) | „Nichts wurde überschrieben. Der Rohexport sichert die Daten, wie sie sind.“ (erster Satz wörtlich Kern) | „Rohexport ›“ (S Regel 15; `spielstand.md` Zustand 3) | „Neue Welt“ / „Neu laden“ |
+| L7 | Laden gescheitert | „Spieldaten beschädigt.“ (Weltdaten) | „Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update.“ (wörtlich Weltdaten) | „Exportieren ›“ (Weltdaten: „Spielstand exportieren“) | – / „Neu laden“ volle Breite; kein „Neue Welt“ (19 Regel 2) |
+| L8 | Stimmt das Datum? | „Uhr unplausibel.“ (Kern, S) | Datumszeile „{Datum}, {Uhrzeit}“, dann „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ (Kern, Edge Cases Uhr) | – | „Nein“ / „Ja, stimmt“ (19 UI Requirements) |
+| L8 nach „Nein“ | Geräteuhr prüfen | „Uhr unplausibel.“ | „Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“ (Kern: „bei Nein rechnet er nicht und fragt beim nächsten Start erneut“) | – | keine (Spec-Entscheidung, EI-UX-OQ-15) |
+| L9 | Geräteuhr prüfen | „Ungültige Geräteuhr.“ (Kern, S) | „Dein Gerät meldet ein Datum, mit dem Linienwerk nicht rechnen kann. Stell die Uhr richtig und öffne Linienwerk neu.“ | – | keine (19: „bei ungültiger Uhr keine“) |
+
 ### Information Hierarchy
 
 Textkarte:
@@ -394,13 +539,19 @@ Installationsanleitung:
 3. **Was, wenn nicht?** Haltbarkeit im Browser, leiser in Knochen-Zwei.
 4. **Ausweg:** „Im Browser probieren“ als Umriss, nicht als Fläche, damit Installieren der naheliegende Weg bleibt (19 Regel 3: Umriss-Knopf).
 
+Meldebildschirm und Uhr-Rückfrage:
+1. **Was ist los?** Grund-Zeile.
+2. **Ist mein Stand weg?** Der Satz, wo es stimmt mit „unverändert“ bzw. „unberührt“; bei L8 zuerst das Datum.
+3. **Sichern:** „Exportieren ›“ als Eintrag direkt über den Knöpfen.
+4. **Weiter:** „Neu laden“ bzw. „Ja, stimmt“ rechts; „Neue Welt“ und „Nein“ links als Umriss.
+
 ---
 
 ## States & Variants
 
 | Zustand / Variante | Auslöser | Was sich ändert | Quelle |
 | ---- | ---- | ---- | ---- |
-| **Tab** | `display-mode` nicht `standalone` | Bei leerem Speicher zuerst die Anleitung (L3); Hinweisband „Probe im Browser“ steht ab der Gründung; Teil 1 hat 6 Schritte (ohne Speicher 5, siehe unten); Menü Spielstand hat „In die App umziehen“ | 19 Regeln 2, 3, 7 |
+| **Tab** | `display-mode` nicht `standalone` | Bei leerem Speicher zuerst die Anleitung (L3); Hinweisband „Probe im Browser“ steht ab dem Start (S Regel 18), auch über Ladebildschirm, Anleitung, Gründungsblatt, Meldebildschirm und Uhr-Rückfrage; solange keine Welt angelegt oder geladen ist, bewirkt ein Tipp darauf nichts, wie während eines Schritts (Entscheidung des Nutzers 2026-12-10, Review-Befund 2; kein GDD geändert); Teil 1 hat 6 Schritte (ohne Speicher 5, siehe unten); Menü Spielstand hat „In die App umziehen“ | 19 Regeln 2, 3, 7 |
 | **Installierte App** | `display-mode: standalone` | Keine Anleitung; bei leerem Speicher direkt das Gründungsblatt mit „Spielstand importieren“ (L2); Teil 1 hat 5 Schritte; kein Band „Probe im Browser“ | 19 Regel 2, Edge Cases Umzug |
 | **5 Schritte** | App | Schritt 5 trägt „Los geht’s“, Anzeige „5 / 5“ | 19 Regel 7 |
 | **6 Schritte** | Tab mit Speicher | Schritt 5 trägt „Weiter ›“; Schritt 6 zeigt das Band (Hervorhebung oben, Karte unten), trägt „Los geht’s“, Anzeige „6 / 6“ | 19 Regel 7 |
@@ -413,11 +564,19 @@ Installationsanleitung:
 | **Wiederaufnahme nach Schließen** | App während Teil 1 oder 2 geschlossen | Werte nicht gesetzt; beim nächsten Start Teil 1 nach Lauf, Folge und Schließen eines Nachweises ab Schritt 1. Keine Lesezeile „Weiter, wo du warst“ (Spec-Entscheidung: der Teil dauert 30 bis 45 s, ein Neubeginn kostet weniger als eine Erklärung) | 19 Edge Cases |
 | **Gründungsblatt geschlossen** | App schließt bei offenem Blatt | Eingabe verloren; nächster Start zeigt wieder Anleitung (Tab) bzw. Blatt (App) | 18 Edge Cases |
 | **Speicher gelöscht (Safari)** | Spielstand meldet „leer“ | Anleitung wie beim ersten Start, ohne Hinweis auf den Verlust | 19 Edge Cases |
-| **Ohne Speicher (L10)** | IndexedDB fehlt | Sheet „Speichern nicht möglich“ (SP4), dann Gründungsblatt; Link „Spielstand importieren“ gesperrt (40 %, Grund „In diesem Fenster wird nichts gesichert.“); danach Teil 1; Band „Speichern nicht möglich“ statt „Probe im Browser“. Schritt 6 entfällt auch im Tab: Teil 1 hat 5 Schritte, Schritt 5 trägt „Los geht’s“, Anzeige „5 / 5“; das Band hat keinen Umzug-Weg, und der Text von Schritt 6 träfe nicht zu (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-7) | 19 Edge Cases, Regel 7; `spielstand.md` UR15 |
+| **Ohne Speicher (L10)** | IndexedDB fehlt | Sheet „Speichern nicht möglich“ (SP4), dann Gründungsblatt; Link „Spielstand importieren“ gesperrt (40 %, Grund „In diesem Fenster wird nichts gesichert.“); danach Teil 1, sobald der Kern Live ist und das Blatt abgeglitten ist; eine Platzbestätigung gibt es nicht, weil nichts geschrieben wird (Spec-Entscheidung nach Review-Befund 9; 18 States „Gegründet ohne Platzbestätigung“; Nachzug in 19 Regel 4: EI-UX-OQ-13); Band „Speichern nicht möglich“ statt „Probe im Browser“. Schritt 6 entfällt auch im Tab: Teil 1 hat 5 Schritte, Schritt 5 trägt „Los geht’s“, Anzeige „5 / 5“; das Band hat keinen Umzug-Weg, und der Text von Schritt 6 träfe nicht zu (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-7) | 19 Edge Cases, Regel 7; `spielstand.md` UR15 |
 | **Schreiben der neuen Welt scheitert** | Regel 4 | Ladebildschirm mit Sheet „Speichern nicht möglich“, dann mit Band; kein Teil 1, kein Weg zum Blatt bis zum Neuladen | 19 Regel 4; `spielstand.md` Zustand 5 |
 | **Band mit Aktion während eines Schritts** | „Speicher voll“ oder „Nicht gesichert“ erscheint | Schritt bleibt; Band über der Abdeckung, Tipp ohne Wirkung. Der Weg zum Export ist ein Tipp auf „Überspringen“ (Spec-Entscheidung, beantwortet 19 OQ-9) | 19 Regel 6 |
 | **Kern nicht Live** | Nachholen | Schritt bleibt; in T2-2 zeigt der verdeckte Primärknopf „Netz holt auf“ (unsichtbar unter der Karte, sichtbar nach „Verstanden“) | 19 Edge Cases; `brennpunkt.md` Zustand 7 |
-| **Uhr-Rückfrage, „woanders geöffnet“** | Kern lädt mit Rückfrage; Sperre von Spielstand | Schritt endet sofort, Werte unverändert; Rückfrage bzw. Sperre steht | 19 Edge Cases |
+| **Uhr-Rückfrage, „woanders geöffnet“** | Kern lädt mit Rückfrage; Sperre von Spielstand | Schritt endet sofort, Werte unverändert; Rückfrage bzw. Sperre steht. Die Rückfrage steht auch mitten im Besuch über dem Ladebildschirm, der Karte und Stapel deckt (Spec-Entscheidung: der Kern steht in Laden; EI-UX-OQ-15) | 19 Edge Cases |
+| **Anleitung, Menü ohne Speicher** | Tab, L10, Menü Spielstand → „In die App umziehen“ | Satz „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ statt des Export-Hinweises; „Exportieren“ 40 % ohne Wirkung, Grund „In diesem Fenster wird nichts gesichert.“ direkt über der Knopfzeile; „Schließen“ und „‹ Zurück“ wie sonst (Wireframe 2c; Spec-Entscheidung des Nutzers 2026-12-10, Review-Befund 3; `spielstand.md` und S unverändert, der Menü-Eintrag bleibt frei) | `spielstand.md` UR15; L3 |
+| **Meldung L4, L5** | gescheitert: Bitte aktualisieren, Migration gescheitert | Meldebildschirm mit Grund und Satz, „Exportieren ›“, „Neue Welt“ / „Neu laden“ (Wireframe 7) | 19 Regel 2 |
+| **Meldung L6** | Beide Spielstandplätze ungültig | wie L4, Eintrag „Rohexport ›“; das Export-Sheet öffnet im Zustand Rohexport | 19 Regel 2; S Regel 15 |
+| **Meldung L7** | Spieldaten beschädigt | wie L4 ohne „Neue Welt“; „Neu laden“ volle Breite | 19 Regel 2; Weltdaten |
+| **Uhr-Rückfrage L8** | Uhr unplausibel | Datum der Geräteuhr, Satz, „Nein“ / „Ja, stimmt“ (Wireframe 8) | 19 Regel 2; Kern |
+| **Uhr-Rückfrage nach „Nein“** | „Nein“ in L8 | Titel „Geräteuhr prüfen“, Grund „Uhr unplausibel.“, Satz zum Richtstellen; keine Knöpfe, bis das Spiel neu geöffnet wird (Spec-Entscheidung, EI-UX-OQ-15) | Kern Edge Cases Uhr |
+| **Uhr-Rückfrage L9** | Ungültige Geräteuhr | Titel „Geräteuhr prüfen“, Grund, Satz; keine Knöpfe (Wireframe 8b) | 19 Regel 2, UI Requirements |
+| **Meldung, Gründungsblatt offen** | „Neue Welt“ in L4 bis L6 | Blatt mit „Abbrechen“ (Layout Zones, Gründungsblatt); „Abbrechen“ führt zur Meldung zurück | 18 Regel 2, AC-19, AC-20 |
 | **Prognose rechnet in T2-2** | erster Messpunkt fehlt | Umriss um „wird gerechnet“; Text der Karte gleich | 19 Edge Cases |
 | **Brennpunkt verschwindet vor „Weiter ›“** | Liste ändert sich in T2-1 | Schritt endet ohne `teil2_fertig`; nächster passender Brennpunkt ab T2-1 oder Ruhe | 19 Edge Cases |
 | **Bewegung reduzieren** | Kontor → „Darstellung“ → „Bewegung reduzieren“ An oder System mit Systemwert | Abdeckung, Ring, Karte und Übergänge sofort im Endzustand; Wartezeit nach Nachweis 0 ms | 19 Visual/Audio, Regel 9; BF3 B |
@@ -443,9 +602,17 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | „Exportieren“ (Anleitung, Menü) | Tipp | Druckzustand | Export-Sheet als Ebene 2 (`spielstand.md`) |
 | „Schließen“, „‹ Zurück“ (Anleitung, Menü) | Tipp | Druckzustand | Menü Spielstand |
 | Griff (nur Menü-Variante) | Ziehen | folgt 1:1 | über `zieh_zu` schließt der Stapel (R1) |
+| „Exportieren“ (Anleitung, Menü ohne Speicher) | Tipp | keine | nichts; der Grund steht schon über der Knopfzeile (L3) |
 | Link „Spielstand importieren“ | Tipp | Druckzustand: Text unterstrichen 2 dp | Import-Sheet; ohne Speicher keine Wirkung |
+| Band „Probe im Browser“ vor der Welt (Ladebildschirm, Anleitung, Gründungsblatt, Meldebildschirm, Uhr-Rückfrage) | Tipp | keine | nichts, bis eine Welt angelegt oder geladen ist; danach öffnet es das Menü Spielstand (S, Meldungen) (Entscheidung des Nutzers 2026-12-10) |
+| „Exportieren ›“ bzw. „Rohexport ›“ (Meldung) | Tipp | Druckzustand: Fläche Knochen-Zwei 25 % (E1) | Export-Sheet als Ebene 2 mit „‹ Zurück“ (`spielstand.md`, SL1; L6 Zustand 3); „‹ Zurück“, Griff und Systemgeste führen zur Meldung |
+| „Neu laden“ (Meldung) | Tipp | Druckzustand | Seite lädt neu; Ladebildschirm, neue Verteilung (19 States) |
+| „Neue Welt“ (Meldung L4 bis L6) | Tipp | Druckzustand: Füllung Knochen-Zwei | Gründungsblatt mit „Abbrechen“ (200 ms von unten); weiter nach 18 Regel 2 mit dem Bestätigungsstreifen von Spielstand |
+| „Ja, stimmt“ (L8) | Tipp | Druckzustand | Antwort Ja an Spielstand; Sheet schließt 150 ms, Ladebildschirm bleibt, bis der Kern nachgeholt hat und die Verteilung folgt; keine Rückfrage, das Sheet selbst ist die Rückfrage |
+| „Nein“ (L8) | Tipp | Druckzustand | Antwort Nein an Spielstand; das Sheet wechselt ohne Bewegung in den Zustand nach „Nein“ (Wireframe 8b) |
+| Meldebildschirm, Uhr-Rückfrage: Kopf, leerer Ladebildschirm | jede | keine | nichts; kein Griff, Systemgeste ohne Wirkung (Spec-Entscheidung: ein Zuziehen ließe einen leeren Ladebildschirm zurück) |
 | Schrittanzeige, Titel, Text | jede | keine | nichts; längerer Text scrollt senkrecht |
-| Systemgeste Zurück | Wischen vom Rand | keine | in einem Schritt ohne Wirkung (Spec-Entscheidung: wie ein Tipp außerhalb, 19 Regel 6); Technik offen (HB-OQ-5) |
+| Systemgeste Zurück | Wischen vom Rand | keine | in einem Schritt ohne Wirkung (Spec-Entscheidung: wie ein Tipp außerhalb, 19 Regel 6). Die Technik des Abfangens besitzt HB-OQ-5 in `hauptbildschirm.md` (17 OQ-2); diese Spec führt dazu keine eigene Frage (Review-Befund 10) |
 
 - Loslassen außerhalb eines Knopfs ist kein Tipp. Doppeltipp, Langdruck und Pinch haben keine Wirkung.
 - Ein Tipp während einer Überblendung setzt sie ans Ende; der Tipp gilt im Endzustand (19 Game Feel).
@@ -457,7 +624,10 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 
 | Daten | Quelle | Lesen/Schreiben | Hinweis |
 | ---- | ---- | ---- | ---- |
-| Ladeergebnis L1 bis L10, Grund | Spielstand | lesen | Verteilung (19 Regel 2) |
+| Ladeergebnis L1 bis L10, Grund | Spielstand | lesen | Verteilung (19 Regel 2); Grund-Zeile der Meldung |
+| Datum und Uhrzeit der Geräteuhr | Kern bzw. Host über Spielstand | lesen | Datumszeile der Uhr-Rückfrage, Format nach Gebietsschema |
+| Antwort auf die Uhr-Rückfrage (Ja, Nein) | Spielstand | **geben** | 19 Interactions; kein Kommando an den Kern (19 Regel 6) |
+| Gültiger Platz vorhanden | Spielstand | lesen | Eintrag „Exportieren“ oder „Rohexport“ (L6) |
 | Tab oder App (`display-mode`) | Spielstand (Regel 18) | lesen | Anleitung, Zahl der Schritte |
 | System iOS oder anderes | Host | lesen | Text der Anleitung; Erkennung offen (19 OQ-1) |
 | `name`, `heimathafen` | Reederei-Identität, `identitaet_lesen()` | lesen | Schritt 1 |
@@ -485,6 +655,10 @@ Eingabe: nur Touch, ein Finger (`hauptbildschirm.md`).
 | „Weiter ›“ in T2-1 | Ruf an 17: Brennpunkt-Sheet öffnen (ersetzt den Stapel) | Brennpunkt |
 | „Im Browser probieren“ | Ruf an Reederei-Identität: Blatt öffnen | Fall „leer“ |
 | „Exportieren“ (Anleitung, Menü) | Ruf an Spielstand: Export öffnen | – |
+| „Exportieren ›“, „Rohexport ›“ (Meldung) | Ruf an Spielstand: Export öffnen | Art (Export, Rohexport) |
+| „Neu laden“ (Meldung) | Neuladen der Seite über den Host | – |
+| „Neue Welt“ (Meldung) | Ruf an Reederei-Identität: Blatt öffnen | Fall „Laden gescheitert“ (mit „Abbrechen“) |
+| „Ja, stimmt“, „Nein“ (Uhr-Rückfrage) | Antwort an Spielstand | Ja oder Nein |
 | Werte gesetzt | Abschnitt `einstieg` an Spielstand | `teil1_fertig`, `teil2_fertig` |
 
 Keine Analytik im MVP; die Test-Messung schreibt nichts aus Einstieg (19 Interactions). Kein Ton, keine Haptik (19 Visual/Audio, Audio).
@@ -497,6 +671,11 @@ Keine Analytik im MVP; die Test-Messung schreibt nichts aus Einstieg (19 Interac
 | ---- | ---- | ---- | ---- |
 | Ladebildschirm | ohne Bewegung | – | 19 Regel 1 |
 | Ladebildschirm → Anleitung | Sheet 200 ms von unten, ease-out | sofort | 17; Spec |
+| Ladebildschirm → Meldebildschirm, Uhr-Rückfrage | Sheet 200 ms von unten, ease-out; mitten im Besuch zuerst Ladebildschirm ohne Bewegung über Karte und Stapel | sofort | 17; Spec |
+| Uhr-Rückfrage L8 → nach „Nein“ | Titel, Grund, Satz tauschen ohne Bewegung, Knopfzeile entfällt, Sheet bleibt auf `sheet_min` | – | Spec |
+| Uhr-Rückfrage → „Ja, stimmt“ | Sheet schließt 150 ms | sofort | 17 |
+| Meldung → Export (Ebene 2) | 150 ms Überblendung | sofort | `interaction-patterns.md`, Animation Standards |
+| T2-2: Dämpfung des Sheets | mit der Hervorhebung 150 ms ein; nach „Verstanden“ mit der Textkarte aus | sofort | Spec (Review-Befund 5) |
 | Anleitung → Gründungsblatt | Anleitung schließt 150 ms, Blatt 200 ms von unten | sofort | 18 Game Feel |
 | Blatt gleitet ab, Abdeckung aus | 250 ms | sofort | 18 Game Feel |
 | Beginn eines Teils | Abdeckung ein 200 ms, dann Ring 150 ms, Textkarte 150 ms von unten | sofort | 19 Visual/Audio |
@@ -523,7 +702,8 @@ Unterstützt ist nur Touch, wie `hauptbildschirm.md`. Tastatur, Gamepad und Maus
 - [x] Kein Zeitdruck: kein Selbstlauf, keine Frist.
 - [x] Ein Schritt sperrt alle anderen Eingaben; der Querformat-Hinweis liegt über allem.
 - [x] Das Namensfeld des Gründungsblatts liegt über `daumen_oben`; es gilt als Ausnahme von 17 Regel 1 nach E7, weil beim Tippen die Tastatur den Daumenbereich belegt. Tupfen, Knopf und Link liegen unter `daumen_oben` des Blatts (Layout Zones; EI-UX-OQ-5, entschieden 2026-12-10).
-- [ ] Systemgeste Zurück: Technik offen (HB-OQ-5).
+- [x] Meldebildschirm und Uhr-Rückfrage: Eintrag und Knöpfe liegen auf allen Fixtures unter `daumen_oben` (Layout Zones), jedes Ziel 48 dp hoch, Knöpfe halbe Breite 175 / 140 dp.
+- [ ] Systemgeste Zurück: Technik offen; Besitzer ist HB-OQ-5 in `hauptbildschirm.md` (Safe Area und Abfangen der Systemgeste, 17 OQ-2), keine eigene Frage dieser Spec.
 
 **VoiceOver / AccessKit (nicht MVP, Vorgabe für später)**
 
@@ -541,23 +721,25 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Punkt | Umsetzung hier | Prüfung |
 | ---- | ---- | ---- |
 | Trefferflächen | mindestens 44 × 44 dp (Checkliste) | Mockup |
-| Text auf der Textkarte | Petrol-Grund auf Knochenweiß 10,51:1 (`brennpunkt.md`); Schrittanzeige Petrol 75 % auf Knochenweiß muss ≥ 4,5:1 erreichen, sonst volle Deckkraft | Skript nach WCAG beim Mockup |
+| Text auf der Textkarte | Petrol-Grund auf Knochenweiß 10,51:1 (`brennpunkt.md`); Schrittanzeige Petrol 75 % auf Knochenweiß ergibt `#446065` mit 5,35:1, also ≥ 4,5:1 (Review-Befund 12, nachgerechnet nach WCAG) | erfüllt |
 | „Weiter ›“ | Knochenweiß auf Petrol-Grund 10,51:1 | wie oben |
 | Anleitung | Knochenweiß auf Petrol-Hoch 7,51:1; Knochen-Zwei 5,25:1 | `brennpunkt.md` |
-| Ring und Umriss | Knochenweiß gegen Abdeckung (Petrol-Grund 82 % über der Karte) ≥ 3:1 | Messung im Mockup |
+| Ring und Umriss | Knochenweiß gegen Abdeckung (Petrol-Grund 82 % über der Karte) ≥ 3:1. Gerechnet nach WCAG, nicht im Mockup gemessen: über dem ungünstigsten Untergrund Knochenweiß ergibt die Abdeckung `#34545B`, Ring 6,48:1; über Petrol-Hoch (gedämpftes Sheet in T2-2) `#0E3844`, Umriss 9,96:1; über Petrol-Grund 10,51:1. Einschränkung: Der Ring liegt mit 6 dp Abstand im weichen Rand von 16 dp, wo die Abdeckung unter 82 % fällt; dort ist der Untergrund heller und der Kontrast geringer. Die Rechnung für den Rand folgt mit dem Mockup | gerechnet; weicher Rand im Mockup prüfen |
+| Meldebildschirm, Uhr-Rückfrage | Knochenweiß auf Petrol-Hoch 7,51:1; Grund-Zeile und Satz in Knochenweiß; „Neue Welt“ und „Ja, stimmt“ als Umriss ohne Signalfarbe, unumkehrbar zeigt bei „Ja, stimmt“ das Icon und der Satz „Die Spielzeit kann danach nicht zurück.“ | `brennpunkt.md`; E6 |
+| „Exportieren“ gesperrt (Menü ohne Speicher) | 40 % (WCAG 1.4.3 ausgenommen), Grund in voller Deckkraft Knochenweiß 7,51:1 | L3 |
 | Zustand nie nur über Farbe | Der Text nennt jedes Element; die Schrittanzeige ist Text; der gewählte Tupfen hat Ring, Häkchen und Farbnamen (18 Visual) | Graustufen-Probe |
 | Signalfarbe | keine in Teil 1, Anleitung, Ladebildschirm; Zinnober nur an der echten Marke in T2-1, Messing nur an der echten Prognose-Zeile in T2-2 | 19 Visual/Audio |
 | Textgröße | feste Größen, Layout hält 130 % (BF2 A) | Build × 1,3 auf 320 × 568 |
 | Reduzierte Bewegung | alles sofort; Wartezeit nach Nachweis 0 ms | Schalter „Darstellung“ (BF3 B) |
 | Lesezeit | kein Selbstlauf; jeder Teil wiederholbar (Kontor → „Einstieg wiederholen“) | 19 Game Feel |
-| Kognitive Last | ein Element je Schritt, höchstens 6 Schritte; ein Satz bis zwei Sätze je Karte | – |
+| Kognitive Last | ein Element je Schritt, höchstens 6 Schritte; höchstens drei Sätze je Karte, T2-1 hat drei (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1; Review-Befund 7; nachgezogen in 19 UI Requirements) | – |
 | Screenreader | nicht im MVP (17 OQ-3); Reihenfolge oben als Vorgabe | HB-OQ-9 |
 
 ---
 
 ## Localization Considerations
 
-- **Quelltext Deutsch.** Alle Texte dieser Spec sind deutsch und laufen über Sprachschlüssel. Vorschlag für Präfixe: `ei_` (Einstieg: Textkarte, Anleitung, Ladebildschirm). Die Texte des Gründungsblatts gehören 18 (`identitaet.*`), die Meldungen Spielstand und Kern.
+- **Quelltext Deutsch.** Alle Texte dieser Spec sind deutsch und laufen über Sprachschlüssel. Vorschlag für Präfixe: `ei_` (Einstieg: Textkarte, Anleitung, Ladebildschirm). Die Texte des Gründungsblatts gehören 18 (`identitaet.*`). Die Namen der Meldungen (Grund-Zeilen) gehören Spielstand, Kern und Weltdaten; Titel und Sätze von Meldebildschirm und Uhr-Rückfrage legt diese Spec fest (`ei_meldung_*`, `ei_uhr_*`).
 - **Platzhalter** {Hafen}, {Name}, {Hafen A}–{Hafen B}, {teu_je_punkt}, {Kasse}, {Linie} werden eingesetzt, nie im Satz zusammengebaut. Satzstellung und Fall hängen in anderen Sprachen am Platzhalter; jede Sprache braucht ihre ganzen Sätze. T2-1 hat deshalb je Art einen eigenen ganzen Text (`ei_t2_art_engpass`, `ei_t2_art_frachtberg`, `ei_t2_art_hinkt`, `ei_t2_art_unterbesetzt`, `ei_t2_art_leer`; EI-UX-OQ-1, entschieden 2026-12-10); die Platzhalter dort sind {Hafen} und {Linie}, nie das Wort der Art.
 - **Längenreserve +40 %.** Die Textkarte wächst nach oben, höchstens 6 Zeilen, dann scrollt sie; die Knopfzeile bleibt. Richtzahlen (Rolle Feld 15 dp, etwa 6,5 dp je Zeichen):
 
@@ -568,6 +750,18 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Knopf halbe Breite | 120 dp minus Innenrand 24 | etwa 14 Zeichen je Zeile, 2 Zeilen (K9) | „Überspringen“, 12 |
 | Anleitungsschritt | 288 − 24 − 8 = 256 dp | 2 Zeilen à etwa 39 | „Öffne Linienwerk vom Home-Bildschirm.“, 37 |
 | „Im Browser probieren“ | 288 dp | einzeilig | 20 |
+| Titel „Linienwerk installieren“ (Rolle Titel 17 dp) | 288 dp minus „‹ Zurück“ in der Variante Menü, etwa 200 dp | etwa 27 Zeichen (Titel, etwa 7,4 dp je Zeichen) | 23 (einzeilig); +40 % 32: in der Variante Start einzeilig, in der Variante Menü zwei Zeilen, die Titelzeile wächst von 44 auf 64 dp, nie gekürzt (Spec-Entscheidung) |
+| Satz zur Sicherheit (Rolle Feld) | 288 dp | etwa 44 Zeichen je Zeile | „Dein Spielstand ist nur in der App dauerhaft sicher.“, 52 (2 Zeilen; +40 % 73, 2 Zeilen) |
+| Export-Hinweis (Rolle Nebentext, etwa 5,6 dp je Zeichen) | 288 dp | etwa 51 Zeichen je Zeile | 92 (2 Zeilen; +40 % 129, 3 Zeilen) |
+| Satz zum leeren Fenster (Nebentext, Menü ohne Speicher) | 288 dp | etwa 51 Zeichen je Zeile | 84 (2 Zeilen; +40 % 118, 3 Zeilen) |
+| Haltbarkeit (Rolle Nebentext) | 288 dp | etwa 51 Zeichen je Zeile | „Im Browser bleibt dein Stand womöglich nur einige Tage.“, 55 (2 Zeilen; +40 % 77, 2 Zeilen) |
+| Grund am gesperrten „Exportieren“ (Nebentext) | 288 dp | einzeilig bis etwa 51 Zeichen | 40 (+40 % 56: 2 Zeilen, die Zeile wächst nach oben, die Knopfzeile bleibt) |
+| Titel der Meldung, Uhr-Rückfrage | 288 dp | etwa 39 Zeichen | „Stimmt das Datum?“, 17 |
+| Grund-Zeile (Rolle Feld halbfett) | 288 dp | etwa 42 Zeichen | „Beide Spielstandplätze ungültig.“, 32 (+40 % 45: 2 Zeilen, Grund-Zeile 24 → 43,5 dp) |
+| Satz der Meldung (Rolle Feld) | 288 dp | etwa 44 Zeichen je Zeile | L4, 87 (2 Zeilen; +40 % 122, 3 Zeilen); `sheet_oben` rückt je Zeile 19,5 dp nach oben (Layout Zones) |
+| Satz der Uhr-Rückfrage | 288 dp | etwa 44 Zeichen je Zeile | L9, 115; L8, 121 (3 Zeilen; +40 % 170, 4 Zeilen) |
+| Datumszeile (Rolle Titel fett) | 288 dp | etwa 39 Zeichen | „10. Dezember 2026, 14:32“, 24; Format nach Gebietsschema |
+| Knöpfe der Meldung, halbe Breite | 140 dp minus Innenrand 24 | etwa 17 Zeichen je Zeile, 2 Zeilen | „Ja, stimmt“, 10; „Neue Welt“, 9 |
 | Name in Schritt 1 | – | bis 24 Zeichen (`name_max`) | Schritt 1 mit 24 Zeichen: 3 Zeilen auf 320 |
 
 - **Begriffe des Systems.** „Zum Home-Bildschirm“ und das Teilen-Symbol sind Wortlaute von iOS und ändern sich mit der Sprache und der iOS-Version; der Text der Anleitung muss sie je Sprache aus dem System übernehmen (EI-UX-OQ-3).
@@ -579,9 +773,9 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FAKE_KARTE`, `FAKE_17`, `FAKE_BRENNPUNKTE`). UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **EI-UX-AC-1 (Ladebildschirm)** Mit `FAKE_SPIELSTAND`-Verzug 2 s zeigt der Bildschirm nur Petrol-Grund `#0C3440` und „Linienwerk“ in Knochenweiß, 28 dp, mittig; Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
+- [ ] **EI-UX-AC-1 (Ladebildschirm)** Mit `FAKE_SPIELSTAND`-Verzug 2 s zeigt der Bildschirm in der App nur Petrol-Grund `#0C3440` und „Linienwerk“ in Knochenweiß, 28 dp, mittig; im Tab steht zusätzlich nur das Band „Probe im Browser“ (EI-UX-AC-27); Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
 - [ ] **EI-UX-AC-2 (Anleitung, Start)** Im Tab mit leerem Speicher steht das Sheet mit dem Titel „Linienwerk installieren“, dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“, genau drei nummerierten Schritten, dem Satz „Im Browser bleibt dein Stand womöglich nur einige Tage.“ und genau einem Knopf „Im Browser probieren“ als Umriss, 48 dp hoch, Oberkante unter `daumen_oben`. Kein Griff; Ziehen am Kopf schließt nichts.
-- [ ] **EI-UX-AC-3 (Anleitung, Menü)** Aus Menü Spielstand → „In die App umziehen“ steht die Anleitung als Ebene 2 mit „‹ Zurück“, dem Export-Hinweis über den Schritten und der Knopfzeile „Schließen“ links, „Exportieren“ rechts; „Im Browser probieren“ fehlt. „Exportieren“ öffnet das Export-Sheet.
+- [ ] **EI-UX-AC-3 (Anleitung, Menü)** Im Tab mit Speicher steht aus Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit „‹ Zurück“, dem Export-Hinweis über den Schritten und der Knopfzeile „Schließen“ links, „Exportieren“ rechts; „Im Browser probieren“ fehlt. „Exportieren“ öffnet das Export-Sheet.
 - [ ] **EI-UX-AC-4 (Gründungsblatt im Ablauf)** In der App mit leerem Speicher steht das Blatt mit dem Titel „Deine Reederei“, ohne „Abbrechen“ und mit der 44 dp hohen Zeile „Spielstand importieren“ unter „Reederei gründen“. Auf `EO_KLEIN` stehen die 7 Tupfen in zwei Reihen (4 + 3), jeder mit 48 × 48 dp Trefferfläche. Bei geschlossener Tastatur beginnt das Blatt bei 439 / 296 / 149 dp, die Tupfen bei 587 / 444 / 297 dp, also nicht über `daumen_oben` des Blatts (555,7 / 444 / 297); das Namensfeld liegt bei 483 / 340 / 193 dp darüber (Ausnahme nach E7).
 - [ ] **EI-UX-AC-5 (Lage der Textkarte)** In jedem Schritt von Teil 1 und in T2-1 endet die Textkarte 8 dp über der Leiste (730 / 587 / 488 dp) und ist B − 32 dp breit; ihre Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp.
 - [ ] **EI-UX-AC-6 (Texte Teil 1)** Mit der Welt „Nordlicht“ in der App zeigen die Schritte 1 bis 5 wörtlich: „Hamburg, dein Heimathafen. Hier beginnt die Reederei Nordlicht.“, „Deine erste Linie: Hamburg–Rotterdam. Die Ringe am Hafen zeigen den Takt.“, „Dein Küstenfrachter. Er fährt die Linie hin und zurück, im Takt.“, „Hier wartet Fracht. Jeder Punkt steht für 120 TEU.“, „Braucht dich das Netz, zeigt es hier Brennpunkte. Im Kontor: Kasse 100 000 und Spielstand.“, mit den Titeln aus Component Inventory.
@@ -589,7 +783,7 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 - [ ] **EI-UX-AC-8 (Schlusswort)** In der App und im Tab ohne Speicher trägt Schritt 5 „Los geht’s“ statt „Weiter ›“; im Tab mit Speicher trägt Schritt 5 „Weiter ›“ und Schritt 6 „Los geht’s“. T2-2 trägt „Verstanden“ am Ort von „Weiter ›“ und kein „Überspringen“.
 - [ ] **EI-UX-AC-9 (Hervorhebung 17)** In Schritt 5 umgibt ein geschlossener Knochenweiß-Umriss 2 dp die Pillenreihe mit 4 dp Abstand; in Schritt 6 das Hinweisband mit 4 dp Abstand; in T2-2 Zeile 2 des ersten nicht gesperrten Felds mit 4 dp Abstand und Radius 6.
 - [ ] **EI-UX-AC-10 (Ring)** In den Schritten 1 bis 4 und T2-1 hat der Ring 2 dp, eine Lücke von 60° oben rechts und 6 dp Abstand zum Rechteck aus `FAKE_KARTE`; außer dem Element liegt die Karte unter 82 % Petrol-Grund.
-- [ ] **EI-UX-AC-11 (T2-2 Lage)** Auf `EO_REF` (Sheet eines Hafens, `zeile_h` 60) beginnt die Textkarte in T2-2 nicht über 626 dp; auf `EO_SE` und `EO_KLEIN` nicht über der Unterkante von Feld 1 + 8 dp. Die Hervorhebung der Prognose-Zeile ist in keinem Fixture verdeckt. Die Knopfzeile der Karte liegt in Ebene über der Knopfzeile des Sheets und deckt sie (746–794 / 603–651 / 504–552 dp); Tipps dort erreichen das Sheet nicht.
+- [ ] **EI-UX-AC-11 (T2-2 Lage)** Auf `EO_REF` (Sheet eines Hafens, `zeile_h` 60), `EO_SE` und `EO_KLEIN` (`zeile_h` 80) beginnt die Textkarte in T2-2 nicht über der Unterkante des Umrisses um die Prognose-Zeile + 8 dp, also nicht über 626 / 447 / 348 dp (ein Maß für alle Fixtures, Review-Befund 8). Außer der hervorgehobenen Zeile samt Umriss liegt das Sheet unter 82 % Petrol-Grund. Die Hervorhebung der Prognose-Zeile ist in keinem Fixture verdeckt. Die Knopfzeile der Karte liegt in Ebene über der Knopfzeile des Sheets und deckt sie (746–794 / 603–651 / 504–552 dp); Tipps dort erreichen das Sheet nicht.
 - [ ] **EI-UX-AC-12 (Eingabe gesperrt)** Während eines Schritts lösen Tipps auf Karte, Leiste, Band und Sheet in `FAKE_17` und `FAKE_KARTE` keinen Treffer aus; nur „Weiter ›“, Schlusswort und „Überspringen“ wirken.
 - [ ] **EI-UX-AC-13 (Antwortzeit)** Nach „Weiter ›“ beginnt die Überblendung des Rings im nächsten Bild (≤ 16 ms bei 60 Bildern/s); nach „Weiter ›“ in T2-1 beginnt das Sheet ≤ 33 ms später.
 - [ ] **EI-UX-AC-14 (Kein Selbstlauf)** Ein Schritt steht nach 10 min unverändert (zwei Screenshots gleich).
@@ -599,8 +793,15 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 - [ ] **EI-UX-AC-18 (Ohne Speicher)** Mit `FAKE_SPIELSTAND` L10 steht nach „Verstanden“ das Gründungsblatt; „Spielstand importieren“ steht mit 40 % und dem Grund „In diesem Fenster wird nichts gesichert.“ und öffnet nichts. Nach der Gründung im Tab hat Teil 1 5 Schritte; „Los geht’s“ in Schritt 5 beendet ihn, und das Band „Speichern nicht möglich“ wird nie hervorgehoben.
 - [ ] **EI-UX-AC-19 (Band mit Aktion)** Erscheint in Schritt 2 das Band „Speicher voll“, bleibt Schritt 2 stehen, ein Tipp aufs Band öffnet nichts, und nach „Überspringen“ öffnet ein Tipp aufs Band das Menü Spielstand.
 - [ ] **EI-UX-AC-20 (Farbe)** In Teil 1, Anleitung und Ladebildschirm kommt kein Pixel in Zinnober oder Messing vor, außer in der Karte unter der Abdeckung (19 Visual/Audio).
-- [ ] **EI-UX-AC-21 (Belege)** Screenshots `ei-laden.png`, `ei-anleitung.png`, `ei-anleitung-menue.png`, `ei-gruendung.png`, `ei-gruendung-klein.png`, `ei-schritt-1.png` bis `ei-schritt-6.png`, `ei-t2-1.png`, `ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`, `ei-klein-130.png` liegen in `production/qa/evidence/`, im Tab und in der App, auf dem iPhone von Hand bestätigt (19 AC-23).
+- [ ] **EI-UX-AC-21 (Belege)** Screenshots `ei-laden.png`, `ei-anleitung.png`, `ei-anleitung-menue.png`, `ei-gruendung.png`, `ei-gruendung-klein.png`, `ei-schritt-1.png` bis `ei-schritt-6.png`, `ei-t2-1.png`, `ei-t2-2.png`, `ei-t2-2-se.png`, `ei-t2-2-klein.png`, `ei-klein-130.png`, `ei-meldung-l4.png` bis `ei-meldung-l7.png`, `ei-meldung-klein.png`, `ei-uhr-l8.png`, `ei-uhr-nein.png`, `ei-uhr-l9.png`, `ei-anleitung-menue-ohne-speicher.png` liegen in `production/qa/evidence/`, im Tab und in der App, auf dem iPhone von Hand bestätigt (19 AC-23).
 - [ ] **EI-UX-AC-22 (Texte Teil 2)** Mit `FAKE_BRENNPUNKTE` zeigt T2-1 je Art wörtlich den Text aus der Tabelle „T2-1 je Art“: Engpass Rotterdam „Dein erster Brennpunkt. Eine Ecke auf der Karte heißt: hier stockt etwas. In Rotterdam ist ein Engpass.“; Frachtberg Hamburg, Linie Nord „Dein erster Brennpunkt. Hier stockt etwas. In Hamburg türmt sich Fracht für Linie Nord.“; Linie Süd hinkt, unterbesetzt, fast leer mit den Texten der Tabelle. Nur der Engpass-Text enthält „Ecke“. T2-2 zeigt „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“
+- [ ] **EI-UX-AC-23 (Meldebildschirm)** Mit `FAKE_SPIELSTAND` L4, L5, L6 und L7, je im Tab und in der App, steht über dem Ladebildschirm ein Sheet ohne Griff mit dem Titel „Laden gescheitert“, der Grund-Zeile „Bitte aktualisieren.“, „Migration gescheitert.“, „Beide Spielstandplätze ungültig.“ bzw. „Spieldaten beschädigt.“ und dem Satz aus der Tabelle „Meldung und Uhr-Rückfrage je Grund“ wörtlich; bei L7 ergeben Grund-Zeile und Satz zusammen genau den Text aus Weltdaten AC-22. L4 bis L6 zeigen „Neue Welt“ links als Umriss und „Neu laden“ rechts; L7 nur „Neu laden“ in voller Breite. L6 zeigt den Eintrag „Rohexport ›“, die anderen „Exportieren ›“. Auf `EO_REF` liegen Eintrag und Knöpfe bei 698–746 und 746–794 dp, auf `EO_KLEIN` bei 456–504 und 504–552 dp, also unter `daumen_oben` (555,7 / 385,3). Ziehen am Kopf und die Systemgeste schließen nichts.
+- [ ] **EI-UX-AC-24 (Wege aus der Meldung)** In L4 öffnet „Exportieren ›“ das Export-Sheet als Ebene 2; „‹ Zurück“ führt zur Meldung, nie auf den leeren Ladebildschirm. In L6 öffnet „Rohexport ›“ das Export-Sheet im Zustand Rohexport. „Neue Welt“ öffnet das Gründungsblatt mit „Abbrechen“; „Abbrechen“ führt zur Meldung zurück, und beide Plätze bleiben bytegleich (18 AC-20). „Neu laden“ zeigt danach den Ladebildschirm und die Verteilung neu.
+- [ ] **EI-UX-AC-25 (Uhr-Rückfrage)** Mit `FAKE_SPIELSTAND` L8 und der Geräteuhr auf dem 10. Dezember 2026, 14:32 steht ein Sheet ohne Griff mit „Stimmt das Datum?“, „Uhr unplausibel.“, der Datumszeile „10. Dezember 2026, 14:32“, dem Satz „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ und den Knöpfen „Nein“ links, „Ja, stimmt“ rechts als Umriss mit Icon, ohne Zinnober; auf `EO_REF` bei 746–794 dp. „Ja, stimmt“ gibt Spielstand die Antwort Ja; „Nein“ gibt Nein, danach steht ohne Knöpfe „Geräteuhr prüfen“, „Uhr unplausibel.“ und „Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“; kein Tipp löst danach etwas aus. Mit L9 steht „Geräteuhr prüfen“, „Ungültige Geräteuhr.“, der Satz aus der Tabelle und kein Knopf.
+- [ ] **EI-UX-AC-26 (Uhr-Rückfrage mitten im Besuch)** Wechselt der Kern während Schritt 2 oder bei offenem Sheet nach Laden mit Uhr-Rückfrage, deckt der Ladebildschirm Karte und Stapel, die Rückfrage aus EI-UX-AC-25 steht darüber, und `teil1_fertig` und `teil2_fertig` sind unverändert (19 AC-20).
+- [ ] **EI-UX-AC-27 (Band vor der Welt)** Im Tab (Chromium ohne `display-mode: standalone`) mit leerem Speicher steht das Band „Probe im Browser“ schon über dem Ladebildschirm (mit `FAKE_SPIELSTAND`-Verzug 2 s), über der Anleitung und über dem Gründungsblatt, auf `EO_REF` bei 47–79 dp; mit L4 und L8 auch über Meldebildschirm und Uhr-Rückfrage. Ein Tipp darauf öffnet in keinem dieser Bildschirme etwas, und das Bild bleibt pixelgleich. Nach der Gründung und dem Ende von Teil 1 öffnet derselbe Tipp das Menü Spielstand. In der App steht vor der Gründung kein Band.
+- [ ] **EI-UX-AC-28 (Anleitung, Menü ohne Speicher)** Im Tab mit `FAKE_SPIELSTAND` L10 öffnet Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit dem Satz „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ statt des Export-Hinweises; „Exportiere zuerst deinen Stand“ kommt nicht vor. „Exportieren“ steht mit 40 % rechts in der Knopfzeile, direkt darüber der Grund „In diesem Fenster wird nichts gesichert.“ in voller Deckkraft (`EO_REF` 722–746 dp); ein Tipp auf „Exportieren“ öffnet nichts. „Schließen“ und „‹ Zurück“ führen ins Menü.
+- [ ] **EI-UX-AC-29 (Ohne Speicher: Übergang)** Mit `FAKE_SPIELSTAND` L10 beginnt Teil 1 nach „Reederei gründen“, sobald der Kern Live ist und das Blatt abgeglitten ist, ohne dass `FAKE_SPIELSTAND` eine Platzbestätigung meldet; vor dem Abgleiten erscheint kein Schritt.
 
 ---
 
@@ -616,7 +817,10 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 | EI-UX-OQ-6 | ~~T2-2 „so viel bringt die Maßnahme voraussichtlich“ klingt nach einem Betrag; die Prognose zeigt nie eine Zahl (Säule 3; `player-journey.md`, Phase 3).~~ **Entschieden (Entscheidung des Nutzers 2026-12-10):** Empfehlung übernommen, T2-2 „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“ **Erledigt:** Component Inventory, Wireframe 6, Localization, EI-UX-AC-22; Nachzug in 19 Regel 10. | „so wirkt die Maßnahme voraussichtlich“. Nachzug in 19 Regel 10. | `game-designer` | erledigt |
 | EI-UX-OQ-7 | ~~Schritt 6 im Tab ohne Speicher (L10): Das Band heißt dann „Speichern nicht möglich“, der Text spricht von „Probe im Browser“ und Umzug.~~ **Entschieden (Entscheidung des Nutzers 2026-12-10):** Empfehlung übernommen. Ohne Speicher (L10) entfällt Schritt 6 auch im Tab; Teil 1 hat 5 Schritte. **Erledigt:** Purpose, Schrittanzeige, States & Variants (Tab, 6 Schritte, Ohne Speicher), EI-UX-AC-7, -8, -18; Nachzug in 19 Regel 7. | Schritt 6 ohne Speicher überspringen (Band ohne Umzug-Weg); Nachzug in 19 Regel 7. | `game-designer` | erledigt |
 | EI-UX-OQ-8 | Ist AccessKit im Godot-Web-Export aktiv, auch wenn das MVP keinen Screenreader vorsieht? Dann bräuchte die Sperre des Schritts einen leeren Fokusbaum. | Im UI-Spike prüfen; falls aktiv, Fokus-Reihenfolge aus der Checkliste umsetzen. | `technical-director`, `ui-programmer` | vor dem ersten UI-Spike |
-| EI-UX-OQ-9 | Liegen Heimathafen, Startlinie, Startschiff und Frachtpunkte in der Übersicht auf allen Fixtures über der Oberkante der Textkarte (555 / 412 / 313 dp)? Regel 6 verbietet das Verschieben der Karte während eines Schritts. | Mit den Weltdaten im Mockup messen; liegt ein Element darunter, ruft Einstieg vor dem Teil „Welt“ mit `sheet_oben` = Oberkante der Textkarte (Karte, `auto_versatz`). Nachzug in 15 und 19. | `ux-designer`, Karte | vor dem Vertical Slice |
-| EI-UX-OQ-10 | Neue Muster Textkarte, Hervorhebung, nummerierte Lesezeile, Vollbild-Zustand und Tupfen in `interaction-patterns.md` aufnehmen (PB-OQ-2). | Nach Freigabe dieser Spec. | `ux-designer` | nach Freigabe |
+| EI-UX-OQ-9 | Liegen Heimathafen, Startlinie, Startschiff und Frachtpunkte in der Übersicht auf allen Fixtures über der Oberkante der Textkarte (555,5 / 412,5 / 313,5 dp bei drei Zeilen)? Regel 6 verbietet das Verschieben der Karte während eines Schritts. | Mit den Weltdaten im Mockup messen; liegt ein Element darunter, ruft Einstieg vor dem Teil „Welt“ mit `sheet_oben` = Oberkante der Textkarte (Karte, `auto_versatz`). Nachzug in 15 und 19. | `ux-designer`, Karte | vor dem Vertical Slice |
+| EI-UX-OQ-10 | Neue Muster Textkarte, Hervorhebung, nummerierte Lesezeile, Vollbild-Zustand und Tupfen in `interaction-patterns.md` aufnehmen (PB-OQ-2). Dazu die Abweichungen von bestehenden Mustern (Review-Befund 11): der Link „Spielstand importieren“ ist als E1 geführt, E1 ist aber ein Eintrag mit Pfeil (Textform fehlt in der Bibliothek); Anleitung (Variante Start), Meldebildschirm und Uhr-Rückfrage sind Sheets ohne Griff, R1 kennt nur die Variante ohne Knopfzeile; K9 (Knopftext bricht um) steht in `brennpunkt.md`, nicht in der Musterbibliothek; der Grund als eigene Zeile über der Knopfzeile (Wireframe 2c) erweitert L3; „Ja, stimmt“ als unumkehrbare Antwort erweitert die Liste in E6; die Grund-Zeile von Meldebildschirm und Uhr-Rückfrage steht in Rolle Feld halbfett statt Nebentext (L1). | Nach Freigabe dieser Spec. | `ux-designer` | nach Freigabe |
 | EI-UX-OQ-11 | Nach Freigabe: OQ-PJ-6 schließen; 19 OQ-9 als beantwortet markieren (Band beendet keinen Schritt); HB-OQ-7 schließen (4 dp); SP-OQ-1 nachprüfen (19 Regel 4 und AC-2 nennen schon „Sheet“). | – | `ux-designer`, Nutzer | nach Freigabe |
 | EI-UX-OQ-12 | Gilt für die Android-Anleitung später `beforeinstallprompt` (19 OQ-2)? Diese Spec zeigt bis dahin den allgemeinen Text. | offen lassen bis zum Spike | `ux-designer` | Prüfpunkt A |
+| EI-UX-OQ-13 | Ohne Speicher (L10) gibt es keine Platzbestätigung; 19 Regel 4 nennt für den Beginn von Teil 1 aber „bestätigt Spielstand beide Plätze“. Die Spec nimmt als Auslöser „Kern Live und Blatt abgeglitten“ (Entry & Exit, States, EI-UX-AC-29; 18 States „Gegründet ohne Platzbestätigung“). | In 19 Regel 4 oder Edge Case „IndexedDB fehlt“ nachziehen: „Ohne Speicher beginnt Teil 1, sobald der Kern Live ist und das Blatt abgeglitten ist.“ (Review-Befund 9) | `game-designer` | vor `/create-epics` |
+| EI-UX-OQ-14 | Die Entscheidung des Nutzers 2026-12-10 regelt das Band „Probe im Browser“ vor der Welt. Ohne Welt stehen aber auch andere Bänder: nach L10 „Speichern nicht möglich“ (Vorrang vor „Probe im Browser“) über dem Gründungsblatt, und nach einem Schreibfehler der neuen Welt dasselbe Band über dem Ladebildschirm (19 Regel 4; `spielstand.md` Zustand 5). Nach S öffnet ein Tipp darauf das Menü Spielstand, das dort keine Welt hat. | Dieselbe Regel anwenden: Tipp ohne Wirkung, solange keine Welt angelegt oder geladen ist; Nachzug in `spielstand.md` (Zustand 5) und S (Meldungen). Diese Spec weitet die Regel bis zur Entscheidung nicht aus. | Nutzer, `ux-designer` | vor der Freigabe dieser Spec |
+| EI-UX-OQ-15 | 19 regelt für die Uhr-Rückfrage nur „→ Laden nach … Antwort“ (States) und nicht, was nach „Nein“ zu sehen ist; auch nicht, worüber die Rückfrage mitten im Besuch steht. Die Spec zeigt nach „Nein“ den Hinweis ohne Knöpfe wie bei L9 (der Kern rechnet nicht und fragt beim nächsten Start erneut) und die Rückfrage stets über dem Ladebildschirm, der Karte und Stapel deckt (Spec-Entscheidungen). | In 19 States (Meldung) und UI Requirements nachziehen: nach „Nein“ Hinweis ohne Aktion bis zum neuen Öffnen; Rückfrage über dem Ladebildschirm auch mitten im Besuch. | `game-designer` | vor `/create-epics` |
