@@ -1,6 +1,6 @@
 # Player Journey Map: Linienwerk mit Hausflagge (Arbeitstitel)
 
-> **Status**: Approved (vom Nutzer am 2026-12-09 freigegeben; offene Fragen OQ-PJ-1 bis OQ-PJ-8 bleiben offen)
+> **Status**: Approved (vom Nutzer am 2026-12-09 freigegeben; OQ-PJ-6 am 2026-12-10 erledigt, OQ-PJ-1 bis OQ-PJ-5, OQ-PJ-7 und OQ-PJ-8 bleiben offen)
 > **Author**: ux-designer (Entwurf für den Nutzer; nicht von game-designer oder creative-director geprüft)
 > **Last Updated**: 2026-12-09
 > **Links To**: `design/gdd/game-concept.md` (Pillars stehen dort im Abschnitt Game Pillars; ein eigenes `design/gdd/game-pillars.md` gibt es nicht), `design/gdd/systems-index.md`, `design/art/art-bible.md` Abschnitt 2
@@ -218,6 +218,6 @@ Die Fragen sind nach Besuchen und Tagen gegliedert, nicht nach Spielstunden. Wo 
 | OQ-PJ-3 | Hat das Spiel ein Ende? Bestimmt, ob Phase 6 je zutrifft (`game-concept.md`, Open Questions). | `creative-director` | nach dem MVP | Unresolved |
 | OQ-PJ-4 | Ohne Push ist der echte Besuchsrhythmus unbewiesen, und Säule 5 ist kein Gegenstand des MVP-Tests (`game-concept.md`, Design Risks). Gelten die Tagesangaben dieser Map überhaupt für Testende mit eigener Erinnerung? *Empfehlung:* Die Tagesangaben nach dem Echtzeit-Test mit dem Protokoll der Rückkehr-Tage nachziehen. | `ux-designer`, `qa-lead` | nach Prüfpunkt C | Unresolved |
 | OQ-PJ-5 | Wann und wie entdeckt der Spieler Reederei-Grundsätze als eigene Ebene? Einstieg führt nur zu einer Maßnahme; das Grundsätze-Blatt erreicht man frei über Kontor oder Hafen-Panel (`einstieg.md`, Regel 10; `design/ux/kontor.md`, Player Context). Die Dokumente sagen nicht, ob Grundsätze im Brennpunkt-Sheet früh genug angeboten werden. | `game-designer`, `ux-designer` | vor `/create-epics` | Unresolved |
-| OQ-PJ-6 | Die UX-Spec `design/ux/einstieg.md` ist im Einstieg-GDD als Ort der Texte und Bildschirme genannt (`einstieg.md`, UI Requirements), liegt aber nicht in `design/ux/`. Sie trägt Phase 1 und den Beginn von Phase 3. *Empfehlung:* vor `/gate-check` Pre-Production mit `/ux-design` anlegen. | `ux-designer` | vor `/gate-check` Pre-Production | Unresolved |
+| OQ-PJ-6 | Die UX-Spec `design/ux/einstieg.md` ist im Einstieg-GDD als Ort der Texte und Bildschirme genannt (`einstieg.md`, UI Requirements), liegt aber nicht in `design/ux/`. Sie trägt Phase 1 und den Beginn von Phase 3. *Empfehlung:* vor `/gate-check` Pre-Production mit `/ux-design` anlegen. | `ux-designer` | vor `/gate-check` Pre-Production | Resolved (2026-12-10: `design/ux/einstieg.md` angelegt und vom Nutzer freigegeben) |
 | OQ-PJ-7 | Nach Freigabe dieser Map: HB-OQ-1 in `design/ux/hauptbildschirm.md` schließen und die Annahme „keine Journey-Map“ in allen sechs UX-Specs durch einen Verweis auf die Phase ersetzen. | `ux-designer`, Freigabe Nutzer | nach Freigabe | Unresolved |
 | OQ-PJ-8 | Wie viele Tab-Spieler installieren nach der Anleitung? Nicht automatisch messbar (`einstieg.md`, OQ-3). | `qa-lead` (Playtest-Frage) | Prüfpunkt C | Unresolved |
