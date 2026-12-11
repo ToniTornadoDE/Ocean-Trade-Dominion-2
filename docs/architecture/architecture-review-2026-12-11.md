@@ -349,3 +349,210 @@ ADRs mit Abschnitt „Engine Compatibility“: 8 von 8. Alle nennen Godot 4.7.2.
 5. Alle acht ADRs in einer Runde freigeben, mit den Klauseln des Nutzers.
 6. K1 vor der ersten Story des Spielstands entscheiden; I6 und TR-einstieg-009 vor `/create-epics` der Presentation-Schicht.
 7. `/create-control-manifest`, danach erneuter `/gate-check pre-production`. Ein erneuter `/architecture-review` lohnt sich, wenn die Lösungen zu I1 bis I5 eine Signatur ändern.
+
+---
+
+## Nachtrag: Re-Review der Korrekturen (2026-12-11)
+
+> Gezieltes Re-Review der Korrekturen aus Commit 24e22d57 („fix blocking review findings I1-I5 in ADRs“). Die Korrekturen stammen nicht aus diesem Lauf; sie wurden unvoreingenommen und gegeneinander geprüft. Geprüft wurden alle Stellen in ADR-0001 bis ADR-0008 und `architecture.md`, die der Commit berührt, die neu eingeführten Schnittstellen gegeneinander sowie die GDD-Texte Entscheidungs-Oberfläche Regel 15, Spielstand (Regel 1, Edge Cases „neue Welt“, AC-38), Simulationskern Regel 17 und AC-56, Test-Messung (Edge Case „neue Welt“, AC-18, AC-27) und Zeitraffer Regel 18. Engine-Aussagen sind gegen `docs/engine-reference/godot/` geprüft. Dieser Nachtrag ändert keine ADR, keine GDD und nicht `architecture.md` und setzt keinen Status. Es ist das einzige Re-Review; die Befunde sind deshalb so gefasst, dass sie ohne weiteren Lauf behoben werden können.
+
+Stand: Commit 24e22d57
+
+Reviewed-Content-Hash: docs/architecture/adr-0001-simulationskern.md 2f9f392a5457a9b4eb9c64db5b2d176b521cf776
+Reviewed-Content-Hash: docs/architecture/adr-0002-spielstand-und-speicher-port.md 7358da35ee19c9f8ac36338b8f5fe502cf2460dc
+Reviewed-Content-Hash: docs/architecture/adr-0003-host-hauptschleife-web-plattform.md 07cef4a8dfd98df1ec1117612902a6ed66dbd32d
+Reviewed-Content-Hash: docs/architecture/adr-0004-regeldaten-weltdaten-datenformat.md 54ec72433888afacd8de6b3b2cbaa1b6497b559a
+Reviewed-Content-Hash: docs/architecture/adr-0005-fachsystem-modulvertrag.md 195cbac5e14978e47f581f173ce5ca9765530772
+Reviewed-Content-Hash: docs/architecture/adr-0006-prognose-nachweis-pipeline.md 1925762ee2bc89b3009c98a2a8923f656daf3967
+Reviewed-Content-Hash: docs/architecture/adr-0007-darstellung-lesesichten-ereignisstrom.md 0622934bac7cc3a895b416089ae5f8ed398e5b33
+Reviewed-Content-Hash: docs/architecture/adr-0008-test-und-messinfrastruktur.md 670cc59f7e2c7ccc2c68591e678a781a3bff7807
+Reviewed-Content-Hash: docs/architecture/architecture.md 3c02784ffb241bc78d7b7b508a9192f751521f1a
+Reviewed-Content-Hash: docs/architecture/tr-registry.yaml e88a78c68a546105572b6d3509406340ffd44802
+Reviewed-Content-Hash: design/gdd/simulationskern.md 3d3ae872b9acd57d904499f8054c0f7e9aa43e7d
+Reviewed-Content-Hash: design/gdd/spielstand.md 88e936bbba4520dc79bdaf802a7490c98b6a276a
+Reviewed-Content-Hash: design/gdd/entscheidungs-oberflaeche.md 296bf86d60d307af7f904b403e1c78048ef79962
+Reviewed-Content-Hash: design/gdd/test-messung.md 3871dba78946eb869d6859fb7630a87f36c657be
+Reviewed-Content-Hash: design/gdd/zeitraffer-rueckkehr-logbuch.md 62214a662d1bf1edeabb1e8e855d865163cd8358
+Reviewed-Content-Hash: docs/engine-reference/godot/current-best-practices.md f8813a42751708fc57825b3c48db1af3c215ec8f
+Reviewed-Content-Hash: docs/engine-reference/godot/modules/web-export.md 10279cfdcf0bee9b5a29f2fa991aebd6d1a09be1
+Reviewed-Content-Hash: .claude/skills/architecture-review/references/8-write.md bf6d8946fc7b9e19eda7f65503a5c8f593a0d2b1
+
+### Urteil je Befund
+
+| Befund | Urteil | Begründung |
+|---|---|---|
+| I1 Messbau gegen Testbau | **behoben** | Jede Nennung von `testbau` sagt jetzt, dass der Host `false` übergibt und nur das Testgerüst `true` (ADR-0003 Z.88, ADR-0005 Z.286, ADR-0008 Z.154, Z.156, Z.249 bis Z.250). Der Schalter `messbau` ist in ADR-0003 Z.88, ADR-0005 Z.302 und Z.317, ADR-0007 Z.164 und Z.237 sowie ADR-0008 Z.156, Z.177 und Z.250 durchgezogen; die Scan-Ausnahme steht in ADR-0008 Z.158. Keine alte Formulierung „übergibt daraus den Schalter `testbau`“ ist übrig. Offen bleiben Folgepunkte ohne Wirkung auf den Widerspruch selbst: R2 (Klasse `KernEinstellungen` fehlt), R3 (Web-Testbau), R4 (Messbau-Steuerung). |
+| I2 Aufrufweg `fensterende_erreicht` | **teilweise** | Aufrufweg (Port, Anmeldung durch Host bzw. Testgerüst vor dem Laden), gespeicherte Grenze und Form (b) sind schlüssig und in ADR-0001 Z.113, Z.192 bis Z.195, Z.289 bis Z.290, ADR-0003 Z.97, ADR-0005 Z.224 und ADR-0006 Z.147 bis Z.153 gleichlautend. Die Grenze kann für den Hauptfall aber nicht entstehen: Kein Satz in einer ADR sagt, wie der Nachweis die bestätigte Zielzeit des Öffnens erfährt, weder live noch nach dem Laden. Die Neuabfrage „nach dem bestätigten Schreiben von `zuletzt_aktiv` und `zielzeit`“ (ADR-0001 Z.194, ADR-0006 Z.151) fragt deshalb eine Zahl ab, die der Nachweis nicht kennen kann. Die zweite Neuabfrage hängt an der Meldung `kommando_angenommen`, deren Empfang keine Signatur hat. Siehe R1. |
+| I3 Parametertyp von `messwerte_lesen` | **behoben** | `messwerte_lesen(sichten: LesesichtRegister, t_s: int)` steht in ADR-0006 Z.232, `LesesichtRegister` ist in ADR-0005 Z.120 und Z.390 bis Z.398 als Klasse festgelegt, je Verlauf eines (ADR-0001 Z.210, Z.305). Der Parametertyp `Snapshot` ist an `messwerte_lesen` nirgends mehr übrig; der überholte Kommentar in ADR-0006 ist gestrichen. Der Aufrufweg zum Lesen am Zwischenstand und am Halt des Kontrollverlaufs ist dagegen offen (R1 c und d). |
+| I4 `EigenabschnittQuelle` und neue Welt | **behoben** | ADR-0002 Z.224, Z.234, Z.236 und Z.333 bis Z.338 legen fest: `neue_welt_wert()` ändert keinen Zustand, wird einmal je Quelle gezogen, und nach `&"ok"` bzw. `&"nicht_verfuegbar"` erhält jede Quelle `laden(wert)` unmittelbar vor `welt_angelegt`; bei `&"gescheitert"` und `&"woanders_geoeffnet"` keine. Das passt zu Zeitraffer Regel 18, Test-Messung Edge Case „neue Welt“, AC-18 und AC-27 (der Besuchssatz der neuen Welt entsteht beim Übergang nach Live, also nach `laden`) und zu Spielstand Edge Case „neue Welt angelegt“. Unberührt offen bleiben E7, E8 (ADR-0002 Z.291, Z.322) und V10 (Z.223, Z.229); sie blockieren nicht. |
+| I5 Anforderungsnummer | **behoben** | ADR-0006 Z.114 bis Z.119 und Z.195 bis Z.198 sowie ADR-0005 Z.223 legen einen einzigen Zähler fest; der selbst gestartete Lauf erhält im Augenblick der Annahme eine Nummer und steht in derselben Warteschlange, eine unterdrückte Anforderung gibt dessen Nummer zurück und reiht nichts ein. Die Regel der Oberfläche „Nummer ≥ letzte ist aktuell“ ist mit allen Reihenfolgen verträglich, die geprüft wurden (Anforderung und Bestätigen im selben Bild, „Katalog neu lesen“ vor und nach dem Abarbeiten der Warteschlange, 0 Forks, Wartet). Die verbliebenen Treffer „streng steigend“ betreffen `snapshot_id` (ADR-0007 Z.85, Z.220) und sind richtig, keine Reste. Die Nummer des selbst gestarteten Laufs hängt an der Meldung `kommando_angenommen` (ADR-0006 Z.112, Z.116). Für die Prognose ist das ein Aufruf innerhalb des Kerns, weil der Kern `PrognosePort` selbst implementiert (ADR-0001 Z.110) und das Bestätigen an Kernzuständen und der eigenen Meldung des Kerns hängt (ADR-0006 Z.107); die Lücke R1 (a) betrifft nur den Weg zum Nachweis in der Feature-Schicht. TR-oberflaeche-005 hält deshalb. Als Wortlaut offen bleiben I8 (Pfade) und I12 (Zeile Prognose in ADR-0005 Z.223 ohne `kommando_angenommen`). Folgepunkte siehe R6. |
+
+### Neue Befunde
+
+| ID | Schwere | Kurz | Stellen | Blockiert Accepted |
+|---|---|---|---|---|
+| R1 | hoch | `FensterGrenzePort` deckt nur zwei von sieben nötigen Aufrufen Kern → Nachweis; Zielzeit, Zwischenstand, Annahme und Halt des Kontrollverlaufs haben keinen Weg | ADR-0001 Z.113, Z.133, Z.194 bis Z.195, Z.315; ADR-0006 Z.140, Z.143 bis Z.144, Z.148, Z.151, Z.154, Z.228 bis Z.245; ADR-0005 Z.224, Z.340 bis Z.380; ADR-0002 Z.103, Z.314 bis Z.318 | ja: ADR-0001, ADR-0006; ADR-0002 nur für zwei Felder in `LadeErgebnis` |
+| R2 | mittel | Klasse `KernEinstellungen` ist nirgends definiert; `Kern._init` hat keinen Parameter dafür | ADR-0001 Z.279 bis Z.280; ADR-0003 Z.88; ADR-0005 Z.286, Z.317, Z.414; ADR-0008 Z.154, Z.156, Z.249 | nein (im Freigabe-Zug beheben) |
+| R3 | mittel | Web-Testbau aus Spielstand AC-38 und Golden-Run im Browser passen nicht zur Regel „der Host übergibt immer `false`“ | `design/gdd/spielstand.md` Z.460; ADR-0003 Z.88; ADR-0008 Z.142 bis Z.150, Z.154 | nein (vor der ersten Story des Spielstands bzw. vor dem ersten Golden-Run) |
+| R4 | niedrig | „Messbau-Steuerung“ ohne Klasse und Pfad; Sonden außerhalb des Kerns können `KernEinstellungen.messbau` nicht lesen | ADR-0008 Z.158, Z.177, Z.180 bis Z.183; ADR-0007 Z.164 | nein |
+| R5 | niedrig | Nutzerliste des `LesesichtRegister` unvollständig | ADR-0005 Z.120, Z.221, Z.267 bis Z.270, Z.280, Z.286 | nein |
+| R6 | niedrig | Folgepunkte zu I5: Begriff „Laufnummer“ ist im Kern schon belegt; Zähler bei der Gründung offen; Regel der Oberfläche fehlt in ADR-0007 | ADR-0006 Z.114, Z.119; ADR-0001 Z.249; `design/gdd/simulationskern.md` Z.64, Z.603 | nein |
+| R7 | niedrig | Wortlaut: verdrehter Satz zum Register, Platzhalter `(…, t_ende)`, `Snapshot` weiter ohne Definition in ADR-0001, I7 wächst um `FensterGrenzePort` | ADR-0001 Z.210, Z.304, Z.315; ADR-0006 Z.144 | nein |
+
+#### R1 — Der Port des Nachweises ist unvollständig (blockierend)
+
+**Stand.** Seit 24e22d57 ist `FensterGrenzePort` der einzige festgelegte Weg vom Kern zum Nachweis. Er trägt `naechste_grenze_s()` und `fensterende_erreicht(t_ende, sichten)`. Der Kern braucht aber mindestens vier weitere Aufrufe, die heute keine Signatur und keinen Weg haben:
+
+- **(a) Annahme eines Spielerkommandos.** ADR-0005 Z.224 nennt die Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)` an den Nachweis. Der `Fachsystem`-Vertrag (ADR-0005 Z.340 bis Z.380) hat dafür keinen Hook, und kein Port trägt sie. An dieser Meldung hängen die Neuabfrage der Grenze (ADR-0001 Z.194, ADR-0006 Z.151), das Anlegen der Fenster und Aufträge (ADR-0006 Z.128 bis Z.138) und die Grenze aus `fenster_max_s`.
+- **(b) Bestätigte Zielzeit des Öffnens.** `t_ende` eines Fensters, das ein Öffnen beendet, steht fest, sobald `zuletzt_aktiv` und `zielzeit` bestätigt geschrieben sind (ADR-0006 Z.154; Simulationskern Regel 17: „Bis dahin rechnet der Kern nicht“). Der Kern schreibt diese Werte über `SpeicherPort.klein_schreiben` (ADR-0002 Z.305), der Nachweis erfährt sie aber nie. Nach dem Laden gilt dasselbe: `LadeErgebnis` (ADR-0002 Z.314 bis Z.318) hat kein Feld für `zuletzt_aktiv` oder `zielzeit`, und die Ladereihenfolge (ADR-0002 §9, Z.164 bis Z.187) nennt weder `zuletzt_aktiv` noch `zielzeit` noch den Store `klein` (Suche ohne Treffer). Damit hat der Hauptfall von TR-nachweis-004, das Ergebnis beim Öffnen, kein `t_ende`, und die Neuabfrage nach dem Schreiben bleibt wirkungslos.
+- **(c) Messwerte am Zwischenstand `t_z`.** ADR-0006 Z.143 verlangt, die Werte „aus demselben Stand, aus dem der Zwischenstand serialisiert wird“ zu lesen. Den Zwischenstand legt der Kern an (ADR-0006 Z.124), `messwerte_lesen` liegt im Nachweis-Modul (ADR-0006 Z.228 bis Z.232). Keine ADR nennt den Aufruf. Der Form-(b)-Aufruf trifft zwar denselben Stand, wird aber nur als Sichern des alten Fensters beschrieben und kehrt ohne offenes Fenster ohne Wirkung zurück (ADR-0006 Z.148); das allererste Fenster hätte so nie Werte an `t_z`.
+- **(d) Messwerte am Halt des Kontrollverlaufs.** Kontrollrechner liegen im Planer des Kerns (ADR-0006 Z.84 bis Z.92, ADR-0001 Z.143 bis Z.148), und der Kern spielt Kontrollverläufe selbst ab (ADR-0001 Z.133). Am Halt „liest der Kontrollrechner `messwerte_lesen(…, t_ende)`“ (ADR-0006 Z.144), also ein zweiter Aufruf Kern → Nachweis ohne Weg. Ebenso offen ist, wie der Kern die Auftragsliste erhält, die der Nachweis anlegt (ADR-0001 Z.133, ADR-0006 Z.128 bis Z.138).
+- **(e) Form (b) ohne Log-Index.** Für die `HaltMarke` der Kontrollverläufe des geschlossenen Fensters braucht der Nachweis den Log-Index des neuen Eingriffs (ADR-0006 Z.208). `fensterende_erreicht(t_ende, sichten)` übergibt ihn nicht, und die beiden Formen sind am Aufruf nicht zu unterscheiden.
+- **(f) Neue Welt und Laden.** Nach `welt_gruenden` fragt der Kern die Grenze neu (ADR-0001 Z.194). Behält der Nachweis dabei Fenster der alten Welt, liefert er eine alte Grenze, und der erste Vergleich sichert einen falschen Wert. Keine ADR sagt, wie der Nachweis vor dieser Neuabfrage seine Fensterdaten verwirft bzw. nach dem Laden aus `verwaltung` erhält.
+
+**Bewertung.** Nach dem Maßstab dieses Reviews (eine Lücke, die Programmierer erfinden müssten) blockiert R1 ADR-0006 und ADR-0001. TR-nachweis-003 und TR-nachweis-004 bleiben deshalb auf ⚠️. Das ist auch die Antwort auf den offenen Punkt des Fix-Agenten: Das fehlende Lesen an `t_z` blockiert, ist aber nur ein Teil derselben Lücke.
+
+**Vorschlag (einfügefertig).** Den Port zu einem vollständigen Eingang des Nachweises erweitern. Der Name `FensterGrenzePort` kann bleiben; empfohlen ist `NachweisPort`, dann einheitlich in ADR-0001 (Port-Tabelle, Entscheidung 3, Key Interfaces), ADR-0003 §2, ADR-0005 Z.224, ADR-0006 und `architecture.md` (Module Ownership).
+
+```gdscript
+## src/kern/ports/nachweis_port.gd (Re-Review 2026-12-11, R1)
+## Einziger Weg des Kerns zum Nachweis. Vom Nachweis implementiert, vom Host bzw. Testgerüst
+## vor dem Laden mit Kern.nachweis_anmelden() angemeldet. Nur der Hauptverlauf und der Planer
+## des Kerns rufen ihn, nie ein Fork. Kein Aufruf ändert Simulationszustand oder Prüfsumme.
+@abstract
+class_name NachweisPort extends RefCounted
+## Kleinstes feststehendes t_ende eines offenen Fensters ohne gesicherten Hauptwert; −1, wenn keines.
+@abstract func naechste_grenze_s() -> int
+## Form (a): vor_log_index = −1, vor dem ersten Ereignis bzw. Vorrücken nach t_ende.
+## Form (b): vor_log_index = Log-Index des ersten Eingriffs eines Besuchs, vor dessen Wirkung.
+## Sichert den Hauptwert über messwerte_lesen(sichten, t_ende) genau einmal je Fenster; sonst ohne Wirkung.
+@abstract func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtRegister) -> void
+## Die Zielzeit eines Öffnens, das ein Fenster beendet, steht bestätigt in klein (Kern Regel 17).
+## Ohne Wirkung für ein Fenster mit schon festem t_ende (Nachweis AC-55).
+@abstract func zielzeit_bestaetigt(t_ziel: int) -> void
+## Vor jedem ersten Eingriff eines Besuchs, auch ohne offenes Fenster und bei der Wiedergabe,
+## aus dem Stand des neuen Zwischenstands. Der Nachweis liest messwerte_lesen(sichten, t_z) und
+## hält die Werte für das Fenster, das die folgende Annahme dieses Eingriffs öffnet.
+@abstract func zwischenstand_angelegt(t_z: int, eingriff_log_index: int, sichten: LesesichtRegister) -> void
+## Nach der Wirkung jedes angenommenen Spielerkommandos im Hauptverlauf (Live und Wiedergabe).
+## Rückgabe: neue oder geänderte Kontrollaufträge des Fensters (leer, wenn keine).
+@abstract func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> Array[KontrollAuftrag]
+## Am Halt eines Kontrollverlaufs; sichten ist das Register des KernFork (ADR-0001 Entscheidung 4).
+## ohne_eingriff: Eingriffs-ID des weggelassenen Eingriffs, 0 für den Verlauf ohne alle.
+@abstract func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: LesesichtRegister) -> void
+## Nach dem Laden und nach welt_gruenden, bevor der Kern naechste_grenze_s() zum ersten Mal fragt:
+## Der Nachweis übernimmt seine Fensterdaten aus verwaltung bzw. verwirft sie bei einer neuen Welt.
+@abstract func zuruecksetzen(fensterdaten: Variant) -> void
+
+# Ergänzung am Kern (ADR-0001 Key Interfaces), ersetzt fenster_grenze_anmelden:
+# func nachweis_anmelden(port: NachweisPort) -> void
+```
+
+`KontrollAuftrag` ist ein Kern-Typ (ADR-0001 Key Interfaces oder ADR-0006 Key Interfaces unter `src/kern/`) mit den Feldern aus ADR-0006 Z.133 bis Z.138: Fenster (`t_z`), Eingriffs-ID (0 für „ohne alle“), Kommando-Art, Ziel, alter und neuer Wert, gezahlter Betrag, Versuchszähler und Status. Der Kern legt die Aufträge in `verwaltung` ab, führt Versuche und Status und baut daraus die Kontrollrechner. Wer `KontrollAuftrag` lieber im Nachweis lässt, beschreibt stattdessen in ADR-0006 §1, dass Kontrollrechner `Rechner`-Implementierungen des Nachweises sind, wer sie beim Planer anmeldet, und dass sie am Halt selbst `messwerte_lesen(fork.register, t_ende)` rufen; dann entfällt `kontrolle_am_halt`.
+
+Reihenfolge im Hauptverlauf beim ersten Eingriff eines Besuchs (einfügefertig für ADR-0001 Entscheidung 3 und ADR-0006 §3):
+
+1. Alle Ereignisse der Sekunde t, deren KI-Kommandos und die Spielerkommandos mit kleinerem Log-Index laufen.
+2. `fensterende_erreicht(t, log_index, register)` sichert ein offenes altes Fenster (Form (b)).
+3. `zwischenstand_angelegt(t, log_index, register)`; der Kern serialisiert den Zwischenstand. Beide lesen nur, ihre Reihenfolge untereinander ist frei.
+4. Die Wirkung des Eingriffs (`kommando_anwenden`).
+5. `kommando_angenommen(…)`; der Kern legt die zurückgegebenen Aufträge ab.
+6. Der Kern fragt `naechste_grenze_s()` neu.
+
+Für weitere Eingriffe desselben Besuchs entfallen die Schritte 2 und 3.
+
+Zielzeit (einfügefertig für ADR-0001 Entscheidung 3 und ADR-0006 §3 „Einmalig“): „Stellt der Kern ein Öffnen fest, das ein Fenster beendet (Kern Regel 17), schreibt er `zuletzt_aktiv` und `zielzeit` über `klein_schreiben` und rechnet erst nach der Bestätigung. Unmittelbar danach ruft er `zielzeit_bestaetigt(t_ziel)` und dann `naechste_grenze_s()`. Nach dem Laden ruft er `zielzeit_bestaetigt` mit dem Wert aus `LadeErgebnis.zielzeit`, wenn er ≥ 0 ist, nach `zuruecksetzen` und vor der ersten Abfrage der Grenze.“ In ADR-0002 Key Interfaces `LadeErgebnis` um zwei Felder ergänzen und in §9 Schritt 3 oder 4 nennen, dass der Spielstand sie aus `klein` füllt:
+
+```gdscript
+var zuletzt_aktiv: int          # aus klein; −1, wenn nicht vorhanden (Kern Regel 17)
+var zielzeit: int               # bestätigte Zielzeit eines endenden Fensters aus klein; −1, wenn keine
+```
+
+Folgeänderungen im selben Zug: ADR-0005 Z.224 (Zeile Nachweis: alle Aufrufe über den Port, kein Hook), ADR-0003 Z.97 (Anmeldung unter neuem Namen), ADR-0006 Z.144 (Kontrollrechner am Halt), ADR-0001 Z.133 (Nachweis liefert Aufträge über die Rückgabe von `kommando_angenommen`), `architecture.md` Module Ownership.
+
+#### R2 — `KernEinstellungen` ohne Definition (mittel)
+
+I1 hängt beide Schalter an `KernEinstellungen`, aber keine ADR definiert die Klasse, und `Kern._init` (ADR-0001 Z.279 bis Z.280) nimmt sie nicht entgegen. Fachsysteme sollen die Schalter „per `KernEinstellungen`“ erhalten (ADR-0005 Z.414), ohne dass ein Weg genannt ist. Vorschlag für ADR-0001 Key Interfaces:
+
+```gdscript
+## src/kern/kern_einstellungen.gd
+class_name KernEinstellungen extends RefCounted
+var testbau: bool = false   # nur das Testgerüst setzt true (ADR-0008 §6)
+var messbau: bool = false   # Host aus dem Feature-Tag messbau (ADR-0003 §1)
+
+func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten,
+		hausfarben: HausfarbenLeser, einstellungen: KernEinstellungen) -> void
+```
+
+Dazu ein Satz in ADR-0001 Entscheidung 1: „Sind `testbau` und `messbau` zugleich gesetzt, ist das ein Programmfehler, und der Start scheitert. Fachsysteme erhalten dieselbe Instanz im Konstruktor vom Host bzw. Testgerüst und lesen sie nur.“ Nicht blockierend, weil die Lücke ein Parameter ist; im Freigabe-Zug von ADR-0001 beheben.
+
+#### R3 — Web-Testbau und Golden-Run im Browser (mittel)
+
+Spielstand AC-38 (`design/gdd/spielstand.md` Z.460) verlangt einen „Web-Testbau“, der `ST` über einen Test-Seam mit der Fake-Uhr baut. Der Golden-Run läuft im Browser gegen einen eigenen Web-Build (ADR-0008 Z.142 bis Z.150). Nach I1 übergibt der Host `testbau` immer als `false` (ADR-0003 Z.88, ADR-0008 Z.154); welcher Code in einem Web-Testbau `true` setzt, sagt keine ADR. Vorschlag für ADR-0008 §6 und ADR-0003 §1: „Für Web-Testbauten (Spielstand AC-38) gibt es ein drittes Web-Export-Preset mit dem Feature-Tag `testbau`. Seine Hauptszene ist eine Testgerüst-Szene unter `tests/web/`, nicht `Host`; sie erzeugt den Kern selbst mit `testbau = true`. Der Golden-Run im Browser nutzt dieses Preset ohne Seams, oder er läuft im Spieler-Preset, wenn er keinen Seam braucht.“ Termin: vor der ersten Story des Spielstands.
+
+#### R4 — Messbau-Steuerung und Sonden außerhalb des Kerns (niedrig)
+
+ADR-0008 Z.158 nimmt „die Messbau-Steuerung“ vom Scan aus, ohne Klasse oder Pfad; der Scan braucht aber einen festen Pfad. ADR-0008 Z.177 hängt alle Sonden an `KernEinstellungen.messbau`, doch die Speicher-Sonde (Z.180, Host-Seite über `JavaScriptBridge`) und die Antwortzeit-Sonde (Z.181, Darstellung) liegen außerhalb des Kerns. Außerdem ist offen, ob das Testgerüst für Headless-Laufzeiten (Z.183) `messbau` setzen darf. Vorschlag: „Die Messbau-Steuerung ist `src/host/messbau_steuerung.gd`; der Host erzeugt sie nur bei `OS.has_feature("messbau")`. Sie hält die Sonden außerhalb des Kerns und ruft `KarteSeams.zeichnen_erzwingen`. Der Scan nimmt genau diesen Pfad aus. Das Testgerüst darf `messbau` nur mit `testbau = false` setzen.“
+
+#### R5 — Nutzer des `LesesichtRegister` (niedrig)
+
+ADR-0005 Z.120 nennt als Nutzer nur `startzustand_anlegen`, `nach_laden_ableiten` und `messwerte_lesen`. Mitten in der Scheibe lesen aber auch der KI-Zug (Z.221), die Invarianten nach jedem Ereignis im Testbau (Z.280, Z.286) und die lesenden Matrix-Aufrufe (Z.267 bis Z.270). Vorschlag: „Nutzer sind unter anderem …; jeder Leser innerhalb der Rechnung eines Verlaufs, auch die KI und die Invarianten, liest über das Register dieses Verlaufs.“
+
+#### R6 — Folgepunkte zu I5 (niedrig)
+
+- **Begriff.** ADR-0006 Z.114 spricht von einem „Zähler für Laufnummern“. „Laufnummer“ ist im Kern schon die Nummer im Bereich einer `quelle` (Simulationskern Regel 16, Z.64; AC-56, Z.603). Vorschlag: „Zähler für Anforderungsnummern“.
+- **Gründung.** Der Zähler „beginnt nach jedem Laden neu“ (ADR-0006 Z.114); was bei `welt_gruenden` gilt, das die Prognose verwirft (ADR-0001 Z.249), steht nicht da. Bliebe die Oberfläche über die Gründung offen und begänne der Zähler neu, wären alle neuen Nummern kleiner als ihre letzte und würden nie angezeigt. Vorschlag: „Der Zähler läuft über die ganze Sitzung weiter, auch über `welt_gruenden`; nur ein Neuladen beginnt bei 1.“
+- **Gegenstück in ADR-0007.** Die Regel „Nummer ≥ letzte ist aktuell“ (ADR-0006 Z.119) ist eine Regel der Darstellung, ADR-0007 nennt sie nicht. Vorschlag: eine Zeile in den Implementation Guidelines von ADR-0007 mit Verweis auf ADR-0006 §2.
+
+#### R7 — Wortlaut (niedrig)
+
+- ADR-0001 Z.210: „Dieses Register erwartet `messwerte_lesen(…)`“ ist verdreht; richtig ist „`messwerte_lesen(sichten: LesesichtRegister, t_s)` erwartet dieses Register“.
+- ADR-0006 Z.144: Platzhalter `messwerte_lesen(…, t_ende)` durch den Aufruf aus R1 (d) ersetzen.
+- ADR-0001 Z.304 nennt weiter den Typ `Snapshot`, den keine ADR definiert (ebenso ADR-0007 Z.220). Für I3 ist das ohne Belang, für I7 und das Control Manifest sollte ADR-0007 ihn in den Key Interfaces festlegen.
+- I7 wächst: ADR-0001 Z.315 nennt `FensterGrenzePort`, dessen Signatur nur in ADR-0006 steht. Wird R1 umgesetzt, gehört die Port-Klasse samt Signaturen nach ADR-0001 Key Interfaces, weil der Kern sie definiert (Pfad `src/kern/ports/`); ADR-0006 verweist dann nur.
+
+### GDD-Abgleich
+
+- **Entscheidungs-Oberfläche Regel 15** passt: Die GDD kennt keine Nummern; der Sonderfall „Katalog neu lesen“ mit gleicher gefilterter Liste ist in ADR-0006 Z.113 und Z.117 gleich gefasst.
+- **Spielstand** passt zu I4 (Regel 1, Edge Cases „neue Welt angelegt“ und „ersetzt“). AC-38 betrifft R3.
+- **Simulationskern Regel 17** stützt die Form (b) und die Reihenfolge in R1; ihr Satz „Bis dahin rechnet der Kern nicht“ macht `zielzeit_bestaetigt` vor dem Rechnen ohne Wartezeit möglich.
+- **Test-Messung** (Edge Case „neue Welt“, AC-18, AC-27) und **Zeitraffer Regel 18** passen zu I4.
+- Keine GDD muss wegen der Korrekturen geändert werden; keine GDD-Revisionsvermerke.
+
+### Engine
+
+`@abstract` steht bei der neuen Port-Klasse in eigener Zeile vor `class_name`, abstrakte Methoden ohne Rumpf; das entspricht `current-best-practices.md` Z.32 bis Z.39 und ADR-0005 Z.406. Keine neue Engine-API, keine veraltete API. E8 in ADR-0002 (Z.291, Z.322) bleibt offen.
+
+### Rückverfolgung nach dem Re-Review
+
+| Status | Review 2026-12-11 | nach Re-Review (Stand 24e22d57) |
+|---|---|---|
+| 🟡 Gedeckt (Proposed) | 195 | 198 |
+| 🟡 Vertrag (Proposed) | 16 | 16 |
+| ⚠️ Teilweise | 16 | 13 |
+| ❌ Geplant (spätere ADR) | 15 | 15 |
+| **Summe aktiv** | **242** | **242** |
+
+- **Auf 🟡:** TR-zeitraffer-007 und TR-messung-004 (I4 behoben; K2 bleibt bekannte Lücke für L4 bis L6), TR-oberflaeche-005 (I5 behoben).
+- **Bleiben ⚠️ mit neuem Grund:** TR-nachweis-003 (Lesen an `t_z` und am Halt ohne Aufrufweg, R1 c und d), TR-nachweis-004 (Zielzeit erreicht den Nachweis nicht, Empfang von `kommando_angenommen` ohne Signatur, R1 a und b).
+- **Gedeckt insgesamt:** 214 von 242 (88 %), davon 0 durch Accepted-ADRs.
+- Die Registry bleibt unverändert, weil sich kein Anforderungstext geändert hat (Phase 8 verlangt eine Registry-Änderung nur bei neuem oder geändertem Wortlaut). Die Matrix ist nachgezogen.
+
+### Gesamturteil
+
+**CONCERNS bleibt.** I1, I3, I4 und I5 sind behoben, I2 teilweise. Die Korrekturen sind sorgfältig und untereinander widerspruchsfrei; die neue Lücke R1 liegt darin, dass der Port nur den Teil des Wegs Kern → Nachweis festlegt, den I2 benannt hat, während der Nachweis für die Grenze, das Lesen an `t_z` und am Halt sowie die Annahme weitere Eingänge braucht. R1 ist mit einer Port-Erweiterung und zwei Feldern in `LadeErgebnis` zu schließen; ein weiterer Review-Lauf ist dafür nicht nötig, wenn die Signaturen aus R1 übernommen werden.
+
+### Freigabefähigkeit je ADR
+
+| ADR | Urteil | Nötig vor bzw. mit der Freigabe |
+|---|---|---|
+| ADR-0001 Simulationskern | **noch nicht freigabefähig** | R1 (Port-Klasse, Aufrufreihenfolge, Zielzeit, `KontrollAuftrag`), im selben Zug R2, R7 |
+| ADR-0002 Spielstand | **noch nicht freigabefähig**, eine Kleinigkeit | R1 b: `LadeErgebnis.zuletzt_aktiv` und `.zielzeit`, in §9 genannt; empfohlen im selben Zug E7, E8, V10 |
+| ADR-0003 Host | **freigabefähig** | mit R1 die Anmeldung umbenennen (Z.97); R3 bis zur ersten Spielstand-Story |
+| ADR-0004 Regeldaten | **freigabefähig** | keiner |
+| ADR-0005 Modulvertrag | **freigabefähig** | mit R1 die Zeile Nachweis (Z.224) angleichen; R5 empfohlen |
+| ADR-0006 Prognose/Nachweis | **noch nicht freigabefähig** | R1; im selben Zug R6, R7 |
+| ADR-0007 Darstellung | **freigabefähig** | R6 (Zeile zur Anforderungsnummer) empfohlen |
+| ADR-0008 Test und Messung | **freigabefähig** | R3 und R4 empfohlen; R3 vor der ersten Spielstand-Story |
+
+Empfohlen bleibt die gemeinsame Freigabe aller acht ADRs in einer Runde, nachdem R1 in ADR-0001, ADR-0002 und ADR-0006 übernommen ist.
