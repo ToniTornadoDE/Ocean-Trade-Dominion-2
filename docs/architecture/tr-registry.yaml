@@ -37,8 +37,8 @@
 #   its fields sit two columns past the dash. Quote a value that holds ": ". A
 #   line in any other shape is reported as unsupported layout, with its number.
 
-version: 2
-last_updated: "2026-12-10"
+version: 3
+last_updated: "2026-12-11"
 
 requirements:
 - id: TR-weltdaten-001
@@ -684,9 +684,9 @@ requirements:
 - id: TR-spielstand-013
   system: spielstand
   gdd: design/gdd/spielstand.md
-  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:447). Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach, dass Einträge fehlen; diese Information muss das Neuladen überstehen (SP:253-254, AC-32 SP:448; SP-OQ-11)."
+  requirement: "Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journal-Transaktion, Neuladen (SP:67-68, AC-31 SP:447). Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach als Sheet über der Karte, dass Einträge fehlen; diese Information muss das Neuladen überstehen (SP:253-254, AC-32 SP:448, UI Requirements Meldung „Einträge fehlen“, AC-40; SP-OQ-11)."
   created: 2026-12-06
-  revised: "2026-12-10"
+  revised: "2026-12-11"
   status: active
 
 - id: TR-spielstand-014
@@ -1476,9 +1476,9 @@ requirements:
 - id: TR-zeitraffer-007
   system: zeitraffer
   gdd: design/gdd/zeitraffer-rueckkehr-logbuch.md
-  requirement: "Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B (`gesehen_bis_s`, `neu_ab_s`, `kasse_gesehen`, `kasse_neu_ab`) plus ein Kennzeichen „verworfen“. Er liegt außerhalb der Prüfsumme des Simulationszustands, aber in der Datenprüfsumme des Platzes. Headless gibt es ihn nicht."
+  requirement: "Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B (`gesehen_bis_s`, `neu_ab_s`, `kasse_gesehen`, `kasse_neu_ab`) plus ein Kennzeichen „verworfen“. Er liegt außerhalb der Prüfsumme des Simulationszustands, aber in der Datenprüfsumme des Platzes. Bei einer neuen Welt beginnt er leer (Regel 18, Nachzug 2026-12-11). Headless gibt es ihn nicht."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-11"
   status: active
 
 - id: TR-zeitraffer-008
@@ -1556,9 +1556,9 @@ requirements:
 - id: TR-oberflaeche-005
   system: oberflaeche
   gdd: design/gdd/entscheidungs-oberflaeche.md
-  requirement: "Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf wird beim Schließen oder Überdecken verworfen; bei einem neuen Snapshot startet er nur neu, wenn sich die Kandidatenliste geändert hat, und daneben nach dem Bestätigen sowie beim erneuten Öffnen (Prognose Regel 10, EO Regel 15; ADR-0006 §2)."
+  requirement: "Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ein Lauf wird beim Schließen oder Überdecken verworfen; bei einem neuen Snapshot startet er nur neu, wenn sich die Kandidatenliste geändert hat, und daneben nach dem Bestätigen sowie beim erneuten Öffnen. Nach dem Bestätigen startet die Prognose den Lauf selbst; ein folgendes „Katalog neu lesen“ mit gleicher gefilterter Liste startet keinen zweiten Lauf (Prognose Regel 10, EO Regel 15 mit Sonderfall vom 2026-12-11; ADR-0006 §2)."
   created: 2026-12-06
-  revised: "2026-12-07"
+  revised: "2026-12-11"
   status: active
 
 - id: TR-oberflaeche-006
@@ -1732,9 +1732,9 @@ requirements:
 - id: TR-einstieg-005
   system: einstieg
   gdd: design/gdd/einstieg.md
-  requirement: "Fehlt IndexedDB (privates Fenster): Dialog, danach Gründungsblatt; die Welt lebt nur im Arbeitsspeicher, der Kern läuft, Kommandos werden mit `nicht_gesichert` abgelehnt, Zustand „Ohne Speicher“ mit Karte und Hinweisband (Änderung vom 2026-12-06)."
+  requirement: "Fehlt IndexedDB (privates Fenster) oder scheitert das Beanspruchen der Generation auch beim zweiten Versuch mit neu geöffneter Datenbank: Sheet „Speichern nicht möglich“, danach Gründungsblatt; die Welt lebt nur im Arbeitsspeicher, Spielstand schreibt bis zum Neuladen nie, der Kern läuft, Kommandos werden mit `nicht_gesichert` abgelehnt, Zustand „Ohne Speicher“ mit Karte und Hinweisband (Einstieg Regel 2, L10; Änderungen vom 2026-12-06 und 2026-12-11)."
   created: 2026-12-06
-  revised: "2026-12-07"
+  revised: "2026-12-11"
   status: active
 
 - id: TR-einstieg-006
@@ -1932,9 +1932,9 @@ requirements:
 - id: TR-kern-009
   system: kern
   gdd: design/gdd/simulationskern.md
-  requirement: "Snapshot und Ereignisstrom mit t_lauf als Rechengrenze (Regeln 23–24)"
+  requirement: "Snapshot und Ereignisstrom mit t_lauf als Rechengrenze (Regeln 23–24); im Strom stehen die Ereignisse des Hauptverlaufs und die KI-Kommandos `linie_kaufen` und `region_erschliessen`, keine anderen Kommandos und nichts aus Forks (Regel 24, Nachzug 2026-12-11)"
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-11"
   status: active
 
 - id: TR-kern-010
@@ -1956,9 +1956,9 @@ requirements:
 - id: TR-kern-012
   system: kern
   gdd: design/gdd/simulationskern.md
-  requirement: "Zustände Laden, Nachholen, Live, Pausiert"
+  requirement: "Zustände Laden, Nachholen, Live, Pausiert; eine Gründung läuft im Zustand Laden und lehnt Spielerkommandos ab, nach bestätigtem Anlegen beider Plätze über Nachholen mit 0 Scheiben nach Live, ohne Speicher sofort nach Live, nach gescheitertem Anlegen bis zum Neuladen in Laden (States and Transitions, Nachzug 2026-12-11)"
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-11"
   status: active
 
 - id: TR-kern-013
@@ -1974,5 +1974,13 @@ requirements:
   gdd: design/gdd/simulationskern.md
   requirement: "Begrenzte Versuche nach Abbruch eines Kontrollverlaufs (Z.398, Z.422)"
   created: 2026-12-06
+  revised: ""
+  status: active
+
+- id: TR-kern-015
+  system: kern
+  gdd: design/gdd/simulationskern.md
+  requirement: "Den Welt-Seed einer neuen Welt erzeugt der Host, in Tests kommt er aus der Fixture; der Kern nutzt keinen freien Zufall (Regel 26, Nachzug 2026-12-11; Einstieg Regel 4)."
+  created: 2026-12-11
   revised: ""
   status: active

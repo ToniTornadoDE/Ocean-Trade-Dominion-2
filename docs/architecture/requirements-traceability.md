@@ -1,12 +1,12 @@
 # Architecture Traceability Index
 Last Updated: 2026-12-11
 Engine: Godot 4.7.2
-Quelle: `docs/architecture/architecture-review-2026-12-10.md` (Verdikt CONCERNS), Stand 307bee27. Die Nachträge vom 2026-12-09 (TR-oberflaeche-013, Revisionen) entstanden ohne Review und sind mit diesem Bericht geprüft.
+Quelle: `docs/architecture/architecture-review-2026-12-11.md` (Verdikt CONCERNS), Stand 86b12129. Die Umstellungen aus 0099d349 und 86b12129 (zwölf Anforderungen von ⚠️ auf 🟡) sind mit diesem Bericht geprüft; fünf davon stehen wieder auf ⚠️.
 
 ## Coverage Summary
-- Total requirements: 242 IDs, davon 241 aktiv (TR-investitionen-007 entfallen; TR-oberflaeche-013 neu am 2026-12-09)
-- Covered: 0 durch Accepted-ADRs; 215 (89 %) durch Proposed-ADRs (199 gedeckt, 16 über Modulvertrag/Datenformat)
-- Partial: 11 (2026-12-11: elf nach den Ergänzungen in ADR-0002, -0004, -0006 und -0007 und den Nutzerentscheidungen desselben Tages gedeckt; zuvor 22, neu 2026-12-10: TR-spielstand-013; TR-spielstand-002 nach Entscheidung I1 am selben Tag wieder gedeckt)
+- Total requirements: 243 IDs, davon 242 aktiv (TR-investitionen-007 entfallen; TR-kern-015 neu am 2026-12-11)
+- Covered: 0 durch Accepted-ADRs; 211 (87 %) durch Proposed-ADRs (195 gedeckt, 16 über Modulvertrag/Datenformat)
+- Partial: 16 (Review 2026-12-11: TR-nachweis-003, TR-nachweis-004, TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 wieder ⚠️; die Commits 0099d349 und 86b12129 hatten 11 gezählt; am 2026-12-10 waren es 23)
 - Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
@@ -114,12 +114,13 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-kern-006 | simulationskern | Ergebnis je Eingriff aus Kontrollverlauf | ADR-0001 Entscheidung 3; ADR-0006 | 🟡 |
 | TR-kern-007 | simulationskern | Kontingente ≤ 5 | ADR-0001 Entscheidung 6; ADR-0004 §6 | 🟡 |
 | TR-kern-008 | simulationskern | Nachholen in Zeitscheiben | ADR-0001 Entscheidung 3 | 🟡 |
-| TR-kern-009 | simulationskern | Snapshot, Ereignisstrom mit `t_lauf` | ADR-0001 Entscheidungen 1, 2; ADR-0007 | 🟡 |
+| TR-kern-009 | simulationskern | Snapshot, Ereignisstrom mit `t_lauf` | ADR-0001 Entscheidungen 1, 2; ADR-0007 §3 (Inhalt des Stroms, KI-Kommandos, 2026-12-11) | 🟡 |
 | TR-kern-010 | simulationskern | Fork mit Ersatz-Seed, Rangfolge | ADR-0001 Entscheidungen 3, 4 | 🟡 |
 | TR-kern-011 | simulationskern | Speichern über eigene IndexedDB | ADR-0001 Entscheidung 1; ADR-0002 | 🟡 |
-| TR-kern-012 | simulationskern | Zustände Laden, Nachholen, Live, Pausiert | ADR-0001 Entscheidung 3 | 🟡 |
+| TR-kern-012 | simulationskern | Zustände Laden, Nachholen, Live, Pausiert | ADR-0001 Entscheidungen 3 und 7 (Gründung in Laden, 2026-12-11) | 🟡 |
 | TR-kern-013 | simulationskern | kein Bild über Budget + `c_max_us` | ADR-0001 Entscheidung 3; ADR-0005 §11 | 🟡 |
 | TR-kern-014 | simulationskern | Versuche nach Abbruch | ADR-0001 Entscheidung 3 | 🟡 |
+| TR-kern-015 | simulationskern | Welt-Seed einer neuen Welt vom Host, in Tests aus der Fixture | ADR-0001 Entscheidung 7; ADR-0003 §2 (`Crypto.generate_random_bytes`) | 🟡 |
 | TR-ki-001 | KI | Besitzer 2 im MVP, Besitzer 2–4 in Stufe 1; Konto und Startzustand bei der Weltanlage. | ADR-0005 §6 (Z.164, Z.166) | 🟡 |
 | TR-ki-002 | KI | Eigenes Ereignis `ki_zug` mit Ereignisart-ID 30 und Phase 60, Quelle = `quelle` des KI-Kontos, Takt `ki_takt_s… | ADR-0005 | 🟡 |
 | TR-ki-003 | KI | Der Zug läuft in Nachholen, Live, jedem Fork und jedem Kontrollverlauf; in Forks und Kontrollverläufen werden … | ADR-0005 | 🟡 |
@@ -146,7 +147,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-messung-001 | TM L28, AC-1 L343, AC-2 L344 | Die Messung läuft nur auf der Host-Seite. Sie schreibt nie in Simulationszustand, Log oder Journal und vergibt… | ADR-0005, ADR-0008, ADR-0007 | 🟡 |
 | TR-messung-002 | TM L28, L242–244, AC-22 L371 | Host-Eingänge: Wanduhr UTC, Zeitzonen-Offset und Build-Kennung. Der Kern sieht keine Wanduhr. | ADR-0003 | 🟡 |
 | TR-messung-003 | TM L33–47, AC-4 L346, AC-26 L373, AC-27 L375 | Ein Besuchssatz entsteht bei einem von drei Auslösern. Er wird vor dem Sicherungspunkt am Ende des Nachholens … | ADR-0005 §7 (Schreibweg, Zeitpunkt); ADR-0002 §15 (`EigenabschnittQuelle`, 2026-12-11) | 🟡 |
-| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`, 2026-12-11) | 🟡 |
+| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`) — Weltwechsel nur im ersten Platz, die Quelle erhält ihn nicht (Review 2026-12-11, I4) | ⚠️ |
 | TR-messung-005 | TM L29 | Die Schalter sind Klasse-B-Daten außerhalb der Regeldaten-Version. Ein Umschalten ändert weder Version noch Zw… | ADR-0004 §1 L86–87 | 🟡 |
 | TR-messung-006 | TM L52–61, L89–93 | Lesezugriffe: die Nachweis-Lesesicht bei Bereit, die Prognose-Ablage, Investitionen und Käufe nach `t_i` für S… | ADR-0007 | 🟡 |
 | TR-messung-007 | TM L72, L181–195, L304–318, AC-24 L380 | „Messung teilen“ erzeugt kompaktes JSON `LWME` v1, mit „Als Text kopieren“ und „Datei teilen“. Große Ganzzahle… | ADR-0002 §13 (`download_buffer` aus Tipp); ADR-0004 §2 — Datei-Download-Muster vorhanden; Zwischenablage, Teilen-API und int64-sichere `LWME`-Kodierung nicht entschieden. | ⚠️ |
@@ -156,8 +157,8 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-messung-011 | TM L210 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie… | ADR-0002 §8 (zu neue Abschnittsversion) | 🟡 |
 | TR-nachweis-001 | NW | Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag; KI-Kommandos und ID 0 nie. Den gezahlten B… | ADR-0005 | 🟡 |
 | TR-nachweis-002 | NW | Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten, Plätze in Log-Reihenfolge, plus ab… | ADR-0006 §3 Auftrag (Z.106–109); ADR-0001 E6 | 🟡 |
-| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §7; ADR-0006 §3 (Messen an `t_z`, `HaltMarke`, 2026-12-11) | 🟡 |
-| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3; ADR-0006 §3 (Haken `fensterende_erreicht`, Sichern im Nachholen, 2026-12-11) | 🟡 |
+| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §7; ADR-0006 §3 (Messen an `t_z`, `HaltMarke`, 2026-12-11) — Parametertyp von `messwerte_lesen` (`Snapshot`, nirgends definiert, nur am Bildende gebaut) passt nicht zum Lesen mitten in der Scheibe (Review 2026-12-11, I3) | ⚠️ |
+| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3; ADR-0006 §3 (Haken `fensterende_erreicht`, 2026-12-11) — Haken ohne Gegenstück im Modulvertrag; wie der Kern das nächste `t_ende` erfährt, ist offen (Review 2026-12-11, I2) | ⚠️ |
 | TR-nachweis-005 | NW | Die Ergebnisse eines Fensters werden atomar sichtbar, erst wenn alle Verläufe fertig oder endgültig „nicht erm… | ADR-0006 §3 Reihenfolge (Z.120) | 🟡 |
 | TR-nachweis-006 | NW | Zustandsautomat je Eintrag Offen → Wartet → Wird gerechnet → Bereit → Gesehen → Im Logbuch → Verworfen; „Wird … | ADR-0006 §3 Auftrag (Status gespeichert), Unterbrechungen | 🟡 |
 | TR-nachweis-007 | NW | Kontrollverläufe rechnen nacheinander, nie parallel, das älteste Fenster zuerst. Fällige Aufträge rechnen im N… | ADR-0003 | 🟡 |
@@ -175,7 +176,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-oberflaeche-002 | EO L75, AC-14 L536 | Jedes Maßnahmen-Feld wird beim Öffnen und bei jedem neuen Snapshot mit `KommandoPort.kommando_pruefen` geprüft… | ADR-0007, ADR-0005 | 🟡 |
 | TR-oberflaeche-003 | EO L77–81, AC-16 L538, OQ-10 L595 | 17 sendet über `KommandoPort.kommando_senden`; dort vergibt der Kern bei der Annahmeprüfung die Eingriffs-ID. … | ADR-0007 | 🟡 |
 | TR-oberflaeche-004 | EO L82, AC-17 L539 | 17 liest Zustand und Grund des Kerns über `LesesichtPort.kern_status`, nicht über den Spielstand. Ist der Kern… | ADR-0007 | 🟡 |
-| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 (`PrognosePort`, 2026-12-11; Sonderfall doppelter Neustart nach EO Regel 15, Entscheidung des Nutzers 2026-12-11) | 🟡 |
+| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 (`PrognosePort`, 2026-12-11; Sonderfall nach EO Regel 15) — Anforderungsnummer des Laufs, den die Prognose nach dem Bestätigen selbst startet, ist offen (Review 2026-12-11, I5) | ⚠️ |
 | TR-oberflaeche-006 | EO L44, L108, AC-11 L533, AC-24 L546 | Der Sheet-Stapel hat höchstens 2 Ebenen und rückt nach. Bei jedem Öffnen, Wechsel, Höhenwechsel und Schließen … | ADR-0007 §1 L81 (offene Sheets als Darstellungszustand) | 🟡 Vertrag |
 | TR-oberflaeche-007 | EO OQ-1 L586, AC-1 L520 | Der Web-Export muss die Safe-Area-Maße von iOS Safari und der Home-Screen-App liefern. Ohne sie stimmen `leist… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
 | TR-oberflaeche-008 | EO L322, AC-30 L555, OQ-2 L587 | Die Systemgeste Zurück wird abgefangen: in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in Ruhe ohne Wirk… | ADR-0007 (benannt, entschieden in späterer ADR) | ❌ geplant |
@@ -253,7 +254,7 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
 | TR-zeitraffer-005 | ZR L39, F5 L180–189, AC-7 L413 | Fehlt die Scheibe, hält der Läufer, und nach 600 ms erscheint „Netz holt auf …“. Ab etwa 2,6 Tagen Abwesenheit… | ADR-0007 §3 (Pull mit Gegendruck); ADR-0005 §7 L189 („Netz holt auf“) | 🟡 |
 | TR-zeitraffer-006 | ZR L41, AC-12 L421 | Ein Tipp beendet den Lauf sofort: Abmelden mit `EreignisstromPort.abmelden`, Puffer leer, Grenze `t_lauf` entf… | ADR-0007 | 🟡 |
-| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`, neue Welt: `logbuch` leer, 2026-12-11) | 🟡 |
+| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`, neue Welt: `logbuch` leer) — die Quelle erhält den Wert der neuen Welt nicht, der zweite Platz schriebe alte Zeilen zurück (Review 2026-12-11, I4) | ⚠️ |
 | TR-zeitraffer-008 | ZR L64, AC-13 L422 | Die Logbuch-Zeilen kommen aus den Kern-Zusammenfassungen, unabhängig vom Puffer. Zuschauen und Überspringen er… | ADR-0007 §3 (Logbuch aus Zusammenfassungen, byte-gleich) | 🟡 |
 | TR-zeitraffer-009 | ZR AC-35 L456, OQ-8 L474 | Kein Bild des Laufs dauert länger als 33 ms. Das Kriterium ist vorläufig bis zum Zeitraffer-Spike; `wand_pct` … | ADR-0007 | 🟡 |
 | TR-zeitraffer-010 | ZR L245–246, AC-22 L434, AC-28 L446 | Sichtbarkeit: Ist der Tab im Lauf kürzer als `besuch_pause_s` versteckt, ruhen Lauf-Uhr und Rechnen. Ist er lä… | ADR-0003 | 🟡 |
@@ -297,8 +298,13 @@ Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
 | TR-wirtschaft-004 | wirtschaft | Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nach… | ADR-0001 E3; ADR-0005 §5 (Z.150) — Gleiches Verhalten in allen Läufen getragen; Nachholen über 48 h (101 Tage) ohne Budget. | ⚠️ |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
+| TR-messung-004 | TM L65, `messung_groesse` L160–175, AC-9 L351, AC-13 L355 | Der Abschnitt `messung` hat höchstens 14 072 B binär. Er liegt außerhalb der Prüfsumme des Simulationszustands… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`) — Weltwechsel nur im ersten Platz, die Quelle erhält ihn nicht (Review 2026-12-11, I4) | ⚠️ |
+| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §7; ADR-0006 §3 (Messen an `t_z`, `HaltMarke`, 2026-12-11) — Parametertyp von `messwerte_lesen` (`Snapshot`, nirgends definiert, nur am Bildende gebaut) passt nicht zum Lesen mitten in der Scheibe (Review 2026-12-11, I3) | ⚠️ |
+| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3; ADR-0006 §3 (Haken `fensterende_erreicht`, 2026-12-11) — Haken ohne Gegenstück im Modulvertrag; wie der Kern das nächste `t_ende` erfährt, ist offen (Review 2026-12-11, I2) | ⚠️ |
+| TR-oberflaeche-005 | EO L87–88, AC-19 L541 | Prognose-Steuerung: 17 liefert Kandidaten (≤ 3) und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Ei… | ADR-0006 §2 (`PrognosePort`, 2026-12-11; Sonderfall nach EO Regel 15) — Anforderungsnummer des Laufs, den die Prognose nach dem Bestätigen selbst startet, ist offen (Review 2026-12-11, I5) | ⚠️ |
+| TR-zeitraffer-007 | ZR L64–70, F7 L209–224, AC-11 L417, AC-38 L459 | Der Spielstand-Abschnitt `logbuch` hält höchstens 128 Zeilen zu 16 B plus 32 B plus ein Kennzeichen „verworfen… | ADR-0005 §7 (Schreibweg); ADR-0002 §15 (`EigenabschnittQuelle`, neue Welt: `logbuch` leer) — die Quelle erhält den Wert der neuen Welt nicht, der zweite Platz schriebe alte Zeilen zurück (Review 2026-12-11, I4) | ⚠️ |
 
-Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“.
+Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“; für die fünf Anforderungen vom 2026-12-11 der Bericht `architecture-review-2026-12-11.md`, Befunde I2 bis I5.
 
 ## Superseded Requirements
 
@@ -307,3 +313,4 @@ Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“.
 - TR-oberflaeche-005, TR-einstieg-005: Wortlaut neu gefasst (2c51ee1, f0487e7), Registry `revised: "2026-12-07"`, IDs unverändert.
 - TR-spielstand-002, TR-karte-011, TR-zeitraffer-011: Wortlaut neu gefasst am 2026-12-09 (Sicherungszeit; Feld „Bewegung reduzieren“), IDs unverändert.
 - TR-spielstand-003, TR-spielstand-013: Wortlaut neu gefasst am 2026-12-10 (Bytegleichheit mit Sicherungszeit; Meldung nach gescheitertem Ersetzen, SP-OQ-11), IDs unverändert.
+- TR-einstieg-005, TR-kern-009, TR-kern-012, TR-zeitraffer-007, TR-oberflaeche-005, TR-spielstand-013: Wortlaut neu gefasst am 2026-12-11 nach den GDD-Nachzügen aus 86b12129 (Auslöser L10, KI-Kommandos im Strom, Gründung in Laden, `logbuch` leer bei neuer Welt, Sonderfall nach dem Bestätigen, Meldung „Einträge fehlen“ als Sheet), IDs unverändert. Neu: TR-kern-015 (Welt-Seed vom Host).
