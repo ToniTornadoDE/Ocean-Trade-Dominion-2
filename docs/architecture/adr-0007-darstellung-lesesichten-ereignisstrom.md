@@ -2,12 +2,13 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-11)
 
-> **Who may move this to `Accepted`: the user, or `technical-director` on the
-> user's explicit confirmation. No other agent, and no skill on its own.**
+> **Freigabe:** Der Nutzer hat am 2026-12-11 alle acht ADRs der ersten Runde gemeinsam freigegeben (gemeinsam wegen der gegenseitigen Typabhängigkeiten, Architektur-Review 2026-12-11, Befund I7). Vorher wurden die blockierenden Befunde I1 bis I5 und R1 behoben (Commits 24e22d57 und 10790f2c).
 >
-> Bedingung laut `architecture.md` („Required ADRs“): Nutzerfreigabe. Die Platzwahl-Verteilung wird beim Bau der Karte gemessen und bestätigt.
+> Die Platzwahl-Verteilung wird beim Bau der Karte gemessen und bestätigt; das ist keine Bedingung dieser Freigabe.
+>
+> **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
 
 ## Date
 

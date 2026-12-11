@@ -2,14 +2,13 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-11)
 
-> **Bedingung für Accepted.** Ob WebKit eine abgebrochene IndexedDB-Transaktion vollständig zurückrollt (W3C IndexedDB 3.0, §2.7.1), ist NOT SOURCEABLE (Spielstand Open Questions; `tr-baseline-vorlaeufig.md`, Widerspruch 15). Diese ADR wird erst Accepted, wenn eine der beiden Bedingungen erfüllt ist:
+> **Freigabe:** Der Nutzer hat am 2026-12-11 alle acht ADRs der ersten Runde gemeinsam freigegeben (gemeinsam wegen der gegenseitigen Typabhängigkeiten, Architektur-Review 2026-12-11, Befund I7). Vorher wurden die blockierenden Befunde I1 bis I5 und R1 behoben (Commits 24e22d57 und 10790f2c).
 >
-> 1. Der Abbruchtest am iPhone (Abschnitt „Validation Criteria“, Testskizze) ist bestanden.
-> 2. Der Nutzer nimmt das Risiko ausdrücklich an. Als Absicherung gelten dann das Journal, die zwei Plätze im Wechsel und die Datenprüfsumme je Platz.
+> **Klausel „WebKit-Rollback-Test“ als Risikoannahme (Entscheidung des Nutzers 2026-12-10):** Ob WebKit eine abgebrochene IndexedDB-Transaktion vollständig zurückrollt (W3C IndexedDB 3.0, §2.7.1), ist NOT SOURCEABLE. Der Nutzer nimmt dieses Risiko an. Als Absicherung gelten das Journal, die zwei Plätze im Wechsel und die Datenprüfsumme je Platz. Der Abbruchtest am iPhone (Abschnitt „Validation Criteria“) bleibt geplant; scheitert er, wird diese ADR erneut geöffnet.
 >
-> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+> **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
 
 ## Date
 

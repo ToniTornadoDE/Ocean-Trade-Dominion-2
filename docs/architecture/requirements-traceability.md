@@ -5,15 +5,15 @@ Quelle: `docs/architecture/architecture-review-2026-12-11.md` (Verdikt CONCERNS)
 
 ## Coverage Summary
 - Total requirements: 243 IDs, davon 242 aktiv (TR-investitionen-007 entfallen; TR-kern-015 neu am 2026-12-11)
-- Covered: 0 durch Accepted-ADRs; 216 (89 %) durch Proposed-ADRs (200 gedeckt, 16 über Modulvertrag/Datenformat)
+- Covered: 216 (89 %) durch Accepted-ADRs (200 gedeckt, 16 über Modulvertrag/Datenformat); Freigabe aller acht ADRs am 2026-12-11
 - Partial: 11 (Behebung von R1 am 2026-12-11: TR-nachweis-003 und TR-nachweis-004 auf 🟡; davor 13 nach dem Re-Review 2026-12-11, Stand 24e22d57: TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 wieder 🟡, TR-nachweis-003 und TR-nachweis-004 blieben ⚠️ wegen Befund R1. Das Review 2026-12-11 hatte 16 gezählt, die Commits 0099d349 und 86b12129 11, am 2026-12-10 waren es 23)
 - Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
-Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
+Alle ADRs (ADR-0001 bis ADR-0008) sind seit 2026-12-11 Accepted (gemeinsame Freigabe des Nutzers; ADR-0001, -0003 und -0006 mit Revisionsklausel „Messung an Prüfpunkt A“, ADR-0002 mit Klausel „WebKit-Rollback-Test“).
 
 ## Full Matrix
 
-Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-0005) bzw. Datenformat (ADR-0004) aufgenommen · ⚠️ teilweise · ❌ geplant = spätere ADR vorgesehen. Anforderungen gekürzt; der volle Wortlaut steht in `tr-registry.yaml`.
+Status: 🟡 gedeckt durch ADR (seit 2026-12-11 Accepted) · 🟡 Vertrag = vom Modulvertrag (ADR-0005) bzw. Datenformat (ADR-0004) aufgenommen · ⚠️ teilweise · ❌ geplant = spätere ADR vorgesehen. Anforderungen gekürzt; der volle Wortlaut steht in `tr-registry.yaml`.
 
 | TR-ID (vorläufig) | System | Anforderung (gekürzt) | ADR | Status |
 |---|---|---|---|---|

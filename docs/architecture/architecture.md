@@ -7,7 +7,7 @@
 - **Engine:** Godot 4.7.2 (`.godot-sdk/`, nur Web-Exportvorlagen), GDScript, Web-Export, Compatibility-Renderer
 - **Referenzgerät:** iPhone mit Safari (Tab und Home-Screen-App)
 - **GDDs Covered:** alle 20 Approved-MVP-GDDs aus `design/gdd/systems-index.md`: Simulationskern, Weltdaten, Spielstand, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, KI-Reederei, Ereignisse, Karte und Netzdarstellung, Zeitraffer/Rückkehr/Logbuch, Entscheidungs-Oberfläche, Reederei-Identität, Einstieg, Test-Messung
-- **ADRs Referenced:** ADR-0001 bis ADR-0008 (alle Proposed, siehe „Required ADRs“)
+- **ADRs Referenced:** ADR-0001 bis ADR-0008 (alle Accepted am 2026-12-11, gemeinsame Freigabe des Nutzers; siehe „Required ADRs“)
 - **Technical Requirements Baseline:** `docs/architecture/tr-baseline-vorlaeufig.md`, 228 TR-IDs plus TR-kern-001 bis TR-kern-014 aus ADR-0001, zusammen 242, davon 1 entfallen (TR-investitionen-007; TR-oberflaeche-013 neu am 2026-12-09); die IDs sind seit dem Architektur-Review vom 2026-12-06 fest und stehen in `docs/architecture/tr-registry.yaml`
 - **TD-ARCHITECTURE:** 2026-11-23 — skipped — lean mode
 - **LP-FEASIBILITY:** 2026-11-23 — skipped — lean mode
@@ -26,7 +26,7 @@ Das Sprachmodell kennt Godot etwa bis 4.3. Die Versionen 4.5, 4.6 und 4.7 liegen
 | Leerlauf und Zeichnen | MITTEL | `low_processor_mode` zeichnete im Spike 2 Bilder/s im Leerlauf und 60 Bilder/s beim Ziehen. Er verträgt sich nicht ohne Weiteres mit Rechenscheiben, die je Bild verteilt werden (ADR-0003). |
 | Speicher-Messung | MITTEL | `OS.get_static_memory_usage()` liefert im Web 0. Speicher wird als WASM-Heap-Spitze gemessen (`project.yaml`: `memory_measure: wasm_heap_peak`, ADR-0008). |
 | Barrierefreiheit (AccessKit, 4.5+) | MITTEL | Nicht Teil dieser ADR-Runde; im späteren Web-Plattform-Bündel. |
-| WebKit-IndexedDB | NICHT BELEGBAR | Ob WebKit abgebrochene Transaktionen vollständig zurückrollt, ist ungeprüft. ADR-0002 bleibt deshalb Proposed. |
+| WebKit-IndexedDB | NICHT BELEGBAR | Ob WebKit abgebrochene Transaktionen vollständig zurückrollt, ist ungeprüft. ADR-0002 ist mit der Klausel „WebKit-Rollback-Test“ als Risikoannahme Accepted (2026-12-11). |
 
 ## Technical Requirements Baseline
 
@@ -192,9 +192,9 @@ Unter `docs/architecture/` lag vor dieser Runde kein ADR. Es gibt nichts zu prü
 
 ## Required ADRs
 
-### Diese Runde (alle Proposed)
+### Diese Runde (alle Accepted am 2026-12-11, gemeinsame Freigabe des Nutzers)
 
-| ADR | Titel | Schicht | Bedingung für Accepted |
+| ADR | Titel | Schicht | Freigabe und Klausel |
 |---|---|---|---|
 | ADR-0001 | Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge | Foundation | Nutzerfreigabe mit Revisionsklausel „Messung an Prüfpunkt A“ (D5-Rechenzeit, Dauerlast, Prognose-Laufzeit; Entscheidung des Nutzers 2026-12-10) |
 | ADR-0002 | Spielstand und Speicher-Port | Foundation | Offene Punkte vor Accepted geschlossen; Nutzerfreigabe mit Klausel „WebKit-Rollback-Test“ als Risikoannahme (Entscheidung des Nutzers 2026-12-10) |

@@ -2,19 +2,11 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-11)
 
-> **Who may move this to `Accepted`: the user, or `technical-director` on the
-> user's explicit confirmation. No other agent, and no skill on its own.**
-> Why this is stated here: stories referencing a `Proposed` ADR are set `Blocked`,
-> and epics require `Accepted`, so the field needs a named owner.
-> `technical-director` is the role `coordination-rules.md` already escalates
-> technical conflicts to, and an ADR is that decision made durable.
+> **Freigabe:** Der Nutzer hat am 2026-12-11 alle acht ADRs der ersten Runde gemeinsam freigegeben (gemeinsam wegen der gegenseitigen Typabhängigkeiten, Architektur-Review 2026-12-11, Befund I7). Vorher wurden die blockierenden Befunde I1 bis I5 und R1 behoben (Commits 24e22d57 und 10790f2c).
 >
-> This does **not** relax the existing rule that `Status: Accepted` is never set
-> without explicit user confirmation — it narrows *which agent* may set it once
-> that confirmation exists. An agent that believes an ADR is ready says so and
-> escalates; it does not edit this field.
+> **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
 
 ## Date
 

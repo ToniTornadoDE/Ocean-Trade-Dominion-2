@@ -2,11 +2,13 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-11)
 
-> **Bedingung für Accepted:** Freigabe durch den Nutzer (`architecture.md`, „Required ADRs“). Das vorgeschlagene Startbudget der Regeldaten-Prüfung ist vorläufig und wird gemessen; die Messung ist keine Bedingung für Accepted.
+> **Freigabe:** Der Nutzer hat am 2026-12-11 alle acht ADRs der ersten Runde gemeinsam freigegeben (gemeinsam wegen der gegenseitigen Typabhängigkeiten, Architektur-Review 2026-12-11, Befund I7). Vorher wurden die blockierenden Befunde I1 bis I5 und R1 behoben (Commits 24e22d57 und 10790f2c).
 >
-> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+> Das Startbudget der Regeldaten-Prüfung ist vorläufig und wird gemessen; die Messung ist keine Bedingung dieser Freigabe.
+>
+> **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
 
 ## Date
 

@@ -2,11 +2,13 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-11)
 
-> **Bleibt Proposed bis Prüfpunkt A.** Entscheidung des Nutzers vom 2026-11-23: Diese ADR wird erst Accepted, wenn an Prüfpunkt A die D5-Rechenzeit, die Dauerlast und die Prognose-Laufzeit (S2-b) gemessen sind. Was gemessen wird, steht in `production/estimates/pruefpunkt-a-messliste.md` (Commit ed9fe58); diese ADR kopiert die Liste nicht.
+> **Freigabe:** Der Nutzer hat am 2026-12-11 alle acht ADRs der ersten Runde gemeinsam freigegeben (gemeinsam wegen der gegenseitigen Typabhängigkeiten, Architektur-Review 2026-12-11, Befund I7). Vorher wurden die blockierenden Befunde I1 bis I5 und R1 behoben (Commits 24e22d57 und 10790f2c).
 >
-> **Wer Accepted setzen darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
+> **Revisionsklausel „Messung an Prüfpunkt A“ (Entscheidung des Nutzers 2026-12-10):** Die Messungen der D5-Rechenzeit, der Dauerlast und der Prognose-Laufzeit (S2-b) an Prüfpunkt A (`production/estimates/pruefpunkt-a-messliste.md`) können diese ADR erneut öffnen. Verfehlt eine Messung ihr Budget, wird die ADR überarbeitet und erneut freigegeben oder durch eine neue ADR ersetzt.
+>
+> **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein.
 
 ## Date
 
