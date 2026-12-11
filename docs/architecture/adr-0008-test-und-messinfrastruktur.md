@@ -101,7 +101,7 @@ godot --headless -s -d --remote-debug tcp://127.0.0.1:0 res://addons/gdUnit4/bin
 
 Exit-Codes (geprüft am 2026-12-06, siehe Engine Compatibility): 0 alle Tests bestanden, 100 mindestens ein Test fehlgeschlagen, 101 Orphan-Nodes entdeckt, 105 Parse-Fehler in einem Skript. Die CI behandelt jeden Wert außer 0 als Fehlschlag; sie schaltet weder Tests ab noch ignoriert sie 101 (`coding-standards.md`, CI/CD Rules). Orphans vermeiden die Tests mit `auto_free(...)` (`.claude/rules/test-standards.md`); die Kern- und Fachsystem-Klassen sind `RefCounted` und erzeugen keine Orphans.
 
-**Frischer Klon.** Ein frischer Klon hat keinen `.godot/`-Ordner. Der Lauf muss deshalb **zuerst** `godot --headless --import` ausführen und erst danach den Testbefehl; sonst schlagen Skript-Klassen-Auflösungen fehl. Die Reihenfolge steht in `tools/ci/run-tests.sh`, das `commands.test` aufruft (Commit f632d7e). Das Skript wertet „No test cases found“ als Fehlschlag (Exit 3). Die CI (`.github/workflows/tests.yml`) nutzt keine fertige gdUnit4-Action: Sie lädt Godot 4.7.2, prüft das Archiv gegen SHA-512 und ruft dasselbe Skript auf. So läuft lokal und in der CI derselbe Weg, und 101 zählt sicher als Fehlschlag. Auf GitHub ist die CI noch nicht gelaufen (nichts gepusht).
+**Frischer Klon.** Ein frischer Klon hat keinen `.godot/`-Ordner. Der Lauf muss deshalb **zuerst** `godot --headless --import` ausführen und erst danach den Testbefehl; sonst schlagen Skript-Klassen-Auflösungen fehl. Die Reihenfolge steht in `tools/ci/run-tests.sh`, das `commands.test` aufruft (Commit f632d7e). Das Skript wertet „No test cases found“ als Fehlschlag (Exit 3). Die CI (`.github/workflows/tests.yml`) nutzt keine fertige gdUnit4-Action: Sie lädt Godot 4.7.2, prüft das Archiv gegen SHA-512 und ruft dasselbe Skript auf. So läuft lokal und in der CI derselbe Weg, und 101 zählt sicher als Fehlschlag. Auf GitHub lief die CI grün (Run 48635970499, belegt im Gate-Check vom 2026-12-10).
 
 **Installation.** gdUnit4 wird unter `addons/gdUnit4/` abgelegt und in `project.godot` aktiviert. Installiert ist Version **6.2.3** (Quell-Tarball vom Tag v6.2.3, sha256 `42dc61721b1b6bc40dac0ff34a71d2b0811ca92109add0b923ad01f96f04abf8`; Commit b2a2a1f).
 
@@ -284,7 +284,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 ### Negative
 - Der Golden-Run auf dem iPhone bleibt Handarbeit und ist nicht in die CI einbaubar.
 - Seams und Fakes sind zusätzlicher Code, der selbst Tests braucht.
-- gdUnit4 6.2.3 läuft mit 4.7.2 headless; ungeprüft ist nur der erste CI-Lauf auf GitHub.
+- gdUnit4 6.2.3 läuft mit 4.7.2 headless, lokal und in der CI auf GitHub (Run 48635970499 grün).
 
 ### Neutral
 - Headless-Laufzeiten sind nur Hinweise, die Budgets bestimmt allein das Referenzgerät.

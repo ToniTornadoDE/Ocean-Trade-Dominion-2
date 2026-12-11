@@ -22,9 +22,11 @@ Proposed
 
 ## Last Verified
 
-2026-11-23
+2026-12-11 (Folgeänderungen gegen die Fassungen vom 2026-12-11 von ADR-0002 §15 und §16, ADR-0004 §4, ADR-0006 §2 und §3 sowie ADR-0007 §3 geprüft); davor 2026-11-23
 
 ## Last Updated
+
+2026-12-11: Folgeänderungen aus ADR-0002, ADR-0004, ADR-0006 und ADR-0007 (Stand 2026-12-11). Offene Fragen 1 und 3 sind beantwortet (Schnittstelle `EigenabschnittQuelle` nach ADR-0002 §15; `HausfarbenLeser` nur für `identitaet` nach ADR-0004 §4). Abschnitt 1 erhält den optionalen Hook `startzustand_anlegen` für die Gründung (ADR-0001 Entscheidung 7). Abschnitt 4 erhält feste Kommandoart-Nummern (Vorschlag) für den Ereignisstrom (ADR-0007 §3). In Abschnitt 7 sind die Zeilen Prognose und Nachweis ergänzt (ADR-0006 §2 und §3), dazu der Fließtext zu den eigenen Abschnitten und die Regel zum `HausfarbenLeser`. Key Interfaces und die TR-Tabelle sind nachgezogen. Status bleibt Proposed.
 
 2026-12-06: Ergänzungen aus dem Architektur-Review (`architecture-review-2026-12-06.md`, W-B, W-C, eigene Abschnitte außerhalb der Prüfsumme). Geändert sind Abschnitt 7 (Prognose-Ablage für den Nachweis, `kauf_vorpruefen`, Schreibweg in `einstieg`, `logbuch` und `messung`, Zeile Test-Messung präzisiert), die Tabelle „GDD Requirements Addressed“ und die Liste „Offene Fragen aus dem Architektur-Review“. Eine neue Entscheidung enthält diese Ergänzung nicht.
 
@@ -97,6 +99,8 @@ Der Kern führt eine feste Liste der Systeme in der Reihenfolge der **Systemordn
 
 Systeme erhalten ihre Abhängigkeiten per Konstruktor, und zwar nur als schmale API-Objekte (Abschnitt 8). Kein System hält eine Referenz auf die konkrete Klasse eines anderen Systems.
 
+**Startzustand einer neuen Welt (2026-12-11).** Bei der Gründung (ADR-0001 Entscheidung 7) ruft der Kern in Systemordnung den optionalen Hook `startzustand_anlegen(gruendung, lesesichten)` jedes Systems auf. Der Standardrumpf legt einen leeren Abschnitt in der aktuellen Version an. Die Gründungsdaten (Name, Hausfarben-Schlüssel, Heimathafen) wertet nur `identitaet` aus; es steht in der Systemordnung zuerst und legt seinen Abschnitt damit als Erstes an (Reederei-Identität Regel 8, Kern Regel 26). Alle anderen Systeme lesen den Heimathafen nur über `identitaet_lesen()`. Investitionen baut im Hook den Startzustand nach Investitionen Regel 15 und ruft dafür die Teilwirkungen von Liniennetz und Schiffe ohne Kommando-Log auf (Abschnitt 8). Danach laufen die Ableitungen `nach_laden_ableiten` in Systemordnung wie nach dem Laden, sodass etwa der Fracht-Wegplan erst nach dem Startnetz entsteht. Der Hook ist kein Kommando und schreibt nicht ins Log.
+
 ### 2. Zustandsabschnitt: Schlüssel, Version, feste Feldreihenfolge
 
 Jedes System legt seinen Zustand unter einem eigenen Schlüssel (`StringName`) mit eigener Versionsnummer ab (Kern Regel 26). Die Serialisierung läuft über einen `AbschnittSchreiber`, in den das System seine Felder in einer **festen, im Code dokumentierten Reihenfolge** schreibt: Ganzzahl, Text, Bytes, Liste (mit Länge), Tabelle (Schlüssel aufsteigend). Der Schreiber hat zwei Senken: die Prüfsumme des Kerns (Wortfolge, Kern AC-16) und den Wertbaum des Spielstands (Kodierung und Format legt ADR-0002 fest). Das System schreibt in beide Senken denselben Code. Listen von Stammobjekten liegen aufsteigend nach `quelle`, Paare nach (Besitzer, Hafen), wie die jeweiligen GDDs es verlangen.
@@ -129,6 +133,23 @@ Jede Kommandoart gehört genau einem besitzenden System. Das System meldet sie �
 | `schiff_kaufen`, `region_erschliessen` | Investitionen | nie (ID 0) |
 
 `linie_anlegen`, `schiff_anlegen` und `kais_setzen` sind keine Kommandoarten, sondern Teilprüfung und Teilwirkung der Kaufkommandos (Liniennetz und Schiffe Dependencies, Engpass Regel 6). KI-Kommandos tragen immer die Eingriffs-ID 0.
+
+**Kommandoart-Nummern (2026-12-11, ADR-0007 §3).** Jede Kommandoart erhält eine feste Nummer von 0 bis 65 535. Die Nummern stehen als Klasse A in derselben Regeldatei wie die Ereignisart-IDs (Abschnitt 5) und werden dort wie diese geprüft: Der Lader lehnt die Datei ab, wenn eine Nummer oder ein Name doppelt vorkommt oder eine von einem System angemeldete Kommandoart fehlt. Im Ereignisstrom erscheint eine Kommandoart als 65 536 + Nummer (ADR-0007 §3, Wert 1); so überschneidet sie sich nie mit einer Ereignisart-ID. Die Nummern sind ein **Vorschlag dieses ADR** und werden mit Accepted fest, in Blöcken je System wie die Ereignisart-IDs:
+
+| Nummer | Kommandoart | Besitzendes System |
+|---|---|---|
+| 1 | `takt_setzen` | Liniennetz |
+| 2 | `linie_aufloesen` | Liniennetz |
+| 10 | `schiffszahl_setzen` | Schiffe |
+| 20 | `grundsatz_setzen` | Engpass |
+| 30 | `kredit_aufnehmen` | Wirtschaft |
+| 31 | `kredit_tilgen` | Wirtschaft |
+| 40 | `linie_kaufen` | Investitionen |
+| 41 | `kai_kaufen` | Investitionen |
+| 42 | `schiff_kaufen` | Investitionen |
+| 43 | `region_erschliessen` | Investitionen |
+
+Im Strom stehen davon nur `linie_kaufen` (65 576) und `region_erschliessen` (65 579) der KI (ADR-0007 §3). Ob Journal und Log die Art als Name oder als Nummer kodieren, legt ADR-0002 nicht ausdrücklich fest. Solange sie den Namen tragen, bricht eine spätere Umnummerierung keinen Spielstand; sie ändert dann nur den Ereignisstrom, der nie gespeichert wird.
 
 **Prüfreihenfolge.** `kommando_pruefen(kommando)` des Kerns arbeitet in dieser Reihenfolge und liefert den ersten Verstoß: (1) Kern-Zustand (`nicht_live`, `wartet_auf_sicherung`); (2) die Prüfung des besitzenden Systems, dessen Ablehnungsgründe in der Reihenfolge der Tabelle des jeweiligen GDD stehen; (3) zuletzt `quelle_erschoepft`, wenn das Kommando ein Stammobjekt in einem erschöpften Bereich anlegen würde (Kern, Edge Case „Wert verlässt Bereich“; KI AC-79). `nicht_gesichert` entsteht erst beim Journal-Schreiben nach bestandener Prüfung (Kern Regel 11). Die Ablehnungsgründe eines Systems sind eine geordnete Liste von `StringName`-Konstanten im System; die Prüffunktion ist eine Kette in genau dieser Reihenfolge, und jede Kette hat einen Test, der je Grund einen Fall nur mit diesem Verstoß und einen Fall mit zwei Verstößen enthält.
 
@@ -195,11 +216,13 @@ Der Kern nimmt Spielerkommandos nur im Zustand Live an (Kern Regel 13). Ein Fork
 | Zeitraffer, Rückkehr, Logbuch | `EreignisstromPort` (An- und Abmeldung, `t_lauf`), Zusammenfassungen, Lesesichten von Wirtschaft (`kasse_neu_ab`) und Nachweis | Kernzustand |
 | KI-Reederei | Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung), Engpass, Wirtschaft, Investitionen (einschließlich `kauf_vorpruefen`, höchstens 4 je Zug, KI Regel 5), `identitaet_lesen()` (nur `heimatregion` von Besitzer 1) | Brennpunkte, Prognose, Nachweis, Lesesicht der Ereignisse, Anwesenheit, Besuch, Log (KI Regel 11, AC-42) |
 | Brennpunkte und Maßnahmen | Lesesichten von Engpass, Liniennetz, Schiffe, Fracht; **Log-Lesesicht** (angenommene Spielerkommandos des laufenden Besuchs, Besuchsgrenze) | Zustandsabschnitte |
-| Prognose | Fork des Kerns; im Fork Lesesichten von Wirtschaft (`wert_kumuliert`) | Hauptverlauf-Zustand außer über den Fork |
-| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)`; **Prognose-Ablage** (Schlüssel `prognose` in `verwaltung`, Spielstand Regel 6), beim Fertigstellen je Eingriffs-ID gelesen, ohne eigene Kopie (Nachweis Regel 6) | Zustandsabschnitte |
+| Prognose | Fork des Kerns; im Fork Lesesichten von Wirtschaft (`wert_kumuliert`); die eigene Lesesicht im Snapshot trägt je Kandidat Stufe und „lohnt ab“, den Zustand des Laufs und die Anforderungsnummer je Lauf, die `PrognosePort.lauf_anfordern` zurückgegeben hat (ADR-0006 §2) | Hauptverlauf-Zustand außer über den Fork |
+| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)`; **Prognose-Ablage** (Schlüssel `prognose` in `verwaltung`, Spielstand Regel 6), beim Fertigstellen je Eingriffs-ID gelesen, ohne eigene Kopie (Nachweis Regel 6); Aufruf `fensterende_erreicht(t_ende)` aus der Ereignisschleife des Hauptverlaufs (ADR-0006 §3) | Zustandsabschnitte |
 | Test-Messung (System `messung`) | Nachweis-Lesesicht, Prognose-Ablage, Investitionen, **Log-Lesesicht** (nur lesen, Baseline Teil C W3) | jedes Schreiben in Kernzustand, Log oder Journal und jeder Aufruf von `KommandoPort` (Test-Messung AC-1 und AC-2); den eigenen Abschnitt `messung` gibt sie an den Spielstand (siehe unten) |
 | Einstieg | Lesesichten, Kern-Status | Zustandsabschnitte; sendet nichts (Einstieg AC-11) |
 | Spielstand | Zustandsabschnitte über `abschnitt_schreiben` des Kerns, nicht über Lesesichten | – |
+
+**`HausfarbenLeser` (2026-12-11, ADR-0004 §4, „Ausnahme Hausfarben“).** Nur das System `identitaet` hält den `HausfarbenLeser`. Es erhält ihn beim Aufbau vom Kern und sonst keine Darstellungsdaten. Kein anderes Fachsystem und kein Leser dieser Tabelle hält ihn; die Karte und alle anderen Darstellungsknoten lesen die Hausfarbe nur über `identitaet_lesen().hausfarbe_hex`. Der Hex-Wert entsteht nur beim Lesen und geht nie in Zustand oder Prüfsumme ein.
 
 Die **Log-Lesesicht** ist neu gegenüber der Master-Architektur-Fassung nur im Namen; sie ist dort in Datenfluss 7 bereits vorgesehen. Sie liefert angenommene Spielerkommandos mit Log-Index, Zeit, Art, Besitzer, Eingriffs-ID und gezahltem Betrag, und sie ist selbst unveränderlich.
 
@@ -208,9 +231,9 @@ Die **Log-Lesesicht** ist neu gegenüber der Master-Architektur-Fassung nur im N
 **Schreibweg in die eigenen Abschnitte `einstieg`, `logbuch` und `messung` (Ergänzung aus dem Architektur-Review).** Diese drei Schlüssel sind reservierte Abschnitte des Platzes, keine Zustandsabschnitte eines Fachsystems. Meldet ein Fachsystem einen davon an, scheitert der Build (Spielstand Regel 6). Sie gehören nicht zur Prüfsumme des Simulationszustands, wohl aber zur Datenprüfsumme des Platzes (Spielstand Regel 6; Einstieg Regel 12; Zeitraffer Regel 18; Test-Messung Regel 8). Sie laufen deshalb nicht durch die Prüfsummen-Senke des `AbschnittSchreiber` (Abschnitt 2). Den Inhalt legt jeweils der Eigentümer fest: Einstieg für `einstieg`, Zeitraffer, Rückkehr, Logbuch für `logbuch`, Test-Messung für `messung` (Spielstand Regel 6). Einstieg und Zeitraffer gehören zur Darstellung (ADR-0007). Die Test-Messung ist eine Messschicht auf der Host-Seite (Test-Messung Z.18).
 
 - **Wer und wohin.** Der Eigentümer gibt seinen Abschnitt an den Spielstand, der ihn mit dem Platz sichert und beim Laden zurückgibt (Einstieg Z.118, Zeitraffer Z.100, Test-Messung Z.94). Der Weg führt nicht über `KommandoPort` und nicht in den Kernzustand; kein Eigentümer sendet dafür ein Kommando.
-- **Über welche Schnittstelle.** Das legen weder die GDDs noch ADR-0002 fest. `SpeicherPort.platz_schreiben` nimmt nur das fertige Dictionary `abschnitte` an, und die Darstellung darf den Spielstand-Adapter nicht direkt nutzen (ADR-0007). Diese Lücke steht unter den offenen Fragen.
+- **Über welche Schnittstelle.** Seit 2026-12-11 legt ADR-0002 §15 das fest: Der Spielstand definiert `EigenabschnittQuelle`, die Eigentümer implementieren sie, und der Host meldet jede Quelle mit `eigenabschnitt_anmelden` an. Der Spielstand zieht die Werte beim Bauen eines Platzes über `wert_lesen()` und fügt sie neben die Abschnitte des Kerns; `SpeicherPort.platz_schreiben` und der Kern sehen die drei Schlüssel nicht. Die Darstellung nutzt den Spielstand-Adapter weiterhin nicht direkt (ADR-0007).
 - **Wann.** Der Eigentümer setzt die Werte sofort im Speicher. Gesichert werden sie mit dem nächsten vollen Platz an den Sicherungspunkten (Spielstand Regel 7), also am Ereignisrand und ohne offenen Journal-Eintrag (Spielstand Regel 8; Einstieg Regel 12). Den Besuchssatz der Test-Messung hängt sie beim Öffnen an, also vor dem Sicherungspunkt am Ende des Nachholens (Test-Messung Z.47, TR-messung-003).
-- **Laden und neue Welt.** Fehlt `einstieg` beim Laden, legt Einstieg ihn mit false und false an (Einstieg Regel 12). Fehlt `logbuch`, beginnt das Logbuch leer (Zeitraffer, Edge Cases). Eine höhere Version von `messung` als im Build lässt das Laden scheitern; bei kleinerer Version laufen die Migrationen der Test-Messung (Test-Messung, Edge Cases). Bei einer neuen Welt übernimmt der Spielstand `messung` und `einstieg` in den ersten Platz (Spielstand Regel 1). Für `logbuch` regelt keine Quelle die neue Welt.
+- **Laden und neue Welt.** Fehlt `einstieg` beim Laden, legt Einstieg ihn mit false und false an (Einstieg Regel 12). Fehlt `logbuch`, beginnt das Logbuch leer (Zeitraffer, Edge Cases). Eine höhere Version von `messung` als im Build lässt das Laden scheitern; bei kleinerer Version laufen die Migrationen der Test-Messung (Test-Messung, Edge Cases). Bei einer neuen Welt übernimmt der Spielstand `messung` und `einstieg` in den ersten Platz (Spielstand Regel 1). Für `logbuch` legt ADR-0002 §15 fest, dass Zeitraffer bei einer neuen Welt den leeren Wert liefert (`neue_welt_wert()`); die GDD-Folge-Änderung dazu ist in ADR-0002 gemeldet.
 - **Headless.** `logbuch` gibt es headless und im Golden-Run nicht (Zeitraffer Regel 18).
 
 Zwei Punkte weichen von Wortlauten ab und stehen in der Liste „Widersprüche“ weiter unten: Test-Messung ist **kein** Sender (anders als in `architecture.md`, Abschnitt „Kommando-Sender“, Zeile „Test-Messung und Testgerüst“), und Brennpunkte **sendet** nicht, sondern erzeugt Kandidaten (anders als Kern Z.106, „gibt an den Kern: Maßnahmen als Kommandos“, wenn man „gibt“ als Senden liest).
@@ -334,7 +357,11 @@ class_name Fachsystem extends RefCounted
 ## Behandelt ein Ereignis der eigenen Ereignisarten.
 @abstract func ereignis_behandeln(ereignis: Ereignis) -> void
 
-## Hook: Abgeleitetes neu aufbauen, nach Laden und Fork, in Systemordnung.
+## Hook: Startzustand einer neuen Welt (Abschnitt 1, ADR-0001 Entscheidung 7), in Systemordnung.
+## Standard: leerer Abschnitt in der aktuellen Version. Nur identitaet wertet gruendung aus.
+func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	return
+## Hook: Abgeleitetes neu aufbauen, nach Laden, Gründung und Fork, in Systemordnung.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	return
 ## Hook: nach jedem abgeschlossenen Ereignis oder Kommando (Fracht: Wegplan genau einmal).
@@ -474,7 +501,10 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 | TR-weltdaten-002, TR-weltdaten-004 | Weltdaten unveränderlich, geordnete Durchläufe | Lesesichten unveränderlich, feste Reihenfolge |
 | TR-nachweis-015 | Nachweis liest beim Fertigstellen die Prognose-Ablage der Eingriffs-ID | Abschnitt 7, Leseweg-Tabelle, Zeile Nachweis (Review W-B) |
 | TR-investitionen-008 | `kauf_vorpruefen` als eigene Vorprüfung außerhalb der Kommandoprüfung | Abschnitt 7, wirkungsfreie Abfrage der Investitionen-Lesesicht für Oberfläche und KI (Review W-C) |
-| TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004 | Abschnitte `einstieg`, `logbuch`, `messung` außerhalb der Prüfsumme des Simulationszustands, in der Datenprüfsumme | Abschnitt 7, Schreibweg in die eigenen Abschnitte; die Schnittstelle zum Spielstand ist offen (offene Frage 1) |
+| TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004 | Abschnitte `einstieg`, `logbuch`, `messung` außerhalb der Prüfsumme des Simulationszustands, in der Datenprüfsumme | Abschnitt 7, Schreibweg in die eigenen Abschnitte; Schnittstelle in ADR-0002 §15 (`EigenabschnittQuelle`) |
+| TR-identitaet-002, TR-identitaet-003 | `identitaet_lesen()` liefert `hausfarbe_hex` aus den Darstellungsdaten, Rückfall Minze | Abschnitt 7, `HausfarbenLeser` nur in `identitaet` (ADR-0004 §4) |
+| TR-ki-011 | KI-Kommandos `linie_kaufen` und `region_erschliessen` im Ereignisstrom | Abschnitt 4, Kommandoart-Nummern; Wert im Strom 65 536 + Nummer (ADR-0007 §3) |
+| TR-identitaet-007 | Neue Welt mit Abschnitt `identitaet` zuerst | Abschnitt 1, Hook `startzustand_anlegen` in Systemordnung (ADR-0001 Entscheidung 7, ADR-0002 §16) |
 
 ## Performance Implications
 - **CPU**: Der Vertrag selbst kostet je Ereignis einen virtuellen Aufruf `ereignis_behandeln` und je Aufrufbaum einen Aufruf `abschluss_nach_aufruf()` je System (neun Systeme). Der Betrag ist ungemessen und liegt im Budget der 30,6 µs je Ereignis für alle Fachsysteme; die Messung steht aus (Abschnitt 12). Die Invarianten-Prüfung läuft im Spielerbetrieb nur nach dem Laden; ihr Umfang folgt der Zahl der Paare (Besitzer, Hafen), im MVP 12 Häfen mal höchstens 2 Besitzer.
@@ -515,9 +545,9 @@ Dieses ADR ändert keine GDD. Die Folge-Änderungen brauchen die Freigabe des Nu
 
 **Offene Fragen aus dem Architektur-Review vom 2026-12-06 (nur gemeldet, nicht entschieden):**
 
-1. **Schnittstelle für `einstieg`, `logbuch` und `messung`.** Die GDDs sagen, dass der Eigentümer seinen Abschnitt an den Spielstand gibt und dieser ihn mit dem nächsten Platz sichert. Über welche Methode oder welchen Port der Abschnitt dorthin kommt und wie er in das Dictionary `abschnitte` von `SpeicherPort.platz_schreiben` gelangt, legen weder die GDDs noch ADR-0002 fest. Die Frage gehört nach ADR-0002 (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004).
+1. **Schnittstelle für `einstieg`, `logbuch` und `messung`.** Die GDDs sagen, dass der Eigentümer seinen Abschnitt an den Spielstand gibt und dieser ihn mit dem nächsten Platz sichert. Über welche Methode oder welchen Port der Abschnitt dorthin kommt und wie er in das Dictionary `abschnitte` von `SpeicherPort.platz_schreiben` gelangt, legen weder die GDDs noch ADR-0002 fest. Die Frage gehört nach ADR-0002 (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004). **Beantwortet:** Schnittstelle: ADR-0002 §15, `EigenabschnittQuelle` (2026-12-11); Abschnitt 7 ist nachgezogen.
 2. **Wartezeit des Einstiegs aus den Werten des Nachweises (TR-einstieg-009).** Einstieg liest `schliessen_halten_ms` und `schliessen_max_ms` „aus der Regeldatei von Nachweis“ (Einstieg Regel 9, Z.82). Beide Werte sind Klasse B (Nachweis, Tuning Knobs: „Alle Werte sind Klasse B“), liegen also in den Stellschrauben. ADR-0004 gibt die Stellschrauben nur an Kern, Host und Spielstand weiter, nicht an die Darstellung, und Abschnitt 7 erlaubt dem Einstieg nur Lesesichten und den Kern-Status. Ein Leseweg folgt aus GDD und ADR-0004 nicht.
-3. **Hex-Wert der Hausfarbe in `identitaet_lesen()` (TR-identitaet-002, TR-identitaet-003).** Die Lesesicht des Kern-Systems `identitaet` soll `hausfarbe_hex` aus den Darstellungsdaten liefern (Reederei-Identität Regel 10, Regel 5). ADR-0004 Abschnitt 4 übergibt den Leser `Darstellung` nicht an den Kern. Woher die Lesesicht den Hex-Wert bekommt, ist offen.
+3. **Hex-Wert der Hausfarbe in `identitaet_lesen()` (TR-identitaet-002, TR-identitaet-003).** Die Lesesicht des Kern-Systems `identitaet` soll `hausfarbe_hex` aus den Darstellungsdaten liefern (Reederei-Identität Regel 10, Regel 5). ADR-0004 Abschnitt 4 übergibt den Leser `Darstellung` nicht an den Kern. Woher die Lesesicht den Hex-Wert bekommt, war offen. **Beantwortet (2026-12-11):** ADR-0004 §4, „Ausnahme Hausfarben“: `identitaet` erhält beim Aufbau den `HausfarbenLeser` und sonst keine Darstellungsdaten (Abschnitt 7, unter der Lesewege-Tabelle).
 4. **Lesewege der KI und der Matrix-Scan.** Die KI liest Lesesichten anderer Fachsysteme (Abschnitt 7, jetzt auch `kauf_vorpruefen`), diese Paare stehen aber nicht in der Matrix von Abschnitt 8. Der Scan-Test in Abschnitt 8 lässt nur `*Api`- und `Lesesicht`-Klassen aus der Matrix zu. Ob die Lesewege aus Abschnitt 7 für den Scan als erlaubt gelten oder in die Matrix gehören, war offen. **Beantwortet (2026-12-07):** Abschnitt 8, „Erzwingung“, lässt sie im Scan zu, solange sie nur `Lesesicht`-Klassen nennen; sie gehören nicht in die Matrix (Architektur-Review 2026-12-07, V1).
 
 **GDD-Folge-Änderungen:**

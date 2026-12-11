@@ -17,7 +17,7 @@ Proposed
 
 ## Last Verified
 
-2026-12-10 (Uhrweg I1, Weg a: Spielstand erhält `HostUhr` über `UhrPort`, §1, §7, Key Interfaces; Entscheidung des Nutzers 2026-12-10); davor 2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
+2026-12-11 (offene Punkte vor Accepted geschlossen: Schnittstelle der eigenen Abschnitte `einstieg`, `logbuch`, `messung` über `EigenabschnittQuelle`, §15; Gründungsweg `welt_anlegen` im `SpeicherPort`, §16, TR-identitaet-007; gescheitertes Beanspruchen bei geöffneter Datenbank als L10 ohne Speicher für die ganze Sitzung, §17; Träger der Meldung „Einträge fehlen“ als Marke `ersetzen_offen` im Store `journal`, §18, I2; Key Interfaces, Risks, GDD Requirements Addressed und GDD-Folge-Änderungen nachgezogen; Entwurf `technical-director`, Freigabe durch den Nutzer offen); davor 2026-12-10 (Uhrweg I1, Weg a: Spielstand erhält `HostUhr` über `UhrPort`, §1, §7, Key Interfaces; Entscheidung des Nutzers 2026-12-10); davor 2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
 
 ## Decision Makers
 
@@ -101,10 +101,10 @@ Die Datenbank heißt `linienwerk_spielstand` und ist von Godots `/userfs` getren
 | Store | Inhalt | Schlüssel |
 |---|---|---|
 | `klein` | Generationseintrag, `zuletzt_aktiv`, Zielzeit eines endenden Fensters | Text (`generation`, `zuletzt_aktiv`, `zielzeit`) |
-| `journal` | Wächterkopie der Generation; Journal-Einträge | Wächter: Text `waechter`. Einträge: ArrayBuffer aus Log-Index und Generation, je 8 Byte Big Endian |
+| `journal` | Wächterkopie der Generation; Marke `ersetzen_offen` eines laufenden Ersetzens (§18); Journal-Einträge | Wächter: Text `waechter`. Marke: Text `ersetzen_offen`. Einträge: ArrayBuffer aus Log-Index und Generation, je 8 Byte Big Endian |
 | `plaetze` | Wächterkopie der Generation; Platz A und Platz B | Text `waechter`, `A`, `B` |
 
-Alle Werte sind ArrayBuffer. Die Journal-Schlüssel sind binär, damit die Sortierung der Datenbank der Reihenfolge nach Log-Index entspricht, ohne dass ein Log-Index je eine JS-Zahl wird. Big Endian sorgt dafür, dass die byteweise Ordnung der Schlüssel der numerischen Ordnung nicht negativer Werte gleicht.
+Alle Werte sind ArrayBuffer. Text-Schlüssel ordnet IndexedDB vor allen binären Schlüsseln ein; `waechter` und `ersetzen_offen` liegen daher vor jedem Journal-Eintrag, und das Lesen der Einträge, das Kürzen und der Export überspringen beide Text-Schlüssel. Die Journal-Schlüssel sind binär, damit die Sortierung der Datenbank der Reihenfolge nach Log-Index entspricht, ohne dass ein Log-Index je eine JS-Zahl wird. Big Endian sorgt dafür, dass die byteweise Ordnung der Schlüssel der numerischen Ordnung nicht negativer Werte gleicht.
 
 Jede Transaktion außer dem Beanspruchen umfasst genau einen Store. So reiht IndexedDB ein Platzschreiben nie vor einen Journal-Eintrag (W3C §2.7.2, Spielstand Regel 2). Jede Lese-Schreib-Transaktion wird mit `durability: 'strict'` geöffnet; fehlt die Option, öffnet die Brücke sie ohne, wie im Spike.
 
@@ -168,7 +168,7 @@ Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wi
 | Schritt | Was | Quelle |
 |---|---|---|
 | 1 | Regeldaten-Lader prüft Klasse A und B gemeinsam (ADR-0004). Bei ungültiger Klasse A: Ende, „Spieldaten beschädigt“, nichts wird geschrieben, auch keine Generation; Export liest nur. | Spielstand Regel 11, Weltdaten Regel 13, AC-22 |
-| 2 | Generation beanspruchen (einzige Mehr-Store-Transaktion). Lässt sich die Datenbank nicht öffnen, weil IndexedDB fehlt (privates Fenster, blockierter Speicher), scheitert dieser Schritt: Das Laden endet mit dem Ergebnis „Speichern nicht möglich“ (Einstieg L10, Port-Wert `nicht_verfuegbar`, siehe Key Interfaces). Es wird nichts geschrieben und kein Platz gelesen. Nach dem Dialog öffnet Einstieg das Gründungsblatt wie bei „leer“; die gegründete Welt lebt nur im Arbeitsspeicher, Spielstand schreibt keine Plätze, und der Kern geht ohne Platzbestätigung nach Live und rechnet weiter (Entscheidung des Nutzers vom 2026-12-06; Spielstand Edge Case „IndexedDB nicht verfügbar“, AC-34). Jedes Spielerkommando wird mit `nicht_gesichert` abgelehnt. Einstieg geht in den Zustand „Ohne Speicher“ mit Karte und Hinweisband, den nur ein Neuladen verlässt. Schritt 1 läuft vorher; bei ungültiger Klasse A gilt daher „Spieldaten beschädigt“ und nicht L10. | Kern Regel 26, Spielstand Regel 11, AC-22; Spielstand Edge Cases „IndexedDB nicht verfügbar“, AC-34; Einstieg Regel 2 (L10), States, Edge Cases |
+| 2 | Generation beanspruchen (einzige Mehr-Store-Transaktion). Lässt sich die Datenbank nicht öffnen, weil IndexedDB fehlt (privates Fenster, blockierter Speicher), scheitert dieser Schritt: Das Laden endet mit dem Ergebnis „Speichern nicht möglich“ (Einstieg L10, Port-Wert `nicht_verfuegbar`, siehe Key Interfaces). Es wird nichts geschrieben und kein Platz gelesen. Nach dem Dialog öffnet Einstieg das Gründungsblatt wie bei „leer“; die gegründete Welt lebt nur im Arbeitsspeicher, Spielstand schreibt keine Plätze, und der Kern geht ohne Platzbestätigung nach Live und rechnet weiter (Entscheidung des Nutzers vom 2026-12-06; Spielstand Edge Case „IndexedDB nicht verfügbar“, AC-34). Jedes Spielerkommando wird mit `nicht_gesichert` abgelehnt. Einstieg geht in den Zustand „Ohne Speicher“ mit Karte und Hinweisband, den nur ein Neuladen verlässt. Schritt 1 läuft vorher; bei ungültiger Klasse A gilt daher „Spieldaten beschädigt“ und nicht L10. Öffnet sich die Datenbank, scheitert aber das Beanspruchen selbst, gilt nach einem Wiederholversuch ebenfalls L10 (§17). Das Beanspruchen liest und löscht außerdem die Marke `ersetzen_offen` (§18). | Kern Regel 26, Spielstand Regel 11, AC-22; Spielstand Edge Cases „IndexedDB nicht verfügbar“, AC-34; Einstieg Regel 2 (L10), States, Edge Cases; §17, §18 |
 | 3 | Beide Plätze lesen; je Platz Kennung, Formatversion, Länge und Datenprüfsumme prüfen; Platz wählen (höchste Sicherungsnummer, dann höhere Generation, dann Platz A). | Spielstand Regel 11, AC-45 |
 | 4 | Formatmigration des Kopfes und der Kodierung, vor allen Abschnitten. | Spielstand Edge Cases, AC-25 |
 | 5 | Abschnitte prüfen und migrieren, auf einer Kopie, mit `hat_kennung`. Ein Abschnitt scheitert, alles scheitert. Fehlende Abschnitte und zu neue Versionen regelt Abschnitt 8. | Spielstand Regel 12, Weltdaten Edge Cases, AC-25 Weltdaten |
@@ -213,6 +213,50 @@ Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endi
 
 `FakeAdapter` hält die drei Stores im Speicher und bildet die Einreihung nach W3C §2.7.2 nach. Er kann jedes Schreiben verzögern, scheitern lassen, nie beantworten, abbrechen oder halb schreiben. Er kann auch eine fehlende Datenbank nachbilden, bei der schon das Öffnen scheitert (Spielstand AC-34). Er führt ein Protokoll aller Transaktionen. Golden-Run und CI nutzen ihn mit `log_voll`.
 
+### 15. Eigene Abschnitte `einstieg`, `logbuch`, `messung` (ADR-0005 offene Frage 1)
+
+Die drei Abschnitte gehören weder dem Kern noch einem Fachsystem (Spielstand Regel 6). Sie gehen deshalb nicht über den `SpeicherPort`: Der Kern übergibt in `platz_schreiben` nur seine Abschnitte (Fachsysteme, `log`, `verwaltung`) und kennt die drei Schlüssel nicht. Der Spielstand definiert dafür eine eigene Schnittstelle `EigenabschnittQuelle` (Abhängigkeitsumkehr: Der Spielstand liegt in Foundation, Einstieg und Zeitraffer in Presentation, die Test-Messung auf der Host-Seite). Die Eigentümer implementieren sie: Einstieg für `einstieg`, Zeitraffer, Rückkehr, Logbuch für `logbuch`, Test-Messung für `messung`. Der Host meldet jede Quelle beim Start mit `eigenabschnitt_anmelden` an. Der Spielstand nimmt nur die drei Schlüssel an; ein anderer Schlüssel oder eine zweite Quelle für denselben Schlüssel ist ein Programmfehler und lässt den Start scheitern. Die Build-Prüfung, dass kein Fachsystem einen reservierten Schlüssel anmeldet (Spielstand AC-13), bleibt davon getrennt.
+
+- **Sichern (Ziehen statt Schieben).** Der Eigentümer setzt seine Werte sofort in seinem Speicher (Einstieg Regel 12; Zeitraffer Regel 18; Test-Messung Regel 8). Baut der Spielstand einen Platz am Ereignisrand (§10), ruft er `wert_lesen()` jeder angemeldeten Quelle auf und fügt die Ergebnisse unter ihren Schlüsseln zu den Abschnitten des Kerns. So gelangen die Abschnitte in den Platz, ohne dass der Kern sie sieht, und es entsteht kein eigener Schreibweg und kein eigener Sicherungspunkt. Im Ausweichweg aus §10 zieht der Spielstand die drei Werte am selben Ereignisrand wie die Zustandskopie und kopiert sie tief; sonst passten Abschnitte und Spielzeit des Platzes nicht zusammen. Der Wert ist ein Wertbaum nach §7; ein Fließkommawert lässt das Kodieren scheitern wie bei jedem Abschnitt.
+- **Laden.** In Schritt 5 der Ladereihenfolge (§9) prüft und migriert der Spielstand die drei Abschnitte zusammen mit allen anderen auf der Kopie: Version gleich, Wert übernehmen; Version kleiner, `migrieren` der Quelle Schritt für Schritt; Version größer, „Bitte aktualisieren“ (§8); Abschnitt fehlt, `leer()` der Quelle. Liefert `migrieren` `null`, scheitert das ganze Laden (L5). `migrieren` und `leer` ändern keinen Zustand der Quelle. Erst wenn das Laden gelingt, also unmittelbar vor dem Signal `geladen` mit L1, ruft der Spielstand `laden(wert)` jeder Quelle auf. Scheitert das Laden, erhält keine Quelle einen Wert; so ist kein System teilweise geladen.
+- **Ohne Quelle.** Headless und im Golden-Run gibt es `logbuch` nicht (Zeitraffer Regel 18), also keine Quelle. Enthält ein geladener Platz einen reservierten Abschnitt, für den keine Quelle angemeldet ist, behält der Spielstand den dekodierten Wert unverändert und schreibt ihn in jeden folgenden Platz zurück. Ein reservierter Schlüssel ohne Quelle ist kein unbekannter Schlüssel im Sinne von §8. Ein fehlender reservierter Abschnitt ohne Quelle wird nicht angelegt.
+- **Neue Welt.** Der erste Platz der neuen Welt (§16) zieht die Werte über `neue_welt_wert()` der Quellen. Die Test-Messung liefert dabei `messung` mit dem neuen Weltwechsel (Test-Messung, Edge Cases), Einstieg liefert `einstieg` unverändert (Einstieg Regel 12, Spielstand Regel 1). Für `logbuch` regelt keine GDD die neue Welt; diese ADR legt fest, dass Zeitraffer dort den leeren Wert liefert, weil die Zeilen zur alten Welt gehören und Zeitraffer AC-2 nach einer neuen Welt die Ruhe ohne Lauf verlangt. Das ist als GDD-Folge-Änderung gemeldet.
+- **Export und Import.** Die Abschnitte stehen im Platz und reisen bytegleich mit (Spielstand Regel 15). Nach dem Ersetzen lädt das Spiel neu, und die Quellen erhalten die Werte über den normalen Ladeweg.
+
+### 16. Gründung einer neuen Welt (TR-identitaet-007)
+
+Der Kern ruft `welt_anlegen(abschnitte, kopf)` auf, sobald er den Startzustand mit dem Abschnitt `identitaet` gebaut hat. Auslöser ist die Bestätigung im Gründungsblatt beziehungsweise im Bestätigungsstreifen „Neue Welt“ (Reederei-Identität Regel 2; Spielstand Regel 1). Wie die Bestätigung den Kern erreicht, regelt diese ADR nicht (Folge-Änderung an ADR-0001 gemeldet). Der Spielstand führt die Gründung so aus:
+
+1. Er beansprucht eine neue Generation g in der Mehr-Store-Transaktion aus §4. Erst dieser Schritt ändert den Speicher; Abbrechen auf dem Blatt oder im Streifen ruft `welt_anlegen` nie auf (Identität AC-13).
+2. Er baut den Platz mit Generation g, `journal_basis` g, Sicherungszeit aus dem `UhrPort` (§1) und den eigenen Abschnitten nach §15.
+3. Er schreibt ihn nacheinander in Platz A und Platz B, jeweils bestätigt, mit den Sicherungsnummern höchste lokale gültige plus 1 und plus 2, wie beim Ersetzen (Spielstand Regel 17). Die Nummern sind Pflicht: Begänne die neue Welt bei 1 und gelänge nur Platz A, gewänne beim nächsten Laden der alte Platz B mit seiner höheren Nummer, und die alte Welt käme still zurück. Das widerspräche Spielstand Edge Cases („neue Welt angelegt“) und Identität Edge Cases („nicht mehr zurückzuholen“).
+4. Nach der zweiten Bestätigung meldet er `welt_angelegt(&"ok")`. Erst dann geht der Kern nach Live und nimmt Spielerkommandos an (Spielstand AC-15). Alte Journal-Einträge haben eine kleinere Generation und werden nicht wiedergegeben; ein Löschen ist nicht nötig.
+
+Ergebnisse von `welt_angelegt`: `&"ok"`; `&"gescheitert"` (Beanspruchen oder ein Platz gescheitert, auch bei Speichermangel und Fristablauf), worauf Einstieg „Speichern nicht möglich“ zeigt und Identität in „Schreiben gescheitert“ geht; `&"woanders_geoeffnet"` (Wächter, §4), worauf der Spielstand nach Gesperrt geht; `&"nicht_verfuegbar"`, wenn der Spielstand ohne Speicher läuft (L10, §17). Im letzten Fall schreibt er nichts und meldet sofort; der Kern geht ohne Platzbestätigung nach Live (§9, Schritt 2).
+
+Sperren: Höchstens eine Gründung ist offen. Ein zweiter Aufruf, während eine läuft, liefert −1 und ändert nichts; so entsteht auch bei einem Doppeltipp genau eine Welt, zusätzlich zur Sperre im Gründungsblatt (Identität AC-13). Nach `&"gescheitert"` lehnt der Spielstand jeden weiteren Aufruf bis zum Neuladen mit −1 ab („Schreiben gescheitert“ gilt bis zum Neuladen). Ein offener Journal-Eintrag kann nicht bestehen, weil der Kern vor der Gründung keine Spielerkommandos annimmt; besteht eine Welt, ist die Gründung ein Ersetzen nach Spielstand Regel 1 und wartet wie das Ersetzen auf einen offenen Eintrag (Spielstand Edge Cases, AC-33).
+
+### 17. Beanspruchen scheitert bei geöffneter Datenbank
+
+Die Datenbank öffnet sich, aber die Transaktion des Beanspruchens meldet `onerror` oder `onabort` (etwa Speichermangel beim Schreiben der drei kleinen Einträge oder eine abgebrochene Verbindung der Datenbank). Dann gilt:
+
+- Der Adapter schließt die Verbindung, öffnet die Datenbank neu und beansprucht genau einmal erneut. Ein Abbruch schreibt nichts (§4); der zweite Versuch liest den Generationseintrag neu.
+- Scheitert auch der zweite Versuch, endet das Laden mit L10 „Speichern nicht möglich“, Port-Wert `&"nicht_verfuegbar"`, wie bei fehlender Datenbank (§9, Schritt 2). `LadeErgebnis.ursache` unterscheidet die Fälle nur fürs Protokoll (`&"keine_datenbank"` oder `&"beanspruchen_gescheitert"`); Bildschirm, Texte und Zustände sind dieselben. Grund: Einstieg Regel 2 nennt die Ergebnisse L1 bis L10 abschließend, und Einstieg AC-2 prüft genau diese zehn. Ein eigenes Ergebnis wäre eine GDD-Änderung. L10 ist datensicher: Es wird nichts geschrieben und kein Platz gelesen, also bleiben Plätze und Journal unberührt, und ein Neuladen findet die Welt wieder.
+- **Sicherheitsregel.** Nach einem gescheiterten Beanspruchen bleibt der Spielstand für die ganze Sitzung ohne Speicher. Er versucht kein weiteres Beanspruchen und schreibt nie, auch wenn die Datenbank später wieder antwortet. Sonst könnte er die nur im Arbeitsspeicher gegründete Welt über die echte Welt auf dem Gerät schreiben. Nur ein Neuladen verlässt den Zustand (Einstieg, States „Ohne Speicher“).
+- Wartet das Beanspruchen hinter einer hängenden Transaktion eines anderen Tabs, ist das kein Scheitern. Der Ladebildschirm bleibt stehen (Spielstand Edge Cases; Risks). Dasselbe gilt für `onblocked` beim Öffnen.
+
+Folge für den Spieler: Er sieht das Sheet „Speichern nicht möglich“ und danach das Gründungsblatt, obwohl eine Welt auf dem Gerät liegt, und der Export ist gesperrt (Spielstand Edge Cases „IndexedDB nicht verfügbar“). Das ist gemeldet (GDD-Folge-Änderungen); der Fall ist selten und durch Neuladen behebbar.
+
+### 18. Marke `ersetzen_offen` für „Einträge fehlen“ (I2)
+
+Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach, dass Einträge fehlen (Spielstand Edge Cases, AC-32). Ein abgeleitetes Merkmal reicht dafür nicht: Ein Importblock ohne Journal-Einträge ist zulässig, und nach dem Neuladen lässt sich aus Plätzen und Journal nicht erkennen, wie viele Einträge der Block trug. Der Träger ist deshalb eine ausdrückliche Marke.
+
+- **Ort.** Die Marke liegt im Store `journal` unter dem Text-Schlüssel `ersetzen_offen`, nicht in `klein`. Wert: die Generation g des Ersetzens als int64, 8 Byte Big Endian. Damit fällt sie in Transaktionen, die es ohnehin gibt: Das Beanspruchen des Ersetzens umfasst alle drei Stores und schreibt sie zusammen mit der Generation, also vor dem ersten Platz. Die eine Journal-Transaktion aus Spielstand Regel 17 löscht sie zusammen mit dem alten Journal. Gelingt die Journal-Transaktion, ist die Marke weg; scheitert sie, rollt sie zurück, und die Marke bleibt. In `klein` bräuchte das Löschen eine zusätzliche Transaktion nach der Journal-Transaktion. Sie fehlt in der Reihenfolge von Spielstand AC-31 und gäbe nach einem Abbruch dazwischen eine falsche Meldung. Das weicht vom Wortlaut des Reviews („vierter Eintrag in `klein`“) bewusst ab.
+- **Schreiben nur bei Einträgen.** Die Marke entsteht nur, wenn der Block mindestens einen Journal-Eintrag trägt. Ohne Einträge fehlt nach einem Scheitern nichts.
+- **Lesen beim Neuladen.** Jedes Beanspruchen (§9, Schritt 2) liest die Marke, löscht sie in derselben Transaktion und gibt ihren Wert zurück. Nach Schritt 3 setzt der Spielstand `LadeErgebnis.eintraege_fehlen` auf true, wenn die Marke bestand und der gewählte Platz die Generation der Marke trägt. Trägt er eine andere Generation, ist schon der erste Platz gescheitert, die alte Welt gilt unverändert, und es fehlen keine Einträge; dann bleibt das Merkmal false.
+- **Anzeige.** `eintraege_fehlen` ist ein Merkmal von L1, kein eigenes Ladeergebnis; Einstieg Regel 2 bleibt unverändert. Der Spielstand zeigt die Meldung nach dem Laden (Spielstand Regel 19); ihren Text liefert `writer`. Scheitert das Laden nach dem Neuladen (L4 bis L9), ist die Marke schon gelöscht, und die Meldung entfällt; der Hinweis aus dem Ladebildschirm hat dann Vorrang. Nur das Beanspruchen eines Ersetzens schreibt eine neue Marke; jedes Beanspruchen räumt eine alte vorher ab, auch das einer Gründung (§16).
+- **Fake.** `FakeAdapter` bildet die Marke im Store `journal` nach; Spielstand AC-32 prüft sie dort.
+
 ### Architecture Diagram
 
 ```
@@ -228,7 +272,7 @@ Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endi
                               │                                            ▼
                               │                       IndexedDB "linienwerk_spielstand"
                               │                       ├─ klein   (Generation, zuletzt_aktiv, Zielzeit)
-                              │                       ├─ journal (Wächter + Einträge, Binärschlüssel)
+                              │                       ├─ journal (Wächter + Marke ersetzen_offen + Einträge, Binärschlüssel)
                               │                       └─ plaetze (Wächter + A + B)
                               └─ FakeAdapter (headless, Tests, CI)
 
@@ -260,14 +304,48 @@ signal geladen(ergebnis: LadeErgebnis)   # Ergebnisse L1 bis L10 aus Einstieg Re
 @abstract func klein_schreiben(schluessel: StringName, wert: int) -> int             # zuletzt_aktiv, zielzeit
 @abstract func schreibt() -> bool                                                     # offene Platztransaktion
 @abstract func generation() -> int
+## Gründung einer neuen Welt (§16): neue Generation, Platz A und B nacheinander bestätigt.
+## −1, wenn schon eine Gründung läuft oder eine gescheitert ist (bis zum Neuladen).
+@abstract func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int          # Auftrags-ID oder −1
+signal welt_angelegt(auftrag_id: int, ergebnis: StringName)   # &"ok", &"gescheitert", &"woanders_geoeffnet", &"nicht_verfuegbar"
+
+# src/kern/ports/lade_ergebnis.gd — vom Kern definiert, vom Spielstand gefüllt
+class_name LadeErgebnis extends RefCounted
+var code: StringName            # &"L1" bis &"L10" nach Einstieg Regel 2
+var grund: StringName           # bei L4 bis L9 der Grund; bei L10 &"nicht_verfuegbar"
+var ursache: StringName         # nur Protokoll: &"keine_datenbank", &"beanspruchen_gescheitert" (§17), sonst &""
+var eintraege_fehlen: bool      # nur bei L1: Marke ersetzen_offen bestand, gewählter Platz trägt ihre Generation (§18)
+
+# src/spielstand/eigenabschnitt_quelle.gd — vom Spielstand definiert, von Einstieg,
+# Zeitraffer/Rückkehr/Logbuch und Test-Messung implementiert (§15)
+@abstract class_name EigenabschnittQuelle extends RefCounted
+## &"einstieg", &"logbuch" oder &"messung".
+@abstract func schluessel() -> StringName
+## Aktuelle Version des Abschnitts im Build.
+@abstract func version() -> int
+## Aktueller Wert als Wertbaum (§7); der Spielstand ruft das am Ereignisrand beim Bauen eines Platzes.
+@abstract func wert_lesen() -> Variant
+## Ein Migrationsschritt von_version → von_version+1 auf einer Kopie, ohne eigenen Zustand zu ändern; null bei Scheitern.
+@abstract func migrieren(von_version: int, wert: Variant) -> Variant
+## Wert, wenn der Abschnitt im Platz fehlt (Einstieg: false/false; Logbuch: keine Zeile; Messung: leer).
+@abstract func leer() -> Variant
+## Wert für den ersten Platz einer neuen Welt (Messung: mit Weltwechsel; Einstieg: unverändert; Logbuch: leer).
+@abstract func neue_welt_wert() -> Variant
+## Übernimmt den geprüften Wert; nur nach gelungenem Laden, vor dem Signal geladen (L1).
+@abstract func laden(wert: Variant) -> void
 
 # src/spielstand/spielstand.gd — Implementierung; der Host erzeugt und verdrahtet sie
 func _init(uhr: UhrPort, adapter: SpeicherAdapter) -> void   # dieselbe HostUhr wie der Kern (I1)
+## Der Host meldet jede Quelle vor laden_starten an; nur die drei reservierten Schlüssel, je einer.
+func eigenabschnitt_anmelden(quelle: EigenabschnittQuelle) -> void
 
 # src/spielstand/adapter/speicher_adapter.gd — intern im Spielstand
 @abstract class_name SpeicherAdapter extends RefCounted
 signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
-@abstract func beanspruchen(auftrag_id: int) -> void
+## Beansprucht die nächste Generation über alle drei Stores, liest und löscht die Marke ersetzen_offen.
+## ersetzen_marke true: schreibt die Marke mit der neuen Generation (§18).
+## daten: neue Generation (8 Byte BE), danach der Wert der gelesenen Marke (8 Byte BE) oder nichts.
+@abstract func beanspruchen(auftrag_id: int, ersetzen_marke: bool) -> void
 @abstract func schreiben(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
 		daten: PackedByteArray, generation: int) -> void
 @abstract func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,
@@ -296,6 +374,10 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 - Migrationen **müssen** auf einer Kopie laufen. Ein scheiternder Abschnitt **muss** das ganze Laden scheitern lassen, ohne ein Byte der Plätze zu ändern.
 - Jede Spielstand-Logik **muss** gegen `FakeAdapter` testbar sein; `IdbAdapter` **darf** keine Logik außer Übersetzung enthalten.
 - Export und Download **müssen** aus einem Tipp des Spielers ausgelöst werden.
+- Die Abschnitte `einstieg`, `logbuch` und `messung` **dürfen nie** über den `SpeicherPort` oder den Kern laufen; der Spielstand zieht sie über `EigenabschnittQuelle` (§15). Eine Quelle **darf** ihren Wert erst nach gelungenem Laden erhalten.
+- Eine Gründung **muss** die Sicherungsnummern höchste lokale gültige plus 1 und plus 2 verwenden (§16).
+- Nach einem gescheiterten Beanspruchen **darf** der Spielstand bis zum Neuladen **nie** schreiben (§17).
+- Die Marke `ersetzen_offen` **muss** im Beanspruchen geschrieben und in der Journal-Transaktion des Ersetzens gelöscht werden; Lesen, Kürzen und Export des Journals **müssen** sie überspringen (§18).
 
 ## Alternatives Considered
 
@@ -348,6 +430,9 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 - **Speichermangel wird erst am Scheitern erkannt.** Gegenmaßnahme: Meldung „Speicher voll“ mit Export; Messung an Prüfpunkt A laut Spielstand Open Questions.
 - **Journal wächst ohne Grenze, solange die GDD-Änderung nicht freigegeben ist.** Gegenmaßnahme: Zähler und Protokoll; Entscheidung des Nutzers an Prüfpunkt A.
 - **Einfrieren unter iOS lässt die Frist ablaufen.** Gegenmaßnahme: „nicht gesichert“ endet bei späterer Bestätigung (Spielstand Edge Cases).
+- **Ein gescheitertes Beanspruchen zeigt L10, obwohl eine Welt auf dem Gerät liegt** (§17). Der Spieler sieht das Gründungsblatt, der Export ist gesperrt. Gegenmaßnahme: ein Wiederholversuch mit neuer Verbindung; danach keine Schreibvorgänge bis zum Neuladen, sodass die Welt beim nächsten Laden zurückkommt; Ursache im Protokoll.
+- **Die Meldung „Einträge fehlen“ entfällt, wenn das Laden nach dem Neuladen scheitert** (§18), weil das Beanspruchen die Marke schon gelöscht hat. Gegenmaßnahme: Der Ladebildschirm mit Grund und Export hat Vorrang; die Einträge holt ein erneuter Import desselben Blocks ohnehin nach.
+- **Ein Zwischenfall zwischen Gründung und zweiter Bestätigung lässt nur einen Platz der neuen Welt zurück** (§16). Gegenmaßnahme: Sicherungsnummern plus 1 und plus 2, damit dieser Platz gilt; Spielstand AC-15 prüft den Fall.
 
 ## GDD Requirements Addressed
 
@@ -363,7 +448,10 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 | spielstand.md | TR-spielstand-008, TR-spielstand-009: Ladepipeline, Migration, Formatversion zuerst | Abschnitte 8 und 9 |
 | spielstand.md | TR-spielstand-010: Datenprüfsumme | Abschnitt 7 |
 | spielstand.md | TR-spielstand-011: Log ab `log_beginn`, `log_voll` | Abschnitt 14; Formel bleibt im GDD |
-| spielstand.md | TR-spielstand-012, TR-spielstand-013: Export `LWEX`, Import | Abschnitt 13 |
+| spielstand.md | TR-spielstand-012, TR-spielstand-013: Export `LWEX`, Import; Meldung „Einträge fehlen“ über das Neuladen nach gescheitertem Ersetzen (AC-32) | Abschnitt 13; Abschnitt 18 (Marke `ersetzen_offen`, `LadeErgebnis.eintraege_fehlen`) |
+| einstieg.md, zeitraffer-rueckkehr-logbuch.md, test-messung.md | TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004: eigene Abschnitte außerhalb der Prüfsumme des Simulationszustands, in der Datenprüfsumme; Sichern mit dem nächsten Platz, Rückgabe beim Laden | Abschnitt 15; Key Interfaces (`EigenabschnittQuelle`, `eigenabschnitt_anmelden`) |
+| reederei-identitaet.md | TR-identitaet-007: Erst die Bestätigung beansprucht die Generation und schreibt beide Plätze; genau eine Welt; Scheitern gilt bis zum Neuladen | Abschnitt 16; Key Interfaces (`welt_anlegen`, `welt_angelegt`) |
+| spielstand.md, einstieg.md | Edge Case „IndexedDB nicht verfügbar“, Einstieg Regel 2 (L10): Beanspruchen scheitert bei geöffneter Datenbank | Abschnitt 17; `LadeErgebnis.ursache` |
 | spielstand.md | TR-spielstand-014: Tab oder App, `persist()` | Adapter fragt `display-mode` und `persist()` über die Brücke ab; Abschnitt 1 |
 | spielstand.md | TR-spielstand-015: Kodieren am Ereignisrand, Dauer gemessen, notfalls in Scheiben | Abschnitt 10 |
 | spielstand.md | Formel `wiedergabe_max`, Edge Case „dauerhaft scheiternde Plätze“ | Abschnitt 11 (Vorschlag, braucht GDD-Änderung) |
@@ -425,3 +513,7 @@ Diese ADR ändert keine GDD. Jede Änderung braucht die Freigabe des Nutzers.
 | `spielstand.md` | Open Questions „Speicherweg“ | als entschieden in ADR-0002 vermerken |
 | `engpass-und-grundsaetze.md` | Edge Case (EG:280) „beim Laden der Regeldaten“ | auf „nach der Übernahme des Spielstands, nach dem Wegplan“ präzisieren |
 | `architecture.md` | API Boundaries, Module Ownership | asynchrone Signaturen des `SpeicherPort`; Pfad `src/gemeinsam/wertbaum/` (kein GDD; Dokumentpflege) |
+| `zeitraffer-rueckkehr-logbuch.md` | Regel 18 oder Edge Cases | Ergänzen: „Bei einer neuen Welt beginnt `logbuch` leer.“ (§15; heute regelt keine Quelle die neue Welt) |
+| `einstieg.md`, `spielstand.md` | Einstieg Regel 2, Zeile L10; Spielstand Edge Case „IndexedDB nicht verfügbar“ und UI Requirements, Meldung „Speichern nicht möglich“ | Auslöser erweitern: „IndexedDB fehlt oder das Beanspruchen der Generation scheitert auch beim zweiten Versuch“ (§17) |
+| `spielstand.md` | UI Requirements, Tabelle der Meldungen | Zeile „Einträge fehlen“ ergänzen: Auslöser gescheitertes Ersetzen (Edge Cases), Ort und Aktion nach UX-Spec `spielstand.md`; heute nennen nur Edge Cases und AC-32 die Meldung (§18) |
+| `spielstand.md`, `test-messung.md` | Regel 1; Test-Messung Edge Case „neue Welt“ | Klären, woher `messung` und `einstieg` kommen, wenn „Neue Welt“ aus L4 bis L6 gewählt wird und die Quellen nie geladen wurden; nach §15 liefern sie dann ihren leeren Wert, die alten Messdaten gehen verloren (nicht blockierend) |

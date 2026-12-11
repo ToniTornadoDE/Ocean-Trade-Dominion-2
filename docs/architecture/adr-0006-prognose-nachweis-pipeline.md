@@ -12,11 +12,11 @@ Proposed
 
 2026-11-23
 
-**Last Updated:** 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Wartet nach Rückfall (W-A), Verwerfen beim Schließen oder Überdecken der Oberfläche, Zählung der Zustände nach ADR-0001 (K4), Hinweis vor dem Bestätigen (N18), TR-Nummern); zuvor 2026-11-23
+**Last Updated:** 2026-12-11 (offene Punkte aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-10.md`, Z.97 und Z.218–219: Steuerweg der Prognose über den neuen `PrognosePort` (TR-oberflaeche-005), Messen am Zwischenstand und Halt auf der Sekundengrenze (TR-nachweis-003), Sichern des Hauptwerts mitten im Nachholen (TR-nachweis-004); neuer Abschnitt Key Interfaces; `@abstract` in der Form von ADR-0005); zuvor 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Wartet nach Rückfall (W-A), Verwerfen beim Schließen oder Überdecken der Oberfläche, Zählung der Zustände nach ADR-0001 (K4), Hinweis vor dem Bestätigen (N18), TR-Nummern); zuvor 2026-11-23
 
 ## Last Verified
 
-2026-11-23
+2026-12-11 (gegen ADR-0001 Port-Tabelle und Entscheidungen 2 bis 4, ADR-0002 Abschnitt `klein` (`zielzeit`), ADR-0005 Abschnitt 7 und `@abstract`-Regel, ADR-0007 Key Interfaces; GDDs Prognose Regeln 1 bis 4, 10, 12, 15, Entscheidungs-Oberfläche Regel 15 und AC-19, Nachweis Regeln 3 bis 6 und Formel `wert_kumuliert`, Simulationskern Regeln 13 und 17, AC-70, Schiffe und Reisen Formel `wartezeit_kai_s`); zuvor 2026-11-23
 
 ## Decision Makers
 
@@ -73,7 +73,8 @@ Prognose und Nachweis rechnen mit Kopien des Kernzustands. Sie konkurrieren im S
 ### 1. Gemeinsame Schnittstelle „Rechner“
 
 ```gdscript
-@abstract class_name Rechner extends RefCounted
+@abstract
+class_name Rechner extends RefCounted
 @abstract func schritt(budget_us: int) -> int     # rechnet bis zum Ereignisrand nach budget_us, liefert verbrauchte µs
 @abstract func fertig() -> bool
 @abstract func klasse() -> StringName              # &"prognose_abschluss", &"prognose_lauf", &"kontrolle"
@@ -101,6 +102,17 @@ Damit ist Prognose OQ 8 beantwortet.
 - **Steuerung durch die Entscheidungs-Oberfläche:** Die Oberfläche liefert die Kandidaten und meldet Öffnen, Schließen, Wahl und „Katalog neu lesen“. Schließt die Oberfläche oder liegt eine andere Oberfläche oben, auch eine Ebene 2, wird der Lauf verworfen; nach „‹ Zurück“ startet er neu. Bei einem neuen Snapshot startet der Lauf nur dann neu, wenn sich die Kandidatenliste ändert (andere Kommandos, andere Ziele oder andere Reihenfolge); bleibt sie gleich, läuft er weiter. Die übrigen Neustarts nach Prognose Regel 10 bleiben bestehen: nach dem Bestätigen einer Maßnahme, solange noch Kandidaten offen sind, und beim erneuten Öffnen der Oberfläche. Dass die Spielzeit weiterläuft, startet keinen Lauf neu (Entscheidungs-Oberfläche Regel 15 Z.88, AC-19; Prognose Regel 10).
 - Forks werden nie gespeichert. Nach dem Laden gibt es nur die Ablage.
 
+**Steuerweg aus der Oberfläche: eigener Port `PrognosePort` im Kern (2026-12-11, TR-oberflaeche-005).** Der Kern stellt neben `KommandoPort` einen zweiten Eingang bereit, `PrognosePort` (Signaturen unter Key Interfaces). Nur die Entscheidungs-Oberfläche hält eine Referenz darauf, wie auf `KommandoPort`.
+- **Warum kein Kommando:** Ein Kommando geht in Log und Journal, bekommt einen Log-Index und wird beim Laden und im Kontrollverlauf wieder abgespielt. Die Prognose darf nie in Log, Journal oder Ereignisstrom schreiben (Prognose Regel 15), und Steuerereignisse der Oberfläche gehören nicht in die Wiedergabe. `KommandoPort` bleibt der einzige Weg, der Simulationszustand ändert. `PrognosePort` ändert keinen Simulationszustand und keinen Abschnitt unter der Prüfsumme; er steuert nur den Laufzustand im Speicher (Ruht, Wartet, Rechnet, Reift, Fertig) und die Rechnerlisten des Planers.
+- **Warum nicht außerhalb des Kerns:** Forks, Planer und Rangfolge liegen im Kern (Abschnitt 1, ADR-0001 Entscheidungen 3 und 4). Das Verwerfen bei Pausiert und Rückfall und der Abschluss beim Bestätigen hängen an Kernzuständen und an der Meldung `kommando_angenommen` mit Eingriffs-ID (ADR-0005 Abschnitt 7). Ein Fork im Host oder in der Darstellung müsste Kern-Interna lesen; das verbietet ADR-0007 („Die Darstellung darf nie Kern-Interna … nutzen“).
+- **Zeitpunkt (Determinismus):** Der Port rechnet und forkt nie im Aufruf. Er legt jede Anforderung in eine Warteschlange und gibt sofort eine Anforderungsnummer zurück. `Kern.bild()` verarbeitet die Warteschlange zu Beginn des nächsten Bildes in Aufrufreihenfolge, **vor** der Scheibe des Hauptverlaufs. Die Forks eines neuen Laufs entstehen also aus dem Live-Stand am Ende der Hauptverlaufs-Scheibe des vorigen Bildes, an einem Ereignisrand. Startsekunde ist die Spielzeit dieses Stands; `prognose_seed` folgt aus Spiel-Seed, Startsekunde und Log-Länge dieses Stands (Prognose Regel 4). Gleicher Stand ergibt dieselbe Prognose, gleich wann im Bild die Oberfläche den Port aufruft. Der Hauptverlauf ist von den Aufrufen unabhängig, weil Forks Kopien sind und nichts zurückschreiben. Ist der Kern an dieser Stelle nicht in Live, geht der Lauf nach Wartet (Prognose, Zustand Wartet, AC-30).
+- **Kandidaten:** Die Oberfläche liefert die Liste ungefiltert in ihrer Anzeigereihenfolge, jeden Kandidaten vorher mit `kommando_pruefen` geprüft (Prognose Regel 1). Die Prognose verwirft Kommandos ohne Prognose (Investitionen, `linie_aufloesen`, Besitzer ≠ 1; AC-4) und rechnet die ersten `massnahmen_je_brennpunkt` (AC-2). Ist danach keiner übrig, startet kein Lauf (0 Forks).
+- **Öffnen, Wahl, „‹ Zurück“ und „Katalog neu lesen“** laufen über `lauf_anfordern` mit dem Anlass als eigenem Wert (`&"oeffnen"`, `&"wahl"`, `&"zurueck"`, `&"katalog_neu"`). Der Anlass bleibt am Port unterscheidbar, damit ein Double „Katalog neu lesen“ getrennt zählen kann (Entscheidungs-Oberfläche AC-19). Ob sich die Kandidatenliste geändert hat, entscheidet allein die Oberfläche (Entscheidungs-Oberfläche Regel 15); der Port prüft das nicht nach. Jede Anforderung ersetzt den laufenden oder wartenden Lauf (Prognose Regel 2: höchstens ein Lauf).
+- **Schließen und Überdecken** laufen über `lauf_verwerfen` mit dem Anlass `&"schliessen"` oder `&"ueberdeckt"` (auch eine Ebene 2). Der Lauf geht nach Ruht; laufende Abschlüsse bleiben unberührt (Prognose Regel 12).
+- **Bestätigen** braucht keinen Aufruf am Port. Die Oberfläche sendet das Kommando wie jedes andere über `KommandoPort`. Nimmt der Kern es an, gleicht die Prognose die Meldung `kommando_angenommen` gegen die Kandidaten des Laufs ab (Art, Ziel, neuer Wert, Besitzer 1). Trifft sie einen, wird daraus der Abschluss mit dieser Eingriffs-ID (Regel 12), und die Prognose startet den neuen Lauf mit den offenen Kandidaten selbst, im nächsten Bild nach derselben Zeitregel (Regel 10, AC-28). Ist kein Kandidat mehr offen, geht der Lauf nach Ruht.
+- **Doppelter Neustart nach dem Bestätigen (Vorschlag, Nutzerentscheidung offen):** Nach der Annahme ändert sich der Snapshot, und die Oberfläche kann für dieselbe Lage „Katalog neu lesen“ melden. Damit ein Bestätigen genau einen neuen Lauf ergibt, gilt: Eine Anforderung mit Anlass `&"katalog_neu"`, deren Kandidatenliste nach dem Filtern gleich der Liste des Laufs ist, der nach einem Bestätigen gestartet wurde oder auf seinen Start wartet, startet keinen weiteren Lauf. Für alle anderen Anlässe gilt das nicht. Das berührt Entscheidungs-Oberfläche Regel 15 („meldet 17 ‚Katalog neu lesen‘, und der Lauf startet neu“) nur in diesem Sonderfall; die Alternative ist, dass die Prognose nach dem Bestätigen nicht selbst neu startet und auf die Meldung der Oberfläche wartet (dann trägt die Oberfläche Prognose Regel 10 für diesen Fall).
+- **Rückmeldung an die Oberfläche** läuft nicht über den Port, sondern über die Lesesicht der Prognose im Snapshot (`LesesichtPort`, ADR-0005 Abschnitt 7, ADR-0007): je Kandidat Stufe, „lohnt ab“, Zustand des Laufs und die Anforderungsnummer, zu der der Lauf gehört.
+
 ### 3. Nachweis und Kontrollaufträge
 
 **Zwischenstand.** Vor dem ersten Eingriff eines Besuchs serialisiert der Kern den Zustand als Zwischenstand. Er legt ihn mit der Marke `zwischenstand_hier` und dem festgeschriebenen `fenster_max_s` in die Verwaltungsdaten (Kern Regel 17, ADR-0002).
@@ -120,6 +132,16 @@ Je Auftrag werden gespeichert:
 - der Status.
 
 **Fälligkeit.** Ein Auftrag ist fällig, sobald die Zielzeit seines Fensters feststeht. Das geschieht durch das Öffnen (bestätigt in `zuletzt_aktiv`), durch die `fenster_max_s`-Grenze oder durch einen neuen Eingriff. Fällige Aufträge rechnen im Nachweis-Vorlauf, der Rest neben Live.
+
+**Messen am Zwischenstand und am Fensterende (2026-12-11, TR-nachweis-003).** Gemessen wird mit einer einzigen Funktion `messwerte_lesen` für Hauptverlauf und Kontrollverlauf (Key Interfaces). Sie liest die fünf Werte nur für Besitzer 1 über den Leseweg, den ADR-0005 Abschnitt 7 für den Nachweis festlegt: Wirtschaft `wert_kumuliert` für `erloes`, `teu` und `betrieb` (inklusive laufender Periode), Schiffe `wartezeit_kai_s(1, t)` und Fracht den Bestand `fracht_wartend_teu`. Eine zweite Lese-Abstraktion gibt es nicht. Die Spielsekunde wird ausdrücklich übergeben, nicht aus der Laufzeit des Verlaufs genommen: Beide Formeln sind in t geschlossen (Nachweis Formel `wert_kumuliert`, Schiffe und Reisen Formel `wartezeit_kai_s`). Das ist nötig, weil die Ereignisschleife Sekunden ohne Ereignis überspringt. Gesättigte Summanden setzen `gueltig` auf falsch (Formel `wert_gueltig`).
+- **Am Zwischenstand `t_z`:** Die Werte werden einmal gelesen, aus demselben Stand, aus dem der Zwischenstand serialisiert wird (vor der Wirkung des ersten Eingriffs, Kern Regel 17), und mit dem Fenster in den Verwaltungsdaten abgelegt. Haupt- und Kontrollverläufe starten aus diesem Stand, deshalb gilt der Wert an `t_z` für alle Verläufe des Fensters. Entsteht der Zwischenstand bei der Wiedergabe neu, entstehen die Werte mit ihm neu und gleich.
+- **Halt auf der Sekundengrenze:** Jeder Kontrollrechner bekommt beim Start eine `HaltMarke` mit `t_ende` und rechnet nie über sie hinaus. Die Marke hat zwei Formen. (a) **Sekundenende** (Zielzeit des Öffnens oder Grenze `fenster_max_s`): Der Fork rechnet alle Ereignisse und Kommandos mit Zeit ≤ `t_ende` und hält vor dem ersten Ereignis mit Zeit > `t_ende`, auch wenn eine Scheibe noch Budget hätte. (b) **Vor einem neuen Eingriff:** Der Fork rechnet alle Ereignisse der Sekunde `t_ende` und deren KI-Kommandos sowie die übernommenen Spielerkommandos mit Log-Index kleiner als dem des neuen Eingriffs, und hält davor. Das entspricht dem Stand, aus dem der Hauptverlauf sichert, weil KI-Kommandos im Log vor jedem Spielerkommando derselben Sekunde liegen (Simulationskern Regel 13). Am Halt liest der Kontrollrechner `messwerte_lesen(…, t_ende)` und ist fertig. Ein Ereignisrand mitten in der Sekunde `t_ende` ist nie ein Messpunkt. Der Lauf-Rechner der Prognose nutzt dieselbe Marke für seine Messpunkte (Prognose Regel 6).
+
+**Sichern des Hauptwerts, auch mitten im Nachholen (2026-12-11, TR-nachweis-004).** Der Hauptverlauf prüft dieselbe Grenze in seiner Ereignisschleife, unabhängig vom Kernzustand und von der Scheibe:
+- Bevor der Hauptverlauf ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt, oder bevor seine Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt, ruft die Schleife `fensterende_erreicht(t_ende)`. Der Nachweis liest dann `messwerte_lesen(…, t_ende)` und legt den Hauptwert im Fenster ab. Das gilt im Nachholen genauso wie in Live, und es passiert innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und dem Sichern (Simulationskern Regel 17, AC-70).
+- Beim neuen Eingriff sichert der Kern vor dessen Wirkung aus demselben Stand, aus dem der neue Zwischenstand entsteht (Form (b) der Marke).
+- **Einmalig:** Ein schon gesicherter Hauptwert wird nie überschrieben. `t_ende` steht fest, sobald die Zielzeit des Öffnens bestätigt in `zuletzt_aktiv` und `zielzeit` liegt (ADR-0001 Entscheidung 3, ADR-0002 Abschnitt `klein`), oder aus der beim Anlegen festgeschriebenen Grenze `fenster_max_s`. Ein zweites Öffnen setzt für ein Fenster mit festem `t_ende` keine neue Zielzeit (Nachweis AC-55).
+- **Neuladen mitten im Nachholen:** Ist der gesicherte Hauptwert noch nicht im Spielstand, rechnet das nächste Nachholen ab dem gültigen Platz bitgleich bis zur selben Grenze und sichert denselben Wert erneut (Determinismus, Kern Regel 17). Eine Messung, die nach dem Sichern geschrieben, aber vor dem nächsten Platz verloren geht, ist daher kein Datenverlust. Liegt das bestätigte `t_ende` im Spielstand, gilt es auch nach dem Neuladen. War die Zielzeit des Öffnens beim Abbruch noch nicht bestätigt geschrieben, ist sie nicht festgeschrieben; dann setzt das nächste Öffnen sie (Kern Regel 17, „festgeschriebene Zielzeit“). Die Grenze `fenster_max_s` hängt davon nicht ab.
 
 **Reihenfolge.** Das älteste Fenster zuerst. Im Fenster laufen die Aufträge in Log-Reihenfolge, der Verlauf ohne alle zuletzt. Immer rechnet höchstens ein Kontrollrechner. Seine Arbeitskopie entsteht aus dem Zwischenstand und wird nach dem Ende verworfen. Die Ergebnisse eines Fensters werden erst freigegeben, wenn alle seine Aufträge fertig oder endgültig „nicht ermittelt“ sind (Nachweis Regel 7).
 
@@ -149,8 +171,60 @@ Kern-Planer (je Bild)
           Ergebnisse je Fenster gemeinsam → Nachweis-Lesesicht → EO, Karte, Zeitraffer/Logbuch
 ```
 
+### Key Interfaces
+
+```gdscript
+## src/kern/prognose/prognose_port.gd
+## Steuerweg der Entscheidungs-Oberfläche in die Prognose (Abschnitt 2). Ändert keinen
+## Simulationszustand; Anforderungen wirken zu Beginn des nächsten Kern.bild().
+@abstract
+class_name PrognosePort extends RefCounted
+## quelle: &"brennpunkt", &"grundsaetze", &"linie", &"nach_schiffskauf" (Prognose Regel 2)
+## anlass: &"oeffnen", &"wahl", &"zurueck", &"katalog_neu" (EO Regel 15)
+## kandidaten: geprüft, in Anzeigereihenfolge, ungefiltert. Rückgabe: Anforderungsnummer, streng steigend.
+@abstract func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: StringName) -> int
+## anlass: &"schliessen", &"ueberdeckt". Laufende Abschlüsse bleiben unberührt.
+@abstract func lauf_verwerfen(anlass: StringName) -> void
+
+# Ergänzung am Kern (ADR-0001 Key Interfaces):  var prognose: PrognosePort
+
+## src/kern/nachweis/halt_marke.gd
+## Grenze eines Fork-Laufs (Abschnitt 3, Halt auf der Sekundengrenze).
+class_name HaltMarke extends RefCounted
+var t_s: int                  # t_ende bzw. Messpunkt
+var vor_log_index: int = -1   # -1: Sekundenende (Form a); sonst Log-Index des neuen Eingriffs im HAUPTVERLAUF (Form b).
+                              # Der Kontrollverlauf vergleicht ihn mit dem Original-Log-Index jedes übernommenen
+                              # Spielerkommandos, nicht mit seiner eigenen Zählung (Kern Regel 17).
+
+# Ergänzung an KernFork (ADR-0001 Entscheidung 4):
+# func halt_setzen(marke: HaltMarke) -> void
+# func am_halt() -> bool                       # true, sobald alles bis zur Marke gelaufen ist und nichts danach
+
+## src/kern/nachweis/messwerte.gd
+## Die fünf Messwerte eines Verlaufs an einer Sekunde, nur Besitzer 1 (Nachweis Regel 3).
+class_name Messwerte extends RefCounted
+var t_s: int
+var erloes: int               # wert_kumuliert(erloes, t)
+var teu_abgeliefert: int      # wert_kumuliert(teu, t)
+var betriebskosten: int       # wert_kumuliert(betrieb, t), inklusive laufender Periode
+var wartezeit_kai_s: int      # wartezeit_kai_s(1, t)
+var fracht_wartend_teu: int   # Bestand im gemessenen Stand
+var gueltig: bool             # false, wenn ein Summand gesättigt ist (wert_gueltig)
+func betriebsergebnis() -> int: return erloes - betriebskosten   # Hauptwert
+
+# Im Nachweis-Modul; liest über die Lesesichten aus ADR-0005 Abschnitt 7 (Wirtschaft, Schiffe, Fracht)
+# des übergebenen Verlaufs, Hauptverlauf oder Fork. t_s wird übergeben, nie aus der Laufzeit genommen.
+# Der Parameter ist die Lesesicht-Menge des Verlaufs; dass ein KernFork dieselben Lesesichten wie der
+# Kern bereitstellt, muss ADR-0001 Entscheidung 4 ergänzen (Folgeänderung, Typ dort festlegen).
+# func messwerte_lesen(sichten: Snapshot, t_s: int) -> Messwerte
+# Vom Hauptverlauf an der Sekundengrenze gerufen; sichert den Hauptwert genau einmal je Fenster.
+# func fensterende_erreicht(t_ende: int) -> void
+```
+
 ### Implementation Guidelines
 
+- Nur die Entscheidungs-Oberfläche **darf** eine Referenz auf `PrognosePort` halten. Der Port **darf nie** im Aufruf forken oder rechnen; Anforderungen wirken zu Beginn des nächsten `Kern.bild()` vor der Scheibe des Hauptverlaufs.
+- Messwerte **müssen** mit ausdrücklich übergebener Sekunde gelesen werden. Ein Kontrollrechner **darf nie** über seine `HaltMarke` hinaus rechnen, auch wenn Budget übrig ist. Ein gesicherter Hauptwert **darf nie** überschrieben werden.
 - Rechner **müssen** an Ereignisrändern enden und dürfen das übergebene Budget höchstens um `c_max_us` überschreiten.
 - Prognose-Forks **dürfen nie** gespeichert werden; Kontrollaufträge **müssen** in den Verwaltungsdaten stehen und dürfen nicht zur Prüfsumme gehören (Kern Regel 26).
 - Kontrollverläufe **müssen** mit dem Welt-Seed ziehen, Prognose-Forks mit dem Ersatz-Seed (Kern Regel 25).
@@ -197,6 +271,9 @@ Kern-Planer (je Bild)
 
 - **Prognose-Lauf mit Platzhalterwerten 15,5 s** und 3 Abschlüssen rund 20 s „wird gerechnet“. *Gegenmaßnahme:* Messung A; danach `kontroll_anteil_min`, `abschluesse_max` und die Messpunkte anpassen.
 - **Zwischenstand-Kodieren zu lang für ein Bild.** *Gegenmaßnahme:* Kodieren in Scheiben (ADR-0002, offene Messung).
+- **Zweiter Eingang in den Kern wird als Schreibweg missverstanden.** `PrognosePort` steht neben dem „einzigen Schreibweg“ `KommandoPort`. *Gegenmaßnahme:* Guideline „ändert keinen Simulationszustand“; ein Test prüft, dass Aufrufe von `PrognosePort` Prüfsumme, Log und Fehlerzähler des Hauptverlaufs nicht ändern; Folgeänderung der Port-Tabelle in ADR-0001.
+- **Halt vor einem neuen Eingriff (Form b) ist feiner als eine Sekunde.** Kern Regel 17 sagt nur „dieselbe Spielzeit“; die Form b leitet sich aus der Log-Reihenfolge ab (Simulationskern Regel 13). *Gegenmaßnahme:* Integrationstest mit zwei Spielerkommandos in derselben Sekunde, von denen das zweite das Fenster schließt; Haupt- und Kontrollverlauf ohne Eingriff müssen am Halt bitgleich sein.
+- **Doppelter Neustart nach dem Bestätigen.** Ohne die Regel aus Abschnitt 2 entstehen nach einem Bestätigen zwei Läufe, und die Erstanzeige verzögert sich. *Gegenmaßnahme:* Nutzerentscheidung vor dem Epic Prognose; Test „ein Bestätigen, genau ein neuer Lauf“.
 - **Versuche erschöpft auf iPhone** durch häufig verworfene Tabs. *Gegenmaßnahme:* Nachweis-Vorlauf (ADR-0001); Messung der Abbruchrate in der Test-Messung.
 
 ## GDD Requirements Addressed
@@ -207,16 +284,16 @@ TR-IDs aus `docs/architecture/tr-baseline-vorlaeufig.md`, Teil B, sowie TR-kern 
 |---|---|---|
 | Rechenreihenfolge Prognose/Kontrolle (OQ 8) | Prognose Regel 11, OQ 8; TR-prognose-007 | Rechner-Schnittstelle und Planer |
 | Lauf mit n + 1 Forks, Abschlüsse, Ablage | Prognose Regeln 3, 12, 13; TR-prognose-001, TR-prognose-003, TR-prognose-006, TR-prognose-010 | Abschnitt 2 |
-| Verwerfen bei Pausiert und Rückfall; Wartet nach Rückfall bei offener Oberfläche; Verwerfen beim Schließen oder Überdecken | Prognose Regeln 10, 15, AC-28; Entscheidungs-Oberfläche Regel 15, AC-19; TR-prognose-005, TR-oberflaeche-005 | Abschnitt 2 |
+| Verwerfen bei Pausiert und Rückfall; Wartet nach Rückfall bei offener Oberfläche; Verwerfen beim Schließen oder Überdecken | Prognose Regeln 10, 15, AC-28; Entscheidungs-Oberfläche Regel 15, AC-19; TR-prognose-005, TR-oberflaeche-005 | Abschnitt 2; Steuerweg über `PrognosePort` (`lauf_anfordern` mit Anlass, `lauf_verwerfen`), Bestätigen über `KommandoPort` und `kommando_angenommen`, Zeitpunkt zu Beginn des nächsten Bildes (Key Interfaces; offen nur der Sonderfall „doppelter Neustart nach dem Bestätigen“, Nutzerentscheidung) |
 | Forks nie gespeichert, nach dem Laden nur die Ablage | Prognose Z.72, AC-38; TR-prognose-011 | Abschnitt 2, Alternative 3 |
-| Ergebnis beim Öffnen | Nachweis Z.250, AC-55; TR-nachweis-004 | Fälligkeit und Vorlauf; das Sichern des Hauptwerts mitten im Nachholen ist hier noch nicht geregelt (Review: teilweise) |
+| Ergebnis beim Öffnen | Nachweis Z.250, AC-55; TR-nachweis-004 | Fälligkeit und Vorlauf; Abschnitt 3, „Sichern des Hauptwerts“: Haken `fensterende_erreicht` in der Ereignisschleife des Hauptverlaufs, auch im Nachholen und innerhalb der Scheibe, einmalig, nach Neuladen bitgleich wiederholt (2026-12-11) |
 | Ältestes rechnet zuerst | Nachweis Z.252, Kern Z.422 | Reihenfolge, Verdrängung |
 | Gemeinsame Freigabe je Fenster | Nachweis Regel 7; TR-nachweis-005 | Abschnitt 3 |
 | Zustand je Eintrag, Neustart nach Tab-Schließen | TR-nachweis-006, TR-nachweis-008 | Abschnitt 3, Auftrag (Status) und Unterbrechungen |
 | Kaufpreis je Eingriff | Nachweis Regel 6, AC-31, OQ 8 | Auftrag speichert Betrag aus dem Kommando |
 | Gründe „nicht ermittelt“ | Nachweis Regel 12; TR-nachweis-009 | Verdrängung, Versuche, Regeldaten |
 | Persistenz der Einträge in den Verwaltungsdaten | TR-nachweis-010 | Guidelines |
-| Messwerte und Lesesicht des Nachweises | TR-nachweis-003, TR-nachweis-012 | Abschnitt 3, Diagramm; die Messung am Zwischenstand `t_z` und der Halt auf der Sekundengrenze im Kontrollrechner sind hier noch nicht geregelt (Review: teilweise) |
+| Messwerte und Lesesicht des Nachweises | TR-nachweis-003, TR-nachweis-012 | Abschnitt 3, Diagramm; Abschnitt 3, „Messen am Zwischenstand und am Fensterende“: `messwerte_lesen` mit übergebener Sekunde über den Leseweg aus ADR-0005 Abschnitt 7, Werte an `t_z` beim Anlegen des Zwischenstands, `HaltMarke` (Sekundenende oder vor neuem Eingriff) im Kontrollrechner (2026-12-11) |
 | Prognose-Ablage beim Fertigstellen lesen | TR-nachweis-015 | Abschnitt 2 (Ablage); den Leseweg vom Nachweis zur Ablage regelt ADR-0005 Abschnitt 7, Zeile Nachweis (Architektur-Review 2026-12-07, V2) |
 | Verdrängung und Hinweis vor dem Bestätigen | Nachweis Z.508, N18; Entscheidungs-Oberfläche Regel 10; TR-nachweis-016, TR-nachweis-017 | Abschnitt 3, Verdrängung |
 | Kontingente und Rest | Kern Regel 18; TR-kern-007; TR-nachweis-002 | Auftragsliste |
@@ -244,6 +321,8 @@ Kein bestehender Code.
 - AC-Vorschlag: Neuladen während eines Kontrollverlaufs erhöht den Versuchszähler um 1; Zurückstellen wegen Drosselung erhöht ihn nicht.
 - AC-Vorschlag: Ein Regeldaten-Versionssprung verwirft Zwischenstände; alle offenen Aufträge lauten „nicht ermittelt“ mit Grund „Regeldaten geändert“.
 - AC-Vorschlag: Mit Fake-Budget erhält der Abschluss-Rechner vor dem Lauf-Rechner Budget, und Kontrollrechner erhalten nach der Erstanzeige mindestens `kontroll_anteil_min`.
+- AC-Vorschlag: Bei gleichem Live-Stand ergibt `lauf_anfordern` früh im Bild und `lauf_anfordern` spät im selben Bild (zwei getrennte Testläufe) Forks mit derselben Startsekunde und demselben `prognose_seed`; Prüfsumme und Log des Hauptverlaufs bleiben gleich wie ohne Aufruf.
+- AC-Vorschlag: Ein Fenster mit `t_ende` in einer Sekunde ohne Ereignis, Fake-Budget mit Scheibenende kurz vor `t_ende`: Der Hauptwert wird im Nachholen gesichert und ist gleich dem Wert eines Laufs ohne Scheibenende; der Kontrollverlauf hält an derselben Sekunde, auch mit Restbudget. Ein Neuladen vor der nächsten Sicherung ergibt denselben Hauptwert.
 - Messung A bestätigt oder ersetzt die Rechenzeiten.
 
 ## Related Decisions

@@ -16,6 +16,10 @@ Proposed
 
 2026-11-23
 
+## Last Updated
+
+2026-12-11 — Quelle von `hausfarbe_hex` für `identitaet_lesen()` entschieden (Architektur-Review 2026-12-10, Z.95; ADR-0005 offene Frage 3): Abschnitte 1, 4 und 5, Diagramm, Key Interfaces, Implementation Guidelines, Validation Criteria, GDD Requirements Addressed, Related. Status bleibt Proposed.
+
 ## Decision Makers
 
 technical-director (Agent, Entwurf); Nutzer entscheidet über Accepted.
@@ -86,6 +90,7 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 | `assets/data/stellschrauben/vorgaben.json` | B | Vorgaben aller Klasse-B-Werte; vom Build gegen Klasse A geprüft | keine | nein |
 | `assets/data/stellschrauben/stellschrauben.json` | B | aktive Klasse-B-Werte; dieselben Schlüssel wie die Vorgaben | keine | nein |
 | `assets/data/darstellung/weltkarte.json` | Darstellung | Hafenlagen, Namensseite, Bögen, Küstenlinien | keine | nein |
+| `assets/data/darstellung/hausfarben.json` | Darstellung | Hex-Wert je Hausfarben-Schlüssel nach der Art Bible (Reederei-Identität Regel 5) | keine | nein |
 | `assets/data/regeldaten/abdruecke.json` | Bauwerkzeug | Liste aus Version und Abdruck je Abschnitt für jede je gebaute Version | — | — |
 | `assets/data/regeldaten/kennungen.json` | Bauwerkzeug | alle je vergebenen Kennungen je Art (Weltdaten Regel 4) | — | — |
 
@@ -130,6 +135,16 @@ Der Lader liefert ein Objekt `Regeldaten` (RefCounted) mit je einem Leser je Abs
 
 Darstellungsdaten liest ein eigener Leser `Darstellung`. Er gehört nicht zu `Regeldaten` und wird nicht an den Kern übergeben.
 
+**Ausnahme Hausfarben (2026-12-11).** Die Lesesicht `identitaet_lesen()` liefert `hausfarbe_hex` aus den Darstellungsdaten, auch mit dem Rückfall Minze (Reederei-Identität Regel 10, Edge Case „Schlüssel unbekannt“, AC-9, AC-10). Dafür erhält der Kern genau einen schmalen Leser `HausfarbenLeser`, nie den Leser `Darstellung`:
+
+- `Darstellung.hausfarben()` gibt einen `HausfarbenLeser` zurück. Er hat nur `hex(schluessel: StringName) -> String` und liefert für einen unbekannten Schlüssel den leeren String. Er hat keinen Setter und gibt keinen Container heraus.
+- Der Host übergibt ihn beim Aufbau des Kerns zusammen mit `Regeldaten`. Der Kern reicht ihn nur an das System `identitaet` weiter. Kein anderes Fachsystem hält ihn. Ein Fork der Prognose und ein Kontrollverlauf erhalten dieselbe unveränderliche Referenz.
+- Die Schlüsselliste `hausfarben` bleibt Regeldaten (Klasse A, Abschnitt des Systems `identitaet`). Nur die Hex-Werte sind Darstellungsdaten.
+- Den Rückfall Minze `#40D0B0` hält das System `identitaet` als eigene Konstante. Er greift, wenn der Schlüssel fehlt, der Eintrag ungültig ist oder die Datei fehlt.
+- Der Hex-Wert entsteht nur beim Lesen. Er geht nie in Zustand, Prüfsumme, Zwischenstand, Abdruck oder `regeldaten_version` ein. Die KI-Reederei liest aus `identitaet_lesen()` nur `heimatregion` (ADR-0005 Abschnitt 7).
+
+Die Karte und alle anderen Darstellungsknoten lesen die Hausfarbe nur über `identitaet_lesen()`, nie aus der Farbtabelle.
+
 ### 5. Feste Prüfreihenfolge beim Laden
 
 Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und Kennung.
@@ -141,7 +156,7 @@ Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und
 | 3 | Querbedingungen innerhalb der Klasse A, etwa `vorlauf_s` ≤ 604 800 (Ereignisse), jede Stufe von `takt_stufen_s` teilt 86 400 (Liniennetz). | wie Stufe 1 |
 | 4 | Vorgabe-Datei der Klasse B: Felder, Grammatik, Bereiche, Invarianten innerhalb B und gegen Klasse A. | Wie Stufe 1. Ein Verstoß hier ist ein Defekt im Build oder im Cache, weil der Build dieselbe Prüfung ausführt. |
 | 5 | Aktive Klasse-B-Datei: Felder, Grammatik, Bereiche, Invarianten innerhalb B und gegen Klasse A. | Die ganze Klasse-B-Datei wird abgelehnt. Die Vorgaben gelten. Ein Protokolleintrag nennt Stufe, Invariante und Werte. Das Spiel startet. |
-| 6 | Darstellungsdaten. | Nie blockierend: leere Bogenliste, Paar in `darstellungsfehler`, Protokolleintrag (Weltdaten Edge Cases, AC-27). |
+| 6 | Darstellungsdaten. | Nie blockierend: leere Bogenliste, Paar in `darstellungsfehler`, Protokolleintrag (Weltdaten Edge Cases, AC-27). Ein Hausfarben-Eintrag, der nicht `#` und sechs Hex-Ziffern ist, wird verworfen und protokolliert; `hex` liefert dafür den leeren String. |
 
 Eine Klasse-B-Datei wird nur ganz angenommen oder ganz abgelehnt, nie feldweise. Das hält die Invarianten einfach: Entweder gilt ein geprüfter Satz aus der Datei, oder es gilt der geprüfte Satz der Vorgaben.
 
@@ -207,7 +222,7 @@ Ein Deploy mit neuer `regeldaten_version` verwirft beim nächsten Laden Zwischen
  Quelle + werkzeug.json                          regeldaten.json ─┐
         │                                        vorgaben.json  ──┤
         ▼                                        stellschrauben.json ─┤
- tools/weltdaten/bauen.gd                        weltkarte.json ──┘
+ tools/weltdaten/bauen.gd                        weltkarte.json, hausfarben.json ──┘
   ├─ Geometrie, Band, Dreieck, Land                      │
   ├─ Stufen 1–5 (gleicher Code wie Lader)                ▼
   ├─ Abdruck je Abschnitt (SHA-256)             src/welt/lader.gd
@@ -222,6 +237,7 @@ Ein Deploy mit neuer `regeldaten_version` verwirft beim nächsten Laden Zwischen
                                      Regeldaten (unveränderlich, hat_kennung) ─▶ Kern, Fachsysteme
                                      Stellschrauben (B, geprüft)              ─▶ Kern, Host, Spielstand
                                      Darstellung                              ─▶ Karte
+                                       └─ HausfarbenLeser (nur Hex je Schlüssel) ─▶ Kern ─▶ nur `identitaet`
 ```
 
 ### Key Interfaces
@@ -255,6 +271,15 @@ func feld(art: StringName, id: int, feld: StringName) -> int
 # src/welt/abdruck.gd
 class_name Abdruck extends RefCounted
 static func rechnen(abschnitt_roh: Dictionary) -> String  # 64 Hex-Zeichen; nimmt auch ungültigen Inhalt an
+
+# src/welt/darstellung.gd
+class_name Darstellung extends RefCounted
+func hausfarben() -> HausfarbenLeser                       # einzige Teilsicht, die an den Kern geht
+
+# src/welt/hausfarben_leser.gd
+class_name HausfarbenLeser extends RefCounted
+## Hex-Wert der Hausfarbe nach der Art Bible, etwa "#B884F0"; "" für einen unbekannten Schlüssel oder ungültigen Eintrag.
+func hex(schluessel: StringName) -> String
 ```
 
 Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur der Host. So bleibt der Lader ohne Dateisystem testbar (Weltdaten AC-Fixtures `M`).
@@ -269,6 +294,7 @@ Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur de
 - Eine Klasse-B-Datei **muss** ganz angenommen oder ganz abgelehnt werden.
 - Lader und Bauwerkzeug **müssen** denselben Parser, Kodierer und Abdruck-Code nutzen.
 - Darstellungsdaten **dürfen nie** in Abdruck, Version oder Prüfsumme eingehen.
+- Der Kern **darf** von den Darstellungsdaten nur den `HausfarbenLeser` halten, und nur das System `identitaet` **darf** ihn nutzen. Ein Hex-Wert **darf nie** in Zustand, Prüfsumme oder Zwischenstand gelangen.
 - Ein neuer Wert **muss** beim Anlegen nach der Kern-Definition als Klasse A oder B eingeordnet werden; die Einordnung steht im GDD des besitzenden Systems.
 - Eine Kennung **darf nie** wiederverwendet werden; das Werkzeug **muss** `kennungen.json` prüfen.
 
@@ -350,6 +376,8 @@ Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur de
 | liniennetz-und-takt.md | TR-liniennetz-010: Regeldaten Klasse A, `takt_stufen_s` teilt 86 400 | Abschnitt 5 (Stufe 3) |
 | engpass-und-grundsaetze.md | TR-engpass-009: Regeldaten außerhalb des Bereichs werden abgelehnt | Abschnitt 5 (Stufe 2) |
 | investitionen-und-netzstile.md, ki-reederei.md | TR-investitionen-013, TR-ki-010: Regeldaten Klasse A mit Ladeprüfung | Abschnitte 1 und 5; Prüfhaken je System nach ADR-0005 |
+| reederei-identitaet.md | TR-identitaet-002: `identitaet_lesen()` liefert `hausfarbe_hex` | Abschnitt 4 (Ausnahme Hausfarben, `HausfarbenLeser`) |
+| reederei-identitaet.md | TR-identitaet-003: Schlüssel im Zustand, Hex aus den Darstellungsdaten, Rückfall Minze | Abschnitte 1, 4 und 5 (Stufe 6) |
 
 ## Performance Implications
 
@@ -371,6 +399,7 @@ Es gibt keinen bestehenden Code. Bauabfolge: Ganzzahl-Parser mit AC-RD-06; Wertb
 - Derselbe Abdruck entsteht im Bauwerkzeug, headless, in Chromium über Playwright (`playwright@claude-plugins-official`) und auf dem iPhone.
 - Die Prüfzeit liegt im Mittel über 100 Läufe unter 100 ms auf dem iPhone 18 Pro mit MVP-Daten.
 - Eine Änderung nur an Darstellungsdaten oder Klasse B ändert weder `regeldaten_version` noch Prüfsumme noch Zwischenstände (Weltdaten AC-23).
+- Reederei-Identität AC-9 und AC-10 bestehen headless mit einem `HausfarbenLeser` aus einem Fixture, ohne Datei-I/O. Eine Änderung nur an `hausfarben.json` ändert die Prüfsumme nicht.
 
 ## Related
 
@@ -379,6 +408,7 @@ Es gibt keinen bestehenden Code. Bauabfolge: Ganzzahl-Parser mit AC-RD-06; Wertb
 - `docs/architecture/adr-0002-spielstand-und-speicher-port.md` (Ladereihenfolge, Wertbaum-Kodierer; hängt von dieser ADR ab)
 - ADR-0005 (Prüfhaken je System), ADR-0006 (Regeldaten-Deploy und Kontrollverläufe), ADR-0008 (Fixtures und Bauwerkzeug-Tests)
 - `docs/architecture/tr-baseline-vorlaeufig.md` (Teil A; W8, W9, W15)
+- `design/gdd/reederei-identitaet.md` (Regeln 5 und 10, Edge Case Farbe, AC-9, AC-10)
 - `design/gdd/weltdaten.md`, `design/gdd/simulationskern.md` (Tuning Knobs), `design/gdd/ereignisse.md`, `design/gdd/prognose.md`, `design/gdd/brennpunkte-und-massnahmen.md`, `design/gdd/engpass-und-grundsaetze.md`
 - `production/estimates/pruefpunkt-a-messliste.md` (Messungen; nur verwiesen)
 - `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md`

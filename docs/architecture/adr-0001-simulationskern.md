@@ -14,11 +14,11 @@ Proposed
 
 ## Last Updated
 
-2026-12-10 — Uhrweg I1 aus dem Architektur-Review 2026-12-10 (Weg a): `UhrPort` hat auch den Spielstand als Abnehmer; Befund E1 berichtigt (Packed-Array-Setter 4.7 statt 4.5+). Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
+2026-12-11 — Folgeänderungen aus ADR-0002 §15/§16, ADR-0004 §4, ADR-0006 §2/§3 und ADR-0007 §3: Port `PrognosePort` (Entscheidung 1, Key Interfaces); `KommandoPort` als einziger Weg, der den Simulationszustand ändert; Haken `fensterende_erreicht` in der Ereignisschleife des Hauptverlaufs (Entscheidung 3); `KernFork` mit `halt_setzen`, `am_halt` und denselben Lesesichten, `HausfarbenLeser` als geteilte Referenz (Entscheidung 4); neue Entscheidung 7 „Gründung einer neuen Welt“ mit Ausnahme für den Startzustand in Entscheidung 2 und den Guidelines. Status bleibt Proposed. Davor 2026-12-10 — Uhrweg I1 aus dem Architektur-Review 2026-12-10 (Weg a): `UhrPort` hat auch den Spielstand als Abnehmer; Befund E1 berichtigt (Packed-Array-Setter 4.7 statt 4.5+). Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
 
 ## Last Verified
 
-2026-11-23
+2026-12-11 (gegen ADR-0002 §15 bis §16, ADR-0004 §4, ADR-0006 §2 und §3, ADR-0007 §3; GDDs Simulationskern Regel 26 und Zustandstabelle, Spielstand Regel 1 und Edge Cases „neue Welt“, Reederei-Identität Regeln 2 und 8, States, Einstieg Regeln 2 und 4); davor 2026-11-23
 
 ## Decision Makers
 
@@ -104,7 +104,8 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 
 | Port | Richtung | Implementiert von |
 |---|---|---|
-| `KommandoPort` | hinein, einziger Schreibweg | Kern selbst; genutzt von Entscheidungs-Oberfläche, intern von KI, in Forks von Prognose und Nachweis |
+| `KommandoPort` | hinein, einziger Weg, der den Simulationszustand ändert (Ausnahme: Startzustand einer neuen Welt, Entscheidung 7) | Kern selbst; genutzt von Entscheidungs-Oberfläche, intern von KI, in Forks von Prognose und Nachweis |
+| `PrognosePort` | hinein, Steuerung ohne Zustandsänderung; Anforderungen wirken zu Beginn des nächsten `bild()` | Kern selbst; nur von der Entscheidungs-Oberfläche genutzt (ADR-0006 §2) |
 | `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
@@ -119,11 +120,11 @@ Der Zustand besteht aus Abschnitten je System mit Schlüssel und Version (Kern R
 
 ### Entscheidung 2: Kommandos, Sender und Lesewege (A9)
 
-Alle Zustandsänderungen laufen über `KommandoPort.kommando_pruefen` (wirkungsfrei) und `kommando_senden`. Die vollständige Liste:
+Alle Zustandsänderungen von außen laufen über `KommandoPort.kommando_pruefen` (wirkungsfrei) und `kommando_senden`. Die einzige Ausnahme ist der Startzustand einer neuen Welt (Entscheidung 7); er entsteht ohne Kommando-Log (Investitionen Regel 15). Die vollständige Liste:
 
 | Wer | Sendet | Liest | Bemerkung |
 |---|---|---|---|
-| Entscheidungs-Oberfläche | alle Spielerkommandos; `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot | Lesesichten, Kern-Status (Live, Pausiert, „Sichern hängt“, „woanders geöffnet“) | einzige Spieler-Front; liest keinen Kernzustand direkt |
+| Entscheidungs-Oberfläche | alle Spielerkommandos; `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot; Steuerung der Prognose über `PrognosePort` (kein Kommando, ADR-0006 §2) | Lesesichten, Kern-Status (Live, Pausiert, „Sichern hängt“, „woanders geöffnet“) | einzige Spieler-Front; liest keinen Kernzustand direkt |
 | KI-Reederei | KI-Kommandos über dieselbe API im Kern, Eingriffs-ID 0 | Lesesichten im Kern | Konzept-Bedingung 4 |
 | Prognose | Kommandos nur in den eigenen Fork | Fork-Ergebnis | nie in Live |
 | Nachweis | sendet nicht; legt Kontrollaufträge an. Der Kern spielt im Kontrollverlauf die geloggten Spielerkommandos ohne den gemessenen Eingriff selbst ab (Kern Regel 17, ADR-0005) | Kontrollverlauf-Ergebnis, Log | nie in Live |
@@ -185,6 +186,8 @@ So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet�
 - Kein Ereignis darf `c_max_us` überschreiten. Das besitzende System teilt große Arbeit.
 - Für die KI gilt die Entscheidung des Nutzers vom 2026-11-23: Die Befund-Schwelle von `ki_zug_us` wird an `c_max_us` gekoppelt statt an 3800 µs. Das ist eine Folge-Änderung in KI-Reederei Z.284, AC-45 und Z.560; Details in ADR-0005.
 
+**Sichern des Hauptwerts am Fensterende (ADR-0006 §3, 2026-12-11).** Die Ereignisschleife des Hauptverlaufs ruft `fensterende_erreicht(t_ende)` des Nachweises, bevor sie ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt oder ihre Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt. Das gilt im Nachholen wie in Live und innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und diesem Aufruf. Forks rufen den Haken nie; sie halten an ihrer `HaltMarke` (Entscheidung 4).
+
 **Einheit aller Budgets (W3).** Alle `*_us`-Budgets sind Wanduhr-Mikrosekunden des Hauptthreads, gemessen über `ScheibenPort.messen_us()`. Im Web gibt es keine getrennte CPU-Zeit.
 
 Die drei Kostenangaben des Kerns je Kontrollverlauf haben verschiedene Grundlagen:
@@ -198,9 +201,11 @@ Die gültige Zahl liefert Prüfpunkt A (Messliste).
 
 - `Kern.fork(art, seed_ersatz)` erzeugt eine tiefe Kopie aller Zustandsabschnitte, über die Serialisierungsfunktion jedes Moduls oder eine typisierte Kopierfunktion. Der Modulvertrag regelt das in ADR-0005.
 - Der Fork hat eine eigene Ereigniswarteschlange, ein eigenes Kommando-Log und eine eigene `KommandoPort`-Instanz. Er schreibt nie in Journal, Speicher oder Ereignisstrom.
+- **Halt und Lesesichten (ADR-0006 §3, 2026-12-11).** `KernFork` hat `halt_setzen(marke: HaltMarke)` und `am_halt() -> bool`; der Typ `HaltMarke` ist der aus ADR-0006 Key Interfaces. Ein Fork mit Marke rechnet nie über sie hinaus, auch mit Restbudget. Den Haken `fensterende_erreicht` ruft nur der Hauptverlauf (Entscheidung 3). Der Fork stellt dieselben Lesesichten bereit wie der Kern: eine eigene `LesesichtPort`-Instanz, deren `snapshot()` den Typ `Snapshot` liefert, den `messwerte_lesen(sichten: Snapshot, t_s)` erwartet.
 - **Abgeleitete, unveränderliche Objekte** wie der Fracht-Wegplan (Fracht Z.41/241) werden nicht kopiert, sondern als Referenz geteilt. Ändert ein Kommando im Fork das Netz, baut der Fork einen neuen Wegplan für sich. Das Original bleibt unberührt.
   - Weil der Wegplan eine reine Funktion aus Weltdaten und Liniennetz ist, bleibt das deterministisch.
   - Die Kopierkosten bleiben bei der Spike-Größe (442 KB, 0,56 ms).
+  - Der `HausfarbenLeser` (ADR-0004 §4) ist ebenfalls eine geteilte, unveränderliche Referenz; der Fork reicht ihn wie der Kern nur an `identitaet` weiter.
 - **Speicher (W6):** Gleichzeitig leben höchstens:
   - Live;
   - 2 Zwischenstände;
@@ -230,6 +235,17 @@ Entscheidung des Nutzers vom 2026-11-23. Begründung: Kein MVP-System liest die 
 
 `eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5, `eingriffe_nachweis_max` ≥ 2 und `investitionen_nachweis_max` ≥ 1. Damit laufen je Fenster höchstens 6 Kontrollverläufe. Geprüft wird beim Laden der Klasse-B-Datei, gemeinsam mit Klasse A (ADR-0004). Bei Verstoß wird die Datei abgelehnt, die Vorgaben gelten, und ein Protokolleintrag entsteht.
 
+### Entscheidung 7: Gründung einer neuen Welt (2026-12-11, ADR-0002 §16)
+
+Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn.
+
+1. **Auslöser.** Die Bestätigung im Gründungsblatt oder im Bestätigungsstreifen „Neue Welt“ ruft den Host-Dienst `gruendung_bestaetigen(name, hausfarbe, heimathafen)` (ADR-0003 §2, ADR-0007 Key Interfaces). Abbrechen ruft ihn nie (Identität AC-13). Der Host merkt die Gründung vor und ergänzt den Welt-Seed, weil der Kern keinen freien Zufall nutzen darf (Entscheidung 1). Zu Beginn des nächsten `_process`, vor `bild()`, ruft er `Kern.welt_gruenden(gruendung)`.
+2. **Startzustand.** Der Kern prüft, dass keine Gründung läuft; sonst liefert er −1 und ändert nichts. Er verwirft die alte Welt samt Prognose, Forks, Zwischenständen und Kontrollaufträgen, geht nach Laden und lehnt ab jetzt jedes Spielerkommando mit `nicht_live` ab (Spielstand AC-15). Er setzt Spielzeit `jetzt_s()` aus dem `UhrPort` und den Welt-Seed. Dann ruft er in Systemordnung `startzustand_anlegen` jedes Systems; `identitaet` legt seinen Abschnitt als Erstes an (Identität Regel 8, Kern Regel 26), danach baut Investitionen den Startzustand nach Regel 15 ohne Kommando-Log (ADR-0005 Abschnitt 1). Danach laufen die Ableitungen in Systemordnung wie nach dem Laden.
+3. **Schreiben.** Der Kern ruft `SpeicherPort.welt_anlegen(abschnitte, kopf)` und wartet auf `welt_angelegt`. Der Host ruft `bild()` weiter in jedem `_process`; im Zustand Laden rechnet der Hauptverlauf nicht.
+4. **Ergebnis.** `&"ok"`: Zielzeit ist jetzt; der Kern geht über Nachholen mit 0 Scheiben sofort nach Live (Kern-Zustandstabelle) und nimmt Spielerkommandos an. `&"nicht_verfuegbar"` (L10): ebenso nach Live, ohne Platzbestätigung; Spielerkommandos lehnt der Kern mit `nicht_gesichert` ab (Kern Regel 26). `&"gescheitert"`: Der Kern verwirft den neuen Startzustand und bleibt bis zum Neuladen in Laden mit leeren Lesesichten (Identität, Zustand „Schreiben gescheitert“). `&"woanders_geoeffnet"`: Der Kern bleibt in Laden mit Grund „woanders geöffnet“; der Spielstand geht nach Gesperrt.
+
+Der Kern-Status meldet die Gründung über `kern_status()` als Zustand Laden mit Grund `&"gruendung"` bzw. `&"gruendung_gescheitert"`; Einstieg übernimmt nach Live (Einstieg Regel 4). Wer den Welt-Seed erzeugt, legt keine GDD fest; diese ADR legt ihn beim Host fest (`Crypto.generate_random_bytes`, 4 Byte als int 0 bis 2^32−1), Tests geben ihn im Fixture vor (ADR-0008).
+
 ### Architecture Diagram
 
 ```
@@ -254,28 +270,45 @@ Entscheidung des Nutzers vom 2026-11-23. Begründung: Kein MVP-System liest die 
 
 ```gdscript
 class_name Kern extends RefCounted
-func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten) -> void
+func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten,
+		hausfarben: HausfarbenLeser) -> void                 # Leser nur für identitaet (ADR-0004 §4)
 func modul_registrieren(modul: Fachsystem) -> void          # ADR-0005
-func bild() -> void                                          # eine Bildscheibe nach Rangfolge
+func bild() -> void                                          # verarbeitet zuerst die Prognose-Anforderungen (ADR-0006 §2), dann eine Bildscheibe nach Rangfolge
 func zustand() -> StringName                                 # &"laden", &"nachholen", &"live", &"pausiert"
 func arbeit_offen() -> bool                                  # Nachholen, Prognose oder Kontrollverlauf offen; Host hält dann vollen Takt (ADR-0003)
 func sichtbarkeit_setzen(sichtbar: bool) -> void
 func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
+## Entscheidung 7; −1, wenn schon eine Gründung läuft oder eine gescheitert ist.
+func welt_gruenden(gruendung: Gruendung) -> int
 var kommandos: KommandoPort
+var prognose: PrognosePort
 var lesesichten: LesesichtPort
 var ereignisstrom: EreignisstromPort
+
+class_name Gruendung extends RefCounted   # vom Host gefüllt (Entscheidung 7)
+var name: String
+var hausfarbe: StringName
+var heimathafen: int
+var welt_seed: int                         # 0 bis 2^32−1
+
+class_name KernFork extends RefCounted
+var kommandos: KommandoPort                # eigene Instanz
+var lesesichten: LesesichtPort             # eigene Instanz; snapshot() -> Snapshot wie beim Kern
+func halt_setzen(marke: HaltMarke) -> void # HaltMarke aus ADR-0006 Key Interfaces
+func am_halt() -> bool
 
 # Port-Methoden (verbindlich in ADR-0003, ADR-0005, ADR-0007)
 # LesesichtPort:      snapshot(), kern_status() (zustand, grund, arbeit_offen, …), log_lesen(ab_index, max_n)
 # EreignisstromPort:  abonnieren(zeitraffer_us), t_lauf_melden(t_lauf), entnehmen(max_n), abmelden()
 # ScheibenPort:       budget_us(), messen_us(), gedrosselt()
 # UhrPort:            jetzt_s()
+# PrognosePort:       lauf_anfordern(quelle, kandidaten, anlass) -> int, lauf_verwerfen(anlass)  (ADR-0006)
 ```
 
 ### Implementation Guidelines
 
 - Der Kern **muss** ohne Szene laufen. Er **darf nie** `Node`, `Time`, `OS`, `Engine` oder `JavaScriptBridge` verwenden.
-- Jede Zustandsänderung **muss** über ein Ereignis oder ein Kommando laufen. Fachsysteme **dürfen nie** Zustand außerhalb ihres Abschnitts schreiben, außer über die synchronen Fachaufrufe aus ADR-0005.
+- Jede Zustandsänderung **muss** über ein Ereignis oder ein Kommando laufen; einzige Ausnahme ist der Aufbau des Startzustands in `welt_gruenden` (Entscheidung 7). `PrognosePort` **darf nie** den Simulationszustand ändern. Fachsysteme **dürfen nie** Zustand außerhalb ihres Abschnitts schreiben, außer über die synchronen Fachaufrufe aus ADR-0005.
 - Container im Zustand **müssen** geordnet durchlaufen werden: Arrays oder nach Schlüssel sortierte Durchläufe. `Dictionary`-Iteration im Kern ist verboten.
 - Budgets **müssen** an Ereignisrändern geprüft werden. Eine Scheibe endet nie mitten in einem Ereignis.
 - Forks **dürfen nie** Journal, Speicher oder Ereignisstrom berühren.
@@ -353,6 +386,7 @@ Der Simulationskern ist in `docs/architecture/tr-baseline-vorlaeufig.md` nicht a
 | TR-kern-011 | Kern Regel 26 | Speichern über eigene IndexedDB | Entscheidung 1 (Port); ADR-0002 |
 | TR-kern-012 | Kern States | Laden, Nachholen, Live, Pausiert | Entscheidung 3 (Rückfall, Pausiert) |
 | TR-kern-013 | Kern Tuning `c_max_us`, `scheiben_budget` | kein Bild über Budget + `c_max_us` | Entscheidung 3, Ereignisgrenze |
+| TR-identitaet-007 | Identität Regeln 2, 8; Spielstand Regel 1, AC-15 | Neue Welt erst nach Bestätigung; `identitaet` zuerst; Live erst nach beiden Plätzen | Entscheidung 7; ADR-0002 §16 |
 | TR-kern-014 | Kern Z.398, Z.422 | Versuche nach Abbruch | Entscheidung 3, Rückfall |
 | TR-schiffe-006 | Schiffe AC-59, AC-60, Z.204 | Höchstzahl 7 000 Ereignisse je Spielsekunde; Überschuss der größten `quelle` nach t + 1, E steigt | Entscheidung 1, Überlauf je Sekunde |
 | TR-ereignisse-004 | Ereignisse Z.34, Z.208, AC-25 | Kontrollverläufe sehen dieselben Ereignisse; einzige Ausnahme ist eine Verschiebung durch `ereignisse_je_sekunde_max` | Entscheidung 1, Überlauf je Sekunde |

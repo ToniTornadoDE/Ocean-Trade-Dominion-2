@@ -15,7 +15,7 @@ Proposed
 
 ## Last Verified
 
-2026-12-10 (Uhrweg I1, §2 und §3); davor 2026-11-23
+2026-12-11 (Folgeänderungen aus ADR-0002 §15/§16, ADR-0004 §4 und ADR-0007 §5: Messbau-Preset in §1; in §2 `HausfarbenLeser`, Anmeldung der `EigenabschnittQuelle` und Host-Teil der Gründung; Key Interfaces; Status bleibt Proposed); davor 2026-12-10 (Uhrweg I1, §2 und §3); davor 2026-11-23
 
 ## Decision Makers
 
@@ -85,13 +85,16 @@ Es gibt noch keinen Produktionscode. Die Spikes zeigen:
 ### 1. Export und Auslieferung
 
 - Export-Preset: `variant/thread_support=false`, `variant/extensions_support=false`, Renderer Compatibility.
+- **Messbau-Preset (2026-12-11, ADR-0007 §5):** Ein zweites Web-Export-Preset für Messungen am Gerät trägt das Feature-Tag `messbau`. Der Host liest beim Start `OS.has_feature("messbau")` und übergibt daraus den Schalter `testbau` an Kern (`KernEinstellungen.testbau`, ADR-0008 §6) und Karte. Im Spieler-Preset fehlt das Tag.
 - Auslieferung nur über HTTPS, auch für jeden Test am iPhone.
 - Ein Web-Manifest mit `display: standalone` wird für die Home-Screen-App gebraucht (Spike 3: ein handgeschriebenes `manifest.json` genügte). Diese ADR benennt das nur. Service Worker, Offline-Start, Godots PWA-Option, Brotli und Cache-Busting gehören in die spätere ADR „Offline-Start, Service Worker und PWA-Manifest“.
 
 ### 2. Der Host ist der einzige Ort für Knoten, Uhr und Plattform
 
 - Ein einziger Knoten `Host` (`src/host/host.gd`) ist die Wurzel der Hauptszene. Er besitzt die Hauptschleife und ist der einzige Code mit Zugriff auf `Time`, `OS`, `Engine` und `JavaScriptBridge`. Der Spielstand-Adapter aus ADR-0002 nutzt `JavaScriptBridge` ebenfalls, aber nur für IndexedDB.
-- Der Host erzeugt Regeldaten, Spielstand-Adapter und Kern (`RefCounted`, ohne Knoten) und injiziert `HostUhr` (implementiert `UhrPort`) und `HostScheiben` (implementiert `ScheibenPort`). Dieselbe `HostUhr`-Instanz erhält auch der Spielstand (ADR-0002 §1, I1).
+- Der Host erzeugt Regeldaten, Spielstand-Adapter und Kern (`RefCounted`, ohne Knoten) und injiziert `HostUhr` (implementiert `UhrPort`) und `HostScheiben` (implementiert `ScheibenPort`). Dieselbe `HostUhr`-Instanz erhält auch der Spielstand (ADR-0002 §1, I1). Mit den Regeldaten übergibt der Host dem Kern den `HausfarbenLeser` aus `Darstellung.hausfarben()` (ADR-0004 §4), nie den Leser `Darstellung` selbst.
+- **Eigene Abschnitte (2026-12-11, ADR-0002 §15):** Bevor der Kern das Laden startet (`laden_starten`), meldet der Host beim Spielstand mit `eigenabschnitt_anmelden` die `EigenabschnittQuelle` von Einstieg, von Zeitraffer, Rückkehr, Logbuch (nur im Web-Build, nicht headless und nicht im Golden-Run) und von der Test-Messung an.
+- **Gründung (2026-12-11, ADR-0001 Entscheidung 7, ADR-0002 §16):** Die Bestätigung im Gründungsblatt oder im Bestätigungsstreifen „Neue Welt“ ruft `gruendung_bestaetigen(name, hausfarbe, heimathafen)`. Der Host merkt die Gründung vor, erzeugt den Welt-Seed (`Crypto.generate_random_bytes`, 4 Byte als int) und ruft zu Beginn des nächsten `_process`, vor `Kern.bild()`, `Kern.welt_gruenden(gruendung)`. Die Hauptschleife läuft dabei weiter; die Sperre liegt im Kern, der bis `welt_angelegt` in Laden bleibt und Spielerkommandos ablehnt. Ist schon eine Gründung vorgemerkt oder offen, liefert der Dienst false.
 - Der Host setzt `process_priority` auf einen niedrigeren Wert als jeder Darstellungsknoten. So läuft seine Kern-Scheibe in jedem Bild vor der Darstellung, und die Darstellung liest den Snapshot dieses Bildes.
 - Je Bild ruft der Host in `_process` genau einmal `Kern.bild()` auf (ADR-0001). Danach liest die Darstellung über `LesesichtPort` (ADR-0007).
 
@@ -183,6 +186,7 @@ func gedrosselt() -> bool                  # Proxy, 30-Hz-Deckel, Battery API
 func bildkosten_anmelden(us: int) -> void  # gilt für das nächste Bild
 func zeichnen_angekuendigt(ja: bool) -> void  # nächstes Bild zeichnet: render_us statt render_leer_us
 func ist_sichtbar() -> bool
+func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int) -> bool  # §2, Gründung; false, wenn schon eine vorgemerkt oder offen ist
 ```
 
 ### Implementation Guidelines

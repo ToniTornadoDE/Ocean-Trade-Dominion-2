@@ -196,18 +196,18 @@ Unter `docs/architecture/` lag vor dieser Runde kein ADR. Es gibt nichts zu prü
 
 | ADR | Titel | Schicht | Bedingung für Accepted |
 |---|---|---|---|
-| ADR-0001 | Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge | Foundation | D5-Rechenzeit, Dauerlast und Prognose-Laufzeit gemessen an Prüfpunkt A (Messliste); Nutzerfreigabe |
-| ADR-0002 | Spielstand und Speicher-Port | Foundation | WebKit-Rollback abgebrochener Transaktionen geklärt (Abbruchtest am iPhone) oder Risiko vom Nutzer ausdrücklich angenommen |
-| ADR-0003 | Host, Hauptschleife und Web-Plattform | Foundation | Dauerlast an Prüfpunkt A gemessen |
+| ADR-0001 | Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge | Foundation | Nutzerfreigabe mit Revisionsklausel „Messung an Prüfpunkt A“ (D5-Rechenzeit, Dauerlast, Prognose-Laufzeit; Entscheidung des Nutzers 2026-12-10) |
+| ADR-0002 | Spielstand und Speicher-Port | Foundation | Offene Punkte vor Accepted geschlossen; Nutzerfreigabe mit Klausel „WebKit-Rollback-Test“ als Risikoannahme (Entscheidung des Nutzers 2026-12-10) |
+| ADR-0003 | Host, Hauptschleife und Web-Plattform | Foundation | Nutzerfreigabe mit Revisionsklausel „Messung an Prüfpunkt A“ (Dauerlast, Web-Verhalten E4, E5; Entscheidung des Nutzers 2026-12-10) |
 | ADR-0004 | Regeldaten, Weltdaten und Datenformat | Foundation | Nutzerfreigabe |
 | ADR-0005 | Fachsystem-Modulvertrag | Core | Nutzerfreigabe |
-| ADR-0006 | Prognose- und Nachweis-Pipeline (Kontrollverläufe) | Feature | D5 und Prognose-Laufzeit an Prüfpunkt A gemessen |
+| ADR-0006 | Prognose- und Nachweis-Pipeline (Kontrollverläufe) | Feature | Offene Punkte vor Accepted geschlossen; Nutzerfreigabe mit Revisionsklausel „Messung an Prüfpunkt A“ (D5, Prognose-Laufzeit; Entscheidung des Nutzers 2026-12-10) |
 | ADR-0007 | Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand | Presentation | Nutzerfreigabe |
 | ADR-0008 | Test- und Messinfrastruktur | Foundation | Nutzerfreigabe |
 
 ### Später (vor `/create-epics` der betroffenen Schicht)
 
-- **Web-Plattform-Bündel:** Zoom und Gesten sperren, Safe Area, Systemgeste Zurück, iOS-Erkennung, `prefers-reduced-motion`, Bildschirmtastatur (Namensfeld des Gründungsblatts gegen EO „Import als Text“), AccessKit, Schriftskalierung mit der Systemschrift bis 200 % (TR-einstieg-010: Quelle der Systemschriftgröße im Web und Weg in das Theme) und Erkennung des Querformats mit Vollbild-Hinweis ohne Eingabe (TR-oberflaeche-011) sowie der Geräte-Speicher für Geräte-Einstellungen wie „Bewegung reduzieren“, außerhalb des Spielstands und mit Rückfall bis zum Neuladen, wenn das Schreiben scheitert (TR-oberflaeche-013, EO Regel 24; Nachzug 2026-12-09). Beide Punkte hat das Architektur-Review vom 2026-12-06 hier zugeordnet; keine bestehende ADR deckt sie.
+- **Web-Plattform-Bündel:** Zoom und Gesten sperren, Safe Area, Systemgeste Zurück, iOS-Erkennung, `prefers-reduced-motion`, Bildschirmtastatur (Namensfeld des Gründungsblatts gegen EO „Import als Text“), AccessKit, Schriftskalierung mit der Systemschrift bis 200 % (TR-einstieg-010: Quelle der Systemschriftgröße im Web und Weg in das Theme) und Erkennung des Querformats mit Vollbild-Hinweis ohne Eingabe (TR-oberflaeche-011) sowie der Geräte-Speicher für Geräte-Einstellungen wie „Bewegung reduzieren“, außerhalb des Spielstands und mit Rückfall bis zum Neuladen, wenn das Schreiben scheitert (TR-oberflaeche-013, EO Regel 24; Nachzug 2026-12-09). Die ersten beiden Punkte hat das Architektur-Review vom 2026-12-06 hier zugeordnet, den Geräte-Speicher das UX-Review vom 2026-12-09; keine bestehende ADR deckt sie.
 - **Offline-Start, Service Worker und PWA-Manifest** (ungeprüft in allen Spikes).
 - **Text und Lokalisierung:** Unicode-NFC und Casefolding für die Namensprüfung (Identität O10, in GDScript ungeprüft).
 - **Build und Auslieferung:** Build-Befehl in `project.yaml` fehlt; Brotli, Cache, HTTPS-Zertifikat.
@@ -274,21 +274,21 @@ Diese Änderungen folgen aus den ADRs. Jede braucht die Freigabe des Nutzers je 
 | Frage | Klärt | Bis |
 |---|---|---|
 | Uhrweg des Spielstands (I1, Review 2026-12-10) | Entschieden 2026-12-10: Weg (a), der Host injiziert dieselbe `HostUhr` in Kern und Spielstand (ADR-0001 Port-Tabelle, ADR-0002 §1, ADR-0003 §3) | erledigt |
-| Meldung „Einträge fehlen“ über das Neuladen (I2, Review 2026-12-10) | ADR-0002 §2, Träger im Store `klein` oder abgeleitet | vor ADR-0002 Accepted |
+| Meldung „Einträge fehlen“ über das Neuladen (I2, Review 2026-12-10) | Entschieden 2026-12-11: Marke `ersetzen_offen` im Store `journal`, gelöscht mit der Journal-Transaktion (ADR-0002 §18) | erledigt |
 | D5-Rechenzeit, Dauerlast, Prognose-Laufzeit | Messung, `production/estimates/pruefpunkt-a-messliste.md` | Prüfpunkt A |
 | WebKit-Rollback abgebrochener Transaktionen | Abbruchtest am iPhone oder Risikoannahme durch den Nutzer | vor ADR-0002 Accepted |
 | Ereignisbudget je System (Aufteilung der ~38 µs je Ereignis; `ereignisse_pro_tag` nur Platzhalter 26 000) | Die Story, die `flotte_max` festlegt, misst es mit dem Werkzeug aus ADR-0008 | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
 | Dauer des Platz-Kodierens und `platz_bytes`; eventuell in Scheiben (ADR-0002, Spielstand AC-42) | Story des Spielstands | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
 | Platzwahl der Karte (bis 16 ms) gegen Rechenscheibe (8,6 ms) im selben Bild | ADR-0007 legt Verteilung fest, Messung bestätigt | Bau der Karte |
-| Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | ADR-0006 legt Verhalten fest | vor ADR-0006 Accepted |
+| Regeldaten-Deploy verwirft offene Kontrollverläufe (Nachweis W15) | erledigt: ADR-0006 legt das Verhalten fest (Architektur-Review 2026-12-10, V6) | erledigt |
 | Startbudget der Regeldaten-Prüfung (ADR-0004: vorläufig ≤ 100 ms), Budget nachgeholter Stichtage | Story des Regeldaten-Laders bzw. der Wirtschaft | wird in der jeweiligen Story über ihre Abnahmekriterien gemessen (Nutzerentscheidung vom 2026-11-24: nicht in der Messliste) |
 | Phase des KI-Zugs | Vorschlag in ADR-0005: `ki_zug` Phase 60, ID 30; die KI-Kommandos wirken in Phase 255 (so meint es Liniennetz). Wird mit ADR-0005 Accepted fest | vor ADR-0005 Accepted |
-| Inhalt des Ereignisstroms: ob Spielerkommandos und weitere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen und wofür der Zeitraffer die KI-Kommandos liest (ADR-0007 §3) | Story des Zeitraffers, zusammen mit der Belegung der 6 Werte (Vorschlag in ADR-0007 §3) | vor ADR-0007 Accepted |
-| Schnittstelle, über die Einstieg, Zeitraffer und Test-Messung ihre Abschnitte `einstieg`, `logbuch` und `messung` an den Spielstand geben (ADR-0005 §7, ADR-0002) | Story des Spielstands | vor ADR-0002 Accepted |
+| Inhalt des Ereignisstroms: ob Spielerkommandos und weitere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen und wofür der Zeitraffer die KI-Kommandos liest (ADR-0007 §3) | Entschieden 2026-12-11: alle Ereignisse des Hauptverlaufs, von den Kommandos nur die KI-Kommandos `linie_kaufen` und `region_erschliessen` (Wert 1 = 65 536 + Kommandonummer); Belegung der 6 Werte in ADR-0007 §3 | erledigt |
+| Schnittstelle, über die Einstieg, Zeitraffer und Test-Messung ihre Abschnitte `einstieg`, `logbuch` und `messung` an den Spielstand geben (ADR-0005 §7, ADR-0002) | Entschieden 2026-12-11: Schnittstelle `EigenabschnittQuelle`, vom Host beim Spielstand angemeldet (ADR-0002 §15) | erledigt |
 | Leseweg für `schliessen_halten_ms` und `schliessen_max_ms` (Klasse B des Nachweises) zum Einstieg (TR-einstieg-009) | Story des Einstiegs, mit ADR-0004 | vor `/create-epics` der Presentation-Schicht |
-| Quelle von `hausfarbe_hex` für `identitaet_lesen()`: ADR-0004 gibt den Leser `Darstellung` nicht an den Kern (TR-identitaet-002, -003) | Story der Reederei-Identität, mit ADR-0004 | vor ADR-0004 Accepted |
-| Steuerweg der Prognose aus der Oberfläche: Port für Öffnen, Schließen, Wahl und „Katalog neu lesen“ (TR-oberflaeche-005, ADR-0006 §2) | Story der Entscheidungs-Oberfläche, mit ADR-0006 | vor ADR-0006 Accepted |
+| Quelle von `hausfarbe_hex` für `identitaet_lesen()`: ADR-0004 gibt den Leser `Darstellung` nicht an den Kern (TR-identitaet-002, -003) | Entschieden 2026-12-11: schmaler `HausfarbenLeser` an den Kern, nur für `identitaet` (ADR-0004 §4 „Ausnahme Hausfarben“); keine GDD-Änderung | erledigt |
+| Steuerweg der Prognose aus der Oberfläche: Port für Öffnen, Schließen, Wahl und „Katalog neu lesen“ (TR-oberflaeche-005, ADR-0006 §2) | Entschieden 2026-12-11: `PrognosePort` im Kern mit `lauf_anfordern` und `lauf_verwerfen`, abgearbeitet zu Beginn des nächsten Bildes (ADR-0006 §2); offen nur der Sonderfall „doppelter Neustart nach dem Bestätigen“ (EO Regel 15) | Sonderfall vor ADR-0006 Accepted |
 | Messpunkt der 100-ms-Sonde im Web: Zeitpunkt des Touch-Ereignisses und Erkennen des ersten Bilds mit Antwort (ADR-0007 §5, ADR-0008 §7) | Story der Test-Messung; Messung am iPhone | Prüfpunkt A |
-| Erzwungenes Zeichnen im Test für Schiffe AC-62 (simuliertes Ziehen oder Test-Seam; ADR-0007 §5) | Story der Karte bzw. der Schiffe | vor ADR-0007 Accepted |
-| Beanspruchen der Generation scheitert bei geöffneter Datenbank aus anderem Grund: Ladeergebnis und Bildschirm (ADR-0002 §9) | Story des Spielstands | vor ADR-0002 Accepted |
+| Erzwungenes Zeichnen im Test für Schiffe AC-62 (simuliertes Ziehen oder Test-Seam; ADR-0007 §5) | Entschieden 2026-12-11: Seam `KarteSeams.zeichnen_erzwingen(an)`, wirksam nur im Messbau (ADR-0007 §5) | erledigt |
+| Beanspruchen der Generation scheitert bei geöffneter Datenbank aus anderem Grund: Ladeergebnis und Bildschirm (ADR-0002 §9) | Entschieden 2026-12-11: ein zweiter Versuch nach Neuöffnen, danach L10 „nicht verfügbar“ ohne Schreiben bis zum Neuladen (ADR-0002 §17, §9 Schritt 2); GDD-Wortlaut zu L10 offen | erledigt (GDD-Nachzug offen) |
 | Speicher und Ladezeit (keine GDD gibt sie vor) | `project.yaml` (512 MB, 3000/1000 ms) gilt; Messung | Prüfpunkt C |

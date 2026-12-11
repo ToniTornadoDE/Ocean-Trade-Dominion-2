@@ -15,11 +15,11 @@ Proposed
 
 ## Last Updated
 
-2026-12-09 — Nachzug UX-Review 2026-12-09 (EO Regel 24, AC-46; UR2, UR4): Abschnitt 8 nennt den Geräte-Speicher für Geräte-Einstellungen mit dem Fall „Schreiben scheitert“, das Feld „Bewegung reduzieren“ als Quelle der reduzierten Bewegung sowie Schriftskalierung und Querformat aus dem Architektur-Review 2026-12-07; Tabelle der TRs um TR-oberflaeche-013, TR-oberflaeche-011, TR-einstieg-010, TR-karte-011 und TR-zeitraffer-011 ergänzt. Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
+2026-12-11 (Nachtrag) — Folgeänderungen aus ADR-0002 §16, ADR-0004 §4 und ADR-0006 §2: Implementation Guidelines zur Hausfarbe (nur über `identitaet_lesen().hausfarbe_hex`, Rückfall Minze) und zum `PrognosePort` (nur die Entscheidungs-Oberfläche); Key Interfaces „Darstellung → Host“ um `gruendung_bestaetigen` ergänzt (ADR-0001 Entscheidung 7, ADR-0003 §2). Status bleibt Proposed. Am selben Tag davor: Offene Punkte aus dem Architektur-Review 2026-12-10 (Z.98, Z.221–222) nach Weg (a) geschlossen: Abschnitt 3 entscheidet den Inhalt des Ereignisstroms (alle Ereignisse des Hauptverlaufs, von den Kommandos nur die KI-Kommandos `linie_kaufen` und `region_erschliessen`) und die Belegung der 6 Werte; Abschnitt 5 entscheidet das erzwungene Zeichnen für Schiffe AC-62 über `KarteSeams.zeichnen_erzwingen(an)` nur im Messbau. Key Interfaces, TR-Tabelle, Validation Criteria und Folge-Änderungen nachgezogen. Status bleibt Proposed. Davor 2026-12-09 — Nachzug UX-Review 2026-12-09 (EO Regel 24, AC-46; UR2, UR4): Abschnitt 8 nennt den Geräte-Speicher für Geräte-Einstellungen mit dem Fall „Schreiben scheitert“, das Feld „Bewegung reduzieren“ als Quelle der reduzierten Bewegung sowie Schriftskalierung und Querformat aus dem Architektur-Review 2026-12-07; Tabelle der TRs um TR-oberflaeche-013, TR-oberflaeche-011, TR-einstieg-010, TR-karte-011 und TR-zeitraffer-011 ergänzt. Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
 
 ## Last Verified
 
-2026-11-23
+2026-12-11 (Inhalt des Ereignisstroms gegen ZR, KI-Reederei und Ereignisse (klein); Seams gegen ADR-0008 §6; im Nachtrag Hausfarbe gegen ADR-0004 §4 und Reederei-Identität Edge Cases, `PrognosePort` gegen ADR-0006 §2, Gründungsweg gegen ADR-0002 §16)
 
 ## Decision Makers
 
@@ -109,16 +109,34 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 | `ankunft` (Phase 40) | Schiffe und Reisen | Ankunftspunkt je Ankunft eines eigenen Schiffs im Streifen | ZR Regel 6; Schiffe Z.110 |
 | `ereignis_planen`, `ereignis_beginn`, `ereignis_ende` | Ereignisse (klein) | Ankündigung, Beginn und Ende; Ereignis-Klammer im Streifen (höchstens zwei Spuren) | Ereignisse Regel 14 (Z.38), AC-17, AC-21, AC-27; ZR Regel 6, Z.96, Z.275 (TR-ereignisse-009) |
 | `stichtag` (Phase 50, Quelle ist das Konto, 06:00 und 18:00) | Wirtschaft und Abrechnung | Stichtags-Marke im Streifen, nur bis 7 Tage Abwesenheit | Wirtschaft Regel 9 (Z.54), Z.100, Z.338; ZR Regel 6, Z.173 (TR-wirtschaft-009) |
-| KI-Kommandos `linie_kaufen` und `region_erschliessen` | KI-Reederei | in den GDDs nur als Abhängigkeit genannt (siehe offene Fragen) | KI Z.364; ZR Z.97, Z.276 (TR-ki-011) |
+| KI-Kommandos `linie_kaufen` und `region_erschliessen` | KI-Reederei | kein Zeichen im Streifen und keine Zeile aus dem Strom (siehe unten, „Kommandos im Strom“); sie stehen im Strom, weil KI und ZR es verlangen | KI Z.364; ZR Z.97, Z.276 (TR-ki-011) |
 
 - Endet ein abgelehntes Ereignis ohne `ereignis_ende` im Strom, liest das Logbuch „Beendet“ aus der Lesesicht von Ereignisse (klein) (Ereignisse Z.210, ZR Z.368).
 - Die Zeilen des Logbuchs kommen aus den Zusammenfassungen des Kerns, nicht aus dem Strom und unabhängig vom Puffer (Kern Regel 24, ZR Regel 18). Deshalb ergeben Zuschauen und Überspringen ein byte-gleiches `logbuch` (ZR AC-13, TR-zeitraffer-008).
-- **Die 6 Werte je Eintrag.** Fest steht: Ein Eintrag besteht aus 6 Ganzzahlen in einem gepackten Array, `bytes_je_ereignis` 48 (Kern Z.378). Die Bedeutung der sechs Werte legt keine GDD fest. Die Abnehmer brauchen laut GDDs mindestens die Spielsekunde, die Ereignisart und eine Kennung (Ereignisse AC-17: Folge „(Sekunde, Art, Kennung)“) sowie für `ankunft` den Besitzer, weil nur eigene Schiffe einen Punkt erhalten (ZR Regel 6). Der Ordnungsschlüssel der Warteschlange ist (Zeit, Phase, Quelle, Nummer) (Kern Regel 5). Die Belegung ist eine **offene Frage** (siehe unten); diese ADR legt sie nicht fest.
-- **Belegung der 6 Werte (Vorschlag, Proposed).** Aus den Bedarfen der Abnehmer und dem Ordnungsschlüssel folgt diese Belegung: Wert 0 die Spielsekunde t; Wert 1 die Art (Ereignis-ID nach ADR-0005, bei einem Kommando dessen Kommando-ID); Wert 2 die `quelle` des betroffenen Stammobjekts (Schiff, Linie, Ereignis oder Konto); Wert 3 der `besitzer`; Werte 4 und 5 artabhängige Nutzwerte (bei `ankunft` der Hafen, sonst 0, solange keine GDD mehr verlangt). Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Fest wird die Belegung in der Story des Zeitraffers.
-- **Offene Fragen zum Inhalt:**
-  1. Belegung der 6 Werte je Eintrag: Vorschlag oben; fest in der Story des Zeitraffers.
-  2. Kommandos im Strom: KI-Reederei Z.364 und ZR Z.97 verlangen die KI-Kommandos `linie_kaufen` und `region_erschliessen` im Strom. Kern Regel 24 spricht nur von Ereignissen. Ob auch Spielerkommandos und andere KI-Kommandos (etwa `kredit_aufnehmen`) im Strom stehen, legt keine GDD fest.
-  3. Wofür der Zeitraffer die KI-Kommandos aus dem Strom liest: Der Streifen zeigt keine KI-Zeichen (ZR Regel 6), und die KI-Zeilen des Logbuchs kommen aus den Zusammenfassungen (ZR Regel 18). Die GDDs nennen keinen Abnehmer-Zweck.
+- **Entscheidung: Was im Strom steht (2026-12-11, Architektur-Review 2026-12-10, Weg (a)).** Im Strom stehen alle Ereignisse des Hauptverlaufs (Kern Regel 24), auch Arten ohne namentlichen Abnehmer, und von den Kommandos **nur** die KI-Kommandos `linie_kaufen` und `region_erschliessen` (KI Z.364, ZR Z.97 und Z.276). Spielerkommandos und alle übrigen KI-Kommandos (`kredit_aufnehmen`, `takt_setzen`, `schiffszahl_setzen`, `schiff_kaufen`, `kai_kaufen` und weitere) stehen nicht im Strom. Kommandos aus einem Fork stehen ebenso wenig darin wie dessen Ereignisse (Kern Regel 25, KI AC-34).
+- **Kommandos im Strom: Abnehmer-Zweck.** Der Zeitraffer liest die beiden KI-Kommandos für keine sichtbare Ausgabe: Der Streifen zeigt keine KI-Zeichen (ZR Regel 6), und die KI-Zeilen von Rückkehr-Ansicht und Logbuch („Südkreuz erschließt Afrika.“, „Südkreuz eröffnet Santos – Dakar.“) entstehen aus den Zusammenfassungen des Kerns, unabhängig vom Puffer (ZR Regel 18, KI Z.413, KI AC-48). Diese ADR erfindet keinen Zweck. Die beiden Einträge bleiben im Strom, weil zwei Approved-GDDs sie verlangen und die Kosten klein sind: höchstens ein KI-Zug je KI-Konto und Stunde (`ki_zug`), also wenige Einträge zu 48 Bytes je Spielstunde. Kommandos zählen nicht gegen `ereignisse_je_sekunde_max` (ADR-0001). Der Ausschluss von `kredit_aufnehmen` passt zu KI AC-48 („für den Kredit gibt es keine Zeile“). Ob die beiden Einträge bleiben oder samt Wortlaut in ZR Z.97/Z.276 und KI Z.364 entfallen, ist eine Nutzerentscheidung; bis dahin gilt „bleiben“.
+- **Folge-Änderung Kern Regel 24:** Regel 24 spricht nur von Ereignissen, der Kern schreibt aber auch die beiden KI-Kommandos in den Strom (siehe „GDD-Folge-Änderungen“).
+- **Die 6 Werte je Eintrag.** Ein Eintrag besteht aus 6 Ganzzahlen in einem gepackten Array, `bytes_je_ereignis` 48 (Kern Z.378). Die Abnehmer brauchen laut GDDs die Spielsekunde, die Art und eine Kennung (Ereignisse AC-17: Folge „(Sekunde, Art, Kennung)“; AC-21: Kennung „(W, 5)“) sowie für `ankunft` den Besitzer, weil nur eigene Schiffe einen Punkt erhalten (ZR Regel 6). Der Ordnungsschlüssel der Warteschlange ist (Zeit, Phase, Quelle, Nummer) (Kern Regel 5).
+- **Entscheidung: Belegung der 6 Werte (2026-12-11; vorher Vorschlag in dieser ADR).**
+
+  | Wert | Bedeutung | Regel |
+  |---|---|---|
+  | 0 | Spielsekunde t | wie im Ordnungsschlüssel |
+  | 1 | Art | Ereignis: Ereignisart-ID nach ADR-0005 §5 (0 bis 65 535). Kommando: 65 536 + Kommandoart-Nummer. Die beiden Bereiche überschneiden sich so nie. |
+  | 2 | `quelle` des betroffenen Stammobjekts | 0, wenn die Art kein Stammobjekt hat |
+  | 3 | `besitzer` | 0 für die Welt (ADR-0005 §6) |
+  | 4, 5 | artabhängige Nutzwerte | 0, wenn die Tabelle unten nichts nennt |
+
+  | Art | Wert 2 | Wert 3 | Wert 4 | Wert 5 |
+  |---|---|---|---|---|
+  | `ankunft` | `quelle` des Schiffs | Besitzer des Schiffs | Hafen | 0 |
+  | `ereignis_planen`, `ereignis_beginn`, `ereignis_ende` | `quelle` des Weltplans (W) | 0 | Ereignisnummer k; Beginn und Ende desselben Ereignisses tragen dasselbe (W, k) und bilden so die Klammer | 0 |
+  | `stichtag` | `quelle` des Kontos | Besitzer des Kontos | 0 | 0 |
+  | `linie_kaufen` (KI) | `quelle` der neuen Linie (KI AC-40) | KI-Besitzer (2 bis 4) | Hub | Ziel |
+  | `region_erschliessen` (KI) | 0 (vergibt keine `quelle`, KI AC-40) | KI-Besitzer (2 bis 4) | Region | 0 |
+  | alle übrigen Ereignisarten | `quelle` des Stammobjekts, das die Warteschlange als Quelle führt | dessen Besitzer | 0 | 0 |
+
+  Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Weil jedes Konto einen eigenen Stichtag hat, stehen je Stichtag ein Eintrag je Konto im Strom (Spieler und jede KI). Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1 als Stichtags-Marke bzw. Ankunftspunkt (ZR Regel 6, „eigene“). Die Kommandoart-Nummern legt ADR-0005 §4 fest (Folge-Änderung, siehe „Related“); bis dahin gilt die Regel „65 536 + Nummer“ ohne feste Nummern.
 
 ### 4. Log-Lesesicht für die Test-Messung
 
@@ -137,7 +155,13 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - **Zusammenspiel mit ADR-0003:** Die Karte weiß im Bild N, ob sie im Bild N+1 zeichnen wird (Ziehen, Übergang, Takt fällig). Sie meldet das mit `Host.zeichnen_angekuendigt(true)`. Der Host rechnet dann mit `render_us` statt `render_leer_us`. Ein Rechentakt ohne Zeichnen bleibt Sache des Hosts; die Karte erzwingt nie ein Bild, um den Kern rechnen zu lassen.
 - Im versteckten Tab zeichnet die Karte nichts, weil die Schleife steht. Nach der Rückkehr und bei einem Snapshot, der in der Zeit zurückspringt, erscheint das neue Bild ohne Übergang (KN Edge Cases).
 - **Antwortbudget auf Tippen: 100 ms.** Auf einen Tipp steht die sichtbare Antwort höchstens 100 ms nach dem Tipp. Gemessen wird vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort, im Web-Build auf dem iPhone 18 Pro; berichtet wird das Maximum, die Werte liegen als JSON in `production/qa/evidence/` (FN AC-68; EG AC-39 mit 20 Tipps). Das gilt für Stufe und Bestätigen (LN Z.330, AC-74), Hafen-Panel und Linienfilter (FN Z.332, AC-68), Plus, Minus und „Auf Bedarf“ (Schiffe Z.391, AC-58), eine Wahl im Fach (EG Z.396, AC-39), jede Schaltfläche der Wirtschaft (WA Z.392, Z.786) und das erste Bild des Brennpunkte-Sheets (BM AC Z.625). Die Antwort kommt vom Bedienelement und wartet nicht auf den Kern (LN Z.330); sie liest aus dem Snapshot des Bildes (Abschnitt 1). Ein Kommando wartet weiter auf die Journal-Bestätigung (Abschnitt 2; Schiffe AC-58). Den Messweg beschreibt ADR-0008 Abschnitt 7.
-- **Schiffe AC-62 misst die Zeichen-Fähigkeit, nicht die Leerlauf-Rate (W-D).** AC-62 verlangt mit 150 eigenen fahrenden Rümpfen mit Heckwelle mindestens 3 564 Bilder in 60 s (TR-schiffe-008). Im Leerlauf zeichnet die Karte mit eigenem fahrendem Rumpf im Bild nur mit `welle_fps` (siehe oben). AC-62 misst deshalb, wie viele Bilder die Karte bei erzwungenem Zeichnen schafft, also wenn der Testaufbau sie dauerhaft zeichnen lässt (Ziehen oder erzwungenes Zeichnen). Die Leerlauf-Rate misst AC-62 nicht. Wie der Testaufbau das dauerhafte Zeichnen erzwingt, legt keine GDD fest (offene Frage).
+- **Schiffe AC-62 misst die Zeichen-Fähigkeit, nicht die Leerlauf-Rate (W-D).** AC-62 verlangt mit 150 eigenen fahrenden Rümpfen mit Heckwelle mindestens 3 564 Bilder in 60 s (TR-schiffe-008). Im Leerlauf zeichnet die Karte mit eigenem fahrendem Rumpf im Bild nur mit `welle_fps` (siehe oben). AC-62 misst deshalb, wie viele Bilder die Karte bei erzwungenem Zeichnen schafft, also wenn der Testaufbau sie dauerhaft zeichnen lässt (Ziehen oder erzwungenes Zeichnen). Die Leerlauf-Rate misst AC-62 nicht.
+- **Entscheidung: Erzwungenes Zeichnen für AC-62 über den Seam `KarteSeams.zeichnen_erzwingen` (2026-12-11, Architektur-Review 2026-12-10, Weg (a)).** Kein simuliertes Ziehen.
+  - **Signatur:** `KarteSeams.zeichnen_erzwingen(an: bool) -> void`. Die Klasse `KarteSeams` liegt unter `src/anzeige/karte/` und ist nach ADR-0008 §6 vom fachlichen Code der Karte getrennt.
+  - **Wirkung bei `an = true`:** Die Karte ruft in jedem `_process` `queue_redraw()` auf und meldet in jedem Bild `Host.zeichnen_angekuendigt(true)`, sodass der Host mit `render_us` statt `render_leer_us` rechnet. Nur so misst die Bedingung „laufende Prognose bei vollem `scheiben_budget_us`“ das echte Bildbudget. Kamera, Snapshot-Regel und Interpolation bleiben unverändert; die Szene bleibt dieselbe. Bei `an = false` gilt wieder der Bewegungstakt oben.
+  - **Bauausschluss:** Der Seam wirkt nur im **Messbau** (Web-Export für Messungen am Gerät, ADR-0008 §7). Der Host liest dazu beim Start ein Feature-Tag des Messbau-Export-Presets (`OS.has_feature("messbau")`) und übergibt der Karte den Schalter `testbau` (wie `KernEinstellungen.testbau`, ADR-0008 §6). Die Karte selbst ruft `OS.has_feature` nicht auf. Im Spieler-Preset fehlt das Tag; dort kehrt `zeichnen_erzwingen` sofort ohne Wirkung zurück. Der Scan-Test aus ADR-0008 §6 prüft, dass `zeichnen_erzwingen` außerhalb von `KarteSeams` und der Messbau-Steuerung nicht genannt wird.
+  - **Seam-Zeile (nach ADR-0008 §6 „im ADR des Systems“):** Karte | `zeichnen_erzwingen(an)` | Schiffe AC-62, TR-schiffe-008.
+  - **Warum kein simuliertes Ziehen:** Ziehen verschiebt die Kamera in jedem Bild; AC-62 verlangt aber „dieselbe Szene“ mit und ohne Heckwelle. Dazu bräuchte es eingespeiste Touch-Ereignisse in echtem Safari auf dem iPhone, die Playwright am Gerät nicht liefert.
 
 ### 6. Platzwahl gegen Rechenscheibe
 
@@ -198,18 +222,33 @@ func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]   # Kopien, nur L
 class_name EreignisstromPort extends RefCounted
 func abonnieren(zeitraffer_us: int) -> bool        # zeitraffer_us = lauf_ms · 1000; 0 = Überspringen (Kern Z.369)
 func t_lauf_melden(t_lauf: int) -> void
-func entnehmen(max_n: int) -> PackedInt64Array     # 6 Werte je Ereignis
+func entnehmen(max_n: int) -> PackedInt64Array     # 6 Werte je Eintrag (Abschnitt 3):
+	# [0] t, [1] Art (Ereignisart-ID 0..65535 | 65536 + Kommandoart-Nummer),
+	# [2] quelle, [3] besitzer, [4] [5] artabhängig (ankunft: Hafen; ereignis_*: k;
+	# linie_kaufen: Hub, Ziel; region_erschliessen: Region; sonst 0).
+	# Im Strom: alle Ereignisse des Hauptverlaufs und nur die KI-Kommandos
+	# linie_kaufen und region_erschliessen.
 func abmelden() -> void
+
+# Seam der Karte (Abschnitt 5); wirkt nur im Messbau, sonst sofort ohne Wirkung
+class_name KarteSeams extends RefCounted
+func zeichnen_erzwingen(an: bool) -> void          # an: queue_redraw() und zeichnen_angekuendigt(true) je Bild
 
 # Darstellung → Host (ADR-0003)
 func bildkosten_anmelden(us: int) -> void
 func zeichnen_angekuendigt(ja: bool) -> void
+# Gründungsblatt bzw. Bestätigungsstreifen „Neue Welt“ nach der Bestätigung (ADR-0003 §2, ADR-0001 Entscheidung 7);
+# merkt die Gründung für den Beginn des nächsten _process vor; false, wenn schon eine vorgemerkt ist oder läuft
+func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int) -> bool
 ```
 
 ### Implementation Guidelines
 
 - Jeder Darstellungsknoten **muss** in einem Bild nur aus einem einzigen Snapshot lesen.
 - Nur die EO **darf** eine Referenz auf `KommandoPort` halten.
+- Nur die Entscheidungs-Oberfläche **darf** eine Referenz auf `PrognosePort` halten (ADR-0006 §2).
+- Die Darstellung **muss** die Hausfarbe über `identitaet_lesen().hausfarbe_hex` lesen und **darf nie** selbst Schlüssel in Hex umrechnen; ist die Lesesicht leer, gilt Minze `#40D0B0` (Reederei-Identität Edge Cases).
+- Eine neue Welt **darf nur** über `Host.gruendung_bestaetigen` angestoßen werden, und nur aus der Bestätigung im Gründungsblatt oder im Bestätigungsstreifen „Neue Welt“; Abbrechen ruft den Dienst nie auf (Reederei-Identität AC-13).
 - Die Darstellung **darf nie** Kern-Interna, den Spielstand-Adapter oder `JavaScriptBridge` direkt nutzen.
 - Die Karte **darf nie** je Bild oder beim Ziehen eine Platzwahl starten (KN AC-14).
 - Ein Platzwahl-Schritt **muss** vorher mit `bildkosten_anmelden` angemeldet werden.
@@ -278,13 +317,13 @@ func zeichnen_angekuendigt(ja: bool) -> void
 | TR-karte-007 | ≥ 55 FPS beim Ziehen, Treffer im selben Bild | Abschnitte 5 bis 7; Leerlauf ohne Takt-Deckel (ADR-0003) |
 | TR-karte-010 | Versteckter Tab zeichnet nichts, Rückkehr ohne Übergang | Abschnitt 5 |
 | TR-engpass-010, TR-fracht-011, TR-liniennetz-012, TR-wirtschaft-010, TR-schiffe-012, TR-brennpunkte-009 | Sichtbare Antwort auf Tippen in höchstens 100 ms | Abschnitt 5, Antwortbudget; Messweg ADR-0008 Abschnitt 7 |
-| TR-schiffe-008 | 150 fahrende Rümpfe mit Heckwelle ≥ 3 564 Bilder in 60 s | Abschnitt 5: misst die Zeichen-Fähigkeit bei erzwungenem Zeichnen, nicht die Leerlauf-Rate |
-| TR-zeitraffer-002 | Abnehmer am Ereignisstrom, `t_lauf` je Bild | Abschnitt 3 |
+| TR-schiffe-008 | 150 fahrende Rümpfe mit Heckwelle ≥ 3 564 Bilder in 60 s | Abschnitt 5: misst die Zeichen-Fähigkeit bei erzwungenem Zeichnen über `KarteSeams.zeichnen_erzwingen(an)`, nur im Messbau; nicht die Leerlauf-Rate |
+| TR-zeitraffer-002 | Abnehmer am Ereignisstrom, `t_lauf` je Bild | Abschnitt 3; Inhalt und Belegung der 6 Werte entschieden |
 | TR-zeitraffer-003 | `zeitraffer_us` = `lauf_ms` · 1000 geht an den Kern, 0 heißt Überspringen | Abschnitt 3, `abonnieren(zeitraffer_us)` |
 | TR-zeitraffer-008 | Logbuch-Zeilen aus den Zusammenfassungen, unabhängig vom Puffer | Abschnitt 3, Inhalt des Ereignisstroms |
-| TR-ereignisse-009 | Alle drei Ereignisarten im Ereignisstrom | Abschnitt 3, Inhalt des Ereignisstroms; Belegung der 6 Werte offen |
-| TR-wirtschaft-009 | Stichtage im Ereignisstrom (Teil Ereignisstrom; die Lesesicht je Konto regelt ADR-0005) | Abschnitt 3, Inhalt des Ereignisstroms |
-| TR-ki-011 | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom | Abschnitt 3, Inhalt des Ereignisstroms; Kommandos im Strom offen |
+| TR-ereignisse-009 | Alle drei Ereignisarten im Ereignisstrom | Abschnitt 3, Inhalt des Ereignisstroms; Belegung der 6 Werte entschieden (Kennung (W, k) in Wert 2 und 4) |
+| TR-wirtschaft-009 | Stichtage im Ereignisstrom (Teil Ereignisstrom; die Lesesicht je Konto regelt ADR-0005) | Abschnitt 3, Inhalt des Ereignisstroms; ein Eintrag je Konto, Besitzer in Wert 3 |
+| TR-ki-011 | `linie_kaufen` und `region_erschliessen` der KI im Ereignisstrom | Abschnitt 3: nur diese beiden Kommandos stehen im Strom, Wert 1 = 65 536 + Kommandoart-Nummer; Spielerkommandos und übrige KI-Kommandos nicht |
 | TR-zeitraffer-006 | Tipp beendet den Lauf: Abnehmer ab, Puffer leer | Abschnitt 3 |
 | TR-zeitraffer-009 | Kein Lauf-Bild über 33 ms | Abschnitt 6 (gekürzte Scheibe) |
 | TR-zeitraffer-012 | Live-Region `accessibility_live` | Abschnitt 7 |
@@ -320,21 +359,30 @@ Es gibt keinen Bestandscode.
 - AC-Vorschlag „Ein Kommando-Halter“: Ein Architektur-Scan findet `KommandoPort` nur unter `src/anzeige/oberflaeche/`.
 - Messung beim Bau der Karte: Platzwahl-Dauer, `render_us`, Bilder über 16,6 ms beim Bestätigen einer neuen Linie.
 - Antwortbudget: LN AC-74, FN AC-68, Schiffe AC-58, EG AC-39, WA Z.786 und BM AC Z.625 halten höchstens 100 ms vom Touch-Ereignis bis zum ersten Bild mit sichtbarer Antwort (Maximum).
-- Schiffe AC-62 läuft mit dauerhaft erzwungenem Zeichnen; ein Ergebnis aus dem Leerlauf mit `welle_fps` gilt nicht als Nachweis.
+- Schiffe AC-62 läuft im Messbau mit `KarteSeams.zeichnen_erzwingen(true)`; ein Ergebnis aus dem Leerlauf mit `welle_fps` gilt nicht als Nachweis.
+- AC-Vorschlag „Seam ohne Wirkung“: Im Spieler-Preset (ohne Feature-Tag `messbau`) ändert `zeichnen_erzwingen(true)` die Zahl der gezeichneten Bilder im Leerlauf nicht.
+- AC-Vorschlag „Inhalt des Stroms“: Für den Lauf aus KI AC-22 im Fall 7 200 000 mit `region_erschliessen(4)`, `kredit_aufnehmen` und `linie_kaufen([5, 7], 0)` (wie KI AC-48) enthält der Strom genau die zwei KI-Kommandos mit Wert 3 = 2, Wert 4 = 4 bzw. Werte 4 und 5 = 5 und 7, und keinen Eintrag für `kredit_aufnehmen` oder ein Spielerkommando.
 
 ## Related
 
 - ADR-0001 (Simulationskern) — Ports und Snapshot-Regel.
 - ADR-0003 (Host, Hauptschleife und Web-Plattform) — Takt, Render-on-Demand, Bildkosten.
 - ADR-0005 (Modulvertrag) — Lesesichten der Fachsysteme.
-- ADR-0008 (Test- und Messinfrastruktur) — Log-Lesesicht.
+- ADR-0008 (Test- und Messinfrastruktur) — Log-Lesesicht; Seam-Regeln (§6) und Messbau (§7) für `KarteSeams.zeichnen_erzwingen`.
 - `docs/architecture/architecture.md`; `docs/architecture/tr-baseline-vorlaeufig.md` (W1, W2, W3, W6, O2, O11)
+
+### Folge-Änderungen an anderen ADRs und `architecture.md` (nicht hier geändert)
+
+- ADR-0005 §4: Kommandoarten erhalten feste Nummern (Klasse A, neben den Ereignisart-IDs), mindestens für `linie_kaufen` und `region_erschliessen`; im Strom erscheinen sie als 65 536 + Nummer (ADR-0007 §3).
+- ADR-0003 (Export-Preset): ein Messbau-Preset für den Web-Export mit dem Feature-Tag `messbau`; der Host übergibt daraus den Schalter `testbau` an Kern und Karte (ADR-0007 §5).
+- `architecture.md`, Open Questions: Zeilen „Inhalt des Ereignisstroms …“ und „Erzwungenes Zeichnen im Test für Schiffe AC-62 …“ als entschieden in ADR-0007 §3 bzw. §5 streichen.
 
 ### GDD-Folge-Änderungen (Freigabe je GDD durch den Nutzer)
 
 - `simulationskern.md` Z.458: EO sendet über `KommandoPort` und liest den Kern-Status über `LesesichtPort`; Statusmeldungen des Spielstands bleiben beim Spielstand.
 - `simulationskern.md` L111 und L114: Zeitraffer nutzt `EreignisstromPort` und meldet `t_lauf`; keine Abhängigkeit des Kerns vom Zeitraffer.
 - `test-messung.md` L61: Log über `log_lesen` (Log-Lesesicht).
+- `simulationskern.md` Regel 24 (Z.81): nach „gibt die Ereignisse des Hauptverlaufs geordnet aus“ ergänzen: „und dazu die KI-Kommandos `linie_kaufen` und `region_erschliessen`; andere Kommandos stehen nicht im Strom (ADR-0007 §3)“. Offen, Freigabe durch den Nutzer.
 - `karte-und-netzdarstellung.md` Regel 11 und AC-34: Platzwahl darf über mehrere Bilder laufen; 16 ms gelten als Summe.
 - `karte-und-netzdarstellung.md` Tuning: neuer Wert `platzwahl_bild_us` (Platzhalter 4 000).
 - `zeitraffer-rueckkehr-logbuch.md` Regel 3 (Z.37) und Interactions (Z.92): `EreignisstromPort.abonnieren()` wird zu `abonnieren(zeitraffer_us)` (W-E, Architektur-Review 2026-12-06); Z.269 nennt `zeitraffer_us` schon als Abhängigkeit. Erledigt am 2026-12-06 (vom Nutzer freigegeben).
