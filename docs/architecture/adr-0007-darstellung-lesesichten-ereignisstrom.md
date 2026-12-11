@@ -15,6 +15,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11 (Nachtrag 2) — Befund I1 aus `docs/architecture/architecture-review-2026-12-11.md`: Der Seam `KarteSeams.zeichnen_erzwingen` hängt am eigenen Schalter `messbau`, nicht an `testbau` (§5 Bauausschluss, Key Interfaces, Folge-Änderung ADR-0003). Status bleibt Proposed.
+
 2026-12-11 (Nachtrag) — Folgeänderungen aus ADR-0002 §16, ADR-0004 §4 und ADR-0006 §2: Implementation Guidelines zur Hausfarbe (nur über `identitaet_lesen().hausfarbe_hex`, Rückfall Minze) und zum `PrognosePort` (nur die Entscheidungs-Oberfläche); Key Interfaces „Darstellung → Host“ um `gruendung_bestaetigen` ergänzt (ADR-0001 Entscheidung 7, ADR-0003 §2). Status bleibt Proposed. Am selben Tag davor: Offene Punkte aus dem Architektur-Review 2026-12-10 (Z.98, Z.221–222) nach Weg (a) geschlossen: Abschnitt 3 entscheidet den Inhalt des Ereignisstroms (alle Ereignisse des Hauptverlaufs, von den Kommandos nur die KI-Kommandos `linie_kaufen` und `region_erschliessen`) und die Belegung der 6 Werte; Abschnitt 5 entscheidet das erzwungene Zeichnen für Schiffe AC-62 über `KarteSeams.zeichnen_erzwingen(an)` nur im Messbau. Key Interfaces, TR-Tabelle, Validation Criteria und Folge-Änderungen nachgezogen. Status bleibt Proposed. Davor 2026-12-09 — Nachzug UX-Review 2026-12-09 (EO Regel 24, AC-46; UR2, UR4): Abschnitt 8 nennt den Geräte-Speicher für Geräte-Einstellungen mit dem Fall „Schreiben scheitert“, das Feld „Bewegung reduzieren“ als Quelle der reduzierten Bewegung sowie Schriftskalierung und Querformat aus dem Architektur-Review 2026-12-07; Tabelle der TRs um TR-oberflaeche-013, TR-oberflaeche-011, TR-einstieg-010, TR-karte-011 und TR-zeitraffer-011 ergänzt. Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Signatur `abonnieren(zeitraffer_us)` (W-E), Inhalt des Ereignisstroms (Abschnitt 3), 100-ms-Antwortbudget auf Tippen und Messweise von Schiffe AC-62 (Abschnitt 5, W-D), Verweis auf den Schreibweg der Darstellung in die Abschnitte `einstieg`, `logbuch` und `messung` (Abschnitt 2, ADR-0005 Abschnitt 7). Status bleibt Proposed.
 
 ## Last Verified
@@ -159,7 +161,7 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - **Entscheidung: Erzwungenes Zeichnen für AC-62 über den Seam `KarteSeams.zeichnen_erzwingen` (2026-12-11, Architektur-Review 2026-12-10, Weg (a)).** Kein simuliertes Ziehen.
   - **Signatur:** `KarteSeams.zeichnen_erzwingen(an: bool) -> void`. Die Klasse `KarteSeams` liegt unter `src/anzeige/karte/` und ist nach ADR-0008 §6 vom fachlichen Code der Karte getrennt.
   - **Wirkung bei `an = true`:** Die Karte ruft in jedem `_process` `queue_redraw()` auf und meldet in jedem Bild `Host.zeichnen_angekuendigt(true)`, sodass der Host mit `render_us` statt `render_leer_us` rechnet. Nur so misst die Bedingung „laufende Prognose bei vollem `scheiben_budget_us`“ das echte Bildbudget. Kamera, Snapshot-Regel und Interpolation bleiben unverändert; die Szene bleibt dieselbe. Bei `an = false` gilt wieder der Bewegungstakt oben.
-  - **Bauausschluss:** Der Seam wirkt nur im **Messbau** (Web-Export für Messungen am Gerät, ADR-0008 §7). Der Host liest dazu beim Start ein Feature-Tag des Messbau-Export-Presets (`OS.has_feature("messbau")`) und übergibt der Karte den Schalter `testbau` (wie `KernEinstellungen.testbau`, ADR-0008 §6). Die Karte selbst ruft `OS.has_feature` nicht auf. Im Spieler-Preset fehlt das Tag; dort kehrt `zeichnen_erzwingen` sofort ohne Wirkung zurück. Der Scan-Test aus ADR-0008 §6 prüft, dass `zeichnen_erzwingen` außerhalb von `KarteSeams` und der Messbau-Steuerung nicht genannt wird.
+  - **Bauausschluss:** Der Seam wirkt nur im **Messbau** (Web-Export für Messungen am Gerät, ADR-0008 §7). Der Host liest dazu beim Start ein Feature-Tag des Messbau-Export-Presets (`OS.has_feature("messbau")`) und setzt beim Aufbau der Karte den Schalter `messbau` an `KarteSeams` (wie `KernEinstellungen.messbau`, ADR-0003 §1, ADR-0008 §7). Die Karte selbst ruft `OS.has_feature` nicht auf. **Messbau, nicht Testbau (2026-12-11, Architektur-Review 2026-12-11, I1):** Der Seam hängt nur an `messbau`. Im Messbau ist `testbau` aus; die Messung von AC-62 läuft also ohne Invariantenprüfung, ohne Prüfsummenvergleich und ohne andere Seams. Im Spieler-Preset fehlt das Tag; dort kehrt `zeichnen_erzwingen` sofort ohne Wirkung zurück. Der Scan-Test aus ADR-0008 §6 prüft, dass `zeichnen_erzwingen` außerhalb von `KarteSeams` und der Messbau-Steuerung nicht genannt wird; die Ausnahme „Messbau-Steuerung“ steht seit 2026-12-11 auch in ADR-0008 §6.
   - **Seam-Zeile (nach ADR-0008 §6 „im ADR des Systems“):** Karte | `zeichnen_erzwingen(an)` | Schiffe AC-62, TR-schiffe-008.
   - **Warum kein simuliertes Ziehen:** Ziehen verschiebt die Kamera in jedem Bild; AC-62 verlangt aber „dieselbe Szene“ mit und ohne Heckwelle. Dazu bräuchte es eingespeiste Touch-Ereignisse in echtem Safari auf dem iPhone, die Playwright am Gerät nicht liefert.
 
@@ -232,6 +234,7 @@ func abmelden() -> void
 
 # Seam der Karte (Abschnitt 5); wirkt nur im Messbau, sonst sofort ohne Wirkung
 class_name KarteSeams extends RefCounted
+var messbau: bool = false                          # vom Host beim Aufbau gesetzt (ADR-0003 §1); nicht testbau
 func zeichnen_erzwingen(an: bool) -> void          # an: queue_redraw() und zeichnen_angekuendigt(true) je Bild
 
 # Darstellung → Host (ADR-0003)
@@ -374,7 +377,7 @@ Es gibt keinen Bestandscode.
 ### Folge-Änderungen an anderen ADRs und `architecture.md` (nicht hier geändert)
 
 - ADR-0005 §4: Kommandoarten erhalten feste Nummern (Klasse A, neben den Ereignisart-IDs), mindestens für `linie_kaufen` und `region_erschliessen`; im Strom erscheinen sie als 65 536 + Nummer (ADR-0007 §3).
-- ADR-0003 (Export-Preset): ein Messbau-Preset für den Web-Export mit dem Feature-Tag `messbau`; der Host übergibt daraus den Schalter `testbau` an Kern und Karte (ADR-0007 §5).
+- ADR-0003 (Export-Preset): ein Messbau-Preset für den Web-Export mit dem Feature-Tag `messbau`; der Host übergibt daraus den Schalter `messbau` an Kern und Karte, `testbau` bleibt im Messbau aus (ADR-0007 §5; berichtigt 2026-12-11, Architektur-Review 2026-12-11, I1).
 - `architecture.md`, Open Questions: Zeilen „Inhalt des Ereignisstroms …“ und „Erzwungenes Zeichnen im Test für Schiffe AC-62 …“ als entschieden in ADR-0007 §3 bzw. §5 streichen.
 
 ### GDD-Folge-Änderungen (Freigabe je GDD durch den Nutzer)

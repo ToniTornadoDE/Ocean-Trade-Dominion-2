@@ -3,7 +3,7 @@
 ## Document Status
 
 - **Version:** 1 (Entwurf)
-- **Last Updated:** 2026-12-09 (Nachzug UX-Review 2026-12-09: Geräte-Speicher im Web-Plattform-Bündel, TR-oberflaeche-013, Zahl der TR-IDs); zuvor 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Zahl der TR-IDs, Leerlauf nach ADR-0003, Web-Plattform-Bündel); zuvor 2026-11-23
+- **Last Updated:** 2026-12-11 (Befund I2 aus `architecture-review-2026-12-11.md`: `FensterGrenzePort` in der Zeile Simulationskern der Module Ownership); zuvor 2026-12-09 (Nachzug UX-Review 2026-12-09: Geräte-Speicher im Web-Plattform-Bündel, TR-oberflaeche-013, Zahl der TR-IDs); zuvor 2026-12-06 (Ergänzungen aus dem Architektur-Review `docs/architecture/architecture-review-2026-12-06.md`: Zahl der TR-IDs, Leerlauf nach ADR-0003, Web-Plattform-Bündel); zuvor 2026-11-23
 - **Engine:** Godot 4.7.2 (`.godot-sdk/`, nur Web-Exportvorlagen), GDScript, Web-Export, Compatibility-Renderer
 - **Referenzgerät:** iPhone mit Safari (Tab und Home-Screen-App)
 - **GDDs Covered:** alle 20 Approved-MVP-GDDs aus `design/gdd/systems-index.md`: Simulationskern, Weltdaten, Spielstand, Liniennetz und Takt, Fracht und Nachfrage, Schiffe und Reisen, Engpass und Grundsätze, Wirtschaft und Abrechnung, Brennpunkte und Maßnahmen, Prognose, Nachweis, Investitionen und Netzstile, KI-Reederei, Ereignisse, Karte und Netzdarstellung, Zeitraffer/Rückkehr/Logbuch, Entscheidungs-Oberfläche, Reederei-Identität, Einstieg, Test-Messung
@@ -72,7 +72,7 @@ Code-Wurzel `src/` (Godot), Tests unter `tests/unit/<system>/` und `tests/integr
 
 | Modul | Pfad | Besitzt | Stellt bereit | Verbraucht | Engine-APIs (Risiko) |
 |---|---|---|---|---|---|
-| Simulationskern | `src/kern/` | Ereigniswarteschlange, Spielzeit, PRNG-Zustand, Kommando-Log, Journal-Auftrag, Eingriffs-IDs, Besitzer und `quelle`, Zustand Laden/Nachholen/Live/Pausiert, Fork, Zwischenstände, Kontrollverläufe | `KommandoPort`, `LesesichtPort`, `EreignisstromPort`, Fork-API, Modul-Registrierung | `SpeicherPort`, `UhrPort`, `ScheibenPort` (vom Host injiziert); Regeldaten | nur `RefCounted`, `PackedByteArray`, `PackedInt64Array` (NIEDRIG); keine Knoten, kein `Time`, kein `OS` |
+| Simulationskern | `src/kern/` | Ereigniswarteschlange, Spielzeit, PRNG-Zustand, Kommando-Log, Journal-Auftrag, Eingriffs-IDs, Besitzer und `quelle`, Zustand Laden/Nachholen/Live/Pausiert, Fork, Zwischenstände, Kontrollverläufe | `KommandoPort`, `LesesichtPort`, `EreignisstromPort`, Fork-API, Modul-Registrierung | `SpeicherPort`, `UhrPort`, `ScheibenPort` (vom Host injiziert); `FensterGrenzePort` (vom Nachweis implementiert, vom Host angemeldet; ADR-0001 Entscheidung 3, ADR-0006 §3); Regeldaten | nur `RefCounted`, `PackedByteArray`, `PackedInt64Array` (NIEDRIG); keine Knoten, kein `Time`, kein `OS` |
 | Gemeinsamer Wertbaum-Kodierer | `src/gemeinsam/wertbaum/` | kanonische Kodierung für Prüfsumme, Abdruck und Spielstand | Kodieren/Dekodieren | nichts | keine (NIEDRIG) |
 | Regeldaten/Weltdaten | `src/welt/` | Regeldaten (Klasse A), Darstellungsdaten, Klasse-B-Stellschrauben, Abdruck | unveränderliche Lese-Objekte, `hat_kennung`, Ladeprüfung | Dateien aus `assets/data/` | `FileAccess` (NIEDRIG), eigener Zahlenparser statt JSON-Zahlen (ADR-0004) |
 | Spielstand | `src/spielstand/` | Schema `LWSS`, Plätze, Journal-Store, Generation, Migrationen, Export `LWEX` | Implementierung von `SpeicherPort`, Export/Import | Kern-Zustandsblöcke je Abschnitt | `JavaScriptBridge` (HOCH), IndexedDB, Fake-Speicher headless |

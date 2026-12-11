@@ -14,6 +14,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11, Nachtrag — Blockierende Befunde I2 und I3 aus `docs/architecture/architecture-review-2026-12-11.md`: Aufrufweg des Hakens `fensterende_erreicht` über den neuen Port `FensterGrenzePort` mit gespeicherter Grenze und festen Abfragestellen (Entscheidung 3, Port-Tabelle, Key Interfaces `fenster_grenze_anmelden`); Kern und `KernFork` lesen mitten in der Rechnung über je ein eigenes `LesesichtRegister` statt über einen Snapshot (Entscheidung 4, Key Interfaces). Status bleibt Proposed.
+
 2026-12-11 — Folgeänderungen aus ADR-0002 §15/§16, ADR-0004 §4, ADR-0006 §2/§3 und ADR-0007 §3: Port `PrognosePort` (Entscheidung 1, Key Interfaces); `KommandoPort` als einziger Weg, der den Simulationszustand ändert; Haken `fensterende_erreicht` in der Ereignisschleife des Hauptverlaufs (Entscheidung 3); `KernFork` mit `halt_setzen`, `am_halt` und denselben Lesesichten, `HausfarbenLeser` als geteilte Referenz (Entscheidung 4); neue Entscheidung 7 „Gründung einer neuen Welt“ mit Ausnahme für den Startzustand in Entscheidung 2 und den Guidelines. Status bleibt Proposed. Davor 2026-12-10 — Uhrweg I1 aus dem Architektur-Review 2026-12-10 (Weg a): `UhrPort` hat auch den Spielstand als Abnehmer; Befund E1 berichtigt (Packed-Array-Setter 4.7 statt 4.5+). Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
 
 ## Last Verified
@@ -108,6 +110,7 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 | `PrognosePort` | hinein, Steuerung ohne Zustandsänderung; Anforderungen wirken zu Beginn des nächsten `bild()` | Kern selbst; nur von der Entscheidungs-Oberfläche genutzt (ADR-0006 §2) |
 | `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
+| `FensterGrenzePort` | hinaus (Kern ruft, nur im Hauptverlauf): nächste Fenstergrenze, Sichern des Hauptwerts (Entscheidung 3; 2026-12-11, I2) | Nachweis (ADR-0006 §3); vom Host bzw. Testgerüst vor dem Laden mit `fenster_grenze_anmelden` angemeldet; ohne Anmeldung keine Grenze |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
 | `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
@@ -186,7 +189,10 @@ So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet�
 - Kein Ereignis darf `c_max_us` überschreiten. Das besitzende System teilt große Arbeit.
 - Für die KI gilt die Entscheidung des Nutzers vom 2026-11-23: Die Befund-Schwelle von `ki_zug_us` wird an `c_max_us` gekoppelt statt an 3800 µs. Das ist eine Folge-Änderung in KI-Reederei Z.284, AC-45 und Z.560; Details in ADR-0005.
 
-**Sichern des Hauptwerts am Fensterende (ADR-0006 §3, 2026-12-11).** Die Ereignisschleife des Hauptverlaufs ruft `fensterende_erreicht(t_ende)` des Nachweises, bevor sie ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt oder ihre Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt. Das gilt im Nachholen wie in Live und innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und diesem Aufruf. Forks rufen den Haken nie; sie halten an ihrer `HaltMarke` (Entscheidung 4).
+**Sichern des Hauptwerts am Fensterende (ADR-0006 §3, 2026-12-11).** Die Ereignisschleife des Hauptverlaufs ruft `fensterende_erreicht(t_ende, sichten)` über den `FensterGrenzePort` (2026-12-11, Architektur-Review 2026-12-11, I2; Signatur in ADR-0006 Key Interfaces), bevor sie ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt oder ihre Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt. Das gilt im Nachholen wie in Live und innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und diesem Aufruf. Forks rufen den Haken nie; sie halten an ihrer `HaltMarke` (Entscheidung 4).
+- **Aufrufweg (I2).** Der Kern kennt nur den Port, nie die Klasse des Nachweises. Der Nachweis implementiert ihn; der Host bzw. das Testgerüst meldet ihn vor dem Start des Ladens mit `Kern.fenster_grenze_anmelden(port)` an (ADR-0003 §2). Höchstens einer ist angemeldet; ohne Anmeldung gibt es keine Grenze. `sichten` ist das `LesesichtRegister` des Hauptverlaufs (ADR-0005 Abschnitt 3).
+- **Grenze ohne Abfrage je Ereignis.** Der Kern speichert den Wert von `naechste_grenze_s()` (−1: keine Grenze) und vergleicht je Ereignis und je Vorrücken der Laufzeit nur mit dieser Zahl. Neu fragt er nach dem Laden und nach der Gründung, nach jeder Meldung `kommando_angenommen` an den Nachweis, nach dem bestätigten Schreiben von `zuletzt_aktiv` und `zielzeit` beim Öffnen und nach jedem Aufruf von `fensterende_erreicht`.
+- **Form (b).** Vor der Wirkung des Eingriffs, vor dem der Kern einen neuen Zwischenstand anlegt (erster Eingriff eines Besuchs), ruft der Kern im Hauptverlauf denselben Aufruf mit der Sekunde des Eingriffs, aus dem Stand, aus dem der neue Zwischenstand entsteht; das gilt auch bei der Wiedergabe im Nachholen. Weitere Eingriffe desselben Besuchs lösen den Aufruf nicht aus (ADR-0006 §3).
 
 **Einheit aller Budgets (W3).** Alle `*_us`-Budgets sind Wanduhr-Mikrosekunden des Hauptthreads, gemessen über `ScheibenPort.messen_us()`. Im Web gibt es keine getrennte CPU-Zeit.
 
@@ -201,7 +207,7 @@ Die gültige Zahl liefert Prüfpunkt A (Messliste).
 
 - `Kern.fork(art, seed_ersatz)` erzeugt eine tiefe Kopie aller Zustandsabschnitte, über die Serialisierungsfunktion jedes Moduls oder eine typisierte Kopierfunktion. Der Modulvertrag regelt das in ADR-0005.
 - Der Fork hat eine eigene Ereigniswarteschlange, ein eigenes Kommando-Log und eine eigene `KommandoPort`-Instanz. Er schreibt nie in Journal, Speicher oder Ereignisstrom.
-- **Halt und Lesesichten (ADR-0006 §3, 2026-12-11).** `KernFork` hat `halt_setzen(marke: HaltMarke)` und `am_halt() -> bool`; der Typ `HaltMarke` ist der aus ADR-0006 Key Interfaces. Ein Fork mit Marke rechnet nie über sie hinaus, auch mit Restbudget. Den Haken `fensterende_erreicht` ruft nur der Hauptverlauf (Entscheidung 3). Der Fork stellt dieselben Lesesichten bereit wie der Kern: eine eigene `LesesichtPort`-Instanz, deren `snapshot()` den Typ `Snapshot` liefert, den `messwerte_lesen(sichten: Snapshot, t_s)` erwartet.
+- **Halt und Lesesichten (ADR-0006 §3, 2026-12-11).** `KernFork` hat `halt_setzen(marke: HaltMarke)` und `am_halt() -> bool`; der Typ `HaltMarke` ist der aus ADR-0006 Key Interfaces. Ein Fork mit Marke rechnet nie über sie hinaus, auch mit Restbudget. Den Haken `fensterende_erreicht` ruft nur der Hauptverlauf (Entscheidung 3). Der Fork stellt dieselben Lesesichten bereit wie der Kern: eine eigene `LesesichtPort`-Instanz und, für das Lesen mitten in der Rechnung, ein eigenes `LesesichtRegister` (ADR-0005 Abschnitt 3 und Key Interfaces), das den aktuellen Stand des Forks ohne Snapshot liest. Dieses Register erwartet `messwerte_lesen(sichten: LesesichtRegister, t_s)` am Halt (2026-12-11, Architektur-Review 2026-12-11, I3; ADR-0006 §3). Der Hauptverlauf hat ebenso ein eigenes Register, das der Kern an `fensterende_erreicht` übergibt.
 - **Abgeleitete, unveränderliche Objekte** wie der Fracht-Wegplan (Fracht Z.41/241) werden nicht kopiert, sondern als Referenz geteilt. Ändert ein Kommando im Fork das Netz, baut der Fork einen neuen Wegplan für sich. Das Original bleibt unberührt.
   - Weil der Wegplan eine reine Funktion aus Weltdaten und Liniennetz ist, bleibt das deterministisch.
   - Die Kopierkosten bleiben bei der Spike-Größe (442 KB, 0,56 ms).
@@ -280,6 +286,8 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void
 func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
 ## Entscheidung 7; −1, wenn schon eine Gründung läuft oder eine gescheitert ist.
 func welt_gruenden(gruendung: Gruendung) -> int
+## Entscheidung 3 (2026-12-11, I2): Port des Nachweises; vom Host bzw. Testgerüst vor dem Laden, höchstens einmal.
+func fenster_grenze_anmelden(port: FensterGrenzePort) -> void
 var kommandos: KommandoPort
 var prognose: PrognosePort
 var lesesichten: LesesichtPort
@@ -294,6 +302,7 @@ var welt_seed: int                         # 0 bis 2^32−1
 class_name KernFork extends RefCounted
 var kommandos: KommandoPort                # eigene Instanz
 var lesesichten: LesesichtPort             # eigene Instanz; snapshot() -> Snapshot wie beim Kern
+var register: LesesichtRegister            # eigenes Register, aktueller Stand des Forks (ADR-0005 Abschnitt 3); für messwerte_lesen am Halt
 func halt_setzen(marke: HaltMarke) -> void # HaltMarke aus ADR-0006 Key Interfaces
 func am_halt() -> bool
 
@@ -303,6 +312,7 @@ func am_halt() -> bool
 # ScheibenPort:       budget_us(), messen_us(), gedrosselt()
 # UhrPort:            jetzt_s()
 # PrognosePort:       lauf_anfordern(quelle, kandidaten, anlass) -> int, lauf_verwerfen(anlass)  (ADR-0006)
+# FensterGrenzePort:  naechste_grenze_s() -> int, fensterende_erreicht(t_ende, sichten: LesesichtRegister)  (ADR-0006 §3)
 ```
 
 ### Implementation Guidelines

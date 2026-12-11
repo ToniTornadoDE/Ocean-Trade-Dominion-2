@@ -22,6 +22,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11 — Befund I1 aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-11.md`): Testbau und Messbau sind getrennte Schalter (`KernEinstellungen.testbau` und `KernEinstellungen.messbau`); Abschnitt 6 (Seams an `testbau`, Messbau-Seam an `messbau`, Ausnahme „Messbau-Steuerung“ im Scan), Abschnitt 7 (Sonden an `messbau`, `testbau` im Messbau aus), Implementation Guidelines, Risks und Performance Implications. Status bleibt Proposed.
+
 2026-12-07 — Ergebnisse aus `/test-setup` nachgetragen (Commits b2a2a1f und f632d7e): gdUnit4 6.2.3, Exit-Codes, frischer Klon, `@abstract`-Fakes, CI über `tools/ci/run-tests.sh`. Status bleibt Proposed.
 
 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Sonde für das 100-ms-Antwortbudget auf Tippen (Abschnitt 7; Budget in ADR-0007 Abschnitt 5). Status bleibt Proposed.
@@ -149,7 +151,11 @@ Der Golden-Run prüft Kern AC-49 und AC-50: Sonde 2^62 + (2^62 − 1), die Murmu
 
 ### 6. Test-Seams
 
-Seams sind Hilfsmethoden, die nur ein Testbau nutzt, um Zustand zu setzen oder Verläufe zu protokollieren. Sie liegen im jeweiligen System unter einer Klasse `<System>Seams`, nicht in den fachlichen Methoden. Der Kern kennt keinen Testbau-Schalter aus der Engine: **Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau`** beim Start (ADR-0005, Abschnitt 9). Außerhalb des Testbaus liefern Seams sofort ohne Wirkung zurück. Ein Scan-Test prüft, dass `src/` keine Seam-Methode außerhalb der Seam-Klassen nennt.
+Seams sind Hilfsmethoden, die nur ein Testbau nutzt, um Zustand zu setzen oder Verläufe zu protokollieren. Sie liegen im jeweiligen System unter einer Klasse `<System>Seams`, nicht in den fachlichen Methoden. Der Kern kennt keinen Testbau-Schalter aus der Engine: **Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau`** beim Start (ADR-0005, Abschnitt 9); der Host übergibt immer `false` (Spieler-Preset und Messbau), nur das Testgerüst übergibt `true` (2026-12-11, I1). Außerhalb des Testbaus liefern Seams sofort ohne Wirkung zurück.
+
+**Testbau und Messbau sind getrennt (2026-12-11, Architektur-Review 2026-12-11, I1).** Es gibt zwei Schalter. `KernEinstellungen.testbau` setzt nur das Testgerüst; an ihm hängen alle Seams dieser Tabelle, die Invariantenprüfung nach jedem Ereignis und Kommando (ADR-0005 Abschnitt 9) und der Prüfsummenvergleich vor und nach `kommando_pruefen` (ADR-0005 Abschnitt 4). `KernEinstellungen.messbau` (und derselbe Schalter an `KarteSeams`) setzt der Host aus dem Feature-Tag `messbau` des Messbau-Presets (ADR-0003 §1); an ihm hängen nur die Sonden aus Abschnitt 7 und die Messbau-Seams, heute allein `KarteSeams.zeichnen_erzwingen` (ADR-0007 §5). Im Messbau ist `testbau` aus, damit die Messungen das Spiel ohne Testlast messen. Der Host setzt nie beide Schalter zugleich, und kein Testbau-Seam wirkt im Messbau.
+
+Ein Scan-Test prüft, dass `src/` keine Seam-Methode außerhalb der Seam-Klassen nennt. Ausnahme ist die Messbau-Steuerung, die einen Messbau-Seam aufruft (heute `zeichnen_erzwingen`, ADR-0007 §5); sie ruft keine Testbau-Seams.
 
 Die von den GDDs verlangten Seams (nicht abschließend):
 
@@ -168,7 +174,7 @@ Neue Seams brauchen eine Zeile in dieser Tabelle oder im ADR des Systems; ein Se
 
 ### 7. Sonden für Scheibenzeit und Speicher
 
-Messungen laufen nur im Messbau und ändern keinen Zustand.
+Messungen laufen nur im Messbau und ändern keinen Zustand. Die Sonden hängen am Schalter `KernEinstellungen.messbau`, nicht an `testbau`; im Messbau ist `testbau` aus (Abschnitt 6, 2026-12-11).
 
 - **Scheibenzeit.** Die Sonde misst Scheibendauer und Ereigniskosten mit der Uhr des `ScheibenPort`. Im Safari-Tab des Referenzgeräts löst `Time.get_ticks_usec()` nur 1 000 µs auf (Spike 1). Deshalb gilt: Werte unter dem Zehnfachen der Auflösung (unter 10 ms) sind „nicht gemessen“; die Sonde aggregiert über viele Scheiben (Anzahl, Summe, Maximum, Median) und meldet Median und Maximum nach einem Warmlauf (Spike 2). Die Sonde meldet „nicht gemessen“, wenn die Gesamtdauer der Stichprobe unter der Schwelle bleibt. Einzelne Ereignisse, die `c_max_us` überschreiten, fallen im Messbau durch (ADR-0005, Abschnitt 11).
 - **Speicher.** `OS.get_static_memory_usage()` liefert im Web 0 und ist dort unbrauchbar. Die Sonde `SpeicherSonde` hat zwei Implementierungen: Desktop und Headless nutzen `OS.get_static_memory_usage()`, der Web-Build liest den **Höchststand des WASM-Heaps**. Dafür fängt ein Head-Include-Skript `WebAssembly.instantiate` ab und liest `memory.buffer.byteLength` über `JavaScriptBridge`; der Wasm-Speicher wächst nur, der Wert ist also der Höchststand (`project.yaml`, `memory_measure: "wasm_heap_peak"`). Dieser Weg ist **ungeprüft** und im ersten Bau-Spike zu bestätigen; Callbacks halten ihre Referenz (Web-Export-Referenz). Gegen `memory_ceiling_mb` 512 (`project.yaml`) wird der Höchststand verglichen.
@@ -240,8 +246,9 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 - Testdateien **müssen** `<system>_<feature>_test.gd` heißen, Funktionen `test_<szenario>_<erwartung>()`; jeder Test **muss** Arrange, Act und Assert zeigen.
 - Unit-Tests **dürfen nicht** Dateisystem, Netzwerk, Datenbank, `Time` oder `OS` berühren; Uhr, Scheibe, Sichtbarkeit und Speicher **müssen** Fakes sein.
 - Jeder Test **muss** seinen Zustand selbst aufbauen und abbauen; Testreihenfolge **darf nicht** zählen. Knoten **müssen** mit `auto_free` freigegeben werden.
-- Der Kern und die Fachsysteme **dürfen nicht** wissen, ob ein Testbau läuft, außer über `KernEinstellungen.testbau`, die der Host oder das Testgerüst setzt.
-- Seams **müssen** in einer eigenen Klasse je System liegen und außerhalb des Testbaus ohne Wirkung bleiben.
+- Der Kern und die Fachsysteme **dürfen nicht** wissen, ob ein Testbau oder ein Messbau läuft, außer über `KernEinstellungen.testbau` (nur vom Testgerüst gesetzt) und `KernEinstellungen.messbau` (vom Host aus dem Feature-Tag `messbau` gesetzt).
+- Im Messbau **muss** `testbau` aus sein; Sonden und Messbau-Seams **dürfen nur** an `messbau` hängen, Testbau-Seams, Invariantenprüfung je Ereignis und Prüfsummenvergleich **dürfen nur** an `testbau` hängen.
+- Seams **müssen** in einer eigenen Klasse je System liegen und außerhalb ihres Baus (Testbau bzw. Messbau) ohne Wirkung bleiben.
 - Jeder Fehlerfall-Test für einen Fake-Speicher-Modus **muss** zusätzlich den Fall ohne den Fehler enthalten (Gegenprobe), damit der Test den Fake nicht allein prüft.
 - Eine Regressionsprüfung nach einem Fehler **muss** zuerst gegen den ungefixten Code scheitern (`.claude/rules/test-standards.md`).
 - Messwerte unter 10 ms im Safari-Tab **dürfen nicht** als gemessen gemeldet werden; die Sonde **muss** über viele Scheiben aggregieren.
@@ -296,7 +303,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 - **Exit-Codes weichen ab.** Mitigation: Die CI wertet jeden Wert außer 0 als Fehlschlag, die Einzelwerte sind nur Diagnose. Die Zuordnung ist am 2026-12-06 lokal geprüft; offen ist nur der erste Lauf auf GitHub.
 - **WASM-Heap-Sonde liefert nichts.** Mitigation: Prüfung im ersten Bau-Spike; Rückfall auf Browser-seitige Messung über Playwright für Chromium, am iPhone auf manuelle Ablesung.
 - **Der Fake-Speicher weicht vom IndexedDB-Verhalten ab** (WebKit-Rollback ist ungeprüft, ADR-0002). Mitigation: Die Spielstand-Messungen auf dem Gerät bleiben maßgeblich; der Fake gilt nur für Logik.
-- **Seams leaken in den Spielerbetrieb.** Mitigation: `KernEinstellungen.testbau` und der Scan-Test; Seams ohne Wirkung außerhalb des Testbaus.
+- **Seams leaken in den Spielerbetrieb.** Mitigation: `KernEinstellungen.testbau`, `KernEinstellungen.messbau` und der Scan-Test; Seams ohne Wirkung außerhalb ihres Baus.
 - **Zeitabhängige Tests schleichen sich ein.** Mitigation: Fake-Uhr und zählende Scheibe sind die einzigen Zeitquellen in Tests; Review und Scan.
 
 ## GDD Requirements Addressed
@@ -322,7 +329,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 | TR-engpass-010, TR-fracht-011, TR-liniennetz-012, TR-wirtschaft-010, TR-schiffe-012, TR-brennpunkte-009 | Sichtbare Antwort auf Tippen in höchstens 100 ms, gemessen am Gerät | Abschnitt 7, Sonde „Antwortzeit auf Tippen“; Budget in ADR-0007 Abschnitt 5 |
 
 ## Performance Implications
-- **CPU**: Das Testgerüst läuft nicht im Spielerbetrieb. Die Sonden laufen nur im Messbau; ihr Eigenaufwand ist ungemessen und muss in der Messung als Fehlerquelle genannt werden. Die Invarianten-Prüfung nach jedem Ereignis (ADR-0005) verlangsamt nur Testbauten.
+- **CPU**: Das Testgerüst läuft nicht im Spielerbetrieb. Die Sonden laufen nur im Messbau; ihr Eigenaufwand ist ungemessen und muss in der Messung als Fehlerquelle genannt werden. Die Invarianten-Prüfung nach jedem Ereignis (ADR-0005) verlangsamt nur Testbauten; im Messbau läuft sie nicht, weil dort `testbau` aus ist.
 - **Memory**: Der Messbau führt kleine Zähler je Ereignisart. Die Heap-Sonde liest nur den Höchststand. Gegen `memory_ceiling_mb` 512 wird verglichen.
 - **Load Time**: Keine Wirkung im Spielerbetrieb.
 - **Network**: Der Golden-Run auf dem Gerät sendet ein kleines Ergebnis-JSON an den lokalen HTTPS-Server; kein Netz im Spielerbetrieb.

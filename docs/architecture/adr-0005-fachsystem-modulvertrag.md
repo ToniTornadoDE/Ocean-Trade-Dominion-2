@@ -26,6 +26,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11, Nachtrag: Befunde aus `docs/architecture/architecture-review-2026-12-11.md`. I1: Kosten je Ereignisart hängen an `KernEinstellungen.messbau`, im Messbau ist `testbau` aus (Abschnitte 9 und 11, Diagramm, Implementation Guidelines). I2: Zeile Nachweis in Abschnitt 7 nennt den Aufruf über `FensterGrenzePort` (ADR-0006 §3); kein neuer Hook in `Fachsystem`. I3: `LesesichtRegister` als Klasse festgelegt (Abschnitt 3, Key Interfaces). I5: Zeile Prognose in Abschnitt 7 nennt die Nummer des selbst gestarteten Laufs (ADR-0006 §2). Status bleibt Proposed.
+
 2026-12-11: Folgeänderungen aus ADR-0002, ADR-0004, ADR-0006 und ADR-0007 (Stand 2026-12-11). Offene Fragen 1 und 3 sind beantwortet (Schnittstelle `EigenabschnittQuelle` nach ADR-0002 §15; `HausfarbenLeser` nur für `identitaet` nach ADR-0004 §4). Abschnitt 1 erhält den optionalen Hook `startzustand_anlegen` für die Gründung (ADR-0001 Entscheidung 7). Abschnitt 4 erhält feste Kommandoart-Nummern (Vorschlag) für den Ereignisstrom (ADR-0007 §3). In Abschnitt 7 sind die Zeilen Prognose und Nachweis ergänzt (ADR-0006 §2 und §3), dazu der Fließtext zu den eigenen Abschnitten und die Regel zum `HausfarbenLeser`. Key Interfaces und die TR-Tabelle sind nachgezogen. Status bleibt Proposed.
 
 2026-12-06: Ergänzungen aus dem Architektur-Review (`architecture-review-2026-12-06.md`, W-B, W-C, eigene Abschnitte außerhalb der Prüfsumme). Geändert sind Abschnitt 7 (Prognose-Ablage für den Nachweis, `kauf_vorpruefen`, Schreibweg in `einstieg`, `logbuch` und `messung`, Zeile Test-Messung präzisiert), die Tabelle „GDD Requirements Addressed“ und die Liste „Offene Fragen aus dem Architektur-Review“. Eine neue Entscheidung enthält diese Ergänzung nicht.
@@ -114,6 +116,8 @@ Zwei Methoden gehören dazu: `abschnitt_schreiben(schreiber)` und `abschnitt_les
 ### 3. Lesesichten
 
 Eine Lesesicht ist ein Objekt einer Unterklasse von `Lesesicht` (RefCounted) mit schreibgeschützter Schnittstelle. Sie trägt die Snapshot-ID und die Spielzeit, für die sie gilt (Kern Regel 23). Lesesichten enthalten ausschließlich Werte oder `duplicate()`-Kopien, nie Referenzen auf Zustandsobjekte des Systems. Ein Bild liest alle Ebenen aus demselben Snapshot (Karte AC-13). Lesesichten dürfen je Snapshot-ID zwischengespeichert werden; wer eine neue Snapshot-ID sieht, baut neu auf.
+
+**`LesesichtRegister` (2026-12-11, Architektur-Review 2026-12-11, I3).** Innerhalb der Rechnung eines Verlaufs, also mitten in einer Scheibe, gibt es keinen Snapshot. Dort lesen Hooks und Kern-Aufrufer über ein `LesesichtRegister` (Key Interfaces). Jeder Verlauf hat genau ein Register: der Hauptverlauf des Kerns und jeder `KernFork` ein eigenes (ADR-0001 Entscheidung 4). Das Register liest den aktuellen Stand seines Verlaufs zum Zeitpunkt des Aufrufs und hat keinen Snapshot-Zwischenspeicher. Eine Lesesicht aus dem Register trägt `snapshot_id` = −1 und `gueltig_ab_s` gleich der Laufzeit des Verlaufs; sie gilt nur bis zum Ende des Aufrufs, in dem sie gelesen wurde, und **darf nicht** zwischengespeichert werden. Das Register erzeugt keinen Snapshot und erhöht keine `snapshot_id`; die Snapshot-Regel aus ADR-0007 (ein Snapshot je Bild am Ende der Scheibe) bleibt unberührt. Nutzer sind die Hooks `startzustand_anlegen` und `nach_laden_ableiten` sowie `messwerte_lesen` des Nachweises (ADR-0006 §3). Die Darstellung liest nie über das Register, sondern nur über `LesesichtPort` (ADR-0007).
 
 Die Lesesichten, die die GDDs verlangen, sind je System die Menge der **lesenden** Methoden aus den Dependencies-Tabellen; dieses ADR führt keine Methodenliste fort. Es legt nur fest, wie sie beschaffen sind und wer sie lesen darf (Abschnitt 7).
 
@@ -216,8 +220,8 @@ Der Kern nimmt Spielerkommandos nur im Zustand Live an (Kern Regel 13). Ein Fork
 | Zeitraffer, Rückkehr, Logbuch | `EreignisstromPort` (An- und Abmeldung, `t_lauf`), Zusammenfassungen, Lesesichten von Wirtschaft (`kasse_neu_ab`) und Nachweis | Kernzustand |
 | KI-Reederei | Lesesichten von Liniennetz, Schiffe, Fracht (Welt-Ladung), Engpass, Wirtschaft, Investitionen (einschließlich `kauf_vorpruefen`, höchstens 4 je Zug, KI Regel 5), `identitaet_lesen()` (nur `heimatregion` von Besitzer 1) | Brennpunkte, Prognose, Nachweis, Lesesicht der Ereignisse, Anwesenheit, Besuch, Log (KI Regel 11, AC-42) |
 | Brennpunkte und Maßnahmen | Lesesichten von Engpass, Liniennetz, Schiffe, Fracht; **Log-Lesesicht** (angenommene Spielerkommandos des laufenden Besuchs, Besuchsgrenze) | Zustandsabschnitte |
-| Prognose | Fork des Kerns; im Fork Lesesichten von Wirtschaft (`wert_kumuliert`); die eigene Lesesicht im Snapshot trägt je Kandidat Stufe und „lohnt ab“, den Zustand des Laufs und die Anforderungsnummer je Lauf, die `PrognosePort.lauf_anfordern` zurückgegeben hat (ADR-0006 §2) | Hauptverlauf-Zustand außer über den Fork |
-| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)`; **Prognose-Ablage** (Schlüssel `prognose` in `verwaltung`, Spielstand Regel 6), beim Fertigstellen je Eingriffs-ID gelesen, ohne eigene Kopie (Nachweis Regel 6); Aufruf `fensterende_erreicht(t_ende)` aus der Ereignisschleife des Hauptverlaufs (ADR-0006 §3) | Zustandsabschnitte |
+| Prognose | Fork des Kerns; im Fork Lesesichten von Wirtschaft (`wert_kumuliert`); die eigene Lesesicht im Snapshot trägt je Kandidat Stufe und „lohnt ab“, den Zustand des Laufs und die Anforderungsnummer des Laufs: die Nummer, die `PrognosePort.lauf_anfordern` zurückgegeben hat, oder beim selbst gestarteten Lauf nach dem Bestätigen die Nummer, die die Prognose ihm aus demselben Zähler vergeben hat; eine unterdrückte Anforderung liefert die Nummer dieses Laufs (ADR-0006 §2, „Anforderungsnummer“, 2026-12-11, I5) | Hauptverlauf-Zustand außer über den Fork |
+| Nachweis | Lesesichten von Wirtschaft, Fracht (wartende TEU), Schiffe (`wartezeit_kai_s`), Liniennetz (Umlauf), Investitionen; Meldung `kommando_angenommen(kommando, log_index, zeit, wirkung)`; **Prognose-Ablage** (Schlüssel `prognose` in `verwaltung`, Spielstand Regel 6), beim Fertigstellen je Eingriffs-ID gelesen, ohne eigene Kopie (Nachweis Regel 6); Aufruf `fensterende_erreicht(t_ende, sichten)` aus der Ereignisschleife des Hauptverlaufs über den Port `FensterGrenzePort`, den der Nachweis implementiert und der Host vor dem Laden anmeldet; `sichten` ist das `LesesichtRegister` des Hauptverlaufs (ADR-0006 §3, ADR-0001 Entscheidung 3; 2026-12-11, I2). Der Aufruf ist kein Hook des `Fachsystem`-Vertrags | Zustandsabschnitte |
 | Test-Messung (System `messung`) | Nachweis-Lesesicht, Prognose-Ablage, Investitionen, **Log-Lesesicht** (nur lesen, Baseline Teil C W3) | jedes Schreiben in Kernzustand, Log oder Journal und jeder Aufruf von `KommandoPort` (Test-Messung AC-1 und AC-2); den eigenen Abschnitt `messung` gibt sie an den Spielstand (siehe unten) |
 | Einstieg | Lesesichten, Kern-Status | Zustandsabschnitte; sendet nichts (Einstieg AC-11) |
 | Spielstand | Zustandsabschnitte über `abschnitt_schreiben` des Kerns, nicht über Lesesichten | – |
@@ -279,7 +283,7 @@ Werte, die zwei Systeme halten, prüft eine Invarianten-Prüfung. Jedes System l
 2. **Fracht, bediente Linien, gegen `schiffe_zugeteilt`.** Die Menge der bedienten Linien eines Besitzers in Fracht ist gleich der Menge der aktiven Linien mit `schiffe_zugeteilt` ≥ 1 (Fracht Regel 8 und 15).
 3. **Wirtschaft, Kaufmarken, gegen Flotte.** Je Konto und Klasse ist die Zahl der Kaufmarken höchstens die Zahl der Schiffe dieser Klasse (Wirtschaft Edge Case „Lesesicht der Flotte und Kaufmarken passen nicht zusammen“).
 
-**Wann.** Nach dem Laden läuft die Prüfung in jedem Build einmal. In Testbauten läuft sie zusätzlich nach jedem Ereignis und nach jedem Kommando; ein Verstoß bricht den Test ab und nennt Invariante, Systeme und Zeit. Ob der Kern in einem Testbau läuft, entscheidet **nicht** der Kern (`OS.has_feature` ist im Kern verboten, Kern AC-02): Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau` beim Start.
+**Wann.** Nach dem Laden läuft die Prüfung in jedem Build einmal. In Testbauten läuft sie zusätzlich nach jedem Ereignis und nach jedem Kommando; ein Verstoß bricht den Test ab und nennt Invariante, Systeme und Zeit. Ob der Kern in einem Testbau läuft, entscheidet **nicht** der Kern (`OS.has_feature` ist im Kern verboten, Kern AC-02): Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau` beim Start; der Host übergibt immer `false`, nur das Testgerüst `true`. Im Messbau ist `testbau` aus; dort läuft die Prüfung nur nach dem Laden wie in jedem Build (2026-12-11, Architektur-Review 2026-12-11, I1; ADR-0008 §6).
 
 **Was bei einem Verstoß nach dem Laden gilt.** Im Spielerbetrieb **gelingt das Laden**, der Fehlerzähler E steigt je verletzter Invariante um 1, und der Host protokolliert Invariante und Schlüssel des ersten Falls lokal (Kern Z.426). Begründung: Ein gültiger, nur widersprüchlicher Spielstand sperrt den Spieler sonst dauerhaft aus seiner Welt (der Export bliebe der einzige Weg), und Engpass Z.309 sagt selbst, ein solcher Stand falle „unter die Prüfsummen-Regeln des Kerns“, also unter E. Golden-Run und CI scheitern bei E > 0 ohnehin. Die Alternative „Laden scheitert“ ist im Abschnitt Alternativen beschrieben; sie ist strenger, aber wäre die einzige Stelle, an der ein lesbarer, migrierter Abschnitt allein wegen einer Querbeziehung das Laden verweigert. Die Entscheidung liegt beim Nutzer (Abschnitt Risks).
 
@@ -295,7 +299,7 @@ Allgemeine Regel: Kein Ereignis darf die Kosten `c_max_us` (2 000 µs, Klasse B,
 
 **KI-Zug.** Die Befund-Schwelle der KI wird an `c_max_us` gekoppelt (Nutzerentscheidung 2026-11-23): Ein einzelner Zug mit `ki_zug_us` über `c_max_us` ist ein Befund für den `technical-director` (das Maximum zählt, weil die Scheibengarantie je Ereignis gilt). Ein 99. Perzentil zwischen 380 µs und `c_max_us` ist eine Warnung im Messbau. Das ersetzt die bisherige Schwelle 3 800 µs (KI Z.284, AC-45, Z.560). Das bisher vorgeschlagene Gegenmittel `ki_takt_s` 7 200 hilft für die Scheibengarantie nicht, weil es die Zahl der Züge halbiert, nicht die Kosten des einzelnen Ereignisses; ein wirksames Gegenmittel wäre das Teilen des Zugs (Prüfleiter in Stufen, Folgeereignis `ki_zug` in Phase 60 derselben Sekunde). Im MVP wird nicht vorsorglich geteilt, weil das ein neues Zustandsfeld in `ki` bräuchte und KI Regel 3, Regel 4 und AC-2 ändern würde; erst ein Befund löst die Entscheidung des `technical-director` aus. Das Budget `ki_zug_us` ≤ 380 µs (Klasse B, KI) bleibt als Planwert; zwischen 380 µs und `c_max_us` ist es eine Warnung im Messbau, über `c_max_us` ein Befund. Die Messung steht im Zeitraffer-Spike bzw. an der Stelle, an der `ki_zug_us` gemessen wird; sie steht nicht in `production/estimates/pruefpunkt-a-messliste.md`.
 
-Der Messbau (nicht der Spielerbetrieb) erfasst je Ereignisart Anzahl, Summe und Maximum der Kosten in µs mit der vom Host injizierten Uhr; Werte unter dem Zehnfachen der Timer-Auflösung von Safari (1 000 µs) gelten als „nicht gemessen“ (Spike 2) und werden über viele Scheiben aggregiert. Ein Ereignis mit Maximum über `c_max_us` fällt im Messbau durch.
+Der Messbau (nicht der Spielerbetrieb) erfasst, geschaltet über `KernEinstellungen.messbau` und nicht über `testbau` (2026-12-11, I1; ADR-0008 §6 und §7), je Ereignisart Anzahl, Summe und Maximum der Kosten in µs mit der vom Host injizierten Uhr; Werte unter dem Zehnfachen der Timer-Auflösung von Safari (1 000 µs) gelten als „nicht gemessen“ (Spike 2) und werden über viele Scheiben aggregiert. Ein Ereignis mit Maximum über `c_max_us` fällt im Messbau durch.
 
 ### 12. Ereignisbudget je System: offene Messung
 
@@ -310,7 +314,7 @@ Begründung: Beides zu prüfen ändert keinen Approved-GDD-Text und keine Prüfs
 ### Architecture Diagram
 
 ```
-                       Host (injiziert Uhr, Scheibenbudget, Speicher, KernEinstellungen.testbau)
+                       Host (injiziert Uhr, Scheibenbudget, Speicher, KernEinstellungen.testbau/.messbau)
                                           |
                        +------------------v-------------------+
    KommandoPort  ----> |            Simulationskern            | <---- EreignisstromPort
@@ -380,8 +384,18 @@ func fehlerzaehler() -> int:
 ## Unveränderliche Sicht auf einen Snapshot; enthält nur Werte oder duplicate()-Kopien.
 class_name Lesesicht extends RefCounted
 
-var snapshot_id: int
+var snapshot_id: int          # −1, wenn aus einem LesesichtRegister gelesen (Abschnitt 3)
 var gueltig_ab_s: int
+
+## src/kern/modul/lesesicht_register.gd (2026-12-11, I3)
+## Lesesichten aller Fachsysteme EINES Verlaufs (Hauptverlauf oder KernFork), gelesen aus dessen
+## aktuellem Stand; kein Snapshot, kein Zwischenspeicher, Rückgaben nur für den laufenden Aufruf.
+class_name LesesichtRegister extends RefCounted
+## Lesesicht des Fachsystems mit diesem Zustandsschlüssel, zum Beispiel &"wirtschaft";
+## der Aufrufer kennt nur den Lesesicht-Typ des Systems, nie dessen konkrete Klasse.
+func sicht(schluessel: StringName) -> Lesesicht
+## Laufzeit des Verlaufs in Spielsekunden.
+func laufzeit_s() -> int
 ```
 
 ### Implementation Guidelines
@@ -397,7 +411,7 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 - Lesesichten **müssen** Werte oder `duplicate()`-Kopien liefern; ein Schreibversuch in eine Rückgabe **darf nicht** die Prüfsumme ändern.
 - Zwischen Fachsystemen **darf nur** synchron und nur in den Richtungen der Matrix (Abschnitt 8) aufgerufen werden; Godot-Signale, `call_deferred`, Autoloads und Ereignisbusse **dürfen nicht** verwendet werden.
 - Kein Fachsystem **darf** eine konkrete Klasse eines anderen Fachsystems nennen; nur `*Api` und `Lesesicht`.
-- Kein Fachsystem **darf** `OS`, `Time`, `Engine` oder ein `Node` verwenden; Testbau-Schalter kommen per `KernEinstellungen` vom Host.
+- Kein Fachsystem **darf** `OS`, `Time`, `Engine` oder ein `Node` verwenden; Testbau- und Messbau-Schalter (`testbau`, `messbau`) kommen per `KernEinstellungen` vom Host oder vom Testgerüst.
 - Kein Fachsystem **darf** Tags tragen, kopieren oder zurückgeben.
 - Ein Ereignis, das `c_max_us` überschreiten kann, **muss** vom besitzenden System geteilt werden.
 - Ereignisart-IDs und Phasen **dürfen nicht** im Code stehen; nur Namen.

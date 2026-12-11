@@ -116,6 +116,8 @@ Alle Blocker sind klein und mit je einem Absatz in der betroffenen ADR zu schlie
 
 ### I1 — Messbau und Testbau sind vermischt (Widerspruch ADR-0003 gegen ADR-0005 und ADR-0008)
 
+> **Erledigt (2026-12-11):** eigener Schalter `messbau` (`KernEinstellungen.messbau`, `KarteSeams.messbau`), `testbau` im Messbau aus; nachgezogen in ADR-0003 §1, ADR-0005 Abschnitte 9 und 11, ADR-0007 §5, ADR-0008 §6 und §7. Status der ADRs unverändert Proposed.
+
 - **Stand:** ADR-0003 §1 (Z.88) legt ein Messbau-Preset mit dem Feature-Tag `messbau` fest. Der Host liest `OS.has_feature("messbau")` und übergibt daraus den Schalter `testbau` an den Kern (`KernEinstellungen.testbau`) und an die Karte. ADR-0007 §5 (Z.162) übernimmt das für `KarteSeams.zeichnen_erzwingen`.
 - **Was `testbau` sonst bewirkt:** In Testbauten läuft die Invariantenprüfung über Systemgrenzen nach jedem Ereignis und nach jedem Kommando (ADR-0005 Z.282; „verlangsamt Tests“, Z.455; ADR-0008 Z.325). Der Testbau prüft außerdem die Prüfsumme samt Zähler vor und nach jedem `kommando_pruefen` (ADR-0005 Z.156). Alle Seams sind wirksam (ADR-0008 Z.152, Z.243), darunter „Invariante gezielt verletzen“ und das Zufallsprotokoll.
 - **Folge:** Der Messbau dient genau den Messungen an Prüfpunkt A und am Gerät: Ereigniskosten je Art (ADR-0008 §7), `ki_zug_us` (ADR-0005 Z.296), Schiffe AC-62 mit voller Prognose-Last (ADR-0007 §5) und die Dauerlast. Mit `testbau` misst er ein Spiel mit Testlast. Die Zahlen wären systematisch zu hoch, und ein Budget würde zu Unrecht verworfen oder Platzhalter zu klein gesetzt.
@@ -124,12 +126,16 @@ Alle Blocker sind klein und mit je einem Absatz in der betroffenen ADR zu schlie
 
 ### I2 — Haken `fensterende_erreicht` ohne Gegenstück (ADR-0001, ADR-0005, ADR-0006)
 
+> **Erledigt (2026-12-11):** Port `FensterGrenzePort` (`naechste_grenze_s() -> int`, `fensterende_erreicht(t_ende, sichten: LesesichtRegister)`), vom Nachweis implementiert, vom Host vor dem Laden mit `Kern.fenster_grenze_anmelden` angemeldet, auch für Form (b); ADR-0001 Entscheidung 3, ADR-0003 §2, ADR-0005 Abschnitt 7, ADR-0006 §3, `architecture.md`.
+
 - **Stand:** ADR-0001 Entscheidung 3 (Z.189) und ADR-0006 §3 (Z.140) lassen die Ereignisschleife des Hauptverlaufs `fensterende_erreicht(t_ende)` „des Nachweises“ rufen, bevor sie ein Ereignis nach `t_ende` ausführt oder die Laufzeit über `t_ende` vorrückt. ADR-0005 §7 (Z.220) nennt den Aufruf in der Zeile Nachweis.
 - **Lücke 1, Aufrufweg:** Die Schleife gehört dem Kern (Foundation). Der Nachweis ist ein Feature-Fachsystem (`architecture.md` Z.81). Der Modulvertrag kennt nur die Hooks `ereignis_behandeln`, `startzustand_anlegen`, `nach_laden_ableiten`, `nach_fork_ableiten` und `abschluss_nach_aufruf` (ADR-0005 Key Interfaces). Ein Hook oder Port für `fensterende_erreicht` fehlt. Ohne ihn müsste der Kern die konkrete Klasse des Nachweises kennen; das verbietet ADR-0005 §8 für Fachsysteme und widerspricht der Schichtung.
 - **Lücke 2, Grenze:** Die Schleife muss vor jedem Ereignis wissen, ob ein offenes Fenster eine Grenze `t_ende` hat und welche die nächste ist. `t_ende` liegt in den Fensterdaten des Nachweises (`verwaltung`) und folgt aus `zuletzt_aktiv`/`zielzeit` oder `fenster_max_s` (ADR-0006 Z.143). Keine ADR nennt eine Abfrage, mit der der Kern diese Grenze liest, und keine sagt, wie oft sie gelesen wird (je Ereignis ist teuer).
 - **Vorschlag:** Ein schmaler Port im Kern, etwa `FensterGrenzePort` mit `naechste_grenze_s() -> int` (−1 ohne offene Grenze) und `fensterende_erreicht(t_ende: int) -> void`, vom Nachweis implementiert und bei `modul_registrieren` angemeldet. Der Kern vergleicht nur eine gespeicherte Zahl je Ereignis und fragt neu, wenn der Nachweis eine Änderung meldet (neuer Eingriff, Öffnen, Grenze gesichert). Alternative: ein optionaler Hook mit leerem Standardrumpf in `Fachsystem`; dann braucht auch ADR-0005 eine Ergänzung. Form b (vor einem neuen Eingriff) sollte denselben Aufruf ausdrücklich nennen; heute steht dort nur „sichert der Kern vor dessen Wirkung“ (ADR-0006 Z.142).
 
 ### I3 — Parametertyp von `messwerte_lesen` (ADR-0006, ADR-0001, ADR-0005, ADR-0007)
+
+> **Erledigt (2026-12-11):** `messwerte_lesen(sichten: LesesichtRegister, t_s: int)`; `LesesichtRegister` in ADR-0005 Abschnitt 3 und Key Interfaces festgelegt, je Verlauf eines (ADR-0001 Entscheidung 4); überholter Kommentar in ADR-0006 gestrichen.
 
 - **Stand:** ADR-0006 Key Interfaces (Z.219): `messwerte_lesen(sichten: Snapshot, t_s: int) -> Messwerte`. ADR-0001 (Z.204, Z.296) übernimmt: Der Fork liefert über `lesesichten.snapshot()` den Typ `Snapshot`.
 - **Widersprüche:**
@@ -140,11 +146,15 @@ Alle Blocker sind klein und mit je einem Absatz in der betroffenen ADR zu schlie
 
 ### I4 — `EigenabschnittQuelle` und die neue Welt (ADR-0002 §15, §16)
 
+> **Erledigt (2026-12-11):** ADR-0002 §15 und §16 Schritt 4: Nach `&"ok"` und `&"nicht_verfuegbar"` ruft der Spielstand `laden(wert)` jeder Quelle mit dem Wert aus `neue_welt_wert()`, unmittelbar vor dem Signal `welt_angelegt`; `neue_welt_wert()` ändert keinen Zustand. E7 und E8 nicht bearbeitet.
+
 - **Stand:** Beim ersten Platz der neuen Welt zieht der Spielstand die Werte über `neue_welt_wert()` (Z.223). Jeder weitere Platz zieht `wert_lesen()` (Z.220). `laden(wert)` ruft der Spielstand nur nach gelungenem Laden (Z.221, Z.335). Dass `migrieren` und `leer` keinen Zustand der Quelle ändern, steht ausdrücklich da; für `neue_welt_wert` steht nichts.
 - **Folge:** Nach der Gründung behält die Quelle ihren alten Speicher. Zeitraffer liefert im zweiten Platz die alten `logbuch`-Zeilen zurück (gegen Zeitraffer Regel 18, „bei einer neuen Welt beginnt `logbuch` leer“), und die Anzeige zeigt sie bis dahin. Die Test-Messung verliert den Weltwechsel im zweiten Platz und hängt den Besuchssatz der neuen Welt an den Stand ohne Weltwechsel (gegen Test-Messung Edge Case Z.206 und AC-18). Bei `&"nicht_verfuegbar"` (L10) wird kein Platz geschrieben, die Anzeige bleibt aber ebenso auf dem alten Stand.
 - **Vorschlag:** Ein Satz in §15 und §16: Nach `welt_angelegt(&"ok")` und nach `&"nicht_verfuegbar"` ruft der Spielstand `laden(wert)` jeder Quelle mit genau dem Wert, den er für den ersten Platz über `neue_welt_wert()` gezogen hat (bei `nicht_verfuegbar` ohne Platz). Bei `&"gescheitert"` und `&"woanders_geoeffnet"` erhält keine Quelle einen Wert. `neue_welt_wert()` ändert wie `migrieren` und `leer` keinen Zustand der Quelle. Matrix: TR-zeitraffer-007 und TR-messung-004 stehen bis dahin auf ⚠️.
 
 ### I5 — Anforderungsnummer des Laufs nach dem Bestätigen (ADR-0006 §2, ADR-0005 §7)
+
+> **Erledigt (2026-12-11):** ADR-0006 §2 „Anforderungsnummer“: ein Zähler; der selbst gestartete Lauf erhält eine eigene Nummer, eine unterdrückte Anforderung gibt die Nummer dieses Laufs zurück; die Oberfläche wertet eine Nummer ≥ ihrer letzten als aktuell; ADR-0005 Abschnitt 7 angeglichen.
 
 - **Stand:** `lauf_anfordern` liefert eine streng steigende Anforderungsnummer (Z.108, Z.184). Die Lesesicht der Prognose meldet „die Anforderungsnummer, zu der der Lauf gehört“ (Z.114); ADR-0005 Z.219 präzisiert „die `PrognosePort.lauf_anfordern` zurückgegeben hat“.
 - **Lücke:** Den Lauf nach dem Bestätigen startet die Prognose selbst (Z.112); er hat keine Nummer aus dem Port. Der Sonderfall aus EO Regel 15 (Z.113) unterdrückt ein „Katalog neu lesen“ mit gleicher Liste; der Port hat dafür aber schon eine Nummer zurückgegeben, zu der nie ein Lauf gehört. Vergleicht die Oberfläche die Nummer der Lesesicht mit ihrer letzten Anforderung, zeigt sie dauerhaft „wird gerechnet“ oder verwirft gültige Ergebnisse.
