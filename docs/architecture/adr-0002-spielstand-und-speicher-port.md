@@ -504,7 +504,7 @@ Es gibt keinen bestehenden Code. Bauabfolge: Wertbaum-Kodierer mit Tests; `FakeA
 
 ## GDD-Folge-Änderungen
 
-Diese ADR ändert keine GDD. Jede Änderung braucht die Freigabe des Nutzers.
+Diese ADR ändert keine GDD. Jede Änderung braucht die Freigabe des Nutzers. Am 2026-12-11 hat der Nutzer die Nachzüge zu §15 (`logbuch` leer bei neuer Welt), §17 (Auslöser von L10) und §18 (Meldungszeile „Einträge fehlen“) freigegeben; sie stehen in Einstieg, Spielstand und Zeitraffer. Die übrigen Zeilen bleiben offen.
 
 | GDD | Stelle | Änderung |
 |---|---|---|
