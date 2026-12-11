@@ -14,6 +14,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11, zweiter Nachtrag — Befunde R1, R2 und R7 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): Der Port `FensterGrenzePort` ist durch `NachweisPort` ersetzt, den einzigen Weg des Kerns zum Nachweis, mit Grenze, Sichern, bestätigter Zielzeit, Zwischenstand, Annahme, Halt des Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 1 Port-Tabelle, Entscheidung 2 Zeile Nachweis, Entscheidung 3 mit fester Aufrufreihenfolge beim ersten Eingriff, Entscheidung 7, Key Interfaces mit Port-Klasse und `KontrollAuftrag`); `Kern.fenster_grenze_anmelden` heißt jetzt `nachweis_anmelden`. `KernEinstellungen` ist als Klasse festgelegt und Parameter von `Kern._init` (Entscheidung 1, Key Interfaces). Wortlaut: Satz zum Register in Entscheidung 4, Typ `Snapshot` mit Verweis auf ADR-0007. Status bleibt Proposed.
+
 2026-12-11, Nachtrag — Blockierende Befunde I2 und I3 aus `docs/architecture/architecture-review-2026-12-11.md`: Aufrufweg des Hakens `fensterende_erreicht` über den neuen Port `FensterGrenzePort` mit gespeicherter Grenze und festen Abfragestellen (Entscheidung 3, Port-Tabelle, Key Interfaces `fenster_grenze_anmelden`); Kern und `KernFork` lesen mitten in der Rechnung über je ein eigenes `LesesichtRegister` statt über einen Snapshot (Entscheidung 4, Key Interfaces). Status bleibt Proposed.
 
 2026-12-11 — Folgeänderungen aus ADR-0002 §15/§16, ADR-0004 §4, ADR-0006 §2/§3 und ADR-0007 §3: Port `PrognosePort` (Entscheidung 1, Key Interfaces); `KommandoPort` als einziger Weg, der den Simulationszustand ändert; Haken `fensterende_erreicht` in der Ereignisschleife des Hauptverlaufs (Entscheidung 3); `KernFork` mit `halt_setzen`, `am_halt` und denselben Lesesichten, `HausfarbenLeser` als geteilte Referenz (Entscheidung 4); neue Entscheidung 7 „Gründung einer neuen Welt“ mit Ausnahme für den Startzustand in Entscheidung 2 und den Guidelines. Status bleibt Proposed. Davor 2026-12-10 — Uhrweg I1 aus dem Architektur-Review 2026-12-10 (Weg a): `UhrPort` hat auch den Spielstand als Abnehmer; Befund E1 berichtigt (Packed-Array-Setter 4.7 statt 4.5+). Davor 2026-12-06 — Ergänzungen aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-06.md`): Überlauf je Sekunde nach t + 1 (Entscheidung 1), `zeitraffer_us` beim Abonnieren (W-E), Zeile S2-b an Entscheidung 3 angeglichen (K2), Wortlaut zum entschiedenen Hinweis vor dem Bestätigen (Entscheidung 3, Zwischenstände). Status bleibt Proposed.
@@ -110,12 +112,14 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 | `PrognosePort` | hinein, Steuerung ohne Zustandsänderung; Anforderungen wirken zu Beginn des nächsten `bild()` | Kern selbst; nur von der Entscheidungs-Oberfläche genutzt (ADR-0006 §2) |
 | `LesesichtPort` | hinaus, unveränderliche Snapshots, Kern-Status, Log-Lesesicht | Kern selbst |
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
-| `FensterGrenzePort` | hinaus (Kern ruft, nur im Hauptverlauf): nächste Fenstergrenze, Sichern des Hauptwerts (Entscheidung 3; 2026-12-11, I2) | Nachweis (ADR-0006 §3); vom Host bzw. Testgerüst vor dem Laden mit `fenster_grenze_anmelden` angemeldet; ohne Anmeldung keine Grenze |
+| `NachweisPort` | hinaus (Kern ruft, nur der Hauptverlauf und der Planer, nie ein Fork): einziger Weg des Kerns zum Nachweis, mit nächster Fenstergrenze, Sichern des Hauptwerts, bestätigter Zielzeit, Zwischenstand, Annahme eines Spielerkommandos, Halt eines Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 3; 2026-12-11, Re-Review R1, ersetzt `FensterGrenzePort` aus I2) | Nachweis (ADR-0006 §3); vom Host bzw. Testgerüst vor dem Laden mit `nachweis_anmelden` angemeldet; ohne Anmeldung keine Grenze und keine Kontrollaufträge |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
 | `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
 
 **A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.
+
+**Bauschalter `KernEinstellungen` (2026-12-11, Re-Review R2).** Der Kern erfährt nur über ein Objekt `KernEinstellungen` (Key Interfaces), ob ein Testbau oder ein Messbau läuft; `OS.has_feature` ist im Kern verboten (Kern AC-02). Der Host bzw. das Testgerüst erzeugt es und übergibt es in `Kern._init`. `testbau` setzt nur das Testgerüst (ADR-0008 §6), `messbau` der Host aus dem Feature-Tag `messbau` (ADR-0003 §1). Sind `testbau` und `messbau` zugleich gesetzt, ist das ein Programmfehler, und der Start scheitert. Fachsysteme erhalten dieselbe Instanz im Konstruktor vom Host bzw. Testgerüst und lesen sie nur (ADR-0005 Implementation Guidelines). Kein Code ändert die Werte nach dem Start.
 
 Der Zustand besteht aus Abschnitten je System mit Schlüssel und Version (Kern Regel 26). Die Ereigniswarteschlange ordnet nach (Zeit, Phase, Quelle, Nummer). Kommandos haben Phase 255 und Quelle 0. Die Liste der Ereignisarten und Phasen legt ADR-0005 fest.
 
@@ -130,7 +134,7 @@ Alle Zustandsänderungen von außen laufen über `KommandoPort.kommando_pruefen`
 | Entscheidungs-Oberfläche | alle Spielerkommandos; `kommando_pruefen` beim Öffnen und bei jedem neuen Snapshot; Steuerung der Prognose über `PrognosePort` (kein Kommando, ADR-0006 §2) | Lesesichten, Kern-Status (Live, Pausiert, „Sichern hängt“, „woanders geöffnet“) | einzige Spieler-Front; liest keinen Kernzustand direkt |
 | KI-Reederei | KI-Kommandos über dieselbe API im Kern, Eingriffs-ID 0 | Lesesichten im Kern | Konzept-Bedingung 4 |
 | Prognose | Kommandos nur in den eigenen Fork | Fork-Ergebnis | nie in Live |
-| Nachweis | sendet nicht; legt Kontrollaufträge an. Der Kern spielt im Kontrollverlauf die geloggten Spielerkommandos ohne den gemessenen Eingriff selbst ab (Kern Regel 17, ADR-0005) | Kontrollverlauf-Ergebnis, Log | nie in Live |
+| Nachweis | sendet nicht; legt Kontrollaufträge an und liefert sie dem Kern als Rückgabe von `NachweisPort.kommando_angenommen` (Entscheidung 3; 2026-12-11, Re-Review R1). Der Kern legt sie in `verwaltung` ab, führt Versuche und Status und baut daraus die Kontrollrechner. Der Kern spielt im Kontrollverlauf die geloggten Spielerkommandos ohne den gemessenen Eingriff selbst ab (Kern Regel 17, ADR-0005) | Kontrollverlauf-Ergebnis über `kontrolle_am_halt`, Log | nie in Live |
 | Brennpunkte | sendet nicht | Meldung über angenommene Kommandos (Kern Z.106) | zählt Maßnahmen |
 | Karte, Identität (Anzeige), Einstieg | senden nicht | Lesesichten | — |
 | Zeitraffer | sendet nicht | `EreignisstromPort`, meldet `t_lauf` zurück | — |
@@ -149,7 +153,7 @@ Liniennetz, Schiffe, Engpass, Wirtschaft und Investitionen **besitzen** ihre Kom
 
 **Nachweis-Vorlauf (S1-c, Entscheidung des Nutzers vom 2026-11-23).** Ein Kontrollverlauf braucht nur den Zwischenstand, die geloggten Spielerkommandos bis zur Zielzeit und den Welt-Seed. Er hängt nicht vom Fortschritt des Hauptverlaufs ab. Deshalb gilt:
 
-- Ein Kontrollauftrag ist **fällig**, sobald die Zielzeit seines Fensters feststeht. Das ist beim Öffnen der Fall (die Zielzeit steht bestätigt in `zuletzt_aktiv`, Regel 17) oder wenn die Grenze aus `fenster_max_s` in der Abwesenheit liegt.
+- Ein Kontrollauftrag ist **fällig**, sobald die Zielzeit seines Fensters feststeht. Das ist beim Öffnen der Fall (die Zielzeit steht bestätigt in `zuletzt_aktiv` und `zielzeit`, Regel 17; der Nachweis erfährt sie über `NachweisPort.zielzeit_bestaetigt`, 2026-12-11, Re-Review R1) oder wenn die Grenze aus `fenster_max_s` in der Abwesenheit liegt.
 - Im Zustand Nachholen bekommt der Nachweis-Vorlauf je Bild den Anteil `vorlauf_anteil` des Budgets (vorläufig 50 %). Insgesamt bekommt er höchstens `nachweis_vorlauf_us` Wanduhr je Öffnen (vorläufig 2 000 000 µs, Klasse B).
 - Ist das Vorlauf-Budget verbraucht oder sind alle fälligen Aufträge fertig, bekommt der Hauptverlauf wieder das ganze Budget. Was übrig ist, rechnet neben Live weiter.
 - Die Ladeanzeige läuft bis Live weiter. Live kommt also um höchstens `nachweis_vorlauf_us` später. Dafür steht das Ergebnis beim Übergang nach Live meist schon fest.
@@ -189,10 +193,21 @@ So bleibt der Nachweis nicht während des ganzen Planens auf „wird gerechnet�
 - Kein Ereignis darf `c_max_us` überschreiten. Das besitzende System teilt große Arbeit.
 - Für die KI gilt die Entscheidung des Nutzers vom 2026-11-23: Die Befund-Schwelle von `ki_zug_us` wird an `c_max_us` gekoppelt statt an 3800 µs. Das ist eine Folge-Änderung in KI-Reederei Z.284, AC-45 und Z.560; Details in ADR-0005.
 
-**Sichern des Hauptwerts am Fensterende (ADR-0006 §3, 2026-12-11).** Die Ereignisschleife des Hauptverlaufs ruft `fensterende_erreicht(t_ende, sichten)` über den `FensterGrenzePort` (2026-12-11, Architektur-Review 2026-12-11, I2; Signatur in ADR-0006 Key Interfaces), bevor sie ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt oder ihre Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt. Das gilt im Nachholen wie in Live und innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und diesem Aufruf. Forks rufen den Haken nie; sie halten an ihrer `HaltMarke` (Entscheidung 4).
-- **Aufrufweg (I2).** Der Kern kennt nur den Port, nie die Klasse des Nachweises. Der Nachweis implementiert ihn; der Host bzw. das Testgerüst meldet ihn vor dem Start des Ladens mit `Kern.fenster_grenze_anmelden(port)` an (ADR-0003 §2). Höchstens einer ist angemeldet; ohne Anmeldung gibt es keine Grenze. `sichten` ist das `LesesichtRegister` des Hauptverlaufs (ADR-0005 Abschnitt 3).
-- **Grenze ohne Abfrage je Ereignis.** Der Kern speichert den Wert von `naechste_grenze_s()` (−1: keine Grenze) und vergleicht je Ereignis und je Vorrücken der Laufzeit nur mit dieser Zahl. Neu fragt er nach dem Laden und nach der Gründung, nach jeder Meldung `kommando_angenommen` an den Nachweis, nach dem bestätigten Schreiben von `zuletzt_aktiv` und `zielzeit` beim Öffnen und nach jedem Aufruf von `fensterende_erreicht`.
-- **Form (b).** Vor der Wirkung des Eingriffs, vor dem der Kern einen neuen Zwischenstand anlegt (erster Eingriff eines Besuchs), ruft der Kern im Hauptverlauf denselben Aufruf mit der Sekunde des Eingriffs, aus dem Stand, aus dem der neue Zwischenstand entsteht; das gilt auch bei der Wiedergabe im Nachholen. Weitere Eingriffe desselben Besuchs lösen den Aufruf nicht aus (ADR-0006 §3).
+**Sichern des Hauptwerts am Fensterende (ADR-0006 §3, 2026-12-11).** Die Ereignisschleife des Hauptverlaufs ruft `fensterende_erreicht(t_ende, -1, sichten)` über den `NachweisPort` (Form (a); 2026-12-11, Re-Review R1; Signaturen unter Key Interfaces), bevor sie ein Ereignis mit Zeit > `t_ende` eines offenen Fensters ausführt oder ihre Laufzeit ohne Ereignis über `t_ende` hinaus vorrückt. Das gilt im Nachholen wie in Live und innerhalb der laufenden Scheibe: Eine Scheibe endet nie zwischen dem letzten Ereignis von `t_ende` und diesem Aufruf. Forks rufen den Port nie; sie halten an ihrer `HaltMarke` (Entscheidung 4).
+- **Aufrufweg (2026-12-11, I2; Port seit dem Re-Review R1).** Der Kern kennt nur den Port `NachweisPort`, nie die Klasse des Nachweises. Der Nachweis implementiert ihn; der Host bzw. das Testgerüst meldet ihn vor dem Start des Ladens mit `Kern.nachweis_anmelden(port)` an (ADR-0003 §2). Höchstens einer ist angemeldet; ein zweiter ist ein Programmfehler und lässt den Start scheitern. Ohne Anmeldung (Tests ohne Nachweis) gibt es keine Grenze und keine Kontrollaufträge. Nur der Hauptverlauf und der Planer des Kerns rufen den Port, nie ein Fork. Kein Aufruf ändert Simulationszustand, Prüfsumme oder einen Zähler unter der Prüfsumme; der Nachweis schreibt nur seine Fensterdaten. `sichten` ist bei allen Aufrufen außer `kontrolle_am_halt` das `LesesichtRegister` des Hauptverlaufs (ADR-0005 Abschnitt 3).
+- **Grenze ohne Abfrage je Ereignis.** Der Kern speichert den Wert von `naechste_grenze_s()` (−1: keine Grenze) und vergleicht je Ereignis und je Vorrücken der Laufzeit nur mit dieser Zahl. Neu fragt er nach `zuruecksetzen` (nach dem Laden und nach der Gründung), nach `zielzeit_bestaetigt`, nach jedem `kommando_angenommen` und nach jedem Aufruf von `fensterende_erreicht`. Andere Stellen, an denen sich die Grenze ändert, gibt es nicht.
+- **Erster Eingriff eines Besuchs (Form (b); 2026-12-11, Re-Review R1).** Vor dem ersten Eingriff eines Besuchs legt der Kern einen Zwischenstand an (Kern Regel 17, ADR-0006 §3). Im Hauptverlauf gilt dafür diese Reihenfolge, in Live wie bei der Wiedergabe geloggter Eingriffe im Nachholen; `log_index` ist der Log-Index dieses Eingriffs:
+  1. Alle Ereignisse der Sekunde t, deren KI-Kommandos und die Spielerkommandos mit kleinerem Log-Index laufen.
+  2. `fensterende_erreicht(t, log_index, sichten)` sichert ein offenes altes Fenster (Form (b)); ist keines offen oder sein Hauptwert schon gesichert, bleibt der Aufruf ohne Wirkung.
+  3. `zwischenstand_angelegt(t, log_index, sichten)`, und der Kern serialisiert den Zwischenstand. Beide lesen nur denselben Stand; ihre Reihenfolge untereinander ist frei. Entfällt die Neuanlage bei der Wiedergabe wegen geänderter Regeldaten (Kern Regel 17, Edge Cases), entfällt auch dieser Aufruf.
+  4. Die Wirkung des Eingriffs (`kommando_anwenden`, ADR-0005).
+  5. `kommando_angenommen(kommando, log_index, t, wirkung)`; der Kern legt die zurückgegebenen Kontrollaufträge in `verwaltung` ab.
+  6. Der Kern fragt `naechste_grenze_s()` neu.
+
+  Für weitere Eingriffe desselben Besuchs entfallen die Schritte 2 und 3; für jedes andere angenommene Spielerkommando, auch ohne Eingriffs-ID, gelten nur die Schritte 4 bis 6. Den Aufruf in Schritt 5 erhält der Nachweis nur über den Port; er ist kein Hook des `Fachsystem`-Vertrags (ADR-0005 Abschnitt 7).
+- **Bestätigte Zielzeit (2026-12-11, Re-Review R1).** Stellt der Kern ein Öffnen fest, das ein Fenster beendet (Kern Regel 17), werden `zuletzt_aktiv` und `zielzeit` über `SpeicherPort.klein_schreiben` geschrieben, und der Kern rechnet erst nach der Bestätigung. Unmittelbar nach der Bestätigung ruft er `zielzeit_bestaetigt(t_ziel)` und fragt dann `naechste_grenze_s()` neu. Nach dem Laden ruft er `zielzeit_bestaetigt` mit dem Wert aus `LadeErgebnis.zielzeit` (ADR-0002 Key Interfaces), wenn er ≥ 0 ist, und zwar nach `zuruecksetzen` und vor der ersten Abfrage der Grenze. `zielzeit_bestaetigt` wirkt nur auf ein offenes Fenster mit `t_z` < `t_ziel` und noch ohne festes `t_ende`; ein Fenster mit festem `t_ende` behält es (Nachweis AC-55). Ein alter Wert in `klein` aus einem früheren Öffnen trifft deshalb kein später geöffnetes Fenster.
+- **Fensterdaten und Neuladen (2026-12-11, Re-Review R1).** Der Nachweis hält seine Fensterdaten selbst (Werte an `t_z`, `t_ende`, Hauptwert, Ergebnisse). Beim Bauen eines Platzes am Ereignisrand holt der Kern sie mit `fensterdaten_lesen()` und legt sie mit den Zwischenständen und Kontrollaufträgen in `verwaltung` ab (Kern Regel 26). Nach dem Laden übergibt er sie mit `zuruecksetzen(fensterdaten)`, nach `welt_gruenden` mit `zuruecksetzen(null)` (Entscheidung 7), jeweils bevor er `naechste_grenze_s()` zum ersten Mal fragt. Der Nachweis ist kein `Fachsystem` und hat keinen Zustandsabschnitt (ADR-0005 Abschnitt 7); dieser Weg ersetzt für ihn `abschnitt_schreiben` und `abschnitt_lesen`.
+- **Kontrollverläufe (2026-12-11, Re-Review R1).** Der Planer baut die Kontrollrechner aus den `KontrollAuftrag`-Einträgen in `verwaltung` und spielt die Verläufe selbst ab. Die `HaltMarke` eines Auftrags setzt der Kern, sobald `t_ende` seines Fensters feststeht, aus denselben Werten, die er an `zielzeit_bestaetigt` bzw. `fensterende_erreicht` übergibt; alle drei Quellen von `t_ende` (Zielzeit, Grenze `fenster_max_s` aus der Marke des Zwischenstands, neuer Eingriff) kennt er selbst. Am Halt eines Kontrollverlaufs ruft er `kontrolle_am_halt(t_z, ohne_eingriff, t_ende, fork.register)` mit dem Register des `KernFork`; der Nachweis liest dort `messwerte_lesen` und legt den Wert im Fenster ab. Danach setzt der Kern den Status des Auftrags auf fertig und verwirft die Arbeitskopie (ADR-0006 §3). Endet ein Auftrag auf Kernseite endgültig ohne Wert, ruft der Kern `kontrolle_nicht_ermittelt(t_z, ohne_eingriff, grund)`: bei der Verdrängung durch einen dritten Zwischenstand (`&"zwischenstand_fehlt"`), nach `kontroll_versuche_max` Versuchen (`&"versuche_erschoepft"`) und nach dem Laden mit anderer Regeldaten-Version für jeden verworfenen Auftrag (`&"regeldaten_geaendert"`, nach `zuruecksetzen`; ADR-0002 §9 Schritt 7). Die Gründe „Grenze erreicht“ und „Wert ungültig“ erkennt der Nachweis selbst (Nachweis Regel 12). So kann der Nachweis jedes Fenster nach Nachweis Regel 7 freigeben. **Zusammenführen:** Der Schlüssel eines Auftrags ist (`t_z`, `eingriff_id`). Liefert `kommando_angenommen` einen Auftrag mit schon bekanntem Schlüssel, übernimmt der Kern nur die fachlichen Felder (Kommando-Art, Ziel, alter und neuer Wert, Betrag); `versuche`, `status` und `halt` behält er.
 
 **Einheit aller Budgets (W3).** Alle `*_us`-Budgets sind Wanduhr-Mikrosekunden des Hauptthreads, gemessen über `ScheibenPort.messen_us()`. Im Web gibt es keine getrennte CPU-Zeit.
 
@@ -207,7 +222,7 @@ Die gültige Zahl liefert Prüfpunkt A (Messliste).
 
 - `Kern.fork(art, seed_ersatz)` erzeugt eine tiefe Kopie aller Zustandsabschnitte, über die Serialisierungsfunktion jedes Moduls oder eine typisierte Kopierfunktion. Der Modulvertrag regelt das in ADR-0005.
 - Der Fork hat eine eigene Ereigniswarteschlange, ein eigenes Kommando-Log und eine eigene `KommandoPort`-Instanz. Er schreibt nie in Journal, Speicher oder Ereignisstrom.
-- **Halt und Lesesichten (ADR-0006 §3, 2026-12-11).** `KernFork` hat `halt_setzen(marke: HaltMarke)` und `am_halt() -> bool`; der Typ `HaltMarke` ist der aus ADR-0006 Key Interfaces. Ein Fork mit Marke rechnet nie über sie hinaus, auch mit Restbudget. Den Haken `fensterende_erreicht` ruft nur der Hauptverlauf (Entscheidung 3). Der Fork stellt dieselben Lesesichten bereit wie der Kern: eine eigene `LesesichtPort`-Instanz und, für das Lesen mitten in der Rechnung, ein eigenes `LesesichtRegister` (ADR-0005 Abschnitt 3 und Key Interfaces), das den aktuellen Stand des Forks ohne Snapshot liest. Dieses Register erwartet `messwerte_lesen(sichten: LesesichtRegister, t_s)` am Halt (2026-12-11, Architektur-Review 2026-12-11, I3; ADR-0006 §3). Der Hauptverlauf hat ebenso ein eigenes Register, das der Kern an `fensterende_erreicht` übergibt.
+- **Halt und Lesesichten (ADR-0006 §3, 2026-12-11).** `KernFork` hat `halt_setzen(marke: HaltMarke)` und `am_halt() -> bool`; der Typ `HaltMarke` ist der aus ADR-0006 Key Interfaces. Ein Fork mit Marke rechnet nie über sie hinaus, auch mit Restbudget. Den `NachweisPort` ruft nie ein Fork, nur der Hauptverlauf und der Planer (Entscheidung 3). Der Fork stellt dieselben Lesesichten bereit wie der Kern: eine eigene `LesesichtPort`-Instanz und, für das Lesen mitten in der Rechnung, ein eigenes `LesesichtRegister` (ADR-0005 Abschnitt 3 und Key Interfaces), das den aktuellen Stand des Forks ohne Snapshot liest. `messwerte_lesen(sichten: LesesichtRegister, t_s)` erwartet dieses Register; am Halt eines Kontrollverlaufs übergibt der Planer es mit `kontrolle_am_halt` an den Nachweis (2026-12-11, Architektur-Review 2026-12-11, I3; Wortlaut nach Re-Review R7; ADR-0006 §3). Der Hauptverlauf hat ebenso ein eigenes Register, das der Kern an `fensterende_erreicht` und `zwischenstand_angelegt` übergibt.
 - **Abgeleitete, unveränderliche Objekte** wie der Fracht-Wegplan (Fracht Z.41/241) werden nicht kopiert, sondern als Referenz geteilt. Ändert ein Kommando im Fork das Netz, baut der Fork einen neuen Wegplan für sich. Das Original bleibt unberührt.
   - Weil der Wegplan eine reine Funktion aus Weltdaten und Liniennetz ist, bleibt das deterministisch.
   - Die Kopierkosten bleiben bei der Spike-Größe (442 KB, 0,56 ms).
@@ -246,7 +261,7 @@ Entscheidung des Nutzers vom 2026-11-23. Begründung: Kein MVP-System liest die 
 Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielstand schreibt ihn.
 
 1. **Auslöser.** Die Bestätigung im Gründungsblatt oder im Bestätigungsstreifen „Neue Welt“ ruft den Host-Dienst `gruendung_bestaetigen(name, hausfarbe, heimathafen)` (ADR-0003 §2, ADR-0007 Key Interfaces). Abbrechen ruft ihn nie (Identität AC-13). Der Host merkt die Gründung vor und ergänzt den Welt-Seed, weil der Kern keinen freien Zufall nutzen darf (Entscheidung 1). Zu Beginn des nächsten `_process`, vor `bild()`, ruft er `Kern.welt_gruenden(gruendung)`.
-2. **Startzustand.** Der Kern prüft, dass keine Gründung läuft; sonst liefert er −1 und ändert nichts. Er verwirft die alte Welt samt Prognose, Forks, Zwischenständen und Kontrollaufträgen, geht nach Laden und lehnt ab jetzt jedes Spielerkommando mit `nicht_live` ab (Spielstand AC-15). Er setzt Spielzeit `jetzt_s()` aus dem `UhrPort` und den Welt-Seed. Dann ruft er in Systemordnung `startzustand_anlegen` jedes Systems; `identitaet` legt seinen Abschnitt als Erstes an (Identität Regel 8, Kern Regel 26), danach baut Investitionen den Startzustand nach Regel 15 ohne Kommando-Log (ADR-0005 Abschnitt 1). Danach laufen die Ableitungen in Systemordnung wie nach dem Laden.
+2. **Startzustand.** Der Kern prüft, dass keine Gründung läuft; sonst liefert er −1 und ändert nichts. Er verwirft die alte Welt samt Prognose, Forks, Zwischenständen und Kontrollaufträgen und ruft `NachweisPort.zuruecksetzen(null)`, damit der Nachweis die Fensterdaten der alten Welt verwirft, bevor der Kern die Grenze neu fragt (Entscheidung 3; 2026-12-11, Re-Review R1). Er geht nach Laden und lehnt ab jetzt jedes Spielerkommando mit `nicht_live` ab (Spielstand AC-15). Er setzt Spielzeit `jetzt_s()` aus dem `UhrPort` und den Welt-Seed. Dann ruft er in Systemordnung `startzustand_anlegen` jedes Systems; `identitaet` legt seinen Abschnitt als Erstes an (Identität Regel 8, Kern Regel 26), danach baut Investitionen den Startzustand nach Regel 15 ohne Kommando-Log (ADR-0005 Abschnitt 1). Danach laufen die Ableitungen in Systemordnung wie nach dem Laden.
 3. **Schreiben.** Der Kern ruft `SpeicherPort.welt_anlegen(abschnitte, kopf)` und wartet auf `welt_angelegt`. Der Host ruft `bild()` weiter in jedem `_process`; im Zustand Laden rechnet der Hauptverlauf nicht.
 4. **Ergebnis.** `&"ok"`: Zielzeit ist jetzt; der Kern geht über Nachholen mit 0 Scheiben sofort nach Live (Kern-Zustandstabelle) und nimmt Spielerkommandos an. `&"nicht_verfuegbar"` (L10): ebenso nach Live, ohne Platzbestätigung; Spielerkommandos lehnt der Kern mit `nicht_gesichert` ab (Kern Regel 26). `&"gescheitert"`: Der Kern verwirft den neuen Startzustand und bleibt bis zum Neuladen in Laden mit leeren Lesesichten (Identität, Zustand „Schreiben gescheitert“). `&"woanders_geoeffnet"`: Der Kern bleibt in Laden mit Grund „woanders geöffnet“; der Spielstand geht nach Gesperrt.
 
@@ -277,7 +292,8 @@ Der Kern-Status meldet die Gründung über `kern_status()` als Zustand Laden mit
 ```gdscript
 class_name Kern extends RefCounted
 func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten,
-		hausfarben: HausfarbenLeser) -> void                 # Leser nur für identitaet (ADR-0004 §4)
+		hausfarben: HausfarbenLeser, einstellungen: KernEinstellungen) -> void
+		# hausfarben nur für identitaet (ADR-0004 §4); einstellungen: Entscheidung 1, Re-Review R2
 func modul_registrieren(modul: Fachsystem) -> void          # ADR-0005
 func bild() -> void                                          # verarbeitet zuerst die Prognose-Anforderungen (ADR-0006 §2), dann eine Bildscheibe nach Rangfolge
 func zustand() -> StringName                                 # &"laden", &"nachholen", &"live", &"pausiert"
@@ -286,8 +302,9 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void
 func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
 ## Entscheidung 7; −1, wenn schon eine Gründung läuft oder eine gescheitert ist.
 func welt_gruenden(gruendung: Gruendung) -> int
-## Entscheidung 3 (2026-12-11, I2): Port des Nachweises; vom Host bzw. Testgerüst vor dem Laden, höchstens einmal.
-func fenster_grenze_anmelden(port: FensterGrenzePort) -> void
+## Entscheidung 3 (2026-12-11, Re-Review R1; ersetzt fenster_grenze_anmelden aus I2): Port des Nachweises;
+## vom Host bzw. Testgerüst vor dem Laden, höchstens einmal.
+func nachweis_anmelden(port: NachweisPort) -> void
 var kommandos: KommandoPort
 var prognose: PrognosePort
 var lesesichten: LesesichtPort
@@ -301,10 +318,72 @@ var welt_seed: int                         # 0 bis 2^32−1
 
 class_name KernFork extends RefCounted
 var kommandos: KommandoPort                # eigene Instanz
-var lesesichten: LesesichtPort             # eigene Instanz; snapshot() -> Snapshot wie beim Kern
-var register: LesesichtRegister            # eigenes Register, aktueller Stand des Forks (ADR-0005 Abschnitt 3); für messwerte_lesen am Halt
+var lesesichten: LesesichtPort             # eigene Instanz; snapshot() -> Snapshot wie beim Kern (Typ Snapshot: ADR-0007 Key Interfaces)
+var register: LesesichtRegister            # eigenes Register, aktueller Stand des Forks (ADR-0005 Abschnitt 3); für kontrolle_am_halt
 func halt_setzen(marke: HaltMarke) -> void # HaltMarke aus ADR-0006 Key Interfaces
 func am_halt() -> bool
+
+## src/kern/kern_einstellungen.gd (2026-12-11, Re-Review R2; Entscheidung 1)
+## Bauschalter; vom Host bzw. Testgerüst erzeugt, an Kern._init und an die Fachsysteme übergeben, danach nur gelesen.
+## testbau und messbau zugleich gesetzt: Programmfehler, der Start scheitert.
+class_name KernEinstellungen extends RefCounted
+var testbau: bool = false   # nur das Testgerüst setzt true (ADR-0008 §6)
+var messbau: bool = false   # Host aus dem Feature-Tag messbau (ADR-0003 §1); Testgerüst nur mit testbau = false (ADR-0008 §7)
+
+## src/kern/ports/nachweis_port.gd (2026-12-11, Re-Review R1; ersetzt FensterGrenzePort aus I2)
+## Einziger Weg des Kerns zum Nachweis (Entscheidung 3). Vom Nachweis implementiert, vom Host bzw. Testgerüst
+## vor dem Laden mit Kern.nachweis_anmelden() angemeldet. Nur der Hauptverlauf und der Planer des Kerns
+## rufen ihn, nie ein Fork. Kein Aufruf ändert Simulationszustand oder Prüfsumme.
+@abstract
+class_name NachweisPort extends RefCounted
+## Kleinstes feststehendes t_ende eines offenen Fensters ohne gesicherten Hauptwert; −1, wenn keines.
+@abstract func naechste_grenze_s() -> int
+## Form (a): vor_log_index = −1, vor dem ersten Ereignis bzw. Vorrücken nach t_ende.
+## Form (b): vor_log_index = Log-Index des ersten Eingriffs eines Besuchs, vor dessen Wirkung (Schritt 2).
+## Sichert den Hauptwert über messwerte_lesen(sichten, t_ende) genau einmal je Fenster; sonst ohne Wirkung.
+@abstract func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtRegister) -> void
+## Die Zielzeit eines Öffnens, das ein Fenster beendet, steht bestätigt in klein (Kern Regel 17); nach dem Laden
+## mit LadeErgebnis.zielzeit. Wirkt nur auf ein offenes Fenster mit t_z < t_ziel ohne festes t_ende;
+## ohne Wirkung für ein Fenster mit schon festem t_ende (Nachweis AC-55).
+@abstract func zielzeit_bestaetigt(t_ziel: int) -> void
+## Vor jedem ersten Eingriff eines Besuchs (Schritt 3), auch ohne offenes Fenster und bei der Wiedergabe,
+## aus dem Stand des neuen Zwischenstands. Der Nachweis liest messwerte_lesen(sichten, t_z) und
+## hält die Werte für das Fenster, das die folgende Annahme dieses Eingriffs öffnet.
+@abstract func zwischenstand_angelegt(t_z: int, eingriff_log_index: int, sichten: LesesichtRegister) -> void
+## Nach der Wirkung jedes angenommenen Spielerkommandos im Hauptverlauf (Live und Wiedergabe; Schritt 5).
+## Rückgabe: neue oder geänderte Kontrollaufträge des Fensters (leer, wenn keine); der Kern legt sie in verwaltung ab und
+## führt sie über den Schlüssel (t_z, eingriff_id) zusammen: fachliche Felder neu, versuche, status und halt bleiben.
+@abstract func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> Array[KontrollAuftrag]
+## Am Halt eines Kontrollverlaufs; sichten ist das Register des KernFork (Entscheidung 4).
+## ohne_eingriff: Eingriffs-ID des weggelassenen Eingriffs, 0 für den Verlauf ohne alle.
+@abstract func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: LesesichtRegister) -> void
+## Ein Auftrag endet auf Kernseite endgültig ohne Wert (Entscheidung 3, „Kontrollverläufe“; Nachweis Regel 12):
+## grund: &"zwischenstand_fehlt" (Verdrängung), &"versuche_erschoepft", &"regeldaten_geaendert" (nach zuruecksetzen).
+## Ergänzung zum Vorschlag des Re-Reviews; ohne sie gäbe der Nachweis ein solches Fenster nie frei (Nachweis Regel 7).
+@abstract func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) -> void
+## Nach dem Laden (fensterdaten aus verwaltung) und nach welt_gruenden (null), bevor der Kern
+## naechste_grenze_s() zum ersten Mal fragt: Der Nachweis übernimmt seine Fensterdaten bzw. verwirft sie.
+@abstract func zuruecksetzen(fensterdaten: Variant) -> void
+## Fensterdaten als Wertbaum (ADR-0002 §7); der Kern ruft das am Ereignisrand beim Bauen eines Platzes und
+## legt den Wert in verwaltung ab. Ändert nichts (Ergänzung zum Vorschlag des Re-Reviews, Gegenstück zu zuruecksetzen).
+@abstract func fensterdaten_lesen() -> Variant
+
+## src/kern/kontroll_auftrag.gd (2026-12-11, Re-Review R1)
+## Ein Kontrollauftrag eines Fensters (ADR-0006 §3, „Auftrag“). Vom Nachweis angelegt (Rückgabe von
+## kommando_angenommen), vom Kern in verwaltung abgelegt; Versuche und Status führt nur der Kern.
+class_name KontrollAuftrag extends RefCounted
+var t_z: int                  # Fenster: Spielzeit des Zwischenstands
+var eingriff_id: int          # 0 für den Verlauf ohne alle
+var kommando_art: StringName
+var ziel: int                 # Linie, Grundsatz oder Investition
+var alter_wert: int
+var neuer_wert: int
+var betrag: int               # gezahlter Betrag aus dem Kommando, bei Käufen (Nachweis Regel 6); sonst 0
+var versuche: int             # bis kontroll_versuche_max
+var status: StringName        # &"offen", &"fertig", &"nicht_ermittelt"
+var halt: HaltMarke           # null, solange t_ende offen ist; danach setzt der Kern sie selbst aus denselben Werten,
+                              # die er an zielzeit_bestaetigt bzw. fensterende_erreicht übergibt (Zielzeit oder Grenze
+                              # fenster_max_s: Form (a); neuer Eingriff: Form (b) mit dessen Log-Index)
 
 # Port-Methoden (verbindlich in ADR-0003, ADR-0005, ADR-0007)
 # LesesichtPort:      snapshot(), kern_status() (zustand, grund, arbeit_offen, …), log_lesen(ab_index, max_n)
@@ -312,7 +391,7 @@ func am_halt() -> bool
 # ScheibenPort:       budget_us(), messen_us(), gedrosselt()
 # UhrPort:            jetzt_s()
 # PrognosePort:       lauf_anfordern(quelle, kandidaten, anlass) -> int, lauf_verwerfen(anlass)  (ADR-0006)
-# FensterGrenzePort:  naechste_grenze_s() -> int, fensterende_erreicht(t_ende, sichten: LesesichtRegister)  (ADR-0006 §3)
+# NachweisPort:       Signaturen oben (Entscheidung 3; ADR-0006 §3 verweist hierher)
 ```
 
 ### Implementation Guidelines

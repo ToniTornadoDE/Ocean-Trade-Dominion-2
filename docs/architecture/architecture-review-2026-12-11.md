@@ -470,6 +470,8 @@ var zielzeit: int               # bestätigte Zielzeit eines endenden Fensters a
 
 Folgeänderungen im selben Zug: ADR-0005 Z.224 (Zeile Nachweis: alle Aufrufe über den Port, kein Hook), ADR-0003 Z.97 (Anmeldung unter neuem Namen), ADR-0006 Z.144 (Kontrollrechner am Halt), ADR-0001 Z.133 (Nachweis liefert Aufträge über die Rückgabe von `kommando_angenommen`), `architecture.md` Module Ownership.
 
+> **Erledigt 2026-12-11.** `NachweisPort` ersetzt `FensterGrenzePort`; Klasse, Signaturen und `KontrollAuftrag` stehen in ADR-0001 Key Interfaces (`src/kern/ports/nachweis_port.gd`, `src/kern/kontroll_auftrag.gd`), ADR-0006 verweist nur. Die sechs Schritte, die bestätigte Zielzeit, Fensterdaten und Kontrollverläufe stehen in ADR-0001 Entscheidung 3, `zuruecksetzen(null)` in Entscheidung 7; ADR-0006 §3, ADR-0005 Abschnitt 7, ADR-0003 §2 (`Kern.nachweis_anmelden`) und `architecture.md` sind nachgezogen; `LadeErgebnis.zuletzt_aktiv` und `.zielzeit` stehen in ADR-0002 Key Interfaces und §9 Schritt 3. Drei Ergänzungen zum Vorschlag: `kontrolle_nicht_ermittelt(t_z, ohne_eingriff, grund)`, weil Verdrängung, erschöpfte Versuche und Regeldaten-Wechsel auf Kernseite entstehen und der Nachweis ein Fenster sonst nie freigäbe (Nachweis Regel 7), dazu die Regel, dass der Kern Aufträge über (`t_z`, Eingriffs-ID) zusammenführt und `versuche`, `status` und `halt` behält; `fensterdaten_lesen() -> Variant` als Gegenstück zu `zuruecksetzen`, weil der Nachweis kein `Fachsystem` ist und sonst kein Weg seiner Fensterdaten nach `verwaltung` bestand; `zielzeit_bestaetigt` wirkt nur auf ein offenes Fenster mit `t_z` < `t_ziel` ohne festes `t_ende`, damit eine alte `zielzeit` aus `klein` nach dem Neuladen kein später geöffnetes Fenster trifft. Die `HaltMarke` setzt der Kern selbst, weil er alle drei Quellen von `t_ende` kennt. TR-nachweis-003 und TR-nachweis-004 stehen auf 🟡.
+
 #### R2 — `KernEinstellungen` ohne Definition (mittel)
 
 I1 hängt beide Schalter an `KernEinstellungen`, aber keine ADR definiert die Klasse, und `Kern._init` (ADR-0001 Z.279 bis Z.280) nimmt sie nicht entgegen. Fachsysteme sollen die Schalter „per `KernEinstellungen`“ erhalten (ADR-0005 Z.414), ohne dass ein Weg genannt ist. Vorschlag für ADR-0001 Key Interfaces:
@@ -486,17 +488,25 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 
 Dazu ein Satz in ADR-0001 Entscheidung 1: „Sind `testbau` und `messbau` zugleich gesetzt, ist das ein Programmfehler, und der Start scheitert. Fachsysteme erhalten dieselbe Instanz im Konstruktor vom Host bzw. Testgerüst und lesen sie nur.“ Nicht blockierend, weil die Lücke ein Parameter ist; im Freigabe-Zug von ADR-0001 beheben.
 
+> **Erledigt 2026-12-11.** `KernEinstellungen` steht in ADR-0001 Key Interfaces (`src/kern/kern_einstellungen.gd`) und ist letzter Parameter von `Kern._init`; die Regel „beide zugleich: Start scheitert“ und die Übergabe an die Fachsysteme stehen in ADR-0001 Entscheidung 1, nachgezogen in ADR-0003 §2, ADR-0005 Implementation Guidelines und ADR-0008 Abschnitt 3.
+
 #### R3 — Web-Testbau und Golden-Run im Browser (mittel)
 
 Spielstand AC-38 (`design/gdd/spielstand.md` Z.460) verlangt einen „Web-Testbau“, der `ST` über einen Test-Seam mit der Fake-Uhr baut. Der Golden-Run läuft im Browser gegen einen eigenen Web-Build (ADR-0008 Z.142 bis Z.150). Nach I1 übergibt der Host `testbau` immer als `false` (ADR-0003 Z.88, ADR-0008 Z.154); welcher Code in einem Web-Testbau `true` setzt, sagt keine ADR. Vorschlag für ADR-0008 §6 und ADR-0003 §1: „Für Web-Testbauten (Spielstand AC-38) gibt es ein drittes Web-Export-Preset mit dem Feature-Tag `testbau`. Seine Hauptszene ist eine Testgerüst-Szene unter `tests/web/`, nicht `Host`; sie erzeugt den Kern selbst mit `testbau = true`. Der Golden-Run im Browser nutzt dieses Preset ohne Seams, oder er läuft im Spieler-Preset, wenn er keinen Seam braucht.“ Termin: vor der ersten Story des Spielstands.
+
+> **Nicht bearbeitet (2026-12-11).** R3 wird vor der ersten Story des Spielstands entschieden; die Behebung vom 2026-12-11 lässt es offen.
 
 #### R4 — Messbau-Steuerung und Sonden außerhalb des Kerns (niedrig)
 
 ADR-0008 Z.158 nimmt „die Messbau-Steuerung“ vom Scan aus, ohne Klasse oder Pfad; der Scan braucht aber einen festen Pfad. ADR-0008 Z.177 hängt alle Sonden an `KernEinstellungen.messbau`, doch die Speicher-Sonde (Z.180, Host-Seite über `JavaScriptBridge`) und die Antwortzeit-Sonde (Z.181, Darstellung) liegen außerhalb des Kerns. Außerdem ist offen, ob das Testgerüst für Headless-Laufzeiten (Z.183) `messbau` setzen darf. Vorschlag: „Die Messbau-Steuerung ist `src/host/messbau_steuerung.gd`; der Host erzeugt sie nur bei `OS.has_feature("messbau")`. Sie hält die Sonden außerhalb des Kerns und ruft `KarteSeams.zeichnen_erzwingen`. Der Scan nimmt genau diesen Pfad aus. Das Testgerüst darf `messbau` nur mit `testbau = false` setzen.“
 
+> **Erledigt 2026-12-11.** Klasse `MessbauSteuerung` in `src/host/messbau_steuerung.gd`, nur bei `OS.has_feature("messbau")` vom Host erzeugt (ADR-0003 §1, Key Interfaces); der Scan nimmt genau diesen Pfad aus (ADR-0008 Abschnitt 6); Sonden außerhalb des Kerns hängen an der Steuerung statt am Schalter, das Testgerüst setzt `messbau` nur mit `testbau = false` (ADR-0008 Abschnitt 7); ADR-0007 §5 nennt den Pfad.
+
 #### R5 — Nutzer des `LesesichtRegister` (niedrig)
 
 ADR-0005 Z.120 nennt als Nutzer nur `startzustand_anlegen`, `nach_laden_ableiten` und `messwerte_lesen`. Mitten in der Scheibe lesen aber auch der KI-Zug (Z.221), die Invarianten nach jedem Ereignis im Testbau (Z.280, Z.286) und die lesenden Matrix-Aufrufe (Z.267 bis Z.270). Vorschlag: „Nutzer sind unter anderem …; jeder Leser innerhalb der Rechnung eines Verlaufs, auch die KI und die Invarianten, liest über das Register dieses Verlaufs.“
+
+> **Erledigt 2026-12-11.** ADR-0005 Abschnitt 3 nennt jetzt auch den KI-Zug, die Invarianten im Testbau, die lesenden Matrix-Aufrufe und die Port-Aufrufe des Nachweises, mit dem Satz zum Register des jeweiligen Verlaufs.
 
 #### R6 — Folgepunkte zu I5 (niedrig)
 
@@ -504,12 +514,16 @@ ADR-0005 Z.120 nennt als Nutzer nur `startzustand_anlegen`, `nach_laden_ableiten
 - **Gründung.** Der Zähler „beginnt nach jedem Laden neu“ (ADR-0006 Z.114); was bei `welt_gruenden` gilt, das die Prognose verwirft (ADR-0001 Z.249), steht nicht da. Bliebe die Oberfläche über die Gründung offen und begänne der Zähler neu, wären alle neuen Nummern kleiner als ihre letzte und würden nie angezeigt. Vorschlag: „Der Zähler läuft über die ganze Sitzung weiter, auch über `welt_gruenden`; nur ein Neuladen beginnt bei 1.“
 - **Gegenstück in ADR-0007.** Die Regel „Nummer ≥ letzte ist aktuell“ (ADR-0006 Z.119) ist eine Regel der Darstellung, ADR-0007 nennt sie nicht. Vorschlag: eine Zeile in den Implementation Guidelines von ADR-0007 mit Verweis auf ADR-0006 §2.
 
+> **Erledigt 2026-12-11.** ADR-0006 §2 spricht vom „Zähler für Anforderungsnummern“; der Zähler läuft über `welt_gruenden` weiter, nur ein Neuladen der Seite beginnt bei 1. Die Regel „Nummer ≥ letzte ist aktuell“ steht als Zeile in den Implementation Guidelines von ADR-0007.
+
 #### R7 — Wortlaut (niedrig)
 
 - ADR-0001 Z.210: „Dieses Register erwartet `messwerte_lesen(…)`“ ist verdreht; richtig ist „`messwerte_lesen(sichten: LesesichtRegister, t_s)` erwartet dieses Register“.
 - ADR-0006 Z.144: Platzhalter `messwerte_lesen(…, t_ende)` durch den Aufruf aus R1 (d) ersetzen.
 - ADR-0001 Z.304 nennt weiter den Typ `Snapshot`, den keine ADR definiert (ebenso ADR-0007 Z.220). Für I3 ist das ohne Belang, für I7 und das Control Manifest sollte ADR-0007 ihn in den Key Interfaces festlegen.
 - I7 wächst: ADR-0001 Z.315 nennt `FensterGrenzePort`, dessen Signatur nur in ADR-0006 steht. Wird R1 umgesetzt, gehört die Port-Klasse samt Signaturen nach ADR-0001 Key Interfaces, weil der Kern sie definiert (Pfad `src/kern/ports/`); ADR-0006 verweist dann nur.
+
+> **Erledigt 2026-12-11.** ADR-0001 Entscheidung 4 sagt jetzt „`messwerte_lesen(sichten: LesesichtRegister, t_s)` erwartet dieses Register“. ADR-0006 §3 nennt statt `(…, t_ende)` den Aufruf `kontrolle_am_halt(t_z, ohne_eingriff, t_ende, fork.register)`. `Snapshot` steht als schmale Klasse in ADR-0007 Key Interfaces, ADR-0001 verweist darauf. Die Port-Klasse steht in ADR-0001 Key Interfaces; für `NachweisPort` wächst I7 damit nicht. Befund I7 selbst ist nicht geändert.
 
 ### GDD-Abgleich
 

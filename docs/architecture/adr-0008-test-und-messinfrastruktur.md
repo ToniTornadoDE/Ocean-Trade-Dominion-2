@@ -22,6 +22,8 @@ Proposed
 
 ## Last Updated
 
+2026-12-11, zweiter Nachtrag — Befunde R2 und R4 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): `KernEinstellungen` ist in ADR-0001 Key Interfaces festgelegt und Parameter von `Kern._init`, das Testgerüst übergibt es (Abschnitt 3); die Messbau-Steuerung hat Klasse und Pfad `src/host/messbau_steuerung.gd`, der Scan nimmt genau diesen Pfad aus (Abschnitt 6); Sonden außerhalb des Kerns hängen an der Messbau-Steuerung, das Testgerüst darf `messbau` nur mit `testbau = false` setzen (Abschnitt 7). Status bleibt Proposed.
+
 2026-12-11 — Befund I1 aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-11.md`): Testbau und Messbau sind getrennte Schalter (`KernEinstellungen.testbau` und `KernEinstellungen.messbau`); Abschnitt 6 (Seams an `testbau`, Messbau-Seam an `messbau`, Ausnahme „Messbau-Steuerung“ im Scan), Abschnitt 7 (Sonden an `messbau`, `testbau` im Messbau aus), Implementation Guidelines, Risks und Performance Implications. Status bleibt Proposed.
 
 2026-12-07 — Ergebnisse aus `/test-setup` nachgetragen (Commits b2a2a1f und f632d7e): gdUnit4 6.2.3, Exit-Codes, frischer Klon, `@abstract`-Fakes, CI über `tools/ci/run-tests.sh`. Status bleibt Proposed.
@@ -118,7 +120,7 @@ Exit-Codes (geprüft am 2026-12-06, siehe Engine Compatibility): 0 alle Tests be
 
 ### 3. Fake-Host
 
-Der Host injiziert in den Kern Uhr, Scheibenbudget und Speicher (ADR-0001, ADR-0002); Tests injizieren Fakes derselben Schnittstellen, die von den abstrakten Port-Klassen erben. Die Fakes leben in `tests/support/fakes/`.
+Der Host injiziert in den Kern Uhr, Scheibenbudget und Speicher (ADR-0001, ADR-0002); Tests injizieren Fakes derselben Schnittstellen, die von den abstrakten Port-Klassen erben. Die Fakes leben in `tests/support/fakes/`. Die Bauschalter übergibt das Testgerüst wie der Host als `KernEinstellungen` an `Kern._init` (ADR-0001 Key Interfaces; 2026-12-11, Re-Review R2).
 
 - **Fake-Uhr (`FakeUhr`)** erbt von `UhrPort`. Sie liefert eine vom Test gesetzte ganzzahlige Sekunde und kann springen, auch rückwärts und auf ungültige Werte (−1, 2^33), wie Kern AC-01, AC-25 und AC-26 es verlangen.
 - **Fake-Scheibenbudget (`FakeScheibe`)** erbt von `ScheibenPort`. Es arbeitet **ereigniszählend, nicht zeitmessend**: `messen_us()` liefert eine virtuelle Zeit, die um einen vom Test gesetzten Betrag je Aufruf oder je Ereignis wächst, und `budget_us()` einen festen Wert. Dadurch enden Scheiben an derselben Stelle wie im Test vorgesehen (Kern AC-30: Scheibenenden nach 1, 7 und allen Ereignissen) und der Test hängt nicht von der Rechengeschwindigkeit ab.
@@ -155,7 +157,7 @@ Seams sind Hilfsmethoden, die nur ein Testbau nutzt, um Zustand zu setzen oder V
 
 **Testbau und Messbau sind getrennt (2026-12-11, Architektur-Review 2026-12-11, I1).** Es gibt zwei Schalter. `KernEinstellungen.testbau` setzt nur das Testgerüst; an ihm hängen alle Seams dieser Tabelle, die Invariantenprüfung nach jedem Ereignis und Kommando (ADR-0005 Abschnitt 9) und der Prüfsummenvergleich vor und nach `kommando_pruefen` (ADR-0005 Abschnitt 4). `KernEinstellungen.messbau` (und derselbe Schalter an `KarteSeams`) setzt der Host aus dem Feature-Tag `messbau` des Messbau-Presets (ADR-0003 §1); an ihm hängen nur die Sonden aus Abschnitt 7 und die Messbau-Seams, heute allein `KarteSeams.zeichnen_erzwingen` (ADR-0007 §5). Im Messbau ist `testbau` aus, damit die Messungen das Spiel ohne Testlast messen. Der Host setzt nie beide Schalter zugleich, und kein Testbau-Seam wirkt im Messbau.
 
-Ein Scan-Test prüft, dass `src/` keine Seam-Methode außerhalb der Seam-Klassen nennt. Ausnahme ist die Messbau-Steuerung, die einen Messbau-Seam aufruft (heute `zeichnen_erzwingen`, ADR-0007 §5); sie ruft keine Testbau-Seams.
+Ein Scan-Test prüft, dass `src/` keine Seam-Methode außerhalb der Seam-Klassen nennt. Ausnahme ist allein die Datei `src/host/messbau_steuerung.gd` (Klasse `MessbauSteuerung`, ADR-0003 §1; 2026-12-11, Re-Review R4), die einen Messbau-Seam aufruft (heute `zeichnen_erzwingen`, ADR-0007 §5); sie ruft keine Testbau-Seams.
 
 Die von den GDDs verlangten Seams (nicht abschließend):
 
@@ -174,7 +176,7 @@ Neue Seams brauchen eine Zeile in dieser Tabelle oder im ADR des Systems; ein Se
 
 ### 7. Sonden für Scheibenzeit und Speicher
 
-Messungen laufen nur im Messbau und ändern keinen Zustand. Die Sonden hängen am Schalter `KernEinstellungen.messbau`, nicht an `testbau`; im Messbau ist `testbau` aus (Abschnitt 6, 2026-12-11).
+Messungen laufen nur im Messbau und ändern keinen Zustand. Die Sonden hängen am Schalter `KernEinstellungen.messbau`, nicht an `testbau`; im Messbau ist `testbau` aus (Abschnitt 6, 2026-12-11). Sonden im Kern und in den Fachsystemen (Scheibenzeit, Kosten je Ereignisart) lesen `KernEinstellungen.messbau`. Sonden außerhalb des Kerns (Speicher-Sonde im Web-Build über `JavaScriptBridge`, Antwortzeit-Sonde an der Darstellung) lesen den Schalter nicht; sie gehören der Messbau-Steuerung `src/host/messbau_steuerung.gd`, die der Host nur bei `OS.has_feature("messbau")` erzeugt (ADR-0003 §1; 2026-12-11, Re-Review R4). Für Headless-Laufzeiten darf das Testgerüst `messbau = true` setzen, aber nur mit `testbau = false`; beide zugleich lassen den Start scheitern (ADR-0001 Entscheidung 1).
 
 - **Scheibenzeit.** Die Sonde misst Scheibendauer und Ereigniskosten mit der Uhr des `ScheibenPort`. Im Safari-Tab des Referenzgeräts löst `Time.get_ticks_usec()` nur 1 000 µs auf (Spike 1). Deshalb gilt: Werte unter dem Zehnfachen der Auflösung (unter 10 ms) sind „nicht gemessen“; die Sonde aggregiert über viele Scheiben (Anzahl, Summe, Maximum, Median) und meldet Median und Maximum nach einem Warmlauf (Spike 2). Die Sonde meldet „nicht gemessen“, wenn die Gesamtdauer der Stichprobe unter der Schwelle bleibt. Einzelne Ereignisse, die `c_max_us` überschreiten, fallen im Messbau durch (ADR-0005, Abschnitt 11).
 - **Speicher.** `OS.get_static_memory_usage()` liefert im Web 0 und ist dort unbrauchbar. Die Sonde `SpeicherSonde` hat zwei Implementierungen: Desktop und Headless nutzen `OS.get_static_memory_usage()`, der Web-Build liest den **Höchststand des WASM-Heaps**. Dafür fängt ein Head-Include-Skript `WebAssembly.instantiate` ab und liest `memory.buffer.byteLength` über `JavaScriptBridge`; der Wasm-Speicher wächst nur, der Wert ist also der Höchststand (`project.yaml`, `memory_measure: "wasm_heap_peak"`). Dieser Weg ist **ungeprüft** und im ersten Bau-Spike zu bestätigen; Callbacks halten ihre Referenz (Web-Export-Referenz). Gegen `memory_ceiling_mb` 512 (`project.yaml`) wird der Höchststand verglichen.
@@ -246,7 +248,7 @@ Die Signaturen von `SpeicherPort` und `ScheibenPort` legen ADR-0001 und ADR-0002
 - Testdateien **müssen** `<system>_<feature>_test.gd` heißen, Funktionen `test_<szenario>_<erwartung>()`; jeder Test **muss** Arrange, Act und Assert zeigen.
 - Unit-Tests **dürfen nicht** Dateisystem, Netzwerk, Datenbank, `Time` oder `OS` berühren; Uhr, Scheibe, Sichtbarkeit und Speicher **müssen** Fakes sein.
 - Jeder Test **muss** seinen Zustand selbst aufbauen und abbauen; Testreihenfolge **darf nicht** zählen. Knoten **müssen** mit `auto_free` freigegeben werden.
-- Der Kern und die Fachsysteme **dürfen nicht** wissen, ob ein Testbau oder ein Messbau läuft, außer über `KernEinstellungen.testbau` (nur vom Testgerüst gesetzt) und `KernEinstellungen.messbau` (vom Host aus dem Feature-Tag `messbau` gesetzt).
+- Der Kern und die Fachsysteme **dürfen nicht** wissen, ob ein Testbau oder ein Messbau läuft, außer über `KernEinstellungen.testbau` (nur vom Testgerüst gesetzt) und `KernEinstellungen.messbau` (vom Host aus dem Feature-Tag `messbau` gesetzt, vom Testgerüst für Headless-Laufzeiten nur mit `testbau = false`, Abschnitt 7).
 - Im Messbau **muss** `testbau` aus sein; Sonden und Messbau-Seams **dürfen nur** an `messbau` hängen, Testbau-Seams, Invariantenprüfung je Ereignis und Prüfsummenvergleich **dürfen nur** an `testbau` hängen.
 - Seams **müssen** in einer eigenen Klasse je System liegen und außerhalb ihres Baus (Testbau bzw. Messbau) ohne Wirkung bleiben.
 - Jeder Fehlerfall-Test für einen Fake-Speicher-Modus **muss** zusätzlich den Fall ohne den Fehler enthalten (Gegenprobe), damit der Test den Fake nicht allein prüft.

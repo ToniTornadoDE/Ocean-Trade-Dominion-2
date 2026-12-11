@@ -1,12 +1,12 @@
 # Architecture Traceability Index
 Last Updated: 2026-12-11
 Engine: Godot 4.7.2
-Quelle: `docs/architecture/architecture-review-2026-12-11.md` (Verdikt CONCERNS), Stand 86b12129. Die Umstellungen aus 0099d349 und 86b12129 (zwölf Anforderungen von ⚠️ auf 🟡) sind mit diesem Bericht geprüft; fünf davon stehen wieder auf ⚠️. Nachtrag „Re-Review der Korrekturen“ im selben Bericht, Stand 24e22d57: TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 stehen auf 🟡; TR-nachweis-003 und TR-nachweis-004 bleiben ⚠️ (Befund R1).
+Quelle: `docs/architecture/architecture-review-2026-12-11.md` (Verdikt CONCERNS), Stand 86b12129. Die Umstellungen aus 0099d349 und 86b12129 (zwölf Anforderungen von ⚠️ auf 🟡) sind mit diesem Bericht geprüft; fünf davon stehen wieder auf ⚠️. Nachtrag „Re-Review der Korrekturen“ im selben Bericht, Stand 24e22d57: TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 stehen auf 🟡; TR-nachweis-003 und TR-nachweis-004 blieben ⚠️ (Befund R1). Nach der Behebung von R1 am 2026-12-11 (`NachweisPort` in ADR-0001, `LadeErgebnis.zielzeit` in ADR-0002) stehen auch sie auf 🟡; ein weiteres Review gibt es dafür nicht.
 
 ## Coverage Summary
 - Total requirements: 243 IDs, davon 242 aktiv (TR-investitionen-007 entfallen; TR-kern-015 neu am 2026-12-11)
-- Covered: 0 durch Accepted-ADRs; 214 (88 %) durch Proposed-ADRs (198 gedeckt, 16 über Modulvertrag/Datenformat)
-- Partial: 13 (Re-Review 2026-12-11, Stand 24e22d57: TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 wieder 🟡; TR-nachweis-003 und TR-nachweis-004 bleiben ⚠️ wegen Befund R1. Das Review 2026-12-11 hatte 16 gezählt, die Commits 0099d349 und 86b12129 11, am 2026-12-10 waren es 23)
+- Covered: 0 durch Accepted-ADRs; 216 (89 %) durch Proposed-ADRs (200 gedeckt, 16 über Modulvertrag/Datenformat)
+- Partial: 11 (Behebung von R1 am 2026-12-11: TR-nachweis-003 und TR-nachweis-004 auf 🟡; davor 13 nach dem Re-Review 2026-12-11, Stand 24e22d57: TR-zeitraffer-007, TR-messung-004 und TR-oberflaeche-005 wieder 🟡, TR-nachweis-003 und TR-nachweis-004 blieben ⚠️ wegen Befund R1. Das Review 2026-12-11 hatte 16 gezählt, die Commits 0099d349 und 86b12129 11, am 2026-12-10 waren es 23)
 - Gaps: 15, alle mit geplanter späterer ADR; keine Lücke ohne ADR
 
 Alle ADRs (ADR-0001 bis ADR-0008) sind Proposed. Stories, die sich auf sie beziehen, bleiben bis Accepted blockiert.
@@ -157,8 +157,8 @@ Status: 🟡 gedeckt durch Proposed-ADR · 🟡 Vertrag = vom Modulvertrag (ADR-
 | TR-messung-011 | TM L210 | Versionierung: Ist die Version von `messung` höher als die des Builds, heißt es „Bitte aktualisieren“. Ist sie… | ADR-0002 §8 (zu neue Abschnittsversion) | 🟡 |
 | TR-nachweis-001 | NW | Bei Annahme jedes Spielerkommandos mit ID ≠ 0 entsteht ein Eintrag; KI-Kommandos und ID 0 nie. Den gezahlten B… | ADR-0005 | 🟡 |
 | TR-nachweis-002 | NW | Je Fenster ein Kontrollverlauf je Eingriff in zwei getrennten Kontingenten, Plätze in Log-Reihenfolge, plus ab… | ADR-0006 §3 Auftrag (Z.106–109); ADR-0001 E6 | 🟡 |
-| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §3 (`LesesichtRegister`) und §7; ADR-0006 §3 (`messwerte_lesen(sichten: LesesichtRegister, t_s)`, `HaltMarke`; Typ seit 24e22d57 geklärt) — kein Aufrufweg für das Lesen am Zwischenstand `t_z` und am Halt des Kontrollverlaufs (Re-Review 2026-12-11, R1 c und d) | ⚠️ |
-| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3; ADR-0006 §3 (`FensterGrenzePort`, Commit 24e22d57) — der Nachweis erfährt die bestätigte Zielzeit des Öffnens nicht, weder live noch nach dem Laden (`LadeErgebnis` ohne `zielzeit`); der Empfang von `kommando_angenommen`, an dem die Neuabfrage der Grenze hängt, hat keine Signatur (Re-Review 2026-12-11, R1 a und b) | ⚠️ |
+| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §3 (`LesesichtRegister`) und §7; ADR-0006 §3 (`messwerte_lesen(sichten: LesesichtRegister, t_s)`, `HaltMarke`); ADR-0001 E3 und Key Interfaces (`NachweisPort.zwischenstand_angelegt` am Zwischenstand, `kontrolle_am_halt` mit dem Register des Forks am Halt; Re-Review 2026-12-11, R1 c und d behoben am 2026-12-11) | 🟡 |
+| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3 (Aufrufreihenfolge beim ersten Eingriff, bestätigte Zielzeit) und Key Interfaces (`NachweisPort`: `fensterende_erreicht`, `zielzeit_bestaetigt`, `kommando_angenommen`, `zuruecksetzen`); ADR-0006 §3; ADR-0002 §9 Schritt 3 und `LadeErgebnis.zielzeit` (Re-Review 2026-12-11, R1 a, b, e und f behoben am 2026-12-11) | 🟡 |
 | TR-nachweis-005 | NW | Die Ergebnisse eines Fensters werden atomar sichtbar, erst wenn alle Verläufe fertig oder endgültig „nicht erm… | ADR-0006 §3 Reihenfolge (Z.120) | 🟡 |
 | TR-nachweis-006 | NW | Zustandsautomat je Eintrag Offen → Wartet → Wird gerechnet → Bereit → Gesehen → Im Logbuch → Verworfen; „Wird … | ADR-0006 §3 Auftrag (Status gespeichert), Unterbrechungen | 🟡 |
 | TR-nachweis-007 | NW | Kontrollverläufe rechnen nacheinander, nie parallel, das älteste Fenster zuerst. Fällige Aufträge rechnen im N… | ADR-0003 | 🟡 |
@@ -298,10 +298,8 @@ Alle Lücken sind einer späteren ADR zugeordnet (Web-Plattform-Bündel, „Text
 | TR-schiffe-008 | schiffe | Render-Budget: 150 eigene fahrende Rümpfe mit Heckwelle ≥ 3564 Bilder/60 s, ≤ 36 Intervalle ≥ 33 ms, +≤ 1 Draw… | ADR-0003 §4/§5; ADR-0007 §5 — Bildbudget-Rahmen da; Zeichentechnik für 150 Rümpfe (≤ 1 Draw-Call) fehlt; Widerspruch W1. | ⚠️ |
 | TR-wirtschaft-004 | wirtschaft | Stichtag läuft identisch in Live, Nachholen, Fork, Kontrollverlauf; nach 101 Tagen 202 Stichtage je Konto nach… | ADR-0001 E3; ADR-0005 §5 (Z.150) — Gleiches Verhalten in allen Läufen getragen; Nachholen über 48 h (101 Tage) ohne Budget. | ⚠️ |
 | TR-zeitraffer-004 | ZR F2 L139 | Das Produkt `abw_s · e_ms` braucht 64-Bit-Ganzzahl. Alle Formeln nutzen ganzzahlig `rund_div` und `ab_div`. | ADR-0001 L82; ADR-0005 L71; ADR-0008 §4 — Ganzzahl-Pflicht und Fließkomma-Scan gelten nur für den Kern; Darstellung und gemeinsame `rund_div`/`ab_div` ungeregelt. | ⚠️ |
-| TR-nachweis-003 | NW | Fünf Messwerte je Verlauf am Zwischenstand `t_z` und am Fensterende `t_ende` sekundengenau lesbar, nur Besitze… | ADR-0005 §3 (`LesesichtRegister`) und §7; ADR-0006 §3 (`messwerte_lesen(sichten: LesesichtRegister, t_s)`, `HaltMarke`; Typ seit 24e22d57 geklärt) — kein Aufrufweg für das Lesen am Zwischenstand `t_z` und am Halt des Kontrollverlaufs (Re-Review 2026-12-11, R1 c und d) | ⚠️ |
-| TR-nachweis-004 | NW | Der Hauptwert wird am Fensterende gesichert, auch mitten im Nachholen; ein zweites Öffnen ändert ihn nicht. | ADR-0001 E3; ADR-0006 §3 (`FensterGrenzePort`, Commit 24e22d57) — der Nachweis erfährt die bestätigte Zielzeit des Öffnens nicht, weder live noch nach dem Laden (`LadeErgebnis` ohne `zielzeit`); der Empfang von `kommando_angenommen`, an dem die Neuabfrage der Grenze hängt, hat keine Signatur (Re-Review 2026-12-11, R1 a und b) | ⚠️ |
 
-Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“; für TR-nachweis-003 und TR-nachweis-004 der Bericht `architecture-review-2026-12-11.md`, Abschnitt „Nachtrag: Re-Review der Korrekturen“, Befund R1 (Termin: vor ADR-0006 Accepted).
+Ort und Termin je Teil-Lücke: Bericht, Abschnitt „Teilweise gedeckt“. TR-nachweis-003 und TR-nachweis-004 stehen seit der Behebung von R1 am 2026-12-11 nicht mehr hier (Bericht `architecture-review-2026-12-11.md`, Abschnitt „Nachtrag: Re-Review der Korrekturen“, Erledigt-Vermerk R1).
 
 ## Superseded Requirements
 
