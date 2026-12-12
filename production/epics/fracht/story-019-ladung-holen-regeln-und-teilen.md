@@ -1,0 +1,83 @@
+# Story 019: `ladung_holen`: `lade_regeln` und Teilen
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regeln 5 und 9; AC-29, AC-39)
+**Requirement**: `TR-fracht-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story schließt `ladung_holen` ab: Vor der Auswahl ruft Fracht `lade_regeln(besitzer, hafen)` von Engpass ab (Umsteige-Bremse, Wahl „Beim Laden“, Höchstmenge `kurz_teu`). Ein Teil einer geteilten Ladung nimmt die Kennung aus dem Zähler des Ursprungshafens. Ladung ohne Weg wartet und zählt zum Deckel.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§8 Matrix: Fracht → Engpass `lade_regeln`, lesend)
+**ADR Decision Summary**: Fracht darf `lade_regeln` über die `EngpassApi` lesend rufen; mehr als die Matrix erlaubt ist verboten.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: `EngpassApi` per Konstruktor; Aufruf lesend und wirkungsfrei
+- Forbidden: konkrete Klasse von Engpass
+- Guardrail: Ein Aufruf von `lade_regeln` je `ladung_holen`
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-29** GIVEN eine Ladung mit `herkunft` 1, die an Hafen 3 wartet (Kennung (Hafen 1, 5), 50 TEU, Ziel 5, `besitzer` 1), Kennungszähler Hafen 1 bei 9 und Hafen 3 bei 4, WHEN `ladung_holen(3, M, hin, 30)` für Besitzer 1 ruft, THEN fährt ein Teil mit Kennung (Hafen 1, 9) und 30 TEU; die Zähler sind danach Hafen 1 bei 10 und Hafen 3 bei 4; die beiden Teile werden nie wieder zusammengeführt.
+- [ ] **AC-39** GIVEN `WP` ohne Linien, Hafen 2 mit zwei Welt-Ladungen nach 3 (40 TEU, `warten_seit` T − 5000; 20 TEU, T − 100), WHEN zuerst geprüft wird, THEN zählen beide 60 TEU zum Deckel von 2→3 und die Lesesicht meldet für Besitzer 1 „kein Weg“; nach dem Anlegen von L fährt bei `ladung_holen(2, L, hin, 40)` die ältere Ladung ganz und die jüngere wartet.
+- [ ] Ein `EngpassApi`-Double liefert Streichen, Ladefolge und Höchstmenge; `ladung_holen` füllt bis `min(frei, Höchstmenge)` und streicht Welt-Ladung, deren Weg über einen gebremsten Umsteigehafen führt (Verhalten von `lade_regeln` selbst prüft Epic `engpass`).
+
+---
+
+## Implementation Notes
+
+- Der Test nutzt ein Double für `lade_regeln`, weil das GDD keines nennt; die Wahl des Doubles ist ein offener Punkt des Epics (Epic `engpass` liefert die echte Schnittstelle).
+- Ein Standardwert des Doubles entspricht „keine Bremse, `aelteste`, `frei`“.
+
+---
+
+## Out of Scope
+
+- Story 018: Kandidaten und Ordnung
+- Epic `engpass`: Inhalt von `lade_regeln`
+
+---
+
+## Files
+
+- `src/systeme/fracht/laden.gd`
+- `tests/integration/fracht/fracht_ladung_holen_regeln_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/fracht/fracht_ladung_holen_regeln_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; Epic `production/epics/engpass/EPIC.md` (`lade_regeln`)
+- Unlocks: `production/epics/fracht/story-027-integration-laden-teilen-rueckgabe.md`

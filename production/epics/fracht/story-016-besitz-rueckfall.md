@@ -1,0 +1,85 @@
+# Story 016: Besitz-Rückfall bei Linienänderung
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regeln 7 und 15; AC-36, AC-37, AC-69)
+**Requirement**: `TR-fracht-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Wartende Ladung eines Besitzers, der von ihrem Hafen keinen Weg mehr zum Ziel hat, wird nach einer Änderung der Linienmenge wieder Welt-Ladung (`besitzer` 0, `herkunft` = aktueller Hafen). Posten auf Schiffen bleiben unberührt. Kommt ein Weg zurück, wird Welt-Ladung nicht von selbst wieder eigene Ladung.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§8 Matrix, §2 Hooks)
+**ADR Decision Summary**: Fachaufrufe laufen synchron in einem Aufrufbaum; der Zustand ist nach dem Hook `abschluss_nach_aufruf` bzw. dem Neubau des Wegplans stimmig.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Iteration in Kennungsreihenfolge; Änderungen im Zustand deterministisch
+- Forbidden: Zufall; Eingriff in Ladung auf Schiffen
+- Guardrail: Menge, Kennung und `warten_seit` bleiben beim Wechsel erhalten
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-36** GIVEN Netz `WP` und an Hafen 3 eine wartende Ladung von Besitzer 1 mit Ziel 4, WHEN Liniennetz M auflöst, THEN ist sie Welt-Ladung, Menge, Kennung und `warten_seit` bleiben; eine zusätzliche Ladung von Besitzer 1 mit Ziel 5 an Hafen 3 behält `besitzer` 1, weil Q weiter nach 5 führt.
+- [ ] **AC-37** GIVEN Besitzer 2 mit nur Linie N und einer wartenden eigenen Ladung an Hafen 5 mit Ziel 6, WHEN N aufgelöst wird, THEN wird sie Welt-Ladung.
+- [ ] **AC-69** GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 5 (M `hin`) und eine nach 4, WHEN `SR-Double` `linie_bedient(M, nein)` ruft, THEN behält die Ladung nach 5 `besitzer` 1 und ihr Wegplan nennt Q `hin`, die Ladung nach 4 wird Welt-Ladung, und die Lesesicht meldet für Besitzer 1, 3→4 „kein Weg“. Mit `linie_bedient(M, ja)` nennt der Wegplan für 3→4 wieder M, und die Ladung nach 4 bleibt Welt-Ladung, bis ein Schiff sie lädt.
+
+---
+
+## Implementation Notes
+
+- Der Rückfall läuft im Hook nach der Neurechnung (Story 015), nicht in jeder Meldung einzeln.
+- `herkunft` wird beim Rückfall der aktuelle Hafen (Entscheidung des Nutzers, 2026-11-22, Cross-Review W7).
+- Der Deckel (Regel 5) zählt nach dem Hafen, an dem die Ladung wartet, und bleibt unberührt.
+
+---
+
+## Out of Scope
+
+- Story 020: Besitz beim Abgeben (AC-34)
+- Story 021: Besitz beim Zurückgeben
+
+---
+
+## Files
+
+- `src/systeme/fracht/fracht.gd`
+- `src/systeme/fracht/besitz_rueckfall.gd`
+- `tests/unit/fracht/fracht_besitz_rueckfall_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/fracht/fracht_besitz_rueckfall_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`
+- Unlocks: Stories 020, 021

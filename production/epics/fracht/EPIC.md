@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/fracht-und-nachfrage.md
 > **Architecture Module**: `src/systeme/fracht/` (Core-Fachsystem Fracht)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories fracht`
+> **Stories**: 29 stories (siehe Abschnitt „Stories“)
 
 ## Overview
 
@@ -46,10 +46,50 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 - **K1, Kommandoart in Journal und Log:** Betrifft dieses System nicht, weil Fracht und Nachfrage keine eigene Kommandoart besitzt (`docs/architecture/architecture.md`, Kommando-Sender). Der Befund ist im Epic Liniennetz geführt.
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories. Die Messung des Fracht-Anteils am Ereignisbudget (GDD Open Questions, Frist „vor der Produktion“) hängt mit TR-fracht-010 zusammen und gehört in die Abnahmekriterien der Story, die das Ereignis `fracht_entsteht` baut.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Ladung, Kennung und Zustandsobjekt | Logic | Ready | ADR-0005 |
+| 002 | Modulgerüst `Fracht`, `FrachtApi` und Fehlerzähler | Integration | Ready | ADR-0005 |
+| 003 | Abschnitt `fracht` Version 1 schreiben und lesen | Integration | Ready | ADR-0005, ADR-0002 |
+| 004 | Regeldaten laden und prüfen | Logic | Ready | ADR-0005 |
+| 005 | Testgerüst: Fixtures, `ZW-Stub` und Doubles | Config/Data | Ready | ADR-0008 |
+| 006 | Formel `ziel` | Logic | Ready | ADR-0001, ADR-0005 |
+| 007 | Formel `menge` und Deckel | Logic | Ready | ADR-0001 |
+| 008 | Formel `abstand_s` | Logic | Ready | ADR-0001 |
+| 009 | Formel `anziehung` und Welle | Logic | Ready | ADR-0001, ADR-0005 |
+| 010 | `nachfrage_faktor` | Logic | Ready | ADR-0005 |
+| 011 | Ereignis `nachfrage_wandel`: Wachstum und Tageszähler | Logic | Ready | ADR-0005 |
+| 012 | Ereignis `fracht_entsteht` | Logic | Ready | ADR-0005, ADR-0001 |
+| 013 | Einplanung je Hafen und Messung des Ereignisbudgets (TR-fracht-010, teilweise gedeckt) | Integration | Ready | ADR-0005, ADR-0008 |
+| 014 | Wegplan rechnen | Logic | Ready | ADR-0005, ADR-0001 |
+| 015 | Bediente Linien und Neurechnen des Wegplans genau einmal | Logic | Ready | ADR-0005, ADR-0008 |
+| 016 | Besitz-Rückfall bei Linienänderung | Logic | Ready | ADR-0005 |
+| 017 | Wegplan nach Laden und Fork neu bauen | Integration | Ready | ADR-0002, ADR-0005 |
+| 018 | `ladung_holen`: Kandidaten und Ordnung | Logic | Ready | ADR-0005 |
+| 019 | `ladung_holen`: `lade_regeln` und Teilen | Integration | Ready | ADR-0005 |
+| 020 | `ladung_abgeben` und Ablieferung | Logic | Ready | ADR-0005 |
+| 021 | `ladung_zurueck` und `warten_seit` | Logic | Ready | ADR-0005 |
+| 022 | Lesesicht: wartende Mengen und Ablieferungen | Logic | Ready | ADR-0005 |
+| 023 | Lesesicht: Wegplan, Linien und Wegprüfung | Logic | Ready | ADR-0005 |
+| 024 | Statische Prüfung: Ganzzahl, `ab_div` und Ordnung | Logic | Ready | ADR-0008, ADR-0001 |
+| 025 | Determinismus und Nachholen | Integration | Ready | ADR-0001, ADR-0008 |
+| 026 | Speichern, Laden und Fork | Integration | Ready | ADR-0002, ADR-0001 |
+| 027 | Integration mit Schiffe: Laden, Teilen und Rückgabe | Integration | Ready | ADR-0005, ADR-0008 |
+| 028 | Integration: Umladen, Konkurrenz und Audio-Stille | Integration | Ready | ADR-0005, ADR-0008 |
+| 029 | Integration: Wegplan mit Liniennetz und Schiffe | Integration | Ready | ADR-0005 |
+
+Hinweise zu den Stories:
+
+- **TR-fracht-010 ist nur teilweise durch ADRs gedeckt.** ADR-0005 §12 lässt das Ereignisbudget je System offen, ADR-0008 §7 liefert nur das Messwerkzeug. Die Messung des Fracht-Anteils am gemeinsamen Budget von 7 800 Ereignissen je Tag steht in den Abnahmekriterien von Story 013 (AC-55, AC-56); eine eigene ADR ist nicht vorgesehen.
+- **TR-fracht-011 hat keine Story.** Das Epic lagert sie in ein späteres Presentation-Epic aus. Ebenfalls ohne Story in diesem Epic bleiben die Visual- und UI-Kriterien AC-57 bis AC-68 des GDD (Karte, Hafen-Panel, Linien-Panel); sie brauchen ein Presentation-Epic und dort eigene TR-Einträge.
+- Fracht baut auf den Epics `simulationskern` und `liniennetz` auf; die Stories 018, 019, 027 bis 029 hängen zusätzlich an `schiffe`, `engpass` und `wirtschaft`.
+
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/fracht-und-nachfrage.md verified, except those of the outsourced TR-fracht-011, which the Presentation epic verifies
+- Every acceptance criterion of design/gdd/fracht-und-nachfrage.md verified, except the presentation criteria AC-57 to AC-68 (Visual/Feel, UI and the outsourced TR-fracht-011), which the Presentation epic verifies
 - Logic and Integration stories have passing tests in the test root (`tests/unit/fracht/`, `tests/integration/fracht/`)
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)

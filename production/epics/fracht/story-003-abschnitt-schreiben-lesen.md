@@ -1,0 +1,83 @@
+# Story 003: Abschnitt `fracht` Version 1 schreiben und lesen
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regel 13; AC-45 Abschnittsinhalt, AC-47)
+**Requirement**: `TR-fracht-005`, `TR-fracht-012`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht` (Version 1) und liest ihn wieder. Der Abschnitt enthält Gewichte, Faktoren mit Ende, wartende und fahrende Ladungen, Kennungszähler und Index je Hafen, die Menge der bedienten Linien und die Zähler abgelieferter TEU. Der Wegplan gehört nicht hinein.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§2); ADR-0002: Spielstand und Speicher-Port (§8)
+**ADR Decision Summary**: Jedes System schreibt und liest seinen Abschnitt in fester, im Code dokumentierter Feldreihenfolge über `AbschnittSchreiber`. `abschnitt_lesen` läuft auf einer Kopie, migriert Version für Version und gibt bei Scheitern `false` zurück; ein fehlender oder unbekannter Abschnitt folgt Spielstand Regel 12.
+**ADR Version**: ADR-0005 2026-12-11 · ADR-0002 2026-12-12
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Ganzzahlen sind in GDScript 64 Bit; der Schreiber nutzt nur Ganzzahl, Text, Bytes, Liste mit Länge und Tabelle mit aufsteigenden Schlüsseln.
+
+**Control Manifest Rules (this layer)**:
+- Required: feste Feldreihenfolge; derselbe Code schreibt in Prüfsumme und Wertbaum; Listen aufsteigend nach `quelle`
+- Forbidden: Wegplan im Abschnitt; Fließkomma
+- Guardrail: Scheitern eines Abschnitts lässt das ganze Laden scheitern
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`, AC-45 (Abschnittsinhalt) und AC-47:*
+
+- [ ] **AC-45 (Inhalt)** Der Abschnitt `fracht` hat Version 1 und enthält Gewichte, Faktoren mit Ende, wartende und fahrende Ladungen, Kennungszähler und Index je Hafen, die bedienten Linien und die Zähler abgelieferter TEU (gesamt und heute); er enthält keinen Wegplan. Schreiben und Lesen in einer frischen Instanz liefert denselben Zustand und dieselbe Prüfsumme.
+- [ ] **AC-47** GIVEN ein Spielstand ohne Abschnitt `fracht` beziehungsweise mit `fracht` Version 2, WHEN er geladen wird, THEN verhält sich das Laden genau wie die Regel für fehlende oder unbekannte Abschnitte (Spielstand Regel 12) es vorschreibt, und F bleibt 0.
+
+---
+
+## Implementation Notes
+
+- Die Feldreihenfolge steht als Kommentar an `abschnitt_schreiben`; Ladungen und Häfen aufsteigend nach Kennung.
+- Der Versionspfad `abschnitt_lesen(leser, version)` kennt nur Version 1 und lehnt jede andere mit `false` ab; die Regel 12 entscheidet der Spielstand, nicht Fracht.
+- Das Verhalten bei fehlendem Abschnitt prüft der Test über den Fake-Speicher des Simulationskerns (Epic `simulationskern`, Story 010).
+
+---
+
+## Out of Scope
+
+- Story 017: Neubau des Wegplans nach dem Laden
+- Story 026: Verlauf über Speichern und Laden
+
+---
+
+## Files
+
+- `src/systeme/fracht/fracht.gd` (Abschnitt-Methoden)
+- `tests/integration/fracht/fracht_abschnitt_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/fracht/fracht_abschnitt_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-002-modulgeruest-und-api.md`; Epic `production/epics/simulationskern/EPIC.md` (Wertbaum-Kodierer, Fake-Speicher)
+- Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`

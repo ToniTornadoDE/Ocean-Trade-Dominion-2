@@ -1,0 +1,81 @@
+# Story 026: Speichern, Laden und Fork
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regel 13; AC-45, AC-48)
+**Requirement**: `TR-fracht-005`, `TR-fracht-012`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener Verlauf mit wartenden und fahrenden Ladungen und aktivem Faktor denselben Verlauf liefert wie ein Lauf ohne Speichern, und dass ein Fork der Prognose den Hauptverlauf nicht verändert, den Zustand `fracht` aber vollständig mitführt.
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (§8 Abschnitte, §9 Ladefolge); ADR-0001: Simulationskern (Entscheidung 3 und 4 Fork)
+**ADR Decision Summary**: Der Spielstand legt jeden Abschnitt bytegleich und versioniert ab; der Fork ist eine tiefe Kopie aller Abschnitte mit eigenem Lesesicht-Register.
+**ADR Version**: ADR-0002 2026-12-12 · ADR-0001 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Headless läuft der Fake-Speicher; IndexedDB im Browser ist nicht Gegenstand dieser Story (ADR-0002 Klausel „WebKit-Rollback-Test“).
+
+**Control Manifest Rules (this layer)**:
+- Required: `kopieren()` führt `fracht` vollständig mit; Wegplan wird im Fork neu abgeleitet oder geteilt
+- Forbidden: gemeinsame veränderliche Referenzen zwischen Original und Fork
+- Guardrail: `kopieren()` hält die Größenordnung des Spike-Forks (442 KB, 0,56 ms)
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-45** GIVEN den Verlauf aus AC-42 bis T + 43 200 mit wartenden und fahrenden Ladungen und aktivem Faktor an Hamburg, WHEN gespeichert, in einer frischen Instanz geladen und bis T + 216 000 weitergerechnet wird, THEN sind Ladungsliste und P gleich einem Lauf ohne Speichern.
+- [ ] **AC-48** GIVEN den Verlauf aus AC-42 bei T + 43 200 und P0 im Hauptverlauf, WHEN ein Fork 24 Stunden vorausrechnet und verworfen wird, THEN ist P im Hauptverlauf weiter P0, keine Ladung des Hauptverlaufs hat sich geändert, und der Stand `fracht` im Fork am Ende gleicht dem des Hauptverlaufs 24 Stunden später, wenn dort keine Kommandos kamen.
+
+---
+
+## Implementation Notes
+
+- Die Größe von `kopieren()` wird im Test gemessen und im Bericht festgehalten; ein Grenzwert ist erst nach der Messung zu setzen (Guardrail aus ADR-0005 ist eine Größenordnung, kein Grenzwert).
+
+---
+
+## Out of Scope
+
+- Story 003: Abschnittsformat und Verhalten bei fehlendem Abschnitt
+- Story 017: Neubau des Wegplans
+
+---
+
+## Files
+
+- `tests/integration/fracht/fracht_speichern_laden_test.gd`
+- `tests/integration/fracht/fracht_fork_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/fracht/fracht_speichern_laden_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; Epic `production/epics/simulationskern/EPIC.md` (Fork)
+- Unlocks: None

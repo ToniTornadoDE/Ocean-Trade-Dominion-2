@@ -1,0 +1,84 @@
+# Story 015: Bediente Linien und Neurechnen des Wegplans genau einmal
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regeln 8 und 15; AC-27, AC-74)
+**Requirement**: `TR-fracht-006`, `TR-fracht-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie, bedient)`), nimmt die Meldungen `linie_angelegt` und `linie_aufgeloest` des Liniennetzes an und rechnet den Wegplan nur dann neu, wenn sich die Menge der aktiven und bedienten Linien ändert. Mehrere Meldungen im selben Kommando setzen nur eine Schmutzmarke; die Rechnung läuft beim ersten Lesen oder in `abschluss_nach_aufruf()` genau einmal. Der Test-Seam `wegplan_rechnungen` zählt mit.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§2 Schmutzmarken, Hook `abschluss_nach_aufruf`, §8 Matrix Liniennetz → Fracht und Schiffe → Fracht); ADR-0008: Test- und Messinfrastruktur (Test-Seams)
+**ADR Decision Summary**: Mehrere Meldungen setzen nur eine Schmutzmarke; der Wegplan wird beim ersten Lesen oder spätestens im Hook genau einmal neu gerechnet. Meldungen sind direkte Aufrufe, keine Kern-Ereignisse.
+**ADR Version**: ADR-0005 2026-12-11 · ADR-0008 2026-12-07
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Schmutzmarke in einer ausdrücklichen Methode setzen, nicht über einen Setter.
+
+**Control Manifest Rules (this layer)**:
+- Required: Schmutzmarken in ausdrücklichen Methoden; Rechnung höchstens einmal je Kommando
+- Forbidden: `linie_angelegt` oder `linie_aufgeloest` als Kern-Ereignis; Signale
+- Guardrail: Ein Ruf, der die Menge nicht ändert, rechnet nichts neu
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-27** GIVEN Netz `WP` und `wegplan_rechnungen` = k, WHEN 50 `ladung_holen`, 50 `ladung_abgeben` und 2 Spieltage mit Entstehung laufen, THEN bleibt der Zähler k. Legt Liniennetz danach S = [2, 4] an und `SR-Double` ruft kein `linie_bedient`, bleibt er k; mit `linie_bedient(S, ja)`, Auflösen von L und `linie_bedient(M, nein)` ist er k + 3; danach bleibt er k + 3 bei `takt_setzen` für Q, einem zweiten `linie_bedient(M, nein)` und dem Auflösen der unbedienten Linie M.
+- [ ] **AC-74** GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4 und `wegplan_rechnungen` = k, WHEN im selben Kommando Liniennetz M auflöst und `SR-Double` `linie_bedient(M, nein)` ruft, im ersten Lauf in dieser Reihenfolge und im zweiten umgekehrt, THEN ist der Zähler in beiden Läufen k + 1, 3→5 führt über Q `hin`, und P ist am Ende beider Läufe gleich.
+
+---
+
+## Implementation Notes
+
+- Die Menge der bedienten Linien liegt im Zustand (Story 003 schreibt sie); die Menge der aktiven Linien kommt aus der Liniennetz-Lesesicht.
+- Neurechnung: Schmutzmarke je Besitzer; `wegplan_lesen` rechnet bei gesetzter Marke vor der Antwort neu, `abschluss_nach_aufruf()` rechnet übrig gebliebene Marken.
+- Folgen für wartende Ladung (Regel 7) behandelt Story 016; die Neurechnung ruft nur den Hook dafür.
+
+---
+
+## Out of Scope
+
+- Story 016: Besitz-Rückfall
+- Story 017: Neubau nach Laden und Fork
+
+---
+
+## Files
+
+- `src/systeme/fracht/fracht.gd`
+- `src/systeme/fracht/wegplan_cache.gd`
+- `tests/unit/fracht/fracht_wegplan_neurechnen_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/fracht/fracht_wegplan_neurechnen_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-014-wegplan-rechnung.md`; Epic `production/epics/liniennetz/EPIC.md` (Meldungen `linie_angelegt`, `linie_aufgeloest`)
+- Unlocks: `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`

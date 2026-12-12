@@ -1,0 +1,82 @@
+# Story 017: Wegplan nach Laden und Fork neu bauen
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regel 13; AC-46)
+**Requirement**: `TR-fracht-006`, `TR-fracht-012`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Der Wegplan gehört nicht in den Zustand. Die Story baut ihn im Hook `nach_laden_ableiten` als Schritt 8 des Ladeablaufs neu (nach der Übernahme der Abschnitte durch den Kern, vor der Kai-Zuweisung von Engpass) und nach einem Fork in `nach_fork_ableiten`. Vor dem ersten Ereignis nach dem Laden ist der Plan gültig.
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (§9 Ladefolge, Schritt 8); ADR-0005: Fachsystem-Modulvertrag (§2 `nach_laden_ableiten`, `nach_fork_ableiten`)
+**ADR Decision Summary**: Der Ladeablauf hat feste Schritte; abgeleitete Zustände wie der Fracht-Wegplan werden als Schritt 8 neu gerechnet. In der Ableitung liest ein System nur Lesesichten früherer Systeme in Systemordnung.
+**ADR Version**: ADR-0002 2026-12-12 · ADR-0005 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: ADR-0002 steht unter der Klausel „WebKit-Rollback-Test“; diese Story hängt nicht an IndexedDB, der Fake-Speicher genügt.
+
+**Control Manifest Rules (this layer)**:
+- Required: Ableitung nach Laden, Gründung und Fork in Systemordnung
+- Forbidden: Lesen von Zustand späterer Systeme in der Ableitung
+- Guardrail: Die Ableitung zählt zur Ladezeit (`load_first_ms` 3 000, `load_cached_ms` 1 000), ungemessen
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-46** GIVEN einen gespeicherten Stand mit Netz `WP`, WHEN er geladen wird, THEN ist `wegplan_rechnungen` vor dem ersten Ereignis nach dem Laden gestiegen, und `ladung_holen(2, L, hin, 100)` in der ersten Sekunde nach dem Laden liefert dieselben Posten wie im ungespeicherten Lauf.
+- [ ] Nach einem Fork (`nach_fork_ableiten`) hat der Fork einen gültigen Wegplan, und die Neurechnung im Fork ändert den Zähler des Hauptverlaufs nicht.
+
+---
+
+## Implementation Notes
+
+- Der Wegplan ist unveränderlich und darf zwischen Original und Fork geteilt werden, wenn der Fork ihn nicht ändert; sonst eigene Instanz.
+- Der Test lädt über den Fake-Speicher des Simulationskerns.
+
+---
+
+## Out of Scope
+
+- Story 026: Verlauf über Speichern und Laden und Fork-Vergleich
+- Das Verhalten bei fehlendem Abschnitt (Story 003)
+
+---
+
+## Files
+
+- `src/systeme/fracht/fracht.gd` (`nach_laden_ableiten`, `nach_fork_ableiten`)
+- `tests/integration/fracht/fracht_wegplan_laden_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/fracht/fracht_wegplan_laden_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; Epics `production/epics/simulationskern/EPIC.md`, `production/epics/liniennetz/EPIC.md`
+- Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`

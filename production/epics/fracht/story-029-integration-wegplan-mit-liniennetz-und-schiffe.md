@@ -1,0 +1,82 @@
+# Story 029: Integration: Wegplan mit Liniennetz und Schiffe
+
+> **Epic**: Fracht und Nachfrage
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/fracht-und-nachfrage.md` (Regeln 8 und 15; AC-53, AC-70, AC-75)
+**Requirement**: `TR-fracht-006`, `TR-fracht-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Reisen, dass der Wegplan bei Änderungen der Linienmenge genau einmal neu gerechnet wird, bevor das nächste Ereignis läuft, und dass `linie_bedient` von Schiffe und Reisen im selben Schritt genau einmal kommt.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§2 Hook `abschluss_nach_aufruf`, §8 Matrix Liniennetz → Fracht und Schiffe → Fracht)
+**ADR Decision Summary**: Meldungen sind direkte Aufrufe in einem Aufrufbaum; die Schmutzmarke wird beim Lesen oder spätestens im Hook abgearbeitet, sodass vor dem nächsten Ereignis der Zustand stimmt.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Aufrufprotokoll prüft die Reihenfolge der Meldungen
+- Forbidden: Meldungen als Kern-Ereignisse
+- Guardrail: Neurechnung höchstens einmal je Kommando
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/fracht-und-nachfrage.md`:*
+
+- [ ] **AC-53** GIVEN Netz `WP` über das echte Liniennetz, alle Linien bedient über `SR-Double`, WHEN Liniennetz L auflöst, THEN rechnet Fracht den Wegplan von Besitzer 1 genau einmal neu, bevor das nächste Ereignis läuft; 1→3 führt danach über Q `hin`, 2→5 meldet „kein Weg“.
+- [ ] **AC-70** GIVEN Netz `WP` mit echtem Schiffe und Reisen, je ein K von Besitzer 1 auf L und auf M, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4, WHEN `schiffszahl_setzen(M, 0)` angenommen wird, THEN ruft Schiffe und Reisen im selben Schritt genau einmal `linie_bedient(M, nein)`, die Ladung ist Welt-Ladung, und die Lesesicht meldet 3→4 „kein Weg“; nach `schiffszahl_setzen(M, 1)` kommt genau einmal `linie_bedient(M, ja)`.
+- [ ] **AC-75** GIVEN Netz `WP` mit echten Liniennetz und Schiffe und Reisen, je ein K von Besitzer 1 auf L, Q und M, an Hafen 3 eine wartende Ladung nach 4 und `wegplan_rechnungen` = k, WHEN `linie_aufloesen(M)` angenommen wird, THEN kommen im selben Kommando `linie_aufgeloest` für M und genau ein `linie_bedient(M, nein)`, der Zähler ist k + 1, die Ladung nach 4 ist Welt-Ladung, und 3→5 führt über Q `hin`.
+
+---
+
+## Implementation Notes
+
+- Die Kommandos `schiffszahl_setzen` und `linie_aufloesen` laufen über den Kommando-Port des Kerns (Besitzer 1, Testgerüst als Sender).
+- `K1` (Kommandoart in Journal und Log) ist erledigt; Kommandoarten stehen als Namen im Log.
+
+---
+
+## Out of Scope
+
+- Story 015: Zähler und Logic-Fälle mit `SR-Double`
+- Story 028: Umladen und Konkurrenz
+
+---
+
+## Files
+
+- `tests/integration/fracht/fracht_wegplan_integration_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/fracht/fracht_wegplan_integration_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`; Epics `production/epics/liniennetz/EPIC.md`, `production/epics/schiffe/EPIC.md`
+- Unlocks: None
