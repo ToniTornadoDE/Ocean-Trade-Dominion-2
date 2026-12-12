@@ -46,7 +46,7 @@ Keine.
 
 ## Offene Punkte vor Stories
 
-- **R3, dritter Web-Preset für den Testbuild:** Der Abbruchtest am iPhone erreicht heute kein Export-Preset. Der dritte Web-Preset muss vor der ersten Spielstand-Story in ADR-0003 §1 eingetragen werden (Gate-Check 2026-12-12, Bedenken 3).
+- **R3, dritter Web-Preset für den Testbuild — erledigt (Commit e1cea49f):** Preset mit Feature-Tag `testbau`, Hauptszene eine Testgerüst-Szene unter `tests/web/` (ADR-0003 §1, ADR-0008 §6). Es trägt Spielstand AC-38 und den Abbruchtest am iPhone.
 - **WebKit-Rollback-Test zuerst:** Der Abbruchtest am iPhone aus der Klausel „WebKit-Rollback-Test“ von ADR-0002 kommt als frühe Spike-Story vor die übrige Spielstand-Arbeit. Scheitert er, wird ADR-0002 erneut geöffnet, und die übrigen Stories dieses Epics müssen warten (Gate-Check 2026-12-12, Empfehlung 3).
 - **Weitere Prüfungen aus ADR-0002:** Übergabe eines `PackedByteArray` von GDScript an JavaScript, binäre IndexedDB-Schlüssel und `DataView.getBigInt64` in Safari, Base64-Auffüllung von `Marshalls.raw_to_base64` und das Laden des Brücken-Skripts aus `res://` im Export sind noch am Build zu prüfen.
 

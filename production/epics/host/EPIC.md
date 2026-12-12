@@ -36,7 +36,7 @@ Diese drei TR-IDs gehören fachlich zu Messung und Zeitraffer; ihre Umsetzung li
 
 ## Offene Punkte vor Stories
 
-- **R3, dritter Web-Preset für den Testbuild:** Der Abbruchtest am iPhone erreicht heute kein Export-Preset. Der dritte Web-Preset muss vor der ersten Spielstand-Story in ADR-0003 §1 eingetragen werden; der Host besitzt Export und Auslieferung nach ADR-0003 §1 (Gate-Check 2026-12-12, Bedenken 3).
+- **R3, dritter Web-Preset für den Testbuild — erledigt (Commit e1cea49f):** Preset mit Feature-Tag `testbau`, Hauptszene eine Testgerüst-Szene unter `tests/web/` (ADR-0003 §1, ADR-0008 §6). Es trägt Spielstand AC-38 und den Abbruchtest am iPhone.
 - **Web-Plattform-Bündel nicht in diesem Epic:** Zoom und Gesten, Safe Area, Bildschirmtastatur, AccessKit und PWA (Web-Manifest, Service Worker, Offline-Start) brauchen eine eigene ADR vor den Presentation-Epics. Dazu gehören auch TR-einstieg-003 und TR-einstieg-004, deren Text oder ADR-Zuordnung zwar den Host nennt, die aber diesem Bündel zugeordnet sind.
 - **Ungemessene Budgets:** `draw_call_limit` (heute `null`) und `memory_ceiling_mb` (512 als Annahme) in `project.yaml` werden aus dem ersten Bau-Profil gesetzt (Gate-Check 2026-12-12, Bedenken 5).
 - **Prüfungen aus ADR-0003 am Build:** Verhalten von `_process` mit `low_processor_mode=true` im Web, Drosselung über `Engine.max_fps`, synchroner `visibilitychange`-Callback vor dem Einfrieren in Safari und 30-Hz-Drosselung im iOS-Stromsparmodus sind noch zu prüfen. Die Grenzwerte der Revisionsklausel „Messung an Prüfpunkt A“ fehlen in `production/estimates/pruefpunkt-a-messliste.md`.
