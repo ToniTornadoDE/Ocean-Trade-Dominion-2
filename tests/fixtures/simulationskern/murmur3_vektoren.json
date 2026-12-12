@@ -1,0 +1,131 @@
+{
+	"quelle": "Referenz: MurmurHash3 x86 32 (Standard, Python-Fassung, gegen veroeffentlichte Vektoren geprueft), 12 Byte little-endian: quelle, ereignisart, index; Seed = welt_seed.",
+	"vektoren": [
+		{
+			"welt_seed": 0,
+			"quelle": 0,
+			"ereignisart": 0,
+			"index": 0,
+			"erwartet": 3644920907
+		},
+		{
+			"welt_seed": 0,
+			"quelle": 0,
+			"ereignisart": 0,
+			"index": 1,
+			"erwartet": 1606141226
+		},
+		{
+			"welt_seed": 1,
+			"quelle": 0,
+			"ereignisart": 0,
+			"index": 0,
+			"erwartet": 1262911408
+		},
+		{
+			"welt_seed": 0,
+			"quelle": 1,
+			"ereignisart": 0,
+			"index": 0,
+			"erwartet": 3563421123
+		},
+		{
+			"welt_seed": 0,
+			"quelle": 0,
+			"ereignisart": 1,
+			"index": 0,
+			"erwartet": 1862843117
+		},
+		{
+			"welt_seed": 0,
+			"quelle": 17,
+			"ereignisart": 40,
+			"index": 3,
+			"erwartet": 3028709190
+		},
+		{
+			"welt_seed": 12345,
+			"quelle": 7,
+			"ereignisart": 3,
+			"index": 0,
+			"erwartet": 1398953591
+		},
+		{
+			"welt_seed": 12345,
+			"quelle": 7,
+			"ereignisart": 3,
+			"index": 1,
+			"erwartet": 2767958620
+		},
+		{
+			"welt_seed": 12345,
+			"quelle": 7,
+			"ereignisart": 3,
+			"index": 2,
+			"erwartet": 462335096
+		},
+		{
+			"welt_seed": 4294967295,
+			"quelle": 2147483647,
+			"ereignisart": 65535,
+			"index": 4294967295,
+			"erwartet": 3002335227
+		},
+		{
+			"welt_seed": 2538058380,
+			"quelle": 8388613,
+			"ereignisart": 255,
+			"index": 100,
+			"erwartet": 3964331989
+		},
+		{
+			"welt_seed": 3735928559,
+			"quelle": 2147483647,
+			"ereignisart": 65535,
+			"index": 2147483648,
+			"erwartet": 783398281
+		},
+		{
+			"welt_seed": 1,
+			"quelle": 1,
+			"ereignisart": 1,
+			"index": 1,
+			"erwartet": 1887615129
+		},
+		{
+			"welt_seed": 42,
+			"quelle": 4194304,
+			"ereignisart": 12,
+			"index": 999999,
+			"erwartet": 3521992999
+		},
+		{
+			"welt_seed": 2147483648,
+			"quelle": 300,
+			"ereignisart": 4,
+			"index": 70000,
+			"erwartet": 1764559976
+		},
+		{
+			"welt_seed": 4294967295,
+			"quelle": 0,
+			"ereignisart": 0,
+			"index": 0,
+			"erwartet": 365221351
+		},
+		{
+			"welt_seed": 0,
+			"quelle": 0,
+			"ereignisart": 0,
+			"index": 4294967295,
+			"erwartet": 413749317
+		},
+		{
+			"welt_seed": 7,
+			"quelle": 8,
+			"ereignisart": 9,
+			"index": 10,
+			"erwartet": 3959785397
+		}
+	]
+}

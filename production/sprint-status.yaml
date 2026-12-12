@@ -78,7 +78,7 @@ stories:
     name: "Zufall: zufall_wert und zufall_bereich"
     file: "production/epics/simulationskern/story-003-zufall-wert-und-bereich.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
