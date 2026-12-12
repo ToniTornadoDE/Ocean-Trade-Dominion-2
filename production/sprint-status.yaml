@@ -33,7 +33,7 @@ stories:
     name: "Ports KommandoPort, PrognosePort, LesesichtPort, EreignisstromPort, NachweisPort und Datentypen"
     file: "production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

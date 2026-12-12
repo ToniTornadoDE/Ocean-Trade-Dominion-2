@@ -1,0 +1,16 @@
+## Lesezugriff der Darstellung auf den Kern (ADR-0007 §3, ADR-0001 Entscheidung 2).
+##
+## Alle Rückgaben sind unveränderlich oder Kopien; Lesen ändert nichts.
+@abstract
+class_name LesesichtPort
+extends RefCounted
+
+
+## Liefert den letzten Snapshot; unveränderlich, [member Snapshot.snapshot_id] streng steigend.
+@abstract func snapshot() -> Snapshot
+
+## Liefert den Status des Kerns: Zustand, Grund, arbeit_offen, oeffnen_seit, Fortschritt.
+@abstract func kern_status() -> KernStatus
+
+## Liefert Kopien der Log-Einträge ab [param ab_index], höchstens [param max_n].
+@abstract func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]

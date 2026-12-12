@@ -1,6 +1,19 @@
-## Kommando an den Kern (ADR-0005; Story 006 des Simulationskerns).
+## Kommando an den Kern (ADR-0005 Abschnitt 4, Kern Regel 11).
 ##
-## PLATZHALTER: [SpeicherPort] braucht den Typ für den Parser. Story 006 ergänzt
-## Zeitstempel, Besitzer, Art, Nutzdaten und Eingriffs-ID und ersetzt diese Datei.
+## Reiner Wertträger. Phase 255 und Quelle 0 setzt der Kern bei der Annahme; sie
+## stehen nicht im Typ. Die Kommandoart ist ein Name (Befund K1): Journal und
+## Kommando-Log speichern den Namen als Text, nie eine Nummer. Die Nummer
+## (65 536 + Nummer) gibt es nur im Ereignisstrom, der nie gespeichert wird.
 class_name Kommando
 extends RefCounted
+
+## Zeitstempel des Kommandos in ganzen Sekunden Spielzeit; der Kern setzt ihn bei der Annahme.
+var zeitstempel: int = 0
+## Besitzer des Kommandos (1 = Spieler, größere Werte = KI-Reedereien nach ADR-0005).
+var besitzer: int = 0
+## Kommandoart als Name, zum Beispiel &"linie_kaufen". Nie eine Nummer.
+var art: StringName = &""
+## Nutzdaten der Art als Wertbaum (nur Werte, keine Objekte), damit Journal und Log sie speichern können.
+var nutzdaten: Dictionary = {}
+## Eingriffs-ID: 0 für KI-Kommandos und nicht angenommene Kandidaten; die ID eines Spielereingriffs vergibt der Kern.
+var eingriff_id: int = 0

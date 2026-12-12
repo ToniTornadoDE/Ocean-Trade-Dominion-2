@@ -1,12 +1,12 @@
 # Story 006: Ports `KommandoPort`, `PrognosePort`, `LesesichtPort`, `EreignisstromPort`, `NachweisPort` und Datentypen
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h; die Datentypen sind der Streitpunkt, bei Überschreitung teilen)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -62,10 +62,9 @@ Diese Story legt die fünf Ports an, über die andere Systeme mit dem Kern sprec
 ## Files
 
 - `src/kern/ports/kommando_port.gd`, `prognose_port.gd`, `lesesicht_port.gd`, `ereignisstrom_port.gd`, `nachweis_port.gd`
-- `src/kern/kommando.gd`, `pruef_ergebnis.gd`, `wirkung.gd`, `ereignis.gd`, `gruendung.gd`, `kontroll_auftrag.gd`, `lade_ergebnis.gd`
+- `src/kern/kommando.gd`, `pruef_ergebnis.gd`, `wirkung.gd`, `ereignis.gd`, `gruendung.gd`, `kontroll_auftrag.gd`
+- Platzhalter für Signaturtypen: `src/kern/snapshot.gd`, `kern_status.gd`, `log_eintrag.gd`, `src/kern/nachweis/halt_marke.gd`, `src/kern/modul/lesesicht.gd`, `lesesicht_register.gd`
 - `tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd`
-
----
 
 ## QA Test Cases
 
