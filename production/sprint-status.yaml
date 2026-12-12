@@ -184,7 +184,7 @@ stories:
     name: "FakeSpeicher mit Fehlermodi"
     file: "production/epics/simulationskern/story-010-fake-speicher.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

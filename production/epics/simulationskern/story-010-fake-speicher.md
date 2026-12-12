@@ -1,12 +1,12 @@
 # Story 010: `FakeSpeicher` mit Fehlermodi
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -58,8 +58,6 @@ Die Integrationstests zum Speichern und Laden brauchen einen Speicher, der Fehle
 
 - `tests/support/fakes/fake_speicher.gd`
 - `tests/unit/simulationskern/simulationskern_fake_speicher_test.gd`
-
----
 
 ## QA Test Cases
 
