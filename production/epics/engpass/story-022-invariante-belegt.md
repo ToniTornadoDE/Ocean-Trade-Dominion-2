@@ -1,0 +1,83 @@
+# Story 022: Invariante `belegt` gegen Schiffe Am Kai
+
+> **Epic**: Engpass und Grundsätze
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/engpass-und-grundsaetze.md` (Edge Case „Spielstand geladen“)
+**Requirement**: `TR-engpass-006`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft. Die Invarianten-Prüfung über Systemgrenzen (ADR-0002 §9 Schritt 10, ADR-0005 §9) prüft das über Lesesichten: Nach dem Laden im Spielerbetrieb gelingt das Laden, E steigt je verletzter Invariante um 1, der Host protokolliert den ersten Fall lokal. Im Testbau läuft sie zusätzlich nach jedem Ereignis und Kommando. Diese Story baut die Invariante von Engpass. Zu den GDD-ACs gibt es dafür kein eigenes Kriterium; die ACs unten stammen aus dem Edge Case und den ADRs.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§9 Invarianten); ADR-0002 (§9 Schritt 10)
+**ADR Decision Summary**: Invarianten lesen nur Lesesichten und laufen in Systemordnung; Verstoß nach dem Laden lässt das Laden gelingen, erhöht E je Verstoß und wird protokolliert.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Invarianten lesen ausschließlich Lesesichten
+- Forbidden: Invariante ändert Zustand
+- Guardrail: im Testbau nach jedem Ereignis und Kommando
+
+---
+
+## Acceptance Criteria
+
+*Aus dem Edge Case der GDD und ADR-0005 §9 (kein GDD-AC):*
+
+- [ ] GIVEN `belegt` gleich der Zahl der Schiffe Am Kai je Paar, WHEN `invarianten()` läuft, THEN meldet sie keinen Verstoß.
+- [ ] GIVEN `belegt` 2 und ein Schiff Am Kai in der Lesesicht von Schiffe, WHEN `invarianten()` läuft, THEN meldet sie einen Verstoß mit Besitzer und Hafen; Zustand und P bleiben unverändert.
+- [ ] GIVEN einen Verstoß nach dem Laden im Spielerbetrieb, WHEN die Invarianten laufen, THEN steigt E um 1 je verletzter Invariante, das Laden gelingt.
+
+---
+
+## Implementation Notes
+
+- Die Methode `invarianten()` ist ein optionaler Hook der Basisklasse `Fachsystem`. Wie E steigt, regelt der Kern (Spielstand Epic, `production/epics/spielstand/story-030-kern-laden-uebernahme.md`); diese Story liefert nur die Verstöße.
+- Weitere Prüfungen (Warteschlange nur Schiffe desselben Besitzers, `stau_seit` `KEINE` genau bei leerer Warteschlange) sind kein Teil der ADR-Aufzählung; sie sind als Vorschlag zu behandeln und hier nicht gefordert.
+
+---
+
+## Out of Scope
+
+- Epic `spielstand`: Auswertung und Protokoll der Verstöße
+- Story 025: Reihenfolge Schritt 9 vor Schritt 10
+
+---
+
+## Files
+
+- `src/systeme/engpass/engpass.gd`
+- `tests/unit/engpass/engpass_invariante_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/engpass/engpass_invariante_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/engpass/story-010-kai-verlassen-und-fehlaufrufe.md`; `production/epics/schiffe/story-030-lesesicht.md` (Lesesicht der Schiffe; sie nennt „Am Kai“ nicht ausdrücklich, offener Punkt im Bericht)
+- Unlocks: `production/epics/engpass/story-025-integration-ladefolge-schritt-9.md`

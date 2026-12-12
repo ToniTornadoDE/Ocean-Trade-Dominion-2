@@ -1,0 +1,82 @@
+# Story 025: Integration: Kai-Zuweisung als Schritt 9 der Ladefolge
+
+> **Epic**: Engpass und Grundsätze
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/engpass-und-grundsaetze.md` (Edge Case „neue Regeldaten ändern `start_kais`“; Formulas, Absatz Regeldaten außerhalb des Bereichs)
+**Requirement**: `TR-engpass-009`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läuft als Schritt 9 nach der Übernahme des Spielstands und dem Neubau des Fracht-Wegplans (Schritt 8), vor der Invarianten-Prüfung (Schritt 10) und bevor die Journal-Einträge wirken. Regeldaten außerhalb des Bereichs lassen das Spiel nicht starten, beide Plätze bleiben unberührt, einen Rückfall gibt es nicht. Zu den GDD-ACs gibt es dafür kein eigenes Kriterium; die ACs stammen aus dem Edge Case und ADR-0002 §9.
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (§9); ADR-0004 (§5)
+**ADR Decision Summary**: Ladefolge in fester Reihenfolge; ungültige Regeldaten Klasse A beenden den Start ohne Schreiben, einen Rückfall auf alte Regeldaten gibt es nicht.
+**ADR Version**: 2026-12-12
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Reihenfolge der Schritte 7 bis 11; ein scheiternder Abschnitt lässt das ganze Laden scheitern
+- Forbidden: Zuweisung vor dem Wegplan oder nach der Invarianten-Prüfung
+- Guardrail: Ableitung nach dem Laden zählt zur Ladezeit
+
+---
+
+## Acceptance Criteria
+
+*Aus dem Edge Case der GDD und ADR-0002 §9 (kein GDD-AC):*
+
+- [ ] GIVEN einen Spielstand mit Wartenden an Hafen 2 und neue Regeldaten mit höherem `start_kais`, WHEN geladen wird, THEN protokolliert das Aufrufprotokoll Schritt 8 (Wegplan) vor Schritt 9 (Zuweisung mit `kai_zugewiesen`) vor Schritt 10 (Invarianten) vor dem Wirken der Journal-Einträge.
+- [ ] GIVEN ein zugewiesenes Schiff, WHEN `kai_zugewiesen` im Schritt 9 läuft, THEN lädt es über das echte Fracht den Wegplan des Besitzers.
+- [ ] GIVEN Regeldaten mit `umstieg_grenze_teu` 599 bei `kapazitaet_max` 300, WHEN das Spiel startet, THEN startet es nicht, und beide Plätze bleiben unberührt.
+
+---
+
+## Implementation Notes
+
+- Der Test nutzt das Kern-Laden aus `production/epics/spielstand/story-030-kern-laden-uebernahme.md`, die Regeldatenänderung aus `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md` und den Neubau des Wegplans aus `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`; die Schiffe liefert Epic `schiffe`.
+- Der Start-Abbruch bei ungültigen Regeldaten gehört im Kern zu Weltdaten und Simulationskern; dieser Test belegt nur, dass Engpass-Werte ihn auslösen (Story 001).
+
+---
+
+## Out of Scope
+
+- Story 023: Zuweisungslogik
+- Story 022: Invariante
+
+---
+
+## Files
+
+- `tests/integration/engpass/engpass_ladefolge_schritt9_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/engpass/engpass_ladefolge_schritt9_test.gd` OR playtest doc
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/engpass/story-023-zuweisung-bei-gestiegenem-start-kais.md`, `production/epics/engpass/story-022-invariante-belegt.md`, `production/epics/spielstand/story-030-kern-laden-uebernahme.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/schiffe/story-017-kai-zugewiesen-loeschen-und-laden.md`
+- Unlocks: `production/epics/engpass/story-033-integration-speichern-laden-nachholen.md`

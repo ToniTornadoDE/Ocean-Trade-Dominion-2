@@ -1,0 +1,82 @@
+# Story 010: `kai_verlassen` und Fehlaufrufe
+
+> **Epic**: Engpass und Grundsätze
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/engpass-und-grundsaetze.md` (Regel 5; Edge Case „Fehlaufrufe“; AC-13, AC-15)
+**Requirement**: `TR-engpass-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+`kai_verlassen(schiff, hafen)` nimmt das Schiff aus der Warteschlange, ohne `belegt` zu ändern. Ist sie danach leer, gilt `stau_seit` gleich `KEINE`. Aufrufe, die nicht zum Zustand passen, ändern nichts und erhöhen den Fehlerzähler E des Kerns um 1.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§8, §13)
+**ADR Decision Summary**: Fehlaufrufe lassen den Zustand und erhöhen E über die einzige Methode `Kern.fehler_melden(art, schluessel)`.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Fehlaufruf meldet über `Kern.fehler_melden`; kein eigener Zähler
+- Forbidden: `belegt` unter 0
+- Guardrail: Zustand und Prüfsumme bleiben nach einem Fehlaufruf unverändert
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-13** GIVEN S2 als einzigen Wartenden, WHEN `kai_verlassen(S2)` kommt, THEN bleibt `belegt`, die Warteschlange ist leer, `stau_seit` `KEINE`, kein `kai_zugewiesen`.
+- [ ] **AC-15** GIVEN S1 am Kai, S2 wartend, WHEN `kai_anfragen(S1)`, `kai_anfragen(S2)`, `kai_freigeben(S2)`, `kai_verlassen(S1)` kommen, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert, E steigt um 4. `kai_freigeben` bei `belegt` 0 lässt `belegt` 0, E steigt um 1.
+
+---
+
+## Implementation Notes
+
+- Fehlaufrufe: `kai_anfragen` für ein Schiff, das schon am Kai oder in der Warteschlange ist; `kai_freigeben` für ein Schiff, das nicht am Kai ist; `kai_verlassen` für ein Schiff, das nicht wartet.
+- „Schiff am Kai“ führt der Zustand nicht als Liste (nur `belegt`); die Prüfung für `kai_freigeben` und `kai_anfragen` nutzt darum die Lesesicht von Schiffe (Zustand des Schiffs). Das Double aus Story 004 liefert sie. Reicht `belegt` allein nicht, ist das ein offener Punkt für den Bericht.
+
+---
+
+## Out of Scope
+
+- Story 022: Invariante `belegt` gegen Schiffe
+- Aufrufer in Schiffe: `production/epics/schiffe/story-016-ankunft-und-kai-anfrage.md` (`kai_anfragen`), `production/epics/schiffe/story-019-liegezeit-ende-und-abfahrt-reservieren.md` (`kai_freigeben`), `production/epics/schiffe/story-026-linie-aufgeloest.md` (`kai_verlassen`)
+
+---
+
+## Files
+
+- `src/systeme/engpass/engpass.gd`
+- `tests/unit/engpass/engpass_kai_verlassen_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/engpass/engpass_kai_verlassen_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/engpass/story-008-kai-anfragen.md`, `production/epics/engpass/story-009-kai-freigeben-und-zuweisen.md`
+- Unlocks: `production/epics/engpass/story-022-invariante-belegt.md`

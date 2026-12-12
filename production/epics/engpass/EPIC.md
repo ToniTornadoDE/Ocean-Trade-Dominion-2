@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/engpass-und-grundsaetze.md
 > **Architecture Module**: `src/systeme/engpass/` (Core-Fachsystem Engpass)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories engpass`
+> **Stories**: 34 stories (alle Ready), siehe Tabelle `## Stories`
 
 ## Overview
 
@@ -45,10 +45,49 @@ Keine.
 - **K1, Kommandoart in Journal und Log — erledigt (2026-12-12):** Journal und Kommando-Log kodieren die Kommandoart als Namen, nie als Nummer (ADR-0002, ADR-0005 Abschnitt 4, Control Manifest).
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories; die übrigen offenen Fragen (`umstieg_grenze_teu`, Lesbarkeit der Marke, Töne) haben die Frist Prüfpunkt A oder Audio.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Regeldaten von Engpass prüfen | Logic | Ready | ADR-0004 |
+| 002 | Formeln Schwere, Kai-Last und kurze Liegezeit | Logic | Ready | ADR-0001 |
+| 003 | Modulhülle `Engpass`, `EngpassApi` und Anmeldung beim Kern | Integration | Ready | ADR-0005 |
+| 004 | Testgerüst: Fixture `EG-Netz`, `SR-Double`, `FN-Double`, Wirtschaft-Double | Config/Data | Ready | ADR-0008 |
+| 005 | Datenmodell: Kai-Paar, Anfrage und Grundsätze | Logic | Ready | ADR-0005 |
+| 006 | Zustandsabschnitt `engpass` schreiben und lesen | Logic | Ready | ADR-0002 |
+| 007 | Kaikapazität und Belegung lesen | Logic | Ready | ADR-0005 |
+| 008 | `kai_anfragen` | Logic | Ready | ADR-0005 |
+| 009 | `kai_freigeben` und Zuweisung Schiff für Schiff | Logic | Ready | ADR-0005 |
+| 010 | `kai_verlassen` und Fehlaufrufe | Logic | Ready | ADR-0005 |
+| 011 | `kais_setzen`: Teilprüfung | Logic | Ready | ADR-0005 |
+| 012 | `kais_setzen`: Teilwirkung | Logic | Ready | ADR-0005 |
+| 013 | Grundsatz Am Kai: Ordnungen `zuerst_da`, `dichter_takt`, `wenig_arbeit` | Logic | Ready | ADR-0005 |
+| 014 | Alterssicherung | Logic | Ready | ADR-0005 |
+| 015 | `grundsatz_setzen`: Prüfkette und Kommandoname | Logic | Ready | ADR-0005 |
+| 016 | `grundsatz_setzen`: Wirkung | Logic | Ready | ADR-0005 |
+| 017 | `lade_regeln` für Fracht | Logic | Ready | ADR-0005 |
+| 018 | `wert_ersatz` für die Wahl `wertvoll` | Logic | Ready | ADR-0005 |
+| 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Ready | ADR-0005, ADR-0007 |
+| 020 | Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie | Logic | Ready | ADR-0005 |
+| 021 | Lesesicht je Besitzer: Engpassliste und Gesamtzahl | Logic | Ready | ADR-0005, ADR-0007 |
+| 022 | Invariante `belegt` gegen Schiffe Am Kai | Logic | Ready | ADR-0005, ADR-0002 |
+| 023 | Zuweisung beim Laden bei gestiegenem `start_kais` | Logic | Ready | ADR-0002 |
+| 024 | Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma | Logic | Ready | ADR-0001 |
+| 025 | Integration: Kai-Zuweisung als Schritt 9 der Ladefolge | Integration | Ready | ADR-0002, ADR-0004 |
+| 026 | Integration: Wartende gehen vor neu Ankommenden (Phase 20 vor 40) | Integration | Ready | ADR-0005 |
+| 027 | Integration: Wahlen Beim Laden mit echtem Fracht | Integration | Ready | ADR-0005 |
+| 028 | Integration: `kurz_laden` mit echtem Fracht und Schiffe | Integration | Ready | ADR-0005 |
+| 029 | Integration: Umsteige-Bremse und zurückgegebene Ladung | Integration | Ready | ADR-0005 |
+| 030 | Integration: keine Verklemmung der Umsteige-Bremse | Integration | Ready | ADR-0005 |
+| 031 | Integration: Stabilität der Umsteige-Bremse über 60 Tage | Integration | Ready | ADR-0008, ADR-0005 |
+| 032 | Integration: bitgleiche Doppelläufe | Integration | Ready | ADR-0001, ADR-0008 |
+| 033 | Integration: live, Nachholen und Speichern/Laden | Integration | Ready | ADR-0002 |
+| 034 | Integration: Fork mit `grundsatz_setzen` und `kai_kaufen` | Integration | Ready | ADR-0001, ADR-0005 |
+
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/engpass-und-grundsaetze.md verified, except those of the outsourced TR-engpass-010 (AC-39), which the Presentation epic verifies
+- Every acceptance criterion of design/gdd/engpass-und-grundsaetze.md verified, except the presentation criteria AC-33 to AC-43 (Visual/Feel, UI and the outsourced TR-engpass-010), which the Presentation epic verifies, AC-5, which Investitionen und Netzstile verifies, and the web part of AC-29, which the web platform measurement verifies
 - Logic and Integration stories have passing tests in the test root (`tests/unit/engpass/`, `tests/integration/engpass/`)
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)
