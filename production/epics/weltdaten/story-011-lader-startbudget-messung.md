@@ -1,0 +1,82 @@
+# Story 011: Messung des Startbudgets der Regeldaten-Prüfung
+
+> **Epic**: Weltdaten
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: S
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/weltdaten.md`
+**Requirement**: `TR-weltdaten-011`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0004: Regeldaten, Weltdaten und Datenformat
+**ADR Decision Summary**: Das Startbudget der Prüfung (Stufen 1 bis 6) beträgt vorläufig höchstens 100 ms beim MVP-Umfang und höchstens 250 ms bei 25 Häfen und 300 Distanzen, gemessen als Summe über 100 Läufe im selben Aufruf geteilt durch 100, weil die Timer-Auflösung in Safari 1 ms beträgt. Die Messung gehört in die Story des Laders (Nutzerentscheidung 2026-11-24).
+**ADR Version**: 2026-11-23
+
+**Engine**: Godot 4.7.2 | **Risk**: MEDIUM
+**Engine Notes**: Headless-Messung ist ein Richtwert; das Budget gilt für das iPhone 18 Pro, das hier nicht verfügbar ist. Die Story misst auf dem Entwicklungsrechner und im Testbuild-Chromium und nennt das Gerät im Beleg.
+
+**Control Manifest Rules (this layer)**:
+- Required: Messung als Summe über 100 Läufe; Performance-Tests nennen Schwelle und scheitern bei Überschreitung.
+- Forbidden: Wanduhr-Aufrufe im Kern (der Messcode liegt im Test, nicht im Lader).
+- Guardrail: Startbudget Stufen 1 bis 6 ≤ 100 ms (MVP), ≤ 250 ms (25 Häfen), vorläufig.
+
+---
+
+## Acceptance Criteria
+
+*Aus GDD `design/gdd/weltdaten.md` (AC-28 Umfang) und ADR-0004 Abschnitt 8:*
+
+- [ ] Ein erzeugter Katalog mit MVP-Umfang (6 Regionen, 12 Häfen, 66 Distanzen, 2 Klassen) wird in 100 Läufen geladen; der Mittelwert ist ≤ 100 ms.
+- [ ] Ein erzeugter Katalog mit 25 Häfen und 300 Distanzen hat einen Mittelwert ≤ 250 ms.
+- [ ] Der Beleg in `production/qa/evidence/weltdaten-startbudget.md` nennt Rechner, Lauf, beide Mittelwerte und dass das iPhone-Gerät nicht gemessen wurde.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0004 Abschnitt 8:*
+
+Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt in `tests/fixtures/weltdaten/`. Die Messung ändert den Lader nicht. Überschreitet sie das Budget, wird der Befund an den technical-director gemeldet; das Budget ist vorläufig und nicht Freigabebedingung der ADR.
+
+---
+
+## Out of Scope
+
+- Messung auf dem iPhone (Host-Epic und Test-Messinfrastruktur).
+
+---
+
+## Files
+
+- `tests/fixtures/weltdaten/welt_katalog_fabrik.gd`
+- `tests/unit/weltdaten/weltdaten_lader_budget_test.gd`
+- `production/qa/evidence/weltdaten-startbudget.md`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/weltdaten/weltdaten_lader_budget_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`
+- Unlocks: None

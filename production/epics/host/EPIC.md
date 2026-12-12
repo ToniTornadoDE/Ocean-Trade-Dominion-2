@@ -4,7 +4,7 @@
 > **GDD**: keines; Anforderungen aus `design/gdd/simulationskern.md` (Uhr, Scheibenbudget, Sichtbarkeit) und ADR-0003
 > **Architecture Module**: `src/host/` (Host)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories host`
+> **Stories**: 23 stories (siehe Tabelle „Stories“ unten)
 
 ## Overview
 
@@ -42,6 +42,34 @@ Diese drei TR-IDs gehören fachlich zu Messung und Zeitraffer; ihre Umsetzung li
 - **Prüfungen aus ADR-0003 am Build:** Verhalten von `_process` mit `low_processor_mode=true` im Web, Drosselung über `Engine.max_fps`, synchroner `visibilitychange`-Callback vor dem Einfrieren in Safari und 30-Hz-Drosselung im iOS-Stromsparmodus sind noch zu prüfen. Die Grenzwerte der Revisionsklausel „Messung an Prüfpunkt A“ fehlen in `production/estimates/pruefpunkt-a-messliste.md`.
 
 Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(false)` und ruft `SpeicherPort` nicht selbst auf; den Platz und `zuletzt_aktiv` schreibt nur der Kern (Commit 3395718b, ADR-0003 §6).
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Export-Presets Spieler und Messbau | Config/Data | Ready | ADR-0003 |
+| 002 | Export-Preset Testbau mit Testgerüst-Szene | Config/Data | Ready | ADR-0003 |
+| 003 | Versionskennung im Export setzen (TR-messung-009, ADR-Lücke) | Config/Data | Ready | ADR-0003 (teilweise) |
+| 004 | HostUhr | Logic | Ready | ADR-0003 |
+| 005 | Host-Eingänge Zeitzonen-Versatz und Build-Kennung | Logic | Ready | ADR-0003 |
+| 006 | HostScheiben, Messen und Budget-Formel | Logic | Ready | ADR-0003 |
+| 007 | HostScheiben, Überzugsregel | Logic | Ready | ADR-0003 |
+| 008 | Host-Knoten und Hauptschleife | Integration | Ready | ADR-0003 |
+| 009 | Verdrahtung von Kern, Ports und Einstellungen | Integration | Ready | ADR-0003 |
+| 010 | Adapterwahl und Anmeldungen vor dem Laden | Integration | Ready | ADR-0003 |
+| 011 | Host-Dienste für die Darstellung | Logic | Ready | ADR-0003 |
+| 012 | Leerlaufmodus nach offener Arbeit | Logic | Ready | ADR-0003 |
+| 013 | Sichtbarkeit, Callbacks und Sicherungsanstoß über den Kern (TR-zeitraffer-010) | Integration | Ready | ADR-0003 |
+| 014 | Lücken-Erkennung und Fristen in sichtbarer Zeit | Logic | Ready | ADR-0003 |
+| 015 | Gründung und Welt-Seed | Logic | Ready | ADR-0003 |
+| 016 | Drosselungs-Erkennung, Durchsatz-Proxy und 30-Hz-Deckel | Logic | Ready | ADR-0003 |
+| 017 | Drosselung, Battery API und Aufheben | Logic | Ready | ADR-0003 |
+| 018 | MessbauSteuerung, Erzeugung und `zeichnen_erzwingen` | Integration | Ready | ADR-0003 |
+| 019 | Speicher-Sonde im Messbau | Integration | Ready | ADR-0003 |
+| 020 | Spike, `_process`-Takt und `Engine.max_fps` im Web | Integration | Ready | ADR-0003 |
+| 021 | Rückfallregel für `low_processor_usage_mode` (bedingt auf 020) | Logic | Ready | ADR-0003 |
+| 022 | Spike, `visibilitychange` vor dem Einfrieren in Safari | Integration | Ready | ADR-0003 |
+| 023 | Spike, 30-Hz-Takt im iOS-Stromsparmodus | Integration | Ready | ADR-0003 |
 
 ## Definition of Done
 

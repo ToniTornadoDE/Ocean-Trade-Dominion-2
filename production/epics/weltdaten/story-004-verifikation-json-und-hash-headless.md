@@ -1,0 +1,81 @@
+# Story 004: Verifikation JSON-Strings und SHA-256 (headless)
+
+> **Epic**: Weltdaten
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: S
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: —
+
+## Context
+
+**GDD**: `design/gdd/weltdaten.md`
+**Requirement**: `TR-weltdaten-005`, `TR-weltdaten-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0004: Regeldaten, Weltdaten und Datenformat
+**ADR Decision Summary**: Die ADR verlangt drei Prüfungen am Build, bevor die Datenschicht als belegt gilt: (1) `JSON.parse` liefert JSON-Strings unverändert als `String`, (2) `HashingContext` liefert überall denselben Abdruck, (3) die Dateien unter `assets/data/` landen ohne Import-Umwandlung im Export. Diese Story deckt (1) und den headless-Teil von (2).
+**ADR Version**: 2026-11-23
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Das JSON-Verhalten ist in Spike 1 belegt, steht aber nicht in der Engine-Referenz. Bei Abweichung wird ADR-0004 Superseded; die Story meldet das als Befund und ändert den Lader nicht selbst.
+
+**Control Manifest Rules (this layer)**:
+- Required: Jeder Zahlenwert in Daten steht als JSON-String; SHA-256 über `HashingContext`.
+- Forbidden: rohe JSON-Zahlen als Datenwerte.
+- Guardrail: Bei einem Engine-Upgrade ist das JSON-Verhalten neu zu prüfen; diese Tests sind dafür der Wächter.
+
+---
+
+## Acceptance Criteria
+
+*Aus ADR-0004 Engine Compatibility, Verification Required (1) und (2):*
+
+- [ ] `JSON.parse_string` liefert für `{"d": "65", "e": 65}` den Wert `"65"` mit `typeof == TYPE_STRING` und `65` mit einem Zahlentyp; die beiden sind unterscheidbar.
+- [ ] `HashingContext` SHA-256 liefert für drei feste Bytefolgen (leer, `abc`, 1 MiB Nullbytes) die bekannten Vergleichswerte in Kleinbuchstaben-Hex.
+- [ ] `Abdruck.rechnen` über eine feste Eingabe liefert in diesem Lauf einen Abdruck, den der Test als Konstante fest einträgt (Referenzwert für Story 005).
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0004 Engine Compatibility:*
+
+Der Test läuft headless mit dem Befehl aus `project.yaml` / `tests/README.md`. Den Referenzwert zu (3) legt der Test als Konstante unter `tests/fixtures/weltdaten/` ab, damit Story 005 ihn im Browser vergleichen kann. Der Spike-Hinweis (SPIKE-NOTE L32 und L34) bleibt Quelle, ersetzt den Test aber nicht.
+
+---
+
+## Out of Scope
+
+- Story 005: Browser (Chromium), Web-Export und Import-Umwandlung.
+
+---
+
+## Files
+
+- `tests/unit/weltdaten/weltdaten_engine_verifikation_test.gd`
+- `tests/fixtures/weltdaten/abdruck_referenz.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/weltdaten/weltdaten_engine_verifikation_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/weltdaten/story-003-abdruck-kodierung.md`
+- Unlocks: `production/epics/weltdaten/story-005-verifikation-web-export.md`

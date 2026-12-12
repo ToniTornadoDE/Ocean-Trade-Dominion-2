@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/weltdaten.md
 > **Architecture Module**: `src/welt/` (Regeldaten/Weltdaten)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories weltdaten`
+> **Stories**: 26 Stories angelegt (22 Ready, 4 Blocked), siehe Abschnitt „Stories“
 
 ## Overview
 
@@ -40,6 +40,39 @@ Abdeckung: 12 von 12 Anforderungen sind durch Accepted-ADRs gedeckt (Quelle: `do
 ## Untraced Requirements
 
 Keine.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Ganzzahl-Parser und Zahlen-Grammatik | Logic | Ready | ADR-0004 |
+| 002 | Fixture `M` (welt_mini) als konstante Daten | Config/Data | Ready | ADR-0004 |
+| 003 | Abdruck mit Normalisierung und SHA-256 | Logic | Ready | ADR-0004 |
+| 004 | Verifikation JSON-Strings und SHA-256 (headless) | Logic | Ready | ADR-0004 |
+| 005 | Verifikation im Web-Export (Chromium, Exportfilter) | Integration | Ready | ADR-0004 |
+| 006 | Schema der Regeldaten und Trennung von Darstellungsdaten | Logic | Ready | ADR-0004 |
+| 007 | WeltLeser, Regeldaten-Objekt und `hat_kennung` | Logic | Ready | ADR-0004 |
+| 008 | Lader Stufe 1 und Anfang Stufe 2 (Abdruck, leer, Felder, Zahlen) | Logic | Ready | ADR-0004 |
+| 009 | Lader Stufe 2, Bereiche, Kennungen und Verweise | Logic | Ready | ADR-0004 |
+| 010 | Lader Stufe 2, Tabellen und feste Prüfreihenfolge | Logic | Ready | ADR-0004 |
+| 011 | Messung des Startbudgets der Regeldaten-Prüfung | Logic | Ready | ADR-0004 |
+| 012 | Darstellung-Leser und nicht blockierender Fehlerpfad | Logic | Ready | ADR-0004 |
+| 013 | HausfarbenLeser (schmale Teilsicht für den Kern) | Logic | Ready | ADR-0004 |
+| 014 | Bauwerkzeug, Kartenlänge und Startwert einer Distanz | Logic | Ready | ADR-0004 |
+| 015 | Bauwerkzeug, Toleranzband und Dreiecksregel | Logic | Ready | ADR-0004 |
+| 016 | Bauwerkzeug, Umrissprüfung und Zerlegung in Strecken | Logic | Ready | ADR-0004 |
+| 017 | Bauwerkzeug, Land-Kollision der Bögen | Logic | Ready | ADR-0004 |
+| 018 | Bauwerkzeug, Bogenzahl, Knick und Überlauf-Warnung | Logic | Ready | ADR-0004 |
+| 019 | Bauwerkzeug, Hafenabstand und Referenzraum | Logic | Ready | ADR-0004 |
+| 020 | Bauwerkzeug, Namensschlüssel und Texttabelle | Logic | Ready | ADR-0004 |
+| 021 | Bauwerkzeug, Abdrücke je Version und Kennungsliste | Logic | Ready | ADR-0004 |
+| 022 | Bauwerkzeug, Hauptlauf und Aufrufoptionen | Integration | Ready | ADR-0004 |
+| 023 | Integration, ungültige Regeldaten stoppen den Start | Integration | Blocked | ADR-0004, ADR-0002 |
+| 024 | Integration, Regeldaten-Wechsel im Standardszenario | Integration | Blocked | ADR-0004 |
+| 025 | Integration, entfernte Kennung in Zustand und Kommando | Integration | Blocked | ADR-0004, ADR-0002 |
+| 026 | Integration, MVP-Datenbestand in der realen Datendatei | Integration | Blocked | ADR-0004 |
+
+Story 003 setzt den Wertbaum-Kodierer aus dem Epic simulationskern voraus. Die Stories 023 bis 025 warten auf Stories aus den Epics host, spielstand und simulationskern, Story 026 auf Karten- und Geld-Quelldaten.
 
 ## Offene Punkte vor Stories
 
