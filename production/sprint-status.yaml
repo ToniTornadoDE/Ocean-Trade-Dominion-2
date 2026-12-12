@@ -105,7 +105,7 @@ stories:
     name: "Export-Presets Spieler und Messbau"
     file: "production/epics/host/story-001-export-presets-spieler-messbau.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

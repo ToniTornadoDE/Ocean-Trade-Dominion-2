@@ -1,12 +1,12 @@
 # Story 001: Export-Presets Spieler und Messbau
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -54,10 +54,9 @@
 
 ## Files
 
-- `export_presets.cfg`
+- `export_presets.cfg` (von .gitignore erfasst, siehe Bericht)
 - `tests/unit/host/host_export_presets_test.gd`
-
----
+- `tests/unit/host/host_export_presets_test.gd.uid`
 
 ## QA Test Cases
 
