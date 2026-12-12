@@ -1,12 +1,12 @@
 # Story 001: Ganzzahl-Parser und Zahlen-Grammatik
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -59,8 +59,6 @@
 - `src/welt/ganzzahl.gd`
 - `src/welt/ganzzahl_ergebnis.gd`
 - `tests/unit/weltdaten/weltdaten_ganzzahl_test.gd`
-
----
 
 ## QA Test Cases
 

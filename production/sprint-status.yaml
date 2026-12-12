@@ -193,7 +193,7 @@ stories:
     name: "Ganzzahl-Parser und Zahlen-Grammatik"
     file: "production/epics/weltdaten/story-001-ganzzahl-parser.md"
     priority: nice-to-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
