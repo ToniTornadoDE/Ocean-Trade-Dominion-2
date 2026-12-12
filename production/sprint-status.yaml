@@ -148,7 +148,7 @@ stories:
     name: "Spike: WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung"
     file: "production/epics/spielstand/story-003-rollback-fall-b-auswertung.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 2
     blocker: ""

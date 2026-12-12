@@ -38,7 +38,7 @@ func test_fall_a_parameter_versuchszahl_ist_einstellbar_und_begrenzt() -> void:
 func test_ohne_fall_parameter_kein_fall() -> void:
 	assert_str(Block.fall_parameter("?szene=rollback")["fall"]).is_equal("")
 	assert_str(Block.fall_parameter("")["fall"]).is_equal("")
-	assert_str(Block.fall_parameter("?fall=b")["fall"]).is_equal("")
+	assert_str(Block.fall_parameter("?fall=c")["fall"]).is_equal("")
 
 
 # --- Wächter ----------------------------------------------------------------

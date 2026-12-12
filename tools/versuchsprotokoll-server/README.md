@@ -42,3 +42,16 @@ Protokollordner an und antwortet `{"datei": "<Name>"}`. Er überschreibt nie.
 Die Zeile trägt den in IndexedDB bestätigten Lauf-Zähler (`zaehler`). Fehlt ein
 Zähler, aber die Datei ist da, ging der Zähler verloren; fehlt die Datei, ging
 der Eintrag verloren.
+
+## Fall B (Story 003)
+
+- `?szene=rollback&fall=b[&versuche=20][&halten=10000][&neu=1]`: jeder Aufruf bewertet den
+  offenen Versuch (Platz A lesen, Zeile `fall_b`) und beginnt den nächsten (Startzeile
+  `fall_b_start`, 5-MB-Schreibtransaktion, die `halten` ms offen bleibt). Safari währenddessen
+  wegwischen und die Seite neu öffnen. `&neu=1` beginnt nach Lauf-Ende einen neuen Lauf.
+- `&ersatz=neuladen`: Chromium-Ersatz, die Seite lädt sich selbst neu; Zeilen tragen
+  `ersatz: true` und zählen nicht als Gerätebeleg.
+- `&fall=b&tab=zwei`: zweiter Tab, misst das Beanspruchen hinter einer offenen Transaktion
+  (Zeile `fall_b_tab2`).
+- Auswertung: `python3 -I tools/versuchsprotokoll-server/auswerten.py --protokoll "$PROTOKOLL" --fall beide`
+  (`--fall b`, `--ersatz` nur für den Chromium-Ersatz). Exit 0 nur bei „bestanden“.

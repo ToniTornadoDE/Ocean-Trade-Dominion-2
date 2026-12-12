@@ -93,22 +93,46 @@ static func protokollzeile(versuch: String, art: String, zaehler: int, platz_a: 
 const VERSUCHE_STANDARD: int = 50
 ## Obergrenze für `versuche=` im Startparameter.
 const VERSUCHE_MAX: int = 500
+## Sollzahl der unterbrochenen Versuche in Fall B (ADR-0002, Testskizze Fall B).
+const FALL_B_VERSUCHE_STANDARD: int = 20
+## Standarddauer in ms, die die Schreibtransaktion in Fall B offen bleibt (Zeit zum Wegwischen).
+const HALTEN_STANDARD_MS: int = 10000
+## Obergrenze für `halten=` in ms.
+const HALTEN_MAX_MS: int = 120000
 ## Rückgabe von `waechter_als_ganzzahl` für einen fehlenden Wächter.
 const WAECHTER_FEHLT: int = -1
 
 
-## Liest `fall=` und `versuche=` aus dem Startparameter (`location.search`). `fall`
-## ist "a" oder "" (kein bekannter Fall); `versuche` fällt bei fehlender, ungültiger
-## oder nicht positiver Angabe auf `VERSUCHE_STANDARD`, größere Werte auf `VERSUCHE_MAX`.
+## Liest die Startparameter aus `location.search`. `fall` ist "a", "b" oder "" (kein
+## bekannter Fall). `versuche` fällt bei fehlender, ungültiger oder nicht positiver
+## Angabe auf `VERSUCHE_STANDARD` (Fall A) bzw. `FALL_B_VERSUCHE_STANDARD` (Fall B),
+## größere Werte auf `VERSUCHE_MAX`. Nur Fall B: `ersatz=neuladen` (Chromium-Ersatz
+## für das Wegwischen), `neu=1` (neuen Lauf beginnen), `tab=zwei` (Messung im zweiten
+## Tab), `halten=<ms>` (Dauer der offenen Schreibtransaktion, höchstens `HALTEN_MAX_MS`).
 static func fall_parameter(suche: String) -> Dictionary:
-	var ergebnis: Dictionary = {"fall": "", "versuche": VERSUCHE_STANDARD}
+	var ergebnis: Dictionary = {"fall": "", "versuche": VERSUCHE_STANDARD, "ersatz": false, "neu": false, "tab": "", "halten": HALTEN_STANDARD_MS}
+	var versuche: int = 0
 	for teil: String in suche.trim_prefix("?").split("&", false):
 		if teil == "fall=a":
 			ergebnis["fall"] = "a"
+		elif teil == "fall=b":
+			ergebnis["fall"] = "b"
+		elif teil == "ersatz=neuladen":
+			ergebnis["ersatz"] = true
+		elif teil == "neu=1":
+			ergebnis["neu"] = true
+		elif teil == "tab=zwei":
+			ergebnis["tab"] = "zwei"
 		elif teil.begins_with("versuche=") and teil.trim_prefix("versuche=").is_valid_int():
-			var n: int = teil.trim_prefix("versuche=").to_int()
-			if n >= 1:
-				ergebnis["versuche"] = mini(n, VERSUCHE_MAX)
+			versuche = maxi(teil.trim_prefix("versuche=").to_int(), 0)
+		elif teil.begins_with("halten=") and teil.trim_prefix("halten=").is_valid_int():
+			var ms: int = teil.trim_prefix("halten=").to_int()
+			if ms >= 1:
+				ergebnis["halten"] = mini(ms, HALTEN_MAX_MS)
+	if versuche >= 1:
+		ergebnis["versuche"] = mini(versuche, VERSUCHE_MAX)
+	elif ergebnis["fall"] == "b":
+		ergebnis["versuche"] = FALL_B_VERSUCHE_STANDARD
 	return ergebnis
 
 
@@ -192,3 +216,140 @@ static func werte_fall_a_aus(zeilen: Array, lauf: String, soll: int) -> Dictiona
 	elif not fehlend.is_empty():
 		urteil = "UNVOLLSTAENDIG"
 	return {"urteil": urteil, "soll": soll, "bestanden": bestanden, "befunde": befunde, "fehlend": fehlend}
+
+
+# --- Fall B (Spielstand-Story 003): hartes Wegwischen -------------------------
+
+## Bewertet Platz A nach dem Neustart in Fall B. `alt` und `neu` sind die beiden
+## erlaubten Blöcke, `gelesen` Platz A, `waechter` der gelesene Wächter (alt: 1, neu: 2).
+## `zustand` ist der Zustand der Marke aus IndexedDB: "offen" (Schreiben unterbrochen oder
+## Seite beendet, bevor es bestätigt wurde) oder "fertig" (die Seite hat das Schreiben
+## bestätigt, es wurde also nicht unterbrochen). Bestanden heißt: Block bytegleich alt mit
+## Wächter 1 oder bytegleich neu mit Wächter 2. Alles andere (auch ein Block mit gültiger
+## Datenprüfsumme, der weder alt noch neu ist) ist ein Befund. `zaehlt` ist nur bei
+## "offen" wahr: ein durchgelaufenes Schreiben ist kein Abbruchversuch.
+static func bewerte_fall_b(alt: PackedByteArray, neu: PackedByteArray, gelesen: PackedByteArray, waechter: Variant, zustand: String) -> Dictionary:
+	var w: int = waechter_als_ganzzahl(waechter)
+	var ergebnis: String = "mischung"
+	var erwartet: int = WAECHTER_FEHLT
+	if gelesen.is_empty():
+		ergebnis = "leer"
+	elif gelesen == alt:
+		ergebnis = "alt"
+		erwartet = 1
+	elif gelesen == neu:
+		ergebnis = "neu"
+		erwartet = 2
+	var befunde: PackedStringArray = []
+	if ergebnis == "mischung":
+		befunde.append("Mischung: Platz A weder alter noch neuer Block (%d Byte, Datenprüfsumme %s)" % [gelesen.size(), "gültig" if ist_gueltig(gelesen) else "ungültig"])
+	elif ergebnis == "leer":
+		befunde.append("Platz A leer")
+	elif w != erwartet:
+		befunde.append("Wächter %d passt nicht zum %s Block (erwartet %d)" % [w, "alten" if ergebnis == "alt" else "neuen", erwartet])
+	return {
+		"bestanden": befunde.is_empty(),
+		"ergebnis": ergebnis,
+		"zaehlt": zustand == "offen",
+		"zustand": zustand,
+		"waechter": w,
+		"platz_a_gueltig": ist_gueltig(gelesen),
+		"platz_a_bytes": gelesen.size(),
+		"befund": "; ".join(befunde),
+	}
+
+
+## ID einer Protokolldatei von Fall B; `art` ist "start" oder "ergebnis".
+static func versuchskennung_fall_b(lauf: String, nr: int, art: String) -> String:
+	return "fallb-%s-%02d-%s" % [lauf, nr, art]
+
+
+## Startzeile eines Versuchs von Fall B; wird bestätigt, bevor das Schreiben beginnt.
+## `start_ms` ist der Startzeitpunkt (Date.now()), `ersatz` kennzeichnet den Chromium-Ersatz.
+static func protokollzeile_fall_b_start(lauf: String, nr: int, zaehler: int, start_ms: int, ersatz: bool, user_agent: String) -> Dictionary:
+	return {
+		"versuch": versuchskennung_fall_b(lauf, nr, "start"),
+		"art": "fall_b_start",
+		"lauf": lauf,
+		"nr": nr,
+		"zaehler": zaehler,
+		"start_ms": start_ms,
+		"ersatz": ersatz,
+		"user_agent": user_agent,
+	}
+
+
+## Ergebniszeile eines Versuchs von Fall B nach dem Neustart; `ergebnis` ist die
+## Rückgabe von `bewerte_fall_b`.
+static func protokollzeile_fall_b(lauf: String, nr: int, zaehler: int, start_ms: int, ergebnis: Dictionary, user_agent: String, ersatz: bool) -> Dictionary:
+	return {
+		"versuch": versuchskennung_fall_b(lauf, nr, "ergebnis"),
+		"art": "fall_b",
+		"lauf": lauf,
+		"nr": nr,
+		"zaehler": zaehler,
+		"start_ms": start_ms,
+		"ersatz": ersatz,
+		"bestanden": ergebnis.get("bestanden", false),
+		"zaehlt": ergebnis.get("zaehlt", false),
+		"ergebnis": ergebnis.get("ergebnis", ""),
+		"zustand": ergebnis.get("zustand", ""),
+		"waechter": ergebnis.get("waechter", WAECHTER_FEHLT),
+		"platz_a_gueltig": ergebnis.get("platz_a_gueltig", false),
+		"platz_a_bytes": ergebnis.get("platz_a_bytes", 0),
+		"befund": ergebnis.get("befund", ""),
+		"user_agent": user_agent,
+	}
+
+
+## Zeile der Messung im zweiten Tab: `dauer_ms` ist die Zeit bis das Beanspruchen
+## (Transaktion über `klein` und `plaetze`) fertig war; `abgeschlossen` falsch heißt,
+## es war nach der Wartegrenze noch nicht fertig. `kennung` macht die Datei eindeutig.
+static func protokollzeile_tab_zwei(kennung: int, dauer_ms: int, abgeschlossen: bool, user_agent: String) -> Dictionary:
+	return {
+		"versuch": "fallb-tab2-%d" % kennung,
+		"art": "fall_b_tab2",
+		"dauer_ms": dauer_ms,
+		"abgeschlossen": abgeschlossen,
+		"user_agent": user_agent,
+	}
+
+
+## Wertet die Ergebniszeilen eines Laufs von Fall B aus (nur `art == "fall_b"`, `lauf`
+## und `ersatz`). Urteil: BEFUND bei mindestens einem nicht bestandenen Versuch (auch
+## wenn er nicht zählt), sonst UNVOLLSTAENDIG, wenn weniger als `soll` bestandene und
+## zählende (unterbrochene) Versuche vorliegen, sonst BESTANDEN. Doppelte Nummern
+## zählen einmal.
+static func werte_fall_b_aus(zeilen: Array, lauf: String, soll: int, ersatz: bool) -> Dictionary:
+	var je_nr: Dictionary = {}
+	for z: Variant in zeilen:
+		if z is Dictionary and z.get("art", "") == "fall_b" and z.get("lauf", "") == lauf and bool(z.get("ersatz", false)) == ersatz:
+			je_nr[int(z.get("nr", 0))] = z
+	var gezaehlt: int = 0
+	var befunde: int = 0
+	var nicht_unterbrochen: int = 0
+	for z: Dictionary in je_nr.values():
+		if not bool(z.get("bestanden", false)):
+			befunde += 1
+		elif bool(z.get("zaehlt", false)):
+			gezaehlt += 1
+		else:
+			nicht_unterbrochen += 1
+	var urteil: String = "BESTANDEN"
+	if befunde > 0:
+		urteil = "BEFUND"
+	elif gezaehlt < soll:
+		urteil = "UNVOLLSTAENDIG"
+	return {"urteil": urteil, "soll": soll, "gezaehlt": gezaehlt, "befunde": befunde, "nicht_unterbrochen": nicht_unterbrochen}
+
+
+## Gesamturteil beider Fälle aus den Urteilen von `werte_fall_a_aus` und
+## `werte_fall_b_aus`: "Befund" bei einem Befund, "bestanden" nur wenn beide BESTANDEN
+## sind, sonst "offen". Das ist eine Ableitung für den Beleg; den Rollback-Entscheid
+## (ADR-Klausel) trifft der Nutzer.
+static func gesamturteil(urteil_a: String, urteil_b: String) -> String:
+	if urteil_a == "BEFUND" or urteil_b == "BEFUND":
+		return "Befund"
+	if urteil_a == "BESTANDEN" and urteil_b == "BESTANDEN":
+		return "bestanden"
+	return "offen"

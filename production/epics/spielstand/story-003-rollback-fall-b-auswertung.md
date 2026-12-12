@@ -1,12 +1,12 @@
 # Story 003: Spike — WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -54,11 +54,14 @@
 
 ## Files
 
-- `tests/web/rollback_bruecke.js`
-- `tests/web/testgeruest_rollback.gd`
-- `production/qa/evidence/spielstand-webkit-rollback-fall-b.md`
-
----
+- `tests/web/rollback_bruecke.js` (Fall B: Marke, Schreibtransaktion, Beanspruchen)
+- `tests/web/testgeruest_rollback.gd` (Fall-B-Schleife, zweiter Tab)
+- `tests/web/rollback_block.gd` (Parameter, Bewertung, Protokollzeilen, Auswertung, Gesamturteil)
+- `tests/unit/spielstand/spielstand_rollback_fall_b_test.gd` (neu, 25 Tests)
+- `tests/unit/spielstand/spielstand_rollback_fall_a_test.gd` (Parametertest: fall=b ist jetzt bekannt)
+- `tools/versuchsprotokoll-server/auswerten.py` (--fall a|b|beide, --ersatz)
+- `tools/versuchsprotokoll-server/README.md` (Fall B)
+- `production/qa/evidence/spielstand-webkit-rollback-fall-b.md` (Anleitung, Vorlage)
 
 ## QA Test Cases
 
