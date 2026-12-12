@@ -12,10 +12,17 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-sprint: 1
-goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
-start: "2026-12-14"
-end: "2026-12-27"
+# Sprint 2 (production/sprints/sprint-002.md). Die ersten zehn Einträge unter
+# stories sind das Carryover aus Sprint 1 (Priorität und Status unverändert).
+# Kopf von Sprint 1 vor der Umstellung (production/sprints/sprint-001.md):
+#   sprint: 1
+#   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
+#   start: "2026-12-14"
+#   end: "2026-12-27"
+sprint: 2
+goal: "Preset testbau mit Testgerüst-Szene und WebKit-Rollback-Spike (Spielstand 001 bis 003) bis auf die Handversuche am iPhone vorbereitet; Foundation von Host und Simulationskern in Abhängigkeitsreihenfolge weitergeführt (Versionskennung, Fakes)."
+start: "2026-12-28"
+end: "2027-01-10"
 generated: "2026-12-12"
 updated: "2026-12-12"
 
@@ -106,6 +113,96 @@ stories:
     file: "production/epics/host/story-001-export-presets-spieler-messbau.md"
     priority: should-have
     status: in-progress
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "host-002"
+    name: "Export-Preset Testbau mit Testgerüst-Szene"
+    file: "production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-001"
+    name: "Spike-Aufbau: Rollback-Szene im Testbau und Versuchsprotokoll"
+    file: "production/epics/spielstand/story-001-testbau-aufbau.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-002"
+    name: "Spike: WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch)"
+    file: "production/epics/spielstand/story-002-rollback-fall-a.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "spielstand-003"
+    name: "Spike: WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung"
+    file: "production/epics/spielstand/story-003-rollback-fall-b-auswertung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "host-003"
+    name: "Versionskennung im Export setzen"
+    file: "production/epics/host/story-003-build-kennung-im-export.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-009"
+    name: "Fakes FakeUhr, FakeScheibe, FakeSichtbarkeit"
+    file: "production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "host-005"
+    name: "Host-Eingänge Zeitzonen-Versatz und Build-Kennung"
+    file: "production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-010"
+    name: "FakeSpeicher mit Fehlermodi"
+    file: "production/epics/simulationskern/story-010-fake-speicher.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-001"
+    name: "Ganzzahl-Parser und Zahlen-Grammatik"
+    file: "production/epics/weltdaten/story-001-ganzzahl-parser.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-011"
+    name: "Testsysteme und KI-Stub"
+    file: "production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md"
+    priority: nice-to-have
+    status: backlog
     owner: ""
     estimate_days: 1
     blocker: ""
