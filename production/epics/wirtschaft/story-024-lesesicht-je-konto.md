@@ -1,0 +1,85 @@
+# Story 024: Lesesicht je Konto
+
+> **Epic**: Wirtschaft und Abrechnung
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/wirtschaft-und-abrechnung.md` (Core Rule 13; AC-40)
+**Requirement**: `TR-wirtschaft-009`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Lesesicht je Konto liefert `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt oder im Dispo), Erlöse und TEU der laufenden Periode, die bisher aufgelaufenen Betriebskosten, den Zeitpunkt des nächsten Stichtags, die Hauptbuch-Zeilen der letzten Perioden, die Summen seit Spielbeginn und je Schiffsklasse, ob die Kasse den `kaufpreis` deckt. Prognose, Nachweis, Oberfläche und Zeitraffer lesen sie; das Lesen ändert nichts. Der Stichtag im Ereignisstrom ist Sache des Kerns (Hinweis in Story 017).
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§3 Lesesichten, §7 Lesewege); ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand (§3)
+**ADR Decision Summary**: Eine Lesesicht ist eine Unterklasse von `Lesesicht` mit schreibgeschützter Schnittstelle, `snapshot_id` und `gueltig_ab_s`; sie enthält nur Werte oder tiefe Kopien, und ein Schreibversuch in eine Rückgabe ändert die Prüfsumme nicht.
+**ADR Version**: ADR-0005 2026-12-11 · ADR-0007 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Tiefe Kopie mit `duplicate(true)` bei Array und Dictionary; ein flaches `duplicate()` auf verschachtelten Werten ist verboten.
+
+**Control Manifest Rules (this layer)**:
+- Required: Lesesicht enthält nur Werte oder tiefe Kopien; Schreibversuch ändert P nicht
+- Forbidden: Referenz auf Zustandsobjekte; Zwischenspeichern einer Register-Lesesicht
+- Guardrail: Berechnete Werte (Rahmen, aufgelaufene Betriebskosten) sind reine Funktionen des Snapshots
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
+
+- [ ] **AC-40** GIVEN 1 K bei +10 800, WHEN die Lesesicht gelesen wird, THEN zeigt sie `kasse` 10 000 000, `schuld` 0 und den Rahmen 3 600 000, den Zustand „Gedeckt“, Erlöse 0, TEU 0 und aufgelaufene Betriebskosten 100 000, den nächsten Stichtag +21 600 und die Deckung „K ja“ und „H nein“; das Lesen ändert P nicht.
+- [ ] GIVEN eine Lesesicht, WHEN ein Aufrufer ihr Hauptbuch oder ihre Summen ändert, THEN bleibt P gleich, und eine zweite Lesesicht zeigt die ursprünglichen Werte (tiefe Kopie).
+- [ ] GIVEN `kasse` −1, WHEN die Lesesicht gelesen wird, THEN ist der Zustand „Im Dispo“, und die Deckung ist für jede Klasse „nein“.
+
+---
+
+## Implementation Notes
+
+- Klasse `WirtschaftLesesicht` in `src/systeme/wirtschaft/wirtschaft_lesesicht.gd`, abgeleitet von `Lesesicht`; Schlüssel `wirtschaft`; Leser sind Zeitraffer, Entscheidungs-Oberfläche, KI, Prognose und Nachweis (Tabelle „Lesewege“, ADR-0005 §7).
+- Aufgelaufene Betriebskosten nutzen die Formel aus Story 004 mit `t_e` = jetzt; der nächste Stichtag liest den gespeicherten Index.
+- Der Ereignisstrom enthält den `stichtag` je Konto nach ADR-0007 §3 (Wert 2 = `quelle` des Kontos, Wert 3 = Besitzer); das GDD hat dafür kein eigenes AC, und die Zeichnung gehört dem Epic Zeitraffer. Diese Story liefert nur die Lesesicht.
+- Die Kassenänderung seit der Besuchsgrenze (`kasse_neu_ab`) bildet der Zeitraffer aus der Lesesicht; Wirtschaft liefert den Wert `kasse`.
+
+---
+
+## Out of Scope
+
+- Presentation-Epics: alle Anzeigen (AC-48 bis AC-56)
+- Story 017: Hinweis zum Ereignisstrom
+
+---
+
+## Files
+
+- `src/systeme/wirtschaft/wirtschaft_lesesicht.gd`
+- `tests/unit/wirtschaft/wirtschaft_lesesicht_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/wirtschaft/wirtschaft_lesesicht_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/wirtschaft/story-004-formel-betriebskosten.md`, `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`, `production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md`
+- Unlocks: Epics `prognose`, `nachweis`, `ki` und Presentation-Epics (lesen die Lesesicht)
