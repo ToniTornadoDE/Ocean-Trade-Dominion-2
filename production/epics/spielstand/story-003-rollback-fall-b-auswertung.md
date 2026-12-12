@@ -1,0 +1,82 @@
+# Story 003: Spike — WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung
+
+> **Epic**: Spielstand
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/spielstand.md`
+**Requirement**: `TR-spielstand-001`, `TR-spielstand-010` (die Datenprüfsumme fängt einen Mischblock ab)
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (Klausel „WebKit-Rollback-Test“)
+**ADR Decision Summary**: Scheitert der Abbruchtest am iPhone, wird ADR-0002 erneut geöffnet; als Absicherung gelten Journal, zwei Plätze im Wechsel und die Datenprüfsumme je Platz.
+**ADR Version**: 2026-12-12
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Der Test läuft im Preset `testbau` aus Story 001 auf dem Referenzgerät (iPhone, Safari). Die Beobachtung des zweiten Tabs betrifft die offene Frage 484 im GDD (hängende Platztransaktion, Beanspruchen wartet).
+
+**Control Manifest Rules (Foundation)**:
+- Required: Safari am iPhone über HTTPS-Server und Ergebnis-Upload, nicht über Playwright-WebKit.
+- Required: Klausel „WebKit-Rollback-Test“: scheitert der Test, wird ADR-0002 erneut geöffnet; nur der Nutzer oder `technical-director` auf dessen Bestätigung ändert den Status.
+
+---
+
+## Acceptance Criteria
+
+*Quelle: ADR-0002, Testskizze, Fall B und Auswertung; das GDD hat kein eigenes Kriterium.*
+
+- [ ] Ein Platzschreiben von rund 5 MB läuft, der Nutzer wischt Safari während des Schreibens weg (Startzeitpunkt im Protokoll); nach dem Neustart wird Platz A gelesen. 20 von 20 Versuchen ergeben den alten oder den neuen Block mit gültiger Datenprüfsumme, nie eine Mischung.
+- [ ] Beobachtet und im Beleg festgehalten ist, ob ein zweiter Tab beim Beanspruchen hinter einer hängenden Transaktion wartet und wie lange.
+- [ ] Der Beleg enthält die Auswertung beider Fälle (Story 002 und 003) mit dem Satz „bestanden“ oder „Befund“. Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss, und alle weiteren Stories des Epics bleiben liegen; die Story ändert den ADR-Status nicht selbst.
+
+---
+
+## Implementation Notes
+
+- Fall B ist ein Handversuch des Nutzers; die Story bereitet Skript, Anleitung und Protokoll vor und wertet aus.
+- Ein Mischblock in Fall B oder ein veränderter Block in Fall A ist ein Befund; die Datenprüfsumme fängt einen Mischblock trotzdem ab, der Befund betrifft nur, ob der Spielstand sich darauf verlassen darf.
+- Diese Story ist das Gate des Epics: alle Stories ab 004 setzen „bestanden“ voraus.
+
+---
+
+## Out of Scope
+
+- Story 002: Fall A.
+- Die Änderung des ADR-Status (nur der Nutzer, siehe ADR-0002 Status).
+
+---
+
+## Files
+
+- `tests/web/rollback_bruecke.js`
+- `tests/web/testgeruest_rollback.gd`
+- `production/qa/evidence/spielstand-webkit-rollback-fall-b.md`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: dokumentierter Gerätelauf in `production/qa/evidence/spielstand-webkit-rollback-fall-b.md`, mit Auswertung beider Fälle.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/spielstand/story-002-rollback-fall-a.md`
+- Unlocks: alle weiteren Stories des Epics ab `production/epics/spielstand/story-004-fake-adapter-kern.md` (Gate „bestanden“)

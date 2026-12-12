@@ -1,0 +1,83 @@
+# Story 002: Spike — WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch)
+
+> **Epic**: Spielstand
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/spielstand.md`
+**Requirement**: `TR-spielstand-001` (Absicherung der Entscheidung IndexedDB), `TR-spielstand-007` (Abbruch ohne Schreiben im Wächter)
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (Klausel „WebKit-Rollback-Test“)
+**ADR Decision Summary**: Ob WebKit eine abgebrochene Transaktion vollständig zurückrollt (W3C IndexedDB 3.0 §2.7.1), ist NOT SOURCEABLE. Der Nutzer nimmt das Risiko an; scheitert der Abbruchtest am iPhone, wird die ADR erneut geöffnet.
+**ADR Version**: 2026-12-12
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Safari-Verhalten ist nicht aus Quellen belegt; nur der Lauf am Gerät entscheidet. Der Test läuft im Preset `testbau` aus Story 001.
+
+**Control Manifest Rules (Foundation)**:
+- Required: Ein Schreiben gilt erst bei `oncomplete` als bestätigt; `onerror` und `onabort` gelten als gescheitert.
+- Required: Safari am iPhone läuft über den HTTPS-Server mit Ergebnis-Upload, nicht über Playwright-WebKit.
+- Guardrail: Klausel „WebKit-Rollback-Test“ im Control Manifest, Abschnitt Cross-Cutting.
+
+---
+
+## Acceptance Criteria
+
+*Quelle: ADR-0002, Testskizze, Fall A; das GDD hat kein eigenes Kriterium (es nennt den Test unter „Nicht automatisch prüfbar“).*
+
+- [ ] Eine Transaktion auf `plaetze` schreibt den Wächter und einen neuen Block von rund 1 MB in mehreren `put`-Aufrufen und ruft vor dem Ende `tx.abort()`; danach liest eine neue Transaktion Platz A.
+- [ ] 50 von 50 Versuchen am iPhone (Safari) ergeben den alten Block bytegleich und den Wächter unverändert.
+- [ ] Das Ergebnis steht mit Gerät, iOS- und Safari-Version, Datum und dem Versuchsprotokoll aus dem Server im Beleg; ein veränderter Block ist ein Befund und wird sofort an den Nutzer gemeldet.
+
+---
+
+## Implementation Notes
+
+- Das Brücken-Skript aus Story 001 bekommt eine Funktion für Fall A; keine Logik außer dem Versuch selbst.
+- Der Versuch läuft in einer Schleife mit Zähler; der Zähler geht im Protokoll an den Server, bevor der nächste Versuch beginnt.
+- Ein Mischblock oder ein veränderter Block bedeutet: ADR-0002 bleibt nicht Accepted, die Klausel greift, und der Rollback-Plan wird geprüft (Testskizze, Auswertung).
+
+---
+
+## Out of Scope
+
+- Story 003: Fall B (harter Abbruch), die Beobachtung des zweiten Tabs und die Entscheidung zur ADR.
+- Story 023 und 024: Prüftests der Brücke (Puffer, Schlüssel, `res://`).
+
+---
+
+## Files
+
+- `tests/web/rollback_bruecke.js`
+- `tests/web/testgeruest_rollback.gd`
+- `production/qa/evidence/spielstand-webkit-rollback-fall-a.md`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: dokumentierter Gerätelauf (Playtest-Dokument) in `production/qa/evidence/spielstand-webkit-rollback-fall-a.md`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/spielstand/story-001-testbau-aufbau.md`
+- Unlocks: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md`

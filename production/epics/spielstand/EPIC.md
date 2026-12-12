@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/spielstand.md
 > **Architecture Module**: `src/spielstand/` (Spielstand)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories spielstand`
+> **Stories**: 43 Stories, siehe Tabelle „Stories“ unten (Stand 2026-12-12)
 
 ## Overview
 
@@ -43,6 +43,56 @@ Abdeckung: 15 von 15 Anforderungen sind durch Accepted-ADRs gedeckt (Quelle: `do
 ## Untraced Requirements
 
 Keine.
+
+## Stories
+
+Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKit-Rollback-Test, Gate dieses Epics). Der Abbruchtest läuft in drei Schritten (001 bis 003), weil Aufbau, Fall A und Fall B zusammen die 4 Stunden überschreiten würden.
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Spike-Aufbau: Rollback-Szene im Testbau und Versuchsprotokoll | Integration | Ready | ADR-0002 |
+| 002 | Spike: WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch) | Integration | Ready | ADR-0002 |
+| 003 | Spike: WebKit-Rollback-Test, Fall B und Auswertung (Gate) | Integration | Ready | ADR-0002 |
+| 004 | SpeicherAdapter-Schnittstelle und FakeAdapter (Stores, Wächter, Marke, Protokoll) | Logic | Ready | ADR-0002 |
+| 005 | FakeAdapter: Einreihung und Fehlerinjektion | Logic | Ready | ADR-0002 |
+| 006 | Binärformat LWSS: Kopf, Abschnittsrahmen und Fixture `ST` | Logic | Ready | ADR-0002 |
+| 007 | Wertbaum-Einbindung: int64 bitgleich und Kodierfehler | Logic | Ready | ADR-0002 |
+| 008 | Datenprüfsumme über den ganzen Block | Logic | Ready | ADR-0002 |
+| 009 | Reservierte Abschnitte und `EigenabschnittQuelle` | Logic | Ready | ADR-0002 |
+| 010 | Ladepipeline Schritte 1 bis 3 | Integration | Ready | ADR-0002 |
+| 011 | Sicherungsformeln: `platz_faellig`, Uhr, Frist, Platzwechsel | Logic | Ready | ADR-0003 |
+| 012 | Platzschreiben: Bestätigung, eine Transaktion, „nicht gesichert“ | Integration | Ready | ADR-0002 |
+| 013 | Journal: anhängen, `log_beginn`, Kürzen (Kommandoart als Name, K1) | Integration | Ready | ADR-0002 |
+| 014 | Ladepipeline Schritt 5: Abschnittsmigration | Integration | Ready | ADR-0002 |
+| 015 | Ladepipeline Schritt 4: Formatmigration | Integration | Ready | ADR-0002 |
+| 016 | Export `LWEX` aus gespeicherten Bytes | Integration | Ready | ADR-0002 |
+| 017 | Export-Text (Base64) und Dateiname | Logic | Ready | ADR-0002 |
+| 018 | Import: Prüfen und Vergleich | Integration | Ready | ADR-0002 |
+| 019 | Ersetzen: Ablauf mit neuer Generation | Integration | Ready | ADR-0002 |
+| 020 | Ersetzen scheitert: Marke `ersetzen_offen` | Integration | Ready | ADR-0002 |
+| 021 | Gründung: `welt_anlegen` auf dem Spielstand | Integration | Ready | ADR-0002 |
+| 022 | Zustände Ohne Speicher, Gesperrt, Speicher voll | Integration | Ready | ADR-0002 |
+| 023 | Prüftest Brücke A: Puffer-Übergabe und int64-Rundweg | Integration | Ready | ADR-0002 |
+| 024 | Prüftest Brücke B: Schlüssel, `getBigInt64`, `res://`, Base64 | Integration | Ready | ADR-0002 |
+| 025 | Brücken-Skript: Öffnen, Beanspruchen, Wächter | Integration | Ready | ADR-0002 |
+| 026 | Brücken-Skript: Schreiben, Lesen, Löschen, Bestätigung | Integration | Ready | ADR-0002 |
+| 027 | `IdbAdapter`: GDScript-Übersetzung | Integration | Ready | ADR-0002 |
+| 028 | Tab/App-Erkennung, `persist()`, `storage.estimate` | Logic | Ready | ADR-0002 |
+| 029 | Web-Testbau gegen `IdbAdapter` (AC-38, Teil ohne Kern) | Integration | Ready | ADR-0002 |
+| 030 | Mit dem Kern: Laden bis zur Übernahme | Integration | Ready | ADR-0002 |
+| 031 | Mit dem Kern: neue Welt | Integration | Ready | ADR-0002 |
+| 032 | Mit dem Kern: Sicherungspunkte | Integration | Ready | ADR-0003 |
+| 033 | Mit dem Kern: Journal vor Wirkung, Log, Wiedergabe | Integration | Ready | ADR-0002 |
+| 034 | Mit dem Kern: Ersetzen nach Import | Integration | Ready | ADR-0002 |
+| 035 | Mit dem Kern: Wächter bei zwei Instanzen | Integration | Ready | ADR-0002 |
+| 036 | Web-Testbau mit Kern: AC-21 und AC-44 gegen `IdbAdapter` | Integration | Ready | ADR-0002 |
+| 037 | Band „Probe im Browser“ und `persist()` | UI | Ready | ADR-0002 |
+| 038 | Meldungen zur Sicherung (Screenshots) | UI | Ready | ADR-0002 |
+| 039 | Meldungen zu Import und Sperre (Screenshots) | UI | Ready | ADR-0002 |
+| 040 | Messung: Platzschreiben und Kodierdauer | Integration | Ready | ADR-0002 |
+| 041 | Kodieren in Scheiben (bedingt) | Logic | Ready | ADR-0002 |
+| 042 | Messung: Speicherbedarf | Integration | Ready | ADR-0002 |
+| 043 | Messung: Export und Import auf dem iPhone | Integration | Ready | ADR-0002 |
 
 ## Offene Punkte vor Stories
 
