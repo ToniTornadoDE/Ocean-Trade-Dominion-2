@@ -42,7 +42,7 @@ stories:
     name: "KernEinstellungen: Bauschalter testbau und messbau"
     file: "production/epics/simulationskern/story-007-kern-einstellungen.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
