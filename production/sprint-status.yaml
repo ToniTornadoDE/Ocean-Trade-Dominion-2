@@ -175,7 +175,7 @@ stories:
     name: "Host-Eingänge Zeitzonen-Versatz und Build-Kennung"
     file: "production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

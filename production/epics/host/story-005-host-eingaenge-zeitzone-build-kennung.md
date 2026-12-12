@@ -1,12 +1,12 @@
 # Story 005: Host-Eingänge Zeitzonen-Versatz und Build-Kennung
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -54,9 +54,9 @@
 ## Files
 
 - `src/host/host_eingaenge.gd`
+- `src/host/host_eingaenge.gd.uid`
 - `tests/unit/host/host_eingaenge_test.gd`
-
----
+- `tests/unit/host/host_eingaenge_test.gd.uid`
 
 ## QA Test Cases
 
@@ -69,7 +69,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_eingaenge_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 18 Tests grün (Suite 231/231)
 
 ---
 
