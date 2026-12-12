@@ -24,7 +24,7 @@ goal: "Preset testbau mit Testgerüst-Szene und WebKit-Rollback-Spike (Spielstan
 start: "2026-12-28"
 end: "2027-01-10"
 generated: "2026-12-12"
-updated: "2026-12-12"
+updated: 2026-12-12
 
 stories:
   - id: "simulationskern-005"
@@ -139,7 +139,7 @@ stories:
     name: "Spike: WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch)"
     file: "production/epics/spielstand/story-002-rollback-fall-a.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1.5
     blocker: ""

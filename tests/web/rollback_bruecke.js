@@ -7,7 +7,7 @@
   const DB_NAME = "linienwerk_rollback_spike";
   const S = {
     bereit: false, fehler: "", durability: "", zaehler: null, zaehlerFertig: false,
-    abgelegt: false, gelesen: false, platzA: null, waechter: null, ok: {}, datei: {}
+    abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, platzA: null, waechter: null, ok: {}, datei: {}
   };
 
   function bytesAusBase64(b64) {
@@ -69,6 +69,26 @@
       const w = st.get("waechter");
       t.oncomplete = function () { S.platzA = a.result || null; S.waechter = (w.result === undefined) ? null : w.result; S.gelesen = true; };
       t.onerror = t.onabort = function () { S.fehler = "Lesen: " + (t.error || "abgebrochen"); S.gelesen = true; };
+    },
+    // Fall A, Vorbereitung: merkt den neuen Block (rund 1 MB, Base64) für alle Versuche.
+    setzeNeuenBlock: function (b64) { S.neuBlock = bytesAusBase64(b64); },
+    // Fall A, ein Versuch (ADR-0002, Testskizze): eine Transaktion auf "plaetze" schreibt den
+    // Wächter (2) und den neuen Block in mehreren put-Aufrufen (Wächter, Platz A, Platz A als
+    // Kopie) und ruft vor dem Ende tx.abort(). S.fallAAbbruch wird nur bei onabort wahr;
+    // kommt oncomplete, ist der Abbruch gescheitert und S.fallAFehler sagt es.
+    fallAVersuch: function () {
+      S.fallAFertig = false; S.fallAAbbruch = false; S.fallAFehler = "";
+      const t = tx(["plaetze"], "readwrite");
+      const st = t.objectStore("plaetze");
+      t.onabort = function () { S.fallAAbbruch = true; S.fallAFertig = true; };
+      t.oncomplete = function () { S.fallAFehler = "Transaktion wurde trotz abort() bestätigt"; S.fallAFertig = true; };
+      try {
+        const r1 = st.put(2, "waechter");
+        const r2 = st.put(S.neuBlock.buffer.slice(0), "A");
+        const r3 = st.put(S.neuBlock.buffer.slice(0), "A");
+        [r1, r2, r3].forEach(function (r) { r.onerror = function (e) { e.preventDefault(); }; });
+        t.abort();
+      } catch (e) { S.fallAFehler = "Fall A: " + e; S.fallAFertig = true; }
     },
     // Schickt eine Protokollzeile an den Server; S.ok[k] und S.datei[k] melden das Ergebnis.
     post: function (zeile, k) {
