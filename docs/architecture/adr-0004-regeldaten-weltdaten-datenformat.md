@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12 — Bereinigung nach dem Control Manifest: Regel für Bruchwerte (Tausendstel, Endung `_milli`) in Abschnitt 2, Anlass `rumpf_fps` (ADR-0007 Abschnitt 5). Keine Änderung an Grammatik oder Parser. Status bleibt Accepted.
+
 2026-12-11 — Quelle von `hausfarbe_hex` für `identitaet_lesen()` entschieden (Architektur-Review 2026-12-10, Z.95; ADR-0005 offene Frage 3): Abschnitte 1, 4 und 5, Diagramm, Key Interfaces, Implementation Guidelines, Validation Criteria, GDD Requirements Addressed, Related. Status bleibt Proposed.
 
 ## Decision Makers
@@ -113,6 +115,7 @@ nullen := "0" { "0" }
 - Erlaubt sind also `65`, `-3`, `0`, `65.0` und `65.000`. `65.0` ergibt die Ganzzahl 65.
 - Nicht erlaubt sind `65.5`, `6.5e1`, `+65`, `065`, ` 65`, `65.` und der leere String. Jeder dieser Fälle ergibt `nicht_ganzzahlig`.
 - `-0` ergibt 0.
+- **Bruchwerte** (2026-12-12). Die Grammatik kennt keine Dezimalstellen. Ein Wert, den ein GDD als Bruch führt, steht in der Datei als Ganzzahl in Tausendsteln; der Schlüssel trägt die Endung `_milli`. Beispiel: `rumpf_fps` 1 Bild/s (Karte und Netzdarstellung, Tuning Knobs) steht als `"rumpf_fps_milli": "1000"`, sein Bereich 0,2 bis 2 als 200 bis 2 000. Der Leser rechnet nur ganzzahlig damit (ADR-0007 Abschnitt 5).
 - Der Parser akkumuliert Ziffer für Ziffer in int64 und prüft vor jedem Schritt, ob `wert · 10 + ziffer` den Bereich −2^63 bis 2^63−1 verlässt. Ein Überlauf ergibt `bereich`. Der Parser nutzt kein `to_float`, kein `to_int` und keine Float-Zwischenwerte.
 - Ein Feld, dessen Wert nach `typeof` kein `String` ist, also eine rohe JSON-Zahl, ein Wahrheitswert oder `null`, ergibt `nicht_ganzzahlig`. Das Bauwerkzeug schreibt nie rohe Zahlen; eine rohe Zahl in der Datei ist ein Defekt.
 

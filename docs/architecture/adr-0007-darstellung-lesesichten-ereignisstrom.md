@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): `LesesichtPort` und `EreignisstromPort` als `@abstract` wie von ADR-0001 verlangt (Key Interfaces); veraltete Sätze zur Eigenabschnitt-Schnittstelle (Abschnitt 2, jetzt ADR-0002 §15) und zu den Kommandoart-Nummern (Abschnitt 3, jetzt ADR-0005 Abschnitt 4) ersetzt; Ablage von `rumpf_fps` als `rumpf_fps_milli` (Abschnitt 5, ADR-0004 Abschnitt 2). Status bleibt Accepted.
+
 2026-12-11 (Nachtrag 3) — Befunde R4, R6 und R7 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): Typ `Snapshot` in den Key Interfaces festgelegt (R7); Regel der Oberfläche zur Anforderungsnummer der Prognose in den Implementation Guidelines (R6, Gegenstück zu ADR-0006 §2); Messbau-Steuerung mit Pfad `src/host/messbau_steuerung.gd` in §5 (R4). Status bleibt Proposed.
 
 2026-12-11 (Nachtrag 2) — Befund I1 aus `docs/architecture/architecture-review-2026-12-11.md`: Der Seam `KarteSeams.zeichnen_erzwingen` hängt am eigenen Schalter `messbau`, nicht an `testbau` (§5 Bauausschluss, Key Interfaces, Folge-Änderung ADR-0003). Status bleibt Proposed.
@@ -96,7 +98,7 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Nach `kommando_senden` sperrt EO alle Primärknöpfe, bis `kommando_bestaetigt` oder `kommando_abgelehnt` eintrifft (EO Regel 11). Nach `sichern_verzug_ms` zeigt EO „Wird gesichert“. Es ist immer nur ein Kommando unterwegs.
 - Den Kern-Status (Laden, Nachholen, Live, Pausiert und Gründe wie „Sichern hängt“ oder „woanders geöffnet“) liest EO über `LesesichtPort.kern_status()`, nicht über den Spielstand. Meldungen, die dem Spielstand gehören (etwa „nicht gesichert“ als Band), liest EO weiter über die Lesesicht des Spielstands. Das ist eine **Folge-Änderung Kern Z.458**.
 - Karte, Zeitraffer, Identität (UI) und Einstieg erhalten keine Referenz auf `KommandoPort`. Ein Architektur-Scan prüft das (KN AC-12).
-- `KommandoPort` ist der einzige Schreibweg in den Simulationszustand. Die Spielstand-Abschnitte `einstieg`, `logbuch` und `messung` sind Darstellung, kein Simulationszustand; sie liegen außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004). Wer, wann und wohin beim Schreibweg der Darstellung in diese Abschnitte beschreibt ADR-0005 Abschnitt 7; die Schnittstelle zum Spielstand ist dort offene Frage 1 und wird vor ADR-0002 Accepted entschieden (`architecture.md`, Open Questions). Diese ADR regelt ihn nicht (Architektur-Review 2026-12-07, V3).
+- `KommandoPort` ist der einzige Schreibweg in den Simulationszustand. Die Spielstand-Abschnitte `einstieg`, `logbuch` und `messung` sind Darstellung, kein Simulationszustand; sie liegen außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004). Wer, wann und wohin beim Schreibweg der Darstellung in diese Abschnitte beschreibt ADR-0005 Abschnitt 7; die Schnittstelle zum Spielstand ist `EigenabschnittQuelle` nach ADR-0002 §15. Diese ADR regelt ihn nicht (Architektur-Review 2026-12-07, V3).
 
 ### 3. Zeitraffer über `EreignisstromPort` mit Gegendruck
 
@@ -141,7 +143,7 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
   | `region_erschliessen` (KI) | 0 (vergibt keine `quelle`, KI AC-40) | KI-Besitzer (2 bis 4) | Region | 0 |
   | alle übrigen Ereignisarten | `quelle` des Stammobjekts, das die Warteschlange als Quelle führt | dessen Besitzer | 0 | 0 |
 
-  Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Weil jedes Konto einen eigenen Stichtag hat, stehen je Stichtag ein Eintrag je Konto im Strom (Spieler und jede KI). Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1 als Stichtags-Marke bzw. Ankunftspunkt (ZR Regel 6, „eigene“). Die Kommandoart-Nummern legt ADR-0005 §4 fest (Folge-Änderung, siehe „Related“); bis dahin gilt die Regel „65 536 + Nummer“ ohne feste Nummern.
+  Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Weil jedes Konto einen eigenen Stichtag hat, stehen je Stichtag ein Eintrag je Konto im Strom (Spieler und jede KI). Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1 als Stichtags-Marke bzw. Ankunftspunkt (ZR Regel 6, „eigene“). Die Kommandoart-Nummern legt ADR-0005 Abschnitt 4 fest (Tabelle „Kommandoart-Nummern“, fest seit Accepted); im Strom steht 65 536 + Nummer, also `linie_kaufen` als 65 576 und `region_erschliessen` als 65 579.
 
 ### 4. Log-Lesesicht für die Test-Messung
 
@@ -155,7 +157,7 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
   - ein Übergang läuft (Tween);
   - ein Finger zieht;
   - Bewegungstakt im Leerlauf nach der Formel `bildrate` (KN): `welle_fps` mit eigenem fahrendem Rumpf im Bild, sonst `rumpf_fps` bei irgendeinem fahrenden Rumpf, sonst 0.
-- Den Bewegungstakt rechnet die Karte als ganzzahligen Abstand in Millisekunden (`1000 / welle_fps` bzw. `1000 / rumpf_fps`) und zählt ihn mit der Bildzeit `delta`. Ob `rumpf_fps` als Dezimalwert in der Datendatei stehen darf, regelt ADR-0004.
+- Den Bewegungstakt rechnet die Karte als ganzzahligen Abstand in Millisekunden (`1000 / welle_fps` bzw. `1000 / rumpf_fps`) und zählt ihn mit der Bildzeit `delta`. `rumpf_fps` ist im GDD ein Bruchwert (0,2 bis 2). In der Datei steht er nach ADR-0004 Abschnitt 2 als Ganzzahl in Tausendsteln unter `rumpf_fps_milli` (Startwert `"1000"`, Bereich 200 bis 2 000); der Abstand ist `1 000 000 / rumpf_fps_milli` ms, ganzzahlig geteilt.
 - Zwischen zwei Snapshots interpoliert die Karte nur fahrende Rümpfe (KN Regel 9).
 - **Zusammenspiel mit ADR-0003:** Die Karte weiß im Bild N, ob sie im Bild N+1 zeichnen wird (Ziehen, Übergang, Takt fällig). Sie meldet das mit `Host.zeichnen_angekuendigt(true)`. Der Host rechnet dann mit `render_us` statt `render_leer_us`. Ein Rechentakt ohne Zeichnen bleibt Sache des Hosts; die Karte erzwingt nie ein Bild, um den Kern rechnen zu lassen.
 - Im versteckten Tab zeichnet die Karte nichts, weil die Schleife steht. Nach der Rückkehr und bei einem Snapshot, der in der Zeit zurückspringt, erscheint das neue Bild ohne Übergang (KN Edge Cases).
@@ -226,21 +228,23 @@ var snapshot_id: int                               # streng steigend je Verlauf;
 var spielzeit_s: int                               # Spielzeit des Stands
 func sicht(schluessel: StringName) -> Lesesicht    # Lesesicht des Fachsystems mit diesem Zustandsschlüssel (ADR-0005 Abschnitt 3)
 
+@abstract
 class_name LesesichtPort extends RefCounted
-func snapshot() -> Snapshot                        # unveränderlich, snapshot_id streng steigend
-func kern_status() -> KernStatus                   # zustand, grund, arbeit_offen, oeffnen_seit, fortschritt
-func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]   # Kopien, nur Lesen
+@abstract func snapshot() -> Snapshot                        # unveränderlich, snapshot_id streng steigend
+@abstract func kern_status() -> KernStatus                   # zustand, grund, arbeit_offen, oeffnen_seit, fortschritt
+@abstract func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]   # Kopien, nur Lesen
 
+@abstract
 class_name EreignisstromPort extends RefCounted
-func abonnieren(zeitraffer_us: int) -> bool        # zeitraffer_us = lauf_ms · 1000; 0 = Überspringen (Kern Z.369)
-func t_lauf_melden(t_lauf: int) -> void
-func entnehmen(max_n: int) -> PackedInt64Array     # 6 Werte je Eintrag (Abschnitt 3):
+@abstract func abonnieren(zeitraffer_us: int) -> bool        # zeitraffer_us = lauf_ms · 1000; 0 = Überspringen (Kern Z.369)
+@abstract func t_lauf_melden(t_lauf: int) -> void
+@abstract func entnehmen(max_n: int) -> PackedInt64Array     # 6 Werte je Eintrag (Abschnitt 3):
 	# [0] t, [1] Art (Ereignisart-ID 0..65535 | 65536 + Kommandoart-Nummer),
 	# [2] quelle, [3] besitzer, [4] [5] artabhängig (ankunft: Hafen; ereignis_*: k;
 	# linie_kaufen: Hub, Ziel; region_erschliessen: Region; sonst 0).
 	# Im Strom: alle Ereignisse des Hauptverlaufs und nur die KI-Kommandos
 	# linie_kaufen und region_erschliessen.
-func abmelden() -> void
+@abstract func abmelden() -> void
 
 # Seam der Karte (Abschnitt 5); wirkt nur im Messbau, sonst sofort ohne Wirkung
 class_name KarteSeams extends RefCounted

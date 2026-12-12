@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): Engine Compatibility, Ordering Note, Risks und Testskizze nennen den Abbruchtest nicht mehr „Bedingung für Accepted“, sondern als Klausel „WebKit-Rollback-Test“ wie im Status. Status bleibt Accepted.
+
 2026-12-11, zweiter Nachtrag (Befund R1 b aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md`, Abschnitt „Nachtrag: Re-Review der Korrekturen“: `LadeErgebnis` trägt `zuletzt_aktiv` und `zielzeit` aus dem Store `klein`, §9 Schritt 3 liest sie, Key Interfaces; damit erfährt der Nachweis die bestätigte Zielzeit auch nach dem Laden, ADR-0001 Entscheidung 3; Status bleibt Proposed); davor 2026-12-11, Nachtrag (Befund I4 aus `docs/architecture/architecture-review-2026-12-11.md`: Nach der Gründung erhält jede `EigenabschnittQuelle` den Wert der neuen Welt über `laden`, vor dem Signal `welt_angelegt`, §15, §16 Schritt 4, Key Interfaces; Status bleibt Proposed); davor 2026-12-11 (offene Punkte vor Accepted geschlossen: Schnittstelle der eigenen Abschnitte `einstieg`, `logbuch`, `messung` über `EigenabschnittQuelle`, §15; Gründungsweg `welt_anlegen` im `SpeicherPort`, §16, TR-identitaet-007; gescheitertes Beanspruchen bei geöffneter Datenbank als L10 ohne Speicher für die ganze Sitzung, §17; Träger der Meldung „Einträge fehlen“ als Marke `ersetzen_offen` im Store `journal`, §18, I2; Key Interfaces, Risks, GDD Requirements Addressed und GDD-Folge-Änderungen nachgezogen; Entwurf `technical-director`, Freigabe durch den Nutzer offen); davor 2026-12-10 (Uhrweg I1, Weg a: Spielstand erhält `HostUhr` über `UhrPort`, §1, §7, Key Interfaces; Entscheidung des Nutzers 2026-12-10); davor 2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
 
 ## Decision Makers
@@ -36,7 +38,7 @@ Der Spielstand muss Kommandos so sichern, dass ein bestätigtes Kommando einen s
 | **Knowledge Risk** | HIGH. Web-Export und `JavaScriptBridge` sind laut `architecture.md` HOCH; GDScript 4.5 bis 4.7 ist HOCH. |
 | **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `docs/engine-reference/godot/modules/web-export.md`, `docs/engine-reference/godot/breaking-changes.md`, `docs/engine-reference/godot/current-best-practices.md`, `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`, `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md` |
 | **Post-Cutoff APIs Used** | `@abstract` (4.5) für `SpeicherPort` und `SpeicherAdapter`; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7). `JavaScriptBridge`, `HashingContext` und `Marshalls` sind älter, ihr Web-Verhalten ist aber nur teilweise belegt. |
-| **Verification Required** | (1) Rollback abgebrochener Transaktionen in WebKit (Abbruchtest, Bedingung für Accepted). (2) Übergabe eines `PackedByteArray` von GDScript an JavaScript; belegt ist nur die Richtung JS → GDScript (`js_buffer_to_packed_byte_array`). (3) Binäre IndexedDB-Schlüssel (ArrayBuffer) und `DataView.getBigInt64` in Safari 27.2. (4) Base64-Auffüllung von `Marshalls.raw_to_base64` (Spielstand AC-11). (5) Laden des Brücken-Skripts aus `res://` im Export. |
+| **Verification Required** | (1) Rollback abgebrochener Transaktionen in WebKit (Abbruchtest am iPhone; seit Accepted als Risiko angenommen, Klausel „WebKit-Rollback-Test“ im Status; scheitert er, wird diese ADR erneut geöffnet). (2) Übergabe eines `PackedByteArray` von GDScript an JavaScript; belegt ist nur die Richtung JS → GDScript (`js_buffer_to_packed_byte_array`). (3) Binäre IndexedDB-Schlüssel (ArrayBuffer) und `DataView.getBigInt64` in Safari 27.2. (4) Base64-Auffüllung von `Marshalls.raw_to_base64` (Spielstand AC-11). (5) Laden des Brücken-Skripts aus `res://` im Export. |
 
 > **Note**: Knowledge Risk ist HIGH. Bei einem Engine-Upgrade ist diese ADR neu zu prüfen; bei Abweichung wird sie Superseded und neu geschrieben.
 
@@ -47,7 +49,7 @@ Der Spielstand muss Kommandos so sichern, dass ein bestätigtes Kommando einen s
 | **Depends On** | ADR-0001 (Simulationskern; definiert `SpeicherPort`, Journal-Pflicht und Zustände, Datei `docs/architecture/adr-0001-simulationskern.md`, Proposed). ADR-0004 (Regeldaten, Weltdaten und Datenformat; der Regeldaten-Lader läuft vor dem Laden des Spielstands und liefert `hat_kennung`, Proposed). |
 | **Enables** | ADR-0005 (Modulvertrag: Abschnitt, Version, Migrationen und Post-Load-Haken je Fachsystem), ADR-0006 (Persistenz von Zwischenständen und Kontrollaufträgen in `verwaltung`), ADR-0008 (Fake-Speicher als Testmittel) |
 | **Blocks** | Epic Spielstand; jede Story, die Spielerkommandos annimmt (Journal-Pflicht aus Kern Regel 11); Export und Import im Einstieg |
-| **Ordering Note** | ADR-0004 hängt nur von ADR-0001 ab, nicht von dieser ADR; so entsteht kein Kreis. Der Bau bis Prüfpunkt A darf sich auf diesen Entwurf stützen, solange er Proposed ist; die zugehörigen Stories bleiben laut Vorlage blockiert, bis die Bedingung für Accepted erfüllt ist. |
+| **Ordering Note** | ADR-0004 hängt nur von ADR-0001 ab, nicht von dieser ADR; so entsteht kein Kreis. Seit Accepted (2026-12-11) sind die zugehörigen Stories nicht mehr blockiert; der Abbruchtest bleibt als Klausel „WebKit-Rollback-Test“ offen. |
 
 ## Context
 
@@ -429,7 +431,7 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 
 ## Risks
 
-- **WebKit rollt eine abgebrochene Transaktion nicht vollständig zurück.** Gegenmaßnahme: Datenprüfsumme je Platz, zwei Plätze im Wechsel, Journal; Abbruchtest vor Accepted.
+- **WebKit rollt eine abgebrochene Transaktion nicht vollständig zurück.** Gegenmaßnahme: Datenprüfsumme je Platz, zwei Plätze im Wechsel, Journal; Risiko vom Nutzer angenommen, Abbruchtest am iPhone bleibt geplant (Klausel „WebKit-Rollback-Test“).
 - **`PackedByteArray` kommt nicht als Puffer in JS an.** Gegenmaßnahme: Base64-Weg hinter derselben Adapterfunktion; Prüftest vor dem Bau.
 - **Eine hängende Platztransaktion blockiert das Beanspruchen eines neuen Tabs** (NOT SOURCEABLE). Gegenmaßnahme: Ladebildschirm im neuen Tab; Beobachtung im Abbruchtest, Fall B.
 - **Kodieren dauert länger als `c_max_us`.** Gegenmaßnahme: Ausweichweg aus Abschnitt 10; Messung mit Spielstand AC-42.
@@ -492,7 +494,7 @@ Es gibt keinen bestehenden Code. Bauabfolge: Wertbaum-Kodierer mit Tests; `FakeA
 - Prüftest Brücke: ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) 100 Rundwege ohne Abweichung.
 - Spielstand AC-42 liefert Kodierdauer, `platz_bytes` und Schreibdauer; liegt das Kodier-Maximum über `c_max_us`, wird der Ausweichweg gebaut.
 
-**Testskizze Abbruchtest am iPhone (Bedingung für Accepted).** Aufbau wie Spike 3: eigener Build über HTTPS, Versuchsprotokoll auf dem Server, damit ein verlorener Zähler nicht wie ein verlorener Eintrag aussieht. Platz A enthält einen bekannten alten Block mit gültiger Datenprüfsumme.
+**Testskizze Abbruchtest am iPhone (Klausel „WebKit-Rollback-Test“; scheitert er, wird diese ADR erneut geöffnet).** Aufbau wie Spike 3: eigener Build über HTTPS, Versuchsprotokoll auf dem Server, damit ein verlorener Zähler nicht wie ein verlorener Eintrag aussieht. Platz A enthält einen bekannten alten Block mit gültiger Datenprüfsumme.
 
 - **Fall A, ausdrücklicher Abbruch (W3C §2.7.1):** Eine Transaktion auf `plaetze` schreibt Wächter und einen neuen Block von rund 1 MB in mehreren `put`-Aufrufen und ruft vor dem Ende `tx.abort()`. Danach liest eine neue Transaktion Platz A. Bestanden heißt: 50 von 50 Mal ist der alte Block bytegleich da, und der Wächter ist unverändert.
 - **Fall B, harter Abbruch:** Ein Platzschreiben von rund 5 MB läuft; der Nutzer wischt Safari während des Schreibens weg (Startzeitpunkt im Protokoll). Nach dem Neustart wird Platz A gelesen. Bestanden heißt: 20 von 20 Mal ist Platz A entweder der alte oder der neue Block mit gültiger Datenprüfsumme, nie eine Mischung. Zusätzlich wird beobachtet, ob ein zweiter Tab beim Beanspruchen hinter einer hängenden Transaktion wartet und wie lange.
