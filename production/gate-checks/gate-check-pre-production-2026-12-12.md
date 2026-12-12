@@ -68,3 +68,14 @@ Keine.
 Alle Pflichtartefakte und Qualitätsprüfungen sind erfüllt, B1 ist geschlossen, beide Direktoren melden CONCERNS ohne Blocker. Kein Prüfpunkt ist NOT ASSESSED. Die Stage bleibt **Technical Setup**, bis der Nutzer die Bedenken ausdrücklich annimmt.
 
 Chain-of-Verification: 5 Fragen geprüft, davon 2 mit Werkzeug (Fundstelle `zuletzt_aktiv` im Manifest Z.80 bestätigt; Frist „vor `/create-epics`“ in acht Design-Dateien bestätigt). Keine Bedenken ist für sich ein Blocker für Foundation und Core; zusammen verlangen sie eine Reihenfolge (Klärungen 2 und 3 vor den betroffenen Stories, Bündel-ADR vor Presentation). Verdikt unverändert.
+
+### Accepted Risks
+Der Nutzer hat am 2026-12-12 alle acht Bedenken (Concerns 1–8 oben) ausdrücklich angenommen und den Wechsel der Stage auf **Pre-Production** freigegeben:
+1. Web-Plattform-Bündel ohne ADR — angenommen, 2026-12-12
+2. Schreiber von `zuletzt_aktiv` widersprüchlich — angenommen, 2026-12-12
+3. R3, dritter Web-Preset fehlt — angenommen, 2026-12-12
+4. Rahmenwerte der Revisionsklauseln fehlen — angenommen, 2026-12-12
+5. Ungemessene Budgets — angenommen, 2026-12-12
+6. Leere Integrationstests — angenommen, 2026-12-12
+7. Buchhaltung in `production/hours.md` — angenommen, 2026-12-12
+8. UX-Fristen „vor `/create-epics`“ — angenommen, 2026-12-12
