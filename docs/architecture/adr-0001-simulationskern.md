@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12 — Satz an der Zeile `UhrPort` der Port-Tabelle (Entscheidung 1): Der Port bleibt für die sichtbaren Fristen unverändert; der Weg folgt in einem späteren Nachtrag vor `host/story-014` (ADR-0005 §14; Gate-Check Production 2026-12-12, „Accepted Risks“). Status bleibt Accepted.
+
 2026-12-12 — Kommentar an `sichtbarkeit_setzen` (Key Interfaces): Beim Verstecken schreibt der Kern Platz und `zuletzt_aktiv`; Klarstellung zu ADR-0003 §6. Status bleibt Accepted.
 
 2026-12-11, zweiter Nachtrag — Befunde R1, R2 und R7 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): Der Port `FensterGrenzePort` ist durch `NachweisPort` ersetzt, den einzigen Weg des Kerns zum Nachweis, mit Grenze, Sichern, bestätigter Zielzeit, Zwischenstand, Annahme, Halt des Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 1 Port-Tabelle, Entscheidung 2 Zeile Nachweis, Entscheidung 3 mit fester Aufrufreihenfolge beim ersten Eingriff, Entscheidung 7, Key Interfaces mit Port-Klasse und `KontrollAuftrag`); `Kern.fenster_grenze_anmelden` heißt jetzt `nachweis_anmelden`. `KernEinstellungen` ist als Klasse festgelegt und Parameter von `Kern._init` (Entscheidung 1, Key Interfaces). Wortlaut: Satz zum Register in Entscheidung 4, Typ `Snapshot` mit Verweis auf ADR-0007. Status bleibt Proposed.
@@ -118,7 +120,7 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
 | `NachweisPort` | hinaus (Kern ruft, nur der Hauptverlauf und der Planer, nie ein Fork): einziger Weg des Kerns zum Nachweis, mit nächster Fenstergrenze, Sichern des Hauptwerts, bestätigter Zielzeit, Zwischenstand, Annahme eines Spielerkommandos, Halt eines Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 3; 2026-12-11, Re-Review R1, ersetzt `FensterGrenzePort` aus I2) | Nachweis (ADR-0006 §3); vom Host bzw. Testgerüst vor dem Laden mit `nachweis_anmelden` angemeldet; ohne Anmeldung keine Grenze und keine Kontrollaufträge |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
-| `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests |
+| `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests. Der Port bleibt für die sichtbaren Fristen (`journal_frist_ms`, `platz_frist_ms`, `nachhol_sicherung_s`, ADR-0003 §6) unverändert; wie Kern und Spielstand deren Ablauf erfahren, regelt ein späterer Nachtrag vor `host/story-014` (ADR-0005 §14, 2026-12-12) |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
 
 **A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.

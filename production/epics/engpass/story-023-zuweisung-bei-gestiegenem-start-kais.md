@@ -24,7 +24,7 @@ Steigt `start_kais` eines Hafens durch neue Regeldaten, weist Engpass beim Laden
 **Engine Notes**: Keine nach dem Wissensstand neuen APIs betroffen.
 
 **Control Manifest Rules (this layer)**:
-- Required: Zuweisung Schiff für Schiff mit Rückruf; Ordnung nach Story 013 und 014
+- Required: Zuweisung Schiff für Schiff mit Rückruf; Ordnung nach Story 013 und 014; Einstieg über den Hook `nach_laden`
 - Forbidden: Zuweisung in `nach_laden_ableiten` (dort nur Lesesichten früherer Systeme)
 - Guardrail: keine Zuweisung, wenn die Zahl nicht steigt
 
@@ -42,7 +42,7 @@ Steigt `start_kais` eines Hafens durch neue Regeldaten, weist Engpass beim Laden
 
 ## Implementation Notes
 
-- **Offen:** ADR-0005 listet für dieses Ereignis keinen Hook der Basisklasse `Fachsystem`; die Liste hat `nach_laden_ableiten` (nur Lesen) und `abschluss_nach_aufruf`. Wie der Kern den Schritt 9 an Engpass übergibt, ist nicht entschieden. **Annahme:** eine öffentliche Methode `nach_laden_zuweisen()` der `EngpassApi`, die der Kern in Schritt 9 ruft. Bei einem anderen Hook ändert sich nur der Einstieg.
+- Einstieg ist der Hook `nach_laden(ladekontext)` der Basisklasse `Fachsystem` (ADR-0005 §2, Nachtrag 2026-12-12). Der Kern ruft ihn nur beim Laden, in Systemordnung nach allen `nach_laden_ableiten`, also nach dem Fracht-Wegplan und vor der Invarianten-Prüfung. Engpass überschreibt ihn und weist dort zu; `kai_zugewiesen` ruft es auf der in `apis_verdrahten` geholten `SchiffeApi`. Die frühere Annahme `nach_laden_zuweisen()` entfällt.
 - Welche Häfen gestiegen sind, ergibt sich aus dem Vergleich von `start_kais` neu mit der Zahl der Kais, die der gespeicherte Zustand voraussetzt (`belegt` und Warteschlange); der Zustand speichert den alten `start_kais` nicht.
 
 ---

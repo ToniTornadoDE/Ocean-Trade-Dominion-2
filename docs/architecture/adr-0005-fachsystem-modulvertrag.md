@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12, Nachtrag aus dem Gate-Check Pre-Production zu Production (Abschnitt „Accepted Risks“ in `production/gate-checks/gate-check-production-2026-12-12.md`, vom Nutzer am 2026-12-12 freigegeben). (1) Die Matrix in Abschnitt 8 erhält vier fehlende Pfade: Liniennetz liest `umlauf_s` bei Schiffe über den Port `UmlaufQuelle`; Fracht liest `wert_ersatz(herkunft, ziel)` über die `EngpassApi`; Investitionen ruft bei Schiffe zusätzlich die Teilwirkung `schiffszahl_setzen(linie, 1)` im Startzustand; Engpass liest die Fracht-Lesesicht (wartende Ladung) über das `LesesichtRegister`. Die Erzwingung lässt die in der Matrix genannten Port-Klassen zu. (2) Fremde Fachsystem-APIs kommen nicht mehr per Konstruktor, sondern in zwei Phasen über den neuen Hook `apis_verdrahten(register)` (Abschnitte 1 und 8, Key Interfaces, Implementation Guidelines); das löst die Zyklen Engpass ↔ Schiffe und Liniennetz ↔ Schiffe. Jeder `KernFork` verdrahtet jede Kopie genau einmal mit seinem eigenen Register; wie das Register befüllt wird, ist offen für Simulationskern Story 008. Neue Typen: `ApiRegister`, `Ladekontext`. (3) Neuer Hook `nach_laden(ladekontext)` für Schritt 9 der Ladefolge (ADR-0002 §9); die Basisklasse hat damit sieben Hooks (Abschnitte 1 und 2, Key Interfaces). (4) Testordner sind Testwurzel plus Epic-Name; der Scan-Test liegt unter `tests/unit/simulationskern/` (Abschnitt 8, Implementation Guidelines). (5) `UhrPort` bleibt für die sichtbaren Fristen unverändert (Abschnitt 14). Offener Punkt: der Name `nach_fork_ableiten()` in Abschnitt 2 widerspricht der Basisklasse (Abschnitt 14). Status bleibt Accepted.
+
 2026-12-12 — Befund K1: Journal und Log tragen die Kommandoart als Namen (Abschnitt 4, ADR-0002). Status bleibt Accepted.
 
 2026-12-12, Entscheidung des Nutzers: Ein Invariantenverstoß nach dem Laden lässt das Laden gelingen, E steigt um 1 je Verstoß, der Host protokolliert den ersten Fall (Abschnitt 9, Alternative 5 verworfen, Risks). Status bleibt Accepted.
@@ -95,11 +97,22 @@ Es gibt noch keinen Produktionscode. Die Spikes vom 2026-11-09 (`prototypes/simu
 
 ### 1. Basisklasse und Registrierung
 
-Jedes Fachsystem erbt von `Fachsystem`, einer abstrakten Klasse in `src/kern/modul/fachsystem.gd`. Die Klasse erbt von `RefCounted`, hat keinen Bezug zu Knoten und ist die einzige Form, in der ein System beim Kern auftritt. Abstrakt sind die Methoden, ohne die der Kern nicht arbeiten kann (Schlüssel, Version, Zustandsabschnitt schreiben und lesen, Kopie, Ereignisarten, Kommandoarten, Prüfung, Anwendung, Ereignis behandeln). Optionale Hooks (Ableitung nach Laden, Abschluss nach Aufruf, Invarianten, Fehlerzähler, Test-Seams) haben Standardrümpfe.
+Jedes Fachsystem erbt von `Fachsystem`, einer abstrakten Klasse in `src/kern/modul/fachsystem.gd`. Die Klasse erbt von `RefCounted`, hat keinen Bezug zu Knoten und ist die einzige Form, in der ein System beim Kern auftritt. Abstrakt sind die Methoden, ohne die der Kern nicht arbeiten kann (Schlüssel, Version, Zustandsabschnitt schreiben und lesen, Kopie, Ereignisarten, Kommandoarten, Prüfung, Anwendung, Ereignis behandeln). Optionale Hooks (Ableitung nach Laden, Abschluss nach Aufruf, Invarianten, Fehlerzähler, Test-Seams) haben Standardrümpfe. **Nachtrag 2026-12-12:** Die Basisklasse hat genau sieben Hooks mit Standardrumpf: `startzustand_anlegen`, `nach_laden_ableiten`, `abschluss_nach_aufruf`, `invarianten`, `fehlerzaehler`, dazu neu `apis_verdrahten` und `nach_laden` (Key Interfaces). Test-Seams sind keine Hooks der Basisklasse; sie liegen in der Seam-Klasse des Systems (ADR-0008 §6).
 
 Der Kern führt eine feste Liste der Systeme in der Reihenfolge der **Systemordnung**; die Reihenfolge der Registrierung zählt nicht. Die Ordnung ist eine Konstante im Kern-Modul und lautet: `identitaet`, `liniennetz`, `schiffe`, `engpass`, `fracht`, `wirtschaft`, `investitionen`, `ki`, `ereignisse`. Sie bestimmt die Reihenfolge, in der Abschnitte geschrieben, Ableitungen nach dem Laden gerechnet und Invarianten geprüft werden. Ein System, das in der Ordnung fehlt oder doppelt vorkommt, lässt den Start scheitern. Der Host oder das Testgerüst registriert die Systeme über `Kern.modul_registrieren(modul: Fachsystem)` (ADR-0001 Key Interfaces); der Kern prüft beim Start, dass jede Ordnungsstelle genau einmal besetzt ist.
 
 Systeme erhalten ihre Abhängigkeiten per Konstruktor, und zwar nur als schmale API-Objekte (Abschnitt 8). Kein System hält eine Referenz auf die konkrete Klasse eines anderen Systems.
+
+**Verdrahtung in zwei Phasen (Nachtrag 2026-12-12).** Für die APIs anderer Fachsysteme ersetzt diese Regel das „per Konstruktor“ des vorigen Absatzes und aus Abschnitt 8. Ports und Objekte des Hosts (zum Beispiel `KernEinstellungen`, Regeldaten, Weltdaten-API, `HausfarbenLeser`) bleiben Konstruktor-Abhängigkeiten.
+
+1. **Bauen.** Der Host bzw. das Testgerüst baut alle Fachsysteme ohne fremde Fachsystem-APIs und registriert sie mit `modul_registrieren`.
+2. **Verdrahten.** Beim Start, nach der Prüfung der Systemordnung, ruft der Kern in Systemordnung bei jedem System genau einmal den Hook `apis_verdrahten(register)` auf. Das `ApiRegister` (Key Interfaces) gibt jedem System nur die APIs und Port-Objekte heraus, die die Matrix in Abschnitt 8 diesem System als Aufrufer erlaubt; eine Anfrage außerhalb der Matrix ist ein Startfehler.
+
+Die Verdrahtung läuft vor dem Laden und vor der Gründung, also vor `startzustand_anlegen` (Investitionen ruft dort schon Teilwirkungen von Liniennetz und Schiffe) und vor `nach_laden_ableiten`. Ein zweiter Aufruf von `apis_verdrahten` bei demselben System ist ein Startfehler. Die Regel löst die Konstruktor-Zyklen Engpass ↔ Schiffe (`kai_zugewiesen`) und Liniennetz ↔ Schiffe; eine eigene Verdrahtungsmethode je System (etwa `schiffe_verdrahten(api)`) gibt es nicht.
+
+**Fork.** `kopieren()` liefert eine unverdrahtete Kopie. Jeder `KernFork` verdrahtet jede seiner Kopien genau einmal mit seinem eigenen `ApiRegister`, das nur die Kopien desselben Forks herausgibt; keine Kopie hält eine API des Hauptverlaufs oder eines anderen Forks (vgl. ADR-0001 Entscheidung 4). Die Regel „genau einmal je Instanz“ gilt auch hier.
+
+**Offen für Simulationskern Story 008:** wie das `ApiRegister` mit den API- und Port-Objekten der Systeme befüllt wird (etwa durch das Modul selbst oder durch Host bzw. Testgerüst). Das ADR legt nur die Schnittstelle zum Abrufen und die Prüfung gegen die Matrix fest.
 
 **Startzustand einer neuen Welt (2026-12-11).** Bei der Gründung (ADR-0001 Entscheidung 7) ruft der Kern in Systemordnung den optionalen Hook `startzustand_anlegen(gruendung, lesesichten)` jedes Systems auf. Der Standardrumpf legt einen leeren Abschnitt in der aktuellen Version an. Die Gründungsdaten (Name, Hausfarben-Schlüssel, Heimathafen) wertet nur `identitaet` aus; es steht in der Systemordnung zuerst und legt seinen Abschnitt damit als Erstes an (Reederei-Identität Regel 8, Kern Regel 26). Alle anderen Systeme lesen den Heimathafen nur über `identitaet_lesen()`. Investitionen baut im Hook den Startzustand nach Investitionen Regel 15 und ruft dafür die Teilwirkungen von Liniennetz und Schiffe ohne Kommando-Log auf (Abschnitt 8). Danach laufen die Ableitungen `nach_laden_ableiten` in Systemordnung wie nach dem Laden, sodass etwa der Fracht-Wegplan erst nach dem Startnetz entsteht. Der Hook ist kein Kommando und schreibt nicht ins Log.
 
@@ -110,6 +123,8 @@ Jedes System legt seinen Zustand unter einem eigenen Schlüssel (`StringName`) m
 Zwei Methoden gehören dazu: `abschnitt_schreiben(schreiber)` und `abschnitt_lesen(leser, version) -> bool`. Das Lesen läuft auf einer Kopie, gibt bei Scheitern `false` zurück und lässt den Spielstand unverändert; ein scheiternder Abschnitt lässt das ganze Laden scheitern (Kern Z.403, Spielstand Regel 12). Migrationen sind Sache des Systems und laufen in `abschnitt_lesen`, Version für Version.
 
 **Abgeleitetes** (Fracht-Wegplan, Caches) gehört nicht in den Abschnitt. Es wird in `nach_laden_ableiten(lesesichten)` und `nach_fork_ableiten()` neu aufgebaut oder, wenn es unveränderlich ist, zwischen Original und Fork geteilt (Master-Architektur, Datenfluss 5). Die Reihenfolge dieser Aufrufe ist die Systemordnung; ein System darf in der Ableitung nur Lesesichten früherer Systeme lesen. Das schließt die Lücke aus Teil A, Widerspruch 3 der Baseline (keine zentrale Post-Load-Reihenfolge).
+
+**Hook `nach_laden(ladekontext)` (Nachtrag 2026-12-12).** Nur beim Laden, nicht nach der Gründung und nicht nach einem Fork, ruft der Kern nach allen `nach_laden_ableiten` in Systemordnung bei jedem System den Hook `nach_laden(ladekontext)` auf. Der Standardrumpf ist leer. Der Hook trägt Schritt 9 der Ladefolge (ADR-0002 §9): Engpass weist nach gestiegenem `start_kais` Kais zu und ruft für jedes zugewiesene Schiff `kai_zugewiesen` bei Schiffe. Er läuft damit nach dem Fracht-Wegplan (Schritt 8) und vor der Invarianten-Prüfung (Schritt 10). Anders als in `nach_laden_ableiten` darf ein System in `nach_laden` auch Lesesichten späterer Systeme lesen (Engpass liest die Fracht-Lesesicht) und Fachaufrufe der Matrix ausführen, denn alle Ableitungen sind dann fertig.
 
 **Eintritt der Kern-Hooks.** Nach jedem abgeschlossenen Aufrufbaum, also nach jedem Ereignis und nach jedem Kommando, ruft der Kern in Systemordnung `abschluss_nach_aufruf()`. Fracht nutzt das für den Wegplan: Mehrere Meldungen (`linie_aufgeloest`, `linie_bedient(nein)`) setzen nur eine Schmutzmarke; der Wegplan wird beim ersten Lesen oder spätestens im Hook genau einmal neu gerechnet. Das Ergebnis hängt so nicht von der Reihenfolge der Meldungen ab (Fracht Regel 8), und der Test-Seam `wegplan_rechnungen` zählt die Neuberechnungen. Die Schmutzmarke wird in Methoden gesetzt, nie in einem Setter auf einem Packed-Array (siehe Implementation Guidelines).
 
@@ -246,7 +261,7 @@ Zwei Punkte weichen von Wortlauten ab und stehen in der Liste „Widersprüche�
 
 Fachsysteme rufen sich innerhalb eines Ereignisses oder Kommandos **direkt und synchron** auf. Meldungen wie `takt_geaendert`, `linie_angelegt`, `linie_aufgeloest`, `kai_zugewiesen` sind direkte Aufrufe und **keine Ereignisarten** (Liniennetz Z.284, Baseline Teil A, Widerspruch 2). Godot-Signale, `call_deferred`, Autoloads oder ein Ereignisbus sind im Kern und in den Fachsystemen verboten, weil Verbindungsreihenfolge und Zeitpunkt die Determinismusgarantie gefährden.
 
-Jedes System bietet seine aufrufbare Schnittstelle als abstrakte API-Klasse an (`src/systeme/<system>/api/<system>_api.gd`, zum Beispiel `LiniennetzApi`). Ein Aufrufer bekommt per Konstruktor nur die APIs, die die Matrix erlaubt. Erlaubt sind **ausschließlich** diese Richtungen (Aufrufer → Angerufener: Aufrufe); alles, was nicht in der Matrix steht, ist verboten:
+Jedes System bietet seine aufrufbare Schnittstelle als abstrakte API-Klasse an (`src/systeme/<system>/api/<system>_api.gd`, zum Beispiel `LiniennetzApi`). Ein Aufrufer bekommt nur die APIs, die die Matrix erlaubt; er erhält sie seit dem Nachtrag vom 2026-12-12 nicht per Konstruktor, sondern im Hook `apis_verdrahten` über das `ApiRegister` (Abschnitt 1, „Verdrahtung in zwei Phasen“). Erlaubt sind **ausschließlich** diese Richtungen (Aufrufer → Angerufener: Aufrufe); alles, was nicht in der Matrix steht, ist verboten:
 
 | Aufrufer → Angerufener | Aufrufe | Art | Quelle |
 |---|---|---|---|
@@ -254,24 +269,28 @@ Jedes System bietet seine aufrufbare Schnittstelle als abstrakte API-Klasse an (
 | Liniennetz → Schiffe | `takt_geaendert(linie)`, `linie_aufgeloest(linie)` | Meldung | ebenda |
 | Liniennetz → Fracht | `linie_angelegt(linie)`, `linie_aufgeloest(linie)` | Meldung | Fracht Dependencies |
 | Schiffe → Fracht | `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient(linie, bedient)` | Wirkung | Fracht Regeln 9 bis 11 und 15 |
-| Fracht → Engpass | `lade_regeln(besitzer, hafen)` | lesend | Engpass Dependencies |
+| Fracht → Engpass | `lade_regeln(besitzer, hafen)`; `wert_ersatz(herkunft, ziel)` (Nachtrag 2026-12-12) | lesend; `wert_ersatz` reine Funktion | Engpass Dependencies; Engpass Formulas `wert_ersatz`, Regel 7 (Story engpass/018) |
 | Schiffe → Engpass | `kai_anfragen`, `kai_freigeben`, `kai_verlassen` | Wirkung | Engpass Regeln 3 bis 5 |
 | Engpass → Schiffe | `kai_zugewiesen(schiff)` | Rückruf, **wiedereintretend** | Engpass Regel 4 |
 | Fracht → Wirtschaft | `fracht_abgeliefert(besitzer, herkunft, ziel, menge)` | Meldung | Fracht Dependencies |
 | Ereignisse → Fracht | `nachfrage_faktor(hafen, faktor_pm, dauer_s)` | Wirkung, kann ablehnen | Ereignisse Regel 7 |
 | Investitionen → Wirtschaft | `kauf_pruefen`, `kauf_buchen` | Prüfung und Wirkung | Wirtschaft Dependencies |
 | Investitionen → Liniennetz | Teilprüfung und -wirkung `linie_anlegen`, `linie_aufloesen` | Wirkung | Liniennetz Dependencies |
-| Investitionen → Schiffe | Teilprüfung und -wirkung `schiff_anlegen` | Wirkung | Schiffe Dependencies |
+| Investitionen → Schiffe | Teilprüfung und -wirkung `schiff_anlegen`; im Startzustand (`startzustand_anlegen`) zusätzlich die Teilwirkung `schiffszahl_setzen(linie, 1)` ohne Kommando-Log (Nachtrag 2026-12-12) | Wirkung | Schiffe Dependencies; Investitionen Regel 15 (Story schiffe/015) |
 | Investitionen → Engpass | Teilprüfung und -wirkung `kais_setzen` | Wirkung | Engpass Regel 6 |
 | Engpass → Wirtschaft | `erloes_je_teu(herkunft, ziel)` | lesend, reine Funktion | Wirtschaft Dependencies |
 | Wirtschaft → Schiffe | Flotte je Klasse (Lesesicht) | lesend | Wirtschaft Z.55 (Betriebskosten) |
 | Liniennetz → Schiffe | `schiffe_zugeteilt` (Lesesicht) | lesend | Liniennetz Dependencies |
 | Engpass → Liniennetz | `takt_h` (Lesesicht) | lesend | Engpass Dependencies |
 | Liniennetz → Engpass | Zahl wartender Schiffe je Linie (Lesesicht) | lesend | Liniennetz Dependencies |
+| Liniennetz → Schiffe | `umlauf_s(haefen, bezugsklasse)` über den Port `UmlaufQuelle` (definiert von Liniennetz unter `src/systeme/liniennetz/api/umlauf_quelle.gd`, umgesetzt von Schiffe) (Nachtrag 2026-12-12) | lesend, reine Funktion | Liniennetz Formulas `schiffe_bedarf` (Stories liniennetz/021, schiffe/035) |
+| Engpass → Fracht | wartende Ladung je (Besitzer, Hafen) aus der Fracht-Lesesicht, gelesen über das `LesesichtRegister` des Verlaufs (Nachtrag 2026-12-12) | lesend | Engpass Regel 12, Lesesicht (Stories engpass/019, engpass/021) |
+
+**Begründung zu `wert_ersatz` (Nachtrag 2026-12-12).** `wert_ersatz` ist eine Methode der `EngpassApi` und kein Feld in `LadeRegeln`, weil `LadeRegeln` je (Besitzer, Hafen) gilt und genau drei feste Felder hat (Engpass Regel 12), `wert_ersatz` aber von (Herkunft, Ziel) jeder einzelnen Ladung abhängt und als Feld eine Tabelle aller Paare würde. Engpass rechnet ihn aus `erloes_je_teu` von Wirtschaft (Zeile Engpass → Wirtschaft); Fracht darf Wirtschaft nur mit `fracht_abgeliefert` rufen.
 
 **Wiedereintritt.** Der Aufruf Schiffe → Engpass `kai_freigeben` löst im selben Schritt `kai_zugewiesen` bei Schiffe aus; dieser Weg ist der einzige erlaubte Wiedereintritt. Er ist so definiert: Engpass weist Schiff für Schiff zu und ruft nach jeder einzelnen Zuweisung zurück (Engpass Regel 4); Schiffe darf im Rückruf keinen weiteren Engpass-Aufruf `kai_anfragen` für dasselbe Paar (Besitzer, Hafen) auslösen. Eine Tiefengrenze im Aufrufbaum (Vorschlag: 4 Ebenen) ist ein Test-Invariant; der Testbau bricht ab, wenn sie überschritten wird.
 
-**Erzwingung.** Ein Scan-Test unter `tests/unit/kern/` prüft, dass kein Fachsystem eine konkrete Klasse eines anderen Fachsystems per `preload`, `load` oder `class_name`-Bezug nennt, sondern nur `*Api`- und `Lesesicht`-Klassen aus der Matrix. Die Lesewege aus Abschnitt 7 (Lesesichten anderer Systeme, für die KI und die Oberfläche auch `kauf_vorpruefen` der Investitionen-Lesesicht) sind keine Fachaufrufe nach dieser Matrix; der Scan lässt sie zu, solange sie nur `Lesesicht`-Klassen nennen (Ergänzung vom 2026-12-06). Ein zweiter Test prüft in Testbauten über ein Aufrufprotokoll, dass in `SZ` (Kern-Fixture) kein Aufrufpaar außerhalb der Matrix vorkommt.
+**Erzwingung.** Ein Scan-Test unter `tests/unit/simulationskern/` (Nachtrag 2026-12-12; vorher `tests/unit/kern/`) prüft, dass kein Fachsystem eine konkrete Klasse eines anderen Fachsystems per `preload`, `load` oder `class_name`-Bezug nennt, sondern nur `*Api`- und `Lesesicht`-Klassen aus der Matrix sowie die Port-Klassen, die die Matrix nennt (bisher nur `UmlaufQuelle`, Nachtrag 2026-12-12). Die Lesewege aus Abschnitt 7 (Lesesichten anderer Systeme, für die KI und die Oberfläche auch `kauf_vorpruefen` der Investitionen-Lesesicht) sind keine Fachaufrufe nach dieser Matrix; der Scan lässt sie zu, solange sie nur `Lesesicht`-Klassen nennen (Ergänzung vom 2026-12-06). Ein zweiter Test prüft in Testbauten über ein Aufrufprotokoll, dass in `SZ` (Kern-Fixture) kein Aufrufpaar außerhalb der Matrix vorkommt.
 
 Das Verhalten bei **Fehlaufrufen** gilt wie in den GDDs: Der Zustand bleibt, der Fehlerzähler E des Kerns steigt um 1 (Liniennetz, Engpass; Kern Regel 7). Dafür bietet der Kern eine einzige Methode `Kern.fehler_melden(art, schluessel)`, und kein System führt dafür einen eigenen Zähler außer Ereignisse (Abschnitt 13).
 
@@ -310,6 +329,14 @@ Die Kernkosten betragen 8,0 µs je Ereignis (Spike 2, künstliche Ereignisse, iP
 Das System Ereignisse führt einen eigenen Fehlerzähler F in seinem Abschnitt (Ereignisse Regel 7 und 12); der Kern hat den Zähler E in der Prüfsumme (Kern Regel 7). **Die CI prüft beide.** Im Golden-Run und im Standardszenario `SZ` ist jeder Wert von E und jeder Wert eines System-Zählers über 0 ein Fehlschlag (Kern Z.426, erweitert). F zählt **nicht zusätzlich** in E. Dafür bietet die Basisklasse `fehlerzaehler() -> int` (Standard 0); der Golden-Run-Bericht und der CI-Lauf melden E und alle System-Zähler einzeln, und Tests, die einen Zähler absichtlich erhöhen, sind ausgenommen (Kern Z.426).
 
 Begründung: Beides zu prüfen ändert keinen Approved-GDD-Text und keine Prüfsumme. F nach E zu melden würde jeden Ablehnungsfall von `nachfrage_faktor` in die Prüfsumme des Kerns tragen und Ereignisse Regel 7 sowie Kern Regel 7 ändern. Die Alternative steht unter Alternativen.
+
+### 14. Testordner und sichtbare Fristen (Nachtrag 2026-12-12)
+
+**Testordner.** Test- und Fixture-Ordner sind die Testwurzel plus Epic-Name: `tests/unit/<epic>/`, `tests/integration/<epic>/`, `tests/fixtures/<epic>/` (zum Beispiel `tests/unit/simulationskern/`, `tests/unit/engpass/`). Der Scan-Test aus Abschnitt 8 liegt in `tests/unit/simulationskern/`, nicht in `tests/unit/kern/`. Abweichende Pfade in GDDs gelten als veraltet.
+
+**Sichtbare Fristen.** `UhrPort` bleibt unverändert; er liefert weiter nur die Spielzeit `jetzt_s()`. Wie Kern und Spielstand erfahren, dass die in sichtbarer Zeit gemessenen Fristen `journal_frist_ms`, `platz_frist_ms` und `nachhol_sicherung_s` abgelaufen sind (ADR-0003 §6), regelt ein späterer Nachtrag vor `host/story-014`.
+
+**Offener Punkt aus dem Nachtrag.** Abschnitt 2 nennt neben `nach_laden_ableiten` noch `nach_fork_ableiten()`, die Basisklasse hat diese Methode aber nicht (Key Interfaces). Der Nachtrag nimmt sie nicht als Hook auf; die Basisklasse hat sieben Hooks. Ob die Ableitung nach dem Fork über `nach_laden_ableiten` läuft (so der Doc-Kommentar in Key Interfaces, „nach Laden, Gründung und Fork“) und der Name in Abschnitt 2 nur veraltet ist, klärt ein späterer Nachtrag.
 
 ### Architecture Diagram
 
@@ -377,6 +404,32 @@ func invarianten() -> Array[Invariante]:
 ## Eigener Fehlerzähler, den die CI zusätzlich zu E prüft.
 func fehlerzaehler() -> int:
 	return 0
+## Hook (Nachtrag 2026-12-12): einmal beim Start, in Systemordnung, vor Laden und Gründung;
+## holt die APIs anderer Systeme, die die Matrix (Abschnitt 8) erlaubt. Zweiter Aufruf: Startfehler.
+func apis_verdrahten(register: ApiRegister) -> void:
+	return
+## Hook (Nachtrag 2026-12-12): nur beim Laden, in Systemordnung, nach allen nach_laden_ableiten;
+## trägt Schritt 9 der Ladefolge (ADR-0002 §9). Nicht nach Gründung oder Fork.
+func nach_laden(ladekontext: Ladekontext) -> void:
+	return
+```
+
+```gdscript
+## src/kern/modul/api_register.gd (Nachtrag 2026-12-12)
+## Gibt einem Fachsystem in apis_verdrahten die APIs und Port-Objekte anderer Systeme desselben
+## Verlaufs heraus, nur in den Richtungen der Matrix. Befüllung: offen für Simulationskern Story 008.
+class_name ApiRegister extends RefCounted
+## API (zum Beispiel &"EngpassApi") oder Port (zum Beispiel &"UmlaufQuelle") des Systems angerufener;
+## eine Anfrage außerhalb der Matrix ist ein Startfehler.
+func api(angerufener: StringName, rolle: StringName) -> RefCounted
+
+## src/kern/modul/ladekontext.gd (Nachtrag 2026-12-12)
+## Eingabe des Hooks nach_laden; nur lesen.
+class_name Ladekontext extends RefCounted
+## Register des Hauptverlaufs nach Schritt 8.
+var lesesichten: LesesichtRegister
+## true, wenn die Regeldaten-Version von der im Platz abweicht (ADR-0002 §9 Schritt 7).
+var regeldaten_gewechselt: bool
 ```
 
 ```gdscript
@@ -410,7 +463,10 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 - Ablehnungsgründe **müssen** in der Reihenfolge der GDD-Tabelle geprüft werden; der Test je System **muss** diese Reihenfolge belegen.
 - Lesesichten **müssen** Werte oder tiefe Kopien liefern (`duplicate(true)` bei Array und Dictionary, `duplicate_deep()` bei verschachtelten `Resource`-Bäumen); ein flaches `duplicate()` auf verschachtelten Werten **ist verboten**; ein Schreibversuch in eine Rückgabe **darf nicht** die Prüfsumme ändern.
 - Zwischen Fachsystemen **darf nur** synchron und nur in den Richtungen der Matrix (Abschnitt 8) aufgerufen werden; Godot-Signale, `call_deferred`, Autoloads und Ereignisbusse **dürfen nicht** verwendet werden.
-- Kein Fachsystem **darf** eine konkrete Klasse eines anderen Fachsystems nennen; nur `*Api` und `Lesesicht`.
+- Kein Fachsystem **darf** eine konkrete Klasse eines anderen Fachsystems nennen; nur `*Api`, `Lesesicht` und die Port-Klassen der Matrix (bisher `UmlaufQuelle`; Nachtrag 2026-12-12).
+- APIs anderer Fachsysteme **müssen** im Hook `apis_verdrahten` über das `ApiRegister` geholt werden, **nicht** im Konstruktor; der Konstruktor erhält nur Ports und Objekte des Hosts. Ein zweiter Aufruf von `apis_verdrahten` **ist** ein Startfehler (Nachtrag 2026-12-12).
+- Arbeit für Schritt 9 der Ladefolge **muss** in `nach_laden` stehen, nicht in `nach_laden_ableiten`; `nach_laden` läuft nur beim Laden (Nachtrag 2026-12-12).
+- Tests **müssen** unter Testwurzel plus Epic-Name liegen (`tests/unit/<epic>/`, `tests/integration/<epic>/`, `tests/fixtures/<epic>/`; Abschnitt 14).
 - Kein Fachsystem **darf** `OS`, `Time`, `Engine` oder ein `Node` verwenden; Testbau- und Messbau-Schalter (`testbau`, `messbau`) kommen per `KernEinstellungen` (ADR-0001 Key Interfaces) vom Host oder vom Testgerüst; ein Fachsystem erhält dieselbe Instanz wie der Kern im Konstruktor und liest sie nur (2026-12-11, Re-Review R2).
 - Kein Fachsystem **darf** Tags tragen, kopieren oder zurückgeben.
 - Ein Ereignis, das `c_max_us` überschreiten kann, **muss** vom besitzenden System geteilt werden.

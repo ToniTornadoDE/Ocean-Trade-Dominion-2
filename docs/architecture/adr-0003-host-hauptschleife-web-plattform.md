@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-12 — Festlegung aus dem Nachtrag zu ADR-0005 (§14; Gate-Check Production 2026-12-12, „Accepted Risks“): `UhrPort` bleibt für die sichtbaren Fristen unverändert; der Weg, auf dem Kern und Spielstand den Ablauf erfahren, folgt in einem späteren Nachtrag vor `host/story-014` (§6, Punkt „Fristen“). Keine Änderung einer Entscheidung. Status bleibt Accepted.
+
 2026-12-12 — Befund R3 aus dem Re-Review (`architecture-review-2026-12-11.md`): drittes Web-Export-Preset `testbau` mit Testgerüst-Szene unter `tests/web/` (§1). Ergänzung ohne Änderung einer bestehenden Entscheidung; der Host übergibt `testbau` weiter immer als `false`. Status bleibt Accepted.
 
 2026-12-12 — Klarstellung aus dem Gate-Check Pre-Production (TD-Empfehlung 2): Beim Verstecken schreibt der Kern Platz und `zuletzt_aktiv`, angestoßen durch `Kern.sichtbarkeit_setzen(false)`; der Host ruft `SpeicherPort` nicht selbst auf (§6). Keine Änderung einer Entscheidung. Status bleibt Accepted.
@@ -139,7 +141,7 @@ Es gibt noch keinen Produktionscode. Die Spikes zeigen:
 - **Unzuverlässigkeit (Spike 3):** Bei `pagehide` blieben 0 von 68 Schreibvorgängen erhalten, bei `visibilitychange` 8 von 74; `freeze` und `resume` kamen nie. Das Sichern beim Verstecken ist deshalb nur ein Zusatzversuch. Alles, was einen geschlossenen Tab überleben muss (Journal, Generation, `zuletzt_aktiv`, Zielzeit eines endenden Fensters), ist vorher bestätigt (Kern Regel 26, Spielstand-Sicherungspunkte).
 - **Lücken-Erkennung als zweiter Weg:** Liegt zwischen zwei Iterationen mehr als `sichtbar_luecke_ms` (neu, Platzhalter 1 000), behandelt der Host das wie Versteckt und wieder Sichtbar. Der Kern holt dann mit neuer Zielzeit nach. So wird auch ein verpasstes Ereignis erkannt.
 - **Sichtbar:** `Kern.sichtbarkeit_setzen(true)`; der Kern geht mit neuer Zielzeit nach Nachholen (Kern-Zustandstabelle).
-- **Fristen:** `journal_frist_ms`, `platz_frist_ms` und `nachhol_sicherung_s` misst der Host nur in sichtbarer Zeit mit `Time.get_ticks_msec()`.
+- **Fristen:** `journal_frist_ms`, `platz_frist_ms` und `nachhol_sicherung_s` misst der Host nur in sichtbarer Zeit mit `Time.get_ticks_msec()`. `UhrPort` bleibt dafür unverändert; wie Kern und Spielstand den Ablauf dieser Fristen erfahren, regelt ein späterer Nachtrag vor `host/story-014` (ADR-0005 §14, Nachtrag 2026-12-12).
 - Headless gibt es kein Sichtbarkeitssignal und damit keinen Zustand Pausiert. Tests dürfen das Signal einspeisen (Kern, States).
 
 ### 7. Akku und Drosselung

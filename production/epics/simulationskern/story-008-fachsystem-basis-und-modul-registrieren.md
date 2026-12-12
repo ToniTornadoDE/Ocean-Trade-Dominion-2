@@ -24,7 +24,7 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 **Engine Notes**: `@abstract` (4.5) auf Klasse und Methoden; Überschreibungen mit typisiertem `return` (4.7). `mock()` nie auf `Fachsystem` selbst; Tests nutzen die konkreten Testsysteme aus Story 011.
 
 **Control Manifest Rules (this layer)**:
-- Required: Systeme erhalten Abhängigkeiten per Konstruktor, nur als schmale API-Objekte
+- Required: Ports und Objekte des Hosts per Konstruktor; APIs anderer Fachsysteme nur im Hook `apis_verdrahten` über das `ApiRegister`, in den Richtungen der Matrix (ADR-0005 §1, Nachtrag 2026-12-12)
 - Required: Fachsysteme schreiben Zustand nur in ihrem Abschnitt
 - Forbidden: Referenz eines Systems auf die konkrete Klasse eines anderen
 
@@ -37,7 +37,9 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 - [ ] GIVEN Testsysteme für alle neun Stellen der Systemordnung, registriert in zufälliger Reihenfolge, WHEN der Kern startet, THEN laufen Schreiben, Ableiten und Invariantenprüfung immer in Systemordnung.
 - [ ] GIVEN eine Ordnungsstelle ist nicht besetzt oder ein Schlüssel kommt doppelt vor, WHEN der Kern startet, THEN scheitert der Start mit einem Programmfehler.
 - [ ] GIVEN ein System mit einem Schlüssel, der nicht in der Ordnung steht, WHEN es registriert wird, THEN scheitert der Start.
-- [ ] Die Hooks `startzustand_anlegen`, `nach_laden_ableiten`, `abschluss_nach_aufruf`, `invarianten` und `fehlerzaehler` haben Standardrümpfe laut Key Interfaces.
+- [ ] Die sieben Hooks `startzustand_anlegen`, `nach_laden_ableiten`, `abschluss_nach_aufruf`, `invarianten`, `fehlerzaehler`, `apis_verdrahten` und `nach_laden` haben Standardrümpfe laut Key Interfaces (ADR-0005, Nachtrag 2026-12-12).
+- [ ] GIVEN registrierte Testsysteme, WHEN der Kern startet, THEN ruft er `apis_verdrahten` bei jedem System genau einmal in Systemordnung, vor Laden und Gründung; ein zweiter Aufruf oder eine Anfrage am `ApiRegister` außerhalb der Matrix lässt den Start scheitern.
+- [ ] GIVEN ein Laden, WHEN die Ableitungen fertig sind, THEN ruft der Kern `nach_laden` in Systemordnung; nach Gründung und Fork ruft er ihn nicht.
 
 ---
 
@@ -47,6 +49,7 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 - Die Systemordnung ist eine Konstante im Kern-Modul, nicht in einer Datendatei (sie bestimmt die Rechenreihenfolge und gehört zur Prüfsumme-Semantik).
 - `modul_registrieren` speichert nur; die Prüfung „jede Stelle genau einmal“ läuft beim Start (`bild()` zum ersten Mal oder explizit `starten`). Lege das in einem Doc-Kommentar fest.
 - Systeme haben eigene Fehlerzähler (`fehlerzaehler()`), die die CI zusätzlich zu E prüft (ADR-0005 §13).
+- Dateien `src/kern/modul/api_register.gd` (`ApiRegister`) und `src/kern/modul/ladekontext.gd` (`Ladekontext`) laut ADR-0005 Key Interfaces. **Diese Story legt fest**, wie das `ApiRegister` mit den API- und Port-Objekten der Systeme befüllt wird (offen aus ADR-0005 §1, Nachtrag 2026-12-12).
 
 ---
 
@@ -60,7 +63,7 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 
 ## Files
 
-- `src/kern/modul/fachsystem.gd`, `lesesicht.gd`, `lesesicht_register.gd`, `abschnitt_schreiber.gd`, `abschnitt_leser.gd`
+- `src/kern/modul/fachsystem.gd`, `lesesicht.gd`, `lesesicht_register.gd`, `api_register.gd`, `ladekontext.gd`, `abschnitt_schreiber.gd`, `abschnitt_leser.gd`
 - `src/kern/kern.gd` (nur `modul_registrieren` und die Startprüfung; das Gerüst entsteht in Story 013)
 - `tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd`
 

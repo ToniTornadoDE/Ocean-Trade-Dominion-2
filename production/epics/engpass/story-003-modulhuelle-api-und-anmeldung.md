@@ -25,7 +25,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 
 **Control Manifest Rules (this layer)**:
 - Required: Kommandoarten nur über `kommandoarten()` anmelden; Nummern stehen in den Regeldaten, im Code nur Namen
-- Required: Abhängigkeiten per Konstruktor, nur als `*Api`-Objekte und nur in den Richtungen der Matrix (ADR-0005 §8)
+- Required: Ports und Objekte des Hosts per Konstruktor; fremde `*Api`-Objekte nur im Hook `apis_verdrahten` über das `ApiRegister` und nur in den Richtungen der Matrix (ADR-0005 §1, §8, Nachtrag 2026-12-12)
 - Forbidden: Signale, `call_deferred`, Autoloads, `Node`, `OS`, `Time`, `Engine` in Fachsystemen; keine eigenen Ereignisarten
 
 ---
@@ -47,7 +47,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 
 - Dateien: `src/systeme/engpass/engpass.gd` (erbt von `Fachsystem`) und `src/systeme/engpass/api/engpass_api.gd`. Die Hülle erbt von `EngpassApi` nicht; sie hält sie als Rolle über eine kleine Fassade oder implementiert die Methoden selbst (Entscheidung beim Bau, solange kein anderes System die konkrete Klasse nennt).
 - `lade_regeln(besitzer, hafen)` liefert einen Wert mit genau drei Feldern, wie GDD Regel 12 und `TR-engpass-004` sie nennen: Wahl Beim Laden (`aelteste`, `direkt`, `wertvoll`), Höchstmenge (`kurz_teu` oder `KEINE`) und `umstieg_grenze_teu`. Das Streichen gebremster Welt-Ladung und die Ordnung macht Fracht selbst (Regel 12). Die Wortwahl „Streichen“ in Fracht Story 019 beschreibt also die Anwendung bei Fracht (siehe offene Punkte im Bericht).
-- `kai_zugewiesen(schiff)` ruft die Hülle auf `SchiffeApi` (Epic `schiffe`). Schiffe hält `EngpassApi`, Engpass hält `SchiffeApi`: ein Konstruktor-Zyklus. **Annahme:** Das Testgerüst baut `Engpass` zuerst und übergibt `SchiffeApi` danach über eine ausdrückliche Methode `schiffe_verdrahten(api)`; kein Signal, kein Autoload. Offener Punkt für `technical-director`.
+- `kai_zugewiesen(schiff)` ruft die Hülle auf `SchiffeApi` (Epic `schiffe`). Schiffe hält `EngpassApi`, Engpass hält `SchiffeApi`. Den Zyklus löst die Verdrahtung in zwei Phasen (ADR-0005 §1, Nachtrag 2026-12-12): Engpass holt `SchiffeApi` im Hook `apis_verdrahten(register)` über das `ApiRegister`, nicht im Konstruktor. Die frühere Annahme `schiffe_verdrahten(api)` entfällt.
 - Der Konstruktor erhält dieselbe `KernEinstellungen`-Instanz wie der Kern (nur lesen), `EngpassRegeldaten` (Story 001) und die Weltdaten-API für `start_kais`.
 - Fehlaufrufe melden über `Kern.fehler_melden(art, schluessel)`; kein eigener Zähler.
 - Schlüssel `engpass`, Version 1, Systemordnung: vierte Stelle. Der Startzustand ist leer.
@@ -89,5 +89,5 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/engpass/story-001-regeldaten-pruefen.md`; `production/epics/schiffe/story-007-modulhuelle-api-und-anmeldung.md` (`SchiffeApi` mit `kai_zugewiesen(schiff)`; Schiffe erhält `EngpassApi` im Konstruktor, das stützt die Annahme `schiffe_verdrahten`)
+- Depends on: `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/engpass/story-001-regeldaten-pruefen.md`; `production/epics/schiffe/story-007-modulhuelle-api-und-anmeldung.md` (`SchiffeApi` mit `kai_zugewiesen(schiff)`; beide Systeme holen die API des anderen in `apis_verdrahten`, ADR-0005 §1)
 - Unlocks: `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`, `production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md`
