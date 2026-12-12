@@ -1,0 +1,85 @@
+# Story 043: Golden-Run in Chrome, Safari und headless
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (bis 4 h, nur der Aufbau; der iPhone-Lauf zählt als Handzeit)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Acceptance Criteria, Golden-Run; Regel 10)
+**Requirement**: `TR-kern-001`, `TR-kern-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari am Referenzgerät. Die Headless-Referenz schreibt ein Ergebnis-JSON (Prüfsumme als Text); Chrome läuft über Playwright gegen den HTTPS-Web-Build; Safari läuft am iPhone über einen HTTPS-Server und Ergebnis-Upload, nicht über Playwright-WebKit.
+
+**ADR Governing Implementation**: ADR-0008: Test- und Messinfrastruktur (§5 Golden-Run); ADR-0003: Host, Hauptschleife und Web-Plattform (§1, Web-Export-Presets)
+**ADR Decision Summary**: Der Golden-Run läuft mit `log_voll` und meldet E und alle System-Zähler; jeder Wert über 0 ist ein Fehlschlag. Playwright-WebKit gilt nicht als Safari-Nachweis.
+**ADR Version**: 2026-12-07 (ADR-0008), 2026-12-12 (ADR-0003)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Web-Build ohne Threads (`variant/thread_support=false`). Bitgleichheit bei 2^62 + (2^62 − 1), MurmurHash3-Vektoren und Bereichsgrenzen ist in Spike 1 belegt, am echten Kern aber noch zu belegen. Browser-Prüfungen laufen über das Plugin `playwright@claude-plugins-official` (Nutzervorgabe); eine `@playwright/test`-Suite entsteht erst mit einem Web-Build.
+
+**Control Manifest Rules (this layer)**:
+- Required: Golden-Run headless, Chrome über Playwright, Safari am iPhone über HTTPS-Server
+- Required: Das dritte Web-Export-Preset `testbau` trägt die Testgerüst-Szene unter `tests/web/`
+- Forbidden: Golden-Run nur mit Playwright-WebKit als Safari-Nachweis
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/simulationskern.md`:*
+
+- [ ] **AC-49** GIVEN der Web-Build, WHEN die Sonde 2^62 + (2^62 − 1), die MurmurHash3-Testvektoren und die Bereichsgrenzen rechnet, THEN sind alle Ergebnisse in beiden Browsern bitgleich zur Headless-Referenz. *(Spike 1: JA, 9 von 9 Sonden.)*
+- [ ] **AC-50** GIVEN drei feste Seeds mit festem Log, WHEN jeder Lauf in beiden Browsern und headless ohne UI rechnet, THEN sind die Prüfsummen je Seed identisch und E ist 0. *(Spike 1: am Ersatzlauf; am Szenario `SZ` nicht gemessen.)*
+
+---
+
+## Implementation Notes
+
+- Tests liegen unter `tests/integration/web/` (ADR-0008 §2), nicht unter `tests/integration/simulationskern/`. Die headless-Referenz kann zusätzlich unter `tests/integration/simulationskern/` laufen.
+- **Abhängig vom Host-Epic:** Der Web-Build und das Preset `testbau` entstehen dort; ohne sie bleibt nur der Headless-Teil prüfbar. Der Lauf auf dem iPhone ist Handarbeit und zählt als Personenzeit (Schätzung, Zeile „Personenzeit je Story“).
+- Die Prüfsumme geht als Text, nie als JSON-Zahl, in das Ergebnis-JSON.
+- Der Golden-Run belegt auch die `Dictionary`-Reihenfolge und die 64-Bit-Breite von `int` am echten Kern erneut.
+
+---
+
+## Out of Scope
+
+- Story 044, 045: Leistungsmessungen
+- Host-Epic: Web-Export und Preset
+
+---
+
+## Files
+
+- `tests/integration/web/golden_run_headless_test.gd`
+- `tests/integration/web/golden_run_ergebnis.schema.json`
+- `tests/web/golden_run_szene.tscn` (Testgerüst-Szene, nur im Preset `testbau`)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/web/golden_run_headless_test.gd` OR playtest doc — must exist and pass; Browser-Ergebnisse als Ergebnis-JSON in `production/qa/evidence/`
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-012-sz-standardszenario-fixture.md`, `story-023-nachholen-in-scheiben.md`; fachlich `production/epics/host/EPIC.md` (Web-Build, Preset `testbau`)
+- Unlocks: `story-044-messung-nachholen-und-scheibe.md`

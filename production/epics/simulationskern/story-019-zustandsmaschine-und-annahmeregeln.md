@@ -1,0 +1,87 @@
+# Story 019: Zustandsmaschine und Annahme nach Zustand
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Regel 13; States and Transitions; Edge Cases „Tab und Abbruch“)
+**Requirement**: `TR-kern-012`, `TR-kern-003`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommandos nimmt er nur in Live an, KI-Kommandos in Nachholen und Live. Liegt der Rückstand in Live über `live_rueckstand_max_s`, wechselt der Kern nach Nachholen. Ein verstecktes Tab führt nach Pausiert mit Sicherung; ein wieder sichtbares Tab führt mit neuer Zielzeit nach Nachholen.
+
+**ADR Governing Implementation**: ADR-0001: Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge (Entscheidung 3 und 7, Key Interfaces `zustand()`, `sichtbarkeit_setzen`)
+**ADR Decision Summary**: Der Host meldet die Sichtbarkeit über `Kern.sichtbarkeit_setzen(false)`; der Kern schreibt Platz und `zuletzt_aktiv` selbst über `SpeicherPort`, der Host ruft den Port nicht.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine Post-Cutoff-API. Ohne Sichtbarkeitssignal (headless) gibt es keinen Zustand Pausiert; Tests speisen das Signal über `FakeSichtbarkeit` ein.
+
+**Control Manifest Rules (this layer)**:
+- Required: Nur der Kern schreibt `zuletzt_aktiv` und den Platz, auch beim Verstecken
+- Required: Neue Spielerkommandos werden nur in Live angenommen; Ablehnung `nicht_live` ohne Vormerkung
+- Forbidden: Der Host ruft `SpeicherPort` nicht selbst
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/simulationskern.md`:*
+
+- [ ] **AC-19** GIVEN der Kern in Laden, Nachholen, Live und Pausiert, WHEN Spieler und KI über dieselbe Schnittstelle kommandieren, THEN wird Spieler nur in Live angenommen, sonst `nicht_live` ohne Vormerkung, und KI nur in Nachholen und Live.
+- [ ] **AC-20** GIVEN Live mit Rückstand `live_rueckstand_max_s` beziehungsweise dem Wert + 1, WHEN ein Spielerkommando eintrifft, THEN laufen im ersten Fall erst die fälligen Ereignisse und das Kommando wirkt zur neuen Spielzeit, im zweiten wechselt der Kern nach Nachholen und lehnt mit `nicht_live` ab.
+- [ ] **AC-24** GIVEN Fake-Uhr und Fake-Sichtbarkeit, WHEN Spielzeit die Uhr erreicht, der Rückstand die Grenze übersteigt, der Tab versteckt und wieder sichtbar wird, THEN gelten Live, Nachholen, Pausiert (0 Ereignisse, Sicherung, Fortschritt bleibt) und Nachholen mit neuer Zielzeit.
+
+---
+
+## Implementation Notes
+
+- Übergänge nach der Tabelle in „States and Transitions“; Zustand ist ein `StringName` (`&"laden"`, `&"nachholen"`, `&"live"`, `&"pausiert"`).
+- Pausiert nach Nachholen oder Live endet an einem Ereignisrand; die Sicherung schreibt der Kern über `SpeicherPort` (Fake-Speicher in Tests).
+- Bei offenem Journal-Eintrag wartet der Übergang nach Pausiert auf Bestätigung, Scheitern oder Fristablauf (Story 027, 028). Diese Story baut die Übergänge ohne Journal; das Zusammenspiel prüfen die Stories 027 und 028.
+- Der Rückfall Live → Nachholen verwirft eine laufende Prognose (Story 039).
+
+---
+
+## Out of Scope
+
+- Story 020: Rückfrage bei unplausibler Uhr (Übergang nach Laden)
+- Story 027, 028: Journal und Frist
+- Story 042: Gründungszustand
+
+---
+
+## Files
+
+- `src/kern/kern_zustand.gd`
+- `src/kern/kern.gd` (Übergänge, `sichtbarkeit_setzen`)
+- `tests/unit/simulationskern/simulationskern_zustandsmaschine_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/simulationskern/simulationskern_zustandsmaschine_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `story-010-fake-speicher.md`, `story-013-spielzeit-und-zielzeit.md`, `story-018-kommando-log-und-annahme.md`
+- Unlocks: `story-020-uhr-plausibilitaet-und-rueckfrage.md`, `story-021-architektur-scan.md`, `story-023-nachholen-in-scheiben.md`, `story-027-journal-vor-wirkung.md`, `story-028-journal-frist-und-sichern-haengt.md`, `story-029-laden-und-platzwahl.md`, `story-037-besuch-und-fenster.md`

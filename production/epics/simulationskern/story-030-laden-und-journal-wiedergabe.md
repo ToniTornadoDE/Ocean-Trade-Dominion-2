@@ -1,0 +1,85 @@
+# Story 030: Wiedergabe aus Platz und Journal
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (bis 4 h, oberer Rand)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Regel 26; Edge Cases „Tab und Abbruch“)
+**Requirement**: `TR-kern-003`, `TR-kern-011`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log-Index und einer Generation von mindestens seiner `journal_basis`, aufsteigend nach Log-Index. Ein beschädigter Eintrag beendet die Wiedergabe dort; er und alle dahinter werden gelöscht. Nach Abbruch im Nachholen beginnt der Kern beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (§6, §9, Journal-Wiedergabe)
+**ADR Decision Summary**: Journal-Einträge tragen Log-Index, Generation, Länge, Datenprüfsumme und das Kommando als Wertbaum; sie wirken erst im Schritt „Nachholen“ der Ladereihenfolge.
+**ADR Version**: 2026-12-12
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: **Befund K1 (Commit 99de8804):** Die Wiedergabe liest die Kommandoart als Namen (Text) aus Journal und Log, nie als Nummer. Ein Test, der einen Eintrag mit numerischer Art liefert, muss scheitern (Gegenprobe).
+
+**Control Manifest Rules (this layer)**:
+- Required: Kein Journal-Kommando wirkt vor Schritt 11 der Ladereihenfolge
+- Required: Journal und Kommando-Log kodieren die Kommandoart als Namen (Text)
+- Required: Bei gleichem Log-Index gilt die höhere Generation
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/simulationskern.md`:*
+
+- [ ] **AC-43** GIVEN `SZ` im Nachholen, Sicherung am Ereignisrand per Fake-Wanduhr nach `nachhol_sicherung_s`, WHEN der Lauf nach N Ereignissen abbricht und neu lädt, THEN beginnt er beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
+- [ ] **AC-44** GIVEN ein gesichertes Spielerkommando und kein neuer Spielstand danach, WHEN neu geladen wird, THEN wirkt es an seinem Log-Index, und Log, Zähler und Prüfsumme gleichen dem ununterbrochenen Lauf.
+- [ ] **AC-61** GIVEN ein beschädigter neuester Platz und ein Journal mit gültigen Einträgen, WHEN geladen wird, THEN ergibt der ältere gültige Platz plus Journal die Prüfsumme des ununterbrochenen Laufs; ein beschädigter Eintrag beendet die Wiedergabe genau an dieser Stelle, und er und alle Einträge dahinter sind danach gelöscht.
+- [ ] **AC-71** GIVEN ein bestätigter Eintrag 101 aus Generation 4, ein Platz, den Generation 5 im Nachholen vor dessen Zeitstempel schreibt, und ein Neuladen als Generation 6, WHEN geladen wird, THEN trägt der Platz `journal_basis` 4, Eintrag 101 wirkt, und die Prüfsumme gleicht dem ununterbrochenen Lauf.
+
+---
+
+## Implementation Notes
+
+- „Fake-Wanduhr“ in AC-43 ist die Zeitgabe des Testgerüsts an den Fake-Fristgeber; der Kern liest keine Wanduhr.
+- Ein Kommando wirkt zu seinem Zeitstempel als Letztes seiner Sekunde (Regel 13).
+- Ist der Story-Umfang zu groß, schneide AC-71 in eine eigene Story, bevor `/dev-story` beginnt.
+
+---
+
+## Out of Scope
+
+- Story 031: zwei Instanzen und Generation
+- Story 041: Regeldaten-Änderung während der Wiedergabe (AC-69)
+
+---
+
+## Files
+
+- `src/kern/journal_wiedergabe.gd`
+- `tests/integration/simulationskern/simulationskern_journal_wiedergabe_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/simulationskern/simulationskern_journal_wiedergabe_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-027-journal-vor-wirkung.md`, `story-029-laden-und-platzwahl.md`
+- Unlocks: `story-031-zweite-instanz-und-generation.md`, `story-037-besuch-und-fenster.md`, `story-038-hauptwert-sichern-und-marke.md`, `story-045-messung-journal-und-kontrollbauart.md`

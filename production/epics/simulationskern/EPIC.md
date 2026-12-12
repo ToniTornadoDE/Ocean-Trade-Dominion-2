@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories simulationskern`
+> **Stories**: 45 stories created (siehe Tabelle `## Stories`)
 
 ## Overview
 
@@ -55,6 +55,58 @@ Keine.
 - **Grenzwerte der Revisionsklausel fehlen:** Für die Klausel „Messung an Prüfpunkt A“ von ADR-0001 (und ADR-0006) stehen in `production/estimates/pruefpunkt-a-messliste.md` noch keine festen Grenzwerte. Ohne sie lässt sich nicht entscheiden, ob eine Messung die ADR erneut öffnet (Gate-Check 2026-12-12, Bedenken 4).
 
 Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern über `SpeicherPort`, auch beim Verstecken; der Host stößt das über `Kern.sichtbarkeit_setzen(false)` an und ruft `SpeicherPort` nicht selbst auf (Commit 3395718b, ADR-0001 Key Interfaces, ADR-0003 §6, Control Manifest). Damit ist Bedenken 2 des Gate-Checks vom 2026-12-12 geschlossen.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Wertbaum-Kodierer | Logic | Ready | ADR-0002 |
+| 002 | Festkomma-Arithmetik mit Fehlerzähler | Logic | Ready | ADR-0001 |
+| 003 | Zufall: `zufall_wert` und `zufall_bereich` | Logic | Ready | ADR-0001 |
+| 004 | Zufall: Ziehungsindex, Wiederholung und Unabhängigkeit | Logic | Ready | ADR-0001 |
+| 005 | Ports `UhrPort`, `ScheibenPort`, `SpeicherPort` | Logic | Ready | ADR-0001, ADR-0002 |
+| 006 | Ports `KommandoPort`, `PrognosePort`, `LesesichtPort`, `EreignisstromPort`, `NachweisPort` und Datentypen | Logic | Ready | ADR-0001, ADR-0005 |
+| 007 | `KernEinstellungen`: Bauschalter | Logic | Ready | ADR-0001 |
+| 008 | Basisklasse `Fachsystem`, Systemordnung, `modul_registrieren` | Logic | Ready | ADR-0005 |
+| 009 | Fakes `FakeUhr`, `FakeScheibe`, `FakeSichtbarkeit` | Logic | Ready | ADR-0008 |
+| 010 | `FakeSpeicher` mit Fehlermodi | Logic | Ready | ADR-0008 |
+| 011 | Testsysteme und KI-Stub | Logic | Ready | ADR-0005 |
+| 012 | Standardszenario `SZ` als Fixture | Config/Data | Ready | ADR-0008 |
+| 013 | Kern-Gerüst, Spielzeit und Zielzeit | Logic | Ready | ADR-0001 |
+| 014 | Prüfsumme des Simulationszustands | Logic | Ready | ADR-0001 |
+| 015 | Besitzer, `quelle` und Eingriffs-ID | Logic | Ready | ADR-0001 |
+| 016 | Ereignisschlüssel und Warteschlange | Logic | Ready | ADR-0001 |
+| 017 | Terminkalender-Lauf und Sekundengrenze | Logic | Ready | ADR-0001 |
+| 018 | Kommando-Log, wirkungsfreie Prüfung und Annahme | Logic | Ready | ADR-0001 |
+| 019 | Zustandsmaschine und Annahme nach Zustand | Logic | Ready | ADR-0001 |
+| 020 | Uhr-Plausibilität und Rückfrage | Logic | Ready | ADR-0001 |
+| 021 | Architektur-Scan des Kern-Quelltexts | Logic | Ready | ADR-0008 |
+| 022 | Planungsformeln der Klasse B | Logic | Ready | ADR-0001 |
+| 023 | Nachholen in Zeitscheiben | Integration | Ready | ADR-0001 |
+| 024 | Ereignisstrom, Puffer und Überspringen | Integration | Ready | ADR-0007 |
+| 025 | Snapshot und `t_lauf` als Rechengrenze | Integration | Ready | ADR-0007 |
+| 026 | Fork als tiefe Zustandskopie | Integration | Ready | ADR-0001 |
+| 027 | Journal vor Wirkung | Integration | Ready | ADR-0002 |
+| 028 | Journal-Frist und „Sichern hängt“ | Integration | Ready | ADR-0002, ADR-0003 |
+| 029 | Laden, Platzwahl und Schreibfehler | Integration | Ready | ADR-0002 |
+| 030 | Wiedergabe aus Platz und Journal | Integration | Ready | ADR-0002 |
+| 031 | Zweite Instanz und Generation | Integration | Ready | ADR-0002 |
+| 032 | Laden scheitert ganz und Klasse-B-Änderung | Integration | Ready | ADR-0002, ADR-0004 |
+| 033 | Kontrollverlauf nach Regel 17 | Integration | Ready | ADR-0001, ADR-0006 |
+| 034 | Stabile Kennungen im Kontrollverlauf | Integration | Ready | ADR-0001, ADR-0005 |
+| 035 | Kontingente, Ergebnis je Eingriff und Rest | Integration | Ready | ADR-0001, ADR-0004 |
+| 036 | Zwischenstände, Verdrängung und begrenzte Versuche | Integration | Ready | ADR-0001 |
+| 037 | Besuch und Fenster | Integration | Ready | ADR-0001, ADR-0006 |
+| 038 | Hauptwert sichern und Marke `zwischenstand_hier` | Integration | Ready | ADR-0001, ADR-0006 |
+| 039 | Rangfolge der Rechenarbeit in Live | Integration | Ready | ADR-0001 |
+| 040 | Nachweis-Vorlauf und Fensterende bei langer Abwesenheit | Integration | Ready | ADR-0001 |
+| 041 | Geänderte Regeldaten beim Laden | Integration | Ready | ADR-0004, ADR-0001 |
+| 042 | Gründung einer neuen Welt (`welt_gruenden`) | Integration | Ready | ADR-0001, ADR-0002 |
+| 043 | Golden-Run in Chrome, Safari und headless | Integration | Ready | ADR-0008, ADR-0003 |
+| 044 | Messung Nachholen und Scheibenzeit am Referenzgerät | Integration | Ready | ADR-0008, ADR-0001 |
+| 045 | Messung Journal-Haltbarkeit und Kontrollverlauf-Bauart | Integration | Ready | ADR-0001, ADR-0002 |
+
+Alle 45 Stories haben die Schätzung S (bis 4 h). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
 ## Definition of Done
 

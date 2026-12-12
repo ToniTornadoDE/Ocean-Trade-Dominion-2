@@ -1,0 +1,84 @@
+# Story 016: Ereignisschlüssel und Warteschlange
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Regeln 4 bis 6; Formel `reihenfolge_schluessel`)
+**Requirement**: `TR-kern-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nummer) in lexikografischer Reihenfolge. Die Einfügefolge darf keine Rolle spielen. Ein neu geplantes Ereignis mit einem Schlüssel kleiner oder gleich dem des laufenden Ereignisses wird nicht geplant.
+
+**ADR Governing Implementation**: ADR-0001: Simulationskern: Ausführung, Kommandos, Fork und Rechenrangfolge (Entscheidung 1); Ereignisarten und Phasen: ADR-0005 §5
+**ADR Decision Summary**: Die Ereigniswarteschlange ordnet nach (Zeit, Phase, Quelle, Nummer); Kommandos haben Phase 255 und Quelle 0.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Der Schlüssel besteht aus zwei `int`: `(t · 2^8 + phase, quelle · 2^32 + nummer)`; ein einzelner gepackter `int` reicht nicht (104 Bit nötig). Kein `Dictionary`-Durchlauf; die Warteschlange ist ein geordnetes Array oder eine Halde mit stabilem Gleichstandsbruch.
+
+**Control Manifest Rules (this layer)**:
+- Required: Ereignisse laufen in fester Reihenfolge nach dem Schlüssel
+- Required: Kommandos haben Phase 255, Quelle 0 und als Nummer ihren Log-Index
+- Forbidden: `Dictionary`-Iteration im Kern
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/simulationskern.md`:*
+
+- [ ] **AC-04** GIVEN t = 1794096000, Phase 40, Quelle 17, Nummer 3 und Ereignisse in verwürfelter Einfügefolge, WHEN Schlüssel gebildet und abgearbeitet werden, THEN ist der Schlüssel (459288576040, 73014444035), die Abarbeitung lexikografisch, und ein Kommando derselben Sekunde läuft nach Phase 254.
+- [ ] **AC-05** GIVEN ein laufendes Ereignis mit Schlüssel s, WHEN ein System ein Ereignis mit Schlüssel kleiner oder gleich s plant, THEN wird es nicht geplant, und E steigt um 1.
+
+---
+
+## Implementation Notes
+
+- Ein Ereignis mit `t` über 2^33−1 wird nicht geplant (Edge Cases, Wert verlässt Bereich).
+- Der Terminkalender, den die Systeme nutzen, ist diese Warteschlange (Regel 6); Inhalt und Zeitpunkte legen die Systeme fest.
+- Eine leere Warteschlange hat keinen Schlüssel; die Spielzeit springt dann zur Zielzeit (Story 017, Story 023).
+
+---
+
+## Out of Scope
+
+- Story 017: Abarbeiten, Terminkalender-Lauf und Sekundengrenze
+- Story 018: Kommandos in der Warteschlange der Sekunde
+
+---
+
+## Files
+
+- `src/kern/ereignis_warteschlange.gd`
+- `src/kern/ereignis_schluessel.gd`
+- `tests/unit/simulationskern/simulationskern_warteschlange_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/simulationskern/simulationskern_warteschlange_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-006-ports-kommando-lesesicht-strom-nachweis.md`
+- Unlocks: `story-017-terminkalender-und-sekundengrenze.md`
