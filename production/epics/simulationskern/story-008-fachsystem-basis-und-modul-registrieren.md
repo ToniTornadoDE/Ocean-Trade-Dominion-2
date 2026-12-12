@@ -1,12 +1,12 @@
 # Story 008: Basisklasse `Fachsystem`, Systemordnung und `modul_registrieren`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -63,11 +63,14 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 
 ## Files
 
-- `src/kern/modul/fachsystem.gd`, `lesesicht.gd`, `lesesicht_register.gd`, `api_register.gd`, `ladekontext.gd`, `abschnitt_schreiber.gd`, `abschnitt_leser.gd`
-- `src/kern/kern.gd` (nur `modul_registrieren` und die Startprüfung; das Gerüst entsteht in Story 013)
-- `tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd`
-
----
+- `src/kern/kern.gd` (neu, Gerüst: Registrierung, Startprüfung, Verdrahtung, Hook-Läufe)
+- `src/kern/modul/fachsystem.gd`
+- `src/kern/modul/api_register.gd`
+- `src/kern/modul/ladekontext.gd`
+- `src/kern/modul/invariante.gd` (Platzhalter)
+- `src/kern/modul/abschnitt_schreiber.gd`
+- `src/kern/modul/abschnitt_leser.gd`
+- `tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd` (21 Testfunktionen)
 
 ## QA Test Cases
 

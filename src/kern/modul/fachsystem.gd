@@ -1,0 +1,75 @@
+## Basisklasse jedes Fachsystems (ADR-0005 §1, Key Interfaces; Nachtrag 2026-12-12).
+##
+## Kein Knoten, keine Engine-Singletons. Ein System tritt beim Kern nur in dieser Form auf und
+## meldet sich mit [method Kern.modul_registrieren] an. Die abstrakten Methoden sind Pflicht;
+## die sieben Hooks haben Standardrümpfe und werden vom Kern in Systemordnung gerufen
+## ([constant Kern.SYSTEMORDNUNG]). Ports und Objekte des Hosts kommen per Konstruktor, die APIs
+## anderer Fachsysteme nur im Hook [method apis_verdrahten] über das [ApiRegister].
+##
+## Tests bauen nie [code]mock()[/code] oder [code]new()[/code] auf dieser Klasse (@abstract),
+## sondern leiten von ihr ab.
+@abstract
+class_name Fachsystem
+extends RefCounted
+
+
+## Zustandsschlüssel des Abschnitts, zum Beispiel [code]&"liniennetz"[/code]. Muss in der
+## Systemordnung stehen.
+@abstract func schluessel() -> StringName
+## Aktuelle Version des Abschnitts.
+@abstract func version() -> int
+## Schreibt den Abschnitt in fester, im Code dokumentierter Feldreihenfolge.
+@abstract func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void
+## Liest den Abschnitt auf einer Kopie, migriert Version für Version; false bei Scheitern.
+@abstract func abschnitt_lesen(leser: AbschnittLeser, version: int) -> bool
+## Tiefe Kopie des Zustands für einen Fork, unverdrahtet; unveränderliche Ableitungen dürfen geteilt werden.
+@abstract func kopieren() -> Fachsystem
+## Ereignisarten dieses Systems, nur Namen; IDs und Phasen kommen aus den Regeldaten.
+@abstract func ereignisarten() -> Array[StringName]
+## Kommandoarten, die dieses System besitzt.
+@abstract func kommandoarten() -> Array[StringName]
+## Wirkungsfreie Prüfung; gibt Annahme oder den ersten Grund in Tabellenreihenfolge zurück.
+@abstract func kommando_pruefen(kommando: Kommando) -> PruefErgebnis
+## Wiederholt die Prüfung, wendet das Kommando an und liefert die Wirkung (gezahlter Betrag).
+@abstract func kommando_anwenden(kommando: Kommando) -> Wirkung
+## Behandelt ein Ereignis der eigenen Ereignisarten.
+@abstract func ereignis_behandeln(ereignis: Ereignis) -> void
+
+
+## Hook: Startzustand einer neuen Welt (ADR-0001 Entscheidung 7), in Systemordnung.
+## Standard: tut nichts (leerer Abschnitt). Nur identitaet wertet [param gruendung] aus.
+func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister) -> void:
+	return
+
+
+## Hook: Abgeleitetes neu aufbauen, nach Laden, Gründung und Fork, in Systemordnung.
+func nach_laden_ableiten(_lesesichten: LesesichtRegister) -> void:
+	return
+
+
+## Hook: nach jedem abgeschlossenen Ereignis oder Kommando (Fracht: Wegplan genau einmal).
+func abschluss_nach_aufruf() -> void:
+	return
+
+
+## Invarianten, die über Systemgrenzen gelten; nur Lesesichten lesen. Standard: keine.
+func invarianten() -> Array[Invariante]:
+	return []
+
+
+## Eigener Fehlerzähler, den die CI zusätzlich zu E prüft. Standard: 0.
+func fehlerzaehler() -> int:
+	return 0
+
+
+## Hook: einmal beim Start, in Systemordnung, vor Laden und Gründung; holt über [param register]
+## die APIs anderer Systeme, die die Matrix (ADR-0005 §8) diesem System erlaubt.
+## Ein zweiter Aufruf ist ein Startfehler.
+func apis_verdrahten(_register: ApiRegister) -> void:
+	return
+
+
+## Hook: nur beim Laden, in Systemordnung, nach allen [method nach_laden_ableiten]; trägt
+## Schritt 9 der Ladefolge (ADR-0002 §9). Nicht nach Gründung oder Fork.
+func nach_laden(_ladekontext: Ladekontext) -> void:
+	return
