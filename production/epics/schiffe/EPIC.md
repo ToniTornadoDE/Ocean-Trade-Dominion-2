@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/schiffe-und-reisen.md
 > **Architecture Module**: `src/systeme/schiffe/` (Core-Fachsystem Schiffe)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories schiffe`
+> **Stories**: 35 stories (siehe Abschnitt Stories)
 
 ## Overview
 
@@ -47,10 +47,50 @@ Keine.
 - **Ereignisbudget je System und `flotte_max`:** Nach `docs/architecture/architecture.md` (Open Questions, Zeile „Ereignisbudget je System“, Nutzerentscheidung vom 2026-11-24) misst die Story, die `flotte_max` festlegt (TR-schiffe-009), die Aufteilung der rund 38 µs je Ereignis mit dem Werkzeug aus ADR-0008; `ereignisse_pro_tag` ist bis dahin nur der Platzhalter 26 000.
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories. Die Messungen zu `ereignisse_pro_tag`, `anteil_schiffe_pm` und den Schwellen von AC-61 (GDD Open Questions, Frist „vor der Produktion“) gehören in die Abnahmekriterien der Story zu TR-schiffe-007.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Regeldaten von Schiffe und Reisen lesen und prüfen | Logic | Ready | ADR-0004 |
+| 002 | Zeitformeln `reise_s`, `liegezeit_s` und `halt_s` | Logic | Ready | ADR-0001 |
+| 003 | Bezugsklasse einer Linie für die Planung | Logic | Ready | ADR-0005 |
+| 004 | Ereignislast und Flottengrenze `flotte_grenze` | Logic | Ready | ADR-0005 |
+| 005 | Datenmodell Schiff, Posten, Zustand und Reise | Logic | Ready | ADR-0005 |
+| 006 | Doubles `EG-Double` und `FN-Double` und Fixtures | Logic | Ready | ADR-0008 |
+| 007 | Modulhülle `Schiffe`, `SchiffeApi` und Anmeldung beim Kern | Logic | Ready | ADR-0005 |
+| 008 | Zustandsabschnitt `schiffe` schreiben, lesen und kopieren | Logic | Ready | ADR-0005, ADR-0002 |
+| 009 | Zähler `wartezeit_kai_s` je Besitzer | Logic | Ready | ADR-0002 |
+| 010 | Teilprüfung und Teilwirkung `schiff_anlegen` | Logic | Ready | ADR-0005 |
+| 011 | Prüfkette von `schiffszahl_setzen` | Logic | Ready | ADR-0005 |
+| 012 | Auswahl der Schiffe beim Erhöhen der Schiffszahl | Logic | Ready | ADR-0005 |
+| 013 | Auswahl der Schiffe beim Senken der Schiffszahl | Logic | Ready | ADR-0005 |
+| 014 | Lesesicht `zuteilung_vorschau` | Logic | Ready | ADR-0005 |
+| 015 | Zuteilen: Überführung und Ankunft am Wendehafen | Integration | Ready | ADR-0005 |
+| 016 | Ereignis `ankunft` und Kai-Anfrage | Integration | Ready | ADR-0005 |
+| 017 | Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit | Integration | Ready | ADR-0005 |
+| 018 | Gelieferte Ladung prüfen und überzählige Posten zurückgeben | Integration | Ready | ADR-0005, ADR-0004 |
+| 019 | Ereignis `liegezeit_ende`, Kai freigeben und Abfahrt reservieren | Integration | Ready | ADR-0005 |
+| 020 | Ereignis `abfahrt`, Reise und `planungsnummer` | Logic | Ready | ADR-0005 |
+| 021 | Umlauf über die ganze Linie | Integration | Ready | ADR-0005 |
+| 022 | Senken anwenden: sofort unzugeteilt, `kai_verlassen`, Ladung zurück | Integration | Ready | ADR-0005 |
+| 023 | `ausscheidend` markieren und zurückholen | Integration | Ready | ADR-0005 |
+| 024 | Ausscheiden am Ende von Abschnitt oder Liegezeit | Integration | Ready | ADR-0005 |
+| 025 | Abfahrten neu planen bei Taktwechsel und Storno | Integration | Ready | ADR-0005 |
+| 026 | Auflösung einer Linie (`linie_aufgeloest`) | Integration | Ready | ADR-0005 |
+| 027 | Phasenreihenfolge und Kommandosekunde | Integration | Ready | ADR-0005, ADR-0001 |
+| 028 | Zustandsübergänge im Gesamtszenario | Integration | Ready | ADR-0005 |
+| 029 | Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit | Integration | Ready | ADR-0002, ADR-0004 |
+| 030 | Lesesichten je Schiff, je Linie und je Besitzer | Logic | Ready | ADR-0005 |
+| 031 | Standardszenario `SR` und Determinismus | Integration | Ready | ADR-0001, ADR-0008 |
+| 032 | Burst-Grenze von 7000 Ereignissen je Spielsekunde | Integration | Ready | ADR-0001 |
+| 033 | Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag` | Integration | Ready | ADR-0008 |
+| 034 | Ereignisbudget je System messen und `flotte_max` festlegen | Integration | Ready | ADR-0005, ADR-0008 |
+| 035 | Umlaufzeit `umlauf_s` als Quelle für Liniennetz und Takt | Logic | Ready | ADR-0005 |
+
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/schiffe-und-reisen.md verified, except those of the outsourced TR-schiffe-008 (AC-62) and TR-schiffe-012 (AC-58), which the Presentation epic verifies
+- Every acceptance criterion of design/gdd/schiffe-und-reisen.md verified, except the presentation criteria AC-49 to AC-58 and AC-62 (Visual/Feel, UI and the outsourced TR-schiffe-008 and TR-schiffe-012), which the Presentation epic verifies, and the web part of AC-43, which the host golden run verifies
 - Logic and Integration stories have passing tests in the test root (`tests/unit/schiffe/`, `tests/integration/schiffe/`)
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)

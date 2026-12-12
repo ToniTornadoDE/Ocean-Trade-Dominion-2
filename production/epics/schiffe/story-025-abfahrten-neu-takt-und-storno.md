@@ -1,0 +1,86 @@
+# Story 025: Abfahrten neu planen bei Taktwechsel und Storno
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h, oberer Rand)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Core Rules 13 bis 15; Edge Cases „Takt während der Liegezeit“; AC-28, AC-29)
+**Requirement**: `TR-schiffe-003`, `TR-schiffe-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung, n)` bei Liniennetz, mit den Wartenden geordnet nach bisheriger `t_abfahrt` und danach `quelle`. Jedes Schiff übernimmt seine neue Zeit, erhöht die `planungsnummer` und plant neu. Das alte Ereignis tut später nichts. Dieselbe Übernahme der neuen Zeiten gilt nach `abfahrt_storniert` (Story 022). Schiffe, die noch Am Kai liegen, haben keine Reservierung und reservieren am Ende der Liegezeit nach dem neuen Takt.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§5, §8 Meldungen als direkte Aufrufe)
+**ADR Decision Summary**: `takt_geaendert` ist ein direkter synchroner Aufruf von Liniennetz an Schiffe und kein Kern-Ereignis; ein Kommando in Phase 255 mit Ergebnis t führt zur Abfahrt in Phase 30 der nächsten Sekunde, weil der Kern kleinere Schlüssel ablehnt.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine post-cutoff APIs. Die Zuordnung der neuen Zeiten ist eine Sortierung mit stabilem Vergleich über `t_abfahrt` und `quelle`; die Einfügefolge darf keine Rolle spielen.
+
+**Control Manifest Rules (this layer)**:
+- Required: `takt_geaendert` als Aufruf über `SchiffeApi`; Zuordnung unabhängig von der Einfügefolge
+- Forbidden: Meldung als Kern-Ereignis; Löschen geplanter Ereignisse
+- Guardrail: E bleibt bei zulässigen Wechseln unverändert
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md`:*
+
+- [ ] **AC-28** GIVEN Stufe 1, `letzte_gefahren` beider Richtungen 1794100000, Wartende S1 `hin` auf 1794143200, S2 `hin` auf 1794186400, S3 `zurueck`, alle mit `planungsnummer` 4, WHEN in Sekunde 1794110000 `takt_setzen` auf Stufe 3 angenommen ist, THEN kommen `abfahrten_neu(L, hin, 2)` und `abfahrten_neu(L, zurueck, 1)` genau einmal; S1 hat 1794121600, S2 1794143200, S3 1794121600, alle `planungsnummer` 5. Bei 1794143200 legt nur S2 ab, das alte Ereignis von S1 tut nichts, bei 1794186400 geschieht nichts, E bleibt unverändert, und die Zuordnung folgt bisheriger `t_abfahrt`, dann `quelle`, unabhängig von der Einfügefolge.
+- [ ] **AC-29** GIVEN S1 Am Kai an Hafen 1 mit Liegezeitende T + 1000 und `letzte_abfahrt` `hin` T, WHEN bei T + 100 von Stufe 3 auf Stufe 1 gewechselt wird, THEN ist S1 nicht unter den wartenden Schiffen, seine `planungsnummer` bleibt, und bei T + 1000 reserviert es T + 43200.
+- [ ] **AC-30 (Teil Übernahme)** GIVEN der Storno aus Story 022, WHEN `abfahrt_storniert` die neuen Zeiten liefert, THEN übernimmt S1 seine Zeit mit erhöhter `planungsnummer` und legt dort genau einmal ab.
+
+---
+
+## Implementation Notes
+
+- `n` ist die Zahl der wartenden Schiffe der Richtung; Liniennetz liefert die Zeiten in der Reihenfolge der Wartenden.
+- Wartend im Sinne dieser Story sind Schiffe in Wartet auf Abfahrt. Schiffe Am Kai, in Fahrt oder in Wartet auf Kai bekommen keine neue Zeit.
+- Die Regel zur Kommandosekunde (`t_abfahrt` gleich aktuelle Sekunde) prüft Story 027.
+
+---
+
+## Out of Scope
+
+- Story 022: Auswahl und Wirkung des Storno-Auslösers beim Senken
+- Story 026: Auflösung der Linie (ohne Storno)
+- Story 027: Phasen und Kommandosekunde
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_abfahrten_neu.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `tests/integration/schiffe/schiffe_abfahrten_neu_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/schiffe/schiffe_abfahrten_neu_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-022-senken-anwenden-und-linie-bedient.md`; Epic `liniennetz` (`takt_geaendert`, `abfahrten_neu`, `abfahrt_storniert`)
+- Unlocks: `story-027-phasen-und-kommandosekunde.md`

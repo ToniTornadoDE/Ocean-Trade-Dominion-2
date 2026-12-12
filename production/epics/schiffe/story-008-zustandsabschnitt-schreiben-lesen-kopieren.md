@@ -1,0 +1,89 @@
+# Story 008: Zustandsabschnitt `schiffe` schreiben, lesen und kopieren
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Vertrag mit dem Simulationskern: Zustandsschlüssel; AC-45)
+**Requirement**: `TR-schiffe-005`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe aufsteigend nach `quelle`, ihre Posten, die Reisezähler und der Zähler `wartezeit_kai_s` je Besitzer. Derselbe Code schreibt in Prüfsumme und Wertbaum. `kopieren()` liefert den Zustand für einen Fork.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§2); ADR-0002: Spielstand und Speicher-Port (Abschnitte, §8)
+**ADR Decision Summary**: Jedes System schreibt seine Felder in einer im Code dokumentierten festen Reihenfolge über den `AbschnittSchreiber`; `abschnitt_lesen` läuft auf einer Kopie, migriert Version für Version und gibt bei Scheitern `false` zurück. Ein scheiternder Abschnitt lässt das ganze Laden scheitern.
+**ADR Version**: 2026-12-11 (ADR-0005), 2026-12-12 (ADR-0002)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Zustand in Packed-Arrays wird nie über einen Setter beobachtet. Tiefe Kopien mit `duplicate(true)` bei Array und Dictionary, `duplicate_deep()` bei verschachtelten `Resource`-Bäumen; ein flaches `duplicate()` ist verboten. Ob Packed-Arrays als Rückgabewert Referenz oder Kopie liefern, ist am Build 4.7.2 zu prüfen (ADR-0005, Verification Required 3).
+
+**Control Manifest Rules (this layer)**:
+- Required: Feste, im Code dokumentierte Feldreihenfolge; Stammobjekte aufsteigend nach `quelle`; `abschnitt_lesen` auf einer Kopie, `false` bei Scheitern
+- Required: `kopieren()` hält die Größenordnung des Spike-Forks (442 KB, 0,56 ms)
+- Forbidden: Zustand in Packed-Arrays über Setter beobachten; Abgeleitetes im Abschnitt
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md` (AC-45) und ADR-0005 §2:*
+
+- [ ] **AC-45 (Teil)** GIVEN ein Zustand mit mehreren Schiffen in verwürfelter Anlegefolge, WHEN der Abschnitt geschrieben wird, THEN steht er unter `schiffe`, Version 1, mit den Schiffen aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen.
+- [ ] GIVEN ein geschriebener Abschnitt, WHEN er auf einer Kopie gelesen und erneut geschrieben wird, THEN sind beide Schreibungen bitgleich, einschließlich Posten, Reisezähler und der drei Werte `wz_summe`, `wz_n`, `wz_t` je Besitzer.
+- [ ] GIVEN eine unbekannte Version oder ein abgeschnittener Abschnitt, WHEN `abschnitt_lesen` läuft, THEN gibt es `false` zurück und lässt den Zustand unverändert.
+- [ ] **AC-45 (Fork)** GIVEN eine Kopie aus `kopieren()`, WHEN sie verändert wird, THEN bleibt die Prüfsumme P des Hauptverlaufs unverändert.
+
+---
+
+## Implementation Notes
+
+- Die Feldreihenfolge steht als Doc-Kommentar im Schreiber und ist die einzige Quelle; ein Test schreibt einen festen Zustand und vergleicht ihn mit einer Datei in `tests/fixtures/schiffe/`.
+- Der Zähler `wartezeit_kai_s` liegt im selben Abschnitt: je Besitzer drei `int64`-Werte, aufsteigend nach Besitzer. Die Rechenregeln dazu liefert Story 009.
+- Abgeleitetes (Caches, Lesesicht-Zwischenspeicher) gehört nicht in den Abschnitt; es wird in `nach_laden_ableiten` neu gebaut.
+- Zufallsziehungen gibt es in diesem System nicht; der Test zählt Zugriffe auf den Zufallsport im Fake und erwartet 0.
+
+---
+
+## Out of Scope
+
+- Story 009: Fortschreibung des Zählers `wartezeit_kai_s`
+- Story 031: Speichern und Laden im Gesamtszenario
+- Epic `spielstand`: Wertbaum-Kodierung, Format `LWSS`
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_abschnitt.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung aus Story 007)
+- `tests/unit/schiffe/schiffe_abschnitt_test.gd`
+- `tests/fixtures/schiffe/abschnitt_v1.bin`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/schiffe/schiffe_abschnitt_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-007-modulhuelle-api-und-anmeldung.md`; Epic `simulationskern` (`AbschnittSchreiber`, `AbschnittLeser`, Prüfsumme); Epic `spielstand` (Wertbaum-Einbindung)
+- Unlocks: `story-009-wartezeit-zaehler.md`, `story-031-determinismus-standardszenario.md`

@@ -1,0 +1,87 @@
+# Story 017: Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Core Rules 9, 10; Formulas: Liegezeit; AC-25, AC-35 Zeile 10)
+**Requirement**: `TR-schiffe-001`, `TR-schiffe-002`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen`), beginnt die Liegezeit, und Löschen und Laden stehen fest: Zuerst gibt es die Posten ab, die hier aussteigen (`ladung_abgeben`), dann fragt es so viel Ladung an, wie Platz frei ist (`ladung_holen(hafen, linie, richtung, frei)`), bei `frei` 0 entfällt die Anfrage. Dann plant es `liegezeit_ende` bei `liegezeit_s`. Am Wendehafen gilt für die Anfrage die Richtung der nächsten Abfahrt.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§8 Fachaufrufe, Wiedereintritt)
+**ADR Decision Summary**: Der einzige erlaubte Wiedereintritt ist Schiffe → Engpass `kai_freigeben` löst `kai_zugewiesen` bei Schiffe aus; Schiffe darf im Rückruf keinen weiteren `kai_anfragen` für dasselbe Paar (Besitzer, Hafen) auslösen. Tiefengrenze 4 Ebenen (Vorschlag) als Test-Invariant.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine post-cutoff APIs. Der Rückruf ist ein direkter, synchroner Aufruf auf `SchiffeApi`; kein Signal.
+
+**Control Manifest Rules (this layer)**:
+- Required: Einziger Wiedereintritt Engpass → Schiffe `kai_zugewiesen`; Tiefengrenze als Test-Invariant
+- Forbidden: Weiteres `kai_anfragen` für dasselbe Paar im Rückruf; Signale
+- Guardrail: Lade-Reihenfolge wendet Fracht an (`lade_regeln`), nicht dieses System
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md`:*
+
+- [ ] **AC-25** GIVEN K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), WHEN es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, THEN kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`; `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`.
+- [ ] GIVEN ein Schiff in der Warteschlange, WHEN es den Kai über `kai_zugewiesen` erhält, THEN löscht und lädt es erst in diesem Augenblick (Zeile 10 des Zustandsübergangs), und am Wendehafen ist `richtung` die der nächsten Abfahrt.
+- [ ] GIVEN die Freigabe eines Kais mit zwei wartenden Schiffen, WHEN `kai_zugewiesen` das erste Schiff erreicht, THEN löst das Schiff im Rückruf kein `kai_anfragen` für dasselbe Paar (Besitzer, Hafen) aus, und die Tiefe des Aufrufbaums bleibt höchstens 4.
+
+---
+
+## Implementation Notes
+
+- Die Posten im Schiff bleiben in der Reihenfolge, in der sie geliefert wurden; `ladung_abgeben` bekommt sie unverändert in Kennung, Menge und Ausstiegshafen (AC-32).
+- Gültig ist ein Posten, dessen Ausstiegshafen auf der Linie in Fahrtrichtung nach dem aktuellen Hafen liegt; am Wendehafen zählt die Richtung der nächsten Abfahrt.
+- `liegezeit_s` rechnet Story 002 mit der Zahl der gelöschten und geladenen TEU. Prüfung und Rückgabe überzähliger Posten liefert Story 018.
+- Im Szenario mit `FN-Double` liefert das Double die Posten nur beim ersten Aufruf je `(hafen, linie, richtung, frei)`.
+
+---
+
+## Out of Scope
+
+- Story 018: Prüfung gelieferter Posten gegen `frei` und Ausstiegshafen
+- Story 019: Ende der Liegezeit und Abfahrt
+- Epic `fracht`: Inhalt der Ladung und `lade_regeln`
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_kai.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-016-ankunft-und-kai-anfrage.md`; Epic `fracht` (`FrachtApi`); Epic `engpass` (`kai_zugewiesen`-Rückruf)
+- Unlocks: `story-018-ladung-pruefen-und-zurueckgeben.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`

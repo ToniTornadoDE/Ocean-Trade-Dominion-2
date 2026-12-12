@@ -1,0 +1,85 @@
+# Story 016: Ereignis `ankunft` und Kai-Anfrage
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Core Rules 9; States and Transitions; Edge Cases „Fahrt und Kai“; AC-35 Zeilen 4 bis 9)
+**Requirement**: `TR-schiffe-002`, `TR-schiffe-003`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`. Bei der Antwort `am_kai` geht es an den Kai, bei `warten` in die Warteschlange (Wartet auf Kai, mit Fortschreibung des Zählers `wartezeit_kai_s`). Ein ausscheidendes Schiff legt nicht an: Es wird unzugeteilt und gibt Ladung zurück (Story 024).
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§5 Phasen, §8 Fachaufrufe, §13 Fehlerzähler)
+**ADR Decision Summary**: `ankunft` läuft in Phase 40; Schiffe ruft Engpass `kai_anfragen` synchron. Fehlaufrufe lassen den Zustand und erhöhen E über `Kern.fehler_melden`.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine post-cutoff APIs. Das Ereignis wird nur über seinen Namen `ankunft` behandelt; Phase und ID stehen in der Regeldatei der Ereignisarten.
+
+**Control Manifest Rules (this layer)**:
+- Required: Aufruf Schiffe → Engpass nur über `EngpassApi`
+- Forbidden: Konkrete Klasse des Engpass-Systems
+- Guardrail: Ein Schiff erzeugt höchstens 2 Ereignisse je Sekunde
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md` (AC-35 Zeilen 4, 5, 7, 8; Regel 9):*
+
+- [ ] GIVEN ein Schiff in Überführung oder Fährt, WHEN `ankunft` bei freiem Kai läuft, THEN ruft es genau einmal `kai_anfragen` und ist Am Kai (Zeilen 4 und 7); bei belegtem Kai ist es Wartet auf Kai (Zeilen 5 und 8).
+- [ ] GIVEN ein Schiff, das in Wartet auf Kai eintritt, WHEN es später den Kai erhält, THEN hat der Zähler `wartezeit_kai_s` seine Wartezeit gezählt (Story 009), und `ankunft` ändert `hafen` und `abschnitt` des Schiffs auf den Ankunftshafen.
+- [ ] GIVEN zwei Schiffe, die in derselben Sekunde am selben Hafen mit einem Kai ankommen, WHEN `ankunft` läuft, THEN erhält das mit der kleineren `quelle` den Kai, und das andere wartet.
+
+---
+
+## Implementation Notes
+
+- `kai_anfragen` kommt für jede Ankunft genau einmal. Der Wiedereintritt über `kai_zugewiesen` und die Regel „im Rückruf kein weiteres `kai_anfragen` für dasselbe Paar (Besitzer, Hafen)“ gehören zu Story 017.
+- Der Übergang in Wartet auf Kai und aus ihm ruft die Zählerfortschreibung aus Story 009.
+- Der Abschnitt des Schiffs rückt bei Ankunft in der Hafenfolge vor; am Wendehafen wechselt die Richtung erst beim Ablegen (Story 019).
+
+---
+
+## Out of Scope
+
+- Story 017: Zuweisung des Kais, Löschen und Laden
+- Story 024: Ankunft eines ausscheidenden Schiffs
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_ankunft.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `tests/integration/schiffe/schiffe_ankunft_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/schiffe/schiffe_ankunft_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-006-doubles-und-fixtures-fuer-integration.md`, `story-009-wartezeit-zaehler.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`; Epic `engpass` (`EngpassApi`)
+- Unlocks: `story-017-kai-zugewiesen-loeschen-und-laden.md`, `story-024-ausscheiden-am-ende.md`

@@ -1,0 +1,88 @@
+# Story 019: Ereignis `liegezeit_ende`, Kai freigeben und Abfahrt reservieren
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Core Rules 11; States and Transitions; AC-24, AC-35 Zeilen 13 bis 15)
+**Requirement**: `TR-schiffe-002`, `TR-schiffe-003`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Am Ende der Liegezeit gibt das Schiff den Kai frei (`kai_freigeben`). Am Zwischenhafen legt es in derselben Sekunde ab, ohne Takt (Zustand Fährt). Am Wendehafen wechselt es die Richtung und ruft `abfahrt_reservieren` bei Liniennetz; liegt `t_abfahrt` später, wartet es auf Reede in Wartet auf Abfahrt und belegt keinen Kai. Es legt auch teilweise oder ganz leer ab.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§5 Phasen, §8 Fachaufrufe)
+**ADR Decision Summary**: `liegezeit_ende` läuft in Phase 20, `abfahrt` in Phase 30; ein Reservieren in Phase 20 mit Ergebnis t führt zur Abfahrt in Phase 30 derselben Sekunde. Fachaufrufe laufen synchron.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine post-cutoff APIs. Wenn das Ergebnis der Reservierung kleiner oder gleich dem Schlüssel des laufenden Ereignisses wäre, lehnt der Kern die Planung ab (E steigt); der Test deckt den Fall ab, dass Phase 30 größer ist als Phase 20 und er deshalb zulässig bleibt.
+
+**Control Manifest Rules (this layer)**:
+- Required: Aufrufe nur über `LiniennetzApi` und `EngpassApi`
+- Forbidden: Planung eines Ereignisses mit kleinerem oder gleichem Schlüssel
+- Guardrail: `liegezeit_ende` und `abfahrt` je Schiff und Sekunde höchstens 2 Ereignisse
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md`:*
+
+- [ ] **AC-24** GIVEN 2 Kais an Hafen 1, S1 aus AC-23 und S2 mit K, das bei T + 800 zugeteilt wird, WHEN die Liegezeit von S2 bei T + 2000 endet, THEN ruft S2 `kai_freigeben`, ist Wartet auf Abfahrt mit `t_abfahrt` T + 22800 und belegt 0 Kaiplätze; bei T + 22800 legt S2 in Phase 30 ab (Story 020) und hat `t_ankunft` T + 37800.
+- [ ] GIVEN ein Schiff Am Kai am Zwischenhafen, WHEN `liegezeit_ende` läuft, THEN ruft es `kai_freigeben` und ist in derselben Sekunde Fährt, ohne `abfahrt_reservieren` (Zeile 13).
+- [ ] GIVEN ein Schiff Am Kai am Wendehafen, WHEN `liegezeit_ende` läuft, THEN ist es bei `t_abfahrt` gleich der aktuellen Sekunde Fährt (Zeile 14) und bei späterer Zeit Wartet auf Abfahrt (Zeile 15), jeweils nach genau einem `abfahrt_reservieren`.
+- [ ] GIVEN `liegezeit_ende` eines Schiffs und `ankunft` eines anderen in derselben Sekunde am selben Hafen mit einem Kai, WHEN die Sekunde läuft, THEN kommt `kai_freigeben` vor `kai_anfragen`, und das ankommende Schiff findet den freien Kai vor.
+
+---
+
+## Implementation Notes
+
+- Die Richtung des Schiffs wechselt am Wendehafen vor dem Aufruf `abfahrt_reservieren`; die Reservierung gilt für die neue Richtung (Hafenfolge hin oder zurück).
+- `abfahrt_reservieren` liefert die Zeit `t_abfahrt`; das Schiff plant daraus ein `abfahrt`-Ereignis mit seiner aktuellen `planungsnummer` (Story 020).
+- Hat ein Schiff nichts zu löschen oder zu laden, ist `liegezeit_s` gleich `grund_s` (Story 002).
+- Das Weiterreichen des Kais durch `kai_freigeben` kann `kai_zugewiesen` für ein anderes Schiff auslösen (Story 017).
+
+---
+
+## Out of Scope
+
+- Story 020: Ereignis `abfahrt` selbst
+- Story 024: `liegezeit_ende` eines ausscheidenden Schiffs
+- Story 025: Taktänderung während der Liegezeit
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_liegezeit_ende.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `tests/integration/schiffe/schiffe_liegezeit_ende_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/schiffe/schiffe_liegezeit_ende_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-017-kai-zugewiesen-loeschen-und-laden.md`; Epic `liniennetz` (`abfahrt_reservieren`); Epic `engpass` (`kai_freigeben`)
+- Unlocks: `story-020-abfahrt-ereignis-und-reise.md`

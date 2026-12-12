@@ -1,0 +1,88 @@
+# Story 015: Zuteilen: Überführung und Ankunft am Wendehafen
+
+> **Epic**: Schiffe und Reisen
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/schiffe-und-reisen.md` (Core Rules 4, 5; States and Transitions; AC-14, AC-15)
+**Requirement**: `TR-schiffe-002`, `TR-schiffe-003`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+`kommando_anwenden` für `schiffszahl_setzen` mit höherem Soll teilt die gewählten Schiffe zu. Ein zugeteiltes Schiff fährt ohne Ladung per Direktfahrt zum näheren Wendehafen (bei gleicher Distanz zum ersten Hafen der Linie), mit gesetzter Richtung, als käme es dort auf der Linie an. Liegt es dort schon, fragt es sofort den Kai an. Steigt `schiffe_zugeteilt` einer Linie von 0 auf mindestens 1, ruft das System im selben Schritt `linie_bedient(linie, ja)` bei Fracht.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§4 Anwendung in Phase 255, §5 Ereignisse, §8 Fachaufrufe)
+**ADR Decision Summary**: Kommandos wirken in Phase 255 am Ende der Sekunde; Schiffe plant Ereignisse über den Terminkalender des Kerns und ruft Fracht und Engpass synchron in den Richtungen der Matrix. Eine Überführung ist eine Reise mit eigenem Zählerwert.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine post-cutoff APIs. Ein neu geplantes Ereignis mit Schlüssel kleiner oder gleich dem laufenden wird vom Kern nicht geplant (E steigt); Kommandos haben Phase 255, deshalb liegt `ankunft` später.
+
+**Control Manifest Rules (this layer)**:
+- Required: Synchrone Aufrufe nur in den Richtungen der Matrix; Ereignisarten nur mit Namen
+- Forbidden: Signale, `call_deferred`, Autoloads; Zufall
+- Guardrail: Pro Ereignis höchstens ein Folgeereignis je Art; `c_max_us` 2 000 µs
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/schiffe-und-reisen.md`:*
+
+- [ ] **AC-14** GIVEN `S1`, `W1` und ein unzugeteiltes Schiff, WHEN es in Sekunde T L zugeteilt wird, THEN gelten Ziel und Zeiten der Tabelle (Hafen 4/K: Ziel 3, `reise_s` 22500; 5/K: Ziel 1, 22500; 6/H: Ziel 1, 6000; 2/H: Ziel 1, 10000), Zustand Überführung, `t_start` T, `ladung_teu` 0 und genau ein `ankunft`-Ereignis bei `t_ankunft` = T + `reise_s`.
+- [ ] **AC-15** GIVEN ein unzugeteiltes Schiff an Wendehafen 1 beziehungsweise 3, WHEN es in Sekunde T zugeteilt wird, THEN entsteht keine Reise, `kai_anfragen` kommt genau einmal in Sekunde T, und das Schiff ist bei freiem Kai Am Kai und bei belegtem Kai Wartet auf Kai.
+- [ ] GIVEN der Startzustand (Investitionen und Netzstile Regel 15), WHEN er `schiff_anlegen` und die Teilwirkung der Zuteilung `schiffszahl_setzen(linie, 1)` ohne Kommando aufruft, THEN ist das Startschiff der Startlinie zugeteilt, es entsteht kein Eintrag im Kommando-Log, und `linie_bedient(linie, ja)` wird gerufen. Die Matrix in ADR-0005 §8 nennt für Investitionen → Schiffe nur `schiff_anlegen`; die Teilwirkung der Zuteilung ist dort nicht aufgeführt (offener Punkt).
+- [ ] GIVEN L ohne zugeteilte Schiffe, WHEN das erste Schiff zugeteilt wird, THEN protokolliert `FN-Double` genau ein `linie_bedient(L, ja)` im selben Schritt; bei einem weiteren Schiff folgt keines.
+
+---
+
+## Implementation Notes
+
+- Die Reise zählt den Reisezähler des Schiffs hoch (Kennung `quelle`, Zähler); die Überführung ist eine Reise wie jede andere.
+- Ein Schiff, das so neu an den Kai geht, hat eine volle Liegezeit; Löschen und Laden stehen zu Beginn der Liegezeit fest (Story 017).
+- `planungsnummer` bleibt unverändert; sie ändert sich nur bei Neuplanung von Abfahrten (Story 025).
+- Die Auswahl liefert Story 012; die Prüfung Story 011. Das Anwenden wiederholt die vollständige Prüfung (ADR-0005 §4).
+
+---
+
+## Out of Scope
+
+- Story 016: Ereignis `ankunft` und Kai-Anfrage bei der Ankunft
+- Story 017: Löschen, Laden, Liegezeit
+- Story 022: Wirkung beim Senken
+
+---
+
+## Files
+
+- `src/systeme/schiffe/schiffe_zuteilung.gd`
+- `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `tests/integration/schiffe/schiffe_zuteilen_ueberfuehrung_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/schiffe/schiffe_zuteilen_ueberfuehrung_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-010-schiff-anlegen.md`, `story-011-schiffszahl-setzen-pruefkette.md`, `story-012-auswahl-beim-erhoehen.md`; Epic `liniennetz` (echtes System in der Integration); Epic `simulationskern` (Terminkalender)
+- Unlocks: `story-016-ankunft-und-kai-anfrage.md`, `story-017-kai-zugewiesen-loeschen-und-laden.md`
