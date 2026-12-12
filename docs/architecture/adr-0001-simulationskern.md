@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12 — Kommentar an `sichtbarkeit_setzen` (Key Interfaces): Beim Verstecken schreibt der Kern Platz und `zuletzt_aktiv`; Klarstellung zu ADR-0003 §6. Status bleibt Accepted.
+
 2026-12-11, zweiter Nachtrag — Befunde R1, R2 und R7 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): Der Port `FensterGrenzePort` ist durch `NachweisPort` ersetzt, den einzigen Weg des Kerns zum Nachweis, mit Grenze, Sichern, bestätigter Zielzeit, Zwischenstand, Annahme, Halt des Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 1 Port-Tabelle, Entscheidung 2 Zeile Nachweis, Entscheidung 3 mit fester Aufrufreihenfolge beim ersten Eingriff, Entscheidung 7, Key Interfaces mit Port-Klasse und `KontrollAuftrag`); `Kern.fenster_grenze_anmelden` heißt jetzt `nachweis_anmelden`. `KernEinstellungen` ist als Klasse festgelegt und Parameter von `Kern._init` (Entscheidung 1, Key Interfaces). Wortlaut: Satz zum Register in Entscheidung 4, Typ `Snapshot` mit Verweis auf ADR-0007. Status bleibt Proposed.
 
 2026-12-11, Nachtrag — Blockierende Befunde I2 und I3 aus `docs/architecture/architecture-review-2026-12-11.md`: Aufrufweg des Hakens `fensterende_erreicht` über den neuen Port `FensterGrenzePort` mit gespeicherter Grenze und festen Abfragestellen (Entscheidung 3, Port-Tabelle, Key Interfaces `fenster_grenze_anmelden`); Kern und `KernFork` lesen mitten in der Rechnung über je ein eigenes `LesesichtRegister` statt über einen Snapshot (Entscheidung 4, Key Interfaces). Status bleibt Proposed.
@@ -300,7 +302,7 @@ func modul_registrieren(modul: Fachsystem) -> void          # ADR-0005
 func bild() -> void                                          # verarbeitet zuerst die Prognose-Anforderungen (ADR-0006 §2), dann eine Bildscheibe nach Rangfolge
 func zustand() -> StringName                                 # &"laden", &"nachholen", &"live", &"pausiert"
 func arbeit_offen() -> bool                                  # Nachholen, Prognose oder Kontrollverlauf offen; Host hält dann vollen Takt (ADR-0003)
-func sichtbarkeit_setzen(sichtbar: bool) -> void
+func sichtbarkeit_setzen(sichtbar: bool) -> void             # false: Pausiert, dann schreibt der Kern Platz und zuletzt_aktiv über SpeicherPort (ADR-0003 §6)
 func fork(art: StringName, seed_ersatz: int = 0) -> KernFork
 ## Entscheidung 7; −1, wenn schon eine Gründung läuft oder eine gescheitert ist.
 func welt_gruenden(gruendung: Gruendung) -> int

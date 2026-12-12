@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-12 — Klarstellung aus dem Gate-Check Pre-Production (TD-Empfehlung 2): Beim Verstecken schreibt der Kern Platz und `zuletzt_aktiv`, angestoßen durch `Kern.sichtbarkeit_setzen(false)`; der Host ruft `SpeicherPort` nicht selbst auf (§6). Keine Änderung einer Entscheidung. Status bleibt Accepted.
+
 2026-12-11, zweiter Nachtrag (Befunde R1, R2 und R4 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md`, Abschnitt „Nachtrag: Re-Review der Korrekturen“: Anmeldung des `NachweisPort` mit `Kern.nachweis_anmelden` statt `FensterGrenzePort`, §2; `KernEinstellungen` als Parameter von `Kern._init`, §2; Messbau-Steuerung `src/host/messbau_steuerung.gd`, §1 und Key Interfaces; Status bleibt Proposed); davor 2026-12-11, Nachtrag (Befunde I1 und I2 aus `docs/architecture/architecture-review-2026-12-11.md`: Messbau setzt den eigenen Schalter `messbau`, `testbau` bleibt im Messbau aus, §1; Anmeldung des `FensterGrenzePort` vor dem Laden, §2; Status bleibt Proposed); davor 2026-12-11 (Folgeänderungen aus ADR-0002 §15/§16, ADR-0004 §4 und ADR-0007 §5: Messbau-Preset in §1; in §2 `HausfarbenLeser`, Anmeldung der `EigenabschnittQuelle` und Host-Teil der Gründung; Key Interfaces; Status bleibt Proposed); davor 2026-12-10 (Uhrweg I1, §2 und §3); davor 2026-11-23
 
 ## Decision Makers
@@ -130,7 +132,7 @@ Es gibt noch keinen Produktionscode. Die Spikes zeigen:
 ### 6. Sichtbarkeit
 
 - Der Host meldet sich beim Start über `JavaScriptBridge` an `document.visibilitychange` und zusätzlich an `pagehide` an. Die Callbacks aus `JavaScriptBridge.create_callback` hält er als Felder, sonst werden sie freigegeben und nie gerufen. Jeder Callback nimmt genau einen `Array`-Parameter.
-- **Versteckt:** Im Callback selbst, nicht erst im nächsten Bild, ruft der Host `Kern.sichtbarkeit_setzen(false)`. Der Kern geht damit nach Pausiert (eine laufende Scheibe gibt es dann nicht, weil JavaScript-Ereignisse nur zwischen zwei Iterationen laufen). Danach stößt der Host sofort die Sicherung an: Platz und `zuletzt_aktiv` über `SpeicherPort` (ADR-0002). Ob der Callback noch vor dem Einfrieren läuft, ist **zu prüfen**.
+- **Versteckt:** Im Callback selbst, nicht erst im nächsten Bild, ruft der Host `Kern.sichtbarkeit_setzen(false)`. Der Kern geht damit nach Pausiert (eine laufende Scheibe gibt es dann nicht, weil JavaScript-Ereignisse nur zwischen zwei Iterationen laufen). Derselbe Aufruf stößt die Sicherung an: Der **Kern** schreibt Platz und `zuletzt_aktiv` über `SpeicherPort` (ADR-0001 Key Interfaces `sichtbarkeit_setzen`, ADR-0002); der Host ruft `SpeicherPort` dafür nicht selbst auf. Ob der Callback noch vor dem Einfrieren läuft, ist **zu prüfen**.
 - **Unzuverlässigkeit (Spike 3):** Bei `pagehide` blieben 0 von 68 Schreibvorgängen erhalten, bei `visibilitychange` 8 von 74; `freeze` und `resume` kamen nie. Das Sichern beim Verstecken ist deshalb nur ein Zusatzversuch. Alles, was einen geschlossenen Tab überleben muss (Journal, Generation, `zuletzt_aktiv`, Zielzeit eines endenden Fensters), ist vorher bestätigt (Kern Regel 26, Spielstand-Sicherungspunkte).
 - **Lücken-Erkennung als zweiter Weg:** Liegt zwischen zwei Iterationen mehr als `sichtbar_luecke_ms` (neu, Platzhalter 1 000), behandelt der Host das wie Versteckt und wieder Sichtbar. Der Kern holt dann mit neuer Zielzeit nach. So wird auch ein verpasstes Ereignis erkannt.
 - **Sichtbar:** `Kern.sichtbarkeit_setzen(true)`; der Kern geht mit neuer Zielzeit nach Nachholen (Kern-Zustandstabelle).
