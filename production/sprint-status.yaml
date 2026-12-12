@@ -157,7 +157,7 @@ stories:
     name: "Versionskennung im Export setzen"
     file: "production/epics/host/story-003-build-kennung-im-export.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

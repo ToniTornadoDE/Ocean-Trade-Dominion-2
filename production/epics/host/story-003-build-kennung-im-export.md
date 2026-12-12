@@ -1,12 +1,12 @@
 # Story 003: Versionskennung im Export setzen
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -52,11 +52,10 @@
 
 ## Files
 
-- `export_presets.cfg`
 - `tools/build/build_kennung.sh`
+- `tests/unit/host/host_build_kennung_test.gd`
 - `production/qa/evidence/host-build-kennung-evidence.md`
-
----
+- `production/qa/smoke-2026-12-12.md`
 
 ## QA Test Cases
 
