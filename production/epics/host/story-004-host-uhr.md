@@ -75,5 +75,5 @@
 
 ## Dependencies
 
-- Depends on: Epic Simulationskern (Basisklasse `UhrPort`; Stories noch nicht geschrieben)
+- Depends on: `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md` (Basisklasse `UhrPort`)
 - Unlocks: `production/epics/host/story-009-host-verdrahtung-kern.md`

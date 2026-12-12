@@ -84,5 +84,5 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 
 ## Dependencies
 
-- Depends on: `story-006-ports-kommando-lesesicht-strom-nachweis.md`, `story-007-kern-einstellungen.md`
+- Depends on: `story-001-wertbaum-kodierer.md` (Wertbaum, siehe Implementation Notes), `story-006-ports-kommando-lesesicht-strom-nachweis.md`, `story-007-kern-einstellungen.md`
 - Unlocks: `story-011-testsysteme-und-ki-stub.md`, `story-013-spielzeit-und-zielzeit.md`, `story-014-pruefsumme.md`, `story-042-welt-gruenden.md`
