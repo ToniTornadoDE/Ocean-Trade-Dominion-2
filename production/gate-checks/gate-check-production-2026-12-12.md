@@ -76,4 +76,11 @@ Keine.
 
 ### Verdict: CONCERNS
 
-Die Stage bleibt Pre-Production, bis der Nutzer die Risiken ausdrücklich annimmt.
+### Accepted Risks
+
+Der Nutzer hat am 2026-12-12 alle 12 Concerns oben als Risiken angenommen und den Wechsel nach Production freigegeben. Bedingungen und Entscheidungen derselben Antwort:
+
+- Concerns 1 bis 12 — accepted by the user, 2026-12-12.
+- Neuberechnung nach Sprint 1 mit verbindlicher Schwelle: Liegt die gemessene Personenzeit über 0,4 h je Story, fällt vor der Planung von Sprint 2 eine Entscheidung über den Umfang.
+- Ende von Technical Setup: 2026-12-13. `production/hours.md` wird ab 2026-12-06 nachgetragen (Concern 5 wird damit vor dem Sprintstart geschlossen, nicht nur angenommen).
+- Nachtrag zu ADR-0005 (Status bleibt Accepted) vor S1-05: fehlende Matrixpfade, Zyklusregel in zwei Phasen, Hook `nach_laden` für Schritt 9, Testordner gleich Testwurzel plus Epic-Name; dazu die Festlegung, dass `UhrPort` für die sichtbaren Fristen unverändert bleibt.
