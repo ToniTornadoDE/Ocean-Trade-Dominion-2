@@ -7,6 +7,10 @@ extends Node
 
 ## Die Zeile, die beim Start ausgegeben und angezeigt wird.
 const MELDUNG: String = "Testgerüst bereit"
+## Szene des Rollback-Spikes (Spielstand-Story 001), erreichbar über `?szene=rollback`.
+const ROLLBACK_SZENE: String = "res://tests/web/testgeruest_rollback.tscn"
+## Startparameter, der die Rollback-Szene wählt.
+const PARAMETER_ROLLBACK: String = "szene=rollback"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -14,3 +18,22 @@ const MELDUNG: String = "Testgerüst bereit"
 func _ready() -> void:
 	_anzeige.text = MELDUNG
 	print(MELDUNG)
+	var ziel: String = waehle_szene(_startparameter())
+	if ziel != "":
+		get_tree().change_scene_to_file.call_deferred(ziel)
+
+
+## Liefert die Szene, zu der der Startparameter (`location.search`, etwa
+## `?szene=rollback`) umleitet, oder "" für "beim Platzhalter bleiben".
+static func waehle_szene(suche: String) -> String:
+	for teil: String in suche.trim_prefix("?").split("&", false):
+		if teil == PARAMETER_ROLLBACK:
+			return ROLLBACK_SZENE
+	return ""
+
+
+## Der Startparameter der Seite; außerhalb des Web-Builds leer.
+func _startparameter() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	return str(JavaScriptBridge.eval("location.search", true))

@@ -1,12 +1,12 @@
 # Story 001: Spike-Aufbau — Rollback-Szene im Testbau und Versuchsprotokoll
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h; Spike mit fester Zeitgrenze)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -61,11 +61,13 @@
 
 - `tests/web/testgeruest_rollback.tscn`
 - `tests/web/testgeruest_rollback.gd`
+- `tests/web/rollback_block.gd` (Prüfsumme, Testblock, Protokollzeile)
 - `tests/web/rollback_bruecke.js`
 - `tests/web/testgeruest_web.gd` (nur der Einstieg über den Startparameter)
-- `tools/versuchsprotokoll-server/` (Server und Aufrufhinweis)
-
----
+- `tests/unit/spielstand/spielstand_rollback_aufbau_test.gd`
+- `tools/versuchsprotokoll-server/server.py`
+- `tools/versuchsprotokoll-server/README.md`
+- `production/qa/evidence/spielstand-webkit-rollback-aufbau.md`
 
 ## QA Test Cases
 
