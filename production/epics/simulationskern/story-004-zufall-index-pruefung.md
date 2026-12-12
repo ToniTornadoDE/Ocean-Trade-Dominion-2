@@ -1,12 +1,12 @@
 # Story 004: Zufall: Ziehungsindex, Wiederholung und Unabhängigkeit
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -76,7 +76,7 @@ Der Index einer Ziehung zählt je Quelle und Ereignisart und muss streng steigen
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_zufall_index_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 11 test functions, passing
 
 ---
 
