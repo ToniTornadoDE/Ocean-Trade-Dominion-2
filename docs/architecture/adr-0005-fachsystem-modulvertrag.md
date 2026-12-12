@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12, Entscheidung des Nutzers: Ein Invariantenverstoß nach dem Laden lässt das Laden gelingen, E steigt um 1 je Verstoß, der Host protokolliert den ersten Fall (Abschnitt 9, Alternative 5 verworfen, Risks). Status bleibt Accepted.
+
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): Registrierungsmethode heißt wie in ADR-0001 `modul_registrieren` (Abschnitt 1); Lesesichten verlangen tiefe Kopien mit `duplicate(true)` bzw. `duplicate_deep()` statt `duplicate()` (Abschnitt 3, Engine Compatibility, Key Interfaces, Implementation Guidelines). Status bleibt Accepted.
 
 2026-12-11, zweiter Nachtrag: Befunde R1, R2 und R5 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“). R1: Zeile Nachweis in Abschnitt 7 nennt alle Aufrufe des Kerns über `NachweisPort` (ADR-0001 Key Interfaces), auch `kommando_angenommen`; weiterhin kein Hook in `Fachsystem`. R2: Fachsysteme erhalten `KernEinstellungen` im Konstruktor (Implementation Guidelines). R5: Nutzerliste des `LesesichtRegister` vollständig (Abschnitt 3). Status bleibt Proposed.
@@ -281,7 +283,7 @@ Werte, die zwei Systeme halten, prüft eine Invarianten-Prüfung. Jedes System l
 
 **Wann.** Nach dem Laden läuft die Prüfung in jedem Build einmal. In Testbauten läuft sie zusätzlich nach jedem Ereignis und nach jedem Kommando; ein Verstoß bricht den Test ab und nennt Invariante, Systeme und Zeit. Ob der Kern in einem Testbau läuft, entscheidet **nicht** der Kern (`OS.has_feature` ist im Kern verboten, Kern AC-02): Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau` beim Start; der Host übergibt immer `false`, nur das Testgerüst `true`. Im Messbau ist `testbau` aus; dort läuft die Prüfung nur nach dem Laden wie in jedem Build (2026-12-11, Architektur-Review 2026-12-11, I1; ADR-0008 §6).
 
-**Was bei einem Verstoß nach dem Laden gilt.** Im Spielerbetrieb **gelingt das Laden**, der Fehlerzähler E steigt je verletzter Invariante um 1, und der Host protokolliert Invariante und Schlüssel des ersten Falls lokal (Kern Z.426). Begründung: Ein gültiger, nur widersprüchlicher Spielstand sperrt den Spieler sonst dauerhaft aus seiner Welt (der Export bliebe der einzige Weg), und Engpass Z.309 sagt selbst, ein solcher Stand falle „unter die Prüfsummen-Regeln des Kerns“, also unter E. Golden-Run und CI scheitern bei E > 0 ohnehin. Die Alternative „Laden scheitert“ ist im Abschnitt Alternativen beschrieben; sie ist strenger, aber wäre die einzige Stelle, an der ein lesbarer, migrierter Abschnitt allein wegen einer Querbeziehung das Laden verweigert. Die Entscheidung liegt beim Nutzer (Abschnitt Risks).
+**Was bei einem Verstoß nach dem Laden gilt.** Im Spielerbetrieb **gelingt das Laden**, der Fehlerzähler E steigt je verletzter Invariante um 1, und der Host protokolliert Invariante und Schlüssel des ersten Falls lokal (Kern Z.426). Begründung: Ein gültiger, nur widersprüchlicher Spielstand sperrt den Spieler sonst dauerhaft aus seiner Welt (der Export bliebe der einzige Weg), und Engpass Z.309 sagt selbst, ein solcher Stand falle „unter die Prüfsummen-Regeln des Kerns“, also unter E. Golden-Run und CI scheitern bei E > 0 ohnehin. Die Alternative „Laden scheitert“ ist im Abschnitt Alternativen beschrieben; sie ist strenger, aber wäre die einzige Stelle, an der ein lesbarer, migrierter Abschnitt allein wegen einer Querbeziehung das Laden verweigert. **Entscheidung des Nutzers vom 2026-12-12: Laden gelingt, E+1, Protokoll.**
 
 Zur Laufzeit gilt unverändert die GDD-Regel der Wirtschaft: Passen Flotte und Kaufmarken nicht zusammen, wird `sekunden_c` der Klasse 0 und E steigt um 1.
 
@@ -448,7 +450,7 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 - **Pros**: Strengste Auslegung von „kein teilweise geladener Zustand“ (Kern Z.403); keine Folgefehler.
 - **Cons**: Sperrt den Spieler aus einer Welt, die lesbar ist; der Export bliebe als einziger Weg.
 - **Estimated Effort**: gleich.
-- **Rejection Reason**: nicht endgültig verworfen. Der Entwurf wählt E+1 mit Protokoll; der Nutzer entscheidet bei Accepted, ob die strengere Variante gilt.
+- **Rejection Reason**: verworfen durch Entscheidung des Nutzers vom 2026-12-12. Ein nur widersprüchlicher Spielstand soll den Spieler nicht aus seiner Welt sperren; es gilt E+1 mit Protokoll (Abschnitt 9).
 
 ## Consequences
 
@@ -474,7 +476,7 @@ Diese Regeln sind für `/create-control-manifest` und `/dev-story` gedacht.
 - **Die Systemordnung deckt eine Ableitungsabhängigkeit nicht ab** (zum Beispiel Engpass beim Laden neuer `start_kais` mit Rückruf in Schiffe, Engpass Z.280). Mitigation: Die Ableitung liest nur Lesesichten früherer Systeme; der Rückruf aus Engpass in Schiffe liegt in der Matrix, und Schiffe steht in der Ordnung vor Engpass. Ein Test lädt einen Stand mit erhöhtem `start_kais`.
 - **Ereignisart-IDs ändern sich nach dem ersten Golden-Run.** Mitigation: Die Liste wird mit Accepted fest; Änderungen brauchen eine Regeldaten-Version.
 - **Messbau misst bei Safari unter der Timer-Auflösung.** Mitigation: Aggregation über viele Scheiben, Werte unter 10 ms gelten als „nicht gemessen“.
-- **Die Invariante nach dem Laden ist E+1 statt Laden-scheitert.** Mitigation: Entscheidung des Nutzers bei Accepted; beide Wege sind im Aufbau gleich.
+- **Die Invariante nach dem Laden ist E+1 statt Laden-scheitert.** Mitigation: vom Nutzer am 2026-12-12 so entschieden; Golden-Run und CI scheitern bei E > 0, der Host protokolliert den ersten Fall.
 - **Das Ereignisbudget je System bleibt ungemessen.** Mitigation: Das Messwerkzeug ist festgelegt (ADR-0008); die Story, die `flotte_max` festlegt, misst es über ihre Abnahmekriterien. Bis dahin bleibt `flotte_max` 150 ein Platzhalter.
 - **Systeme ohne Zustand (Brennpunkte) fallen aus dem Vertrag.** Mitigation: Der Vertrag verlangt `Fachsystem` nur für Systeme mit Abschnitt, Ereignissen oder Kommandoarten.
 

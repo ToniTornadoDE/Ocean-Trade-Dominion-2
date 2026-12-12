@@ -289,7 +289,7 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Ein Scan-Test unter `tests/unit/kern/` prüft, dass kein Fachsystem eine konkrete Klasse eines anderen nennt; ein Aufrufprotokoll-Test prüft die Matrix in `SZ`.** — Quelle: ADR-0005 §8
 - **Fehlaufrufe: Zustand bleibt, E steigt über die einzige Methode `Kern.fehler_melden(art, schluessel)`; nur Ereignisse führt zusätzlich einen eigenen Zähler F.** — Quelle: ADR-0005 §8, §13
 - **Invarianten lesen ausschließlich Lesesichten und laufen in Systemordnung; nach dem Laden in jedem Build einmal, im Testbau zusätzlich nach jedem Ereignis und Kommando.** — Quelle: ADR-0005 §9
-- **Verstoß gegen eine Invariante nach dem Laden im Spielerbetrieb: Laden gelingt, E steigt je verletzter Invariante um 1, der Host protokolliert den ersten Fall lokal.** (Die strengere Alternative „Laden scheitert“ ist laut ADR nicht endgültig verworfen, siehe Cross-Cutting, „Offen“.) — Quelle: ADR-0005 §9, Alternative 5, ADR-0002 §9 Schritt 10
+- **Verstoß gegen eine Invariante nach dem Laden im Spielerbetrieb: Laden gelingt, E steigt je verletzter Invariante um 1, der Host protokolliert den ersten Fall lokal.** (Entscheidung des Nutzers 2026-12-12; „Laden scheitert“ ist verworfen.) — Quelle: ADR-0005 §9, Alternative 5, ADR-0002 §9 Schritt 10
 - **Die CI prüft E und jeden System-Zähler (`fehlerzaehler()`) einzeln; F zählt nicht zusätzlich in E.** — Quelle: ADR-0005 §13, ADR-0008 §4
 - **Ein Ereignis, das `c_max_us` überschreiten kann, teilt das besitzende System:** Teil verarbeiten, Fortschritt im eigenen Abschnitt merken, Folgeereignis derselben Art, Quelle und Sekunde mit größerer Nummer planen. — Quelle: ADR-0005 §11, Implementation Guidelines
 - **Der Messbau erfasst über `KernEinstellungen.messbau` je Ereignisart Anzahl, Summe und Maximum der Kosten; ein Ereignis mit Maximum über `c_max_us` fällt im Messbau durch.** — Quelle: ADR-0005 §11, ADR-0008 §7
@@ -527,7 +527,6 @@ Diese APIs sind für Godot 4.7.2 veraltet oder umbenannt. Aufgenommen sind nur E
 
 #### Offen (Unresolved)
 
-- **Invariantenverstoß nach dem Laden:** ADR-0005 §9 legt „Laden gelingt, E+1, Protokoll“ fest; Alternative 5 („Laden scheitert“) ist laut ADR „nicht endgültig verworfen“, und ADR-0002 §9 Schritt 10 nennt die Folge noch „Entwurf“. Bis zu einer ausdrücklichen Entscheidung gilt §9. — Quelle: ADR-0005 §9, Alternative 5, ADR-0002 §9
 - **`journal_eintraege_max`:** nur Zähler und Protokoll, keine Ablehnung, bis der Nutzer die GDD-Folge-Änderung freigibt. — Quelle: ADR-0002 §11
 - **KI-Kommandos im Ereignisstrom:** Ob `linie_kaufen` und `region_erschliessen` bleiben, ist eine Nutzerentscheidung; bis dahin gilt „bleiben“. — Quelle: ADR-0007 §3
 - **Engine-Einträge, deren Geltung unklar ist (nicht als Verbot aufgenommen):** `Compositor` + `CompositorEffect` statt manueller Post-Process-Ketten (Verfügbarkeit im Renderer Compatibility unklar); `Texture2D` → `Texture` bei Shader-Standardtexturen (ob das Projekt Shader nutzt, ist offen); `AnimationPlayer.method_call_mode`/`playback_active` → `AnimationMixer` (ob `AnimationPlayer` genutzt wird, ist offen); `AudioEffectSpectrumAnalyzer.tap_back_pos` entfernt (Audio-Nutzung offen); Addons über den Asset-Store-Arbeitsbereich statt AssetLib (Editor-Ablauf, kein Code). — Quelle: `docs/engine-reference/godot/deprecated-apis.md`, `current-best-practices.md`

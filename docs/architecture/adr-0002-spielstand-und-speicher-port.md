@@ -177,7 +177,7 @@ Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wi
 | 7 | Kern übernimmt den Zustand. Bei anderer Regeldaten-Version als im Platz: neue Warteschlangenschlüssel bei geänderten Phasen, Zwischenstände und offene Kontrollverläufe verwerfen (ADR-0006). | Kern Edge Cases „andere Regeldaten“ |
 | 8 | Abgeleitetes neu bauen: Fracht-Wegplan je Besitzer. | Fracht Edge Cases (FN:241), TR-fracht-006 |
 | 9 | Kai-Zuweisung bei gestiegenem `start_kais`, mit Rückruf `kai_zugewiesen` in Schiffe. Sie kommt nach dem Wegplan, weil ein Schiff am Kai über Fracht lädt und Fracht dafür den Wegplan braucht. | Engpass Edge Cases (EG:280), TR-engpass-009 |
-| 10 | Invarianten-Prüfung über Systemgrenzen (ADR-0005): Engpass `belegt` gegen Schiffe „Am Kai“, bediente Linien gegen `schiffe_zugeteilt`, Kaufmarken gegen Flotte. Die Folge eines Verstoßes legt ADR-0005 fest (Entwurf dort: Laden gelingt, Fehlerzähler E steigt, Protokoll). | Engpass Edge Cases, Fracht Regel 15, Wirtschaft (WA:195) |
+| 10 | Invarianten-Prüfung über Systemgrenzen (ADR-0005): Engpass `belegt` gegen Schiffe „Am Kai“, bediente Linien gegen `schiffe_zugeteilt`, Kaufmarken gegen Flotte. Die Folge eines Verstoßes legt ADR-0005 §9 fest: Laden gelingt, Fehlerzähler E steigt, Protokoll (Entscheidung des Nutzers 2026-12-12). | Engpass Edge Cases, Fracht Regel 15, Wirtschaft (WA:195) |
 | 11 | Kern geht nach Nachholen. Die Journal-Einträge aus Schritt 6 wirken jetzt an ihrem Log-Index und Zeitstempel. | Kern Regeln 11, 20 bis 22 |
 
 **Die drei Abweichungen vom Auftrag:**
