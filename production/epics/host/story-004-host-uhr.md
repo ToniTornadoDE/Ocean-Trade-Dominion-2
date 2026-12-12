@@ -1,12 +1,12 @@
 # Story 004: HostUhr
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -55,8 +55,6 @@
 
 - `src/host/host_uhr.gd`
 - `tests/unit/host/host_uhr_test.gd`
-
----
 
 ## QA Test Cases
 
