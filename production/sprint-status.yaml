@@ -51,7 +51,7 @@ stories:
     name: "Wertbaum-Kodierer"
     file: "production/epics/simulationskern/story-001-wertbaum-kodierer.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

@@ -1,12 +1,12 @@
 # Story 001: Wertbaum-Kodierer
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -64,8 +64,6 @@ Der Wertbaum-Kodierer ist die Basis für Prüfsumme, Regeldaten-Abdruck und Spie
 - `src/gemeinsam/wertbaum/wertbaum_kodierer.gd`
 - `src/gemeinsam/wertbaum/wertbaum_dekodierer.gd`
 - `tests/unit/simulationskern/simulationskern_wertbaum_kodierer_test.gd`
-
----
 
 ## QA Test Cases
 
