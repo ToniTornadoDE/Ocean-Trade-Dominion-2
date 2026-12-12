@@ -24,7 +24,7 @@ stories:
     name: "Ports UhrPort, ScheibenPort, SpeicherPort"
     file: "production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

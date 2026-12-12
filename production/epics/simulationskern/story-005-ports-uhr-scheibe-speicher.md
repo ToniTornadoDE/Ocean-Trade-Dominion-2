@@ -1,12 +1,12 @@
 # Story 005: Ports `UhrPort`, `ScheibenPort`, `SpeicherPort`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -61,9 +61,11 @@ Der Kern definiert die Ports, über die er Zeit, Rechenbudget und Speicher erhä
 - `src/kern/ports/uhr_port.gd`
 - `src/kern/ports/scheiben_port.gd`
 - `src/kern/ports/speicher_port.gd`
+- `src/kern/ports/platz_kopf.gd` (vorläufig)
+- `src/kern/lade_ergebnis.gd`
+- `src/kern/kommando.gd` (Platzhalter, Story 006 ersetzt)
+- `src/welt/regeldaten.gd` (Platzhalter, Epic weltdaten ersetzt)
 - `tests/unit/simulationskern/simulationskern_ports_hinein_test.gd`
-
----
 
 ## QA Test Cases
 
