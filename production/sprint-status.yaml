@@ -121,7 +121,7 @@ stories:
     name: "Export-Preset Testbau mit Testgerüst-Szene"
     file: "production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

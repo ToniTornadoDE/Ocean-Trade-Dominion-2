@@ -1,12 +1,12 @@
 # Story 002: Export-Preset Testbau mit Testgerüst-Szene
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -53,9 +53,11 @@
 ## Files
 
 - `export_presets.cfg`
+- `project.godot` (Feature-Override `run/main_scene.testbau`)
 - `tests/web/testgeruest_web.tscn`
 - `tests/web/testgeruest_web.gd`
 - `tests/unit/host/host_export_presets_test.gd`
+- `production/qa/smoke-2026-12-12.md`
 
 ---
 

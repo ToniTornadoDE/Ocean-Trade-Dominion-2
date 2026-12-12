@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/web/testgeruest_web.gd" id="1_skript"]
+
+[node name="TestgeruestWeb" type="Node"]
+script = ExtResource("1_skript")
+
+[node name="Anzeige" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 400.0
+offset_bottom = 48.0
+text = "Testgerüst bereit"
