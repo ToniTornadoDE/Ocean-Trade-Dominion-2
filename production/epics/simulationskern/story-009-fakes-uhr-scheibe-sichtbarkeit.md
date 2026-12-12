@@ -1,12 +1,12 @@
 # Story 009: Fakes `FakeUhr`, `FakeScheibe`, `FakeSichtbarkeit`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-12
 
 ## Context
 
@@ -58,10 +58,10 @@ Fast jede Story dieses Epics testet gegen diese Fakes. Kein anderes Epic baut si
 
 ## Files
 
-- `tests/support/fakes/fake_uhr.gd`, `fake_scheibe.gd`, `fake_sichtbarkeit.gd`
+- `tests/support/fakes/fake_uhr.gd`
+- `tests/support/fakes/fake_scheibe.gd`
+- `tests/support/fakes/fake_sichtbarkeit.gd`
 - `tests/unit/simulationskern/simulationskern_fakes_uhr_scheibe_test.gd`
-
----
 
 ## QA Test Cases
 

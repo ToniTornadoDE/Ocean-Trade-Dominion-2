@@ -166,7 +166,7 @@ stories:
     name: "Fakes FakeUhr, FakeScheibe, FakeSichtbarkeit"
     file: "production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
