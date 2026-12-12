@@ -202,7 +202,7 @@ stories:
     name: "Testsysteme und KI-Stub"
     file: "production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md"
     priority: nice-to-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

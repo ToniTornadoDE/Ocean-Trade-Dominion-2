@@ -1,12 +1,12 @@
 # Story 011: Testsysteme und KI-Stub
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -58,10 +58,12 @@ Die Kern-Tests laufen nicht gegen die echten Fachsysteme (die kommen in eigenen 
 
 ## Files
 
-- `tests/support/testsysteme/test_system_termine.gd`, `test_system_kommandos.gd`, `ki_stub.gd`, `testsysteme_fabrik.gd`
+- `tests/support/testsysteme/test_system_basis.gd`
+- `tests/support/testsysteme/test_system_termine.gd`
+- `tests/support/testsysteme/test_system_kommandos.gd`
+- `tests/support/testsysteme/ki_stub.gd`
+- `tests/support/testsysteme/testsysteme_fabrik.gd`
 - `tests/unit/simulationskern/simulationskern_testsysteme_test.gd`
-
----
 
 ## QA Test Cases
 
