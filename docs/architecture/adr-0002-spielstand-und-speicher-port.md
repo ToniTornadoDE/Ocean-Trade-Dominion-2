@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-12 — Befund K1 entschieden: Journal und Log kodieren die Kommandoart als Namen, nicht als Nummer (§3 Journal, Abschnitt Kommando-Format). Ergänzung ohne Änderung einer bestehenden Entscheidung. Status bleibt Accepted.
+
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): Engine Compatibility, Ordering Note, Risks und Testskizze nennen den Abbruchtest nicht mehr „Bedingung für Accepted“, sondern als Klausel „WebKit-Rollback-Test“ wie im Status. Status bleibt Accepted.
 
 2026-12-11, zweiter Nachtrag (Befund R1 b aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md`, Abschnitt „Nachtrag: Re-Review der Korrekturen“: `LadeErgebnis` trägt `zuletzt_aktiv` und `zielzeit` aus dem Store `klein`, §9 Schritt 3 liest sie, Key Interfaces; damit erfährt der Nachweis die bestätigte Zielzeit auch nach dem Laden, ADR-0001 Entscheidung 3; Status bleibt Proposed); davor 2026-12-11, Nachtrag (Befund I4 aus `docs/architecture/architecture-review-2026-12-11.md`: Nach der Gründung erhält jede `EigenabschnittQuelle` den Wert der neuen Welt über `laden`, vor dem Signal `welt_angelegt`, §15, §16 Schritt 4, Key Interfaces; Status bleibt Proposed); davor 2026-12-11 (offene Punkte vor Accepted geschlossen: Schnittstelle der eigenen Abschnitte `einstieg`, `logbuch`, `messung` über `EigenabschnittQuelle`, §15; Gründungsweg `welt_anlegen` im `SpeicherPort`, §16, TR-identitaet-007; gescheitertes Beanspruchen bei geöffneter Datenbank als L10 ohne Speicher für die ganze Sitzung, §17; Träger der Meldung „Einträge fehlen“ als Marke `ersetzen_offen` im Store `journal`, §18, I2; Key Interfaces, Risks, GDD Requirements Addressed und GDD-Folge-Änderungen nachgezogen; Entwurf `technical-director`, Freigabe durch den Nutzer offen); davor 2026-12-10 (Uhrweg I1, Weg a: Spielstand erhält `HostUhr` über `UhrPort`, §1, §7, Key Interfaces; Entscheidung des Nutzers 2026-12-10); davor 2026-12-09 (Nachzug Spielstand Regel 4: Feld Sicherungszeit im Kopf `LWSS` nach der Spielzeit, elf int64-Felder, 92 Byte, in Abschnitten 5 und 7; Entscheidung des Nutzers 2026-12-09); davor 2026-12-06 (Ergänzungen aus dem Architektur-Review: fehlende IndexedDB, fehlender Abschnitt, zu neue Abschnittsversion); davor 2026-11-23
@@ -132,7 +134,7 @@ Kein int64-Wert geht als JS-Zahl über die Brücke. Das gilt für Generation, Lo
 Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
 
 - Zwei Plätze werden im Wechsel geschrieben; der Platz mit der niedrigeren Sicherungsnummer wird überschrieben, ein ungültiger zuerst. Höchstens eine Platztransaktion ist offen, auch nach Ablauf von `platz_frist_ms`.
-- Journal-Einträge werden angehängt, bevor ein Spielerkommando wirkt. Ein Eintrag trägt Log-Index, Generation, Länge, Datenprüfsumme und das Kommando als Wertbaum. Einträge entfallen erst, wenn beide Plätze sie enthalten und beide bestätigt sind.
+- Journal-Einträge werden angehängt, bevor ein Spielerkommando wirkt. Ein Eintrag trägt Log-Index, Generation, Länge, Datenprüfsumme und das Kommando als Wertbaum; die Kommandoart steht darin als Name (Text, etwa `takt_setzen`), nie als Nummer (2026-12-12, K1). Einträge entfallen erst, wenn beide Plätze sie enthalten und beide bestätigt sind.
 - Jeder Platz trägt `journal_basis`. Beim Laden gelten Einträge hinter dem Log-Ende des Platzes mit einer Generation von mindestens `journal_basis`, bei gleichem Log-Index die höhere Generation.
 - Jeder Tab beansprucht beim Laden eine eigene Generation (Zweit-Tab-Regel). Der ältere Tab scheitert am Wächter und geht nach Gesperrt mit „woanders geöffnet“.
 
@@ -160,7 +162,7 @@ Für jeden Abschnitt prüft der Spielstand beim Laden die Fälle aus Spielstand 
 
 Die Regel „Scheitert ein einziger Abschnitt, scheitert der ganze Ladevorgang“ gilt unverändert. Ein fehlender Abschnitt mit vorgesehener Migration scheitert nicht, ein fehlender Abschnitt ohne sie scheitert.
 
-Kommandos im Journal und im Log tragen das Format ihres Builds. Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
+Kommandos im Journal und im Log tragen das Format ihres Builds. Die Kommandoart kodieren beide als Namen, nicht als Kommandoart-Nummer aus ADR-0005 Abschnitt 4; die Nummer gilt nur im Ereignisstrom, der nie gespeichert wird (2026-12-12, Befund K1). Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
 
 ### 9. Feste Ladereihenfolge
 

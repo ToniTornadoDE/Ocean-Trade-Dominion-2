@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12 — Befund K1: Journal und Log tragen die Kommandoart als Namen (Abschnitt 4, ADR-0002). Status bleibt Accepted.
+
 2026-12-12, Entscheidung des Nutzers: Ein Invariantenverstoß nach dem Laden lässt das Laden gelingen, E steigt um 1 je Verstoß, der Host protokolliert den ersten Fall (Abschnitt 9, Alternative 5 verworfen, Risks). Status bleibt Accepted.
 
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): Registrierungsmethode heißt wie in ADR-0001 `modul_registrieren` (Abschnitt 1); Lesesichten verlangen tiefe Kopien mit `duplicate(true)` bzw. `duplicate_deep()` statt `duplicate()` (Abschnitt 3, Engine Compatibility, Key Interfaces, Implementation Guidelines). Status bleibt Accepted.
@@ -151,7 +153,7 @@ Jede Kommandoart gehört genau einem besitzenden System. Das System meldet sie �
 | 42 | `schiff_kaufen` | Investitionen |
 | 43 | `region_erschliessen` | Investitionen |
 
-Im Strom stehen davon nur `linie_kaufen` (65 576) und `region_erschliessen` (65 579) der KI (ADR-0007 §3). Ob Journal und Log die Art als Name oder als Nummer kodieren, legt ADR-0002 nicht ausdrücklich fest. Solange sie den Namen tragen, bricht eine spätere Umnummerierung keinen Spielstand; sie ändert dann nur den Ereignisstrom, der nie gespeichert wird.
+Im Strom stehen davon nur `linie_kaufen` (65 576) und `region_erschliessen` (65 579) der KI (ADR-0007 §3). Journal und Log kodieren die Art als Namen, nicht als Nummer (ADR-0002, 2026-12-12, Befund K1). Deshalb bricht eine spätere Umnummerierung keinen Spielstand; sie ändert dann nur den Ereignisstrom, der nie gespeichert wird.
 
 **Prüfreihenfolge.** `kommando_pruefen(kommando)` des Kerns arbeitet in dieser Reihenfolge und liefert den ersten Verstoß: (1) Kern-Zustand (`nicht_live`, `wartet_auf_sicherung`); (2) die Prüfung des besitzenden Systems, dessen Ablehnungsgründe in der Reihenfolge der Tabelle des jeweiligen GDD stehen; (3) zuletzt `quelle_erschoepft`, wenn das Kommando ein Stammobjekt in einem erschöpften Bereich anlegen würde (Kern, Edge Case „Wert verlässt Bereich“; KI AC-79). `nicht_gesichert` entsteht erst beim Journal-Schreiben nach bestandener Prüfung (Kern Regel 11). Die Ablehnungsgründe eines Systems sind eine geordnete Liste von `StringName`-Konstanten im System; die Prüffunktion ist eine Kette in genau dieser Reihenfolge, und jede Kette hat einen Test, der je Grund einen Fall nur mit diesem Verstoß und einen Fall mit zwei Verstößen enthält.
 
