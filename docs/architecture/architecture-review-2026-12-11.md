@@ -495,6 +495,8 @@ Dazu ein Satz in ADR-0001 Entscheidung 1: „Sind `testbau` und `messbau` zuglei
 Spielstand AC-38 (`design/gdd/spielstand.md` Z.460) verlangt einen „Web-Testbau“, der `ST` über einen Test-Seam mit der Fake-Uhr baut. Der Golden-Run läuft im Browser gegen einen eigenen Web-Build (ADR-0008 Z.142 bis Z.150). Nach I1 übergibt der Host `testbau` immer als `false` (ADR-0003 Z.88, ADR-0008 Z.154); welcher Code in einem Web-Testbau `true` setzt, sagt keine ADR. Vorschlag für ADR-0008 §6 und ADR-0003 §1: „Für Web-Testbauten (Spielstand AC-38) gibt es ein drittes Web-Export-Preset mit dem Feature-Tag `testbau`. Seine Hauptszene ist eine Testgerüst-Szene unter `tests/web/`, nicht `Host`; sie erzeugt den Kern selbst mit `testbau = true`. Der Golden-Run im Browser nutzt dieses Preset ohne Seams, oder er läuft im Spieler-Preset, wenn er keinen Seam braucht.“ Termin: vor der ersten Story des Spielstands.
 
 > **Nicht bearbeitet (2026-12-11).** R3 wird vor der ersten Story des Spielstands entschieden; die Behebung vom 2026-12-11 lässt es offen.
+>
+> **Behoben (2026-12-12).** Vorschlag übernommen: drittes Web-Export-Preset `testbau` mit Testgerüst-Szene unter `tests/web/` (ADR-0003 §1, ADR-0008 §6, ADR-0002 Testskizze, Control Manifest).
 
 #### R4 — Messbau-Steuerung und Sonden außerhalb des Kerns (niedrig)
 

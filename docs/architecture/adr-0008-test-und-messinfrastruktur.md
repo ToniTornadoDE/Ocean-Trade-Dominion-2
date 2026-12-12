@@ -14,6 +14,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-12 — Befund R3: Web-Testbauten laufen im Preset `testbau` mit Testgerüst-Szene unter `tests/web/` (§6, ADR-0003 §1). Status bleibt Accepted.
+
 2026-12-11, zweiter Nachtrag — Befunde R2 und R4 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): `KernEinstellungen` ist in ADR-0001 Key Interfaces festgelegt und Parameter von `Kern._init`, das Testgerüst übergibt es (Abschnitt 3); die Messbau-Steuerung hat Klasse und Pfad `src/host/messbau_steuerung.gd`, der Scan nimmt genau diesen Pfad aus (Abschnitt 6); Sonden außerhalb des Kerns hängen an der Messbau-Steuerung, das Testgerüst darf `messbau` nur mit `testbau = false` setzen (Abschnitt 7). Status bleibt Proposed.
 
 2026-12-11 — Befund I1 aus dem Architektur-Review (`docs/architecture/architecture-review-2026-12-11.md`): Testbau und Messbau sind getrennte Schalter (`KernEinstellungen.testbau` und `KernEinstellungen.messbau`); Abschnitt 6 (Seams an `testbau`, Messbau-Seam an `messbau`, Ausnahme „Messbau-Steuerung“ im Scan), Abschnitt 7 (Sonden an `messbau`, `testbau` im Messbau aus), Implementation Guidelines, Risks und Performance Implications. Status bleibt Proposed.
@@ -145,7 +147,7 @@ Der Golden-Run prüft Kern AC-49 und AC-50: Sonde 2^62 + (2^62 − 1), die Murmu
 
 ### 6. Test-Seams
 
-Seams sind Hilfsmethoden, die nur ein Testbau nutzt, um Zustand zu setzen oder Verläufe zu protokollieren. Sie liegen im jeweiligen System unter einer Klasse `<System>Seams`, nicht in den fachlichen Methoden. Der Kern kennt keinen Testbau-Schalter aus der Engine: **Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau`** beim Start (ADR-0005, Abschnitt 9); der Host übergibt immer `false` (Spieler-Preset und Messbau), nur das Testgerüst übergibt `true` (2026-12-11, I1). Außerhalb des Testbaus liefern Seams sofort ohne Wirkung zurück.
+Seams sind Hilfsmethoden, die nur ein Testbau nutzt, um Zustand zu setzen oder Verläufe zu protokollieren. Sie liegen im jeweiligen System unter einer Klasse `<System>Seams`, nicht in den fachlichen Methoden. Der Kern kennt keinen Testbau-Schalter aus der Engine: **Der Host oder das Testgerüst übergibt `KernEinstellungen.testbau`** beim Start (ADR-0005, Abschnitt 9); der Host übergibt immer `false` (Spieler-Preset und Messbau), nur das Testgerüst übergibt `true` (2026-12-11, I1). Im Browser läuft das Testgerüst als Hauptszene des Web-Export-Presets `testbau` (Szene unter `tests/web/`, ADR-0003 §1; 2026-12-12, R3); so erreichen Web-Testbauten wie Spielstand AC-38 und der Abbruchtest am iPhone `testbau = true`, ohne dass der Host den Schalter setzt. Außerhalb des Testbaus liefern Seams sofort ohne Wirkung zurück.
 
 **Testbau und Messbau sind getrennt (2026-12-11, Architektur-Review 2026-12-11, I1).** Es gibt zwei Schalter. `KernEinstellungen.testbau` setzt nur das Testgerüst; an ihm hängen alle Seams dieser Tabelle, die Invariantenprüfung nach jedem Ereignis und Kommando (ADR-0005 Abschnitt 9) und der Prüfsummenvergleich vor und nach `kommando_pruefen` (ADR-0005 Abschnitt 4). `KernEinstellungen.messbau` (und derselbe Schalter an `KarteSeams`) setzt der Host aus dem Feature-Tag `messbau` des Messbau-Presets (ADR-0003 §1); an ihm hängen nur die Sonden aus Abschnitt 7 und die Messbau-Seams, heute allein `KarteSeams.zeichnen_erzwingen` (ADR-0007 §5). Im Messbau ist `testbau` aus, damit die Messungen das Spiel ohne Testlast messen. Der Host setzt nie beide Schalter zugleich, und kein Testbau-Seam wirkt im Messbau.
 
