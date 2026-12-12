@@ -1,0 +1,84 @@
+# Story 028: Nachhol-Budget: 48 Stunden mit echten Systemen messen
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Blocked — BLOCKED: Die Messung braucht die echten Fachsysteme des Epics `schiffe`; GDD AC-66 ist „offen bis Schiffe und Reisen“. Story wird Ready, sobald dessen Stories umgesetzt sind.
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Acceptance Criteria „Leistung“; AC-66)
+**Requirement**: `TR-liniennetz-011`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Auf dem Zielgerät (iPhone 18 Pro) wird 48 Stunden Spielzeit mit der Ereignisdichte `SZ` und den echten Fachsystemen nachgeholt. Die reine Rechenzeit muss unter `nachhol_budget_us` (2 000 000) liegen. Die Kosten je `abfahrt_reservieren` werden ohne Grenzwert berichtet, weil es kein belegtes Budget je Aufruf gibt.
+
+**ADR Governing Implementation**: ADR-0008: Test- und Messinfrastruktur (Sonden für die Scheibenzeit, Messbau)
+**ADR Decision Summary**: Der Messbau erfasst je Ereignisart Anzahl, Summe und Maximum der Kosten über Sonden; Messungen laufen auf dem Zielgerät und sind vorläufig, bis sie dort wiederholt wurden.
+**ADR Version**: 2026-12-07
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Das Gerät und der Web-Build (Safari/WebKit) bestimmen die Zahl; Messwerte vom Desktop-Chrome gelten nicht als Beleg (Prüfpunkt-A-Messung des Kerns).
+
+**Control Manifest Rules (this layer)**:
+- Required: Messbau über `KernEinstellungen.messbau`; ein Ereignis mit Maximum über `c_max_us` fällt durch
+- Forbidden: Ein erfundener Grenzwert je Aufruf
+- Guardrail: Fachsysteme je Ereignis teilen Rest 30,6 µs (Planungsmittel 38 µs, Platzhalter)
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-66** GIVEN das iPhone 18 Pro und die `SZ`-Dichte mit echten Fachsystemen, WHEN 48 Stunden nachgeholt werden, THEN liegt die reine Rechenzeit unter `nachhol_budget_us` (2 000 000); die Kosten je `abfahrt_reservieren` werden ohne Grenzwert berichtet.
+- [ ] Der Messbericht nennt Gerät, Build, Datum, Zahl der Reservierungen und Summe und Maximum der Kosten je Aufruf; er liegt in `production/qa/evidence/`.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0008 §7:*
+
+- Die Story nutzt die Sonde des Messbaus und schreibt keine neue Produktionslogik. Ist die Zeit über dem Budget, wird kein Wert in dieser Story erhöht; der Befund geht an `technical-director` (Revisionsklausel von ADR-0001, „Messung an Prüfpunkt A“).
+- Die Messung wird als Messbericht abgelegt, nicht als automatischer Test, weil das Zielgerät fehlt; ein Messbau-Lauf im Desktop-Test ist nur ein Vorversuch.
+
+---
+
+## Out of Scope
+
+- Story 023: konstante Feldzahl je Aufruf
+- Ein Budget je `abfahrt_reservieren` (GDD Open Questions, vom Nutzer am 2026-11-24 so entschieden)
+
+---
+
+## Files
+
+- `tests/performance/liniennetz/liniennetz_nachhol_budget_test.gd`
+- `production/qa/evidence/liniennetz-nachhol-budget-evidence.md`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/liniennetz/` oder ein dokumentierter Messlauf `production/qa/evidence/liniennetz-nachhol-budget-evidence.md`
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md`, `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, Epic `schiffe` (echtes System), Epic `simulationskern` (Messbau, `SZ`)
+- Unlocks: None

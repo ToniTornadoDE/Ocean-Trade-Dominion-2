@@ -1,0 +1,86 @@
+# Story 010: Prüfketten wirkungsfrei am Kern, Annahme und Phase 255
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Kommandos, letzter Absatz; Edge Cases „takt_setzen und Reservierung in derselben Sekunde“)
+**Requirement**: `TR-liniennetz-004`, `TR-liniennetz-005`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Stories 006, 008 und 009 testen die Ketten einzeln. Diese Story prüft sie am echten Kern: `kommando_pruefen` darf nichts verändern, ein angenommenes Kommando wirkt erst in Phase 255 am Ende der Sekunde, und KI-Kommandos folgen demselben Weg wie Spielerkommandos. Das Gebot „höchstens ein Kaufkommando je KI-Besitzer und Sekunde“ ist Sache der KI-Reederei; hier wird nur gezeigt, dass das Liniennetz zwei Kommandos der Sekunde gegen den Zustand prüft, der nach der Phase 255 des ersten gilt, und nicht verhindert, was die KI vermeiden muss.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§4, §5, §7)
+**ADR Decision Summary**: `kommando_pruefen` ist wirkungsfrei; Phase 255 ist für Kommandos reserviert; Spielerkommandos nimmt der Kern nur in Live an, KI-Kommandos tragen die Eingriffs-ID 0 und gehen ohne Journal.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Der Test läuft headless im Testgerüst des Epics `simulationskern` (gdUnit4, Fake-Journal).
+
+**Control Manifest Rules (this layer)**:
+- Required: Ein Testbau-Test vergleicht die Prüfsumme samt Zählern vor und nach jedem `kommando_pruefen`
+- Required: Phase 255 für Kommandos
+- Forbidden: Kein Fachsystem sendet Kommandos außer den in ADR-0005 §7 genannten Sendern
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] GIVEN jeder Grund der drei Ketten (Stories 006, 008, 009) und je ein gültiges Kommando, WHEN `kommando_pruefen` des Kerns aufgerufen wird, THEN sind Prüfsumme P, Fehlerzähler E, Zufallsindex und Log-Länge davor und danach gleich.
+- [ ] GIVEN ein angenommenes `takt_setzen` in Sekunde s, WHEN s läuft, THEN wirkt es nach allen Ereignissen der Sekunde (Phase 255); ein Reservierungsaufruf derselben Sekunde sieht noch den alten Takt (Grundlage von AC-45).
+- [ ] GIVEN ein KI-Kommando (Besitzer 2, ID 0), WHEN es geprüft und angenommen wird, THEN gilt dieselbe Kette wie beim Spieler und es entsteht kein Journal-Eintrag.
+- [ ] GIVEN zwei Kommandos desselben Besitzers in einer Sekunde, die denselben Zustand voraussetzen, WHEN beide angenommen sind und das zweite in Phase 255 erneut geprüft wird, THEN lehnt die wiederholte Prüfung das zweite ab, wenn es dann verletzt ist (E+1 für den Spieler, kein E für die KI); das GDD-Gebot der KI (ein Kaufkommando je Sekunde) wird in der KI-Epic abgenommen.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0005 §4 und §7:*
+
+- Das Testgerüst liefert den Prüfsummen-Vergleich; die Story ergänzt eine Liste aller Gründe und Fälle aus den Ketten als Daten, damit ein neuer Grund automatisch im Test erscheint.
+- Die wiederholte Prüfung in `kommando_anwenden` ist Pflicht (ADR-0005 §4, „Anwendung“) und wird hier einmal je Kommandoart belegt.
+- Journal und Log erwarten die Kommandoart als Namen (`takt_setzen`, `linie_aufloesen`); der Test prüft, dass das Liniennetz keine Nummer an Journal oder Log liefert.
+
+---
+
+## Out of Scope
+
+- AC-92 und die KI-Abnahme des „ein Kaufkommando je Sekunde“: Epic KI-Reederei
+- Stories 006, 008, 009: die Ketten selbst
+
+---
+
+## Files
+
+- `tests/integration/liniennetz/liniennetz_kommandos_am_kern_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/liniennetz/liniennetz_kommandos_am_kern_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`, Epic `simulationskern` (Kommando-Annahme, Phase 255, Testgerüst)
+- Unlocks: `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`

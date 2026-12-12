@@ -1,0 +1,90 @@
+# Story 001: Regeldaten Klasse A des Liniennetzes prüfen
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Formulas, „Regeldaten (Klasse A)“; AC-78)
+**Requirement**: `TR-liniennetz-010`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abstaende_fenster` und `lage_schwelle_pm` aus den Regeldaten. Diese Story baut den schmalen, schreibgeschützten Zugriff darauf und die Prüfung der Wertebereiche, die den Bau abbricht, wenn ein Wert unzulässig ist. Sie hängt nur am Regeldaten-Lader des Epics `simulationskern` und kann zuerst laufen.
+
+**ADR Governing Implementation**: ADR-0004: Regeldaten, Weltdaten und Datenformat
+**ADR Decision Summary**: Spielregelwerte der Klasse A stehen in den Regeldaten, werden beim Laden gegen ihre Bereiche geprüft und im Code nie als Literale wiederholt. Eine unzulässige Regeldatei bricht das Laden ab.
+**ADR Version**: 2026-11-23
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: JSON-Verhalten ist HIGH (ADR-0004). Zahlen aus JSON kommen als `float` an und werden im Lader vor der Weitergabe in `int` gewandelt; das System sieht nur `int`.
+
+**Control Manifest Rules (this layer)**:
+- Required: Konfigurationswerte kommen aus Regeldaten, nie aus Literalen im Code (Coding Standards)
+- Forbidden: Fließkomma-Typen und -Literale in Fachsystemen (AC-59)
+- Guardrail: Jede Prüfung hat einen Test mit je einem Fall pro verletzter Grenze
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-78** GIVEN die ausgelieferten Regeldaten, WHEN die Prüfung läuft, THEN teilt jede Stufe von `takt_stufen_s` 86400 ohne Rest, `abstaende_fenster` liegt in 4 bis 8, `lage_schwelle_pm` in max(200, ⌈1000/N⌉) bis 400, `haefen_je_linie_max` in 2 bis 5 und `linien_max` in 6 bis 20.
+- [ ] GIVEN je ein Wert knapp außerhalb jedes Bereichs (zum Beispiel eine Stufe 50000, N = 3, Schwelle 399 bei N = 8 ist gültig, Schwelle 124 bei N = 8 ist es nicht), WHEN geprüft wird, THEN liefert die Prüfung einen Fehler mit dem Namen des verletzten Werts.
+- [ ] Die Regeldaten `R1` (Stufen 86400, 43200, 28800, 21600; 4; 12; 6; 250) bestehen die Prüfung.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0004 und dem Abschnitt „Regeldaten (Klasse A)“ der GDD:*
+
+- Eine Klasse `LiniennetzRegeldaten` (`RefCounted`) hält die fünf Werte als `int` und eine Liste `takt_stufen_s`. Der Index in diese Liste ist der gespeicherte Stufen-Index.
+- Die Prüfung ist eine reine Funktion, die eine Liste von Verstößen liefert. Der Smoke-Check des Projekts ruft sie auf und bricht bei einem Verstoß den Bau ab.
+- Die Untergrenze der Schwelle hängt von N ab: `max(200, ceil(1000 / N))`. Die Aufrundung wird in Ganzzahlen als `(1000 + N - 1) / N` gerechnet.
+- Grenzwerte (2, 5, 6, 20, 4, 8, 400, 86400) stehen als benannte Konstanten der Prüfung, nicht verstreut im Code. Sie sind Prüfgrenzen, keine Spielwerte.
+
+---
+
+## Out of Scope
+
+*Handled by neighbouring stories — do not implement here:*
+
+- Story 002: Auflösung Stufen-Index zu Sekunden und die Planungsformeln
+- Epic `simulationskern`: der Regeldaten-Lader und die Regeldatei-Versionierung selbst
+
+---
+
+## Files
+
+- `src/systeme/liniennetz/liniennetz_regeldaten.gd`
+- `tests/unit/liniennetz/liniennetz_regeldaten_test.gd`
+- `tests/fixtures/liniennetz-und-takt/regeldaten_r1.json`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/liniennetz/liniennetz_regeldaten_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: Epic `simulationskern` (Regeldaten-Lader, Klasse A)
+- Unlocks: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`

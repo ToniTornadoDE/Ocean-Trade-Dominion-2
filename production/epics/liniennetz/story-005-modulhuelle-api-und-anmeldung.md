@@ -1,0 +1,92 @@
+# Story 005: Modulhülle `Liniennetz`, `LiniennetzApi` und Anmeldung beim Kern
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Vertrag mit dem Simulationskern; AC-6)
+**Requirement**: `TR-liniennetz-004`, `TR-liniennetz-006`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story baut die Hülle `Liniennetz` mit den Pflichtmethoden aus ADR-0005, die abstrakte `LiniennetzApi` mit den Signaturen für Schiffe, Fracht und Investitionen, die Anmeldung der Kommandoarten `takt_setzen` und `linie_aufloesen` und den Hook `startzustand_anlegen`. Die Fachlogik bleibt in den Folgestories; hier sind die Methoden Rümpfe, die einen leeren Zustand lesen und schreiben.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§1, §4, §8)
+**ADR Decision Summary**: Jedes Fachsystem erbt von der `@abstract`-Basisklasse `Fachsystem`, wird über `Kern.modul_registrieren` an der festen Stelle der Systemordnung angemeldet, meldet Kommandoarten nur über `kommandoarten()` an und bietet anderen Systemen nur eine abstrakte `*Api` an.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: `@abstract` (4.5) steht in eigener Zeile vor `class_name`, abstrakte Methoden haben keinen Rumpf; jede Überschreibung mit typisierter Rückgabe hat in allen Pfaden ein explizites `return` (4.7). Das Verhalten ist am Build 4.7.2 zu prüfen (ADR-0005, Verification Required 1 und 2).
+
+**Control Manifest Rules (this layer)**:
+- Required: Kommandoarten nur über `kommandoarten()` anmelden; Nummern stehen in den Regeldaten, im Code nur Namen
+- Required: Abhängigkeiten per Konstruktor, nur als `*Api`-Objekte und nur in den Richtungen der Matrix (ADR-0005 §8)
+- Forbidden: Signale, `call_deferred`, Autoloads, `Node`, `OS`, `Time`, `Engine` in Fachsystemen; keine eigenen Ereignisarten
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-6 (Teil Registrierung)** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält sie für dieses System genau `takt_setzen` und `linie_aufloesen`; `linie_anlegen` ist kein Eintrag.
+- [ ] GIVEN das Modul in einem Kern des Testgerüsts, WHEN `ereignisarten()` gelesen wird, THEN ist die Liste leer (keine eigenen Ereignisarten, keine Zufallsindizes).
+- [ ] GIVEN `Liniennetz.new()` im Kern an der Stelle `liniennetz` der Systemordnung, WHEN der Kern startet, THEN gelingt der Start; ein zweites Modul mit demselben Schlüssel oder fehlendes Modul lässt ihn scheitern (Test mit Fake-Kern).
+- [ ] GIVEN `startzustand_anlegen`, WHEN eine Welt gegründet wird, THEN enthält der Abschnitt `liniennetz` keine Linien.
+- [ ] `LiniennetzApi` ist abstrakt und enthält die Signaturen `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, die Teilprüfung und Teilwirkung `linie_anlegen` sowie `linie_aufloesen`.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0005 §1 und Key Interfaces:*
+
+- Dateien: `src/systeme/liniennetz/liniennetz.gd` (erbt von `Fachsystem`) und `src/systeme/liniennetz/api/liniennetz_api.gd`.
+- Pflichtmethoden: `schluessel()`, `version()`, `abschnitt_schreiben`, `abschnitt_lesen`, `kopieren()`, `ereignisarten()`, `kommandoarten()`, `kommando_pruefen`, `kommando_anwenden`, `ereignis_behandeln`. Prüfen und Anwenden leiten hier an die Ketten der Stories 006 bis 009 weiter und lehnen bis dahin unbekannte Arten ab.
+- Der Konstruktor erhält `KernEinstellungen` (nur lesen), die Regeldaten (Story 001), die Weltdaten-API und die Meldungs-APIs von Schiffe und Fracht als Parameter. Die Rückrufe `takt_geaendert`, `linie_aufgeloest` und `linie_angelegt` laufen über diese APIs; in Tests stehen Fakes bereit.
+- Fehlaufrufe melden über `Kern.fehler_melden(art, schluessel)`; kein eigener Zähler (ADR-0005 §13).
+- **Annahme:** Der Startzustand ist leer; die GDD nennt „Startzustand“ bei den Besitzerbereichen, beschreibt aber keine Startlinien. Siehe offene Punkte des Berichts.
+
+---
+
+## Out of Scope
+
+- Story 006 bis 009: die Prüfketten der Kommandos
+- Story 007, 014, 018: die Wirkungen
+- Story 011 bis 017: die Rümpfe der Aufrufe an Schiffe und Reisen
+
+---
+
+## Files
+
+- `src/systeme/liniennetz/liniennetz.gd`
+- `src/systeme/liniennetz/api/liniennetz_api.gd`
+- `tests/integration/liniennetz/liniennetz_modulvertrag_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/liniennetz/liniennetz_modulvertrag_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, Epic `simulationskern` (Basisklasse `Fachsystem`, `modul_registrieren`, Testgerüst)
+- Unlocks: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`

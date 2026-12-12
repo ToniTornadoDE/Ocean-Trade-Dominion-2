@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/liniennetz-und-takt.md
 > **Architecture Module**: `src/systeme/liniennetz/` (Core-Fachsystem Liniennetz)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories liniennetz`
+> **Stories**: 28 Stories (27 Ready, 1 Blocked) — siehe Tabelle `## Stories`
 
 ## Overview
 
@@ -48,6 +48,41 @@ Keine.
 - **I11, Zeitpunkt des Stromeintrags eines KI-Kommandos:** gehört nicht in dieses Epic, sondern in das spätere Epic KI-Reederei bzw. Zeitraffer (ADR-0007 §3); Liniennetz liefert nur die `quelle` der neuen Linie über `linie_anlegen`.
 - **Budget je `abfahrt_reservieren`** (GDD Open Questions, Frist „vor `/create-architecture`“): Die GDD-Zeile ist formal noch offen. `docs/architecture/architecture.md` (Open Questions, Zeile „Ereignisbudget je System“) hat die Frage nach der Nutzerentscheidung vom 2026-11-24 so beantwortet, dass es keine Aufteilung der 38 µs je System gibt und die betroffene Story den Anteil über ihre Abnahmekriterien misst. Die GDD-Zeile sollte beim nächsten Nachzug geschlossen werden.
 - **Machbarkeit gegen Godot 4.7.2** (GDD Open Questions, Frist „vor `/create-architecture`“): Die Frage nennt `docs/engine-reference/godot/modules/scripting.md` als fehlend; die Datei fehlt weiterhin. Die Stories dieses Epics stützen sich für GDScript 4.5 bis 4.7 deshalb auf `docs/engine-reference/godot/current-best-practices.md` und die Engine-Abschnitte von ADR-0005.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Regeldaten Klasse A des Liniennetzes prüfen | Logic | Ready | ADR-0004 |
+| 002 | Taktstufen und Planungsformeln | Logic | Ready | ADR-0004 |
+| 003 | Zustandsklasse der Linie und tiefe Kopie | Logic | Ready | ADR-0005 |
+| 004 | Zustandsabschnitt schreiben und lesen | Integration | Ready | ADR-0002 |
+| 005 | Modulhülle `Liniennetz`, `LiniennetzApi` und Anmeldung beim Kern | Integration | Ready | ADR-0005 |
+| 006 | Prüfkette von `linie_anlegen` | Logic | Ready | ADR-0005 |
+| 007 | Wirkung von `linie_anlegen` und Vergabe der `quelle` | Integration | Ready | ADR-0005 |
+| 008 | Prüfkette von `takt_setzen` | Logic | Ready | ADR-0005 |
+| 009 | Prüfkette von `linie_aufloesen` | Logic | Ready | ADR-0005 |
+| 010 | Prüfketten wirkungsfrei am Kern, Annahme und Phase 255 | Integration | Ready | ADR-0005 |
+| 011 | `abfahrt_reservieren`: Abfahrtszeit je Richtung | Logic | Ready | ADR-0005 |
+| 012 | Kennung der Abfahrt und Fehlaufrufe von `abfahrt_reservieren` | Logic | Ready | ADR-0001 |
+| 013 | `abfahrt_erfolgt` und das Fenster `abstaende` | Logic | Ready | ADR-0005 |
+| 014 | Wirkung von `takt_setzen` | Integration | Ready | ADR-0005 |
+| 015 | `abfahrten_neu` beim Taktwechsel | Integration | Ready | ADR-0005 |
+| 016 | Taktwechsel in derselben Sekunde und Aufrufreihenfolge | Integration | Ready | ADR-0005 |
+| 017 | `abfahrt_storniert` | Integration | Ready | ADR-0005 |
+| 018 | Wirkung von `linie_aufloesen` | Integration | Ready | ADR-0005 |
+| 019 | `lage`: Fenster- und Frühurteil | Logic | Ready | ADR-0005 |
+| 020 | `lage`: Stillstand, `ohne_schiffe` und `lage_grund` | Logic | Ready | ADR-0005 |
+| 021 | `schiffe_bedarf` und `bedarf_vorschau` | Logic | Ready | ADR-0005 |
+| 022 | Lesesicht je Linie | Logic | Ready | ADR-0005 |
+| 023 | Konstante Kosten von Reservierung und `abfahrt_erfolgt` | Logic | Ready | ADR-0008 |
+| 024 | `SR-Double` und Szenario `LT` | Integration | Ready | ADR-0008 |
+| 025 | Determinismus von `LT`: live, Nachholen, Kontrollverlauf und Fork | Integration | Ready | ADR-0001 |
+| 026 | Log-Wiedergabe: entfernter Hafen und fehlender Kauf | Integration | Ready | ADR-0002 |
+| 027 | Architektur-Scan des Systems | Logic | Ready | ADR-0005 |
+| 028 | Nachhol-Budget: 48 Stunden mit echten Systemen messen | Integration | Blocked | ADR-0008 |
+
+Alle Stories sind mit S (bis 4 h) geschätzt. Story 028 ist blockiert, bis die echten Fachsysteme des Epics `schiffe` stehen; ein Grund auf ADR-Ebene besteht nicht, alle fünf governing ADRs sind Accepted.
 
 ## Definition of Done
 

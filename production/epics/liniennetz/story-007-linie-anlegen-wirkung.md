@@ -1,0 +1,90 @@
+# Story 007: Wirkung von `linie_anlegen` und Vergabe der `quelle`
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Kommandos, Vertrag: Stammobjekte; AC-1, AC-2, AC-36)
+**Requirement**: `TR-liniennetz-001`, `TR-liniennetz-004`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `quelle` stammt vom Kern (Bereich 0 für Spielerkommandos, Bereich 1 für KI und Startzustand) und wird von der Prüfung des Kerns vorgemerkt. Danach meldet das System `linie_angelegt` synchron an Fracht und Nachfrage.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§4 Anwendung, §6 Besitzer und IDs, §8 Fachaufrufe)
+**ADR Decision Summary**: `quelle = besitzer · 2^23 + laufnummer`. Die Wirkung läuft in Phase 255 am Ende der Sekunde; Meldungen wie `linie_angelegt` sind direkte Aufrufe und keine Ereignisarten.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Keine Signale; die Meldung ist ein Methodenaufruf auf die per Konstruktor übergebene Fracht-API (`FrachtApi`, nicht die konkrete Klasse).
+
+**Control Manifest Rules (this layer)**:
+- Required: `kommando_anwenden` wiederholt die vollständige Prüfung, bevor es wirkt
+- Forbidden: Meldungen nie als Kern-Ereignisse; keine Eingriffs-ID in der Linie
+- Guardrail: Das Anlegen berührt nur den Abschnitt `liniennetz` und die Meldung
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-1** GIVEN Besitzer 1 ohne Linien und `linie_anlegen` mit Häfen [1, 2, 3], Stufe 3, Eingriffs-ID 7, WHEN es angenommen ist, THEN existiert genau eine Linie mit `quelle` 8388608, `besitzer` 1, `haefen` [1, 2, 3], `takt_stufe` 3, Status Aktiv; `takt_seit`, `letzte_abfahrt` und `letzte_gefahren` sind −1, beide `abstaende` leer, und die Linie enthält die ID 7 nirgends.
+- [ ] **AC-2** GIVEN die Linie aus AC-1, WHEN Besitzer 1 eine zweite Linie anlegt und KI-Besitzer 2 seine erste, THEN ist die `quelle` 8388609 beziehungsweise 20971520 (Bereich 1).
+- [ ] **AC-36** GIVEN eine aufgelöste Linie, WHEN dieselbe Hafenfolge neu angelegt wird, THEN wird das Kommando angenommen, mit neuer `quelle`.
+- [ ] `linie_angelegt(linie)` kommt genau einmal an die Fracht-API, im selben Aufruf, ohne dass ein Ereignis geplant wird.
+
+---
+
+## Implementation Notes
+
+*Aus ADR-0005 §4 und §6:*
+
+- Die `quelle` kommt über die Vergabe-Schnittstelle des Kerns; das Liniennetz zählt nie selbst. Ist der Bereich erschöpft, lehnt der Kern vorher mit `quelle_erschoepft` ab (Prüfreihenfolge Schritt 3).
+- `kommando_anwenden` prüft zuerst mit der Kette aus Story 006 erneut. Scheitert sie: Spieler im Hauptverlauf E+1, KI ohne E, Kontrollverlauf ohne E; das übernimmt die gemeinsame Kern-Logik.
+- Startwerte: `zaehler_abfahrt` 0, Status Aktiv, Richtungsfelder −1.
+- Die Hafenfolge wird kopiert, nie als Referenz auf die Eingabe gespeichert.
+
+---
+
+## Out of Scope
+
+- Story 006: die Prüfung
+- Kosten, Erlaubnis und `linie_kaufen` selbst: Epic `investitionen`
+- Anzeige im Panel: Presentation-Epics
+
+---
+
+## Files
+
+- `src/systeme/liniennetz/wirkung/linie_anlegen_wirkung.gd`
+- `src/systeme/liniennetz/liniennetz.gd` (Anbindung)
+- `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, Epic `simulationskern` (Besitzerbereiche und `quelle`-Vergabe, Phase 255)
+- Unlocks: `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`

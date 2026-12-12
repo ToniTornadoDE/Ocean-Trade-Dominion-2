@@ -1,0 +1,88 @@
+# Story 021: `schiffe_bedarf` und `bedarf_vorschau`
+
+> **Epic**: Liniennetz und Takt
+> **Status**: Ready
+> **Layer**: Core
+> **Type**: Logic
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: wird von /dev-story gesetzt
+
+## Context
+
+**GDD**: `design/gdd/liniennetz-und-takt.md` (Formulas `schiffe_bedarf`; Vertrag: Lesesicht `bedarf_vorschau`)
+**Requirement**: `TR-liniennetz-008`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+`schiffe_bedarf = max(1, (umlauf_s + takt_s − 1) / takt_s)` ist eine reine Planungsgröße für die Anzeige. Diese Story baut die Rechnung für die vier Stufen und `bedarf_vorschau(haefen)` für eine noch nicht angelegte Hafenfolge. Den Umlauf `umlauf_s` (Reisezeit je Abschnitt, `halt_s` der Bezugsklasse) liefert Schiffe und Reisen; die Formel und die Werte gehören dort hin.
+
+**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§3 Lesesichten, §7 Lesewege)
+**ADR Decision Summary**: Lesesichten ohne Zustand sind reine Funktionen des Snapshots ohne Wirkung auf Zähler oder Zufallsindex; ein Leser holt Werte anderer Systeme nur über deren Lesesicht oder `*Api`.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Aufrunden über die Ganzzahlformel `(a + b - 1) / b` mit positiven Operanden; kein `ceil` auf `float`.
+
+**Control Manifest Rules (this layer)**:
+- Required: Eine Lesesicht ist unveränderlich und enthält nur Werte oder tiefe Kopien
+- Forbidden: `float`; Schreiben in den Zustand
+- Guardrail: Die Umlaufzeit kommt über eine schmale Schnittstelle von Schiffe und Reisen, nie über eine konkrete Klasse
+
+---
+
+## Acceptance Criteria
+
+*Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
+
+- [ ] **AC-31** GIVEN `umlauf_s` und die Stufen 24 h, 12 h, 8 h, 6 h, WHEN `schiffe_bedarf` rechnet, THEN gilt: 23340 ergibt 1, 1, 1, 2; 19000 ergibt 1, 1, 1, 1; 204840 ergibt 3, 5, 8, 10; 140000 ergibt 2, 4, 5, 7; 233520 ergibt 3, 6, 9, 11; 166000 ergibt 2, 4, 6, 8; 614520 ergibt 8, 15, 22, 29.
+- [ ] **AC-32 (Teil Bedarf)** GIVEN `takt_s` 21600, WHEN `umlauf_s` 0, 21600, 21601 ist, THEN ist `schiffe_bedarf` 1, 1, 2.
+- [ ] **AC-82** GIVEN eine noch nicht angelegte Hafenfolge mit 1 Abschnitt von 670 sm, also Küstenfrachter als Bezugsklasse (`halt_s` 1920), WHEN `bedarf_vorschau` rechnet, THEN ist das Ergebnis 3, 5, 8, 10 und die Prüfsumme bleibt unverändert.
+
+---
+
+## Implementation Notes
+
+*Aus der Formel der GDD:*
+
+- `umlauf_s = 2 · Σ reise_s + 2 · (haefen − 1) · halt_s`. Die Reisezeit je Abschnitt (`reise_s`) und `halt_s` liefert ein Port `UmlaufQuelle` von Schiffe und Reisen mit der Methode `umlauf_s(haefen, bezugsklasse)`; dieses Epic definiert nur den Port und nutzt in Tests einen Fake mit den Werten der GDD.
+- Bezugsklasse: die Klasse mit den meisten zugeteilten Schiffen der Linie, bei Gleichstand die mit der kleineren `geschwindigkeit`; ohne Schiffe der Küstenfrachter. Auch diese Wahl gehört Schiffe und Reisen; hier wird nur das Ergebnis des Ports verwendet.
+- `schiffe_bedarf_je_stufe` liefert vier Werte in der Reihenfolge von `takt_stufen_s`.
+- **Nicht in dieser Story:** AC-4 und der Teil „`reise_s` 67000, `umlauf_s` 140000“ von AC-32. Die Formel `reise_s` gehört Schiffe und Reisen und wird in dessen Epic abgenommen (siehe offene Punkte des Berichts).
+
+---
+
+## Out of Scope
+
+- Epic `schiffe`: `reise_s`, `halt_s`, Bezugsklasse, AC-4
+- Story 022: Aufnahme von `schiffe_bedarf` in die Lesesicht
+
+---
+
+## Files
+
+- `src/systeme/liniennetz/lesesicht/schiffe_bedarf.gd`
+- `src/systeme/liniennetz/api/umlauf_quelle.gd`
+- `tests/unit/liniennetz/liniennetz_schiffe_bedarf_test.gd`
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Logic
+**Required evidence**:
+- Logic: `tests/unit/liniennetz/liniennetz_schiffe_bedarf_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`
+- Unlocks: `production/epics/liniennetz/story-022-lesesicht-je-linie.md`
