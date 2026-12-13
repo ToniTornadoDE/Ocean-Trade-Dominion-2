@@ -374,11 +374,11 @@ stories:
     name: "Abdruck mit Normalisierung und SHA-256"
     file: "production/epics/weltdaten/story-003-abdruck-kodierung.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-007"
     name: "WeltLeser, Regeldaten-Objekt und hat_kennung"
     file: "production/epics/weltdaten/story-007-welt-leser.md"

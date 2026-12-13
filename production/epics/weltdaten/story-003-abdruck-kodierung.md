@@ -1,12 +1,12 @@
 # Story 003: Abdruck mit Normalisierung und SHA-256
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,10 +32,10 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 14, AC-11, AC-21) und ADR-0004 Abschnitt 3:*
 
-- [ ] `Abdruck.rechnen` liefert 64 Hex-Zeichen in Kleinbuchstaben; ein Abschnitt mit `"65"` und derselbe mit `"65.0"` haben denselben Abdruck, ein Abschnitt mit `"65.5"` bleibt Text und hat einen anderen.
-- [ ] Die Reihenfolge von Einträgen in einer Liste ändert den Abdruck nicht; eine Änderung eines Werts ändert ihn.
-- [ ] `regeldaten_version` und der Abdruck-Eintrag selbst gehen nicht in den Abdruck ein.
-- [ ] Der Helfer `mit_abdruck(roh)` in `tests/fixtures/weltdaten/` versieht auch ungültigen Inhalt (etwa `"65.5"`) mit einem gültigen Abdruck, ohne dass der Build beteiligt ist.
+- [x] `Abdruck.rechnen` liefert 64 Hex-Zeichen in Kleinbuchstaben; ein Abschnitt mit `"65"` und derselbe mit `"65.0"` haben denselben Abdruck, ein Abschnitt mit `"65.5"` bleibt Text und hat einen anderen.
+- [x] Die Reihenfolge von Einträgen in einer Liste ändert den Abdruck nicht; eine Änderung eines Werts ändert ihn.
+- [x] `regeldaten_version` und der Abdruck-Eintrag selbst gehen nicht in den Abdruck ein.
+- [x] Der Helfer `mit_abdruck(roh)` in `tests/fixtures/weltdaten/` versieht auch ungültigen Inhalt (etwa `"65.5"`) mit einem gültigen Abdruck, ohne dass der Build beteiligt ist.
 
 ---
 
@@ -74,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_abdruck_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `tests/unit/weltdaten/weltdaten_abdruck_test.gd` (16 Tests, im Unit-Lauf)
 
 ---
 
@@ -82,3 +82,24 @@
 
 - Depends on: `production/epics/weltdaten/story-001-ganzzahl-parser.md`; Wertbaum-Kodierer `src/gemeinsam/wertbaum/` aus dem Epic simulationskern (dessen Stories sind noch nicht angelegt)
 - Unlocks: `production/epics/weltdaten/story-004-verifikation-json-und-hash-headless.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-021-bau-abdruecke-kennungen.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Files**: `src/welt/abdruck.gd` (`class_name Abdruck`), `tests/fixtures/weltdaten/abdruck_helfer.gd` (`class_name AbdruckHelfer`), `tests/unit/weltdaten/weltdaten_abdruck_test.gd`
+**Tests**: 16 Fälle grün; gesamte Suite Exit 0 (455 Fälle, 34 Suiten).
+**AC-Belege**: AC 1: `test_abdruck_ist_64_hex_zeichen_klein`, `test_abdruck_der_leeren_tabelle_ist_sha256_der_kodierung`, `test_65_und_65_punkt_0_haben_denselben_abdruck`, `test_65_punkt_5_bleibt_text_und_hat_anderen_abdruck`. AC 2: `test_reihenfolge_der_eintraege_aendert_den_abdruck_nicht`, `test_aenderung_eines_werts_aendert_den_abdruck`, `test_fehlender_eintrag_aendert_den_abdruck`. AC 3: `test_version_und_abdruck_zaehlen_nicht`, `test_abschnitt_aus_buendel_ergibt_denselben_abdruck`. AC 4: `test_mit_abdruck_versieht_ungueltigen_inhalt_mit_gueltigem_abdruck`, `test_mit_abdruck_veraendert_die_eingabe_nicht`, `test_mit_abdruck_text_liefert_json_mit_abdruck`.
+
+**Entscheidungen (ADR-0004 §1/§3 lassen sie offen; Story 007/008/021 übernehmen sie; ADR-Nachtrag ausstehend, V2–V7 in Sprint 4)**:
+1. **Mantel von `regeldaten.json`**: `{"regeldaten_version": "1", "welt": {"abdruck": "<hex>", "regionen": [...], ...}, "kern": {...}, ...}`. Die Version steht einmal im Bündel (ADR §1: "eine `regeldaten_version` für das Bündel"), jeder Abschnitt trägt seinen eigenen Eintrag `abdruck` als Text auf oberster Ebene des Abschnitts.
+2. **Ort des Abdrucks**: im Abschnitt selbst, Schlüssel `abdruck`. `Abdruck.rechnen(abschnitt)` nimmt den Abschnitt als Dictionary und lässt dessen Schlüssel `abdruck` und `regeldaten_version` auf oberster Ebene weg. Dadurch gibt `rechnen` für den Abschnitt aus dem Mantel und für die flache Fixture `M` (Story 002: `regeldaten_version` und `abdruck` neben den Listen) denselben Wert. Die Fixture bleibt unverändert; sie ist kein `welt`-Mantel, sondern der Inhalt des Abschnitts samt Kopf. Story 007/008 lesen den Abschnitt aus dem Mantel und müssen die Fixture bei Bedarf in `{"regeldaten_version", "welt": ...}` verpacken (Mantelhelfer ist nicht Teil dieser Story).
+3. **Listenschlüssel im Abschnitt `welt`**: `regionen`, `haefen`, `distanzen`, `schiffsklassen` (wie Fixture `M`), Eintragsfelder nach `WeltSchema.EINTRAEGE` (`region`, `hafen`, `distanz`, `schiffsklasse`).
+4. **Sortierung**: jede Liste in beliebiger Tiefe wird nach der Byte-Kodierung ihrer normalisierten Einträge sortiert, nicht nur Listen von Tabellen. Das ist strenger als der ADR-Wortlaut "Listen von Einträgen"; bei Regeldaten gibt es keine Liste mit bedeutungsvoller Reihenfolge (Wegpunkte gehören zur Darstellung).
+5. **Ungültiger Inhalt**: Fließkomma, Wahrheitswert und `null` werden zu Text `"<Art>Wert"`; Inhalt tiefer als `WertbaumKodierer.MAX_TIEFE` wird zu `"<zu_tief>"`. So wirft `rechnen` nie und liefert für jeden Input einen Abdruck (Guardrail "nimmt auch ungültigen Inhalt an"). `""` kommt nur bei einem Kodierfehler zurück, der mit diesen Regeln nicht eintritt.
+6. Helfer `AbdruckHelfer.mit_abdruck(roh: Dictionary)` liefert eine tiefe Kopie mit gesetztem `abdruck`; `mit_abdruck_text(json)` ist die Textvariante für Lader-Tests.
+
+**Widersprüche**: keiner zur ADR. Abweichung (Minor): Entscheidung 4 sortiert alle Listen. `HashingContext` ist nur headless belegt; der Web-Abgleich bleibt Story 004/005.
+**Offen**: kein Gerätenachweis nötig; Web-Verifikation in Story 004/005. ADR-0004-Nachtrag für Mantel, Abdruck-Ort und Listenschlüssel.
+**Reviewed by**: lead-programmer-Rolle selbst nach SKILL.md (Phasen 3 bis 8 von /code-review, Phasen 1 bis 4 und 7 von /story-done); review_gate nicht gestartet, kein Engine-Helfer. Befund CODE-REVIEW: APPROVED WITH SUGGESTIONS (Suggestion: Entscheidung 4 mit in den ADR-Nachtrag).
