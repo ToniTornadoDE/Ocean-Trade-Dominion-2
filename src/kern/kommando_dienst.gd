@@ -40,6 +40,8 @@ const GRUND_BESITZER_UNGUELTIG: StringName = &"besitzer_ungueltig"
 const GRUND_WARTET: StringName = JournalWeg.GRUND_WARTET
 ## Ablehnung: Das Journal-Schreiben scheiterte (Story 027).
 const GRUND_NICHT_GESICHERT: StringName = JournalWeg.GRUND_NICHT_GESICHERT
+## Ablehnung: Die Journal-Frist lief ab; ob das Kommando gilt, zeigt das Neuladen (Story 028).
+const GRUND_SICHERN_HAENGT: StringName = JournalWeg.GRUND_HAENGT
 ## Ablehnung: Kein System besitzt die Kommandoart.
 const GRUND_ART_UNBEKANNT: StringName = &"kommandoart_unbekannt"
 ## Ablehnung: Eingriffs-ID angefordert, Zähler erschöpft.
@@ -86,6 +88,7 @@ func _init(systeme: Array[Fachsystem], lauf: EreignisLauf, spielzeit: Spielzeit,
 	_journal_weg = journal
 	if _journal_weg != null:
 		_journal_weg.abgeschlossen.connect(_auf_journal_abgeschlossen)
+		_journal_weg.haengt_geworden.connect(_auf_journal_haengt)
 	_zustand = zustand
 	_uhr = uhr
 	_rueckstand_max_s = rueckstand_max_s
@@ -260,6 +263,16 @@ func _auf_journal_abgeschlossen(gesichert: bool) -> void:
 		ergebnis = _annehmen(vormerkung, ergebnis)
 	else:
 		ergebnis.grund = GRUND_NICHT_GESICHERT
+	kommando_entschieden.emit(ergebnis)
+
+
+# Frist abgelaufen (Story 028): die Vormerkung verfällt ohne Zähler und Log; das Journal entscheidet beim Laden.
+func _auf_journal_haengt() -> void:
+	if _ausstehend == null:
+		return
+	_ausstehend = null
+	var ergebnis: PruefErgebnis = PruefErgebnis.new()
+	ergebnis.grund = GRUND_SICHERN_HAENGT
 	kommando_entschieden.emit(ergebnis)
 
 

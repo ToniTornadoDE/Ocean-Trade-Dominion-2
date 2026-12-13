@@ -51,6 +51,7 @@ var _geordnet: Array[Fachsystem] = []
 var _angebot: Dictionary = {}
 var _gestartet: bool = false
 var _startfehler: String = ""
+var _journal_frist: JournalFrist
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -127,6 +128,10 @@ func spielzeit_zustand() -> Spielzeit:
 ## Zielzeit (Uhr jetzt) nach Nachholen; bei ungültiger Uhr bleibt er in Pausiert. Die Antworten der
 ## Schreibaufträge wertet Story 027 aus.
 func sichtbarkeit_setzen(sichtbar: bool) -> void:
+	if _zustand.haengt():
+		return
+	if _journal_frist != null and _journal_frist.sichtbarkeit_melden(sichtbar, sichtbarkeit_setzen):
+		return
 	if not sichtbar:
 		if _zustand.verstecken():
 			_sichern()
@@ -136,6 +141,18 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 	_uhr_lesen()
 	if _rechnet:
 		_zustand.zeigen()
+
+
+## Bindet die Frist auf Journal und kleine Einträge (Story 028). Mit ihr hält der Kern ein Verstecken
+## bei offenem Eintrag zurück; nach „Sichern hängt“ nimmt er keine Sichtbarkeit mehr an.
+func journal_frist_anbinden(frist: JournalFrist) -> void:
+	_journal_frist = frist
+
+
+## Der Host meldet den Stand der sichtbaren Zeit in ms (ADR-0003 §6, Fristmessung); ohne Frist ohne Wirkung.
+func sichtbare_zeit_setzen(ms: int) -> void:
+	if _journal_frist != null:
+		_journal_frist.zeit_setzen(ms)
 
 
 ## Status für die Darstellung (Zustand, Grund). Dieselbe Instanz bei jedem Aufruf.

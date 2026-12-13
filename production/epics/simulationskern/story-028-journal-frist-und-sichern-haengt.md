@@ -1,12 +1,12 @@
 # Story 028: Journal-Frist und „Sichern hängt“
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -58,7 +58,9 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 
 ## Files
 
-- `src/kern/journal_frist.gd`
+- `src/kern/journal_frist.gd` (neu)
+- `src/kern/journal_weg.gd`, `src/kern/kommando_dienst.gd`, `src/kern/kern_zustand.gd` (geändert)
+- `src/kern/kern.gd` (additiv: `journal_frist_anbinden`, `sichtbare_zeit_setzen`, Kopf von `sichtbarkeit_setzen`)
 - `tests/integration/simulationskern/simulationskern_journal_frist_test.gd`
 
 ---
@@ -75,7 +77,7 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_journal_frist_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün (Suite 1132 Tests, Exit 0)
 
 ---
 
@@ -83,3 +85,22 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 
 - Depends on: `story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `story-027-journal-vor-wirkung.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Umgesetzt**: `JournalFrist` (sichtbare Zeit vom Host über `Kern.sichtbare_zeit_setzen(ms)`, Frist `>` `journal_frist_ms`),
+`KernZustand.sichern_haengt()` (Pausiert, Grund `sichern_haengt`, sperrt `zeigen` und `zur_rueckfrage`), `JournalWeg.haengt_setzen()`
+(späte Antworten zählen nicht), `KommandoDienst` meldet `kommando_entschieden` mit Grund `sichern_haengt`. Verstecken bei offenem
+Eintrag wartet auf die Antwort; Nachlauf nach Bestätigung ist `Kern.zeit_pruefen` (Rückstand über Grenze -> Nachholen erst nach Wirkung).
+
+**Entscheidungen**: (1) Review-Punkt -1: Sentinel durch `_id_da` ersetzt; -1 trifft nie eine Antwort, die Frist beendet das Warten.
+(2) Kleiner Eintrag (AC-77) über `JournalFrist.klein_schreiben`; Scheitern führt ebenfalls nach „Sichern hängt“ (GDD Regel 17).
+(3) Eine Frist je Wartegruppe, Start beim ersten Warten. (4) `journal_frist_ms` kommt als Konstruktorwert; Fixture-Eintrag in
+`kern_regeln.json` und Lesen per `Ganzzahl.lesen` stehen aus (Test nutzt 2000 fest). (5) `JournalFrist` muss nach dem `KommandoDienst`
+gebunden werden (Reihenfolge der Signale).
+
+**Offen**: AC-77 zweiter Fall nur zum Teil belegt (Bestätigung, Neuladen mit gleicher Zielzeit, kein Platz); Schließen des Fensters und
+gleicher Hauptwert gehören zu Story 037/038. „Rechnet 0 Ereignisse“ ist nur über unveränderte Spielzeit belegt; eine Sperre im
+`EreignisLauf` bei offenem kleinen Eintrag liegt beim Aufrufer (Fenster-Story). Kein `Kern`-Aufbau verdrahtet `JournalWeg` selbst.

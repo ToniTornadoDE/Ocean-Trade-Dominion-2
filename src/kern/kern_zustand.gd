@@ -6,7 +6,8 @@
 ## Zustand geändert hat; aus jedem anderen Zustand ist er ohne Wirkung.
 ##
 ## Die Rückfrage bei unplausibler Uhr (Story 020) führt über [method zur_rueckfrage] nach Laden.
-## Nicht hier: Journal und Frist (Stories 027, 028).
+## „Sichern hängt“ (Story 028): [method sichern_haengt] führt nach Pausiert und sperrt jeden Weg zurück;
+## nur Neuladen (neuer Kern) verlässt den Zustand.
 class_name KernZustand
 extends RefCounted
 
@@ -20,8 +21,11 @@ const LIVE: StringName = &"live"
 const PAUSIERT: StringName = &"pausiert"
 ## Ablehnungsgrund eines Kommandos außerhalb des erlaubten Zustands.
 const GRUND_NICHT_LIVE: StringName = &"nicht_live"
+## Grund in [member KernStatus.grund], wenn die Bestätigung eines Schreibens ausblieb (Story 028).
+const GRUND_SICHERN_HAENGT: StringName = &"sichern_haengt"
 
 var _status: KernStatus
+var _haengt: bool = false
 
 
 ## [param status] hält den Zustand; er steht dort zunächst auf [constant LADEN].
@@ -69,16 +73,34 @@ func verstecken() -> bool:
 
 ## Pausiert → Nachholen: Tab wieder sichtbar; die neue Zielzeit setzt der Kern.
 func zeigen() -> bool:
+	if _haengt:
+		return false
 	return _wechseln(PAUSIERT, NACHHOLEN)
 
 
 ## Nachholen, Live oder Pausiert → Laden: die Uhr liegt über `uhr_plausibel_s` nach der Spielzeit
 ## und der Kern fragt zurück. In Laden ohne Wirkung (er bleibt dort).
 func zur_rueckfrage() -> bool:
-	if _status.zustand == LADEN:
+	if _status.zustand == LADEN or _haengt:
 		return false
 	_status.zustand = LADEN
 	return true
+
+
+## Nachholen, Live oder Pausiert → Pausiert mit Grund „Sichern hängt“: eine Bestätigung blieb aus
+## oder das Schreiben scheiterte (Story 028). Danach wirkt kein Übergang mehr; in Laden ohne Wirkung.
+func sichern_haengt() -> bool:
+	if _status.zustand == LADEN or _haengt:
+		return false
+	_haengt = true
+	_status.zustand = PAUSIERT
+	_status.grund = GRUND_SICHERN_HAENGT
+	return true
+
+
+## true, nachdem [method sichern_haengt] gewirkt hat.
+func haengt() -> bool:
+	return _haengt
 
 
 func _wechseln(von: StringName, nach: StringName) -> bool:
