@@ -34,9 +34,9 @@ Jedes Objekt hat einen Besitzer; Stammobjekte tragen eine `quelle = besitzer · 
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-22** GIVEN Eingriff X löst Abfahrt, Ladung und Buchung aus, WHEN die Kette läuft, THEN steht die Eingriffs-ID von X nur im Kommando und im Log, Abfahrt, Ladung und Buchung tragen keine Eingriffs-ID, jedes Objekt hat einen Besitzer, und der Zustand führt geteilte Welt und Besitz getrennt.
-- [ ] **AC-23** GIVEN eine Entität ohne gültigen Besitzer, WHEN sie angelegt werden soll, THEN existiert sie danach nicht, und E steigt um 1.
-- [ ] **AC-56** GIVEN Besitzer 255 und Laufnummer 2^23−1, WHEN die `quelle` gebildet wird, THEN ist sie 2^31−1; ein weiteres Stammobjekt dieses Besitzers aus einem Ereignis wird nicht angelegt, und E steigt um 1; ein Stammobjekt aus einem Spielerkommando bleibt möglich, solange Bereich 0 frei ist.
+- [x] **AC-22** GIVEN Eingriff X löst Abfahrt, Ladung und Buchung aus, WHEN die Kette läuft, THEN steht die Eingriffs-ID von X nur im Kommando und im Log, Abfahrt, Ladung und Buchung tragen keine Eingriffs-ID, jedes Objekt hat einen Besitzer, und der Zustand führt geteilte Welt und Besitz getrennt.
+- [x] **AC-23** GIVEN eine Entität ohne gültigen Besitzer, WHEN sie angelegt werden soll, THEN existiert sie danach nicht, und E steigt um 1.
+- [x] **AC-56** GIVEN Besitzer 255 und Laufnummer 2^23−1, WHEN die `quelle` gebildet wird, THEN ist sie 2^31−1; ein weiteres Stammobjekt dieses Besitzers aus einem Ereignis wird nicht angelegt, und E steigt um 1; ein Stammobjekt aus einem Spielerkommando bleibt möglich, solange Bereich 0 frei ist.
 
 ---
 
@@ -93,11 +93,11 @@ Jedes Objekt hat einen Besitzer; Stammobjekte tragen eine `quelle = besitzer · 
 **Criteria**: 3/3 passing (AC-22, AC-23, AC-56), nichts DEFERRED
 **Deviations**: None (nur Hinweise, siehe unten)
 **Test Evidence**: `tests/unit/simulationskern/simulationskern_kennungen_test.gd` (15 Tests, grün; Suite gesamt 470 Tests, Exit 0)
-**Reviewed by**: self, no independent review (/code-review in Kernphasen 3 bis 6 und 8 selbst durchgeführt, kein Engine-Helfer, kein Director-Gate)
+**Reviewed by**: /code-review manuell nach SKILL.md am 2026-12-13 (kein Engine-Helfer, kein Director-Gate; skill-gates=skip); Verdikt APPROVED WITH SUGGESTIONS
 
 Belege: AC-22 `test_ac22_eingriff_id_nur_in_kommando_und_log_bewegungsobjekte_tragen_keine` und `test_ac22_besitz_und_geteilte_welt_sind_getrennte_zaehler`; AC-23 `test_ac23_ungueltiger_besitzer_legt_nichts_an_und_e_steigt`; AC-56 `test_quelle_bilden_besitzer_255_letzte_laufnummer_ist_2_hoch_31_minus_1` und `test_ac56_letzte_laufnummer_des_besitzers_255_ist_dem_konto_vorbehalten`.
 
-Code-Review (Selbstprüfung): ADR-0001/ADR-0005 §6 konform, Kern-Verbotswörter per grep frei, Doc-Kommentare, statische Typen, keine `Dictionary`-Iteration im Zustand. Hinweise (advisory, offen): `Besitz.bewegung_vergeben` und `bewegung_laden` teilen die Treffer-Prüfung dupliziert; AC-22 nutzt Testwerte statt echter Fachsysteme (laut Story vorgesehen).
+Code-Review (Selbstprüfung): ADR-0001/ADR-0005 §6 konform, Kern-Verbotswörter per grep frei, Doc-Kommentare, statische Typen, keine `Dictionary`-Iteration im Zustand. Hinweis behoben im Nach-Review: Treffer-Prüfung der Bewegungszähler in `_bew_vorhanden` zusammengeführt. Offen (advisory): AC-22 nutzt Testwerte statt echter Fachsysteme (laut Story vorgesehen).
 
 Sprint-4-Nachtrag: ADR-Vorbedingungen V2 bis V7 waren offen; keine davon berührt diese Story.
 

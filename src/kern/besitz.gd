@@ -122,8 +122,7 @@ func bewegung_vergeben(quelle: int, art: int, fehler: Fehlerzaehler) -> int:
 		fehler.erhoehen()
 		return -1
 	var position: int = _bew_position(quelle, art)
-	var vorhanden: bool = position < _bew_naechste.size() \
-			and _bew_quellen[position] == quelle and _bew_arten[position] == art
+	var vorhanden: bool = _bew_vorhanden(position, quelle, art)
 	var zaehler: int = _bew_naechste[position] if vorhanden else 0
 	if zaehler > Kennungen.ZAEHLER_MAX:
 		fehler.erhoehen()
@@ -144,8 +143,7 @@ func bewegung_laden(quelle: int, art: int, naechster: int) -> bool:
 			or naechster < 0 or naechster > Kennungen.ZAEHLER_MAX + 1:
 		return false
 	var position: int = _bew_position(quelle, art)
-	if position < _bew_naechste.size() and _bew_quellen[position] == quelle \
-			and _bew_arten[position] == art:
+	if _bew_vorhanden(position, quelle, art):
 		_bew_naechste[position] = naechster
 	else:
 		_bew_quellen.insert(position, quelle)
@@ -157,8 +155,7 @@ func bewegung_laden(quelle: int, art: int, naechster: int) -> bool:
 ## Nächster Bewegungszähler von (`quelle`, `art`); 0, solange noch keiner vergeben wurde.
 func naechste_bewegung(quelle: int, art: int) -> int:
 	var position: int = _bew_position(quelle, art)
-	if position < _bew_naechste.size() and _bew_quellen[position] == quelle \
-			and _bew_arten[position] == art:
+	if _bew_vorhanden(position, quelle, art):
 		return _bew_naechste[position]
 	return 0
 
@@ -208,3 +205,9 @@ func _bew_position(quelle: int, art: int) -> int:
 		else:
 			oben = mitte
 	return unten
+
+
+# Ob an `position` der Eintrag von (quelle, art) steht.
+func _bew_vorhanden(position: int, quelle: int, art: int) -> bool:
+	return position < _bew_naechste.size() and _bew_quellen[position] == quelle \
+			and _bew_arten[position] == art

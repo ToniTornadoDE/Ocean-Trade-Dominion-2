@@ -31,10 +31,10 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-06** GIVEN die Bytes `01 00 00 00 FF` mit n = 5, WHEN `daten_pruefsumme` rechnet, THEN ist w gleich [5, 0, 1, 255], h1(1) ist 1000008, und das Ergebnis gleicht dem Wert in `pruefsumme_ref.txt`.
-- [ ] `01 00 00 00` (n = 4) und `01 00 00 00 00` (n = 5) ergeben verschiedene Werte; der leere Block ergibt den Referenzwert für [0, 0].
-- [ ] Jede Änderung eines einzelnen Bytes von `platz_st.bin` ändert den Wert; ein gefülltes Prüfsummenfeld ändert ihn nicht.
-- [ ] **AC-05** GIVEN zwei Plätze, die sich nur in `verwaltung` oder `messung` unterscheiden, WHEN beide Prüfsummen rechnen, THEN ist die Prüfsumme des Simulationszustands (Funktion aus Kern-Story 014, kein laufender Kern nötig) gleich und die Datenprüfsumme verschieden.
+- [x] **AC-06** GIVEN die Bytes `01 00 00 00 FF` mit n = 5, WHEN `daten_pruefsumme` rechnet, THEN ist w gleich [5, 0, 1, 255], h1(1) ist 1000008, und das Ergebnis gleicht dem Wert in `pruefsumme_ref.txt`.
+- [x] `01 00 00 00` (n = 4) und `01 00 00 00 00` (n = 5) ergeben verschiedene Werte; der leere Block ergibt den Referenzwert für [0, 0].
+- [x] Jede Änderung eines einzelnen Bytes von `platz_st.bin` ändert den Wert; ein gefülltes Prüfsummenfeld ändert ihn nicht.
+- [x] **AC-05** GIVEN zwei Plätze, die sich nur in `verwaltung` oder `messung` unterscheiden, WHEN beide Prüfsummen rechnen, THEN ist die Prüfsumme des Simulationszustands (Funktion aus Kern-Story 014, kein laufender Kern nötig) gleich und die Datenprüfsumme verschieden.
 
 ---
 
@@ -91,4 +91,4 @@
 - Referenz: `pruefsumme_ref.txt` neu, aus einem unabhängigen Python-Skript (Big-Int). Ein Python-Leser bestätigt die Summe im Kopf der neuen Golden-Datei.
 - Eigene Entscheidungen: (1) `ueber_bytes` zählt roh, `fuer_platz` nullt das Feld bei Versatz 76; der Exportblock `LWEX` bekommt seine Variante in Story 016. (2) Blöcke unter 92 Byte rechnet `fuer_platz` unverändert. (3) `platz_format.gd` wurde knapp berührt (eine Zeile), Story 007 muss darauf aufbauen.
 - V3 („sortiert“ gegen Systemordnung) betrifft nur `Pruefsumme.ueber_abschnitte`, nicht diese Story: die Datenprüfsumme rechnet über rohe Bytes.
-- Review: Selbstprüfung nach code-review-Phasen 3 bis 7 ohne Helfer; keine Befunde.
+- Reviewed by: /code-review manuell nach SKILL.md am 2026-12-13, kein Engine-Helfer (skill-gates=skip); APPROVED WITH SUGGESTIONS. Offen (ADVISORY): `fuer_platz` kopiert den ganzen Block (`duplicate`), nur zum Nullen des Felds; bei großen Plätzen vermeidbar, aber nicht heiß. Hinweis: `platz_format.gd` und `platz_st.bin` laufen jetzt in spielstand/007 weiter.
