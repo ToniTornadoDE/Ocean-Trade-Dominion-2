@@ -1,12 +1,12 @@
 # Story 015: Besitzer, `quelle` und Eingriffs-ID
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -77,7 +77,7 @@ Jedes Objekt hat einen Besitzer; Stammobjekte tragen eine `quelle = besitzer · 
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_kennungen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (15 Tests, `bash tools/ci/run-tests.sh` Exit 0)
 
 ---
 
@@ -85,3 +85,27 @@ Jedes Objekt hat einen Besitzer; Stammobjekte tragen eine `quelle = besitzer · 
 
 - Depends on: `story-002-festkomma-arithmetik.md`, `story-013-spielzeit-und-zielzeit.md`
 - Unlocks: `story-018-kommando-log-und-annahme.md`, `story-034-kennungen-im-kontrollverlauf.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC-22, AC-23, AC-56), nichts DEFERRED
+**Deviations**: None (nur Hinweise, siehe unten)
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_kennungen_test.gd` (15 Tests, grün; Suite gesamt 470 Tests, Exit 0)
+**Reviewed by**: self, no independent review (/code-review in Kernphasen 3 bis 6 und 8 selbst durchgeführt, kein Engine-Helfer, kein Director-Gate)
+
+Belege: AC-22 `test_ac22_eingriff_id_nur_in_kommando_und_log_bewegungsobjekte_tragen_keine` und `test_ac22_besitz_und_geteilte_welt_sind_getrennte_zaehler`; AC-23 `test_ac23_ungueltiger_besitzer_legt_nichts_an_und_e_steigt`; AC-56 `test_quelle_bilden_besitzer_255_letzte_laufnummer_ist_2_hoch_31_minus_1` und `test_ac56_letzte_laufnummer_des_besitzers_255_ist_dem_konto_vorbehalten`.
+
+Code-Review (Selbstprüfung): ADR-0001/ADR-0005 §6 konform, Kern-Verbotswörter per grep frei, Doc-Kommentare, statische Typen, keine `Dictionary`-Iteration im Zustand. Hinweise (advisory, offen): `Besitz.bewegung_vergeben` und `bewegung_laden` teilen die Treffer-Prüfung dupliziert; AC-22 nutzt Testwerte statt echter Fachsysteme (laut Story vorgesehen).
+
+Sprint-4-Nachtrag: ADR-Vorbedingungen V2 bis V7 waren offen; keine davon berührt diese Story.
+
+## Calls beyond the design
+- Besitz-Zustandsabschnitt ist eine eigene Klasse `Besitz` mit `ABSCHNITT_VERSION = 1`, dichten Feldern (512 Einträge je Besitzer und Bereich) statt `Dictionary` · kept 2026-12-13
+- `vormerken`-Funktionen ändern nichts und zählen keinen Fehler (Regel 11); `vergeben` zählt E bei jedem Fehlschlag · kept 2026-12-13
+- Besitzer 0 (Welt): Bereich 0 beginnt bei Laufnummer 1 (`quelle` 0 bleibt vorbehalten), Bereich 1 reicht bis 2^23−1, weil das Konto erst ab Besitzer 1 die letzte Nummer belegt · kept 2026-12-13
+- Eingriffs-Zähler startet bei 1; erschöpft liefert `eingriff_vergeben` 0 und E+1 · kept 2026-12-13
+- Bewegungsart ist eine Ganzzahl 0 bis 2^32−1 (nicht `StringName`), wie bei `ZufallZustand`; Kennung ist das Paar (`quelle`, Zähler) · kept 2026-12-13
+- `zaehler_laden`, `eingriff_laden`, `bewegung_laden` für Spielstand und Tests (AC-56 ohne 4 Mio. Vergaben); `duplizieren()` für Fork · kept 2026-12-13
+- Kern (`kern.gd`) nicht angefasst: Anbindung von `Besitz` an den Zustand und Kommando-Annahme gehören zu Story 018 · kept 2026-12-13

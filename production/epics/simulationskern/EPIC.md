@@ -74,7 +74,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 012 | Standardszenario `SZ` als Fixture | Config/Data | Ready | ADR-0008 |
 | 013 | Kern-Gerüst, Spielzeit und Zielzeit | Logic | Ready | ADR-0001 |
 | 014 | Prüfsumme des Simulationszustands | Logic | Ready | ADR-0001 |
-| 015 | Besitzer, `quelle` und Eingriffs-ID | Logic | Ready | ADR-0001 |
+| 015 | Besitzer, `quelle` und Eingriffs-ID | Logic | Complete | ADR-0001 |
 | 016 | Ereignisschlüssel und Warteschlange | Logic | Ready | ADR-0001 |
 | 017 | Terminkalender-Lauf und Sekundengrenze | Logic | Ready | ADR-0001 |
 | 018 | Kommando-Log, wirkungsfreie Prüfung und Annahme | Logic | Ready | ADR-0001 |
