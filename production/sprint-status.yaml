@@ -1142,11 +1142,11 @@ stories:
     name: "Modulhülle Liniennetz, LiniennetzApi und Anmeldung beim Kern"
     file: "production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf liniennetz-004"
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-020"
     name: "Ersetzen scheitert: Marke ersetzen_offen und Einträge fehlen"
     file: "production/epics/spielstand/story-020-ersetzen-scheitert.md"

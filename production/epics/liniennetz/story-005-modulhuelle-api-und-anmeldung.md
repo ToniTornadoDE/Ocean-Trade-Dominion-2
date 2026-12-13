@@ -1,12 +1,12 @@
 # Story 005: Modulhülle `Liniennetz`, `LiniennetzApi` und Anmeldung beim Kern
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,16 +32,16 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 ## Acceptance Criteria
 
-- [ ] **AC-B1** (aus liniennetz/004 AC-51 verschoben) GIVEN ein Spielstand mit Stufe 3 und Regeldaten `R3` mit nur 3 Stufen, WHEN über den Kern mit eingehängter Modulhülle geladen wird, THEN bleibt der Kern in Laden, und beide Plätze bleiben bytegleich.
-- [ ] **AC-B2** (aus liniennetz/004 AC-58 verschoben) GIVEN Linien, die in Reihenfolge `quelle` 20971520, 8388609, 8388608 angelegt wurden, und ein Fake-Speicher, WHEN über den Kern mit eingehängter Modulhülle gespeichert, geladen und weitergerechnet wird, THEN sind Abschnitt-Bytes und Prüfsumme gleich dem ununterbrochenen Lauf.
+- [x] **AC-B1** (aus liniennetz/004 AC-51 verschoben) GIVEN ein Spielstand mit Stufe 3 und Regeldaten `R3` mit nur 3 Stufen, WHEN über den Kern mit eingehängter Modulhülle geladen wird, THEN bleibt der Kern in Laden, und beide Plätze bleiben bytegleich.
+- [x] **AC-B2** (aus liniennetz/004 AC-58 verschoben) GIVEN Linien, die in Reihenfolge `quelle` 20971520, 8388609, 8388608 angelegt wurden, und ein Fake-Speicher, WHEN über den Kern mit eingehängter Modulhülle gespeichert, geladen und weitergerechnet wird, THEN sind Abschnitt-Bytes und Prüfsumme gleich dem ununterbrochenen Lauf.
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-6 (Teil Registrierung)** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält sie für dieses System genau `takt_setzen` und `linie_aufloesen`; `linie_anlegen` ist kein Eintrag.
-- [ ] GIVEN das Modul in einem Kern des Testgerüsts, WHEN `ereignisarten()` gelesen wird, THEN ist die Liste leer (keine eigenen Ereignisarten, keine Zufallsindizes).
-- [ ] GIVEN `Liniennetz.new()` im Kern an der Stelle `liniennetz` der Systemordnung, WHEN der Kern startet, THEN gelingt der Start; ein zweites Modul mit demselben Schlüssel oder fehlendes Modul lässt ihn scheitern (Test mit Fake-Kern).
-- [ ] GIVEN `startzustand_anlegen`, WHEN eine Welt gegründet wird, THEN enthält der Abschnitt `liniennetz` keine Linien.
-- [ ] `LiniennetzApi` ist abstrakt und enthält die Signaturen `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, die Teilprüfung und Teilwirkung `linie_anlegen` sowie `linie_aufloesen`.
+- [x] **AC-6 (Teil Registrierung)** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält sie für dieses System genau `takt_setzen` und `linie_aufloesen`; `linie_anlegen` ist kein Eintrag.
+- [x] GIVEN das Modul in einem Kern des Testgerüsts, WHEN `ereignisarten()` gelesen wird, THEN ist die Liste leer (keine eigenen Ereignisarten, keine Zufallsindizes).
+- [x] GIVEN `Liniennetz.new()` im Kern an der Stelle `liniennetz` der Systemordnung, WHEN der Kern startet, THEN gelingt der Start; ein zweites Modul mit demselben Schlüssel oder fehlendes Modul lässt ihn scheitern (Test mit Fake-Kern).
+- [x] GIVEN `startzustand_anlegen`, WHEN eine Welt gegründet wird, THEN enthält der Abschnitt `liniennetz` keine Linien.
+- [x] `LiniennetzApi` ist abstrakt und enthält die Signaturen `abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`, die Teilprüfung und Teilwirkung `linie_anlegen` sowie `linie_aufloesen`.
 
 ---
 
@@ -85,7 +85,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_modulvertrag_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 12 Tests grün
 
 ---
 
@@ -94,3 +94,15 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 - Depends on: `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md` (Basisklasse `Fachsystem`, `modul_registrieren`, Testgerüst)
 - Unlocks: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `Fachsystem` und `modul_registrieren` liefert Kern-Story 008, das Testgerüst Kern-Story 011. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+Abgeschlossen 2026-12-13. Suite: 1329 Tests, Exit 0.
+
+- AC-B1/B2 laufen über den echten Kern (`laden_starten(LadeStand)`, `sichtbarkeit_setzen(false)` schreibt in den FakeSpeicher, neuer Kern liest den Platz zurück).
+- Entscheidung: Der Konstruktor ist `Liniennetz.new(KernEinstellungen, LiniennetzRegeldaten, WeltLeser)`. Die Meldungs-APIs von Schiffe und Fracht (`SchiffeApi`, `FrachtApi`) gibt es noch nicht; nach ADR-0005 §1 (Nachtrag 2026-12-12) kommen sie ohnehin im Hook `apis_verdrahten`, nicht per Konstruktor. Das folgt mit den Stories 007, 014, 018.
+- Entscheidung: `LiniennetzApi` wird über `Liniennetz.api()` (innere Klasse `Aufrufe`, Rümpfe) angeboten; die Zeit übergibt der Aufrufer (`t_bereit`, `t_jetzt`), vorläufig bis Stories 011 bis 017. `abfahrt_reservieren` liefert `LiniennetzApi.Reservierung` (t_abfahrt, kennung).
+- Prüfen lehnt vorerst jede Art mit `nicht_umgesetzt` ab; fremde Arten melden zusätzlich `fehler_melden`.
+- Fake-Speicher meldet L1 nur bei gültigem Platz; Tests legen deshalb vorab einen Platz an.
