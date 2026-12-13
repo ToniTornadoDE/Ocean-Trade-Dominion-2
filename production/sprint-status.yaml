@@ -930,11 +930,11 @@ stories:
     name: "Taktstufen und Planungsformeln"
     file: "production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "schiffe-002"
     name: "Zeitformeln reise_s, liegezeit_s und halt_s"
     file: "production/epics/schiffe/story-002-zeitformeln-reise-liegezeit-halt.md"
