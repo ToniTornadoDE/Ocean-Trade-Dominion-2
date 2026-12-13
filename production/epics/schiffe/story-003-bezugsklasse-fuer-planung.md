@@ -80,5 +80,6 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und die Stundenmarken mit `halt_s` 
 
 ## Dependencies
 
-- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`; Epic `weltdaten` (Klassen und `geschwindigkeit`)
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`; `production/epics/weltdaten/story-006-regeldaten-schema.md`, `production/epics/weltdaten/story-007-welt-leser.md` (Klassen und `geschwindigkeit`)
 - Unlocks: `story-035-umlauf-quelle-fuer-liniennetz.md`; Epic `liniennetz` (liest die Bezugsklasse)
+- Vermerk 2026-12-13 (producer, Planung Sprint 10): Die Abhängigkeit auf das ganze Epic `weltdaten` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Story liest „die Klassen mit ihrer `geschwindigkeit` aus der Weltdaten-Lesesicht“ (Implementation Notes). Das Feld `geschwindigkeit` mit Bereich 300 bis 3000 legt Weltdaten-Story 006 fest, den Zusatzleser `klassen()` Weltdaten-Story 007. Die Epic-Kante hielt die Story hinter den Blocked- und Gerätestories des Epics (`weltdaten/story-011`, `023` bis `026`) gesperrt. Muster: Commit c5a6a5ba.

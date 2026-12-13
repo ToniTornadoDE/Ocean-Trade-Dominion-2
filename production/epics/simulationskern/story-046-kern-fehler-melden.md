@@ -90,8 +90,9 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (Fehlerzähler E), `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (Basisklasse, `fehlerzaehler()`, Registrierung), `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md` (Testsysteme für AC-1, AC-5, AC-6), `production/epics/simulationskern/story-014-pruefsumme.md` (AC-3), `production/epics/simulationskern/story-021-architektur-scan.md` (AC-7)
+- Depends on: `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (Fehlerzähler E), `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (Basisklasse, `fehlerzaehler()`, Registrierung), `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md` (Testsysteme für AC-1, AC-5, AC-6), `production/epics/simulationskern/story-014-pruefsumme.md` (AC-3), `production/epics/simulationskern/story-021-architektur-scan.md` (AC-7), `production/epics/fracht/story-030-fehler-ueber-kern-melden.md`, `production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md` (AC-7: `BEKANNT` leer)
 - Unlocks: `production/epics/liniennetz/story-012-abfahrt-kennung-und-fehlaufrufe.md`
+- Vermerk 2026-12-13 (producer, Planung Sprint 10): Kanten auf `fracht/story-030` und `wirtschaft/story-028` eingetragen. Grund: Das Review vom 2026-12-13 hält AC-7 offen, bis `fracht_zustand.gd` und `geld_rechnung.gd` über `Kern.fehler_melden` melden; genau das liefern die beiden Stories (beide nennen diese Story unter Unlocks). Kein Zyklus, nachdem `fracht/story-001` von der Epic-Kante auf Kern-Story 001 und 002 verengt ist.
 
 ---
 

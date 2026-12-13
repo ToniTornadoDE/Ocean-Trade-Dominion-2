@@ -83,8 +83,9 @@ Diese Story legt die Datentypen von Fracht und Nachfrage an: die Ladung mit Kenn
 
 ## Dependencies
 
-- Depends on: Epic `production/epics/simulationskern/EPIC.md` (Wertbaum-Kodierer, Festkomma); keine Story dieses Epics
+- Depends on: `production/epics/simulationskern/story-001-wertbaum-kodierer.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (Wertbaum-Kodierer, Festkomma); keine Story dieses Epics
 - Unlocks: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`
+- Vermerk 2026-12-13 (producer, Planung Sprint 10): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Klammer nannte schon Wertbaum-Kodierer (Kern-Story 001) und Festkomma (Kern-Story 002). Die Epic-Kante schloss einen Zyklus, sobald `simulationskern/story-046` auf `production/epics/fracht/story-030-fehler-ueber-kern-melden.md` wartet, denn Story 030 hängt an dieser Story. Muster: Commit c5a6a5ba.
 
 ---
 

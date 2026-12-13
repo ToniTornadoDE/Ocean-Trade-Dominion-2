@@ -12,7 +12,7 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
+# Sprint 10 (production/sprints/sprint-010.md); Block am Ende. Davor Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
 # unter stories stammen aus Sprint 1 bis 8. Dreiundachtzig davon stehen auf done.
 # spielstand-029 und spielstand-028 (Sprint 7) sowie weltdaten-011 (Sprint 8) warten
 # weiter nur auf den Gerätenachweis. simulationskern-028 (Sprint 8) wurde bei dieser
@@ -60,10 +60,15 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 9
-goal: "Kontrollverlauf nach Regel 17 mit Zwischenständen und Abschluss von Laden scheitert ganz; Beginn der Core-Ketten von Wirtschaft (Regeldaten, Testgerüst, Erlösformeln), Liniennetz (Taktstufen) und Schiffe (Zeitformeln, Flottengrenze); im Spielstand der Ablauf des Ersetzens; dazu Lücken-Stories für die vier In-Progress-Stories des Kerns ohne einplanbaren Abschluss."
-start: "2027-04-05"
-end: "2027-04-18"
+# Kopf von Sprint 9 vor der Umstellung (production/sprints/sprint-009.md):
+#   sprint: 9
+#   goal: "Kontrollverlauf nach Regel 17 mit Zwischenständen und Abschluss von Laden scheitert ganz; Beginn der Core-Ketten von Wirtschaft (Regeldaten, Testgerüst, Erlösformeln), Liniennetz (Taktstufen) und Schiffe (Zeitformeln, Flottengrenze); im Spielstand der Ablauf des Ersetzens; dazu Lücken-Stories für die vier In-Progress-Stories des Kerns ohne einplanbaren Abschluss."
+#   start: "2027-04-05"
+#   end: "2027-04-18"
+sprint: 10
+goal: "Kern-Zusammenführung Laden in kern.gd; Abschluss von simulationskern-046 (Fracht und Wirtschaft melden über Kern.fehler_melden) und simulationskern-028 (Besuch, Fenster, Hauptwert); danach Gründung und Journalweg im Kern; Liniennetz-Abschnitt, Bezugsklasse Schiffe und Modulhülle Wirtschaft; ein Geräteblock am iPhone für Golden-Run und die offenen Gerätenachweise."
+start: "2027-04-19"
+end: "2027-05-02"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -1019,4 +1024,135 @@ stories:
     owner: ""
     estimate_days: 0
     blocker: "AC-7: fracht_zustand.gd und geld_rechnung.gd stehen in BEKANNT; wartet auf fracht-030 und wirtschaft-028"
+    completed: ""
+
+  # --- Sprint 10 (production/sprints/sprint-010.md), angehängt 2026-12-13 ---
+  # Grundlage: story_graph.py --frei am 2026-12-13 nach Commit 8fb82b2d und nach den
+  # Kantenänderungen dieser Planung (fracht-001, liniennetz-004, schiffe-003, spielstand-030
+  # verengt; simulationskern-046 hängt an fracht-030 und wirtschaft-028). 0 Zyklen.
+  # Reihenfolge, jeweils nacheinander mergen:
+  #   kern.gd: simulationskern-049, dann Abschluss simulationskern-028 (nach -037, -038), dann -051
+  #   BEKANNT im Architektur-Scan: fracht-030, dann wirtschaft-028, dann Abschluss simulationskern-046
+  # Abschlüsse ohne neuen Eintrag (Einträge stehen oben): simulationskern-046 (Block Sprint 9),
+  #   simulationskern-028 (Block Sprint 8), je 0,5 h im Plan als S10-04 und S10-07.
+  # Geräteblock S10-G (der Nutzer bedient das iPhone): simulationskern-043 neu; dazu die
+  #   vorhandenen Einträge spielstand-028, spielstand-029, weltdaten-011 und der Brückenlauf
+  #   journal_ersetzen (keine Story-ID, nur im Plan).
+  # Nachrücker (nice-to-have, über der Kapazität): liniennetz-005, spielstand-020.
+  - id: "simulationskern-049"
+    name: "Kern-Zusammenführung Laden: Laden, Journal-Wiedergabe und Nachholen in kern.gd"
+    file: "production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-030"
+    name: "Fracht meldet Fehlaufrufe über Kern.fehler_melden"
+    file: "production/epics/fracht/story-030-fehler-ueber-kern-melden.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-028"
+    name: "Geldrechnung meldet Sättigung über Kern.fehler_melden"
+    file: "production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-037"
+    name: "Besuch und Fenster"
+    file: "production/epics/simulationskern/story-037-besuch-und-fenster.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-038"
+    name: "Hauptwert sichern und Marke zwischenstand_hier"
+    file: "production/epics/simulationskern/story-038-hauptwert-sichern-und-marke.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf simulationskern-037"
+    completed: ""
+  - id: "simulationskern-051"
+    name: "Kern-Zusammenführung Gründung, JournalWeg und JournalFrist"
+    file: "production/epics/simulationskern/story-051-kern-zusammenfuehrung-gruendung-journal.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf simulationskern-049 und den Abschluss von simulationskern-028 (nach -037, -038)"
+    completed: ""
+  - id: "simulationskern-034"
+    name: "Stabile Kennungen im Kontrollverlauf (Übertrag aus Sprint 9)"
+    file: "production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-004"
+    name: "Zustandsabschnitt schreiben und lesen"
+    file: "production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "schiffe-003"
+    name: "Bezugsklasse einer Linie für die Planung"
+    file: "production/epics/schiffe/story-003-bezugsklasse-fuer-planung.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-008"
+    name: "Modulhülle Wirtschaft, WirtschaftApi und Startzustand"
+    file: "production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-043"
+    name: "[iPhone] Golden-Run in Chrome, Safari und headless (Geräteblock S10-G)"
+    file: "production/epics/simulationskern/story-043-golden-run.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-005"
+    name: "Modulhülle Liniennetz, LiniennetzApi und Anmeldung beim Kern"
+    file: "production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf liniennetz-004"
+    completed: ""
+  - id: "spielstand-020"
+    name: "Ersetzen scheitert: Marke ersetzen_offen und Einträge fehlen"
+    file: "production/epics/spielstand/story-020-ersetzen-scheitert.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
     completed: ""
