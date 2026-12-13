@@ -1,12 +1,12 @@
 # Story 027: Journal vor Wirkung
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -59,6 +59,8 @@ Ein Spielerkommando geht vor seiner Wirkung in das Journal. Bis zur Bestätigung
 ## Files
 
 - `src/kern/journal_weg.gd`
+- `src/kern/kommando_dienst.gd` (additiv: Parameter `journal`, Signal `kommando_entschieden`, Grund `wartet_auf_sicherung`/`nicht_gesichert`)
+- `src/kern/pruef_ergebnis.gd` (additiv: Feld `offen`)
 - `tests/integration/simulationskern/simulationskern_journal_vor_wirkung_test.gd`
 
 ---
@@ -75,7 +77,7 @@ Ein Spielerkommando geht vor seiner Wirkung in das Journal. Bis zur Bestätigung
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_journal_vor_wirkung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests grün
 
 ---
 
@@ -83,3 +85,16 @@ Ein Spielerkommando geht vor seiner Wirkung in das Journal. Bis zur Bestätigung
 
 - Depends on: `story-010-fake-speicher.md`, `story-018-kommando-log-und-annahme.md`, `story-019-zustandsmaschine-und-annahmeregeln.md`
 - Unlocks: `story-028-journal-frist-und-sichern-haengt.md`, `story-029-laden-und-platzwahl.md`, `story-030-laden-und-journal-wiedergabe.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC-18, AC-60, AC-74 durch `simulationskern_journal_vor_wirkung_test.gd`)
+**Deviations**: Keine zur ADR. Offene Punkte (advisory): (1) Scheitert `kommando_einreihen` (`nicht_planbar`) erst nach bestätigtem Journal-Eintrag, bleibt der Eintrag im Journal; (2) `Kern` verdrahtet Dienst und JournalWeg noch nicht (Zusammenführung, spätere Story); (3) "Beanspruchen gescheitert gilt als nicht_gesichert" (Regel 26) gehört zu Story 029; (4) Frist und "Sichern hängt" sind Story 028.
+**Test Evidence**: `tests/integration/simulationskern/simulationskern_journal_vor_wirkung_test.gd`, 10 Tests; Suite `bash tools/ci/run-tests.sh`: 980 Fälle, Exit 0
+**Reviewed by**: Selbstreview nach /code-review-Kernphasen (kein Subagent)
+
+## Calls beyond the design
+- `PruefErgebnis.offen` (true, solange die Journal-Antwort aussteht) und Signal `KommandoDienst.kommando_entschieden` für späte Antworten; `src/kern/pruef_ergebnis.gd`, `src/kern/kommando_dienst.gd` · kept 2026-12-13
+- Jede Antwort außer `ok` (auch `woanders_geoeffnet`, `speicher_voll`) lautet `nicht_gesichert`; `src/kern/journal_weg.gd` · kept 2026-12-13
+- `wartet_auf_sicherung` gilt auch für `kommando_pruefen`, nach dem Zustandsgrund; `src/kern/kommando_dienst.gd` · kept 2026-12-13
+- Solange ein Eintrag offen ist, läuft `_live_nachfuehren` nicht (Kern rechnet nicht weiter) · kept 2026-12-13

@@ -10,3 +10,6 @@ var grund: StringName = &""
 var log_index: int = -1
 ## Nur nach kommando_senden und Annahme eines Spielerkommandos: vom Kern vergebene Eingriffs-ID; sonst 0.
 var eingriff_id: int = 0
+## Nur nach kommando_senden eines Spielerkommandos: true, solange die Bestätigung des Journals aussteht.
+## Das Kommando ist dann weder angenommen noch abgelehnt; der Dienst meldet das Ende später.
+var offen: bool = false
