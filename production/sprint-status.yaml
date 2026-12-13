@@ -660,11 +660,11 @@ stories:
     name: "Bauwerkzeug, Toleranzband und Dreiecksregel"
     file: "production/epics/weltdaten/story-015-bau-toleranzband-dreiecksregel.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-019"
     name: "Bauwerkzeug, Hafenabstand und Referenzraum"
     file: "production/epics/weltdaten/story-019-bau-hafenabstand-referenzraum.md"

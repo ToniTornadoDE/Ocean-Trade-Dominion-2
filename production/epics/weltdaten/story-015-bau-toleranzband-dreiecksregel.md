@@ -1,12 +1,12 @@
 # Story 015: Bauwerkzeug, Toleranzband und Dreiecksregel
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -55,7 +55,7 @@
 ## Files
 
 - `tools/weltdaten/pruefung_distanz.gd`
-- `tests/fixtures/weltdaten/geometrie_d.gd`
+- `tests/fixtures/weltdaten/geometrie_d.gd` (Fixture `D`)
 - `tests/unit/weltdaten_bau/weltdaten_bau_distanz_test.gd`
 
 ---
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_distanz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün
 
 ---
 
@@ -80,3 +80,15 @@
 
 - Depends on: `production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md`
 - Unlocks: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Kriterien**: 3/3 durch `tests/unit/weltdaten_bau/weltdaten_bau_distanz_test.gd` belegt (9 Tests grün).
+- AC-1: `test_band_grenzen_bestehen`, `test_band_ausserhalb_meldet_paar_laenge_bereich`. Der Teil "Version bleibt gleich" gehört zum Versionsspeicher (Story 021, `weltdaten_bau_version_test.gd`); hier ist die Prüfung zustandslos (`test_band_ist_zustandslos_und_wiederholbar`).
+- AC-2: `test_dreieck_405_besteht_und_beide_im_band`, `test_dreieck_406_meldet_drei_haefen_und_summen`.
+- AC-3: `test_dreiecke_geprueft_12_haefen` (660), `test_dreiecke_geprueft_25_haefen` (6900); der Katalog wird lokal im Test gebaut (Story 011 noch offen).
+**Entscheidungen**: Verstöße als innere Klassen `DistanzVerstoss` und `DistanzErgebnis` (globales `Verstoss` in `src/welt/` ist belegt); Ergebnis sammelt alle Verstöße, der Abbruch bleibt Story 022; Paar ohne Länge oder Distanz ergibt Art `fehlt`; Bandgrenzen in der Meldung sind kleinste und größte erlaubte ganze Distanz.
+**Offen**: Aufruf aus dem Lauf und Ausgabe `dreiecke_geprueft` im Werkzeugprotokoll (Story 022).
