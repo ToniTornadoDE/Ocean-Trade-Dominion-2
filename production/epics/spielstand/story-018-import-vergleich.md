@@ -1,12 +1,12 @@
 # Story 018: Import — Prüfen und Vergleich
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -57,6 +57,7 @@
 - `src/spielstand/import_pruefung.gd`
 - `tests/fixtures/spielstand/export_st.lws`
 - `tests/integration/spielstand/spielstand_import_pruefen_test.gd`
+- `src/spielstand/export.gd` (additiv: `importieren_pruefen`, `gewaehlter_platz`)
 
 ---
 
@@ -72,7 +73,7 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_import_pruefen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 17 Tests grün (einzeln gelaufen)
 
 ---
 
@@ -80,3 +81,14 @@
 
 - Depends on: `production/epics/spielstand/story-016-export-lwex.md`, `production/epics/spielstand/story-017-base64-dateiname.md`, `production/epics/spielstand/story-015-formatmigration.md`, `production/epics/spielstand/story-014-abschnittsmigration.md`
 - Unlocks: Story 019, 020, 034, 039
+
+---
+
+## Completion Notes
+
+- `ImportPruefung.pruefen` (eigene Datei) prüft Kennung, Formatversion, Länge, Prüfsumme, Aufbau, Journal-Einträge, lädt den Platz über Platzprüfung und Abschnittsmigration auf einer Kopie und vergleicht mit `SpielstandExport.gewaehlter_platz()`. Schreibt nie.
+- Abweichung vom ADR-Kopf: `importieren_pruefen(block, fachabschnitte = [], quellen = {})` trägt die Ports von Schritt 5 als optionale Parameter.
+- Eigene Entscheidungen: `LWRO` ergibt `Grund.ROHEXPORT`; gescheiterte Abschnittsmigration `MIGRATION_GESCHEITERT`; „älter“ nur bei kleinerer Sicherungszeit (0 zählt als früh).
+- Offen: Suite wegen fremder Fehler nicht grün (spielstand_zustaende_test, simulationskern_ereignisstrom_test); /code-review und /story-done nur als Selbstprüfung, nicht als Skill-Lauf.
+
+Koordinator 2026-12-13: Alle drei Kriterien sind durch die 17 Tests von `spielstand_import_pruefen_test` belegt (Exit 0). Die beiden roten Tests der Gesamtsuite gehören zu spielstand/022 und simulationskern/024, die zu diesem Zeitpunkt noch in Arbeit waren. Status damit Complete; die unabhängige Prüfung folgt im Sprint-Review. Offen: Fall „beide Sicherungszeiten 0“ ohne eigenen Test.

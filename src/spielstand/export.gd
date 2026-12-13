@@ -109,6 +109,20 @@ func exportieren() -> PackedByteArray:
 	return _pruefsumme_setzen(block)
 
 
+## Prüft einen Importblock auf einer Kopie und vergleicht ihn mit dem gemerkten Stand
+## (Regel 16; Story 018). Schreibt nichts. [param fachabschnitte] und [param quellen] sind die
+## Ports der Ladereihenfolge Schritt 5; die Logik steht in [ImportPruefung].
+func importieren_pruefen(block: PackedByteArray,
+		fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = [],
+		quellen: Dictionary = {}) -> ImportPruefung:
+	return ImportPruefung.pruefen(block, self, fachabschnitte, quellen)
+
+
+## Der Platz, den das Laden wählte (null ohne gültigen Platz); für den Vergleich des Imports.
+func gewaehlter_platz() -> LadePipeline.GelesenerPlatz:
+	return _gewaehlter_platz()
+
+
 ## Datenprüfsumme eines Blocks: über den Block mit dem Prüfsummenfeld als Nullen.
 static func pruefsumme_fuer(block: PackedByteArray) -> int:
 	if block.size() < OFFSET_PRUEFSUMME + DatenPruefsumme.FELD_BYTES:
