@@ -30,7 +30,7 @@ var _api: LiniennetzApi
 var _anlegen_pruefung: LinieAnlegenPruefung
 var _anlegen_wirkung: LinieAnlegenWirkung
 var _aufloesen_pruefung: LinieAufloesenPruefung
-var _melder: LinienMelder = null
+var _fracht: FrachtApi = null
 
 
 ## [param einstellungen] nur lesen, [param regeldaten] und [param welt] sind unveränderliche
@@ -46,10 +46,10 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_aufloesen_pruefung = LinieAufloesenPruefung.new()
 
 
-## Setzt den Empfänger der Meldung `linie_angelegt` (Fracht und Nachfrage); null schaltet ihn ab.
-## Vorläufig statt `FrachtApi` (Fracht Story 002); der Host verdrahtet ihn nach dem Aufbau.
-func melder_setzen(melder: LinienMelder) -> void:
-	_melder = melder
+## Holt die [FrachtApi] für die Meldungen `linie_angelegt` und `linie_aufgeloest` (ADR-0005 §1,
+## Nachtrag 2026-12-12). Der Kern ruft den Hook auch an Fork-Kopien auf.
+func apis_verdrahten(register: ApiRegister) -> void:
+	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
 
 
 ## Zustand des Systems, zum Lesen für Tests und Lesesichten.
@@ -175,7 +175,7 @@ class Aufrufe:
 	## ungenutzt: `takt_seit` startet bei −1.
 	func linie_anlegen(quelle: int, besitzer: int, haefen: Array[int], stufe: int, _t_jetzt: int) -> void:
 		var grund: StringName = _haus._anlegen_wirkung.anwenden(
-				_haus.zustand(), _haus._melder, quelle, besitzer, haefen, stufe)
+				_haus.zustand(), _haus._fracht, quelle, besitzer, haefen, stufe)
 		if grund != &"":
 			_haus.fehler_melden(FEHLER_ANWENDEN, besitzer)
 

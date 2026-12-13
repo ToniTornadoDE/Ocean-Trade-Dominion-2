@@ -6,21 +6,12 @@ const KI: int = 2
 const T_JETZT: int = 1794090000
 
 
-## Zeichnet die Meldungen `linie_angelegt` auf, samt dem Zustand zum Meldezeitpunkt.
-class Rekorder extends LinienMelder:
-	var gemeldet: Array[int] = []
-	var zustand: LiniennetzZustand = null
-	var sah_linie: bool = false
-
-
-	func linie_angelegt(linie: int) -> void:
-		gemeldet.append(linie)
-		sah_linie = zustand != null and zustand.hat(linie)
+const FrachtFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd")
 
 
 class Aufbau extends RefCounted:
 	var haus: Liniennetz
-	var melder: Rekorder
+	var melder: FrachtFake
 	var fehler: FehlerPort
 	var besitz: Besitz
 
@@ -36,13 +27,22 @@ func _bauen() -> Aufbau:
 	daten["haefen"] = haefen
 	var a: Aufbau = Aufbau.new()
 	a.haus = Liniennetz.new(KernEinstellungen.new(), regeln.regeldaten, WeltLeser.aus_abschnitt(daten))
-	a.melder = Rekorder.new()
+	a.melder = FrachtFake.new()
 	a.melder.zustand = a.haus.zustand()
-	a.haus.melder_setzen(a.melder)
+	_verdrahten(a.haus, a.melder)
 	a.fehler = FehlerPort.new()
 	a.haus.fehler_port_setzen(a.fehler)
 	a.besitz = Besitz.new()
 	return a
+
+
+# Verdrahtet wie der Kern: ein Register des Aufrufers `liniennetz` mit dem Fake als FrachtApi.
+func _verdrahten(haus: Liniennetz, fracht: FrachtApi) -> ApiRegister:
+	var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht}
+	var register: ApiRegister = ApiRegister.new(&"liniennetz", angebot)
+	haus.apis_verdrahten(register)
+	assert_str(register.fehler()).is_empty()
+	return register
 
 
 func _ids(werte: Array) -> Array[int]:
@@ -140,9 +140,25 @@ func test_fremde_oder_doppelte_quelle_wirkt_nicht() -> void:
 	assert_int(a.fehler.wert()).is_equal(2)
 
 
-func test_ohne_melder_wirkt_das_anlegen() -> void:
+func test_fork_kopie_meldet_nach_verdrahten_genau_einmal() -> void:
 	var a: Aufbau = _bauen()
-	a.haus.melder_setzen(null)
+	var kopie: Liniennetz = a.haus.kopieren() as Liniennetz
+	var fork_melder: FrachtFake = FrachtFake.new()
+	fork_melder.zustand = kopie.zustand()
+	_verdrahten(kopie, fork_melder)
+	kopie.fehler_port_setzen(FehlerPort.new())
+	var folge: Array[int] = _ids([1, 2, 3])
+	var quelle: int = a.besitz.stammobjekt_vergeben(SPIELER, Kennungen.BEREICH_SPIELER, Fehlerzaehler.new())
+	kopie.api().linie_anlegen(quelle, SPIELER, folge, 3, T_JETZT)
+	assert_array(fork_melder.gemeldet).is_equal([quelle])
+	assert_array(a.melder.gemeldet).is_empty()
+	assert_int(a.haus.zustand().anzahl()).is_equal(0)
+
+
+func test_ohne_verdrahtung_wirkt_das_anlegen() -> void:
+	var a: Aufbau = _bauen()
+	a.haus = Liniennetz.new(KernEinstellungen.new(), a.haus._regeldaten, a.haus._welt)
+	a.haus.fehler_port_setzen(a.fehler)
 	_anlegen(a, SPIELER, Kennungen.BEREICH_SPIELER, _ids([1, 2, 3]), 3)
 	assert_int(a.haus.zustand().anzahl()).is_equal(1)
 

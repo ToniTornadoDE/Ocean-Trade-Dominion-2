@@ -143,5 +143,13 @@ class Aufrufe:
 		return
 
 
+	func linie_angelegt(_linie: int) -> void:
+		return
+
+
+	func linie_aufgeloest(_linie: int) -> void:
+		return
+
+
 	func nachfrage_faktor(_hafen: int, _faktor_pm: int, _dauer_s: int) -> bool:
 		return false

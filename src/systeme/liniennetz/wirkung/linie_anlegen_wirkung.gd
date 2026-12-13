@@ -3,7 +3,7 @@
 ##
 ## Wiederholt zuerst die Prüfkette aus [LinieAnlegenPruefung]; scheitert sie, geschieht nichts
 ## und der Aufrufer meldet den Fehlaufruf. Sonst legt sie genau eine aktive Linie mit der vom Kern
-## vorgemerkten `quelle` an und meldet [method LinienMelder.linie_angelegt] einmal, synchron.
+## vorgemerkten `quelle` an und meldet [method FrachtApi.linie_angelegt] einmal, synchron.
 ## Das Anlegen berührt nur den Zustand des Liniennetzes und die Meldung.
 class_name LinieAnlegenWirkung
 extends RefCounted
@@ -20,8 +20,8 @@ func _init(pruefung: LinieAnlegenPruefung) -> void:
 
 
 ## Legt die Linie an; liefert `&""` bei Erfolg, sonst den Grund und ändert nichts. Die Hafenfolge
-## wird kopiert. [param melder] darf null sein (kein Empfänger verdrahtet).
-func anwenden(zustand: LiniennetzZustand, melder: LinienMelder, quelle: int, besitzer: int,
+## wird kopiert. [param fracht] darf null sein (nicht verdrahtet).
+func anwenden(zustand: LiniennetzZustand, fracht: FrachtApi, quelle: int, besitzer: int,
 		haefen: Array[int], stufe: int) -> StringName:
 	var grund: StringName = _pruefung.pruefen(zustand, besitzer, haefen, stufe)
 	if grund != &"":
@@ -31,6 +31,6 @@ func anwenden(zustand: LiniennetzZustand, melder: LinienMelder, quelle: int, bes
 		return GRUND_QUELLE
 	var linie: Linie = Linie.new(quelle, besitzer, haefen, stufe)
 	zustand.setzen(linie)
-	if melder != null:
-		melder.linie_angelegt(quelle)
+	if fracht != null:
+		fracht.linie_angelegt(quelle)
 	return &""

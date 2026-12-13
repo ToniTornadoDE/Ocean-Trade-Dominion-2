@@ -6,9 +6,8 @@
 ## `ladung_zurueck`, `linie_bedient`) und Ereignisse (`nachfrage_faktor`). Die Rümpfe liefern die
 ## Stories 018 bis 021 und das Epic Nachfrage; Fehlaufrufe laufen über [method Fachsystem.fehler_melden].
 ##
-## VORLÄUFIG: Die Meldungen `linie_angelegt(linie)` und `linie_aufgeloest(linie)` von Liniennetz
-## (Matrix: Liniennetz -> Fracht) stehen noch nicht hier; Liniennetz nutzt bis dahin den Port
-## [LinienMelder]. Sie kommen mit dem Wegplan (Stories 014 bis 017) in diese Klasse.
+## Dazu kommen die Meldungen von Liniennetz (Matrix: Liniennetz -> Fracht), `linie_angelegt` und
+## `linie_aufgeloest`. Ihre Rümpfe ändern vorläufig nichts; den Wegplan liefern die Stories 014 bis 017.
 @abstract
 class_name FrachtApi
 extends RefCounted
@@ -23,6 +22,11 @@ extends RefCounted
 @abstract func ladung_zurueck(hafen: int, posten: Array[Posten]) -> void
 ## Meldet, ob [param linie] bedient wird, also mindestens ein Schiff hat (GDD Regel 15).
 @abstract func linie_bedient(linie: int, bedient: bool) -> void
+## Meldet von Liniennetz, dass die aktive Linie [param linie] (ihre `quelle`) angelegt ist
+## (GDD Regel 8). Synchron, im selben Aufruf wie die Wirkung.
+@abstract func linie_angelegt(linie: int) -> void
+## Meldet von Liniennetz, dass [param linie] aufgelöst ist (GDD Regel 8).
+@abstract func linie_aufgeloest(linie: int) -> void
 ## Verstärkt oder schwächt [param hafen] um [param faktor_pm] Promille für [param dauer_s] Sekunden;
 ## false, wenn Fracht ablehnt (GDD Regel 6, Ereignisse Regel 7).
 @abstract func nachfrage_faktor(hafen: int, faktor_pm: int, dauer_s: int) -> bool

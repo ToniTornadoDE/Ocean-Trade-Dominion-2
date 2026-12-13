@@ -1,7 +1,7 @@
 # Story 007: Wirkung von `linie_anlegen` und Vergabe der `quelle`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -21,7 +21,7 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 **ADR Version**: 2026-12-11
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: Keine Signale; die Meldung ist ein Methodenaufruf auf die per Konstruktor übergebene Fracht-API (`FrachtApi`, nicht die konkrete Klasse).
+**Engine Notes**: Keine Signale; die Meldung ist ein Methodenaufruf auf die `FrachtApi` (nicht die konkrete Klasse), die `Liniennetz.apis_verdrahten` über das `ApiRegister` holt (ADR-0005 §1, Nachtrag 2026-12-12), nicht per Konstruktor.
 
 **Control Manifest Rules (this layer)**:
 - Required: `kommando_anwenden` wiederholt die vollständige Prüfung, bevor es wirkt
@@ -63,9 +63,11 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 ## Files
 
 - `src/systeme/liniennetz/wirkung/linie_anlegen_wirkung.gd`
-- `src/systeme/liniennetz/api/linien_melder.gd` (neu, Port statt `FrachtApi`)
-- `src/systeme/liniennetz/liniennetz.gd` (Anbindung, `melder_setzen`)
+- `src/systeme/liniennetz/liniennetz.gd` (Anbindung über `apis_verdrahten`)
+- `src/systeme/fracht/api/fracht_api.gd`, `src/systeme/fracht/fracht.gd` (`linie_angelegt`, `linie_aufgeloest`, Rümpfe ohne Wirkung)
+- `tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd` (Fake der `FrachtApi`)
 - `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd`
+- `tests/integration/liniennetz/liniennetz_modulvertrag_test.gd` (meldet den Fake an, weil `apis_verdrahten` die FrachtApi verlangt)
 
 ---
 
@@ -81,7 +83,7 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd` — must exist and pass
 
-**Status**: [x] Created, 10 Tests grün; Suite 1418 Tests, nur fremder Fehlschlag `tests/unit/schiffe/schiffe_umlauf_quelle_test.gd` (schiffe/035)
+**Status**: [x] Created, 10 Tests grün (inkl. Fork-Kopie); Suite siehe Nacharbeit
 
 ---
 
@@ -105,3 +107,9 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 - AC „kommt genau einmal an die Fracht-API“ ist nur gegen den Port belegt, nicht gegen `FrachtApi`.
 - Nicht in eigener Hand behebbar: `FrachtApi.linie_angelegt` fehlt (`src/systeme/fracht/api/fracht_api.gd`, andere Instanz). Schließen: Fracht ergänzt `linie_angelegt`, dann `Liniennetz.apis_verdrahten` holt `register.api(&"fracht", &"FrachtApi")`, `melder_setzen` und `LinienMelder` entfallen, ein Test prüft die Meldung auch an einer Fork-Kopie.
 - Wirkungsfreiheit der Prüfkette (ADR-0005 §4): in Ordnung, `test_pruefen_bleibt_wirkungsfrei` belegt Zustand, Meldung und Laufnummer.
+
+**Nacharbeit 2026-12-13 (Review-Befunde behoben):**
+- `FrachtApi` hat `linie_angelegt(linie)` und `linie_aufgeloest(linie)` (Rümpfe in `Fracht.Aufrufe` ohne Wirkung; Wegplan folgt in Fracht 014 bis 017). `Liniennetz.apis_verdrahten` holt `register.api(&"fracht", &"FrachtApi")`; `melder_setzen` und `LinienMelder` sind entfernt (grep ohne Treffer).
+- Tests laufen über die verdrahtete `FrachtApi` (Fake, `tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd`). Neu: `test_fork_kopie_meldet_nach_verdrahten_genau_einmal`, `test_ohne_verdrahtung_wirkt_das_anlegen`. `liniennetz_modulvertrag_test.gd` meldet den Fake an, weil der Kern-Start ohne angemeldete FrachtApi scheitert.
+- Folge für den Host: Jeder Start mit Liniennetz braucht `api_anmelden(&"fracht", &"FrachtApi", ...)`.
+- Alle ACs belegt, Status Complete.
