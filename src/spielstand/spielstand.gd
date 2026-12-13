@@ -17,6 +17,8 @@ var _reihenfolge: Array[StringName] = []
 var _anmeldefehler: PackedStringArray = PackedStringArray()
 var _schreiber: PlatzSchreiber = null
 var _sichtbare_zeit_ms: int = 0
+var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
+var _journal: Journal = null
 
 
 ## Meldet eine Quelle an; der Host tut das vor `laden_starten`. Ein anderer Schlüssel als
@@ -54,7 +56,8 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 ## früheren Schreiber.
 func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_ms: int,
 		generation: int, nummer_a: int, nummer_b: int) -> PlatzSchreiber:
-	_schreiber = PlatzSchreiber.new(adapter, uhr, platz_frist_ms, generation, nummer_a, nummer_b)
+	_schreiber = PlatzSchreiber.new(adapter, uhr, platz_frist_ms, generation, nummer_a, nummer_b,
+			1, _zaehler)
 	_schreiber.sichtbare_zeit_setzen(_sichtbare_zeit_ms)
 	return _schreiber
 
@@ -62,6 +65,25 @@ func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_m
 ## Der Platzschreiber; null, bevor [method platz_schreiber_bauen] lief.
 func platz_schreiber() -> PlatzSchreiber:
 	return _schreiber
+
+
+## Der Zähler der Auftrags-IDs; er lebt so lang wie der Spielstand (Story 013).
+func auftraege() -> AuftragsZaehler:
+	return _zaehler
+
+
+## Legt das Journal an (Story 013) und verbindet es mit dem Platzschreiber, falls einer da ist.
+## [param ende_a] und [param ende_b] sind die Log-Enden der geladenen Plätze
+## ([constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz). Ersetzt ein früheres Journal.
+func journal_bauen(adapter: SpeicherAdapter, generation: int, ende_a: int, ende_b: int,
+		eintraege_max: int = Journal.EINTRAEGE_MAX_VORSCHLAG) -> Journal:
+	_journal = Journal.new(adapter, _zaehler, generation, _schreiber, ende_a, ende_b, eintraege_max)
+	return _journal
+
+
+## Das Journal; null, bevor [method journal_bauen] lief.
+func journal() -> Journal:
+	return _journal
 
 
 ## Programmfehler der Anmeldung; nicht leer heißt: der Start muss scheitern.
@@ -86,6 +108,18 @@ func eigenabschnitte_uebernehmen(werte: Dictionary) -> void:
 		if werte.has(schluessel):
 			var quelle: EigenabschnittQuelle = _quellen[schluessel]
 			quelle.laden(_tief_kopieren(werte[schluessel]))
+
+
+## Zieht `neue_welt_wert()` jeder angemeldeten Quelle und liefert sie als
+## [PlatzFormat.Abschnitt] mit der Version der Quelle, in Reihenfolge der Anmeldung (Story 021,
+## ADR-0002 §16). Ändert keinen Zustand der Quellen.
+func neue_welt_abschnitte() -> Dictionary:
+	var abschnitte: Dictionary = {}
+	for schluessel: StringName in _reihenfolge:
+		var quelle: EigenabschnittQuelle = _quellen[schluessel]
+		abschnitte[schluessel] = PlatzFormat.Abschnitt.new(quelle.version(),
+				_tief_kopieren(quelle.neue_welt_wert()))
+	return abschnitte
 
 
 ## Prüft die Schlüssel, die Fachsysteme anmelden (Build-Prüfung, Spielstand AC-13).

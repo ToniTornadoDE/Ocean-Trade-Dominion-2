@@ -18,6 +18,11 @@ extends RefCounted
 ## Ablauf der Frist.
 signal geschrieben(auftrag_id: int, ergebnis: StringName)
 
+## Ein Platz ist bestätigt (`oncomplete`). [param platz] ist 0 (A) oder 1 (B), [param log_ende]
+## das Log-Ende, das der Aufrufer beim Schreiben nannte (-1, wenn er keines nannte). Das
+## [Journal] kürzt damit nach Regel 9. Kommt vor [signal geschrieben].
+signal platz_bestaetigt(platz: int, log_ende: int)
+
 ## Platznamen im Store `plaetze`, Index 0 und 1 (ADR-0002 §2).
 const PLATZNAMEN: Array[String] = ["A", "B"]
 
@@ -30,7 +35,8 @@ var _uhr: UhrPort
 var _platz_frist_ms: int
 var _generation: int
 var _nummern: Array[int] = [SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG]
-var _naechste_id: int
+var _zaehler: AuftragsZaehler
+var _offenes_log_ende: int = -1
 var _offene_id: int = -1
 var _offener_platz: int = -1
 var _offene_nummer: int = 0
@@ -43,15 +49,18 @@ var _gescheitert: bool = false
 ## [param platz_frist_ms] kommt aus Klasse B, [param generation] ist die beanspruchte
 ## Generation. [param nummer_a] und [param nummer_b] sind die Sicherungsnummern der Plätze
 ## nach dem Laden ([constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz).
+## [param zaehler] teilt die Auftrags-IDs mit den anderen Schreibern des [Spielstand]
+## (siehe [AuftragsZaehler]); ohne ihn zählt der Schreiber allein ab [param erste_auftrag_id].
 func _init(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_ms: int, generation: int,
 		nummer_a: int = SicherungRegeln.UNGUELTIG, nummer_b: int = SicherungRegeln.UNGUELTIG,
-		erste_auftrag_id: int = 1) -> void:
+		erste_auftrag_id: int = 1,
+		zaehler: AuftragsZaehler = null) -> void:
 	_adapter = adapter
 	_uhr = uhr
 	_platz_frist_ms = platz_frist_ms
 	_generation = generation
 	_nummern = [nummer_a, nummer_b]
-	_naechste_id = erste_auftrag_id
+	_zaehler = zaehler if zaehler != null else AuftragsZaehler.new(erste_auftrag_id)
 	_adapter.fertig.connect(_on_fertig)
 
 
@@ -63,7 +72,7 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 
 ## Die Auftrags-ID, die der nächste Schreibauftrag erhält.
 func naechste_auftrag_id() -> int:
-	return _naechste_id
+	return _zaehler.vorschau()
 
 
 ## Ist eine Platztransaktion offen? Bleibt wahr auch nach Ablauf der Frist.
@@ -90,11 +99,14 @@ func platz_faellig(sichtbar: bool, live: bool, t_uhr_s: int, t_platz_ok_s: int,
 ## eine Platztransaktion ist offen (auch nach Fristablauf) oder ein Journal-Eintrag ist offen.
 ## [param abschnitte]: Schlüssel auf [PlatzFormat.Abschnitt]. Scheitert das Kodieren, beginnt
 ## keine Transaktion; [signal geschrieben] meldet &"gescheitert" und „nicht gesichert“ gilt.
-func schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+## [param log_ende] ist das Log-Ende des Zustands im Platz; [signal platz_bestaetigt] reicht
+## es weiter.
+func schreiben(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int = -1) -> int:
 	if schreibt() or eintrag_offen:
 		return -1
-	var id: int = _naechste_id
-	_naechste_id += 1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
 	var platz: int = SicherungRegeln.platz_waehlen(_nummern)
 	var nummer: int = SicherungRegeln.naechste_nummer(_nummern)
 
@@ -115,6 +127,7 @@ func schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	_offene_id = id
 	_offener_platz = platz
 	_offene_nummer = nummer
+	_offenes_log_ende = log_ende
 	_t_start_ms = _t_sichtbar_ms
 	_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, PLATZNAMEN[platz].to_utf8_buffer(),
 			gebaut.bytes, _generation)
@@ -130,6 +143,7 @@ func _on_fertig(auftrag_id: int, ergebnis: StringName, _daten: PackedByteArray) 
 	if ergebnis == &"ok":
 		_nummern[platz] = _offene_nummer
 		_gescheitert = false
+		platz_bestaetigt.emit(platz, _offenes_log_ende)
 	else:
 		_gescheitert = true
 	geschrieben.emit(auftrag_id, ergebnis)

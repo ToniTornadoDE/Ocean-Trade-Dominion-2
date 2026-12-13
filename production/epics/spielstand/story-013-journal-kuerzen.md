@@ -1,12 +1,12 @@
 # Story 013: Journal — Einträge anhängen, `log_beginn` und Kürzen
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-09** GIVEN Zwischenstände mit Start 40 und 95, ein Auftrag mit Start 95 und `log_ende` 130, WHEN `log_beginn` rechnet, THEN ist das Ergebnis 40, und `log` hat 90 Einträge; ohne Zwischenstand und Auftrag ist das Ergebnis 130 und `log` leer; mit `log_voll` ist das Ergebnis 0; die Prüfsumme des Simulationszustands ist in allen drei Fällen gleich.
-- [ ] **AC-20** GIVEN ein bestätigtes Schreiben des ersten Platzes und ein offenes Schreiben des zweiten, WHEN das zweite scheitert, THEN stehen alle Einträge noch im Journal; erst nach zwei Bestätigungen fehlen die Einträge bis zum Log-Ende.
-- [ ] Ein Journal-Eintrag trägt die Kommandoart als Namen; ein Test baut einen Eintrag und ein Log mit der Art `takt_setzen` und prüft, dass im Wertbaum der Text steht und keine Nummer (Quelle: Befund K1, ADR-0002 §3).
+- [x] **AC-09** GIVEN Zwischenstände mit Start 40 und 95, ein Auftrag mit Start 95 und `log_ende` 130, WHEN `log_beginn` rechnet, THEN ist das Ergebnis 40, und `log` hat 90 Einträge; ohne Zwischenstand und Auftrag ist das Ergebnis 130 und `log` leer; mit `log_voll` ist das Ergebnis 0; die Prüfsumme des Simulationszustands ist in allen drei Fällen gleich.
+- [x] **AC-20** GIVEN ein bestätigtes Schreiben des ersten Platzes und ein offenes Schreiben des zweiten, WHEN das zweite scheitert, THEN stehen alle Einträge noch im Journal; erst nach zwei Bestätigungen fehlen die Einträge bis zum Log-Ende.
+- [x] Ein Journal-Eintrag trägt die Kommandoart als Namen; ein Test baut einen Eintrag und ein Log mit der Art `takt_setzen` und prüft, dass im Wertbaum der Text steht und keine Nummer (Quelle: Befund K1, ADR-0002 §3).
 
 ---
 
@@ -55,7 +55,10 @@
 
 ## Files
 
-- `src/spielstand/journal.gd`
+- `src/spielstand/journal.gd` (neu)
+- `src/spielstand/auftrags_zaehler.gd` (neu)
+- `src/spielstand/platz_schreiber.gd` (additiv: Zähler, `platz_bestaetigt`, `log_ende`)
+- `src/spielstand/spielstand.gd` (additiv: `auftraege()`, `journal_bauen()`, `journal()`)
 - `tests/fixtures/spielstand/journal_fixture.gd`
 - `tests/integration/spielstand/spielstand_journal_test.gd`
 
@@ -73,7 +76,7 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_journal_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `spielstand_journal_test.gd`, 16 Tests, grün
 
 ---
 
@@ -81,3 +84,21 @@
 
 - Depends on: `production/epics/spielstand/story-004-fake-adapter-kern.md`, `production/epics/spielstand/story-012-platzschreiben.md`
 - Unlocks: Story 016, 019, 033
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Selbstprüfung nach /code-review (Kernphasen) und /story-done; kein Skill-Tool-Aufruf.
+
+**Tests je AC**: AC-09 `test_log_beginn_*` (3 Fälle) und `test_pruefsumme_des_stubzustands_ist_in_allen_drei_faellen_gleich`; AC-20 `test_scheitert_der_zweite_platz_bleiben_alle_eintraege`, `test_nach_zwei_bestaetigungen_fehlen_die_eintraege_bis_zum_log_ende`, `test_gescheitertes_kuerzen_wird_beim_naechsten_platz_wiederholt`; K1 `test_eintrag_traegt_die_kommandoart_als_text`, `test_eintrag_im_store_traegt_text_und_log_traegt_text`.
+
+**Festlegung Auftrags-ID des Platzschreibers (DoD S6-05, gilt für Story 020)**:
+- Start: 1 (0 = kein Auftrag, -1 = abgelehnt). Grenze 2^31 - 1 (ADR-0002 §3).
+- Lebensdauer: ein `AuftragsZaehler` je `Spielstand` (Tab-Sitzung). Ein neu gebauter `PlatzSchreiber` oder `Journal` setzt ihn nicht zurück.
+- Grund: alle Aufträge teilen das eine Signal `fertig`; getrennte Zähler vergäben dieselbe ID doppelt.
+- `LadePipeline` zählt noch für sich ab 1 (Story 014 ändert die Datei); unkritisch, weil sie vor dem ersten Schreiben endet. `Gruendung` (Story 021) nutzt `spielstand.auftraege()` bereits.
+
+**Eigene Entscheidungen**: Eintragswert = vier int64 LE (Log-Index, Generation, Länge, Prüfsumme über den Wertbaum) + Wertbaum, Kommandoart als `String`. `PlatzSchreiber.schreiben(..., log_ende = -1)` und Signal `platz_bestaetigt(platz, log_ende)` tragen das bestätigte Log-Ende je Platz; gekürzt wird bis `min(ende_a, ende_b)`, ein ungültiger Platz (-1) hält zurück. Nach gescheitertem Kürzen kein Sofort-Wiederholen, erst beim nächsten bestätigten Platz. `journal_eintraege_max` nur als Zähler und Protokoll (ADR §11).
+
+**Offen**: Das Journal-Gating (Ablehnung) und die Wiedergabe liegen bei Story 033. Der Aufrufer (Host/Kern-Anbindung) muss `log_ende` an `PlatzSchreiber.schreiben` übergeben. Suite: nur `spielstand_abschnittsmigration_test.gd` (Story 014, parallel in Arbeit) schlägt fehl; alle anderen grün.
