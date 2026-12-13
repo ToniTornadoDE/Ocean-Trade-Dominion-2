@@ -11,15 +11,23 @@
 ##
 ## Beide Plätze tragen die Sicherungszeit des Blocks, nie die der Geräteuhr: Die Bytes des
 ## Platzes bleiben bis auf Generation, `journal_basis`, Sicherungsnummer und Prüfsumme
-## unverändert. Das Scheitern nach dem ersten Platz oder in der Journal-Transaktion wertet
-## Story 020 aus; hier endet jedes Scheitern mit [signal ersetzt] und dem Ergebnis.
+## unverändert. Jedes Ende meldet [signal ersetzt] mit dem Ergebnis.
+##
+## Scheitern (GDD Edge Cases, AC-32; ADR-0002 §18): Ist der erste Platz bestätigt, trägt der
+## lokale Speicher schon den Stand des Blocks; scheitert danach der zweite Platz oder die
+## Journal-Transaktion, folgt auf [signal ersetzt] (`gescheitert`) ebenfalls
+## [signal neu_laden_angefordert]. Die Marke `ersetzen_offen` bleibt und überlebt das
+## Neuladen; die nächste Ladepipeline liest sie ([method LadePipeline.Ergebnis.eintraege_fehlen]).
+## Scheitert schon der erste Platz, bleibt die alte Welt unverändert: kein Neuladen.
+## `woanders_geoeffnet` löst nie ein Neuladen aus; das andere Fenster besitzt den Speicher.
 class_name SpielstandErsetzen
 extends RefCounted
 
 ## Das Ersetzen ist beendet. [param ergebnis]: &"ok", &"gescheitert" oder &"woanders_geoeffnet".
 signal ersetzt(auftrag_id: int, ergebnis: StringName)
 
-## Der Ablauf ist gelungen; der Host lädt neu (Regel 17). Kommt nach [signal ersetzt].
+## Der Host lädt neu (Regel 17): nach gelungenem Ablauf oder nach dem Scheitern, nachdem der
+## erste Platz bestätigt war (AC-32). Kommt nach [signal ersetzt].
 signal neu_laden_angefordert
 
 # Kopffelder des Platzes (Index der int64-Felder nach der Kennung, siehe PlatzFormat.Kopf).
@@ -160,9 +168,12 @@ func _journal_ersetzen() -> void:
 
 
 func _ende(ergebnis: StringName) -> void:
+	# Nach dem ersten Platz gilt lokal schon der Stand des Blocks (Story 020).
+	var neu_laden: bool = ergebnis == &"ok" or (ergebnis == &"gescheitert"
+			and (_schritt == _Schritt.PLATZ_ZWEITER or _schritt == _Schritt.JOURNAL))
 	_adapter.fertig.disconnect(_on_fertig)
 	_schritt = _Schritt.RUHT
 	_pruefung = null
 	ersetzt.emit(_ersetzen_id, ergebnis)
-	if ergebnis == &"ok":
+	if neu_laden:
 		neu_laden_angefordert.emit()

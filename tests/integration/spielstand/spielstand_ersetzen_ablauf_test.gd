@@ -201,7 +201,7 @@ func test_marke_wird_nur_bei_mindestens_einem_eintrag_geschrieben_und_am_ende_ge
 
 	# Assert
 	assert_array(_ergebnisse).is_equal([&"gescheitert"])
-	assert_int(_neu_geladen).is_equal(0)
+	assert_int(_neu_geladen).is_equal(1)
 	assert_bool(_marke()).is_true()
 
 
@@ -267,7 +267,7 @@ func test_unlesbarer_block_eintrag_scheitert_ohne_journal_transaktion() -> void:
 
 	# Assert
 	assert_array(_ergebnisse).is_equal([&"gescheitert"])
-	assert_int(_neu_geladen).is_equal(0)
+	assert_int(_neu_geladen).is_equal(1)
 	assert_bool(_arten().has(&"journal_ersetzen")).is_false()
 	assert_bool(_ersetzen.offen()).is_false()
 

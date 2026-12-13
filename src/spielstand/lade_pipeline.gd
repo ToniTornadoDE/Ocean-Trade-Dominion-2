@@ -114,6 +114,15 @@ class Ergebnis:
 	var migration: AbschnittMigration.Ergebnis = null
 
 
+	## Fehlen Einträge (ADR-0002 §18)? Wahr nur, wenn ein Platz gewählt wurde, die Marke
+	## `ersetzen_offen` bestand und der gewählte Platz ihre Generation trägt. Trägt er eine
+	## andere, scheiterte schon der erste Platz: die alte Welt gilt, es fehlt nichts.
+	## Der Kern setzt damit [member LadeErgebnis.eintraege_fehlen] (nur bei L1).
+	func eintraege_fehlen() -> bool:
+		return status == LadePipeline.Status.GEWAEHLT and platz != null \
+				and marke_generation >= 0 and platz.generation == marke_generation
+
+
 var _adapter: SpeicherAdapter
 var _pruefer: RegeldatenPruefer
 var _naechste_id: int
