@@ -1,0 +1,158 @@
+## Ablauf der Gründung einer neuen Welt im Kern (GDD States and Transitions, Regel 26 letzter Satz;
+## ADR-0001 Entscheidung 7; Story 042).
+##
+## Der Host ruft [method welt_gruenden] mit den Angaben der [Gruendung] (Seed vom Host, in Tests aus
+## der Fixture). Danach: alte Welt verwerfen, Zustand Laden mit Grund [constant GRUND_GRUENDUNG],
+## Spielerkommandos lehnt der Zustand mit [code]nicht_live[/code] ab, [method Fachsystem.startzustand_anlegen]
+## in Systemordnung (identitaet zuerst), danach [method Fachsystem.nach_laden_ableiten], dann
+## [method SpeicherPort.welt_anlegen]. Der Startzustand entsteht ohne Eintrag im Kommando-Log.
+##
+## Antwort des Speichers: [code]ok[/code] geht über Nachholen mit 0 Scheiben nach Live;
+## [code]nicht_verfuegbar[/code] ebenso, aber ohne Sicherung ([method ohne_sicherung]; das Journal
+## lehnt Spielerkommandos dann mit [code]nicht_gesichert[/code] ab); [code]gescheitert[/code] und
+## [code]woanders_geoeffnet[/code] lassen den Kern in Laden mit leeren Lesesichten und sperren
+## weitere Gründungen bis [method neu_geladen].
+##
+## Die Teile des Kerns (Warteschlange, Log, Besitz, Zufall, Fehlerzähler) hält nicht dieser Ablauf;
+## [param verwerfen] setzt sie zurück (VORLÄUFIG, bis die Zusammenführung des Kerns sie bündelt).
+class_name GruendungAblauf
+extends RefCounted
+
+## Grund in [member KernStatus.grund] während der Gründung.
+const GRUND_GRUENDUNG: StringName = &"gruendung"
+## Grund nach gescheiterter Gründung.
+const GRUND_GESCHEITERT: StringName = &"gruendung_gescheitert"
+## Grund, wenn ein anderer Tab die Welt geöffnet hat.
+const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
+
+## Die Gründung ist beendet; [param ergebnis] ist die Antwort des Speichers.
+signal abgeschlossen(ergebnis: StringName)
+
+var _speicher: SpeicherPort
+var _zustand: KernZustand
+var _status: KernStatus
+var _systeme: Array[Fachsystem]
+var _nachweis: NachweisPort
+var _nachholen: Nachholen
+var _spielzeit: Spielzeit
+var _uhr: UhrPort
+var _regeln: Regeldaten
+var _verwerfen: Callable
+var _lesesichten: LesesichtRegister = LesesichtRegister.new()
+var _offen: bool = false
+var _gesperrt: bool = false
+var _ohne_sicherung: bool = false
+var _welt_seed: int = 0
+var _im_aufruf: bool = false
+var _vorab: Array[StringName] = []
+
+
+## [param systeme] in Systemordnung. [param verwerfen] ist [code]func(start_s: int) -> void[/code]
+## und setzt Warteschlange, Log, Besitz, Zufall, Fehlerzähler und [param spielzeit] auf Anfang.
+## [param regeln] darf null sein (dann bleibt die Regeldaten-Version des Kopfes 0).
+func _init(speicher: SpeicherPort, zustand: KernZustand, status: KernStatus,
+		systeme: Array[Fachsystem], nachweis: NachweisPort, nachholen: Nachholen,
+		spielzeit: Spielzeit, uhr: UhrPort, regeln: Regeldaten, verwerfen: Callable) -> void:
+	_speicher = speicher
+	_zustand = zustand
+	_status = status
+	_systeme = systeme
+	_nachweis = nachweis
+	_nachholen = nachholen
+	_spielzeit = spielzeit
+	_uhr = uhr
+	_regeln = regeln
+	_verwerfen = verwerfen
+	_speicher.welt_angelegt.connect(_auf_welt_angelegt)
+
+
+## Gründet eine neue Welt aus [param gruendung]. Liefert die Auftrags-ID des Speichers oder -1,
+## wenn schon eine Gründung läuft oder eine gescheitert ist (dann ändert sich nichts).
+func welt_gruenden(gruendung: Gruendung) -> int:
+	if _offen or _gesperrt:
+		return -1
+	_offen = true
+	_ohne_sicherung = false
+	_welt_seed = gruendung.welt_seed
+	_nachweis.zuruecksetzen(null)
+	var uhr_s: int = _uhr.jetzt_s()
+	_verwerfen.call(uhr_s if Spielzeit.ist_gueltig(uhr_s) else 0)
+	_zustand.zur_rueckfrage()
+	_status.grund = GRUND_GRUENDUNG
+	_lesesichten = LesesichtRegister.new()
+	for system: Fachsystem in _systeme:
+		system.startzustand_anlegen(gruendung, _lesesichten)
+	for system: Fachsystem in _systeme:
+		system.nach_laden_ableiten(_lesesichten)
+	var abschnitte: Dictionary = {}
+	for system: Fachsystem in _systeme:
+		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		schreiber.schluessel = system.schluessel()
+		schreiber.version = system.version()
+		system.abschnitt_schreiben(schreiber)
+		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.spielzeit_s = _spielzeit.sekunden()
+	if _regeln != null:
+		kopf.regeldaten_version = _regeln.version()
+	_vorab.clear()
+	_im_aufruf = true
+	var id: int = _speicher.welt_anlegen(abschnitte, kopf)
+	_im_aufruf = false
+	if id < 0:
+		_beenden(&"gescheitert")
+		return -1
+	if not _vorab.is_empty():
+		var antwort: StringName = _vorab[0]
+		_vorab.clear()
+		_beenden(antwort)
+	return id
+
+
+## true, solange eine Gründung läuft.
+func laeuft() -> bool:
+	return _offen
+
+
+## true, wenn die Gründung ohne Speicher nach Live ging (Antwort [code]nicht_verfuegbar[/code]).
+func ohne_sicherung() -> bool:
+	return _ohne_sicherung
+
+
+## Der Welt-Seed der letzten Gründung; 0 vor der ersten.
+func welt_seed() -> int:
+	return _welt_seed
+
+
+## Die Lesesichten der Gründung; nach einem Scheitern ein leeres, neues Register.
+func lesesichten() -> LesesichtRegister:
+	return _lesesichten
+
+
+## Hebt die Sperre nach gescheiterter Gründung auf (Neuladen).
+func neu_geladen() -> void:
+	_gesperrt = false
+
+
+func _auf_welt_angelegt(_auftrag_id: int, ergebnis: StringName) -> void:
+	if not _offen:
+		return
+	if _im_aufruf:
+		_vorab.append(ergebnis)
+		return
+	_beenden(ergebnis)
+
+
+func _beenden(ergebnis: StringName) -> void:
+	_offen = false
+	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar":
+		_ohne_sicherung = ergebnis == &"nicht_verfuegbar"
+		_status.grund = &""
+		_zustand.geladen()
+		# Zielzeit gleich Spielzeit: 0 Scheiben, der Zustand geht sofort nach Live.
+		_nachholen.starten(_spielzeit.sekunden())
+	else:
+		_gesperrt = true
+		_status.grund = GRUND_WOANDERS if ergebnis == &"woanders_geoeffnet" else GRUND_GESCHEITERT
+		_lesesichten = LesesichtRegister.new()
+	abgeschlossen.emit(ergebnis)

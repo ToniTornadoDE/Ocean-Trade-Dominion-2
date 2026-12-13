@@ -1,12 +1,12 @@
 # Story 042: Gründung einer neuen Welt (`welt_gruenden`)
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@ Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielst
 
 *Das GDD hat zur Gründung kein eigenes AC (Nachzug 2026-12-11 steht nur in States and Transitions und in TR-kern-012 und TR-kern-015). Die Kriterien stammen aus ADR-0001 Entscheidung 7; ein ergänzendes GDD-AC ist im Abschlussbericht als offener Punkt genannt:*
 
-- [ ] GIVEN eine laufende Gründung, WHEN `welt_gruenden` erneut gerufen wird, THEN liefert es −1 und ändert nichts.
-- [ ] GIVEN eine Gründung mit Seed aus der Fixture, WHEN sie läuft, THEN steht der Kern in Laden mit Grund `&"gruendung"`, lehnt Spielerkommandos mit `nicht_live` ab, ruft `startzustand_anlegen` in Systemordnung (`identitaet` zuerst), danach die Ableitungen, ohne Eintrag im Kommando-Log.
-- [ ] GIVEN die Antwort des Speichers `&"ok"`, `&"nicht_verfuegbar"`, `&"gescheitert"` oder `&"woanders_geoeffnet"`, WHEN `welt_angelegt` eintrifft, THEN geht der Kern über Nachholen mit 0 Scheiben nach Live, ohne Platzbestätigung nach Live (Spielerkommandos `nicht_gesichert`), bleibt mit leeren Lesesichten in Laden (`&"gruendung_gescheitert"`) beziehungsweise in Laden mit Grund „woanders geöffnet“.
-- [ ] Zwei Läufe mit demselben Seed und denselben Gründungsdaten ergeben dieselbe Prüfsumme.
+- [x] GIVEN eine laufende Gründung, WHEN `welt_gruenden` erneut gerufen wird, THEN liefert es −1 und ändert nichts.
+- [x] GIVEN eine Gründung mit Seed aus der Fixture, WHEN sie läuft, THEN steht der Kern in Laden mit Grund `&"gruendung"`, lehnt Spielerkommandos mit `nicht_live` ab, ruft `startzustand_anlegen` in Systemordnung (`identitaet` zuerst), danach die Ableitungen, ohne Eintrag im Kommando-Log.
+- [x] GIVEN die Antwort des Speichers `&"ok"`, `&"nicht_verfuegbar"`, `&"gescheitert"` oder `&"woanders_geoeffnet"`, WHEN `welt_angelegt` eintrifft, THEN geht der Kern über Nachholen mit 0 Scheiben nach Live, ohne Platzbestätigung nach Live (Spielerkommandos `nicht_gesichert`), bleibt mit leeren Lesesichten in Laden (`&"gruendung_gescheitert"`) beziehungsweise in Laden mit Grund „woanders geöffnet“.
+- [x] Zwei Läufe mit demselben Seed und denselben Gründungsdaten ergeben dieselbe Prüfsumme.
 
 ---
 
@@ -59,7 +59,8 @@ Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielst
 
 ## Files
 
-- `src/kern/gruendung_ablauf.gd`
+- `src/kern/gruendung_ablauf.gd` (Klasse `GruendungAblauf`)
+- `src/kern/spielzeit.gd` (additiv: `zuruecksetzen`)
 - `tests/integration/simulationskern/simulationskern_welt_gruenden_test.gd`
 
 ---
@@ -76,7 +77,7 @@ Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielst
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_welt_gruenden_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/simulationskern/simulationskern_welt_gruenden_test.gd`, 8 Tests grün
 
 ---
 
@@ -84,3 +85,12 @@ Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielst
 
 - Depends on: `story-008-fachsystem-basis-und-modul-registrieren.md`, `story-011-testsysteme-und-ki-stub.md`, `story-013-spielzeit-und-zielzeit.md`, `story-029-laden-und-platzwahl.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- AC-1 bis AC-4 durch 8 Tests belegt. Suite: nur `simulationskern_journal_frist_test.gd > test_versteckter_tab_verbraucht_keine_frist` (Story 028, parallel) schlägt fehl; fremd, nicht angefasst.
+- Entscheidungen: `GruendungAblauf` nimmt die Teile über den Konstruktor, `verwerfen: Callable(start_s)` setzt Warteschlange, Log, Besitz, Zufall, Fehlerzähler und Spielzeit zurück (VORLÄUFIG bis zur Zusammenführung in `Kern`); neue Spielzeit startet bei der gültigen Uhr, sonst 0, damit Nachholen 0 Scheiben hat; `woanders_geoeffnet` sperrt wie `gescheitert` bis `neu_geladen()`; Lesesichten bei Scheitern = neues leeres `LesesichtRegister` (Register ist Platzhalter).
+- Offen: Abschnitte gehen wie in `Kern._sichern` als `String`-Schlüssel mit `werte()` an `welt_anlegen`; `SpielstandGruendung.welt_anlegen` liest `PlatzFormat.Abschnitt` mit `.inhalt`. Zusammenführung (Kern/Story 030 oder 032) muss das angleichen. Kein ergänzendes GDD-AC; Abschnitt `kern`/`besitz` (V10) nicht geschrieben.
