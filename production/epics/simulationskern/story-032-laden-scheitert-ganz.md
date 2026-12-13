@@ -72,7 +72,7 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_laden_scheitert_test.gd` — must exist and pass
 
-**Status**: [x] Created, 8 Tests grün
+**Status**: [x] Created, 9 Tests grün
 
 ---
 
@@ -90,3 +90,10 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 - AC-48 teilweise: Prüfsumme und Regeldaten-Version gleich bei geänderter Klasse-B-Datei belegt (Gegenprobe Klasse A). Zwischenstände: im Code noch nicht vorhanden; Nachweis offen, bis die Story mit dem Zwischenstand besteht.
 - Der Fake-Speicher erzeugt L4, L5, L7 nicht; der Test meldet sie über `geladen.emit`. Die Bytegleichheit der Plätze ist damit nur gegen Schreibaufrufe des Kerns belegt; die Pipeline-Seite deckt Spielstand ab.
 - Keine Verdrahtung in `Kern`; `kern.zustand()` bleibt &"laden", weil nichts den Wechsel auslöst.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED; Status bleibt In Progress (AC-48 Zwischenstände fehlen).
+- Befund (ADVISORY) AC-46: `Laden` hält keinen Bezug zum Kern. Die Aussagen "Kern bleibt in Laden" und "Prüfsumme gleich" gelten auch ohne jede Wirkung von `gescheitert()`; die Gegenprobe (gültiger Platz) ändert `kern.zustand()` ebenso nicht. Belegt ist nur die Einordnung L4 bis L9 und dass `Laden` nichts schreibt. Der echte Nachweis folgt mit der Verdrahtung in `Kern`.
+- Behoben: L6 (beide Plätze ungültig) zählt in `gescheitert()`, war aber ungetestet und überschneidet sich mit `ohne_platz()`; neuer Test `test_ac46_beide_plaetze_ungueltig_...` (kein Platz-Schreiben, keine neue Welt ohne Bestätigung).
+- L8 und L9 sind in `gescheitert()` ohne Test und ohne dokumentierte Bedeutung im Kern (`LadeErgebnis` nennt nur "L4 bis L9"). Offen für das Spielstand-Epic.

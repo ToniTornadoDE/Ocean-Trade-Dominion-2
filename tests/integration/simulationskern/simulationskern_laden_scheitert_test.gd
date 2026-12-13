@@ -76,6 +76,12 @@ func test_ac46_regeldaten_mit_phase_255_bleiben_in_laden() -> void:
 	_scheitern_pruefen(&"L7", &"phase_255")
 
 
+func test_ac46_beide_plaetze_ungueltig_bleibt_in_laden_ohne_zu_schreiben() -> void:
+	_scheitern_pruefen(&"L6", &"beide_plaetze_ungueltig")
+	assert_bool(_laden.ohne_platz()).is_true()
+	assert_bool(_laden.neue_welt_erlaubt()).is_false()
+
+
 func test_ac46_vor_dem_laden_ist_nichts_gescheitert() -> void:
 	assert_bool(_laden.gescheitert()).is_false()
 	assert_str(String(_laden.grund())).is_equal("")

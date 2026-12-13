@@ -4,9 +4,10 @@
 extends GdUnitTestSuite
 
 const ART: StringName = &"t_setze"
-const FRIST_MS: int = 2000
 const RUECKSTAND_MAX_S: int = 5
 
+# journal_frist_ms aus der Klasse-B-Datei der Fixture (kein Wert im Code).
+var FRIST_MS: int = 0
 var _sz: SzFabrik.SzAufbau
 var _speicher: FakeSpeicher
 var _kern: Kern
@@ -39,9 +40,16 @@ class OhneAuftrag extends FakeSpeicher:
 
 
 func before_test() -> void:
+	FRIST_MS = _frist_lesen()
 	_sz = SzFabrik.sz_bauen()
 	_speicher = _sz.speicher
 	_aufbauen(_speicher)
+
+
+func _frist_lesen() -> int:
+	var werte: Dictionary = SzFabrik.klasse_b_lesen(SzFabrik.KERN_REGELN)
+	assert_bool(werte.has(&"journal_frist_ms")).is_true()
+	return werte[&"journal_frist_ms"]
 
 
 func _aufbauen(speicher: SpeicherPort) -> void:

@@ -1,7 +1,7 @@
 # Story 046: `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe
 
 > **Epic**: Simulationskern
-> **Status**: Complete
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -40,7 +40,7 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 - [x] **AC-4** GIVEN drei Meldungen mit verschiedener Art und verschiedenem Schlüssel, WHEN der Host den ersten Fehler abfragt, THEN liefert der Kern Art und Schlüssel der ersten Meldung; spätere Meldungen überschreiben ihn nicht. Art und Schlüssel liegen nicht in der Prüfsumme.
 - [x] **AC-5** GIVEN zwei Verläufe mit je eigenem `Fehlerzaehler` (zwei Kern-Instanzen oder Hauptverlauf und Kopie), WHEN ein System nur im zweiten meldet, THEN steigt nur dessen E; das E des ersten bleibt 0.
 - [x] **AC-6** GIVEN ein Testsystem mit eigenem `fehlerzaehler()` = 3 (Muster Ereignisse, F), WHEN der Kern E meldet, THEN ist E unverändert 0; `fehlerzaehler()` des Systems und E sind einzeln abfragbar (ADR-0005 §13, Alternative 4 verworfen).
-- [x] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
+- [~] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
 
 ---
 
@@ -105,3 +105,10 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 - **AC-7 offen im Bestand**: Der Scan findet zwei Abweichungen anderer Epics und nimmt sie per Liste `BEKANNT` aus: `src/systeme/fracht/fracht_zustand.gd` (eigener Zähler `_fehler`, `fehler_zaehlen`) und `src/systeme/wirtschaft/geld_rechnung.gd` (`senke.erhoehen()`, vorläufiger Weg laut Wirtschaft story-002). Beide Stories müssen auf `fehler_melden` umstellen; dann Einträge aus `BEKANNT` streichen. Reine Formelfunktionen (Festkomma-Muster, `Fehlerzaehler` als Parameter) rufen `erhoehen` nicht selbst und sind nicht betroffen.
 - Ohne Port (System außerhalb eines Verlaufs) ist `Fachsystem.fehler_melden` ein No-op.
 - Suite: 1167 Tests, 0 Fehler, Exit 0.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: BLOCKED für Complete; Status von Complete zurück auf In Progress.
+- Grund AC-7: Der Wortlaut ("kein Fachsystem erhöht einen eigenen Zähler oder ruft `Fehlerzaehler.erhoehen()`") gilt im Bestand nicht: `src/systeme/fracht/fracht_zustand.gd` und `src/systeme/wirtschaft/geld_rechnung.gd` verstoßen und stehen in der Ausnahmeliste `BEKANNT` des Tests. Der Scan ist damit eine Sperre gegen neue Verstöße, kein Beleg für AC-7. Schließt sich, wenn Fracht und Wirtschaft auf `fehler_melden` umgestellt haben und `BEKANNT` leer ist.
+- AC-1 bis AC-6 belegt. Port je Verlauf (Hauptverlauf, Fork) und Sättigung geprüft; Code ohne Befund.
+- Befund (ADVISORY) `kern.gd` `fehler_schreiben`: schreibt nur E; der Abschnitt `kern` des Kerns (Zusammenführung mit Warteschlange, Besitz, Zufall) bleibt anderen Stories. AC-3 prüft deshalb die Prüfsumme über einen Testabschnitt.

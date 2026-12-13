@@ -103,3 +103,11 @@ Diese Story baut das Messwerkzeug, nicht die Messung: Im Messbau erfasst der Ker
 - Schwellen aus Klasse B als Text, gelesen mit `Ganzzahl.lesen`.
 - Offen: Die Sonde wird noch nicht im Kern verdrahtet (`Kern` baut keinen `EreignisLauf` in `src/`; kern.gd absichtlich unberührt, parallele Instanzen). Verdrahtung und Werte aus der Datei liefert die Messbau-Steuerung (host/story-018) beziehungsweise die Story, die den Lauf in den Kern setzt.
 - AC-3: Vergleich auf Lauf-Ebene (Abschnitt, Prüfsumme über den Abschnitt, E, Spielzeit, Behandelt-Zahl); ein Kommando-Log gibt es im `EreignisLauf` nicht.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES; Status bleibt Complete.
+- AC-1 bis AC-6 belegt (7 Tests); Sonde liest die Uhr ohne `messbau` nie; Forks erben keine Sonde (`EreignisLauf.duplizieren` setzt sie nicht).
+- Befund (ADVISORY) `ereignis_kosten_sonde.gd` `erfassen`: Eine negative Dauer (Uhr läuft rückwärts) senkt die Summe. Der Port garantiert Monotonie nicht ausdrücklich; Klammern mit `maxi(0, dauer_us)` wäre klein, bleibt aber bis zur Verdrahtung offen.
+- Befund (ADVISORY) AC-3: Das Kommando-Log wird nicht verglichen, weil der `EreignisLauf` keines hält; die Sonde berührt es nicht.
+- Offen: Verdrahtung der Sonde im Kern (Host story-018) und die Entscheidung des `technical-director` zu Durchfallen unter der Messschwelle.

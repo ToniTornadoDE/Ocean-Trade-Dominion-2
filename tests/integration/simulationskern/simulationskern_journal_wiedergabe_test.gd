@@ -211,10 +211,9 @@ func test_ac71_platz_aus_dem_nachholen_traegt_basis_4_und_eintrag_101_wirkt() ->
 	_v.lauf.bis(T + 20)
 	var platz: KernFork = KernFork.erzeugen(&"platz", 0, _v)
 	var erwartet: int = _ununterbrochen([T + 25])
-	# Act: Neuladen als Generation 6; ein Eintrag aus Generation 3 und ein älterer Doppelgänger zählen nicht
+	# Act: Neuladen; ein Eintrag aus Generation 3 (unter der Basis) zählt nicht, Eintrag 101 aus Generation 4 wirkt
 	var eintraege: Array[JournalWiedergabe.Eintrag] = [
-		_eintrag(LOG_ENDE, 3, T + 99), _eintrag(LOG_ENDE, 4, T + 25), _eintrag(LOG_ENDE, 5, T + 77)]
-	eintraege.pop_back()
+		_eintrag(LOG_ENDE, 3, T + 99), _eintrag(LOG_ENDE, 4, T + 25)]
 	var ergebnis: JournalWiedergabe.Ergebnis = _wiedergeben(platz, eintraege, basis)
 	platz.bis(ZIEL)
 	# Assert

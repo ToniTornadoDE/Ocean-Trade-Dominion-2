@@ -1,7 +1,7 @@
 # Story 030: Wiedergabe aus Platz und Journal
 
 > **Epic**: Simulationskern
-> **Status**: Complete
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
@@ -34,10 +34,10 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [x] **AC-43** GIVEN `SZ` im Nachholen, Sicherung am Ereignisrand per Fake-Wanduhr nach `nachhol_sicherung_s`, WHEN der Lauf nach N Ereignissen abbricht und neu lädt, THEN beginnt er beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
+- [~] **AC-43** GIVEN `SZ` im Nachholen, Sicherung am Ereignisrand per Fake-Wanduhr nach `nachhol_sicherung_s`, WHEN der Lauf nach N Ereignissen abbricht und neu lädt, THEN beginnt er beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
 - [x] **AC-44** GIVEN ein gesichertes Spielerkommando und kein neuer Spielstand danach, WHEN neu geladen wird, THEN wirkt es an seinem Log-Index, und Log, Zähler und Prüfsumme gleichen dem ununterbrochenen Lauf.
 - [x] **AC-61** GIVEN ein beschädigter neuester Platz und ein Journal mit gültigen Einträgen, WHEN geladen wird, THEN ergibt der ältere gültige Platz plus Journal die Prüfsumme des ununterbrochenen Laufs; ein beschädigter Eintrag beendet die Wiedergabe genau an dieser Stelle, und er und alle Einträge dahinter sind danach gelöscht.
-- [x] **AC-71** GIVEN ein bestätigter Eintrag 101 aus Generation 4, ein Platz, den Generation 5 im Nachholen vor dessen Zeitstempel schreibt, und ein Neuladen als Generation 6, WHEN geladen wird, THEN trägt der Platz `journal_basis` 4, Eintrag 101 wirkt, und die Prüfsumme gleicht dem ununterbrochenen Lauf.
+- [~] **AC-71** GIVEN ein bestätigter Eintrag 101 aus Generation 4, ein Platz, den Generation 5 im Nachholen vor dessen Zeitstempel schreibt, und ein Neuladen als Generation 6, WHEN geladen wird, THEN trägt der Platz `journal_basis` 4, Eintrag 101 wirkt, und die Prüfsumme gleicht dem ununterbrochenen Lauf.
 
 ---
 
@@ -92,3 +92,12 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 - Belege: AC-43 `test_ac43_...`; AC-44 `test_ac44_...`; AC-61 `test_ac61_beschaedigter_eintrag_...` und `test_ac61_speicher_waehlt_aelteren_platz_...`; AC-71 `test_ac71_...` und `test_basis_...`; K1-Gegenprobe `test_k1_...`.
 - Entscheidungen: (1) Der Spielstand übergibt Einträge als `JournalWiedergabe.Eintrag` (kerneigene Werteklasse, kein Typ aus `src/spielstand/`); der Port blieb unverändert. (2) Löschen ab dem beschädigten Eintrag läuft über einen Callable (`loeschen_ab`); der Fake löscht beim Laden selbst, der echte Löschweg im Spielstand ist nicht verdrahtet. (3) Lücke im Log-Index oder nicht planbares Kommando beendet die Wiedergabe ohne Löschen. (4) Gesicherter Stand in den Tests = `KernFork`-Duplikat; die Abschnittsübernahme (Schritt 7 bis 10) bleibt bei Story 032. (5) `nachhol_sicherung_s` ist im Test eine Konstante (kein Fixture-Wert, die Fristen-Verdrahtung ist offen, ADR-0005 Sichtbare Fristen).
 - Offen: Verdrahtung in `Kern`/Ladereihenfolge Schritt 11; AC-43 nutzt `EreignisLauf.schritt` statt der `Nachholen`-Klasse mit Sicherungs-Seam.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED; Status von Complete zurück auf In Progress.
+- Grund AC-43: Die "Sicherung am Ereignisrand nach `nachhol_sicherung_s`" steckt im Test selbst (Schleife mit Fake-Wanduhr, `KernFork.erzeugen`); `Nachholen` hat keinen Sicherungs-Seam, den der Test ruft. Belegt ist nur "Neustart vom Fork-Stand ergibt dieselbe Prüfsumme". Offen, bis `Nachholen` den Seam bietet (Story 038/044).
+- Grund AC-71: "der Platz trägt `journal_basis` 4" ist nur über `basis_berechnen(5, [4])` belegt, nicht über einen geschriebenen Platz. "Neuladen als Generation 6" kommt im Test nicht vor.
+- AC-44 und AC-61 sind belegt, aber über statische Aufrufe; `Laden` ruft `JournalWiedergabe` nicht (Verdrahtung Schritt 11 offen, steht in den Completion Notes).
+- Behoben: `eintraege.pop_back()` im AC-71-Test entfernte den Eintrag Generation 5 sofort und ließ den Kommentar "älterer Doppelgänger" falsch; Eingabe und Kommentar jetzt eindeutig.
+- Befund (ADVISORY) `journal_wiedergabe.gd` `auswaehlen`: Ein beschädigter Eintrag mit Log-Index unter `log_ende` oder Generation unter `journal_basis` beendet die Auswahl ebenfalls und geht an `loeschen_ab`; das löscht dahinter liegende gültige Einträge. Auch ein beschädigter Doppelgänger mit gleichem Log-Index löscht den gültigen Eintrag. GDD Regel 26 ("beschädigter Eintrag beendet die Wiedergabe dort") legt das nicht fest; Entscheidung beim Spielstand-Epic nötig. Ohne lesbaren Kopf ist `log_index` des beschädigten Eintrags ohnehin nicht verlässlich.

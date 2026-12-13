@@ -77,7 +77,7 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_journal_frist_test.gd` — must exist and pass
 
-**Status**: [x] Created, 9 Tests grün (Suite 1132 Tests, Exit 0)
+**Status**: [x] Created, 12 Tests grün (Suite 1170 Tests, Exit 0)
 
 ---
 
@@ -97,10 +97,17 @@ Eintrag wartet auf die Antwort; Nachlauf nach Bestätigung ist `Kern.zeit_pruefe
 
 **Entscheidungen**: (1) Review-Punkt -1: Sentinel durch `_id_da` ersetzt; -1 trifft nie eine Antwort, die Frist beendet das Warten.
 (2) Kleiner Eintrag (AC-77) über `JournalFrist.klein_schreiben`; Scheitern führt ebenfalls nach „Sichern hängt“ (GDD Regel 17).
-(3) Eine Frist je Wartegruppe, Start beim ersten Warten. (4) `journal_frist_ms` kommt als Konstruktorwert; Fixture-Eintrag in
-`kern_regeln.json` und Lesen per `Ganzzahl.lesen` stehen aus (Test nutzt 2000 fest). (5) `JournalFrist` muss nach dem `KommandoDienst`
+(3) Eine Frist je Wartegruppe, Start beim ersten Warten. (4) `journal_frist_ms` kommt als Konstruktorwert; der Test liest ihn seit dem Review aus `kern_regeln.json` (Klasse B, Text "2000"). Das Lesen im Kern (`Ganzzahl.lesen` im Aufbau) steht aus. (5) `JournalFrist` muss nach dem `KommandoDienst`
 gebunden werden (Reihenfolge der Signale).
 
 **Offen**: AC-77 zweiter Fall nur zum Teil belegt (Bestätigung, Neuladen mit gleicher Zielzeit, kein Platz); Schließen des Fensters und
 gleicher Hauptwert gehören zu Story 037/038. „Rechnet 0 Ereignisse“ ist nur über unveränderte Spielzeit belegt; eine Sperre im
 `EreignisLauf` bei offenem kleinen Eintrag liegt beim Aufrufer (Fenster-Story). Kein `Kern`-Aufbau verdrahtet `JournalWeg` selbst.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED/offen, Status bleibt In Progress (AC-77 Fall 2 nur zum Teil belegt).
+- Behoben: `journal_frist_ms` stand als 2000 im Test (Konfigurationswert im Code). Jetzt `kern_regeln.json` (`journal_frist_ms`, Klasse B) und `SzFabrik.klasse_b_lesen`. Testzahl im Status berichtigt (12, nicht 9).
+- Befund (ADVISORY) `src/kern/journal_frist.gd` `zeit_setzen`: Die Frist zählt ab dem letzten gemeldeten Stand, nicht ab dem Beginn des Wartens. Die Differenz ist höchstens eine Host-Iteration lang; die Story-Notiz "Kern merkt sich den Stand beim Beginn der Frist" (Engine Notes) trifft nur dann zu, wenn der Host je Iteration vor dem Schreiben meldet. Offen für Host-Epic.
+- Befund (ADVISORY) `kern.gd` `sichtbare_zeit_setzen`: Nichts im Kern ruft `JournalFrist.klein_schreiben` (Zielzeit beim Öffnen); das gehört zu Story 037/038. AC-77 Fall 1 ("rechnet 0 Ereignisse") bleibt ohne Sperre im `EreignisLauf` nur über unveränderte Spielzeit belegt.
+- Offen: Gerätenachweis entfällt (kein Gerät-AC); Wiederaufnahme, wenn 037/038 stehen.
