@@ -20,7 +20,7 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
-2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `weltkarte.json` nach `src/welt/darstellung.gd` (weltdaten/story-012), geprüft gegen Weltdaten GDD Regel 11, Formeln (Kartenlänge) und Edge Cases. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `weltkarte.json` nach `src/welt/darstellung.gd` (weltdaten/story-012), geprüft gegen Weltdaten GDD Regel 11, Formeln (Kartenlänge) und Edge Cases. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Formate von `abdruecke.json` und `kennungen.json` nach `tools/weltdaten/versionspeicher.gd` (weltdaten/story-021). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
