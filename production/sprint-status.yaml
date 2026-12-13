@@ -975,11 +975,11 @@ stories:
     name: "Formeln Erlös je TEU, nächster Stichtag und Periodennummer"
     file: "production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-034"
     name: "Stabile Kennungen im Kontrollverlauf"
     file: "production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md"
