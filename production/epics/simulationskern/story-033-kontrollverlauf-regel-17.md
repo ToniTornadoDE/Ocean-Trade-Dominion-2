@@ -1,12 +1,12 @@
 # Story 033: Kontrollverlauf nach Regel 17
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-35** GIVEN Eingriff X, ein KI-Stub, der auf X reagiert, und ein geloggtes Kommando, das ohne X ungültig ist, WHEN der Kontrollverlauf vom Zwischenstand bis zum Fensterende nach Regel 17 rechnet, THEN weichen seine KI-Kommandos vom Log ab, das Kommando wird abgelehnt, E bleibt unverändert, und das Ergebnis ist Haupt minus Kontrolle.
-- [ ] **AC-36** GIVEN Sekunde t mit neu berechneten KI-Kommandos und einem geloggten Spielerkommando, WHEN ein Kontrollverlauf t rechnet, THEN laufen die KI-Kommandos zuerst und das Spielerkommando danach, unabhängig von der Anzahl der KI-Kommandos.
+- [x] **AC-35** GIVEN Eingriff X, ein KI-Stub, der auf X reagiert, und ein geloggtes Kommando, das ohne X ungültig ist, WHEN der Kontrollverlauf vom Zwischenstand bis zum Fensterende nach Regel 17 rechnet, THEN weichen seine KI-Kommandos vom Log ab, das Kommando wird abgelehnt, E bleibt unverändert, und das Ergebnis ist Haupt minus Kontrolle.
+- [x] **AC-36** GIVEN Sekunde t mit neu berechneten KI-Kommandos und einem geloggten Spielerkommando, WHEN ein Kontrollverlauf t rechnet, THEN laufen die KI-Kommandos zuerst und das Spielerkommando danach, unabhängig von der Anzahl der KI-Kommandos.
 
 ---
 
@@ -60,6 +60,8 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 - `src/kern/kontrollverlauf.gd`
 - `tests/support/testsysteme/test_nachweis.gd`
 - `tests/integration/simulationskern/simulationskern_kontrollverlauf_test.gd`
+- `src/kern/kern_fork.gd` (additiv: `bis_vor_kommandos`, `bis_halt`)
+- `tests/support/testsysteme/ki_stub.gd` (additiv: `port_setzen`)
 
 ---
 
@@ -75,7 +77,7 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_kontrollverlauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün (Suite `bash tools/ci/run-tests.sh` Exit 0, 1217 Tests)
 
 ---
 
@@ -83,3 +85,23 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 
 - Depends on: `story-011-testsysteme-und-ki-stub.md`, `story-018-kommando-log-und-annahme.md`, `story-026-fork-tiefe-kopie.md`
 - Unlocks: `story-034-kennungen-im-kontrollverlauf.md`, `story-035-kontingente-ergebnis-und-rest.md`, `story-036-zwischenstaende-und-versuche.md`, `story-037-besuch-und-fenster.md`, `story-039-rangfolge-der-rechenarbeit.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 2/2 AC belegt (AC-35, AC-36), dazu Tests zu Halt-Aufruf, Form (b), Halt vor Zwischenstand, Verlauf ohne alle Eingriffe.
+**Evidence**: `tests/integration/simulationskern/simulationskern_kontrollverlauf_test.gd`; Suite Exit 0.
+**Review**: Selbstprüfung der Kernphasen von /code-review (kein unabhängiger Reviewer): keine BLOCKING-Befunde.
+
+**Entscheidungen**
+- `Kontrollverlauf` (Kern) nimmt den fertigen `KernFork` am Zwischenstand; erster Hauptlog-Index = `fork.log_groesse()`. Übernommen werden Spielerkommandos (Besitzer 1) ohne den weggelassenen Eingriff; `ohne_eingriff` 0 lässt jedes Kommando mit Eingriffs-ID weg. KI-Kommandos des Hauptlogs werden übersprungen.
+- Reihenfolge je Sekunde: `KernFork.bis_vor_kommandos(t)` (alles vor Phase 255 von t), dann `kommando_senden` der Spielerkommandos, am Ende `bis_halt()` (rechnet Phase 255 der Haltsekunde, die `bis` wegen `am_halt` auslassen würde).
+- `kommando_am_halt` ruft der Kontrollverlauf, nie der Fork. Form (b): nur Hauptlog-Indizes unter `vor_log_index`.
+- KI-Verdrahtung: Die KI-Kopie im Fork sendet sonst an den Port des Hauptverlaufs. Test verdrahtet per `KiStub.port_setzen(fork.kommandos)`.
+
+**Offene Punkte**
+- ADR/GDD sagen nicht, wie echte KI-Systeme im Fork auf `fork.kommandos` verdrahtet werden (Hook in `Fachsystem`/`KernFork.erzeugen` fehlt); der Planer (Story 036/038) muss das lösen.
+- Eingriffs-ID und neue Stammobjekt-IDs späterer Kommandos vergibt der Fork neu: Story 034.
+- `Kern`/`Planer` ruft `Kontrollverlauf` noch nicht (Story 036/038).

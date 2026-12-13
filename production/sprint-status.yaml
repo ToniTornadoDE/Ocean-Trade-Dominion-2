@@ -894,11 +894,11 @@ stories:
     name: "Kontrollverlauf nach Regel 17"
     file: "production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-036"
     name: "Zwischenstände, Verdrängung und begrenzte Versuche"
     file: "production/epics/simulationskern/story-036-zwischenstaende-und-versuche.md"

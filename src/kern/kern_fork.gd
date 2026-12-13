@@ -197,3 +197,35 @@ func bis(zielzeit_s: int) -> int:
 		return 0
 	var ziel: int = zielzeit_s if _halt == null else mini(zielzeit_s, _halt.t_s)
 	return _lauf.bis(ziel)
+
+
+## Rechnet alles, was in der Sekunde [param sekunde_s] vor deren Kommandos (Phase 255) liegt, und
+## alles Frühere; rückt dann die Spielzeit auf [param sekunde_s]. So kann der Aufrufer in der Sekunde
+## zuerst die neu entstandenen KI-Kommandos stehen lassen und danach Spielerkommandos senden
+## (GDD Regel 17). Rechnet nie über die Halt-Marke hinaus. Gibt die Zahl gelaufener Einträge zurück.
+func bis_vor_kommandos(sekunde_s: int) -> int:
+	var ziel: int = sekunde_s if _halt == null else mini(sekunde_s, _halt.t_s)
+	var gelaufen: int = 0
+	while true:
+		var vorschau: Ereignis = _schlange.vorschau()
+		if vorschau == null or vorschau.zeit > ziel:
+			break
+		var phase: int = _schlange.naechster_schluessel().hoch & 255
+		if vorschau.zeit == ziel and phase == EreignisSchluessel.PHASE_KOMMANDO:
+			break
+		var ergebnis: int = _lauf.schritt(ziel)
+		if ergebnis == EreignisLauf.SCHRITT_NICHTS:
+			break
+		gelaufen += ergebnis
+	_spielzeit.vorruecken_auf(ziel)
+	return gelaufen
+
+
+## Rechnet bis zur Halt-Marke einschließlich aller Ereignisse und Kommandos ihrer Sekunde, auch wenn
+## [method bis_vor_kommandos] die Spielzeit schon auf diese Sekunde gerückt hat (dann gilt
+## [method am_halt] schon vor den Kommandos der Sekunde). Ohne Marke tut es nichts. Gibt die Zahl
+## gelaufener Einträge zurück.
+func bis_halt() -> int:
+	if _halt == null:
+		return 0
+	return _lauf.bis(_halt.t_s)

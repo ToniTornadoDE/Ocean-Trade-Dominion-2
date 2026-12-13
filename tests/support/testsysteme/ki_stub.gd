@@ -32,6 +32,12 @@ func _init(port: KommandoPort, version_: int = 1) -> void:
 	_port = port
 
 
+## Verdrahtet den Stub auf einen anderen Port, etwa den [member KernFork.kommandos] eines Forks
+## (die Kopie aus [method kopieren] sendet sonst weiter an den Port des Originals).
+func port_setzen(port: KommandoPort) -> void:
+	_port = port
+
+
 ## Meldet einen Eingriff des Spielers. Wirkt nur, wenn [member reagiert_auf_eingriff] gesetzt ist.
 func eingriff_melden(_eingriff_id: int) -> void:
 	if reagiert_auf_eingriff:
