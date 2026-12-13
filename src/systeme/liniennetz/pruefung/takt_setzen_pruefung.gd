@@ -35,13 +35,10 @@ func _init(regeldaten: LiniennetzRegeldaten) -> void:
 ## Erster Verstoß in Tabellenreihenfolge, sonst `&""`. [param quelle] ist die Linie,
 ## [param besitzer] der Besitzer des Kommandos. Ändert [param zustand] nie.
 func pruefen(zustand: LiniennetzZustand, besitzer: int, quelle: int, stufe: int) -> StringName:
-	if not zustand.hat(quelle):
-		return GRUND_LINIE_UNBEKANNT
+	var grund: StringName = LinienSuche.pruefen(zustand, besitzer, quelle)
+	if grund != &"":
+		return grund
 	var linie: Linie = zustand.linie(quelle)
-	if linie.besitzer != besitzer:
-		return GRUND_NICHT_BESITZER
-	if linie.status != Linie.Status.AKTIV:
-		return GRUND_LINIE_AUFGELOEST
 	if not _stufen.takt_s(stufe).ok:
 		return GRUND_TAKT_UNGUELTIG
 	if linie.takt_stufe == stufe:

@@ -1,12 +1,12 @@
 # Story 009: Prüfkette von `linie_aufloesen`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-37 (Zeilen `linie_aufloesen`)** GIVEN je genau ein Fehler, WHEN die Prüfung läuft, THEN lautet der Grund: nie vergebene Kennung `linie_unbekannt`; Linie von Besitzer 1, Kommando von Besitzer 2 `nicht_besitzer`; aufgelöste Linie `linie_aufgeloest`. Log-Länge, Zähler, Prüfsumme und E bleiben unverändert.
-- [ ] Bei zwei Verstößen (unbekannt und fremder Besitzer ist nicht darstellbar; fremder Besitzer plus aufgelöst) gilt der zuerst genannte Grund, `nicht_besitzer`.
-- [ ] Eine aktive Linie mit wartenden Schiffen besteht die Prüfung; die Schiffe sind keine Bedingung.
+- [x] **AC-37 (Zeilen `linie_aufloesen`)** GIVEN je genau ein Fehler, WHEN die Prüfung läuft, THEN lautet der Grund: nie vergebene Kennung `linie_unbekannt`; Linie von Besitzer 1, Kommando von Besitzer 2 `nicht_besitzer`; aufgelöste Linie `linie_aufgeloest`. Log-Länge, Zähler, Prüfsumme und E bleiben unverändert.
+- [x] Bei zwei Verstößen (unbekannt und fremder Besitzer ist nicht darstellbar; fremder Besitzer plus aufgelöst) gilt der zuerst genannte Grund, `nicht_besitzer`.
+- [x] Eine aktive Linie mit wartenden Schiffen besteht die Prüfung; die Schiffe sind keine Bedingung.
 
 ---
 
@@ -76,7 +76,7 @@
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_linie_aufloesen_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, bestanden (Suite 1444 Tests, Exit 0)
 
 ---
 
@@ -84,3 +84,11 @@
 
 - Depends on: `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`
 - Unlocks: `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`, `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`
+
+---
+
+## Completion Notes
+
+- Neu: `linien_suche.gd` (statische `LinienSuche.pruefen`: unbekannt, fremder Besitzer, aufgelöst), `linie_aufloesen_pruefung.gd`, Test. Geändert: `takt_setzen_pruefung.gd` nutzt jetzt `LinienSuche` (Verhalten gleich, Test 008 grün).
+- Belege: AC-37 -> `test_ac37_*`; Doppelverstoß -> `test_doppelverstoss_*`; wartende Schiffe -> `test_wartende_schiffe_sind_keine_bedingung`; Wirkungsfreiheit -> `test_pruefung_aendert_zustand_nicht`, `test_pruefung_ruft_fehler_melden_nicht`.
+- Offen: Log-Länge, Zähler, Prüfsumme und E am Kern prüft Story 010.
