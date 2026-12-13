@@ -84,9 +84,11 @@ func test_ac3_seam_und_lesezugriff() -> void:
 	assert_int(z.index_n(2)).is_equal(0)
 	z.index_n_setzen(2, 4)
 	assert_int(z.index_n(2)).is_equal(4)
-	assert_int(z.fehlerzaehler()).is_equal(0)
-	z.fehler_zaehlen()
-	assert_int(z.fehlerzaehler()).is_equal(1)
+	var port: FehlerPort = FehlerPort.new()
+	z.fehler_port_setzen(port)
+	assert_int(port.wert()).is_equal(0)
+	z.fehler_melden(&"unbekannte_kennung", 7)
+	assert_int(port.wert()).is_equal(1)
 
 
 # Gewichte und tiefe Kopie: Änderung an der Kopie lässt das Original unberührt.
@@ -96,7 +98,6 @@ func test_kopie_ist_unabhaengig() -> void:
 	z.aufkommen_setzen(1, 100)
 	z.anziehung_setzen(2, 50)
 	z.index_n_setzen(1, 3)
-	z.fehler_zaehlen()
 	var k: FrachtZustand = z.kopieren()
 	k.ladung_an(0).menge = 99
 	k.aufkommen_setzen(1, 1)
@@ -107,7 +108,6 @@ func test_kopie_ist_unabhaengig() -> void:
 	assert_int(z.naechster_kennungszaehler(1)).is_equal(1)
 	assert_int(k.anziehung(2)).is_equal(50)
 	assert_int(k.index_n(1)).is_equal(3)
-	assert_int(k.fehlerzaehler()).is_equal(1)
 	var haefen: Array[int] = [1, 2]
 	assert_array(z.gewichts_haefen()).is_equal(haefen)
 

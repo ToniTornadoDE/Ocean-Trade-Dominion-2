@@ -1,7 +1,8 @@
 ## Zustandsbehälter von Fracht und Nachfrage (Fracht Story 001, GDD Regeln 12 und 13, ADR-0005 §2).
 ##
 ## Hält die Ladungen (immer nach Kennung geordnet), Kennungszähler und Index n je Hafen,
-## die Gewichte `aufkommen` und `anziehung` je Hafen sowie den Fehlerzähler F.
+## die Gewichte `aufkommen` und `anziehung` je Hafen. Fehlaufrufe gehen über den [FehlerPort]
+## des Verlaufs an den Kern (ADR-0005 §8 und §13, Fracht Story 030); es gibt keinen eigenen Zähler.
 ## Nur ganze Zahlen. Wegpläne gehören nicht hierher (Regel 13).
 class_name FrachtZustand
 extends RefCounted
@@ -11,7 +12,8 @@ var _kennungszaehler: Dictionary[int, int] = {}
 var _index_n: Dictionary[int, int] = {}
 var _aufkommen: Dictionary[int, int] = {}
 var _anziehung: Dictionary[int, int] = {}
-var _fehler: int = 0
+## Fehler-Port des Verlaufs; die Kopie erhält keinen, den setzt der Fork für seinen Verlauf.
+var _fehler_port: FehlerPort = null
 
 
 ## Nimmt `ladung` geordnet nach Kennung auf. Eine Ladung gleicher Kennung wird ersetzt.
@@ -135,14 +137,16 @@ func gewichts_haefen() -> Array[int]:
 	return r
 
 
-## Fehlerzähler F von Fracht und Nachfrage.
-func fehlerzaehler() -> int:
-	return _fehler
+## Setzt den Fehler-Port des Verlaufs (wie [method Fachsystem.fehler_port_setzen]).
+func fehler_port_setzen(port: FehlerPort) -> void:
+	_fehler_port = port
 
 
-## Erhöht den Fehlerzähler um 1.
-func fehler_zaehlen() -> void:
-	_fehler += 1
+## Meldet einen Fehlaufruf über den Kern ([method FehlerPort.melden]): E des Verlaufs steigt um 1,
+## die Fracht-Daten bleiben unberührt. Ohne Port geschieht nichts.
+func fehler_melden(art: StringName, schluessel: int) -> void:
+	if _fehler_port != null:
+		_fehler_port.melden(art, schluessel)
 
 
 ## Tiefe, unabhängige Kopie für den Fork.
@@ -154,7 +158,6 @@ func kopieren() -> FrachtZustand:
 	k._index_n = _index_n.duplicate()
 	k._aufkommen = _aufkommen.duplicate()
 	k._anziehung = _anziehung.duplicate()
-	k._fehler = _fehler
 	return k
 
 

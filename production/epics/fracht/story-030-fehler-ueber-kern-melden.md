@@ -1,7 +1,7 @@
 # Story 030: Fracht meldet Fehlaufrufe über `Kern.fehler_melden`
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -33,11 +33,11 @@
 
 *Aus ADR-0005 §8 und §13 und simulationskern/046 AC-7:*
 
-- [ ] **AC-1** GIVEN der Quelltext unter `src/systeme/fracht/`, WHEN gesucht wird, THEN gibt es kein Feld `_fehler`, keine Methode `fehler_zaehlen` und keine Erhöhung eines eigenen Fehlerzählers; `FrachtZustand.kopieren()` kopiert keinen Zähler.
-- [ ] **AC-2** GIVEN ein `FrachtZustand` mit angehängtem `FehlerPort` eines Verlaufs (E = 0), WHEN Fracht einen Fehlaufruf meldet (Testaufruf an der Stelle, die bisher `fehler_zaehlen()` war), THEN ist E = 1, Art und Schlüssel der Meldung sind als erster Fehler abfragbar, und alle Fracht-Daten (Ladungen, Index n, Kennungszähler, Gewichte) sind wertgleich zum Stand davor.
-- [ ] **AC-3** GIVEN ein Original und seine Kopie mit je eigenem `FehlerPort`, WHEN nur die Kopie meldet, THEN steigt nur deren E; das E des Originals bleibt 0.
-- [ ] **AC-4** GIVEN ein `FrachtZustand` ohne `FehlerPort`, WHEN gemeldet wird, THEN gibt es keinen Laufzeitfehler, und der Zustand bleibt unverändert (No-op wie `Fachsystem.fehler_melden` ohne Port).
-- [ ] **AC-5** GIVEN die Liste `BEKANNT` in `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd`, WHEN der Eintrag `fracht/fracht_zustand.gd` gestrichen ist, THEN besteht der Architektur-Scan, und die Fracht-Tests aus Story 001 (`tests/unit/fracht/fracht_ladung_test.gd`) sind auf E über den Port umgestellt und grün.
+- [x] **AC-1** GIVEN der Quelltext unter `src/systeme/fracht/`, WHEN gesucht wird, THEN gibt es kein Feld `_fehler`, keine Methode `fehler_zaehlen` und keine Erhöhung eines eigenen Fehlerzählers; `FrachtZustand.kopieren()` kopiert keinen Zähler.
+- [x] **AC-2** GIVEN ein `FrachtZustand` mit angehängtem `FehlerPort` eines Verlaufs (E = 0), WHEN Fracht einen Fehlaufruf meldet (Testaufruf an der Stelle, die bisher `fehler_zaehlen()` war), THEN ist E = 1, Art und Schlüssel der Meldung sind als erster Fehler abfragbar, und alle Fracht-Daten (Ladungen, Index n, Kennungszähler, Gewichte) sind wertgleich zum Stand davor.
+- [x] **AC-3** GIVEN ein Original und seine Kopie mit je eigenem `FehlerPort`, WHEN nur die Kopie meldet, THEN steigt nur deren E; das E des Originals bleibt 0.
+- [x] **AC-4** GIVEN ein `FrachtZustand` ohne `FehlerPort`, WHEN gemeldet wird, THEN gibt es keinen Laufzeitfehler, und der Zustand bleibt unverändert (No-op wie `Fachsystem.fehler_melden` ohne Port).
+- [x] **AC-5** GIVEN die Liste `BEKANNT` in `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd`, WHEN der Eintrag `fracht/fracht_zustand.gd` gestrichen ist, THEN besteht der Architektur-Scan, und die Fracht-Tests aus Story 001 (`tests/unit/fracht/fracht_ladung_test.gd`) sind auf E über den Port umgestellt und grün.
 
 ---
 
@@ -79,7 +79,7 @@
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_fehler_melden_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_fehler_melden_test.gd` besteht (Suite 1262/1262, Exit 0)
 
 ---
 
@@ -87,3 +87,14 @@
 
 - Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-021-architektur-scan.md`
 - Unlocks: `production/epics/simulationskern/story-046-kern-fehler-melden.md` (AC-7, zusammen mit `production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md`)
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | Suite 1262/1262, Exit 0
+
+- `FrachtZustand`: `_fehler`, `fehlerzaehler()`, `fehler_zaehlen()` entfernt; neu `fehler_port_setzen(port: FehlerPort)` und `fehler_melden(art, schluessel)` (No-op ohne Port). `kopieren()` kopiert keinen Port; der Fork setzt den eigenen.
+- AC-1 bis AC-4: `fracht_fehler_melden_test.gd`; AC-5: `BEKANNT` ohne Fracht-Eintrag (Wirtschaft bleibt), `fracht_ladung_test.gd` auf E über den Port umgestellt.
+- Vorschlag `art`: `&"unbekannte_kennung"` (Story 020 nutzt ihn). Nur im Test verwendet, noch nicht festgelegt.
+- Offen: GDD (Z. 228, 375, 378) sowie fracht/story-002 und -020 nachziehen (Entscheidung Koordinator: ADR-0005 gilt). Port-Weitergabe durch `Fracht` (Story 002) und `KernFork`.
