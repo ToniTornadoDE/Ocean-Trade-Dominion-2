@@ -1,7 +1,7 @@
 # Story 030: Wiedergabe aus Platz und Journal
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
@@ -34,10 +34,10 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [~] **AC-43** GIVEN `SZ` im Nachholen, Sicherung am Ereignisrand per Fake-Wanduhr nach `nachhol_sicherung_s`, WHEN der Lauf nach N Ereignissen abbricht und neu lädt, THEN beginnt er beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
+- [x] **AC-43** GIVEN `SZ` im Nachholen, Sicherung am Ereignisrand per Fake-Wanduhr nach `nachhol_sicherung_s`, WHEN der Lauf nach N Ereignissen abbricht und neu lädt, THEN beginnt er beim letzten gültigen Stand und endet mit der Prüfsumme des ununterbrochenen Laufs.
 - [x] **AC-44** GIVEN ein gesichertes Spielerkommando und kein neuer Spielstand danach, WHEN neu geladen wird, THEN wirkt es an seinem Log-Index, und Log, Zähler und Prüfsumme gleichen dem ununterbrochenen Lauf.
 - [x] **AC-61** GIVEN ein beschädigter neuester Platz und ein Journal mit gültigen Einträgen, WHEN geladen wird, THEN ergibt der ältere gültige Platz plus Journal die Prüfsumme des ununterbrochenen Laufs; ein beschädigter Eintrag beendet die Wiedergabe genau an dieser Stelle, und er und alle Einträge dahinter sind danach gelöscht.
-- [~] **AC-71** GIVEN ein bestätigter Eintrag 101 aus Generation 4, ein Platz, den Generation 5 im Nachholen vor dessen Zeitstempel schreibt, und ein Neuladen als Generation 6, WHEN geladen wird, THEN trägt der Platz `journal_basis` 4, Eintrag 101 wirkt, und die Prüfsumme gleicht dem ununterbrochenen Lauf.
+- [x] **AC-71** GIVEN ein bestätigter Eintrag 101 aus Generation 4, ein Platz, den Generation 5 im Nachholen vor dessen Zeitstempel schreibt, und ein Neuladen als Generation 6, WHEN geladen wird, THEN trägt der Platz `journal_basis` 4, Eintrag 101 wirkt, und die Prüfsumme gleicht dem ununterbrochenen Lauf.
 
 ---
 
@@ -91,7 +91,8 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 - Dateien: `src/kern/journal_wiedergabe.gd` (neu), `tests/integration/simulationskern/simulationskern_journal_wiedergabe_test.gd` (neu). `kern.gd`, `kommando_dienst.gd`, `nachholen.gd`, `journal_weg.gd`, `laden.gd` unverändert.
 - Belege: AC-43 `test_ac43_...`; AC-44 `test_ac44_...`; AC-61 `test_ac61_beschaedigter_eintrag_...` und `test_ac61_speicher_waehlt_aelteren_platz_...`; AC-71 `test_ac71_...` und `test_basis_...`; K1-Gegenprobe `test_k1_...`.
 - Entscheidungen: (1) Der Spielstand übergibt Einträge als `JournalWiedergabe.Eintrag` (kerneigene Werteklasse, kein Typ aus `src/spielstand/`); der Port blieb unverändert. (2) Löschen ab dem beschädigten Eintrag läuft über einen Callable (`loeschen_ab`); der Fake löscht beim Laden selbst, der echte Löschweg im Spielstand ist nicht verdrahtet. (3) Lücke im Log-Index oder nicht planbares Kommando beendet die Wiedergabe ohne Löschen. (4) Gesicherter Stand in den Tests = `KernFork`-Duplikat; die Abschnittsübernahme (Schritt 7 bis 10) bleibt bei Story 032. (5) `nachhol_sicherung_s` ist im Test eine Konstante (kein Fixture-Wert, die Fristen-Verdrahtung ist offen, ADR-0005 Sichtbare Fristen).
-- Offen: Verdrahtung in `Kern`/Ladereihenfolge Schritt 11; AC-43 nutzt `EreignisLauf.schritt` statt der `Nachholen`-Klasse mit Sicherungs-Seam.
+- Offen: Verdrahtung in `Kern`/Ladereihenfolge Schritt 11 (Laden ruft `JournalWiedergabe` noch nicht).
+- Nachtrag Sprint 9 (2026-12-13): AC-43 läuft jetzt über `Nachholen.sicherung_anbinden` mit `nachhol_sicherung_s` aus Klasse B (Fixture) und `sichtbare_zeit_setzen`; AC-71 schreibt den Platz über `Laden.platz_sichern` mit `Nachholen.sicherung_kopf(zeit, 5, [4])`, liest `journal_basis` 4 aus den Platz-Bytes und lädt als Generation 6 (Eintrag 101 wirkt, Generation 3 nicht). Nur der Test geändert, keine Produktiv-Datei. Suite 1258 Tests grün. Der ADVISORY-Befund zu `auswaehlen` bleibt für das Spielstand-Epic offen.
 
 ## Review 2026-12-13 (lead-programmer, unabhängig)
 

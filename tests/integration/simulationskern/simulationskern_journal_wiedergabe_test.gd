@@ -1,5 +1,6 @@
 ## Wiedergabe aus Platz und Journal (Story 030): AC-43, AC-44, AC-61, AC-71 und die Gegenprobe
-## zu Befund K1 (Kommandoart als Name). Der gesicherte Stand ist ein tiefes Duplikat des Verlaufs
+## zu Befund K1 (Kommandoart als Name). AC-43 und AC-71 sichern über den Haken von [Nachholen]
+## (Story 048). Der gesicherte Stand ist ein tiefes Duplikat des Verlaufs
 ## ([KernFork]); die echte Abschnittsübernahme beim Laden folgt mit Story 032. Die Prüfsumme läuft
 ## über die Abschnitte der Systeme plus Besitz, Zufall, Log und E.
 extends GdUnitTestSuite
@@ -12,9 +13,8 @@ const SCHLUESSEL_KOMMANDOS: StringName = &"wirtschaft"
 const SCHLUESSEL_TERMINE: StringName = &"ereignisse"
 # Log-Index des ersten Kommandos nach dem Platz (AC-71: Eintrag 101).
 const LOG_ENDE: int = 101
-# Fake-Wanduhr des Testgerüsts: Millisekunden je Ereignis und Sicherungsfrist (nachhol_sicherung_s).
-const WANDUHR_JE_EREIGNIS_MS: int = 1000
-const NACHHOL_SICHERUNG_MS: int = 2000
+# Rechenzeit je Ereignis im Fake-Scheibenport (ein Ereignis je Scheibe).
+const JE_EREIGNIS_US: int = 100
 
 var _v: KernFork.Verlauf
 var _dienst: KommandoDienst
@@ -119,28 +119,46 @@ func _wiedergeben(platz: KernFork, eintraege: Array[JournalWiedergabe.Eintrag], 
 			platz._lauf, loeschen)
 
 
+# Baut ein echtes [Nachholen] über den Verlauf; je Scheibe läuft genau ein Ereignis (Ereignisrand).
+func _nachholen_bauen(haken: Callable) -> Nachholen:
+	var scheibe: FakeScheibe = FakeScheibe.new(JE_EREIGNIS_US, 0, JE_EREIGNIS_US)
+	var melden: Callable = func(_zeit_s: int) -> void: scheibe.ereignis_melden(1)
+	var kz: KernZustand = KernZustand.new(KernStatus.new())
+	kz.geladen()
+	var n: Nachholen = Nachholen.new(_v.lauf, _v.spielzeit, scheibe, kz, KernEinstellungen.new(),
+			[], null, melden)
+	n.sicherung_anbinden(haken, _nachhol_sicherung_ms())
+	return n
+
+
+# nachhol_sicherung_s aus Klasse B (Fixture), in Millisekunden.
+func _nachhol_sicherung_ms() -> int:
+	var werte: Dictionary = SzFabrik.klasse_b_lesen(SzFabrik.KERN_REGELN)
+	assert_bool(werte.has(&"nachhol_sicherung_s")).is_true()
+	return (werte[&"nachhol_sicherung_s"] as int) * 1000
+
+
 # AC-43
 func test_ac43_abbruch_im_nachholen_beginnt_beim_letzten_gesicherten_stand_und_endet_gleich() -> void:
-	# Arrange: ununterbrochener Lauf als Vergleich
+	# Arrange: ununterbrochener Lauf als Vergleich; der Haken in Nachholen sichert einen Fork-Stand
 	var erwartet: int = _ununterbrochen([])
-	# Act: Nachholen mit Sicherung am Ereignisrand nach der Fake-Wanduhr; Abbruch nach 3 Ereignissen
-	var wanduhr_ms: int = 0
-	var letzte_sicherung_ms: int = 0
-	var sicherungen: int = 0
-	var platz: KernFork = KernFork.erzeugen(&"platz", 0, _v)
-	var gelaufen: int = 0
-	while gelaufen < 3:
-		if _v.lauf.schritt(ZIEL) != EreignisLauf.SCHRITT_GELAUFEN:
-			break
-		gelaufen += 1
-		wanduhr_ms += WANDUHR_JE_EREIGNIS_MS
-		if wanduhr_ms - letzte_sicherung_ms >= NACHHOL_SICHERUNG_MS:
-			letzte_sicherung_ms = wanduhr_ms
-			platz = KernFork.erzeugen(&"platz", 0, _v)
-			sicherungen += 1
-	assert_int(gelaufen).is_equal(3)
-	assert_int(sicherungen).is_equal(1)
-	# Assert: Neuladen beginnt beim Stand nach 2 Ereignissen (Spielzeit T + 20) und endet gleich
+	var sicherung_ms: int = _nachhol_sicherung_ms()
+	var stand: Array = [KernFork.erzeugen(&"platz", 0, _v)]
+	var haken: Callable = func(_zeit_s: int) -> void:
+		stand[0] = KernFork.erzeugen(&"platz", 0, _v)
+	var n: Nachholen = _nachholen_bauen(haken)
+	# Act: Fake-Wanduhr meldet je Ereignis die halbe Frist; Abbruch nach 3 Ereignissen
+	var wanduhr_ms: int = 5000
+	n.sichtbare_zeit_setzen(wanduhr_ms)
+	assert_bool(n.starten(ZIEL)).is_true()
+	for i: int in 3:
+		wanduhr_ms += sicherung_ms / 2
+		n.sichtbare_zeit_setzen(wanduhr_ms)
+		assert_int(n.scheibe_rechnen()).is_equal(1)
+	assert_int(n.ereignisse()).is_equal(3)
+	assert_int(n.sicherungen()).is_equal(1)
+	# Assert: Neuladen beginnt beim Stand nach 2 Ereignissen (T + 20) und endet gleich
+	var platz: KernFork = stand[0] as KernFork
 	assert_int(platz.spielzeit_s()).is_equal(T + 20)
 	platz.bis(ZIEL)
 	assert_int(_summe_fork(platz)).is_equal(erwartet)
@@ -204,20 +222,38 @@ func test_ac61_speicher_waehlt_aelteren_platz_und_loescht_beschaedigten_eintrag_
 
 
 # AC-71
-func test_ac71_platz_aus_dem_nachholen_traegt_basis_4_und_eintrag_101_wirkt() -> void:
+func test_ac71_platz_aus_dem_nachholen_traegt_basis_4_und_eintrag_101_wirkt_als_generation_6() -> void:
 	# Arrange: Generation 5 übernahm Eintrag 101 (Generation 4) und schreibt im Nachholen vor T + 25
-	var basis: int = JournalWiedergabe.basis_berechnen(5, [4])
-	assert_int(basis).is_equal(4)
-	_v.lauf.bis(T + 20)
-	var platz: KernFork = KernFork.erzeugen(&"platz", 0, _v)
+	var speicher: FakeSpeicher = FakeSpeicher.new()
+	speicher.laden_starten(null)
+	var laden: Laden = Laden.new(speicher)
+	var stand: Array = [null]
+	var haken: Callable = func(zeit_s: int) -> void:
+		var offene: Array[int] = [4]
+		laden.platz_sichern({}, Nachholen.sicherung_kopf(zeit_s, 5, offene), LOG_ENDE)
+		stand[0] = KernFork.erzeugen(&"platz", 0, _v)
+	var n: Nachholen = _nachholen_bauen(haken)
+	n.sichtbare_zeit_setzen(0)
+	assert_bool(n.starten(ZIEL)).is_true()
+	n.sichtbare_zeit_setzen(_nachhol_sicherung_ms())
+	assert_int(n.scheibe_rechnen()).is_equal(1)
+	assert_int(n.sicherungen()).is_equal(1)
+	# Der geschriebene Platz trägt journal_basis 4 und liegt vor dem Zeitstempel von Eintrag 101
+	var name: StringName = &"A" if speicher.platz_nummer(&"A") > speicher.platz_nummer(&"B") else &"B"
+	var kopf: Dictionary = (bytes_to_var(speicher.platz_bytes(name)) as Array)[1] as Dictionary
+	assert_int(kopf[&"journal_basis"]).is_equal(4)
+	var platz: KernFork = stand[0] as KernFork
+	assert_int(platz.spielzeit_s()).is_less(T + 25)
 	var erwartet: int = _ununterbrochen([T + 25])
-	# Act: Neuladen; ein Eintrag aus Generation 3 (unter der Basis) zählt nicht, Eintrag 101 aus Generation 4 wirkt
+	# Act: Neuladen als Generation 6 mit der Basis aus dem Platz; Generation 3 liegt unter der Basis
+	var basis: int = kopf[&"journal_basis"]
 	var eintraege: Array[JournalWiedergabe.Eintrag] = [
 		_eintrag(LOG_ENDE, 3, T + 99), _eintrag(LOG_ENDE, 4, T + 25)]
 	var ergebnis: JournalWiedergabe.Ergebnis = _wiedergeben(platz, eintraege, basis)
 	platz.bis(ZIEL)
-	# Assert
+	# Assert: Eintrag 101 wirkt, die Prüfsumme gleicht dem ununterbrochenen Lauf
 	assert_int(ergebnis.angewendet).is_equal(1)
+	assert_int(platz.log_groesse()).is_equal(LOG_ENDE + 1)
 	assert_int(_summe_fork(platz)).is_equal(erwartet)
 
 

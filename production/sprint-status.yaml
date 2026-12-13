@@ -1006,11 +1006,11 @@ stories:
     name: "Wiedergabe aus Platz und Journal (Übertrag)"
     file: "production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0
-    blocker: "AC-43 und AC-71 warten auf simulationskern-048 (Sicherungs-Seam in Nachholen)"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-13"
   - id: "simulationskern-046"
     name: "Kern.fehler_melden als einzige Meldestelle (Übertrag)"
     file: "production/epics/simulationskern/story-046-kern-fehler-melden.md"
