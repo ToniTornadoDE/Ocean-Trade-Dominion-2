@@ -1,12 +1,12 @@
 # Story 014: Bauwerkzeug, Kartenlänge und Startwert einer Distanz
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Formeln Kartenlänge und Startwert, AC-01, AC-04):*
 
-- [ ] A (192, 102), K (160, 120), B (175, 160) ergibt `kartenlaenge` 6710; mit K = A ist der Bogen gerade und es ergibt sich die Sehne 6044.
-- [ ] Die Länge eines Pfads aus zwei Bögen ist die Summe der Bogenlängen, gerundet als `floor(x + 0,5)` nach der Summe.
-- [ ] Aus den Längen 6710 und 11650 ergibt `distanz_start` 67 und 117, jeweils im Toleranzband.
+- [x] A (192, 102), K (160, 120), B (175, 160) ergibt `kartenlaenge` 6710; mit K = A ist der Bogen gerade und es ergibt sich die Sehne 6044.
+- [x] Die Länge eines Pfads aus zwei Bögen ist die Summe der Bogenlängen, gerundet als `floor(x + 0,5)` nach der Summe.
+- [x] Aus den Längen 6710 und 11650 ergibt `distanz_start` 67 und 117, jeweils im Toleranzband.
 
 ---
 
@@ -57,6 +57,7 @@
 
 - `tools/weltdaten/geometrie.gd`
 - `tools/weltdaten/werkzeug.json`
+- `tools/weltdaten/werkzeug_konstanten.gd` (neu, liest `werkzeug.json`)
 - `tests/unit/weltdaten_bau/weltdaten_bau_kartenlaenge_test.gd`
 
 ---
@@ -73,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_kartenlaenge_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing
 
 ---
 
@@ -81,3 +82,20 @@
 
 - Depends on: None
 - Unlocks: `production/epics/weltdaten/story-015-bau-toleranzband-dreiecksregel.md`, `production/epics/weltdaten/story-016-bau-umriss-segmentierung.md`, `production/epics/weltdaten/story-018-bau-bogenzahl-knick-ueberlauf.md`, `production/epics/weltdaten/story-019-bau-hafenabstand-referenzraum.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC-01 `test_kartenlaenge_beispielbogen`, `test_kartenlaenge_gerader_bogen_ist_sehne`; AC 2 `test_pfad_aus_zwei_boegen_ist_summe`, `test_pfad_rundet_nach_der_summe`, `test_rundung_halbe_aufwaerts`; AC-04 `test_distanz_start_beispiele_im_band`, `test_distanz_start_halbe_aufwaerts`)
+**Deviations**: ADVISORY: `export_presets.cfg` schließt `tools/*` nicht aus (Guardrail der Story), Datei nicht Teil dieser Story. ADVISORY: `boegen` ist ein untypisiertes `Array` aus `Array[Vector2i]` (GDScript kennt keine verschachtelten typisierten Arrays).
+**Test Evidence**: `tests/unit/weltdaten_bau/weltdaten_bau_kartenlaenge_test.gd`, Suite Exit 0
+**Reviewed by**: code-review (Selbstprüfung, kein Engine-Helfer), story-done
+
+## Calls beyond the design
+- `WerkzeugKonstanten` (`tools/weltdaten/werkzeug_konstanten.gd`) als Leser von `werkzeug.json`, damit Konstanten nie als Zahlen im Code stehen · kept 2026-12-13
+- `sm_je_dp` und `segmente` sind Parameter der reinen Funktionen, nicht fest verdrahtet · kept 2026-12-13
+- `distanz_start` nutzt `Festkomma.rund_div` aus dem Kern (Halbe von null weg, bei positiven Werten aufwärts); nur Ergebnis des Formelteils, Runden auf 5 und Dreiecksregel gehören Story 015 und der Handarbeit · kept 2026-12-13
+- Bögen als `Array[Vector2i]` [A, K, B] mit Skalar-Double-Rechnung, nicht `Vector2` (Single-Präzision) · kept 2026-12-13
+- `segmente` unter 1 liefert 0 mit `push_error` · kept 2026-12-13
+- Das Band im Test ist inline gerechnet; die Band-Funktion bringt Story 015 · kept 2026-12-13
