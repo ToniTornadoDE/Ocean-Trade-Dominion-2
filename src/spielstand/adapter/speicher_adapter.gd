@@ -5,8 +5,9 @@
 ## das Ergebnis kommt über [signal fertig]. Ein Schreiben gilt erst als bestätigt,
 ## wenn [signal fertig] mit &"ok" meldet (ADR-0002 §3).
 ##
-## Ergebniswerte: &"ok", &"gescheitert", &"woanders_geoeffnet" (Wächter höher als die
-## eigene Generation, es wurde nichts geschrieben, ADR-0002 §4).
+## Ergebniswerte: &"ok", &"gescheitert", &"speicher_voll" (Quota-Fehler, nichts geschrieben),
+## &"woanders_geoeffnet" (Wächter höher als die eigene Generation, es wurde nichts
+## geschrieben, ADR-0002 §4).
 @abstract
 class_name SpeicherAdapter
 extends RefCounted

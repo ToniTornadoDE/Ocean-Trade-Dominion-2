@@ -1,12 +1,12 @@
 # Story 005: FakeAdapter — Einreihung und Fehlerinjektion
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -31,10 +31,10 @@
 
 *Quelle: ADR-0002 §14; GDD Acceptance Criteria, Fixture `FS` („kann verzögern, scheitern lassen, schweigen und abbrechen und führt ein Protokoll“) und AC-21 („Lese-Schreib-Transaktionen mit überlappendem Umfang nacheinander“), AC-34 („`FS` ohne Datenbank“), AC-37 („abbricht beziehungsweise nur halb schreibt“).*
 
-- [ ] Lese-Schreib-Transaktionen mit überlappendem Umfang starten nacheinander, nicht gleichzeitig; eine unbeantwortete Transaktion hält alle folgenden desselben Umfangs zurück.
-- [ ] Je Schreibauftrag lässt sich einstellen: Verzögerung, `onerror`, `onabort`, Schweigen, Halbschreiben (nur ein Teil der Bytes landet im Store), Quota-Fehler (`speicher_voll`).
-- [ ] Ein `FakeAdapter` ohne Datenbank scheitert schon beim Öffnen; ein Beanspruchen liefert dann einen Fehler und das Protokoll zeigt 0 Schreibvorgänge.
-- [ ] Meldet ein Auftrag Abbruch, bleibt der Store bytegleich zum Stand davor.
+- [x] Lese-Schreib-Transaktionen mit überlappendem Umfang starten nacheinander, nicht gleichzeitig; eine unbeantwortete Transaktion hält alle folgenden desselben Umfangs zurück.
+- [x] Je Schreibauftrag lässt sich einstellen: Verzögerung, `onerror`, `onabort`, Schweigen, Halbschreiben (nur ein Teil der Bytes landet im Store), Quota-Fehler (`speicher_voll`).
+- [x] Ein `FakeAdapter` ohne Datenbank scheitert schon beim Öffnen; ein Beanspruchen liefert dann einen Fehler und das Protokoll zeigt 0 Schreibvorgänge.
+- [x] Meldet ein Auftrag Abbruch, bleibt der Store bytegleich zum Stand davor.
 
 ---
 
@@ -56,6 +56,8 @@
 
 - `src/spielstand/adapter/fake_adapter.gd`
 - `tests/unit/spielstand/spielstand_fake_adapter_fehler_test.gd`
+- `src/spielstand/adapter/adapter_format.gd` (nur `antwort_lesen`, Review-Befund Story 004)
+- `src/spielstand/adapter/speicher_adapter.gd` (nur Doc-Kommentar: Ergebniswert `speicher_voll`)
 
 ---
 
@@ -71,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_fake_adapter_fehler_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/spielstand/spielstand_fake_adapter_fehler_test.gd`, 27 Tests, grün (Suite gesamt 498 Tests, Exit 0)
 
 ---
 
@@ -79,3 +81,14 @@
 
 - Depends on: `production/epics/spielstand/story-004-fake-adapter-kern.md`
 - Unlocks: Story 010, 012, 019, 020, 022
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- Kriterien 4/4. AC1: `test_ueberlappende_schreibtransaktionen_starten_nacheinander`, `test_unbeantwortete_transaktion_haelt_alle_folgenden_desselben_umfangs_zurueck` (plus Lesen/Schreiben, Beanspruchen, andere Stores). AC2: je ein Test für Verzögerung, `onerror`, `onabort`, Schweigen, Halbschreiben, `speicher_voll`. AC3: `test_ohne_datenbank_scheitert_das_oeffnen`, `test_ohne_datenbank_liefert_beanspruchen_einen_fehler_und_nichts_wird_geschrieben`. AC4: `test_abbruch_laesst_alle_stores_bytegleich_zum_stand_davor`.
+- Review-Notizen aus Story 004 abgearbeitet: `AdapterFormat.antwort_lesen` prüft jetzt jede Grenze und liefert bei gekürztem oder beschädigtem Puffer `null` (Tests: jede Kürzung, unbekannte Art, riesige Längen). Die Overrides in `FakeAdapter` tragen Doc-Kommentare.
+- Eigene Entscheidungen: (1) Fake-Uhr ist intern (`vorruecken(ms)`, `jetzt_ms()`), kein Echtzeitbezug; die Verzögerung zählt ab dem Start der Transaktion. (2) Konfiguration je Auftrag über `Fehlerplan` (Modus plus Verzögerung), gesetzt mit `plan_setzen(auftrag_id, plan)` und verbraucht beim Aufruf; `standard_plan` für alle ohne eigenen Plan. (3) Die Wirkung eines Schreibens greift erst beim Ende der Transaktion (Commit); Abbruch lässt den Store unberührt. (4) Halbschreiben: erste Hälfte der Bytes landet, Ergebnis `gescheitert`, Protokoll `halb_geschrieben`; bei anderen Arten wie `onabort`. Es bestätigt nie, das hält TR-spielstand-006. (5) `onerror` und `onabort` melden beide `gescheitert` (ADR-0002 §3), unterscheiden sich im Protokoll. Quota meldet `speicher_voll` und trifft Lesen nicht. (6) Schweigende Aufträge löst `schweigen_beenden(id, bestätigen)` nachträglich (für GDD AC-21). (7) Fehlende Datenbank: `FakeAdapter.ohne_datenbank()`, `oeffnen()` liefert false, jeder Auftrag meldet sofort `gescheitert`, keine Protokollzeile; `schreibvorgaenge()` zählt Transaktionen mit Wirkung. (8) Protokollzeile entsteht beim Start der Transaktion mit Ausgang `offen`, nicht beim Einreihen; so zeigt das Protokoll keine zweite Platztransaktion hinter einer schweigenden.
+- Offen, nicht blockierend: `docs/architecture/adr-0002` nennt `speicher_voll` als Ergebniswert nicht; ADR-Nachtrag nötig (Story 027 muss dasselbe melden). Der Test greift auf das private `AdapterFormat._u32` zu (ADVISORY).
+- **Reviewed by**: godot-gdscript-specialist (Selbstreview nach den Phasen 4 bis 7 von /code-review, kein Engine-Helfer gestartet). Befund CODE-REVIEW: APPROVED WITH SUGGESTIONS. Kern-Wortverbot geprüft (src/kern nicht berührt).

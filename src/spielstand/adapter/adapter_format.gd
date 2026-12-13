@@ -83,18 +83,33 @@ static func antwort_bauen(texte: Dictionary, eintraege: Array) -> PackedByteArra
 	return aus
 
 
-## Entpackt die Antwort von lesen_alle.
+## Entpackt die Antwort von lesen_alle. Prüft jede Grenze: Ein gekürzter oder beschädigter
+## Puffer, eine unbekannte Art oder Bytes nach dem letzten Satz ergeben null statt eines
+## Indexfehlers.
 static func antwort_lesen(daten: PackedByteArray) -> LesenAntwort:
 	var antwort: LesenAntwort = LesenAntwort.new()
 	var pos: int = 0
-	while pos < daten.size():
+	var ende: int = daten.size()
+	while pos < ende:
+		# Art (1) und Schlüssellänge (4)
+		if ende - pos < 5:
+			return null
 		var art: int = daten[pos]
+		if art != ART_TEXT and art != ART_EINTRAG:
+			return null
 		var schluessel_laenge: int = _u32(daten, pos + 1)
 		pos += 5
+		if schluessel_laenge > ende - pos:
+			return null
 		var schluessel: PackedByteArray = daten.slice(pos, pos + schluessel_laenge)
 		pos += schluessel_laenge
+		# Wertlänge (4)
+		if ende - pos < 4:
+			return null
 		var wert_laenge: int = _u32(daten, pos)
 		pos += 4
+		if wert_laenge > ende - pos:
+			return null
 		var wert: PackedByteArray = daten.slice(pos, pos + wert_laenge)
 		pos += wert_laenge
 		if art == ART_TEXT:
