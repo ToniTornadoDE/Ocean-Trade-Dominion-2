@@ -52,7 +52,7 @@ class DistanzVerstoss:
 class DistanzErgebnis:
 	extends RefCounted
 	## Alle gefundenen Verstöße, leer = bestanden.
-	var verstoesse: Array = []
+	var verstoesse: Array[DistanzVerstoss] = []
 	## Zahl der durchgeführten Prüfungen (Ausgabe `dreiecke_geprueft`, nur Dreiecksregel).
 	var dreiecke_geprueft: int = 0
 
@@ -93,7 +93,22 @@ static func toleranzband_pruefen(distanzen: Dictionary, laengen: Dictionary, tol
 		v.band_von = _div_auf(sm_je_dp * laenge * (1000 - toleranz_pm), 100000)
 		v.band_bis = (sm_je_dp * laenge * (1000 + toleranz_pm)) / 100000
 		erg.verstoesse.append(v)
+	_laengen_ohne_distanz(erg, distanzen, laengen)
 	return erg
+
+
+## Meldet jedes Paar mit Länge, aber ohne Distanz als Verstoß der Art `fehlt`.
+static func _laengen_ohne_distanz(erg: DistanzErgebnis, distanzen: Dictionary, laengen: Dictionary) -> void:
+	var paare: Array = laengen.keys()
+	paare.sort_custom(_paar_vor)
+	for p: Variant in paare:
+		var paar: Vector2i = p as Vector2i
+		if distanzen.has(paar):
+			continue
+		var v: DistanzVerstoss = DistanzVerstoss.new()
+		v.art = ART_FEHLT
+		v.haefen = [paar.x, paar.y]
+		erg.verstoesse.append(v)
 
 
 ## Prüft d(a, c) ≤ d(a, b) + d(b, c) für alle paarweise verschiedenen Häfen. `haefen` sind die
@@ -108,35 +123,38 @@ static func dreiecksregel_pruefen(haefen: Array[int], distanzen: Dictionary) -> 
 	var gemeldet: Dictionary = {}
 	for i: int in range(ids.size()):
 		for j: int in range(i + 1, ids.size()):
-			var a: int = ids[i]
-			var c: int = ids[j]
-			var ac: Vector2i = Vector2i(a, c)
+			var ac: Vector2i = Vector2i(ids[i], ids[j])
 			if not distanzen.has(ac):
 				_fehlt_melden(erg, gemeldet, ac)
 				continue
 			for k: int in range(ids.size()):
-				if k == i or k == j:
-					continue
-				var b: int = ids[k]
-				var ab: Vector2i = Vector2i(mini(a, b), maxi(a, b))
-				var bc: Vector2i = Vector2i(mini(b, c), maxi(b, c))
-				if not distanzen.has(ab) or not distanzen.has(bc):
-					if not distanzen.has(ab):
-						_fehlt_melden(erg, gemeldet, ab)
-					if not distanzen.has(bc):
-						_fehlt_melden(erg, gemeldet, bc)
-					continue
-				erg.dreiecke_geprueft += 1
-				var summe: int = (distanzen[ab] as int) + (distanzen[bc] as int)
-				var direkt: int = distanzen[ac] as int
-				if direkt > summe:
-					var v: DistanzVerstoss = DistanzVerstoss.new()
-					v.art = ART_DREIECK
-					v.haefen = [a, b, c]
-					v.distanz = direkt
-					v.summe = summe
-					erg.verstoesse.append(v)
+				if k != i and k != j:
+					_dreieck_pruefen(erg, gemeldet, distanzen, ids[i], ids[k], ids[j])
 	return erg
+
+
+## Prüft ein Dreieck: direkte Strecke a–c gegen den Umweg über b. Fehlt ein Paar, meldet es
+## `_fehlt_melden` und zählt das Dreieck nicht.
+static func _dreieck_pruefen(erg: DistanzErgebnis, gemeldet: Dictionary, distanzen: Dictionary, a: int, b: int, c: int) -> void:
+	var ab: Vector2i = Vector2i(mini(a, b), maxi(a, b))
+	var bc: Vector2i = Vector2i(mini(b, c), maxi(b, c))
+	var vollstaendig: bool = true
+	for paar: Vector2i in [ab, bc]:
+		if not distanzen.has(paar):
+			_fehlt_melden(erg, gemeldet, paar)
+			vollstaendig = false
+	if not vollstaendig:
+		return
+	erg.dreiecke_geprueft += 1
+	var summe: int = (distanzen[ab] as int) + (distanzen[bc] as int)
+	var direkt: int = distanzen[Vector2i(a, c)] as int
+	if direkt > summe:
+		var v: DistanzVerstoss = DistanzVerstoss.new()
+		v.art = ART_DREIECK
+		v.haefen = [a, b, c]
+		v.distanz = direkt
+		v.summe = summe
+		erg.verstoesse.append(v)
 
 
 static func _fehlt_melden(erg: DistanzErgebnis, gemeldet: Dictionary, paar: Vector2i) -> void:

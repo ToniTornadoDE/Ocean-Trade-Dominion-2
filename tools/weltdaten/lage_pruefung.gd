@@ -66,7 +66,7 @@ class LageVerstoss:
 class LageErgebnis:
 	extends RefCounted
 	## Alle gefundenen Verstöße, leer = bestanden.
-	var verstoesse: Array = []
+	var verstoesse: Array[LageVerstoss] = []
 
 	## Wahr ohne Verstoß.
 	func bestanden() -> bool:
@@ -119,13 +119,17 @@ static func referenzraum_pruefen(haefen: Dictionary, boegen: Dictionary) -> Lage
 		for n: int in range(liste.size()):
 			var bogen: Array = liste[n] as Array
 			var k: Vector2i = bogen[1] as Vector2i
-			if k.x < K_X_MIN or k.x > K_X_MAX or k.y < K_Y_MIN or k.y > K_Y_MAX:
+			if not _im_k_bereich(k):
 				erg.verstoesse.append(_verstoss(ART_KONTROLLPUNKT, [paar.x, paar.y], k))
 			if n < liste.size() - 1:
 				var v: Vector2i = bogen[2] as Vector2i
 				if not _im_raum(v):
 					erg.verstoesse.append(_verstoss(ART_VERBINDUNG, [paar.x, paar.y], v))
 	return erg
+
+
+static func _im_k_bereich(p: Vector2i) -> bool:
+	return p.x >= K_X_MIN and p.x <= K_X_MAX and p.y >= K_Y_MIN and p.y <= K_Y_MAX
 
 
 static func _im_raum(p: Vector2i) -> bool:

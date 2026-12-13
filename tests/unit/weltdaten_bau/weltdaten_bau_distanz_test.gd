@@ -108,3 +108,30 @@ func test_dreieck_fehlendes_paar_ist_verstoss() -> void:
 	var erg: PruefungDistanz.DistanzErgebnis = PruefungDistanz.dreiecksregel_pruefen(ids, d)
 	assert_bool(erg.bestanden()).is_false()
 	assert_str((erg.verstoesse[0] as PruefungDistanz.DistanzVerstoss).art).is_equal(PruefungDistanz.ART_FEHLT)
+
+
+# AC 1: Bandgrenzen werden nach innen gerundet (GDD Beispiel Dakar-Durban 33670: 287 bis 387)
+func test_band_grenzen_runden_nach_innen() -> void:
+	var erg: PruefungDistanz.DistanzErgebnis = PruefungDistanz.toleranzband_pruefen({PAAR_14: 286}, {PAAR_14: 33670}, 150, 1)
+	var v: PruefungDistanz.DistanzVerstoss = erg.verstoesse[0] as PruefungDistanz.DistanzVerstoss
+	assert_int(v.band_von).is_equal(287)
+	assert_int(v.band_bis).is_equal(387)
+	assert_bool(PruefungDistanz.toleranzband_pruefen({PAAR_14: 287}, {PAAR_14: 33670}, 150, 1).bestanden()).is_true()
+	assert_bool(PruefungDistanz.toleranzband_pruefen({PAAR_14: 387}, {PAAR_14: 33670}, 150, 1).bestanden()).is_true()
+	assert_bool(PruefungDistanz.toleranzband_pruefen({PAAR_14: 388}, {PAAR_14: 33670}, 150, 1).bestanden()).is_false()
+
+
+# Gemeldeter Bereich und im_band stimmen für alle Längen überein
+func test_band_bereich_deckt_sich_mit_im_band() -> void:
+	for laenge: int in range(9990, 10040):
+		var erg: PruefungDistanz.DistanzErgebnis = PruefungDistanz.toleranzband_pruefen({PAAR_14: 1}, {PAAR_14: laenge}, 150, 1)
+		var v: PruefungDistanz.DistanzVerstoss = erg.verstoesse[0] as PruefungDistanz.DistanzVerstoss
+		for d: int in range(v.band_von - 2, v.band_bis + 3):
+			var erlaubt: bool = d >= v.band_von and d <= v.band_bis
+			assert_bool(PruefungDistanz.im_band(d, laenge, 150, 1)).is_equal(erlaubt)
+
+
+func test_band_laenge_ohne_distanz_ist_verstoss() -> void:
+	var erg: PruefungDistanz.DistanzErgebnis = PruefungDistanz.toleranzband_pruefen({}, {PAAR_14: 10000}, 150, 1)
+	assert_int(erg.verstoesse.size()).is_equal(1)
+	assert_str((erg.verstoesse[0] as PruefungDistanz.DistanzVerstoss).art).is_equal(PruefungDistanz.ART_FEHLT)
