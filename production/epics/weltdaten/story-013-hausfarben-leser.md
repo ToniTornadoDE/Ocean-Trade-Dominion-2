@@ -1,12 +1,12 @@
 # Story 013: HausfarbenLeser (schmale Teilsicht für den Kern)
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus ADR-0004 Abschnitt 4 und 5 (Stufe 6); das GDD Weltdaten führt die Hausfarben nicht:*
 
-- [ ] `hex(&"minze")` liefert den Eintrag, etwa `"#B884F0"`, für einen gültigen Schlüssel; ein unbekannter Schlüssel liefert `""`.
-- [ ] Ein Eintrag, der nicht `#` plus genau sechs Hex-Ziffern ist (`"B884F0"`, `"#B884F"`, `"#GGGGGG"`), liefert `""` und erzeugt einen Protokolleintrag; die übrigen Einträge bleiben lesbar.
-- [ ] Fehlt `hausfarben.json` ganz, liefert jeder Schlüssel `""` und die Regeldaten laden.
+- [x] `hex(&"minze")` liefert den Eintrag, etwa `"#B884F0"`, für einen gültigen Schlüssel; ein unbekannter Schlüssel liefert `""`.
+- [x] Ein Eintrag, der nicht `#` plus genau sechs Hex-Ziffern ist (`"B884F0"`, `"#B884F"`, `"#GGGGGG"`), liefert `""` und erzeugt einen Protokolleintrag; die übrigen Einträge bleiben lesbar.
+- [x] Fehlt `hausfarben.json` ganz, liefert jeder Schlüssel `""` und die Regeldaten laden.
 
 ---
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_hausfarben_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/weltdaten/weltdaten_hausfarben_test.gd` besteht (5 Tests)
 
 ---
 
@@ -80,3 +80,16 @@
 
 - Depends on: `production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 3/3 belegt durch `weltdaten_hausfarben_test.gd` (AC-1 `test_hex_gueltiger_und_unbekannter_schluessel`, AC-2 `test_ungueltige_eintraege_werden_verworfen_und_protokolliert`, AC-3 `test_fehlende_datei_liefert_leere_strings`, `test_kaputter_text_und_falsche_form`).
+**Files**: `src/welt/hausfarben_leser.gd` (neu), `src/welt/darstellung.gd` (dritter Parameter `hausfarben_roh`, `hausfarben()`, `hausfarben_protokoll()`), Test.
+**Entscheidungen (ADR-Lücke, Empfehlung genommen)**:
+- Format `hausfarben.json`: `{"hausfarben": {"<schluessel>": "#RRGGBB"}}`; Hex groß oder klein erlaubt. ADR-0004 braucht dafür einen Nachtrag.
+- Protokoll der Hausfarben getrennt in `Darstellung.hausfarben_protokoll()`, damit `protokoll()` der Karte (Story 012) gleich bleibt und der Leser nur `hex` zeigt. Einträge: Stufe 6, Abschnitt `darstellung`, Feld `hausfarben`, Art `darstellung_fehlerhaft` (Kennung = Schlüssel) oder `darstellung_fehlt` (Kennung `hausfarben`).
+- Leerer Text, kein Objekt oder fehlendes `hausfarben` zählt als fehlende Datei.
+**Offen**: kein TR-Eintrag im Registry (architecture-review bitten). Anschluss von `hausfarben.json` an `RegeldatenLader` folgt mit dem Host.

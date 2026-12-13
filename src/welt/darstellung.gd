@@ -6,7 +6,9 @@
 ##
 ## Aufbau der Datei: `{"haefen": [{"id", "karte_x", "karte_y", "namen_seite"}],
 ## "distanzen": [{"hafen_a", "hafen_b", "boegen": [{"a": P, "k": P, "b": P}]}]}` mit
-## `P = {"x": "…", "y": "…"}`. Küstenlinien und Hausfarben lesen spätere Stories.
+## `P = {"x": "…", "y": "…"}`. Küstenlinien liest eine spätere Story. Die Hausfarben stehen in
+## `hausfarben.json` (`{"hausfarben": {"<schluessel>": "#RRGGBB"}}`) und gehen über `hausfarben()`
+## als `HausfarbenLeser` an den Kern.
 class_name Darstellung
 extends RefCounted
 
@@ -30,12 +32,16 @@ var _seiten: Dictionary = {}
 var _boegen: Dictionary = {}
 var _fehler: Array[Vector2i] = []
 var _protokoll: Array[Verstoss] = []
+var _hausfarben: HausfarbenLeser = null
+var _hausfarben_protokoll: Array[Verstoss] = []
 
 
 ## Liest `roh` (Text von `weltkarte.json`) gegen die Häfen und Paare von `welt`. Jeder Fehler
-## bleibt lokal; die Eingaben ändert der Aufruf nicht.
-static func aus_text(roh: String, welt: WeltLeser) -> Darstellung:
+## bleibt lokal; die Eingaben ändert der Aufruf nicht. `hausfarben_roh` ist der Text von
+## `hausfarben.json`; ein leerer Text gilt als fehlende Datei (jeder Schlüssel ergibt `""`).
+static func aus_text(roh: String, welt: WeltLeser, hausfarben_roh: String = "") -> Darstellung:
 	var d: Darstellung = Darstellung.new()
+	d._hausfarben = HausfarbenLeser.aus_text(hausfarben_roh, d._hausfarben_protokoll)
 	var json: JSON = JSON.new()
 	var wurzel: Variant = json.data if json.parse(roh) == OK else null
 	if not (wurzel is Dictionary):
@@ -73,6 +79,17 @@ func boegen(hafen_a: int, hafen_b: int) -> Array:
 		punkte.assign(b)
 		kopie.append(punkte)
 	return kopie
+
+
+## Schmale Teilsicht der Hausfarben für den Kern (ADR-0004 Abschnitt 4). Immer gültig, auch ohne Datei.
+func hausfarben() -> HausfarbenLeser:
+	return _hausfarben
+
+
+## Protokolleinträge der Stufe 6 zu `hausfarben.json` (Art `ART_FEHLT` oder `ART_FEHLERHAFT`,
+## Kennung `hausfarben` oder der Schlüssel). Getrennt vom Protokoll der Karte. Frische Kopie.
+func hausfarben_protokoll() -> Array[Verstoss]:
+	return _hausfarben_protokoll.duplicate()
 
 
 ## Paare (x = `hafen_a`, y = `hafen_b`) mit fehlerhaften Darstellungsdaten. Frische Kopie.
