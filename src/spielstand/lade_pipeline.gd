@@ -27,6 +27,10 @@ enum Status {
 	LEER,
 	## Mindestens ein Platz ist da, aber keiner ist gültig.
 	BESCHAEDIGT,
+	## Schritt 5: ein Abschnitt ist neuer als der Build oder ein Schlüssel ist unbekannt.
+	BITTE_AKTUALISIEREN,
+	## Schritt 5: eine Migration scheiterte oder ein Abschnitt fehlt ohne vorgesehenen Startzustand.
+	MIGRATION_GESCHEITERT,
 }
 
 ## Platzname im Store `plaetze` (ADR-0002 §2).
@@ -92,6 +96,8 @@ class Ergebnis:
 	var zuletzt_aktiv: int = -1
 	## Aus `klein`; -1, wenn der Eintrag fehlt.
 	var zielzeit: int = -1
+	## Ergebnis von Schritt 5; null, solange Schritt 5 nicht lief ([method abschnitte_setzen]).
+	var migration: AbschnittMigration.Ergebnis = null
 
 
 var _adapter: SpeicherAdapter
@@ -101,6 +107,9 @@ var _offene_id: int = -1
 var _schritt: _Schritt = _Schritt.RUHT
 var _ergebnis: Ergebnis = Ergebnis.new()
 var _plaetze_antwort: AdapterFormat.LesenAntwort = null
+var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
+var _quellen: Dictionary = {}
+var _schritt5: bool = false
 
 
 ## [param adapter] ist der rohe Speicher, [param pruefer] der Port zu Schritt 1,
@@ -109,6 +118,16 @@ func _init(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer, erste_auftrag_i
 	_adapter = adapter
 	_pruefer = pruefer
 	_naechste_id = erste_auftrag_id
+
+
+## Schaltet Schritt 5 ein (Story 014): Nach der Platzwahl prüft und migriert die Pipeline die
+## Abschnitte auf einer Kopie. [param quellen] bildet `einstieg`, `logbuch`, `messung` und
+## `prognose` auf ihre [EigenabschnittQuelle] ab. Vor [method starten] aufrufen; ohne diesen
+## Aufruf endet die Pipeline nach Schritt 3.
+func abschnitte_setzen(fachabschnitte: Array[AbschnittMigration.Fachabschnitt], quellen: Dictionary) -> void:
+	_fachabschnitte = fachabschnitte
+	_quellen = quellen
+	_schritt5 = true
 
 
 ## Startet das Laden; ein zweiter Aufruf tut nichts. Das Ergebnis kommt über [signal fertig].
@@ -231,6 +250,15 @@ func _platz_auswerten() -> void:
 	var b: GelesenerPlatz = platz_pruefen(&"B", texte[PLATZ_B]) if b_da else null
 	var gewaehlt: GelesenerPlatz = platz_waehlen(a, b)
 	if gewaehlt != null:
+		if _schritt5:
+			var migration: AbschnittMigration.Ergebnis = AbschnittMigration.ausfuehren(
+					gewaehlt, _fachabschnitte, _quellen)
+			_ergebnis.migration = migration
+			if migration.status != AbschnittMigration.Status.OK:
+				_ende(Status.BITTE_AKTUALISIEREN
+						if migration.status == AbschnittMigration.Status.BITTE_AKTUALISIEREN
+						else Status.MIGRATION_GESCHEITERT)
+				return
 		_ergebnis.platz = gewaehlt
 		_ende(Status.GEWAEHLT)
 	elif a_da or b_da:

@@ -597,11 +597,11 @@ stories:
     name: "Ladepipeline Schritt 5: Abschnitte prüfen und migrieren"
     file: "production/epics/spielstand/story-014-abschnittsmigration.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-013"
     name: "Journal: Einträge anhängen, log_beginn und Kürzen"
     file: "production/epics/spielstand/story-013-journal-kuerzen.md"

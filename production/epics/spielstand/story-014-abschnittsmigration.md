@@ -1,12 +1,12 @@
 # Story 014: Ladepipeline Schritt 5 — Abschnitte prüfen und migrieren
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_abschnittsmigration_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 12 Tests grün; Suite `bash tools/ci/run-tests.sh` Exit 0 (886 Tests)
 
 ---
 
@@ -79,3 +79,18 @@
 
 - Depends on: `production/epics/spielstand/story-009-eigenabschnitte.md`, `production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md`, `production/epics/spielstand/story-006-lwss-kopf-abschnitte.md`
 - Unlocks: Story 015, 030
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13. AC-23 durch 12 Tests in `spielstand_abschnittsmigration_test.gd` belegt (alpha v1 einmal, v3, gamma, beta mit/ohne Migration, messung, logbuch, prognose fehlend; zusätzlich messung/prognose zu neu, kein Schreibzugriff, Platz bytegleich).
+
+**Eigene Entscheidungen** (ADR-Lücken):
+- `AbschnittMigration.Fachabschnitt` ist der Stub-Port für Fachsysteme (Version, `migrieren`, `startzustand_vorgesehen(schema)`, `startzustand`); Story 030 ersetzt ihn durch den Kern.
+- `LadePipeline.abschnitte_setzen(...)` schaltet Schritt 5 ein; ohne Aufruf endet die Pipeline wie in Story 010. Neue Status `BITTE_AKTUALISIEREN`, `MIGRATION_GESCHEITERT` hinten am Enum; `Ergebnis.migration` trägt Werte (nur bei OK) und den scheiternden Schlüssel.
+- Eintrag `prognose` in `verwaltung` ist `{"version", "inhalt"}`, Quelle unter dem Schlüssel `prognose`; im Ergebnis steht der migrierte Inhalt. Fehlt `verwaltung` ganz, wird es mit leerer Prognose angelegt.
+- `log` wird unverändert durchgereicht (keine Version geprüft).
+- `spielstand.gd` nicht angefasst.
+
+**Offen**: Formatmigration (Story 015) fehlt; Zerlegen liest nur Formatversion 1. Kein iPhone-Nachweis nötig.
