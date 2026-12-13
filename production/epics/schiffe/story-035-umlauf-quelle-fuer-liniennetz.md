@@ -32,6 +32,8 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und `bedarf_vorschau` aus `umlauf_s
 
 ## Acceptance Criteria
 
+- [ ] **AC-B1** (aus schiffe/003 AC-6 verschoben) GIVEN eine Linie mit einem Abschnitt von 670 sm und `takt_s` 21600, WHEN die Umlaufquelle mit der Bezugsklasse aus `Bezugsklasse.bestimmen` rechnet, THEN ergibt sich bei 2 K und 1 H zugeteilten Schiffen `umlauf_s` 204840 und Bedarf 10, bei 1 K und 2 H `umlauf_s` 140000 und Bedarf 7 (mit `reise_s`/`halt_s` aus schiffe/002).
+
 *Aus `design/gdd/liniennetz-und-takt.md` (AC-4, AC-32 Teil `reise_s`) und `design/gdd/schiffe-und-reisen.md` (Folgen für die Planung):*
 
 - [ ] **Liniennetz AC-4** GIVEN Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Hochseefrachter (Geschwindigkeit 1800, `halt_s` 3000) und `zeit_faktor_pm` 500, WHEN `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, THEN ist es 66000 beziehungsweise 72000; der gleich lange Umweg ersetzt keinen Abschnitt.

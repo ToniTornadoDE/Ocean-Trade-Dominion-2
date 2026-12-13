@@ -1115,11 +1115,11 @@ stories:
     name: "Bezugsklasse einer Linie für die Planung"
     file: "production/epics/schiffe/story-003-bezugsklasse-fuer-planung.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "wirtschaft-008"
     name: "Modulhülle Wirtschaft, WirtschaftApi und Startzustand"
     file: "production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md"
