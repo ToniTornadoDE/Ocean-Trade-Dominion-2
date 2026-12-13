@@ -1,12 +1,12 @@
 # Story 020: Bauwerkzeug, Namensschlüssel und Texttabelle
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -57,6 +57,7 @@
 
 - `tools/weltdaten/name_pruefung.gd`
 - `tests/unit/weltdaten_bau/weltdaten_bau_namen_test.gd`
+- `tools/weltdaten/name_pruefung.gd.uid`, `tests/unit/weltdaten_bau/weltdaten_bau_namen_test.gd.uid`
 
 ---
 
@@ -72,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_namen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (Suite 521 Tests, Exit 0)
 
 ---
 
@@ -80,3 +81,15 @@
 
 - Depends on: None
 - Unlocks: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+
+- API: `NamePruefung.name_key_pruefen(eintraege: Array, schluessel_menge: Variant = null) -> Array[String]` liefert alle Fehlermeldungen (leer = bestanden); der Aufrufer (Story 022) bricht bei Fehlern den Build ab. Jede Meldung nennt Eintrag-`id` und Schlüssel.
+- Entscheidung: `schluessel_menge = null` prüft nur das Muster (Texttabelle nicht angebunden, Story 022 vermerkt das im Protokoll). Eine übergebene leere Menge ist streng: jeder Schlüssel fehlt.
+- Entscheidung: Eintrag ohne oder mit nicht-textem `name_key` ist ein Fehler.
+- Hilfsfunktion `schluessel_aus_tabelle(Dictionary)` liefert nur die sortierten Schlüssel; Texte fließen nicht ein (AC-3). Format der echten Tabelle bleibt offen (Lokalisierungs-ADR).
+- Tests: `weltdaten_bau_namen_test.gd`, 11 Fälle; Gesamtsuite 521 Tests, Exit 0.
