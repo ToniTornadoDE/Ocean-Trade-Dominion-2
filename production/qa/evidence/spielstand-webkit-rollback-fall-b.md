@@ -1,6 +1,6 @@
 # Beleg: WebKit-Rollback-Test, Fall B und Auswertung (Spielstand-Story 003)
 
-Status: **Gerätelauf 2026-12-13: Fall A und Fall B bestanden.** Rollback-Entscheid: vom Nutzer einzutragen.
+Status: **Gerätelauf 2026-12-13: Fall A und Fall B bestanden.** Rollback-Entscheid (Nutzer, 2026-12-13): kein Rollback, ADR-0002 bleibt unverändert.
 
 ## Gerätefrei erledigt
 - Brücke (`tests/web/rollback_bruecke.js`): `fallBStart` (eine Transaktion auf `plaetze`: Wächter 2, neuer Block rund 5 MB zweimal, dann billige Lesezugriffe, damit die Transaktion `halten` ms offen bleibt), Marke `fallB` in `klein` (`leseMarker`, `schreibeMarker`, `markeFertig`), `beanspruchen` für den zweiten Tab.
@@ -45,7 +45,7 @@ Ergebnis des Vorlaufs: siehe Abschnitt "Chromium-Vorlauf mit Ersatz" unten (3 vo
 
 Satz: **bestanden** (Gerätelauf 2026-12-13). Rohprotokolle: `production/qa/evidence/spielstand-geraetelauf-2026-12-13/protokoll/` (168 Dateien), Auswertung: `…/auswertung.txt`.
 
-Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss; alle weiteren Stories des Epics bleiben liegen. Der ADR-Status wird nur vom Nutzer geändert. Rollback-Entscheid: nicht Teil dieser Story, vom Nutzer einzutragen: ______
+Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss; alle weiteren Stories des Epics bleiben liegen. Der ADR-Status wird nur vom Nutzer geändert. Rollback-Entscheid (Nutzer, 2026-12-13): kein Rollback, ADR-0002 bleibt unverändert.
 
 ## Chromium-Vorlauf mit Ersatz (2026-12-12, gerätefrei)
 
