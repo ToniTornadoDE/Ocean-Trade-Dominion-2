@@ -1190,11 +1190,11 @@ stories:
     name: "Mit dem Kern: Laden bis zur Übernahme (Schritte 6 bis 11)"
     file: "production/epics/spielstand/story-030-kern-laden-uebernahme.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "nach simulationskern-052 mergen (src/kern/)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-021"
     name: "schiffe_bedarf und bedarf_vorschau"
     file: "production/epics/liniennetz/story-021-schiffe-bedarf-und-vorschau.md"

@@ -415,6 +415,18 @@ func laden_starten(stand_quelle: Callable) -> bool:
 	return true
 
 
+## Die Besitz-Zähler des laufenden Verlaufs.
+func besitz() -> Besitz:
+	_maschine_bauen()
+	return _besitz
+
+
+## Die Warteschlange des laufenden Verlaufs.
+func warteschlange() -> EreignisWarteschlange:
+	_maschine_bauen()
+	return _schlange
+
+
 ## Der [Laden]-Ablauf des Kerns; null vor [method laden_starten].
 func laden() -> Laden:
 	return _laden
@@ -646,12 +658,12 @@ func _abschnitte_werte() -> Dictionary:
 
 
 # Baut Warteschlange, Log, Lauf, Dienst und Nachholen, einmal je Verlauf; [param neu] verwirft sie.
-func _maschine_bauen(neu: bool = false) -> void:
+func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: EreignisWarteschlange = null) -> void:
 	if _nachholen != null and not neu:
 		return
 	_journal_loesen()
-	_schlange = EreignisWarteschlange.new()
-	_besitz = Besitz.new()
+	_schlange = schlange if schlange != null else EreignisWarteschlange.new()
+	_besitz = besitz if besitz != null else Besitz.new()
 	_log = KommandoLog.new()
 	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
 			_ereignisse_je_sekunde_max)
@@ -801,7 +813,10 @@ func _auf_laden_bereit() -> void:
 	for modul: Fachsystem in _geordnet:
 		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[String(modul.schluessel())]
 		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
-	_maschine_bauen(true)
+	if stand.fehler_wert >= 0:
+		_fehler_port.zaehler().wert = stand.fehler_wert
+	_maschine_bauen(true, stand.besitz, stand.schlange)
+	_laden_zeiten_uebernehmen(stand)
 	for eingearbeitet: Kommando in stand.log:
 		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
 	if stand.termine.is_valid():
@@ -824,6 +839,22 @@ func _auf_laden_bereit() -> void:
 	if _rechnet:
 		_zustand.geladen()
 		_nachholen_beginnen()
+
+
+# Besuch und Fenster aus dem kleinen Eintrag (Story spielstand/030): zuletzt_aktiv, letzter Eingriff im Log, Zielzeit.
+# Das Fenster ist nach dem Neubau geschlossen; die Zielzeit wirkt erst, wenn der Fensterzustand im Platz steht.
+func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
+	var ergebnis: LadeErgebnis = _laden.ergebnis() if _laden != null else null
+	if ergebnis == null:
+		return
+	var letzter_eingriff_s: int = -1
+	for kommando: Kommando in stand.log:
+		if kommando.besitzer == KommandoDienst.BESITZER_SPIELER:
+			letzter_eingriff_s = maxi(letzter_eingriff_s, kommando.zeitstempel)
+	if _besuch != null:
+		_besuch.laden(ergebnis.zuletzt_aktiv, letzter_eingriff_s)
+	if _fenster != null:
+		_fenster.zielzeit_uebernehmen(ergebnis.zielzeit)
 
 
 # Prüft den Stand vor jeder Änderung: ohne Stand, ohne gültige Spielzeit oder mit einem Abschnitt,

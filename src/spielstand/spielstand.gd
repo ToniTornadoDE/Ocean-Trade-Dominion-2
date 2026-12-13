@@ -171,6 +171,72 @@ func neue_welt_abschnitte() -> Dictionary:
 	return abschnitte
 
 
+## Wandelt das Ergebnis der Ladepipeline in das [LadeErgebnis] für den Kern (Story 030, ADR-0002 §9, §17).
+## L1 gilt bei gewähltem Platz; dort tragen [member LadeErgebnis.eintraege_fehlen],
+## [member LadeErgebnis.zuletzt_aktiv] und [member LadeErgebnis.zielzeit] die Werte der Pipeline.
+## Leer ergibt L2, neuere Version L4, Migration L5, beide Plätze ungültig L6, ungültige Regeldaten L7,
+## fehlender oder nicht beanspruchbarer Speicher L10 mit Grund `nicht_verfuegbar`. Zwei Fälle haben
+## keinen Code in Einstieg Regel 2 und tragen den Code &"" mit einem Grund: `woanders_geoeffnet`
+## (Gesperrt) und `lesen_gescheitert` (Laden gescheitert).
+func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
+	var le: LadeErgebnis = LadeErgebnis.new()
+	le.ursache = ergebnis.ursache
+	match ergebnis.status:
+		LadePipeline.Status.GEWAEHLT:
+			le.code = &"L1"
+			le.eintraege_fehlen = ergebnis.eintraege_fehlen()
+			le.zuletzt_aktiv = ergebnis.zuletzt_aktiv
+			le.zielzeit = ergebnis.zielzeit
+		LadePipeline.Status.LEER:
+			le.code = &"L2"
+		LadePipeline.Status.BITTE_AKTUALISIEREN:
+			le.code = &"L4"
+			le.grund = &"bitte_aktualisieren"
+		LadePipeline.Status.MIGRATION_GESCHEITERT:
+			le.code = &"L5"
+			le.grund = &"migration_gescheitert"
+		LadePipeline.Status.BESCHAEDIGT:
+			le.code = &"L6"
+			le.grund = &"beide_plaetze_ungueltig"
+		LadePipeline.Status.REGELDATEN_UNGUELTIG:
+			le.code = &"L7"
+			le.grund = &"spieldaten_beschaedigt"
+		LadePipeline.Status.BEANSPRUCHEN_GESCHEITERT:
+			if ergebnis.adapter_ergebnis == &"woanders_geoeffnet":
+				le.grund = &"woanders_geoeffnet"
+			else:
+				le.code = &"L10"
+				le.grund = &"nicht_verfuegbar"
+		LadePipeline.Status.LESEN_GESCHEITERT:
+			le.grund = &"lesen_gescheitert"
+	return le
+
+
+## Wandelt den gewählten, migrierten Platz in den [LadeStand] für die Schritte 7 bis 11 (Story 030).
+## Nur Fachabschnitte gehen hinein, mit der Build-Version aus [member LadePipeline.Ergebnis.versionen];
+## `log`, `verwaltung` und die Eigenabschnitte bleiben beim Spielstand. Der Kopf trägt Spielzeit,
+## Regeldaten-Version und `journal_basis`. Log, Journal-Einträge und Warteschlange füllt diese Story nicht
+## (Story 033; der Kern schreibt den Abschnitt `kern` noch nicht). Ohne Platz oder ohne Migration: leerer Stand.
+func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
+	var stand: LadeStand = LadeStand.new()
+	if ergebnis.platz == null:
+		return stand
+	stand.kopf.spielzeit_s = ergebnis.platz.spielzeit
+	stand.kopf.schema_version = ergebnis.platz.schema_version
+	stand.kopf.regeldaten_version = ergebnis.platz.regeldaten_version
+	stand.kopf.journal_basis = ergebnis.platz.journal_basis
+	if ergebnis.migration == null:
+		return stand
+	for schluessel: Variant in ergebnis.versionen.keys():
+		if not ergebnis.migration.abschnitte.has(schluessel):
+			continue
+		var wert: Variant = ergebnis.migration.abschnitte[schluessel]
+		var werte: Array = (wert as Array).duplicate(true) if wert is Array else []
+		stand.abschnitte[String(schluessel)] = LadeStand.Abschnitt.new(
+				ergebnis.versionen[schluessel] as int, werte)
+	return stand
+
+
 ## Prüft die Schlüssel, die Fachsysteme anmelden (Build-Prüfung, Spielstand AC-13).
 ## Liefert die verbotenen Schlüssel; leer heißt: bestanden.
 static func reservierte_schluessel_finden(fachsystem_schluessel: Array[StringName]) -> Array[StringName]:

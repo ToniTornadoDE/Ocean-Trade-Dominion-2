@@ -1,8 +1,9 @@
 ## Der gelesene Stand, den der Spielstand dem Kern für die Schritte 7 bis 11 der Ladereihenfolge
 ## übergibt (ADR-0002 §9, Story 049). Reine Werteklasse ohne Verhalten.
 ##
-## VORLÄUFIG: Die Form ist die kerneigene Entsprechung zu [code]PlatzFormat.Abschnitt[/code]; der Kern
-## kennt den Spielstand nicht (Architekturscan). Die Angleichung leistet spielstand/story-030.
+## Die Form ist die kerneigene Entsprechung zu [code]PlatzFormat.Abschnitt[/code]; der Kern kennt den
+## Spielstand nicht (Architekturscan). Die Wandlung aus dem Pipeline-Ergebnis leistet der Spielstand
+## ([code]Spielstand.lade_stand_bauen[/code], spielstand/story-030).
 class_name LadeStand
 extends RefCounted
 
@@ -37,3 +38,12 @@ var loeschen_ab: Callable = Callable()
 ## [code]func(lauf: EreignisLauf) -> void[/code]: reiht die gespeicherten Termine ein; darf leer sein.
 ## VORLÄUFIG, bis die Warteschlange im Platz steht.
 var termine: Callable = Callable()
+## Fehlerzähler E aus dem Abschnitt `kern`; -1 heißt: nicht gesetzt, E bleibt unberührt.
+var fehler_wert: int = -1
+## Besitz-Zähler aus dem Abschnitt `kern`; null heißt: nicht gesetzt, der Kern beginnt mit frischen Zählern.
+var besitz: Besitz = null
+## Warteschlange (Termine) aus dem Abschnitt `kern`; null heißt: nicht gesetzt, der Kern beginnt leer.
+## Zufall entfällt: Der Kern hält keinen eigenen Zufallszustand (Story spielstand/030).
+## VORLÄUFIG: Der Kern schreibt den Abschnitt `kern` noch nicht in den Platz; bis dahin füllt der Spielstand
+## diese drei Felder nicht und der Kern wendet sie nur an, wenn sie gesetzt sind.
+var schlange: EreignisWarteschlange = null

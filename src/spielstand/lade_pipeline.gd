@@ -112,6 +112,9 @@ class Ergebnis:
 	var zielzeit: int = -1
 	## Ergebnis von Schritt 5; null, solange Schritt 5 nicht lief ([method abschnitte_setzen]).
 	var migration: AbschnittMigration.Ergebnis = null
+	## Build-Version je Fachabschnitt (Schlüssel als StringName); die migrierten Werte tragen diese Version.
+	## Gesetzt mit [member migration].
+	var versionen: Dictionary = {}
 
 
 	## Fehlen Einträge (ADR-0002 §18)? Wahr nur, wenn ein Platz gewählt wurde, die Marke
@@ -314,6 +317,8 @@ func _platz_auswerten() -> void:
 			var migration: AbschnittMigration.Ergebnis = AbschnittMigration.ausfuehren(
 					gewaehlt, _fachabschnitte, _quellen)
 			_ergebnis.migration = migration
+			for fach: AbschnittMigration.Fachabschnitt in _fachabschnitte:
+				_ergebnis.versionen[fach.schluessel()] = fach.version()
 			if migration.status != AbschnittMigration.Status.OK:
 				_ende(Status.BITTE_AKTUALISIEREN
 						if migration.status == AbschnittMigration.Status.BITTE_AKTUALISIEREN
