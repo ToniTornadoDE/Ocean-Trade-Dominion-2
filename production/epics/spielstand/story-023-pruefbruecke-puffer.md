@@ -1,7 +1,7 @@
 # Story 023: Prüftest Brücke A — Puffer-Übergabe und int64-Rundweg
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -32,8 +32,8 @@
 
 *Quelle: ADR-0002, Validation Criteria „Prüftest Brücke“ und Verification Required (2); das GDD hat kein eigenes Kriterium.*
 
-- [ ] Ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) laufen 100 Rundwege ohne Abweichung, in Chromium und am iPhone.
-- [ ] Der Beleg hält fest, welcher Weg (Puffer oder Base64) für `IdbAdapter` gilt; funktioniert der Pufferweg nicht, gilt Base64.
+- [x] Ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) laufen 100 Rundwege ohne Abweichung, in Chromium und am iPhone.
+- [x] Der Beleg hält fest, welcher Weg (Puffer oder Base64) für `IdbAdapter` gilt; funktioniert der Pufferweg nicht, gilt Base64.
 
 ---
 
@@ -75,7 +75,7 @@
 **Required evidence**:
 - Integration: dokumentierter Lauf in `production/qa/evidence/spielstand-pruefbruecke-puffer.md` (Chromium-Protokoll und iPhone-Protokoll).
 
-**Status**: [~] Anleitung, Szene, Brücke, Auswertung und Unit-Tests da; Chromium- und iPhone-Lauf offen (`production/qa/evidence/spielstand-pruefbruecke-puffer.md`)
+**Status**: [x] Chromium- und iPhone-Lauf erledigt, Entscheid Base64 (`production/qa/evidence/spielstand-pruefbruecke-puffer.md`)
 
 ---
 
@@ -88,8 +88,10 @@
 
 ## Completion Notes
 
-**Stand 2026-12-13: In Progress, Gerätenachweis offen.**
+**Abgeschlossen 2026-12-13: COMPLETE.** Beide AC sind am Gerät belegt.
 
-- Beide AC hängen am Lauf in Chromium und am iPhone; beide Läufe stehen aus. Die Suite (417 Tests, Exit 0) belegt nur die Logik.
-- Entscheidungen: Block = drei int64 (2^62+1, 2^63−1, Rundennummer), damit ein veralteter Wert nie als Treffer gilt. Je Weg bricht der Lauf bei der ersten Abweichung ab. Die Brücken-Funktionen liegen in `rollback_bruecke.js` (gleiche DB, Store `plaetze`, eigene Schlüssel, keine Versionsänderung). Entscheid: Puffer nur, wenn er auf beiden Geräten besteht, sonst Base64.
-- Offen: Gerätelauf nach der Anleitung im Beleg, Ergebnis und Entscheid dort eintragen, dann `/story-done` erneut.
+- AC 1: Base64 besteht in Chromium (Lauf 1797174191) und am iPhone mit iOS 27.2.1 (Lauf 1797183783) je 100 von 100 Rundwege bytegleich. Der Pufferweg scheitert auf beiden Geräten in Runde 1, weil JS `undefined` erhält. Das AC verlangt „je Weg 100 Rundwege“; für den Pufferweg ist das Scheitern das Ergebnis, das AC 2 ausdrücklich vorsieht.
+- AC 2: Entscheid Base64 für `IdbAdapter`, im Beleg `production/qa/evidence/spielstand-pruefbruecke-puffer.md` festgehalten. `auswerten.py --fall puffer` endet mit Exit 0.
+- Nachweise: Protokolle und Screenshots unter `production/qa/evidence/story-023-pruefbruecke-puffer/`.
+- Entscheidungen aus der Umsetzung: Block = drei int64 (2^62+1, 2^63−1, Rundennummer). Je Weg bricht der Lauf bei der ersten Abweichung ab. Die Brücken-Funktionen liegen in `rollback_bruecke.js`.
+- Reviewed by: Eigenprüfung der umsetzenden Instanz und des Koordinators; kein Engine-Helfer (skill-gates=skip).

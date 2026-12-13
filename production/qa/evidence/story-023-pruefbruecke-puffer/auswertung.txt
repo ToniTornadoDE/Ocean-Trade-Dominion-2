@@ -1,0 +1,5 @@
+Brücke A, Chromium/anderes, Lauf 1797174191, Weg puffer: BEFUND (Runde 1: JS erhielt keinen Puffer, sondern: undefined; JS sah undefined)
+Brücke A, Chromium/anderes, Lauf 1797174191, Weg base64: BESTANDEN
+Brücke A, iPhone, Lauf 1797183783, Weg puffer: BEFUND (Runde 1: JS erhielt keinen Puffer, sondern: undefined; JS sah undefined)
+Brücke A, iPhone, Lauf 1797183783, Weg base64: BESTANDEN
+Gesamtauswertung: Weg für IdbAdapter = base64

@@ -2,7 +2,7 @@
 
 Story: `production/epics/spielstand/story-023-pruefbruecke-puffer.md`
 ADR: ADR-0002 §5, Verification Required (2), Validation Criteria „Prüftest Brücke“.
-Stand: 2026-12-13. **Chromium-Lauf erledigt (2026-12-13), iPhone-Lauf offen.** Der Pufferweg scheitert schon in Chromium; nach der Regel „Puffer nur, wenn er auf allen Geräten besteht“ fällt der Entscheid damit auf Base64, sofern Base64 am iPhone besteht.
+Stand: 2026-12-13. **Beide Läufe erledigt (2026-12-13). Entscheid: Base64.** `auswerten.py --fall puffer` meldet „Weg für IdbAdapter = base64“, Exit 0 (`story-023-pruefbruecke-puffer/auswertung.txt`).
 
 ## Gebaut und geprüft (ohne Gerät)
 
@@ -51,6 +51,6 @@ Exit 0 nur, wenn Chromium und iPhone je einen Lauf haben und ein Weg auf beiden 
 | Gerät | Weg Puffer | Weg Base64 | JS sah (Puffer) | Protokolldateien |
 |---|---|---|---|---|
 | Chromium (Playwright, Godot 4.7.2 Web, 2026-12-13, Lauf 1797174191) | BEFUND, Runde 1: JS erhielt keinen Puffer | BESTANDEN, 100 von 100 | `undefined` | `story-023-pruefbruecke-puffer/protokoll-chromium/` (2 Dateien), Screenshot `01-chromium.png` |
-| iPhone (iOS und Safari-Version eintragen) | offen | offen | offen | offen |
+| iPhone (iOS 27.2.1, Safari aus iOS 27.2.1, HTTPS 192.168.1.109:8943, 2026-12-13, Lauf 1797183783) | BEFUND, Runde 1: JS erhielt keinen Puffer | BESTANDEN, 100 von 100 | `undefined` | `story-023-pruefbruecke-puffer/protokoll-iphone/` (2 Dateien), Screenshot `02-iphone.png` |
 
-**Entscheid für `IdbAdapter`:** vorläufig Base64 (Pufferweg in Chromium gescheitert: Godot 4.7.2 übergibt `PackedByteArray` als Methodenargument nicht als Puffer an JS). Endgültig nach dem iPhone-Lauf.
+**Entscheid für `IdbAdapter`:** Base64. Der Pufferweg scheitert auf beiden Geräten gleich: Godot 4.7.2 übergibt `PackedByteArray` als Methodenargument nicht als Puffer an JS, dort kommt `undefined` an. Base64 besteht auf beiden Geräten 100 von 100 Rundwege bytegleich. Gilt für Story 027.

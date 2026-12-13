@@ -1,0 +1,12 @@
+{
+  "art": "bruecke_schluessel",
+  "befund": "",
+  "bestanden": true,
+  "detail": "11 Werte bis 2^63-1",
+  "lauf": "1797183816",
+  "pruefung": "bigint",
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "versuch": "schluessel-1797183816-bigint",
+  "zaehler": 147,
+  "server_ts": "2026-12-13T18:43:36.394813"
+}

@@ -2,7 +2,7 @@
 
 Story: `production/epics/spielstand/story-024-pruefbruecke-schluessel-res.md`
 ADR: ADR-0002 §3 und "Verification Required" (3), (4), (5).
-Stand: 2026-12-13. **Chromium-Lauf bestanden (2026-12-13), iPhone-Lauf offen.**
+Stand: 2026-12-13. **Beide Läufe bestanden (2026-12-13).** `auswerten.py --fall schluessel` meldet „Gesamtauswertung: bestanden“, Exit 0 (`story-024-pruefbruecke-schluessel/auswertung.txt`).
 
 ## Gebaut und geprüft (ohne Gerät)
 
@@ -55,9 +55,9 @@ Exit 0 nur, wenn Chromium und iPhone je einen Lauf haben und alle vier Prüfunge
 | Gerät | laden | reihenfolge | bigint | laenge | Auffüllung n=1, 2, 3 | Protokolldateien |
 |---|---|---|---|---|---|---|
 | Chromium (Playwright, Godot 4.7.2 Web, 2026-12-13, Lauf 1797174559) | BESTANDEN (15 506 Zeichen, Laden zur Laufzeit) | BESTANDEN (171 Schlüssel, Text zuerst) | BESTANDEN (11 Werte bis 2^63−1) | BESTANDEN (0, 4, 4, 4, 8, 1336) | n=1 `==`, n=2 ein `=`, n=3 keins | `story-024-pruefbruecke-schluessel/protokoll-chromium/` (4 Dateien), Screenshot `01-chromium.png` |
-| iPhone (iOS und Safari-Version) | offen | offen | offen | offen | offen | offen |
+| iPhone (iOS 27.2.1, Safari aus iOS 27.2.1, HTTPS 192.168.1.109:8943, 2026-12-13, Lauf 1797183816) | BESTANDEN (15 506 Zeichen, Laden zur Laufzeit) | BESTANDEN (171 Schlüssel, Text zuerst) | BESTANDEN (11 Werte bis 2^63−1) | BESTANDEN (0, 4, 4, 4, 8, 1336) | n=1 `==`, n=2 ein `=`, n=3 keins | `story-024-pruefbruecke-schluessel/protokoll-iphone/` (4 Dateien), Screenshot `02-iphone.png` |
 
 Hinweis Chromium: `Marshalls.raw_to_base64` mit leerem Puffer (n = 0) liefert `""`, schreibt aber `ERROR: Condition "ret.is_empty()" is true` (core_bind.cpp:1352) in die Konsole. Für Story 017 und 025: leere Puffer vor dem Aufruf abfangen, damit keine Fehlerzeile entsteht.
 
-**Weg für das Brücken-Skript (Story 025):** offen, bis `laden` auf beiden Geräten vorliegt; vorgesehen "Laden zur Laufzeit aus `res://`".
+**Weg für das Brücken-Skript (Story 025):** Laden zur Laufzeit aus `res://` (`FileAccess.get_file_as_string` und `JavaScriptBridge.eval`), auf beiden Geräten bestanden. Die Einbettung in die Seite ist nicht geprüft und wird nicht gebraucht.
 **Befund für ADR-0002:** keiner bisher. Zeigt `raw_to_base64` im Web eine andere Auffüllung als in Godot headless, ist das ein Befund für ADR-0002 (Story 017).

@@ -1,7 +1,7 @@
 # Story 024: Prüftest Brücke B — binäre Schlüssel, `getBigInt64`, `res://`-Laden, Base64
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -32,10 +32,10 @@
 
 *Quelle: ADR-0002, Verification Required (3), (4), (5) und GDD AC-11 / AC-41 (Base64 auf dem Gerät); das GDD hat für Schlüssel und `res://` kein eigenes Kriterium.*
 
-- [ ] Einträge mit Schlüsseln aus Log-Index und Generation (8 Byte Big Endian) kommen in Chromium und auf dem iPhone in numerischer Reihenfolge zurück; die Text-Schlüssel `waechter` und `ersetzen_offen` stehen davor.
-- [ ] `DataView.getBigInt64` vergleicht Generationen bis 2^63−1 ohne Abweichung in beiden Browsern.
-- [ ] Das Brücken-Skript lässt sich im Export aus `res://` laden und ausführen; der Beleg nennt den Weg (Laden zur Laufzeit, Einbettung in die Seite).
-- [ ] Die Längen aus AC-11 (n = 0, 1, 2, 3, 4, 1000 → 0, 4, 4, 4, 8, 1336) gelten auch im Web-Build und auf dem iPhone.
+- [x] Einträge mit Schlüsseln aus Log-Index und Generation (8 Byte Big Endian) kommen in Chromium und auf dem iPhone in numerischer Reihenfolge zurück; die Text-Schlüssel `waechter` und `ersetzen_offen` stehen davor.
+- [x] `DataView.getBigInt64` vergleicht Generationen bis 2^63−1 ohne Abweichung in beiden Browsern.
+- [x] Das Brücken-Skript lässt sich im Export aus `res://` laden und ausführen; der Beleg nennt den Weg (Laden zur Laufzeit, Einbettung in die Seite).
+- [x] Die Längen aus AC-11 (n = 0, 1, 2, 3, 4, 1000 → 0, 4, 4, 4, 8, 1336) gelten auch im Web-Build und auf dem iPhone.
 
 ---
 
@@ -76,7 +76,7 @@
 **Required evidence**:
 - Integration: dokumentierter Lauf in `production/qa/evidence/spielstand-pruefbruecke-schluessel.md` (Chromium und iPhone).
 
-**Status**: [~] Beleg mit Anleitung angelegt; Chromium- und iPhone-Lauf offen
+**Status**: [x] Chromium- und iPhone-Lauf bestanden
 
 ---
 
@@ -88,6 +88,18 @@
 ---
 
 ## Completion Notes
+
+**Abgeschlossen 2026-12-13: COMPLETE.** Alle vier AC sind in Chromium (Lauf 1797174559) und am iPhone mit iOS 27.2.1 (Lauf 1797183816) bestanden; `auswerten.py --fall schluessel` endet mit Exit 0.
+
+- AC 1: 169 Schlüssel aus Log-Index und Generation (16 Byte Big Endian) kommen numerisch geordnet zurück, `ersetzen_offen` und `waechter` stehen davor.
+- AC 2: `getBigInt64` vergleicht 11 Werte bis 2^63−1 richtig, auch 2^53 gegen 2^53+1.
+- AC 3: Weg für das Brücken-Skript ist Laden zur Laufzeit aus `res://`. Die Einbettung in die Seite ist nicht geprüft.
+- AC 4: Längen 0, 4, 4, 4, 8, 1336 gelten im Web-Build auf beiden Geräten.
+- Hinweis für Story 017 und 025: `Marshalls.raw_to_base64` mit leerem Puffer schreibt eine Engine-Fehlerzeile, liefert aber `""`. Leere Puffer vorher abfangen.
+- Nachweise: Protokolle und Screenshots unter `production/qa/evidence/story-024-pruefbruecke-schluessel/`, Beleg `production/qa/evidence/spielstand-pruefbruecke-schluessel.md`.
+- Reviewed by: Eigenprüfung der umsetzenden Instanz und des Koordinators; kein Engine-Helfer (skill-gates=skip).
+
+### Notizen aus der Umsetzung
 
 **Stand 2026-12-13: In Progress, Gerätelauf offen.** Alles ohne Gerät ist umgesetzt: Szene `?szene=schluessel` mit vier Prüfungen (laden, reihenfolge, bigint, laenge), Brücken-Funktionen, Auswertung `--fall schluessel`, 10 Unit-Tests (Suite 431 Tests, Exit 0), Export des Presets Testbau, Anleitung im Beleg.
 

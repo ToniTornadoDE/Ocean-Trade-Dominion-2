@@ -1,0 +1,12 @@
+{
+  "art": "bruecke_schluessel",
+  "befund": "",
+  "bestanden": true,
+  "detail": "n=0:len=0:ende='', n=1:len=4:ende='==', n=2:len=4:ende='Y=', n=3:len=4:ende='ZF', n=4:len=8:ende='==', n=1000:len=1336:ende='=='",
+  "lauf": "1797183816",
+  "pruefung": "laenge",
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "versuch": "schluessel-1797183816-laenge",
+  "zaehler": 147,
+  "server_ts": "2026-12-13T18:43:36.438248"
+}

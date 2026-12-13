@@ -1,0 +1,9 @@
+Brücke B, Chromium/anderes, Lauf 1797174559, laden: BESTANDEN [Weg: FileAccess.get_file_as_string(res://) + JavaScriptBridge.eval, nicht in die Seite eingebettet; 15506 Zeichen]
+Brücke B, Chromium/anderes, Lauf 1797174559, reihenfolge: BESTANDEN [171 Schlüssel, 16 Byte, Text zuerst]
+Brücke B, Chromium/anderes, Lauf 1797174559, bigint: BESTANDEN [11 Werte bis 2^63-1]
+Brücke B, Chromium/anderes, Lauf 1797174559, laenge: BESTANDEN [n=0:len=0:ende='', n=1:len=4:ende='==', n=2:len=4:ende='Y=', n=3:len=4:ende='ZF', n=4:len=8:ende='==', n=1000:len=1336:ende='==']
+Brücke B, iPhone, Lauf 1797183816, laden: BESTANDEN [Weg: FileAccess.get_file_as_string(res://) + JavaScriptBridge.eval, nicht in die Seite eingebettet; 15506 Zeichen]
+Brücke B, iPhone, Lauf 1797183816, reihenfolge: BESTANDEN [171 Schlüssel, 16 Byte, Text zuerst]
+Brücke B, iPhone, Lauf 1797183816, bigint: BESTANDEN [11 Werte bis 2^63-1]
+Brücke B, iPhone, Lauf 1797183816, laenge: BESTANDEN [n=0:len=0:ende='', n=1:len=4:ende='==', n=2:len=4:ende='Y=', n=3:len=4:ende='ZF', n=4:len=8:ende='==', n=1000:len=1336:ende='==']
+Gesamtauswertung: bestanden

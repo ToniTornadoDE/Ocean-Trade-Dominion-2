@@ -303,11 +303,11 @@ stories:
     name: "[iPhone] Prüftest Brücke A: Puffer-Übergabe und int64-Rundweg"
     file: "production/epics/spielstand/story-023-pruefbruecke-puffer.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-009"
     name: "Reservierte Abschnitte und EigenabschnittQuelle"
     file: "production/epics/spielstand/story-009-eigenabschnitte.md"
@@ -321,8 +321,8 @@ stories:
     name: "[iPhone] Prüftest Brücke B: binäre Schlüssel, getBigInt64, res://-Laden, Base64"
     file: "production/epics/spielstand/story-024-pruefbruecke-schluessel-res.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"

@@ -1,0 +1,12 @@
+{
+  "art": "bruecke_schluessel",
+  "befund": "",
+  "bestanden": true,
+  "detail": "Weg: FileAccess.get_file_as_string(res://) + JavaScriptBridge.eval, nicht in die Seite eingebettet; 15506 Zeichen",
+  "lauf": "1797183816",
+  "pruefung": "laden",
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "versuch": "schluessel-1797183816-laden",
+  "zaehler": 147,
+  "server_ts": "2026-12-13T18:43:36.249194"
+}
