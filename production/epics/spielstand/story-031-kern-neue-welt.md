@@ -33,6 +33,7 @@
 
 - [ ] **AC-14** GIVEN ein Stand in `FS`, WHEN „neue Welt“ gewählt wird, THEN öffnet zuerst das Gründungsblatt und danach der Bestätigungsstreifen mit „Diese Welt zuerst exportieren“; bricht der Spieler im Gründungsblatt oder im Streifen ab, bleiben beide Plätze bytegleich. Mit Bestätigung steigt die Generation, beide Plätze tragen den Startzustand, und alte Journal-Einträge werden nicht wiedergegeben, auch wenn `FS` ihr Löschen unterdrückt.
 - [ ] **AC-15** GIVEN eine neue Welt und ein verzögertes Schreiben der beiden ersten Plätze, WHEN vorher ein Spielerkommando eintrifft, THEN wird es abgelehnt; erst nach zwei Bestätigungen geht der Kern nach Live. Scheitert ein Schreiben, bleibt das Spiel beim Einstieg mit „Speichern nicht möglich“, und das Journal hat 0 Einträge. Wird danach einer der beiden Plätze beschädigt, lädt die neue Welt aus dem anderen.
+- [ ] **AC-B1** (Koordinator 2026-12-13 nach Empfehlung, aus dem Review von simulationskern/051; `design/gdd/spielstand.md` „Laden gescheitert → Bereit nach bestätigter neuer Welt“) GIVEN ein Spielstand in „Laden gescheitert“ nach zwei ungültigen Plätzen, WHEN über den echten Kern eine neue Welt gegründet und bestätigt wird, THEN liefert `welt_anlegen` eine gültige Generation, der Platz wird geschrieben und der Spielstand ist Bereit; nur `GESPERRT` (woanders geöffnet) liefert −1.
 
 ---
 
