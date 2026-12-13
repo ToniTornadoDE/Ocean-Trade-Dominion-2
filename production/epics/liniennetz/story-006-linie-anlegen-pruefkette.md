@@ -1,12 +1,12 @@
 # Story 006: Prüfkette von `linie_anlegen`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-37 (Zeilen `linie_anlegen`)** GIVEN je genau ein Fehler und sonst gültige Eingaben, WHEN die Prüfung läuft, THEN lautet der Grund: Häfen [1] oder [1, 2, 3, 4, 5] ergibt `haefen_zahl`; [1, 99] `hafen_unbekannt`; [1, 2, 1] `hafen_doppelt`; eigene aktive Linie [1, 2] und Häfen [1, 2] oder [2, 1] `linie_doppelt`; 12 aktive Linien und neue gültige Folge `linien_max`; Stufe 4 oder −1 `takt_ungueltig`. Zustand, Zähler, Prüfsumme und E bleiben unverändert.
-- [ ] Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht (ein Fall mit zwei Verstößen je benachbartem Paar).
-- [ ] **AC-5** GIVEN Besitzer 1 mit aktiver Linie [1, 2], WHEN er [1, 2, 3] prüft und Besitzer 2 ebenfalls [1, 2], THEN bestehen beide. GIVEN 12 aktive Linien, von denen eine aufgelöst ist, WHEN eine weitere geprüft wird, THEN besteht sie.
-- [ ] Linienzahl und Doppelprüfung zählen nur aktive Linien desselben Besitzers; aufgelöste Linien zählen nicht (Grundlage von AC-36).
+- [x] **AC-37 (Zeilen `linie_anlegen`)** GIVEN je genau ein Fehler und sonst gültige Eingaben, WHEN die Prüfung läuft, THEN lautet der Grund: Häfen [1] oder [1, 2, 3, 4, 5] ergibt `haefen_zahl`; [1, 99] `hafen_unbekannt`; [1, 2, 1] `hafen_doppelt`; eigene aktive Linie [1, 2] und Häfen [1, 2] oder [2, 1] `linie_doppelt`; 12 aktive Linien und neue gültige Folge `linien_max`; Stufe 4 oder −1 `takt_ungueltig`. Zustand, Zähler, Prüfsumme und E bleiben unverändert.
+- [x] Bei mehreren Fehlern gilt der Grund, der in der Tabelle zuerst steht (ein Fall mit zwei Verstößen je benachbartem Paar).
+- [x] **AC-5** GIVEN Besitzer 1 mit aktiver Linie [1, 2], WHEN er [1, 2, 3] prüft und Besitzer 2 ebenfalls [1, 2], THEN bestehen beide. GIVEN 12 aktive Linien, von denen eine aufgelöst ist, WHEN eine weitere geprüft wird, THEN besteht sie.
+- [x] Linienzahl und Doppelprüfung zählen nur aktive Linien desselben Besitzers; aufgelöste Linien zählen nicht (Grundlage von AC-36).
 
 ---
 
@@ -65,6 +65,7 @@
 
 - `src/systeme/liniennetz/pruefung/linie_anlegen_pruefung.gd`
 - `tests/unit/liniennetz/liniennetz_linie_anlegen_pruefung_test.gd`
+- `src/systeme/liniennetz/liniennetz.gd` (nur additiv: Prüfobjekt, `Aufrufe.linie_anlegen_pruefen`)
 
 ---
 
@@ -80,7 +81,7 @@
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_linie_anlegen_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 11 Tests grün (Suite 1388/1388, Exit 0)
 
 ---
 
@@ -88,3 +89,11 @@
 
 - Depends on: `production/epics/liniennetz/story-001-regeldaten-klasse-a-pruefen.md`, `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`
 - Unlocks: `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`
+
+---
+
+## Completion Notes
+
+- `LinieAnlegenPruefung.pruefen(zustand, besitzer, haefen, stufe) -> StringName` statt `(zustand, weltdaten, kommando)`: `linie_anlegen` ist kein Kommando, Weltdaten und Regeldaten kommen per Konstruktor. Kein `fehler_melden`, keine Zustandsänderung.
+- `LiniennetzApi.linie_anlegen_pruefen` ruft die Kette (PruefErgebnis mit Grund). `kommando_pruefen` blieb unverändert und wirkungsfrei.
+- Review: Selbstprüfung, keine BLOCKING-Befunde.

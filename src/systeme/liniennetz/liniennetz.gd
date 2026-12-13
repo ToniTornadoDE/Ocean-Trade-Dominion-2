@@ -27,6 +27,7 @@ var _regeldaten: LiniennetzRegeldaten
 var _welt: WeltLeser
 var _abschnitt: LiniennetzAbschnitt
 var _api: LiniennetzApi
+var _anlegen_pruefung: LinieAnlegenPruefung
 
 
 ## [param einstellungen] nur lesen, [param regeldaten] und [param welt] sind unveränderliche
@@ -37,6 +38,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_welt = welt
 	_abschnitt = LiniennetzAbschnitt.new(regeldaten, welt)
 	_api = Aufrufe.new(self)
+	_anlegen_pruefung = LinieAnlegenPruefung.new(regeldaten, welt)
 
 
 ## Zustand des Systems, zum Lesen für Tests und Lesesichten.
@@ -149,9 +151,11 @@ class Aufrufe:
 		return []
 
 
-	func linie_anlegen_pruefen(_besitzer: int, _haefen: Array[int], _stufe: int) -> PruefErgebnis:
+	## Wirkungsfreie Prüfkette von `linie_anlegen` (Story 006); meldet keinen Fehler.
+	func linie_anlegen_pruefen(besitzer: int, haefen: Array[int], stufe: int) -> PruefErgebnis:
 		var ergebnis: PruefErgebnis = PruefErgebnis.new()
-		ergebnis.grund = GRUND_NICHT_UMGESETZT
+		ergebnis.grund = _haus._anlegen_pruefung.pruefen(_haus.zustand(), besitzer, haefen, stufe)
+		ergebnis.angenommen = ergebnis.grund == &""
 		return ergebnis
 
 
