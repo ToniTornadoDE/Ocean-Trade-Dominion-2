@@ -102,3 +102,11 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 - AC-44 und AC-61 sind belegt, aber über statische Aufrufe; `Laden` ruft `JournalWiedergabe` nicht (Verdrahtung Schritt 11 offen, steht in den Completion Notes).
 - Behoben: `eintraege.pop_back()` im AC-71-Test entfernte den Eintrag Generation 5 sofort und ließ den Kommentar "älterer Doppelgänger" falsch; Eingabe und Kommentar jetzt eindeutig.
 - Befund (ADVISORY) `journal_wiedergabe.gd` `auswaehlen`: Ein beschädigter Eintrag mit Log-Index unter `log_ende` oder Generation unter `journal_basis` beendet die Auswahl ebenfalls und geht an `loeschen_ab`; das löscht dahinter liegende gültige Einträge. Auch ein beschädigter Doppelgänger mit gleichem Log-Index löscht den gültigen Eintrag. GDD Regel 26 ("beschädigter Eintrag beendet die Wiedergabe dort") legt das nicht fest; Entscheidung beim Spielstand-Epic nötig. Ohne lesbaren Kopf ist `log_index` des beschädigten Eintrags ohnehin nicht verlässlich.
+
+## Review 2026-12-13, zweiter Durchgang nach Story 048 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE; Status bleibt Complete. Suite 1258/1258, Exit 0.
+- AC-43 belegt: echter Haken aus `Nachholen`, `nachhol_sicherung_s` aus Klasse B; Sicherung genau einmal (`sicherungen() == 1`) nach Ereignis 2 (Spielzeit T + 20), Neustart endet mit der Prüfsumme des ununterbrochenen Laufs.
+- AC-71 belegt für `journal_basis` 4 (aus den geschriebenen Platz-Bytes gelesen) und Wirkung von Eintrag 101. ADVISORY: Der Doppelgänger aus Generation 3 beweist die Basis-Untergrenze nicht, weil bei gleichem Log-Index ohnehin die höhere Generation gilt; die Untergrenze belegt `test_eintrag_unter_basis_oder_im_platz_enthalten_wirkt_nicht`. ADVISORY: "Neuladen als Generation 6" ist nur Kommentar und Testname; Generation 6 geht nirgends in die Prüfung ein, und der Neustart läuft vom `KernFork`-Duplikat statt aus den Platz-Bytes (Abschnittsübernahme ist Story 032). Der Platz des Tests hat leere Abschnitte (`{}`).
+- Offen unverändert: Verdrahtung Schritt 11 und der ADVISORY-Befund zu `auswaehlen` (Spielstand-Epic).
+- Die Completion-Note (5) zu `nachhol_sicherung_s` als Test-Konstante ist durch den Nachtrag Sprint 9 überholt (Wert kommt jetzt aus der Fixture).

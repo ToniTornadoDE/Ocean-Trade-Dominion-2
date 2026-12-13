@@ -102,3 +102,13 @@ Während des Nachholens wird alle `nachhol_sicherung_s` (30, vorläufig, Klasse 
 - Nebenänderung: `_ereignisse` zählt jetzt je Ereignis statt am Scheibenende, damit der Haken die Zahl der gerechneten Ereignisse sieht; nach jeder Scheibe unverändert.
 - `nachhol_sicherung_s` als Text `"30"` in Klasse B der Fixture ergänzt.
 - Fork: `kern_fork.gd` unberührt, enthält weder Haken noch `platz_schreiben` (Quelltextprüfung im Test). `kern.gd` unberührt; Verdrahtung ist Story 049.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE; Status bleibt Complete.
+- ACs 1 bis 7 sind durch Tests belegt (Grenzwerte frist-1 und frist, Neubeginn des Vergleichs, offener Journal-Eintrag, drei Scheibengrößen, Kopf mit `journal_basis` 4 und 5, Abwesenheit 0). Suite 1258/1258, Exit 0.
+- Nebenänderung `_ereignisse` je Ereignis (`nachholen.gd` Zeile 158): geprüft. Nach jeder Scheibe gleicher Wert wie vorher (Zählung vorher am Scheibenende mit `gelaufen`); einziger weiterer Leser ist `simulationskern_journal_wiedergabe_test.gd` Zeile 158. AC-2 belegt den Zwischenstand (1 im Haken).
+- ADVISORY: `test_fork_hat_keinen_haken_...` prüft den Fork per Quelltext-Suche; belegt nur, dass der Name fehlt, nicht das Verhalten. Reicht, solange der Fork keine Ports kennt.
+- ADVISORY: `sicherung_kopf` hat `regeldaten_version = 0` als Vorgabewert; die Verdrahtung (Story 049) muss den echten Wert übergeben.
+- ADVISORY: Fällt der gemeldete Zähler zurück (Host-Neustart), feuert nichts, bis er die alte Basis übersteigt. ADR V7 regelt das nicht; Entscheidung bei host/story-014.
+- Kein Widerspruch zu ADR-0001 (Nachtrag V7); `Kern.sichtbare_zeit_setzen` selbst ist Story 049.
