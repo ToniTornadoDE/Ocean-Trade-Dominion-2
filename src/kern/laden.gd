@@ -62,6 +62,21 @@ func ohne_platz() -> bool:
 	return _ergebnis != null and (_ergebnis.code == &"L2" or _ergebnis.code == &"L6")
 
 
+## true, wenn das Laden scheiterte (L4 bis L9). Der Kern bleibt in Laden; die Quellen erhielten
+## keinen Wert, die Plätze blieben unberührt, und dieser Ablauf schreibt nichts (Regel 26, AC-46).
+## Das gilt für eine neuere Schema-Version (L4), einen scheiternden Abschnitt oder eine entfallene
+## Ereignisart ohne Migration (L5) und Regeldaten mit Phase 255 (die Meldung des Laders, L7).
+func gescheitert() -> bool:
+	if _ergebnis == null:
+		return false
+	return _ergebnis.code in [&"L4", &"L5", &"L6", &"L7", &"L8", &"L9"]
+
+
+## Der Grund des gescheiterten Ladens; &"" ohne Ergebnis.
+func grund() -> StringName:
+	return _ergebnis.grund if _ergebnis != null else &""
+
+
 ## Der Nutzer bestätigt ausdrücklich eine neue Welt. Wirkt nur bei [method ohne_platz]; gibt dann true.
 func neue_welt_bestaetigen() -> bool:
 	if not ohne_platz():
