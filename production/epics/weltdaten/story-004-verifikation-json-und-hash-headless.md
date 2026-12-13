@@ -1,12 +1,12 @@
 # Story 004: Verifikation JSON-Strings und SHA-256 (headless)
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -71,7 +71,7 @@ Der Test läuft headless mit dem Befehl aus `project.yaml` / `tests/README.md`. 
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_engine_verifikation_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt und grün
 
 ---
 
@@ -79,3 +79,15 @@ Der Test läuft headless mit dem Befehl aus `project.yaml` / `tests/README.md`. 
 
 - Depends on: `production/epics/weltdaten/story-003-abdruck-kodierung.md`
 - Unlocks: `production/epics/weltdaten/story-005-verifikation-web-export.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Kriterien**: 3/3 belegt (headless), Test `tests/unit/weltdaten/weltdaten_engine_verifikation_test.gd`
+- AC 1: `test_json_string_bleibt_string_und_zahl_bleibt_zahl`. Kein Befund: JSON-Strings bleiben `String`.
+- AC 2: `test_sha256_leere_bytefolge`, `test_sha256_abc`, `test_sha256_eine_mebibyte_nullbytes`.
+- AC 3: `test_abdruck_der_festen_eingabe_gleicht_der_referenz`. Referenz `AbdruckReferenz.ABDRUCK` = `add818d2dc6ebd1c2748ab388277481550604b01ba360fbbebb597f8deafeb1b` (Godot 4.7.2 headless, Linux); Story 005 vergleicht sie im Browser.
+- Entscheidung: Bei leerer Bytefolge wird `update` nicht aufgerufen (die Engine meldet sonst `len == 0`-Fehler, das Ergebnis bliebe gleich).
+- Der Referenzwert ist Ausgabe des Codes selbst; er sichert Plattformgleichheit und Stabilität, nicht die Richtigkeit der Kodierung (die belegt Story 003).
