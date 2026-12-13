@@ -1,12 +1,12 @@
 # Story 021: Bauwerkzeug, Abdrücke je Version und Kennungsliste
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regeln 4 und 14, AC-11, AC-12):*
 
-- [ ] Zu gespeicherter Version V: Ändert sich ein Regeldaten-Wert bei gleicher Version, bricht der Build ab; mit neuer Version besteht er und ergänzt `abdruecke.json` um den neuen Eintrag.
-- [ ] Bei gleicher Version bestehen geänderte Darstellungsdaten, geänderte Texte, geänderte Werkzeug-Konstanten und eine andere Reihenfolge in der Datei.
-- [ ] Enthält `kennungen.json` eine entfernte Kennung und wird sie neu vergeben, bricht der Build ab; neue, noch nie vergebene Kennungen bestehen und werden ergänzt.
+- [x] Zu gespeicherter Version V: Ändert sich ein Regeldaten-Wert bei gleicher Version, bricht der Build ab; mit neuer Version besteht er und ergänzt `abdruecke.json` um den neuen Eintrag.
+- [x] Bei gleicher Version bestehen geänderte Darstellungsdaten, geänderte Texte, geänderte Werkzeug-Konstanten und eine andere Reihenfolge in der Datei.
+- [x] Enthält `kennungen.json` eine entfernte Kennung und wird sie neu vergeben, bricht der Build ab; neue, noch nie vergebene Kennungen bestehen und werden ergänzt.
 
 ---
 
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_version_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 17 Tests grün
 
 ---
 
@@ -79,3 +79,19 @@
 
 - Depends on: `production/epics/weltdaten/story-003-abdruck-kodierung.md`
 - Unlocks: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Suite `bash tools/ci/run-tests.sh` Exit 0; `weltdaten_bau_version_test.gd` 17 Tests grün.
+
+**Dateien**: `tools/weltdaten/versionspeicher.gd` (Klasse `VersionSpeicher`), `tests/unit/weltdaten_bau/weltdaten_bau_version_test.gd`. `src/welt/` unverändert.
+
+**Entscheidungen** (ADR-Lücken, Empfehlung genommen):
+- `abdruecke.json`: `{"versionen": [{"regeldaten_version": "1", "abdruecke": {"welt": "<hex>"}}]}`. Versionen vergleichen als Ganzzahl (`"1.0"` = `"1"`). Bei bekannter Version müssen Abschnittsmenge und Abdrücke gleich sein; fehlender oder neuer Abschnitt zählt als Änderung. Alte Einträge bleiben Byte für Byte erhalten.
+- `kennungen.json`: `{"kennungen": {"region|hafen|klasse": {"<id>": "aktiv"|"entfernt"}}}`. Verschwindet eine Kennung, wird sie `entfernt`; kehrt sie zurück, bricht der Build ab. Doppelte oder nicht ganzzahlige Kennung bricht ebenfalls ab. Distanzen haben keine Kennung und fehlen.
+- `mantel_bauen(version, abschnitte)` schreibt den Mantel aus ADR-0004 §1 (Version einmal oben, `abdruck` auf oberster Ebene je Abschnitt); ein Test lädt ihn mit `RegeldatenLader`.
+- Keine Prüfung, dass eine neue Version größer als die bisherigen ist (nicht in der Story).
+
+**Offen**: Datei-E/A und Aufruf in Story 022. Werkzeug-Konstanten und Darstellung liegen außerhalb des Abschnitts `welt`; der Test belegt das nur strukturell (Abdruck hängt allein am Mantel-Inhalt).
