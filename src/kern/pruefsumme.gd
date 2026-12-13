@@ -129,7 +129,11 @@ static func _wert_lesen(bytes: PackedByteArray, pos: int, ziel: PackedInt64Array
 		return pos + 8
 	if n < 0:
 		return -1
-	pos += 8
+	return _inhalt_lesen(typ, n, bytes, pos + 8, ziel)
+
+
+## Liest den Inhalt eines Wertes (Text, Bytes, Liste, Tabelle) ab `pos`; Position dahinter oder -1.
+static func _inhalt_lesen(typ: int, n: int, bytes: PackedByteArray, pos: int, ziel: PackedInt64Array) -> int:
 	match typ:
 		WertbaumKodierer.TYP_TEXT, WertbaumKodierer.TYP_BYTES:
 			if pos + n > bytes.size():
@@ -138,15 +142,15 @@ static func _wert_lesen(bytes: PackedByteArray, pos: int, ziel: PackedInt64Array
 				ziel.append(bytes[pos + i])
 			return pos + n
 		WertbaumKodierer.TYP_LISTE:
-			for i: int in n:
-				pos = _wert_lesen(bytes, pos, ziel)
-				if pos < 0:
-					return -1
-			return pos
+			return _werte_lesen(bytes, pos, n, ziel)
 		WertbaumKodierer.TYP_TABELLE:
-			for i: int in n * 2:
-				pos = _wert_lesen(bytes, pos, ziel)
-				if pos < 0:
-					return -1
-			return pos
+			return _werte_lesen(bytes, pos, n * 2, ziel)
 	return -1
+
+
+static func _werte_lesen(bytes: PackedByteArray, pos: int, anzahl: int, ziel: PackedInt64Array) -> int:
+	for i: int in anzahl:
+		pos = _wert_lesen(bytes, pos, ziel)
+		if pos < 0:
+			return -1
+	return pos

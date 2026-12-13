@@ -83,11 +83,12 @@
 - Unlocks: Story 007, 008, 010, 014, 016, 019
 
 ## Completion Notes
-**Completed**: 2026-12-13
+**Completed**: 2026-12-13 (nachgeholt: /code-review und /story-done nach SKILL.md)
 **Criteria**: 3/3 passing (AC-02, AC-03, Fixture ST und `platz_st.bin`)
-**Deviations**: None. Advisory: `platz_st.bin` ist mit dem eigenen Kodierer erzeugt; die Unabhängigkeit sichern `test_golden_kopf_steht_unabhaengig_fest` und `test_abschnitt_hat_schluessel_version_laenge_und_inhalt` (Kopf und Rahmen von Hand). Der Epic-Eintrag in `EPIC.md` und `sprint-status.yaml` sind nicht nachgezogen (vom Koordinator).
-**Test Evidence**: `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` (11 Tests), Suite `bash tools/ci/run-tests.sh` Exit 0
-**Reviewed by**: self, no independent review (`/code-review` selbst ausgeführt: APPROVED WITH SUGGESTIONS, Doc-Kommentar behoben)
+**Deviations**: None gegen GDD und ADR-0002 §7. Advisory (behoben): `PlatzFormat.bauen` war 42 Zeilen lang (Grenze 40); Kopf und Abschnittsrahmen sind in `_kopf_bytes` und `_haenge_abschnitt` ausgelagert, Bytes unverändert (Golden-Test grün).
+**Golden-Datei**: `platz_st.bin` stammt vom eigenen Kodierer. Unabhängig geprüft: alle elf Kopffelder von Hand gegen ADR-0002 §7 und GDD Regel 4 (`test_golden_kopf_steht_unabhaengig_fest`); zusätzlich Dekodierung der Datei mit einem getrennten Python-Leser (Länge 721 gleich Dateigröße, 5 Abschnitte aufsteigend nach UTF-8-Bytes, Rahmenlängen stimmen, alle Tabellen sortiert, Sicherungszeit 1797163200, Kommandoart als Name). Rest-Zirkularität: Der Wertbaum-Inhalt der Abschnitte ist Ausgabe des Kodierers von Kern-Story 001; seine Korrektheit sichern dessen Tests, nicht diese Datei. Die Datenprüfsumme steht 0: Story 008 muss `platz_st.bin` neu erzeugen.
+**Test Evidence**: `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` (11 Tests), Suite `bash tools/ci/run-tests.sh` Exit 0 (417 Testfälle)
+**Reviewed by**: lead-programmer (/code-review nach SKILL.md, APPROVED WITH SUGGESTIONS, Suggestion behoben; Agenten-Gates QL-TEST-COVERAGE und LP-CODE-REVIEW nicht als eigene Helfer gestartet)
 
 ## Calls beyond the design
 - Feld „Länge“ im Kopf ist die Länge des ganzen Blocks inklusive Kopf (`PlatzFormat.bauen`); GDD Edge Case „Länge passt nicht zum Block“ stützt das · kept 2026-12-13

@@ -84,11 +84,16 @@ Die Prüfsumme des Zustands beweist den Determinismus (Regel 10). Sie läuft üb
 - Unlocks: `story-023-nachholen-in-scheiben.md`, `story-026-fork-tiefe-kopie.md`
 
 ## Completion Notes
-**Completed**: 2026-12-13
-**Criteria**: 2/2 passing (AC-16, AC-17), none deferred
-**Deviations**: None. Kein Code in `src/kern/kern.gd`, keine ADR berührt.
-**Test Evidence**: `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd`, 15 Tests, Suite `bash tools/ci/run-tests.sh` Exit 0 (406 Testfälle)
-**Reviewed by**: self, no independent review (`/code-review` selbst gelesen; Engine-Helferagent nicht startbar)
+**Completed**: 2026-12-13 (nachgeholt: /code-review und /story-done nach SKILL.md) | **Verdikt**: COMPLETE WITH NOTES
+**Criteria**: 2/2 passing (AC-16, AC-17), none deferred. Konstanten P1, P2, B1, B2 gleich GDD-Variablentabelle; P1 und P2 per Rechnung prim; Rechenbeispiel 1431104176 und leere Folge 2^31+1 nachgerechnet.
+**Deviations** (ADVISORY, GDD-Widersprüche, an `game-designer` gemeldet, nichts in `design/` geändert):
+- GDD Formel `pruefsumme` sagt „Systemschlüssel sortiert“; ADR-0005 §1 und die Story sagen Systemordnung (`identitaet`, `liniennetz`, `schiffe`, ...), die nicht alphabetisch ist. Der Code folgt der Systemordnung, `kern` zuerst. Auf die Prüfwerte der Golden-Runs wirkt das, sobald es welche gibt.
+- GDD nennt je Abschnitt „Schlüssel, Version und Länge“; der Code schreibt Schlüssel (mit Längenwort) und Version, aber kein eigenes Längenwort für den Abschnittsinhalt. Auslegung des GDD offen.
+- Typmarken als eigene Wörter: GDD beschreibt sie nicht (Eigene Entscheidung, unten).
+- Behoben: `_wert_lesen` überschritt die Komplexität 10; der Inhaltsteil liegt jetzt in `_inhalt_lesen` und `_werte_lesen`, Verhalten unverändert.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd`, 15 Tests, Suite Exit 0 (417 Testfälle)
+**Reviewed by**: lead-programmer (/code-review nach SKILL.md, APPROVED WITH SUGGESTIONS; Agenten-Gates nicht als eigene Helfer gestartet)
+**Offen**: Kern-Abschnitt (Fehlerzähler E, Warteschlange) ist nur als `AbschnittSchreiber`-Eingabe getestet; die Felder liefert die Story, die sie anlegt.
 
 ## Calls beyond the design
 - Abschnitt `kern` steht vor den Systemen der Systemordnung (`ZAEHLENDE_ABSCHNITTE` in `src/kern/pruefsumme.gd`); das GDD sagt nur "Systemschlüssel sortiert", die Story "Systemordnung". Drift-Wächter-Test gegen `Kern.SYSTEMORDNUNG`. · kept 2026-12-13

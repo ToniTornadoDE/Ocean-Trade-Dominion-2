@@ -82,10 +82,11 @@
 ---
 
 ## Completion Notes
-
-**Completed**: 2026-12-13 | **Verdikt**: COMPLETE WITH NOTES
+**Completed**: 2026-12-13 (nachgeholt: /code-review und /story-done nach SKILL.md) | **Verdikt**: COMPLETE WITH NOTES
+**Criteria**: 3/3 passing, AC 2 und AC 3 nur als Haken (siehe unten)
 - AC-13: `Spielstand.reservierte_schluessel_finden` (statisch) nennt den Schlüssel; Test je fünf Schlüssel. Die Anbindung an die echte Registrierung bleibt Story 030.
-- AC 2: `eigenabschnitt_anmelden` weist Fremdschlüssel und zweite Quelle ab und vermerkt sie in `anmeldefehler()`; das Scheitern des Starts verdrahtet erst `laden_starten` (Folge-Story).
-- AC 3: `eigenabschnitte_ziehen()` und `eigenabschnitte_uebernehmen()` sind die Haken für Platzbau und Laden; die Aufrufe aus Platzbau und Ladereihenfolge entstehen mit deren Stories (LWSS-Kopf Story 006).
-- Eigene Entscheidung: `spielstand.gd` neu angelegt (ohne `_init(uhr, adapter)`); tiefe Kopie per `duplicate(true)`.
-- Review (code-review): APPROVED WITH SUGGESTIONS, keine Pflichtänderung.
+- AC 2: `eigenabschnitt_anmelden` weist Fremdschlüssel und zweite Quelle ab und vermerkt sie in `anmeldefehler()`. Das Scheitern des Starts verdrahtet erst `laden_starten` (Folge-Story).
+- AC 3: `eigenabschnitte_ziehen()` und `eigenabschnitte_uebernehmen()` sind die Haken, mit Stub-Quellen geprüft. Der Aufruf aus dem Platzbau gehört zu Story 012 (Platzschreiben), der Aufruf beim Laden zu Story 010/030. Die frühere Notiz „entstehen mit Story 006“ war falsch: Story 006 baut nur `PlatzFormat` und kennt keine Quellen.
+**Deviations**: None gegen ADR-0002 §15. Advisory: `Spielstand` hat noch kein `_init(uhr, adapter)` aus ADR-0002 Key Interfaces (kommt mit der Ladepipeline); „reservierter Abschnitt ohne Quelle bleibt unverändert und wird zurückgeschrieben“ (Control Manifest) ist hier nicht gebaut und gehört zu Story 010/012.
+**Test Evidence**: `tests/unit/spielstand/spielstand_eigenabschnitte_test.gd` (9 Tests), Suite Exit 0 (417 Testfälle)
+**Reviewed by**: lead-programmer (/code-review nach SKILL.md, APPROVED WITH SUGGESTIONS, keine Pflichtänderung; Agenten-Gates nicht als eigene Helfer gestartet)

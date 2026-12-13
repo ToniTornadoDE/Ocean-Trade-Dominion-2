@@ -113,27 +113,9 @@ static func bauen(kopf: Kopf, abschnitte: Dictionary, uhr: UhrPort) -> Ergebnis:
 			ergebnis.fehler_pfad = kodiert.fehler_pfad
 			ergebnis.fehler_text = "Abschnitt \"%s\": %s" % [s, kodiert.fehler_text]
 			return ergebnis
-		var utf8: PackedByteArray = s.to_utf8_buffer()
-		rumpf.append(_TYP_TEXT)
-		_haenge_int64(rumpf, utf8.size())
-		rumpf.append_array(utf8)
-		_haenge_int64(rumpf, abschnitt.version)
-		_haenge_int64(rumpf, kodiert.bytes.size())
-		rumpf.append_array(kodiert.bytes)
+		_haenge_abschnitt(rumpf, s, abschnitt.version, kodiert.bytes)
 
-	var block: PackedByteArray = PackedByteArray()
-	block.append_array(KENNUNG)
-	_haenge_int64(block, kopf.formatversion)
-	_haenge_int64(block, kopf.schema_version)
-	_haenge_int64(block, kopf.regeldaten_version)
-	_haenge_int64(block, kopf.generation)
-	_haenge_int64(block, kopf.journal_basis)
-	_haenge_int64(block, kopf.sicherungsnummer)
-	_haenge_int64(block, kopf.spielzeit)
-	_haenge_int64(block, sicherungszeit_aus(uhr.jetzt_s()))
-	_haenge_int64(block, KOPF_BYTES + rumpf.size())
-	_haenge_int64(block, 0)
-	_haenge_int64(block, schluessel.size())
+	var block: PackedByteArray = _kopf_bytes(kopf, sicherungszeit_aus(uhr.jetzt_s()), KOPF_BYTES + rumpf.size(), schluessel.size())
 	block.append_array(rumpf)
 	ergebnis.ok = true
 	ergebnis.bytes = block
@@ -144,3 +126,25 @@ static func _haenge_int64(ziel: PackedByteArray, wert: int) -> void:
 	var o: int = ziel.size()
 	ziel.resize(o + 8)
 	ziel.encode_s64(o, wert)
+
+
+## Hängt einen Abschnittsrahmen an: Schlüssel als Text-Wert, Version, Länge, Inhalt.
+static func _haenge_abschnitt(ziel: PackedByteArray, schluessel: String, version: int, inhalt: PackedByteArray) -> void:
+	var utf8: PackedByteArray = schluessel.to_utf8_buffer()
+	ziel.append(_TYP_TEXT)
+	_haenge_int64(ziel, utf8.size())
+	ziel.append_array(utf8)
+	_haenge_int64(ziel, version)
+	_haenge_int64(ziel, inhalt.size())
+	ziel.append_array(inhalt)
+
+
+## Baut den Kopf (Kennung und elf int64-Felder); die Datenprüfsumme steht als 0.
+static func _kopf_bytes(kopf: Kopf, sicherungszeit: int, laenge: int, anzahl: int) -> PackedByteArray:
+	var block: PackedByteArray = PackedByteArray()
+	block.append_array(KENNUNG)
+	for feld: int in [kopf.formatversion, kopf.schema_version, kopf.regeldaten_version,
+			kopf.generation, kopf.journal_basis, kopf.sicherungsnummer, kopf.spielzeit,
+			sicherungszeit, laenge, 0, anzahl]:
+		_haenge_int64(block, feld)
+	return block
