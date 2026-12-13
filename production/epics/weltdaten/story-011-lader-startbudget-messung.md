@@ -55,7 +55,8 @@ Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt 
 ## Files
 
 - `tests/fixtures/weltdaten/welt_katalog_fabrik.gd`
-- `tests/unit/weltdaten/weltdaten_lader_budget_test.gd`
+- `tests/unit/weltdaten/weltdaten_lader_budget_test.gd` (nur Gültigkeit und Umfang der Kataloge)
+- `tools/ci/weltdaten_startbudget.gd` (Beleg-Skript mit Wanduhr, nicht in der Suite)
 - `production/qa/evidence/weltdaten-startbudget.md`
 
 ---
@@ -70,9 +71,9 @@ Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt 
 
 **Story Type**: Logic
 **Required evidence**:
-- Logic: `tests/unit/weltdaten/weltdaten_lader_budget_test.gd` — must exist and pass
+- Logic: `tests/unit/weltdaten/weltdaten_lader_budget_test.gd` — must exist and pass (Katalog-Fabrik); die Messung belegt `tools/ci/weltdaten_startbudget.gd` mit `production/qa/evidence/weltdaten-startbudget.md`
 
-**Status**: [x] Created, passes
+**Status**: [x] Created, passes (3 Tests); Messung per Beleg-Skript, Exit 1 bei Überschreitung
 
 ---
 
@@ -89,3 +90,5 @@ Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt 
 - Gemessen sind nur Stufen 1 und 2 (Stand des Laders). Die Messung ist nach Stufen 4 bis 6 zu wiederholen.
 - Testbuild-Chromium und iPhone nicht gemessen; Status bleibt In Progress, bis der Gerätenachweis vorliegt.
 - Entscheidung: 25-Häfen-Katalog nutzt 8 Regionen (Story nennt keine Zahl).
+- Review 2026-12-13: Die Wanduhr-Assertions (`Time.get_ticks_usec`) standen in der Unit-Suite und verstießen gegen die Determinismus-Regel der Coding Standards (ein langsamer oder belasteter CI-Lauf macht den Test rot, ohne dass sich Code ändert). Die Messung zog in `tools/ci/weltdaten_startbudget.gd` um (Exit 1 über Schwelle); die Suite prüft nur, dass die Kataloge laden und den Umfang haben. Lauf 2: MVP 8.734 ms, 25 Häfen 71.440 ms. Abweichung: AC 1 und 2 sind damit kein BLOCKING-Unit-Test mehr; das Skript muss bei Bedarf von Hand oder einem eigenen CI-Schritt laufen (offen: Entscheidung, ob CI es aufruft).
+- Offen: iPhone-Lauf und Testbuild-Chromium. Status bleibt In Progress.

@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `hausfarben.json` nach `src/welt/hausfarben_leser.gd` (weltdaten/story-013), geprüft gegen Abschnitt 4 (Ausnahme Hausfarben) und Abschnitt 5 Stufe 6. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `weltkarte.json` nach `src/welt/darstellung.gd` (weltdaten/story-012), geprüft gegen Weltdaten GDD Regel 11, Formeln (Kartenlänge) und Edge Cases. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Formate von `abdruecke.json` und `kennungen.json` nach `tools/weltdaten/versionspeicher.gd` (weltdaten/story-021). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -118,6 +120,13 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 - Ein Hafen ohne gültigen oder mit doppeltem Eintrag hat keine Lage (`hat_lage` ist false) und bleibt in den Regeldaten; Protokollart `darstellung_fehlerhaft`, Feld `haefen`, Kennung `id`. Fehlt die Datei ganz oder ist sie kein JSON-Objekt, steht jedes Paar in `darstellungsfehler()`, und das Protokoll erhält einen Eintrag der Art `darstellung_fehlt`.
 - Der Verbindungspunkt zweier Bögen ist `b` des ersten und `a` des zweiten Bogens. Dass beide gleich sind und der Knick höchstens `knick_max` beträgt, prüft das Bauwerkzeug (GDD Regel 11), nicht der Leser.
 - Der Leser bekommt die Häfen und Paare aus `WeltLeser` (`haefen()`, `distanz_paare()`). Er liest nur und berührt weder Regeldaten noch Abdruck. Der Anschluss an `RegeldatenLader` und `LadeBefund.darstellung` folgt in einer späteren Story.
+
+(Nachtrag 2026-12-13, Review weltdaten/story-013) **Format von `hausfarben.json`**, wie `HausfarbenLeser.aus_text(roh, protokoll)` in `src/welt/hausfarben_leser.gd` es liest; `Darstellung.aus_text(roh, welt, hausfarben_roh)` reicht den Text durch.
+
+- Aufbau: `{"hausfarben": {"<schluessel>": "#RRGGBB"}}`. Der Wert ist `#` und genau sechs Hex-Ziffern, Groß- oder Kleinschreibung; der Leser ändert die Schreibweise nicht. Die Schlüsselliste bleibt Regeldaten des Systems `identitaet` (Abschnitt 4).
+- Ein Eintrag mit anderem Wert oder Typ wird verworfen; `hex` liefert dafür `""`, die übrigen Einträge bleiben lesbar. Protokolleintrag der Stufe 6 mit Art `darstellung_fehlerhaft`, Abschnitt `darstellung`, Feld `hausfarben` und Kennung gleich dem Schlüssel.
+- Ein leerer Text, kein JSON-Objekt oder ein fehlendes oder falsch geformtes `hausfarben` gilt als fehlende Datei: jeder Schlüssel liefert `""`, ein Protokolleintrag mit Art `darstellung_fehlt` und Kennung `hausfarben`. Nie blockierend.
+- Das Protokoll der Hausfarben steht getrennt in `Darstellung.hausfarben_protokoll()` (Kopie); `Darstellung.protokoll()` der Karte bleibt unverändert. Der Anschluss an `RegeldatenLader` folgt mit dem Host.
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 
@@ -334,6 +343,7 @@ static func mit_abdruck_text(roh_text: String) -> String  # JSON-Text; "" für T
 # src/welt/darstellung.gd
 class_name Darstellung extends RefCounted
 func hausfarben() -> HausfarbenLeser                       # einzige Teilsicht, die an den Kern geht
+func hausfarben_protokoll() -> Array[Verstoss]            # Nachtrag 2026-12-13: Stufe-6-Einträge der Hausfarben, Kopie
 
 # src/welt/hausfarben_leser.gd
 class_name HausfarbenLeser extends RefCounted

@@ -91,3 +91,4 @@ Die Tabellenprüfung braucht gültige Kennungen und Verweise, deshalb steht sie 
 - Sortierung: unverändert in `WeltLeser` beim Bau; Test belegt AC-3 samt Abdruck.
 - Offen/fremd: `simulationskern_uhr_rueckfrage_test > test_uhr_genau_schwelle_rechnet` schlägt fehl (andere Instanz, `src/kern` geändert); nicht angefasst.
 - Review: keine BLOCKING-Befunde; Selbstprüfung nach code-review-Kernphasen (Typisierung, Doc-Kommentare, Reihenfolge, kein Dictionary-Iterieren über Regeldaten im Kern, da `src/welt`).
+- Unabhängiges Review 2026-12-13: APPROVED, kein Befund, Status bleibt Complete. Prüfreihenfolge in `_pruefe_welt` (src/welt/lader.gd) gleich Regel 13 und ADR-0004 Abschnitt 5; Tests belegen alle drei ACs, die Reihenfolge-Prüfung lässt je Art den Verstoß der Vorgängerarten weg. Hinweis (ADVISORY, offen): `_kennungen_pruefen` und `_verweise_pruefen` haben keinen Test für Kennung kleiner 1 oder Verweis auf Distanzen mit gleichem Paar; gehört zu Story 009.
