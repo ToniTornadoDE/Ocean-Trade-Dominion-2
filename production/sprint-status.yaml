@@ -1106,11 +1106,11 @@ stories:
     name: "Zustandsabschnitt schreiben und lesen"
     file: "production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "schiffe-003"
     name: "Bezugsklasse einer Linie für die Planung"
     file: "production/epics/schiffe/story-003-bezugsklasse-fuer-planung.md"

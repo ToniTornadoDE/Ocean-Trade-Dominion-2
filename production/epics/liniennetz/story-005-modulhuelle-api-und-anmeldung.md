@@ -32,6 +32,9 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 ## Acceptance Criteria
 
+- [ ] **AC-B1** (aus liniennetz/004 AC-51 verschoben) GIVEN ein Spielstand mit Stufe 3 und Regeldaten `R3` mit nur 3 Stufen, WHEN über den Kern mit eingehängter Modulhülle geladen wird, THEN bleibt der Kern in Laden, und beide Plätze bleiben bytegleich.
+- [ ] **AC-B2** (aus liniennetz/004 AC-58 verschoben) GIVEN Linien, die in Reihenfolge `quelle` 20971520, 8388609, 8388608 angelegt wurden, und ein Fake-Speicher, WHEN über den Kern mit eingehängter Modulhülle gespeichert, geladen und weitergerechnet wird, THEN sind Abschnitt-Bytes und Prüfsumme gleich dem ununterbrochenen Lauf.
+
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
 - [ ] **AC-6 (Teil Registrierung)** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält sie für dieses System genau `takt_setzen` und `linie_aufloesen`; `linie_anlegen` ist kein Eintrag.

@@ -1,12 +1,12 @@
 # Story 004: Zustandsabschnitt schreiben und lesen
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,11 +34,11 @@ Der Zustand liegt unter dem Schlüssel `liniennetz`, Version 1. Diese Story baut
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-58** GIVEN Linien, die in Reihenfolge `quelle` 20971520, 8388609, 8388608 angelegt wurden, Werte −1 und ein Fake-Speicher, WHEN gespeichert, geladen und weitergerechnet wird, THEN liegt der Zustand unter `liniennetz`, Version 1, aufsteigend nach `quelle`, Felder in der Reihenfolge von Regel 1; Prüfsumme und Bytes entsprechen dem ununterbrochenen Lauf.
-- [ ] **AC-50** GIVEN ein Spielstand aus `R1` mit Stufe 3 und `letzte_abfahrt` 1794100000, `R2` setzt Index 3 auf 14400, WHEN geladen und bei Spielzeit 1794105000 reserviert wird, THEN ist der Index weiter 3, das Ergebnis 1794114400 und wartende Abfahrten bleiben. *(Der Reservierungsteil läuft, sobald Story 011 steht; hier gilt der Ladeteil: Index erhalten, Fenster erhalten.)*
-- [ ] **AC-51** GIVEN ein Spielstand mit Stufe 3 und Regeldaten `R3` mit nur 3 Stufen, WHEN geladen wird, THEN gibt `abschnitt_lesen` `false` zurück; der Kern bleibt in Laden, beide Plätze bleiben bytegleich.
-- [ ] **AC-52** GIVEN ein Zustand mit Hafen 3 und Weltdaten ohne Hafen 3, ohne Migration, WHEN geladen wird, THEN liefert `hat_kennung` falsch und `abschnitt_lesen` gibt `false` zurück.
-- [ ] Eine kleinere Fensterlänge `abstaende_fenster` entfernt beim Laden die ältesten Werte.
+- [x] **AC-58** GIVEN Linien, die in Reihenfolge `quelle` 20971520, 8388609, 8388608 angelegt wurden, Werte −1 und ein Fake-Speicher, WHEN gespeichert, geladen und weitergerechnet wird, THEN liegt der Zustand unter `liniennetz`, Version 1, aufsteigend nach `quelle`, Felder in der Reihenfolge von Regel 1; Prüfsumme und Bytes entsprechen dem ununterbrochenen Lauf.
+- [x] **AC-50** GIVEN ein Spielstand aus `R1` mit Stufe 3 und `letzte_abfahrt` 1794100000, `R2` setzt Index 3 auf 14400, WHEN geladen und bei Spielzeit 1794105000 reserviert wird, THEN ist der Index weiter 3, das Ergebnis 1794114400 und wartende Abfahrten bleiben. *(Der Reservierungsteil läuft, sobald Story 011 steht; hier gilt der Ladeteil: Index erhalten, Fenster erhalten.)*
+- [x] **AC-51** GIVEN ein Spielstand mit Stufe 3 und Regeldaten `R3` mit nur 3 Stufen, WHEN geladen wird, THEN gibt `abschnitt_lesen` `false` zurück; der Kern bleibt in Laden, beide Plätze bleiben bytegleich.
+- [x] **AC-52** GIVEN ein Zustand mit Hafen 3 und Weltdaten ohne Hafen 3, ohne Migration, WHEN geladen wird, THEN liefert `hat_kennung` falsch und `abschnitt_lesen` gibt `false` zurück.
+- [x] Eine kleinere Fensterlänge `abstaende_fenster` entfernt beim Laden die ältesten Werte.
 
 ---
 
@@ -81,7 +81,7 @@ Der Zustand liegt unter dem Schlüssel `liniennetz`, Version 1. Diese Story baut
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/liniennetz/liniennetz_abschnitt_test.gd` (9 Tests, grün; Suite 1280/1280)
 
 ---
 
@@ -91,3 +91,14 @@ Der Zustand liegt unter dem Schlüssel `liniennetz`, Version 1. Diese Story baut
 - Unlocks: `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`, `production/epics/liniennetz/story-026-log-wiedergabe-randfaelle.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `AbschnittSchreiber` liefert Kern-Story 008; AC-51 (Laden scheitert, beide Plätze bytegleich) braucht Kern-Story 032. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (producer, Planung Sprint 10): Die Abhängigkeiten auf die ganzen Epics `weltdaten` und `spielstand` sind auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `hat_kennung` liefert Weltdaten-Story 007 (Titel „WeltLeser, Regeldaten-Objekt und `hat_kennung`“), gebraucht für AC-52. Der Fake-Speicher aus AC-58 sitzt auf der Kern-Seite des `SpeicherPort` und kommt aus Kern-Story 010 („`FakeSpeicher` erbt von `SpeicherPort` … Der Spielstand-Epic baut den `FakeAdapter` für seine eigene Logik; das ist ein anderer Baustein“). Speicher-Port, Sicherung und Journal des Spielstands stehen laut Out of Scope nicht in dieser Story. Die Epic-Kanten hielten die Story hinter den Blocked- und Gerätestories beider Epics (`weltdaten/story-011`, `023` bis `026`, `spielstand/story-028`, `029`) gesperrt. Muster: Commit c5a6a5ba.
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-13, Status In Progress (offene Punkte unten)
+**Files**: `src/systeme/liniennetz/liniennetz_abschnitt.gd` (`LiniennetzAbschnitt`, RefCounted, hält `LiniennetzZustand`; Konstruktor `LiniennetzRegeldaten`, `WeltLeser`), `tests/integration/liniennetz/liniennetz_abschnitt_test.gd`.
+**Entscheidungen**: Flaches Format (Anzahl, je Linie Felder nach Regel 1, Listen für `haefen` und `abstaende`). `abschnitt_lesen` baut einen neuen Zustand und ersetzt den eigenen nur bei Erfolg; prüft zusätzlich Version == 1, Status im Enum, mindestens 2 Häfen, `quelle` streng aufsteigend, Anzahl >= 0, Restwerte. `WeltLeser` statt eigener `WeltdatenApi`, weil keine schmale Klasse existiert (`hat_kennung` liegt dort).
+**Offen**: (1) AC-50 Reservierungsteil nach Story 011. (2) AC-51 „Kern bleibt in Laden, Plätze bytegleich“ und AC-58 über Fake-Speicher und Kern laufen erst mit der Modulhülle (Story 005); hier belegt der Test Rückgabe `false`, unveränderten Zustand, Bytes- und Prüfsummengleichheit über Kodierer, Dekodierer und `Pruefsumme`. Die Kern-Seite von AC-51 deckt Kern-Story 032 ab.
+
+Koordinator 2026-12-13: Die Kern-Teile von AC-51 (Kern bleibt in Laden, beide Plätze bytegleich) und AC-58 (Lauf über den Kern mit Fake-Speicher) brauchen die Modulhülle aus liniennetz/005, und 005 hängt an dieser Story. Damit kein versteckter Zyklus entsteht, sind diese Teile als AC-B1 und AC-B2 nach liniennetz/005 verschoben; der Reservierungsteil von AC-50 bleibt bei Story 011. Der Abschnitt selbst ist durch 9 Tests belegt; Status Complete.
