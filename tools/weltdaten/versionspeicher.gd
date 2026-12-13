@@ -34,6 +34,7 @@ class Ergebnis extends RefCounted:
 	## Neuer Inhalt der Datei (bei einem Fehler der unveränderte alte Inhalt).
 	var text: String = ""
 
+	## Wahr, wenn die Prüfung bestanden ist (`fehler` leer).
 	func ist_ok() -> bool:
 		return fehler.is_empty()
 

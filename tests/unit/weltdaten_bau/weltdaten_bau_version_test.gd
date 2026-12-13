@@ -95,18 +95,44 @@ func test_reihenfolge_in_der_datei_aendert_abdruck_nicht() -> void:
 	assert_bool(VersionSpeicher.abdruecke_pruefen(gespeichert, _mantel("1", w)).ist_ok()).is_true()
 
 
-func test_darstellung_texte_und_werkzeug_konstanten_gehoeren_nicht_zum_abschnitt() -> void:
-	# Sie liegen in eigenen Dateien (weltkarte.json, assets/data/texte/, werkzeug.json), nie im
-	# Abschnitt `welt`; der Abdruck hängt allein am Mantel-Inhalt.
-	var erste: Dictionary = VersionSpeicher.abdruecke_aus_mantel(_mantel())
-	var zweite: Dictionary = VersionSpeicher.abdruecke_aus_mantel(_mantel())
-	assert_dict(erste).is_equal(zweite)
+func test_werkzeug_konstanten_liegen_ausserhalb_des_abschnitts() -> void:
+	# Sie liegen in `werkzeug.json`, nie im Abschnitt `welt` (Darstellungs- und Textdateien
+	# gibt es noch nicht; dort gilt dieselbe Trennung, Prüfung in Story 022).
 	var konstanten: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/weltdaten/werkzeug.json"))
+	assert_bool(konstanten.is_empty()).is_false()
 	for schluessel: String in konstanten.keys():
 		assert_bool(_welt().has(schluessel)).is_false()
 
 
-func test_name_key_aendert_abdruck_der_text_nicht() -> void:
+func test_version_und_abdruck_im_abschnitt_aendern_den_abdruck_nicht() -> void:
+	# Ein veralteter Abdruck oder eine fremde Version im Abschnitt zählt nicht; das bleibt
+	# die einzige Art, wie Kopf-Felder den Abdruck berühren könnten.
+	var rein: Dictionary = VersionSpeicher.abdruecke_aus_mantel(_mantel())
+	var w: Dictionary = _welt()
+	w["abdruck"] = "veraltet"
+	w["regeldaten_version"] = "99"
+	assert_dict(VersionSpeicher.abdruecke_aus_mantel(_mantel("1", w))).is_equal(rein)
+
+
+func test_neue_version_mit_gleichem_inhalt_besteht_mit_gleichem_abdruck() -> void:
+	# Nur die Version springt; Inhalt und Abdruck bleiben gleich: bestehende Version 1 bleibt
+	# unverändert, Version 2 wird angehängt.
+	var gespeichert: String = VersionSpeicher.abdruecke_pruefen("", _mantel("1")).text
+	var erg: VersionSpeicher.Ergebnis = VersionSpeicher.abdruecke_pruefen(gespeichert, _mantel("2"))
+	assert_bool(erg.ist_ok()).is_true()
+	var versionen: Array = (JSON.parse_string(erg.text) as Dictionary)["versionen"]
+	assert_dict(versionen[1]["abdruecke"]).is_equal(versionen[0]["abdruecke"])
+
+
+func test_darstellung_im_abschnitt_aendert_den_abdruck() -> void:
+	# Gegenprobe: Was im Abschnitt steht, zählt. Darum darf Darstellung nie hinein.
+	var w: Dictionary = _welt()
+	w["darstellung_probe"] = {"x": "1"}
+	assert_that(VersionSpeicher.abdruecke_aus_mantel(_mantel("1", w))).is_not_equal(
+			VersionSpeicher.abdruecke_aus_mantel(_mantel()))
+
+
+func test_name_key_aendert_den_abdruck() -> void:
 	# Der Schlüssel zählt zu den Regeldaten (GDD Regel 7), der Text steht außerhalb.
 	var a: Dictionary = VersionSpeicher.abdruecke_aus_mantel(_mantel())
 	var w: Dictionary = _welt()

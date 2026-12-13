@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Formate von `abdruecke.json` und `kennungen.json` nach `tools/weltdaten/versionspeicher.gd` (weltdaten/story-021). Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-13 — Nachtrag V2 (Sprint 4): Mantel von `regeldaten.json` mit `regeldaten_version` im Bündel und `abdruck` im Abschnitt, Listenschlüssel des Abschnitts `welt`, Normalisierung und Sortierregel des Abdrucks (nur Listen aus lauter Tabellen werden sortiert, Fix aus Commit 3b96e075), Schnittstellen von `Regeldaten`, `WeltLeser`, `Abdruck` und `AbdruckHelfer` nach dem Stand von Code und Tests (weltdaten/story-002, -003, -007). Betroffen: Abschnitt 1 (neuer Unterabschnitt „Aufbau von `regeldaten.json`“), Abschnitt 3, Key Interfaces. Offen: `WeltSchema` und Fixture `M` führen `regeldaten_version` noch im Abschnitt; Angleichung mit dem Lader (weltdaten/story-008). Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
 
 2026-12-12 — Bereinigung nach dem Control Manifest: Regel für Bruchwerte (Tausendstel, Endung `_milli`) in Abschnitt 2, Anlass `rumpf_fps` (ADR-0007 Abschnitt 5). Keine Änderung an Grammatik oder Parser. Status bleibt Accepted.
@@ -99,6 +101,12 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 | `assets/data/darstellung/hausfarben.json` | Darstellung | Hex-Wert je Hausfarben-Schlüssel nach der Art Bible (Reederei-Identität Regel 5) | keine | nein |
 | `assets/data/regeldaten/abdruecke.json` | Bauwerkzeug | Liste aus Version und Abdruck je Abschnitt für jede je gebaute Version | — | — |
 | `assets/data/regeldaten/kennungen.json` | Bauwerkzeug | alle je vergebenen Kennungen je Art (Weltdaten Regel 4) | — | — |
+
+(Nachtrag 2026-12-13, Review weltdaten/story-021) **Formate der beiden Bauwerkzeug-Dateien**, wie `tools/weltdaten/versionspeicher.gd` sie liest und schreibt:
+
+- `abdruecke.json`: `{"versionen": [{"regeldaten_version": "<Ganzzahl als Text>", "abdruecke": {"<abschnitt>": "<64 Hex klein>"}}]}`. Versionen werden als Ganzzahl verglichen (`"1.0"` gleich `"1"`). Bei einer bekannten Version muss die Menge der Abschnitte gleich sein und jeder Abdruck gleich bleiben; ein geänderter, neuer oder fehlender Abschnitt bricht den Build ab. Eine neue Version wird angehängt, alte Einträge werden nie überschrieben. Ob eine Version kleiner als die bisher höchste abgelehnt wird, entscheidet weltdaten/story-022.
+- `kennungen.json`: `{"kennungen": {"region"|"hafen"|"klasse": {"<id>": "aktiv"|"entfernt"}}}`. Verschwindet eine Kennung aus den Daten, wird sie `entfernt`; taucht eine entfernte Kennung wieder auf, bricht der Build ab (Weltdaten Regel 4). Doppelte oder nicht ganzzahlige Kennungen brechen ab. Distanzen haben keine Kennung und stehen nicht in der Datei.
+- Eine fehlende Datei gilt als leer. Bei einem Fehler bleibt der alte Inhalt unverändert.
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 

@@ -92,3 +92,5 @@
 - Offen: `eintrag_offen` setzt erst Story 013 (hier nur Feld). `PlatzKopf` bleibt vorläufig (4 Felder). `lade_pipeline.gd` unverändert.
 - Verbleibende Platzfarbe nach Fehlschlag: nächster Versuch trifft denselben Platz, weil die Nummern nur bei `ok` fortgeschrieben werden.
 - Suite: 701 Tests, 1 Fehler fremd (`spielstand_bruecke_smoke_test`, `idb_bruecke.js` von story-026 in Arbeit).
+
+**Review 2026-12-13 (unabhängig)**: Code-Review APPROVED WITH SUGGESTIONS, story-done COMPLETE. Keine Änderung nötig. Hinweise (ADVISORY): (1) `Spielstand.platz_schreiber_bauen` trennt den `fertig`-Anschluss des ersetzten Schreibers nicht und beginnt dessen Auftrags-IDs wieder bei 1; bei einem Ersatz auf demselben Adapter hören zwei Schreiber zu. Story 013/020 klärt die Lebensdauer. (2) Beim Kodierfehler meldet `geschrieben` schon innerhalb von `schreiben`, bevor die ID zurückkehrt. (3) Der Test-Pfad in `## Files` stimmt (tests/integration/spielstand/).

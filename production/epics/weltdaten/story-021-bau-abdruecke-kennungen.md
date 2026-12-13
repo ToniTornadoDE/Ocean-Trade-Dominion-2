@@ -95,3 +95,5 @@
 - Keine Prüfung, dass eine neue Version größer als die bisherigen ist (nicht in der Story).
 
 **Offen**: Datei-E/A und Aufruf in Story 022. Werkzeug-Konstanten und Darstellung liegen außerhalb des Abschnitts `welt`; der Test belegt das nur strukturell (Abdruck hängt allein am Mantel-Inhalt).
+
+**Review 2026-12-13 (unabhängig)**: Code-Review APPROVED WITH SUGGESTIONS, story-done COMPLETE. AC2 war nur durch einen Test belegt, der zwei identische Aufrufe verglich; ersetzt durch Tests, die tatsächlich etwas prüfen (veralteter `abdruck` und `regeldaten_version` im Abschnitt ohne Wirkung; neue Version mit gleichem Inhalt besteht mit gleichem Abdruck; Darstellung im Abschnitt änderte den Abdruck als Gegenprobe; Werkzeug-Konstanten nicht im Abschnitt). Weiter offen: Dass Darstellung (`weltkarte.json`) und Texte nie in den Mantel gelangen, kann erst Story 022 (Zusammenbau der Dateien) belegen; diese Dateien gibt es noch nicht. Doc-Kommentar zu `Ergebnis.ist_ok` ergänzt. Offen: ADR-0004 braucht einen Nachtrag mit den Formaten von `abdruecke.json` und `kennungen.json` (Tabelle §2 nennt nur den Zweck); Versionen vergleichen als Ganzzahl; Status `aktiv`/`entfernt`.
