@@ -1,12 +1,12 @@
 # Story 012: Platzschreiben — Bestätigung, eine Transaktion, „nicht gesichert“
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,8 +32,8 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-16** GIVEN `FS` meldet `oncomplete`, `onerror` beziehungsweise `onabort`, WHEN ein Platz geschrieben wird, THEN lautet der Status bestätigt, gescheitert beziehungsweise gescheitert; vor `oncomplete` wechselt er nie auf gesichert, und das Protokoll zeigt eine Transaktion je Platz; außer dem Beanspruchen umfasst jede Transaktion genau einen Store.
-- [ ] **AC-19** GIVEN ein offener Journal-Eintrag beziehungsweise ein laufendes Platzschreiben innerhalb der Frist, WHEN `platz_faellig` sonst wahr wäre, THEN beginnt kein Schreiben; am ersten Ereignisrand nach dem Ende des Hindernisses beginnt es, und das Protokoll zeigt nie zwei gleichzeitig offene Platztransaktionen.
+- [x] **AC-16** GIVEN `FS` meldet `oncomplete`, `onerror` beziehungsweise `onabort`, WHEN ein Platz geschrieben wird, THEN lautet der Status bestätigt, gescheitert beziehungsweise gescheitert; vor `oncomplete` wechselt er nie auf gesichert, und das Protokoll zeigt eine Transaktion je Platz; außer dem Beanspruchen umfasst jede Transaktion genau einen Store.
+- [x] **AC-19** GIVEN ein offener Journal-Eintrag beziehungsweise ein laufendes Platzschreiben innerhalb der Frist, WHEN `platz_faellig` sonst wahr wäre, THEN beginnt kein Schreiben; am ersten Ereignisrand nach dem Ende des Hindernisses beginnt es, und das Protokoll zeigt nie zwei gleichzeitig offene Platztransaktionen.
 
 ---
 
@@ -55,7 +55,7 @@
 
 ## Files
 
-- `src/spielstand/spielstand.gd`
+- `src/spielstand/spielstand.gd` (`sichtbare_zeit_setzen`, `platz_schreiber_bauen`, `platz_schreiber`)
 - `src/spielstand/platz_schreiber.gd`
 - `tests/integration/spielstand/spielstand_platzschreiben_test.gd`
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_platzschreiben_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/spielstand/spielstand_platzschreiben_test.gd`, 9 Tests, grün
 
 ---
 
@@ -81,3 +81,14 @@
 
 - Depends on: `production/epics/spielstand/story-005-fake-adapter-fehlerinjektion.md`, `production/epics/spielstand/story-007-wertbaum-einbindung.md`, `production/epics/spielstand/story-011-sicherungsformeln.md`; `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md` (`SpeicherPort`, `PlatzKopf`)
 - Unlocks: Story 013, 020, 022, 032
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- `PlatzSchreiber` (neu): baut mit `PlatzFormat.bauen`, wählt Platz und Nummer nach `SicherungRegeln`, schreibt eine Transaktion auf den Store `plaetze`. `nicht_gesichert()` = gescheitert oder `platz_frist_abgelaufen`; `schreiben` liefert -1 bei offener Transaktion (auch nach Fristablauf) oder `eintrag_offen`.
+- `Spielstand.sichtbare_zeit_setzen(ms)` (ADR-0003 §6, V7): merkt den Stand, gibt ihn an den Schreiber weiter; der Beginn eines Schreibens merkt sich den zuletzt gemeldeten Stand.
+- Offen: `eintrag_offen` setzt erst Story 013 (hier nur Feld). `PlatzKopf` bleibt vorläufig (4 Felder). `lade_pipeline.gd` unverändert.
+- Verbleibende Platzfarbe nach Fehlschlag: nächster Versuch trifft denselben Platz, weil die Nummern nur bei `ok` fortgeschrieben werden.
+- Suite: 701 Tests, 1 Fehler fremd (`spielstand_bruecke_smoke_test`, `idb_bruecke.js` von story-026 in Arbeit).

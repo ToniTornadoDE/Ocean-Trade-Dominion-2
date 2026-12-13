@@ -15,6 +15,8 @@ const RESERVIERTE_SCHLUESSEL: Array[StringName] = [
 var _quellen: Dictionary = {}  # StringName -> EigenabschnittQuelle
 var _reihenfolge: Array[StringName] = []
 var _anmeldefehler: PackedStringArray = PackedStringArray()
+var _schreiber: PlatzSchreiber = null
+var _sichtbare_zeit_ms: int = 0
 
 
 ## Meldet eine Quelle an; der Host tut das vor `laden_starten`. Ein anderer Schlüssel als
@@ -36,6 +38,30 @@ func eigenabschnitt_anmelden(quelle: EigenabschnittQuelle) -> void:
 ## zur Regeldaten-Prüfung. Der Aufrufer verbindet [signal LadePipeline.fertig] und ruft `starten()`.
 func lade_pipeline_bauen(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer) -> LadePipeline:
 	return LadePipeline.new(adapter, pruefer)
+
+
+## Der Host meldet je Iteration den Stand seines Zählers sichtbarer Zeit (ADR-0003 §6,
+## Nachtrag V7), vor der Scheibe des Kerns. Der Spielstand merkt sich den Stand, wenn eine
+## Platztransaktion beginnt, und vergleicht ihn mit `platz_frist_ms`.
+func sichtbare_zeit_setzen(ms: int) -> void:
+	_sichtbare_zeit_ms = ms
+	if _schreiber != null:
+		_schreiber.sichtbare_zeit_setzen(ms)
+
+
+## Legt den Platzschreiber an (nach dem Laden bekannt: Generation und Sicherungsnummern der
+## Plätze, [constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz). Ersetzt einen
+## früheren Schreiber.
+func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_ms: int,
+		generation: int, nummer_a: int, nummer_b: int) -> PlatzSchreiber:
+	_schreiber = PlatzSchreiber.new(adapter, uhr, platz_frist_ms, generation, nummer_a, nummer_b)
+	_schreiber.sichtbare_zeit_setzen(_sichtbare_zeit_ms)
+	return _schreiber
+
+
+## Der Platzschreiber; null, bevor [method platz_schreiber_bauen] lief.
+func platz_schreiber() -> PlatzSchreiber:
+	return _schreiber
 
 
 ## Programmfehler der Anmeldung; nicht leer heißt: der Start muss scheitern.

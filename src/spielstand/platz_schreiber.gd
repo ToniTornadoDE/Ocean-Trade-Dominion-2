@@ -1,0 +1,135 @@
+## Platzschreiben des Spielstands (GDD spielstand.md Regeln 3, 8 und 10; ADR-0002 §3, §6;
+## Story 012).
+##
+## Baut den Platz mit [PlatzFormat], wählt den Platz nach Regel 8 und schreibt ihn in genau
+## einer Transaktion auf genau einen Store. Ein Schreiben gilt erst als bestätigt, wenn der
+## [SpeicherAdapter] &"ok" meldet (`oncomplete`). Höchstens eine Platztransaktion ist offen,
+## auch nach Ablauf von `platz_frist_ms`; dann gilt „nicht gesichert“, die Transaktion bleibt
+## offen, und es beginnt keine zweite.
+##
+## Die Frist zählt sichtbare Zeit (ADR-0003 §6, Nachtrag V7): der Host meldet je Iteration den
+## Stand über [method sichtbare_zeit_setzen]; der Beginn des Schreibens merkt sich den
+## zuletzt gemeldeten Stand.
+class_name PlatzSchreiber
+extends RefCounted
+
+## Ein Platzschreiben ist beendet. [param ergebnis]: &"ok", &"gescheitert", &"speicher_voll"
+## oder &"woanders_geoeffnet". Bei einem verspätet bestätigten Schreiben kommt es auch nach
+## Ablauf der Frist.
+signal geschrieben(auftrag_id: int, ergebnis: StringName)
+
+## Platznamen im Store `plaetze`, Index 0 und 1 (ADR-0002 §2).
+const PLATZNAMEN: Array[String] = ["A", "B"]
+
+## Ist ein Journal-Eintrag offen? Der Journal-Schreiber (Story 013) setzt es; solange es
+## wahr ist, beginnt kein Platzschreiben (Regel 8).
+var eintrag_offen: bool = false
+
+var _adapter: SpeicherAdapter
+var _uhr: UhrPort
+var _platz_frist_ms: int
+var _generation: int
+var _nummern: Array[int] = [SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG]
+var _naechste_id: int
+var _offene_id: int = -1
+var _offener_platz: int = -1
+var _offene_nummer: int = 0
+var _t_sichtbar_ms: int = 0
+var _t_start_ms: int = 0
+var _gescheitert: bool = false
+
+
+## [param adapter] ist der rohe Speicher, [param uhr] liefert die Sicherungszeit,
+## [param platz_frist_ms] kommt aus Klasse B, [param generation] ist die beanspruchte
+## Generation. [param nummer_a] und [param nummer_b] sind die Sicherungsnummern der Plätze
+## nach dem Laden ([constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz).
+func _init(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_ms: int, generation: int,
+		nummer_a: int = SicherungRegeln.UNGUELTIG, nummer_b: int = SicherungRegeln.UNGUELTIG,
+		erste_auftrag_id: int = 1) -> void:
+	_adapter = adapter
+	_uhr = uhr
+	_platz_frist_ms = platz_frist_ms
+	_generation = generation
+	_nummern = [nummer_a, nummer_b]
+	_naechste_id = erste_auftrag_id
+	_adapter.fertig.connect(_on_fertig)
+
+
+## Der Host meldet den Stand seines Zählers sichtbarer Zeit (ms); er steigt nur bei
+## sichtbarem Tab.
+func sichtbare_zeit_setzen(ms: int) -> void:
+	_t_sichtbar_ms = ms
+
+
+## Die Auftrags-ID, die der nächste Schreibauftrag erhält.
+func naechste_auftrag_id() -> int:
+	return _naechste_id
+
+
+## Ist eine Platztransaktion offen? Bleibt wahr auch nach Ablauf der Frist.
+func schreibt() -> bool:
+	return _offene_id >= 0
+
+
+## Gilt „nicht gesichert“? Wahr nach einem gescheiterten Platzschreiben bis zum nächsten
+## bestätigten Platz, und solange ein offenes Schreiben die Frist überschritten hat (Regel 10).
+func nicht_gesichert() -> bool:
+	return _gescheitert or SicherungRegeln.platz_frist_abgelaufen(
+			schreibt(), _t_sichtbar_ms, _t_start_ms, _platz_frist_ms)
+
+
+## Ist ein Platz zu sichern? Formel `platz_faellig` mit dem Zustand dieses Schreibers
+## (offener Journal-Eintrag, offene Platztransaktion). Der Aufrufer fragt am Ereignisrand.
+func platz_faellig(sichtbar: bool, live: bool, t_uhr_s: int, t_platz_ok_s: int,
+		platz_takt_s: int, journal_ungesichert: int, journal_platz_max: int) -> bool:
+	return SicherungRegeln.platz_faellig(sichtbar, live, eintrag_offen, schreibt(),
+			t_uhr_s, t_platz_ok_s, platz_takt_s, journal_ungesichert, journal_platz_max)
+
+
+## Beginnt ein Platzschreiben und liefert die Auftrags-ID. Liefert -1, wenn nichts beginnt:
+## eine Platztransaktion ist offen (auch nach Fristablauf) oder ein Journal-Eintrag ist offen.
+## [param abschnitte]: Schlüssel auf [PlatzFormat.Abschnitt]. Scheitert das Kodieren, beginnt
+## keine Transaktion; [signal geschrieben] meldet &"gescheitert" und „nicht gesichert“ gilt.
+func schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+	if schreibt() or eintrag_offen:
+		return -1
+	var id: int = _naechste_id
+	_naechste_id += 1
+	var platz: int = SicherungRegeln.platz_waehlen(_nummern)
+	var nummer: int = SicherungRegeln.naechste_nummer(_nummern)
+
+	var k: PlatzFormat.Kopf = PlatzFormat.Kopf.new()
+	k.schema_version = kopf.schema_version
+	k.regeldaten_version = kopf.regeldaten_version
+	k.generation = _generation
+	k.journal_basis = kopf.journal_basis
+	k.sicherungsnummer = nummer
+	k.spielzeit = kopf.spielzeit_s
+	var gebaut: PlatzFormat.Ergebnis = PlatzFormat.bauen(k, abschnitte, _uhr)
+	if not gebaut.ok:
+		_gescheitert = true
+		geschrieben.emit(id, &"gescheitert")
+		return id
+
+	# Zustand vor dem Aufruf setzen: der Fake meldet noch innerhalb des Aufrufs.
+	_offene_id = id
+	_offener_platz = platz
+	_offene_nummer = nummer
+	_t_start_ms = _t_sichtbar_ms
+	_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, PLATZNAMEN[platz].to_utf8_buffer(),
+			gebaut.bytes, _generation)
+	return id
+
+
+func _on_fertig(auftrag_id: int, ergebnis: StringName, _daten: PackedByteArray) -> void:
+	if auftrag_id != _offene_id:
+		return
+	var platz: int = _offener_platz
+	_offene_id = -1
+	_offener_platz = -1
+	if ergebnis == &"ok":
+		_nummern[platz] = _offene_nummer
+		_gescheitert = false
+	else:
+		_gescheitert = true
+	geschrieben.emit(auftrag_id, ergebnis)
