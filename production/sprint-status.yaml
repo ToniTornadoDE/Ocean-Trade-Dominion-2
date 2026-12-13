@@ -12,9 +12,14 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 6 (production/sprints/sprint-006.md). Die ersten sechsundfünfzig Einträge
-# unter stories stammen aus Sprint 1 bis 5 und stehen alle auf done; sie bleiben
-# unverändert erhalten. Die Einträge von Sprint 6 folgen am Ende.
+# Sprint 7 (production/sprints/sprint-007.md). Die ersten achtundsechzig Einträge
+# unter stories stammen aus Sprint 1 bis 6 und stehen alle auf done; sie bleiben
+# unverändert erhalten. Die Einträge von Sprint 7 folgen am Ende.
+# Kopf von Sprint 6 vor der Umstellung (production/sprints/sprint-006.md):
+#   sprint: 6
+#   goal: "Nächste Glieder der Foundation-Ketten: Zustandsmaschine im Simulationskern, Weltdaten-Lader Stufe 2, IdbAdapter, Journal mit Kürzen, Abschnittsmigration und Gründung im Spielstand; dazu Regeldaten von Fracht, Darstellung-Leser, Web-Verifikation der Weltdaten und drei Prüfungen des Bauwerkzeugs."
+#   start: "2027-02-22"
+#   end: "2027-03-07"
 # Kopf von Sprint 5 vor der Umstellung (production/sprints/sprint-005.md):
 #   sprint: 5
 #   goal: "Erste Glieder der Foundation-Ketten aus Sprint 4: Kommando-Log im Simulationskern, Weltdaten-Lader Stufe 1, Ladepipeline, Platzschreiben und Brücke Schreiben und Lesen im Spielstand; dazu die Datenmodelle von Liniennetz, Wirtschaft, Schiffe und Fracht als Vorstufe ihrer Modulhüllen."
@@ -42,10 +47,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 6
-goal: "Nächste Glieder der Foundation-Ketten: Zustandsmaschine im Simulationskern, Weltdaten-Lader Stufe 2, IdbAdapter, Journal mit Kürzen, Abschnittsmigration und Gründung im Spielstand; dazu Regeldaten von Fracht, Darstellung-Leser, Web-Verifikation der Weltdaten und drei Prüfungen des Bauwerkzeugs."
-start: "2027-02-22"
-end: "2027-03-07"
+sprint: 7
+goal: "Vollständiger Weltdaten-Lader als Tor zur Core-Kette; im Simulationskern Journal vor Wirkung, Standardszenario SZ, Uhr-Plausibilität und Architektur-Scan; im Spielstand Export LWEX, Formatmigration, Tab- und App-Erkennung und Web-Testbau gegen den IdbAdapter; dazu die Formel abstand_s in Fracht, die Land-Kollision im Bauwerkzeug und der HausfarbenLeser."
+start: "2027-03-08"
+end: "2027-03-21"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -668,6 +673,118 @@ stories:
   - id: "weltdaten-019"
     name: "Bauwerkzeug, Hafenabstand und Referenzraum"
     file: "production/epics/weltdaten/story-019-bau-hafenabstand-referenzraum.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+
+  # --- Sprint 7 (production/sprints/sprint-007.md), angehängt 2026-12-13 ---
+  # Einträge mit [iPhone] im Namen bilden den Geräteblock (gebündelte Gerätetests).
+  # simulationskern-012 beginnt erst nach dem Merge von weltdaten-010 (Lader für R1).
+  - id: "weltdaten-010"
+    name: "Lader Stufe 2, Tabellen und feste Prüfreihenfolge"
+    file: "production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+  - id: "simulationskern-027"
+    name: "Journal vor Wirkung"
+    file: "production/epics/simulationskern/story-027-journal-vor-wirkung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-016"
+    name: "Export LWEX aus gespeicherten Bytes"
+    file: "production/epics/spielstand/story-016-export-lwex.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-015"
+    name: "Ladepipeline Schritt 4: Formatmigration"
+    file: "production/epics/spielstand/story-015-formatmigration.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+  - id: "simulationskern-012"
+    name: "Standardszenario SZ als Fixture"
+    file: "production/epics/simulationskern/story-012-sz-standardszenario-fixture.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+  - id: "fracht-008"
+    name: "Formel abstand_s"
+    file: "production/epics/fracht/story-008-formel-abstand-s.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+  - id: "spielstand-029"
+    name: "[iPhone] Web-Testbau gegen IdbAdapter: AC-38, Teil ohne Kern"
+    file: "production/epics/spielstand/story-029-web-testbau-adapter.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "spielstand-028"
+    name: "Tab/App-Erkennung, persist() und storage.estimate"
+    file: "production/epics/spielstand/story-028-tab-app-erkennung.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-020"
+    name: "Uhr-Plausibilität und Rückfrage"
+    file: "production/epics/simulationskern/story-020-uhr-plausibilitaet-und-rueckfrage.md"
+    priority: should-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-13"
+  - id: "simulationskern-021"
+    name: "Architektur-Scan des Kern-Quelltexts"
+    file: "production/epics/simulationskern/story-021-architektur-scan.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-017"
+    name: "Bauwerkzeug, Land-Kollision der Bögen"
+    file: "production/epics/weltdaten/story-017-bau-land-kollision.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-013"
+    name: "HausfarbenLeser (schmale Teilsicht für den Kern)"
+    file: "production/epics/weltdaten/story-013-hausfarben-leser.md"
     priority: nice-to-have
     status: done
     owner: ""
