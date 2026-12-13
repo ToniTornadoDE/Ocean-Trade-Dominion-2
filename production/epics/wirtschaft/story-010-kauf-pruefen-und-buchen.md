@@ -1,12 +1,12 @@
 # Story 010: `kauf_pruefen` und `kauf_buchen`
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story baut die zwei synchronen Aufrufe, die Investitionen und Netzstile in s
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
 
-- [ ] **AC-13** GIVEN (besitzer, kasse, betrag) = (1, 10 000 000, 7 200 000), (1, 7 200 000, 7 200 000), (1, 7 199 999, 7 200 000), (1, −1, 1), (1, 10 000 000, 0), (3, –, 0), (3, –, 100), (0, –, 100), WHEN `IN-Double` `kauf_pruefen` ruft, THEN lauten die Antworten `ok`, `ok`, `kasse_reicht_nicht`, `kasse_reicht_nicht` (Dispo), `betrag_ungueltig`, `betrag_ungueltig` (vor `kein_konto`), `kein_konto`, `kein_konto`; P und E bleiben gleich.
-- [ ] **AC-15** GIVEN `kasse` 1 000 000, WHEN der Seam `kauf_buchen(1, 7 200 000, schiff, K)` ohne Prüfung ruft, THEN wird die Kaufzeile gebucht, `kasse` ist −6 200 000, E steigt um 1, und das Konto wechselt von „Gedeckt“ nach „Im Dispo“.
-- [ ] **AC-16** GIVEN `kasse` 10 000 000, WHEN `kauf_buchen` mit Betrag 0, Betrag −5, Besitzer 3 und `schiff` mit Klasse 99 gerufen wird, THEN wird jeweils nichts gebucht (Kasse, Periode und Kaufmarken bleiben gleich), und E steigt je Fall um 1.
+- [x] **AC-13** GIVEN (besitzer, kasse, betrag) = (1, 10 000 000, 7 200 000), (1, 7 200 000, 7 200 000), (1, 7 199 999, 7 200 000), (1, −1, 1), (1, 10 000 000, 0), (3, –, 0), (3, –, 100), (0, –, 100), WHEN `IN-Double` `kauf_pruefen` ruft, THEN lauten die Antworten `ok`, `ok`, `kasse_reicht_nicht`, `kasse_reicht_nicht` (Dispo), `betrag_ungueltig`, `betrag_ungueltig` (vor `kein_konto`), `kein_konto`, `kein_konto`; P und E bleiben gleich.
+- [x] **AC-15** GIVEN `kasse` 1 000 000, WHEN der Seam `kauf_buchen(1, 7 200 000, schiff, K)` ohne Prüfung ruft, THEN wird die Kaufzeile gebucht, `kasse` ist −6 200 000, E steigt um 1, und das Konto wechselt von „Gedeckt“ nach „Im Dispo“.
+- [x] **AC-16** GIVEN `kasse` 10 000 000, WHEN `kauf_buchen` mit Betrag 0, Betrag −5, Besitzer 3 und `schiff` mit Klasse 99 gerufen wird, THEN wird jeweils nichts gebucht (Kasse, Periode und Kaufmarken bleiben gleich), und E steigt je Fall um 1.
 
 ---
 
@@ -77,7 +77,7 @@ Die Story baut die zwei synchronen Aufrufe, die Investitionen und Netzstile in s
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_kauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/wirtschaft/wirtschaft_kauf_test.gd`, 5 Tests grün
 
 ---
 
@@ -85,3 +85,11 @@ Die Story baut die zwei synchronen Aufrufe, die Investitionen und Netzstile in s
 
 - Depends on: `production/epics/wirtschaft/story-007-doubles-fixtures-und-seams.md`, `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md`
 - Unlocks: `production/epics/wirtschaft/story-011-kredit-aufnehmen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`, `production/epics/wirtschaft/story-027-integration-schiffe-kauf-und-betrieb.md`
+
+---
+
+## Completion Notes
+
+- AC-13: `test_kauf_pruefen_antwortet_nach_tabelle_und_aendert_nichts`, `test_api_kauf_pruefen_liefert_bool`. AC-15: `test_kauf_buchen_ohne_pruefung_mit_zu_kleiner_kasse_geht_in_den_dispo`. AC-16: `test_kauf_buchen_ungueltig_bucht_nichts_und_zaehlt_e`. Kaufmarke: `test_schiffskauf_legt_marke_an_andere_art_nicht`.
+- Entscheidungen: `Wirtschaft.kauf_pruefen` liefert den Grund als `StringName`, die `WirtschaftApi` (bool) vergleicht mit `ok`. `KAUF_ART_SCHIFF = 0`, andere Arten legen Investitionen fest. Weltsekunde der Kaufmarke aus `LesesichtRegister.laufzeit_s()`, gemerkt in `startzustand_anlegen` (auch in `kopieren`); die Anbindung an die echte Kern-Zeit steht aus (Story kern-Verdrahtung). Klasse der Marke als `StringName(str(klasse))`: Abgleich mit der Flotten-Schlüsselung (`&"K"`) in Story 014/027 offen. Fehlerarten `wirtschaft_kauf_ungueltig`, `wirtschaft_kauf_ungedeckt`.
+- Nicht belegt: Fork-Kasse (Story 022); IN-Double-Lauf durch den echten Kern (Story 027).

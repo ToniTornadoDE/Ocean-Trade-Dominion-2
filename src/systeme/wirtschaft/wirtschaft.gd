@@ -23,6 +23,20 @@ const FEHLER_KOMMANDOART: StringName = &"wirtschaft_unbekannte_kommandoart"
 const FEHLER_EREIGNISART: StringName = &"wirtschaft_unbekannte_ereignisart"
 ## Grund der Ablehnung eines Kommandos fremder Art.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
+## Antwort von [method kauf_pruefen]: der Kauf ist gedeckt.
+const GRUND_OK: StringName = &"ok"
+## Antwort von [method kauf_pruefen]: der Betrag ist 0 oder negativ.
+const GRUND_BETRAG_UNGUELTIG: StringName = &"betrag_ungueltig"
+## Antwort von [method kauf_pruefen]: der Besitzer hat kein Konto.
+const GRUND_KEIN_KONTO: StringName = &"kein_konto"
+## Antwort von [method kauf_pruefen]: die Kasse liegt unter dem Betrag.
+const GRUND_KASSE_REICHT_NICHT: StringName = &"kasse_reicht_nicht"
+## Art der Fehlermeldung für einen unzulässigen Aufruf von [method kauf_buchen].
+const FEHLER_KAUF: StringName = &"wirtschaft_kauf_ungueltig"
+## Art der Fehlermeldung, wenn [method kauf_buchen] mit zu kleiner Kasse bucht (Programmfehler).
+const FEHLER_KAUF_UNGEDECKT: StringName = &"wirtschaft_kauf_ungedeckt"
+## Kaufart Schiff, der einzige Sonderfall; andere Arten legen Investitionen und Netzstile fest.
+const KAUF_ART_SCHIFF: int = 0
 
 ## Konten, aufsteigend nach Besitzer.
 var konten: Array[Konto] = []
@@ -34,6 +48,7 @@ var _flotte_quelle: RefCounted
 var _besitzer: Array[int]
 var _stichtag_s: int = 0
 var _api: WirtschaftApi = null
+var _lesesichten: LesesichtRegister = null
 
 
 ## [param einstellungen] wird nur gelesen. [param regeldaten] sind die geprüften Regeldaten,
@@ -71,6 +86,45 @@ func geplante_ereignisse() -> Array[Ereignis]:
 		ereignis.art = EREIGNIS_STICHTAG
 		liste.append(ereignis)
 	return liste
+
+
+## Prüft einen Kauf über `betrag` für `besitzer`; wirkungsfrei, ohne Fehlerzähler (GDD Regel 7).
+## Reihenfolge: `betrag_ungueltig`, `kein_konto`, `kasse_reicht_nicht`, `ok`. Ein Dispo
+## (`kasse` unter 0) reicht für keinen Betrag.
+func kauf_pruefen(besitzer: int, betrag: int) -> StringName:
+	if betrag <= 0:
+		return GRUND_BETRAG_UNGUELTIG
+	var k: Konto = konto(besitzer)
+	if k == null:
+		return GRUND_KEIN_KONTO
+	if k.kasse < betrag:
+		return GRUND_KASSE_REICHT_NICHT
+	return GRUND_OK
+
+
+## Bucht einen Kauf ohne Prüfung: der Betrag geht sofort von der Kasse ab und als Kaufzeile in die
+## laufende Periode; bei [constant KAUF_ART_SCHIFF] legt es eine Kaufmarke (Klasse, aktuelle
+## Weltsekunde) an. Betrag unter 1, Besitzer ohne Konto oder bei `schiff` eine unbekannte
+## `klasse` buchen nichts und melden einen Fehler (false). Eine zu kleine Kasse bucht trotzdem,
+## meldet einen Fehler und lässt das Konto im Dispo (Programmfehler des Aufrufers).
+func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
+	var k: Konto = konto(besitzer)
+	if betrag <= 0 or k == null:
+		fehler_melden(FEHLER_KAUF, besitzer)
+		return false
+	var schiff: bool = art == KAUF_ART_SCHIFF
+	if schiff and not _klasse_bekannt(klasse):
+		fehler_melden(FEHLER_KAUF, besitzer)
+		return false
+	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
+	if k.kasse < betrag:
+		fehler_melden(FEHLER_KAUF_UNGEDECKT, besitzer)
+	k.buchen(HauptbuchZeile.Art.KAUF, betrag, 0, senke)
+	k.kasse_anwenden(HauptbuchZeile.Art.KAUF, betrag, senke)
+	if schiff:
+		var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+		k.kaufmarken.append(Kaufmarke.neu(StringName(str(klasse)), jetzt))
+	return true
 
 
 ## Das Objekt für die Rolle `WirtschaftApi`; dieselbe Instanz bei jedem Aufruf.
@@ -123,6 +177,7 @@ func kopieren() -> Fachsystem:
 	for k: Konto in konten:
 		kopie.konten.append(k.kopie())
 	kopie._stichtag_s = _stichtag_s
+	kopie._lesesichten = _lesesichten
 	return kopie
 
 
@@ -157,6 +212,7 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 ## Legt je Besitzer ab 1 ein Konto mit `startkapital` an und plant den ersten Stichtag nach der
 ## Laufzeit des Verlaufs.
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
 	var t: int = lesesichten.laufzeit_s()
 	konten.clear()
 	var sortiert: Array[int] = _besitzer.duplicate()
@@ -170,18 +226,23 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
 
 
-## Zugang für andere Systeme; Rümpfe bis Story 009 und 010.
+func _klasse_bekannt(klasse: int) -> bool:
+	return _weltdaten != null and _weltdaten.has_method(&"klasse_bekannt") \
+			and _weltdaten.call(&"klasse_bekannt", klasse)
+
+
+## Zugang für andere Systeme; `kauf_*` leiten an die Hülle, die übrigen sind Rümpfe bis Story 009.
 class Zugang extends WirtschaftApi:
 	var _huelle: Wirtschaft
 
 	func _init(huelle: Wirtschaft) -> void:
 		_huelle = huelle
 
-	func kauf_pruefen(_besitzer: int, _betrag: int) -> bool:
-		return false
+	func kauf_pruefen(besitzer: int, betrag: int) -> bool:
+		return _huelle.kauf_pruefen(besitzer, betrag) == GRUND_OK
 
-	func kauf_buchen(_besitzer: int, _betrag: int, _art: int, _klasse: int) -> bool:
-		return false
+	func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
+		return _huelle.kauf_buchen(besitzer, betrag, art, klasse)
 
 	func erloes_je_teu(_herkunft: int, _ziel: int) -> int:
 		return 0
