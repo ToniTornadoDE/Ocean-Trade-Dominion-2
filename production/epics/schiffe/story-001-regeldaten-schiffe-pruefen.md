@@ -1,12 +1,12 @@
 # Story 001: Regeldaten von Schiffe und Reisen lesen und prüfen
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 
 *Aus GDD `design/gdd/schiffe-und-reisen.md` (Variablentabellen in Formulas, Tuning Knobs, Testvoraussetzung `S1`):*
 
-- [ ] GIVEN die Regeldaten `S1` (`zeit_faktor_pm` 500, `grund_s` 1200, `je_teu_s` 6, `fuell_plan_pm` 500, `flotte_max` 150, `anteil_schiffe_pm` 700), WHEN die Prüfung läuft, THEN besteht sie, und die Werte sind als `int` lesbar.
-- [ ] GIVEN je ein Wert knapp außerhalb seines Bereichs (`zeit_faktor_pm` 199 und 1001, `grund_s` 599 und 3601, `je_teu_s` 1 und 21, `fuell_plan_pm` 299 und 1001, `flotte_max` 0 und 268, `anteil_schiffe_pm` 499 und 901), WHEN geprüft wird, THEN liefert die Prüfung je einen Fehler mit dem Namen des verletzten Werts.
-- [ ] GIVEN die Grenzwerte selbst (200, 1000, 600, 3600, 2, 20, 300, 1000, 1, 267, 500, 900), WHEN geprüft wird, THEN sind sie gültig.
+- [x] GIVEN die Regeldaten `S1` (`zeit_faktor_pm` 500, `grund_s` 1200, `je_teu_s` 6, `fuell_plan_pm` 500, `flotte_max` 150, `anteil_schiffe_pm` 700), WHEN die Prüfung läuft, THEN besteht sie, und die Werte sind als `int` lesbar.
+- [x] GIVEN je ein Wert knapp außerhalb seines Bereichs (`zeit_faktor_pm` 199 und 1001, `grund_s` 599 und 3601, `je_teu_s` 1 und 21, `fuell_plan_pm` 299 und 1001, `flotte_max` 0 und 268, `anteil_schiffe_pm` 499 und 901), WHEN geprüft wird, THEN liefert die Prüfung je einen Fehler mit dem Namen des verletzten Werts.
+- [x] GIVEN die Grenzwerte selbst (200, 1000, 600, 3600, 2, 20, 300, 1000, 1, 267, 500, 900), WHEN geprüft wird, THEN sind sie gültig.
 
 ---
 
@@ -63,6 +63,7 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 
 - `src/systeme/schiffe/schiffe_regeldaten.gd`
 - `tests/unit/schiffe/schiffe_regeldaten_test.gd`
+- `tests/fixtures/schiffe/regeldaten_s1.json` (Fixture S1, Zahlen als Text nach ADR-0004 §2)
 
 ---
 
@@ -78,7 +79,7 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_regeldaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -87,3 +88,17 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 - Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Regeldaten-Lader `RegeldatenLader`, Klasse A)
 - Unlocks: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-004-flottengrenze-formeln.md`, `story-029-regeldaten-wirken-spaeter.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Regeldaten-Lader gehört dem Epic weltdaten (Endstand Story 010), nicht dem Simulationskern. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC-1 `test_s1_besteht_und_ist_int_lesbar`, `test_s1_aus_fixture_abschnitt`; AC-2 `test_knapp_ausserhalb_liefert_genau_den_namen`; AC-3 `test_grenzwerte_sind_gueltig`)
+**Deviations**: None
+**Test Evidence**: `tests/unit/schiffe/schiffe_regeldaten_test.gd` (7 Tests, 0 Fehler)
+**Reviewed by**: /code-review (Kernphasen, Selbstprüfung): APPROVED. /story-done: COMPLETE.
+**Suite**: Gesamtlauf Exit 100 durch fremde Spielstand-Tests (`tests/integration/spielstand/spielstand_zustaende_test.gd` Parse-Fehler, `spielstand_import_pruefen_test`, `spielstand_fake_adapter_test` je 1 Failure); nicht angefasst.
+
+## Calls beyond the design
+- Bauweise nach `EngpassRegeldaten` (`Pruefung`-Innenklasse, `pruefen`, `aus_abschnitt`); `aus_abschnitt` liest Text per `Ganzzahl.lesen` · kept 2026-12-13
+- Kein Lader-Anschluss: Abschnitt `schiffe` kommt als `Dictionary` herein; Verdrahtung mit `RegeldatenLader` gehört dem Aufrufer (Story 007/029) · kept 2026-12-13
