@@ -1,6 +1,7 @@
 ## Prüft Import: Prüfen und Vergleich (Spielstand-Story 018; GDD AC-28 bis AC-30, Regel 16;
-## ADR-0002 §13). Reine Byte-Logik gegen `export_st.lws`; der FakeAdapter belegt, dass kein
-## Schreibvorgang entsteht.
+## ADR-0002 §13). Reine Byte-Logik gegen `export_st.lws`. Die Prüfung kennt keinen Adapter und
+## kann strukturell nicht schreiben; die Tests belegen das mit dem Protokoll eines danebenstehenden
+## FakeAdapters (nur Zählprobe) und damit, dass der lokale Stand nach der Prüfung unverändert ist.
 extends GdUnitTestSuite
 
 const EXPORT_PFAD: String = "res://tests/fixtures/spielstand/export_st.lws"
@@ -261,7 +262,36 @@ func test_gleiche_sicherungszeit_markiert_keinen_als_aelter() -> void:
 	assert_bool(pruefung.ersetzen_erlaubt()).is_true()
 
 
-func test_sicherungszeit_0_gilt_als_frueher_und_zwei_mal_0_als_gleich() -> void:
+func test_zwei_mal_sicherungszeit_0_markiert_keinen_als_aelter() -> void:
+	# Arrange: Importblock aus einem Stand mit Sicherungszeit 0, lokal ebenfalls 0, anderer Platz
+	var quelle: SpielstandExport = SpielstandExport.new()
+	quelle.platz_merken(&"A", _platz(5, -1), 0)
+	var block: PackedByteArray = quelle.exportieren()
+	_lokal_mit(_platz(9, -1))
+	# Act
+	var pruefung: ImportPruefung = _pruefen(block)
+	# Assert
+	assert_int(pruefung.grund).is_equal(ImportPruefung.Grund.OK)
+	assert_int(pruefung.import_sicherungszeit).is_equal(0)
+	assert_int(pruefung.lokal_sicherungszeit).is_equal(0)
+	assert_bool(pruefung.import_aelter).is_false()
+	assert_bool(pruefung.lokal_aelter).is_false()
+
+
+func test_pruefen_aendert_den_lokalen_stand_nie() -> void:
+	# Arrange
+	_lokal_mit(_platz(9, StFixture.UHR_SEKUNDE + 86400))
+	var vorher: PackedByteArray = _lokal.exportieren()
+	var kaputt: PackedByteArray = _fixture()
+	kaputt[kaputt.size() - 1] ^= 0xFF
+	# Act
+	_pruefen(_fixture())
+	_pruefen(kaputt)
+	# Assert
+	assert_bool(_lokal.exportieren() == vorher).is_true()
+
+
+func test_sicherungszeit_0_gilt_als_frueher() -> void:
 	# Arrange: lokaler Platz mit Sicherungszeit 0 (außerhalb des Wertebereichs der Uhr)
 	_lokal_mit(_platz(9, -1))
 	# Act

@@ -10,6 +10,13 @@
 class_name ImportPruefung
 extends RefCounted
 
+## Versatz der Blocklänge im Kopf von `LWEX` (Kennung 4 Byte, Formatversion 8 Byte; ADR-0002 §13).
+const _OFFSET_BLOCKLAENGE: int = 12
+## Versatz der Platzlänge im Kopf von `LWEX`.
+const _OFFSET_PLATZLAENGE: int = 28
+## Versatz der Anzahl der Journal-Einträge im Kopf von `LWEX`.
+const _OFFSET_ANZAHL: int = 36
+
 ## Warum die Prüfung endete.
 enum Grund {
 	## Der Block ist gültig und geladen; der Vergleich gilt.
@@ -140,12 +147,12 @@ static func _zerlegen(block_: PackedByteArray, ergebnis: ImportPruefung) -> _Zer
 		return null
 	if version < 1 or block_.size() < SpielstandExport.KOPF_BYTES:
 		return null
-	if block_.decode_s64(12) != block_.size():
+	if block_.decode_s64(_OFFSET_BLOCKLAENGE) != block_.size():
 		return null
 	if block_.decode_s64(SpielstandExport.OFFSET_PRUEFSUMME) != SpielstandExport.pruefsumme_fuer(block_):
 		return null
-	var platz_laenge: int = block_.decode_s64(28)
-	var anzahl: int = block_.decode_s64(36)
+	var platz_laenge: int = block_.decode_s64(_OFFSET_PLATZLAENGE)
+	var anzahl: int = block_.decode_s64(_OFFSET_ANZAHL)
 	var pos: int = SpielstandExport.KOPF_BYTES
 	if platz_laenge < 0 or anzahl < 0 or pos + platz_laenge > block_.size():
 		return null

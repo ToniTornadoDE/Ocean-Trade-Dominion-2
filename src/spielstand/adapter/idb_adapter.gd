@@ -191,7 +191,9 @@ func _auf_antwort(args: Array) -> void:
 	if gelesen.is_empty():
 		push_error("IdbAdapter: Antwort der Brücke ohne drei gültige Felder")
 		# Der Auftrag bleibt sonst für immer offen: mit lesbarer ID als gescheitert schließen.
-		var id: int = auftrag_id_aus_feldern([antwort.get("0")] if (laenge is int or laenge is float) and int(laenge) >= 1 else [])
+		var id: int = -1
+		if (laenge is int or laenge is float) and int(laenge) >= 1:
+			id = auftrag_id_aus_feldern([antwort.get("0")])
 		if id >= 0:
 			fertig.emit(id, GESCHEITERT, PackedByteArray())
 		return

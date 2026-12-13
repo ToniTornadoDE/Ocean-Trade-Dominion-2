@@ -270,6 +270,13 @@ Die Datenbank öffnet sich, aber die Transaktion des Beanspruchens meldet `onerr
 
 Folge für den Spieler: Er sieht das Sheet „Speichern nicht möglich“ und danach das Gründungsblatt, obwohl eine Welt auf dem Gerät liegt, und der Export ist gesperrt (Spielstand Edge Cases „IndexedDB nicht verfügbar“). Das ist gemeldet (GDD-Folge-Änderungen); der Fall ist selten und durch Neuladen behebbar.
 
+**Nachtrag vom 2026-12-13, Freigabe offen (Abweichung des Codes, Story spielstand/022).** Zwei Punkte des Codes weichen vom Wortlaut dieser ADR ab; der Nutzer hat sie noch nicht freigegeben, bis dahin gilt der Code als bewusste Abweichung.
+
+1. **Wo der Wiederholungsweg liegt.** Der erste Punkt der Liste oben legt den Wiederholungsweg („Der Adapter schließt die Verbindung, öffnet die Datenbank neu und beansprucht genau einmal erneut“) in den Adapter. Umgesetzt ist er in `LadePipeline` (`src/spielstand/lade_pipeline.gd`, `_wiederholen`): Nach dem ersten Scheitern von `beanspruchen` (ausgenommen `woanders_geoeffnet`) ruft sie `SpeicherAdapter.schliessen()`, dann genau einmal `oeffnen`, dann genau einmal `beanspruchen`. Der Adapter bleibt ein dünner Übersetzer ohne Ablaufzustand; die Zählung „genau einmal“ und die Ursache fürs Protokoll (`keine_datenbank` bei scheiterndem Wiederöffnen, sonst `beanspruchen_gescheitert`) liegen in der Pipeline, die ohnehin die Ladereihenfolge führt. Ergebnis für den Spieler und die Sicherheitsregel bleiben unverändert.
+2. **`schliessen` in der Schnittstelle von `SpeicherAdapter`.** Die Schnittstelle im Abschnitt „Key Interfaces“ (und der Nachtrag V8 zu `oeffnen`, der vom „Schließen der Verbindung im Wiederholungsweg“ spricht) nennt keine Methode zum Schließen. Der Code ergänzt `@abstract func schliessen() -> void` in `src/spielstand/adapter/speicher_adapter.gd`: synchron, ohne Antwort, ohne offene Verbindung ohne Wirkung; danach ist genau ein `oeffnen` zulässig (V8). `FakeAdapter` zählt die Aufrufe (`schliessen_zahl()`), `IdbAdapter` ruft `LWBruecke.schliessen()` (§2, Brücken-Skript).
+
+Zu klären vor der Freigabe: bleibt der Wiederholungsweg in der Pipeline (dann Punkt 1 des Wortlauts anpassen) oder wandert er in den Adapter (dann Code umbauen, `schliessen` bliebe als interne Hilfe).
+
 ### 18. Marke `ersetzen_offen` für „Einträge fehlen“ (I2)
 
 Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, lädt das Spiel neu und meldet danach, dass Einträge fehlen (Spielstand Edge Cases, AC-32). Ein abgeleitetes Merkmal reicht dafür nicht: Ein Importblock ohne Journal-Einträge ist zulässig, und nach dem Neuladen lässt sich aus Plätzen und Journal nicht erkennen, wie viele Einträge der Block trug. Der Träger ist deshalb eine ausdrückliche Marke.

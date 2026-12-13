@@ -31,9 +31,9 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-28** GIVEN `export_st.lws` mit einem gekippten Byte, abgeschnitten, als halber Base64-Text beziehungsweise aus neuerem Format, WHEN importiert wird, THEN erscheint „Datei beschädigt“ beziehungsweise „Bitte aktualisieren“, und das Protokoll enthält 0 Schreibvorgänge.
-- [ ] **AC-29** GIVEN ein leerer `FS`, WHEN importiert wird, THEN lädt der Stand ohne Rückfrage. Bei vorhandenem Stand zeigt der Vergleich Spielzeit und Sicherungszeit beider Stände, markiert den Stand mit der früheren Sicherungszeit als älter und bietet zuerst den Export an; ein Abbruch ändert nichts. Tragen beide Stände dieselbe Sicherungszeit, trägt keiner „älter“.
-- [ ] **AC-30** GIVEN ein älterer Importblock beziehungsweise einer, der bytegleich zu dem Exportblock ist, den das Gerät jetzt erzeugen würde, WHEN importiert wird, THEN markiert der Vergleich den älteren Block, und Ersetzen ist erlaubt; beim bytegleichen erscheint „Schon geladen“ mit 0 Schreibvorgängen.
+- [x] **AC-28** GIVEN `export_st.lws` mit einem gekippten Byte, abgeschnitten, als halber Base64-Text beziehungsweise aus neuerem Format, WHEN importiert wird, THEN erscheint „Datei beschädigt“ beziehungsweise „Bitte aktualisieren“, und das Protokoll enthält 0 Schreibvorgänge.
+- [x] **AC-29** GIVEN ein leerer `FS`, WHEN importiert wird, THEN lädt der Stand ohne Rückfrage. Bei vorhandenem Stand zeigt der Vergleich Spielzeit und Sicherungszeit beider Stände, markiert den Stand mit der früheren Sicherungszeit als älter und bietet zuerst den Export an; ein Abbruch ändert nichts. Tragen beide Stände dieselbe Sicherungszeit, trägt keiner „älter“.
+- [x] **AC-30** GIVEN ein älterer Importblock beziehungsweise einer, der bytegleich zu dem Exportblock ist, den das Gerät jetzt erzeugen würde, WHEN importiert wird, THEN markiert der Vergleich den älteren Block, und Ersetzen ist erlaubt; beim bytegleichen erscheint „Schon geladen“ mit 0 Schreibvorgängen.
 
 ---
 
