@@ -79,7 +79,7 @@ Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommand
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_zustandsmaschine_test.gd` — must exist and pass
 
-**Status**: [x] Created, passing (11 Tests, Suite `tests/unit/simulationskern` Exit 0)
+**Status**: [x] Created, passing (10 Tests in `simulationskern_zustandsmaschine_test.gd` nach Review 2026-12-13, Suite `tests/unit/simulationskern` Exit 0)
 
 ---
 
@@ -96,3 +96,5 @@ Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommand
 **Umsetzung**: `KernZustand` (reine Regeln, schreibt in `KernStatus.zustand`); `KommandoDienst` prüft optional (Zustand, Uhr, Rückstandsgrenze) als Schritt 1; `Kern` verdrahtet `zeit_pruefen`, `sichtbarkeit_setzen`, `rueckstand_max_setzen`.
 **Eigene Entscheidungen**: (1) `live_rueckstand_max_s` ist Klasse B (GDD Tuning Knobs), Fixture-Text, gelesen mit `Ganzzahl.lesen`; Kern erhält ihn über das VORLÄUFIGE `rueckstand_max_setzen` (ADR-Lücke: kein Weg für Klasse-B-Werte in den Kern). (2) Verstecken in Laden ist wirkungslos. (3) Ungültige Uhr in Live: Spielerkommando `nicht_live`, kein Zustandswechsel. (4) `PlatzKopf.journal_basis` bleibt 0, `schema_version` 0 (Stories 029/042).
 **Offen**: Rückfall Live → Nachholen verwirft die Prognose noch nicht (Story 039); Journal-Wartezeit und Frist (027, 028); Rückfrage (020); V10 `besitz` unter `kern` (Kern schreibt noch keinen `kern`-Abschnitt).
+
+**Review 2026-12-13 (unabhängig)**: Urteil APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt Complete. Zwei Tests ergänzt (Verstecken aus Live genau einmal; ungültige Uhr in Live). ADR-0001 Nachtrag V8 für `rueckstand_max_setzen`, Freigabe durch den Nutzer offen. Offen (ADVISORY): (1) `kommando_senden` liest die Uhr zweimal (`_live_nachfuehren`, `_zustandsgrund`); tickt sie dazwischen über die Grenze, lehnt der Dienst mit `nicht_live` ab, ohne nach Nachholen zu wechseln. (2) `Kern._rueckstand_max_s` und der Wert im `KommandoDienst` sind zwei Kopien. (3) `rueckstand_max_setzen` erlaubt 0, die GDD verlangt mindestens 1. (4) Bei ungültiger Uhr schreibt Verstecken `zuletzt_aktiv` nicht, ohne Fehlerzähler. (5) Die Completion Notes nannten 11 statt 8 Tests.

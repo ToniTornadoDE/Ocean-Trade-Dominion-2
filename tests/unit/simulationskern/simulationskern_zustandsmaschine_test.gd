@@ -215,3 +215,34 @@ func test_verstecken_in_laden_aendert_nichts_und_schreibt_nichts() -> void:
 
 	assert_str(String(kern.zustand())).is_equal("laden")
 	assert_int(speicher.aufrufe(FakeSpeicher.Aufruf.PLATZ)).is_equal(0)
+
+
+func test_verstecken_aus_live_schreibt_genau_einmal() -> void:
+	# AC-24: zweites Verstecken im Zustand Pausiert ändert nichts und schreibt nicht erneut
+	var speicher: FakeSpeicher = FakeSpeicher.new()
+	var kern: Kern = Kern.new(_uhr, FakeScheibe.new(), speicher, Regeldaten.new(), null, KernEinstellungen.new())
+	kern.stand_uebernehmen(T)
+	kern.zeit_pruefen()
+	assert_str(String(kern.zustand())).is_equal("live")
+
+	kern.sichtbarkeit_setzen(false)
+	kern.sichtbarkeit_setzen(false)
+
+	assert_str(String(kern.zustand())).is_equal("pausiert")
+	assert_int(speicher.aufrufe(FakeSpeicher.Aufruf.PLATZ)).is_equal(1)
+	assert_int(speicher.aufrufe(FakeSpeicher.Aufruf.KLEIN)).is_equal(1)
+
+
+func test_ungueltige_uhr_in_live_lehnt_spieler_ab_ohne_wechsel() -> void:
+	# Entscheidung des Umsetzers: nicht_live, Zustand bleibt Live, KI bleibt erlaubt
+	_in_zustand(&"live")
+	_uhr.setzen(-1)
+	var vorher: Array = _stand()
+
+	var spieler: PruefErgebnis = _dienst.kommando_senden(_kommando(1))
+	var ki: PruefErgebnis = _dienst.kommando_pruefen(_kommando(2))
+
+	assert_str(String(spieler.grund)).is_equal("nicht_live")
+	assert_str(String(_maschine.zustand())).is_equal("live")
+	assert_array(_stand()).is_equal(vorher)
+	assert_bool(ki.angenommen).is_true()
