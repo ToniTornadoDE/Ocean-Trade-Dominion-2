@@ -32,6 +32,8 @@ const OFFSET_PRUEFSUMME: int = 20
 const PLATZ_A: StringName = &"A"
 ## Platzname B.
 const PLATZ_B: StringName = &"B"
+## Sekunden eines Eintags für die Datumsrechnung des Dateinamens.
+const SEKUNDEN_JE_EINTAG: int = 86400
 
 
 ## Ein gemerkter Journal-Eintrag mit dem Schlüssel, unter dem er im Store liegt.
@@ -115,6 +117,53 @@ static func pruefsumme_fuer(block: PackedByteArray) -> int:
 	for i: int in DatenPruefsumme.FELD_BYTES:
 		kopie[OFFSET_PRUEFSUMME + i] = 0
 	return DatenPruefsumme.ueber_bytes(kopie)
+
+
+## Base64-Text eines Blocks (Spielstand Regel 15, AC-11): derselbe Block wie die Datei, ohne
+## Zeilenumbrüche. Ein leerer Block ergibt den leeren Text, ohne `raw_to_base64` aufzurufen
+## (ADR-0002 §5, Wächter gegen die Engine-Fehlerzeile).
+static func text_aus_block(block: PackedByteArray) -> String:
+	if block.is_empty():
+		return ""
+	return Marshalls.raw_to_base64(block)
+
+
+## Block aus einem Base64-Text; der leere Text ergibt einen leeren Block ohne Dekodieren.
+static func block_aus_text(text: String) -> PackedByteArray:
+	if text.is_empty():
+		return PackedByteArray()
+	return Marshalls.base64_to_raw(text)
+
+
+## Dateiname des Exports: `linienwerk-JJJJ-MM-TT.lws`, beim Rohexport
+## `linienwerk-roh-JJJJ-MM-TT.lws` (Regel 15, AC-27). Das Datum ist die lokale Zeit:
+## Sekunden aus [param uhr] plus [param versatz_s] (Zeitzonenversatz, Osten positiv, vom Host
+## beim Export übergeben). Kein Zugriff auf Systemzeit.
+static func dateiname(uhr: UhrPort, versatz_s: int, roh: bool = false) -> String:
+	var lokal_s: int = uhr.jetzt_s() + versatz_s
+	var anzahl_eintage: int = (lokal_s - posmod(lokal_s, SEKUNDEN_JE_EINTAG)) / SEKUNDEN_JE_EINTAG
+	var datum: Array[int] = _datum_aus_zaehlung(anzahl_eintage)
+	var vorsatz: String = "linienwerk-roh-" if roh else "linienwerk-"
+	return "%s%04d-%02d-%02d.lws" % [vorsatz, datum[0], datum[1], datum[2]]
+
+
+## Bürgerliches Datum [Jahr, Monat, Tag im Monat] aus der Zählung ganzer Eintage seit
+## 1970-01-01 (proleptisch gregorianisch, nur Ganzzahlen).
+static func _datum_aus_zaehlung(zaehlung: int) -> Array[int]:
+	var z: int = zaehlung + 719468
+	var zyklus: int = (z - posmod(z, 146097)) / 146097
+	var im_zyklus: int = z - zyklus * 146097
+	var jahr_im_zyklus: int = (im_zyklus - im_zyklus / 1460 + im_zyklus / 36524
+			- im_zyklus / 146096) / 365
+	var jahr: int = jahr_im_zyklus + zyklus * 400
+	var im_jahr: int = im_zyklus - (365 * jahr_im_zyklus + jahr_im_zyklus / 4
+			- jahr_im_zyklus / 100)
+	var mp: int = (5 * im_jahr + 2) / 153
+	var im_monat: int = im_jahr - (153 * mp + 2) / 5 + 1
+	var monat: int = mp + 3 if mp < 10 else mp - 9
+	if monat <= 2:
+		jahr += 1
+	return [jahr, monat, im_monat]
 
 
 func _platz_index(name: StringName) -> int:
