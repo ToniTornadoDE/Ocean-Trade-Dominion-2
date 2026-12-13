@@ -18,6 +18,13 @@
 class_name EreignisLauf
 extends RefCounted
 
+## Ergebnis von [method schritt]: kein fälliger Eintrag.
+const SCHRITT_NICHTS: int = -1
+## Ergebnis von [method schritt]: ein Eintrag wurde verschoben oder verworfen, kein Ereignis lief.
+const SCHRITT_VERSCHOBEN: int = 0
+## Ergebnis von [method schritt]: ein Ereignis oder Kommando lief.
+const SCHRITT_GELAUFEN: int = 1
+
 var _schlange: EreignisWarteschlange
 var _spielzeit: Spielzeit
 var _fehler: Fehlerzaehler
@@ -95,13 +102,23 @@ func ereignisse_in_sekunde() -> int:
 func bis(zielzeit_s: int) -> int:
 	var gelaufen: int = 0
 	while true:
-		var vorschau: Ereignis = _schlange.vorschau()
-		if vorschau == null or vorschau.zeit > zielzeit_s:
+		var ergebnis: int = schritt(zielzeit_s)
+		if ergebnis == SCHRITT_NICHTS:
 			break
-		if _eintrag_abarbeiten():
-			gelaufen += 1
+		gelaufen += ergebnis
 	_spielzeit.vorruecken_auf(zielzeit_s)
 	return gelaufen
+
+
+## Arbeitet höchstens einen Eintrag mit Zeit bis einschließlich [param zielzeit_s] ab und lässt
+## die Spielzeit sonst unberührt (Story 023: Das Nachholen endet Scheiben zwischen zwei Einträgen).
+## Gibt [constant SCHRITT_NICHTS] zurück, wenn kein Eintrag fällig ist, [constant SCHRITT_VERSCHOBEN]
+## bei Verschiebung oder Verwurf und [constant SCHRITT_GELAUFEN], wenn ein Ereignis oder Kommando lief.
+func schritt(zielzeit_s: int) -> int:
+	var vorschau: Ereignis = _schlange.vorschau()
+	if vorschau == null or vorschau.zeit > zielzeit_s:
+		return SCHRITT_NICHTS
+	return 1 if _eintrag_abarbeiten() else 0
 
 
 # Nimmt den ersten Eintrag; gibt true zurück, wenn er lief, false bei Verschiebung oder Verwurf.

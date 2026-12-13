@@ -1,12 +1,12 @@
 # Story 023: Nachholen in Zeitscheiben
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Das Nachholen rechnet von der Spielzeit bis zur Uhr, immer vollständig und mit 
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-10** GIVEN zwei Zustände mit gleichen Entitäten in umgekehrter Einfügefolge, WHEN `SZ` auf beiden läuft, THEN sind die Prüfsummen gleich.
-- [ ] **AC-30** GIVEN `SZ`, WHEN es einmal sekundenweise live und einmal als Nachholen mit Scheibenenden nach 1, 7 und allen Ereignissen läuft, THEN sind alle Prüfsummen gleich, E ist 0, und jede Scheibe endet am Ereignisrand.
+- [x] **AC-10** GIVEN zwei Zustände mit gleichen Entitäten in umgekehrter Einfügefolge, WHEN `SZ` auf beiden läuft, THEN sind die Prüfsummen gleich.
+- [x] **AC-30** GIVEN `SZ`, WHEN es einmal sekundenweise live und einmal als Nachholen mit Scheibenenden nach 1, 7 und allen Ereignissen läuft, THEN sind alle Prüfsummen gleich, E ist 0, und jede Scheibe endet am Ereignisrand.
 
 ---
 
@@ -58,7 +58,8 @@ Das Nachholen rechnet von der Spielzeit bis zur Uhr, immer vollständig und mit 
 
 ## Files
 
-- `src/kern/nachholen.gd`
+- `src/kern/nachholen.gd` (neu)
+- `src/kern/ereignis_lauf.gd` (kleine Ergänzung: `schritt()`, `bis()` nutzt es)
 - `tests/integration/simulationskern/simulationskern_nachholen_scheiben_test.gd`
 
 ---
@@ -75,7 +76,7 @@ Das Nachholen rechnet von der Spielzeit bis zur Uhr, immer vollständig und mit 
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_nachholen_scheiben_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (Suite 1025 Tests, Exit 0)
 
 ---
 
@@ -83,3 +84,13 @@ Das Nachholen rechnet von der Spielzeit bis zur Uhr, immer vollständig und mit 
 
 - Depends on: `story-012-sz-standardszenario-fixture.md`, `story-014-pruefsumme.md`, `story-017-terminkalender-und-sekundengrenze.md`, `story-019-zustandsmaschine-und-annahmeregeln.md`, `story-022-planungsformeln.md`
 - Unlocks: `story-024-ereignisstrom-puffer-und-ueberspringen.md`, `story-026-fork-tiefe-kopie.md`, `story-040-nachweis-vorlauf-und-fensterende.md`, `story-043-golden-run.md`
+
+---
+
+## Completion Notes
+
+- AC-10: `test_ac10_umgekehrte_einfuegefolge_gleiche_summe`. AC-30: `test_ac30_scheibenenden_nach_1_7_und_allen_ereignissen` (3 Fälle; Prüfsummen je Ereignissekunde gleich live und Nachholen, E 0, `laufender_schluessel()` nach jeder Scheibe null). AC-58 Zustandsteil: `test_ac58_zustand_nach_sz_ohne_tag_listen`. Dazu: Abwesenheit 0, leere Warteschlange, Mindestfortschritt bei Budget 0, Invarianten im Testbau.
+- Entscheidung: `Nachholen` ist eine eigene Klasse, nicht in `kern.gd` verdrahtet (Kern besitzt noch keine Warteschlange/Lauf). `Kern.auf_zielzeit_vorruecken` und `scheiben_geplant()` bleiben Platzhalter, bis die Zusammenführung des Kerns `Nachholen` verdrahtet (offen, keine Story benannt).
+- Entscheidung: `EreignisLauf.schritt()` ergänzt, weil `bis()` nur ganze Sekunden abarbeitet und Scheibenenden nach 1 Ereignis sonst nicht möglich sind.
+- SZ hat 5 Ereignisse: Scheibenende nach 7 und nach allen ist dasselbe (1 Scheibe); nach 1 sind es 6 (5 Ereignisse plus Sprung zur Zielzeit).
+- Der Abschnitt `kern` (Besitz-Zähler, V10) wird hier nicht geschrieben; die Prüfsumme im Test läuft über die Systemabschnitte.

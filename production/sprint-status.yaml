@@ -813,11 +813,11 @@ stories:
     name: "Nachholen in Zeitscheiben"
     file: "production/epics/simulationskern/story-023-nachholen-in-scheiben.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-029"
     name: "Laden, Platzwahl und Schreibfehler"
     file: "production/epics/simulationskern/story-029-laden-und-platzwahl.md"
