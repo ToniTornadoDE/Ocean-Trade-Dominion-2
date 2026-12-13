@@ -39,9 +39,11 @@ class ForkLesesicht extends LesesichtPort:
 	var _fork: KernFork
 	var _naechste_id: int = 1
 
+	## Bindet die Sicht an den lesenden [param fork].
 	func _init(fork: KernFork) -> void:
 		_fork = fork
 
+	## Neuer Snapshot mit fortlaufender ID und der Spielzeit des Forks.
 	func snapshot() -> Snapshot:
 		var s: Snapshot = Snapshot.new()
 		s.snapshot_id = _naechste_id
@@ -49,11 +51,13 @@ class ForkLesesicht extends LesesichtPort:
 		s.spielzeit_s = _fork._spielzeit.sekunden()
 		return s
 
+	## Status des Forks: immer [code]live[/code].
 	func kern_status() -> KernStatus:
 		var status: KernStatus = KernStatus.new()
 		status.zustand = &"live"
 		return status
 
+	## Höchstens [param max_n] Einträge des Fork-Logs ab [param ab_index].
 	func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
 		var liste: Array[LogEintrag] = []
 		var i: int = maxi(0, ab_index)

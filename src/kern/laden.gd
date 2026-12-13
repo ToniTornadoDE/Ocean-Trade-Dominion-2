@@ -34,6 +34,8 @@ var _bestaetigt: Array[int] = []
 var _gekuerzt_bis: int = 0
 
 
+## Bindet den Ablauf an [param speicher] und lauscht auf [signal SpeicherPort.geladen] und
+## [signal SpeicherPort.geschrieben].
 func _init(speicher: SpeicherPort) -> void:
 	_speicher = speicher
 	_speicher.geladen.connect(_auf_geladen)

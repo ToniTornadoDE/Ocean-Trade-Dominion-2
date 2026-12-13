@@ -73,6 +73,10 @@ Der Spielstand liegt in zwei abwechselnd beschriebenen Plätzen; es gilt der gü
 - Offen: Verdrahtung `Laden` in `Kern` (Story 030/032); Neue Welt anlegen = Story 042.
 - Suite: 1027 Tests, 2 Fehler in fremden Spielstand-Tests (`spielstand_import_pruefen_test`, `spielstand_fake_adapter_test`), nicht geändert.
 
+### Unabhängiges Review und story-done (2026-12-13, Sprint 8)
+**Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE. AC-41, AC-42 und AC-75 durch Tests belegt, Suite 1167 Tests, Exit 0. Behoben: fehlender Doc-Kommentar an `Laden._init`.
+- Offene Frage (nicht verifiziert, Spielstand-Epic): `Laden._verarbeiten` (`laden.gd` Z. 130 bis 147) kürzt das Journal bis zum kleineren `log_ende` der zwei zuletzt bestätigten Schreibvorgänge, ohne zu wissen, in welchen Platz sie gingen. Wird nach einem gescheiterten Schreiben derselbe Platz zweimal bestätigt, enthält der andere Platz die gekürzten Einträge unter Umständen nicht (GDD Regel 26: „beide Plätze enthalten sie“). Das hängt an der Platzwahl nach Regel 8 im Spielstand; `PlatzKopf` und `speicher_port.gd` tragen keine Platzkennung. Klärung nötig, bevor `Laden` in `Kern` verdrahtet wird.
+
 ---
 
 ## QA Test Cases

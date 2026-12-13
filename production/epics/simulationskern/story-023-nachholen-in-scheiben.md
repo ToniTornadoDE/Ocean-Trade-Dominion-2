@@ -94,3 +94,8 @@ Das Nachholen rechnet von der Spielzeit bis zur Uhr, immer vollständig und mit 
 - Entscheidung: `EreignisLauf.schritt()` ergänzt, weil `bis()` nur ganze Sekunden abarbeitet und Scheibenenden nach 1 Ereignis sonst nicht möglich sind.
 - SZ hat 5 Ereignisse: Scheibenende nach 7 und nach allen ist dasselbe (1 Scheibe); nach 1 sind es 6 (5 Ereignisse plus Sprung zur Zielzeit).
 - Der Abschnitt `kern` (Besitz-Zähler, V10) wird hier nicht geschrieben; die Prüfsumme im Test läuft über die Systemabschnitte.
+
+### Unabhängiges Review und story-done (2026-12-13, Sprint 8)
+**Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE. AC-10 und AC-30 durch Tests belegt, Suite 1167 Tests, Exit 0. **Reviewed by**: lead-programmer (Review und story-done von der Review-Instanz).
+- Vorschlag: `EreignisLauf.schritt()` liefert `SCHRITT_VERSCHOBEN` (Überlauf `ereignisse_je_sekunde_max`); der Pfad läuft in `Nachholen.scheibe_rechnen` (`nachholen.gd` Z. 98 bis 105) ohne eigenen Test mit Scheibenende nach einer Verschiebung.
+- Information: `Kern.auf_zielzeit_vorruecken` bleibt Platzhalter, bis die Zusammenführung des Kerns `Nachholen` verdrahtet; keine Story benannt.

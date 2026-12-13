@@ -58,6 +58,7 @@
 ## Files
 
 - `src/kern/kern_fork.gd`
+- `src/kern/ereignis_lauf.gd`, `ereignis_warteschlange.gd`, `fehlerzaehler.gd`, `spielzeit.gd`, `zufall_zustand.gd` (additiv: `duplizieren`)
 - `tests/integration/simulationskern/simulationskern_fork_test.gd`
 - Additiv (je eine `duplizieren`-Methode): `src/kern/fehlerzaehler.gd`, `spielzeit.gd`, `zufall_zustand.gd`, `ereignis_warteschlange.gd` (auch `ereignis_kopieren`), `ereignis_lauf.gd`
 
@@ -96,3 +97,8 @@
 - Suite: `run-tests.sh` Exit 100 wegen fremder spielstand-Tests (import_pruefen `test_ganzer_base64_text_wird_angenommen`, zustaende `test_gesperrt_nach_hoeherem_waechter_...`, fake_adapter `test_schnittstelle_hat_signal_fertig_und_die_acht_funktionen`); simulationskern grün.
 
 Koordinator 2026-12-13: story-done ergab COMPLETE WITH NOTES. AC-34 ist belegt (mit Mutationsprobe), die Notizen betreffen nur die spätere Verdrahtung von `Kern.fork` und den E-Zähler der Fork-Module. Status damit Complete.
+
+### Unabhängiges Review und story-done (2026-12-13, Sprint 8)
+**Review**: APPROVED WITH SUGGESTIONS (Teil `kern_fork.gd` und `duplizieren`). **story-done**: COMPLETE. AC-34 belegt, Suite 1167 Tests, Exit 0. Behoben: fehlende Doc-Kommentare an `ForkLesesicht`; `## Files` um die additiven Dateien ergänzt. Die Notiz „Fork-Module teilen den E-Zähler nicht“ ist durch ef27fbd4 (`fehler_melden` je Lauf) überholt.
+- Vorschlag: `KernFork.prognose_seed` kann 0 liefern (`kern_fork.gd` Z. 125 bis 126); 0 gilt als `KEIN_ERSATZ`, der Fork zöge dann stillschweigend mit dem Welt-Seed. Wahrscheinlichkeit gering; bei der Prognose-Anbindung klären.
+- Information: Fachsysteme ziehen noch nicht über den Fork; der Ersatz-Seed wirkt heute nur in `KernFork.ziehen`. `Kern.fork` ist nicht angebunden (Zusammenführung des Kerns).

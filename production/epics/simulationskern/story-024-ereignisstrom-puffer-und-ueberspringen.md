@@ -101,3 +101,8 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 - Kommando-Einträge lesen `quelle`, `haefen` bzw. `region` aus den Nutzdaten (Schlüssel angenommen, das KI-Kommandoformat steht noch nicht fest).
 
 **Offen / Folge:** Anbindung an `kern.gd` (Strom anlegen, `bemessen` mit Abwesenheit und `ereignisse_pro_tag`, `abonnieren` über den Port) gehört nach 029 und nicht in diese Story. Der Test verdrahtet `EreignisLauf` und `Nachholen` direkt.
+
+### Unabhängiges Review (2026-12-13, Sprint 8)
+**Review**: APPROVED WITH SUGGESTIONS (Teil `ereignisstrom.gd`). **story-done**: NOT ASSESSED für AC-31, weil die Logbuch-Zusammenfassungen fehlen; Status bleibt In Progress. AC-32 belegt, Suite 1167 Tests, Exit 0. Gerätenachweis nicht betroffen.
+- Vorschlag: `kommando_aufnehmen` (`ereignisstrom.gd` Z. 160 bis 165) wirft bei nicht numerischen Werten in `haefen` einen Laufzeitfehler (`int()` auf Nicht-Zahl); das KI-Kommandoformat steht noch nicht fest.
+- Information: Ohne Abnehmer zählt `ereignis_aufnehmen` unbekannte Ereignisarten nicht in `unbekannte()`; so gewollt (kein Puffer).

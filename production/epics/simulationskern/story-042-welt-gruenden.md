@@ -94,3 +94,9 @@ Der Host orchestriert die Gründung; der Kern baut den Startzustand, der Spielst
 - AC-1 bis AC-4 durch 8 Tests belegt. Suite: nur `simulationskern_journal_frist_test.gd > test_versteckter_tab_verbraucht_keine_frist` (Story 028, parallel) schlägt fehl; fremd, nicht angefasst.
 - Entscheidungen: `GruendungAblauf` nimmt die Teile über den Konstruktor, `verwerfen: Callable(start_s)` setzt Warteschlange, Log, Besitz, Zufall, Fehlerzähler und Spielzeit zurück (VORLÄUFIG bis zur Zusammenführung in `Kern`); neue Spielzeit startet bei der gültigen Uhr, sonst 0, damit Nachholen 0 Scheiben hat; `woanders_geoeffnet` sperrt wie `gescheitert` bis `neu_geladen()`; Lesesichten bei Scheitern = neues leeres `LesesichtRegister` (Register ist Platzhalter).
 - Offen: Abschnitte gehen wie in `Kern._sichern` als `String`-Schlüssel mit `werte()` an `welt_anlegen`; `SpielstandGruendung.welt_anlegen` liest `PlatzFormat.Abschnitt` mit `.inhalt`. Zusammenführung (Kern/Story 030 oder 032) muss das angleichen. Kein ergänzendes GDD-AC; Abschnitt `kern`/`besitz` (V10) nicht geschrieben.
+
+### Unabhängiges Review und story-done (2026-12-13, Sprint 8)
+**Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE. Die vier Kriterien sind durch 8 Tests belegt (auch `nicht_live`, `nicht_gesichert`, Systemordnung), Suite 1167 Tests, Exit 0.
+- Vorschlag: `KernZustand.zur_rueckfrage()` (`gruendung_ablauf.gd` Z. 80) ist bei „Sichern hängt“ ohne Wirkung; eine Gründung aus diesem Zustand bliebe in Pausiert, und `geladen()` griffe nicht. GDD und ADR sagen dazu nichts; Entscheidung des Nutzers nötig.
+- Vorschlag: `welt_gruenden` liefert −1 sowohl für „läuft/gescheitert“ als auch bei `id < 0` des Speichers (Z. 102 bis 104); der Aufrufer unterscheidet sie über `gesperrt`/`laeuft` nur indirekt.
+- Information: `verwerfen` muss auch `EreignisLauf._kommandos` leeren; `EreignisLauf` bietet dafür noch keine Funktion (bei der Zusammenführung ergänzen).
