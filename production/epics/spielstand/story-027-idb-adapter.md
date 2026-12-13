@@ -104,3 +104,12 @@
 - Es darf nur ein IdbAdapter je Seite leben, weil die Brücke genau einen Callback kennt (im Doc-Kommentar vermerkt).
 - Der Adapter enthält keine Abfrage `OS.has_feature`, die Wahl trifft der Host.
 **Abweichungen**: Der Brief nennt drei Tests mit dem alten `oeffnen() -> bool`. Tatsächlich nutzte ein Test (`test_ohne_datenbank_scheitert_das_oeffnen`) es mit zwei Aufrufen. Ein zweiter Test (`test_schnittstelle_hat_signal_fertig_und_die_vier_funktionen`) zählte die Funktionen der Schnittstelle und heißt jetzt `..._fuenf_funktionen`.
+
+### Review 2026-12-13 (unabhängig, lead-programmer)
+
+Urteil APPROVED, story-done COMPLETE; Status bleibt Complete. Keine blockierenden Befunde. Offene Hinweise für Folgestories:
+
+- Eine Brücken-Antwort ohne Array oder mit weniger als drei Feldern wird nicht verworfen; ohne Array bleibt der Auftrag ohne `fertig`, ein Array mit fehlender ID meldet ID 0. Empfehlung: kurze Arrays mit `push_error` verwerfen und testen (spielstand/story-028 oder 029).
+- Weder `SpeicherAdapter` noch `IdbAdapter` haben `schliessen`; wer im Wiederholungsweg nach ADR-0002 §17 schließt, ist vor spielstand/story-029 zu klären. Ein zweites `oeffnen` ohne Schließen überschreibt die Verbindung in der Brücke.
+- Das Wiederöffnen ist nur im Chromium-Smoke belegt, nicht im Unit-Test.
+- Ein zweiter `IdbAdapter` auf derselben Seite ersetzt den Callback des ersten; das steht nur im Doc-Kommentar.
