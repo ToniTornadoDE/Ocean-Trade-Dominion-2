@@ -1,12 +1,12 @@
 # Story 016: Bauwerkzeug, Umrissprüfung und Zerlegung in Strecken
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Edge Cases „Beim Bauen der Daten“, Formel Kartenlänge):*
 
-- [ ] Ein Umriss, dessen Endpunkt nicht auf dem Anfang liegt, bricht den Build ab und nennt die Landmasse; ein geschlossener Umriss besteht.
-- [ ] Ein Umriss, dessen Kanten sich außerhalb der Eckpunkte schneiden (Schleife), bricht den Build ab und nennt die Landmasse.
-- [ ] Ein Bogen wird in genau `segmente` Strecken zerlegt; die Summe der Streckenlängen ergibt dieselbe Kartenlänge wie Story 014.
+- [x] Ein Umriss, dessen Endpunkt nicht auf dem Anfang liegt, bricht den Build ab und nennt die Landmasse; ein geschlossener Umriss besteht.
+- [x] Ein Umriss, dessen Kanten sich außerhalb der Eckpunkte schneiden (Schleife), bricht den Build ab und nennt die Landmasse.
+- [x] Ein Bogen wird in genau `segmente` Strecken zerlegt; die Summe der Streckenlängen ergibt dieselbe Kartenlänge wie Story 014.
 
 ---
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_umriss_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 13 Tests grün
 
 ---
 
@@ -80,3 +80,16 @@
 
 - Depends on: `production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md`
 - Unlocks: `production/epics/weltdaten/story-017-bau-land-kollision.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | **Suite**: `tools/ci/run-tests.sh` Exit 0 (780 Fälle)
+
+- AC 1: `test_geschlossener_umriss_besteht`, `test_offener_umriss_bricht_ab_und_nennt_landmasse`, `test_luecke_zwischen_stuecken_bricht_ab`.
+- AC 2: `test_schleife_bricht_ab_und_nennt_landmasse` (+ Berührung, Rückfaltung, gekrümmter Umriss besteht).
+- AC 3: `test_bogen_wird_in_genau_segmente_strecken_zerlegt`, `test_streckensumme_ist_die_kartenlaenge` (exakt gleich `Geometrie.roh_laenge`, 6710).
+- Entscheidungen: Umriss = Dictionary `name` + `stuecke` (Kurvenstücke `Array[Vector2i]` [A,K,B]); gerade Kante = K in der Mitte; `zerlegen` liefert flaches `PackedFloat64Array` (Double); `punktzug(umriss, segmente)` für Story 017; Fehler als `Array[String]` mit Landmasse (wie `NamePruefung`); Berührung und Rückfaltung zählen als Selbstschnitt; Nullstrecken werden übersprungen.
+- Fixture `GeometrieK` (`tests/fixtures/weltdaten/geometrie_k.gd`): Rechteck (100,100)-(200,500), Häfen 1-4 als Konstanten und `haefen()`.
+- Offen: keine. `werkzeug.json` und `werkzeug_konstanten.gd` unverändert.
