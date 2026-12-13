@@ -526,11 +526,11 @@ stories:
     name: "Ladung, Kennung und Zustandsobjekt"
     file: "production/epics/fracht/story-001-ladung-kennung-zustand.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-004"
     name: "Verifikation JSON-Strings und SHA-256 (headless)"
     file: "production/epics/weltdaten/story-004-verifikation-json-und-hash-headless.md"

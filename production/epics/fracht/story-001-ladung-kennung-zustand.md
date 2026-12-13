@@ -1,12 +1,12 @@
 # Story 001: Ladung, Kennung und Zustandsobjekt
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Diese Story legt die Datentypen von Fracht und Nachfrage an: die Ladung mit Kenn
 
 *Aus `design/gdd/fracht-und-nachfrage.md` (Regeln 2, 12, 13 und Testvoraussetzungen; das GDD hat für reine Datentypen kein eigenes AC):*
 
-- [ ] Eine Ladung trägt genau die Felder Kennung (`quelle` des Ursprungshafens, Zähler), `herkunft`, `ziel`, `menge`, `besitzer`, `hafen`, `warten_seit`, `lade_hafen` und keine Tag-Liste (Regel 2).
-- [ ] Alle Ladungslisten sind nach Kennung geordnet, auch nach Einfügen in beliebiger Reihenfolge (Regel 12).
-- [ ] Der Test-Seam `ladung_anlegen(herkunft, ziel, menge, besitzer, hafen, warten_seit)` legt eine Ladung ohne Anwendung von Regel 7 an, und es gibt Lesezugriff auf Index n, Kennungszähler je Hafen und Fehlerzähler F (Testvoraussetzungen, Test-Seams).
+- [x] Eine Ladung trägt genau die Felder Kennung (`quelle` des Ursprungshafens, Zähler), `herkunft`, `ziel`, `menge`, `besitzer`, `hafen`, `warten_seit`, `lade_hafen` und keine Tag-Liste (Regel 2).
+- [x] Alle Ladungslisten sind nach Kennung geordnet, auch nach Einfügen in beliebiger Reihenfolge (Regel 12).
+- [x] Der Test-Seam `ladung_anlegen(herkunft, ziel, menge, besitzer, hafen, warten_seit)` legt eine Ladung ohne Anwendung von Regel 7 an, und es gibt Lesezugriff auf Index n, Kennungszähler je Hafen und Fehlerzähler F (Testvoraussetzungen, Test-Seams).
 
 ---
 
@@ -77,7 +77,7 @@ Diese Story legt die Datentypen von Fracht und Nachfrage an: die Ladung mit Kenn
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_ladung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 6 Tests grün (Suite gesamt 679 grün)
 
 ---
 
@@ -85,3 +85,19 @@ Diese Story legt die Datentypen von Fracht und Nachfrage an: die Ladung mit Kenn
 
 - Depends on: Epic `production/epics/simulationskern/EPIC.md` (Wertbaum-Kodierer, Festkomma); keine Story dieses Epics
 - Unlocks: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13 (S5-09). Dateien wie unter Files. Review (Kernphasen): keine BLOCKING-Befunde.
+
+- AC-1: `test_ac1_ladung_traegt_genau_die_felder`, `test_ac1_kennungszaehler_je_hafen`.
+- AC-2: `test_ac2_liste_ist_nach_kennung_geordnet`, `test_ac2_ordnung_nach_entfernen_und_kopie`.
+- AC-3: `test_ac3_seam_und_lesezugriff`; Kopie: `test_kopie_ist_unabhaengig`.
+
+Entscheidungen:
+- Ein geordnetes `Array[Ladung]` (Binärsuche) hält wartende und fahrende Ladung; `wartende()` = `hafen != 0`, `fahrende()` = `hafen == 0`.
+- Kennungszähler startet bei 0 je Ursprungshafen.
+- Seam `FrachtZustand.ladung_anlegen` trägt den Doc-Hinweis "NUR TESTBAU"; die Sperre im Spielbau prüft Story 024.
+- Gewichte (`aufkommen`, `anziehung`), Index n und Fehlerzähler F liegen schon im Zustand; Schreiben und Lesen des Abschnitts folgt in Story 003. Die Besitz-Zähler des Kerns (V10) betrifft diese Story nicht.
