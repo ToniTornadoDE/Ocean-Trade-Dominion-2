@@ -1,12 +1,12 @@
 # Story 021: `schiffe_bedarf` und `bedarf_vorschau`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-31** GIVEN `umlauf_s` und die Stufen 24 h, 12 h, 8 h, 6 h, WHEN `schiffe_bedarf` rechnet, THEN gilt: 23340 ergibt 1, 1, 1, 2; 19000 ergibt 1, 1, 1, 1; 204840 ergibt 3, 5, 8, 10; 140000 ergibt 2, 4, 5, 7; 233520 ergibt 3, 6, 9, 11; 166000 ergibt 2, 4, 6, 8; 614520 ergibt 8, 15, 22, 29.
-- [ ] **AC-32 (Teil Bedarf)** GIVEN `takt_s` 21600, WHEN `umlauf_s` 0, 21600, 21601 ist, THEN ist `schiffe_bedarf` 1, 1, 2.
-- [ ] **AC-82** GIVEN eine noch nicht angelegte Hafenfolge mit 1 Abschnitt von 670 sm, also Küstenfrachter als Bezugsklasse (`halt_s` 1920), WHEN `bedarf_vorschau` rechnet, THEN ist das Ergebnis 3, 5, 8, 10 und die Prüfsumme bleibt unverändert.
+- [x] **AC-31** GIVEN `umlauf_s` und die Stufen 24 h, 12 h, 8 h, 6 h, WHEN `schiffe_bedarf` rechnet, THEN gilt: 23340 ergibt 1, 1, 1, 2; 19000 ergibt 1, 1, 1, 1; 204840 ergibt 3, 5, 8, 10; 140000 ergibt 2, 4, 5, 7; 233520 ergibt 3, 6, 9, 11; 166000 ergibt 2, 4, 6, 8; 614520 ergibt 8, 15, 22, 29.
+- [x] **AC-32 (Teil Bedarf)** GIVEN `takt_s` 21600, WHEN `umlauf_s` 0, 21600, 21601 ist, THEN ist `schiffe_bedarf` 1, 1, 2.
+- [x] **AC-82** GIVEN eine noch nicht angelegte Hafenfolge mit 1 Abschnitt von 670 sm, also Küstenfrachter als Bezugsklasse (`halt_s` 1920), WHEN `bedarf_vorschau` rechnet, THEN ist das Ergebnis 3, 5, 8, 10 und die Prüfsumme bleibt unverändert.
 
 ---
 
@@ -78,7 +78,7 @@
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_schiffe_bedarf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/liniennetz/liniennetz_schiffe_bedarf_test.gd` besteht (6 Tests, Suite 1388/1388, Exit 0)
 
 ---
 
@@ -86,3 +86,15 @@
 
 - Depends on: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`
 - Unlocks: `production/epics/liniennetz/story-022-lesesicht-je-linie.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13 | **Review**: Kernphasen als Selbstprüfung (Typisierung, Doc-Kommentare, kein `float`, keine Engine-Wörter, Lesesicht ohne Schreiben) | **Urteil**: COMPLETE
+
+- Dateien: `src/systeme/liniennetz/api/umlauf_quelle.gd` (abstrakter Port), `src/systeme/liniennetz/lesesicht/schiffe_bedarf.gd`, Test `tests/unit/liniennetz/liniennetz_schiffe_bedarf_test.gd`.
+- AC-31 `test_ac31_bedarf_je_stufe`; AC-32 (Bedarf) `test_ac32_grenzen_des_aufrundens`; AC-82 `test_ac82_vorschau_kuestenfrachter` (Aufrufe des Fakes, Eingabe und Zustand unverändert).
+- Entscheidungen: Port `UmlaufQuelle.umlauf_s(haefen: Array[int], bezugsklasse: int) -> int`, Fehlerwert `KEINE` (-1); `OHNE_KLASSE` (0) heißt "keine Klasse angegeben", die Umsetzung nimmt dann den Küstenfrachter (schiffe/035 muss das beachten; `Bezugsklasse.KEINE` ist ebenfalls 0). Fehler der Vorschau und von `schiffe_bedarf_je_stufe` bei negativem Umlauf: leeres `Array[int]`; `bedarf` statisch mit `KEINE`.
+- Der Architektur-Scan-Test (`simulationskern_architektur_scan_test.gd`) prüft nur Quelltext-Regeln, keine Klassennamen anderer Systeme; er musste nicht geändert werden. ADR-0005 §8 führt `UmlaufQuelle` seit dem Nachtrag 2026-12-12 (vom Nutzer freigegeben) in der Matrix; ein weiterer Nachtrag entfiel.
+- Offen: Aufnahme in die Lesesicht (Story 022); Umsetzung des Ports (schiffe/035).
