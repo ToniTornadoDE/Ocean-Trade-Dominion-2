@@ -1,12 +1,12 @@
 # Story 009: Reservierte Abschnitte und `EigenabschnittQuelle`
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -55,10 +55,8 @@
 ## Files
 
 - `src/spielstand/eigenabschnitt_quelle.gd`
-- `src/spielstand/spielstand.gd` (Anmeldung, Schlüsselprüfung)
+- `src/spielstand/spielstand.gd` (Anmeldung, Schlüsselprüfung, Ziehen, Übernehmen)
 - `tests/unit/spielstand/spielstand_eigenabschnitte_test.gd`
-
----
 
 ## QA Test Cases
 
@@ -72,7 +70,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_eigenabschnitte_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Testfunktionen, Suite grün (379/379)
 
 ---
 
@@ -80,3 +78,14 @@
 
 - Depends on: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md` (Gate „bestanden“)
 - Unlocks: Story 010, 014, 021, 030
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | **Verdikt**: COMPLETE WITH NOTES
+- AC-13: `Spielstand.reservierte_schluessel_finden` (statisch) nennt den Schlüssel; Test je fünf Schlüssel. Die Anbindung an die echte Registrierung bleibt Story 030.
+- AC 2: `eigenabschnitt_anmelden` weist Fremdschlüssel und zweite Quelle ab und vermerkt sie in `anmeldefehler()`; das Scheitern des Starts verdrahtet erst `laden_starten` (Folge-Story).
+- AC 3: `eigenabschnitte_ziehen()` und `eigenabschnitte_uebernehmen()` sind die Haken für Platzbau und Laden; die Aufrufe aus Platzbau und Ladereihenfolge entstehen mit deren Stories (LWSS-Kopf Story 006).
+- Eigene Entscheidung: `spielstand.gd` neu angelegt (ohne `_init(uhr, adapter)`); tiefe Kopie per `duplicate(true)`.
+- Review (code-review): APPROVED WITH SUGGESTIONS, keine Pflichtänderung.
