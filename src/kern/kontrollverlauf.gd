@@ -8,6 +8,9 @@
 ## Log-Reihenfolge. Der Fork zählt eigene Log-Indizes. Ein Spielerkommando, das im Fork ungültig ist,
 ## wird abgelehnt: E bleibt gleich, die Wirkung fließt in das Ergebnis ein.
 ##
+## Die IDs neuer Stammobjekte eines Spielerkommandos übernimmt er aus dessen Nutzdaten (Regel 16): Der
+## Zähler des Forks springt auf sie vor, die IDs weggelassener Kommandos bleiben frei.
+##
 ## Der Kontrollverlauf ruft [method NachweisPort.kontrolle_am_halt] am Halt; der Fork ruft den
 ## Nachweis nie selbst. Kontrollverläufe laufen nacheinander, nie parallel (Aufruf des Planers).
 class_name Kontrollverlauf
@@ -56,6 +59,7 @@ func rechnen(halt: HaltMarke) -> bool:
 		if kommando == null:
 			break
 		_fork.bis_vor_kommandos(kommando.zeitstempel)
+		_kennungen_uebernehmen(kommando)
 		var ergebnis: PruefErgebnis = _fork.kommandos.kommando_senden(kommando)
 		if ergebnis.angenommen:
 			_angenommen += 1
@@ -97,6 +101,24 @@ func _naechstes_spielerkommando(halt: HaltMarke) -> Kommando:
 			return KommandoLog.kopiere_kommando(kommando)
 		_naechster += 1
 	return null
+
+
+# Übernimmt die IDs der neuen Stammobjekte aus den Nutzdaten des Spielerkommandos (GDD Regel 16): Der
+# Zähler des Forks springt auf die erste ID des Kommandos, wenn er dahinter steht, nie zurück. So
+# bleiben die IDs weggelassener Kommandos frei, und spätere Kommandos behalten ihre IDs.
+func _kennungen_uebernehmen(kommando: Kommando) -> void:
+	var quellen: Variant = kommando.nutzdaten.get(KommandoDienst.NUTZ_NEUE_QUELLEN, [])
+	if not (quellen is Array) or (quellen as Array).is_empty():
+		return
+	var erste: int = int((quellen as Array)[0])
+	if not Kennungen.quelle_gueltig(erste):
+		return
+	var besitzer: int = Kennungen.besitzer_von(erste)
+	var laufnummer: int = Kennungen.laufnummer_von(erste)
+	var bereich: int = Kennungen.bereich_von(laufnummer)
+	var aktuell: int = _fork.besitz().naechste_laufnummer(besitzer, bereich)
+	if laufnummer > aktuell:
+		_fork.besitz().zaehler_laden(besitzer, bereich, laufnummer)
 
 
 func _wird_uebernommen(kommando: Kommando) -> bool:

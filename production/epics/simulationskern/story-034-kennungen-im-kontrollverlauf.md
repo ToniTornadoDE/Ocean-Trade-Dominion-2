@@ -1,12 +1,12 @@
 # Story 034: Stabile Kennungen im Kontrollverlauf
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Ein Eingriff soll im Kontrollverlauf nur die Kennungen verschieben, die er berü
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-55** GIVEN ein Hauptverlauf, in dem der Spieler bei t1 und die KI bei t2 je eine Entität anlegen, WHEN der Kontrollverlauf ohne das Spielerkommando rechnet, THEN hat die KI-Entität dieselbe `quelle` und dieselbe Ziehung wie im Hauptverlauf, und ein von einem Ereignis angelegtes Stammobjekt des Spielers kollidiert nicht mit einer ID aus einem späteren Spielerkommando.
-- [ ] **AC-65** GIVEN ein Eingriff, der auf Stammobjekt A ein Bewegungsobjekt mehr erzeugt, WHEN der Kontrollverlauf ohne ihn rechnet, THEN sind Kennungen und Ziehungen aller Bewegungsobjekte von Stammobjekt B in beiden Verläufen gleich.
+- [x] **AC-55** GIVEN ein Hauptverlauf, in dem der Spieler bei t1 und die KI bei t2 je eine Entität anlegen, WHEN der Kontrollverlauf ohne das Spielerkommando rechnet, THEN hat die KI-Entität dieselbe `quelle` und dieselbe Ziehung wie im Hauptverlauf, und ein von einem Ereignis angelegtes Stammobjekt des Spielers kollidiert nicht mit einer ID aus einem späteren Spielerkommando.
+- [x] **AC-65** GIVEN ein Eingriff, der auf Stammobjekt A ein Bewegungsobjekt mehr erzeugt, WHEN der Kontrollverlauf ohne ihn rechnet, THEN sind Kennungen und Ziehungen aller Bewegungsobjekte von Stammobjekt B in beiden Verläufen gleich.
 
 ---
 
@@ -56,7 +56,8 @@ Ein Eingriff soll im Kontrollverlauf nur die Kennungen verschieben, die er berü
 ## Files
 
 - `tests/integration/simulationskern/simulationskern_kennungen_kontrollverlauf_test.gd`
-- `src/kern/kennungen.gd` (Anpassungen, wenn der Test eine Lücke zeigt)
+- `src/kern/kennungen.gd` (Anpassungen, wenn der Test eine Lücke zeigt) -- unverändert, keine Lücke
+- `src/kern/kontrollverlauf.gd` (Lücke lag hier: `_kennungen_uebernehmen`)
 
 ---
 
@@ -72,7 +73,7 @@ Ein Eingriff soll im Kontrollverlauf nur die Kennungen verschieben, die er berü
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_kennungen_kontrollverlauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 3 Tests grün (Suite 1284/1284, Exit 0)
 
 ---
 
@@ -80,3 +81,21 @@ Ein Eingriff soll im Kontrollverlauf nur die Kennungen verschieben, die er berü
 
 - Depends on: `story-015-besitzer-quelle-und-eingriffs-id.md`, `story-033-kontrollverlauf-regel-17.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Test**: `tests/integration/simulationskern/simulationskern_kennungen_kontrollverlauf_test.gd`
+- AC-55: `test_ac55_ki_und_ereignis_stamm_bleiben_gleich_spielerstamm_kollidiert_nicht`
+- AC-65: `test_ac65_eingriff_auf_a_aendert_nur_kennungen_und_ziehungen_von_a`
+- Gegenprobe: `test_gegenprobe_ohne_eingriff_sind_alle_kennungen_gleich`
+
+**Befund**: Der Test war zuerst rot. `KommandoDienst.kommando_senden` vergibt im Fork aus dessen eigenem
+Zähler und überschrieb die ID aus den Nutzdaten; ein späteres Spielerkommando rutschte so auf die ID des
+weggelassenen. Fix in `Kontrollverlauf`: vor dem Senden springt der Bereich-0-Zähler des Forks auf die erste
+`neue_quellen`-ID des Kommandos vor (nie zurück). `KommandoDienst` und `kern.gd` unverändert.
+
+**Entscheidung**: Der Zähler springt auch bei einem im Fork abgelehnten Kommando vor (die ID bleibt verbraucht,
+keine Wiederverwendung).
