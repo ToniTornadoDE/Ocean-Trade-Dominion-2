@@ -1,12 +1,12 @@
 # Story 008: Modulhülle `Wirtschaft`, `WirtschaftApi` und Startzustand
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13 (/dev-story)
 
 ## Context
 
@@ -34,10 +34,10 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`, AC-8 und dem Vertrag mit dem Kern:*
 
-- [ ] **AC-8** GIVEN die Besitzer 1 und 2 im Startzustand bei +0, WHEN der Zustand entsteht, THEN gibt es genau zwei Konten, beide mit `kasse` 10 000 000 und `schuld` 0; Periode und Hauptbuch sind leer, es gibt keine Kaufmarken, der nächste Stichtag ist +21 600, Besitzer 0 hat kein Konto, und die `quelle` von Konto 1 ist kleiner als die von Konto 2.
-- [ ] GIVEN das Modul in einem Kern des Testgeräts, WHEN `kommandoarten()` gelesen wird, THEN enthält die Liste genau `kredit_aufnehmen` und `kredit_tilgen`; Käufe sind keine Kommandoarten von Wirtschaft. `ereignisarten()` enthält genau `stichtag`.
-- [ ] GIVEN `Wirtschaft.new()` im Kern an der Stelle `wirtschaft` der Systemordnung, WHEN der Kern startet, THEN gelingt der Start; ein zweites Modul mit demselben Schlüssel oder ein fehlendes Modul lässt ihn scheitern.
-- [ ] `WirtschaftApi` ist abstrakt und enthält die Signaturen `kauf_pruefen(besitzer, betrag)`, `kauf_buchen(besitzer, betrag, art, klasse)`, `erloes_je_teu(herkunft, ziel)` und `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`; sie enthält keine Signatur mit Tags.
+- [x] **AC-8** GIVEN die Besitzer 1 und 2 im Startzustand bei +0, WHEN der Zustand entsteht, THEN gibt es genau zwei Konten, beide mit `kasse` 10 000 000 und `schuld` 0; Periode und Hauptbuch sind leer, es gibt keine Kaufmarken, der nächste Stichtag ist +21 600, Besitzer 0 hat kein Konto, und die `quelle` von Konto 1 ist kleiner als die von Konto 2.
+- [x] GIVEN das Modul in einem Kern des Testgeräts, WHEN `kommandoarten()` gelesen wird, THEN enthält die Liste genau `kredit_aufnehmen` und `kredit_tilgen`; Käufe sind keine Kommandoarten von Wirtschaft. `ereignisarten()` enthält genau `stichtag`.
+- [x] GIVEN `Wirtschaft.new()` im Kern an der Stelle `wirtschaft` der Systemordnung, WHEN der Kern startet, THEN gelingt der Start; ein zweites Modul mit demselben Schlüssel oder ein fehlendes Modul lässt ihn scheitern.
+- [x] `WirtschaftApi` ist abstrakt und enthält die Signaturen `kauf_pruefen(besitzer, betrag)`, `kauf_buchen(besitzer, betrag, art, klasse)`, `erloes_je_teu(herkunft, ziel)` und `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`; sie enthält keine Signatur mit Tags.
 
 ---
 
@@ -84,7 +84,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 **Required evidence**:
 - Integration: `tests/integration/wirtschaft/wirtschaft_modul_anmeldung_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün
 
 ---
 
@@ -92,3 +92,19 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 - Depends on: `production/epics/wirtschaft/story-006-datenmodell-konto-und-hauptbuch.md`, `production/epics/wirtschaft/story-007-doubles-fixtures-und-seams.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`
 - Unlocks: `production/epics/wirtschaft/story-009-erloes-buchen.md`, `production/epics/wirtschaft/story-010-kauf-pruefen-und-buchen.md`, `production/epics/wirtschaft/story-011-kredit-aufnehmen.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Suite `tools/ci/run-tests.sh`: Exit 0, 1317 Tests, 0 Fehler.
+**Dateien**: `src/systeme/wirtschaft/wirtschaft.gd`, `src/systeme/wirtschaft/api/wirtschaft_api.gd`, `tests/integration/wirtschaft/wirtschaft_modul_anmeldung_test.gd`.
+
+**Entscheidungen / Abweichungen**
+- `Gruendung` hat keine Besitzerliste (nur Name, Hausfarbe, Heimathafen, Seed). Der Konstruktor von `Wirtschaft` nimmt deshalb `besitzer: Array[int]` vom Host; keine Konstante in der Hülle. Offen: sobald `Gruendung` Besitzer führt, liest `startzustand_anlegen` sie dort.
+- Weltdaten-API und Flotten-Quelle sind als `RefCounted` gespeichert (es gibt noch keine abstrakte Weltdaten-API); noch ungenutzt.
+- Ein Objekt kann nicht `Fachsystem` und `WirtschaftApi` zugleich erben: `Wirtschaft.api()` liefert die innere Klasse `Zugang` (Rümpfe: false bzw. 0) für `Kern.api_anmelden`.
+- Rückgabetypen der API-Signaturen (bool, bool, int, int) sind gewählt; Stories 009/010 dürfen sie schärfen.
+- Der erste Stichtag liegt im Feld `_stichtag_s` und in `geplante_ereignisse()`; der Host reiht ihn ein. Der Kern bietet keinen Planungsweg im Hook.
+- `abschnitt_schreiben/lesen` nur vorläufig (Anzahl, je Konto Besitzer, Kasse, Schuld) bis Story 019.
+- Fehlaufrufe gehen über `Fachsystem.fehler_melden` (Arten `wirtschaft_unbekannte_kommandoart`, `wirtschaft_unbekannte_ereignisart`); `kommando_pruefen` lehnt mit `unbekannte_art` ab. Kein eigener Zähler, kein `.erhoehen(`; Architektur-Scan grün.
