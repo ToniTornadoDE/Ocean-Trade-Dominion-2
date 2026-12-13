@@ -76,6 +76,32 @@ func test_rueckfaltung_bricht_ab() -> void:
 	assert_int(fehler.size()).is_equal(1)
 
 
+# AC 2: zwei nicht benachbarte Kanten liegen auf derselben Geraden und überlappen
+func test_kollineare_ueberlappung_bricht_ab() -> void:
+	var eck: Array[Vector2i] = [
+		Vector2i(0, 0), Vector2i(60, 0), Vector2i(60, 30), Vector2i(100, 30),
+		Vector2i(100, 0), Vector2i(30, 0), Vector2i(30, -30), Vector2i(0, -30)]
+	var fehler: Array[String] = Umriss.umriss_pruefen(_umriss(eck), _segmente())
+	assert_int(fehler.size()).is_equal(1)
+	assert_str(fehler[0]).contains("schneidet sich selbst")
+
+
+# AC 2: Berührung nur im Endpunkt einer fremden Kante (T-Stoß)
+func test_beruehrung_im_endpunkt_einer_kante_bricht_ab() -> void:
+	var eck: Array[Vector2i] = [
+		Vector2i(0, 0), Vector2i(100, 0), Vector2i(100, 100), Vector2i(100, 0), Vector2i(0, 100)]
+	var fehler: Array[String] = Umriss.umriss_pruefen(_umriss(eck), _segmente())
+	assert_int(fehler.size()).is_greater_equal(1)
+
+
+# Alle Punkte fallen zusammen: kein Gebiet
+func test_umriss_ohne_ausdehnung_bricht_ab() -> void:
+	var eck: Array[Vector2i] = [Vector2i(5, 5), Vector2i(5, 5), Vector2i(5, 5)]
+	var fehler: Array[String] = Umriss.umriss_pruefen(_umriss(eck), _segmente())
+	assert_int(fehler.size()).is_equal(1)
+	assert_str(fehler[0]).contains("ohne Ausdehnung")
+
+
 # AC 2: gekrümmter, einfacher Umriss besteht
 func test_gekruemmter_umriss_besteht() -> void:
 	var u: Dictionary = {

@@ -90,28 +90,54 @@ static func umriss_pruefen(umriss: Dictionary, segmente: int) -> Array[String]:
 		fehler.append("Landmasse \"%s\": segmente muss mindestens 1 sein" % name)
 		return fehler
 	var stuecke: Array = stuecke_wert as Array
-	for i: int in stuecke.size():
-		var s: Variant = stuecke[i]
-		if not (s is Array) or (s as Array).size() != 3:
-			fehler.append("Landmasse \"%s\": Kurvenstück %d hat nicht drei Punkte" % [name, i])
+	fehler.append_array(_pruefe_aufbau(stuecke, name))
 	if not fehler.is_empty():
 		return fehler
-	for i: int in stuecke.size():
-		var ende: Vector2i = (stuecke[i] as Array)[2] as Vector2i
-		var naechster: int = (i + 1) % stuecke.size()
-		var anfang: Vector2i = (stuecke[naechster] as Array)[0] as Vector2i
-		if ende != anfang:
-			if naechster == 0:
-				fehler.append("Landmasse \"%s\": nicht geschlossen, Ende %s liegt nicht auf dem Anfang %s" % [name, ende, anfang])
-			else:
-				fehler.append("Landmasse \"%s\": Kurvenstück %d endet in %s, Stück %d beginnt in %s" % [name, i, ende, naechster, anfang])
+	fehler.append_array(_pruefe_verbindung(stuecke, name))
 	if not fehler.is_empty():
 		return fehler
 	var zug: PackedFloat64Array = punktzug(umriss, segmente)
 	var stelle: Vector2i = _selbstschnitt(zug)
 	if stelle.x >= 0:
 		fehler.append("Landmasse \"%s\": schneidet sich selbst (Strecken %d und %d)" % [name, stelle.x, stelle.y])
+	elif _ohne_ausdehnung(zug):
+		fehler.append("Landmasse \"%s\": ohne Ausdehnung, alle Punkte fallen zusammen" % name)
 	return fehler
+
+
+## Fehler für jedes Kurvenstück, das kein Array mit genau drei Punkten ist.
+static func _pruefe_aufbau(stuecke: Array, name: String) -> Array[String]:
+	var fehler: Array[String] = []
+	for i: int in stuecke.size():
+		var s: Variant = stuecke[i]
+		if not (s is Array) or (s as Array).size() != 3:
+			fehler.append("Landmasse \"%s\": Kurvenstück %d hat nicht drei Punkte" % [name, i])
+	return fehler
+
+
+## Fehler für jedes Stück, dessen Ende nicht auf dem Anfang des nächsten liegt (das letzte auf dem
+## Anfang des ersten: Schließung).
+static func _pruefe_verbindung(stuecke: Array, name: String) -> Array[String]:
+	var fehler: Array[String] = []
+	for i: int in stuecke.size():
+		var ende: Vector2i = (stuecke[i] as Array)[2] as Vector2i
+		var naechster: int = (i + 1) % stuecke.size()
+		var anfang: Vector2i = (stuecke[naechster] as Array)[0] as Vector2i
+		if ende == anfang:
+			continue
+		if naechster == 0:
+			fehler.append("Landmasse \"%s\": nicht geschlossen, Ende %s liegt nicht auf dem Anfang %s" % [name, ende, anfang])
+		else:
+			fehler.append("Landmasse \"%s\": Kurvenstück %d endet in %s, Stück %d beginnt in %s" % [name, i, ende, naechster, anfang])
+	return fehler
+
+
+## Wahr, wenn alle Punkte des Zugs zusammenfallen (keine Strecke mit Länge über 0).
+static func _ohne_ausdehnung(zug: PackedFloat64Array) -> bool:
+	for i: int in range(2, zug.size(), 2):
+		if zug[i] != zug[0] or zug[i + 1] != zug[1]:
+			return false
+	return true
 
 
 ## Sucht das erste Paar sich schneidender, berührender oder überlappender Strecken in einem

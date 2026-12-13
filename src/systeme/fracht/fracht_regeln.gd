@@ -134,61 +134,14 @@ func startwerte_laden(zustand: FrachtZustand) -> void:
 		zustand.anziehung_setzen(h, start_basis(h))
 
 
-## Prüft Skalare, Paare und Startwerte. `haefen` sind die Hafenkennungen der Weltdaten.
+## Prüft Skalare, Paare und Startwerte. `haefen` sind die Hafenkennungen der Weltdaten. Die Fehler
+## stehen in fester Reihenfolge: Skalare, Startwerte (mit `basis_summe`), Paare, Paarung je Hafen.
 static func pruefen(skalare: Dictionary[StringName, int], paare: Array[Paar],
 		startwerte: Dictionary[int, Start], haefen: Array[int]) -> Pruefung:
 	var p: Pruefung = Pruefung.new()
-	for name: StringName in SKALARE:
-		if not skalare.has(name):
-			p.fehler.append(name)
-			continue
-		var b: Vector2i = BEREICHE[name]
-		if skalare[name] < b.x or skalare[name] > b.y:
-			p.fehler.append(name)
-	# Beziehungen zwischen Skalaren, nur wenn beide einzeln gültig sind.
-	if not p.fehler.has(&"menge_max") and not p.fehler.has(&"menge_min") \
-			and skalare[&"menge_max"] < skalare[&"menge_min"]:
-		p.fehler.append(&"menge_max")
-	if not p.fehler.has(&"menge_max") and not p.fehler.has(&"menge_min") \
-			and not p.fehler.has(&"schritt") \
-			and (skalare[&"menge_max"] - skalare[&"menge_min"]) % skalare[&"schritt"] != 0:
-		p.fehler.append(&"schritt")
-	if not p.fehler.has(&"T_min_s") and not p.fehler.has(&"T_max_s") \
-			and skalare[&"T_min_s"] > skalare[&"T_max_s"]:
-		p.fehler.append(&"T_max_s")
-	# Startwerte.
-	var basis_summe: int = 0
-	for h: int in startwerte.keys():
-		var s: Start = startwerte[h]
-		var name: StringName = StringName("startwerte.%d" % h)
-		if not haefen.has(h) or s.aufkommen < 0 or s.basis < BASIS_MIN or s.basis > BASIS_MAX \
-				or s.aufkommen_max < s.aufkommen \
-				or s.aufkommen_max > AUFKOMMEN_MAX_FAKTOR * s.aufkommen:
-			p.fehler.append(name)
-		basis_summe += s.basis
-	for h: int in haefen:
-		if not startwerte.has(h):
-			p.fehler.append(StringName("startwerte.%d" % h))
-	if basis_summe != BASIS_SUMME:
-		p.fehler.append(&"basis_summe")
-	# Paare: jeder Hafen in genau einem Paar, Ausschlag begrenzt durch `anz_min`.
-	var in_paaren: Dictionary[int, int] = {}
-	var anz_min_ok: bool = not p.fehler.has(&"anz_min")
-	for i: int in paare.size():
-		var q: Paar = paare[i]
-		var pname: StringName = StringName("paar.%d" % i)
-		var schlecht: bool = q.a == q.b or not haefen.has(q.a) or not haefen.has(q.b) \
-				or q.amp < 0 or q.periode < PERIODE_MIN or q.periode > PERIODE_MAX \
-				or q.periode % 2 != 0
-		if not schlecht and anz_min_ok and startwerte.has(q.a) and startwerte.has(q.b):
-			schlecht = q.amp > mini(startwerte[q.a].basis, startwerte[q.b].basis) - skalare[&"anz_min"]
-		if schlecht:
-			p.fehler.append(pname)
-		in_paaren[q.a] = in_paaren.get(q.a, 0) + 1
-		in_paaren[q.b] = in_paaren.get(q.b, 0) + 1
-	for h: int in haefen:
-		if in_paaren.get(h, 0) != 1:
-			p.fehler.append(StringName("paarung.%d" % h))
+	_pruefe_skalare(skalare, p.fehler)
+	_pruefe_startwerte(startwerte, haefen, p.fehler)
+	_pruefe_paare(skalare, paare, startwerte, haefen, p.fehler)
 	if p.fehler.is_empty():
 		var r: FrachtRegeln = FrachtRegeln.new()
 		r._skalare = skalare.duplicate()
@@ -196,6 +149,73 @@ static func pruefen(skalare: Dictionary[StringName, int], paare: Array[Paar],
 		r._startwerte = startwerte.duplicate()
 		p.regeldaten = r
 	return p
+
+
+## Bereich je Skalar und die Beziehungen `menge_min` <= `menge_max`, `schritt` teilt die Spanne,
+## `T_min_s` <= `T_max_s` (nur, wenn die beteiligten Werte einzeln gültig sind).
+static func _pruefe_skalare(skalare: Dictionary[StringName, int], fehler: Array[StringName]) -> void:
+	for name: StringName in SKALARE:
+		if not skalare.has(name):
+			fehler.append(name)
+			continue
+		var b: Vector2i = BEREICHE[name]
+		if skalare[name] < b.x or skalare[name] > b.y:
+			fehler.append(name)
+	var menge_ok: bool = not fehler.has(&"menge_max") and not fehler.has(&"menge_min")
+	if menge_ok and skalare[&"menge_max"] < skalare[&"menge_min"]:
+		fehler.append(&"menge_max")
+	if menge_ok and not fehler.has(&"schritt") \
+			and (skalare[&"menge_max"] - skalare[&"menge_min"]) % skalare[&"schritt"] != 0:
+		fehler.append(&"schritt")
+	if not fehler.has(&"T_min_s") and not fehler.has(&"T_max_s") \
+			and skalare[&"T_min_s"] > skalare[&"T_max_s"]:
+		fehler.append(&"T_max_s")
+
+
+## Startwerte je Hafen: bekannter Hafen, `basis` im Bereich, `aufkommen_max` von Startwert bis
+## 2 x Startwert, Summe der `basis` gleich `BASIS_SUMME`, jeder Hafen der Weltdaten vorhanden.
+static func _pruefe_startwerte(startwerte: Dictionary[int, Start], haefen: Array[int],
+		fehler: Array[StringName]) -> void:
+	var basis_summe: int = 0
+	for h: int in startwerte.keys():
+		var s: Start = startwerte[h]
+		if not haefen.has(h) or not _start_ok(s):
+			fehler.append(StringName("startwerte.%d" % h))
+		basis_summe += s.basis
+	for h: int in haefen:
+		if not startwerte.has(h):
+			fehler.append(StringName("startwerte.%d" % h))
+	if basis_summe != BASIS_SUMME:
+		fehler.append(&"basis_summe")
+
+
+## Wahr, wenn die Werte eines Hafens in ihren Bereichen liegen.
+static func _start_ok(s: Start) -> bool:
+	return s.aufkommen >= 0 and s.basis >= BASIS_MIN and s.basis <= BASIS_MAX \
+			and s.aufkommen_max >= s.aufkommen \
+			and s.aufkommen_max <= AUFKOMMEN_MAX_FAKTOR * s.aufkommen
+
+
+## Paare: bekannte, verschiedene Häfen, Ausschlag und Periode im Bereich, `amp` höchstens
+## `min(basis_a, basis_b) - anz_min`; danach liegt jeder Hafen in genau einem Paar.
+static func _pruefe_paare(skalare: Dictionary[StringName, int], paare: Array[Paar],
+		startwerte: Dictionary[int, Start], haefen: Array[int], fehler: Array[StringName]) -> void:
+	var in_paaren: Dictionary[int, int] = {}
+	var anz_min_ok: bool = not fehler.has(&"anz_min")
+	for i: int in paare.size():
+		var q: Paar = paare[i]
+		var schlecht: bool = q.a == q.b or not haefen.has(q.a) or not haefen.has(q.b) \
+				or q.amp < 0 or q.periode < PERIODE_MIN or q.periode > PERIODE_MAX \
+				or q.periode % 2 != 0
+		if not schlecht and anz_min_ok and startwerte.has(q.a) and startwerte.has(q.b):
+			schlecht = q.amp > mini(startwerte[q.a].basis, startwerte[q.b].basis) - skalare[&"anz_min"]
+		if schlecht:
+			fehler.append(StringName("paar.%d" % i))
+		in_paaren[q.a] = in_paaren.get(q.a, 0) + 1
+		in_paaren[q.b] = in_paaren.get(q.b, 0) + 1
+	for h: int in haefen:
+		if in_paaren.get(h, 0) != 1:
+			fehler.append(StringName("paarung.%d" % h))
 
 
 ## Liest den Abschnitt `fracht` (Zahlen als Strings, ADR-0004 Abschnitt 2) und prüft ihn. Form:
@@ -211,37 +231,47 @@ static func aus_abschnitt(abschnitt: Dictionary, haefen: Array[int]) -> Pruefung
 			skalare[name] = g.wert
 		else:
 			lesefehler.append(name)
-	var paare: Array[Paar] = []
-	var roh_paare: Variant = abschnitt.get("paare")
-	if roh_paare is Array:
-		var liste: Array = roh_paare
-		for i: int in liste.size():
-			var w: Array = _lesen(liste[i], ["a", "b", "amp", "periode"])
-			if w.is_empty():
-				lesefehler.append(StringName("paar.%d" % i))
-			else:
-				paare.append(Paar.neu(w[0], w[1], w[2], w[3]))
-	else:
-		lesefehler.append(&"paare")
-	var startwerte: Dictionary[int, Start] = {}
-	var roh_start: Variant = abschnitt.get("startwerte")
-	if roh_start is Dictionary:
-		var d: Dictionary = roh_start
-		for k: Variant in d.keys():
-			var kg: GanzzahlErgebnis = Ganzzahl.lesen(k)
-			var w: Array = _lesen(d[k], ["aufkommen", "basis", "aufkommen_max"]) if kg.ok else []
-			if w.is_empty():
-				lesefehler.append(StringName("startwerte.%s" % str(k)))
-			else:
-				startwerte[kg.wert] = Start.neu(w[0], w[1], w[2])
-	else:
-		lesefehler.append(&"startwerte")
+	var paare: Array[Paar] = _lese_paare(abschnitt.get("paare"), lesefehler)
+	var startwerte: Dictionary[int, Start] = _lese_startwerte(abschnitt.get("startwerte"), lesefehler)
 	if not lesefehler.is_empty():
 		# Unvollständige Eingabe: nur Lesefehler melden, keine Folgefehler aus fehlenden Werten.
 		var p: Pruefung = Pruefung.new()
 		p.fehler = lesefehler
 		return p
 	return pruefen(skalare, paare, startwerte, haefen)
+
+
+## Liest die Liste `paare`; ein unlesbarer Eintrag meldet `paar.N`, eine falsche Form `paare`.
+static func _lese_paare(roh: Variant, lesefehler: Array[StringName]) -> Array[Paar]:
+	var paare: Array[Paar] = []
+	if not roh is Array:
+		lesefehler.append(&"paare")
+		return paare
+	var liste: Array = roh
+	for i: int in liste.size():
+		var w: Array = _lesen(liste[i], ["a", "b", "amp", "periode"])
+		if w.is_empty():
+			lesefehler.append(StringName("paar.%d" % i))
+		else:
+			paare.append(Paar.neu(w[0], w[1], w[2], w[3]))
+	return paare
+
+
+## Liest `startwerte`; ein unlesbarer Eintrag meldet `startwerte.<Schlüssel>`, eine falsche Form `startwerte`.
+static func _lese_startwerte(roh: Variant, lesefehler: Array[StringName]) -> Dictionary[int, Start]:
+	var startwerte: Dictionary[int, Start] = {}
+	if not roh is Dictionary:
+		lesefehler.append(&"startwerte")
+		return startwerte
+	var d: Dictionary = roh
+	for k: Variant in d.keys():
+		var kg: GanzzahlErgebnis = Ganzzahl.lesen(k)
+		var w: Array = _lesen(d[k], ["aufkommen", "basis", "aufkommen_max"]) if kg.ok else []
+		if w.is_empty():
+			lesefehler.append(StringName("startwerte.%s" % str(k)))
+		else:
+			startwerte[kg.wert] = Start.neu(w[0], w[1], w[2])
+	return startwerte
 
 
 ## Liest die Ganzzahlen `schluessel` aus `roh`; leere Liste, wenn `roh` kein Dictionary ist oder ein Wert fehlt.
