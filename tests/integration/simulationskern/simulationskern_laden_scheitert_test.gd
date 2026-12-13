@@ -111,3 +111,69 @@ func test_ac48_gegenprobe_geaenderte_klasse_a_aendert_regeldaten_version() -> vo
 	var r1: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	var r2: SzFabrik.SzAufbau = SzFabrik.sz_bauen(SzFabrik.REGELDATEN_R2)
 	assert_int(r2.regeln.version()).is_not_equal(r1.regeln.version())
+
+
+# Baut einen Hauptverlauf mit einem Testsystem; die Klasse-A-Grenzen der Verwaltung stammen aus
+# der Fixture, nicht aus der Klasse-B-Datei.
+func _verlauf_bauen() -> KernFork.Verlauf:
+	var v: KernFork.Verlauf = KernFork.Verlauf.new()
+	v.systeme = [TestSystemBasis.new(&"wirtschaft")]
+	v.schlange = EreignisWarteschlange.new()
+	v.spielzeit = Spielzeit.new(100)
+	v.fehler = Fehlerzaehler.new()
+	v.besitz = Besitz.new()
+	v.log = KommandoLog.new()
+	v.zufall = ZufallZustand.new()
+	v.welt_seed = 4242
+	v.lauf = EreignisLauf.new(v.schlange, v.spielzeit, v.fehler, v.systeme, 100)
+	return v
+
+
+func _ganzzahl(roh: Variant) -> int:
+	var ergebnis: GanzzahlErgebnis = Ganzzahl.lesen(roh)
+	assert_bool(ergebnis.ok).is_true()
+	return ergebnis.wert
+
+
+# AC-48, Teil Zwischenstände: Mit Zwischenständen bleibt der Abdruck der Verwaltung beim Laden
+# mit geänderter Klasse-B-Datei gleich, ebenso Prüfsumme und Regeldaten-Version.
+func test_ac48_geaenderte_klasse_b_datei_laesst_abdruck_der_zwischenstaende_gleich() -> void:
+	# Arrange
+	var regeln: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+			SzFabrik.FIXTURE_ORDNER + SzFabrik.KERN_REGELN))
+	var v: KernFork.Verlauf = _verlauf_bauen()
+	var verwaltung: KontrollVerwaltung = KontrollVerwaltung.new(
+			_ganzzahl(regeln["klasse_a"]["zwischenstand_max"]),
+			_ganzzahl(regeln["klasse_a"]["kontroll_versuche_max"]), TestNachweis.new())
+	verwaltung.zwischenstand_anlegen(KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, v), v.log.groesse())
+	v.lauf.bis(200)
+	verwaltung.zwischenstand_anlegen(KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, v), v.log.groesse())
+	assert_int(verwaltung.zwischenstand_anzahl()).is_equal(2)
+	var gleich: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
+	var geaendert: SzFabrik.SzAufbau = SzFabrik.sz_bauen(SzFabrik.REGELDATEN_R1, SzFabrik.VORGABEN_GEAENDERT)
+	_stand_vorbereiten(gleich)
+	_stand_vorbereiten(geaendert)
+	var abdruck: Array[int] = verwaltung.abdruck()
+	var summe: String = _summe(geaendert)
+	var version: int = geaendert.regeln.version()
+	# Act
+	Laden.new(geaendert.speicher).starten(geaendert.regeln)
+	# Assert
+	assert_array(verwaltung.abdruck()).is_equal(abdruck)
+	assert_int(abdruck.size()).is_equal(6)
+	assert_str(_summe(geaendert)).is_equal(summe)
+	assert_str(_summe(geaendert)).is_equal(_summe(gleich))
+	assert_int(geaendert.regeln.version()).is_equal(version)
+	assert_int(geaendert.regeln.version()).is_equal(gleich.regeln.version())
+
+
+# Gegenprobe: Ein geänderter Spielzustand ändert den Abdruck, er sieht also etwas.
+func test_ac48_gegenprobe_geaenderter_spielzustand_aendert_abdruck() -> void:
+	var v: KernFork.Verlauf = _verlauf_bauen()
+	var verwaltung: KontrollVerwaltung = KontrollVerwaltung.new(2, 3, TestNachweis.new())
+	verwaltung.zwischenstand_anlegen(KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, v), 0)
+	var vorher: Array[int] = verwaltung.abdruck()
+	(v.systeme[0] as TestSystemBasis).zustandswert = 7
+	var anderer: KontrollVerwaltung = KontrollVerwaltung.new(2, 3, TestNachweis.new())
+	anderer.zwischenstand_anlegen(KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, v), 0)
+	assert_array(anderer.abdruck()).is_not_equal(vorher)

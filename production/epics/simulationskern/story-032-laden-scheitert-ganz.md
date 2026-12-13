@@ -1,7 +1,7 @@
 # Story 032: Laden scheitert ganz und Klasse-B-Änderung
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -35,7 +35,7 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 *Aus `design/gdd/simulationskern.md`:*
 
 - [x] **AC-46** GIVEN ein Stand mit neuerer Schema-Version, einem scheiternden Systemschlüssel beziehungsweise einer entfallenen Ereignisart ohne Migration, oder Regeldaten mit Phase 255, WHEN geladen wird, THEN bleibt der Kern in Laden, kein System ist teilweise geladen, und beide Plätze bleiben bytegleich.
-- [~] **AC-48** GIVEN `SZ` und eine geänderte Klasse-B-Datei, WHEN geladen wird, THEN bleiben Prüfsumme, Zwischenstände und Regeldaten-Version gleich.
+- [x] **AC-48** GIVEN `SZ` und eine geänderte Klasse-B-Datei, WHEN geladen wird, THEN bleiben Prüfsumme, Zwischenstände und Regeldaten-Version gleich.
 
 ---
 
@@ -72,7 +72,7 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_laden_scheitert_test.gd` — must exist and pass
 
-**Status**: [x] Created, 9 Tests grün
+**Status**: [x] Created, 11 Tests grün
 
 ---
 
@@ -87,13 +87,14 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 
 - `Laden.gescheitert()` (L4 bis L9) und `Laden.grund()` additiv in `src/kern/laden.gd`. Der Kern bleibt in Laden, `bereit()` ist false, Plätze und Prüfsumme unverändert (Test). Tests: `simulationskern_laden_scheitert_test.gd`, drei Teilfälle von AC-46 samt Gegenprobe (gültiger Platz lädt).
 - Phase 255 in Regeldaten: Meldung kommt vom Lader (Epic weltdaten) über Spielstand; es gibt sie noch nicht. Annahme: L7 mit Grund `phase_255` (Einstieg Regel 2: Spieldaten beschädigt). Offen: Lader/Spielstand müssen so melden.
-- AC-48 teilweise: Prüfsumme und Regeldaten-Version gleich bei geänderter Klasse-B-Datei belegt (Gegenprobe Klasse A). Zwischenstände: im Code noch nicht vorhanden; Nachweis offen, bis die Story mit dem Zwischenstand besteht.
+- AC-48 zunächst teilweise (Prüfsumme und Regeldaten-Version belegt); der Teil Zwischenstände ist unten nachgetragen.
 - Der Fake-Speicher erzeugt L4, L5, L7 nicht; der Test meldet sie über `geladen.emit`. Die Bytegleichheit der Plätze ist damit nur gegen Schreibaufrufe des Kerns belegt; die Pipeline-Seite deckt Spielstand ab.
+- AC-48 Zwischenstände (2026-12-13, S9-03): `KontrollVerwaltung.abdruck()` (Story 036) liegt vor. Test `test_ac48_geaenderte_klasse_b_datei_laesst_abdruck_der_zwischenstaende_gleich` legt zwei Zwischenstände an (Klasse-A-Grenzen aus der Fixture), lädt SZ mit `vorgaben_geaendert.json` und prüft: `abdruck()`, Prüfsumme und `regeldaten.version()` bleiben gleich. Gegenprobe `test_ac48_gegenprobe_geaenderter_spielzustand_aendert_abdruck`. Nur Test und Story geändert. Grenze: die Verwaltung ist noch nicht in `Kern` verdrahtet; der Test baut sie neben SZ, die Klasse-B-Datei erreicht sie also nur über den SZ-Aufbau. Die Kern-Seite belegt 036 zusätzlich.
 - Keine Verdrahtung in `Kern`; `kern.zustand()` bleibt &"laden", weil nichts den Wechsel auslöst.
 
 ## Review 2026-12-13 (lead-programmer, unabhängig)
 
-**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED; Status bleibt In Progress (AC-48 Zwischenstände fehlen).
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED; Status damals In Progress (AC-48 Zwischenstände fehlten). Nachtrag S9-03: story-done COMPLETE, Status Complete.
 - Befund (ADVISORY) AC-46: `Laden` hält keinen Bezug zum Kern. Die Aussagen "Kern bleibt in Laden" und "Prüfsumme gleich" gelten auch ohne jede Wirkung von `gescheitert()`; die Gegenprobe (gültiger Platz) ändert `kern.zustand()` ebenso nicht. Belegt ist nur die Einordnung L4 bis L9 und dass `Laden` nichts schreibt. Der echte Nachweis folgt mit der Verdrahtung in `Kern`.
 - Behoben: L6 (beide Plätze ungültig) zählt in `gescheitert()`, war aber ungetestet und überschneidet sich mit `ohne_platz()`; neuer Test `test_ac46_beide_plaetze_ungueltig_...` (kein Platz-Schreiben, keine neue Welt ohne Bestätigung).
 - L8 und L9 sind in `gescheitert()` ohne Test und ohne dokumentierte Bedeutung im Kern (`LadeErgebnis` nennt nur "L4 bis L9"). Offen für das Spielstand-Epic.

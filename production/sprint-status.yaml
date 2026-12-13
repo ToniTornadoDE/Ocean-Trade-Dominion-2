@@ -914,11 +914,11 @@ stories:
     name: "Laden scheitert ganz und Klasse-B-Änderung (Abschluss AC-48)"
     file: "production/epics/simulationskern/story-032-laden-scheitert-ganz.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: "AC-48 wartet auf die Zwischenstände aus simulationskern-036"
-    completed: ""
+    completed: "2026-12-13"
   - id: "wirtschaft-001"
     name: "Regeldaten Wirtschaft laden und prüfen"
     file: "production/epics/wirtschaft/story-001-regeldaten-wirtschaft-pruefen.md"
