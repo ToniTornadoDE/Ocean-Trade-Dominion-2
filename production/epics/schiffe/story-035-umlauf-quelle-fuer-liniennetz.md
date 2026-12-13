@@ -1,12 +1,12 @@
 # Story 035: Umlaufzeit `umlauf_s` als Quelle für Liniennetz und Takt
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,14 +32,14 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und `bedarf_vorschau` aus `umlauf_s
 
 ## Acceptance Criteria
 
-- [ ] **AC-B1** (aus schiffe/003 AC-6 verschoben) GIVEN eine Linie mit einem Abschnitt von 670 sm und `takt_s` 21600, WHEN die Umlaufquelle mit der Bezugsklasse aus `Bezugsklasse.bestimmen` rechnet, THEN ergibt sich bei 2 K und 1 H zugeteilten Schiffen `umlauf_s` 204840 und Bedarf 10, bei 1 K und 2 H `umlauf_s` 140000 und Bedarf 7 (mit `reise_s`/`halt_s` aus schiffe/002).
+- [x] **AC-B1** (aus schiffe/003 AC-6 verschoben) GIVEN eine Linie mit einem Abschnitt von 670 sm und `takt_s` 21600, WHEN die Umlaufquelle mit der Bezugsklasse aus `Bezugsklasse.bestimmen` rechnet, THEN ergibt sich bei 2 K und 1 H zugeteilten Schiffen `umlauf_s` 204840 und Bedarf 10, bei 1 K und 2 H `umlauf_s` 140000 und Bedarf 7 (mit `reise_s`/`halt_s` aus schiffe/002).
 
 *Aus `design/gdd/liniennetz-und-takt.md` (AC-4, AC-32 Teil `reise_s`) und `design/gdd/schiffe-und-reisen.md` (Folgen für die Planung):*
 
-- [ ] **Liniennetz AC-4** GIVEN Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Hochseefrachter (Geschwindigkeit 1800, `halt_s` 3000) und `zeit_faktor_pm` 500, WHEN `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, THEN ist es 66000 beziehungsweise 72000; der gleich lange Umweg ersetzt keinen Abschnitt.
-- [ ] **Liniennetz AC-32 (Teil `reise_s`)** GIVEN 670 sm, Hochseefrachter, `zeit_faktor_pm` 500, WHEN gerechnet wird, THEN ist `reise_s` 67000 und `umlauf_s` 140000.
-- [ ] GIVEN die sechs Strecken der Tabelle „Folgen für die Planung“ (65 sm und 670 sm, 4 Häfen mit 740 sm, je für K und H), WHEN `umlauf_s` rechnet, THEN sind die Werte 23340, 19000, 204840, 140000, 233520, 166000.
-- [ ] GIVEN eine Hafenfolge mit weniger als 2 Häfen oder ein unbekannter Hafen, WHEN `umlauf_s` angefragt wird, THEN liefert die Quelle den im Port festgelegten Fehlerwert, ändert keinen Zustand und lässt E unverändert.
+- [x] **Liniennetz AC-4** GIVEN Distanzen 1–3 = 300, 1–4 = 100, 4–3 = 200 sm, Hochseefrachter (Geschwindigkeit 1800, `halt_s` 3000) und `zeit_faktor_pm` 500, WHEN `umlauf_s` für [1, 3] und [1, 4, 3] rechnet, THEN ist es 66000 beziehungsweise 72000; der gleich lange Umweg ersetzt keinen Abschnitt.
+- [x] **Liniennetz AC-32 (Teil `reise_s`)** GIVEN 670 sm, Hochseefrachter, `zeit_faktor_pm` 500, WHEN gerechnet wird, THEN ist `reise_s` 67000 und `umlauf_s` 140000.
+- [x] GIVEN die sechs Strecken der Tabelle „Folgen für die Planung“ (65 sm und 670 sm, 4 Häfen mit 740 sm, je für K und H), WHEN `umlauf_s` rechnet, THEN sind die Werte 23340, 19000, 204840, 140000, 233520, 166000.
+- [x] GIVEN eine Hafenfolge mit weniger als 2 Häfen oder ein unbekannter Hafen, WHEN `umlauf_s` angefragt wird, THEN liefert die Quelle den im Port festgelegten Fehlerwert, ändert keinen Zustand und lässt E unverändert.
 
 ---
 
@@ -81,7 +81,7 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und `bedarf_vorschau` aus `umlauf_s
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_umlauf_quelle_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_umlauf_quelle_test.gd`, 5 Tests, grün
 
 ---
 
@@ -90,3 +90,14 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und `bedarf_vorschau` aus `umlauf_s
 - Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-003-bezugsklasse-fuer-planung.md`; `production/epics/liniennetz/story-021-schiffe-bedarf-und-vorschau.md` (Port `UmlaufQuelle`); `production/epics/weltdaten/story-006-regeldaten-schema.md`, `production/epics/weltdaten/story-007-welt-leser.md` (Distanzen, Klassen)
 - Unlocks: Epic `liniennetz` (echte Quelle statt Fake für `schiffe_bedarf`)
 - Vermerk 2026-12-13 (producer, Planung Sprint 11): Die Abhängigkeit auf das ganze Epic `weltdaten` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Implementation Notes nennen „Distanzen und Klassenwerte aus der Weltdaten-Lesesicht“. Die Lesesicht ist Code: das Feld `geschwindigkeit` legt Weltdaten-Story 006 fest, die Zusatzleser `klassen()` und `distanz_paare` Weltdaten-Story 007. Den Datenbestand (`weltdaten/story-026`, Blocked) braucht die Story nicht, denn alle ACs rechnen mit eigenen Testdistanzen (300/100/200 sm, 670 sm, 65 sm, 740 sm). Damit ist die offene Frage „Code oder Datenbestand“ aus `production/sprints/sprint-010.md` (Abschnitt Kanten) für diese Story beantwortet. Die Epic-Kante hielt die Story hinter den Blocked- und Gerätestories des Epics (`weltdaten/story-011`, `023` bis `026`) gesperrt. Muster: Commit 135ac283 (`schiffe/story-003`).
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Suite `tools/ci/run-tests.sh`: 1420 Tests, 0 Fehler, Exit 0.
+
+- `SchiffeUmlaufQuelle extends UmlaufQuelle` (Konstruktor: `WeltLeser`, `SchiffeRegeldaten`). Zuordnung zu Liniennetz steht beim Aufbau, nicht in der Quelle.
+- AC-B1, AC-4, AC-32 (`reise_s`), Tabelle und Fehlerfall: je ein Test in `schiffe_umlauf_quelle_test.gd`.
+- Entscheidungen: `OHNE_KLASSE` -> `Bezugsklasse.bestimmen(welt, {})` (kleinste Geschwindigkeit); unbekannte Klasse, Distanz 0 (unbekanntes Paar, gleicher Hafen zweimal hintereinander) oder `Fehlerzaehler` > 0 -> `KEINE`. Fehlerzähler lebt nur im Aufruf.
+- Offen: TR-Eintrag fehlt weiter; ADR-0005 §8 Matrix (technical-director), Scan-Test muss `UmlaufQuelle` zulassen. Verdrahtung ins Liniennetz folgt mit dem Host.

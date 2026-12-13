@@ -1208,11 +1208,11 @@ stories:
     name: "Umlaufzeit umlauf_s als Quelle für Liniennetz und Takt"
     file: "production/epics/schiffe/story-035-umlauf-quelle-fuer-liniennetz.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf liniennetz-021"
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-006"
     name: "Prüfkette von linie_anlegen"
     file: "production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md"
