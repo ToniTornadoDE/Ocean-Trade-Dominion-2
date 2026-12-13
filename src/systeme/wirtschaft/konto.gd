@@ -56,7 +56,7 @@ func zustand() -> Zustand:
 ## Bucht `betrag` der `art` in die laufende Periode: höchstens eine Zeile je
 ## Periode und Art, die Beträge summieren sich, `teu_zugang` zählt nur bei
 ## `erloes`. Ungültige Art oder `betrag` ≤ 0 buchen nichts und liefern false;
-## den Fehlerzähler erhöht die Aufrufstelle. Die Kasse ändert erst
+## nichts melden. Eine Sättigung der Summen meldet `senke` (FehlerPort). Die Kasse ändert erst
 ## [method kasse_anwenden].
 func buchen(art: int, betrag: int, teu_zugang: int, senke: FehlerPort) -> bool:
 	if not HauptbuchZeile.art_gueltig(art) or betrag <= 0:

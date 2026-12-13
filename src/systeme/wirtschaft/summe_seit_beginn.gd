@@ -17,7 +17,7 @@ func _init() -> void:
 
 
 ## Addiert `betrag` und `teu_zugang` einer Zeile. Ungültige Art oder Betrag ≤ 0
-## ändern nichts und liefern false. Überläufe sättigen und zählen in `senke`.
+## ändern nichts und liefern false. Überläufe sättigen und werden über `senke` (FehlerPort) gemeldet.
 func addieren(art: int, betrag: int, teu_zugang: int, senke: FehlerPort) -> bool:
 	if not HauptbuchZeile.art_gueltig(art) or betrag <= 0:
 		return false

@@ -88,7 +88,7 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und die Stundenmarken mit `halt_s` 
 
 ## Completion Notes
 
-**Stand 2026-12-13**: In Progress. Bezugsklasse umgesetzt und getestet; offen bleibt der Teil von AC-6 mit `umlauf_s` 204840/140000 und Bedarf 10/7, weil er die Umlaufquelle aus Story 035 braucht (Story 035 hängt an dieser Story).
+**Stand 2026-12-13** (Entwickler, vor der Koordinator-Entscheidung unten): Bezugsklasse umgesetzt und getestet; offen bleibt der Teil von AC-6 mit `umlauf_s` 204840/140000 und Bedarf 10/7, weil er die Umlaufquelle aus Story 035 braucht (Story 035 hängt an dieser Story).
 
 - `Bezugsklasse.bestimmen(welt: WeltLeser, zugeteilt: Dictionary[int, int]) -> int`: meiste Schiffe, bei Gleichstand kleinere `geschwindigkeit`, dann kleinere Kennung. Ohne Schiffe entscheidet allein die kleinste `geschwindigkeit` (Küstenfrachter), keine Kennung im Code. Keine Klassen: `Bezugsklasse.KEINE` (0).
 - `Bezugsklasse.zaehlen(schiffe, linie, kennung_von)`: zählt je Klasse, ohne ausscheidende Schiffe und ohne andere Linien.

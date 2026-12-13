@@ -112,3 +112,15 @@ func test_api_ist_abstrakt_und_ohne_tags() -> void:
 	var quelltext: String = FileAccess.get_file_as_string("res://src/systeme/wirtschaft/api/wirtschaft_api.gd")
 	assert_bool(quelltext.contains("@abstract\nclass_name WirtschaftApi")).is_true()
 	assert_bool(quelltext.to_lower().contains("tag:")).is_false()
+
+
+# Besitzerliste: Besitzer 0 und doppelte Einträge ergeben je höchstens ein Konto
+func test_besitzer_null_und_doppelte_ergeben_kein_zusaetzliches_konto() -> void:
+	var besitzer: Array[int] = [2, 0, 1, 2]
+	var w: Wirtschaft = Wirtschaft.new(KernEinstellungen.new(), RegeldatenWa0.regeldaten(),
+			WeltdatenW1.new(), SrLesesichtDouble.new(), besitzer)
+	w.startzustand_anlegen(Gruendung.new(), LesesichtRegister.new())
+
+	assert_int(w.konten.size()).is_equal(2)
+	assert_int(w.konten[0].besitzer).is_equal(1)
+	assert_int(w.konten[1].besitzer).is_equal(2)

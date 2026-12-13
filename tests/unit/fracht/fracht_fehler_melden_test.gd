@@ -82,3 +82,14 @@ func test_ac4_ohne_port_ist_no_op() -> void:
 	var k: FrachtZustand = z.kopieren()
 	k.fehler_melden(&"unbekannte_kennung", 1)
 	assert_array(_abbild(k)).is_equal(vorher)
+
+
+# AC-1/AC-3: die Kopie erbt den Port des Originals nicht, sie meldet ohne eigenen Port nirgends hin.
+func test_kopie_erbt_den_port_nicht() -> void:
+	var z: FrachtZustand = _zustand()
+	var port: FehlerPort = FehlerPort.new()
+	z.fehler_port_setzen(port)
+	var k: FrachtZustand = z.kopieren()
+	k.fehler_melden(&"unbekannte_kennung", 1)
+	assert_int(port.wert()).is_equal(0)
+	assert_bool(port.hat_ersten_fehler()).is_false()
