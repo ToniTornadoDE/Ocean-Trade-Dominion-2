@@ -97,3 +97,9 @@
 **Offen**: Der Kopf-Abschnitt `kern` und V10 (Besitz) berührt diese Story nicht. Story 027 stellt `FakeAdapter.oeffnen()` auf asynchron um; die Pipeline ruft `oeffnen` noch nicht auf (Öffnen und Beanspruchen-Wiederholung von §17 gehören zu Story 022). Weiterhin offen aus Story 009: Rückschreiben reservierter Abschnitte ohne Quelle (Story 012/030).
 **Test Evidence**: `tests/integration/spielstand/spielstand_lade_plaetze_test.gd` (14 Tests)
 **Reviewed by**: Selbstprüfung nach /code-review (Kernphasen: Standards, Typisierung, Namensregeln, Grep auf verbotene Wörter); keine Agenten-Gates gestartet.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer)**: Verdikt COMPLETE WITH NOTES, Status bleibt Complete.
+- Reihenfolge, Platzwahl (Sicherungsnummer, Generation, Platz A) und Einmaligkeit von `fertig` stimmen mit ADR-0002 §9 und Spielstand Regel 11 überein; AC-22, AC-37, AC-45 sind durch Tests belegt.
+- Behoben im Review: fehlende Doc-Kommentare an den Feldern von `GelesenerPlatz` und `Ergebnis.status`.
+- Advisory, offen: Eine Formatversion über `PlatzFormat.FORMAT_VERSION` gilt als ungültiger Platz (BESCHAEDIGT). Spielstand Edge Case „Version größer als im Build“ verlangt „Bitte aktualisieren“; die Unterscheidung gehört zu Story 015. `Ergebnis` kennt kein eigenes Merkmal dafür.
+- Advisory: Die Story nennt in `## Files` `spielstand.gd` und `regeldaten_pruefer.gd`; beide sind geändert/neu und gelistet, in den Completion Notes steht die Datei zusätzlich als „nicht in der Files-Liste“ (veraltet).

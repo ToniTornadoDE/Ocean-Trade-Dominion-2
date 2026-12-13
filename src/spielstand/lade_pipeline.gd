@@ -59,18 +59,26 @@ class GelesenerPlatz:
 	var name: StringName = &""
 	## Der ganze Block, unverändert.
 	var bytes: PackedByteArray = PackedByteArray()
+	## Formatversion des Blocks (1 bis PlatzFormat.FORMAT_VERSION).
 	var formatversion: int = 0
+	## Schema-Version des Zustands.
 	var schema_version: int = 0
+	## Version der Regeldaten beim Sichern.
 	var regeldaten_version: int = 0
+	## Generation, mit der der Platz geschrieben wurde.
 	var generation: int = 0
+	## Log-Index, ab dem das Journal nach diesem Platz gilt.
 	var journal_basis: int = 0
+	## Sicherungsnummer aus dem Kopf.
 	var sicherungsnummer: int = 0
+	## Spielzeit in Sekunden aus dem Kopf.
 	var spielzeit: int = 0
 
 
 ## Ergebnis der Schritte 1 bis 3.
 class Ergebnis:
 	extends RefCounted
+	## Wie die Schritte 1 bis 3 endeten.
 	var status: LadePipeline.Status = LadePipeline.Status.LEER
 	## Beanspruchte Generation; 0, solange nicht beansprucht.
 	var generation: int = 0

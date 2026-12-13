@@ -62,6 +62,8 @@ func _init(systeme: Array[Fachsystem], lauf: EreignisLauf, spielzeit: Spielzeit,
 				_besitzer_kommando[art] = system
 
 
+## Prüft [param kommando] ohne jede Wirkung (Reihenfolge siehe Klassenkopf). Abgelehnt:
+## [member PruefErgebnis.grund] nennt den Grund; angenommen: [member PruefErgebnis.angenommen].
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
 	if not Kennungen.besitzer_gueltig(kommando.besitzer) or kommando.besitzer == Kennungen.BESITZER_WELT:
@@ -88,6 +90,9 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	return ergebnis
 
 
+## Prüft und nimmt [param kommando] an: reiht eine Kopie in Phase 255 ein, erhöht die Zähler und
+## hängt die Kopie an das Log. Das Ergebnis trägt Log-Index und Eingriffs-ID; bei Ablehnung bleibt
+## alles unverändert.
 func kommando_senden(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = kommando_pruefen(kommando)
 	if not ergebnis.angenommen:
@@ -175,8 +180,9 @@ func _quellen_vormerken(kommando: Kommando) -> Array[int]:
 	if laufnummer < 0:
 		return quellen
 	var letzte: int = Kennungen.letzte_laufnummer(kommando.besitzer, bereich)
+	# Reicht der Bereich nicht, gar nicht erst zählen: ein riesiges "stammobjekte_neu" kostet nichts.
+	if laufnummer + neu - 1 > letzte:
+		return quellen
 	for i: int in neu:
-		if laufnummer + i > letzte:
-			break
 		quellen.append(Kennungen.quelle_bilden(kommando.besitzer, laufnummer + i))
 	return quellen

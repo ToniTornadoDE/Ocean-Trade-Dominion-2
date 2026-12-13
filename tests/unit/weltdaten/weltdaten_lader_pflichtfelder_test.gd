@@ -117,3 +117,28 @@ func test_eingabe_m_bleibt_unveraendert() -> void:
 	var vorher: Dictionary = m.duplicate(true)
 	_laden(_buendel(m))
 	assert_dict(m).is_equal(vorher)
+
+
+# Entscheidung 3 der Story: Fehlt oder ist die Bündelversion ungültig, meldet Stufe 2 mit leerem Abschnitt.
+func test_fehlende_regeldaten_version_ist_feld_fehlt_ohne_abschnitt() -> void:
+	var abschnitt: Dictionary = AbdruckHelfer.mit_abdruck(WeltMini.daten())
+	abschnitt.erase("regeldaten_version")
+	var befund: LadeBefund = _laden(JSON.stringify({"welt": abschnitt}))
+	_verstoss(befund, &"feld_fehlt")
+	assert_int(befund.verstoss_a.stufe).is_equal(2)
+	assert_that(befund.verstoss_a.feld).is_equal(&"regeldaten_version")
+	assert_that(befund.verstoss_a.abschnitt).is_equal(&"")
+
+
+func test_gebrochene_regeldaten_version_ist_nicht_ganzzahlig() -> void:
+	var abschnitt: Dictionary = AbdruckHelfer.mit_abdruck(WeltMini.daten())
+	abschnitt.erase("regeldaten_version")
+	var befund: LadeBefund = _laden(JSON.stringify({"regeldaten_version": "1.5", "welt": abschnitt}))
+	_verstoss(befund, &"nicht_ganzzahlig")
+	assert_that(befund.verstoss_a.feld).is_equal(&"regeldaten_version")
+
+
+func test_fehlender_abschnitt_welt_ist_abdruck_verstoss() -> void:
+	var befund: LadeBefund = _laden(JSON.stringify({"regeldaten_version": "1"}))
+	_verstoss(befund, &"abdruck")
+	assert_that(befund.verstoss_a.abschnitt).is_equal(&"welt")

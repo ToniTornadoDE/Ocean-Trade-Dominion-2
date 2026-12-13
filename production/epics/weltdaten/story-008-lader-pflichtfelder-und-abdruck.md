@@ -97,3 +97,9 @@
 4. Kennung eines Verstoßes ist Text; Distanz `"hafen_a:hafen_b"`.
 5. `LadeBefund` hat vorerst nur `regeln`, `verstoss_a`, `protokoll`; `stellschrauben` und `darstellung` fehlen, weil die Klassen noch nicht existieren (Stufen 4 bis 6).
 6. `bereich` (Überlauf aus `Ganzzahl.lesen`) wird bewusst nicht gemeldet (Story 009).
+
+**Unabhängiges Review 2026-12-13 (lead-programmer)**: Verdikt COMPLETE WITH NOTES, Status bleibt Complete.
+- Code entspricht ADR-0004 §5 und Mantel (Nachtrag 2026-12-13); Reihenfolge Regel 13 getestet.
+- Ergänzt im Review: drei Tests für Entscheidung 3 und den Pfad „Abschnitt `welt` fehlt“ (`test_fehlende_regeldaten_version_ist_feld_fehlt_ohne_abschnitt`, `test_gebrochene_regeldaten_version_ist_nicht_ganzzahlig`, `test_fehlender_abschnitt_welt_ist_abdruck_verstoss`); vorher ungetestet.
+- Scope: `src/welt/welt_schema.gd` und `tests/unit/weltdaten/weltdaten_schema_test.gd` wurden geändert, stehen aber nicht unter `## Files` (in Entscheidung 1 genannt). Advisory.
+- **Offen für ADR (nicht angefasst):** ADR-0004 Abschnitt „Aufbau von regeldaten.json“ führt eine „Abweichung im Code (offen)“ zu `regeldaten_version` in `WeltSchema`; sie ist mit dieser Story behoben, der ADR-Text ist veraltet. Die Fixture `M` bleibt flach (Entscheidung 2).
