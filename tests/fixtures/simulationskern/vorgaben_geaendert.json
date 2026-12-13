@@ -1,0 +1,7 @@
+{
+	"quelle": "Klasse-B-Datei mit geaenderten Werten (GDD simulationskern AC-48, AC-84); Namen wie kern_regeln.json klasse_b; ADR-0004 Abschnitt 2 (Zahlen als Strings)",
+	"klasse_b": {
+		"live_rueckstand_max_s": "9",
+		"nachhol_sicherung_s": "45"
+	}
+}

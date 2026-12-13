@@ -1,0 +1,4 @@
+{
+	"quelle": "GDD simulationskern Einleitung der Acceptance Criteria (fester Seed); Wertebereich 0 bis 2^32-1 nach Gruendung.welt_seed; ADR-0004 Abschnitt 2 (Zahl als String)",
+	"welt_seed": "20261213"
+}

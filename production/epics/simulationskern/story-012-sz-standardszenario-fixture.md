@@ -1,12 +1,12 @@
 # Story 012: Standardszenario `SZ` als Fixture
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Integrationstests (Stories 023 und folgende) laufen auf `SZ`. Diese Story le
 
 *Aus `design/gdd/simulationskern.md` (Einleitung der Acceptance Criteria); ein eigenes AC gibt es nicht:*
 
-- [ ] Eine Fabrik `sz_bauen()` liefert einen Kern mit festem Seed, Regeldaten `R1`, Fake-Uhr, Fake-Scheibe, Fake-Speicher, Testsystemen und KI-Stub.
-- [ ] Das feste Kommando-Log und die Zeitleiste liegen als Datei in `tests/fixtures/simulationskern/`; zweimal gebaut ergeben sie dieselbe Prüfsumme (sobald Story 014 vorliegt).
-- [ ] `R2` (eine Variante von `R1` mit geänderter Phase) und eine Klasse-B-Datei mit geänderten Werten liegen ebenfalls als Fixture vor.
+- [x] Eine Fabrik `sz_bauen()` liefert einen Kern mit festem Seed, Regeldaten `R1`, Fake-Uhr, Fake-Scheibe, Fake-Speicher, Testsystemen und KI-Stub.
+- [x] Das feste Kommando-Log und die Zeitleiste liegen als Datei in `tests/fixtures/simulationskern/`; zweimal gebaut ergeben sie dieselbe Prüfsumme (sobald Story 014 vorliegt).
+- [x] `R2` (eine Variante von `R1` mit geänderter Phase) und eine Klasse-B-Datei mit geänderten Werten liegen ebenfalls als Fixture vor.
 
 ---
 
@@ -58,6 +58,7 @@ Die Integrationstests (Stories 023 und folgende) laufen auf `SZ`. Diese Story le
 
 - `tests/fixtures/simulationskern/sz_seed.json`, `sz_kommando_log.json`, `sz_zeitleiste.json`, `regeldaten_r1.json`, `regeldaten_r2.json`, `vorgaben_geaendert.json`
 - `tests/support/sz_fabrik.gd`
+- `tests/unit/simulationskern/simulationskern_sz_fabrik_test.gd` (9 Tests)
 
 ---
 
@@ -73,7 +74,7 @@ Die Integrationstests (Stories 023 und folgende) laufen auf `SZ`. Diese Story le
 **Required evidence**:
 - Config/Data: smoke check pass (`production/qa/smoke-*.md`)
 
-**Status**: [ ] Not yet created
+**Status**: Unit-Test vorhanden (`simulationskern_sz_fabrik_test.gd`, 9 Tests gruen; Suite 929 gruen). Smoke-Bericht `production/qa/smoke-*.md` fehlt: ausserhalb der Schreibfreigabe der Instanz, ADVISORY.
 
 ---
 
@@ -81,3 +82,19 @@ Die Integrationstests (Stories 023 und folgende) laufen auf `SZ`. Diese Story le
 
 - Depends on: `story-011-testsysteme-und-ki-stub.md`; fachlich auch `production/epics/weltdaten/EPIC.md` (Lader für `R1`)
 - Unlocks: `story-023-nachholen-in-scheiben.md`, `story-043-golden-run.md`
+
+---
+
+## Completion Notes
+
+*Stand 2026-12-13, /dev-story, /code-review und /story-done nach SKILL.md (Kernphasen, ohne Hilfsagenten).*
+
+- `SzFabrik.sz_bauen(regeldaten_datei = R1) -> SzFabrik.SzAufbau`. Der Aufbau bündelt `kern` (noch nicht gestartet), `uhr`, `scheibe`, `speicher`, `ki`, `ki_port`, `termine`, `regeln`, `welt_seed`, `phasen`, `kommandos`, `uhr_schritte_s`. Abweichung vom Wortlaut "liefert einen Kern": Der Kern hat noch keinen Zugriff auf Uhr, Scheibe, Speicher und KI-Port von außen, Tests brauchen sie aber.
+- Entscheidung: Der KI-Stub sendet an einen sammelnden `SammelPort`, weil der Kern noch keine Kommando-Schnittstelle nach außen führt (Feld `kommandos` aus ADR-0001 offen). Ersetzen, wenn Kern sie anlegt.
+- Entscheidung: R1/R2 sind Stand-ins (Abschnitt `welt` wie Fixture `M`, Version, `ereignisphasen`); `Regeldaten` wird direkt gebaut, nicht über `RegeldatenLader` (Abdruck nötig). R2 = Version 2, `ki_zug` Phase 61 statt 60. Ersetzen, sobald der Lader echte Regeldaten liefert (offener Punkt der Story).
+- Testwerte ohne GDD-Quelle: Seed 20261213, `test_zug` Phase 10, Zeitleiste und Log-Zeiten; in den Dateien als Testwerte vermerkt. `vorgaben_geaendert.json`: `live_rueckstand_max_s` 9 (Standard 5), `nachhol_sicherung_s` 45 (GDD 30).
+- Offen: `ki_zug`-Ereignisse plant noch kein Testsystem (Schlüssel `ki` ist der KI-Stub); Story 023 muss sie planen. Die Prüfsumme-Gleichheit gilt für den Zustand nach `starten()`; Läufe prüfen spätere Stories.
+- Review: keine BLOCKING-Befunde; ein kleiner ADVISORY (fehlender Doc-Kommentar an `KERN_REGELN`) behoben.
+- story-done: COMPLETE WITH NOTES (Smoke-Bericht fehlt, ADVISORY). Status bleibt In Progress, bis der Koordinator den Smoke-Bericht schreibt oder das Gate erlässt.
+
+Koordinator 2026-12-13: Das Smoke-Gate für Config/Data ist hier ADVISORY (`testing.strict` nicht gesetzt). Die Fixtures sind durch die grüne Gesamtsuite (929 Tests, Exit 0) und die neun Tests der Fabrik belegt; ein eigener Smoke-Bericht entfällt. Status damit Complete.

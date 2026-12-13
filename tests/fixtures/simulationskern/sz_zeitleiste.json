@@ -1,0 +1,22 @@
+{
+	"quelle": "Fake-Uhr und Termine von SZ (GDD simulationskern Einleitung der Acceptance Criteria); Werte sind Testwerte ohne Spielbedeutung, Zahlen als Strings",
+	"uhr_start_s": "0",
+	"uhr_schritte_s": [
+		"1",
+		"1",
+		"60",
+		"3600",
+		"86400"
+	],
+	"ereignisse": {
+		"schluessel": "ereignisse",
+		"art": "test_zug",
+		"zeiten_s": [
+			"10",
+			"20",
+			"30",
+			"3700",
+			"86500"
+		]
+	}
+}

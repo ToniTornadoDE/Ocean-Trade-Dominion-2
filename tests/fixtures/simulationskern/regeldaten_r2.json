@@ -1,0 +1,97 @@
+{
+	"quelle": "Stand-in R2: wie R1, aber Version 2 und ki_zug in Phase 61 (GDD simulationskern Edge Case geaenderte Phase, AC-47, AC-69)",
+	"regeldaten_version": "2",
+	"ereignisphasen": {
+		"quelle": "ADR-0004 Abschnitt 4 (Phase je Ereignisart aus Daten); GDD simulationskern Regel 5 und Tabelle Fachsysteme: ki_zug Phase 60; test_zug Phase 10 ist Wert des Testsystems",
+		"ki_zug": "61",
+		"test_zug": "10"
+	},
+	"welt": {
+		"regionen": [
+			{
+				"id": "1",
+				"name_key": "region.mini_a"
+			},
+			{
+				"id": "2",
+				"name_key": "region.mini_b"
+			}
+		],
+		"haefen": [
+			{
+				"id": "1",
+				"name_key": "hafen.mini_1",
+				"region_id": "1",
+				"start_kais": "1"
+			},
+			{
+				"id": "2",
+				"name_key": "hafen.mini_2",
+				"region_id": "1",
+				"start_kais": "1"
+			},
+			{
+				"id": "3",
+				"name_key": "hafen.mini_3",
+				"region_id": "2",
+				"start_kais": "1"
+			},
+			{
+				"id": "4",
+				"name_key": "hafen.mini_4",
+				"region_id": "2",
+				"start_kais": "1"
+			}
+		],
+		"distanzen": [
+			{
+				"hafen_a": "1",
+				"hafen_b": "2",
+				"distanz": "60"
+			},
+			{
+				"hafen_a": "1",
+				"hafen_b": "3",
+				"distanz": "80"
+			},
+			{
+				"hafen_a": "1",
+				"hafen_b": "4",
+				"distanz": "100"
+			},
+			{
+				"hafen_a": "2",
+				"hafen_b": "3",
+				"distanz": "100"
+			},
+			{
+				"hafen_a": "2",
+				"hafen_b": "4",
+				"distanz": "80"
+			},
+			{
+				"hafen_a": "3",
+				"hafen_b": "4",
+				"distanz": "60"
+			}
+		],
+		"schiffsklassen": [
+			{
+				"id": "1",
+				"name_key": "klasse.mini_klein",
+				"kapazitaet": "100",
+				"geschwindigkeit": "1200",
+				"kaufpreis": "1",
+				"betriebskosten_tag": "1"
+			},
+			{
+				"id": "2",
+				"name_key": "klasse.mini_gross",
+				"kapazitaet": "400",
+				"geschwindigkeit": "1800",
+				"kaufpreis": "1",
+				"betriebskosten_tag": "1"
+			}
+		]
+	}
+}

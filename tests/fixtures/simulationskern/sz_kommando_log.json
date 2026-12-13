@@ -1,0 +1,33 @@
+{
+	"quelle": "Festes Kommando-Log von SZ (GDD simulationskern Regeln 11 bis 14; Besitzer 1 Spieler, 2 bis 4 KI); Arten der Testsysteme (TestSystemKommandos, KiStub); Zahlen als Strings",
+	"kommandos": [
+		{
+			"zeitstempel_s": "5",
+			"besitzer": "1",
+			"art": "test_kommando_b",
+			"eingriff_id": "0",
+			"nutzdaten": {}
+		},
+		{
+			"zeitstempel_s": "15",
+			"besitzer": "2",
+			"art": "test_ki_standard",
+			"eingriff_id": "0",
+			"nutzdaten": {}
+		},
+		{
+			"zeitstempel_s": "15",
+			"besitzer": "1",
+			"art": "test_kommando_b",
+			"eingriff_id": "0",
+			"nutzdaten": {}
+		},
+		{
+			"zeitstempel_s": "3650",
+			"besitzer": "1",
+			"art": "test_kommando_b",
+			"eingriff_id": "0",
+			"nutzdaten": {}
+		}
+	]
+}
