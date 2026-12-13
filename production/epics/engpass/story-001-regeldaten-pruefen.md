@@ -99,7 +99,7 @@ Engpass liest `stau_dauer_s`, `umstieg_grenze_teu` und `kurz_teu` aus den Regeld
 **Criteria**: 4/4 passing
 **Deviations**: Advisory: Die Prüfung meldet alle Verstöße als Namensliste, nicht nur den ersten mit Stufe/Art/Abschnitt/Feld (ADR-0004 §5). Stufe und Art ordnet der Lader (weltdaten/008, Story 025) zu.
 **Test Evidence**: `tests/unit/engpass/engpass_regeldaten_test.gd` (26 Tests), Fixture `tests/fixtures/engpass_und_grundsaetze/regeldaten_e0.json`
-**Reviewed by**: self, /code-review Kernphasen (kein unabhängiger Agent)
+**Reviewed by**: lead-programmer, unabhängiges Review nach SKILL.md (APPROVED WITH SUGGESTIONS); kein Engine-Helfer
 **Run result**: N/A — Logic-Story, nichts Sichtbares
 
 ## Calls beyond the design

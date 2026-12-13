@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 7, AC-10):*
 
-- [ ] Ein `name_key`, der in der übergebenen Schlüsselmenge fehlt, bricht den Build ab und nennt Eintrag und Schlüssel.
-- [ ] Ein fester Text wie `"Hamburg"` (Großbuchstabe) oder `"hafen-hamburg"` statt eines Schlüssels bricht den Build ab; `"hafen.hamburg"` besteht.
-- [ ] Eine Änderung nur an der Texttabelle (anderer Text zu gleichem Schlüssel) ändert Abdruck und `regeldaten_version` nicht.
+- [x] Ein `name_key`, der in der übergebenen Schlüsselmenge fehlt, bricht den Build ab und nennt Eintrag und Schlüssel.
+- [x] Ein fester Text wie `"Hamburg"` (Großbuchstabe) oder `"hafen-hamburg"` statt eines Schlüssels bricht den Build ab; `"hafen.hamburg"` besteht.
+- [x] Eine Änderung nur an der Texttabelle (anderer Text zu gleichem Schlüssel) ändert Abdruck und `regeldaten_version` nicht.
 
 ---
 
@@ -87,9 +87,18 @@
 ## Completion Notes
 
 **Completed**: 2026-12-13
+**Criteria**: 3/3 passing. AC 1: `test_schluessel_fehlt_in_menge_nennt_eintrag_und_schluessel`, `test_leere_menge_ist_streng`. AC 2: `test_grossbuchstabe_bricht_ab`, `test_bindestrich_bricht_ab`, `test_punktschluessel_besteht`, `test_muster_grenzfaelle`. AC 3: `test_text_aenderung_laesst_abdruck_und_pruefung_gleich`.
+**Deviations**: None. Hinweis (ADVISORY): AC 3 prüft den Abdruck einer Beispieltabelle, nicht `regeldaten_version`; diese liegt im Bauwerkzeug (Story 021/022).
+**Test Evidence**: `tests/unit/weltdaten_bau/weltdaten_bau_namen_test.gd` (11 Fälle), Suite Exit 0
+**Reviewed by**: lead-programmer, unabhängiges Review nach SKILL.md (APPROVED WITH SUGGESTIONS); kein Engine-Helfer
 
 - API: `NamePruefung.name_key_pruefen(eintraege: Array, schluessel_menge: Variant = null) -> Array[String]` liefert alle Fehlermeldungen (leer = bestanden); der Aufrufer (Story 022) bricht bei Fehlern den Build ab. Jede Meldung nennt Eintrag-`id` und Schlüssel.
 - Entscheidung: `schluessel_menge = null` prüft nur das Muster (Texttabelle nicht angebunden, Story 022 vermerkt das im Protokoll). Eine übergebene leere Menge ist streng: jeder Schlüssel fehlt.
 - Entscheidung: Eintrag ohne oder mit nicht-textem `name_key` ist ein Fehler.
 - Hilfsfunktion `schluessel_aus_tabelle(Dictionary)` liefert nur die sortierten Schlüssel; Texte fließen nicht ein (AC-3). Format der echten Tabelle bleibt offen (Lokalisierungs-ADR).
 - Tests: `weltdaten_bau_namen_test.gd`, 11 Fälle; Gesamtsuite 521 Tests, Exit 0.
+
+## Calls beyond the design
+- `schluessel_menge = null` prüft nur das Muster, eine leere Menge ist streng · kept 2026-12-13
+- Eintrag ohne oder mit nicht-textem `name_key` ist ein Fehler · kept 2026-12-13
+- `schluessel_aus_tabelle` als Hilfsfunktion · kept 2026-12-13

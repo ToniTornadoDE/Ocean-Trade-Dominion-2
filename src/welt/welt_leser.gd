@@ -40,6 +40,7 @@ static func aus_abschnitt(abschnitt: Dictionary) -> WeltLeser:
 	return leser
 
 
+## Schlüssel des Abschnitts: `&"welt"`.
 func schluessel() -> StringName:
 	return &"welt"
 

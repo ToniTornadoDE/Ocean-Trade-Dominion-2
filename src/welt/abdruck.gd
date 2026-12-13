@@ -6,7 +6,9 @@
 ## - Ein Zahlen-String, den `Ganzzahl.lesen` annimmt, wird zur Ganzzahl (`"65"` und `"65.0"` gleich).
 ## - Jeder andere Wert bleibt Text; Fließkomma, Wahrheitswert und null (Defekte) werden zu einem
 ##   Text mit Artmarke, damit auch ungültiger Inhalt einen Abdruck hat.
-## - Jede Liste wird nach der Kodierung ihrer Einträge sortiert; die Reihenfolge ist bedeutungslos.
+## - Eine Liste von Einträgen (nur Tabellen) wird nach der Kodierung ihrer Einträge sortiert; die
+##   Reihenfolge in der Datei ist bedeutungslos. Eine Liste mit anderen Elementen (etwa `takt_stufen_s`)
+##   behält ihre Reihenfolge, denn sie kann Bedeutung tragen (ADR-0004 Abschnitt 3).
 ## - Die Schlüssel `regeldaten_version` und `abdruck` auf oberster Ebene des Abschnitts zählen nicht.
 class_name Abdruck
 extends RefCounted
@@ -63,8 +65,18 @@ static func _normalisieren(wert: Variant, tiefe: int) -> Variant:
 			return "<%s>%s" % [type_string(typeof(wert)), str(wert)]
 
 
-# Normalisiert jeden Eintrag und sortiert nach der kanonischen Kodierung (Bytes lexikographisch).
+# Normalisiert jeden Eintrag; eine Liste aus lauter Tabellen wird nach der kanonischen Kodierung
+# (Bytes lexikographisch) sortiert, jede andere Liste behält ihre Reihenfolge.
 static func _liste_sortiert(liste: Array, tiefe: int) -> Array:
+	var nur_tabellen: bool = true
+	for eintrag: Variant in liste:
+		if typeof(eintrag) != TYPE_DICTIONARY:
+			nur_tabellen = false
+	if not nur_tabellen:
+		var unsortiert: Array = []
+		for eintrag: Variant in liste:
+			unsortiert.append(_normalisieren(eintrag, tiefe + 1))
+		return unsortiert
 	var paare: Array[Array] = []
 	for eintrag: Variant in liste:
 		var norm: Variant = _normalisieren(eintrag, tiefe + 1)

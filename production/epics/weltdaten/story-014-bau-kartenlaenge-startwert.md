@@ -88,9 +88,9 @@
 ## Completion Notes
 **Completed**: 2026-12-13
 **Criteria**: 3/3 passing (AC-01 `test_kartenlaenge_beispielbogen`, `test_kartenlaenge_gerader_bogen_ist_sehne`; AC 2 `test_pfad_aus_zwei_boegen_ist_summe`, `test_pfad_rundet_nach_der_summe`, `test_rundung_halbe_aufwaerts`; AC-04 `test_distanz_start_beispiele_im_band`, `test_distanz_start_halbe_aufwaerts`)
-**Deviations**: ADVISORY: `export_presets.cfg` schließt `tools/*` nicht aus (Guardrail der Story), Datei nicht Teil dieser Story. ADVISORY: `boegen` ist ein untypisiertes `Array` aus `Array[Vector2i]` (GDScript kennt keine verschachtelten typisierten Arrays).
+**Deviations**: Guardrail `tools/` vom Export ausgeschlossen: erfüllt, `export_presets.cfg` führt `tools/*` im `exclude_filter` (Commit c3f6d4aa). ADVISORY: `WerkzeugKonstanten.gueltig()` hält die Obergrenze 300 für `toleranz_pm` als Literal im Code; sie gehört mit Story 015 in `werkzeug.json` oder eine benannte Konstante. ADVISORY: `boegen` ist ein untypisiertes `Array` aus `Array[Vector2i]` (GDScript kennt keine verschachtelten typisierten Arrays).
 **Test Evidence**: `tests/unit/weltdaten_bau/weltdaten_bau_kartenlaenge_test.gd`, Suite Exit 0
-**Reviewed by**: code-review (Selbstprüfung, kein Engine-Helfer), story-done
+**Reviewed by**: lead-programmer, unabhängiges Review nach SKILL.md (APPROVED WITH SUGGESTIONS); kein Engine-Helfer
 
 ## Calls beyond the design
 - `WerkzeugKonstanten` (`tools/weltdaten/werkzeug_konstanten.gd`) als Leser von `werkzeug.json`, damit Konstanten nie als Zahlen im Code stehen · kept 2026-12-13

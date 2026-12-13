@@ -103,4 +103,4 @@
 
 **Widersprüche**: keiner zur ADR. `Script.can_instantiate()` ist für ein `@abstract`-Skript wahr, daher kein Test darauf (Verhalten der Engine, nicht dieser Story).
 **Offen**: kein Gerätenachweis. Mantel-Auspacken und Abdruck-Prüfung folgen in Story 008.
-**Reviewed by**: lead-programmer-Rolle selbst, Kernphasen von /code-review und /story-done; review_gate nicht gestartet. Urteil: APPROVED, story-done COMPLETE.
+**Reviewed by**: lead-programmer, unabhängiges Review nach SKILL.md (APPROVED WITH SUGGESTIONS); kein Engine-Helfer. Nachprüfung gegen ADR-0004: Mantel `{regeldaten_version, welt}` und Abdruck im Abschnitt sind vom ADR nicht festgelegt (Lücke, keine Abweichung), Sortierung beim Bau und Durchlauf aufsteigend entsprechen §4. Offen (ADVISORY): `WeltLeser.schluessel()` ohne Doc-Kommentar; `aus_abschnitt` liest ungeprüfte Eingabe nur über den Lader sicher (`as Dictionary` auf Nicht-Tabelle) und gehört in Story 008 nur nach geprüftem Aufbau aufgerufen.

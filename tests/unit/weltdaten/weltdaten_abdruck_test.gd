@@ -75,6 +75,16 @@ func test_fehlender_eintrag_aendert_den_abdruck() -> void:
 	assert_str(Abdruck.rechnen(welt)).is_not_equal(Abdruck.rechnen(WeltMini.daten()))
 
 
+# ADR-0004 Abschnitt 3: nur Listen von Einträgen werden sortiert; eine Liste aus Zahlen-Strings
+# (etwa `takt_stufen_s`) behält ihre Reihenfolge und ändert den Abdruck, wenn sie sich ändert.
+func test_reihenfolge_einer_liste_aus_werten_aendert_den_abdruck() -> void:
+	var a: Dictionary = {"takt_stufen_s": ["86400", "43200", "28800", "21600"]}
+	var b: Dictionary = {"takt_stufen_s": ["21600", "28800", "43200", "86400"]}
+	assert_str(Abdruck.rechnen(a)).is_not_equal(Abdruck.rechnen(b))
+	assert_str(Abdruck.rechnen(a)).is_equal(
+		Abdruck.rechnen({"takt_stufen_s": ["86400", "43200.0", "28800", "21600"]}))
+
+
 # AC 3
 func test_version_und_abdruck_zaehlen_nicht() -> void:
 	var a: String = Abdruck.rechnen(WeltMini.daten())
