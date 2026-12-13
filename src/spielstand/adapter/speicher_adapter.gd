@@ -48,3 +48,21 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 ## Liest alle Einträge eines Stores. Beim Journal liefert die Antwort die Text-Schlüssel
 ## getrennt von den Einträgen (Format: [AdapterFormat]).
 @abstract func lesen_alle(auftrag_id: int, store: StringName) -> void
+
+
+## (Story 028, GDD Regel 18) Fragt, ob das Spiel als Home-Screen-App läuft
+## ([code]display-mode: standalone[/code]). Das Ergebnis kommt über [signal fertig] als &"ok";
+## [code]daten[/code] trägt ein Byte: 1 App, 0 Tab. Fehlt die Browser-Speicher-API, ist die
+## Antwort 0 (das Spiel gilt als Tab).
+@abstract func anzeigeart_abfragen(auftrag_id: int) -> void
+
+
+## (Story 028, GDD Regel 18) Ruft [code]navigator.storage.persist()[/code]. Ergebnis &"ok";
+## [code]daten[/code] trägt ein Byte: 1 gewährt, 0 nicht gewährt oder nicht verfügbar.
+@abstract func persist_anfragen(auftrag_id: int) -> void
+
+
+## (Story 028, TR-spielstand-014) Ruft [code]navigator.storage.estimate()[/code]. Ergebnis &"ok";
+## [code]daten[/code] trägt 16 Byte: Quota und belegte Bytes, je 8 Byte BE (nie als JS-Zahl über die
+## Brücke). Fehlt die Browser-Speicher-API oder scheitert der Aufruf, kommt &"gescheitert".
+@abstract func speicher_schaetzen(auftrag_id: int) -> void

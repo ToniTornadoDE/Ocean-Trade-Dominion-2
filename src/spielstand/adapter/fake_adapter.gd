@@ -122,6 +122,18 @@ var _in_anlaufen: bool = false
 ## Plan für jeden Auftrag ohne eigenen Plan; null heißt: gelingt sofort.
 var standard_plan: Fehlerplan = null
 
+## Schalter für [method anzeigeart_abfragen]: true gibt die Home-Screen-App vor (Story 028).
+var ist_app: bool = false
+## Schalter für [method persist_anfragen]: die Antwort von [code]persist()[/code].
+var persist_antwort: bool = false
+## Schalter: false lässt die Browser-Speicher-API fehlen (Tab, kein persist, kein estimate).
+var speicher_api_vorhanden: bool = true
+## Antwort von [method speicher_schaetzen]: Quota und belegte Bytes.
+var quota_bytes: int = 0
+var belegt_bytes: int = 0
+
+var _persist_anfragen: int = 0
+
 
 ## FakeAdapter, bei dem schon das Öffnen scheitert (Spielstand AC-34).
 static func ohne_datenbank() -> FakeAdapter:
@@ -135,6 +147,34 @@ static func ohne_datenbank() -> FakeAdapter:
 ## [constant GESCHEITERT], ohne Transaktion und ohne Protokollzeile (ADR-0002 V8).
 func oeffnen(auftrag_id: int) -> void:
 	fertig.emit(auftrag_id, OK if _datenbank_vorhanden else GESCHEITERT, PackedByteArray())
+
+
+## Meldet [member ist_app] (ohne Speicher-API immer Tab) noch innerhalb des Aufrufs.
+func anzeigeart_abfragen(auftrag_id: int) -> void:
+	var app: bool = ist_app and speicher_api_vorhanden
+	fertig.emit(auftrag_id, OK, PackedByteArray([1 if app else 0]))
+
+
+## Zählt die Anfrage und meldet [member persist_antwort] (ohne Speicher-API false).
+func persist_anfragen(auftrag_id: int) -> void:
+	_persist_anfragen += 1
+	var gewaehrt: bool = persist_antwort and speicher_api_vorhanden
+	fertig.emit(auftrag_id, OK, PackedByteArray([1 if gewaehrt else 0]))
+
+
+## Meldet Quota und Belegung (je 8 Byte BE), ohne Speicher-API [constant GESCHEITERT].
+func speicher_schaetzen(auftrag_id: int) -> void:
+	if not speicher_api_vorhanden:
+		fertig.emit(auftrag_id, GESCHEITERT, PackedByteArray())
+		return
+	var daten: PackedByteArray = AdapterFormat.int_zu_bytes(quota_bytes)
+	daten.append_array(AdapterFormat.int_zu_bytes(belegt_bytes))
+	fertig.emit(auftrag_id, OK, daten)
+
+
+## Wie oft [method persist_anfragen] gerufen wurde.
+func persist_anfragen_zahl() -> int:
+	return _persist_anfragen
 
 
 ## Stellt den Plan für den nächsten Auftrag mit [param auftrag_id] ein. Der Plan wird beim

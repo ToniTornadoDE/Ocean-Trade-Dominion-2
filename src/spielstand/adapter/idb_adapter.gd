@@ -85,6 +85,30 @@ func lesen_alle(auftrag_id: int, store: StringName) -> void:
 	_bruecke.call("lesen_alle", auftrag_id, String(store))
 
 
+## Fragt die Brücke nach [code]display-mode: standalone[/code] (Story 028).
+func anzeigeart_abfragen(auftrag_id: int) -> void:
+	if _bruecke == null:
+		fertig.emit(auftrag_id, OK, PackedByteArray([0]))
+		return
+	_bruecke.call("anzeigeart", auftrag_id)
+
+
+## Ruft über die Brücke [code]navigator.storage.persist()[/code] (Story 028). Ohne Brücke: nicht gewährt.
+func persist_anfragen(auftrag_id: int) -> void:
+	if _bruecke == null:
+		fertig.emit(auftrag_id, OK, PackedByteArray([0]))
+		return
+	_bruecke.call("persist", auftrag_id)
+
+
+## Ruft über die Brücke [code]navigator.storage.estimate()[/code]; 16 Byte Antwort (Story 028).
+func speicher_schaetzen(auftrag_id: int) -> void:
+	if _bruecke == null:
+		_scheitern(auftrag_id)
+		return
+	_bruecke.call("schaetzen", auftrag_id)
+
+
 ## Bytes als Base64-Text für die Brücke. Ein leerer Puffer ergibt den leeren Text, ohne
 ## [method Marshalls.raw_to_base64] zu rufen (ADR-0002 §5, Wächter gegen die Engine-Fehlerzeile).
 static func nach_base64(bytes: PackedByteArray) -> String:
@@ -128,6 +152,15 @@ func _bruecke_bereit() -> bool:
 	return true
 
 
+## Prüft die Felder einer Brückenantwort [code][auftragId, ergebnis, datenBase64][/code].
+## Ergibt [code][auftrag_id: int, ergebnis: StringName, daten: PackedByteArray][/code], oder ein
+## leeres Array, wenn weniger als drei Felder da sind oder die Auftrags-ID keine Zahl ist.
+static func antwort_aus_feldern(felder: Array) -> Array:
+	if felder.size() < 3 or not (felder[0] is int or felder[0] is float):
+		return []
+	return [int(felder[0]), ergebnis_uebersetzen(str(felder[1])), aus_base64(str(felder[2]))]
+
+
 # Callback der Brücke: genau ein Parameter args: Array; args[0] ist das JS-Array
 # [auftragId, ergebnis, datenBase64] (ADR-0002 §3). Die Auftrags-ID kommt als JS-Zahl.
 func _auf_antwort(args: Array) -> void:
@@ -135,8 +168,15 @@ func _auf_antwort(args: Array) -> void:
 		push_error("IdbAdapter: Antwort der Brücke ohne Array")
 		return
 	var antwort: JavaScriptObject = args[0] as JavaScriptObject
-	fertig.emit(int(antwort.get("0")), ergebnis_uebersetzen(str(antwort.get("1"))),
-			aus_base64(str(antwort.get("2"))))
+	var laenge: Variant = antwort.get("length")
+	var felder: Array = []
+	if (laenge is int or laenge is float) and int(laenge) >= 3:
+		felder = [antwort.get("0"), antwort.get("1"), antwort.get("2")]
+	var gelesen: Array = antwort_aus_feldern(felder)
+	if gelesen.is_empty():
+		push_error("IdbAdapter: Antwort der Brücke ohne drei gültige Felder")
+		return
+	fertig.emit(gelesen[0] as int, gelesen[1] as StringName, gelesen[2] as PackedByteArray)
 
 
 func _scheitern(auftrag_id: int) -> void:

@@ -174,7 +174,7 @@ func test_skript_liest_den_waechter_desselben_stores_und_bricht_ab() -> void:
 func test_skript_meldet_ok_bei_schreibauftraegen_nur_aus_oncomplete() -> void:
 	for zeile: String in _skript().split("\n"):
 		if zeile.contains("\"ok\"") and not zeile.strip_edges().begins_with("//") \
-				and not zeile.contains("anfrage.onsuccess"):
+				and not zeile.contains("anfrage.onsuccess") and not zeile.contains("const OK_OHNE_TX"):
 			assert_str(zeile).contains("oncomplete")
 
 

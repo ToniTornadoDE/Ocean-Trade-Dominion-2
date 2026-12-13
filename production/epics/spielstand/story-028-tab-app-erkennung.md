@@ -1,12 +1,12 @@
 # Story 028: Tab/App-Erkennung, `persist()` und `storage.estimate`
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -57,6 +57,8 @@
 - `src/spielstand/adapter/fake_adapter.gd`
 - `src/spielstand/adapter/idb_bruecke.js`
 - `tests/unit/spielstand/spielstand_tab_app_test.gd`
+- `src/spielstand/speicher_umgebung.gd` (neu, Ablauf beim Start; nicht in der ursprünglichen Liste)
+- Angepasst: `tests/unit/spielstand/spielstand_fake_adapter_test.gd` (Funktionszahl 5 auf 8), `tests/unit/spielstand/spielstand_idb_adapter_test.gd` (Namensliste), `tests/unit/spielstand/spielstand_bruecke_smoke_test.gd` (Ausnahme für `const OK_OHNE_TX` in der Zeilenprüfung)
 
 ---
 
@@ -72,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_tab_app_test.gd` — must exist and pass (gegen `FakeAdapter`; die Brückenseite deckt Story 037)
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/spielstand/spielstand_tab_app_test.gd` besteht (10 Tests); Suite 980 Tests, 0 Fehler
 
 ---
 
@@ -80,3 +82,20 @@
 
 - Depends on: `production/epics/spielstand/story-027-idb-adapter.md`
 - Unlocks: Story 037, 042
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-13, Suite `tools/ci/run-tests.sh` Exit 0 (980 Tests). Verdict story-done: COMPLETE WITH NOTES, Status bleibt In Progress (Regel des Briefs: Complete nur bei COMPLETE).
+**Criteria**: 3/3 durch Tests belegt (headless, FakeAdapter)
+- AC 1: `test_standalone_schalter_gibt_die_anzeigeart_vor`, `test_ohne_standalone_ist_es_ein_tab_und_das_band_bleibt`.
+- AC 2: `test_in_der_app_wird_persist_angefragt_und_true_wird_gemerkt`, `test_in_der_app_bleibt_bei_persist_false_die_anfrage_fuer_den_naechsten_start`, `test_im_tab_wird_persist_nicht_angefragt_und_das_band_bleibt`.
+- AC 3: `test_estimate_liefert_quota_und_belegt`, `test_fehlt_die_speicher_api_gilt_das_spiel_als_tab_und_das_band_bleibt`.
+**Aus Review 027 übernommen**: Brücken-Antworten ohne Array oder mit weniger als 3 Feldern (oder ohne numerische ID) werden mit `push_error` verworfen (`IdbAdapter._auf_antwort`, reine Prüfung `IdbAdapter.antwort_aus_feldern`); Tests `test_antwort_mit_drei_feldern_wird_gelesen`, `test_antwort_mit_weniger_als_drei_feldern_wird_verworfen` (die Fehlerzeile selbst ist headless nicht prüfbar, weil `JavaScriptObject` fehlt).
+**Nicht umgesetzt**: Wer im Wiederholungsweg (ADR-0002 §17) `schliessen` ruft, gehört nicht in 028 (Tab/App) und ist eine Entscheidung für story-029/030 (Lade-Pipeline). Empfehlung: Lade-Pipeline ruft es, dafür bekommt `SpeicherAdapter` ein synchrones `schliessen()`; die Brücke hat es schon.
+**Eigene Entscheidungen**:
+- Schnittstelle: drei neue abstrakte Aufträge `anzeigeart_abfragen`, `persist_anfragen`, `speicher_schaetzen` über das bestehende Signal `fertig`. Antwort: 1 Byte (1/0) beziehungsweise 16 Byte Quota und belegt, je 8 Byte BE (kein int64 über die Brücke).
+- Ablauf in neuer Klasse `SpeicherUmgebung` (nutzt den `AuftragsZaehler` des Spielstands). `persist()` nur in der App; false in der App zeigt kein Band (GDD Edge Case), der nächste Start fragt neu.
+- Fehlende Speicher-API gilt als Tab (Fake: Schalter `speicher_api_vorhanden`).
+**Offen**: Die JS-Seite (`anzeigeart`, `persist`, `schaetzen` in `idb_bruecke.js`) ist nur per Quelltest/`node --check`-frei geprüft, nicht im Chromium gelaufen; das deckt Story 037 (AC-39) und Story 042 (AC-43). Kein unabhängiger lead-programmer-Review gelaufen, nur Selbstprüfung (Reviewed by: self).

@@ -47,7 +47,7 @@ func test_adapter_implementiert_alle_funktionen_des_speicher_adapters() -> void:
 
 	# Assert: eine fehlende abstrakte Methode ließe die Klasse gar nicht laden
 	assert_bool(adapter is SpeicherAdapter).is_true()
-	for name: String in ["oeffnen", "beanspruchen", "schreiben", "loeschen_bis", "lesen_alle"]:
+	for name: String in ["oeffnen", "beanspruchen", "schreiben", "loeschen_bis", "lesen_alle", "anzeigeart_abfragen", "persist_anfragen", "speicher_schaetzen"]:
 		assert_bool(adapter.has_method(name)).is_true()
 	assert_bool(adapter.has_signal("fertig")).is_true()
 

@@ -64,6 +64,9 @@
     return puffer;
   }
 
+  // Ergebnis ok für Antworten ohne IndexedDB-Transaktion (Story 028: anzeigeart, persist, schaetzen).
+  const OK_OHNE_TX = "ok";
+
   function melde(auftragId, ergebnis, datenBase64) {
     if (S.antwort) S.antwort([auftragId, ergebnis, datenBase64 || ""]);
   }
@@ -156,6 +159,32 @@
       };
       anfrage.onerror = function () { S.fehler = String(anfrage.error); melde(auftragId, "keine_datenbank"); };
       anfrage.onsuccess = function () { S.db = anfrage.result; melde(auftragId, "ok"); };
+    },
+    // Story 028: display-mode standalone (Regel 18); Antwort ok mit einem Byte, 1 App, 0 Tab.
+    // Fehlt die Browser-Speicher-API (navigator.storage), gilt das Spiel als Tab.
+    anzeigeart: function (auftragId) {
+      let app = false;
+      try { app = !!(navigator.storage && window.matchMedia("(display-mode: standalone)").matches); }
+      catch (e) { S.fehler = String(e); }
+      melde(auftragId, OK_OHNE_TX, nachBase64(new Uint8Array([app ? 1 : 0])));
+    },
+    // Story 028: navigator.storage.persist(); Antwort ok mit einem Byte, 1 gewährt, sonst 0.
+    persist: function (auftragId) {
+      const antwort = function (ja) { melde(auftragId, OK_OHNE_TX, nachBase64(new Uint8Array([ja ? 1 : 0]))); };
+      if (!navigator.storage || typeof navigator.storage.persist !== "function") { antwort(false); return; }
+      navigator.storage.persist().then(antwort, function (e) { S.fehler = String(e); antwort(false); });
+    },
+    // Story 028: navigator.storage.estimate(); Antwort ok mit 16 Byte (Quota, belegt, je int64 BE),
+    // gescheitert ohne die API oder bei Fehler.
+    schaetzen: function (auftragId) {
+      if (!navigator.storage || typeof navigator.storage.estimate !== "function") { melde(auftragId, "gescheitert"); return; }
+      navigator.storage.estimate().then(function (e) {
+        const bytes = new Uint8Array(16);
+        const dv = new DataView(bytes.buffer);
+        dv.setBigInt64(0, BigInt(Math.floor(e.quota || 0)), false);
+        dv.setBigInt64(8, BigInt(Math.floor(e.usage || 0)), false);
+        melde(auftragId, OK_OHNE_TX, nachBase64(bytes));
+      }, function (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); });
     },
     // Schließt die Verbindung (Wiederöffnen nach gescheitertem Beanspruchen, §17).
     schliessen: function () {
