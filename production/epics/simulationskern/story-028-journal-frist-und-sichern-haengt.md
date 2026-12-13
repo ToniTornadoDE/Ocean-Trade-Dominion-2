@@ -21,7 +21,7 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 **ADR Version**: 2026-12-12 (ADR-0002, ADR-0003)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: Der Kern darf keine Uhr lesen; die Frist kommt als Ereignis oder als Aufruf des Hosts (Name legt ADR-0003 §6 fest, lies ihn vor dem Bauen). Ohne diesen Weg bleibt AC-73 nicht prüfbar.
+**Engine Notes**: Der Kern darf keine Uhr lesen. Der Host meldet je Iteration den Stand der sichtbaren Zeit mit `Kern.sichtbare_zeit_setzen(ms: int)` (ADR-0003 §6, ADR-0001 Port-Tabelle Zeile `UhrPort`, Nachtrag 2026-12-13, V7). Der Kern merkt sich den Stand beim Beginn der Frist und vergleicht selbst mit `journal_frist_ms`. Der Fake-Fristgeber im Test ruft `sichtbare_zeit_setzen` direkt mit festen Werten auf.
 
 **Control Manifest Rules (this layer)**:
 - Required: Frist misst nur der Host, in sichtbarer Zeit

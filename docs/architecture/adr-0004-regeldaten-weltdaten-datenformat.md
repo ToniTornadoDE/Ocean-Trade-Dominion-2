@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-13 — Nachtrag V2 (Sprint 4): Mantel von `regeldaten.json` mit `regeldaten_version` im Bündel und `abdruck` im Abschnitt, Listenschlüssel des Abschnitts `welt`, Normalisierung und Sortierregel des Abdrucks (nur Listen aus lauter Tabellen werden sortiert, Fix aus Commit 3b96e075), Schnittstellen von `Regeldaten`, `WeltLeser`, `Abdruck` und `AbdruckHelfer` nach dem Stand von Code und Tests (weltdaten/story-002, -003, -007). Betroffen: Abschnitt 1 (neuer Unterabschnitt „Aufbau von `regeldaten.json`“), Abschnitt 3, Key Interfaces. Offen: `WeltSchema` und Fixture `M` führen `regeldaten_version` noch im Abschnitt; Angleichung mit dem Lader (weltdaten/story-008). Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-12 — Bereinigung nach dem Control Manifest: Regel für Bruchwerte (Tausendstel, Endung `_milli`) in Abschnitt 2, Anlass `rumpf_fps` (ADR-0007 Abschnitt 5). Keine Änderung an Grammatik oder Parser. Status bleibt Accepted.
 
 2026-12-11 — Quelle von `hausfarbe_hex` für `identitaet_lesen()` entschieden (Architektur-Review 2026-12-10, Z.95; ADR-0005 offene Frage 3): Abschnitte 1, 4 und 5, Diagramm, Key Interfaces, Implementation Guidelines, Validation Criteria, GDD Requirements Addressed, Related. Status bleibt Proposed.
@@ -100,6 +102,14 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 
+**Aufbau von `regeldaten.json` (Nachtrag 2026-12-13).** Festgelegt in weltdaten/story-003 (Entscheidungen 1 bis 3), übernommen von weltdaten/story-007; das Auspacken des Mantels setzt der Lader in weltdaten/story-008 um, bis dahin baut kein Code den Mantel.
+
+- **Mantel:** Die Datei ist ein Bündel `{"regeldaten_version": "1", "welt": {...}, "kern": {...}, ...}`. Die `regeldaten_version` steht genau einmal, auf oberster Ebene des Bündels. Jeder Abschnitt ist eine Tabelle unter dem Schlüssel seines Systems.
+- **Ort des Abdrucks:** Jeder Abschnitt trägt seinen Abdruck selbst, als Text unter dem Schlüssel `abdruck` auf oberster Ebene des Abschnitts, zum Beispiel `"welt": {"abdruck": "<64 Hex-Zeichen>", "regionen": [...], ...}`.
+- **Listenschlüssel des Abschnitts `welt`:** `regionen`, `haefen`, `distanzen` und `schiffsklassen`. Die Felder eines Eintrags stehen in `WeltSchema.EINTRAEGE` (`src/welt/welt_schema.gd`) unter den Einträgen `region`, `hafen`, `distanz` und `schiffsklasse`.
+- **Drei Namen für die Schiffsklasse sind Absicht:** Listenschlüssel `schiffsklassen`, Schema-Eintrag `schiffsklasse`, Art `&"klasse"` in `WeltLeser.hat_kennung` und `WeltLeser.feld`. Die Namen werden nicht vereinheitlicht, denn Datei, Tests und Aufrufer der Fachsysteme hängen an ihnen.
+- **Abweichung im Code (offen):** `WeltSchema.EINTRAEGE[&"welt"]` führt `regeldaten_version` noch als Feld des Abschnitts, und die Fixture `M` (`tests/fixtures/weltdaten/welt_mini.gd`) legt `regeldaten_version` und `abdruck` neben die Listen, ohne Mantel. Der Mantel gilt. Die Fixture gilt als „Inhalt des Abschnitts samt Kopf“; `Abdruck.rechnen` ergibt für sie und für den Abschnitt aus dem Mantel denselben Wert (Abschnitt 3). Schema und Fixture werden mit dem Lader (weltdaten/story-008) angeglichen oder dort ausdrücklich als Abschnitt samt Kopf geführt.
+
 ### 2. Zahlenformat: JSON-Container, Zahlen als Text
 
 Die Dateien sind JSON. Godot liest damit Struktur, Schlüssel und Texte. **Jeder Zahlenwert steht als JSON-String**, zum Beispiel `"distanz": "65"`. Ein eigener Ganzzahl-Parser liest ihn.
@@ -129,6 +139,15 @@ nullen := "0" { "0" }
   - Ein Zahlen-String, der die Grammatik erfüllt und in int64 passt, wird zur Ganzzahl. So haben `"65"` und `"65.0"` denselben Abdruck.
   - Jeder andere Wert bleibt, wie er ist, als Text. So kann der Fixture-Helfer `mit_abdruck(roh)` auch ungültigen Inhalt wie `"65.5"` mit einem gültigen Abdruck versehen (Weltdaten AC-14 bis AC-18).
   - Listen von Einträgen werden nach der kanonischen Kodierung jedes Eintrags sortiert. Das braucht keine gültige Kennung und macht die Reihenfolge in der Datei bedeutungslos (Weltdaten AC-11, AC-13).
+- **Normalisierung und Sortierregel im Einzelnen (Nachtrag 2026-12-13).** So setzen es `src/welt/abdruck.gd` und `tests/unit/weltdaten/weltdaten_abdruck_test.gd` um (weltdaten/story-003, Entscheidungen 2, 4 und 5):
+  - **Ausgenommen:** Nur die Schlüssel `regeldaten_version` und `abdruck` *auf oberster Ebene des Abschnitts* zählen nicht. Ein gleichnamiger Schlüssel tiefer im Abschnitt zählt mit. Damit ergibt der Abschnitt aus dem Mantel denselben Abdruck wie die flache Fixture `M` (Test `test_abschnitt_aus_buendel_ergibt_denselben_abdruck`).
+  - **Zahlen:** Ein Text (`String` oder `StringName`), den `Ganzzahl.lesen` annimmt, wird zur Ganzzahl. `"65"`, `"65.0"` und `"65.000"` haben daher denselben Abdruck; `"65.5"` bleibt Text und hat einen anderen.
+  - **Defekte:** Fließkommazahl, Wahrheitswert und `null` werden zu einem Text mit Artmarke, `"<Art>Wert"` nach `type_string`. Eine rohe JSON-Zahl liest Godot 4.7 mit `JSON.parse_string` als Fließkommazahl (geprüft mit 4.7.2: `65` wird `float` 65.0). Sie wird also zu Text und hat einen anderen Abdruck als `"65"`; der Lader meldet sie in Stufe 2 als `nicht_ganzzahlig` (Abschnitt 2).
+  - **Tiefe:** Inhalt ab der Tiefe `WertbaumKodierer.MAX_TIEFE` wird zum Text `"<zu_tief>"`. So wirft `rechnen` nie und liefert für jede Eingabe einen Abdruck.
+  - **Schlüssel:** Tabellenschlüssel laufen über `str()` und werden Text.
+  - **Sortierung:** Nur eine Liste, die vollständig aus Tabellen besteht (eine Liste von Einträgen), wird sortiert, in jeder Tiefe. Schlüssel ist die kanonische Kodierung jedes normalisierten Eintrags, verglichen Byte für Byte mit `WertbaumKodierer.bytes_kleiner`; bei gleichem Anfang steht der kürzere Eintrag zuerst. Jede andere Liste, etwa eine Werteliste wie `takt_stufen_s`, behält ihre Reihenfolge, denn die Reihenfolge kann Bedeutung tragen (Brennpunkte und Maßnahmen: „eine Stufe länger“ ist der vorige Eintrag). Das ist die Korrektur aus Commit 3b96e075; Beleg ist der Test `test_reihenfolge_einer_liste_aus_werten_aendert_den_abdruck`. Die Formulierung „Listen von Einträgen“ im Punkt darüber meint genau diese Listen aus lauter Tabellen.
+  - **Ausgabe:** SHA-256 über die Bytes der kanonischen Kodierung, als 64 Hex-Zeichen in Kleinbuchstaben (`hex_encode`). Der leere Text `""` kommt nur bei einem Kodierfehler zurück, den die Regeln oben nicht zulassen.
+  - **Fixture-Helfer:** `AbdruckHelfer.mit_abdruck(roh)` in `tests/fixtures/weltdaten/abdruck_helfer.gd` liefert eine tiefe Kopie mit gesetztem `abdruck` und lässt die Eingabe unverändert; `mit_abdruck_text(json)` ist die Textvariante für Lader-Tests.
 - **Build:** Das Bauwerkzeug rechnet die Abdrücke. Ist für eine bestehende `regeldaten_version` in `abdruecke.json` ein anderer Abdruck eingetragen, bricht der Build ab.
 - **Lader:** Der Lader rechnet dieselben Abdrücke mit demselben Code und vergleicht sie mit den Einträgen in `regeldaten.json`.
 
@@ -262,20 +281,36 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 
 # src/welt/regeldaten.gd
 class_name Regeldaten extends RefCounted
-func version() -> int
-func abschnitt(schluessel: StringName) -> RegelLeser      # unveränderlich
-var welt: WeltLeser
+func _init(p_version: int = 0, p_welt: WeltLeser = null) -> void  # Nachtrag 2026-12-13: ohne Argumente leeres Objekt für Tests der Fachsysteme
+func version() -> int                                      # regeldaten_version des Bündels
+func abschnitt(schluessel: StringName) -> RegelLeser      # unveränderlich; null für unbekannten oder nicht geladenen Abschnitt
+var welt: WeltLeser                                        # nur Getter
+
+# src/welt/regel_leser.gd (Nachtrag 2026-12-13)
+@abstract class_name RegelLeser extends RefCounted
+@abstract func schluessel() -> StringName                  # Schlüssel des Abschnitts, etwa &"welt"
 
 # src/welt/welt_leser.gd
 class_name WeltLeser extends RegelLeser
+static func aus_abschnitt(abschnitt: Dictionary) -> WeltLeser  # Nachtrag 2026-12-13: nur nach Prüfung durch den Lader
+func schluessel() -> StringName                            # &"welt"
 func hat_kennung(art: StringName, id: int) -> bool        # &"region", &"hafen", &"klasse"
-func haefen() -> PackedInt64Array                          # aufsteigend
-func distanz(hafen_a: int, hafen_b: int) -> int            # hafen_a < hafen_b
-func feld(art: StringName, id: int, feld: StringName) -> int
+func regionen() -> PackedInt64Array                        # aufsteigend, Kopie (Nachtrag 2026-12-13)
+func haefen() -> PackedInt64Array                          # aufsteigend, Kopie
+func klassen() -> PackedInt64Array                         # aufsteigend, Kopie (Nachtrag 2026-12-13)
+func distanz_paare() -> Array[Vector2i]                    # x = hafen_a, y = hafen_b, aufsteigend, Kopie (Nachtrag 2026-12-13)
+func distanz(hafen_a: int, hafen_b: int) -> int            # Vertrag hafen_a < hafen_b; Umkehrung liefert denselben Wert; 0 für unbekanntes Paar
+func feld(art: StringName, id: int, feld_name: StringName) -> int  # Ganzzahlfelder; 0 für unbekannte Art, Kennung, Feld oder Textfeld
 
 # src/welt/abdruck.gd
 class_name Abdruck extends RefCounted
-static func rechnen(abschnitt_roh: Dictionary) -> String  # 64 Hex-Zeichen; nimmt auch ungültigen Inhalt an
+const AUSGENOMMEN: Array[String] = ["regeldaten_version", "abdruck"]  # nur oberste Ebene (Nachtrag 2026-12-13)
+static func rechnen(abschnitt_roh: Dictionary) -> String  # 64 Hex-Zeichen; nimmt auch ungültigen Inhalt an; "" nur bei Kodierfehler
+
+# tests/fixtures/weltdaten/abdruck_helfer.gd (Nachtrag 2026-12-13)
+class_name AbdruckHelfer extends RefCounted
+static func mit_abdruck(roh: Dictionary) -> Dictionary    # tiefe Kopie mit gesetztem abdruck
+static func mit_abdruck_text(roh_text: String) -> String  # JSON-Text; "" für Text, der kein JSON-Objekt ist
 
 # src/welt/darstellung.gd
 class_name Darstellung extends RefCounted

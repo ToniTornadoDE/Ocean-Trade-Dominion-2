@@ -16,6 +16,10 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-13 — Nachtrag V8 (Entscheidung zum offenen Punkt aus V5): `SpeicherAdapter` erhält `@abstract func oeffnen(auftrag_id: int) -> void`, asynchron mit Ergebnis über `fertig` wie die übrigen Aufträge; `&"ok"` oder `&"gescheitert"`, die Brückenantwort `keine_datenbank` wird auf `&"gescheitert"` abgebildet (Key Interfaces). Abweichung vom Code: `FakeAdapter.oeffnen()` ist heute synchron und liefert `bool`; spielstand/story-027 stellt ihn mit dem IdbAdapter um. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
+2026-12-13 — Nachtrag V5 nach Sprint 4 (Klarstellung nach Code und Belegen, keine neue Entscheidung): Byte-Weg über die Brücke ist Base64 in beiden Richtungen, weil Godot 4.7.2 einen `PackedByteArray` an JS als `undefined` übergibt (§5, Beleg `production/qa/evidence/spielstand-pruefbruecke-puffer.md`); Wächter gegen leere Puffer bei `Marshalls.raw_to_base64` (§5, Implementation Guidelines); 16-Byte-Journal-Schlüssel auf Chromium und iPhone (iOS 27.2.1) belegt (§2, Beleg `production/qa/evidence/spielstand-pruefbruecke-schluessel.md`); Brücken-Skript `idb_bruecke.js` mit `window.LWBruecke`, Antwortformat, Laden zur Laufzeit aus `res://` und Export-Filter `src/*.js` (§1, §3, Beleg `production/qa/evidence/spielstand-bruecke-oeffnen.md`); Antwortformat von `lesen_alle` und Ergebniswert `speicher_voll` im `SpeicherAdapter` (Key Interfaces); Datenprüfsumme nach `src/spielstand/daten_pruefsumme.gd` (§7). Engine Compatibility „Verification Required“, Risks und Validation Criteria an den Stand angeglichen. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-12 — Befund K1 entschieden: Journal und Log kodieren die Kommandoart als Namen, nicht als Nummer (§3 Journal, Abschnitt Kommando-Format). Ergänzung ohne Änderung einer bestehenden Entscheidung. Status bleibt Accepted.
 
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): Engine Compatibility, Ordering Note, Risks und Testskizze nennen den Abbruchtest nicht mehr „Bedingung für Accepted“, sondern als Klausel „WebKit-Rollback-Test“ wie im Status. Status bleibt Accepted.
@@ -40,7 +44,7 @@ Der Spielstand muss Kommandos so sichern, dass ein bestätigtes Kommando einen s
 | **Knowledge Risk** | HIGH. Web-Export und `JavaScriptBridge` sind laut `architecture.md` HOCH; GDScript 4.5 bis 4.7 ist HOCH. |
 | **References Consulted** | `docs/engine-reference/godot/VERSION.md`, `docs/engine-reference/godot/modules/web-export.md`, `docs/engine-reference/godot/breaking-changes.md`, `docs/engine-reference/godot/current-best-practices.md`, `prototypes/simulationskern-spike3-2026-11-09/SPIKE-NOTE.md`, `prototypes/simulationskern-spike-2026-11-09/SPIKE-NOTE.md` |
 | **Post-Cutoff APIs Used** | `@abstract` (4.5) für `SpeicherPort` und `SpeicherAdapter`; typisierte Rückgaben bei Überschreibungen mit explizitem `return` (4.7). `JavaScriptBridge`, `HashingContext` und `Marshalls` sind älter, ihr Web-Verhalten ist aber nur teilweise belegt. |
-| **Verification Required** | (1) Rollback abgebrochener Transaktionen in WebKit (Abbruchtest am iPhone; seit Accepted als Risiko angenommen, Klausel „WebKit-Rollback-Test“ im Status; scheitert er, wird diese ADR erneut geöffnet). (2) Übergabe eines `PackedByteArray` von GDScript an JavaScript; belegt ist nur die Richtung JS → GDScript (`js_buffer_to_packed_byte_array`). (3) Binäre IndexedDB-Schlüssel (ArrayBuffer) und `DataView.getBigInt64` in Safari 27.2. (4) Base64-Auffüllung von `Marshalls.raw_to_base64` (Spielstand AC-11). (5) Laden des Brücken-Skripts aus `res://` im Export. |
+| **Verification Required** | (1) Rollback abgebrochener Transaktionen in WebKit (Abbruchtest am iPhone; seit Accepted als Risiko angenommen, Klausel „WebKit-Rollback-Test“ im Status; scheitert er, wird diese ADR erneut geöffnet). (2) Übergabe eines `PackedByteArray` von GDScript an JavaScript; belegt ist nur die Richtung JS → GDScript (`js_buffer_to_packed_byte_array`). (3) Binäre IndexedDB-Schlüssel (ArrayBuffer) und `DataView.getBigInt64` in Safari 27.2. (4) Base64-Auffüllung von `Marshalls.raw_to_base64` (Spielstand AC-11). (5) Laden des Brücken-Skripts aus `res://` im Export. **Stand (Nachtrag 2026-12-13):** (2) entschieden: Ein `PackedByteArray` kommt in JS als `undefined` an, auf Chromium und iPhone (iOS 27.2.1); es gilt Base64 (§5, `production/qa/evidence/spielstand-pruefbruecke-puffer.md`). (3), (4) und (5) bestanden auf Chromium und iPhone (iOS 27.2.1): 16-Byte-Schlüssel in numerischer Ordnung mit Text-Schlüsseln davor, `getBigInt64` bis 2^63−1, Base64-Längen 0, 4, 4, 4, 8, 1336 für n = 0, 1, 2, 3, 4, 1000, Laden zur Laufzeit über `FileAccess.get_file_as_string("res://…")` und `JavaScriptBridge.eval` (`production/qa/evidence/spielstand-pruefbruecke-schluessel.md`). Offen bleibt (1). |
 
 > **Note**: Knowledge Risk ist HIGH. Bei einem Engine-Upgrade ist diese ADR neu zu prüfen; bei Abweichung wird sie Superseded und neu geschrieben.
 
@@ -97,6 +101,8 @@ Die Prüfung „Uhr unplausibel“ bleibt im Kern. Der Spielstand schreibt einen
 
 Plattformcode liegt nur in `src/spielstand/adapter/idb_adapter.gd` und im Brücken-Skript `src/spielstand/adapter/idb_bruecke.js`. Kein anderes Modul ruft `JavaScriptBridge` für den Spielstand.
 
+**Brücken-Skript (Nachtrag 2026-12-13).** `src/spielstand/adapter/idb_bruecke.js` legt einmalig `window.LWBruecke` an. Stand Spielstand-Story 025 bietet es `antwortAn(cb)` (setzt den Callback für alle Antworten), `oeffnen(auftragId)` (öffnet `linienwerk_spielstand` in Version 1, legt fehlende Stores an und meldet `ok` oder `keine_datenbank`; `onblocked` gilt nicht als Fehler, §17), `schliessen()` (schließt die Verbindung für das Wiederöffnen nach §17) und `beanspruchen(auftragId, ersetzenMarke)` (§4, §18). `schreiben`, `loeschen_bis` und `lesen_alle` folgen in Story 026 nach denselben Regeln. Das Skript enthält nur Übersetzung, keine Platzwahl, Migration oder Prüfsumme. Es wird nicht in die Seite eingebettet: Der Adapter liest es zur Laufzeit mit `FileAccess.get_file_as_string("res://src/spielstand/adapter/idb_bruecke.js")` und führt es einmal mit `JavaScriptBridge.eval` aus. Weil der Export-Filter `all_resources` nur Ressourcen ins Paket nimmt, tragen alle drei Web-Presets in `export_presets.cfg` `include_filter="src/*.js"` (Commit c3f6d4aa). Belege: `production/qa/evidence/spielstand-pruefbruecke-schluessel.md` (Laden aus `res://`, Chromium und iPhone iOS 27.2.1) und `production/qa/evidence/spielstand-bruecke-oeffnen.md` (Öffnen und Beanspruchen, Chromium).
+
 ### 2. Eigene IndexedDB mit drei Stores
 
 Die Datenbank heißt `linienwerk_spielstand` und ist von Godots `/userfs` getrennt. Sie hat drei Object Stores:
@@ -109,11 +115,15 @@ Die Datenbank heißt `linienwerk_spielstand` und ist von Godots `/userfs` getren
 
 Alle Werte sind ArrayBuffer. Text-Schlüssel ordnet IndexedDB vor allen binären Schlüsseln ein; `waechter` und `ersetzen_offen` liegen daher vor jedem Journal-Eintrag, und das Lesen der Einträge, das Kürzen und der Export überspringen beide Text-Schlüssel. Die Journal-Schlüssel sind binär, damit die Sortierung der Datenbank der Reihenfolge nach Log-Index entspricht, ohne dass ein Log-Index je eine JS-Zahl wird. Big Endian sorgt dafür, dass die byteweise Ordnung der Schlüssel der numerischen Ordnung nicht negativer Werte gleicht.
 
-Jede Transaktion außer dem Beanspruchen umfasst genau einen Store. So reiht IndexedDB ein Platzschreiben nie vor einen Journal-Eintrag (W3C §2.7.2, Spielstand Regel 2). Jede Lese-Schreib-Transaktion wird mit `durability: 'strict'` geöffnet; fehlt die Option, öffnet die Brücke sie ohne, wie im Spike.
+**Journal-Schlüssel (Nachtrag 2026-12-13).** Ein Journal-Schlüssel ist 16 Byte lang: zuerst der Log-Index, dann die Generation, je 8 Byte Big Endian (`AdapterFormat.journal_schluessel`, `AdapterFormat.JOURNAL_SCHLUESSEL_LAENGE`). Damit ordnet IndexedDB nach Log-Index und bei gleichem Log-Index nach Generation. Der Prüftest Brücke B hat das auf Chromium und auf dem iPhone (iOS 27.2.1, Safari) bestanden: 169 gestreut eingefügte Schlüssel aus 13 Werten bis 2^63−1 kamen numerisch aufsteigend zurück, die Text-Schlüssel `ersetzen_offen` und `waechter` davor (`production/qa/evidence/spielstand-pruefbruecke-schluessel.md`). Im Store `journal` gilt jeder Schlüssel mit 16 Byte als Eintrag und jeder andere als Text-Schlüssel.
+
+Jede Transaktion außer dem Beanspruchen umfasst genau einen Store. So reiht IndexedDB ein Platzschreiben nie vor einen Journal-Eintrag (W3C §2.7.2, Spielstand Regel 2). Jede Lese-Schreib-Transaktion wird mit `durability: 'strict'` geöffnet; fehlt die Option, öffnet die Brücke sie ohne, wie im Spike. (Nachtrag 2026-12-13: Chromium meldet für alle angefragten Lese-Schreib-Transaktionen `durability=strict`; ob Safari die Option meldet, ist nicht geprüft, `production/qa/evidence/spielstand-bruecke-oeffnen.md`.)
 
 ### 3. Bestätigung und Callback-Referenzen
 
 Ein Schreiben gilt erst als bestätigt, wenn die Transaktion `oncomplete` meldet. `onerror` und `onabort` gelten als gescheitert. Die Brücke ruft GDScript über Callbacks zurück, die `IdbAdapter` mit `JavaScriptBridge.create_callback` anlegt und als Mitgliedsvariablen hält, solange der Adapter lebt. Jeder Callback hat genau einen Parameter vom Typ `Array`. Jedes Schreiben trägt eine Auftrags-ID, einen Zähler unter 2^31, der als JS-Zahl über die Brücke gehen darf.
+
+**Antwortformat der Brücke (Nachtrag 2026-12-13).** Die Brücke ruft für jeden Auftrag den Callback aus `LWBruecke.antwortAn` mit genau einem Array `[auftragId, ergebnis, datenBase64]` auf. `ergebnis` ist ein Text aus den Ergebniswerten des `SpeicherAdapter` (Key Interfaces) oder beim Öffnen `ok`/`keine_datenbank`. `datenBase64` trägt die Antwortbytes als Base64 (§5) und ist der leere Text, wenn der Auftrag keine Daten liefert oder scheitert. Die Antwort kommt erst bei `oncomplete`; `onabort` meldet `speicher_voll`, wenn der Fehler `QuotaExceededError` heißt, sonst `gescheitert`.
 
 ### 4. Wächter: Lesen und Schreiben in derselben Transaktion
 
@@ -125,9 +135,10 @@ Das Beanspruchen der Generation ist die einzige Transaktion über alle drei Stor
 
 Kein int64-Wert geht als JS-Zahl über die Brücke. Das gilt für Generation, Log-Index, Sicherungsnummer, Spielzeit, Sicherungszeit und alle Zustandswerte.
 
-- **GDScript → JS:** Der Adapter übergibt Blöcke als `PackedByteArray`. Ob Godot 4.7.2 ein `PackedByteArray` als Argument eines `JavaScriptObject`-Aufrufs in einen JS-Puffer wandelt, ist nicht belegt. Der Ausweichweg ist Base64-Text (`Marshalls.raw_to_base64`), den die Brücke mit `atob` in ein `Uint8Array` wandelt. Der Prüftest aus „Verification Required“ (2) entscheidet vor dem Bau, welcher Weg gilt; der Adapter kapselt beide hinter einer Funktion.
-- **JS → GDScript:** Die Brücke liefert `ArrayBuffer` oder `Uint8Array`; der Adapter wandelt sie mit `JavaScriptBridge.js_buffer_to_packed_byte_array`.
-- **Vergleiche in JS:** Die Brücke vergleicht Generationen mit `DataView.getBigInt64` als BigInt, nie als Number.
+- **GDScript → JS:** ~~Der Adapter übergibt Blöcke als `PackedByteArray`. Ob Godot 4.7.2 ein `PackedByteArray` als Argument eines `JavaScriptObject`-Aufrufs in einen JS-Puffer wandelt, ist nicht belegt. Der Ausweichweg ist Base64-Text; der Prüftest entscheidet vor dem Bau, welcher Weg gilt.~~ **(Nachtrag 2026-12-13, entschieden durch den Prüftest aus „Verification Required“ (2))** Der Adapter übergibt Bytes als Base64-Text (`Marshalls.raw_to_base64`), den die Brücke mit `atob` in ein `Uint8Array` wandelt. Grund: Godot 4.7.2 übergibt einen `PackedByteArray` als Argument eines `JavaScriptObject`-Aufrufs nicht als Puffer; in JS kommt `undefined` an. Der Pufferweg scheiterte auf Chromium und auf dem iPhone (iOS 27.2.1) gleich in Runde 1, der Base64-Weg bestand auf beiden je 100 von 100 Rundwege bytegleich mit 2^62+1 und 2^63−1 (`production/qa/evidence/spielstand-pruefbruecke-puffer.md`). Die Auffüllung von `raw_to_base64` stimmt im Web mit headless überein (Längen 0, 4, 4, 4, 8, 1336 für n = 0, 1, 2, 3, 4, 1000; `production/qa/evidence/spielstand-pruefbruecke-schluessel.md`).
+- **Leerer Puffer (Nachtrag 2026-12-13):** `Marshalls.raw_to_base64` mit leerem Puffer liefert zwar `""`, schreibt aber die Engine-Fehlerzeile `ERROR: Condition "ret.is_empty()" is true` (core_bind.cpp:1352). Der Adapter ruft `raw_to_base64` deshalb nie mit einem leeren Puffer auf, sondern übergibt dann direkt den leeren Text (Wächter).
+- **JS → GDScript:** ~~Die Brücke liefert `ArrayBuffer` oder `Uint8Array`; der Adapter wandelt sie mit `JavaScriptBridge.js_buffer_to_packed_byte_array`.~~ **(Nachtrag 2026-12-13)** Die Brücke liefert Antwortbytes ebenfalls als Base64-Text im dritten Feld der Antwort (§3); der Adapter dekodiert ihn zu `PackedByteArray`. Der leere Text heißt „keine Daten“; der Adapter dekodiert ihn nicht, sondern liefert einen leeren `PackedByteArray`, weil das Verhalten der Dekodierung bei leerem Text nicht geprüft ist. Damit gilt in beiden Richtungen ein Weg, und der Adapter enthält nur diese Übersetzung.
+- **Vergleiche in JS:** Die Brücke vergleicht Generationen mit `DataView.getBigInt64` als BigInt, nie als Number. (Nachtrag 2026-12-13: belegt auf Chromium und iPhone bis 2^63−1, darunter 2^53 und 2^53+1; das Beanspruchen erhöht 2^53+1 genau und scheitert bei 2^63−1 oder einem beschädigten Eintrag, ohne zu schreiben.)
 
 ### 6. Zwei Plätze, Journal und Generation
 
@@ -146,6 +157,7 @@ Das Format folgt Spielstand Regeln 4 bis 6:
 - Abschnitte aufsteigend nach Schlüssel in UTF-8-Byte-Reihenfolge, jeder mit Schlüssel, Version, Länge und Inhalt.
 - Wertbaum aus fünf Arten mit Typmarke: 0 Ganzzahl, 1 Text, 2 Bytes, 3 Liste, 4 Tabelle. Tabellen haben nur Ganzzahl- oder nur Text-Schlüssel und sind sortiert. Fließkomma und gemischte Schlüssel lassen das Kodieren scheitern.
 - Datenprüfsumme nach Formel `daten_pruefsumme`, mit dem Prüfsummenfeld als Nullen und vorangestelltem Längenwort.
+- **Datenprüfsumme im Code (Nachtrag 2026-12-13).** Die Formel liegt in `src/spielstand/daten_pruefsumme.gd` (`DatenPruefsumme`). Das „vorangestellte Längenwort“ sind genau zwei 32-Bit-Wörter mit der Bytelänge, das niederwertige zuerst; danach folgt je vier Byte ein Wort in Little Endian, das letzte mit Nullbytes aufgefüllt. Gerechnet wird mit `Pruefsumme.ueber_woerter`, also ohne zweiten Algorithmus, nur mit Ganzzahlen und mit einem Ergebnis unter 2^62. `DatenPruefsumme.fuer_platz` zählt die 8 Byte des Prüfsummenfelds als Nullen. `PlatzFormat.bauen` (`src/spielstand/platz_format.gd`) baut Kopf und Abschnitte und setzt die Datenprüfsumme zuletzt mit `encode_s64` an `PlatzFormat.OFFSET_PRUEFSUMME` ein. Der Wert ist nicht die Prüfsumme des Simulationszustands, weil er auch `verwaltung`, `messung` und die Kopffelder deckt.
 
 Der Kodierer für den Wertbaum liegt in `src/gemeinsam/wertbaum/`, weil auch der Abdruck der Regeldaten ihn nutzt (ADR-0004). Er hängt von keinem anderen Modul ab. Dieser Pfad ist eine Ergänzung der Tabelle „Module Ownership“ in `architecture.md`.
 
@@ -351,7 +363,25 @@ func eigenabschnitt_anmelden(quelle: EigenabschnittQuelle) -> void
 
 # src/spielstand/adapter/speicher_adapter.gd — intern im Spielstand
 @abstract class_name SpeicherAdapter extends RefCounted
+## (Nachtrag 2026-12-13) Ergebniswerte: &"ok"; &"gescheitert" (onerror, onabort, unbekannter Store,
+## fehlende Datenbank); &"woanders_geoeffnet" (Wächter höher als die eigene Generation, nichts
+## geschrieben, §4); &"speicher_voll" (QuotaExceededError, nichts geschrieben). Lesen meldet nie
+## &"speicher_voll". Der Spielstand reicht &"speicher_voll" als gleichnamigen Wert von
+## SpeicherPort.geschrieben weiter.
 signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
+## (Nachtrag 2026-12-13, V8) Öffnet die Datenbank mit den drei Stores, vor jedem anderen Auftrag,
+## einmal je Verbindung. Nach dem Schließen der Verbindung im Wiederholungsweg von §17 ist genau ein
+## erneutes oeffnen zulässig; die Sicherheitsregel aus §17 sperrt danach nur weiteres Beanspruchen und
+## Schreiben, nicht dieses eine Wiederöffnen. Ergebniswerte von oeffnen: nur &"ok" und &"gescheitert". Asynchron wie alle Aufträge: das Ergebnis kommt über fertig(auftrag_id, …) mit
+## leerem daten. &"ok" bei geöffneter Datenbank; &"gescheitert", wenn sie fehlt oder das Öffnen
+## scheitert. Der IdbAdapter bildet die Brückenantwort "keine_datenbank" auf &"gescheitert" ab
+## (die Liste der Ergebniswerte oben nennt die fehlende Datenbank schon dort); onblocked ist kein
+## Fehler (§17). Danach scheitert jeder Auftrag mit &"gescheitert", ohne Transaktion (Spielstand AC-34).
+## Umsetzung: spielstand/story-027 (IdbAdapter) zusammen mit der Umstellung von FakeAdapter.oeffnen()
+## (heute synchron, -> bool) auf diese Signatur; der Fake meldet fertig noch innerhalb des Aufrufs.
+## Abweichung im Code heute: src/spielstand/adapter/speicher_adapter.gd hat noch keine abstrakte
+## Methode oeffnen; story-027 ergänzt sie.
+@abstract func oeffnen(auftrag_id: int) -> void
 ## Beansprucht die nächste Generation über alle drei Stores, liest und löscht die Marke ersetzen_offen.
 ## ersetzen_marke true: schreibt die Marke mit der neuen Generation (§18).
 ## daten: neue Generation (8 Byte BE), danach der Wert der gelesenen Marke (8 Byte BE) oder nichts.
@@ -360,6 +390,16 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 		daten: PackedByteArray, generation: int) -> void
 @abstract func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,
 		generation: int) -> void
+## (Nachtrag 2026-12-13) daten: Folge von Sätzen nach AdapterFormat
+## (src/spielstand/adapter/adapter_format.gd), je Satz
+##   [Art u8][Schlüssellänge u32 BE][Schlüssel][Wertlänge u32 BE][Wert].
+## Art 0 = Text-Schlüssel (UTF-8), Art 1 = Journal-Eintrag (16-Byte-Schlüssel, §2). Art 1 gibt es
+## nur im Store journal; in klein und plaetze ist jeder Satz Art 0. Alle Text-Sätze stehen vor
+## allen Einträgen, die Einträge in Schlüsselreihenfolge. Die Antwort enthält auch waechter und
+## ersetzen_offen als Text-Sätze; das Überspringen (§2, §18) leistet der Spielstand.
+## AdapterFormat.antwort_lesen liefert null bei gekürztem Puffer, unbekannter Art oder Bytes
+## nach dem letzten Satz. FakeAdapter erfüllt das Format; die Brücke muss es ab Story 026
+## ebenso liefern (als ein Base64-Text, §3, §5).
 @abstract func lesen_alle(auftrag_id: int, store: StringName) -> void
 
 # src/spielstand/export.gd
@@ -372,7 +412,10 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 
 ### Implementation Guidelines
 
-- Ein Schreiben **darf nie** vor `oncomplete` als bestätigt gelten. `onerror` und `onabort` **müssen** als gescheitert gemeldet werden.
+- Ein Schreiben **darf nie** vor `oncomplete` als bestätigt gelten. `onerror` und `onabort` **müssen** als gescheitert gemeldet werden. (Nachtrag 2026-12-13: Ein Abbruch mit `QuotaExceededError` **muss** als `speicher_voll` gemeldet werden; auch er gilt als nicht bestätigt.)
+- (Nachtrag 2026-12-13) Bytes **müssen** in beiden Richtungen als Base64-Text über die Brücke gehen (§5). Ein `PackedByteArray` **darf nie** direkt als Argument an `JavaScriptObject` übergeben werden.
+- (Nachtrag 2026-12-13) `Marshalls.raw_to_base64` **darf nie** mit einem leeren Puffer aufgerufen werden; der Adapter übergibt dann den leeren Text. Ein leerer Antworttext der Brücke **muss** ohne Dekodieren als leerer `PackedByteArray` gelten.
+- (Nachtrag 2026-12-13) Das Brücken-Skript **muss** zur Laufzeit aus `res://` geladen und einmal mit `JavaScriptBridge.eval` ausgeführt werden; jedes Web-Preset **muss** `src/*.js` im `include_filter` tragen. Dieses Lesen mit `FileAccess.get_file_as_string` betrifft nur das Skript, nicht Plätze, Journal oder kleine Einträge.
 - Wächterlesen und Schreiben **müssen** in derselben Transaktion liegen, im `onsuccess` der Leseanfrage im Brücken-Skript. Zwischen Lesen und Schreiben **darf es nie** einen Rundweg nach GDScript geben.
 - Außer dem Beanspruchen **muss** jede Transaktion genau einen Store umfassen.
 - int64-Werte **dürfen nie** als JS-Number über die Brücke gehen. Vergleiche in JS **müssen** über `DataView.getBigInt64` laufen.
@@ -434,7 +477,7 @@ func importieren_pruefen(block: PackedByteArray) -> ImportPruefung
 ## Risks
 
 - **WebKit rollt eine abgebrochene Transaktion nicht vollständig zurück.** Gegenmaßnahme: Datenprüfsumme je Platz, zwei Plätze im Wechsel, Journal; Risiko vom Nutzer angenommen, Abbruchtest am iPhone bleibt geplant (Klausel „WebKit-Rollback-Test“).
-- **`PackedByteArray` kommt nicht als Puffer in JS an.** Gegenmaßnahme: Base64-Weg hinter derselben Adapterfunktion; Prüftest vor dem Bau.
+- **`PackedByteArray` kommt nicht als Puffer in JS an.** Gegenmaßnahme: Base64-Weg hinter derselben Adapterfunktion; Prüftest vor dem Bau. (Nachtrag 2026-12-13: Das Risiko ist eingetreten, in JS kommt `undefined` an; Base64 gilt in beiden Richtungen, §5.)
 - **Eine hängende Platztransaktion blockiert das Beanspruchen eines neuen Tabs** (NOT SOURCEABLE). Gegenmaßnahme: Ladebildschirm im neuen Tab; Beobachtung im Abbruchtest, Fall B.
 - **Kodieren dauert länger als `c_max_us`.** Gegenmaßnahme: Ausweichweg aus Abschnitt 10; Messung mit Spielstand AC-42.
 - **Speichermangel wird erst am Scheitern erkannt.** Gegenmaßnahme: Meldung „Speicher voll“ mit Export; Messung an Prüfpunkt A laut Spielstand Open Questions.
@@ -493,7 +536,7 @@ Es gibt keinen bestehenden Code. Bauabfolge: Wertbaum-Kodierer mit Tests; `FakeA
 
 - Spielstand AC-01 bis AC-37, AC-44 und AC-45 bestehen headless gegen `FakeAdapter`.
 - Spielstand AC-38 besteht im Web-Build in Chromium über Playwright (`playwright@claude-plugins-official`) und von Hand auf dem iPhone 18 Pro.
-- Prüftest Brücke: ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) 100 Rundwege ohne Abweichung.
+- Prüftest Brücke: ein Block mit 2^62+1 und 2^63−1 geht GDScript → JS → IndexedDB → JS → GDScript und kommt bytegleich zurück; je Weg (Puffer und Base64) 100 Rundwege ohne Abweichung. (Nachtrag 2026-12-13: Der Pufferweg scheiterte auf Chromium und iPhone in Runde 1, der Base64-Weg bestand auf beiden 100 von 100; das Kriterium ist mit Base64 erfüllt, `production/qa/evidence/spielstand-pruefbruecke-puffer.md`.)
 - Spielstand AC-42 liefert Kodierdauer, `platz_bytes` und Schreibdauer; liegt das Kodier-Maximum über `c_max_us`, wird der Ausweichweg gebaut.
 
 **Testskizze Abbruchtest am iPhone (Klausel „WebKit-Rollback-Test“; scheitert er, wird diese ADR erneut geöffnet).** Aufbau wie Spike 3: eigener Build über HTTPS aus dem Web-Export-Preset `testbau` (ADR-0003 §1, 2026-12-12, R3), Versuchsprotokoll auf dem Server, damit ein verlorener Zähler nicht wie ein verlorener Eintrag aussieht. Platz A enthält einen bekannten alten Block mit gültiger Datenprüfsumme.

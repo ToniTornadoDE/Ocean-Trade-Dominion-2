@@ -21,7 +21,7 @@ Die Klasse-B-Formeln planen Rechenzeit und Speicher: `scheiben_budget`, `scheibe
 **ADR Version**: 2026-12-11
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: Rein ganzzahlig mit `rund_div` und `fest_mul` aus Story 002; keine Fließkommaformel, auch nicht für Planung. Kein `Dictionary`-Durchlauf.
+**Engine Notes**: Rein ganzzahlig, keine Fließkommaformel, auch nicht für Planung. Kein `Dictionary`-Durchlauf. Berichtigt 2026-12-13: Die Planungsformeln runden nicht mit `rund_div` und nutzen kein `fest_mul`. Sie rechnen mit abschneidender Ganzzahldivision auf nicht negativen Eingaben; nur `scheiben_anzahl` rundet auf (`(rechenzeit + budget − 1) / budget`, GDD `⌈…⌉`), und `q_ns` deckelt mit `min`. So steht es in `src/kern/planung.gd` (Kopfkommentar Zeilen 11–12), und in `planung.gd` trifft `grep rund_div` nur diesen Kommentar (definiert ist `rund_div` in `src/kern/festkomma.gd`). Grundlage sind die Formeln und Beispiele der GDD unter „Klasse B: Planungsformeln, nicht im Zustand“ (`design/gdd/simulationskern.md`): `q_ns` 11566 bei 2880/347 und `prognose_rechenzeit` 93332 verlangen Abschneiden, `rund_div` ergäbe 11567 und 93333.
 
 **Control Manifest Rules (this layer)**:
 - Required: Klasse-B-Ergebnisse beeinflussen nie den Zustand

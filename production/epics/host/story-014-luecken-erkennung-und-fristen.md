@@ -39,7 +39,7 @@
 
 ## Implementation Notes
 
-- Open point: ADR-0003 legt nicht fest, wie Kern und Spielstand die gemessenen Fristen abfragen (Zähler im Host, Port-Methode oder Wert je Iteration). Die Story liefert einen Zähler `sichtbare_zeit_ms()` und hält die gewählte Schnittstelle fest; sie muss mit den Epics Simulationskern und Spielstand abgeglichen werden, bevor sie fertig ist.
+- Schnittstelle (ADR-0003 §6, Nachtrag 2026-12-13, V7): Der Host führt den Zähler `sichtbare_zeit_ms()` (ganze ms ab 0, steigt nur bei sichtbarem Tab, steht in Versteckt und in einer Lücke über `sichtbar_luecke_ms` still, wird nicht gespeichert) und meldet seinen Stand einmal je Iteration vor der Scheibe des Kerns mit `Kern.sichtbare_zeit_setzen(ms)` und `Spielstand.sichtbare_zeit_setzen(ms)`. Kern und Spielstand vergleichen selbst gegen die Fristwerte. `UhrPort` und `ScheibenPort` bleiben unverändert.
 - Die Uhr für die Messung ist injizierbar, damit der Test deterministisch bleibt.
 
 ---

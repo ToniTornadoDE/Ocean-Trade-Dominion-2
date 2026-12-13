@@ -16,6 +16,10 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-13 — Nachtrag V7 (Entscheidung der Schnittstelle der sichtbaren Fristen, vor `host/story-014`): Der Host meldet den Stand seines Zählers sichtbarer Zeit je Iteration mit `Kern.sichtbare_zeit_setzen(ms: int)`; der Kern vergleicht selbst mit `journal_frist_ms`. Kein neuer Port, `UhrPort` bleibt unverändert. Betroffen: Entscheidung 1, Zeile `UhrPort` der Port-Tabelle. Umsetzung: host/story-014 und simulationskern/story-028. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
+2026-12-13 — Nachtrag V4 (Sprint 4): Zeit-API (Klasse `Spielzeit` fest, Zeitmethoden des `Kern` als vorläufiges Gerüst), die vier Felder von `PlatzKopf` (`spielzeit_s`, `schema_version`, `regeldaten_version`, `journal_basis`), Schnittstelle des Terminkalender-Laufs `EreignisLauf` mit der Höchstzahl je Sekunde als Konstruktorwert aus Klasse A, Zeiger auf `Kennungen` und `Besitz` (ADR-0005 §6), jeweils nach dem Stand von Code und Tests (simulationskern/story-005, -013, -015, -017). Betroffen: Entscheidung 1 (neue Absätze „Zeit“, „Kopf eines Platzes“, „Terminkalender-Lauf“), Key Interfaces. Benannte Abweichungen: Der Sekundenzähler liegt noch im Lauf statt im Zustand; die Höchstzahl kommt heute nur im Test aus einer Datendatei, mit roher JSON-Zahl. Die Zeile `UhrPort` (Fristen, V7) bleibt unberührt. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-12 — Satz an der Zeile `UhrPort` der Port-Tabelle (Entscheidung 1): Der Port bleibt für die sichtbaren Fristen unverändert; der Weg folgt in einem späteren Nachtrag vor `host/story-014` (ADR-0005 §14; Gate-Check Production 2026-12-12, „Accepted Risks“). Status bleibt Accepted.
 
 2026-12-12 — Kommentar an `sichtbarkeit_setzen` (Key Interfaces): Beim Verstecken schreibt der Kern Platz und `zuletzt_aktiv`; Klarstellung zu ADR-0003 §6. Status bleibt Accepted.
@@ -120,7 +124,7 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 | `EreignisstromPort` | hinaus, mit Gegendruck `t_lauf`; beim Abonnieren übergibt der Abnehmer `zeitraffer_us`, daraus bemisst der Kern `ereignis_puffer` (Kern Z.369, Z.458; Signatur in ADR-0007 Abschnitt 3) | Kern selbst; genutzt vom Zeitraffer |
 | `NachweisPort` | hinaus (Kern ruft, nur der Hauptverlauf und der Planer, nie ein Fork): einziger Weg des Kerns zum Nachweis, mit nächster Fenstergrenze, Sichern des Hauptwerts, bestätigter Zielzeit, Zwischenstand, Annahme eines Spielerkommandos, Halt eines Kontrollverlaufs, endgültig „nicht ermittelt“, Zurücksetzen und Lesen der Fensterdaten (Entscheidung 3; 2026-12-11, Re-Review R1, ersetzt `FensterGrenzePort` aus I2) | Nachweis (ADR-0006 §3); vom Host bzw. Testgerüst vor dem Laden mit `nachweis_anmelden` angemeldet; ohne Anmeldung keine Grenze und keine Kontrollaufträge |
 | `SpeicherPort` | hinaus (Kern ruft) | Spielstand (ADR-0002); Fake-Speicher headless |
-| `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests. Der Port bleibt für die sichtbaren Fristen (`journal_frist_ms`, `platz_frist_ms`, `nachhol_sicherung_s`, ADR-0003 §6) unverändert; wie Kern und Spielstand deren Ablauf erfahren, regelt ein späterer Nachtrag vor `host/story-014` (ADR-0005 §14, 2026-12-12) |
+| `UhrPort` | hinein (Kern ruft; ebenso der Spielstand, ADR-0002 §1) | Host: dieselbe `HostUhr` für Kern und Spielstand (Entscheidung des Nutzers 2026-12-10, I1); Fake-Uhr in Tests. Der Port bleibt für die sichtbaren Fristen (`journal_frist_ms`, `platz_frist_ms`, `nachhol_sicherung_s`, ADR-0003 §6) unverändert; wie Kern und Spielstand deren Ablauf erfahren, regelt ein späterer Nachtrag vor `host/story-014` (ADR-0005 §14, 2026-12-12). (Nachtrag 2026-12-13, V7) Weg der Fristen: Der Host meldet einmal je Iteration, vor der Scheibe des Kerns, den Stand seines Zählers sichtbarer Zeit mit `Kern.sichtbare_zeit_setzen(ms: int)`. Kein neuer Port, `UhrPort` und `ScheibenPort` bleiben unverändert. Der Spielstand erhält denselben Stand mit `Spielstand.sichtbare_zeit_setzen(ms: int)` unmittelbar davor (ADR-0003 §6). Zuständigkeit: Der Kern prüft `journal_frist_ms` (Absenden eines Journal-Eintrags bzw. des kleinen Eintrags mit der Zielzeit) und `nachhol_sicherung_s` (Beginn des Nachholens); der Spielstand prüft `platz_frist_ms` (Start einer Platztransaktion) und `nachhol_sicherung_s` für seine Sicherungspunkte. Der Kern merkt sich den Zählerstand am Beginn und vergleicht selbst mit dem Wert aus Klasse B; er liest dabei keine Uhr, gemessen wird nur im Host (ADR-0003 §6). In Tests ruft das Testgerüst `sichtbare_zeit_setzen` direkt (Fake-Fristgeber). Umsetzung: `host/story-014` (Zähler und Meldung), `simulationskern/story-028` (Journal-Frist, „Sichern hängt“), `simulationskern/story-030` (`nachhol_sicherung_s`) |
 | `ScheibenPort` | hinein (Kern ruft): Budget dieses Bildes, Wanduhr, Drosselzustand | Host (ADR-0003); Fake in Tests |
 
 **A15, Richtung Spielstand ↔ Kern:** Der Kern hängt nur von seiner eigenen Schnittstelle `SpeicherPort` ab. Der Spielstand implementiert sie und kennt das Schema der Abschnitte. Der Host verdrahtet beide beim Start. Die Index-Zeile 39 („Spielstand hängt vom Simulationskern ab“) bleibt richtig. Die Angabe „hart“ in der Kern-Tabelle meint den Port, nicht das Modul.
@@ -130,6 +134,17 @@ Der Kern definiert diese Ports als `@abstract`-Klassen:
 Der Zustand besteht aus Abschnitten je System mit Schlüssel und Version (Kern Regel 26). Die Ereigniswarteschlange ordnet nach (Zeit, Phase, Quelle, Nummer). Kommandos haben Phase 255 und Quelle 0. Die Liste der Ereignisarten und Phasen legt ADR-0005 fest.
 
 **Überlauf je Sekunde nach t + 1 (TR-schiffe-006, TR-ereignisse-004).** Je Spielsekunde laufen höchstens `ereignisse_je_sekunde_max` Ereignisse (7 000, vorläufig, Spike; Kern Z.417, Z.472). Kommandos zählen nicht mit, und der Sekundenzähler liegt im Zustand. Überzählige Ereignisse wandern mit unveränderter Phase, Quelle und Nummer in die nächste Sekunde t + 1, und der Fehlerzähler E steigt je Verschiebung um 1 (Kern Z.417, AC-06). Es wandern die Ereignisse, die in der Schlüsselreihenfolge zuletzt kommen: In Schiffe AC-60 laufen bei 3 501 Schiffen alle 3 501 Ereignisse der Phase 20 und 3 499 der Phase 30; die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, und diese Schiffe haben `t_start` t + 1. Ein verschobenes Ereignis wirkt in der tatsächlichen Sekunde; ein verschobenes `ereignis_beginn` plant sein Ende ab dieser Sekunde, ein verschobenes `ereignis_planen` schiebt die ganze folgende Kette nach hinten (Ereignisse Z.208). Das Überschreiten ist ein Fehlerfall des Kerns, die CI schlägt an (Kern Z.472, Ereignisse Z.208). Nur in diesem Fall kann ein Kontrollverlauf andere Ereignisse sehen als der Hauptverlauf (Ereignisse Regel 10, Z.208, AC-25). Der Testbau kann die Höchstzahl einstellen (ADR-0008 Abschnitt 6). Der endgültige Wert wird vor dem ersten Golden-Run mit echten Systemen gemessen (Kern Z.472, Z.679).
+
+**Terminkalender-Lauf (Nachtrag 2026-12-13, simulationskern/story-017).** Die Regel oben setzt `EreignisLauf` (`src/kern/ereignis_lauf.gd`) um. Der Lauf arbeitet die `EreignisWarteschlange` in Schlüsselreihenfolge bis einschließlich der Zielzeit ab und rückt danach die Spielzeit auf die Zielzeit vor; die Spielzeit steht nur auf einer Ereigniszeit oder der Zielzeit. Ein Kommando wird mit Phase 255, Quelle 0 und dem Log-Index als Nummer eingereiht und läuft als Letztes seiner Sekunde. Nach jedem Ereignis und jedem Kommando ruft der Lauf `abschluss_nach_aufruf()` aller Systeme in Systemordnung. Die Höchstzahl `ereignisse_je_sekunde_max` ist ein Klasse-A-Wert; der Lauf erhält sie im Konstruktor und hält keine eigene Konstante, ein Wert unter 1 gilt als 1. Über diesen Konstruktorwert stellt auch der Testbau die Höchstzahl ein. Quelle im Spiel wird der Abschnitt `kern` der Regeldaten (ADR-0004 Abschnitt 1); einen Leser dafür hat `Regeldaten` noch nicht.
+
+Zwei Abweichungen vom Text oben sind benannt und bleiben bis zu ihren Stories bestehen:
+
+- Der Sekundenzähler (`sekunde_zaehler()`, `ereignisse_in_sekunde()`) liegt im Lauf, noch nicht in einem Zustandsabschnitt und nicht in der Prüfsumme (story-017, Hinweis 3). Der Satz „der Sekundenzähler liegt im Zustand“ bleibt die Vorgabe; eine spätere Story legt den Abschnitt an.
+- „Aus der Datendatei“ gilt heute nur im Test: `tests/unit/simulationskern/simulationskern_terminkalender_test.gd` liest den Wert aus `tests/fixtures/simulationskern/kern_regeln.json`, dort als rohe JSON-Zahl unter `klasse_a`, gelesen mit `int()`. Das widerspricht ADR-0004 Abschnitt 2 (Zahlen als Text, nur über `Ganzzahl.lesen`). Für den Spielpfad gilt ADR-0004; die Fixture wird auf das Textformat umgestellt, spätestens wenn der Leser des Abschnitts `kern` entsteht.
+
+**Zeit (Nachtrag 2026-12-13, simulationskern/story-005 und -013).** Fest sind die Ports `UhrPort.jetzt_s()` (Wanduhr in ganzen Sekunden seit der Unix-Epoche) und `ScheibenPort` (Key Interfaces) sowie die Klasse `Spielzeit` (`src/kern/spielzeit.gd`). Sie liest keine Uhr selbst; der Uhrwert kommt als Parameter. Regeln: gültig ist 0 bis 2^33 − 1 (`Spielzeit.MAX_S`); die Spielzeit läuft nie rückwärts; Zielzeit = max(Spielzeit, Uhr); Abwesenheit = max(0, Uhr − Spielzeit). Bei ungültiger Uhr gelten Zielzeit = Spielzeit und Abwesenheit 0, der Kern meldet den Grund `&"ungueltige_geraeteuhr"` und rechnet nicht. Ein angenommenes Kommando trägt die Spielzeit, nie die Uhr. Die Zeitmethoden des `Kern` selbst (Key Interfaces, „Zeitgerüst“) sind vorläufig; die Stories 019, 020 und 023 ersetzen oder bündeln sie hinter Laden und Nachholen.
+
+**Kopf eines Platzes (Nachtrag 2026-12-13, simulationskern/story-005).** Beim Schreiben eines Platzes und bei der Gründung übergibt der Kern dem `SpeicherPort` neben den Abschnitten ein Objekt `PlatzKopf` (`src/kern/ports/platz_kopf.gd`) mit genau den vier Werten, die allein der Kern kennt: `spielzeit_s`, `schema_version`, `regeldaten_version` (die Version des Bündels nach ADR-0004 Abschnitt 1, nicht ein Abdruck) und `journal_basis` (Log-Index, ab dem das Journal nach diesem Platz gilt). Generation, Sicherungsnummer, Länge und Prüfsumme setzt der Spielstand selbst; die Sicherungszeit übergibt der Kern nicht (ADR-0002 §1). Die Signaturen des `SpeicherPort` gehören ADR-0002. Spielstand-Stories (spielstand/story-012) und Kern-Stories 029 und 042 dürfen die Felder schärfen; eine Änderung braucht einen Nachtrag hier.
 
 ### Entscheidung 2: Kommandos, Sender und Lesewege (A9)
 
@@ -398,6 +413,54 @@ var halt: HaltMarke           # null, solange t_ende offen ist; danach setzt der
 # UhrPort:            jetzt_s()
 # PrognosePort:       lauf_anfordern(quelle, kandidaten, anlass) -> int, lauf_verwerfen(anlass)  (ADR-0006)
 # NachweisPort:       Signaturen oben (Entscheidung 3; ADR-0006 §3 verweist hierher)
+
+## Nachtrag 2026-12-13 (V4): Zeit, Kopf eines Platzes, Terminkalender-Lauf, Kennungen (Entscheidung 1)
+
+## src/kern/spielzeit.gd: fest
+class_name Spielzeit extends RefCounted
+const MAX_S: int = 8589934591                 # 2^33 − 1
+func _init(start_s: int = 0) -> void          # ungültiger Start wird 0
+static func ist_gueltig(sekunde: int) -> bool # 0 bis MAX_S
+func sekunden() -> int
+func uebernehmen(sekunde: int) -> bool        # aus geladenem Stand; false bei ungültig oder rückwärts
+func zielzeit(uhr_s: int) -> int              # max(Spielzeit, Uhr); ungültige Uhr: Spielzeit
+func abwesenheit(uhr_s: int) -> int           # max(0, Uhr − Spielzeit); ungültige Uhr: 0
+func vorruecken_auf(sekunde: int) -> bool     # nie rückwärts; true, wenn die Spielzeit stieg
+
+## Kern, Zeitgerüst: VORLÄUFIG (Story 013), wird durch die Stories 019, 020 und 023 ersetzt oder gebündelt
+# stand_uebernehmen(spielzeit_s) -> bool, zeit_pruefen(), spielzeit_s() -> int, zielzeit_s() -> int,
+# abwesenheit_s() -> int, uhr_ungueltig() -> bool, rechnet() -> bool, ja_angeboten() -> bool,
+# scheiben_geplant() -> int, auf_zielzeit_vorruecken() -> bool, kommando_zeitstempel() -> int
+
+## src/kern/ports/platz_kopf.gd: die vier Werte, die nur der Kern kennt
+class_name PlatzKopf extends RefCounted
+var spielzeit_s: int = 0          # Spielzeit des Platzes in Sekunden
+var schema_version: int = 0       # Version des Schemas der Abschnitte
+var regeldaten_version: int = 0   # Version des Bündels (ADR-0004 Abschnitt 1)
+var journal_basis: int = 0        # Log-Index, ab dem das Journal nach diesem Platz gilt
+# Übergabe: SpeicherPort.platz_schreiben(abschnitte, kopf) und welt_anlegen(abschnitte, kopf); Signaturen in ADR-0002
+
+## src/kern/ereignis_lauf.gd: Terminkalender-Lauf (Story 017)
+class_name EreignisLauf extends RefCounted
+func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehlerzaehler,
+		systeme: Array[Fachsystem], max_je_sekunde: int) -> void  # max_je_sekunde: Klasse A, mindestens 1
+func ereignis_planen(ereignis: Ereignis, phase: int) -> bool       # false und E + 1, wenn nicht planbar
+func kommando_einreihen(kommando: Kommando, log_index: int) -> bool # Phase 255, Quelle 0, Nummer = log_index
+func bis(zielzeit_s: int) -> int              # arbeitet bis einschließlich zielzeit_s ab; Zahl der gelaufenen Einträge
+func sekunde_zaehler() -> int                 # −1 vor dem ersten Lauf; gehört zum Zustand (Abschnitt folgt)
+func ereignisse_in_sekunde() -> int           # ohne Kommandos
+
+## Kennungen und Besitz: Semantik in ADR-0005 §6, hier nur die Klassen
+# src/kern/kennungen.gd: class_name Kennungen, zustandslos: Grenzen (BESITZER_MAX 255, LAUFNUMMER_MAX 2^23 − 1,
+#   BEREICH_BIT 2^22, QUELLE_MAX 2^31 − 1, EINGRIFF_MAX 2^32 − 1) und statische Funktionen quelle_bilden,
+#   besitzer_von, laufnummer_von, bereich_von, konto_quelle, erste_laufnummer, letzte_laufnummer, *_gueltig.
+# src/kern/besitz.gd: class_name Besitz, als eigener Zustandsabschnitt gedacht (ABSCHNITT_VERSION 1;
+#   OFFEN, Review 2026-12-13: noch ohne Schlüssel und ohne Eintrag in Pruefsumme.ZAEHLENDE_ABSCHNITTE; ob die
+#   Zähler unter `kern` oder als Abschnitt `besitz` in die Prüfsumme eingehen, entscheidet die Story, die Besitz
+#   in den Kern einhängt, zusammen mit GDD-Formel `pruefsumme`) mit den Zählern für
+#   Stammobjekte, Eingriffs-IDs und Bewegungsobjekte. *_vormerken ändert nichts und zählt keinen Fehler;
+#   *_vergeben zählt hoch und erhöht E bei Fehlschlag; *_laden setzt Zähler beim Laden; duplizieren() für Fork
+#   und Kontrollverlauf; abschnitt_schreiben(schreiber) in fester, aufsteigender Reihenfolge.
 ```
 
 ### Implementation Guidelines

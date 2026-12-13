@@ -42,6 +42,8 @@
 
 - Die Wahl des Adapters ist Aufgabe des Hosts (Epic host); diese Story liefert nur die Klasse.
 - Die Bytes zwischen GDScript und JS laufen über die Funktion, die beide Wege kapselt.
+- `oeffnen` (ADR-0002 Key Interfaces, Nachtrag 2026-12-13, V8): `@abstract func oeffnen(auftrag_id: int) -> void`; Ergebnis über `fertig(auftrag_id, ergebnis, daten)` mit leerem `daten`, Werte `&"ok"` oder `&"gescheitert"`. Die Brückenantwort `keine_datenbank` wird auf `&"gescheitert"` abgebildet; danach scheitert jeder Auftrag ohne Transaktion. Diese Story stellt auch `FakeAdapter.oeffnen()` (heute synchron, Rückgabe `bool`) und die Tests unter `tests/`, die es nutzen, auf die neue Signatur um; der Fake meldet `fertig` im selben Aufruf.
+- Base64 gilt in beiden Richtungen der Brücke (ADR-0002 §5, Nachtrag 2026-12-13); ein leerer Antworttext gilt ohne Dekodieren als leerer `PackedByteArray`.
 
 ---
 
