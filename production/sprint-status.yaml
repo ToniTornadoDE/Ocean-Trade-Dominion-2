@@ -231,11 +231,11 @@ stories:
     name: "Ereignisschlüssel und Warteschlange"
     file: "production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-014"
     name: "Prüfsumme des Simulationszustands"
     file: "production/epics/simulationskern/story-014-pruefsumme.md"

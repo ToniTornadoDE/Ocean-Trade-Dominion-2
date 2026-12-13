@@ -1,12 +1,12 @@
 # Story 016: Ereignisschlüssel und Warteschlange
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nu
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-04** GIVEN t = 1794096000, Phase 40, Quelle 17, Nummer 3 und Ereignisse in verwürfelter Einfügefolge, WHEN Schlüssel gebildet und abgearbeitet werden, THEN ist der Schlüssel (459288576040, 73014444035), die Abarbeitung lexikografisch, und ein Kommando derselben Sekunde läuft nach Phase 254.
-- [ ] **AC-05** GIVEN ein laufendes Ereignis mit Schlüssel s, WHEN ein System ein Ereignis mit Schlüssel kleiner oder gleich s plant, THEN wird es nicht geplant, und E steigt um 1.
+- [x] **AC-04** GIVEN t = 1794096000, Phase 40, Quelle 17, Nummer 3 und Ereignisse in verwürfelter Einfügefolge, WHEN Schlüssel gebildet und abgearbeitet werden, THEN ist der Schlüssel (459288576040, 73014444035), die Abarbeitung lexikografisch, und ein Kommando derselben Sekunde läuft nach Phase 254.
+- [x] **AC-05** GIVEN ein laufendes Ereignis mit Schlüssel s, WHEN ein System ein Ereignis mit Schlüssel kleiner oder gleich s plant, THEN wird es nicht geplant, und E steigt um 1.
 
 ---
 
@@ -56,8 +56,8 @@ Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nu
 
 ## Files
 
-- `src/kern/ereignis_warteschlange.gd`
-- `src/kern/ereignis_schluessel.gd`
+- `src/kern/ereignis_warteschlange.gd`  (+ `.uid`)
+- `src/kern/ereignis_schluessel.gd`  (+ `.uid`)
 - `tests/unit/simulationskern/simulationskern_warteschlange_test.gd`
 
 ---
@@ -74,7 +74,7 @@ Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nu
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_warteschlange_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün
 
 ---
 
@@ -82,3 +82,12 @@ Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nu
 
 - Depends on: `story-006-ports-kommando-lesesicht-strom-nachweis.md`
 - Unlocks: `story-017-terminkalender-und-sekundengrenze.md`
+
+---
+
+## Completion Notes
+
+- AC-04: `test_schluessel_aus_ac04_...`, `test_abarbeitung_ist_lexikografisch_...`, `test_kommando_laeuft_nach_phase_254_...`. AC-05: `test_ereignis_mit_kleinerem_oder_gleichem_schluessel_...`.
+- Suite `tools/ci/run-tests.sh`: Exit 0, 311 Tests, 0 Fehler.
+- Entscheidungen: Phase wird beim Planen als Parameter übergeben (`Ereignis` hat kein Phasenfeld und bleibt unverändert). Werte außerhalb des Bereichs (Zeit über 2^33−1 oder negativ, Phase über 255, Quelle über 2^31−1, Nummer über 2^32−1) werden nicht geplant und erhöhen E. Gleicher Schlüssel: Einfügefolge bleibt (stabil). Die Schlüssel-Prüfung auf Quelle/Nummer geht über den GDD hinaus.
+- Offen: Anbindung an `kern.gd` (Story 017); `entnehmen()` setzt den laufenden Schlüssel, `laufendes_beenden()` hebt ihn auf.

@@ -1,0 +1,86 @@
+## Warteschlange der Ereignisse und Terminkalender des Kerns (GDD Regeln 5 und 6).
+##
+## Geordnetes Array nach `EreignisSchluessel`; die Einfügefolge spielt keine Rolle.
+## Bei gleichem Schlüssel gilt die Einfügefolge als stabiler Gleichstandsbruch.
+## Ein Ereignis, dessen Schlüssel kleiner oder gleich dem des laufenden ist, wird
+## nicht geplant; der Fehlerzähler steigt. Dasselbe gilt für Werte außerhalb des
+## Bereichs (Zeit über 2^33−1).
+class_name EreignisWarteschlange
+extends RefCounted
+
+var _schluessel: Array[EreignisSchluessel] = []
+var _ereignisse: Array[Ereignis] = []
+var _laufend: EreignisSchluessel = null
+
+
+## Anzahl der wartenden Ereignisse.
+func groesse() -> int:
+	return _ereignisse.size()
+
+
+## Wahr, wenn nichts wartet. Eine leere Warteschlange hat keinen Schlüssel.
+func ist_leer() -> bool:
+	return _ereignisse.is_empty()
+
+
+## Schlüssel des nächsten Ereignisses, `null` wenn leer.
+func naechster_schluessel() -> EreignisSchluessel:
+	if _schluessel.is_empty():
+		return null
+	return _schluessel[0]
+
+
+## Nächstes Ereignis ohne es zu entnehmen, `null` wenn leer.
+func vorschau() -> Ereignis:
+	if _ereignisse.is_empty():
+		return null
+	return _ereignisse[0]
+
+
+## Schlüssel des laufenden Ereignisses, `null` wenn keines läuft.
+func laufender_schluessel() -> EreignisSchluessel:
+	return _laufend
+
+
+## Plant ein Ereignis mit Phase und der Ordnung aus `ereignis.zeit`, `.quelle`, `.nummer`.
+## Liefert `false` und erhöht `fehler`, wenn ein Wert außerhalb seines Bereichs liegt
+## oder der Schlüssel kleiner oder gleich dem des laufenden Ereignisses ist.
+func planen(ereignis: Ereignis, phase: int, fehler: Fehlerzaehler) -> bool:
+	var s: EreignisSchluessel = EreignisSchluessel.bilden(
+			ereignis.zeit, phase, ereignis.quelle, ereignis.nummer)
+	if s == null:
+		fehler.erhoehen()
+		return false
+	if _laufend != null and EreignisSchluessel.vergleichen(s, _laufend) <= 0:
+		fehler.erhoehen()
+		return false
+	var pos: int = _obere_grenze(s)
+	_schluessel.insert(pos, s)
+	_ereignisse.insert(pos, ereignis)
+	return true
+
+
+## Entnimmt das nächste Ereignis und macht es zum laufenden. `null` wenn leer.
+func entnehmen() -> Ereignis:
+	if _ereignisse.is_empty():
+		return null
+	_laufend = _schluessel.pop_front()
+	return _ereignisse.pop_front()
+
+
+## Beendet das laufende Ereignis; danach gilt keine untere Grenze mehr.
+func laufendes_beenden() -> void:
+	_laufend = null
+
+
+## Erste Stelle, an der ein Eintrag mit größerem Schlüssel als `s` steht.
+func _obere_grenze(s: EreignisSchluessel) -> int:
+	var lo: int = 0
+	var hi: int = _schluessel.size()
+	while lo < hi:
+		var mitte: int = (lo + hi) >> 1
+		if EreignisSchluessel.vergleichen(_schluessel[mitte], s) <= 0:
+			lo = mitte + 1
+		else:
+			hi = mitte
+	return lo
