@@ -1,12 +1,12 @@
 # Story 023: Prüftest Brücke A — Puffer-Übergabe und int64-Rundweg
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -56,6 +56,10 @@
 - `tests/web/pruefbruecke_puffer.gd`
 - `tests/web/rollback_bruecke.js` (Prüffunktionen)
 - `production/qa/evidence/spielstand-pruefbruecke-puffer.md`
+- `tests/web/pruefbruecke_puffer.tscn` (Szene)
+- `tests/web/testgeruest_web.gd` (Weiche `?szene=puffer`)
+- `tools/versuchsprotokoll-server/auswerten.py` (`--fall puffer`) und `README.md`
+- `tests/unit/spielstand/spielstand_pruefbruecke_puffer_test.gd`
 
 ---
 
@@ -71,7 +75,7 @@
 **Required evidence**:
 - Integration: dokumentierter Lauf in `production/qa/evidence/spielstand-pruefbruecke-puffer.md` (Chromium-Protokoll und iPhone-Protokoll).
 
-**Status**: [ ] Not yet created
+**Status**: [~] Anleitung, Szene, Brücke, Auswertung und Unit-Tests da; Chromium- und iPhone-Lauf offen (`production/qa/evidence/spielstand-pruefbruecke-puffer.md`)
 
 ---
 
@@ -79,3 +83,13 @@
 
 - Depends on: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md` (Gate „bestanden“)
 - Unlocks: Story 024, 026, 027
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-13: In Progress, Gerätenachweis offen.**
+
+- Beide AC hängen am Lauf in Chromium und am iPhone; beide Läufe stehen aus. Die Suite (417 Tests, Exit 0) belegt nur die Logik.
+- Entscheidungen: Block = drei int64 (2^62+1, 2^63−1, Rundennummer), damit ein veralteter Wert nie als Treffer gilt. Je Weg bricht der Lauf bei der ersten Abweichung ab. Die Brücken-Funktionen liegen in `rollback_bruecke.js` (gleiche DB, Store `plaetze`, eigene Schlüssel, keine Versionsänderung). Entscheid: Puffer nur, wenn er auf beiden Geräten besteht, sonst Base64.
+- Offen: Gerätelauf nach der Anleitung im Beleg, Ergebnis und Entscheid dort eintragen, dann `/story-done` erneut.

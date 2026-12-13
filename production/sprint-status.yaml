@@ -303,7 +303,7 @@ stories:
     name: "[iPhone] Prüftest Brücke A: Puffer-Übergabe und int64-Rundweg"
     file: "production/epics/spielstand/story-023-pruefbruecke-puffer.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1.5
     blocker: ""

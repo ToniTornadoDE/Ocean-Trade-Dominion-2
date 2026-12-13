@@ -1,0 +1,14 @@
+{
+  "abweichungen": 1,
+  "art": "bruecke_puffer",
+  "befund": "Runde 1: JS erhielt keinen Puffer, sondern: undefined",
+  "empfangen": "undefined",
+  "lauf": "1797174191",
+  "runden": 1,
+  "soll": 100,
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "versuch": "puffer-1797174191-puffer",
+  "weg": "puffer",
+  "zaehler": 17,
+  "server_ts": "2026-12-13T16:03:11.801846"
+}

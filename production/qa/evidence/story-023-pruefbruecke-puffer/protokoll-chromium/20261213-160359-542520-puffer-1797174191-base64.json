@@ -1,0 +1,14 @@
+{
+  "abweichungen": 0,
+  "art": "bruecke_puffer",
+  "befund": "",
+  "empfangen": "Base64",
+  "lauf": "1797174191",
+  "runden": 100,
+  "soll": 100,
+  "user_agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "versuch": "puffer-1797174191-base64",
+  "weg": "base64",
+  "zaehler": 17,
+  "server_ts": "2026-12-13T16:03:59.542520"
+}

@@ -55,3 +55,11 @@ der Eintrag verloren.
   (Zeile `fall_b_tab2`).
 - Auswertung: `python3 -I tools/versuchsprotokoll-server/auswerten.py --protokoll "$PROTOKOLL" --fall beide`
   (`--fall b`, `--ersatz` nur für den Chromium-Ersatz). Exit 0 nur bei „bestanden“.
+
+## Prüftest Brücke A (Story 023)
+
+- `?szene=puffer[&runden=100]`: je Weg (Puffer, Base64) `runden` Rundwege eines Blocks mit
+  2^62+1, 2^63−1 und der Rundennummer GDScript → JS → IndexedDB → JS → GDScript; je Weg eine Zeile
+  `bruecke_puffer`. Konsole: `PUFFER_BRUECKE: START|WEG|ENDE ...`.
+- Auswertung: `python3 -I tools/versuchsprotokoll-server/auswerten.py --protokoll "$PROTOKOLL" --fall puffer`.
+  Exit 0 nur, wenn iPhone und Chromium vorliegen und ein Weg auf beiden besteht.

@@ -7,7 +7,7 @@
   const DB_NAME = "linienwerk_rollback_spike";
   const S = {
     bereit: false, fehler: "", durability: "", zaehler: null, zaehlerFertig: false,
-    abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, marker: null, markerGelesen: false, markerGeschrieben: false, fallBFertig: false, fallBAbbruch: false, fallBFehler: "", t2Fertig: false, t2Dauer: -1, platzA: null, waechter: null, ok: {}, datei: {}
+    abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, marker: null, markerGelesen: false, markerGeschrieben: false, fallBFertig: false, fallBAbbruch: false, fallBFehler: "", t2Fertig: false, t2Dauer: -1, platzA: null, waechter: null, pTyp: "", pLaenge: -1, pBytes: null, pAbgelegt: false, pGelesen: false, pGelesenBytes: null, ok: {}, datei: {}
   };
 
   function bytesAusBase64(b64) {
@@ -152,6 +152,44 @@
       t.objectStore("plaetze").get("waechter");
       t.oncomplete = function () { S.t2Dauer = Math.round(performance.now() - t0); S.t2Fertig = true; };
       t.onerror = t.onabort = function () { S.fehler = "Beanspruchen: " + (t.error || "abgebrochen"); S.t2Fertig = true; };
+    },
+    // Prüftest Brücke A (Spielstand-Story 023, ADR-0002 §5): int64 nur als Byte-Puffer. Schlüssel
+    // "puffer_puffer" und "puffer_base64" im Store "plaetze"; Platz A und Wächter bleiben unberührt.
+    pufferZuruecksetzen: function () {
+      S.pTyp = ""; S.pLaenge = -1; S.pBytes = null; S.pAbgelegt = false; S.pGelesen = false; S.pGelesenBytes = null;
+    },
+    // Pufferweg: GDScript ruft dies mit einem PackedByteArray auf. S.pTyp hält fest, was wirklich
+    // ankam (ArrayBuffer, Uint8Array oder etwas anderes, auch "undefined"); nur Puffer werden kopiert.
+    pufferAnnehmen: function (puffer) {
+      S.pTyp = (puffer === undefined || puffer === null) ? String(puffer)
+        : (puffer instanceof ArrayBuffer ? "ArrayBuffer"
+          : (ArrayBuffer.isView(puffer) ? "Uint8Array" : "Objekt:" + Object.prototype.toString.call(puffer)));
+      if (puffer instanceof ArrayBuffer) S.pBytes = new Uint8Array(puffer.slice(0));
+      else if (ArrayBuffer.isView(puffer)) S.pBytes = new Uint8Array(puffer.buffer.slice(puffer.byteOffset, puffer.byteOffset + puffer.byteLength));
+      else S.pBytes = null;
+      S.pLaenge = S.pBytes ? S.pBytes.length : -1;
+    },
+    // Base64-Weg: der Block kommt als Text und wird mit atob zum Uint8Array.
+    base64Annehmen: function (b64) {
+      S.pTyp = "Base64";
+      S.pBytes = bytesAusBase64(b64);
+      S.pLaenge = S.pBytes.length;
+    },
+    // Legt die angenommenen Bytes unter dem Schlüssel des Wegs ab; S.pAbgelegt gilt erst bei oncomplete.
+    pufferAblegen: function (weg) {
+      S.pAbgelegt = false;
+      const t = tx(["plaetze"], "readwrite");
+      t.objectStore("plaetze").put(S.pBytes.buffer.slice(0), "puffer_" + weg);
+      t.oncomplete = function () { S.pAbgelegt = true; };
+      t.onerror = t.onabort = function () { S.fehler = "Puffer ablegen: " + (t.error || "abgebrochen"); S.pAbgelegt = true; };
+    },
+    // Liest den Schlüssel des Wegs in einer neuen Transaktion; S.pGelesenBytes bleibt null, wenn nichts da ist.
+    pufferLesen: function (weg) {
+      S.pGelesen = false; S.pGelesenBytes = null;
+      const t = tx(["plaetze"], "readonly");
+      const g = t.objectStore("plaetze").get("puffer_" + weg);
+      t.oncomplete = function () { S.pGelesenBytes = (g.result instanceof ArrayBuffer) ? g.result : null; S.pGelesen = true; };
+      t.onerror = t.onabort = function () { S.fehler = "Puffer lesen: " + (t.error || "abgebrochen"); S.pGelesen = true; };
     },
     // Schickt eine Protokollzeile an den Server; S.ok[k] und S.datei[k] melden das Ergebnis.
     post: function (zeile, k) {

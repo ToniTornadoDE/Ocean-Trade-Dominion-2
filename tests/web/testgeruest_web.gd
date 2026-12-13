@@ -11,6 +11,10 @@ const MELDUNG: String = "Testgerüst bereit"
 const ROLLBACK_SZENE: String = "res://tests/web/testgeruest_rollback.tscn"
 ## Startparameter, der die Rollback-Szene wählt.
 const PARAMETER_ROLLBACK: String = "szene=rollback"
+## Szene des Prüftests Brücke A (Spielstand-Story 023), erreichbar über `?szene=puffer`.
+const PUFFER_SZENE: String = "res://tests/web/pruefbruecke_puffer.tscn"
+## Startparameter, der die Puffer-Szene wählt.
+const PARAMETER_PUFFER: String = "szene=puffer"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -29,6 +33,8 @@ static func waehle_szene(suche: String) -> String:
 	for teil: String in suche.trim_prefix("?").split("&", false):
 		if teil == PARAMETER_ROLLBACK:
 			return ROLLBACK_SZENE
+		if teil == PARAMETER_PUFFER:
+			return PUFFER_SZENE
 	return ""
 
 
