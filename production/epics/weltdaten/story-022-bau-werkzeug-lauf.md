@@ -1,12 +1,12 @@
 # Story 022: Bauwerkzeug, Hauptlauf und Aufrufoptionen
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-05, Regel 12) und ADR-0004 Abschnitt 7:*
 
-- [ ] `U` (Band 170 bis 229, Umwegsumme 140): Jeder ganzzahlige Wert von 140 bis 229, mit jeder dokumentierten Option des Werkzeugs gebaut, bricht den Build ab, 140 bis 169 am Toleranzband, 170 bis 229 an der Dreiecksregel.
-- [ ] Bei einem Verstoß schreibt der Lauf keine der drei Dateien und endet mit Exit-Code ungleich 0; ein gültiger Katalog schreibt `regeldaten.json` mit Abdrücken, ergänzt `abdruecke.json` und `kennungen.json` und endet mit 0.
-- [ ] Die Ausgabe nennt `dreiecke_geprueft`, die Warnungen aus Story 018 und die Prüfstufen, die nicht gelaufen sind.
+- [x] `U` (Band 170 bis 229, Umwegsumme 140): Jeder ganzzahlige Wert von 140 bis 229, mit jeder dokumentierten Option des Werkzeugs gebaut, bricht den Build ab, 140 bis 169 am Toleranzband, 170 bis 229 an der Dreiecksregel.
+- [x] Bei einem Verstoß schreibt der Lauf keine der drei Dateien und endet mit Exit-Code ungleich 0; ein gültiger Katalog schreibt `regeldaten.json` mit Abdrücken, ergänzt `abdruecke.json` und `kennungen.json` und endet mit 0.
+- [x] Die Ausgabe nennt `dreiecke_geprueft`, die Warnungen aus Story 018 und die Prüfstufen, die nicht gelaufen sind.
 
 ---
 
@@ -56,6 +56,7 @@ Der Lauf verbindet die Prüfungen aus Story 015, 017 bis 021 und schreibt Dateie
 ## Files
 
 - `tools/weltdaten/bauen.gd`
+- `tools/weltdaten/werkzeug_lauf.gd` (Logik des Laufs, testbar ohne Prozessstart)
 - `tools/weltdaten/README.md`
 - `tests/fixtures/weltdaten/geometrie_u.gd`
 - `tests/integration/weltdaten/weltdaten_bau_lauf_test.gd`
@@ -74,7 +75,7 @@ Der Lauf verbindet die Prüfungen aus Story 015, 017 bis 021 und schreibt Dateie
 **Required evidence**:
 - Integration: `tests/integration/weltdaten/weltdaten_bau_lauf_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/weltdaten/weltdaten_bau_lauf_test.gd` (9 Tests grün)
 
 ---
 
@@ -82,3 +83,18 @@ Der Lauf verbindet die Prüfungen aus Story 015, 017 bis 021 und schreibt Dateie
 
 - Depends on: `production/epics/weltdaten/story-015-bau-toleranzband-dreiecksregel.md`, `production/epics/weltdaten/story-017-bau-land-kollision.md`, `production/epics/weltdaten/story-018-bau-bogenzahl-knick-ueberlauf.md`, `production/epics/weltdaten/story-019-bau-hafenabstand-referenzraum.md`, `production/epics/weltdaten/story-020-bau-name-key.md`, `production/epics/weltdaten/story-021-bau-abdruecke-kennungen.md`
 - Unlocks: `production/epics/weltdaten/story-026-integration-mvp-datenbestand.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Eigener Test 9/9 grün; Gesamtsuite Exit 100 wegen zweier fremder Spielstand-Tests (siehe unten). Review: APPROVED WITH SUGGESTIONS (Selbstprüfung nach SKILL.md, kein unabhängiger Lauf).
+
+- AC 1: `test_u_140_bis_229_bricht_mit_jeder_option_ab` (90 Werte × 3 Optionssätze: keine, `--nur-pruefen`, `--konstanten=`). Das Band (170 bis 229, gemessen im echten Aufruf) verletzen nur 140 bis 169; die Dreiecksregel (Umwegsumme 140) verletzt jeder Wert über 140. 170 bis 229 brechen allein an der Dreiecksregel, 141 bis 169 an beiden, 140 nur am Band. Das GDD-Wort „140 bis 169 am Toleranzband“ ist damit erfüllt, aber nicht ausschließend.
+- AC 2: `test_gueltiger_katalog_schreibt_drei_dateien_und_endet_mit_0`, `test_nur_pruefen_schreibt_nichts`, `test_zweiter_lauf_...` (Versionssprung nötig, Datei bleibt); keine Datei bei Verstoß im AC-1-Test.
+- AC 3: `test_ausgabe_nennt_dreiecke_warnungen_und_stufen`.
+- Review-Punkte: Umrisse vorher mit `Umriss.umriss_pruefen` (`test_offener_umriss_...`), Wertebereich Distanz 30 bis 1000 (`test_distanz_ausserhalb_...`), Bogenzahl, Knick und Überlauf mit getrennten Warnungen und Verstößen, Land (`test_bogenverstoss_knick_und_land_...`).
+- Echter Prozessaufruf von `bauen.gd` geprüft: Exit 1, Ausgabe wie erwartet, keine Datei.
+
+**Entscheidungen** (ADR-Lücken, Empfehlung genommen): Quellformat (`regeldaten_quelle.json`, `weltkarte.json`, `kuesten.json`) und Optionen (`--quelle`, `--ziel`, `--konstanten`, `--nur-pruefen`) in `tools/weltdaten/README.md`; Standardordner `assets/data/regeldaten/quelle` und `assets/data/regeldaten`; eine neue Version unter der höchsten gebauten ist ein Verstoß; Namensschlüssel nur nach Muster (Texttabelle nicht angebunden); Land-Prüfung entfällt bei ungültigem Umriss oder mehr als zwei Bögen.
+**Offen**: Stufen 1 bis 5 (Lader, Klasse B) laufen nicht und stehen in der Ausgabe; kein Quelldatenbestand unter `assets/data/regeldaten/quelle` (Story 026); CI-Anbindung (devops-engineer); `WerkzeugLauf.bauen` ist lang (Zerlegung als Vorschlag); kein Test für Ladefehler der Konstantendatei.
