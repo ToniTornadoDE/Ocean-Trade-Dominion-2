@@ -1,12 +1,12 @@
 # Story 001: Regeldaten Klasse A des Liniennetzes prüfen
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abst
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-78** GIVEN die ausgelieferten Regeldaten, WHEN die Prüfung läuft, THEN teilt jede Stufe von `takt_stufen_s` 86400 ohne Rest, `abstaende_fenster` liegt in 4 bis 8, `lage_schwelle_pm` in max(200, ⌈1000/N⌉) bis 400, `haefen_je_linie_max` in 2 bis 5 und `linien_max` in 6 bis 20.
-- [ ] GIVEN je ein Wert knapp außerhalb jedes Bereichs (zum Beispiel eine Stufe 50000, N = 3, Schwelle 399 bei N = 8 ist gültig, Schwelle 124 bei N = 8 ist es nicht), WHEN geprüft wird, THEN liefert die Prüfung einen Fehler mit dem Namen des verletzten Werts.
-- [ ] Die Regeldaten `R1` (Stufen 86400, 43200, 28800, 21600; 4; 12; 6; 250) bestehen die Prüfung.
+- [x] **AC-78** GIVEN die ausgelieferten Regeldaten, WHEN die Prüfung läuft, THEN teilt jede Stufe von `takt_stufen_s` 86400 ohne Rest, `abstaende_fenster` liegt in 4 bis 8, `lage_schwelle_pm` in max(200, ⌈1000/N⌉) bis 400, `haefen_je_linie_max` in 2 bis 5 und `linien_max` in 6 bis 20.
+- [x] GIVEN je ein Wert knapp außerhalb jedes Bereichs (zum Beispiel eine Stufe 50000, N = 3, Schwelle 399 bei N = 8 ist gültig, Schwelle 124 bei N = 8 ist es nicht), WHEN geprüft wird, THEN liefert die Prüfung einen Fehler mit dem Namen des verletzten Werts.
+- [x] Die Regeldaten `R1` (Stufen 86400, 43200, 28800, 21600; 4; 12; 6; 250) bestehen die Prüfung.
 
 ---
 
@@ -80,7 +80,7 @@ Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abst
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_regeldaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 14 Tests grün (2026-12-13)
 
 ---
 
@@ -89,3 +89,14 @@ Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abst
 - Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Regeldaten-Lader `RegeldatenLader`, Klasse A)
 - Unlocks: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Regeldaten-Lader liegt in `src/welt/lader.gd` und gehört dem Epic weltdaten (Endstand Story 010), nicht dem Simulationskern. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+
+- Dateien: `src/systeme/liniennetz/liniennetz_regeldaten.gd` (Klasse `LiniennetzRegeldaten`, Unterklasse `Pruefung`), `tests/unit/liniennetz/liniennetz_regeldaten_test.gd` (14 Tests), `tests/fixtures/liniennetz-und-takt/regeldaten_r1.json`.
+- Belege: AC-78 und R1 durch `test_r1_aus_fixture_besteht`, `test_r1_direkt_besteht`; Grenzfälle je Wert durch `test_stufe_*`, `test_fenster_grenzen`, `test_haefen_grenzen`, `test_linien_grenzen`, `test_schwelle_obergrenze`, `test_schwelle_untergrenze_haengt_von_n_ab` (N = 8: 399 gültig, 124 ungültig; N = 4: 249 ungültig).
+- Eigene Entscheidungen: (1) Schnittstelle `pruefen(stufen, haefen_max, linien, fenster, schwelle)` und `aus_abschnitt(abschnitt)` nach dem Muster von `FrachtRegeln`; Abschnittsschlüssel `liniennetz`, Zahlen als Text, gelesen mit `Ganzzahl.lesen`. (2) Fehlernamen sind die Wertnamen (`takt_stufen_s` ohne Index). (3) Ist `abstaende_fenster` ungültig, prüft die Schwelle nur gegen 200 bis 400, damit kein Folgefehler entsteht. (4) Konstante `SEKUNDEN_24H` statt eines Namens mit dem verbotenen Bezeichner des Architektur-Scans. (5) Leere Stufenliste und Stufe <= 0 sind Fehler.
+- Offen: Die Anbindung des Abschnitts `liniennetz` an `RegeldatenLader` und an den Smoke-Check ist nicht Teil dieser Story (Lader gehört Epic weltdaten); `LiniennetzRegeldaten.aus_abschnitt` ist die Einstiegsstelle. Die Stufenliste wird nicht auf Eindeutigkeit oder Ordnung geprüft (GDD verlangt es nicht).

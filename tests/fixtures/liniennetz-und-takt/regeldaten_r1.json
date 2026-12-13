@@ -1,0 +1,11 @@
+{
+	"quelle": "Regeldaten R1 des Liniennetzes (GDD liniennetz-und-takt, Regeldaten Klasse A). Zahlen als Strings (ADR-0004 Abschnitt 2)",
+	"regeldaten_version": "1",
+	"liniennetz": {
+		"takt_stufen_s": ["86400", "43200", "28800", "21600"],
+		"haefen_je_linie_max": "4",
+		"linien_max": "12",
+		"abstaende_fenster": "6",
+		"lage_schwelle_pm": "250"
+	}
+}
