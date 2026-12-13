@@ -4,6 +4,13 @@
 ## in Systemordnung an, Story 013 die Spielzeit und Zielzeit. Warteschlange und Zustandsmaschine
 ## folgen in späteren Stories.
 ##
+## VORLÄUFIG (nicht in ADR-0001 Key Interfaces): [method stand_uebernehmen], [method zeit_pruefen],
+## [method auf_zielzeit_vorruecken], [method zielzeit_s], [method abwesenheit_s], [method rechnet],
+## [method uhr_ungueltig], [method ja_angeboten], [method scheiben_geplant], [method kommando_zeitstempel].
+## Sie sind das Zeitgerüst der Story 013; die Stories 019, 020 und 023 ersetzen oder bündeln sie
+## hinter Laden und Nachholen. Die Felder kommandos, prognose, lesesichten und ereignisstrom aus
+## ADR-0001 sind noch nicht angelegt; die Story, die sie anlegt, ist offen.
+##
 ## Startfehler sind Programmfehler: [method starten] gibt false zurück und [method startfehler]
 ## nennt den ersten Grund. Der Kern stürzt nicht ab und ändert danach nichts mehr.
 class_name Kern

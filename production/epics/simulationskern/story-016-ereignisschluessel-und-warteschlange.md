@@ -86,8 +86,14 @@ Die Warteschlange ordnet Ereignisse nach dem Schlüssel (Zeit, Phase, Quelle, Nu
 ---
 
 ## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 2/2 passing (AC-04: `test_schluessel_aus_ac04_ist_459288576040_73014444035`, `test_abarbeitung_ist_lexikografisch_bei_verwuerfelter_einfuegefolge`, `test_kommando_laeuft_nach_phase_254_derselben_sekunde`; AC-05: `test_ereignis_mit_kleinerem_oder_gleichem_schluessel_wird_nicht_geplant`)
+**Deviations**: None. Advisory: (1) `planen` nimmt Phase 255 an (nötig für Kommandos, Story 018); die Regeldaten-Prüfung (GDD Edge Cases: Phase 0 bis 254) liegt in einer anderen Story. (2) Die Prüfung von Quelle (0 bis 2^31−1) und Nummer (0 bis 2^32−1) geht über die AC hinaus, folgt aber der GDD-Tabelle `reihenfolge_schluessel`. (3) Die Zeitgrenze `ZEIT_MAX` ist jetzt `Spielzeit.MAX_S` (eine Quelle statt zwei Literale; Review-Befund).
+**Test Evidence**: tests/unit/simulationskern/simulationskern_warteschlange_test.gd (8 Tests; Suite 2026-12-13: Exit 0, 363 Tests, 0 Fehler)
+**Reviewed by**: lead-programmer (`/code-review` nach SKILL.md: APPROVED WITH SUGGESTIONS; `/story-done`: COMPLETE WITH NOTES)
+Offen: Anbindung an `kern.gd` (Story 017); `entnehmen()` setzt den laufenden Schlüssel, `laufendes_beenden()` hebt ihn auf.
 
-- AC-04: `test_schluessel_aus_ac04_...`, `test_abarbeitung_ist_lexikografisch_...`, `test_kommando_laeuft_nach_phase_254_...`. AC-05: `test_ereignis_mit_kleinerem_oder_gleichem_schluessel_...`.
-- Suite `tools/ci/run-tests.sh`: Exit 0, 311 Tests, 0 Fehler.
-- Entscheidungen: Phase wird beim Planen als Parameter übergeben (`Ereignis` hat kein Phasenfeld und bleibt unverändert). Werte außerhalb des Bereichs (Zeit über 2^33−1 oder negativ, Phase über 255, Quelle über 2^31−1, Nummer über 2^32−1) werden nicht geplant und erhöhen E. Gleicher Schlüssel: Einfügefolge bleibt (stabil). Die Schlüssel-Prüfung auf Quelle/Nummer geht über den GDD hinaus.
-- Offen: Anbindung an `kern.gd` (Story 017); `entnehmen()` setzt den laufenden Schlüssel, `laufendes_beenden()` hebt ihn auf.
+## Calls beyond the design
+- Phase wird beim Planen als Parameter übergeben; `Ereignis` hat kein Phasenfeld (`src/kern/ereignis_warteschlange.gd`) · kept 2026-12-13
+- Werte außerhalb des Bereichs werden nicht geplant und erhöhen E (`src/kern/ereignis_schluessel.gd`) · kept 2026-12-13
+- Gleicher Schlüssel: Einfügefolge bleibt (stabil) (`src/kern/ereignis_warteschlange.gd`) · kept 2026-12-13

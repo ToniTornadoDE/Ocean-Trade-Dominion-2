@@ -222,11 +222,11 @@ stories:
     name: "Kern-Gerüst, Spielzeit und Zielzeit"
     file: "production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-016"
     name: "Ereignisschlüssel und Warteschlange"
     file: "production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md"

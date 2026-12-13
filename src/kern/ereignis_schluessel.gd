@@ -8,7 +8,7 @@ class_name EreignisSchluessel
 extends RefCounted
 
 ## Größte Zeit, die geplant werden darf, 2^33−1.
-const ZEIT_MAX: int = 8589934591
+const ZEIT_MAX: int = Spielzeit.MAX_S
 ## Größte Phase; 255 ist für Kommandos reserviert.
 const PHASE_MAX: int = 255
 ## Phase der Kommandos.
