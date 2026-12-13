@@ -91,14 +91,17 @@ static func _paar(a: int, b: int) -> Vector2i:
 
 func _haefen_lesen(roh: Variant, welt: WeltLeser) -> void:
 	var je_id: Dictionary = {}
+	var doppelt: Dictionary = {}
 	if roh is Array:
 		for e: Variant in roh as Array:
 			if e is Dictionary:
 				var id: GanzzahlErgebnis = Ganzzahl.lesen((e as Dictionary).get("id"))
-				if id.ok and not je_id.has(id.wert):
+				if id.ok and je_id.has(id.wert):
+					doppelt[id.wert] = true
+				if id.ok:
 					je_id[id.wert] = e
 	for hafen: int in welt.haefen():
-		var ok: bool = je_id.has(hafen) and _hafen_eintragen(hafen, je_id[hafen] as Dictionary)
+		var ok: bool = je_id.has(hafen) and not doppelt.has(hafen) and _hafen_eintragen(hafen, je_id[hafen] as Dictionary)
 		if not ok:
 			_protokoll.append(Verstoss.neu(_STUFE, ART_FEHLERHAFT, _ABSCHNITT, &"haefen", str(hafen)))
 
@@ -142,9 +145,10 @@ func _paare_lesen(roh: Variant, welt: WeltLeser) -> void:
 			_boegen[p] = gelesen
 
 
-# Liste der Bögen oder null bei einem Fehler. Eine leere Liste ist eine gültige Gerade.
+# Liste der Bögen oder null bei einem Fehler. Ein Paar hat einen oder zwei Bögen (GDD Regel 11);
+# eine gerade Strecke ist ein Bogen mit `k` gleich `a`. Eine leere Liste in der Datei ist fehlerhaft.
 func _boegen_lesen(roh: Variant) -> Variant:
-	if not (roh is Array) or (roh as Array).size() > _MAX_BOEGEN:
+	if not (roh is Array) or (roh as Array).is_empty() or (roh as Array).size() > _MAX_BOEGEN:
 		return null
 	var liste: Array = []
 	for b: Variant in roh as Array:

@@ -65,7 +65,48 @@ func test_ueberlauf_int64_ist_bereich() -> void:
 	assert_that(_art(_laden(m))).is_equal(&"bereich")
 
 
+# Überlauf in jedem Zahlenfeld: positiv, negativ, Geld, Kennung, Verweis, Version.
+func test_ueberlauf_in_jeder_feldart_ist_bereich() -> void:
+	var faelle: Array = [
+		["regionen", 0, "id", "9223372036854775808"],
+		["haefen", 0, "region_id", "-9223372036854775809"],
+		["distanzen", 0, "hafen_a", "9223372036854775808"],
+		["distanzen", 0, "distanz", "99999999999999999999"],
+		["schiffsklassen", 0, "kaufpreis", "9223372036854775808"],
+		["schiffsklassen", 0, "betriebskosten_tag", "-9223372036854775809"],
+	]
+	for f: Array in faelle:
+		var m: Dictionary = WeltMini.daten()
+		_setze(m, f[0], f[1], f[2], f[3])
+		var befund: LadeBefund = _laden(m)
+		assert_that(_art(befund)).override_failure_message(str(f)).is_equal(&"bereich")
+		assert_that(befund.verstoss_a.feld).is_equal(StringName(f[2]))
+
+
+# Der int64-Rand selbst ist kein Überlauf: für ein Geldfeld gültig (kein Bereich im Schema).
+func test_int64_rand_im_geldfeld_ist_gueltig() -> void:
+	for rand: String in ["9223372036854775807", "-9223372036854775808"]:
+		var m: Dictionary = WeltMini.daten()
+		_setze(m, "schiffsklassen", 0, "kaufpreis", rand)
+		assert_object(_laden(m).verstoss_a).is_null()
+
+
+func test_ueberlauf_der_version_ist_bereich() -> void:
+	var abschnitt: Dictionary = AbdruckHelfer.mit_abdruck(WeltMini.daten())
+	abschnitt.erase("regeldaten_version")
+	var roh: String = JSON.stringify({"regeldaten_version": "9223372036854775808", "welt": abschnitt})
+	var befund: LadeBefund = RegeldatenLader.new().laden(roh, "", "", "")
+	assert_that(_art(befund)).is_equal(&"bereich")
+	assert_that(befund.verstoss_a.feld).is_equal(&"regeldaten_version")
+
+
 # AC 2
+func test_negative_kennung_ist_kennung() -> void:
+	var m: Dictionary = WeltMini.daten()
+	_setze(m, "schiffsklassen", 0, "id", "-1")
+	assert_that(_art(_laden(m))).is_equal(&"kennung")
+
+
 func test_kennung_0_ist_kennung() -> void:
 	var m: Dictionary = WeltMini.daten()
 	_setze(m, "regionen", 0, "id", "0")

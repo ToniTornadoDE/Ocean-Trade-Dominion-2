@@ -129,20 +129,38 @@ func test_jede_fehlerart_gilt_als_fehlerhaft() -> void:
 		assert_bool(_hat_eintrag(d, Darstellung.ART_FEHLERHAFT, "1:2")).override_failure_message(name).is_true()
 
 
-# Grenzwerte sind gültig; zwei Bögen sind erlaubt; eine leere Bogenliste ist eine gültige Gerade.
-func test_grenzen_zwei_boegen_und_leere_liste_sind_gueltig() -> void:
+# Grenzwerte sind gültig und zwei Bögen sind erlaubt.
+func test_grenzen_und_zwei_boegen_sind_gueltig() -> void:
 	var daten: Dictionary = _gueltig()
 	var z: Dictionary = _distanz(daten, 1, 2)
 	z["boegen"] = [
 		{"a": _p("0", "0"), "k": _p("-250", "-200"), "b": _p("390", "844")},
 		{"a": _p("390", "844"), "k": _p("650", "1100"), "b": _p("160", "100")},
 	]
-	_distanz(daten, 1, 3)["boegen"] = []
 	var d: Darstellung = _lesen(daten)
 	assert_int(d.boegen(1, 2).size()).is_equal(2)
-	assert_array(d.boegen(1, 3)).is_empty()
 	assert_array(d.darstellungsfehler()).is_empty()
 	assert_array(d.protokoll()).is_empty()
+
+
+# GDD Regel 11: ein oder zwei Bögen je Paar; eine leere Liste in der Datei ist fehlerhaft.
+func test_leere_bogenliste_in_der_datei_ist_fehlerhaft() -> void:
+	var daten: Dictionary = _gueltig()
+	_distanz(daten, 1, 3)["boegen"] = []
+	var d: Darstellung = _lesen(daten)
+	assert_array(d.boegen(1, 3)).is_empty()
+	assert_array(d.darstellungsfehler()).is_equal([_PAAR_13])
+	assert_bool(_hat_eintrag(d, Darstellung.ART_FEHLERHAFT, "1:3")).is_true()
+
+
+# Eine doppelte Hafenzeile ist fehlerhaft wie eine doppelte Paarzeile; kein stiller Gewinner.
+func test_doppelte_hafenzeile_ist_fehlerhaft() -> void:
+	var daten: Dictionary = _gueltig()
+	(daten["haefen"] as Array).append((daten["haefen"] as Array)[1].duplicate(true))
+	var d: Darstellung = _lesen(daten)
+	assert_bool(d.hat_lage(2)).is_false()
+	assert_bool(_hat_eintrag(d, Darstellung.ART_FEHLERHAFT, "2")).is_true()
+	assert_bool(d.hat_lage(1)).is_true()
 
 
 # Ein Paar ohne Eintrag in den Darstellungsdaten ist fehlerhaft (Feld fehlt).

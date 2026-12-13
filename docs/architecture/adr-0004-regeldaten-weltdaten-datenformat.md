@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `weltkarte.json` nach `src/welt/darstellung.gd` (weltdaten/story-012), geprüft gegen Weltdaten GDD Regel 11, Formeln (Kartenlänge) und Edge Cases. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Formate von `abdruecke.json` und `kennungen.json` nach `tools/weltdaten/versionspeicher.gd` (weltdaten/story-021). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag V2 (Sprint 4): Mantel von `regeldaten.json` mit `regeldaten_version` im Bündel und `abdruck` im Abschnitt, Listenschlüssel des Abschnitts `welt`, Normalisierung und Sortierregel des Abdrucks (nur Listen aus lauter Tabellen werden sortiert, Fix aus Commit 3b96e075), Schnittstellen von `Regeldaten`, `WeltLeser`, `Abdruck` und `AbdruckHelfer` nach dem Stand von Code und Tests (weltdaten/story-002, -003, -007). Betroffen: Abschnitt 1 (neuer Unterabschnitt „Aufbau von `regeldaten.json`“), Abschnitt 3, Key Interfaces. Offen: `WeltSchema` und Fixture `M` führen `regeldaten_version` noch im Abschnitt; Angleichung mit dem Lader (weltdaten/story-008). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -107,6 +109,15 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 - `abdruecke.json`: `{"versionen": [{"regeldaten_version": "<Ganzzahl als Text>", "abdruecke": {"<abschnitt>": "<64 Hex klein>"}}]}`. Versionen werden als Ganzzahl verglichen (`"1.0"` gleich `"1"`). Bei einer bekannten Version muss die Menge der Abschnitte gleich sein und jeder Abdruck gleich bleiben; ein geänderter, neuer oder fehlender Abschnitt bricht den Build ab. Eine neue Version wird angehängt, alte Einträge werden nie überschrieben. Ob eine Version kleiner als die bisher höchste abgelehnt wird, entscheidet weltdaten/story-022.
 - `kennungen.json`: `{"kennungen": {"region"|"hafen"|"klasse": {"<id>": "aktiv"|"entfernt"}}}`. Verschwindet eine Kennung aus den Daten, wird sie `entfernt`; taucht eine entfernte Kennung wieder auf, bricht der Build ab (Weltdaten Regel 4). Doppelte oder nicht ganzzahlige Kennungen brechen ab. Distanzen haben keine Kennung und stehen nicht in der Datei.
 - Eine fehlende Datei gilt als leer. Bei einem Fehler bleibt der alte Inhalt unverändert.
+
+(Nachtrag 2026-12-13, Review weltdaten/story-012) **Format von `weltkarte.json`**, wie `Darstellung.aus_text(roh, welt)` in `src/welt/darstellung.gd` es liest. Küstenlinien liest eine spätere Story; `hausfarben.json` hat ein eigenes Format (Story 013).
+
+- Aufbau: `{"haefen": [{"id", "karte_x", "karte_y", "namen_seite"}], "distanzen": [{"hafen_a", "hafen_b", "boegen": [{"a": P, "k": P, "b": P}]}]}` mit `P = {"x": "<Ganzzahl als Text>", "y": "<Ganzzahl als Text>"}`. Alle Zahlen sind Texte nach der Grammatik aus Abschnitt 2 und laufen über `Ganzzahl.lesen`; `namen_seite` ist `"land"` oder `"see"`.
+- Bereiche in dp (GDD Formeln, Kartenlänge): Hafenlage und Endpunkte `a`, `b` mit x 0 bis 390 und y 0 bis 844, Kontrollpunkt `k` mit x −250 bis 650 und y −200 bis 1100.
+- Ein Paar hat einen oder zwei Bögen (GDD Regel 11). Eine gerade Strecke ist ein Bogen mit `k` gleich `a`. Eine leere Liste, mehr als zwei Bögen, ein fehlendes oder doppeltes Paar, ein Paar ohne Eintrag und jeder Feld-, Typ- oder Bereichsfehler machen das Paar fehlerhaft: leere Bogenliste (Gerade), Paar in `darstellungsfehler()`, Protokolleintrag der Stufe 6 mit Art `darstellung_fehlerhaft`, Abschnitt `darstellung`, Feld `boegen` und Kennung `a:b`.
+- Ein Hafen ohne gültigen oder mit doppeltem Eintrag hat keine Lage (`hat_lage` ist false) und bleibt in den Regeldaten; Protokollart `darstellung_fehlerhaft`, Feld `haefen`, Kennung `id`. Fehlt die Datei ganz oder ist sie kein JSON-Objekt, steht jedes Paar in `darstellungsfehler()`, und das Protokoll erhält einen Eintrag der Art `darstellung_fehlt`.
+- Der Verbindungspunkt zweier Bögen ist `b` des ersten und `a` des zweiten Bogens. Dass beide gleich sind und der Knick höchstens `knick_max` beträgt, prüft das Bauwerkzeug (GDD Regel 11), nicht der Leser.
+- Der Leser bekommt die Häfen und Paare aus `WeltLeser` (`haefen()`, `distanz_paare()`). Er liest nur und berührt weder Regeldaten noch Abdruck. Der Anschluss an `RegeldatenLader` und `LadeBefund.darstellung` folgt in einer späteren Story.
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 

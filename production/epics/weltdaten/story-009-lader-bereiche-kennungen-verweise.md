@@ -88,3 +88,8 @@ Die Prüfung ergänzt `Regeldaten Lader` aus Story 008 in der Reihenfolge `berei
 - Kennung: `id` < 1 oder doppelt je Liste; gemeldet wird der zweite Treffer. Distanzen haben keine `id` (Paarprüfung gehört zu Story 010).
 - Verweis: `region_id` gegen Regionen, `hafen_a`/`hafen_b` gegen Häfen; Verweis 0 oder fremd ist `verweis`.
 - Evidenz: `tests/unit/weltdaten/weltdaten_lader_bereiche_test.gd`, Suite 57/57 Suiten.
+
+**Unabhängiges Review (2026-12-13, lead-programmer)**: Urteil APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt Complete.
+- Behoben: Überlauf von `regeldaten_version` meldete `nicht_ganzzahlig` statt `bereich` (`src/welt/lader.gd`, `_stufe_2`). Kopfkommentar von `lader.gd` auf den Stand gebracht.
+- Neue Tests: Überlauf positiv und negativ je Feldart (Kennung, Verweis, Zahl, Geld), int64-Rand im Geldfeld gültig, Überlauf der Version, negative Kennung. Suite `weltdaten_lader_bereiche_test.gd` 14 Fälle grün.
+- Advisory, offen: `_zahlen_pruefen` und `_bereiche_pruefen` wiederholen dieselbe dreifach verschachtelte Schleife; Zusammenlegen in einen Iterator wäre Aufräumarbeit, kein Fehler. Die Version wird vor `tabelle_leer` geprüft (Story 008), also vor der Reihenfolge der Regel 13; ADR-0004 Abschnitt 5 regelt die Reihenfolge nur innerhalb von `welt`.

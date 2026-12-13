@@ -1,7 +1,8 @@
 ## Lader der Regeldaten (ADR-0004 Abschnitt 5). Nimmt Dateiinhalte als Text, kein Dateizugriff.
-## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und der Anfang von Stufe 2 im Abschnitt `welt`
-## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`). Stufe 2 meldet den ersten Verstoß in der
-## Reihenfolge der Weltdaten Regel 13; weitere Arten ergänzen spätere Stories an `_pruefe_welt`.
+## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und Stufe 2 im Abschnitt `welt` bis `verweis`
+## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, `kennung`, `verweis`). Stufe 2 meldet
+## den ersten Verstoß in der Reihenfolge der Weltdaten Regel 13; weitere Arten ergänzen spätere
+## Stories an `_pruefe_welt`.
 class_name RegeldatenLader
 extends RefCounted
 
@@ -69,7 +70,9 @@ func _stufe_2(buendel: Dictionary) -> Verstoss:
 	if not buendel.has(_VERSION_FELD):
 		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, &"", StringName(_VERSION_FELD))
 	if not version.ok:
-		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_NICHT_GANZZAHLIG, &"", StringName(_VERSION_FELD))
+		# Überlauf aus int64 ist `bereich`, jeder Grammatikverstoß `nicht_ganzzahlig` (ADR-0004 Abschnitt 2).
+		var art: StringName = Verstoss.ART_BEREICH if version.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+		return Verstoss.neu(_STUFE_INHALT, art, &"", StringName(_VERSION_FELD))
 	return _pruefe_welt(buendel[_WELT] as Dictionary)
 
 
