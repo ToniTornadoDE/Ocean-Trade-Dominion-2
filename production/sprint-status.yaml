@@ -12,9 +12,14 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 4 (production/sprints/sprint-004.md). Die ersten zweiunddreißig Einträge
-# unter stories stammen aus Sprint 1 bis 3 und stehen alle auf done; sie bleiben
-# unverändert erhalten. Die Einträge von Sprint 4 folgen am Ende.
+# Sprint 5 (production/sprints/sprint-005.md). Die ersten vierundvierzig Einträge
+# unter stories stammen aus Sprint 1 bis 4 und stehen alle auf done; sie bleiben
+# unverändert erhalten. Die Einträge von Sprint 5 folgen am Ende.
+# Kopf von Sprint 4 vor der Umstellung (production/sprints/sprint-004.md):
+#   sprint: 4
+#   goal: "Foundation-Wege geöffnet: Besitzer und Terminkalender im Simulationskern (vor dem Kommando-Log), Fehlerinjektion, Datenprüfsumme und Wertbaum-Einbindung im Spielstand (vor Ladepipeline und Platzschreiben), Abdruck und WeltLeser in den Weltdaten (vor dem Lader), erstes Brücken-Skript für den IdbAdapter, Einstieg ins Bauwerkzeug und zwei erste Core-Stories (Engpass-Regeldaten, Geldrechnung)."
+#   start: "2027-01-25"
+#   end: "2027-02-07"
 # Kopf von Sprint 3 vor der Umstellung (production/sprints/sprint-003.md):
 #   sprint: 3
 #   goal: "Simulationskern über das Kern-Gerüst hinaus (Spielzeit und Zielzeit, Warteschlange, Prüfsumme, Planungsformeln), Spielstand-Epic nach bestandenem WebKit-Rollback-Test geöffnet (FakeAdapter, LWSS-Format, Sicherungsformeln), Weltdaten-Grundlagen (Schema, Fixture M); gerätegebundene Prüfbrücken gebündelt im Geräteblock iPhone."
@@ -32,10 +37,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 4
-goal: "Foundation-Wege geöffnet: Besitzer und Terminkalender im Simulationskern (vor dem Kommando-Log), Fehlerinjektion, Datenprüfsumme und Wertbaum-Einbindung im Spielstand (vor Ladepipeline und Platzschreiben), Abdruck und WeltLeser in den Weltdaten (vor dem Lader), erstes Brücken-Skript für den IdbAdapter, Einstieg ins Bauwerkzeug und zwei erste Core-Stories (Engpass-Regeldaten, Geldrechnung)."
-start: "2027-01-25"
-end: "2027-02-07"
+sprint: 5
+goal: "Erste Glieder der Foundation-Ketten aus Sprint 4: Kommando-Log im Simulationskern, Weltdaten-Lader Stufe 1, Ladepipeline, Platzschreiben und Brücke Schreiben und Lesen im Spielstand; dazu die Datenmodelle von Liniennetz, Wirtschaft, Schiffe und Fracht als Vorstufe ihrer Modulhüllen."
+start: "2027-02-08"
+end: "2027-02-21"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -442,3 +447,114 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-13"
+
+  # --- Sprint 5 (production/sprints/sprint-005.md), angehängt 2026-12-13 ---
+  # Keine Story dieses Sprints braucht das iPhone; es gibt keinen Geräteblock.
+  - id: "simulationskern-018"
+    name: "Kommando-Log, wirkungsfreie Prüfung und Annahme"
+    file: "production/epics/simulationskern/story-018-kommando-log-und-annahme.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-008"
+    name: "Lader Stufe 1 und Anfang Stufe 2 (Abdruck, leer, Felder, Zahlen)"
+    file: "production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-010"
+    name: "Ladepipeline Schritte 1 bis 3: Beanspruchen, Plätze lesen, Platz wählen"
+    file: "production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-006"
+    name: "Datenmodell Konto, Periode, Kaufmarke und Hauptbuch"
+    file: "production/epics/wirtschaft/story-006-datenmodell-konto-und-hauptbuch.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-026"
+    name: "Brücken-Skript: Schreiben, Lesen, Löschen und Bestätigung"
+    file: "production/epics/spielstand/story-026-bruecke-schreiben-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-003"
+    name: "Zustandsklasse der Linie und tiefe Kopie"
+    file: "production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-012"
+    name: "Platzschreiben: Bestätigung, eine Transaktion, nicht gesichert"
+    file: "production/epics/spielstand/story-012-platzschreiben.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "schiffe-005"
+    name: "Datenmodell Schiff, Posten, Zustand und Reise"
+    file: "production/epics/schiffe/story-005-datenmodell-schiff-posten-reise.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-001"
+    name: "Ladung, Kennung und Zustandsobjekt"
+    file: "production/epics/fracht/story-001-ladung-kennung-zustand.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-004"
+    name: "Verifikation JSON-Strings und SHA-256 (headless)"
+    file: "production/epics/weltdaten/story-004-verifikation-json-und-hash-headless.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "engpass-002"
+    name: "Formeln Schwere, Kai-Last und kurze Liegezeit"
+    file: "production/epics/engpass/story-002-formeln-schwere-last-liegezeit.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-021"
+    name: "Bauwerkzeug, Abdrücke je Version und Kennungsliste"
+    file: "production/epics/weltdaten/story-021-bau-abdruecke-kennungen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
