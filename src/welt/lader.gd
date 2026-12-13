@@ -1,8 +1,8 @@
 ## Lader der Regeldaten (ADR-0004 Abschnitt 5). Nimmt Dateiinhalte als Text, kein Dateizugriff.
-## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und Stufe 2 im Abschnitt `welt` bis `verweis`
-## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, `kennung`, `verweis`). Stufe 2 meldet
-## den ersten Verstoß in der Reihenfolge der Weltdaten Regel 13; weitere Arten ergänzen spätere
-## Stories an `_pruefe_welt`.
+## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und Stufe 2 im Abschnitt `welt` bis `distanz_tabelle`
+## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, `kennung`, `verweis`,
+## `region_ohne_hafen`, `distanz_tabelle`). Stufe 2 meldet den ersten Verstoß in der Reihenfolge der
+## Weltdaten Regel 13. Die Dateireihenfolge ist bedeutungslos: `WeltLeser` sortiert beim Bau.
 class_name RegeldatenLader
 extends RefCounted
 
@@ -76,8 +76,7 @@ func _stufe_2(buendel: Dictionary) -> Verstoss:
 	return _pruefe_welt(buendel[_WELT] as Dictionary)
 
 
-# Abschnitt `welt` in der Reihenfolge der Regel 13. Weitere Arten (`region_ohne_hafen`,
-# `distanz_tabelle`) hängt Story 010 hinter `_verweise_pruefen` an.
+# Abschnitt `welt` in der Reihenfolge der Regel 13.
 func _pruefe_welt(welt: Dictionary) -> Verstoss:
 	var v: Verstoss = _tabellen_pruefen(welt)
 	if v == null:
@@ -90,6 +89,10 @@ func _pruefe_welt(welt: Dictionary) -> Verstoss:
 		v = _kennungen_pruefen(welt)
 	if v == null:
 		v = _verweise_pruefen(welt)
+	if v == null:
+		v = _regionen_ohne_hafen_pruefen(welt)
+	if v == null:
+		v = _distanztabelle_pruefen(welt)
 	return v
 
 
@@ -176,6 +179,43 @@ func _verweise_pruefen(welt: Dictionary) -> Verstoss:
 			var wert: int = Ganzzahl.lesen(eintrag[String(ziel[2])]).wert
 			if not (ziel[3] as Dictionary).has(wert):
 				return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_VERWEIS, _WELT, ziel[2], _kennung(ziel[1], eintrag))
+	return null
+
+
+# Region ohne Hafen: jede Region muss von mindestens einem Hafen per `region_id` getroffen werden.
+# Gemeldet wird die kleinste Kennung ohne Hafen (Feld `id`, Kennung der Region).
+func _regionen_ohne_hafen_pruefen(welt: Dictionary) -> Verstoss:
+	var belegt: Dictionary = {}
+	for roh: Variant in welt["haefen"] as Array:
+		belegt[Ganzzahl.lesen((roh as Dictionary)["region_id"]).wert] = true
+	var ohne: Array[int] = []
+	for id: int in _kennungen_von(welt["regionen"] as Array).keys():
+		if not belegt.has(id):
+			ohne.append(id)
+	if ohne.is_empty():
+		return null
+	ohne.sort()
+	return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_REGION_OHNE_HAFEN, _WELT, &"id", str(ohne[0]))
+
+
+# Distanztabelle: je Zeile `hafen_a` < `hafen_b`, kein Paar doppelt, alle n(n-1)/2 Paare vorhanden.
+# Zeilen werden in Dateireihenfolge geprüft (erste fehlerhafte Zeile), fehlende Paare aufsteigend.
+# Die Dreiecksregel und das Toleranzband laufen nicht auf dem Gerät (GDD Edge Cases).
+func _distanztabelle_pruefen(welt: Dictionary) -> Verstoss:
+	var gesehen: Dictionary = {}
+	for roh: Variant in welt["distanzen"] as Array:
+		var eintrag: Dictionary = roh as Dictionary
+		var a: int = Ganzzahl.lesen(eintrag["hafen_a"]).wert
+		var b: int = Ganzzahl.lesen(eintrag["hafen_b"]).wert
+		if a >= b or gesehen.has(Vector2i(a, b)):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_DISTANZ_TABELLE, _WELT, &"hafen_a", _kennung(&"distanz", eintrag))
+		gesehen[Vector2i(a, b)] = true
+	var ids: Array = _kennungen_von(welt["haefen"] as Array).keys()
+	ids.sort()
+	for i: int in ids.size():
+		for j: int in range(i + 1, ids.size()):
+			if not gesehen.has(Vector2i(ids[i] as int, ids[j] as int)):
+				return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_DISTANZ_TABELLE, _WELT, &"distanzen", "%d:%d" % [ids[i], ids[j]])
 	return null
 
 

@@ -19,6 +19,10 @@ const ART_BEREICH: StringName = &"bereich"
 const ART_KENNUNG: StringName = &"kennung"
 ## Art: Ein Verweis trifft keinen Eintrag (Stufe 2).
 const ART_VERWEIS: StringName = &"verweis"
+## Art: Eine Region hat keinen Hafen (Stufe 2).
+const ART_REGION_OHNE_HAFEN: StringName = &"region_ohne_hafen"
+## Art: Die Distanztabelle ist nicht lückenlos, hat ein Paar doppelt oder `hafen_a` >= `hafen_b` (Stufe 2).
+const ART_DISTANZ_TABELLE: StringName = &"distanz_tabelle"
 
 ## Stufe der Prüfreihenfolge (1 bis 6).
 var stufe: int = 0

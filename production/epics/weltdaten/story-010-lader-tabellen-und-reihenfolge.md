@@ -1,12 +1,12 @@
 # Story 010: Lader Stufe 2, Tabellen und feste Prüfreihenfolge
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regeln 5, 8, 13, AC-13, AC-17):*
 
-- [ ] Eine fehlende oder doppelte Distanzzeile, `hafen_a` ≥ `hafen_b` ergeben die Art `distanz_tabelle`; eine Region ohne Hafen ergibt `region_ohne_hafen`; eine leere Distanztabelle ergibt `tabelle_leer`.
-- [ ] Ein Katalog mit je einem Verstoß jeder der acht Arten meldet in der Reihenfolge aus Regel 13 jeweils die erste Art, wenn die vorherigen behoben sind.
-- [ ] `M` in verwürfelter Reihenfolge geladen und durchlaufen liefert Kennungen aufsteigend und Paare (1,2), (1,3), (1,4), (2,3), (2,4), (3,4); die Reihenfolge der Datei ändert den Abdruck nicht.
+- [x] Eine fehlende oder doppelte Distanzzeile, `hafen_a` ≥ `hafen_b` ergeben die Art `distanz_tabelle`; eine Region ohne Hafen ergibt `region_ohne_hafen`; eine leere Distanztabelle ergibt `tabelle_leer`.
+- [x] Ein Katalog mit je einem Verstoß jeder der acht Arten meldet in der Reihenfolge aus Regel 13 jeweils die erste Art, wenn die vorherigen behoben sind.
+- [x] `M` in verwürfelter Reihenfolge geladen und durchlaufen liefert Kennungen aufsteigend und Paare (1,2), (1,3), (1,4), (2,3), (2,4), (3,4); die Reihenfolge der Datei ändert den Abdruck nicht.
 
 ---
 
@@ -57,6 +57,7 @@ Die Tabellenprüfung braucht gültige Kennungen und Verweise, deshalb steht sie 
 
 - `src/welt/lader.gd`
 - `tests/unit/weltdaten/weltdaten_lader_tabellen_test.gd`
+- `src/welt/verstoss.gd` (Arten `region_ohne_hafen`, `distanz_tabelle`)
 
 ---
 
@@ -72,7 +73,7 @@ Die Tabellenprüfung braucht gültige Kennungen und Verweise, deshalb steht sie 
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_lader_tabellen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün
 
 ---
 
@@ -80,3 +81,13 @@ Die Tabellenprüfung braucht gültige Kennungen und Verweise, deshalb steht sie 
 
 - Depends on: `production/epics/weltdaten/story-009-lader-bereiche-kennungen-verweise.md`
 - Unlocks: `production/epics/weltdaten/story-011-lader-startbudget-messung.md`, `production/epics/weltdaten/story-023-integration-ladefehler-start.md`, `production/epics/weltdaten/story-024-integration-regeldatenwechsel.md`
+
+---
+
+## Completion Notes
+
+- Umgesetzt: `_regionen_ohne_hafen_pruefen` und `_distanztabelle_pruefen` hinter `_verweise_pruefen`; zwei neue Arten in `Verstoss`.
+- Entscheidungen: `region_ohne_hafen` meldet die kleinste Region ohne Hafen (Feld `id`, Kennung = Region). `distanz_tabelle` prüft Zeilen in Dateireihenfolge (erste mit `hafen_a` >= `hafen_b` oder doppeltem Paar, Feld `hafen_a`, Kennung `a:b`), danach fehlende Paare aufsteigend (Feld `distanzen`, Kennung `a:b`). Dreiecksregel und Toleranzband nicht geprüft (GDD Edge Cases).
+- Sortierung: unverändert in `WeltLeser` beim Bau; Test belegt AC-3 samt Abdruck.
+- Offen/fremd: `simulationskern_uhr_rueckfrage_test > test_uhr_genau_schwelle_rechnet` schlägt fehl (andere Instanz, `src/kern` geändert); nicht angefasst.
+- Review: keine BLOCKING-Befunde; Selbstprüfung nach code-review-Kernphasen (Typisierung, Doc-Kommentare, Reihenfolge, kein Dictionary-Iterieren über Regeldaten im Kern, da `src/welt`).
