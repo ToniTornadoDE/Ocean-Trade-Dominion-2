@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Wertet die Protokolldateien des Abbruchtests aus (Spielstand-Story 002 und 003, ADR-0002).
 
-Aufruf: auswerten.py --protokoll ORDNER [--fall a|b|beide|puffer] [--lauf ID] [--soll N] [--ersatz]
+Aufruf: auswerten.py --protokoll ORDNER [--fall a|b|beide|puffer|schluessel] [--lauf ID] [--soll N] [--ersatz]
   --fall a      (Standard) Fall A, Soll 50. Ohne --lauf gilt der Lauf der neuesten Fall-A-Datei.
   --fall b      Fall B, Soll 20 unterbrochene Versuche; zählt nur Versuche, die nicht durchliefen.
                 Zeilen des Chromium-Ersatzes (ersatz=true) zählen nur mit --ersatz, und dann nur sie.
   --fall beide  beide Fälle, Soll 50 und 20, plus Gesamturteil "bestanden", "Befund" oder "offen".
   --fall puffer Prüftest Brücke A (Story 023), Soll 100 Runden je Weg; Urteil je Gerät (iPhone, Chromium) und der Weg für IdbAdapter.
                Exit 0 nur, wenn beide Geräte vorliegen und ein Weg auf beiden besteht (Puffer vor Base64).
+  --fall schluessel Prüftest Brücke B (Story 024): je Gerät der neueste Lauf mit vier Prüfungen (laden, reihenfolge, bigint, laenge).
+               Exit 0 nur, wenn iPhone und Chromium vorliegen und alle vier Prüfungen auf beiden bestehen.
 Gleiche Regeln wie Block.werte_fall_a_aus, Block.werte_fall_b_aus und Block.gesamturteil
 in tests/web/rollback_block.gd. Exit 0 nur bei BESTANDEN bzw. "bestanden". Das Gesamturteil ist
 eine Ableitung; den Rollback-Entscheid (ADR-Klausel) trifft der Nutzer.
@@ -115,15 +117,54 @@ def puffer(zeilen, soll):
     return 1
 
 
+PRUEFUNGEN = ("laden", "reihenfolge", "bigint", "laenge")
+
+
+def schluessel(zeilen):
+    """Prüftest Brücke B (Story 024): je Gerät der neueste Lauf, je Prüfung ein Urteil; Regel wie
+    pruefbruecke_schluessel.gd werte_pruefung_aus. Vollständig erst, wenn iPhone und Chromium vorliegen."""
+    nur = [z for z in zeilen if z.get("art") == "bruecke_schluessel"]
+    gesamt = {}
+    for g in sorted({geraet(z) for z in nur}):
+        lauf = str([z for z in nur if geraet(z) == g][-1]["lauf"])
+        urteile = []
+        for pruefung in PRUEFUNGEN:
+            ws = [z for z in nur if geraet(z) == g and str(z["lauf"]) == lauf and z.get("pruefung") == pruefung]
+            if not ws:
+                u = "UNVOLLSTAENDIG"
+            elif any(not z.get("bestanden") for z in ws):
+                u = "BEFUND"
+            else:
+                u = "BESTANDEN"
+            urteile.append(u)
+            print(f"Brücke B, {g}, Lauf {lauf}, {pruefung}: {u}"
+                  + "".join(f" ({z.get('befund')})" for z in ws if z.get("befund"))
+                  + "".join(f" [{z.get('detail')}]" for z in ws[-1:] if z.get("detail")))
+        gesamt[g] = "BEFUND" if "BEFUND" in urteile else ("BESTANDEN" if all(u == "BESTANDEN" for u in urteile) else "UNVOLLSTAENDIG")
+    fehlt = [g for g in ("iPhone", "Chromium/anderes") if g not in gesamt]
+    for g in fehlt:
+        print(f"  Gerät ohne Lauf: {g}")
+    if fehlt:
+        print("Gesamtauswertung: offen (nicht beide Geräte)")
+        return 1
+    if all(u == "BESTANDEN" for u in gesamt.values()):
+        print("Gesamtauswertung: bestanden")
+        return 0
+    print(f"Gesamtauswertung: {'Befund' if 'BEFUND' in gesamt.values() else 'offen'} ({gesamt})")
+    return 1
+
+
 p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
 p.add_argument("--protokoll", required=True)
-p.add_argument("--fall", choices=["a", "b", "beide", "puffer"], default="a")
+p.add_argument("--fall", choices=["a", "b", "beide", "puffer", "schluessel"], default="a")
 p.add_argument("--lauf")
 p.add_argument("--soll", type=int)
 p.add_argument("--ersatz", action="store_true")
 a = p.parse_args()
 
 zeilen = lade(a.protokoll)
+if a.fall == "schluessel":
+    sys.exit(schluessel(zeilen))
 if a.fall == "puffer":
     sys.exit(puffer(zeilen, a.soll or 100))
 if a.fall == "a":

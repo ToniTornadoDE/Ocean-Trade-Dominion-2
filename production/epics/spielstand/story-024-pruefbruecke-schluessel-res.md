@@ -1,12 +1,12 @@
 # Story 024: Prüftest Brücke B — binäre Schlüssel, `getBigInt64`, `res://`-Laden, Base64
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -55,7 +55,10 @@
 
 ## Files
 
-- `tests/web/pruefbruecke_schluessel.gd`
+- `tests/web/pruefbruecke_schluessel.gd` und `.tscn`
+- `tests/web/testgeruest_web.gd` (Weiche `?szene=schluessel`)
+- `tools/versuchsprotokoll-server/auswerten.py` und `README.md` (`--fall schluessel`)
+- `tests/unit/spielstand/spielstand_pruefbruecke_schluessel_test.gd`
 - `tests/web/rollback_bruecke.js`
 - `production/qa/evidence/spielstand-pruefbruecke-schluessel.md`
 
@@ -73,7 +76,7 @@
 **Required evidence**:
 - Integration: dokumentierter Lauf in `production/qa/evidence/spielstand-pruefbruecke-schluessel.md` (Chromium und iPhone).
 
-**Status**: [ ] Not yet created
+**Status**: [~] Beleg mit Anleitung angelegt; Chromium- und iPhone-Lauf offen
 
 ---
 
@@ -81,3 +84,18 @@
 
 - Depends on: `production/epics/spielstand/story-023-pruefbruecke-puffer.md`
 - Unlocks: Story 025, 026
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-13: In Progress, Gerätelauf offen.** Alles ohne Gerät ist umgesetzt: Szene `?szene=schluessel` mit vier Prüfungen (laden, reihenfolge, bigint, laenge), Brücken-Funktionen, Auswertung `--fall schluessel`, 10 Unit-Tests (Suite 431 Tests, Exit 0), Export des Presets Testbau, Anleitung im Beleg.
+
+| AC | Nachweis |
+|---|---|
+| AC 1 Reihenfolge | Browser: Prüfung `reihenfolge` (offen). Logik: `test_bytevergleich_der_schluessel_folgt_der_numerischen_reihenfolge`, `test_reihenfolge_besteht_bei_gleicher_liste_und_nennt_die_erste_abweichung` |
+| AC 2 getBigInt64 | Browser: Prüfung `bigint` (offen). Logik: `test_bigint_*`; JS-Teil in Node geprüft |
+| AC 3 res://-Laden | Browser: Prüfung `laden` (offen) |
+| AC 4 Längen | Browser: Prüfung `laenge` (offen). Godot: `test_base64_laengen_aus_ac_11_gelten_in_godot` |
+
+Entscheidungen: Schlüssel sind 16 Byte (Log-Index, dann Generation, je 8 Byte Big Endian), so liest der Verweis "je 8 Byte" in ADR-0002 §3. Eigene Datenbank statt `plaetze`, damit Rollback-Daten unberührt bleiben. Bytes laufen als Base64 (Entscheid Story 023, vorläufig).

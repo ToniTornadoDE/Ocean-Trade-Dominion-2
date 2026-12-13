@@ -321,7 +321,7 @@ stories:
     name: "[iPhone] Prüftest Brücke B: binäre Schlüssel, getBigInt64, res://-Laden, Base64"
     file: "production/epics/spielstand/story-024-pruefbruecke-schluessel-res.md"
     priority: nice-to-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1.5
     blocker: ""

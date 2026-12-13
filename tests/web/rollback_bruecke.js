@@ -7,7 +7,7 @@
   const DB_NAME = "linienwerk_rollback_spike";
   const S = {
     bereit: false, fehler: "", durability: "", zaehler: null, zaehlerFertig: false,
-    abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, marker: null, markerGelesen: false, markerGeschrieben: false, fallBFertig: false, fallBAbbruch: false, fallBFehler: "", t2Fertig: false, t2Dauer: -1, platzA: null, waechter: null, pTyp: "", pLaenge: -1, pBytes: null, pAbgelegt: false, pGelesen: false, pGelesenBytes: null, ok: {}, datei: {}
+    abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, marker: null, markerGelesen: false, markerGeschrieben: false, fallBFertig: false, fallBAbbruch: false, fallBFehler: "", t2Fertig: false, t2Dauer: -1, platzA: null, waechter: null, pTyp: "", pLaenge: -1, pBytes: null, pAbgelegt: false, pGelesen: false, pGelesenBytes: null, sBereit: false, sFehler: "", sAbgelegt: false, sGelesen: false, sKeysJson: "", bigJson: "", ok: {}, datei: {}
   };
 
   function bytesAusBase64(b64) {
@@ -191,6 +191,73 @@
       t.oncomplete = function () { S.pGelesenBytes = (g.result instanceof ArrayBuffer) ? g.result : null; S.pGelesen = true; };
       t.onerror = t.onabort = function () { S.fehler = "Puffer lesen: " + (t.error || "abgebrochen"); S.pGelesen = true; };
     },
+    // Prüftest Brücke B (Spielstand-Story 024, ADR-0002 §3 und Verification Required 3 bis 5):
+    // eigene Datenbank "linienwerk_bruecke_schluessel", Store "journal"; die Rollback-Datenbank bleibt unberührt.
+    // Öffnet die Datenbank und leert den Store; S.sBereit gilt erst nach oncomplete des Leerens.
+    schluesselOeffnen: function () {
+      S.sBereit = false; S.sFehler = "";
+      const o = indexedDB.open("linienwerk_bruecke_schluessel", 1);
+      o.onupgradeneeded = function () { o.result.createObjectStore("journal"); };
+      o.onerror = function () { S.sFehler = "Schlüssel-DB: " + o.error; S.sBereit = true; };
+      o.onsuccess = function () {
+        S.sDb = o.result;
+        const t = S.sDb.transaction(["journal"], "readwrite");
+        t.objectStore("journal").clear();
+        t.oncomplete = function () { S.sBereit = true; };
+        t.onerror = t.onabort = function () { S.sFehler = "Leeren: " + (t.error || "abgebrochen"); S.sBereit = true; };
+      };
+    },
+    // Legt die Text-Schlüssel "waechter" und "ersetzen_offen" sowie je Eintrag der Liste (JSON, Base64
+    // eines 16-Byte-Schlüssels) einen Eintrag mit binärem ArrayBuffer-Schlüssel ab, in Listenreihenfolge.
+    schluesselAblegen: function (jsonListe) {
+      S.sAbgelegt = false;
+      const liste = JSON.parse(jsonListe);
+      const t = S.sDb.transaction(["journal"], "readwrite");
+      const st = t.objectStore("journal");
+      st.put(bytesAusBase64("AAAAAAAAAAE=").buffer.slice(0), "waechter");
+      st.put(bytesAusBase64("AAAAAAAAAAE=").buffer.slice(0), "ersetzen_offen");
+      liste.forEach(function (b64) {
+        const u = bytesAusBase64(b64);
+        st.put(u.buffer.slice(0), u.buffer.slice(0));
+      });
+      t.oncomplete = function () { S.sAbgelegt = true; };
+      t.onerror = t.onabort = function () { S.sFehler = "Schlüssel ablegen: " + (t.error || "abgebrochen"); S.sAbgelegt = true; };
+    },
+    // Liest die Schlüssel in der Reihenfolge der Datenbank (Cursor, aufsteigend). Text: "T:<name>".
+    // Binär (16 Byte): "B:<Log-Index>:<Generation>", beide mit DataView.getBigInt64 (Big Endian) gelesen
+    // und als Dezimaltext, nie als Number. Ergebnis als JSON-Text in S.sKeysJson.
+    schluesselLesen: function () {
+      S.sGelesen = false; S.sKeysJson = "";
+      const out = [];
+      const t = S.sDb.transaction(["journal"], "readonly");
+      const c = t.objectStore("journal").openKeyCursor();
+      c.onsuccess = function () {
+        const cur = c.result;
+        if (!cur) return;
+        const k = cur.key;
+        if (typeof k === "string") out.push("T:" + k);
+        else if (k instanceof ArrayBuffer && k.byteLength === 16) {
+          const dv = new DataView(k);
+          out.push("B:" + dv.getBigInt64(0, false).toString() + ":" + dv.getBigInt64(8, false).toString());
+        } else out.push("?:" + Object.prototype.toString.call(k));
+        cur.continue();
+      };
+      t.oncomplete = function () { S.sKeysJson = JSON.stringify(out); S.sGelesen = true; };
+      t.onerror = t.onabort = function () { S.sFehler = "Schlüssel lesen: " + (t.error || "abgebrochen"); S.sGelesen = true; };
+    },
+    // Liest jeden Wert der Liste (JSON, Base64 von je 8 Byte Big Endian) mit DataView.getBigInt64 und
+    // vergleicht benachbarte Werte als BigInt. S.bigJson: {"werte": [Dezimaltext], "vergleich": ["<", "=", ">"]}.
+    bigintPruefen: function (jsonListe) {
+      const werte = JSON.parse(jsonListe).map(function (b64) {
+        const u = bytesAusBase64(b64);
+        return new DataView(u.buffer).getBigInt64(0, false);
+      });
+      const vergleich = [];
+      for (let i = 1; i < werte.length; i++) vergleich.push(werte[i - 1] < werte[i] ? "<" : (werte[i - 1] === werte[i] ? "=" : ">"));
+      S.bigJson = JSON.stringify({ werte: werte.map(function (w) { return w.toString(); }), vergleich: vergleich });
+    },
+    // Länge des Base64-Texts nach dem Dekodieren mit atob, in Byte.
+    base64Laenge: function (b64) { return bytesAusBase64(b64).length; },
     // Schickt eine Protokollzeile an den Server; S.ok[k] und S.datei[k] melden das Ergebnis.
     post: function (zeile, k) {
       S.ok[k] = undefined;
