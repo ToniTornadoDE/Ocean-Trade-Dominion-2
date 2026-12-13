@@ -705,11 +705,11 @@ stories:
     name: "Export LWEX aus gespeicherten Bytes"
     file: "production/epics/spielstand/story-016-export-lwex.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-015"
     name: "Ladepipeline Schritt 4: Formatmigration"
     file: "production/epics/spielstand/story-015-formatmigration.md"
