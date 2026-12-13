@@ -12,12 +12,17 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 8 (production/sprints/sprint-008.md). Die ersten achtzig Einträge unter
-# stories stammen aus Sprint 1 bis 7. Die achtundsechzig aus Sprint 1 bis 6 und zehn
-# der zwölf aus Sprint 7 stehen auf done. spielstand-029 und spielstand-028 sind der
-# Übertrag aus Sprint 7: headless umgesetzt, Gerätenachweis offen; ihr Status wurde bei
-# dieser Umstellung von backlog auf in-progress gesetzt, passend zum Status In Progress
-# in ihren Story-Dateien. Die Einträge von Sprint 8 folgen am Ende.
+# Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
+# unter stories stammen aus Sprint 1 bis 8. Dreiundachtzig davon stehen auf done.
+# spielstand-029 und spielstand-028 (Sprint 7) sowie weltdaten-011 (Sprint 8) warten
+# weiter nur auf den Gerätenachweis. simulationskern-028 (Sprint 8) wurde bei dieser
+# Umstellung von ready-for-dev auf in-progress gesetzt, passend zum Status In Progress
+# in der Story-Datei. Die Einträge von Sprint 9 folgen am Ende.
+# Kopf von Sprint 8 vor der Umstellung (production/sprints/sprint-008.md):
+#   sprint: 8
+#   goal: "Lade- und Nachholweg des Kerns: Nachholen in Zeitscheiben, Laden mit Platzwahl und Schreibfehlern, Journal-Frist mit Sichern hängt; im Spielstand Export-Text mit Dateiname und die Zustände Ohne Speicher, Gesperrt und Speicher voll; im Bauwerkzeug Bogenzahl, Knick und Überlauf; dazu die Gerätenachweise der drei Übertragsstories aus Sprint 7."
+#   start: "2027-03-22"
+#   end: "2027-04-04"
 # Kopf von Sprint 7 vor der Umstellung (production/sprints/sprint-007.md):
 #   sprint: 7
 #   goal: "Vollständiger Weltdaten-Lader als Tor zur Core-Kette; im Simulationskern Journal vor Wirkung, Standardszenario SZ, Uhr-Plausibilität und Architektur-Scan; im Spielstand Export LWEX, Formatmigration, Tab- und App-Erkennung und Web-Testbau gegen den IdbAdapter; dazu die Formel abstand_s in Fracht, die Land-Kollision im Bauwerkzeug und der HausfarbenLeser."
@@ -55,10 +60,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 8
-goal: "Lade- und Nachholweg des Kerns: Nachholen in Zeitscheiben, Laden mit Platzwahl und Schreibfehlern, Journal-Frist mit Sichern hängt; im Spielstand Export-Text mit Dateiname und die Zustände Ohne Speicher, Gesperrt und Speicher voll; im Bauwerkzeug Bogenzahl, Knick und Überlauf; dazu die Gerätenachweise der drei Übertragsstories aus Sprint 7."
-start: "2027-03-22"
-end: "2027-04-04"
+sprint: 9
+goal: "Kontrollverlauf nach Regel 17 mit Zwischenständen und Abschluss von Laden scheitert ganz; Beginn der Core-Ketten von Wirtschaft (Regeldaten, Testgerüst, Erlösformeln), Liniennetz (Taktstufen) und Schiffe (Zeitformeln, Flottengrenze); im Spielstand der Ablauf des Ersetzens; dazu Lücken-Stories für die vier In-Progress-Stories des Kerns ohne einplanbaren Abschluss."
+start: "2027-04-05"
+end: "2027-04-18"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -858,10 +863,10 @@ stories:
     name: "Journal-Frist und Sichern hängt"
     file: "production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: ""
+    blocker: "AC-77 Fall 2 hängt an simulationskern-037/038; beide hängen an simulationskern-030 (Zyklus, Lücke L1 in sprint-009.md)"
     completed: ""
   - id: "weltdaten-011"
     name: "[iPhone] Lader-Startbudget, Messung (Übertrag aus Sprint 7)"
@@ -871,4 +876,143 @@ stories:
     owner: ""
     estimate_days: 0.5
     blocker: ""
+    completed: ""
+
+  # --- Sprint 9 (production/sprints/sprint-009.md), angehängt 2026-12-13 ---
+  # Fünf der sechs Ready-Stories, die story_graph.py --frei am 2026-12-13 nach Commit
+  # f1582916 meldete, dazu fünf Stories, deren einzige offene Abhängigkeit eine Story
+  # dieses Sprints ist, und der Abschluss von simulationskern-032.
+  # Die neuen Einträge stehen auf status ready-for-dev.
+  # Reihenfolge innerhalb des Sprints, jeweils nacheinander mergen:
+  #   Kontrollverlauf: simulationskern-033, dann -036 und -034, dann -032
+  #   Schiffe (src/systeme/schiffe/schiffe_formeln.gd): schiffe-002, dann schiffe-004
+  #   Wirtschaft: wirtschaft-001, dann wirtschaft-007 und wirtschaft-003
+  # Übertrag ohne einplanbaren Abschluss (0 h, Blocker siehe Lücken L1, L3, L4 im Plan):
+  #   simulationskern-024, -030, -046 waren in Sprint 8 Nachrücker ohne Eintrag.
+  #   simulationskern-028 steht oben im Block von Sprint 8.
+  - id: "simulationskern-033"
+    name: "Kontrollverlauf nach Regel 17"
+    file: "production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-036"
+    name: "Zwischenstände, Verdrängung und begrenzte Versuche"
+    file: "production/epics/simulationskern/story-036-zwischenstaende-und-versuche.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-032"
+    name: "Laden scheitert ganz und Klasse-B-Änderung (Abschluss AC-48)"
+    file: "production/epics/simulationskern/story-032-laden-scheitert-ganz.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    estimate_days: 0.5
+    blocker: "AC-48 wartet auf die Zwischenstände aus simulationskern-036"
+    completed: ""
+  - id: "wirtschaft-001"
+    name: "Regeldaten Wirtschaft laden und prüfen"
+    file: "production/epics/wirtschaft/story-001-regeldaten-wirtschaft-pruefen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-002"
+    name: "Taktstufen und Planungsformeln"
+    file: "production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "schiffe-002"
+    name: "Zeitformeln reise_s, liegezeit_s und halt_s"
+    file: "production/epics/schiffe/story-002-zeitformeln-reise-liegezeit-halt.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-007"
+    name: "Doubles, Fixtures und Test-Seams für Wirtschaft"
+    file: "production/epics/wirtschaft/story-007-doubles-fixtures-und-seams.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "schiffe-004"
+    name: "Ereignislast und Flottengrenze flotte_grenze"
+    file: "production/epics/schiffe/story-004-flottengrenze-formeln.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-019"
+    name: "Ersetzen — Ablauf mit neuer Generation"
+    file: "production/epics/spielstand/story-019-ersetzen-ablauf.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-003"
+    name: "Formeln Erlös je TEU, nächster Stichtag und Periodennummer"
+    file: "production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-034"
+    name: "Stabile Kennungen im Kontrollverlauf"
+    file: "production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-024"
+    name: "Ereignisstrom, Puffer und Überspringen (Übertrag)"
+    file: "production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md"
+    priority: nice-to-have
+    status: in-progress
+    owner: ""
+    estimate_days: 0
+    blocker: "AC-31 Teil Logbuch-Zusammenfassungen: keine Story im Backlog (Lücke L4 in sprint-009.md)"
+    completed: ""
+  - id: "simulationskern-030"
+    name: "Wiedergabe aus Platz und Journal (Übertrag)"
+    file: "production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md"
+    priority: nice-to-have
+    status: in-progress
+    owner: ""
+    estimate_days: 0
+    blocker: "AC-43 braucht den Sicherungs-Seam in Nachholen; 038/044 hängen selbst an 030 (Zyklus, Lücke L1 in sprint-009.md)"
+    completed: ""
+  - id: "simulationskern-046"
+    name: "Kern.fehler_melden als einzige Meldestelle (Übertrag)"
+    file: "production/epics/simulationskern/story-046-kern-fehler-melden.md"
+    priority: nice-to-have
+    status: in-progress
+    owner: ""
+    estimate_days: 0
+    blocker: "AC-7: fracht_zustand.gd und geld_rechnung.gd stehen in BEKANNT; keine Story stellt sie um (Lücke L3 in sprint-009.md)"
     completed: ""
