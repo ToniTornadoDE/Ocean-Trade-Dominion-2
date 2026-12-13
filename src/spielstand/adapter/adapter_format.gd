@@ -71,6 +71,19 @@ static func text_schluessel(text: String) -> PackedByteArray:
 	return text.to_utf8_buffer()
 
 
+## Bündelt Schlüssel-Wert-Paare für die Brücke (Story 019): u32 Anzahl, je Paar u32 Länge und
+## Bytes des Schlüssels, u32 Länge und Bytes des Werts, alles Big Endian. Die Brücke teilt den
+## Puffer wieder auf.
+static func paare_buendeln(schluessel: Array[PackedByteArray], werte: Array[PackedByteArray]) -> PackedByteArray:
+	var aus: PackedByteArray = _u32_bytes(schluessel.size())
+	for i: int in schluessel.size():
+		aus.append_array(_u32_bytes(schluessel[i].size()))
+		aus.append_array(schluessel[i])
+		aus.append_array(_u32_bytes(werte[i].size()))
+		aus.append_array(werte[i])
+	return aus
+
+
 ## Baut die Antwort von lesen_alle aus Text-Einträgen und Journal-Einträgen.
 ## [param eintraege] bildet den Hex-Schlüssel auf [code][schluessel, wert][/code] ab und
 ## ist bereits sortiert.

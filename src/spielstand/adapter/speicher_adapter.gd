@@ -51,6 +51,16 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 		generation: int) -> void
 
 
+## (Story 019, Spielstand Regel 17) Ersetzt in einer einzigen Transaktion auf dem Store
+## `journal` alle Einträge durch die Paare aus [param schluessel] und [param werte] (gleiche
+## Länge, Schlüssel nach [method AdapterFormat.journal_schluessel]) und löscht die Marke
+## ersetzen_offen. Text-Schlüssel außer der Marke bleiben. Scheitert sie, rollt alles zurück
+## (alte Einträge und Marke bleiben). Wächterprüfung wie bei [method schreiben]; Ergebnis nur
+## über [signal fertig], ohne Daten.
+@abstract func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray],
+		werte: Array[PackedByteArray], generation: int) -> void
+
+
 ## Liest alle Einträge eines Stores. Beim Journal liefert die Antwort die Text-Schlüssel
 ## getrennt von den Einträgen (Format: [AdapterFormat]).
 @abstract func lesen_alle(auftrag_id: int, store: StringName) -> void

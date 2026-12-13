@@ -966,11 +966,11 @@ stories:
     name: "Ersetzen — Ablauf mit neuer Generation"
     file: "production/epics/spielstand/story-019-ersetzen-ablauf.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "wirtschaft-003"
     name: "Formeln Erlös je TEU, nächster Stichtag und Periodennummer"
     file: "production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md"

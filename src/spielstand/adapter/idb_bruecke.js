@@ -262,6 +262,36 @@
         os.delete(IDBKeyRange.bound(new ArrayBuffer(0), alsPuffer(bis)));
       });
     },
+    // Ersetzt im Store journal alle Einträge durch die gebündelten Paare (u32 Anzahl, je Paar u32
+    // Länge + Schlüssel, u32 Länge + Wert, Big Endian; Schlüssel 16 Byte) und löscht die Marke
+    // ersetzen_offen, alles in einer Transaktion mit Wächterprüfung. Bei Fehler rollt alles zurück.
+    journal_ersetzen: function (auftragId, paareBase64, generationBase64) {
+      const paare = [];
+      try {
+        const b = ausBase64(paareBase64);
+        const u32 = function (p) {
+          if (p + 4 > b.length) throw new Error("Ende");
+          return ((b[p] << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3]) >>> 0;
+        };
+        const n = u32(0);
+        let pos = 4;
+        for (let i = 0; i < n; i++) {
+          const kl = u32(pos); pos += 4;
+          if (kl !== JOURNAL_SCHLUESSEL_LAENGE || pos + kl > b.length) throw new Error("Schlüssel");
+          const k = b.slice(pos, pos + kl); pos += kl;
+          const vl = u32(pos); pos += 4;
+          if (pos + vl > b.length) throw new Error("Wert");
+          const v = b.slice(pos, pos + vl); pos += vl;
+          paare.push([k, v]);
+        }
+        if (pos !== b.length) throw new Error("Rest");
+      } catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+      mitWaechter(auftragId, "journal", generationBase64, function (os) {
+        os.delete(IDBKeyRange.bound(new ArrayBuffer(0), new Uint8Array(JOURNAL_SCHLUESSEL_LAENGE).fill(255).buffer));
+        os.delete("ersetzen_offen");
+        for (const p of paare) os.put(alsPuffer(p[1]), alsPuffer(p[0]));
+      });
+    },
     // Liest alle Einträge eines Stores in einer Nur-Lese-Transaktion und antwortet bei oncomplete
     // mit einem Base64-Text im Format AdapterFormat (Key Interfaces): erst alle Text-Sätze (Art 0,
     // darunter waechter und ersetzen_offen), dann die Journal-Einträge (Art 1, 16 Byte) in

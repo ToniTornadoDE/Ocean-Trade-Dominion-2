@@ -83,6 +83,18 @@ func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByte
 			nach_base64(AdapterFormat.int_zu_bytes(generation)))
 
 
+## Reicht das Ersetzen des Journals an die Brücke weiter (eine Transaktion, Story 019); die
+## Paare gehen gebündelt ([method AdapterFormat.paare_buendeln]) als ein Base64-Text.
+func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray],
+		werte: Array[PackedByteArray], generation: int) -> void:
+	if _bruecke == null:
+		_scheitern(auftrag_id)
+		return
+	_bruecke.call("journal_ersetzen", auftrag_id,
+			nach_base64(AdapterFormat.paare_buendeln(schluessel, werte)),
+			nach_base64(AdapterFormat.int_zu_bytes(generation)))
+
+
 ## Reicht das Lesen eines Stores an die Brücke weiter; die Antwort kommt im Format
 ## [AdapterFormat] als Base64.
 func lesen_alle(auftrag_id: int, store: StringName) -> void:

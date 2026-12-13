@@ -29,6 +29,7 @@ const ART_BEANSPRUCHEN: StringName = &"beanspruchen"
 const ART_SCHREIBEN: StringName = &"schreiben"
 const ART_LOESCHEN_BIS: StringName = &"loeschen_bis"
 const ART_LESEN_ALLE: StringName = &"lesen_alle"
+const ART_JOURNAL_ERSETZEN: StringName = &"journal_ersetzen"
 
 ## Ausgang im Protokoll, solange die Transaktion läuft und noch nicht geendet hat.
 const AUSGANG_OFFEN: StringName = &"offen"
@@ -96,6 +97,8 @@ class Transaktion:
 	var schluessel: PackedByteArray = PackedByteArray()
 	var daten: PackedByteArray = PackedByteArray()
 	var generation: int = 0
+	var schluessel_liste: Array[PackedByteArray] = []
+	var werte_liste: Array[PackedByteArray] = []
 	var ersetzen_marke: bool = false
 	var plan: FakeAdapter.Fehlerplan = null
 	var eintrag: FakeAdapter.ProtokollEintrag = null
@@ -291,6 +294,18 @@ func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByte
 	_einreihen(tx)
 
 
+## Ersetzt das Journal in einer Transaktion durch die Paare aus [param schluessel] und
+## [param werte] und löscht die Marke ersetzen_offen (Story 019). Wächter wie bei [method schreiben].
+func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray],
+		werte: Array[PackedByteArray], generation: int) -> void:
+	var tx: Transaktion = _neue_transaktion(auftrag_id, ART_JOURNAL_ERSETZEN,
+			AdapterFormat.STORE_JOURNAL, false)
+	tx.schluessel_liste = schluessel.duplicate()
+	tx.werte_liste = werte.duplicate()
+	tx.generation = generation
+	_einreihen(tx)
+
+
 ## Liest alle Einträge eines Stores im Format [AdapterFormat]. Lesen ändert nichts und läuft
 ## neben anderen Lesenden desselben Stores.
 func lesen_alle(auftrag_id: int, store: StringName) -> void:
@@ -446,6 +461,20 @@ func _anwenden(tx: Transaktion, halb: bool) -> StringName:
 				if _ist_eintrag(tx.store, schluessel) and hex <= grenze:
 					eintraege.erase(hex)
 					tx.eintrag.geschrieben = true
+			return OK
+		ART_JOURNAL_ERSETZEN:
+			if tx.generation < _waechter(tx.store):
+				return WOANDERS_GEOEFFNET
+			if tx.schluessel_liste.size() != tx.werte_liste.size():
+				return GESCHEITERT
+			var alle: Dictionary = _stores[tx.store] as Dictionary
+			for hex: String in alle.keys():
+				if _ist_eintrag(tx.store, (alle[hex] as Array)[0] as PackedByteArray):
+					alle.erase(hex)
+			_entfernen(tx.store, _text(AdapterFormat.SCHLUESSEL_ERSETZEN_OFFEN))
+			for i: int in tx.schluessel_liste.size():
+				_ablegen(tx.store, tx.schluessel_liste[i], tx.werte_liste[i])
+			tx.eintrag.geschrieben = true
 			return OK
 		ART_LESEN_ALLE:
 			return _lesen_anwenden(tx)
