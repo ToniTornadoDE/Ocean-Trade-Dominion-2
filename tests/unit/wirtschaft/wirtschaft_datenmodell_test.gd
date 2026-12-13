@@ -24,7 +24,7 @@ func test_besitzer_0_hat_kein_konto() -> void:
 # AC-2: eine Zeile je Periode und Art
 func test_zwei_erloese_und_ein_kauf_ergeben_zwei_zeilen() -> void:
 	var k: Konto = _konto()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	assert_bool(k.buchen(HauptbuchZeile.Art.ERLOES, 70000, 10, senke)).is_true()
 	assert_bool(k.buchen(HauptbuchZeile.Art.ERLOES, 85000, 5, senke)).is_true()
 	assert_bool(k.buchen(HauptbuchZeile.Art.KAUF, 40000, 0, senke)).is_true()
@@ -43,7 +43,7 @@ func test_zwei_erloese_und_ein_kauf_ergeben_zwei_zeilen() -> void:
 
 func test_betrag_null_oder_negativ_bucht_nichts() -> void:
 	var k: Konto = _konto()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	assert_bool(k.buchen(HauptbuchZeile.Art.KAUF, 0, 0, senke)).is_false()
 	assert_bool(k.buchen(HauptbuchZeile.Art.KAUF, -5, 0, senke)).is_false()
 	assert_int(k.hauptbuch.size()).is_equal(0)
@@ -51,7 +51,7 @@ func test_betrag_null_oder_negativ_bucht_nichts() -> void:
 
 func test_neue_periode_neue_zeile() -> void:
 	var k: Konto = _konto()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	k.buchen(HauptbuchZeile.Art.KAUF, 10, 0, senke)
 	k.periode.nummer = 1
 	k.buchen(HauptbuchZeile.Art.KAUF, 20, 0, senke)
@@ -60,7 +60,7 @@ func test_neue_periode_neue_zeile() -> void:
 
 # AC-3: Richtung der Arten, siebte Art abgelehnt
 func test_richtung_bestimmt_die_art() -> void:
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	var erwartet: Array[int] = [100, -100, -100, -100, 100, -100]
 	for art: int in HauptbuchZeile.ART_ANZAHL:
 		var k: Konto = _konto()
@@ -70,7 +70,7 @@ func test_richtung_bestimmt_die_art() -> void:
 
 func test_siebte_art_wird_abgelehnt() -> void:
 	var k: Konto = _konto()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	assert_bool(k.buchen(6, 100, 0, senke)).is_false()
 	assert_bool(k.buchen(-1, 100, 0, senke)).is_false()
 	assert_bool(k.kasse_anwenden(6, 100, senke)).is_false()
@@ -102,7 +102,7 @@ func test_zeile_hat_keine_tag_felder() -> void:
 # Kopie ist tief
 func test_kopie_ist_tief() -> void:
 	var k: Konto = _konto()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	k.buchen(HauptbuchZeile.Art.ERLOES, 50, 2, senke)
 	k.kaufmarken.append(Kaufmarke.neu(&"klein", 99))
 	k.summe.addieren(HauptbuchZeile.Art.ERLOES, 7, 1, senke)
@@ -119,8 +119,8 @@ func test_kopie_ist_tief() -> void:
 
 func test_summe_saettigt_und_zaehlt() -> void:
 	var s: SummeSeitBeginn = SummeSeitBeginn.new()
-	var senke: Fehlerzaehler = Fehlerzaehler.new()
+	var senke: FehlerPort = FehlerPort.new()
 	s.addieren(HauptbuchZeile.Art.KAUF, GeldRechnung.GRENZE, 0, senke)
 	s.addieren(HauptbuchZeile.Art.KAUF, 1, 0, senke)
 	assert_int(s.betraege[HauptbuchZeile.Art.KAUF]).is_equal(GeldRechnung.GRENZE)
-	assert_int(senke.wert).is_equal(1)
+	assert_int(senke.wert()).is_equal(1)

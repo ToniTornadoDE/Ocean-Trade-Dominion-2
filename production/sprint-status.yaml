@@ -1061,11 +1061,11 @@ stories:
     name: "Geldrechnung meldet Sättigung über Kern.fehler_melden"
     file: "production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-037"
     name: "Besuch und Fenster"
     file: "production/epics/simulationskern/story-037-besuch-und-fenster.md"

@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const ART: StringName = &"test_fehlaufruf"
 const SCHLUESSEL_SYSTEME: String = "res://src/systeme"
 ## Bekannte Abweichungen von AC-7, die andere Stories lösen (siehe Completion Notes der Story 046).
-const BEKANNT: Array[String] = ["wirtschaft/geld_rechnung.gd"]
+const BEKANNT: Array[String] = []
 const ERHOEHEN: String = "(?<![\\w])\\w+\\.erhoehen\\s*\\("
 const EIGENER_ZAEHLER: String = "(?<![\\w.])_?fehler\\w*\\s*\\+=\\s*1"
 

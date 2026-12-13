@@ -58,7 +58,7 @@ func zustand() -> Zustand:
 ## `erloes`. Ungültige Art oder `betrag` ≤ 0 buchen nichts und liefern false;
 ## den Fehlerzähler erhöht die Aufrufstelle. Die Kasse ändert erst
 ## [method kasse_anwenden].
-func buchen(art: int, betrag: int, teu_zugang: int, senke: Fehlerzaehler) -> bool:
+func buchen(art: int, betrag: int, teu_zugang: int, senke: FehlerPort) -> bool:
 	if not HauptbuchZeile.art_gueltig(art) or betrag <= 0:
 		return false
 	var zeile: HauptbuchZeile = zeile_suchen(periode.nummer, art)
@@ -79,7 +79,7 @@ func buchen(art: int, betrag: int, teu_zugang: int, senke: Fehlerzaehler) -> boo
 
 ## Wendet `betrag` der `art` auf die Kasse an: `erloes` und `kredit` erhöhen sie,
 ## die übrigen senken sie. Ungültige Art oder `betrag` ≤ 0 ändern nichts (false).
-func kasse_anwenden(art: int, betrag: int, senke: Fehlerzaehler) -> bool:
+func kasse_anwenden(art: int, betrag: int, senke: FehlerPort) -> bool:
 	if not HauptbuchZeile.art_gueltig(art) or betrag <= 0:
 		return false
 	if HauptbuchZeile.erhoeht_kasse(art):
@@ -113,7 +113,7 @@ func kopie() -> Konto:
 	return k
 
 
-func _zaehler_erhoehen(art: int, betrag: int, teu_zugang: int, senke: Fehlerzaehler) -> void:
+func _zaehler_erhoehen(art: int, betrag: int, teu_zugang: int, senke: FehlerPort) -> void:
 	match art:
 		HauptbuchZeile.Art.ERLOES:
 			periode.erloese = GeldRechnung.geld_addieren(periode.erloese, betrag, senke)
