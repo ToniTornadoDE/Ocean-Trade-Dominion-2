@@ -28,6 +28,8 @@ Accepted (2026-12-11)
 
 2026-12-13 — Nachtrag V2 (Sprint 4): Mantel von `regeldaten.json` mit `regeldaten_version` im Bündel und `abdruck` im Abschnitt, Listenschlüssel des Abschnitts `welt`, Normalisierung und Sortierregel des Abdrucks (nur Listen aus lauter Tabellen werden sortiert, Fix aus Commit 3b96e075), Schnittstellen von `Regeldaten`, `WeltLeser`, `Abdruck` und `AbdruckHelfer` nach dem Stand von Code und Tests (weltdaten/story-002, -003, -007). Betroffen: Abschnitt 1 (neuer Unterabschnitt „Aufbau von `regeldaten.json`“), Abschnitt 3, Key Interfaces. Offen: `WeltSchema` und Fixture `M` führen `regeldaten_version` noch im Abschnitt; Angleichung mit dem Lader (weltdaten/story-008). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
+2026-12-13 — Nachtrag, Freigabe offen: Formate von `kuesten.json` und `regeldaten_quelle.json` nach `tools/weltdaten/werkzeug_lauf.gd` (weltdaten/story-022); Küstenlinien in eigener Datei statt `weltkarte.json`. Status bleibt Accepted.
+
 2026-12-12 — Bereinigung nach dem Control Manifest: Regel für Bruchwerte (Tausendstel, Endung `_milli`) in Abschnitt 2, Anlass `rumpf_fps` (ADR-0007 Abschnitt 5). Keine Änderung an Grammatik oder Parser. Status bleibt Accepted.
 
 2026-12-11 — Quelle von `hausfarbe_hex` für `identitaet_lesen()` entschieden (Architektur-Review 2026-12-10, Z.95; ADR-0005 offene Frage 3): Abschnitte 1, 4 und 5, Diagramm, Key Interfaces, Implementation Guidelines, Validation Criteria, GDD Requirements Addressed, Related. Status bleibt Proposed.
@@ -127,6 +129,12 @@ Es gibt keine Datendateien und keinen Lader. Weltdaten legt Inhalt, Felder, Wert
 - Ein Eintrag mit anderem Wert oder Typ wird verworfen; `hex` liefert dafür `""`, die übrigen Einträge bleiben lesbar. Protokolleintrag der Stufe 6 mit Art `darstellung_fehlerhaft`, Abschnitt `darstellung`, Feld `hausfarben` und Kennung gleich dem Schlüssel.
 - Ein leerer Text, kein JSON-Objekt oder ein fehlendes oder falsch geformtes `hausfarben` gilt als fehlende Datei: jeder Schlüssel liefert `""`, ein Protokolleintrag mit Art `darstellung_fehlt` und Kennung `hausfarben`. Nie blockierend.
 - Das Protokoll der Hausfarben steht getrennt in `Darstellung.hausfarben_protokoll()` (Kopie); `Darstellung.protokoll()` der Karte bleibt unverändert. Der Anschluss an `RegeldatenLader` folgt mit dem Host.
+
+(Nachtrag vom 2026-12-13, Freigabe offen; Review weltdaten/story-022) **Formate der Quelldateien des Bauwerkzeugs `kuesten.json` und `regeldaten_quelle.json`**, wie `tools/weltdaten/werkzeug_lauf.gd` sie liest (`tools/weltdaten/README.md`). Beide liegen im Quellordner (Standard `assets/data/regeldaten/quelle`), nicht im Export. Weicht ab von der Dateitabelle: Küstenlinien stehen dort in `weltkarte.json`, das Werkzeug liest sie aus einer eigenen Datei `kuesten.json`.
+
+- `kuesten.json`: `{"umrisse": [{"name": "<Landmasse>", "stuecke": [{"a": P, "k": P, "b": P}]}]}` mit `P = {"x": "<Ganzzahl als Text>", "y": "<Ganzzahl als Text>"}`. Jedes Stück ist ein Bézier-Bogen, das Ende eines Stücks ist der Anfang des nächsten. Eine leere Liste ist erlaubt. Ein Eintrag ohne Liste `stuecke` oder ein Punkt ohne ganzzahlige Texte bricht den Build ab; die Umrissprüfung selbst macht `Umriss.umriss_pruefen`.
+- `regeldaten_quelle.json`: `{"regeldaten_version": "<Ganzzahl als Text>", "welt": {...}, "<weiteres System>": {...}}`. Jeder Abschnitt außer der Version muss ein Objekt sein und wird mit Abdruck in den Mantel von `regeldaten.json` gebaut. Der Abschnitt `welt` führt `haefen` und `regionen` und `schiffsklassen` (je mit `id` und Namensschlüssel) und `distanzen` (`hafen_a` kleiner als `hafen_b`, `distanz` als Text); fehlt eine dieser Listen oder der Abschnitt, bricht der Build ab.
+- Entscheidung des Werkzeugs, die ADR-0004 offen ließ: Eine Version unter der höchsten in `abdruecke.json` gebauten ist ein Verstoß, sofern die Abdrücke nicht dem vorhandenen Stand entsprechen.
 
 Ob ein Wert Klasse A oder B ist, entscheidet allein die Definition des Kerns: Klasse A ändert Zustand oder Prüfsumme, Klasse B betrifft nur Rechenzeit, Speicher, Annahme oder Anzeige. Texte der Sprachfassungen liegen außerhalb dieser Dateien unter `assets/data/texte/`; ihr Format legt die spätere Lokalisierungs-ADR fest.
 

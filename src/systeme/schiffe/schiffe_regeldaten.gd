@@ -65,7 +65,9 @@ var _werte: Array[int] = [0, 0, 0, 0, 0, 0]
 ## Ergebnis einer Prüfung: `fehler` nennt die Namen verletzter Werte in der Reihenfolge von
 ## `NAMEN`. `regeldaten` ist `null`, sobald es einen Fehler gibt.
 class Pruefung extends RefCounted:
+	## Namen der verletzten Werte; leer heißt gültig.
 	var fehler: Array[StringName] = []
+	## Die geprüften Regeldaten; `null` bei einem Fehler.
 	var regeldaten: SchiffeRegeldaten = null
 
 	## Wahr, wenn kein Fehler vorliegt.

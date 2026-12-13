@@ -43,7 +43,7 @@ class LaufErgebnis:
 	var warnungen: Array[String] = []
 	## Zahl der geprüften Dreiecke.
 	var dreiecke_geprueft: int = 0
-	## Neue Dateiinhalte (Dateiname -> Text); bei einem Verstoß leer.
+	## Neue Dateiinhalte (Dateiname -> Text); bei einem Verstoß der Prüfung leer.
 	var dateien: Dictionary = {}
 	## Wahr, wenn der Lauf Dateien geschrieben hat.
 	var geschrieben: bool = false
@@ -139,11 +139,7 @@ static func bauen(texte: Dictionary, k: WerkzeugKonstanten, abdruecke_alt: Strin
 	var distanzen: Dictionary = _distanzen_lesen(welt, haefen_ids, fehler)
 	var umrisse: Array = _umrisse_lesen((kuesten as Dictionary)["umrisse"] as Array, fehler)
 	erg.verstoesse.append_array(fehler)
-	# Namen: nur das Muster, die Texttabelle ist noch nicht angebunden.
-	for liste: String in ["regionen", "haefen", "schiffsklassen"]:
-		var eintraege: Variant = welt.get(liste)
-		for meldung: String in NamePruefung.name_key_pruefen(eintraege as Array if eintraege is Array else []):
-			erg.verstoesse.append("%s: %s" % [liste, meldung])
+	_namen_pruefen(erg, welt)
 	var umriss_ok: bool = true
 	for umriss: Dictionary in umrisse:
 		for meldung: String in Umriss.umriss_pruefen(umriss, k.segmente):
@@ -156,6 +152,22 @@ static func bauen(texte: Dictionary, k: WerkzeugKonstanten, abdruecke_alt: Strin
 	var lage_b: LagePruefung.LageErgebnis = LagePruefung.referenzraum_pruefen(lagen, boegen)
 	for v: LagePruefung.LageVerstoss in lage_a.verstoesse + lage_b.verstoesse:
 		erg.verstoesse.append(v.text())
+	_boegen_pruefen(erg, boegen, lagen, umrisse, umriss_ok, k)
+	_speicher_pruefen(erg, quelle as Dictionary, welt, abdruecke_alt, kennungen_alt)
+	return erg
+
+
+# Namen: nur das Muster, die Texttabelle ist noch nicht angebunden.
+static func _namen_pruefen(erg: LaufErgebnis, welt: Dictionary) -> void:
+	for liste: String in ["regionen", "haefen", "schiffsklassen"]:
+		var eintraege: Variant = welt.get(liste)
+		for meldung: String in NamePruefung.name_key_pruefen(eintraege as Array if eintraege is Array else []):
+			erg.verstoesse.append("%s: %s" % [liste, meldung])
+
+
+# Bogenzahl, Knick, Überlauf (Warnung) und Land-Kollision; Land nur bei angenommenen Umrissen.
+static func _boegen_pruefen(erg: LaufErgebnis, boegen: Dictionary, lagen: Dictionary,
+		umrisse: Array, umriss_ok: bool, k: WerkzeugKonstanten) -> void:
 	var zahl: BogenPruefung.BogenErgebnis = BogenPruefung.bogenzahl_pruefen(boegen)
 	var knick: BogenPruefung.BogenErgebnis = BogenPruefung.knick_pruefen(boegen, k.knick_max)
 	var ueberlauf: BogenPruefung.BogenErgebnis = BogenPruefung.ueberlauf_pruefen(boegen)
@@ -168,8 +180,6 @@ static func bauen(texte: Dictionary, k: WerkzeugKonstanten, abdruecke_alt: Strin
 		var land: LandPruefung.LandErgebnis = LandPruefung.boegen_pruefen(umrisse, lagen, boegen, k.segmente, k.hafen_freiraum)
 		for v: LandPruefung.LandVerstoss in land.verstoesse:
 			erg.verstoesse.append(v.text())
-	_speicher_pruefen(erg, quelle as Dictionary, welt, abdruecke_alt, kennungen_alt)
-	return erg
 
 
 # Distanzbereich, Toleranzband und Dreiecksregel; `dreiecke_geprueft` kommt aus der Dreiecksregel.
@@ -357,16 +367,31 @@ static func _lesen_oder_leer(pfad: String) -> String:
 	return FileAccess.get_file_as_string(pfad) if FileAccess.file_exists(pfad) else ""
 
 
-# Schreibt alle drei Dateien; ein Schreibfehler wird zum Verstoß und `dateien` bleibt als Befund.
+# Schreibt alle drei Dateien atomar: erst alle als `.neu`, dann umbenennen. Scheitert ein Schritt,
+# werden die `.neu`-Dateien entfernt und es bleibt ein Verstoß; vorhandene Dateien bleiben.
 static func _schreiben(erg: LaufErgebnis, ziel: String) -> void:
 	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(ziel)) != OK:
 		erg.verstoesse.append("Zielordner nicht anlegbar: %s" % ziel)
 		return
-	for name: String in erg.dateien.keys():
-		var f: FileAccess = FileAccess.open(ziel.path_join(name), FileAccess.WRITE)
+	var namen: Array = erg.dateien.keys()
+	for name: String in namen:
+		var f: FileAccess = FileAccess.open(ziel.path_join(name) + ".neu", FileAccess.WRITE)
 		if f == null:
 			erg.verstoesse.append("Datei nicht schreibbar: %s" % ziel.path_join(name))
+			_neu_entfernen(ziel, namen)
 			return
 		f.store_string(erg.dateien[name] as String)
 		f.close()
+	for name: String in namen:
+		var pfad: String = ProjectSettings.globalize_path(ziel.path_join(name))
+		if DirAccess.rename_absolute(pfad + ".neu", pfad) != OK:
+			erg.verstoesse.append("Datei nicht ersetzbar: %s" % ziel.path_join(name))
+			_neu_entfernen(ziel, namen)
+			return
 	erg.geschrieben = true
+
+
+# Entfernt übrig gebliebene `.neu`-Dateien eines gescheiterten Schreibens.
+static func _neu_entfernen(ziel: String, namen: Array) -> void:
+	for name: String in namen:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ziel.path_join(name) + ".neu"))

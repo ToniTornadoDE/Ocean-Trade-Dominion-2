@@ -91,3 +91,9 @@
 - Zwei Bögen über Land prüft `LandPruefung` (Story 017); `bogenzahl_pruefen` zählt nur (>2 bricht ab). AC 1 belegt der Test über beide.
 - Entscheidungen: Winkel per `atan2` in Double, Vergleich `> knick_max`. Kontrollpunkt auf dem Verbindungspunkt (einer der beiden) bricht ab. Verbindungspunkte ungleich bricht ab (ADR-0004). Überlauf: exakte Ganzzahlrechnung, nur Hafenenden (erster Bogen hinter A, letzter hinter B), K auf Endpunkt warnt nicht.
 - Offen: Ausgabe der Warnungen im Lauf (Story 022).
+
+## Review-Nachtrag (unabhängig, 2026-12-13)
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer.
+- AC 1 bis 3 durch `weltdaten_bau_boegen_test.gd` belegt (Knick 0, 8 gültig, 210 bricht mit Paar und Winkel; Überlauf warnt ohne Abbruch; Kontrollpunkt auf Verbindungspunkt bricht ab). AC 1 „zwei Bögen über Land“ liegt in `LandPruefung` (Story 017), der Test ruft sie auf.
+- Hinweis: Eine Beispielrechnung der AC (Winkel 4,57 und 5,71 Grad) stimmt mit `atan2` überein. Keine Randfälle offen; K auf Endpunkt A oder B warnt bewusst nicht.
+- Eigene Entscheidungen bleiben wie in den Completion Notes (Kontrollpunkt auf Verbindungspunkt bricht ab; ungleiche Verbindungspunkte brechen ab) · kept 2026-12-13

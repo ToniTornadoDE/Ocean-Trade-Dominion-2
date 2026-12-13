@@ -102,3 +102,9 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 ## Calls beyond the design
 - Bauweise nach `EngpassRegeldaten` (`Pruefung`-Innenklasse, `pruefen`, `aus_abschnitt`); `aus_abschnitt` liest Text per `Ganzzahl.lesen` · kept 2026-12-13
 - Kein Lader-Anschluss: Abschnitt `schiffe` kommt als `Dictionary` herein; Verdrahtung mit `RegeldatenLader` gehört dem Aufrufer (Story 007/029) · kept 2026-12-13
+
+## Review-Nachtrag (unabhängig, 2026-12-13)
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer. Gesamtsuite Exit 0.
+- AC 1 bis 3 belegt (Fixture S1, Grenzfälle, Reihenfolge der Fehler, fehlender und nicht ganzzahliger Wert). Keine Float-Literale im Code.
+- Behoben: Doc-Kommentare für `Pruefung.fehler` und `Pruefung.regeldaten`.
+- Offen (ADVISORY): Die `*_MAX`-Konstanten tragen keinen eigenen Doc-Kommentar (der Block darüber nennt den Bereich).

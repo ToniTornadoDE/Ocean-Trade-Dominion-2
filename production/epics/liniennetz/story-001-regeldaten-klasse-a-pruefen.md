@@ -100,3 +100,9 @@ Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abst
 - Belege: AC-78 und R1 durch `test_r1_aus_fixture_besteht`, `test_r1_direkt_besteht`; Grenzfälle je Wert durch `test_stufe_*`, `test_fenster_grenzen`, `test_haefen_grenzen`, `test_linien_grenzen`, `test_schwelle_obergrenze`, `test_schwelle_untergrenze_haengt_von_n_ab` (N = 8: 399 gültig, 124 ungültig; N = 4: 249 ungültig).
 - Eigene Entscheidungen: (1) Schnittstelle `pruefen(stufen, haefen_max, linien, fenster, schwelle)` und `aus_abschnitt(abschnitt)` nach dem Muster von `FrachtRegeln`; Abschnittsschlüssel `liniennetz`, Zahlen als Text, gelesen mit `Ganzzahl.lesen`. (2) Fehlernamen sind die Wertnamen (`takt_stufen_s` ohne Index). (3) Ist `abstaende_fenster` ungültig, prüft die Schwelle nur gegen 200 bis 400, damit kein Folgefehler entsteht. (4) Konstante `SEKUNDEN_24H` statt eines Namens mit dem verbotenen Bezeichner des Architektur-Scans. (5) Leere Stufenliste und Stufe <= 0 sind Fehler.
 - Offen: Die Anbindung des Abschnitts `liniennetz` an `RegeldatenLader` und an den Smoke-Check ist nicht Teil dieser Story (Lader gehört Epic weltdaten); `LiniennetzRegeldaten.aus_abschnitt` ist die Einstiegsstelle. Die Stufenliste wird nicht auf Eindeutigkeit oder Ordnung geprüft (GDD verlangt es nicht).
+
+## Review-Nachtrag (unabhängig, 2026-12-13)
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer. Gesamtsuite Exit 0.
+- AC-78, Grenzfälle und R1 belegt; die Untergrenze `max(200, ⌈1000/N⌉)` in Ganzzahlen stimmt mit der Story überein.
+- Behoben: Doc-Kommentare für `Pruefung.fehler` und `Pruefung.regeldaten`.
+- Offen (ADVISORY): `aus_abschnitt` meldet bei einem Lesefehler nur diesen und keine Bereichsfehler der übrigen Werte (Schiffe-Regeldaten melden alle). Gewollt laut Completion Notes, aber uneinheitlich. Doppelte Taktstufen werden nicht erkannt (GDD verlangt es nicht).

@@ -47,7 +47,9 @@ var _lage_schwelle_pm: int = 0
 ## Ergebnis einer Prüfung: `fehler` nennen die Namen der verletzten Werte in fester Reihenfolge
 ## (`takt_stufen_s`, dann `SKALARE`). `regeldaten` ist `null`, sobald es einen Fehler gibt.
 class Pruefung extends RefCounted:
+	## Namen der verletzten Werte; leer heißt gültig.
 	var fehler: Array[StringName] = []
+	## Die geprüften Regeldaten; `null` bei einem Fehler.
 	var regeldaten: LiniennetzRegeldaten = null
 
 	## Wahr, wenn kein Fehler vorliegt.
