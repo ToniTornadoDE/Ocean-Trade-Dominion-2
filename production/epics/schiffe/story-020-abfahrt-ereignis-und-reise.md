@@ -81,5 +81,6 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 
 ## Dependencies
 
-- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-005-datenmodell-schiff-posten-reise.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`; Epic `liniennetz` (`abfahrt_erfolgt`)
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-005-datenmodell-schiff-posten-reise.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`; `production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md` (`abfahrt_erfolgt`)
 - Unlocks: `story-021-umlauf-durchlauf.md`, `story-025-abfahrten-neu-takt-und-storno.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

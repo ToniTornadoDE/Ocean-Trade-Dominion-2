@@ -82,5 +82,6 @@ Die Integrationstests ersetzen Engpass und Fracht durch Doubles; Liniennetz läu
 
 ## Dependencies
 
-- Depends on: Epic `engpass` (`EngpassApi`), Epic `fracht` (`FrachtApi`), Epic `weltdaten` (Fixture-Welt), Epic `simulationskern` (Fakes und Fixture-Muster)
+- Depends on: `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` (`EngpassApi`), `production/epics/fracht/story-002-modulgeruest-und-api.md` (`FrachtApi`), Epic `weltdaten` (Fixture-Welt), Epic `simulationskern` (Fakes und Fixture-Muster)
 - Unlocks: alle Integrationsstories dieses Epics ab Story 015
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`, denn das `EG-Double` ist eine konkrete Unterklasse davon. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen. Aus demselben Grund ist die Abhängigkeit auf das ganze Epic `fracht` auf dessen API-Story eingeengt, denn Fracht Story 019 wartet auf das ganze Epic `engpass` und damit auf Engpass Story 004, die auf diese Story wartet.

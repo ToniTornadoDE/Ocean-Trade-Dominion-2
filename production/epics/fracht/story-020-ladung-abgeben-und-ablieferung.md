@@ -82,5 +82,6 @@ Die Story baut `ladung_abgeben(hafen, posten)`: Am Zielhafen meldet Fracht die A
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; Epic `production/epics/wirtschaft/EPIC.md` (`fracht_abgeliefert`)
+- Depends on: `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md` (`fracht_abgeliefert`)
 - Unlocks: `production/epics/fracht/story-021-ladung-zurueck.md`, `production/epics/fracht/story-028-integration-umladen-und-konkurrenz.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `wirtschaft` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

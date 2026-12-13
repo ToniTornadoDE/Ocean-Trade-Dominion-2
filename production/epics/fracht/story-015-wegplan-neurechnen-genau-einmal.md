@@ -80,5 +80,6 @@ Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-014-wegplan-rechnung.md`; Epic `production/epics/liniennetz/EPIC.md` (Meldungen `linie_angelegt`, `linie_aufgeloest`)
+- Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-014-wegplan-rechnung.md`; `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md` (Meldungen `linie_angelegt`, `linie_aufgeloest`)
 - Unlocks: `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

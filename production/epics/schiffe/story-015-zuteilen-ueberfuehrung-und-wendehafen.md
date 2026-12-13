@@ -84,5 +84,6 @@
 
 ## Dependencies
 
-- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-010-schiff-anlegen.md`, `story-011-schiffszahl-setzen-pruefkette.md`, `story-012-auswahl-beim-erhoehen.md`; Epic `liniennetz` (echtes System in der Integration); Epic `simulationskern` (Terminkalender)
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-010-schiff-anlegen.md`, `story-011-schiffszahl-setzen-pruefkette.md`, `story-012-auswahl-beim-erhoehen.md`; `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes System in der Integration); Epic `simulationskern` (Terminkalender)
 - Unlocks: `story-016-ankunft-und-kai-anfrage.md`, `story-017-kai-zugewiesen-loeschen-und-laden.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

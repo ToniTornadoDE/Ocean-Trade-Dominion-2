@@ -83,5 +83,7 @@ Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen
 
 ## Dependencies
 
-- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-016-ankunft-und-kai-anfrage.md`; Epic `fracht` (`FrachtApi`); Epic `engpass` (`kai_zugewiesen`-Rückruf)
+- Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-006-doubles-und-fixtures-fuer-integration.md`, `story-016-ankunft-und-kai-anfrage.md`; `production/epics/fracht/story-002-modulgeruest-und-api.md` (`FrachtApi`); `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` (`EngpassApi`; der Rückruf `kai_zugewiesen` kommt im Test vom `EG-Double` aus Story 006)
 - Unlocks: `story-018-ladung-pruefen-und-zurueckgeben.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `fracht` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`; im Test spricht sie mit dem `EG-Double` aus Story 006. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen.

@@ -76,5 +76,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/spielstand/story-016-export-lwex.md`; Epic host: `HostUhr` und Zeitzonenversatz (Host-Story 004, 005)
+- Depends on: `production/epics/spielstand/story-016-export-lwex.md`; `production/epics/host/story-004-host-uhr.md`, `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md` (`HostUhr` und Zeitzonenversatz)
 - Unlocks: Story 018, 043
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `host` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

@@ -82,5 +82,6 @@ Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung,
 
 ## Dependencies
 
-- Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-022-senken-anwenden-und-linie-bedient.md`; Epic `liniennetz` (`takt_geaendert`, `abfahrten_neu`, `abfahrt_storniert`)
+- Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-022-senken-anwenden-und-linie-bedient.md`; `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`, `production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md`, `production/epics/liniennetz/story-017-abfahrt-storniert.md` (`takt_geaendert`, `abfahrten_neu`, `abfahrt_storniert`)
 - Unlocks: `story-027-phasen-und-kommandosekunde.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

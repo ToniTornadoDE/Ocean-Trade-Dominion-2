@@ -80,5 +80,6 @@ Auf dem Zielgerät (iPhone 18 Pro) wird 48 Stunden Spielzeit mit der Ereignisdic
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md`, `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, Epic `schiffe` (echtes System), Epic `simulationskern` (Messbau, `SZ`)
+- Depends on: `production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md`, `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/schiffe/story-031-determinismus-standardszenario.md` (echtes System; Story 031 setzt alle fachlichen Schiffe-Stories voraus), Epic `simulationskern` (Messbau, `SZ`)
 - Unlocks: None
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `schiffe` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

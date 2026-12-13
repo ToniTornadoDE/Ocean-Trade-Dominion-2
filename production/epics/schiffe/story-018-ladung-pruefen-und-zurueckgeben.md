@@ -80,5 +80,6 @@ Das Schiff nimmt die gelieferten Posten in gelieferter Reihenfolge an, solange s
 
 ## Dependencies
 
-- Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-017-kai-zugewiesen-loeschen-und-laden.md`; Epic `fracht` (`FrachtApi`)
+- Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-017-kai-zugewiesen-loeschen-und-laden.md`; `production/epics/fracht/story-002-modulgeruest-und-api.md` (`FrachtApi`)
 - Unlocks: `story-022-senken-anwenden-und-linie-bedient.md`, `story-029-regeldaten-wirken-spaeter.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `fracht` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

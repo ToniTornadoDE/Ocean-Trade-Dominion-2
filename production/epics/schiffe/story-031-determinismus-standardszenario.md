@@ -81,5 +81,6 @@ Das Szenario `SR` besteht aus `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen und `FN
 
 ## Dependencies
 
-- Depends on: `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-021-umlauf-durchlauf.md`, `story-026-linie-aufgeloest.md`, `story-028-zustandsuebergaenge-gesamt.md`, `story-029-regeldaten-wirken-spaeter.md`; Epic `liniennetz`, Epic `spielstand`, Epic `simulationskern` (Nachholen, Fork, `SZ`)
+- Depends on: `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-021-umlauf-durchlauf.md`, `story-026-linie-aufgeloest.md`, `story-028-zustandsuebergaenge-gesamt.md`, `story-029-regeldaten-wirken-spaeter.md`; `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes System), Epic `spielstand`, Epic `simulationskern` (Nachholen, Fork, `SZ`)
 - Unlocks: `story-032-burst-grenze-7000-ereignisse.md`, `story-033-geraetebudget-7000-ereignisse.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

@@ -80,5 +80,6 @@ Ein Schiff fährt die Hafenfolge seiner Linie bis zum letzten Hafen und über di
 
 ## Dependencies
 
-- Depends on: `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`, `story-020-abfahrt-ereignis-und-reise.md`; Epic `liniennetz`
+- Depends on: `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`, `story-020-abfahrt-ereignis-und-reise.md`; `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes System)
 - Unlocks: `story-027-phasen-und-kommandosekunde.md`, `story-031-determinismus-standardszenario.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

@@ -79,5 +79,6 @@ Die Story schließt `ladung_holen` ab: Vor der Auswahl ruft Fracht `lade_regeln(
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; Epic `production/epics/engpass/EPIC.md` (`lade_regeln`)
+- Depends on: `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` (`EngpassApi` mit `lade_regeln`; Fracht testet gegen ihr eigenes Double)
 - Unlocks: `production/epics/fracht/story-027-integration-laden-teilen-rueckgabe.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

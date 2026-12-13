@@ -81,5 +81,6 @@ Bei `linie_aufgeloest` sind Schiffe auf Reede oder in der Kai-Warteschlange sofo
 
 ## Dependencies
 
-- Depends on: `story-022-senken-anwenden-und-linie-bedient.md`, `story-023-ausscheiden-und-zurueckholen.md`, `story-024-ausscheiden-am-ende.md`; Epic `liniennetz` (`linie_aufgeloest`)
+- Depends on: `story-022-senken-anwenden-und-linie-bedient.md`, `story-023-ausscheiden-und-zurueckholen.md`, `story-024-ausscheiden-am-ende.md`; `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md` (`linie_aufgeloest`)
 - Unlocks: `story-028-zustandsuebergaenge-gesamt.md`, `story-031-determinismus-standardszenario.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

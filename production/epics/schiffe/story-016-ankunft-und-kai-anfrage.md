@@ -81,5 +81,6 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 
 ## Dependencies
 
-- Depends on: `story-006-doubles-und-fixtures-fuer-integration.md`, `story-009-wartezeit-zaehler.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`; Epic `engpass` (`EngpassApi`)
+- Depends on: `story-006-doubles-und-fixtures-fuer-integration.md`, `story-009-wartezeit-zaehler.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`; `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` (`EngpassApi`)
 - Unlocks: `story-017-kai-zugewiesen-loeschen-und-laden.md`, `story-024-ausscheiden-am-ende.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`; im Test spricht sie mit dem `EG-Double` aus Story 006. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen.
