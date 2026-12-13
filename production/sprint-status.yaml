@@ -12,9 +12,14 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 3 (production/sprints/sprint-003.md). Die ersten zwanzig Einträge
-# unter stories stammen aus Sprint 1 und 2 und stehen alle auf done; sie bleiben
-# unverändert erhalten. Die Einträge ab sprint 3 folgen am Ende.
+# Sprint 4 (production/sprints/sprint-004.md). Die ersten zweiunddreißig Einträge
+# unter stories stammen aus Sprint 1 bis 3 und stehen alle auf done; sie bleiben
+# unverändert erhalten. Die Einträge von Sprint 4 folgen am Ende.
+# Kopf von Sprint 3 vor der Umstellung (production/sprints/sprint-003.md):
+#   sprint: 3
+#   goal: "Simulationskern über das Kern-Gerüst hinaus (Spielzeit und Zielzeit, Warteschlange, Prüfsumme, Planungsformeln), Spielstand-Epic nach bestandenem WebKit-Rollback-Test geöffnet (FakeAdapter, LWSS-Format, Sicherungsformeln), Weltdaten-Grundlagen (Schema, Fixture M); gerätegebundene Prüfbrücken gebündelt im Geräteblock iPhone."
+#   start: "2027-01-11"
+#   end: "2027-01-24"
 # Kopf von Sprint 2 vor der Umstellung (production/sprints/sprint-002.md):
 #   sprint: 2
 #   goal: "Preset testbau mit Testgerüst-Szene und WebKit-Rollback-Spike (Spielstand 001 bis 003) bis auf die Handversuche am iPhone vorbereitet; Foundation von Host und Simulationskern in Abhängigkeitsreihenfolge weitergeführt (Versionskennung, Fakes)."
@@ -27,10 +32,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 3
-goal: "Simulationskern über das Kern-Gerüst hinaus (Spielzeit und Zielzeit, Warteschlange, Prüfsumme, Planungsformeln), Spielstand-Epic nach bestandenem WebKit-Rollback-Test geöffnet (FakeAdapter, LWSS-Format, Sicherungsformeln), Weltdaten-Grundlagen (Schema, Fixture M); gerätegebundene Prüfbrücken gebündelt im Geräteblock iPhone."
-start: "2027-01-11"
-end: "2027-01-24"
+sprint: 4
+goal: "Foundation-Wege geöffnet: Besitzer und Terminkalender im Simulationskern (vor dem Kommando-Log), Fehlerinjektion, Datenprüfsumme und Wertbaum-Einbindung im Spielstand (vor Ladepipeline und Platzschreiben), Abdruck und WeltLeser in den Weltdaten (vor dem Lader), erstes Brücken-Skript für den IdbAdapter, Einstieg ins Bauwerkzeug und zwei erste Core-Stories (Engpass-Regeldaten, Geldrechnung)."
+start: "2027-01-25"
+end: "2027-02-07"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -326,3 +331,114 @@ stories:
     estimate_days: 1.5
     blocker: ""
     completed: "2026-12-13"
+
+  # --- Sprint 4 (production/sprints/sprint-004.md), angehängt 2026-12-13 ---
+  # Keine Story dieses Sprints braucht das iPhone; es gibt keinen Geräteblock.
+  - id: "simulationskern-015"
+    name: "Besitzer, quelle und Eingriffs-ID"
+    file: "production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-017"
+    name: "Terminkalender-Lauf und Sekundengrenze"
+    file: "production/epics/simulationskern/story-017-terminkalender-und-sekundengrenze.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-005"
+    name: "FakeAdapter: Einreihung und Fehlerinjektion"
+    file: "production/epics/spielstand/story-005-fake-adapter-fehlerinjektion.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-008"
+    name: "Datenprüfsumme über den ganzen Block"
+    file: "production/epics/spielstand/story-008-datenpruefsumme.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-003"
+    name: "Abdruck mit Normalisierung und SHA-256"
+    file: "production/epics/weltdaten/story-003-abdruck-kodierung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-007"
+    name: "WeltLeser, Regeldaten-Objekt und hat_kennung"
+    file: "production/epics/weltdaten/story-007-welt-leser.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-025"
+    name: "Brücken-Skript: Datenbank öffnen, Beanspruchen und Wächter"
+    file: "production/epics/spielstand/story-025-bruecke-oeffnen-beanspruchen.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "spielstand-007"
+    name: "Wertbaum-Einbindung: Kodierfehler im Platzschreiben und int64 im Platz"
+    file: "production/epics/spielstand/story-007-wertbaum-einbindung.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-014"
+    name: "Bauwerkzeug, Kartenlänge und Startwert einer Distanz"
+    file: "production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-020"
+    name: "Bauwerkzeug, Namensschlüssel und Texttabelle"
+    file: "production/epics/weltdaten/story-020-bau-name-key.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "engpass-001"
+    name: "Regeldaten von Engpass prüfen"
+    file: "production/epics/engpass/story-001-regeldaten-pruefen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-002"
+    name: "Sättigende Geldrechnung und Fehlerzähler-Senke"
+    file: "production/epics/wirtschaft/story-002-saettigende-geldrechnung.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
