@@ -84,5 +84,6 @@ Schiffe und Reisen liest sechs Werte aus den Regeldaten: `zeit_faktor_pm`, `grun
 
 ## Dependencies
 
-- Depends on: Epic `simulationskern` (Regeldaten-Lader der Klasse A)
+- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Regeldaten-Lader `RegeldatenLader`, Klasse A)
 - Unlocks: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-004-flottengrenze-formeln.md`, `story-029-regeldaten-wirken-spaeter.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Regeldaten-Lader gehört dem Epic weltdaten (Endstand Story 010), nicht dem Simulationskern. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

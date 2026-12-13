@@ -86,5 +86,6 @@ Das Liniennetz liest `takt_stufen_s`, `haefen_je_linie_max`, `linien_max`, `abst
 
 ## Dependencies
 
-- Depends on: Epic `simulationskern` (Regeldaten-Lader, Klasse A)
+- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Regeldaten-Lader `RegeldatenLader`, Klasse A)
 - Unlocks: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Regeldaten-Lader liegt in `src/welt/lader.gd` und gehört dem Epic weltdaten (Endstand Story 010), nicht dem Simulationskern. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

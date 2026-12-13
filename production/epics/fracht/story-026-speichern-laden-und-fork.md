@@ -77,5 +77,6 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; Epic `production/epics/simulationskern/EPIC.md` (Fork)
+- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; `production/epics/simulationskern/story-026-fork-tiefe-kopie.md` (Fork)
 - Unlocks: None
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork liefert Kern-Story 026. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

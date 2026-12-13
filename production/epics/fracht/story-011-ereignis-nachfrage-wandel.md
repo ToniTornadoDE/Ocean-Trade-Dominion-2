@@ -82,5 +82,6 @@ Die Story behandelt das Ereignis `nachfrage_wandel` (Phase 5, 00:00 Weltzeit, je
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-009-formel-anziehung-und-welle.md`, `production/epics/fracht/story-010-nachfrage-faktor.md`; Epic `production/epics/simulationskern/EPIC.md` (Stories 013, 016: Spielzeit, Ereigniswarteschlange)
+- Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-009-formel-anziehung-und-welle.md`, `production/epics/fracht/story-010-nachfrage-faktor.md`; `production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md`, `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md` (Spielzeit, Ereigniswarteschlange)
 - Unlocks: Stories 013, 025
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Klammer nannte schon die Kern-Stories 013 und 016. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

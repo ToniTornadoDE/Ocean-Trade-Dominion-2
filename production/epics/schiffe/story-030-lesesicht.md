@@ -82,5 +82,6 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 
 ## Dependencies
 
-- Depends on: `story-009-wartezeit-zaehler.md`, `story-014-zuteilung-vorschau.md`; Epic `simulationskern` (`Lesesicht`, `LesesichtRegister`)
+- Depends on: `story-009-wartezeit-zaehler.md`, `story-014-zuteilung-vorschau.md`; `production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (`Lesesicht`, `LesesichtRegister`)
 - Unlocks: `story-028-zustandsuebergaenge-gesamt.md`; Epic `wirtschaft` (liest die Flotte je Klasse)
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `LesesichtPort` liefert Kern-Story 006, das Register Kern-Story 008. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

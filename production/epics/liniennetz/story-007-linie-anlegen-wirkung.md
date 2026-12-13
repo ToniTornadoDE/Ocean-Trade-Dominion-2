@@ -86,5 +86,6 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, Epic `simulationskern` (Besitzerbereiche und `quelle`-Vergabe, Phase 255)
+- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md` (Besitzerbereiche und `quelle`-Vergabe, Phase 255)
 - Unlocks: `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Besitzer und `quelle` liefert Kern-Story 015, Annahme und Phase 255 Kern-Story 018. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

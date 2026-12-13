@@ -81,5 +81,6 @@ Mit dem Szenario `LT` aus Story 024 belegt diese Story, dass das Liniennetz bitg
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`, `production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`, Epic `simulationskern` (Fork, Nachholen, Kontrollverlauf)
+- Depends on: `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`, `production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`, `production/epics/simulationskern/story-023-nachholen-in-scheiben.md`, `production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md` (Fork, Nachholen, Kontrollverlauf)
 - Unlocks: `production/epics/liniennetz/story-028-nachhol-budget-messung.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork, Nachholen und Kontrollverlauf liefern die Kern-Stories 026, 023 und 033. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

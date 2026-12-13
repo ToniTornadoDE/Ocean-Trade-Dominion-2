@@ -79,5 +79,6 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-002-modulgeruest-und-api.md`; Epic `production/epics/simulationskern/EPIC.md` (Wertbaum-Kodierer, Fake-Speicher)
+- Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-002-modulgeruest-und-api.md`; `production/epics/simulationskern/story-001-wertbaum-kodierer.md`, `production/epics/simulationskern/story-010-fake-speicher.md` (Wertbaum-Kodierer, Fake-Speicher)
 - Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Wertbaum-Kodierer kommt aus Kern-Story 001, Fake-Speicher aus Kern-Story 010. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

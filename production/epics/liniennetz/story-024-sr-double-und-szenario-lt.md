@@ -85,5 +85,6 @@ Solange Schiffe und Reisen nicht gebaut ist, ersetzt das `SR-Double` es: feste B
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md`, `production/epics/liniennetz/story-017-abfahrt-storniert.md`, `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`, Epic `simulationskern` (Testgerüst, Ereignisschlüssel)
+- Depends on: `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md`, `production/epics/liniennetz/story-017-abfahrt-storniert.md`, `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md`, `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md` (Testgerüst, Ereignisschlüssel)
 - Unlocks: `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-026-log-wiedergabe-randfaelle.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Testgerüst liefert Kern-Story 011, Ereignisschlüssel Kern-Story 016. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

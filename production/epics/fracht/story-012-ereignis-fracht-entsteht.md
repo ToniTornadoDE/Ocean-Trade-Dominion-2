@@ -84,5 +84,6 @@ Die Story behandelt `fracht_entsteht` (Phase 10): drei Ziehungen mit Index 3n, 3
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-006-formel-ziel.md`, `production/epics/fracht/story-007-formel-menge-und-deckel.md`, `production/epics/fracht/story-008-formel-abstand-s.md`, `production/epics/fracht/story-010-nachfrage-faktor.md`, `production/epics/fracht/story-011-ereignis-nachfrage-wandel.md`; Epic `production/epics/simulationskern/EPIC.md` (Story 016: Ereignisschlüssel und Warteschlange)
+- Depends on: `production/epics/fracht/story-006-formel-ziel.md`, `production/epics/fracht/story-007-formel-menge-und-deckel.md`, `production/epics/fracht/story-008-formel-abstand-s.md`, `production/epics/fracht/story-010-nachfrage-faktor.md`, `production/epics/fracht/story-011-ereignis-nachfrage-wandel.md`; `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md` (Ereignisschlüssel und Warteschlange)
 - Unlocks: `production/epics/fracht/story-013-einplanung-und-ereignisbudget.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Klammer nannte schon die Kern-Story 016. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

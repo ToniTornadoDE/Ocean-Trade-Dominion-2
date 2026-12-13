@@ -81,5 +81,6 @@ Alle Zeiten im System sind ganze Sekunden. `reise_s` bestimmt `t_ankunft`, `lieg
 
 ## Dependencies
 
-- Depends on: `story-001-regeldaten-schiffe-pruefen.md`; Epic `simulationskern` (`rund_div`)
+- Depends on: `story-001-regeldaten-schiffe-pruefen.md`; `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (`rund_div`)
 - Unlocks: `story-003-bezugsklasse-fuer-planung.md`, `story-004-flottengrenze-formeln.md`, `story-014-zuteilung-vorschau.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `rund_div` liefert Kern-Story 002. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

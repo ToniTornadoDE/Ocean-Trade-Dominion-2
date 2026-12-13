@@ -81,5 +81,6 @@ Der Kern lässt je Spielsekunde höchstens `ereignisse_je_sekunde_max` (7000, vo
 
 ## Dependencies
 
-- Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-021-umlauf-durchlauf.md`, `story-031-determinismus-standardszenario.md`; Epic `simulationskern` (Burst-Grenze und Verschiebung)
+- Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-021-umlauf-durchlauf.md`, `story-031-determinismus-standardszenario.md`; `production/epics/simulationskern/story-017-terminkalender-und-sekundengrenze.md` (Burst-Grenze und Verschiebung)
 - Unlocks: `story-033-geraetebudget-7000-ereignisse.md`, `story-034-ereignisbudget-je-system-und-flotte-max.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Höchstzahl je Sekunde und Verschiebung nach t + 1 mit E + 1 liefert Kern-Story 017. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

@@ -87,5 +87,6 @@ Der Zustand liegt unter dem Schlüssel `liniennetz`, Version 1. Diese Story baut
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-001-regeldaten-klasse-a-pruefen.md`, `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, Epic `simulationskern` (`AbschnittSchreiber`, Laden), Epic `weltdaten` (`hat_kennung`), Epic `spielstand` (Fake-Speicher)
+- Depends on: `production/epics/liniennetz/story-001-regeldaten-klasse-a-pruefen.md`, `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-032-laden-scheitert-ganz.md` (`AbschnittSchreiber`, Laden scheitert ganz), Epic `weltdaten` (`hat_kennung`), Epic `spielstand` (Fake-Speicher)
 - Unlocks: `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`, `production/epics/liniennetz/story-026-log-wiedergabe-randfaelle.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `AbschnittSchreiber` liefert Kern-Story 008; AC-51 (Laden scheitert, beide Plätze bytegleich) braucht Kern-Story 032. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

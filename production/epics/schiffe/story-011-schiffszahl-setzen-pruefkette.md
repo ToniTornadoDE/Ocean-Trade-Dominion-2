@@ -84,6 +84,7 @@
 
 ## Dependencies
 
-- Depends on: `story-007-modulhuelle-api-und-anmeldung.md`, `story-010-schiff-anlegen.md`; `production/epics/liniennetz/story-022-lesesicht-je-linie.md` (Lesesicht der Linien); Epic `simulationskern` (Kommando, `PruefErgebnis`)
+- Depends on: `story-007-modulhuelle-api-und-anmeldung.md`, `story-010-schiff-anlegen.md`; `production/epics/liniennetz/story-022-lesesicht-je-linie.md` (Lesesicht der Linien); `production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md` (Kommando, `PruefErgebnis`)
 - Unlocks: `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`, `story-022-senken-anwenden-und-linie-bedient.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `KommandoPort` und `PruefErgebnis` liefert Kern-Story 006, die wirkungsfreie Prüfung Kern-Story 018. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.

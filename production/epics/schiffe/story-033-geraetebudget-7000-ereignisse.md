@@ -81,5 +81,6 @@ Auf dem iPhone 18 Pro in Safari mit dem Web-Build werden die 7000 Ereignisse des
 
 ## Dependencies
 
-- Depends on: `story-032-burst-grenze-7000-ereignisse.md`; `production/epics/host/story-018-messbau-steuerung-grundlage.md`, `production/epics/host/story-019-messbau-speicher-sonde.md`; Epic `simulationskern` (Messbau-Sonden); ein iPhone 18 Pro
+- Depends on: `story-032-burst-grenze-7000-ereignisse.md`; `production/epics/host/story-018-messbau-steuerung-grundlage.md`, `production/epics/host/story-019-messbau-speicher-sonde.md`; `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-044-messung-nachholen-und-scheibe.md` (Messbau, Sonden); ein iPhone 18 Pro
 - Unlocks: `story-034-ereignisbudget-je-system-und-flotte-max.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Bauschalter `messbau` liefert Kern-Story 007, die Sonden Kern-Story 044. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

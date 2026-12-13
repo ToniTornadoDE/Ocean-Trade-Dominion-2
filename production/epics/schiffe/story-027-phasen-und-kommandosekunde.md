@@ -80,5 +80,6 @@ Innerhalb einer Sekunde wird zuerst ein Kai frei (`liegezeit_ende`, Phase 20), d
 
 ## Dependencies
 
-- Depends on: `story-021-umlauf-durchlauf.md`, `story-023-ausscheiden-und-zurueckholen.md`, `story-025-abfahrten-neu-takt-und-storno.md`; Epic `simulationskern` (Warteschlange und Schlüssel)
+- Depends on: `story-021-umlauf-durchlauf.md`, `story-023-ausscheiden-und-zurueckholen.md`, `story-025-abfahrten-neu-takt-und-storno.md`; `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md` (Warteschlange und Schlüssel)
 - Unlocks: `story-028-zustandsuebergaenge-gesamt.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Warteschlange und Schlüssel liefert Kern-Story 016. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

@@ -80,5 +80,6 @@ Wird ein Kommando aus dem Log wiedergegeben, kann sein Hafen inzwischen aus den 
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`, Epic `simulationskern` (Log-Wiedergabe), Epic `spielstand` (Journal-Format)
+- Depends on: `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`, `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md`, `production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md` (Log-Wiedergabe, Kontrollverlauf), Epic `spielstand` (Journal-Format)
 - Unlocks: None
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Wiedergabe aus dem Log liefert Kern-Story 030, den Kontrollverlauf aus AC mit fehlendem Kauf Kern-Story 033. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

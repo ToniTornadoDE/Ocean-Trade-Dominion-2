@@ -88,5 +88,6 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, Epic `simulationskern` (Basisklasse `Fachsystem`, `modul_registrieren`, Testgerüst)
+- Depends on: `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md` (Basisklasse `Fachsystem`, `modul_registrieren`, Testgerüst)
 - Unlocks: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `Fachsystem` und `modul_registrieren` liefert Kern-Story 008, das Testgerüst Kern-Story 011. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

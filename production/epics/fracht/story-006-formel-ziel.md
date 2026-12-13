@@ -80,5 +80,6 @@ Die Story rechnet das Ziel einer neuen Ladung als reine Funktion: Gewichte aus `
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`; Epic `production/epics/simulationskern/EPIC.md` (Stories 002, 003: Festkomma, `zufall_bereich`)
+- Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`; `production/epics/simulationskern/story-002-festkomma-arithmetik.md`, `production/epics/simulationskern/story-003-zufall-wert-und-bereich.md` (Festkomma, `zufall_bereich`)
 - Unlocks: `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Klammer nannte schon die Kern-Stories 002 und 003. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

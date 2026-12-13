@@ -85,5 +85,6 @@ Eine Linie speichert nur den Stufen-Index; die Sekunden kommen beim Rechnen aus 
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-001-regeldaten-klasse-a-pruefen.md`, Epic `simulationskern` (`rund_div`)
+- Depends on: `production/epics/liniennetz/story-001-regeldaten-klasse-a-pruefen.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (`rund_div`)
 - Unlocks: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `rund_div` liefert Kern-Story 002. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

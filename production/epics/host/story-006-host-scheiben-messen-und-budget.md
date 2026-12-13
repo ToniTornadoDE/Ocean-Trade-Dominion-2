@@ -79,5 +79,6 @@
 
 ## Dependencies
 
-- Depends on: Epic Simulationskern (Basisklasse `ScheibenPort`), Epic Weltdaten (Klasse-B-Lader); Stories noch nicht geschrieben
+- Depends on: `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md` (Basisklasse `ScheibenPort`); Epic Weltdaten (Klasse-B-Lader)
 - Unlocks: `production/epics/host/story-007-host-scheiben-ueberzugsregel.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `ScheibenPort` liefert Kern-Story 005 (Complete); die Epic-Kante auf Weltdaten bleibt unverändert. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

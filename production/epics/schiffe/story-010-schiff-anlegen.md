@@ -82,5 +82,6 @@ Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunäc
 
 ## Dependencies
 
-- Depends on: `story-001-regeldaten-schiffe-pruefen.md`, `story-005-datenmodell-schiff-posten-reise.md`, `story-007-modulhuelle-api-und-anmeldung.md`; Epic `weltdaten` (`hat_kennung`); Epic `simulationskern` (Besitzer und `quelle`)
+- Depends on: `story-001-regeldaten-schiffe-pruefen.md`, `story-005-datenmodell-schiff-posten-reise.md`, `story-007-modulhuelle-api-und-anmeldung.md`; Epic `weltdaten` (`hat_kennung`); `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md` (Besitzer und `quelle`)
 - Unlocks: `story-011-schiffszahl-setzen-pruefkette.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Besitzer und `quelle` liefert Kern-Story 015. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

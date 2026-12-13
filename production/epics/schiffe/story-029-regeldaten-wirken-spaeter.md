@@ -79,5 +79,6 @@ Beim Laden mit anderen Regeldaten bleiben bereits geplante Ankünfte und Liegeze
 
 ## Dependencies
 
-- Depends on: `story-001-regeldaten-schiffe-pruefen.md`, `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-018-ladung-pruefen-und-zurueckgeben.md`, `story-021-umlauf-durchlauf.md`; Epic `spielstand` (Ladepipeline), Epic `simulationskern` (Regeldaten-Lader)
+- Depends on: `story-001-regeldaten-schiffe-pruefen.md`, `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-018-ladung-pruefen-und-zurueckgeben.md`, `story-021-umlauf-durchlauf.md`; Epic `spielstand` (Ladepipeline), `production/epics/simulationskern/story-010-fake-speicher.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md` (Fake-Speicher, geänderte Regeldaten beim Laden)
 - Unlocks: `story-031-determinismus-standardszenario.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Story prüft geänderte Regeldaten beim Laden; das liefert Kern-Story 041, den Fake-Speicher Kern-Story 010. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

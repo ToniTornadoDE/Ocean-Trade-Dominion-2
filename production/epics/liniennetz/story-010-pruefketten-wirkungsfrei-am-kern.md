@@ -82,5 +82,6 @@ Die Stories 006, 008 und 009 testen die Ketten einzeln. Diese Story prüft sie a
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`, Epic `simulationskern` (Kommando-Annahme, Phase 255, Testgerüst)
+- Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/liniennetz/story-008-takt-setzen-pruefkette.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md`, `production/epics/simulationskern/story-014-pruefsumme.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`, `production/epics/simulationskern/story-019-zustandsmaschine-und-annahmeregeln.md` (Testgerüst, Prüfsumme, Kommando-Annahme und Phase 255, Annahme nach Zustand)
 - Unlocks: `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`
+- Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die AC brauchen Testgerüst (011), Prüfsumme samt Zählern (014), Annahme und Phase 255 (018) und die Annahme nur in Live (019). Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
