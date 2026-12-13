@@ -1,12 +1,12 @@
 # Story 007: Wirkung von `linie_anlegen` und Vergabe der `quelle`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-1** GIVEN Besitzer 1 ohne Linien und `linie_anlegen` mit Häfen [1, 2, 3], Stufe 3, Eingriffs-ID 7, WHEN es angenommen ist, THEN existiert genau eine Linie mit `quelle` 8388608, `besitzer` 1, `haefen` [1, 2, 3], `takt_stufe` 3, Status Aktiv; `takt_seit`, `letzte_abfahrt` und `letzte_gefahren` sind −1, beide `abstaende` leer, und die Linie enthält die ID 7 nirgends.
-- [ ] **AC-2** GIVEN die Linie aus AC-1, WHEN Besitzer 1 eine zweite Linie anlegt und KI-Besitzer 2 seine erste, THEN ist die `quelle` 8388609 beziehungsweise 20971520 (Bereich 1).
-- [ ] **AC-36** GIVEN eine aufgelöste Linie, WHEN dieselbe Hafenfolge neu angelegt wird, THEN wird das Kommando angenommen, mit neuer `quelle`.
-- [ ] `linie_angelegt(linie)` kommt genau einmal an die Fracht-API, im selben Aufruf, ohne dass ein Ereignis geplant wird.
+- [x] **AC-1** GIVEN Besitzer 1 ohne Linien und `linie_anlegen` mit Häfen [1, 2, 3], Stufe 3, Eingriffs-ID 7, WHEN es angenommen ist, THEN existiert genau eine Linie mit `quelle` 8388608, `besitzer` 1, `haefen` [1, 2, 3], `takt_stufe` 3, Status Aktiv; `takt_seit`, `letzte_abfahrt` und `letzte_gefahren` sind −1, beide `abstaende` leer, und die Linie enthält die ID 7 nirgends.
+- [x] **AC-2** GIVEN die Linie aus AC-1, WHEN Besitzer 1 eine zweite Linie anlegt und KI-Besitzer 2 seine erste, THEN ist die `quelle` 8388609 beziehungsweise 20971520 (Bereich 1).
+- [x] **AC-36** GIVEN eine aufgelöste Linie, WHEN dieselbe Hafenfolge neu angelegt wird, THEN wird das Kommando angenommen, mit neuer `quelle`.
+- [x] `linie_angelegt(linie)` kommt genau einmal an die Fracht-API, im selben Aufruf, ohne dass ein Ereignis geplant wird.
 
 ---
 
@@ -63,7 +63,8 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 ## Files
 
 - `src/systeme/liniennetz/wirkung/linie_anlegen_wirkung.gd`
-- `src/systeme/liniennetz/liniennetz.gd` (Anbindung)
+- `src/systeme/liniennetz/api/linien_melder.gd` (neu, Port statt `FrachtApi`)
+- `src/systeme/liniennetz/liniennetz.gd` (Anbindung, `melder_setzen`)
 - `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd`
 
 ---
@@ -80,7 +81,7 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_linie_anlegen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests grün; Suite 1418 Tests, nur fremder Fehlschlag `tests/unit/schiffe/schiffe_umlauf_quelle_test.gd` (schiffe/035)
 
 ---
 
@@ -89,3 +90,11 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 - Depends on: `production/epics/liniennetz/story-006-linie-anlegen-pruefkette.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md` (Besitzerbereiche und `quelle`-Vergabe, Phase 255)
 - Unlocks: `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Besitzer und `quelle` liefert Kern-Story 015, Annahme und Phase 255 Kern-Story 018. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- AC-1: `test_ac1_neue_linie_hat_die_startwerte`, `test_ac1_linie_enthaelt_keine_eingriffs_id`, `test_haefen_werden_kopiert`. AC-2: `test_ac2_zweite_linie_und_ki_linie_bekommen_ihre_quelle`. AC-36: `test_ac36_aufgeloeste_folge_darf_neu_angelegt_werden`. Meldung: `test_meldung_genau_einmal_nach_dem_anlegen`. Dazu Fehlpfade und Wirkungsfreiheit der Prüfung.
+- Entscheidung: `FrachtApi` existiert noch nicht (Fracht Story 002). Statt Konstruktor-Übergabe (Story-Text) oder `ApiRegister` (ADR-0005 Nachtrag 2026-12-12) gibt es den abstrakten Port `LinienMelder.linie_angelegt(linie: int)` und `Liniennetz.melder_setzen()`. Offen: Fracht 002/015 oder der Host verdrahtet ihn auf `FrachtApi`; danach `apis_verdrahten` nutzen und Port ersetzen.
+- Entscheidung: Die Wirkung wiederholt die Kette und prüft zusätzlich `quelle` (gültig, Besitzer passt, nicht belegt); Verstoß = `fehler_melden(anwenden_ohne_pruefung)`, kein Effekt. `quelle_erschoepft` bleibt beim Kern.
+- `t_jetzt` bleibt ungenutzt (`takt_seit` = −1).

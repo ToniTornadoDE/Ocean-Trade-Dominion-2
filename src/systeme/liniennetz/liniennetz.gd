@@ -28,6 +28,8 @@ var _welt: WeltLeser
 var _abschnitt: LiniennetzAbschnitt
 var _api: LiniennetzApi
 var _anlegen_pruefung: LinieAnlegenPruefung
+var _anlegen_wirkung: LinieAnlegenWirkung
+var _melder: LinienMelder = null
 
 
 ## [param einstellungen] nur lesen, [param regeldaten] und [param welt] sind unveränderliche
@@ -39,6 +41,13 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_abschnitt = LiniennetzAbschnitt.new(regeldaten, welt)
 	_api = Aufrufe.new(self)
 	_anlegen_pruefung = LinieAnlegenPruefung.new(regeldaten, welt)
+	_anlegen_wirkung = LinieAnlegenWirkung.new(_anlegen_pruefung)
+
+
+## Setzt den Empfänger der Meldung `linie_angelegt` (Fracht und Nachfrage); null schaltet ihn ab.
+## Vorläufig statt `FrachtApi` (Fracht Story 002); der Host verdrahtet ihn nach dem Aufbau.
+func melder_setzen(melder: LinienMelder) -> void:
+	_melder = melder
 
 
 ## Zustand des Systems, zum Lesen für Tests und Lesesichten.
@@ -159,8 +168,14 @@ class Aufrufe:
 		return ergebnis
 
 
-	func linie_anlegen(_quelle: int, besitzer: int, _haefen: Array[int], _stufe: int, _t_jetzt: int) -> void:
-		_haus.fehler_melden(FEHLER_ANWENDEN, besitzer)
+	## Wirkung von `linie_anlegen` (Story 007): prüft erneut; scheitert die Kette oder passt die
+	## `quelle` nicht, bleibt der Zustand und der Fehlaufruf wird gemeldet. [param _t_jetzt] bleibt
+	## ungenutzt: `takt_seit` startet bei −1.
+	func linie_anlegen(quelle: int, besitzer: int, haefen: Array[int], stufe: int, _t_jetzt: int) -> void:
+		var grund: StringName = _haus._anlegen_wirkung.anwenden(
+				_haus.zustand(), _haus._melder, quelle, besitzer, haefen, stufe)
+		if grund != &"":
+			_haus.fehler_melden(FEHLER_ANWENDEN, besitzer)
 
 
 	func linie_aufloesen_pruefen(_linie: int, _besitzer: int) -> PruefErgebnis:

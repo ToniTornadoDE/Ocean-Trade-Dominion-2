@@ -1226,11 +1226,11 @@ stories:
     name: "Wirkung von linie_anlegen und Vergabe der quelle"
     file: "production/epics/liniennetz/story-007-linie-anlegen-wirkung.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf liniennetz-006"
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-008"
     name: "Prüfkette von takt_setzen"
     file: "production/epics/liniennetz/story-008-takt-setzen-pruefkette.md"
