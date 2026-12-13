@@ -94,3 +94,6 @@
 - `spielstand.gd` nicht angefasst.
 
 **Offen**: Formatmigration (Story 015) fehlt; Zerlegen liest nur Formatversion 1. Kein iPhone-Nachweis nötig.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer)**: Urteil APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt Complete. AC-23 belegt (12 Tests, Suite 891 grün). Form `{"version","inhalt"}` der Prognose: Eingang wird geprüft (`abschnitt_migration.gd` `_verwaltung`), Ausgang trägt nur den migrierten Inhalt (GDD spielstand Regel 6: „Inhalt der Ablage“), also bewusst ohne Hülle. Nichts wird teilweise geladen: bei jedem Scheitern bleibt `Ergebnis.abschnitte` leer und `LadePipeline` setzt `platz` nicht.
+Hinweise (ADVISORY, offen): (1) Die Version des Abschnitts `verwaltung` selbst wird nicht gegen den Build geprüft (ADR-0002 §8: jeder Abschnitt); fehlt ein Versionsgeber bis Story 030. (2) Unbekannte Schlüssel innerhalb von `verwaltung` werden unverändert durchgereicht. (3) `LadePipeline` zählt Auftrags-IDs noch mit eigenem Zähler (siehe Story 013).

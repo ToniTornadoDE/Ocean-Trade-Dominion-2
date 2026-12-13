@@ -95,3 +95,9 @@
 - Offen: Suite endet Exit 100 wegen fremdem `spielstand_abschnittsmigration_test.gd` (story-014, in Arbeit); deshalb Status bleibt In Progress. Besitz-Zähler (V10): kein `kern`-Abschnitt hier, nur vermerkt. /code-review und /story-done nur als Selbstprüfung, nicht als eigener Lauf.
 
 Koordinator 2026-12-13: Die Gesamtsuite ist nach Abschluss von spielstand/story-014 grün (886 Tests, Exit 0); Status damit Complete. Das unabhängige Review folgt.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer)**: Urteil APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt Complete.
+- Zähler: `gruendung.gd` übergibt `spielstand.auftraege()` bereits an den `PlatzSchreiber` (Commit e6480cd3); der gemeldete Fehler besteht im Code nicht. Es fehlte der Test: neu `test_gruendung_teilt_den_zaehler_des_spielstands_und_vergibt_keine_id_doppelt`.
+- `woanders_geoeffnet`: wird weitergereicht, sperrt wie `gescheitert`, keine Quelle erhält `laden`. Bisher ungetestet, jetzt `test_woanders_geoeffnet_wird_weitergereicht_sperrt_und_laedt_keine_quelle` (Stub-Adapter, da der Fake keinen Wächterwechsel mitten im Lauf erlaubt). Der Zustand „Gesperrt“ des Spielstands selbst folgt mit Story 022.
+- Klassenname `SpielstandGruendung` korrekt: `Gruendung` ist durch `src/kern/gruendung.gd` belegt.
+- `journal_basis`: echter Widerspruch zwischen ADR-0002 §16/§1 und GDD Kern Regel 26 (Generation) und ADR-0001 V4 samt `PlatzKopf`-Kommentar (Log-Index). Entschieden nach ADR-0002, die das Feld und sein Format besitzt; der Code (Gründung g, `LadePipeline` Schritt 6) folgt dem. ADR-0001 Nachtrag V4a geschrieben; Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen. Offen: Kommentar in `src/kern/ports/platz_kopf.gd` (außerhalb des Auftrags) nachziehen.

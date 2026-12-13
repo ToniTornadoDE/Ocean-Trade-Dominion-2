@@ -274,3 +274,53 @@ func test_neuer_platzschreiber_setzt_den_zaehler_nicht_zurueck() -> void:
 	# Assert
 	assert_int(neu.naechste_auftrag_id()).is_equal(vorher)
 	assert_int(vorher).is_greater(1)
+
+
+# AC-20, Regel 9: gekürzt wird bis min(Log-Ende A, Log-Ende B)
+
+func test_gekuerzt_wird_bis_zum_kleineren_der_beiden_log_enden() -> void:
+	# Arrange
+	_anhaengen(0, 6)
+	_platz_schreiben(5)  # erster Platz: Log-Ende 5, Kürzen wartet auf den zweiten
+
+	# Act
+	_platz_schreiben(3)  # zweiter Platz: Log-Ende 3
+
+	# Assert: min(5, 3) = 3, nicht 5
+	assert_int(_journal.gekuerzt_bis()).is_equal(3)
+	for i: int in 3:
+		assert_bool(_im_store(i)).is_false()
+	for i: int in range(3, 6):
+		assert_bool(_im_store(i)).is_true()
+
+
+func test_grenze_von_loeschen_bis_nimmt_jede_generation_unter_dem_ziel_und_keine_darueber() -> void:
+	# Arrange: ein Eintrag mit größter Generation unter dem Ziel, einer mit Generation 0 darauf
+	var unter: PackedByteArray = AdapterFormat.journal_schluessel(2, Journal.GENERATION_MAX)
+	var auf: PackedByteArray = AdapterFormat.journal_schluessel(3, 0)
+	_adapter.schreiben(900, AdapterFormat.STORE_JOURNAL, unter, PackedByteArray([1]), GENERATION)
+	_adapter.schreiben(901, AdapterFormat.STORE_JOURNAL, auf, PackedByteArray([1]), GENERATION)
+	_platz_schreiben(3)
+
+	# Act
+	_platz_schreiben(3)
+
+	# Assert: Schlüssel (ziel-1, 2^63-1) liegt noch im Bereich, (ziel, 0) nicht
+	assert_int(Journal.GENERATION_MAX).is_equal(9223372036854775807)
+	assert_bool(_adapter.hat_schluessel(AdapterFormat.STORE_JOURNAL, unter)).is_false()
+	assert_bool(_adapter.hat_schluessel(AdapterFormat.STORE_JOURNAL, auf)).is_true()
+
+
+# ADR-0002 §2, V5: Schlüssel Big Endian, Eintragswert Little Endian
+
+func test_schluessel_ist_big_endian_und_wert_ist_little_endian() -> void:
+	# Act
+	var schluessel: PackedByteArray = AdapterFormat.journal_schluessel(0x0102, 0x0304)
+	var wert: PackedByteArray = Journal.eintrag_bauen(0x0102, 0x0304, JournalFixture.kommando(0))
+
+	# Assert
+	assert_array(schluessel).is_equal(PackedByteArray(
+			[0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 3, 4]))
+	assert_array(wert.slice(0, 16)).is_equal(PackedByteArray(
+			[2, 1, 0, 0, 0, 0, 0, 0, 4, 3, 0, 0, 0, 0, 0, 0]))
+	assert_int(wert.decode_s64(16)).is_equal(wert.size() - Journal.KOPF_BYTES)

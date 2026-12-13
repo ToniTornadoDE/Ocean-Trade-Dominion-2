@@ -14,5 +14,5 @@ var spielzeit_s: int = 0
 var schema_version: int = 0
 ## Version der Regeldaten (Abdruck-Version, ADR-0004).
 var regeldaten_version: int = 0
-## Log-Index, ab dem das Journal nach diesem Platz gilt.
+## Generation, ab der die Journal-Einträge nach diesem Platz gelten (ADR-0002 §1, §16; bei der Gründung die neue Generation).
 var journal_basis: int = 0

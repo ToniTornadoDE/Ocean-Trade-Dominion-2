@@ -223,6 +223,49 @@ func test_nach_gescheitert_liefert_jeder_aufruf_minus_1() -> void:
 	assert_array(_ergebnisse).is_equal([&"gescheitert"])
 
 
+func test_gruendung_teilt_den_zaehler_des_spielstands_und_vergibt_keine_id_doppelt() -> void:
+	# Arrange: andere Schreiber des Spielstands haben schon IDs 1 bis 3 vergeben
+	for i: int in 3:
+		_spielstand.auftraege().naechste()
+	_gruenden()
+
+	# Act
+	var id: int = _gruendung.welt_anlegen(_abschnitte(), _kopf())
+
+	# Assert: Gründung 4, Beanspruchen 5, Platz 6 und 7; der gemeinsame Zähler steht danach bei 8
+	assert_int(id).is_equal(4)
+	assert_array(_ergebnisse).is_equal([&"ok"])
+	assert_int(_spielstand.auftraege().vorschau()).is_equal(8)
+
+
+## Adapter, dessen Platzschreiben meldet, ein anderer Tab habe die Datenbank geöffnet (§4).
+class WoandersAdapter:
+	extends FakeAdapter
+
+	func schreiben(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
+			daten: PackedByteArray, generation: int) -> void:
+		if store == AdapterFormat.STORE_PLAETZE:
+			fertig.emit(auftrag_id, &"woanders_geoeffnet", PackedByteArray())
+			return
+		super.schreiben(auftrag_id, store, schluessel, daten, generation)
+
+
+func test_woanders_geoeffnet_wird_weitergereicht_sperrt_und_laedt_keine_quelle() -> void:
+	# Arrange
+	_adapter = WoandersAdapter.new()
+	_gruenden()
+
+	# Act
+	_gruendung.welt_anlegen(_abschnitte(), _kopf())
+
+	# Assert
+	assert_array(_ergebnisse).is_equal([&"woanders_geoeffnet"])
+	assert_bool(_gruendung.offen()).is_false()
+	assert_int(_gruendung.welt_anlegen(_abschnitte(), _kopf())).is_equal(-1)
+	for q: StubQuelle in _quellen:
+		assert_array(q.geladen).is_empty()
+
+
 func test_nach_ok_ist_eine_weitere_gruendung_moeglich() -> void:
 	# Arrange
 	_gruenden()
