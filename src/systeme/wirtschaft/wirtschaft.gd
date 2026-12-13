@@ -177,7 +177,6 @@ func kopieren() -> Fachsystem:
 	for k: Konto in konten:
 		kopie.konten.append(k.kopie())
 	kopie._stichtag_s = _stichtag_s
-	kopie._lesesichten = _lesesichten
 	return kopie
 
 
@@ -224,6 +223,12 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 				konten.append(k)
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
+
+
+## Merkt das Register des eigenen Verlaufs für die Kaufsekunde; der Kern ruft es nach Laden,
+## Gründung und Fork, die Kopie eines Forks liest so die Zeit des Forks, nicht die des Originals.
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
 
 
 func _klasse_bekannt(klasse: int) -> bool:

@@ -111,3 +111,17 @@ func test_kauf_buchen_ungueltig_bucht_nichts_und_zaehlt_e() -> void:
 		assert_int(k.hauptbuch.size()).is_equal(0)
 		assert_int(k.periode.kaeufe).is_equal(0)
 		assert_int(k.kaufmarken.size()).is_equal(0)
+
+
+# Kaufsekunde nach Laden und im Fork: das Register kommt aus nach_laden_ableiten.
+func test_kaufsekunde_folgt_dem_register_nach_kopie_und_ableiten() -> void:
+	var w: Wirtschaft = _wirtschaft(FehlerPort.new())
+	var kopie: Wirtschaft = w.kopieren() as Wirtschaft
+	kopie.fehler_port_setzen(FehlerPort.new())
+	var fork_zeit: ZeitRegister = ZeitRegister.new()
+	fork_zeit.sekunde = 50_000
+	kopie.nach_laden_ableiten(fork_zeit)
+	assert_bool(kopie.kauf_buchen(1, 1_000, Wirtschaft.KAUF_ART_SCHIFF, 1)).is_true()
+	assert_int(kopie.konto(1).kaufmarken[0].kaufsekunde).is_equal(50_000)
+	assert_bool(w.kauf_buchen(1, 1_000, Wirtschaft.KAUF_ART_SCHIFF, 1)).is_true()
+	assert_int(w.konto(1).kaufmarken[0].kaufsekunde).is_equal(T_KAUF)

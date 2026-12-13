@@ -1,6 +1,7 @@
 ## Formeln von Wirtschaft und Abrechnung: Erlös, nächster Stichtag, Periodennummer (Story 003)
-## und Betriebskosten der Periode (Story 004; GDD Formulas, ADR-0005 §3, ADR-0001). Reine Funktionen ohne Zustand: Der Aufrufer liest
-## Regeldaten und Weltdaten und übergibt sie als Parameter. Alles ist ganzzahlig. Die
+## und Betriebskosten der Periode (Story 004; GDD Formulas, ADR-0005 §3, ADR-0001). Reine
+## Funktionen ohne Zustand: Der Aufrufer liest Regeldaten und Weltdaten und übergibt sie als
+## Parameter. Alles ist ganzzahlig. Die
 ## abrundende Division der Kernarithmetik steht in dieser Klasse an genau zwei Stellen:
 ## im Stichtagsindex und in der Periodennummer. Die Betriebskosten runden mit `rund_div`.
 class_name WirtschaftFormeln

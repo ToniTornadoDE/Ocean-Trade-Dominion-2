@@ -101,3 +101,5 @@ Liniennetz und Takt rechnet `schiffe_bedarf` und `bedarf_vorschau` aus `umlauf_s
 - AC-B1, AC-4, AC-32 (`reise_s`), Tabelle und Fehlerfall: je ein Test in `schiffe_umlauf_quelle_test.gd`.
 - Entscheidungen: `OHNE_KLASSE` -> `Bezugsklasse.bestimmen(welt, {})` (kleinste Geschwindigkeit); unbekannte Klasse, Distanz 0 (unbekanntes Paar, gleicher Hafen zweimal hintereinander) oder `Fehlerzaehler` > 0 -> `KEINE`. Fehlerzähler lebt nur im Aufruf.
 - Offen: TR-Eintrag fehlt weiter; ADR-0005 §8 Matrix (technical-director), Scan-Test muss `UmlaufQuelle` zulassen. Verdrahtung ins Liniennetz folgt mit dem Host.
+
+**Review 2026-12-13 (unabhängig)**: APPROVED WITH SUGGESTIONS, story-done COMPLETE. AC-B1, AC-4, AC-32 und Tabelle durch Tests belegt. Advisory: Der Absatz "Lücke in der Matrix" ist überholt, ADR-0005 Nachtrag 2026-12-12 führt `UmlaufQuelle` in der Matrix. `2 * summe + ...` ist ohne Sättigung; bei realen Distanzen unkritisch. E bleibt unverändert, weil der Fehlerzähler lokal ist; der Test prüft das nicht über einen Port.

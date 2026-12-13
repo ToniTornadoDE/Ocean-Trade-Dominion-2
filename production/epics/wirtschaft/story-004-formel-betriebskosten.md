@@ -107,3 +107,5 @@ Die Story baut `betrieb_periode`: Schiffssekunden je Klasse aus Flotte, Perioden
 - Fehler je betroffener Klasse einmal über `FehlerPort.melden` (Art `betrieb_marken`); `rund_div` einmal auf der Summe, Zähler über `senke.zaehler()`. Summe über `GeldRechnung.geld_addieren`.
 - Entscheidung: Eine Marke einer Klasse ohne Schiff gilt als Unstimmigkeit (Fall 0 K, 1 Marke). Marken mit `t_m < t_s` werden wörtlich nach Formel verrechnet (nicht geprüft).
 - Test: `tests/unit/wirtschaft/wirtschaft_formel_betrieb_test.gd`.
+
+**Review 2026-12-13 (unabhängig)**: APPROVED WITH SUGGESTIONS, story-done COMPLETE. Alle ACs durch Tests belegt. Behoben: Kopfkommentar in `wirtschaft_formeln.gd` umgebrochen. Advisory: Klassen-Schlüssel der Kaufmarken (`&"1"`, aus `kauf_buchen`) passt nicht zu den Flotten-Schlüsseln (`&"K"`); Abgleich ist Vorbedingung von Story 014/027 (siehe wirtschaft/010). Marken mit `t_m < t_s` verlängern die Sekunden ohne Meldung (Marken werden je Periode geleert; kein Test).

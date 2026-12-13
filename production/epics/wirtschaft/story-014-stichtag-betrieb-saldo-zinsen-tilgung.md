@@ -85,3 +85,7 @@ Die Story baut eine Methode `stichtag_rechnen(konto, t_e)`, die die ersten vier 
 
 - Depends on: `production/epics/wirtschaft/story-004-formel-betriebskosten.md`, `production/epics/wirtschaft/story-005-formeln-zinsen-tilgung-kreditrahmen.md`, `production/epics/wirtschaft/story-009-erloes-buchen.md`, `production/epics/wirtschaft/story-010-kauf-pruefen-und-buchen.md`, `production/epics/schiffe/story-030-lesesicht.md`
 - Unlocks: `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`
+
+## Vorbedingung (Koordinator 2026-12-13, aus dem Review von wirtschaft/010)
+
+Kaufmarken tragen heute die Klasse als `StringName(str(klasse))` (z. B. `&"1"`), `WirtschaftFormeln.betrieb_periode` schlüsselt die Flotte nach Klassennamen (`&"K"`). Vor dem Verdrahten in dieser Story ist eine einheitliche Zuordnung Klassen-ID → Schlüssel festzulegen, mit einem Test, der Kaufmarke und Flotte zusammenführt. Ohne sie meldet jeder Schiffskauf ein falsches E+1.
