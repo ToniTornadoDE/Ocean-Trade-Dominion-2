@@ -13,6 +13,8 @@ var segmente: int = 0
 var toleranz_pm: int = 0
 ## Globaler Maßstab, sm je dp.
 var sm_je_dp: int = 0
+## Kleinster erlaubter Abstand zweier Häfen in dp.
+var sehne_min: int = 0
 
 
 ## Liest die Datei. Bei einem Fehler meldet `push_error` ihn, und die nicht
@@ -28,12 +30,13 @@ static func laden(pfad: String = PFAD) -> WerkzeugKonstanten:
 	k.segmente = _ganz(d, "segmente")
 	k.toleranz_pm = _ganz(d, "toleranz_pm")
 	k.sm_je_dp = _ganz(d, "sm_je_dp")
+	k.sehne_min = _ganz(d, "sehne_min")
 	return k
 
 
 ## Wahr, wenn alle Konstanten gesetzt und im erlaubten Bereich liegen.
 func gueltig() -> bool:
-	return segmente > 0 and toleranz_pm >= 0 and toleranz_pm <= 300 and sm_je_dp > 0
+	return segmente > 0 and toleranz_pm >= 0 and toleranz_pm <= 300 and sm_je_dp > 0 and sehne_min > 0
 
 
 static func _ganz(d: Dictionary, schluessel: String) -> int:

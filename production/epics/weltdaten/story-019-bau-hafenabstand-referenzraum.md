@@ -1,12 +1,12 @@
 # Story 019: Bauwerkzeug, Hafenabstand und Referenzraum
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Edge Cases, AC-08, AC-31):*
 
-- [ ] Zwei Häfen im Abstand von 39 dp brechen den Build ab; im Abstand von 40 dp läuft er weiter.
-- [ ] Ein Hafen auf x = 390 lässt den Build weiterlaufen; auf x = 391 bricht er ab und nennt den Punkt; entsprechend für y = 844 und 845.
-- [ ] Ein Verbindungspunkt außerhalb des Referenzraums bricht ebenfalls ab und nennt den Punkt; ein Kontrollpunkt darf außerhalb des Bildes liegen (x −250 bis 650, y −200 bis 1100).
+- [x] Zwei Häfen im Abstand von 39 dp brechen den Build ab; im Abstand von 40 dp läuft er weiter.
+- [x] Ein Hafen auf x = 390 lässt den Build weiterlaufen; auf x = 391 bricht er ab und nennt den Punkt; entsprechend für y = 844 und 845.
+- [x] Ein Verbindungspunkt außerhalb des Referenzraums bricht ebenfalls ab und nennt den Punkt; ein Kontrollpunkt darf außerhalb des Bildes liegen (x −250 bis 650, y −200 bis 1100).
 
 ---
 
@@ -56,6 +56,7 @@
 
 - `tools/weltdaten/lage_pruefung.gd`
 - `tests/unit/weltdaten_bau/weltdaten_bau_lage_test.gd`
+- `tools/weltdaten/werkzeug.json` und `tools/weltdaten/werkzeug_konstanten.gd` (Feld `sehne_min` ergänzt)
 
 ---
 
@@ -71,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_lage_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 13 Tests, alle bestanden (Suite 830 Tests, Exit 0)
 
 ---
 
@@ -79,3 +80,15 @@
 
 - Depends on: `production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md`
 - Unlocks: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+
+- AC 1: `test_abstand_39_faellt_durch_und_nennt_paar`, `test_abstand_40_besteht`, `test_abstand_diagonal_exakt_im_quadrat`, `test_alle_zu_nahen_paare_werden_gemeldet`.
+- AC 2: `test_hafen_x_390_besteht_x_391_faellt_und_nennt_punkt`, `test_hafen_y_844_besteht_y_845_faellt`, `test_hafen_null_besteht_minus_eins_faellt`.
+- AC 3: `test_verbindungspunkt_ausserhalb_faellt_und_nennt_paar_und_punkt`, `test_kontrollpunkt_darf_ausserhalb_des_bildes_liegen`, `test_kontrollpunkt_jenseits_des_bereichs_faellt`.
+- Entscheidungen: `sehne_min` (40) neu in `werkzeug.json` und `WerkzeugKonstanten` (fehlte). Namen `LagePruefung`, `LageVerstoss`, `LageErgebnis` nach dem Muster von `PruefungDistanz` (`DistanzVerstoss`, `DistanzErgebnis`). `referenzraum_pruefen(haefen, boegen)`: `boegen` = Paar -> Array aus 1 oder 2 Bögen [A, K, B]; Verbindungspunkt = B des ersten Bogens. Kontrollpunkt jenseits von x −250..650 / y −200..1100 bricht ab (GDD Variable K), obwohl das AC nur die Innengrenze nennt.
+- Offen: Verdrahtung und Ausgabe im Lauf gehört Story 022.
