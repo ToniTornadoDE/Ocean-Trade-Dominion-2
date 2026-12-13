@@ -1,12 +1,12 @@
 # Story 026: Brücken-Skript — Schreiben, Lesen, Löschen und Bestätigung
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,10 +32,10 @@
 
 *Quelle: ADR-0002 §3, §4 (Implementation Guidelines); Verhaltensprüfung in Story 029 (GDD AC-38 mit AC-16, AC-37).*
 
-- [ ] `schreiben` liest zuerst die Wächterkopie desselben Stores und schreibt nur, wenn die Generation nicht höher ist; sonst `abort()` und das Ergebnis `woanders_geoeffnet`.
-- [ ] Das Ergebnis `ok` kommt nur aus `oncomplete`; `onerror` und `onabort` ergeben `gescheitert`, ein Quota-Fehler `speicher_voll`.
-- [ ] `loeschen_bis` und `lesen_alle` arbeiten je auf einem Store; das Lesen und Löschen des Journals überspringt die Text-Schlüssel `waechter` und `ersetzen_offen`.
-- [ ] Jede Callback-Funktion hat genau einen Parameter `args: Array`; die Brücke vergleicht Generationen nur mit `getBigInt64`.
+- [x] `schreiben` liest zuerst die Wächterkopie desselben Stores und schreibt nur, wenn die Generation nicht höher ist; sonst `abort()` und das Ergebnis `woanders_geoeffnet`.
+- [x] Das Ergebnis `ok` kommt nur aus `oncomplete`; `onerror` und `onabort` ergeben `gescheitert`, ein Quota-Fehler `speicher_voll`.
+- [x] `loeschen_bis` und `lesen_alle` arbeiten je auf einem Store; das Lesen und Löschen des Journals überspringt die Text-Schlüssel `waechter` und `ersetzen_offen`.
+- [x] Jede Callback-Funktion hat genau einen Parameter `args: Array`; die Brücke vergleicht Generationen nur mit `getBigInt64`.
 
 ---
 
@@ -57,6 +57,9 @@
 
 - `src/spielstand/adapter/idb_bruecke.js`
 - `tests/web/bruecke_smoke.gd`
+- `tests/unit/spielstand/spielstand_bruecke_smoke_test.gd`
+- `production/qa/evidence/spielstand-bruecke-schreiben.md`
+- `production/qa/evidence/story-026-bruecke-schreiben-lesen/01-chromium.png`, `konsole-chromium.txt`
 
 ---
 
@@ -72,7 +75,7 @@
 **Required evidence**:
 - Integration: Chromium-Lauf über das Playwright-Plugin im Preset `testbau`, Protokoll in `production/qa/evidence/spielstand-bruecke-schreiben.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Chromium-Lauf bestanden (`production/qa/evidence/spielstand-bruecke-schreiben.md`)
 
 ---
 
@@ -80,3 +83,19 @@
 
 - Depends on: `production/epics/spielstand/story-025-bruecke-oeffnen-beanspruchen.md`
 - Unlocks: Story 027, 029
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 4/4 (Chromium-Smoke `?szene=bruecke`, 11 Prüfungen BESTANDEN; 14 neue Unit-Tests)
+**Suite**: `tools/ci/run-tests.sh` Exit 0, 726/726.
+**Eigene Entscheidungen**:
+- Generation geht als Base64 von 8 Byte über die Brücke (ADR §5), auch für `schreiben` und `loeschen_bis`.
+- Ein beschädigter Wächter (kein 8-Byte-ArrayBuffer) bricht mit `gescheitert` ab (Fake liest ihn als 0).
+- `loeschen_bis` verlangt eine 16-Byte-Grenze, sonst `gescheitert`; Bereich beginnt beim leeren ArrayBuffer, damit Text-Schlüssel bleiben.
+- `onerror` wird in `onabort` nach dem Rollback gemeldet; jeder Auftrag genau eine Antwort.
+- `lesen_alle` liefert `waechter` und `ersetzen_offen` als Art-0-Sätze (ADR Key Interfaces V5); das AC-Wort „überspringt“ ist so gelesen, dass sie keine Einträge sind.
+**ADVISORY (offen)**: `TextDecoder` ist nicht fatal (ungültiges UTF-8 im Text-Schlüssel wird ersetzt); `schreiben` schützt die Text-Schlüssel `waechter`/`generation` nicht vor Überschreiben, das bleibt Aufgabe des Adapters (Story 027). Quota nur simuliert.
+**Test-Haken** für „nie antworten“/„abbrechen“ (Story 029, 036) nicht gebaut; die Störungen liegen im Testskript der Smoke-Szene, die Brücke bleibt frei davon.

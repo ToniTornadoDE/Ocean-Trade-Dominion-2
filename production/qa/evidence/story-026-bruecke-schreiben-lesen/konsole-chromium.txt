@@ -1,0 +1,35 @@
+Total messages: 33 (Errors: 0, Warnings: 4)
+
+[LOG] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org @ http://127.0.0.1:8944/index.js:452
+[LOG] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL @ http://127.0.0.1:8944/index.js:452
+[LOG] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support. @ http://127.0.0.1:8944/index.js:452
+[LOG] Testgerüst bereit @ http://127.0.0.1:8944/index.js:452
+[LOG] Smoke-Lauf Brücke (Spielstand-Story 025) @ http://127.0.0.1:8944/index.js:452
+[LOG] laden: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG laden - BESTANDEN | 13544 Zeichen aus res://, eval @ http://127.0.0.1:8944/index.js:452
+[WARNING] [.WebGL-0x5ac02469c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8944/index.html?szene=bruecke:1
+[WARNING] [.WebGL-0x5ac02469c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8944/index.html?szene=bruecke:1
+[WARNING] [.WebGL-0x5ac02469c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels @ http://127.0.0.1:8944/index.html?szene=bruecke:1
+[WARNING] [.WebGL-0x5ac02469c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat) @ http://127.0.0.1:8944/index.html?szene=bruecke:1
+[LOG] keine_datenbank: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG keine_datenbank - BESTANDEN | open wirft; open scheitert mit VersionError @ http://127.0.0.1:8944/index.js:452
+[LOG] oeffnen: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG oeffnen - BESTANDEN | Stores journal,klein,plaetze @ http://127.0.0.1:8944/index.js:452
+[LOG] beanspruchen: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG beanspruchen - BESTANDEN | 5 Fälle: leer, zweimal, mit Marke, Marke schreiben, Marke lesen @ http://127.0.0.1:8944/index.js:452
+[LOG] bigint: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG bigint - BESTANDEN | 2^53+1, 2^63-1, beschädigter Eintrag @ http://127.0.0.1:8944/index.js:452
+[LOG] schreiben: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG schreiben - BESTANDEN | 7 Fälle: plaetze, Wächter höher, leerer Wert, Journal 16 Byte, klein, Wächter klein, fremder Store @ http://127.0.0.1:8944/index.js:452
+[LOG] bestaetigung: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG bestaetigung - BESTANDEN | Quota geworfen, Quota als Abbruch, onerror, abort, danach ok @ http://127.0.0.1:8944/index.js:452
+[LOG] loeschen_bis: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG loeschen_bis - BESTANDEN | Wächter höher, bis Eintrag 2, fremder Store, 8-Byte-Grenze, bis 2^63-1 @ http://127.0.0.1:8944/index.js:452
+[LOG] lesen_alle: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG lesen_alle - BESTANDEN | journal mit Text-Schlüsseln und 4 Einträgen, klein, leer, fremder Store @ http://127.0.0.1:8944/index.js:452
+[LOG] callback: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG callback - BESTANDEN | create_callback(func(args: Array)) @ http://127.0.0.1:8944/index.js:452
+[LOG] durability: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: PRUEFUNG durability - BESTANDEN | 24 Transaktionen angefragt; Browser meldet durability=strict @ http://127.0.0.1:8944/index.js:452
+[LOG] Urteil: BESTANDEN @ http://127.0.0.1:8944/index.js:452
+[LOG] BRUECKE_SMOKE: ENDE urteil=BESTANDEN @ http://127.0.0.1:8944/index.js:452

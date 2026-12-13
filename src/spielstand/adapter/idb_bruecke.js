@@ -1,4 +1,4 @@
-// Brücken-Skript des IdbAdapters (Spielstand-Story 025, ADR-0002 §2, §3, §4, §17, §18).
+// Brücken-Skript des IdbAdapters (Spielstand-Story 025 und 026, ADR-0002 §2, §3, §4, §5, §17, §18).
 // Nur Übersetzung zwischen GDScript und IndexedDB: keine Platzwahl, keine Migration,
 // keine Prüfsumme. GDScript lädt dieses Skript zur Laufzeit aus res:// und wertet es einmal mit
 // JavaScriptBridge.eval aus. Bytes gehen als Base64-Text über die Brücke (Beleg:
@@ -12,12 +12,41 @@
   const DB_VERSION = 1;
   const STORES = ["klein", "journal", "plaetze"];
   const INT64_MAX = 9223372036854775807n;
+  // Wächter je Store (§4): in klein der Generationseintrag, sonst die Wächterkopie.
+  const WAECHTER = { klein: "generation", journal: "waechter", plaetze: "waechter" };
+  // Im Store journal ist jeder Schlüssel mit 16 Byte ein Eintrag, jeder andere ein Text-Schlüssel (§2).
+  const JOURNAL_SCHLUESSEL_LAENGE = 16;
   const S = { db: null, antwort: null, durability: "", fehler: "" };
 
   function nachBase64(bytes) {
     let s = "";
     for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
     return btoa(s);
+  }
+
+  // Base64-Text als Uint8Array; der leere Text ergibt null Bytes. Ungültiger Text wirft.
+  function ausBase64(text) {
+    const s = atob(text || "");
+    const bytes = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    return bytes;
+  }
+
+  // Kopie der Bytes als eigener ArrayBuffer (alle Werte und Journal-Schlüssel sind ArrayBuffer, §2).
+  function alsPuffer(bytes) {
+    return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  }
+
+  // IndexedDB-Schlüssel aus Schlüsselbytes: im Store journal 16 Byte als ArrayBuffer, sonst UTF-8-Text.
+  function schluesselAus(store, bytes) {
+    if (store === "journal" && bytes.length === JOURNAL_SCHLUESSEL_LAENGE) return alsPuffer(bytes);
+    return new TextDecoder().decode(bytes);
+  }
+
+  // 8 Byte Big Endian als BigInt; null bei anderer Länge.
+  function int64Aus(bytes) {
+    if (bytes.length !== 8) return null;
+    return new DataView(alsPuffer(bytes)).getBigInt64(0, false);
   }
 
   // Öffnet eine Transaktion mit durability "strict"; fehlt die Option, ohne sie (ADR-0002 §2).
@@ -41,6 +70,70 @@
 
   function ergebnisZuFehler(fehler) {
     return fehler && fehler.name === "QuotaExceededError" ? "speicher_voll" : "gescheitert";
+  }
+
+  // Lese-Schreib-Transaktion auf genau einem Store mit Wächterprüfung (§3, §4). Liest den Wächter
+  // des Stores, vergleicht ihn mit getBigInt64 als BigInt und ruft schreibe(objectStore) im
+  // onsuccess derselben Leseanfrage, ohne Rundweg nach GDScript. Ist der Wächter höher als die
+  // eigene Generation: abort() ohne Schreiben, Ergebnis woanders_geoeffnet. Ein beschädigter
+  // Wächter bricht mit gescheitert ab. "ok" kommt nur aus oncomplete. onerror einer Anfrage führt
+  // immer zum Abbruch der Transaktion (kein preventDefault); gemeldet wird in onabort, nach dem
+  // Rollback: QuotaExceededError ergibt speicher_voll, alles andere gescheitert. Jeder Auftrag
+  // wird genau einmal beantwortet.
+  function mitWaechter(auftragId, store, generationBase64, schreibe) {
+    let eigene = null;
+    try { eigene = Object.prototype.hasOwnProperty.call(WAECHTER, store) ? int64Aus(ausBase64(generationBase64)) : null; }
+    catch (e) { S.fehler = String(e); }
+    if (eigene === null || !S.db) { melde(auftragId, "gescheitert"); return; }
+    let t;
+    try { t = tx([store], "readwrite"); }
+    catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+    const lauf = { grund: "", wurf: null, gemeldet: false };
+    function einmal(ergebnis) {
+      if (lauf.gemeldet) return;
+      lauf.gemeldet = true;
+      melde(auftragId, ergebnis);
+    }
+    function abbrechen(grund) {
+      lauf.grund = grund;
+      try { t.abort(); } catch (e) { S.fehler = String(e); }
+    }
+    t.oncomplete = function () { einmal("ok"); };
+    t.onerror = function (ev) { S.fehler = String(ev.target && ev.target.error); };
+    t.onabort = function () {
+      const fehler = t.error || lauf.wurf;
+      S.fehler = String(fehler);
+      einmal(lauf.grund || ergebnisZuFehler(fehler));
+    };
+    const os = t.objectStore(store);
+    const w = os.get(WAECHTER[store]);
+    w.onsuccess = function () {
+      const roh = w.result;
+      if (roh !== undefined && !(roh instanceof ArrayBuffer && roh.byteLength === 8)) { abbrechen("gescheitert"); return; }
+      const waechter = roh === undefined ? 0n : new DataView(roh).getBigInt64(0, false);
+      if (waechter > eigene) { abbrechen("woanders_geoeffnet"); return; }
+      try { schreibe(os); }
+      catch (e) { lauf.wurf = e; abbrechen(ergebnisZuFehler(e)); }
+    };
+  }
+
+  // Hängt einen Satz nach AdapterFormat an: [Art u8][Schlüssellänge u32 BE][Schlüssel][Wertlänge u32 BE][Wert].
+  function satz(teile, art, schluessel, wert) {
+    const kopf = new Uint8Array(5);
+    kopf[0] = art;
+    new DataView(kopf.buffer).setUint32(1, schluessel.length, false);
+    const laenge = new Uint8Array(4);
+    new DataView(laenge.buffer).setUint32(0, wert.length, false);
+    teile.push(kopf, schluessel, laenge, wert);
+  }
+
+  function verbinde(teile) {
+    let n = 0;
+    teile.forEach(function (t) { n += t.length; });
+    const aus = new Uint8Array(n);
+    let pos = 0;
+    teile.forEach(function (t) { aus.set(t, pos); pos += t.length; });
+    return aus;
   }
 
   window.LWBruecke = {
@@ -108,6 +201,65 @@
           if (m.result !== undefined) bytes.set(new Uint8Array(m.result), 8);
           antwort = nachBase64(bytes);
         };
+      };
+    },
+    // Schreibt einen Wert in einen Store (§3, §4); alle Bytes als Base64-Text (§5). Schlüssel:
+    // im Store journal 16 Byte als binärer Eintragsschlüssel, sonst UTF-8-Text. Meldet ok (bei
+    // oncomplete), woanders_geoeffnet, speicher_voll oder gescheitert, nie Daten.
+    schreiben: function (auftragId, store, schluesselBase64, datenBase64, generationBase64) {
+      let schluessel, daten;
+      try { schluessel = ausBase64(schluesselBase64); daten = ausBase64(datenBase64); }
+      catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+      mitWaechter(auftragId, store, generationBase64, function (os) {
+        os.put(alsPuffer(daten), schluesselAus(store, schluessel));
+      });
+    },
+    // Löscht im Store journal alle Einträge bis einschließlich schluesselBis (16 Byte, §2, Regel 9).
+    // Der Bereich beginnt beim leeren ArrayBuffer, dem kleinsten binären Schlüssel; die
+    // Text-Schlüssel waechter und ersetzen_offen liegen davor und bleiben. Andere Stores und
+    // Schlüssel anderer Länge melden gescheitert.
+    loeschen_bis: function (auftragId, store, schluesselBisBase64, generationBase64) {
+      let bis;
+      try { bis = ausBase64(schluesselBisBase64); }
+      catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+      if (store !== "journal" || bis.length !== JOURNAL_SCHLUESSEL_LAENGE) { melde(auftragId, "gescheitert"); return; }
+      mitWaechter(auftragId, store, generationBase64, function (os) {
+        os.delete(IDBKeyRange.bound(new ArrayBuffer(0), alsPuffer(bis)));
+      });
+    },
+    // Liest alle Einträge eines Stores in einer Nur-Lese-Transaktion und antwortet bei oncomplete
+    // mit einem Base64-Text im Format AdapterFormat (Key Interfaces): erst alle Text-Sätze (Art 0,
+    // darunter waechter und ersetzen_offen), dann die Journal-Einträge (Art 1, 16 Byte) in
+    // Schlüsselreihenfolge. Ein leerer Store ergibt den leeren Text. Lesen meldet nie speicher_voll.
+    lesen_alle: function (auftragId, store) {
+      if (!Object.prototype.hasOwnProperty.call(WAECHTER, store) || !S.db) { melde(auftragId, "gescheitert"); return; }
+      let t;
+      try { t = S.db.transaction([store], "readonly"); }
+      catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+      const texte = [], eintraege = [];
+      const lauf = { gemeldet: false };
+      function einmal(ergebnis, daten) {
+        if (lauf.gemeldet) return;
+        lauf.gemeldet = true;
+        melde(auftragId, ergebnis, daten);
+      }
+      t.oncomplete = function () { const b = verbinde(texte.concat(eintraege)); einmal("ok", b.length === 0 ? "" : nachBase64(b)); };
+      t.onabort = function () { S.fehler = String(t.error); einmal("gescheitert"); };
+      const c = t.objectStore(store).openCursor();
+      c.onsuccess = function () {
+        const cursor = c.result;
+        if (!cursor) return;
+        const wert = cursor.value;
+        let wertBytes = null;
+        if (wert instanceof ArrayBuffer) wertBytes = new Uint8Array(wert);
+        else if (ArrayBuffer.isView(wert)) wertBytes = new Uint8Array(wert.buffer, wert.byteOffset, wert.byteLength);
+        if (wertBytes === null) { try { t.abort(); } catch (e) { S.fehler = String(e); } return; }
+        const key = cursor.key;
+        if (typeof key === "string") satz(texte, 0, new TextEncoder().encode(key), wertBytes);
+        else if (key instanceof ArrayBuffer && store === "journal" && key.byteLength === JOURNAL_SCHLUESSEL_LAENGE) satz(eintraege, 1, new Uint8Array(key), wertBytes);
+        else if (key instanceof ArrayBuffer) satz(texte, 0, new Uint8Array(key), wertBytes);
+        else { try { t.abort(); } catch (e) { S.fehler = String(e); } return; }
+        cursor.continue();
       };
     }
   };

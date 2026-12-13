@@ -490,11 +490,11 @@ stories:
     name: "Brücken-Skript: Schreiben, Lesen, Löschen und Bestätigung"
     file: "production/epics/spielstand/story-026-bruecke-schreiben-lesen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-003"
     name: "Zustandsklasse der Linie und tiefe Kopie"
     file: "production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md"

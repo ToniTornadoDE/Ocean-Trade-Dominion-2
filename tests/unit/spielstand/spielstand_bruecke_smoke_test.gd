@@ -101,3 +101,96 @@ func test_skript_beansprucht_ueber_alle_stores_und_loescht_die_marke() -> void:
 
 func test_skript_antwortet_mit_einem_array() -> void:
 	assert_str(_skript()).contains("S.antwort([auftragId, ergebnis, datenBase64 || \"\"])")
+
+
+# --- Story 026: schreiben, loeschen_bis, lesen_alle ---------------------------
+
+func test_b64_gibt_leeren_puffer_nie_an_raw_to_base64() -> void:
+	assert_str(Smoke.b64(PackedByteArray())).is_empty()
+	assert_str(Smoke.b64(PackedByteArray([1]))).is_equal("AQ==")
+
+
+func test_aufruf_schreiben_traegt_alle_bytes_als_base64_und_laesst_die_auftrags_id_frei() -> void:
+	var aufruf: String = Smoke.aufruf_schreiben("plaetze", "A".to_utf8_buffer(), PackedByteArray(), 5)
+	assert_str(aufruf).is_equal("LWBruecke.schreiben(%d,'plaetze','QQ==','','AAAAAAAAAAU=')")
+	assert_str(aufruf % 7).starts_with("LWBruecke.schreiben(7,")
+
+
+func test_aufruf_loeschen_bis_traegt_grenze_und_generation_als_base64() -> void:
+	var aufruf: String = Smoke.aufruf_loeschen_bis("journal", AdapterFormat.journal_schluessel(2, 5), 5)
+	assert_str(aufruf).is_equal("LWBruecke.loeschen_bis(%d,'journal','AAAAAAAAAAIAAAAAAAAABQ==','AAAAAAAAAAU=')")
+
+
+func test_zeilen_und_inhaltsvergleich() -> void:
+	assert_str(Smoke.zeile_text("B", PackedByteArray())).is_equal("t:B=")
+	assert_str(Smoke.zeile_eintrag(PackedByteArray([1, 255]), PackedByteArray([2]))).is_equal("b:01ff=02")
+	assert_str(Smoke.befund_inhalt(["t:A=01"], ["t:A=01"])).is_empty()
+	assert_str(Smoke.befund_inhalt(["t:A=01"], ["t:A=02"])).contains("erwartet")
+	assert_str(Smoke.befund_inhalt([], ["t:A=01"])).contains("erwartet")
+
+
+func test_befund_lesen_leer_heisst_leerer_text_ohne_dekodieren() -> void:
+	assert_str(Smoke.befund_lesen("", PackedByteArray())).is_empty()
+	assert_str(Smoke.befund_lesen("AQ==", PackedByteArray())).contains("statt leerem Text")
+
+
+func test_befund_lesen_verlangt_bytegleiches_adapterformat() -> void:
+	var soll: PackedByteArray = AdapterFormat.antwort_bauen({"waechter": AdapterFormat.int_zu_bytes(5)},
+			[[AdapterFormat.journal_schluessel(1, 5), PackedByteArray([1])]])
+	assert_str(Smoke.befund_lesen(Marshalls.raw_to_base64(soll), soll)).is_empty()
+	assert_str(Smoke.befund_lesen("", soll)).contains("keine Daten")
+	var kaputt: PackedByteArray = PackedByteArray([9, 9])
+	assert_str(Smoke.befund_lesen(Marshalls.raw_to_base64(kaputt), kaputt)).contains("AdapterFormat")
+
+
+func test_befund_callback_verlangt_ein_argument_mit_drei_feldern() -> void:
+	assert_str(Smoke.befund_callback(1, 3)).is_empty()
+	assert_str(Smoke.befund_callback(3, 3)).contains("3 Argumente")
+	assert_str(Smoke.befund_callback(1, -1)).contains("statt 3")
+
+
+func test_smoke_fuehrt_die_neuen_pruefungen() -> void:
+	for name: String in ["schreiben", "bestaetigung", "loeschen_bis", "lesen_alle", "callback"]:
+		assert_bool(Smoke.PRUEFUNGEN.has(name)).is_true()
+
+
+func test_skript_bietet_schreiben_loeschen_bis_und_lesen_alle() -> void:
+	var s: String = _skript()
+	for name: String in ["schreiben: function (auftragId, store, schluesselBase64, datenBase64, generationBase64)",
+			"loeschen_bis: function (auftragId, store, schluesselBisBase64, generationBase64)",
+			"lesen_alle: function (auftragId, store)"]:
+		assert_str(s).contains(name)
+
+
+func test_skript_liest_den_waechter_desselben_stores_und_bricht_ab() -> void:
+	var s: String = _skript()
+	assert_str(s).contains('const WAECHTER = { klein: "generation", journal: "waechter", plaetze: "waechter" }')
+	assert_str(s).contains("t = tx([store], \"readwrite\")")
+	assert_str(s).contains("const w = os.get(WAECHTER[store])")
+	assert_str(s).contains("if (waechter > eigene) { abbrechen(\"woanders_geoeffnet\"); return; }")
+	assert_str(s).contains("try { schreibe(os); }")
+
+
+func test_skript_meldet_ok_bei_schreibauftraegen_nur_aus_oncomplete() -> void:
+	for zeile: String in _skript().split("\n"):
+		if zeile.contains("\"ok\"") and not zeile.strip_edges().begins_with("//") \
+				and not zeile.contains("anfrage.onsuccess"):
+			assert_str(zeile).contains("oncomplete")
+
+
+func test_skript_bildet_quota_auf_speicher_voll_ab() -> void:
+	var s: String = _skript()
+	assert_str(s).contains('fehler.name === "QuotaExceededError" ? "speicher_voll" : "gescheitert"')
+	assert_str(s).contains("einmal(lauf.grund || ergebnisZuFehler(fehler))")
+
+
+func test_skript_kuerzt_nur_binaere_journal_schluessel() -> void:
+	var s: String = _skript()
+	assert_str(s).contains("IDBKeyRange.bound(new ArrayBuffer(0), alsPuffer(bis))")
+	assert_str(s).contains('if (store !== "journal" || bis.length !== JOURNAL_SCHLUESSEL_LAENGE)')
+
+
+func test_skript_liest_in_nur_lese_transaktion_auf_einem_store() -> void:
+	var s: String = _skript()
+	assert_str(s).contains('t = S.db.transaction([store], "readonly")')
+	assert_str(s).contains("verbinde(texte.concat(eintraege))")

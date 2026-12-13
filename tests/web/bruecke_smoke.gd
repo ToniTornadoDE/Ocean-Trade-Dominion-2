@@ -1,4 +1,4 @@
-## Smoke-Lauf der Brücke `idb_bruecke.js` im Browser (Spielstand-Story 025, ADR-0002 §2, §4, §17, §18).
+## Smoke-Lauf der Brücke `idb_bruecke.js` im Browser (Spielstand-Story 025 und 026, ADR-0002 §2–§5, §17, §18).
 ## Die Szene lädt das Brücken-Skript zur Laufzeit aus `res://` (`FileAccess.get_file_as_string` und
 ## `JavaScriptBridge.eval`) und prüft in Chromium:
 ## - `laden`: Skript aus dem Export lesbar, `LWBruecke` danach vorhanden.
@@ -7,6 +7,14 @@
 ## - `beanspruchen`: Generation +1, beide Wächterkopien, Marke `ersetzen_offen` lesen und löschen,
 ##   bei `ersetzen_marke` mit neuer Generation schreiben; Antwortbytes.
 ## - `bigint`: Generation 2^53+1 wird exakt erhöht, 2^63-1 und ein beschädigter Eintrag scheitern ohne Schreiben.
+## - `schreiben` (Story 026): Wächter desselben Stores gelesen; niedrigere eigene Generation ergibt
+##   `woanders_geoeffnet` ohne Schreiben; Journal-Schlüssel mit 16 Byte binär, sonst Text; leerer Wert.
+## - `bestaetigung` (Story 026): `ok` nur nach `oncomplete` (Wert danach lesbar); `onerror` und `onabort`
+##   ergeben `gescheitert`, `QuotaExceededError` (geworfen oder als Abbruchfehler) `speicher_voll`.
+## - `loeschen_bis` (Story 026): löscht im Journal bis einschließlich Grenze, Text-Schlüssel bleiben.
+## - `lesen_alle` (Story 026): ein Base64-Text im Format `AdapterFormat`, leerer Store ergibt `""`.
+## - `callback` (Story 026): ein Callback aus `JavaScriptBridge.create_callback` erhält genau ein
+##   Argument, ein Array mit drei Feldern.
 ## - `durability`: jede Lese-Schreib-Transaktion bittet um `durability: 'strict'`.
 ## Die Szene läuft nur im Preset `testbau`, erreichbar über `?szene=bruecke`. Der Lauf zeigt jede
 ## Prüfung an und schreibt `BRUECKE_SMOKE: ...` in die Konsole. Die statischen Funktionen sind
@@ -20,7 +28,8 @@ const INT64_MAX: int = 9223372036854775807
 ## Erste Zahl, die eine JS-Number nicht mehr genau hält (2^53 + 1).
 const ZAHL_2_53_PLUS_1: int = 9007199254740993
 ## Namen der Prüfungen in Reihenfolge der Konsolenausgabe.
-const PRUEFUNGEN: Array[String] = ["laden", "keine_datenbank", "oeffnen", "beanspruchen", "bigint", "durability"]
+const PRUEFUNGEN: Array[String] = ["laden", "keine_datenbank", "oeffnen", "beanspruchen", "bigint",
+		"schreiben", "bestaetigung", "loeschen_bis", "lesen_alle", "callback", "durability"]
 ## Wartegrenze je Schritt in Sekunden.
 const WARTE_SEKUNDEN: float = 15.0
 ## Hilfsskript nur für den Test: Antworten sammeln, Datenbank säubern, füllen und lesen, Optionen
@@ -58,6 +67,50 @@ window.BS = { antw: {}, fertig: false, json: "", optionen: [], roh: IDBDatabase.
     if (marke !== null) t.objectStore("journal").put(puffer(marke), "ersetzen_offen");
     t.oncomplete = function () { BS.fertig = true; };
   };
+  function hexZuBytes(h) {
+    const b = new Uint8Array(h.length / 2);
+    for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16);
+    return b;
+  }
+  function bytesZuHex(p) {
+    return Array.from(new Uint8Array(p)).map(function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("");
+  }
+  BS.fuelle = function (store, zeilen) {
+    BS.fertig = false;
+    const t = BS.roh.call(LWBruecke.S.db, [store], "readwrite");
+    const os = t.objectStore(store);
+    os.clear();
+    zeilen.forEach(function (z) { os.put(hexZuBytes(z[2]).buffer, z[0] === "t" ? z[1] : hexZuBytes(z[1]).buffer); });
+    t.oncomplete = function () { BS.fertig = true; };
+  };
+  BS.inhalt = function (store) {
+    BS.fertig = false;
+    const t = BS.roh.call(LWBruecke.S.db, [store], "readonly");
+    const zeilen = [];
+    const c = t.objectStore(store).openCursor();
+    c.onsuccess = function () {
+      const k = c.result;
+      if (!k) return;
+      zeilen.push((typeof k.key === "string" ? "t:" + k.key : "b:" + bytesZuHex(k.key)) + "=" + bytesZuHex(k.value));
+      k.continue();
+    };
+    t.oncomplete = function () { BS.json = JSON.stringify(zeilen); BS.fertig = true; };
+  };
+  BS.stoerung = function (art) {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (wert, schluessel) {
+      IDBObjectStore.prototype.put = put;
+      const t = this.transaction;
+      if (art === "wirft_quota") throw new DOMException("voll", "QuotaExceededError");
+      if (art === "onerror") return IDBObjectStore.prototype.add.call(this, wert, schluessel);
+      const r = put.call(this, wert, schluessel);
+      if (art === "abbruch_quota") {
+        Object.defineProperty(t, "error", { get: function () { return new DOMException("voll", "QuotaExceededError"); } });
+      }
+      t.abort();
+      return r;
+    };
+  };
   BS.lese = function () {
     BS.fertig = false;
     const t = BS.roh.call(LWBruecke.S.db, ["klein", "journal", "plaetze"], "readonly");
@@ -73,6 +126,9 @@ window.BS = { antw: {}, fertig: false, json: "", optionen: [], roh: IDBDatabase.
 var _zeilen: PackedStringArray = []
 var _auftrag: int = 0
 var _ergebnis: Dictionary = {}
+## Callback aus `JavaScriptBridge.create_callback`; muss leben, solange die Brücke ihn rufen kann.
+var _callback: JavaScriptObject = null
+var _callback_args: Array = []
 
 
 func _ready() -> void:
@@ -128,6 +184,63 @@ static func befund_durability(optionen: Array) -> String:
 	return ""
 
 
+## Base64 für die Brücke; ein leerer Puffer wird nie an `raw_to_base64` gegeben (ADR-0002 §5).
+static func b64(bytes: PackedByteArray) -> String:
+	return "" if bytes.is_empty() else Marshalls.raw_to_base64(bytes)
+
+
+## JS-Aufruf `LWBruecke.schreiben`; `%d` bleibt für die Auftrags-ID stehen.
+static func aufruf_schreiben(store: String, schluessel: PackedByteArray, daten: PackedByteArray,
+		generation: int) -> String:
+	return "LWBruecke.schreiben(%%d,'%s','%s','%s','%s')" % [store, b64(schluessel), b64(daten),
+			b64(AdapterFormat.int_zu_bytes(generation))]
+
+
+## JS-Aufruf `LWBruecke.loeschen_bis`; `%d` bleibt für die Auftrags-ID stehen.
+static func aufruf_loeschen_bis(store: String, schluessel_bis: PackedByteArray, generation: int) -> String:
+	return "LWBruecke.loeschen_bis(%%d,'%s','%s','%s')" % [store, b64(schluessel_bis),
+			b64(AdapterFormat.int_zu_bytes(generation))]
+
+
+## Zeile von `BS.inhalt` für einen Text-Schlüssel.
+static func zeile_text(name: String, wert: PackedByteArray) -> String:
+	return "t:%s=%s" % [name, wert.hex_encode()]
+
+
+## Zeile von `BS.inhalt` für einen binären Schlüssel.
+static func zeile_eintrag(schluessel: PackedByteArray, wert: PackedByteArray) -> String:
+	return "b:%s=%s" % [schluessel.hex_encode(), wert.hex_encode()]
+
+
+## Vergleicht den Inhalt eines Stores (Zeilen in Cursor-Reihenfolge) mit dem erwarteten. "" bei Gleichheit.
+static func befund_inhalt(gelesen: Array, soll: Array) -> String:
+	if gelesen != soll:
+		return "Inhalt %s, erwartet %s" % [str(gelesen), str(soll)]
+	return ""
+
+
+## Prüft die Antwort von `lesen_alle`: leer erwartet heißt leerer Text ohne Dekodieren, sonst
+## bytegleich und mit `AdapterFormat.antwort_lesen` lesbar. "" bei Bestanden.
+static func befund_lesen(base64: String, soll: PackedByteArray) -> String:
+	if soll.is_empty():
+		return "" if base64 == "" else "Daten '%s' statt leerem Text" % base64
+	var befund: String = befund_antwort(base64, soll)
+	if befund != "":
+		return befund
+	if AdapterFormat.antwort_lesen(Marshalls.base64_to_raw(base64)) == null:
+		return "Antwort nicht im Format AdapterFormat"
+	return ""
+
+
+## Bewertet den Aufruf des GDScript-Callbacks: genau ein Argument, ein Array mit drei Feldern.
+static func befund_callback(anzahl: int, laenge: int) -> String:
+	if anzahl != 1:
+		return "%d Argumente statt 1" % anzahl
+	if laenge != 3:
+		return "Array mit %d Feldern statt 3" % laenge
+	return ""
+
+
 # --- Szene (nur im Web-Build) -------------------------------------------------
 
 func _lauf() -> void:
@@ -159,6 +272,11 @@ func _lauf() -> void:
 	var befund: String = await _pruefe_beanspruchen()
 	_melde("beanspruchen", befund, "5 Fälle: leer, zweimal, mit Marke, Marke schreiben, Marke lesen")
 	_melde("bigint", await _pruefe_bigint(), "2^53+1, 2^63-1, beschädigter Eintrag")
+	_melde("schreiben", await _pruefe_schreiben(), "7 Fälle: plaetze, Wächter höher, leerer Wert, Journal 16 Byte, klein, Wächter klein, fremder Store")
+	_melde("bestaetigung", await _pruefe_bestaetigung(), "Quota geworfen, Quota als Abbruch, onerror, abort, danach ok")
+	_melde("loeschen_bis", await _pruefe_loeschen_bis(), "Wächter höher, bis Eintrag 2, fremder Store, 8-Byte-Grenze, bis 2^63-1")
+	_melde("lesen_alle", await _pruefe_lesen_alle(), "journal mit Text-Schlüsseln und 4 Einträgen, klein, leer, fremder Store")
+	_melde("callback", await _pruefe_callback(), "create_callback(func(args: Array))")
 	var optionen: Array = JSON.parse_string(str(_js("JSON.stringify(BS.optionen)")))
 	_melde("durability", befund_durability(optionen),
 			"%d Transaktionen angefragt; Browser meldet durability=%s" % [optionen.size(), str(_js("LWBruecke.S.durability"))])
@@ -212,6 +330,158 @@ func _pruefe_bigint() -> String:
 	return fall
 
 
+## Schreiben mit Wächterprüfung je Store. Ausgang: Generation 5 in allen drei Wächtern.
+func _pruefe_schreiben() -> String:
+	_js("BS.setze('4',null)")
+	await _warte("BS.fertig")
+	var vorbereitung: Array = await _auftrag_senden("LWBruecke.beanspruchen(%d,false)")
+	if vorbereitung[0] != "ok":
+		return "Vorbereitung: Beanspruchen %s" % vorbereitung[0]
+	var g5: PackedByteArray = AdapterFormat.int_zu_bytes(5)
+	var w5: String = zeile_text("waechter", g5)
+	var wert_a: PackedByteArray = AdapterFormat.int_zu_bytes(INT64_MAX)
+	wert_a.append_array(AdapterFormat.int_zu_bytes(ZAHL_2_53_PLUS_1))
+	var js_1: PackedByteArray = AdapterFormat.journal_schluessel(1, 5)
+	var a: String = zeile_text("A", wert_a)
+	var faelle: Array = [
+		["plaetze A", aufruf_schreiben("plaetze", "A".to_utf8_buffer(), wert_a, 5), "ok", "plaetze", [a, w5]],
+		["Wächter höher", aufruf_schreiben("plaetze", "B".to_utf8_buffer(), g5, 4), "woanders_geoeffnet", "plaetze", [a, w5]],
+		["leerer Wert, Generation 6", aufruf_schreiben("plaetze", "B".to_utf8_buffer(), PackedByteArray(), 6), "ok", "plaetze", [a, "t:B=", w5]],
+		["Journal 16 Byte", aufruf_schreiben("journal", js_1, PackedByteArray([1, 2, 3]), 5), "ok", "journal", [w5, zeile_eintrag(js_1, PackedByteArray([1, 2, 3]))]],
+		["klein", aufruf_schreiben("klein", "zuletzt_aktiv".to_utf8_buffer(), g5, 5), "ok", "klein", [zeile_text("generation", g5), zeile_text("zuletzt_aktiv", g5)]],
+		["Wächter klein höher", aufruf_schreiben("klein", "zielzeit".to_utf8_buffer(), g5, 4), "woanders_geoeffnet", "klein", [zeile_text("generation", g5), zeile_text("zuletzt_aktiv", g5)]],
+		["fremder Store", aufruf_schreiben("fremd", "A".to_utf8_buffer(), g5, 5), "gescheitert", "", []],
+	]
+	return await _faelle(faelle)
+
+
+## Bestätigung und Fehlerwege eines Schreibens auf plaetze B. Jede Störung gilt für genau ein `put`.
+func _pruefe_bestaetigung() -> String:
+	var g5: PackedByteArray = AdapterFormat.int_zu_bytes(5)
+	var alt: PackedByteArray = "alt".to_utf8_buffer()
+	var neu: PackedByteArray = "neu".to_utf8_buffer()
+	var wert_a: PackedByteArray = AdapterFormat.int_zu_bytes(INT64_MAX)
+	wert_a.append_array(AdapterFormat.int_zu_bytes(ZAHL_2_53_PLUS_1))
+	var mit_alt: Array = [zeile_text("A", wert_a), zeile_text("B", alt), zeile_text("waechter", g5)]
+	var mit_neu: Array = [zeile_text("A", wert_a), zeile_text("B", neu), zeile_text("waechter", g5)]
+	var schreib_neu: String = aufruf_schreiben("plaetze", "B".to_utf8_buffer(), neu, 5)
+	var faelle: Array = [
+		["B alt", aufruf_schreiben("plaetze", "B".to_utf8_buffer(), alt, 5), "ok", "plaetze", mit_alt],
+		["Quota geworfen", "BS.stoerung('wirft_quota');" + schreib_neu, "speicher_voll", "plaetze", mit_alt],
+		["Quota als Abbruch", "BS.stoerung('abbruch_quota');" + schreib_neu, "speicher_voll", "plaetze", mit_alt],
+		["onerror", "BS.stoerung('onerror');" + schreib_neu, "gescheitert", "plaetze", mit_alt],
+		["abort", "BS.stoerung('abbruch');" + schreib_neu, "gescheitert", "plaetze", mit_alt],
+		["ok nach oncomplete", schreib_neu, "ok", "plaetze", mit_neu],
+	]
+	return await _faelle(faelle)
+
+
+## Kürzen des Journals; Text-Schlüssel bleiben.
+func _pruefe_loeschen_bis() -> String:
+	var g5: PackedByteArray = AdapterFormat.int_zu_bytes(5)
+	var marke: String = zeile_text("ersetzen_offen", AdapterFormat.int_zu_bytes(3))
+	var w5: String = zeile_text("waechter", g5)
+	var e: Array = []
+	for i: int in [1, 2, 3]:
+		e.append(zeile_eintrag(AdapterFormat.journal_schluessel(i, 5), PackedByteArray([i])))
+	_js("BS.fuelle('journal', %s)" % JSON.stringify([
+		["t", "ersetzen_offen", AdapterFormat.int_zu_bytes(3).hex_encode()],
+		["t", "waechter", g5.hex_encode()],
+		["b", AdapterFormat.journal_schluessel(3, 5).hex_encode(), "03"],
+		["b", AdapterFormat.journal_schluessel(1, 5).hex_encode(), "01"],
+		["b", AdapterFormat.journal_schluessel(2, 5).hex_encode(), "02"]]))
+	await _warte("BS.fertig")
+	var bis_2: PackedByteArray = AdapterFormat.journal_schluessel(2, 5)
+	var faelle: Array = [
+		["Wächter höher", aufruf_loeschen_bis("journal", bis_2, 4), "woanders_geoeffnet", "journal", [marke, w5, e[0], e[1], e[2]]],
+		["bis Eintrag 2", aufruf_loeschen_bis("journal", bis_2, 5), "ok", "journal", [marke, w5, e[2]]],
+		["fremder Store", aufruf_loeschen_bis("plaetze", bis_2, 5), "gescheitert", "journal", [marke, w5, e[2]]],
+		["8-Byte-Grenze", aufruf_loeschen_bis("journal", g5, 5), "gescheitert", "journal", [marke, w5, e[2]]],
+		["bis 2^63-1", aufruf_loeschen_bis("journal", AdapterFormat.journal_schluessel(INT64_MAX, INT64_MAX), 5), "ok", "journal", [marke, w5]],
+	]
+	return await _faelle(faelle)
+
+
+## Lesen aller Einträge im Format AdapterFormat.
+func _pruefe_lesen_alle() -> String:
+	var g5: PackedByteArray = AdapterFormat.int_zu_bytes(5)
+	var drei: PackedByteArray = AdapterFormat.int_zu_bytes(3)
+	var s_max: PackedByteArray = AdapterFormat.journal_schluessel(INT64_MAX, 5)
+	var s_2_7: PackedByteArray = AdapterFormat.journal_schluessel(2, 7)
+	var s_2_5: PackedByteArray = AdapterFormat.journal_schluessel(2, 5)
+	var s_53: PackedByteArray = AdapterFormat.journal_schluessel(ZAHL_2_53_PLUS_1, 5)
+	_js("BS.fuelle('journal', %s)" % JSON.stringify([
+		["t", "waechter", g5.hex_encode()], ["b", s_max.hex_encode(), "ff"], ["b", s_2_7.hex_encode(), "02"],
+		["t", "ersetzen_offen", drei.hex_encode()], ["b", s_2_5.hex_encode(), "01"], ["b", s_53.hex_encode(), "03"]]))
+	await _warte("BS.fertig")
+	var soll_journal: PackedByteArray = AdapterFormat.antwort_bauen({"ersetzen_offen": drei, "waechter": g5},
+			[[s_2_5, PackedByteArray([1])], [s_2_7, PackedByteArray([2])], [s_53, PackedByteArray([3])], [s_max, PackedByteArray([255])]])
+	var befund: String = await _lese_fall("journal", "journal", "ok", soll_journal)
+	if befund == "":
+		_js("BS.fuelle('klein', %s)" % JSON.stringify([["t", "zuletzt_aktiv", drei.hex_encode()], ["t", "generation", g5.hex_encode()]]))
+		await _warte("BS.fertig")
+		befund = await _lese_fall("klein", "klein", "ok", AdapterFormat.antwort_bauen({"generation": g5, "zuletzt_aktiv": drei}, []))
+	if befund == "":
+		_js("BS.fuelle('plaetze', [])")
+		await _warte("BS.fertig")
+		befund = await _lese_fall("leerer Store", "plaetze", "ok", PackedByteArray())
+	if befund == "":
+		befund = await _lese_fall("fremder Store", "fremd", "gescheitert", PackedByteArray())
+	return befund
+
+
+func _lese_fall(name: String, store: String, ergebnis_soll: String, soll: PackedByteArray) -> String:
+	var antwort: Array = await _auftrag_senden("LWBruecke.lesen_alle(%%d,'%s')" % store)
+	if antwort[0] != ergebnis_soll:
+		return "%s: Ergebnis %s statt %s" % [name, antwort[0], ergebnis_soll]
+	var befund: String = befund_lesen(str(antwort[1]), soll)
+	return "" if befund == "" else "%s: %s" % [name, befund]
+
+
+## Ruft einen Callback aus `create_callback` über die Brücke und zählt seine Argumente.
+func _pruefe_callback() -> String:
+	_callback_args = []
+	_callback = JavaScriptBridge.create_callback(_auf_antwort)
+	var bruecke: JavaScriptObject = JavaScriptBridge.get_interface("LWBruecke")
+	bruecke.call("antwortAn", _callback)
+	_auftrag += 1
+	_js("LWBruecke.lesen_alle(%d,'klein')" % _auftrag)
+	var ende: int = Time.get_ticks_msec() + int(WARTE_SEKUNDEN * 1000.0)
+	while _callback_args.is_empty() and Time.get_ticks_msec() < ende:
+		await get_tree().process_frame
+	_js("LWBruecke.antwortAn(function (a) { BS.antw[a[0]] = [a[1], a[2]]; })")
+	if _callback_args.is_empty():
+		return "Callback nicht gerufen"
+	var laenge: int = -1
+	if _callback_args[0] is JavaScriptObject:
+		laenge = int((_callback_args[0] as JavaScriptObject).get("length"))
+	return befund_callback(_callback_args.size(), laenge)
+
+
+## Callback der Brücke: genau ein Parameter `args: Array` (ADR-0002 §3).
+func _auf_antwort(args: Array) -> void:
+	_callback_args = args
+
+
+## Arbeitet Fälle [Name, Aufruf, Ergebnis, Store für BS.inhalt ("" ohne), erwarteter Inhalt] ab.
+## Prüft Ergebnis, leere Daten und den Inhalt des Stores; liefert den ersten Befund oder "".
+func _faelle(faelle: Array) -> String:
+	for f: Array in faelle:
+		var antwort: Array = await _auftrag_senden(str(f[1]))
+		if antwort[0] != f[2]:
+			return "%s: Ergebnis %s statt %s" % [f[0], antwort[0], f[2]]
+		if str(antwort[1]) != "":
+			return "%s: Daten in der Antwort: %s" % [f[0], antwort[1]]
+		if str(f[3]) != "":
+			_js("BS.inhalt('%s')" % f[3])
+			await _warte("BS.fertig")
+			var gelesen: Variant = JSON.parse_string(str(_js("BS.json")))
+			var befund: String = befund_inhalt(gelesen if gelesen is Array else [], f[4] as Array)
+			if befund != "":
+				return "%s: %s" % [f[0], befund]
+	return ""
+
+
 ## Ein Fall: Datenbank mit `setze_args` füllen (leer: Zustand bleibt, "null,null": leeren), Auftrag senden,
 ## Ergebnis, Antwortbytes und gelesenen Zustand prüfen. Liefert "" oder "<Fall>: <Befund>".
 func _fall(name: String, setze_args: String, aufruf: String, ergebnis_soll: String,
@@ -262,7 +532,7 @@ func _melde(name: String, befund: String, detail: String) -> void:
 	print("BRUECKE_SMOKE: PRUEFUNG %s - %s | %s" % [name, urteil, detail])
 
 
-## Gesamturteil: BESTANDEN nur, wenn alle sechs Prüfungen bestanden sind.
+## Gesamturteil: BESTANDEN nur, wenn alle Prüfungen bestanden sind.
 func _ende() -> void:
 	var gesamt: bool = PRUEFUNGEN.all(func(n: String) -> bool: return _ergebnis.get(n, false))
 	var urteil: String = "BESTANDEN" if gesamt else "BEFUND"
