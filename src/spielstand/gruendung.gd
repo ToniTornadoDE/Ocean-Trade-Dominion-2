@@ -81,10 +81,10 @@ func offen() -> bool:
 func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if _schritt != _Schritt.RUHT or _gesperrt:
 		return -1
-	# Schreibt der Spielstand nicht (Gesperrt, Laden gescheitert), gründet er nicht: keine Generation, kein
-	# Platz (simulationskern/story-051 AC-5). Ausgenommen ist der eigene Ablauf ohne Speicher (L10), der
-	# ohne Schreiben mit nicht_verfuegbar endet.
-	if not _ohne_speicher and _spielstand.schreiben_gesperrt():
+	# Gesperrt („woanders geöffnet“): keine Generation, kein Platz (simulationskern/story-051 AC-5). „Laden
+	# gescheitert“ sperrt die Gründung nicht: die bestätigte neue Welt ist dort der Weg nach Bereit (GDD
+	# spielstand.md, States and Transitions). Ohne Speicher endet die Gründung selbst mit nicht_verfuegbar (L10).
+	if _spielstand.status() == SpeicherStatus.Wert.GESPERRT:
 		return -1
 	_gruendungs_id = _zaehler.naechste()
 	if _gruendungs_id < 0:

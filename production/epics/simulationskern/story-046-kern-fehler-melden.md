@@ -115,3 +115,7 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 - Befund (ADVISORY) `kern.gd` `fehler_schreiben`: schreibt nur E; der Abschnitt `kern` des Kerns (Zusammenführung mit Warteschlange, Besitz, Zufall) bleibt anderen Stories. AC-3 prüft deshalb die Prüfsumme über einen Testabschnitt.
 
 Koordinator 2026-12-13 (Sprint 10, S10-04): AC-7 ist erfüllt. fracht/030 (bdefaa1c) und wirtschaft/028 (961f27b3) melden über den FehlerPort; die Ausnahmeliste `BEKANNT` im Architektur-Scan `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd` ist leer, und der Scan ist grün. Status Complete.
+
+## Review 2026-12-13 (lead-programmer, zweiter unabhängiger Blick auf AC-7)
+
+**story-done**: COMPLETE bestätigt. `BEKANNT` in `simulationskern_fehler_melden_test.gd` ist leer; `grep` über `src/systeme` findet keinen `.erhoehen()`-Aufruf und kein `_fehler += 1`; `Fehlerzaehler` kommt nur als Parameter reiner Formelfunktionen vor. Suite: 1365 Tests, Exit 0. Keine Befunde.

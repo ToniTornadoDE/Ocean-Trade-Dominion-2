@@ -247,3 +247,9 @@ func test_nachholen_ueber_die_frist_schreibt_einen_platz_ueber_den_kern_seam() -
 	_sz.kern.nachholen_scheibe()
 	assert_int(_sz.speicher.aufrufe(FakeSpeicher.Aufruf.PLATZ)).is_equal(2)
 	assert_int(_sz.speicher.platz_nummer(&"A") + _sz.speicher.platz_nummer(&"B")).is_greater(0)
+	# Review 049: Der Kopf des Seam-Platzes trägt Spielzeit und echte Regeldaten-Version.
+	var neuester: StringName = &"A" if _sz.speicher.platz_nummer(&"A") > _sz.speicher.platz_nummer(&"B") else &"B"
+	var inhalt: Array = bytes_to_var(_sz.speicher.platz_bytes(neuester)) as Array
+	var kopf: Dictionary = inhalt[1] as Dictionary
+	assert_int(kopf[&"regeldaten_version"] as int).is_equal(_sz.regeln.version())
+	assert_int(kopf[&"spielzeit_s"] as int).is_equal(_sz.kern.spielzeit_s())
