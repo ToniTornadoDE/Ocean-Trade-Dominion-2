@@ -1,12 +1,12 @@
 # Story 004: Regeldaten laden und prüfen
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Alle Stellschrauben von Fracht und Nachfrage stehen in der Regeldatei. Diese Sto
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-7** GIVEN `deckel_teu` 120 beziehungsweise 3000, WHEN die Regeldaten geladen werden, THEN werden beide angenommen; mit 120 ergibt AC-4 Zeile 1 bei `wartend_ij` 110 eine Menge von 10.
-- [ ] **AC-18 (Regeldaten)** GIVEN Dakar `basis` 40 und Paar Rotterdam–Dakar amp 16, WHEN die Regeldaten geladen werden, THEN werden sie abgelehnt (40 − 16 < `anz_min` 25); mit amp 15 werden sie angenommen. Ein Hafen in zwei Paaren oder in keinem lässt das Laden ebenfalls scheitern. Ein `schritt`, der die Spanne `menge_max − menge_min` nicht ohne Rest teilt, wird abgewiesen.
-- [ ] **AC-18 (Startwerte)** GIVEN `R0`, WHEN die Startwerte geladen werden, THEN stehen `aufkommen` und `anziehung` je Hafenkennung im Zustand wie in der Tabelle der Startwerte; eine Hafenkennung, die die Weltdaten nicht kennen, lässt das Laden scheitern.
+- [x] **AC-7** GIVEN `deckel_teu` 120 beziehungsweise 3000, WHEN die Regeldaten geladen werden, THEN werden beide angenommen; mit 120 ergibt AC-4 Zeile 1 bei `wartend_ij` 110 eine Menge von 10.
+- [x] **AC-18 (Regeldaten)** GIVEN Dakar `basis` 40 und Paar Rotterdam–Dakar amp 16, WHEN die Regeldaten geladen werden, THEN werden sie abgelehnt (40 − 16 < `anz_min` 25); mit amp 15 werden sie angenommen. Ein Hafen in zwei Paaren oder in keinem lässt das Laden ebenfalls scheitern. Ein `schritt`, der die Spanne `menge_max − menge_min` nicht ohne Rest teilt, wird abgewiesen.
+- [x] **AC-18 (Startwerte)** GIVEN `R0`, WHEN die Startwerte geladen werden, THEN stehen `aufkommen` und `anziehung` je Hafenkennung im Zustand wie in der Tabelle der Startwerte; eine Hafenkennung, die die Weltdaten nicht kennen, lässt das Laden scheitern.
 
 ---
 
@@ -74,7 +74,7 @@ Alle Stellschrauben von Fracht und Nachfrage stehen in der Regeldatei. Diese Sto
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_regeldaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 16 Tests grün (Suite gesamt 780/780)
 
 ---
 
@@ -82,3 +82,15 @@ Alle Stellschrauben von Fracht und Nachfrage stehen in der Regeldatei. Diese Sto
 
 - Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`; Epic `production/epics/weltdaten/EPIC.md` (Hafenkennungen)
 - Unlocks: Stories 006 bis 010, 013
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13. Dateien: `src/systeme/fracht/fracht_regeln.gd`, `tests/unit/fracht/fracht_regeldaten_test.gd`.
+
+**Belege**: AC-7: `test_ac7_deckel_grenzen`, `test_ac7_deckel_120_minus_wartend_110_ist_10` (nur die Kappung min(10, 120-110); die Formel selbst baut Story 006). AC-18 Regeldaten: `test_ac18_amp_16_bei_dakar_abgelehnt`, `test_ac18_hafen_in_zwei_paaren_scheitert`, `test_ac18_hafen_in_keinem_paar_scheitert`, `test_ac18_schritt_teilt_spanne_nicht`. AC-18 Startwerte: `test_ac18_startwerte_im_zustand`, `test_ac18_unbekannte_hafenkennung_scheitert`.
+
+**Entscheidungen**: (1) Form des Abschnitts `fracht`: Skalare als Text, `paare` als Liste `{a,b,amp,periode}`, `startwerte` als Dictionary Hafenkennung(Text) -> `{aufkommen,basis,aufkommen_max}`; Weltdaten-Lesesicht = `Array[int]` der Hafenkennungen. (2) `aufkommen_max` je Hafen ist Pflichtwert (Startwert bis 2x). (3) Startanziehung im Zustand = `basis`. (4) Zusätzliche Prüfungen aus GDD: Summe `basis` = 1000, `T_min_s` <= `T_max_s`, `menge_min` <= `menge_max`, Periode gerade, Hafen ohne Startwerte scheitert. (5) Fehler nennen Namen (`paar.N`, `paarung.<Kennung>`, `startwerte.<Kennung>`). (6) `anz_min` 40 nicht als Skalar-Randfall getestet (verletzt Paar-Grenze).
+
+**Offen**: Fixture R0 und Abschnittsform festlegen in Story 005; Datei-Lader (Epic weltdaten) muss die Form übernehmen.
