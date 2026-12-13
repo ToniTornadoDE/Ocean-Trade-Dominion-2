@@ -31,6 +31,10 @@ const PARAMETER_IDB_ADAPTER: String = "szene=idb_adapter"
 const WELTDATEN_SZENE: String = "res://tests/web/weltdaten_verifikation.tscn"
 ## Startparameter, der die Weltdaten-Szene wählt.
 const PARAMETER_WELTDATEN: String = "szene=weltdaten"
+## Szene des Web-Testbaus des Spielstands (Spielstand-Story 029), erreichbar über `?szene=spielstand`.
+const SPIELSTAND_SZENE: String = "res://tests/web/spielstand_web_test.tscn"
+## Startparameter, der die Spielstand-Szene wählt.
+const PARAMETER_SPIELSTAND: String = "szene=spielstand"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -59,6 +63,8 @@ static func waehle_szene(suche: String) -> String:
 			return IDB_ADAPTER_SZENE
 		if teil == PARAMETER_WELTDATEN:
 			return WELTDATEN_SZENE
+		if teil == PARAMETER_SPIELSTAND:
+			return SPIELSTAND_SZENE
 	return ""
 
 

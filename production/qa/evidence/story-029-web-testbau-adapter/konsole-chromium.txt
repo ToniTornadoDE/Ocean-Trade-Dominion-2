@@ -1,0 +1,9 @@
+log SPIELSTAND_WEB: PRUEFUNG ac16_bestaetigt - BESTANDEN | Platz [0], 1 Transaktion(en)
+log SPIELSTAND_WEB: PRUEFUNG ac16_abbruch - BESTANDEN | onabort
+log SPIELSTAND_WEB: PRUEFUNG ac16_fehler - BESTANDEN | onerror (Anfragefehler)
+log SPIELSTAND_WEB: PRUEFUNG ac37_abbruch - BESTANDEN | A gilt nach abgebrochenem B; Status 0
+log SPIELSTAND_WEB: PRUEFUNG ac37_halb - BESTANDEN | B mit 360 von 721 Byte; Status 0
+log SPIELSTAND_WEB: PRUEFUNG block_st - BESTANDEN | 721 Byte, Uhr U = 1797163200
+log SPIELSTAND_WEB: PRUEFUNG int64 - BESTANDEN | Wert 4000000000000001
+log SPIELSTAND_WEB: PRUEFUNG datenbank - BESTANDEN | Datenbanken /userfs|linienwerk_spielstand; Stores journal|klein|plaetze
+log SPIELSTAND_WEB: ENDE urteil=BESTANDEN

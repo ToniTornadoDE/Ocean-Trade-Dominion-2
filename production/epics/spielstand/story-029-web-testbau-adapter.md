@@ -1,12 +1,12 @@
 # Story 029: Web-Testbau gegen `IdbAdapter` — AC-38, Teil ohne Kern
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -31,9 +31,9 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story (AC-38; die Prüfungen AC-21 und AC-44 gegen `IdbAdapter` folgen in Story 036):*
 
-- [ ] **AC-38** (Teil) GIVEN der IndexedDB-Adapter im Web-Build, WHEN die Prüfungen aus AC-16 und AC-37 gegen ihn laufen, THEN bestehen beide.
-- [ ] **AC-38** (Block) Der Web-Testbau baut `ST` mit der Fake-Uhr `U`; der Block gleicht `platz_st.bin` voll byteweise, 2^62+1 kommt bitgleich zurück.
-- [ ] **AC-38** (Datenbank) Die Datenbank ist eine andere als `/userfs`.
+- [x] **AC-38** (Teil) GIVEN der IndexedDB-Adapter im Web-Build, WHEN die Prüfungen aus AC-16 und AC-37 gegen ihn laufen, THEN bestehen beide.
+- [x] **AC-38** (Block) Der Web-Testbau baut `ST` mit der Fake-Uhr `U`; der Block gleicht `platz_st.bin` voll byteweise, 2^62+1 kommt bitgleich zurück.
+- [x] **AC-38** (Datenbank) Die Datenbank ist eine andere als `/userfs`.
 - [ ] Die Läufe sind als Playwright-Test (`@playwright/test`, falls das Projekt eine Suite hat) oder über das Playwright-Plugin dokumentiert; ein Handlauf auf dem iPhone steht im Beleg.
 
 ---
@@ -53,9 +53,12 @@
 
 ## Files
 
-- `tests/web/testgeruest_web.gd`
-- `tests/web/spielstand_web_test.gd`
-- `production/qa/evidence/spielstand-web-testbau.md`
+- `tests/web/spielstand_web_test.gd` (neu)
+- `tests/web/spielstand_web_test.tscn` (neu)
+- `tests/web/platz_st.bin` (neu, Kopie der goldenen Datei für den Export)
+- `tests/web/testgeruest_web.gd` (geändert: Route `?szene=spielstand`)
+- `tests/unit/spielstand/spielstand_web_testbau_test.gd` (neu, 11 Tests)
+- `production/qa/evidence/spielstand-web-testbau.md`, `production/qa/evidence/story-029-web-testbau-adapter/` (Beleg, Screenshot, Konsole)
 
 ---
 
@@ -71,7 +74,7 @@
 **Required evidence**:
 - Integration: Playwright-Lauf in Chromium mit Protokoll und Handlauf am iPhone in `production/qa/evidence/spielstand-web-testbau.md`.
 
-**Status**: [ ] Not yet created
+**Status**: Chromium-Lauf belegt; Handlauf am iPhone offen (Anleitung im Beleg)
 
 ---
 
@@ -79,3 +82,11 @@
 
 - Depends on: `production/epics/spielstand/story-012-platzschreiben.md`, `production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md`, `production/epics/spielstand/story-027-idb-adapter.md`, `production/epics/spielstand/story-006-lwss-kopf-abschnitte.md`; `production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md`
 - Unlocks: Story 036
+
+---
+
+## Completion Notes
+
+- Stand 2026-12-13: Chromium-Lauf BESTANDEN (8 von 8). Offen: Handlauf am iPhone (AC 4), deshalb bleibt die Story In Progress.
+- Eigene Entscheidungen: Störungen (onabort, onerror) als `IDBObjectStore.put`-Umhüllung im Testskript statt Haken in der Brücke (Story 026 baut keine); `platz_st.bin` als Kopie unter `tests/web/`, weil der Preset Testbau unter `tests/fixtures/` keine Nicht-Ressourcen exportiert (ein Unit-Test hält beide gleich); `export_presets.cfg` blieb unangetastet; Browserlauf über Chrome-DevTools-Protokoll, nicht über das Playwright-Plugin (nicht verfügbar).
+- Nicht gemessen: echtes Verstecken des Tabs und WebKit-Rollback (nur am Gerät).
