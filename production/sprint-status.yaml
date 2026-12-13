@@ -294,11 +294,11 @@ stories:
     name: "Fixture M (welt_mini) als konstante Daten"
     file: "production/epics/weltdaten/story-002-fixture-welt-mini.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-023"
     name: "[iPhone] Prüftest Brücke A: Puffer-Übergabe und int64-Rundweg"
     file: "production/epics/spielstand/story-023-pruefbruecke-puffer.md"

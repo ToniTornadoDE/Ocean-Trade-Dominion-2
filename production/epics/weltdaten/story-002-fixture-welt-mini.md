@@ -1,12 +1,12 @@
 # Story 002: Fixture `M` (welt_mini) als konstante Daten
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md`, Abschnitt Acceptance Criteria (Fixtures):*
 
-- [ ] `welt_mini.gd` liefert `M` als Roh-Text-Fabrik: 2 Regionen (Häfen 1 und 2 in Region 1, Häfen 3 und 4 in Region 2), 4 Häfen, 6 Distanzzeilen mit den Werten 60, 80 und 100, 2 Schiffsklassen mit Platzhaltern für Geld.
-- [ ] Eine Variante liefert dieselben Einträge in verwürfelter Reihenfolge; beide Varianten haben nach Normalisierung gleichen Inhalt.
-- [ ] Zwei Aufrufe der Fabrik liefern unabhängige Kopien: Ändern der ersten ändert die zweite nicht.
+- [x] `welt_mini.gd` liefert `M` als Roh-Text-Fabrik: 2 Regionen (Häfen 1 und 2 in Region 1, Häfen 3 und 4 in Region 2), 4 Häfen, 6 Distanzzeilen mit den Werten 60, 80 und 100, 2 Schiffsklassen mit Platzhaltern für Geld.
+- [x] Eine Variante liefert dieselben Einträge in verwürfelter Reihenfolge; beide Varianten haben nach Normalisierung gleichen Inhalt.
+- [x] Zwei Aufrufe der Fabrik liefern unabhängige Kopien: Ändern der ersten ändert die zweite nicht.
 
 ---
 
@@ -72,7 +72,7 @@ Die Fixture trägt die Regeldaten-Datei als JSON-Text im Aufbau von `regeldaten.
 **Required evidence**:
 - Config/Data: smoke check pass (`production/qa/smoke-*.md`); die Fixture-Selbsttests laufen im Unit-Lauf mit.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `tests/unit/weltdaten/weltdaten_fixture_test.gd` (11 Tests, im Unit-Lauf)
 
 ---
 
@@ -80,3 +80,13 @@ Die Fixture trägt die Regeldaten-Datei als JSON-Text im Aufbau von `regeldaten.
 
 - Depends on: None
 - Unlocks: `production/epics/weltdaten/story-007-welt-leser.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Files**: `tests/fixtures/weltdaten/welt_mini.gd` (`class_name WeltMini`), `tests/unit/weltdaten/weltdaten_fixture_test.gd`
+**Tests**: 11 Fälle grün; gesamte Suite Exit 0 (353 Fälle).
+**Entscheidungen**: Schnittstelle `WeltMini.daten()`, `daten_verwuerfelt()` (tiefe Kopien), `roh()`, `roh_verwuerfelt()` (JSON-Text). Listenschlüssel `regionen`, `haefen`, `distanzen`, `schiffsklassen` (ADR-0004 nennt sie nicht; Story 007/008 müssen sie übernehmen oder hier anpassen). `abdruck` ist leer, Story 003 setzt ihn. Geld-Platzhalter `"1"`. Die Normalisierung im Test ist eine lokale Nachbildung von ADR-0004 Abschnitt 3 bis `Abdruck` (Story 009ff.) existiert.
+**Offen**: Smoke-Check-Bericht (`production/qa/smoke-*.md`) liegt beim Koordinator.
