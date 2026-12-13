@@ -1,7 +1,7 @@
 # Story 046: `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -40,7 +40,7 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 - [x] **AC-4** GIVEN drei Meldungen mit verschiedener Art und verschiedenem Schlüssel, WHEN der Host den ersten Fehler abfragt, THEN liefert der Kern Art und Schlüssel der ersten Meldung; spätere Meldungen überschreiben ihn nicht. Art und Schlüssel liegen nicht in der Prüfsumme.
 - [x] **AC-5** GIVEN zwei Verläufe mit je eigenem `Fehlerzaehler` (zwei Kern-Instanzen oder Hauptverlauf und Kopie), WHEN ein System nur im zweiten meldet, THEN steigt nur dessen E; das E des ersten bleibt 0.
 - [x] **AC-6** GIVEN ein Testsystem mit eigenem `fehlerzaehler()` = 3 (Muster Ereignisse, F), WHEN der Kern E meldet, THEN ist E unverändert 0; `fehlerzaehler()` des Systems und E sind einzeln abfragbar (ADR-0005 §13, Alternative 4 verworfen).
-- [~] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
+- [x] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
 
 ---
 
@@ -113,3 +113,5 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 - Grund AC-7: Der Wortlaut ("kein Fachsystem erhöht einen eigenen Zähler oder ruft `Fehlerzaehler.erhoehen()`") gilt im Bestand nicht: `src/systeme/fracht/fracht_zustand.gd` und `src/systeme/wirtschaft/geld_rechnung.gd` verstoßen und stehen in der Ausnahmeliste `BEKANNT` des Tests. Der Scan ist damit eine Sperre gegen neue Verstöße, kein Beleg für AC-7. Schließt sich, wenn Fracht und Wirtschaft auf `fehler_melden` umgestellt haben und `BEKANNT` leer ist.
 - AC-1 bis AC-6 belegt. Port je Verlauf (Hauptverlauf, Fork) und Sättigung geprüft; Code ohne Befund.
 - Befund (ADVISORY) `kern.gd` `fehler_schreiben`: schreibt nur E; der Abschnitt `kern` des Kerns (Zusammenführung mit Warteschlange, Besitz, Zufall) bleibt anderen Stories. AC-3 prüft deshalb die Prüfsumme über einen Testabschnitt.
+
+Koordinator 2026-12-13 (Sprint 10, S10-04): AC-7 ist erfüllt. fracht/030 (bdefaa1c) und wirtschaft/028 (961f27b3) melden über den FehlerPort; die Ausnahmeliste `BEKANNT` im Architektur-Scan `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd` ist leer, und der Scan ist grün. Status Complete.

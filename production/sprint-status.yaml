@@ -1020,11 +1020,11 @@ stories:
     name: "Kern.fehler_melden als einzige Meldestelle (Übertrag)"
     file: "production/epics/simulationskern/story-046-kern-fehler-melden.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0
     blocker: "AC-7: fracht_zustand.gd und geld_rechnung.gd stehen in BEKANNT; wartet auf fracht-030 und wirtschaft-028"
-    completed: ""
+    completed: "2026-12-13"
 
   # --- Sprint 10 (production/sprints/sprint-010.md), angehängt 2026-12-13 ---
   # Grundlage: story_graph.py --frei am 2026-12-13 nach Commit 8fb82b2d und nach den
