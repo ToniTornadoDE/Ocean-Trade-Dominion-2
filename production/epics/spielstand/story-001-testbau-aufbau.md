@@ -1,7 +1,7 @@
 # Story 001: Spike-Aufbau — Rollback-Szene im Testbau und Versuchsprotokoll
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h; Spike mit fester Zeitgrenze)
@@ -32,9 +32,9 @@
 
 *Quelle: ADR-0002, Testskizze Abbruchtest am iPhone (Aufbau); das GDD hat dafür kein eigenes Kriterium.*
 
-- [ ] Eine Rollback-Szene unter `tests/web/` startet im Preset `testbau` aus der Platzhalter-Szene (Host-Story 002) über einen Startparameter; das Preset selbst ändert diese Story nicht.
-- [ ] Der Export läuft mit den Web-Export-Templates von Godot 4.7.2 durch und lässt sich über HTTPS am iPhone öffnen; Chromium über das Playwright-Plugin lädt die Szene ohne Fehler (Screenshot als Beleg).
-- [ ] Die Szene öffnet eine eigene IndexedDB (nicht `/userfs`), legt einen alten Block mit gültiger Datenprüfsumme in Platz A ab und schickt ihr Versuchsprotokoll an einen Server, der es je Versuch in eine Datei schreibt; ein verlorener Zähler ist so von einem verlorenen Eintrag unterscheidbar.
+- [x] Eine Rollback-Szene unter `tests/web/` startet im Preset `testbau` aus der Platzhalter-Szene (Host-Story 002) über einen Startparameter; das Preset selbst ändert diese Story nicht.
+- [x] Der Export läuft mit den Web-Export-Templates von Godot 4.7.2 durch und lässt sich über HTTPS am iPhone öffnen; Chromium über das Playwright-Plugin lädt die Szene ohne Fehler (Screenshot als Beleg).
+- [x] Die Szene öffnet eine eigene IndexedDB (nicht `/userfs`), legt einen alten Block mit gültiger Datenprüfsumme in Platz A ab und schickt ihr Versuchsprotokoll an einen Server, der es je Versuch in eine Datei schreibt; ein verlorener Zähler ist so von einem verlorenen Eintrag unterscheidbar.
 
 ---
 
@@ -81,7 +81,7 @@
 **Required evidence**:
 - Integration: dokumentierter Lauf in `production/qa/evidence/spielstand-webkit-rollback-aufbau.md` mit Chromium-Screenshot; kein Unit-Test.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden (Gerätelauf 2026-12-13)
 
 ---
 
@@ -96,3 +96,10 @@
 **Belegt (Chromium)**: AC-1 (Szene startet über `?szene=rollback`), AC-3 (eigene IndexedDB, Block in Platz A, Protokolldatei je Versuch), vom AC-2 der Chromium-Teil (Screenshots `production/qa/evidence/story-001-testbau-aufbau/`, 2 Läufe OK).
 **Offen, Gerätenachweis**: AC-2, Teil "über HTTPS am iPhone öffnen". Nicht mit Playwright ersetzbar. Eintrag im Beleg `spielstand-webkit-rollback-aufbau.md`, Abschnitt iPhone.
 **Hinweise (advisory)**: `_aufbau()` in `testgeruest_rollback.gd` ist länger als 40 Zeilen; `fall_parameter` in `rollback_block.gd` hat Komplexität über 10. Beides bewusst hingenommen, Spike-Code nur unter `tests/web/`, wird nicht ins Spiel übernommen.
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing
+Gerätelauf 2026-12-13 am iPhone (iOS 18.7, Safari 27.2) über HTTPS: 50 Öffnungen, Zähler lückenlos, Platz A immer gültig. Chromium-Beleg aus 2026-12-12 bleibt. Beleg: `production/qa/evidence/spielstand-webkit-rollback-aufbau.md`. Review-Hinweise (Methodenlänge `_aufbau`, Komplexität `fall_parameter`) bleiben offen, weil es Testgerüst-Code ist.
+**Reviewed by**: Code-Review 2026-12-13 ohne unabhängigen Prüfer; Gerätenachweis vom Nutzer ausgeführt, vom Koordinator ausgewertet.

@@ -1,7 +1,7 @@
 # Story 002: Spike — WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch)
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
@@ -32,9 +32,9 @@
 
 *Quelle: ADR-0002, Testskizze, Fall A; das GDD hat kein eigenes Kriterium (es nennt den Test unter „Nicht automatisch prüfbar“).*
 
-- [ ] Eine Transaktion auf `plaetze` schreibt den Wächter und einen neuen Block von rund 1 MB in mehreren `put`-Aufrufen und ruft vor dem Ende `tx.abort()`; danach liest eine neue Transaktion Platz A.
-- [ ] 50 von 50 Versuchen am iPhone (Safari) ergeben den alten Block bytegleich und den Wächter unverändert.
-- [ ] Das Ergebnis steht mit Gerät, iOS- und Safari-Version, Datum und dem Versuchsprotokoll aus dem Server im Beleg; ein veränderter Block ist ein Befund und wird sofort an den Nutzer gemeldet.
+- [x] Eine Transaktion auf `plaetze` schreibt den Wächter und einen neuen Block von rund 1 MB in mehreren `put`-Aufrufen und ruft vor dem Ende `tx.abort()`; danach liest eine neue Transaktion Platz A.
+- [x] 50 von 50 Versuchen am iPhone (Safari) ergeben den alten Block bytegleich und den Wächter unverändert.
+- [x] Das Ergebnis steht mit Gerät, iOS- und Safari-Version, Datum und dem Versuchsprotokoll aus dem Server im Beleg; ein veränderter Block ist ein Befund und wird sofort an den Nutzer gemeldet.
 
 ---
 
@@ -74,7 +74,7 @@
 **Required evidence**:
 - Integration: dokumentierter Gerätelauf (Playtest-Dokument) in `production/qa/evidence/spielstand-webkit-rollback-fall-a.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden (Gerätelauf 2026-12-13)
 
 ---
 
@@ -88,3 +88,10 @@
 **Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED, Story bleibt In Progress.
 **Belegt (Chromium)**: AC-1 (Transaktion mit mehreren `put`, `abort()`, neue Lesetransaktion; 5 von 5 Versuchen, Screenshot `production/qa/evidence/story-002-rollback-fall-a/`). Beweist nichts über WebKit.
 **Offen, Gerätenachweis**: AC-2 (50 von 50 Versuchen in Safari am iPhone) und AC-3 (Gerät, iOS, Safari-Version, Datum, Protokoll im Beleg `spielstand-webkit-rollback-fall-a.md`, Tabelle "Gerätelauf" steht auf "wartet auf Gerät").
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing
+Gerätelauf 2026-12-13 am iPhone (iOS 18.7, Safari 27.2), Lauf 1797172853: 50 von 50 bestanden, alter Block bytegleich, Wächter 1, kein Befund. Beleg: `production/qa/evidence/spielstand-webkit-rollback-fall-a.md`, Rohprotokolle unter `production/qa/evidence/spielstand-geraetelauf-2026-12-13/`.
+**Reviewed by**: Code-Review 2026-12-13 ohne unabhängigen Prüfer; Gerätenachweis vom Nutzer ausgeführt, vom Koordinator ausgewertet.

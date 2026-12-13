@@ -1,0 +1,5 @@
+Fall A, Lauf 1797172853: BESTANDEN, bestanden 50 von 50, Befunde 0, fehlend []
+Fall B (Gerät), Lauf 1797172578: BESTANDEN, unterbrochen und bestanden 20 von 20 (alter Block 20, neuer Block 0), nicht unterbrochen 1, Befunde 0
+Zweiter Tab: Beanspruchen fertig nach 10 ms (fallb-tab2-1797172738329)
+Zweiter Tab: Beanspruchen fertig nach 8 ms (fallb-tab2-1797172758037)
+Gesamtauswertung: bestanden (Fall A BESTANDEN, Fall B BESTANDEN)

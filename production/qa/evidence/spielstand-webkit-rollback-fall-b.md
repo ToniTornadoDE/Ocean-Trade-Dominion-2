@@ -1,6 +1,6 @@
 # Beleg: WebKit-Rollback-Test, Fall B und Auswertung (Spielstand-Story 003)
 
-Status: gerätefreier Teil umgesetzt; **20 Versuche mit Wegwischen am iPhone, Beobachtung des zweiten Tabs und die Auswertung: wartet auf Gerät.**
+Status: **Gerätelauf 2026-12-13: Fall A und Fall B bestanden.** Rollback-Entscheid: vom Nutzer einzutragen.
 
 ## Gerätefrei erledigt
 - Brücke (`tests/web/rollback_bruecke.js`): `fallBStart` (eine Transaktion auf `plaetze`: Wächter 2, neuer Block rund 5 MB zweimal, dann billige Lesezugriffe, damit die Transaktion `halten` ms offen bleibt), Marke `fallB` in `klein` (`leseMarker`, `schreibeMarker`, `markeFertig`), `beanspruchen` für den zweiten Tab.
@@ -24,26 +24,26 @@ Grenzen: Ein Wisch kurz nach `oncomplete`, aber vor dem Marken-Update, gilt als 
 `&ersatz=neuladen` lädt die Seite 300 ms nach Transaktionsbeginn neu. Das ist ein Ersatz für das Wegwischen: Chromium rollt zurück, der Lauf belegt nur, dass Marke, Bewertung, Protokoll und Auswertung zusammenarbeiten. Zeilen tragen `ersatz: true`; `auswerten.py` zählt sie nur mit `--ersatz`.
 Ergebnis des Vorlaufs: siehe Abschnitt "Chromium-Vorlauf mit Ersatz" unten (3 von 3, kein WebKit-Beleg).
 
-## Gerätelauf (auszufüllen)
+## Gerätelauf
 | Feld | Wert |
 |---|---|
-| Gerät | wartet auf Gerät |
-| iOS-Version | wartet auf Gerät |
-| Safari-Version | wartet auf Gerät |
-| Datum | wartet auf Gerät |
-| Lauf-ID Fall B | wartet auf Gerät |
-| Ergebnis Fall B | wartet auf Gerät (Soll: 20 von 20, alter oder neuer Block, nie Mischung) |
-| Anteil alt / neu | wartet auf Gerät |
-| Zweiter Tab: Wartezeit beim Beanspruchen | wartet auf Gerät |
-| Ausgabe `auswerten.py --fall beide` | wartet auf Gerät |
+| Gerät | iPhone (Nutzergerät) |
+| iOS-Version | 18.7 |
+| Safari-Version | 27.2 (WebKit 605.1.15) |
+| Datum | 2026-12-13 |
+| Lauf-ID Fall B | 1797172578 |
+| Ergebnis Fall B | BESTANDEN, 20 von 20 unterbrochenen Versuchen, nie Mischung; 1 Versuch nicht unterbrochen (zählt nicht), keine Befunde |
+| Anteil alt / neu | 20 alt / 0 neu |
+| Zweiter Tab: Wartezeit beim Beanspruchen | 10 ms und 8 ms, beide abgeschlossen. Grenze: ohne `&halten=60000` gemessen; der erste Wert fiel 4 s nach dem Start von Versuch 21 in dessen 10-s-Fenster, ein Warten hinter der offenen Transaktion trat nicht auf. Ob die Transaktion in dem Moment wirklich noch offen war, belegt das Protokoll nicht. |
+| Ausgabe `auswerten.py --fall beide` | `Gesamtauswertung: bestanden (Fall A BESTANDEN, Fall B BESTANDEN)`, Exit 0 |
 
 ## Auswertung beider Fälle (Story 002 und 003)
 | Fall | Ergebnis |
 |---|---|
-| A (50 Abbrüche) | wartet auf Gerät |
-| B (20 Wegwischen) | wartet auf Gerät |
+| A (50 Abbrüche) | BESTANDEN, 50 von 50 |
+| B (20 Wegwischen) | BESTANDEN, 20 von 20 (alt 20, neu 0) |
 
-Satz: **wartet auf Gerät** (einzutragen: „bestanden“ oder „Befund“; ein Gesamturteil „offen“ ist kein Ergebnis).
+Satz: **bestanden** (Gerätelauf 2026-12-13). Rohprotokolle: `production/qa/evidence/spielstand-geraetelauf-2026-12-13/protokoll/` (168 Dateien), Auswertung: `…/auswertung.txt`.
 
 Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss; alle weiteren Stories des Epics bleiben liegen. Der ADR-Status wird nur vom Nutzer geändert. Rollback-Entscheid: nicht Teil dieser Story, vom Nutzer einzutragen: ______
 

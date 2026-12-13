@@ -130,29 +130,29 @@ stories:
     name: "Spike-Aufbau: Rollback-Szene im Testbau und Versuchsprotokoll"
     file: "production/epics/spielstand/story-001-testbau-aufbau.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-002"
     name: "Spike: WebKit-Rollback-Test, Fall A (ausdrücklicher Abbruch)"
     file: "production/epics/spielstand/story-002-rollback-fall-a.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-003"
     name: "Spike: WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung"
     file: "production/epics/spielstand/story-003-rollback-fall-b-auswertung.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 2
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "host-003"
     name: "Versionskennung im Export setzen"
     file: "production/epics/host/story-003-build-kennung-im-export.md"

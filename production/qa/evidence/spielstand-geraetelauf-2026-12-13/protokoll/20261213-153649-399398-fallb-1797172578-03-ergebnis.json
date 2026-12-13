@@ -1,0 +1,19 @@
+{
+  "art": "fall_b",
+  "befund": "",
+  "bestanden": true,
+  "ergebnis": "alt",
+  "ersatz": false,
+  "lauf": "1797172578",
+  "nr": 3,
+  "platz_a_bytes": 65548,
+  "platz_a_gueltig": true,
+  "start_ms": 1797172601577,
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+  "versuch": "fallb-1797172578-03-ergebnis",
+  "waechter": 1,
+  "zaehler": 56,
+  "zaehlt": true,
+  "zustand": "offen",
+  "server_ts": "2026-12-13T15:36:49.399398"
+}

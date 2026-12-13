@@ -1,7 +1,7 @@
 # Story 003: Spike — WebKit-Rollback-Test, Fall B (harter Abbruch) und Auswertung
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
@@ -31,9 +31,9 @@
 
 *Quelle: ADR-0002, Testskizze, Fall B und Auswertung; das GDD hat kein eigenes Kriterium.*
 
-- [ ] Ein Platzschreiben von rund 5 MB läuft, der Nutzer wischt Safari während des Schreibens weg (Startzeitpunkt im Protokoll); nach dem Neustart wird Platz A gelesen. 20 von 20 Versuchen ergeben den alten oder den neuen Block mit gültiger Datenprüfsumme, nie eine Mischung.
-- [ ] Beobachtet und im Beleg festgehalten ist, ob ein zweiter Tab beim Beanspruchen hinter einer hängenden Transaktion wartet und wie lange.
-- [ ] Der Beleg enthält die Auswertung beider Fälle (Story 002 und 003) mit dem Satz „bestanden“ oder „Befund“. Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss, und alle weiteren Stories des Epics bleiben liegen; die Story ändert den ADR-Status nicht selbst.
+- [x] Ein Platzschreiben von rund 5 MB läuft, der Nutzer wischt Safari während des Schreibens weg (Startzeitpunkt im Protokoll); nach dem Neustart wird Platz A gelesen. 20 von 20 Versuchen ergeben den alten oder den neuen Block mit gültiger Datenprüfsumme, nie eine Mischung.
+- [x] Beobachtet und im Beleg festgehalten ist, ob ein zweiter Tab beim Beanspruchen hinter einer hängenden Transaktion wartet und wie lange.
+- [x] Der Beleg enthält die Auswertung beider Fälle (Story 002 und 003) mit dem Satz „bestanden“ oder „Befund“. Bei „Befund“ meldet `/dev-story` dem Nutzer, dass ADR-0002 erneut geöffnet werden muss, und alle weiteren Stories des Epics bleiben liegen; die Story ändert den ADR-Status nicht selbst.
 
 ---
 
@@ -75,7 +75,7 @@
 **Required evidence**:
 - Integration: dokumentierter Gerätelauf in `production/qa/evidence/spielstand-webkit-rollback-fall-b.md`, mit Auswertung beider Fälle.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden (Gerätelauf 2026-12-13)
 
 ---
 
@@ -90,3 +90,10 @@
 **Belegt (Chromium, nur Ersatz)**: Ablauf, Marke, Bewertung, Protokoll und Auswertung laufen (`ersatz=neuladen`, 3 von 3, Screenshot `production/qa/evidence/story-003-rollback-fall-b/`). Kein WebKit-Beleg.
 **Offen, Gerätenachweis**: AC-1 (20 von 20 Wischversuche am iPhone), AC-2 (Beobachtung zweiter Tab, offene Frage 484), AC-3 (Satz "bestanden" oder "Befund" und Rollback-Entscheid durch den Nutzer; Beleg `spielstand-webkit-rollback-fall-b.md` steht auf "wartet auf Gerät").
 **Hinweise (advisory)**: Wisch zwischen `oncomplete` und Marken-Update (`markeFertig`, `rollback_bruecke.js`) zählt als unterbrochen mit neuem Block; im Beleg als Grenze dokumentiert, erlaubt.
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing
+Gerätelauf 2026-12-13 am iPhone (iOS 18.7, Safari 27.2), Lauf 1797172578: 20 von 20 unterbrochenen Versuchen bestanden (alt 20, neu 0, nie Mischung), 1 Versuch nicht unterbrochen. Zweiter Tab beanspruchte in 10 und 8 ms, ohne Warten. Grenze: ohne `&halten=60000` gemessen, ob die Transaktion in dem Moment noch offen war, belegt das Protokoll nicht. Gesamtsatz im Beleg: **bestanden**. Der Rollback-Entscheid trägt der Nutzer im Beleg ein; ADR-0002 bleibt unverändert. Beleg: `production/qa/evidence/spielstand-webkit-rollback-fall-b.md`.
+**Reviewed by**: Code-Review 2026-12-13 ohne unabhängigen Prüfer; Gerätenachweis vom Nutzer ausgeführt, vom Koordinator ausgewertet.

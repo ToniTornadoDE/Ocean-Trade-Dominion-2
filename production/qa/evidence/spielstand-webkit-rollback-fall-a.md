@@ -1,6 +1,6 @@
 # Beleg: WebKit-Rollback-Test, Fall A (Spielstand-Story 002)
 
-Status: gerätefreier Teil umgesetzt; **50 Versuche in Safari: wartet auf Gerät.**
+Status: **Gerätelauf 2026-12-13 bestanden, 50 von 50.**
 
 ## Gerätefrei erledigt
 - Brücke `RB.fallAVersuch()` (`tests/web/rollback_bruecke.js`): eine Transaktion auf `plaetze`, drei `put` (Wächter 2, Platz A neu, Platz A neu als Kopie, rund 1 MB), dann `tx.abort()`; wahr nur bei `onabort`.
@@ -8,16 +8,18 @@ Status: gerätefreier Teil umgesetzt; **50 Versuche in Safari: wartet auf Gerät
 - Logik und Auswertung mit Tests: `tests/unit/spielstand/spielstand_rollback_fall_a_test.gd`.
 - Auswertung der Dateien: `python3 -I tools/versuchsprotokoll-server/auswerten.py --protokoll <Ordner>`.
 
-## Gerätelauf (auszufüllen)
+## Gerätelauf
 | Feld | Wert |
 |---|---|
-| Gerät | wartet auf Gerät |
-| iOS-Version | wartet auf Gerät |
-| Safari-Version | wartet auf Gerät |
-| Datum | wartet auf Gerät |
-| Lauf-ID | wartet auf Gerät |
-| Ergebnis | wartet auf Gerät (Soll: 50 von 50, alter Block bytegleich, Wächter 1) |
-| Ausgabe `auswerten.py` | wartet auf Gerät |
+| Gerät | iPhone (Nutzergerät) |
+| iOS-Version | 18.7 |
+| Safari-Version | 27.2 (WebKit 605.1.15) |
+| Datum | 2026-12-13 |
+| Lauf-ID | 1797172853 |
+| Ergebnis | BESTANDEN, 50 von 50, alter Block bytegleich, Wächter 1, keine Befunde |
+| Ausgabe `auswerten.py` | `Fall A, Lauf 1797172853: BESTANDEN, bestanden 50 von 50, Befunde 0, fehlend []` |
+
+Rohprotokolle: `production/qa/evidence/spielstand-geraetelauf-2026-12-13/protokoll/` (168 Dateien), Auswertung: `…/auswertung.txt`.
 
 Ein veränderter Block ist ein Befund: sofort dem Nutzer melden, ADR-0002 öffnen, Rollback-Plan prüfen.
 
