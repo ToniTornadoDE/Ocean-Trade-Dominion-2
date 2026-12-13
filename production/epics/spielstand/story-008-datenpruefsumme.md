@@ -1,12 +1,12 @@
 # Story 008: Datenprüfsumme über den ganzen Block
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -56,6 +56,7 @@
 - `src/spielstand/daten_pruefsumme.gd`
 - `tests/fixtures/spielstand/pruefsumme_ref.txt`
 - `tests/unit/spielstand/spielstand_daten_pruefsumme_test.gd`
+- geändert: `src/spielstand/platz_format.gd` (setzt die Prüfsumme beim Bauen), `tests/fixtures/spielstand/platz_st.bin` (neu erzeugt), `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` (Erwartung Feld 9)
 
 ---
 
@@ -71,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_daten_pruefsumme_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (Suite 576 Tests, Exit 0)
 
 ---
 
@@ -79,3 +80,15 @@
 
 - Depends on: `production/epics/spielstand/story-006-lwss-kopf-abschnitte.md` (für `platz_st.bin`); `production/epics/simulationskern/story-014-pruefsumme.md` (Rechnung der Kern-`pruefsumme`)
 - Unlocks: Story 010, 016, 018
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | **Verdict**: COMPLETE WITH NOTES
+
+- Umsetzung: `DatenPruefsumme` (`ueber_bytes`, `fuer_platz`, `woerter`) rechnet über `Pruefsumme.ueber_woerter`, kein zweiter Algorithmus. `PlatzFormat.bauen` setzt die Summe zuletzt ein; `platz_st.bin` ist neu erzeugt (nur Byte 76..83 ändern sich), Wert 329017219403967113.
+- Referenz: `pruefsumme_ref.txt` neu, aus einem unabhängigen Python-Skript (Big-Int). Ein Python-Leser bestätigt die Summe im Kopf der neuen Golden-Datei.
+- Eigene Entscheidungen: (1) `ueber_bytes` zählt roh, `fuer_platz` nullt das Feld bei Versatz 76; der Exportblock `LWEX` bekommt seine Variante in Story 016. (2) Blöcke unter 92 Byte rechnet `fuer_platz` unverändert. (3) `platz_format.gd` wurde knapp berührt (eine Zeile), Story 007 muss darauf aufbauen.
+- V3 („sortiert“ gegen Systemordnung) betrifft nur `Pruefsumme.ueber_abschnitte`, nicht diese Story: die Datenprüfsumme rechnet über rohe Bytes.
+- Review: Selbstprüfung nach code-review-Phasen 3 bis 7 ohne Helfer; keine Befunde.

@@ -8,7 +8,7 @@
 ## nach Schlüssel in UTF-8-Byte-Reihenfolge, je: Schlüssel als Text-Wert, Version
 ## (int64), Länge des Inhalts (int64), Inhalt als Wertbaum.
 ##
-## Die Datenprüfsumme steht hier als 0 (Story 008 füllt sie). Die Sicherungszeit
+## Die Datenprüfsumme setzt [method bauen] zuletzt ein ([DatenPruefsumme]). Die Sicherungszeit
 ## liest der Spielstand selbst aus der injizierten Uhr; ein Wert außerhalb 0 bis
 ## 2^33−1 wird als 0 („unbekannt“) geschrieben. Das Bauen hängt sonst weder von
 ## Gerät noch von Uhr ab: gleiche Eingaben ergeben gleiche Bytes.
@@ -117,6 +117,7 @@ static func bauen(kopf: Kopf, abschnitte: Dictionary, uhr: UhrPort) -> Ergebnis:
 
 	var block: PackedByteArray = _kopf_bytes(kopf, sicherungszeit_aus(uhr.jetzt_s()), KOPF_BYTES + rumpf.size(), schluessel.size())
 	block.append_array(rumpf)
+	block.encode_s64(OFFSET_PRUEFSUMME, DatenPruefsumme.fuer_platz(block))
 	ergebnis.ok = true
 	ergebnis.bytes = block
 	return ergebnis
@@ -139,7 +140,7 @@ static func _haenge_abschnitt(ziel: PackedByteArray, schluessel: String, version
 	ziel.append_array(inhalt)
 
 
-## Baut den Kopf (Kennung und elf int64-Felder); die Datenprüfsumme steht als 0.
+## Baut den Kopf (Kennung und elf int64-Felder); die Datenprüfsumme steht als 0, [method bauen] setzt sie ein.
 static func _kopf_bytes(kopf: Kopf, sicherungszeit: int, laenge: int, anzahl: int) -> PackedByteArray:
 	var block: PackedByteArray = PackedByteArray()
 	block.append_array(KENNUNG)

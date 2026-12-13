@@ -55,7 +55,7 @@ func test_platz_beginnt_mit_lwss_und_hat_92_byte_kopf() -> void:
 	assert_int(_kopf_feld(e.bytes, 6)).is_equal(kopf.spielzeit)
 	assert_int(_kopf_feld(e.bytes, 7)).is_equal(StFixture.UHR_SEKUNDE)
 	assert_int(_kopf_feld(e.bytes, 8)).is_equal(e.bytes.size())
-	assert_int(_kopf_feld(e.bytes, 9)).is_equal(0)
+	assert_int(_kopf_feld(e.bytes, 9)).is_equal(DatenPruefsumme.fuer_platz(e.bytes))
 	assert_int(_kopf_feld(e.bytes, 10)).is_equal(1)
 
 
@@ -155,7 +155,7 @@ func test_golden_kopf_steht_unabhaengig_fest() -> void:
 	# Arrange — Kopf von `ST` von Hand: Formatversion 1, Schema 2, Regeldaten 1, Generation 3,
 	# journal_basis 2, Sicherungsnummer 7, Spielzeit 1200, Sicherungszeit der Fake-Uhr, 5 Abschnitte.
 	var golden: PackedByteArray = FileAccess.get_file_as_bytes(StFixture.GOLDEN_PFAD)
-	var erwartet: Array[int] = [1, 2, 1, 3, 2, 7, 1200, 1797163200, golden.size(), 0, 5]
+	var erwartet: Array[int] = [1, 2, 1, 3, 2, 7, 1200, 1797163200, golden.size(), 329017219403967113, 5]
 	# Act / Assert
 	assert_array(golden.slice(0, 4)).is_equal([0x4C, 0x57, 0x53, 0x53])
 	for i: int in erwartet.size():

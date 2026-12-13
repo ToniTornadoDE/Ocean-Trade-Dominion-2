@@ -365,11 +365,11 @@ stories:
     name: "Datenprüfsumme über den ganzen Block"
     file: "production/epics/spielstand/story-008-datenpruefsumme.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-003"
     name: "Abdruck mit Normalisierung und SHA-256"
     file: "production/epics/weltdaten/story-003-abdruck-kodierung.md"
