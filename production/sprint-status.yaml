@@ -285,11 +285,11 @@ stories:
     name: "Schema der Regeldaten und Trennung von Darstellungsdaten"
     file: "production/epics/weltdaten/story-006-regeldaten-schema.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-002"
     name: "Fixture M (welt_mini) als konstante Daten"
     file: "production/epics/weltdaten/story-002-fixture-welt-mini.md"

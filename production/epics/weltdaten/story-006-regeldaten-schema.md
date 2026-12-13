@@ -1,12 +1,12 @@
 # Story 006: Schema der Regeldaten und Trennung von Darstellungsdaten
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -72,7 +72,7 @@ Das Schema liegt als Konstantenobjekt `src/welt/welt_schema.gd` (Daten, keine Lo
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_schema_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün
 
 ---
 
@@ -80,3 +80,14 @@ Das Schema liegt als Konstantenobjekt `src/welt/welt_schema.gd` (Daten, keine Lo
 
 - Depends on: None
 - Unlocks: `production/epics/weltdaten/story-007-welt-leser.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC 1: test_eintraege_entsprechen_der_feldtabelle, test_feldliste_je_eintrag_genau; AC 2: test_keine_verbotenen_felder; AC 3: test_zahlenbereiche_aus_der_tabelle, test_geldfelder_ohne_zahl_mit_verweis_auf_wirtschaft, test_bereiche_sind_stimmig)
+**Deviations**: None. Advisory: Tests und Code entstanden im selben Schritt, kein sichtbarer Rot-Lauf.
+**Test Evidence**: tests/unit/weltdaten/weltdaten_schema_test.gd (Suite 303/303 grün, Exit 0)
+**Reviewed by**: Selbstreview des Implementierers (Subagent), Urteil APPROVED, keine Befunde
+
+## Calls beyond the design
+- Felddefinition als Dictionary mit Schlüsselkonstanten (`ART`, `EINHEIT`, `SKALA`, `MIN`, `MAX`, `FESTGELEGT_VON`) in `src/welt/welt_schema.gd` · kept 2026-12-13
+- `welt.regeldaten_version` mit `skala` 1, Geldfelder ganz ohne `skala`/`min`/`max`, dafür `festgelegt_von = wirtschaft_abrechnung` · kept 2026-12-13
