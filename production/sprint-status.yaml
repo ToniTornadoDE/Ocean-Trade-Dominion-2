@@ -12,9 +12,14 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 5 (production/sprints/sprint-005.md). Die ersten vierundvierzig Einträge
-# unter stories stammen aus Sprint 1 bis 4 und stehen alle auf done; sie bleiben
-# unverändert erhalten. Die Einträge von Sprint 5 folgen am Ende.
+# Sprint 6 (production/sprints/sprint-006.md). Die ersten sechsundfünfzig Einträge
+# unter stories stammen aus Sprint 1 bis 5 und stehen alle auf done; sie bleiben
+# unverändert erhalten. Die Einträge von Sprint 6 folgen am Ende.
+# Kopf von Sprint 5 vor der Umstellung (production/sprints/sprint-005.md):
+#   sprint: 5
+#   goal: "Erste Glieder der Foundation-Ketten aus Sprint 4: Kommando-Log im Simulationskern, Weltdaten-Lader Stufe 1, Ladepipeline, Platzschreiben und Brücke Schreiben und Lesen im Spielstand; dazu die Datenmodelle von Liniennetz, Wirtschaft, Schiffe und Fracht als Vorstufe ihrer Modulhüllen."
+#   start: "2027-02-08"
+#   end: "2027-02-21"
 # Kopf von Sprint 4 vor der Umstellung (production/sprints/sprint-004.md):
 #   sprint: 4
 #   goal: "Foundation-Wege geöffnet: Besitzer und Terminkalender im Simulationskern (vor dem Kommando-Log), Fehlerinjektion, Datenprüfsumme und Wertbaum-Einbindung im Spielstand (vor Ladepipeline und Platzschreiben), Abdruck und WeltLeser in den Weltdaten (vor dem Lader), erstes Brücken-Skript für den IdbAdapter, Einstieg ins Bauwerkzeug und zwei erste Core-Stories (Engpass-Regeldaten, Geldrechnung)."
@@ -37,10 +42,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 5
-goal: "Erste Glieder der Foundation-Ketten aus Sprint 4: Kommando-Log im Simulationskern, Weltdaten-Lader Stufe 1, Ladepipeline, Platzschreiben und Brücke Schreiben und Lesen im Spielstand; dazu die Datenmodelle von Liniennetz, Wirtschaft, Schiffe und Fracht als Vorstufe ihrer Modulhüllen."
-start: "2027-02-08"
-end: "2027-02-21"
+sprint: 6
+goal: "Nächste Glieder der Foundation-Ketten: Zustandsmaschine im Simulationskern, Weltdaten-Lader Stufe 2, IdbAdapter, Journal mit Kürzen, Abschnittsmigration und Gründung im Spielstand; dazu Regeldaten von Fracht, Darstellung-Leser, Web-Verifikation der Weltdaten und drei Prüfungen des Bauwerkzeugs."
+start: "2027-02-22"
+end: "2027-03-07"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -558,3 +563,114 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-13"
+
+  # --- Sprint 6 (production/sprints/sprint-006.md), angehängt 2026-12-13 ---
+  # Keine Story dieses Sprints braucht das iPhone; es gibt keinen Geräteblock.
+  - id: "simulationskern-019"
+    name: "Zustandsmaschine und Annahme nach Zustand"
+    file: "production/epics/simulationskern/story-019-zustandsmaschine-und-annahmeregeln.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-009"
+    name: "Lader Stufe 2, Bereiche, Kennungen und Verweise"
+    file: "production/epics/weltdaten/story-009-lader-bereiche-kennungen-verweise.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-027"
+    name: "IdbAdapter: GDScript-Übersetzung zur Brücke"
+    file: "production/epics/spielstand/story-027-idb-adapter.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "spielstand-014"
+    name: "Ladepipeline Schritt 5: Abschnitte prüfen und migrieren"
+    file: "production/epics/spielstand/story-014-abschnittsmigration.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-013"
+    name: "Journal: Einträge anhängen, log_beginn und Kürzen"
+    file: "production/epics/spielstand/story-013-journal-kuerzen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-004"
+    name: "Regeldaten laden und prüfen"
+    file: "production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-012"
+    name: "Darstellung-Leser und nicht blockierender Fehlerpfad"
+    file: "production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-021"
+    name: "Gründung: welt_anlegen auf dem Spielstand"
+    file: "production/epics/spielstand/story-021-gruendung-welt-anlegen.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-005"
+    name: "Verifikation im Web-Export (Chromium, Exportfilter)"
+    file: "production/epics/weltdaten/story-005-verifikation-web-export.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-016"
+    name: "Bauwerkzeug, Umrissprüfung und Zerlegung in Strecken"
+    file: "production/epics/weltdaten/story-016-bau-umriss-segmentierung.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-015"
+    name: "Bauwerkzeug, Toleranzband und Dreiecksregel"
+    file: "production/epics/weltdaten/story-015-bau-toleranzband-dreiecksregel.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-019"
+    name: "Bauwerkzeug, Hafenabstand und Referenzraum"
+    file: "production/epics/weltdaten/story-019-bau-hafenabstand-referenzraum.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
