@@ -1,0 +1,93 @@
+# Story 048: Sicherungs-Seam in `Nachholen`
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: 2026-12-13
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Edge Cases „If der Tab im Nachholen geschlossen wird oder abstürzt“; Tuning Knobs `nachhol_sicherung_s`; AC-43)
+**Requirement**: `TR-kern-011`, `TR-kern-008`; Spielstand-Seite `TR-spielstand-005`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Während des Nachholens wird alle `nachhol_sicherung_s` (30, vorläufig, Klasse B) Sekunden sichtbarer Zeit am Ereignisrand gesichert, damit ein langer Nachholauf nach einem Abbruch nicht von vorn beginnt. `Nachholen` (Story 023) hat dafür heute keinen Haken; der Test von Story 030 sichert in einer eigenen Schleife mit Fake-Wanduhr. Diese Story baut den Haken in `Nachholen`. Sie ist die Lücke L1 aus `production/sprints/sprint-009.md` und löst den versteckten Zyklus um Story 030 (Review 2026-12-13 nannte „Story 038/044“, die beide selbst an 030 hängen).
+
+**ADR Governing Implementation**: ADR-0001: Simulationskern (Port-Tabelle Zeile `UhrPort`, Nachtrag 2026-12-13, V7); ADR-0003 §6 (Fristen); ADR-0002 §6 und §10 (Plätze, Kodieren am Ereignisrand)
+**ADR Decision Summary**: Der Host meldet je Iteration den Stand der sichtbaren Zeit mit `Kern.sichtbare_zeit_setzen(ms)`. Der Kern merkt sich den Stand beim Beginn des Nachholens und vergleicht selbst mit `nachhol_sicherung_s` · 1000 aus Klasse B; er liest keine Uhr. Ein Platz wird nur am Ereignisrand und ohne offenen Journal-Eintrag geschrieben, über `SpeicherPort.platz_schreiben`.
+**ADR Version**: 2026-12-11 (ADR-0001, Nachtrag 2026-12-13), 2026-12-12 (ADR-0002, ADR-0003)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Kein `Time` im Kern, keine Signale. Die Scheibenuhr des `ScheibenPort` ist nicht die Fristuhr; der Seam vergleicht nur die gemeldete sichtbare Zeit.
+
+**Control Manifest Rules (this layer)**:
+- Required: Frist in sichtbarer Zeit, gemessen nur im Host; der Kern vergleicht mit dem Klasse-B-Wert
+- Required: Budgets und Sicherungen nur an Ereignisrändern; eine Scheibe endet nie mitten in einem Ereignis
+- Forbidden: `Time` im Kern; Konfigurationswerte als Zahl im Code
+
+---
+
+## Acceptance Criteria
+
+*Aus ADR-0001 (V7), ADR-0002 §6 und §10 sowie `design/gdd/simulationskern.md` (Edge Cases, AC-43):*
+
+- [ ] **AC-1** GIVEN `SZ` im Nachholen, Beginn bei sichtbarer Zeit t0 und `nachhol_sicherung_s` aus der Klasse-B-Datei, WHEN der Fake-Fristgeber t0 + `nachhol_sicherung_s` · 1000 − 1 beziehungsweise t0 + `nachhol_sicherung_s` · 1000 meldet, THEN ruft `Nachholen` den Sicherungs-Haken im ersten Fall nicht und im zweiten genau einmal, am nächsten Ereignisrand.
+- [ ] **AC-2** GIVEN ein Haken, der beim Aufruf die Zahl der gerechneten Ereignisse und `laufender_schluessel()` festhält, WHEN er feuert, THEN liegt kein Ereignis halb gerechnet vor (`laufender_schluessel()` ist null), und die Spielzeit ist die des zuletzt abgeschlossenen Eintrags.
+- [ ] **AC-3** GIVEN eine Sicherung bei sichtbarer Zeit t1, WHEN danach weitere `nachhol_sicherung_s` · 1000 − 1 ms beziehungsweise `nachhol_sicherung_s` · 1000 ms gemeldet werden, THEN feuert der Haken im ersten Fall nicht erneut, im zweiten ein zweites Mal (der Vergleich beginnt nach jeder Sicherung neu).
+- [ ] **AC-4** GIVEN ein offener (gesendeter, unbestätigter) Journal-Eintrag zum Zeitpunkt der Fälligkeit, WHEN der Ereignisrand erreicht ist, THEN wird kein Platz geschrieben (Zähler des `FakeSpeicher` unverändert); die Sicherung folgt am ersten Ereignisrand nach der Bestätigung.
+- [ ] **AC-5** GIVEN derselbe Nachholauf einmal mit und einmal ohne angehängten Haken, mit Scheibenenden nach 1, 7 und allen Ereignissen, WHEN beide die Zielzeit erreichen, THEN sind Prüfsumme, E und Spielzeit gleich (der Haken ändert keinen Zustand).
+- [ ] **AC-6** GIVEN Generation 5 im Nachholen und ein übernommener, noch nicht eingearbeiteter Journal-Eintrag aus Generation 4, WHEN der Haken über den `SpeicherPort` einen Platz schreibt, THEN trägt der geschriebene Platz-Kopf `journal_basis` 4 und die Spielzeit des Ereignisrands; ohne offenen Eintrag trägt er `journal_basis` 5.
+- [ ] **AC-7** GIVEN Abwesenheit 0 (0 Scheiben) beziehungsweise ein Kern außerhalb von Nachholen, WHEN sichtbare Zeit über `nachhol_sicherung_s` · 1000 gemeldet wird, THEN feuert der Haken nie; ein Fork bekommt keinen Haken und schreibt nie in den Speicher.
+
+---
+
+## Implementation Notes
+
+- Grundlage ist der vorhandene Rückruf `_nach_ereignis` in `src/kern/nachholen.gd` (`_ereignis_nachbereiten`); der Seam darf darauf aufsetzen oder einen eigenen Haken anbieten. Entscheidung beim Umsetzen, nicht hier.
+- `nachhol_sicherung_s` fehlt in `tests/fixtures/simulationskern/kern_regeln.json`. Als Klasse-B-Text (`"30"`) ergänzen und mit `Ganzzahl.lesen` lesen, wie `journal_frist_ms` (Story 028) und `c_max_us` (Story 047).
+- AC-6 nutzt `JournalWiedergabe.basis_berechnen` aus `src/kern/journal_wiedergabe.gd` (Code von Story 030, headless vorhanden). Das ist Nutzung von Code, keine Abhängigkeit vom Abschluss von 030; 030 hängt an dieser Story.
+- Nach dieser Story schließt Story 030 selbst AC-43 (Test ruft den Seam statt der eigenen Schleife) und AC-71 (geschriebener Platz aus AC-6 plus Neuladen als Generation 6). Beides bleibt in 030.
+- Die Verdrahtung in `kern.gd` (Ladereihenfolge Schritt 11, Wechsel Nachholen → Live) gehört Story 049.
+
+---
+
+## Out of Scope
+
+- Story 030: AC-43 und AC-71 selbst belegen
+- Story 049: Verdrahtung von `Nachholen` im `Kern`
+- Spielstand-Epic: Sicherungspunkte auf Spielstand-Seite (`nachhol_sicherung_s` für die Platztransaktion, `spielstand/story-032`)
+- Host-Epic: Zähler der sichtbaren Zeit (`host/story-014`)
+
+---
+
+## Files
+
+- `src/kern/nachholen.gd` (Seam, additiv)
+- `tests/fixtures/simulationskern/kern_regeln.json` (additiv: `nachhol_sicherung_s`, Klasse B)
+- `tests/integration/simulationskern/simulationskern_nachholen_sicherung_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/simulationskern/simulationskern_nachholen_sicherung_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/simulationskern/story-023-nachholen-in-scheiben.md`
+- Unlocks: `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md` (AC-43, AC-71)

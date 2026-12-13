@@ -1,0 +1,87 @@
+# Story 050: Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: 2026-12-13
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Regeln 22, 24, 25; Formulas `scheiben_budget`)
+**Requirement**: `TR-kern-010`, `TR-kern-009`, `TR-kern-013`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+`KernFork.erzeugen` (026), `Ereignisstrom` (024) und `EreignisKostenSonde` (047) sind gebaut, aber `Kern.fork`, die Strom-Anbindung und die Sonde sind im `Kern` nicht verdrahtet. Diese Story verdrahtet sie. Sie ist die Lücke L2b aus `production/sprints/sprint-009.md`.
+
+**ADR Governing Implementation**: ADR-0001 Entscheidung 4 (Fork); ADR-0007 §3 (`EreignisstromPort`); ADR-0008 §7 (Sonden nur im Messbau)
+**ADR Decision Summary**: `Kern.fork(art, seed_ersatz)` kopiert tief und berührt weder Journal, Speicher noch Ereignisstrom. Der Kern bemisst `ereignis_puffer` aus `zeitraffer_us`; `abonnieren`, `entnehmen`, `abmelden` laufen über den Port. Die Sonde läuft nur bei `KernEinstellungen.messbau`.
+**ADR Version**: 2026-12-11 (ADR-0001, ADR-0007), 2026-12-07 (ADR-0008)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Uhr der Sonde nur über `ScheibenPort`; Packed-Array-Schreiben ohne Setter (4.7) darf bei der Kopie keine Änderung verlieren.
+
+**Control Manifest Rules (this layer)**:
+- Required: `Kern.fork` kopiert tief; eigene Warteschlange, eigenes Log, eigene `KommandoPort`-Instanz, eigener `FehlerPort`
+- Forbidden: Forks berühren Journal, Speicher oder Ereignisstrom; Sonde außerhalb des Messbaus
+- Guardrail: `puffer_max` 65 536, vorläufig (Klasse B)
+
+---
+
+## Acceptance Criteria
+
+*Wiederholung von AC-34 (026), AC-32 (024) und AC-2/AC-3 (047) gegen den echten `Kern`:*
+
+- [ ] **AC-1** GIVEN ein gestarteter `Kern` mit Testsystemen in Live, WHEN `kern.fork(art, 0)` rechnet, KI- und Prognose-Kommandos annimmt, einen Fehlaufruf meldet und verworfen wird, THEN sind Log-Länge, Journal (`FakeSpeicher` 0 Aufrufe), Ereignisstrom und E des Hauptverlaufs unverändert, und seine Prüfsumme gleicht dem Lauf ohne Fork.
+- [ ] **AC-2** GIVEN `abonnieren(zeitraffer_us)` über den Port, eine Abwesenheit und `ereignisse_pro_tag`, WHEN der Kern den Puffer bemisst, THEN entspricht die Kapazität `Ereignisstrom.bemessen` mit genau diesen Werten (mindestens 1, höchstens `puffer_max` aus Klasse B); `abonnieren(0)` heißt Überspringen ohne Puffer.
+- [ ] **AC-3** GIVEN voller Puffer mit Abnehmer, WHEN der Kern nachholt, THEN rechnet er nicht weiter, bis entnommen oder abgemeldet wird; danach erreicht er die Zielzeit mit derselben Prüfsumme wie ohne Abnehmer.
+- [ ] **AC-4** GIVEN `messbau = true` beziehungsweise `false`, WHEN `SZ` über den `Kern` läuft, THEN liefert die vom Kern angehängte Sonde im ersten Fall Werte je Ereignisart und liest im zweiten die Uhr kein einziges Mal; Prüfsumme, E und Kommando-Log sind in beiden Fällen gleich. Ein Fork erbt die Sonde nicht.
+
+---
+
+## Implementation Notes
+
+- Story 024 steht auf In Progress wegen der Logbuch-Zusammenfassungen (Lücke L4, nicht entschieden). Diese Story verdrahtet nur den Strom; sie entscheidet L4 nicht.
+- Die Werte `ereignisse_pro_tag` und `puffer_max` kommen aus Regeldaten beziehungsweise Klasse B, nie als Zahl im Code.
+- Baut auf dem Kern-Aufbau aus Story 049 auf (`EreignisLauf` und `Nachholen` gehören dann dem `Kern`).
+
+---
+
+## Out of Scope
+
+- Story 049: Laden und Nachholen im Kern
+- Story 051: Gründung und Journalweg
+- Host-Epic: Messbau-Steuerung (`host/story-018`)
+- Zeitraffer-Epic: Abnehmer und Anzeige
+
+---
+
+## Files
+
+- `src/kern/kern.gd` (`fork`, Strom, Sonde)
+- `tests/integration/simulationskern/simulationskern_kern_fork_strom_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/simulationskern/simulationskern_kern_fork_strom_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md`, `production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md`
+- Unlocks: None

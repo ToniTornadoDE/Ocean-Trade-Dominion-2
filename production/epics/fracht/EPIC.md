@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/fracht-und-nachfrage.md
 > **Architecture Module**: `src/systeme/fracht/` (Core-Fachsystem Fracht)
 > **Status**: Ready
-> **Stories**: 29 stories (siehe Abschnitt „Stories“)
+> **Stories**: 30 stories (siehe Abschnitt „Stories“)
 
 ## Overview
 
@@ -79,6 +79,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 027 | Integration mit Schiffe: Laden, Teilen und Rückgabe | Integration | Ready | ADR-0005, ADR-0008 |
 | 028 | Integration: Umladen, Konkurrenz und Audio-Stille | Integration | Ready | ADR-0005, ADR-0008 |
 | 029 | Integration: Wegplan mit Liniennetz und Schiffe | Integration | Ready | ADR-0005 |
+| 030 | Fracht meldet Fehlaufrufe über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 
 Hinweise zu den Stories:
 

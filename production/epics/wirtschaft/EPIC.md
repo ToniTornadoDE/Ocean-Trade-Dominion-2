@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/wirtschaft-und-abrechnung.md
 > **Architecture Module**: `src/systeme/wirtschaft/` (Core-Fachsystem Wirtschaft)
 > **Status**: Ready
-> **Stories**: 27 stories (siehe Abschnitt „Stories“)
+> **Stories**: 28 stories (siehe Abschnitt „Stories“)
 
 ## Overview
 
@@ -76,6 +76,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 025 | Statischer Scan: kein Fließkomma, Division nur über `rund_div` und `ab_div` | Logic | Ready | ADR-0001, ADR-0005 |
 | 026 | Integration: Ablieferung durch Fracht, Schiffe und Liniennetz bucht Erlös | Integration | Ready | ADR-0005 |
 | 027 | Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen | Integration | Ready | ADR-0005 |
+| 028 | Geldrechnung meldet Sättigung über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 
 Hinweise zu den Stories:
 

@@ -1,0 +1,89 @@
+# Story 051: Kern-Zusammenführung Gründung, `JournalWeg` und `JournalFrist`
+
+> **Epic**: Simulationskern
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: S (bis 4 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: 2026-12-13
+
+## Context
+
+**GDD**: `design/gdd/simulationskern.md` (Regeln 11, 17, 26 letzter Satz; States and Transitions, Gründung; Edge Cases „Bestätigung eines Journal-Eintrags bleibt aus“)
+**Requirement**: `TR-kern-003`, `TR-kern-012`, `TR-kern-015`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+`GruendungAblauf` (042), `JournalWeg` (027) und `JournalFrist` (028) sind gebaut, aber kein `Kern`-Aufbau verdrahtet sie; `journal_frist_ms` kommt als Konstruktorwert, und `verwerfen` ist ein vorläufiges Callable. Diese Story verdrahtet sie im `Kern` und schließt zwei offene Befunde. Sie ist die Lücke L2c aus `production/sprints/sprint-009.md`.
+
+**ADR Governing Implementation**: ADR-0001 Entscheidung 7 (Gründung); ADR-0002 §16; ADR-0003 §6 und ADR-0001 Nachtrag V7 (sichtbare Fristen)
+**ADR Decision Summary**: Der Kern verwirft die alte Welt, baut den Startzustand und ruft `welt_anlegen`; höchstens eine Gründung ist offen. Die Frist `journal_frist_ms` (Klasse B) vergleicht der Kern selbst mit dem Stand aus `Kern.sichtbare_zeit_setzen(ms)`.
+**ADR Version**: 2026-12-11 (ADR-0001), 2026-12-12 (ADR-0002, ADR-0003)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Kein `Time` im Kern. `Ganzzahl.lesen` (`src/welt/ganzzahl.gd`) liest Klasse-B-Werte aus Text.
+
+**Control Manifest Rules (this layer)**:
+- Required: `welt_gruenden` liefert −1 und ändert nichts, wenn schon eine Gründung läuft oder gescheitert ist
+- Required: Frist misst nur der Host; nach Fristablauf verlässt nur Neuladen Pausiert
+- Forbidden: Konfigurationswerte als Zahl im Code; freier Zufall im Kern
+
+---
+
+## Acceptance Criteria
+
+*Aus ADR-0001 Entscheidung 7, ADR-0002 §16, ADR-0003 §6 sowie den offenen Befunden aus Story 042 und `spielstand/story-022`:*
+
+- [ ] **AC-1** GIVEN ein `Kern`, der aus seinen Regeldaten startet, WHEN er aufgebaut wird, THEN liest er `journal_frist_ms` aus der Klasse-B-Datei mit `Ganzzahl.lesen` und verdrahtet `JournalWeg` und `JournalFrist` selbst; der Test übergibt keinen Fristwert. Gegenprobe: eine Klasse-B-Datei mit anderem Wert ändert die Frist, ohne Prüfsumme oder Regeldaten-Version zu ändern.
+- [ ] **AC-2** GIVEN ein Fake-Speicher, der einen Journal-Eintrag nie beantwortet, WHEN der Fake-Fristgeber `journal_frist_ms` + 1 sichtbare ms meldet, THEN ist der über den `Kern` aufgebaute Kern in Pausiert mit Grund `sichern_haengt` (Wiederholung von AC-73 gegen die Verdrahtung).
+- [ ] **AC-3** GIVEN ein `Kern` mit Testsystemen, WHEN `welt_gruenden` läuft, THEN nutzt er den Kern-eigenen `GruendungAblauf`; `verwerfen` setzt Warteschlange, Log, Besitz, Zufall, Fehlerzähler und Spielzeit des Kerns zurück, und zwei Gründungen mit demselben Seed ergeben dieselbe Prüfsumme.
+- [ ] **AC-4** (offener Befund Story 042) GIVEN ein vor der Gründung eingereihtes Kommando im `EreignisLauf` des Kerns, WHEN `welt_gruenden` die alte Welt verwirft und die neue Welt danach bis über den Zeitstempel des Kommandos rechnet, THEN wirkt dieses Kommando nie (die Kommandos des `EreignisLauf` sind geleert).
+- [ ] **AC-5** (offener Befund `spielstand/story-022`) GIVEN ein `Spielstand` mit `schreiben_gesperrt()` = true, WHEN `SpielstandGruendung.welt_anlegen` gerufen wird, THEN liefert es −1, beansprucht keine Generation und schreibt keinen Platz (Zähler des Fake-Adapters unverändert); Gegenprobe mit `schreiben_gesperrt()` = false legt die Welt an.
+
+---
+
+## Implementation Notes
+
+- AC-5 betrifft die Spielstand-Klasse `SpielstandGruendung` in `src/spielstand/gruendung.gd` (nicht `src/kern/gruendung.gd`). Die Änderung ist eine Vorbedingung in `welt_anlegen`; sie liegt hier, weil der Befund beim Verdrahten der Gründung auffällt. Stimmt das Spielstand-Epic nicht zu, wandert AC-5 nach `spielstand/story-031`.
+- `EreignisLauf` hat heute keine Funktion zum Leeren von `_kommandos`; sie wird additiv ergänzt.
+- Der Vorschlag aus dem Review von 042 (Gründung aus „Sichern hängt“) ist eine Entscheidung des Nutzers und nicht Teil dieser Story.
+
+---
+
+## Out of Scope
+
+- Story 028: AC-77 Fall 2 (Fenster schließen, gleicher Hauptwert; braucht 037/038)
+- Story 049, 050: Laden, Fork, Strom
+- `spielstand/story-031`: neue Welt mit Gründungsblatt
+- Host-Epic: Zähler sichtbarer Zeit, `gruendung_bestaetigen`
+
+---
+
+## Files
+
+- `src/kern/kern.gd`, `src/kern/gruendung_ablauf.gd`, `src/kern/ereignis_lauf.gd` (additiv: Kommandos leeren)
+- `src/spielstand/gruendung.gd` (AC-5)
+- `tests/integration/simulationskern/simulationskern_kern_gruendung_journal_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/simulationskern/simulationskern_kern_gruendung_journal_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md`, `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md`, `production/epics/spielstand/story-021-gruendung-welt-anlegen.md`, `production/epics/spielstand/story-022-zustaende-ohne-speicher-gesperrt.md`
+- Unlocks: None

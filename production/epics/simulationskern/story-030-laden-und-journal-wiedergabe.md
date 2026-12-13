@@ -81,7 +81,7 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 
 ## Dependencies
 
-- Depends on: `story-027-journal-vor-wirkung.md`, `story-029-laden-und-platzwahl.md`
+- Depends on: `story-027-journal-vor-wirkung.md`, `story-029-laden-und-platzwahl.md`, `production/epics/simulationskern/story-048-sicherungs-seam-in-nachholen.md`
 - Unlocks: `story-031-zweite-instanz-und-generation.md`, `story-037-besuch-und-fenster.md`, `story-038-hauptwert-sichern-und-marke.md`, `story-045-messung-journal-und-kontrollbauart.md`
 
 ---
@@ -96,7 +96,7 @@ Beim Laden gilt der Platz plus alle gültigen Journal-Einträge mit höherem Log
 ## Review 2026-12-13 (lead-programmer, unabhängig)
 
 **code-review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED; Status von Complete zurück auf In Progress.
-- Grund AC-43: Die "Sicherung am Ereignisrand nach `nachhol_sicherung_s`" steckt im Test selbst (Schleife mit Fake-Wanduhr, `KernFork.erzeugen`); `Nachholen` hat keinen Sicherungs-Seam, den der Test ruft. Belegt ist nur "Neustart vom Fork-Stand ergibt dieselbe Prüfsumme". Offen, bis `Nachholen` den Seam bietet (Story 038/044).
+- Grund AC-43: Die "Sicherung am Ereignisrand nach `nachhol_sicherung_s`" steckt im Test selbst (Schleife mit Fake-Wanduhr, `KernFork.erzeugen`); `Nachholen` hat keinen Sicherungs-Seam, den der Test ruft. Belegt ist nur "Neustart vom Fork-Stand ergibt dieselbe Prüfsumme". Offen, bis `Nachholen` den Seam bietet (Story 048; Vermerk 2026-12-13: der frühere Verweis auf Story 038/044 war eine Rückkante, beide hängen selbst an dieser Story).
 - Grund AC-71: "der Platz trägt `journal_basis` 4" ist nur über `basis_berechnen(5, [4])` belegt, nicht über einen geschriebenen Platz. "Neuladen als Generation 6" kommt im Test nicht vor.
 - AC-44 und AC-61 sind belegt, aber über statische Aufrufe; `Laden` ruft `JournalWiedergabe` nicht (Verdrahtung Schritt 11 offen, steht in den Completion Notes).
 - Behoben: `eintraege.pop_back()` im AC-71-Test entfernte den Eintrag Generation 5 sofort und ließ den Kommentar "älterer Doppelgänger" falsch; Eingabe und Kommentar jetzt eindeutig.

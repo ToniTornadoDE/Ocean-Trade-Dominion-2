@@ -48,17 +48,17 @@ Die Kapazität ist wie in Sprint 1 bis 8 in **Personenstunden** gerechnet, nicht
 - Total days: 2 Wochen zu je 8 h = **16 h**
 - Buffer (20%): **3,2 h** für ungeplante Arbeit und Fehlerbehebung
 - Available: **12,8 h**
-- Geplant (Must Have + Should Have): **7,5 h** erwartet
-  - Must Have: 2 × 1 h + 0,5 h = 2,5 h
+- Geplant (Must Have + Should Have): **8,5 h** erwartet
+  - Must Have: 3 × 1 h + 0,5 h = 3,5 h (mit S9-12, nachgetragen 2026-12-13)
   - Should Have: 5 × 1 h = 5,0 h
-- Nice to Have: 3,0 h (3 × 1 h)
+- Nice to Have: 2,0 h (2 × 1 h; S9-11 herausgenommen)
 - Übertrag aus Sprint 7 (Gerätenachweis): 3 × 0,5 h = 1,5 h
 - In-Progress-Stories ohne erreichbaren Abschluss (`simulationskern/story-024`, `028`, `030`, `046`): 0 h, nur geführt
 - Summe aller Posten: 12,0 h. Bis zur verfügbaren Kapazität sind **0,8 h frei**.
 - Neue Stories: 10, im Band von `story_granularity: balanced` (6 bis 10); dazu ein Abschluss (`simulationskern/story-032`)
 - Carryover: 3 Stories mit Gerätenachweis aus Sprint 7, 4 In-Progress-Stories des Kerns ohne einplanbaren Abschluss
 
-Wird L1 (Sicherungs-Seam in `Nachholen`) vor dem Sprintstart angelegt und eingeplant, fallen dafür die Nice-to-Have-Stories in der Reihenfolge S9-10, S9-11, S9-08 heraus. L1 hat Vorrang vor allen Nice-to-Have-Stories, weil sie drei In-Progress-Stories freimacht.
+**Nachtrag 2026-12-13:** L1 ist als `simulationskern/story-048` angelegt und als S9-12 Must Have eingeplant. Auf Anweisung fällt dafür S9-11 (`simulationskern/story-034`) heraus und geht in den Übertrag; die Summe aller Posten bleibt bei 12,0 h. `simulationskern/story-033` (S9-01) ist seit Commit a63b00bb Complete; damit sind `036` und `034` frei. L1 hat Vorrang vor allen Nice-to-Have-Stories, weil sie drei In-Progress-Stories freimacht.
 
 Die Stunden laufen im Topf Bau und zählen gegen die 40 h von Prüfpunkt A (`production/hours.md`).
 
@@ -77,6 +77,7 @@ Die Reihenfolge der IDs ist die empfohlene Bearbeitungsreihenfolge. Fünf neue S
 |----|------|-------------|-----------|-------------|-------------------|
 | S9-01 | **Kritischer Pfad (Kern).** Kontrollverlauf nach Regel 17 — `production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md` | godot-gdscript-specialist | 1 h | simulationskern 011, 018, 026 (Complete) | Wie in der Story-Datei: AC-35 (Kontrollverlauf vom Zwischenstand bis zum Fensterende nach Regel 17, KI-Kommandos weichen vom Log ab, das ohne Eingriff ungültige Kommando wird verworfen) und AC-36 (KI-Kommandos vor dem geloggten Spielerkommando in derselben Sekunde). Neue Datei `src/kern/kontrollverlauf.gd`, Testsystem `tests/support/testsysteme/test_nachweis.gd`. Test: `tests/integration/simulationskern/simulationskern_kontrollverlauf_test.gd` |
 | S9-02 | **Kritischer Pfad (Kern).** Zwischenstände, Verdrängung und begrenzte Versuche — `production/epics/simulationskern/story-036-zwischenstaende-und-versuche.md` | godot-gdscript-specialist | 1 h | S9-01 (im Sprint) | Wie in der Story-Datei: AC-37 (fehlender Zwischenstand oder Abbruch in jedem von `kontroll_versuche_max` Versuchen ergibt „nicht ermittelt“, der Eingriff wirkt normal, kein weiterer Versuch) und AC-38 (nie mehr als `zwischenstand_max` Zwischenstände, der älteste Auftrag wird „nicht ermittelt“). Grenzwerte aus Klasse B, nicht im Code. Neue Datei `src/kern/kontroll_verwaltung.gd`. Test: `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd` |
+| S9-12 | **Kritischer Pfad (Kern), nachgetragen 2026-12-13.** Sicherungs-Seam in `Nachholen` (Lücke L1) — `production/epics/simulationskern/story-048-sicherungs-seam-in-nachholen.md` | godot-gdscript-specialist | 1 h | simulationskern 023 (Complete) | Wie in der Story-Datei: Haken feuert am Ereignisrand genau ab `nachhol_sicherung_s` · 1000 sichtbarer ms (Klasse B), nie bei offenem Journal-Eintrag, Vergleich beginnt nach jeder Sicherung neu, Prüfsumme mit und ohne Haken gleich, geschriebener Platz trägt `journal_basis` der offenen Einträge. Danach schließt `simulationskern/story-030` AC-43 und AC-71 selbst. Test: `tests/integration/simulationskern/simulationskern_nachholen_sicherung_test.gd` |
 | S9-03 | **Abschluss (In Progress).** Laden scheitert ganz und Klasse-B-Änderung, Rest AC-48 — `production/epics/simulationskern/story-032-laden-scheitert-ganz.md` | godot-gdscript-specialist | 0,5 h | S9-02 (im Sprint) | Nur der offene Teil von AC-48: Bei geänderter Klasse-B-Datei bleiben neben Prüfsumme und Regeldaten-Version auch die Zwischenstände aus S9-02 gleich, mit Gegenprobe. Danach `/code-review` und `/story-done`. Der Befund „keine Verdrahtung in `Kern`“ aus dem Review bleibt ADVISORY und geht an L2a. Test: `tests/integration/simulationskern/simulationskern_laden_scheitert_test.gd` (erweitert) |
 
 ### Should Have
@@ -95,7 +96,7 @@ Die Reihenfolge der IDs ist die empfohlene Bearbeitungsreihenfolge. Fünf neue S
 |----|------|-------------|-----------|-------------|-------------------|
 | S9-08 | Ersetzen — Ablauf mit neuer Generation — `production/epics/spielstand/story-019-ersetzen-ablauf.md` | godot-gdscript-specialist | 1 h | spielstand 012, 013, 018 (Complete) | Wie in der Story-Datei: AC-31 (Reihenfolge im Protokoll: Generation, Platz A mit Nummer 9, Platz B mit Nummer 10, eine Journal-Transaktion; beide Plätze tragen die Sicherungszeit des Blocks). Neue Datei `src/spielstand/ersetzen.gd`. Test: `tests/integration/spielstand/spielstand_ersetzen_ablauf_test.gd` |
 | S9-10 | Formeln Erlös je TEU, nächster Stichtag und Periodennummer — `production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md` | godot-gdscript-specialist | 1 h | S9-04 (im Sprint); simulationskern 002 (Complete) | Wie in der Story-Datei: AC-1 bis AC-3 mit den Tabellenwerten der Story, darunter `naechster_stichtag(2^40)` = 1 099 511 647 200. Neue Datei `src/systeme/wirtschaft/wirtschaft_formeln.gd`. Test: `tests/unit/wirtschaft/wirtschaft_formeln_erloes_test.gd` |
-| S9-11 | Stabile Kennungen im Kontrollverlauf — `production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md` | godot-gdscript-specialist | 1 h | S9-01 (im Sprint); simulationskern 015 (Complete) | Wie in der Story-Datei: AC-55 (KI-Entität hat im Kontrollverlauf ohne Spielerkommando dieselbe `quelle` und Ziehung) und AC-65 (Bewegungsobjekte eines anderen Stammobjekts behalten Kennungen und Ziehungen). Ändert `src/kern/kennungen.gd` nur, wenn der Test eine Lücke zeigt. Test: `tests/integration/simulationskern/simulationskern_kennungen_kontrollverlauf_test.gd` |
+| ~~S9-11~~ | **Am 2026-12-13 für S9-12 herausgenommen, Übertrag nach Sprint 10.** Stabile Kennungen im Kontrollverlauf — `production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md` | — | 0 h | S9-01 (Complete seit a63b00bb); simulationskern 015 (Complete) | Wie in der Story-Datei: AC-55 (KI-Entität hat im Kontrollverlauf ohne Spielerkommando dieselbe `quelle` und Ziehung) und AC-65 (Bewegungsobjekte eines anderen Stammobjekts behalten Kennungen und Ziehungen). Ändert `src/kern/kennungen.gd` nur, wenn der Test eine Lücke zeigt. Test: `tests/integration/simulationskern/simulationskern_kennungen_kontrollverlauf_test.gd` |
 
 ### Warum diese Reihenfolge
 
@@ -157,13 +158,16 @@ Das Review von `030` macht den Abschluss von einem Sicherungs-Seam in `Nachholen
 | `src/kern/laden.gd` | S9-03 | weich | erst nach S9-02; Commit `51efb0da` hat die Datei zuletzt geändert |
 | `src/systeme/schiffe/schiffe_formeln.gd` | S9-06 legt an, S9-09 erweitert | hart (gleiche Datei) | S9-06 vor S9-09 mergen, nicht parallel |
 | `src/systeme/wirtschaft/` | S9-04 (`wirtschaft_regeldaten.gd`), S9-10 (`wirtschaft_formeln.gd`), S9-07 (nur `tests/`) | keine Überschneidung | S9-07 und S9-10 nach S9-04, untereinander parallel möglich |
+| `src/kern/nachholen.gd` | S9-12 (Seam, additiv) | weich | unabhängig von der Kontrollverlauf-Gruppe; danach erweitert `simulationskern/story-030` nur ihren Test |
 | `src/kern/kern.gd` | keine Story dieses Sprints | — | Bleibt frei für L2. Wird L2a in den Sprint geholt, kollidiert sie mit S9-03 auf `src/kern/laden.gd` und läuft danach |
 
 Keine zwei Stories dieses Sprints sollen gleichzeitig auf derselben Datei arbeiten. Vor jedem Commit `git log -5 --oneline` und `git status` prüfen; bearbeitet eine andere Session dieselbe Datei, anhalten und melden.
 
 ## Vorgeschlagene Lücken-Stories
 
-Diese Stories gibt es im Backlog nicht. Sie sind **nicht angelegt**; die Entscheidung liegt beim Nutzer (V3), das Anlegen bei `/create-stories`.
+**Nachtrag 2026-12-13:** L1, L2a bis L2c und L3 sind angelegt: L1 = `production/epics/simulationskern/story-048-sicherungs-seam-in-nachholen.md`, L2a = `story-049-kern-zusammenfuehrung-laden.md`, L2b = `story-050-kern-zusammenfuehrung-fork-strom-sonde.md`, L2c = `story-051-kern-zusammenfuehrung-gruendung-journal.md` (alle unter `production/epics/simulationskern/`), L3 = `production/epics/fracht/story-030-fehler-ueber-kern-melden.md` und `production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md`. `simulationskern/story-030` hängt jetzt formal an 048; der versteckte Zyklus ist aufgelöst (`story_graph.py`: 0 Zyklen). L4 bleibt offen.
+
+Ursprünglicher Text: Diese Stories gibt es im Backlog nicht. Sie sind nicht angelegt; die Entscheidung liegt beim Nutzer (V3), das Anlegen bei `/create-stories`.
 
 | ID | Vorschlag | Epic | Hängt ab von | Macht frei | Begründung |
 |----|-----------|------|--------------|-----------|------------|
@@ -236,4 +240,5 @@ Dazu kommen die drei In-Progress-Stories `simulationskern/story-024`, `030` und 
 - [ ] S9-01, S9-02 und S9-03 sind nacheinander gemergt, `simulationskern/story-032` ist Complete, und der Architektur-Scan besteht danach
 - [ ] S9-06 ist vor S9-09 gemergt
 - [ ] Ü-1 bis Ü-3: Gerätenachweise liegen im jeweiligen Beleg, Browserläufe über das Playwright-Plugin
-- [ ] Es gibt eine Entscheidung zu den Lücken-Stories L1 bis L4 (V3)
+- [ ] Es gibt eine Entscheidung zu den Lücken-Stories L1 bis L4 (V3) — L1 bis L3 am 2026-12-13 angelegt, L4 offen
+- [ ] S9-12 (`simulationskern/story-048`) ist gemergt, und `simulationskern/story-030` hat AC-43 und AC-71 mit dem Seam belegt

@@ -866,7 +866,7 @@ stories:
     status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "AC-77 Fall 2 hängt an simulationskern-037/038; beide hängen an simulationskern-030 (Zyklus, Lücke L1 in sprint-009.md)"
+    blocker: "AC-77 Fall 2 hängt an simulationskern-037/038; Kette 048 -> 030 -> 037/038, kein Zyklus mehr"
     completed: ""
   - id: "weltdaten-011"
     name: "[iPhone] Lader-Startbudget, Messung (Übertrag aus Sprint 7)"
@@ -884,7 +884,9 @@ stories:
   # dieses Sprints ist, und der Abschluss von simulationskern-032.
   # Die neuen Einträge stehen auf status ready-for-dev.
   # Reihenfolge innerhalb des Sprints, jeweils nacheinander mergen:
-  #   Kontrollverlauf: simulationskern-033, dann -036 und -034, dann -032
+  #   Kontrollverlauf: simulationskern-033, dann -036, dann -032
+#   Nachholen (src/kern/nachholen.gd): simulationskern-048 (Lücke L1, nachgetragen
+#   2026-12-13 als must-have); simulationskern-034 dafür in den Übertrag (Kapazität).
   #   Schiffe (src/systeme/schiffe/schiffe_formeln.gd): schiffe-002, dann schiffe-004
   #   Wirtschaft: wirtschaft-001, dann wirtschaft-007 und wirtschaft-003
   # Übertrag ohne einplanbaren Abschluss (0 h, Blocker siehe Lücken L1, L3, L4 im Plan):
@@ -980,15 +982,17 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-13"
-  - id: "simulationskern-034"
-    name: "Stabile Kennungen im Kontrollverlauf"
-    file: "production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md"
-    priority: nice-to-have
+  - id: "simulationskern-048"
+    name: "Sicherungs-Seam in Nachholen"
+    file: "production/epics/simulationskern/story-048-sicherungs-seam-in-nachholen.md"
+    priority: must-have
     status: ready-for-dev
     owner: ""
     estimate_days: 1
     blocker: ""
     completed: ""
+  # simulationskern-034 (S9-11) am 2026-12-13 für simulationskern-048 aus dem Sprint
+  # genommen und in den Übertrag nach Sprint 10 gelegt (Kapazität). Story bleibt Ready.
   - id: "simulationskern-024"
     name: "Ereignisstrom, Puffer und Überspringen (Übertrag)"
     file: "production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md"
@@ -1005,7 +1009,7 @@ stories:
     status: in-progress
     owner: ""
     estimate_days: 0
-    blocker: "AC-43 braucht den Sicherungs-Seam in Nachholen; 038/044 hängen selbst an 030 (Zyklus, Lücke L1 in sprint-009.md)"
+    blocker: "AC-43 und AC-71 warten auf simulationskern-048 (Sicherungs-Seam in Nachholen)"
     completed: ""
   - id: "simulationskern-046"
     name: "Kern.fehler_melden als einzige Meldestelle (Übertrag)"
@@ -1014,5 +1018,5 @@ stories:
     status: in-progress
     owner: ""
     estimate_days: 0
-    blocker: "AC-7: fracht_zustand.gd und geld_rechnung.gd stehen in BEKANNT; keine Story stellt sie um (Lücke L3 in sprint-009.md)"
+    blocker: "AC-7: fracht_zustand.gd und geld_rechnung.gd stehen in BEKANNT; wartet auf fracht-030 und wirtschaft-028"
     completed: ""

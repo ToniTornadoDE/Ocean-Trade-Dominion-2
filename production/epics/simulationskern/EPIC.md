@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: 45 stories created (siehe Tabelle `## Stories`)
+> **Stories**: 51 stories created (siehe Tabelle `## Stories`)
 
 ## Overview
 
@@ -107,8 +107,12 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 045 | Messung Journal-Haltbarkeit und Kontrollverlauf-Bauart | Integration | Ready | ADR-0001, ADR-0002 |
 | 046 | `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe | Logic | Ready | ADR-0005 |
 | 047 | Kosten je Ereignisart im Messbau | Logic | Ready | ADR-0005, ADR-0008 |
+| 048 | Sicherungs-Seam in `Nachholen` | Integration | Ready | ADR-0001, ADR-0003, ADR-0002 |
+| 049 | Kern-Zusammenführung Laden: Laden, Journal-Wiedergabe und Nachholen in `kern.gd` | Integration | Ready | ADR-0002, ADR-0001 |
+| 050 | Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde | Integration | Ready | ADR-0001, ADR-0007, ADR-0008 |
+| 051 | Kern-Zusammenführung Gründung, `JournalWeg` und `JournalFrist` | Integration | Ready | ADR-0001, ADR-0002, ADR-0003 |
 
-Alle 47 Stories haben die Schätzung S (bis 4 h). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
+Alle 51 Stories haben die Schätzung S (bis 4 h). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
 ## Definition of Done
 
