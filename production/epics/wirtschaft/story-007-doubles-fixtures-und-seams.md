@@ -1,12 +1,12 @@
 # Story 007: Doubles, Fixtures und Test-Seams für Wirtschaft
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@ Die Story baut das Testgerüst, auf dem die Stories 009 bis 027 aufsetzen: die R
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`, „Testvoraussetzungen“, auf diese Story zugeschnitten:*
 
-- [ ] GIVEN die Fixture `WA0`, WHEN sie geladen wird, THEN besteht die Prüfung aus Story 001; GIVEN `WA-R`, THEN gleicht sie `WA0` bis auf `betriebskosten_tag` 43 200 für K und H.
-- [ ] GIVEN `W1`, WHEN der Double `distanz` liefert, THEN folgen `erloes_je_teu` 1–2 = 7 000, 1–3 = 17 000 und 2–3 = 12 000; die Kennung 99 ist ein unbekannter Hafen und eine unbekannte Klasse.
-- [ ] GIVEN `SR-Lesesicht-Double` mit n_K = 2 ab einer Sekunde, WHEN die Flotte gelesen wird, THEN liefert er vor dieser Sekunde 1 und danach 2; `FA-Double` ruft mit (1, 1, 2, 20) zu jeder vollen Stunde `fracht_abgeliefert(1, 1, 2, 20)` und protokolliert Sekunde und Argumente.
-- [ ] GIVEN `IN-Double` und die Seams, WHEN `kauf_buchen` ohne Prüfung gerufen wird und `kasse`, `schuld`, die Summe seit Spielbeginn und die Kaufmarken gesetzt werden, THEN wirken sie, und E und P sind lesbar; im Produktionsbau (`testbau` aus) fehlen die Seams.
+- [x] GIVEN die Fixture `WA0`, WHEN sie geladen wird, THEN besteht die Prüfung aus Story 001; GIVEN `WA-R`, THEN gleicht sie `WA0` bis auf `betriebskosten_tag` 43 200 für K und H.
+- [x] GIVEN `W1`, WHEN der Double `distanz` liefert, THEN folgen `erloes_je_teu` 1–2 = 7 000, 1–3 = 17 000 und 2–3 = 12 000; die Kennung 99 ist ein unbekannter Hafen und eine unbekannte Klasse.
+- [x] GIVEN `SR-Lesesicht-Double` mit n_K = 2 ab einer Sekunde, WHEN die Flotte gelesen wird, THEN liefert er vor dieser Sekunde 1 und danach 2; `FA-Double` ruft mit (1, 1, 2, 20) zu jeder vollen Stunde `fracht_abgeliefert(1, 1, 2, 20)` und protokolliert Sekunde und Argumente.
+- [x] GIVEN `IN-Double` und die Seams, WHEN `kauf_buchen` ohne Prüfung gerufen wird und `kasse`, `schuld`, die Summe seit Spielbeginn und die Kaufmarken gesetzt werden, THEN wirken sie, und E und P sind lesbar; im Produktionsbau (`testbau` aus) fehlen die Seams.
 
 ---
 
@@ -83,7 +83,7 @@ Die Story baut das Testgerüst, auf dem die Stories 009 bis 027 aufsetzen: die R
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_testgeruest_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/wirtschaft/wirtschaft_testgeruest_test.gd` besteht (10 Tests, volle Suite Exit 0, 1227 Testfälle)
 
 ---
 
@@ -91,3 +91,11 @@ Die Story baut das Testgerüst, auf dem die Stories 009 bis 027 aufsetzen: die R
 
 - Depends on: `production/epics/wirtschaft/story-001-regeldaten-wirtschaft-pruefen.md`, `production/epics/wirtschaft/story-006-datenmodell-konto-und-hauptbuch.md`, `production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md`
 - Unlocks: `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md`, Stories 009 bis 027 dieses Epics
+
+---
+
+## Completion Notes
+
+- AC-1: `test_wa0_besteht_die_pruefung_aus_story_001`, `test_wa_r_gleicht_wa0_bis_auf_betriebskosten`. AC-2: `test_w1_distanzen_ergeben_erloes_je_teu`, `test_w1_kennung_99_ist_unbekannt`. AC-3: `test_sr_double_liefert_vor_der_sekunde_1_danach_2`, `test_fa_double_plant_stuendlich_und_protokolliert`. AC-4: `test_in_double_*`, `test_seams_*`, `test_seam_journal_modus_und_e_p_lesbar`.
+- Entscheidungen: Klassen K = 1 und H = 2 (Kaufmarken führen `&"K"`/`&"H"`); Distanzen 1-2 = 100, 1-3 = 300, 2-3 = 200 sm aus `erloes_je_teu` rückgerechnet (Fixture `schiffe-und-reisen` fehlt); Seams als Instanz `WirtschaftSeams.new(testbau)` mit Standard `OS.has_feature("testbau")`, im Produktionsbau lehnen sie ab; Journal verzögern/scheitern läuft über die Modi des `FakeSpeicher`.
+- Offen: `kauf_pruefen`/`kauf_buchen`/`fracht_abgeliefert` gibt es erst mit Story 008; `InDouble.pruefer`/`buchen`, `FaDouble.empfaenger` und `kauf_buchen_ohne_pruefung` nehmen bis dahin Callables und sind dann an die `*Api`-Objekte zu binden. Der FA-Double läuft hier ohne echten Kern (Terminkalender-Einreihung und Phase 30 aus den Regeldaten nicht in Story 007 geprüft). P liest `pruefsumme_lesen` nur über den Kern ohne Wirtschaftsabschnitt.
