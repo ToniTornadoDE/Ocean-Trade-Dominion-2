@@ -1,12 +1,12 @@
 # Story 004: SpeicherAdapter-Schnittstelle und FakeAdapter (Stores, Wächter, Marke, Protokoll)
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,11 +32,11 @@
 
 *Quelle: ADR-0002 §14 und Key Interfaces; das GDD nennt `FS` nur als Fixture (Acceptance Criteria, Kopf). Keine neuen Kriterien erfunden.*
 
-- [ ] `SpeicherAdapter` hat genau die Signale und Funktionen aus ADR-0002 Key Interfaces (`fertig`, `beanspruchen`, `schreiben`, `loeschen_bis`, `lesen_alle`); `FakeAdapter` setzt sie um.
-- [ ] Die drei Stores `klein`, `journal`, `plaetze` liegen im Speicher; Journal-Schlüssel sind 8 Byte Big Endian aus Log-Index und Generation, Text-Schlüssel `waechter` und `ersetzen_offen` stehen vor allen Einträgen und werden von `lesen_alle` für das Journal getrennt geliefert.
-- [ ] `beanspruchen` erhöht die Generation um 1, schreibt Generationseintrag und beide Wächterkopien in einer Transaktion über drei Stores, liest und löscht die Marke `ersetzen_offen`, schreibt sie bei `ersetzen_marke` mit der neuen Generation.
-- [ ] Ein `schreiben` oder `loeschen_bis` mit kleinerer Generation als der Wächter bricht ohne Schreiben ab und meldet `woanders_geoeffnet`.
-- [ ] Das Protokoll nennt je Transaktion Store, Art und Ausgang, und ist nach Test auslesbar.
+- [x] `SpeicherAdapter` hat genau die Signale und Funktionen aus ADR-0002 Key Interfaces (`fertig`, `beanspruchen`, `schreiben`, `loeschen_bis`, `lesen_alle`); `FakeAdapter` setzt sie um.
+- [x] Die drei Stores `klein`, `journal`, `plaetze` liegen im Speicher; Journal-Schlüssel sind 8 Byte Big Endian aus Log-Index und Generation, Text-Schlüssel `waechter` und `ersetzen_offen` stehen vor allen Einträgen und werden von `lesen_alle` für das Journal getrennt geliefert.
+- [x] `beanspruchen` erhöht die Generation um 1, schreibt Generationseintrag und beide Wächterkopien in einer Transaktion über drei Stores, liest und löscht die Marke `ersetzen_offen`, schreibt sie bei `ersetzen_marke` mit der neuen Generation.
+- [x] Ein `schreiben` oder `loeschen_bis` mit kleinerer Generation als der Wächter bricht ohne Schreiben ab und meldet `woanders_geoeffnet`.
+- [x] Das Protokoll nennt je Transaktion Store, Art und Ausgang, und ist nach Test auslesbar.
 
 ---
 
@@ -60,6 +60,7 @@
 
 - `src/spielstand/adapter/speicher_adapter.gd`
 - `src/spielstand/adapter/fake_adapter.gd`
+- `src/spielstand/adapter/adapter_format.gd` (neu, Hilfsformate)
 - `tests/unit/spielstand/spielstand_fake_adapter_test.gd`
 
 ---
@@ -76,7 +77,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_fake_adapter_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/spielstand/spielstand_fake_adapter_test.gd`, 20 Tests, grün
 
 ---
 
@@ -84,3 +85,11 @@
 
 - Depends on: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md` (Gate „bestanden“)
 - Unlocks: Story 005, 010, 012, 013, 016, 018, 019, 020, 021, 022 und alle weiteren Stories gegen `FakeAdapter`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- Eigene Entscheidungen: `FakeAdapter` baut nicht auf `FakeSpeicher` auf (anderer Layer: Adapter unter Spielstand, Port-Fake für den Kern; ADR-0002 §1). Neue Datei `adapter_format.gd` für die Byte-Formate, die ADR-0002 offen lässt: Journal-Schlüssel (16 Byte), Antwortformat von `lesen_alle` (Sätze: Art, Schlüssel, Wert; Text vor Einträgen), `loeschen_bis` einschließlich der Grenze. Fehlender Wächter zählt als Generation 0. Unbekannter Store und `loeschen_bis` auf anderem Store als `journal` melden `gescheitert`.
+- Offen, aber nicht blockierend: ADR-0002 beschreibt das Antwortformat von `lesen_alle` nicht; Story 026 (Brücke) muss dasselbe Format liefern.
