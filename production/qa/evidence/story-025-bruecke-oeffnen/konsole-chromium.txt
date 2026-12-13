@@ -1,0 +1,7 @@
+[    1514ms] [LOG] BRUECKE_SMOKE: PRUEFUNG laden - BESTANDEN | 5439 Zeichen aus res://, eval
+[    2222ms] [LOG] BRUECKE_SMOKE: PRUEFUNG keine_datenbank - BESTANDEN | open wirft; open scheitert mit VersionError
+[    2614ms] [LOG] BRUECKE_SMOKE: PRUEFUNG oeffnen - BESTANDEN | Stores journal,klein,plaetze
+[    6930ms] [LOG] BRUECKE_SMOKE: PRUEFUNG beanspruchen - BESTANDEN | 5 Fälle: leer, zweimal, mit Marke, Marke schreiben, Marke lesen
+[    8628ms] [LOG] BRUECKE_SMOKE: PRUEFUNG bigint - BESTANDEN | 2^53+1, 2^63-1, beschädigter Eintrag
+[    8631ms] [LOG] BRUECKE_SMOKE: PRUEFUNG durability - BESTANDEN | 8 Transaktionen angefragt; Browser meldet durability=strict
+[    8636ms] [LOG] BRUECKE_SMOKE: ENDE urteil=BESTANDEN

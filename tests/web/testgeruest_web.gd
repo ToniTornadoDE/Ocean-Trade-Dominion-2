@@ -19,6 +19,10 @@ const PARAMETER_PUFFER: String = "szene=puffer"
 const SCHLUESSEL_SZENE: String = "res://tests/web/pruefbruecke_schluessel.tscn"
 ## Startparameter, der die Schlüssel-Szene wählt.
 const PARAMETER_SCHLUESSEL: String = "szene=schluessel"
+## Szene des Smoke-Laufs der Brücke `idb_bruecke.js` (Spielstand-Story 025), erreichbar über `?szene=bruecke`.
+const BRUECKE_SZENE: String = "res://tests/web/bruecke_smoke.tscn"
+## Startparameter, der die Brücken-Szene wählt.
+const PARAMETER_BRUECKE: String = "szene=bruecke"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -41,6 +45,8 @@ static func waehle_szene(suche: String) -> String:
 			return PUFFER_SZENE
 		if teil == PARAMETER_SCHLUESSEL:
 			return SCHLUESSEL_SZENE
+		if teil == PARAMETER_BRUECKE:
+			return BRUECKE_SZENE
 	return ""
 
 
