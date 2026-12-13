@@ -1,0 +1,162 @@
+## Terminkalender-Lauf des Kerns (GDD Regeln 4 bis 6, Edge Case „Höchstzahl an Ereignissen
+## je Spielsekunde“, ADR-0001 Entscheidung 1).
+##
+## Der Lauf arbeitet die [EreignisWarteschlange] in Schlüsselreihenfolge ab. Der Zustand ändert
+## sich nur durch Ereignisse und Kommandos; dazwischen geschieht nichts. Die Spielzeit steht
+## beim Abarbeiten auf der Sekunde des Eintrags, bei einer leeren Warteschlange springt sie zur
+## Zielzeit (nie rückwärts, nie auf eine andere Zeit als Ereigniszeit oder Zielzeit).
+##
+## Je Spielsekunde laufen höchstens [code]max_je_sekunde[/code] Ereignisse (Klasse A, kommt
+## aus den Regeldaten; hier steht keine Konstante). Ein überzähliges Ereignis wandert mit
+## unveränderter Phase, Quelle und Nummer nach t + 1; der Fehlerzähler steigt je Verschiebung
+## um 1. Es wandern die in Schlüsselreihenfolge letzten. Kommandos (Phase 255) zählen nicht mit,
+## laufen als Letztes ihrer Sekunde, und ihre Folgeereignisse liegen frühestens bei t + 1,
+## weil die Warteschlange keinen Schlüssel kleiner oder gleich dem laufenden plant.
+##
+## Der Sekundenzähler ([method sekunde_zaehler], [method ereignisse_in_sekunde]) gehört zum
+## Zustand. Seinen Abschnitt in Spielstand und Prüfsumme legt eine spätere Story an.
+class_name EreignisLauf
+extends RefCounted
+
+var _schlange: EreignisWarteschlange
+var _spielzeit: Spielzeit
+var _fehler: Fehlerzaehler
+var _systeme: Array[Fachsystem] = []
+var _max_je_sekunde: int
+# Ereignisart -> Fachsystem, nur nachgeschlagen, nie durchlaufen.
+var _besitzer_ereignis: Dictionary = {}
+# Kommandoart -> Fachsystem.
+var _besitzer_kommando: Dictionary = {}
+# Log-Index -> Kommando; die Warteschlange trägt nur den Schlüssel mit dem Log-Index als Nummer.
+var _kommandos: Dictionary = {}
+# Sekunde, auf die sich der Zähler bezieht, und Zahl der darin gelaufenen Ereignisse.
+var _zaehl_sekunde: int = -1
+var _zaehl_anzahl: int = 0
+
+
+## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
+## ist [code]ereignisse_je_sekunde_max[/code] aus den Regeldaten, mindestens 1 (kleinere Werte
+## gelten als 1). Spielzeit, Warteschlange und Fehlerzähler gehören dem Aufrufer (dem Zustand).
+func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehlerzaehler,
+		systeme: Array[Fachsystem], max_je_sekunde: int) -> void:
+	_schlange = schlange
+	_spielzeit = spielzeit
+	_fehler = fehler
+	_systeme = systeme.duplicate()
+	_max_je_sekunde = maxi(1, max_je_sekunde)
+	for system: Fachsystem in _systeme:
+		for art: StringName in system.ereignisarten():
+			if not _besitzer_ereignis.has(art):
+				_besitzer_ereignis[art] = system
+		for art: StringName in system.kommandoarten():
+			if not _besitzer_kommando.has(art):
+				_besitzer_kommando[art] = system
+
+
+## Plant ein Ereignis; Regeln wie [method EreignisWarteschlange.planen]. Gibt false zurück
+## und erhöht E, wenn es nicht geplant wird.
+func ereignis_planen(ereignis: Ereignis, phase: int) -> bool:
+	return _schlange.planen(ereignis, phase, _fehler)
+
+
+## Reiht ein bereits angenommenes Kommando in seiner Sekunde ein (Phase 255, Quelle 0, Nummer =
+## [param log_index]). Annahme und Log sind Story 018. Gibt false zurück und erhöht E, wenn
+## keine Kommandoart eines Systems passt, der Index schon belegt ist oder der Schlüssel nicht
+## planbar ist.
+func kommando_einreihen(kommando: Kommando, log_index: int) -> bool:
+	if not _besitzer_kommando.has(kommando.art) or _kommandos.has(log_index):
+		_fehler.erhoehen()
+		return false
+	var ereignis: Ereignis = Ereignis.new()
+	ereignis.zeit = kommando.zeitstempel
+	ereignis.art = kommando.art
+	ereignis.quelle = 0
+	ereignis.nummer = log_index
+	if not _schlange.planen(ereignis, EreignisSchluessel.PHASE_KOMMANDO, _fehler):
+		return false
+	_kommandos[log_index] = kommando
+	return true
+
+
+## Sekunde, auf die sich [method ereignisse_in_sekunde] bezieht; −1 vor dem ersten Lauf.
+func sekunde_zaehler() -> int:
+	return _zaehl_sekunde
+
+
+## Zahl der Ereignisse (ohne Kommandos), die in [method sekunde_zaehler] gelaufen sind.
+func ereignisse_in_sekunde() -> int:
+	return _zaehl_anzahl
+
+
+## Arbeitet alle Einträge mit Zeit bis einschließlich [param zielzeit_s] ab und rückt danach die
+## Spielzeit auf die Zielzeit vor (nie rückwärts). Gibt die Zahl der gelaufenen Ereignisse und
+## Kommandos zurück; verschobene zählen nicht. Eine Sekunde ist abgeschlossen, wenn ihre
+## zugelassenen Ereignisse und ihre Kommandos gelaufen sind.
+func bis(zielzeit_s: int) -> int:
+	var gelaufen: int = 0
+	while true:
+		var vorschau: Ereignis = _schlange.vorschau()
+		if vorschau == null or vorschau.zeit > zielzeit_s:
+			break
+		if _eintrag_abarbeiten():
+			gelaufen += 1
+	_spielzeit.vorruecken_auf(zielzeit_s)
+	return gelaufen
+
+
+# Nimmt den ersten Eintrag; gibt true zurück, wenn er lief, false bei Verschiebung oder Verwurf.
+func _eintrag_abarbeiten() -> bool:
+	var schluessel: EreignisSchluessel = _schlange.naechster_schluessel()
+	var phase: int = schluessel.hoch & 255
+	var ereignis: Ereignis = _schlange.entnehmen()
+	# Ein Eintrag aus der Vergangenheit läuft in der aktuellen Sekunde.
+	var sekunde: int = maxi(ereignis.zeit, _spielzeit.sekunden())
+	_spielzeit.vorruecken_auf(sekunde)
+	if sekunde != _zaehl_sekunde:
+		_zaehl_sekunde = sekunde
+		_zaehl_anzahl = 0
+	var gelaufen: bool = false
+	if phase == EreignisSchluessel.PHASE_KOMMANDO:
+		gelaufen = _kommando_ausfuehren(ereignis)
+	elif _zaehl_anzahl >= _max_je_sekunde:
+		_nach_naechster_sekunde_verschieben(ereignis, phase, sekunde)
+	else:
+		_zaehl_anzahl += 1
+		gelaufen = _ereignis_ausfuehren(ereignis)
+	_schlange.laufendes_beenden()
+	return gelaufen
+
+
+func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
+	if not _besitzer_ereignis.has(ereignis.art):
+		_fehler.erhoehen()
+		return false
+	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
+	system.ereignis_behandeln(ereignis)
+	_abschluss_melden()
+	return true
+
+
+func _kommando_ausfuehren(ereignis: Ereignis) -> bool:
+	var kommando: Kommando = _kommandos.get(ereignis.nummer)
+	_kommandos.erase(ereignis.nummer)
+	if kommando == null:
+		_fehler.erhoehen()
+		return false
+	var system: Fachsystem = _besitzer_kommando[kommando.art]
+	system.kommando_anwenden(kommando)
+	_abschluss_melden()
+	return true
+
+
+# Zeit steigt um 1, Phase, Quelle und Nummer bleiben. E steigt je Verschiebung um 1 (zusätzlich
+# zu dem, was die Warteschlange bei einem nicht planbaren Ziel selbst zählt).
+func _nach_naechster_sekunde_verschieben(ereignis: Ereignis, phase: int, sekunde: int) -> void:
+	ereignis.zeit = sekunde + 1
+	if _schlange.planen(ereignis, phase, _fehler):
+		_fehler.erhoehen()
+
+
+func _abschluss_melden() -> void:
+	for system: Fachsystem in _systeme:
+		system.abschluss_nach_aufruf()
