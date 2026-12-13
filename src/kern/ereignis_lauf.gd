@@ -41,6 +41,8 @@ var _zaehl_sekunde: int = -1
 var _zaehl_anzahl: int = 0
 # Ereignisstrom des Hauptverlaufs; null bei Forks und im Lauf ohne Strom.
 var _strom: Ereignisstrom = null
+# Kostensonde des Messbaus (Story 047); null im Spielerbetrieb, im Testbau und bei Forks.
+var _sonde: EreignisKostenSonde = null
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -67,6 +69,12 @@ func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehler
 ## eines Forks, schreibt nie hinein.
 func strom_setzen(strom: Ereignisstrom) -> void:
 	_strom = strom
+
+
+## Hängt die Kostensonde des Messbaus an (Story 047). Ohne Sonde, mit ausgeschaltetem Messbau und
+## in einem Fork liest der Lauf die Uhr nie. Die Sonde ändert keinen Zustand.
+func sonde_setzen(sonde: EreignisKostenSonde) -> void:
+	_sonde = sonde
 
 
 ## Plant ein Ereignis; Regeln wie [method EreignisWarteschlange.planen]. Gibt false zurück
@@ -158,10 +166,13 @@ func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
 		_fehler.erhoehen()
 		return false
 	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
+	var start_us: int = _sonde.beginnen() if _sonde != null else EreignisKostenSonde.KEIN_START
 	system.ereignis_behandeln(ereignis)
 	if _strom != null:
 		_strom.ereignis_aufnehmen(ereignis)
 	_abschluss_melden()
+	if _sonde != null:
+		_sonde.beenden(ereignis.art, start_us)
 	return true
 
 

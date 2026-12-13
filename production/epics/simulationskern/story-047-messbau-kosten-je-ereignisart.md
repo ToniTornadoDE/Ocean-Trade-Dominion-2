@@ -1,12 +1,12 @@
 # Story 047: Kosten je Ereignisart im Messbau
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,12 +34,12 @@ Diese Story baut das Messwerkzeug, nicht die Messung: Im Messbau erfasst der Ker
 
 *Aus ADR-0005 §11 und §12, ADR-0008 §7 sowie `design/gdd/simulationskern.md` (Formulas `scheiben_budget`):*
 
-- [ ] **AC-1** GIVEN `messbau = true`, `testbau = false`, eine `FakeScheibe` mit festem Zeitschritt und ein Lauf mit Ereignissen zweier Arten, WHEN der Lauf endet, THEN liefert die Sonde je Ereignisart Anzahl, Summe und Maximum in µs, die genau den virtuellen Zeiten der `FakeScheibe` entsprechen.
-- [ ] **AC-2** GIVEN `messbau = false` (Spielerbetrieb oder Testbau), WHEN derselbe Lauf rechnet, THEN liest der Kern für die Sonde die Uhr kein einziges Mal (Zähler der `FakeScheibe`), und die Sonde meldet keine Werte.
-- [ ] **AC-3** GIVEN `SZ` einmal mit und einmal ohne Messbau, WHEN beide Läufe dieselbe Zielzeit erreichen, THEN sind Prüfsumme, E und Kommando-Log gleich; die Sonde ändert keinen Zustand.
-- [ ] **AC-4** GIVEN eine Ereignisart, deren Maximum `c_max_us` + 1 erreicht, und eine mit Maximum genau `c_max_us`, WHEN der Messbau auswertet, THEN fällt nur die erste durch und wird mit Art und Maximum benannt. `c_max_us` liest der Test aus der Klasse-B-Datei, nicht als Zahl im Code.
-- [ ] **AC-5** GIVEN eine Ereignisart, deren Summe über alle Ereignisse unter 10 000 µs bleibt, WHEN die Sonde berichtet, THEN steht für diese Art „nicht gemessen“ statt eines Mittelwerts; ab 10 000 µs Summe steht der Mittelwert je Ereignis. Die Schwelle kommt aus Daten, nicht aus dem Code.
-- [ ] **AC-6** GIVEN ein Kommando (Phase 255) im Lauf, WHEN die Sonde berichtet, THEN erscheint es nicht als Ereignisart; erfasst werden nur Ereignisse, die ein Fachsystem über `ereignis_behandeln` verarbeitet.
+- [x] **AC-1** GIVEN `messbau = true`, `testbau = false`, eine `FakeScheibe` mit festem Zeitschritt und ein Lauf mit Ereignissen zweier Arten, WHEN der Lauf endet, THEN liefert die Sonde je Ereignisart Anzahl, Summe und Maximum in µs, die genau den virtuellen Zeiten der `FakeScheibe` entsprechen.
+- [x] **AC-2** GIVEN `messbau = false` (Spielerbetrieb oder Testbau), WHEN derselbe Lauf rechnet, THEN liest der Kern für die Sonde die Uhr kein einziges Mal (Zähler der `FakeScheibe`), und die Sonde meldet keine Werte.
+- [x] **AC-3** GIVEN `SZ` einmal mit und einmal ohne Messbau, WHEN beide Läufe dieselbe Zielzeit erreichen, THEN sind Prüfsumme, E und Kommando-Log gleich; die Sonde ändert keinen Zustand.
+- [x] **AC-4** GIVEN eine Ereignisart, deren Maximum `c_max_us` + 1 erreicht, und eine mit Maximum genau `c_max_us`, WHEN der Messbau auswertet, THEN fällt nur die erste durch und wird mit Art und Maximum benannt. `c_max_us` liest der Test aus der Klasse-B-Datei, nicht als Zahl im Code.
+- [x] **AC-5** GIVEN eine Ereignisart, deren Summe über alle Ereignisse unter 10 000 µs bleibt, WHEN die Sonde berichtet, THEN steht für diese Art „nicht gemessen“ statt eines Mittelwerts; ab 10 000 µs Summe steht der Mittelwert je Ereignis. Die Schwelle kommt aus Daten, nicht aus dem Code.
+- [x] **AC-6** GIVEN ein Kommando (Phase 255) im Lauf, WHEN die Sonde berichtet, THEN erscheint es nicht als Ereignisart; erfasst werden nur Ereignisse, die ein Fachsystem über `ereignis_behandeln` verarbeitet.
 
 ---
 
@@ -68,6 +68,7 @@ Diese Story baut das Messwerkzeug, nicht die Messung: Im Messbau erfasst der Ker
 - `src/kern/ereignis_kosten_sonde.gd` (neu)
 - `src/kern/ereignis_lauf.gd` (Messpunkt, nur bei `messbau`)
 - `tests/unit/simulationskern/simulationskern_ereignis_kosten_sonde_test.gd`
+- `tests/fixtures/simulationskern/kern_regeln.json` (additiv: `c_max_us`, `messschwelle_us` als Text, Klasse B)
 
 ---
 
@@ -83,7 +84,7 @@ Diese Story baut das Messwerkzeug, nicht die Messung: Im Messbau erfasst der Ker
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_ereignis_kosten_sonde_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (7 Tests, Suite 1149/1149, Exit 0)
 
 ---
 
@@ -91,3 +92,14 @@ Diese Story baut das Messwerkzeug, nicht die Messung: Im Messbau erfasst der Ker
 
 - Depends on: `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md` (`ScheibenPort`), `production/epics/simulationskern/story-007-kern-einstellungen.md` (`messbau`), `production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md` (`FakeScheibe`), `production/epics/simulationskern/story-012-sz-standardszenario-fixture.md` (AC-3), `production/epics/simulationskern/story-014-pruefsumme.md` (AC-3), `production/epics/simulationskern/story-017-terminkalender-und-sekundengrenze.md` (Ereignislauf)
 - Unlocks: `production/epics/fracht/story-013-einplanung-und-ereignisbudget.md`, `production/epics/schiffe/story-034-ereignisbudget-je-system-und-flotte-max.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- Sonde `EreignisKostenSonde` liest `KernEinstellungen.messbau` und die Uhr des `ScheibenPort` nur im Messbau. `EreignisLauf.sonde_setzen()` hängt sie an; Messpunkt in `_ereignis_ausfuehren` um `ereignis_behandeln`, Strom und `abschluss_nach_aufruf` (Vorschlag der Story: Abschluss zählt mit). Forks erben keine Sonde.
+- c_max_us gegen Messschwelle: rohes Maximum prüft `durchgefallen()`, `gemessen()` / `mittel_us()` (Summe >= Schwelle, sonst `NICHT_GEMESSEN`) laufen getrennt. Ob Durchfallen unter der Schwelle ein Befund ist, bleibt Entscheidung des `technical-director`.
+- Schwellen aus Klasse B als Text, gelesen mit `Ganzzahl.lesen`.
+- Offen: Die Sonde wird noch nicht im Kern verdrahtet (`Kern` baut keinen `EreignisLauf` in `src/`; kern.gd absichtlich unberührt, parallele Instanzen). Verdrahtung und Werte aus der Datei liefert die Messbau-Steuerung (host/story-018) beziehungsweise die Story, die den Lauf in den Kern setzt.
+- AC-3: Vergleich auf Lauf-Ebene (Abschnitt, Prüfsumme über den Abschnitt, E, Spielzeit, Behandelt-Zahl); ein Kommando-Log gibt es im `EreignisLauf` nicht.

@@ -5,6 +5,8 @@
 	},
 	"klasse_b": {
 		"live_rueckstand_max_s": "5",
-		"uhr_plausibel_s": "8640000"
+		"uhr_plausibel_s": "8640000",
+		"c_max_us": "2000",
+		"messschwelle_us": "10000"
 	}
 }
