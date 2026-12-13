@@ -1,12 +1,12 @@
-# Story 002: Modulgerüst `Fracht`, `FrachtApi` und Fehlerzähler
+# Story 002: Modulgerüst `Fracht`, `FrachtApi` und Fehlermeldung über den Kern
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -14,7 +14,7 @@
 **Requirement**: `TR-fracht-001`, `TR-fracht-007`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Die Story baut die Klasse `Fracht` als Unterklasse von `Fachsystem` mit dem Schlüssel `fracht`, Version 1 und den Ereignisarten `nachfrage_wandel`, `fracht_entsteht`, `fracht_start`, `nachfrage_phase` (nur Namen). Sie legt außerdem die abstrakte `FrachtApi` an, über die Schiffe und Reisen, Ereignisse und Wirtschaft Fracht rufen, und den Fehlerzähler F. Fracht besitzt keine Kommandoart.
+Die Story baut die Klasse `Fracht` als Unterklasse von `Fachsystem` mit dem Schlüssel `fracht`, Version 1 und den Ereignisarten `nachfrage_wandel`, `fracht_entsteht`, `fracht_start`, `nachfrage_phase` (nur Namen). Sie legt außerdem die abstrakte `FrachtApi` an, über die Schiffe und Reisen, Ereignisse und Wirtschaft Fracht rufen, und die Fehlermeldung über E des Kerns (kein eigener Zähler F, siehe Abweichung). Fracht besitzt keine Kommandoart.
 
 **ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§1, §5, §8, §13)
 **ADR Decision Summary**: Jedes Fachsystem erbt von der `@abstract`-Basisklasse `Fachsystem`, wird über `modul_registrieren` angemeldet und erhält Abhängigkeiten per Konstruktor als schmale `*Api`-Objekte nur in den Richtungen der Matrix. Ereignisarten gehen nur mit Namen an den Kern; IDs und Phasen stehen in den Regeldaten.
@@ -32,11 +32,11 @@ Die Story baut die Klasse `Fracht` als Unterklasse von `Fachsystem` mit dem Schl
 
 ## Acceptance Criteria
 
-*Aus ADR-0005 und GDD Regel 13; das GDD hat kein AC für das Gerüst. Das Registrierungsverhalten folgt AC-47 (nur Fehlerzähler F bleibt 0):*
+*Aus ADR-0005 und GDD Regel 13; das GDD hat kein AC für das Gerüst. Das Registrierungsverhalten folgt AC-47 (nur E bleibt 0):*
 
-- [ ] `Fracht` meldet sich mit dem Schlüssel `fracht` und Version 1 über `modul_registrieren` an; `Fracht.kommandoarten()` ist leer, `ereignisarten()` nennt die vier Namen ohne IDs und Phasen.
-- [ ] `FrachtApi` stellt `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient` und `nachfrage_faktor` bereit, ohne variadische Argumente; ein Scan-Test findet in `src/systeme/fracht/` keine konkrete Klasse eines anderen Fachsystems.
-- [ ] Der Fehlerzähler F ist über `fehlerzaehler()` lesbar, startet bei 0 und zählt nicht zusätzlich in E.
+- [x] `Fracht` meldet sich mit dem Schlüssel `fracht` und Version 1 über `modul_registrieren` an; `Fracht.kommandoarten()` ist leer, `ereignisarten()` nennt die vier Namen ohne IDs und Phasen.
+- [x] `FrachtApi` stellt `ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient` und `nachfrage_faktor` bereit, ohne variadische Argumente; ein Scan-Test findet in `src/systeme/fracht/` keine konkrete Klasse eines anderen Fachsystems.
+- [x] Abweichung zum GDD (ADR-0005 §8 und §13, fracht/030; Entscheidung des Koordinators): Es gibt keinen eigenen Zähler F. Ein Fehlaufruf über `fehler_melden` erhöht E des Kerns um 1; `Fracht.fehlerzaehler()` bleibt der Standard 0; ohne Verlauf geschieht nichts; eine Kopie meldet nicht in das Original.
 
 ---
 
@@ -76,7 +76,7 @@ Die Story baut die Klasse `Fracht` als Unterklasse von `Fachsystem` mit dem Schl
 **Required evidence**:
 - Integration: `tests/integration/fracht/fracht_modul_registrierung_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 12 Tests grün
 
 ---
 
@@ -86,3 +86,16 @@ Die Story baut die Klasse `Fracht` als Unterklasse von `Fachsystem` mit dem Schl
 - Unlocks: Stories 003, 011, 012, 018
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fachsystem-Basis und `modul_registrieren` liefert Kern-Story 008. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13. Suite `bash tools/ci/run-tests.sh`: Exit 0.
+
+- Dateien: `src/systeme/fracht/fracht.gd`, `src/systeme/fracht/api/fracht_api.gd`, `tests/integration/fracht/fracht_modul_registrierung_test.gd`.
+- **Abweichung zum GDD**: kein eigener Fehlerzähler F (ADR-0005 §8, §13; fracht/030). AC 3 belegt E über den Port. GDD, fracht/020 ziehen nach.
+- Entscheidung: Die APIs anderer Systeme kommen nicht per Konstruktor, sondern später im Hook `apis_verdrahten` (ADR-0005 §1, Nachtrag 2026-12-12). Der Konstruktor nimmt `KernEinstellungen` und `FrachtRegeln`. `apis_verdrahten` ist noch nicht überschrieben: `EngpassApi` gibt es noch nicht, und der Wirtschafts-Port gehört zu Story 020.
+- Entscheidung: `abschnitt_schreiben` ist leer, `abschnitt_lesen` nimmt nur einen leeren Abschnitt an, bis Story 003 das Format legt. `ereignis_behandeln` meldet jedes Ereignis als Fehlaufruf, bis die Stories 011 und 012 stehen.
+- `FrachtApi.ladung_holen` und `ladung_abgeben` nutzen die Datenklasse `Posten` (Schiffe); `nachfrage_faktor` gibt `bool` zurück (kann ablehnen).
+- **Offen, Liniennetz**: `Liniennetz` meldet über den Port `LinienMelder.linie_angelegt`. Empfehlung: Mit dem Wegplan (Stories 014 bis 017) bekommt `FrachtApi` `linie_angelegt(linie)` und `linie_aufgeloest(linie)` (Matrix Liniennetz -> Fracht); Liniennetz holt dann die `FrachtApi` in `apis_verdrahten` und `LinienMelder` entfällt (GDScript hat keine Mehrfachvererbung, ein Adapter wäre nötig, wenn der Port bleibt). Nicht verdrahtet.
