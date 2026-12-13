@@ -1,12 +1,12 @@
 # Story 011: Messung des Startbudgets der Regeldaten-Prüfung
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-28 Umfang) und ADR-0004 Abschnitt 8:*
 
-- [ ] Ein erzeugter Katalog mit MVP-Umfang (6 Regionen, 12 Häfen, 66 Distanzen, 2 Klassen) wird in 100 Läufen geladen; der Mittelwert ist ≤ 100 ms.
-- [ ] Ein erzeugter Katalog mit 25 Häfen und 300 Distanzen hat einen Mittelwert ≤ 250 ms.
-- [ ] Der Beleg in `production/qa/evidence/weltdaten-startbudget.md` nennt Rechner, Lauf, beide Mittelwerte und dass das iPhone-Gerät nicht gemessen wurde.
+- [x] Ein erzeugter Katalog mit MVP-Umfang (6 Regionen, 12 Häfen, 66 Distanzen, 2 Klassen) wird in 100 Läufen geladen; der Mittelwert ist ≤ 100 ms.
+- [x] Ein erzeugter Katalog mit 25 Häfen und 300 Distanzen hat einen Mittelwert ≤ 250 ms.
+- [x] Der Beleg in `production/qa/evidence/weltdaten-startbudget.md` nennt Rechner, Lauf, beide Mittelwerte und dass das iPhone-Gerät nicht gemessen wurde.
 
 ---
 
@@ -72,7 +72,7 @@ Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt 
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_lader_budget_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes
 
 ---
 
@@ -80,3 +80,12 @@ Die Katalog-Erzeugung (Fabrikfunktion mit Parametern Häfen und Regionen) liegt 
 
 - Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+- Messung: MVP 11.651 ms, 25 Häfen 43.680 ms (Mittel über 100 Läufe, i3-1315U, Headless). Beleg: `production/qa/evidence/weltdaten-startbudget.md`.
+- Gemessen sind nur Stufen 1 und 2 (Stand des Laders). Die Messung ist nach Stufen 4 bis 6 zu wiederholen.
+- Testbuild-Chromium und iPhone nicht gemessen; Status bleibt In Progress, bis der Gerätenachweis vorliegt.
+- Entscheidung: 25-Häfen-Katalog nutzt 8 Regionen (Story nennt keine Zahl).
