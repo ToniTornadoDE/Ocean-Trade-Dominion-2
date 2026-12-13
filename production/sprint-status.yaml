@@ -12,9 +12,17 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Sprint 7 (production/sprints/sprint-007.md). Die ersten achtundsechzig Einträge
-# unter stories stammen aus Sprint 1 bis 6 und stehen alle auf done; sie bleiben
-# unverändert erhalten. Die Einträge von Sprint 7 folgen am Ende.
+# Sprint 8 (production/sprints/sprint-008.md). Die ersten achtzig Einträge unter
+# stories stammen aus Sprint 1 bis 7. Die achtundsechzig aus Sprint 1 bis 6 und zehn
+# der zwölf aus Sprint 7 stehen auf done. spielstand-029 und spielstand-028 sind der
+# Übertrag aus Sprint 7: headless umgesetzt, Gerätenachweis offen; ihr Status wurde bei
+# dieser Umstellung von backlog auf in-progress gesetzt, passend zum Status In Progress
+# in ihren Story-Dateien. Die Einträge von Sprint 8 folgen am Ende.
+# Kopf von Sprint 7 vor der Umstellung (production/sprints/sprint-007.md):
+#   sprint: 7
+#   goal: "Vollständiger Weltdaten-Lader als Tor zur Core-Kette; im Simulationskern Journal vor Wirkung, Standardszenario SZ, Uhr-Plausibilität und Architektur-Scan; im Spielstand Export LWEX, Formatmigration, Tab- und App-Erkennung und Web-Testbau gegen den IdbAdapter; dazu die Formel abstand_s in Fracht, die Land-Kollision im Bauwerkzeug und der HausfarbenLeser."
+#   start: "2027-03-08"
+#   end: "2027-03-21"
 # Kopf von Sprint 6 vor der Umstellung (production/sprints/sprint-006.md):
 #   sprint: 6
 #   goal: "Nächste Glieder der Foundation-Ketten: Zustandsmaschine im Simulationskern, Weltdaten-Lader Stufe 2, IdbAdapter, Journal mit Kürzen, Abschnittsmigration und Gründung im Spielstand; dazu Regeldaten von Fracht, Darstellung-Leser, Web-Verifikation der Weltdaten und drei Prüfungen des Bauwerkzeugs."
@@ -47,10 +55,10 @@
 #   goal: "Headless getestetes Fundament des Simulationskerns (Kodierer, Festkomma, Zufall, Ports, Kern-Einstellungen, Fachsystem-Basis) und Beginn des Hosts mit HostUhr und Web-Export-Presets."
 #   start: "2026-12-14"
 #   end: "2026-12-27"
-sprint: 7
-goal: "Vollständiger Weltdaten-Lader als Tor zur Core-Kette; im Simulationskern Journal vor Wirkung, Standardszenario SZ, Uhr-Plausibilität und Architektur-Scan; im Spielstand Export LWEX, Formatmigration, Tab- und App-Erkennung und Web-Testbau gegen den IdbAdapter; dazu die Formel abstand_s in Fracht, die Land-Kollision im Bauwerkzeug und der HausfarbenLeser."
-start: "2027-03-08"
-end: "2027-03-21"
+sprint: 8
+goal: "Lade- und Nachholweg des Kerns: Nachholen in Zeitscheiben, Laden mit Platzwahl und Schreibfehlern, Journal-Frist mit Sichern hängt; im Spielstand Export-Text mit Dateiname und die Zustände Ohne Speicher, Gesperrt und Speicher voll; im Bauwerkzeug Bogenzahl, Knick und Überlauf; dazu die Gerätenachweise der drei Übertragsstories aus Sprint 7."
+start: "2027-03-22"
+end: "2027-04-04"
 generated: "2026-12-13"
 updated: "2026-12-13"
 
@@ -741,7 +749,7 @@ stories:
     name: "[iPhone] Web-Testbau gegen IdbAdapter: AC-38, Teil ohne Kern"
     file: "production/epics/spielstand/story-029-web-testbau-adapter.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1.5
     blocker: ""
@@ -750,7 +758,7 @@ stories:
     name: "Tab/App-Erkennung, persist() und storage.estimate"
     file: "production/epics/spielstand/story-028-tab-app-erkennung.md"
     priority: should-have
-    status: backlog
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
@@ -791,3 +799,76 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-13"
+
+  # --- Sprint 8 (production/sprints/sprint-008.md), angehängt 2026-12-13 ---
+  # Alle sechs Ready-Stories, die story_graph.py --frei am 2026-12-13 meldete.
+  # Gruppen mit gemeinsamen Dateien, jeweils nacheinander mergen:
+  #   Kern (src/kern/kern.gd): simulationskern-023, -029, -028
+  #   Spielstand (src/spielstand/export.gd): spielstand-017, -022
+  # Übertrag aus Sprint 7 (nur Gerätenachweis am iPhone offen, je 0,5 h Rest):
+  #   spielstand-029 und spielstand-028 stehen oben im Block von Sprint 7.
+  #   weltdaten-011 war in Sprint 7 Nachrücker ohne Eintrag und wird unten als
+  #   Übertrag eingetragen.
+  - id: "simulationskern-023"
+    name: "Nachholen in Zeitscheiben"
+    file: "production/epics/simulationskern/story-023-nachholen-in-scheiben.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-029"
+    name: "Laden, Platzwahl und Schreibfehler"
+    file: "production/epics/simulationskern/story-029-laden-und-platzwahl.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-017"
+    name: "Export-Text (Base64) und Dateiname"
+    file: "production/epics/spielstand/story-017-base64-dateiname.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-018"
+    name: "Bauwerkzeug, Bogenzahl, Knick und Überlauf-Warnung"
+    file: "production/epics/weltdaten/story-018-bau-bogenzahl-knick-ueberlauf.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-022"
+    name: "Zustände Ohne Speicher, Gesperrt und Speicher voll"
+    file: "production/epics/spielstand/story-022-zustaende-ohne-speicher-gesperrt.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-028"
+    name: "Journal-Frist und Sichern hängt"
+    file: "production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-011"
+    name: "[iPhone] Lader-Startbudget, Messung (Übertrag aus Sprint 7)"
+    file: "production/epics/weltdaten/story-011-lader-startbudget-messung.md"
+    priority: should-have
+    status: in-progress
+    owner: ""
+    estimate_days: 0.5
+    blocker: ""
+    completed: ""
