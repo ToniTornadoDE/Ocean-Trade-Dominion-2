@@ -1,12 +1,12 @@
 # Story 001: Regeldaten von Engpass prüfen
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@ Engpass liest `stau_dauer_s`, `umstieg_grenze_teu` und `kurz_teu` aus den Regeld
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-1** GIVEN `kapazitaet_max` 300, WHEN Regeldaten mit `stau_dauer_s` 21600, 9600 und 9599 geladen werden, THEN werden alle angenommen, nur 9599 warnt (2 · (1200 + 6 · 600) = 9600).
-- [ ] **AC-3** GIVEN `kapazitaet_max` 300, WHEN `umstieg_grenze_teu` 600 beziehungsweise 599 geladen wird, THEN wird 600 angenommen, 599 abgelehnt, und die alten Regeldaten bleiben gültig.
-- [ ] **AC-4 (Teil Warnung)** GIVEN `kapazitaet_min` 120, WHEN `kurz_teu` 120 geladen wird, THEN erzeugt die Prüfung eine Warnung und lehnt nicht ab.
-- [ ] GIVEN je ein Wert knapp außerhalb seines Bereichs (`stau_dauer_s` 7199 und 86401, `umstieg_grenze_teu` 6001, `kurz_teu` 0 und 301), WHEN geprüft wird, THEN liefert die Prüfung einen Fehler mit dem Namen des verletzten Werts.
+- [x] **AC-1** GIVEN `kapazitaet_max` 300, WHEN Regeldaten mit `stau_dauer_s` 21600, 9600 und 9599 geladen werden, THEN werden alle angenommen, nur 9599 warnt (2 · (1200 + 6 · 600) = 9600).
+- [x] **AC-3** GIVEN `kapazitaet_max` 300, WHEN `umstieg_grenze_teu` 600 beziehungsweise 599 geladen wird, THEN wird 600 angenommen, 599 abgelehnt, und die alten Regeldaten bleiben gültig.
+- [x] **AC-4 (Teil Warnung)** GIVEN `kapazitaet_min` 120, WHEN `kurz_teu` 120 geladen wird, THEN erzeugt die Prüfung eine Warnung und lehnt nicht ab.
+- [x] GIVEN je ein Wert knapp außerhalb seines Bereichs (`stau_dauer_s` 7199 und 86401, `umstieg_grenze_teu` 6001, `kurz_teu` 0 und 301), WHEN geprüft wird, THEN liefert die Prüfung einen Fehler mit dem Namen des verletzten Werts.
 
 ---
 
@@ -83,7 +83,7 @@ Engpass liest `stau_dauer_s`, `umstieg_grenze_teu` und `kurz_teu` aus den Regeld
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_regeldaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 26 Tests grün
 
 ---
 
@@ -91,3 +91,19 @@ Engpass liest `stau_dauer_s`, `umstieg_grenze_teu` und `kurz_teu` aus den Regeld
 
 - Depends on: `production/epics/weltdaten/story-006-regeldaten-schema.md`
 - Unlocks: `production/epics/engpass/story-002-formeln-schwere-last-liegezeit.md`, `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing
+**Deviations**: Advisory: Die Prüfung meldet alle Verstöße als Namensliste, nicht nur den ersten mit Stufe/Art/Abschnitt/Feld (ADR-0004 §5). Stufe und Art ordnet der Lader (weltdaten/008, Story 025) zu.
+**Test Evidence**: `tests/unit/engpass/engpass_regeldaten_test.gd` (26 Tests), Fixture `tests/fixtures/engpass_und_grundsaetze/regeldaten_e0.json`
+**Reviewed by**: self, /code-review Kernphasen (kein unabhängiger Agent)
+**Run result**: N/A — Logic-Story, nichts Sichtbares
+
+## Calls beyond the design
+- `EngpassRegeldaten.pruefen(...)` (7 Ganzzahl-Parameter) und `aus_abschnitt(...)` (liest Strings per `Ganzzahl.lesen`); Ergebnis ist die innere Klasse `Pruefung` mit `fehler`, `warnungen`, `regeldaten` (null bei Fehler) · kept 2026-12-13
+- Ein Wert, der einen Fehler hat, erzeugt keine Warnung · kept 2026-12-13
+- `umstieg_grenze_teu < 2 * kapazitaet_max` ist ein Fehler unter dem Namen `umstieg_grenze_teu` · kept 2026-12-13
+- Kein Eintrag in `Regeldaten.abschnitt()`: das gehört dem Lader (weltdaten/008) · kept 2026-12-13

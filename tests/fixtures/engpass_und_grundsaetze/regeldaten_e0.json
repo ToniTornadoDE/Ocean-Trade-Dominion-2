@@ -1,0 +1,14 @@
+{
+	"quelle": "Regeldaten E0: Testwerte des GDD Engpass und Grundsaetze (Formulas), Zahlen als Strings (ADR-0004 Abschnitt 2)",
+	"engpass": {
+		"stau_dauer_s": "21600",
+		"umstieg_grenze_teu": "600",
+		"kurz_teu": "60"
+	},
+	"bezug": {
+		"grund_s": "1200",
+		"je_teu_s": "6",
+		"kapazitaet_max": "300",
+		"kapazitaet_min": "120"
+	}
+}

@@ -428,11 +428,11 @@ stories:
     name: "Regeldaten von Engpass prüfen"
     file: "production/epics/engpass/story-001-regeldaten-pruefen.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "wirtschaft-002"
     name: "Sättigende Geldrechnung und Fehlerzähler-Senke"
     file: "production/epics/wirtschaft/story-002-saettigende-geldrechnung.md"
