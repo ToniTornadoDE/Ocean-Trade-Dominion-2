@@ -633,11 +633,11 @@ stories:
     name: "Gründung: welt_anlegen auf dem Spielstand"
     file: "production/epics/spielstand/story-021-gruendung-welt-anlegen.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-005"
     name: "Verifikation im Web-Export (Chromium, Exportfilter)"
     file: "production/epics/weltdaten/story-005-verifikation-web-export.md"
