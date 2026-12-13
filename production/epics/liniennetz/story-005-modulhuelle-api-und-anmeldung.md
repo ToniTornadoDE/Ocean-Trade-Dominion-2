@@ -106,3 +106,8 @@ Abgeschlossen 2026-12-13. Suite: 1329 Tests, Exit 0.
 - Entscheidung: `LiniennetzApi` wird über `Liniennetz.api()` (innere Klasse `Aufrufe`, Rümpfe) angeboten; die Zeit übergibt der Aufrufer (`t_bereit`, `t_jetzt`), vorläufig bis Stories 011 bis 017. `abfahrt_reservieren` liefert `LiniennetzApi.Reservierung` (t_abfahrt, kennung).
 - Prüfen lehnt vorerst jede Art mit `nicht_umgesetzt` ab; fremde Arten melden zusätzlich `fehler_melden`.
 - Fake-Speicher meldet L1 nur bei gültigem Platz; Tests legen deshalb vorab einen Platz an.
+
+Review 2026-12-13 (lead-programmer, unabhängig): `/code-review` war CHANGES REQUIRED, behoben; danach APPROVED WITH SUGGESTIONS. `/story-done` COMPLETE WITH NOTES.
+- Befund (BLOCKING, behoben): `Liniennetz.kommando_pruefen` meldete bei fremder Art `fehler_melden` und änderte damit den Fehlerzähler; ADR-0005 §4 (Wirkungsfreiheit) verbietet das. Die Meldung und die Konstante `FEHLER_KOMMANDOART` entfielen; der Test prüft jetzt `fehler_wert() == 0` und gleiche Prüfsumme. Die Story-Notiz „Fehlaufrufe melden“ gilt für Anwendung und API-Aufrufe, nicht für die Prüfung.
+- Behoben (ADVISORY): Doc-Kommentare an den öffentlichen Überschreibungen von `Liniennetz`.
+- Offen (ADVISORY): `Aufrufe`-Methoden ohne eigene Doc-Kommentare (erben den Vertrag von `LiniennetzApi`). Der Konstruktor nimmt `WeltLeser` statt einer Weltdaten-API und keine Schiffe-/Fracht-APIs (siehe Entscheidungen oben, ADR-0005 §1).

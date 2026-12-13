@@ -91,3 +91,5 @@
 - Zwei Tests aus 019 erwarteten bei Scheitern der Journal-Transaktion bzw. unlesbarem Eintrag kein Neuladen; sie erwarten jetzt eines (AC-32).
 - Nachgeholt aus dem Review zu 019: `woanders_geoeffnet` im Ablauf (erster Platz, Journal) und der Wächter in `FakeAdapter.journal_ersetzen`.
 - Offen: Anzeige der Meldung (Story 039), Übernahme in `LadeErgebnis` (Story 030), Web-Test des echten Neuladens (Stories 036, 039).
+
+Review 2026-12-13 (lead-programmer, unabhängig): `/code-review` APPROVED WITH SUGGESTIONS, `/story-done` COMPLETE WITH NOTES. Die zwei geänderten Erwartungen aus 019 (Journal-Transaktion scheitert, unlesbarer Block-Eintrag) folgen AC-32 und ADR-0002 §18; Code und Tests stimmen mit dem ADR überein. Hinweis: AC-32 nennt „`eintraege_fehlen` ist gesetzt“; bis Story 030 das Merkmal in `LadeErgebnis` übernimmt, belegt der Test nur `LadePipeline.Ergebnis.eintraege_fehlen()`. Der unlesbare Block-Eintrag ist im GDD-Wortlaut nicht ausdrücklich genannt (nur „Journal-Transaktion scheitert“); der Code behandelt ihn als Scheitern im Schritt Journal.

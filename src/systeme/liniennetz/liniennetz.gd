@@ -17,8 +17,6 @@ const ART_TAKT_SETZEN: StringName = &"takt_setzen"
 const ART_LINIE_AUFLOESEN: StringName = &"linie_aufloesen"
 ## Ablehnungsgrund, solange die Prüfkette der Art fehlt.
 const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
-## Fehlerart: ein fremdes Kommando erreicht das System.
-const FEHLER_KOMMANDOART: StringName = &"kommandoart_fremd"
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
 const FEHLER_ANWENDEN: StringName = &"anwenden_ohne_pruefung"
 ## Fehlerart: ein Ereignis erreicht das System, das keine Ereignisarten hat.
@@ -51,22 +49,27 @@ func api() -> LiniennetzApi:
 	return _api
 
 
+## Zustandsschlüssel `liniennetz`.
 func schluessel() -> StringName:
 	return _abschnitt.schluessel()
 
 
+## Version des Abschnitts: 1.
 func version() -> int:
 	return _abschnitt.version()
 
 
+## Schreibt den Abschnitt; Format und Reihenfolge stehen in [LiniennetzAbschnitt].
 func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 	_abschnitt.abschnitt_schreiben(schreiber)
 
 
+## Liest den Abschnitt auf einer Kopie; false bei Scheitern, der Zustand bleibt dann.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	return _abschnitt.abschnitt_lesen(leser, version_)
 
 
+## Unverdrahtete tiefe Kopie des Zustands für einen Fork.
 func kopieren() -> Fachsystem:
 	var kopie: Liniennetz = Liniennetz.new(_einstellungen, _regeldaten, _welt)
 	for linie: Linie in _abschnitt.zustand().linien():
@@ -84,12 +87,11 @@ func kommandoarten() -> Array[StringName]:
 	return [ART_TAKT_SETZEN, ART_LINIE_AUFLOESEN]
 
 
-## Lehnt ab, bis die Prüfketten der Stories 006 bis 009 stehen; eine fremde Art ist ein
-## Programmfehler und wird zusätzlich gemeldet.
+## Lehnt jede Art ab, bis die Prüfketten der Stories 006 bis 009 stehen. Die Prüfung ist
+## wirkungsfrei und meldet auch bei einer fremden Art keinen Fehler (ADR-0005 §4,
+## Wirkungsfreiheit); der Kern ordnet Kommandos über `kommandoarten()` zu.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	if not kommandoarten().has(kommando.art):
-		fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
 	ergebnis.angenommen = false
 	ergebnis.grund = GRUND_NICHT_UMGESETZT
 	return ergebnis

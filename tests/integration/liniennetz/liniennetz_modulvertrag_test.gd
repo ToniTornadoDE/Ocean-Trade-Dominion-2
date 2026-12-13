@@ -147,12 +147,14 @@ func test_api_ist_abstrakt_und_hat_die_signaturen() -> void:
 	assert_bool(_haus().api() is LiniennetzApi).is_true()
 
 
-func test_fremdes_kommando_wird_abgelehnt_und_meldet_fehler() -> void:
+func test_fremdes_kommando_wird_abgelehnt_und_pruefung_bleibt_wirkungsfrei() -> void:
 	var a: Aufbau = _bauen(_haus())
 	var k: Kommando = Kommando.new()
 	k.art = &"linie_anlegen"
+	var summe: String = _summe(a)
 	assert_bool(a.haus.kommando_pruefen(k).angenommen).is_false()
-	assert_int(a.kern.fehler_wert()).is_equal(1)
+	assert_int(a.kern.fehler_wert()).is_equal(0)
+	assert_str(_summe(a)).is_equal(summe)
 
 
 func test_api_fehlaufruf_unbekannter_linie_meldet_und_aendert_nichts() -> void:

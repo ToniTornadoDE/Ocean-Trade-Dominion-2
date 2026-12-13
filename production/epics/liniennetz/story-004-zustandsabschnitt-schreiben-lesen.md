@@ -96,9 +96,12 @@ Der Zustand liegt unter dem Schlüssel `liniennetz`, Version 1. Diese Story baut
 
 ## Completion Notes
 
-**Stand**: 2026-12-13, Status In Progress (offene Punkte unten)
+**Stand**: 2026-12-13, Status Complete (offene Punkte unten gehören zu anderen Stories)
 **Files**: `src/systeme/liniennetz/liniennetz_abschnitt.gd` (`LiniennetzAbschnitt`, RefCounted, hält `LiniennetzZustand`; Konstruktor `LiniennetzRegeldaten`, `WeltLeser`), `tests/integration/liniennetz/liniennetz_abschnitt_test.gd`.
 **Entscheidungen**: Flaches Format (Anzahl, je Linie Felder nach Regel 1, Listen für `haefen` und `abstaende`). `abschnitt_lesen` baut einen neuen Zustand und ersetzt den eigenen nur bei Erfolg; prüft zusätzlich Version == 1, Status im Enum, mindestens 2 Häfen, `quelle` streng aufsteigend, Anzahl >= 0, Restwerte. `WeltLeser` statt eigener `WeltdatenApi`, weil keine schmale Klasse existiert (`hat_kennung` liegt dort).
 **Offen**: (1) AC-50 Reservierungsteil nach Story 011. (2) AC-51 „Kern bleibt in Laden, Plätze bytegleich“ und AC-58 über Fake-Speicher und Kern laufen erst mit der Modulhülle (Story 005); hier belegt der Test Rückgabe `false`, unveränderten Zustand, Bytes- und Prüfsummengleichheit über Kodierer, Dekodierer und `Pruefsumme`. Die Kern-Seite von AC-51 deckt Kern-Story 032 ab.
 
 Koordinator 2026-12-13: Die Kern-Teile von AC-51 (Kern bleibt in Laden, beide Plätze bytegleich) und AC-58 (Lauf über den Kern mit Fake-Speicher) brauchen die Modulhülle aus liniennetz/005, und 005 hängt an dieser Story. Damit kein versteckter Zyklus entsteht, sind diese Teile als AC-B1 und AC-B2 nach liniennetz/005 verschoben; der Reservierungsteil von AC-50 bleibt bei Story 011. Der Abschnitt selbst ist durch 9 Tests belegt; Status Complete.
+
+Review 2026-12-13 (lead-programmer, unabhängig): `/code-review` APPROVED WITH SUGGESTIONS, `/story-done` COMPLETE WITH NOTES. AC-58, AC-52 und der Fensterteil sind durch Tests belegt; AC-50 (Ladeteil) und AC-51 (Rückgabe `false`, Zustand unverändert) ebenfalls. Der Reservierungsteil von AC-50 bleibt bei Story 011, die Kern-Teile von AC-51 und AC-58 sind bei liniennetz/005 (AC-B1/AC-B2, dort grün).
+Hinweise: Der Test deckt die Prüfungen Status außerhalb des Enums, weniger als 2 Häfen, nicht aufsteigende `quelle` und Nicht-Ganzzahl in Listen nicht einzeln ab (Code prüft sie). Als Nachtrag in einer späteren Story ergänzen.
