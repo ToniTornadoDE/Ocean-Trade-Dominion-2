@@ -1,12 +1,12 @@
 # Story 007: `KernEinstellungen`: Bauschalter `testbau` und `messbau`
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -58,6 +58,7 @@ Der Kern erfährt nur über ein Objekt `KernEinstellungen`, ob ein Testbau oder 
 ## Files
 
 - `src/kern/kern_einstellungen.gd`
+- `src/kern/kern.gd` (nur `_init` und `einstellungen()`)
 - `tests/unit/simulationskern/simulationskern_kern_einstellungen_test.gd`
 
 ---
@@ -74,7 +75,7 @@ Der Kern erfährt nur über ein Objekt `KernEinstellungen`, ob ein Testbau oder 
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_kern_einstellungen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] tests/unit/simulationskern/simulationskern_kern_einstellungen_test.gd vorhanden, Suite grün
 
 ---
 
@@ -82,3 +83,13 @@ Der Kern erfährt nur über ein Objekt `KernEinstellungen`, ob ein Testbau oder 
 
 - Depends on: None
 - Unlocks: `story-008-fachsystem-basis-und-modul-registrieren.md`, `story-013-spielzeit-und-zielzeit.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (deferred: none)
+**Deviations**: ADVISORY, Abweichung von Out of Scope: `Kern._init` friert die Einstellungen ein, meldet beide Schalter als Startfehler und `Kern.einstellungen()` gibt sie heraus (`src/kern/kern.gd`). Die Story-Kriterien nennen den Kern; Story 013 übernimmt und erweitert diese Verdrahtung. `src/kern/kern.gd` stand nicht unter Files.
+**Test Evidence**: tests/unit/simulationskern/simulationskern_kern_einstellungen_test.gd; `bash tools/ci/run-tests.sh` Exit 0 (295 Testfälle)
+**Reviewed by**: self, no independent review (Code-Review durch den Lead-Programmierer-Lauf, 2026-12-13)
+
+## Calls beyond the design
+- Kept: Einfrieren über Setter, die nach `einfrieren()` still verwerfen (`src/kern/kern_einstellungen.gd`). · kept 2026-12-13

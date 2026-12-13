@@ -1,7 +1,7 @@
 # Story 011: Testsysteme und KI-Stub
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -85,3 +85,13 @@ Die Kern-Tests laufen nicht gegen die echten Fachsysteme (die kommen in eigenen 
 
 - Depends on: `story-008-fachsystem-basis-und-modul-registrieren.md`, `story-009-fakes-uhr-scheibe-sichtbarkeit.md`
 - Unlocks: `story-012-sz-standardszenario-fixture.md`, `story-017-terminkalender-und-sekundengrenze.md`, `story-018-kommando-log-und-annahme.md`, `story-033-kontrollverlauf-regel-17.md`, `story-042-welt-gruenden.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing (`simulationskern_testsysteme_test.gd`, Suite grün)
+**Deviations**: Advisory: Überschreibungen ohne Doc-Kommentar (erben von `Fachsystem`). Die Fabrik prüft Vorgaben nur per `assert`. Der Review-Helfer der Engine-Spezialisten lief nicht.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_testsysteme_test.gd`
+**Reviewed by**: lead-programmer (manuelles /code-review: APPROVED WITH SUGGESTIONS, ohne Engine-Helfer)
+
+## Calls beyond the design
+- KI-Stub-Besitzer 2 (`ki_stub.gd`, `BESITZER`; GDD: KI-Reedereien 2 bis 4) und die Kommandoarten `test_ki_standard`/`test_ki_reaktion` · kept 2026-12-13

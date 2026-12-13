@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -83,3 +83,10 @@
 
 - Depends on: `production/epics/spielstand/story-002-rollback-fall-a.md`
 - Unlocks: alle weiteren Stories des Epics ab `production/epics/spielstand/story-004-fake-adapter-kern.md` (Gate „bestanden“)
+
+## Review-Stand 2026-12-13 (kein Abschluss)
+
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED, Story bleibt In Progress. Gate des Epics: Stories ab 004 setzen "bestanden" voraus, das liegt nicht vor.
+**Belegt (Chromium, nur Ersatz)**: Ablauf, Marke, Bewertung, Protokoll und Auswertung laufen (`ersatz=neuladen`, 3 von 3, Screenshot `production/qa/evidence/story-003-rollback-fall-b/`). Kein WebKit-Beleg.
+**Offen, Gerätenachweis**: AC-1 (20 von 20 Wischversuche am iPhone), AC-2 (Beobachtung zweiter Tab, offene Frage 484), AC-3 (Satz "bestanden" oder "Befund" und Rollback-Entscheid durch den Nutzer; Beleg `spielstand-webkit-rollback-fall-b.md` steht auf "wartet auf Gerät").
+**Hinweise (advisory)**: Wisch zwischen `oncomplete` und Marken-Update (`markeFertig`, `rollback_bruecke.js`) zählt als unterbrochen mit neuem Block; im Beleg als Grenze dokumentiert, erlaubt.

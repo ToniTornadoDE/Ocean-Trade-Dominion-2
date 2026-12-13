@@ -22,7 +22,7 @@ Grenzen: Ein Wisch kurz nach `oncomplete`, aber vor dem Marken-Update, gilt als 
 
 ## Chromium-Vorlauf (Ersatz, kein WebKit-Beleg)
 `&ersatz=neuladen` lädt die Seite 300 ms nach Transaktionsbeginn neu. Das ist ein Ersatz für das Wegwischen: Chromium rollt zurück, der Lauf belegt nur, dass Marke, Bewertung, Protokoll und Auswertung zusammenarbeiten. Zeilen tragen `ersatz: true`; `auswerten.py` zählt sie nur mit `--ersatz`.
-Ergebnis des Vorlaufs: wartet auf Koordinator (Chromium).
+Ergebnis des Vorlaufs: siehe Abschnitt "Chromium-Vorlauf mit Ersatz" unten (3 von 3, kein WebKit-Beleg).
 
 ## Gerätelauf (auszufüllen)
 | Feld | Wert |

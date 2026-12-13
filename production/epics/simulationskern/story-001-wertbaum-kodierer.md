@@ -1,12 +1,12 @@
 # Story 001: Wertbaum-Kodierer
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Wertbaum-Kodierer ist die Basis für Prüfsumme, Regeldaten-Abdruck und Spie
 
 *Aus `design/gdd/spielstand.md` (Kodierung des Wertbaums), eingegrenzt auf den Kodierer; der Platz-Kopf gehört zum Spielstand-Epic:*
 
-- [ ] **Spielstand AC-01** GIVEN die Tabelle {"b": 2^62+1, "a": −1}, WHEN sie kodiert und wieder dekodiert wird, THEN steht "a" vor "b", 2^62+1 steht als Typmarke `00` und `01 00 00 00 00 00 00 40` und kommt bitgleich zurück, und −1 steht als `00` und achtmal `FF`.
-- [ ] **Spielstand AC-02** GIVEN derselbe Wertbaum mit umgekehrter Einfügefolge von Tabellenpaaren, WHEN kodiert wird, THEN sind beide Blöcke byteweise gleich.
-- [ ] **Spielstand AC-04 (Kodierer-Teil)** GIVEN ein Wertbaum mit einer Tabelle aus Ganzzahl- und Text-Schlüsseln beziehungsweise mit einem Fließkommawert, WHEN kodiert wird, THEN scheitert das Kodieren, und der Fehler nennt den betroffenen Schlüssel.
+- [x] **Spielstand AC-01** GIVEN die Tabelle {"b": 2^62+1, "a": −1}, WHEN sie kodiert und wieder dekodiert wird, THEN steht "a" vor "b", 2^62+1 steht als Typmarke `00` und `01 00 00 00 00 00 00 40` und kommt bitgleich zurück, und −1 steht als `00` und achtmal `FF`.
+- [x] **Spielstand AC-02** GIVEN derselbe Wertbaum mit umgekehrter Einfügefolge von Tabellenpaaren, WHEN kodiert wird, THEN sind beide Blöcke byteweise gleich.
+- [x] **Spielstand AC-04 (Kodierer-Teil)** GIVEN ein Wertbaum mit einer Tabelle aus Ganzzahl- und Text-Schlüsseln beziehungsweise mit einem Fließkommawert, WHEN kodiert wird, THEN scheitert das Kodieren, und der Fehler nennt den betroffenen Schlüssel.
 
 ---
 
@@ -77,7 +77,7 @@ Der Wertbaum-Kodierer ist die Basis für Prüfsumme, Regeldaten-Abdruck und Spie
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_wertbaum_kodierer_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 15 Tests, bestanden
 
 ---
 
@@ -85,3 +85,14 @@ Der Wertbaum-Kodierer ist die Basis für Prüfsumme, Regeldaten-Abdruck und Spie
 
 - Depends on: None
 - Unlocks: `production/epics/simulationskern/story-014-pruefsumme.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: alle Kriterien bestanden, keine zurückgestellt
+**Deviations**: Advisory: `_schreibe_tabelle` (src/gemeinsam/wertbaum/wertbaum_kodierer.gd) liegt mit rund 38 Zeilen und geschätzt 11 Verzweigungen an der Grenze von 40 Zeilen und Komplexität 10; bei der nächsten Änderung in Schlüsselsammlung und Schreiben teilen.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_wertbaum_kodierer_test.gd` (15 Tests, bestanden); Suite `bash tools/ci/run-tests.sh` Exit 0, 297 Tests
+**Reviewed by**: self, no independent review (/code-review manuell durchgeführt: APPROVED WITH SUGGESTIONS)
+
+## Calls beyond the design
+- `MAX_TIEFE` = 64 als Schutz vor Stapelüberlauf (`wertbaum_kodierer.gd`); GDD und ADR nennen keine Grenze. · kept 2026-12-13
+- Fehlertext und Pfadformat (`$["a"][2]`, Text `Pfad: Ursache`) sind frei gewählt; bei gemischten Schlüsseln wird der erste Text-Schlüssel in Byte-Reihenfolge genannt (`wertbaum_kodierer.gd`). · kept 2026-12-13

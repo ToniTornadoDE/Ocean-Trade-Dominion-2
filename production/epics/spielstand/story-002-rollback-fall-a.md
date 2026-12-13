@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -82,3 +82,9 @@
 
 - Depends on: `production/epics/spielstand/story-001-testbau-aufbau.md`
 - Unlocks: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md`
+
+## Review-Stand 2026-12-13 (kein Abschluss)
+
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED, Story bleibt In Progress.
+**Belegt (Chromium)**: AC-1 (Transaktion mit mehreren `put`, `abort()`, neue Lesetransaktion; 5 von 5 Versuchen, Screenshot `production/qa/evidence/story-002-rollback-fall-a/`). Beweist nichts über WebKit.
+**Offen, Gerätenachweis**: AC-2 (50 von 50 Versuchen in Safari am iPhone) und AC-3 (Gerät, iOS, Safari-Version, Datum, Protokoll im Beleg `spielstand-webkit-rollback-fall-a.md`, Tabelle "Gerätelauf" steht auf "wartet auf Gerät").

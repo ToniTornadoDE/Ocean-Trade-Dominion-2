@@ -1,7 +1,7 @@
 # Story 010: `FakeSpeicher` mit Fehlermodi
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -79,3 +79,15 @@ Die Integrationstests zum Speichern und Laden brauchen einen Speicher, der Fehle
 
 - Depends on: `story-005-ports-uhr-scheibe-speicher.md`
 - Unlocks: `story-019-zustandsmaschine-und-annahmeregeln.md`, `story-027-journal-vor-wirkung.md`, `story-029-laden-und-platzwahl.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing (`simulationskern_fake_speicher_test.gd`, Suite grün)
+**Deviations**: Advisory: (1) ADR-0008 §3 skizziert 4 Modi, die Prosa 5, der Fake hat 8 (zusätzlich WOANDERS_GEOEFFNET, NICHT_VERFUEGBAR, SPEICHER_VOLL; Obermenge, die ADR-Skizze nennt nur die Form). (2) `journal_kuerzen(log_ende)` ist exklusiv (entfernt Index < log_ende; `log_ende` = nächster freier Index laut Spielstand-GDD); der Port-Doc-Kommentar sagt nur "bis". (3) Die Prüfung "beide Plätze enthalten sie" (Regel 9) macht der Fake nicht, sie gehört dem Spielstand. (4) Der Port-Doc-Kommentar nennt `speicher_voll`; der Fake hatte keinen Modus dafür, ergänzt im Review (`SPEICHER_VOLL`; bei `welt_anlegen` meldet er `gescheitert`, weil `welt_angelegt` den Wert nicht kennt). (5) Modi, die für eine Aufrufart nichts bedeuten (z. B. BESCHAEDIGEN auf KLEIN), fielen still auf NORMAL; jetzt `assert`. Offen: Gemeinsames Stück mit dem Spielstand-Epic (`FakeAdapter`) gibt es nicht, der Fake steht für sich.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_fake_speicher_test.gd`
+**Reviewed by**: lead-programmer (manuelles /code-review: APPROVED WITH SUGGESTIONS, ohne Engine-Helfer)
+
+## Calls beyond the design
+- `journal_kuerzen` entfernt Einträge unter `log_ende` (exklusiv) · kept 2026-12-13
+- Plätze wählt der Fake selbst (ungültiger, sonst niedrigere Sicherungsnummer), weil `platz_schreiben` keinen Platz übergibt · kept 2026-12-13
+- `SPEICHER_VOLL` bei `welt_anlegen` meldet `gescheitert` · kept 2026-12-13

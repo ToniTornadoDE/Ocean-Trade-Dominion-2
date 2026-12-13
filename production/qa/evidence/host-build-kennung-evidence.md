@@ -33,6 +33,6 @@ Hinweis: Godot 4.7.2 beendet sich nach dem fertigen Export mit Exit 132 (Absturz
 
 ## Offene Punkte
 
-- `.gitignore` Zeile 79 (`[Bb]uild/`) ignoriert `tools/build/`; das Skript ist nicht versioniert, solange die Regel bleibt.
+- `.gitignore` nimmt `tools/build/` und `export_presets.cfg` per Ausnahme (`!/tools/build/`, `!/export_presets.cfg`) aus; beide sind versioniert (geprüft 2026-12-13 mit `git ls-files`).
 - Ein unsauberer Arbeitsbaum ändert die Kennung nicht (kein `-dirty`).
 - Die Kennung ist Git-abhängig: ohne `.git` bricht `export` ab.

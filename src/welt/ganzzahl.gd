@@ -4,6 +4,7 @@
 class_name Ganzzahl
 extends RefCounted
 
+## Kleinster int64-Wert, −2^63; Startgrenze der negativen Akkumulation.
 const INT64_MIN: int = -9223372036854775808
 const _ZIFFER_0: int = 48
 const _ZIFFER_9: int = 57
@@ -30,18 +31,8 @@ static func lesen(roh: Variant) -> GanzzahlErgebnis:
 	var ende: int = i
 	if ende == start:
 		return GanzzahlErgebnis.fehler(&"nicht_ganzzahlig")
-	if ende - start > 1 and text.unicode_at(start) == _ZIFFER_0:
+	if not _grammatik_ok(text, start, ende):
 		return GanzzahlErgebnis.fehler(&"nicht_ganzzahlig")
-	if i < n:
-		if text.unicode_at(i) != _PUNKT:
-			return GanzzahlErgebnis.fehler(&"nicht_ganzzahlig")
-		i += 1
-		if i == n:
-			return GanzzahlErgebnis.fehler(&"nicht_ganzzahlig")
-		while i < n:
-			if text.unicode_at(i) != _ZIFFER_0:
-				return GanzzahlErgebnis.fehler(&"nicht_ganzzahlig")
-			i += 1
 	# Negativ akkumulieren: der Betrag von -2^63 passt sonst nicht in int64.
 	var wert: int = 0
 	for k: int in range(start, ende):
@@ -55,6 +46,21 @@ static func lesen(roh: Variant) -> GanzzahlErgebnis:
 	if wert == INT64_MIN:
 		return GanzzahlErgebnis.fehler(&"bereich")
 	return GanzzahlErgebnis.erfolg(-wert)
+
+
+# Prüft führende Null und den Rest nach den Ziffern: nichts, oder "." mit mindestens einer 0 und nur Nullen.
+static func _grammatik_ok(text: String, start: int, ende: int) -> bool:
+	var n: int = text.length()
+	if ende - start > 1 and text.unicode_at(start) == _ZIFFER_0:
+		return false
+	if ende == n:
+		return true
+	if text.unicode_at(ende) != _PUNKT or ende + 1 == n:
+		return false
+	for k: int in range(ende + 1, n):
+		if text.unicode_at(k) != _ZIFFER_0:
+			return false
+	return true
 
 
 static func _ist_ziffer(code: int) -> bool:

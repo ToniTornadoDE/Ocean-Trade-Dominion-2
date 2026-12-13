@@ -1,12 +1,12 @@
 # Story 004: HostUhr
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -30,9 +30,9 @@
 
 ## Acceptance Criteria
 
-- [ ] `HostUhr extends UhrPort` und liefert ganzzahlige Sekunden ab UTC-Epoche (abgerundet, nie gerundet).
-- [ ] Die Zeitquelle ist austauschbar (Callable, im Test ein fester Wert mit Nachkommastellen); ein Wert von x,999 liefert x.
-- [ ] `HostUhr` führt keine Plausibilitätsprüfung aus: Ein Rücksprung der Quelle wird unverändert durchgereicht.
+- [x] `HostUhr extends UhrPort` und liefert ganzzahlige Sekunden ab UTC-Epoche (abgerundet, nie gerundet).
+- [x] Die Zeitquelle ist austauschbar (Callable, im Test ein fester Wert mit Nachkommastellen); ein Wert von x,999 liefert x.
+- [x] `HostUhr` führt keine Plausibilitätsprüfung aus: Ein Rücksprung der Quelle wird unverändert durchgereicht.
 
 ---
 
@@ -67,7 +67,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_uhr_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created
 
 ---
 
@@ -75,3 +75,13 @@
 
 - Depends on: `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md` (Basisklasse `UhrPort`)
 - Unlocks: `production/epics/host/story-009-host-verdrahtung-kern.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing
+**Deviations**: Keine. Advisory: Quelle mit Wert außerhalb des int-Bereichs (Inf, NaN) wird nicht abgefangen, bewusst, da HostUhr nichts prüft.
+**Test Evidence**: tests/unit/host/host_uhr_test.gd (7 Tests, grün)
+**Reviewed by**: lead-programmer (Code-Review in dieser Sitzung; Engine-Helfer nicht gestartet, Engine-Prüfung durch den Reviewer selbst)
+
+## Calls beyond the design
+- Keine über das Design hinaus · kept 2026-12-13

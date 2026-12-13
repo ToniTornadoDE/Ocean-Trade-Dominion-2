@@ -1,12 +1,12 @@
 # Story 003: Zufall: `zufall_wert` und `zufall_bereich`
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Zufall wird je Ziehung aus Welt-Seed, Quelle, Ereignisart und Index abgeleitet, 
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-11** GIVEN Testvektoren einer externen MurmurHash3-x86-32-Referenz, WHEN `zufall_wert` sie rechnet, THEN stimmen alle bitgenau, und `mul32(7, 0xCC9E2D51)` ergibt 2555591991.
-- [ ] **AC-12** GIVEN (Wert, n) = (2555591991, 100), (2^32−1, 2^31), (w, 1), (w, 0), WHEN `zufall_bereich` rechnet, THEN sind die Ergebnisse 59, 2^31−1, 0, 0, und E steigt nur im Fall n = 0 um 1.
+- [x] **AC-11** GIVEN Testvektoren einer externen MurmurHash3-x86-32-Referenz, WHEN `zufall_wert` sie rechnet, THEN stimmen alle bitgenau, und `mul32(7, 0xCC9E2D51)` ergibt 2555591991.
+- [x] **AC-12** GIVEN (Wert, n) = (2555591991, 100), (2^32−1, 2^31), (w, 1), (w, 0), WHEN `zufall_bereich` rechnet, THEN sind die Ergebnisse 59, 2^31−1, 0, 0, und E steigt nur im Fall n = 0 um 1.
 
 ---
 
@@ -76,7 +76,7 @@ Zufall wird je Ziehung aus Welt-Seed, Quelle, Ereignisart und Index abgeleitet, 
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_zufall_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests, bestanden; Vektoren in `tests/fixtures/simulationskern/murmur3_vektoren.json`
 
 ---
 
@@ -84,3 +84,13 @@ Zufall wird je Ziehung aus Welt-Seed, Quelle, Ereignisart und Index abgeleitet, 
 
 - Depends on: `story-002-festkomma-arithmetik.md` (Fehlerzähler)
 - Unlocks: `story-004-zufall-index-pruefung.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: alle Kriterien bestanden, keine zurückgestellt
+**Deviations**: Keine. Bitgleichheit in Chrome und Safari bleibt Story 043, nicht Teil dieser Story.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_zufall_test.gd` (10 Tests, bestanden; Vektoren in `tests/fixtures/simulationskern/murmur3_vektoren.json`); Suite `bash tools/ci/run-tests.sh` Exit 0, 297 Tests
+**Reviewed by**: self, no independent review (/code-review manuell durchgeführt: APPROVED WITH SUGGESTIONS)
+
+## Calls beyond the design
+- `zufall_bereich` mit n > 2^31 liefert wie n = 0 das Ergebnis 0 und zählt E (`zufall.gd`); die Story nennt nur n = 0. · kept 2026-12-13

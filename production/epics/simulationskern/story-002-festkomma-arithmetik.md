@@ -1,12 +1,12 @@
 # Story 002: Festkomma-Arithmetik mit Fehlerzähler
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Kern rechnet nur mit Ganzzahlen. Diese Story baut die Rundungs- und Sättigu
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-07** GIVEN die Eingaben (4135575, 1000), (−4135575, 1000), (−500, 1000), (−7, 2), (7, −2), WHEN `rund_div` rechnet, THEN sind die Ergebnisse 4136, −4136, −1, −4, −4, und E bleibt unverändert.
-- [ ] **AC-08** GIVEN `rund_div(5, 0)` und ein `fest_mul`, dessen Betragsprodukt 2^63−1 übersteigt, WHEN gerechnet wird, THEN ist das Ergebnis 0 beziehungsweise ±(2^63−1) mit korrektem Vorzeichen, und E steigt je Fall um 1.
-- [ ] **AC-09** GIVEN `fest_mul(a, 0)` und `fest_mul(0, b)`, WHEN gerechnet wird, THEN ist das Ergebnis 0, und E bleibt unverändert.
+- [x] **AC-07** GIVEN die Eingaben (4135575, 1000), (−4135575, 1000), (−500, 1000), (−7, 2), (7, −2), WHEN `rund_div` rechnet, THEN sind die Ergebnisse 4136, −4136, −1, −4, −4, und E bleibt unverändert.
+- [x] **AC-08** GIVEN `rund_div(5, 0)` und ein `fest_mul`, dessen Betragsprodukt 2^63−1 übersteigt, WHEN gerechnet wird, THEN ist das Ergebnis 0 beziehungsweise ±(2^63−1) mit korrektem Vorzeichen, und E steigt je Fall um 1.
+- [x] **AC-09** GIVEN `fest_mul(a, 0)` und `fest_mul(0, b)`, WHEN gerechnet wird, THEN ist das Ergebnis 0, und E bleibt unverändert.
 
 ---
 
@@ -78,7 +78,7 @@ Der Kern rechnet nur mit Ganzzahlen. Diese Story baut die Rundungs- und Sättigu
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_festkomma_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 17 Tests, bestanden
 
 ---
 
@@ -86,3 +86,14 @@ Der Kern rechnet nur mit Ganzzahlen. Diese Story baut die Rundungs- und Sättigu
 
 - Depends on: None
 - Unlocks: `story-013-spielzeit-und-zielzeit.md`, `story-014-pruefsumme.md`, `story-015-besitzer-quelle-und-eingriffs-id.md`, `story-022-planungsformeln.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: alle Kriterien bestanden, keine zurückgestellt
+**Deviations**: Advisory: `fest_div` sättigt, sobald |a · skala| über 2^63−1 liegt, auch wenn das Ergebnis nach der Division passen würde; ADR und GDD sagen nur `rund_div(a · skala, b)`, die Story-Notiz nennt die Vorprüfung nur für `fest_mul`.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_festkomma_test.gd` (17 Tests, bestanden); Suite `bash tools/ci/run-tests.sh` Exit 0, 297 Tests
+**Reviewed by**: self, no independent review (/code-review manuell durchgeführt: APPROVED WITH SUGGESTIONS)
+
+## Calls beyond the design
+- `fest_div` zählt auch bei `skala = 0` als Fehler und gibt 0 (`festkomma.gd`); die Story nennt nur `b = 0`. · kept 2026-12-13
+- `fest_mul` mit `skala = 0` zählt über `rund_div` einen Fehler (`festkomma.gd`). · kept 2026-12-13

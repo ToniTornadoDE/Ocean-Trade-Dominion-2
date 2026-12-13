@@ -36,6 +36,10 @@ enum Modus {
 	WOANDERS_GEOEFFNET,
 	## Wirkt nicht und meldet &"nicht_verfuegbar" (beim Laden: L10, keine Datenbank).
 	NICHT_VERFUEGBAR,
+	## Wirkt nicht und meldet &"speicher_voll" (Quota-Fehler, ADR-0002 §1). Gilt für Schreibaufrufe
+	## außer ANLEGEN: [signal welt_angelegt] kennt den Wert nicht, dort meldet der Fake &"gescheitert".
+	## Beim Laden ist der Modus nicht sinnvoll und bricht den Test ab.
+	SPEICHER_VOLL,
 }
 
 const _ID_GRENZE: int = 2147483648 # 2^31
@@ -218,8 +222,10 @@ func laden_starten(_regeln: Regeldaten) -> void:
 			geladen.emit(_laden_l10(&"beanspruchen_gescheitert"))
 		Modus.VERSPAETET:
 			_offen.append({&"aufruf": Aufruf.LADEN, &"anwenden": _laden_ausfuehren})
-		_:
+		Modus.NORMAL:
 			geladen.emit(_laden_ausfuehren(false))
+		_:
+			assert(false, "Modus %d gilt nicht für den Aufruf LADEN" % modus)
 
 
 ## Schreibt einen Platz in den ungültigen oder, sonst, den mit der niedrigeren Sicherungsnummer.
@@ -328,7 +334,11 @@ func _auftrag(aufruf: Aufruf, anwenden: Callable) -> int:
 			if ist_platz:
 				_haengende_platzauftraege += 1
 			_offen.append({&"aufruf": aufruf, &"id": id, &"anwenden": anwenden})
+		Modus.SPEICHER_VOLL:
+			_melden(aufruf, id, &"gescheitert" if aufruf == Aufruf.ANLEGEN else &"speicher_voll")
 		Modus.BESCHAEDIGEN:
+			assert(aufruf != Aufruf.KUERZEN and aufruf != Aufruf.KLEIN,
+				"BESCHAEDIGEN gilt nur für PLATZ, JOURNAL und ANLEGEN")
 			_melden(aufruf, id, anwenden.call(true))
 		_:
 			_melden(aufruf, id, anwenden.call(false))

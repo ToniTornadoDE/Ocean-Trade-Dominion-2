@@ -1,7 +1,7 @@
 # Story 001: Ganzzahl-Parser und Zahlen-Grammatik
 
 > **Epic**: Weltdaten
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
@@ -32,10 +32,10 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 6, AC-14) und ADR-0004 (AC-RD-06), auf diese Story zugeschnitten:*
 
-- [ ] `"65"`, `"65.0"` und `"65.000"` ergeben 65, `"-0"` ergibt 0; `"65.5"`, `"6.5e1"`, `"+65"`, `"065"`, `" 65"`, `"65."`, `""` und die rohe JSON-Zahl 65 (auch Wahrheitswert und `null`) ergeben die Art `nicht_ganzzahlig`; der Wert wird nie gerundet.
-- [ ] `"9223372036854775807"` ergibt 2^63−1 bitgleich, `"9223372036854775808"` ergibt die Art `bereich`; `"-9223372036854775808"` ergibt −2^63.
-- [ ] Ein Feld mit der Endung `_milli` (etwa `"rumpf_fps_milli": "1000"`) liest als Ganzzahl 1000; ein Bruchwert wie `"1.5"` ergibt `nicht_ganzzahlig`.
-- [ ] Ein Architektur-Scan der Datei `src/welt/ganzzahl.gd` findet 0 Aufrufe von `to_float`, `to_int`, `float(` und `int(`.
+- [x] `"65"`, `"65.0"` und `"65.000"` ergeben 65, `"-0"` ergibt 0; `"65.5"`, `"6.5e1"`, `"+65"`, `"065"`, `" 65"`, `"65."`, `""` und die rohe JSON-Zahl 65 (auch Wahrheitswert und `null`) ergeben die Art `nicht_ganzzahlig`; der Wert wird nie gerundet.
+- [x] `"9223372036854775807"` ergibt 2^63−1 bitgleich, `"9223372036854775808"` ergibt die Art `bereich`; `"-9223372036854775808"` ergibt −2^63.
+- [x] Ein Feld mit der Endung `_milli` (etwa `"rumpf_fps_milli": "1000"`) liest als Ganzzahl 1000; ein Bruchwert wie `"1.5"` ergibt `nicht_ganzzahlig`.
+- [x] Ein Architektur-Scan der Datei `src/welt/ganzzahl.gd` findet 0 Aufrufe von `to_float`, `to_int`, `float(` und `int(`.
 
 ---
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_ganzzahl_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests, bestanden
 
 ---
 
@@ -80,3 +80,13 @@
 
 - Depends on: None
 - Unlocks: `production/epics/weltdaten/story-003-abdruck-kodierung.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: alle Kriterien bestanden, keine zurückgestellt
+**Deviations**: Review-Befund behoben: `Ganzzahl.lesen` hatte rund 40 Zeilen und zu viele Verzweigungen; die Grammatikprüfung nach den Ziffern steht jetzt in `_grammatik_ok`. Die Konstante `INT64_MIN` hat einen Doc-Kommentar.
+**Test Evidence**: `tests/unit/weltdaten/weltdaten_ganzzahl_test.gd` (9 Tests, bestanden); Suite `bash tools/ci/run-tests.sh` Exit 0, 297 Tests
+**Reviewed by**: self, no independent review (/code-review manuell durchgeführt: APPROVED WITH SUGGESTIONS)
+
+## Calls beyond the design
+- `Ganzzahl.lesen` liest `"-0"` als 0 und `"-0.0"` ebenso; die Grammatik erlaubt es, die Story nennt nur `"-0"`. · kept 2026-12-13

@@ -1,7 +1,7 @@
 # Story 005: Host-Eingänge Zeitzonen-Versatz und Build-Kennung
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -30,10 +30,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `HostEingaenge.zeitzone_versatz_s()` liefert im Web `-getTimezoneOffset() · 60` (Vorzeichen umgekehrt, Sekunden). Ein Test mit austauschbarer JS-Quelle prüft +120 min → −7 200 s und −60 min → +3 600 s.
-- [ ] Fehlt der Wert (Quelle liefert `null`, keinen Wert oder Unsinn), gilt 0.
-- [ ] `HostEingaenge.build_kennung()` liefert die Kennung aus Story 003 als Text mit höchstens 32 Byte; fehlt sie, liefert die Methode einen leeren Text (Annahme, in der Story bestätigen oder ändern).
-- [ ] Die JS-Quelle und die Kennungsquelle sind injizierbar, damit der Unit-Test ohne Browser läuft.
+- [x] `HostEingaenge.zeitzone_versatz_s()` liefert im Web `-getTimezoneOffset() · 60` (Vorzeichen umgekehrt, Sekunden). Ein Test mit austauschbarer JS-Quelle prüft +120 min → −7 200 s und −60 min → +3 600 s.
+- [x] Fehlt der Wert (Quelle liefert `null`, keinen Wert oder Unsinn), gilt 0.
+- [x] `HostEingaenge.build_kennung()` liefert die Kennung aus Story 003 als Text mit höchstens 32 Byte; fehlt sie, liefert die Methode einen leeren Text (Annahme, in der Story bestätigen oder ändern).
+- [x] Die JS-Quelle und die Kennungsquelle sind injizierbar, damit der Unit-Test ohne Browser läuft.
 
 ---
 
@@ -77,3 +77,15 @@
 
 - Depends on: `production/epics/host/story-003-build-kennung-im-export.md`, `production/epics/host/story-004-host-uhr.md`
 - Unlocks: `production/epics/host/story-009-host-verdrahtung-kern.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing
+**Deviations**: ADR-0003 §3 (Zeile 114) nennt `Time.get_time_zone_from_system()`; Code folgt TR-messung-002 (`Date.getTimezoneOffset`). Der Widerspruch ist gemeldet, die ADR nicht geändert.
+**Test Evidence**: tests/unit/host/host_eingaenge_test.gd (18 Tests, grün)
+**Reviewed by**: lead-programmer (Code-Review in dieser Sitzung; Engine-Helfer nicht gestartet, Engine-Prüfung durch den Reviewer selbst)
+
+## Calls beyond the design
+- Fehlende oder zu lange Kennung (über 32 Byte) liefert leeren Text; Annahme der Story bestätigt · kept 2026-12-13
+- Versatz über 24 Stunden, NaN, Inf oder Nicht-Zahl gilt als Unsinn und liefert 0; gebrochene Minuten werden gerundet · kept 2026-12-13
+- Außerhalb des Webs liefert der Versatz 0 · kept 2026-12-13

@@ -1,12 +1,12 @@
 # Story 008: Basisklasse `Fachsystem`, Systemordnung und `modul_registrieren`
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -84,7 +84,7 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd vorhanden, Suite grün
 
 ---
 
@@ -92,3 +92,13 @@ Jedes Fachsystem erbt von `Fachsystem` und meldet sich beim Kern mit `modul_regi
 
 - Depends on: `story-001-wertbaum-kodierer.md` (Wertbaum, siehe Implementation Notes), `story-006-ports-kommando-lesesicht-strom-nachweis.md`, `story-007-kern-einstellungen.md`
 - Unlocks: `story-011-testsysteme-und-ki-stub.md`, `story-013-spielzeit-und-zielzeit.md`, `story-014-pruefsumme.md`, `story-042-welt-gruenden.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 6/6 passing (deferred: none)
+**Deviations**: Keine. Review-Befund behoben: Kommentar in `src/kern/modul/fachsystem.gd` Zeile 3 nannte das Wort Engine (Kern-Scan); umformuliert.
+**Test Evidence**: tests/unit/simulationskern/simulationskern_modul_registrieren_test.gd; `bash tools/ci/run-tests.sh` Exit 0 (295 Testfälle)
+**Reviewed by**: self, no independent review (Code-Review durch den Lead-Programmierer-Lauf, 2026-12-13)
+
+## Calls beyond the design
+- Kept: `ApiRegister` wird über `Kern.api_anmelden(anbieter, rolle, objekt)` befüllt, geprüft gegen die Matrix (`src/kern/kern.gd`). · kept 2026-12-13

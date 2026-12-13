@@ -1,12 +1,12 @@
 # Story 006: Ports `KommandoPort`, `PrognosePort`, `LesesichtPort`, `EreignisstromPort`, `NachweisPort` und Datentypen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h; die Datentypen sind der Streitpunkt, bei Überschreitung teilen)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -78,7 +78,7 @@ Diese Story legt die fünf Ports an, über die andere Systeme mit dem Kern sprec
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd vorhanden, Suite grün
 
 ---
 
@@ -86,3 +86,13 @@ Diese Story legt die fünf Ports an, über die andere Systeme mit dem Kern sprec
 
 - Depends on: `story-005-ports-uhr-scheibe-speicher.md`
 - Unlocks: `story-008-fachsystem-basis-und-modul-registrieren.md`, `story-013-spielzeit-und-zielzeit.md`, `story-016-ereignisschluessel-und-warteschlange.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing (deferred: none)
+**Deviations**: Keine. Signaturen von `Snapshot`, `KernStatus`, `LogEintrag`, `Lesesicht`, `LesesichtRegister`, `HaltMarke`, `Invariante` sind Platzhalter, die spätere Stories füllen.
+**Test Evidence**: tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd; `bash tools/ci/run-tests.sh` Exit 0 (295 Testfälle)
+**Reviewed by**: self, no independent review (Code-Review durch den Lead-Programmierer-Lauf, 2026-12-13)
+
+## Calls beyond the design
+- Kept: Platzhalterfelder von `KernStatus` und `LogEintrag` (`src/kern/kern_status.gd`, `src/kern/log_eintrag.gd`) nach ADR-0007-Kurzfassung. · kept 2026-12-13

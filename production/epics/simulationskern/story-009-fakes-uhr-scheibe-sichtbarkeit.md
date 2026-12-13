@@ -1,12 +1,12 @@
 # Story 009: Fakes `FakeUhr`, `FakeScheibe`, `FakeSichtbarkeit`
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -83,3 +83,13 @@ Fast jede Story dieses Epics testet gegen diese Fakes. Kein anderes Epic baut si
 
 - Depends on: `story-005-ports-uhr-scheibe-speicher.md`
 - Unlocks: `story-011-testsysteme-und-ki-stub.md`, `story-013-spielzeit-und-zielzeit.md`, `story-019-zustandsmaschine-und-annahmeregeln.md`, `story-028-journal-frist-und-sichern-haengt.md`, `story-039-rangfolge-der-rechenarbeit.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing (Unit-Tests in `simulationskern_fakes_uhr_scheibe_test.gd`, Suite grün)
+**Deviations**: Advisory: Die Fakes tragen keine Doc-Kommentare an den Port-Überschreibungen (erbt von der Basis). Der Review-Helfer der Engine-Spezialisten lief nicht; das Review machte der Lead Programmer selbst.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_fakes_uhr_scheibe_test.gd`
+**Reviewed by**: lead-programmer (manuelles /code-review: APPROVED WITH SUGGESTIONS, ohne Engine-Helfer)
+
+## Calls beyond the design
+- Standardwerte `FakeScheibe`: Budget 8667 µs, 100 µs je Aufruf (`tests/support/fakes/fake_scheibe.gd`; das ADR-Beispiel nennt dieselben Zahlen) · kept 2026-12-13

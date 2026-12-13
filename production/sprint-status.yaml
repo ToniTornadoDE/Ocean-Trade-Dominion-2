@@ -31,101 +31,101 @@ stories:
     name: "Ports UhrPort, ScheibenPort, SpeicherPort"
     file: "production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-006"
     name: "Ports KommandoPort, PrognosePort, LesesichtPort, EreignisstromPort, NachweisPort und Datentypen"
     file: "production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-007"
     name: "KernEinstellungen: Bauschalter testbau und messbau"
     file: "production/epics/simulationskern/story-007-kern-einstellungen.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-001"
     name: "Wertbaum-Kodierer"
     file: "production/epics/simulationskern/story-001-wertbaum-kodierer.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-008"
     name: "Basisklasse Fachsystem, Systemordnung und modul_registrieren"
     file: "production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-002"
     name: "Festkomma-Arithmetik mit Fehlerzähler"
     file: "production/epics/simulationskern/story-002-festkomma-arithmetik.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-003"
     name: "Zufall: zufall_wert und zufall_bereich"
     file: "production/epics/simulationskern/story-003-zufall-wert-und-bereich.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-004"
     name: "Zufall: Ziehungsindex, Wiederholung und Unabhängigkeit"
     file: "production/epics/simulationskern/story-004-zufall-index-pruefung.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "host-004"
     name: "HostUhr"
     file: "production/epics/host/story-004-host-uhr.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "host-001"
     name: "Export-Presets Spieler und Messbau"
     file: "production/epics/host/story-001-export-presets-spieler-messbau.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "host-002"
     name: "Export-Preset Testbau mit Testgerüst-Szene"
     file: "production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-001"
     name: "Spike-Aufbau: Rollback-Szene im Testbau und Versuchsprotokoll"
     file: "production/epics/spielstand/story-001-testbau-aufbau.md"
@@ -157,53 +157,53 @@ stories:
     name: "Versionskennung im Export setzen"
     file: "production/epics/host/story-003-build-kennung-im-export.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-009"
     name: "Fakes FakeUhr, FakeScheibe, FakeSichtbarkeit"
     file: "production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "host-005"
     name: "Host-Eingänge Zeitzonen-Versatz und Build-Kennung"
     file: "production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-010"
     name: "FakeSpeicher mit Fehlermodi"
     file: "production/epics/simulationskern/story-010-fake-speicher.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-001"
     name: "Ganzzahl-Parser und Zahlen-Grammatik"
     file: "production/epics/weltdaten/story-001-ganzzahl-parser.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-011"
     name: "Testsysteme und KI-Stub"
     file: "production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"

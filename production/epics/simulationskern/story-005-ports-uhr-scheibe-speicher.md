@@ -1,12 +1,12 @@
 # Story 005: Ports `UhrPort`, `ScheibenPort`, `SpeicherPort`
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -79,7 +79,7 @@ Der Kern definiert die Ports, über die er Zeit, Rechenbudget und Speicher erhä
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_ports_hinein_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] tests/unit/simulationskern/simulationskern_ports_hinein_test.gd vorhanden, Suite grün
 
 ---
 
@@ -87,3 +87,13 @@ Der Kern definiert die Ports, über die er Zeit, Rechenbudget und Speicher erhä
 
 - Depends on: None
 - Unlocks: `story-006-ports-kommando-lesesicht-strom-nachweis.md`, `story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `story-010-fake-speicher.md`, `story-022-planungsformeln.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (deferred: none)
+**Deviations**: Keine. Hinweis: `PlatzKopf` ist vorläufig (Felder nicht durch ADR-0002 festgelegt; Story 029/042 und spielstand/story-012 schärfen sie). `src/welt/regeldaten.gd` ist Platzhalter.
+**Test Evidence**: tests/unit/simulationskern/simulationskern_ports_hinein_test.gd; `bash tools/ci/run-tests.sh` Exit 0 (295 Testfälle)
+**Reviewed by**: self, no independent review (Code-Review durch den Lead-Programmierer-Lauf, 2026-12-13)
+
+## Calls beyond the design
+- Kept: `PlatzKopf` mit vier Feldern (`spielzeit_s`, `schema_version`, `regeldaten_version`, `journal_basis`) in `src/kern/ports/platz_kopf.gd`; ADR nennt keine Felder. · kept 2026-12-13

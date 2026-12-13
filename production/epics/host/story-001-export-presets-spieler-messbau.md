@@ -1,12 +1,12 @@
 # Story 001: Export-Presets Spieler und Messbau
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -29,10 +29,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `export_presets.cfg` enthält ein Web-Preset „Spieler“ und ein Web-Preset „Messbau“, beide mit `variant/thread_support=false`, `variant/extensions_support=false` und Renderer Compatibility.
-- [ ] Nur das Messbau-Preset trägt das Feature-Tag `messbau`; ein Test liest die Datei und prüft beide Richtungen.
-- [ ] Beide Presets schließen `tests/` vom Export aus.
-- [ ] Beide Presets lassen sich headless mit den installierten Web-Exportvorlagen exportieren (Exit-Code 0); die Ausgabe liegt außerhalb des Repos (gitignored).
+- [x] `export_presets.cfg` enthält ein Web-Preset „Spieler“ und ein Web-Preset „Messbau“, beide mit `variant/thread_support=false`, `variant/extensions_support=false` und Renderer Compatibility.
+- [x] Nur das Messbau-Preset trägt das Feature-Tag `messbau`; ein Test liest die Datei und prüft beide Richtungen.
+- [x] Beide Presets schließen `tests/` vom Export aus.
+- [x] Beide Presets lassen sich headless mit den installierten Web-Exportvorlagen exportieren (Exit-Code 0); die Ausgabe liegt außerhalb des Repos (gitignored).
 
 ---
 
@@ -69,7 +69,7 @@
 **Story Type**: Config/Data
 **Required evidence**: Smoke-Check-Bericht `production/qa/smoke-[Datum].md` mit dem Exportlauf beider Presets (ADVISORY).
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created
 
 ---
 
@@ -77,3 +77,13 @@
 
 - Depends on: None
 - Unlocks: `production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md`, `production/epics/host/story-003-build-kennung-im-export.md`, `production/epics/host/story-020-spike-process-takt-und-max-fps.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing
+**Deviations**: Keine. Hinweis: ADR-0003-Presets um Testbau erweitert durch Story 002.
+**Test Evidence**: tests/unit/host/host_export_presets_test.gd (grün) und production/qa/smoke-2026-12-12.md (Exportlauf Spieler, Messbau: Exit 0)
+**Reviewed by**: lead-programmer (Code-Review in dieser Sitzung; Engine-Helfer nicht gestartet, Engine-Prüfung durch den Reviewer selbst)
+
+## Calls beyond the design
+- Spieler und Messbau schließen `tests/*` aus; Renderer-Prüfung liest `project.godot` (gl_compatibility) · kept 2026-12-13

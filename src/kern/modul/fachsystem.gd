@@ -1,6 +1,6 @@
 ## Basisklasse jedes Fachsystems (ADR-0005 §1, Key Interfaces; Nachtrag 2026-12-12).
 ##
-## Kein Knoten, keine Engine-Singletons. Ein System tritt beim Kern nur in dieser Form auf und
+## Kein Knoten, keine Singletons der Laufzeit. Ein System tritt beim Kern nur in dieser Form auf und
 ## meldet sich mit [method Kern.modul_registrieren] an. Die abstrakten Methoden sind Pflicht;
 ## die sieben Hooks haben Standardrümpfe und werden vom Kern in Systemordnung gerufen
 ## ([constant Kern.SYSTEMORDNUNG]). Ports und Objekte des Hosts kommen per Konstruktor, die APIs

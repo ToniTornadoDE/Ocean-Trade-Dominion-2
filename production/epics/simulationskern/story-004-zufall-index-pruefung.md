@@ -1,12 +1,12 @@
 # Story 004: Zufall: Ziehungsindex, Wiederholung und Unabhängigkeit
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Index einer Ziehung zählt je Quelle und Ereignisart und muss streng steigen
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-13** GIVEN zwei Läufe, von denen einer zusätzliche Ziehungen einer anderen Quelle macht, WHEN Quelle q mit Art a und Index i zieht, THEN ist der Wert in beiden Läufen gleich.
-- [ ] **AC-14** GIVEN für (q, a) wurde Index i gezogen, WHEN derselbe Index erneut gezogen wird, THEN ist der Wert derselbe, und E steigt um 1.
-- [ ] **AC-15** GIVEN (q, a) ohne bisherige Ziehung, WHEN die Indizes 0, 5, 3 und 6 nacheinander gezogen werden, THEN sind 0, 5 und 6 fehlerfrei, und nur bei 3 steigt E um 1.
+- [x] **AC-13** GIVEN zwei Läufe, von denen einer zusätzliche Ziehungen einer anderen Quelle macht, WHEN Quelle q mit Art a und Index i zieht, THEN ist der Wert in beiden Läufen gleich.
+- [x] **AC-14** GIVEN für (q, a) wurde Index i gezogen, WHEN derselbe Index erneut gezogen wird, THEN ist der Wert derselbe, und E steigt um 1.
+- [x] **AC-15** GIVEN (q, a) ohne bisherige Ziehung, WHEN die Indizes 0, 5, 3 und 6 nacheinander gezogen werden, THEN sind 0, 5 und 6 fehlerfrei, und nur bei 3 steigt E um 1.
 
 ---
 
@@ -76,7 +76,7 @@ Der Index einer Ziehung zählt je Quelle und Ereignisart und muss streng steigen
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_zufall_index_test.gd` — must exist and pass
 
-**Status**: [x] Created, 11 test functions, passing
+**Status**: [x] Created, 11 Tests, bestanden
 
 ---
 
@@ -84,3 +84,13 @@ Der Index einer Ziehung zählt je Quelle und Ereignisart und muss streng steigen
 
 - Depends on: `story-003-zufall-wert-und-bereich.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: alle Kriterien bestanden, keine zurückgestellt
+**Deviations**: Keine.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_zufall_index_test.gd` (11 Tests, bestanden); Suite `bash tools/ci/run-tests.sh` Exit 0, 297 Tests
+**Reviewed by**: self, no independent review (/code-review manuell durchgeführt: APPROVED WITH SUGGESTIONS)
+
+## Calls beyond the design
+- Ein Index über 2^32−1 zählt getrennt vom Indexverstoß, ein Aufruf kann E um 2 erhöhen (`zufall_zustand.gd`); das entspricht dem GDD-Edge-Case. · kept 2026-12-13

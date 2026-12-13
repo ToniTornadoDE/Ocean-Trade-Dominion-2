@@ -1,7 +1,7 @@
 # Evidenz: Spielstand-Story 001, Aufbau des Rollback-Spikes
 
 Story: `production/epics/spielstand/story-001-testbau-aufbau.md`
-Stand: 2026-12-12. Chromium-Lauf und iPhone stehen aus (siehe unten).
+Stand: 2026-12-13. Chromium-Lauf (2 Läufe) belegt, siehe unten. iPhone steht aus.
 
 ## Gebaut und geprüft
 

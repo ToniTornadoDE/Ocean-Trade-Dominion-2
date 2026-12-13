@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h; Spike mit fester Zeitgrenze)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-12
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -89,3 +89,10 @@
 
 - Depends on: `production/epics/host/story-002-export-preset-testbau-testgeruest-szene.md` (Preset und Platzhalter-Szene, anderes Epic)
 - Unlocks: `production/epics/spielstand/story-002-rollback-fall-a.md`, `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md`
+
+## Review-Stand 2026-12-13 (kein Abschluss)
+
+**Code-Review**: APPROVED WITH SUGGESTIONS. **story-done**: NOT ASSESSED, Story bleibt In Progress.
+**Belegt (Chromium)**: AC-1 (Szene startet über `?szene=rollback`), AC-3 (eigene IndexedDB, Block in Platz A, Protokolldatei je Versuch), vom AC-2 der Chromium-Teil (Screenshots `production/qa/evidence/story-001-testbau-aufbau/`, 2 Läufe OK).
+**Offen, Gerätenachweis**: AC-2, Teil "über HTTPS am iPhone öffnen". Nicht mit Playwright ersetzbar. Eintrag im Beleg `spielstand-webkit-rollback-aufbau.md`, Abschnitt iPhone.
+**Hinweise (advisory)**: `_aufbau()` in `testgeruest_rollback.gd` ist länger als 40 Zeilen; `fall_parameter` in `rollback_block.gd` hat Komplexität über 10. Beides bewusst hingenommen, Spike-Code nur unter `tests/web/`, wird nicht ins Spiel übernommen.

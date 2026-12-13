@@ -29,9 +29,20 @@ var _gestartet: bool = false
 var _startfehler: String = ""
 
 
-## [param einstellungen] sind die Bauschalter (nur gehalten; Prüfung und Einfrieren folgen mit Story 013).
+## [param einstellungen] sind die Bauschalter. Der Kern friert sie ein (nur lesbar nach dem Start).
+## Sind testbau und messbau zugleich gesetzt, ist das ein Programmfehler: [method startfehler]
+## nennt ihn, [method starten] gibt false zurück und es entsteht kein lauffähiger Kern.
+## Story 013 erweitert die Parameter.
 func _init(einstellungen: KernEinstellungen) -> void:
 	_einstellungen = einstellungen
+	_einstellungen.einfrieren()
+	if not _einstellungen.ist_gueltig():
+		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
+
+
+## Die eingefrorenen Bauschalter; dieselbe Instanz, die Fachsysteme nur lesen.
+func einstellungen() -> KernEinstellungen:
+	return _einstellungen
 
 
 ## Meldet ein Fachsystem an. Speichert nur: ob jede Stelle der Systemordnung genau einmal

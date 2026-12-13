@@ -84,6 +84,33 @@ func test_ids_sind_eindeutig_und_unter_2_hoch_31() -> void:
 	assert_int(eindeutig.size()).is_equal(5)
 
 
+# --- Modus speicher_voll ---
+
+func test_speicher_voll_meldet_ergebnis_ohne_zu_schreiben_und_gegenprobe_ok() -> void:
+	var speicher: FakeSpeicher = _geladener()
+	var auf: Aufnahme = Aufnahme.new(speicher)
+	speicher.modus_einmal(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.SPEICHER_VOLL)
+
+	var id_fehler: int = speicher.journal_anhaengen(1, _kommando(&"a"))
+	var anzahl_nach_fehler: int = speicher.journal_anzahl()
+	var id_gegenprobe: int = speicher.journal_anhaengen(1, _kommando(&"a"))
+
+	assert_array(auf.geschrieben).is_equal([[id_fehler, &"speicher_voll"], [id_gegenprobe, &"ok"]])
+	assert_int(anzahl_nach_fehler).is_equal(0)
+	assert_int(speicher.journal_anzahl()).is_equal(1)
+
+
+func test_speicher_voll_bei_welt_anlegen_meldet_gescheitert_weil_das_signal_den_wert_nicht_kennt() -> void:
+	var speicher: FakeSpeicher = _geladener()
+	var auf: Aufnahme = Aufnahme.new(speicher)
+	speicher.modus_einmal(FakeSpeicher.Aufruf.ANLEGEN, FakeSpeicher.Modus.SPEICHER_VOLL)
+
+	var id: int = speicher.welt_anlegen(_abschnitte(1), _kopf())
+
+	assert_array(auf.angelegt).is_equal([[id, &"gescheitert"]])
+	assert_int(speicher.platz_nummer(&"A")).is_equal(0)
+
+
 # --- Modus scheitern ---
 
 func test_scheitern_journal_meldet_gescheitert_und_schreibt_nichts() -> void:
