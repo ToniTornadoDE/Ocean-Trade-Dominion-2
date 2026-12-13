@@ -43,6 +43,8 @@ var _zaehl_anzahl: int = 0
 var _strom: Ereignisstrom = null
 # Kostensonde des Messbaus (Story 047); null im Spielerbetrieb, im Testbau und bei Forks.
 var _sonde: EreignisKostenSonde = null
+# Haken nach jedem gelaufenen Kommando (Story 052); ungültig im Lauf ohne Nachweis und bei Forks.
+var _kommando_haken: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -75,6 +77,14 @@ func strom_setzen(strom: Ereignisstrom) -> void:
 ## in einem Fork liest der Lauf die Uhr nie. Die Sonde ändert keinen Zustand.
 func sonde_setzen(sonde: EreignisKostenSonde) -> void:
 	_sonde = sonde
+
+
+## Hängt den Haken an, den der Lauf nach der Wirkung jedes gelaufenen Kommandos ruft (Story 052, ADR-0001
+## Nachweis-Schritt 5): `haken(kommando: Kommando, log_index: int, zeit_s: int, wirkung: Wirkung)`. Der Haken
+## gilt für Live und Wiedergabe, weil beide Wege Kommandos hier ausführen. Ein [method duplizieren]ter Lauf
+## (Fork) erbt ihn nicht.
+func kommando_haken_setzen(haken: Callable) -> void:
+	_kommando_haken = haken
 
 
 ## Plant ein Ereignis; Regeln wie [method EreignisWarteschlange.planen]. Gibt false zurück
@@ -151,7 +161,7 @@ func _eintrag_abarbeiten() -> bool:
 		_zaehl_anzahl = 0
 	var gelaufen: bool = false
 	if phase == EreignisSchluessel.PHASE_KOMMANDO:
-		gelaufen = _kommando_ausfuehren(ereignis)
+		gelaufen = _kommando_ausfuehren(ereignis) != null
 	elif _zaehl_anzahl >= _max_je_sekunde:
 		_nach_naechster_sekunde_verschieben(ereignis, phase, sekunde)
 	else:
@@ -176,18 +186,24 @@ func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
 	return true
 
 
-func _kommando_ausfuehren(ereignis: Ereignis) -> bool:
+# Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Liefert das
+# Fachsystem keine Wirkung, gilt eine leere.
+func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 	var kommando: Kommando = _kommandos.get(ereignis.nummer)
 	_kommandos.erase(ereignis.nummer)
 	if kommando == null:
 		_fehler.erhoehen()
-		return false
+		return null
 	var system: Fachsystem = _besitzer_kommando[kommando.art]
-	system.kommando_anwenden(kommando)
+	var wirkung: Wirkung = system.kommando_anwenden(kommando)
+	if wirkung == null:
+		wirkung = Wirkung.new()
 	if _strom != null:
 		_strom.kommando_aufnehmen(kommando)
 	_abschluss_melden()
-	return true
+	if _kommando_haken.is_valid():
+		_kommando_haken.call(kommando, ereignis.nummer, _spielzeit.sekunden(), wirkung)
+	return wirkung
 
 
 # Zeit steigt um 1, Phase, Quelle und Nummer bleiben. E steigt je Verschiebung um 1 (zusätzlich

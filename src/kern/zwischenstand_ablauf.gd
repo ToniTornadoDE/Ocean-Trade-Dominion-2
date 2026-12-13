@@ -46,6 +46,8 @@ func _init(verlauf: KernFork.Verlauf, dienst: KommandoDienst, verwaltung: Kontro
 	_besuch = besuch
 	_fenster = fenster
 	_max_s = fenster_max_s
+	# Schritt 5 meldet der Lauf, sobald das Kommando gewirkt hat (mit der echten Wirkung, Story 052).
+	_verlauf.lauf.kommando_haken_setzen(_angenommen_melden)
 
 
 ## Bindet die [JournalFrist] (Story 028, AC-77): Solange ein Schreiben auf seine Bestätigung wartet oder der
@@ -88,18 +90,17 @@ func senden(kommando: Kommando, uhr_s: int) -> PruefErgebnis:
 		_besuch.kommando_angenommen(uhr_s, eingriff, zeit)
 		if eingriff:
 			_fenster.eingriff_melden(zeit)
-	_angenommen_melden(sendung, ergebnis.log_index, zeit)
 	grenze_fragen()
 	return ergebnis
 
 
-# Schritt 5: meldet die Annahme dem Nachweis (mit leerer Wirkung, solange der EreignisLauf keine liefert)
-# und legt die zurückgegebenen Aufträge in die Verwaltung.
-func _angenommen_melden(sendung: Kommando, log_index: int, zeit: int) -> void:
-	if _nachweis == null:
+# Schritt 5: Haken des Laufs nach der Wirkung eines Kommandos. Meldet Spielerkommandos dem Nachweis (Kopie,
+# Log-Index, Zeit, Wirkung) und legt die zurückgegebenen Aufträge in die Verwaltung.
+func _angenommen_melden(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> void:
+	if _nachweis == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
 		return
 	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
-			KommandoLog.kopiere_kommando(sendung), log_index, zeit, Wirkung.new())
+			KommandoLog.kopiere_kommando(kommando), log_index, zeit, wirkung)
 	for auftrag: KontrollAuftrag in auftraege:
 		_verwaltung.auftrag_ablegen(auftrag)
 

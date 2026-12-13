@@ -78,6 +78,18 @@ var _journal_weg: JournalWeg
 # Die vom Kern selbst gebaute Frist; eine über journal_frist_anbinden gesetzte gehört dem Aufrufer.
 var _eigene_frist: JournalFrist
 var _gruendung: GruendungAblauf
+# Klasse-B-Werte für Besuch und Fenster (Story 052); -1, solange keine Klasse-B-Werte übernommen sind.
+var _besuch_pause_s: int = -1
+var _fenster_min_s: int = -1
+var _fenster_max_s: int = -1
+var _takt_s: int = -1
+# Klasse A (VORLÄUFIG gesetzt über kontroll_grenzen_setzen); die Verwaltung rechnet 0 als 1.
+var _zwischenstand_max: int = 0
+var _kontroll_versuche_max: int = 0
+var _besuch: Besuch
+var _fenster: Fenster
+var _verwaltung: KontrollVerwaltung
+var _zwischenstand: ZwischenstandAblauf
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -169,21 +181,65 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 	_uhr_lesen()
 	if _rechnet:
 		_zustand.zeigen()
+		_oeffnen_pruefen()
 
 
 ## Übernimmt die Klasse-B-Werte des Kerns aus dem Block `klasse_b` der Klasse-B-Datei (Name auf Text, ADR-0004 §2).
-## Der Kern liest `journal_frist_ms` selbst mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg]
-## und [JournalFrist] bei jedem Aufbau seiner Teile (Story 051, AC-1). Fehlt der Wert oder ist er keine
-## gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück; der Kern
-## verdrahtet dann kein Journal. Der Aufruf gehört vor [method laden_starten] und [method welt_gruenden]: er wirkt
-## auf Teile, die danach entstehen. Der Wert wirkt nur auf Annahme und Zustand, nie auf Prüfsumme oder Regeldaten-Version.
+## Der Kern liest `journal_frist_ms`, `besuch_pause_s`, `fenster_min_s`, `fenster_max_s` und `zuletzt_aktiv_takt_s`
+## selbst mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg], [JournalFrist], [Besuch], [Fenster] und
+## [ZwischenstandAblauf] bei jedem Aufbau seiner Teile (Story 051, AC-1; Story 052, AC-1). Fehlt ein Wert oder ist
+## er keine gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück;
+## der Kern übernimmt dann nichts und verdrahtet kein Journal. Der Aufruf gehört vor [method laden_starten] und
+## [method welt_gruenden]: er wirkt auf Teile, die danach entstehen. Die Werte wirken nur auf Annahme und Zustand,
+## nie auf Prüfsumme oder Regeldaten-Version.
 func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
-	var roh: Variant = klasse_b.get("journal_frist_ms", klasse_b.get(&"journal_frist_ms"))
-	var ergebnis: GanzzahlErgebnis = Ganzzahl.lesen(roh)
-	if not ergebnis.ok or ergebnis.wert < 0:
-		return _fehler_merken("klasse_b_uebernehmen: journal_frist_ms fehlt oder ist ungültig")
-	_journal_frist_ms = ergebnis.wert
+	var werte: Dictionary = {}
+	for name: StringName in [&"journal_frist_ms", &"besuch_pause_s", &"fenster_min_s", &"fenster_max_s",
+			&"zuletzt_aktiv_takt_s"]:
+		var ergebnis: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
+		if not ergebnis.ok or ergebnis.wert < 0:
+			return _fehler_merken("klasse_b_uebernehmen: %s fehlt oder ist ungültig" % name)
+		werte[name] = ergebnis.wert
+	_journal_frist_ms = werte[&"journal_frist_ms"]
+	_besuch_pause_s = werte[&"besuch_pause_s"]
+	_fenster_min_s = werte[&"fenster_min_s"]
+	_fenster_max_s = werte[&"fenster_max_s"]
+	_takt_s = werte[&"zuletzt_aktiv_takt_s"]
 	return true
+
+
+## Setzt `zwischenstand_max` und `kontroll_versuche_max` (Klasse A) für die [KontrollVerwaltung]. VORLÄUFIG wie
+## [method ereignisse_je_sekunde_setzen]; wirkt auf Teile, die danach entstehen (die Verwaltung rechnet 0 als 1).
+func kontroll_grenzen_setzen(zwischenstand_max: int, kontroll_versuche_max: int) -> void:
+	_zwischenstand_max = maxi(0, zwischenstand_max)
+	_kontroll_versuche_max = maxi(0, kontroll_versuche_max)
+
+
+## Der [ZwischenstandAblauf] des Kerns (Schritte 1 bis 6, Story 052); null vor dem Start und ohne Klasse-B-Werte
+## ([method klasse_b_uebernehmen]). Baut bei Bedarf die Teile des Kerns.
+func zwischenstand_ablauf() -> ZwischenstandAblauf:
+	if not _gestartet:
+		return null
+	_maschine_bauen()
+	return _zwischenstand
+
+
+## Der [Besuch] des Kerns; null unter denselben Bedingungen wie [method zwischenstand_ablauf].
+func besuch() -> Besuch:
+	zwischenstand_ablauf()
+	return _besuch
+
+
+## Das [Fenster] des Kerns; null unter denselben Bedingungen wie [method zwischenstand_ablauf].
+func fenster() -> Fenster:
+	zwischenstand_ablauf()
+	return _fenster
+
+
+## Die [KontrollVerwaltung] des Kerns; null unter denselben Bedingungen wie [method zwischenstand_ablauf].
+func kontroll_verwaltung() -> KontrollVerwaltung:
+	zwischenstand_ablauf()
+	return _verwaltung
 
 
 ## Der [KommandoDienst] des Kerns, bei Bedarf gebaut; null vor dem erfolgreichen Start. VORLÄUFIG, bis der
@@ -306,11 +362,11 @@ func scheiben_geplant() -> int:
 	return _scheiben_geplant
 
 
-## Rechnet bis zur Zielzeit: das echte [Nachholen] läuft Scheibe für Scheibe zu Ende (mit denselben
+## Rechnet bis zur Zielzeit (nicht, solange die Frist sperrt, siehe [method nachholen_scheibe]): das echte [Nachholen] läuft Scheibe für Scheibe zu Ende (mit denselben
 ## Ereignissen und Kommandos wie live). Gibt false zurück, wenn der Kern nicht rechnet, pausiert ist
 ## oder die Spielzeit sich nicht bewegt. Der Host rechnet je Bild mit [method nachholen_scheibe].
 func auf_zielzeit_vorruecken() -> bool:
-	if not _rechnet or _zustand.zustand() == KernZustand.PAUSIERT:
+	if not _rechnet or _zustand.zustand() == KernZustand.PAUSIERT or _frist_sperrt():
 		return false
 	_maschine_bauen()
 	var vorher: int = _spielzeit.sekunden()
@@ -327,7 +383,7 @@ func auf_zielzeit_vorruecken() -> bool:
 ## Rechnet eine Scheibe des laufenden [Nachholen] und gibt die Zahl der gelaufenen Ereignisse und
 ## Kommandos zurück; 0, wenn nichts nachzuholen ist. Nach der letzten Scheibe steht der Kern in Live.
 func nachholen_scheibe() -> int:
-	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN:
+	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN or _frist_sperrt():
 		return 0
 	return _nachholen.scheibe_rechnen()
 
@@ -528,7 +584,9 @@ func _uhr_lesen() -> void:
 		_scheiben_geplant = 0
 		_zustand.zur_rueckfrage()
 		return
-	_status.grund = &""
+	# „Sichern hängt“ behält seinen Grund: nur Neuladen oder Gründung löst ihn (Story 052, AC-4).
+	if not _zustand.haengt():
+		_status.grund = &""
 	_scheiben_geplant = 0 if _spielzeit.abwesenheit(_uhr_s) == 0 else -1
 
 
@@ -620,6 +678,42 @@ func _journal_verdrahten() -> void:
 	_journal_frist = _eigene_frist
 	if _sichtbar_bekannt:
 		_eigene_frist.zeit_setzen(_sichtbar_ms)
+	_besuch_verdrahten()
+
+
+# Baut Besuch, Fenster, Verwaltung und ZwischenstandAblauf über denselben Verlauf wie der Dienst; Fenster und
+# Ablauf erhalten dieselbe Frist wie der Kern (Story 052, AC-1). VORLÄUFIG ohne Welt-Seed: Zufall und Seed des
+# Hauptverlaufs legt Story 050 an; ein Zwischenstand-Fork zieht nicht.
+func _besuch_verdrahten() -> void:
+	var verlauf: KernFork.Verlauf = KernFork.Verlauf.new()
+	verlauf.systeme = _geordnet
+	verlauf.schlange = _schlange
+	verlauf.lauf = _lauf
+	verlauf.spielzeit = _spielzeit
+	verlauf.fehler = _fehler_port.zaehler()
+	verlauf.besitz = _besitz
+	verlauf.log = _log
+	verlauf.zufall = ZufallZustand.new()
+	_verwaltung = KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis)
+	_besuch = Besuch.new(_speicher, _besuch_pause_s, _takt_s)
+	_fenster = Fenster.new(_speicher, _nachweis, _fenster_min_s)
+	_fenster.frist_anbinden(_journal_frist)
+	_zwischenstand = ZwischenstandAblauf.new(verlauf, _dienst, _verwaltung, _nachweis, _lesesichten, _besuch,
+			_fenster, _fenster_max_s)
+	_zwischenstand.frist_anbinden(_journal_frist)
+
+
+# true, solange ein Schreiben auf Bestätigung wartet oder „Sichern hängt“ gilt: dann rechnet der Kern nicht.
+func _frist_sperrt() -> bool:
+	return _journal_frist != null and (_journal_frist.offen() or _journal_frist.haengt())
+
+
+# Ein Öffnen (Rückkehr aus Pausiert): Besuch feststellen, dann das Fenster öffnen lassen; die Zielzeit geht über die
+# Frist in den kleinen Eintrag, und bis zu seiner Bestätigung rechnet der Kern nicht.
+func _oeffnen_pruefen() -> void:
+	if _besuch == null or not _besuch.oeffnen_feststellen(_uhr_s):
+		return
+	_fenster.oeffnen(zielzeit_s())
 
 
 # Löst Weg und Frist des alten Aufbaus vom Speicher, damit eine späte Antwort nichts mehr bewirkt.
@@ -632,6 +726,10 @@ func _journal_loesen() -> void:
 		if _journal_frist == _eigene_frist:
 			_journal_frist = null
 		_eigene_frist = null
+	_besuch = null
+	_fenster = null
+	_verwaltung = null
+	_zwischenstand = null
 
 
 # Verwerfen der alten Welt bei der Gründung: Warteschlange, Kommandos des Laufs, Log, Besitz, Fehlerzähler und

@@ -1181,11 +1181,11 @@ stories:
     name: "Kern-Zusammenführung Besuch, Fenster, Zwischenstände"
     file: "production/epics/simulationskern/story-052-kern-zusammenfuehrung-besuch-fenster-zwischenstaende.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-030"
     name: "Mit dem Kern: Laden bis zur Übernahme (Schritte 6 bis 11)"
     file: "production/epics/spielstand/story-030-kern-laden-uebernahme.md"
