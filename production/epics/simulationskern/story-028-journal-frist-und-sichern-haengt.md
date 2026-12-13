@@ -35,7 +35,7 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 *Aus `design/gdd/simulationskern.md`:*
 
 - [ ] **AC-73** GIVEN ein Fake-Speicher, der einen Journal-Eintrag nie beantwortet, WHEN `journal_frist_ms` verstreicht, THEN ist der Kern in Pausiert, schreibt nicht mehr und meldet „Sichern hängt“; beim Neuladen wirkt das Kommando genau dann, wenn sein Eintrag im Journal steht.
-- [ ] **AC-77** GIVEN ein Öffnen ab `fenster_min_s` und ein Fake-Speicher, der den kleinen Eintrag mit der Zielzeit nie beantwortet beziehungsweise bestätigt, WHEN die Zielzeit geschrieben wird, THEN rechnet der Kern im ersten Fall 0 Ereignisse und ist nach `journal_frist_ms` in Pausiert mit „Sichern hängt“; im zweiten endet das Fenster nach Schließen und Neuladen ohne neuen Platz an derselben Zielzeit, und der gesicherte Hauptwert ist gleich.
+- [x] **AC-77** GIVEN ein Öffnen ab `fenster_min_s` und ein Fake-Speicher, der den kleinen Eintrag mit der Zielzeit nie beantwortet beziehungsweise bestätigt, WHEN die Zielzeit geschrieben wird, THEN rechnet der Kern im ersten Fall 0 Ereignisse und ist nach `journal_frist_ms` in Pausiert mit „Sichern hängt“; im zweiten endet das Fenster nach Schließen und Neuladen ohne neuen Platz an derselben Zielzeit, und der gesicherte Hauptwert ist gleich.
 - [ ] **AC-78** GIVEN ein offener Journal-Eintrag, WHEN der Tab versteckt wird und der Speicher erst nach dem Wiedersichtbarwerden bestätigt, THEN rechnet der Kern dazwischen 0 Ereignisse, die Frist zählt nur sichtbare Zeit, das Kommando wirkt zuerst, und erst danach wechselt der Kern nach Nachholen, wenn der Rückstand `live_rueckstand_max_s` übersteigt; bestätigt der Speicher noch im versteckten Tab, wirkt das Kommando, und der Kern geht danach nach Pausiert.
 
 ---
@@ -60,6 +60,7 @@ Bleibt die Bestätigung eines Journal-Eintrags länger als `journal_frist_ms` (2
 
 - `src/kern/journal_frist.gd` (neu)
 - `src/kern/journal_weg.gd`, `src/kern/kommando_dienst.gd`, `src/kern/kern_zustand.gd` (geändert)
+- `src/kern/zwischenstand_ablauf.gd` (Sperre `frist_anbinden`, Review 2026-12-13), `tests/integration/simulationskern/simulationskern_zielzeit_haengt_test.gd`
 - `src/kern/kern.gd` (additiv: `journal_frist_anbinden`, `sichtbare_zeit_setzen`, Kopf von `sichtbarkeit_setzen`)
 - `tests/integration/simulationskern/simulationskern_journal_frist_test.gd`
 
@@ -116,3 +117,9 @@ gleicher Hauptwert gehören zu Story 037/038. „Rechnet 0 Ereignisse“ ist nur
 
 AC-77 Fall 2 vollständig: `Fenster.frist_anbinden(JournalFrist)` schreibt die Zielzeit über `JournalFrist.klein_schreiben`; `tests/integration/simulationskern/simulationskern_zielzeit_haengt_test.gd` belegt Fall 1 (nie beantwortet: Spielzeit unverändert, nach `journal_frist_ms` Pausiert mit `sichern_haengt`, keine Meldung an den Nachweis; Gegenprobe mit Antwort) und Fall 2 (Neuladen ohne neuen Platz: `Fenster.zielzeit_uebernehmen`, Fensterende an derselben Zielzeit, gleicher Hauptwert 11). Suite 1338 Tests, Exit 0. Review nur als Selbstprüfung. story-done: COMPLETE WITH NOTES.
 **Offen (ADVISORY)**: `kern.gd` ruft `JournalFrist.klein_schreiben` beim Öffnen noch nicht selbst; das gehört in die Kern-Zusammenführung (S10-07/051, `kern.gd` ist dort gesperrt). „Rechnet 0 Ereignisse“ ist über unveränderte Spielzeit belegt, nicht über eine Sperre im `EreignisLauf`.
+
+## Unabhängiges Review 2026-12-13 (lead-programmer, Sprint 5)
+
+**code-review**: Engine-Prüfung (Helfer) NOT ASSESSED, kein Agent-Werkzeug im Lauf; eigene Phasen: APPROVED WITH SUGGESTIONS nach Fix. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete.
+- Befund (war BLOCKING, behoben) `tests/.../simulationskern_zielzeit_haengt_test.gd` Fall 1: "rechnet 0 Ereignisse" war nicht belegt. Der Test rechnete nie, und nichts sperrte das Rechnen (`JournalFrist.offen()` hatte keinen Aufrufer). Beobachtet rot (2 Fehlschläge: Spielzeit 121610 und 121620 statt T). Fix: `ZwischenstandAblauf.frist_anbinden`, `rechnen_bis` rechnet bei offener oder abgelaufener Frist nichts. Test ruft jetzt `rechnen_bis` vor und nach der Frist; Gegenprobe rechnet mit Antwort.
+- ADVISORY: Das Fenster-Ende-Rechnen im echten Kern (`kern.gd`, `EreignisLauf`) hat noch keine solche Sperre; Verdrahtung gehört in 051. AC-73 und AC-78 sind nicht Gegenstand dieses Reviews (Kästchen unverändert).

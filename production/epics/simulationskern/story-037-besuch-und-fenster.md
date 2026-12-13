@@ -34,10 +34,10 @@ Ein Besuch ist die Zeit zwischen zwei Öffnen. Als Öffnen gilt jede Rückkehr n
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-40** GIVEN eine Pause im Zustand Pausiert von `besuch_pause_s` − 1 beziehungsweise `besuch_pause_s` Sekunden, WHEN der Tab wieder sichtbar wird, THEN setzt im ersten Fall derselbe Besuch fort und das Fenster läuft weiter; im zweiten beginnt ein neuer Besuch, und das Fenster läuft nach Regel 17 weiter, solange `fenster_min_s` nicht erreicht ist.
-- [ ] **AC-62** GIVEN eine Unterbrechung, nach der die Uhr `besuch_pause_s` − 1 beziehungsweise `besuch_pause_s` Sekunden nach dem letzten `zuletzt_aktiv` steht, einmal als Neuladen und einmal als Rückstand ohne Sichtbarkeitssignal, WHEN der Kern weiterläuft, THEN setzt im ersten Fall derselbe Besuch fort, im zweiten gilt in beiden Varianten ein Öffnen.
-- [ ] **AC-63** GIVEN ein offenes Fenster, WHEN ein Öffnen vor `fenster_min_s`, ein Öffnen ab `fenster_min_s` beziehungsweise ein neuer Eingriff vor `fenster_min_s` eintritt, THEN läuft das Fenster im ersten Fall weiter, endet im zweiten an der Zielzeit und im dritten zum Zeitpunkt des Eingriffs.
-- [ ] **AC-67** GIVEN ein Öffnen nach langer Pause, ein Eingriff und ein Neuladen vor dem ersten Takt von `zuletzt_aktiv_takt_s`, WHEN ein zweiter Eingriff folgt, THEN gehören beide zum selben Besuch, und das Fenster bleibt offen.
+- [x] **AC-40** GIVEN eine Pause im Zustand Pausiert von `besuch_pause_s` − 1 beziehungsweise `besuch_pause_s` Sekunden, WHEN der Tab wieder sichtbar wird, THEN setzt im ersten Fall derselbe Besuch fort und das Fenster läuft weiter; im zweiten beginnt ein neuer Besuch, und das Fenster läuft nach Regel 17 weiter, solange `fenster_min_s` nicht erreicht ist.
+- [x] **AC-62** GIVEN eine Unterbrechung, nach der die Uhr `besuch_pause_s` − 1 beziehungsweise `besuch_pause_s` Sekunden nach dem letzten `zuletzt_aktiv` steht, einmal als Neuladen und einmal als Rückstand ohne Sichtbarkeitssignal, WHEN der Kern weiterläuft, THEN setzt im ersten Fall derselbe Besuch fort, im zweiten gilt in beiden Varianten ein Öffnen.
+- [x] **AC-63** GIVEN ein offenes Fenster, WHEN ein Öffnen vor `fenster_min_s`, ein Öffnen ab `fenster_min_s` beziehungsweise ein neuer Eingriff vor `fenster_min_s` eintritt, THEN läuft das Fenster im ersten Fall weiter, endet im zweiten an der Zielzeit und im dritten zum Zeitpunkt des Eingriffs.
+- [x] **AC-67** GIVEN ein Öffnen nach langer Pause, ein Eingriff und ein Neuladen vor dem ersten Takt von `zuletzt_aktiv_takt_s`, WHEN ein zweiter Eingriff folgt, THEN gehören beide zum selben Besuch, und das Fenster bleibt offen.
 
 ---
 
@@ -93,3 +93,11 @@ Ein Besuch ist die Zeit zwischen zwei Öffnen. Als Öffnen gilt jede Rückkehr n
 **Review**: nur Selbstprüfung der Kernphasen, kein eigener /code-review-Lauf. story-done: COMPLETE WITH NOTES.
 **Eigene Entscheidungen**: (1) Der fortgesetzte Besuch nach Neuladen wird aus Log und `zuletzt_aktiv` abgeleitet: Ein Eingriff gehört dazu, wenn `zuletzt_aktiv` − Eingriffszeit < `besuch_pause_s`. Kein neuer Speicher. (2) Der Kern entscheidet, ob ein Öffnen das Fenster beendet (`Fenster.oeffnen`); den Nachweis erreicht nur `zielzeit_bestaetigt` nach Bestätigung. (3) Ist die Zielzeit hinter `grenze_s`, endet das Fenster an der Grenze.
 **Offen**: Besuch und Fenster hängen noch nicht in `kern.gd` (Zusammenführung, simulationskern/051; kein Edit in `kern.gd` in dieser Story). Die Fensterdaten nach Neuladen mit neuerem Platz kommen aus `NachweisPort.zuruecksetzen` (Story 040/041).
+
+## Unabhängiges Review 2026-12-13 (lead-programmer, Sprint 5)
+
+**code-review**: Engine-Prüfung NOT ASSESSED (kein Agent-Werkzeug); eigene Phasen: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Suite Exit 0.
+- ADVISORY AC-40/AC-62: Auslöser (Zustand Pausiert, Tab sichtbar, Neuladen gegen Rückstand) laufen nur über direkte Aufrufe von `Besuch.oeffnen_feststellen`; das Verdrahten steht in 051.
+- ADVISORY AC-67 (Test): `neu.besuch.laden(klein)` ohne `letzter_eingriff_s`; die Ableitung in `Besuch.laden` ist im Test nur in AC-62 berührt.
+- ADVISORY ungetestet: `Besuch.takt`, `Besuch.verstecken`, Wiederholung nach gescheitertem Schreiben, `Fenster.oeffnen` mit Zielzeit hinter `grenze_s`, Scheitern des kleinen Eintrags ohne Frist.
+- ADVISORY `besuch.gd`/`fenster.gd`: Das Muster `_sofort_id` steht doppelt.

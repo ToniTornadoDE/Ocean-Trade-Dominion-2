@@ -99,3 +99,9 @@ weggelassenen. Fix in `Kontrollverlauf`: vor dem Senden springt der Bereich-0-Z�
 
 **Entscheidung**: Der Z채hler springt auch bei einem im Fork abgelehnten Kommando vor (die ID bleibt verbraucht,
 keine Wiederverwendung).
+
+## Unabh채ngiges Review 2026-12-13 (lead-programmer, Sprint 5)
+
+**code-review**: Engine-Pr체fung NOT ASSESSED (kein Agent-Werkzeug); eigene Phasen: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Suite Exit 0.
+- ADVISORY `src/kern/kontrollverlauf.gd` `_kennungen_uebernehmen`: nutzt nur die erste `neue_quellen`-ID; ein Kommando mit Stammobjekten mehrerer Besitzer oder Bereiche w체rde die Z채hler der 체brigen nicht vorziehen. Heute legt ein Spielerkommando nur Bereich 0 des Spielers an. Steht der Z채hler schon hinter der ID, geschieht nichts, ohne Fehlermeldung.
+- ADVISORY Test AC-65: belegt Anzahl und Gleichheit der Bewegungen von B, nicht Wert f체r Wert die Ziehungen von A vor dem Eingriff.

@@ -29,6 +29,7 @@ var _besuch: Besuch
 var _fenster: Fenster
 var _max_s: int
 var _letzte_grenze_s: int = -1
+var _frist: JournalFrist = null
 
 
 ## [param verlauf] und [param dienst] gehören dem Hauptverlauf (oder dem geladenen Platz bei der
@@ -45,6 +46,12 @@ func _init(verlauf: KernFork.Verlauf, dienst: KommandoDienst, verwaltung: Kontro
 	_besuch = besuch
 	_fenster = fenster
 	_max_s = fenster_max_s
+
+
+## Bindet die [JournalFrist] (Story 028, AC-77): Solange ein Schreiben auf seine Bestätigung wartet oder der
+## Kern in „Sichern hängt“ ist, rechnet [method rechnen_bis] nichts.
+func frist_anbinden(frist: JournalFrist) -> void:
+	_frist = frist
 
 
 ## Das offene Fenster.
@@ -81,13 +88,20 @@ func senden(kommando: Kommando, uhr_s: int) -> PruefErgebnis:
 		_besuch.kommando_angenommen(uhr_s, eingriff, zeit)
 		if eingriff:
 			_fenster.eingriff_melden(zeit)
-	if _nachweis != null:
-		var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
-				KommandoLog.kopiere_kommando(sendung), ergebnis.log_index, zeit, Wirkung.new())
-		for auftrag: KontrollAuftrag in auftraege:
-			_verwaltung.auftrag_ablegen(auftrag)
+	_angenommen_melden(sendung, ergebnis.log_index, zeit)
 	grenze_fragen()
 	return ergebnis
+
+
+# Schritt 5: meldet die Annahme dem Nachweis (mit leerer Wirkung, solange der EreignisLauf keine liefert)
+# und legt die zurückgegebenen Aufträge in die Verwaltung.
+func _angenommen_melden(sendung: Kommando, log_index: int, zeit: int) -> void:
+	if _nachweis == null:
+		return
+	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
+			KommandoLog.kopiere_kommando(sendung), log_index, zeit, Wirkung.new())
+	for auftrag: KontrollAuftrag in auftraege:
+		_verwaltung.auftrag_ablegen(auftrag)
 
 
 ## Schritt 6: fragt den Nachweis nach der nächsten Grenze; -1 ohne Nachweis.
@@ -125,8 +139,11 @@ func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, jou
 ## Rechnet bis [param ziel_s]. Liegt die Grenze des Fensters davor, läuft der Hauptverlauf zuerst bis
 ## zu ihr (alle Ereignisse und Kommandos dieser Sekunde, kein späteres), und der Nachweis sichert über
 ## [method NachweisPort.fensterende_erreicht] (Form (a)) den Hauptwert genau einmal; dann geht es weiter.
-## Gibt true zurück, wenn ein Fensterende gemeldet wurde.
+## Gibt true zurück, wenn ein Fensterende gemeldet wurde. Wartet die gebundene [JournalFrist] auf eine
+## Bestätigung oder ist sie abgelaufen, geschieht nichts und die Antwort ist false.
 func rechnen_bis(ziel_s: int) -> bool:
+	if _frist != null and (_frist.offen() or _frist.haengt()):
+		return false
 	var gemeldet: bool = false
 	if _fenster.ist_offen():
 		var grenze: int = _fenster.t_ende() if _fenster.t_ende() >= 0 else _fenster.grenze_s()

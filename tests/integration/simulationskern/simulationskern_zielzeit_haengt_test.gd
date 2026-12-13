@@ -22,6 +22,7 @@ func before_test() -> void:
 	_frist_ms = SzFabrik.klasse_b_lesen(SzFabrik.KERN_REGELN)[&"journal_frist_ms"]
 	_frist = JournalFrist.new(_frist_ms, _zustand, null, _a.speicher)
 	_a.fenster.frist_anbinden(_frist)
+	_a.zwischenstand.frist_anbinden(_frist)
 	_a.besuch.oeffnen_feststellen(T)
 
 
@@ -38,8 +39,11 @@ func test_ac77_fall1_zielzeit_ohne_antwort_rechnet_nicht_und_pausiert_nach_der_f
 	assert_bool(_a.fenster.oeffnen(T + _min())).is_true()
 	# Assert: Warten ohne Rechnen, nach der Frist Pausiert mit „Sichern hängt“, nie eine Meldung an den Nachweis
 	assert_bool(_frist.offen()).is_true()
+	_a.zwischenstand.rechnen_bis(T + _min() + 10)
 	assert_int(_a.verlauf.spielzeit.sekunden()).is_equal(T)
 	_frist.zeit_setzen(_frist_ms + 1)
+	_a.zwischenstand.rechnen_bis(T + _min() + 20)
+	assert_int(_a.verlauf.spielzeit.sekunden()).is_equal(T)
 	assert_str(String(_zustand.zustand())).is_equal("pausiert")
 	assert_str(String(_status.grund)).is_equal("sichern_haengt")
 	assert_bool(_a.nachweis.aufrufe.any(func(s: String) -> bool: return s.begins_with("zielzeit"))).is_false()
@@ -50,6 +54,8 @@ func test_ac77_fall1_gegenprobe_mit_antwort_meldet_die_zielzeit_und_bleibt_in_li
 	_frist.zeit_setzen(0)
 	assert_bool(_a.fenster.oeffnen(T + _min())).is_true()
 	assert_bool(_frist.offen()).is_false()
+	_a.zwischenstand.rechnen_bis(T + _min() + 10)
+	assert_int(_a.verlauf.spielzeit.sekunden()).is_equal(T + _min() + 10)
 	assert_str(String(_zustand.zustand())).is_equal("live")
 	assert_bool(_a.nachweis.aufrufe.has("zielzeit:%d" % (T + _min()))).is_true()
 
