@@ -19,8 +19,11 @@ const GRUND_ZWISCHENSTAND_FEHLT: StringName = &"zwischenstand_fehlt"
 ## Grund: [member kontroll_versuche_max] Versuche brachen ab.
 const GRUND_VERSUCHE_ERSCHOEPFT: StringName = &"versuche_erschoepft"
 
+## Status: Der Auftrag wartet auf einen Versuch oder läuft.
 const STATUS_OFFEN: StringName = &"offen"
+## Status: Der Versuch hat den Halt erreicht und das Ergebnis geliefert.
 const STATUS_FERTIG: StringName = &"fertig"
+## Status: Das Ergebnis lautet "nicht ermittelt"; kein weiterer Versuch startet.
 const STATUS_NICHT_ERMITTELT: StringName = &"nicht_ermittelt"
 
 

@@ -105,3 +105,11 @@ Das Ergebnis eines Eingriffs ist die Differenz eines Werts zwischen Hauptverlauf
 - ADR/GDD sagen nicht, wie echte KI-Systeme im Fork auf `fork.kommandos` verdrahtet werden (Hook in `Fachsystem`/`KernFork.erzeugen` fehlt); der Planer (Story 036/038) muss das lösen.
 - Eingriffs-ID und neue Stammobjekt-IDs späterer Kommandos vergibt der Fork neu: Story 034.
 - `Kern`/`Planer` ruft `Kontrollverlauf` noch nicht (Story 036/038).
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Workflow `full` für simulationskern; GDD Regel 17, ADR-0001 Entscheidung 3 und 4 gegen Code gelesen.
+- AC-35 und AC-36 sind durch Tests belegt (`test_ac35_...`, `test_ac36_...` mit 1, 2 und 5 KI-Kommandos). Der Fork ruft den Nachweis nie; `Kontrollverlauf.rechnen` ruft `kontrolle_am_halt` einmal (Test).
+- ADR-Abweichung (ADVISORY): Der Hook `Fachsystem.fork_verdrahten` (aus 036) ist ein achter Hook; ADR-0005 nennt "genau sieben". Nachtrag "Freigabe offen" in `docs/architecture/adr-0005-fachsystem-modulvertrag.md` geschrieben.
+- ADVISORY: `kontrollverlauf.gd` `rechnen` gibt bei `halt.t_s < t_z` still false zurück; der Planer (037/038) muss das als Fehler behandeln. Offen, nicht in dieser Story.
+- ADVISORY: Das Ergebnis "Haupt minus Kontrolle" wird nur im Test gebildet; der Kern bildet keine Differenz (gehört dem Nachweis, ADR-0006).

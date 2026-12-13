@@ -98,3 +98,10 @@ Ist die Schema-Version neuer als der Build, scheitert ein Systemschlüssel oder 
 - Befund (ADVISORY) AC-46: `Laden` hält keinen Bezug zum Kern. Die Aussagen "Kern bleibt in Laden" und "Prüfsumme gleich" gelten auch ohne jede Wirkung von `gescheitert()`; die Gegenprobe (gültiger Platz) ändert `kern.zustand()` ebenso nicht. Belegt ist nur die Einordnung L4 bis L9 und dass `Laden` nichts schreibt. Der echte Nachweis folgt mit der Verdrahtung in `Kern`.
 - Behoben: L6 (beide Plätze ungültig) zählt in `gescheitert()`, war aber ungetestet und überschneidet sich mit `ohne_platz()`; neuer Test `test_ac46_beide_plaetze_ungueltig_...` (kein Platz-Schreiben, keine neue Welt ohne Bestätigung).
 - L8 und L9 sind in `gescheitert()` ohne Test und ohne dokumentierte Bedeutung im Kern (`LadeErgebnis` nennt nur "L4 bis L9"). Offen für das Spielstand-Epic.
+
+## Review 2026-12-13 (lead-programmer, zweiter unabhängiger Blick, Sprint 9)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Workflow `full`.
+- AC-46 und AC-48 sind so belegt, wie `Laden` und `KontrollVerwaltung` heute existieren (Laden hält keinen Bezug zum Kern, die Verwaltung hängt nicht im Kern). Die Aussagen "Kern bleibt in Laden" und "Zwischenstände gleich durch Laden" gelten dort auch ohne Wirkung der geprüften Pfade und diskriminieren nicht; die Wirkung hängt an Story 049 (Kern-Zusammenführung Laden). Vor deren Abschluss ist AC-46/AC-48 gegen die Kern-Seite nicht belegt.
+- AC-48 Zwischenstände: `test_ac48_geaenderte_klasse_b_datei_laesst_abdruck_der_zwischenstaende_gleich` baut die Verwaltung unabhängig vom geladenen SZ; die Gegenprobe (geänderter Spielzustand) belegt, dass `abdruck()` etwas sieht.
+- Kein Befund in `nachholen.gd`, `kern.gd`, `laden.gd`-Änderungen der Parallelinstanz (nicht angefasst).

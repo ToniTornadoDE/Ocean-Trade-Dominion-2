@@ -106,3 +106,13 @@ Es bestehen höchstens `zwischenstand_max` (2) Zwischenstände. Ein dritter mach
 - `Kern` hält Warteschlange, Log und Besitz noch nicht und ruft `KontrollVerwaltung` nicht; Verdrahtung mit dem Besuchsablauf (Reihenfolge Manifest Schritt 1 bis 6) steht aus (Story 037/038).
 - Die Abbruch-Seam der Kern-Seam-Klasse (ADR-0008 §6) fehlt noch; der Test löst den Abbruch über `versuch_abgebrochen` aus.
 - Rangfolge/Drosselung: Story 039. Das Serialisieren des Zwischenstands für das Journal/den Spielstand bleibt Sache des Spielstand-Epics.
+
+## Review 2026-12-13 (lead-programmer, unabhängig)
+
+**code-review**: APPROVED WITH SUGGESTIONS. **story-done**: COMPLETE WITH NOTES, Status bleibt Complete. Workflow `full`.
+- AC-37 und AC-38 sind belegt (Abbruch in jedem Versuch, fehlender Zwischenstand, drei Verläufe in Rechenfolge, Verdrängung, nie mehr als `zwischenstand_max`).
+- Behoben: Doc-Kommentare der drei `STATUS_*`-Konstanten in `src/kern/kontroll_verwaltung.gd` fehlten.
+- ADR-Abweichung (ADVISORY): `Fachsystem.fork_verdrahten` ist ein achter Hook gegen ADR-0005 ("genau sieben"). Nachtrag "Freigabe offen" in ADR-0005 geschrieben.
+- ADVISORY: `test_ac48_geaenderte_klasse_b_aendert_abdruck_der_zwischenstaende_nicht` ändert nur Zahlen in einem Dictionary, das keine der beteiligten Klassen liest; der Test belegt die Konstruktorgrenze (nur Klasse A), nicht eine Wirkung. Der echte Nachweis hängt an der Kern-Verdrahtung (Story 049/037/038).
+- ADVISORY: `versuch_abgebrochen` meldet erst beim Erreichen des Maximums; ein Abbruch ohne laufenden Versuch (Versuche 0) ändert nichts. Gewollt, aber ungetestet.
+- Die Abbruch-Seam (ADR-0008 §6) fehlt weiter; offen für die Verdrahtung.
