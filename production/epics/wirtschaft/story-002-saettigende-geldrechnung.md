@@ -1,12 +1,12 @@
 # Story 002: Sättigende Geldrechnung und Fehlerzähler-Senke
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@ Alle Summen in Konto, Hauptbuch und Summe seit Spielbeginn sättigen bei ±(2^63
 
 *Aus GDD `design/gdd/wirtschaft-und-abrechnung.md` (Formulas „Geld“; AC-34 prüft die Sättigung im Stichtag, Story 015). Das GDD hat für die Funktion allein keine eigene AC-Nummer:*
 
-- [ ] GIVEN a = 2^63−1−100 und b = 1 000, WHEN `geld_addieren(a, b, senke)` rechnet, THEN ist das Ergebnis 2^63−1, und die Senke zählt genau 1 Fehler.
-- [ ] GIVEN a = −(2^63−1)+100 und b = −1 000, WHEN gerechnet wird, THEN ist das Ergebnis −(2^63−1), und die Senke zählt genau 1 Fehler.
-- [ ] GIVEN a = 2^63−1−100 und b = 100, WHEN gerechnet wird, THEN ist das Ergebnis genau 2^63−1, und die Senke zählt 0 Fehler (die Grenze selbst ist gültig).
-- [ ] GIVEN zwei Werte, deren Summe in GDScript umliefe (2^63−1 und 1), WHEN gerechnet wird, THEN liefert die Funktion 2^63−1 und kein negatives Ergebnis.
+- [x] GIVEN a = 2^63−1−100 und b = 1 000, WHEN `geld_addieren(a, b, senke)` rechnet, THEN ist das Ergebnis 2^63−1, und die Senke zählt genau 1 Fehler.
+- [x] GIVEN a = −(2^63−1)+100 und b = −1 000, WHEN gerechnet wird, THEN ist das Ergebnis −(2^63−1), und die Senke zählt genau 1 Fehler.
+- [x] GIVEN a = 2^63−1−100 und b = 100, WHEN gerechnet wird, THEN ist das Ergebnis genau 2^63−1, und die Senke zählt 0 Fehler (die Grenze selbst ist gültig).
+- [x] GIVEN zwei Werte, deren Summe in GDScript umliefe (2^63−1 und 1), WHEN gerechnet wird, THEN liefert die Funktion 2^63−1 und kein negatives Ergebnis.
 
 ---
 
@@ -76,7 +76,7 @@ Alle Summen in Konto, Hauptbuch und Summe seit Spielbeginn sättigen bei ±(2^63
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_geld_rechnung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 7 Tests grün
 
 ---
 
@@ -84,3 +84,17 @@ Alle Summen in Konto, Hauptbuch und Summe seit Spielbeginn sättigen bei ±(2^63
 
 - Depends on: `production/epics/simulationskern/story-002-festkomma-arithmetik.md`
 - Unlocks: `production/epics/wirtschaft/story-006-datenmodell-konto-und-hauptbuch.md`, `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13 · **Urteil story-done**: COMPLETE
+
+- Umgesetzt: `GeldRechnung.geld_addieren` und `geld_subtrahieren`, statisch, Prüfung vor der Rechnung (`b > 0 and a > GRENZE - b`, `b < 0 and a < -GRENZE - b`).
+- AC 1 bis 4 belegt durch `test_addieren_ueber_obergrenze_saettigt_und_zaehlt`, `test_addieren_unter_untergrenze_saettigt_und_zaehlt`, `test_addieren_genau_auf_grenze_ist_gueltig`, `test_max_plus_eins_wird_nicht_negativ`. Zusatz: Subtraktion, gewöhnliche Summe, Senke sättigt selbst.
+- Entscheidung Senke: der vorhandene `Fehlerzaehler` des Kerns (wie bei `Festkomma`), kein neues Objekt und kein Callable. `Kern.fehler_melden` existiert noch nicht; Wirtschaft reicht später den Zähler des Kerns durch. Ändert sich die Senke auf ein Callable, bleibt nur die Signatur zu ändern.
+- Subtraktion: `-b` ist bei b in ±GRENZE sicher, da −2^63 ausgeschlossen ist (Eingabevertrag wie in `Festkomma`).
+- Nicht gebaut: Divisionen (über `Festkomma.rund_div`), Stichtag-Sättigung (Story 015).
+- Suite: 526 Tests, 1 Fehlschlag in fremdem Test `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` (`test_platz_beginnt_mit_lwss_und_hat_92_byte_kopf`, parallele Story spielstand/008). Eigene 7 Tests grün.
+- Review: nur Selbstprüfung (keine Helfer-Agenten verfügbar), keine Befunde.

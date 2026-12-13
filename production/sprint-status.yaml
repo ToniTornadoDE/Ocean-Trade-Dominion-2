@@ -437,8 +437,8 @@ stories:
     name: "Sättigende Geldrechnung und Fehlerzähler-Senke"
     file: "production/epics/wirtschaft/story-002-saettigende-geldrechnung.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
