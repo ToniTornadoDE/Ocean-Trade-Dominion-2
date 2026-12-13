@@ -1,12 +1,12 @@
 # Story 003: Zustandsklasse der Linie und tiefe Kopie
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,11 +34,11 @@ Diese Story legt den Zustand fest: die Klasse `Linie` mit ihrer festen Feldliste
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-3** GIVEN die Linie [1, 2, 3], WHEN die Hafenfolge je Richtung gelesen wird, THEN lautet sie `hin` [1, 2, 3] und `zurueck` [3, 2, 1], die Wendehäfen sind 1 und 3; Folgen mit 2 und mit 4 Häfen sind darstellbar.
-- [ ] **AC-6 (Teil Zustand)** GIVEN eine Linie, WHEN `takt_stufe` und Status geändert und der Zustand kopiert wird, THEN ist `haefen` unverändert und die Hafenliste der Kopie ein eigenes Objekt.
-- [ ] GIVEN eine Linie mit gefüllten Fenstern, WHEN `kopieren()` läuft und die Kopie verändert wird, THEN bleibt das Original bytegleich.
-- [ ] GIVEN ein neu angelegtes Linienobjekt, THEN sind `takt_seit`, `letzte_abfahrt` und `letzte_gefahren` beider Richtungen −1 und beide `abstaende` leer (Grundlage von AC-1).
-- [ ] Die Klasse hat keine Felder für Eingriffs-ID oder Tags (Reflexionstest über die Feldliste).
+- [x] **AC-3** GIVEN die Linie [1, 2, 3], WHEN die Hafenfolge je Richtung gelesen wird, THEN lautet sie `hin` [1, 2, 3] und `zurueck` [3, 2, 1], die Wendehäfen sind 1 und 3; Folgen mit 2 und mit 4 Häfen sind darstellbar.
+- [x] **AC-6 (Teil Zustand)** GIVEN eine Linie, WHEN `takt_stufe` und Status geändert und der Zustand kopiert wird, THEN ist `haefen` unverändert und die Hafenliste der Kopie ein eigenes Objekt.
+- [x] GIVEN eine Linie mit gefüllten Fenstern, WHEN `kopieren()` läuft und die Kopie verändert wird, THEN bleibt das Original bytegleich.
+- [x] GIVEN ein neu angelegtes Linienobjekt, THEN sind `takt_seit`, `letzte_abfahrt` und `letzte_gefahren` beider Richtungen −1 und beide `abstaende` leer (Grundlage von AC-1).
+- [x] Die Klasse hat keine Felder für Eingriffs-ID oder Tags (Reflexionstest über die Feldliste).
 
 ---
 
@@ -83,7 +83,7 @@ Diese Story legt den Zustand fest: die Klasse `Linie` mit ihrer festen Feldliste
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_zustand_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/liniennetz/liniennetz_zustand_test.gd` besteht (9 Fälle; Gesamtsuite Exit 0, 616 Fälle)
 
 ---
 
@@ -91,3 +91,16 @@ Diese Story legt den Zustand fest: die Klasse `Linie` mit ihrer festen Feldliste
 
 - Depends on: None
 - Unlocks: `production/epics/liniennetz/story-004-zustandsabschnitt-schreiben-lesen.md`, `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`, `production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13
+
+- Umgesetzt: `Linie` (Felder in Reihenfolge von Regel 1, `quelle`/`besitzer`/Hafenfolge ohne Setter, `KEINE` aus `RichtungZustand`), `RichtungZustand` (`letzte_abfahrt`, `letzte_gefahren`, `abstaende: Array[int]`), `LiniennetzZustand` (Dictionary `quelle -> Linie`, Lesen immer aufsteigend), tiefe `kopieren()` in allen dreien.
+- Nachweis: AC-3 `test_ac3_haefen_je_richtung_und_wendehaefen`, `test_ac3_folgen_mit_2_und_4_haefen`; AC-6 (Zustand) `test_ac6_stufe_status_aendern_haefen_bleiben`; bytegleich `test_kopie_veraendern_laesst_original_bytegleich`, `test_container_kopie_ist_unabhaengig`; Startwerte `test_neue_linie_startwerte`; Reflexion `test_feldliste_ohne_eingriff_und_tags`; Reihenfolge `test_container_aufsteigend_nach_quelle`.
+- Entscheidungen: Konstruktor `Linie.new(quelle, besitzer, haefen, takt_stufe)` kopiert die Hafenliste; Richtung und Status als Enums `Linie.Richtung`, `Linie.Status` (`AKTIV`, `AUFGELOEST`); `takt_stufe` ist ein `int` (Bedeutung legt Story 002 fest).
+- ADVISORY (offen): Der Getter `haefen` gibt die interne Liste heraus; "unveränderlich" gilt per Konvention, nicht erzwungen (ein Duplikat je Lesen wäre im Kern der Fahrtrechnung teuer). Story 004/005 sollen sie nur lesen.
+- ADVISORY (offen): `besitz`-Zähler (V10) berührt die Story nicht; kein `kern`-Abschnitt hier.
+- Kein Widerspruch zu einer ADR.

@@ -499,11 +499,11 @@ stories:
     name: "Zustandsklasse der Linie und tiefe Kopie"
     file: "production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-012"
     name: "Platzschreiben: Bestätigung, eine Transaktion, nicht gesichert"
     file: "production/epics/spielstand/story-012-platzschreiben.md"
