@@ -93,6 +93,8 @@ Ein Spielerkommando geht vor seiner Wirkung in das Journal. Bis zur Bestätigung
 **Test Evidence**: `tests/integration/simulationskern/simulationskern_journal_vor_wirkung_test.gd`, 10 Tests; Suite `bash tools/ci/run-tests.sh`: 980 Fälle, Exit 0
 **Reviewed by**: Selbstreview nach /code-review-Kernphasen (kein Subagent)
 
+**Unabhängiges Review 2026-12-13**: Befund (BLOCKING, behoben): Ein KI-Kommando wurde bei offenem Spielereintrag angenommen und bekam denselben vorgemerkten Log-Index; die späte Bestätigung scheiterte dann in `kommando_einreihen` (`nicht_planbar`, Fehlerzähler +1), obwohl der Eintrag bestätigt im Journal stand. Fix: `wartet_auf_sicherung` gilt für jedes Kommando (`kommando_dienst.gd` `_zustandsgrund`); Test `test_ki_kommando_wartet_beim_offenen_eintrag_und_stiehlt_den_log_index_nicht` ersetzt den alten, der die Annahme festschrieb. Das Fehlschlagen gegen den alten Code ist nur durch Ablaufanalyse belegt, nicht durch Lauf. Offen (advisory): (a) `kommando_einreihen` nach bestätigtem Journal bleibt unlösbar ohne Vorabprüfung der Planbarkeit, praktisch nur bei Spielzeit am Maximum erreichbar; (b) `PruefErgebnis.offen` hat `angenommen=false` mit leerem Grund, Aufrufer müssen `offen` zuerst prüfen; (c) `journal_anhaengen` liefert -1 nicht definiert, `JournalWeg` würde dann nie abschließen (Story 028 Frist fängt das ab).
+
 ## Calls beyond the design
 - `PruefErgebnis.offen` (true, solange die Journal-Antwort aussteht) und Signal `KommandoDienst.kommando_entschieden` für späte Antworten; `src/kern/pruef_ergebnis.gd`, `src/kern/kommando_dienst.gd` · kept 2026-12-13
 - Jede Antwort außer `ok` (auch `woanders_geoeffnet`, `speicher_voll`) lautet `nicht_gesichert`; `src/kern/journal_weg.gd` · kept 2026-12-13

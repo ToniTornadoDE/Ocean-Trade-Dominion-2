@@ -6,8 +6,8 @@
 ## trägt sie in eine Kopie des Kommandos ein, reiht diese in Phase 255 ein, erhöht danach die
 ## Zähler und hängt die Kopie an das [KommandoLog]. Das Kommando des Aufrufers bleibt unverändert.
 ##
-## Prüfreihenfolge (ADR-0005 §4): (1) Kern-Zustand ([code]nicht_live[/code], Story 019; Story 027:
-## [code]wartet_auf_sicherung[/code] fehlt noch); (2) Grund des
+## Prüfreihenfolge (ADR-0005 §4): (1) Kern-Zustand ([code]nicht_live[/code], Story 019), danach der
+## offene Journal-Eintrag ([code]wartet_auf_sicherung[/code], Story 027); (2) Grund des
 ## Zielsystems; (3) [constant GRUND_QUELLE_ERSCHOEPFT]. Ungültige Besitzer, unbekannte Arten
 ## und erschöpfte Zähler kommen als eigene Gründe, vor (2) bzw. nach (3).
 ## Zustand (Story 019): Mit einer [KernZustand]-Maschine nimmt der Dienst Spielerkommandos nur in Live
@@ -17,11 +17,12 @@
 ## (Standard) gilt keine Zustandsprüfung.
 ## Journal (Story 027): Mit einem [JournalWeg] geht ein Spielerkommando nach der Vormerkung in das
 ## Journal; erst die Bestätigung nimmt es an (einreihen, Zähler, Log). Bis dahin lehnt der Dienst
-## jedes weitere Spielerkommando mit [constant GRUND_WARTET] ab, ohne etwas vorzumerken, und läuft
+## jedes weitere Kommando (auch der KI: sonst bekäme es denselben Log-Index) mit [constant GRUND_WARTET] ab, ohne etwas vorzumerken, und läuft
 ## die fälligen Ereignisse nicht weiter. Scheitert das Schreiben, lautet die Ablehnung
 ## [constant GRUND_NICHT_GESICHERT] und nichts bleibt vorgemerkt. Kommt die Antwort erst später,
 ## trägt das Ergebnis von [method kommando_senden] [member PruefErgebnis.offen], und
-## [signal kommando_entschieden] liefert das endgültige. KI-Kommandos gehen ohne Journal.
+## [signal kommando_entschieden] liefert das endgültige. KI-Kommandos gehen ohne Journal, warten aber
+## auf einen offenen Eintrag.
 ##
 ## Nutzdaten-Schlüssel (Text, damit der Wertbaum sie trägt): [constant NUTZ_STAMM_NEU] (Anzahl neuer
 ## Stammobjekte, vom Sender gesetzt), [constant NUTZ_NEUE_QUELLEN] (vorgemerkte IDs, vom Kern
@@ -197,7 +198,7 @@ func kommando_wiedergeben(kommando: Kommando, log_index: int) -> bool:
 
 
 # Grund des Kern-Zustands (Prüfschritt 1); &"" wenn erlaubt oder ohne Zustandsmaschine. Ohne Wirkung.
-# Nach dem Zustand kommt der offene Journal-Eintrag (Spielerkommandos).
+# Nach dem Zustand kommt der offene Journal-Eintrag (jedes Kommando: der Log-Index ist vorgemerkt).
 func _zustandsgrund(kommando: Kommando) -> StringName:
 	if _zustand != null:
 		if kommando.besitzer != BESITZER_SPIELER:
@@ -208,7 +209,7 @@ func _zustandsgrund(kommando: Kommando) -> StringName:
 			var uhr_s: int = _uhr.jetzt_s()
 			if not Spielzeit.ist_gueltig(uhr_s) or uhr_s - _spielzeit.sekunden() > _rueckstand_max_s:
 				return GRUND_NICHT_LIVE
-	if _journal_weg != null and kommando.besitzer == BESITZER_SPIELER and _journal_weg.wartet():
+	if _journal_weg != null and _journal_weg.wartet():
 		return GRUND_WARTET
 	return &""
 

@@ -223,14 +223,22 @@ func test_zweites_spielerkommando_wartet_auf_sicherung_ohne_spur() -> void:
 	assert_str(String(_dienst.kommando_pruefen(_kommando(ART_SETZE)).grund)).is_equal("wartet_auf_sicherung")
 
 
-func test_ki_kommando_wird_beim_offenen_eintrag_nicht_abgelehnt() -> void:
-	# AC-74 (Abgrenzung: gilt für Spielerkommandos)
-	_speicher.modus_setzen(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.NIE_ANTWORTEN)
-	_dienst.kommando_senden(_kommando(ART_SETZE, 1))
+func test_ki_kommando_wartet_beim_offenen_eintrag_und_stiehlt_den_log_index_nicht() -> void:
+	# AC-74 (Regel 11: kein weiteres Kommando; der vorgemerkte Log-Index gehört dem Spielerkommando)
+	_speicher.modus_einmal(FakeSpeicher.Aufruf.JOURNAL, FakeSpeicher.Modus.VERSPAETET)
+	var erstes: PruefErgebnis = _dienst.kommando_senden(_kommando(ART_SETZE, 1))
+	assert_bool(erstes.offen).is_true()
 
 	var ki: PruefErgebnis = _dienst.kommando_senden(_kommando(ART_SETZE, 2))
+	_speicher.ausliefern()
 
-	assert_bool(ki.angenommen).is_true()
+	assert_bool(ki.angenommen).is_false()
+	assert_str(String(ki.grund)).is_equal("wartet_auf_sicherung")
+	assert_int(_entschieden.size()).is_equal(1)
+	assert_bool(_entschieden[0].angenommen).is_true()
+	assert_int(_entschieden[0].log_index).is_equal(0)
+	assert_int(_log.groesse()).is_equal(1)
+	assert_int(_fehler.wert).is_equal(0)
 
 
 func test_gegenprobe_nach_bestaetigung_nimmt_das_naechste_kommando_an() -> void:

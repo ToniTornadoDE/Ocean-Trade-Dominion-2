@@ -95,3 +95,6 @@ Ein Test scannt den Quelltext unter `src/kern/` und `src/gemeinsam/wertbaum/` un
 - `TYPE_FLOAT` ist keine Regel: der Wertbaum-Kodierer nutzt es, um Fließkomma abzulehnen.
 - Offen: AC-58 Teil „Zustand nach `SZ`“ in Story 023. Eingriffs-ID-Prüfung („nur in Kommando, Log, Nachweis“) ist ebenfalls dort.
 - Gesamtsuite: Exit 100 durch fremde Spielstand-Tests (parallel in Arbeit), nicht von dieser Story.
+
+**Unabhängiges Review 2026-12-13**: Regeln waren zu eng: `shuffle`/`pick_random` als Methode, `PackedFloat32Array`, `Vector2`/`Color`, `5.`, `lerp`/`floor`/`round`, UI-Klassen wie `Label`/`Timer`/`get_tree()` und `eingriff_tags` wurden nicht gefunden. Erweitert (Scan, Gegenprobe-Fixture mit 11 neuen Zeilen, davon 2 erlaubte ohne Treffer: `TYPE_FLOAT`, `Vector2i`). Die Tag-Regel trifft bewusst nicht `..._tag` (Tag = Tageszeit, `ereignisse_pro_tag`). Offen (advisory): Ausnahme `host` gilt für den ganzen Ordner, enger wäre nur `host_uhr.gd`; `extends`-Positivliste statt UI-Namensliste wäre vollständiger; Mehrzeilen-Zeichenketten (`"""`) werden nicht erkannt (nur Fehlalarm-Risiko, keine Lücke).
+

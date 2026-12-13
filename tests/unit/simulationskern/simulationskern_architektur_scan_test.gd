@@ -12,11 +12,11 @@ const VERLETZUNG: String = "res://tests/fixtures/simulationskern/scan_verletzung
 const AUSGENOMMEN: Array[String] = ["host", "spielstand/adapter"]
 const REGELN: Dictionary = {
 	"wanduhr": "(?<![\\w.])(Time|OS|Engine|JavaScriptBridge)\\b",
-	"zufall": "(?<![\\w.])(randi|randf|randi_range|randf_range|randomize|rand_from_seed|shuffle|pick_random)\\s*\\(|\\bRandomNumberGenerator\\b",
-	"fliesskomma": "\\bfloat\\b|\\b(INF|NAN|PI|TAU)\\b|(?<![\\w.])\\d+\\.\\d+|(?<![\\w.])\\.\\d+|(?<![\\w.])\\d+[eE][+-]?\\d+\\b",
-	"transzendent": "(?<![\\w.])(sin|cos|tan|asin|acos|atan|atan2|sqrt|pow|log|exp|sinh|cosh|tanh|floorf|ceilf|roundf|snappedf|lerpf|fposmod)\\s*\\(",
-	"ui": "\\b(Node|Node2D|Node3D|Control|CanvasItem|CanvasLayer|Viewport|SceneTree|Window)\\b",
-	"tags": "\\btags_gekappt\\b|\\btags_je_objekt_max\\b|\\b_?tags?\\b",
+	"zufall": "(?<!\\w)(randi|randf|randi_range|randf_range|randomize|rand_from_seed|shuffle|pick_random)\\s*\\(|\\bRandomNumberGenerator\\b",
+	"fliesskomma": "\\bfloat\\b|\\b(INF|NAN|PI|TAU)\\b|(?<![\\w.])\\d+\\.\\d+|(?<![\\w.])\\.\\d+|(?<![\\w.])\\d+\\.(?![\\w.])|(?<![\\w.])\\d+[eE][+-]?\\d+\\b|\\bPacked(Float32|Float64)Array\\b|\\b(Vector[234]|Color|Transform[23]D|Basis|Quaternion|Rect2|Plane|AABB|Projection)\\b",
+	"transzendent": "(?<![\\w.])(sin|cos|tan|asin|acos|atan|atan2|sqrt|pow|log|exp|sinh|cosh|tanh|floor|ceil|round|floorf|ceilf|roundf|snappedf|lerp|lerpf|lerp_angle|inverse_lerp|remap|ease|smoothstep|move_toward|deg_to_rad|rad_to_deg|fmod|fposmod|absf|signf|clampf|minf|maxf)\\s*\\(",
+	"ui": "\\b(Node|Node2D|Node3D|Control|CanvasItem|CanvasLayer|Viewport|SceneTree|Window|Label|Button|Sprite2D|Sprite3D|Timer|Camera2D|Camera3D|AnimationPlayer|Input|DisplayServer|RenderingServer|PackedScene)\\b|(?<![\\w.])get_tree\\s*\\(",
+	"tags": "(?<![A-Za-z0-9_])tags?(?![A-Za-z0-9])|(?<![A-Za-z0-9])_tags?(?![A-Za-z0-9])|_tags(?![A-Za-z0-9])",
 }
 
 var _regex_zeichenkette: RegEx
