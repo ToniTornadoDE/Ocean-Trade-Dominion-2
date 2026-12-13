@@ -74,10 +74,12 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_offen = true
 	_ohne_sicherung = false
 	_welt_seed = gruendung.welt_seed
-	_nachweis.zuruecksetzen(null)
+	if _nachweis != null:
+		_nachweis.zuruecksetzen(null)
 	var uhr_s: int = _uhr.jetzt_s()
 	_verwerfen.call(uhr_s if Spielzeit.ist_gueltig(uhr_s) else 0)
-	_zustand.zur_rueckfrage()
+	# Eine Gründung gilt als neuer Kern: Sie verlässt auch „Sichern hängt“ (Story 051, AC-6).
+	_zustand.zur_gruendung()
 	_status.grund = GRUND_GRUENDUNG
 	_lesesichten = LesesichtRegister.new()
 	for system: Fachsystem in _systeme:
@@ -107,6 +109,11 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_vorab.clear()
 		_beenden(antwort)
 	return id
+
+
+## Tauscht das [Nachholen] aus, wenn der Kern seine Teile beim Verwerfen neu baut (Story 051).
+func nachholen_setzen(nachholen: Nachholen) -> void:
+	_nachholen = nachholen
 
 
 ## true, solange eine Gründung läuft.

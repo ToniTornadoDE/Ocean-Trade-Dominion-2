@@ -1088,11 +1088,11 @@ stories:
     name: "Kern-Zusammenführung Gründung, JournalWeg und JournalFrist"
     file: "production/epics/simulationskern/story-051-kern-zusammenfuehrung-gruendung-journal.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf simulationskern-049 und den Abschluss von simulationskern-028 (nach -037, -038)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-034"
     name: "Stabile Kennungen im Kontrollverlauf (Übertrag aus Sprint 9)"
     file: "production/epics/simulationskern/story-034-kennungen-im-kontrollverlauf.md"

@@ -128,6 +128,20 @@ func klein_schreiben(schluessel: StringName, wert: int) -> void:
 	_warten_beginnen()
 
 
+## Löst die Frist von Weg und Speicher (Gründung einer neuen Welt, Story 051); eine späte Antwort zählt danach nicht.
+func loesen() -> void:
+	_wartend = 0
+	_klein_offen = false
+	_verstecken_vorgemerkt = false
+	if _weg != null:
+		if _weg.offen_geworden.is_connected(_warten_beginnen):
+			_weg.offen_geworden.disconnect(_warten_beginnen)
+		if _weg.abgeschlossen.is_connected(_auf_weg_abgeschlossen):
+			_weg.abgeschlossen.disconnect(_auf_weg_abgeschlossen)
+	if _speicher != null and _speicher.geschrieben.is_connected(_auf_geschrieben):
+		_speicher.geschrieben.disconnect(_auf_geschrieben)
+
+
 func _auf_geschrieben(auftrag_id: int, ergebnis: StringName) -> void:
 	if not _klein_offen:
 		return

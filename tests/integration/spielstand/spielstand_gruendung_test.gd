@@ -395,3 +395,37 @@ func test_fristablauf_des_platzschreibens_meldet_gescheitert() -> void:
 func _platz_inhalt(name: String) -> Array:
 	var bytes: PackedByteArray = _adapter.wert_lesen(AdapterFormat.STORE_PLAETZE, name.to_utf8_buffer())
 	return Array(bytes.slice(PlatzFormat.KOPF_BYTES))
+
+
+# simulationskern/story-051 AC-5: schreiben_gesperrt() verhindert die Gründung.
+func test_gesperrter_spielstand_gruendet_nicht() -> void:
+	# Arrange
+	var ergebnis: LadePipeline.Ergebnis = LadePipeline.Ergebnis.new()
+	ergebnis.status = LadePipeline.Status.BEANSPRUCHEN_GESCHEITERT
+	ergebnis.adapter_ergebnis = &"woanders_geoeffnet"
+	_spielstand.laden_auswerten(ergebnis)
+	assert_bool(_spielstand.schreiben_gesperrt()).is_true()
+	_gruenden()
+	var vorher: int = _adapter.protokoll().size()
+
+	# Act
+	var id: int = _gruendung.welt_anlegen(_abschnitte(), _kopf())
+
+	# Assert
+	assert_int(id).is_equal(-1)
+	assert_int(_adapter.protokoll().size()).is_equal(vorher)
+	assert_bool(_gruendung.offen()).is_false()
+	assert_array(_ergebnisse).is_empty()
+
+
+func test_nicht_gesperrter_spielstand_legt_die_welt_an() -> void:
+	# Arrange
+	assert_bool(_spielstand.schreiben_gesperrt()).is_false()
+	_gruenden()
+
+	# Act
+	var id: int = _gruendung.welt_anlegen(_abschnitte(), _kopf())
+
+	# Assert
+	assert_int(id).is_greater(0)
+	assert_int(_adapter.protokoll().size()).is_greater(0)

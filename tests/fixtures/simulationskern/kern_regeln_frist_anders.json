@@ -1,0 +1,20 @@
+{
+	"quelle": "Wie kern_regeln.json, nur journal_frist_ms 5000 (Story 051, AC-1 Gegenprobe); Stand-in fuer die Regeldaten (Klasse A, GDD Tuning Knobs); ersetzt das Epic weltdaten",
+	"klasse_a": {
+		"ereignisse_je_sekunde_max": 7000,
+		"zwischenstand_max": "2",
+		"kontroll_versuche_max": "3"
+	},
+	"klasse_b": {
+		"live_rueckstand_max_s": "5",
+		"uhr_plausibel_s": "8640000",
+		"c_max_us": "2000",
+		"messschwelle_us": "10000",
+		"journal_frist_ms": "5000",
+		"nachhol_sicherung_s": "30",
+		"besuch_pause_s": "300",
+		"fenster_min_s": "21600",
+		"fenster_max_s": "172800",
+		"zuletzt_aktiv_takt_s": "60"
+	}
+}

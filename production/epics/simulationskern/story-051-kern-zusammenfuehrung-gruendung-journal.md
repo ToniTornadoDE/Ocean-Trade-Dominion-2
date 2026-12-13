@@ -1,7 +1,7 @@
 # Story 051: Kern-Zusammenführung Gründung, `JournalWeg` und `JournalFrist`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -47,7 +47,7 @@
 
 - AC-5 betrifft die Spielstand-Klasse `SpielstandGruendung` in `src/spielstand/gruendung.gd` (nicht `src/kern/gruendung.gd`). Die Änderung ist eine Vorbedingung in `welt_anlegen`; sie liegt hier, weil der Befund beim Verdrahten der Gründung auffällt. Stimmt das Spielstand-Epic nicht zu, wandert AC-5 nach `spielstand/story-031`.
 - `EreignisLauf` hat heute keine Funktion zum Leeren von `_kommandos`; sie wird additiv ergänzt.
-- Der Vorschlag aus dem Review von 042 (Gründung aus „Sichern hängt“) ist eine Entscheidung des Nutzers und nicht Teil dieser Story.
+- Gründung aus „Sichern hängt“ (AC-6, Nutzerentscheidung 2026-12-13 nach Empfehlung): Sie gilt als neuer Kern. `KernZustand.zur_gruendung()` hebt „Sichern hängt“ auf und setzt Laden; der Kern löst Weg und Frist des alten Aufbaus vom Speicher (`loesen()`), sodass eine späte Antwort nicht zählt. Ohne Gründung verlässt weiter nur Neuladen Pausiert.
 
 ---
 
@@ -62,8 +62,9 @@
 
 ## Files
 
-- `src/kern/kern.gd`, `src/kern/gruendung_ablauf.gd`, `src/kern/ereignis_lauf.gd` (additiv: Kommandos leeren)
-- `src/spielstand/gruendung.gd` (AC-5)
+- `src/kern/kern.gd`, `src/kern/gruendung_ablauf.gd`, `src/kern/ereignis_lauf.gd` (additiv: Kommandos leeren), `src/kern/kern_zustand.gd` (`zur_gruendung`), `src/kern/fehler_port.gd` (`zuruecksetzen`), `src/kern/journal_weg.gd` und `src/kern/journal_frist.gd` (`loesen`)
+- `tests/fixtures/simulationskern/kern_regeln_frist_anders.json` (neu, Gegenprobe AC-1)
+- `src/spielstand/gruendung.gd` (AC-5), `tests/integration/spielstand/spielstand_gruendung_test.gd` (2 Tests ergänzt)
 - `tests/integration/simulationskern/simulationskern_kern_gruendung_journal_test.gd` (neu)
 
 ---
@@ -80,7 +81,7 @@
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_kern_gruendung_journal_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests grün; AC-5 in `tests/integration/spielstand/spielstand_gruendung_test.gd` (2 Tests)
 
 ---
 
@@ -88,3 +89,15 @@
 
 - Depends on: `production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md`, `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md`, `production/epics/spielstand/story-021-gruendung-welt-anlegen.md`, `production/epics/spielstand/story-022-zustaende-ohne-speicher-gesperrt.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-13: Complete.** AC-1 bis AC-4 und AC-6 durch `simulationskern_kern_gruendung_journal_test.gd`, AC-5 durch `test_gesperrter_spielstand_gruendet_nicht` und `test_nicht_gesperrter_spielstand_legt_die_welt_an` in `spielstand_gruendung_test.gd`. Suite `bash tools/ci/run-tests.sh`: 1364 Tests, Exit 0.
+
+- **AC-5**: `welt_anlegen` liefert −1 vor `_zaehler.naechste()`, wenn `Spielstand.schreiben_gesperrt()` gilt. Ausnahme: der eigene Ablauf ohne Speicher (`_ohne_speicher`), sonst wäre `nicht_verfuegbar` (L10) tot, denn `schreiben_gesperrt()` ist dort ebenfalls true. **Offen für die Spielstand-Epic**: „Laden gescheitert“ zählt auch als gesperrt; das GDD sieht aber → Bereit nach bestätigter neuer Welt vor. Mit AC-5 wie geschrieben kann aus „Laden gescheitert“ keine Welt gegründet werden. Klärung bei `spielstand/story-031` (nur `Gesperrt` blocken?).
+- **Klasse B im Kern** (eigene Entscheidung): `Kern.klasse_b_uebernehmen(klasse_b: Dictionary)` nimmt den Textblock der Klasse-B-Datei und liest `journal_frist_ms` selbst mit `Ganzzahl.lesen`; ohne Aufruf bleibt der Kern ohne Journal-Verdrahtung (bestehende Tests unverändert). Ungültiger oder fehlender Wert ist Startfehler. Der Host-Weg zur Datei bleibt offen.
+- **Verdrahtung Besuch, Fenster, ZwischenstandAblauf: nicht Teil von 051.** Kein AC verlangt sie; Out of Scope nennt AC-77 Fall 2 (037/038) sowie Laden, Fork, Strom (049/050). `JournalFrist.klein_schreiben` beim Öffnen ruft `Besuch`/`Fenster`; auch das gehört zu dieser Verdrahtung. Vorschlag: eigene Story „Kern-Zusammenführung Besuch, Fenster, Zwischenstände“ (nach 050).
+- Zufall: Der Kern hält keinen eigenen Zufallszustand (`ZufallZustand` nur im Fork); `verwerfen` hat dafür nichts zurückzusetzen.
+- Neu und VORLÄUFIG: `Kern.kommando_dienst()`, `Kern.gruendung_ablauf()`.

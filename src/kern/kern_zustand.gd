@@ -87,6 +87,16 @@ func zur_rueckfrage() -> bool:
 	return true
 
 
+## Gründung einer neuen Welt (Story 051, AC-6): Aus jedem Zustand nach Laden, auch aus „Sichern hängt“.
+## Die Gründung gilt als neuer Kern: Sie hebt „Sichern hängt“ auf. Ohne Gründung verlässt weiter nur
+## Neuladen Pausiert. Gibt true zurück, wenn der Zustand oder „Sichern hängt“ sich geändert hat.
+func zur_gruendung() -> bool:
+	var geaendert: bool = _haengt or _status.zustand != LADEN
+	_haengt = false
+	_status.zustand = LADEN
+	return geaendert
+
+
 ## Nachholen, Live oder Pausiert → Pausiert mit Grund „Sichern hängt“: eine Bestätigung blieb aus
 ## oder das Schreiben scheiterte (Story 028). Danach wirkt kein Übergang mehr; in Laden ohne Wirkung.
 func sichern_haengt() -> bool:

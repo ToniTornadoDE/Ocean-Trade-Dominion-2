@@ -198,6 +198,12 @@ func _nach_naechster_sekunde_verschieben(ereignis: Ereignis, phase: int, sekunde
 		_fehler.erhoehen()
 
 
+## Verwirft alle eingereihten Kommandos (Gründung einer neuen Welt, Story 051): Ein Kommando der alten
+## Welt wirkt in der neuen nie. Die Warteschlange leert der Aufrufer selbst.
+func kommandos_leeren() -> void:
+	_kommandos.clear()
+
+
 func _abschluss_melden() -> void:
 	for system: Fachsystem in _systeme:
 		system.abschluss_nach_aufruf()

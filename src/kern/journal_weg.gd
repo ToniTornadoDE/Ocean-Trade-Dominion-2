@@ -78,6 +78,12 @@ func anhaengen(log_index: int, kommando: Kommando) -> void:
 		offen_geworden.emit()
 
 
+## Löst den Weg vom Speicher (Gründung einer neuen Welt, Story 051): spätere Antworten erreichen ihn nie mehr.
+func loesen() -> void:
+	if _speicher.geschrieben.is_connected(_auf_geschrieben):
+		_speicher.geschrieben.disconnect(_auf_geschrieben)
+
+
 ## true, nachdem die Frist ablief; der Eintrag bleibt offen, der Weg nimmt nichts mehr an.
 func haengt() -> bool:
 	return _haengt

@@ -31,6 +31,15 @@ func melden(art: StringName, schluessel: int) -> void:
 		_erster_schluessel = schluessel
 
 
+## Setzt E und die erste Meldung zurück (Gründung einer neuen Welt, Story 051). Der Zähler bleibt
+## dasselbe Objekt, damit Lauf, Dienst und Fachsysteme ihn weiter halten.
+func zuruecksetzen() -> void:
+	_zaehler.wert = 0
+	_hat_erste = false
+	_erste_art = &""
+	_erster_schluessel = 0
+
+
 ## E dieses Verlaufs.
 func wert() -> int:
 	return _zaehler.wert

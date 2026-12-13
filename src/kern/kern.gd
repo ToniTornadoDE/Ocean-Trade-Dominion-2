@@ -72,6 +72,12 @@ var _nachhol_sicherung_s: int = 0
 var _ereignisse_je_sekunde_max: int = 0
 var _sichtbar_ms: int = 0
 var _sichtbar_bekannt: bool = false
+# journal_frist_ms (Klasse B); -1, solange keine Klasse-B-Werte übernommen sind (dann verdrahtet der Kern kein Journal).
+var _journal_frist_ms: int = -1
+var _journal_weg: JournalWeg
+# Die vom Kern selbst gebaute Frist; eine über journal_frist_anbinden gesetzte gehört dem Aufrufer.
+var _eigene_frist: JournalFrist
+var _gruendung: GruendungAblauf
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -163,6 +169,50 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 	_uhr_lesen()
 	if _rechnet:
 		_zustand.zeigen()
+
+
+## Übernimmt die Klasse-B-Werte des Kerns aus dem Block `klasse_b` der Klasse-B-Datei (Name auf Text, ADR-0004 §2).
+## Der Kern liest `journal_frist_ms` selbst mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg]
+## und [JournalFrist] bei jedem Aufbau seiner Teile (Story 051, AC-1). Fehlt der Wert oder ist er keine
+## gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück; der Kern
+## verdrahtet dann kein Journal. Der Aufruf gehört vor [method laden_starten] und [method welt_gruenden]: er wirkt
+## auf Teile, die danach entstehen. Der Wert wirkt nur auf Annahme und Zustand, nie auf Prüfsumme oder Regeldaten-Version.
+func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
+	var roh: Variant = klasse_b.get("journal_frist_ms", klasse_b.get(&"journal_frist_ms"))
+	var ergebnis: GanzzahlErgebnis = Ganzzahl.lesen(roh)
+	if not ergebnis.ok or ergebnis.wert < 0:
+		return _fehler_merken("klasse_b_uebernehmen: journal_frist_ms fehlt oder ist ungültig")
+	_journal_frist_ms = ergebnis.wert
+	return true
+
+
+## Der [KommandoDienst] des Kerns, bei Bedarf gebaut; null vor dem erfolgreichen Start. VORLÄUFIG, bis der
+## Host-Zugang für Spielerkommandos besteht.
+func kommando_dienst() -> KommandoDienst:
+	if not _gestartet:
+		return null
+	_maschine_bauen()
+	return _dienst
+
+
+## Gründet eine neue Welt (ADR-0001 Entscheidung 7, Story 042 und 051). Der Kern nutzt seinen eigenen
+## [GruendungAblauf]. Eine Gründung gilt als neuer Kern: sie verlässt jeden Zustand, auch „Sichern hängt“
+## (AC-6); die späte Antwort auf einen alten, hängenden Journal-Eintrag zählt danach nicht. Gibt die
+## Auftrags-ID des Speichers zurück oder -1, wenn der Kern nicht gestartet ist, eine Gründung läuft oder eine
+## gescheitert ist (dann ändert sich nichts).
+func welt_gruenden(gruendung: Gruendung) -> int:
+	if not _gestartet:
+		return -1
+	if _gruendung == null:
+		_maschine_bauen()
+		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
+				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
+	return _gruendung.welt_gruenden(gruendung)
+
+
+## Der [GruendungAblauf] des Kerns; null vor der ersten Gründung.
+func gruendung_ablauf() -> GruendungAblauf:
+	return _gruendung
 
 
 ## Bindet die Frist auf Journal und kleine Einträge (Story 028). Mit ihr hält der Kern ein Verstecken
@@ -541,19 +591,64 @@ func _abschnitte_werte() -> Dictionary:
 func _maschine_bauen(neu: bool = false) -> void:
 	if _nachholen != null and not neu:
 		return
+	_journal_loesen()
 	_schlange = EreignisWarteschlange.new()
 	_besitz = Besitz.new()
 	_log = KommandoLog.new()
 	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
 			_ereignisse_je_sekunde_max)
-	_dienst = KommandoDienst.new(_geordnet, _lauf, _spielzeit, _besitz, _log,
-			_fehler_port.zaehler(), _zustand, _uhr, _rueckstand_max_s)
+	_journal_verdrahten()
 	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,
 			invarianten_sammeln(), _lesesichten)
 	_nachholen_gestartet = false
 	if _sichtbar_bekannt:
 		_nachholen.sichtbare_zeit_setzen(_sichtbar_ms)
 	_sicherung_binden()
+
+
+# Baut den Dienst; mit Klasse-B-Wert journal_frist_ms verdrahtet der Kern JournalWeg und JournalFrist selbst.
+func _journal_verdrahten() -> void:
+	if _journal_frist_ms < 0:
+		_dienst = KommandoDienst.new(_geordnet, _lauf, _spielzeit, _besitz, _log,
+				_fehler_port.zaehler(), _zustand, _uhr, _rueckstand_max_s)
+		return
+	_journal_weg = JournalWeg.new(_speicher)
+	_dienst = KommandoDienst.new(_geordnet, _lauf, _spielzeit, _besitz, _log,
+			_fehler_port.zaehler(), _zustand, _uhr, _rueckstand_max_s, _journal_weg)
+	# Nach dem Dienst gebunden, damit das Kommando vor dem Nachlauf wirkt.
+	_eigene_frist = JournalFrist.new(_journal_frist_ms, _zustand, _journal_weg, _speicher, zeit_pruefen)
+	_journal_frist = _eigene_frist
+	if _sichtbar_bekannt:
+		_eigene_frist.zeit_setzen(_sichtbar_ms)
+
+
+# Löst Weg und Frist des alten Aufbaus vom Speicher, damit eine späte Antwort nichts mehr bewirkt.
+func _journal_loesen() -> void:
+	if _journal_weg != null:
+		_journal_weg.loesen()
+		_journal_weg = null
+	if _eigene_frist != null:
+		_eigene_frist.loesen()
+		if _journal_frist == _eigene_frist:
+			_journal_frist = null
+		_eigene_frist = null
+
+
+# Verwerfen der alten Welt bei der Gründung: Warteschlange, Kommandos des Laufs, Log, Besitz, Fehlerzähler und
+# Spielzeit gehen auf Anfang. Zufall hält der Kern nicht selbst; er ergibt sich aus dem Seed der neuen Welt.
+func _gruendung_verwerfen(start_s: int) -> void:
+	if _lauf != null:
+		_lauf.kommandos_leeren()
+	_spielzeit.zuruecksetzen(start_s)
+	_fehler_port.zuruecksetzen()
+	_stand = null
+	_stand_quelle = Callable()
+	_lade_grund = &""
+	_wiedergabe_offen = false
+	_maschine_bauen(true)
+	_gruendung.nachholen_setzen(_nachholen)
+	_rechnet = true
+	_scheiben_geplant = 0
 
 
 # Der Kern hängt den Sicherungs-Seam selbst an (Story 048); ohne Frist bleibt er ungebunden.
