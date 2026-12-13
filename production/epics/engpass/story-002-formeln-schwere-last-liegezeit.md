@@ -1,12 +1,12 @@
 # Story 002: Formeln Schwere, Kai-Last und kurze Liegezeit
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story baut die reinen Ganzzahl-Formeln des Systems als statische Funktionen 
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-2** GIVEN die Tabelle der GDD (`jetzt − stau_seit`, Warteschlange, w), WHEN `schwere_pm` rechnet, THEN gilt die Ergebnisspalte, darunter 21599 s mit 0 (unter Schwelle), 21654 und 21653 s mit 1003 und 1002, w 602 mit 1003, w 599 mit 0 und 2^33 s mit 397682157.
-- [ ] **AC-4 (Teil Rechnung)** GIVEN `kurz_teu` 60, WHEN `liegezeit_kurz_s` für (geloescht, geladen) rechnet, THEN ergibt (300, 300) 3360, (120, 120) 2280, (100, 40) 2040, (0, 0) 1200.
-- [ ] **AC-8** GIVEN die Tabelle der GDD (`anlaeufe_tag`, `halt_s`, `kais`), WHEN `kai_last_pm` und `kais_noetig` rechnen, THEN gilt die Ergebnisspalte, darunter 1667, 833, 556, 417 für 48 und 3000 mit 1 bis 4 Kais, 313 für 312,5 und `kais_noetig` 1 bei genau 86400 s; der Zustand bleibt unverändert.
+- [x] **AC-2** GIVEN die Tabelle der GDD (`jetzt − stau_seit`, Warteschlange, w), WHEN `schwere_pm` rechnet, THEN gilt die Ergebnisspalte, darunter 21599 s mit 0 (unter Schwelle), 21654 und 21653 s mit 1003 und 1002, w 602 mit 1003, w 599 mit 0 und 2^33 s mit 397682157.
+- [x] **AC-4 (Teil Rechnung)** GIVEN `kurz_teu` 60, WHEN `liegezeit_kurz_s` für (geloescht, geladen) rechnet, THEN ergibt (300, 300) 3360, (120, 120) 2280, (100, 40) 2040, (0, 0) 1200.
+- [x] **AC-8** GIVEN die Tabelle der GDD (`anlaeufe_tag`, `halt_s`, `kais`), WHEN `kai_last_pm` und `kais_noetig` rechnen, THEN gilt die Ergebnisspalte, darunter 1667, 833, 556, 417 für 48 und 3000 mit 1 bis 4 Kais, 313 für 312,5 und `kais_noetig` 1 bei genau 86400 s; der Zustand bleibt unverändert.
 
 ---
 
@@ -81,7 +81,7 @@ Die Story baut die reinen Ganzzahl-Formeln des Systems als statische Funktionen 
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_formeln_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_formeln_test.gd` besteht (Suite 679 Tests, Exit 0)
 
 ---
 
@@ -89,3 +89,14 @@ Die Story baut die reinen Ganzzahl-Formeln des Systems als statische Funktionen 
 
 - Depends on: `production/epics/engpass/story-001-regeldaten-pruefen.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md`
 - Unlocks: `production/epics/engpass/story-019-lesesicht-paar-und-lage.md`, `production/epics/engpass/story-021-lesesicht-engpassliste.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | **Tests**: 5 neue, Suite 679/679 grün (`bash tools/ci/run-tests.sh`, Exit 0)
+
+- AC-2: `test_ac2_schwere_tabelle`, `test_ac2_leere_warteschlange_ohne_kai_grund`. AC-4 (Rechnung): `test_ac4_liegezeit_kurz`. AC-8: `test_ac8_kai_last_pm`, `test_ac8_kais_noetig` (Formeln sind rein, kein Zustand).
+- Entscheidung: `Festkomma` hat kein `ab_div`. `EngpassFormeln` hält dafür eine private `_ab_div` (Ganzzahl-Division, a >= 0, d > 0). Sobald der Kern `ab_div` bekommt, umstellen.
+- Signaturen: `schwere_pm(stau_alter_s, warteschlange_nicht_leer, wartend_b, regeldaten, fehler)`, `kai_last_pm(anlaeufe_tag, halt_s, kais, fehler)`, `kais_noetig(anlaeufe_tag, halt_s)`, `liegezeit_kurz_s(geloescht_teu, geladen_teu, grund_s, je_teu_s, regeldaten)`.
+- Review (Selbstprüfung der Kernpunkte): statisch typisiert, Doc-Kommentare, keine Methode über 40 Zeilen, kein Fließkomma, keine Literale für Regeldaten. Keine Befunde.
