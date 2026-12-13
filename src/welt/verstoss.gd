@@ -13,6 +13,12 @@ const ART_TABELLE_LEER: StringName = &"tabelle_leer"
 const ART_FELD_FEHLT: StringName = &"feld_fehlt"
 ## Art: Ein Zahlenfeld ist keine Ganzzahl nach der Grammatik (Stufe 2).
 const ART_NICHT_GANZZAHLIG: StringName = &"nicht_ganzzahlig"
+## Art: Ein Zahlenwert liegt außerhalb des Bereichs aus dem Schema (Stufe 2).
+const ART_BEREICH: StringName = &"bereich"
+## Art: Eine Kennung ist 0, negativ oder doppelt (Stufe 2).
+const ART_KENNUNG: StringName = &"kennung"
+## Art: Ein Verweis trifft keinen Eintrag (Stufe 2).
+const ART_VERWEIS: StringName = &"verweis"
 
 ## Stufe der Prüfreihenfolge (1 bis 6).
 var stufe: int = 0

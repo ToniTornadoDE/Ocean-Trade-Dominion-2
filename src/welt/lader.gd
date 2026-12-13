@@ -73,14 +73,20 @@ func _stufe_2(buendel: Dictionary) -> Verstoss:
 	return _pruefe_welt(buendel[_WELT] as Dictionary)
 
 
-# Abschnitt `welt` in der Reihenfolge der Regel 13. Weitere Arten (`bereich`, `kennung`, `verweis`,
-# `region_ohne_hafen`, `distanz_tabelle`) hängen die Stories 009 und 010 hinter `_zahlen_pruefen` an.
+# Abschnitt `welt` in der Reihenfolge der Regel 13. Weitere Arten (`region_ohne_hafen`,
+# `distanz_tabelle`) hängt Story 010 hinter `_verweise_pruefen` an.
 func _pruefe_welt(welt: Dictionary) -> Verstoss:
 	var v: Verstoss = _tabellen_pruefen(welt)
 	if v == null:
 		v = _felder_pruefen(welt)
 	if v == null:
 		v = _zahlen_pruefen(welt)
+	if v == null:
+		v = _bereiche_pruefen(welt)
+	if v == null:
+		v = _kennungen_pruefen(welt)
+	if v == null:
+		v = _verweise_pruefen(welt)
 	return v
 
 
@@ -115,6 +121,66 @@ func _zahlen_pruefen(welt: Dictionary) -> Verstoss:
 				if Ganzzahl.lesen(eintrag[String(name)]).art == &"nicht_ganzzahlig":
 					return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_NICHT_GANZZAHLIG, _WELT, name, _kennung(paar[1], eintrag))
 	return null
+
+
+# Bereich: jedes Zahlenfeld mit `min`/`max` im Schema, `kennung`/`verweis`/`geld` nur auf int64-Überlauf.
+# Kein Klemmen, kein Ersatzwert. Der Befund trägt keine Kennung (GDD Regel 13).
+func _bereiche_pruefen(welt: Dictionary) -> Verstoss:
+	for paar: Array in _WELT_LISTEN:
+		var felder: Dictionary = WeltSchema.EINTRAEGE[paar[1]]
+		for roh: Variant in welt[paar[0]] as Array:
+			var eintrag: Dictionary = roh as Dictionary
+			for name: StringName in felder.keys():
+				var def: Dictionary = felder[name] as Dictionary
+				if not _ZAHLARTEN.has(def[WeltSchema.ART]):
+					continue
+				var z: GanzzahlErgebnis = Ganzzahl.lesen(eintrag[String(name)])
+				var ausserhalb: bool = not z.ok
+				if z.ok and def.has(WeltSchema.MIN):
+					ausserhalb = z.wert < (def[WeltSchema.MIN] as int) or z.wert > (def[WeltSchema.MAX] as int)
+				if ausserhalb:
+					return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_BEREICH, _WELT, name)
+	return null
+
+
+# Kennung: Wert ab 1 und je Liste einmalig. Gemeldet wird der zweite Eintrag mit gleicher Kennung.
+func _kennungen_pruefen(welt: Dictionary) -> Verstoss:
+	for paar: Array in _WELT_LISTEN:
+		if paar[1] == &"distanz":
+			continue
+		var gesehen: Dictionary = {}
+		for roh: Variant in welt[paar[0]] as Array:
+			var eintrag: Dictionary = roh as Dictionary
+			var id: int = Ganzzahl.lesen(eintrag["id"]).wert
+			if id < 1 or gesehen.has(id):
+				return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, _WELT, &"id", _kennung(paar[1], eintrag))
+			gesehen[id] = true
+	return null
+
+
+# Verweis: `region_id` muss eine Region, `hafen_a` und `hafen_b` müssen einen Hafen treffen.
+func _verweise_pruefen(welt: Dictionary) -> Verstoss:
+	var regionen: Dictionary = _kennungen_von(welt["regionen"] as Array)
+	var haefen: Dictionary = _kennungen_von(welt["haefen"] as Array)
+	var ziele: Array = [
+		["haefen", &"hafen", &"region_id", regionen],
+		["distanzen", &"distanz", &"hafen_a", haefen],
+		["distanzen", &"distanz", &"hafen_b", haefen],
+	]
+	for ziel: Array in ziele:
+		for roh: Variant in welt[ziel[0]] as Array:
+			var eintrag: Dictionary = roh as Dictionary
+			var wert: int = Ganzzahl.lesen(eintrag[String(ziel[2])]).wert
+			if not (ziel[3] as Dictionary).has(wert):
+				return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_VERWEIS, _WELT, ziel[2], _kennung(ziel[1], eintrag))
+	return null
+
+
+func _kennungen_von(liste: Array) -> Dictionary:
+	var ergebnis: Dictionary = {}
+	for roh: Variant in liste:
+		ergebnis[Ganzzahl.lesen((roh as Dictionary)["id"]).wert] = true
+	return ergebnis
 
 
 # Kennung des Eintrags als Text; eine Distanz trägt das Paar `a:b`.

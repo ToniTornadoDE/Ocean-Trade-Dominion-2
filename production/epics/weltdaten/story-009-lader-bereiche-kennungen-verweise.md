@@ -1,12 +1,12 @@
 # Story 009: Lader Stufe 2, Bereiche, Kennungen und Verweise
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 13, AC-15, AC-16):*
 
-- [ ] Für jedes Zahlenfeld des Schemas ist die untere und obere Grenze gültig und Grenze ±1 ungültig mit der Art `bereich`; `geschwindigkeit` 0 und `start_kais` 0 sind ungültig; ein Wert wird nie geklemmt und kein Ersatzwert ist lesbar.
-- [ ] Eine doppelte Kennung und die Kennung 0 ergeben die Art `kennung`; ein nicht auflösbarer Verweis (`region_id` ohne Region, `hafen_a` ohne Hafen) ergibt die Art `verweis`.
-- [ ] Hat ein Katalog sowohl einen `bereich`- als auch einen `kennung`-Verstoß, meldet der Lader `bereich` (Reihenfolge aus Regel 13).
+- [x] Für jedes Zahlenfeld des Schemas ist die untere und obere Grenze gültig und Grenze ±1 ungültig mit der Art `bereich`; `geschwindigkeit` 0 und `start_kais` 0 sind ungültig; ein Wert wird nie geklemmt und kein Ersatzwert ist lesbar.
+- [x] Eine doppelte Kennung und die Kennung 0 ergeben die Art `kennung`; ein nicht auflösbarer Verweis (`region_id` ohne Region, `hafen_a` ohne Hafen) ergibt die Art `verweis`.
+- [x] Hat ein Katalog sowohl einen `bereich`- als auch einen `kennung`-Verstoß, meldet der Lader `bereich` (Reihenfolge aus Regel 13).
 
 ---
 
@@ -56,6 +56,7 @@ Die Prüfung ergänzt `Regeldaten Lader` aus Story 008 in der Reihenfolge `berei
 
 - `src/welt/lader.gd`
 - `tests/unit/weltdaten/weltdaten_lader_bereiche_test.gd`
+- `src/welt/verstoss.gd` (Konstanten `ART_BEREICH`, `ART_KENNUNG`, `ART_VERWEIS`)
 
 ---
 
@@ -71,7 +72,7 @@ Die Prüfung ergänzt `Regeldaten Lader` aus Story 008 in der Reihenfolge `berei
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_lader_bereiche_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/weltdaten/weltdaten_lader_bereiche_test.gd` besteht
 
 ---
 
@@ -79,3 +80,11 @@ Die Prüfung ergänzt `Regeldaten Lader` aus Story 008 in der Reihenfolge `berei
 
 - Depends on: `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`
 - Unlocks: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`
+
+## Completion Notes
+
+- `_pruefe_welt`: Reihenfolge Tabellen, Felder, Grammatik, `bereich`, `kennung`, `verweis`.
+- Bereich: alle Schema-Felder mit `min`/`max` (4 Felder); Kennung, Verweis und Geld nur auf int64-Überlauf. Befund ohne Kennung.
+- Kennung: `id` < 1 oder doppelt je Liste; gemeldet wird der zweite Treffer. Distanzen haben keine `id` (Paarprüfung gehört zu Story 010).
+- Verweis: `region_id` gegen Regionen, `hafen_a`/`hafen_b` gegen Häfen; Verweis 0 oder fremd ist `verweis`.
+- Evidenz: `tests/unit/weltdaten/weltdaten_lader_bereiche_test.gd`, Suite 57/57 Suiten.
