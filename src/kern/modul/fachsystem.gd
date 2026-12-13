@@ -74,6 +74,13 @@ func fehler_melden(art: StringName, schluessel: int) -> void:
 		_fehler_port.melden(art, schluessel)
 
 
+## Hook: Der Fork ruft ihn für jede Kopie, nachdem er seinen [KommandoPort] gebaut hat. Ein System,
+## das Kommandos sendet (KI), verdrahtet sich hier auf [param port] statt auf den Port, den die Kopie
+## vom Original mitbringt. Standard: tut nichts. Der Hauptverlauf ruft ihn nie.
+func fork_verdrahten(_port: KommandoPort) -> void:
+	return
+
+
 ## Eigener Fehlerzähler, den die CI zusätzlich zu E prüft. Standard: 0.
 func fehlerzaehler() -> int:
 	return 0

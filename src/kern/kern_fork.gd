@@ -120,6 +120,8 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 			fork._log, fork._fehler)
 	fork.lesesichten = ForkLesesicht.new(fork)
 	for system: Fachsystem in fork._systeme:
+		system.fork_verdrahten(fork.kommandos)
+	for system: Fachsystem in fork._systeme:
 		system.nach_laden_ableiten(fork.register)
 	return fork
 
@@ -229,3 +231,43 @@ func bis_halt() -> int:
 	if _halt == null:
 		return 0
 	return _lauf.bis(_halt.t_s)
+
+
+## Die Teile dieses Forks als [Verlauf], damit [method erzeugen] einen unabhängigen Fork daraus
+## bauen kann. Die Teile sind die des Forks selbst, nicht kopiert; der Aufrufer liest sie nur und
+## gibt sie nur an [method erzeugen]. So bleibt ein Fork am Zwischenstand unberührt und liefert für
+## jeden Versuch eines Kontrollverlaufs einen frischen Fork.
+func als_verlauf() -> Verlauf:
+	var verlauf: Verlauf = Verlauf.new()
+	verlauf.systeme = _systeme
+	verlauf.schlange = _schlange
+	verlauf.lauf = _lauf
+	verlauf.spielzeit = _spielzeit
+	verlauf.fehler = _fehler
+	verlauf.besitz = _besitz
+	verlauf.log = _log
+	verlauf.zufall = _zufall
+	verlauf.welt_seed = _welt_seed
+	return verlauf
+
+
+## Prüfsumme über den Zustand des Forks: Spielzeit, Log-Größe, Fehlerzähler E, Besitz-Zähler und die
+## Abschnitte aller Fachsysteme in Systemordnung. Liest nur; ändert nichts. Gibt -1 zurück, wenn die
+## Kodierung eines Abschnitts scheitert.
+func zustand_pruefsumme() -> int:
+	var woerter: PackedInt64Array = PackedInt64Array([_spielzeit.sekunden(), _log.groesse(), _fehler.wert])
+	var besitz_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+	_besitz.abschnitt_schreiben(besitz_schreiber)
+	var abschnitte: Array[AbschnittSchreiber] = [besitz_schreiber]
+	for system: Fachsystem in _systeme:
+		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		schreiber.schluessel = system.schluessel()
+		schreiber.version = system.version()
+		system.abschnitt_schreiben(schreiber)
+		abschnitte.append(schreiber)
+	for schreiber: AbschnittSchreiber in abschnitte:
+		var kodiert: WertbaumKodierer.Ergebnis = schreiber.kodieren()
+		if not kodiert.ok:
+			return -1
+		woerter.append_array(Pruefsumme.woerter_aus_bytes(kodiert.bytes))
+	return Pruefsumme.ueber_woerter(woerter)

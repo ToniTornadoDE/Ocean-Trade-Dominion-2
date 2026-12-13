@@ -13,6 +13,8 @@ class HaltAufruf extends RefCounted:
 
 ## Alle Aufrufe von [method kontrolle_am_halt] in Aufrufreihenfolge.
 var halt_aufrufe: Array[HaltAufruf] = []
+## Alle Aufrufe von [method kontrolle_nicht_ermittelt] (Story 036) als [code]{t_z, ohne_eingriff, grund}[/code].
+var nicht_ermittelt_aufrufe: Array[Dictionary] = []
 
 
 func naechste_grenze_s() -> int:
@@ -44,8 +46,8 @@ func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: Leses
 	halt_aufrufe.append(aufruf)
 
 
-func kontrolle_nicht_ermittelt(_t_z: int, _ohne_eingriff: int, _grund: StringName) -> void:
-	return
+func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) -> void:
+	nicht_ermittelt_aufrufe.append({"t_z": t_z, "ohne_eingriff": ohne_eingriff, "grund": grund})
 
 
 func zuruecksetzen(_fensterdaten: Variant) -> void:

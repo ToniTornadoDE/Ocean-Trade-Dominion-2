@@ -38,6 +38,11 @@ func port_setzen(port: KommandoPort) -> void:
 	_port = port
 
 
+## Fork-Hook: sendet die Kopie im Fork an den Port des Forks.
+func fork_verdrahten(port: KommandoPort) -> void:
+	_port = port
+
+
 ## Meldet einen Eingriff des Spielers. Wirkt nur, wenn [member reagiert_auf_eingriff] gesetzt ist.
 func eingriff_melden(_eingriff_id: int) -> void:
 	if reagiert_auf_eingriff:

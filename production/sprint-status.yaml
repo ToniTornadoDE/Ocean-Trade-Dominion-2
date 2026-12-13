@@ -905,11 +905,11 @@ stories:
     name: "Zwischenstände, Verdrängung und begrenzte Versuche"
     file: "production/epics/simulationskern/story-036-zwischenstaende-und-versuche.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-032"
     name: "Laden scheitert ganz und Klasse-B-Änderung (Abschluss AC-48)"
     file: "production/epics/simulationskern/story-032-laden-scheitert-ganz.md"

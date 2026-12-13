@@ -1,0 +1,207 @@
+## Zwischenstände, Verdrängung und begrenzte Versuche der Kontrollaufträge (GDD Regeln 17 und 18,
+## ADR-0001 Entscheidung 3, ADR-0006 §3).
+##
+## Hält höchstens [member zwischenstand_max] Zwischenstände, je einen [KernFork] vor dem ersten
+## Eingriff eines Besuchs, und die zugehörigen [KontrollAuftrag]-Objekte. Versuche und Status führt
+## allein diese Klasse; den [NachweisPort] ruft sie nur über
+## [method NachweisPort.kontrolle_nicht_ermittelt].
+##
+## Ein Zwischenstand ist ein eingefrorener Fork. Er hängt allein von Spielzustand, Spielzeit und
+## Log-Index ab, nie von Klasse-B-Werten (Planung, Fristen, Rückstand): Die Verwaltung bekommt nur die
+## beiden Klasse-A-Schwellen und liest keine Klasse-B-Datei. [method abdruck] macht das prüfbar.
+## Jeder Versuch rechnet auf einer frischen Kopie des Zwischenstands; der Zwischenstand selbst bleibt
+## unberührt.
+class_name KontrollVerwaltung
+extends RefCounted
+
+## Grund: Der Zwischenstand des Auftrags fehlt oder wurde verdrängt.
+const GRUND_ZWISCHENSTAND_FEHLT: StringName = &"zwischenstand_fehlt"
+## Grund: [member kontroll_versuche_max] Versuche brachen ab.
+const GRUND_VERSUCHE_ERSCHOEPFT: StringName = &"versuche_erschoepft"
+
+const STATUS_OFFEN: StringName = &"offen"
+const STATUS_FERTIG: StringName = &"fertig"
+const STATUS_NICHT_ERMITTELT: StringName = &"nicht_ermittelt"
+
+
+## Ein gehaltener Zwischenstand: Fork vor dem ersten Eingriff eines Besuchs.
+class Zwischenstand extends RefCounted:
+	## Spielzeit des Zwischenstands (Fenster).
+	var t_z: int = 0
+	## Log-Index des ersten Eingriffs des Besuchs.
+	var eingriff_log_index: int = 0
+	## Der eingefrorene Fork; nur [method KernFork.als_verlauf] und Lesen.
+	var fork: KernFork
+
+
+## Höchste Zahl gehaltener Zwischenstände (Regeldaten [code]zwischenstand_max[/code]).
+var zwischenstand_max: int
+## Höchste Zahl Versuche je Auftrag (Regeldaten [code]kontroll_versuche_max[/code]).
+var kontroll_versuche_max: int
+
+var _nachweis: NachweisPort
+var _zwischenstaende: Array[Zwischenstand] = []
+var _auftraege: Array[KontrollAuftrag] = []
+
+
+## [param zwischenstand_max_] und [param kontroll_versuche_max_] sind die Klasse-A-Werte (mindestens 1).
+## [param nachweis] darf null sein (Tests ohne Nachweis).
+func _init(zwischenstand_max_: int, kontroll_versuche_max_: int, nachweis: NachweisPort) -> void:
+	zwischenstand_max = maxi(1, zwischenstand_max_)
+	kontroll_versuche_max = maxi(1, kontroll_versuche_max_)
+	_nachweis = nachweis
+
+
+## Legt einen Zwischenstand an. Hält die Verwaltung dann mehr als [member zwischenstand_max], fällt
+## der älteste weg ([method verdraengen]); es bestehen nie mehr als [member zwischenstand_max].
+## [param fork] trägt den Zustand vor dem ersten Eingriff; sein [method KernFork.spielzeit_s] ist
+## [code]t_z[/code]. Gibt den verdrängten [code]t_z[/code] zurück, -1 ohne Verdrängung.
+func zwischenstand_anlegen(fork: KernFork, eingriff_log_index: int) -> int:
+	var z: Zwischenstand = Zwischenstand.new()
+	z.t_z = fork.spielzeit_s()
+	z.eingriff_log_index = eingriff_log_index
+	z.fork = fork
+	_zwischenstaende.append(z)
+	if _zwischenstaende.size() > zwischenstand_max:
+		return verdraengen()
+	return -1
+
+
+## Wirft den ältesten Zwischenstand weg. Jeder offene Auftrag seines Fensters wird "nicht ermittelt"
+## mit [constant GRUND_ZWISCHENSTAND_FEHLT] und dem Nachweis gemeldet; fertige behalten ihr Ergebnis.
+## Gibt dessen [code]t_z[/code] zurück, -1 ohne Zwischenstand.
+func verdraengen() -> int:
+	if _zwischenstaende.is_empty():
+		return -1
+	var aeltester: Zwischenstand = _zwischenstaende.pop_front()
+	for auftrag: KontrollAuftrag in _auftraege:
+		if auftrag.t_z == aeltester.t_z and auftrag.status == STATUS_OFFEN:
+			_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
+	return aeltester.t_z
+
+
+## Lesesicht [code]verdraengt_bei_naechstem_eingriff[/code]: [code]t_z[/code] des Fensters, das der
+## nächste Zwischenstand verdrängen würde, sonst -1. Meldet nichts (-1), solange weniger als
+## [member zwischenstand_max] Zwischenstände bestehen oder das älteste Fenster keinen offenen Auftrag hat.
+func verdraengt_bei_naechstem_eingriff() -> int:
+	if _zwischenstaende.size() < zwischenstand_max:
+		return -1
+	var aeltester: Zwischenstand = _zwischenstaende[0]
+	for auftrag: KontrollAuftrag in _auftraege:
+		if auftrag.t_z == aeltester.t_z and auftrag.status == STATUS_OFFEN:
+			return aeltester.t_z
+	return -1
+
+
+## Legt [param auftrag] ab (Rückgabe von [method NachweisPort.kommando_angenommen]). Fehlt der
+## Zwischenstand seines Fensters, endet er sofort mit [constant GRUND_ZWISCHENSTAND_FEHLT].
+func auftrag_ablegen(auftrag: KontrollAuftrag) -> void:
+	_auftraege.append(auftrag)
+	if auftrag.status == STATUS_OFFEN and _zwischenstand(auftrag.t_z) == null:
+		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
+
+
+## Der Auftrag zu Fenster und Eingriff, null wenn unbekannt.
+func auftrag_finden(t_z: int, eingriff_id: int) -> KontrollAuftrag:
+	for auftrag: KontrollAuftrag in _auftraege:
+		if auftrag.t_z == t_z and auftrag.eingriff_id == eingriff_id:
+			return auftrag
+	return null
+
+
+## Offene Aufträge in Rechenfolge: ältestes Fenster zuerst, im Fenster nach Eingriffs-ID (= Log-Reihenfolge),
+## der Verlauf ohne alle (Eingriffs-ID 0) zuletzt (Manifest, ADR-0006 §3).
+func offene_in_reihenfolge() -> Array[KontrollAuftrag]:
+	var liste: Array[KontrollAuftrag] = []
+	for auftrag: KontrollAuftrag in _auftraege:
+		if auftrag.status == STATUS_OFFEN:
+			liste.append(auftrag)
+	liste.sort_custom(_vor)
+	return liste
+
+
+## Startet einen Versuch für den Auftrag und gibt den [Kontrollverlauf] auf einer frischen Kopie des
+## Zwischenstands zurück; der Aufruf zählt den Versuch. Gibt null zurück und startet nichts, wenn
+## der Auftrag unbekannt oder nicht offen ist, sein [member KontrollAuftrag.halt] noch fehlt (t_ende
+## offen), sein Zwischenstand fehlt ([constant GRUND_ZWISCHENSTAND_FEHLT]) oder die Versuche
+## erschöpft sind ([constant GRUND_VERSUCHE_ERSCHOEPFT]); die beiden letzten Fälle melden dem Nachweis.
+## [param haupt_log] ist das Log des Hauptverlaufs.
+func versuch_starten(t_z: int, eingriff_id: int, haupt_log: KommandoLog) -> Kontrollverlauf:
+	var auftrag: KontrollAuftrag = auftrag_finden(t_z, eingriff_id)
+	if auftrag == null or auftrag.status != STATUS_OFFEN or auftrag.halt == null:
+		return null
+	var z: Zwischenstand = _zwischenstand(t_z)
+	if z == null:
+		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
+		return null
+	if auftrag.versuche >= kontroll_versuche_max:
+		_nicht_ermittelt(auftrag, GRUND_VERSUCHE_ERSCHOEPFT)
+		return null
+	auftrag.versuche += 1
+	var fork: KernFork = KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, z.fork.als_verlauf())
+	return Kontrollverlauf.new(fork, haupt_log, eingriff_id, _nachweis)
+
+
+## Meldet den Abbruch des laufenden Versuchs (geschlossener Tab, Absturz). Der Auftrag bleibt offen
+## und startet beim nächsten [method versuch_starten] neu ab seinem Zwischenstand; zählt er schon
+## [member kontroll_versuche_max] Versuche, endet er sofort mit [constant GRUND_VERSUCHE_ERSCHOEPFT].
+func versuch_abgebrochen(t_z: int, eingriff_id: int) -> void:
+	var auftrag: KontrollAuftrag = auftrag_finden(t_z, eingriff_id)
+	if auftrag == null or auftrag.status != STATUS_OFFEN:
+		return
+	if auftrag.versuche >= kontroll_versuche_max:
+		_nicht_ermittelt(auftrag, GRUND_VERSUCHE_ERSCHOEPFT)
+
+
+## Meldet, dass der Versuch den Halt erreicht und das Ergebnis geliefert hat: Status "fertig".
+func versuch_beendet(t_z: int, eingriff_id: int) -> void:
+	var auftrag: KontrollAuftrag = auftrag_finden(t_z, eingriff_id)
+	if auftrag != null and auftrag.status == STATUS_OFFEN:
+		auftrag.status = STATUS_FERTIG
+
+
+## Zahl der gehaltenen Zwischenstände; nie größer als [member zwischenstand_max].
+func zwischenstand_anzahl() -> int:
+	return _zwischenstaende.size()
+
+
+## [code]t_z[/code] der gehaltenen Zwischenstände, ältester zuerst.
+func zwischenstand_zeiten() -> Array[int]:
+	var zeiten: Array[int] = []
+	for z: Zwischenstand in _zwischenstaende:
+		zeiten.append(z.t_z)
+	return zeiten
+
+
+## Abdruck der Zwischenstände: je Zwischenstand [code]t_z[/code], Log-Index und
+## [method KernFork.zustand_pruefsumme]. Hängt von nichts ab, was die Verwaltung aus einer
+## Klasse-B-Datei bekäme; eine geänderte Klasse-B-Datei ändert ihn nicht (GDD AC-48).
+func abdruck() -> Array[int]:
+	var werte: Array[int] = []
+	for z: Zwischenstand in _zwischenstaende:
+		werte.append(z.t_z)
+		werte.append(z.eingriff_log_index)
+		werte.append(z.fork.zustand_pruefsumme())
+	return werte
+
+
+func _zwischenstand(t_z: int) -> Zwischenstand:
+	for z: Zwischenstand in _zwischenstaende:
+		if z.t_z == t_z:
+			return z
+	return null
+
+
+func _nicht_ermittelt(auftrag: KontrollAuftrag, grund: StringName) -> void:
+	auftrag.status = STATUS_NICHT_ERMITTELT
+	if _nachweis != null:
+		_nachweis.kontrolle_nicht_ermittelt(auftrag.t_z, auftrag.eingriff_id, grund)
+
+
+# Rechenfolge: t_z aufsteigend, Eingriffs-ID 0 zuletzt, sonst aufsteigend.
+func _vor(a: KontrollAuftrag, b: KontrollAuftrag) -> bool:
+	if a.t_z != b.t_z:
+		return a.t_z < b.t_z
+	var ka: int = a.eingriff_id if a.eingriff_id != Kennungen.KEIN_EINGRIFF else Kennungen.EINGRIFF_MAX + 1
+	var kb: int = b.eingriff_id if b.eingriff_id != Kennungen.KEIN_EINGRIFF else Kennungen.EINGRIFF_MAX + 1
+	return ka < kb

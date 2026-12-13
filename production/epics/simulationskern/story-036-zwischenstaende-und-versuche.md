@@ -1,12 +1,12 @@
 # Story 036: Zwischenstände, Verdrängung und begrenzte Versuche
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Es bestehen höchstens `zwischenstand_max` (2) Zwischenstände. Ein dritter mach
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-37** GIVEN ein fehlender Zwischenstand beziehungsweise ein Abbruch in jedem von `kontroll_versuche_max` Versuchen, WHEN der Nachweis abfragt, THEN wirkt der Eingriff normal, das Ergebnis lautet „nicht ermittelt“, und kein weiterer Versuch startet.
-- [ ] **AC-38** GIVEN zwei Eingriffe beziehungsweise `zwischenstand_max` + 1 Besuche mit Eingriff, WHEN die Aufträge laufen, THEN entstehen drei Verläufe beziehungsweise wird der älteste Auftrag „nicht ermittelt“, und nie bestehen mehr als `zwischenstand_max` Zwischenstände.
+- [x] **AC-37** GIVEN ein fehlender Zwischenstand beziehungsweise ein Abbruch in jedem von `kontroll_versuche_max` Versuchen, WHEN der Nachweis abfragt, THEN wirkt der Eingriff normal, das Ergebnis lautet „nicht ermittelt“, und kein weiterer Versuch startet.
+- [x] **AC-38** GIVEN zwei Eingriffe beziehungsweise `zwischenstand_max` + 1 Besuche mit Eingriff, WHEN die Aufträge laufen, THEN entstehen drei Verläufe beziehungsweise wird der älteste Auftrag „nicht ermittelt“, und nie bestehen mehr als `zwischenstand_max` Zwischenstände.
 
 ---
 
@@ -56,7 +56,11 @@ Es bestehen höchstens `zwischenstand_max` (2) Zwischenstände. Ein dritter mach
 
 ## Files
 
-- `src/kern/kontroll_verwaltung.gd`
+- `src/kern/kontroll_verwaltung.gd` (neu)
+- `src/kern/modul/fachsystem.gd` (additiv: Hook `fork_verdrahten`)
+- `src/kern/kern_fork.gd` (additiv: Hook-Aufruf in `erzeugen`, `als_verlauf`, `zustand_pruefsumme`)
+- `tests/support/testsysteme/ki_stub.gd`, `tests/support/testsysteme/test_nachweis.gd` (additiv)
+- `tests/fixtures/simulationskern/kern_regeln.json` (`zwischenstand_max`, `kontroll_versuche_max` als Text in `klasse_a`)
 - `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd`
 
 ---
@@ -73,7 +77,7 @@ Es bestehen höchstens `zwischenstand_max` (2) Zwischenstände. Ein dritter mach
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing
 
 ---
 
@@ -81,3 +85,24 @@ Es bestehen höchstens `zwischenstand_max` (2) Zwischenstände. Ein dritter mach
 
 - Depends on: `story-033-kontrollverlauf-regel-17.md`
 - Unlocks: `story-041-regeldaten-aenderung-beim-laden.md`, `story-045-messung-journal-und-kontrollbauart.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 2/2 AC belegt. AC-37: `test_ac37_abbruch_in_jedem_versuch_...`, `test_ac37_fehlender_zwischenstand_...`. AC-38: `test_ac38_zwei_eingriffe_ergeben_drei_verlaeufe_...`, `test_ac38_dritter_zwischenstand_verdraengt_...`, `test_verdraengt_bei_naechstem_eingriff_...`. Dazu Hook-Test, Kopie-Test und der Teil von AC-48 zu den Zwischenständen.
+**Evidence**: `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd` (8 Tests); Suite Exit 0 (1244 Fälle).
+**Review**: Selbstprüfung der Kernphasen von /code-review (kein unabhängiger Reviewer): keine BLOCKING-Befunde.
+
+**Entscheidungen**
+- KI-Hook aus Story 033: `Fachsystem.fork_verdrahten(port)` (Standard: nichts). `KernFork.erzeugen` ruft ihn für jede Kopie mit `fork.kommandos`. `KiStub` überschreibt ihn; `KiStub.port_setzen` bleibt.
+- `KontrollVerwaltung` hält die Zwischenstände als eingefrorene `KernFork`; jeder Versuch rechnet auf `KernFork.erzeugen(..., z.fork.als_verlauf())`. Der Zwischenstand bleibt unberührt.
+- Versuch zählt beim Start (`versuch_starten`); `versuch_abgebrochen` meldet bei Versuch = Maximum sofort `versuche_erschoepft`. Auftrag ohne `halt` startet nicht und zählt nicht. Ein Auftrag ohne Zwischenstand endet bei `auftrag_ablegen` mit `zwischenstand_fehlt`.
+- `verdraengt_bei_naechstem_eingriff`: `t_z` des ältesten Fensters nur bei vollem Bestand und mindestens einem offenen Auftrag darin, sonst -1.
+- AC-48-Hook: `KontrollVerwaltung` bekommt nur die Klasse-A-Schwellen; `abdruck()` (t_z, Log-Index, `KernFork.zustand_pruefsumme`) ist der Vergleichswert für 032.
+
+**Offene Punkte**
+- `Kern` hält Warteschlange, Log und Besitz noch nicht und ruft `KontrollVerwaltung` nicht; Verdrahtung mit dem Besuchsablauf (Reihenfolge Manifest Schritt 1 bis 6) steht aus (Story 037/038).
+- Die Abbruch-Seam der Kern-Seam-Klasse (ADR-0008 §6) fehlt noch; der Test löst den Abbruch über `versuch_abgebrochen` aus.
+- Rangfolge/Drosselung: Story 039. Das Serialisieren des Zwischenstands für das Journal/den Spielstand bleibt Sache des Spielstand-Epics.
