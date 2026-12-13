@@ -1043,11 +1043,11 @@ stories:
     name: "Kern-Zusammenführung Laden: Laden, Journal-Wiedergabe und Nachholen in kern.gd"
     file: "production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "fracht-030"
     name: "Fracht meldet Fehlaufrufe über Kern.fehler_melden"
     file: "production/epics/fracht/story-030-fehler-ueber-kern-melden.md"

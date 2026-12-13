@@ -32,6 +32,8 @@ var _vorab: Array[Array] = []
 # log_ende der bestätigten Plätze, ältester zuerst; es bleiben höchstens zwei.
 var _bestaetigt: Array[int] = []
 var _gekuerzt_bis: int = 0
+# Übernahme beim Kern (Story 049): gerufen bei L1, bevor [signal abgeschlossen] kommt.
+var _uebernahme: Callable = Callable()
 
 
 ## Bindet den Ablauf an [param speicher] und lauscht auf [signal SpeicherPort.geladen] und
@@ -40,6 +42,13 @@ func _init(speicher: SpeicherPort) -> void:
 	_speicher = speicher
 	_speicher.geladen.connect(_auf_geladen)
 	_speicher.geschrieben.connect(_auf_geschrieben)
+
+
+## Bindet die Übernahme des Kerns (Schritte 7 bis 11): [param uebernahme]
+## ([code]func() -> void[/code]) läuft bei L1 vor [signal abgeschlossen]. Bei L2 und L4 bis L9 läuft sie
+## nie; der Kern bleibt in Laden und nichts wird übernommen oder geschrieben.
+func uebernahme_anbinden(uebernahme: Callable) -> void:
+	_uebernahme = uebernahme
 
 
 ## Beginnt das Laden (Schritte 2 bis 6 liegen beim Spielstand); die Antwort kommt über den Port.
@@ -119,6 +128,8 @@ func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int) -> vo
 
 func _auf_geladen(ergebnis: LadeErgebnis) -> void:
 	_ergebnis = ergebnis
+	if bereit() and _uebernahme.is_valid():
+		_uebernahme.call()
 	abgeschlossen.emit(bereit())
 
 

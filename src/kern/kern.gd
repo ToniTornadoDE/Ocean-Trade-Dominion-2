@@ -54,6 +54,24 @@ var _startfehler: String = ""
 var _journal_frist: JournalFrist
 # Meldestelle für Fehlaufrufe mit dem Fehlerzähler E des Hauptverlaufs (Story 046).
 var _fehler_port: FehlerPort = FehlerPort.new()
+# Laden, Wiedergabe und Nachholen (Story 049). Die Teile entstehen beim ersten Bedarf, nach dem Start.
+var _laden: Laden
+var _stand_quelle: Callable = Callable()
+var _stand: LadeStand = null
+var _lade_grund: StringName = &""
+var _wiedergabe_offen: bool = false
+var _schlange: EreignisWarteschlange
+var _besitz: Besitz
+var _log: KommandoLog
+var _lauf: EreignisLauf
+var _dienst: KommandoDienst
+var _nachholen: Nachholen
+var _nachholen_gestartet: bool = false
+var _lesesichten: LesesichtRegister = LesesichtRegister.new()
+var _nachhol_sicherung_s: int = 0
+var _ereignisse_je_sekunde_max: int = 0
+var _sichtbar_ms: int = 0
+var _sichtbar_bekannt: bool = false
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -110,6 +128,8 @@ func uhr_rueckfrage_beantworten(stimmt: bool) -> bool:
 		_rechnet = true
 		_scheiben_geplant = -1
 		_zustand.geladen()
+		if _stand != null:
+			_nachholen_beginnen()
 	return true
 
 
@@ -151,8 +171,13 @@ func journal_frist_anbinden(frist: JournalFrist) -> void:
 	_journal_frist = frist
 
 
-## Der Host meldet den Stand der sichtbaren Zeit in ms (ADR-0003 §6, Fristmessung); ohne Frist ohne Wirkung.
+## Der Host meldet den Stand der sichtbaren Zeit in ms (ADR-0003 §6, Fristmessung). Der Kern gibt ihn
+## an die Journal-Frist und an das [Nachholen] weiter (ADR-0001 Nachtrag V7); ohne beide ohne Wirkung.
 func sichtbare_zeit_setzen(ms: int) -> void:
+	_sichtbar_ms = ms
+	_sichtbar_bekannt = true
+	if _nachholen != null:
+		_nachholen.sichtbare_zeit_setzen(ms)
 	if _journal_frist != null:
 		_journal_frist.zeit_setzen(ms)
 
@@ -221,17 +246,77 @@ func ja_angeboten() -> bool:
 
 
 ## Zahl der Rechenscheiben bis zur Zielzeit: 0, wenn nichts nachzuholen ist (Abwesenheit 0)
-## oder die Uhr ungültig ist; -1, solange die Planung fehlt (Story 023).
+## oder die Uhr ungültig ist. Läuft das echte [Nachholen], ist es -1 (die Vorausplanung aus Klasse B
+## ist offen); nach seinem Ende ist es die Zahl der gerechneten Scheiben.
 func scheiben_geplant() -> int:
+	if _nachholen != null and _nachholen_gestartet and _nachholen.laeuft():
+		return -1
+	if _nachholen != null and _nachholen_gestartet and _scheiben_geplant == -1:
+		return _nachholen.scheiben()
 	return _scheiben_geplant
 
 
-## Rückt die Spielzeit auf die Zielzeit vor, ohne Ereignisse (Platzhalter für das Nachholen,
-## Story 023). Gibt false zurück, wenn der Kern nicht rechnet oder nichts vorzurücken ist.
+## Rechnet bis zur Zielzeit: das echte [Nachholen] läuft Scheibe für Scheibe zu Ende (mit denselben
+## Ereignissen und Kommandos wie live). Gibt false zurück, wenn der Kern nicht rechnet, pausiert ist
+## oder die Spielzeit sich nicht bewegt. Der Host rechnet je Bild mit [method nachholen_scheibe].
 func auf_zielzeit_vorruecken() -> bool:
 	if not _rechnet or _zustand.zustand() == KernZustand.PAUSIERT:
 		return false
-	return _spielzeit.vorruecken_auf(zielzeit_s())
+	_maschine_bauen()
+	var vorher: int = _spielzeit.sekunden()
+	if not _nachholen.laeuft():
+		if zielzeit_s() <= vorher:
+			return false
+		_nachholen_gestartet = true
+		_nachholen.starten(zielzeit_s())
+	while _nachholen.laeuft():
+		_nachholen.scheibe_rechnen()
+	return _spielzeit.sekunden() != vorher
+
+
+## Rechnet eine Scheibe des laufenden [Nachholen] und gibt die Zahl der gelaufenen Ereignisse und
+## Kommandos zurück; 0, wenn nichts nachzuholen ist. Nach der letzten Scheibe steht der Kern in Live.
+func nachholen_scheibe() -> int:
+	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN:
+		return 0
+	return _nachholen.scheibe_rechnen()
+
+
+## Setzt [code]nachhol_sicherung_s[/code] (Klasse B, Sekunden). VORLÄUFIG wie [method rueckstand_max_setzen].
+## Der Kern hängt den Sicherungs-Haken selbst an das [Nachholen]; ohne Wert (0) sichert er nicht.
+func nachhol_sicherung_setzen(sekunden: int) -> void:
+	_nachhol_sicherung_s = maxi(0, sekunden)
+	_sicherung_binden()
+
+
+## Setzt [code]ereignisse_je_sekunde_max[/code] (Klasse A) für den [EreignisLauf]. VORLÄUFIG, bis die
+## Regeldaten den Wert tragen; wirkt auf Läufe, die danach entstehen.
+func ereignisse_je_sekunde_setzen(anzahl: int) -> void:
+	_ereignisse_je_sekunde_max = maxi(0, anzahl)
+
+
+## Beginnt das Laden (Schritt 1 bis 6 liegen beim Spielstand). [param stand_quelle]
+## ([code]func() -> LadeStand[/code]) liefert bei L1 den gelesenen Stand. Danach übernimmt der Kern die
+## Schritte 7 bis 11: Zustand, Abgeleitetes, [code]nach_laden[/code], Invarianten, Wechsel nach Nachholen,
+## erst dann wirkt das Journal. Bei L2 und L4 bis L9 bleibt der Kern in Laden und ändert und schreibt
+## nichts. Gibt false zurück, wenn der Kern nicht gestartet ist.
+func laden_starten(stand_quelle: Callable) -> bool:
+	if not _gestartet:
+		return false
+	_stand_quelle = stand_quelle
+	_lade_grund = &""
+	_laden_holen().starten(_regeln)
+	return true
+
+
+## Der [Laden]-Ablauf des Kerns; null vor [method laden_starten].
+func laden() -> Laden:
+	return _laden
+
+
+## Grund, warum die Übernahme eines gelesenen Stands scheiterte; leer sonst. Der Kern blieb dann in Laden.
+func lade_grund() -> StringName:
+	return _lade_grund
 
 
 ## Zeitstempel, den ein angenommenes Kommando trägt: die Spielzeit, nie die Uhr (Regel 3).
@@ -399,9 +484,7 @@ func _uhr_lesen() -> void:
 
 # Sicherung beim Verstecken: ein Platz und zuletzt_aktiv (Uhr), beide über den SpeicherPort.
 func _sichern() -> void:
-	var abschnitte: Dictionary = {}
-	for schreiber: AbschnittSchreiber in abschnitte_schreiben():
-		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
+	var abschnitte: Dictionary = _abschnitte_werte()
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = _spielzeit.sekunden()
 	if _regeln != null:
@@ -444,3 +527,141 @@ func _fehler_merken(text: String) -> bool:
 	if _startfehler.is_empty():
 		_startfehler = text
 	return false
+
+
+# Abschnitte als Tabelle Schlüssel (Text) -> Werte, wie der SpeicherPort sie schreibt.
+func _abschnitte_werte() -> Dictionary:
+	var abschnitte: Dictionary = {}
+	for schreiber: AbschnittSchreiber in abschnitte_schreiben():
+		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
+	return abschnitte
+
+
+# Baut Warteschlange, Log, Lauf, Dienst und Nachholen, einmal je Verlauf; [param neu] verwirft sie.
+func _maschine_bauen(neu: bool = false) -> void:
+	if _nachholen != null and not neu:
+		return
+	_schlange = EreignisWarteschlange.new()
+	_besitz = Besitz.new()
+	_log = KommandoLog.new()
+	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
+			_ereignisse_je_sekunde_max)
+	_dienst = KommandoDienst.new(_geordnet, _lauf, _spielzeit, _besitz, _log,
+			_fehler_port.zaehler(), _zustand, _uhr, _rueckstand_max_s)
+	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,
+			invarianten_sammeln(), _lesesichten)
+	_nachholen_gestartet = false
+	if _sichtbar_bekannt:
+		_nachholen.sichtbare_zeit_setzen(_sichtbar_ms)
+	_sicherung_binden()
+
+
+# Der Kern hängt den Sicherungs-Seam selbst an (Story 048); ohne Frist bleibt er ungebunden.
+func _sicherung_binden() -> void:
+	if _nachholen == null or _nachhol_sicherung_s < 1:
+		return
+	_nachholen.sicherung_anbinden(_nachhol_sichern, _nachhol_sicherung_s * 1000)
+
+
+# Sicherungs-Haken am Ereignisrand: schreibt einen Platz über den Ablauf [Laden], damit das Journal
+# erst nach zwei bestätigten Plätzen gekürzt wird. Einträge mit Zeitstempel bis [param zeit_s] gelten
+# als eingearbeitet; die übrigen bleiben offen (ihre Generation bestimmt [code]journal_basis[/code]).
+# VORLÄUFIG: Ein Kommando mit Zeitstempel gleich [param zeit_s], das noch nicht lief, gilt als gelaufen.
+func _nachhol_sichern(zeit_s: int) -> void:
+	var log_ende: int = 0
+	var offene: Array[int] = []
+	if _stand != null:
+		log_ende = _stand.log_ende
+		var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
+				_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis)
+		for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
+			var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
+			if kommando.zeitstempel <= zeit_s:
+				log_ende = eintrag.log_index + 1
+			else:
+				offene.append(eintrag.generation)
+	var version: int = _regeln.version() if _regeln != null else 0
+	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
+	_laden_holen().platz_sichern(_abschnitte_werte(), kopf, log_ende)
+
+
+# Der Laden-Ablauf des Kerns, einmal angelegt und an die Übernahme gebunden.
+func _laden_holen() -> Laden:
+	if _laden == null:
+		_laden = Laden.new(_speicher)
+		_laden.uebernahme_anbinden(_auf_laden_bereit)
+	return _laden
+
+
+# Schritte 7 bis 11 bei L1 (ADR-0002 §9). Scheitert Schritt 7, ändert der Kern nichts.
+func _auf_laden_bereit() -> void:
+	var stand: LadeStand = null
+	if _stand_quelle.is_valid():
+		stand = _stand_quelle.call()
+	var grund: StringName = _stand_pruefen(stand)
+	if grund != &"":
+		_lade_grund = grund
+		return
+	# Schritt 7: Zustand übernehmen (alle Abschnitte lesbar, siehe _stand_pruefen).
+	_stand = stand
+	_spielzeit.uebernehmen(stand.kopf.spielzeit_s)
+	for modul: Fachsystem in _geordnet:
+		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[String(modul.schluessel())]
+		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
+	_maschine_bauen(true)
+	for eingearbeitet: Kommando in stand.log:
+		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
+	if stand.termine.is_valid():
+		stand.termine.call(_lauf)
+	# Schritt 8 und 9.
+	ableiten(_lesesichten)
+	var kontext: Ladekontext = Ladekontext.new()
+	kontext.lesesichten = _lesesichten
+	kontext.regeldaten_gewechselt = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	nach_laden(kontext)
+	# Schritt 10: ein Verstoß erhöht E, das Laden gelingt (ADR-0005 §9).
+	var nummer: int = 0
+	for invariante: Invariante in invarianten_sammeln():
+		nummer += 1
+		if not bool(invariante.pruefung.call(_lesesichten)):
+			_fehler_port.melden(invariante.name, nummer)
+	# Schritt 11: Wechsel nach Nachholen, danach wirkt das Journal.
+	_wiedergabe_offen = true
+	_uhr_lesen()
+	if _rechnet:
+		_zustand.geladen()
+		_nachholen_beginnen()
+
+
+# Prüft den Stand vor jeder Änderung: ohne Stand, ohne gültige Spielzeit oder mit einem Abschnitt,
+# den ein System auf einer Kopie nicht lesen kann, bleibt alles unberührt (kein halb geladener Zustand).
+func _stand_pruefen(stand: LadeStand) -> StringName:
+	if stand == null:
+		return &"kein_stand"
+	if stand.log.size() != stand.log_ende:
+		return &"log_ende_unstimmig"
+	var zeit: int = stand.kopf.spielzeit_s
+	if not Spielzeit.ist_gueltig(zeit) or zeit < _spielzeit.sekunden():
+		return &"spielzeit_ungueltig"
+	for modul: Fachsystem in _geordnet:
+		var schluessel: String = String(modul.schluessel())
+		if not stand.abschnitte.has(schluessel):
+			return &"abschnitt_fehlt"
+		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[schluessel]
+		var kopie: Fachsystem = modul.kopieren()
+		if not kopie.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte.duplicate(true)), abschnitt.version):
+			return &"abschnitt_unlesbar"
+	return &""
+
+
+# Spielt nach dem Wechsel das Journal ein und beginnt das Nachholen bis zur Zielzeit.
+func _nachholen_beginnen() -> void:
+	_maschine_bauen()
+	if _wiedergabe_offen and _stand != null:
+		_wiedergabe_offen = false
+		JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
+				_dienst, _lauf, _stand.loeschen_ab)
+	_nachholen_gestartet = true
+	_scheiben_geplant = -1
+	if not _nachholen.starten(zielzeit_s()):
+		_scheiben_geplant = 0
