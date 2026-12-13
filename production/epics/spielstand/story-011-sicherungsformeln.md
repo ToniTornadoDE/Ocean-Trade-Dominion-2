@@ -85,7 +85,8 @@
 **Criteria**: 4/4 passing (AC-07, AC-08, AC-10, AC-12), none deferred
 **Deviations**: None gegen GDD oder ADR. Advisory: `platz_faellig` hat 9 Parameter (spiegelt die Formel; ein Wertobjekt folgt mit Story 012).
 **Test Evidence**: `tests/unit/spielstand/spielstand_sicherungsformeln_test.gd` (7 Tests)
-**Reviewed by**: self, no independent review (Eigenprüfung nach code-review-Phasen)
+**Reviewed by**: lead-programmer (/code-review und /story-done nachgeholt nach SKILL.md am 2026-12-13; review_gate skill-gates=skip, kein Engine-Helfer und kein QL-TEST-COVERAGE gestartet). Befund CODE-REVIEW: APPROVED WITH SUGGESTIONS.
+**Review `platz_ok_nachziehen`**: keine Abweichung. `platz_faellig` (GDD Zeile 113) trägt `max(0, t_uhr − t_platz_ok)` unverändert in `sicherung_regeln.gd:23`. Das Nachziehen `min(t_platz_ok, t_uhr)` (`sicherung_regeln.gd:29-30`) ist der Zustandsschritt aus GDD Edge Case Zeile 231 ("setzt Spielstand `t_platz_ok` auf `t_uhr`") und AC-08 (`t_platz_ok` wird 9000). Ohne ihn bliebe die Formel nach Rücksprung bis 10000 falsch. Beide Teile zusammen sind vollständig; die Formel allein reicht für AC-08 nicht. ADVISORY: `platz_ok_nachziehen` und `platz_faellig` muss der Aufrufer (Story 012) in dieser Reihenfolge rufen; ein Test dafür gehört in Story 012.
 
 Offene Punkte:
 - `platz_frist_ms` (5000), `platz_takt_s` (120), `journal_platz_max` (8) stehen vorläufig aus GDD in `assets/data/spielstand/spielstand_werte.json`. Die Schnittstelle, über die Kern und Spielstand den Ablauf sichtbarer Fristen erfahren, ist offen (ADR-0003 §6, Nachtrag vor host/story-014); die Werte sind dann nachzuziehen.

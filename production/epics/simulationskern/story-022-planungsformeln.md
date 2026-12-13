@@ -34,8 +34,8 @@ Die Klasse-B-Formeln planen Rechenzeit und Speicher: `scheiben_budget`, `scheibe
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-27** GIVEN die Eingaben aus der Fixture, WHEN die Planungsformeln rechnen, THEN gilt: `scheiben_budget` 8667, bei `render_us` = 30000 `budget_min_us`; `scheiben_anzahl` 0 bei Abwesenheit 0, 1 bei Rechenzeit 0, 231 bei 1999987/8667; `q_ns` 11566 bei 2880/347, 10^9 am Deckel; `nachhol_rechenzeit` 1999987; `ereignis_puffer` 0 beim Überspringen, 5760 bei 48 Stunden, `puffer_max` bei 90 Tagen.
-- [ ] **AC-28** GIVEN die Eingaben aus der Fixture, WHEN das Planungsmodell rechnet, THEN ist `nachhol_wandzeit` 3850077, `nachhol_tempo` 44929, `kontroll_rechenzeit` 8039948 bei k = 3 und 0 bei k = 0, `prognose_rechenzeit` 93332.
+- [x] **AC-27** GIVEN die Eingaben aus der Fixture, WHEN die Planungsformeln rechnen, THEN gilt: `scheiben_budget` 8667, bei `render_us` = 30000 `budget_min_us`; `scheiben_anzahl` 0 bei Abwesenheit 0, 1 bei Rechenzeit 0, 231 bei 1999987/8667; `q_ns` 11566 bei 2880/347, 10^9 am Deckel; `nachhol_rechenzeit` 1999987; `ereignis_puffer` 0 beim Überspringen, 5760 bei 48 Stunden, `puffer_max` bei 90 Tagen.
+- [x] **AC-28** GIVEN die Eingaben aus der Fixture, WHEN das Planungsmodell rechnet, THEN ist `nachhol_wandzeit` 3850077, `nachhol_tempo` 44929, `kontroll_rechenzeit` 8039948 bei k = 3 und 0 bei k = 0, `prognose_rechenzeit` 93332.
 
 ---
 
@@ -88,7 +88,8 @@ Die Klasse-B-Formeln planen Rechenzeit und Speicher: `scheiben_budget`, `scheibe
 **Criteria**: 2/2 passing (AC-27, AC-28), nichts zurückgestellt
 **Deviations**: Engine Notes verlangen `rund_div`; die Beispiele der GDD (`prognose_rechenzeit` 93332, `q_ns` 11566) verlangen abschneidende Division. Umgesetzt ist Abschneiden, siehe Kopfkommentar in `planung.gd`. Eine Klasse-B-Datei gibt es noch nicht; `Planung` nimmt deren Werte als Parameter, die Fixture hält die Beispielwerte.
 **Test Evidence**: `tests/unit/simulationskern/simulationskern_planungsformeln_test.gd` (10 Tests, Suite 363/363 grün)
-**Reviewed by**: self, no independent review
+**Reviewed by**: lead-programmer (/code-review und /story-done nachgeholt nach SKILL.md am 2026-12-13; review_gate skill-gates=skip, kein Engine-Helfer und kein QL-TEST-COVERAGE gestartet). Befund CODE-REVIEW: APPROVED WITH SUGGESTIONS.
+**Review `rund_div` gegen Abschneiden**: Abschneiden ist richtig. AC-27 fordert `q_ns` 11566 bei 2880/347 (2880·347·1000/86400 = 11566,67; `rund_div` ergäbe 11567), AC-28 fordert `prognose_rechenzeit` 93332 (GDD Zeile "Example": 10000 + 83332; `rund_div` ergäbe 93333). Die GDD-Formeln der Klasse B nennen `⌈…⌉` nur bei `scheiben_anzahl` und "abgeschnitten" beim Deckel; sonst rechnen sie abschneidend. Die Engine Notes ("mit `rund_div`") widersprechen den AC-Werten, die AC gewinnen. Die Ergebnisse sind Klasse B und gehen nie in den Zustand, ein Rundungsunterschied ist also nie ein Determinismusrisiko. ADVISORY: Engine Notes der Story sind zu berichtigen ("abschneidende Ganzzahldivision, kein `rund_div`"); `planung.gd:11-12` dokumentiert es bereits. Die Kopfzeilen-ACs standen auf `[ ]`, obwohl 10 Tests grün sind; jetzt `[x]`.
 
 ## Calls beyond the design
 - Abschneidende Ganzzahldivision statt `rund_div` in allen Planungsformeln (`src/kern/planung.gd`) · kept 2026-12-13
