@@ -1,0 +1,23 @@
+# Gegenprobe des Architektur-Scans (Story 021). Keine GDScript-Datei: Endung .txt, damit
+# der Parser sie nie lädt. Jede Zeile mit dem Marker VERLETZUNG und einem Regelnamen muss diese Regel auslösen.
+# Zeilen in Kommentaren oder Zeichenketten wie Time.get_ticks_msec() oder 1.5 dürfen nicht treffen.
+extends RefCounted
+
+var sauber: int = 3  # Time.get_unix_time_from_system() und 2.5 im Kommentar
+var text: String = "OS.get_name() float 1.5 tags_gekappt"
+var a: int = Time.get_ticks_msec()  # VERLETZUNG wanduhr
+var b: String = OS.get_name()  # VERLETZUNG wanduhr
+var c: int = Engine.get_frames_drawn()  # VERLETZUNG wanduhr
+var d: Variant = JavaScriptBridge.eval("1")  # VERLETZUNG wanduhr
+var e: int = randi()  # VERLETZUNG zufall
+var f: RandomNumberGenerator = RandomNumberGenerator.new()  # VERLETZUNG zufall
+var g: float = 0  # VERLETZUNG fliesskomma
+var h: int = int(1.5)  # VERLETZUNG fliesskomma
+var i: int = int(1e3)  # VERLETZUNG fliesskomma
+var j: int = int(sqrt(4))  # VERLETZUNG transzendent
+var k: int = int(pow(2, 3))  # VERLETZUNG transzendent
+var l: Node = null  # VERLETZUNG ui
+var m: Control = null  # VERLETZUNG ui
+var tags: Array = []  # VERLETZUNG tags
+var tags_gekappt: int = 0  # VERLETZUNG tags
+var tags_je_objekt_max: int = 0  # VERLETZUNG tags

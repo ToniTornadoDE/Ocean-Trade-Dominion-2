@@ -1,12 +1,12 @@
 # Story 021: Architektur-Scan des Kern-Quelltexts
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Ein Test scannt den Quelltext unter `src/kern/` und `src/gemeinsam/wertbaum/` un
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-02** GIVEN der Quelltext des Kerns, WHEN der Architektur-Scan läuft, THEN findet er 0 Wanduhr-Aufrufe, 0 Fließkomma-Typen, -Literale oder transzendente Funktionen und 0 Bezüge auf UI-Klassen.
-- [ ] **AC-58** (Regel 15, Tag-Listen entfallen) GIVEN der Quelltext von Kern und Fachsystemen und der Zustand nach `SZ`, WHEN der Architektur-Scan läuft, THEN findet er 0 Tag-Listen an Ereignissen, Abfahrten, Ladungen und Buchungen und 0 Vorkommen von `tags_gekappt` und `tags_je_objekt_max`; die Eingriffs-ID steht nur in Kommando, Log und Nachweis-Eintrag.
+- [x] **AC-02** GIVEN der Quelltext des Kerns, WHEN der Architektur-Scan läuft, THEN findet er 0 Wanduhr-Aufrufe, 0 Fließkomma-Typen, -Literale oder transzendente Funktionen und 0 Bezüge auf UI-Klassen.
+- [x] **AC-58** (Regel 15, Tag-Listen entfallen) GIVEN der Quelltext von Kern und Fachsystemen und der Zustand nach `SZ`, WHEN der Architektur-Scan läuft, THEN findet er 0 Tag-Listen an Ereignissen, Abfahrten, Ladungen und Buchungen und 0 Vorkommen von `tags_gekappt` und `tags_je_objekt_max`; die Eingriffs-ID steht nur in Kommando, Log und Nachweis-Eintrag.
 
 ---
 
@@ -59,6 +59,7 @@ Ein Test scannt den Quelltext unter `src/kern/` und `src/gemeinsam/wertbaum/` un
 
 - `tests/unit/simulationskern/simulationskern_architektur_scan_test.gd`
 - `tests/fixtures/simulationskern/scan_verletzung.gd.txt`
+- `src/kern/kern_status.gd` (Änderung: `fortschritt` von `float` auf `int`, Promille; Scan-Treffer)
 
 ---
 
@@ -74,7 +75,7 @@ Ein Test scannt den Quelltext unter `src/kern/` und `src/gemeinsam/wertbaum/` un
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_architektur_scan_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 4 Tests grün
 
 ---
 
@@ -82,3 +83,15 @@ Ein Test scannt den Quelltext unter `src/kern/` und `src/gemeinsam/wertbaum/` un
 
 - Depends on: `story-019-zustandsmaschine-und-annahmeregeln.md` (der Scan soll auf dem entstandenen Kern laufen)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13
+- AC-02 und AC-58 (Quelltext-Teil): `simulationskern_architektur_scan_test.gd`, `test_quelltext_hat_keine_verletzung`. Gegenprobe: `test_gegenprobe_loest_jede_regel_aus` und `test_gegenprobe_trifft_nur_markierte_zeilen` auf `scan_verletzung.gd.txt`.
+- Der Scan leitet die Pfade aus `src/` ab (ohne `host/`, `spielstand/adapter/`); Kommentare und Zeichenketten werden vor dem Abgleich entfernt.
+- Scan fand `float` in `src/kern/kern_status.gd` (Platzhalter, ohne Nutzer): jetzt `fortschritt: int` in Promille (0 bis 1000). ADR-0007 nennt nur den Namen `fortschritt`; Story der Darstellung muss die Einheit übernehmen.
+- `TYPE_FLOAT` ist keine Regel: der Wertbaum-Kodierer nutzt es, um Fließkomma abzulehnen.
+- Offen: AC-58 Teil „Zustand nach `SZ`“ in Story 023. Eingriffs-ID-Prüfung („nur in Kommando, Log, Nachweis“) ist ebenfalls dort.
+- Gesamtsuite: Exit 100 durch fremde Spielstand-Tests (parallel in Arbeit), nicht von dieser Story.
