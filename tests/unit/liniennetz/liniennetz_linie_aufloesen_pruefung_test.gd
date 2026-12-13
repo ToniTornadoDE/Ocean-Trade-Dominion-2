@@ -80,3 +80,18 @@ func test_pruefung_ruft_fehler_melden_nicht() -> void:
 	var suche: String = FileAccess.get_file_as_string(
 		"res://src/systeme/liniennetz/pruefung/linien_suche.gd")
 	assert_bool(suche.contains("fehler_melden(")).is_false()
+
+
+func test_api_linie_aufloesen_pruefen_ruft_die_kette_ohne_fehler() -> void:
+	var regeln: LiniennetzRegeldaten.Pruefung = LiniennetzRegeldaten.pruefen(
+			[86400, 43200, 28800, 21600] as Array[int], 4, 12, 6, 250)
+	var haus: Liniennetz = Liniennetz.new(
+			KernEinstellungen.new(), regeln.regeldaten, WeltLeser.aus_abschnitt(WeltMini.daten()))
+	var fehler: FehlerPort = FehlerPort.new()
+	haus.fehler_port_setzen(fehler)
+	haus.zustand().setzen(Linie.new(QUELLE, SPIELER, [1, 2] as Array[int], 0))
+	assert_bool(haus.api().linie_aufloesen_pruefen(QUELLE, SPIELER).angenommen).is_true()
+	assert_str(haus.api().linie_aufloesen_pruefen(QUELLE, ANDERER).grund).is_equal("nicht_besitzer")
+	assert_str(haus.api().linie_aufloesen_pruefen(999, SPIELER).grund).is_equal("linie_unbekannt")
+	assert_int(fehler.wert()).is_equal(0)
+	assert_int(haus.zustand().linie(QUELLE).status).is_equal(Linie.Status.AKTIV)

@@ -1226,11 +1226,11 @@ stories:
     name: "Wirkung von linie_anlegen und Vergabe der quelle"
     file: "production/epics/liniennetz/story-007-linie-anlegen-wirkung.md"
     priority: should-have
-    status: done
+    status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "wartet im Sprint auf liniennetz-006"
-    completed: "2026-12-13"
+    blocker: "LinienMelder gegen ADR-0005 §1; Verdrahtung über apis_verdrahten und FrachtApi.linie_angelegt"
+    completed: ""
   - id: "liniennetz-008"
     name: "Prüfkette von takt_setzen"
     file: "production/epics/liniennetz/story-008-takt-setzen-pruefkette.md"

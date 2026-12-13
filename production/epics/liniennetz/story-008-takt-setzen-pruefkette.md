@@ -96,3 +96,8 @@
 - Belege: `tests/unit/liniennetz/liniennetz_takt_setzen_pruefung_test.gd` (je Grund ein Fall, vier Paar-Fälle, AC-54, Reihenfolge, Stufe 0/1/3 nicht abgelehnt, Zustand unverändert). Suite `tools/ci/run-tests.sh` Exit 0.
 - Entscheidung: Signatur mit `quelle` und `besitzer` statt Kommando-Objekt; die Nutzdaten-Schlüssel und die Verdrahtung in `kommando_pruefen` gehören zu Story 010. `liniennetz.gd` unverändert.
 - Log-Länge, Zähler, Prüfsumme und E (AC-37 letzter Satz) belegt erst Story 010 am Kern; hier nur: Zustand bleibt.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer): APPROVED WITH SUGGESTIONS, COMPLETE WITH NOTES.**
+- Kette wirkungsfrei (ADR-0005 §4), Reihenfolge der GDD-Tabelle, je Grund und je Paar ein Test.
+- Behoben: `takt_setzen_pruefung.gd` Z. 12 bis 16 duplizierte die drei Gründe von `LinienSuche` als Literale; jetzt Aliase auf `LinienSuche.GRUND_*` (eine Quelle der Wahrheit, Werte gleich).
+- Advisory: AC-37 letzter Satz (Zähler, Prüfsumme, E) erst mit Story 010 belegt.

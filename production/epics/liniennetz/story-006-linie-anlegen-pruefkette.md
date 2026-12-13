@@ -97,3 +97,8 @@
 - `LinieAnlegenPruefung.pruefen(zustand, besitzer, haefen, stufe) -> StringName` statt `(zustand, weltdaten, kommando)`: `linie_anlegen` ist kein Kommando, Weltdaten und Regeldaten kommen per Konstruktor. Kein `fehler_melden`, keine Zustandsänderung.
 - `LiniennetzApi.linie_anlegen_pruefen` ruft die Kette (PruefErgebnis mit Grund). `kommando_pruefen` blieb unverändert und wirkungsfrei.
 - Review: Selbstprüfung, keine BLOCKING-Befunde.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer): APPROVED WITH SUGGESTIONS, COMPLETE WITH NOTES.**
+- Kette wirkungsfrei (ADR-0005 §4): kein Schreiben, kein `fehler_melden`, nur `hat_kennung` aus den Weltdaten.
+- Advisory: AC-37 letzter Satz („Zähler, Prüfsumme und E bleiben unverändert“) ist hier nur für den Zustand belegt (`test_pruefung_aendert_zustand_nicht`); Prüfsumme, Zähler und E belegt Story 010 am Kern.
+- Advisory: `_welt(_ohne)` und `_pruefung(ohne_hafen)` im Test haben einen ungenutzten Parameter (`liniennetz_linie_anlegen_pruefung_test.gd` Z. 10 und 17).

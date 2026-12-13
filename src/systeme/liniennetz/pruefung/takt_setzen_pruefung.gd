@@ -9,11 +9,11 @@ class_name TaktSetzenPruefung
 extends RefCounted
 
 ## Grund: die Linie wurde nie vergeben.
-const GRUND_LINIE_UNBEKANNT: StringName = &"linie_unbekannt"
+const GRUND_LINIE_UNBEKANNT: StringName = LinienSuche.GRUND_LINIE_UNBEKANNT
 ## Grund: die Linie gehört einem anderen Besitzer als dem Kommando.
-const GRUND_NICHT_BESITZER: StringName = &"nicht_besitzer"
+const GRUND_NICHT_BESITZER: StringName = LinienSuche.GRUND_NICHT_BESITZER
 ## Grund: die Linie ist aufgelöst.
-const GRUND_LINIE_AUFGELOEST: StringName = &"linie_aufgeloest"
+const GRUND_LINIE_AUFGELOEST: StringName = LinienSuche.GRUND_LINIE_AUFGELOEST
 ## Grund: die Stufe liegt außerhalb von `takt_stufen_s`.
 const GRUND_TAKT_UNGUELTIG: StringName = &"takt_ungueltig"
 ## Grund: die Stufe ist schon die aktuelle der Linie.

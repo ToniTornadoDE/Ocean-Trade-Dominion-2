@@ -92,3 +92,8 @@
 - Neu: `linien_suche.gd` (statische `LinienSuche.pruefen`: unbekannt, fremder Besitzer, aufgelöst), `linie_aufloesen_pruefung.gd`, Test. Geändert: `takt_setzen_pruefung.gd` nutzt jetzt `LinienSuche` (Verhalten gleich, Test 008 grün).
 - Belege: AC-37 -> `test_ac37_*`; Doppelverstoß -> `test_doppelverstoss_*`; wartende Schiffe -> `test_wartende_schiffe_sind_keine_bedingung`; Wirkungsfreiheit -> `test_pruefung_aendert_zustand_nicht`, `test_pruefung_ruft_fehler_melden_nicht`.
 - Offen: Log-Länge, Zähler, Prüfsumme und E am Kern prüft Story 010.
+
+**Unabhängiges Review 2026-12-13 (lead-programmer): CHANGES REQUIRED, danach behoben, COMPLETE WITH NOTES.**
+- Befund (behoben): `Liniennetz.Aufrufe.linie_aufloesen_pruefen` blieb ein Rumpf mit `nicht_umgesetzt`, obwohl der Kopfkommentar von `linie_aufloesen_pruefung.gd` und die Implementation Notes sagen, Investitionen rufe die Kette über `LiniennetzApi`. Jetzt verdrahtet (`liniennetz.gd`, `_aufloesen_pruefung`), meldet keinen Fehler. Neuer Test `test_api_linie_aufloesen_pruefen_ruft_die_kette_ohne_fehler`.
+- Kette wirkungsfrei (ADR-0005 §4); Test prüft `fehler_melden` allerdings nur über eine Textsuche im Quelltext, der neue API-Test über den Fehlerzähler.
+- Advisory: AC-37 letzter Satz (Zähler, Prüfsumme, E) erst mit Story 010 am Kern belegt.

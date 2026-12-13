@@ -98,3 +98,9 @@
 - Entscheidungen: Port `UmlaufQuelle.umlauf_s(haefen: Array[int], bezugsklasse: int) -> int`, Fehlerwert `KEINE` (-1); `OHNE_KLASSE` (0) heißt "keine Klasse angegeben", die Umsetzung nimmt dann den Küstenfrachter (schiffe/035 muss das beachten; `Bezugsklasse.KEINE` ist ebenfalls 0). Fehler der Vorschau und von `schiffe_bedarf_je_stufe` bei negativem Umlauf: leeres `Array[int]`; `bedarf` statisch mit `KEINE`.
 - Der Architektur-Scan-Test (`simulationskern_architektur_scan_test.gd`) prüft nur Quelltext-Regeln, keine Klassennamen anderer Systeme; er musste nicht geändert werden. ADR-0005 §8 führt `UmlaufQuelle` seit dem Nachtrag 2026-12-12 (vom Nutzer freigegeben) in der Matrix; ein weiterer Nachtrag entfiel.
 - Offen: Aufnahme in die Lesesicht (Story 022); Umsetzung des Ports (schiffe/035).
+
+**Unabhängiges Review 2026-12-13 (lead-programmer): APPROVED WITH SUGGESTIONS, COMPLETE WITH NOTES.**
+- Ganzzahlformel, kein `float`, keine Schreibzugriffe; Port in der Matrix (`liniennetz>schiffe>UmlaufQuelle`); Eingabe wird dupliziert (Test belegt).
+- Advisory: AC-82 „Prüfsumme bleibt unverändert“ ist nur über Linienfelder und Zustandsanzahl belegt, nicht über die Kern-Prüfsumme; Nachweis mit Story 022 am Kern.
+- Hinweis für Story 022: `SchiffeBedarf` nimmt den Port per Konstruktor. `Liniennetz` selbst muss `UmlaufQuelle` in `apis_verdrahten` über das `ApiRegister` holen (ADR-0005 §1) und weiterreichen; `Liniennetz` hat den Hook noch nicht.
+- Advisory: `OHNE_KLASSE` (0) und `Bezugsklasse.KEINE` (0) fallen zusammen; schiffe/035 muss das beachten (steht in den Notes).

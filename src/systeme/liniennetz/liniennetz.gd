@@ -29,6 +29,7 @@ var _abschnitt: LiniennetzAbschnitt
 var _api: LiniennetzApi
 var _anlegen_pruefung: LinieAnlegenPruefung
 var _anlegen_wirkung: LinieAnlegenWirkung
+var _aufloesen_pruefung: LinieAufloesenPruefung
 var _melder: LinienMelder = null
 
 
@@ -42,6 +43,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_api = Aufrufe.new(self)
 	_anlegen_pruefung = LinieAnlegenPruefung.new(regeldaten, welt)
 	_anlegen_wirkung = LinieAnlegenWirkung.new(_anlegen_pruefung)
+	_aufloesen_pruefung = LinieAufloesenPruefung.new()
 
 
 ## Setzt den Empfänger der Meldung `linie_angelegt` (Fracht und Nachfrage); null schaltet ihn ab.
@@ -178,9 +180,11 @@ class Aufrufe:
 			_haus.fehler_melden(FEHLER_ANWENDEN, besitzer)
 
 
-	func linie_aufloesen_pruefen(_linie: int, _besitzer: int) -> PruefErgebnis:
+	## Wirkungsfreie Prüfkette von `linie_aufloesen` (Story 009); meldet keinen Fehler.
+	func linie_aufloesen_pruefen(linie: int, besitzer: int) -> PruefErgebnis:
 		var ergebnis: PruefErgebnis = PruefErgebnis.new()
-		ergebnis.grund = GRUND_NICHT_UMGESETZT
+		ergebnis.grund = _haus._aufloesen_pruefung.pruefen(_haus.zustand(), besitzer, linie)
+		ergebnis.angenommen = ergebnis.grund == &""
 		return ergebnis
 
 

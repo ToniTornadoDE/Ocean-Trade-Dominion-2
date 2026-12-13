@@ -1,7 +1,7 @@
 # Story 007: Wirkung von `linie_anlegen` und Vergabe der `quelle`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Complete
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -98,3 +98,10 @@ Als Teilwirkung von `linie_kaufen` legt das System eine aktive Linie an. Die `qu
 - Entscheidung: `FrachtApi` existiert noch nicht (Fracht Story 002). Statt Konstruktor-Übergabe (Story-Text) oder `ApiRegister` (ADR-0005 Nachtrag 2026-12-12) gibt es den abstrakten Port `LinienMelder.linie_angelegt(linie: int)` und `Liniennetz.melder_setzen()`. Offen: Fracht 002/015 oder der Host verdrahtet ihn auf `FrachtApi`; danach `apis_verdrahten` nutzen und Port ersetzen.
 - Entscheidung: Die Wirkung wiederholt die Kette und prüft zusätzlich `quelle` (gültig, Besitzer passt, nicht belegt); Verstoß = `fehler_melden(anwenden_ohne_pruefung)`, kein Effekt. `quelle_erschoepft` bleibt beim Kern.
 - `t_jetzt` bleibt ungenutzt (`takt_seit` = −1).
+
+**Unabhängiges Review 2026-12-13 (lead-programmer): CHANGES REQUIRED, Status zurück auf In Progress.**
+- BLOCKING, ARCHITECTURAL VIOLATION: `Liniennetz.melder_setzen` (`src/systeme/liniennetz/liniennetz.gd`) ist eine eigene Verdrahtungsmethode je System. ADR-0005 §1 (Nachtrag 2026-12-12, „Verdrahtung in zwei Phasen“) schließt sie aus: fremde APIs kommen nur im Hook `apis_verdrahten` über das `ApiRegister`. `Liniennetz` überschreibt `apis_verdrahten` nicht; der Port `LinienMelder` steht außerhalb der Matrix (`ApiRegister.MATRIX` kennt `liniennetz>fracht>FrachtApi`, keine Port-Rolle `LinienMelder`).
+- BLOCKING, Folge davon: `Liniennetz.kopieren()` übernimmt den Melder nicht. Ein Fork legt Linien an, ohne `linie_angelegt` zu melden; der Kern verdrahtet Kopien nur über `apis_verdrahten`, dort fehlt der Melder. Live und Fork laufen damit auseinander, sobald Fracht die Meldung braucht. Kein Test deckt das ab.
+- AC „kommt genau einmal an die Fracht-API“ ist nur gegen den Port belegt, nicht gegen `FrachtApi`.
+- Nicht in eigener Hand behebbar: `FrachtApi.linie_angelegt` fehlt (`src/systeme/fracht/api/fracht_api.gd`, andere Instanz). Schließen: Fracht ergänzt `linie_angelegt`, dann `Liniennetz.apis_verdrahten` holt `register.api(&"fracht", &"FrachtApi")`, `melder_setzen` und `LinienMelder` entfallen, ein Test prüft die Meldung auch an einer Fork-Kopie.
+- Wirkungsfreiheit der Prüfkette (ADR-0005 §4): in Ordnung, `test_pruefen_bleibt_wirkungsfrei` belegt Zustand, Meldung und Laufnummer.
