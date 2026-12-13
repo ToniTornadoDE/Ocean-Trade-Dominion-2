@@ -172,19 +172,25 @@
     persist: function (auftragId) {
       const antwort = function (ja) { melde(auftragId, OK_OHNE_TX, nachBase64(new Uint8Array([ja ? 1 : 0]))); };
       if (!navigator.storage || typeof navigator.storage.persist !== "function") { antwort(false); return; }
-      navigator.storage.persist().then(antwort, function (e) { S.fehler = String(e); antwort(false); });
+      try { navigator.storage.persist().then(antwort, function (e) { S.fehler = String(e); antwort(false); }); }
+      catch (e) { S.fehler = String(e); antwort(false); }
     },
     // Story 028: navigator.storage.estimate(); Antwort ok mit 16 Byte (Quota, belegt, je int64 BE),
     // gescheitert ohne die API oder bei Fehler.
     schaetzen: function (auftragId) {
       if (!navigator.storage || typeof navigator.storage.estimate !== "function") { melde(auftragId, "gescheitert"); return; }
-      navigator.storage.estimate().then(function (e) {
-        const bytes = new Uint8Array(16);
-        const dv = new DataView(bytes.buffer);
-        dv.setBigInt64(0, BigInt(Math.floor(e.quota || 0)), false);
-        dv.setBigInt64(8, BigInt(Math.floor(e.usage || 0)), false);
-        melde(auftragId, OK_OHNE_TX, nachBase64(bytes));
-      }, function (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); });
+      const scheitern = function (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); };
+      try {
+        navigator.storage.estimate().then(function (e) {
+          try {
+            const bytes = new Uint8Array(16);
+            const dv = new DataView(bytes.buffer);
+            dv.setBigInt64(0, BigInt(Math.floor(e.quota || 0)), false);
+            dv.setBigInt64(8, BigInt(Math.floor(e.usage || 0)), false);
+            melde(auftragId, OK_OHNE_TX, nachBase64(bytes));
+          } catch (f) { scheitern(f); }
+        }, scheitern);
+      } catch (e) { scheitern(e); }
     },
     // Schließt die Verbindung (Wiederöffnen nach gescheitertem Beanspruchen, §17).
     schliessen: function () {

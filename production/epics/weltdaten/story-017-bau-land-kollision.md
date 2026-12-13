@@ -91,3 +91,5 @@
 - Entscheidungen: Kreisrand gehört zum Rest (Berührung genau am Rand verstößt); Reste ohne Länge bleiben unbeachtet; Punkt-im-Umriss mit dem Anfangspunkt des Rests, nur nach Ausschluss von Kantenkontakt.
 - Eigene Kopie der Strecken-Schnittprüfung statt Aufruf der privaten `Umriss._beruehrt`.
 - Offen: Der Lauf (Story 022) muss die Umrisse vorher mit `Umriss.umriss_pruefen` annehmen.
+
+**Unabhängiges Review (lead-programmer, 2026-12-13)**: APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt Complete. Geometrie (Kreisabzug mit Rand im Rest, Punkt-im-Umriss nur nach Kantenausschluss, Tangente `disc <= 0` bleibt im Rest), `hafen_freiraum` 14 in `werkzeug.json` und Bereich 8 bis 20 stimmen mit GDD Tuning Knobs überein. Advisory (Tech Debt, Code Quality, Aufwand S): `_kontakt`, `_kreuz`, `_vz`, `_im_kasten` duplizieren `Umriss._beruehrt` und Helfer; besser eine öffentliche Strecken-Berührungsfunktion in `umriss.gd` (andere Story, nicht angefasst). `WerkzeugKonstanten.gueltig()` hat nun eine Zeile über 120 Zeichen.

@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-13 — Nachtrag Export (§13): Kopf `LWEX` 44 Byte, Rohexport `LWRO`, Herkunft von Log-Ende und Generation. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-13 — Nachtrag Formatversionen (§7): altes Format ohne Sicherungszeit = Formatversion 0, neuere Version ergibt „Bitte aktualisieren“ auch neben gültigem älterem Platz. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
 
 2026-12-13 — Nachtrag V8 (Entscheidung zum offenen Punkt aus V5): `SpeicherAdapter` erhält `@abstract func oeffnen(auftrag_id: int) -> void`, asynchron mit Ergebnis über `fertig` wie die übrigen Aufträge; `&"ok"` oder `&"gescheitert"`, die Brückenantwort `keine_datenbank` wird auf `&"gescheitert"` abgebildet (Key Interfaces). Abweichung vom Code: `FakeAdapter.oeffnen()` ist heute synchron und liefert `bool`; spielstand/story-027 stellt ihn mit dem IdbAdapter um. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -226,6 +228,8 @@ Scheitert das Platzschreiben dauerhaft, wächst das Journal heute ohne Grenze (S
 ### 13. Export `LWEX` und Import
 
 Der Exportblock beginnt mit `LWEX` (4 Byte). Danach folgen als int64 Little Endian: Formatversion, Länge, Datenprüfsumme, Länge des Platzes und Anzahl der Journal-Einträge. Dann folgen der Platz bytegleich und je Journal-Eintrag Länge und Bytes. Der Export arbeitet auf den zuletzt bestätigten oder geladenen Bytes im Speicher des Tabs. Er braucht weder Regeldaten noch Kern (Spielstand Regel 15). Datei und Base64-Text entstehen aus demselben Block; `JavaScriptBridge.download_buffer` läuft nur aus einem Tipp heraus. Import und Ersetzen folgen Spielstand Regeln 16 und 17.
+
+**Kopf, Rohexport und Herkunft der Eingaben (Nachtrag 2026-12-13, Klarstellung nach Code `src/spielstand/export.gd`, Story 016).** Der Kopf von `LWEX` ist 44 Byte lang (Kennung plus fünf int64); die Länge im Kopf zählt den ganzen Block, die Datenprüfsumme rechnet über den Block mit dem Prüfsummenfeld (Versatz 20) als Nullen. Den Rohexport ohne gültigen Platz (GDD Regel 15) legt dieser ADR bisher nicht fest. Er hat die eigene Kennung `LWRO`: Kopf 52 Byte (Kennung, dann int64 Formatversion, Länge, Datenprüfsumme, Länge von Platz A, Länge von Platz B, Anzahl der Einträge), dann Platz A, Platz B und alle gemerkten Einträge unverändert, je mit Länge, aufsteigend nach Log-Index und Generation. Der Import (Story 018) erkennt `LWRO` und lehnt ihn ab. Der Export liest nur Bytes im Speicher: Platz-Bytes und das Log-Ende je Platz meldet der Aufrufer (`platz_merken`); das Log-Ende steht nicht im `LWSS`-Kopf, sondern kommt aus dem Signal `platz_bestaetigt` des Platzschreibers beziehungsweise beim Laden aus dem Kern-Abschnitt. Log-Index und Generation eines Eintrags stammen aus seinem Schlüssel (§6, Journal-Schlüssel); weicht der Wertbaum-Kopf vom Schlüssel ab, gilt der Eintrag als beschädigt. `journal_basis` kommt aus dem gewählten Platz. Offen: Die Speisung im laufenden Betrieb (Aufruf aus `PlatzSchreiber`, `Journal` und der Ladereihenfolge) ist noch nicht verdrahtet. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
 
 ### 14. Fake-Speicher headless
 
