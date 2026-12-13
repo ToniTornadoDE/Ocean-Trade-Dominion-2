@@ -101,3 +101,14 @@ func test_klasse_b_datei_hat_geaenderte_werte_gegenueber_kern_regeln() -> void:
 	assert_int(geaendert[&"live_rueckstand_max_s"]).is_equal(9)
 	assert_int(standard[&"live_rueckstand_max_s"]).is_equal(5)
 	assert_int(geaendert[&"live_rueckstand_max_s"]).is_not_equal(standard[&"live_rueckstand_max_s"])
+
+
+func test_sz_bauen_gibt_klasse_b_werte_an_den_kern() -> void:
+	var standard: Dictionary = SzFabrik.klasse_b_lesen(SzFabrik.KERN_REGELN)
+	var aufbau: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
+	var schwelle: int = standard[&"uhr_plausibel_s"]
+	aufbau.uhr.setzen(schwelle + 1)
+
+	aufbau.kern.zeit_pruefen()
+
+	assert_bool(aufbau.kern.uhr_rueckfrage_offen()).is_true()

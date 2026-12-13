@@ -160,9 +160,10 @@ func zeit_pruefen() -> void:
 	if not _rechnet:
 		return
 	var rueckstand: int = _spielzeit.abwesenheit(_uhr_s)
+	# Laden → Nachholen: Uhr gültig und plausibel (Review 020: sonst bliebe Laden nach einer Uhrkorrektur hängen).
+	_zustand.geladen()
 	if rueckstand == 0:
-		# Laden → Nachholen → Live; Nachholen ohne Scheiben dauert keinen Durchlauf.
-		_zustand.geladen()
+		# Nachholen → Live; Nachholen ohne Scheiben dauert keinen Durchlauf.
 		_zustand.uhr_erreicht()
 	elif rueckstand > _rueckstand_max_s:
 		_zustand.rueckstand_ueberschritten()

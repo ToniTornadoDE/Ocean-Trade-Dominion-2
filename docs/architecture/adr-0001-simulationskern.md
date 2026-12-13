@@ -36,6 +36,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-13 — Nachtrag Uhr-Plausibilität (Review simulationskern/story-020): Der Klasse-B-Wert `uhr_plausibel_s` erreicht den Kern nach demselben Muster wie `live_rueckstand_max_s` über den vorläufigen Setter `Kern.uhr_plausibel_setzen(sekunden: int)`; Host bzw. Testgerüst (`SzFabrik.sz_bauen`) rufen ihn vor `starten()`. Der Wert wirkt nur im Kern, der `KommandoDienst` erhält ihn nicht. Ein Uhrsprung genau auf der Schwelle gilt als plausibel. Status bleibt Accepted; Freigabe des Nachtrags durch den Nutzer offen.
+
 2026-12-11 (gegen ADR-0002 §15 bis §16, ADR-0004 §4, ADR-0006 §2 und §3, ADR-0007 §3; GDDs Simulationskern Regel 26 und Zustandstabelle, Spielstand Regel 1 und Edge Cases „neue Welt“, Reederei-Identität Regeln 2 und 8, States, Einstieg Regeln 2 und 4); davor 2026-11-23
 
 ## Decision Makers

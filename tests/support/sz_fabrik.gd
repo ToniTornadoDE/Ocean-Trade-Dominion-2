@@ -69,8 +69,11 @@ class SzAufbau extends RefCounted:
 			uhr.vorwaerts(uhr_schritte_s[i])
 
 
-## Baut SZ. [param regeldaten_datei] wählt R1 (Standard) oder R2.
-static func sz_bauen(regeldaten_datei: String = REGELDATEN_R1) -> SzAufbau:
+## Baut SZ. [param regeldaten_datei] wählt R1 (Standard) oder R2, [param klasse_b_datei] die
+## Klasse-B-Werte, die das Testgerüst über die vorläufigen Setter an den Kern gibt (ADR-0001,
+## Nachtrag Klasse-B-Werte): [code]live_rueckstand_max_s[/code] und [code]uhr_plausibel_s[/code],
+## soweit die Datei sie enthält.
+static func sz_bauen(regeldaten_datei: String = REGELDATEN_R1, klasse_b_datei: String = KERN_REGELN) -> SzAufbau:
 	var aufbau: SzAufbau = SzAufbau.new()
 	var zeit: Dictionary = _json(_ZEITLEISTE)
 	aufbau.welt_seed = _zahl(_json(_SEED).get("welt_seed"))
@@ -91,6 +94,11 @@ static func sz_bauen(regeldaten_datei: String = REGELDATEN_R1) -> SzAufbau:
 	aufbau.kommandos = kommandos_lesen()
 	aufbau.kern = Kern.new(aufbau.uhr, aufbau.scheibe, aufbau.speicher, aufbau.regeln, null,
 			KernEinstellungen.new())
+	var klasse_b: Dictionary = klasse_b_lesen(klasse_b_datei)
+	if klasse_b.has(&"live_rueckstand_max_s"):
+		aufbau.kern.rueckstand_max_setzen(klasse_b[&"live_rueckstand_max_s"] as int)
+	if klasse_b.has(&"uhr_plausibel_s"):
+		aufbau.kern.uhr_plausibel_setzen(klasse_b[&"uhr_plausibel_s"] as int)
 	var vorgaben: Dictionary = {aufbau.termine.schluessel(): aufbau.termine, aufbau.ki.schluessel(): aufbau.ki}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		aufbau.kern.modul_registrieren(system)

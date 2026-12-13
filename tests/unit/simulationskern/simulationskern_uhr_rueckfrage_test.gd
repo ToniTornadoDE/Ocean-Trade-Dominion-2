@@ -44,6 +44,7 @@ func test_uhr_genau_schwelle_rechnet() -> void:
 	assert_bool(kern.uhr_rueckfrage_offen()).is_false()
 	assert_str(String(kern.kern_status().grund)).is_equal("")
 	assert_int(kern.zielzeit_s()).is_equal(T + _schwelle_s)
+	assert_str(String(kern.zustand())).is_equal("nachholen")
 
 
 func test_uhr_schwelle_plus_eins_bleibt_in_laden_und_fragt() -> void:
@@ -181,3 +182,18 @@ func test_pausiert_mit_uhr_genau_schwelle_geht_nach_nachholen() -> void:
 
 	assert_str(String(kern.zustand())).is_equal("nachholen")
 	assert_bool(kern.uhr_rueckfrage_offen()).is_false()
+
+
+func test_uhrkorrektur_nach_rueckfrage_verlaesst_laden_ohne_antwort() -> void:
+	# AC-59: Uhr wieder plausibel, keine offene Frage mehr; Laden darf nicht hängen
+	var kern: Kern = _kern()
+	kern.zeit_pruefen()
+	_uhr.setzen(T + _schwelle_s + 1)
+	kern.zeit_pruefen()
+	assert_str(String(kern.zustand())).is_equal("laden")
+	_uhr.setzen(T + _schwelle_s)
+
+	kern.zeit_pruefen()
+
+	assert_bool(kern.uhr_rueckfrage_offen()).is_false()
+	assert_str(String(kern.zustand())).is_equal("nachholen")
