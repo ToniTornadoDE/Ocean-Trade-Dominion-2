@@ -517,11 +517,11 @@ stories:
     name: "Datenmodell Schiff, Posten, Zustand und Reise"
     file: "production/epics/schiffe/story-005-datenmodell-schiff-posten-reise.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "fracht-001"
     name: "Ladung, Kennung und Zustandsobjekt"
     file: "production/epics/fracht/story-001-ladung-kennung-zustand.md"

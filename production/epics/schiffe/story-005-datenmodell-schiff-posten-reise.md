@@ -1,12 +1,12 @@
 # Story 005: Datenmodell Schiff, Posten, Zustand und Reise
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Ein Schiff ist ein Stammobjekt mit allen Feldern aus Regel 1, ohne Tag-Liste. Ei
 
 *Aus `design/gdd/schiffe-und-reisen.md` (Regeln 1, 17, 18, AC-7 Feldteil, AC-34):*
 
-- [ ] GIVEN ein neu erzeugtes Schiff, WHEN seine Felder gelesen werden, THEN hat es `quelle`, `besitzer`, `klasse`, `linie` 0, `hafen`, `richtung`, `abschnitt`, `zustand` Unzugeteilt, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer` 0, `ausscheidend` falsch und keine Posten, und es hat kein Feld für Tags.
-- [ ] GIVEN die sechs Zustände Unzugeteilt, Überführung, Fährt, Wartet auf Kai, Am Kai und Wartet auf Abfahrt, WHEN sie als Aufzählung geprüft werden, THEN gibt es genau diese sechs, und der Wert „Am Kai“ ist der einzige mit Kai.
-- [ ] **AC-34 (Teil)** GIVEN ein Schiff mit 110 TEU an Bord und `kapazitaet` 100, WHEN `frei` gelesen wird, THEN ist es 0 (`max(0, kapazitaet − Ladung)`) und alle Posten bleiben an Bord; nach dem Löschen von 60 TEU ist `frei` 50.
+- [x] GIVEN ein neu erzeugtes Schiff, WHEN seine Felder gelesen werden, THEN hat es `quelle`, `besitzer`, `klasse`, `linie` 0, `hafen`, `richtung`, `abschnitt`, `zustand` Unzugeteilt, `t_start`, `t_ankunft`, `t_abfahrt`, `planungsnummer` 0, `ausscheidend` falsch und keine Posten, und es hat kein Feld für Tags.
+- [x] GIVEN die sechs Zustände Unzugeteilt, Überführung, Fährt, Wartet auf Kai, Am Kai und Wartet auf Abfahrt, WHEN sie als Aufzählung geprüft werden, THEN gibt es genau diese sechs, und der Wert „Am Kai“ ist der einzige mit Kai.
+- [x] **AC-34 (Teil)** GIVEN ein Schiff mit 110 TEU an Bord und `kapazitaet` 100, WHEN `frei` gelesen wird, THEN ist es 0 (`max(0, kapazitaet − Ladung)`) und alle Posten bleiben an Bord; nach dem Löschen von 60 TEU ist `frei` 50.
 
 ---
 
@@ -78,7 +78,7 @@ Ein Schiff ist ein Stammobjekt mit allen Feldern aus Regel 1, ohne Tag-Liste. Ei
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_datenmodell_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün (Suite 674/674, Exit 0)
 
 ---
 
@@ -86,3 +86,19 @@ Ein Schiff ist ein Stammobjekt mit allen Feldern aus Regel 1, ohne Tag-Liste. Ei
 
 - Depends on: Epic `simulationskern` (Besitzer und `quelle`, Stammobjekt-Regeln)
 - Unlocks: `story-007-modulhuelle-api-und-anmeldung.md`, `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-010-schiff-anlegen.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Dateien**: wie in Files, dazu je eine `.uid`. `schiff.gd` (Schiff), `posten.gd` (Posten), `schiff_zustand.gd` (Aufzählung `SchiffZustand.Wert`, `hat_kai`), `reise_kennung.gd` (`quelle` + `zaehler`, `gueltig()`, `gleich()`).
+**AC -> Test**: AC1 `test_neues_schiff_hat_startfelder`, `test_schiff_hat_kein_tag_feld`, `test_stammfelder_sind_unveraenderlich`; AC2 `test_genau_sechs_zustaende_und_nur_am_kai_hat_kai`; AC3 (AC-34 Teil) `test_ac34_gesunkene_kapazitaet_frei_null_posten_bleiben`, dazu `test_ladung_ist_summe_der_posten`; Reisekennung `test_reisekennung_*`.
+**Entscheidungen**:
+- `kapazitaet` steht in den Weltdaten der Klasse, nicht im Schiff: `frei(kapazitaet)` ist eine Methode mit Parameter, `ladung_teu()` eine Methode.
+- Posten-`kennung` ist eine Ganzzahl (Ladungskennung aus Fracht und Nachfrage).
+- Reisezähler: `Schiff.reisezaehler` ist der Wert der nächsten Kennung; die erste Reise trägt 0 (2^32 Werte). `reise_vergeben()` prüft die Erschöpfung nicht; Story 020 regelt sie, `ReiseKennung.gueltig()` liefert dann falsch.
+- Feldreihenfolge im Kopfkommentar von `schiff.gd` für Story 008 festgelegt. Keine Kopierfunktion (Story 008).
+- `Linie.Richtung` und `Linie.KEINE` wiederverwendet (Abhängigkeit auf `src/systeme/liniennetz/`).
+**Review**: Selbstprüfung nach den Standards (Typisierung, Doc-Kommentare, keine Tags, keine verbotenen Wörter): keine Befunde. Kein getrennter /code-review-Lauf.
+**Offen**: nichts am Gerät; keine Abweichung von ADR oder GDD.
