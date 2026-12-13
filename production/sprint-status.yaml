@@ -463,11 +463,11 @@ stories:
     name: "Lader Stufe 1 und Anfang Stufe 2 (Abdruck, leer, Felder, Zahlen)"
     file: "production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-010"
     name: "Ladepipeline Schritte 1 bis 3: Beanspruchen, Plätze lesen, Platz wählen"
     file: "production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md"

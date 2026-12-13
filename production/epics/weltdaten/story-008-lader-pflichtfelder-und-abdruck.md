@@ -1,12 +1,12 @@
 # Story 008: Lader Stufe 1 und Anfang Stufe 2 (Abdruck, leer, Felder, Zahlen)
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 13, AC-14, AC-18, AC-21):*
 
-- [ ] `M` mit einer Distanz, die ohne Anpassung des Abdrucks auf einen anderen erlaubten Wert gesetzt ist, ist ungültig mit der Art `abdruck` und ohne `Regeldaten`-Objekt.
-- [ ] `distanz` `"65.5"` (mit gültigem Abdruck über `mit_abdruck`) ist ungültig mit der Art `nicht_ganzzahlig` und Kennung des Paars, ohne Rundung; `"65.0"` ist gültig und wird als 65 gelesen.
-- [ ] Eine Schiffsklasse ohne `kaufpreis` ist ungültig mit der Art `feld_fehlt`; eine leere Tabelle (zum Beispiel keine Häfen) ist ungültig mit der Art `tabelle_leer`.
+- [x] `M` mit einer Distanz, die ohne Anpassung des Abdrucks auf einen anderen erlaubten Wert gesetzt ist, ist ungültig mit der Art `abdruck` und ohne `Regeldaten`-Objekt.
+- [x] `distanz` `"65.5"` (mit gültigem Abdruck über `mit_abdruck`) ist ungültig mit der Art `nicht_ganzzahlig` und Kennung des Paars, ohne Rundung; `"65.0"` ist gültig und wird als 65 gelesen.
+- [x] Eine Schiffsklasse ohne `kaufpreis` ist ungültig mit der Art `feld_fehlt`; eine leere Tabelle (zum Beispiel keine Häfen) ist ungültig mit der Art `tabelle_leer`.
 
 ---
 
@@ -75,7 +75,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten/weltdaten_lader_pflichtfelder_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 11 Tests grün (Suite 627/627)
 
 ---
 
@@ -83,3 +83,17 @@
 
 - Depends on: `production/epics/weltdaten/story-001-ganzzahl-parser.md`, `production/epics/weltdaten/story-002-fixture-welt-mini.md`, `production/epics/weltdaten/story-003-abdruck-kodierung.md`, `production/epics/weltdaten/story-006-regeldaten-schema.md`, `production/epics/weltdaten/story-007-welt-leser.md`
 - Unlocks: `production/epics/weltdaten/story-009-lader-bereiche-kennungen-verweise.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. AC 1 bis 3 belegt durch `test_distanz_ohne_angepassten_abdruck_ist_abdruck_verstoss`, `test_distanz_65_5_ist_nicht_ganzzahlig_ohne_rundung` und `test_distanz_65_0_wird_als_65_gelesen`, `test_schiffsklasse_ohne_kaufpreis_ist_feld_fehlt` und `test_leere_haefen_tabelle_ist_tabelle_leer`.
+
+**Entscheidungen**
+1. Mantel `{regeldaten_version, welt: {abdruck, ...}}` (ADR-0004 §1 Nachtrag): `WeltSchema.EINTRAEGE[&"welt"]` führt nur noch `abdruck`; `weltdaten_schema_test.gd` (ERWARTET) angepasst.
+2. Fixture `M` bleibt „Abschnitt samt Kopf“ (flach, mit `regeldaten_version`), damit Fixture-, Abdruck- und Leser-Tests unverändert grün bleiben. Der Lader-Test packt `M` über `_buendel` in den Mantel.
+3. Neue Arten/Konstanten in `Verstoss`: `format` (Datei kein JSON-Objekt, Stufe 1), `abdruck` auch bei fehlendem Abdruck. Fehlt oder ist `regeldaten_version` ungültig, meldet Stufe 2 `feld_fehlt`/`nicht_ganzzahlig` mit leerem Abschnitt.
+4. Kennung eines Verstoßes ist Text; Distanz `"hafen_a:hafen_b"`.
+5. `LadeBefund` hat vorerst nur `regeln`, `verstoss_a`, `protokoll`; `stellschrauben` und `darstellung` fehlen, weil die Klassen noch nicht existieren (Stufen 4 bis 6).
+6. `bereich` (Überlauf aus `Ganzzahl.lesen`) wird bewusst nicht gemeldet (Story 009).

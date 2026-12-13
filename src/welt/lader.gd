@@ -1,0 +1,128 @@
+## Lader der Regeldaten (ADR-0004 Abschnitt 5). Nimmt Dateiinhalte als Text, kein Dateizugriff.
+## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und der Anfang von Stufe 2 im Abschnitt `welt`
+## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`). Stufe 2 meldet den ersten Verstoß in der
+## Reihenfolge der Weltdaten Regel 13; weitere Arten ergänzen spätere Stories an `_pruefe_welt`.
+class_name RegeldatenLader
+extends RefCounted
+
+const _STUFE_ABDRUCK: int = 1
+const _STUFE_INHALT: int = 2
+const _WELT: StringName = &"welt"
+const _VERSION_FELD: String = "regeldaten_version"
+## Listenschlüssel des Abschnitts `welt` und Schema-Eintrag je Liste, in der Reihenfolge der Datei.
+const _WELT_LISTEN: Array = [
+	["regionen", &"region"],
+	["haefen", &"hafen"],
+	["distanzen", &"distanz"],
+	["schiffsklassen", &"schiffsklasse"],
+]
+## Felder, deren Wert eine Ganzzahl nach der Grammatik sein muss.
+const _ZAHLARTEN: Array[StringName] = [
+	WeltSchema.ART_KENNUNG, WeltSchema.ART_VERWEIS, WeltSchema.ART_ZAHL, WeltSchema.ART_GELD,
+]
+
+
+## Lädt die Regeldaten aus dem Text von `regeldaten.json`. Vorgaben, Stellschrauben und Darstellung
+## prüfen spätere Stories (Stufen 4 bis 6); ihre Texte bleiben hier ungelesen.
+func laden(regeldaten_roh: String, _vorgaben_roh: String, _stellschrauben_roh: String,
+		_darstellung_roh: String) -> LadeBefund:
+	var befund: LadeBefund = LadeBefund.new()
+	var buendel: Variant = JSON.parse_string(regeldaten_roh)
+	if typeof(buendel) != TYPE_DICTIONARY:
+		befund.verstoss_a = Verstoss.neu(_STUFE_ABDRUCK, Verstoss.ART_FORMAT)
+		return befund
+	var b: Dictionary = buendel as Dictionary
+	befund.verstoss_a = _stufe_1(b)
+	if befund.verstoss_a != null:
+		return befund
+	befund.verstoss_a = _stufe_2(b)
+	if befund.verstoss_a != null:
+		return befund
+	var version: GanzzahlErgebnis = Ganzzahl.lesen(b.get(_VERSION_FELD))
+	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary))
+	return befund
+
+
+# Stufe 1: Abdruck je Abschnitt, Schlüssel in Byte-Reihenfolge. `welt` ist Pflicht.
+func _stufe_1(buendel: Dictionary) -> Verstoss:
+	var schluessel: Array[String] = []
+	for k: Variant in buendel.keys():
+		if k is String and k != _VERSION_FELD and buendel[k] is Dictionary:
+			schluessel.append(k as String)
+	if not schluessel.has(String(_WELT)):
+		schluessel.append(String(_WELT))
+	schluessel.sort_custom(_bytes_kleiner)
+	for name: String in schluessel:
+		var abschnitt: Variant = buendel.get(name)
+		var soll: String = ""
+		if abschnitt is Dictionary:
+			soll = Abdruck.rechnen(abschnitt as Dictionary)
+		var ist: Variant = (abschnitt as Dictionary).get("abdruck") if abschnitt is Dictionary else null
+		if soll == "" or typeof(ist) != TYPE_STRING or ist != soll:
+			return Verstoss.neu(_STUFE_ABDRUCK, Verstoss.ART_ABDRUCK, StringName(name), &"abdruck")
+	return null
+
+
+# Stufe 2: Inhalt. Erweiterungspunkt: weitere Abschnitte kommen mit den Stories ihrer Systeme.
+func _stufe_2(buendel: Dictionary) -> Verstoss:
+	var version: GanzzahlErgebnis = Ganzzahl.lesen(buendel.get(_VERSION_FELD))
+	if not buendel.has(_VERSION_FELD):
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, &"", StringName(_VERSION_FELD))
+	if not version.ok:
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_NICHT_GANZZAHLIG, &"", StringName(_VERSION_FELD))
+	return _pruefe_welt(buendel[_WELT] as Dictionary)
+
+
+# Abschnitt `welt` in der Reihenfolge der Regel 13. Weitere Arten (`bereich`, `kennung`, `verweis`,
+# `region_ohne_hafen`, `distanz_tabelle`) hängen die Stories 009 und 010 hinter `_zahlen_pruefen` an.
+func _pruefe_welt(welt: Dictionary) -> Verstoss:
+	var v: Verstoss = _tabellen_pruefen(welt)
+	if v == null:
+		v = _felder_pruefen(welt)
+	if v == null:
+		v = _zahlen_pruefen(welt)
+	return v
+
+
+func _tabellen_pruefen(welt: Dictionary) -> Verstoss:
+	for paar: Array in _WELT_LISTEN:
+		var liste: Variant = welt.get(paar[0])
+		if not (liste is Array) or (liste as Array).is_empty():
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_TABELLE_LEER, _WELT, StringName(paar[0]))
+	return null
+
+
+func _felder_pruefen(welt: Dictionary) -> Verstoss:
+	for paar: Array in _WELT_LISTEN:
+		var felder: Dictionary = WeltSchema.EINTRAEGE[paar[1]]
+		for roh: Variant in welt[paar[0]] as Array:
+			var eintrag: Dictionary = roh as Dictionary if roh is Dictionary else {}
+			for name: StringName in felder.keys():
+				if not eintrag.has(String(name)):
+					return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, _WELT, name, _kennung(paar[1], eintrag))
+	return null
+
+
+func _zahlen_pruefen(welt: Dictionary) -> Verstoss:
+	for paar: Array in _WELT_LISTEN:
+		var felder: Dictionary = WeltSchema.EINTRAEGE[paar[1]]
+		for roh: Variant in welt[paar[0]] as Array:
+			var eintrag: Dictionary = roh as Dictionary
+			for name: StringName in felder.keys():
+				if not _ZAHLARTEN.has((felder[name] as Dictionary)[WeltSchema.ART]):
+					continue
+				# Überlauf (`bereich`) gehört zu Story 009; hier zählt nur die Grammatik.
+				if Ganzzahl.lesen(eintrag[String(name)]).art == &"nicht_ganzzahlig":
+					return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_NICHT_GANZZAHLIG, _WELT, name, _kennung(paar[1], eintrag))
+	return null
+
+
+# Kennung des Eintrags als Text; eine Distanz trägt das Paar `a:b`.
+func _kennung(eintragsart: StringName, eintrag: Dictionary) -> String:
+	if eintragsart == &"distanz":
+		return "%s:%s" % [str(eintrag.get("hafen_a", "")), str(eintrag.get("hafen_b", ""))]
+	return str(eintrag.get("id", ""))
+
+
+static func _bytes_kleiner(a: String, b: String) -> bool:
+	return WertbaumKodierer.bytes_kleiner(a.to_utf8_buffer(), b.to_utf8_buffer())

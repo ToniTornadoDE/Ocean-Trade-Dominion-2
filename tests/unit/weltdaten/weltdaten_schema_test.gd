@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 ## Erwartete Feldliste je Eintrag, genau die Zeilen der Art Regeldaten und Kopf aus der GDD-Feldtabelle.
 const ERWARTET: Dictionary = {
-	&"welt": [&"regeldaten_version", &"abdruck"],
+	&"welt": [&"abdruck"],
 	&"region": [&"id", &"name_key"],
 	&"hafen": [&"id", &"name_key", &"region_id", &"start_kais"],
 	&"distanz": [&"hafen_a", &"hafen_b", &"distanz"],

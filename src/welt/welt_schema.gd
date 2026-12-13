@@ -1,6 +1,6 @@
 ## Schema der Regeldaten der Weltdaten (ADR-0004 Abschnitt 1, Weltdaten GDD Regeln 1 und 15).
 ## Reine Daten, keine Logik: die einzige Quelle der Feldliste. Lader und Bauwerkzeug lesen sie.
-## Enthält nur Regeldaten (Klasse A) und den Kopf. Darstellungsdaten, Besitz-, Wegpunkt- und
+## Enthält nur Regeldaten (Klasse A) und den Kopf des Abschnitts (`abdruck`; `regeldaten_version` steht im Mantel des Bündels, ADR-0004 Abschnitt 1). Darstellungsdaten, Besitz-, Wegpunkt- und
 ## Kartenfelder gehören nicht hierher (Schema der Darstellung: Story 012).
 class_name WeltSchema
 extends RefCounted
@@ -37,7 +37,6 @@ const ART_TEXT: StringName = &"text"
 ## Reihenfolge der Felder entspricht der Feldtabelle des GDD.
 const EINTRAEGE: Dictionary = {
 	&"welt": {
-		&"regeldaten_version": {ART: ART_ZAHL, EINHEIT: "Ganzzahl", SKALA: 1},
 		&"abdruck": {ART: ART_TEXT, EINHEIT: "Text"},
 	},
 	&"region": {
