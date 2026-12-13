@@ -868,11 +868,11 @@ stories:
     name: "Journal-Frist und Sichern hängt"
     file: "production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "AC-77 Fall 2 hängt an simulationskern-037/038; Kette 048 -> 030 -> 037/038, kein Zyklus mehr"
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-011"
     name: "[iPhone] Lader-Startbudget, Messung (Übertrag aus Sprint 7)"
     file: "production/epics/weltdaten/story-011-lader-startbudget-messung.md"

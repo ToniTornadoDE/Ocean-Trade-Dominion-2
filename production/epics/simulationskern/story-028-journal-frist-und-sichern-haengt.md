@@ -1,7 +1,7 @@
 # Story 028: Journal-Frist und „Sichern hängt“
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -111,3 +111,8 @@ gleicher Hauptwert gehören zu Story 037/038. „Rechnet 0 Ereignisse“ ist nur
 - Befund (ADVISORY) `src/kern/journal_frist.gd` `zeit_setzen`: Die Frist zählt ab dem letzten gemeldeten Stand, nicht ab dem Beginn des Wartens. Die Differenz ist höchstens eine Host-Iteration lang; die Story-Notiz "Kern merkt sich den Stand beim Beginn der Frist" (Engine Notes) trifft nur dann zu, wenn der Host je Iteration vor dem Schreiben meldet. Offen für Host-Epic.
 - Befund (ADVISORY) `kern.gd` `sichtbare_zeit_setzen`: Nichts im Kern ruft `JournalFrist.klein_schreiben` (Zielzeit beim Öffnen); das gehört zu Story 037/038. AC-77 Fall 1 ("rechnet 0 Ereignisse") bleibt ohne Sperre im `EreignisLauf` nur über unveränderte Spielzeit belegt.
 - Offen: Gerätenachweis entfällt (kein Gerät-AC); Wiederaufnahme, wenn 037/038 stehen.
+
+## Abschluss 2026-12-13 (nach 037 und 038)
+
+AC-77 Fall 2 vollständig: `Fenster.frist_anbinden(JournalFrist)` schreibt die Zielzeit über `JournalFrist.klein_schreiben`; `tests/integration/simulationskern/simulationskern_zielzeit_haengt_test.gd` belegt Fall 1 (nie beantwortet: Spielzeit unverändert, nach `journal_frist_ms` Pausiert mit `sichern_haengt`, keine Meldung an den Nachweis; Gegenprobe mit Antwort) und Fall 2 (Neuladen ohne neuen Platz: `Fenster.zielzeit_uebernehmen`, Fensterende an derselben Zielzeit, gleicher Hauptwert 11). Suite 1338 Tests, Exit 0. Review nur als Selbstprüfung. story-done: COMPLETE WITH NOTES.
+**Offen (ADVISORY)**: `kern.gd` ruft `JournalFrist.klein_schreiben` beim Öffnen noch nicht selbst; das gehört in die Kern-Zusammenführung (S10-07/051, `kern.gd` ist dort gesperrt). „Rechnet 0 Ereignisse“ ist über unveränderte Spielzeit belegt, nicht über eine Sperre im `EreignisLauf`.
