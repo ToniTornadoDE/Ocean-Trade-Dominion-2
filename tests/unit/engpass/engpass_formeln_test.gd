@@ -59,10 +59,14 @@ func test_ac8_kai_last_pm() -> void:
 	assert_int(f.wert).is_equal(0)
 
 
-# AC-8: kais_noetig, Zustand (Fehlerzähler) bleibt unverändert.
+# AC-8: kais_noetig, Fehlerzähler bleibt unverändert; genau 86400 s ergibt 1, eine Sekunde mehr 2.
 func test_ac8_kais_noetig() -> void:
-	assert_int(EngpassFormeln.kais_noetig(48, 3000)).is_equal(2)
-	assert_int(EngpassFormeln.kais_noetig(18, 3000)).is_equal(1)
-	assert_int(EngpassFormeln.kais_noetig(48, 1920)).is_equal(2)
-	assert_int(EngpassFormeln.kais_noetig(45, 1920)).is_equal(1)
-	assert_int(EngpassFormeln.kais_noetig(0, 3000)).is_equal(0)
+	var f: Fehlerzaehler = Fehlerzaehler.new()
+	assert_int(EngpassFormeln.kais_noetig(48, 3000, f)).is_equal(2)
+	assert_int(EngpassFormeln.kais_noetig(18, 3000, f)).is_equal(1)
+	assert_int(EngpassFormeln.kais_noetig(48, 1920, f)).is_equal(2)
+	assert_int(EngpassFormeln.kais_noetig(45, 1920, f)).is_equal(1)
+	assert_int(EngpassFormeln.kais_noetig(0, 3000, f)).is_equal(0)
+	assert_int(EngpassFormeln.kais_noetig(24, 3600, f)).is_equal(1)
+	assert_int(EngpassFormeln.kais_noetig(24, 3601, f)).is_equal(2)
+	assert_int(f.wert).is_equal(0)

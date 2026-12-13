@@ -1,7 +1,7 @@
 ## Reine Ganzzahl-Formeln von Engpass und Grundsätze (Engpass Story 002, TR-engpass-005,
 ## TR-engpass-008; GDD Formulas `schwere_pm`, `kurz_teu`, `kai_last_pm und kais_noetig`).
 ## Alle Funktionen sind statisch, lesen keinen Zustand und ändern keinen. Divisionen laufen
-## über `Festkomma.rund_div`; einzige Ausnahme ist `kais_noetig` mit abrundender Division
+## über `Festkomma.rund_div`; einzige Ausnahme ist `kais_noetig` mit `Festkomma.ab_div`
 ## nach Addition von `86400 − 1`. Regeldaten kommen als Parameter, nie als Literale.
 class_name EngpassFormeln
 extends RefCounted
@@ -34,9 +34,9 @@ static func kai_last_pm(anlaeufe_tag: int, halt_s: int, kais: int, fehler: Fehle
 
 
 ## Kleinste Kaizahl mit höchstens 1000 ‰ (GDD `kais_noetig`): abrundende Division von
-## `anlaeufe_tag · halt_s + 86400 − 1` durch 86400. Beide Operanden sind nicht negativ.
-static func kais_noetig(anlaeufe_tag: int, halt_s: int) -> int:
-	return _ab_div(anlaeufe_tag * halt_s + TAG_S - 1, TAG_S)
+## `anlaeufe_tag · halt_s + 86400 − 1` durch 86400 über `Festkomma.ab_div`.
+static func kais_noetig(anlaeufe_tag: int, halt_s: int, fehler: Fehlerzaehler) -> int:
+	return Festkomma.ab_div(anlaeufe_tag * halt_s + TAG_S - 1, TAG_S, fehler)
 
 
 ## Liegezeit bei `kurz_laden` in Sekunden (GDD `kurz_teu`):
@@ -45,8 +45,3 @@ static func liegezeit_kurz_s(geloescht_teu: int, geladen_teu: int, grund_s: int,
 		regeldaten: EngpassRegeldaten) -> int:
 	return grund_s + je_teu_s * (geloescht_teu + mini(geladen_teu, regeldaten.kurz_teu))
 
-
-# Abrundende Ganzzahldivision für a >= 0 und d > 0. Im Festkomma-Modul gibt es sie
-# noch nicht; GDScript teilt Ganzzahlen von null weg, das ist hier Abrunden.
-static func _ab_div(a: int, d: int) -> int:
-	return a / d

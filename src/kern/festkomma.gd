@@ -28,6 +28,22 @@ static func rund_div(p: int, d: int, fehler: Fehlerzaehler) -> int:
 	return q
 
 
+## Dividiert a durch d und rundet immer ab (zur kleineren Ganzzahl): ab_div(7, 2) = 3,
+## ab_div(-7, 2) = -4. Nur dort einsetzen, wo das GDD es ausdrücklich verlangt
+## (z. B. `kais_noetig`); sonst gilt `rund_div`. Bei d = 0 ist das Ergebnis 0 und
+## `fehler` steigt um 1.
+static func ab_div(a: int, d: int, fehler: Fehlerzaehler) -> int:
+	if d == 0:
+		fehler.erhoehen()
+		return 0
+	var q: int = a / d
+	var rest: int = a - q * d
+	# GDScript teilt zur Null hin; bei Rest und Divisor mit verschiedenem Vorzeichen eins abziehen.
+	if rest != 0 and (rest < 0) != (d < 0):
+		q -= 1
+	return q
+
+
 ## Multipliziert zwei Festkommawerte (Rohzahlen) und teilt durch `skala`.
 ## Ist a oder b gleich 0, ist das Ergebnis 0 ohne Zähler. Übersteigt das
 ## Betragsprodukt GRENZE, ist das Ergebnis ±GRENZE (Vorzeichen von a · b) und

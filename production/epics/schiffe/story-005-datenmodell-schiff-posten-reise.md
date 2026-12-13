@@ -102,3 +102,5 @@ Ein Schiff ist ein Stammobjekt mit allen Feldern aus Regel 1, ohne Tag-Liste. Ei
 - `Linie.Richtung` und `Linie.KEINE` wiederverwendet (Abhängigkeit auf `src/systeme/liniennetz/`).
 **Review**: Selbstprüfung nach den Standards (Typisierung, Doc-Kommentare, keine Tags, keine verbotenen Wörter): keine Befunde. Kein getrennter /code-review-Lauf.
 **Offen**: nichts am Gerät; keine Abweichung von ADR oder GDD.
+
+**Review 2026-12-13 (unabhängig, lead-programmer)**: APPROVED WITH SUGGESTIONS. Abweichung bewertet: `frei(kapazitaet)` als Methode mit Parameter ist richtig, weil das GDD `kapazitaet` in den Weltdaten der Klasse führt (Tabelle Abhängigkeiten) und ein gespeichertes Feld abgeleiteten Zustand duplizieren würde (Manifest: Abgeleitetes gehört nicht in den Zustand); AC-34 ist mit dem Parameter vollständig prüfbar. Hinweise: (a) `reise_vergeben()` zählt über 2^32−1 hinaus weiter, `gueltig()` fängt das ab; Story 020 regelt die Erschöpfung. (b) `Schiff.klasse` ist ein `StringName`; Story 008 muss die Feldreihenfolge aus dem Kopfkommentar übernehmen. Kein ADR- oder GDD-Widerspruch.

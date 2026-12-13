@@ -101,3 +101,5 @@ Entscheidungen:
 - Kennungszähler startet bei 0 je Ursprungshafen.
 - Seam `FrachtZustand.ladung_anlegen` trägt den Doc-Hinweis "NUR TESTBAU"; die Sperre im Spielbau prüft Story 024.
 - Gewichte (`aufkommen`, `anziehung`), Index n und Fehlerzähler F liegen schon im Zustand; Schreiben und Lesen des Abschnitts folgt in Story 003. Die Besitz-Zähler des Kerns (V10) betrifft diese Story nicht.
+
+**Review 2026-12-13 (unabhängig, lead-programmer)**: APPROVED WITH SUGGESTIONS. Tests belegen die drei ACs. Hinweise: (a) `fracht_zustand.gd` `_suchen` und `_einfuegestelle` nutzen `(lo + hi) / 2` (Ganzzahldivision, GDScript-Warnung INTEGER_DIVISION möglich); harmlos, da nicht negativ. (b) Das Ersetzen bei gleicher Kennung in `ladung_einfuegen` hatte keinen Test; ergänzt (`test_einfuegen_gleicher_kennung_ersetzt`). (c) Der Test-Seam `ladung_anlegen` ist nur durch den Kommentar „NUR TESTBAU“ gekennzeichnet; die Durchsetzung gehört in Story 024 (statische Prüfung).

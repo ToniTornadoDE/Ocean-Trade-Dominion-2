@@ -110,3 +110,12 @@ func test_kopie_ist_unabhaengig() -> void:
 	assert_int(k.fehlerzaehler()).is_equal(1)
 	var haefen: Array[int] = [1, 2]
 	assert_array(z.gewichts_haefen()).is_equal(haefen)
+
+
+# Einfügen mit bereits vorhandener Kennung ersetzt die Ladung, die Liste wächst nicht.
+func test_einfuegen_gleicher_kennung_ersetzt() -> void:
+	var z: FrachtZustand = FrachtZustand.new()
+	z.ladung_einfuegen(Ladung.neu(4, 0, 4, 2, 10, 0, 4, 0))
+	z.ladung_einfuegen(Ladung.neu(4, 0, 4, 2, 77, 0, 4, 0))
+	assert_int(z.ladungen_anzahl()).is_equal(1)
+	assert_int(z.ladung_an(0).menge).is_equal(77)

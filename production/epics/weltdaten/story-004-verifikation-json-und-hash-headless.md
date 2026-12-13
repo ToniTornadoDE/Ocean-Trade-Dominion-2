@@ -32,9 +32,9 @@
 
 *Aus ADR-0004 Engine Compatibility, Verification Required (1) und (2):*
 
-- [ ] `JSON.parse_string` liefert für `{"d": "65", "e": 65}` den Wert `"65"` mit `typeof == TYPE_STRING` und `65` mit einem Zahlentyp; die beiden sind unterscheidbar.
-- [ ] `HashingContext` SHA-256 liefert für drei feste Bytefolgen (leer, `abc`, 1 MiB Nullbytes) die bekannten Vergleichswerte in Kleinbuchstaben-Hex.
-- [ ] `Abdruck.rechnen` über eine feste Eingabe liefert in diesem Lauf einen Abdruck, den der Test als Konstante fest einträgt (Referenzwert für Story 005).
+- [x] `JSON.parse_string` liefert für `{"d": "65", "e": 65}` den Wert `"65"` mit `typeof == TYPE_STRING` und `65` mit einem Zahlentyp; die beiden sind unterscheidbar.
+- [x] `HashingContext` SHA-256 liefert für drei feste Bytefolgen (leer, `abc`, 1 MiB Nullbytes) die bekannten Vergleichswerte in Kleinbuchstaben-Hex.
+- [x] `Abdruck.rechnen` über eine feste Eingabe liefert in diesem Lauf einen Abdruck, den der Test als Konstante fest einträgt (Referenzwert für Story 005).
 
 ---
 
@@ -91,3 +91,5 @@ Der Test läuft headless mit dem Befehl aus `project.yaml` / `tests/README.md`. 
 - AC 3: `test_abdruck_der_festen_eingabe_gleicht_der_referenz`. Referenz `AbdruckReferenz.ABDRUCK` = `add818d2dc6ebd1c2748ab388277481550604b01ba360fbbebb597f8deafeb1b` (Godot 4.7.2 headless, Linux); Story 005 vergleicht sie im Browser.
 - Entscheidung: Bei leerer Bytefolge wird `update` nicht aufgerufen (die Engine meldet sonst `len == 0`-Fehler, das Ergebnis bliebe gleich).
 - Der Referenzwert ist Ausgabe des Codes selbst; er sichert Plattformgleichheit und Stabilität, nicht die Richtigkeit der Kodierung (die belegt Story 003).
+
+**Review 2026-12-13 (unabhängig, lead-programmer)**: APPROVED WITH SUGGESTIONS. Die Vergleichswerte für leer, `abc` und 1 MiB Nullbytes sind mit `sha256sum` gegengerechnet und stimmen. Kein Befund am Test. Hinweis: Test AC 1 prüft nur den Typ-Unterschied, nicht den Zahlentyp (`TYPE_FLOAT` oder `TYPE_INT` beide erlaubt); das ist gewollt, weil nur die Unterscheidbarkeit zählt. AC-Häkchen in der Story waren nicht gesetzt und sind nachgetragen.
