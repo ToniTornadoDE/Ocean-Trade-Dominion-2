@@ -5,7 +5,8 @@
 ## [method Kern.kern_status] ihn ohne Abgleich zeigt. Jeder Übergang gibt true zurück, wenn er den
 ## Zustand geändert hat; aus jedem anderen Zustand ist er ohne Wirkung.
 ##
-## Nicht hier: die Rückfrage bei unplausibler Uhr (Story 020), Journal und Frist (Stories 027, 028).
+## Die Rückfrage bei unplausibler Uhr (Story 020) führt über [method zur_rueckfrage] nach Laden.
+## Nicht hier: Journal und Frist (Stories 027, 028).
 class_name KernZustand
 extends RefCounted
 
@@ -69,6 +70,15 @@ func verstecken() -> bool:
 ## Pausiert → Nachholen: Tab wieder sichtbar; die neue Zielzeit setzt der Kern.
 func zeigen() -> bool:
 	return _wechseln(PAUSIERT, NACHHOLEN)
+
+
+## Nachholen, Live oder Pausiert → Laden: die Uhr liegt über `uhr_plausibel_s` nach der Spielzeit
+## und der Kern fragt zurück. In Laden ohne Wirkung (er bleibt dort).
+func zur_rueckfrage() -> bool:
+	if _status.zustand == LADEN:
+		return false
+	_status.zustand = LADEN
+	return true
 
 
 func _wechseln(von: StringName, nach: StringName) -> bool:

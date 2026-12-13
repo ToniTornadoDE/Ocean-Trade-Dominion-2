@@ -36,6 +36,7 @@ var _nachweis: NachweisPort
 var _spielzeit: Spielzeit = Spielzeit.new()
 var _status: KernStatus = KernStatus.new()
 var _zustand: KernZustand = KernZustand.new(_status)
+var _uhr_pruefung: UhrPruefung = UhrPruefung.new()
 # live_rueckstand_max_s (Klasse B); 0, bis rueckstand_max_setzen() ihn setzt.
 var _rueckstand_max_s: int = 0
 # Letzter Stand aus zeit_pruefen().
@@ -81,6 +82,32 @@ func zustand() -> StringName:
 ## Klasse-B-Werte den Kern erreichen; bis dahin setzt sie der Host bzw. das Testgerüst.
 func rueckstand_max_setzen(sekunden: int) -> void:
 	_rueckstand_max_s = maxi(0, sekunden)
+
+
+## Setzt [code]uhr_plausibel_s[/code] (Klasse B, Sekunden; Story 020). VORLÄUFIG wie [method rueckstand_max_setzen].
+## Ohne Aufruf gibt es keine Plausibilitätsprüfung.
+func uhr_plausibel_setzen(sekunden: int) -> void:
+	_uhr_pruefung.schwelle_setzen(sekunden)
+
+
+## true, solange die Uhr-Rückfrage offen ist (Zustand Laden, Grund [constant UhrPruefung.GRUND]).
+func uhr_rueckfrage_offen() -> bool:
+	return _status.grund == UhrPruefung.GRUND and _uhr_pruefung.rueckfrage_offen()
+
+
+## Antwort auf die Uhr-Rückfrage: [param stimmt] true heißt, das angezeigte Datum stimmt („Ja“).
+## „Ja“ wechselt von Laden nach Nachholen; das Nachholen ist vollständig, ohne Deckel. „Nein“ ändert
+## nichts und schreibt nichts; der nächste Start fragt erneut. Gibt false zurück, wenn keine
+## Rückfrage offen ist.
+func uhr_rueckfrage_beantworten(stimmt: bool) -> bool:
+	if not uhr_rueckfrage_offen() or not _uhr_pruefung.antworten(stimmt):
+		return false
+	if stimmt:
+		_status.grund = &""
+		_rechnet = true
+		_scheiben_geplant = -1
+		_zustand.geladen()
+	return true
 
 
 ## Die Zustandsmaschine; der [KommandoDienst] prüft Kommandos gegen sie. VORLÄUFIG, bis die
@@ -305,6 +332,13 @@ func _uhr_lesen() -> void:
 	if _uhr_ungueltig:
 		_status.grund = &"ungueltige_geraeteuhr"
 		_scheiben_geplant = 0
+		return
+	if not _uhr_pruefung.auswerten(_spielzeit.abwesenheit(_uhr_s)):
+		# Uhr unplausibel (Story 020): nicht rechnen, nach Laden und fragen.
+		_rechnet = false
+		_status.grund = UhrPruefung.GRUND
+		_scheiben_geplant = 0
+		_zustand.zur_rueckfrage()
 		return
 	_status.grund = &""
 	_scheiben_geplant = 0 if _spielzeit.abwesenheit(_uhr_s) == 0 else -1
