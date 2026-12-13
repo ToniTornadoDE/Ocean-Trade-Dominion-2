@@ -1,12 +1,12 @@
 # Story 029: Laden, Platzwahl und Schreibfehler
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Spielstand liegt in zwei abwechselnd beschriebenen Plätzen; es gilt der gü
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-41** GIVEN zwei Spielstandplätze, WHEN der neueste beschädigt ist beziehungsweise ein Schreibvorgang scheitert, THEN lädt der ältere gültige Platz beziehungsweise bleibt der andere Platz erhalten, das Spiel läuft weiter, „nicht gesichert“ gilt bis zum nächsten Erfolg.
-- [ ] **AC-42** GIVEN beide Plätze ungültig, WHEN geladen wird, THEN bleibt der Kern in Laden, beide Plätze bleiben bytegleich, und eine neue Welt entsteht nur nach Bestätigung.
-- [ ] **AC-75** GIVEN ein Fake-Speicher, der das Schreiben des zweiten Platzes nicht bestätigt, WHEN eine Sicherung läuft, THEN bleiben die in den Plätzen enthaltenen Journal-Einträge erhalten, bis beide Schreibvorgänge bestätigt sind.
+- [x] **AC-41** GIVEN zwei Spielstandplätze, WHEN der neueste beschädigt ist beziehungsweise ein Schreibvorgang scheitert, THEN lädt der ältere gültige Platz beziehungsweise bleibt der andere Platz erhalten, das Spiel läuft weiter, „nicht gesichert“ gilt bis zum nächsten Erfolg.
+- [x] **AC-42** GIVEN beide Plätze ungültig, WHEN geladen wird, THEN bleibt der Kern in Laden, beide Plätze bleiben bytegleich, und eine neue Welt entsteht nur nach Bestätigung.
+- [x] **AC-75** GIVEN ein Fake-Speicher, der das Schreiben des zweiten Platzes nicht bestätigt, WHEN eine Sicherung läuft, THEN bleiben die in den Plätzen enthaltenen Journal-Einträge erhalten, bis beide Schreibvorgänge bestätigt sind.
 
 ---
 
@@ -63,6 +63,18 @@ Der Spielstand liegt in zwei abwechselnd beschriebenen Plätzen; es gilt der gü
 
 ---
 
+## Completion Notes
+
+**Completed**: 2026-12-13
+
+- Dateien: `src/kern/laden.gd` (neu), `tests/integration/simulationskern/simulationskern_laden_platzwahl_test.gd` (neu, 9 Tests). `kern.gd` unverändert.
+- AC-41: Tests `test_ac41_*` (älterer Platz, Schreibfehler, nicht_gesichert bis Erfolg). AC-42: `test_ac42_*`. AC-75: `test_ac75_*`. Gegenproben je AC.
+- Entscheidungen: Die Platzwahl liegt hinter dem Port/Fake (Story-Text); `Laden` wertet nur `LadeErgebnis` aus (L1 bereit; L2/L6 bleiben in Laden). `LadeErgebnis` trägt keine Abschnitte, daher wird Schritt 7 bis 10 (Zustand übernehmen) nicht hier verdrahtet, sondern in Story 030/032; kern.gd bleibt unberührt. Journal wird gekürzt, wenn die zwei zuletzt bestätigten Plätze `log_ende` enthalten.
+- Offen: Verdrahtung `Laden` in `Kern` (Story 030/032); Neue Welt anlegen = Story 042.
+- Suite: 1027 Tests, 2 Fehler in fremden Spielstand-Tests (`spielstand_import_pruefen_test`, `spielstand_fake_adapter_test`), nicht geändert.
+
+---
+
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
@@ -75,7 +87,7 @@ Der Spielstand liegt in zwei abwechselnd beschriebenen Plätzen; es gilt der gü
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_laden_platzwahl_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün (Suite 2026-12-13)
 
 ---
 

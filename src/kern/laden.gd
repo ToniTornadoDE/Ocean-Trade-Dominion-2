@@ -1,0 +1,132 @@
+## Kern-Seite des Ladens: Platzwahl-Ergebnis, beide Plätze ungültig, Schreibfehler
+## (GDD Regel 26, ADR-0002 §6 und §9; Story 029).
+##
+## Die Platzwahl selbst (höchste Sicherungsnummer unter den gültigen, Rückfall auf den älteren)
+## liegt hinter dem [SpeicherPort]; der Kern wertet nur das [LadeErgebnis] aus. Eine Laufzeit-
+## Verdrahtung in [Kern] gibt es noch nicht (Story 030 und 032); die Klasse hängt nur am Port.
+##
+## Laden: [method starten] ruft den Port. [method bereit] ist nur bei L1 wahr. Bei L2 (leer) und
+## L6 (beide Plätze ungültig) bleibt der Kern in Laden: dieser Ablauf schreibt nichts, auch keinen
+## Platz, und eine neue Welt entsteht erst nach [method neue_welt_bestaetigen].
+##
+## Sichern: [method platz_sichern] schreibt einen Platz. Scheitert ein Schreibvorgang, bleibt der
+## andere Platz erhalten und [method nicht_gesichert] gilt bis zum nächsten bestätigten Platz.
+## Journal-Einträge unter [code]log_ende[/code] werden erst gekürzt, wenn die beiden zuletzt
+## bestätigten Plätze sie enthalten (Regel 26: "beide Plätze enthalten sie und beide Schreibvorgänge
+## bestätigt").
+class_name Laden
+extends RefCounted
+
+## Die Antwort des Ladens ist eingetroffen; [param bereit] ist true nur bei L1.
+signal abgeschlossen(bereit: bool)
+
+var _speicher: SpeicherPort
+var _ergebnis: LadeErgebnis
+var _neue_welt_bestaetigt: bool = false
+var _nicht_gesichert: bool = false
+var _im_aufruf: bool = false
+# Auftrags-ID -> log_ende des Platzes, solange unbestätigt.
+var _offen: Dictionary = {}
+# Antworten, die vor der Rückgabe der Auftrags-ID eintrafen: [id, ergebnis].
+var _vorab: Array[Array] = []
+# log_ende der bestätigten Plätze, ältester zuerst; es bleiben höchstens zwei.
+var _bestaetigt: Array[int] = []
+var _gekuerzt_bis: int = 0
+
+
+func _init(speicher: SpeicherPort) -> void:
+	_speicher = speicher
+	_speicher.geladen.connect(_auf_geladen)
+	_speicher.geschrieben.connect(_auf_geschrieben)
+
+
+## Beginnt das Laden (Schritte 2 bis 6 liegen beim Spielstand); die Antwort kommt über den Port.
+func starten(regeln: Regeldaten) -> void:
+	_ergebnis = null
+	_neue_welt_bestaetigt = false
+	_speicher.laden_starten(regeln)
+
+
+## Das letzte [LadeErgebnis]; null, solange keines eintraf.
+func ergebnis() -> LadeErgebnis:
+	return _ergebnis
+
+
+## true nur, wenn ein gültiger Platz geladen wurde (L1).
+func bereit() -> bool:
+	return _ergebnis != null and _ergebnis.code == &"L1"
+
+
+## true, wenn der Kern in Laden bleibt, weil kein gültiger Platz da ist (L2 leer, L6 beide ungültig).
+func ohne_platz() -> bool:
+	return _ergebnis != null and (_ergebnis.code == &"L2" or _ergebnis.code == &"L6")
+
+
+## Der Nutzer bestätigt ausdrücklich eine neue Welt. Wirkt nur bei [method ohne_platz]; gibt dann true.
+func neue_welt_bestaetigen() -> bool:
+	if not ohne_platz():
+		return false
+	_neue_welt_bestaetigt = true
+	return true
+
+
+## true nur nach [method neue_welt_bestaetigen]; ohne Bestätigung entsteht keine neue Welt.
+func neue_welt_erlaubt() -> bool:
+	return _neue_welt_bestaetigt
+
+
+## true seit einem gescheiterten Schreibvorgang, bis der nächste Platz bestätigt ist.
+func nicht_gesichert() -> bool:
+	return _nicht_gesichert
+
+
+## Bis hierher (ausschließlich) hat der Kern das Journal gekürzt; 0, wenn noch nie.
+func gekuerzt_bis() -> int:
+	return _gekuerzt_bis
+
+
+## Schreibt einen Platz. [param log_ende] ist der erste Log-Index, den der Platz nicht mehr enthält:
+## Einträge darunter sind in den Zustand eingearbeitet. Der Platz darf nur am Ereignisrand und ohne
+## offenen Journal-Eintrag geschrieben werden; das sichert der Aufrufer zu.
+func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int) -> void:
+	_vorab.clear()
+	_im_aufruf = true
+	var id: int = _speicher.platz_schreiben(abschnitte, kopf)
+	_im_aufruf = false
+	_offen[id] = log_ende
+	var antworten: Array[Array] = _vorab.duplicate()
+	_vorab.clear()
+	for antwort: Array in antworten:
+		_verarbeiten(antwort[0], antwort[1])
+
+
+func _auf_geladen(ergebnis: LadeErgebnis) -> void:
+	_ergebnis = ergebnis
+	abgeschlossen.emit(bereit())
+
+
+func _auf_geschrieben(auftrag_id: int, ergebnis: StringName) -> void:
+	if _im_aufruf:
+		_vorab.append([auftrag_id, ergebnis])
+	else:
+		_verarbeiten(auftrag_id, ergebnis)
+
+
+func _verarbeiten(auftrag_id: int, ergebnis: StringName) -> void:
+	if not _offen.has(auftrag_id):
+		return
+	var log_ende: int = _offen[auftrag_id]
+	_offen.erase(auftrag_id)
+	if ergebnis != &"ok":
+		_nicht_gesichert = true
+		return
+	_nicht_gesichert = false
+	_bestaetigt.append(log_ende)
+	if _bestaetigt.size() > 2:
+		_bestaetigt.pop_front()
+	if _bestaetigt.size() < 2:
+		return
+	var gemeinsam: int = mini(_bestaetigt[0], _bestaetigt[1])
+	if gemeinsam > _gekuerzt_bis:
+		_gekuerzt_bis = gemeinsam
+		_speicher.journal_kuerzen(gemeinsam)
