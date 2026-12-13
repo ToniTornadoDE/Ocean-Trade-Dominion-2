@@ -78,7 +78,7 @@ func test_einfrieren_zweimal_aendert_nichts() -> void:
 
 
 func test_kern_mit_beiden_schaltern_startet_nicht() -> void:
-	var kern: Kern = Kern.new(_bauen(true, true))
+	var kern: Kern = Kern.new(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, _bauen(true, true))
 
 	assert_bool(kern.starten()).is_false()
 	assert_str(kern.startfehler()).is_not_empty()
@@ -90,7 +90,7 @@ func test_kern_gibt_einzelne_schalter_unveraendert_weiter_und_friert_ein() -> vo
 	for fall: Array in faelle:
 		var e: KernEinstellungen = _bauen(fall[0], fall[1])
 
-		var kern: Kern = Kern.new(e)
+		var kern: Kern = Kern.new(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, e)
 		e.testbau = not fall[0]
 
 		assert_str(kern.startfehler()).is_empty()

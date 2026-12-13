@@ -245,7 +245,7 @@ func test_alle_testsysteme_starten_im_kern_in_systemordnung() -> void:
 	var systeme: Array[Fachsystem] = TestsystemeFabrik.testsysteme_alle(
 		{&"ereignisse": termine, &"investitionen": TestSystemKommandos.new(&"investitionen"),
 		&"ki": KiStub.new(SammelPort.new())})
-	var kern: Kern = Kern.new(KernEinstellungen.new())
+	var kern: Kern = Kern.new(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
 	# Umgekehrte Reihenfolge: die Ordnung entscheidet, nicht die Anmeldung.
 	for i: int in range(systeme.size() - 1, -1, -1):
 		kern.modul_registrieren(systeme[i])
@@ -262,7 +262,7 @@ func test_alle_testsysteme_starten_im_kern_in_systemordnung() -> void:
 
 
 func test_fabrik_systeme_lassen_sich_ohne_ueberschreibung_im_kern_anmelden() -> void:
-	var kern: Kern = Kern.new(KernEinstellungen.new())
+	var kern: Kern = Kern.new(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle():
 		kern.modul_registrieren(system)
 

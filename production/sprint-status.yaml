@@ -222,7 +222,7 @@ stories:
     name: "Kern-Gerüst, Spielzeit und Zielzeit"
     file: "production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""

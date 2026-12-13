@@ -105,7 +105,7 @@ class TestApi extends RefCounted:
 
 
 func _kern() -> Kern:
-	return Kern.new(KernEinstellungen.new())
+	return Kern.new(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
 
 
 func _systeme(protokoll: Array[String]) -> Array[TestSystem]:

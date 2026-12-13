@@ -1,9 +1,8 @@
 ## Der Simulationskern (ADR-0001).
 ##
-## GERÜST: Diese Story (Simulationskern 008) legt nur die Registrierung der Fachsysteme, die
-## Startprüfung und die Hook-Läufe in Systemordnung an. Den Rest (Spielzeit, Warteschlange,
-## Zustandsmaschine) baut Story 013 ff.; deren [method _init] erweitert die Parameter laut
-## ADR-0001 Key Interfaces.
+## GERÜST: Story 008 legte die Registrierung der Fachsysteme, die Startprüfung und die Hook-Läufe
+## in Systemordnung an, Story 013 die Spielzeit und Zielzeit. Warteschlange und Zustandsmaschine
+## folgen in späteren Stories.
 ##
 ## Startfehler sind Programmfehler: [method starten] gibt false zurück und [method startfehler]
 ## nennt den ersten Grund. Der Kern stürzt nicht ab und ändert danach nichts mehr.
@@ -20,6 +19,19 @@ const SYSTEMORDNUNG: Array[StringName] = [
 ]
 
 var _einstellungen: KernEinstellungen
+var _uhr: UhrPort
+var _scheiben: ScheibenPort
+var _speicher: SpeicherPort
+var _regeln: Regeldaten
+var _hausfarben: RefCounted
+var _nachweis: NachweisPort
+var _spielzeit: Spielzeit = Spielzeit.new()
+var _status: KernStatus = KernStatus.new()
+# Letzter Stand aus zeit_pruefen().
+var _uhr_s: int = 0
+var _uhr_ungueltig: bool = false
+var _rechnet: bool = false
+var _scheiben_geplant: int = -1
 var _registriert: Array[Fachsystem] = []
 # Fachsysteme in Systemordnung; leer bis zu einem erfolgreichen Start.
 var _geordnet: Array[Fachsystem] = []
@@ -29,15 +41,122 @@ var _gestartet: bool = false
 var _startfehler: String = ""
 
 
-## [param einstellungen] sind die Bauschalter. Der Kern friert sie ein (nur lesbar nach dem Start).
-## Sind testbau und messbau zugleich gesetzt, ist das ein Programmfehler: [method startfehler]
-## nennt ihn, [method starten] gibt false zurück und es entsteht kein lauffähiger Kern.
-## Story 013 erweitert die Parameter.
-func _init(einstellungen: KernEinstellungen) -> void:
+## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
+## [code]identitaet[/code] (ADR-0004 §4); typisiert als RefCounted, bis [code]HausfarbenLeser[/code]
+## im Epic weltdaten besteht. [param einstellungen] sind die Bauschalter; der Kern friert sie ein
+## (nur lesbar nach dem Start). Sind testbau und messbau zugleich gesetzt, ist das ein
+## Programmfehler: [method startfehler] nennt ihn, [method starten] gibt false zurück und es
+## entsteht kein lauffähiger Kern. Der Anfangszustand ist [code]&"laden"[/code].
+func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln: Regeldaten,
+		hausfarben: RefCounted, einstellungen: KernEinstellungen) -> void:
+	_uhr = uhr
+	_scheiben = scheiben
+	_speicher = speicher
+	_regeln = regeln
+	_hausfarben = hausfarben
 	_einstellungen = einstellungen
 	_einstellungen.einfrieren()
 	if not _einstellungen.ist_gueltig():
 		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
+
+
+## Aktueller Zustand: &"laden", &"nachholen", &"live" oder &"pausiert". Anfangswert &"laden";
+## die Übergänge baut Story 019.
+func zustand() -> StringName:
+	return _status.zustand
+
+
+## Status für die Darstellung (Zustand, Grund). Dieselbe Instanz bei jedem Aufruf.
+func kern_status() -> KernStatus:
+	return _status
+
+
+## Übernimmt die Spielzeit aus einem geladenen Stand. Gibt false zurück und ändert nichts, wenn der
+## Wert außerhalb 0 bis 2^33-1 liegt oder hinter der Spielzeit zurückläge (nie rückwärts).
+func stand_uebernehmen(spielzeit_s: int) -> bool:
+	return _spielzeit.uebernehmen(spielzeit_s)
+
+
+## Liest die Uhr genau einmal und wertet sie aus (Kern Regeln 1 bis 3, Edge Cases „Uhr“).
+## Ungültig (negativ oder über 2^33-1): Grund &"ungueltige_geraeteuhr", der Kern rechnet nicht
+## und bietet kein „Ja“ an. Uhr nicht vor der Spielzeit und gültig: Abwesenheit steht in
+## [method abwesenheit_s]. Uhr bis zur Spielzeit: 0 Scheiben, Zustand &"live".
+## Rückfrage bei Uhr über uhr_plausibel_s ist Story 020, das Nachholen in Scheiben Story 023.
+func zeit_pruefen() -> void:
+	_uhr_s = _uhr.jetzt_s()
+	_uhr_ungueltig = not Spielzeit.ist_gueltig(_uhr_s)
+	_rechnet = not _uhr_ungueltig
+	if _uhr_ungueltig:
+		_status.grund = &"ungueltige_geraeteuhr"
+		_scheiben_geplant = 0
+		return
+	_status.grund = &""
+	if _spielzeit.abwesenheit(_uhr_s) == 0:
+		_scheiben_geplant = 0
+		_status.zustand = &"live"
+	else:
+		_scheiben_geplant = -1
+
+
+## Spielzeit in Sekunden; läuft nie rückwärts.
+func spielzeit_s() -> int:
+	return _spielzeit.sekunden()
+
+
+## Zielzeit nach der letzten [method zeit_pruefen]: Maximum aus Spielzeit und Uhr; bei
+## ungültiger Uhr die Spielzeit.
+func zielzeit_s() -> int:
+	return _spielzeit.zielzeit(_uhr_s)
+
+
+## Abwesenheit nach der letzten [method zeit_pruefen]: max(0, Uhr - Spielzeit); 0 bei ungültiger Uhr.
+func abwesenheit_s() -> int:
+	return _spielzeit.abwesenheit(_uhr_s)
+
+
+## true, wenn die Uhr bei der letzten Prüfung ungültig war.
+func uhr_ungueltig() -> bool:
+	return _uhr_ungueltig
+
+
+## true, solange der Kern rechnen darf: false vor der ersten Prüfung und bei ungültiger Uhr.
+func rechnet() -> bool:
+	return _rechnet
+
+
+## Der Kern bietet bei ungültiger Uhr nie „Ja“ an. Die Rückfrage selbst kommt mit Story 020;
+## bis dahin ist die Antwort false.
+func ja_angeboten() -> bool:
+	return false
+
+
+## Zahl der Rechenscheiben bis zur Zielzeit: 0, wenn nichts nachzuholen ist (Abwesenheit 0)
+## oder die Uhr ungültig ist; -1, solange die Planung fehlt (Story 023).
+func scheiben_geplant() -> int:
+	return _scheiben_geplant
+
+
+## Rückt die Spielzeit auf die Zielzeit vor, ohne Ereignisse (Platzhalter für das Nachholen,
+## Story 023). Gibt false zurück, wenn der Kern nicht rechnet oder nichts vorzurücken ist.
+func auf_zielzeit_vorruecken() -> bool:
+	if not _rechnet:
+		return false
+	return _spielzeit.vorruecken_auf(zielzeit_s())
+
+
+## Zeitstempel, den ein angenommenes Kommando trägt: die Spielzeit, nie die Uhr (Regel 3).
+func kommando_zeitstempel() -> int:
+	return _spielzeit.sekunden()
+
+
+## Meldet den Nachweis an (ADR-0001 Entscheidung 3); vom Host bzw. Testgerüst vor dem Laden,
+## höchstens einmal. Eine zweite Anmeldung ist ein Programmfehler ([method startfehler]).
+## Die Logik dahinter kommt in den Kontroll-Stories.
+func nachweis_anmelden(port: NachweisPort) -> void:
+	if _nachweis != null:
+		_fehler_merken("nachweis_anmelden: zweite Anmeldung")
+		return
+	_nachweis = port
 
 
 ## Die eingefrorenen Bauschalter; dieselbe Instanz, die Fachsysteme nur lesen.
