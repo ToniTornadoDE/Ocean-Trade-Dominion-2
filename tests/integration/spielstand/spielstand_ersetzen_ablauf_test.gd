@@ -253,3 +253,34 @@ func test_schon_geladener_block_darf_nicht_ersetzen() -> void:
 
 	# Act / Assert
 	assert_int(_ersetzen.ersetzen(pruefung)).is_equal(-1)
+
+
+# Fehlerpfad und Bündelformat der Brücke
+
+func test_unlesbarer_block_eintrag_scheitert_ohne_journal_transaktion() -> void:
+	# Arrange
+	var pruefung: ImportPruefung = _pruefung(2)
+	pruefung.eintraege[1] = PackedByteArray([1, 2, 3])
+
+	# Act
+	_ersetzen.ersetzen(pruefung)
+
+	# Assert
+	assert_array(_ergebnisse).is_equal([&"gescheitert"])
+	assert_int(_neu_geladen).is_equal(0)
+	assert_bool(_arten().has(&"journal_ersetzen")).is_false()
+	assert_bool(_ersetzen.offen()).is_false()
+
+
+func test_paare_buendeln_schreibt_anzahl_und_laengen_big_endian() -> void:
+	# Arrange
+	var k: Array[PackedByteArray] = [PackedByteArray([1, 2]), PackedByteArray([3])]
+	var w: Array[PackedByteArray] = [PackedByteArray([9]), PackedByteArray([7, 8, 6])]
+
+	# Act
+	var bytes: PackedByteArray = AdapterFormat.paare_buendeln(k, w)
+
+	# Assert
+	assert_array(bytes).is_equal([0, 0, 0, 2,
+			0, 0, 0, 2, 1, 2, 0, 0, 0, 1, 9,
+			0, 0, 0, 1, 3, 0, 0, 0, 3, 7, 8, 6])

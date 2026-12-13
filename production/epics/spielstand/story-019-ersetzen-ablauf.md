@@ -87,3 +87,11 @@
 - Umgesetzt als `SpielstandErsetzen` (`ersetzen.gd`): beanspruchen (Marke nur bei Einträgen), Platz A (Nr. 9), Platz B (Nr. 10), `journal_ersetzen`, Signale `ersetzt` und `neu_laden_angefordert`. Sicherungszeit bleibt in den Platz-Bytes des Blocks; Geräteuhr wird nie gelesen.
 - **Abweichung zur ADR-0002**: Der Port hatte keine Operation für die Journal-Transaktion (ADR: „außer Beanspruchen genau ein Store“, aber kein Aufruf dafür). Neu: `SpeicherAdapter.journal_ersetzen(auftrag_id, schluessel, werte, generation)`; Fake und IdbAdapter (gebündelte Paare per Base64) umgesetzt, Brücken-Funktion `journal_ersetzen` in `idb_bruecke.js`. ADR-Nachtrag offen.
 - Offen: Brücken-JS nur per Textprüfung abgedeckt, kein Lauf im Browser/iPhone. Scheitern auswerten: Story 020.
+
+### Unabhängiges Review und story-done (2026-12-13)
+- Review: APPROVED WITH SUGGESTIONS. AC-31 (Reihenfolge, Nummern 9 und 10, Sicherungszeit des Blocks) ist im Integrationstest belegt; Marke nur bei Einträgen, Sperre, laufendes Ersetzen und schon geladener Block sind geprüft.
+- Behoben: Magische Versätze in `ersetzen.gd` (`_feld(3..5)`, 8, 24) als benannte Konstanten. Zwei Tests ergänzt: unlesbarer Block-Eintrag endet mit `gescheitert` ohne Journal-Transaktion; `AdapterFormat.paare_buendeln` (Bündelformat, Big Endian).
+- ADR-0002: Nachtrag „Freigabe offen“ zu `SpeicherAdapter.journal_ersetzen` am Ende von §18 geschrieben. Entscheidung des Nutzers steht aus.
+- Offen (Gerätenachweis): `journal_ersetzen` in `idb_bruecke.js` ist nur per Textprüfung abgedeckt und nicht im Browser oder auf dem iPhone gelaufen (Rollback und Wächter in WebKit). Kein AC hängt daran: AC-31 läuft gegen `FakeAdapter`. Der Lauf bleibt offener Punkt, ein Folge-Beleg gehört zur ADR-Klausel „WebKit-Rollback-Test“.
+- Nicht getestet: `woanders_geoeffnet` im Ersetzen-Ablauf und der Wächter in `FakeAdapter.journal_ersetzen`; Scheitern nach dem ersten Platz wertet Story 020.
+- story-done: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer (unabhängig).

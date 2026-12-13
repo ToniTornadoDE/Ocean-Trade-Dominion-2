@@ -22,6 +22,14 @@ signal ersetzt(auftrag_id: int, ergebnis: StringName)
 ## Der Ablauf ist gelungen; der Host lädt neu (Regel 17). Kommt nach [signal ersetzt].
 signal neu_laden_angefordert
 
+# Kopffelder des Platzes (Index der int64-Felder nach der Kennung, siehe PlatzFormat.Kopf).
+const _FELD_GENERATION: int = 3
+const _FELD_JOURNAL_BASIS: int = 4
+const _FELD_SICHERUNGSNUMMER: int = 5
+# Byte-Versätze im Kopf eines Journal-Eintragswerts (siehe Journal.eintrag_bauen).
+const _EINTRAG_OFFSET_GENERATION: int = 8
+const _EINTRAG_OFFSET_PRUEFSUMME: int = 24
+
 enum _Schritt { RUHT, BEANSPRUCHEN, PLATZ_ERSTER, PLATZ_ZWEITER, JOURNAL }
 
 var _spielstand: Spielstand
@@ -76,9 +84,9 @@ func ersetzen(pruefung: ImportPruefung) -> int:
 ## Sicherungszeit bleibt die des Blocks. Datenprüfsumme neu berechnet.
 static func platz_umstempeln(platz: PackedByteArray, generation: int, nummer: int) -> PackedByteArray:
 	var aus: PackedByteArray = platz.duplicate()
-	aus.encode_s64(_feld(3), generation)
-	aus.encode_s64(_feld(4), generation)
-	aus.encode_s64(_feld(5), nummer)
+	aus.encode_s64(_feld(_FELD_GENERATION), generation)
+	aus.encode_s64(_feld(_FELD_JOURNAL_BASIS), generation)
+	aus.encode_s64(_feld(_FELD_SICHERUNGSNUMMER), nummer)
 	aus.encode_s64(PlatzFormat.OFFSET_PRUEFSUMME, 0)
 	aus.encode_s64(PlatzFormat.OFFSET_PRUEFSUMME, DatenPruefsumme.fuer_platz(aus))
 	return aus
@@ -90,8 +98,8 @@ static func eintrag_umstempeln(eintrag: PackedByteArray, generation: int) -> Pac
 	if not Journal.eintrag_lesen(eintrag).ok:
 		return PackedByteArray()
 	var aus: PackedByteArray = eintrag.duplicate()
-	aus.encode_s64(8, generation)
-	aus.encode_s64(24, DatenPruefsumme.ueber_bytes(aus.slice(Journal.KOPF_BYTES)))
+	aus.encode_s64(_EINTRAG_OFFSET_GENERATION, generation)
+	aus.encode_s64(_EINTRAG_OFFSET_PRUEFSUMME, DatenPruefsumme.ueber_bytes(aus.slice(Journal.KOPF_BYTES)))
 	return aus
 
 

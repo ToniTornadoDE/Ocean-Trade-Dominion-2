@@ -8,6 +8,11 @@ extends RefCounted
 const SEKUNDEN_FAKTOR: int = 360
 ## Teiler für Promille-Werte.
 const PROMILLE: int = 1000
+## Zahl der Ereignisse je Etappe (`ankunft`, `liegezeit_ende`, `abfahrt`). Ersetzt die vorläufige 4
+## aus Liniennetz und Takt.
+const E_ETAPPE: int = 3
+## Sekunden je Tag.
+const TAG_S: int = 86400
 
 
 ## Reisedauer in Sekunden: `rund_div(distanz · 360 · zeit_faktor_pm, geschwindigkeit)`.
@@ -27,13 +32,6 @@ static func liegezeit_s(grund_s: int, je_teu_s: int, geloescht_teu: int, geladen
 static func halt_s(kapazitaet: int, fuell_plan_pm: int, grund_s: int, je_teu_s: int,
 		fehler: Fehlerzaehler) -> int:
 	return grund_s + je_teu_s * Festkomma.rund_div(2 * kapazitaet * fuell_plan_pm, PROMILLE, fehler)
-
-
-## Zahl der Ereignisse je Etappe (`ankunft`, `liegezeit_ende`, `abfahrt`). Ersetzt die vorläufige 4
-## aus Liniennetz und Takt.
-const E_ETAPPE: int = 3
-## Sekunden je Tag.
-const TAG_S: int = 86400
 
 
 ## Kürzeste Etappe in Sekunden: `reise_s + grund_s`.

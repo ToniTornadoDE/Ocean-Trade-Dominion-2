@@ -90,3 +90,10 @@
 - `SchiffeFormeln` um `E_ETAPPE`, `TAG_S`, `etappe_min_s`, `e_schiff_max`, `flotte_grenze` erweitert. Division über `Festkomma.ab_div` (abschneidend, Division durch 0 zählt im Zähler); Zähler über `Festkomma.fest_mul(a, b, 1, fehler)` (Überlauf sättigt und zählt). Kein direktes `fehler.erhoehen()` (Architektur-Scan simulationskern/046).
 - Eigene Entscheidung: Nenner 0 liefert 0 plus Fehlerzähler; bei Überlauf sättigt nur der Zähler, das Ergebnis ist `GRENZE / (1000 · besitzer_anz · e_schiff_max)`. Eingaben gelten als nicht negativ.
 - Review: nur Selbstprüfung, kein volles /code-review. Fremde rote Tests (nicht angefasst): spielstand_bruecke_smoke_test, spielstand_fake_adapter_test, spielstand_ersetzen_ablauf_test.
+
+### Unabhängiges Review und story-done (2026-12-13)
+- Review: APPROVED WITH SUGGESTIONS. AC-4 (11 Zeilen plus drei `etappe_min_s`-Summen) und AC-5 (7 Zeilen, 267 gegen 268) sind im Test belegt; Nenner 0 und Zählerüberlauf sind geprüft. Kein direkter `erhoehen()`-Aufruf. Typisierung und Doc-Kommentare in Ordnung.
+- Behoben: Konstanten `E_ETAPPE` und `TAG_S` an den Dateianfang verschoben (`src/systeme/schiffe/schiffe_formeln.gd`).
+- Eigene Entscheidung (bestätigt): Nenner 0 liefert 0 plus Fehlerzähler; negative Eingaben sind nicht vorgesehen (`ab_div` würde abrunden). Kein Test für negative Eingaben; nicht gefordert.
+- Die zuvor genannten fremden roten Tests laufen nicht mehr rot: Suite 1258/1258 grün.
+- story-done: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer (unabhängig).

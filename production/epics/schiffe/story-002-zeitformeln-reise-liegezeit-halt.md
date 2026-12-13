@@ -94,3 +94,10 @@ Alle Zeiten im System sind ganze Sekunden. `reise_s` bestimmt `t_ankunft`, `lieg
 - Tests `tests/unit/schiffe/schiffe_formeln_zeit_test.gd`: AC-1 (6 Zeilen), AC-2 (7), AC-3 (6), beide Halbe-Fälle, Division durch null.
 - Review (Selbstprüfung, Kernphasen): typisiert, Doc-Kommentare, keine Literale außer den GDD-Konstanten 360 und 1000 (benannt), kein Fließkomma, Methoden unter 40 Zeilen. Keine Befunde.
 - Offen: Kein `TR-schiffe-???`-Eintrag in der Registry.
+
+### Unabhängiges Review und story-done (2026-12-13)
+- Review: APPROVED WITH SUGGESTIONS. Alle 19 Zeilen aus AC-1 bis AC-3 stimmen mit den GDD-Tabellen überein und sind im Test belegt; beide Halbe-Fälle und Division durch 0 sind geprüft. Typisierung und Doc-Kommentare in Ordnung.
+- Behoben: Konstanten `E_ETAPPE` und `TAG_S` (Story 004) standen mitten in der Datei und stehen jetzt oben bei den anderen Konstanten.
+- Hinweis: `reise_s` und `halt_s` multiplizieren ohne Sättigung. Mit den GDD-Obergrenzen (1000 · 360 · 1000) bleibt das weit unter 2^63; kein Befund.
+- story-done: COMPLETE WITH NOTES, Status bleibt Complete. Reviewed by: lead-programmer (unabhängig). Eigene Entscheidungen: keine über das Design hinaus.
+- Suite 1258/1258 grün.

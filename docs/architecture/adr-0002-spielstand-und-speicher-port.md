@@ -287,6 +287,14 @@ Scheitert das Ersetzen nach dem ersten Platz oder in der Journal-Transaktion, l�
 - **Anzeige.** `eintraege_fehlen` ist ein Merkmal von L1, kein eigenes Ladeergebnis; Einstieg Regel 2 bleibt unverändert. Der Spielstand zeigt die Meldung nach dem Laden (Spielstand Regel 19); ihren Text liefert `writer`. Scheitert das Laden nach dem Neuladen (L4 bis L9), ist die Marke schon gelöscht, und die Meldung entfällt; der Hinweis aus dem Ladebildschirm hat dann Vorrang. Nur das Beanspruchen eines Ersetzens schreibt eine neue Marke; jedes Beanspruchen räumt eine alte vorher ab, auch das einer Gründung (§16).
 - **Fake.** `FakeAdapter` bildet die Marke im Store `journal` nach; Spielstand AC-32 prüft sie dort.
 
+**Nachtrag vom 2026-12-13, Freigabe offen (Abweichung des Codes, Story spielstand/019).** Der Wortlaut dieser ADR verlangt für das Ersetzen eine einzige Journal-Transaktion („alte Einträge löschen, Einträge des Blocks schreiben, Marke löschen“, §13 und Spielstand Regel 17) und fordert, dass jede Transaktion außer dem Beanspruchen genau einen Store umfasst (§2). Die Schnittstelle von `SpeicherAdapter` (Key Interfaces) kennt dafür keine Operation: `schreiben` legt einen Eintrag ab, `loeschen_bis` kürzt nur bis zu einem Log-Index. Der Code ergänzt deshalb den Port um `@abstract func journal_ersetzen(auftrag_id: int, schluessel: Array[PackedByteArray], werte: Array[PackedByteArray], generation: int) -> void` (`src/spielstand/adapter/speicher_adapter.gd`):
+
+- **Wirkung.** Eine Transaktion auf dem Store `journal`: alle Journal-Einträge (16-Byte-Schlüssel) und die Marke `ersetzen_offen` löschen, die übergebenen Paare schreiben, Wächterprüfung wie bei `schreiben`. Scheitert sie, rollt alles zurück, alte Einträge und Marke bleiben (so liest Story 020 „Einträge fehlen“). Text-Schlüssel außer der Marke bleiben. Das Ergebnis kommt nur über `fertig`, ohne Daten.
+- **Umsetzungen.** `FakeAdapter` (Art `journal_ersetzen` im Protokoll), `IdbAdapter` und `LWBruecke.journal_ersetzen` in `idb_bruecke.js`. Über die Brücke gehen die Paare gebündelt als ein Base64-Text (`AdapterFormat.paare_buendeln`: u32 Anzahl, je Paar u32 Länge und Schlüssel, u32 Länge und Wert, Big Endian), damit der Aufruf nur Text-Argumente braucht (§5). Die Brücke liest die Längen aus einzelnen Bytes, nicht per `getUint32`.
+- **Stand der Belege.** Die Brücken-Funktion ist nur per Textprüfung abgedeckt und nicht im Browser oder auf dem iPhone gelaufen; der Beleg (Rollback und Wächter in WebKit) steht aus und gehört zur offenen „Verification Required“-Klausel (1) dieser ADR.
+
+Zu klären vor der Freigabe: bleibt `journal_ersetzen` als eigene Operation (dann Key Interfaces und die Operationsliste in §2 ergänzen) oder wird die Transaktion über eine allgemeinere Mehrfach-Operation des Ports ausgedrückt (dann Code umbauen).
+
 ### Architecture Diagram
 
 ```
