@@ -777,11 +777,11 @@ stories:
     name: "Bauwerkzeug, Land-Kollision der Bögen"
     file: "production/epics/weltdaten/story-017-bau-land-kollision.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 2
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-013"
     name: "HausfarbenLeser (schmale Teilsicht für den Kern)"
     file: "production/epics/weltdaten/story-013-hausfarben-leser.md"

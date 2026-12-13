@@ -1,12 +1,12 @@
 # Story 017: Bauwerkzeug, Land-Kollision der Bögen
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-06), Fixture `K`:*
 
-- [ ] Der Bogen 1–2 mit Kontrollpunkt (160,300) und der gerade Bogen 3–4 brechen den Build mit dem Paar ab; der erste bleibt ganz im Land und schneidet die Küste außerhalb der Kreise nie.
-- [ ] Der Bogen 1–2 mit Kontrollpunkt (40,300) und der Bogen 1–3 mit Kontrollpunkt (110,210) lassen den Build weiterlaufen; der zweite berührt Land nur innerhalb von `hafen_freiraum`.
-- [ ] Der Bogen 1–3 mit Kontrollpunkt (130,230) bricht den Build ab.
+- [x] Der Bogen 1–2 mit Kontrollpunkt (160,300) und der gerade Bogen 3–4 brechen den Build mit dem Paar ab; der erste bleibt ganz im Land und schneidet die Küste außerhalb der Kreise nie.
+- [x] Der Bogen 1–2 mit Kontrollpunkt (40,300) und der Bogen 1–3 mit Kontrollpunkt (110,210) lassen den Build weiterlaufen; der zweite berührt Land nur innerhalb von `hafen_freiraum`.
+- [x] Der Bogen 1–3 mit Kontrollpunkt (130,230) bricht den Build ab.
 
 ---
 
@@ -56,6 +56,7 @@
 
 - `tools/weltdaten/land_pruefung.gd`
 - `tests/unit/weltdaten_bau/weltdaten_bau_land_test.gd`
+- `tools/weltdaten/werkzeug.json` und `tools/weltdaten/werkzeug_konstanten.gd` (Feld `hafen_freiraum` ergänzt)
 
 ---
 
@@ -71,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_land_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests grün
 
 ---
 
@@ -79,3 +80,14 @@
 
 - Depends on: `production/epics/weltdaten/story-016-bau-umriss-segmentierung.md`
 - Unlocks: `production/epics/weltdaten/story-018-bau-bogenzahl-knick-ueberlauf.md`, `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- Klasse `LandPruefung` (nicht `Verstoss`, global belegt); innere Klassen `LandVerstoss`, `LandErgebnis`. Eintritt: `boegen_pruefen` (Paare, Pfade aus ein oder zwei Bögen) und `bogen_pruefen` (ein Bogen, ein Umriss).
+- `hafen_freiraum` (14) stand noch nicht in `werkzeug.json`; ergänzt samt Feld und Bereichsprüfung 8 bis 20 in `WerkzeugKonstanten.gueltig()`.
+- Entscheidungen: Kreisrand gehört zum Rest (Berührung genau am Rand verstößt); Reste ohne Länge bleiben unbeachtet; Punkt-im-Umriss mit dem Anfangspunkt des Rests, nur nach Ausschluss von Kantenkontakt.
+- Eigene Kopie der Strecken-Schnittprüfung statt Aufruf der privaten `Umriss._beruehrt`.
+- Offen: Der Lauf (Story 022) muss die Umrisse vorher mit `Umriss.umriss_pruefen` annehmen.
