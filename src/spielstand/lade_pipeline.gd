@@ -50,6 +50,7 @@ const _F_GENERATION: int = 3
 const _F_JOURNAL_BASIS: int = 4
 const _F_NUMMER: int = 5
 const _F_SPIELZEIT: int = 6
+const _F_SICHERUNGSZEIT: int = 7
 const _F_LAENGE: int = 8
 const _F_PRUEFSUMME: int = 9
 
@@ -61,8 +62,11 @@ class GelesenerPlatz:
 	extends RefCounted
 	## &"A" oder &"B".
 	var name: StringName = &""
-	## Der ganze Block, unverändert.
+	## Der Block im Format dieses Builds; bei älterer Formatversion der migrierte (Schritt 4),
+	## sonst der Block unverändert.
 	var bytes: PackedByteArray = PackedByteArray()
+	## Der Block genau so, wie er gelesen wurde (bei älterer Formatversion nicht migriert).
+	var roh_bytes: PackedByteArray = PackedByteArray()
 	## Formatversion des Blocks (1 bis PlatzFormat.FORMAT_VERSION).
 	var formatversion: int = 0
 	## Schema-Version des Zustands.
@@ -77,6 +81,8 @@ class GelesenerPlatz:
 	var sicherungsnummer: int = 0
 	## Spielzeit in Sekunden aus dem Kopf.
 	var spielzeit: int = 0
+	## Sicherungszeit in Unix-Sekunden; 0 heißt „unbekannt“ (auch nach der Formatmigration).
+	var sicherungszeit: int = 0
 
 
 ## Ergebnis der Schritte 1 bis 3.
@@ -149,9 +155,14 @@ func ergebnis() -> Ergebnis:
 
 
 ## Prüft einen Platz: Kennung, Formatversion (1 bis [constant PlatzFormat.FORMAT_VERSION]),
-## Länge und Datenprüfsumme. Liefert null, wenn er nicht gilt. Ein halb geschriebener Platz
+## Länge und Datenprüfsumme. Liefert null, wenn er nicht gilt. Ein Block älterer Formatversion
+## wird zuerst migriert ([FormatMigration], Schritt 4). Ein Block mit neuerer Formatversion
+## liefert null; [method _platz_auswerten] erkennt ihn vorher. Ein halb geschriebener Platz
 ## fällt an Länge oder Prüfsumme durch.
-static func platz_pruefen(name: StringName, bytes: PackedByteArray) -> GelesenerPlatz:
+static func platz_pruefen(name: StringName, gelesen: PackedByteArray) -> GelesenerPlatz:
+	var bytes: PackedByteArray = gelesen
+	if FormatMigration.ist_aelter(gelesen):
+		bytes = FormatMigration.migrieren(gelesen)
 	if bytes.size() < PlatzFormat.KOPF_BYTES:
 		return null
 	if bytes.slice(0, PlatzFormat.KENNUNG.size()) != PlatzFormat.KENNUNG:
@@ -166,6 +177,7 @@ static func platz_pruefen(name: StringName, bytes: PackedByteArray) -> Gelesener
 	var platz: GelesenerPlatz = GelesenerPlatz.new()
 	platz.name = name
 	platz.bytes = bytes
+	platz.roh_bytes = gelesen
 	platz.formatversion = formatversion
 	platz.schema_version = _feld(bytes, _F_SCHEMA)
 	platz.regeldaten_version = _feld(bytes, _F_REGELDATEN)
@@ -173,6 +185,7 @@ static func platz_pruefen(name: StringName, bytes: PackedByteArray) -> Gelesener
 	platz.journal_basis = _feld(bytes, _F_JOURNAL_BASIS)
 	platz.sicherungsnummer = _feld(bytes, _F_NUMMER)
 	platz.spielzeit = _feld(bytes, _F_SPIELZEIT)
+	platz.sicherungszeit = _feld(bytes, _F_SICHERUNGSZEIT)
 	return platz
 
 
@@ -246,6 +259,10 @@ func _platz_auswerten() -> void:
 	var texte: Dictionary = _plaetze_antwort.texte
 	var a_da: bool = texte.has(PLATZ_A)
 	var b_da: bool = texte.has(PLATZ_B)
+	# Ein Platz neuerer Formatversion: nichts wählen, nichts ändern (Edge Case Formatversion).
+	if (a_da and FormatMigration.ist_neuer(texte[PLATZ_A])) or (b_da and FormatMigration.ist_neuer(texte[PLATZ_B])):
+		_ende(Status.BITTE_AKTUALISIEREN)
+		return
 	var a: GelesenerPlatz = platz_pruefen(&"A", texte[PLATZ_A]) if a_da else null
 	var b: GelesenerPlatz = platz_pruefen(&"B", texte[PLATZ_B]) if b_da else null
 	var gewaehlt: GelesenerPlatz = platz_waehlen(a, b)
