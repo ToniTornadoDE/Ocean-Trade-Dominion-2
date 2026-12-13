@@ -1,12 +1,12 @@
 # Story 018: Bauwerkzeug, Bogenzahl, Knick und Überlauf-Warnung
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (Regel 11, AC-07, AC-30, AC-09):*
 
-- [ ] Ein Paar mit drei Bögen oder mit zwei Bögen über Land bricht den Build ab; ein oder zwei Bögen über Wasser bestehen, auch wenn einer gereicht hätte.
-- [ ] Zwei Bögen mit Verbindungspunkt (200,200) und erstem Kontrollpunkt (100,200): zweiter Kontrollpunkt (300,200) und (300,208) bestehen, (300,210) bricht den Build mit Paar und Winkel ab.
-- [ ] Ein Kontrollpunkt in Verlängerung der Strecke hinter einem Hafen lässt den Build gelingen, und eine Warnung nennt das Paar; ein Kontrollpunkt auf dem Verbindungspunkt bricht ab.
+- [x] Ein Paar mit drei Bögen oder mit zwei Bögen über Land bricht den Build ab; ein oder zwei Bögen über Wasser bestehen, auch wenn einer gereicht hätte.
+- [x] Zwei Bögen mit Verbindungspunkt (200,200) und erstem Kontrollpunkt (100,200): zweiter Kontrollpunkt (300,200) und (300,208) bestehen, (300,210) bricht den Build mit Paar und Winkel ab.
+- [x] Ein Kontrollpunkt in Verlängerung der Strecke hinter einem Hafen lässt den Build gelingen, und eine Warnung nennt das Paar; ein Kontrollpunkt auf dem Verbindungspunkt bricht ab.
 
 ---
 
@@ -55,6 +55,7 @@
 ## Files
 
 - `tools/weltdaten/bogen_pruefung.gd`
+- `tools/weltdaten/werkzeug.json` (+ `knick_max` 5) und `werkzeug_konstanten.gd` (+ Feld, Bereich 2 bis 15)
 - `tests/unit/weltdaten_bau/weltdaten_bau_boegen_test.gd`
 
 ---
@@ -71,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/weltdaten_bau/weltdaten_bau_boegen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (Suite Exit 0)
 
 ---
 
@@ -79,3 +80,14 @@
 
 - Depends on: `production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md`, `production/epics/weltdaten/story-017-bau-land-kollision.md`
 - Unlocks: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13. Suite `tools/ci/run-tests.sh` Exit 0; Review: APPROVED.
+
+- Prüfklasse `BogenPruefung` mit inneren Klassen `BogenBefund` und `BogenErgebnis` (Verstöße und Warnungen getrennt).
+- Zwei Bögen über Land prüft `LandPruefung` (Story 017); `bogenzahl_pruefen` zählt nur (>2 bricht ab). AC 1 belegt der Test über beide.
+- Entscheidungen: Winkel per `atan2` in Double, Vergleich `> knick_max`. Kontrollpunkt auf dem Verbindungspunkt (einer der beiden) bricht ab. Verbindungspunkte ungleich bricht ab (ADR-0004). Überlauf: exakte Ganzzahlrechnung, nur Hafenenden (erster Bogen hinter A, letzter hinter B), K auf Endpunkt warnt nicht.
+- Offen: Ausgabe der Warnungen im Lauf (Story 022).

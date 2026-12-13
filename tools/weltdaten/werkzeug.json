@@ -3,5 +3,6 @@
 	"toleranz_pm": 150,
 	"sm_je_dp": 1,
 	"sehne_min": 40,
-	"hafen_freiraum": 14
+	"hafen_freiraum": 14,
+	"knick_max": 5
 }

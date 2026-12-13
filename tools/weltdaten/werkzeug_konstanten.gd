@@ -17,6 +17,8 @@ var sm_je_dp: int = 0
 var sehne_min: int = 0
 ## Umkreis um einen Hafen in dp, in dem die Landprüfung entfällt.
 var hafen_freiraum: int = 0
+## Größte Richtungsabweichung in Grad am Verbindungspunkt zweier Bögen.
+var knick_max: int = 0
 
 
 ## Liest die Datei. Bei einem Fehler meldet `push_error` ihn, und die nicht
@@ -34,12 +36,13 @@ static func laden(pfad: String = PFAD) -> WerkzeugKonstanten:
 	k.sm_je_dp = _ganz(d, "sm_je_dp")
 	k.sehne_min = _ganz(d, "sehne_min")
 	k.hafen_freiraum = _ganz(d, "hafen_freiraum")
+	k.knick_max = _ganz(d, "knick_max")
 	return k
 
 
 ## Wahr, wenn alle Konstanten gesetzt und im erlaubten Bereich liegen.
 func gueltig() -> bool:
-	return segmente > 0 and toleranz_pm >= 0 and toleranz_pm <= 300 and sm_je_dp > 0 and sehne_min > 0 and hafen_freiraum >= 8 and hafen_freiraum <= 20
+	return segmente > 0 and toleranz_pm >= 0 and toleranz_pm <= 300 and sm_je_dp > 0 and sehne_min > 0 and hafen_freiraum >= 8 and hafen_freiraum <= 20 and knick_max >= 2 and knick_max <= 15
 
 
 static func _ganz(d: Dictionary, schluessel: String) -> int:

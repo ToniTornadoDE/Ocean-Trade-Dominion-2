@@ -840,11 +840,11 @@ stories:
     name: "Bauwerkzeug, Bogenzahl, Knick und Überlauf-Warnung"
     file: "production/epics/weltdaten/story-018-bau-bogenzahl-knick-ueberlauf.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-022"
     name: "Zustände Ohne Speicher, Gesperrt und Speicher voll"
     file: "production/epics/spielstand/story-022-zustaende-ohne-speicher-gesperrt.md"
