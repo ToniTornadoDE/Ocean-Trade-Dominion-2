@@ -1,12 +1,12 @@
 # Story 008: Formel `abstand_s`
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story rechnet den Abstand zum nächsten `fracht_entsteht` eines Hafens: den 
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-8** GIVEN `R0`, WHEN T aus `auf_eff` rechnet, THEN gilt die Tabelle (480 → 6300; 720 → 4200; 140 → 21 600; 1260 → 2400; 1400 → 2160; 1680 → 1800; 2000 → 1800 geklemmt; 18 → 168 000; 17 → 172 800 geklemmt; 10 → 172 800 geklemmt).
-- [ ] **AC-9** GIVEN `R0`, `auf_eff` 480 (T 6300), WHEN `abstand_s` mit `w2` rechnet, THEN sind `T_lo` 3150 und `T_hi` 9450, und `abstand_s` ist 7551 bei `w2` = 3000000000, 3150 bei `w2` = 0 und 9450 bei `w2` = 2^32 − 1.
+- [x] **AC-8** GIVEN `R0`, WHEN T aus `auf_eff` rechnet, THEN gilt die Tabelle (480 → 6300; 720 → 4200; 140 → 21 600; 1260 → 2400; 1400 → 2160; 1680 → 1800; 2000 → 1800 geklemmt; 18 → 168 000; 17 → 172 800 geklemmt; 10 → 172 800 geklemmt).
+- [x] **AC-9** GIVEN `R0`, `auf_eff` 480 (T 6300), WHEN `abstand_s` mit `w2` rechnet, THEN sind `T_lo` 3150 und `T_hi` 9450, und `abstand_s` ist 7551 bei `w2` = 3000000000, 3150 bei `w2` = 0 und 9450 bei `w2` = 2^32 − 1.
 
 ---
 
@@ -55,7 +55,7 @@ Die Story rechnet den Abstand zum nächsten `fracht_entsteht` eines Hafens: den 
 
 ## Files
 
-- `src/systeme/fracht/formeln/abstand_rechnung.gd`
+- `src/systeme/fracht/formeln/abstand_rechnung.gd` (neu, `class_name AbstandRechnung`)
 - `tests/unit/fracht/fracht_abstand_test.gd`
 
 ---
@@ -72,7 +72,7 @@ Die Story rechnet den Abstand zum nächsten `fracht_entsteht` eines Hafens: den 
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_abstand_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_abstand_test.gd` besteht (6 Tests)
 
 ---
 
@@ -80,3 +80,13 @@ Die Story rechnet den Abstand zum nächsten `fracht_entsteht` eines Hafens: den 
 
 - Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`
 - Unlocks: `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: AC-8 (`test_ac8_t_tabelle`), AC-9 (`test_ac9_spanne`, `test_ac9_abstand_s`) erfüllt; Zusatz: `auf_eff` 0, `streu_pm` 0, `m_mittel`.
+**Entscheidungen**: Statische Klasse `AbstandRechnung` mit `m_mittel`, `t_mittel`, `t_lo`, `t_hi`, `abstand_s`; Regeln und `Fehlerzaehler` kommen als Parameter. `auf_eff` 0: `rund_div` zählt einen Fehler, `t_mittel` liefert `T_min_s`, kein Absturz.
+**Review**: APPROVED (Selbstprüfung nach den Kernphasen: Typisierung, nur `rund_div`/`zufall_bereich`, kein float, Überlauf ausgeschlossen).
+**Offen**: Suite endet mit Exit 100 wegen fremdem Test `simulationskern_uhr_rueckfrage_test.gd::test_uhr_genau_schwelle_rechnet` (nicht angefasst).
