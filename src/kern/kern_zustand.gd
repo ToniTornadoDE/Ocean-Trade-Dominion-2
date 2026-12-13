@@ -1,0 +1,78 @@
+## Zustandsmaschine des Kerns (GDD „States and Transitions“, Regel 13, ADR-0001 Key Interfaces).
+##
+## Reine Regeln ohne Ports: Der Zustand ist ein [StringName] ([constant LADEN], [constant NACHHOLEN],
+## [constant LIVE], [constant PAUSIERT]) und liegt in [member KernStatus.zustand], damit
+## [method Kern.kern_status] ihn ohne Abgleich zeigt. Jeder Übergang gibt true zurück, wenn er den
+## Zustand geändert hat; aus jedem anderen Zustand ist er ohne Wirkung.
+##
+## Nicht hier: die Rückfrage bei unplausibler Uhr (Story 020), Journal und Frist (Stories 027, 028).
+class_name KernZustand
+extends RefCounted
+
+## Spielstand lesen, Uhr prüfen; der Kern rechnet nicht.
+const LADEN: StringName = &"laden"
+## Spielzeit läuft in Scheiben zur Uhr.
+const NACHHOLEN: StringName = &"nachholen"
+## Spielzeit folgt der Uhr.
+const LIVE: StringName = &"live"
+## Tab versteckt; es wird nicht gerechnet.
+const PAUSIERT: StringName = &"pausiert"
+## Ablehnungsgrund eines Kommandos außerhalb des erlaubten Zustands.
+const GRUND_NICHT_LIVE: StringName = &"nicht_live"
+
+var _status: KernStatus
+
+
+## [param status] hält den Zustand; er steht dort zunächst auf [constant LADEN].
+func _init(status: KernStatus) -> void:
+	_status = status
+
+
+## Aktueller Zustand.
+func zustand() -> StringName:
+	return _status.zustand
+
+
+## Spielerkommandos nimmt der Kern nur in Live an.
+func spieler_erlaubt() -> bool:
+	return _status.zustand == LIVE
+
+
+## KI-Kommandos nimmt der Kern in Nachholen und Live an.
+func ki_erlaubt() -> bool:
+	return _status.zustand == NACHHOLEN or _status.zustand == LIVE
+
+
+## Laden → Nachholen: Spielstand gültig, Uhr plausibel oder bestätigt.
+func geladen() -> bool:
+	return _wechseln(LADEN, NACHHOLEN)
+
+
+## Nachholen → Live: Spielzeit hat die Uhr erreicht, auch sofort bei 0 Scheiben.
+func uhr_erreicht() -> bool:
+	return _wechseln(NACHHOLEN, LIVE)
+
+
+## Live → Nachholen: der Rückstand ist größer als [code]live_rueckstand_max_s[/code].
+func rueckstand_ueberschritten() -> bool:
+	return _wechseln(LIVE, NACHHOLEN)
+
+
+## Nachholen oder Live → Pausiert: Tab versteckt. In Laden und Pausiert ohne Wirkung.
+func verstecken() -> bool:
+	if _status.zustand != NACHHOLEN and _status.zustand != LIVE:
+		return false
+	_status.zustand = PAUSIERT
+	return true
+
+
+## Pausiert → Nachholen: Tab wieder sichtbar; die neue Zielzeit setzt der Kern.
+func zeigen() -> bool:
+	return _wechseln(PAUSIERT, NACHHOLEN)
+
+
+func _wechseln(von: StringName, nach: StringName) -> bool:
+	if _status.zustand != von:
+		return false
+	_status.zustand = nach
+	return true

@@ -1,12 +1,12 @@
 # Story 019: Zustandsmaschine und Annahme nach Zustand
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -61,6 +61,8 @@ Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommand
 
 - `src/kern/kern_zustand.gd`
 - `src/kern/kern.gd` (Übergänge, `sichtbarkeit_setzen`)
+- `src/kern/kommando_dienst.gd` (Prüfschritt 1 `nicht_live`; nicht in der ursprünglichen Liste)
+- `tests/fixtures/simulationskern/kern_regeln.json` (`klasse_b.live_rueckstand_max_s` als Text)
 - `tests/unit/simulationskern/simulationskern_zustandsmaschine_test.gd`
 
 ---
@@ -77,7 +79,7 @@ Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommand
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_zustandsmaschine_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (11 Tests, Suite `tests/unit/simulationskern` Exit 0)
 
 ---
 
@@ -85,3 +87,12 @@ Der Kern kennt die Zustände Laden, Nachholen, Live und Pausiert. Spielerkommand
 
 - Depends on: `story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `story-010-fake-speicher.md`, `story-013-spielzeit-und-zielzeit.md`, `story-018-kommando-log-und-annahme.md`
 - Unlocks: `story-020-uhr-plausibilitaet-und-rueckfrage.md`, `story-021-architektur-scan.md`, `story-023-nachholen-in-scheiben.md`, `story-027-journal-vor-wirkung.md`, `story-028-journal-frist-und-sichern-haengt.md`, `story-029-laden-und-platzwahl.md`, `story-037-besuch-und-fenster.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Umsetzung**: `KernZustand` (reine Regeln, schreibt in `KernStatus.zustand`); `KommandoDienst` prüft optional (Zustand, Uhr, Rückstandsgrenze) als Schritt 1; `Kern` verdrahtet `zeit_pruefen`, `sichtbarkeit_setzen`, `rueckstand_max_setzen`.
+**Eigene Entscheidungen**: (1) `live_rueckstand_max_s` ist Klasse B (GDD Tuning Knobs), Fixture-Text, gelesen mit `Ganzzahl.lesen`; Kern erhält ihn über das VORLÄUFIGE `rueckstand_max_setzen` (ADR-Lücke: kein Weg für Klasse-B-Werte in den Kern). (2) Verstecken in Laden ist wirkungslos. (3) Ungültige Uhr in Live: Spielerkommando `nicht_live`, kein Zustandswechsel. (4) `PlatzKopf.journal_basis` bleibt 0, `schema_version` 0 (Stories 029/042).
+**Offen**: Rückfall Live → Nachholen verwirft die Prognose noch nicht (Story 039); Journal-Wartezeit und Frist (027, 028); Rückfrage (020); V10 `besitz` unter `kern` (Kern schreibt noch keinen `kern`-Abschnitt).

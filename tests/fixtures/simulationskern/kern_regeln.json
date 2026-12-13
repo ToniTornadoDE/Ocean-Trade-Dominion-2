@@ -2,5 +2,8 @@
 	"quelle": "Stand-in fuer die Regeldaten (Klasse A, GDD Tuning Knobs); ersetzt das Epic weltdaten",
 	"klasse_a": {
 		"ereignisse_je_sekunde_max": 7000
+	},
+	"klasse_b": {
+		"live_rueckstand_max_s": "5"
 	}
 }

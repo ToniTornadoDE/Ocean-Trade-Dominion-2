@@ -6,10 +6,15 @@
 ## trägt sie in eine Kopie des Kommandos ein, reiht diese in Phase 255 ein, erhöht danach die
 ## Zähler und hängt die Kopie an das [KommandoLog]. Das Kommando des Aufrufers bleibt unverändert.
 ##
-## Prüfreihenfolge (ADR-0005 §4): (1) Kern-Zustand, hier noch nicht (Story 019:
-## [code]nicht_live[/code]; Story 027: [code]wartet_auf_sicherung[/code]); (2) Grund des
+## Prüfreihenfolge (ADR-0005 §4): (1) Kern-Zustand ([code]nicht_live[/code], Story 019; Story 027:
+## [code]wartet_auf_sicherung[/code] fehlt noch); (2) Grund des
 ## Zielsystems; (3) [constant GRUND_QUELLE_ERSCHOEPFT]. Ungültige Besitzer, unbekannte Arten
 ## und erschöpfte Zähler kommen als eigene Gründe, vor (2) bzw. nach (3).
+## Zustand (Story 019): Mit einer [KernZustand]-Maschine nimmt der Dienst Spielerkommandos nur in Live
+## an, KI-Kommandos in Nachholen und Live; sonst [constant GRUND_NICHT_LIVE] vor jeder Vormerkung. Mit
+## Uhr gilt in Live außerdem: Rückstand bis [code]rueckstand_max_s[/code] läuft erst die fälligen
+## Ereignisse bis zur Uhr, größerer Rückstand wechselt nach Nachholen und lehnt ab. Ohne Maschine
+## (Standard) gilt keine Zustandsprüfung.
 ## Das Journal vor der Wirkung ist Story 027: Die Annahme hat dafür die Stelle [method _journal].
 ##
 ## Nutzdaten-Schlüssel (Text, damit der Wertbaum sie trägt): [constant NUTZ_STAMM_NEU] (Anzahl neuer
@@ -20,6 +25,8 @@ extends KommandoPort
 
 ## Ablehnung: Kommando würde ein Stammobjekt in einem erschöpften Bereich anlegen.
 const GRUND_QUELLE_ERSCHOEPFT: StringName = &"quelle_erschoepft"
+## Ablehnung: Der Kern-Zustand erlaubt das Kommando nicht (GDD Regel 13).
+const GRUND_NICHT_LIVE: StringName = KernZustand.GRUND_NICHT_LIVE
 ## Ablehnung: Besitzer außerhalb 1 bis 255 (Besitzer 0 ist die Welt).
 const GRUND_BESITZER_UNGUELTIG: StringName = &"besitzer_ungueltig"
 ## Ablehnung: Kein System besitzt die Kommandoart.
@@ -44,13 +51,22 @@ var _spielzeit: Spielzeit
 var _besitz: Besitz
 var _log: KommandoLog
 var _fehler: Fehlerzaehler
+var _zustand: KernZustand
+var _uhr: UhrPort
+var _rueckstand_max_s: int
 # Kommandoart -> Fachsystem; nur nachgeschlagen, nie durchlaufen.
 var _besitzer_kommando: Dictionary = {}
 
 
 ## [param systeme] in Systemordnung; die übrigen Teile gehören dem Zustand des Aufrufers.
+## [param zustand], [param uhr] und [param rueckstand_max_s] ([code]live_rueckstand_max_s[/code],
+## Klasse B) schalten die Zustandsprüfung zu; null bedeutet ohne Prüfung (Story 018).
 func _init(systeme: Array[Fachsystem], lauf: EreignisLauf, spielzeit: Spielzeit, besitz: Besitz,
-		log: KommandoLog, fehler: Fehlerzaehler) -> void:
+		log: KommandoLog, fehler: Fehlerzaehler, zustand: KernZustand = null, uhr: UhrPort = null,
+		rueckstand_max_s: int = 0) -> void:
+	_zustand = zustand
+	_uhr = uhr
+	_rueckstand_max_s = rueckstand_max_s
 	_lauf = lauf
 	_spielzeit = spielzeit
 	_besitz = besitz
@@ -66,6 +82,10 @@ func _init(systeme: Array[Fachsystem], lauf: EreignisLauf, spielzeit: Spielzeit,
 ## [member PruefErgebnis.grund] nennt den Grund; angenommen: [member PruefErgebnis.angenommen].
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
+	var zustandsgrund: StringName = _zustandsgrund(kommando)
+	if zustandsgrund != &"":
+		ergebnis.grund = zustandsgrund
+		return ergebnis
 	if not Kennungen.besitzer_gueltig(kommando.besitzer) or kommando.besitzer == Kennungen.BESITZER_WELT:
 		ergebnis.grund = GRUND_BESITZER_UNGUELTIG
 		return ergebnis
@@ -94,6 +114,7 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 ## hängt die Kopie an das Log. Das Ergebnis trägt Log-Index und Eingriffs-ID; bei Ablehnung bleibt
 ## alles unverändert.
 func kommando_senden(kommando: Kommando) -> PruefErgebnis:
+	_live_nachfuehren(kommando)
 	var ergebnis: PruefErgebnis = kommando_pruefen(kommando)
 	if not ergebnis.angenommen:
 		return ergebnis
@@ -150,6 +171,38 @@ func kommando_wiedergeben(kommando: Kommando, log_index: int) -> bool:
 			_besitz.zaehler_laden(besitzer, bereich, maxi(aktuell, laufnummer + 1))
 	_log.anhaengen(KommandoLog.kopiere_kommando(kommando))
 	return true
+
+
+# Grund des Kern-Zustands (Prüfschritt 1); &"" wenn erlaubt oder ohne Zustandsmaschine. Ohne Wirkung.
+func _zustandsgrund(kommando: Kommando) -> StringName:
+	if _zustand == null:
+		return &""
+	if kommando.besitzer != BESITZER_SPIELER:
+		return &"" if _zustand.ki_erlaubt() else GRUND_NICHT_LIVE
+	if not _zustand.spieler_erlaubt():
+		return GRUND_NICHT_LIVE
+	if _uhr != null:
+		var uhr_s: int = _uhr.jetzt_s()
+		if not Spielzeit.ist_gueltig(uhr_s) or uhr_s - _spielzeit.sekunden() > _rueckstand_max_s:
+			return GRUND_NICHT_LIVE
+	return &""
+
+
+# Spielerkommando in Live (GDD Edge Cases „Live, Spielzeit nicht Uhr“): bis zum Grenzwert laufen erst
+# die fälligen Ereignisse, darüber fällt der Kern nach Nachholen zurück; die Prüfung lehnt dann ab.
+func _live_nachfuehren(kommando: Kommando) -> void:
+	if _zustand == null or _uhr == null or kommando.besitzer != BESITZER_SPIELER:
+		return
+	if not _zustand.spieler_erlaubt():
+		return
+	var uhr_s: int = _uhr.jetzt_s()
+	if not Spielzeit.ist_gueltig(uhr_s):
+		return
+	var rueckstand: int = uhr_s - _spielzeit.sekunden()
+	if rueckstand > _rueckstand_max_s:
+		_zustand.rueckstand_ueberschritten()
+	elif rueckstand > 0:
+		_lauf.bis(uhr_s)
 
 
 # Platz für das Journal vor der Wirkung (Story 027); bis dahin ohne Wirkung.

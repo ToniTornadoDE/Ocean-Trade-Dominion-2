@@ -6,7 +6,8 @@
 ##
 ## VORLÄUFIG (nicht in ADR-0001 Key Interfaces): [method stand_uebernehmen], [method zeit_pruefen],
 ## [method auf_zielzeit_vorruecken], [method zielzeit_s], [method abwesenheit_s], [method rechnet],
-## [method uhr_ungueltig], [method ja_angeboten], [method scheiben_geplant], [method kommando_zeitstempel].
+## [method uhr_ungueltig], [method ja_angeboten], [method scheiben_geplant], [method kommando_zeitstempel],
+## [method rueckstand_max_setzen], [method zustandsmaschine], [method spielzeit_zustand].
 ## Sie sind das Zeitgerüst der Story 013; die Stories 019, 020 und 023 ersetzen oder bündeln sie
 ## hinter Laden und Nachholen. Die Felder kommandos, prognose, lesesichten und ereignisstrom aus
 ## ADR-0001 sind noch nicht angelegt; die Story, die sie anlegt, ist offen.
@@ -34,6 +35,9 @@ var _hausfarben: RefCounted
 var _nachweis: NachweisPort
 var _spielzeit: Spielzeit = Spielzeit.new()
 var _status: KernStatus = KernStatus.new()
+var _zustand: KernZustand = KernZustand.new(_status)
+# live_rueckstand_max_s (Klasse B); 0, bis rueckstand_max_setzen() ihn setzt.
+var _rueckstand_max_s: int = 0
 # Letzter Stand aus zeit_pruefen().
 var _uhr_s: int = 0
 var _uhr_ungueltig: bool = false
@@ -67,10 +71,44 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
 
 
-## Aktueller Zustand: &"laden", &"nachholen", &"live" oder &"pausiert". Anfangswert &"laden";
-## die Übergänge baut Story 019.
+## Aktueller Zustand: &"laden", &"nachholen", &"live" oder &"pausiert". Anfangswert &"laden".
+## Die Regeln stehen in [KernZustand] (Story 019).
 func zustand() -> StringName:
 	return _status.zustand
+
+
+## Setzt [code]live_rueckstand_max_s[/code] (Klasse B, Sekunden). VORLÄUFIG: Die ADR sagt nicht, wie
+## Klasse-B-Werte den Kern erreichen; bis dahin setzt sie der Host bzw. das Testgerüst.
+func rueckstand_max_setzen(sekunden: int) -> void:
+	_rueckstand_max_s = maxi(0, sekunden)
+
+
+## Die Zustandsmaschine; der [KommandoDienst] prüft Kommandos gegen sie. VORLÄUFIG, bis die
+## Zusammenführung des Kerns die Teile selbst verdrahtet.
+func zustandsmaschine() -> KernZustand:
+	return _zustand
+
+
+## Die Spielzeit des Kerns; Lauf und Dienst müssen dieselbe Instanz nutzen. VORLÄUFIG wie oben.
+func spielzeit_zustand() -> Spielzeit:
+	return _spielzeit
+
+
+## Meldet die Sichtbarkeit des Tabs (ADR-0001, ADR-0003 §6). false: Aus Nachholen oder Live geht der
+## Kern nach Pausiert und schreibt Platz und [code]zuletzt_aktiv[/code] selbst über den
+## [SpeicherPort]; in Laden und Pausiert geschieht nichts. true: Aus Pausiert geht der Kern mit neuer
+## Zielzeit (Uhr jetzt) nach Nachholen; bei ungültiger Uhr bleibt er in Pausiert. Die Antworten der
+## Schreibaufträge wertet Story 027 aus.
+func sichtbarkeit_setzen(sichtbar: bool) -> void:
+	if not sichtbar:
+		if _zustand.verstecken():
+			_sichern()
+		return
+	if _zustand.zustand() != KernZustand.PAUSIERT:
+		return
+	_uhr_lesen()
+	if _rechnet:
+		_zustand.zeigen()
 
 
 ## Status für die Darstellung (Zustand, Grund). Dieselbe Instanz bei jedem Aufruf.
@@ -88,21 +126,19 @@ func stand_uebernehmen(spielzeit_s: int) -> bool:
 ## Ungültig (negativ oder über 2^33-1): Grund &"ungueltige_geraeteuhr", der Kern rechnet nicht
 ## und bietet kein „Ja“ an. Uhr nicht vor der Spielzeit und gültig: Abwesenheit steht in
 ## [method abwesenheit_s]. Uhr bis zur Spielzeit: 0 Scheiben, Zustand &"live".
+## In Live mit Rückstand über [code]live_rueckstand_max_s[/code] wechselt der Kern nach Nachholen.
 ## Rückfrage bei Uhr über uhr_plausibel_s ist Story 020, das Nachholen in Scheiben Story 023.
 func zeit_pruefen() -> void:
-	_uhr_s = _uhr.jetzt_s()
-	_uhr_ungueltig = not Spielzeit.ist_gueltig(_uhr_s)
-	_rechnet = not _uhr_ungueltig
-	if _uhr_ungueltig:
-		_status.grund = &"ungueltige_geraeteuhr"
-		_scheiben_geplant = 0
+	_uhr_lesen()
+	if not _rechnet:
 		return
-	_status.grund = &""
-	if _spielzeit.abwesenheit(_uhr_s) == 0:
-		_scheiben_geplant = 0
-		_status.zustand = &"live"
-	else:
-		_scheiben_geplant = -1
+	var rueckstand: int = _spielzeit.abwesenheit(_uhr_s)
+	if rueckstand == 0:
+		# Laden → Nachholen → Live; Nachholen ohne Scheiben dauert keinen Durchlauf.
+		_zustand.geladen()
+		_zustand.uhr_erreicht()
+	elif rueckstand > _rueckstand_max_s:
+		_zustand.rueckstand_ueberschritten()
 
 
 ## Spielzeit in Sekunden; läuft nie rückwärts.
@@ -146,7 +182,7 @@ func scheiben_geplant() -> int:
 ## Rückt die Spielzeit auf die Zielzeit vor, ohne Ereignisse (Platzhalter für das Nachholen,
 ## Story 023). Gibt false zurück, wenn der Kern nicht rechnet oder nichts vorzurücken ist.
 func auf_zielzeit_vorruecken() -> bool:
-	if not _rechnet:
+	if not _rechnet or _zustand.zustand() == KernZustand.PAUSIERT:
 		return false
 	return _spielzeit.vorruecken_auf(zielzeit_s())
 
@@ -259,6 +295,34 @@ func invarianten_sammeln() -> Array[Invariante]:
 	for modul: Fachsystem in _geordnet:
 		alle.append_array(modul.invarianten())
 	return alle
+
+
+# Liest die Uhr genau einmal und merkt Uhr, Gültigkeit, Grund und geplante Scheiben; ohne Zustandswechsel.
+func _uhr_lesen() -> void:
+	_uhr_s = _uhr.jetzt_s()
+	_uhr_ungueltig = not Spielzeit.ist_gueltig(_uhr_s)
+	_rechnet = not _uhr_ungueltig
+	if _uhr_ungueltig:
+		_status.grund = &"ungueltige_geraeteuhr"
+		_scheiben_geplant = 0
+		return
+	_status.grund = &""
+	_scheiben_geplant = 0 if _spielzeit.abwesenheit(_uhr_s) == 0 else -1
+
+
+# Sicherung beim Verstecken: ein Platz und zuletzt_aktiv (Uhr), beide über den SpeicherPort.
+func _sichern() -> void:
+	var abschnitte: Dictionary = {}
+	for schreiber: AbschnittSchreiber in abschnitte_schreiben():
+		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.spielzeit_s = _spielzeit.sekunden()
+	if _regeln != null:
+		kopf.regeldaten_version = _regeln.version()
+	_speicher.platz_schreiben(abschnitte, kopf)
+	var uhr_s: int = _uhr.jetzt_s()
+	if Spielzeit.ist_gueltig(uhr_s):
+		_speicher.klein_schreiben(&"zuletzt_aktiv", uhr_s)
 
 
 func _ordnung_pruefen() -> bool:
