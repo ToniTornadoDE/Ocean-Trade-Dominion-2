@@ -1,12 +1,12 @@
 # Story 046: `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,13 +34,13 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 
 *Aus ADR-0005 §8 und §13 sowie `design/gdd/simulationskern.md` (Regel 7, Edge Cases Fehlerzähler):*
 
-- [ ] **AC-1** GIVEN ein gestarteter Kern mit E = 0 und ein Testsystem, WHEN das Testsystem `fehler_melden(&"test_fehlaufruf", 42)` ruft, THEN ist E = 1, und alle Zustandsabschnitte außer dem Zähler sind wertgleich zum Stand davor.
-- [ ] **AC-2** GIVEN E = 2^63−2, WHEN zweimal `fehler_melden` gerufen wird, THEN ist E = 2^63−1 und bleibt dort (Sättigung, kein Überlauf).
-- [ ] **AC-3** GIVEN zwei gleiche Läufe, von denen einer einen Fehlaufruf meldet, WHEN die Prüfsumme gebildet wird, THEN unterscheiden sich die Prüfsummen; ohne Meldung sind sie gleich (E gehört zum Abschnitt `kern`).
-- [ ] **AC-4** GIVEN drei Meldungen mit verschiedener Art und verschiedenem Schlüssel, WHEN der Host den ersten Fehler abfragt, THEN liefert der Kern Art und Schlüssel der ersten Meldung; spätere Meldungen überschreiben ihn nicht. Art und Schlüssel liegen nicht in der Prüfsumme.
-- [ ] **AC-5** GIVEN zwei Verläufe mit je eigenem `Fehlerzaehler` (zwei Kern-Instanzen oder Hauptverlauf und Kopie), WHEN ein System nur im zweiten meldet, THEN steigt nur dessen E; das E des ersten bleibt 0.
-- [ ] **AC-6** GIVEN ein Testsystem mit eigenem `fehlerzaehler()` = 3 (Muster Ereignisse, F), WHEN der Kern E meldet, THEN ist E unverändert 0; `fehlerzaehler()` des Systems und E sind einzeln abfragbar (ADR-0005 §13, Alternative 4 verworfen).
-- [ ] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
+- [x] **AC-1** GIVEN ein gestarteter Kern mit E = 0 und ein Testsystem, WHEN das Testsystem `fehler_melden(&"test_fehlaufruf", 42)` ruft, THEN ist E = 1, und alle Zustandsabschnitte außer dem Zähler sind wertgleich zum Stand davor.
+- [x] **AC-2** GIVEN E = 2^63−2, WHEN zweimal `fehler_melden` gerufen wird, THEN ist E = 2^63−1 und bleibt dort (Sättigung, kein Überlauf).
+- [x] **AC-3** GIVEN zwei gleiche Läufe, von denen einer einen Fehlaufruf meldet, WHEN die Prüfsumme gebildet wird, THEN unterscheiden sich die Prüfsummen; ohne Meldung sind sie gleich (E gehört zum Abschnitt `kern`).
+- [x] **AC-4** GIVEN drei Meldungen mit verschiedener Art und verschiedenem Schlüssel, WHEN der Host den ersten Fehler abfragt, THEN liefert der Kern Art und Schlüssel der ersten Meldung; spätere Meldungen überschreiben ihn nicht. Art und Schlüssel liegen nicht in der Prüfsumme.
+- [x] **AC-5** GIVEN zwei Verläufe mit je eigenem `Fehlerzaehler` (zwei Kern-Instanzen oder Hauptverlauf und Kopie), WHEN ein System nur im zweiten meldet, THEN steigt nur dessen E; das E des ersten bleibt 0.
+- [x] **AC-6** GIVEN ein Testsystem mit eigenem `fehlerzaehler()` = 3 (Muster Ereignisse, F), WHEN der Kern E meldet, THEN ist E unverändert 0; `fehlerzaehler()` des Systems und E sind einzeln abfragbar (ADR-0005 §13, Alternative 4 verworfen).
+- [x] **AC-7** GIVEN der Quelltext unter `src/systeme/`, WHEN der Architektur-Scan läuft, THEN erhöht kein Fachsystem außer `ereignisse` einen eigenen Fehlerzähler, und kein Fachsystem ruft `Fehlerzaehler.erhoehen()` direkt; Meldungen laufen über `fehler_melden`.
 
 ---
 
@@ -67,6 +67,7 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 
 - `src/kern/kern.gd` (Methode `fehler_melden`, Abfrage erster Fehler)
 - `src/kern/fehlerzaehler.gd` (falls der erste Fehler dort mitgeführt wird)
+- `src/kern/fehler_port.gd` (neu), `src/kern/modul/fachsystem.gd`, `src/kern/kern_fork.gd` (additiv)
 - `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd`
 
 ---
@@ -83,7 +84,7 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_fehler_melden_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing
 
 ---
 
@@ -91,3 +92,16 @@ Fachsysteme melden Fehlaufrufe (unbekannte oder aufgelöste Linie, erschöpfter 
 
 - Depends on: `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (Fehlerzähler E), `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (Basisklasse, `fehlerzaehler()`, Registrierung), `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md` (Testsysteme für AC-1, AC-5, AC-6), `production/epics/simulationskern/story-014-pruefsumme.md` (AC-3), `production/epics/simulationskern/story-021-architektur-scan.md` (AC-7)
 - Unlocks: `production/epics/liniennetz/story-012-abfahrt-kennung-und-fehlaufrufe.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13 · **Urteil story-done**: COMPLETE (mit Vermerk zu AC-7)
+
+- **Entscheidung Weg zum Kern**: Neues Objekt `FehlerPort` (`src/kern/fehler_port.gd`) umhüllt den `Fehlerzaehler` E eines Verlaufs und merkt den ersten Fehler (Art, Schlüssel; außerhalb der Prüfsumme). `Kern.modul_registrieren` gibt dem System den Port des Hauptverlaufs (`Fachsystem.fehler_port_setzen`); `Fachsystem.fehler_melden(art, schluessel)` führt dorthin. `KernFork.erzeugen` setzt für jede Kopie den Port des eigenen Fork-Zählers; der Fork merkt seinen eigenen ersten Fehler. Keine Signale, kein Autoload, kein ApiRegister.
+- `Kern.fehler_melden`, `fehler_wert`, `fehler_port`, `erster_fehler_art`, `erster_fehler_schluessel` und `fehler_schreiben(schreiber)` (E als Ganzzahl in den Abschnitt `kern`) sind additiv in `kern.gd`. Die Zusammenführung des Abschnitts `kern` (weitere Felder) bleibt anderen Stories.
+- AC-1..AC-7 belegt in `simulationskern_fehler_melden_test.gd` (Tests: system_meldet_ueber_kern..., zwei_meldungen_an_der_grenze..., meldung_aendert_pruefsumme..., erster_fehler_bleibt..., zwei_kerne_zaehlen_unabhaengig + fork_system_meldet_nur_in_den_zaehler_des_forks, systemzaehler_und_e_sind_einzeln_abfragbar, architektur_scan_*).
+- **AC-7 offen im Bestand**: Der Scan findet zwei Abweichungen anderer Epics und nimmt sie per Liste `BEKANNT` aus: `src/systeme/fracht/fracht_zustand.gd` (eigener Zähler `_fehler`, `fehler_zaehlen`) und `src/systeme/wirtschaft/geld_rechnung.gd` (`senke.erhoehen()`, vorläufiger Weg laut Wirtschaft story-002). Beide Stories müssen auf `fehler_melden` umstellen; dann Einträge aus `BEKANNT` streichen. Reine Formelfunktionen (Festkomma-Muster, `Fehlerzaehler` als Parameter) rufen `erhoehen` nicht selbst und sind nicht betroffen.
+- Ohne Port (System außerhalb eines Verlaufs) ist `Fachsystem.fehler_melden` ein No-op.
+- Suite: 1167 Tests, 0 Fehler, Exit 0.

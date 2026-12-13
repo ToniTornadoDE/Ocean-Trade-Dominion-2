@@ -12,6 +12,10 @@
 class_name Fachsystem
 extends RefCounted
 
+## Fehler-Port des Verlaufs, in dem dieses System läuft; setzt der Kern bei der Registrierung, der
+## Fork für seine Kopien (Story 046). null, solange das System keinem Verlauf angehört.
+var _fehler_port: FehlerPort = null
+
 
 ## Zustandsschlüssel des Abschnitts, zum Beispiel [code]&"liniennetz"[/code]. Muss in der
 ## Systemordnung stehen.
@@ -55,6 +59,19 @@ func abschluss_nach_aufruf() -> void:
 ## Invarianten, die über Systemgrenzen gelten; nur Lesesichten lesen. Standard: keine.
 func invarianten() -> Array[Invariante]:
 	return []
+
+
+## Setzt den Fehler-Port des Verlaufs. Ruft der Kern bei [method Kern.modul_registrieren], der
+## Fork für jede Kopie mit dem Port des Forks.
+func fehler_port_setzen(port: FehlerPort) -> void:
+	_fehler_port = port
+
+
+## Meldet einen Fehlaufruf an den Kern ([method FehlerPort.melden]): E des eigenen Verlaufs steigt
+## um 1, der Zustand bleibt. Ohne Port (System außerhalb eines Verlaufs) geschieht nichts.
+func fehler_melden(art: StringName, schluessel: int) -> void:
+	if _fehler_port != null:
+		_fehler_port.melden(art, schluessel)
 
 
 ## Eigener Fehlerzähler, den die CI zusätzlich zu E prüft. Standard: 0.

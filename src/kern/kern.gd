@@ -52,6 +52,8 @@ var _angebot: Dictionary = {}
 var _gestartet: bool = false
 var _startfehler: String = ""
 var _journal_frist: JournalFrist
+# Meldestelle für Fehlaufrufe mit dem Fehlerzähler E des Hauptverlaufs (Story 046).
+var _fehler_port: FehlerPort = FehlerPort.new()
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -259,7 +261,40 @@ func modul_registrieren(modul: Fachsystem) -> void:
 	if _gestartet:
 		_fehler_merken("modul_registrieren nach dem Start")
 		return
+	modul.fehler_port_setzen(_fehler_port)
 	_registriert.append(modul)
+
+
+## Einzige Meldestelle für Fehlaufrufe (GDD Regel 7, ADR-0005 §8): E steigt um 1, der Zustand bleibt.
+## Die erste Meldung merkt Art und Schlüssel ([method erster_fehler_art]). Fachsysteme rufen
+## [method Fachsystem.fehler_melden], das hierher führt.
+func fehler_melden(art: StringName, schluessel: int) -> void:
+	_fehler_port.melden(art, schluessel)
+
+
+## Fehlerzähler E des Hauptverlaufs.
+func fehler_wert() -> int:
+	return _fehler_port.wert()
+
+
+## Der Fehler-Port des Hauptverlaufs.
+func fehler_port() -> FehlerPort:
+	return _fehler_port
+
+
+## Art der ersten Meldung, leer ohne Meldung. Verwaltungsdatum, nicht in der Prüfsumme.
+func erster_fehler_art() -> StringName:
+	return _fehler_port.erste_art()
+
+
+## Schlüssel der ersten Meldung, 0 ohne Meldung. Verwaltungsdatum, nicht in der Prüfsumme.
+func erster_fehler_schluessel() -> int:
+	return _fehler_port.erster_schluessel()
+
+
+## Schreibt E in den Abschnitt `kern` (Ganzzahl); weitere Felder des Kerns hängen andere Stories an.
+func fehler_schreiben(schreiber: AbschnittSchreiber) -> void:
+	schreiber.ganzzahl(_fehler_port.wert())
 
 
 ## Meldet ein API- oder Port-Objekt des Systems [param anbieter] an (zum Beispiel

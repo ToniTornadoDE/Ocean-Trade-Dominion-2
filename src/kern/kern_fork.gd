@@ -84,6 +84,7 @@ var _schlange: EreignisWarteschlange
 var _lauf: EreignisLauf
 var _spielzeit: Spielzeit
 var _fehler: Fehlerzaehler
+var _fehler_port: FehlerPort
 var _besitz: Besitz
 var _log: KommandoLog
 var _zufall: ZufallZustand
@@ -104,6 +105,9 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	fork._schlange = verlauf.schlange.duplizieren()
 	fork._spielzeit = verlauf.spielzeit.duplizieren()
 	fork._fehler = verlauf.fehler.duplizieren()
+	fork._fehler_port = FehlerPort.new(fork._fehler)
+	for system: Fachsystem in fork._systeme:
+		system.fehler_port_setzen(fork._fehler_port)
 	fork._besitz = verlauf.besitz.duplizieren()
 	fork._log = verlauf.log.duplizieren()
 	fork._zufall = verlauf.zufall.duplizieren()
@@ -140,6 +144,11 @@ func systeme() -> Array[Fachsystem]:
 ## Fehlerzähler E des Forks.
 func fehler_wert() -> int:
 	return _fehler.wert
+
+
+## Fehler-Port des Forks: meldet in den Zähler E des Forks, nie in den des Hauptverlaufs.
+func fehler_port() -> FehlerPort:
+	return _fehler_port
 
 
 ## Spielzeit des Forks in Sekunden.
