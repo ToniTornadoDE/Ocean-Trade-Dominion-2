@@ -34,7 +34,7 @@
 
 - [x] `schreiben` liest zuerst die Wächterkopie desselben Stores und schreibt nur, wenn die Generation nicht höher ist; sonst `abort()` und das Ergebnis `woanders_geoeffnet`.
 - [x] Das Ergebnis `ok` kommt nur aus `oncomplete`; `onerror` und `onabort` ergeben `gescheitert`, ein Quota-Fehler `speicher_voll`.
-- [x] `loeschen_bis` und `lesen_alle` arbeiten je auf einem Store; das Lesen und Löschen des Journals überspringt die Text-Schlüssel `waechter` und `ersetzen_offen`.
+- [x] `loeschen_bis` und `lesen_alle` arbeiten je auf einem Store; `loeschen_bis` lässt die Text-Schlüssel `waechter` und `ersetzen_offen` stehen, `lesen_alle` liefert sie als Art-0-Sätze und der Spielstand überspringt sie. *(Angepasst im Review 2026-12-13: Der Wortlaut „das Lesen … überspringt“ widersprach ADR-0002, Nachtrag V5, Key Interfaces zu `lesen_alle`: „das Überspringen (§2, §18) leistet der Spielstand“. Es gilt die ADR; Code und Belege waren schon so.)*
 - [x] Jede Callback-Funktion hat genau einen Parameter `args: Array`; die Brücke vergleicht Generationen nur mit `getBigInt64`.
 
 ---
@@ -98,4 +98,5 @@
 - `onerror` wird in `onabort` nach dem Rollback gemeldet; jeder Auftrag genau eine Antwort.
 - `lesen_alle` liefert `waechter` und `ersetzen_offen` als Art-0-Sätze (ADR Key Interfaces V5); das AC-Wort „überspringt“ ist so gelesen, dass sie keine Einträge sind.
 **ADVISORY (offen)**: `TextDecoder` ist nicht fatal (ungültiges UTF-8 im Text-Schlüssel wird ersetzt); `schreiben` schützt die Text-Schlüssel `waechter`/`generation` nicht vor Überschreiben, das bleibt Aufgabe des Adapters (Story 027). Quota nur simuliert.
+**Review 2026-12-13 (unabhängig)**: Urteil APPROVED WITH SUGGESTIONS; Suite Exit 0. ADVISORY (offen): (1) `tests/web/bruecke_smoke.gd` `_faelle`/`_auf_antwort` zählt Antworten nicht (letzte gewinnt); „genau eine Antwort je Auftrag“ ist im Code durch `einmal` gesichert, aber nicht belegt; beim nächsten Chromium-Lauf einen Zähler ergänzen. (2) `lesen_alle` meldet einen binären Schlüssel anderer Länge als 16 Byte (auch in `journal`) als Art-0-Satz statt zu scheitern; der Adapter schreibt solche Schlüssel nicht.
 **Test-Haken** für „nie antworten“/„abbrechen“ (Story 029, 036) nicht gebaut; die Störungen liegen im Testskript der Smoke-Szene, die Brücke bleibt frei davon.
