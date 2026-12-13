@@ -267,11 +267,11 @@ stories:
     name: "Binärformat LWSS: Kopf, Abschnittsrahmen und Fixture ST"
     file: "production/epics/spielstand/story-006-lwss-kopf-abschnitte.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-011"
     name: "Sicherungsformeln: platz_faellig, Uhr, Frist und Platzwechsel"
     file: "production/epics/spielstand/story-011-sicherungsformeln.md"

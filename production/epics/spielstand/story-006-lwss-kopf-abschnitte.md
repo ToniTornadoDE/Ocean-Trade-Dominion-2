@@ -1,12 +1,12 @@
 # Story 006: Binärformat LWSS — Kopf, Abschnittsrahmen und Fixture `ST`
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -61,8 +61,6 @@
 - `tests/fixtures/spielstand/st_fixture.gd`
 - `tests/unit/spielstand/spielstand_lwss_kopf_test.gd`
 
----
-
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
@@ -75,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` — 11 Tests, bestanden
 
 ---
 
@@ -83,3 +81,17 @@
 
 - Depends on: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md` (Gate „bestanden“); `production/epics/simulationskern/story-001-wertbaum-kodierer.md` (Wertbaum-Kodierer)
 - Unlocks: Story 007, 008, 010, 014, 016, 019
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing (AC-02, AC-03, Fixture ST und `platz_st.bin`)
+**Deviations**: None. Advisory: `platz_st.bin` ist mit dem eigenen Kodierer erzeugt; die Unabhängigkeit sichern `test_golden_kopf_steht_unabhaengig_fest` und `test_abschnitt_hat_schluessel_version_laenge_und_inhalt` (Kopf und Rahmen von Hand). Der Epic-Eintrag in `EPIC.md` und `sprint-status.yaml` sind nicht nachgezogen (vom Koordinator).
+**Test Evidence**: `tests/unit/spielstand/spielstand_lwss_kopf_test.gd` (11 Tests), Suite `bash tools/ci/run-tests.sh` Exit 0
+**Reviewed by**: self, no independent review (`/code-review` selbst ausgeführt: APPROVED WITH SUGGESTIONS, Doc-Kommentar behoben)
+
+## Calls beyond the design
+- Feld „Länge“ im Kopf ist die Länge des ganzen Blocks inklusive Kopf (`PlatzFormat.bauen`); GDD Edge Case „Länge passt nicht zum Block“ stützt das · kept 2026-12-13
+- Datenprüfsumme steht als 0, bis Story 008 sie füllt (`PlatzFormat.bauen`) · kept 2026-12-13
+- Formatversion dieses Builds ist 1 (`PlatzFormat.FORMAT_VERSION`) · kept 2026-12-13
+- Abschnittsrahmen: Schlüssel als Text-Wert (Typmarke 1, Länge, UTF-8), Version int64, Inhaltslänge int64, Inhalt (GDD Regel 4) · kept 2026-12-13
+- Inhalte und Kopfwerte von `ST` (Seed, Kommandos `takt_setzen`/`schiff_kaufen`, Uhr 1797163200) sind frei gewählt (`tests/fixtures/spielstand/st_fixture.gd`) · kept 2026-12-13
