@@ -89,6 +89,6 @@ Die Story hängt die Ereignisse an die Gründung: `startzustand_anlegen` setzt d
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-009-formel-anziehung-und-welle.md`, `production/epics/fracht/story-011-ereignis-nachfrage-wandel.md`, `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`; `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md` (Gründung über `startzustand_anlegen`, Bauschalter `messbau`)
+- Depends on: `production/epics/fracht/story-009-formel-anziehung-und-welle.md`, `production/epics/fracht/story-011-ereignis-nachfrage-wandel.md`, `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`; `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md` (Gründung über `startzustand_anlegen`, Bauschalter `messbau`, Kosten je Ereignisart)
 - Unlocks: `production/epics/fracht/story-025-determinismus-und-nachholen.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Gründung liefert Kern-Story 042, den Bauschalter `messbau` Kern-Story 007; die Erfassung der Kosten je Ereignisart (ADR-0005 §11) weist keine Kern-Story aus. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

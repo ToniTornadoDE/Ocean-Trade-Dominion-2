@@ -85,6 +85,6 @@ Das Ereignisbudget je System ist offen: Die Kernkosten betragen 8,0 µs je Ereig
 
 ## Dependencies
 
-- Depends on: `story-004-flottengrenze-formeln.md`, `story-032-burst-grenze-7000-ereignisse.md`, `story-033-geraetebudget-7000-ereignisse.md`; `production/epics/host/story-018-messbau-steuerung-grundlage.md`; `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-044-messung-nachholen-und-scheibe.md` (Messbau, Sonden; Kosten je Ereignisart); ein iPhone 18 Pro
+- Depends on: `story-004-flottengrenze-formeln.md`, `story-032-burst-grenze-7000-ereignisse.md`, `story-033-geraetebudget-7000-ereignisse.md`; `production/epics/host/story-018-messbau-steuerung-grundlage.md`; `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-044-messung-nachholen-und-scheibe.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md` (Messbau, Sonden; Kosten je Ereignisart); ein iPhone 18 Pro
 - Unlocks: `production/epics/liniennetz/story-028-nachhol-budget-messung.md` (wartet auf die echten Fachsysteme; zusammen mit den Epics `engpass` und `fracht`)
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Messbau und Sonden liefern Kern-Stories 007 und 044; die Erfassung der Kosten je Ereignisart (ADR-0005 §11) weist keine Kern-Story aus. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.

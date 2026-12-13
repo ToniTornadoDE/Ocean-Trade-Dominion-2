@@ -105,8 +105,10 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 043 | Golden-Run in Chrome, Safari und headless | Integration | Ready | ADR-0008, ADR-0003 |
 | 044 | Messung Nachholen und Scheibenzeit am Referenzgerät | Integration | Ready | ADR-0008, ADR-0001 |
 | 045 | Messung Journal-Haltbarkeit und Kontrollverlauf-Bauart | Integration | Ready | ADR-0001, ADR-0002 |
+| 046 | `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe | Logic | Ready | ADR-0005 |
+| 047 | Kosten je Ereignisart im Messbau | Logic | Ready | ADR-0005, ADR-0008 |
 
-Alle 45 Stories haben die Schätzung S (bis 4 h). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
+Alle 47 Stories haben die Schätzung S (bis 4 h). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
 ## Definition of Done
 

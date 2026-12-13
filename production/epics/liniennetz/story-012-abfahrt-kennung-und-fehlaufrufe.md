@@ -83,6 +83,6 @@ Jede Reservierung vergibt die Kennung eines Bewegungsobjekts Abfahrt aus der `qu
 
 ## Dependencies
 
-- Depends on: `production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (Fehlerzähler E, Kern-Zugang des Fachsystems; `Kern.fehler_melden`)
+- Depends on: `production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-046-kern-fehler-melden.md` (Fehlerzähler E, Kern-Zugang des Fachsystems; `Kern.fehler_melden`)
 - Unlocks: `production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md`, `production/epics/liniennetz/story-017-abfahrt-storniert.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Den Fehlerzähler E baut Kern-Story 002, den Kern-Zugang Kern-Story 008; `Kern.fehler_melden` (ADR-0005) weist keine Kern-Story aus und fehlt in `src/`. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
