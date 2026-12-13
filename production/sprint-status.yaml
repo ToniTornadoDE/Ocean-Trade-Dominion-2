@@ -921,11 +921,11 @@ stories:
     name: "Regeldaten Wirtschaft laden und prüfen"
     file: "production/epics/wirtschaft/story-001-regeldaten-wirtschaft-pruefen.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-002"
     name: "Taktstufen und Planungsformeln"
     file: "production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md"
