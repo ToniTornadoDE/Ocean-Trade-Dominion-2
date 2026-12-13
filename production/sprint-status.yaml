@@ -276,11 +276,11 @@ stories:
     name: "Sicherungsformeln: platz_faellig, Uhr, Frist und Platzwechsel"
     file: "production/epics/spielstand/story-011-sicherungsformeln.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-006"
     name: "Schema der Regeldaten und Trennung von Darstellungsdaten"
     file: "production/epics/weltdaten/story-006-regeldaten-schema.md"

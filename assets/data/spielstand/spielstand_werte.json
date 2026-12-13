@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "_doku": "Klasse B (GDD spielstand.md, Formeln): ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Alle Werte vorlaeufig, nicht gemessen.",
+  "platz_takt_s": 120,
+  "_platz_takt_s": "Wanduhrsekunden bis zur naechsten Platzsicherung in Live. Sichere Spanne 30 bis 300.",
+  "journal_platz_max": 8,
+  "_journal_platz_max": "Spielerkommandos ohne bestaetigten Platz bis zur Sicherung. Sichere Spanne 2 bis 64.",
+  "platz_frist_ms": 5000,
+  "_platz_frist_ms": "Frist eines Platzschreibens in sichtbarer Zeit (ms), danach 'nicht gesichert'. Mindestens journal_frist_ms (2000). Wie Kern und Spielstand den Ablauf erfahren, ist offen (ADR-0003 Abschnitt 6, Nachtrag vor host/story-014)."
+}

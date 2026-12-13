@@ -1,12 +1,12 @@
 # Story 011: Sicherungsformeln — `platz_faellig`, Uhr, Frist und Platzwechsel
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,10 +32,10 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-07** GIVEN `platz_takt_s` 120 und `journal_platz_max` 8, WHEN `platz_faellig` rechnet, THEN sind (130 s, 3) und (20 s, 8) wahr, (20 s, 3) falsch, (119 s, 7) falsch, (120 s, 0) wahr; ist `sichtbar` oder `live` falsch, oder `eintrag_offen` oder `schreibt` wahr, ist das Ergebnis falsch.
-- [ ] **AC-08** GIVEN `t_platz_ok` 10000 und `U` springt auf 9000, WHEN geprüft wird, THEN ist `t_platz_ok` 9000; bei 9119 ist `platz_faellig` ohne Journal-Auslöser falsch, bei 9120 wahr.
-- [ ] **AC-10** GIVEN ein Schreiben, das bei `t_start_ms` 0 beginnt, WHEN 4999 beziehungsweise 5000 ms sichtbare Zeit vergehen, THEN ist `platz_frist_abgelaufen` falsch beziehungsweise wahr; weitere 60 000 ms bei verstecktem Tab ändern den Wert nicht.
-- [ ] **AC-12** GIVEN Plätze mit den Sicherungsnummern (7, 8) beziehungsweise (ungültig, 5), WHEN gesichert wird, THEN geht das Schreiben auf den Platz mit Nummer 7 und trägt Nummer 9, beziehungsweise auf den ungültigen Platz und trägt Nummer 6.
+- [x] **AC-07** GIVEN `platz_takt_s` 120 und `journal_platz_max` 8, WHEN `platz_faellig` rechnet, THEN sind (130 s, 3) und (20 s, 8) wahr, (20 s, 3) falsch, (119 s, 7) falsch, (120 s, 0) wahr; ist `sichtbar` oder `live` falsch, oder `eintrag_offen` oder `schreibt` wahr, ist das Ergebnis falsch.
+- [x] **AC-08** GIVEN `t_platz_ok` 10000 und `U` springt auf 9000, WHEN geprüft wird, THEN ist `t_platz_ok` 9000; bei 9119 ist `platz_faellig` ohne Journal-Auslöser falsch, bei 9120 wahr.
+- [x] **AC-10** GIVEN ein Schreiben, das bei `t_start_ms` 0 beginnt, WHEN 4999 beziehungsweise 5000 ms sichtbare Zeit vergehen, THEN ist `platz_frist_abgelaufen` falsch beziehungsweise wahr; weitere 60 000 ms bei verstecktem Tab ändern den Wert nicht.
+- [x] **AC-12** GIVEN Plätze mit den Sicherungsnummern (7, 8) beziehungsweise (ungültig, 5), WHEN gesichert wird, THEN geht das Schreiben auf den Platz mit Nummer 7 und trägt Nummer 9, beziehungsweise auf den ungültigen Platz und trägt Nummer 6.
 
 ---
 
@@ -56,10 +56,8 @@
 ## Files
 
 - `src/spielstand/sicherung_regeln.gd`
-- `assets/data/spielstand/spielstand_werte.json` (Tuning-Werte, falls der Pfad des Projekts nicht anders vorgibt)
+- `assets/data/spielstand/spielstand_werte.json`
 - `tests/unit/spielstand/spielstand_sicherungsformeln_test.gd`
-
----
 
 ## QA Test Cases
 
@@ -73,7 +71,7 @@
 **Required evidence**:
 - Logic: `tests/unit/spielstand/spielstand_sicherungsformeln_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes (Suite 370/370, Exit 0)
 
 ---
 
@@ -81,3 +79,20 @@
 
 - Depends on: `production/epics/spielstand/story-003-rollback-fall-b-auswertung.md` (Gate „bestanden“)
 - Unlocks: Story 012, 032
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 4/4 passing (AC-07, AC-08, AC-10, AC-12), none deferred
+**Deviations**: None gegen GDD oder ADR. Advisory: `platz_faellig` hat 9 Parameter (spiegelt die Formel; ein Wertobjekt folgt mit Story 012).
+**Test Evidence**: `tests/unit/spielstand/spielstand_sicherungsformeln_test.gd` (7 Tests)
+**Reviewed by**: self, no independent review (Eigenprüfung nach code-review-Phasen)
+
+Offene Punkte:
+- `platz_frist_ms` (5000), `platz_takt_s` (120), `journal_platz_max` (8) stehen vorläufig aus GDD in `assets/data/spielstand/spielstand_werte.json`. Die Schnittstelle, über die Kern und Spielstand den Ablauf sichtbarer Fristen erfahren, ist offen (ADR-0003 §6, Nachtrag vor host/story-014); die Werte sind dann nachzuziehen.
+- AC-10 prüft die Formel; einen Zähler für sichtbare Zeit gibt es in dieser Story nicht (Host/Kern). Der Test simuliert ihn mit `FakeSichtbarkeit`.
+
+## Calls beyond the design
+- Ungültiger Platz hat die Sicherungsnummer `SicherungRegeln.UNGUELTIG` = -1 (`src/spielstand/sicherung_regeln.gd`); die endgültige Platz-API steht aus. · kept 2026-12-13
+- Bei gleicher Nummer oder zwei ungültigen Plätzen wird Platz 0 (A) geschrieben (`platz_waehlen`); Regel 8 schweigt, Regel 11 nennt A beim Laden. · kept 2026-12-13
+- `platz_ok_nachziehen` (= min(t_platz_ok, t_uhr)) setzt AC-08 um (`sicherung_regeln.gd`). · kept 2026-12-13
+- Datendatei trägt `version` und `_doku`/`_`-Schlüssel mit Erläuterungen (`spielstand_werte.json`). · kept 2026-12-13
