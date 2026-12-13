@@ -1,0 +1,109 @@
+## Kommando-Log des Hauptverlaufs (GDD Regeln 11 bis 13, ADR-0001 Entscheidung 2).
+##
+## Hängt angenommene Kommandos unverändert an; der Log-Index ist die Position und zugleich die
+## Nummer im Ereignisschlüssel. Spieler- und KI-Kommandos stehen im selben Log. Ein Eintrag wird
+## nie geändert oder entfernt. Die Kommandoart steht in der Serialisierung als Name (Text),
+## nie als Nummer (Befund K1). Das Log gehört einem Verlauf; ein Fork nutzt [method duplizieren].
+class_name KommandoLog
+extends RefCounted
+
+# Angenommene Kommandos in Annahmereihenfolge.
+var _eintraege: Array[Kommando] = []
+# Nächster Log-Index; größer als EreignisSchluessel.NUMMER_MAX heißt erschöpft.
+var _naechster: int = 0
+
+
+## Nächster Log-Index, den [method anhaengen] vergeben würde. Ändert nichts.
+func naechster_index() -> int:
+	return _naechster
+
+
+## true, wenn kein Log-Index mehr frei ist.
+func erschoepft() -> bool:
+	return _naechster > EreignisSchluessel.NUMMER_MAX
+
+
+## Anzahl der Einträge.
+func groesse() -> int:
+	return _eintraege.size()
+
+
+## Eintrag an [param log_index]; null außerhalb von 0 bis groesse()-1. Nur lesen.
+func eintrag(log_index: int) -> Kommando:
+	if log_index < 0 or log_index >= _eintraege.size():
+		return null
+	return _eintraege[log_index]
+
+
+## Hängt [param kommando] unverändert an und gibt seinen Log-Index zurück; −1 bei erschöpftem Index.
+func anhaengen(kommando: Kommando) -> int:
+	if erschoepft():
+		return -1
+	_eintraege.append(kommando)
+	_naechster = _eintraege.size()
+	return _naechster - 1
+
+
+## Unabhängige Kopie (tiefe Kopie der Einträge) für einen Fork oder Kontrollverlauf.
+func duplizieren() -> KommandoLog:
+	var kopie: KommandoLog = KommandoLog.new()
+	for kommando: Kommando in _eintraege:
+		kopie._eintraege.append(kopiere_kommando(kommando))
+	kopie._naechster = _naechster
+	return kopie
+
+
+## Setzt den Zähler (nur für Laden und Tests): erlaubt sind groesse() bis NUMMER_MAX + 1.
+## Sonst false und nichts geändert.
+func zaehler_laden(naechster: int) -> bool:
+	if naechster < _eintraege.size() or naechster > EreignisSchluessel.NUMMER_MAX + 1:
+		return false
+	_naechster = naechster
+	return true
+
+
+## Das Log als Wertbaum (Liste von Tabellen mit Text-Schlüsseln, bereit für [WertbaumKodierer]).
+## Die Kommandoart steht als Text unter "art", nie als Nummer (Befund K1). Nutzdaten werden
+## tief kopiert; Namen darin werden zu Text.
+func als_wertbaum() -> Array:
+	var liste: Array = []
+	for i: int in _eintraege.size():
+		var kommando: Kommando = _eintraege[i]
+		liste.append({
+			"index": i,
+			"zeit": kommando.zeitstempel,
+			"art": String(kommando.art),
+			"besitzer": kommando.besitzer,
+			"eingriff_id": kommando.eingriff_id,
+			"nutzdaten": _als_text(kommando.nutzdaten),
+		})
+	return liste
+
+
+## Tiefe Kopie eines Kommandos.
+static func kopiere_kommando(kommando: Kommando) -> Kommando:
+	var kopie: Kommando = Kommando.new()
+	kopie.zeitstempel = kommando.zeitstempel
+	kopie.besitzer = kommando.besitzer
+	kopie.art = kommando.art
+	kopie.nutzdaten = kommando.nutzdaten.duplicate(true)
+	kopie.eingriff_id = kommando.eingriff_id
+	return kopie
+
+
+# Ersetzt Namen (StringName) in Schlüsseln und Werten durch Text; Listen und Tabellen tief.
+static func _als_text(wert: Variant) -> Variant:
+	if wert is Dictionary:
+		var tabelle: Dictionary = {}
+		for schluessel: Variant in (wert as Dictionary):
+			tabelle[String(schluessel) if schluessel is StringName else schluessel] = \
+					_als_text((wert as Dictionary)[schluessel])
+		return tabelle
+	if wert is Array:
+		var liste: Array = []
+		for element: Variant in (wert as Array):
+			liste.append(_als_text(element))
+		return liste
+	if wert is StringName:
+		return String(wert)
+	return wert
