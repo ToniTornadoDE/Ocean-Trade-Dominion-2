@@ -1,12 +1,12 @@
 # Story 004: Formel Betriebskosten der Periode
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,7 +34,7 @@ Die Story baut `betrieb_periode`: Schiffssekunden je Klasse aus Flotte, Perioden
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`, AC-4:*
 
-- [ ] **AC-4 (Werte)** GIVEN die Werte der Tabelle, WHEN `betrieb_periode` rechnet, THEN gilt die Ergebnisspalte:
+- [x] **AC-4 (Werte)** GIVEN die Werte der Tabelle, WHEN `betrieb_periode` rechnet, THEN gilt die Ergebnisspalte:
 
 | Regeldaten | t_s–t_e | Flotte | Kaufmarken | betrieb_periode | E |
 | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -47,8 +47,8 @@ Die Story baut `betrieb_periode`: Schiffssekunden je Klasse aus Flotte, Perioden
 | WA0 | +21 600 bis +21 601 | 1 K | – | 9 | ±0 |
 | WA-R | +21 600 bis +21 601 | 1 K, 1 H | – | 1 | ±0 |
 
-- [ ] **AC-4 (Reihenfolge)** GIVEN dieselben Fälle, WHEN die Reihenfolge der Klassen vertauscht wird, THEN bleibt jedes Ergebnis gleich. Im Fall WA-R ergibt die Rundung auf der Summe 1; je Klasse gerundet ergäbe sie 2.
-- [ ] **AC-4 (Abweichung)** GIVEN WA0, Periode +21 600 bis +64 800, 1 K und 1 H mit zwei K-Kaufmarken bei t_s + 30 000, WHEN gerechnet wird, THEN ist `betrieb_periode` 1 300 000 (K gilt 0, H zählt weiter), und die Senke zählt 1 Fehler. GIVEN 0 K und eine K-Kaufmarke bei t_s, WHEN gerechnet wird, THEN ist das Ergebnis 0, und die Senke zählt 1 Fehler.
+- [x] **AC-4 (Reihenfolge)** GIVEN dieselben Fälle, WHEN die Reihenfolge der Klassen vertauscht wird, THEN bleibt jedes Ergebnis gleich. Im Fall WA-R ergibt die Rundung auf der Summe 1; je Klasse gerundet ergäbe sie 2.
+- [x] **AC-4 (Abweichung)** GIVEN WA0, Periode +21 600 bis +64 800, 1 K und 1 H mit zwei K-Kaufmarken bei t_s + 30 000, WHEN gerechnet wird, THEN ist `betrieb_periode` 1 300 000 (K gilt 0, H zählt weiter), und die Senke zählt 1 Fehler. GIVEN 0 K und eine K-Kaufmarke bei t_s, WHEN gerechnet wird, THEN ist das Ergebnis 0, und die Senke zählt 1 Fehler.
 
 ---
 
@@ -88,7 +88,7 @@ Die Story baut `betrieb_periode`: Schiffssekunden je Klasse aus Flotte, Perioden
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_formel_betrieb_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün
 
 ---
 
@@ -96,3 +96,14 @@ Die Story baut `betrieb_periode`: Schiffssekunden je Klasse aus Flotte, Perioden
 
 - Depends on: `production/epics/wirtschaft/story-002-saettigende-geldrechnung.md`, `production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md`
 - Unlocks: `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13 | Suite: 1371 Tests, Exit 0
+
+- `WirtschaftFormeln.betrieb_periode(flotte, kaufmarken, t_s, t_e, betriebskosten_tag, senke)`; Flotte und Kosten als `Dictionary[StringName, int]`, Marken als `Array[Kaufmarke]`.
+- Fehler je betroffener Klasse einmal über `FehlerPort.melden` (Art `betrieb_marken`); `rund_div` einmal auf der Summe, Zähler über `senke.zaehler()`. Summe über `GeldRechnung.geld_addieren`.
+- Entscheidung: Eine Marke einer Klasse ohne Schiff gilt als Unstimmigkeit (Fall 0 K, 1 Marke). Marken mit `t_m < t_s` werden wörtlich nach Formel verrechnet (nicht geprüft).
+- Test: `tests/unit/wirtschaft/wirtschaft_formel_betrieb_test.gd`.

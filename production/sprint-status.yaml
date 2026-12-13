@@ -1262,11 +1262,11 @@ stories:
     name: "Formel Betriebskosten der Periode"
     file: "production/epics/wirtschaft/story-004-formel-betriebskosten.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "fracht-002"
     name: "Modulgerüst Fracht, FrachtApi und Fehlerzähler"
     file: "production/epics/fracht/story-002-modulgeruest-und-api.md"
