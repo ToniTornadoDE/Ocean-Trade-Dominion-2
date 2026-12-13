@@ -33,6 +33,15 @@ var _je_scheibe: Array[int] = []
 var _pruefungen: int = 0
 var _verstoesse: Array[String] = []
 var _strom: Ereignisstrom = null
+# Sicherungs-Seam (Story 048): Haken, Frist in ms, Journal-Weg und Stand der sichtbaren Zeit.
+var _sicherung: Callable = Callable()
+var _sicherung_frist_ms: int = 0
+var _journal_weg: JournalWeg = null
+var _sichtbar_ms: int = 0
+var _sichtbar_bekannt: bool = false
+var _sicherung_basis_ms: int = 0
+var _sicherung_basis_da: bool = false
+var _sicherungen: int = 0
 
 
 ## [param lauf] und [param spielzeit] gehören dem Aufrufer (dem Zustand); [param zustand] wechselt am
@@ -61,6 +70,48 @@ func strom_setzen(strom: Ereignisstrom) -> void:
 	_strom = strom
 
 
+## Hängt den Sicherungs-Haken an (Story 048, GDD Edge Case Tab-Abbruch im Nachholen). [param haken]
+## ([code]func(zeit_s: int) -> void[/code]) wird gerufen, sobald seit dem Beginn des Nachholens oder der
+## letzten Sicherung mindestens [param frist_ms] sichtbare Zeit gemeldet wurden ([method sichtbare_zeit_setzen]),
+## und zwar am nächsten Ereignisrand: nach einem ganzen Eintrag, ohne halb gerechnetes Ereignis.
+## [param frist_ms] stammt aus Klasse B ([code]nachhol_sicherung_s[/code] mal 1000), nie als Zahl im Code.
+## Wartet [param weg] auf die Bestätigung eines Journal-Eintrags, ruft das Nachholen den Haken nicht;
+## die Sicherung bleibt fällig und folgt am ersten Ereignisrand nach der Bestätigung. Der Haken
+## schreibt den Platz selbst (etwa über [method Laden.platz_sichern]) und ändert keinen Kernzustand.
+## Ohne Haken oder mit [param frist_ms] unter 1 geschieht nichts.
+func sicherung_anbinden(haken: Callable, frist_ms: int, weg: JournalWeg = null) -> void:
+	_sicherung = haken
+	_sicherung_frist_ms = frist_ms
+	_journal_weg = weg
+
+
+## Der Host meldet den Stand der sichtbaren Zeit in ms. Der Kern liest keine Uhr; er vergleicht nur
+## diesen Wert mit dem Stand beim Beginn des Nachholens beziehungsweise bei der letzten Sicherung.
+func sichtbare_zeit_setzen(ms: int) -> void:
+	_sichtbar_ms = ms
+	_sichtbar_bekannt = true
+	if _laeuft and not _sicherung_basis_da:
+		_sicherung_basis_ms = ms
+		_sicherung_basis_da = true
+
+
+## Baut den Platz-Kopf für eine Sicherung am Ereignisrand: Spielzeit des Ereignisrands und
+## [code]journal_basis[/code] nach [method JournalWiedergabe.basis_berechnen] (GDD Regel 26).
+## [param offene_generationen] sind die Generationen übernommener, noch nicht eingearbeiteter Einträge.
+static func sicherung_kopf(zeit_s: int, eigene_generation: int, offene_generationen: Array[int],
+		regeldaten_version: int = 0) -> PlatzKopf:
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.spielzeit_s = zeit_s
+	kopf.regeldaten_version = regeldaten_version
+	kopf.journal_basis = JournalWiedergabe.basis_berechnen(eigene_generation, offene_generationen)
+	return kopf
+
+
+## Zahl der Sicherungs-Haken-Aufrufe seit [method starten].
+func sicherungen() -> int:
+	return _sicherungen
+
+
 ## Beginnt das Nachholen bis [param ziel_s]. Liegt die Zielzeit nicht hinter der Spielzeit
 ## (Abwesenheit 0), gibt es 0 Scheiben und der Zustand geht sofort nach Live. Gibt true zurück,
 ## wenn Scheiben zu rechnen sind.
@@ -69,6 +120,9 @@ func starten(ziel_s: int) -> bool:
 	_scheiben = 0
 	_ereignisse = 0
 	_je_scheibe.clear()
+	_sicherungen = 0
+	_sicherung_basis_ms = _sichtbar_ms
+	_sicherung_basis_da = _sichtbar_bekannt
 	_laeuft = ziel_s > _spielzeit.sekunden()
 	if not _laeuft:
 		_zustand.uhr_erreicht()
@@ -101,6 +155,7 @@ func scheibe_rechnen() -> int:
 			break
 		if ergebnis == EreignisLauf.SCHRITT_GELAUFEN:
 			gelaufen += 1
+			_ereignisse += 1
 			_ereignis_nachbereiten()
 		if _scheibe.messen_us() - anfang_us >= budget_us:
 			break
@@ -109,7 +164,6 @@ func scheibe_rechnen() -> int:
 		_laeuft = false
 		_zustand.uhr_erreicht()
 	_scheiben += 1
-	_ereignisse += gelaufen
 	_je_scheibe.append(gelaufen)
 	return gelaufen
 
@@ -147,3 +201,17 @@ func _ereignis_nachbereiten() -> void:
 				_verstoesse.append("%s bei Spielzeit %d" % [invariante.name, _spielzeit.sekunden()])
 	if _nach_ereignis.is_valid():
 		_nach_ereignis.call(_spielzeit.sekunden())
+	_sicherung_pruefen()
+
+
+# Ereignisrand: ruft den Haken, wenn die Frist erreicht ist und kein Journal-Eintrag offen ist.
+func _sicherung_pruefen() -> void:
+	if not _sicherung.is_valid() or _sicherung_frist_ms < 1 or not _sicherung_basis_da:
+		return
+	if _sichtbar_ms - _sicherung_basis_ms < _sicherung_frist_ms:
+		return
+	if _journal_weg != null and _journal_weg.wartet():
+		return
+	_sicherung_basis_ms = _sichtbar_ms
+	_sicherungen += 1
+	_sicherung.call(_spielzeit.sekunden())

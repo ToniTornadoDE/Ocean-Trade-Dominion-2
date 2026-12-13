@@ -10,6 +10,7 @@
 		"uhr_plausibel_s": "8640000",
 		"c_max_us": "2000",
 		"messschwelle_us": "10000",
-		"journal_frist_ms": "2000"
+		"journal_frist_ms": "2000",
+		"nachhol_sicherung_s": "30"
 	}
 }

@@ -986,11 +986,11 @@ stories:
     name: "Sicherungs-Seam in Nachholen"
     file: "production/epics/simulationskern/story-048-sicherungs-seam-in-nachholen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   # simulationskern-034 (S9-11) am 2026-12-13 für simulationskern-048 aus dem Sprint
   # genommen und in den Übertrag nach Sprint 10 gelegt (Kapazität). Story bleibt Ready.
   - id: "simulationskern-024"
