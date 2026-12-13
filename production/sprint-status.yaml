@@ -1079,11 +1079,11 @@ stories:
     name: "Hauptwert sichern und Marke zwischenstand_hier"
     file: "production/epics/simulationskern/story-038-hauptwert-sichern-und-marke.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf simulationskern-037"
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-051"
     name: "Kern-Zusammenführung Gründung, JournalWeg und JournalFrist"
     file: "production/epics/simulationskern/story-051-kern-zusammenfuehrung-gruendung-journal.md"

@@ -1,12 +1,12 @@
 # Story 038: Hauptwert sichern und Marke `zwischenstand_hier`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -74,7 +74,7 @@ Am Ende eines Fensters sichert der Nachweis den Hauptwert; der Kern ruft dafür 
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_hauptwert_marke_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün (`bash tools/ci/run-tests.sh`, Exit 0, 1338 Tests)
 
 ---
 
@@ -82,3 +82,11 @@ Am Ende eines Fensters sichert der Nachweis den Hauptwert; der Kern ruft dafür 
 
 - Depends on: `story-030-laden-und-journal-wiedergabe.md`, `story-037-besuch-und-fenster.md`
 - Unlocks: `story-040-nachweis-vorlauf-und-fensterende.md`, `story-041-regeldaten-aenderung-beim-laden.md`
+
+## Completion Notes (2026-12-13)
+
+**Dateien**: `src/kern/zwischenstand_ablauf.gd` (Klasse `ZwischenstandAblauf`), `tests/integration/simulationskern/simulationskern_hauptwert_marke_test.gd`. **Abweichung von der Dateiliste**: `zwischenstand.gd` heißt anders, weil `KontrollVerwaltung.Zwischenstand` (innere Klasse) den Namen `Zwischenstand` schon belegt ("hides a global script class").
+**AC**: AC-68 (`test_ac68_...`: Reihenfolge fensterende, zwischenstand, kommando, Werte 10 und 10, danach 20), AC-72 (`test_ac72_...`: gleicher Abdruck und gleiche Kontrollprüfsumme nach Neuladen), AC-76 (`test_ac76_...`: Marke trägt den alten Wert bei geänderter Klasse-B-Zahl 100, gleicher Hauptwert 11). Dazu Schritte 1 bis 6, Marke nur am ersten Eingriff, abgelehntes Kommando ohne Zwischenstand.
+**Review**: nur Selbstprüfung der Kernphasen, kein eigener /code-review-Lauf. story-done: COMPLETE WITH NOTES.
+**Eigene Entscheidungen**: Marke als Nutzdaten-Schlüssel `zwischenstand_hier` (Wert `fenster_max_s`). Das Kommando wird vorab mit `kommando_pruefen` geprüft; ein erst danach scheiterndes Journal lässt den Zwischenstand stehen. `EreignisLauf` gibt die `Wirkung` des Systems nicht zurück; `kommando_angenommen` erhält ein leeres `Wirkung`. `rechnen_bis` ist nur das Minimum für AC-76; Nachweis-Vorlauf und `naechste_grenze_s` im Nachholen sind Story 040.
+**Offen**: Verdrahtung in `kern.gd` (Story 051); Regeldaten-Änderung beim Laden (Story 041).

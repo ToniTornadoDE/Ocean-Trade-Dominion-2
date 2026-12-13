@@ -1,0 +1,153 @@
+## Erster Eingriff eines Besuchs: Zwischenstand, Hauptwert und Marke (GDD Regel 17, ADR-0001
+## Entscheidung 3, ADR-0006 §3, Story 038).
+##
+## Reihenfolge beim ersten Eingriff eines Besuchs (Schritte 1 bis 6):
+## 1. Ereignisse und frühere Kommandos der Sekunde laufen.
+## 2. [method NachweisPort.fensterende_erreicht] (Form (b), Log-Index des Eingriffs), wenn ein Fenster offen ist.
+## 3. Zwischenstand: Fork vor dem Eingriff in die [KontrollVerwaltung], dann
+##    [method NachweisPort.zwischenstand_angelegt]; das neue [Fenster] beginnt.
+## 4. Wirkung des Kommandos (über den [KommandoDienst]).
+## 5. [method NachweisPort.kommando_angenommen]; die Aufträge gehen an die Verwaltung.
+## 6. Die Grenze wird neu gefragt: [method NachweisPort.naechste_grenze_s] (Rückgabe von [method grenze_fragen]).
+## Weitere Eingriffe desselben Besuchs lassen 2 und 3 aus. Der Journal-Eintrag des ersten Eingriffs trägt
+## die Marke [constant NUTZ_MARKE] mit dem festgeschriebenen `fenster_max_s`.
+##
+## Wiedergabe ([method wiedergeben]): Fehlt der Zwischenstand beim Laden, entsteht er unmittelbar vor dem
+## markierten Eintrag neu, mit dem Wert aus der Marke. Bei geänderten Regeldaten entfällt die Neuanlage (Story 041).
+class_name ZwischenstandAblauf
+extends RefCounted
+
+## Schlüssel der Marke in den Nutzdaten des Kommandos; der Wert ist `fenster_max_s` in Sekunden.
+const NUTZ_MARKE: String = "zwischenstand_hier"
+
+var _verlauf: KernFork.Verlauf
+var _dienst: KommandoDienst
+var _verwaltung: KontrollVerwaltung
+var _nachweis: NachweisPort
+var _sichten: LesesichtRegister
+var _besuch: Besuch
+var _fenster: Fenster
+var _max_s: int
+var _letzte_grenze_s: int = -1
+
+
+## [param verlauf] und [param dienst] gehören dem Hauptverlauf (oder dem geladenen Platz bei der
+## Wiedergabe). [param fenster_max_s] ist der Klasse-B-Wert, der in die Marke geschrieben wird.
+## [param nachweis] darf null sein.
+func _init(verlauf: KernFork.Verlauf, dienst: KommandoDienst, verwaltung: KontrollVerwaltung,
+		nachweis: NachweisPort, sichten: LesesichtRegister, besuch: Besuch, fenster: Fenster,
+		fenster_max_s: int) -> void:
+	_verlauf = verlauf
+	_dienst = dienst
+	_verwaltung = verwaltung
+	_nachweis = nachweis
+	_sichten = sichten
+	_besuch = besuch
+	_fenster = fenster
+	_max_s = fenster_max_s
+
+
+## Das offene Fenster.
+func fenster() -> Fenster:
+	return _fenster
+
+
+## Ergebnis der letzten Frage nach der nächsten Grenze (Schritt 6); -1 ohne Grenze oder ohne Nachweis.
+func letzte_grenze_s() -> int:
+	return _letzte_grenze_s
+
+
+## Sendet ein Spielerkommando durch die Schritte 1 bis 6. [param uhr_s] ist die Uhr für `zuletzt_aktiv`.
+## Ein abgelehntes Kommando verändert nichts: Die Annahme wird vorab geprüft, und erst danach entsteht
+## der Zwischenstand. Bei offener Antwort des Journals (kein Ergebnis) bleibt der Zwischenstand bestehen.
+func senden(kommando: Kommando, uhr_s: int) -> PruefErgebnis:
+	var vorab: PruefErgebnis = _dienst.kommando_pruefen(kommando)
+	if not vorab.angenommen:
+		return vorab
+	var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
+			and bool(kommando.nutzdaten.get(KommandoDienst.NUTZ_EINGRIFF, false))
+	var sendung: Kommando = KommandoLog.kopiere_kommando(kommando)
+	if eingriff and not _besuch.hat_eingriff():
+		var t: int = _verlauf.spielzeit.sekunden()
+		_verlauf.lauf.bis(t)
+		_zwischenstand_anlegen(t, _verlauf.log.naechster_index(), _max_s)
+		sendung.nutzdaten[NUTZ_MARKE] = _max_s
+	var ergebnis: PruefErgebnis = _dienst.kommando_senden(sendung)
+	if not ergebnis.angenommen:
+		return ergebnis
+	var zeit: int = _verlauf.spielzeit.sekunden()
+	_verlauf.lauf.bis(zeit)
+	if kommando.besitzer == KommandoDienst.BESITZER_SPIELER:
+		_besuch.kommando_angenommen(uhr_s, eingriff, zeit)
+		if eingriff:
+			_fenster.eingriff_melden(zeit)
+	if _nachweis != null:
+		var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
+				KommandoLog.kopiere_kommando(sendung), ergebnis.log_index, zeit, Wirkung.new())
+		for auftrag: KontrollAuftrag in auftraege:
+			_verwaltung.auftrag_ablegen(auftrag)
+	grenze_fragen()
+	return ergebnis
+
+
+## Schritt 6: fragt den Nachweis nach der nächsten Grenze; -1 ohne Nachweis.
+func grenze_fragen() -> int:
+	_letzte_grenze_s = _nachweis.naechste_grenze_s() if _nachweis != null else -1
+	return _letzte_grenze_s
+
+
+## Wiedergabe beim Laden: Legt für jeden Eintrag mit der Marke [constant NUTZ_MARKE] den Zwischenstand
+## neu an, unmittelbar bevor er wirkt (Ereignisse und frühere Kommandos der Sekunde sind gelaufen).
+## Das Fenster beginnt mit dem Wert der Marke, nie mit dem aktuellen Klasse-B-Wert. Danach geht jeder Eintrag
+## wie in [method JournalWiedergabe.anwenden] ins Log und in die Warteschlange. Gibt die Zahl der
+## angewendeten Einträge zurück; wie dort bricht eine Lücke oder ein nicht planbares Kommando ab.
+func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int) -> int:
+	var stopp: Array[int] = []
+	var angewendet: int = 0
+	for eintrag: JournalWiedergabe.Eintrag in JournalWiedergabe.auswaehlen(eintraege, log_ende, journal_basis, stopp):
+		var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
+		var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
+				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF
+		if kommando.nutzdaten.has(NUTZ_MARKE):
+			_verlauf.lauf.bis(kommando.zeitstempel)
+			_zwischenstand_anlegen(kommando.zeitstempel, eintrag.log_index, int(kommando.nutzdaten[NUTZ_MARKE]))
+		if eingriff:
+			_besuch.eingriff_merken(kommando.zeitstempel)
+			_fenster.eingriff_melden(kommando.zeitstempel)
+		if not _dienst.kommando_wiedergeben(kommando, eintrag.log_index):
+			break
+		if not _verlauf.lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), eintrag.log_index):
+			break
+		angewendet += 1
+	return angewendet
+
+
+## Rechnet bis [param ziel_s]. Liegt die Grenze des Fensters davor, läuft der Hauptverlauf zuerst bis
+## zu ihr (alle Ereignisse und Kommandos dieser Sekunde, kein späteres), und der Nachweis sichert über
+## [method NachweisPort.fensterende_erreicht] (Form (a)) den Hauptwert genau einmal; dann geht es weiter.
+## Gibt true zurück, wenn ein Fensterende gemeldet wurde.
+func rechnen_bis(ziel_s: int) -> bool:
+	var gemeldet: bool = false
+	if _fenster.ist_offen():
+		var grenze: int = _fenster.t_ende() if _fenster.t_ende() >= 0 else _fenster.grenze_s()
+		if grenze <= ziel_s:
+			_verlauf.lauf.bis(grenze)
+			_fenster.schliessen(grenze)
+			if _nachweis != null:
+				_nachweis.fensterende_erreicht(grenze, -1, _sichten)
+			gemeldet = true
+	_verlauf.lauf.bis(ziel_s)
+	return gemeldet
+
+
+func _zwischenstand_anlegen(t: int, log_index: int, max_s: int) -> void:
+	if _fenster.ist_offen():
+		var fest: bool = _fenster.t_ende() >= 0
+		var ende: int = _fenster.schliessen(t)
+		if _nachweis != null:
+			_nachweis.fensterende_erreicht(ende, -1 if fest else log_index, _sichten)
+	var fork: KernFork = KernFork.erzeugen(&"zwischenstand", KernFork.KEIN_ERSATZ, _verlauf)
+	_verwaltung.zwischenstand_anlegen(fork, log_index)
+	if _nachweis != null:
+		_nachweis.zwischenstand_angelegt(t, log_index, _sichten)
+	_fenster.anlegen(t, max_s)
