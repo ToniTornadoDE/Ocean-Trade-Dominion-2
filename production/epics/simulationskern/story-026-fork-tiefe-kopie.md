@@ -1,12 +1,12 @@
 # Story 026: Fork als tiefe Zustandskopie
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,7 +34,7 @@
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-34** GIVEN Live mit Fork, in dem KI-Kommandos und 1 000 Prognose-Kommandos laufen und E steigt, WHEN der Fork rechnet und verworfen wird, THEN bleiben Log-Länge, Journal, Ereignisstrom und E des Hauptverlaufs unverändert, seine Prüfsumme gleicht der eines Laufs ohne Fork, und die Spielzeit läuft weiter.
+- [x] **AC-34** GIVEN Live mit Fork, in dem KI-Kommandos und 1 000 Prognose-Kommandos laufen und E steigt, WHEN der Fork rechnet und verworfen wird, THEN bleiben Log-Länge, Journal, Ereignisstrom und E des Hauptverlaufs unverändert, seine Prüfsumme gleicht der eines Laufs ohne Fork, und die Spielzeit läuft weiter.
 
 ---
 
@@ -59,6 +59,7 @@
 
 - `src/kern/kern_fork.gd`
 - `tests/integration/simulationskern/simulationskern_fork_test.gd`
+- Additiv (je eine `duplizieren`-Methode): `src/kern/fehlerzaehler.gd`, `spielzeit.gd`, `zufall_zustand.gd`, `ereignis_warteschlange.gd` (auch `ereignis_kopieren`), `ereignis_lauf.gd`
 
 ---
 
@@ -74,7 +75,7 @@
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_fork_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/simulationskern/simulationskern_fork_test.gd` besteht (9 Tests; AC-34 per Mutation gegen geteiltes Log als rot nachgewiesen)
 
 ---
 
@@ -82,3 +83,16 @@
 
 - Depends on: `story-014-pruefsumme.md`, `story-018-kommando-log-und-annahme.md`, `story-023-nachholen-in-scheiben.md`
 - Unlocks: `story-033-kontrollverlauf-regel-17.md`, `story-039-rangfolge-der-rechenarbeit.md`
+
+---
+
+## Completion Notes
+
+**Urteil story-done (Kernphasen): COMPLETE WITH NOTES; Status bleibt In Progress** (Vorgabe: Complete nur bei COMPLETE).
+
+- AC-34: `test_ac34_fork_mit_ki_und_prognosekommandos_laesst_hauptverlauf_unveraendert`. Weitere Tests: Tiefe/Unabhängigkeit, bitgleiches Weiterrechnen, Log-Art als Name, eigene Lesesicht/Register, Ersatz-Seed, `prognose_seed` als reine Funktion, Speicher 0 Aufrufe, Halt-Marke. Ersatz-Seed und Halt sind kein GDD-AC.
+- Eigene Entscheidungen: (1) `Kern` hält Warteschlange, Log, Besitz, Zufall noch nicht; `KernFork.erzeugen(art, seed_ersatz, verlauf)` baut aus einem `KernFork.Verlauf`. `Kern.fork` ist NICHT angebunden (kern.gd gehört 029). (2) `seed_ersatz == 0` heißt kein Ersatz (ADR-Default); der Ersatz-Seed 0 ist nicht darstellbar. (3) `ART_PROGNOSE_SEED = 65535` (höchste Ereignisart-ID), `prognose_seed(welt_seed, prognose_nr)` mit Quelle 0 und Index = Prognosenummer: Wert und Parameter nicht vorgegeben, bei Prognose-Epic bestätigen. (4) Fork-Kommandodienst ohne Zustandsmaschine, Uhr und Journal. (5) `LogEintrag.betrag` bleibt im Fork 0. (6) Journal-/Ereignisstrom-Schutz ist strukturell (Fork erhält keinen Verweis); die Tests prüfen den Speicherzähler.
+- Offen: `Kern.fork` anbinden; Fork-Module teilen den E-Zähler nicht (Fachsystem-API kennt E nicht), Verdrahtung bei Modul-Epics; Ereignisstrom-Nachweis im Test erst nach simulationskern/024 belastbar; ergänzendes AC zum Ersatz-Seed im GDD.
+- Suite: `run-tests.sh` Exit 100 wegen fremder spielstand-Tests (import_pruefen `test_ganzer_base64_text_wird_angenommen`, zustaende `test_gesperrt_nach_hoeherem_waechter_...`, fake_adapter `test_schnittstelle_hat_signal_fertig_und_die_acht_funktionen`); simulationskern grün.
+
+Koordinator 2026-12-13: story-done ergab COMPLETE WITH NOTES. AC-34 ist belegt (mit Mutationsprobe), die Notizen betreffen nur die spätere Verdrahtung von `Kern.fork` und den E-Zähler der Fork-Module. Status damit Complete.

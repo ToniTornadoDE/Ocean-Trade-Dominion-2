@@ -87,3 +87,12 @@ func _position(q: int, a: int) -> int:
 
 func _ist_eintrag(position: int, q: int, a: int) -> bool:
 	return position < _letzte.size() and _quellen[position] == q and _arten[position] == a
+
+
+## Unabhängige Kopie der letzten Indizes (Fork, Story 026).
+func duplizieren() -> ZufallZustand:
+	var kopie: ZufallZustand = ZufallZustand.new()
+	kopie._quellen = _quellen.duplicate()
+	kopie._arten = _arten.duplicate()
+	kopie._letzte = _letzte.duplicate()
+	return kopie

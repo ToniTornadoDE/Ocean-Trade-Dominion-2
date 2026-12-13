@@ -84,3 +84,35 @@ func _obere_grenze(s: EreignisSchluessel) -> int:
 		else:
 			hi = mitte
 	return lo
+
+
+## Unabhängige Kopie: gleiche Einträge in gleicher Reihenfolge, eigene Schlüssel- und
+## Ereignisobjekte, gleiche untere Grenze des laufenden Eintrags (Fork, Story 026).
+func duplizieren() -> EreignisWarteschlange:
+	var kopie: EreignisWarteschlange = EreignisWarteschlange.new()
+	for s: EreignisSchluessel in _schluessel:
+		kopie._schluessel.append(_schluessel_kopieren(s))
+	for ereignis: Ereignis in _ereignisse:
+		kopie._ereignisse.append(ereignis_kopieren(ereignis))
+	kopie._laufend = _schluessel_kopieren(_laufend)
+	return kopie
+
+
+## Kopie eines Ereignisses mit eigenem Werte-Array.
+static func ereignis_kopieren(ereignis: Ereignis) -> Ereignis:
+	var kopie: Ereignis = Ereignis.new()
+	kopie.zeit = ereignis.zeit
+	kopie.art = ereignis.art
+	kopie.quelle = ereignis.quelle
+	kopie.nummer = ereignis.nummer
+	kopie.werte = ereignis.werte.duplicate()
+	return kopie
+
+
+static func _schluessel_kopieren(s: EreignisSchluessel) -> EreignisSchluessel:
+	if s == null:
+		return null
+	var kopie: EreignisSchluessel = EreignisSchluessel.new()
+	kopie.hoch = s.hoch
+	kopie.tief = s.tief
+	return kopie

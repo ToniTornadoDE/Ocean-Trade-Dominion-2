@@ -58,3 +58,14 @@ func vorruecken_auf(sekunde: int) -> bool:
 		return false
 	_t = sekunde
 	return true
+
+
+## Unabhängige Kopie mit gleichem Stand (Fork, Story 026).
+func duplizieren() -> Spielzeit:
+	return Spielzeit.new(_t)
+
+
+## Setzt die Spielzeit auf [param start_s] zurück; nur für die Gründung einer neuen Welt, die
+## die alte verwirft (Story 042). Ein ungültiger Wert wird zu 0, wie im Konstruktor.
+func zuruecksetzen(start_s: int) -> void:
+	_t = start_s if ist_gueltig(start_s) else 0

@@ -17,3 +17,10 @@ var wert: int = 0
 func erhoehen() -> void:
 	if wert < GRENZE:
 		wert += 1
+
+
+## Unabhängige Kopie mit gleichem Stand (Fork, Story 026).
+func duplizieren() -> Fehlerzaehler:
+	var kopie: Fehlerzaehler = Fehlerzaehler.new()
+	kopie.wert = wert
+	return kopie

@@ -1,12 +1,12 @@
 # Story 024: Ereignisstrom, Puffer und Überspringen
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13 (/dev-story)
 
 ## Context
 
@@ -34,8 +34,8 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-31** GIVEN `SZ`, WHEN es mit Zeitraffer-Abnehmer und mit Überspringen läuft, THEN sind Prüfsumme und Logbuch-Zusammenfassungen gleich, nach der ersten Scheibe liegen Ereignisse geordnet im Puffer, und Überspringen meldet erst beim Rechen-Ende fertig.
-- [ ] **AC-32** GIVEN voller Puffer mit Abnehmer, WHEN der Spieler überspringt, THEN rechnet der Kern vorher nicht weiter, danach ist der Puffer leer und das Rechnen läuft bis zur Zielzeit.
+- [~] **AC-31** (Teil belegt; Logbuch-Zusammenfassungen offen, siehe Completion Notes) GIVEN `SZ`, WHEN es mit Zeitraffer-Abnehmer und mit Überspringen läuft, THEN sind Prüfsumme und Logbuch-Zusammenfassungen gleich, nach der ersten Scheibe liegen Ereignisse geordnet im Puffer, und Überspringen meldet erst beim Rechen-Ende fertig.
+- [x] **AC-32** GIVEN voller Puffer mit Abnehmer, WHEN der Spieler überspringt, THEN rechnet der Kern vorher nicht weiter, danach ist der Puffer leer und das Rechnen läuft bis zur Zielzeit.
 
 ---
 
@@ -56,7 +56,9 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 
 ## Files
 
-- `src/kern/ereignisstrom.gd`
+- `src/kern/ereignisstrom.gd` (neu)
+- `src/kern/ereignis_lauf.gd` (additiv: `strom_setzen`, Aufruf nach Ereignis und Kommando)
+- `src/kern/nachholen.gd` (additiv: `strom_setzen`, Gegendruck vor jedem Schritt)
 - `tests/integration/simulationskern/simulationskern_ereignisstrom_test.gd`
 
 ---
@@ -73,7 +75,7 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_ereignisstrom_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün (Suite 1112 Fälle, Exit 0)
 
 ---
 
@@ -81,3 +83,21 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 
 - Depends on: `story-023-nachholen-in-scheiben.md`
 - Unlocks: `story-025-snapshot-und-t-lauf.md`
+
+---
+
+## Completion Notes
+
+**Belegt:** AC-32 (`test_ac32_voller_puffer_haelt_das_rechnen_an_bis_zum_ueberspringen`); AC-31 für Prüfsummengleichheit, Ordnung im Puffer nach der ersten Scheibe und Rechen-Ende (`test_ac31_abnehmer_und_ueberspringen_geben_gleiche_pruefsumme`).
+**Offen:** AC-31, Teil „Logbuch-Zusammenfassungen gleich“: Der Kern hat noch keine Zusammenfassungen; sie sind nicht erfunden. Story bleibt In Progress, bis sie existieren.
+
+**Eigene Entscheidungen:**
+- `Ereignisstrom` bekommt die Tabellen Ereignisart-ID und Kommandoart-Nummer sowie `puffer_max` vom Aufrufer (Klasse A/B, nichts hartcodiert). Die Zulassung `linie_kaufen`/`region_erschliessen` und der Ausschluss des Spielers (Besitzer 1) sind Konstanten.
+- `abonnieren(0)` heißt Überspringen: kein Abnehmer, kein Puffer, kein Gegendruck.
+- Kapazität eines Abnehmers mindestens 1 (`bemessen`), sonst bliebe das Rechnen bei N_e = 0 stehen.
+- Gegendruck wird vor jedem Schritt geprüft; die Scheibe rechnet dann auch den Mindesteintrag nicht, und eine Scheibe ohne Eintrag zählt nicht in `scheiben()`.
+- Fork und Lauf ohne `strom_setzen` schreiben nie in den Strom.
+- `t_lauf_melden` speichert nur; die Rechengrenze ist Story 025.
+- Kommando-Einträge lesen `quelle`, `haefen` bzw. `region` aus den Nutzdaten (Schlüssel angenommen, das KI-Kommandoformat steht noch nicht fest).
+
+**Offen / Folge:** Anbindung an `kern.gd` (Strom anlegen, `bemessen` mit Abwesenheit und `ereignisse_pro_tag`, `abonnieren` über den Port) gehört nach 029 und nicht in diese Story. Der Test verdrahtet `EreignisLauf` und `Nachholen` direkt.

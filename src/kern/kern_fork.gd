@@ -1,0 +1,186 @@
+## Fork des Kerns: unabhängige tiefe Kopie des Zustands (GDD Regel 25, ADR-0001 Entscheidung 4).
+##
+## Der Fork hat eigene Fachsystem-Kopien, Warteschlange, Spielzeit, Fehlerzähler E, Besitz-Zähler,
+## Zufallszustand, [KommandoLog], [KommandoPort]- und [LesesichtPort]-Instanz und ein eigenes
+## [LesesichtRegister]. Er kennt weder Journal, Speicher, Ereignisstrom noch [NachweisPort]; sein Log
+## wird nie gespeichert. Kommandos tragen die Art als Namen (K1). Abgeleitete unveränderliche
+## Objekte teilt der Fork als Referenz (er ruft [method Fachsystem.nach_laden_ableiten]).
+##
+## Ersatz-Seed: [method ziehen] nimmt den Ersatz-Seed statt des Welt-Seeds, wenn einer gesetzt ist.
+## [method prognose_seed] leitet ihn als reine Funktion ab.
+##
+## VORLÄUFIG: [Kern] hält Warteschlange, Log, Besitz und Zufallszustand noch nicht; der Fork entsteht
+## deshalb aus einem [Verlauf]. [code]Kern.fork[/code] ruft [method erzeugen], sobald der Kern diese
+## Teile hält.
+class_name KernFork
+extends RefCounted
+
+## Reservierte Ereignisart für den Ersatz-Seed der Prognose (GDD Regel 25). Kein System meldet sie an.
+const ART_PROGNOSE_SEED: int = 65535
+## Wert von [code]seed_ersatz[/code], der "kein Ersatz-Seed" heißt.
+const KEIN_ERSATZ: int = 0
+
+
+## Die Teile eines Verlaufs, aus denen ein Fork entsteht. Der Fork liest sie nur.
+class Verlauf extends RefCounted:
+	var systeme: Array[Fachsystem] = []
+	var schlange: EreignisWarteschlange
+	var lauf: EreignisLauf
+	var spielzeit: Spielzeit
+	var fehler: Fehlerzaehler
+	var besitz: Besitz
+	var log: KommandoLog
+	var zufall: ZufallZustand
+	var welt_seed: int = 0
+
+
+## Lesesicht des Forks; liest dessen aktuellen Stand, ändert nichts.
+class ForkLesesicht extends LesesichtPort:
+	var _fork: KernFork
+	var _naechste_id: int = 1
+
+	func _init(fork: KernFork) -> void:
+		_fork = fork
+
+	func snapshot() -> Snapshot:
+		var s: Snapshot = Snapshot.new()
+		s.snapshot_id = _naechste_id
+		_naechste_id += 1
+		s.spielzeit_s = _fork._spielzeit.sekunden()
+		return s
+
+	func kern_status() -> KernStatus:
+		var status: KernStatus = KernStatus.new()
+		status.zustand = &"live"
+		return status
+
+	func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+		var liste: Array[LogEintrag] = []
+		var i: int = maxi(0, ab_index)
+		while i < _fork._log.groesse() and liste.size() < max_n:
+			var k: Kommando = _fork._log.eintrag(i)
+			var e: LogEintrag = LogEintrag.new()
+			e.log_index = i
+			e.zeit = k.zeitstempel
+			e.art = k.art
+			e.besitzer = k.besitzer
+			e.eingriff_id = k.eingriff_id
+			liste.append(e)
+			i += 1
+		return liste
+
+
+## Art des Forks, zum Beispiel &"prognose" oder &"kontrolle".
+var art: StringName = &""
+## Eigene Kommando-Schnittstelle; wirkt nur auf den Fork.
+var kommandos: KommandoPort
+## Eigene Lesesicht.
+var lesesichten: LesesichtPort
+## Eigenes Register für das Lesen mitten in der Rechnung.
+var register: LesesichtRegister = LesesichtRegister.new()
+
+var _systeme: Array[Fachsystem] = []
+var _schlange: EreignisWarteschlange
+var _lauf: EreignisLauf
+var _spielzeit: Spielzeit
+var _fehler: Fehlerzaehler
+var _besitz: Besitz
+var _log: KommandoLog
+var _zufall: ZufallZustand
+var _welt_seed: int = 0
+var _seed_ersatz: int = KEIN_ERSATZ
+var _halt: HaltMarke = null
+
+
+## Erzeugt den Fork aus [param verlauf]. [param seed_ersatz] [constant KEIN_ERSATZ] (0) heißt, der
+## Fork zieht mit dem Welt-Seed. Der Verlauf bleibt unberührt.
+static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -> KernFork:
+	var fork: KernFork = KernFork.new()
+	fork.art = fork_art
+	fork._welt_seed = verlauf.welt_seed
+	fork._seed_ersatz = seed_ersatz
+	for system: Fachsystem in verlauf.systeme:
+		fork._systeme.append(system.kopieren())
+	fork._schlange = verlauf.schlange.duplizieren()
+	fork._spielzeit = verlauf.spielzeit.duplizieren()
+	fork._fehler = verlauf.fehler.duplizieren()
+	fork._besitz = verlauf.besitz.duplizieren()
+	fork._log = verlauf.log.duplizieren()
+	fork._zufall = verlauf.zufall.duplizieren()
+	fork._lauf = verlauf.lauf.duplizieren(fork._schlange, fork._spielzeit, fork._fehler, fork._systeme)
+	fork.kommandos = KommandoDienst.new(fork._systeme, fork._lauf, fork._spielzeit, fork._besitz,
+			fork._log, fork._fehler)
+	fork.lesesichten = ForkLesesicht.new(fork)
+	for system: Fachsystem in fork._systeme:
+		system.nach_laden_ableiten(fork.register)
+	return fork
+
+
+## Ersatz-Seed der Prognose: reine Funktion von [param welt_seed] und [param prognose_nr], unter
+## [constant ART_PROGNOSE_SEED] mit Quelle 0. Kein Index-Zähler, kein E (GDD Regel 25).
+static func prognose_seed(welt_seed: int, prognose_nr: int) -> int:
+	return Zufall.zufall_wert(welt_seed, 0, ART_PROGNOSE_SEED, prognose_nr)
+
+
+## Seed, mit dem der Fork zieht: Ersatz-Seed, sonst Welt-Seed.
+func seed_wirksam() -> int:
+	return _welt_seed if _seed_ersatz == KEIN_ERSATZ else _seed_ersatz
+
+
+## Zieht im Fork (Regel 9) mit dem wirksamen Seed; Zähler und E gehören dem Fork.
+func ziehen(quelle: int, ereignisart: int, index: int) -> int:
+	return _zufall.ziehen(seed_wirksam(), quelle, ereignisart, index, _fehler)
+
+
+## Fachsysteme des Forks in Systemordnung.
+func systeme() -> Array[Fachsystem]:
+	return _systeme
+
+
+## Fehlerzähler E des Forks.
+func fehler_wert() -> int:
+	return _fehler.wert
+
+
+## Spielzeit des Forks in Sekunden.
+func spielzeit_s() -> int:
+	return _spielzeit.sekunden()
+
+
+## Anzahl Einträge im Log des Forks.
+func log_groesse() -> int:
+	return _log.groesse()
+
+
+## Anzahl wartender Ereignisse im Fork.
+func warteschlange_groesse() -> int:
+	return _schlange.groesse()
+
+
+## Zufallszustand des Forks (zum Prüfen von Zählern).
+func zufall_zustand() -> ZufallZustand:
+	return _zufall
+
+
+## Besitz-Zähler des Forks.
+func besitz() -> Besitz:
+	return _besitz
+
+
+## Setzt die Grenze des Forks; er rechnet nie darüber hinaus.
+func halt_setzen(marke: HaltMarke) -> void:
+	_halt = marke
+
+
+## Wahr, wenn eine Marke gesetzt ist und die Spielzeit des Forks sie erreicht hat.
+func am_halt() -> bool:
+	return _halt != null and _spielzeit.sekunden() >= _halt.t_s
+
+
+## Rechnet bis [param zielzeit_s], höchstens bis zur Halt-Marke. Gibt die Zahl gelaufener Einträge
+## zurück; am Halt 0.
+func bis(zielzeit_s: int) -> int:
+	if am_halt():
+		return 0
+	var ziel: int = zielzeit_s if _halt == null else mini(zielzeit_s, _halt.t_s)
+	return _lauf.bis(ziel)

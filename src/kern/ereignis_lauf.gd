@@ -39,6 +39,8 @@ var _kommandos: Dictionary = {}
 # Sekunde, auf die sich der Zähler bezieht, und Zahl der darin gelaufenen Ereignisse.
 var _zaehl_sekunde: int = -1
 var _zaehl_anzahl: int = 0
+# Ereignisstrom des Hauptverlaufs; null bei Forks und im Lauf ohne Strom.
+var _strom: Ereignisstrom = null
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -58,6 +60,13 @@ func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehler
 		for art: StringName in system.kommandoarten():
 			if not _besitzer_kommando.has(art):
 				_besitzer_kommando[art] = system
+
+
+## Hängt den Ereignisstrom des Hauptverlaufs an (Regel 24): Jedes gelaufene Ereignis und jedes
+## gelaufene Kommando geht danach an den Strom, der selbst filtert. Ein Lauf ohne Strom, etwa der
+## eines Forks, schreibt nie hinein.
+func strom_setzen(strom: Ereignisstrom) -> void:
+	_strom = strom
 
 
 ## Plant ein Ereignis; Regeln wie [method EreignisWarteschlange.planen]. Gibt false zurück
@@ -150,6 +159,8 @@ func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
 		return false
 	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
 	system.ereignis_behandeln(ereignis)
+	if _strom != null:
+		_strom.ereignis_aufnehmen(ereignis)
 	_abschluss_melden()
 	return true
 
@@ -162,6 +173,8 @@ func _kommando_ausfuehren(ereignis: Ereignis) -> bool:
 		return false
 	var system: Fachsystem = _besitzer_kommando[kommando.art]
 	system.kommando_anwenden(kommando)
+	if _strom != null:
+		_strom.kommando_aufnehmen(kommando)
 	_abschluss_melden()
 	return true
 
@@ -177,3 +190,15 @@ func _nach_naechster_sekunde_verschieben(ereignis: Ereignis, phase: int, sekunde
 func _abschluss_melden() -> void:
 	for system: Fachsystem in _systeme:
 		system.abschluss_nach_aufruf()
+
+
+## Unabhängiger Lauf über [param schlange], [param spielzeit], [param fehler] und [param systeme]
+## des Forks; übernimmt Zähler und die Kommandos, die noch in der Warteschlange stehen (Story 026).
+func duplizieren(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehlerzaehler,
+		systeme: Array[Fachsystem]) -> EreignisLauf:
+	var kopie: EreignisLauf = EreignisLauf.new(schlange, spielzeit, fehler, systeme, _max_je_sekunde)
+	for log_index: Variant in _kommandos:
+		kopie._kommandos[log_index] = KommandoLog.kopiere_kommando(_kommandos[log_index] as Kommando)
+	kopie._zaehl_sekunde = _zaehl_sekunde
+	kopie._zaehl_anzahl = _zaehl_anzahl
+	return kopie

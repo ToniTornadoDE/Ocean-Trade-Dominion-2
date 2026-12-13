@@ -32,6 +32,7 @@ var _ereignisse: int = 0
 var _je_scheibe: Array[int] = []
 var _pruefungen: int = 0
 var _verstoesse: Array[String] = []
+var _strom: Ereignisstrom = null
 
 
 ## [param lauf] und [param spielzeit] gehören dem Aufrufer (dem Zustand); [param zustand] wechselt am
@@ -49,6 +50,15 @@ func _init(lauf: EreignisLauf, spielzeit: Spielzeit, scheibe: ScheibenPort, zust
 	_invarianten = invarianten
 	_sichten = sichten if sichten != null else LesesichtRegister.new()
 	_nach_ereignis = nach_ereignis
+
+
+## Hängt den Ereignisstrom an (Regel 24, Story 024). Ist ein Abnehmer angemeldet und der Puffer
+## voll ([method Ereignisstrom.gegendruck]), beginnt [method scheibe_rechnen] keinen Eintrag mehr:
+## Das Rechnen wartet, die Spielzeit bleibt stehen. Das gilt auch zu Beginn einer Scheibe, dann
+## rechnet sie ausnahmsweise keinen Eintrag und zählt nicht als Scheibe. Ohne Abnehmer gibt es
+## keinen Gegendruck.
+func strom_setzen(strom: Ereignisstrom) -> void:
+	_strom = strom
 
 
 ## Beginnt das Nachholen bis [param ziel_s]. Liegt die Zielzeit nicht hinter der Spielzeit
@@ -81,6 +91,10 @@ func scheibe_rechnen() -> int:
 	var gelaufen: int = 0
 	var fertig: bool = false
 	while true:
+		if _strom != null and _strom.gegendruck():
+			if gelaufen == 0:
+				return 0
+			break
 		var ergebnis: int = _lauf.schritt(_ziel_s)
 		if ergebnis == EreignisLauf.SCHRITT_NICHTS:
 			fertig = true
