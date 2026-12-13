@@ -27,3 +27,32 @@ static func liegezeit_s(grund_s: int, je_teu_s: int, geloescht_teu: int, geladen
 static func halt_s(kapazitaet: int, fuell_plan_pm: int, grund_s: int, je_teu_s: int,
 		fehler: Fehlerzaehler) -> int:
 	return grund_s + je_teu_s * Festkomma.rund_div(2 * kapazitaet * fuell_plan_pm, PROMILLE, fehler)
+
+
+## Zahl der Ereignisse je Etappe (`ankunft`, `liegezeit_ende`, `abfahrt`). Ersetzt die vorläufige 4
+## aus Liniennetz und Takt.
+const E_ETAPPE: int = 3
+## Sekunden je Tag.
+const TAG_S: int = 86400
+
+
+## Kürzeste Etappe in Sekunden: `reise_s + grund_s`.
+static func etappe_min_s(reise: int, grund_s: int) -> int:
+	return reise + grund_s
+
+
+## Höchstzahl Ereignisse eines Schiffes je Tag mit abschneidender Ganzzahldivision:
+## `(E_ETAPPE · 86400 + etappe_min_s − 1) / etappe_min_s`. `etappe_min_s` 0 liefert 0 und
+## erhöht `fehler`. Die Division läuft über `Festkomma.ab_div`; für positive Werte schneidet sie ab.
+static func e_schiff_max(etappe_min: int, fehler: Fehlerzaehler) -> int:
+	return Festkomma.ab_div(E_ETAPPE * TAG_S + etappe_min - 1, etappe_min, fehler)
+
+
+## Entwurfsgrenze für `flotte_max` (keine Laufzeitformel, nicht im Zustand), abschneidende
+## Ganzzahldivision: `ereignisse_pro_tag · anteil_schiffe_pm / (1000 · besitzer_anz · e_schiff_max)`.
+## Ein Nenner 0 liefert 0; ein Überlauf des Zählers sättigt (`Festkomma.fest_mul`); beides
+## erhöht `fehler`. Alle Eingaben sind nicht negativ.
+static func flotte_grenze(ereignisse_pro_tag: int, anteil_schiffe_pm: int, besitzer_anz: int,
+		e_schiff: int, fehler: Fehlerzaehler) -> int:
+	var zaehler: int = Festkomma.fest_mul(ereignisse_pro_tag, anteil_schiffe_pm, 1, fehler)
+	return Festkomma.ab_div(zaehler, PROMILLE * besitzer_anz * e_schiff, fehler)

@@ -1,12 +1,12 @@
 # Story 004: Ereignislast und Flottengrenze `flotte_grenze`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-4** GIVEN `etappe_min_s` aus der Tabelle (1320, 7700, 10950, 86399, 86400, 101700, 129599, 129600, 259199, 259200, 1203600), WHEN `e_schiff_max = (3 · 86400 + etappe_min_s − 1) / etappe_min_s` mit Ganzzahldivision rechnet, THEN gilt die Ergebnisspalte (197, 34, 24, 4, 3, 3, 3, 2, 2, 1, 1); zusätzlich gilt `etappe_min_s = reise_s + grund_s` (aus 6500, 9750 und 100500 mit 1200 werden 7700, 10950 und 101700).
-- [ ] **AC-5** GIVEN `besitzer_anz` 2 und die Eingaben der Tabelle (26000/700/34, 26000/700/24, 26000/700/3, 26000/500/34, 26000/900/34, 0/700/34, 1000000/900/1), WHEN `flotte_grenze = ereignisse_pro_tag · anteil_schiffe_pm / (1000 · besitzer_anz · e_schiff_max)` mit Ganzzahldivision rechnet, THEN gilt die Ergebnisspalte (267, 379, 3033, 191, 344, 0, 450000); die erste Zeile unterscheidet Ganzzahldivision (267) von `rund_div` (268).
+- [x] **AC-4** GIVEN `etappe_min_s` aus der Tabelle (1320, 7700, 10950, 86399, 86400, 101700, 129599, 129600, 259199, 259200, 1203600), WHEN `e_schiff_max = (3 · 86400 + etappe_min_s − 1) / etappe_min_s` mit Ganzzahldivision rechnet, THEN gilt die Ergebnisspalte (197, 34, 24, 4, 3, 3, 3, 2, 2, 1, 1); zusätzlich gilt `etappe_min_s = reise_s + grund_s` (aus 6500, 9750 und 100500 mit 1200 werden 7700, 10950 und 101700).
+- [x] **AC-5** GIVEN `besitzer_anz` 2 und die Eingaben der Tabelle (26000/700/34, 26000/700/24, 26000/700/3, 26000/500/34, 26000/900/34, 0/700/34, 1000000/900/1), WHEN `flotte_grenze = ereignisse_pro_tag · anteil_schiffe_pm / (1000 · besitzer_anz · e_schiff_max)` mit Ganzzahldivision rechnet, THEN gilt die Ergebnisspalte (267, 379, 3033, 191, 344, 0, 450000); die erste Zeile unterscheidet Ganzzahldivision (267) von `rund_div` (268).
 
 ---
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_flottengrenze_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_flottengrenze_test.gd` besteht (8 Tests)
 
 ---
 
@@ -81,3 +81,12 @@
 
 - Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`
 - Unlocks: `story-034-ereignisbudget-je-system-und-flotte-max.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+- `SchiffeFormeln` um `E_ETAPPE`, `TAG_S`, `etappe_min_s`, `e_schiff_max`, `flotte_grenze` erweitert. Division über `Festkomma.ab_div` (abschneidend, Division durch 0 zählt im Zähler); Zähler über `Festkomma.fest_mul(a, b, 1, fehler)` (Überlauf sättigt und zählt). Kein direktes `fehler.erhoehen()` (Architektur-Scan simulationskern/046).
+- Eigene Entscheidung: Nenner 0 liefert 0 plus Fehlerzähler; bei Überlauf sättigt nur der Zähler, das Ergebnis ist `GRENZE / (1000 · besitzer_anz · e_schiff_max)`. Eingaben gelten als nicht negativ.
+- Review: nur Selbstprüfung, kein volles /code-review. Fremde rote Tests (nicht angefasst): spielstand_bruecke_smoke_test, spielstand_fake_adapter_test, spielstand_ersetzen_ablauf_test.
