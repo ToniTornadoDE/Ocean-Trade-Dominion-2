@@ -401,11 +401,11 @@ stories:
     name: "Wertbaum-Einbindung: Kodierfehler im Platzschreiben und int64 im Platz"
     file: "production/epics/spielstand/story-007-wertbaum-einbindung.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-014"
     name: "Bauwerkzeug, Kartenlänge und Startwert einer Distanz"
     file: "production/epics/weltdaten/story-014-bau-kartenlaenge-startwert.md"
