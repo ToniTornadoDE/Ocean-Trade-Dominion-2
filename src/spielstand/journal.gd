@@ -43,6 +43,10 @@ class Eintrag:
 	var kommando: Variant = null
 
 
+## Ist der Spielstand gesperrt (ohne Speicher, gesperrt, Laden gescheitert)? Dann beginnt kein
+## Eintrag und kein Kürzen; [method anhaengen] liefert -1 (Story 022). Der [Spielstand] setzt es.
+var gesperrt: bool = false
+
 var _adapter: SpeicherAdapter
 var _zaehler: AuftragsZaehler
 var _generation: int
@@ -150,8 +154,10 @@ static func eintrag_lesen(bytes: PackedByteArray) -> Eintrag:
 ## Hängt den Eintrag für [param kommando] an und liefert die Auftrags-ID. Das Ergebnis kommt
 ## über [signal angehaengt]. Ist der Wertbaum nicht kodierbar, beginnt keine Transaktion und
 ## [signal angehaengt] meldet &"gescheitert". Nie abgelehnt, auch über `journal_eintraege_max`
-## (ADR-0002 §11: nur Zähler und Protokoll); -1 nur, wenn keine ID mehr frei ist.
+## (ADR-0002 §11: nur Zähler und Protokoll); -1, wenn keine ID mehr frei ist oder [member gesperrt] wahr ist.
 func anhaengen(log_index: int, kommando: Kommando) -> int:
+	if gesperrt:
+		return -1
 	var id: int = _zaehler.naechste()
 	if id < 0:
 		return -1
@@ -206,6 +212,8 @@ func _on_platz_bestaetigt(platz: int, log_ende: int) -> void:
 # (UNGUELTIG = -1) hält alles zurück. Läuft schon ein Kürzen, folgt der nächste Versuch an
 # dessen erfolgreichem Ende.
 func _kuerzen_versuchen() -> void:
+	if gesperrt:
+		return
 	if _kuerzen_id >= 0:
 		return
 	var ziel: int = mini(_ende[0], _ende[1])

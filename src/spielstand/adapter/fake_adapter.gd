@@ -133,6 +133,7 @@ var quota_bytes: int = 0
 var belegt_bytes: int = 0
 
 var _persist_anfragen: int = 0
+var _schliessen_zahl: int = 0
 
 
 ## FakeAdapter, bei dem schon das Öffnen scheitert (Spielstand AC-34).
@@ -147,6 +148,16 @@ static func ohne_datenbank() -> FakeAdapter:
 ## [constant GESCHEITERT], ohne Transaktion und ohne Protokollzeile (ADR-0002 V8).
 func oeffnen(auftrag_id: int) -> void:
 	fertig.emit(auftrag_id, OK if _datenbank_vorhanden else GESCHEITERT, PackedByteArray())
+
+
+## Schließt die Verbindung (ADR-0002 §17). Der Fake hat keine; er zählt nur die Aufrufe.
+func schliessen() -> void:
+	_schliessen_zahl += 1
+
+
+## Wie oft [method schliessen] gerufen wurde.
+func schliessen_zahl() -> int:
+	return _schliessen_zahl
 
 
 ## Meldet [member ist_app] (ohne Speicher-API immer Tab) noch innerhalb des Aufrufs.

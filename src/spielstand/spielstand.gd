@@ -19,6 +19,10 @@ var _schreiber: PlatzSchreiber = null
 var _sichtbare_zeit_ms: int = 0
 var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
 var _journal: Journal = null
+var _ohne_speicher: bool = false
+var _gesperrt: bool = false
+var _laden_gescheitert: bool = false
+var _speicher_voll: bool = false
 
 
 ## Meldet eine Quelle an; der Host tut das vor `laden_starten`. Ein anderer Schlüssel als
@@ -59,6 +63,8 @@ func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_m
 	_schreiber = PlatzSchreiber.new(adapter, uhr, platz_frist_ms, generation, nummer_a, nummer_b,
 			1, _zaehler)
 	_schreiber.sichtbare_zeit_setzen(_sichtbare_zeit_ms)
+	_schreiber.geschrieben.connect(_on_platz_geschrieben)
+	_sperre_anwenden()
 	return _schreiber
 
 
@@ -78,12 +84,55 @@ func auftraege() -> AuftragsZaehler:
 func journal_bauen(adapter: SpeicherAdapter, generation: int, ende_a: int, ende_b: int,
 		eintraege_max: int = Journal.EINTRAEGE_MAX_VORSCHLAG) -> Journal:
 	_journal = Journal.new(adapter, _zaehler, generation, _schreiber, ende_a, ende_b, eintraege_max)
+	_journal.angehaengt.connect(_on_eintrag_angehaengt)
+	_journal.gekuerzt.connect(_on_journal_gekuerzt)
+	_sperre_anwenden()
 	return _journal
 
 
 ## Das Journal; null, bevor [method journal_bauen] lief.
 func journal() -> Journal:
 	return _journal
+
+
+## Wertet das Ergebnis der Ladepipeline für die Zustände aus (Story 022, ADR-0002 §4, §17):
+## Beanspruchen gescheitert (zweimal, [member LadePipeline.Ergebnis.ursache]) ergibt „Ohne
+## Speicher“, `woanders_geoeffnet` ergibt „Gesperrt“, jedes andere Scheitern „Laden gescheitert“;
+## in allen drei Fällen schreibt der Spielstand weder Plätze noch Journal-Einträge. [constant
+## LadePipeline.Status.GEWAEHLT] und [constant LadePipeline.Status.LEER] ändern nichts. Ohne
+## Speicher und Gesperrt verlässt nur ein Neuladen.
+func laden_auswerten(ergebnis: LadePipeline.Ergebnis) -> void:
+	match ergebnis.status:
+		LadePipeline.Status.GEWAEHLT, LadePipeline.Status.LEER:
+			return
+		LadePipeline.Status.BEANSPRUCHEN_GESCHEITERT:
+			if ergebnis.adapter_ergebnis == &"woanders_geoeffnet":
+				_gesperrt = true
+			else:
+				_ohne_speicher = true
+		_:
+			_laden_gescheitert = true
+	_sperre_anwenden()
+
+
+## Nach einer bestätigten neuen Welt verlässt „Laden gescheitert“ seinen Zustand (GDD: → Bereit).
+## „Ohne Speicher“ und „Gesperrt“ bleiben bis zum Neuladen.
+func welt_bestaetigt() -> void:
+	_laden_gescheitert = false
+	_sperre_anwenden()
+
+
+## Der Sicherungsstatus für die Darstellung ([SpeicherStatus]). „Laden gescheitert“ hat keinen
+## eigenen Wert; die Anzeige liest dafür [method schreiben_gesperrt] und das Ladeergebnis.
+func status() -> SpeicherStatus.Wert:
+	var nicht_gesichert: bool = _schreiber != null and _schreiber.nicht_gesichert()
+	return SpeicherStatus.auswerten(_ohne_speicher, _gesperrt, _speicher_voll, nicht_gesichert)
+
+
+## Schreibt der Spielstand gerade weder Plätze noch Journal-Einträge (Ohne Speicher, Gesperrt,
+## Laden gescheitert)? Der Export bleibt davon unberührt.
+func schreiben_gesperrt() -> bool:
+	return _ohne_speicher or _gesperrt or _laden_gescheitert
 
 
 ## Programmfehler der Anmeldung; nicht leer heißt: der Start muss scheitern.
@@ -130,6 +179,36 @@ static func reservierte_schluessel_finden(fachsystem_schluessel: Array[StringNam
 		if RESERVIERTE_SCHLUESSEL.has(schluessel) and not treffer.has(schluessel):
 			treffer.append(schluessel)
 	return treffer
+
+
+func _sperre_anwenden() -> void:
+	var gesperrt: bool = schreiben_gesperrt()
+	if _schreiber != null:
+		_schreiber.gesperrt = gesperrt
+	if _journal != null:
+		_journal.gesperrt = gesperrt
+
+
+func _ergebnis_vermerken(ergebnis: StringName) -> void:
+	if ergebnis == &"woanders_geoeffnet":
+		_gesperrt = true
+		_sperre_anwenden()
+	elif ergebnis == &"speicher_voll":
+		_speicher_voll = true
+
+
+func _on_platz_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:
+	if ergebnis == &"ok":
+		_speicher_voll = false
+	_ergebnis_vermerken(ergebnis)
+
+
+func _on_eintrag_angehaengt(_auftrag_id: int, _log_index: int, ergebnis: StringName) -> void:
+	_ergebnis_vermerken(ergebnis)
+
+
+func _on_journal_gekuerzt(_auftrag_id: int, _log_ende: int, ergebnis: StringName) -> void:
+	_ergebnis_vermerken(ergebnis)
 
 
 static func _tief_kopieren(wert: Variant) -> Variant:

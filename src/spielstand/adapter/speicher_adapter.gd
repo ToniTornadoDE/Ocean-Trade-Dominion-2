@@ -26,6 +26,12 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 @abstract func oeffnen(auftrag_id: int) -> void
 
 
+## (ADR-0002 §17, Story 022) Schließt die Verbindung zur Datenbank, synchron und ohne Antwort.
+## Die Ladepipeline ruft es im Wiederholungsweg nach einem gescheiterten Beanspruchen; danach ist
+## genau ein erneutes [method oeffnen] zulässig. Ohne offene Verbindung tut es nichts.
+@abstract func schliessen() -> void
+
+
 ## Beansprucht die nächste Generation über alle drei Stores, liest und löscht die Marke
 ## ersetzen_offen. [param ersetzen_marke] true: schreibt die Marke mit der neuen
 ## Generation (§18). [code]daten[/code]: neue Generation (8 Byte BE), danach der Wert der

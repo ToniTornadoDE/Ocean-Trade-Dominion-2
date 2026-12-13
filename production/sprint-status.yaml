@@ -849,11 +849,11 @@ stories:
     name: "Zustände Ohne Speicher, Gesperrt und Speicher voll"
     file: "production/epics/spielstand/story-022-zustaende-ohne-speicher-gesperrt.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-028"
     name: "Journal-Frist und Sichern hängt"
     file: "production/epics/simulationskern/story-028-journal-frist-und-sichern-haengt.md"

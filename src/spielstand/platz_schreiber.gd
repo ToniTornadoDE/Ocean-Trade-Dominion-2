@@ -30,6 +30,10 @@ const PLATZNAMEN: Array[String] = ["A", "B"]
 ## wahr ist, beginnt kein Platzschreiben (Regel 8).
 var eintrag_offen: bool = false
 
+## Ist der Spielstand gesperrt (ohne Speicher, gesperrt, Laden gescheitert)? Dann beginnt kein
+## Platzschreiben; [method schreiben] liefert -1 (Story 022). Der [Spielstand] setzt es.
+var gesperrt: bool = false
+
 var _adapter: SpeicherAdapter
 var _uhr: UhrPort
 var _platz_frist_ms: int
@@ -96,13 +100,14 @@ func platz_faellig(sichtbar: bool, live: bool, t_uhr_s: int, t_platz_ok_s: int,
 
 
 ## Beginnt ein Platzschreiben und liefert die Auftrags-ID. Liefert -1, wenn nichts beginnt:
-## eine Platztransaktion ist offen (auch nach Fristablauf) oder ein Journal-Eintrag ist offen.
+## eine Platztransaktion ist offen (auch nach Fristablauf), ein Journal-Eintrag ist offen oder
+## [member gesperrt] ist wahr.
 ## [param abschnitte]: Schlüssel auf [PlatzFormat.Abschnitt]. Scheitert das Kodieren, beginnt
 ## keine Transaktion; [signal geschrieben] meldet &"gescheitert" und „nicht gesichert“ gilt.
 ## [param log_ende] ist das Log-Ende des Zustands im Platz; [signal platz_bestaetigt] reicht
 ## es weiter.
 func schreiben(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int = -1) -> int:
-	if schreibt() or eintrag_offen:
+	if gesperrt or schreibt() or eintrag_offen:
 		return -1
 	var id: int = _zaehler.naechste()
 	if id < 0:

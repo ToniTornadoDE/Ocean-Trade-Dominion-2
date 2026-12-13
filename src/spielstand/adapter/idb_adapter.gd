@@ -48,6 +48,13 @@ func oeffnen(auftrag_id: int) -> void:
 	_bruecke.call("oeffnen", auftrag_id)
 
 
+## Schließt die Verbindung über die Brücke (ADR-0002 §17), synchron und ohne Antwort. Ohne
+## Brücke tut es nichts.
+func schliessen() -> void:
+	if _bruecke != null:
+		_bruecke.call("schliessen")
+
+
 ## Reicht das Beanspruchen an die Brücke weiter; die Antwortbytes kommen als Base64 zurück.
 func beanspruchen(auftrag_id: int, ersetzen_marke: bool) -> void:
 	if _bruecke == null:
@@ -161,6 +168,14 @@ static func antwort_aus_feldern(felder: Array) -> Array:
 	return [int(felder[0]), ergebnis_uebersetzen(str(felder[1])), aus_base64(str(felder[2]))]
 
 
+## Die Auftrags-ID aus dem ersten Feld einer Brückenantwort, oder -1, wenn das Feld fehlt oder
+## keine Zahl ist. Damit kann eine zu kurze Antwort ihren Auftrag als gescheitert beenden.
+static func auftrag_id_aus_feldern(felder: Array) -> int:
+	if felder.is_empty() or not (felder[0] is int or felder[0] is float):
+		return -1
+	return int(felder[0])
+
+
 # Callback der Brücke: genau ein Parameter args: Array; args[0] ist das JS-Array
 # [auftragId, ergebnis, datenBase64] (ADR-0002 §3). Die Auftrags-ID kommt als JS-Zahl.
 func _auf_antwort(args: Array) -> void:
@@ -175,6 +190,10 @@ func _auf_antwort(args: Array) -> void:
 	var gelesen: Array = antwort_aus_feldern(felder)
 	if gelesen.is_empty():
 		push_error("IdbAdapter: Antwort der Brücke ohne drei gültige Felder")
+		# Der Auftrag bleibt sonst für immer offen: mit lesbarer ID als gescheitert schließen.
+		var id: int = auftrag_id_aus_feldern([antwort.get("0")] if (laenge is int or laenge is float) and int(laenge) >= 1 else [])
+		if id >= 0:
+			fertig.emit(id, GESCHEITERT, PackedByteArray())
 		return
 	fertig.emit(gelesen[0] as int, gelesen[1] as StringName, gelesen[2] as PackedByteArray)
 

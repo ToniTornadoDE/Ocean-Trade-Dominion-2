@@ -54,7 +54,12 @@ const _F_SICHERUNGSZEIT: int = 7
 const _F_LAENGE: int = 8
 const _F_PRUEFSUMME: int = 9
 
-enum _Schritt { RUHT, BEANSPRUCHEN, PLAETZE_LESEN, KLEIN_LESEN, ENDE }
+## Ursache von L10 fürs Protokoll (ADR-0002 §17): die Datenbank ließ sich nicht öffnen.
+const URSACHE_KEINE_DATENBANK: StringName = &"keine_datenbank"
+## Ursache von L10 fürs Protokoll: das Beanspruchen scheiterte auch im zweiten Versuch.
+const URSACHE_BEANSPRUCHEN_GESCHEITERT: StringName = &"beanspruchen_gescheitert"
+
+enum _Schritt { RUHT, BEANSPRUCHEN, WIEDEROEFFNEN, PLAETZE_LESEN, KLEIN_LESEN, ENDE }
 
 
 ## Ein gelesener und geprüfter Platz.
@@ -98,6 +103,9 @@ class Ergebnis:
 	var platz: LadePipeline.GelesenerPlatz = null
 	## Ergebniswert des Adapters bei Scheitern, sonst &"".
 	var adapter_ergebnis: StringName = &""
+	## Bei [constant Status.BEANSPRUCHEN_GESCHEITERT] ohne Wächterkonflikt: [constant URSACHE_KEINE_DATENBANK]
+	## oder [constant URSACHE_BEANSPRUCHEN_GESCHEITERT] (nur fürs Protokoll, L10 bleibt gleich); sonst &"".
+	var ursache: StringName = &""
 	## Aus `klein`; -1, wenn der Eintrag fehlt (§9 Schritt 3).
 	var zuletzt_aktiv: int = -1
 	## Aus `klein`; -1, wenn der Eintrag fehlt.
@@ -116,6 +124,7 @@ var _plaetze_antwort: AdapterFormat.LesenAntwort = null
 var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
 var _quellen: Dictionary = {}
 var _schritt5: bool = false
+var _wiederholt: bool = false
 
 
 ## [param adapter] ist der rohe Speicher, [param pruefer] der Port zu Schritt 1,
@@ -144,9 +153,7 @@ func starten() -> void:
 		_ende(Status.REGELDATEN_UNGUELTIG)
 		return
 	_adapter.fertig.connect(_on_fertig)
-	_schritt = _Schritt.BEANSPRUCHEN
-	_auftrag_vergeben()
-	_adapter.beanspruchen(_offene_id, false)
+	_beanspruchen_senden()
 
 
 ## Das Ergebnis; erst nach [signal fertig] sinnvoll.
@@ -217,10 +224,21 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 		return
 	if ergebnis_wert != &"ok":
 		_ergebnis.adapter_ergebnis = ergebnis_wert
+		if _schritt == _Schritt.WIEDEROEFFNEN:
+			_ergebnis.ursache = URSACHE_KEINE_DATENBANK
+			_ende(Status.BEANSPRUCHEN_GESCHEITERT)
+			return
+		if _schritt == _Schritt.BEANSPRUCHEN and ergebnis_wert != &"woanders_geoeffnet":
+			if not _wiederholt:
+				_wiederholen()
+				return
+			_ergebnis.ursache = URSACHE_BEANSPRUCHEN_GESCHEITERT
 		_ende(Status.BEANSPRUCHEN_GESCHEITERT if _schritt == _Schritt.BEANSPRUCHEN
 				else Status.LESEN_GESCHEITERT)
 		return
 	match _schritt:
+		_Schritt.WIEDEROEFFNEN:
+			_beanspruchen_senden()
 		_Schritt.BEANSPRUCHEN:
 			_ergebnis.generation = AdapterFormat.bytes_zu_int(daten, 0)
 			if daten.size() >= 16:
@@ -244,6 +262,22 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 			_ergebnis.zuletzt_aktiv = _klein_wert(klein, SCHLUESSEL_ZULETZT_AKTIV)
 			_ergebnis.zielzeit = _klein_wert(klein, SCHLUESSEL_ZIELZEIT)
 			_platz_auswerten()
+
+
+func _beanspruchen_senden() -> void:
+	_schritt = _Schritt.BEANSPRUCHEN
+	_auftrag_vergeben()
+	_adapter.beanspruchen(_offene_id, false)
+
+
+# Wiederholungsweg nach ADR-0002 §17: Verbindung schließen, genau einmal neu öffnen, genau einmal
+# erneut beanspruchen. Der Zustand steht vor dem Aufruf, weil der Fake noch innerhalb des Aufrufs meldet.
+func _wiederholen() -> void:
+	_wiederholt = true
+	_adapter.schliessen()
+	_schritt = _Schritt.WIEDEROEFFNEN
+	_auftrag_vergeben()
+	_adapter.oeffnen(_offene_id)
 
 
 func _klein_wert(klein: AdapterFormat.LesenAntwort, schluessel: String) -> int:
