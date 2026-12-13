@@ -11,6 +11,10 @@
 		"c_max_us": "2000",
 		"messschwelle_us": "10000",
 		"journal_frist_ms": "2000",
-		"nachhol_sicherung_s": "30"
+		"nachhol_sicherung_s": "30",
+		"besuch_pause_s": "300",
+		"fenster_min_s": "21600",
+		"fenster_max_s": "172800",
+		"zuletzt_aktiv_takt_s": "60"
 	}
 }

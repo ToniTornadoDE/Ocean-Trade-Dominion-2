@@ -1070,11 +1070,11 @@ stories:
     name: "Besuch und Fenster"
     file: "production/epics/simulationskern/story-037-besuch-und-fenster.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-038"
     name: "Hauptwert sichern und Marke zwischenstand_hier"
     file: "production/epics/simulationskern/story-038-hauptwert-sichern-und-marke.md"

@@ -1,12 +1,12 @@
 # Story 037: Besuch und Fenster
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -77,7 +77,7 @@ Ein Besuch ist die Zeit zwischen zwei Öffnen. Als Öffnen gilt jede Rückkehr n
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_besuch_fenster_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün (`bash tools/ci/run-tests.sh`, Exit 0, 1338 Tests)
 
 ---
 
@@ -85,3 +85,11 @@ Ein Besuch ist die Zeit zwischen zwei Öffnen. Als Öffnen gilt jede Rückkehr n
 
 - Depends on: `story-019-zustandsmaschine-und-annahmeregeln.md`, `story-030-laden-und-journal-wiedergabe.md`, `story-033-kontrollverlauf-regel-17.md`
 - Unlocks: `story-038-hauptwert-sichern-und-marke.md`
+
+## Completion Notes (2026-12-13)
+
+**Dateien**: `src/kern/besuch.gd`, `src/kern/fenster.gd`, `tests/integration/simulationskern/simulationskern_besuch_fenster_test.gd`, `tests/support/fenster_aufbau.gd` (Aufbau und `Aufzeichnung`-Nachweis, auch für 038), Fixture `kern_regeln.json` um `besuch_pause_s`, `fenster_min_s`, `fenster_max_s`, `zuletzt_aktiv_takt_s` (Klasse B, Text) ergänzt.
+**AC**: AC-40 (2 Tests, pause-1 und pause), AC-62 (Neuladen und Rückstand), AC-63 (3 Fälle plus verspätete Bestätigung), AC-67 (Neuladen über Wiedergabe, ein Zwischenstand).
+**Review**: nur Selbstprüfung der Kernphasen, kein eigener /code-review-Lauf. story-done: COMPLETE WITH NOTES.
+**Eigene Entscheidungen**: (1) Der fortgesetzte Besuch nach Neuladen wird aus Log und `zuletzt_aktiv` abgeleitet: Ein Eingriff gehört dazu, wenn `zuletzt_aktiv` − Eingriffszeit < `besuch_pause_s`. Kein neuer Speicher. (2) Der Kern entscheidet, ob ein Öffnen das Fenster beendet (`Fenster.oeffnen`); den Nachweis erreicht nur `zielzeit_bestaetigt` nach Bestätigung. (3) Ist die Zielzeit hinter `grenze_s`, endet das Fenster an der Grenze.
+**Offen**: Besuch und Fenster hängen noch nicht in `kern.gd` (Zusammenführung, simulationskern/051; kein Edit in `kern.gd` in dieser Story). Die Fensterdaten nach Neuladen mit neuerem Platz kommen aus `NachweisPort.zuruecksetzen` (Story 040/041).
