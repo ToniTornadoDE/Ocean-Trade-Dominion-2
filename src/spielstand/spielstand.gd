@@ -32,6 +32,12 @@ func eigenabschnitt_anmelden(quelle: EigenabschnittQuelle) -> void:
 	_reihenfolge.append(schluessel)
 
 
+## Baut die Ladepipeline für Schritte 1 bis 3 (Story 010) über [param adapter] und dem Port
+## zur Regeldaten-Prüfung. Der Aufrufer verbindet [signal LadePipeline.fertig] und ruft `starten()`.
+func lade_pipeline_bauen(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer) -> LadePipeline:
+	return LadePipeline.new(adapter, pruefer)
+
+
 ## Programmfehler der Anmeldung; nicht leer heißt: der Start muss scheitern.
 func anmeldefehler() -> PackedStringArray:
 	return _anmeldefehler

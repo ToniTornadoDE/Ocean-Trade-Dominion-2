@@ -1,0 +1,239 @@
+## Ladepipeline, Schritte 1 bis 3 (ADR-0002 §9, Spielstand Regel 11): Regeldaten prüfen,
+## Generation beanspruchen, beide Plätze und den Store `klein` lesen, Platz wählen.
+##
+## Die Reihenfolge ist fest. Vor dem Beanspruchen liest die Pipeline keinen Platz; sie
+## ruft in diesen Schritten kein Fachsystem und keine Eigenabschnitt-Quelle auf und
+## schreibt nichts außer dem Beanspruchen selbst. Aufträge laufen über die Signale des
+## [SpeicherAdapter], ohne Warteschleife; der Fake meldet noch innerhalb des Aufrufs,
+## der Web-Adapter später. [signal fertig] kommt genau einmal, [method ergebnis] liefert
+## danach dasselbe Objekt.
+class_name LadePipeline
+extends RefCounted
+
+## Das Laden ist abgeschlossen (mit Erfolg oder einem Grund zum Scheitern).
+signal fertig(ergebnis: Ergebnis)
+
+## Wie die Schritte 1 bis 3 endeten.
+enum Status {
+	## Ein Platz ist gewählt.
+	GEWAEHLT,
+	## Klasse A der Regeldaten ist ungültig; es wurde nichts geschrieben, auch keine Generation.
+	REGELDATEN_UNGUELTIG,
+	## Beanspruchen scheiterte (Story 022 wertet es aus, §17).
+	BEANSPRUCHEN_GESCHEITERT,
+	## Eines der Lesen scheiterte oder die Antwort war unbrauchbar.
+	LESEN_GESCHEITERT,
+	## Beide Plätze fehlen: neue Welt.
+	LEER,
+	## Mindestens ein Platz ist da, aber keiner ist gültig.
+	BESCHAEDIGT,
+}
+
+## Platzname im Store `plaetze` (ADR-0002 §2).
+const PLATZ_A: String = "A"
+## Platzname im Store `plaetze` (ADR-0002 §2).
+const PLATZ_B: String = "B"
+## Text-Schlüssel von `zuletzt_aktiv` im Store `klein`.
+const SCHLUESSEL_ZULETZT_AKTIV: String = "zuletzt_aktiv"
+## Text-Schlüssel der Zielzeit im Store `klein`.
+const SCHLUESSEL_ZIELZEIT: String = "zielzeit"
+
+# Kopffelder nach Index (PlatzFormat: Kennung, dann elf int64 Little Endian).
+const _F_FORMAT: int = 0
+const _F_SCHEMA: int = 1
+const _F_REGELDATEN: int = 2
+const _F_GENERATION: int = 3
+const _F_JOURNAL_BASIS: int = 4
+const _F_NUMMER: int = 5
+const _F_SPIELZEIT: int = 6
+const _F_LAENGE: int = 8
+const _F_PRUEFSUMME: int = 9
+
+enum _Schritt { RUHT, BEANSPRUCHEN, PLAETZE_LESEN, KLEIN_LESEN, ENDE }
+
+
+## Ein gelesener und geprüfter Platz.
+class GelesenerPlatz:
+	extends RefCounted
+	## &"A" oder &"B".
+	var name: StringName = &""
+	## Der ganze Block, unverändert.
+	var bytes: PackedByteArray = PackedByteArray()
+	var formatversion: int = 0
+	var schema_version: int = 0
+	var regeldaten_version: int = 0
+	var generation: int = 0
+	var journal_basis: int = 0
+	var sicherungsnummer: int = 0
+	var spielzeit: int = 0
+
+
+## Ergebnis der Schritte 1 bis 3.
+class Ergebnis:
+	extends RefCounted
+	var status: LadePipeline.Status = LadePipeline.Status.LEER
+	## Beanspruchte Generation; 0, solange nicht beansprucht.
+	var generation: int = 0
+	## Wert der gelesenen Marke `ersetzen_offen` (Generation); -1, wenn keine da war (§18).
+	var marke_generation: int = -1
+	## Der gewählte Platz; nur bei GEWAEHLT gesetzt.
+	var platz: LadePipeline.GelesenerPlatz = null
+	## Ergebniswert des Adapters bei Scheitern, sonst &"".
+	var adapter_ergebnis: StringName = &""
+	## Aus `klein`; -1, wenn der Eintrag fehlt (§9 Schritt 3).
+	var zuletzt_aktiv: int = -1
+	## Aus `klein`; -1, wenn der Eintrag fehlt.
+	var zielzeit: int = -1
+
+
+var _adapter: SpeicherAdapter
+var _pruefer: RegeldatenPruefer
+var _naechste_id: int
+var _offene_id: int = -1
+var _schritt: _Schritt = _Schritt.RUHT
+var _ergebnis: Ergebnis = Ergebnis.new()
+var _plaetze_antwort: AdapterFormat.LesenAntwort = null
+
+
+## [param adapter] ist der rohe Speicher, [param pruefer] der Port zu Schritt 1,
+## [param erste_auftrag_id] die erste Auftrags-ID, die die Pipeline vergibt.
+func _init(adapter: SpeicherAdapter, pruefer: RegeldatenPruefer, erste_auftrag_id: int = 1) -> void:
+	_adapter = adapter
+	_pruefer = pruefer
+	_naechste_id = erste_auftrag_id
+
+
+## Startet das Laden; ein zweiter Aufruf tut nichts. Das Ergebnis kommt über [signal fertig].
+func starten() -> void:
+	if _schritt != _Schritt.RUHT:
+		return
+	if not _pruefer.klasse_a_gueltig():
+		_ende(Status.REGELDATEN_UNGUELTIG)
+		return
+	_adapter.fertig.connect(_on_fertig)
+	_schritt = _Schritt.BEANSPRUCHEN
+	_auftrag_vergeben()
+	_adapter.beanspruchen(_offene_id, false)
+
+
+## Das Ergebnis; erst nach [signal fertig] sinnvoll.
+func ergebnis() -> Ergebnis:
+	return _ergebnis
+
+
+## Prüft einen Platz: Kennung, Formatversion (1 bis [constant PlatzFormat.FORMAT_VERSION]),
+## Länge und Datenprüfsumme. Liefert null, wenn er nicht gilt. Ein halb geschriebener Platz
+## fällt an Länge oder Prüfsumme durch.
+static func platz_pruefen(name: StringName, bytes: PackedByteArray) -> GelesenerPlatz:
+	if bytes.size() < PlatzFormat.KOPF_BYTES:
+		return null
+	if bytes.slice(0, PlatzFormat.KENNUNG.size()) != PlatzFormat.KENNUNG:
+		return null
+	var formatversion: int = _feld(bytes, _F_FORMAT)
+	if formatversion < 1 or formatversion > PlatzFormat.FORMAT_VERSION:
+		return null
+	if _feld(bytes, _F_LAENGE) != bytes.size():
+		return null
+	if _feld(bytes, _F_PRUEFSUMME) != DatenPruefsumme.fuer_platz(bytes):
+		return null
+	var platz: GelesenerPlatz = GelesenerPlatz.new()
+	platz.name = name
+	platz.bytes = bytes
+	platz.formatversion = formatversion
+	platz.schema_version = _feld(bytes, _F_SCHEMA)
+	platz.regeldaten_version = _feld(bytes, _F_REGELDATEN)
+	platz.generation = _feld(bytes, _F_GENERATION)
+	platz.journal_basis = _feld(bytes, _F_JOURNAL_BASIS)
+	platz.sicherungsnummer = _feld(bytes, _F_NUMMER)
+	platz.spielzeit = _feld(bytes, _F_SPIELZEIT)
+	return platz
+
+
+## Wählt unter zwei Plätzen (null = ungültig): höchste Sicherungsnummer, dann höhere
+## Generation, dann Platz A (Regel 11). Beide null ergibt null.
+static func platz_waehlen(a: GelesenerPlatz, b: GelesenerPlatz) -> GelesenerPlatz:
+	if a == null:
+		return b
+	if b == null:
+		return a
+	if b.sicherungsnummer != a.sicherungsnummer:
+		return b if b.sicherungsnummer > a.sicherungsnummer else a
+	if b.generation != a.generation:
+		return b if b.generation > a.generation else a
+	return a
+
+
+static func _feld(bytes: PackedByteArray, index: int) -> int:
+	return bytes.decode_s64(4 + 8 * index)
+
+
+func _auftrag_vergeben() -> void:
+	_offene_id = _naechste_id
+	_naechste_id += 1
+
+
+func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArray) -> void:
+	if auftrag_id != _offene_id or _schritt == _Schritt.RUHT or _schritt == _Schritt.ENDE:
+		return
+	if ergebnis_wert != &"ok":
+		_ergebnis.adapter_ergebnis = ergebnis_wert
+		_ende(Status.BEANSPRUCHEN_GESCHEITERT if _schritt == _Schritt.BEANSPRUCHEN
+				else Status.LESEN_GESCHEITERT)
+		return
+	match _schritt:
+		_Schritt.BEANSPRUCHEN:
+			_ergebnis.generation = AdapterFormat.bytes_zu_int(daten, 0)
+			if daten.size() >= 16:
+				_ergebnis.marke_generation = AdapterFormat.bytes_zu_int(daten, 8)
+			_schritt = _Schritt.PLAETZE_LESEN
+			_auftrag_vergeben()
+			_adapter.lesen_alle(_offene_id, AdapterFormat.STORE_PLAETZE)
+		_Schritt.PLAETZE_LESEN:
+			_plaetze_antwort = AdapterFormat.antwort_lesen(daten)
+			if _plaetze_antwort == null:
+				_ende(Status.LESEN_GESCHEITERT)
+				return
+			_schritt = _Schritt.KLEIN_LESEN
+			_auftrag_vergeben()
+			_adapter.lesen_alle(_offene_id, AdapterFormat.STORE_KLEIN)
+		_Schritt.KLEIN_LESEN:
+			var klein: AdapterFormat.LesenAntwort = AdapterFormat.antwort_lesen(daten)
+			if klein == null:
+				_ende(Status.LESEN_GESCHEITERT)
+				return
+			_ergebnis.zuletzt_aktiv = _klein_wert(klein, SCHLUESSEL_ZULETZT_AKTIV)
+			_ergebnis.zielzeit = _klein_wert(klein, SCHLUESSEL_ZIELZEIT)
+			_platz_auswerten()
+
+
+func _klein_wert(klein: AdapterFormat.LesenAntwort, schluessel: String) -> int:
+	if not klein.texte.has(schluessel):
+		return -1
+	var wert: PackedByteArray = klein.texte[schluessel]
+	if wert.size() != 8:
+		return -1
+	return AdapterFormat.bytes_zu_int(wert)
+
+
+func _platz_auswerten() -> void:
+	var texte: Dictionary = _plaetze_antwort.texte
+	var a_da: bool = texte.has(PLATZ_A)
+	var b_da: bool = texte.has(PLATZ_B)
+	var a: GelesenerPlatz = platz_pruefen(&"A", texte[PLATZ_A]) if a_da else null
+	var b: GelesenerPlatz = platz_pruefen(&"B", texte[PLATZ_B]) if b_da else null
+	var gewaehlt: GelesenerPlatz = platz_waehlen(a, b)
+	if gewaehlt != null:
+		_ergebnis.platz = gewaehlt
+		_ende(Status.GEWAEHLT)
+	elif a_da or b_da:
+		_ende(Status.BESCHAEDIGT)
+	else:
+		_ende(Status.LEER)
+
+
+func _ende(status: Status) -> void:
+	_schritt = _Schritt.ENDE
+	_ergebnis.status = status
+	if _adapter.fertig.is_connected(_on_fertig):
+		_adapter.fertig.disconnect(_on_fertig)
+	fertig.emit(_ergebnis)
