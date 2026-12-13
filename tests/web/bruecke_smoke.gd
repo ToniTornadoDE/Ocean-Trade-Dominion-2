@@ -15,6 +15,7 @@
 ## - `lesen_alle` (Story 026): ein Base64-Text im Format `AdapterFormat`, leerer Store ergibt `""`.
 ## - `callback` (Story 026): ein Callback aus `JavaScriptBridge.create_callback` erhält genau ein
 ##   Argument, ein Array mit drei Feldern.
+## - `antworten` (Review 026): jeder Auftrag erhält genau eine Antwort (Zähler `BS.anzahl`).
 ## - `durability`: jede Lese-Schreib-Transaktion bittet um `durability: 'strict'`.
 ## Die Szene läuft nur im Preset `testbau`, erreichbar über `?szene=bruecke`. Der Lauf zeigt jede
 ## Prüfung an und schreibt `BRUECKE_SMOKE: ...` in die Konsole. Die statischen Funktionen sind
@@ -29,20 +30,22 @@ const INT64_MAX: int = 9223372036854775807
 const ZAHL_2_53_PLUS_1: int = 9007199254740993
 ## Namen der Prüfungen in Reihenfolge der Konsolenausgabe.
 const PRUEFUNGEN: Array[String] = ["laden", "keine_datenbank", "oeffnen", "beanspruchen", "bigint",
-		"schreiben", "bestaetigung", "loeschen_bis", "lesen_alle", "callback", "durability"]
+		"schreiben", "bestaetigung", "loeschen_bis", "lesen_alle", "callback", "antworten", "durability"]
 ## Wartegrenze je Schritt in Sekunden.
 const WARTE_SEKUNDEN: float = 15.0
 ## Hilfsskript nur für den Test: Antworten sammeln, Datenbank säubern, füllen und lesen, Optionen
 ## von `transaction` mitschreiben. Die Brücke selbst bleibt frei von Testcode.
 const HILFE_JS: String = """
-window.BS = { antw: {}, fertig: false, json: "", optionen: [], roh: IDBDatabase.prototype.transaction };
+window.BS = { antw: {}, anzahl: {}, fertig: false, json: "", optionen: [], roh: IDBDatabase.prototype.transaction };
 (function () {
   const alt = IDBDatabase.prototype.transaction;
   IDBDatabase.prototype.transaction = function (stores, modus, opt) {
     if (modus === "readwrite") BS.optionen.push(JSON.stringify(opt === undefined ? null : opt));
     return alt.apply(this, arguments);
   };
-  LWBruecke.antwortAn(function (a) { BS.antw[a[0]] = [a[1], a[2]]; });
+  // Zählt je Auftrag die Antworten (Review 026: genau eine Antwort je Auftrag).
+  BS.zaehle = function (a) { BS.anzahl[a[0]] = (BS.anzahl[a[0]] || 0) + 1; BS.antw[a[0]] = [a[1], a[2]]; };
+  LWBruecke.antwortAn(BS.zaehle);
   function zahl(r) {
     if (r.result === undefined) return null;
     return r.result.byteLength === 8 ? new DataView(r.result).getBigInt64(0, false).toString() : "ungueltig";
@@ -129,6 +132,8 @@ var _ergebnis: Dictionary = {}
 ## Callback aus `JavaScriptBridge.create_callback`; muss leben, solange die Brücke ihn rufen kann.
 var _callback: JavaScriptObject = null
 var _callback_args: Array = []
+## Auftrags-ID der Callback-Prüfung; ihre Antwort geht an GDScript, nicht an `BS`.
+var _callback_auftrag: int = -1
 
 
 func _ready() -> void:
@@ -241,6 +246,19 @@ static func befund_callback(anzahl: int, laenge: int) -> String:
 	return ""
 
 
+## Prüft den Antwortzähler: Jede Auftrags-ID 1..[param auftraege] außer [param ohne] hat genau
+## eine Antwort. [param anzahl] kommt aus JSON (Schlüssel als Text). "" bei Bestanden.
+static func befund_antworten(anzahl: Dictionary, auftraege: int, ohne: int) -> String:
+	var fehler: PackedStringArray = []
+	for id: int in range(1, auftraege + 1):
+		if id == ohne:
+			continue
+		var n: int = int(anzahl.get(str(id), 0))
+		if n != 1:
+			fehler.append("%d:%d" % [id, n])
+	return "" if fehler.is_empty() else "Aufträge mit anderer Anzahl Antworten: " + ", ".join(fehler)
+
+
 # --- Szene (nur im Web-Build) -------------------------------------------------
 
 func _lauf() -> void:
@@ -277,6 +295,11 @@ func _lauf() -> void:
 	_melde("loeschen_bis", await _pruefe_loeschen_bis(), "Wächter höher, bis Eintrag 2, fremder Store, 8-Byte-Grenze, bis 2^63-1")
 	_melde("lesen_alle", await _pruefe_lesen_alle(), "journal mit Text-Schlüsseln und 4 Einträgen, klein, leer, fremder Store")
 	_melde("callback", await _pruefe_callback(), "create_callback(func(args: Array))")
+	for i: int in 30:
+		await get_tree().process_frame
+	var anzahl: Variant = JSON.parse_string(str(_js("JSON.stringify(BS.anzahl)")))
+	_melde("antworten", befund_antworten(anzahl if anzahl is Dictionary else {}, _auftrag, _callback_auftrag),
+			"%d Aufträge, genau eine Antwort je Auftrag" % _auftrag)
 	var optionen: Array = JSON.parse_string(str(_js("JSON.stringify(BS.optionen)")))
 	_melde("durability", befund_durability(optionen),
 			"%d Transaktionen angefragt; Browser meldet durability=%s" % [optionen.size(), str(_js("LWBruecke.S.durability"))])
@@ -445,11 +468,12 @@ func _pruefe_callback() -> String:
 	var bruecke: JavaScriptObject = JavaScriptBridge.get_interface("LWBruecke")
 	bruecke.call("antwortAn", _callback)
 	_auftrag += 1
+	_callback_auftrag = _auftrag
 	_js("LWBruecke.lesen_alle(%d,'klein')" % _auftrag)
 	var ende: int = Time.get_ticks_msec() + int(WARTE_SEKUNDEN * 1000.0)
 	while _callback_args.is_empty() and Time.get_ticks_msec() < ende:
 		await get_tree().process_frame
-	_js("LWBruecke.antwortAn(function (a) { BS.antw[a[0]] = [a[1], a[2]]; })")
+	_js("LWBruecke.antwortAn(BS.zaehle)")
 	if _callback_args.is_empty():
 		return "Callback nicht gerufen"
 	var laenge: int = -1

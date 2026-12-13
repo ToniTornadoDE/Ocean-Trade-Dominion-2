@@ -588,11 +588,11 @@ stories:
     name: "IdbAdapter: GDScript-Übersetzung zur Brücke"
     file: "production/epics/spielstand/story-027-idb-adapter.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-014"
     name: "Ladepipeline Schritt 5: Abschnitte prüfen und migrieren"
     file: "production/epics/spielstand/story-014-abschnittsmigration.md"

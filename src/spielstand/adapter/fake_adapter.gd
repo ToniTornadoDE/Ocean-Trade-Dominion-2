@@ -130,10 +130,11 @@ static func ohne_datenbank() -> FakeAdapter:
 	return adapter
 
 
-## Öffnet die Datenbank. false, wenn sie fehlt; dann scheitert jeder Auftrag mit
-## [constant GESCHEITERT], ohne Transaktion und ohne Protokollzeile.
-func oeffnen() -> bool:
-	return _datenbank_vorhanden
+## Öffnet die Datenbank und meldet [signal SpeicherAdapter.fertig] noch innerhalb des Aufrufs:
+## [constant OK], oder [constant GESCHEITERT], wenn sie fehlt; dann scheitert jeder Auftrag mit
+## [constant GESCHEITERT], ohne Transaktion und ohne Protokollzeile (ADR-0002 V8).
+func oeffnen(auftrag_id: int) -> void:
+	fertig.emit(auftrag_id, OK if _datenbank_vorhanden else GESCHEITERT, PackedByteArray())
 
 
 ## Stellt den Plan für den nächsten Auftrag mit [param auftrag_id] ein. Der Plan wird beim

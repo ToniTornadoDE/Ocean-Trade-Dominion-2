@@ -23,6 +23,10 @@ const PARAMETER_SCHLUESSEL: String = "szene=schluessel"
 const BRUECKE_SZENE: String = "res://tests/web/bruecke_smoke.tscn"
 ## Startparameter, der die Brücken-Szene wählt.
 const PARAMETER_BRUECKE: String = "szene=bruecke"
+## Szene des Smoke-Laufs des IdbAdapter (Spielstand-Story 027), erreichbar über `?szene=idb_adapter`.
+const IDB_ADAPTER_SZENE: String = "res://tests/web/idb_adapter_smoke.tscn"
+## Startparameter, der die Szene des IdbAdapter wählt.
+const PARAMETER_IDB_ADAPTER: String = "szene=idb_adapter"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -47,6 +51,8 @@ static func waehle_szene(suche: String) -> String:
 			return SCHLUESSEL_SZENE
 		if teil == PARAMETER_BRUECKE:
 			return BRUECKE_SZENE
+		if teil == PARAMETER_IDB_ADAPTER:
+			return IDB_ADAPTER_SZENE
 	return ""
 
 

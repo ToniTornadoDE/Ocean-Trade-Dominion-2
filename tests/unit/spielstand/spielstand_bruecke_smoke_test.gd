@@ -194,3 +194,10 @@ func test_skript_liest_in_nur_lese_transaktion_auf_einem_store() -> void:
 	var s: String = _skript()
 	assert_str(s).contains('t = S.db.transaction([store], "readonly")')
 	assert_str(s).contains("verbinde(texte.concat(eintraege))")
+
+
+func test_antwortzaehler_verlangt_genau_eine_antwort_je_auftrag() -> void:
+	assert_str(Smoke.befund_antworten({"1": 1, "2": 1, "4": 1}, 4, 3)).is_empty()
+	assert_str(Smoke.befund_antworten({"1": 1, "2": 2}, 2, -1)).contains("2:2")
+	assert_str(Smoke.befund_antworten({"1": 1}, 2, -1)).contains("2:0")
+	assert_bool(Smoke.PRUEFUNGEN.has("antworten")).is_true()

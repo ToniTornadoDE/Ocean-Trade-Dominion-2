@@ -1,12 +1,12 @@
 # Story 027: `IdbAdapter` — GDScript-Übersetzung zur Brücke
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 *Quelle: ADR-0002 §1, §3, §5 (Implementation Guidelines); die Verhaltensprüfung im Browser folgt in Story 029.*
 
-- [ ] `IdbAdapter` implementiert alle Funktionen von `SpeicherAdapter`; Signale wie bei `FakeAdapter` (`fertig` mit Auftrags-ID, Ergebnis, Daten).
-- [ ] Alle Callbacks liegen in Mitgliedsvariablen und haben genau einen `Array`-Parameter; ein Test prüft das über die Quelle.
-- [ ] int64-Werte gehen nur als Puffer (oder Base64 nach Story 023) über die Brücke; ein Test mit 2^62+1 kommt bitgleich zurück.
+- [x] `IdbAdapter` implementiert alle Funktionen von `SpeicherAdapter`; Signale wie bei `FakeAdapter` (`fertig` mit Auftrags-ID, Ergebnis, Daten).
+- [x] Alle Callbacks liegen in Mitgliedsvariablen und haben genau einen `Array`-Parameter; ein Test prüft das über die Quelle.
+- [x] int64-Werte gehen nur als Puffer (oder Base64 nach Story 023) über die Brücke; ein Test mit 2^62+1 kommt bitgleich zurück.
 
 ---
 
@@ -56,8 +56,14 @@
 
 ## Files
 
-- `src/spielstand/adapter/idb_adapter.gd`
-- `tests/web/idb_adapter_smoke.gd`
+- `src/spielstand/adapter/idb_adapter.gd` (neu)
+- `src/spielstand/adapter/speicher_adapter.gd` (`@abstract func oeffnen(auftrag_id: int) -> void`)
+- `src/spielstand/adapter/fake_adapter.gd` (`oeffnen` asynchron über `fertig`)
+- `tests/web/idb_adapter_smoke.gd`, `tests/web/idb_adapter_smoke.tscn` (neu)
+- `tests/web/testgeruest_web.gd` (Weiche `?szene=idb_adapter`)
+- `tests/web/bruecke_smoke.gd` (Antwortzähler, Prüfung `antworten`)
+- `tests/unit/spielstand/spielstand_idb_adapter_test.gd` (neu)
+- `tests/unit/spielstand/spielstand_fake_adapter_fehler_test.gd`, `spielstand_fake_adapter_test.gd`, `spielstand_bruecke_smoke_test.gd` (an `oeffnen` und den Zähler angepasst)
 
 ---
 
@@ -73,7 +79,7 @@
 **Required evidence**:
 - Integration: Chromium-Lauf über das Playwright-Plugin im Preset `testbau`, Protokoll in `production/qa/evidence/spielstand-idb-adapter.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `production/qa/evidence/spielstand-idb-adapter.md` (Chromium BESTANDEN)
 
 ---
 
@@ -81,3 +87,20 @@
 
 - Depends on: `production/epics/spielstand/story-026-bruecke-schreiben-lesen.md`, `production/epics/spielstand/story-004-fake-adapter-kern.md`
 - Unlocks: Story 028, 029
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-13
+**Criteria**: 3/3 passing
+- AC 1: `test_adapter_implementiert_alle_funktionen_des_speicher_adapters`, `test_ohne_bruecke_scheitern_oeffnen_und_auftraege_im_selben_aufruf`. Dazu im Chromium-Lauf die Prüfungen oeffnen, beanspruchen, ergebnisse, wiederoeffnen und keine_datenbank.
+- AC 2: `test_jeder_callback_liegt_in_einer_mitgliedsvariable_mit_einem_array_parameter` (Quelltest).
+- AC 3: `test_base64_rundweg_mit_2_hoch_62_plus_1_ist_bitgleich` (headless) und Chromium-Prüfung `int64` (IndexedDB-Rundweg bytegleich).
+**Test Evidence**: `production/qa/evidence/spielstand-idb-adapter.md`, Screenshots unter `production/qa/evidence/story-027-idb-adapter/`.
+**Eigene Entscheidungen**:
+- Der Adapter lädt das Brücken-Skript beim ersten `oeffnen`. Ohne Brücke (headless) scheitert jeder Auftrag noch im selben Aufruf. `_init` bleibt frei von Seiteneffekten.
+- Unbekannte Ergebnistexte der Brücke werden wie `keine_datenbank` zu `&"gescheitert"`.
+- Es darf nur ein IdbAdapter je Seite leben, weil die Brücke genau einen Callback kennt (im Doc-Kommentar vermerkt).
+- Der Adapter enthält keine Abfrage `OS.has_feature`, die Wahl trifft der Host.
+**Abweichungen**: Der Brief nennt drei Tests mit dem alten `oeffnen() -> bool`. Tatsächlich nutzte ein Test (`test_ohne_datenbank_scheitert_das_oeffnen`) es mit zwei Aufrufen. Ein zweiter Test (`test_schnittstelle_hat_signal_fertig_und_die_vier_funktionen`) zählte die Funktionen der Schnittstelle und heißt jetzt `..._fuenf_funktionen`.

@@ -373,12 +373,21 @@ func test_wachter_gilt_auch_bei_verzoegerung_und_meldet_woanders_geoeffnet() -> 
 # AC3: fehlende Datenbank
 
 func test_ohne_datenbank_scheitert_das_oeffnen() -> void:
-	# Act
-	var adapter: FakeAdapter = FakeAdapter.ohne_datenbank()
+	# Arrange
+	var ohne: FakeAdapter = FakeAdapter.ohne_datenbank()
+	var mit: FakeAdapter = FakeAdapter.new()
+	var meldungen: Array = []
+	var merken: Callable = func(id: int, ergebnis: StringName, daten: PackedByteArray) -> void:
+		meldungen.append([id, String(ergebnis), daten.size()])
+	ohne.fertig.connect(merken)
+	mit.fertig.connect(merken)
 
-	# Assert
-	assert_bool(adapter.oeffnen()).is_false()
-	assert_bool(FakeAdapter.new().oeffnen()).is_true()
+	# Act
+	ohne.oeffnen(7)
+	mit.oeffnen(8)
+
+	# Assert: fertig kommt noch im selben Aufruf, ohne Daten (ADR-0002 V8)
+	assert_array(meldungen).is_equal([[7, "gescheitert", 0], [8, "ok", 0]])
 
 
 func test_ohne_datenbank_liefert_beanspruchen_einen_fehler_und_nichts_wird_geschrieben() -> void:

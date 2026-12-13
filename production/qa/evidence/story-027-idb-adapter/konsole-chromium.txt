@@ -1,0 +1,14 @@
+Total messages: 12 (Errors: 0, Warnings: 0)
+
+[LOG] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org @ http://127.0.0.1:8945/index.js:452
+[LOG] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL @ http://127.0.0.1:8945/index.js:452
+[LOG] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support. @ http://127.0.0.1:8945/index.js:452
+[LOG] Testgerüst bereit @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG oeffnen - BESTANDEN | fertig asynchron @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG beanspruchen - BESTANDEN | Generation 1 als Bytes @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG int64 - BESTANDEN | Wert 4000000000000001, gelesen 00000000014100000008400000000000000100000000087761656368746572000000080000000000000001 @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG ergebnisse - BESTANDEN | Generation 0 unter Wächter 1; fremder Store @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG wiederoeffnen - BESTANDEN | schliessen, oeffnen, lesen_alle @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG keine_datenbank - BESTANDEN | open wirft; danach schreiben @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: PRUEFUNG antworten - BESTANDEN | 10 Aufträge @ http://127.0.0.1:8945/index.js:452
+[LOG] IDB_ADAPTER_SMOKE: ENDE urteil=BESTANDEN @ http://127.0.0.1:8945/index.js:452

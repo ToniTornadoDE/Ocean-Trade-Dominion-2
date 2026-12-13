@@ -17,6 +17,15 @@ extends RefCounted
 signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 
 
+## (ADR-0002 V8) Öffnet die Datenbank mit den drei Stores, vor jedem anderen Auftrag, einmal je
+## Verbindung; nach dem Schließen im Wiederholungsweg von §17 ist genau ein erneutes Öffnen
+## zulässig. Asynchron wie alle Aufträge: das Ergebnis kommt über [signal fertig] mit leerem
+## [code]daten[/code], nur &"ok" oder &"gescheitert" (fehlende Datenbank, scheiterndes Öffnen;
+## onblocked ist kein Fehler). Danach scheitert jeder Auftrag mit &"gescheitert", ohne
+## Transaktion (Spielstand AC-34).
+@abstract func oeffnen(auftrag_id: int) -> void
+
+
 ## Beansprucht die nächste Generation über alle drei Stores, liest und löscht die Marke
 ## ersetzen_offen. [param ersetzen_marke] true: schreibt die Marke mit der neuen
 ## Generation (§18). [code]daten[/code]: neue Generation (8 Byte BE), danach der Wert der

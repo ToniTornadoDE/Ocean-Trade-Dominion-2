@@ -1,0 +1,31 @@
+[     372ms] [LOG] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org @ http://127.0.0.1:8945/index.js:452
+[     489ms] [LOG] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL @ http://127.0.0.1:8945/index.js:452
+[     563ms] [LOG] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support. @ http://127.0.0.1:8945/index.js:452
+[     585ms] [LOG] Testgerüst bereit @ http://127.0.0.1:8945/index.js:452
+[     603ms] [LOG] Smoke-Lauf Brücke (Spielstand-Story 025) @ http://127.0.0.1:8945/index.js:452
+[     604ms] [LOG] laden: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[     604ms] [LOG] BRUECKE_SMOKE: PRUEFUNG laden - BESTANDEN | 13544 Zeichen aus res://, eval @ http://127.0.0.1:8945/index.js:452
+[    1351ms] [LOG] keine_datenbank: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[    1352ms] [LOG] BRUECKE_SMOKE: PRUEFUNG keine_datenbank - BESTANDEN | open wirft; open scheitert mit VersionError @ http://127.0.0.1:8945/index.js:452
+[    1854ms] [LOG] oeffnen: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[    1857ms] [LOG] BRUECKE_SMOKE: PRUEFUNG oeffnen - BESTANDEN | Stores journal,klein,plaetze @ http://127.0.0.1:8945/index.js:452
+[    6367ms] [LOG] beanspruchen: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[    6367ms] [LOG] BRUECKE_SMOKE: PRUEFUNG beanspruchen - BESTANDEN | 5 Fälle: leer, zweimal, mit Marke, Marke schreiben, Marke lesen @ http://127.0.0.1:8945/index.js:452
+[    9959ms] [LOG] bigint: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[    9960ms] [LOG] BRUECKE_SMOKE: PRUEFUNG bigint - BESTANDEN | 2^53+1, 2^63-1, beschädigter Eintrag @ http://127.0.0.1:8945/index.js:452
+[   15992ms] [LOG] schreiben: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   15993ms] [LOG] BRUECKE_SMOKE: PRUEFUNG schreiben - BESTANDEN | 7 Fälle: plaetze, Wächter höher, leerer Wert, Journal 16 Byte, klein, Wächter klein, fremder Store @ http://127.0.0.1:8945/index.js:452
+[   20894ms] [LOG] bestaetigung: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   20895ms] [LOG] BRUECKE_SMOKE: PRUEFUNG bestaetigung - BESTANDEN | Quota geworfen, Quota als Abbruch, onerror, abort, danach ok @ http://127.0.0.1:8945/index.js:452
+[   25797ms] [LOG] loeschen_bis: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   25797ms] [LOG] BRUECKE_SMOKE: PRUEFUNG loeschen_bis - BESTANDEN | Wächter höher, bis Eintrag 2, fremder Store, 8-Byte-Grenze, bis 2^63-1 @ http://127.0.0.1:8945/index.js:452
+[   27895ms] [LOG] lesen_alle: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   27898ms] [LOG] BRUECKE_SMOKE: PRUEFUNG lesen_alle - BESTANDEN | journal mit Text-Schlüsseln und 4 Einträgen, klein, leer, fremder Store @ http://127.0.0.1:8945/index.js:452
+[   28066ms] [LOG] callback: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   28067ms] [LOG] BRUECKE_SMOKE: PRUEFUNG callback - BESTANDEN | create_callback(func(args: Array)) @ http://127.0.0.1:8945/index.js:452
+[   31162ms] [LOG] antworten: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   31162ms] [LOG] BRUECKE_SMOKE: PRUEFUNG antworten - BESTANDEN | 35 Aufträge, genau eine Antwort je Auftrag @ http://127.0.0.1:8945/index.js:452
+[   31162ms] [LOG] durability: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   31163ms] [LOG] BRUECKE_SMOKE: PRUEFUNG durability - BESTANDEN | 24 Transaktionen angefragt; Browser meldet durability=strict @ http://127.0.0.1:8945/index.js:452
+[   31163ms] [LOG] Urteil: BESTANDEN @ http://127.0.0.1:8945/index.js:452
+[   31163ms] [LOG] BRUECKE_SMOKE: ENDE urteil=BESTANDEN @ http://127.0.0.1:8945/index.js:452
