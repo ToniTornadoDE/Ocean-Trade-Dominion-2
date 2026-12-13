@@ -27,6 +27,10 @@ const PARAMETER_BRUECKE: String = "szene=bruecke"
 const IDB_ADAPTER_SZENE: String = "res://tests/web/idb_adapter_smoke.tscn"
 ## Startparameter, der die Szene des IdbAdapter wählt.
 const PARAMETER_IDB_ADAPTER: String = "szene=idb_adapter"
+## Szene der Web-Verifikation der Datenschicht (Weltdaten-Story 005), erreichbar über `?szene=weltdaten`.
+const WELTDATEN_SZENE: String = "res://tests/web/weltdaten_verifikation.tscn"
+## Startparameter, der die Weltdaten-Szene wählt.
+const PARAMETER_WELTDATEN: String = "szene=weltdaten"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -53,6 +57,8 @@ static func waehle_szene(suche: String) -> String:
 			return BRUECKE_SZENE
 		if teil == PARAMETER_IDB_ADAPTER:
 			return IDB_ADAPTER_SZENE
+		if teil == PARAMETER_WELTDATEN:
+			return WELTDATEN_SZENE
 	return ""
 
 

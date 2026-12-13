@@ -1,0 +1,10 @@
+Total messages: 8 (Errors: 0, Warnings: 0)
+
+[LOG] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org @ http://127.0.0.1:8946/index.js:452
+[LOG] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL @ http://127.0.0.1:8946/index.js:452
+[LOG] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support. @ http://127.0.0.1:8946/index.js:452
+[LOG] Testgerüst bereit @ http://127.0.0.1:8946/index.js:452
+[LOG] WELTDATEN_WEB: PLATTFORM web @ http://127.0.0.1:8946/index.js:452
+[LOG] WELTDATEN_WEB: ABDRUCK abdruck=add818d2dc6ebd1c2748ab388277481550604b01ba360fbbebb597f8deafeb1b referenz=add818d2dc6ebd1c2748ab388277481550604b01ba360fbbebb597f8deafeb1b gleich=true @ http://127.0.0.1:8946/index.js:452
+[LOG] WELTDATEN_WEB: DATEI res://assets/data/spielstand/spielstand_werte.json groesse=726 sha256=69640876c53d1d322871d8e22621d13415cb84b9cc42daee5d5d23b6a638fdfb import_datei=false @ http://127.0.0.1:8946/index.js:452
+[LOG] WELTDATEN_WEB: ENDE urteil=BESTANDEN @ http://127.0.0.1:8946/index.js:452

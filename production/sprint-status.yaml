@@ -642,11 +642,11 @@ stories:
     name: "Verifikation im Web-Export (Chromium, Exportfilter)"
     file: "production/epics/weltdaten/story-005-verifikation-web-export.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "weltdaten-016"
     name: "Bauwerkzeug, Umrissprüfung und Zerlegung in Strecken"
     file: "production/epics/weltdaten/story-016-bau-umriss-segmentierung.md"
