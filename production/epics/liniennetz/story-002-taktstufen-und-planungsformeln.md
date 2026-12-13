@@ -97,3 +97,6 @@ Eine Linie speichert nur den Stufen-Index; die Sekunden kommen beim Rechnen aus 
 - Eigene Entscheidungen: Fehler als `Taktstufen.Ergebnis` (`ok`, `wert = -1`), kein Standardwert. Netz-Eingabe als `Array[Vector2i]` (x = Häfen, y = Stufen-Index). `e_etappe`, `ereignisse_pro_tag` und der `Fehlerzaehler` für `rund_div` sind Parameter. Weniger als 2 Häfen ist ein Fehler.
 - Die Klasse hält keinen Zustand; die Prüfsummen-Unveränderlichkeit bei geändertem `e_etappe` ist durch den Test belegt (Netzwert hängt nicht von `e_etappe` ab).
 - AC-33 bleibt in der GDD vorläufig (`ereignisse_pro_tag`).
+
+
+Unabhängiger Review 2026-12-13: APPROVED MIT ANMERKUNGEN. Test ereignisse_null prüft jetzt den Fehlerzähler (E = 1), Doc-Kommentare für Ergebnis.gut/fehler ergänzt. Hinweis: Der AC-33-Teil „e_etappe ändert die Zustandsprüfsumme nicht“ ist nur indirekt belegt (Klasse ohne Zustand); echter Prüfsummen-Beleg gehört in die Integration. story-done: COMPLETE.

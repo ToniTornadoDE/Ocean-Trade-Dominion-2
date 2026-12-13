@@ -145,5 +145,6 @@ func test_seam_journal_modus_und_e_p_lesbar() -> void:
 	speicher.ausliefern()
 	assert_int(speicher.journal_anzahl()).is_equal(1)
 	var kern: Kern = SzFabrik.sz_bauen().kern
-	assert_int(s.fehler_lesen(kern)).is_equal(kern.fehler_wert())
+	assert_int(s.fehler_lesen(kern)).is_equal(0)
+	assert_bool(s.pruefsumme_lesen(kern) != -1).is_true()
 	assert_int(s.pruefsumme_lesen(kern)).is_equal(s.pruefsumme_lesen(kern))

@@ -22,12 +22,14 @@ class Ergebnis extends RefCounted:
 	## Das Ergebnis in Ganzzahlen; `KEINE` bei einem Fehler.
 	var wert: int = KEINE
 
+	## Gültiges Ergebnis mit dem Wert [param w].
 	static func gut(w: int) -> Ergebnis:
 		var e: Ergebnis = Ergebnis.new()
 		e.ok = true
 		e.wert = w
 		return e
 
+	## Fehlerergebnis: `ok` ist falsch, `wert` ist `KEINE`.
 	static func fehler() -> Ergebnis:
 		return Ergebnis.new()
 

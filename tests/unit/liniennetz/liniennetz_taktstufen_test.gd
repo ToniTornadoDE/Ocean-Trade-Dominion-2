@@ -81,3 +81,4 @@ func test_ereignisse_null_zaehlt_fehler() -> void:
 	var a: Taktstufen.Ergebnis = t.anteil_pm([Vector2i(4, 3)] as Array[Vector2i], 3, 0, s)
 	assert_int(a.wert).is_equal(0)
 	assert_bool(a.ok).is_true()
+	assert_int(s.wert).is_equal(1)

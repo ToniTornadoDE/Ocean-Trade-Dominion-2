@@ -16,14 +16,17 @@ var buchen: Callable = Callable()
 var antworten: Array[Dictionary] = []
 
 
+## [param version_] ist die Modulversion des Doubles.
 func _init(version_: int = 1) -> void:
 	super._init(&"investitionen", version_)
 
 
+## Die Kommandoart [constant ART].
 func kommandoarten() -> Array[StringName]:
 	return [ART]
 
 
+## Ruft [member pruefer] und protokolliert die Antwort.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
 	var ok: bool = true
@@ -34,6 +37,7 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	return ergebnis
 
 
+## Ruft [member buchen] und protokolliert den Betrag.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	var wirkung: Wirkung = Wirkung.new()
 	var betrag: int = 0

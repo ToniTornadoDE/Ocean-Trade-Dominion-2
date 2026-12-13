@@ -40,6 +40,7 @@ static func stuendlich(anfang_s: int, anzahl: int) -> Array[int]:
 	return zeiten
 
 
+## Protokolliert Sekunde und Argumente und ruft [member empfaenger].
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	super.ereignis_behandeln(ereignis)
 	protokoll.append({&"sekunde": ereignis.zeit, &"besitzer": _besitzer,

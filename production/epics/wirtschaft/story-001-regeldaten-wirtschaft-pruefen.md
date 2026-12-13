@@ -14,7 +14,7 @@
 **Requirement**: `TR-wirtschaft-002`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Wirtschaft liest elf Werte aus den Regeldaten der Klasse A: `skala_geld`, `erloes_grund`, `erloes_je_sm`, `startkapital`, `zins_bp`, `zinsdeckel_pm`, `tilgung_pm`, `rahmen_pm` und `perioden_max`. Diese Story baut den schreibgeschützten Zugriff und die Bereichsprüfung, die garantiert, dass keine Formel überläuft. `kaufpreis` und `betriebskosten_tag` sind Felder der Weltdaten; ihre Grenzen prüft der Lader des Epics `weltdaten` (Stories 006 und 008). Die Story folgt dem Muster der Regeldaten-Story des Epics `liniennetz`.
+Wirtschaft liest elf Werte: neun aus den Regeldaten der Klasse A (`skala_geld`, `erloes_grund`, `erloes_je_sm`, `startkapital`, `zins_bp`, `zinsdeckel_pm`, `tilgung_pm`, `rahmen_pm` und `perioden_max`) und zwei Felder je Schiffsklasse aus den Weltdaten (`kaufpreis`, `betriebskosten_tag`). Diese Story baut für die neun Regeldaten-Werte den schreibgeschützten Zugriff und die Bereichsprüfung, die garantiert, dass keine Formel überläuft. Die zwei Weltdaten-Felder gehören nicht dazu; ihre Grenzen prüft der Lader des Epics `weltdaten` (Stories 006 und 008). Die Story folgt dem Muster der Regeldaten-Story des Epics `liniennetz`.
 
 **ADR Governing Implementation**: ADR-0004: Regeldaten, Weltdaten und Datenformat; ADR-0002: Spielstand und Speicher-Port (int64 ohne Bitverlust)
 **ADR Decision Summary**: Spielregelwerte der Klasse A stehen in den Regeldaten, werden beim Laden gegen ihre Bereiche geprüft und im Code nie als Literale wiederholt; eine unzulässige Regeldatei bricht das Laden ab. Geld bleibt int64 ohne Umweg über eine JS-Zahl.
@@ -93,3 +93,6 @@ Wirtschaft liest elf Werte aus den Regeldaten der Klasse A: `skala_geld`, `erloe
 ## Completion Notes
 
 Umgesetzt 2026-12-13. `WirtschaftRegeldaten` mit `pruefen` (9 Ints) und `aus_abschnitt` (Text-Ganzzahlen, ADR-0004 §2). Entscheidungen: `skala_geld` ist genau 100 (Min = Max); die Summenprüfung läuft nur, wenn beide Erlöswerte einzeln im Bereich liegen, und nennt dann beide Namen; Fixtures WA0/WA-R bleiben Story 007 (Test baut WA0 im Code). Review: Selbstprüfung der Kernphasen, keine BLOCKING-Befunde. Suite: eigene 9 Fälle grün; 3 fremde Fehlschläge (spielstand_bruecke_smoke, spielstand_fake_adapter, simulationskern_fehler_melden) von parallelen Instanzen.
+
+
+Unabhängiger Review 2026-12-13: APPROVED. Kontext-Text korrigiert: „elf Werte“ = neun Regeldaten-Werte (diese Story) plus zwei Weltdaten-Felder (kaufpreis, betriebskosten_tag; Epic weltdaten); Code und GDD stimmen überein. story-done: COMPLETE.

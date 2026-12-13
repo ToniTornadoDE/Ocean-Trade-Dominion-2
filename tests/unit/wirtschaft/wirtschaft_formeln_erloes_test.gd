@@ -31,12 +31,11 @@ func test_ac1_erloes_tabelle_ohne_fehler() -> void:
 
 func test_ac1_gleicher_hafen_und_fehlendes_paar_nur_grundanteil() -> void:
 	var welt: WeltdatenW1 = WeltdatenW1.new()
-	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	# `erloes_je_teu` nimmt keinen Fehlerzähler: E bleibt über die Signatur unberührt.
 	for paar: Array in [[1, 1], [1, 99]]:
 		var je_teu: int = WirtschaftFormeln.erloes_je_teu(2000, 50, welt.distanz(paar[0], paar[1]))
 		assert_int(je_teu).is_equal(2000)
 		assert_int(WirtschaftFormeln.erloes(10, je_teu)).is_equal(20000)
-	assert_int(fehler.wert).is_equal(0)
 
 
 func test_ac1_w1_paare_mit_wa0() -> void:

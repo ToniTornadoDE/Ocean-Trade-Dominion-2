@@ -96,3 +96,6 @@ Die Story baut drei reine Formeln: `erloes_je_teu(herkunft, ziel)` und `erloes`,
 **Entscheidungen**: `naechster_stichtag(t, fehler)` und `periode_nr(t_stichtag, fehler)` nehmen einen `Fehlerzaehler`, weil `Festkomma.ab_div` ihn verlangt; der Divisor ist konstant, der Zähler steigt nie. `erloes_je_teu(grund, je_sm, distanz)` und `erloes` sind ohne Fehlerzähler (rein). Die Distanz holt der Aufrufer aus den Weltdaten (im Test `WeltdatenW1`).
 **Files**: `src/systeme/wirtschaft/wirtschaft_formeln.gd`, `tests/unit/wirtschaft/wirtschaft_formeln_erloes_test.gd`
 **Suite**: `bash tools/ci/run-tests.sh` Exit 0, 1236 Tests, 0 Fehler.
+
+
+Unabhängiger Review 2026-12-13: APPROVED. Wirkungslose E-Assertion im Test entfernt (die Signatur von erloes_je_teu hat keinen Fehlerzähler). story-done: COMPLETE.
