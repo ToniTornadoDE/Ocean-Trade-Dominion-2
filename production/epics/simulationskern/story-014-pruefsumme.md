@@ -1,12 +1,12 @@
 # Story 014: Prüfsumme des Simulationszustands
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Prüfsumme des Zustands beweist den Determinismus (Regel 10). Sie läuft üb
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-16** GIVEN die Wortfolgen [5, 7] und [] sowie eine Folge aus 64 Wörtern, WHEN die Prüfsumme rechnet, THEN ist h1 von [5, 7] gleich 1431104176, [] ergibt 2^31 + 1, und die Änderung eines beliebigen einzelnen Worts ändert die Prüfsumme.
-- [ ] **AC-17** GIVEN zwei Spielstände, die sich nur in Generation, Sicherungsnummer, `zuletzt_aktiv`, Datenprüfsumme, Versuchszähler, Fensterwerten, Nachweis-Ergebnissen, Kontrollaufträgen und Zwischenständen unterscheiden, WHEN die Prüfsumme rechnet, THEN ist sie gleich; dasselbe gilt für einen Unterschied nur in `journal_basis`.
+- [x] **AC-16** GIVEN die Wortfolgen [5, 7] und [] sowie eine Folge aus 64 Wörtern, WHEN die Prüfsumme rechnet, THEN ist h1 von [5, 7] gleich 1431104176, [] ergibt 2^31 + 1, und die Änderung eines beliebigen einzelnen Worts ändert die Prüfsumme.
+- [x] **AC-17** GIVEN zwei Spielstände, die sich nur in Generation, Sicherungsnummer, `zuletzt_aktiv`, Datenprüfsumme, Versuchszähler, Fensterwerten, Nachweis-Ergebnissen, Kontrollaufträgen und Zwischenständen unterscheiden, WHEN die Prüfsumme rechnet, THEN ist sie gleich; dasselbe gilt für einen Unterschied nur in `journal_basis`.
 
 ---
 
@@ -58,6 +58,7 @@ Die Prüfsumme des Zustands beweist den Determinismus (Regel 10). Sie läuft üb
 
 - `src/kern/pruefsumme.gd`
 - `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd`
+- `src/kern/pruefsumme.gd.uid`, `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd.uid` (vom Editor erzeugt)
 
 ---
 
@@ -73,7 +74,7 @@ Die Prüfsumme des Zustands beweist den Determinismus (Regel 10). Sie läuft üb
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 15 Testfunktionen, Suite Exit 0
 
 ---
 
@@ -81,3 +82,15 @@ Die Prüfsumme des Zustands beweist den Determinismus (Regel 10). Sie läuft üb
 
 - Depends on: `story-001-wertbaum-kodierer.md`, `story-002-festkomma-arithmetik.md`, `story-008-fachsystem-basis-und-modul-registrieren.md`
 - Unlocks: `story-023-nachholen-in-scheiben.md`, `story-026-fork-tiefe-kopie.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 2/2 passing (AC-16, AC-17), none deferred
+**Deviations**: None. Kein Code in `src/kern/kern.gd`, keine ADR berührt.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_pruefsumme_test.gd`, 15 Tests, Suite `bash tools/ci/run-tests.sh` Exit 0 (406 Testfälle)
+**Reviewed by**: self, no independent review (`/code-review` selbst gelesen; Engine-Helferagent nicht startbar)
+
+## Calls beyond the design
+- Abschnitt `kern` steht vor den Systemen der Systemordnung (`ZAEHLENDE_ABSCHNITTE` in `src/kern/pruefsumme.gd`); das GDD sagt nur "Systemschlüssel sortiert", die Story "Systemordnung". Drift-Wächter-Test gegen `Kern.SYSTEMORDNUNG`. · kept 2026-12-13
+- Wortfolge je Abschnitt: Schlüsseltext (Länge + Byte-Wörter), Version (2 Wörter), dann die Wörter der kanonischen Kodierung der Werteliste, mit je einem Wort Typmarke je Wert. Das GDD beschreibt Typmarken nicht; sie trennen Ganzzahl von Text. (`woerter_aus_bytes`) · kept 2026-12-13
+- Offen: Das Kern-Abschnitt-Schreiben (Fehlerzähler E, Warteschlange) fehlt; es gehört zu der Story, die die Felder des Kerns anlegt. `Pruefsumme.ueber_abschnitte` nimmt den `kern`-Abschnitt als `AbschnittSchreiber` entgegen.
