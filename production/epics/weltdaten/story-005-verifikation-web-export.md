@@ -95,3 +95,11 @@ Exportfilter für `*.json` im Web-Preset prüfen und setzen, falls er fehlt; die
 ## Calls beyond the design
 - Exportfilter: kein eigener `*.json`-Filter, das Preset Testbau bleibt unverändert. `all_resources` exportiert die JSON schon roh ohne `.import` (Probe-Export und Chromium-Lauf). Beleg `production/qa/evidence/weltdaten-web-verifikation.md` · kept 2026-12-13
 - Beispieldatei `assets/data/spielstand/spielstand_werte.json` (einzige Datei unter `assets/data/`). Ihr Hash steht nicht im Test, weil sie dem Spielstand-Epic gehört; Quelle und Paket werden je Lauf verglichen · kept 2026-12-13
+
+### Review 2026-12-13 (unabhängig, lead-programmer)
+
+Urteil APPROVED WITH SUGGESTIONS, story-done COMPLETE; Status bleibt Complete. Kein blockierender Befund. Offen, gesammelt für den nächsten Chromium-Lauf (jede Änderung an `tests/web/weltdaten_verifikation.gd` macht den bestehenden Beleg ungültig):
+
+- Die Rückgabewerte von `HashingContext.start` und `update` in `sha256()` werden nicht geprüft; ein leerer Hash würde nicht als Befund gemeldet.
+- Der Quell-Hash der Beispieldatei steht nur im Beleg, nicht im Konsolenprotokoll; das Urteil `BESTANDEN` hängt nicht vom Hash ab. Empfehlung: optionaler Sollwert in `messen()`, dazu Export-Datum oder PCK-Hash im Stamp.
+- Die lokale Variable `zeilen` in `_ready()` verdeckt die gleichnamige Funktion.
