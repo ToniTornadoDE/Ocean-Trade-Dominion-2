@@ -1,0 +1,51 @@
+{
+	"quelle": "design/gdd/simulationskern.md, Klasse B: Planungsformeln (Beispiele)",
+	"klasse_b": {
+		"frame_us": 16667,
+		"render_us": 6000,
+		"reserve_us": 2000,
+		"budget_min_us": 2000,
+		"budget_max_us": 10000,
+		"puffer_max": 65536,
+		"zwischenstand_us": 10000,
+		"fork_us": 10000,
+		"q_ns_deckel": 1000000000,
+		"nachhol_abwesenheit_s": 172800,
+		"ereignisse_pro_tag": 2880,
+		"c_e_us": 347
+	},
+	"scheiben_budget": {
+		"normal": { "render_us": 6000, "erwartet": 8667 },
+		"render_sehr_hoch": { "render_us": 30000, "erwartet_ist_budget_min": true },
+		"render_null_deckelt": { "render_us": 0, "erwartet_ist_budget_max": true }
+	},
+	"scheiben_anzahl": {
+		"abwesenheit_null": { "abwesenheit_s": 0, "rechenzeit_us": 1999987, "erwartet": 0 },
+		"rechenzeit_null": { "abwesenheit_s": 172800, "rechenzeit_us": 0, "erwartet": 1 },
+		"zwei_tage": { "abwesenheit_s": 172800, "rechenzeit_us": 1999987, "erwartet": 231 }
+	},
+	"q_ns": {
+		"mittel": { "ereignisse_pro_tag": 2880, "c_e_us": 347, "erwartet": 11566 },
+		"deckel": { "ereignisse_pro_tag": 1000000, "c_e_us": 1000000, "erwartet_ist_deckel": true }
+	},
+	"nachhol_rechenzeit": {
+		"abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 1999987
+	},
+	"ereignis_puffer": {
+		"ueberspringen": { "zeitraffer_us": 0, "abwesenheit_s": 172800, "erwartet": 0 },
+		"zwei_tage": { "zeitraffer_us": 3000000, "abwesenheit_s": 172800, "erwartet": 5760 },
+		"neunzig_tage": { "zeitraffer_us": 3000000, "abwesenheit_s": 7776000, "erwartet_ist_puffer_max": true },
+		"abwesenheit_null": { "zeitraffer_us": 3000000, "abwesenheit_s": 0, "erwartet": 0 }
+	},
+	"nachhol_wandzeit": { "scheiben_anzahl": 231, "scheiben_budget_us": 8667, "erwartet": 3850077 },
+	"nachhol_tempo": { "scheiben_budget_us": 8667, "q_ns": 11574, "erwartet": 44929 },
+	"kontroll_rechenzeit": {
+		"k3": { "k": 3, "fenster_s": [172800, 172800, 172800, 172800], "abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 8039948 },
+		"k0": { "k": 0, "fenster_s": [], "abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 0 },
+		"k1": { "k": 1, "fenster_s": [172800], "abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 2009987 },
+		"k5": { "k": 5, "fenster_s": [172800, 172800, 172800, 172800, 172800, 172800], "abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 12059922 },
+		"fenster_null_zaehlt_nicht": { "k": 3, "fenster_s": [172800, 0, 172800, 172800], "abwesenheit_s": 172800, "q_ns": 11574, "erwartet": 6029961 },
+		"abwesenheit_null": { "k": 3, "fenster_s": [172800, 172800, 172800, 172800], "abwesenheit_s": 0, "q_ns": 11574, "erwartet": 0 }
+	},
+	"prognose_rechenzeit": { "horizont_s": 7200, "q_ns": 11574, "erwartet": 93332 }
+}

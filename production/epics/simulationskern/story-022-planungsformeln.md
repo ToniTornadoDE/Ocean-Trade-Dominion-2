@@ -1,12 +1,12 @@
 # Story 022: Planungsformeln der Klasse B
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -74,7 +74,7 @@ Die Klasse-B-Formeln planen Rechenzeit und Speicher: `scheiben_budget`, `scheibe
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_planungsformeln_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 10 Tests grün
 
 ---
 
@@ -82,3 +82,15 @@ Die Klasse-B-Formeln planen Rechenzeit und Speicher: `scheiben_budget`, `scheibe
 
 - Depends on: `story-002-festkomma-arithmetik.md`, `story-005-ports-uhr-scheibe-speicher.md`
 - Unlocks: `story-023-nachholen-in-scheiben.md`, `story-035-kontingente-ergebnis-und-rest.md`
+
+## Completion Notes
+**Completed**: 2026-12-13
+**Criteria**: 2/2 passing (AC-27, AC-28), nichts zurückgestellt
+**Deviations**: Engine Notes verlangen `rund_div`; die Beispiele der GDD (`prognose_rechenzeit` 93332, `q_ns` 11566) verlangen abschneidende Division. Umgesetzt ist Abschneiden, siehe Kopfkommentar in `planung.gd`. Eine Klasse-B-Datei gibt es noch nicht; `Planung` nimmt deren Werte als Parameter, die Fixture hält die Beispielwerte.
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_planungsformeln_test.gd` (10 Tests, Suite 363/363 grün)
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Abschneidende Ganzzahldivision statt `rund_div` in allen Planungsformeln (`src/kern/planung.gd`) · kept 2026-12-13
+- Planungswerte als Parameter statt Lesen einer Datei; kein Anschluss an `kern.gd` (`src/kern/planung.gd`) · kept 2026-12-13
+- `kontroll_rechenzeit` nimmt `fenster_s` als `Array[int]` der Länge l; fehlende Einträge zählen 0 (`src/kern/planung.gd`) · kept 2026-12-13
