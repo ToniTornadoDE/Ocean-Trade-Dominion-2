@@ -1,12 +1,12 @@
 # Story 008: Prüfkette von `takt_setzen`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-13
 
 ## Context
 
@@ -34,10 +34,10 @@
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-37 (Zeilen `takt_setzen`)** GIVEN je genau ein Fehler und sonst gültige Eingaben, WHEN die Prüfung läuft, THEN lautet der Grund: nie vergebene Kennung `linie_unbekannt`; Linie von Besitzer 1, Kommando von Besitzer 2 `nicht_besitzer`; aufgelöste Linie `linie_aufgeloest`; Stufe 4 `takt_ungueltig`; Stufe gleich der aktuellen `takt_unveraendert`. Log-Länge, Zähler, Prüfsumme und E bleiben unverändert.
-- [ ] Bei mehreren Fehlern gilt der zuerst genannte Grund (ein Fall mit zwei Verstößen je benachbartem Paar).
-- [ ] **AC-54 (Prüfteil)** GIVEN ein Zustand ohne die Linie, WHEN `takt_setzen` geprüft wird, THEN lautet der Grund `linie_unbekannt` und E bleibt unverändert.
-- [ ] Eine Stufe, die die Schiffe der Linie nicht erreichen können, wird nicht abgelehnt (Edge Case „Stufe nicht erreichbar“).
+- [x] **AC-37 (Zeilen `takt_setzen`)** GIVEN je genau ein Fehler und sonst gültige Eingaben, WHEN die Prüfung läuft, THEN lautet der Grund: nie vergebene Kennung `linie_unbekannt`; Linie von Besitzer 1, Kommando von Besitzer 2 `nicht_besitzer`; aufgelöste Linie `linie_aufgeloest`; Stufe 4 `takt_ungueltig`; Stufe gleich der aktuellen `takt_unveraendert`. Log-Länge, Zähler, Prüfsumme und E bleiben unverändert.
+- [x] Bei mehreren Fehlern gilt der zuerst genannte Grund (ein Fall mit zwei Verstößen je benachbartem Paar).
+- [x] **AC-54 (Prüfteil)** GIVEN ein Zustand ohne die Linie, WHEN `takt_setzen` geprüft wird, THEN lautet der Grund `linie_unbekannt` und E bleibt unverändert.
+- [x] Eine Stufe, die die Schiffe der Linie nicht erreichen können, wird nicht abgelehnt (Edge Case „Stufe nicht erreichbar“).
 
 ---
 
@@ -78,7 +78,7 @@
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_takt_setzen_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt und grün
 
 ---
 
@@ -86,3 +86,13 @@
 
 - Depends on: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`
 - Unlocks: `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`, `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-13
+- `TaktSetzenPruefung.pruefen(zustand, besitzer, quelle, stufe)` mit `GRUENDE` in GDD-Reihenfolge; wirkungsfrei, ohne `fehler_melden`.
+- Belege: `tests/unit/liniennetz/liniennetz_takt_setzen_pruefung_test.gd` (je Grund ein Fall, vier Paar-Fälle, AC-54, Reihenfolge, Stufe 0/1/3 nicht abgelehnt, Zustand unverändert). Suite `tools/ci/run-tests.sh` Exit 0.
+- Entscheidung: Signatur mit `quelle` und `besitzer` statt Kommando-Objekt; die Nutzdaten-Schlüssel und die Verdrahtung in `kommando_pruefen` gehören zu Story 010. `liniennetz.gd` unverändert.
+- Log-Länge, Zähler, Prüfsumme und E (AC-37 letzter Satz) belegt erst Story 010 am Kern; hier nur: Zustand bleibt.

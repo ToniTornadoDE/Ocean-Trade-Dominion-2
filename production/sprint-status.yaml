@@ -1235,11 +1235,11 @@ stories:
     name: "Prüfkette von takt_setzen"
     file: "production/epics/liniennetz/story-008-takt-setzen-pruefkette.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-009"
     name: "Prüfkette von linie_aufloesen"
     file: "production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md"
