@@ -8,7 +8,7 @@
 ##
 ## [SchiffeApi] holt die Hülle im Hook `apis_verdrahten` über das [ApiRegister] (ADR-0005 §1,
 ## Nachtrag 2026-12-12), nicht im Konstruktor. Die Methoden der [EngpassApi] halten eine kleine
-## Fassade ([Aufrufe]); sie sind Rümpfe, die Fachlogik folgt in den Stories 005 bis 023. Der
+## Fassade ([Aufrufe]); sie sind Rümpfe, die Fachlogik folgt in den Stories 005 bis 023.
 ## Der Abschnitt `engpass` wird in `abschnitt_schreiben` und `abschnitt_lesen` geführt (Story 006).
 class_name Engpass
 extends Fachsystem

@@ -69,7 +69,8 @@ func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 
 ## Liest den Abschnitt auf einer Kopie; der eigene Zustand ändert sich nur bei Erfolg.
 ## Scheitert (false): Version unbekannt, Form falsch, Stufen-Index außerhalb von `takt_stufen_s`,
-## der Zähler `abfahrt` liegt außerhalb 0 bis 2^32, ein Hafen fehlt in den Weltdaten (`hat_kennung`), `quelle` nicht aufsteigend. Ein längeres
+## der Zähler `abfahrt` liegt außerhalb 0 bis 2^32, ein Hafen fehlt in den Weltdaten
+## (`hat_kennung`), `quelle` nicht aufsteigend. Ein längeres
 ## Fenster `abstaende` als `abstaende_fenster` verliert die ältesten Werte.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	if version_ != VERSION:

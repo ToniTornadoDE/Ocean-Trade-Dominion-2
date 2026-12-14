@@ -38,6 +38,7 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - [ ] **AC-48** GIVEN den Verlauf aus AC-42 bei T + 43 200 und P0 im Hauptverlauf, WHEN ein Fork 24 Stunden vorausrechnet und verworfen wird, THEN ist P im Hauptverlauf weiter P0, keine Ladung des Hauptverlaufs hat sich geändert, und der Stand `fracht` im Fork am Ende gleicht dem des Hauptverlaufs 24 Stunden später, wenn dort keine Kommandos kamen.
 
 ---
+- [ ] **AC-B1** (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
 
 ## Implementation Notes
 

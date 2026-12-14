@@ -38,6 +38,8 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 - [ ] **AC-27 (Teil Wirkung)** GIVEN `bei_stau` `kurz_laden` von Besitzer 1 angenommen, WHEN gelesen wird, THEN gilt die Wahl für Besitzer 1, und die Grundsätze von Besitzer 2 sind unverändert.
 
 ---
+- [ ] **AC-B1** (Review Sprint 14, aus engpass/015) Die Nutzdaten-Schlüssel `fach` und `wahl` (`Engpass.NUTZ_FACH`, `NUTZ_WAHL`) stehen im GDD nicht; Tabelle `grundsatz_setzen` (Zeile 82) um die Schlüsselnamen ergänzen lassen (game-designer) und Test gegen die dort genannten Namen.
+- [ ] **AC-B2** (Review Sprint 14, aus engpass/015) `kommando_pruefen` lehnt `grundsatz_setzen` für Besitzer 0 oder außerhalb 1 bis 255 nicht ab (`EngpassZustand.besitzer_gueltig`), und `grundsaetze()` legt beim Lesen einen Eintrag an. Belegt: Wirkung und Prüfung für ungültigen Besitzer entschieden und getestet (Ablehnung oder Kern-Garantie dokumentiert); die Wirkung schreibt nur über `grundsaetze_setzen` und lässt keinen Standardeintrag im Zustand zurück, der die Kopie vom Original unterscheidet.
 
 ## Implementation Notes
 

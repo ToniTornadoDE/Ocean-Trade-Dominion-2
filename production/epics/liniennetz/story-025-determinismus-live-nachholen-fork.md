@@ -40,6 +40,7 @@ Mit dem Szenario `LT` aus Story 024 belegt diese Story, dass das Liniennetz bitg
 - [ ] **AC-62 (Rest)** GIVEN das `SR-Double` und zwei Wartende `hin`, einer `zurueck`, WHEN `takt_setzen` angenommen ist, THEN liefert `abfahrten_neu(linie, hin, 2)` 2 und `abfahrten_neu(linie, zurueck, 1)` 1 Zeit, und es entsteht kein Ereignis.
 
 ---
+- [ ] **AC-B1** (Review Sprint 14, aus liniennetz/023) Der Zugriffszähler von `LiniennetzZustand` bleibt im Betrieb ein Null-Objekt: belegt in Live, Nachholen und Fork mit Prüfsumme und Kopie gleich mit und ohne `ZaehlenderZugriff` (liniennetz/023 belegt das nur für den Abschnitt und eine Kopie am Einzelfall).
 
 ## Implementation Notes
 

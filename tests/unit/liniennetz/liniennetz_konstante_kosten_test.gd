@@ -133,3 +133,19 @@ func test_null_objekt_zaehlt_nicht_und_aendert_den_zustand_nicht() -> void:
 	haus.zustand().zaehler_setzen(null)
 	assert_bool(haus.zustand().hat(QUELLE_BASIS)).is_true()
 	assert_int(haus.zustand().anzahl()).is_equal(2)
+
+
+# Der Zähler ist nur ein Seam: Abschnitt (Prüfsummen-Eingabe) und Kopie bleiben mit und ohne Zähler gleich.
+func test_zaehler_aendert_abschnitt_und_kopie_nicht() -> void:
+	var ohne: Liniennetz = _haus(3, 5)
+	var mit: Liniennetz = _haus(3, 5)
+	mit.zustand().zaehler_setzen(LiniennetzZustand.ZaehlenderZugriff.new())
+	var s_ohne: AbschnittSchreiber = AbschnittSchreiber.new()
+	var s_mit: AbschnittSchreiber = AbschnittSchreiber.new()
+	ohne.abschnitt_schreiben(s_ohne)
+	mit.abschnitt_schreiben(s_mit)
+	assert_array(s_mit.werte()).is_equal(s_ohne.werte())
+	var kopie: Liniennetz = mit.kopieren() as Liniennetz
+	var s_kopie: AbschnittSchreiber = AbschnittSchreiber.new()
+	kopie.abschnitt_schreiben(s_kopie)
+	assert_array(s_kopie.werte()).is_equal(s_ohne.werte())

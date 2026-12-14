@@ -38,7 +38,7 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 - [ ] GIVEN ein zugewiesenes Schiff, WHEN `kai_zugewiesen` im Schritt 9 läuft, THEN lädt es über das echte Fracht den Wegplan des Besitzers.
 - [ ] GIVEN Regeldaten mit `umstieg_grenze_teu` 599 bei `kapazitaet_max` 300, WHEN das Spiel startet, THEN startet es nicht, und beide Plätze bleiben unberührt.
 - [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus engpass/006) Beim Lesen des Abschnitts `engpass` mit Welt gilt eine gespeicherte Kai-Abweichung, die gleich `start_kais` des Hafens ist, als ungültig (oder wird verworfen, wie das GDD es festlegt); belegt mit einem Stand, dessen Abweichung `start_kais` entspricht.
-
+- [ ] **AC-B2** (Review Sprint 14, aus engpass/006) `Engpass.abschnitt_lesen` nimmt Nicht-Kanonisches an, das `abschnitt_schreiben` nie erzeugt: einen Besitzer mit reiner Standardwahl, dieselbe (`quelle`, Schiff)-Folge in anderer Schiff-Ordnung, doppelte Schiffe in einer Warteschlange. Belegt: Lesen lehnt diese Formen ab (oder das GDD erlaubt sie, dann Test auf Bytegleichheit nach Schreiben), plus je ein Fehlerfall für `kais` unter 1, `belegt` unter 0, `stau_seit` unter -1, Besitzer 0 und 256 und `hafen` ab 2^32.
 ---
 
 ## Implementation Notes
