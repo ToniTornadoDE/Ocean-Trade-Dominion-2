@@ -14,7 +14,7 @@ extends Fachsystem
 
 ## Zustandsschlüssel in der Systemordnung.
 const SCHLUESSEL: StringName = &"fracht"
-## Version des Abschnitts (vorläufig, bis Story 003 das Format festlegt).
+## Version des Abschnitts `fracht`.
 const VERSION: int = 1
 ## Ereignisart: Nachfrage wächst und wandert, einmal je Spieltag.
 const EREIGNIS_NACHFRAGE_WANDEL: StringName = &"nachfrage_wandel"
@@ -62,14 +62,87 @@ func version() -> int:
 	return VERSION
 
 
-## Vorläufig leer; Format und Feldreihenfolge legt Story 003 fest.
-func abschnitt_schreiben(_schreiber: AbschnittSchreiber) -> void:
-	return
+## Schreibt den Abschnitt `fracht` Version 1 in fester Feldreihenfolge, nur Ganzzahlen. Jede
+## Gruppe beginnt mit ihrer Länge; alle Gruppen laufen aufsteigend nach dem genannten Schlüssel.
+## Der Wegplan gehört nicht hinein (GDD Regel 13), er wird nach dem Laden neu gerechnet.
+## 1. Gewichte: n, je Hafen (aufsteigend): hafen, aufkommen, anziehung.
+## 2. Faktoren: n, je Hafen (aufsteigend): hafen, faktor_pm, ende_s.
+## 3. Kennungszähler: n, je Hafen (aufsteigend): hafen, zähler.
+## 4. Index n: n, je Hafen (aufsteigend): hafen, wert.
+## 5. Ladungen (wartende und fahrende, `hafen` 0 = fahrend), aufsteigend nach Kennung: n, je Ladung
+##    kennung_quelle, kennung_zaehler, herkunft, ziel, menge, besitzer, hafen, warten_seit, lade_hafen.
+## 6. Bediente Linien: n, je Linie (aufsteigend): quelle.
+## 7. Abgeliefert gesamt: n, je Besitzer (aufsteigend): besitzer, teu.
+## 8. Abgeliefert heute: n, je Paar (Besitzer, dann Zielhafen, aufsteigend): besitzer, ziel, teu.
+func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
+	var z: FrachtZustand = _zustand
+	var gewichte: Array[int] = z.gewichts_haefen()
+	schreiber.ganzzahl(gewichte.size())
+	for h: int in gewichte:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.aufkommen(h))
+		schreiber.ganzzahl(z.anziehung(h))
+	var faktoren: Array[int] = z.faktor_haefen()
+	schreiber.ganzzahl(faktoren.size())
+	for h: int in faktoren:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.faktor_pm(h))
+		schreiber.ganzzahl(z.faktor_ende_s(h))
+	var zaehler: Array[int] = z.kennungszaehler_haefen()
+	schreiber.ganzzahl(zaehler.size())
+	for h: int in zaehler:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.naechster_kennungszaehler(h))
+	var indizes: Array[int] = z.index_haefen()
+	schreiber.ganzzahl(indizes.size())
+	for h: int in indizes:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.index_n(h))
+	var ladungen: Array[Ladung] = z.ladungen()
+	schreiber.ganzzahl(ladungen.size())
+	for l: Ladung in ladungen:
+		schreiber.ganzzahl(l.kennung_quelle)
+		schreiber.ganzzahl(l.kennung_zaehler)
+		schreiber.ganzzahl(l.herkunft)
+		schreiber.ganzzahl(l.ziel)
+		schreiber.ganzzahl(l.menge)
+		schreiber.ganzzahl(l.besitzer)
+		schreiber.ganzzahl(l.hafen)
+		schreiber.ganzzahl(l.warten_seit)
+		schreiber.ganzzahl(l.lade_hafen)
+	var linien: Array[int] = z.bediente_linien()
+	schreiber.ganzzahl(linien.size())
+	for linie: int in linien:
+		schreiber.ganzzahl(linie)
+	var besitzer: Array[int] = z.abgeliefert_besitzer()
+	schreiber.ganzzahl(besitzer.size())
+	for b: int in besitzer:
+		schreiber.ganzzahl(b)
+		schreiber.ganzzahl(z.abgeliefert_gesamt(b))
+	var paare: int = 0
+	for b: int in z.abgeliefert_heute_besitzer():
+		paare += z.abgeliefert_heute_ziele(b).size()
+	schreiber.ganzzahl(paare)
+	for b: int in z.abgeliefert_heute_besitzer():
+		for ziel: int in z.abgeliefert_heute_ziele(b):
+			schreiber.ganzzahl(b)
+			schreiber.ganzzahl(ziel)
+			schreiber.ganzzahl(z.abgeliefert_heute(b, ziel))
 
 
-## Vorläufig: nimmt nur einen leeren Abschnitt bekannter Version an (Story 003 füllt ihn).
+## Liest Abschnitt `fracht` Version 1 in die Reihenfolge von [method abschnitt_schreiben] in einen
+## neuen Zustand; der eigene Zustand ändert sich nur bei Erfolg. Gibt false zurück bei jeder
+## anderen Version (Regel 12 des Spielstands entscheidet der Spielstand, nicht Fracht), falscher
+## Form, Resten am Ende, nicht aufsteigenden Schlüsseln oder negativen Werten, wo keine gelten.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
-	return version_ >= 1 and version_ <= VERSION and leser.ok() and leser.am_ende()
+	if version_ != VERSION:
+		return false
+	var neu: FrachtZustand = FrachtZustand.new()
+	if not _gruppen_lesen(leser, neu) or not leser.ok() or not leser.am_ende():
+		return false
+	neu.fehler_port_setzen(_fehler_port)
+	_zustand = neu
+	return true
 
 
 ## Unverdrahtete Kopie mit tiefer Kopie des Zustands; den Fehler-Port setzt der Fork.
@@ -113,6 +186,118 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 func fehler_port_setzen(port: FehlerPort) -> void:
 	super.fehler_port_setzen(port)
 	_zustand.fehler_port_setzen(port)
+
+
+# Liest die Gruppen 1 bis 8 in `z`; false bei Formfehler oder Verstoß gegen die Ordnung.
+func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var h: int = leser.ganzzahl()
+		var auf: int = leser.ganzzahl()
+		var anz: int = leser.ganzzahl()
+		if not leser.ok() or h <= vorher or h < 1 or auf < 0 or anz < 0:
+			return false
+		vorher = h
+		z.aufkommen_setzen(h, auf)
+		z.anziehung_setzen(h, anz)
+	if n < 0:
+		return false
+	vorher = -1
+	n = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var h: int = leser.ganzzahl()
+		var pm: int = leser.ganzzahl()
+		var ende: int = leser.ganzzahl()
+		if not leser.ok() or h <= vorher or h < 1 or pm < 0 or ende < 0:
+			return false
+		vorher = h
+		z.faktor_setzen(h, pm, ende)
+	if n < 0:
+		return false
+	vorher = -1
+	n = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var h: int = leser.ganzzahl()
+		var w: int = leser.ganzzahl()
+		if not leser.ok() or h <= vorher or h < 1 or w < 0:
+			return false
+		vorher = h
+		z.kennungszaehler_setzen(h, w)
+	if n < 0:
+		return false
+	vorher = -1
+	n = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var h: int = leser.ganzzahl()
+		var w: int = leser.ganzzahl()
+		if not leser.ok() or h <= vorher or h < 1 or w < 0:
+			return false
+		vorher = h
+		z.index_n_setzen(h, w)
+	if n < 0:
+		return false
+	if not _ladungen_lesen(leser, z):
+		return false
+	vorher = -1
+	n = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var linie: int = leser.ganzzahl()
+		if not leser.ok() or linie <= vorher or linie < 1:
+			return false
+		vorher = linie
+		z.bedient_setzen(linie, true)
+	if n < 0:
+		return false
+	vorher = -1
+	n = leser.ganzzahl()
+	for i: int in range(maxi(n, 0)):
+		var b: int = leser.ganzzahl()
+		var teu: int = leser.ganzzahl()
+		if not leser.ok() or b <= vorher or b < 0 or teu < 0:
+			return false
+		vorher = b
+		z.abgeliefert_gesamt_setzen(b, teu)
+	if n < 0:
+		return false
+	n = leser.ganzzahl()
+	var letzter_b: int = -1
+	var letztes_z: int = -1
+	for i: int in range(maxi(n, 0)):
+		var b: int = leser.ganzzahl()
+		var ziel: int = leser.ganzzahl()
+		var teu: int = leser.ganzzahl()
+		if not leser.ok() or b < 0 or ziel < 1 or teu < 0:
+			return false
+		if b < letzter_b or (b == letzter_b and ziel <= letztes_z):
+			return false
+		letzter_b = b
+		letztes_z = ziel
+		z.abgeliefert_heute_setzen(b, ziel, teu)
+	return n >= 0
+
+
+# Gruppe 5: Ladungen, strikt aufsteigend nach Kennung, Menge mindestens 1.
+func _ladungen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var n: int = leser.ganzzahl()
+	var vorige: Ladung = null
+	for i: int in range(maxi(n, 0)):
+		var quelle: int = leser.ganzzahl()
+		var zaehler: int = leser.ganzzahl()
+		var herkunft: int = leser.ganzzahl()
+		var ziel: int = leser.ganzzahl()
+		var menge: int = leser.ganzzahl()
+		var besitzer: int = leser.ganzzahl()
+		var hafen: int = leser.ganzzahl()
+		var warten_seit: int = leser.ganzzahl()
+		var l: Ladung = Ladung.neu(quelle, zaehler, herkunft, ziel, menge, besitzer, hafen, warten_seit)
+		l.lade_hafen = leser.ganzzahl()
+		if not leser.ok() or menge < 1 or hafen < 0 or l.lade_hafen < 0 or besitzer < 0 \
+				or (vorige != null and Ladung.kennung_vergleichen(vorige, l) >= 0):
+			return false
+		vorige = l
+		z.ladung_einfuegen(l)
+	return n >= 0
 
 
 ## Rümpfe der [FrachtApi]; die Fachlogik folgt in den Stories 018 bis 021.

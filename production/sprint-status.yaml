@@ -1340,11 +1340,11 @@ stories:
     name: "Abschnitt fracht Version 1 schreiben und lesen"
     file: "production/epics/fracht/story-003-abschnitt-schreiben-lesen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-033"
     name: "Mit dem Kern — Journal vor Wirkung, Log und Wiedergabe"
     file: "production/epics/spielstand/story-033-kern-journal-log.md"

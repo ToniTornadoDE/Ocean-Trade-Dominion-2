@@ -1,12 +1,12 @@
 # Story 003: Abschnitt `fracht` Version 1 schreiben und lesen
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 
 *Aus `design/gdd/fracht-und-nachfrage.md`, AC-45 (Abschnittsinhalt) und AC-47:*
 
-- [ ] **AC-45 (Inhalt)** Der Abschnitt `fracht` hat Version 1 und enthält Gewichte, Faktoren mit Ende, wartende und fahrende Ladungen, Kennungszähler und Index je Hafen, die bedienten Linien und die Zähler abgelieferter TEU (gesamt und heute); er enthält keinen Wegplan. Schreiben und Lesen in einer frischen Instanz liefert denselben Zustand und dieselbe Prüfsumme.
-- [ ] **AC-47** GIVEN ein Spielstand ohne Abschnitt `fracht` beziehungsweise mit `fracht` Version 2, WHEN er geladen wird, THEN verhält sich das Laden genau wie die Regel für fehlende oder unbekannte Abschnitte (Spielstand Regel 12) es vorschreibt, und F bleibt 0.
+- [x] **AC-45 (Inhalt)** Der Abschnitt `fracht` hat Version 1 und enthält Gewichte, Faktoren mit Ende, wartende und fahrende Ladungen, Kennungszähler und Index je Hafen, die bedienten Linien und die Zähler abgelieferter TEU (gesamt und heute); er enthält keinen Wegplan. Schreiben und Lesen in einer frischen Instanz liefert denselben Zustand und dieselbe Prüfsumme.
+- [x] **AC-47** GIVEN ein Spielstand ohne Abschnitt `fracht` beziehungsweise mit `fracht` Version 2, WHEN er geladen wird, THEN verhält sich das Laden genau wie die Regel für fehlende oder unbekannte Abschnitte (Spielstand Regel 12) es vorschreibt, und F bleibt 0.
 
 ---
 
@@ -56,7 +56,8 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 
 ## Files
 
-- `src/systeme/fracht/fracht.gd` (Abschnitt-Methoden)
+- `src/systeme/fracht/fracht.gd` (Abschnitt-Methoden, `_gruppen_lesen`, `_ladungen_lesen`)
+- `src/systeme/fracht/fracht_zustand.gd` (neu: Faktoren, bediente Linien, abgelieferte TEU, Hafenlisten)
 - `tests/integration/fracht/fracht_abschnitt_test.gd`
 
 ---
@@ -73,7 +74,7 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 **Required evidence**:
 - Integration: `tests/integration/fracht/fracht_abschnitt_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün
 
 ---
 
@@ -82,3 +83,15 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 - Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-002-modulgeruest-und-api.md`; `production/epics/simulationskern/story-001-wertbaum-kodierer.md`, `production/epics/simulationskern/story-010-fake-speicher.md` (Wertbaum-Kodierer, Fake-Speicher)
 - Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Wertbaum-Kodierer kommt aus Kern-Story 001, Fake-Speicher aus Kern-Story 010. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Format Version 1: acht Gruppen, nur Ganzzahlen, je Gruppe Länge davor, Schlüssel aufsteigend (Feldreihenfolge als Kommentar an `abschnitt_schreiben`). `abschnitt_lesen` baut einen neuen Zustand und übernimmt ihn nur bei Erfolg; Version != 1, Formfehler, Reste, unsortierte Schlüssel, negative Werte, Menge < 1 liefern `false`.
+
+**Eigene Entscheidungen**
+- `FrachtZustand` (nicht in der Files-Liste) bekam die Felder für Faktoren (`faktor_pm`, `ende_s` je Hafen), bediente Linien und abgelieferte TEU (gesamt je Besitzer, heute je Besitzer und Ziel) samt Zugriffen, weil der Zustand sie bisher nicht trug. Story 021 und 018 bis 020 bauen darauf auf.
+- AC-47 geprüft am echten Kern: fehlender Abschnitt gibt `lade_grund` `abschnitt_fehlt`, Version 2 gibt `abschnitt_unlesbar`; der Kern bleibt in Laden, E bleibt 0. Es gibt keinen Zähler F (ADR-0005).
+
+**Offen**: Gesamtsuite hat fremde Fehler (liniennetz_modulvertrag, fracht_testgeruest/fracht 005, simulationskern_architektur_scan/rechen_planer.gd:106).

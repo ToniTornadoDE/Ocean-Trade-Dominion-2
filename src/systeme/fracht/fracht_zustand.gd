@@ -12,6 +12,14 @@ var _kennungszaehler: Dictionary[int, int] = {}
 var _index_n: Dictionary[int, int] = {}
 var _aufkommen: Dictionary[int, int] = {}
 var _anziehung: Dictionary[int, int] = {}
+## Faktor je Hafen: `[faktor_pm, ende_s]` (Story 003, Abschnitt `fracht`; die Regeln folgen in Story 021).
+var _faktoren: Dictionary[int, Array] = {}
+## Menge der bedienten Linien (Schlüssel = `quelle` der Linie, Wert immer true).
+var _bediente_linien: Dictionary[int, bool] = {}
+## Abgelieferte TEU gesamt je Besitzer.
+var _abgeliefert_gesamt: Dictionary[int, int] = {}
+## Abgelieferte TEU heute: Besitzer -> (Zielhafen -> TEU).
+var _abgeliefert_heute: Dictionary[int, Dictionary] = {}
 ## Fehler-Port des Verlaufs; die Kopie erhält keinen, den setzt der Fork für seinen Verlauf.
 var _fehler_port: FehlerPort = null
 
@@ -137,6 +145,133 @@ func gewichts_haefen() -> Array[int]:
 	return r
 
 
+## Häfen mit Kennungszähler, aufsteigend.
+func kennungszaehler_haefen() -> Array[int]:
+	var r: Array[int] = []
+	for h: int in _kennungszaehler.keys():
+		r.append(h)
+	r.sort()
+	return r
+
+
+## Häfen mit Index n, aufsteigend.
+func index_haefen() -> Array[int]:
+	var r: Array[int] = []
+	for h: int in _index_n.keys():
+		r.append(h)
+	r.sort()
+	return r
+
+
+## Setzt den Faktor des Hafens: `faktor_pm` (Promille) gilt bis `ende_s` (Weltzeit in Sekunden).
+func faktor_setzen(hafen: int, faktor_pm: int, ende_s: int) -> void:
+	_faktoren[hafen] = [faktor_pm, ende_s]
+
+
+## Entfernt den Faktor des Hafens.
+func faktor_entfernen(hafen: int) -> void:
+	_faktoren.erase(hafen)
+
+
+## Häfen mit Faktor, aufsteigend.
+func faktor_haefen() -> Array[int]:
+	var r: Array[int] = []
+	for h: int in _faktoren.keys():
+		r.append(h)
+	r.sort()
+	return r
+
+
+## `faktor_pm` des Hafens, 1000 ohne Faktor.
+func faktor_pm(hafen: int) -> int:
+	return (_faktoren[hafen] as Array)[0] if _faktoren.has(hafen) else 1000
+
+
+## Ende des Faktors des Hafens in Sekunden, 0 ohne Faktor.
+func faktor_ende_s(hafen: int) -> int:
+	return (_faktoren[hafen] as Array)[1] if _faktoren.has(hafen) else 0
+
+
+## Nimmt die Linie in die Menge der bedienten Linien auf oder streicht sie.
+func bedient_setzen(linie: int, bedient: bool) -> void:
+	if bedient:
+		_bediente_linien[linie] = true
+	else:
+		_bediente_linien.erase(linie)
+
+
+## Wahr, wenn die Linie bedient wird.
+func ist_bedient(linie: int) -> bool:
+	return _bediente_linien.has(linie)
+
+
+## Bediente Linien, aufsteigend.
+func bediente_linien() -> Array[int]:
+	var r: Array[int] = []
+	for l: int in _bediente_linien.keys():
+		r.append(l)
+	r.sort()
+	return r
+
+
+## Schreibt `teu` als abgeliefert gut: gesamt je Besitzer und heute je Besitzer und Zielhafen.
+func abgeliefert_buchen(besitzer: int, ziel: int, teu: int) -> void:
+	abgeliefert_gesamt_setzen(besitzer, abgeliefert_gesamt(besitzer) + teu)
+	abgeliefert_heute_setzen(besitzer, ziel, abgeliefert_heute(besitzer, ziel) + teu)
+
+
+## Setzt die abgelieferten TEU gesamt des Besitzers.
+func abgeliefert_gesamt_setzen(besitzer: int, teu: int) -> void:
+	_abgeliefert_gesamt[besitzer] = teu
+
+
+## Abgelieferte TEU gesamt des Besitzers, 0 wenn unbekannt.
+func abgeliefert_gesamt(besitzer: int) -> int:
+	return _abgeliefert_gesamt.get(besitzer, 0)
+
+
+## Besitzer mit Zähler gesamt, aufsteigend.
+func abgeliefert_besitzer() -> Array[int]:
+	var r: Array[int] = []
+	for b: int in _abgeliefert_gesamt.keys():
+		r.append(b)
+	r.sort()
+	return r
+
+
+## Setzt die heute abgelieferten TEU des Besitzers am Zielhafen.
+func abgeliefert_heute_setzen(besitzer: int, ziel: int, teu: int) -> void:
+	if not _abgeliefert_heute.has(besitzer):
+		_abgeliefert_heute[besitzer] = {}
+	(_abgeliefert_heute[besitzer] as Dictionary)[ziel] = teu
+
+
+## Heute abgelieferte TEU des Besitzers am Zielhafen, 0 wenn unbekannt.
+func abgeliefert_heute(besitzer: int, ziel: int) -> int:
+	if not _abgeliefert_heute.has(besitzer):
+		return 0
+	return (_abgeliefert_heute[besitzer] as Dictionary).get(ziel, 0)
+
+
+## Besitzer mit Tageszähler, aufsteigend.
+func abgeliefert_heute_besitzer() -> Array[int]:
+	var r: Array[int] = []
+	for b: int in _abgeliefert_heute.keys():
+		r.append(b)
+	r.sort()
+	return r
+
+
+## Zielhäfen des Besitzers mit Tageszähler, aufsteigend.
+func abgeliefert_heute_ziele(besitzer: int) -> Array[int]:
+	var r: Array[int] = []
+	if _abgeliefert_heute.has(besitzer):
+		for z: int in (_abgeliefert_heute[besitzer] as Dictionary).keys():
+			r.append(z)
+	r.sort()
+	return r
+
+
 ## Setzt den Fehler-Port des Verlaufs (wie [method Fachsystem.fehler_port_setzen]).
 func fehler_port_setzen(port: FehlerPort) -> void:
 	_fehler_port = port
@@ -158,6 +293,12 @@ func kopieren() -> FrachtZustand:
 	k._index_n = _index_n.duplicate()
 	k._aufkommen = _aufkommen.duplicate()
 	k._anziehung = _anziehung.duplicate()
+	for h: int in _faktoren.keys():
+		k._faktoren[h] = (_faktoren[h] as Array).duplicate()
+	k._bediente_linien = _bediente_linien.duplicate()
+	k._abgeliefert_gesamt = _abgeliefert_gesamt.duplicate()
+	for b: int in _abgeliefert_heute.keys():
+		k._abgeliefert_heute[b] = (_abgeliefert_heute[b] as Dictionary).duplicate()
 	return k
 
 
