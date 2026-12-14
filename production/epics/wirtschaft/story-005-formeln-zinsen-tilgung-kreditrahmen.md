@@ -1,12 +1,12 @@
 # Story 005: Formeln Zinsen, Tilgung und Kreditrahmen
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -74,7 +74,7 @@ Die Story baut drei reine Formeln: `zinsen` mit Zinsbasis aus Schuld und Dispo u
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_formeln_kredit_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/wirtschaft/wirtschaft_formeln_kredit_test.gd` besteht (Suite 1479 Fälle, Exit 0)
 
 ---
 
@@ -82,3 +82,14 @@ Die Story baut drei reine Formeln: `zinsen` mit Zinsbasis aus Schuld und Dispo u
 
 - Depends on: `production/epics/wirtschaft/story-001-regeldaten-wirtschaft-pruefen.md`, `production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md`
 - Unlocks: `production/epics/wirtschaft/story-011-kredit-aufnehmen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 · Dateien wie unter Files; Test-Datei ist neu.
+
+- API: `zinsen(schuld, kasse_nach_saldo, erloese_periode, zins_bp, zinsdeckel_pm, fehler)`, `tilgung(saldo, schuld, kasse_nach_zinsen, tilgung_pm, fehler)`, `flottenwert(flotte, kaufpreis, senke)`, `kreditrahmen(flottenwert, rahmen_pm, fehler)`. Alle Divisionen über `Festkomma.rund_div`.
+- AC-5, AC-6, AC-7: je eine Tabellen-Testfunktion (Tabellen als Konstanten); AC-5 zusätzlich Grenzfall mit den Höchstwerten der Regeldaten ohne Überlauf.
+- Entscheidung: `flottenwert` nimmt zwei Wörterbücher (Klasse -> Anzahl, Klasse -> Kaufpreis) wie `betrieb_periode`; Summe über `GeldRechnung.geld_addieren` (sättigt, meldet an `FehlerPort`). Klasse ohne Preis zählt 0.
+- Rahmen-Verhältnis `schuld + betrag <= kreditrahmen` bleibt Story 011.

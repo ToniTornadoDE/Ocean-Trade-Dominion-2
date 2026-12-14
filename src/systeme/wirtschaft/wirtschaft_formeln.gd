@@ -71,3 +71,40 @@ static func betrieb_periode(flotte: Dictionary[StringName, int], kaufmarken: Arr
 			sekunden = 0
 		summe = GeldRechnung.geld_addieren(summe, sekunden * betriebskosten_tag.get(c, 0), senke)
 	return Festkomma.rund_div(summe, TAG_S, senke.zaehler())
+
+
+## Zinsen der Periode (Story 005): `zinsbasis = schuld + max(0, −kasse_nach_saldo)`, Ergebnis
+## `min(rund_div(zinsbasis · zins_bp, 10000), rund_div(erloese_periode · zinsdeckel_pm, 1000))`.
+## Der Deckel macht Leerlauf zinsfrei. Größtes Produkt 2 · 10^18 liegt unter 2^63.
+static func zinsen(schuld: int, kasse_nach_saldo: int, erloese_periode: int, zins_bp: int,
+		zinsdeckel_pm: int, fehler: Fehlerzaehler) -> int:
+	var basis: int = schuld + maxi(0, -kasse_nach_saldo)
+	var zins: int = Festkomma.rund_div(basis * zins_bp, 10000, fehler)
+	var deckel: int = Festkomma.rund_div(erloese_periode * zinsdeckel_pm, 1000, fehler)
+	return mini(zins, deckel)
+
+
+## Automatische Tilgung (Story 005): 0 bei `saldo` ≤ 0, `schuld` = 0 oder `kasse_nach_zinsen` ≤ 0,
+## sonst `min(rund_div(saldo · tilgung_pm, 1000), schuld, kasse_nach_zinsen)`. Kasse und Schuld
+## bleiben damit nach der Tilgung ≥ 0.
+static func tilgung(saldo: int, schuld: int, kasse_nach_zinsen: int, tilgung_pm: int,
+		fehler: Fehlerzaehler) -> int:
+	if saldo <= 0 or schuld <= 0 or kasse_nach_zinsen <= 0:
+		return 0
+	return mini(mini(Festkomma.rund_div(saldo * tilgung_pm, 1000, fehler), schuld),
+			kasse_nach_zinsen)
+
+
+## Flottenwert (Story 005): `Σ_c n_c · kaufpreis_c`. Eine Klasse ohne Kaufpreis zählt 0. Die
+## Summe sättigt bei Überlauf und meldet über [param senke].
+static func flottenwert(flotte: Dictionary[StringName, int],
+		kaufpreis: Dictionary[StringName, int], senke: FehlerPort) -> int:
+	var summe: int = 0
+	for c: StringName in flotte:
+		summe = GeldRechnung.geld_addieren(summe, flotte[c] * kaufpreis.get(c, 0), senke)
+	return summe
+
+
+## Kreditrahmen (Story 005): `rund_div(flottenwert · rahmen_pm, 1000)`, höchste erlaubte Schuld.
+static func kreditrahmen(flottenwert_roh: int, rahmen_pm: int, fehler: Fehlerzaehler) -> int:
+	return Festkomma.rund_div(flottenwert_roh * rahmen_pm, 1000, fehler)
