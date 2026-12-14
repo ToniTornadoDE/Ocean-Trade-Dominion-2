@@ -1918,11 +1918,11 @@ stories:
     name: "Determinismus und Nachholen"
     file: "production/epics/fracht/story-025-determinismus-und-nachholen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-09"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-018"
     name: "MessbauSteuerung, Erzeugung und zeichnen_erzwingen"
     file: "production/epics/host/story-018-messbau-steuerung-grundlage.md"
