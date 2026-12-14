@@ -79,7 +79,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
-| `grundsatz_setzen` | Fach, Wahl | Regel 9 | `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `wahl_unveraendert` |
+| `grundsatz_setzen` | Fach (Schlüssel `fach`), Wahl (Schlüssel `wahl`) | Regel 9 | `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `besitzer_ungueltig` (Besitzer außerhalb 1 bis 255; Schutzprüfung, der Kern lässt keinen solchen Besitzer ein), `wahl_unveraendert` |
 | `kais_setzen` (Teilprüfung von `kai_kaufen`, geprüft über `kais_setzen_pruefen(besitzer, hafen, zahl)`) | Besitzer, Hafen, Zahl | Regel 6 | `hafen_unbekannt`, `kais_ungueltig` (unter 1 oder über `kais_max`), `kais_unveraendert` |
 
 Bei mehreren Fehlern gilt der zuerst genannte Grund. Spieler und KI nutzen dieselben Kommandos.

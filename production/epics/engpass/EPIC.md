@@ -64,7 +64,7 @@ Keine.
 | 013 | Grundsatz Am Kai: Ordnungen `zuerst_da`, `dichter_takt`, `wenig_arbeit` | Logic | Ready | ADR-0005 |
 | 014 | Alterssicherung | Logic | Complete | ADR-0005 |
 | 015 | `grundsatz_setzen`: Prüfkette und Kommandoname | Logic | Ready | ADR-0005 |
-| 016 | `grundsatz_setzen`: Wirkung | Logic | In Progress | ADR-0005 |
+| 016 | `grundsatz_setzen`: Wirkung | Logic | Complete | ADR-0005 |
 | 017 | `lade_regeln` für Fracht | Logic | Ready | ADR-0005 |
 | 018 | `wert_ersatz` für die Wahl `wertvoll` | Logic | Ready | ADR-0005 |
 | 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Complete | ADR-0005, ADR-0007 |

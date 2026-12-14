@@ -1,7 +1,7 @@
 # Story 016: `grundsatz_setzen`: Wirkung
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -38,7 +38,7 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 - [x] **AC-27 (Teil Wirkung)** GIVEN `bei_stau` `kurz_laden` von Besitzer 1 angenommen, WHEN gelesen wird, THEN gilt die Wahl für Besitzer 1, und die Grundsätze von Besitzer 2 sind unverändert.
 
 ---
-- [ ] **AC-B1** (Review Sprint 14, aus engpass/015) Die Nutzdaten-Schlüssel `fach` und `wahl` (`Engpass.NUTZ_FACH`, `NUTZ_WAHL`) stehen im GDD nicht; Tabelle `grundsatz_setzen` (Zeile 82) um die Schlüsselnamen ergänzen lassen (game-designer) und Test gegen die dort genannten Namen.
+- [x] **AC-B1** (Review Sprint 14, aus engpass/015) Die Nutzdaten-Schlüssel `fach` und `wahl` (`Engpass.NUTZ_FACH`, `NUTZ_WAHL`) stehen im GDD nicht; Tabelle `grundsatz_setzen` (Zeile 82) um die Schlüsselnamen ergänzen lassen (game-designer) und Test gegen die dort genannten Namen.
 - [x] **AC-B2** (Review Sprint 14, aus engpass/015) `kommando_pruefen` lehnt `grundsatz_setzen` für Besitzer 0 oder außerhalb 1 bis 255 nicht ab (`EngpassZustand.besitzer_gueltig`), und `grundsaetze()` legt beim Lesen einen Eintrag an. Belegt: Wirkung und Prüfung für ungültigen Besitzer entschieden und getestet (Ablehnung oder Kern-Garantie dokumentiert); die Wirkung schreibt nur über `grundsaetze_setzen` und lässt keinen Standardeintrag im Zustand zurück, der die Kopie vom Original unterscheidet.
 
 ## Implementation Notes
@@ -85,7 +85,7 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 - Unlocks: `production/epics/engpass/story-017-lade-regeln.md`
 
 ## Completion Notes
-**Stand 2026-12-14**: In Progress. AC-19, AC-27 (Wirkung), AC-B2 belegt; AC-B1 offen (GDD-Zeile 82 gehört dem game-designer; Test prüft nur die Konstanten `fach`/`wahl`).
-**Eigene Entscheidungen**: (1) `kommando_anwenden` wiederholt die Prüfung, sonst E über `FEHLER_ANWENDEN`. (2) Ungültiger Besitzer: Ablehnung `besitzer_ungueltig`, vor `wahl_unveraendert`; steht nicht im GDD, der Kern lässt ihn nie ein (`RegelWechsel._vorab_gueltig`). (3) `EngpassZustand.grundsaetze_entfernen` neu, damit nach Rückkehr zum Standard kein Eintrag bleibt; Datei steht nicht in der Story-Dateiliste.
+**Stand 2026-12-14**: Complete. AC-19, AC-27 (Wirkung), AC-B2 und AC-B1 belegt; die GDD-Tabelle `grundsatz_setzen` nennt jetzt die Schlüssel `fach` und `wahl` sowie den Grund `besitzer_ungueltig`, und der Test prüft die Konstanten gegen diese Namen.
+**Eigene Entscheidungen**: (1) `kommando_anwenden` wiederholt die Prüfung, sonst E über `FEHLER_ANWENDEN`. (2) Ungültiger Besitzer: Ablehnung `besitzer_ungueltig`, vor `wahl_unveraendert`; seit 2026-12-14 in der GDD-Tabelle, der Kern lässt ihn nie ein (`RegelWechsel._vorab_gueltig`). (3) `EngpassZustand.grundsaetze_entfernen` neu, damit nach Rückkehr zum Standard kein Eintrag bleibt; Datei steht nicht in der Story-Dateiliste.
 **Review**: /code-review-Phasen selbst ausgeführt, kein Engine-Helfer (Phase 7 nicht gelaufen: NOT ASSESSED). Reviewed by: self.
 **Gesamtsuite**: Fremde Rotfälle in tests/integration/fracht (siehe Bericht).
