@@ -20,17 +20,21 @@ static func fahrende(zustand: FrachtZustand, kennung: int) -> Ladung:
 
 ## Gibt die fahrende [param ladung] am [param hafen] ab. [param plan] ist der aktuelle Wegplan von
 ## `ladung.besitzer`; [param wirtschaft] darf `null` sein (nur in Tests ohne Wirtschaft). Wahr bei Ablieferung.
+## Mit [param zurueck] (`ladung_zurueck`, Story 021, Regel 11) behält die Ladung ihr `warten_seit`, wenn
+## [param hafen] ihr `lade_hafen` ist; sonst und bei `ladung_abgeben` gilt jetzt.
 static func abgeben(zustand: FrachtZustand, wirtschaft: WirtschaftApi, hafen: int, ladung: Ladung,
-		jetzt_s: int, plan: Wegplan) -> bool:
+		jetzt_s: int, plan: Wegplan, zurueck: bool = false) -> bool:
 	if hafen == ladung.ziel:
 		zustand.ladung_entfernen(ladung.kennung_quelle, ladung.kennung_zaehler)
 		zustand.abgeliefert_buchen(ladung.besitzer, ladung.ziel, ladung.menge)
 		if wirtschaft != null:
 			wirtschaft.fracht_abgeliefert(ladung.besitzer, ladung.herkunft, ladung.ziel, ladung.menge)
 		return true
+	var behalten: bool = zurueck and ladung.lade_hafen == hafen
 	ladung.hafen = hafen
 	ladung.lade_hafen = 0
-	ladung.warten_seit = jetzt_s
+	if not behalten:
+		ladung.warten_seit = jetzt_s
 	if ladung.besitzer != 0 and plan.erste_linie(hafen, ladung.ziel) == null:
 		ladung.besitzer = 0
 		ladung.herkunft = hafen

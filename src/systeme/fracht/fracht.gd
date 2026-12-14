@@ -691,6 +691,16 @@ class Aufrufe:
 	## Gibt die Posten am tatsächlichen Hafen ab (Story 020, Regel 10): abgeliefert am Ziel, sonst wartend.
 	## Ein Posten ohne fahrende Ladung dieser Kennung zählt in F und wird verworfen, der Zustand bleibt.
 	func ladung_abgeben(hafen: int, posten: Array[Posten]) -> void:
+		_abgeben(hafen, posten, false)
+
+
+	## Rückgabe eines unzugeteilten oder abgebrochenen Schiffs (Story 021, Regel 11): wie `ladung_abgeben`,
+	## nur behält die Ladung am eigenen `lade_hafen` ihr `warten_seit`. Erzeugt keine Ereignisse.
+	func ladung_zurueck(hafen: int, posten: Array[Posten]) -> void:
+		_abgeben(hafen, posten, true)
+
+
+	func _abgeben(hafen: int, posten: Array[Posten], zurueck: bool) -> void:
 		var jetzt: int = _haus._lesesichten.laufzeit_s() if _haus._lesesichten != null else 0
 		for p: Posten in posten:
 			var l: Ladung = FrachtAblieferung.fahrende(_haus._zustand, p.kennung)
@@ -698,11 +708,7 @@ class Aufrufe:
 				_haus.fehler_melden(FEHLER_POSTEN_UNBEKANNT, p.kennung)
 				continue
 			FrachtAblieferung.abgeben(_haus._zustand, _haus._wirtschaft, hafen, l, jetzt,
-					_haus.wegplan_lesen(l.besitzer))
-
-
-	func ladung_zurueck(_hafen: int, _posten: Array[Posten]) -> void:
-		return
+					_haus.wegplan_lesen(l.besitzer), zurueck)
 
 
 	## Führt die Menge der bedienten Linien; nur eine Änderung setzt die Schmutzmarke (Regel 15).
