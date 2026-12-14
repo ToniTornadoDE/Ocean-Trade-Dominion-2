@@ -31,6 +31,12 @@ const GRUND_BETRAG_UNGUELTIG: StringName = &"betrag_ungueltig"
 const GRUND_KEIN_KONTO: StringName = &"kein_konto"
 ## Antwort von [method kauf_pruefen]: die Kasse liegt unter dem Betrag.
 const GRUND_KASSE_REICHT_NICHT: StringName = &"kasse_reicht_nicht"
+## Ablehnung von `kredit_aufnehmen`: `schuld + betrag` läge über dem Kreditrahmen.
+const GRUND_RAHMEN_UEBERSCHRITTEN: StringName = &"rahmen_ueberschritten"
+## Schlüssel des Betrags in den Nutzdaten der Kredit-Kommandos.
+const NUTZ_BETRAG: String = "betrag"
+## Fehlaufruf: `kredit_aufnehmen` in der Wirkung trotz abgelehnter Prüfung.
+const FEHLER_KREDIT: StringName = &"wirtschaft_kredit_abgelehnt"
 ## Art der Fehlermeldung für einen unzulässigen Aufruf von [method kauf_buchen].
 const FEHLER_KAUF: StringName = &"wirtschaft_kauf_ungueltig"
 ## Art der Fehlermeldung, wenn [method kauf_buchen] mit zu kleiner Kasse bucht (Programmfehler).
@@ -188,18 +194,40 @@ func kommandoarten() -> Array[StringName]:
 	return [KOMMANDO_KREDIT_AUFNEHMEN, KOMMANDO_KREDIT_TILGEN]
 
 
-## Rumpf bis Story 011 und 012: lehnt jede Art mit dem Grund `unbekannte_art` ab.
-func kommando_pruefen(_kommando: Kommando) -> PruefErgebnis:
+## Prüft ein Kommando von Wirtschaft; wirkungsfrei (ADR-0005 §4): ändert weder Konto noch
+## Fehlerzähler noch Zufallsindex. `kredit_aufnehmen` lehnt in der Reihenfolge `betrag_ungueltig`
+## (Betrag ≤ 0 oder keine Ganzzahl), `kein_konto`, `rahmen_ueberschritten` ab. Andere Arten lehnt
+## es bis Story 012 mit `unbekannte_art` ab.
+func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	ergebnis.angenommen = false
-	ergebnis.grund = GRUND_UNBEKANNTE_ART
+	var grund: StringName = GRUND_UNBEKANNTE_ART
+	if kommando.art == KOMMANDO_KREDIT_AUFNEHMEN:
+		grund = _kredit_aufnehmen_grund(kommando)
+	ergebnis.grund = grund
+	ergebnis.angenommen = grund == GRUND_OK
 	return ergebnis
 
 
-## Rumpf bis Story 011 und 012: nichts wird angewendet, der Aufruf zählt als Fehlaufruf.
+## Wendet ein angenommenes Kommando an (Phase 255): wiederholt die volle Prüfung gegen den
+## Zustand der Sekunde. `kredit_aufnehmen` erhöht `kasse` und `schuld` um den Betrag und bucht
+## eine `kredit`-Zeile in die laufende Periode; [member Wirkung.betrag] trägt den Betrag. Eine
+## Prüfung, die jetzt scheitert, ändert nichts und meldet einen Fehlaufruf; andere Arten ebenso.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
-	fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
-	return Wirkung.new()
+	var wirkung: Wirkung = Wirkung.new()
+	if kommando.art != KOMMANDO_KREDIT_AUFNEHMEN:
+		fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
+		return wirkung
+	if _kredit_aufnehmen_grund(kommando) != GRUND_OK:
+		fehler_melden(FEHLER_KREDIT, kommando.besitzer)
+		return wirkung
+	var betrag: int = _nutz_betrag(kommando)
+	var k: Konto = konto(kommando.besitzer)
+	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
+	k.buchen(HauptbuchZeile.Art.KREDIT, betrag, 0, senke)
+	k.kasse_anwenden(HauptbuchZeile.Art.KREDIT, betrag, senke)
+	k.schuld = GeldRechnung.geld_addieren(k.schuld, betrag, senke)
+	wirkung.betrag = betrag
+	return wirkung
 
 
 ## Rumpf bis Story 017: der `stichtag` bewirkt noch nichts; jede andere Art ist ein Fehlaufruf.
@@ -229,6 +257,44 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 ## Gründung und Fork, die Kopie eines Forks liest so die Zeit des Forks, nicht die des Originals.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
+
+
+## Kreditrahmen von [param besitzer] aus der Flotte der Lesesicht und `kaufpreis` der Weltdaten;
+## wirkungsfrei (eigene Senke statt des Fehlerzählers). 0 ohne Lesesicht-Quelle oder Weltdaten.
+func _kreditrahmen(besitzer: int) -> int:
+	if _flotte_quelle == null or _weltdaten == null or not _weltdaten.has_method(&"klassen") \
+			or not _weltdaten.has_method(&"kaufpreis") or not _flotte_quelle.has_method(&"flotte"):
+		return 0
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var flotte: Dictionary[StringName, int] = {}
+	var preise: Dictionary[StringName, int] = {}
+	for klasse: int in _weltdaten.call(&"klassen"):
+		var n: int = _flotte_quelle.call(&"flotte", besitzer, klasse, jetzt)
+		if n > 0:
+			flotte[StringName(str(klasse))] = n
+			preise[StringName(str(klasse))] = _weltdaten.call(&"kaufpreis", klasse)
+	var senke: FehlerPort = FehlerPort.new()
+	var wert: int = WirtschaftFormeln.flottenwert(flotte, preise, senke)
+	return WirtschaftFormeln.kreditrahmen(wert, _regeldaten.rahmen_pm, senke.zaehler())
+
+
+## Erster Verstoß der Kette von `kredit_aufnehmen`, sonst [constant GRUND_OK]. Wirkungsfrei.
+func _kredit_aufnehmen_grund(kommando: Kommando) -> StringName:
+	var betrag: int = _nutz_betrag(kommando)
+	if betrag <= 0:
+		return GRUND_BETRAG_UNGUELTIG
+	var k: Konto = konto(kommando.besitzer)
+	if k == null:
+		return GRUND_KEIN_KONTO
+	if k.schuld + betrag > _kreditrahmen(kommando.besitzer):
+		return GRUND_RAHMEN_UEBERSCHRITTEN
+	return GRUND_OK
+
+
+## Betrag aus den Nutzdaten; 0, wenn er fehlt oder keine Ganzzahl ist.
+func _nutz_betrag(kommando: Kommando) -> int:
+	var wert: Variant = kommando.nutzdaten.get(NUTZ_BETRAG, 0)
+	return wert as int if typeof(wert) == TYPE_INT else 0
 
 
 func _klasse_bekannt(klasse: int) -> bool:

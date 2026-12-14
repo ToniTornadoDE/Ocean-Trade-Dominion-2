@@ -31,3 +31,17 @@ func distanz(herkunft: int, ziel: int) -> int:
 	var kleiner: int = mini(herkunft, ziel)
 	var groesser: int = maxi(herkunft, ziel)
 	return _DISTANZEN.get(kleiner * 100 + groesser, 0)
+
+
+## Die Klassenkennungen für die Rahmenrechnung (Story 011).
+func klassen() -> Array[int]:
+	return KLASSEN
+
+
+## Kaufpreis der Klasse nach `WA0` (1 = K, 2 = H); 0 für eine unbekannte Klasse.
+func kaufpreis(klasse: int) -> int:
+	if klasse == 1:
+		return RegeldatenWa0.kaufpreis(RegeldatenWa0.KLASSE_K)
+	if klasse == 2:
+		return RegeldatenWa0.kaufpreis(RegeldatenWa0.KLASSE_H)
+	return 0
