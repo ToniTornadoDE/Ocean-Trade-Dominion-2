@@ -52,7 +52,7 @@ static func pruefen(abschnitt: Dictionary, horizont_s: int, hafen_zahl: int, war
 	return v
 
 
-## Liest einen geprüften Abschnitt: `{"kopf": {Name: int}, "anlaesse": [Dictionary]}`. Nur nach bestandener
+## Liest einen geprüften Abschnitt: `{"kopf": {Name: int}, "anlaesse": [Dictionary], "arten": {Name: ID}}`. Nur nach bestandener
 ## Feldprüfung aufrufen; die Anlässe stehen in Dateireihenfolge.
 static func lesen(abschnitt: Dictionary) -> Dictionary:
 	var kopf: Dictionary = {}
@@ -69,7 +69,13 @@ static func lesen(abschnitt: Dictionary) -> Dictionary:
 			else:
 				a[String(name)] = eintrag[String(name)]
 		anlaesse.append(a)
-	return {"kopf": kopf, "anlaesse": anlaesse}
+	var arten: Dictionary = {}
+	var liste: Variant = abschnitt.get(String(WeltSchema.EREIGNISSE_ARTEN_LISTE))
+	if liste is Array:
+		for roh_art: Variant in liste as Array:
+			var art: Dictionary = roh_art as Dictionary
+			arten[StringName(str(art["name"]))] = Ganzzahl.lesen(art["id"]).wert
+	return {"kopf": kopf, "anlaesse": anlaesse, "arten": arten}
 
 
 ## Phase je Ereignisart aus einem geprüften Abschnitt: Name als [StringName] auf Phase. Leer ohne Liste `ereignisarten`.

@@ -1,7 +1,7 @@
 # Story 007: Weltplan, erste Planung und `ereignis_planen`
 
 > **Epic**: Ereignisse (klein)
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -34,9 +34,9 @@ In `startzustand_anlegen` legt das System das Stammobjekt Weltplan an (Besitzer 
 
 *Aus `design/gdd/ereignisse.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-8** GIVEN `FN-Welt12` und `EV-R0`, WHEN die Welt in Sekunde S angelegt wird, THEN gibt es genau ein Stammobjekt Weltplan mit Besitzer 0 und Bereich 1, seine `quelle` ist größer als die jedes Hafens, k ist 0, die Liste ist leer, F ist 0, und `ereignis_planen` ist für S geplant. Am Ende von S steht (W, 0) als Angekündigt im Zustand, mit Beginn S + 176 400.
-- [ ] **AC-10** GIVEN `FN-Welt12`, `EV-R0`, k = 5, angekündigte Ereignisse an den Häfen 1, 2 und 3 und `ZW-Stub` mit 40 → 2 555 591 991, 41 → 2 555 591 991, 42 → 1 234 567 890, 43 → 3 000 000 000, 44 → 3 000 000 000, WHEN in S `ereignis_planen` mit k = 5 läuft, THEN entsteht (W, 5) mit Hafen 9, Anlass `hafenstreik`, Faktor 550, Beginn S + 176 400, Dauer 172 800, Zustand Angekündigt; k ist 6; `ereignis_planen` ist für S + 103 550 und `ereignis_beginn` (W, 5) für S + 176 400 geplant; der Stub zeigt genau die Indizes 40 bis 44; F bleibt unverändert.
-- [ ] **AC-11** GIVEN alle 12 Häfen gesperrt, k = 7 und w_t (Index 60) = 0, WHEN in S geplant wird, THEN entsteht kein Ereignis, die Liste bleibt gleich, k ist 8, die nächste Planung liegt bei S + 43 200, der Stub zeigt die Indizes 56 bis 60, und F bleibt unverändert. Ein Vergleichslauf mit freiem Hafen 4 zeigt dasselbe Stub-Protokoll und dieselbe nächste Planung.
+- [x] **AC-8** GIVEN `FN-Welt12` und `EV-R0`, WHEN die Welt in Sekunde S angelegt wird, THEN gibt es genau ein Stammobjekt Weltplan mit Besitzer 0 und Bereich 1, seine `quelle` ist größer als die jedes Hafens, k ist 0, die Liste ist leer, F ist 0, und `ereignis_planen` ist für S geplant. Am Ende von S steht (W, 0) als Angekündigt im Zustand, mit Beginn S + 176 400.
+- [x] **AC-10** GIVEN `FN-Welt12`, `EV-R0`, k = 5, angekündigte Ereignisse an den Häfen 1, 2 und 3 und `ZW-Stub` mit 40 → 2 555 591 991, 41 → 2 555 591 991, 42 → 1 234 567 890, 43 → 3 000 000 000, 44 → 3 000 000 000, WHEN in S `ereignis_planen` mit k = 5 läuft, THEN entsteht (W, 5) mit Hafen 9, Anlass `hafenstreik`, Faktor 550, Beginn S + 176 400, Dauer 172 800, Zustand Angekündigt; k ist 6; `ereignis_planen` ist für S + 103 550 und `ereignis_beginn` (W, 5) für S + 176 400 geplant; der Stub zeigt genau die Indizes 40 bis 44; F bleibt unverändert.
+- [x] **AC-11** GIVEN alle 12 Häfen gesperrt, k = 7 und w_t (Index 60) = 0, WHEN in S geplant wird, THEN entsteht kein Ereignis, die Liste bleibt gleich, k ist 8, die nächste Planung liegt bei S + 43 200, der Stub zeigt die Indizes 56 bis 60, und F bleibt unverändert. Ein Vergleichslauf mit freiem Hafen 4 zeigt dasselbe Stub-Protokoll und dieselbe nächste Planung.
 
 ---
 
@@ -58,7 +58,7 @@ In `startzustand_anlegen` legt das System das Stammobjekt Weltplan an (Besitzer 
 - Verworfen: **B** (neuer Hook `ereignisse_neu_geplant`): sauber und O(neu) je Ereignis, aber ein Puffer je System außerhalb des Zustands, der in Fork, Laden und Gründung leer sein muss, ein neuer Vertrag für alle planenden Systeme und eine Änderung an Fracht. Der Kostenvorteil von B entfällt mit dem Identitätsindex (siehe Kern-Story). **C** widerspricht GDD Regeln 3, 7 und 8.
 - Kern-Anteil: `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md`, AC-1 und AC-2.
 
-**Nachtrag TD 2026-12-14 (Angleichung an Commit fa9c5e25, simulationskern/056):** Bedingung (b) ist keine Identitätssperre. Fracht plant den Folgetermin mit derselben Identität wie das laufende Ereignis (Quelle = Hafen, `nummer` 0); mit Sperre fehlten zwei Einträge in `test_acb2_*`. Das laufende Ereignis fällt nur über (c) weg: Es steht nach dem Entnehmen nicht mehr in der Schlange, und sein Schlüssel ist nicht größer als der laufende. ADR-0005 §1 ist angepasst (Freigabe durch Nutzer offen).
+**Nachtrag TD 2026-12-14 (Angleichung an Commit fa9c5e25, simulationskern/056):** Bedingung (b) ist keine Identitätssperre. Fracht plant den Folgetermin mit derselben Identität wie das laufende Ereignis (Quelle = Hafen, `nummer` 0); mit Sperre fehlten zwei Einträge in `test_acb2_*`. Das laufende Ereignis fällt nur über (c) weg: Es steht nach dem Entnehmen nicht mehr in der Schlange, und sein Schlüssel ist nicht größer als der laufende. ADR-0005 §1 ist angepasst (vom Nutzer freigegeben am 2026-12-14).
 
 Prüfung, ob die Pflicht `nummer` = k weiter trägt: **ja, sie trägt und wird wichtiger.**
 - Mehrere angekündigte Ereignisse haben gleichzeitig ein `ereignis_beginn` mit Quelle W. Hätten sie dieselbe `nummer`, sperrte Bedingung (a) alle außer dem ersten, und Beginne gingen verloren. Ebenso für mehrere `ereignis_ende`. Nur `nummer` = k hält die Identitäten der gleichzeitig geplanten Einträge auseinander.
@@ -74,7 +74,7 @@ Prüfung, ob die Pflicht `nummer` = k weiter trägt: **ja, sie trägt und wird w
 - Verworfen: (a) Zugriff über `apis_verdrahten`: Die Verdrahtung läuft vor der Gründung, und die Gründung ersetzt `Besitz`; eine dort gemerkte Referenz wäre veraltet. (b) W als Konstante `Kennungen` + Bit 22: kein Zählerstand, Gefahr doppelter Vergabe. (c) Dritter Parameter des Hooks: bräche die Signatur aller Systeme.
 - Reihenfolge geprüft: `GruendungAblauf.welt_gruenden` ruft `_alte_welt_verwerfen`, dann `_startzustand_anlegen`, dann den Einreih-Haken `Kern._plan_einreihen`. Das erste `ereignis_planen` bei S ist damit bei der Gründung eingereiht (AC-8).
 - Kern-Anteil: simulationskern/story-056, AC-3.
-- ADR: Nachtrag zu ADR-0005 §1 vom 2026-12-14, **Freigabe durch Nutzer offen**. Bis zur Freigabe bleibt diese Story bei Ready, die Umsetzung wartet auf story-056.
+- ADR: Nachtrag zu ADR-0005 §1 vom 2026-12-14, **vom Nutzer freigegeben am 2026-12-14** (Commit bf90f709). Die Story ist nicht mehr blockiert; story-056 ist umgesetzt (fa9c5e25).
 
 ---
 
@@ -105,7 +105,7 @@ Prüfung, ob die Pflicht `nummer` = k weiter trägt: **ja, sie trägt und wird w
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_planen_test.gd` — must exist and pass
 
-**Status**: [x] `tests/unit/ereignisse/ereignisse_planen_test.gd` besteht (Rechenlogik); [ ] Anschluss an den echten Kern offen
+**Status**: [x] `tests/unit/ereignisse/ereignisse_planen_test.gd` besteht (Rechenlogik); [x] Anschluss an den echten Kern: `tests/unit/ereignisse/ereignisse_planen_kern_test.gd`
 
 ---
 
@@ -124,3 +124,12 @@ Prüfung, ob die Pflicht `nummer` = k weiter trägt: **ja, sie trägt und wird w
 - Vorläufig: `quelle` des Weltplans, Hafenliste, Zufallsquelle und Art-ID kommen als Parameter (injizierbar). Die Vergabe über `Besitz.stammobjekt_vergeben(0, 1, ...)` nach den Häfen folgt mit dem Kern-Anschluss (Bahn K).
 - OFFEN (Story bleibt In Progress): AC-8 (Zeile "geplant für S"), AC-10 ("geplant") und AC-11 (nächste Planung) über den echten Kern. Der Kern reiht `ereignis_beginn` nicht ein (`EreignisLauf._folge_einreihen` nur gleiche Art und Quelle) und kann Duplikate bei mehreren offenen Beginn-Ereignissen erzeugen. Entscheidung des technical-director steht aus. Hooks in `ereignisse.gd` (`startzustand_anlegen`, `ereignis_behandeln`, `geplante_ereignisse`, `zufall_setzen`) folgen danach.
 - Aufräumen (Story 008) ist nicht eingehängt; k-Grenze 2^29-1 gehört zu Story 010.
+
+### Teil B (Sprint 17, 2026-12-14)
+
+- Hooks in `ereignisse.gd`: `startzustand_anlegen` (W über `Gruendung.stammobjekt_vergeben(0, 1)`), `ereignis_behandeln` für `ereignis_planen`, `geplante_ereignisse()` (Planung, Beginn je Angekündigtem, Ende je Aktivem; Quelle W, `nummer` = k), `zufall_setzen` und `zufall_rein_setzen` (der Kern bindet beide), `haefen_setzen`. Die Art-ID von `ereignis_planen` kommt aus der Regeldatei: neu `EreignisRegeln.art_id()`, `EreignisRegelnPruefung.lesen` liefert dazu den Schlüssel `arten`.
+- AC-8, AC-10, AC-11 im echten Kern: `ereignisse_planen_kern_test.gd` (Gründung, Einreihen, Lauf über den Kern). Nur die Ziehwerte von AC-10 und AC-11 sind durch `ZW-Stub` ersetzt, der Zustand (k, gesperrte Häfen) wird nach der Gründung gesetzt. AC-8 läuft mit dem echten Zufall.
+- Gesamtsuite: 2469 Fälle, Exit 0.
+- Hinweis zum Ablauf: Der Kern-Test wurde zusammen mit der Umsetzung geschrieben; ein eigener roter Lauf davor fehlt (die Teil-A-Tests waren zuerst rot).
+- Offen für andere Bahnen: Der Host muss `ereignisplan_anmelden(&"ereignisse")` und `haefen_setzen(...)` aus den Weltdaten aufrufen (`src/host/host.gd`, Bahn H). Ohne `haefen_setzen` wählt die Planung nie einen Hafen. Beginn und Ende (Story 008) sind weiter Rümpfe; k-Grenze (Story 010) und Aufräumen (008) fehlen bewusst.
+- Review (SKILL.md-Phasen als Selbstprüfung, kein Skill-Aufruf): keine BLOCKING-Befunde. ADVISORY: Test setzt Zustand nach der Gründung direkt; ein Lauf mit gebundenem echtem Zufall über k = 5 fehlt (Story 012).

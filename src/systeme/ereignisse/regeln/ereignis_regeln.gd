@@ -26,6 +26,7 @@ var _nachlauf_s: int = 0
 var _ereignis_takt_s: int = 0
 var _streu_pm: int = 0
 var _anlaesse: Array[Dictionary] = []
+var _art_ids: Dictionary = {}
 
 
 ## Baut das Objekt aus dem Ergebnis von `EreignisRegelnPruefung.lesen` (geprüfte Ganzzahlen). Die Anlässe werden in
@@ -41,6 +42,12 @@ func _init(gelesen: Dictionary = {}) -> void:
 	for a: Variant in gelesen["anlaesse"] as Array:
 		_anlaesse.append((a as Dictionary).duplicate())
 	_anlaesse.sort_custom(_schluessel_kleiner)
+	_art_ids = (gelesen.get("arten", {}) as Dictionary).duplicate()
+
+
+## Ereignisart-ID (Zufall und Strom) der Art [param art]; -1, wenn die Regeldatei sie nicht führt.
+func art_id(art: StringName) -> int:
+	return _art_ids.get(art, -1) as int
 
 
 ## Anzahl der Anlässe.

@@ -27,6 +27,11 @@ var _fracht: FrachtApi = null
 ## Eigener Fehlerzähler F (ADR-0005 §13); geht nie in E des Kerns.
 var _fehler: int = 0
 var _zustand: EreignisseZustand = EreignisseZustand.new()
+## Häfen der Weltdaten, aufsteigend nach Kennung; der Host setzt sie vor der Gründung.
+var _haefen: Array[int] = []
+## Zufallsquelle `(quelle, art, index) -> int` des Verlaufs; der Kern bindet sie, die Kopie trägt keine.
+var _zufall: Callable = Callable()
+var _zufall_rein: Callable = Callable()
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -39,6 +44,49 @@ func _init(einstellungen: KernEinstellungen, regeln: EreignisRegeln) -> void:
 ## Holt die [FrachtApi], die die Matrix Ereignisse erlaubt (ADR-0005 §8).
 func apis_verdrahten(register: ApiRegister) -> void:
 	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
+
+
+## Setzt die Häfen der Weltdaten, unter denen die Planung wählt (GDD Regel 4).
+func haefen_setzen(haefen: Array[int]) -> void:
+	_haefen = haefen.duplicate()
+	_haefen.sort()
+
+
+## Setzt die Zufallsquelle des Verlaufs `(quelle, art, index) -> int` (bindet der Kern, je Fork neu).
+func zufall_setzen(zufall: Callable) -> void:
+	_zufall = zufall
+
+
+## Setzt die reine Zufallsquelle; Ereignisse zieht nur über [method zufall_setzen], der Kern verlangt beide Setzer.
+func zufall_rein_setzen(zufall: Callable) -> void:
+	_zufall_rein = zufall
+
+
+## Legt den Weltplan an (GDD Regeln 1 und 9): ein Stammobjekt mit Besitzer 0, Bereich 1 über
+## [method Gruendung.stammobjekt_vergeben], k = 0, leere Liste, F = 0 und die erste Planung zur Zeit des Starts.
+## Der Kern reiht sie über [method geplante_ereignisse] ein.
+func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_zustand = EreignisseZustand.new()
+	_fehler = 0
+	var quelle_w: int = gruendung.stammobjekt_vergeben(0, 1) if gruendung != null else Kennungen.KEINE_QUELLE
+	var jetzt: int = lesesichten.laufzeit_s() if lesesichten != null else 0
+	EreignisPlanung.anlegen(_zustand, quelle_w, jetzt)
+
+
+## Die Termine, die der Kern einreiht (Entscheidung TD 2026-12-14): die nächste Planung, je angekündigtem Ereignis sein
+## `ereignis_beginn`, je aktivem sein `ereignis_ende`. Quelle ist W, `nummer` ist k des betroffenen Ereignisses.
+## Gelaufene Einträge stehen nicht mehr darin; ohne Weltplan ist die Liste leer.
+func geplante_ereignisse() -> Array[Ereignis]:
+	var liste: Array[Ereignis] = []
+	if _zustand.quelle <= 0:
+		return liste
+	liste.append(_termin(EREIGNIS_PLANEN, _zustand.naechste_planung, _zustand.k))
+	for e: EreignisEintrag in _zustand.eintraege():
+		if e.zustand == EreignisEintrag.ANGEKUENDIGT:
+			liste.append(_termin(EREIGNIS_BEGINN, e.beginn, e.kennung))
+		elif e.zustand == EreignisEintrag.AKTIV:
+			liste.append(_termin(EREIGNIS_ENDE, e.beginn + e.dauer, e.kennung))
+	return liste
 
 
 ## Die API dieses Systems; ohne Methoden (siehe [EreignisseApi]).
@@ -122,6 +170,7 @@ func kopieren() -> Fachsystem:
 	var kopie: Ereignisse = Ereignisse.new(_einstellungen, _regeln)
 	kopie._zustand = _zustand.kopieren()
 	kopie._fehler = _fehler
+	kopie._haefen = _haefen.duplicate()
 	return kopie
 
 
@@ -149,15 +198,36 @@ func kommando_anwenden(_kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
-## Die drei Arten sind Rümpfe (Stories 007 und 008); jede andere Art ist ein Fehlaufruf und zählt in F.
+## `ereignis_planen` plant über [EreignisPlanung] (Story 007); Beginn und Ende sind Rümpfe (Story 008). Jede andere
+## Art ist ein Fehlaufruf und zählt in F. Fehlt die Zufallsquelle oder die ID der Art, zählt F und nichts wird gezogen.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if not ereignisarten().has(ereignis.art):
 		_fehler += 1
+		return
+	if ereignis.art != EREIGNIS_PLANEN:
+		return
+	var art_id: int = _regeln.art_id(EREIGNIS_PLANEN) if _regeln != null else -1
+	if not _zufall.is_valid() or art_id < 0:
+		_fehler += 1
+		return
+	var zaehler: Fehlerzaehler = Fehlerzaehler.new()
+	EreignisPlanung.planen(_zustand, _regeln, _haefen, ereignis.zeit, art_id, _zufall, zaehler)
+	_fehler += zaehler.wert
 
 
 ## Eigener Fehlerzähler F.
 func fehlerzaehler() -> int:
 	return _fehler
+
+
+# Termin für den Kern: Quelle W, `nummer` k.
+func _termin(art: StringName, zeit: int, k: int) -> Ereignis:
+	var e: Ereignis = Ereignis.new()
+	e.art = art
+	e.zeit = zeit
+	e.quelle = _zustand.quelle
+	e.nummer = k
+	return e
 
 
 ## Rümpfe der [EreignisseApi]; sie hat keine Methoden.
