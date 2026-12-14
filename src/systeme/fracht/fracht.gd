@@ -279,6 +279,12 @@ func geplante_ereignisse() -> Array[Ereignis]:
 	return liste
 
 
+## Die Lesesicht `fracht` (Mengen und Ablieferungen) zur Zeit [param jetzt] (Story 022, GDD Regel 14). Wirkungsfrei;
+## auch ein Fork liest sie über seine Kopie. Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
+func lesesicht(jetzt: int) -> FrachtLesesicht:
+	return FrachtLesesicht.aufbauen(_zustand, jetzt)
+
+
 ## Die API, die der Host unter `fracht` und der Rolle `FrachtApi` beim Kern anmeldet.
 func api() -> FrachtApi:
 	return _api
