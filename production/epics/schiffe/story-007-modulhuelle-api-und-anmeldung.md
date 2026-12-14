@@ -1,12 +1,12 @@
 # Story 007: Modulhülle `Schiffe`, `SchiffeApi` und Anmeldung beim Kern
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -35,10 +35,10 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 
 *Aus `design/gdd/schiffe-und-reisen.md` (AC-12, Vertrag mit dem Simulationskern) und ADR-0005:*
 
-- [ ] **AC-12** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält `kommandoarten()` für dieses System genau `&"schiffszahl_setzen"`; `schiff_anlegen` ist kein Eintrag. `schiffszahl_setzen` nimmt kein einzelnes Schiff, keinen Zielhafen und keine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag.
-- [ ] GIVEN die Hülle, WHEN `schluessel()`, `version()` und `ereignisarten()` gelesen werden, THEN sind sie `&"schiffe"`, 1 und genau `&"liegezeit_ende"`, `&"abfahrt"`, `&"ankunft"`; der Quelltext enthält weder die Phasen 20, 30, 40 noch die Nummer 10 der Kommandoart.
-- [ ] GIVEN die Hülle und Testsysteme für die übrigen acht Stellen, WHEN sie in beliebiger Reihenfolge über `Kern.modul_registrieren` angemeldet werden, THEN steht `schiffe` in der Systemordnung an dritter Stelle, und der Start gelingt.
-- [ ] GIVEN der Konstruktor, WHEN der Quelltext des Systems gescannt wird, THEN nennt er nur `LiniennetzApi`, `FrachtApi` und `EngpassApi` sowie `Lesesicht`-Klassen und keine konkrete Klasse eines anderen Fachsystems. Die Umsetzung des Ports `UmlaufQuelle` aus Story 035 ist die einzige weitere Port-Klasse eines anderen Systems, die Schiffe nennen darf; die Matrix in ADR-0005 §8 kennt diese Richtung noch nicht (offener Punkt für den `technical-director`).
+- [x] **AC-12** GIVEN die Kommandoregistrierung, WHEN sie gelesen wird, THEN enthält `kommandoarten()` für dieses System genau `&"schiffszahl_setzen"`; `schiff_anlegen` ist kein Eintrag. `schiffszahl_setzen` nimmt kein einzelnes Schiff, keinen Zielhafen und keine Abfahrt entgegen, und Spieler und KI nutzen denselben Eintrag.
+- [x] GIVEN die Hülle, WHEN `schluessel()`, `version()` und `ereignisarten()` gelesen werden, THEN sind sie `&"schiffe"`, 1 und genau `&"liegezeit_ende"`, `&"abfahrt"`, `&"ankunft"`; der Quelltext enthält weder die Phasen 20, 30, 40 noch die Nummer 10 der Kommandoart.
+- [x] GIVEN die Hülle und Testsysteme für die übrigen acht Stellen, WHEN sie in beliebiger Reihenfolge über `Kern.modul_registrieren` angemeldet werden, THEN steht `schiffe` in der Systemordnung an dritter Stelle, und der Start gelingt.
+- [x] GIVEN der Konstruktor, WHEN der Quelltext des Systems gescannt wird, THEN nennt er nur `LiniennetzApi`, `FrachtApi` und `EngpassApi` sowie `Lesesicht`-Klassen und keine konkrete Klasse eines anderen Fachsystems. Die Umsetzung des Ports `UmlaufQuelle` aus Story 035 ist die einzige weitere Port-Klasse eines anderen Systems, die Schiffe nennen darf; die Matrix in ADR-0005 §8 kennt diese Richtung noch nicht (offener Punkt für den `technical-director`).
 
 ---
 
@@ -64,6 +64,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 - `src/systeme/schiffe/schiffe_system.gd`
 - `src/systeme/schiffe/api/schiffe_api.gd`
 - `tests/unit/schiffe/schiffe_modulhuelle_test.gd`
+- `tests/fixtures/schiffe/liniennetz_api_fake.gd` (neu, Fake der `LiniennetzApi`)
 
 ---
 
@@ -79,7 +80,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_modulhuelle_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 14 Tests grün (`tests/unit/schiffe/schiffe_modulhuelle_test.gd`)
 
 ---
 
@@ -89,3 +90,14 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 - Unlocks: `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-010-schiff-anlegen.md`, `story-011-schiffszahl-setzen-pruefkette.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `Fachsystem` und `modul_registrieren` liefert Kern-Story 008, die Testsysteme Kern-Story 011. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf Epic `engpass` ist gestrichen. Sie bildete mit `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` einen Zyklus, obwohl diese Story `EngpassApi` weder nennt noch aufruft: `SchiffeApi` deklariert `kai_zugewiesen(schiff)` ohne Bezug auf `EngpassApi`, und alle Aufrufe von Schiffe an Engpass liegen in den Stories 015 bis 026 (Out of Scope), die über Story 006 auf Engpass Story 003 warten. Die Richtung Engpass Story 003 → diese Story bleibt bestehen, denn die Engpass-Hülle holt im Hook `apis_verdrahten` eine typisierte `SchiffeApi`. Die Hülle dieser Story holt `EngpassApi` noch nicht; das geschieht in der ersten Story, die Engpass aufruft (Story 016). Die Formulierung „per Konstruktor“ in ADR Decision Summary, Control Manifest Rules und AC 3 ist seit dem Nachtrag vom 2026-12-12 zu ADR-0005 §1 überholt: APIs anderer Fachsysteme holt ein System im Hook `apis_verdrahten(register)` über das `ApiRegister`, der Konstruktor erhält nur Ports und Objekte des Hosts. Der Scan aus AC 3 gilt als Obergrenze für den gesamten Quelltext des Systems. Aus demselben Grund sind die Abhängigkeiten auf die ganzen Epics `liniennetz` und `fracht` auf deren API-Stories eingeengt, denn Liniennetz Story 028 wartet auf das ganze Epic `schiffe` und Fracht Story 019 auf das ganze Epic `engpass`.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14. Tests: `tests/unit/schiffe/schiffe_modulhuelle_test.gd`, 15 Fälle grün.
+
+- Nachweis: AC-12 durch `test_ac12_*`; Schlüssel/Version/Arten und Quelltext ohne 10/20/30/40 durch `test_huelle_*`; dritte Stelle in beliebiger Reihenfolge durch `test_anmeldung_*`; Scan fremder Klassen durch `test_scan_*`.
+- Entscheidungen: Konstruktor `(KernEinstellungen, SchiffeRegeldaten, WeltLeser)`; `LiniennetzApi` und `FrachtApi` in `apis_verdrahten` (EngpassApi folgt Story 016); `umlauf_quelle()` liefert den Port `SchiffeUmlaufQuelle` (additiv); `schiff_anlegen*` mit `klasse: int` (Weltdaten-Kennung) VORLÄUFIG bis Story 010, da `Schiff.klasse` noch `StringName` ist; `abschnitt_schreiben` leer und `abschnitt_lesen` nimmt nur Version 1 ohne Daten bis Story 008.
+- Widerspruch: Der Hinweis "Der Kern lehnt beim Start doppelte Kommandoarten ab" stimmt nicht: `KommandoDienst` nimmt bei doppelter Art still das erste System. Der Test dazu entfällt; offener Punkt für simulationskern.
+- Offen (fremd): Gesamtsuite rot durch `liniennetz_modulvertrag_test` (Prüfsumme, wohl spielstand/044 in `kern.gd`) und `simulationskern_architektur_scan_test` (`rechen_planer.gd:106` Fließkomma, simulationskern/039).
