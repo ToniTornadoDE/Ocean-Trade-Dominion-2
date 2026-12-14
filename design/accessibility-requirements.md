@@ -46,7 +46,7 @@
 - **Graustufen-Tauglichkeit** statt Farbmodus: Jeder Zustand trägt Form oder Wort; das ersetzt einen eigenen Modus für Farbfehlsicht (Art Bible, Farbfehlsicht).
 
 **Unter der Stufe (out of scope)**, alle auch in Known Intentional Limitations:
-- **Einstellbare Textgröße** (Standard): feste Größen, Layout hält 130 % als Reserve (BF2 A, `hauptbildschirm.md` W2).
+- **Einstellbare Textgröße** (Standard): Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`; 17 Regel 25, ersetzt BF2 A am 2026-12-14). 130 % gilt nur noch als untere Prüfstufe (`hauptbildschirm.md` W2).
 - **Screenreader** (Comprehensive): nicht im MVP, bis Alpha (17 OQ-3).
 
 ---
