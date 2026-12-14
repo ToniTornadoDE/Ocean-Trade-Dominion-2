@@ -11,6 +11,9 @@ extends RefCounted
 var _schluessel: Array[EreignisSchluessel] = []
 var _ereignisse: Array[Ereignis] = []
 var _laufend: EreignisSchluessel = null
+# Index der Identitäten `(art, quelle, nummer)` der wartenden Einträge: art -> (quelle · 2^32 + nummer -> Anzahl).
+# Reine Ableitung aus `_ereignisse`; er geht weder in Prüfsumme noch in den Abschnitt `kern` ein.
+var _index: Dictionary = {}
 
 
 ## Anzahl der wartenden Ereignisse.
@@ -40,6 +43,13 @@ func vorschau() -> Ereignis:
 ## Schlüssel des laufenden Ereignisses, `null` wenn keines läuft.
 func laufender_schluessel() -> EreignisSchluessel:
 	return _laufend
+
+
+## Wahr, wenn ein wartender Eintrag die Identität `(art, quelle, nummer)` trägt (Story 056). Das laufende
+## Ereignis wartet nicht mehr. Ein Nachschlagen im Index, kein Durchlauf der Warteschlange.
+func enthaelt(art: StringName, quelle: int, nummer: int) -> bool:
+	var je_art: Dictionary = _index.get(art, {}) as Dictionary
+	return je_art.has((quelle << 32) + nummer)
 
 
 ## Die Einträge in Schlüsselordnung als Kopien (Phase steckt im Schlüssel); für den Abschnitt `kern`.
@@ -80,6 +90,7 @@ func planen(ereignis: Ereignis, phase: int, fehler: Fehlerzaehler) -> bool:
 	var pos: int = _obere_grenze(s)
 	_schluessel.insert(pos, s)
 	_ereignisse.insert(pos, ereignis)
+	_index_eintragen(ereignis)
 	return true
 
 
@@ -88,12 +99,33 @@ func entnehmen() -> Ereignis:
 	if _ereignisse.is_empty():
 		return null
 	_laufend = _schluessel.pop_front()
-	return _ereignisse.pop_front()
+	var ereignis: Ereignis = _ereignisse.pop_front()
+	_index_austragen(ereignis)
+	return ereignis
 
 
 ## Beendet das laufende Ereignis; danach gilt keine untere Grenze mehr.
 func laufendes_beenden() -> void:
 	_laufend = null
+
+
+func _index_eintragen(ereignis: Ereignis) -> void:
+	var je_art: Dictionary = _index.get(ereignis.art, {}) as Dictionary
+	var kennung: int = (ereignis.quelle << 32) + ereignis.nummer
+	je_art[kennung] = int(je_art.get(kennung, 0)) + 1
+	_index[ereignis.art] = je_art
+
+
+func _index_austragen(ereignis: Ereignis) -> void:
+	var je_art: Dictionary = _index[ereignis.art] as Dictionary
+	var kennung: int = (ereignis.quelle << 32) + ereignis.nummer
+	var anzahl: int = int(je_art[kennung]) - 1
+	if anzahl > 0:
+		je_art[kennung] = anzahl
+		return
+	je_art.erase(kennung)
+	if je_art.is_empty():
+		_index.erase(ereignis.art)
 
 
 ## Erste Stelle, an der ein Eintrag mit größerem Schlüssel als `s` steht.
@@ -110,13 +142,15 @@ func _obere_grenze(s: EreignisSchluessel) -> int:
 
 
 ## Unabhängige Kopie: gleiche Einträge in gleicher Reihenfolge, eigene Schlüssel- und
-## Ereignisobjekte, gleiche untere Grenze des laufenden Eintrags (Fork, Story 026).
+## Ereignisobjekte und eigener Index der Identitäten, gleiche untere Grenze des laufenden Eintrags (Fork, Story 026).
 func duplizieren() -> EreignisWarteschlange:
 	var kopie: EreignisWarteschlange = EreignisWarteschlange.new()
 	for s: EreignisSchluessel in _schluessel:
 		kopie._schluessel.append(_schluessel_kopieren(s))
 	for ereignis: Ereignis in _ereignisse:
-		kopie._ereignisse.append(ereignis_kopieren(ereignis))
+		var neu: Ereignis = ereignis_kopieren(ereignis)
+		kopie._ereignisse.append(neu)
+		kopie._index_eintragen(neu)
 	kopie._laufend = _schluessel_kopieren(_laufend)
 	return kopie
 

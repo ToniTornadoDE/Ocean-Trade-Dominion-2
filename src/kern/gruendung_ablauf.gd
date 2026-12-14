@@ -48,6 +48,8 @@ var _vorab: Array[StringName] = []
 var _vor_nachholen: Callable = Callable()
 var _kern_werte: Callable = Callable()
 var _einreihen: Callable = Callable()
+var _welt_besitz: Callable = Callable()
+var _welt_fehler: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung. [param verwerfen] ist [code]func(start_s: int) -> void[/code]
@@ -79,7 +81,10 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_ohne_sicherung = false
 	_welt_seed = gruendung.welt_seed
 	_alte_welt_verwerfen()
+	if _welt_besitz.is_valid() and _welt_fehler.is_valid():
+		gruendung.binden(_welt_besitz.call() as Besitz, _welt_fehler.call() as Fehlerzaehler)
 	_startzustand_anlegen(gruendung)
+	gruendung.loesen()
 	if _einreihen.is_valid():
 		_einreihen.call()
 	var kopf: PlatzKopf = PlatzKopf.new()
@@ -146,6 +151,14 @@ func _platz_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 func kern_hilfen_setzen(vor_nachholen: Callable, kern_werte: Callable) -> void:
 	_vor_nachholen = vor_nachholen
 	_kern_werte = kern_werte
+
+
+## Bindet die Quellen für [method Gruendung.stammobjekt_vergeben] (Story 056): [param besitz] ist
+## [code]func() -> Besitz[/code], [param fehler] ist [code]func() -> Fehlerzaehler[/code]; beide liefern die Teile
+## der neuen Welt und werden nach dem Verwerfen der alten Welt gerufen.
+func welt_bindung_setzen(besitz: Callable, fehler: Callable) -> void:
+	_welt_besitz = besitz
+	_welt_fehler = fehler
 
 
 ## Bindet das Einreihen der geplanten Ereignisse ([code]func() -> void[/code]); es läuft nur bei der Gründung,

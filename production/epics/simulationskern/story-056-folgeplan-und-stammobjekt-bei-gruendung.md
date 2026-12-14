@@ -1,7 +1,7 @@
 # Story 056: Folgeplan nach Identität und Stammobjekt bei der Gründung
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -31,13 +31,13 @@ Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgepl
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** (Folgeplan nach Identität) Nach jedem Ereignis eines Systems im Folgeplan reiht `EreignisLauf` jeden Eintrag aus `geplante_ereignisse()` ein, der (a) mit seiner Identität `(art, quelle, nummer)` nicht in der Warteschlange steht, (b) nicht das laufende Ereignis ist und (c) einen Schlüssel größer als den des laufenden hat. Die Phase kommt je Art aus `ereignisphasen()` (der Lauf erhält die Tabelle vom Kern); fehlt sie, meldet der Kern `ereignisphase_fehlt` wie `_plan_einreihen`. Einträge, die (a), (b) oder (c) verletzen, entfallen ohne Fehlerzähler. Tests mit einem Testsystem:
+- [x] **AC-1** (Folgeplan nach Identität) Nach jedem Ereignis eines Systems im Folgeplan reiht `EreignisLauf` jeden Eintrag aus `geplante_ereignisse()` ein, der (a) mit seiner Identität `(art, quelle, nummer)` nicht in der Warteschlange steht, (b) nicht das laufende Ereignis ist und (c) einen Schlüssel größer als den des laufenden hat. Die Phase kommt je Art aus `ereignisphasen()` (der Lauf erhält die Tabelle vom Kern); fehlt sie, meldet der Kern `ereignisphase_fehlt` wie `_plan_einreihen`. Einträge, die (a), (b) oder (c) verletzen, entfallen ohne Fehlerzähler. Tests mit einem Testsystem:
   - Nach Ereignis X (Art `x`) erscheint ein später geplantes Ereignis der Art `y` derselben Quelle in der Schlange (heute nicht).
   - Zwei offene Einträge gleicher Art und Quelle W mit `nummer` 3 und 4: nach einem weiteren Ereignis steht jeder genau einmal in der Schlange (heute doppelt).
   - Ein Eintrag, der wegen der Höchstzahl je Sekunde verschoben wurde (`zeit` + 1 in der Schlange, alte Zeit in `geplante_ereignisse()`), wird nicht ein zweites Mal eingereiht.
   - Ein Eintrag mit Schlüssel kleiner oder gleich dem laufenden erhöht E nicht.
-- [ ] **AC-2** (Kosten und Gleichstand) Die Prüfung (a) ist kein Durchlauf der Schlange: `EreignisWarteschlange` führt einen Index der Identitäten, gepflegt in `planen`, `entnehmen`, `duplizieren` und beim Aufbau aus dem Abschnitt `kern` (Laden, `RegelWechsel.schlange_neu`), mit Abfrage `enthaelt(art, quelle, nummer) -> bool`. Kosten je Ereignis O(Länge von `geplante_ereignisse()`). Der Index geht nicht in Prüfsumme oder Abschnitt ein. Gleichstand: `test_acb2_*` in `tests/integration/fracht/fracht_kern_anbindung_test.gd` und der Golden Run (simulationskern/043) laufen unverändert grün; Fracht wird nicht geändert. Ein Fork-Test zeigt, dass der Index des Forks unabhängig vom Hauptverlauf ist.
-- [ ] **AC-3** (Stammobjekt bei der Gründung) `Gruendung.stammobjekt_vergeben(besitzer: int, bereich: int) -> int`. `GruendungAblauf` bindet sie nach dem Verwerfen der alten Welt und vor `_startzustand_anlegen` an den `Besitz` und den Fehlerzähler der neuen Welt und löst die Bindung nach den Hooks. Außerhalb liefert sie `Kennungen.KEINE_QUELLE` und erhöht E um 1. Tests: (i) Ein Testsystem ruft im Hook `stammobjekt_vergeben(0, 1)` und erhält `Kennungen` Besitzer 0, Laufnummer `BEREICH_BIT` + 0; danach zeigt `Kern.besitz().stammobjekt_vormerken(0, 1)` die nächste Nummer, und der Zählerstand steht im Abschnitt `kern` des ersten Platzes. (ii) Eine zweite Gründung vergibt wieder ab Laufnummer `BEREICH_BIT` + 0 (neuer `Besitz`). (iii) Ein Aufruf nach dem Hook liefert `KEINE_QUELLE` und E steigt um 1. Prüfen, ob die Methode in `kommando_dienst.gd` oder `Besitz` schon einen passenden Fehlerweg hat, und ihn nutzen.
+- [x] **AC-2** (Kosten und Gleichstand) Die Prüfung (a) ist kein Durchlauf der Schlange: `EreignisWarteschlange` führt einen Index der Identitäten, gepflegt in `planen`, `entnehmen`, `duplizieren` und beim Aufbau aus dem Abschnitt `kern` (Laden, `RegelWechsel.schlange_neu`), mit Abfrage `enthaelt(art, quelle, nummer) -> bool`. Kosten je Ereignis O(Länge von `geplante_ereignisse()`). Der Index geht nicht in Prüfsumme oder Abschnitt ein. Gleichstand: `test_acb2_*` in `tests/integration/fracht/fracht_kern_anbindung_test.gd` und der Golden Run (simulationskern/043) laufen unverändert grün; Fracht wird nicht geändert. Ein Fork-Test zeigt, dass der Index des Forks unabhängig vom Hauptverlauf ist.
+- [x] **AC-3** (Stammobjekt bei der Gründung) `Gruendung.stammobjekt_vergeben(besitzer: int, bereich: int) -> int`. `GruendungAblauf` bindet sie nach dem Verwerfen der alten Welt und vor `_startzustand_anlegen` an den `Besitz` und den Fehlerzähler der neuen Welt und löst die Bindung nach den Hooks. Außerhalb liefert sie `Kennungen.KEINE_QUELLE` und erhöht E um 1. Tests: (i) Ein Testsystem ruft im Hook `stammobjekt_vergeben(0, 1)` und erhält `Kennungen` Besitzer 0, Laufnummer `BEREICH_BIT` + 0; danach zeigt `Kern.besitz().stammobjekt_vormerken(0, 1)` die nächste Nummer, und der Zählerstand steht im Abschnitt `kern` des ersten Platzes. (ii) Eine zweite Gründung vergibt wieder ab Laufnummer `BEREICH_BIT` + 0 (neuer `Besitz`). (iii) Ein Aufruf nach dem Hook liefert `KEINE_QUELLE` und E steigt um 1. Prüfen, ob die Methode in `kommando_dienst.gd` oder `Besitz` schon einen passenden Fehlerweg hat, und ihn nutzen.
 
 ---
 
@@ -71,7 +71,7 @@ Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgepl
 **Story Type**: Logic
 **Required evidence**: die beiden Testdateien oben, grün; dazu `fracht_kern_anbindung_test.gd` und Golden Run unverändert grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (Gesamtsuite 2465 Fälle, Exit 0)
 
 ---
 
@@ -79,3 +79,12 @@ Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgepl
 
 - Depends on: `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md`, `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/fracht/story-026-speichern-laden-und-fork.md` (AC-B2); Freigabe des Nachtrags zu ADR-0005 vom 2026-12-14
 - Unlocks: `production/epics/ereignisse/story-007-weltplan-und-planen.md`, `production/epics/ereignisse/story-008-beginn-ende-und-aufraeumen.md`
+
+---
+
+## Completion Notes (Entwurf, 2026-12-14)
+
+- Umgesetzt: `EreignisWarteschlange.enthaelt` mit Index (Anzahl je Identität; gepflegt in `planen`, `entnehmen`, `duplizieren`; Laden und `schlange_neu` laufen über `planen`); `EreignisLauf.phasen_setzen` und neues `_folge_einreihen`; `Kern` bindet Phasen und Melder `ereignisphase_fehlt`; `Gruendung.stammobjekt_vergeben/binden/loesen`; `GruendungAblauf.welt_bindung_setzen`.
+- Abweichung: Bedingung (b) „nicht das laufende Ereignis“ ist nur über den Schlüssel (c) umgesetzt, nicht über die Identität. Fracht plant den Folgetermin mit gleicher Identität (nummer 0, gleiche Quelle, späterer Termin); eine Identitätssperre bricht `test_acb2_*`. Das laufende Ereignis selbst fällt durch (c) weg. ADR-0005-Nachtrag und Story-Text bitte angleichen.
+- Fork: `phasen_setzen` wird kopiert, der Melder nicht; im Fork zählt eine fehlende Phase E des Forks.
+- Offen: /code-review und /story-done nicht ausgeführt; Freigabe des ADR-0005-Nachtrags steht aus.

@@ -52,6 +52,8 @@ var _journal_pruefung: Callable = Callable()
 # Schlüssel der Systeme, deren nächstes Ereignis gleicher Art und Quelle der Lauf nach jedem Ereignis einreiht
 # (fracht/026 AC-B2); leer im Lauf ohne Folgeplan. Der Kern setzt es, ein Fork erbt es.
 var _folgeplan: Array[StringName] = []
+var _phasen: Dictionary = {}
+var _phase_fehlt: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -73,11 +75,21 @@ func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehler
 				_besitzer_kommando[art] = system
 
 
-## Setzt die Schlüssel der Systeme mit Folgeplan: Nach jedem Ereignis eines solchen Systems reiht der Lauf dessen
-## `geplante_ereignisse()` ein, soweit sie Art und Quelle des gelaufenen Ereignisses tragen und später liegen
-## (fracht/026 AC-B2). Die Phase ist die des gelaufenen Ereignisses.
+## Setzt die Schlüssel der Systeme mit Folgeplan: Nach jedem Ereignis eines solchen Systems reiht der Lauf jeden
+## Eintrag aus dessen `geplante_ereignisse()` ein, dessen Identität `(art, quelle, nummer)` nicht in der
+## Warteschlange steht und dessen Schlüssel über dem des laufenden liegt
+## (Story 056, ADR-0005 §1). Die Phase kommt je Art aus [method phasen_setzen]. Das System liefert alle künftig
+## geplanten Einträge, die Identität ist je System eindeutig.
 func folgeplan_setzen(schluessel: Array[StringName]) -> void:
 	_folgeplan = schluessel.duplicate()
+
+
+## Setzt die Tabelle Art auf Phase für den Folgeplan (vom Kern, aus den Regeldaten). Fehlt die Phase einer Art,
+## ruft der Lauf [param fehlt] mit `(art: StringName, quelle: int)` und reiht den Eintrag nicht ein; ohne
+## [param fehlt] steigt E um 1. Ein [method duplizieren]ter Lauf erbt die Tabelle, aber nicht [param fehlt].
+func phasen_setzen(phasen: Dictionary, fehlt: Callable = Callable()) -> void:
+	_phasen = phasen.duplicate()
+	_phase_fehlt = fehlt
 
 
 ## Hängt den Ereignisstrom des Hauptverlaufs an (Regel 24): Jedes gelaufene Ereignis und jedes
@@ -209,7 +221,7 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
 	var start_us: int = _sonde.beginnen() if _sonde != null else EreignisKostenSonde.KEIN_START
 	system.ereignis_behandeln(ereignis)
-	_folge_einreihen(system, ereignis, phase)
+	_folge_einreihen(system, ereignis)
 	if _strom != null:
 		_strom.ereignis_aufnehmen(ereignis)
 	_abschluss_melden()
@@ -218,14 +230,30 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	return true
 
 
-# Reiht das Folgeereignis gleicher Art und Quelle ein, wenn das System im Folgeplan steht und es später liegt.
-func _folge_einreihen(system: Fachsystem, ereignis: Ereignis, phase: int) -> void:
+# Reiht nach einem Ereignis die Einträge des Folgeplans ein: Identität nicht in der Schlange, Schlüssel über dem
+# des laufenden (das laufende Ereignis selbst fällt damit weg). Verletzte Bedingungen entfallen ohne E (Story 056).
+func _folge_einreihen(system: Fachsystem, ereignis: Ereignis) -> void:
 	if _folgeplan.is_empty() or not _folgeplan.has(system.schluessel()) \
 			or not system.has_method(&"geplante_ereignisse"):
 		return
+	var laufend: EreignisSchluessel = _schlange.laufender_schluessel()
 	for geplant: Ereignis in system.call(&"geplante_ereignisse") as Array[Ereignis]:
-		if geplant.art == ereignis.art and geplant.quelle == ereignis.quelle and geplant.zeit > ereignis.zeit:
-			_schlange.planen(geplant, phase, _fehler)
+		# Das laufende Ereignis (b) steht nicht mehr in der Schlange; sein Schlüssel ist nicht größer als der
+		# laufende (c). Ein späterer Eintrag derselben Identität ist der Folgetermin (Fracht, nummer 0).
+		if _schlange.enthaelt(geplant.art, geplant.quelle, geplant.nummer):
+			continue
+		if not _phasen.has(geplant.art):
+			if _phase_fehlt.is_valid():
+				_phase_fehlt.call(geplant.art, geplant.quelle)
+			else:
+				_fehler.erhoehen()
+			continue
+		var phase: int = _phasen[geplant.art] as int
+		var schluessel: EreignisSchluessel = EreignisSchluessel.bilden(
+				geplant.zeit, phase, geplant.quelle, geplant.nummer)
+		if schluessel != null and laufend != null and EreignisSchluessel.vergleichen(schluessel, laufend) <= 0:
+			continue
+		_schlange.planen(geplant, phase, _fehler)
 
 
 # Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Ein verworfenes
@@ -284,4 +312,5 @@ func duplizieren(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: 
 	kopie._zaehl_sekunde = _zaehl_sekunde
 	kopie._zaehl_anzahl = _zaehl_anzahl
 	kopie._folgeplan = _folgeplan.duplicate()
+	kopie._phasen = _phasen.duplicate()
 	return kopie

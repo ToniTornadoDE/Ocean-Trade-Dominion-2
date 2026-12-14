@@ -404,8 +404,9 @@ func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: 
 
 
 ## Meldet an, dass der Kern die geplanten Ereignisse des Systems [param schluessel] (Methode
-## [code]geplante_ereignisse[/code]) bei der Gründung einreiht und nach jedem seiner Ereignisse das Folgeereignis
-## gleicher Art und Quelle (fracht/026 AC-B2). Beim Laden reiht der Kern nichts ein: Die Warteschlange kommt aus
+## [code]geplante_ereignisse[/code]) bei der Gründung einreiht und nach jedem seiner Ereignisse jeden Eintrag, dessen Identität
+## `(art, quelle, nummer)` nicht in der Warteschlange steht und der später liegt als das laufende Ereignis
+## (fracht/026 AC-B2, Story 056). Beim Laden reiht der Kern nichts ein: Die Warteschlange kommt aus
 ## dem Abschnitt `kern`. Vor dem Start; danach ist es ein Startfehler.
 func ereignisplan_anmelden(schluessel: StringName) -> void:
 	if _gestartet:
@@ -432,6 +433,11 @@ func _zufall_binden() -> void:
 		if system.has_method(&"zufall_setzen") and system.has_method(&"zufall_rein_setzen"):
 			system.call(&"zufall_setzen", zufall_ziehen)
 			system.call(&"zufall_rein_setzen", zufall_rein)
+
+
+# Meldet eine Art ohne Phase in den Regeldaten (Folgeplan, Story 056).
+func _phase_fehlt_melden(_art: StringName, quelle: int) -> void:
+	_fehler_port.melden(&"ereignisphase_fehlt", quelle)
 
 
 # Reiht die geplanten Ereignisse der angemeldeten Systeme ein; die Phase kommt aus den Regeldaten.
@@ -647,6 +653,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		# die Brücke braucht dafür eine Version.
 		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
 		_gruendung.einreihen_setzen(_plan_einreihen)
+		_gruendung.welt_bindung_setzen(besitz, _fehler_port.zaehler)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
@@ -1206,6 +1213,7 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	_lauf.strom_setzen(_strom)
 	_lauf.sonde_setzen(_sonde)
 	_lauf.folgeplan_setzen(_plan_schluessel)
+	_lauf.phasen_setzen(_regeln.ereignisphasen() if _regeln != null else {}, _phase_fehlt_melden)
 	_verlauf = _verlauf_bauen()
 	_journal_verdrahten()
 	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,
