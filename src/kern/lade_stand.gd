@@ -29,7 +29,9 @@ var abschnitte: Dictionary = {}
 var kopf: PlatzKopf = PlatzKopf.new()
 ## Erster Log-Index, den der Platz nicht mehr enthält.
 var log_ende: int = 0
-## Das Log des Platzes: genau [member log_ende] Kommandos, in Log-Index-Reihenfolge.
+## Erster Log-Index, den das Log des Platzes noch enthält (GDD Regel 14, `log_beginn`); 0 bei vollem Log.
+var log_beginn: int = 0
+## Das Log des Platzes: genau [code]log_ende - log_beginn[/code] Kommandos, in Log-Index-Reihenfolge.
 var log: Array[Kommando] = []
 ## Journal-Einträge aus Schritt 6; sie wirken erst nach dem Wechsel nach Nachholen.
 var eintraege: Array[JournalWiedergabe.Eintrag] = []

@@ -26,6 +26,13 @@ const SYSTEMORDNUNG: Array[StringName] = [
 	&"wirtschaft", &"investitionen", &"ki", &"ereignisse",
 ]
 
+## Schlüssel des Abschnitts `log` im Platz (GDD Regel 14); er gehört dem Kern, kein Fachsystem darf ihn führen.
+const LOG_SCHLUESSEL: StringName = &"log"
+
+## Die Frist des offenen Journal-Eintrags ist abgelaufen ([signal JournalFrist.haengt_gemeldet]). Der Host
+## verbindet damit das Ersetzen (Story spielstand/046, AC-4); der Kern kennt den Spielstand nicht.
+signal journal_frist_abgelaufen
+
 var _einstellungen: KernEinstellungen
 var _uhr: UhrPort
 var _scheiben: ScheibenPort
@@ -286,6 +293,17 @@ func gruendung_ablauf() -> GruendungAblauf:
 ## bei offenem Eintrag zurück; nach „Sichern hängt“ nimmt er keine Sichtbarkeit mehr an.
 func journal_frist_anbinden(frist: JournalFrist) -> void:
 	_journal_frist = frist
+	_frist_weiterreichen(frist)
+
+
+# Reicht das Hängen der Frist als [signal journal_frist_abgelaufen] weiter; doppelt verbindet er nie.
+func _frist_weiterreichen(frist: JournalFrist) -> void:
+	if frist != null and not frist.haengt_gemeldet.is_connected(_auf_frist_haengt):
+		frist.haengt_gemeldet.connect(_auf_frist_haengt)
+
+
+func _auf_frist_haengt() -> void:
+	journal_frist_abgelaufen.emit()
 
 
 ## Der Host meldet den Stand der sichtbaren Zeit in ms (ADR-0003 §6, Fristmessung). Der Kern gibt ihn
@@ -731,6 +749,7 @@ func _journal_verdrahten() -> void:
 	# Nach dem Dienst gebunden, damit das Kommando vor dem Nachlauf wirkt.
 	_eigene_frist = JournalFrist.new(_journal_frist_ms, _zustand, _journal_weg, _speicher, zeit_pruefen)
 	_journal_frist = _eigene_frist
+	_frist_weiterreichen(_eigene_frist)
 	if _sichtbar_bekannt:
 		_eigene_frist.zeit_setzen(_sichtbar_ms)
 	_besuch_verdrahten()
@@ -868,10 +887,14 @@ func _nachholen_ende_sichern(war_laufend: bool) -> void:
 # als eingearbeitet; die übrigen bleiben offen (ihre Generation bestimmt [code]journal_basis[/code]).
 # VORLÄUFIG: Ein Kommando mit Zeitstempel gleich [param zeit_s], das noch nicht lief, gilt als gelaufen.
 func _nachhol_sichern(zeit_s: int) -> void:
+	# log_ende stammt nur aus dem geladenen Stand und seinem Journal, nie aus dem laufenden Log: In Live
+	# angenommene Kommandos zählen nicht für Regel 9 (Story spielstand/046, AC-2).
 	var log_ende: int = 0
+	var log_beginn: int = 0
 	var offene: Array[int] = []
 	if _stand != null:
 		log_ende = _stand.log_ende
+		log_beginn = _stand.log_beginn
 		var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 				_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis)
 		for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
@@ -884,7 +907,24 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
 	_platz_wartet = true
 	_platz_kandidat_s = _uhr.jetzt_s()
-	_laden_holen().platz_sichern(_abschnitte_werte(), kopf, log_ende)
+	var abschnitte: Dictionary = _abschnitte_werte()
+	abschnitte[String(LOG_SCHLUESSEL)] = _log_abschnitt(log_beginn, log_ende)
+	_laden_holen().platz_sichern(abschnitte, kopf, log_ende)
+
+
+# Der Abschnitt `log` des Platzes: die Kommandos von [param beginn] bis [param ende] (ausschließlich) als Wertbaum.
+# Die Kommandoart steht als Text (Befund K1). Fehlt ein Eintrag im laufenden Log, endet der Abschnitt dort.
+func _log_abschnitt(beginn: int, ende: int) -> Array:
+	var teil: KommandoLog = KommandoLog.new()
+	for i: int in range(beginn, ende):
+		var kommando: Kommando = _log.eintrag(i) if _log != null else null
+		if kommando == null:
+			break
+		teil.anhaengen(kommando)
+	var baum: Array = teil.als_wertbaum()
+	for i: int in baum.size():
+		(baum[i] as Dictionary)["index"] = beginn + i
+	return baum
 
 
 # Nach dem Laden: meldet das Ergebnis dem Gründungsablauf; bei L11 sperrt er jede Gründung.
@@ -923,6 +963,9 @@ func _auf_laden_bereit() -> void:
 		_fehler_port.zaehler().wert = stand.fehler_wert
 	_maschine_bauen(true, stand.besitz, stand.schlange)
 	_laden_zeiten_uebernehmen(stand)
+	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
+	for _vor_beginn: int in stand.log_beginn:
+		_log.anhaengen(Kommando.new())
 	for eingearbeitet: Kommando in stand.log:
 		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
 	if stand.termine.is_valid():
@@ -968,7 +1011,8 @@ func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
 func _stand_pruefen(stand: LadeStand) -> StringName:
 	if stand == null:
 		return &"kein_stand"
-	if stand.log.size() != stand.log_ende:
+	if stand.log_beginn < 0 or stand.log_beginn > stand.log_ende \
+			or stand.log.size() != stand.log_ende - stand.log_beginn:
 		return &"log_ende_unstimmig"
 	var zeit: int = stand.kopf.spielzeit_s
 	if not Spielzeit.ist_gueltig(zeit) or zeit < _spielzeit.sekunden():

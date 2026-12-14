@@ -69,7 +69,10 @@ func before_test() -> void:
 
 
 func _fixture() -> PackedByteArray:
-	return FileAccess.get_file_as_bytes(EXPORT_PFAD)
+	# Wie die Datei EXPORT_PFAD, aber mit Abschnitt `kern`: ohne ihn scheitert die Migration mit L5.
+	var quelle: SpielstandExport = SpielstandExport.new()
+	quelle.platz_merken(&"A", PlatzFormat.bauen(StFixture.kopf(), StFixture.abschnitte_mit_kern(), StFixture.uhr()).bytes, 0)
+	return quelle.exportieren()
 
 
 func _pruefen(block: PackedByteArray) -> ImportPruefung:
@@ -79,7 +82,9 @@ func _pruefen(block: PackedByteArray) -> ImportPruefung:
 func _platz(nummer: int, sekunde: int) -> PackedByteArray:
 	var kopf: PlatzFormat.Kopf = StFixture.kopf()
 	kopf.sicherungsnummer = nummer
-	return PlatzFormat.bauen(kopf, StFixture.abschnitte(false), FakeUhr.new(sekunde)).bytes
+	var abschnitte: Dictionary = StFixture.abschnitte(false)
+	abschnitte["kern"] = StFixture.kern_abschnitt()
+	return PlatzFormat.bauen(kopf, abschnitte, FakeUhr.new(sekunde)).bytes
 
 
 func _lokal_mit(platz: PackedByteArray) -> void:
@@ -106,8 +111,9 @@ func test_fixture_ist_der_export_von_platz_st_mit_fester_uhr() -> void:
 	var e: SpielstandExport = SpielstandExport.new()
 	e.platz_merken(&"A", FileAccess.get_file_as_bytes(StFixture.GOLDEN_PFAD), 0)
 	# Act / Assert
-	assert_array(_fixture()).is_equal(e.exportieren())
-	assert_array(_fixture().slice(SpielstandExport.KOPF_BYTES)).is_equal(
+	var datei: PackedByteArray = FileAccess.get_file_as_bytes(EXPORT_PFAD)
+	assert_array(datei).is_equal(e.exportieren())
+	assert_array(datei.slice(SpielstandExport.KOPF_BYTES)).is_equal(
 			FileAccess.get_file_as_bytes(StFixture.GOLDEN_PFAD))
 
 
@@ -315,7 +321,7 @@ func test_aelterer_importblock_wird_markiert_und_ersetzen_ist_erlaubt() -> void:
 
 func test_bytegleicher_block_meldet_schon_geladen_ohne_schreiben() -> void:
 	# Arrange: lokaler Stand ist der Platz von export_st.lws
-	_lokal_mit(FileAccess.get_file_as_bytes(StFixture.GOLDEN_PFAD))
+	_lokal_mit(PlatzFormat.bauen(StFixture.kopf(), StFixture.abschnitte_mit_kern(), StFixture.uhr()).bytes)
 	# Act
 	var pruefung: ImportPruefung = _pruefen(_fixture())
 	# Assert

@@ -72,11 +72,17 @@ func bereit() -> bool:
 	return _ergebnis != null and _ergebnis.code == &"L1"
 
 
-## true, wenn kein gültiger Platz da ist: L2 und L3 (leer), L6 (beide ungültig) und L10 (Speichern
+## true, wenn kein gültiger Platz da ist und die Gründung folgen darf: L2 (leer, App), L6 (beide ungültig) und L10 (Speichern
 ## nicht möglich; danach folgt das Gründungsblatt wie bei „leer“). L6 zählt zugleich als
 ## [method gescheitert] (Simulationskern AC-42 und AC-46); alle anderen Codes erfüllen genau ein Prädikat.
 func ohne_platz() -> bool:
-	return _ergebnis != null and _ergebnis.code in [&"L2", &"L3", &"L6", &"L10"]
+	return _ergebnis != null and _ergebnis.code in [&"L2", &"L6", &"L10"]
+
+
+## true bei L3 (leer, im Tab): der Einstieg führt zur Installationsanleitung und nie zur Gründung
+## (GDD Einstieg Regel 2). [method neue_welt_bestaetigen] wirkt dabei nicht.
+func zur_anleitung() -> bool:
+	return _ergebnis != null and _ergebnis.code == &"L3"
 
 
 ## true, wenn das Laden scheiterte (L4 bis L9, L11, L12). Der Kern bleibt in Laden; die Quellen erhielten

@@ -50,6 +50,21 @@ static func abschnitte(umgekehrt: bool) -> Dictionary:
 	return d
 
 
+## Der Abschnitt `kern` in Anfangsform (E 0, frische Zähler, leere Warteschlange). Ein Platz mit Zustandsabschnitten
+## braucht ihn; fehlt er, scheitert das Laden mit L5 (Story spielstand/046, AC-6).
+static func kern_abschnitt() -> PlatzFormat.Abschnitt:
+	var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+	KernAbschnitt.schreiben(schreiber, 0, Besitz.new(), EreignisWarteschlange.new())
+	return PlatzFormat.Abschnitt.new(KernAbschnitt.VERSION, schreiber.werte())
+
+
+## Die Abschnitte von `ST` samt `kern` (ein ladbarer Platz, Story spielstand/046, AC-6).
+static func abschnitte_mit_kern() -> Dictionary:
+	var d: Dictionary = abschnitte(false)
+	d["kern"] = kern_abschnitt()
+	return d
+
+
 ## Baut den Block von `ST`.
 static func bauen(umgekehrt: bool = false) -> PlatzFormat.Ergebnis:
 	return PlatzFormat.bauen(kopf(), abschnitte(umgekehrt), uhr())

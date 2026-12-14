@@ -72,8 +72,9 @@ func before_test() -> void:
 func _pruefung(anzahl_eintraege: int) -> ImportPruefung:
 	var lokal: SpielstandExport = SpielstandExport.new()
 	var kopf: PlatzFormat.Kopf = StFixture.kopf()
-	var platz: PackedByteArray = PlatzFormat.bauen(kopf, StFixture.abschnitte(false),
-			FakeUhr.new(BLOCK_UHR_S)).bytes
+	var abschnitte: Dictionary = StFixture.abschnitte(false)
+	abschnitte["kern"] = StFixture.kern_abschnitt()
+	var platz: PackedByteArray = PlatzFormat.bauen(kopf, abschnitte, FakeUhr.new(BLOCK_UHR_S)).bytes
 	var quelle: SpielstandExport = SpielstandExport.new()
 	quelle.platz_merken(&"A", platz, 0)
 	for i: int in anzahl_eintraege:

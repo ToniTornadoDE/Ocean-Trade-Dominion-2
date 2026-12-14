@@ -121,6 +121,11 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 			return _scheitern(ergebnis, lauf.status, schluessel)
 		neu[schluessel] = lauf.wert
 
+	# Zustandsabschnitte ohne `kern` sind kein älterer Platz, sondern ein beschädigter: L5 statt Frischstart.
+	if not neu.has(SCHLUESSEL_KERN):
+		for system: Fachabschnitt in fachabschnitte:
+			if neu.has(system.schluessel()):
+				return _scheitern(ergebnis, Status.MIGRATION_GESCHEITERT, SCHLUESSEL_KERN)
 	for system: Fachabschnitt in fachabschnitte:
 		if neu.has(system.schluessel()):
 			continue

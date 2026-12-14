@@ -90,6 +90,7 @@ func before_test() -> void:
 
 func _standard() -> Dictionary:
 	return {
+		"kern": StFixture.kern_abschnitt(),
 		"alpha": PlatzFormat.Abschnitt.new(2, {"stand": 5}),
 		"beta": PlatzFormat.Abschnitt.new(1, {"stand": 6}),
 		"messung": PlatzFormat.Abschnitt.new(1, {"m": 1}),

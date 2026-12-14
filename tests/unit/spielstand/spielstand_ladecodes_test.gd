@@ -108,7 +108,8 @@ func test_ac3_kein_code_leer_und_genau_ein_praedikat() -> void:
 			&"L10", &"L11", &"L12"]
 	for code: StringName in codes:
 		_melden(code)
-		var wahr: int = int(_laden.bereit()) + int(_laden.ohne_platz()) + int(_laden.gescheitert())
+		var wahr: int = int(_laden.bereit()) + int(_laden.ohne_platz()) + int(_laden.zur_anleitung()) \
+				+ int(_laden.gescheitert())
 		assert_int(wahr).override_failure_message("Code %s" % code).is_equal(1)
 
 

@@ -45,7 +45,7 @@ class PortStub extends SpeicherPort:
 			return 0
 		var platz: Dictionary = {}
 		for schluessel: Variant in abschnitte.keys():
-			platz[schluessel] = PlatzFormat.Abschnitt.new(versionen[String(schluessel)], abschnitte[schluessel])
+			platz[schluessel] = PlatzFormat.Abschnitt.new(versionen.get(String(schluessel), 1), abschnitte[schluessel])
 		return schreiber.schreiben(platz, kopf)
 
 	func journal_anhaengen(_log_index: int, _kommando: Kommando) -> int:
