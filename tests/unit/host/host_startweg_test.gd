@@ -43,6 +43,7 @@ func _bauen(startweg: bool, mit_fracht: bool = false) -> Aufbau:
 		a.fracht = RegionenFracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 		vorgaben[&"fracht"] = a.fracht
 		a.kern.api_anmelden(&"fracht", &"FrachtApi", a.fracht.api())
+		a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
 	else:
 		a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())
 	if startweg:
