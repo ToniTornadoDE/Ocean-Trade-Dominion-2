@@ -1,12 +1,12 @@
 # Story 039: Rangfolge der Rechenarbeit in Live
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Je Durchlauf von `bild()` teilen sich die Rechner das Scheibenbudget in fester R
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-64** (Regel 25) GIVEN ein offener Kontrollauftrag und eine startende Prognose in Live, WHEN die nächsten Durchläufe das Budget verteilen, THEN rechnen zuerst fällige Live-Ereignisse; bis zur ersten Anzeige der Prognose erhält die Prognose das ganze Restbudget; danach erhält der Kontrollverlauf in jedem Fenster von 60 Durchläufen mindestens `kontroll_anteil_min` des Restbudgets; ohne laufende Prognose erhält er das ganze Restbudget.
-- [ ] **AC-83** (Regel 25, Edge Case Drosselung) GIVEN ein offener Kontrollauftrag in Live, eine laufende Prognose und ein Fake des Scheibenbudgets, der `gedrosselt` meldet, WHEN Durchläufe laufen, THEN rechnet kein Kontrollverlauf und kein Nachweis-Vorlauf, der Versuchszähler bleibt unverändert, Hauptverlauf und Prognose rechnen weiter; endet `gedrosselt`, rechnet der Auftrag an seinem Stand weiter.
+- [x] **AC-64** (Regel 25) GIVEN ein offener Kontrollauftrag und eine startende Prognose in Live, WHEN die nächsten Durchläufe das Budget verteilen, THEN rechnen zuerst fällige Live-Ereignisse; bis zur ersten Anzeige der Prognose erhält die Prognose das ganze Restbudget; danach erhält der Kontrollverlauf in jedem Fenster von 60 Durchläufen mindestens `kontroll_anteil_min` des Restbudgets; ohne laufende Prognose erhält er das ganze Restbudget.
+- [x] **AC-83** (Regel 25, Edge Case Drosselung) GIVEN ein offener Kontrollauftrag in Live, eine laufende Prognose und ein Fake des Scheibenbudgets, der `gedrosselt` meldet, WHEN Durchläufe laufen, THEN rechnet kein Kontrollverlauf und kein Nachweis-Vorlauf, der Versuchszähler bleibt unverändert, Hauptverlauf und Prognose rechnen weiter; endet `gedrosselt`, rechnet der Auftrag an seinem Stand weiter.
 
 ---
 
@@ -74,7 +74,7 @@ Je Durchlauf von `bild()` teilen sich die Rechner das Scheibenbudget in fester R
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_rangfolge_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -82,3 +82,16 @@ Je Durchlauf von `bild()` teilen sich die Rechner das Scheibenbudget in fester R
 
 - Depends on: `story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `story-026-fork-tiefe-kopie.md`, `story-033-kontrollverlauf-regel-17.md`
 - Unlocks: `story-040-nachweis-vorlauf-und-fensterende.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+
+- `RechenPlaner` (`src/kern/rechen_planer.gd`) verteilt je `durchlauf(zustand, sichtbar)` das Budget des `ScheibenPort`: Live-Rechner zuerst, dann Prognose und Kontrolle. Rechner sind schmale Schnittstellen (`RechenPlaner.Rechner`, `PrognoseRechner`), keine Kern-Klassen.
+- AC-64: `test_ac64_*` (4 Tests). AC-83: `test_ac83_gedrosselt_ruht_die_kontrolle_ohne_versuch`. Dazu Tab-Sichtbarkeit und Rückfall nach Nachholen (verwirft die Prognose).
+- Entscheidung: Der Anteil `kontroll_anteil_min` gilt je Durchlauf (aufgerundet), damit auch jedes Fenster von 60 Durchläufen ihn erreicht; ein Sammelkonto je Fenster würde das Durchlaufbudget überschreiten. Ungenutztes Budget der Prognose geht an die Kontrolle.
+- Entscheidung: `kontroll_anteil_min` kommt als Prozentwert in den Konstruktor; Klasse-B-Wert, Lesen mit `Ganzzahl.lesen` und Regeldaten-Anbindung gehören zur Verdrahtung.
+- Abweichung/Verschiebung: Die Verdrahtung in `Kern.bild()` (`src/kern/kern.gd`, gehört spielstand/044) ist nicht umgesetzt. Vorschlag **AC-B1** für `story-052-kern-zusammenfuehrung-besuch-fenster-zwischenstaende.md`: Kern baut den `RechenPlaner`, ein Adapter über `KontrollVerwaltung`/`Kontrollverlauf` als Kontrollrechner (Versuch erst beim Start zählen), Tab-Sichtbarkeit und `ScheibenPort.gedrosselt()` anbinden, Rückfall Live nach Nachholen ruft `prognose_verwerfen()`.
+- Der Versuchszähler im Test ist der eines zählenden Stub-Rechners, nicht der der echten `KontrollVerwaltung`; der Beleg mit der echten Verwaltung folgt mit AC-B1.

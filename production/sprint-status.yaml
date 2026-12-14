@@ -1358,11 +1358,11 @@ stories:
     name: "Rangfolge der Rechenarbeit in Live"
     file: "production/epics/simulationskern/story-039-rangfolge-der-rechenarbeit.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "fracht-006"
     name: "Formel Ziel"
     file: "production/epics/fracht/story-006-formel-ziel.md"
