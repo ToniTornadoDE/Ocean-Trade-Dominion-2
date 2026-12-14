@@ -1,12 +1,12 @@
 # Story 023: Zuweisung beim Laden bei gestiegenem `start_kais`
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Steigt `start_kais` eines Hafens durch neue Regeldaten, weist Engpass beim Laden
 
 *Aus dem Edge Case der GDD (kein GDD-AC):*
 
-- [ ] GIVEN ein Zustand mit Wartenden an Hafen 2 und 1 Kai ohne Abweichung, WHEN `start_kais` von 1 auf 3 steigt und die Zuweisung nach dem Laden läuft, THEN erhalten die ersten Wartenden nach der Ordnung je ein `kai_zugewiesen` im selben Schritt, bis `belegt` 3 erreicht.
-- [ ] GIVEN eine gespeicherte Abweichung an (1, 2), WHEN `start_kais` an Hafen 2 steigt, THEN weist das System nicht zu, denn die Abweichung gilt.
-- [ ] GIVEN `start_kais`, das unter `belegt` sinkt, WHEN geladen wird, THEN bleiben die Schiffe am Kai, und neue Zuweisungen gibt es erst bei `belegt < kais`.
+- [x] GIVEN ein Zustand mit Wartenden an Hafen 2 und 1 Kai ohne Abweichung, WHEN `start_kais` von 1 auf 3 steigt und die Zuweisung nach dem Laden läuft, THEN erhalten die ersten Wartenden nach der Ordnung je ein `kai_zugewiesen` im selben Schritt, bis `belegt` 3 erreicht.
+- [x] GIVEN eine gespeicherte Abweichung an (1, 2), WHEN `start_kais` an Hafen 2 steigt, THEN weist das System nicht zu, denn die Abweichung gilt.
+- [x] GIVEN `start_kais`, das unter `belegt` sinkt, WHEN geladen wird, THEN bleiben die Schiffe am Kai, und neue Zuweisungen gibt es erst bei `belegt < kais`.
 
 ---
 
@@ -73,7 +73,7 @@ Steigt `start_kais` eines Hafens durch neue Regeldaten, weist Engpass beim Laden
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_nach_laden_zuweisung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün
 
 ---
 
@@ -81,3 +81,16 @@ Steigt `start_kais` eines Hafens durch neue Regeldaten, weist Engpass beim Laden
 
 - Depends on: `production/epics/engpass/story-012-kais-setzen-wirkung.md`, `production/epics/engpass/story-014-alterssicherung.md`
 - Unlocks: `production/epics/engpass/story-025-integration-ladefolge-schritt-9.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (AC-1 `test_ac1_gestiegener_start_kais_weist_erste_wartende_zu`, `test_ac1_leere_warteschlange_beendet_stau`; AC-2 `test_ac2_abweichung_gilt_keine_zuweisung`; AC-3 `test_ac3_sinkender_start_kais_laesst_schiffe_am_kai`; Leitplanke `test_unveraenderter_start_kais_weist_nicht_zu`, `test_nur_gestiegener_hafen_wird_bedient`)
+**Deviations**: None
+**Test Evidence**: `tests/unit/engpass/engpass_nach_laden_zuweisung_test.gd`
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt; kein Engine-Helfer gestartet)
+
+## Calls beyond the design
+- `Engpass.nach_laden` zieht Paare in Schlüsselordnung (Besitzer, Hafen) heran und ruft `eintrag_bereinigen` nach der Zuweisung; die Story nennt die Reihenfolge der Häfen nicht · kept 2026-12-14
+- Erkennung der Steigerung: Paar mit Wartenden und `belegt` < `kais_von`; kein gespeicherter Altwert · kept 2026-12-14

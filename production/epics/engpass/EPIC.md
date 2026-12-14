@@ -71,7 +71,7 @@ Keine.
 | 020 | Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie | Logic | Complete | ADR-0005 |
 | 021 | Lesesicht je Besitzer: Engpassliste und Gesamtzahl | Logic | Complete | ADR-0005, ADR-0007 |
 | 022 | Invariante `belegt` gegen Schiffe Am Kai | Logic | Ready | ADR-0005, ADR-0002 |
-| 023 | Zuweisung beim Laden bei gestiegenem `start_kais` | Logic | Ready | ADR-0002 |
+| 023 | Zuweisung beim Laden bei gestiegenem `start_kais` | Logic | Complete | ADR-0002 |
 | 024 | Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma | Logic | Ready | ADR-0001 |
 | 025 | Integration: Kai-Zuweisung als Schritt 9 der Ladefolge | Integration | Ready | ADR-0002, ADR-0004 |
 | 026 | Integration: Wartende gehen vor neu Ankommenden (Phase 20 vor 40) | Integration | Ready | ADR-0005 |

@@ -113,6 +113,23 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
 
 
+## Hook `nach_laden` (Story 023; GDD Edge Case „neue Regeldaten ändern `start_kais`“, Regel 4; ADR-0002 §9
+## Schritt 9): Steigt `start_kais` eines Hafens, liegt `belegt` unter der geltenden Kaizahl, obwohl Wartende
+## stehen; der Zustand speichert den alten Wert nicht, also zeigt genau dieser Widerspruch die Steigerung.
+## Je Paar in Schlüsselordnung weist [method zuweisen] zu (Ordnung nach Story 013 und 014, je Schiff ein
+## `kai_zugewiesen`). Eine gespeicherte Abweichung gilt über [method kais_von]; sinkt die Zahl unter `belegt`,
+## bleibt alles, wie es ist. Ohne Wartende oder ohne Platz ändert sich nichts.
+func nach_laden(_ladekontext: Ladekontext) -> void:
+	for schluessel_: int in _zustand.paar_schluessel():
+		var besitzer: int = EngpassZustand.schluessel_besitzer(schluessel_)
+		var hafen: int = EngpassZustand.schluessel_hafen(schluessel_)
+		var p: EngpassZustand.EngpassPaar = _zustand.paar_zu_schluessel(schluessel_)
+		if p == null or p.warteschlange.is_empty() or p.belegt >= kais_von(besitzer, hafen):
+			continue
+		zuweisen(besitzer, hafen)
+		eintrag_bereinigen(besitzer, hafen)
+
+
 ## Setzt `kais_max` aus den Regeldaten von Investitionen und Netzstile (GDD Regel 6, Regel 13 dort).
 func kais_max_setzen(kais_max: int) -> void:
 	_kais_max = kais_max
