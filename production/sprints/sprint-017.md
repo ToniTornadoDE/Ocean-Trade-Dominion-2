@@ -202,13 +202,29 @@ Die Zahl ist eine **Untergrenze**: Die Epics Karte, Einstieg, Zeitraffer und Log
 - [ ] All Must Have tasks completed
 - [ ] All tasks pass acceptance criteria
 - [ ] QA plan exists (`/qa-plan sprint`)
-- [ ] All Logic/Integration stories have passing unit/integration tests
+- [x] All Logic/Integration stories have passing unit/integration tests
 - [ ] Smoke check passed (`/smoke-check sprint`)
 - [ ] QA sign-off report: APPROVED or APPROVED WITH CONDITIONS (`/team-qa sprint`)
 - [ ] No S1 or S2 bugs in delivered features
 - [ ] Design documents updated for any deviations
-- [ ] Code reviewed and merged
+- [x] Code reviewed and merged
 - [ ] `fracht/026` Complete oder AC-B3 als eigene Story ausgelagert; `geplante_ereignisse()` wird bei Start und Gründung, nicht beim Laden eingereiht
-- [ ] host/015 und host/013 Complete; Host-Start weiter mit verdrahtetem Kern (Retained Screenshot nur, wo eine Story Sichtbares ändert)
+- [x] host/015 und host/013 Complete; Host-Start weiter mit verdrahtetem Kern (Retained Screenshot nur, wo eine Story Sichtbares ändert)
 - [ ] S10-G: Belege und Screenshots in `production/qa/evidence/`, Chromium über das Playwright-Plugin
-- [ ] `story_graph.py` zeigt 0 Zyklen (nach V5)
+- [x] `story_graph.py` zeigt 0 Zyklen (nach V5)
+
+## Abschluss (2026-12-14)
+
+**Sprintziel nicht erreicht.** `fracht/026` bleibt In Progress: AC-B3 verlangt den Gerätenachweis für `c_max_us`. Im Debug-Bau am Rechner liegt das Maximum von `fracht_entsteht` mit 11,9 bis 42,6 ms über der Grenze (2000 µs). Der Beleg hängt an `fracht/029` AC-B1 im Geräteblock von Sprint 18.
+
+- **Bearbeitet:** 23 Story-Dateien, davon **22 Complete**, 1 In Progress (`fracht/026`). Zählung nach den Story-Dateien (Quelle der Wahrheit), Stand Commit `2123b44b`.
+- **Geplant und Complete:** host/013, 014, 015, 017; ereignisse/004, 005, 006; engpass/007, 008; schiffe/009; liniennetz/022, 024.
+- **Vorgezogen und Complete:** engpass/009, 010, 011; ereignisse/007; fracht/014; liniennetz/025, 026; schiffe/011, 012; simulationskern/056 (neu angelegt am 2026-12-14).
+- **engpass/010:** Nach dem Review wieder geöffnet. Entscheidung TD 2026-12-14 (Commit `2123b44b`): Engpass erfährt „Schiff am Kai“ über die Lesesicht von Schiffe. Der Rest von AC-15 geht freigegeben nach engpass/022 AC-B1. Damit ist die Story wieder Complete.
+- **Nicht begonnen, Übertrag:** host/019, host/020 (Sprint 18), host/023 und Geräteblock S10-G (V4 offen, jetzt S18-G).
+- **Suite:** 2471 Tests, 0 Fehler.
+- **Graph:** `story_graph.py` meldet 342 Stories, 6 Epic-Kanten, 0 Zyklen. V5 ist erledigt.
+- **ADR:** Der Nutzer hat am 2026-12-14 die Nachträge zu ADR-0002, ADR-0003 und ADR-0005 freigegeben. Offen sind der ADR-0002-Nachtrag vom 2026-12-11 und der neue ADR-0005-Nachtrag §3/§8 vom 2026-12-14 (LesesichtRegister).
+- **Commits:** `6f66405a` bis `2123b44b`. `9b55a345` bis `fbcb8456` gehören zum Abschluss von Sprint 16.
+- **Offen in der DoD:** QA-Plan, Smoke-Check und `/team-qa` sind nicht gelaufen. Must Have ist wegen `fracht/026` nicht vollständig. Der Geräteblock ist zum elften Mal nicht gelaufen.
+- **Geschwindigkeit:** 22 Story-Dateien Complete, Sprint 16 waren es 17. Die Plan-Stunden je S-Story sind weiter zu hoch angesetzt (V6 offen).
