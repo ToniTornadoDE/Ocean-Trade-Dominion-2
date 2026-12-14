@@ -39,6 +39,7 @@ Beim tatsächlichen Ablegen ruft Schiffe und Reisen `abfahrt_erfolgt(linie, rich
 - [ ] **AC-22** GIVEN das Fenster aus AC-21, WHEN bei 1794181200 `abfahrt_erfolgt` läuft, THEN fällt der älteste Wert heraus, das Fenster ist 21600, 43200, 21600, 21600, 21600, 30000 und das Ergebnis 26600.
 - [ ] **AC-23** GIVEN das Fenster [21600, 21601] beziehungsweise ein leeres Fenster, WHEN `ist_abstand_s` rechnet, THEN ist das Ergebnis 21601 beziehungsweise `KEINE`.
 - [ ] **AC-38 (Teil `abfahrt_erfolgt`)** GIVEN eine unbekannte und eine aufgelöste Linie, WHEN `abfahrt_erfolgt` läuft, THEN ändert sich nichts und E steigt je Aufruf um 1.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus liniennetz/012) `LiniennetzAbschnitt` lehnt beim Laden einen Zähler `abfahrt` außerhalb 0 bis 2^32 als ungültigen Abschnitt ab; belegt mit einem Stand je Grenzwert und einem außerhalb.
 
 ---
 

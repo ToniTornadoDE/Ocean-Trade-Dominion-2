@@ -8,6 +8,7 @@ extends GdUnitTestSuite
 const SPIELER: int = 1
 const KI: int = 2
 const FrachtFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd")
+const SchiffeFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/schiffe_api_fake.gd")
 const STUFEN_R1: Array[int] = [86400, 43200, 28800, 21600]
 ## Linie des Spielers, aktiv, Stufe 3.
 const L_SPIELER: int = 8388608
@@ -32,6 +33,7 @@ var _sz: SzFabrik.SzAufbau
 var _kern: Kern
 var _haus: Liniennetz
 var _fracht: FrachtFake
+var _schiffe: SchiffeFake
 
 
 func before_test() -> void:
@@ -46,6 +48,8 @@ func before_test() -> void:
 	_kern.ereignisse_je_sekunde_setzen(7000)
 	_fracht = FrachtFake.new()
 	_kern.api_anmelden(&"fracht", &"FrachtApi", _fracht)
+	_schiffe = SchiffeFake.new()
+	_kern.api_anmelden(&"schiffe", &"SchiffeApi", _schiffe)
 	var vorgaben: Dictionary = {&"liniennetz": _haus, _sz.termine.schluessel(): _sz.termine}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		_kern.modul_registrieren(system)
@@ -223,4 +227,7 @@ func test_ac4_zweimal_aufloesen_je_art_belegt() -> void:
 	_kern._lauf.bis(_kern.spielzeit_s())
 	assert_int(_haus.zustand().linie(L_SPIELER).status).is_equal(Linie.Status.AUFGELOEST)
 	assert_int(_kern.fehler_wert()).is_equal(e + 1)
-	assert_array(_fracht.aufgeloest).is_empty()
+	# Die Wirkung meldet je genau einmal, Schiffe zuerst (Story 012, AC-B1); das zweite Kommando
+	# scheitert an der wiederholten Prüfkette und meldet nichts.
+	assert_array(_schiffe.aufgeloest).is_equal([L_SPIELER])
+	assert_array(_fracht.aufgeloest).is_equal([L_SPIELER])

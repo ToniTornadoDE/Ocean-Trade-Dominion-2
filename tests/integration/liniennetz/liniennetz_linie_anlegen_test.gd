@@ -7,6 +7,7 @@ const T_JETZT: int = 1794090000
 
 
 const FrachtFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd")
+const SchiffeFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/schiffe_api_fake.gd")
 
 
 class Aufbau extends RefCounted:
@@ -38,7 +39,9 @@ func _bauen() -> Aufbau:
 
 # Verdrahtet wie der Kern: ein Register des Aufrufers `liniennetz` mit dem Fake als FrachtApi.
 func _verdrahten(haus: Liniennetz, fracht: FrachtApi) -> ApiRegister:
-	var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht}
+	var angebot: Dictionary = {
+		ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht,
+		ApiRegister.angebot_schluessel(&"schiffe", &"SchiffeApi"): SchiffeFake.new()}
 	var register: ApiRegister = ApiRegister.new(&"liniennetz", angebot)
 	haus.apis_verdrahten(register)
 	assert_str(register.fehler()).is_empty()

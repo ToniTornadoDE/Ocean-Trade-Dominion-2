@@ -38,8 +38,10 @@ var _anlegen_pruefung: LinieAnlegenPruefung
 var _anlegen_wirkung: LinieAnlegenWirkung
 var _aufloesen_pruefung: LinieAufloesenPruefung
 var _takt_pruefung: TaktSetzenPruefung
+var _aufloesen_wirkung: LinieAufloesenWirkung
 var _taktstufen: Taktstufen
 var _fracht: FrachtApi = null
+var _schiffe: SchiffeApi = null
 
 
 ## [param einstellungen] nur lesen, [param regeldaten] und [param welt] sind unveränderliche
@@ -53,14 +55,17 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_anlegen_pruefung = LinieAnlegenPruefung.new(regeldaten, welt)
 	_anlegen_wirkung = LinieAnlegenWirkung.new(_anlegen_pruefung)
 	_aufloesen_pruefung = LinieAufloesenPruefung.new()
+	_aufloesen_wirkung = LinieAufloesenWirkung.new(_aufloesen_pruefung)
 	_takt_pruefung = TaktSetzenPruefung.new(regeldaten)
 	_taktstufen = Taktstufen.new(regeldaten)
 
 
-## Holt die [FrachtApi] für die Meldungen `linie_angelegt` und `linie_aufgeloest` (ADR-0005 §1,
-## Nachtrag 2026-12-12). Der Kern ruft den Hook auch an Fork-Kopien auf.
+## Holt die [FrachtApi] für die Meldungen `linie_angelegt` und `linie_aufgeloest` und die
+## [SchiffeApi] für `linie_aufgeloest` (ADR-0005 §1 und §8, Nachtrag 2026-12-12; Matrix
+## `liniennetz>schiffe>SchiffeApi`). Der Kern ruft den Hook auch an Fork-Kopien auf.
 func apis_verdrahten(register: ApiRegister) -> void:
 	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
+	_schiffe = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
 
 
 ## Zustand des Systems, zum Lesen für Tests und Lesesichten.
@@ -125,20 +130,20 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 
 ## Wiederholt die Prüfkette in Phase 255 gegen den Zustand am Ende der Sekunde (ADR-0005 §4,
 ## Anwendung). Scheitert sie, bleibt der Zustand; der Fehlaufruf zählt nur beim Spieler in E, ein
-## KI-Kommando ist dann ein stiller Verlust (Story 010, AC-4). Sonst setzt `takt_setzen` die Stufe
-## und `linie_aufloesen` den Status Aufgelöst. Fenster, `takt_seit` und Meldungen der Wirkung
-## folgen in den Stories 014 und 018.
+## KI-Kommando ist dann ein stiller Verlust (Story 010, AC-4). Sonst setzt `takt_setzen` die Stufe;
+## `linie_aufloesen` läuft über [LinieAufloesenWirkung] (Status Aufgelöst, dann `linie_aufgeloest`
+## an Schiffe, dann an Fracht, je einmal; Story 012, AC-B1). Fenster und `takt_seit` von
+## `takt_setzen` folgen in Story 014.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)
 	if _grund(kommando) != &"":
 		if kommando.besitzer == BESITZER_SPIELER:
 			fehler_melden(FEHLER_ANWENDEN, linie)
 		return Wirkung.new()
-	var ziel: Linie = zustand().linie(linie)
 	if kommando.art == ART_TAKT_SETZEN:
-		ziel.takt_stufe = _nutz_ganzzahl(kommando, NUTZ_STUFE, -1)
+		zustand().linie(linie).takt_stufe = _nutz_ganzzahl(kommando, NUTZ_STUFE, -1)
 	else:
-		ziel.status = Linie.Status.AUFGELOEST
+		_aufloesen_wirkung.anwenden(zustand(), _schiffe, _fracht, linie, kommando.besitzer)
 	return Wirkung.new()
 
 
@@ -178,6 +183,8 @@ class Aufrufe:
 	extends LiniennetzApi
 
 	const FEHLER_LINIE: StringName = &"linie_unbekannt_oder_aufgeloest"
+	## Fehlerart: der Zähler `abfahrt` der Linie ist erschöpft (2^32 Kennungen vergeben).
+	const FEHLER_ZAEHLER: StringName = &"abfahrt_zaehler_erschoepft"
 
 	var _haus: Liniennetz
 
@@ -188,9 +195,10 @@ class Aufrufe:
 
 	## Reserviert die nächste Abfahrt der Richtung (Story 011): `t_abfahrt` nach
 	## [AbfahrtReservierung], `letzte_abfahrt` der einen Richtung wird fortgeschrieben, die andere
-	## bleibt unberührt. Bei unbekannter Linie oder ungültiger Stufe bleibt der Zustand, die
-	## Rückgabe ist `t_bereit` (Kennung und Fehlaufrufe: Story 012). [param t_bereit] liefert der
-	## Aufrufer in Spielzeit-Sekunden.
+	## bleibt unberührt. Jede Reservierung vergibt die Kennung der Abfahrt ([AbfahrtKennung]) und
+	## erhöht den Zähler. Bei unbekannter oder aufgelöster Linie (Fehlaufruf, E steigt), bei
+	## erschöpftem Zähler (Fehlaufruf) oder ungültiger Stufe bleibt der Zustand; die Rückgabe ist
+	## `t_bereit` ohne Kennung. [param t_bereit] liefert der Aufrufer in Spielzeit-Sekunden.
 	func abfahrt_reservieren(linie: int, richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
 		_aktiv_pruefen(linie)
 		var ergebnis: Reservierung = Reservierung.new()
@@ -202,7 +210,13 @@ class Aufrufe:
 		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
 		if l.status != Linie.Status.AKTIV or not takt.ok:
 			return ergebnis
+		var kennung: AbfahrtKennung = AbfahrtKennung.vergeben(l)
+		if kennung == null:
+			_haus.fehler_melden(FEHLER_ZAEHLER, linie)
+			return ergebnis
 		ergebnis.t_abfahrt = AbfahrtReservierung.reservieren(l.richtung(richtung), takt.wert, t_bereit)
+		ergebnis.abfahrt = kennung
+		ergebnis.kennung = kennung.zaehler
 		return ergebnis
 
 

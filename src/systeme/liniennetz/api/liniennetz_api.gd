@@ -18,8 +18,11 @@ class Reservierung:
 	extends RefCounted
 	## `t_abfahrt` in Spielzeit-Sekunden.
 	var t_abfahrt: int = 0
-	## Kennung der Abfahrt; 0, wenn keine entstand (Fehlaufruf).
+	## Zähler der Kennung der Abfahrt; 0, wenn keine entstand (Fehlaufruf). Eindeutig erst mit
+	## [member abfahrt] (Zähler 0 ist ein gültiger Wert).
 	var kennung: int = 0
+	## Kennung der Abfahrt (`quelle` der Linie und Zähler); null, wenn keine entstand.
+	var abfahrt: AbfahrtKennung = null
 
 
 ## Reserviert die nächste Abfahrt der Linie in [param richtung]; [param t_bereit] ist die

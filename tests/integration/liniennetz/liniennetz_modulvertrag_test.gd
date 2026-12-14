@@ -8,6 +8,7 @@ const WEITER_S: int = 30
 const STUFEN_R1: Array[int] = [86400, 43200, 28800, 21600]
 const STUFEN_R3: Array[int] = [86400, 43200, 28800]
 const FrachtFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/fracht_api_fake.gd")
+const SchiffeFake: GDScript = preload("res://tests/fixtures/liniennetz-und-takt/schiffe_api_fake.gd")
 const QUELLEN: Array[int] = [20971520, 8388609, 8388608]
 
 
@@ -39,6 +40,7 @@ func _bauen(haus: Liniennetz, sz: SzFabrik.SzAufbau = null, starten: bool = true
 	a.kern.nachhol_sicherung_setzen(klasse_b[&"nachhol_sicherung_s"] as int)
 	a.kern.ereignisse_je_sekunde_setzen(7000)
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())
+	a.kern.api_anmelden(&"schiffe", &"SchiffeApi", SchiffeFake.new())
 	var vorgaben: Dictionary = {&"liniennetz": haus, a.sz.termine.schluessel(): a.sz.termine}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		a.kern.modul_registrieren(system)
