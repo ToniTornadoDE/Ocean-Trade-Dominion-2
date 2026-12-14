@@ -60,6 +60,8 @@ Die Stories 006, 008 und 009 testen die Ketten einzeln. Diese Story prüft sie a
 
 ## Files
 
+- `src/kern/kern.gd`
+- `src/systeme/liniennetz/liniennetz.gd`
 - `tests/integration/liniennetz/liniennetz_kommandos_am_kern_test.gd`
 
 ---

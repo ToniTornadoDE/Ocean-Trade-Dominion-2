@@ -52,6 +52,7 @@
 
 ## Files
 
+- `src/kern/kern.gd`
 - `tests/integration/spielstand/spielstand_kern_sicherungspunkte_test.gd`
 
 ---

@@ -38,6 +38,7 @@
 - [ ] **AC-2** GIVEN `abonnieren(zeitraffer_us)` über den Port, eine Abwesenheit und `ereignisse_pro_tag`, WHEN der Kern den Puffer bemisst, THEN entspricht die Kapazität `Ereignisstrom.bemessen` mit genau diesen Werten (mindestens 1, höchstens `puffer_max` aus Klasse B); `abonnieren(0)` heißt Überspringen ohne Puffer.
 - [ ] **AC-3** GIVEN voller Puffer mit Abnehmer, WHEN der Kern nachholt, THEN rechnet er nicht weiter, bis entnommen oder abgemeldet wird; danach erreicht er die Zielzeit mit derselben Prüfsumme wie ohne Abnehmer.
 - [ ] **AC-4** GIVEN `messbau = true` beziehungsweise `false`, WHEN `SZ` über den `Kern` läuft, THEN liefert die vom Kern angehängte Sonde im ersten Fall Werte je Ereignisart und liest im zweiten die Uhr kein einziges Mal; Prüfsumme, E und Kommando-Log sind in beiden Fällen gleich. Ein Fork erbt die Sonde nicht.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von simulationskern/052) GIVEN zwei Zwischenstand-Forks vom selben Hauptverlauf zur selben Zeit, WHEN beide dieselbe Kommandofolge mit Zufallsereignissen rechnen, THEN ziehen sie denselben Zufall und enden mit gleicher Prüfsumme; `_besuch_verdrahten` legt keinen frischen `ZufallZustand` an, sondern leitet ihn deterministisch aus dem Hauptverlauf ab.
 
 ---
 

@@ -1285,3 +1285,117 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-13"
+  # --- Sprint 12 (production/sprints/sprint-012.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit 4db9e0b7; 299 Stories, 18 Epic-Kanten, 0 Zyklen.
+  # Kopf: sprint 12, start 2027-05-17, end 2027-05-30. Ziel: Kern über Neustart lauffähig (Abschnitt kern,
+  # Ladecodes L11/L12), Spielstand mit dem Kern, Liniennetz am Kern, Fracht-Gerüst, Wirtschaft-Formeln.
+  # spielstand-044 und -045 (Pflicht, Kern-Review Sprint 11): Story-Dateien fehlen noch; Pfade reserviert.
+  # Übertrag (spielstand-031, Geräteblock S10-G) behält die bestehenden Einträge und wird nicht doppelt angelegt.
+  - id: "spielstand-044"
+    name: "Abschnitt kern speichern und laden"
+    file: "production/epics/spielstand/story-044-abschnitt-kern-speichern-und-laden.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "Story-Datei noch nicht angelegt (/create-stories, V1); wartet auf gemergten Übertrag spielstand-031 (kern.gd)"
+    completed: ""
+  - id: "spielstand-045"
+    name: "Ladecodes L11 woanders_geoeffnet und L12 lesen_gescheitert"
+    file: "production/epics/spielstand/story-045-ladecodes-l11-l12.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Story-Datei noch nicht angelegt (/create-stories, V1)"
+    completed: ""
+  - id: "spielstand-032"
+    name: "Mit dem Kern — Sicherungspunkte (Nachholen, Verstecken)"
+    file: "production/epics/spielstand/story-032-kern-sicherungspunkte.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf spielstand-044"
+    completed: ""
+  - id: "liniennetz-010"
+    name: "Prüfketten wirkungsfrei am Kern, Annahme und Phase 255"
+    file: "production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach spielstand-032 mergen (kern.gd)"
+    completed: ""
+  - id: "fracht-005"
+    name: "Testgerüst: Fixtures, ZW-Stub und Doubles"
+    file: "production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-003"
+    name: "Abschnitt fracht Version 1 schreiben und lesen"
+    file: "production/epics/fracht/story-003-abschnitt-schreiben-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-033"
+    name: "Mit dem Kern — Journal vor Wirkung, Log und Wiedergabe"
+    file: "production/epics/spielstand/story-033-kern-journal-log.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf spielstand-032"
+    completed: ""
+  - id: "simulationskern-039"
+    name: "Rangfolge der Rechenarbeit in Live"
+    file: "production/epics/simulationskern/story-039-rangfolge-der-rechenarbeit.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-006"
+    name: "Formel Ziel"
+    file: "production/epics/fracht/story-006-formel-ziel.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf fracht-005"
+    completed: ""
+  - id: "wirtschaft-005"
+    name: "Formeln Zinsen, Tilgung und Kreditrahmen"
+    file: "production/epics/wirtschaft/story-005-formeln-zinsen-tilgung-kreditrahmen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "schiffe-007"
+    name: "Modulhülle Schiffe, SchiffeApi und Anmeldung beim Kern"
+    file: "production/epics/schiffe/story-007-modulhuelle-api-und-anmeldung.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-034"
+    name: "Mit dem Kern — Ersetzen nach Import"
+    file: "production/epics/spielstand/story-034-kern-ersetzen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf spielstand-033"
+    completed: ""

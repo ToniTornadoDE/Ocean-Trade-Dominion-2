@@ -1,0 +1,70 @@
+# Story 044: Abschnitt `kern` speichern und laden
+
+> **Epic**: Spielstand
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Integration
+> **Estimate**: M
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: 2026-12-14
+
+## Context
+
+**GDD**: `design/gdd/spielstand.md`, `design/gdd/simulationskern.md`
+**Requirement**: `TR-spielstand-006`, `TR-spielstand-008`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+**ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port; ADR-0001: Simulationskern (Nachtrag 2026-12-13 zu `LadeStand`)
+**ADR Decision Summary**: Der Kern ist Eigentümer seines Abschnitts `kern`; gespeicherter Stand plus Journal-Wiedergabe muss denselben Zustand ergeben wie der Live-Lauf.
+**ADR Version**: 2026-12-14
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Reine Logik im Kern und im Spielstand; Wörter-Sperre in `src/kern/` gilt.
+
+**Herkunft**: Koordinator 2026-12-14 nach Empfehlung, aus dem Review von simulationskern/052, spielstand/030 und spielstand/031. Bis diese Story erledigt ist, ist Live blockiert.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-1** GIVEN ein laufender Kern mit Fehlerzähler E > 0, belegten Besitz-Zählern und geplanten Ereignissen in der Warteschlange, WHEN `Kern.abschnitte_schreiben` läuft, THEN enthält das Ergebnis einen Abschnitt `kern` mit E, Besitz und Warteschlange in ganzzahliger, deterministischer Form.
+- [ ] **AC-2** GIVEN ein Platz mit Abschnitt `kern`, WHEN `Spielstand.lade_stand_bauen` läuft, THEN sind `fehler_wert`, `besitz` und `schlange` im `LadeStand` gefüllt; `AbschnittMigration` kennt den Schlüssel `kern`, und ein beschädigter Abschnitt `kern` führt zu einem gemeldeten Ladefehler statt still zu leeren Werten.
+- [ ] **AC-3** GIVEN zwei Läufe mit derselben Kommando- und Ereignisfolge (mit geplanten Ereignissen und E > 0), WHEN einer davon mittendrin sichert und neu lädt, THEN sind Zustand, Prüfsumme, E, Besitz und Warteschlange am Ende beider Läufe gleich.
+- [ ] **AC-4** (aus dem Review von simulationskern/052, AC-6) GIVEN ein Kern ganz ohne Nachweis und Fenster und ein Kern mit beiden, WHEN dieselbe Folge aus Kommandos, Ereignissen und Fehlaufrufen läuft, THEN ist der Hauptverlauf (Zustand, Prüfsumme, E) gleich.
+
+---
+
+## Implementation Notes
+
+- `Kern.abschnitte_schreiben` und `_maschine_bauen` in `src/kern/kern.gd`; `LadeStand` hat die Felder seit spielstand/030.
+- Zufall bleibt außen vor: Der Kern hält keinen eigenen Zufallszustand (spielstand/030).
+- Vorbedingung für spielstand/032, damit der erste echte Platz den Abschnitt schon enthält.
+
+## Out of Scope
+
+- Echter `SpeicherPort` im Spielstand.
+- Ladecodes L11/L12 (Story 045).
+
+## Files
+
+- `src/kern/kern.gd`
+- `src/spielstand/spielstand.gd`
+- `src/spielstand/abschnitt_migration.gd`
+- `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd`
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**:
+- Integration: `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd` — must exist and pass
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/spielstand/story-030-kern-laden-uebernahme.md`, `production/epics/spielstand/story-031-kern-neue-welt.md`
+- Unlocks: `production/epics/spielstand/story-032-kern-sicherungspunkte.md`, Live-Freigabe
