@@ -95,6 +95,9 @@ class Eingaben extends RefCounted:
 	## Zufallsquelle der Gründung (`func() -> PackedByteArray`, 4 Byte); ungültig heißt
 	## `Crypto.generate_random_bytes(4)`. Einzige Zufallsquelle des Hosts.
 	var zufall_quelle: Callable = Callable()
+	## `func(zeile: String) -> void` für die Logzeile der Sichtbarkeits-Anmeldung; ungültig heißt `print`.
+	## Eine fehlende Anmeldung ist kein Startfehler (ADR-0003-Nachtrag V1).
+	var sichtbarkeit_log: Callable = Callable()
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -138,6 +141,8 @@ class Ergebnis extends RefCounted:
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
 	var takt: HostTakt = null
+	## Anbindung an die Sichtbarkeit des Tabs; `null`, wenn der Start scheiterte.
+	var sichtbarkeit: HostSichtbarkeit = null
 
 
 var _kern: Kern
@@ -227,6 +232,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
 	_takt_bauen(e, eingaben, host_werte)
+	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
+	e.sichtbarkeit.anmelden(tag.call(TAG_WEB))
 	return e
 
 
@@ -325,6 +332,15 @@ func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int
 	g.heimathafen = heimathafen
 	_gruendung_vorgemerkt = g
 	return true
+
+
+## Nimmt einen Wechsel der Sichtbarkeit von [HostSichtbarkeit] an: ruft sofort im Callback
+## [method Kern.sichtbarkeit_setzen] (der Kern sichert selbst) und merkt den Zustand für [method ist_sichtbar].
+## Der Host ruft den Speicher nicht.
+func sichtbarkeit_gewechselt(sichtbar: bool) -> void:
+	_sichtbar = sichtbar
+	if _kern != null:
+		_kern.sichtbarkeit_setzen(sichtbar)
 
 
 func _process(_delta: float) -> void:

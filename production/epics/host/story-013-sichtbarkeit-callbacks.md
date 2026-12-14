@@ -1,12 +1,12 @@
 # Story 013: Sichtbarkeit, Callbacks und Sicherungsanstoß über den Kern
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -30,11 +30,11 @@
 
 ## Acceptance Criteria
 
-- [ ] Ein eingespeistes Versteckt-Signal ruft `Kern.sichtbarkeit_setzen(false)` genau einmal, ohne weitere Iteration (Test mit Fake-Kern, Aufruf-Protokoll, kein `_process` dazwischen).
-- [ ] Der Host ruft in diesem Fall `SpeicherPort` nicht; ein Scan-Test belegt, dass `src/host/` keinen Aufruf von `SpeicherPort` enthält (Ausnahme: die Verdrahtung in Story 009/010).
-- [ ] Ein Sichtbar-Signal ruft `sichtbarkeit_setzen(true)`; `ist_sichtbar()` (Story 011) folgt dem Zustand.
-- [ ] Die Callbacks liegen in Feldern des Host und haben genau einen `Array`-Parameter; ein Test prüft die Signatur.
-- [ ] Headless fehlt die Anmeldung stillschweigend nicht: Der Host meldet beim Start, ob er sich angemeldet hat (Log-Zeile), damit „nicht angemeldet“ von „angemeldet“ unterscheidbar ist.
+- [x] Ein eingespeistes Versteckt-Signal ruft `Kern.sichtbarkeit_setzen(false)` genau einmal, ohne weitere Iteration (Test mit Fake-Kern, Aufruf-Protokoll, kein `_process` dazwischen).
+- [x] Der Host ruft in diesem Fall `SpeicherPort` nicht; ein Scan-Test belegt, dass `src/host/` keinen Aufruf von `SpeicherPort` enthält (Ausnahme: die Verdrahtung in Story 009/010).
+- [x] Ein Sichtbar-Signal ruft `sichtbarkeit_setzen(true)`; `ist_sichtbar()` (Story 011) folgt dem Zustand.
+- [x] Die Callbacks liegen in Feldern des Host und haben genau einen `Array`-Parameter; ein Test prüft die Signatur.
+- [x] Headless fehlt die Anmeldung stillschweigend nicht: Der Host meldet beim Start, ob er sich angemeldet hat (Log-Zeile), damit „nicht angemeldet“ von „angemeldet“ unterscheidbar ist.
 
 ---
 
@@ -74,7 +74,7 @@
 **Story Type**: Integration
 **Required evidence**: `tests/integration/host/host_sichtbarkeit_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/host/host_sichtbarkeit_test.gd`, 9 Tests, grün
 
 ---
 
@@ -83,3 +83,15 @@
 - Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; `production/epics/simulationskern/story-019-zustandsmaschine-und-annahmeregeln.md`, `production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md` (`sichtbarkeit_setzen`, Zustand Pausiert)
 - Unlocks: `production/epics/host/story-014-luecken-erkennung-und-fristen.md`, `production/epics/host/story-022-spike-visibilitychange-safari.md`
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Zustandsmaschine mit Pausiert liefert Kern-Story 019, `sichtbarkeit_setzen` im zusammengeführten Kern Story 050. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Review: APPROVED (Selbstprüfung). story-done: COMPLETE.
+
+- `src/host/host_sichtbarkeit.gd` (neu): Callbacks `_bei_sichtbarkeit`, `_bei_pagehide` (je ein `Array`-Parameter) in Feldern `_cb_sichtbarkeit`, `_cb_pagehide`; `einspeisen(bool)` als Testzugang; Wechsel-Filter; Logzeile über Callable.
+- `src/host/host.gd`: `sichtbarkeit_gewechselt(bool)` (ruft im Callback `Kern.sichtbarkeit_setzen`, setzt `ist_sichtbar`), `Eingaben.sichtbarkeit_log`, `Ergebnis.sichtbarkeit`; `starten` meldet an (Tag `web`).
+- Tests: AC-1 `test_versteckt_ruft_...`, AC-2 `test_scan_host_ruft_keine_speicherport_methode`, AC-3 `test_sichtbar_ruft_...`, AC-4 `test_callbacks_haben_genau_einen_array_parameter` und `test_callbacks_liegen_in_feldern`, AC-5 `test_headless_meldet_nicht_angemeldet...`, V1 `test_fehlende_anmeldung_ist_kein_startfehler`.
+- Nicht getestet (nur im Browser möglich): der Web-Zweig `_im_browser_anmelden` (`JavaScriptBridge.get_interface/create_callback/addEventListener`, `document.hidden`). API aus dem Gedächtnis, nicht in `docs/engine-reference` belegt: ungeprüft. Belegt Story 022 (Safari-Spike).
+- Entscheidung: Standard der Logzeile ist `print`. Der Scan prüft SpeicherPort-Methodennamen in `host.gd` und `host_sichtbarkeit.gd`.
