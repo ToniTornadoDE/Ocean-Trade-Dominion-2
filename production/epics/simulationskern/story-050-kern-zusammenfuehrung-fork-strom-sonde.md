@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-13
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -43,9 +43,10 @@
 - [ ] **AC-B3** (Koordinator 2026-12-14 nach Empfehlung, aus simulationskern/035) `Kern.klasse_b_uebernehmen` liest die beiden Kontingentwerte, übergibt sie an `KontrollPlaner.aus_klasse_b` und verdrahtet den Planer mit `ZwischenstandAblauf`; die Fixture `kern_regeln.json` trägt beide Werte; AC-29, AC-39, AC-81 und AC-84 sind damit am echten Kern belegt.
 - [ ] **AC-B4** (Koordinator 2026-12-14 nach Empfehlung, aus simulationskern/040) `Kern` legt `NachweisVorlauf` an, ruft `oeffnen()` je Öffnen, liest `nachweis_vorlauf_us` und `vorlauf_anteil` als Klasse-B-Text aus `kern_regeln.json` (Fixture ergänzen) und bindet den Vorlauf an den echten `Nachholen` und die Halte des echten Nachweises; AC-82 und AC-70 sind damit am echten Kern belegt.
 - [ ] **AC-B5** (aus simulationskern/041, 2026-12-14) (a) `Regeldaten` liefert die Phase je Ereignisart (ADR-0004 §4); `Kern.ereignisphasen_setzen` entfällt und der Kern liest sie dort. (b) `LadeStand` trägt die Fensterdaten des Nachweises (Änderung in `lade_stand.gd`/`laden.gd`, Lane spielstand); der Kern ruft bei unveränderter Version `zuruecksetzen(fensterdaten)` und bei geänderter `zuruecksetzen(null)`, und meldet auch Aufträge, die nur in den Fensterdaten stehen (heute nur die der laufenden `KontrollVerwaltung`). (c) Für ein verworfenes Journal-Kommando nennt der Kern das `t_z` seines Fensters statt des Zeitstempels. (d) Die Gültigkeitsprüfung beim Laden (`RegelWechsel.journal_anwenden`) prüft zum Zeitpunkt des Kommandos statt beim Laden. (e) Ein Journal-Kommando wirkt auch vor einem KI-Kommando derselben Sekunde mit höherem Log-Index als Letztes.
-- [ ] **AC-B6** (Review simulationskern/031, 2026-12-14) GIVEN der Kern ist nach „woanders geöffnet“ in Pausiert, WHEN `_uhr_lesen` eine ungültige oder unplausible Geräteuhr findet, THEN bleibt `kern_status().grund` `woanders_geoeffnet`: `_uhr_lesen` setzt `ungueltige_geraeteuhr` und `UhrPruefung.GRUND` bisher auch bei `_zustand.haengt()` und überschreibt so den Grund der Sperre (der Zweig „gültige Uhr“ schützt ihn schon). Gilt ebenso für „Sichern hängt“.
-- [ ] **AC-B7** (Review simulationskern/031, 2026-12-14) GIVEN ein Schreibergebnis `woanders_geoeffnet` trifft in Laden ein oder nach `zur_gruendung()` (die `_haengt` aufhebt), WHEN der Kern danach nach Live geht oder weiterschreibt, THEN geht er trotzdem nach Pausiert: `_auf_woanders` wirkt in Laden nicht, und `Generation` meldet nur einmal, ein zweites Signal kommt nie. `_auf_laden_bereit` und die Gründung prüfen `woanders_geoeffnet()` erneut. Außerdem ruft der Kern `Generation.loesen()`, wenn ein neuer Kern denselben Speicher übernimmt, damit der alte Kern nicht mehr hört.
+- [x] **AC-B6** (Review simulationskern/031, 2026-12-14) GIVEN der Kern ist nach „woanders geöffnet“ in Pausiert, WHEN `_uhr_lesen` eine ungültige oder unplausible Geräteuhr findet, THEN bleibt `kern_status().grund` `woanders_geoeffnet`: `_uhr_lesen` setzt `ungueltige_geraeteuhr` und `UhrPruefung.GRUND` bisher auch bei `_zustand.haengt()` und überschreibt so den Grund der Sperre (der Zweig „gültige Uhr“ schützt ihn schon). Gilt ebenso für „Sichern hängt“.
+- [x] **AC-B7** (Review simulationskern/031, 2026-12-14) GIVEN ein Schreibergebnis `woanders_geoeffnet` trifft in Laden ein oder nach `zur_gruendung()` (die `_haengt` aufhebt), WHEN der Kern danach nach Live geht oder weiterschreibt, THEN geht er trotzdem nach Pausiert: `_auf_woanders` wirkt in Laden nicht, und `Generation` meldet nur einmal, ein zweites Signal kommt nie. `_auf_laden_bereit` und die Gründung prüfen `woanders_geoeffnet()` erneut. Außerdem ruft der Kern `Generation.loesen()`, wenn ein neuer Kern denselben Speicher übernimmt, damit der alte Kern nicht mehr hört.
 - [ ] **AC-B8** (Koordinator 2026-12-14, aus spielstand/047) Der Schalter `Kern.log_voll` (Standard false; true schreibt das ganze Log statt ab `log_beginn` nach Regel 14) ist für Golden-Run und CI-Bau verdrahtet oder bewusst aus `KernEinstellungen` gesteuert; ein Test belegt, dass der Golden-Run-Bau ihn so setzt, wie sk/043 es erwartet.
+- [ ] **AC-B9** (Koordinator 2026-12-14, aus Teil A) Das Schreibergebnis `woanders_geoeffnet` von `welt_anlegen` erreicht `Generation` (heute hört `Generation` nur auf `geschrieben`, `GruendungAblauf` nur auf `welt_angelegt`): GIVEN eine Gründung, deren `welt_anlegen` mit „woanders“ endet, THEN geht der Kern nach Pausiert mit `GRUND_WOANDERS`, und `Generation` meldet genau einmal.
 
 ---
 
@@ -69,6 +70,7 @@
 ## Files
 
 - `src/kern/kern.gd` (`fork`, Strom, Sonde)
+- Teil A (S14-03a): `src/kern/kern.gd` (`_woanders_sperren`, `loesen`, Grund-Schutz in `_uhr_lesen`), `tests/integration/simulationskern/simulationskern_kern_woanders_luecken_test.gd` (neu)
 - `tests/integration/simulationskern/simulationskern_kern_fork_strom_test.gd` (neu)
 
 ---
@@ -93,3 +95,15 @@
 
 - Depends on: `production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md`, `production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Teil A fertig (S14-03a, 2026-12-14): AC-B6 und AC-B7.** Status bleibt In Progress bis zu den Teilen B, C und D.
+
+- `Kern._uhr_lesen` setzt den Grund bei ungültiger oder unplausibler Uhr nur noch, wenn `_zustand.haengt()` nicht gilt; „woanders geöffnet“ und „Sichern hängt“ behalten ihren Grund.
+- `Kern._woanders_sperren()`: kennt `Generation` „woanders“, geht der Kern aus Laden über `geladen()` und `sichern_haengt()` nach Pausiert, Grund `woanders_geoeffnet`. Aufgerufen in `_auf_laden_bereit` (vor dem Nachholen), `zeit_pruefen`, `uhr_rueckfrage_beantworten(true)` und nach erfolgreicher Gründung (Signal `abgeschlossen`, nur bei `ok` und `nicht_verfuegbar`; scheitert die Gründung, bleibt ihr Grund).
+- `Kern.loesen()` ruft `Generation.loesen()`: Der Host ruft es, wenn ein neuer Kern denselben Speicher übernimmt. Eigene Entscheidung: Der Kern erkennt den Wechsel nicht selbst, daher öffentliche Methode. Der Host-Aufruf steht aus (Host-Epic).
+- Test: `tests/integration/simulationskern/simulationskern_kern_woanders_luecken_test.gd` (9 Fälle). `generation.gd`, `uhr_pruefung.gd`, `gruendung_ablauf.gd` blieben unverändert.
+- Offen: Die Gründung wird bei bereits gemeldetem „woanders“ nicht abgelehnt, sie endet nur in Pausiert (Empfehlung der Story-Formulierung); ob sie vorher abgelehnt werden soll, entscheidet das Gründungs-Epic.

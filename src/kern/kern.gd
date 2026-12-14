@@ -178,6 +178,8 @@ func uhr_rueckfrage_beantworten(stimmt: bool) -> bool:
 		_rechnet = true
 		_scheiben_geplant = -1
 		_zustand.geladen()
+		if _woanders_sperren():
+			return true
 		if _stand != null:
 			_nachholen_beginnen()
 	return true
@@ -310,6 +312,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_maschine_bauen()
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
 				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
+		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
@@ -346,6 +349,33 @@ func _auf_woanders() -> void:
 		_status.grund = GRUND_WOANDERS
 
 
+# Wendet eine Meldung „woanders geöffnet“ an, die in Laden eintraf oder deren Sperre eine Gründung aufhob
+# (Story 050 Teil A, AC-B7): aus Laden über Nachholen nach Pausiert, gesperrt, Grund [constant GRUND_WOANDERS].
+# Ein bestehender Grund „Sichern hängt“ bleibt. Gibt true zurück, wenn der Wächter „woanders“ kennt;
+# der Aufrufer geht dann nicht nach Nachholen oder Live.
+func _woanders_sperren() -> bool:
+	if not _generation.woanders():
+		return false
+	if _zustand.zustand() == KernZustand.LADEN:
+		_zustand.geladen()
+	if _zustand.sichern_haengt():
+		_status.grund = GRUND_WOANDERS
+	return true
+
+
+# Eine erfolgreiche Gründung hob die Sperre auf; kennt der Wächter „woanders“, endet der Kern in Pausiert.
+# Scheitert die Gründung, bleibt ihr eigener Grund.
+func _auf_gruendung_abgeschlossen(ergebnis: StringName) -> void:
+	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar":
+		_woanders_sperren()
+
+
+## Löst den Wächter der Generation vom Speicher. Der Host ruft das, wenn ein neuer Kern denselben Speicher
+## übernimmt: der alte Kern hört dann keine Schreibergebnisse mehr und meldet kein „woanders“ (AC-B7).
+func loesen() -> void:
+	_generation.loesen()
+
+
 func _auf_frist_haengt() -> void:
 	journal_frist_abgelaufen.emit()
 
@@ -380,7 +410,7 @@ func stand_uebernehmen(spielzeit_s: int) -> bool:
 ## Rückfrage bei Uhr über uhr_plausibel_s ist Story 020, das Nachholen in Scheiben Story 023.
 func zeit_pruefen() -> void:
 	_uhr_lesen()
-	if not _rechnet:
+	if not _rechnet or _woanders_sperren():
 		return
 	var rueckstand: int = _spielzeit.abwesenheit(_uhr_s)
 	# Laden → Nachholen: Uhr gültig und plausibel (Review 020: sonst bliebe Laden nach einer Uhrkorrektur hängen).
@@ -677,14 +707,17 @@ func _uhr_lesen() -> void:
 	_uhr_s = _uhr.jetzt_s()
 	_uhr_ungueltig = not Spielzeit.ist_gueltig(_uhr_s)
 	_rechnet = not _uhr_ungueltig
+	# „Sichern hängt“ und „woanders geöffnet“ behalten ihren Grund (AC-B6, Sperre über [code]haengt()[/code]).
 	if _uhr_ungueltig:
-		_status.grund = &"ungueltige_geraeteuhr"
+		if not _zustand.haengt():
+			_status.grund = &"ungueltige_geraeteuhr"
 		_scheiben_geplant = 0
 		return
 	if not _uhr_pruefung.auswerten(_spielzeit.abwesenheit(_uhr_s)):
 		# Uhr unplausibel (Story 020): nicht rechnen, nach Laden und fragen.
 		_rechnet = false
-		_status.grund = UhrPruefung.GRUND
+		if not _zustand.haengt():
+			_status.grund = UhrPruefung.GRUND
 		_scheiben_geplant = 0
 		_zustand.zur_rueckfrage()
 		return
@@ -1051,6 +1084,8 @@ func _auf_laden_bereit() -> void:
 	_uhr_lesen()
 	if _rechnet:
 		_zustand.geladen()
+		if _woanders_sperren():
+			return
 		_nachholen_beginnen()
 
 
