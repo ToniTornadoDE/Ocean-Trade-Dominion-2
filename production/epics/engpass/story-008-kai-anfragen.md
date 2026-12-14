@@ -1,12 +1,12 @@
 # Story 008: `kai_anfragen`
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-10** GIVEN Hafen 2 mit 1 Kai, WHEN `kai_anfragen` in T für S1, in T + 10 für S2 und in T + 20 für F1 kommt, THEN lauten die Antworten `am_kai`, `warten`, `am_kai`; Besitzer 1 hat `belegt` 1, Warteschlange nur S2 mit `anfrage_t` T + 10, `stau_seit` T + 10.
-- [ ] GIVEN S2 wartet schon seit T + 10, WHEN S3 in T + 30 `warten` bekommt, THEN bleibt `stau_seit` T + 10.
-- [ ] GIVEN Besitzer 2 mit vollem Kai an Hafen 5, WHEN ein Schiff von Besitzer 1 anfragt, THEN steht es nie in der Warteschlange von Besitzer 2.
+- [x] **AC-10** GIVEN Hafen 2 mit 1 Kai, WHEN `kai_anfragen` in T für S1, in T + 10 für S2 und in T + 20 für F1 kommt, THEN lauten die Antworten `am_kai`, `warten`, `am_kai`; Besitzer 1 hat `belegt` 1, Warteschlange nur S2 mit `anfrage_t` T + 10, `stau_seit` T + 10.
+- [x] GIVEN S2 wartet schon seit T + 10, WHEN S3 in T + 30 `warten` bekommt, THEN bleibt `stau_seit` T + 10.
+- [x] GIVEN Besitzer 2 mit vollem Kai an Hafen 5, WHEN ein Schiff von Besitzer 1 anfragt, THEN steht es nie in der Warteschlange von Besitzer 2.
 
 ---
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_kai_anfragen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_kai_anfragen_test.gd`, 4 Tests, grün (erst rot, dann Code)
 
 ---
 
@@ -81,3 +81,24 @@
 
 - Depends on: `production/epics/engpass/story-007-kaikapazitaet-und-belegung-lesen.md`
 - Unlocks: `production/epics/engpass/story-009-kai-freigeben-und-zuweisen.md`, `production/epics/engpass/story-010-kai-verlassen-und-fehlaufrufe.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 (Bahn E, Sprint 17)
+**Criteria**: 3/3 belegt.
+- AC-10: `test_ac10_am_kai_warten_am_kai`
+- `stau_seit` bleibt: `test_stau_seit_bleibt_beim_ersten_wartenden`
+- Fremde Schiffe nie in fremder Warteschlange: `test_fremdes_schiff_nie_in_fremder_warteschlange`
+- Zusätzlich: `test_zeit_aus_lesesichten`, `test_ungueltiger_aufruf_aendert_nichts`
+
+**Dateien**: `src/systeme/engpass/engpass.gd` (`kai_anfragen`, `lesesichten_setzen`, Hooks `startzustand_anlegen` und `nach_laden_ableiten`, Rumpf der API ruft durch), `tests/unit/engpass/engpass_kai_anfragen_test.gd`.
+
+**Eigene Entscheidungen**:
+- Laufzeit aus `LesesichtRegister.laufzeit_s()` wie in Fracht; Engpass merkt das Register in den Hooks `startzustand_anlegen` und `nach_laden_ableiten`. Ohne Register gilt 0. Eine Fork-Kopie ist unverdrahtet (wie Fracht), der Kern verdrahtet sie.
+- Besitzer aus `Kennungen.besitzer_von(schiff)`; `schiff` und `quelle` der Anfrage sind dieselbe Zahl.
+- Ungültige `quelle` oder Hafen ohne Kais: Zustand unverändert, Antwort `WARTEN`, keine Fehlermeldung. Die Fehlaufrufe (auch Schiff schon am Kai oder in der Warteschlange) gehören Story 010.
+- Die Warteschlange wird in Einreihfolge angehängt; die Ordnung nach `quelle` stellt das Schreiben des Abschnitts her (Story 006).
+
+**Abweichungen**: keine.

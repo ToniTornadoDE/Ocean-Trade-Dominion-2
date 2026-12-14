@@ -43,6 +43,8 @@ var _regeldaten: EngpassRegeldaten
 var _welt: WeltLeser
 var _api: EngpassApi
 var _schiffe: SchiffeApi = null
+## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
+var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
 
 
@@ -59,6 +61,21 @@ func _init(einstellungen: KernEinstellungen, regeldaten: EngpassRegeldaten, welt
 ## Hook auch an Fork-Kopien auf.
 func apis_verdrahten(register: ApiRegister) -> void:
 	_schiffe = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+
+
+## Setzt die Lesesichten, aus denen Engpass die Laufzeit liest (Story 008).
+func lesesichten_setzen(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
+
+
+## Der Kern gibt hier die Lesesichten des Verlaufs; Engpass merkt sie sich für die Laufzeit.
+func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	lesesichten_setzen(lesesichten)
+
+
+## Nach dem Laden merkt sich Engpass die Lesesichten; es leitet nichts ab.
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	lesesichten_setzen(lesesichten)
 
 
 ## Wahr, sobald [SchiffeApi] verdrahtet ist.
@@ -204,6 +221,30 @@ func eintrag_bereinigen(besitzer: int, hafen: int) -> void:
 		_zustand.paar_entfernen(besitzer, hafen)
 
 
+## `kai_anfragen` (Story 008; GDD Regel 3). Der Besitzer des Schiffs folgt aus seiner `quelle`; ein
+## Schiff belegt nur Kais seines Besitzers. Ist `belegt < kais`, steigt `belegt` um 1 und die Antwort
+## ist `AM_KAI`. Sonst kommt das Schiff mit `anfrage_t` gleich der Laufzeit in die Warteschlange
+## seines Besitzers; war sie leer, gilt `stau_seit` gleich der Laufzeit. Ohne Besitzer (ungültige
+## `quelle`) oder ohne Kais am Hafen ändert sich nichts, die Antwort ist `WARTEN`; die Fehlaufrufe
+## behandelt Story 010.
+func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
+	var besitzer: int = Kennungen.besitzer_von(schiff)
+	if kais_von(besitzer, hafen) == 0:
+		return EngpassApi.Antwort.WARTEN
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p == null:
+		p = EngpassZustand.EngpassPaar.new()
+		_zustand.paar_setzen(besitzer, hafen, p)
+	if p.belegt < kais_von(besitzer, hafen):
+		p.belegt += 1
+		return EngpassApi.Antwort.AM_KAI
+	if p.warteschlange.is_empty():
+		p.stau_seit = jetzt
+	p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, schiff, jetzt))
+	return EngpassApi.Antwort.WARTEN
+
+
 ## Der Zustand, den dieser Abschnitt schreibt und liest.
 func zustand() -> EngpassZustand:
 	return _zustand
@@ -339,8 +380,8 @@ class Aufrufe:
 		_haus = haus
 
 
-	func kai_anfragen(_schiff: int, _hafen: int) -> Antwort:
-		return Antwort.WARTEN
+	func kai_anfragen(schiff: int, hafen: int) -> Antwort:
+		return _haus.kai_anfragen(schiff, hafen)
 
 
 	func kai_freigeben(_schiff: int, _hafen: int) -> void:
