@@ -1855,11 +1855,11 @@ stories:
     name: "Adapterwahl und Anmeldungen vor dem Laden"
     file: "production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-03; nach host-016 (host.gd), mergt nach simulationskern-055 Teil A"
-    completed: ""
+    completed: "2026-12-14"
   - id: "schiffe-008"
     name: "Zustandsabschnitt schiffe schreiben, lesen und kopieren"
     file: "production/epics/schiffe/story-008-zustandsabschnitt-schreiben-lesen-kopieren.md"

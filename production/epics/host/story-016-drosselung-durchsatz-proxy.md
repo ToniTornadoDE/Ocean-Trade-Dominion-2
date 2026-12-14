@@ -106,3 +106,5 @@
 - Verdrahtung im `Host._process` fehlt: `Kern.bild()` liefert die Ereigniszahl der Scheibe nicht (void); Schnittstelle ist im Epic Simulationskern festzulegen. `host.gd` gehört nicht zu dieser Story; Aufruf von `scheibe_gemessen` folgt mit host/010 oder einer Kern-Story.
 - `drossel_*` fehlen in `stellschrauben`/Klasse-B-Datei unter `assets/data/`; die Werte bleiben Platzhalter bis Prüfpunkt A.
 - Aufheben und Battery API: Story 017.
+
+**Übertrag (2026-12-14, host/010 S16-03)**: Offen bleibt als AC-B3 in `story-010-host-anmeldungen-vor-dem-laden.md`: Der Host ruft `HostScheiben.drosselung_setzen()` beim Start und `HostScheiben.scheibe_gemessen()` je Iteration nicht auf. Teil erledigt in host/010: `Host.Eingaben.drossel_werte` baut die `Drosselung` und ruft `drosselung_setzen` beim Start. Offen: Ereigniszahl aus `Kern.bild()` (Befund an Bahn K) und eine Klasse-B-Datei des Hosts unter `assets/data/` für die drei Drosselwerte (fehlt).

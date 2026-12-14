@@ -36,6 +36,8 @@
 
 ---
 
+- [ ] **AC-B1** (Übertrag aus host/010 AC-B3, Koordinator 2026-12-14) Der Host ruft `HostScheiben.scheibe_gemessen(scheibe_us, ereignisse)` je Iteration auf; Test belegt den Aufruf mit der Ereigniszahl der Scheibe. Voraussetzung im Kern (Bahn K): `Kern.bild()` liefert die Zahl der gerechneten Ereignisse der letzten Scheibe, als Rückgabewert oder Lesefunktion. Dazu legt die Story eine Klasse-B-Datei des Hosts unter `assets/data/` mit `drossel_fenster_s`, `drossel_faktor_pm` und `drossel_deckel_us` an, samt Ladeweg; heute stehen die Werte nur in `tests/fixtures/host/drosselung_werte.json`.
+
 ## Implementation Notes
 
 - Das Feld `arbeit_offen` kommt aus dem Kern-Status über `LesesichtPort` (Ergänzung zu ADR-0001).
