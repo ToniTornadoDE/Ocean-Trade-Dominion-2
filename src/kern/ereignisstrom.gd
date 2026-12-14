@@ -36,6 +36,9 @@ var _puffer_max: int
 var _abonniert: bool = false
 var _zeitraffer_us: int = 0
 var _kapazitaet: int = 0
+var _bemessung_bekannt: bool = false
+var _abwesenheit_s: int = 0
+var _ereignisse_pro_tag: int = 0
 var _werte: PackedInt64Array = PackedInt64Array()
 var _lesekopf: int = 0
 var _t_lauf: int = 0
@@ -53,19 +56,28 @@ func _init(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary, puffer_
 
 
 ## Meldet den Abnehmer an. [param zeitraffer_us] = 0 ist Überspringen: kein Abnehmer, kein Puffer.
-## Bis [method bemessen] gerufen wird, gilt [code]puffer_max[/code] als Größe.
+## Bis [method bemessen] gerufen wurde, gilt [code]puffer_max[/code] als Größe. Kennt der Strom die Bemessung
+## schon (der Kern ruft [method bemessen] beim Beginn des Nachholens, auch ohne Abnehmer), bemisst er den Puffer
+## für den neuen Abnehmer sofort danach (Story 054, AC-B18).
 func abonnieren(zeitraffer_us: int) -> bool:
 	_leeren()
 	_abonniert = zeitraffer_us > 0
 	_zeitraffer_us = maxi(0, zeitraffer_us)
 	_kapazitaet = _puffer_max if _abonniert else 0
+	if _abonniert and _bemessung_bekannt:
+		_kapazitaet = _bemessen_kapazitaet()
 	return true
 
 
 ## Bemisst den Puffer nach der Formel `ereignis_puffer` (GDD Klasse B, [method Planung.ereignis_puffer]).
 ## Ein angemeldeter Abnehmer erhält mindestens 1 Platz, sonst stünde das Rechnen bei kleiner
-## Abwesenheit (N_e = 0) für immer.
+## Abwesenheit (N_e = 0) für immer. Abwesenheit und Ereignisse je Tag merkt sich der Strom auch ohne Abnehmer,
+## damit ein später angemeldeter Abnehmer richtig bemessen wird ([method abonnieren]); der Zeitraffer ist dann
+## der des neuen Abnehmers.
 func bemessen(zeitraffer_us: int, abwesenheit_s: int, ereignisse_pro_tag: int) -> void:
+	_bemessung_bekannt = true
+	_abwesenheit_s = abwesenheit_s
+	_ereignisse_pro_tag = ereignisse_pro_tag
 	if not _abonniert:
 		return
 	_kapazitaet = maxi(1, Planung.ereignis_puffer(zeitraffer_us, abwesenheit_s, ereignisse_pro_tag, _puffer_max))
@@ -172,6 +184,10 @@ func kommando_aufnehmen(kommando: Kommando) -> bool:
 		wert5 = int(hafen_liste[1]) if hafen_liste.size() > 1 else 0
 	return _anhaengen(kommando.zeitstempel, KOMMANDO_VERSATZ + (_kommandoart_nummern[kommando.art] as int),
 			int(kommando.nutzdaten.get(&"quelle", 0)), kommando.besitzer, wert4, wert5)
+
+
+func _bemessen_kapazitaet() -> int:
+	return maxi(1, Planung.ereignis_puffer(_zeitraffer_us, _abwesenheit_s, _ereignisse_pro_tag, _puffer_max))
 
 
 func _anhaengen(t: int, art: int, quelle: int, besitzer: int, wert4: int, wert5: int) -> bool:

@@ -72,6 +72,40 @@ func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 		schreiber.ganzzahl(_letzte[k])
 
 
+## Der Zustand als flache Liste der Tripel [code][quelle, ereignisart, letzter_index, ...][/code], aufsteigend
+## nach (Quelle, Ereignisart). Gegenstück zu [method aus_liste]; Form im Abschnitt `kern` (Story 054, AC-B13).
+func als_liste() -> Array:
+	var liste: Array = []
+	for k: int in range(_letzte.size()):
+		liste.append(_quellen[k])
+		liste.append(_arten[k])
+		liste.append(_letzte[k])
+	return liste
+
+
+## Liest die Liste aus [method als_liste]. Gibt null zurück, wenn sie beschädigt ist: Länge kein Vielfaches von 3,
+## ein Wert kein [int] oder außerhalb von 0 bis 2^32−1, oder die Tripel nicht streng aufsteigend nach
+## (Quelle, Ereignisart).
+static func aus_liste(liste: Array) -> ZufallZustand:
+	if liste.size() % 3 != 0:
+		return null
+	var zustand: ZufallZustand = ZufallZustand.new()
+	for k: int in range(0, liste.size(), 3):
+		for j: int in 3:
+			var wert: Variant = liste[k + j]
+			if not wert is int or (wert as int) < 0 or (wert as int) > Zufall.MASKE_32:
+				return null
+		var q: int = liste[k]
+		var a: int = liste[k + 1]
+		var n: int = zustand._letzte.size()
+		if n > 0 and (zustand._quellen[n - 1] > q or (zustand._quellen[n - 1] == q and zustand._arten[n - 1] >= a)):
+			return null
+		zustand._quellen.append(q)
+		zustand._arten.append(a)
+		zustand._letzte.append(liste[k + 2])
+	return zustand
+
+
 # Erste Position, deren Schlüssel nicht kleiner als (q, a) ist.
 func _position(q: int, a: int) -> int:
 	var unten: int = 0

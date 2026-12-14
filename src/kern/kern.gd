@@ -356,12 +356,17 @@ func kosten_sonde() -> EreignisKostenSonde:
 	return _sonde
 
 
-## Setzt den Welt-Seed des Hauptverlaufs (Forks ziehen damit, wenn sie keinen Ersatz-Seed tragen). VORLÄUFIG, bis
-## Laden und Gründung ihn dem Kern geben.
+## Setzt den Welt-Seed des Hauptverlaufs (Forks ziehen damit, wenn sie keinen Ersatz-Seed tragen). Gründung und Laden
+## rufen das selbst (Story 054, AC-B13); von außen nur noch für Tests ohne beides.
 func welt_seed_setzen(welt_seed: int) -> void:
 	_welt_seed = welt_seed
 	if _verlauf != null:
 		_verlauf.welt_seed = welt_seed
+
+
+## Der Welt-Seed des Hauptverlaufs (0 bis 2^32−1).
+func welt_seed() -> int:
+	return _welt_seed
 
 
 ## Zufallszustand des Hauptverlaufs; Forks ziehen auf einer Kopie.
@@ -505,6 +510,8 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
 				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
 		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
+		# Der Gründungsplatz trägt noch keinen Abschnitt `kern`: die Brücke braucht dafür eine Version (offen, Story 054).
+		_gruendung.kern_hilfen_setzen(_strom_bemessen, Callable())
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
@@ -558,7 +565,7 @@ func _woanders_sperren() -> bool:
 # Eine erfolgreiche Gründung hob die Sperre auf; kennt der Wächter „woanders“, endet der Kern in Pausiert.
 # Scheitert die Gründung, bleibt ihr eigener Grund.
 func _auf_gruendung_abgeschlossen(ergebnis: StringName) -> void:
-	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar":
+	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar" or ergebnis == GruendungAblauf.GRUND_WOANDERS:
 		_woanders_sperren()
 
 
@@ -856,15 +863,7 @@ func abschnitte_schreiben(mit_log_grenzen: bool = false) -> Array[AbschnittSchre
 	var abschnitte: Array[AbschnittSchreiber] = []
 	if _geordnet.is_empty():
 		return abschnitte
-	var kern_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
-	kern_schreiber.schluessel = KernAbschnitt.SCHLUESSEL
-	kern_schreiber.version = KernAbschnitt.VERSION
-	# Vor dem ersten Verlauf gilt der Anfangszustand: frische Zähler, leere Warteschlange.
-	KernAbschnitt.schreiben(kern_schreiber, _fehler_port.wert(),
-			_besitz if _besitz != null else Besitz.new(),
-			_schlange if _schlange != null else EreignisWarteschlange.new(),
-			_platz_log_ende if mit_log_grenzen else -1, _platz_log_beginn)
-	abschnitte.append(kern_schreiber)
+	abschnitte.append(_kern_schreiber(mit_log_grenzen))
 	for modul: Fachsystem in _geordnet:
 		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 		schreiber.schluessel = modul.schluessel()
@@ -984,6 +983,20 @@ func _fehler_merken(text: String) -> bool:
 	return false
 
 
+# Der Abschnitt `kern`. Die Platz-Sicht trägt zusätzlich Welt-Seed und Zufallszustand (Story 054, AC-B13).
+func _kern_schreiber(mit_log_grenzen: bool) -> AbschnittSchreiber:
+	var kern_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+	kern_schreiber.schluessel = KernAbschnitt.SCHLUESSEL
+	kern_schreiber.version = KernAbschnitt.VERSION
+	# Vor dem ersten Verlauf gilt der Anfangszustand: frische Zähler, leere Warteschlange.
+	KernAbschnitt.schreiben(kern_schreiber, _fehler_port.wert(),
+			_besitz if _besitz != null else Besitz.new(),
+			_schlange if _schlange != null else EreignisWarteschlange.new(),
+			_platz_log_ende if mit_log_grenzen else -1, _platz_log_beginn,
+			_welt_seed if mit_log_grenzen else -1, _zufall if mit_log_grenzen else null)
+	return kern_schreiber
+
+
 # Abschnitte als Tabelle Schlüssel (Text) -> Werte, wie der SpeicherPort sie schreibt.
 func _abschnitte_werte() -> Dictionary:
 	var abschnitte: Dictionary = {}
@@ -1096,8 +1109,13 @@ func _journal_loesen() -> void:
 
 
 # Verwerfen der alten Welt bei der Gründung: Warteschlange, Kommandos des Laufs, Log, Besitz, Fehlerzähler und
-# Spielzeit gehen auf Anfang. Zufall hält der Kern nicht selbst; er ergibt sich aus dem Seed der neuen Welt.
+# Spielzeit gehen auf Anfang. Der Zufall startet neu: Seed der neuen Welt, kein letzter Index (Story 054, AC-B13).
 func _gruendung_verwerfen(start_s: int) -> void:
+	# Vor dem Neubau, weil der Verlauf Seed und Zufall festhält.
+	welt_seed_setzen(_gruendung.welt_seed())
+	_zufall = ZufallZustand.new()
+	_platz_log_ende = 0
+	_platz_log_beginn = 0
 	if _lauf != null:
 		_lauf.kommandos_leeren()
 	_spielzeit.zuruecksetzen(start_s)
@@ -1110,6 +1128,11 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	_gruendung.nachholen_setzen(_nachholen)
 	_rechnet = true
 	_scheiben_geplant = 0
+
+
+# Werte des Abschnitts `kern` für den ersten Platz einer neuen Welt (Platz-Sicht mit Seed und Zufall).
+func _gruendung_kern_werte() -> Array:
+	return _kern_schreiber(true).werte()
 
 
 # Der Kern hängt den Sicherungs-Seam selbst an (Story 048); ohne Frist bleibt er ungebunden.
@@ -1259,6 +1282,11 @@ func _auf_laden_bereit() -> void:
 		schlange = RegelWechsel.schlange_neu(schlange, phasen)
 		if schlange == null:
 			schlange = stand.schlange
+	# Welt-Seed und Zufall aus dem Platz (ab Version 3 des Abschnitts `kern`); ein älterer Platz lässt den Seed
+	# stehen und beginnt den Zufall frisch. Vor dem Neubau, weil der Verlauf beide festhält (Story 054, AC-B13).
+	if stand.welt_seed >= 0:
+		welt_seed_setzen(stand.welt_seed)
+	_zufall = stand.zufall if stand.zufall != null else ZufallZustand.new()
 	_spielzeit.uebernehmen(stand.kopf.spielzeit_s)
 	for modul: Fachsystem in _geordnet:
 		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[String(modul.schluessel())]

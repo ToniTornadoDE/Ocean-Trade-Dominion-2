@@ -5,6 +5,8 @@
 ## bei irgendeinem Schreibauftrag (Platz, Journal-Eintrag, Kürzen, Store klein) [code]woanders_geoeffnet[/code],
 ## hat ein anderer Tab eine höhere Generation. Diese Klasse hält das fest: einmal gemeldet, bleibt es bis
 ## zum Neuladen (neuer Kern) gemeldet, und [signal woanders_gemeldet] kommt genau einmal.
+## Auch die Antwort auf [method SpeicherPort.welt_anlegen] zählt: Eine Gründung, die mit „woanders“ endet,
+## erreicht den Wächter über [signal SpeicherPort.welt_angelegt] (Story 054, AC-B9).
 ## Sie schreibt selbst nichts; der Kern geht darauf nach Pausiert und schreibt nicht mehr.
 class_name Generation
 extends RefCounted
@@ -23,6 +25,7 @@ var _woanders: bool = false
 func _init(speicher: SpeicherPort) -> void:
 	_speicher = speicher
 	_speicher.geschrieben.connect(_auf_geschrieben)
+	_speicher.welt_angelegt.connect(_auf_geschrieben)
 
 
 ## true, nachdem ein Schreibauftrag „woanders geöffnet“ ergab.
@@ -39,6 +42,8 @@ func eigene() -> int:
 func loesen() -> void:
 	if _speicher.geschrieben.is_connected(_auf_geschrieben):
 		_speicher.geschrieben.disconnect(_auf_geschrieben)
+	if _speicher.welt_angelegt.is_connected(_auf_geschrieben):
+		_speicher.welt_angelegt.disconnect(_auf_geschrieben)
 
 
 func _auf_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:

@@ -45,6 +45,8 @@ var _ohne_sicherung: bool = false
 var _welt_seed: int = 0
 var _im_aufruf: bool = false
 var _vorab: Array[StringName] = []
+var _vor_nachholen: Callable = Callable()
+var _kern_werte: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung. [param verwerfen] ist [code]func(start_s: int) -> void[/code]
@@ -87,6 +89,8 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	for system: Fachsystem in _systeme:
 		system.nach_laden_ableiten(_lesesichten)
 	var abschnitte: Dictionary = {}
+	if _kern_werte.is_valid():
+		abschnitte[String(KernAbschnitt.SCHLUESSEL)] = _kern_werte.call()
 	for system: Fachsystem in _systeme:
 		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 		schreiber.schluessel = system.schluessel()
@@ -109,6 +113,15 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_vorab.clear()
 		_beenden(antwort)
 	return id
+
+
+## Bindet zwei Hilfen des Kerns (Story 054). [param vor_nachholen] ist [code]func() -> void[/code] und bemisst
+## den Ereignisstrom, bevor das Nachholen nach der Gründung startet (AC-B18). [param kern_werte] ist
+## [code]func() -> Array[/code] und liefert die Werte des Abschnitts `kern` (Version [constant KernAbschnitt.VERSION])
+## mit Welt-Seed und Zufallszustand der neuen Welt für den ersten Platz (AC-B13). Beide dürfen leer bleiben.
+func kern_hilfen_setzen(vor_nachholen: Callable, kern_werte: Callable) -> void:
+	_vor_nachholen = vor_nachholen
+	_kern_werte = kern_werte
 
 
 ## Tauscht das [Nachholen] aus, wenn der Kern seine Teile beim Verwerfen neu baut (Story 051).
@@ -163,6 +176,8 @@ func _beenden(ergebnis: StringName) -> void:
 		_ohne_sicherung = ergebnis == &"nicht_verfuegbar"
 		_status.grund = &""
 		_zustand.geladen()
+		if _vor_nachholen.is_valid():
+			_vor_nachholen.call()
 		# Zielzeit gleich Spielzeit: 0 Scheiben, der Zustand geht sofort nach Live.
 		_nachholen.starten(_spielzeit.sekunden())
 	else:

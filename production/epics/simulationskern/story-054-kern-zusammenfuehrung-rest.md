@@ -1,7 +1,7 @@
 # Story 054: Kern-Zusammenführung Rest: Budget, Halte, Live-Arbeit und Log-Schalter
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -29,19 +29,20 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 ## Acceptance Criteria
 
 - [ ] **AC-B8** (Koordinator 2026-12-14, aus spielstand/047) Der Schalter `Kern.log_voll` (Standard false; true schreibt das ganze Log statt ab `log_beginn` nach Regel 14) ist für Golden-Run und CI-Bau verdrahtet oder bewusst aus `KernEinstellungen` gesteuert; ein Test belegt, dass der Golden-Run-Bau ihn so setzt, wie sk/043 es erwartet.
-- [ ] **AC-B9** (Koordinator 2026-12-14, aus Teil A) Das Schreibergebnis `woanders_geoeffnet` von `welt_anlegen` erreicht `Generation` (heute hört `Generation` nur auf `geschrieben`, `GruendungAblauf` nur auf `welt_angelegt`): GIVEN eine Gründung, deren `welt_anlegen` mit „woanders“ endet, THEN geht der Kern nach Pausiert mit `GRUND_WOANDERS`, und `Generation` meldet genau einmal.
+- [x] **AC-B9** (Koordinator 2026-12-14, aus Teil A) Das Schreibergebnis `woanders_geoeffnet` von `welt_anlegen` erreicht `Generation` (heute hört `Generation` nur auf `geschrieben`, `GruendungAblauf` nur auf `welt_angelegt`): GIVEN eine Gründung, deren `welt_anlegen` mit „woanders“ endet, THEN geht der Kern nach Pausiert mit `GRUND_WOANDERS`, und `Generation` meldet genau einmal.
 - [ ] **AC-B10** (Koordinator 2026-12-14, aus Teil B) `Nachholen.scheibe_rechnen` nimmt ein Budget je Aufruf an, damit der Hauptrechner des `RechenPlaner` seinen Anteil nicht über den Vorlauf hinaus überzieht; Test: bei `vorlauf_anteil` 50 rechnet der Hauptrechner je Scheibe höchstens die Hälfte des Budgets (Änderung in `src/kern/nachholen.gd`).
 - [ ] **AC-B11** (aus Teil B) Der Kern setzt `KontrollAuftrag.halt` selbst und schließt Fenster auch im Nachholen (`rechnen_bis` bzw. Fenstergrenze), sodass AC-70 am echten Kern ohne von Hand gesetzte Halte belegt ist.
 - [ ] **AC-B12** (aus Teil B) `HauptRechner.hat_arbeit` gilt auch in Live, sobald der Kern einen Live-Ereignislauf hat; dazu ein Test für die Reihenfolge Nachholen vor Kontrolle.
-- [ ] **AC-B13** (aus 050 Teil C) Laden und Gründung geben den Welt-Seed an den Kern (`welt_seed_setzen` entfällt als vorläufiger Setter oder wird aus dem Ladeweg gerufen); bei der Gründung startet der Zufall neu, und der Zufallszustand steht im Spielstand, sodass ein geladener Stand denselben Zufall zieht wie der ununterbrochene Lauf.
+- [x] **AC-B13** (aus 050 Teil C) Laden und Gründung geben den Welt-Seed an den Kern (`welt_seed_setzen` entfällt als vorläufiger Setter oder wird aus dem Ladeweg gerufen); bei der Gründung startet der Zufall neu, und der Zufallszustand steht im Spielstand, sodass ein geladener Stand denselben Zufall zieht wie der ununterbrochene Lauf.
 - [ ] **AC-B14** (aus 050 AC-B5 (d)) `RegelWechsel.journal_anwenden` prüft die Gültigkeit eines Journal-Kommandos zum Zeitpunkt seines Laufs statt beim Laden (Vorprüfung im `EreignisLauf` vor `kommando_anwenden`); offen ist, wie ein dann verworfenes Kommando aus dem schon vergebenen Log-Index verschwindet (Log-Eintrag entfällt laut Story 041).
 - [ ] **AC-B15** (aus 050 AC-B5 (b)) Der Kern meldet Aufträge, die nur in den Fensterdaten des Nachweises stehen, als `kontrolle_nicht_ermittelt`; dazu braucht `NachweisPort` ein festes Format der Fensterdaten, und `Spielstand.lade_stand_bauen` muss `LadeStand.fensterdaten` füllen (spielstand-Lane).
 - [ ] **AC-B16** (Review Sprint 14, aus 050 Teil D) Journal-Kommandos mit `QUELLE_JOURNAL` sind aus dem Log allein nicht wiederholbar: Das Log führt die Quelle nicht, ein Replay (Golden-Run mit `log_voll`, Kontrollverlauf und Fork aus dem Hauptlog) reiht sie mit Quelle 0 ein und kann die Reihenfolge innerhalb der Sekunde gegenüber dem Originallauf ändern, wenn ein KI-Kommando mit höherem Log-Index derselben Sekunde existiert. GIVEN ein Platz mit geänderten Regeldaten, dessen Journal-Kommando und KI-Kommando in derselben Sekunde liegen, WHEN der Hauptlauf und danach ein Replay aus dem gespeicherten Log rechnen, THEN sind die Prüfsummen gleich. Lösung offen (Marker im Kommando und im Abschnitt `log`, oder Regeländerungs-Marke im Platz); Entscheidung mit dem ADR-Nachtrag zu Entscheidung 2 und Quelle 1.
 - [ ] **AC-B17** (Review Sprint 14, aus spielstand/047 AC-B1, B2) Test, dass die Prüfsummen-Sicht (`abschnitte_schreiben()` ohne Argument) bei unterschiedlichem `log_beginn` und `log_ende` dieselbe Prüfsumme ergibt wie die Sicht mit Grenzen im Platz nur im `kern`-Teil abweicht (Spielstand AC-26, Regel 14). Heute prüft kein Test die Prüfsumme gegen die Grenzen; die Trennung hängt am Standardwert eines Parameters. Dazu klären, ob das Anheben von `KernAbschnitt.VERSION` auf 2 gepinnte Golden-Prüfsummen ändert (das Versionswort geht in die Prüfsumme).
-- [ ] **AC-B18** (Review Sprint 14, aus 050 Teil C) `_strom_bemessen` wirkt nur bei angemeldetem Abnehmer. Meldet sich der Abnehmer nach dem Start des Nachholens an (Laden startet es selbst), setzt `Ereignisstrom.abonnieren` die Kapazität auf `puffer_max` statt auf die Bemessung. Auch `GruendungAblauf._beenden` startet das Nachholen ohne Bemessung. GIVEN ein Abnehmer, der nach `_nachholen_beginnen` abonniert, THEN gilt die Kapazität nach `ereignis_puffer`.
+- [x] **AC-B18** (Review Sprint 14, aus 050 Teil C) `_strom_bemessen` wirkt nur bei angemeldetem Abnehmer. Meldet sich der Abnehmer nach dem Start des Nachholens an (Laden startet es selbst), setzt `Ereignisstrom.abonnieren` die Kapazität auf `puffer_max` statt auf die Bemessung. Auch `GruendungAblauf._beenden` startet das Nachholen ohne Bemessung. GIVEN ein Abnehmer, der nach `_nachholen_beginnen` abonniert, THEN gilt die Kapazität nach `ereignis_puffer`.
 - [ ] **AC-B19** (Review Sprint 14, aus 050 Teil B/C) `klasse_b_uebernehmen` ist nicht atomar und prüft Paare nicht: Schlägt `_strom_und_sonde_uebernehmen` fehl, sind Fristen, Planungswerte und `_kontroll_planer` schon übernommen, obwohl `false` zurückkommt. Ein halbes Paar (`puffer_max` ohne `ereignisse_pro_tag`, nur eines von `messschwelle_us`/`c_max_us`) schaltet still ab oder bemisst mit 0 statt Startfehler. Ändert sich `klasse_b_uebernehmen` nach `_maschine_bauen`, bleiben `_rechen_planer` und `_vorlauf` auf den alten Werten (kein erneutes `_planer_verdrahten`). Außerdem fehlt `kontroll_anteil_min` still als 0, die GDD nennt 25 %; Standard oder Startfehler festlegen.
 - [ ] **AC-B20** (Review Sprint 14, aus 050 Teil D) `Kern._auf_laden_bereit` schlüsselt die Warteschlange bei geänderten Regeldaten nur um, wenn `Regeldaten.ereignisphasen()` nicht leer ist; fehlt die Tabelle (oder `_regeln` null), bleiben die alten Schlüssel ohne Fehlermeldung. Bei geänderter Version und leerer Phasentabelle ein Startfehler über den FehlerPort; Test dazu.
 - [ ] **AC-B21** (Review Sprint 14, aus spielstand/047) `Kern._log_beginn_bestimmen` dupliziert die Formel aus `Journal.log_beginn` (`src/spielstand/journal.gd`) und klemmt zusätzlich auf den geladenen `log_beginn`. Nach einem Laden kennt die neue `KontrollVerwaltung` die Starts der Aufträge aus dem Platz nicht (AC-B15), `log_beginn` springt dann auf `log_ende`, und ein offener Auftrag verliert sein Log. Formel an einer Stelle halten und den Fall „Laden, dann sichern“ mit offenem Auftrag testen.
+- [ ] **AC-B22** (Rest von AC-B13, Koordinator 2026-12-14) Der erste Platz einer neuen Welt trägt den Abschnitt `kern` mit Seed und Zufall (`GruendungAblauf.kern_hilfen_setzen`, Haken `kern_werte`, heute ungebunden, weil die `BrueckenPort` in `spielstand_kern_neue_welt_test.gd` für `kern` keine Version kennt). Dazu je ein Test: Gründen, dann Laden zieht denselben Zufall wie der ununterbrochene Lauf; `Kern._auf_laden_bereit` übernimmt Seed und Zufall aus dem `LadeStand`; `Spielstand._kern_uebernehmen` füllt beide Felder.
 
 ## Files
 
@@ -50,7 +51,13 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 
 ## Test Evidence
 
-**Status**: [ ] Not yet created
+**Status**: Teil A: `tests/integration/simulationskern/simulationskern_kern_zusammenfuehrung_a_test.gd` (6 Tests)
 
 ## Completion Notes
 
+### Teil A (S15-01a, 2026-12-14): AC-B9, AC-B13, AC-B18
+
+- B9: `Generation` hört auch `welt_angelegt`; `Kern._auf_gruendung_abgeschlossen` sperrt auch bei „woanders“.
+- B18: `Ereignisstrom` merkt die Bemessung (auch ohne Abnehmer), `abonnieren` bemisst sofort; `GruendungAblauf._beenden` ruft vor dem Nachholen `_strom_bemessen` über `kern_hilfen_setzen`.
+- B13: Kern setzt Seed und frischen Zufall bei Gründung und aus dem `LadeStand` beim Laden. Entscheidung nach Empfehlung: Seed und Zufall stehen im Abschnitt `kern`, `VERSION` 3, nur in der Platz-Sicht (wie die Log-Grenzen, Prüfsummen-Sicht unverändert; das Versionswort geht trotzdem in die Prüfsumme; keine gepinnten Prüfsummen in Tests gefunden). `ZufallZustand.als_liste/aus_liste`, `KernAbschnitt.lesen` erkennt v1/v2/v3.
+- OFFEN: Der Gründungsplatz trägt noch keinen Abschnitt `kern` (der fremde Test `spielstand_kern_neue_welt_test.gd` kennt dafür keine Version; Brücke/host/009). `GruendungAblauf` hat den Haken `kern_werte`, der Kern bindet ihn noch nicht. Ladeweg (`_auf_laden_bereit` übernimmt Seed/Zufall) ohne eigenen Kern-Test; nur `KernAbschnitt`-Rundlauf belegt. Berührt AC-B17 (VERSION 3).

@@ -262,7 +262,7 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 	return stand
 
 
-# Füllt `fehler_wert`, `besitz` und `schlange` aus dem Abschnitt `kern`. Fehlt er (älterer Platz), bleiben die
+# Füllt `fehler_wert`, `besitz`, `schlange`, `welt_seed` und `zufall` aus dem Abschnitt `kern`. Fehlt er (älterer Platz), bleiben die
 # Felder unberührt. Die Migration hat den Abschnitt schon geprüft; ein Fehler hier bleibt trotzdem unberührt.
 func _kern_uebernehmen(ergebnis: LadePipeline.Ergebnis, stand: LadeStand) -> void:
 	var wert: Variant = ergebnis.migration.abschnitte.get(KernAbschnitt.SCHLUESSEL)
@@ -277,6 +277,8 @@ func _kern_uebernehmen(ergebnis: LadePipeline.Ergebnis, stand: LadeStand) -> voi
 		stand.log_beginn = kern.log_beginn
 	stand.besitz = kern.besitz
 	stand.schlange = kern.schlange
+	stand.welt_seed = kern.welt_seed
+	stand.zufall = kern.zufall
 
 
 ## Prüft die Schlüssel, die Fachsysteme anmelden (Build-Prüfung, Spielstand AC-13).

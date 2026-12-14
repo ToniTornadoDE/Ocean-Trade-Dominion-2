@@ -1,11 +1,14 @@
 ## Der Abschnitt `kern` (Story spielstand/044, ADR-0002 §9, ADR-0005 §1): Fehlerzähler E, Besitz-Zähler
-## und Warteschlange in ganzzahliger, deterministischer Form. Zufall gehört nicht dazu: Der Kern hält keinen
-## eigenen Zufallszustand (Story spielstand/030).
+## und Warteschlange in ganzzahliger, deterministischer Form. Welt-Seed und Zufallszustand stehen ab Version 3
+## nur im Platz (Story simulationskern/054, AC-B13; Entscheidung nach Empfehlung, ADR-0002 §6 nennt sie nicht).
 ##
 ## Werte in Schreibreihenfolge: [code][E, besitz, schlange, laufend][/code].
 ## - `besitz`: Liste wie [method Besitz.abschnitt_schreiben] (Eingriffs-Zähler, 512 Laufnummern, Anzahl, Tripel).
 ## - `schlange`: Liste je Ereignis [code][phase, zeit, art, quelle, nummer, werte][/code] in Schlüsselordnung.
 ## - `laufend`: leer oder [code][hoch, tief][/code], die untere Grenze des laufenden Ereignisses.
+## - `zufall` (ab Version 3, nur im Platz): [code][welt_seed, quelle, ereignisart, letzter_index, ...][/code] als
+##   Liste, vor den Log-Grenzen. Die Prüfsummen-Sicht lässt sie weg wie die Log-Grenzen; das Versionswort geht
+##   trotzdem in die Prüfsumme.
 ## Version 2 hängt im Platz [code][log_ende, log_beginn][/code] an (ADR-0002 §6, Nachtrag 2026-12-14). Die
 ## Prüfsummen-Sicht des Kerns lässt sie weg: Das Log zählt nicht zur Prüfsumme. Ein Platz der Version 1 hat sie nicht.
 class_name KernAbschnitt
@@ -14,7 +17,7 @@ extends RefCounted
 ## Schlüssel des Abschnitts.
 const SCHLUESSEL: StringName = &"kern"
 ## Version des Abschnitts.
-const VERSION: int = 2
+const VERSION: int = 3
 
 ## Fehlerzähler E; -1, wenn nicht gelesen.
 var fehler_wert: int = -1
@@ -26,12 +29,18 @@ var schlange: EreignisWarteschlange = null
 var log_ende: int = -1
 ## Erster Log-Index, den das Log des Platzes enthält (GDD Regel 14); -1, wenn nicht gelesen.
 var log_beginn: int = -1
+## Welt-Seed des Platzes (0 bis 2^32−1); -1, wenn der Abschnitt ihn nicht trägt (Version 1 und 2).
+var welt_seed: int = -1
+## Zufallszustand des Platzes; null, wenn der Abschnitt ihn nicht trägt (Version 1 und 2).
+var zufall: ZufallZustand = null
 
 
 ## Schreibt E, Besitz und Warteschlange in [param schreiber]; mit [param log_ende_] >= 0 folgen die
-## Log-Grenzen [param log_ende_] und [param log_beginn_].
+## Log-Grenzen [param log_ende_] und [param log_beginn_]. Mit [param zufall_] und [param welt_seed_] >= 0 steht
+## davor die Zufalls-Liste (Platz-Sicht, Version 3).
 static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besitz,
-		schlange_: EreignisWarteschlange, log_ende_: int = -1, log_beginn_: int = -1) -> void:
+		schlange_: EreignisWarteschlange, log_ende_: int = -1, log_beginn_: int = -1,
+		welt_seed_: int = -1, zufall_: ZufallZustand = null) -> void:
 	schreiber.ganzzahl(fehler)
 	var teil: AbschnittSchreiber = AbschnittSchreiber.new()
 	besitz_.abschnitt_schreiben(teil)
@@ -45,6 +54,8 @@ static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besit
 	schreiber.liste(liste)
 	var laufend: EreignisSchluessel = schlange_.laufender_schluessel()
 	schreiber.liste([] if laufend == null else [laufend.hoch, laufend.tief])
+	if welt_seed_ >= 0 and zufall_ != null:
+		schreiber.liste([welt_seed_] + zufall_.als_liste())
 	if log_ende_ >= 0:
 		schreiber.ganzzahl(log_ende_)
 		schreiber.ganzzahl(log_beginn_)
@@ -58,6 +69,15 @@ static func lesen(werte: Array) -> KernAbschnitt:
 	var besitz_werte: Array = leser.liste()
 	var eintraege: Array = leser.liste()
 	var laufend: Array = leser.liste()
+	if leser.ok() and not leser.am_ende() and werte[4] is Array:
+		var zufall_liste: Array = leser.liste()
+		if zufall_liste.is_empty() or not zufall_liste[0] is int \
+				or (zufall_liste[0] as int) < 0 or (zufall_liste[0] as int) > Zufall.MASKE_32:
+			return null
+		ergebnis.welt_seed = zufall_liste[0]
+		ergebnis.zufall = ZufallZustand.aus_liste(zufall_liste.slice(1))
+		if ergebnis.zufall == null:
+			return null
 	if leser.ok() and not leser.am_ende():
 		ergebnis.log_ende = leser.ganzzahl()
 		ergebnis.log_beginn = leser.ganzzahl()
