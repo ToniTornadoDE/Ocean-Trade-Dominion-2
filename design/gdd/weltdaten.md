@@ -213,13 +213,13 @@ The distanz_start formula is defined as:
 
 | Feld | Erlaubt | Vorläufiger Wert | Quelle |
 | ---- | ---- | ---- | ---- |
-| `distanz` | 30 bis 1000 `sm` | im MVP etwa 65 bis 670 | Formel `distanz_start` |
+| `distanz` | 30 bis 1000 `sm` | im MVP 65 bis 855 (Karte freigegeben 2026-12-14) | Formel `distanz_start` |
 | `kapazitaet` | 20 bis 2000 TEU | Küstenfrachter 120, Hochseefrachter 300 | Schätzung, Schiffe und Reisen prüft |
 | `geschwindigkeit` | 300 bis 3000 (`skala` 100) | Küstenfrachter 1200, Hochseefrachter 1800 | Schätzung, Schiffe und Reisen prüft |
 | `start_kais` | 1 bis 4 | 1 in allen Häfen | Prototyp mit einem Kai als Engpass; die Obergrenze besitzt Investitionen und Netzstile |
 | `kaufpreis`, `betriebskosten_tag` | legt Wirtschaft und Abrechnung fest | K 7 200 000 / 800 000, H 24 000 000 / 2 600 000 (roh, `skala_geld` 100) | GDD Wirtschaft und Abrechnung |
 
-**Plausibilität, nur als Annahme:** Mit 1 `sm` je Knoten und Stunde dauert die kürzeste Strecke (65 `sm`) 5,4 Stunden mit dem Küstenfrachter und 3,6 mit dem Hochseefrachter, die längste (etwa 670 `sm`) 55,8 und 37,2 Stunden. Sollen kurze Strecken schneller sein, setzt Schiffe und Reisen einen Zeitfaktor.
+**Plausibilität, nur als Annahme:** Mit 1 `sm` je Knoten und Stunde dauert die kürzeste Strecke (65 `sm`) 5,4 Stunden mit dem Küstenfrachter und 3,6 mit dem Hochseefrachter, die längste (855 `sm`) 71,3 und 47,5 Stunden. Sollen kurze Strecken schneller sein, setzt Schiffe und Reisen einen Zeitfaktor.
 
 **Probelauf vom 2026-11-08** auf der Beispielkarte, kein endgültiger Stand: Von den 66 Paaren sind 10 gerade über Wasser möglich, 47 mit einem Bogen und 9 nur mit zwei Bögen. Bei 2 Paaren (Savannah–Schanghai, Rotterdam–Singapur) deckelt die Dreiecksregel die Distanz, und selbst der kürzeste einzelne Bogen verfehlt das Band; auch sie brauchen zwei Bögen, ob das genügt, bestätigt erst der Lauf des Bauwerkzeugs. Die Bogenführung im Einzelnen legt die Arbeit an der Karte fest.
 
@@ -291,7 +291,7 @@ Regeldaten-Werte brauchen bei jeder Änderung eine neue Regeldaten-Version (Rege
 
 | Knob | Startwert | Sicherer Bereich | Zu hoch | Zu niedrig | Art |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| `distanz` je Paar | 65 bis etwa 670 `sm` | innerhalb des Bands | Fahrten über mehrere Tage, wenig Ereignisse je Besuch | Zu viele Ankünfte, Besuche werden hektisch | Regeldaten |
+| `distanz` je Paar | 65 bis 855 `sm` | innerhalb des Bands | Fahrten über mehrere Tage, wenig Ereignisse je Besuch | Zu viele Ankünfte, Besuche werden hektisch | Regeldaten |
 | `geschwindigkeit` Küstenfrachter | 1200 | 800 bis 1600 | Klassen werden gleich | Lange Strecken wirken endlos | Regeldaten |
 | `geschwindigkeit` Hochseefrachter | 1800 | 1400 bis 2400 | Kurze Strecken verlieren Gewicht | Kein Vorteil zum Küstenfrachter | Regeldaten |
 | `kapazitaet` Küstenfrachter | 120 TEU | 50 bis 250 | Fracht wartet nie | Frachtberge schon zu Beginn | Regeldaten |
