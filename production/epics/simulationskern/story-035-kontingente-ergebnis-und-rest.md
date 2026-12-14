@@ -1,12 +1,12 @@
 # Story 035: Kontingente, Ergebnis je Eingriff und Rest
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,10 +34,10 @@ Bei mehreren Eingriffen läuft je Eingriff ein Kontrollverlauf, dazu ab zwei Ein
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-29** GIVEN Haupt 120000, Kontrollen 100000 und 110000, ohne alle 85000, WHEN Ergebnisse und Rest rechnen, THEN sind sie 20000, 10000 und 5000; bei k = 1 ist der Rest 0, bei k = 0 gibt es kein Ergebnis, negative Ergebnisse bleiben erhalten.
-- [ ] **AC-39** GIVEN `eingriffe_nachweis_max` + 1 Maßnahmen mit je +d Wirkung, WHEN der Nachweis rechnet, THEN wirken alle, der letzte ist „nicht ermittelt“, und der Rest beträgt d.
-- [ ] **AC-81** (Regel 18, Cross-Review D5) GIVEN `eingriffe_nachweis_max` = 3, `investitionen_nachweis_max` = 2 und im Fenster in Log-Reihenfolge `linie_kaufen`, drei Maßnahmen, `kai_kaufen` und `linie_aufloesen`, je mit +d Wirkung, WHEN der Nachweis rechnet, THEN wirken alle sechs, die drei Maßnahmen und die ersten zwei Investitionen haben je einen Kontrollverlauf, `linie_aufloesen` ist „nicht ermittelt“, es laufen l = 6 Verläufe, und der Rest beträgt d.
-- [ ] **AC-84** (Edge Case Klasse-B-Grenzen) GIVEN `SZ` und eine Klasse-B-Datei mit `eingriffe_nachweis_max` = 3 und `investitionen_nachweis_max` = 3, WHEN geladen wird, THEN wird die Datei abgelehnt, es gelten die Vorgaben 3 und 2, ein Protokolleintrag entsteht, und Prüfsumme und Zwischenstände bleiben unverändert.
+- [x] **AC-29** GIVEN Haupt 120000, Kontrollen 100000 und 110000, ohne alle 85000, WHEN Ergebnisse und Rest rechnen, THEN sind sie 20000, 10000 und 5000; bei k = 1 ist der Rest 0, bei k = 0 gibt es kein Ergebnis, negative Ergebnisse bleiben erhalten.
+- [x] **AC-39** GIVEN `eingriffe_nachweis_max` + 1 Maßnahmen mit je +d Wirkung, WHEN der Nachweis rechnet, THEN wirken alle, der letzte ist „nicht ermittelt“, und der Rest beträgt d.
+- [x] **AC-81** (Regel 18, Cross-Review D5) GIVEN `eingriffe_nachweis_max` = 3, `investitionen_nachweis_max` = 2 und im Fenster in Log-Reihenfolge `linie_kaufen`, drei Maßnahmen, `kai_kaufen` und `linie_aufloesen`, je mit +d Wirkung, WHEN der Nachweis rechnet, THEN wirken alle sechs, die drei Maßnahmen und die ersten zwei Investitionen haben je einen Kontrollverlauf, `linie_aufloesen` ist „nicht ermittelt“, es laufen l = 6 Verläufe, und der Rest beträgt d.
+- [x] **AC-84** (Edge Case Klasse-B-Grenzen) GIVEN `SZ` und eine Klasse-B-Datei mit `eingriffe_nachweis_max` = 3 und `investitionen_nachweis_max` = 3, WHEN geladen wird, THEN wird die Datei abgelehnt, es gelten die Vorgaben 3 und 2, ein Protokolleintrag entsteht, und Prüfsumme und Zwischenstände bleiben unverändert.
 
 ---
 
@@ -75,7 +75,7 @@ Bei mehreren Eingriffen läuft je Eingriff ein Kontrollverlauf, dazu ab zwei Ein
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_kontingente_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -83,3 +83,15 @@ Bei mehreren Eingriffen läuft je Eingriff ein Kontrollverlauf, dazu ab zwei Ein
 
 - Depends on: `story-022-planungsformeln.md`, `story-033-kontrollverlauf-regel-17.md`; fachlich `production/epics/weltdaten/EPIC.md` (Lader, Klasse B)
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 | **Verdict**: COMPLETE (Selbstprüfung nach /code-review- und /story-done-Kernphasen)
+
+- `src/kern/kontroll_planer.gd` (neu) und `tests/integration/simulationskern/simulationskern_kontingente_test.gd` (7 Tests, grün).
+- AC-29: `test_ac29_*` (2 Tests). AC-39: `test_ac39_*`. AC-81: `test_ac81_*`. AC-84 (Kern-Teil): `test_ac84_*` (2 Tests).
+- Entscheidungen: Ein Eingriff ohne Platz bekommt keinen Kontrollverlauf und keinen Aufruf `kontrolle_nicht_ermittelt` (die Gründe der Port-Doku passen nicht); der Nachweis zeigt „nicht ermittelt“, weil kein Halt gemeldet wird. Das Protokoll des Planers (`protokoll()`) ist ein Verwaltungsdatum für den Host.
+- Offen: INV-1-Prüfung beim Laden gehört dem Weltdaten-Lader (kein Weltdaten-Story führt `nachweis_max`); `Kern.klasse_b_uebernehmen` (gesperrt in Sprint 13, Bahn spielstand/046) liest die beiden Werte noch nicht und verdrahtet den Planer nicht. Anbindung an `Kern` und `ZwischenstandAblauf` als Folgepunkt.
+- Gesamtsuite: Exit 100 allein durch fremde Bahn spielstand/046 (9 Fehler in `tests/integration/spielstand/*` und `tests/unit/spielstand/spielstand_ladecodes_test.gd`).

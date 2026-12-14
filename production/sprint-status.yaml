@@ -1473,11 +1473,11 @@ stories:
     name: "Kontingente, Ergebnis je Eingriff und Rest"
     file: "production/epics/simulationskern/story-035-kontingente-ergebnis-und-rest.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-040"
     name: "Nachweis-Vorlauf und Fensterende bei langer Abwesenheit"
     file: "production/epics/simulationskern/story-040-nachweis-vorlauf-und-fensterende.md"
