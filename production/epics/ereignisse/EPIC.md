@@ -71,7 +71,7 @@ Abdeckung: 11 von 12 aktiven Anforderungen dieses Epics sind durch Accepted-ADRs
 | 013 | [Integration: echte Fracht und geänderte Daten](story-013-integration-fracht-und-datenwechsel.md) | Integration | Complete | ADR-0005, ADR-0004 |
 | 014 | [Integration: Unabhängigkeit und Determinismus](story-014-integration-unabhaengigkeit-und-determinismus.md) | Integration | Complete | ADR-0001, ADR-0008 |
 | 015 | [Integration: Nachholen und Spielstand laden](story-015-integration-nachholen-und-laden.md) | Integration | Complete | ADR-0008, ADR-0005 |
-| 016 | [Integration: Kontrollverlauf und Prognose-Fork](story-016-integration-nachweis-und-prognose.md) | Integration | Ready | ADR-0006, ADR-0001 |
+| 016 | [Integration: Kontrollverlauf und Prognose-Fork](story-016-integration-nachweis-und-prognose.md) | Integration | Complete | ADR-0006, ADR-0001 |
 
 ## Definition of Done
 
