@@ -99,3 +99,5 @@ Bei höherem Soll holt das System zuerst ausscheidende Schiffe dieser Linie zur�
 **Offene Punkte**:
 - Die Auswahl ist noch nicht an `kommando_anwenden` angeschlossen (Stories 014 und 015).
 - Gesamtsuite: 2406 Tests, 1 Fehlschlag in `tests/integration/engpass/engpass_modulvertrag_test.gd::test_lade_regeln_hat_drei_felder_und_ruempfe_melden_keinen_fehler` (Bahn E, `engpass.gd` in Arbeit; nicht diese Story). Alle 10 eigenen Tests grün.
+
+**Review Sprint 17, Teil C (2026-12-14)**: Test `test_anlegereihenfolge_aendert_die_auswahl_nicht` ergänzt (Determinismus unabhängig von der Anlegereihenfolge).

@@ -137,3 +137,14 @@ func test_ohne_wirkung_auf_den_abschnitt() -> void:
 		nachher.append(s.hafen)
 	assert_array(nachher).is_equal(vorher)
 	assert_array(_quellen(_auswahl(a, 3))).is_equal(_quellen(_auswahl(a, 3)))
+
+
+# Die Auswahl hängt nicht von der Anlegereihenfolge der Schiffe ab (Review Sprint 17, Teil C).
+func test_anlegereihenfolge_aendert_die_auswahl_nicht() -> void:
+	var vorwaerts: SchiffeAbschnitt = _lage_teil1()
+	var rueckwaerts: SchiffeAbschnitt = SchiffeAbschnitt.new()
+	var haefen: Array[int] = [4, 5, 6, 1, 2]
+	for i: int in range(haefen.size() - 1, -1, -1):
+		_schiff(rueckwaerts, i + 1, haefen[i])
+	for soll: int in range(1, 6):
+		assert_array(_quellen(_auswahl(rueckwaerts, soll))).is_equal(_quellen(_auswahl(vorwaerts, soll)))

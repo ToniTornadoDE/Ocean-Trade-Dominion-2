@@ -98,3 +98,5 @@ Je Besitzer führt das System drei ganze Zahlen: `wz_summe`, `wz_n` (eigene Schi
 
 **Entscheidungen**: Der Zähler ist jetzt die globale Klasse `WartezeitZaehler` (Datei laut Story); die innere Klasse in `SchiffeAbschnitt` entfällt. Einzige Fortschreibung: `WartezeitZaehler.wechsel(zeit, +1/-1)`, aufgerufen über `eintritt`/`austritt`. Fehlaufrufe (Zeit vor `wz_t`, `wz_n` unter 0, Austritt ohne Zähler) ändern nichts und liefern false; der Aufrufer (Story 016 ff.) meldet sie über `Fachsystem.fehler_melden`. Lesen vor `wz_t` liefert `summe`.
 **Offen**: keine Verdrahtung in die Zustandswechsel (Story 016, 019 u. a.); Lesesicht Story 030.
+
+**Review Sprint 17, Teil C (2026-12-14)**: ADVISORY: `eintritt` und `austritt` liefern bei Fehlaufruf nur `false`; sie melden nichts an den FehlerPort. Der Aufrufer (schiffe/016) muss `fehler_melden` rufen und braucht dafür einen Test.

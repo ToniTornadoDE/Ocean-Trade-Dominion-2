@@ -108,3 +108,5 @@
 - Nach der Freigabe ruft `kai_freigeben` `eintrag_bereinigen` (Story 007).
 
 **Abweichungen**: keine.
+
+**Review Sprint 17, Teil C (2026-12-14)**: Befund behoben: `zuweisen` löschte die Marke `_im_rueckruf` eines äußeren Rückrufs, wenn ein verschachteltes `zuweisen` desselben Paars lief; die Marke wird nur noch gelöscht, wenn sie vorher nicht stand.

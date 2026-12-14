@@ -348,9 +348,12 @@ func zuweisen(besitzer: int, hafen: int) -> void:
 		if p.warteschlange.is_empty():
 			p.stau_seit = EngpassZustand.KEINE
 		if _schiffe != null:
+			# Ein verschachteltes `zuweisen` desselben Paars darf die Marke des äußeren Rückrufs nicht löschen.
+			var war_im_rueckruf: bool = _im_rueckruf.has(schluessel_)
 			_im_rueckruf[schluessel_] = true
 			_schiffe.kai_zugewiesen(naechste.schiff)
-			_im_rueckruf.erase(schluessel_)
+			if not war_im_rueckruf:
+				_im_rueckruf.erase(schluessel_)
 
 
 ## Naht für die Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar]

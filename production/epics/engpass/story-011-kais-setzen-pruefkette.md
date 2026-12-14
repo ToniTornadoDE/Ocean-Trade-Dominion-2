@@ -34,7 +34,7 @@
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-28 (Teil `kais_setzen`)** GIVEN Hafen 5 mit 2 Kais, WHEN `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, THEN folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`.
+- [x] **AC-28 (Teil `kais_setzen`)** GIVEN Hafen 5 mit 2 Kais, WHEN `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, THEN folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`.
 - [x] GIVEN jede Prüfung, WHEN sie läuft, THEN sind Prüfsumme P, Fehlerzähler E und Zufallsindex vor und nach dem Aufruf gleich.
 - [x] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von engpass/003) `EngpassApi.kais_setzen_pruefen` und `kais_setzen` erhalten den Parameter `besitzer`, weil GDD Engpass Regel 6 und Investitionen die Kais je Besitzer und Hafen führen; die Signatur im GDD wird mit nachgezogen (game-designer).
 
@@ -76,7 +76,7 @@
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd` — must exist and pass
 
-**Status**: [x] `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd`, 8 Tests grün
+**Status**: [x] `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd`, 7 Tests grün
 
 ---
 
@@ -98,3 +98,5 @@
 **Review**: /code-review als Kernphasen von Hand: keine BLOCKING-Befunde; ADVISORY: Vorgabewert 4 ist hartkodiert bis Investitionen anbindet.
 
 **Offen**: GDD-Signatur `kais_setzen(besitzer, hafen, zahl)` (game-designer, laut AC-B1); Anbindung von `kais_max` aus Investitionen.
+
+**Review Sprint 17, Teil C (2026-12-14)**: AC-28 war in der Datei offen, ist erfüllt (Test `test_ac28_tabelle_gruende_und_annahme`), abgehakt; Testzahl 7 statt 8 berichtigt. ADVISORY: `kais_max` ist hartkodiert 4, bis Investitionen den Wert setzt; der Test erzwingt `kais_max` im Zufallsindex-Teil nicht (Engpass hat keinen Zufall).
