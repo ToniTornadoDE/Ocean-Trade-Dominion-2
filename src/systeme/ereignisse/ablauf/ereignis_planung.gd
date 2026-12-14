@@ -1,0 +1,90 @@
+## Weltplan, erste Planung und `ereignis_planen` als reine Rechenlogik (Ereignisse Story 007, GDD Regeln 1, 3, 4
+## und 9, Edge Case "kein Hafen frei", TR-ereignisse-001 und -003).
+##
+## Ohne Kern und ohne Zustand außer dem übergebenen [EreignisseZustand]. Die Funktionen ändern diesen Zustand
+## und geben die zu planenden Termine als [EreignisPlanung.Termin] zurück; das Einreihen in den Terminkalender ist
+## Sache des Kerns. `quelle` des Weltplans und die Zufallsquelle kommen vom Aufrufer. Nur Ganzzahlen.
+## Das Aufräumen alter Ereignisse (Story 008) ist hier noch nicht eingehängt: Es gehört vor die Ziehungen.
+class_name EreignisPlanung
+extends RefCounted
+
+
+## Ein zu planendes Ereignis: Art, Zeit in Sekunden, Planungsnummer k (steht in `werte[0]`) und `quelle` des Weltplans.
+class Termin:
+	extends RefCounted
+	## Ereignisart als Name.
+	var art: StringName = &""
+	## Weltzeit in Sekunden.
+	var zeit: int = 0
+	## Planungsnummer k, mit dem Weltplan die Kennung des Ereignisses.
+	var k: int = 0
+	## `quelle` des Weltplans.
+	var quelle: int = 0
+
+	func _init(art_: StringName, zeit_: int, k_: int, quelle_: int) -> void:
+		art = art_
+		zeit = zeit_
+		k = k_
+		quelle = quelle_
+
+
+## Legt den Weltplan an: [param quelle_w] ist die `quelle` des Stammobjekts (Besitzer 0, Bereich 1, nach den
+## Häfen), k ist 0, die Liste leer. Liefert das erste `ereignis_planen` zur Zeit [param jetzt].
+static func anlegen(zustand: EreignisseZustand, quelle_w: int, jetzt: int) -> Array[Termin]:
+	zustand.quelle = quelle_w
+	zustand.k = 0
+	zustand.naechste_planung = jetzt
+	zustand.eintraege_ersetzen([] as Array[EreignisEintrag])
+	return [Termin.new(Ereignisse.EREIGNIS_PLANEN, jetzt, 0, quelle_w)]
+
+
+## Führt `ereignis_planen` mit der Planungsnummer `zustand.k` aus. Reihenfolge: fünf Ziehungen über [param zufall]
+## (`(quelle, art, index) -> int`, Art [param art_id]), Hafenwahl unter den Häfen aus [param haefen] ohne
+## angekündigtes oder aktives Ereignis, Anlegen von (W, k) als Angekündigt, k + 1. Ohne freien Hafen entsteht kein
+## Ereignis, die Ziehungen gelten trotzdem. Liefert `ereignis_beginn` (falls ein Ereignis entstand) und die
+## nächste Planung. Fehler der Formeln zählt [param fehler].
+static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: Array[int], jetzt: int, art_id: int,
+		zufall: Callable, fehler: Fehlerzaehler) -> Array[Termin]:
+	var k: int = zustand.k
+	var w: Array[int] = []
+	for i: int in EreignisFormeln.ZIEHUNGEN:
+		w.append(zufall.call(zustand.quelle, art_id, EreignisFormeln.index(k, i)) as int)
+	var w_h: int = w.pop_front()
+	var w_a: int = w.pop_front()
+	var w_f: int = w.pop_front()
+	var w_d: int = w.pop_front()
+	var w_t: int = w.pop_front()
+	var termine: Array[Termin] = []
+	var hafen: int = EreignisFormeln.hafen_wahl(w_h, _freie(zustand, haefen), fehler)
+	var anlass_index: int = EreignisFormeln.anlass_wahl(w_a, regeln, fehler)
+	if hafen != EreignisFormeln.KEIN_HAFEN and anlass_index != EreignisFormeln.KEIN_ANLASS:
+		var anlass: Dictionary = regeln.anlass(anlass_index)
+		var e: EreignisEintrag = EreignisEintrag.new()
+		e.kennung = k
+		e.hafen = hafen
+		e.anlass = StringName(anlass[&"schluessel"] as String)
+		e.faktor = EreignisFormeln.faktor_pm(w_f, anlass, fehler)
+		e.dauer = EreignisFormeln.dauer_s(w_d, anlass, fehler)
+		e.beginn = jetzt + regeln.vorlauf_s
+		e.zustand = EreignisEintrag.ANGEKUENDIGT
+		zustand.eintrag_setzen(e)
+		termine.append(Termin.new(Ereignisse.EREIGNIS_BEGINN, e.beginn, k, zustand.quelle))
+	var abstand: int = EreignisFormeln.abstand_s(w_t, regeln.ereignis_takt_s, regeln.streu_pm, fehler)
+	zustand.k = k + 1
+	zustand.naechste_planung = jetzt + abstand
+	termine.append(Termin.new(Ereignisse.EREIGNIS_PLANEN, zustand.naechste_planung, zustand.k, zustand.quelle))
+	return termine
+
+
+# Häfen ohne angekündigtes oder aktives Ereignis; die Sperre liest nur den eigenen Zustand.
+static func _freie(zustand: EreignisseZustand, haefen: Array[int]) -> Array[int]:
+	var frei: Array[int] = []
+	for h: int in haefen:
+		var gesperrt: bool = false
+		for e: EreignisEintrag in zustand.eintraege():
+			if e.hafen == h and (e.zustand == EreignisEintrag.ANGEKUENDIGT or e.zustand == EreignisEintrag.AKTIV):
+				gesperrt = true
+				break
+		if not gesperrt:
+			frei.append(h)
+	return frei
