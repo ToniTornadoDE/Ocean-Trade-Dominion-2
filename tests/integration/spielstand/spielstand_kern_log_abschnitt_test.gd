@@ -97,6 +97,8 @@ func _lauf_bauen() -> Lauf:
 	l.port.journal.angehaengt.connect(func(id: int, _i: int, e: StringName) -> void: l.port.geschrieben.emit(id, e))
 	for schreiber: AbschnittSchreiber in l.kern.abschnitte_schreiben():
 		l.port.versionen[String(schreiber.schluessel)] = schreiber.version
+	# Der Build schreibt den Abschnitt `log` in Version 2 (Story 055 AC-B9).
+	l.port.versionen[String(Kern.LOG_SCHLUESSEL)] = Kern.LOG_VERSION
 	return l
 
 
@@ -567,3 +569,25 @@ func test_b8_platzhalter_gelangen_nie_in_wertbaum_oder_platz() -> void:
 	assert_int(platz.size()).is_equal(1)
 	assert_int((platz[0] as Dictionary)["index"] as int).is_equal(1)
 	assert_str(String((platz[0] as Dictionary)["art"])).is_equal(String(ART))
+
+
+# 055 AC-B9: Prüfsumme und Besitz-Zähler des Hauptverlaufs gleich denen nach Sichern und Laden (Log-Abschnitt Version 2).
+# Offen: Replay aus dem Log mit einem zur Laufzeit verworfenen Kommando (Übertragszeile in Story 055).
+func test_055_b9_pruefsumme_und_zaehler_nach_sichern_und_laden_wie_im_hauptverlauf() -> void:
+	var a: Lauf = _lauf_bauen()
+	_ablauf_bis_platz(a)
+	assert_int(_platz_schreiben(a)).is_greater(0)
+	var vorher: String = _summe(a.kern)
+	var eingriff: int = a.kern.besitz().naechster_eingriff()
+	var nummer: int = a.kern.besitz().naechste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER)
+	var e: LadePipeline.Ergebnis = _pipeline(a)
+	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
+	var stand: LadeStand = a.spielstand.lade_stand_bauen(e)
+	for i: int in 2:
+		stand.log.append(KommandoLog.kopiere_kommando(a.kommandos[i]))
+	stand.log_ende = 2
+	var c: Lauf = _laden_aus(a, stand)
+	assert_str(c.kern.lade_grund()).is_equal(&"")
+	assert_str(_summe(c.kern)).is_equal(vorher)
+	assert_int(c.kern.besitz().naechster_eingriff()).is_equal(eingriff)
+	assert_int(c.kern.besitz().naechste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER)).is_equal(nummer)

@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-14 (Teil B, Bahn K: AC-B9 Version 2 des Abschnitts `log`)
 
 ## Context
 
@@ -46,7 +46,7 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
   - AC-B6 [Teil A umgesetzt 2026-12-14: Behalten nur bei gleichem Verlauf, Tests in `simulationskern_kern_zusammenfuehrung_d_test.gd`] (Review Sprint 15, Kern) `Kern._auf_laden_bereit` behält bei gleichen Regeldaten die alte `KontrollVerwaltung` (`_verwaltung_behalten`, 054 AC-B21). Ihre Zwischenstände halten Forks der Zeitlinie vor dem Laden, ihre `log_starts` zählen Indizes des alten Logs; lädt der Kern einen anderen Stand als den laufenden, rechnet eine Kontrolle aus dem alten Fork gegen den neuen Hauptwert. Gleichzeitig verlangen `weltdaten_regeldatenwechsel_test` (AC-23) und `simulationskern_regeldaten_aenderung_test` (AC-47), dass bei gleichen Regeldaten nichts verworfen und nichts gemeldet wird, und `NachweisPort.fensterdaten_lesen` sagt, kein Zwischenstand überlebe den Neustart. Entscheidung durch technical-director: entweder Behalten nur, wenn Spielzeit und Log-Ende des Standes zum laufenden Verlauf passen (sonst Aufträge mit `zwischenstand_fehlt` beenden und neue Verwaltung), oder die zwei Tests und die Regel in 041/weltdaten/024 ändern. Test: Laden eines anderen Standes im selben Kern lässt keinen alten Zwischenstand zurück.
   - AC-B7 (Review Sprint 15, Kern) Der Zufallszustand steht seit `KernAbschnitt` Version 3 im Platz, aber nicht in der Prüfsumme (Prüfsummen-Sicht lässt ihn weg). Ein beschädigter oder abgewichener Zufall nach Laden oder Fork fällt der Prüfsumme nicht auf. Klären, ob eine Kurzfassung des Zufalls in die Prüfsummen-Sicht gehört (ADR-0002 §6, Nachtrag von technical-director prüfen); Test: zwei Läufe mit verschiedenem Zufallszustand haben verschiedene Prüfsummen.
   - AC-B8 (Review Sprint 15, Kern) `Kern._auf_laden_bereit` ist mit über 40 Zeilen und Komplexität über 10 schon vor Sprint 15 zu lang (Messung: 52 Zeilen vorher, 56 nachher nach Auszug zweier Helfer). In Schritte teilen (Zustand übernehmen, Maschine bauen, Nachweis, Log, Journal). Ebenso `GruendungAblauf.welt_gruenden` (41 Zeilen).
-  - AC-B9 [Teil A teilweise: `ZwischenstandAblauf.wiedergeben` meldet für `verworfen` nichts mehr; OFFEN: Version 2 des Abschnitts `log`, Test an der Prüfsumme] (Review Sprint 15, Kern) Ein verworfenes Journal-Kommando trägt im Log `verworfen` statt zu entfallen. Das Log kennt schon Platzhalter, die einen Index ohne Inhalt halten (`Kommando.platzhalter_neu`); ein Platzhalter an der Stelle würde Story 041 wörtlich erfüllen und das Log-Schema nicht um `verworfen` erweitern. Prüfen, ob ein Replay und der Kontrollverlauf einen Platzhalter an dieser Stelle richtig überspringen; dann `Kommando.verworfen` und den Log-Schlüssel streichen, sonst die Abweichung im ADR-Nachtrag zu Entscheidung 2 bestätigen. Zusätzlich: Das Kommando erhielt vor dem Lauf schon Log-Index und Eingriffs-ID über `kommando_wiedergeben`; prüfen, dass das Verwerfen zur Laufzeit keinen Zähler (Besitz) verschiebt, mit Test an der Prüfsumme.
+  - AC-B9 [Teil A: `ZwischenstandAblauf.wiedergeben` meldet für `verworfen` nichts mehr. Teil B 2026-12-14 umgesetzt: `Kern.LOG_VERSION = 2`, `AbschnittMigration._log` liest 1 und 2 (Migration leer), 3 ergibt Bitte aktualisieren, unter 1 scheitert; Tests `tests/unit/spielstand/spielstand_log_version_test.gd` und `test_055_b9_pruefsumme_und_zaehler_nach_sichern_und_laden_wie_im_hauptverlauf` in `spielstand_kern_log_abschnitt_test.gd`. OFFEN: Prüfsummentest mit einem zur Laufzeit verworfenen Kommando (Hauptverlauf = Sichern und Laden = Replay mit `log_voll`, Zähler wie beim Einspielen, Folgekommando behält Log-Index); die Produktions-Brücke zum Speicher-Port setzt die Version 2 für `log` erst, wenn sie in `src/` liegt (heute nur die Test-Ports über `Kern.LOG_VERSION`)] (Review Sprint 15, Kern) Ein verworfenes Journal-Kommando trägt im Log `verworfen` statt zu entfallen. Das Log kennt schon Platzhalter, die einen Index ohne Inhalt halten (`Kommando.platzhalter_neu`); ein Platzhalter an der Stelle würde Story 041 wörtlich erfüllen und das Log-Schema nicht um `verworfen` erweitern. Prüfen, ob ein Replay und der Kontrollverlauf einen Platzhalter an dieser Stelle richtig überspringen; dann `Kommando.verworfen` und den Log-Schlüssel streichen, sonst die Abweichung im ADR-Nachtrag zu Entscheidung 2 bestätigen. Zusätzlich: Das Kommando erhielt vor dem Lauf schon Log-Index und Eingriffs-ID über `kommando_wiedergeben`; prüfen, dass das Verwerfen zur Laufzeit keinen Zähler (Besitz) verschiebt, mit Test an der Prüfsumme.
 
 ## Implementation Notes
 
@@ -104,7 +104,7 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
 **Story Type**: Integration
 **Required evidence**: `tests/integration/simulationskern/simulationskern_arbeit_offen_test.gd` — must exist and pass.
 
-**Status**: [x] Teil A: Test liegt und läuft grün (10 Fälle). Teil B offen.
+**Status**: [x] Teil A: Test liegt und läuft grün (10 Fälle). Teil B: AC-B9 Version 2 grün, Rest offen (AC-B1 bis AC-B8 und der verworfen-Prüfsummentest; kein weiteres offenes Kern-Story im Epic, deshalb bleibt der Übertrag hier). Gesamtsuite 2014 Fälle, Exit 0.
 
 ---
 

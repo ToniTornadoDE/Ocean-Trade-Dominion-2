@@ -28,6 +28,9 @@ const SYSTEMORDNUNG: Array[StringName] = [
 
 ## Schlüssel des Abschnitts `log` im Platz (GDD Regel 14); er gehört dem Kern, kein Fachsystem darf ihn führen.
 const LOG_SCHLUESSEL: StringName = &"log"
+## Version des Abschnitts `log`. 2 trägt `quelle` und `verworfen` je Eintrag; der Build schreibt 2 und liest 1 und 2
+## (Version 1: ohne beide Schlüssel, Migration leer; Story 055 AC-B9).
+const LOG_VERSION: int = 2
 ## Schlüssel, unter dem der Platz die Fensterdaten des Nachweises trägt (Wertbaum, siehe
 ## [method NachweisPort.fensterdaten_lesen]); [method Spielstand.lade_stand_bauen] liest ihn.
 const FENSTER_SCHLUESSEL: StringName = &"fenster"

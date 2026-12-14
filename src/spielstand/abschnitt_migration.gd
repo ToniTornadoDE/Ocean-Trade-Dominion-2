@@ -107,8 +107,7 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 		elif schluessel == SCHLUESSEL_KERN:
 			lauf = _kern(abschnitt)
 		elif schluessel == SCHLUESSEL_LOG:
-			lauf = _Lauf.new()
-			lauf.wert = abschnitt.wert
+			lauf = _log(abschnitt)
 		elif schluessel == SCHLUESSEL_VERWALTUNG:
 			lauf = _verwaltung(abschnitt, quellen)
 		elif quellen.has(schluessel) and schluessel != SCHLUESSEL_PROGNOSE:
@@ -167,6 +166,19 @@ static func _hochmigrieren(abschnitt: _Abschnitt, soll: int, schritt: Callable) 
 			lauf.status = Status.MIGRATION_GESCHEITERT
 			return lauf
 	lauf.wert = wert
+	return lauf
+
+
+## `log`: Version 1 und 2 werden gelesen (Migration 1 → 2 ist leer: Version 1 hat nur keine Schlüssel `quelle` und
+## `verworfen`); eine neuere Version heißt Aktualisieren, eine Version unter 1 scheitert (Story 055 AC-B9).
+static func _log(abschnitt: _Abschnitt) -> _Lauf:
+	var lauf: _Lauf = _Lauf.new()
+	if abschnitt.version > Kern.LOG_VERSION:
+		lauf.status = Status.BITTE_AKTUALISIEREN
+	elif abschnitt.version < 1:
+		lauf.status = Status.MIGRATION_GESCHEITERT
+	else:
+		lauf.wert = _kopie(abschnitt.wert)
 	return lauf
 
 
