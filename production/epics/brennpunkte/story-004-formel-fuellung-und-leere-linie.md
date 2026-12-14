@@ -1,12 +1,12 @@
 # Story 004: Formel `fuellung_pm` und Befund „leere Linie“
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-3** GIVEN Linie C mit den Schiffen der GDD-Tabelle und `wartend_hl` 0 an allen Häfen von C, WHEN `fuellung_pm` gerechnet wird, THEN gilt: K 20 + K 40 ergibt 250, keine leere Linie; K 20 + K 30 ergibt 208, leere Linie; K 30 + H 30 ergibt 143, leere Linie (nach Kapazität gewichtet); K 0 mit 1 K in Überführung und 1 K `ausscheidend` ergibt `n_fahrt` 1, keine Aussage, keine Division.
-- [ ] **AC-3 (Zeile Wartebedingung)** GIVEN K 20 + K 30 und an Hafen 3 `wartend_hl`(C) = 180, WHEN gerechnet wird, THEN ist `fuellung_pm` 208, aber es gibt keine leere Linie.
-- [ ] GIVEN dieselben Eingaben zweimal, WHEN gerechnet wird, THEN ist das Ergebnis gleich; es gibt keinen gespeicherten Vorwert (Edge Case „Füllung pendelt“).
+- [x] **AC-3** GIVEN Linie C mit den Schiffen der GDD-Tabelle und `wartend_hl` 0 an allen Häfen von C, WHEN `fuellung_pm` gerechnet wird, THEN gilt: K 20 + K 40 ergibt 250, keine leere Linie; K 20 + K 30 ergibt 208, leere Linie; K 30 + H 30 ergibt 143, leere Linie (nach Kapazität gewichtet); K 0 mit 1 K in Überführung und 1 K `ausscheidend` ergibt `n_fahrt` 1, keine Aussage, keine Division.
+- [x] **AC-3 (Zeile Wartebedingung)** GIVEN K 20 + K 30 und an Hafen 3 `wartend_hl`(C) = 180, WHEN gerechnet wird, THEN ist `fuellung_pm` 208, aber es gibt keine leere Linie.
+- [x] GIVEN dieselben Eingaben zweimal, WHEN gerechnet wird, THEN ist das Ergebnis gleich; es gibt keinen gespeicherten Vorwert (Edge Case „Füllung pendelt“).
 
 ---
 
@@ -73,7 +73,7 @@
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_formel_fuellung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün
 
 ---
 
@@ -81,3 +81,18 @@
 
 - Depends on: `production/epics/brennpunkte/story-003-formel-wartend-hl-und-frachtberg.md`
 - Unlocks: `production/epics/brennpunkte/story-005-formeln-schwere.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing. AC-3 Zeilen: `test_k20_k40_ergibt_250_keine_leere_linie`, `test_k20_k30_ergibt_208_leere_linie`, `test_k30_h30_ergibt_143_gewichtet`, `test_unter_leer_min_schiffe_keine_aussage_keine_division`. Wartebedingung: `test_frachtberg_an_einem_hafen_verhindert_leere_linie`. Kein Vorwert: `test_gleiche_eingaben_gleiches_ergebnis_ohne_vorwert`. Große Flotte: `test_grosse_flotte_ohne_ueberlauf`.
+**Deviations**: None
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_formel_fuellung_test.gd` (9 Tests, grün)
+**Reviewed by**: self, no independent review (kein Engine-Helper-Agent verfügbar)
+**Suite**: 2602 Tests, 7 Fehlschläge in fremden Bahnen (schiffe_zuteilen_ueberfuehrung, fracht_ladung_holen, simulationskern_fehler_melden-Scan auf schiffe_zuteilung.gd:46), nicht aus dieser Story.
+
+## Calls beyond the design
+- Der Aufrufer filtert die Schiffe in Fahrt (ohne Überführung und `ausscheidend`); `n_fahrt` ist die Feldlänge. `leere_linie` ist ohne Schiffe false · kept 2026-12-14
+- `frachtberg_an_einem_hafen` kommt als bool von außen (rohe Schwelle über `ist_frachtberg`) · kept 2026-12-14
+- `fuellung_pm` bei Σ kapazitaet = 0 ergibt 0 über `rund_div` und zählt den Fehlerzähler · kept 2026-12-14
