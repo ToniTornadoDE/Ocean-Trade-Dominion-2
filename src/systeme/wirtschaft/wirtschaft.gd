@@ -140,7 +140,7 @@ func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
 	k.kasse_anwenden(HauptbuchZeile.Art.KAUF, betrag, senke)
 	if schiff:
 		var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
-		k.kaufmarken.append(Kaufmarke.neu(StringName(str(klasse)), jetzt))
+		k.kaufmarken.append(Kaufmarke.neu(klassen_schluessel(klasse), jetzt))
 	return true
 
 
@@ -170,6 +170,38 @@ func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> 
 	if _distanz(herkunft, ziel) <= 0:
 		fehler_melden(FEHLER_STRECKE, besitzer)
 	return erloes
+
+
+## Schlüssel einer Klassenkennung in Flotte, Kaufmarken und Kostentabellen: die Kennung als Text
+## (Klasse 1 wird `&"1"`). Alle Stellen von Wirtschaft nutzen diese eine Zuordnung.
+static func klassen_schluessel(klasse: int) -> StringName:
+	return StringName(str(klasse))
+
+
+## Schritte 1 bis 4 des Stichtags `t_e` für [param k] (GDD Regel 9): Betrieb aus Flotte und
+## Kaufmarken, Saldo (Erlöse minus Betrieb) auf die Kasse, Zinsen aus Schuld und Kasse nach dem
+## Saldo, Tilgung aus dem Saldo. Die Flotte je Klasse liest es zur Sekunde `t_e` aus der
+## Lesesicht-Quelle; Regeldaten und Weltdaten gelten wie beim Stichtag. Ändert Kasse und Schuld,
+## legt aber nichts im Hauptbuch ab (Story 015). Ohne Konto liefert es null.
+func stichtag_rechnen(k: Konto, t_e: int) -> StichtagErgebnis:
+	if k == null:
+		return null
+	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
+	var ergebnis: StichtagErgebnis = StichtagErgebnis.new()
+	ergebnis.betrieb = WirtschaftFormeln.betrieb_periode(_flotte_zu(k.besitzer, t_e), k.kaufmarken,
+			k.periode.beginn_s, t_e, _betriebskosten_tabelle(), senke)
+	ergebnis.saldo = GeldRechnung.geld_subtrahieren(k.periode.erloese, ergebnis.betrieb, senke)
+	k.kasse = GeldRechnung.geld_addieren(k.kasse, ergebnis.saldo, senke)
+	ergebnis.kasse_nach_saldo = k.kasse
+	ergebnis.zinsen = WirtschaftFormeln.zinsen(k.schuld, k.kasse, k.periode.erloese,
+			_regeldaten.zins_bp, _regeldaten.zinsdeckel_pm, senke.zaehler())
+	k.kasse = GeldRechnung.geld_subtrahieren(k.kasse, ergebnis.zinsen, senke)
+	ergebnis.kasse_nach_zinsen = k.kasse
+	ergebnis.tilgung = WirtschaftFormeln.tilgung(ergebnis.saldo, k.schuld, k.kasse,
+			_regeldaten.tilgung_pm, senke.zaehler())
+	k.kasse = GeldRechnung.geld_subtrahieren(k.kasse, ergebnis.tilgung, senke)
+	k.schuld = GeldRechnung.geld_subtrahieren(k.schuld, ergebnis.tilgung, senke)
+	return ergebnis
 
 
 ## Das Objekt für die Rolle `WirtschaftApi`; dieselbe Instanz bei jedem Aufruf.
@@ -321,6 +353,31 @@ func _kreditrahmen(besitzer: int) -> int:
 	var senke: FehlerPort = FehlerPort.new()
 	var wert: int = WirtschaftFormeln.flottenwert(flotte, preise, senke)
 	return WirtschaftFormeln.kreditrahmen(wert, _regeldaten.rahmen_pm, senke.zaehler())
+
+
+## Flotte von [param besitzer] je Klassenschlüssel zur Sekunde [param sekunde]; Klassen ohne
+## Schiff fehlen. Leer ohne Quelle oder Weltdaten.
+func _flotte_zu(besitzer: int, sekunde: int) -> Dictionary[StringName, int]:
+	var flotte: Dictionary[StringName, int] = {}
+	if _flotte_quelle == null or _weltdaten == null or not _weltdaten.has_method(&"klassen") \
+			or not _flotte_quelle.has_method(&"flotte"):
+		return flotte
+	for klasse: int in _weltdaten.call(&"klassen"):
+		var n: int = _flotte_quelle.call(&"flotte", besitzer, klasse, sekunde)
+		if n > 0:
+			flotte[klassen_schluessel(klasse)] = n
+	return flotte
+
+
+## Betriebskosten je Tag nach Klassenschlüssel aus den Weltdaten; leer ohne Weltdaten.
+func _betriebskosten_tabelle() -> Dictionary[StringName, int]:
+	var tabelle: Dictionary[StringName, int] = {}
+	if _weltdaten == null or not _weltdaten.has_method(&"klassen") \
+			or not _weltdaten.has_method(&"betriebskosten_tag"):
+		return tabelle
+	for klasse: int in _weltdaten.call(&"klassen"):
+		tabelle[klassen_schluessel(klasse)] = _weltdaten.call(&"betriebskosten_tag", klasse)
+	return tabelle
 
 
 ## Erster Verstoß der Kette von `kredit_aufnehmen`, sonst [constant GRUND_OK]. Wirkungsfrei.

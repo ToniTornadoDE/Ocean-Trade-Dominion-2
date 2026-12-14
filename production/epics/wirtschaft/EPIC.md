@@ -62,7 +62,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 011 | Kommando `kredit_aufnehmen` | Logic | Ready | ADR-0005 |
 | 012 | Kommando `kredit_tilgen` | Logic | Ready | ADR-0005 |
 | 013 | Prüfketten wirkungsfrei, Kommando-Log und Journal mit Namen | Integration | Ready | ADR-0005, ADR-0002 |
-| 014 | Stichtag, Schritte 1 bis 4: Betrieb, Saldo, Zinsen, Tilgung | Logic | Ready | ADR-0005 |
+| 014 | Stichtag, Schritte 1 bis 4: Betrieb, Saldo, Zinsen, Tilgung | Logic | Complete | ADR-0005 |
 | 015 | Stichtag, Schritte 5 und 6: Hauptbuch, Falten und neue Periode | Logic | Ready | ADR-0002, ADR-0005 |
 | 016 | Abgleich der Buchführung und Invarianten | Logic | Ready | ADR-0005, ADR-0002 |
 | 017 | Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage | Integration | Ready | ADR-0005, ADR-0001, ADR-0008 |
