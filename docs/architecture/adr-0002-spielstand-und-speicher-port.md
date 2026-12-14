@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-14 — Nachtrag Log-Grenzen im Abschnitt `kern` (§6, Review spielstand/story-046): `log_ende` und `log_beginn` stehen im Abschnitt `kern` des Platzes, damit sie einen leeren Abschnitt `log` überstehen; `log_beginn` bleibt VORLÄUFIG bis zur GDD-Formel. Umsetzung spielstand/story-047 (AC-B1, AC-B2, AC-B7). Status bleibt Accepted; Nachtrag freigegeben vom Nutzer am 2026-12-14.
+
 2026-12-13 — Nachtrag Export (§13): Kopf `LWEX` 44 Byte, Rohexport `LWRO`, Herkunft von Log-Ende und Generation. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag Formatversionen (§7): altes Format ohne Sicherungszeit = Formatversion 0, neuere Version ergibt „Bitte aktualisieren“ auch neben gültigem älterem Platz. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -152,6 +154,8 @@ Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
 - Journal-Einträge werden angehängt, bevor ein Spielerkommando wirkt. Ein Eintrag trägt Log-Index, Generation, Länge, Datenprüfsumme und das Kommando als Wertbaum; die Kommandoart steht darin als Name (Text, etwa `takt_setzen`), nie als Nummer (2026-12-12, K1). Einträge entfallen erst, wenn beide Plätze sie enthalten und beide bestätigt sind.
 - Jeder Platz trägt `journal_basis`. Beim Laden gelten Einträge hinter dem Log-Ende des Platzes mit einer Generation von mindestens `journal_basis`, bei gleichem Log-Index die höhere Generation.
 - Jeder Tab beansprucht beim Laden eine eigene Generation (Zweit-Tab-Regel). Der ältere Tab scheitert am Wächter und geht nach Gesperrt mit „woanders geöffnet“.
+
+**Log-Grenzen im Abschnitt `kern` (Nachtrag vom 2026-12-14, freigegeben vom Nutzer am 2026-12-14; Review spielstand/story-046).** Der Kern schreibt `log_ende` und `log_beginn` als Einträge in den Abschnitt `kern` des Platzes, nicht nur implizit über den Abschnitt `log`. Grund: Ein leerer Abschnitt `log` ist nach Spielstand Regel 14 der Normalfall, sobald `log_beginn` der GDD-Formel folgt; `LogAbschnittLeser` kann `log_ende` daraus nicht ableiten, `LadeStand.log_ende` bliebe 0, und `JournalWiedergabe.auswaehlen` würde Einträge unter dem echten Log-Ende doppelt einspielen, weil sie dann nur noch nach `journal_basis` filtert. Beim Laden liest `lade_stand_bauen` beide Werte aus dem Abschnitt `kern`; der Abschnitt `log` trägt nur noch die Kommandos von `log_beginn` bis `log_ende`. `log_beginn` ist VORLÄUFIG der Index des ersten geschriebenen Eintrags, bis der Kern die Startindizes der Zwischenstände und offenen Aufträge schreibt und die Formel `min(log_ende, min(z.log_start), min(a.log_start))` (Regel 14) gilt. Die Änderung am Abschnitt `kern` erhöht dessen Abschnittsversion nach §8. Umsetzung: spielstand/story-047 (AC-B1, AC-B2, AC-B7; B2 vor oder mit B1).
 
 ### 7. Binärformat `LWSS`
 

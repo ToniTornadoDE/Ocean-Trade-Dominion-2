@@ -16,6 +16,10 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-14 — Nachtrag Platzhalter-Kommandos (Entscheidung 2, Review spielstand/story-046): Platzhalter unter `log_beginn` tragen einen eigenen Marker, werden nie gespeichert, und jeder Leser des Kern-Logs überspringt sie. Umsetzung spielstand/story-047 AC-B8. Status bleibt Accepted; Nachtrag freigegeben vom Nutzer am 2026-12-14.
+
+2026-12-14 — Nachtrag Eingriff ohne Kontingentplatz (Entscheidung 6, Review simulationskern/story-035): Ein Eingriff ohne Platz erhält keinen Kontrollverlauf und keinen Aufruf `kontrolle_nicht_ermittelt`; „nicht ermittelt“ ergibt sich beim Nachweis, weil nie ein Halt gemeldet wird. Abweichung vom Wortlaut von Simulationskern AC-39 und AC-81. Status bleibt Accepted; Nachtrag freigegeben vom Nutzer am 2026-12-14.
+
 2026-12-13 — Nachtrag Klasse-B-Werte (Review simulationskern/story-019): Klasse-B-Werte, die der Kern liest (zunächst `live_rueckstand_max_s`), erreichen ihn bis zur Zusammenführung des Kerns über den vorläufigen Setter `Kern.rueckstand_max_setzen(sekunden: int)`; der Host bzw. das Testgerüst liest den Wert aus der Klasse-B-Datei (ADR-0004 Stufe 5) und ruft den Setter vor dem ersten `zeit_pruefen()`. Der `KommandoDienst` erhält denselben Wert beim Erzeugen; beide Kopien müssen übereinstimmen, bis die Zusammenführung sie vereint. Der Wert wirkt nur auf Annahme und Zustand (Klasse B), nie auf Prüfsumme oder Zustand. Keine Änderung einer Entscheidung. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag V7 (Entscheidung der Schnittstelle der sichtbaren Fristen, vor `host/story-014`): Der Host meldet den Stand seines Zählers sichtbarer Zeit je Iteration mit `Kern.sichtbare_zeit_setzen(ms: int)`; der Kern vergleicht selbst mit `journal_frist_ms`. Kein neuer Port, `UhrPort` bleibt unverändert. Betroffen: Entscheidung 1, Zeile `UhrPort` der Port-Tabelle. Umsetzung: host/story-014 und simulationskern/story-028. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -169,6 +173,8 @@ Alle Zustandsänderungen von außen laufen über `KommandoPort.kommando_pruefen`
 
 Liniennetz, Schiffe, Engpass, Wirtschaft und Investitionen **besitzen** ihre Kommandoarten: Sie prüfen und führen aus, senden aber nicht. Die Sätze „Karte und EO lesen den Kern nicht“ (Kern Z.446/Z.456/Z.458) werden als GDD-Folge-Änderung so umformuliert: Die EO sendet über `KommandoPort` und liest den Status über `LesesichtPort`; keine Anzeige liest Kern-Interna.
 
+**Platzhalter-Kommandos unter `log_beginn` (Nachtrag vom 2026-12-14, freigegeben vom Nutzer am 2026-12-14; Review spielstand/story-046).** Nach dem Laden füllt der Kern das Kommando-Log unter `log_beginn` mit Platzhaltern auf (`Kern._auf_laden_bereit`), damit Log-Indizes und Listenpositionen übereinstimmen. Heute sind das `Kommando.new()` mit `besitzer` 0 und leerer `art`; sicher ist das nur, solange jeder Leser `besitzer` 0 überspringt. Entscheidung: Ein Platzhalter trägt einen eigenen Marker (zum Beispiel `Kommando.PLATZHALTER` oder ein Zugriff `KommandoLog.ab(beginn)`, der nur echte Einträge liefert). Ein Platzhalter wird nie gespeichert: Er gerät weder in `KommandoLog.als_wertbaum` noch in den Abschnitt `log`, ein Journal, das Zwischenstand-Replay oder einen Kontrollverlauf. Jeder Leser des Kern-Logs überspringt ihn am Marker, nicht am Besitzer. Umsetzung und Test: spielstand/story-047 AC-B8 (`src/kern/kern.gd`, `src/kern/kommando_log.gd`).
+
 ### Entscheidung 3: Rechenarbeit und Rangfolge (S1-c, S2-a, S2-b, Drosselung)
 
 **Arbeiter.** Je Bild teilen sich vier Arbeiter das Budget, das `ScheibenPort.budget_us()` liefert:
@@ -282,6 +288,8 @@ Entscheidung des Nutzers vom 2026-11-23. Begründung: Kein MVP-System liest die 
 ### Entscheidung 6: Invariante der Nachweis-Kontingente
 
 `eingriffe_nachweis_max` + `investitionen_nachweis_max` ≤ 5, `eingriffe_nachweis_max` ≥ 2 und `investitionen_nachweis_max` ≥ 1. Damit laufen je Fenster höchstens 6 Kontrollverläufe. Geprüft wird beim Laden der Klasse-B-Datei, gemeinsam mit Klasse A (ADR-0004). Bei Verstoß wird die Datei abgelehnt, die Vorgaben gelten, und ein Protokolleintrag entsteht.
+
+**Eingriff ohne Kontingentplatz (Nachtrag vom 2026-12-14, freigegeben vom Nutzer am 2026-12-14; Review simulationskern/story-035).** Ein Eingriff, der in Log-Reihenfolge keinen Platz im Kontingent `eingriffe_nachweis_max` beziehungsweise `investitionen_nachweis_max` erhält, bekommt keinen Kontrollverlauf, und der Kern ruft für ihn auch nicht `NachweisPort.kontrolle_nicht_ermittelt`: Dessen Gründe (`zwischenstand_fehlt`, `versuche_erschoepft`, `regeldaten_geaendert`) beschreiben einen Auftrag, der angelegt war und auf Kernseite endet, nicht einen, der nie geplant wurde. Der Nachweis zeigt für einen solchen Eingriff „nicht ermittelt“, weil für ihn nie ein Halt gemeldet wird; seine Wirkung bleibt im Rest „Zusammenspiel/Markt“. Das weicht vom Wortlaut von Simulationskern AC-39 und AC-81 ab, die „nicht ermittelt“ für den letzten Eingriff verlangen, ohne den Weg zu nennen; das Ergebnis für den Spieler ist dasselbe. Umgesetzt in `KontrollPlaner` (simulationskern/story-035); die Verdrahtung am Kern folgt mit simulationskern/story-050 AC-B3.
 
 ### Entscheidung 7: Gründung einer neuen Welt (2026-12-11, ADR-0002 §16)
 
