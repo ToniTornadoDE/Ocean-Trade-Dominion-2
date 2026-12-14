@@ -708,7 +708,8 @@ class Aufrufe:
 		var regeln: LadeRegeln = null
 		if _haus._engpass != null:
 			regeln = _haus._engpass.lade_regeln(ls.besitzer, hafen)
-		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei, regeln)
+		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei, regeln,
+				_haus._engpass)
 
 
 	## Gibt die Posten am tatsächlichen Hafen ab (Story 020, Regel 10): abgeliefert am Ziel, sonst wartend.

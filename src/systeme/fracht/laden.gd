@@ -19,9 +19,9 @@ static func posten_kennung(quelle: int, zaehler: int) -> int:
 ## Lädt am [param hafen] für [param besitzer] auf [param linie] in [param richtung] höchstens [param frei] TEU.
 ## [param plan] ist der aktuelle Wegplan von [param besitzer]. Gibt die Posten in Ladereihenfolge zurück;
 ## leer bei [param frei] unter 1. [param regeln] kommt von `lade_regeln` der Engpass-API; `null` heißt Standard.
-## `wertvoll` fällt auf `aelteste` zurück, solange `wert_ersatz` fehlt (EngpassApi, Engpass Story 018).
+## [param engpass] liefert `wert_ersatz` für `wertvoll` (Engpass Story 018); ohne ihn fällt `wertvoll` auf `aelteste` zurück.
 static func holen(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: int, linie: int,
-		richtung: Linie.Richtung, frei: int, regeln: LadeRegeln = null) -> Array[Posten]:
+		richtung: Linie.Richtung, frei: int, regeln: LadeRegeln = null, engpass: EngpassApi = null) -> Array[Posten]:
 	var posten: Array[Posten] = []
 	var r: LadeRegeln = regeln if regeln != null else LadeRegeln.new()
 	var grenze: int = frei if r.hoechstmenge_teu == LadeRegeln.KEINE else mini(frei, r.hoechstmenge_teu)
@@ -29,7 +29,7 @@ static func holen(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: i
 		return posten
 	var kandidaten: Array[Ladung] = _kandidaten(zustand, plan, besitzer, hafen, linie, richtung)
 	kandidaten = _ungebremst(zustand, plan, besitzer, hafen, kandidaten, r.umstieg_grenze_teu)
-	_ordnen(kandidaten, plan, hafen, r.wahl)
+	_ordnen(kandidaten, plan, hafen, r.wahl, engpass)
 	var rest: int = grenze
 	for l: Ladung in kandidaten:
 		if rest < 1:
@@ -93,8 +93,17 @@ static func _gebremst(plan: Wegplan, hafen: int, ziel: int, eigene: Dictionary[i
 	return false
 
 
-# Ordnung nach der Wahl Beim Laden (Engpass Regel 7); `wertvoll` wie `aelteste`, bis `wert_ersatz` besteht.
-static func _ordnen(kandidaten: Array[Ladung], plan: Wegplan, hafen: int, wahl: LadeRegeln.Wahl) -> void:
+# Ordnung nach der Wahl Beim Laden (Engpass Regel 7); `wertvoll` ohne [EngpassApi] wie `aelteste`.
+static func _ordnen(kandidaten: Array[Ladung], plan: Wegplan, hafen: int, wahl: LadeRegeln.Wahl,
+		engpass: EngpassApi) -> void:
+	if wahl == LadeRegeln.Wahl.WERTVOLL and engpass != null:
+		kandidaten.sort_custom(func(a: Ladung, b: Ladung) -> bool:
+			var wa: int = engpass.wert_ersatz(a.herkunft, a.ziel)
+			var wb: int = engpass.wert_ersatz(b.herkunft, b.ziel)
+			if wa != wb:
+				return wa > wb
+			return _aelter(a, b))
+		return
 	if wahl != LadeRegeln.Wahl.DIREKT:
 		kandidaten.sort_custom(_aelter)
 		return

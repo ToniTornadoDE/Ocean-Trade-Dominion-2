@@ -75,7 +75,7 @@ Keine.
 | 024 | Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma | Logic | Ready | ADR-0001 |
 | 025 | Integration: Kai-Zuweisung als Schritt 9 der Ladefolge | Integration | Ready | ADR-0002, ADR-0004 |
 | 026 | Integration: Wartende gehen vor neu Ankommenden (Phase 20 vor 40) | Integration | Ready | ADR-0005 |
-| 027 | Integration: Wahlen Beim Laden mit echtem Fracht | Integration | Ready | ADR-0005 |
+| 027 | Integration: Wahlen Beim Laden mit echtem Fracht | Integration | Complete | ADR-0005 |
 | 028 | Integration: `kurz_laden` mit echtem Fracht und Schiffe | Integration | Ready | ADR-0005 |
 | 029 | Integration: Umsteige-Bremse und zurückgegebene Ladung | Integration | Ready | ADR-0005 |
 | 030 | Integration: keine Verklemmung der Umsteige-Bremse | Integration | Ready | ADR-0005 |

@@ -1,12 +1,12 @@
 # Story 027: Integration: Wahlen Beim Laden mit echtem Fracht
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,7 +34,7 @@ Die Story prüft, dass Fracht mit der echten `EngpassApi` die Wahl Beim Laden an
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-18** GIVEN ein leeres Y-Schiff (K) an Hafen 2 Richtung 3 und dort P1 Welt 2→3 (60 TEU, `warten_seit` T + 100), P2 von b 1→3 (60, T + 200), P3 Welt 2→4 (60, T), WHEN geladen wird, THEN lädt es bei `aelteste` P3, P1, bei `direkt` P1, P2, bei `wertvoll` P2, P1.
+- [x] **AC-18** GIVEN ein leeres Y-Schiff (K) an Hafen 2 Richtung 3 und dort P1 Welt 2→3 (60 TEU, `warten_seit` T + 100), P2 von b 1→3 (60, T + 200), P3 Welt 2→4 (60, T), WHEN geladen wird, THEN lädt es bei `aelteste` P3, P1, bei `direkt` P1, P2, bei `wertvoll` P2, P1.
 
 ---
 
@@ -54,6 +54,8 @@ Die Story prüft, dass Fracht mit der echten `EngpassApi` die Wahl Beim Laden an
 ## Files
 
 - `tests/integration/engpass/engpass_beim_laden_wahlen_test.gd`
+- `src/systeme/fracht/laden.gd` (Ordnung `wertvoll`)
+- `src/systeme/fracht/fracht.gd` (reicht `_engpass` an `FrachtLaden.holen`)
 
 ---
 
@@ -69,7 +71,7 @@ Die Story prüft, dass Fracht mit der echten `EngpassApi` die Wahl Beim Laden an
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_beim_laden_wahlen_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün
 
 ---
 
@@ -77,3 +79,14 @@ Die Story prüft, dass Fracht mit der echten `EngpassApi` die Wahl Beim Laden an
 
 - Depends on: `production/epics/engpass/story-017-lade-regeln.md`, `production/epics/engpass/story-018-wert-ersatz.md`, `production/epics/fracht/story-019-ladung-holen-regeln-und-teilen.md`
 - Unlocks: `production/epics/engpass/story-029-integration-bremse-und-rueckgabe.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 1/1 passing
+**Deviations**: None. Zugang für `wert_ersatz`: `FrachtLaden.holen` bekam den letzten Parameter `engpass: EngpassApi = null`; `wertvoll` ordnet nach `wert_ersatz(herkunft, ziel)` absteigend, dann `aelteste`. Ohne API fällt `wertvoll` auf `aelteste` zurück.
+**Test Evidence**: tests/integration/engpass/engpass_beim_laden_wahlen_test.gd (3 Tests; vorher rot bei `wertvoll`, nun grün); Gesamtsuite 2803 Tests, Exit 0
+**Reviewed by**: self, no independent review (Phasen aus code-review/story-done selbst ausgeführt)
+
+## Calls beyond the design
+- Zugang `engpass: EngpassApi` als Parameter von `FrachtLaden.holen` (`src/systeme/fracht/laden.gd`) · kept 2026-12-15
+- Schiff K fasst im Test 120 TEU (`frei` = 120) · kept 2026-12-15
