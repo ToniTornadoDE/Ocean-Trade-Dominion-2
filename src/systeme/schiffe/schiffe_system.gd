@@ -9,8 +9,8 @@
 ## Die APIs anderer Systeme holt die Hülle im Hook `apis_verdrahten` über das [ApiRegister]
 ## (ADR-0005 §1, Nachtrag 2026-12-12), nicht per Konstruktor. [EngpassApi] kommt in Story 016,
 ## der ersten Story, die Engpass aufruft. Rümpfe ohne Fachlogik tragen ein explizites `return`.
-## Anlegen (010) steht in [SchiffAnlegen]. Fachlogik folgt: `schiffszahl_setzen` (011),
-## Ereignisse und Rückrufe (015 bis 026).
+## Anlegen (010) steht in [SchiffAnlegen], die Prüfkette von `schiffszahl_setzen` (011) in
+## [SchiffszahlPruefung]. Fachlogik folgt: Anwenden und Ereignisse und Rückrufe (015 bis 026).
 class_name SchiffeSystem
 extends Fachsystem
 
@@ -26,12 +26,16 @@ const EREIGNIS_ABFAHRT: StringName = &"abfahrt"
 const EREIGNIS_ANKUNFT: StringName = &"ankunft"
 ## Kommandoart: Zahl der Schiffe einer Linie setzen (Spieler und KI, derselbe Eintrag).
 const ART_SCHIFFSZAHL_SETZEN: StringName = &"schiffszahl_setzen"
-## Ablehnungsgrund, solange die Prüfkette der Art fehlt (Story 011).
+## Ablehnungsgrund für eine fremde Kommandoart.
 const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
 const FEHLER_ANWENDEN: StringName = &"schiffe_anwenden_ohne_pruefung"
 ## Fehlerart: `schiff_anlegen` wird mit unbekanntem Hafen oder unbekannter Klasse, fremder oder belegter `quelle` gerufen.
 const FEHLER_ANLEGEN: StringName = &"schiffe_anlegen_fehlaufruf"
+## Schlüssel der Nutzdaten von `schiffszahl_setzen`: die Linie (`quelle`).
+const NUTZ_LINIE: String = "linie"
+## Schlüssel der Nutzdaten von `schiffszahl_setzen`: die Zielzahl zugeteilter Schiffe.
+const NUTZ_SOLL: String = "soll"
 ## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 015 bis 026).
 const FEHLER_EREIGNIS: StringName = &"schiffe_ereignis_nicht_behandelt"
 
@@ -42,6 +46,7 @@ var _api: SchiffeApi
 var _umlauf_quelle: SchiffeUmlaufQuelle
 var _liniennetz: LiniennetzApi = null
 var _fracht: FrachtApi = null
+var _lesesichten: LesesichtRegister = null
 var _abschnitt: SchiffeAbschnitt = SchiffeAbschnitt.new()
 
 
@@ -70,6 +75,16 @@ func api() -> SchiffeApi:
 ## Der Port [UmlaufQuelle], den der Host unter `schiffe` und der Rolle `UmlaufQuelle` anmeldet.
 func umlauf_quelle() -> UmlaufQuelle:
 	return _umlauf_quelle
+
+
+## Merkt das Register für die Lesesicht des Liniennetzes.
+func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
+
+
+## Merkt das Register (nach Laden, Gründung und Fork).
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
 
 
 ## Zustandsschlüssel `schiffe`.
@@ -114,11 +129,22 @@ func kommandoarten() -> Array[StringName]:
 	return [ART_SCHIFFSZAHL_SETZEN]
 
 
-## Lehnt jede Art ab, bis die Prüfkette steht (Story 011). Wirkungsfrei, ohne Fehlermeldung.
-func kommando_pruefen(_kommando: Kommando) -> PruefErgebnis:
+## Prüft `schiffszahl_setzen` mit der Kette der [SchiffszahlPruefung] (Nutzdaten `linie` und `soll`,
+## beide Ganzzahlen; fehlt eine oder hat sie einen anderen Typ, gilt 0 für `linie` und −1 für `soll`).
+## Eine fremde Art lehnt es mit [constant GRUND_NICHT_UMGESETZT] ab. Wirkungsfrei, ohne Fehlermeldung.
+## Die Lesesicht des Liniennetzes kommt aus dem [LesesichtRegister] (Schlüssel `liniennetz`); fehlt sie,
+## ist die Linie unbekannt.
+func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	ergebnis.angenommen = false
-	ergebnis.grund = GRUND_NICHT_UMGESETZT
+	if kommando.art != ART_SCHIFFSZAHL_SETZEN:
+		ergebnis.grund = GRUND_NICHT_UMGESETZT
+		return ergebnis
+	var sicht: LiniennetzLesesicht = null
+	if _lesesichten != null:
+		sicht = _lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht
+	ergebnis.grund = SchiffszahlPruefung.pruefen(_abschnitt, _regeldaten, sicht, kommando.besitzer,
+			_nutz_ganzzahl(kommando, NUTZ_LINIE, 0), _nutz_ganzzahl(kommando, NUTZ_SOLL, -1))
+	ergebnis.angenommen = ergebnis.grund == &""
 	return ergebnis
 
 
@@ -131,6 +157,14 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 ## Bis die Behandlung steht, ist jedes Ereignis ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+
+
+# Liest eine Ganzzahl aus den Nutzdaten; sonst [param vorgabe] (die Kette lehnt das dann ab).
+func _nutz_ganzzahl(kommando: Kommando, schluessel: String, vorgabe: int) -> int:
+	var wert: Variant = kommando.nutzdaten.get(schluessel, vorgabe)
+	if typeof(wert) == TYPE_INT:
+		return wert as int
+	return vorgabe
 
 
 ## Rümpfe der [SchiffeApi]; die Fachlogik folgt in den Stories 010 bis 026.
