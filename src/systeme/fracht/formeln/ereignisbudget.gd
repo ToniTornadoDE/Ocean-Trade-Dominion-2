@@ -17,7 +17,9 @@ const ANTEIL_MAX_JE_TAG: int = 577
 ## Rechenfehler zählen in [param fehler].
 static func e_fracht(regeln: FrachtRegeln, aufkommen: Dictionary[int, int], fehler: Fehlerzaehler) -> int:
 	var summe: int = 1
-	for h: int in aufkommen.keys():
+	var haefen: Array = aufkommen.keys()
+	haefen.sort()
+	for h: int in haefen:
 		var auf: int = aufkommen[h]
 		if auf > 0:
 			var t: int = AbstandRechnung.t_mittel(auf, regeln, fehler)

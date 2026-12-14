@@ -2394,7 +2394,7 @@ stories:
     name: "Statische Prüfung: Ganzzahl, ab_div und Ordnung"
     file: "production/epics/fracht/story-024-statische-pruefung-ganzzahl-und-ordnung.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-17; nach fracht-018"

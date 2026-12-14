@@ -177,7 +177,9 @@ static func _pruefe_skalare(skalare: Dictionary[StringName, int], fehler: Array[
 static func _pruefe_startwerte(startwerte: Dictionary[int, Start], haefen: Array[int],
 		fehler: Array[StringName]) -> void:
 	var basis_summe: int = 0
-	for h: int in startwerte.keys():
+	var schluessel: Array = startwerte.keys()
+	schluessel.sort()
+	for h: int in schluessel:
 		var s: Start = startwerte[h]
 		if not haefen.has(h) or not _start_ok(s):
 			fehler.append(StringName("startwerte.%d" % h))
@@ -264,7 +266,9 @@ static func _lese_startwerte(roh: Variant, lesefehler: Array[StringName]) -> Dic
 		lesefehler.append(&"startwerte")
 		return startwerte
 	var d: Dictionary = roh
-	for k: Variant in d.keys():
+	var schluessel: Array = d.keys()
+	schluessel.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
+	for k: Variant in schluessel:
 		var kg: GanzzahlErgebnis = Ganzzahl.lesen(k)
 		var w: Array = _lesen(d[k], ["aufkommen", "basis", "aufkommen_max"]) if kg.ok else []
 		if w.is_empty():

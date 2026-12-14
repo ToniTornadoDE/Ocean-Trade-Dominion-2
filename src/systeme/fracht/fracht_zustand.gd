@@ -299,11 +299,15 @@ func kopieren() -> FrachtZustand:
 	k._index_n = _index_n.duplicate()
 	k._aufkommen = _aufkommen.duplicate()
 	k._anziehung = _anziehung.duplicate()
-	for h: int in _faktoren.keys():
+	var faktor_haefen: Array = _faktoren.keys()
+	faktor_haefen.sort()
+	for h: int in faktor_haefen:
 		k._faktoren[h] = (_faktoren[h] as Array).duplicate()
 	k._bediente_linien = _bediente_linien.duplicate()
 	k._abgeliefert_gesamt = _abgeliefert_gesamt.duplicate()
-	for b: int in _abgeliefert_heute.keys():
+	var heute_besitzer: Array = _abgeliefert_heute.keys()
+	heute_besitzer.sort()
+	for b: int in heute_besitzer:
 		k._abgeliefert_heute[b] = (_abgeliefert_heute[b] as Dictionary).duplicate()
 	return k
 
@@ -312,7 +316,7 @@ func _suchen(quelle: int, zaehler: int) -> int:
 	var lo: int = 0
 	var hi: int = _ladungen.size() - 1
 	while lo <= hi:
-		var mitte: int = (lo + hi) / 2
+		var mitte: int = (lo + hi) >> 1
 		var m: Ladung = _ladungen[mitte]
 		if m.kennung_quelle == quelle and m.kennung_zaehler == zaehler:
 			return mitte
@@ -327,7 +331,7 @@ func _einfuegestelle(ladung: Ladung) -> int:
 	var lo: int = 0
 	var hi: int = _ladungen.size()
 	while lo < hi:
-		var mitte: int = (lo + hi) / 2
+		var mitte: int = (lo + hi) >> 1
 		if Ladung.kennung_vergleichen(_ladungen[mitte], ladung) < 0:
 			lo = mitte + 1
 		else:
