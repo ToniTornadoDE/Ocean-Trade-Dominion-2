@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/web/golden_run_szene.gd" id="1_golden"]
+
+[node name="GoldenRunSzene" type="Node"]
+script = ExtResource("1_golden")

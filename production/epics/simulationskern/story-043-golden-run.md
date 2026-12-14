@@ -1,12 +1,12 @@
 # Story 043: Golden-Run in Chrome, Safari und headless
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, nur der Aufbau; der iPhone-Lauf zählt als Handzeit)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -60,6 +60,9 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 - `tests/integration/web/golden_run_headless_test.gd`
 - `tests/integration/web/golden_run_ergebnis.schema.json`
 - `tests/web/golden_run_szene.tscn` (Testgerüst-Szene, nur im Preset `testbau`)
+- `tests/web/golden_run_szene.gd` (Skript der Szene)
+- `tests/support/golden_run.gd` (gemeinsame Rechnung für Test und Szene)
+- `tests/fixtures/simulationskern/golden_seeds.json` (drei feste Seeds als Text)
 
 ---
 
@@ -75,7 +78,7 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Required evidence**:
 - Integration: `tests/integration/web/golden_run_headless_test.gd` OR playtest doc — must exist and pass; Browser-Ergebnisse als Ergebnis-JSON in `production/qa/evidence/`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Headless-Teil angelegt, grün (`tests/integration/web/golden_run_headless_test.gd`, 7 Tests). Browser-Ergebnisse (Chrome, iPhone) fehlen noch in `production/qa/evidence/`.
 
 ---
 
@@ -83,3 +86,12 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 
 - Depends on: `story-012-sz-standardszenario-fixture.md`, `story-023-nachholen-in-scheiben.md`; fachlich `production/epics/host/EPIC.md` (Web-Build, Preset `testbau`)
 - Unlocks: `story-044-messung-nachholen-und-scheibe.md`
+
+## Completion Notes (Teilstand, Status bleibt In Progress)
+**Stand**: 2026-12-14
+**Headless belegt**: AC-49 (Sonde 2^62 + (2^62 − 1) = 9223372036854775807, MurmurHash3-Vektoren, Bereichsgrenzen) und der Headless-Teil von AC-50 (je Seed zwei frische Läufe mit gleicher Prüfsumme, E = 0, System-Zähler 0, Ergebnis-JSON mit Prüfsumme als Text, Form nach Schema).
+**Offen (AC-49 und AC-50)**: Chrome über Playwright gegen den Web-Build (Host-Epic, Preset `testbau`) und Safari am iPhone. Ergebnis-JSON beider Browser fehlen in `production/qa/evidence/`. Szene `tests/web/golden_run_szene.tscn` druckt die Zeile `GOLDEN_RUN_JSON`; der Ladeweg im Browser ist ungetestet.
+**Keine Referenzwerte festgeschrieben**: schiffe/015 und simulationskern/058 (Folgeplan nach Kommandos) können die Ereignisfolge und damit die Prüfsumme verschieben. Der Test vergleicht nur Wiederholbarkeit; der Vergleich Headless gegen Browser läuft über die Ergebnis-JSON.
+**Befund**: Die drei Seeds liefern dieselbe Prüfsumme, weil die Testsysteme nicht würfeln und der Seed nicht in der Summe steht (GDD: Seed ist Eingabe). AC-50 unterscheidet die Seeds erst mit echten Systemen, die den Zufall ziehen.
+**Eigene Entscheidungen**: Rückstand 0 erzwingt je Sprung das Nachholen; Kern mit zusätzlichem System `wirtschaft` (`test_kommando_b`), weil `SzFabrik.sz_bauen` es nicht anmeldet; Zielzeit 90 000 s.
+**Reviewed by**: self, no independent review

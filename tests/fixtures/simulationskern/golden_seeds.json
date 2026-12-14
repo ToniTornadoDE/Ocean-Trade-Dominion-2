@@ -1,0 +1,8 @@
+{
+	"quelle": "Story simulationskern/043 AC-50: drei feste Welt-Seeds fuer den Golden-Run (Bereich 0 bis 2^32-1, Zahlen als Strings, ADR-0004 Abschnitt 2). Es stehen bewusst keine Referenz-Pruefsummen hier: Sie werden erst festgeschrieben, wenn schiffe/015 und simulationskern/058 die Prueffolge nicht mehr verschieben.",
+	"seeds": [
+		"1",
+		"20261213",
+		"4294967295"
+	]
+}

@@ -1,0 +1,32 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"title": "Golden-Run-Ergebnis (simulationskern/043, ADR-0008 Abschnitt 5)",
+	"type": "object",
+	"required": ["umgebung", "sonden", "laeufe"],
+	"properties": {
+		"umgebung": {"type": "string", "enum": ["headless", "chrome", "safari"]},
+		"sonden": {
+			"type": "object",
+			"required": ["breite_64", "murmur3_vektoren", "murmur3_alle_gleich", "grenzen"],
+			"properties": {
+				"breite_64": {"type": "string", "description": "2^62 + (2^62 - 1) als Text"},
+				"murmur3_vektoren": {"type": "array", "items": {"type": "string"}},
+				"murmur3_alle_gleich": {"type": "boolean"},
+				"grenzen": {"type": "array", "items": {"type": "string"}}
+			}
+		},
+		"laeufe": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["welt_seed", "pruefsumme", "e", "system_zaehler"],
+				"properties": {
+					"welt_seed": {"type": "string"},
+					"pruefsumme": {"type": "string", "description": "Text, nie JSON-Zahl"},
+					"e": {"type": "string"},
+					"system_zaehler": {"type": "object", "additionalProperties": {"type": "string"}}
+				}
+			}
+		}
+	}
+}
