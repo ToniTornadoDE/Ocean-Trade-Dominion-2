@@ -1599,11 +1599,11 @@ stories:
     name: "Ereignis nachfrage_wandel: Wachstum und Tageszähler"
     file: "production/epics/fracht/story-011-ereignis-nachfrage-wandel.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "engpass-005"
     name: "Datenmodell: Kai-Paar, Anfrage und Grundsätze"
     file: "production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md"

@@ -38,6 +38,11 @@ var _api: FrachtApi
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `nachfrage_faktor`. Story 013 setzt sie in
 ## `startzustand_anlegen` und `nach_laden_ableiten` über [method lesesichten_setzen].
 var _lesesichten: LesesichtRegister = null
+## Phase je Paar der Regeldaten (Reihenfolge von [method FrachtRegeln.paare]); Story 013 zieht sie
+## bei der Gründung und setzt sie über [method phasen_setzen]. Abgeleitet, nicht im Abschnitt.
+var _phasen: Array[int] = []
+## Weltzeit des nächsten `nachfrage_wandel`; 0, solange keines geplant ist (Story 013 plant das erste).
+var _wandel_s: int = 0
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -55,6 +60,32 @@ func zustand() -> FrachtZustand:
 ## Setzt die Lesesichten, aus denen Fracht die Laufzeit liest (Fracht Story 010).
 func lesesichten_setzen(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
+
+
+## Setzt die Phase je Paar für die Anziehung des Tages (Story 013 beim Gründen und Laden).
+func phasen_setzen(phasen: Array[int]) -> void:
+	_phasen = phasen.duplicate()
+
+
+## Weltzeit des nächsten geplanten `nachfrage_wandel`; 0, solange keines geplant ist.
+func naechster_wandel_s() -> int:
+	return _wandel_s
+
+
+## Merkt die Weltzeit des nächsten `nachfrage_wandel` (Story 013 beim Anlegen der Welt).
+func wandel_planen(zeit_s: int) -> void:
+	_wandel_s = zeit_s
+
+
+## Das geplante `nachfrage_wandel`, das der Host einreiht; leer, solange keines geplant ist.
+func geplante_ereignisse() -> Array[Ereignis]:
+	var liste: Array[Ereignis] = []
+	if _wandel_s > 0:
+		var ereignis: Ereignis = Ereignis.new()
+		ereignis.zeit = _wandel_s
+		ereignis.art = EREIGNIS_NACHFRAGE_WANDEL
+		liste.append(ereignis)
+	return liste
 
 
 ## Die API, die der Host unter `fracht` und der Rolle `FrachtApi` beim Kern anmeldet.
@@ -157,6 +188,8 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 func kopieren() -> Fachsystem:
 	var kopie: Fracht = Fracht.new(_einstellungen, _regeln)
 	kopie._zustand = _zustand.kopieren()
+	kopie._phasen = _phasen.duplicate()
+	kopie._wandel_s = _wandel_s
 	return kopie
 
 
@@ -185,9 +218,14 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
-## Bis die Stories 011 und 012 die Behandlung bauen, ist jedes Ereignis ein Fehlaufruf.
+## `nachfrage_wandel` wirkt (Story 011) und merkt den nächsten Tag; jede andere Art bleibt bis
+## Story 012 ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
-	fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+	if ereignis.art != EREIGNIS_NACHFRAGE_WANDEL:
+		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+		return
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	_wandel_s = NachfrageWandel.behandeln(_zustand, _regeln, _phasen, ereignis.zeit, zaehler)
 
 
 ## Setzt den Port am System und am Zustand, damit beide an E des Verlaufs melden.
