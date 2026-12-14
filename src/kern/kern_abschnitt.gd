@@ -6,13 +6,15 @@
 ## - `besitz`: Liste wie [method Besitz.abschnitt_schreiben] (Eingriffs-Zähler, 512 Laufnummern, Anzahl, Tripel).
 ## - `schlange`: Liste je Ereignis [code][phase, zeit, art, quelle, nummer, werte][/code] in Schlüsselordnung.
 ## - `laufend`: leer oder [code][hoch, tief][/code], die untere Grenze des laufenden Ereignisses.
+## Version 2 hängt im Platz [code][log_ende, log_beginn][/code] an (ADR-0002 §6, Nachtrag 2026-12-14). Die
+## Prüfsummen-Sicht des Kerns lässt sie weg: Das Log zählt nicht zur Prüfsumme. Ein Platz der Version 1 hat sie nicht.
 class_name KernAbschnitt
 extends RefCounted
 
 ## Schlüssel des Abschnitts.
 const SCHLUESSEL: StringName = &"kern"
 ## Version des Abschnitts.
-const VERSION: int = 1
+const VERSION: int = 2
 
 ## Fehlerzähler E; -1, wenn nicht gelesen.
 var fehler_wert: int = -1
@@ -20,11 +22,16 @@ var fehler_wert: int = -1
 var besitz: Besitz = null
 ## Warteschlange; null, wenn nicht gelesen.
 var schlange: EreignisWarteschlange = null
+## Erster Log-Index, den der Platz nicht mehr enthält; -1, wenn der Abschnitt ihn nicht trägt (Version 1).
+var log_ende: int = -1
+## Erster Log-Index, den das Log des Platzes enthält (GDD Regel 14); -1, wenn nicht gelesen.
+var log_beginn: int = -1
 
 
-## Schreibt E, Besitz und Warteschlange in [param schreiber].
+## Schreibt E, Besitz und Warteschlange in [param schreiber]; mit [param log_ende_] >= 0 folgen die
+## Log-Grenzen [param log_ende_] und [param log_beginn_].
 static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besitz,
-		schlange_: EreignisWarteschlange) -> void:
+		schlange_: EreignisWarteschlange, log_ende_: int = -1, log_beginn_: int = -1) -> void:
 	schreiber.ganzzahl(fehler)
 	var teil: AbschnittSchreiber = AbschnittSchreiber.new()
 	besitz_.abschnitt_schreiben(teil)
@@ -38,6 +45,9 @@ static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besit
 	schreiber.liste(liste)
 	var laufend: EreignisSchluessel = schlange_.laufender_schluessel()
 	schreiber.liste([] if laufend == null else [laufend.hoch, laufend.tief])
+	if log_ende_ >= 0:
+		schreiber.ganzzahl(log_ende_)
+		schreiber.ganzzahl(log_beginn_)
 
 
 ## Liest den Abschnitt; null, wenn er beschädigt ist (Form, Typ oder Wertebereich verletzt).
@@ -48,6 +58,11 @@ static func lesen(werte: Array) -> KernAbschnitt:
 	var besitz_werte: Array = leser.liste()
 	var eintraege: Array = leser.liste()
 	var laufend: Array = leser.liste()
+	if leser.ok() and not leser.am_ende():
+		ergebnis.log_ende = leser.ganzzahl()
+		ergebnis.log_beginn = leser.ganzzahl()
+		if ergebnis.log_beginn < 0 or ergebnis.log_beginn > ergebnis.log_ende:
+			return null
 	if not leser.ok() or not leser.am_ende() or ergebnis.fehler_wert < 0:
 		return null
 	ergebnis.besitz = _besitz_lesen(besitz_werte)

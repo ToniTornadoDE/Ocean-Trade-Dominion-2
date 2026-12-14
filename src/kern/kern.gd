@@ -109,6 +109,12 @@ var _kontroll_versuche_max: int = 0
 var _besuch: Besuch
 var _fenster: Fenster
 var _verwaltung: KontrollVerwaltung
+## Schalter `log_voll` (GDD Regel 14): Im Golden-Run und in der CI bleibt das Log ab Start vollständig; ein Platz
+## schreibt es dann ab dem ersten Eintrag, den der geladene Stand noch hat. Im Spielerbetrieb false.
+var log_voll: bool = false
+# Log-Grenzen für den Abschnitt `kern` des nächsten Platzes (siehe _nachhol_sichern); 0 bei einer neuen Welt.
+var _platz_log_ende: int = 0
+var _platz_log_beginn: int = 0
 # Phase je Ereignisart (Name auf Phase) der geladenen Regeldaten; leer, solange der Host sie nicht setzt.
 var _ereignisphasen: Dictionary = {}
 # true, wenn der geladene Platz eine andere regeldaten_version trug: Journal wirkt mit neuen Log-Indizes.
@@ -620,7 +626,10 @@ func module_in_ordnung() -> Array[Fachsystem]:
 ## Lässt jedes System seinen Abschnitt schreiben, in Systemordnung. Je System ein Schreiber mit
 ## Schlüssel und Version. Vorn steht der Abschnitt `kern` mit E, Besitz und Warteschlange
 ## ([KernAbschnitt], Story spielstand/044). Leer vor dem Start.
-func abschnitte_schreiben() -> Array[AbschnittSchreiber]:
+##
+## Mit [param mit_log_grenzen] hängt der Abschnitt `kern` `log_ende` und `log_beginn` des Platzes an
+## (Platz-Sicht, [method _abschnitte_werte]); ohne sie ist es die Prüfsummen-Sicht: das Log zählt nicht.
+func abschnitte_schreiben(mit_log_grenzen: bool = false) -> Array[AbschnittSchreiber]:
 	var abschnitte: Array[AbschnittSchreiber] = []
 	if _geordnet.is_empty():
 		return abschnitte
@@ -630,7 +639,8 @@ func abschnitte_schreiben() -> Array[AbschnittSchreiber]:
 	# Vor dem ersten Verlauf gilt der Anfangszustand: frische Zähler, leere Warteschlange.
 	KernAbschnitt.schreiben(kern_schreiber, _fehler_port.wert(),
 			_besitz if _besitz != null else Besitz.new(),
-			_schlange if _schlange != null else EreignisWarteschlange.new())
+			_schlange if _schlange != null else EreignisWarteschlange.new(),
+			_platz_log_ende if mit_log_grenzen else -1, _platz_log_beginn)
 	abschnitte.append(kern_schreiber)
 	for modul: Fachsystem in _geordnet:
 		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
@@ -751,7 +761,7 @@ func _fehler_merken(text: String) -> bool:
 # Abschnitte als Tabelle Schlüssel (Text) -> Werte, wie der SpeicherPort sie schreibt.
 func _abschnitte_werte() -> Dictionary:
 	var abschnitte: Dictionary = {}
-	for schreiber: AbschnittSchreiber in abschnitte_schreiben():
+	for schreiber: AbschnittSchreiber in abschnitte_schreiben(true):
 		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
 	return abschnitte
 
@@ -928,11 +938,9 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	# log_ende stammt nur aus dem geladenen Stand und seinem Journal, nie aus dem laufenden Log: In Live
 	# angenommene Kommandos zählen nicht für Regel 9 (Story spielstand/046, AC-2).
 	var log_ende: int = 0
-	var log_beginn: int = 0
 	var offene: Array[int] = []
 	if _stand != null:
 		log_ende = _stand.log_ende
-		log_beginn = _stand.log_beginn
 		var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 				_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis)
 		for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
@@ -945,6 +953,9 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
 	_platz_wartet = true
 	_platz_kandidat_s = _uhr.jetzt_s()
+	var log_beginn: int = _log_beginn_bestimmen(log_ende)
+	_platz_log_ende = log_ende
+	_platz_log_beginn = log_beginn
 	var abschnitte: Dictionary = _abschnitte_werte()
 	abschnitte[String(LOG_SCHLUESSEL)] = _log_abschnitt(log_beginn, log_ende)
 	_laden_holen().platz_sichern(abschnitte, kopf, log_ende)
@@ -953,16 +964,21 @@ func _nachhol_sichern(zeit_s: int) -> void:
 # Der Abschnitt `log` des Platzes: die Kommandos von [param beginn] bis [param ende] (ausschließlich) als Wertbaum.
 # Die Kommandoart steht als Text (Befund K1). Fehlt ein Eintrag im laufenden Log, endet der Abschnitt dort.
 func _log_abschnitt(beginn: int, ende: int) -> Array:
-	var teil: KommandoLog = KommandoLog.new()
-	for i: int in range(beginn, ende):
-		var kommando: Kommando = _log.eintrag(i) if _log != null else null
-		if kommando == null:
-			break
-		teil.anhaengen(kommando)
-	var baum: Array = teil.als_wertbaum()
-	for i: int in baum.size():
-		(baum[i] as Dictionary)["index"] = beginn + i
-	return baum
+	return _log.ab(beginn, ende) if _log != null else []
+
+
+# `log_beginn` nach GDD Regel 14: min(log_ende, kleinster Start eines Zwischenstands, kleinster Start eines
+# offenen Auftrags). Nicht unter dem ersten echten Eintrag des geladenen Logs: davor stehen nur Platzhalter.
+# Mit [member log_voll] bleibt es bei dieser Untergrenze.
+func _log_beginn_bestimmen(log_ende: int) -> int:
+	var untergrenze: int = _stand.log_beginn if _stand != null else 0
+	if log_voll:
+		return mini(untergrenze, log_ende)
+	var beginn: int = log_ende
+	if _verwaltung != null:
+		for start: int in _verwaltung.log_starts():
+			beginn = mini(beginn, start)
+	return clampi(beginn, mini(untergrenze, log_ende), log_ende)
 
 
 # Nach dem Laden: meldet das Ergebnis dem Gründungsablauf; bei L11 sperrt er jede Gründung.
@@ -1013,7 +1029,7 @@ func _auf_laden_bereit() -> void:
 	_laden_zeiten_uebernehmen(stand)
 	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
 	for _vor_beginn: int in stand.log_beginn:
-		_log.anhaengen(Kommando.new())
+		_log.anhaengen(Kommando.platzhalter_neu())
 	for eingearbeitet: Kommando in stand.log:
 		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
 	if stand.termine.is_valid():

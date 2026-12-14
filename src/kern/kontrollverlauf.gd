@@ -122,7 +122,7 @@ func _kennungen_uebernehmen(kommando: Kommando) -> void:
 
 
 func _wird_uebernommen(kommando: Kommando) -> bool:
-	if kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
+	if kommando.platzhalter or kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
 		return false
 	if _ohne_eingriff == Kennungen.KEIN_EINGRIFF:
 		return kommando.eingriff_id == Kennungen.KEIN_EINGRIFF

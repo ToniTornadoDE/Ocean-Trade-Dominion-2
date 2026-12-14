@@ -1,8 +1,8 @@
 ## Liest den Platz-Abschnitt `log` (Schlüssel [code]Kern.LOG_SCHLUESSEL[/code]) in die Felder
 ## `log`, `log_beginn` und `log_ende` des [LadeStand] (Story spielstand/046, GDD Regel 14).
 ##
-## `log_beginn` ist der Log-Index des ersten geschriebenen Eintrags (VORLÄUFIG: Die GDD-Formel braucht die
-## Startindizes der Zwischenstände und Aufträge; die kennt der Spielstand nicht, siehe Story 047). Die
+## `log_beginn` und `log_ende` stehen auch im Abschnitt `kern` ([KernAbschnitt]); dort gewinnen sie, damit sie
+## einen leeren Abschnitt `log` überstehen (Story 047). Hier gilt ohne sie der Index des ersten Eintrags. Die
 ## Kommandoart steht als Text im Abschnitt (K1); eine Nummer macht den Eintrag unlesbar.
 class_name LogAbschnittLeser
 extends RefCounted
@@ -39,9 +39,6 @@ static func _index(eintrag: Variant) -> int:
 	return index as int if typeof(index) == TYPE_INT else -1
 
 
-# Der Kern schreibt die Zeit unter "zeit" (KommandoLog.als_wertbaum); das Journal nutzt "zeitstempel".
+# Der Kern schreibt die Zeit wie das Journal unter "zeitstempel" (KommandoLog.als_wertbaum).
 static func _kommando_lesen(eintrag: Dictionary) -> Kommando:
-	var baum: Dictionary = eintrag.duplicate(true)
-	if not baum.has("zeitstempel") and baum.has("zeit"):
-		baum["zeitstempel"] = baum["zeit"]
-	return JournalWiedergabe.kommando_lesen(baum)
+	return JournalWiedergabe.kommando_lesen(eintrag)

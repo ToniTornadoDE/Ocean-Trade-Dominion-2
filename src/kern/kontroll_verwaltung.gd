@@ -176,6 +176,21 @@ func zwischenstand_zeiten() -> Array[int]:
 	return zeiten
 
 
+## Log-Indizes, die Zwischenstände und offene Aufträge noch brauchen (GDD Formel `log_beginn`:
+## `z.log_start` und `a.log_start`). Ein offener Auftrag braucht den Index seines Zwischenstands.
+func log_starts() -> Array[int]:
+	var starts: Array[int] = []
+	for z: Zwischenstand in _zwischenstaende:
+		starts.append(z.eingriff_log_index)
+	for a: KontrollAuftrag in _auftraege:
+		if a.status != STATUS_OFFEN:
+			continue
+		var z: Zwischenstand = _zwischenstand(a.t_z)
+		if z != null:
+			starts.append(z.eingriff_log_index)
+	return starts
+
+
 ## Abdruck der Zwischenstände: je Zwischenstand [code]t_z[/code], Log-Index und
 ## [method KernFork.zustand_pruefsumme]. Hängt von nichts ab, was die Verwaltung aus einer
 ## Klasse-B-Datei bekäme; eine geänderte Klasse-B-Datei ändert ihn nicht (GDD AC-48).

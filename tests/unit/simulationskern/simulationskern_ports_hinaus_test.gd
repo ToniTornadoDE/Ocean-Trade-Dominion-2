@@ -337,7 +337,9 @@ func test_kommando_traegt_zeitstempel_besitzer_art_nutzdaten_und_eingriff_id_ohn
 	assert_int(felder["besitzer"]["type"]).is_equal(TYPE_INT)
 	assert_int(felder["nutzdaten"]["type"]).is_equal(TYPE_DICTIONARY)
 	assert_int(felder["eingriff_id"]["type"]).is_equal(TYPE_INT)
-	assert_int(felder.size()).is_equal(5)
+	# Sechstes Feld: der Marker `platzhalter` (spielstand/047, AC-B8); er wird nie gespeichert.
+	assert_int(felder["platzhalter"]["type"]).is_equal(TYPE_BOOL)
+	assert_int(felder.size()).is_equal(6)
 	assert_bool(felder.has("phase") or felder.has("quelle")).is_false()
 
 

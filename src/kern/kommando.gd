@@ -17,3 +17,14 @@ var art: StringName = &""
 var nutzdaten: Dictionary = {}
 ## Eingriffs-ID: 0 für KI-Kommandos und nicht angenommene Kandidaten; die ID eines Spielereingriffs vergibt der Kern.
 var eingriff_id: int = 0
+## true bei einem Platzhalter (siehe [method platzhalter_neu]). Nie gespeichert, nie ausgeführt.
+var platzhalter: bool = false
+
+
+## Ein Platzhalter hält im Log den Index eines gekürzten Eintrags (unter `log_beginn`) frei, damit Position und
+## Log-Index übereinstimmen (ADR-0001 Entscheidung 2, Nachtrag 2026-12-14). Er steht nie im Platz, nie im
+## Wertbaum des Logs und nie in einem Wiedergabe-Lauf; jeder Leser des Logs überspringt ihn.
+static func platzhalter_neu() -> Kommando:
+	var kommando: Kommando = Kommando.new()
+	kommando.platzhalter = true
+	return kommando

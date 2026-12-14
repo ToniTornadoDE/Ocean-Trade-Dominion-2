@@ -63,15 +63,26 @@ func zaehler_laden(naechster: int) -> bool:
 
 
 ## Das Log als Wertbaum (Liste von Tabellen mit Text-Schlüsseln, bereit für [WertbaumKodierer]).
-## Die Kommandoart steht als Text unter "art", nie als Nummer (Befund K1). Nutzdaten werden
-## tief kopiert; Namen darin werden zu Text.
+## Die Kommandoart steht als Text unter "art", nie als Nummer (Befund K1); die Zeit steht unter
+## "zeitstempel", wie im Journal. Nutzdaten werden tief kopiert; Namen darin werden zu Text.
+## Platzhalter ([member Kommando.platzhalter]) fehlen; die übrigen behalten ihren Log-Index.
 func als_wertbaum() -> Array:
+	return ab(0, _eintraege.size())
+
+
+## Wie [method als_wertbaum], nur für die Log-Indizes von [param beginn] bis [param ende] (ausschließlich).
+## Endet an der ersten Lücke: außerhalb des Logs oder an einem Platzhalter.
+func ab(beginn: int, ende: int) -> Array:
 	var liste: Array = []
-	for i: int in _eintraege.size():
+	for i: int in range(maxi(beginn, 0), mini(ende, _eintraege.size())):
 		var kommando: Kommando = _eintraege[i]
+		if kommando.platzhalter:
+			if liste.is_empty():
+				continue
+			break
 		liste.append({
 			"index": i,
-			"zeit": kommando.zeitstempel,
+			"zeitstempel": kommando.zeitstempel,
 			"art": String(kommando.art),
 			"besitzer": kommando.besitzer,
 			"eingriff_id": kommando.eingriff_id,
@@ -88,6 +99,7 @@ static func kopiere_kommando(kommando: Kommando) -> Kommando:
 	kopie.art = kommando.art
 	kopie.nutzdaten = kommando.nutzdaten.duplicate(true)
 	kopie.eingriff_id = kommando.eingriff_id
+	kopie.platzhalter = kommando.platzhalter
 	return kopie
 
 

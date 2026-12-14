@@ -168,10 +168,8 @@ func _pipeline(l: Lauf) -> LadePipeline.Ergebnis:
 func _neu_laden(quelle: Lauf, log_ende: int) -> Lauf:
 	var e: LadePipeline.Ergebnis = _pipeline(quelle)
 	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
+	LogAbschnittHilfe.einsetzen(e, quelle.kommandos, log_ende)
 	var stand: LadeStand = quelle.spielstand.lade_stand_bauen(e)
-	for i: int in log_ende:
-		stand.log.append(KommandoLog.kopiere_kommando(quelle.kommandos[i]))
-	stand.log_ende = log_ende
 	stand.eintraege = JournalLeser.eintraege_lesen(_journal_werte(quelle))
 	var neu: Lauf = _lauf_bauen()
 	neu.sz.uhr.setzen(stand.kopf.spielzeit_s)

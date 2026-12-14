@@ -250,8 +250,8 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 	stand.kopf.journal_basis = ergebnis.platz.journal_basis
 	if ergebnis.migration == null:
 		return stand
-	_kern_uebernehmen(ergebnis, stand)
 	LogAbschnittLeser.uebernehmen(ergebnis.migration.abschnitte.get(Kern.LOG_SCHLUESSEL), stand)
+	_kern_uebernehmen(ergebnis, stand)
 	for schluessel: Variant in ergebnis.versionen.keys():
 		if not ergebnis.migration.abschnitte.has(schluessel):
 			continue
@@ -272,6 +272,9 @@ func _kern_uebernehmen(ergebnis: LadePipeline.Ergebnis, stand: LadeStand) -> voi
 	if kern == null:
 		return
 	stand.fehler_wert = kern.fehler_wert
+	if kern.log_ende >= 0:
+		stand.log_ende = kern.log_ende
+		stand.log_beginn = kern.log_beginn
 	stand.besitz = kern.besitz
 	stand.schlange = kern.schlange
 

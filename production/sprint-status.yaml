@@ -1554,11 +1554,11 @@ stories:
     name: "Feinschliff am Log-Abschnitt (Rest aus Story 046)"
     file: "production/epics/spielstand/story-047-log-abschnitt-feinschliff.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "simulationskern-050"
     name: "Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde (vier Teile)"
     file: "production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md"

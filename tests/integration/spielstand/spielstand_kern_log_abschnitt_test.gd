@@ -216,6 +216,7 @@ func _gesicherter_lauf(beginn: int) -> Lauf:
 	stand.log_ende = 2
 	var c: Lauf = _laden_aus(a, stand)
 	assert_str(c.kern.lade_grund()).is_equal(&"")
+	c.kern.log_voll = true
 	c.kern.sichtbarkeit_setzen(false)
 	return c
 
@@ -274,6 +275,7 @@ func test_ac1_unlesbarer_logeintrag_lehnt_der_kern_ab() -> void:
 func test_ac2_live_kommandos_zaehlen_nicht_fuer_regel_9() -> void:
 	var c: Lauf = _gesicherter_lauf(0)
 	var d: Lauf = _laden_aus(c, _stand_aus_platz(c))
+	d.kern.log_voll = true
 	_senden(d)
 	_senden(d)
 	d.kern.sichtbarkeit_setzen(true)
@@ -470,3 +472,98 @@ func test_ac7_l3_gilt_als_zur_anleitung_und_nicht_als_ohne_platz() -> void:
 		m.kern.laden_starten(func() -> LadeStand: return LadeStand.new())
 		assert_bool(m.kern.laden().zur_anleitung()).is_false()
 		assert_bool(m.kern.laden().ohne_platz()).is_true()
+
+
+# AC-B1: ohne Zwischenstand und Auftrag ist das Log nach dem Platz leer, beginn gleich ende (GDD Regel 14)
+func test_b1_ohne_zwischenstand_ist_log_beginn_gleich_log_ende() -> void:
+	var c: Lauf = _gesicherter_lauf(0)
+	c.kern.log_voll = false
+	c.kern.sichtbarkeit_setzen(true)
+	c.kern.sichtbarkeit_setzen(false)
+
+	var stand: LadeStand = _stand_aus_platz(c)
+
+	assert_int(stand.log_ende).is_equal(2)
+	assert_int(stand.log_beginn).is_equal(2)
+	assert_int(stand.log.size()).is_equal(0)
+
+
+# AC-B1: log_beginn ist der kleinste Start eines Zwischenstands
+func test_b1_zwischenstand_haelt_log_beginn_fest() -> void:
+	var c: Lauf = _gesicherter_lauf(0)
+	c.kern.log_voll = false
+	var verlauf: KernFork.Verlauf = KernFork.Verlauf.new()
+	verlauf.systeme = []
+	verlauf.schlange = EreignisWarteschlange.new()
+	verlauf.spielzeit = Spielzeit.new(0)
+	verlauf.fehler = Fehlerzaehler.new()
+	verlauf.besitz = Besitz.new()
+	verlauf.log = KommandoLog.new()
+	verlauf.zufall = ZufallZustand.new()
+	verlauf.lauf = EreignisLauf.new(verlauf.schlange, verlauf.spielzeit, verlauf.fehler, verlauf.systeme, 100)
+	var verwaltung: KontrollVerwaltung = c.kern.kontroll_verwaltung()
+	assert_object(verwaltung).is_not_null()
+	verwaltung.zwischenstand_anlegen(KernFork.erzeugen(&"zwischenstand", KernFork.KEIN_ERSATZ, verlauf), 1)
+	c.kern.sichtbarkeit_setzen(true)
+	c.kern.sichtbarkeit_setzen(false)
+
+	var stand: LadeStand = _stand_aus_platz(c)
+
+	assert_int(stand.log_beginn).is_equal(1)
+	assert_int(stand.log_ende).is_equal(2)
+	assert_int(stand.log.size()).is_equal(1)
+
+
+# AC-B2 und AC-B7: ein leerer Abschnitt log verliert log_ende nicht; kein Eintrag darunter wird wiedergegeben
+func test_b2_leerer_log_abschnitt_behaelt_log_ende_aus_dem_kern_abschnitt() -> void:
+	var a: Lauf = _lauf_bauen()
+	_ablauf_bis_platz(a)
+	assert_int(_platz_schreiben(a)).is_greater(0)
+	var e: LadePipeline.Ergebnis = _pipeline(a)
+	e.migration.abschnitte[Kern.LOG_SCHLUESSEL] = []
+	LogAbschnittHilfe.grenzen_setzen(e, 10, 10)
+
+	var stand: LadeStand = a.spielstand.lade_stand_bauen(e)
+
+	assert_int(stand.log_ende).is_equal(10)
+	assert_int(stand.log_beginn).is_equal(10)
+	var darunter: Array[JournalWiedergabe.Eintrag] = [
+			JournalWiedergabe.Eintrag.aus_kommando(5, stand.kopf.journal_basis, a.kommandos[0])]
+	assert_int(JournalWiedergabe.auswaehlen(darunter, stand.log_ende, stand.kopf.journal_basis).size()).is_equal(0)
+	stand.eintraege = darunter
+	assert_str(_laden_aus(a, stand).kern.lade_grund()).is_equal(&"")
+
+
+# AC-B3: ein Schlüssel für die Zeit, im Log wie im Journal
+func test_b3_log_wertbaum_nutzt_zeitstempel_und_ist_ohne_umweg_lesbar() -> void:
+	var log: KommandoLog = KommandoLog.new()
+	var k: Kommando = Kommando.new()
+	k.art = ART
+	k.besitzer = KommandoDienst.BESITZER_SPIELER
+	k.zeitstempel = 77
+	log.anhaengen(k)
+
+	var eintrag: Dictionary = log.als_wertbaum()[0] as Dictionary
+	var gelesen: Kommando = JournalWiedergabe.kommando_lesen(eintrag)
+
+	assert_bool(eintrag.has("zeit")).is_false()
+	assert_int(eintrag["zeitstempel"] as int).is_equal(77)
+	assert_int(gelesen.zeitstempel).is_equal(77)
+
+
+# AC-B8: Platzhalter unter log_beginn stehen nie im Wertbaum, im Platz oder in der Wiedergabe
+func test_b8_platzhalter_gelangen_nie_in_wertbaum_oder_platz() -> void:
+	var c: Lauf = _gesicherter_lauf(1)
+	var log: KommandoLog = c.kern._log
+
+	assert_bool(log.eintrag(0).platzhalter).is_true()
+	assert_bool(log.eintrag(1).platzhalter).is_false()
+	var baum: Array = log.als_wertbaum()
+	assert_int(baum.size()).is_equal(1)
+	assert_int((baum[0] as Dictionary)["index"] as int).is_equal(1)
+	assert_int(log.ab(0, 1).size()).is_equal(0)
+	assert_bool(KommandoLog.kopiere_kommando(log.eintrag(0)).platzhalter).is_true()
+	var platz: Array = _pipeline(c).migration.abschnitte[Kern.LOG_SCHLUESSEL] as Array
+	assert_int(platz.size()).is_equal(1)
+	assert_int((platz[0] as Dictionary)["index"] as int).is_equal(1)
+	assert_str(String((platz[0] as Dictionary)["art"])).is_equal(String(ART))
