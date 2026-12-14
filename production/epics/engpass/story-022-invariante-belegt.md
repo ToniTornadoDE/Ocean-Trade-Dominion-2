@@ -37,6 +37,7 @@ Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft. Di
 - [ ] GIVEN `belegt` gleich der Zahl der Schiffe Am Kai je Paar, WHEN `invarianten()` läuft, THEN meldet sie keinen Verstoß.
 - [ ] GIVEN `belegt` 2 und ein Schiff Am Kai in der Lesesicht von Schiffe, WHEN `invarianten()` läuft, THEN meldet sie einen Verstoß mit Besitzer und Hafen; Zustand und P bleiben unverändert.
 - [ ] GIVEN einen Verstoß nach dem Laden im Spielerbetrieb, WHEN die Invarianten laufen, THEN steigt E um 1 je verletzter Invariante, das Laden gelingt.
+- [ ] **AC-B1** (Übertrag aus Story 010, AC-15) GIVEN S1 am Kai, WHEN `kai_anfragen(S1)` kommt, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert und E steigt um 1; GIVEN zwei Schiffe am Kai, WHEN S1 doppelt `kai_freigeben` ruft, THEN gilt die zweite Freigabe als Fehlaufruf (E + 1, `belegt` bleibt 1). Braucht Lesesicht „Schiff am Kai“ aus Schiffe, Entscheidung technical-director offen.
 
 ---
 

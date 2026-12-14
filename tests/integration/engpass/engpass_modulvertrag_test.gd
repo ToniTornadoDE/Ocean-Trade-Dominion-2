@@ -155,9 +155,12 @@ func test_lade_regeln_hat_drei_felder_und_ruempfe_melden_keinen_fehler() -> void
 	assert_int(r.wahl).is_equal(LadeRegeln.Wahl.AELTESTE)
 	assert_int(r.hoechstmenge_teu).is_equal(LadeRegeln.KEINE)
 	assert_int(r.umstieg_grenze_teu).is_equal(600)
+	# `lade_regeln` meldet keinen Fehler. Auf leerem Zustand sind `kai_freigeben` und `kai_verlassen`
+	# seit Engpass Story 010 Fehlaufrufe: je einer in E, und die Rümpfe laufen bis zur Meldung durch.
+	assert_int(a.kern.fehler_wert()).is_equal(0)
 	a.haus.api().kai_freigeben(1, 2)
 	a.haus.api().kai_verlassen(1, 2)
-	assert_int(a.kern.fehler_wert()).is_equal(0)
+	assert_int(a.kern.fehler_wert()).is_equal(2)
 
 
 func test_scan_keine_konkrete_klasse_eines_anderen_fachsystems() -> void:

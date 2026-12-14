@@ -42,6 +42,12 @@ const FEHLER_TIEFE: StringName = &"engpass_aufrufbaum_zu_tief"
 ## Tiefengrenze: höchstens so viele ineinander liegende `kai_freigeben` (Schiffe, Engpass, Schiffe,
 ## Engpass sind vier Ebenen; ein drittes `kai_freigeben` wäre die fünfte).
 const FREIGABE_TIEFE_MAX: int = 2
+## Fehlerart: `kai_anfragen` für ein Schiff, das schon in der Warteschlange des Paars steht.
+const FEHLER_ANFRAGE_DOPPELT: StringName = &"engpass_anfrage_doppelt"
+## Fehlerart: `kai_freigeben` ohne Eintrag, bei `belegt` 0 oder für ein wartendes Schiff.
+const FEHLER_FREIGABE_OHNE_KAI: StringName = &"engpass_freigabe_ohne_kai"
+## Fehlerart: `kai_verlassen` für ein Schiff, das nicht wartet.
+const FEHLER_VERLASSEN_OHNE_WARTEN: StringName = &"engpass_verlassen_ohne_warten"
 ## Fehlerart: ein Ereignis erreicht Engpass, das keine eigenen Ereignisarten hat.
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 
@@ -234,10 +240,11 @@ func eintrag_bereinigen(besitzer: int, hafen: int) -> void:
 
 ## `kai_anfragen` (Story 008; GDD Regel 3). Der Besitzer des Schiffs folgt aus seiner `quelle`; ein
 ## Schiff belegt nur Kais seines Besitzers. Ist `belegt < kais`, steigt `belegt` um 1 und die Antwort
-## ist `AM_KAI`. Sonst kommt das Schiff mit `anfrage_t` gleich der Laufzeit in die Warteschlange
+## ist `AM_KAI`. Steht das Schiff schon in der Warteschlange, ist das ein Fehlaufruf (Story 010):
+## nichts ändert sich, E steigt. Ein Schiff, das schon am Kai liegt, erkennt Engpass nicht: der Zustand
+## führt dafür keine Liste (offener Punkt von Story 010). Sonst kommt das Schiff mit `anfrage_t` gleich der Laufzeit in die Warteschlange
 ## seines Besitzers; war sie leer, gilt `stau_seit` gleich der Laufzeit. Ohne Besitzer (ungültige
-## `quelle`) oder ohne Kais am Hafen ändert sich nichts, die Antwort ist `WARTEN`; die Fehlaufrufe
-## behandelt Story 010.
+## `quelle`) oder ohne Kais am Hafen ändert sich nichts, die Antwort ist `WARTEN`.
 func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 	var besitzer: int = Kennungen.besitzer_von(schiff)
 	if kais_von(besitzer, hafen) == 0:
@@ -250,6 +257,9 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 	if p == null:
 		p = EngpassZustand.EngpassPaar.new()
 		_zustand.paar_setzen(besitzer, hafen, p)
+	if _wartet(p, schiff):
+		fehler_melden(FEHLER_ANFRAGE_DOPPELT, schiff)
+		return EngpassApi.Antwort.WARTEN
 	if p.belegt < kais_von(besitzer, hafen):
 		p.belegt += 1
 		return EngpassApi.Antwort.AM_KAI
@@ -260,21 +270,39 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 
 
 ## `kai_freigeben` (Story 009; GDD Regel 4): `belegt` sinkt um 1, danach weist [method zuweisen] zu.
-## Ohne Besitzer, ohne Eintrag oder bei `belegt` 0 ändert sich nichts (Fehlaufrufe: Story 010). Eine
-## fünfte Ebene im Aufrufbaum bricht ab: E steigt, der Zustand bleibt (ADR-0005 §8).
+## Ohne Eintrag, bei `belegt` 0 oder für ein wartendes Schiff ändert sich nichts und E steigt
+## (Story 010; so auch die zweite von zwei Freigaben desselben Schiffs, wenn sonst niemand am Kai
+## liegt). Eine fünfte Ebene im Aufrufbaum bricht ab: E steigt, der Zustand bleibt (ADR-0005 §8).
 func kai_freigeben(schiff: int, hafen: int) -> void:
 	if _freigabe_tiefe >= FREIGABE_TIEFE_MAX:
 		fehler_melden(FEHLER_TIEFE, schiff)
 		return
 	var besitzer: int = Kennungen.besitzer_von(schiff)
 	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
-	if p == null or p.belegt <= 0:
+	if p == null or p.belegt <= 0 or _wartet(p, schiff):
+		fehler_melden(FEHLER_FREIGABE_OHNE_KAI, schiff)
 		return
 	_freigabe_tiefe += 1
 	p.belegt -= 1
 	zuweisen(besitzer, hafen)
 	eintrag_bereinigen(besitzer, hafen)
 	_freigabe_tiefe -= 1
+
+
+## `kai_verlassen` (Story 010; GDD Regel 5): das wartende Schiff verlässt die Warteschlange seines
+## Besitzers, `belegt` bleibt. Ist sie danach leer, gilt `stau_seit` gleich `KEINE`. Wartet das Schiff
+## nicht (auch ohne Eintrag), ändert sich nichts und E steigt. Kein `kai_zugewiesen`.
+func kai_verlassen(schiff: int, hafen: int) -> void:
+	var besitzer: int = Kennungen.besitzer_von(schiff)
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	var anfrage: EngpassZustand.EngpassAnfrage = null if p == null else _anfrage_von(p, schiff)
+	if anfrage == null:
+		fehler_melden(FEHLER_VERLASSEN_OHNE_WARTEN, schiff)
+		return
+	p.warteschlange.erase(anfrage)
+	if p.warteschlange.is_empty():
+		p.stau_seit = EngpassZustand.KEINE
+	eintrag_bereinigen(besitzer, hafen)
 
 
 ## Weist Wartende Schiff für Schiff zu, solange `belegt < kais` und die Warteschlange nicht leer ist
@@ -368,6 +396,19 @@ func _ist_standard(g: EngpassZustand.EngpassGrundsaetze) -> bool:
 			and g.bei_stau == EngpassZustand.BEI_STAU_WAHLEN[0]
 
 
+# Wahr, wenn [param schiff] in der Warteschlange von [param paar] steht.
+func _wartet(paar: EngpassZustand.EngpassPaar, schiff: int) -> bool:
+	return _anfrage_von(paar, schiff) != null
+
+
+# Die Anfrage des Schiffs in der Warteschlange; null, wenn es nicht wartet.
+func _anfrage_von(paar: EngpassZustand.EngpassPaar, schiff: int) -> EngpassZustand.EngpassAnfrage:
+	for a: EngpassZustand.EngpassAnfrage in paar.warteschlange:
+		if a.schiff == schiff:
+			return a
+	return null
+
+
 # Ordnung der Warteschlange: nach `quelle`, bei Gleichstand nach Schiff.
 func _anfrage_vor(a: EngpassZustand.EngpassAnfrage, b: EngpassZustand.EngpassAnfrage) -> bool:
 	if a.quelle != b.quelle:
@@ -454,8 +495,8 @@ class Aufrufe:
 		_haus.kai_freigeben(schiff, hafen)
 
 
-	func kai_verlassen(_schiff: int, _hafen: int) -> void:
-		return
+	func kai_verlassen(schiff: int, hafen: int) -> void:
+		_haus.kai_verlassen(schiff, hafen)
 
 
 	func kais_setzen_pruefen(_hafen: int, _zahl: int) -> PruefErgebnis:
