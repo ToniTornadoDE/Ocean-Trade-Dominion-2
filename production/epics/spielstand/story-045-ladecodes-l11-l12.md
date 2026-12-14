@@ -28,8 +28,8 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** GIVEN der Platz ist woanders geöffnet, WHEN geladen wird, THEN trägt das Ergebnis den Code L11 `woanders_geoeffnet`, `Laden.gescheitert()` ist true, der Spielstand ist gesperrt und eine Gründung liefert −1.
-- [ ] **AC-2** GIVEN das Lesen des Speichers scheitert, WHEN geladen wird, THEN trägt das Ergebnis den Code L12 `lesen_gescheitert`, `Laden.gescheitert()` ist true, der Zustand ist „Laden gescheitert“ und eine Gründung ist erlaubt.
+- [x] **AC-1** GIVEN der Platz ist woanders geöffnet, WHEN geladen wird, THEN trägt das Ergebnis den Code L11 `woanders_geoeffnet`, `Laden.gescheitert()` ist true, der Spielstand ist gesperrt und eine Gründung liefert −1.
+- [x] **AC-2** GIVEN das Lesen des Speichers scheitert, WHEN geladen wird, THEN trägt das Ergebnis den Code L12 `lesen_gescheitert`, `Laden.gescheitert()` ist true, der Zustand ist „Laden gescheitert“ und eine Gründung ist erlaubt.
 - [x] **AC-3** GIVEN alle Ladeausgänge L1 bis L12, WHEN sie ausgewertet werden, THEN trägt keiner den Code `&""`, und genau eines der Prädikate `bereit`, `ohne_platz`, `gescheitert` ist true; Ausnahme L6 (beide Plätze beschädigt), das nach AC-42 und AC-46 des Simulationskerns zugleich `ohne_platz` und `gescheitert` ist (Koordinator 2026-12-14 nach Empfehlung).
 
 ---
