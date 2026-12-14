@@ -34,6 +34,7 @@
 
 - [ ] **AC-26** GIVEN ein Platz mit gekürztem Log plus Journal, WHEN neu geladen und weitergerechnet wird, THEN gleicht die Prüfsumme des Simulationszustands dem ununterbrochenen Lauf; in einem Build mit `log_voll` beginnt das Log bei `log_beginn` des Platzes.
 - [ ] **AC-21** GIVEN ein `FS`, der Lese-Schreib-Transaktionen mit überlappendem Umfang wie IndexedDB nacheinander startet, und ein Platzschreiben, auf das er nicht antwortet, WHEN `platz_frist_ms` sichtbare Zeit vergeht, THEN gilt „nicht gesichert“, der Kern rechnet weiter, das Protokoll zeigt keine zweite Platztransaktion, und ein Spielerkommando in dieser Zeit wird im Journal bestätigt. Bestätigt `FS` danach die alte Transaktion, endet „nicht gesichert“, und der Platz lädt als gültig; meldet `FS` stattdessen `onabort`, geht der nächste Versuch auf denselben Platz.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, verschoben aus spielstand/032 AC-18) GIVEN Live mit sichtbarem Tab und offenen Journal-Einträgen, WHEN `V` den Tab versteckt und der zusätzliche Platzversuch bestätigt wird, THEN zählen die im Platz enthaltenen Journal-Einträge für Regel 9 (sie gelten als gesichert und werden nicht erneut wiedergegeben).
 - [ ] Ein Journal und ein Log mit Kommandos tragen die Kommandoart als Namen: ein Test liest den gespeicherten Wertbaum und prüft Text statt Nummer (Quelle: Befund K1; ADR-0002 §3).
 
 ---

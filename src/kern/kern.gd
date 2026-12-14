@@ -69,6 +69,15 @@ var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
 var _lesesichten: LesesichtRegister = LesesichtRegister.new()
 var _nachhol_sicherung_s: int = 0
+# Platzsicherung (Spielstand AC-17, AC-18): Wanduhr der letzten bestätigten Sicherung, wartender Auftrag,
+# Uhrstand des wartenden Auftrags, unbestätigtes Verstecken, einmaliger Versuch am ersten Ereignisrand.
+var _t_platz_ok_s: int = 0
+var _platz_wartet: bool = false
+var _platz_kandidat_s: int = 0
+var _nachsichern: bool = false
+# Letztes Ladeergebnis; der Gründungsablauf erhält es bei jeder Antwort und bei seiner Anlage (Story 045, AC-1).
+var _lade_ergebnis: LadeErgebnis = null
+var _rand_offen: bool = false
 var _ereignisse_je_sekunde_max: int = 0
 var _sichtbar_ms: int = 0
 var _sichtbar_bekannt: bool = false
@@ -107,6 +116,7 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 	_hausfarben = hausfarben
 	_einstellungen = einstellungen
 	_einstellungen.einfrieren()
+	_speicher.geschrieben.connect(_auf_geschrieben)
 	if not _einstellungen.ist_gueltig():
 		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
 
@@ -182,6 +192,7 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 	if _rechnet:
 		_zustand.zeigen()
 		_oeffnen_pruefen()
+		_rand_sicherung_vormerken()
 
 
 ## Übernimmt die Klasse-B-Werte des Kerns aus dem Block `klasse_b` der Klasse-B-Datei (Name auf Text, ADR-0004 §2).
@@ -263,6 +274,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_maschine_bauen()
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
 				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
+		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
 
@@ -377,6 +389,7 @@ func auf_zielzeit_vorruecken() -> bool:
 		_nachholen.starten(zielzeit_s())
 	while _nachholen.laeuft():
 		_nachholen.scheibe_rechnen()
+	_nachholen_ende_sichern(true)
 	return _spielzeit.sekunden() != vorher
 
 
@@ -385,7 +398,10 @@ func auf_zielzeit_vorruecken() -> bool:
 func nachholen_scheibe() -> int:
 	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN or _frist_sperrt():
 		return 0
-	return _nachholen.scheibe_rechnen()
+	var war_laufend: bool = _nachholen.laeuft()
+	var gelaufen: int = _nachholen.scheibe_rechnen()
+	_nachholen_ende_sichern(war_laufend)
+	return gelaufen
 
 
 ## Setzt [code]nachhol_sicherung_s[/code] (Klasse B, Sekunden). VORLÄUFIG wie [method rueckstand_max_setzen].
@@ -613,14 +629,12 @@ func _uhr_lesen() -> void:
 	_scheiben_geplant = 0 if _spielzeit.abwesenheit(_uhr_s) == 0 else -1
 
 
-# Sicherung beim Verstecken: ein Platz und zuletzt_aktiv (Uhr), beide über den SpeicherPort.
+# Sicherung beim Verstecken: ein zusätzlicher Platzversuch über den Ablauf [Laden] (Regel 9 zählt ihn bei
+# Bestätigung) und zuletzt_aktiv (Uhr), beide über den SpeicherPort. t_platz_ok ändert sich erst mit der
+# Bestätigung; bleibt sie aus, schreibt der Kern nach dem Zeigen am ersten Ereignisrand (Regel 7).
 func _sichern() -> void:
-	var abschnitte: Dictionary = _abschnitte_werte()
-	var kopf: PlatzKopf = PlatzKopf.new()
-	kopf.spielzeit_s = _spielzeit.sekunden()
-	if _regeln != null:
-		kopf.regeldaten_version = _regeln.version()
-	_speicher.platz_schreiben(abschnitte, kopf)
+	_nachsichern = true
+	_nachhol_sichern(_spielzeit.sekunden())
 	var uhr_s: int = _uhr.jetzt_s()
 	if Spielzeit.ist_gueltig(uhr_s):
 		_speicher.klein_schreiben(&"zuletzt_aktiv", uhr_s)
@@ -774,9 +788,61 @@ func _gruendung_verwerfen(start_s: int) -> void:
 
 # Der Kern hängt den Sicherungs-Seam selbst an (Story 048); ohne Frist bleibt er ungebunden.
 func _sicherung_binden() -> void:
-	if _nachholen == null or _nachhol_sicherung_s < 1:
+	if _nachholen == null:
 		return
-	_nachholen.sicherung_anbinden(_nachhol_sichern, _nachhol_sicherung_s * 1000)
+	if _rand_offen:
+		_nachholen.sicherung_anbinden(_nachhol_haken, 1)
+		return
+	if _nachhol_sicherung_s < 1:
+		return
+	_nachholen.sicherung_anbinden(_nachhol_haken, _nachhol_sicherung_s * 1000)
+
+
+## Wanduhr (Sekunden) der letzten bestätigten Platzsicherung; 0, solange keine bestätigt ist. Nur der Kern
+## setzt sie (Spielstand Regel 7); sie ändert sich erst mit der Bestätigung von [code]oncomplete[/code].
+func t_platz_ok_s() -> int:
+	return _t_platz_ok_s
+
+
+## true, solange das Verstecken keinen bestätigten Platz brachte und der Kern am ersten Ereignisrand nach dem
+## Wiedersichtbarwerden einen neuen schreibt.
+func platz_nachzusichern() -> bool:
+	return _nachsichern
+
+
+# Haken des Nachholens: der erste Ereignisrand nach dem Zeigen ist fällig, auch vor Ablauf der Frist.
+func _nachhol_haken(zeit_s: int) -> void:
+	if _rand_offen:
+		if _speicher.schreibt():
+			return
+		_rand_offen = false
+		_nachholen.sicherung_anbinden(_nachhol_haken, _nachhol_sicherung_s * 1000)
+	_nachhol_sichern(zeit_s)
+
+
+# Nach dem Wiedersichtbarwerden: war das Verstecken unbestätigt, wird der Platz am ersten Ereignisrand geschrieben.
+func _rand_sicherung_vormerken() -> void:
+	if not _nachsichern:
+		return
+	_rand_offen = true
+	_sicherung_binden()
+
+
+# Antwort des Speichers: bestätigt ein Platzauftrag, wird t_platz_ok gesetzt und „nicht gesichert“ endet.
+func _auf_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:
+	if not _platz_wartet or _speicher.schreibt():
+		return
+	_platz_wartet = false
+	if ergebnis == &"ok":
+		_t_platz_ok_s = _platz_kandidat_s
+		_nachsichern = false
+
+
+# Ende des Nachholens (Regel 7): ein Platz, sofern die Frist gebunden ist und kein Eintrag offen ist.
+func _nachholen_ende_sichern(war_laufend: bool) -> void:
+	if not war_laufend or _nachholen.laeuft() or _nachhol_sicherung_s < 1 or _frist_sperrt():
+		return
+	_nachhol_sichern(_spielzeit.sekunden())
 
 
 # Sicherungs-Haken am Ereignisrand: schreibt einen Platz über den Ablauf [Laden], damit das Journal
@@ -798,7 +864,16 @@ func _nachhol_sichern(zeit_s: int) -> void:
 				offene.append(eintrag.generation)
 	var version: int = _regeln.version() if _regeln != null else 0
 	var kopf: PlatzKopf = Nachholen.sicherung_kopf(zeit_s, _speicher.generation(), offene, version)
+	_platz_wartet = true
+	_platz_kandidat_s = _uhr.jetzt_s()
 	_laden_holen().platz_sichern(_abschnitte_werte(), kopf, log_ende)
+
+
+# Nach dem Laden: meldet das Ergebnis dem Gründungsablauf; bei L11 sperrt er jede Gründung.
+func _auf_laden_abgeschlossen(_bereit: bool) -> void:
+	_lade_ergebnis = _laden.ergebnis()
+	if _gruendung != null:
+		_gruendung.laden_ausgewertet(_lade_ergebnis)
 
 
 # Der Laden-Ablauf des Kerns, einmal angelegt und an die Übernahme gebunden.
@@ -806,6 +881,7 @@ func _laden_holen() -> Laden:
 	if _laden == null:
 		_laden = Laden.new(_speicher)
 		_laden.uebernahme_anbinden(_auf_laden_bereit)
+		_laden.abgeschlossen.connect(_auf_laden_abgeschlossen)
 	return _laden
 
 

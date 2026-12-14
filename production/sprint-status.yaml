@@ -1313,11 +1313,11 @@ stories:
     name: "Mit dem Kern — Sicherungspunkte (Nachholen, Verstecken)"
     file: "production/epics/spielstand/story-032-kern-sicherungspunkte.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf spielstand-044"
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-010"
     name: "Prüfketten wirkungsfrei am Kern, Annahme und Phase 255"
     file: "production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md"
