@@ -1,12 +1,12 @@
 # Story 015: Bediente Linien und Neurechnen des Wegplans genau einmal
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-27** GIVEN Netz `WP` und `wegplan_rechnungen` = k, WHEN 50 `ladung_holen`, 50 `ladung_abgeben` und 2 Spieltage mit Entstehung laufen, THEN bleibt der Zähler k. Legt Liniennetz danach S = [2, 4] an und `SR-Double` ruft kein `linie_bedient`, bleibt er k; mit `linie_bedient(S, ja)`, Auflösen von L und `linie_bedient(M, nein)` ist er k + 3; danach bleibt er k + 3 bei `takt_setzen` für Q, einem zweiten `linie_bedient(M, nein)` und dem Auflösen der unbedienten Linie M.
-- [ ] **AC-74** GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4 und `wegplan_rechnungen` = k, WHEN im selben Kommando Liniennetz M auflöst und `SR-Double` `linie_bedient(M, nein)` ruft, im ersten Lauf in dieser Reihenfolge und im zweiten umgekehrt, THEN ist der Zähler in beiden Läufen k + 1, 3→5 führt über Q `hin`, und P ist am Ende beider Läufe gleich.
+- [x] **AC-27** GIVEN Netz `WP` und `wegplan_rechnungen` = k, WHEN 50 `ladung_holen`, 50 `ladung_abgeben` und 2 Spieltage mit Entstehung laufen, THEN bleibt der Zähler k. Legt Liniennetz danach S = [2, 4] an und `SR-Double` ruft kein `linie_bedient`, bleibt er k; mit `linie_bedient(S, ja)`, Auflösen von L und `linie_bedient(M, nein)` ist er k + 3; danach bleibt er k + 3 bei `takt_setzen` für Q, einem zweiten `linie_bedient(M, nein)` und dem Auflösen der unbedienten Linie M.
+- [x] **AC-74** (Zähler, Plan und Reihenfolge belegt; Klausel „Ladung nach 4 ist Welt-Ladung“ übertragen nach fracht/016 AC-B1) GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4 und `wegplan_rechnungen` = k, WHEN im selben Kommando Liniennetz M auflöst und `SR-Double` `linie_bedient(M, nein)` ruft, im ersten Lauf in dieser Reihenfolge und im zweiten umgekehrt, THEN ist der Zähler in beiden Läufen k + 1, 3→5 führt über Q `hin`, und P ist am Ende beider Läufe gleich.
 
 ---
 
@@ -74,7 +74,7 @@ Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_wegplan_neurechnen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_wegplan_neurechnen_test.gd` (5 Tests, grün)
 
 ---
 
@@ -110,3 +110,14 @@ Nur die Entscheidung „unbekannte Distanz“ ist umgesetzt. AC-27 und AC-74 (Ne
 - `src/systeme/schiffe/zuteilung_auswahl.gd` (Lane S, nur der Verweis): `DISTANZ_UNBEKANNT` verweist auf `WeltLeser`, `distanz_zum_wendehafen` prüft mit `hat_distanz`.
 - Test: `tests/unit/fracht/fracht_wegplan_test.gd::test_unbekannte_distanz_kante_entfaellt` (rot vor der Umsetzung, danach grün).
 - Kein Eintrag an den FehlerPort, wie entschieden.
+
+
+## Completion Notes (Stand 2026-12-14, nicht abgeschlossen)
+
+**Umgesetzt**: `WegplanCache` (`wegplan_cache.gd`) führt Schmutzmarke, Mengenvergleich je Besitzer und den Zähler. `Fracht` hat `welt_setzen`, `wegplan_lesen(besitzer)`, `wegplan_rechnungen()` und `abschluss_nach_aufruf()`. `linie_bedient` schreibt die Menge im Zustand (nur bei Änderung), `linie_angelegt` und `linie_aufgeloest` setzen nur die Marke.
+**Tests**: AC-27 `test_ac27_zaehler_folgt_der_menge_aktiver_und_bedienter_linien`; AC-74 `test_ac74_aufloesen_und_unbedient_rechnet_genau_einmal` (beide Reihenfolgen, gleicher Plan P); dazu Hook, Ruf ohne Änderung, Besitzer ohne Linie.
+**Offen**: AC-74 „Ladung nach 4 ist Welt-Ladung“ (Story 016). Neubau nach Laden und Fork (Story 017): `abschnitt_lesen` setzt nur die Marke, der Fork bekommt einen frischen Cache.
+**Eigene Entscheidungen**: Der Zähler zählt je Besitzer (eine Rechnung für jeden Besitzer, dessen Menge sich ändert; die erste Rechnung zählt). Weltdaten kommen über `Fracht.welt_setzen` statt über den Konstruktor, weil viele Aufrufer `Fracht.new` nutzen. Die Menge aktiver Linien liest Fracht beim Lesen aus `LiniennetzLesesicht` (Schlüssel `&"liniennetz"`); die Reihenfolge der Meldungen ändert nichts. Ohne Sicht bleibt die Marke stehen.
+**Reviewed by**: self, no independent review (Selbstprüfung nach code-review und story-done, keine Helfer gestartet).
+
+**Abschluss (Koordinator, 2026-12-14)**: Klausel „Welt-Ladung“ aus AC-74 freigegeben nach fracht/016 AC-B1 übertragen; AC-27 und der übrige Teil von AC-74 sind belegt. Status Complete. Die Gesamtsuite prüft der Koordinator am Sprintende.

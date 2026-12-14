@@ -64,6 +64,8 @@ var _zufall_rein: Callable = Callable()
 ## Quelle als Objekt (Story 026 AC-B1): hält sie am Leben, und der Fork bekommt eine eigene Kopie.
 ## Ohne sie teilt der Fork die Callables des Originals.
 var _zufall_quelle: FrachtZufallsQuelle = null
+## Wegplan je Besitzer als abgeleiteter Cache (Story 015); nicht im Abschnitt, nach Fork und Laden neu.
+var _wegplan: WegplanCache = WegplanCache.new()
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -76,6 +78,36 @@ func _init(einstellungen: KernEinstellungen, regeln: FrachtRegeln) -> void:
 ## Der Zustand, zum Lesen für Tests und Lesesichten.
 func zustand() -> FrachtZustand:
 	return _zustand
+
+
+## Setzt die Weltdaten, aus denen der Wegplan die Distanzen liest (Story 015). Verwirft den Cache.
+func welt_setzen(welt: WeltLeser) -> void:
+	_wegplan.welt_setzen(welt)
+
+
+## Wegplan von [param besitzer] (Story 015, GDD Regel 8). Bei gesetzter Schmutzmarke rechnet Fracht vor
+## der Antwort neu, aber nur für Besitzer, deren Menge aktiver und bedienter Linien sich geändert hat.
+## Ein Besitzer ohne solche Linie erhält einen leeren Plan.
+func wegplan_lesen(besitzer: int) -> Wegplan:
+	return _wegplan.lesen(besitzer, _liniennetz_sicht(), _zustand.bediente_linien())
+
+
+## Test-Seam `wegplan_rechnungen` (ADR-0008): Zahl der Wegplan-Neuberechnungen, je Besitzer gezählt.
+func wegplan_rechnungen() -> int:
+	return _wegplan.rechnungen()
+
+
+## Hook (ADR-0005 §2): rechnet eine übrig gebliebene Schmutzmarke nach dem Kommando oder Ereignis
+## genau einmal ab.
+func abschluss_nach_aufruf() -> void:
+	_wegplan.aktualisieren(_liniennetz_sicht(), _zustand.bediente_linien())
+
+
+# Lesesicht des Liniennetzes; null, solange keine angemeldet ist.
+func _liniennetz_sicht() -> LiniennetzLesesicht:
+	if _lesesichten == null:
+		return null
+	return _lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht
 
 
 ## Setzt die Lesesichten, aus denen Fracht die Laufzeit liest (Fracht Story 010).
@@ -260,6 +292,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 		return false
 	neu.fehler_port_setzen(_fehler_port)
 	_zustand = neu
+	_wegplan.schmutz_setzen()
 	return true
 
 
@@ -271,6 +304,7 @@ func kopieren() -> Fachsystem:
 	kopie._wandel_s = _wandel_s
 	kopie._entsteht_s = _entsteht_s.duplicate()
 	kopie._regionen = _regionen.duplicate()
+	kopie._wegplan.welt_setzen(_wegplan.welt())
 	if _zufall_quelle != null:
 		kopie.zufall_quelle_setzen(_zufall_quelle.kopieren())
 	else:
@@ -616,16 +650,22 @@ class Aufrufe:
 		return
 
 
-	func linie_bedient(_linie: int, _bedient: bool) -> void:
-		return
+	## Führt die Menge der bedienten Linien; nur eine Änderung setzt die Schmutzmarke (Regel 15).
+	func linie_bedient(linie: int, bedient: bool) -> void:
+		if _haus._zustand.ist_bedient(linie) == bedient:
+			return
+		_haus._zustand.bedient_setzen(linie, bedient)
+		_haus._wegplan.schmutz_setzen()
 
 
+	## Meldung des Liniennetzes: setzt nur die Schmutzmarke, gerechnet wird beim Lesen oder im Hook.
 	func linie_angelegt(_linie: int) -> void:
-		return
+		_haus._wegplan.schmutz_setzen()
 
 
+	## Meldung des Liniennetzes: setzt nur die Schmutzmarke, gerechnet wird beim Lesen oder im Hook.
 	func linie_aufgeloest(_linie: int) -> void:
-		return
+		_haus._wegplan.schmutz_setzen()
 
 
 	## Ablehnung (dauer_s unter 1, unbekannter Hafen) lässt den Zustand unverändert (Story 010);

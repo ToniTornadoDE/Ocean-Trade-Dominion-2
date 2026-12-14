@@ -40,6 +40,8 @@ Wartende Ladung eines Besitzers, der von ihrem Hafen keinen Weg mehr zum Ziel ha
 
 ---
 
+- [ ] **AC-B1** (Übertrag aus fracht/015 AC-74, Sprint 18, freigegeben durch den Koordinator) Im Szenario aus fracht/015 AC-74 (Linie aufgelöst und eine andere unbedient, in beiden Reihenfolgen) ist die Ladung nach Hafen 4 danach Welt-Ladung; der Test baut auf `fracht_wegplan_neurechnen_test.gd` auf.
+
 ## Implementation Notes
 
 - Der Rückfall läuft im Hook nach der Neurechnung (Story 015), nicht in jeder Meldung einzeln.
