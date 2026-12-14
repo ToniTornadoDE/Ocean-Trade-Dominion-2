@@ -1588,7 +1588,7 @@ requirements:
 - id: TR-oberflaeche-009
   system: oberflaeche
   gdd: design/gdd/entscheidungs-oberflaeche.md
-  requirement: "Keine Bildschirmtastatur außer bei „Import als Text“. Beträge gehen über Stufen-Chips, Häfen über die Karte (siehe Widerspruch W4)."
+  requirement: "Keine Bildschirmtastatur außer bei „Import als Text“ und im Namensfeld des Gründungsblatts (Entscheidung des Nutzers 2026-12-08, EO Regel 13, AC-18; W4 aufgelöst am 2026-12-14). Beträge gehen über Stufen-Chips, Häfen über die Karte."
   created: 2026-12-06
   revised: ""
   status: active

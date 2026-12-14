@@ -14,7 +14,7 @@ Proposed
 
 ## Last Verified
 
-2026-12-14 — Entwurf. `project.yaml` (`commands.build` ist `[TO BE CONFIGURED]`), Exportvorlagen in `.godot-sdk/editor_data/export_templates/` und Spike-Server `prototypes/simulationskern-spike3-2026-11-09/server.py` gelesen.
+2026-12-14 — Überarbeitung nach dem Review (godot-specialist): `tools/build/build_kennung.sh`, `export_presets.cfg` und `.gitignore` gelesen; §1 an den vorhandenen Exportweg angepasst. Zuvor am selben Tag Entwurf: `project.yaml` (`commands.build` ist `[TO BE CONFIGURED]`), Exportvorlagen in `.godot-sdk/editor_data/export_templates/` und Spike-Server `prototypes/simulationskern-spike3-2026-11-09/server.py` gelesen.
 
 ## Decision Makers
 
@@ -32,16 +32,16 @@ Es gibt keinen Build-Befehl, kein `export_presets.cfg` im Hauptprojekt und nur e
 | **Domain** | Core (Build, Auslieferung) |
 | **Layer** | Foundation |
 | **Knowledge Risk** | MEDIUM — Export über die Kommandozeile ist älter als der Stichtag; Web-Export-Verhalten 4.7 siehe `web-export.md` |
-| **References Consulted** | `project.yaml` (`commands`, `performance`), `docs/engine-reference/godot/modules/web-export.md` (MIME, Dateinamen, Kompression, HTTPS), Spike-Notizen 1 und 3, `server.py` aus Spike 3, ADR-0003 §1, ADR-0008 |
+| **References Consulted** | `project.yaml` (`commands`, `performance`), `docs/engine-reference/godot/modules/web-export.md` (MIME, Dateinamen, Kompression, HTTPS), Spike-Notizen 1 und 3, `server.py` aus Spike 3, ADR-0003 §1, ADR-0008, `tools/build/build_kennung.sh` (Host-Story 003), `export_presets.cfg` |
 | **Post-Cutoff APIs Used** | Keine. |
-| **Verification Required** | B1 bis B5 unten. |
+| **Verification Required** | B1 bis B7 unten. |
 
 ## ADR Dependencies
 
 | Field | Value |
 |-------|-------|
 | **Depends On** | ADR-0003 (drei Web-Presets, HTTPS-Pflicht, Single-Thread), ADR-0008 (Build-Kennung als Host-Eingang, Testbau und Messbau) — beide Accepted |
-| **Enables** | ADR-0010 (Cache-Header, Zertifikat, Cache-Name je Build); Prüfpunkt-A-Messungen am Gerät; `commands.build` in `project.yaml` |
+| **Enables** | ADR-0010 (Cache-Header, Zertifikat, Vorcache-Schritt aus Entscheidung 7, Weiterleitung der Startadresse); Prüfpunkt-A-Messungen am Gerät; `commands.build` in `project.yaml` |
 | **Blocks** | Jeder Gerätetest mit Produktionscode; Release |
 | **Ordering Note** | Vor ADR-0010 annehmen. |
 
@@ -63,12 +63,24 @@ Die Spikes wurden von Hand exportiert und mit einem Python-Server ohne Cache aus
 
 ### 1. Build-Befehl
 
-- `tools/build/web-build.sh <preset>` mit `<preset>` aus `spieler`, `messbau`, `testbau` (ADR-0003 §1):
+- `tools/build/web-build.sh <preset>` mit `<preset>` aus `spieler`, `messbau`, `testbau` (ADR-0003 §1). Das Skript bildet daraus die Preset-Namen `Spieler`, `Messbau` und `Testbau` aus `export_presets.cfg`. Ablauf:
   1. Godot aus `$GODOT` oder `.godot-sdk/` (wie `tools/ci/run-tests.sh`).
-  2. `"$GODOT" --headless --path . --export-release "<Preset-Name>" build/web/<preset>/index.html` (für `testbau` `--export-debug`).
-  3. Build-Kennung (Git-Kurzhash und UTC-Zeit) in die Datei schreiben, die ADR-0008 für die Build-Kennung vorsieht, und — falls O1 aus ADR-0010 es verlangt — in den Cache-Namen des Service Workers.
-  4. Vorkomprimieren: `brotli -q 11` und `gzip -9 -k` für `.wasm`, `.pck`, `.js`, `.html`, `.json` (Dateien `.br` und `.gz` neben dem Original).
-  5. Größen von `index.wasm` und `index.pck` roh, gzip und Brotli ausgeben und gegen `performance.download_gzip_mb` und `wasm_raw_mb` aus `project.yaml` vergleichen. Das Skript meldet die Zahlen, es urteilt nicht.
+  2. Ausgabeordner `build/web/<preset>/` leeren und neu anlegen, damit keine alten `.br`- und `.gz`-Dateien liegen bleiben. Fehlt `build/.gdignore`, legt das Skript die Datei an (zusätzlicher Schutz für einen Editor, der das Repository öffnet; nicht tragend, siehe „Ausgabeordner“ unten).
+  3. Export über den vorhandenen Weg `tools/build/build_kennung.sh export <Preset-Name> build/web/<preset>/index.html` (Host-Story 003). `web-build.sh` ruft diesen Weg auf und baut ihn nicht ein zweites Mal. Der Weg kopiert das Projekt in einen temporären Ordner, schreibt die Build-Kennung als Projekteinstellung `linienwerk/build_kennung` in die `project.godot` der Kopie, führt dort `"$GODOT" --headless --path . --import` aus und exportiert erst danach mit `--export-release`.
+     - **Import vor dem Export ist Pflicht** (Review K2). Ein gescheiterter Import bricht den Build ab. Heute verwirft `build_kennung.sh` das Ergebnis des Imports (`>/dev/null 2>&1 || true`); die Story ändert das. Ausnahme wie beim Export: Godot stürzt nach vollständigem Lauf beim Beenden ab (Smoke-Bericht Story 002), und das Protokoll zeigt den Abschluss.
+     - **Build-Kennung vor dem Export** (Review K3). Sie steht damit im `.pck` und ist offline vorhanden. Keine Datei mit der Kennung kommt erst nach dem Export in den Ausgabeordner, denn sie stünde nicht in den Cache-Listen des Service Workers.
+     - **Keine Nachbearbeitung des Cache-Namens** (Review K3). Der Cache-Name des Service Workers wechselt schon mit jedem Export (ADR-0010, O1 belegt). Die frühere Fassung dieses Schritts entfällt.
+     - `testbau` braucht `--export-debug`. `build_kennung.sh` exportiert heute immer mit `--export-release`; die Story ergänzt einen Parameter.
+  4. Nur wenn das Preset `progressive_web_app/enabled=true` trägt: der Vorcache-Schritt aus ADR-0010 Entscheidung 7 (`index.wasm` und `index.pck` in die Install-Liste `CACHED_FILES` von `index.service.worker.js`). Das ist die **einzige** Nachbearbeitung einer Exportdatei. Sie läuft vor Schritt 5, damit `.br` und `.gz` den geänderten Worker enthalten. Findet das Skript die erwartete Zeile `const CACHED_FILES = [...]` nicht genau einmal, bricht es ab.
+  5. Vorkomprimieren: `brotli -q 11` und `gzip -9 -k` für `.wasm`, `.pck`, `.js`, `.html`, `.json` (Dateien `.br` und `.gz` neben dem Original).
+  6. Größen von `index.wasm` und `index.pck` roh, gzip und Brotli ausgeben und gegen `performance.download_gzip_mb` und `wasm_raw_mb` aus `project.yaml` vergleichen. Das Skript meldet die Zahlen, es urteilt nicht.
+  7. Probe auf Verunreinigung: Das Skript sucht in `index.pck` nach dem Pfadteil `build/web/`. Findet es ihn, bricht es ab, denn dann steckt ein früherer Build im Paket.
+- **Ausgabeordner (Review K1).** Gewählt ist ein Zielpfad außerhalb von `res://` des exportierenden Projekts, dazu `exclude_filter`. Der Export läuft in der temporären Kopie; `build/web/<preset>/` liegt im Repository, aber außerhalb der Kopie. Damit ein früherer Build trotzdem nie in die Kopie gelangt, gelten zwei unabhängige Sperren:
+  - `build_kennung.sh` schließt `./build` beim Kopieren aus (`tar --exclude=./build`). Dieser Ausschluss fehlt heute; die Story ergänzt ihn.
+  - Alle drei Presets tragen `build/*` im `exclude_filter`. Das greift auch bei einem Export aus dem Editor im Repository selbst.
+  - *Verworfen als tragende Maßnahme:* eine versionierte `build/.gdignore`. `.gitignore` schließt `build/` aus (Z. 39); ohne `!`-Ausnahme käme die Datei nie in einen sauberen Klon, und `rm -rf build` löscht sie. Deshalb legt das Skript sie nur als Zusatzschutz selbst an.
+  - *Verworfen:* ein Zielordner außerhalb des Repositorys. Er hängt am Dateisystem des Rechners und macht den Weg lokal und in CI ungleich.
+- **Vorbedingungen.** `export_presets.cfg` mit den drei Presets liegt im Hauptprojekt. Jedes Web-Preset trägt `src/*.js` im `include_filter` (ADR-0002, Nachtrag 2026-12-13; heute erfüllt). Das Skript prüft das vor dem Export und bricht sonst ab. Die Presets tragen heute `progressive_web_app/enabled=false`; das Umstellen gehört zur Story aus ADR-0010.
 - Vorschlag für `project.yaml`: `commands.build: "tools/build/web-build.sh spieler"` (diese ADR ändert `project.yaml` nicht).
 - Vorbedingung: `export_presets.cfg` mit den drei Presets im Hauptprojekt. Es fehlt heute; die erste Host-Story legt es an.
 - Ein eigenes, verkleinertes Export-Template (Empfehlung der Godot-Doku für mobile Ziele) ist **nicht** Teil dieser Entscheidung. Erst messen (B2), dann bei Bedarf eine eigene ADR.
@@ -83,6 +95,7 @@ Die Spikes wurden von Hand exportiert und mit einem Python-Server ohne Cache aus
 
 - **Warum kein langes Cachen:** Die Dateinamen sind fest; ein `immutable` würde ein neues Build hinter dem alten verstecken. Den schnellen Start liefert der Service Worker (ADR-0010), nicht der HTTP-Cache.
 - Keine COOP/COEP-Header (Single-Thread).
+- **Startadresse:** Der Server leitet `/` auf `/index.html` weiter. Navigation auf `/` liegt nicht im Cache des Service Workers und hätte offline keinen Rückfall (ADR-0010, Review K3).
 - **Entwicklung und Gerätetest:** ein statischer Server, der vorkomprimierte Dateien ausliefert. Empfehlung: Caddy mit `file_server { precompressed br gzip }` und den Headern oben. Rückfall: den Spike-Server zu einem Server unter `tools/build/` ausbauen, der `.br`/`.gz` wählt. Die Wahl prüft `devops-engineer` (B3).
 - **Öffentliche Auslieferung:** Entscheidung des Nutzers. Optionen: (a) statischer Hoster mit automatischem Zertifikat und Brotli, (b) eigener Server mit Caddy und Let's-Encrypt-Zertifikat, (c) vorerst keine öffentliche Auslieferung, nur Heimnetz. Empfehlung für jetzt: (c), bis Prüfpunkt A bestanden ist.
 
@@ -122,16 +135,20 @@ Die Spikes wurden von Hand exportiert und mit einem Python-Server ohne Cache aus
 
 - **Brotli bringt weniger als erwartet** oder der Download bleibt über 10 MB. *Gegenmaßnahme:* Messung B2; danach Entscheidung über ein eigenes Template.
 - **Safari nutzt `.br` nicht** (fehlendes `Vary` oder falscher `Content-Type`). *Gegenmaßnahme:* B4.
+- **Ein früherer Build gerät ins `.pck`** (Review K1, im Probe-Projekt belegt). *Gegenmaßnahme:* Export aus der Kopie ohne `./build`, `exclude_filter` `build/*`, Probe in §1 Schritt 7, Prüfung B6.
+- **Der Vorcache-Schritt passt nach einer Engine-Aktualisierung nicht mehr** (Zeile im Worker geändert). *Gegenmaßnahme:* Das Skript bricht ab statt still weiterzubauen; der Abgleich gehört zur Pflichtaufgabe jeder Engine-Aktualisierung (wie die Shell in ADR-0009 §1).
 
 ## Offene Punkte (Prüfvorgaben)
 
 | Nr | Frage | Prüfweg |
 |---|---|---|
-| B1 | Läuft `--export-release` headless mit den Vorlagen aus `.godot-sdk/` ohne Editor-Import-Lauf? | Erster Lauf des Skripts in sauberem Klon |
+| B1 | Läuft der Export in einem sauberen Klon (ohne `.godot/imported`) nach dem Lauf `--headless --import` durch, und bricht ein gescheiterter Import den Build ab? Ob der Export ohne Import gelingt, ist nicht mehr gefragt: Der Import ist Pflicht. | Erster Lauf des Skripts in sauberem Klon |
 | B2 | Größe von `index.wasm` und `index.pck` mit Brotli -q 11 gegen gzip -9 | Ausgabe des Skripts |
 | B3 | Caddy oder eigener Python-Server? | `devops-engineer` |
 | B4 | Lädt Safari am iPhone die Brotli-Fassung (`Content-Encoding: br` im Web-Inspector oder Server-Log)? | Gerätelauf |
 | B5 | Vertraut iOS dem Zertifikat der lokalen Zertifizierungsstelle im Tab und in der App? | Gerätelauf (gemeinsam mit ADR-0010 O4) |
+| B6 | Bleibt `index.pck` beim zweiten Build hintereinander gleich groß, und enthält es keinen Pfad unter `build/`? | Zwei Läufe des Skripts, Größe und Probe aus §1 Schritt 7 vergleichen |
+| B7 | Steht nach dem Vorcache-Schritt `index.wasm` und `index.pck` in `CACHED_FILES`, und enthalten `.br` und `.gz` des Workers die Änderung? | Lauf des Skripts mit PWA-Preset (gemeinsam mit ADR-0010 O6) |
 
 ## GDD Requirements Addressed
 
@@ -154,7 +171,8 @@ Kein Bestandscode. `server.py` und das Spike-Zertifikat bleiben im Spike.
 ## Validation Criteria
 
 - `tools/build/web-build.sh spieler` erzeugt in einem sauberen Klon `build/web/spieler/` mit `.br` und `.gz`.
-- B1 bis B5 geprüft.
+- B1 bis B7 geprüft.
+- Zwei Builds hintereinander ergeben ein gleich großes `index.pck` ohne Pfad unter `build/`.
 - Am iPhone: Start über HTTPS ohne Warnung, `.wasm` mit `Content-Encoding: br`.
 
 ## Related
@@ -185,3 +203,16 @@ Nichts. Keine falschen Befehle oder Dateinamen gefunden.
 
 ### Empfehlung
 CONCERNS. K1 bis K3 einarbeiten, dann Accepted möglich. Den Server-Teil prüft `devops-engineer` (B3), die Gerätepunkte B4/B5 laufen mit ADR-0010 O4.
+
+## Überarbeitung 2026-12-14
+
+Überarbeitung durch `technical-director` nach dem Review oben; Nutzervorgabe vom 2026-12-14: alle Empfehlungen übernehmen. Status bleibt **Proposed**.
+
+- **K1 (Ausgabeordner):** §1 legt den robusteren Weg fest: Export aus einer temporären Kopie, damit liegt das Ziel außerhalb von `res://` des exportierenden Projekts. Dazu `tar --exclude=./build` beim Kopieren und `build/*` im `exclude_filter` aller Presets. `build/.gdignore` ist nur Zusatzschutz, weil `.gitignore` `build/` ausschließt. Neue Probe in §1 Schritt 7, neues Risiko, neuer Prüfpunkt B6.
+- **K2 (Import):** `--headless --import` vor dem Export ist Pflicht; ein gescheiterter Import bricht ab. B1 neu gefasst.
+- **K3 (Build-Kennung, Cache-Name):** Die Nachbearbeitung des Cache-Namens entfällt. Die Kennung kommt über den vorhandenen Weg `build_kennung.sh` vor dem Export als Projekteinstellung ins `.pck`.
+- **Neuer Schritt aus ADR-0010 Entscheidung 7:** Vorcache von `index.wasm` und `index.pck` im Worker, vor der Kompression. Das ist bewusst die einzige Nachbearbeitung einer Exportdatei; sie ist an ADR-0010 O6 und hier B7 gebunden.
+- **Hinweis ADR-0002:** `src/*.js` im `include_filter` steht als Vorbedingung in §1; das Skript prüft sie.
+- **Angeglichen an den Stand des Repositorys:** `export_presets.cfg` existiert (die frühere Aussage „fehlt heute“ war veraltet), Preset-Namen großgeschrieben, `build_kennung.sh` als vorhandener Exportweg. Offene Story-Arbeit: `tar --exclude=./build`, Abbruch bei gescheitertem Import, `--export-debug` für `testbau`, `build/*` im `exclude_filter`.
+- **Startadresse:** Weiterleitung von `/` auf `/index.html` in §2 (aus ADR-0010, Review K3).
+- **Weiter offen:** B1, B2, B6 und B7 (Skriptläufe), B3 (`devops-engineer`), B4 und B5 (Gerätelauf).
