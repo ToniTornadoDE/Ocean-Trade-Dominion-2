@@ -4,7 +4,7 @@
 ## Ohne Kern und ohne Zustand außer dem übergebenen [EreignisseZustand]. Die Funktionen ändern diesen Zustand
 ## und geben die zu planenden Termine als [EreignisPlanung.Termin] zurück; das Einreihen in den Terminkalender ist
 ## Sache des Kerns. `quelle` des Weltplans und die Zufallsquelle kommen vom Aufrufer. Nur Ganzzahlen.
-## Das Aufräumen alter Ereignisse (Story 008) ist hier noch nicht eingehängt: Es gehört vor die Ziehungen.
+## Das Aufräumen alter Ereignisse (Story 008) läuft in [method planen] vor den Ziehungen ([method aufraeumen]).
 class_name EreignisPlanung
 extends RefCounted
 
@@ -45,6 +45,7 @@ static func anlegen(zustand: EreignisseZustand, quelle_w: int, jetzt: int) -> Ar
 ## nächste Planung. Fehler der Formeln zählt [param fehler].
 static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: Array[int], jetzt: int, art_id: int,
 		zufall: Callable, fehler: Fehlerzaehler) -> Array[Termin]:
+	aufraeumen(zustand, regeln.nachlauf_s, jetzt)
 	var k: int = zustand.k
 	var w: Array[int] = []
 	for i: int in EreignisFormeln.ZIEHUNGEN:
@@ -55,7 +56,7 @@ static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: A
 	var w_d: int = w.pop_front()
 	var w_t: int = w.pop_front()
 	var termine: Array[Termin] = []
-	var hafen: int = EreignisFormeln.hafen_wahl(w_h, _freie(zustand, haefen), fehler)
+	var hafen: int = EreignisFormeln.hafen_wahl(w_h, freie_haefen(zustand, haefen), fehler)
 	var anlass_index: int = EreignisFormeln.anlass_wahl(w_a, regeln, fehler)
 	if hafen != EreignisFormeln.KEIN_HAFEN and anlass_index != EreignisFormeln.KEIN_ANLASS:
 		var anlass: Dictionary = regeln.anlass(anlass_index)
@@ -80,8 +81,20 @@ static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: A
 	return termine
 
 
-# Häfen ohne angekündigtes oder aktives Ereignis; die Sperre liest nur den eigenen Zustand.
-static func _freie(zustand: EreignisseZustand, haefen: Array[int]) -> Array[int]:
+## Entfernt alle beendeten Ereignisse mit `ende + nachlauf_s <= jetzt` aus dem Zustand (GDD Regel 8). Das Ende eines
+## Beendeten ist `beginn + dauer`; bei Ablehnung durch Fracht ist die Dauer 0. Angekündigte und Aktive bleiben.
+static func aufraeumen(zustand: EreignisseZustand, nachlauf_s: int, jetzt: int) -> void:
+	var bleibt: Array[EreignisEintrag] = []
+	for e: EreignisEintrag in zustand.eintraege():
+		if e.zustand == EreignisEintrag.BEENDET and e.beginn + e.dauer + nachlauf_s <= jetzt:
+			continue
+		bleibt.append(e)
+	if bleibt.size() != zustand.eintraege().size():
+		zustand.eintraege_ersetzen(bleibt)
+
+
+## Häfen aus [param haefen] ohne angekündigtes oder aktives Ereignis; die Sperre liest nur den eigenen Zustand.
+static func freie_haefen(zustand: EreignisseZustand, haefen: Array[int]) -> Array[int]:
 	var frei: Array[int] = []
 	for h: int in haefen:
 		var gesperrt: bool = false

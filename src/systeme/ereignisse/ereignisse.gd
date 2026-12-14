@@ -5,7 +5,7 @@
 ## nur als Namen; IDs und Phasen stehen in der Regeldatei (Abschnitt `ereignisse`, `ereignisarten`).
 ## Sie besitzt keine Kommandoart. Fehlaufrufe zählt der eigene Zähler F, nie [method Fachsystem.fehler_melden]
 ## (ADR-0005 §13). Über [method apis_verdrahten] holt sie die [FrachtApi] für `nachfrage_faktor`.
-## Rümpfe: Abschnitt (Story 006), Weltplan und Planen (007), Beginn und Ende (008).
+## Abschnitt (Story 006), Weltplan und Planen (007), Beginn, Ende und Aufräumen (008).
 class_name Ereignisse
 extends Fachsystem
 
@@ -198,13 +198,21 @@ func kommando_anwenden(_kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
-## `ereignis_planen` plant über [EreignisPlanung] (Story 007); Beginn und Ende sind Rümpfe (Story 008). Jede andere
-## Art ist ein Fehlaufruf und zählt in F. Fehlt die Zufallsquelle oder die ID der Art, zählt F und nichts wird gezogen.
+## `ereignis_planen` plant über [EreignisPlanung] (Story 007), `ereignis_beginn` und `ereignis_ende` laufen über
+## [EreignisBeginnEnde] (Story 008, `nummer` ist k). Jede andere Art ist ein Fehlaufruf und zählt in F. Fehlt die
+## Zufallsquelle oder die ID der Art, zählt F und nichts wird gezogen. Den Folgetermin (`ereignis_ende`) reiht der Kern
+## über [method geplante_ereignisse] ein.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if not ereignisarten().has(ereignis.art):
 		_fehler += 1
 		return
-	if ereignis.art != EREIGNIS_PLANEN:
+	if ereignis.art == EREIGNIS_BEGINN or ereignis.art == EREIGNIS_ENDE:
+		var beginn_ende: Fehlerzaehler = Fehlerzaehler.new()
+		if ereignis.art == EREIGNIS_BEGINN:
+			EreignisBeginnEnde.beginn(_zustand, _fracht, ereignis.nummer, ereignis.zeit, beginn_ende)
+		else:
+			EreignisBeginnEnde.ende(_zustand, ereignis.nummer, beginn_ende)
+		_fehler += beginn_ende.wert
 		return
 	var art_id: int = _regeln.art_id(EREIGNIS_PLANEN) if _regeln != null else -1
 	if not _zufall.is_valid() or art_id < 0:
