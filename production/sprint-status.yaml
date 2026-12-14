@@ -2370,7 +2370,7 @@ stories:
     name: "ladung_holen: Kandidaten und Ordnung"
     file: "production/epics/fracht/story-018-ladung-holen-grundablauf.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-16; nach fracht-016"

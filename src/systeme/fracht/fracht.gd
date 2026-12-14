@@ -645,9 +645,16 @@ class Aufrufe:
 		_haus = haus
 
 
-	func ladung_holen(_hafen: int, _linie: int, _richtung: Linie.Richtung, _frei: int) -> Array[Posten]:
-		var leer: Array[Posten] = []
-		return leer
+	## Lädt für das Schiff des Besitzers der [param linie] (Story 018). Ein Fehlaufruf (`frei` unter 1,
+	## unbekannte oder aufgelöste Linie) liefert eine leere Liste und ändert nichts.
+	func ladung_holen(hafen: int, linie: int, richtung: Linie.Richtung, frei: int) -> Array[Posten]:
+		var sicht: LiniennetzLesesicht = _haus._liniennetz_sicht()
+		var ls: LiniennetzLesesicht.LinienSicht = sicht.linie(linie) if sicht != null else null
+		if frei < 1 or ls == null or ls.status != Linie.Status.AKTIV:
+			var leer: Array[Posten] = []
+			return leer
+		var plan: Wegplan = _haus.wegplan_lesen(ls.besitzer)
+		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei)
 
 
 	func ladung_abgeben(_hafen: int, _posten: Array[Posten]) -> void:
