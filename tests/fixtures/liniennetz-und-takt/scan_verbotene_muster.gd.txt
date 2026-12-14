@@ -1,0 +1,32 @@
+# Gegenprobe des Architektur-Scans (Liniennetz Story 027). Keine GDScript-Datei: Endung .txt, damit
+# der Parser sie nie lädt. Jede Zeile mit der Endmarkierung "VERLETZUNG" und einem Regelnamen muss genau diese Regel auslösen,
+# jede andere Zeile keine. Die Probe kennt FrachtZustand als konkrete Klasse eines anderen Systems.
+# Kommentar ohne Treffer: float 1.5 1e3 Time.now OS.get_name randi() randf() FrachtZustand
+extends RefCounted
+
+var _zaehler: int = 0  # VERLETZUNG skript_ebene
+static var _gemeinsam: Dictionary = {}  # VERLETZUNG skript_ebene
+var _verweis: LiniennetzZustand = null
+
+
+func probe() -> void:
+	var a: float = 0  # VERLETZUNG float
+	var b: int = int(3.5)  # VERLETZUNG zahl_punkt
+	var c: int = int(1e3)  # VERLETZUNG zahl_exponent
+	var d: int = Time.get_ticks_msec()  # VERLETZUNG time
+	var e: String = OS.get_name()  # VERLETZUNG os_get
+	var f: int = randi()  # VERLETZUNG randi
+	var g: int = int(randf())  # VERLETZUNG randf
+	var h: RandomNumberGenerator = null  # VERLETZUNG rng
+	var i: Variant = FrachtZustand.new()  # VERLETZUNG fremde_klasse
+	var j: Variant = WirtschaftApi.new()  # VERLETZUNG fremde_klasse
+	var k: Resource = load("res://src/systeme/fracht/fracht_zustand.gd")  # VERLETZUNG ladepfad
+	var l: Resource = preload("res://src/systeme/wirtschaft/wirtschaft.gd")  # VERLETZUNG ladepfad
+	var ok_text: String = "float 3.5 1e3 Time.now OS.get_name randi() FrachtZustand"
+	var ok_punkt: int = werte[0].size() + a.b.c() + 1_000 + 2
+	var ok_eigen: Resource = load("res://src/systeme/liniennetz/liniennetz.gd")
+	var ok_api: Variant = FrachtApi.new()  # erlaubte Api der Matrix
+	var ok_sicht: Variant = SchiffeLesesicht.new()
+
+
+func ereignisarten() -> Array[StringName]: return [&"eigene"]  # VERLETZUNG ereignisart
