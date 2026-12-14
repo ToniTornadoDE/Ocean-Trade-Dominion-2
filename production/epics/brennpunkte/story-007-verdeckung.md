@@ -1,12 +1,12 @@
 # Story 007: Verdeckung: der stärkere Befund verdeckt den schwächeren
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfä
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-11 (Hafen und Linie)** GIVEN jeder Fall einzeln, THEN gilt: Engpass an Hafen 2 und `wartend_hl`(2, A) = 200 ergeben nur Engpass(2); B mit `hinkt` und `fuellung_pm` 100 ergibt nur Takt(B).
-- [ ] **AC-11 (Kai-Stau)** GIVEN B mit `unterbesetzt` und 1 Schiff von B in der Kai-Warteschlange an Hafen 3, WHEN Hafen 3 Kai-Engpass ist, THEN gibt es Engpass(3) und keinen Takt(B). WHEN der Stau erst `stau_dauer_s` − 1 Sekunden dauert, THEN gibt es Takt(B) und keinen Engpass(3).
-- [ ] **AC-11 (verdeckter Frachtberg)** GIVEN Engpass an Hafen 3, `wartend_hl`(3, C) = 180 und `fuellung_pm`(C) 208, THEN gibt es Engpass(3), aber weder FB(3, C) noch Leer(C).
+- [x] **AC-11 (Hafen und Linie)** GIVEN jeder Fall einzeln, THEN gilt: Engpass an Hafen 2 und `wartend_hl`(2, A) = 200 ergeben nur Engpass(2); B mit `hinkt` und `fuellung_pm` 100 ergibt nur Takt(B).
+- [x] **AC-11 (Kai-Stau)** GIVEN B mit `unterbesetzt` und 1 Schiff von B in der Kai-Warteschlange an Hafen 3, WHEN Hafen 3 Kai-Engpass ist, THEN gibt es Engpass(3) und keinen Takt(B). WHEN der Stau erst `stau_dauer_s` − 1 Sekunden dauert, THEN gibt es Takt(B) und keinen Engpass(3).
+- [x] **AC-11 (verdeckter Frachtberg)** GIVEN Engpass an Hafen 3, `wartend_hl`(3, C) = 180 und `fuellung_pm`(C) 208, THEN gibt es Engpass(3), aber weder FB(3, C) noch Leer(C).
 
 ---
 
@@ -58,6 +58,9 @@ Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfä
 - `src/systeme/brennpunkte/brennpunkte_lesesicht.gd`
 - `tests/unit/brennpunkte/brennpunkte_verdeckung_test.gd`
 
+- `src/systeme/brennpunkte/brennpunkte_quellen.gd` (zusätzlich: `kai_wartende`)
+- `tests/unit/brennpunkte/doubles/bm_quellen_double.gd`, `tests/unit/brennpunkte/doubles/eg_double.gd` (zusätzlich)
+
 ---
 
 ## QA Test Cases
@@ -72,7 +75,7 @@ Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfä
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_verdeckung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (8 Tests)
 
 ---
 
@@ -80,3 +83,15 @@ Ein Ort trägt höchstens einen Brennpunkt je Art. Ist ein Hafen Engpass, entfä
 
 - Depends on: `production/epics/brennpunkte/story-006-lesesicht-befunde-je-besitzer.md`
 - Unlocks: `production/epics/brennpunkte/story-008-liste-ordnung-und-gesamtzahl.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (Doubles auf BM-1; kein Gerätenachweis nötig)
+**Deviations**: Keine zu GDD/ADR.
+**Test Evidence**: tests/unit/brennpunkte/brennpunkte_verdeckung_test.gd; Gesamtsuite 2817 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt, kein Engine-Helfer)
+
+## Calls beyond the design
+- Neue Lesenaht `BrennpunkteQuellen.kai_wartende(linie, hafen)`: Engpass Regel 15 nennt nur „Schiffe je Linie in Warteschlangen“; Regel 6 verlangt den Hafen. Echte Bindung offen. · kept 2026-12-15
+- „Linie aus dem Takt“ verdeckt „leere Linie“ auch dann, wenn der Takt selbst durch einen Kai-Engpass verdeckt ist (roher Befund zählt, wie beim Frachtberg). · kept 2026-12-15
+- Verdeckung als `_verdecken` am Ende von `lesen`, ohne Änderung der Rückgabe-Signatur. · kept 2026-12-15

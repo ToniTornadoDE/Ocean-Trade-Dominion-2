@@ -1,12 +1,12 @@
 # Story 014: Bestätigen außerhalb von Live gesperrt: Feld der Lesesicht
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Liste und Katalog bleiben in Nachholen, Pausiert und während des Zeitraffers le
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-26 (Teil Lesesicht)** GIVEN der Kern ist in Nachholen, Pausiert beziehungsweise Zeitraffer, WHEN Liste und Katalog eines Brennpunkts gelesen werden, THEN sind beide lesbar, und die Lesesicht meldet „Bestätigen gesperrt“ mit dem Grund „Netz holt auf“.
-- [ ] **AC-26 (Teil Kern)** GIVEN der Kern ist nicht in Live, WHEN ein Kandidat trotzdem über `KommandoPort.kommando_pruefen` geprüft wird, THEN lautet der Grund `nicht_live`, und Brennpunkte ruft nie `kommando_senden`.
-- [ ] GIVEN der Kern ist in Live, WHEN gelesen wird, THEN ist das Feld nicht gesetzt.
+- [x] **AC-26 (Teil Lesesicht)** GIVEN der Kern ist in Nachholen, Pausiert beziehungsweise Zeitraffer, WHEN Liste und Katalog eines Brennpunkts gelesen werden, THEN sind beide lesbar, und die Lesesicht meldet „Bestätigen gesperrt“ mit dem Grund „Netz holt auf“.
+- [x] **AC-26 (Teil Kern)** GIVEN der Kern ist nicht in Live, WHEN ein Kandidat trotzdem über `KommandoPort.kommando_pruefen` geprüft wird, THEN lautet der Grund `nicht_live`, und Brennpunkte ruft nie `kommando_senden`.
+- [x] GIVEN der Kern ist in Live, WHEN gelesen wird, THEN ist das Feld nicht gesetzt.
 
 ---
 
@@ -72,7 +72,7 @@ Liste und Katalog bleiben in Nachholen, Pausiert und während des Zeitraffers le
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_sperre_live_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (5 Tests)
 
 ---
 
@@ -80,3 +80,14 @@ Liste und Katalog bleiben in Nachholen, Pausiert und während des Zeitraffers le
 
 - Depends on: `production/epics/brennpunkte/story-006-lesesicht-befunde-je-besitzer.md`, `production/epics/simulationskern/story-019-zustandsmaschine-und-annahmeregeln.md`
 - Unlocks: `production/epics/brennpunkte/story-016-integration-massnahme-und-kosten.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-26 Teil Kern gegen das Kern-Double; die echte Ablehnung `nicht_live` belegt simulationskern/story-019)
+**Deviations**: Keine zu GDD/ADR. Das Feld ist die Funktion `BrennpunkteLesesicht.bestaetigen_sperre(kern: LesesichtPort) -> StringName` (liefert `bm_nicht_live` oder `&""`), kein Feld an `BrennpunktListe`, weil `lesen` keinen Kernport kennt.
+**Test Evidence**: tests/unit/brennpunkte/brennpunkte_sperre_live_test.gd; Gesamtsuite 2817 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt, kein Engine-Helfer)
+
+## Calls beyond the design
+- „Nicht Live“ heißt jeder Zustand außer `live` (laden, nachholen, pausiert); Zeitraffer läuft im Kern als Nachholen. · kept 2026-12-15
+- Der Sperrgrund ist der Schlüssel `bm_nicht_live`; der Satz kommt aus der UI. · kept 2026-12-15

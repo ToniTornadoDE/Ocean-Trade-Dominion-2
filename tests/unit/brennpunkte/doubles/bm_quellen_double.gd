@@ -49,6 +49,10 @@ func erste_linie(besitzer: int, hafen: int, ziel: int) -> int:
 	return fn.erste_linie(besitzer, hafen, ziel)
 
 
+func kai_wartende(linie: int, hafen: int) -> int:
+	return eg.kai_wartende(linie, hafen)
+
+
 func fahrt_ladung(linie: int) -> Array[int]:
 	var ergebnis: Array[int] = []
 	for s: Dictionary in sr.schiffe():

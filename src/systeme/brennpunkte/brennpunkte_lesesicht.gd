@@ -6,6 +6,19 @@
 class_name BrennpunkteLesesicht
 extends Lesesicht
 
+## Textschlüssel des Sperrgrunds „Netz holt auf“ (UX-Spec brennpunkt; Text `bm_nicht_live`).
+const SPERRE_NICHT_LIVE: StringName = &"bm_nicht_live"
+
+
+## Feld „Bestätigen gesperrt“ (GDD Regel 14): [constant SPERRE_NICHT_LIVE], solange der Kern nicht in Live
+## ist (Laden, Nachholen einschließlich Zeitraffer, Pausiert), sonst `&""`. Liste und Katalog bleiben
+## in jedem Zustand lesbar. Der Zustand kommt nur aus `kern_status()`; die Lesesicht sendet nichts und
+## hält keinen eigenen Live-Zustand. Liefert den Schlüssel, nicht den Satz.
+static func bestaetigen_sperre(kern: LesesichtPort) -> StringName:
+	if kern.kern_status().zustand == KernZustand.LIVE:
+		return &""
+	return SPERRE_NICHT_LIVE
+
 
 ## Liest die vier Befundarten des Besitzers. Reihenfolge: Engpässe in Listenreihenfolge, dann je Linie
 ## (aufsteigend nach `quelle`) Frachtberge je Hafen, Takt, leere Linie.
@@ -22,7 +35,42 @@ static func lesen(besitzer: int, quellen: BrennpunkteQuellen, regeln: Brennpunkt
 		var berg: bool = _frachtberge(besitzer, linie, schwelle, quellen, fehler, liste)
 		_takt(linie, quellen, liste)
 		_leer(linie, regeln, quellen, berg, fehler, liste)
+	return _verdecken(liste, quellen)
+
+
+## Verdeckung (GDD Regel 6), eigener Schritt nach der Erkennung: Ein Engpass verdeckt den Frachtberg am
+## selben Hafen. „Linie aus dem Takt“ verdeckt „leere Linie“ derselben Linie. Ein Engpass mit Grund
+## `kai` verdeckt „Linie aus dem Takt“ jeder Linie, die an diesem Hafen ein wartendes Schiff hat.
+## Die Wartebedingung der leeren Linie sah den rohen Frachtberg schon bei der Erkennung. Die Reihenfolge
+## der übrigen Einträge bleibt.
+static func _verdecken(roh: BrennpunktListe, quellen: BrennpunkteQuellen) -> BrennpunktListe:
+	var engpass_haefen: Array[int] = []
+	var kai_haefen: Array[int] = []
+	var takt_linien: Array[int] = []
+	for b: Brennpunkt in roh.eintraege:
+		if b.art == Brennpunkt.Art.ENGPASS:
+			engpass_haefen.append(b.hafen)
+			if b.gruende.has(&"kai"):
+				kai_haefen.append(b.hafen)
+		elif b.art == Brennpunkt.Art.TAKT:
+			takt_linien.append(b.linie)
+	var liste: BrennpunktListe = BrennpunktListe.new()
+	for b: Brennpunkt in roh.eintraege:
+		if b.art == Brennpunkt.Art.FRACHTBERG and engpass_haefen.has(b.hafen):
+			continue
+		if b.art == Brennpunkt.Art.LEER and takt_linien.has(b.linie):
+			continue
+		if b.art == Brennpunkt.Art.TAKT and _kai_staut(b.linie, kai_haefen, quellen):
+			continue
+		liste.eintraege.append(b)
 	return liste
+
+
+static func _kai_staut(linie: int, kai_haefen: Array[int], quellen: BrennpunkteQuellen) -> bool:
+	for hafen: int in quellen.haefen_der_linie(linie):
+		if kai_haefen.has(hafen) and quellen.kai_wartende(linie, hafen) > 0:
+			return true
+	return false
 
 
 static func _frachtberge(besitzer: int, linie: int, schwelle: int, quellen: BrennpunkteQuellen,

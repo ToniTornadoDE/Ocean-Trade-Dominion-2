@@ -5,6 +5,7 @@ extends RefCounted
 
 var _engpaesse: Array[Dictionary] = []
 var _wartende: Dictionary[int, int] = {}
+var _kai_wartende: Dictionary[Vector2i, int] = {}
 var _grundsaetze: Dictionary[int, StringName] = {}
 
 
@@ -37,3 +38,13 @@ func grundsatz_setzen(linie: int, grundsatz_wert: StringName) -> void:
 ## Geltender Grundsatz der Linie; leer ohne Eintrag.
 func grundsatz(linie: int) -> StringName:
 	return _grundsaetze.get(linie, &"")
+
+
+## Stellt die Zahl der Schiffe der Linie in der Kai-Warteschlange des Hafens ein.
+func kai_wartende_setzen(linie: int, hafen: int, n: int) -> void:
+	_kai_wartende[Vector2i(linie, hafen)] = n
+
+
+## Zahl der Schiffe der Linie in der Kai-Warteschlange des Hafens; 0 ohne Eintrag.
+func kai_wartende(linie: int, hafen: int) -> int:
+	return _kai_wartende.get(Vector2i(linie, hafen), 0)

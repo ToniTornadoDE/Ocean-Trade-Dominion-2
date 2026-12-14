@@ -39,3 +39,7 @@ extends RefCounted
 
 ## `kapazitaet` je Schiff der Linie in Fahrt, in derselben Reihenfolge wie [method fahrt_ladung].
 @abstract func fahrt_kapazitaet(linie: int) -> Array[int]
+
+## Zahl der Schiffe der Linie, die am Hafen in der Kai-Warteschlange stehen (Engpass Regel 15,
+## Warteschlange je Hafen mit der Linie des Schiffs); 0 ohne wartendes Schiff.
+@abstract func kai_wartende(linie: int, hafen: int) -> int
