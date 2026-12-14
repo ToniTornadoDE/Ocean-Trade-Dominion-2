@@ -1437,11 +1437,11 @@ stories:
     name: "Geänderte Regeldaten beim Laden"
     file: "production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "nach simulationskern-031 mergen (kern.gd)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-018"
     name: "Wirkung von linie_aufloesen"
     file: "production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md"

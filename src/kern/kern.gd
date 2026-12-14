@@ -109,6 +109,10 @@ var _kontroll_versuche_max: int = 0
 var _besuch: Besuch
 var _fenster: Fenster
 var _verwaltung: KontrollVerwaltung
+# Phase je Ereignisart (Name auf Phase) der geladenen Regeldaten; leer, solange der Host sie nicht setzt.
+var _ereignisphasen: Dictionary = {}
+# true, wenn der geladene Platz eine andere regeldaten_version trug: Journal wirkt mit neuen Log-Indizes.
+var _regeln_gewechselt: bool = false
 var _zwischenstand: ZwischenstandAblauf
 
 
@@ -228,6 +232,20 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	_fenster_min_s = werte[&"fenster_min_s"]
 	_fenster_max_s = werte[&"fenster_max_s"]
 	_takt_s = werte[&"zuletzt_aktiv_takt_s"]
+	return true
+
+
+## Setzt die Phase je Ereignisart (Art als Name auf Phase 0 bis 254) der geladenen Regeldaten. VORLÄUFIG wie
+## [method kontroll_grenzen_setzen], bis [Regeldaten] die Phasen aus ADR-0004 §4 liefern. Beim Laden mit anderer
+## Regeldaten-Version erhält die Warteschlange mit ihnen neue Schlüssel ([method RegelWechsel.schlange_neu]).
+## Gibt false zurück und ändert nichts, wenn ein Eintrag keine Art als Name oder keine Phase von 0 bis 254 trägt.
+func ereignisphasen_setzen(phasen: Dictionary) -> bool:
+	for art: Variant in phasen:
+		var phase: Variant = phasen[art]
+		if not (art is StringName) or not (phase is int) \
+				or (phase as int) < 0 or (phase as int) >= EreignisSchluessel.PHASE_KOMMANDO:
+			return false
+	_ereignisphasen = phasen.duplicate()
 	return true
 
 
@@ -975,13 +993,23 @@ func _auf_laden_bereit() -> void:
 		return
 	# Schritt 7: Zustand übernehmen (alle Abschnitte lesbar, siehe _stand_pruefen).
 	_stand = stand
+	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	_regeln_gewechselt = gewechselt
+	var alte_verwaltung: KontrollVerwaltung = _verwaltung
+	var schlange: EreignisWarteschlange = stand.schlange
+	if gewechselt and schlange != null and not _ereignisphasen.is_empty():
+		schlange = RegelWechsel.schlange_neu(schlange, _ereignisphasen)
+		if schlange == null:
+			schlange = stand.schlange
 	_spielzeit.uebernehmen(stand.kopf.spielzeit_s)
 	for modul: Fachsystem in _geordnet:
 		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[String(modul.schluessel())]
 		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
 	if stand.fehler_wert >= 0:
 		_fehler_port.zaehler().wert = stand.fehler_wert
-	_maschine_bauen(true, stand.besitz, stand.schlange)
+	_maschine_bauen(true, stand.besitz, schlange)
+	if gewechselt:
+		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
 	_laden_zeiten_uebernehmen(stand)
 	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
 	for _vor_beginn: int in stand.log_beginn:
@@ -994,7 +1022,7 @@ func _auf_laden_bereit() -> void:
 	ableiten(_lesesichten)
 	var kontext: Ladekontext = Ladekontext.new()
 	kontext.lesesichten = _lesesichten
-	kontext.regeldaten_gewechselt = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	kontext.regeldaten_gewechselt = gewechselt
 	nach_laden(kontext)
 	# Schritt 10: ein Verstoß erhöht E, das Laden gelingt (ADR-0005 §9).
 	var nummer: int = 0
@@ -1053,8 +1081,12 @@ func _nachholen_beginnen() -> void:
 	_maschine_bauen()
 	if _wiedergabe_offen and _stand != null:
 		_wiedergabe_offen = false
-		JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
-				_dienst, _lauf, _stand.loeschen_ab)
+		if _regeln_gewechselt:
+			RegelWechsel.journal_anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
+					_dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab)
+		else:
+			JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
+					_dienst, _lauf, _stand.loeschen_ab)
 	_nachholen_gestartet = true
 	_scheiben_geplant = -1
 	if not _nachholen.starten(zielzeit_s()):

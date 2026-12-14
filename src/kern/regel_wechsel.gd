@@ -1,0 +1,101 @@
+## Folgen geänderter Regeldaten beim Laden (GDD Edge Case "andere Regeldaten", Regeln 11 und 17,
+## Story simulationskern/041; ADR-0001 Entscheidung 3, ADR-0004 §9).
+##
+## Weicht die [code]regeldaten_version[/code] des Platzes von der der geladenen Regeldaten ab, gilt die neue
+## Version ab der gespeicherten Spielzeit. Der Kern ruft diese Hilfen nur dann:
+## - [method schlange_neu]: Die Warteschlange erhält Schlüssel mit den neuen Phasen.
+## - [method auftraege_verwerfen]: Offene Kontrollaufträge enden mit [constant GRUND].
+## - [method journal_anwenden]: Journal-Einträge erhalten neue Log-Indizes, ein ungültiges Kommando entfällt.
+## Ohne Regeländerung ruft der Kern nichts davon; die Gegenprobe ist der unveränderte Ladeweg.
+class_name RegelWechsel
+extends RefCounted
+
+## Grund, den der Kern dem Nachweis für jeden verworfenen Auftrag nennt.
+const GRUND: StringName = &"regeldaten_geaendert"
+
+
+## Baut aus [param alt] eine Warteschlange, in der jedes Ereignis, dessen Art in [param phasen]
+## (Art als Name auf Phase) steht, die neue Phase trägt. Kommandos (Phase 255) und Arten ohne Eintrag behalten
+## ihre Phase. Die Einfügefolge der alten Ordnung bleibt der Gleichstandsbruch. Die untere Grenze des laufenden
+## Ereignisses entfällt: Die neuen Regeln gelten ab der gespeicherten Spielzeit, und alle wartenden Ereignisse
+## sind noch nicht gelaufen. Gibt null zurück, wenn ein Ereignis nicht planbar ist.
+static func schlange_neu(alt: EreignisWarteschlange, phasen: Dictionary) -> EreignisWarteschlange:
+	var neu: EreignisWarteschlange = EreignisWarteschlange.new()
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	var alte_phasen: PackedInt64Array = alt.phasen()
+	var eintraege: Array[Ereignis] = alt.eintraege_kopieren()
+	for i: int in eintraege.size():
+		var phase: int = alte_phasen[i]
+		if phase != EreignisSchluessel.PHASE_KOMMANDO and phasen.has(eintraege[i].art):
+			phase = phasen[eintraege[i].art] as int
+		if not neu.planen(eintraege[i], phase, fehler):
+			return null
+	return neu
+
+
+## Beendet jeden offenen Auftrag aus [param verwaltung] als "nicht ermittelt" mit [constant GRUND].
+## Zuerst setzt der Kern die Fensterdaten des Nachweises zurück ([method NachweisPort.zuruecksetzen] mit null),
+## danach meldet er je Auftrag in Rechenfolge [method NachweisPort.kontrolle_nicht_ermittelt]. Zwischenstände
+## bestehen nach dem Laden nicht mehr, weil der Kern seine Teile neu baut. [param verwaltung] und [param nachweis]
+## dürfen null sein. Gibt die Zahl der verworfenen Aufträge zurück.
+static func auftraege_verwerfen(verwaltung: KontrollVerwaltung, nachweis: NachweisPort) -> int:
+	if nachweis != null:
+		nachweis.zuruecksetzen(null)
+	if verwaltung == null:
+		return 0
+	var anzahl: int = 0
+	for auftrag: KontrollAuftrag in verwaltung.offene_in_reihenfolge():
+		auftrag.status = KontrollVerwaltung.STATUS_NICHT_ERMITTELT
+		anzahl += 1
+		if nachweis != null:
+			nachweis.kontrolle_nicht_ermittelt(auftrag.t_z, auftrag.eingriff_id, GRUND)
+	return anzahl
+
+
+## Spielt Platz plus Journal unter neuen Regeldaten ein. Gewählt wird wie bei
+## [method JournalWiedergabe.auswaehlen]; die Einträge erhalten aber fortlaufend neue Log-Indizes ab dem
+## nächsten freien Index von [param log], gleich welchen Index sie trugen. Jedes Kommando wirkt zu seinem
+## Zeitstempel in Phase 255. Ein Kommando, das keine Art eines Systems in [param systeme] trägt, einen
+## ungültigen Besitzer hat oder von seinem System abgelehnt wird, entfällt ohne Log-Eintrag, ohne Eingriffs-ID
+## und ohne Änderung des Fehlerzählers; der Nachweis erhält für Spielerkommandos mit Eingriff
+## [code]kontrolle_nicht_ermittelt(zeitstempel, eingriff_id, GRUND)[/code]. Ein beschädigter Eintrag geht wie
+## sonst an [param loeschen_ab].
+static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int,
+		dienst: KommandoDienst, lauf: EreignisLauf, log: KommandoLog, systeme: Array[Fachsystem],
+		nachweis: NachweisPort, loeschen_ab: Callable = Callable()) -> JournalWiedergabe.Ergebnis:
+	var ergebnis: JournalWiedergabe.Ergebnis = JournalWiedergabe.Ergebnis.new()
+	var stopp: Array[int] = []
+	var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
+			eintraege, log_ende, journal_basis, stopp)
+	for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
+		var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
+		if not _gueltig(kommando, systeme):
+			if nachweis != null and kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
+					and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF:
+				nachweis.kontrolle_nicht_ermittelt(kommando.zeitstempel, kommando.eingriff_id, GRUND)
+			continue
+		var index: int = log.naechster_index()
+		if not dienst.kommando_wiedergeben(kommando, index):
+			ergebnis.stopp = JournalWiedergabe.STOPP_LUECKE
+			return ergebnis
+		if not lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), index):
+			ergebnis.stopp = JournalWiedergabe.STOPP_NICHT_PLANBAR
+			return ergebnis
+		ergebnis.angewendet += 1
+	if stopp[0] >= 0:
+		ergebnis.stopp = JournalWiedergabe.STOPP_BESCHAEDIGT
+		ergebnis.geloescht_ab = stopp[0]
+		if loeschen_ab.is_valid():
+			loeschen_ab.call(stopp[0])
+	return ergebnis
+
+
+# Gültig unter den neuen Regeldaten: Besitzer erlaubt, Art bekannt, das System nimmt das Kommando an.
+# Zustand und Log prüft der Dienst hier nicht; das Nachholen läuft nicht live.
+static func _gueltig(kommando: Kommando, systeme: Array[Fachsystem]) -> bool:
+	if not Kennungen.besitzer_gueltig(kommando.besitzer) or kommando.besitzer == Kennungen.BESITZER_WELT:
+		return false
+	for system: Fachsystem in systeme:
+		if system.kommandoarten().has(kommando.art):
+			return system.kommando_pruefen(kommando).angenommen
+	return false
