@@ -67,7 +67,7 @@ Keine.
 | 016 | `grundsatz_setzen`: Wirkung | Logic | Ready | ADR-0005 |
 | 017 | `lade_regeln` für Fracht | Logic | Ready | ADR-0005 |
 | 018 | `wert_ersatz` für die Wahl `wertvoll` | Logic | Ready | ADR-0005 |
-| 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Ready | ADR-0005, ADR-0007 |
+| 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Complete | ADR-0005, ADR-0007 |
 | 020 | Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie | Logic | Ready | ADR-0005 |
 | 021 | Lesesicht je Besitzer: Engpassliste und Gesamtzahl | Logic | Ready | ADR-0005, ADR-0007 |
 | 022 | Invariante `belegt` gegen Schiffe Am Kai | Logic | Ready | ADR-0005, ADR-0002 |

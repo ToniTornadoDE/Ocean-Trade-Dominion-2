@@ -1,12 +1,12 @@
 # Story 019: Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Ein Engpass ist kein gespeicherter Zustand, sondern wird gelesen. Diese Story ba
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-26** GIVEN 1 Kai, WHEN gelesen wird, THEN ist die Lage Frei bei `belegt` 0, Voll bei 1 ohne Wartende, Stau bei 21599 s, Kai-Engpass bei 21600 s; die Bremse ist Offen bei w 599 und Gebremst bei 600. `engpass` speichert keinen Engpass.
-- [ ] **AC-25 (Teil Felder)** GIVEN Hafen 3, `jetzt` T + 32400, 1 Kai belegt, `stau_seit` T, w(3) 780, Linien Z (8 Anläufe, Halt 1920 s), WHEN gelesen wird, THEN enthält die Lesesicht `kais` 1, `belegt` 1, `stau_seit` T, w 780, Bremse ja, `kai_last_pm` 178, `kais_noetig` 1.
-- [ ] GIVEN eine Lesesicht, WHEN ein Test in ihre Rückgabe schreibt, THEN bleibt die Prüfsumme gleich; Lesungen ändern P, E und die Protokolle nicht.
+- [x] **AC-26** GIVEN 1 Kai, WHEN gelesen wird, THEN ist die Lage Frei bei `belegt` 0, Voll bei 1 ohne Wartende, Stau bei 21599 s, Kai-Engpass bei 21600 s; die Bremse ist Offen bei w 599 und Gebremst bei 600. `engpass` speichert keinen Engpass.
+- [x] **AC-25 (Teil Felder)** GIVEN Hafen 3, `jetzt` T + 32400, 1 Kai belegt, `stau_seit` T, w(3) 780, Linien Z (8 Anläufe, Halt 1920 s), WHEN gelesen wird, THEN enthält die Lesesicht `kais` 1, `belegt` 1, `stau_seit` T, w 780, Bremse ja, `kai_last_pm` 178, `kais_noetig` 1.
+- [x] GIVEN eine Lesesicht, WHEN ein Test in ihre Rückgabe schreibt, THEN bleibt die Prüfsumme gleich; Lesungen ändern P, E und die Protokolle nicht.
 
 ---
 
@@ -58,6 +58,7 @@ Ein Engpass ist kein gespeicherter Zustand, sondern wird gelesen. Diese Story ba
 ## Files
 
 - `src/systeme/engpass/engpass_lesesicht.gd`
+- `src/systeme/engpass/engpass.gd` (nur `sicht_quelle_setzen` und `paar_sicht`)
 - `tests/unit/engpass/engpass_lesesicht_paar_test.gd`
 
 ---
@@ -74,7 +75,7 @@ Ein Engpass ist kein gespeicherter Zustand, sondern wird gelesen. Diese Story ba
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_lesesicht_paar_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_lesesicht_paar_test.gd` (9 Fälle, grün)
 
 ---
 
@@ -82,3 +83,18 @@ Ein Engpass ist kein gespeicherter Zustand, sondern wird gelesen. Diese Story ba
 
 - Depends on: `production/epics/engpass/story-002-formeln-schwere-last-liegezeit.md`, `production/epics/engpass/story-008-kai-anfragen.md`, `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`
 - Unlocks: `production/epics/engpass/story-020-lesesicht-warteschlange-und-linien.md`, `production/epics/engpass/story-021-lesesicht-engpassliste.md`
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (AC-26, AC-25 Teil Felder, Schreibschutz/Prüfsumme)
+**Deviations**: ADVISORY: `engpass.gd` trägt zusätzlich `sicht_quelle_setzen` und `paar_sicht` (Einstieg der Lesesicht; in `## Files` ergänzt). Die Folge S1, S2, Gründe und Schwere aus AC-25 sind Stories 020 und 021.
+**Test Evidence**: `tests/unit/engpass/engpass_lesesicht_paar_test.gd`
+**Reviewed by**: self, `/code-review` als Phasen ohne Engine-Helfer (Agent-Tool nicht verfügbar); kein unabhängiges Review
+**Gesamtsuite**: 2571 Fälle, 1 Fehlschlag in `tests/unit/fracht/fracht_besitz_rueckfall_test.gd::test_ac37_aufloesen_der_einzigen_linie` (fremde Bahn F, nicht geändert); Engpass-Tests 131/131 grün.
+**Offener Punkt**: Wie Engpass die Lesesichten von Fracht und Liniennetz erhält (ADR-0005 §7 regelt es nicht für Engpass). Bis dahin liefert `EngpassPaarSicht.Quelle` (Setter `Engpass.sicht_quelle_setzen`) die Werte; ohne Quelle sind sie 0.
+
+## Calls beyond the design
+- `LinienAnlauf` (besuche_je_umlauf, takt_s, halt_s) als Quelle je Linie; `anlaeufe_tag` summiert je Linie `besuche · rund_div(86400, takt_s)` · kept 2026-12-14
+- Verschiedene `halt_s` je Linie: Last aus der Summe der Anlaufzeiten (`kai_last_pm`/`kais_noetig` mit Anläufen 1 und Summe als Halt), kein gerundeter Mittelwert; `anlaeufe_tag` bleibt die Summe der Anläufe · kept 2026-12-14
+- Hafen ohne Kais: `kai_last_pm` 0, Lage Voll; eigener Fehlerzähler im Bau, damit Lesen E nicht ändert · kept 2026-12-14
+- Lagenamen `Lage {FREI, VOLL, STAU, KAI_ENGPASS}`, `Bremse {OFFEN, GEBREMST}` · kept 2026-12-14

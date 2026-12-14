@@ -70,6 +70,8 @@ var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
 # Woher die Ordnungen von Am Kai `takt_h` und die Lösch-Menge lesen; null liefert 0 (Story 013).
 var _ordnung_quelle: EngpassOrdnung.Quelle = null
+# Woher die Lesesicht je Paar die wartende Ladung von b und die Linien am Hafen liest (Story 019).
+var _sicht_quelle: EngpassPaarSicht.Quelle = null
 # Obergrenze der Kais je Besitzer und Hafen; Besitz von Investitionen und Netzstile, hier nur gelesen.
 var _kais_max: int = KAIS_MAX_VORGABE
 # Paarschlüssel, deren Rückruf `kai_zugewiesen` gerade läuft; flüchtig, nicht im Abschnitt.
@@ -259,6 +261,22 @@ func kai_frei(besitzer: int, hafen: int) -> bool:
 	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
 	var belegt: int = 0 if p == null else p.belegt
 	return belegt < kais_von(besitzer, hafen)
+
+
+## Setzt die Quelle für wartende Ladung und Linien der Lesesicht je Paar (Story 019). Ohne Quelle sind
+## beide Werte 0; die echte Anbindung an die Lesesichten von Fracht und Liniennetz ist offen
+## (ADR-0005 §7).
+func sicht_quelle_setzen(quelle: EngpassPaarSicht.Quelle) -> void:
+	_sicht_quelle = quelle
+
+
+## Lesesicht je (Besitzer, Hafen) zur Laufzeit (Story 019; GDD Regel 15): eine neue [EngpassPaarSicht]
+## aus Werten. Liest nur: legt keinen Eintrag an und ändert weder Zustand noch Zähler. Jeder Aufruf
+## baut neu; die Sicht gilt nur für diesen Zeitpunkt.
+func paar_sicht(besitzer: int, hafen: int) -> EngpassPaarSicht:
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	return EngpassPaarSicht.bauen(_zustand.paar(besitzer, hafen), kais_von(besitzer, hafen),
+			besitzer, hafen, jetzt, _regeldaten, _sicht_quelle)
 
 
 ## Entfernt den Eintrag des Paars, wenn er nichts hält: `belegt` 0, leere Warteschlange, keine
