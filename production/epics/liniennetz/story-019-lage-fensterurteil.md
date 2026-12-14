@@ -1,12 +1,12 @@
 # Story 019: `lage`: Fenster- und Frühurteil
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,11 +34,11 @@ Die Lage wird gelesen, nie gespeichert. Diese Story baut den Teil, der aus den F
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-24** GIVEN `takt_s` 21600, N = 6, mindestens ein Schiff, `letzte_abfahrt` innerhalb von 43200 s, andere Richtung mit vollem Fenster im Soll, WHEN `lage` rechnet, THEN ergeben die Fenstersummen 151200 und 162000 `im_takt`, 162001 und 172800 `hinkt`.
-- [ ] **AC-25** GIVEN nur 5 Einträge (21600 viermal, 500000 einmal) und `letzte_abfahrt` innerhalb von 43200 s, WHEN `lage` rechnet, THEN ist sie `wird_gemessen`.
-- [ ] **AC-29** GIVEN ein volles Fenster aus fünfmal 21600 und einmal 100000 (Summe 208000), andere Richtung mit vollem Fenster im Soll, WHEN `lage` liest, THEN ist sie `hinkt`; nach 6 weiteren Abständen von je 21600 ist sie `im_takt`.
-- [ ] **AC-81** GIVEN N = 6, ein Schiff, `letzte_abfahrt` innerhalb von `2 · takt_s`, andere Richtung mit vollem Fenster im Soll, WHEN `lage` rechnet, THEN ergibt die Fenstersumme 648006 bei `takt_s` 86400 `unterbesetzt` und bei 43200 `hinkt`; die Summe 648000 bei 86400 ergibt `im_takt`.
-- [ ] **AC-86** GIVEN `takt_s` 21600, N = 6, ein Schiff, `letzte_abfahrt` innerhalb von 43200 s, andere Richtung leer, WHEN `lage` mit dem Fenster [27001], [27000] beziehungsweise [30000, 21600, 30000] rechnet, THEN ist sie `hinkt`, `wird_gemessen` beziehungsweise `wird_gemessen`; bei `takt_s` 86400 und dem Fenster [108001] ist sie `unterbesetzt`.
+- [x] **AC-24** GIVEN `takt_s` 21600, N = 6, mindestens ein Schiff, `letzte_abfahrt` innerhalb von 43200 s, andere Richtung mit vollem Fenster im Soll, WHEN `lage` rechnet, THEN ergeben die Fenstersummen 151200 und 162000 `im_takt`, 162001 und 172800 `hinkt`.
+- [x] **AC-25** GIVEN nur 5 Einträge (21600 viermal, 500000 einmal) und `letzte_abfahrt` innerhalb von 43200 s, WHEN `lage` rechnet, THEN ist sie `wird_gemessen`.
+- [x] **AC-29** GIVEN ein volles Fenster aus fünfmal 21600 und einmal 100000 (Summe 208000), andere Richtung mit vollem Fenster im Soll, WHEN `lage` liest, THEN ist sie `hinkt`; nach 6 weiteren Abständen von je 21600 ist sie `im_takt`.
+- [x] **AC-81** GIVEN N = 6, ein Schiff, `letzte_abfahrt` innerhalb von `2 · takt_s`, andere Richtung mit vollem Fenster im Soll, WHEN `lage` rechnet, THEN ergibt die Fenstersumme 648006 bei `takt_s` 86400 `unterbesetzt` und bei 43200 `hinkt`; die Summe 648000 bei 86400 ergibt `im_takt`.
+- [x] **AC-86** GIVEN `takt_s` 21600, N = 6, ein Schiff, `letzte_abfahrt` innerhalb von 43200 s, andere Richtung leer, WHEN `lage` mit dem Fenster [27001], [27000] beziehungsweise [30000, 21600, 30000] rechnet, THEN ist sie `hinkt`, `wird_gemessen` beziehungsweise `wird_gemessen`; bei `takt_s` 86400 und dem Fenster [108001] ist sie `unterbesetzt`.
 
 ---
 
@@ -79,7 +79,7 @@ Die Lage wird gelesen, nie gespeichert. Diese Story baut den Teil, der aus den F
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_lage_fenster_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/liniennetz/liniennetz_lage_fenster_test.gd`, 8 Tests grün
 
 ---
 
@@ -87,3 +87,16 @@ Die Lage wird gelesen, nie gespeichert. Diese Story baut den Teil, der aus den F
 
 - Depends on: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md`
 - Unlocks: `production/epics/liniennetz/story-020-lage-stillstand-und-grund.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Criteria**: 5/5 erfüllt (AC-24, AC-25, AC-29, AC-81, AC-86). Der Satz „bei `takt_s` 86400 und `t_jetzt − letzte_abfahrt` 172801 ist sie `unterbesetzt`“ in AC-81 der GDD ist Stillstand und gehört zu Story 020.
+**Tests**: `tests/unit/liniennetz/liniennetz_lage_fenster_test.gd`, 8 Tests grün. Gesamtsuite: 1736 Tests, 1 fremder Fehlschlag (`simulationskern_ports_hinaus_test`, Kommando-Test; Bahn K, `src/kern/kommando.gd` in Arbeit).
+**Entscheidungen**:
+- `LageUrteil.lage(hin, zurueck, takt_s, laengster_takt_s, fenster_n, schwelle_pm, t_jetzt, schiffe_zugeteilt)` ist statisch und rein; das Enum `LageUrteil.Lage` enthält `OHNE_SCHIFFE` schon für Story 020.
+- `t_jetzt` und `schiffe_zugeteilt` stehen im Kopf, bleiben bis Story 020 ungenutzt (`@warning_ignore("unused_parameter")`).
+- Die Regeldaten (`laengster_takt_s`, N, Schwelle) reicht der Aufrufer ein; die Anbindung an `liniennetz.gd` ist gesperrt und gehört zu Story 022/020.
+**Abweichungen**: keine.

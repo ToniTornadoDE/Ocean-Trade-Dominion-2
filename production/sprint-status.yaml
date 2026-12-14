@@ -1635,11 +1635,11 @@ stories:
     name: "lage: Fenster- und Frühurteil"
     file: "production/epics/liniennetz/story-019-lage-fensterurteil.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf liniennetz-013"
-    completed: ""
+    completed: "2026-12-14"
   - id: "engpass-006"
     name: "Zustandsabschnitt engpass schreiben und lesen"
     file: "production/epics/engpass/story-006-zustandsabschnitt-schreiben-lesen.md"
