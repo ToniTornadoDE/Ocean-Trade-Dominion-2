@@ -15,6 +15,10 @@ enum Lage { IM_TAKT, HINKT, UNTERBESETZT, WIRD_GEMESSEN, OHNE_SCHIFFE }
 
 ## Nenner der Schwelle: `lage_schwelle_pm` ist ein Anteil in Promille.
 const PROMILLE: int = 1000
+## Stillstand beginnt nach mehr als dieser Zahl Takte ohne Abfahrt. Feste Regel, kein Tuning-Knopf:
+## GDD liniennetz-und-takt, Formel `lage`, Bedingung `t_jetzt − letzte_abfahrt > 2 · takt_s`
+## (Tabelle der Tuning-Knöpfe führt nur `lage_schwelle_pm`).
+const STILLSTAND_TAKTE: int = 2
 
 
 ## Urteilt über die beiden Richtungen [param hin] und [param zurueck].
@@ -45,7 +49,7 @@ static func lage(hin: RichtungZustand, zurueck: RichtungZustand, takt_s: int,
 static func stillstand(letzte_abfahrt: int, takt_s: int, t_jetzt: int) -> bool:
 	if letzte_abfahrt == RichtungZustand.KEINE:
 		return false
-	return t_jetzt - letzte_abfahrt > 2 * takt_s
+	return t_jetzt - letzte_abfahrt > STILLSTAND_TAKTE * takt_s
 
 
 ## Wahr, wenn das Fenster einer Richtung `zu_langsam` auslöst: volles Fenster über der Schwelle

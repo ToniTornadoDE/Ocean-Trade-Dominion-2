@@ -220,58 +220,14 @@ func version() -> int:
 ## 8. Abgeliefert heute: n, je Paar (Besitzer, dann Zielhafen, aufsteigend): besitzer, ziel, teu.
 func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 	var z: FrachtZustand = _zustand
-	var gewichte: Array[int] = z.gewichts_haefen()
-	schreiber.ganzzahl(gewichte.size())
-	for h: int in gewichte:
-		schreiber.ganzzahl(h)
-		schreiber.ganzzahl(z.aufkommen(h))
-		schreiber.ganzzahl(z.anziehung(h))
-	var faktoren: Array[int] = z.faktor_haefen()
-	schreiber.ganzzahl(faktoren.size())
-	for h: int in faktoren:
-		schreiber.ganzzahl(h)
-		schreiber.ganzzahl(z.faktor_pm(h))
-		schreiber.ganzzahl(z.faktor_ende_s(h))
-	var zaehler: Array[int] = z.kennungszaehler_haefen()
-	schreiber.ganzzahl(zaehler.size())
-	for h: int in zaehler:
-		schreiber.ganzzahl(h)
-		schreiber.ganzzahl(z.naechster_kennungszaehler(h))
-	var indizes: Array[int] = z.index_haefen()
-	schreiber.ganzzahl(indizes.size())
-	for h: int in indizes:
-		schreiber.ganzzahl(h)
-		schreiber.ganzzahl(z.index_n(h))
-	var ladungen: Array[Ladung] = z.ladungen()
-	schreiber.ganzzahl(ladungen.size())
-	for l: Ladung in ladungen:
-		schreiber.ganzzahl(l.kennung_quelle)
-		schreiber.ganzzahl(l.kennung_zaehler)
-		schreiber.ganzzahl(l.herkunft)
-		schreiber.ganzzahl(l.ziel)
-		schreiber.ganzzahl(l.menge)
-		schreiber.ganzzahl(l.besitzer)
-		schreiber.ganzzahl(l.hafen)
-		schreiber.ganzzahl(l.warten_seit)
-		schreiber.ganzzahl(l.lade_hafen)
-	var linien: Array[int] = z.bediente_linien()
-	schreiber.ganzzahl(linien.size())
-	for linie: int in linien:
-		schreiber.ganzzahl(linie)
-	var besitzer: Array[int] = z.abgeliefert_besitzer()
-	schreiber.ganzzahl(besitzer.size())
-	for b: int in besitzer:
-		schreiber.ganzzahl(b)
-		schreiber.ganzzahl(z.abgeliefert_gesamt(b))
-	var paare: int = 0
-	for b: int in z.abgeliefert_heute_besitzer():
-		paare += z.abgeliefert_heute_ziele(b).size()
-	schreiber.ganzzahl(paare)
-	for b: int in z.abgeliefert_heute_besitzer():
-		for ziel: int in z.abgeliefert_heute_ziele(b):
-			schreiber.ganzzahl(b)
-			schreiber.ganzzahl(ziel)
-			schreiber.ganzzahl(z.abgeliefert_heute(b, ziel))
+	_gewichte_schreiben(schreiber, z)
+	_faktoren_schreiben(schreiber, z)
+	_kennungszaehler_schreiben(schreiber, z)
+	_index_schreiben(schreiber, z)
+	_ladungen_schreiben(schreiber, z)
+	_linien_schreiben(schreiber, z)
+	_abgeliefert_gesamt_schreiben(schreiber, z)
+	_abgeliefert_heute_schreiben(schreiber, z)
 
 
 ## Liest Abschnitt `fracht` Version 1 in die Reihenfolge von [method abschnitt_schreiben] in einen
@@ -377,8 +333,103 @@ func fehler_port_setzen(port: FehlerPort) -> void:
 	_zustand.fehler_port_setzen(port)
 
 
+# Gruppe 1: Gewichte je Hafen.
+func _gewichte_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var gewichte: Array[int] = z.gewichts_haefen()
+	schreiber.ganzzahl(gewichte.size())
+	for h: int in gewichte:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.aufkommen(h))
+		schreiber.ganzzahl(z.anziehung(h))
+
+
+# Gruppe 2: Nachfragefaktoren je Hafen.
+func _faktoren_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var faktoren: Array[int] = z.faktor_haefen()
+	schreiber.ganzzahl(faktoren.size())
+	for h: int in faktoren:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.faktor_pm(h))
+		schreiber.ganzzahl(z.faktor_ende_s(h))
+
+
+# Gruppe 3: nächster Kennungszähler je Hafen.
+func _kennungszaehler_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var zaehler: Array[int] = z.kennungszaehler_haefen()
+	schreiber.ganzzahl(zaehler.size())
+	for h: int in zaehler:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.naechster_kennungszaehler(h))
+
+
+# Gruppe 4: Index n je Hafen.
+func _index_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var indizes: Array[int] = z.index_haefen()
+	schreiber.ganzzahl(indizes.size())
+	for h: int in indizes:
+		schreiber.ganzzahl(h)
+		schreiber.ganzzahl(z.index_n(h))
+
+
+# Gruppe 5: Ladungen, aufsteigend nach Kennung.
+func _ladungen_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var ladungen: Array[Ladung] = z.ladungen()
+	schreiber.ganzzahl(ladungen.size())
+	for l: Ladung in ladungen:
+		schreiber.ganzzahl(l.kennung_quelle)
+		schreiber.ganzzahl(l.kennung_zaehler)
+		schreiber.ganzzahl(l.herkunft)
+		schreiber.ganzzahl(l.ziel)
+		schreiber.ganzzahl(l.menge)
+		schreiber.ganzzahl(l.besitzer)
+		schreiber.ganzzahl(l.hafen)
+		schreiber.ganzzahl(l.warten_seit)
+		schreiber.ganzzahl(l.lade_hafen)
+
+
+# Gruppe 6: bediente Linien.
+func _linien_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var linien: Array[int] = z.bediente_linien()
+	schreiber.ganzzahl(linien.size())
+	for linie: int in linien:
+		schreiber.ganzzahl(linie)
+
+
+# Gruppe 7: abgelieferte TEU je Besitzer, gesamt.
+func _abgeliefert_gesamt_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var besitzer: Array[int] = z.abgeliefert_besitzer()
+	schreiber.ganzzahl(besitzer.size())
+	for b: int in besitzer:
+		schreiber.ganzzahl(b)
+		schreiber.ganzzahl(z.abgeliefert_gesamt(b))
+
+
+# Gruppe 8: heute abgelieferte TEU je Paar (Besitzer, Zielhafen).
+func _abgeliefert_heute_schreiben(schreiber: AbschnittSchreiber, z: FrachtZustand) -> void:
+	var paare: int = 0
+	for b: int in z.abgeliefert_heute_besitzer():
+		paare += z.abgeliefert_heute_ziele(b).size()
+	schreiber.ganzzahl(paare)
+	for b: int in z.abgeliefert_heute_besitzer():
+		for ziel: int in z.abgeliefert_heute_ziele(b):
+			schreiber.ganzzahl(b)
+			schreiber.ganzzahl(ziel)
+			schreiber.ganzzahl(z.abgeliefert_heute(b, ziel))
+
 # Liest die Gruppen 1 bis 8 in `z`; false bei Formfehler oder Verstoß gegen die Ordnung.
 func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	return _gewichte_lesen(leser, z) \
+			and _faktoren_lesen(leser, z) \
+			and _kennungszaehler_lesen(leser, z) \
+			and _index_lesen(leser, z) \
+			and _ladungen_lesen(leser, z) \
+			and _linien_lesen(leser, z) \
+			and _abgeliefert_gesamt_lesen(leser, z) \
+			and _abgeliefert_heute_lesen(leser, z)
+
+
+# Gruppe 1: Gewichte, Häfen strikt aufsteigend ab 1, Werte nicht negativ.
+func _gewichte_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 	var vorher: int = -1
 	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
@@ -390,10 +441,13 @@ func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 		vorher = h
 		z.aufkommen_setzen(h, auf)
 		z.anziehung_setzen(h, anz)
-	if n < 0:
-		return false
-	vorher = -1
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 2: Nachfragefaktoren.
+func _faktoren_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
 		var h: int = leser.ganzzahl()
 		var pm: int = leser.ganzzahl()
@@ -402,10 +456,13 @@ func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 			return false
 		vorher = h
 		z.faktor_setzen(h, pm, ende)
-	if n < 0:
-		return false
-	vorher = -1
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 3: Kennungszähler.
+func _kennungszaehler_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
 		var h: int = leser.ganzzahl()
 		var w: int = leser.ganzzahl()
@@ -413,10 +470,13 @@ func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 			return false
 		vorher = h
 		z.kennungszaehler_setzen(h, w)
-	if n < 0:
-		return false
-	vorher = -1
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 4: Index n.
+func _index_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
 		var h: int = leser.ganzzahl()
 		var w: int = leser.ganzzahl()
@@ -424,22 +484,26 @@ func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 			return false
 		vorher = h
 		z.index_n_setzen(h, w)
-	if n < 0:
-		return false
-	if not _ladungen_lesen(leser, z):
-		return false
-	vorher = -1
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 6: bediente Linien, strikt aufsteigend ab 1.
+func _linien_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
 		var linie: int = leser.ganzzahl()
 		if not leser.ok() or linie <= vorher or linie < 1:
 			return false
 		vorher = linie
 		z.bedient_setzen(linie, true)
-	if n < 0:
-		return false
-	vorher = -1
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 7: abgelieferte TEU je Besitzer, strikt aufsteigend.
+func _abgeliefert_gesamt_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var vorher: int = -1
+	var n: int = leser.ganzzahl()
 	for i: int in range(maxi(n, 0)):
 		var b: int = leser.ganzzahl()
 		var teu: int = leser.ganzzahl()
@@ -447,9 +511,12 @@ func _gruppen_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
 			return false
 		vorher = b
 		z.abgeliefert_gesamt_setzen(b, teu)
-	if n < 0:
-		return false
-	n = leser.ganzzahl()
+	return n >= 0
+
+
+# Gruppe 8: heute abgeliefert, Paare (Besitzer, Ziel) strikt aufsteigend.
+func _abgeliefert_heute_lesen(leser: AbschnittLeser, z: FrachtZustand) -> bool:
+	var n: int = leser.ganzzahl()
 	var letzter_b: int = -1
 	var letztes_z: int = -1
 	for i: int in range(maxi(n, 0)):

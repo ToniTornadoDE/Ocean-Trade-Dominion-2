@@ -95,3 +95,7 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - Umgesetzt: AC-B4 (`Fracht.nach_laden` leert `_entsteht_s` und stellt es aus `Ladekontext.eingereihte_ereignisse` wieder her; bei zwei Ereignissen an einem Hafen meldet Fracht `fracht_entsteht_doppelt` mit dem Hafen als Schlüssel und behält das frühere; `geplante_ereignisse()` wird beim Laden nicht eingereiht). Dazu AC-45 und AC-48 auf Fracht-Ebene (ohne Kern).
 - Offen: AC-B1 (Zufall im Fork), AC-B2 (Kernanbindung: `zufall_setzen`/`regionen_setzen`/Einreihen bei Gründung braucht Host oder Kern, nicht in `src/systeme/fracht/`), AC-B3 (Messbau). AC-45 und AC-48 über den echten Kern hängen an AC-B2.
 - Eigene Entscheidung: Fehlerart `fracht_entsteht_doppelt` (kein Eintrag in einer Liste der Fehlerarten gefunden).
+
+### Review Sprint 16
+- `Fracht.abschnitt_schreiben` und `_gruppen_lesen` in je acht Hilfsmethoden je Gruppe zerlegt; Verhalten und Bytes unverändert (Fracht-Integrationstests grün).
+- `Register` und `Verlauf` der Integrationstests liegen nun in `tests/support/fracht/fracht_register.gd` und `fracht_verlauf.gd` (`FrachtRegister`, `FrachtVerlauf`); Phasenkonstanten dort.

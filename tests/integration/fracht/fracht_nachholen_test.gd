@@ -8,16 +8,7 @@ extends GdUnitTestSuite
 const T0: int = 1794096000 - (1794096000 % 86400)
 const DAUER_S: int = 48 * 3600
 const LINIE_START: int = 8388608
-const PHASE_WANDEL: int = 5
-const PHASE_ENTSTEHT: int = 10
 const JE_EREIGNIS_US: int = 100
-
-
-class Register extends LesesichtRegister:
-	var zeit: int = 0
-
-	func laufzeit_s() -> int:
-		return zeit
 
 
 ## Fracht, die die Zeiten ihrer `nachfrage_wandel` mitschreibt.
@@ -30,27 +21,8 @@ class ZaehlFracht extends Fracht:
 		super.ereignis_behandeln(ereignis)
 
 
-class Verlauf extends RefCounted:
-	var fracht: ZaehlFracht
-	var lauf: EreignisLauf
-	var spielzeit: Spielzeit
-	var fehler: Fehlerzaehler = Fehlerzaehler.new()
-	var stub: ZwStub = ZwStub.new()
-	var geplant: Dictionary = {}
-	var einreihen_ok: bool = true
-
-	func einreihen() -> void:
-		for e: Ereignis in fracht.geplante_ereignisse():
-			var schluessel: String = "%s/%d/%d" % [e.art, e.quelle, e.zeit]
-			if geplant.has(schluessel):
-				continue
-			geplant[schluessel] = true
-			var phase: int = PHASE_WANDEL if e.art == Fracht.EREIGNIS_NACHFRAGE_WANDEL else PHASE_ENTSTEHT
-			einreihen_ok = lauf.ereignis_planen(e, phase) and einreihen_ok
-
-
-func _verlauf_bauen() -> Verlauf:
-	var v: Verlauf = Verlauf.new()
+func _verlauf_bauen() -> FrachtVerlauf:
+	var v: FrachtVerlauf = FrachtVerlauf.new()
 	v.fracht = ZaehlFracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	v.fracht.zufall_setzen(v.stub.zufall_wert)
 	v.fracht.zufall_rein_setzen(v.stub.zufall_wert)
@@ -58,7 +30,7 @@ func _verlauf_bauen() -> Verlauf:
 	for h: int in FnWelt12.haefen():
 		regionen[h] = FnWelt12.region(h)
 	v.fracht.regionen_setzen(regionen)
-	var reg: Register = Register.new()
+	var reg: FrachtRegister = FrachtRegister.new()
 	reg.zeit = T0
 	v.fracht.startzustand_anlegen(Gruendung.new(), reg)
 	v.fracht.api().linie_angelegt(LINIE_START)
@@ -70,8 +42,8 @@ func _verlauf_bauen() -> Verlauf:
 
 
 # Live: Sekunde für Sekunde bis T0 + 48 h.
-func _live() -> Verlauf:
-	var v: Verlauf = _verlauf_bauen()
+func _live() -> FrachtVerlauf:
+	var v: FrachtVerlauf = _verlauf_bauen()
 	for t: int in range(T0 + 1, T0 + DAUER_S + 1):
 		if v.lauf.bis(t) > 0:
 			v.einreihen()
@@ -79,8 +51,8 @@ func _live() -> Verlauf:
 
 
 # Nachholen: ein `starten`, dann Scheiben bis zum Ende. [param je_scheibe] Ereignisse je Scheibe.
-func _nachholen(je_scheibe: int) -> Verlauf:
-	var v: Verlauf = _verlauf_bauen()
+func _nachholen(je_scheibe: int) -> FrachtVerlauf:
+	var v: FrachtVerlauf = _verlauf_bauen()
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	sz.scheibe.zuwachs_setzen(0, JE_EREIGNIS_US)
 	sz.scheibe.budget_setzen(je_scheibe * JE_EREIGNIS_US)
@@ -112,7 +84,7 @@ func _felder(l: Ladung) -> Array[int]:
 
 
 # Erstes abweichendes Feld von Ladungen, aufkommen, n und Kennungszähler; leer, wenn alles gleich ist.
-func _erste_abweichung(a: Verlauf, b: Verlauf) -> String:
+func _erste_abweichung(a: FrachtVerlauf, b: FrachtVerlauf) -> String:
 	var za: FrachtZustand = a.fracht.zustand()
 	var zb: FrachtZustand = b.fracht.zustand()
 	if za.ladungen_anzahl() != zb.ladungen_anzahl():
@@ -134,7 +106,7 @@ func _erste_abweichung(a: Verlauf, b: Verlauf) -> String:
 	return ""
 
 
-func _summe(v: Verlauf) -> String:
+func _summe(v: FrachtVerlauf) -> String:
 	var s: AbschnittSchreiber = AbschnittSchreiber.new()
 	s.schluessel = v.fracht.schluessel()
 	s.version = v.fracht.version()
@@ -151,8 +123,8 @@ func _wandel_zeiten_erwartet() -> Array[int]:
 
 # AC-43: Nachholen (Scheiben zu 25 Ereignissen) gleich Live; nachfrage_wandel genau zweimal, in Tagesreihenfolge.
 func test_ac43_nachholen_48_stunden_gleicht_live() -> void:
-	var live: Verlauf = _live()
-	var nachgeholt: Verlauf = _nachholen(25)
+	var live: FrachtVerlauf = _live()
+	var nachgeholt: FrachtVerlauf = _nachholen(25)
 	assert_bool(live.einreihen_ok and nachgeholt.einreihen_ok).is_true()
 	assert_int(live.fehler.wert).is_equal(0)
 	assert_int(nachgeholt.fehler.wert).is_equal(0)
@@ -160,15 +132,15 @@ func test_ac43_nachholen_48_stunden_gleicht_live() -> void:
 	assert_int(live.fracht.zustand().ladungen_anzahl()).is_greater(0)
 	assert_str(_erste_abweichung(live, nachgeholt)).is_empty()
 	assert_str(_summe(live)).is_equal(_summe(nachgeholt))
-	assert_array(live.fracht.wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
-	assert_array(nachgeholt.fracht.wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
+	assert_array((live.fracht as ZaehlFracht).wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
+	assert_array((nachgeholt.fracht as ZaehlFracht).wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
 
 
 # AC-43: Die Scheibengröße ändert das Ergebnis nicht (eine Scheibe gegen Scheiben zu einem Ereignis).
 func test_ac43_scheibengroesse_aendert_nichts() -> void:
-	var gross: Verlauf = _nachholen(1_000_000)
-	var klein: Verlauf = _nachholen(1)
+	var gross: FrachtVerlauf = _nachholen(1_000_000)
+	var klein: FrachtVerlauf = _nachholen(1)
 	assert_str(_erste_abweichung(gross, klein)).is_empty()
 	assert_str(_summe(gross)).is_equal(_summe(klein))
-	assert_array(gross.fracht.wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
-	assert_array(klein.fracht.wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
+	assert_array((gross.fracht as ZaehlFracht).wandel_zeiten).is_equal(_wandel_zeiten_erwartet())
+	assert_array((klein.fracht as ZaehlFracht).wandel_zeiten).is_equal(_wandel_zeiten_erwartet())

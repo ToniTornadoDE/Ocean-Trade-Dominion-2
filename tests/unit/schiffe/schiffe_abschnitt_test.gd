@@ -124,6 +124,53 @@ func test_ueberlanger_und_ungeordneter_abschnitt_lehnt_ab() -> void:
 	assert_bool(_haus().abschnitt_lesen(AbschnittLeser.new(zustand), 1)).is_false()
 
 
+# Abschnittswerte mit einem geänderten Feld des ersten Schiffs (quelle 8388609, zwei Posten).
+func _mit_feld(index: int, wert: Variant) -> Array:
+	var haus: SchiffeSystem = _haus()
+	_befuellen(haus)
+	var w: AbschnittSchreiber = AbschnittSchreiber.new()
+	haus.abschnitt_schreiben(w)
+	var werte: Array = w.werte().duplicate()
+	werte[index] = wert
+	return werte
+
+
+func test_felder_wertebereich_lehnt_je_feld_ab() -> void:
+	# Index im Abschnitt: 0 ist die Schiffszahl, das erste Schiff beginnt bei 1 (quelle 1, besitzer 2, ...).
+	var faelle: Dictionary = {
+		"besitzer_fremd": [2, 2],
+		"linie_negativ": [4, -1],
+		"hafen_negativ": [5, -1],
+		"abschnitt_negativ": [7, -1],
+		"t_start_unter_keine": [9, -2],
+		"t_ankunft_unter_keine": [10, -2],
+		"t_abfahrt_unter_keine": [11, -2],
+		"planungsnummer_negativ": [12, -1],
+		"posten_kennung_negativ": [15, -1],
+		"posten_menge_negativ": [16, -1],
+		"ausstieg_hafen_negativ": [17, -1],
+		"richtung_ausserhalb": [6, 2],
+		"zustand_ausserhalb": [8, 6],
+		"ausscheidend_zwei": [13, 2],
+		"reisezaehler_zu_gross": [21, 4294967296],
+	}
+	for name: String in faelle:
+		var f: Array = faelle[name] as Array
+		var werte: Array = _mit_feld(f[0] as int, f[1])
+		assert_bool(_haus().abschnitt_lesen(AbschnittLeser.new(werte), 1)).override_failure_message(name).is_false()
+
+
+func test_keine_werte_bleiben_erlaubt() -> void:
+	# t_* = -1 (Linie.KEINE) und linie 0 sind gültig; der Rundlauf bleibt bitgleich.
+	var haus: SchiffeSystem = _haus()
+	_befuellen(haus)
+	assert_bool(haus.zustand().schiff(8388611).linie == 0).is_true()
+	assert_bool(haus.zustand().schiff(8388610).t_ankunft == Linie.KEINE).is_true()
+	var bytes: PackedByteArray = _bytes(haus)
+	var kopie: SchiffeSystem = _haus()
+	assert_bool(kopie.abschnitt_lesen(_leser(bytes), 1)).is_true()
+
+
 func test_leerer_zustand_rundlauf() -> void:
 	var leer: PackedByteArray = _bytes(_haus())
 	var haus: SchiffeSystem = _haus()

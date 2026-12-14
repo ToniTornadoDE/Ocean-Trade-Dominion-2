@@ -10,13 +10,6 @@ const PHASE_WANDEL: int = 5
 const PHASE_ENTSTEHT: int = 10
 
 
-class Register extends LesesichtRegister:
-	var zeit: int = 0
-
-	func laufzeit_s() -> int:
-		return zeit
-
-
 var _geplant: Dictionary = {}
 
 
@@ -44,7 +37,7 @@ func test_ac56_ereignisse_je_spieltag() -> void:
 	var stub: ZwStub = ZwStub.new()
 	f.zufall_setzen(stub.zufall_wert)
 	f.regionen_setzen(_regionen())
-	var reg: Register = Register.new()
+	var reg: FrachtRegister = FrachtRegister.new()
 	reg.zeit = T0
 	f.startzustand_anlegen(Gruendung.new(), reg)
 	var fehler: Fehlerzaehler = Fehlerzaehler.new()

@@ -101,3 +101,8 @@ Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe
 **Eigene Entscheidungen**: Feldreihenfolge im Klassenkommentar von `SchiffeAbschnitt`; `klasse` als Text; Zähler `wz_*` als Unterklasse `WartezeitZaehler` (Story 009 schreibt die Rechenregeln); Lesen prüft Bereiche, aufsteigende `quelle`/`besitzer`, Zustand 0..5, `reisezaehler` bis 2^32−1; keine Prüfung, dass `besitzer` zur `quelle` passt. Golden-Datei aus dem eigenen Code erzeugt (pinnt das Format, belegt es nicht unabhängig).
 **Review-Hinweise (ADVISORY)**: `_schiff_lesen` über 40 Zeilen; Besitzer-Konsistenz zur `quelle` offen.
 **Offen**: Schreiben in Prüfsumme über den echten Kern (AC-45 Gesamtszenario) gehört zu Story 031.
+
+### Review Sprint 16
+- `_schiff_lesen` zerlegt (`_posten_lesen`, `_aufzaehlungen_gueltig`, `_schiff_gueltig`). `lesen()` prüft jetzt `Kennungen.besitzer_von(quelle) == besitzer` und keine negativen `linie`, `hafen`, `abschnitt`, `planungsnummer`, `posten.kennung`, `menge_teu`, `ausstieg_hafen`. Ausnahme: `t_start`, `t_ankunft`, `t_abfahrt` dürfen `Linie.KEINE` (−1) tragen, `linie` 0 heißt unzugeteilt; der Doc-Kommentar nennt das.
+- `ZUSTAENDE = 6` entfällt; die Prüfung nutzt `SchiffZustand.Wert.values()` und folgt dem Enum.
+- Tests: `test_felder_wertebereich_lehnt_je_feld_ab` (ein Fall je Feld), `test_keine_werte_bleiben_erlaubt`. Die Entscheidung „keine Prüfung Besitzer zur `quelle`“ oben ist damit überholt.

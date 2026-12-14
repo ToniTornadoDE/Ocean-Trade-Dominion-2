@@ -20,9 +20,6 @@ extends RefCounted
 const SCHLUESSEL: StringName = &"schiffe"
 ## Aktuelle Version des Abschnitts.
 const VERSION: int = 1
-## Größte Zahl Zustände im Abschnitt: [enum SchiffZustand.Wert] hat sechs Werte.
-const ZUSTAENDE: int = 6
-
 # quelle -> Schiff
 var _schiffe: Dictionary = {}
 # besitzer -> WartezeitZaehler
@@ -100,8 +97,11 @@ func schreiben(schreiber: AbschnittSchreiber) -> void:
 
 ## Liest den Abschnitt auf einer Kopie; der eigene Zustand ändert sich nur bei Erfolg.
 ## Scheitert (false) bei unbekannter Version, abgeschnittenem oder überlangem Abschnitt, negativer Zahl,
-## `quelle` oder `besitzer` außerhalb des Bereichs oder nicht aufsteigend, `zustand` oder `richtung`
-## außerhalb der Werte, `ausscheidend` ungleich 0 oder 1, `reisezaehler` über 2^32−1.
+## `quelle` außerhalb des Bereichs oder nicht aufsteigend, `besitzer` ungleich dem Besitzer der `quelle`,
+## `zustand` oder `richtung` außerhalb der Werte, `ausscheidend` ungleich 0 oder 1, `reisezaehler`
+## über 2^32−1, negativer `linie`, `hafen`, `abschnitt`, `planungsnummer`, `posten.kennung`,
+## `posten.menge_teu` oder `ausstieg_hafen` sowie `t_start`, `t_ankunft` oder `t_abfahrt` unter
+## [constant Linie.KEINE] (−1 ist dort der Wert „nicht gesetzt“; `linie` 0 heißt unzugeteilt).
 func lesen(leser: AbschnittLeser, version_: int) -> bool:
 	if version_ != VERSION:
 		return false
@@ -191,23 +191,12 @@ func _schiff_lesen(leser: AbschnittLeser) -> Schiff:
 	var t_abfahrt: int = leser.ganzzahl()
 	var planungsnummer: int = leser.ganzzahl()
 	var ausscheidend: int = leser.ganzzahl()
-	var anzahl_posten: int = leser.ganzzahl()
-	if not leser.ok() or anzahl_posten < 0:
-		return null
 	var posten: Array[Posten] = []
-	for i: int in anzahl_posten:
-		var p: Posten = Posten.neu(leser.ganzzahl(), leser.ganzzahl(), leser.ganzzahl())
-		if not leser.ok() or p.menge_teu < 0:
-			return null
-		posten.append(p)
+	var posten_ok: bool = _posten_lesen(leser, posten)
 	var reisezaehler: int = leser.ganzzahl()
-	if not leser.ok():
+	if not posten_ok or not leser.ok():
 		return null
-	if not Kennungen.quelle_gueltig(quelle) or not Kennungen.besitzer_gueltig(besitzer):
-		return null
-	if richtung < 0 or richtung > Linie.Richtung.ZURUECK or zustand < 0 or zustand >= ZUSTAENDE:
-		return null
-	if ausscheidend < 0 or ausscheidend > 1 or reisezaehler < 0 or reisezaehler > Kennungen.ZAEHLER_MAX:
+	if not _aufzaehlungen_gueltig(richtung, zustand, ausscheidend):
 		return null
 	var s: Schiff = Schiff.new(quelle, besitzer, StringName(klasse), hafen, richtung as Linie.Richtung)
 	s.linie = linie
@@ -220,7 +209,44 @@ func _schiff_lesen(leser: AbschnittLeser) -> Schiff:
 	s.ausscheidend = ausscheidend == 1
 	s.posten = posten
 	s.reisezaehler = reisezaehler
-	return s
+	return s if _schiff_gueltig(s) else null
+
+
+# Liest Zahl und Posten eines Schiffs in [param posten]; false bei negativer Zahl oder Lesefehler.
+func _posten_lesen(leser: AbschnittLeser, posten: Array[Posten]) -> bool:
+	var anzahl: int = leser.ganzzahl()
+	if not leser.ok() or anzahl < 0:
+		return false
+	for i: int in anzahl:
+		var p: Posten = Posten.neu(leser.ganzzahl(), leser.ganzzahl(), leser.ganzzahl())
+		if not leser.ok():
+			return false
+		posten.append(p)
+	return true
+
+
+# Prüft die Rohwerte von `richtung`, `zustand` und `ausscheidend` vor dem Umwandeln in ihre Typen.
+func _aufzaehlungen_gueltig(richtung: int, zustand: int, ausscheidend: int) -> bool:
+	return Linie.Richtung.values().has(richtung) \
+			and SchiffZustand.Wert.values().has(zustand) \
+			and (ausscheidend == 0 or ausscheidend == 1)
+
+
+# Prüft die Wertebereiche eines gelesenen Schiffs. Die Zeiten dürfen [constant Linie.KEINE] tragen,
+# `linie` darf [constant Schiff.KEINE_LINIE] (0) sein; alle übrigen Zahlen sind nicht negativ.
+func _schiff_gueltig(s: Schiff) -> bool:
+	if not Kennungen.quelle_gueltig(s.quelle) or Kennungen.besitzer_von(s.quelle) != s.besitzer:
+		return false
+	if s.linie < 0 or s.hafen < 0 or s.abschnitt < 0 or s.planungsnummer < 0:
+		return false
+	if s.t_start < Linie.KEINE or s.t_ankunft < Linie.KEINE or s.t_abfahrt < Linie.KEINE:
+		return false
+	if s.reisezaehler < 0 or s.reisezaehler > Kennungen.ZAEHLER_MAX:
+		return false
+	for p: Posten in s.posten:
+		if p.kennung < 0 or p.menge_teu < 0 or p.ausstieg_hafen < 0:
+			return false
+	return true
 
 
 func _schiff_kopieren(a: Schiff) -> Schiff:

@@ -100,6 +100,9 @@ Diese Story ergänzt Story 019 um die Stillstandsbedingung (`t_jetzt − letzte_
 **Test Evidence**: `tests/unit/liniennetz/liniennetz_lage_stillstand_test.gd` (AC-26 bis AC-90 und AC-47), `tests/unit/liniennetz/liniennetz_abfahrt_reservieren_taktstufe_test.gd` (AC-B1). Gesamtsuite: 2159 Tests, Exit 0.
 **Reviewed by**: Selbstprüfung nach code-review-Kernphasen (ADR-0005 §3, Standards, Testbarkeit); keine Engine-Spezialisten-Instanz.
 
+### Review Sprint 16
+- Faktor `2` in `LageUrteil.stillstand` ist feste Regel der GDD (Formel `lage`, `t_jetzt − letzte_abfahrt > 2 · takt_s`; die Tuning-Tabelle führt nur `lage_schwelle_pm`). Jetzt benannte Konstante `STILLSTAND_TAKTE` mit Verweis. Daten unverändert.
+
 ## Calls beyond the design
 - `LageGrund.grund(lage, hin, zurueck, takt_s, fenster_n, schwelle_pm)` bekommt die fertige Lage und braucht kein `t_jetzt`: bleibt bei `HINKT`/`UNTERBESETZT` keine Abstandsbedingung, ist es Stillstand. Enum `LageGrund.Grund { KEINE, ABSTAENDE, STILLSTAND }`. · kept 2026-12-14
 - `LageUrteil.stillstand(letzte_abfahrt, takt_s, t_jetzt)` als öffentliche statische Hilfe; `KEINE` und Zukunft lösen nie aus. · kept 2026-12-14

@@ -10,34 +10,6 @@ const TAGE: int = 7
 const HAFEN_HAMBURG: int = 1
 const HAFEN_ROTTERDAM: int = 2
 const LINIE_START: int = 8388608
-const PHASE_WANDEL: int = 5
-const PHASE_ENTSTEHT: int = 10
-
-
-class Register extends LesesichtRegister:
-	var zeit: int = 0
-
-	func laufzeit_s() -> int:
-		return zeit
-
-
-## Ein vollständiger Verlauf: Fracht, Lauf und der Host-Ersatz, der Ereignisse einreiht.
-class Verlauf extends RefCounted:
-	var fracht: Fracht
-	var lauf: EreignisLauf
-	var fehler: Fehlerzaehler = Fehlerzaehler.new()
-	var stub: ZwStub = ZwStub.new()
-	var geplant: Dictionary = {}
-	var einreihen_ok: bool = true
-
-	func einreihen() -> void:
-		for e: Ereignis in fracht.geplante_ereignisse():
-			var schluessel: String = "%s/%d/%d" % [e.art, e.quelle, e.zeit]
-			if geplant.has(schluessel):
-				continue
-			geplant[schluessel] = true
-			var phase: int = PHASE_WANDEL if e.art == Fracht.EREIGNIS_NACHFRAGE_WANDEL else PHASE_ENTSTEHT
-			einreihen_ok = lauf.ereignis_planen(e, phase) and einreihen_ok
 
 
 func _regionen() -> Dictionary[int, int]:
@@ -47,13 +19,13 @@ func _regionen() -> Dictionary[int, int]:
 	return r
 
 
-func _verlauf_bauen() -> Verlauf:
-	var v: Verlauf = Verlauf.new()
+func _verlauf_bauen() -> FrachtVerlauf:
+	var v: FrachtVerlauf = FrachtVerlauf.new()
 	v.fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	v.fracht.zufall_setzen(v.stub.zufall_wert)
 	v.fracht.zufall_rein_setzen(v.stub.zufall_wert)
 	v.fracht.regionen_setzen(_regionen())
-	var reg: Register = Register.new()
+	var reg: FrachtRegister = FrachtRegister.new()
 	reg.zeit = T0
 	v.fracht.startzustand_anlegen(Gruendung.new(), reg)
 	# Startlinie Hamburg-Rotterdam, Besitzer 1: Fracht erfährt sie nur über ihre Schnittstelle.
@@ -64,7 +36,7 @@ func _verlauf_bauen() -> Verlauf:
 	return v
 
 
-func _tage_rechnen(v: Verlauf, tage: int) -> void:
+func _tage_rechnen(v: FrachtVerlauf, tage: int) -> void:
 	for tag: int in tage:
 		var ende: int = T0 + (tag + 1) * 86400 - 1
 		v.einreihen()
@@ -96,7 +68,7 @@ func _felder(l: Ladung) -> Array[int]:
 	return r
 
 
-func _summe(v: Verlauf) -> String:
+func _summe(v: FrachtVerlauf) -> String:
 	var s: AbschnittSchreiber = AbschnittSchreiber.new()
 	s.schluessel = v.fracht.schluessel()
 	s.version = v.fracht.version()
@@ -108,8 +80,8 @@ func _summe(v: Verlauf) -> String:
 
 # AC-42: zwei getrennte Instanzen, 7 Spieltage, gleiche Ladungslisten und gleiche P.
 func test_ac42_zwei_instanzen_rechnen_sieben_tage_bitgleich() -> void:
-	var a: Verlauf = _verlauf_bauen()
-	var b: Verlauf = _verlauf_bauen()
+	var a: FrachtVerlauf = _verlauf_bauen()
+	var b: FrachtVerlauf = _verlauf_bauen()
 	assert_object(a.fracht).is_not_same(b.fracht)
 	_tage_rechnen(a, TAGE)
 	_tage_rechnen(b, TAGE)
@@ -130,8 +102,8 @@ func test_ac42_zwei_instanzen_rechnen_sieben_tage_bitgleich() -> void:
 
 # AC-42, Gegenprobe: Der Vergleich erkennt einen Unterschied und nennt das erste abweichende Feld.
 func test_ac42_abweichung_wird_mit_erstem_feld_gemeldet() -> void:
-	var a: Verlauf = _verlauf_bauen()
-	var b: Verlauf = _verlauf_bauen()
+	var a: FrachtVerlauf = _verlauf_bauen()
+	var b: FrachtVerlauf = _verlauf_bauen()
 	_tage_rechnen(a, 2)
 	_tage_rechnen(b, 2)
 	var ladung: Ladung = b.fracht.zustand().ladung_an(0)
