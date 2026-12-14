@@ -95,3 +95,5 @@ Im Zustand Nachholen erhält der Nachweis-Vorlauf je Durchlauf den Anteil `vorla
 - Vorlauf rechnet vor dem Hauptverlauf; was er nicht verbraucht, bleibt dem Hauptverlauf. Bei `gedrosselt` und in Live ruht er.
 - AC-70 wird an `ZwischenstandAblauf.rechnen_bis` belegt (Grenze steht im Fenster, festgeschrieben). Die Anbindung an `Nachholen` im Kern bleibt simulationskern/050.
 **Offen für 050**: Vorlauf im `kern.gd` anlegen, `oeffnen()` je Öffnen rufen, Werte aus Klasse B lesen, Halt eines Auftrags aus dem echten Nachweis setzen.
+
+**Review 2026-12-14 (unabhängig)**: Code-Review APPROVED, story-done COMPLETE WITH NOTES. Nur Ganzzahlen; Zeit nur über `ScheibenPort.messen_us()`, nie Engine oder OS. Die Schleife in `NachweisVorlauf.rechnen` endet sicher: jeder Durchlauf beendet den Auftrag oder zählt einen Versuch (`kontroll_versuche_max`), oder `versuch_starten` schließt ihn. Ein Halt vor dem Zwischenstand wird sofort wiederholt bis zur Versuchsgrenze, ohne Wanduhrzeit zu verbrauchen; unschädlich, aber nutzlos. AC-70 prüft die „geänderte Klasse-B-Datei“ nur über einen neuen `ZwischenstandAblauf` mit anderem Wert; der echte Kern folgt mit AC-B4 in simulationskern/050.

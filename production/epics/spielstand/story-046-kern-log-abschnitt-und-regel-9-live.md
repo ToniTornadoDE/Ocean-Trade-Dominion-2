@@ -80,3 +80,5 @@ Stand 2026-12-14: Alle ACs belegt, Status Complete. Restpunkte stehen als AC-B i
 **Angepasste fremde Tests (wegen AC-6 und AC-7)**: Fixtures bekamen einen Abschnitt `kern` (`StFixture.kern_abschnitt()`, `abschnitte_mit_kern()`); `spielstand_ladecodes_test` zählt `zur_anleitung()` als Prädikat; `spielstand_kern_laden_test` liest `versionen` mit Vorgabe für `log`.
 
 **Offen**: siehe `story-047-log-abschnitt-feinschliff.md`.
+
+**Review 2026-12-14 (unabhängig)**: Code-Review APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES (Status bleibt Complete). Abweichung von GDD Regel 14: `log_beginn` folgt nicht der Formel, der Platz trägt das Log ab dem geladenen `log_beginn` (VORLÄUFIG), nicht gekürzt. Leerer Abschnitt bei `log_ende` > 0 ist heute nicht erreichbar, wird mit der Formel aber zum Normalfall; Reihenfolge B2 vor B1 steht als AC-B7 in Story 047. Platzhalter-Kommandos (`Kommando.new()`, `besitzer` 0) halten die Indizes und werden nie gespeichert; ihre Absicherung steht als AC-B8 in Story 047. AC-1 weicht im Wortlaut ab (`log.size() == log_ende - log_beginn`), bewusst.
