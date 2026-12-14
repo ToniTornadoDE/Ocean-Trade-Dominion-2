@@ -1,12 +1,12 @@
 # Story 023: Lesesicht: Wegplan, Linien und Wegprüfung
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story ergänzt die Lesesicht um die Teile, die vom Wegplan abhängen: je Bes
 
 *Aus `design/gdd/fracht-und-nachfrage.md`, AC-41 (Wegplan-Teile):*
 
-- [ ] **AC-41 (Wegplan-Teile)** GIVEN die Lage aus Story 022, WHEN die Lesesicht gelesen wird, THEN ist die erste Linie für Besitzer 1 je Ziel 3 → L, 1 → L, 5 → L und für Besitzer 2 je Ziel „kein Weg“; Linie L zeigt an Hafen 2 `hin` 70 und `rueck` 20 (Welt-Ladung nach dem Wegplan von Besitzer 1, die Ladung von Besitzer 2 zählt nicht); Weg Besitzer 1 von 2 nach 6: ja, Besitzer 2 von 2 nach 6: nein.
-- [ ] **AC-39 (Lesesicht ohne Linien)** GIVEN `WP` ohne Linien, WHEN die Lesesicht gelesen wird, THEN meldet sie für jeden Besitzer „kein Weg“, und die wartenden Mengen bleiben sichtbar.
+- [x] **AC-41 (Wegplan-Teile)** GIVEN die Lage aus Story 022, WHEN die Lesesicht gelesen wird, THEN ist die erste Linie für Besitzer 1 je Ziel 3 → L, 1 → L, 5 → L und für Besitzer 2 je Ziel „kein Weg“; Linie L zeigt an Hafen 2 `hin` 70 und `rueck` 20 (Welt-Ladung nach dem Wegplan von Besitzer 1, die Ladung von Besitzer 2 zählt nicht); Weg Besitzer 1 von 2 nach 6: ja, Besitzer 2 von 2 nach 6: nein.
+- [x] **AC-39 (Lesesicht ohne Linien)** GIVEN `WP` ohne Linien, WHEN die Lesesicht gelesen wird, THEN meldet sie für jeden Besitzer „kein Weg“, und die wartenden Mengen bleiben sichtbar.
 
 ---
 
@@ -71,7 +71,7 @@ Die Story ergänzt die Lesesicht um die Teile, die vom Wegplan abhängen: je Bes
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_lesesicht_wegplan_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -79,3 +79,18 @@ Die Story ergänzt die Lesesicht um die Teile, die vom Wegplan abhängen: je Bes
 
 - Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-022-lesesicht-mengen-und-ablieferungen.md`
 - Unlocks: Epic Presentation (Karte, Panels)
+
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing (AC-41 Wegplan-Teile, AC-39 Lesesicht ohne Linien)
+**Deviations**: None. ADR-0005 §3 Anmeldung beim `LesesichtRegister` bleibt offen (wie Story 022).
+**Test Evidence**: `tests/unit/fracht/fracht_lesesicht_wegplan_test.gd` (7 Tests); Suite 2781 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, kein unabhängiger Review (code-review-Phasen selbst gelesen und ausgeführt; der Engine-Helfer lief nicht, weil kein Agent-Werkzeug zur Verfügung stand)
+**Files**: `src/systeme/fracht/fracht_lesesicht.gd`, `src/systeme/fracht/fracht.gd` (`lesesicht` baut die Wegpläne), `tests/unit/fracht/fracht_lesesicht_wegplan_test.gd`
+
+## Calls beyond the design
+- API: `erste_linie(besitzer, hafen, ziel) -> Wegplan.Eintrag` (Kopie, `null` = kein Weg), `erste_linie_kennung` (`KEIN_WEG` = 0), `linie_wartend(linie, richtung, hafen)`, `weg_besteht(besitzer, von, nach)`. · kept 2026-12-15
+- `Fracht.lesesicht` rechnet den Wegplan-Cache vor dem Bau neu (erlaubte Ausnahme laut Manifest); die Regel-7-Rückfälle laufen dabei wie bei `wegplan_lesen`. Im Test entstehen die Pläne darum vor der Ladung von Besitzer 2. · kept 2026-12-15
+- Die Sicht hält den (nach dem Rechnen unveränderlichen) `Wegplan` ohne Kopie, gibt Einträge als Kopie heraus. · kept 2026-12-15
+- `linie_wartend` zählt Welt-Ladung und Ladung des Linienbesitzers nach dessen Wegplan; fremde Ladung nicht. · kept 2026-12-15

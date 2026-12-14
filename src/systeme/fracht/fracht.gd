@@ -279,10 +279,27 @@ func geplante_ereignisse() -> Array[Ereignis]:
 	return liste
 
 
-## Die Lesesicht `fracht` (Mengen und Ablieferungen) zur Zeit [param jetzt] (Story 022, GDD Regel 14). Wirkungsfrei;
-## auch ein Fork liest sie über seine Kopie. Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
+## Die Lesesicht `fracht` (Mengen, Ablieferungen, Wegplan-Teile) zur Zeit [param jetzt] (Story 022 und 023, GDD
+## Regel 14). Außer der Neurechnung des Wegplan-Caches wirkungsfrei; auch ein Fork liest sie über seine Kopie.
+## Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
 func lesesicht(jetzt: int) -> FrachtLesesicht:
-	return FrachtLesesicht.aufbauen(_zustand, jetzt)
+	_wegplan_aktualisieren()
+	var besitzer: Array[int] = []
+	var linien: Array[Vector2i] = []
+	var netz: LiniennetzLesesicht = _liniennetz_sicht()
+	if netz != null:
+		for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+			linien.append(Vector2i(ls.quelle, ls.besitzer))
+			if not besitzer.has(ls.besitzer):
+				besitzer.append(ls.besitzer)
+	for l: Ladung in _zustand.wartende():
+		if l.besitzer != 0 and not besitzer.has(l.besitzer):
+			besitzer.append(l.besitzer)
+	besitzer.sort()
+	var plaene: Dictionary[int, Wegplan] = {}
+	for b: int in besitzer:
+		plaene[b] = _wegplan.plan(b)
+	return FrachtLesesicht.aufbauen(_zustand, jetzt, plaene, linien)
 
 
 ## Die API, die der Host unter `fracht` und der Rolle `FrachtApi` beim Kern anmeldet.

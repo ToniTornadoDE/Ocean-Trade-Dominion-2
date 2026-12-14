@@ -1,12 +1,12 @@
 # Story 019: `ladung_holen`: `lade_regeln` und Teilen
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -35,7 +35,7 @@ Die Story schließt `ladung_holen` ab: Vor der Auswahl ruft Fracht `lade_regeln(
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
 - [x] **AC-29** GIVEN eine Ladung mit `herkunft` 1, die an Hafen 3 wartet (Kennung (Hafen 1, 5), 50 TEU, Ziel 5, `besitzer` 1), Kennungszähler Hafen 1 bei 9 und Hafen 3 bei 4, WHEN `ladung_holen(3, M, hin, 30)` für Besitzer 1 ruft, THEN fährt ein Teil mit Kennung (Hafen 1, 9) und 30 TEU; die Zähler sind danach Hafen 1 bei 10 und Hafen 3 bei 4; die beiden Teile werden nie wieder zusammengeführt.
-- [~] **AC-39** GIVEN `WP` ohne Linien, Hafen 2 mit zwei Welt-Ladungen nach 3 (40 TEU, `warten_seit` T − 5000; 20 TEU, T − 100), WHEN zuerst geprüft wird, THEN zählen beide 60 TEU zum Deckel von 2→3 und die Lesesicht meldet für Besitzer 1 „kein Weg“; nach dem Anlegen von L fährt bei `ladung_holen(2, L, hin, 40)` die ältere Ladung ganz und die jüngere wartet.
+- [x] **AC-39** GIVEN `WP` ohne Linien, Hafen 2 mit zwei Welt-Ladungen nach 3 (40 TEU, `warten_seit` T − 5000; 20 TEU, T − 100), WHEN zuerst geprüft wird, THEN zählen beide 60 TEU zum Deckel von 2→3 und die Lesesicht meldet für Besitzer 1 „kein Weg“; nach dem Anlegen von L fährt bei `ladung_holen(2, L, hin, 40)` die ältere Ladung ganz und die jüngere wartet.
 - [x] Ein `EngpassApi`-Double liefert Streichen, Ladefolge und Höchstmenge; `ladung_holen` füllt bis `min(frei, Höchstmenge)` und streicht Welt-Ladung, deren Weg über einen gebremsten Umsteigehafen führt (Verhalten von `lade_regeln` selbst prüft Epic `engpass`).
 
 ---
@@ -90,3 +90,6 @@ Die Story schließt `ladung_holen` ab: Vor der Auswahl ruft Fracht `lade_regeln(
 **Belege**: `tests/integration/fracht/fracht_ladung_holen_regeln_test.gd` (7 Tests): AC-29, AC-39 (Ladeteil), Höchstmenge, Bremse, `direkt`, ein Aufruf je Holen.
 **Offen**: AC-39 „Lesesicht meldet kein Weg“ ist nur über `wegplan_lesen(1).erste_linie(2, 3) == null` belegt; die Lesesicht kommt mit Story 022/023. Story schließt danach.
 **Eigene Entscheidungen**: `wertvoll` fällt auf `aelteste` zurück (`wert_ersatz` fehlt in `EngpassApi`, Engpass Story 018). `umstieg_grenze_teu` unter 1 heißt keine Bremse. `EngpassApi` kommt über den Hook `apis_verdrahten` (ADR-0005 Nachtrag 2026-12-12), nicht per Konstruktor wie im Manifest der Story. Drei Fracht-Integrationstests melden nun `EngpassDouble` an, weil der Kern den Start ohne angemeldete `EngpassApi` abbricht.
+
+## Abschluss 2026-12-15
+AC-39 (Lesesicht-Teil „kein Weg“) belegt durch `tests/unit/fracht/fracht_lesesicht_wegplan_test.gd::test_ac39_ohne_linien_kein_weg_und_mengen_bleiben` (Story 023). Alle ACs abgehakt, Status Complete.

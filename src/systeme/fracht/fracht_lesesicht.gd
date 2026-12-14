@@ -1,9 +1,15 @@
-## Lesesicht von Fracht und Nachfrage, Teil Mengen und Ablieferungen (Fracht Story 022, GDD Regel 14, AC-41,
-## TR-fracht-009, ADR-0005 §3 und §7).
+## Lesesicht von Fracht und Nachfrage: Mengen, Ablieferungen und Wegplan-Teile (Fracht Story 022 und 023, GDD
+## Regel 14, AC-41, TR-fracht-009, ADR-0005 §3 und §7).
 ##
 ## Zeigt je Hafen die wartenden TEU: gesamt, als Welt-Ladung (Besitzer 0), je Besitzer und je Ziel. Dazu die
 ## abgelieferten TEU gesamt je Besitzer und die heute abgelieferten je Besitzer und Zielhafen. Fahrende Ladung
-## (`hafen` 0) zählt nicht als wartend. Die Wegplan-Teile folgen mit Story 023.
+## (`hafen` 0) zählt nicht als wartend.
+##
+## Wegplan-Teile (Story 023): je Besitzer, Hafen und Ziel die erste Linie oder „kein Weg“, je Linie und Richtung
+## die wartenden TEU am Hafen, deren Wegplan des Linienbesitzers diese Linie nennt (Welt-Ladung und Ladung des
+## Linienbesitzers, keine fremde), und je Besitzer und Hafenpaar, ob ein Weg besteht. Die Wegpläne liefert
+## [method Fracht.lesesicht] nach der Neurechnung des Caches; ein [Wegplan] ist nach dem Rechnen unveränderlich,
+## die Sicht hält ihn darum ohne Kopie und gibt jeden Eintrag als Kopie heraus.
 ##
 ## Die Sicht besteht nur aus Ganzzahlen und hält keine Referenz auf Zustandsobjekte: der Bau zählt aus dem Zustand
 ## in eigene Wörterbücher, jeder Zugriff liefert Kopien. Der Bau liest nur: kein Schreiben, kein Fehlerzähler, kein
@@ -11,6 +17,9 @@
 ## der Aufrufer legt sie nicht ab. Die Anmeldung beim Register steht aus (ADR-0005 §3, §8).
 class_name FrachtLesesicht
 extends Lesesicht
+
+## Rückgabe von [method erste_linie_kennung], wenn kein Weg besteht.
+const KEIN_WEG: int = 0
 
 # Hafen -> TEU wartend gesamt.
 var _gesamt: Dictionary[int, int] = {}
@@ -24,12 +33,20 @@ var _je_ziel: Dictionary[int, Dictionary] = {}
 var _abgeliefert: Dictionary[int, int] = {}
 # Besitzer -> (Zielhafen -> TEU heute).
 var _heute: Dictionary[int, Dictionary] = {}
+# Besitzer -> Wegplan (unveränderlich nach dem Rechnen).
+var _plaene: Dictionary[int, Wegplan] = {}
+# (Linie, Richtung, Hafen) -> wartende TEU nach dem Wegplan des Linienbesitzers.
+var _linie_teu: Dictionary[Vector3i, int] = {}
 
 
 ## Baut die Sicht zur Zeit [param jetzt] aus [param zustand]. Der Zustand wird nur gelesen.
-static func aufbauen(zustand: FrachtZustand, jetzt: int) -> FrachtLesesicht:
+## [param plaene] liefert den Wegplan je Besitzer, [param linien] die Linien als Vector2i(quelle, besitzer),
+## aufsteigend nach `quelle`; beides leer heißt „kein Weg“ für alle.
+static func aufbauen(zustand: FrachtZustand, jetzt: int, plaene: Dictionary[int, Wegplan] = {},
+		linien: Array[Vector2i] = []) -> FrachtLesesicht:
 	var sicht: FrachtLesesicht = FrachtLesesicht.new()
 	sicht.gueltig_ab_s = jetzt
+	sicht._plaene = plaene.duplicate()
 	for l: Ladung in zustand.wartende():
 		sicht._gesamt[l.hafen] = sicht._gesamt.get(l.hafen, 0) + l.menge
 		if l.besitzer == 0:
@@ -41,6 +58,18 @@ static func aufbauen(zustand: FrachtZustand, jetzt: int) -> FrachtLesesicht:
 	for b: int in zustand.abgeliefert_heute_besitzer():
 		for z: int in zustand.abgeliefert_heute_ziele(b):
 			_addieren(sicht._heute, b, z, zustand.abgeliefert_heute(b, z))
+	for linie: Vector2i in linien:
+		var plan: Wegplan = sicht._plaene.get(linie.y)
+		if plan == null:
+			continue
+		for l: Ladung in zustand.wartende():
+			if l.besitzer != 0 and l.besitzer != linie.y:
+				continue
+			var e: Wegplan.Eintrag = plan.erste_linie(l.hafen, l.ziel)
+			if e == null or e.linie != linie.x:
+				continue
+			var schluessel: Vector3i = Vector3i(linie.x, e.richtung, l.hafen)
+			sicht._linie_teu[schluessel] = sicht._linie_teu.get(schluessel, 0) + l.menge
 	return sicht
 
 
@@ -91,6 +120,32 @@ func abgeliefert_heute(besitzer: int, ziel: int) -> int:
 ## Heute abgelieferte TEU des Besitzers je Zielhafen, als Kopie.
 func abgeliefert_heute_je_ziel(besitzer: int) -> Dictionary[int, int]:
 	return _kopie(_heute, besitzer)
+
+
+## Erste Linie des Wegs von [param hafen] nach [param ziel] für [param besitzer] als Kopie; `null` heißt „kein Weg“.
+func erste_linie(besitzer: int, hafen: int, ziel: int) -> Wegplan.Eintrag:
+	var plan: Wegplan = _plaene.get(besitzer)
+	if plan == null:
+		return null
+	return plan.erste_linie(hafen, ziel)
+
+
+## Kennung der ersten Linie des Wegs für [param besitzer] von [param hafen] nach [param ziel];
+## [constant KEIN_WEG], wenn kein Weg besteht.
+func erste_linie_kennung(besitzer: int, hafen: int, ziel: int) -> int:
+	var e: Wegplan.Eintrag = erste_linie(besitzer, hafen, ziel)
+	return KEIN_WEG if e == null else e.linie
+
+
+## Wartende TEU am [param hafen], deren Wegplan des Linienbesitzers [param linie] in [param richtung] nennt;
+## 0, wenn keine.
+func linie_wartend(linie: int, richtung: Linie.Richtung, hafen: int) -> int:
+	return _linie_teu.get(Vector3i(linie, richtung, hafen), 0)
+
+
+## Besteht für [param besitzer] ein Weg von [param von] nach [param nach]?
+func weg_besteht(besitzer: int, von: int, nach: int) -> bool:
+	return erste_linie(besitzer, von, nach) != null
 
 
 static func _addieren(ziel: Dictionary[int, Dictionary], aussen: int, innen: int, menge: int) -> void:
