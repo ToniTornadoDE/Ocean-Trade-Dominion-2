@@ -63,7 +63,7 @@ Abdeckung: 11 von 12 aktiven Anforderungen dieses Epics sind durch Accepted-ADRs
 | 005 | [Formeln `anlass_wahl`, `faktor_dauer`, `abstand_plan`](story-005-formeln-anlass-faktor-abstand.md) | Logic | Ready | ADR-0005, ADR-0004 |
 | 006 | [Zustandsabschnitt `ereignisse` v1](story-006-zustandsabschnitt-schreiben-lesen.md) | Logic | Ready | ADR-0005 |
 | 007 | [Weltplan, erste Planung und `ereignis_planen`](story-007-weltplan-und-planen.md) | Logic | Ready | ADR-0005, ADR-0001 |
-| 008 | [`ereignis_beginn`, `ereignis_ende` und Aufräumen](story-008-beginn-ende-und-aufraeumen.md) | Logic | Ready | ADR-0005 |
+| 008 | [`ereignis_beginn`, `ereignis_ende` und Aufräumen](story-008-beginn-ende-und-aufraeumen.md) | Logic | Complete | ADR-0005 |
 | 009 | [Lesesicht und Ereignisstrom](story-009-lesesicht-und-ereignisstrom.md) | Logic | Ready | ADR-0005, ADR-0007 |
 | 010 | [Verteilung, Höchstzahl je Sekunde, Grenze von k](story-010-verteilung-hoechstzahl-und-k-grenze.md) | Logic | Ready | ADR-0001, ADR-0005 |
 | 011 | [Kosten je Spieltag: Anzahl und Sonde](story-011-kosten-je-spieltag.md) | Logic | Ready | ADR-0005, ADR-0008 |

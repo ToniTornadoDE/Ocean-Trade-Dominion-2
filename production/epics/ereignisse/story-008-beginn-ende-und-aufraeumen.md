@@ -1,7 +1,7 @@
 # Story 008: `ereignis_beginn`, `ereignis_ende` und Aufräumen
 
 > **Epic**: Ereignisse (klein)
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -41,7 +41,7 @@
 
 ---
 
-- [ ] **AC-B1** (Übertrag aus ereignisse/007 Teil B, Sprint 17) Der Startweg meldet Ereignisse mit `kern.ereignisplan_anmelden(&"ereignisse")` an und übergibt die Häfen der Weltdaten mit `haefen_setzen`; ein Test über den echten Kern zeigt, dass danach das erste `ereignis_planen` eingereiht wird und eine Planung einen Hafen wählt. Liegt der Startweg dann noch nicht im Host, setzt ihn der Test (wie fracht/029 AC-B2) und der Host-Teil geht an den Ort, der `Kern.starten` im Spiel ruft.
+- [x] **AC-B1** (Teil erledigt 2026-12-14, Lane H S18-05: Startweg und Test; der Host-Aufruf hängt am Ort, der im Spiel `Kern.starten` ruft) (Übertrag aus ereignisse/007 Teil B, Sprint 17) Der Startweg meldet Ereignisse mit `kern.ereignisplan_anmelden(&"ereignisse")` an und übergibt die Häfen der Weltdaten mit `haefen_setzen`; ein Test über den echten Kern zeigt, dass danach das erste `ereignis_planen` eingereiht wird und eine Planung einen Hafen wählt. Liegt der Startweg dann noch nicht im Host, setzt ihn der Test (wie fracht/029 AC-B2) und der Host-Teil geht an den Ort, der `Kern.starten` im Spiel ruft.
 
 ## Implementation Notes
 
@@ -63,6 +63,8 @@
 - `src/systeme/ereignisse/ablauf/ereignis_planung.gd` (Aufräumen)
 - `src/systeme/ereignisse/ereignisse.gd` (Hook `ereignis_behandeln` für Beginn und Ende)
 - `tests/unit/ereignisse/ereignisse_beginn_ende_test.gd`
+- `src/host/startweg.gd` (AC-B1, Lane H)
+- `tests/unit/host/host_startweg_test.gd` (AC-B1, Lane H)
 
 ---
 
@@ -99,3 +101,11 @@
 - Eigene Entscheidungen: (1) Beginn auf unbekanntes oder nicht angekündigtes k und Ende auf nicht aktives k sind Fehlaufrufe: F + 1, Zustand unverändert. (2) Fehlt die `FrachtApi`, gilt das wie eine Ablehnung (F + 1, Beendet, Dauer 0). (3) Aufräumen entfernt nur Beendete (Ende = beginn + dauer). (4) `EreignisPlanung._freie` heißt jetzt `freie_haefen` (öffentlich, für Tests).
 - Offen: Die Phase von `nachfrage_faktor` (Phase 4) prüft der Test nicht über das Protokoll von `FN-Double`; die Phasen kommen aus `PHASEN` im Kern-Aufbau. Lesesicht-Filter (AC-15/16 Lesesicht-Teile) gehört Story 009; hier nur der Zustand.
 - Review (SKILL.md-Phasen, kein Skill-Aufruf): keine BLOCKING-Befunde.
+
+**Stand 2026-12-14 (Lane H, Sprint 18, S18-05): AC-B1 erledigt, Host-Aufruf offen.**
+- Neu: `Startweg` (`src/host/startweg.gd`). `Startweg.vor_start(kern)` meldet `fracht` und `ereignisse` an (`ereignisplan_anmelden`, nur vor `Kern.starten` zulässig); `Startweg.nach_start(kern, welt)` übergibt über `module_in_ordnung()` die Häfen des `WeltLeser` an jedes Modul mit `haefen_setzen`.
+- Beleg AC-B1: `tests/unit/host/host_startweg_test.gd::test_acb1_startweg_meldet_ereignisse_an_und_uebergibt_haefen` (echter Kern: erste `ereignis_planen` eingereiht, Planung wählt Hafen der Welt, F und E 0) und `test_acb1_ohne_startweg_wird_nichts_eingereiht`.
+- Abweichung vom Auftragstext: Die Anmeldung geht nicht nach, sondern vor `Kern.starten` (der Kern meldet sonst Startfehler). Der Startweg hat deshalb zwei Schritte.
+- Offen: Kein Ort im Code registriert Fachsysteme und ruft `Kern.starten` (host/014). Dort muss `Startweg.vor_start` vor und `Startweg.nach_start` nach dem Start laufen. Bis dahin ruft sie nur der Test. `host.gd` bleibt unverändert (meldet `fracht` selbst an).
+
+**Abschluss (Koordinator, 2026-12-14)**: AC-B1 ist nach Wortlaut über `Startweg` belegt (Commit folgt mit Bahn H). Der Aufruf von `Startweg.vor_start` und `nach_start` im Spiel gehört an den Ort, der Fachsysteme registriert und `Kern.starten` ruft; dafür braucht es eine Story im Epic Einstieg. Status Complete.
