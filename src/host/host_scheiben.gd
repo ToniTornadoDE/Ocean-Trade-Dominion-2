@@ -77,6 +77,7 @@ var _seit_auswertung: int = 0
 var _stufen: int = 0
 var _zeichnet: bool = true
 var _bildkosten_us: int = 0
+var _drosselung: Drosselung = null
 
 
 ## [param werte] kommt aus der Klasse-B-Datei und darf nicht `null` sein. [param zeit] ersetzt
@@ -99,9 +100,23 @@ func budget_us() -> int:
 	return maxi(_werte.budget_min_us, formel - _stufen * _werte.reserve_us - _bildkosten_us)
 
 
-## Wird in Story 016 und 017 ergänzt; bis dahin immer `false`.
+## Drosselzustand des Hosts (ADR-0003 §7). Ohne [method drosselung_setzen] immer `false`; Battery API
+## und Aufheben ergänzt Story 017.
 func gedrosselt() -> bool:
-	return false
+	return _drosselung != null and _drosselung.gedrosselt()
+
+
+## Verbindet die [Drosselung], die [method gedrosselt] auswertet. `null` löst sie wieder.
+func drosselung_setzen(drosselung: Drosselung) -> void:
+	_drosselung = drosselung
+
+
+## Reicht die Messung einer Iteration an die [Drosselung] weiter: Wanduhr der Kern-Scheibe in
+## Mikrosekunden und Zahl der dabei gerechneten Ereignisse; `frame_us` liefert [method frame_us].
+## Ohne verbundene [Drosselung] ohne Wirkung. Einzelscheiben werden nicht ausgewertet, nur summiert.
+func scheibe_gemessen(scheibe_us: int, ereignisse: int) -> void:
+	if _drosselung != null:
+		_drosselung.scheibe_melden(scheibe_us, ereignisse, frame_us())
 
 
 ## Median der letzten [constant MEDIAN_FENSTER] gemeldeten Abstände; bei weniger Werten der
