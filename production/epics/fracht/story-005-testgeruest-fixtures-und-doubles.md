@@ -1,12 +1,12 @@
 # Story 005: Testgerüst: Fixtures, `ZW-Stub` und Doubles
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Config/Data
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Logic-ACs dieses Epics brauchen gemeinsame Testdaten und Doubles. Die Story 
 
 *Aus `design/gdd/fracht-und-nachfrage.md`, Testvoraussetzungen:*
 
-- [ ] `FN-Welt12` bildet die 12 Häfen mit Kennungen 1 bis 12, Regionen, `aufkommen` und `basis` der Startwerte-Tabelle; `WP` und `WG` legen die Linien in der im GDD genannten Anlegereihenfolge an, sodass `quelle(L) < quelle(Q) < quelle(M)` gilt.
-- [ ] `ZW-Stub` ist eine reine Funktion von (`quelle`, Ereignisart, Index): erst die Tabelle des ACs, sonst der Rückfallwert `w = (index · 2654435761 + quelle · 40503 + art_nr · 97) mod 2^32`; er protokolliert jeden Aufruf als (`quelle`, Art, Index).
-- [ ] `SR-Double` ruft die vier Fracht-Methoden mit vorgegebenen Werten und ruft nach jedem Anlegen einer Linie `linie_bedient(linie, ja)`, sofern der Test nichts anderes setzt; `WA-Double` protokolliert jeden Aufruf `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`.
+- [x] `FN-Welt12` bildet die 12 Häfen mit Kennungen 1 bis 12, Regionen, `aufkommen` und `basis` der Startwerte-Tabelle; `WP` und `WG` legen die Linien in der im GDD genannten Anlegereihenfolge an, sodass `quelle(L) < quelle(Q) < quelle(M)` gilt.
+- [x] `ZW-Stub` ist eine reine Funktion von (`quelle`, Ereignisart, Index): erst die Tabelle des ACs, sonst der Rückfallwert `w = (index · 2654435761 + quelle · 40503 + art_nr · 97) mod 2^32`; er protokolliert jeden Aufruf als (`quelle`, Art, Index).
+- [x] `SR-Double` ruft die vier Fracht-Methoden mit vorgegebenen Werten und ruft nach jedem Anlegen einer Linie `linie_bedient(linie, ja)`, sofern der Test nichts anderes setzt; `WA-Double` protokolliert jeden Aufruf `fracht_abgeliefert(besitzer, herkunft, ziel, menge)`.
 
 ---
 
@@ -80,7 +80,7 @@ Die Logic-ACs dieses Epics brauchen gemeinsame Testdaten und Doubles. Die Story 
 **Required evidence**:
 - Config/Data: smoke check pass (`production/qa/smoke-*.md`)
 
-**Status**: [ ] Not yet created
+**Status**: [x] Selbsttest `tests/unit/fracht/fracht_testgeruest_test.gd` (9 Fälle, grün). Smoke-Datei `production/qa/smoke-*.md` nicht angelegt (ADVISORY).
 
 ---
 
@@ -88,3 +88,19 @@ Die Logic-ACs dieses Epics brauchen gemeinsame Testdaten und Doubles. Die Story 
 
 - Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-002-modulgeruest-und-api.md`; Epics `production/epics/simulationskern/EPIC.md`, `production/epics/liniennetz/EPIC.md`, `production/epics/weltdaten/EPIC.md`
 - Unlocks: Stories 006 bis 030
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 (COMPLETE WITH NOTES)
+**Dateien**: Fixtures in `tests/fixtures/fracht_und_nachfrage/`: `fn_welt12.gd` (`FnWelt12`), `regeldaten_r0.gd` (`RegeldatenR0`, Datei so benannt, Story-Liste hatte denselben Namen), `netz_wp.gd` (`NetzWp` mit `LinienDef`), `netz_wg.gd` (`NetzWg`), `zw_stub.gd` (`ZwStub`), `sr_double.gd` (`SrDouble`), `wa_double.gd` (`WaDouble`); Test `tests/unit/fracht/fracht_testgeruest_test.gd`.
+**AC-Belege**: AC-1 durch `test_ac1_welt12_*`, `test_ac1_r0_*`, `test_ac1_wp_*`, `test_ac1_wg_*`; AC-2 durch `test_ac2_stub_*` (Formel, Tabelle, Protokoll, vertauschte Reihenfolge); AC-3 durch `test_ac3_sr_double_*`, `test_ac3_wa_double_*`.
+**Entscheidungen**:
+- Linien von WP und WG nur als Daten (`LinienDef`, Anlegereihenfolge); das Anlegen über Liniennetz machen die Integrationstests.
+- `SrDouble` hält eine `FrachtApi` und bietet `holen`, `abgeben`, `zurueck`, `bedient_melden`, `nach_anlegen` (meldet `linie_bedient(linie, ja)`, per `bedient_setzen` oder `standard_bedient` änderbar).
+- `WaDouble` erbt `WirtschaftApi` und protokolliert `fracht_abgeliefert` als `Ablieferung`.
+- `ZwStub` ist eine eigene Klasse mit `zufall_wert(quelle, art, index)`; er hängt noch an keinem Port des Kerns (Zufall ist dort statisch). Die Anbindung gehört den Stories, die Fracht-Ereignisse bauen.
+- `R0` führt `teu_je_punkt` 120 (Tuning-Knob, nicht in der GDD-Zeile von R0).
+**Offene Punkte**: Die 66 Distanzen der echten 12 Häfen liegen in keiner Datei; `FnWelt12` kennt nur die 11 Paare aus dem GDD Weltdaten, `distanz` liefert sonst 0. Nachliefern, sobald die echten Regeldaten der Weltdaten stehen. `FnWelt12` hat deshalb noch kein `welt_abschnitt`.
+**Suite**: `bash tools/ci/run-tests.sh` Exit 100 wegen fremder Suites (siehe Bericht); alle Fälle dieser Story grün.
