@@ -1,12 +1,12 @@
 # Story 024: Lesesicht je Konto
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Lesesicht je Konto liefert `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
 
-- [ ] **AC-40** GIVEN 1 K bei +10 800, WHEN die Lesesicht gelesen wird, THEN zeigt sie `kasse` 10 000 000, `schuld` 0 und den Rahmen 3 600 000, den Zustand „Gedeckt“, Erlöse 0, TEU 0 und aufgelaufene Betriebskosten 100 000, den nächsten Stichtag +21 600 und die Deckung „K ja“ und „H nein“; das Lesen ändert P nicht.
-- [ ] GIVEN eine Lesesicht, WHEN ein Aufrufer ihr Hauptbuch oder ihre Summen ändert, THEN bleibt P gleich, und eine zweite Lesesicht zeigt die ursprünglichen Werte (tiefe Kopie).
-- [ ] GIVEN `kasse` −1, WHEN die Lesesicht gelesen wird, THEN ist der Zustand „Im Dispo“, und die Deckung ist für jede Klasse „nein“.
+- [x] **AC-40** GIVEN 1 K bei +10 800, WHEN die Lesesicht gelesen wird, THEN zeigt sie `kasse` 10 000 000, `schuld` 0 und den Rahmen 3 600 000, den Zustand „Gedeckt“, Erlöse 0, TEU 0 und aufgelaufene Betriebskosten 100 000, den nächsten Stichtag +21 600 und die Deckung „K ja“ und „H nein“; das Lesen ändert P nicht.
+- [x] GIVEN eine Lesesicht, WHEN ein Aufrufer ihr Hauptbuch oder ihre Summen ändert, THEN bleibt P gleich, und eine zweite Lesesicht zeigt die ursprünglichen Werte (tiefe Kopie).
+- [x] GIVEN `kasse` −1, WHEN die Lesesicht gelesen wird, THEN ist der Zustand „Im Dispo“, und die Deckung ist für jede Klasse „nein“.
 
 ---
 
@@ -75,7 +75,7 @@ Die Lesesicht je Konto liefert `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes (4 Tests)
 
 ---
 
@@ -83,3 +83,15 @@ Die Lesesicht je Konto liefert `kasse`, `schuld`, Kreditrahmen, Zustand (gedeckt
 
 - Depends on: `production/epics/wirtschaft/story-004-formel-betriebskosten.md`, `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`, `production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md`
 - Unlocks: Epics `prognose`, `nachweis`, `ki` und Presentation-Epics (lesen die Lesesicht)
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (Test `tests/unit/wirtschaft/wirtschaft_lesesicht_test.gd`)
+**Deviations**: None. Zusatz: `Wirtschaft.lesesicht(besitzer)` in `wirtschaft.gd` (Bauweise wie `Engpass.paar_sicht`), nicht in `## Files` gelistet.
+**Test Evidence**: `tests/unit/wirtschaft/wirtschaft_lesesicht_test.gd`; Ordner `tests/unit/wirtschaft` 107 Tests grün, Exit 0. Gesamtsuite Exit 105 wegen fremdem Parse-Fehler (`tests/unit/brennpunkte/brennpunkte_liste_ordnung_test.gd`: `BrennpunkteLesesicht.ordnen()` fehlt).
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt; Engine-Helferagent nicht gestartet: Engine-Review NOT ASSESSED)
+
+## Calls beyond the design
+- "Summen ... je Schiffsklasse" gelesen als Deckung je Klasse (`deckt(klasse)`); keine Summen je Klasse. · kept 2026-12-15
+- `hauptbuch` enthält alle noch ungefalteten Zeilen (Kopien); `rahmen` und `betrieb_aufgelaufen` zur Laufzeit des Registers. · kept 2026-12-15
+- Ohne Konto liefert `lesesicht` null; unbekannte Klasse in `deckt` ergibt false. · kept 2026-12-15

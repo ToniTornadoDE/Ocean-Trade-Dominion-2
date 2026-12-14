@@ -174,6 +174,36 @@ func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> 
 	return erloes
 
 
+## Lesesicht je Konto zur Laufzeit (Story 024; GDD Regel 13): Werte und tiefe Kopien, null ohne
+## Konto. Liest nur: ändert weder Konto noch Fehlerzähler (eigene Senke für die Rechnung). Jeder
+## Aufruf baut neu; die Sicht gilt nur für diesen Zeitpunkt.
+func lesesicht(besitzer: int) -> WirtschaftLesesicht:
+	var k: Konto = konto(besitzer)
+	if k == null:
+		return null
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var s: WirtschaftLesesicht = WirtschaftLesesicht.new()
+	s.snapshot_id = -1
+	s.gueltig_ab_s = jetzt
+	s.besitzer = besitzer
+	s.kasse = k.kasse
+	s.schuld = k.schuld
+	s.rahmen = _kreditrahmen(besitzer)
+	s.zustand = k.zustand()
+	s.erloese = k.periode.erloese
+	s.teu = k.periode.teu
+	s.betrieb_aufgelaufen = WirtschaftFormeln.betrieb_periode(_flotte_zu(besitzer, jetzt),
+			k.kaufmarken, k.periode.beginn_s, jetzt, _betriebskosten_tabelle(), FehlerPort.new())
+	s.naechster_stichtag_s = _stichtag_s
+	for z: HauptbuchZeile in k.hauptbuch:
+		s.hauptbuch.append(z.kopie())
+	s.summe = k.summe.kopie()
+	if _weltdaten != null and _weltdaten.has_method(&"klassen"):
+		for klasse: int in _weltdaten.call(&"klassen"):
+			s.deckung[klasse] = kauf_pruefen(besitzer, _weltdaten.call(&"kaufpreis", klasse)) == GRUND_OK
+	return s
+
+
 ## Schlüssel einer Klassenkennung in Flotte, Kaufmarken und Kostentabellen: die Kennung als Text
 ## (Klasse 1 wird `&"1"`). Alle Stellen von Wirtschaft nutzen diese eine Zuordnung.
 static func klassen_schluessel(klasse: int) -> StringName:
