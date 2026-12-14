@@ -1909,11 +1909,11 @@ stories:
     name: "abfahrt_storniert"
     file: "production/epics/liniennetz/story-017-abfahrt-storniert.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-11; nach liniennetz-016"
-    completed: ""
+    completed: "2026-12-14"
   - id: "fracht-025"
     name: "Determinismus und Nachholen"
     file: "production/epics/fracht/story-025-determinismus-und-nachholen.md"
