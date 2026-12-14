@@ -35,7 +35,7 @@ Ein Snapshot ist nur lesbar und gilt für einen Zeitpunkt zwischen zwei Ereignis
 *Aus `design/gdd/simulationskern.md`:*
 
 - [ ] **AC-33** GIVEN ein Snapshot am Ende einer Scheibe, WHEN ein Test ihn zu verändern versucht, THEN bleibt die Prüfsumme gleich.
-- [ ] **AC-80** (Integration, Regel 24) GIVEN `SZ` mit angemeldetem Abnehmer, der `t_lauf` je Bild meldet, WHEN der Lauf läuft, THEN beginnt keine Scheibe bei Spielzeit ≥ `t_lauf`, und die Spielzeit liegt in jedem Bild höchstens eine Scheibe über `t_lauf`; WHEN sich der Abnehmer abmeldet, THEN rechnet der Kern ohne Grenze bis zur Zielzeit. Prüfsumme und Zusammenfassungen gleichen dem Lauf ohne Abnehmer (AC-31).
+- [ ] **AC-80** (Teil „Zusammenfassungen gleich“ umgeschnitten, siehe Umschnitt 2026-12-14; geprüft wird hier nur die Prüfsumme) (Integration, Regel 24) GIVEN `SZ` mit angemeldetem Abnehmer, der `t_lauf` je Bild meldet, WHEN der Lauf läuft, THEN beginnt keine Scheibe bei Spielzeit ≥ `t_lauf`, und die Spielzeit liegt in jedem Bild höchstens eine Scheibe über `t_lauf`; WHEN sich der Abnehmer abmeldet, THEN rechnet der Kern ohne Grenze bis zur Zielzeit. Prüfsumme und Zusammenfassungen gleichen dem Lauf ohne Abnehmer (AC-31).
 
 ---
 
@@ -43,6 +43,9 @@ Ein Snapshot ist nur lesbar und gilt für einen Zeitpunkt zwischen zwei Ereignis
 
 - Der Test verändert Snapshot-Container gezielt (Array anhängen, Wert überschreiben) und vergleicht die Prüfsumme vorher und nachher.
 - `t_lauf` wirkt nur in Nachholen und nur mit Abnehmer.
+
+### Umschnitt 2026-12-14 (Sprint 16, Vorbedingung V3) — Entscheidung TD 2026-12-14
+Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lauf ohne Abnehmer“ geht an das künftige Epic „Zeitraffer, Rückkehr, Logbuch“ (GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`), weil die Logbuch-Zusammenfassungen dort entstehen und es dafür im Backlog weder Epic noch Story gibt (Stand 2026-12-14). Die erste Story dieses Epics, die Zusammenfassungen aus dem Ereignisstrom bildet, übernimmt ihn als AC-B2 (AC-B1 dort ist schon der Rest von AC-31): GIVEN `SZ` mit angemeldetem Abnehmer, der `t_lauf` je Bild meldet, WHEN der Lauf mit `t_lauf`-Grenze und ohne Abnehmer läuft, THEN sind die Logbuch-Zusammenfassungen gleich. Diese Story prüft für AC-80 die `t_lauf`-Grenze, das Abmelden und die Prüfsummengleichheit mit dem Lauf ohne Abnehmer; damit kann sie ohne den Logbuch-Teil schließen. Status bleibt Ready. Kein Pfeiler und kein MVP-Umfang berührt, nur der Ort des Nachweises wechselt.
 
 ---
 
