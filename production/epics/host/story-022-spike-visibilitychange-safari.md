@@ -52,7 +52,6 @@
 ## Files
 
 - `prototypes/host-visibilitychange-2026-12/` (Testbau: `web/index.html`, `server.py`, `ANLEITUNG.md`; Stand 2026-12-14)
-- `prototypes/host-visibilitychange-2026-12/`
 - `production/qa/evidence/host-spike-visibilitychange-evidence.md`
 
 ---
