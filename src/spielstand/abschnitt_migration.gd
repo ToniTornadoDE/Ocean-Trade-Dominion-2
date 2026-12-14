@@ -108,6 +108,8 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 			lauf = _kern(abschnitt)
 		elif schluessel == SCHLUESSEL_LOG:
 			lauf = _log(abschnitt)
+		elif schluessel == Kern.FENSTER_SCHLUESSEL:
+			lauf = _fenster(abschnitt)
 		elif schluessel == SCHLUESSEL_VERWALTUNG:
 			lauf = _verwaltung(abschnitt, quellen)
 		elif quellen.has(schluessel) and schluessel != SCHLUESSEL_PROGNOSE:
@@ -176,6 +178,20 @@ static func _log(abschnitt: _Abschnitt) -> _Lauf:
 	if abschnitt.version > Kern.LOG_VERSION:
 		lauf.status = Status.BITTE_AKTUALISIEREN
 	elif abschnitt.version < 1:
+		lauf.status = Status.MIGRATION_GESCHEITERT
+	else:
+		lauf.wert = _kopie(abschnitt.wert)
+	return lauf
+
+
+## `fenster`: die Fensterdaten des Nachweises (Story 055 AC-B5), ein Wertbaum-Dictionary in Version 1. Der Kern liest
+## sie beim Laden aus `LadeStand.fensterdaten`; eine neuere Version heißt Aktualisieren, ein Abschnitt unter Version 1
+## oder ohne Dictionary scheitert. Fehlt der Abschnitt im Platz, bleibt er auch im Ergebnis weg.
+static func _fenster(abschnitt: _Abschnitt) -> _Lauf:
+	var lauf: _Lauf = _Lauf.new()
+	if abschnitt.version > Kern.FENSTER_VERSION:
+		lauf.status = Status.BITTE_AKTUALISIEREN
+	elif abschnitt.version < 1 or not abschnitt.wert is Dictionary:
 		lauf.status = Status.MIGRATION_GESCHEITERT
 	else:
 		lauf.wert = _kopie(abschnitt.wert)

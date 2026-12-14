@@ -119,6 +119,9 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	fork._log = verlauf.log.duplizieren()
 	fork._zufall = verlauf.zufall.duplizieren()
 	fork._lauf = verlauf.lauf.duplizieren(fork._schlange, fork._spielzeit, fork._fehler, fork._systeme)
+	# Ein Journal-Kommando, das noch in der Schlange wartet, prüft der Fork wie der Hauptverlauf, aber ohne
+	# Nachweis: Verwurf und Log-Marke bleiben im Fork (Story 055 AC-B4).
+	fork._lauf.journal_pruefung_setzen(RegelWechsel.fork_pruefung(fork._systeme, fork._log))
 	fork.kommandos = KommandoDienst.new(fork._systeme, fork._lauf, fork._spielzeit, fork._besitz,
 			fork._log, fork._fehler)
 	fork.lesesichten = ForkLesesicht.new(fork)

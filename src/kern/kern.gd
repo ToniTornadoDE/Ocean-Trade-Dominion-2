@@ -34,6 +34,8 @@ const LOG_VERSION: int = 2
 ## Schlüssel, unter dem der Platz die Fensterdaten des Nachweises trägt (Wertbaum, siehe
 ## [method NachweisPort.fensterdaten_lesen]); [method Spielstand.lade_stand_bauen] liest ihn.
 const FENSTER_SCHLUESSEL: StringName = &"fenster"
+## Version des Platz-Abschnitts `fenster` (Story 055 AC-B5): ein Wertbaum-Dictionary des Nachweises.
+const FENSTER_VERSION: int = 1
 ## Grund in [member KernStatus.grund], wenn ein anderer Tab eine höhere Generation hält (Story 031).
 const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 
@@ -1330,7 +1332,18 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	_platz_log_beginn = log_beginn
 	var abschnitte: Dictionary = _abschnitte_werte()
 	abschnitte[String(LOG_SCHLUESSEL)] = _log_abschnitt(log_beginn, log_ende)
+	_fenster_abschnitt_anhaengen(abschnitte)
 	_laden_holen().platz_sichern(abschnitte, kopf, log_ende)
+
+
+# Der Abschnitt `fenster` des Platzes (Story 055 AC-B5): die Fensterdaten des Nachweises, soweit er welche liefert.
+# Ohne Nachweis oder ohne Daten (null) fehlt der Abschnitt; ein Platz ohne ihn lädt wie bisher.
+func _fenster_abschnitt_anhaengen(abschnitte: Dictionary) -> void:
+	if _nachweis == null:
+		return
+	var daten: Variant = _nachweis.fensterdaten_lesen()
+	if daten is Dictionary:
+		abschnitte[String(FENSTER_SCHLUESSEL)] = (daten as Dictionary).duplicate(true)
 
 
 # Der Abschnitt `log` des Platzes: die Kommandos von [param beginn] bis [param ende] (ausschließlich) als Wertbaum.
@@ -1377,13 +1390,16 @@ func _auf_laden_bereit() -> void:
 		_lade_grund = grund
 		return
 	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	var schlange: EreignisWarteschlange = _schlange_fuer_laden(stand, gewechselt)
+	if gewechselt and stand.schlange != null and schlange == null:
+		_lade_grund = _schlange_nicht_planbar()
+		return
 	var alte_verwaltung: KontrollVerwaltung = _verwaltung
 	# Vor dem Lesen der Abschnitte (siehe _stand_ist_laufender_verlauf).
 	var behalten: bool = not gewechselt and alte_verwaltung != null and _stand_ist_laufender_verlauf(stand)
 	# Schritt 7: Zustand übernehmen, Maschine bauen, Nachweis, Log und Journal.
 	_stand = stand
 	_regeln_gewechselt = gewechselt
-	var schlange: EreignisWarteschlange = _schlange_fuer_laden(stand, gewechselt)
 	_zustand_uebernehmen(stand)
 	# Dieselbe Verwaltung nur, wenn der Kern genau den Stand neu lädt, auf dem er läuft (TD 2026-12-14, AC-B6).
 	_verwaltung_behalten = alte_verwaltung if behalten else null
@@ -1417,12 +1433,20 @@ func _phasen_pruefen(stand: LadeStand) -> StringName:
 	return &""
 
 
-# Die Warteschlange des Standes; bei geänderten Regeldaten mit den neuen Phasen aufgebaut.
+# Die Warteschlange des Standes; bei geänderten Regeldaten mit den neuen Phasen aufgebaut. Null heißt: Unter den
+# neuen Phasen ist ein Ereignis nicht planbar (Story 055 AC-B4); der Aufrufer bricht das Laden dann ab.
 func _schlange_fuer_laden(stand: LadeStand, gewechselt: bool) -> EreignisWarteschlange:
 	if not gewechselt or stand.schlange == null:
 		return stand.schlange
-	var neu: EreignisWarteschlange = RegelWechsel.schlange_neu(stand.schlange, _regeln.ereignisphasen())
-	return neu if neu != null else stand.schlange
+	return RegelWechsel.schlange_neu(stand.schlange, _regeln.ereignisphasen())
+
+
+# Startfehler "Schlange nicht planbar": Er steht in [method startfehler] und zählt als Meldung am FehlerPort
+# (Story 055 AC-B4). Der Kern fällt nicht still auf die alte Schlange zurück; das Laden bleibt ohne Wirkung.
+func _schlange_nicht_planbar() -> StringName:
+	_fehler_merken("laden: ein Ereignis ist unter den neuen Ereignisphasen nicht planbar")
+	_fehler_port.melden(&"laden_schlange_nicht_planbar", 0)
+	return &"schlange_nicht_planbar"
 
 
 # Welt-Seed und Zufall aus dem Platz (ab Version 3 des Abschnitts `kern`); ein älterer Platz lässt den Seed

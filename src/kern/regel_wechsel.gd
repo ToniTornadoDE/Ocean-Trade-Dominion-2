@@ -106,6 +106,12 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 	return ergebnis
 
 
+## Die Vorprüfung eines Forks (Story 055 AC-B4): dieselbe Gültigkeitsregel wie im Hauptverlauf, gegen die Systeme
+## und das Log des Forks; sie meldet nichts an den Nachweis. Ein Fork darf den Nachweis nie berühren.
+static func fork_pruefung(systeme: Array[Fachsystem], log: KommandoLog) -> Callable:
+	return _laufzeit_pruefung(systeme, log, null, {})
+
+
 # Die Prüfung, die der Lauf unmittelbar vor der Wirkung eines Journal-Kommandos ruft (AC-B14). Bei Ablehnung trägt sie
 # den Verwurf im Log nach und meldet ihn dem Nachweis, wenn das Kommando einen Eingriff trägt ([param meldungen]).
 static func _laufzeit_pruefung(systeme: Array[Fachsystem], log: KommandoLog, nachweis: NachweisPort,
