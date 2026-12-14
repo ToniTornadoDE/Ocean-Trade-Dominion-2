@@ -1,12 +1,12 @@
 # Story 005: Datenmodell: Kai-Paar, Anfrage und Grundsätze
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story baut die Zustandsklassen: je (Besitzer, Hafen) ein Eintrag mit `kais` 
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-16 (Teil Standard)** GIVEN ein neuer Besitzer, WHEN seine Grundsätze gelesen werden, THEN sind sie `zuerst_da`, `aelteste` und `voll_laden`.
-- [ ] GIVEN ein Zustand mit einer Abweichung `kais`, `belegt` 2, zwei Wartenden und `stau_seit`, WHEN `kopieren()` ruft und danach das Original verändert wird, THEN bleibt die Kopie unverändert, und eine Änderung der Kopie lässt das Original unverändert.
-- [ ] GIVEN eine Anfrage, WHEN sie angelegt wird, THEN trägt sie `anfrage_t`, `quelle` und die Kennung des Schiffs als `int`; Warteschlange und Zähler sind ohne Fließkomma.
+- [x] **AC-16 (Teil Standard)** GIVEN ein neuer Besitzer, WHEN seine Grundsätze gelesen werden, THEN sind sie `zuerst_da`, `aelteste` und `voll_laden`.
+- [x] GIVEN ein Zustand mit einer Abweichung `kais`, `belegt` 2, zwei Wartenden und `stau_seit`, WHEN `kopieren()` ruft und danach das Original verändert wird, THEN bleibt die Kopie unverändert, und eine Änderung der Kopie lässt das Original unverändert.
+- [x] GIVEN eine Anfrage, WHEN sie angelegt wird, THEN trägt sie `anfrage_t`, `quelle` und die Kennung des Schiffs als `int`; Warteschlange und Zähler sind ohne Fließkomma.
 
 ---
 
@@ -75,7 +75,7 @@ Die Story baut die Zustandsklassen: je (Besitzer, Hafen) ein Eintrag mit `kais` 
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_zustand_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_zustand_test.gd`, 6 Tests grün
 
 ---
 
@@ -83,3 +83,15 @@ Die Story baut die Zustandsklassen: je (Besitzer, Hafen) ein Eintrag mit `kais` 
 
 - Depends on: `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md`
 - Unlocks: `production/epics/engpass/story-006-zustandsabschnitt-schreiben-lesen.md`, `production/epics/engpass/story-007-kaikapazitaet-und-belegung-lesen.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 (Sprint 14, S14-08)
+
+- Die drei Klassen liegen als innere Klassen `EngpassZustand.EngpassPaar`, `EngpassAnfrage`, `EngpassGrundsaetze` in `engpass_zustand.gd` (nur diese Datei ist in Files vorgesehen). Äußere Klasse `EngpassZustand` hält Paare und Grundsätze, `kopieren()` ist tief.
+- `KEINE = -1` für `stau_seit` und für `kais` ohne Abweichung (wie `LadeRegeln.KEINE`). Wertebereich als `AM_KAI_WAHLEN`, `BEIM_LADEN_WAHLEN`, `BEI_STAU_WAHLEN` (StringName, erste Wahl ist Standard).
+- `grundsaetze(besitzer)` legt bei Bedarf Standardwerte an; Besitzer 0 und über 255 liefern `null`; `paar_setzen` ignoriert ungültige Besitzer.
+- AC-16 Standard: `test_ac16_standard_grundsaetze`; Kopie: `test_kopie_original_aendern`, `test_kopie_kopie_aendern`; Ganzzahl: `test_anfrage_felder_ganzzahlig`.
+- Offen: Gesamtsuite wegen fremder Bahnen rot (liniennetz abfahrt_erfolgt, Architektur-Scan wegen `tags` in fracht `nachfrage_wandel.gd`).

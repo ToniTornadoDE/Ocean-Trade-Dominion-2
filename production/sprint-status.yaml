@@ -1608,11 +1608,11 @@ stories:
     name: "Datenmodell: Kai-Paar, Anfrage und Grundsätze"
     file: "production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "engpass-024"
     name: "Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma"
     file: "production/epics/engpass/story-024-statische-pruefung-determinismus.md"
