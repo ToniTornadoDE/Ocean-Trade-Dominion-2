@@ -24,8 +24,10 @@ enum Antwort { AM_KAI, WARTEN }
 ## Das wartende Schiff verlässt die Warteschlange des Hafens (GDD Regel 5).
 @abstract func kai_verlassen(schiff: int, hafen: int) -> void
 ## Teilprüfung von `kai_kaufen`: ohne Wirkung; der Grund steht in [member PruefErgebnis.grund].
-@abstract func kais_setzen_pruefen(hafen: int, zahl: int) -> PruefErgebnis
-## Teilwirkung von `kai_kaufen`: setzt die Kaizahl am Hafen (GDD Regel 6).
-@abstract func kais_setzen(hafen: int, zahl: int) -> void
+## Die Kais führt Engpass je [param besitzer] und Hafen (GDD Regel 6, Engpass Story 011 AC-B1).
+## Gründe in dieser Reihenfolge: `hafen_unbekannt`, `kais_ungueltig`, `kais_unveraendert`.
+@abstract func kais_setzen_pruefen(besitzer: int, hafen: int, zahl: int) -> PruefErgebnis
+## Teilwirkung von `kai_kaufen`: setzt die Kaizahl von [param besitzer] am Hafen (GDD Regel 6).
+@abstract func kais_setzen(besitzer: int, hafen: int, zahl: int) -> void
 ## Lade-Regeln für [param besitzer] am Hafen [param hafen] (GDD Regel 12).
 @abstract func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln

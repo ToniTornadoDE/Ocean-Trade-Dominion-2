@@ -19,8 +19,15 @@ const SCHLUESSEL: StringName = &"engpass"
 const VERSION: int = 1
 ## Kommandoart: Grundsatz setzen.
 const ART_GRUNDSATZ_SETZEN: StringName = &"grundsatz_setzen"
-## Ablehnungsgrund der Rümpfe, deren Prüfkette noch fehlt (`kais_setzen_pruefen`).
-const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
+## Ablehnungsgrund von `kais_setzen_pruefen`: der Hafen ist den Weltdaten unbekannt.
+const GRUND_HAFEN_UNBEKANNT: StringName = &"hafen_unbekannt"
+## Ablehnungsgrund von `kais_setzen_pruefen`: die Zahl liegt unter 1 oder über `kais_max`.
+const GRUND_KAIS_UNGUELTIG: StringName = &"kais_ungueltig"
+## Ablehnungsgrund von `kais_setzen_pruefen`: die Zahl ist die geltende.
+const GRUND_KAIS_UNVERAENDERT: StringName = &"kais_unveraendert"
+## Vorbelegung von `kais_max` (Regeldaten `E0`/`IN0`), bis Investitionen und Netzstile den Wert über
+## [method kais_max_setzen] liefert; der Wert gehört nach dem GDD Investitionen (Regel 13).
+const KAIS_MAX_VORGABE: int = 4
 ## Ablehnungsgrund: das Fach gibt es nicht.
 const GRUND_FACH_UNBEKANNT: StringName = &"fach_unbekannt"
 ## Ablehnungsgrund: die Wahl gibt es im Fach nicht.
@@ -59,6 +66,8 @@ var _schiffe: SchiffeApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
+# Obergrenze der Kais je Besitzer und Hafen; Besitz von Investitionen und Netzstile, hier nur gelesen.
+var _kais_max: int = KAIS_MAX_VORGABE
 # Paarschlüssel, deren Rückruf `kai_zugewiesen` gerade läuft; flüchtig, nicht im Abschnitt.
 var _im_rueckruf: Dictionary[int, bool] = {}
 # Zahl der ineinander liegenden `kai_freigeben`; flüchtig, nicht im Abschnitt.
@@ -93,6 +102,22 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 ## Nach dem Laden merkt sich Engpass die Lesesichten; es leitet nichts ab.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
+
+
+## Setzt `kais_max` aus den Regeldaten von Investitionen und Netzstile (GDD Regel 6, Regel 13 dort).
+func kais_max_setzen(kais_max: int) -> void:
+	_kais_max = kais_max
+
+
+## Teilprüfung von `kais_setzen` (Story 011; GDD Regel 6): wirkungsfrei, liest nur. Erster Grund gilt:
+## `hafen_unbekannt` (Weltdaten kennen den Hafen nicht), `kais_ungueltig` (Zahl unter 1 oder über
+## `kais_max`; auch bei einem Besitzer außerhalb 1 bis 255, der keine Kais hat),
+## `kais_unveraendert` (Zahl gleich der geltenden von [param besitzer], siehe [method kais_von]).
+func kais_setzen_pruefen(besitzer: int, hafen: int, zahl: int) -> PruefErgebnis:
+	var ergebnis: PruefErgebnis = PruefErgebnis.new()
+	ergebnis.grund = _kais_setzen_grund(besitzer, hafen, zahl)
+	ergebnis.angenommen = ergebnis.grund == &""
+	return ergebnis
 
 
 ## Wahr, sobald [SchiffeApi] verdrahtet ist.
@@ -348,6 +373,7 @@ func zustand() -> EngpassZustand:
 func kopieren() -> Fachsystem:
 	var kopie: Engpass = Engpass.new(_einstellungen, _regeldaten, _welt)
 	kopie._zustand = _zustand.kopieren()
+	kopie._kais_max = _kais_max
 	return kopie
 
 
@@ -363,6 +389,17 @@ func _grundsatz_grund(kommando: Kommando) -> StringName:
 		return GRUND_WAHL_UNBEKANNT
 	if _geltende_wahl(kommando.besitzer, fach) == wahl:
 		return GRUND_WAHL_UNVERAENDERT
+	return &""
+
+
+# Erster Ablehnungsgrund von `kais_setzen`; `&""` heißt angenommen. Liest nur.
+func _kais_setzen_grund(besitzer: int, hafen: int, zahl: int) -> StringName:
+	if not _welt.hat_kennung(WeltLeser.ART_HAFEN, hafen):
+		return GRUND_HAFEN_UNBEKANNT
+	if zahl < 1 or zahl > _kais_max or not EngpassZustand.besitzer_gueltig(besitzer):
+		return GRUND_KAIS_UNGUELTIG
+	if zahl == kais_von(besitzer, hafen):
+		return GRUND_KAIS_UNVERAENDERT
 	return &""
 
 
@@ -499,14 +536,11 @@ class Aufrufe:
 		_haus.kai_verlassen(schiff, hafen)
 
 
-	func kais_setzen_pruefen(_hafen: int, _zahl: int) -> PruefErgebnis:
-		var ergebnis: PruefErgebnis = PruefErgebnis.new()
-		ergebnis.angenommen = false
-		ergebnis.grund = Engpass.GRUND_NICHT_UMGESETZT
-		return ergebnis
+	func kais_setzen_pruefen(besitzer: int, hafen: int, zahl: int) -> PruefErgebnis:
+		return _haus.kais_setzen_pruefen(besitzer, hafen, zahl)
 
 
-	func kais_setzen(_hafen: int, _zahl: int) -> void:
+	func kais_setzen(_besitzer: int, _hafen: int, _zahl: int) -> void:
 		return
 
 

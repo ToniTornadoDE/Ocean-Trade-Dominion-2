@@ -87,11 +87,11 @@ func kai_verlassen(schiff: int, hafen: int) -> void:
 	_liste(_warteschlange, hafen).erase(schiff)
 
 
-func kais_setzen_pruefen(_hafen: int, _zahl: int) -> PruefErgebnis:
+func kais_setzen_pruefen(_besitzer: int, _hafen: int, _zahl: int) -> PruefErgebnis:
 	return PruefErgebnis.new()
 
 
-func kais_setzen(hafen: int, zahl: int) -> void:
+func kais_setzen(_besitzer: int, hafen: int, zahl: int) -> void:
 	_kais[hafen] = zahl
 
 

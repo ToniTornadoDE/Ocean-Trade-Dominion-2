@@ -1,12 +1,12 @@
 # Story 011: `kais_setzen`: Teilprüfung
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -35,8 +35,8 @@
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
 - [ ] **AC-28 (Teil `kais_setzen`)** GIVEN Hafen 5 mit 2 Kais, WHEN `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, THEN folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`.
-- [ ] GIVEN jede Prüfung, WHEN sie läuft, THEN sind Prüfsumme P, Fehlerzähler E und Zufallsindex vor und nach dem Aufruf gleich.
-- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von engpass/003) `EngpassApi.kais_setzen_pruefen` und `kais_setzen` erhalten den Parameter `besitzer`, weil GDD Engpass Regel 6 und Investitionen die Kais je Besitzer und Hafen führen; die Signatur im GDD wird mit nachgezogen (game-designer).
+- [x] GIVEN jede Prüfung, WHEN sie läuft, THEN sind Prüfsumme P, Fehlerzähler E und Zufallsindex vor und nach dem Aufruf gleich.
+- [x] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von engpass/003) `EngpassApi.kais_setzen_pruefen` und `kais_setzen` erhalten den Parameter `besitzer`, weil GDD Engpass Regel 6 und Investitionen die Kais je Besitzer und Hafen führen; die Signatur im GDD wird mit nachgezogen (game-designer).
 
 ---
 
@@ -59,6 +59,8 @@
 
 - `src/systeme/engpass/engpass.gd`
 - `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd`
+- `src/systeme/engpass/api/engpass_api.gd` (Signatur mit `besitzer`)
+- `tests/support/fakes/engpass_double.gd`, `tests/integration/engpass/engpass_modulvertrag_test.gd` (Signatur nachgezogen)
 
 ---
 
@@ -74,7 +76,7 @@
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_kais_setzen_pruefung_test.gd`, 8 Tests grün
 
 ---
 
@@ -82,3 +84,17 @@
 
 - Depends on: `production/epics/engpass/story-007-kaikapazitaet-und-belegung-lesen.md`, `production/epics/engpass/story-001-regeldaten-pruefen.md`
 - Unlocks: `production/epics/engpass/story-012-kais-setzen-wirkung.md`
+
+---
+
+## Completion Notes
+
+**Sprint 17**: in Sprint 17 vorgezogen (Bahn E, außerhalb der Plan-Liste); baut auf 007 bis 010 (zuletzt Commit 4f0df00e).
+
+**Umgesetzt**: `Engpass.kais_setzen_pruefen(besitzer, hafen, zahl)`, wirkungsfrei; Gründe `hafen_unbekannt`, `kais_ungueltig`, `kais_unveraendert` (erster gilt). Die `EngpassApi` führt `besitzer` in `kais_setzen_pruefen` und `kais_setzen` (AC-B1); `kais_setzen` bleibt Rumpf bis Story 012. Test-first: Testdatei rot (Parse-Fehler 3 Argumente), dann grün. Gesamtsuite 2430 Tests, Exit 0.
+
+**Eigene Entscheidungen**: (1) `kais_max` kommt von Investitionen, das System fehlt noch: `Engpass.kais_max_setzen(int)` plus Vorgabe `KAIS_MAX_VORGABE` = 4 (E0/IN0), wird mit kopiert; Investitionen muss beim Verdrahten setzen. (2) Besitzer außerhalb 1 bis 255 ergibt `kais_ungueltig` (er hat keine Kais; das GDD nennt keinen eigenen Grund). (3) Konstante `GRUND_NICHT_UMGESETZT` in engpass.gd entfernt (nur der Rumpf nutzte sie). (4) Fremde Dateien minimal angepasst wegen der Signatur: `tests/support/fakes/engpass_double.gd`, `tests/integration/engpass/engpass_modulvertrag_test.gd` (Argumentzahl 2 auf 3).
+
+**Review**: /code-review als Kernphasen von Hand: keine BLOCKING-Befunde; ADVISORY: Vorgabewert 4 ist hartkodiert bis Investitionen anbindet.
+
+**Offen**: GDD-Signatur `kais_setzen(besitzer, hafen, zahl)` (game-designer, laut AC-B1); Anbindung von `kais_max` aus Investitionen.

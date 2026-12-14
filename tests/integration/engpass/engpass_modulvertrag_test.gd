@@ -139,7 +139,7 @@ func test_api_ist_abstrakt_mit_festen_signaturen() -> void:
 	var skript: GDScript = load("res://src/systeme/engpass/api/engpass_api.gd") as GDScript
 	assert_bool(skript.is_abstract()).is_true()
 	var erwartet: Dictionary = {"kai_anfragen": 2, "kai_freigeben": 2, "kai_verlassen": 2,
-			"kais_setzen_pruefen": 2, "kais_setzen": 2, "lade_regeln": 2}
+			"kais_setzen_pruefen": 3, "kais_setzen": 3, "lade_regeln": 2}
 	var gefunden: Dictionary = {}
 	for m: Dictionary in skript.get_script_method_list():
 		var name: String = str(m["name"])
