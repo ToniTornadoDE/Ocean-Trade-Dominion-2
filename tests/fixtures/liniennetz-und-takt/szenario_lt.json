@@ -1,0 +1,93 @@
+{
+	"quelle": "Szenario LT des Liniennetzes (GDD liniennetz-und-takt, Testvoraussetzungen). Zahlen als Strings (ADR-0004 Abschnitt 2)",
+	"regeldaten": "res://tests/fixtures/liniennetz-und-takt/regeldaten_r1.json",
+	"welt": "res://tests/fixtures/liniennetz-und-takt/welt_haefen_1_bis_6.json",
+	"t0": "1794000000",
+	"tag_s": "86400",
+	"ende_nach_tag": "5",
+	"bereit_abstand_s": "30000",
+	"bereit_vor_taktwechsel": {
+		"tag": "2",
+		"sekunde": "0",
+		"hin_s_vorher": [
+			"3000",
+			"1800",
+			"600"
+		],
+		"zurueck_s_vorher": [
+			"2400",
+			"900"
+		]
+	},
+	"kommandos": [
+		{
+			"tag": "0",
+			"sekunde": "0",
+			"art": "linie_anlegen",
+			"besitzer": "1",
+			"haefen": [
+				"1",
+				"2"
+			],
+			"stufe": "3"
+		},
+		{
+			"tag": "0",
+			"sekunde": "0",
+			"art": "linie_anlegen",
+			"besitzer": "1",
+			"haefen": [
+				"2",
+				"3",
+				"4"
+			],
+			"stufe": "3"
+		},
+		{
+			"tag": "0",
+			"sekunde": "0",
+			"art": "linie_anlegen",
+			"besitzer": "2",
+			"haefen": [
+				"5",
+				"6"
+			],
+			"stufe": "3"
+		},
+		{
+			"tag": "2",
+			"sekunde": "0",
+			"art": "takt_setzen",
+			"besitzer": "1",
+			"haefen": [
+				"1",
+				"2"
+			],
+			"stufe": "1",
+			"wartende_hin": "2",
+			"wartende_zurueck": "1"
+		},
+		{
+			"tag": "3",
+			"sekunde": "0",
+			"art": "linie_aufloesen",
+			"besitzer": "1",
+			"haefen": [
+				"2",
+				"3",
+				"4"
+			]
+		},
+		{
+			"tag": "4",
+			"sekunde": "0",
+			"art": "linie_anlegen",
+			"besitzer": "1",
+			"haefen": [
+				"1",
+				"3"
+			],
+			"stufe": "3"
+		}
+	]
+}

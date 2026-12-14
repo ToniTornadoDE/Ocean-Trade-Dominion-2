@@ -1,0 +1,147 @@
+{
+	"regeldaten_version": "1",
+	"abdruck": "",
+	"regionen": [
+		{
+			"id": "1",
+			"name_key": "region.lt_a"
+		},
+		{
+			"id": "2",
+			"name_key": "region.lt_b"
+		}
+	],
+	"haefen": [
+		{
+			"id": "1",
+			"name_key": "hafen.lt_1",
+			"region_id": "1",
+			"start_kais": "1"
+		},
+		{
+			"id": "2",
+			"name_key": "hafen.lt_2",
+			"region_id": "1",
+			"start_kais": "1"
+		},
+		{
+			"id": "3",
+			"name_key": "hafen.lt_3",
+			"region_id": "1",
+			"start_kais": "1"
+		},
+		{
+			"id": "4",
+			"name_key": "hafen.lt_4",
+			"region_id": "2",
+			"start_kais": "1"
+		},
+		{
+			"id": "5",
+			"name_key": "hafen.lt_5",
+			"region_id": "2",
+			"start_kais": "1"
+		},
+		{
+			"id": "6",
+			"name_key": "hafen.lt_6",
+			"region_id": "2",
+			"start_kais": "1"
+		}
+	],
+	"distanzen": [
+		{
+			"hafen_a": "1",
+			"hafen_b": "2",
+			"distanz": "55"
+		},
+		{
+			"hafen_a": "1",
+			"hafen_b": "3",
+			"distanz": "65"
+		},
+		{
+			"hafen_a": "1",
+			"hafen_b": "4",
+			"distanz": "75"
+		},
+		{
+			"hafen_a": "1",
+			"hafen_b": "5",
+			"distanz": "85"
+		},
+		{
+			"hafen_a": "1",
+			"hafen_b": "6",
+			"distanz": "95"
+		},
+		{
+			"hafen_a": "2",
+			"hafen_b": "3",
+			"distanz": "60"
+		},
+		{
+			"hafen_a": "2",
+			"hafen_b": "4",
+			"distanz": "70"
+		},
+		{
+			"hafen_a": "2",
+			"hafen_b": "5",
+			"distanz": "80"
+		},
+		{
+			"hafen_a": "2",
+			"hafen_b": "6",
+			"distanz": "90"
+		},
+		{
+			"hafen_a": "3",
+			"hafen_b": "4",
+			"distanz": "65"
+		},
+		{
+			"hafen_a": "3",
+			"hafen_b": "5",
+			"distanz": "75"
+		},
+		{
+			"hafen_a": "3",
+			"hafen_b": "6",
+			"distanz": "85"
+		},
+		{
+			"hafen_a": "4",
+			"hafen_b": "5",
+			"distanz": "70"
+		},
+		{
+			"hafen_a": "4",
+			"hafen_b": "6",
+			"distanz": "80"
+		},
+		{
+			"hafen_a": "5",
+			"hafen_b": "6",
+			"distanz": "75"
+		}
+	],
+	"schiffsklassen": [
+		{
+			"id": "1",
+			"name_key": "klasse.lt_klein",
+			"kapazitaet": "100",
+			"geschwindigkeit": "1200",
+			"kaufpreis": "1",
+			"betriebskosten_tag": "1"
+		},
+		{
+			"id": "2",
+			"name_key": "klasse.lt_gross",
+			"kapazitaet": "400",
+			"geschwindigkeit": "1800",
+			"kaufpreis": "1",
+			"betriebskosten_tag": "1"
+		}
+	]
+}
