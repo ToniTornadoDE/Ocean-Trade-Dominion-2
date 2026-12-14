@@ -1864,11 +1864,11 @@ stories:
     name: "Zustandsabschnitt schiffe schreiben, lesen und kopieren"
     file: "production/epics/schiffe/story-008-zustandsabschnitt-schreiben-lesen-kopieren.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-05"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-016"
     name: "Taktwechsel in derselben Sekunde und Aufrufreihenfolge"
     file: "production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md"

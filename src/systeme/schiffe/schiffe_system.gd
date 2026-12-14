@@ -9,7 +9,7 @@
 ## Die APIs anderer Systeme holt die Hülle im Hook `apis_verdrahten` über das [ApiRegister]
 ## (ADR-0005 §1, Nachtrag 2026-12-12), nicht per Konstruktor. [EngpassApi] kommt in Story 016,
 ## der ersten Story, die Engpass aufruft. Rümpfe ohne Fachlogik tragen ein explizites `return`.
-## Fachlogik folgt: Abschnitt (Story 008), Anlegen (010), `schiffszahl_setzen` (011),
+## Fachlogik folgt: Anlegen (010), `schiffszahl_setzen` (011),
 ## Ereignisse und Rückrufe (015 bis 026).
 class_name SchiffeSystem
 extends Fachsystem
@@ -40,6 +40,7 @@ var _api: SchiffeApi
 var _umlauf_quelle: SchiffeUmlaufQuelle
 var _liniennetz: LiniennetzApi = null
 var _fracht: FrachtApi = null
+var _abschnitt: SchiffeAbschnitt = SchiffeAbschnitt.new()
 
 
 ## [param einstellungen] wird nur gelesen; [param regeldaten] und [param welt] sind
@@ -79,19 +80,26 @@ func version() -> int:
 	return VERSION
 
 
-## Vorläufig leer: der Abschnitt entsteht in Story 008.
-func abschnitt_schreiben(_schreiber: AbschnittSchreiber) -> void:
-	return
+## Der Zustand des Systems (Schiffe und Wartezeit-Zähler), Quelle für Lesesicht und Folgestories.
+func zustand() -> SchiffeAbschnitt:
+	return _abschnitt
 
 
-## Vorläufig: nimmt nur Version 1 ohne Daten an (Story 008 liest den Abschnitt).
+## Schreibt den Abschnitt `schiffe`, Version 1; Feldreihenfolge in [SchiffeAbschnitt].
+func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
+	_abschnitt.schreiben(schreiber)
+
+
+## Liest den Abschnitt; bei false bleibt der Zustand unverändert.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
-	return version_ == VERSION and leser.ok() and leser.am_ende()
+	return _abschnitt.lesen(leser, version_)
 
 
-## Unverdrahtete Kopie; der Zustand folgt mit Story 008.
+## Unverdrahtete Kopie mit tiefer Kopie des Zustands.
 func kopieren() -> Fachsystem:
-	return SchiffeSystem.new(_einstellungen, _regeldaten, _welt)
+	var kopie: SchiffeSystem = SchiffeSystem.new(_einstellungen, _regeldaten, _welt)
+	kopie._abschnitt = _abschnitt.kopieren()
+	return kopie
 
 
 ## Genau die drei Namen, ohne IDs und Phasen.

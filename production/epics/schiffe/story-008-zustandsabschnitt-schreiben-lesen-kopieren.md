@@ -1,12 +1,12 @@
 # Story 008: Zustandsabschnitt `schiffe` schreiben, lesen und kopieren
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,10 +34,10 @@ Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe
 
 *Aus `design/gdd/schiffe-und-reisen.md` (AC-45) und ADR-0005 §2:*
 
-- [ ] **AC-45 (Teil)** GIVEN ein Zustand mit mehreren Schiffen in verwürfelter Anlegefolge, WHEN der Abschnitt geschrieben wird, THEN steht er unter `schiffe`, Version 1, mit den Schiffen aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen.
-- [ ] GIVEN ein geschriebener Abschnitt, WHEN er auf einer Kopie gelesen und erneut geschrieben wird, THEN sind beide Schreibungen bitgleich, einschließlich Posten, Reisezähler und der drei Werte `wz_summe`, `wz_n`, `wz_t` je Besitzer.
-- [ ] GIVEN eine unbekannte Version oder ein abgeschnittener Abschnitt, WHEN `abschnitt_lesen` läuft, THEN gibt es `false` zurück und lässt den Zustand unverändert.
-- [ ] **AC-45 (Fork)** GIVEN eine Kopie aus `kopieren()`, WHEN sie verändert wird, THEN bleibt die Prüfsumme P des Hauptverlaufs unverändert.
+- [x] **AC-45 (Teil)** GIVEN ein Zustand mit mehreren Schiffen in verwürfelter Anlegefolge, WHEN der Abschnitt geschrieben wird, THEN steht er unter `schiffe`, Version 1, mit den Schiffen aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen.
+- [x] GIVEN ein geschriebener Abschnitt, WHEN er auf einer Kopie gelesen und erneut geschrieben wird, THEN sind beide Schreibungen bitgleich, einschließlich Posten, Reisezähler und der drei Werte `wz_summe`, `wz_n`, `wz_t` je Besitzer.
+- [x] GIVEN eine unbekannte Version oder ein abgeschnittener Abschnitt, WHEN `abschnitt_lesen` läuft, THEN gibt es `false` zurück und lässt den Zustand unverändert.
+- [x] **AC-45 (Fork)** GIVEN eine Kopie aus `kopieren()`, WHEN sie verändert wird, THEN bleibt die Prüfsumme P des Hauptverlaufs unverändert.
 
 ---
 
@@ -79,7 +79,7 @@ Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_abschnitt_test.gd` (9 Tests, grün), Golden `tests/fixtures/schiffe/abschnitt_v1.bin`
 
 ---
 
@@ -89,3 +89,15 @@ Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe
 - Unlocks: `story-009-wartezeit-zaehler.md`, `story-031-determinismus-standardszenario.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Schreiber und Leser liefert Kern-Story 008, die Prüfsumme Kern-Story 014. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Wertbaum-Einbindung liefert Spielstand-Story 007. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Run result**: N/A — Logic-Story, nichts Sichtbares.
+**Dateien**: `src/systeme/schiffe/schiffe_abschnitt.gd` (neu, hält Zustand, schreibt, liest, kopiert), `schiffe_system.gd` (Delegation, `zustand()`), Test, Golden-Datei.
+**Tests**: AC-45 Teil: `test_schluessel_version_und_schiffe_aufsteigend`, `test_keine_zufallsziehung_im_system` (Quelltext-Scan, kein Zufallsport im System). Rundlauf: `test_rundlauf_ist_bitgleich`, `test_golden_datei`, `test_leerer_zustand_rundlauf`. Abweisung: `test_unbekannte_version_*`, `test_abgeschnitten_*`, `test_ueberlanger_und_ungeordneter_*`. Fork: `test_kopie_aendern_laesst_original_bitgleich` (prüft die kodierten Bytes, aus denen P entsteht, nicht den Kern-P).
+**Eigene Entscheidungen**: Feldreihenfolge im Klassenkommentar von `SchiffeAbschnitt`; `klasse` als Text; Zähler `wz_*` als Unterklasse `WartezeitZaehler` (Story 009 schreibt die Rechenregeln); Lesen prüft Bereiche, aufsteigende `quelle`/`besitzer`, Zustand 0..5, `reisezaehler` bis 2^32−1; keine Prüfung, dass `besitzer` zur `quelle` passt. Golden-Datei aus dem eigenen Code erzeugt (pinnt das Format, belegt es nicht unabhängig).
+**Review-Hinweise (ADVISORY)**: `_schiff_lesen` über 40 Zeilen; Besitzer-Konsistenz zur `quelle` offen.
+**Offen**: Schreiben in Prüfsumme über den echten Kern (AC-45 Gesamtszenario) gehört zu Story 031.
