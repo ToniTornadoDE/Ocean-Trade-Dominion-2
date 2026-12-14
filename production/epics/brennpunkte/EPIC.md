@@ -57,7 +57,7 @@ Keine.
 | 002 | [Testgerüst: Netz BM-1, Regeldaten BM0 und Doubles](story-002-testgeruest-bm1-und-doubles.md) | Integration | Complete | ADR-0008, ADR-0005 |
 | 003 | [Formeln `wartend_hl` und `frachtberg_teu`](story-003-formel-wartend-hl-und-frachtberg.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 004 | [Formel `fuellung_pm` und Befund „leere Linie“](story-004-formel-fuellung-und-leere-linie.md) | Logic | Complete | ADR-0005, ADR-0001 |
-| 005 | [Formeln der Schwere](story-005-formeln-schwere.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 005 | [Formeln der Schwere](story-005-formeln-schwere.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 006 | [Lesesicht je Besitzer: vier Befundarten, kein Zustand](story-006-lesesicht-befunde-je-besitzer.md) | Logic | Ready | ADR-0005, ADR-0007 |
 | 007 | [Verdeckung](story-007-verdeckung.md) | Logic | Ready | ADR-0005 |
 | 008 | [Liste: Ordnung, Begrenzung und Gesamtzahl](story-008-liste-ordnung-und-gesamtzahl.md) | Logic | Ready | ADR-0005 |

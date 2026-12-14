@@ -11,6 +11,13 @@ const KEIN_WEG: int = -1
 ## Teiler der Promille-Skala von `frachtberg_pm`.
 const PROMILLE: int = 1000
 
+## Kennung „keine Abfahrt“ für `letzte_abfahrt` (wie `KEINE` in Liniennetz und Takt).
+const KEINE_ABFAHRT: int = -1
+## Skala der Schwere: 1000 liegt an der Schwelle.
+const SCHWERE_SKALA: int = 1000
+## Faktor der Fensterteile (Produkt aus Summe und 1000 mal 1000, siehe GDD `schwere_takt`).
+const TEIL_SKALA: int = 1000000
+
 
 ## Summe der am Hafen wartenden TEU, deren erste Linie `linie` ist (`wartend_hl`).
 ## `teu_je_ziel[i]` und `erste_linie_je_ziel[i]` gehören zum selben Ziel. Einträge mit `KEIN_WEG`
@@ -64,3 +71,60 @@ static func leere_linie(ladung_je_schiff: Array[int], kapazitaet_je_schiff: Arra
 	if frachtberg_an_einem_hafen:
 		return false
 	return fuellung_pm(ladung_je_schiff, kapazitaet_je_schiff, fehler) < leer_schwelle_pm
+
+
+## Schwere eines Frachtbergs: `rund_div(wartend_hl * 1000, frachtberg_teu)`.
+static func schwere_frachtberg(wartend: int, schwelle_teu: int, fehler: Fehlerzaehler) -> int:
+	return Festkomma.rund_div(wartend * SCHWERE_SKALA, schwelle_teu, fehler)
+
+
+## Schwere einer leeren Linie: `1000 + rund_div((leer_schwelle_pm - fuellung_pm) * 1000, leer_schwelle_pm)`.
+static func schwere_leer(fuellung: int, leer_schwelle_pm: int, fehler: Fehlerzaehler) -> int:
+	return SCHWERE_SKALA + Festkomma.rund_div(
+			(leer_schwelle_pm - fuellung) * SCHWERE_SKALA, leer_schwelle_pm, fehler)
+
+
+## `teil_mittel` einer Richtung. Zählt nur bei vollem Fenster (`anzahl == fenster_n`, `anzahl > 0`) und
+## `summe * 1000 > anzahl * takt_s * (1000 + lage_schwelle_pm)` (Bedingung der `lage`-Formel), sonst 0.
+static func teil_mittel(summe: int, anzahl: int, fenster_n: int, takt_s: int, lage_schwelle_pm: int,
+		fehler: Fehlerzaehler) -> int:
+	if anzahl <= 0 or anzahl != fenster_n:
+		return 0
+	var grenze: int = anzahl * takt_s * (SCHWERE_SKALA + lage_schwelle_pm)
+	if summe * SCHWERE_SKALA <= grenze:
+		return 0
+	return Festkomma.rund_div(summe * TEIL_SKALA, grenze, fehler)
+
+
+## `teil_frueh` einer Richtung. Zählt nur bei mindestens einem Abstand und
+## `min(abstaende) * 1000 > takt_s * (1000 + lage_schwelle_pm)`, sonst 0.
+static func teil_frueh(abstaende: Array[int], takt_s: int, lage_schwelle_pm: int,
+		fehler: Fehlerzaehler) -> int:
+	if abstaende.is_empty():
+		return 0
+	var kleinster: int = abstaende[0]
+	for a: int in abstaende:
+		kleinster = mini(kleinster, a)
+	var grenze: int = takt_s * (SCHWERE_SKALA + lage_schwelle_pm)
+	if kleinster * SCHWERE_SKALA <= grenze:
+		return 0
+	return Festkomma.rund_div(kleinster * TEIL_SKALA, grenze, fehler)
+
+
+## `teil_still` einer Richtung. Zählt nur bei `letzte_abfahrt != KEINE_ABFAHRT` und
+## `t_jetzt - letzte_abfahrt > 2 * takt_s`, sonst 0; Ergebnis `rund_div((t_jetzt - letzte_abfahrt) * 1000, 2 * takt_s)`.
+static func teil_still(t_jetzt: int, letzte_abfahrt: int, takt_s: int, fehler: Fehlerzaehler) -> int:
+	if letzte_abfahrt == KEINE_ABFAHRT:
+		return 0
+	var stand: int = t_jetzt - letzte_abfahrt
+	if stand <= 2 * takt_s:
+		return 0
+	return Festkomma.rund_div(stand * SCHWERE_SKALA, 2 * takt_s, fehler)
+
+
+## `schwere_takt`: Maximum über die übergebenen Teile (beide Richtungen, je drei Teile). Leer ergibt 0.
+static func schwere_takt(teile: Array[int]) -> int:
+	var groesstes: int = 0
+	for t: int in teile:
+		groesstes = maxi(groesstes, t)
+	return groesstes
