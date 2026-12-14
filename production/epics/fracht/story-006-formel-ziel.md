@@ -1,12 +1,12 @@
 # Story 006: Formel `ziel`
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story rechnet das Ziel einer neuen Ladung als reine Funktion: Gewichte aus `
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-1** GIVEN `FN-Welt12`, `R0`, alle Wellen bei 0, Ursprung Hamburg, WHEN `ziel` mit dem gegebenen `w0` und den Ausschlüssen rechnet, THEN gelten W, r und Ziel der Tabelle in AC-1 (fünf Zeilen: 2555591991 → Buenos Aires; 0 → Rotterdam; 2^32 − 1 → Perth; `region_faktor` 1 → Singapur; Rotterdam am Deckel → Singapur).
-- [ ] **AC-2** GIVEN `FN-Welt12`, `R0`, Ursprung Hamburg, WHEN `ziel` für `w0` aus {0, 2^31, 2^32 − 1} und 1000 Rückfallwerte des `ZW-Stub` rechnet, THEN ist das Ergebnis nie Hamburg selbst.
-- [ ] Ist W = 0 (alle Ziele am Deckel), wird `zufall_bereich` nicht aufgerufen und `ziel` meldet „kein Ziel“ (Grundlage von AC-3, Story 012).
+- [x] **AC-1** GIVEN `FN-Welt12`, `R0`, alle Wellen bei 0, Ursprung Hamburg, WHEN `ziel` mit dem gegebenen `w0` und den Ausschlüssen rechnet, THEN gelten W, r und Ziel der Tabelle in AC-1 (fünf Zeilen: 2555591991 → Buenos Aires; 0 → Rotterdam; 2^32 − 1 → Perth; `region_faktor` 1 → Singapur; Rotterdam am Deckel → Singapur).
+- [x] **AC-2** GIVEN `FN-Welt12`, `R0`, Ursprung Hamburg, WHEN `ziel` für `w0` aus {0, 2^31, 2^32 − 1} und 1000 Rückfallwerte des `ZW-Stub` rechnet, THEN ist das Ergebnis nie Hamburg selbst.
+- [x] Ist W = 0 (alle Ziele am Deckel), wird `zufall_bereich` nicht aufgerufen und `ziel` meldet „kein Ziel“ (Grundlage von AC-3, Story 012).
 
 ---
 
@@ -74,7 +74,7 @@ Die Story rechnet das Ziel einer neuen Ladung als reine Funktion: Gewichte aus `
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_ziel_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_ziel_test.gd` (5 Fälle, grün); Suite 1530 Fälle, Exit 0
 
 ---
 
@@ -83,3 +83,13 @@ Die Story rechnet das Ziel einer neuen Ladung als reine Funktion: Gewichte aus `
 - Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`; `production/epics/simulationskern/story-002-festkomma-arithmetik.md`, `production/epics/simulationskern/story-003-zufall-wert-und-bereich.md` (Festkomma, `zufall_bereich`)
 - Unlocks: `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Klammer nannte schon die Kern-Stories 002 und 003. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Criteria**: AC-1 (`test_ac1_tabelle`), AC-2 (`test_ac2_nie_ursprung`), W = 0 ohne `zufall_bereich` (`test_alle_am_deckel_kein_ziel`); zusätzlich `test_deckelgrenze`, `test_wirkungsfrei`.
+**Files**: `src/systeme/fracht/formeln/ziel_wahl.gd` (neu), `tests/unit/fracht/fracht_ziel_test.gd` (neu). `fracht.gd` und `fracht_zustand.gd` unverändert.
+**Entscheidungen**: `ZielWahl.waehlen(ursprung, w0, anz_eff, regionen, wartend, region_faktor, deckel_teu, fehler)` liefert `Ergebnis` (`gesamt`, `r`, `ziel`); "kein Ziel" ist `KEIN_ZIEL` = 0, `r` dann -1. Kandidaten sind die Schlüssel von `anz_eff`. Deckel greift bei `wartend >= deckel_teu` (GDD: Ziel gilt bei `< deckel_teu`).
+**Offen**: Aufrufer (Story 012) liefert `wartend` je Ziel über alle Besitzer; `anz_eff` nach `nachfrage_faktor` kommt aus Story 010.

@@ -1367,11 +1367,11 @@ stories:
     name: "Formel Ziel"
     file: "production/epics/fracht/story-006-formel-ziel.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf fracht-005"
-    completed: ""
+    completed: "2026-12-13"
   - id: "wirtschaft-005"
     name: "Formeln Zinsen, Tilgung und Kreditrahmen"
     file: "production/epics/wirtschaft/story-005-formeln-zinsen-tilgung-kreditrahmen.md"
