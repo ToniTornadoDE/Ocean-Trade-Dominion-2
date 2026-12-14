@@ -572,7 +572,6 @@ func test_b8_platzhalter_gelangen_nie_in_wertbaum_oder_platz() -> void:
 
 
 # 055 AC-B9: Prüfsumme und Besitz-Zähler des Hauptverlaufs gleich denen nach Sichern und Laden (Log-Abschnitt Version 2).
-# Offen: Replay aus dem Log mit einem zur Laufzeit verworfenen Kommando (Übertragszeile in Story 055).
 func test_055_b9_pruefsumme_und_zaehler_nach_sichern_und_laden_wie_im_hauptverlauf() -> void:
 	var a: Lauf = _lauf_bauen()
 	_ablauf_bis_platz(a)
@@ -591,3 +590,90 @@ func test_055_b9_pruefsumme_und_zaehler_nach_sichern_und_laden_wie_im_hauptverla
 	assert_str(_summe(c.kern)).is_equal(vorher)
 	assert_int(c.kern.besitz().naechster_eingriff()).is_equal(eingriff)
 	assert_int(c.kern.besitz().naechste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER)).is_equal(nummer)
+
+
+## Basis für den Verwurf-Test: ein Platz ohne Kommandos, dessen Stand unter geänderten Regeldaten (Version + 1) ein
+## Journal mit zwei Einträgen trägt. Der erste (ART_A) besteht `RegelWechsel._vorab_gueltig`, das System lehnt ihn
+## aber erst zur Laufzeit ab (`_gueltig`); er trägt Eingriff und neue Quelle. Der zweite (ART_B) ist gültig.
+func _verwurf_stand(basis: Lauf, eintraege_aus: Array[Kommando] = []) -> LadeStand:
+	var stand: LadeStand = _stand_aus_platz(basis)
+	stand.kopf.regeldaten_version = basis.sz.regeln.version() + 1
+	var kommandos: Array[Kommando] = eintraege_aus
+	if kommandos.is_empty():
+		var t: int = stand.kopf.spielzeit_s
+		var a: Kommando = Kommando.new()
+		a.art = TestSystemKommandos.ART_A
+		a.besitzer = KommandoDienst.BESITZER_SPIELER
+		a.zeitstempel = t + 5
+		a.eingriff_id = 1
+		a.nutzdaten[KommandoDienst.NUTZ_NEUE_QUELLEN] = [Kennungen.quelle_bilden(KommandoDienst.BESITZER_SPIELER,
+				Kennungen.erste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER))]
+		var b: Kommando = Kommando.new()
+		b.art = ART
+		b.besitzer = KommandoDienst.BESITZER_SPIELER
+		b.zeitstempel = t + 6
+		kommandos = [a, b]
+	var liste: Array[JournalWiedergabe.Eintrag] = []
+	for i: int in kommandos.size():
+		liste.append(JournalWiedergabe.Eintrag.aus_kommando(stand.log_ende + i, stand.kopf.journal_basis, kommandos[i]))
+	stand.eintraege = liste
+	return stand
+
+
+## Lässt die Uhr vorgehen, rechnet bis Live und bringt die Spielzeit auf die Zielzeit.
+func _ausrollen(l: Lauf) -> void:
+	l.sz.uhr.vorwaerts(20)
+	l.kern.zeit_pruefen()
+	var n: int = 0
+	while l.kern.zustand() == KernZustand.NACHHOLEN and n < 1000:
+		l.kern.bild()
+		n += 1
+	assert_str(String(l.kern.zustand())).is_equal("live")
+	l.kern.auf_zielzeit_vorruecken()
+
+
+func _zaehler(l: Lauf) -> Array[int]:
+	return [l.kern.besitz().naechster_eingriff(),
+			l.kern.besitz().naechste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER)]
+
+
+# 025 AC-B2 (aus 055 AC-B4 Punkt 2 und Rest AC-B9): Ein zur Laufzeit verworfenes Journal-Kommando mit Eingriff und
+# neuer Quelle, gefolgt von einem gültigen. Hauptverlauf, Sichern und Laden sowie Replay mit log_voll ergeben
+# dieselbe Prüfsumme und dieselben Zähler; das Folgekommando behält Log-Index 1.
+func test_025_b2_verworfenes_kommando_gibt_gleiche_pruefsumme_in_hauptverlauf_laden_und_replay() -> void:
+	var basis: Lauf = _lauf_bauen()
+	_live(basis)
+	assert_int(_platz_schreiben(basis)).is_greater(0)
+	# Hauptverlauf: Einspielen unter geänderten Regeldaten, das Kommando fällt zur Laufzeit.
+	var haupt: Lauf = _laden_aus(basis, _verwurf_stand(basis))
+	assert_str(haupt.kern.lade_grund()).is_equal(&"")
+	haupt.kern.log_voll = true
+	_ausrollen(haupt)
+	var log: KommandoLog = haupt.kern._log
+	assert_bool(log.eintrag(0).verworfen).is_true()
+	assert_str(String(log.eintrag(0).art)).is_equal(String(TestSystemKommandos.ART_A))
+	assert_bool(log.eintrag(1).verworfen).is_false()
+	assert_str(String(log.eintrag(1).art)).is_equal(String(ART))
+	assert_int(haupt.kern.fehler_wert()).is_equal(0)
+	var summe: String = _summe(haupt.kern)
+	var zaehler: Array[int] = _zaehler(haupt)
+	assert_int(zaehler[0]).is_equal(2)
+	assert_int(zaehler[1]).is_greater(Kennungen.erste_laufnummer(KommandoDienst.BESITZER_SPIELER, Kennungen.BEREICH_SPIELER))
+	# Sichern und Laden: der Platz trägt das Log samt Marke.
+	assert_int(_platz_schreiben(haupt)).is_greater(0)
+	var geladen: Lauf = _laden_aus(haupt, _stand_aus_platz(haupt))
+	assert_str(geladen.kern.lade_grund()).is_equal(&"")
+	assert_str(_summe(geladen.kern)).is_equal(summe)
+	assert_array(_zaehler(geladen)).is_equal(zaehler)
+	# Die Kommandos stammen aus dem Journal, nicht aus dem Log des Platzes: Dessen Log bleibt leer (log_ende 0).
+	# Replay aus dem Log des Hauptverlaufs mit log_voll.
+	var aus_log: Array[Kommando] = [log.eintrag(0), log.eintrag(1)]
+	var replay: Lauf = _laden_aus(basis, _verwurf_stand(basis, aus_log))
+	assert_str(replay.kern.lade_grund()).is_equal(&"")
+	replay.kern.log_voll = true
+	_ausrollen(replay)
+	assert_str(_summe(replay.kern)).is_equal(summe)
+	assert_array(_zaehler(replay)).is_equal(zaehler)
+	assert_bool(replay.kern._log.eintrag(0).verworfen).is_true()
+	assert_bool(replay.kern._log.eintrag(1).verworfen).is_false()
+	assert_str(String(replay.kern._log.eintrag(1).art)).is_equal(String(ART))

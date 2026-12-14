@@ -1,12 +1,12 @@
 # Story 025: Snapshot und `t_lauf` als Rechengrenze
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14 (Sprint 16, Bahn K, S16-15: AC-33, AC-80, AC-B1, AC-B3 umgesetzt; AC-B2 offen)
+> **Last Updated**: 2026-12-14 (Sprint 16, Bahn K, S16-15: AC-33, AC-80, AC-B1, AC-B3 umgesetzt; AC-B2 umgesetzt, Status Complete)
 
 ## Context
 
@@ -40,7 +40,7 @@ Ein Snapshot ist nur lesbar und gilt für einen Zeitpunkt zwischen zwei Ereignis
 ---
 
 - [x] **AC-B1** (Übertrag aus simulationskern/055 AC-B3, Koordinator 2026-12-14) Test: Holt der Kern in Live auf, schreibt die Nachholen-Sicherung (`_sicherung_pruefen`) am Ereignisrand einen Platz. Hinweis aus Teil B: Mit gebundenem Haken und Frist 30000 ms schrieb `bild()` keinen Platz; Vermutung: `ereignis_melden` wird nicht gerufen. Muster: `simulationskern_nachholen_sicherung_test.gd`.
-- [ ] **AC-B2** (Übertrag aus simulationskern/055 AC-B4 Punkt 2 und Rest AC-B9, Koordinator 2026-12-14) Prüfsummentest am echten Kern: Ein zur Laufzeit verworfenes Journal-Kommando ergibt im Hauptverlauf, nach Sichern und Laden und im Replay mit `log_voll` dieselbe Prüfsumme.
+- [x] **AC-B2** (Übertrag aus simulationskern/055 AC-B4 Punkt 2 und Rest AC-B9, Koordinator 2026-12-14) Prüfsummentest am echten Kern: Ein zur Laufzeit verworfenes Journal-Kommando ergibt im Hauptverlauf, nach Sichern und Laden und im Replay mit `log_voll` dieselbe Prüfsumme.
 - [x] **AC-B3** (Übertrag aus simulationskern/055, Teil C, Koordinator 2026-12-14) Die Produktions-Brücke zum Speicher-Port entsteht in `src/spielstand/` und baut die Platz-Abschnitte über `PlatzVersionen.platz_bauen`; Test, dass der erste Platz einer neuen Welt den Abschnitt `kern` mit `KernAbschnitt.VERSION` trägt.
 
 ## Implementation Notes
@@ -58,7 +58,7 @@ Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lau
 - AC-33: `Snapshot.bauen` hält tiefe Kopien, `abschnitt()` liefert wieder Kopien. AC-80: `Ereignisstrom.t_lauf_erreicht` (nur mit Abnehmer und gemeldeter Grenze), `Nachholen.scheibe_rechnen` beginnt dann keine Scheibe; `Nachholen.wartet_auf_abnehmer`. Entscheidung: ohne gemeldetes `t_lauf` gilt keine Grenze (sonst stünde jeder Abnehmer vor der ersten Meldung).
 - AC-B1: Die Vermutung „`ereignis_melden` fehlt“ traf nicht zu; der Test scheiterte an der Einrichtung (Live braucht `zeit_pruefen` bei Rückstand 0 vor dem Vorrücken der Uhr). Der Haken schreibt beim Aufholen in Live am Ereignisrand einen Platz.
 - AC-B3: `SpeicherBruecke` (`laden_starten` und `klein_schreiben` bewusst nicht verdrahtet, siehe Klassenkommentar).
-- OFFEN: AC-B2 (Prüfsummentest mit zur Laufzeit verworfenem Journal-Kommando, Hauptverlauf = Sichern/Laden = Replay mit `log_voll`), `SpeicherBruecke.laden_starten`/`klein_schreiben`. Review und story-done: nur Kernphasen, Urteil siehe Bericht.
+- AC-B2: `test_025_b2_verworfenes_kommando_gibt_gleiche_pruefsumme_in_hauptverlauf_laden_und_replay` in `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd` (ART_A besteht `_vorab_gueltig`, fällt in `_gueltig`; Prüfsumme und Besitz-Zähler gleich in Hauptverlauf, Sichern/Laden und Replay mit `log_voll`; Folgekommando behält Log-Index 1). Kein Kernfehler gefunden. Beim Laden des Platzes bleibt das Log leer (log_ende 0), die Kommandos kommen aus dem Journal. OFFEN (nicht AC): `SpeicherBruecke.laden_starten`/`klein_schreiben`. Review und story-done: nur Kernphasen, Urteil siehe Bericht.
 
 ## Out of Scope
 

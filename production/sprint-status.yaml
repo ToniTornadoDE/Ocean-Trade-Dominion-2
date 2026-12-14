@@ -1954,11 +1954,11 @@ stories:
     name: "Snapshot und t_lauf als Rechengrenze"
     file: "production/epics/simulationskern/story-025-snapshot-und-t-lauf.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-15; nach simulationskern-055 (Bahn K); Umschnitt AC-80 (V3)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-012"
     name: "Leerlaufmodus nach offener Arbeit"
     file: "production/epics/host/story-012-leerlaufmodus.md"
