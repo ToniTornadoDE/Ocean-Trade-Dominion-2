@@ -1,6 +1,6 @@
 # Epics Index
 
-Last Updated: 2026-12-13
+Last Updated: 2026-12-14
 Engine: Godot 4.7.2
 
 Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/architecture/control-manifest.md`) geschrieben. Stories übernehmen diese Version.
@@ -16,5 +16,12 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 35 stories | Ready |
 | [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 34 stories | Ready |
 | [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 28 stories | Ready |
+| [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | Not yet created | Ready |
+| [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | Not yet created | Ready |
+| [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | Not yet created | Ready |
+| [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | Not yet created | Ready |
+| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | Not yet created | Ready |
+| [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | Not yet created | Ready |
+| [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | Not yet created | Ready |
 
 **Übertrag an noch nicht angelegte Epics.** Zeitraffer, Rückkehr, Logbuch: AC-B1 aus simulationskern/story-024 (AC-31, Logbuch-Zusammenfassungen gleich bei Abnehmer und Überspringen; Umschnitt 2026-12-14).
