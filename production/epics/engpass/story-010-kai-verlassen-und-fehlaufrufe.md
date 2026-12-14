@@ -1,7 +1,7 @@
 # Story 010: `kai_verlassen` und Fehlaufrufe
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -35,7 +35,7 @@
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
 - [x] **AC-13** GIVEN S2 als einzigen Wartenden, WHEN `kai_verlassen(S2)` kommt, THEN bleibt `belegt`, die Warteschlange ist leer, `stau_seit` `KEINE`, kein `kai_zugewiesen`.
-- [ ] **AC-15** (Rest übertragen, siehe Übertrag) GIVEN S1 am Kai, S2 wartend, WHEN `kai_anfragen(S1)`, `kai_anfragen(S2)`, `kai_freigeben(S2)`, `kai_verlassen(S1)` kommen, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert, E steigt um 4. `kai_freigeben` bei `belegt` 0 lässt `belegt` 0, E steigt um 1.
+- [x] **AC-15** (Rest übertragen, siehe Übertrag) GIVEN S1 am Kai, S2 wartend, WHEN `kai_anfragen(S1)`, `kai_anfragen(S2)`, `kai_freigeben(S2)`, `kai_verlassen(S1)` kommen, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert, E steigt um 4. `kai_freigeben` bei `belegt` 0 lässt `belegt` 0, E steigt um 1.
 
 ---
 
@@ -94,3 +94,22 @@
 **Übertrag**: Der Rest von AC-15 (`kai_anfragen` für ein Schiff am Kai, doppelte Freigabe bei `belegt` > 0) steht als AC-B1 in `production/epics/engpass/story-022-invariante-belegt.md`; er braucht die Lesesicht „Schiff am Kai“ aus Schiffe (Entscheidung technical-director offen). Der Test `tests/integration/engpass/engpass_modulvertrag_test.gd` erwartet nach `kai_freigeben` und `kai_verlassen` auf leerem Zustand E = 2 (angepasst, Zweck von Story 003 bleibt: `lade_regeln` meldet keinen Fehler).
 
 **Review Sprint 17, Teil C (2026-12-14)**: story-done liefert nicht COMPLETE: AC-15 verlangt E + 4 und nennt `kai_anfragen(S1)` für ein Schiff am Kai; das ist nicht umgesetzt (E + 3). Der Rest ist ohne Freigabe von Nutzer oder technical-director nach story-022 AC-B1 verschoben worden. Status zurück auf In Progress, bis die Verschiebung freigegeben ist oder die Lesesicht „Schiff am Kai“ steht. Code und Tests der übrigen Fehlaufrufe sind in Ordnung.
+
+---
+
+## Entscheidung TD 2026-12-14 (Review S17)
+
+**Weg (a): Lesesicht „Schiff am Kai“ aus Schiffe über das `LesesichtRegister`.** Weg (b) und Weg (c) sind verworfen.
+
+- (b) widerspricht GDD Regel 2 und Regel 17: Der Zustand `engpass` (Version 1) führt `belegt` als Zahl. Eine Liste je Schiff ändert das Speicherformat und die Prüfsumme. Sie doppelt außerdem die Wahrheit von Schiffe, und die Invariante aus Story 022 verliert ihren Zweck.
+- (c) widerspricht dem Edge Case „Fehlaufrufe“ der GDD (Simulationskern Regel 7). Die GDD gehört nicht dem technical-director. Eine Änderung ist auch nicht nötig, weil Story 022 dieselbe Lesesicht ohnehin braucht.
+
+**Zuschnitt.** Die Verschiebung des Rests von AC-15 nach `story-022-invariante-belegt.md` (AC-B1) ist nachträglich freigegeben. Story 010 schließt mit dieser Entscheidung als Nachtrag. Es gibt keine Code-Änderung.
+
+- AC-15 gilt in Story 010 als teilweise erfüllt: `kai_anfragen(S2)` für ein wartendes Schiff, `kai_freigeben(S2)` und `kai_verlassen(S1)` mit E + 3, dazu `kai_freigeben` bei `belegt` 0 mit E + 1. Diese Teile sind umgesetzt und getestet (`tests/unit/engpass/engpass_kai_verlassen_test.gd`).
+- Zu Story 022 (AC-B1) gehen der Fall `kai_anfragen(S1)` für ein Schiff am Kai und die doppelte Freigabe bei `belegt` > 0. Damit erreicht der Ablauf aus AC-15 dort E + 4.
+- Den Status setzt story-done nach einem neuen Lauf. Blockierend war im Review nur die fehlende Freigabe der Verschiebung; die liegt jetzt vor.
+
+**Befund zum Register.** `LesesichtRegister.sicht()` liefert immer null (`src/kern/modul/lesesicht_register.gd`, Platzhalter). `KernLesesichten` überschreibt nur `laufzeit_s`. Kein Fachsystem meldet eine Lesesicht an, auch `LiniennetzLesesicht` nicht. Story simulationskern/008 legt nur fest, wie das `ApiRegister` befüllt wird (`Kern.api_anmelden`). Für das Befüllen des `LesesichtRegister` gibt es keine Story. Nachtrag in ADR-0005 §3 vom 2026-12-14, **Freigabe durch Nutzer offen**.
+
+**story-done nach Entscheidung TD 2026-12-14 (Review S17), Koordinator**: COMPLETE WITH NOTES. Der Übertrag des Rests von AC-15 nach engpass/022 AC-B1 ist vom technical-director freigegeben; der umgesetzte Teil (E + 3, E + 1 bei `belegt` 0) ist durch `engpass_kai_verlassen_test.gd` belegt. Status wieder Complete.

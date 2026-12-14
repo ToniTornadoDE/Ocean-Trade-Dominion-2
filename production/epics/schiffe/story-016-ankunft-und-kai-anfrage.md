@@ -84,3 +84,15 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 - Depends on: `story-006-doubles-und-fixtures-fuer-integration.md`, `story-009-wartezeit-zaehler.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`; `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` (`EngpassApi`)
 - Unlocks: `story-017-kai-zugewiesen-loeschen-und-laden.md`, `story-024-ausscheiden-am-ende.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`; im Test spricht sie mit dem `EG-Double` aus Story 006. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen.
+
+---
+
+## Entscheidung TD 2026-12-14 (Review S17)
+
+Bestätigt: Story 016 meldet die Fehlaufrufe des Wartezeit-Zählers an den FehlerPort. `WartezeitZaehler.eintritt` und `WartezeitZaehler.austritt` (Story 009, `src/systeme/schiffe/wartezeit_zaehler.gd`) liefern bei einem Fehlaufruf nur `false` und melden selbst nichts. Den Port erreicht nur das Modul, über den Hook der Basisklasse (`Fachsystem.fehler_melden`).
+
+- [ ] **AC-B1** GIVEN einen Übergang in oder aus Wartet auf Kai, bei dem `eintritt` oder `austritt` `false` liefert (zum Beispiel `austritt` ohne Zähler, bei `n` 0 oder mit einer Zeit vor `t`), WHEN `ankunft` bzw. die Zuweisung läuft, THEN ruft Schiffe genau einmal `fehler_melden` mit einer benannten Konstante (zum Beispiel `FEHLER_WARTEZEIT`) und der `quelle` des Schiffs. E steigt um 1, der Zähler bleibt unverändert. Ein eigener Testfall prüft das.
+
+**Reihenfolge zum Kai (aus engpass/022).** `kai_anfragen` kommt, solange das Schiff noch in Fährt oder Überführung ist, also vor dem Wechsel nach Am Kai oder Wartet auf Kai. Engpass prüft künftig über die Lesesicht von Schiffe, ob das Schiff schon am Kai liegt (Entscheidung in `production/epics/engpass/story-022-invariante-belegt.md`).
+
+**Umfang.** Eine Konstante und je eine Prüfung des Rückgabewerts an den beiden Aufrufstellen. Dazu ein Testfall in `tests/integration/schiffe/schiffe_ankunft_test.gd` oder als Unit-Fall.

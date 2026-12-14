@@ -83,3 +83,18 @@ Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie
 - Depends on: `production/epics/fracht/story-002-modulgeruest-und-api.md`, `production/epics/fracht/story-014-wegplan-rechnung.md`; `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md` (Meldungen `linie_angelegt`, `linie_aufgeloest`)
 - Unlocks: `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+
+---
+
+## Entscheidung TD 2026-12-14 (Review S17)
+
+**Regel „unbekannte Distanz“ für Fracht und Schiffe.** `WeltLeser.distanz` liefert 0, wenn es zum Paar keinen Eintrag gibt. Diese 0 ist nie eine Distanz, sondern heißt „unbekannt“. Eine unbekannte Distanz ist nie besser als eine bekannte:
+
+- Im Wegplan (`src/systeme/fracht/wegplan.gd`, `_kanten`) entfällt jede Kante, deren Abschnitt über ein Hafenpaar ohne Distanz führt. Die Linie bleibt nur in den Teilen mit bekannten Distanzen nutzbar. So bevorzugt der Plan nie eine Strecke ohne Eintrag.
+- In der Zuteilung (`src/systeme/schiffe/zuteilung_auswahl.gd`) kommt ein Schiff mit unbekannter Distanz hinter alle Schiffe mit bekannter Distanz. Das setzt der Code schon so um (`DISTANZ_UNBEKANNT`).
+- Beide nutzen dieselbe Konstante. Sie zieht nach `WeltLeser` um, zum Beispiel `WeltLeser.DISTANZ_UNBEKANNT` oder eine Methode `hat_distanz(a, b)`. Die Konstante in `ZuteilungAuswahl` verweist dann darauf.
+- Kein Eintrag an den FehlerPort: Mit gültigen Weltdaten kommt der Fall nicht vor. Die Distanztabelle ist lückenlos (Weltdaten Regel 8), und der Lader weist eine fehlende Zeile mit `distanz_tabelle` ab (Regel 13). Eine 0 entsteht nur durch eine ungültige Kennung oder eine Fixture.
+
+**Wirkung heute.** Die Kosten im Wegplan sind lexikografisch (Linien, sm; GDD Fracht Regel 8). Die 0 verfälscht also nur den Gleichstand bei gleicher Linienzahl. Die Regel gilt trotzdem.
+
+**Umfang der Umsetzung.** Kleine Änderung in `wegplan.gd` (Kante entfällt) und `welt_leser.gd` (Konstante oder `hat_distanz`). Neuer Testfall in `tests/unit/fracht/fracht_wegplan_test.gd`: eine Fixture mit fehlender Distanz, und der Plan nimmt die Strecke ohne Eintrag nicht. Kann in dieser Story oder als eigener Nachtrag zu Story 014 laufen.

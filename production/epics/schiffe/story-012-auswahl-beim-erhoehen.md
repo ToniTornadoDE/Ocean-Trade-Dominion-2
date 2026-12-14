@@ -101,3 +101,9 @@ Bei höherem Soll holt das System zuerst ausscheidende Schiffe dieser Linie zur�
 - Gesamtsuite: 2406 Tests, 1 Fehlschlag in `tests/integration/engpass/engpass_modulvertrag_test.gd::test_lade_regeln_hat_drei_felder_und_ruempfe_melden_keinen_fehler` (Bahn E, `engpass.gd` in Arbeit; nicht diese Story). Alle 10 eigenen Tests grün.
 
 **Review Sprint 17, Teil C (2026-12-14)**: Test `test_anlegereihenfolge_aendert_die_auswahl_nicht` ergänzt (Determinismus unabhängig von der Anlegereihenfolge).
+
+---
+
+## Entscheidung TD 2026-12-14 (Review S17)
+
+**Notiz zur unbekannten Distanz.** Die Regel für Fracht und Schiffe steht in `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md` im gleichen Abschnitt. Kurz: Eine 0 aus `WeltLeser.distanz` heißt „unbekannt“ und ist nie besser als eine bekannte Distanz. `distanz_zum_wendehafen` hält die Regel schon ein (`DISTANZ_UNBEKANNT`, Schiff ans Ende). Einzige Folge für diese Story: Die Konstante zieht nach `WeltLeser` um, und `ZuteilungAuswahl` verweist darauf. Das Verhalten ändert sich nicht, die Tests bleiben gültig.

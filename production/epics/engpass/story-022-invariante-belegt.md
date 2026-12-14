@@ -82,3 +82,25 @@ Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft. Di
 
 - Depends on: `production/epics/engpass/story-010-kai-verlassen-und-fehlaufrufe.md`; `production/epics/schiffe/story-030-lesesicht.md` (Lesesicht der Schiffe; sie nennt „Am Kai“ nicht ausdrücklich, offener Punkt im Bericht)
 - Unlocks: `production/epics/engpass/story-025-integration-ladefolge-schritt-9.md`
+
+---
+
+## Entscheidung TD 2026-12-14 (Review S17)
+
+AC-B1 bleibt hier und ist freigegeben (Übertrag aus Story 010, Weg (a)). Begründung: siehe `story-010-kai-verlassen-und-fehlaufrufe.md`, gleicher Abschnitt. Story 022 ist der richtige Ort, weil schon die ersten beiden ACs dieselbe Lesesicht von Schiffe lesen.
+
+**Quelle für „Schiff am Kai“.** Engpass liest die Lesesicht von Schiffe (`sicht(&"schiffe")`, Story schiffe/030, AC-46). Ein Schiff liegt an Hafen H am Kai, wenn in dieser Sicht `zustand` Am Kai und `hafen` H gelten. Engpass führt keine eigene Liste; `belegt` bleibt eine Zahl (GDD Regel 17).
+
+**Neue Abhängigkeiten.** Ohne sie ist die Story nicht Ready:
+
+1. schiffe/030 (Lesesicht von Schiffe, Status Ready).
+2. Eine neue Story im Epic Simulationskern: „`LesesichtRegister` befüllen“. Jeder Verlauf liefert die Lesesichten seiner eigenen Module, auch jeder `KernFork`. Heute liefert `sicht()` immer null. Freigabe durch Nutzer offen (Nachtrag ADR-0005 §3 vom 2026-12-14). Anlegen durch den producer.
+3. Die Leserichtung Engpass liest Schiffe-Lesesicht in der Matrix (ADR-0005 §8), ebenfalls im Nachtrag.
+
+**Reihenfolge der Aufrufe (Schnittstellenvertrag).** „Am Kai“ meint den Zustand des Schiffs bei Schiffe im Moment des Aufrufs. Daraus folgt:
+
+- Schiffe ruft `kai_anfragen` vor dem Wechsel nach Am Kai oder Wartet auf Kai, also noch in Fährt oder Überführung (schiffe/016).
+- Schiffe ruft `kai_freigeben` vor dem Wechsel aus Am Kai, also noch Am Kai (schiffe/019).
+- Hält Schiffe diese Reihenfolge nicht ein, meldet Engpass gültige Aufrufe als Fehlaufruf. Ein Integrationstest prüft die Reihenfolge mit dem echten Schiffe-System.
+
+**Umfang der Umsetzung.** `kai_anfragen` und `kai_freigeben` in `src/systeme/engpass/engpass.gd` prüfen zusätzlich die Schiffe-Sicht. Fehlt die Sicht (null), bleibt das heutige Verhalten (E + 3 im Ablauf aus AC-15), damit Unit-Tests ohne Register laufen. Neue Tests: AC-B1 mit dem Double der Schiffe-Lesesicht (Story 004) und ein Integrationsfall mit dem echten Schiffe-System.
