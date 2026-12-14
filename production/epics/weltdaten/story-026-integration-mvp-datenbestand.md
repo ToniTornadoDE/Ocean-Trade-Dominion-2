@@ -1,7 +1,7 @@
 # Story 026: Integration, MVP-Datenbestand in der realen Datendatei
 
 > **Epic**: Weltdaten
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -33,7 +33,7 @@
 *Aus GDD `design/gdd/weltdaten.md` (AC-28, Abschnitt „Inhalt des MVP“):*
 
 - [x] Die reale Datendatei besteht die Ladeprüfung und enthält 6 Regionen, 12 Häfen, 66 Distanzen und 2 Schiffsklassen mit den Kennungen aus „Inhalt des MVP“ (Hamburg 1, Rotterdam 2, New York 3, Savannah 4, Santos 5, Buenos Aires 6, Dakar 7, Durban 8, Singapur 9, Schanghai 10, Sydney 11, Perth 12; Küstenfrachter 1, Hochseefrachter 2).
-- [ ] Das Bauwerkzeug baut die Daten ohne Abbruch, `dreiecke_geprueft` nennt 660, und die Distanzen liegen im Band zwischen 65 und etwa 670. (Bau und 660 erfüllt; offen: längste Distanz 855 sm statt etwa 670, siehe Completion Notes)
+- [x] Das Bauwerkzeug baut die Daten ohne Abbruch, `dreiecke_geprueft` nennt 660, und die Distanzen liegen im Band zwischen 65 und 855 sm. (Das GDD-Band lautet seit der Freigabe vom 2026-12-14 65 bis 855 sm statt „etwa 670“; siehe Entscheidung)
 - [x] `kennungen.json` enthält alle 6 + 12 + 2 Kennungen.
 
 ---
@@ -76,6 +76,7 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 - Integration: `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` OR playtest doc
 
 **Status**: [x] `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (9 Tests, grün)
+**Kartenbild**: `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png` (Begleittext `weltdaten-mvp-karte-vorlaeufig.md`; unverändert, trägt noch den Aufdruck „VORLAEUFIG – FREIGABE OFFEN“, die Freigabe steht in der Entscheidung unten)
 
 ---
 
@@ -85,9 +86,21 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 - Unlocks: None
 - Vermerk 2026-12-14 (producer, Sprint-15-Planung, Entscheidung des Nutzers vom 2026-12-14): Status von Blocked auf Ready. Hafenlagen, Küsten und Bögen liefert `weltdaten/story-027` als vorläufigen Bestand; die Freigabe durch den Nutzer anhand des Kartenbilds bleibt offen und ist kein Abschlusskriterium dieser Story. Die Geld-Felder der Klassen stehen vorläufig in GDD Weltdaten, Abschnitt `Wertebereiche` (K 7 200 000 / 800 000, H 24 000 000 / 2 600 000, roh, `skala_geld` 100); damit ist auch der zweite Teil des Blockers erledigt. Offen bleibt nur die Kante auf Story 027.
 
+## Entscheidung
+
+**2026-12-14, Nutzer:** Die vorläufige Weltkarte ist freigegeben (Bild `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png`). Das GDD-Band der Distanzen lautet 65 bis 855 sm (a2c423f4, `design/gdd/weltdaten.md`). Die längste Distanz von 855 sm (Hamburg–Schanghai) ist damit entschieden: Lagen, Häfen, Distanzen und Bögen bleiben unverändert. Der Abschnitt `ereignisse` mit `ereignisarten` bleibt erhalten; die Regeldaten haben Version 3.
+
 ## Completion Notes
 
-Umgesetzt 2026-12-14 (Bahn R, S15-10). Status bleibt In Progress: ein AC ist nur zum Teil erfüllt.
+Abschluss 2026-12-14 (Bahn V, S16-17): AC 2 geschlossen, Status Complete. Änderung nur am Test `weltdaten_mvp_bestand_test.gd`; Daten, Quellen und Bild unverändert.
+
+- `test_distanzen_liegen_im_wertebereich_ab_65` ersetzt durch `test_distanzen_liegen_im_gdd_band_65_bis_855` (kürzeste 65, längste genau 855, alle höchstens 1000). Neu: `test_regeldaten_version_3_behaelt_abschnitt_ereignisse` (Version "3", `ereignisarten` nicht leer). Kopfkommentar des Tests auf den freigegebenen Stand gebracht.
+- Lauf: Test einzeln 9 von 9 grün (Exit 0); Gesamtsuite `bash tools/ci/run-tests.sh` 2162 Tests, 0 Fehler, Exit 0.
+- Code-Review (Kernphasen, Testdatei): APPROVED WITH SUGGESTIONS. Engine-Helfer nicht gestartet (kein Agent-Werkzeug im Lauf); Engine-Prüfung daher NOT ASSESSED, eigene Durchsicht ohne Befund.
+- Offen, nicht blockierend (Befund): Das Bild trägt den Aufdruck „VORLAEUFIG – FREIGABE OFFEN“ und der Begleittext `weltdaten-mvp-karte-vorlaeufig.md` den Vermerk „Freigabe offen“; beide gehören zu weltdaten/027 und blieben auf Anweisung unverändert. Die Küsten fehlen weiter in `darstellung/` (Befund ADR-0004, siehe oben). Ein Werkzeugschritt für die Kopie von `weltkarte.json` fehlt.
+- Alt (Stand vor dem Abschluss, überholt): AC 2 war offen wegen 855 sm; erledigt durch die Entscheidung oben.
+
+Umgesetzt 2026-12-14 (Bahn R, S15-10). Damals blieb die Story In Progress, weil ein AC nur zum Teil erfüllt war.
 
 - Bau: `bauen.gd` ohne Optionen über die Quellen aus weltdaten/027 gelaufen, Exit 0, `dreiecke_geprueft: 660`. Erzeugt `regeldaten.json`, `abdruecke.json`, `kennungen.json` (Version 1, Abschnitt `welt`, ohne `ereignisse`). Inhalt der Quellen nicht geändert.
 - AC 1 und AC 3: erfüllt. Belege `test_reale_regeldaten_bestehen_die_ladepruefung`, `test_zaehlung_und_kennungen_entsprechen_dem_gdd`, `test_haefen_liegen_in_den_gdd_regionen`, `test_kennungen_json_enthaelt_alle_kennungen`.

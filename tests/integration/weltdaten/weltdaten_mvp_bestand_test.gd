@@ -1,8 +1,7 @@
 ## Prüft den echten MVP-Datenbestand (Weltdaten Story 026, GDD AC-28, ADR-0004 Abschnitt 1 und 7).
 ## Liest die realen Dateien unter `res://assets/data/regeldaten/` und `res://assets/data/darstellung/`
-## über `FileAccess`; der Lader bekommt weiter Text. Der Bestand ist vorläufig (Quelldaten aus
-## weltdaten/027, Freigabe der Karte offen); der Test pinnt daher keine Inhalte außer den Kennungen
-## und Zählungen des GDD „Inhalt des MVP“.
+## über `FileAccess`; der Lader bekommt weiter Text. Quelldaten aus weltdaten/027; die Karte ist am 2026-12-14
+## vom Nutzer freigegeben. Der Test pinnt Kennungen, Zählungen und das Distanzband des GDD „Inhalt des MVP“.
 extends GdUnitTestSuite
 
 const ORDNER: String = "res://assets/data/regeldaten"
@@ -14,6 +13,10 @@ const HAEFEN: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 const KLASSEN: Array[int] = [1, 2]
 ## Kürzeste Distanz im MVP (GDD Wertebereiche).
 const DISTANZ_KUERZESTE: int = 65
+## Längste Distanz im MVP (GDD Wertebereiche, Band 65 bis 855 sm, Karte vom Nutzer freigegeben 2026-12-14).
+const DISTANZ_LAENGSTE: int = 855
+## Version der Regeldaten nach ereignisse/001 (Abschnitt `ereignisse` mit `ereignisarten`).
+const REGELDATEN_VERSION: String = "3"
 ## Wertebereich einer Distanz in sm (GDD Tuning Knobs); `WerkzeugLauf.DISTANZ_MAX` ist derselbe Wert.
 const DISTANZ_GRENZE_MAX: int = 1000
 
@@ -57,9 +60,9 @@ func test_haefen_liegen_in_den_gdd_regionen() -> void:
 		assert_int(welt.feld(WeltLeser.ART_HAFEN, hafen, &"region_id")).is_equal((hafen + 1) / 2)
 
 
-# AC 2: die Distanzen liegen im Wertebereich; die kürzeste ist 65. Die obere Grenze „etwa 670“
-# des GDD (Stand des Bestands: längste Distanz 855 sm) prüft kein Test; offener Befund der Story 026.
-func test_distanzen_liegen_im_wertebereich_ab_65() -> void:
+# AC 2: das Band der Distanzen: kürzeste 65, längste 855 sm (GDD Wertebereiche, Freigabe 2026-12-14),
+# alle im Wertebereich 30 bis 1000.
+func test_distanzen_liegen_im_gdd_band_65_bis_855() -> void:
 	var welt: WeltLeser = _befund().regeln.welt
 	var kleinste: int = DISTANZ_GRENZE_MAX
 	var groesste: int = 0
@@ -68,7 +71,16 @@ func test_distanzen_liegen_im_wertebereich_ab_65() -> void:
 		kleinste = mini(kleinste, d)
 		groesste = maxi(groesste, d)
 	assert_int(kleinste).is_equal(DISTANZ_KUERZESTE)
+	assert_int(groesste).is_equal(DISTANZ_LAENGSTE)
 	assert_int(groesste).is_less_equal(DISTANZ_GRENZE_MAX)
+
+
+# Die Regeldaten haben Version 3 und behalten den Abschnitt `ereignisse` mit `ereignisarten`.
+func test_regeldaten_version_3_behaelt_abschnitt_ereignisse() -> void:
+	var regel: Dictionary = JSON.parse_string(_lesen(ORDNER.path_join("regeldaten.json"))) as Dictionary
+	assert_str(str(regel["regeldaten_version"])).is_equal(REGELDATEN_VERSION)
+	var ereignisse: Dictionary = regel["ereignisse"] as Dictionary
+	assert_int((ereignisse["ereignisarten"] as Array).size()).is_greater(0)
 
 
 # AC 3: kennungen.json enthält alle 6 + 12 + 2 Kennungen, alle aktiv.

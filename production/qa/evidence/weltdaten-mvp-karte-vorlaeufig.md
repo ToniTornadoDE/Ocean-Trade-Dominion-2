@@ -1,6 +1,6 @@
 # Nachweis: vorläufiger MVP-Quelldatenbestand der Weltdaten (Story weltdaten/027)
 
-**VORLÄUFIG — Freigabe durch den Nutzer offen**
+**VORLÄUFIG — Vom Nutzer freigegeben am 2026-12-14**
 
 Kartenbild: `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png` (1170 x 2532 px, Maßstab 3 zum Referenzraum 390 x 844 dp).
 Das Bild zeigt Küsten, zwölf Häfen mit Kennung und Name und alle Bögen der 66 Paare. Paare mit zwei Bögen sind rot, ihr Verbindungspunkt ist ein roter Punkt.

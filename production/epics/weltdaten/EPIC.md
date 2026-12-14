@@ -70,7 +70,7 @@ Keine.
 | 023 | Integration, ungültige Regeldaten stoppen den Start | Integration | Blocked | ADR-0004, ADR-0002 |
 | 024 | Integration, Regeldaten-Wechsel im Standardszenario | Integration | Blocked | ADR-0004 |
 | 025 | Integration, entfernte Kennung in Zustand und Kommando | Integration | Blocked | ADR-0004, ADR-0002 |
-| 026 | Integration, MVP-Datenbestand in der realen Datendatei | Integration | Blocked | ADR-0004 |
+| 026 | Integration, MVP-Datenbestand in der realen Datendatei | Integration | Complete | ADR-0004 |
 
 Story 003 setzt den Wertbaum-Kodierer aus dem Epic simulationskern voraus. Die Stories 023 bis 025 warten auf Stories aus den Epics host, spielstand und simulationskern, Story 026 auf Karten- und Geld-Quelldaten.
 

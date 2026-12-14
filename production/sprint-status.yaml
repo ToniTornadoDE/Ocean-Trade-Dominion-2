@@ -1769,11 +1769,11 @@ stories:
     name: "Integration, MVP-Datenbestand in der realen Datendatei"
     file: "production/epics/weltdaten/story-026-integration-mvp-datenbestand.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Übertrag Sprint 16 (S16-17): längste Distanz 855 statt etwa 670; Kartenfreigabe durch den Nutzer (V4)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "ereignisse-001"
     name: "Regeldaten ereignisse laden und prüfen (Prüfungen 1 bis 7)"
     file: "production/epics/ereignisse/story-001-regeldaten-laden-und-pruefen.md"
