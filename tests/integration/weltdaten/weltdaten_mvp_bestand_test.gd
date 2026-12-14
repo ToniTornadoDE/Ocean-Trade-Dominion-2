@@ -85,13 +85,13 @@ func test_kennungen_json_enthaelt_alle_kennungen() -> void:
 			assert_str(str(eintraege.get(str(id), ""))).is_equal("aktiv")
 
 
-# Der Abdruck in regeldaten.json steht in abdruecke.json: ein Eintrag je Version (1: nur welt; 2: mit
+# Der Abdruck in regeldaten.json steht in abdruecke.json: ein Eintrag je Version (1: nur welt; 2 und 3: mit
 # Abschnitt ereignisse, ereignisse/001), der letzte gehört zur Version der Regeldaten.
 func test_abdruck_und_version_sind_in_abdruecke_json_eingetragen() -> void:
 	var regel: Dictionary = JSON.parse_string(_lesen(ORDNER.path_join("regeldaten.json"))) as Dictionary
 	var ab: Dictionary = JSON.parse_string(_lesen(ORDNER.path_join("abdruecke.json"))) as Dictionary
 	var versionen: Array = ab["versionen"] as Array
-	assert_int(versionen.size()).is_equal(2)
+	assert_int(versionen.size()).is_equal(3)
 	var eintrag: Dictionary = versionen[versionen.size() - 1] as Dictionary
 	assert_str(str(eintrag["regeldaten_version"])).is_equal(str(regel["regeldaten_version"]))
 	assert_str(str((eintrag["abdruecke"] as Dictionary)["welt"])) \

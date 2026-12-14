@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "2",
+ "regeldaten_version": "3",
  "welt": {
   "regionen": [
    {
@@ -530,6 +530,11 @@
     "d_schritt": "21600",
     "gewicht": "10"
    }
+  ],
+  "ereignisarten": [
+   {"name": "ereignis_planen", "id": "40", "phase": "3"},
+   {"name": "ereignis_beginn", "id": "41", "phase": "4"},
+   {"name": "ereignis_ende", "id": "42", "phase": "4"}
   ]
  }
 }

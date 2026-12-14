@@ -1900,11 +1900,11 @@ stories:
     name: "Modulhülle, Ereignisarten und Anmeldung beim Kern"
     file: "production/epics/ereignisse/story-002-modulhuelle-api-und-anmeldung.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-08; Bahn V, vor weltdaten-026 (assets/data/regeldaten/)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-017"
     name: "abfahrt_storniert"
     file: "production/epics/liniennetz/story-017-abfahrt-storniert.md"

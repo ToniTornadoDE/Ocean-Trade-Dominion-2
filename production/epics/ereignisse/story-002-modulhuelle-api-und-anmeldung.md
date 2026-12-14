@@ -1,12 +1,12 @@
 # Story 002: Modulhülle, Ereignisarten und Anmeldung beim Kern
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -59,7 +59,8 @@ Das System tritt beim Kern als Unterklasse von `Fachsystem` mit dem Schlüssel `
 
 - `src/systeme/ereignisse/ereignisse.gd`
 - `src/systeme/ereignisse/ereignisse_api.gd`
-- `assets/data/` (Regeldatei der Ereignisarten, drei Einträge)
+- `assets/data/regeldaten/quelle/regeldaten_quelle.json` (Abschnitt `ereignisse`, Liste `ereignisarten`, Version 3) und die Werkzeugausgabe `assets/data/regeldaten/regeldaten.json`, `abdruecke.json`
+- `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (nur die Versionszahl: drei Versionen)
 - `tests/unit/ereignisse/ereignisse_anmeldung_test.gd`
 
 ---
@@ -76,7 +77,7 @@ Das System tritt beim Kern als Unterklasse von `Fachsystem` mit dem Schlüssel `
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_anmeldung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 16 Tests grün
 
 ---
 
@@ -84,3 +85,18 @@ Das System tritt beim Kern als Unterklasse von `Fachsystem` mit dem Schlüssel `
 
 - Depends on: `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/ereignisse/story-001-regeldaten-laden-und-pruefen.md`
 - Unlocks: `production/epics/ereignisse/story-003-testgeruest-fixtures-und-doubles.md`, `production/epics/ereignisse/story-006-zustandsabschnitt-schreiben-lesen.md`
+
+---
+
+## Completion Notes (dev-story, 2026-12-14)
+
+**AC-9** belegt durch `tests/unit/ereignisse/ereignisse_anmeldung_test.gd`: `test_ac9_regeldatei_traegt_die_phasen_der_drei_ereignisarten` (3, 4, 4 aus der echten `regeldaten.json`), `test_ac9_regeldaten_lesen_die_phasen_wie_der_kern`, `test_ac9_regeldatei_ids_sind_der_block_40_bis_42`. Dazu Anmeldung an letzter Stelle, Start gelingt, Start scheitert ohne FrachtApi und bei zweitem Modul, F getrennt von E, Scans (keine IDs/Phasen, keine fremde Klasse, keine verbotenen Wörter).
+
+**Eigene Entscheidungen**
+- Regeldatei: Liste `ereignisarten` (`name`, `id`, `phase`, Texte) im Abschnitt `ereignisse` der Quelle; IDs 40, 41, 42 nach ADR-0005 §5. Werkzeuglauf `bauen.gd` im selben Arbeitsstand; **Regeldatenversion 2 auf 3** (das Werkzeug verlangt es bei geändertem Abschnitt). `weltdaten_mvp_bestand_test.gd` nur bei der Versionszahl angepasst; Lagen, Häfen, Distanzen, Bögen unverändert.
+- `EreignisseApi` ist abstrakt und ohne Methoden (die Matrix erlaubt keinen Aufruf an Ereignisse; Lesesicht kommt mit Story 009).
+- Abschnitt ist vorläufig leer (Version 1, nimmt nur leere Daten an), wie bei Schiffe; Story 006 füllt ihn. Rümpfe von `ereignis_behandeln`: bekannte Arten tun nichts, fremde zählen in F.
+
+**Offen / Befunde**
+- `src/welt/lader.gd` reicht `ereignisarten` nicht an `Regeldaten.ereignisphasen()` weiter (`Regeldaten.new` ohne Phasen), und `WeltSchema`/Lader prüfen die Liste nicht (ADR-0005 §5: doppelte IDs/Namen, Phase 255, ID 65535, fehlende Namen). Nicht Teil von AC-9; der Test liest die Datei selbst. Folge-Story nötig, sonst laufen die drei Arten im echten Start ohne Phase.
+- Koordinator: Regeldatenversion ist jetzt 3.

@@ -1,6 +1,6 @@
 {
 	"ereignisse": {
-		"abdruck": "424a745a5dffddfa833bde4c1d17f7988f787e3a8f76540ec3a46ce7c48692d5",
+		"abdruck": "9a9d126119799dacfd42a227721326858f727e86b47f1d494761ce898aa64d1a",
 		"anlaesse": [
 			{
 				"d_max": "259200",
@@ -76,11 +76,28 @@
 			}
 		],
 		"ereignis_takt_s": "86400",
+		"ereignisarten": [
+			{
+				"id": "40",
+				"name": "ereignis_planen",
+				"phase": "3"
+			},
+			{
+				"id": "41",
+				"name": "ereignis_beginn",
+				"phase": "4"
+			},
+			{
+				"id": "42",
+				"name": "ereignis_ende",
+				"phase": "4"
+			}
+		],
 		"nachlauf_s": "259200",
 		"streu_pm": "500",
 		"vorlauf_s": "176400"
 	},
-	"regeldaten_version": "2",
+	"regeldaten_version": "3",
 	"welt": {
 		"abdruck": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303",
 		"distanzen": [
