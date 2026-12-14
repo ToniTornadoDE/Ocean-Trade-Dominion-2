@@ -1,7 +1,7 @@
 # Story 027: Vorläufiger MVP-Quelldatenbestand mit Kartenbild
 
 > **Epic**: Weltdaten
-> **Status**: Complete (Freigabe durch den Nutzer offen)
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand; im Sprint mit 1,5 h gerechnet)
@@ -42,7 +42,7 @@ Angelegt am 2026-12-14 nach der Entscheidung des Nutzers zu den realen Weltdaten
 
 ## Offene Freigabe (nicht Teil der ACs)
 
-- [ ] Der Nutzer gibt den Bestand anhand des Kartenbilds aus AC-5 frei. Diese Freigabe ist kein Abschlusskriterium der Story; `/story-done` schließt die Story mit offener Freigabe. Ändert der Nutzer Hafenlagen, Küsten oder Bögen, entsteht eine Folge-Story, und das Bauwerkzeug erhöht die Regeldaten-Version.
+- [x] [ERTEILT 2026-12-14, Nutzer; siehe weltdaten/story-026, Vermerk vom 2026-12-14] Der Nutzer gibt den Bestand anhand des Kartenbilds aus AC-5 frei. Diese Freigabe ist kein Abschlusskriterium der Story; `/story-done` schließt die Story mit offener Freigabe. Ändert der Nutzer Hafenlagen, Küsten oder Bögen, entsteht eine Folge-Story, und das Bauwerkzeug erhöht die Regeldaten-Version.
 
 ---
 
@@ -101,3 +101,4 @@ Umgesetzt 2026-12-14. Quelldateien unter `assets/data/regeldaten/quelle/`; `baue
 - Depends on: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`
 - Unlocks: `production/epics/weltdaten/story-026-integration-mvp-datenbestand.md`
 - Vermerk 2026-12-14 (producer, Sprint-15-Planung): Angelegt nach der Entscheidung des Nutzers vom 2026-12-14 (vorläufiger Datenbestand durch Agenten, Freigabe durch den Nutzer anhand eines Kartenbilds).
+- Vermerk 2026-12-14 (producer, Abschluss Sprint 16): Der Nutzer hat die vorläufige Karte am 2026-12-14 freigegeben; Status von „Complete (Freigabe durch den Nutzer offen)“ auf Complete. Lagen, Häfen, Distanzen und Bögen bleiben unverändert; keine Folge-Story nötig.

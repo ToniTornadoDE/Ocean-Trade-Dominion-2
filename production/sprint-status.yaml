@@ -1754,7 +1754,7 @@ stories:
     status: done
     owner: ""
     estimate_days: 1.5
-    blocker: "Freigabe durch den Nutzer offen, kein Abschlusskriterium"
+    blocker: "Freigabe des Kartenbilds durch den Nutzer am 2026-12-14 erteilt (Sprint-16-Abschluss)"
     completed: "2026-12-14"
   - id: "brennpunkte-001"
     name: "Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen"
@@ -1772,7 +1772,7 @@ stories:
     status: done
     owner: ""
     estimate_days: 1
-    blocker: "Übertrag Sprint 16 (S16-17): längste Distanz 855 statt etwa 670; Kartenfreigabe durch den Nutzer (V4)"
+    blocker: "Sprint 16 abgeschlossen (S16-17); Karte und Band 65 bis 855 sm vom Nutzer am 2026-12-14 freigegeben"
     completed: "2026-12-14"
   - id: "ereignisse-001"
     name: "Regeldaten ereignisse laden und prüfen (Prüfungen 1 bis 7)"
@@ -1790,7 +1790,7 @@ stories:
     status: done
     owner: ""
     estimate_days: 1
-    blocker: "Übertrag Sprint 16 (S16-01a bis -d): offen AC-B1 bis B5, B7, B8, Rest B9; Teil A 973ce1b8, Teil B e73b8308; B1 nach V1, B7 nach V2"
+    blocker: "Sprint 16 abgeschlossen (S16-01a bis -d); AC-B1 Kern-Seite und AC-B7 nach den TD-Entscheidungen V1, V2; Fracht-Seite von AC-B1 als fracht-026 AC-B4"
     completed: "2026-12-14"
   - id: "schiffe-006"
     name: "Doubles EG-Double und FN-Double und Fixtures für die Integrationstests"
@@ -1968,3 +1968,157 @@ stories:
     estimate_days: 1
     blocker: "S16-16, Nachrücker; erst nach simulationskern-055 Complete und host-011"
     completed: "2026-12-14"
+  - id: "ereignisse-003"
+    name: "Testgerüst: EV-R0, FN-Double und Test-Seams"
+    file: "production/epics/ereignisse/story-003-testgeruest-fixtures-und-doubles.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "Sprint 16, außerhalb des Plans in Bahn V nachgezogen (de6551ca)"
+    completed: "2026-12-14"
+  - id: "fracht-026"
+    name: "Speichern, Laden und Fork"
+    file: "production/epics/fracht/story-026-speichern-laden-und-fork.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    estimate_days: 3
+    blocker: "Übertrag Sprint 17 (S17-01a bis -c): AC-B4 erledigt (Sprint 16, Folge der TD-Entscheidung zu simulationskern-055 AC-B1); offen AC-B1, AC-B2 (Kern-Verdrahtung, Bahn K), AC-B3; Abhängigkeit fracht-017 steht noch auf Ready"
+
+  # --- Abschluss Sprint 16, vermerkt 2026-12-14 ---
+  # Stand HEAD b2479478; Gesamtsuite grün, 2237 Tests, 0 Fehler, Exit 0 (Lauf des Nutzers).
+  # Alle 16 geplanten Story-Dateien done: simulationskern-055, -025, host-010, -011, -012, -016, -018, schiffe-008, -010,
+  # engpass-004, fracht-025, ereignisse-002, liniennetz-016, -017, -020, weltdaten-026. Außerhalb des Plans done: ereignisse-003
+  # (Eintrag oben nachgetragen). Außerhalb des Plans begonnen: fracht-026 (nur AC-B4, in-progress, Eintrag oben nachgetragen).
+  # Freigaben des Nutzers vom 2026-12-14: Karte (weltdaten-026, -027), ADR-0001-Nachtrag, ADR-0002-Nachtrag, BF2 A (cc4800d4).
+  # Abgleich mit den Story-Dateien: weltdaten-027 von "Complete (Freigabe durch den Nutzer offen)" auf Complete gesetzt;
+  # Blocker von simulationskern-055, weltdaten-026, -027 auf den Abschluss umgeschrieben. Story-Dateien: 341, davon 201 Complete,
+  # 136 Ready, 4 In Progress (fracht-026, spielstand-028, -029, weltdaten-011), 0 Blocked. Geräteblock S10-G weiter offen.
+
+  # --- Sprint 17 (production/sprints/sprint-017.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit b2479478; 341 Stories (201 Complete), 8 Epic-Kanten, 1 Zyklus (11 Stories, alle Complete).
+  # Kopf: sprint 17, start 2027-07-26, end 2027-08-08. Ziel: fracht-026 abschließen (Kern-Verdrahtung von geplante_ereignisse(),
+  # zufall_setzen und regionen_setzen in Bahn K), Gründung und Sichtbarkeit im Host, Zustandsabschnitt und erste Formeln in Ereignisse,
+  # Kaikapazität in Engpass, Wartezeit-Zähler in Schiffe, Lesesicht und SR-Double in Liniennetz.
+  # Übertrag (fracht-026, Geräteblock S10-G mit simulationskern-043) behält die bestehenden Einträge. Alle neuen Einträge stehen auf ready-for-dev.
+  - id: "host-015"
+    name: "Gründung und Welt-Seed"
+    file: "production/epics/host/story-015-gruendung-und-welt-seed.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-02; erster Slot in Bahn H"
+  - id: "ereignisse-006"
+    name: "Zustandsabschnitt ereignisse v1 schreiben, lesen und kopieren"
+    file: "production/epics/ereignisse/story-006-zustandsabschnitt-schreiben-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-03; erster Slot in Bahn V"
+  - id: "engpass-007"
+    name: "Kaikapazität und Belegung lesen"
+    file: "production/epics/engpass/story-007-kaikapazitaet-und-belegung-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-04"
+  - id: "schiffe-009"
+    name: "Zähler wartezeit_kai_s je Besitzer"
+    file: "production/epics/schiffe/story-009-wartezeit-zaehler.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-05"
+  - id: "liniennetz-022"
+    name: "Lesesicht je Linie"
+    file: "production/epics/liniennetz/story-022-lesesicht-je-linie.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-06"
+  - id: "host-013"
+    name: "Sichtbarkeit, Callbacks und Sicherungsanstoß über den Kern"
+    file: "production/epics/host/story-013-sichtbarkeit-callbacks.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-07; nach host-015 (host.gd)"
+  - id: "ereignisse-004"
+    name: "Formeln ereignis_index und hafen_wahl"
+    file: "production/epics/ereignisse/story-004-formeln-index-und-hafenwahl.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-08; nach ereignisse-006"
+  - id: "host-017"
+    name: "Drosselung, Battery API und Aufheben"
+    file: "production/epics/host/story-017-drosselung-battery-api-und-aufheben.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-09; nach host-013"
+  - id: "liniennetz-024"
+    name: "SR-Double und Szenario LT"
+    file: "production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-10; nach liniennetz-022"
+  - id: "ereignisse-005"
+    name: "Formeln anlass_wahl, faktor_dauer und abstand_plan"
+    file: "production/epics/ereignisse/story-005-formeln-anlass-faktor-abstand.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-11; nach ereignisse-004 (ereignis_formeln.gd)"
+  - id: "host-019"
+    name: "Speicher-Sonde im Messbau (WASM-Heap-Höchststand)"
+    file: "production/epics/host/story-019-messbau-speicher-sonde.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-12; nach host-017"
+  - id: "host-020"
+    name: "Spike, _process-Takt und Engine.max_fps im Web"
+    file: "production/epics/host/story-020-spike-process-takt-und-max-fps.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-13; Bahn P"
+  - id: "engpass-008"
+    name: "kai_anfragen"
+    file: "production/epics/engpass/story-008-kai-anfragen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-14, Nachrücker; nach engpass-007"
+  - id: "host-014"
+    name: "Lücken-Erkennung und Fristen in sichtbarer Zeit"
+    file: "production/epics/host/story-014-luecken-erkennung-und-fristen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S17-15, Nachrücker; nach host-013 und host-019 (host_sichtbarkeit.gd, host.gd)"
+  - id: "host-023"
+    name: "Spike, 30-Hz-Takt im iOS-Stromsparmodus"
+    file: "production/epics/host/story-023-spike-stromsparmodus-30hz.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Geräteblock S10-G; Nutzer bedient das iPhone (V4)"
