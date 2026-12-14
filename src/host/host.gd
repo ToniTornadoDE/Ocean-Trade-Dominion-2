@@ -60,12 +60,19 @@ class Ergebnis extends RefCounted:
 	var meldung: String = ""
 	## Erster Verstoß der Klasse A mit Art und Kennung für das Protokoll.
 	var verstoss: Verstoss = null
+	## Befund des Laders; `null` vor dem ersten Start.
 	var befund: LadeBefund = null
+	## Darstellung samt Hausfarben (nur bei gültigen Regeldaten).
 	var darstellung: Darstellung = null
+	## Uhr des Hosts, dieselbe Instanz wie im Kern.
 	var uhr: HostUhr = null
+	## Scheibenbudget, dieselbe Instanz wie im Kern.
 	var scheiben: HostScheiben = null
+	## Einstellungen, mit denen der Kern gebaut wurde.
 	var einstellungen: KernEinstellungen = null
+	## Gebauter Kern; `null`, wenn der Start scheiterte.
 	var kern: Kern = null
+	## Gebauter Spielstand; `null`, wenn der Start scheiterte.
 	var spielstand: Spielstand = null
 
 
@@ -76,6 +83,7 @@ var _scheiben: HostScheiben
 var _letzter_takt_us: int = -1
 
 
+## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
 func _init() -> void:
 	process_priority = HOST_PRIORITAET
 

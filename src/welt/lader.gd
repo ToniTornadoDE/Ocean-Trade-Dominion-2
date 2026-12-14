@@ -106,14 +106,34 @@ func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte:
 	for name: StringName in felder.keys():
 		var z: GanzzahlErgebnis = Ganzzahl.lesen(d[String(name)])
 		if not z.ok:
-			var art: StringName = Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
-			return Verstoss.neu(stufe, art, abschnitt, name)
+			return Verstoss.neu(stufe, _grammatik_art(z), abschnitt, name)
 		werte[name] = z.wert
+	var v: Verstoss = _stellschrauben_bereiche_pruefen(werte, stufe, abschnitt)
+	if v != null:
+		return v
+	return _invarianten_pruefen(d, werte, stufe, abschnitt)
+
+
+# Art des Verstoßes für eine misslungene Ganzzahl: Überlauf aus int64 ist `bereich`, sonst `nicht_ganzzahlig`.
+func _grammatik_art(z: GanzzahlErgebnis) -> StringName:
+	return Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+
+
+# Bereiche je Feld nach `WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN`; `werte` ist vollständig gelesen.
+func _stellschrauben_bereiche_pruefen(werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
+	var felder: Dictionary = WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN
 	for name: StringName in felder.keys():
 		var def: Dictionary = felder[name] as Dictionary
 		var wert: int = werte[name]
-		if wert < (def[WeltSchema.MIN] as int) or (def.has(WeltSchema.MAX) and wert > (def[WeltSchema.MAX] as int)):
+		var zu_klein: bool = wert < (def[WeltSchema.MIN] as int)
+		var zu_gross: bool = def.has(WeltSchema.MAX) and wert > (def[WeltSchema.MAX] as int)
+		if zu_klein or zu_gross:
 			return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, name, "%s=%d" % [name, wert])
+	return null
+
+
+# Querbedingungen: `brennpunkt_max` <= `engpass_max`, `frachtberg_pm` <= 2000, dann INV-2 von Ereignisse.
+func _invarianten_pruefen(d: Dictionary, werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
 	if (werte[&"brennpunkt_max"] as int) > engpass_max:
 		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_BRENNPUNKT_MAX,
 				"brennpunkt_max=%d engpass_max=%d" % [werte[&"brennpunkt_max"], engpass_max])
@@ -124,8 +144,7 @@ func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte:
 	if _vorlauf_s > 0 and d.has("horizont_s"):
 		var h: GanzzahlErgebnis = Ganzzahl.lesen(d["horizont_s"])
 		if not h.ok:
-			var h_art: StringName = Verstoss.ART_BEREICH if h.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
-			return Verstoss.neu(stufe, h_art, abschnitt, &"horizont_s")
+			return Verstoss.neu(stufe, _grammatik_art(h), abschnitt, &"horizont_s")
 		if _vorlauf_s <= h.wert:
 			return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_VORLAUF,
 					"vorlauf_s=%d horizont_s=%d" % [_vorlauf_s, h.wert])

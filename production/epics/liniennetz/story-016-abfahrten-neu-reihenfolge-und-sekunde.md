@@ -36,6 +36,7 @@ Fällt eine Reservierung in dieselbe Sekunde wie `takt_setzen`, läuft die Reser
 
 - [ ] **AC-45** GIVEN Stufe 21600, `letzte_gefahren` 1794098400, `letzte_abfahrt` 1794120000 und in Sekunde 1794110000 ein Bereit-Ereignis und `takt_setzen` auf 43200, n = 2, WHEN die Sekunde läuft, THEN ergibt die Reservierung zuerst 1794141600 mit altem Takt, das Kommando wirkt danach unabhängig von der Eintreffreihenfolge, und die neuen Zeiten sind 1794141600 und 1794184800.
 - [ ] **AC-48** GIVEN Wartende in beiden Richtungen, WHEN das `SR-Double` `abfahrten_neu` einmal `hin` zuerst und einmal `zurueck` zuerst ruft, THEN ist die Prüfsumme P gleich.
+- [ ] **AC-B1** (Review Sprint 15, aus liniennetz/015) GIVEN eine Linie, deren `takt_stufe` die Taktstufen-Tabelle nicht kennt, WHEN `abfahrten_neu` gerufen wird, THEN ist die Liste leer UND E steigt um 1 mit einer eigenen Fehlerart. Heute kehrt `Aufrufe.abfahrten_neu` in `src/systeme/liniennetz/liniennetz.gd` bei `not takt.ok` stumm zurück; die Zeitfolge fehlt dann ohne Spur (Muster: stiller Fehlerpfad).
 
 ---
 

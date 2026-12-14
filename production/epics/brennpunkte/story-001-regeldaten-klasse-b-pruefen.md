@@ -35,10 +35,10 @@ Brennpunkte liest fünf Stellschrauben der Klasse B: `brennpunkt_max`, `massnahm
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-37** GIVEN gültige Regeldaten `BM0`, WHEN Regeldaten mit `frachtberg_pm` 2001 beziehungsweise mit `brennpunkt_max` 4 bei `engpass_max` 3 geladen werden, THEN werden sie abgelehnt, ein Ladefehler wird gemeldet, und `BM0` bleibt gültig. Mit `frachtberg_pm` 2000 und `brennpunkt_max` 3 werden sie angenommen.
-- [ ] GIVEN eine aktive Klasse-B-Datei mit `frachtberg_pm` 2001 und gültigen Vorgaben, WHEN geladen wird, THEN gelten alle fünf Vorgabewerte, ein Protokolleintrag nennt Bedingung und Werte, und der Start gelingt. Verletzen die Vorgaben selbst eine Bedingung, scheitert der Start (Tuning Knobs, Zusammenhänge; ADR-0004 §6).
-- [ ] GIVEN zwei Ladungen, die sich nur in einer Brennpunkte-Stellschraube unterscheiden, WHEN die Regeldaten-Version gelesen wird, THEN ist sie gleich (TR-brennpunkte-010).
-- [ ] Jeder der fünf Werte liegt im sicheren Bereich der Tuning-Knobs-Tabelle (1 bis `engpass_max`, 2 bis 3, 1000 bis 2000, 100 bis 400, 2 bis 4); je Grenze ein Fall.
+- [x] **AC-37** GIVEN gültige Regeldaten `BM0`, WHEN Regeldaten mit `frachtberg_pm` 2001 beziehungsweise mit `brennpunkt_max` 4 bei `engpass_max` 3 geladen werden, THEN werden sie abgelehnt, ein Ladefehler wird gemeldet, und `BM0` bleibt gültig. Mit `frachtberg_pm` 2000 und `brennpunkt_max` 3 werden sie angenommen.
+- [x] GIVEN eine aktive Klasse-B-Datei mit `frachtberg_pm` 2001 und gültigen Vorgaben, WHEN geladen wird, THEN gelten alle fünf Vorgabewerte, ein Protokolleintrag nennt Bedingung und Werte, und der Start gelingt. Verletzen die Vorgaben selbst eine Bedingung, scheitert der Start (Tuning Knobs, Zusammenhänge; ADR-0004 §6).
+- [x] GIVEN zwei Ladungen, die sich nur in einer Brennpunkte-Stellschraube unterscheiden, WHEN die Regeldaten-Version gelesen wird, THEN ist sie gleich (TR-brennpunkte-010).
+- [x] Jeder der fünf Werte liegt im sicheren Bereich der Tuning-Knobs-Tabelle (1 bis `engpass_max`, 2 bis 3, 1000 bis 2000, 100 bis 400, 2 bis 4); je Grenze ein Fall.
 
 ---
 
@@ -89,7 +89,7 @@ Brennpunkte liest fünf Stellschrauben der Klasse B: `brennpunkt_max`, `massnahm
 ---
 
 ## Completion Notes
-**Stand**: 2026-12-14, Kernphasen von /code-review und /story-done; Verdikt COMPLETE WITH NOTES, Status bleibt In Progress (Vorgabe: Complete nur bei COMPLETE).
+**Stand**: 2026-12-14, Kernphasen von /code-review und /story-done; Verdikt COMPLETE WITH NOTES. Sprint-Review 2026-12-14 (unabhängig): Tests belegen alle vier ACs, die Kästchen sind gesetzt, Status Complete bleibt.
 **Criteria**: 4/4 passing (AC-37, Klasse-B-Ablehnung, Version gleich, Grenzen), belegt durch `tests/unit/brennpunkte/brennpunkte_regeln_test.gd` (13 Tests grün).
 **Deviations**: none zu GDD oder ADR-0004. ADVISORY: `LadeBefund.brennpunkte_regeln` statt `stellschrauben` (ADR-Schnittstelle, Sammelklasse fehlt noch); `src/welt` nutzt `EngpassRegeldaten.ENGPASS_MAX` (Kopplung); Der Build prüft die Vorgaben nicht gegen Klasse A (ADR-0004 §1), kein Werkzeug vorhanden.
 **Test Evidence**: `tests/unit/brennpunkte/brennpunkte_regeln_test.gd`

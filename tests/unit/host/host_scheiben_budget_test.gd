@@ -149,3 +149,11 @@ func test_messen_us_nutzt_eine_ersatzquelle() -> void:
 	assert_int(s.messen_us()).is_equal(5000)
 	zaehler[0] = 7000
 	assert_int(s.messen_us()).is_equal(7000)
+
+
+func test_ungueltige_werte_ergeben_null() -> void:
+	# Sprint-Review: negativer Wert, nicht ganzzahliger Wert und budget_min_us über budget_max_us.
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"render_us": -1}))).is_null()
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"frame_us": 16667.5}))).is_null()
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"budget_min_us": 10001}))).is_null()
+	assert_object(HostScheiben.Werte.aus_dictionary(_werte({&"budget_min_us": 10000}))).is_not_null()

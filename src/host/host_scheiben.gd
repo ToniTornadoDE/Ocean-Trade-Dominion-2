@@ -46,14 +46,16 @@ class Werte extends RefCounted:
 
 
 	## Baut die Werte aus [param d] (Schlüssel als [StringName] auf Ganzzahl, geprüft vom Lader).
-	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist, negativ ist oder `reserve_us`
-	## unter [constant HostScheiben.RESERVE_MIN_US] liegt.
+	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist, negativ ist, `reserve_us`
+	## unter [constant HostScheiben.RESERVE_MIN_US] liegt oder `budget_min_us` über `budget_max_us`.
 	static func aus_dictionary(d: Dictionary) -> Werte:
 		for schluessel: StringName in SCHLUESSEL:
 			var wert: Variant = d.get(schluessel)
 			if not (wert is int) or (wert as int) < 0:
 				return null
 		if (d[&"reserve_us"] as int) < RESERVE_MIN_US:
+			return null
+		if (d[&"budget_min_us"] as int) > (d[&"budget_max_us"] as int):
 			return null
 		var w: Werte = Werte.new()
 		w.frame_us = d[&"frame_us"]

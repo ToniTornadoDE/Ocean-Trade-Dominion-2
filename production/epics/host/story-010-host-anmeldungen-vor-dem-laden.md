@@ -36,6 +36,7 @@
 
 ---
 - [ ] **AC-B1** (aus host/009, Koordinator 2026-12-14) `platz_schreiber_bauen` erhält dieselbe `HostUhr`-Instanz, die der Kern bekam (`Host.Ergebnis.uhr`); Identitätsvergleich im Test.
+- [ ] **AC-B2** (Review Sprint 15, aus host/009, weltdaten/023, brennpunkte/001, ereignisse/001) `Host.starten` reicht `LadeBefund.brennpunkte_regeln`, `LadeBefund.ereignis_regeln` und `LadeBefund.protokoll` (Stufe 5/6 und Prüfung 7) heute an niemanden weiter; nur `befund.regeln` erreicht den Kern. Festlegen und im Test belegen, wer die Klasse-B-Befunde erhält (Fachsysteme per Konstruktor oder Anmeldung) und wohin das Entwicklerprotokoll geht. Der Kern-Teil (Konstruktorparameter von `Kern`) gehört zu Bahn K / simulationskern/055.
 
 ## Implementation Notes
 
