@@ -2346,7 +2346,7 @@ stories:
     name: "Testvektor mit echtem zufall_wert und statische Prüfung"
     file: "production/epics/ereignisse/story-012-testvektor-und-statische-pruefung.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-08; nach ereignisse-008"

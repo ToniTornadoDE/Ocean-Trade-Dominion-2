@@ -1,0 +1,56 @@
+{
+	"herkunft": "prototypes/simulationskern-spike-2026-11-09/referenz.py (zufall); erzeugt mit tests/fixtures/ereignisse/testvektor_erzeugen.py am 2026-12-14",
+	"welt_seed": "20261213",
+	"quelle_w": "12582912",
+	"art": "40",
+	"start_s": "1794096000",
+	"regeln": "tests/fixtures/ereignisse/ev_r0.json",
+	"haefen": "FN-Welt12 (1 bis 12)",
+	"planungen": [
+		{
+			"k": "0",
+			"w": [
+				"133375743",
+				"1449905175",
+				"257377327",
+				"3159816119",
+				"2271372938"
+			],
+			"hafen": "1",
+			"anlass": "hafenmesse",
+			"faktor_pm": "1400",
+			"dauer_s": "194400",
+			"abstand_s": "88892"
+		},
+		{
+			"k": "1",
+			"w": [
+				"2102088931",
+				"2480398282",
+				"198937337",
+				"1535780574",
+				"862128148"
+			],
+			"hafen": "7",
+			"anlass": "hafenstreik",
+			"faktor_pm": "500",
+			"dauer_s": "129600",
+			"abstand_s": "60543"
+		},
+		{
+			"k": "2",
+			"w": [
+				"1058452098",
+				"1826407147",
+				"4103134567",
+				"1800958723",
+				"1785957040"
+			],
+			"hafen": "4",
+			"anlass": "hafenstreik",
+			"faktor_pm": "700",
+			"dauer_s": "129600",
+			"abstand_s": "79127"
+		}
+	]
+}
