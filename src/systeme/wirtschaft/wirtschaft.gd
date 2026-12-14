@@ -33,10 +33,16 @@ const GRUND_KEIN_KONTO: StringName = &"kein_konto"
 const GRUND_KASSE_REICHT_NICHT: StringName = &"kasse_reicht_nicht"
 ## Ablehnung von `kredit_aufnehmen`: `schuld + betrag` läge über dem Kreditrahmen.
 const GRUND_RAHMEN_UEBERSCHRITTEN: StringName = &"rahmen_ueberschritten"
+## Ablehnung von `kredit_tilgen`: der Besitzer hat keine Schuld.
+const GRUND_KEINE_SCHULD: StringName = &"keine_schuld"
+## Ablehnung von `kredit_tilgen`: der Betrag liegt über der Schuld.
+const GRUND_SCHULD_KLEINER: StringName = &"schuld_kleiner"
 ## Schlüssel des Betrags in den Nutzdaten der Kredit-Kommandos.
 const NUTZ_BETRAG: String = "betrag"
 ## Fehlaufruf: `kredit_aufnehmen` in der Wirkung trotz abgelehnter Prüfung.
 const FEHLER_KREDIT: StringName = &"wirtschaft_kredit_abgelehnt"
+## Fehlaufruf: `kredit_tilgen` in der Wirkung trotz abgelehnter Prüfung.
+const FEHLER_TILGUNG: StringName = &"wirtschaft_tilgung_abgelehnt"
 ## Art der Fehlermeldung für einen unzulässigen Aufruf von [method kauf_buchen].
 const FEHLER_KAUF: StringName = &"wirtschaft_kauf_ungueltig"
 ## Art der Fehlermeldung, wenn [method kauf_buchen] mit zu kleiner Kasse bucht (Programmfehler).
@@ -196,13 +202,16 @@ func kommandoarten() -> Array[StringName]:
 
 ## Prüft ein Kommando von Wirtschaft; wirkungsfrei (ADR-0005 §4): ändert weder Konto noch
 ## Fehlerzähler noch Zufallsindex. `kredit_aufnehmen` lehnt in der Reihenfolge `betrag_ungueltig`
-## (Betrag ≤ 0 oder keine Ganzzahl), `kein_konto`, `rahmen_ueberschritten` ab. Andere Arten lehnt
-## es bis Story 012 mit `unbekannte_art` ab.
+## (Betrag ≤ 0 oder keine Ganzzahl), `kein_konto`, `rahmen_ueberschritten` ab; `kredit_tilgen` in der
+## Reihenfolge `betrag_ungueltig`, `kein_konto`, `keine_schuld`, `schuld_kleiner`,
+## `kasse_reicht_nicht`. Andere Arten lehnt es mit `unbekannte_art` ab.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
 	var grund: StringName = GRUND_UNBEKANNTE_ART
 	if kommando.art == KOMMANDO_KREDIT_AUFNEHMEN:
 		grund = _kredit_aufnehmen_grund(kommando)
+	elif kommando.art == KOMMANDO_KREDIT_TILGEN:
+		grund = _kredit_tilgen_grund(kommando)
 	ergebnis.grund = grund
 	ergebnis.angenommen = grund == GRUND_OK
 	return ergebnis
@@ -210,10 +219,13 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 
 ## Wendet ein angenommenes Kommando an (Phase 255): wiederholt die volle Prüfung gegen den
 ## Zustand der Sekunde. `kredit_aufnehmen` erhöht `kasse` und `schuld` um den Betrag und bucht
-## eine `kredit`-Zeile in die laufende Periode; [member Wirkung.betrag] trägt den Betrag. Eine
+## eine `kredit`-Zeile in die laufende Periode; `kredit_tilgen` senkt beide um den Betrag und bucht
+## in die Zeile `tilgung` der Periode. [member Wirkung.betrag] trägt den Betrag. Eine
 ## Prüfung, die jetzt scheitert, ändert nichts und meldet einen Fehlaufruf; andere Arten ebenso.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	var wirkung: Wirkung = Wirkung.new()
+	if kommando.art == KOMMANDO_KREDIT_TILGEN:
+		return _kredit_tilgen_anwenden(kommando, wirkung)
 	if kommando.art != KOMMANDO_KREDIT_AUFNEHMEN:
 		fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
 		return wirkung
@@ -289,6 +301,39 @@ func _kredit_aufnehmen_grund(kommando: Kommando) -> StringName:
 	if k.schuld + betrag > _kreditrahmen(kommando.besitzer):
 		return GRUND_RAHMEN_UEBERSCHRITTEN
 	return GRUND_OK
+
+
+## Erster Verstoß der Kette von `kredit_tilgen`, sonst [constant GRUND_OK]. Wirkungsfrei; nur das
+## Konto zählt, keine Weltdaten.
+func _kredit_tilgen_grund(kommando: Kommando) -> StringName:
+	var betrag: int = _nutz_betrag(kommando)
+	if betrag <= 0:
+		return GRUND_BETRAG_UNGUELTIG
+	var k: Konto = konto(kommando.besitzer)
+	if k == null:
+		return GRUND_KEIN_KONTO
+	if k.schuld <= 0:
+		return GRUND_KEINE_SCHULD
+	if betrag > k.schuld:
+		return GRUND_SCHULD_KLEINER
+	if k.kasse < betrag:
+		return GRUND_KASSE_REICHT_NICHT
+	return GRUND_OK
+
+
+## Wirkung von `kredit_tilgen`: wiederholt die Prüfung, senkt `kasse` und `schuld`, bucht `tilgung`.
+func _kredit_tilgen_anwenden(kommando: Kommando, wirkung: Wirkung) -> Wirkung:
+	if _kredit_tilgen_grund(kommando) != GRUND_OK:
+		fehler_melden(FEHLER_TILGUNG, kommando.besitzer)
+		return wirkung
+	var betrag: int = _nutz_betrag(kommando)
+	var k: Konto = konto(kommando.besitzer)
+	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
+	k.buchen(HauptbuchZeile.Art.TILGUNG, betrag, 0, senke)
+	k.kasse_anwenden(HauptbuchZeile.Art.TILGUNG, betrag, senke)
+	k.schuld = GeldRechnung.geld_subtrahieren(k.schuld, betrag, senke)
+	wirkung.betrag = betrag
+	return wirkung
 
 
 ## Betrag aus den Nutzdaten; 0, wenn er fehlt oder keine Ganzzahl ist.

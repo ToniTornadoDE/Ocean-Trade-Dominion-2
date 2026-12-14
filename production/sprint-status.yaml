@@ -1536,8 +1536,8 @@ stories:
     name: "Kommando kredit_tilgen"
     file: "production/epics/wirtschaft/story-012-kredit-tilgen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Nachrücker; wartet im Sprint auf wirtschaft-011"
-    completed: ""
+    completed: "2026-12-13"
