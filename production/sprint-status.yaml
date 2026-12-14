@@ -2426,7 +2426,7 @@ stories:
     name: "Kosten je Spieltag"
     file: "production/epics/ereignisse/story-011-kosten-je-spieltag.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-N3, Nachrücker; nach ereignisse-010"
