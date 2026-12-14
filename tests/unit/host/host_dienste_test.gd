@@ -10,19 +10,7 @@ const BUDGET_LEER_US: int = 10000
 const BUDGET_MIN_US: int = 2000
 
 
-## Kern, der nur das Budget der Scheibe je Bild festhält.
-class FakeKern extends Kern:
-	var scheiben: HostScheiben
-	var budgets_us: Array[int] = []
-
-	func _init() -> void:
-		super._init(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
-
-	func bild() -> void:
-		budgets_us.append(scheiben.budget_us())
-
-
-var _kern: FakeKern
+var _kern: FakeHostKern
 var _host: Host
 var _uhr_us: int = 0
 
@@ -44,7 +32,7 @@ func _scheiben() -> HostScheiben:
 
 func before_test() -> void:
 	_uhr_us = 0
-	_kern = FakeKern.new()
+	_kern = FakeHostKern.new()
 	_kern.scheiben = _scheiben()
 	# Kein Szenenbaum: Host.new() genügt, _process wird von Hand gerufen.
 	_host = auto_free(Host.new())

@@ -198,3 +198,32 @@ func test_host_scheiben_gedrosselt_ueber_drosselung_und_frame_us() -> void:
 	assert_bool(s.gedrosselt()).is_true()
 	s.drosselung_setzen(null)
 	assert_bool(s.gedrosselt()).is_false()
+
+
+func test_ueberlaufgrenze_riesige_meldung_zaehlt_wie_die_grenze() -> void:
+	# Referenz 100 µs je Ereignis; ein Fenster mit Höchstwerten (ohne Klemmen liefe us * n über int64).
+	var d: Drosselung = _drosselung()
+	_fenster(d, REFERENZ_US_JE_EREIGNIS)
+	d.scheibe_melden(Drosselung.MAX_US, Drosselung.MAX_EREIGNISSE, 1)
+	d.scheibe_melden(9223372036854775807, 9223372036854775807, FRAME_NORMAL_US * BILDER_JE_FENSTER)
+	assert_bool(d.gedrosselt()).is_true()
+	var grenze: Drosselung = _drosselung()
+	_fenster(grenze, REFERENZ_US_JE_EREIGNIS)
+	grenze.scheibe_melden(9223372036854775807, 1, 1)
+	grenze.scheibe_melden(0, 0, FRAME_NORMAL_US * BILDER_JE_FENSTER)
+	assert_bool(grenze.gedrosselt()).is_true()
+
+
+func test_ueberlaufgrenze_gleichbleibendes_verhaeltnis_an_der_grenze_bleibt_false() -> void:
+	# Referenz = Fenster an der Grenze: Verhältnis 1 000 ‰ liegt unter 1 500 ‰ und darf nicht überlaufen.
+	var d: Drosselung = _drosselung()
+	var rest_us: int = FRAME_NORMAL_US * BILDER_JE_FENSTER - FRAME_NORMAL_US
+	for i: int in 2:
+		d.scheibe_melden(Drosselung.MAX_US, Drosselung.MAX_EREIGNISSE, FRAME_NORMAL_US)
+		d.scheibe_melden(0, 0, rest_us)
+		assert_bool(d.gedrosselt()).is_false()
+
+
+func test_ueberlaufgrenze_faktor_pm_ueber_der_grenze_wird_abgelehnt() -> void:
+	assert_object(Drosselung.Werte.aus_dictionary(_werte_dict({&"drossel_faktor_pm": Drosselung.MAX_FAKTOR_PM}))).is_not_null()
+	assert_object(Drosselung.Werte.aus_dictionary(_werte_dict({&"drossel_faktor_pm": Drosselung.MAX_FAKTOR_PM + 1}))).is_null()

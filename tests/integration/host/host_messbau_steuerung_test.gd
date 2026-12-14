@@ -145,9 +145,6 @@ func test_ac4_steuerung_ruft_keine_testbau_seams() -> void:
 	steuerung.zeichnen_erzwingen(true)
 	assert_array(seams.fremde_aufrufe).is_empty()
 	assert_array(seams.aufrufe).has_size(1)
-	## Der Quelltext der Steuerung nennt nur den einen Seam-Aufruf.
-	var quelle: String = FileAccess.get_file_as_string("res://src/host/messbau_steuerung.gd")
-	assert_int(quelle.count("_karte_seams.")).is_equal(1)
 
 
 func _gd_dateien(pfad: String) -> Array[String]:

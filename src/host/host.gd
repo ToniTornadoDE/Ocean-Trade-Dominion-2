@@ -37,8 +37,6 @@ const FEHLER_ANMELDUNG: StringName = &"anmeldung_gescheitert"
 const FEHLER_NACHWEIS: StringName = &"nachweis_doppelt"
 ## Fehlerart: Die Klasse-B-Datei des Hosts ist ungültig.
 const FEHLER_HOST_WERTE: StringName = &"host_werte"
-## Name der Lesefunktion des Kerns für die Ereignisse der letzten Scheibe (Befund an Bahn K).
-const KERN_EREIGNISSE: StringName = &"ereignisse_letzte_scheibe"
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -117,7 +115,7 @@ class Ergebnis extends RefCounted:
 	var adapter: SpeicherAdapter = null
 	## Klasse-B-Regeln von Brennpunkte und Maßnahmen (dieselbe Instanz wie in `befund`); `null`, wenn
 	## kein Text der Klasse B vorlag. Die Fachsysteme erhalten sie per Konstruktor, sobald der Kern sie
-	## durchreicht (Bahn K).
+	## durchreicht.
 	var brennpunkte_regeln: BrennpunkteRegeln = null
 	## Regeln von Ereignisse (dieselbe Instanz wie in `befund`); `null`, wenn der Abschnitt fehlt.
 	var ereignis_regeln: EreignisRegeln = null
@@ -193,20 +191,11 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		return e
 	e.darstellung = Darstellung.aus_text(eingaben.darstellung_roh, e.befund.regeln.welt, eingaben.hausfarben_roh)
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
-	var testbau_tag: bool = tag.call(TAG_TESTBAU)
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
-	if testbau_tag and messbau_tag:
-		e.fehler = FEHLER_TAGS
+	var host_werte: HostWerte = HostWerte.aus_text(eingaben.host_werte_roh) if eingaben.host_werte_roh != "" else null
+	e.fehler = _vorpruefen(eingaben, tag.call(TAG_TESTBAU), messbau_tag, host_werte)
+	if e.fehler != &"":
 		return e
-	if eingaben.scheiben_werte == null:
-		e.fehler = FEHLER_SCHEIBEN
-		return e
-	var host_werte: HostWerte = null
-	if eingaben.host_werte_roh != "":
-		host_werte = HostWerte.aus_text(eingaben.host_werte_roh)
-		if host_werte == null:
-			e.fehler = FEHLER_HOST_WERTE
-			return e
 	e.uhr = HostUhr.new(eingaben.uhr_quelle)
 	e.scheiben = HostScheiben.new(eingaben.scheiben_werte, eingaben.scheiben_zeit)
 	e.einstellungen = KernEinstellungen.new()
@@ -224,6 +213,19 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	verdrahten(e.kern, e.scheiben)
 	_takt_bauen(e, eingaben, host_werte)
 	return e
+
+
+## Prüft Tags, Scheibenwerte und Host-Werte vor dem Bau; liefert die Fehlerart oder `&""`.
+## [param host_werte] ist `null`, wenn kein Text vorlag oder er ungültig war; ungültig meldet
+## [constant FEHLER_HOST_WERTE]. Reihenfolge: Tags, Scheibenwerte, Host-Werte.
+func _vorpruefen(eingaben: Eingaben, testbau_tag: bool, messbau_tag: bool, host_werte: HostWerte) -> StringName:
+	if testbau_tag and messbau_tag:
+		return FEHLER_TAGS
+	if eingaben.scheiben_werte == null:
+		return FEHLER_SCHEIBEN
+	if eingaben.host_werte_roh != "" and host_werte == null:
+		return FEHLER_HOST_WERTE
+	return &""
 
 
 ## Meldet [param nachweis] beim Kern an, genau einmal je Start. Ein zweiter Versuch ist ein
@@ -326,13 +328,11 @@ func _scheibe_us() -> int:
 	return _scheibe_uhr.call() if _scheibe_uhr.is_valid() else Time.get_ticks_usec()
 
 
-## Ereignisse der letzten Kern-Scheibe aus der Quelle des Hosts oder der Lesefunktion des Kerns; sonst 0.
+## Ereignisse der letzten Kern-Scheibe aus der Quelle des Hosts, sonst [method Kern.ereignisse_letzte_scheibe].
 func _ereignisse_lesen() -> int:
 	if _ereignis_quelle.is_valid():
 		return _ereignis_quelle.call()
-	if _kern.has_method(KERN_EREIGNISSE):
-		return _kern.call(KERN_EREIGNISSE)
-	return 0
+	return _kern.ereignisse_letzte_scheibe()
 
 
 ## Setzt `max_fps` nach `arbeit_offen` des Kerns (ADR-0003 §5). Ein Wechsel auf offen wirkt noch in derselben

@@ -9,6 +9,12 @@
 ## [br]- Deckel: `frame_us` lag über das ganze Fenster bei mindestens `drossel_deckel_us`.
 ## [br]Ein Fenster ohne gerechnetes Ereignis (oder ohne messbare Scheibenzeit) ändert weder Referenz
 ## noch Zustand. Der Vergleich rechnet kreuzweise in Ganzzahlen, ohne Teilen und ohne Rundung.
+## [br]Überlaufgrenze (int64): Die Produkte `us * ref_n * 1000` und `faktor_pm * ref_us * n` bleiben unter 2^63,
+## solange `us` höchstens [constant MAX_US] (2^30), `n` höchstens [constant MAX_EREIGNISSE] (2^20) und
+## `faktor_pm` höchstens [constant MAX_FAKTOR_PM] (8000) beträgt. Die Klasse begrenzt `us` und `n` je Meldung und
+## je Fenster auf diese Höchstwerte; ein Fenster darüber zählt wie eines an der Grenze. Ein größeres
+## `drossel_faktor_pm` lehnt [method Drosselung.Werte.aus_dictionary] ab. Die Grenzen liegen weit über echten Fenstern
+## (2^30 µs sind rund 18 Minuten Scheibenzeit, 2^20 über eine Million Ereignisse).
 ## Battery API und Aufheben nach Pause gehören zu Story 017.
 class_name Drosselung
 extends RefCounted
@@ -27,12 +33,15 @@ class Werte extends RefCounted:
 
 
 	## Baut die Werte aus [param d] (Schlüssel als [StringName] auf Ganzzahl, geprüft vom Lader).
-	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist oder nicht über 0 liegt.
+	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist, nicht über 0 liegt oder `faktor_pm` über
+	## [constant Drosselung.MAX_FAKTOR_PM] liegt.
 	static func aus_dictionary(d: Dictionary) -> Werte:
 		for schluessel: StringName in SCHLUESSEL:
 			var wert: Variant = d.get(schluessel)
 			if not (wert is int) or (wert as int) <= 0:
 				return null
+		if (d[&"drossel_faktor_pm"] as int) > MAX_FAKTOR_PM:
+			return null
 		var w: Werte = Werte.new()
 		w.fenster_s = d[&"drossel_fenster_s"]
 		w.faktor_pm = d[&"drossel_faktor_pm"]
@@ -44,6 +53,12 @@ class Werte extends RefCounted:
 const US_JE_S: int = 1000000
 ## Promille-Nenner.
 const PROMILLE: int = 1000
+## Höchste Scheibenzeit je Meldung und Fenster in µs (Überlaufgrenze).
+const MAX_US: int = 1 << 30
+## Höchste Ereigniszahl je Meldung und Fenster (Überlaufgrenze).
+const MAX_EREIGNISSE: int = 1 << 20
+## Höchster `faktor_pm` (Überlaufgrenze); 2^30 * 2^20 * 8000 liegt unter 2^63.
+const MAX_FAKTOR_PM: int = 8000
 
 var _werte: Werte
 var _gedrosselt: bool = false
@@ -69,8 +84,8 @@ func _init(werte: Werte) -> void:
 ## Am Ende des Fensters wertet die Klasse aus und beginnt ein neues.
 func scheibe_melden(scheibe_us: int, ereignisse: int, frame_us: int) -> void:
 	var f: int = maxi(frame_us, 0)
-	_scheiben_us += maxi(scheibe_us, 0)
-	_ereignisse += maxi(ereignisse, 0)
+	_scheiben_us = mini(_scheiben_us + clampi(scheibe_us, 0, MAX_US), MAX_US)
+	_ereignisse = mini(_ereignisse + clampi(ereignisse, 0, MAX_EREIGNISSE), MAX_EREIGNISSE)
 	_fenster_us += f
 	_frame_min_us = f if _frame_min_us < 0 else mini(_frame_min_us, f)
 	if _fenster_us >= _werte.fenster_s * US_JE_S:

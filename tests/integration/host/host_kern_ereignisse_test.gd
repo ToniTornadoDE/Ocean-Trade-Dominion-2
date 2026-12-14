@@ -5,14 +5,6 @@ extends GdUnitTestSuite
 const FIXTURE: String = "res://tests/fixtures/host/scheiben_werte.json"
 
 
-## Scheiben, die jede Messung festhalten.
-class AufzeichnendeScheiben extends HostScheiben:
-	var ereignisse: Array[int] = []
-
-	func scheibe_gemessen(scheibe_us: int, ereignisse_: int) -> void:
-		ereignisse.append(ereignisse_)
-		super.scheibe_gemessen(scheibe_us, ereignisse_)
-
 const ART_ZUG: StringName = &"test_zug"
 const ID_ZUG: int = 7
 const ABWESENHEIT_S: int = 3600
@@ -63,7 +55,7 @@ func before_test() -> void:
 
 
 func test_echter_host_gibt_die_ereigniszahl_des_echten_kerns_an_die_scheiben() -> void:
-	var scheiben: AufzeichnendeScheiben = AufzeichnendeScheiben.new(_werte(), func() -> int: return 0)
+	var scheiben: FakeAufzeichnendeScheiben = FakeAufzeichnendeScheiben.new(_werte(), func() -> int: return 0)
 	var host: Host = auto_free(Host.new())
 	host.verdrahten(_kern, scheiben)
 	_sz.uhr.vorwaerts(ABWESENHEIT_S)

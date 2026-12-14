@@ -8,43 +8,9 @@ const LEERLAUF_FPS: int = 30
 const SOLL_US: int = 16667
 
 
-## Kern, dessen `arbeit_offen` der Test setzt; `bild()` kann den Wert umschalten.
-class FakeKern extends Kern:
-	var scheiben: HostScheiben
-	var offen: bool = false
-	## Wert, auf den `bild()` den Status umschaltet; `null` lässt ihn.
-	var offen_nach_bild: Variant = null
-	var budgets_us: Array[int] = []
-	var ereignisse: int = 0
-
-	func _init() -> void:
-		super._init(FakeUhr.new(), FakeScheibe.new(), FakeSpeicher.new(), Regeldaten.new(), null, KernEinstellungen.new())
-
-	func bild() -> void:
-		budgets_us.append(scheiben.budget_us())
-		if offen_nach_bild != null:
-			offen = offen_nach_bild
-
-	func arbeit_offen() -> bool:
-		return offen
-
-	## Lesefunktion, die Bahn K im Kern liefern soll (Befund).
-	func ereignisse_letzte_scheibe() -> int:
-		return ereignisse
-
-
-## Scheiben, die jede Messung an die Drosselung festhalten.
-class AufzeichnendeScheiben extends HostScheiben:
-	var meldungen: Array[Vector2i] = []
-
-	func scheibe_gemessen(scheibe_us: int, ereignisse: int) -> void:
-		meldungen.append(Vector2i(scheibe_us, ereignisse))
-		super.scheibe_gemessen(scheibe_us, ereignisse)
-
-
 var _uhr_us: int = 0
 var _fps: HostTakt.MaxFps
-var _kern: FakeKern
+var _kern: FakeHostKern
 var _host: Host
 
 
@@ -62,7 +28,7 @@ func _scheiben_werte() -> HostScheiben.Werte:
 
 
 func _host_bauen(scheiben: HostScheiben, leerlauf_fps: int) -> void:
-	_kern = FakeKern.new()
+	_kern = FakeHostKern.new()
 	_kern.scheiben = scheiben
 	_fps = HostTakt.MaxFps.new()
 	_host = auto_free(Host.new())
@@ -135,7 +101,7 @@ func test_ohne_takt_bleibt_die_engine_unberuehrt() -> void:
 
 func test_scheibe_gemessen_je_iteration_mit_ereigniszahl_der_scheibe() -> void:
 	# AC-B1: Zahl aus der Lesefunktion des Kerns.
-	var scheiben: AufzeichnendeScheiben = AufzeichnendeScheiben.new(_scheiben_werte(), _zaehl_uhr)
+	var scheiben: FakeAufzeichnendeScheiben = FakeAufzeichnendeScheiben.new(_scheiben_werte(), _zaehl_uhr)
 	_host_bauen(scheiben, LEERLAUF_FPS)
 	_kern.ereignisse = 7
 	_host._process(0.016)
@@ -149,7 +115,7 @@ func test_scheibe_gemessen_je_iteration_mit_ereigniszahl_der_scheibe() -> void:
 
 func test_ereignis_quelle_des_hosts_hat_vorrang_vor_dem_kern() -> void:
 	# AC-B1
-	var scheiben: AufzeichnendeScheiben = AufzeichnendeScheiben.new(_scheiben_werte(), _zaehl_uhr)
+	var scheiben: FakeAufzeichnendeScheiben = FakeAufzeichnendeScheiben.new(_scheiben_werte(), _zaehl_uhr)
 	_host_bauen(scheiben, LEERLAUF_FPS)
 	_kern.ereignisse = 7
 	_host.ereignis_quelle_setzen(func() -> int: return 11)
