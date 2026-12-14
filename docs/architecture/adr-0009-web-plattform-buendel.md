@@ -78,7 +78,7 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 - Alle Web-Presets (Spieler, Messbau, Testbau aus ADR-0003 §1) nutzen `html/custom_html_shell` mit einer Shell unter `web/shell.html`. Die Shell ist eine Kopie der Standard-Shell von 4.7.2 mit diesen Änderungen:
   - `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">` (`viewport-fit=cover` ist nötig, damit `env(safe-area-inset-*)` Werte über 0 liefert).
   - Ein Inline-Skript `linienwerkPlattform` (IIFE, schützt sich gegen doppeltes Laden) mit allen Browser-Teilen dieser ADR. Es steht inline in der Shell, damit der Offline-Cache es mitnimmt.
-  - Platzhalter für Manifest-Link und Service-Worker-Registrierung bleiben die von Godot (ADR-0010).
+  - Die Platzhalter der Standard-Shell bleiben erhalten, vor allem `$GODOT_HEAD_INCLUDE` (darüber fügt der Export Manifest-Link und `apple-touch-icon` ein) und `$GODOT_CONFIG` (trägt den Eintrag `serviceWorker`). Den Service Worker registriert `index.js` selbst nach dem Start der Engine (`installServiceWorker` nach `callMain`), nicht die Shell (ADR-0010). *(Korrigiert im Review 2026-12-14, godot-specialist; vorher hieß es, die Shell habe einen Platzhalter für die Service-Worker-Registrierung.)*
 - Beim Wechsel der Engine-Version wird die Shell gegen die neue Standard-Shell abgeglichen. Das ist eine Pflichtaufgabe jeder Engine-Aktualisierung.
 - *Verworfen:* nur `html/head_include`. Damit lässt sich das Viewport-Meta der Standard-Shell nicht ersetzen, nur ein zweites anhängen; welches Safari dann nimmt, ist ungeprüft.
 
@@ -160,7 +160,8 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 
 ```gdscript
 # src/host/plattform_port.gd
-@abstract class_name PlattformPort extends RefCounted
+@abstract
+class_name PlattformPort extends RefCounted
 signal lage_geaendert(lage: PlattformLage)
 signal zurueck_geste()
 signal texteingabe_geaendert(text: String)
@@ -271,3 +272,40 @@ Kein Bestandscode. Die Spikes bleiben unverändert.
 
 - ADR-0003 §1, §2 (Presets, Host als Plattformort), ADR-0007 Abschnitt 8 (Vorgaben), ADR-0002 (Abgrenzung Speicher), ADR-0010 (Shell bindet Manifest und Service Worker ein), ADR-0011 (Namensfilter hinter dem HTML-Feld)
 - `docs/engine-reference/godot/modules/web-export.md`, `docs/engine-reference/web/current-best-practices.md`
+
+## Review 2026-12-14 (godot-specialist)
+
+Unabhängige Prüfung gegen `docs/engine-reference/godot/`, das installierte Godot 4.7.2 (`.godot-sdk/`, headless, `ClassDB`, `--doctool`) und die Exportvorlage `web_nothreads_release.zip`; dazu ein Probe-Export mit PWA im Scratchpad. Kein Gerätelauf. Zeilenangaben beziehen sich auf den Stand vor diesem Abschnitt.
+
+**Urteil: CONCERNS.** Die Richtung (ein Host-Adapter, eigene Shell, HTML-Feld als Hauptweg) ist tragfähig. Vor Accepted sind die Punkte K1 bis K5 zu klären; P1 bis P9 bleiben Gerätelauf.
+
+### Engine-APIs (belegt)
+- `DisplayServer.get_display_safe_area`, `virtual_keyboard_show/hide/get_height`, `accessibility_should_reduce_animation`, `accessibility_screen_reader_active`, `screen_get_orientation` existieren in 4.7.2 (`ClassDB`). `AccessibilityServer` existiert, hat diese Methoden aber nicht; sie liegen weiterhin an `DisplayServer`. Ob sie im Web echte Werte liefern, ist **ungeprüft**.
+- `Control.accessibility_live` ist ein Enum (`Off, Polite, Assertive`), `accessibility_name` ein String. Nach `deprecated-apis.md` und Manifest Z. 408 ist der Typ seit 4.7 `AccessibilityServer.AccessibilityLiveMode`; §10 (Z. 143) sollte das nennen.
+- `JavaScriptBridge.create_callback`, `eval`, `get_interface`, `pwa_needs_update`, `pwa_update` und das Signal `pwa_update_available` existieren. `Viewport.size_changed` existiert (§12).
+- Probe-Export: `GODOT_CONFIG` enthält `canvasResizePolicy:2`, `experimentalVK:false`, `focusCanvas:true`. Die Standard-Shell setzt `touch-action: none` nur auf `body`, nicht auf `html` und `#canvas`; §3 ergänzt das zu Recht.
+- Die `@abstract`-Form der Key Interfaces parst in 4.7.2 (`--check-only`, rc 0).
+- Godot hängt seine Tastatur-Listener an das Canvas (`GodotConfig.canvas`), nicht an `window`. Ein HTML-Feld über dem Canvas schickt seine Tasten also nicht zusätzlich an Godot (§9 plausibel). Das eigene IME-Element von Godot ruft beim `blur` `canvas.focus()` auf; ob ein Tipp aufs Canvas das HTML-Feld ungewollt schließt, ist **ungeprüft** und gehört in P6.
+
+### Korrigiert
+- Z. 81 (§1): Es gibt keinen Shell-Platzhalter für die Service-Worker-Registrierung. Der Export fügt Manifest-Link und `apple-touch-icon` über `$GODOT_HEAD_INCLUDE` ein; registriert wird in `index.js` nach `callMain`. Die eigene Shell muss `$GODOT_HEAD_INCLUDE`, `$GODOT_CONFIG`, `$GODOT_URL` und `$GODOT_THREADS_ENABLED` behalten. Text angepasst.
+- Z. 163 (Key Interfaces): `@abstract` stand in derselben Zeile wie `class_name`. Das verstößt gegen Control-Manifest Z. 303 („`@abstract` steht als Annotation in eigener Zeile vor `class_name`“). In zwei Zeilen geteilt.
+
+### Befunde
+- **K1, Konflikt mit dem Control-Manifest (§8, Z. 124–131):** Manifest Z. 194 sagt „Nie `localStorage` für Plätze, Journal oder kleine Einträge“ (Quelle ADR-0002, Alternative 2). Die Regel steht im Spielstand-Teil und meint Spielstand-Daten, ihr Wortlaut trifft aber auch den Geräte-Speicher. §8 muss die Regel nennen und die Ausnahme begründen (kein Spielstand, Rückfall „System“ ist erlaubt); das Manifest braucht beim Accepted einen Nachtrag. Sonst meldet jede Story-Prüfung einen Verstoß.
+- **K2, innerer Widerspruch §2 gegen Key Interfaces (Z. 87 gegen Z. 165–173):** §2 nennt `texteingabe_oeffnen(art, vorgabe)` mit zwei Parametern, die Key Interfaces drei (`rechteck: Rect2`). `texteingabe_setzen`, `live_ansage` und das Signal `texteingabe_geaendert` fehlen in §2. Eine Fassung festlegen.
+- **K3, doppelte Ansage (§10, Z. 143–144):** Setzt die Darstellung `accessibility_live` und schreibt der Adapter zugleich in die ARIA-Live-Region, kann VoiceOver den Satz zweimal sprechen, falls AccessKit im Web doch wirkt. TR-zeitraffer-012 verlangt „genau einmal“. Die ADR muss festlegen, dass je Build nur ein Kanal ansagt (z. B. `accessibility_live` im Web auf `Off`, solange die ARIA-Region gilt), und P7 muss beide Kanäle zugleich prüfen.
+- **K4, Abdeckung TR-zeitraffer-012:** Die TR verlangt auch Leertaste und Escape (Lauf beenden, Halbblatt schließen). Das deckt die ADR nicht; ADR-0007 nennt es auch nicht ausdrücklich. Entweder hier „nicht Teil dieser ADR, siehe ADR-0007“ vermerken oder in der Registry auf ADR-0007 zeigen.
+- **K5, Abdeckung TR-oberflaeche-009 (Z. 242):** Die TR erlaubt nur „Import als Text“; §9 öffnet zusätzlich das Namensfeld. Das ist der Design-Widerspruch W4 und muss vor Accepted als GDD-Folge entschieden sein, sonst steht die ADR im Widerspruch zu einer aktiven TR.
+- **Hinweis §1 / Constraints (Z. 67):** Die Begründung „JavaScript inline, weil der Offline-Cache sonst fehlt“ ist richtig für eigene Dateien neben dem Export. ADR-0002 lädt `idb_bruecke.js` aber aus `res://` und führt es mit `JavaScriptBridge.eval` aus; das liegt im `.pck` und ist offline vorhanden. Für das Plattform-Skript ist inline trotzdem richtig, weil Gesten-Sperre und Zurück-Wächter vor dem Start der Engine greifen sollen. Die Begründung sollte das sagen.
+- **Hinweis §2 (Z. 91):** Die Umrechnungsformel ist plausibel (bei `canvas_resize_policy=2` hat das Canvas CSS-Größe × `devicePixelRatio`), aber **ungeprüft** (P2). Kürzer und gleichwertig: `godot = css × sichtbare_breite_godot / fenster_breite_css`.
+- **Hinweis §11 (Z. 148):** `font: -apple-system-body` als Dynamic-Type-Quelle ist WebKit-Verhalten und **ungeprüft** (P8). Die Bedienungshilfen-Stufen von iOS gehen über 200 %; die Klammer auf 2000 ‰ ist deshalb nötig und richtig.
+- **Hinweis Web-Verhalten:** Alle Aussagen zu Safari (Ignorieren von `user-scalable=no`, `history.pushState` nach Nutzeraktion, `visualViewport`, `localStorage` nach 7 Tagen) sind **ungeprüft** und bleiben an P1 bis P9 gebunden.
+
+### Konflikte mit ADR-0001 bis 0008
+- ADR-0003 §2 / Manifest Z. 198, 512: eingehalten (`JavaScriptBridge` nur in `src/host/`).
+- ADR-0007 §8: eingehalten (wirksamer Wert in der Darstellung, Rohwert vom Host).
+- ADR-0002: nur K1.
+
+### Empfehlung
+Nicht Accepted, bevor K1 bis K3 eingearbeitet und K5 entschieden ist. K4 ist ein Verweis. Danach Plattform-Spike P1 bis P9 und `/architecture-review` in frischer Sitzung.

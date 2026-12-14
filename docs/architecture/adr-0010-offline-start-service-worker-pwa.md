@@ -150,3 +150,30 @@ Kein Bestandscode. Spike-Manifest bleibt im Spike.
 
 - ADR-0002, ADR-0003 §1, ADR-0009 §1, ADR-0012
 - `docs/engine-reference/godot/modules/web-export.md` (PWA)
+
+## Review 2026-12-14 (godot-specialist)
+
+Prüfung gegen die Exportvorlage 4.7.2 (`godot.service.worker.js`, `godot.js`, `godot.html`) und zwei Probe-Exporte eines leeren Projekts mit `progressive_web_app/enabled=true` im Scratchpad. Kein Gerätelauf. Zeilenangaben beziehen sich auf den Stand vor diesem Abschnitt.
+
+**Urteil: CONCERNS.** Der eingebaute PWA-Weg ist richtig gewählt. Zwei Lücken im Update- und Offline-Weg (K1, K2) müssen vor Accepted in die ADR.
+
+### Belegt (Export- bzw. Quelltextprobe, nicht am Gerät)
+- **O1 beantwortet:** Zwei Exporte nacheinander ergaben `CACHE_VERSION = '1797274878|2050022'` und `'1797274882|2117870'`. Der Wert wechselt je Export (Zeitstempel), nicht nur mit der Engine-Version. Entscheidung 6 (Z. 79) und ADR-0012 §1 Schritt 3 (Cache-Name nachbearbeiten) sind damit **nicht nötig**; Empfehlung: Entscheidung 6 auf „entfällt, O1 belegt“ setzen. Folge: Jeder Export, auch ohne Änderung, erzeugt ein Update.
+- **O5 teilweise beantwortet:** Der Export fügt `<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>` und `<link rel="manifest" href="index.manifest.json">` über `$GODOT_HEAD_INCLUDE` ein. Meta-Tags für die Statusleiste (`apple-mobile-web-app-status-bar-style`) fügt er **nicht** ein; die Shell aus ADR-0009 muss sie bei Bedarf setzen.
+- Manifest aus dem Export: `display: standalone` (`progressive_web_app/display=1`), `orientation: portrait` (`=2`), `start_url: ./index.html`, drei Icons. TR-einstieg-004 ist damit technisch gedeckt.
+- Registrierung: `index.js` ruft `navigator.serviceWorker.register` nach `callMain` (nicht die Shell). `install` ruft **kein** `skipWaiting`; ein neuer Worker wartet, bis `pwa_update()` die Nachricht `update` schickt oder kein Fenster mehr offen ist. `pwa_update()` tut nichts (Rückgabe 1), solange `GodotPWA.hasUpdate` falsch ist. Das passt zu Entscheidung 4.
+- `JavaScriptBridge.pwa_update_available`, `pwa_needs_update`, `pwa_update` existieren in 4.7.2 (`ClassDB`).
+
+### Befunde
+- **K1, Offline nach Update (Entscheidung 4 und O2/O3):** Der Worker lädt bei `install` nur `CACHED_FILES` (`index.html`, `index.js`, Offline-Seite, Icons, Worklets). `index.wasm` und `index.pck` stehen nur in `CACHEABLE_FILES` und kommen erst beim ersten Abruf in den Cache. `activate` löscht den alten Cache samt altem `.wasm`/`.pck`. Wird der neue Worker aktiv, während kein Netz da ist (etwa Kaltstart der App im Flugmodus nach einem im Hintergrund geladenen Update), fehlen `.wasm` und `.pck`, und der Start endet auf der Offline-Seite. Die ADR muss das als Risiko führen und O2/O3 um genau diesen Fall erweitern. Gegenmaßnahme prüfen: nach `pwa_update()` mit Netz sofort neu laden (geschieht durch `pwa_update`), und den Fall „Update wartet, Kaltstart offline“ am Gerät testen.
+- **K2, Zeitpunkt des Signals (Entscheidung 4, Z. 77):** `pwa_update_available` meldet auch einen beim Start schon wartenden Worker, aber asynchron über `getRegistration()`. Verbindet der Host das Signal erst spät, kann die Meldung verloren gehen. Der Host sollte im `_ready` zusätzlich einmal `pwa_needs_update()` abfragen. Bitte in Entscheidung 4 aufnehmen.
+- **K3, Startadresse:** Der Worker beantwortet Navigation nur dann sicher offline, wenn die URL im Cache liegt. Mit vollem Cache und Aufruf über `/` statt `index.html` gibt es keinen Rückfall auf die Offline-Seite (der Rückfall greift nur, wenn Cache-Einträge fehlen). Die App startet über `start_url: ./index.html` und ist damit gedeckt; für den Tab sollte die Anleitung `…/index.html` nennen oder der Server `/` auf `index.html` umleiten. **Ungeprüft am Gerät.**
+- **Hinweis:** `pwa_update()` lädt alle Fenster desselben Ursprungs neu, auch einen zweiten Tab („woanders geöffnet“ nach ADR-0002). Entscheidung 4 sichert nur das eigene Fenster. Die ADR sollte festhalten, dass ein zweites Fenster nie schreibt (ADR-0002), sonst ist das eine Lücke.
+- **Abhängigkeit:** Hängt an ADR-0009 (Shell) und ADR-0012 (Zertifikat, Header), beide Proposed; die Reihenfolge in Z. 48 ist richtig.
+- Aussagen zu iOS (Cache-Räumung, Registrierung mit lokaler Zertifizierungsstelle) sind **ungeprüft** (O2–O4).
+
+### Korrigiert
+Nichts. Keine falschen API- oder Optionsnamen gefunden.
+
+### Empfehlung
+CONCERNS. Vor Accepted K1 und K2 einarbeiten, Entscheidung 6 auf „entfällt“ setzen (O1 belegt) und O5 als teilweise beantwortet vermerken. Danach Gerätelauf O2–O4.

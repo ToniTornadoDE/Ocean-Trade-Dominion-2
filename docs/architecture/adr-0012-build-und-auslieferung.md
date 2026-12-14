@@ -161,3 +161,27 @@ Kein Bestandscode. `server.py` und das Spike-Zertifikat bleiben im Spike.
 
 - ADR-0003 §1, ADR-0008, ADR-0010
 - `project.yaml` (`commands`, `performance`), `docs/engine-reference/godot/modules/web-export.md`
+
+## Review 2026-12-14 (godot-specialist)
+
+Prüfung mit dem installierten Godot 4.7.2 (`--help`, zwei Probe-Exporte eines leeren Projekts im Scratchpad) und gegen ADR-0003, ADR-0008 und ADR-0010. Der Server-Teil (Caddy, `mkcert`, iOS-Vertrauen) ist nicht Engine-Gebiet und bleibt bei `devops-engineer`. Zeilenangaben beziehen sich auf den Stand vor diesem Abschnitt.
+
+**Urteil: CONCERNS.** Der Ablauf ist richtig. K1 ist ein belegter Fehler im Zielpfad und muss vor Accepted behoben werden.
+
+### Belegt
+- `--export-release <preset> <path>`, `--export-debug` und `--import` gibt es in 4.7.2 (`--help`). Ein Export mit `variant/thread_support=false` und den Vorlagen aus `.godot-sdk/` lief headless durch, **nach** einem `--import`-Lauf.
+- Dateinamen des Exports: `index.html`, `index.js`, `index.wasm`, `index.pck`, `index.service.worker.js`, `index.manifest.json`, `index.offline.html`, `index.audio.worklet.js`, `index.audio.position.worklet.js`, Icons `index.144x144.png`, `index.180x180.png`, `index.512x512.png`, `index.apple-touch-icon.png`, `index.icon.png`, `index.png`. Die Tabelle in §2 (Z. 80–82) passt dazu.
+
+### Befunde
+- **K1, Build-Ordner im Projekt (§1 Schritt 2, Z. 68):** `build/web/<preset>/` liegt unter `res://`. Im Probe-Projekt hat der Editor beim zweiten Lauf die PNGs des ersten Exports importiert (`.import`-Dateien im Ausgabeordner), und das zweite `index.pck` wuchs von 1 408 auf 81 096 Byte, weil der alte Build mit hineinkam. Gegenmaßnahme in die ADR: eine Datei `build/.gdignore` (versioniert) oder ein Zielpfad außerhalb des Projekts, zusätzlich `exclude_filter` mit `build/*` in allen Presets.
+- **K2, Import vor dem Export (B1, Z. 130):** Im sauberen Klon fehlt `.godot/imported`. Der Schritt sollte ausdrücklich `"$GODOT" --headless --path . --import` vor dem Export enthalten. Ob der Export ohne ihn gelingt, ist **ungeprüft** (B1 bleibt offen).
+- **K3, Schritt 3 (Z. 69):** Der Cache-Name des Service Workers wechselt schon je Export (ADR-0010, Review O1). Die Nachbearbeitung des Workers entfällt. Bleibt sie, muss sie nach der Kompression laufen und `.br`/`.gz` neu erzeugen. Die Build-Kennung aus ADR-0008 muss **vor** dem Export ins Projekt (also ins `.pck`) geschrieben werden. Eine Datei, die erst nach dem Export in den Ausgabeordner kommt, steht nicht in den Cache-Listen des Workers und fehlt offline.
+- **Hinweis Kompression:** Der Service Worker speichert die Antwort nach dem Dekodieren; Brotli spart nur den Download, nicht den Cache-Platz (etwa 40 MB je Build im Cache, siehe ADR-0010).
+- **Hinweis Abhängigkeit:** ADR-0002 (Nachtrag 2026-12-13) verlangt `src/*.js` im `include_filter` jedes Web-Presets. Das Build-Skript bzw. die Preset-Story sollte das als Vorbedingung nennen.
+- Aussagen zu Safari (`Content-Encoding: br`, `Vary`, Zertifikatsvertrauen) und Caddy (`precompressed br gzip`) sind **ungeprüft** (B3–B5).
+
+### Korrigiert
+Nichts. Keine falschen Befehle oder Dateinamen gefunden.
+
+### Empfehlung
+CONCERNS. K1 bis K3 einarbeiten, dann Accepted möglich. Den Server-Teil prüft `devops-engineer` (B3), die Gerätepunkte B4/B5 laufen mit ADR-0010 O4.
