@@ -48,7 +48,7 @@
   - Nur `Ergebnis.fehler` reicht nicht: Headless und im Web sieht ohne Protokollzeile niemand, warum der Start scheiterte, wenn der Aufrufer das Ergebnis nicht auswertet (gleiche Lage wie host/013 „nicht angemeldet“). Die Senke folgt dem Muster von `protokoll_senke`.
   - Umsetzung in dieser Story (erster Slot in Bahn H), damit `host.gd` nur einmal umgebaut wird; host/013 und spätere Host-Stories nutzen die Hilfe.
   - Verworfen: (a) nur `Ergebnis.fehler`, aus dem Grund oben; (b) FehlerPort, aus dem Prüfsummen-Grund oben.
-  - Folge: Nachtrag in ADR-0003 (Key Interfaces, `Eingaben.fehler_senke`), Freigabe durch den Nutzer offen.
+  - Folge: Nachtrag in ADR-0003 (Key Interfaces, `Eingaben.fehler_senke`), vom Nutzer freigegeben am 2026-12-14.
 
 ---
 

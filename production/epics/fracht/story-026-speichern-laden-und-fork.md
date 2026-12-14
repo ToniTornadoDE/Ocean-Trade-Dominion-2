@@ -53,7 +53,7 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
   - Befund (Code 2026-12-14): Der Klassenkommentar „Der Kern erkennt das am Rückgabewert“ gilt nur für `welt_anlegen`. `JournalWeg` speichert -1 als erwartete ID und bleibt offen; `Laden.platz_sichern` legt `_offen[-1]` an. Beide warten auf eine Antwort, die nie kommt. Erst dadurch werden Speicherfehler unsichtbar.
   - Schnitt: Teil von S17-01b, weil Bahn K `src/kern/` und den Ladeweg im Spielstand hält; die Story 026 ist schon Träger der Kern-Seite (AC-B2). AC-B5 zählt für `/story-done` von 026 wie AC-B2.
   - Verworfen: (a) FehlerPort in der Brücke, aus dem Grund oben; (b) eigene Story, weil der Umfang klein ist und dieselben Dateien wie S17-01b berührt.
-  - Folge: Nachtrag in ADR-0002 (Key Interfaces `SpeicherPort`: ID unter 0 heißt „nicht angenommen“ und gilt als gescheitert), Freigabe durch den Nutzer offen.
+  - Folge: Nachtrag in ADR-0002 (Key Interfaces `SpeicherPort`: ID unter 0 heißt „nicht angenommen“ und gilt als gescheitert), vom Nutzer freigegeben am 2026-12-14.
   - Klarstellung zu AC-B2 („`geplante_ereignisse()` beim Start und Laden eingereiht“): Eingereiht wird nur bei Start und Gründung. Beim Laden kommt die Warteschlange schon aus dem Abschnitt `kern`; ein erneutes Einreihen verdoppelte `fracht_entsteht` und `nachfrage_wandel` und bräche die Invariante aus AC-B4. Heute ruft nichts in `src/` `geplante_ereignisse()` auf.
 - Die Größe von `kopieren()` wird im Test gemessen und im Bericht festgehalten; ein Grenzwert ist erst nach der Messung zu setzen (Guardrail aus ADR-0005 ist eine Größenordnung, kein Grenzwert).
 
