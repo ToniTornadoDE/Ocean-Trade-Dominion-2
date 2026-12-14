@@ -1,12 +1,12 @@
 # Story 020: Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Lesesicht je Paar zeigt die Warteschlange in der aktuellen Reihenfolge mit M
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-25 (Teil Warteschlange und Linien)** GIVEN Hafen 3, `jetzt` T + 32400, 1 Kai belegt, wartend S1 (Z, seit T) und S2 (Y, seit T + 20000), WHEN die Lesesicht gelesen wird, THEN steht die Folge S1, S2 mit Markierung an S1, und je Linie Z und Y ist 1 wartendes Schiff gemeldet. Tausend Lesungen lassen P, E und die Protokolle unverändert.
-- [ ] GIVEN eine Linie ohne Schiffe in Warteschlangen, WHEN gelesen wird, THEN ist ihre Zahl 0, und ein Leser kann `unterbesetzt` ohne Wartende von `unterbesetzt` mit Wartenden unterscheiden.
-- [ ] GIVEN `wenig_arbeit` und keine Alten, WHEN die Folge gelesen wird, THEN steht sie in der Reihenfolge der nächsten Zuweisungen, und keine Markierung ist gesetzt.
+- [x] **AC-25 (Teil Warteschlange und Linien)** GIVEN Hafen 3, `jetzt` T + 32400, 1 Kai belegt, wartend S1 (Z, seit T) und S2 (Y, seit T + 20000), WHEN die Lesesicht gelesen wird, THEN steht die Folge S1, S2 mit Markierung an S1, und je Linie Z und Y ist 1 wartendes Schiff gemeldet. Tausend Lesungen lassen P, E und die Protokolle unverändert.
+- [x] GIVEN eine Linie ohne Schiffe in Warteschlangen, WHEN gelesen wird, THEN ist ihre Zahl 0, und ein Leser kann `unterbesetzt` ohne Wartende von `unterbesetzt` mit Wartenden unterscheiden.
+- [x] GIVEN `wenig_arbeit` und keine Alten, WHEN die Folge gelesen wird, THEN steht sie in der Reihenfolge der nächsten Zuweisungen, und keine Markierung ist gesetzt.
 
 ---
 
@@ -56,6 +56,7 @@ Die Lesesicht je Paar zeigt die Warteschlange in der aktuellen Reihenfolge mit M
 ## Files
 
 - `src/systeme/engpass/engpass_lesesicht.gd`
+- `src/systeme/engpass/engpass.gd` (`paar_sicht` füllt die Folge; `wartende_je_linie`, `wartende_auf_linie`)
 - `tests/unit/engpass/engpass_lesesicht_schlange_test.gd`
 
 ---
@@ -72,7 +73,7 @@ Die Lesesicht je Paar zeigt die Warteschlange in der aktuellen Reihenfolge mit M
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_lesesicht_schlange_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes
 
 ---
 
@@ -80,3 +81,17 @@ Die Lesesicht je Paar zeigt die Warteschlange in der aktuellen Reihenfolge mit M
 
 - Depends on: `production/epics/engpass/story-019-lesesicht-paar-und-lage.md`, `production/epics/engpass/story-014-alterssicherung.md`
 - Unlocks: `production/epics/engpass/story-021-lesesicht-engpassliste.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (alle durch `tests/unit/engpass/engpass_lesesicht_schlange_test.gd`)
+**Deviations**: ADVISORY: `engpass.gd` steht nicht in der ursprünglichen Files-Liste (jetzt ergänzt); die Zahl je Linie liegt als Methode an `Engpass`, nicht als Feld einer Sicht (Besitzer-Sicht ist Story 021).
+**Test Evidence**: `tests/unit/engpass/engpass_lesesicht_schlange_test.gd` (6 Tests grün)
+**Reviewed by**: self, no independent review (Engine-Helfer nicht gestartet; Selbstprüfung nach code-review-Phasen)
+
+## Calls beyond the design
+- `EngpassPaarSicht.Quelle.linie_von(schiff) -> int` ist die neue Naht für die Linie eines Schiffs; 0 heißt keine Linie, zählt nirgends. Die echte Anbindung an das Liniennetz bleibt offen (ADR-0005 §7, wie Story 019). · kept 2026-12-14
+- Die Zahl je Linie zählt über alle Häfen des Besitzers (Impl.-Hinweis: je Besitzer); eine Linie ohne Wartende fehlt im Dictionary, `wartende_auf_linie` liefert 0. · kept 2026-12-14
+- Folge der Sicht: `naechstes_schiff` wiederholt auf einer Kopie des Paars bei fester Zeit; `vorgehend` ist `ueber_alter`. Kein zweiter Ordnungscode. · kept 2026-12-14

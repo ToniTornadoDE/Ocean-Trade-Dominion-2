@@ -54,6 +54,12 @@ class Quelle extends RefCounted:
 		return []
 
 
+	## Die Linie des Schiffs (Lesesicht des Liniennetzes oder der Schiffe); 0 heißt keine oder
+	## unbekannte Linie: das Schiff zählt dann in keiner Linie (Story 020).
+	func linie_von(_schiff: int) -> int:
+		return 0
+
+
 ## Kaizahl von b am Hafen; 0 bei unbekanntem Hafen oder Besitzer.
 var kais: int = 0
 ## Zahl der Schiffe Am Kai.
@@ -70,6 +76,12 @@ var anlaeufe_tag: int = 0
 var kai_last_pm: int = 0
 ## Kleinste Kaizahl mit höchstens 1000 ‰ (GDD `kais_noetig`).
 var kais_noetig: int = 0
+## Die Schiffe der Warteschlange (`quelle`-Werte) in der Reihenfolge der nächsten Zuweisungen
+## (Story 020): dieselbe Wahl wie `zuweisen`, bei fester Zeit [member gueltig_ab_s] wiederholt.
+var warteschlange: Array[int] = []
+## Die Schiffe aus [member warteschlange], die über die Alterssicherung vorgehen (Wartezeit ab
+## `stau_dauer_s`), in der Reihenfolge `anfrage_t`, `quelle`. Sie stehen am Anfang der Folge.
+var vorgehend: Array[int] = []
 ## Lage am Kai.
 var lage: Lage = Lage.FREI
 ## Bremszustand.

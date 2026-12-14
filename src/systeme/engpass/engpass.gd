@@ -275,8 +275,49 @@ func sicht_quelle_setzen(quelle: EngpassPaarSicht.Quelle) -> void:
 ## baut neu; die Sicht gilt nur für diesen Zeitpunkt.
 func paar_sicht(besitzer: int, hafen: int) -> EngpassPaarSicht:
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
-	return EngpassPaarSicht.bauen(_zustand.paar(besitzer, hafen), kais_von(besitzer, hafen),
+	var paar: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	var sicht: EngpassPaarSicht = EngpassPaarSicht.bauen(paar, kais_von(besitzer, hafen),
 			besitzer, hafen, jetzt, _regeldaten, _sicht_quelle)
+	if paar != null and not paar.warteschlange.is_empty():
+		sicht.warteschlange = _folge(besitzer, hafen, paar, jetzt)
+		sicht.vorgehend = ueber_alter(paar, jetzt)
+	return sicht
+
+
+## Wartende Schiffe je Linie (Story 020; GDD Regel 15): wie viele Schiffe von [param besitzer] in
+## Warteschlangen stehen, über alle seine Häfen, je Linie nach der Quelle. Schiffe ohne Linie
+## (Linie 0) zählen nicht; eine Linie ohne Wartende fehlt im Ergebnis ([method wartende_auf_linie]
+## liefert dafür 0). Liest nur.
+func wartende_je_linie(besitzer: int) -> Dictionary[int, int]:
+	var je_linie: Dictionary[int, int] = {}
+	var q: EngpassPaarSicht.Quelle = _sicht_quelle if _sicht_quelle != null else EngpassPaarSicht.Quelle.new()
+	for key: int in _zustand.paar_schluessel():
+		if EngpassZustand.schluessel_besitzer(key) != besitzer:
+			continue
+		for a: EngpassZustand.EngpassAnfrage in _zustand.paar_zu_schluessel(key).warteschlange:
+			var linie: int = q.linie_von(a.schiff)
+			if linie != 0:
+				je_linie[linie] = je_linie.get(linie, 0) + 1
+	return je_linie
+
+
+## Zahl der Schiffe von [param besitzer] auf [param linie] in Warteschlangen; 0 ohne Wartende.
+## Damit unterscheidet ein Leser `unterbesetzt` ohne Wartende (Schiffsmangel) von `unterbesetzt`
+## mit Wartenden (Stau).
+func wartende_auf_linie(besitzer: int, linie: int) -> int:
+	return wartende_je_linie(besitzer).get(linie, 0)
+
+
+# Die Folge der nächsten Zuweisungen: `naechstes_schiff` wiederholt auf einer Kopie des Paars, ohne
+# zweiten Ordnungscode. Der Zustand bleibt unberührt.
+func _folge(besitzer: int, hafen: int, paar: EngpassZustand.EngpassPaar, jetzt: int) -> Array[int]:
+	var kopie: EngpassZustand.EngpassPaar = paar.kopieren()
+	var folge: Array[int] = []
+	while not kopie.warteschlange.is_empty():
+		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(besitzer, hafen, kopie, jetzt)
+		kopie.warteschlange.erase(naechste)
+		folge.append(naechste.schiff)
+	return folge
 
 
 ## Entfernt den Eintrag des Paars, wenn er nichts hält: `belegt` 0, leere Warteschlange, keine
