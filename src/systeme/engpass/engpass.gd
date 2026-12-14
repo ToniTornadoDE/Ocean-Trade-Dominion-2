@@ -9,7 +9,7 @@
 ## [SchiffeApi] holt die Hülle im Hook `apis_verdrahten` über das [ApiRegister] (ADR-0005 §1,
 ## Nachtrag 2026-12-12), nicht im Konstruktor. Die Methoden der [EngpassApi] halten eine kleine
 ## Fassade ([Aufrufe]); sie sind Rümpfe, die Fachlogik folgt in den Stories 005 bis 023. Der
-## Zustand ist vorläufig leer (Story 006 legt Feldreihenfolge und Lesen fest).
+## Der Abschnitt `engpass` wird in `abschnitt_schreiben` und `abschnitt_lesen` geführt (Story 006).
 class_name Engpass
 extends Fachsystem
 
@@ -33,6 +33,7 @@ var _regeldaten: EngpassRegeldaten
 var _welt: WeltLeser
 var _api: EngpassApi
 var _schiffe: SchiffeApi = null
+var _zustand: EngpassZustand = EngpassZustand.new()
 
 
 ## [param einstellungen] wird nur gelesen; [param regeldaten] und [param welt] (für `start_kais`)
@@ -70,19 +71,141 @@ func version() -> int:
 	return VERSION
 
 
-## Vorläufig leer: der Abschnitt entsteht in Story 006.
-func abschnitt_schreiben(_schreiber: AbschnittSchreiber) -> void:
-	return
+## Schreibt den Abschnitt in fester Feldreihenfolge (Story 006, GDD Regel 17). Nur Ganzzahlen und
+## Namen als Text, nichts Abgeleitetes:
+## 1. Zahl der Besitzer mit abweichenden Grundsätzen; je Besitzer aufsteigend: Besitzer,
+##    `am_kai`, `beim_laden`, `bei_stau` (Namen als Text). Besitzer mit Standardwahl fehlen.
+## 2. Zahl der Paare; je Paar aufsteigend nach (Besitzer, Hafen): Besitzer, Hafen, `kais`
+##    (Abweichung von `start_kais` oder `KEINE`), `belegt`, `stau_seit` (oder `KEINE`),
+##    Länge der Warteschlange; je Anfrage aufsteigend nach (`quelle`, Schiff): `quelle`,
+##    Schiff, `anfrage_t`. Die Einreihfolge zählt nicht.
+func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
+	var besitzer_liste: Array[int] = []
+	for besitzer: int in _zustand.grundsatz_besitzer():
+		if not _ist_standard(_zustand.grundsaetze(besitzer)):
+			besitzer_liste.append(besitzer)
+	schreiber.ganzzahl(besitzer_liste.size())
+	for besitzer: int in besitzer_liste:
+		var g: EngpassZustand.EngpassGrundsaetze = _zustand.grundsaetze(besitzer)
+		schreiber.ganzzahl(besitzer)
+		schreiber.text(String(g.am_kai))
+		schreiber.text(String(g.beim_laden))
+		schreiber.text(String(g.bei_stau))
+	var schluessel_liste: Array[int] = _zustand.paar_schluessel()
+	schreiber.ganzzahl(schluessel_liste.size())
+	for schluessel_: int in schluessel_liste:
+		var p: EngpassZustand.EngpassPaar = _zustand.paar_zu_schluessel(schluessel_)
+		schreiber.ganzzahl(EngpassZustand.schluessel_besitzer(schluessel_))
+		schreiber.ganzzahl(EngpassZustand.schluessel_hafen(schluessel_))
+		schreiber.ganzzahl(p.kais)
+		schreiber.ganzzahl(p.belegt)
+		schreiber.ganzzahl(p.stau_seit)
+		var wartende: Array[EngpassZustand.EngpassAnfrage] = p.warteschlange.duplicate()
+		wartende.sort_custom(_anfrage_vor)
+		schreiber.ganzzahl(wartende.size())
+		for a: EngpassZustand.EngpassAnfrage in wartende:
+			schreiber.ganzzahl(a.quelle)
+			schreiber.ganzzahl(a.schiff)
+			schreiber.ganzzahl(a.anfrage_t)
 
 
-## Vorläufig: nimmt nur Version 1 ohne Daten an (Story 006 liest den Abschnitt).
+## Liest den Abschnitt auf einer Kopie; der Zustand ändert sich nur bei Erfolg. Nichts wird
+## neu berechnet. Scheitert (false): Version unbekannt, Form falsch oder abgeschnitten, Rest
+## übrig, Besitzer oder Paare nicht aufsteigend, Besitzer außerhalb 1 bis 255, unbekannter
+## Grundsatzname, `kais` unter 1 (außer `KEINE`), negative `belegt`, `stau_seit` unter `KEINE`,
+## Warteschlange nicht aufsteigend nach `quelle`.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
-	return version_ == VERSION and leser.ok() and leser.am_ende()
+	if version_ != VERSION:
+		return false
+	var neu: EngpassZustand = EngpassZustand.new()
+	var zahl_besitzer: int = leser.ganzzahl()
+	if zahl_besitzer < 0:
+		return false
+	var vorige_besitzer: int = 0
+	for i: int in zahl_besitzer:
+		var besitzer: int = leser.ganzzahl()
+		var g: EngpassZustand.EngpassGrundsaetze = EngpassZustand.EngpassGrundsaetze.new()
+		g.am_kai = StringName(leser.text())
+		g.beim_laden = StringName(leser.text())
+		g.bei_stau = StringName(leser.text())
+		if not leser.ok() or not EngpassZustand.besitzer_gueltig(besitzer) or besitzer <= vorige_besitzer:
+			return false
+		if not (EngpassZustand.AM_KAI_WAHLEN.has(g.am_kai) \
+				and EngpassZustand.BEIM_LADEN_WAHLEN.has(g.beim_laden) \
+				and EngpassZustand.BEI_STAU_WAHLEN.has(g.bei_stau)):
+			return false
+		vorige_besitzer = besitzer
+		neu.grundsaetze_setzen(besitzer, g)
+	var zahl_paare: int = leser.ganzzahl()
+	if zahl_paare < 0:
+		return false
+	var vorige_schluessel: int = -1
+	for i: int in zahl_paare:
+		var besitzer: int = leser.ganzzahl()
+		var hafen: int = leser.ganzzahl()
+		var p: EngpassZustand.EngpassPaar = _paar_lesen(leser)
+		if p == null or not EngpassZustand.besitzer_gueltig(besitzer):
+			return false
+		if hafen < 0 or hafen >= EngpassZustand.PAAR_FAKTOR:
+			return false
+		var schluessel_: int = besitzer * EngpassZustand.PAAR_FAKTOR + hafen
+		if schluessel_ <= vorige_schluessel:
+			return false
+		vorige_schluessel = schluessel_
+		neu.paar_setzen(besitzer, hafen, p)
+	if not leser.ok() or not leser.am_ende():
+		return false
+	_zustand = neu
+	return true
 
 
-## Unverdrahtete Kopie; der Zustand folgt mit Story 005.
+## Der Zustand, den dieser Abschnitt schreibt und liest.
+func zustand() -> EngpassZustand:
+	return _zustand
+
+
+## Unverdrahtete Kopie mit tiefer Kopie des Zustands.
 func kopieren() -> Fachsystem:
-	return Engpass.new(_einstellungen, _regeldaten, _welt)
+	var kopie: Engpass = Engpass.new(_einstellungen, _regeldaten, _welt)
+	kopie._zustand = _zustand.kopieren()
+	return kopie
+
+
+# Wahr, wenn alle drei Wahlen der Standard sind (dann wird der Besitzer nicht geschrieben).
+func _ist_standard(g: EngpassZustand.EngpassGrundsaetze) -> bool:
+	return g.am_kai == EngpassZustand.AM_KAI_WAHLEN[0] \
+			and g.beim_laden == EngpassZustand.BEIM_LADEN_WAHLEN[0] \
+			and g.bei_stau == EngpassZustand.BEI_STAU_WAHLEN[0]
+
+
+# Ordnung der Warteschlange: nach `quelle`, bei Gleichstand nach Schiff.
+func _anfrage_vor(a: EngpassZustand.EngpassAnfrage, b: EngpassZustand.EngpassAnfrage) -> bool:
+	if a.quelle != b.quelle:
+		return a.quelle < b.quelle
+	return a.schiff < b.schiff
+
+
+# Liest `kais`, `belegt`, `stau_seit` und die Warteschlange; null bei Scheitern.
+func _paar_lesen(leser: AbschnittLeser) -> EngpassZustand.EngpassPaar:
+	var p: EngpassZustand.EngpassPaar = EngpassZustand.EngpassPaar.new()
+	p.kais = leser.ganzzahl()
+	p.belegt = leser.ganzzahl()
+	p.stau_seit = leser.ganzzahl()
+	var laenge: int = leser.ganzzahl()
+	if not leser.ok() or laenge < 0:
+		return null
+	if (p.kais != EngpassZustand.KEINE and p.kais < 1) or p.belegt < 0 or p.stau_seit < EngpassZustand.KEINE:
+		return null
+	for i: int in laenge:
+		var quelle: int = leser.ganzzahl()
+		var schiff: int = leser.ganzzahl()
+		var anfrage_t: int = leser.ganzzahl()
+		if not leser.ok():
+			return null
+		if i > 0 and quelle < p.warteschlange[i - 1].quelle:
+			return null
+		p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, quelle, anfrage_t))
+	return p
 
 
 ## Keine eigenen Ereignisse.

@@ -1,12 +1,12 @@
 # Story 006: Zustandsabschnitt `engpass` schreiben und lesen
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story füllt `abschnitt_schreiben` und `abschnitt_lesen` der Hülle: Schlüs
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-31** GIVEN zwei Zustände mit denselben Wartenden, eingereiht als S3, S1, S2 beziehungsweise S1, S2, S3, und Abweichungen an (2, 3) und (1, 5), WHEN gespeichert wird, THEN sind beide Schlüssel bitgleich: Version 1, Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`, mit `anfrage_t`, `stau_seit` und Grundsätzen.
-- [ ] GIVEN einen geschriebenen Abschnitt, WHEN er gelesen und erneut geschrieben wird, THEN ist das Ergebnis bitgleich; `stau_seit` und `belegt` haben die gespeicherten Werte, nichts wird neu berechnet.
-- [ ] GIVEN einen Abschnitt mit unbekannter Version oder abgeschnittenen Daten, WHEN `abschnitt_lesen` ruft, THEN gibt es `false` zurück und lässt den Zustand unverändert.
+- [x] **AC-31** GIVEN zwei Zustände mit denselben Wartenden, eingereiht als S3, S1, S2 beziehungsweise S1, S2, S3, und Abweichungen an (2, 3) und (1, 5), WHEN gespeichert wird, THEN sind beide Schlüssel bitgleich: Version 1, Paare nach (Besitzer, Hafen), Warteschlangen nach `quelle`, mit `anfrage_t`, `stau_seit` und Grundsätzen.
+- [x] GIVEN einen geschriebenen Abschnitt, WHEN er gelesen und erneut geschrieben wird, THEN ist das Ergebnis bitgleich; `stau_seit` und `belegt` haben die gespeicherten Werte, nichts wird neu berechnet.
+- [x] GIVEN einen Abschnitt mit unbekannter Version oder abgeschnittenen Daten, WHEN `abschnitt_lesen` ruft, THEN gibt es `false` zurück und lässt den Zustand unverändert.
 
 ---
 
@@ -76,7 +76,7 @@ Die Story füllt `abschnitt_schreiben` und `abschnitt_lesen` der Hülle: Schlüs
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_abschnitt_test.gd` (5 Tests, grün)
 
 ---
 
@@ -84,3 +84,14 @@ Die Story füllt `abschnitt_schreiben` und `abschnitt_lesen` der Hülle: Schlüs
 
 - Depends on: `production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md`, `production/epics/simulationskern/story-014-pruefsumme.md`
 - Unlocks: `production/epics/engpass/story-033-integration-speichern-laden-nachholen.md`
+
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14. Suite 1757 Tests grün (Exit 0).
+
+- AC-31: `test_ac31_einreihfolge_bitgleich`; Rundlauf: `test_rundlauf_bitgleich`, `test_leerer_zustand`; Fehlerfälle: `test_fehlerfaelle_lassen_zustand_unveraendert`; Kopie: `test_kopie_ist_tief`.
+- Entscheidungen: (1) Besitzer mit Standard-Grundsätzen werden nicht geschrieben, damit ein bloßes Lesen über `grundsaetze()` den Schlüssel nicht ändert. (2) Warteschlange wird beim Schreiben nach (`quelle`, Schiff) sortiert; Lesen verlangt nicht absteigende `quelle`. (3) `EngpassZustand` bekam Zugriffe `paar_schluessel`, `grundsatz_besitzer`, `paar_zu_schluessel`, `grundsaetze_setzen`, `schluessel_besitzer`, `schluessel_hafen`. (4) `Engpass.kopieren` kopiert den Zustand tief.
+- Offen: Prüfung „Abweichung ungleich `start_kais`“ beim Lesen fehlt (die Hülle hat im Test keine Welt); gehört zu Story 025/022.

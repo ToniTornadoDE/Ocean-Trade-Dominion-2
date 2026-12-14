@@ -130,6 +130,43 @@ func paar_anzahl() -> int:
 	return _paare.size()
 
 
+## Besitzer des Paarschlüssels (siehe [method paar_schluessel]).
+static func schluessel_besitzer(schluessel: int) -> int:
+	return schluessel / PAAR_FAKTOR
+
+
+## Hafenkennung des Paarschlüssels.
+static func schluessel_hafen(schluessel: int) -> int:
+	return schluessel % PAAR_FAKTOR
+
+
+## Schlüssel aller Paare, aufsteigend nach (Besitzer, Hafen).
+func paar_schluessel() -> Array[int]:
+	var liste: Array[int] = []
+	liste.assign(_paare.keys())
+	liste.sort()
+	return liste
+
+
+## Besitzer mit eigenem Grundsätze-Eintrag, aufsteigend.
+func grundsatz_besitzer() -> Array[int]:
+	var liste: Array[int] = []
+	liste.assign(_grundsaetze.keys())
+	liste.sort()
+	return liste
+
+
+## Das Paar zum Schlüssel aus [method paar_schluessel].
+func paar_zu_schluessel(schluessel: int) -> EngpassPaar:
+	return _paare.get(schluessel, null)
+
+
+## Setzt die Grundsätze eines gültigen Besitzers; ein ungültiger Besitzer wird ignoriert.
+func grundsaetze_setzen(besitzer: int, g: EngpassGrundsaetze) -> void:
+	if besitzer_gueltig(besitzer):
+		_grundsaetze[besitzer] = g
+
+
 ## Tiefe Kopie des ganzen Zustands für den Fork.
 func kopieren() -> EngpassZustand:
 	var z: EngpassZustand = EngpassZustand.new()

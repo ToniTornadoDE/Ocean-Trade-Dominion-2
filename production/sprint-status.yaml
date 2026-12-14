@@ -1644,11 +1644,11 @@ stories:
     name: "Zustandsabschnitt engpass schreiben und lesen"
     file: "production/epics/engpass/story-006-zustandsabschnitt-schreiben-lesen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf engpass-005"
-    completed: ""
+    completed: "2026-12-14"
   - id: "fracht-012"
     name: "Ereignis fracht_entsteht"
     file: "production/epics/fracht/story-012-ereignis-fracht-entsteht.md"

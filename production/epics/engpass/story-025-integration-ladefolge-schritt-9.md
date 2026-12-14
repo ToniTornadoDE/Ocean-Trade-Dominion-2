@@ -37,6 +37,7 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 - [ ] GIVEN einen Spielstand mit Wartenden an Hafen 2 und neue Regeldaten mit höherem `start_kais`, WHEN geladen wird, THEN protokolliert das Aufrufprotokoll Schritt 8 (Wegplan) vor Schritt 9 (Zuweisung mit `kai_zugewiesen`) vor Schritt 10 (Invarianten) vor dem Wirken der Journal-Einträge.
 - [ ] GIVEN ein zugewiesenes Schiff, WHEN `kai_zugewiesen` im Schritt 9 läuft, THEN lädt es über das echte Fracht den Wegplan des Besitzers.
 - [ ] GIVEN Regeldaten mit `umstieg_grenze_teu` 599 bei `kapazitaet_max` 300, WHEN das Spiel startet, THEN startet es nicht, und beide Plätze bleiben unberührt.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus engpass/006) Beim Lesen des Abschnitts `engpass` mit Welt gilt eine gespeicherte Kai-Abweichung, die gleich `start_kais` des Hafens ist, als ungültig (oder wird verworfen, wie das GDD es festlegt); belegt mit einem Stand, dessen Abweichung `start_kais` entspricht.
 
 ---
 
