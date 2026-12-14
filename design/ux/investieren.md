@@ -1,8 +1,8 @@
 # UX Spec: Investieren
 
-> **Status**: Ready for Review
+> **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: Linien-Vorschau im Takt-Schritt; Wortlaute von Region und Nach dem Schiffskauf auf Investitionen und Netzstile verwiesen; Platzhalter-Schrift als bekannter offener Punkt); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09 zu IV-OQ-7 und IV-OQ-8: Nachweis-Zeile nur bei Eingriffs-ID ungleich 0 mit Reihenfolge nach UR8, Kerbe bei Kai und Linie in Knochen-Zwei, Region nur „Gekauft: …“; IV-OQ-6 erledigt); zuvor 2026-12-09 (UX-Review: UR12, N18, Kerbe); zuvor 2026-12-08 (Nachzug aus `design/ux/interaction-patterns.md` und `design/accessibility-requirements.md`: „Kaufen“ als Knochenweiß-Fläche, E6; Linien-Einträge nach dem Schiffskauf auf `zeile_h`, PB1 A; Schalter für reduzierte Bewegung, BF3 B; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: Besuche mit Geld in der Kasse oder mit einem Engpass, den nur ein Kauf löst (`design/player-journey.md`, Phasen 2 „Orientierung“ und 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -129,6 +129,9 @@ Beispiel Schiffskauf. Die Nachweis-Zeile („Nachweis: ja“ bzw. „Ohne eigene
 │ Nochmal tippen entfernt.     │ (UR12)
 │ [Abbrechen] [Weiter: Takt …] │
 └──────────────────────────────┘
+│ ‹ Zurück  Neue Linie · Takt  │ Kopf: Häfenfolge, Preis
+│ ─ Rotterdam → Dakar · 12 h   │ Linien-Vorschau, etwa 94 dp,
+│   2 Schiffe nötig            │ nur lesen
 ╞══════════════════════════════╡ daumen_oben (Takt)
 │ (24 h)(12 h)(8 h)(6 h)       │ Feld 96: Stufen-Chips mit Ringen
 │ Frei: 1 Schiff · fehlt 1     │ und Bedarf (panels.md T)
@@ -167,8 +170,9 @@ Beispiel Schiffskauf. Die Nachweis-Zeile („Nachweis: ja“ bzw. „Ohne eigene
 - **Hafen bei Schiff und Kai (H A).** Ist der Hafen bekannt (Verweis, Hafen-Panel, „Kai bauen“), öffnet der Streifen direkt. Aus Kontor oder Bogen öffnet zuerst die Hafenwahl mit genau einem Hafen; ein Treffer wählt, „Weiter“ öffnet den Streifen. Ein Kaikauf ist immer +1. Häfen mit 4 Kais sind beim Kaikauf nicht wählbar (hohl).
 - **Hafenwahl.** Sheet fest auf `sheet_min` (17 Regel 19). Kopf: Aufforderung, die gewählten Häfen in ihrer Reihenfolge als Lesezeile („1 Rotterdam · 2 Dakar“) und darunter der Satz „Nochmal tippen entfernt.“; auf der Karte Ziffern. Einen Hafen entfernt der Spieler nur durch erneutes Antippen auf der Karte (Liniennetz und Takt); es gibt keine Entfernen-Einträge (UR12, Entscheidung des Nutzers 2026-12-09). Knopfzeile: „Abbrechen“ links, „Weiter: Takt wählen“ rechts, frei bei 2 bis 4 Häfen.
 - **Takt (T A).** Ein Feld 96 dp aus vier Stufen-Chips 24/12/8/6 h mit Ringen und Schiffsbedarf, darunter die Bedarf-Zeile (wie `panels.md` T). Kopf: Häfenfolge, Preis „unabhängig von der Länge“. Knopfzeile: „‹ Häfen“ links (Auswahl bleibt), „Weiter“ rechts öffnet den Streifen.
-- **Region.** Kopf mit Regionsname; Streifen mit Preis, Kasse danach, wählbaren Häfen, Preis der nächsten Region und „Nicht rückbaubar.“.
-- **Nach dem Schiffskauf (NS A).** Kopf: Klasse, Ort, „kostet Betrieb“. Listenbereich mit den eigenen Linien (bis 12), Fehlbedarf zuerst, dann nach Nähe; mindestens ein Eintrag hoch (`liste_min`). Ein Tipp wählt die Linie; das eine Feld darunter zeigt „4 → 5 Schiffe“ mit Prognose-Zeile (genau ein Kandidat, 17 Regel 14). Knopfzeile: „Später“ links, „Schiffszahl setzen“ rechts.
+- **Linien-Vorschau im Takt-Schritt (Entscheidung des Nutzers 2026-12-14).** Zwischen Kopf und `daumen_oben` bleibt auf REF etwa 94 dp frei. Dort steht eine Vorschau der künftigen Linie als Lesezone, über `daumen_oben` und darum ohne Treffer (17 Regel 1). Inhalt von oben: Linienzeichen (Strich) vor der Häfenfolge in gewählter Reihenfolge („Rotterdam → Dakar“); Takt: ohne Wahl „Takt wählen“, mit Wahl die gewählte Stufe („12 h“); darunter der Schiffsbedarf dieser Stufe („2 Schiffe nötig“). Eine neue Linie hat noch keinen geltenden Takt; darum steht nur die gewählte Stufe (IV-OQ-12). Die Vorschau wechselt mit jeder Wahl ohne Übergang. Daten: gewählte Häfen und Takt-Stufe (17, eigener Zustand), Bedarf je Takt-Stufe (Liniennetz und Takt, Data Requirements). Auf SE und 320 ist der freie Raum kleiner: Passt die Vorschau nicht, entfällt zuerst die Bedarf-Zeile (sie steht ohnehin im Takt-Feld), dann die ganze Vorschau; der Kopf scrollt nicht ihretwegen. Farbe und Form des Linienzeichens einer noch nicht gekauften Linie sind offen (IV-OQ-12).
+- **Region.** Kopf mit Regionsname; Streifen mit Preis, Kasse danach, wählbaren Häfen, Preis der nächsten Region und „Nicht rückbaubar.“. Inhalt und Wortlaut des Streifens (Häfen und Preis der Region) gehören Investitionen und Netzstile (UI Requirements, UI-5); diese Spec übernimmt ihn, sobald er dort steht (IV-OQ-2).
+- **Nach dem Schiffskauf (NS A).** Kopf: Klasse, Ort, „kostet Betrieb“. Inhalt und Wortlaut des Kopfs gehören Investitionen und Netzstile (UI Requirements, UI-4); diese Spec übernimmt ihn, sobald er dort steht (IV-OQ-2). Listenbereich mit den eigenen Linien (bis 12), Fehlbedarf zuerst, dann nach Nähe; mindestens ein Eintrag hoch (`liste_min`). Ein Tipp wählt die Linie; das eine Feld darunter zeigt „4 → 5 Schiffe“ mit Prognose-Zeile (genau ein Kandidat, 17 Regel 14). Knopfzeile: „Später“ links, „Schiffszahl setzen“ rechts.
 
 ### Component Inventory
 
@@ -300,12 +304,12 @@ Eingabe: nur Touch, ein Finger, wie `hauptbildschirm.md`.
 | Kais je Hafen, `kais_max` | Häfen und Umschlag | lesen | „3 von 4“, nicht wählbar bei 4 |
 | Nachweis-Hinweis | Nachweis (`investitionen_nachweis_max`) | lesen | nur `linie_kaufen`, `kai_kaufen`: „Nachweis: ja“ bzw. „Ohne eigenen Nachweis“ |
 | Nachweis-Warnung | `LesesichtPort`, `verdraengt_bei_naechstem_eingriff`; Hinweistext von Nachweis („Hinweis vor dem Bestätigen“) | lesen | nur `linie_kaufen`, `kai_kaufen`; Zeile im Streifen bei „wahr“ (17 Regel 10, N18) |
-| Bedarf je Takt-Stufe, freie Schiffe | Liniennetz und Takt, Schiffe und Reisen | lesen | Takt-Feld, Bedarf-Zeile |
+| Bedarf je Takt-Stufe, freie Schiffe | Liniennetz und Takt, Schiffe und Reisen | lesen | Takt-Feld, Bedarf-Zeile, Linien-Vorschau |
 | eigene Linien mit Schiffszahl und Bedarf | Liniennetz und Takt | lesen | Nach dem Schiffskauf |
 | Prognose | Prognose | lesen | nur Nach dem Schiffskauf, nur bei Wahl |
 | Annehmbarkeit | `kauf_vorpruefen`, `KommandoPort.kommando_pruefen` | lesen (wirkungsfrei) | je Eintrag und vor „Kaufen“ |
 | Zustand des Kerns | `LesesichtPort.kern_status()` | lesen | |
-| gewählte Häfen, Takt-Stufe, gewählte Linie, „Gekauft“-Zeile | 17 | eigener Zustand | nur im offenen Blatt |
+| gewählte Häfen, Takt-Stufe, gewählte Linie, „Gekauft“-Zeile | 17 | eigener Zustand | nur im offenen Blatt; Häfenfolge und Stufe auch in der Linien-Vorschau |
 | Kauf, Schiffszahl | `KommandoPort.kommando_senden` | **schreiben** (ein Kommando) | `schiff_kaufen`, `kai_kaufen`, `linie_kaufen`, `region_erschliessen`, `schiffszahl_setzen` |
 
 - **Auslöser.** 17 liest alle Lesewerte beim Öffnen jeder Oberfläche und bei jedem neuen Snapshot; bei unveränderter Snapshot-ID prüft 17 nicht erneut (17 Regel 9). Jeder Kauf-Eintrag wird dabei mit `kauf_vorpruefen` geprüft, die Nachweis-Warnung vor dem Bestätigen gelesen (17 Regel 10).
@@ -425,6 +429,12 @@ Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand,
 
 Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
 
+**Bekannte offene Punkte (sperren die Freigabe nicht, Stand 2026-12-14):**
+
+- **Schrift.** Schriftfamilie und Schriftgrößen der Mockups sind Platzhalter, weil Art Bible Abschnitt 7 offen ist.
+- **Linien-Vorschau.** `investieren-takt.png` zeigt den Raum über dem Feld noch leer; maßgeblich ist die Beschreibung in Layout Zones (IV-OQ-12).
+- **Wortlaute.** Den Text des Streifens „Region erschließen“ und des Kopfs nach dem Schiffskauf legt Investitionen und Netzstile fest (UI-4, UI-5); dort stehen bisher nur Inhalte, kein Wortlaut (IV-OQ-2).
+
 ---
 
 ## Open Questions
@@ -441,6 +451,7 @@ Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen un
 | IV-OQ-8 | ~~Kerbe nach Kauf: B4 schließt Käufe aus; welcher Eintrag trägt die Kerbe bei Linie und Region?~~ **Entscheidung des Nutzers 2026-12-09:** Investitionen und Netzstile Game Feel (IZ1) gilt; B4 in `interaction-patterns.md` ist nachgezogen. Bei einer Linie trägt der neue Linien-Eintrag die Kerbe, beim Kai der Eintrag des Kaufs; eine Region bekommt keine Kerbe, nur die Kopfzeile „Gekauft: …“. Die Kerbe steht in Knochen-Zwei (BP-OQ-10). Investitionen und Netzstile Game Feel ist nachgezogen. | – | erledigt |
 | IV-OQ-9 | „Nach dem Schiffskauf“ ist Ebene 2 ohne „‹ Zurück“; 17 Regel 5 gibt jeder Ebene 2 „‹ Zurück“, AC-30 lässt die Systemgeste in Ebene 2 wie „‹ Zurück“ wirken. Gilt die Ausnahme, und was tut die Systemgeste dort? Offen auch der Übergang, mit dem die Oberfläche die Ebene 2 ersetzt: 17 Visual/Audio kennt nur „Ebene 2 ersetzt Ebene 1“ (150 ms Überblendung). | Nutzer, `ux-designer` | vor `/create-epics` |
 | IV-OQ-10 | „Abbrechen“ in der Hafenwahl mit einem Hafen: 17 Regel 19 regelt „Abbrechen“ nur für die Form „Wählen“. Führt es zur Liste des Blatts oder, wenn die Hafenwahl aus „Hafen: X · ändern ›“ kam, zurück zum Streifen mit dem bisherigen Hafen? | Nutzer, 17 | vor `/create-epics` |
+| IV-OQ-12 | Linien-Vorschau im Takt-Schritt (2026-12-14): Welches Linienzeichen trägt eine noch nicht gekaufte Linie, und in welcher Farbe? 17 Visual/Audio erlaubt die Hausfarbe nur im Bogenkopf und als Linienzeichen in Listen; die Vorschau ist keine Liste. Keine Lesesicht nennt das Zeichen einer künftigen Linie. Bis dahin: Strich in Knochenweiß. | `art-director`, Karte und Netzdarstellung | vor dem ersten UI-Spike |
 | IV-OQ-11 | IV8 ist in dieser Spec und in der Git-Historie nirgends definiert; der Verweis „IZ1 A … (damit IV8)“ zeigt vermutlich auf die Frage, wohin das Blatt nach einem Kauf zurückkehrt. Lücke: IV8 nachtragen oder den Verweis streichen. | `ux-designer` | **Erledigt (2026-12-09):** Der Verweis „damit IV8“ ist gestrichen; eine Entscheidung IV8 gibt es nicht. |
 
 **Bereits entschieden (Nutzer, 2026-12-08):** In IV1 bis IV4, IV7 und IV9 gilt 17; die Fach-GDDs haben nachgezogen (IV-OQ-1).

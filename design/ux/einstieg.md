@@ -449,6 +449,7 @@ Kopf auf REF, Meldung L4: Titel 570–614, Grund 614–638, Satz 638–677. Auf 
 - **Kopf** darüber: Titelzeile 44 („Deine Reederei“), Namensfeld 48, 8 dp, Hinweiszeile 24 (Platz auch vor dem ersten Antippen), Hausfarbe 24; zusammen 148 dp. Oberkante des Blatts = H − `safe_u` − Bedienbereich − 148.
 - **`daumen_oben` des Blatts** nach 17 Formel `daumen_oben`: H − `safe_u` − max(Drittel, Bedienbereich). Abweichend von 17 Formel `bedien_h` (Felder plus Knopfzeile) zählt der Bedienbereich hier von der Oberkante der Tupfen bis H − `safe_u`, mit den Lesezeilen Heimathafen und Endgültigkeit und der Link-Zeile, weil 18 sie unter die Tupfen ordnet. Reicht das Drittel nicht, wächst der Daumenbereich wie im Brennpunkt-Sheet (506 / 303 / 204); so liegt die Tupfenreihe auf jedem Fixture unter `daumen_oben`.
 - **Namensfeld über `daumen_oben`:** Ausnahme von 17 Regel 1 nach Muster E7. Ein Tipp aufs Feld öffnet die Tastatur, und die Tastatur ersetzt den Daumenbereich (17 Regel 13); das Feld löst kein Kommando aus.
+- **Namensvergleich.** Der Vergleich mit anderen Namen (auch `ki_name`) behandelt `’` (U+2019, iOS setzt ihn automatisch) und `'` (U+0027) gleich, dazu Groß- und Kleinschreibung und ß/ss (Reederei-Identität Regel 3, `name_vergleich`, AC-22; Entscheidung des Nutzers 2026-12-14). Das Feld zeigt und speichert den Namen wie eingegeben.
 
 | Fixture | Oberkante Blatt | Namensfeld | Tupfen | Knopf | Link | `daumen_oben` Drittel | `daumen_oben` des Blatts |
 | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
@@ -597,7 +598,7 @@ Meldebildschirm und Uhr-Rückfrage:
 | **Bewegung reduzieren** | Kontor → „Darstellung“ → „Bewegung reduzieren“ An oder System mit Systemwert | Abdeckung, Ring, Karte und Übergänge sofort im Endzustand; Wartezeit nach Nachweis 0 ms | 19 Visual/Audio, Regel 9; BF3 B |
 | **Querformat** | Gerät quer | Hinweis von 17 über allem; im Hochformat derselbe Schritt | 19 Edge Cases |
 | **Kleines Gerät 320 × 568** | B = 320 | Textkarte 288 dp breit, Text 256 dp (etwa 39 Zeichen je Zeile): Schritte 5, 6, T2-2 und T2-1 bei Engpass, Frachtberg und Unterbesetzt haben 3 Zeilen, T2-1 bei Hinkt und Fährt fast leer 2 Zeilen; Karte endet bei 488, Knöpfe 424–472; Tupfen in zwei Reihen; Anleitungsschritte brechen auf 2 Zeilen um | Layout Zones |
-| **130 %** | Schriftrollen × 1,3 (Testbuild) | Karte wächst nach oben, Text höchstens 6 Zeilen, dann Scrollen in der Karte; Knopfzeile unverändert; „Überspringen“ und „Los geht’s“ stehen ungekürzt (brechen nach K9 im Knopf um) | 19 UI Requirements; BF2 A |
+| **Größere Schrift (bis 200 %)** | Textgröße nach 17 Regel 25 (Systemgröße oder Feld „Textgröße“; Testbuild × 1,3 bis × 2,0) | Karte wächst auch über 130 % nach oben, Text höchstens 6 Zeilen, dann Scrollen in der Karte; Knopfzeile unverändert; „Überspringen“ und „Los geht’s“ stehen ungekürzt (brechen nach K9 im Knopf um) | 19 UI Requirements; BF2 A |
 | **Einstieg wiederholen** | Kontor-Eintrag | Stapel schließt; Karte ruft „Welt“, wenn Nahsicht; Teil 1 ab Schritt 1; Werte bleiben true | 19 Regeln 5, 13 |
 
 ---
@@ -744,7 +745,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | „Exportieren“ gesperrt (Menü ohne Speicher) | 40 % (WCAG 1.4.3 ausgenommen), Grund in voller Deckkraft Knochenweiß 7,51:1 | L3 |
 | Zustand nie nur über Farbe | Der Text nennt jedes Element; die Schrittanzeige ist Text; der gewählte Tupfen hat Ring, Häkchen und Farbnamen (18 Visual) | Graustufen-Probe |
 | Signalfarbe | keine in Teil 1, Anleitung, Ladebildschirm; Zinnober nur an der echten Marke in T2-1, Messing nur an der echten Prognose-Zeile in T2-2 | 19 Visual/Audio |
-| Textgröße | feste Größen, Layout hält 130 % (BF2 A) | Build × 1,3 auf 320 × 568 |
+| Textgröße | nach 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Systemgröße oder Feld „Textgröße“, bis 200 %; die Textkarte wächst nach oben, die Knopfzeile bleibt; ersetzt „feste Größen, 130 %“ (BF2 A) | Builds × 1,3 und × 2,0 auf 320 × 568; Einstieg AC-25 |
 | Reduzierte Bewegung | alles sofort; Wartezeit nach Nachweis 0 ms | Schalter „Darstellung“ (BF3 B) |
 | Lesezeit | kein Selbstlauf; jeder Teil wiederholbar (Kontor → „Einstieg wiederholen“) | 19 Game Feel |
 | Kognitive Last | ein Element je Schritt, höchstens 6 Schritte; höchstens drei Sätze je Karte, T2-1 hat drei (Entscheidung des Nutzers 2026-12-10, EI-UX-OQ-1; Review-Befund 7; nachgezogen in 19 UI Requirements) | – |

@@ -1,8 +1,8 @@
 # UX Spec: Panels
 
-> **Status**: Ready for Review
+> **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: PN-OQ-11 entschieden, „Zur Linie ›“ beim ausscheidenden Schiff, solange die Linie besteht; Infokarte Fremde Linie und Platzhalter-Schrift als bekannte offene Punkte); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“, Schwerpunkt Phase 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -231,7 +231,7 @@ Mockup: `design/ux/mockups/panels-block3.png` (Bilder 1 bis 8; Stand 2026-12-09:
 | ---- | ---- | ---- |
 | Zugeteilt | Schiff fährt für eine Linie | Lesezeilen Linie und Richtung, Ziel und Ankunft, Ladung; Umriss-Knopf „Zur Linie ›“ |
 | 8 · Unzugeteilt | Reede, Überführung oder Linie aufgelöst | ohne „Zur Linie“; Lesezeilen sagen, wo es liegt oder wohin es die laufende Reise beendet: auf Reede „Frei auf Reede in Hafen X“ ohne Richtungszeile (Schiffe und Reisen AC-57) |
-| Ausscheidend | `ausscheidend` (nach dem Senken der Schiffszahl) | Lesezeilen „Scheidet aus der Linie X aus“ und „Danach frei auf Reede in Hafen X“; mit Ladung dazu „Ladung geht bei Ankunft zurück an den Hafen.“ (Schiffe und Reisen, UI Requirements, AC-57). Ob „Zur Linie ›“ steht, ist offen (PN-OQ-11) |
+| Ausscheidend | `ausscheidend` (nach dem Senken der Schiffszahl) | Lesezeilen „Scheidet aus der Linie X aus“ und „Danach frei auf Reede in Hafen X“; mit Ladung dazu „Ladung geht bei Ankunft zurück an den Hafen.“ (Schiffe und Reisen, UI Requirements, AC-57). Besteht die Linie noch (Schiffszahl gesenkt, Schiffe und Reisen Regel 6), steht der Umriss-Knopf „Zur Linie ›“; die Lesezeile „Scheidet aus der Linie X aus“ ist der Hinweis, ein eigener Knopftext entfällt. Nach `linie_aufgeloest` (Schiffe und Reisen Regel 16) steht kein „Zur Linie“, die Lesezeilen bleiben (PN-OQ-11, entschieden 2026-12-14) |
 | Zustand ändert sich bei offenem Panel | neuer Snapshot | Lesezeilen folgen ohne Übergang |
 
 **Fremde Linie**
@@ -389,7 +389,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **PN-8 (Senden)** Mit `FAKE_KERN` 300 ms und „angenommen“ für `takt_setzen`: Druckzustand, dann „Wird gesichert“, danach ist „8 h“ die Stufe mit „gilt“ und das Feld zeigt Kerbe und „Maßnahme gesetzt“; das Panel bleibt offen.
 - [ ] **PN-9 (Abgelehnt)** Mit Antwort `zu_wenig_schiffe` steht „Nur 1 freies Schiff.“ in Knochenweiß im Feld, die Wahl bleibt, kein Element bewegt sich (zwei Screenshots im Abstand von 200 ms sind gleich).
 - [ ] **PN-10 (Auflösen)** Ein Tipp auf „Linie auflösen“ öffnet in 150 ms den Streifen mit der Zahl der Schiffe und „unzugeteilt“; eine Wahl ist verworfen; `FAKE_KERN` hat kein Kommando erhalten. „Abbrechen“ stellt das Panel ohne Wahl wieder her. „Auflösen“ sendet `linie_aufloesen`; nach Annahme ist der Stapel geschlossen.
-- [ ] **PN-11 (Schiff)** Aus „Schiffe dieser Linie“ öffnet das Schiffs-Panel als Ebene 2 mit „‹ Zurück“; „Zur Linie ›“ öffnet das Linien-Panel als Ebene 2. Ein unzugeteiltes Schiff hat kein „Zur Linie“. Ein ausscheidendes Schiff mit Ladung zeigt „Scheidet aus der Linie X aus“, „Danach frei auf Reede in Hafen X“ und „Ladung geht bei Ankunft zurück an den Hafen.“
+- [ ] **PN-11 (Schiff)** Aus „Schiffe dieser Linie“ öffnet das Schiffs-Panel als Ebene 2 mit „‹ Zurück“; „Zur Linie ›“ öffnet das Linien-Panel als Ebene 2. Ein unzugeteiltes Schiff hat kein „Zur Linie“. Ein ausscheidendes Schiff mit Ladung zeigt „Scheidet aus der Linie X aus“, „Danach frei auf Reede in Hafen X“ und „Ladung geht bei Ankunft zurück an den Hafen.“; solange seine Linie besteht, steht „Zur Linie ›“ und öffnet das Linien-Panel. Ein ausscheidendes Schiff einer aufgelösten Linie hat kein „Zur Linie“ (PN-OQ-11).
 - [ ] **PN-12 (Fremde Linie)** Die Infokarte hat keinen Knopf; ein Tipp auf sie wirkt nicht; sie schließt über Griff oder Karte.
 - [ ] **PN-13 (Farbe)** In einem Graustufen-Screenshot sind gewählt, gilt, gesperrt, gesetzt und Plus unterscheidbar.
 - [ ] **PN-14 (Belege)** Screenshots `pn-hafen.png`, `pn-hafen-ohne-bp.png`, `pn-linie.png`, `pn-takt-gewaehlt.png`, `pn-zaehler-grenze.png`, `pn-gesetzt.png`, `pn-abgelehnt.png`, `pn-streifen.png`, `pn-schiff.png`, `pn-schiff-ausscheidend.png`, `pn-fremd.png`, `pn-klein.png`, `pn-n18.png` (Fixture `EO_REF`, `FAKE_LS` wahr), `pn-n18-klein.png` (`EO_KLEIN`), `pn-n18-streifen.png`, `pn-klein-130.png` liegen in `production/qa/evidence/`.
@@ -412,6 +412,12 @@ Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand,
 
 Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
 
+**Bekannte offene Punkte (sperren die Freigabe nicht, Stand 2026-12-14):**
+
+- **Schrift.** Schriftfamilie und Schriftgrößen der Mockups sind Platzhalter, weil Art Bible Abschnitt 7 offen ist.
+- **Infokarte Fremde Linie.** `interaction-patterns.md` nennt sie nur als Beispiel der Variante „ohne Knopfzeile“ von R1; ein eigenes Muster (Infokarte ohne Bedienung, Linienzeichen Fremd 1, erklärender Satz) fehlt in der Bibliothek (Component Inventory, „Lücke der Bibliothek“). Besitzer `ux-designer`, vor `/create-epics`.
+- **Ausscheidendes Schiff.** Kein Mockup zeigt das Schiffs-Panel „Ausscheidend“ mit „Zur Linie ›“ (PN-OQ-11).
+
 ---
 
 ## Open Questions
@@ -428,7 +434,7 @@ Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen un
 | PN-OQ-8 | ~~Muster für die Pattern-Bibliothek: Stufen-Chips, Zähler mit Ziel, Bestätigungsstreifen (destruktiv), scrollender Kopf.~~ **Erledigt:** `interaction-patterns.md` führt E4, E5, B1 und den scrollenden Kopf in R1 und L1 (Component Inventory). Offen bleibt nur „Infokarte ohne Knöpfe“, die die Bibliothek als Lücke führt (Gaps & Patterns Needed). | `ux-designer` | Infokarte: mit PB-OQ-2 |
 | PN-OQ-9 | **Erledigt (2026-12-09):** B1 ist an Z3 angeglichen (`interaction-patterns.md`, UX-Review Lauf 1). Früher: Pattern B1 sagte „Abbrechen … die Eingaben davor bleiben“; Z3 und 17 Regel 7 verwerfen eine Wahl beim Öffnen des Streifens, „Abbrechen“ zeigt das Panel ohne Wahl. B1 an Z3 angleichen. | `ux-designer` (Pattern-Bibliothek) | vor `/create-epics` |
 | PN-OQ-10 | GDD-Nachzug, hier nicht geändert: 17 Regel 5 sagt, „Abbrechen“ zeige das Sheet „wieder wie vorher“; Regel 7 (Z3) verwirft eine Wahl. Regel 5 auf „wie vorher, ohne Wahl“ angleichen. | Nutzer, `game-designer` (17) | vor `/create-epics` |
-| PN-OQ-11 | Ausscheidendes Schiff: Zeigt das Schiffs-Panel „Zur Linie ›“, solange es noch für die Linie fährt? Schiffe und Reisen und 17 regeln es nicht. | Schiffe und Reisen, `ux-designer` | vor `/create-epics` |
+| PN-OQ-11 | ~~Ausscheidendes Schiff: Zeigt das Schiffs-Panel „Zur Linie ›“, solange es noch für die Linie fährt? Schiffe und Reisen und 17 regeln es nicht.~~ **Entschieden (Nutzer, 2026-12-14):** Ja, solange die Linie besteht. Begründung: Nach dem Senken der Schiffszahl (Schiffe und Reisen Regel 6) bleibt die Linie, und das Schiff kann über eine höhere Schiffszahl zurückgeholt werden (Schiffe und Reisen, Edge Case „ausscheidendes Schiff zurückgeholt“); der Weg zum Linien-Panel ist dann der Weg zur Rücknahme. Den Hinweis trägt die vorhandene Lesezeile „Scheidet aus der Linie X aus“ (Schiffe und Reisen, UI Requirements). Nach `linie_aufgeloest` (Regel 16) gibt es keine Linie mehr, darum kein „Zur Linie“. Schiffe und Reisen widerspricht nicht, es schweigt; Nachzug dort (UI Requirements) und in 17 (Tabelle der Oberflächen, Schiffs-Panel) offen. | Schiffe und Reisen, `game-designer` (17) | erledigt (GDD-Nachzug offen) |
 | PN-OQ-12 | ~~320 × 568: Die N18-Warnung als unterste Lesezeile kann im Kopf weggescrollt sein.~~ **Entschieden (UR14, 2026-12-09):** Erscheint die Warnung, springt der Kopf ohne Animation an sein Ende; sie steht direkt über `daumen_oben` (Layout, States, PN-15). Steht zugleich „Ohne eigenen Nachweis“ (nur Brennpunkt-Sheet) und reicht der Platz nicht, springt der Kopf auf die Warnung (UR16, Entscheidung des Nutzers 2026-12-09). **Erledigt:** 17 Regel 10 nennt UR14 (Commit 9627655b) und UR16 (Nachzug 2026-12-09). | `ux-designer`, 17 Regel 10 | erledigt |
 
 **Bereits entschieden (Nutzer, 2026-12-07):** In P1 bis P7 gilt 17; die Fach-GDDs ziehen nach. P8, A und Z1 bis Z3 sind neue Festlegungen dieser Spec mit Nachzügen in den genannten GDDs. **Alle Nachzüge sind erledigt** (Stand 2026-12-09, per Grep belegt): Liniennetz und Takt nennt P1 bis P4 und A (Header, AC-69, AC-72, AC-73, AC-75, UI Requirements), Schiffe und Reisen P1, P5, P8 und Z2 (Header, UI Requirements, AC-58), Engpass und Grundsätze P1, P6 und P7 (Header, UI Requirements), 17 Z3 in Regel 7, P8 und N18 in Regel 10 und Z1 in den Edge Cases.

@@ -1,8 +1,8 @@
 # UX Spec: Kontor
 
-> **Status**: Ready for Review
+> **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
+> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: neunter Kontor-Eintrag „Spielstand“ ausdrücklich genannt; Feld im Darstellung-Sheet 80 dp auf allen Bildern; Wortlaut des Dispo-Bands auf Wirtschaft und Abrechnung verwiesen; Petrol-Pille „Weiter“ und Platzhalter-Schrift als Klarstellungen); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidung des Nutzers 2026-12-09: Systemgeste im Bogen der Folge wirkt wie Griff und „Weiter“ (UR18, KZ4); KO-OQ-7, KO-OQ-9 und KO-OQ-11 erledigt); zuvor 2026-12-09 (UX-Review: UR2–UR4, Darstellung-Zustände; Feld „Bewegung reduzieren“, zweizeiliger Chip-Betrag, Geräte-Speicher ohne Schreibrecht; veraltete Verweise auf 17 nachgezogen); zuvor 2026-12-08 (Nachzug aus `design/accessibility-requirements.md`: Eintrag und Sheet „Darstellung“, BF3 B; Kredit und Tilgen schließen zur Herkunft, KZ1; Zugänglichkeitsstufe festgelegt)
 > **Journey Phase(s)**: jeder Besuch: nach den Brennpunkten oder wenn die Kasse auffällt; der Abrechnungsbogen nach einem Stichtag in der Folge (`design/player-journey.md`, Phasen 2 „Orientierung“ bis 5 „Gewohnheit“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -155,9 +155,13 @@ Mockup: `design/ux/mockups/kontor-block2.png` (Stand 2026-12-09: 9 Einträge, Ko
 ├──────────── ═ ───────────────┤
 │ ‹ Zurück  Darstellung        │ Titel 44
 ╞══════════════════════════════╡ daumen_oben 555,7
-│ Bewegung reduzieren          │ Feld, zeile_h 60 (SE, 320: 80)
+│ Bewegung reduzieren          │ Feld 80 auf allen Bildern: Name 18
+│                              │ + Segmente 44 + Abstand
 │ (▓System▓)(  An  )(  Aus  )  │ Segmente 44 (E9), gewählt gefüllt
-│ Gilt nur auf diesem Gerät.   │ Lesezeile; ohne Speicher:
+│ Textgröße                    │ Feld 80, nur wenn die Systemgröße
+│ (100)(115)(130)(150)(175)(200)│ nicht lesbar ist (17 Regel 25);
+│                              │ Stufen-Chips 52 (E4)
+│ Gilt nur auf diesem Gerät.   │ Lesezeile für beide Felder; ohne Speicher:
 └──────────────────────────────┘ „Gilt nur bis zum Neuladen.“
 ```
 
@@ -179,7 +183,7 @@ Im Kopf steht dann als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des R
 | Kontor, Bogen, Kredit, Tilgen | REF 390 × 844 | 555,7 | Drittel 254,3; kein Feld (Kontor, Bogen) bzw. `bedien_h` 68 + 64 = 132 < Drittel (Kredit, Tilgen) |
 | | SE 375 × 667 | 451,3 | Drittel 215,7 |
 | | 320 × 568 | 385,3 | Drittel 182,7 |
-| Darstellung | REF / SE / 320 | 555,7 / 451,3 / 385,3 | `bedien_h` = 1 Feld `zeile_h` 60 (SE, 320: 80), keine Knopfzeile; unter dem Drittel (BF3 B) |
+| Darstellung | REF / SE / 320 | 555,7 / 451,3 / 385,3 | `bedien_h` = 1 Feld 80 auf allen drei Bildern (Feldname 18 + Segmente 44 + Abstand; Entscheidung des Nutzers 2026-12-14, KO-OQ-8), keine Knopfzeile; mit der Lesezeile zum Speicherort (18) 98 dp. Mit dem Feld „Textgröße“ (80, nur wenn die Systemgröße nicht lesbar ist; 17 Regel 25) 80 + 80 + 18 = 178 dp. Beides liegt unter dem Drittel 254,3 / 215,7 / 182,7, darum bleibt `daumen_oben` beim Drittel (BF3 B; auf 320 knapp, 4,7 dp Rest) |
 | Grundsätze-Blatt | REF | 510 | `bedien_h` = Reiter 56 + 3 · 60 + 64 = 300, nach dem größten Reiter (Am Kai, 3 Wahlen) |
 | | SE | 307 | 56 + 3 · 80 + 64 = 360 (K10: längste Prognose-Zeile passt nicht) |
 | | 320 | 208 | 360; über dem Sheet mindestens 80 dp Kopf, Karte darüber |
@@ -188,7 +192,8 @@ Im Kopf steht dann als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des R
 - **Kontor.** Kopf 80 dp (Titel 44, zwei Lesezeilen 18) wie 17 AC-5; `sheet_oben` 463,7 auf REF. Mit Dispo-Band wächst der Kopf, das Sheet steigt bis zur Grenze von `sheet_oben`; darüber scrollt der Kopf. Einträge 48 dp (`zeile_h` aus 17); sichtbar 4 und ein angeschnittener (17: 4,96).
 - **Abrechnungsbogen.** Oben fest bei `bogen_oben` = `kf_oben` + 160: REF 231, SE und 320 204 (17 Formel `bogen_oben`). Der Petrol-Kopf (44 dp) steht fest; Zeilen und Verlauf scrollen zwischen Kopf und `daumen_oben`. Unter `daumen_oben` liegen die Einträge (Investieren, Kredit, Tilgen nur bei offener Schuld) und in der Folge die Knopfzeile mit „Weiter“. Auf 320 sind 3 · 48 + 64 = 208 > 182,7: die Liste scrollt, „Weiter“ steht fest.
 - **Kredit, Tilgen.** Ein Feld aus vier Stufen-Chips (Chips 52, Feld 68), keine Prognose-Zeile (17 Regel 16), Knopfzeile 64. Auf 320 × 568 (Chip innen etwa 63 dp) passen bei 15 dp höchstens sechs Stellen. Hat ein Betrag des Felds sieben oder mehr Stellen, stehen alle vier Beträge zweizeilig: Zeile 1 die Millionengruppe („1“), Zeile 2 der Rest („250 000“); der Betrag bleibt ganz, die Prozentzeile entfällt in diesem Feld, die Chip-Höhe bleibt 52 (UR3, Nutzerentscheidung 2026-12-09). Damit die Stufe nicht nur über die Lage des Chips lesbar ist, zeigt der Kopf dann als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des Rahmens“ (UR13, Entscheidung des Nutzers 2026-12-09); mit Prozentzeile im Chip entfällt diese Lesezeile.
-- **Darstellung.** Kopf mit Titel; unter `daumen_oben` ein Feld „Bewegung reduzieren“ mit drei Segmenten (E9), darunter die Lesezeile zum Speicherort. Keine Knopfzeile.
+- **Darstellung.** Kopf mit Titel; unter `daumen_oben` ein Feld „Bewegung reduzieren“ mit drei Segmenten (E9), darunter die Lesezeile zum Speicherort. Keine Knopfzeile. Das Feld misst auf allen drei Bildern 80 dp: Feldname 18 und Segmente 44 ergeben 62 dp und passen nicht in 60 (Befund aus KO-OQ-8). Die Ausnahme gilt nur für dieses Feld; `zeile_h` aus 17 Regel 16 bleibt für alle anderen Felder 60 bzw. 80 (Grundsätze-Blatt, Nach dem Schiffskauf). Das Mockup `kontor-darstellung.png` zeigt noch die Höhe 60.
+- **Darstellung, Feld „Textgröße“ (17 Regel 25, Entscheidung des Nutzers 2026-12-14).** Kann das Spiel die Textgröße des Systems nicht auslesen (iOS im Web), steht direkt unter „Bewegung reduzieren“ ein zweites Feld „Textgröße“ als Stufen-Wahl: Stufen-Chips (E4, 52 dp) mit den Stufen aus `textgroesse_stufen` (Startwert 100, 115, 130, 150, 175, 200 %). Feldhöhe 80 auf allen Bildern (Name 18 + Chips 52 + Abstand). Sechs Chips in einer Zeile messen auf 320 × 568 je etwa 45 dp breit und halten damit 44 × 44. Die Wahl wirkt sofort, ohne Kommando und ohne Bestätigen, auf alle Schriftrollen und die Textkarte von Einstieg; sie ist eine Geräte-Einstellung wie „Bewegung reduzieren“ (17 Regel 24). Beide Felder teilen die eine Lesezeile darunter: „Gilt nur auf diesem Gerät.“ bzw. „Gilt nur bis zum Neuladen.“ (UR4). Ist die Systemgröße lesbar, fehlt das Feld; das Sheet sieht dann aus wie ohne Regel 25. Die gewählte Stufe ist gefüllt wie ein gewähltes Segment (E9), damit die geltende Größe ohne Umriss-Wahl lesbar ist. Kein Mockup zeigt das Feld bisher.
 - **Grundsätze-Blatt.** Reiter als Zeile direkt unter `daumen_oben` (R B; im Daumenbereich, nicht im Kopf). Darunter die Wahlen als Felder (zweizeilig: Name; Prognose-Zeile oder „gilt jetzt“), Höhe 60 oder 80 nach K10. Die Höhe des Daumenbereichs richtet sich nach dem größten Reiter; ein Reiter mit weniger Wahlen lässt den Platz frei, beim Wechsel springt nichts. Der Kopf trägt den Satz zur Folge (F), die festen Regeln und nach einer Annahme „Gilt ab der nächsten Zuweisung.“ (KO2); er scrollt, wenn er nicht passt.
 
 ### Component Inventory
@@ -204,7 +209,7 @@ Im Kopf steht dann als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des R
 | Verlauf | Bogen | Balken um eine Nulllinie, plus gefüllt Petrol, minus Umriss; bis `perioden_max` 14 | Wirtschaft und Abrechnung |
 | Bogen-Einträge | Bogen | Investieren, Kredit, Tilgen als Listeneinträge 48 dp | KO8, KO11, E1 |
 | Darstellung-Sheet | Darstellung | Titel „Darstellung“ im Kopf; ein Feld „Bewegung reduzieren“ mit Segment-Schalter System / An / Aus (Segmente 44 dp; gewählt gefüllt Knochenweiß mit Petrol-Grund-Text halbfett wie der Primärknopf, E6), darunter eine Lesezeile „Gilt nur auf diesem Gerät.“ bzw. „Gilt nur bis zum Neuladen.“ (UR4); keine Knopfzeile, kein Kommando | BF3 B, UR2, `interaction-patterns.md` E9 |
-| „Weiter“ | Bogen in der Folge | Petrol-Pille volle Breite, Primär | KO7, 17 Regel 18, E6 |
+| „Weiter“ | Bogen in der Folge | Petrol-Pille volle Breite, Primär, Text Knochenweiß. Bewusste Umkehrung von E6 (Knochenweiß-Fläche mit Petrol-Text): auf dem Papier-Bogen in Knochenweiß wäre eine Knochenweiß-Fläche nicht als Knopf erkennbar; Primär bleibt sie durch Füllung, Breite und Lage | KO7, 17 Regel 18, E6 |
 | Stufen-Chips | Kredit, Tilgen | vier Chips 52 dp: Betrag, darunter Prozent; ab sieben Stellen auf 320 × 568 Betrag zweizeilig ohne Prozent (UR3); gewählt Umriss 3 dp; gesperrt 40 % mit Grund als Lesezeile | 17 Regel 13, `panels.md`, E4, L3 |
 | Primärknopf | Kredit, Tilgen, Grundsätze | Text des Systems („Kredit aufnehmen“, „Tilgen“, „Grundsatz setzen“); ohne Wahl gesperrt; Senden wie B3 | 17 Regel 10, KO4, E6, B3 |
 | Reiter | Grundsätze | drei Pillen 44 dp in einer Zeile; aktiver Reiter gefüllt Knochenweiß (Ansicht, keine Wahl) | R B, R5 |
@@ -227,7 +232,7 @@ Mockup: `design/ux/mockups/kontor-block3.png` (Bilder 1 bis 7; Stand 2026-12-09:
 
 | Zustand / Variante | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 9 Einträge mit „Darstellung“ vor „Einstieg wiederholen“ (17 Regel 8, BF3 B) |
+| Standard | Leiste „Kontor“ | Kopf: Kasse, nächster Stichtag, Schuld; 9 Einträge in dieser Reihenfolge: Abrechnung, Logbuch, Investieren, Grundsätze der Reederei, Kredit, Tilgen, Darstellung, Einstieg wiederholen, Spielstand. „Spielstand“ ist der neunte und letzte Eintrag (17 Regel 8, Tabelle der Oberflächen, Zeile Kontor; BF3 B) |
 | Ohne Schuld | Schuld 0 | „Tilgen“ fehlt, 8 Einträge; Kopfzeile Schuld entfällt |
 | Im Dispo | Kasse unter null | Dispo-Band als unterste Lesezeile des Kopfs, Satz in Knochenweiß (KO6) |
 | Neuer Stand | Rückkehr aus Kredit oder Tilgen, neuer Snapshot | Kasse, Schuld und Unterzeilen zeigen den neuen Stand, ohne Übergang, ohne Hochzählen (Block 3, Bild 3) |
@@ -284,13 +289,15 @@ Mockup: `design/ux/mockups/kontor-darstellung.png` (Standard „System“, „An
 | Standard | Eintrag „Darstellung“, Speicher ohne Eintrag | Feld „Bewegung reduzieren“, Segment „System“ gewählt (Vorgabe); Lesezeile „Gilt nur auf diesem Gerät.“ |
 | Gewählt | Tipp auf ein Segment | das Segment ist gefüllt Knochenweiß, Text Petrol-Grund halbfett wie der Primärknopf (E6, 10,51:1); die anderen ungefüllt; die Wahl wirkt sofort, ab dem nächsten Übergang, ohne Kommando und ohne Bestätigen (BF3 B) |
 | Eintrag fehlt oder ungültig | Geräte-Speicher leer oder Wert unbekannt | Segment „System“ gewählt (17 Regel 24) |
+| Mit Feld „Textgröße“ | Systemgröße nicht lesbar (17 Regel 25) | zweites Feld unter „Bewegung reduzieren“, Stufe aus dem Geräte-Speicher, sonst 100 %; ein Tipp auf eine Stufe wirkt sofort auf alle Schriftrollen; die Lesezeile gilt für beide Felder |
+| Ohne Feld „Textgröße“ | Systemgröße lesbar | nur „Bewegung reduzieren“ und die Lesezeile |
 | Speicher nicht beschreibbar | der Geräte-Speicher kann die Wahl nicht schreiben | die Wahl wirkt sofort und gilt bis zum Neuladen; die Lesezeile lautet „Gilt nur bis zum Neuladen.“ statt „Gilt nur auf diesem Gerät.“ (UR4, Nutzerentscheidung 2026-12-09) |
 
 **Dispo-Band**
 
 | Zustand | Auslöser | Was sich ändert |
 | ---- | ---- | ---- |
-| sichtbar | Kasse unter null | im Kopf von Kontor (Knochenweiß) und Bogen (Petrol); nie über der Karte |
+| sichtbar | Kasse unter null | im Kopf von Kontor (Knochenweiß) und Bogen (Petrol); nie über der Karte. Den Wortlaut des Satzes legt Wirtschaft und Abrechnung fest (UI Requirements, Zeile Dispo-Band, und das AC zum Dispo-Band in Acceptance Criteria); diese Spec übernimmt ihn unverändert |
 | verschwindet | Kasse wieder ≥ 0 | beim nächsten Snapshot, ohne Übergang |
 
 ---
@@ -442,7 +449,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 - [ ] **KO-9 (Grundsätze)** Aus dem Kontor öffnet das Blatt auf Am Kai, aus „Kurz laden einstellen“ auf Bei Stau. Die Reiter liegen unter `daumen_oben` (510 auf `EO_REF`, 208 auf `EO_KLEIN`); ein Reiterwechsel ändert `daumen_oben` nicht und verwirft eine Wahl.
 - [ ] **KO-10 (Grundsatz setzen)** Wahl „Kurz laden“: Umriss 3 dp, Prognose-Zeile im Feld, Satz zur Folge im Kopf. Nach Annahme zeigt das Feld Kerbe und „Maßnahme gesetzt“, der Kopf „Gilt ab der nächsten Zuweisung.“.
 - [ ] **KO-11 (Farbe)** In Graustufen-Screenshots von Bogen und Grundsätze-Blatt sind Plus- und Minus-Perioden, gewählt, gilt jetzt, gesperrt und aktiver Reiter unterscheidbar.
-- [ ] **KO-12 (Darstellung)** „Darstellung“ öffnet als Ebene 2 mit dem Feld „Bewegung reduzieren“ auf „System“; ein Tipp auf „An“ füllt das Segment (Knochenweiß, Text Petrol-Grund) und wirkt sofort, ohne Kommando. Danach springen alle Übergänge ins Schlussbild (Bildaufnahme alle 100 ms); die Wahl überlebt einen Neustart, „Neue Welt“ und einen Import und fehlt im Export (17 Regel 24). Mit ungültigem Speicher-Eintrag steht „System“. Kann der Speicher nicht schreiben, wirkt „An“ sofort, die Lesezeile lautet „Gilt nur bis zum Neuladen.“, und nach dem Neuladen steht wieder „System“ (UR4).
+- [ ] **KO-12 (Darstellung)** „Darstellung“ öffnet als Ebene 2 mit dem Feld „Bewegung reduzieren“ auf „System“; ein Tipp auf „An“ füllt das Segment (Knochenweiß, Text Petrol-Grund) und wirkt sofort, ohne Kommando. Danach springen alle Übergänge ins Schlussbild (Bildaufnahme alle 100 ms); die Wahl überlebt einen Neustart, „Neue Welt“ und einen Import und fehlt im Export (17 Regel 24). Mit ungültigem Speicher-Eintrag steht „System“. Kann der Speicher nicht schreiben, wirkt „An“ sofort, die Lesezeile lautet „Gilt nur bis zum Neuladen.“, und nach dem Neuladen steht wieder „System“ (UR4). Das Feld misst auf `EO_REF`, `EO_SE` und `EO_KLEIN` je 80 dp; Feldname und Segmente überlappen nicht (KO-OQ-8). Ist die Systemgröße nicht lesbar, steht darunter das Feld „Textgröße“ mit den Stufen aus `textgroesse_stufen`; ein Tipp auf „150“ vergrößert alle Schriftrollen sofort auf 150 %, die Wahl überlebt einen Neustart und fehlt im Export; auf `EO_KLEIN` liegt das Feld ganz unter `daumen_oben` 385,3. Ist die Systemgröße lesbar, fehlt das Feld (17 Regel 25).
 - [ ] **KO-13 (Betrag zweizeilig)** Auf `EO_KLEIN` mit freiem Rahmen 5 000 000 zeigt das Kredit-Sheet vier Chips mit „1“ / „250 000“, „2“ / „500 000“, „3“ / „750 000“, „5“ / „000 000“, keine Prozentzeile, Chip-Höhe 52 dp; kein Betrag ist gekürzt oder abgeschnitten (UR3). Der Kopf zeigt als letzte Lesezeile „Stufen: 25 · 50 · 75 · 100 % des Rahmens“ (UR13). Mit freiem Rahmen 36 000 stehen Betrag und Prozent wie gewohnt, und die Lesezeile „Stufen: …“ fehlt.
 - [ ] **KO-14 (Reserve 130 %)** Auf 320 × 568 mit allen Schriftrollen × 1,3 sind in Kontor, Bogen, Kredit, Tilgen, Grundsätze-Blatt und Darstellung kein Bedientext abgeschnitten und keine Elemente überlappt; Kopf und Liste scrollen (`design/accessibility-requirements.md`, Reserve 130 %, BF2 A).
 - [ ] **KO-15 (Tippantwort)** Jeder Tipp auf Eintrag, Chip, Segment, Reiter, Wahl-Feld und Knopf zeigt innerhalb von 100 ms seinen Druckzustand bzw. seine Wahl (Wirtschaft und Abrechnung, Game Feel), gemessen im Web-Build auf `EO_REF`.
@@ -463,6 +470,12 @@ Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand,
 
 Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
 
+**Bekannte offene Punkte und Klarstellungen (sperren die Freigabe nicht, Stand 2026-12-14):**
+
+- **Schrift.** Schriftfamilie und Schriftgrößen der Mockups sind Platzhalter, weil Art Bible Abschnitt 7 offen ist. Die Richtzahlen in Zeichen (Localization) gelten bis zur Festlegung.
+- **Petrol-Pille „Weiter“ auf dem Papier-Bogen.** Bewusste Umkehrung von E6, kein Fehler im Mockup (Component Inventory, „Weiter“).
+- **Darstellung-Feld.** `kontor-darstellung.png` zeigt noch 60 dp; maßgeblich sind 80 dp (KO-OQ-8).
+
 ---
 
 ## Open Questions
@@ -476,7 +489,7 @@ Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen un
 | KO-OQ-5 | Hausfarben-Kennung im Bogen-Kopf: Form und Farbe (Messing im Mockup als Platzhalter; 17: Messing nur im Einsatz). | `art-director` | vor dem ersten UI-Spike |
 | KO-OQ-6 | ~~Muster für die Pattern-Bibliothek.~~ **Erledigt:** Knochenweiß-Bogen als Abwandlung von R1, Reiter R5, Betrags-Chips E4, Dispo-Band L5, Segment-Schalter E9 (`interaction-patterns.md`). | – | – |
 | KO-OQ-7 | ~~GDD-Nachzug UR2 und UR4: 17 Regel 8 (Tabelle, Kontor und Darstellung) und Regel 24 nennen den Schalter „Bewegung“; neu heißt das Feld „Bewegung reduzieren“. Regel 24 kennt den Fall „Speicher nicht beschreibbar“ noch nicht (wirkt bis zum Neuladen, Lesezeile „Gilt nur bis zum Neuladen.“). Ebenso AC-46 und `interaction-patterns.md` E9.~~ **Erledigt:** 17 Regel 8, Regel 24, Visual/Audio und AC-46 (Commit 9627655b); E9 nennt Feld und Lesezeile ebenfalls (UR2, UR4). | Nutzer, `game-designer` | erledigt |
-| KO-OQ-8 | ~~Mockup Darstellung-Sheet fehlt (Standard, Gewählt, „Gilt nur bis zum Neuladen.“, 320 × 568).~~ **Erledigt (2026-12-09):** `design/ux/mockups/kontor-darstellung.png`. Das Bild zeigt einen Befund: Feldname 18 dp und Segment 44 dp ergeben 62 dp, mehr als `zeile_h` 60; das Maß ist nicht entschieden. | `ux-designer` | erledigt |
+| KO-OQ-8 | ~~Mockup Darstellung-Sheet fehlt (Standard, Gewählt, „Gilt nur bis zum Neuladen.“, 320 × 568).~~ **Erledigt (2026-12-09):** `design/ux/mockups/kontor-darstellung.png`. Das Bild zeigt einen Befund: Feldname 18 dp und Segment 44 dp ergeben 62 dp, mehr als `zeile_h` 60. **Entschieden (Nutzer, 2026-12-14):** Das Feld misst auf allen Bildern 80 dp; `daumen_oben` bleibt beim Drittel (Layout Zones, KO-12). Das Mockup zeigt noch 60. GDD-Nachzug: 17 Regel 16 nennt die Ausnahme dieses Felds noch nicht. | `ux-designer`, `game-designer` (17) | erledigt (Nachzug in 17 offen) |
 | KO-OQ-9 | ~~KZ4 und Systemgeste: Wirtschaft und Abrechnung (UI Requirements) lässt den Bogen der Folge „per Griff oder Systemgeste“ wie „Weiter“ wirken; 17 Edge Cases und AC-45 nennen nur den Griff, 17 Edge Cases lässt die Systemgeste in Ebene 1 wie Schließen wirken, und 17 Regel 18 sagt „Jeder Schritt lässt sich schließen, dann endet die Folge“.~~ **Entschieden (UR18, Entscheidung des Nutzers 2026-12-09):** Die Systemgeste wirkt im Bogen der Folge wie der Griff und wie „Weiter“, die Folge geht weiter. **Erledigt:** 17 Regel 18 nennt die Ausnahme, die Edge Cases ziehen nach (Nachzug 2026-12-09); diese Spec nennt Griff und Systemgeste (Transitions, States, Interaction Map). | Nutzer, `game-designer` | erledigt |
 | KO-OQ-10 | ~~Ohne Prozentzeile steht die Stufe nur über die Lage des Chips.~~ **Teil entschieden (UR13, Entscheidung des Nutzers 2026-12-09):** Der Kopf zeigt dann die Lesezeile „Stufen: 25 · 50 · 75 · 100 % des Rahmens“ (Layout Zones, States, KO-13). Offen bleibt: Umbruch in Gebietsschemata mit anderer Zifferngruppierung und ob REF und SE dieselbe Regel brauchen. | `ux-designer`, `localization-lead` | vor dem ersten UI-Spike |
 | KO-OQ-11 | ~~GDD-Rest: 17 Regel 1 nennt im Beispiel „Kontor: 8 Einträge, sichtbar 4,96“; seit „Darstellung“ sind es 9.~~ **Erledigt:** 17 Regel 1 nennt 9 Einträge (Commit 9627655b). | `game-designer` | erledigt |

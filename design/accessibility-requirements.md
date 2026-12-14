@@ -59,7 +59,7 @@ Grundlage: Art Bible Abschnitt 4 (Kontraste per Skript nach WCAG, 2026-11-08) un
 |---------|-------------|-------|--------|---------------------|
 | Mindestschrift Bedien-Text | Standard | alle Sheets, Panels, Blätter, Leiste | Spezifiziert | Titel 17, Feld 15, Neben 13 dp, nie unter 12 dp (Hafenname). Schrift schrumpft nie (17). |
 | Mindestschrift Karte | Standard | Hafennamen, Zahlen auf der Karte | Spezifiziert | 12 dp; bei Platzmangel wandert, bricht oder kürzt der Name, die Größe bleibt (Art Bible, Platzwahl). |
-| Textgröße einstellbar | Standard | – | Ausgeschlossen (BF2 A) | Feste Größen. Ziel: jedes Layout hält 130 % ohne Bruch (W2); Prüfung im Test. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
+| Textgröße einstellbar | Standard | – | Spezifiziert (17 Regel 25, ersetzt BF2 A, 2026-12-14) | Systemgröße oder Feld „Textgröße“ im Darstellung-Sheet, Stufen 100 bis 200 % (`textgroesse_stufen`). Bisher: feste Größen, 130 % als Reserve (BF2 A, W2); die folgenden Angaben zu 130 % gelten nur noch als untere Prüfstufe. Das Mockup verfehlt das Kriterium noch (BF-OQ-5). Die Leiste hält 130 % nicht (Pille „3 Brennpunkte“). |
 | Kontrast Text | Standard | aller Text | Spezifiziert | mindestens 4,5:1. Palette: 5,25:1 bis 11,64:1 (Knochenweiß auf Petrol-Tief 11,64; Knochen-Zwei auf Petrol-Hoch 5,25; Art Bible, UI-Palette; 17 UI Requirements). |
 | Kontrast Bedienelemente | Standard | Umrisse, Marken (WCAG 1.4.11) | Spezifiziert | mindestens 3:1. Zinnober-Marke 3,56:1 auf Petrol-Grund; auf Petrol-Hoch (Land) nur 2,54:1, dort ist die Kante in Knochenweiß Pflicht (Art Bible, Grenzwerte; `brennpunkt.md`). Küstenlinie 3,14:1 trägt keine Bedienung. |
 | Farbfehlsicht | Standard | alle farbcodierten Zustände | Spezifiziert, ohne eigenen Modus | Form und Strichart tragen jede Unterscheidung (Audit unten). Simulation Machado 1,0 im Mockup; Test mit Betroffenen offen. |
@@ -217,7 +217,7 @@ Mockup: `barrierefreiheit-block3.png`. UI-Prüfungen mit Playwright im Web-Build
 
 | Feature | Tier Required | Why Not Included | Risk / Impact | Mitigation |
 |---------|--------------|-----------------|--------------|------------|
-| Einstellbare Textgröße | Standard | Web-Export liest die iOS-Textgröße nicht (HB-OQ-4); ein eigener Schalter kostet Testaufwand auf 320 dp (BF2 A) | Spieler mit Sehschwäche lesen 13 dp Nebentext schwer | Mindestgrößen fest; Layout hält 130 % als Reserve; Schalter vor Alpha neu prüfen (BF-OQ-5) |
+| Einstellbare Textgröße | Standard | Web-Export liest die iOS-Textgröße nicht (HB-OQ-4); ein eigener Schalter kostet Testaufwand auf 320 dp (BF2 A) | Spieler mit Sehschwäche lesen 13 dp Nebentext schwer | Überholt durch 17 Regel 25 (Entscheidung des Nutzers 2026-12-14): Feld „Textgröße“ bis 200 %, wenn die Systemgröße nicht lesbar ist |
 | Browser-Zoom gesperrt | WCAG 1.4.4 (AA) | Pinch und Doppeltipp würden die Karte stören (Karte, Edge Cases) | Lupe des Systems bleibt der einzige Weg zu größerem Text | iOS-Zoom der Bedienungshilfen bleibt nutzbar; prüfen, ob er im Web-Export wirkt (BF-OQ-2) |
 | Screenreader (VoiceOver) | Comprehensive | AccessKit im Web-Export nicht belegt (17 OQ-3) | Blinde Spieler können nicht spielen | Bis Alpha klären; Vorlese-Reihenfolgen in Nachweis und Zeitraffer stehen bereit |
 | Textalternative der Karte | Comprehensive | Entscheidung des Nutzers (Karte, Zugänglichkeit) | Karte ohne Vorleser nicht erfassbar | Listen in Panels tragen alle Werte als Text |
