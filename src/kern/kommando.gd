@@ -19,6 +19,13 @@ var nutzdaten: Dictionary = {}
 var eingriff_id: int = 0
 ## true bei einem Platzhalter (siehe [method platzhalter_neu]). Nie gespeichert, nie ausgeführt.
 var platzhalter: bool = false
+## Quelle im Schlüssel der Warteschlange: 0 für jedes Kommando, [constant EreignisLauf.QUELLE_JOURNAL] für ein
+## Journal-Kommando, das unter geänderten Regeldaten eingespielt wurde (Story 054, AC-B16). Das Log führt die Quelle
+## nur, wenn sie nicht 0 ist, damit ein Replay aus dem Log die Reihenfolge der Sekunde wiederholt.
+var quelle: int = 0
+## true bei einem Journal-Kommando, das zum Zeitpunkt seines Laufs ungültig war (Story 054, AC-B14): Es bleibt mit
+## seinem Log-Index im Log, damit die Indizes der übrigen Einträge stehen, und wirkt nie.
+var verworfen: bool = false
 
 
 ## Ein Platzhalter hält im Log den Index eines gekürzten Eintrags (unter `log_beginn`) frei, damit Position und

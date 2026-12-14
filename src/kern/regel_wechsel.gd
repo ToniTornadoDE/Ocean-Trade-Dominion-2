@@ -5,7 +5,7 @@
 ## Version ab der gespeicherten Spielzeit. Der Kern ruft diese Hilfen nur dann:
 ## - [method schlange_neu]: Die Warteschlange erhält Schlüssel mit den neuen Phasen.
 ## - [method auftraege_verwerfen]: Offene Kontrollaufträge enden mit [constant GRUND].
-## - [method journal_anwenden]: Journal-Einträge erhalten neue Log-Indizes, ein ungültiges Kommando entfällt.
+## - [method journal_anwenden]: Journal-Einträge erhalten neue Log-Indizes, ein ungültiges Kommando wirkt nicht.
 ## Ohne Regeländerung ruft der Kern nichts davon; die Gegenprobe ist der unveränderte Ladeweg.
 class_name RegelWechsel
 extends RefCounted
@@ -55,9 +55,13 @@ static func auftraege_verwerfen(verwaltung: KontrollVerwaltung, nachweis: Nachwe
 ## Spielt Platz plus Journal unter neuen Regeldaten ein. Gewählt wird wie bei
 ## [method JournalWiedergabe.auswaehlen]; die Einträge erhalten aber fortlaufend neue Log-Indizes ab dem
 ## nächsten freien Index von [param log], gleich welchen Index sie trugen. Jedes Kommando wirkt zu seinem
-## Zeitstempel in Phase 255. Ein Kommando, das keine Art eines Systems in [param systeme] trägt, einen
-## ungültigen Besitzer hat oder von seinem System abgelehnt wird, entfällt ohne Log-Eintrag, ohne Eingriffs-ID
-## und ohne Änderung des Fehlerzählers; der Nachweis erhält für Spielerkommandos mit Eingriff
+## Zeitstempel in Phase 255. Ein Kommando, das keine Art eines Systems in [param systeme] trägt oder einen
+## ungültigen Besitzer hat, entfällt beim Einspielen ohne Log-Eintrag, ohne Eingriffs-ID und ohne Änderung des
+## Fehlerzählers. Ob das System das Kommando annimmt, prüft der [EreignisLauf] erst zum Zeitpunkt des Laufs
+## (Story 054, AC-B14): Bei Ablehnung wirkt es nicht, der Fehlerzähler bleibt, und im Log bleibt der Eintrag
+## mit [member Kommando.verworfen] stehen (Entscheidung, siehe Story 054: der Index war schon vergeben und
+## die Warteschlange trägt ihn als Nummer; ein Entfernen verschöbe die Indizes der Folgeeinträge). Der
+## Nachweis erhält für Spielerkommandos mit Eingriff dann
 ## [code]kontrolle_nicht_ermittelt(t_z, eingriff_id, GRUND)[/code]. [code]t_z[/code] ist das des Fensters:
 ## [param fenster_t_z] (-1 ohne offenes Fenster), sonst der Zeitstempel des ersten Spieler-Eingriffs des
 ## Journals, der das Fenster eröffnet. Ein beschädigter Eintrag geht wie sonst an [param loeschen_ab].
@@ -67,6 +71,18 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 		nachweis: NachweisPort, loeschen_ab: Callable = Callable(), fenster_t_z: int = -1) -> JournalWiedergabe.Ergebnis:
 	var ergebnis: JournalWiedergabe.Ergebnis = JournalWiedergabe.Ergebnis.new()
 	var stopp: Array[int] = []
+	# Log-Index -> [t_z, Eingriff-ID] der Spielerkommandos mit Eingriff, für die Meldung beim Verwurf zur Laufzeit.
+	var meldungen: Dictionary = {}
+	lauf.journal_pruefung_setzen(func(kommando: Kommando, log_index: int) -> bool:
+		if _gueltig(kommando, systeme):
+			return true
+		var eintrag_im_log: Kommando = log.eintrag(log_index)
+		if eintrag_im_log != null:
+			eintrag_im_log.verworfen = true
+		if nachweis != null and meldungen.has(log_index):
+			var angaben: Array = meldungen[log_index]
+			nachweis.kontrolle_nicht_ermittelt(angaben[0] as int, angaben[1] as int, GRUND)
+		return false)
 	var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 			eintraege, log_ende, journal_basis, stopp)
 	for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
@@ -75,11 +91,15 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF
 		if eingriff and fenster_t_z < 0:
 			fenster_t_z = kommando.zeitstempel
-		if not _gueltig(kommando, systeme):
+		if not _vorab_gueltig(kommando, systeme):
 			if nachweis != null and eingriff:
 				nachweis.kontrolle_nicht_ermittelt(fenster_t_z, kommando.eingriff_id, GRUND)
 			continue
+		# Vor dem Log-Eintrag: Das Log führt die Quelle mit (Story 054, AC-B16).
+		kommando.quelle = EreignisLauf.QUELLE_JOURNAL
 		var index: int = log.naechster_index()
+		if eingriff:
+			meldungen[index] = [fenster_t_z, kommando.eingriff_id]
 		if not dienst.kommando_wiedergeben(kommando, index):
 			ergebnis.stopp = JournalWiedergabe.STOPP_LUECKE
 			return ergebnis
@@ -95,8 +115,18 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 	return ergebnis
 
 
-# Gültig unter den neuen Regeldaten: Besitzer erlaubt, Art bekannt, das System nimmt das Kommando an.
-# Zustand und Log prüft der Dienst hier nicht; das Nachholen läuft nicht live.
+# Vorprüfung beim Einspielen: Besitzer erlaubt und Art bei einem System bekannt (sonst lässt sich nichts einreihen).
+static func _vorab_gueltig(kommando: Kommando, systeme: Array[Fachsystem]) -> bool:
+	if not Kennungen.besitzer_gueltig(kommando.besitzer) or kommando.besitzer == Kennungen.BESITZER_WELT:
+		return false
+	for system: Fachsystem in systeme:
+		if system.kommandoarten().has(kommando.art):
+			return true
+	return false
+
+
+# Gültig unter den neuen Regeldaten zum Zeitpunkt des Laufs: Besitzer erlaubt, Art bekannt, das System nimmt das
+# Kommando an. Zustand und Log prüft der Dienst hier nicht; das Nachholen läuft nicht live.
 static func _gueltig(kommando: Kommando, systeme: Array[Fachsystem]) -> bool:
 	if not Kennungen.besitzer_gueltig(kommando.besitzer) or kommando.besitzer == Kennungen.BESITZER_WELT:
 		return false

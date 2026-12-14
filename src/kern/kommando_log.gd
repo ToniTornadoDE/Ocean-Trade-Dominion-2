@@ -65,7 +65,8 @@ func zaehler_laden(naechster: int) -> bool:
 ## Das Log als Wertbaum (Liste von Tabellen mit Text-Schlüsseln, bereit für [WertbaumKodierer]).
 ## Die Kommandoart steht als Text unter "art", nie als Nummer (Befund K1); die Zeit steht unter
 ## "zeitstempel", wie im Journal. Nutzdaten werden tief kopiert; Namen darin werden zu Text.
-## Platzhalter ([member Kommando.platzhalter]) fehlen; die übrigen behalten ihren Log-Index.
+## Platzhalter ([member Kommando.platzhalter]) fehlen; die übrigen behalten ihren Log-Index. Die Schlüssel "quelle"
+## und "verworfen" stehen nur bei Kommandos, die davon abweichen ([member Kommando.quelle], [member Kommando.verworfen]).
 func als_wertbaum() -> Array:
 	return ab(0, _eintraege.size())
 
@@ -80,14 +81,20 @@ func ab(beginn: int, ende: int) -> Array:
 			if liste.is_empty():
 				continue
 			break
-		liste.append({
+		var zeile: Dictionary = {
 			"index": i,
 			"zeitstempel": kommando.zeitstempel,
 			"art": String(kommando.art),
 			"besitzer": kommando.besitzer,
 			"eingriff_id": kommando.eingriff_id,
 			"nutzdaten": _als_text(kommando.nutzdaten),
-		})
+		}
+		# Nur gesetzt, wenn abweichend: Logs ohne Journal-Kommando unter geänderten Regeldaten bleiben unverändert.
+		if kommando.quelle != 0:
+			zeile["quelle"] = kommando.quelle
+		if kommando.verworfen:
+			zeile["verworfen"] = true
+		liste.append(zeile)
 	return liste
 
 
@@ -100,6 +107,8 @@ static func kopiere_kommando(kommando: Kommando) -> Kommando:
 	kopie.nutzdaten = kommando.nutzdaten.duplicate(true)
 	kopie.eingriff_id = kommando.eingriff_id
 	kopie.platzhalter = kommando.platzhalter
+	kopie.quelle = kommando.quelle
+	kopie.verworfen = kommando.verworfen
 	return kopie
 
 

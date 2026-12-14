@@ -99,6 +99,10 @@ static func kommando_lesen(baum: Variant) -> Kommando:
 	kommando.zeitstempel = zeit
 	kommando.eingriff_id = eingriff
 	kommando.nutzdaten = (nutz as Dictionary).duplicate(true)
+	# Optional (nur Log-Einträge, Story 054 AC-B14, AC-B16); ein anderer Typ gilt als nicht vorhanden.
+	if typeof(tabelle.get("quelle", null)) == TYPE_INT:
+		kommando.quelle = tabelle["quelle"]
+	kommando.verworfen = tabelle.get("verworfen", false) == true
 	return kommando
 
 

@@ -143,6 +143,8 @@ var _kommandoart_nummern: Dictionary = {}
 const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
 ## Klasse-B-Namen der Rechenplanung; fehlt ein Name, gilt 0 (Vorlauf aus, keine Reserve).
 const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min"]
+## Standard für `kontroll_anteil_min` (Prozent), wenn der Name in den Klasse-B-Werten fehlt (GDD: 25 %, Story 054, AC-B19).
+const KONTROLL_ANTEIL_MIN_STANDARD: int = 25
 
 
 ## Live-Rechner des [RechenPlaner]: rechnet im Zustand Nachholen eine Scheibe des echten [Nachholen]. Der Kern
@@ -267,13 +269,16 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 ## er keine gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück;
 ## der Kern übernimmt dann nichts und verdrahtet kein Journal. Der Aufruf gehört vor [method laden_starten] und
 ## [method welt_gruenden]: er wirkt auf Teile, die danach entstehen. Die Werte wirken nur auf Annahme und Zustand,
-## nie auf Prüfsumme oder Regeldaten-Version.
+## nie auf Prüfsumme oder Regeldaten-Version. Der Aufruf ist atomar: Schlägt eine Prüfung fehl, auch die der Paare
+## `puffer_max`/`ereignisse_pro_tag` und `messschwelle_us`/`c_max_us` (je beide oder keiner), bleibt der Kern
+## unverändert. `kontroll_anteil_min` gilt ohne Eintrag als [constant KONTROLL_ANTEIL_MIN_STANDARD]. Rief der
+## Kern seinen Planer schon auf, wird er mit den neuen Werten neu verdrahtet (Story 054, AC-B19).
 func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	var werte: Dictionary = {}
 	var planung: Dictionary = {}
 	for name: StringName in NAMEN_PLANUNG:
 		if not klasse_b.has(String(name)) and not klasse_b.has(name):
-			planung[name] = 0
+			planung[name] = KONTROLL_ANTEIL_MIN_STANDARD if name == &"kontroll_anteil_min" else 0
 			continue
 		var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
 		if not gelesen.ok or gelesen.wert < 0 or (name != &"nachweis_vorlauf_us" and gelesen.wert > 100):
@@ -285,6 +290,9 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 		if not ergebnis.ok or ergebnis.wert < 0:
 			return _fehler_merken("klasse_b_uebernehmen: %s fehlt oder ist ungültig" % name)
 		werte[name] = ergebnis.wert
+	var strom_sonde: Dictionary = _strom_und_sonde_lesen(klasse_b)
+	if strom_sonde.is_empty():
+		return false
 	_journal_frist_ms = werte[&"journal_frist_ms"]
 	_besuch_pause_s = werte[&"besuch_pause_s"]
 	_fenster_min_s = werte[&"fenster_min_s"]
@@ -294,27 +302,40 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	_vorlauf_anteil = planung[&"vorlauf_anteil"]
 	_kontroll_anteil_min = planung[&"kontroll_anteil_min"]
 	_kontroll_planer = KontrollPlaner.aus_klasse_b(klasse_b)
-	return _strom_und_sonde_uebernehmen(klasse_b)
+	_strom_und_sonde_anwenden(strom_sonde)
+	if _rechen_planer != null:
+		_planer_verdrahten()
+	return true
 
 
-# Liest die optionalen Werte von Strom (puffer_max, ereignisse_pro_tag) und Sonde (messschwelle_us, c_max_us).
-# Fehlt ein Paar ganz, gibt es den Strom oder die Sonde nicht; ein ungültiger Wert ist Startfehler.
-func _strom_und_sonde_uebernehmen(klasse_b: Dictionary) -> bool:
-	var werte: Dictionary = {}
+# Liest die optionalen Werte von Strom (puffer_max, ereignisse_pro_tag) und Sonde (messschwelle_us, c_max_us),
+# ohne etwas zu ändern. Fehlt ein Paar ganz, gibt es den Strom oder die Sonde nicht; ein ungültiger Wert und ein
+# halbes Paar sind Startfehler. Gibt bei einem Fehler eine leere Tabelle zurück, sonst die Werte (nie leer).
+func _strom_und_sonde_lesen(klasse_b: Dictionary) -> Dictionary:
+	var werte: Dictionary = {&"gelesen": true}
 	for name: StringName in [&"puffer_max", &"ereignisse_pro_tag", &"messschwelle_us", &"c_max_us"]:
 		if not klasse_b.has(String(name)) and not klasse_b.has(name):
 			continue
 		var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
 		if not gelesen.ok or gelesen.wert < 0:
-			return _fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+			_fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+			return {}
 		werte[name] = gelesen.wert
+	for paar: Array in [[&"puffer_max", &"ereignisse_pro_tag"], [&"messschwelle_us", &"c_max_us"]]:
+		if werte.has(paar[0]) != werte.has(paar[1]):
+			_fehler_merken("klasse_b_uebernehmen: %s und %s gehören zusammen" % [paar[0], paar[1]])
+			return {}
+	return werte
+
+
+# Setzt die gelesenen Werte von Strom und Sonde und baut den Strom neu.
+func _strom_und_sonde_anwenden(werte: Dictionary) -> void:
 	_puffer_max = int(werte.get(&"puffer_max", 0))
 	_ereignisse_pro_tag = int(werte.get(&"ereignisse_pro_tag", 0))
 	_sonde = null
 	if werte.has(&"messschwelle_us") and werte.has(&"c_max_us"):
 		_sonde = EreignisKostenSonde.new(_einstellungen, _scheiben, werte[&"messschwelle_us"], werte[&"c_max_us"])
 	_strom_bauen()
-	return true
 
 
 # Bemisst den Puffer des Stroms aus Abwesenheit und ereignisse_pro_tag (Formel ereignis_puffer); ohne Abnehmer nichts.
@@ -1282,14 +1303,19 @@ func _auf_laden_bereit() -> void:
 	if grund != &"":
 		_lade_grund = grund
 		return
+	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
+	if gewechselt and phasen.is_empty():
+		# Ohne Phasentabelle bliebe die Warteschlange mit den alten Schlüsseln stehen (Story 054, AC-B20).
+		_fehler_merken("laden: regeldaten_version geändert, aber die Regeldaten tragen keine Ereignisphasen")
+		_lade_grund = &"phasen_fehlen"
+		return
 	# Schritt 7: Zustand übernehmen (alle Abschnitte lesbar, siehe _stand_pruefen).
 	_stand = stand
-	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
 	_regeln_gewechselt = gewechselt
 	var alte_verwaltung: KontrollVerwaltung = _verwaltung
 	var schlange: EreignisWarteschlange = stand.schlange
-	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
-	if gewechselt and schlange != null and not phasen.is_empty():
+	if gewechselt and schlange != null:
 		schlange = RegelWechsel.schlange_neu(schlange, phasen)
 		if schlange == null:
 			schlange = stand.schlange

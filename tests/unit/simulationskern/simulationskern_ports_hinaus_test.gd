@@ -339,8 +339,12 @@ func test_kommando_traegt_zeitstempel_besitzer_art_nutzdaten_und_eingriff_id_ohn
 	assert_int(felder["eingriff_id"]["type"]).is_equal(TYPE_INT)
 	# Sechstes Feld: der Marker `platzhalter` (spielstand/047, AC-B8); er wird nie gespeichert.
 	assert_int(felder["platzhalter"]["type"]).is_equal(TYPE_BOOL)
-	assert_int(felder.size()).is_equal(6)
-	assert_bool(felder.has("phase") or felder.has("quelle")).is_false()
+	# Siebtes und achtes Feld (simulationskern/054, AC-B14, AC-B16): `quelle` (Journal-Marker, nur im Log, wenn nicht 0)
+	# und `verworfen`. Eine Phase trägt das Kommando weiterhin nicht.
+	assert_int(felder["quelle"]["type"]).is_equal(TYPE_INT)
+	assert_int(felder["verworfen"]["type"]).is_equal(TYPE_BOOL)
+	assert_int(felder.size()).is_equal(8)
+	assert_bool(felder.has("phase")).is_false()
 
 
 func test_kommando_neu_hat_eingriff_id_null_und_leere_nutzdaten() -> void:

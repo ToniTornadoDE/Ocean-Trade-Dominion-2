@@ -47,6 +47,8 @@ var _strom: Ereignisstrom = null
 var _sonde: EreignisKostenSonde = null
 # Haken nach jedem gelaufenen Kommando (Story 052); ungültig im Lauf ohne Nachweis und bei Forks.
 var _kommando_haken: Callable = Callable()
+# Vorprüfung eines Journal-Kommandos zum Zeitpunkt seines Laufs (Story 054, AC-B14); ungültig im Lauf ohne sie.
+var _journal_pruefung: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -89,6 +91,16 @@ func kommando_haken_setzen(haken: Callable) -> void:
 	_kommando_haken = haken
 
 
+## Hängt die Vorprüfung für Journal-Kommandos an (Story 054, AC-B14):
+## `pruefung(kommando: Kommando, log_index: int) -> bool`. Der Lauf ruft sie unmittelbar vor der Wirkung jedes
+## Kommandos mit [constant QUELLE_JOURNAL]. Bei false wirkt das Kommando nicht: Der Lauf setzt
+## [member Kommando.verworfen] am Kommando (der Aufrufer trägt es im Log nach), erhöht E nicht und ruft den
+## Haken nach der Wirkung nicht. Die Prüfung ist die Stelle, an der ein Verwurf dem Nachweis gemeldet wird.
+## Ein [method duplizieren]ter Lauf erbt sie nicht.
+func journal_pruefung_setzen(pruefung: Callable) -> void:
+	_journal_pruefung = pruefung
+
+
 ## Plant ein Ereignis; Regeln wie [method EreignisWarteschlange.planen]. Gibt false zurück
 ## und erhöht E, wenn es nicht geplant wird.
 func ereignis_planen(ereignis: Ereignis, phase: int) -> bool:
@@ -98,17 +110,22 @@ func ereignis_planen(ereignis: Ereignis, phase: int) -> bool:
 ## Reiht ein bereits angenommenes Kommando in seiner Sekunde ein (Phase 255, Quelle 0, Nummer =
 ## [param log_index]). Mit [param journal] trägt es [constant QUELLE_JOURNAL] und läuft dadurch nach jedem
 ## Kommando derselben Sekunde mit Quelle 0, auch nach einem mit höherem Log-Index (Story 041 AC-69, nur beim
-## Einspielen unter geänderten Regeldaten; ADR-0001 nennt sonst Quelle 0 für alle Kommandos). Annahme und Log sind Story 018. Gibt false zurück und erhöht E, wenn
+## Einspielen unter geänderten Regeldaten; ADR-0001 nennt sonst Quelle 0 für alle Kommandos). Annahme und Log sind Story 018.
+## Ein Kommando trägt seine Quelle selbst ([member Kommando.quelle]); [param journal] setzt sie auf
+## [constant QUELLE_JOURNAL], und das Log führt sie weiter, sodass ein Replay aus dem Log dieselbe Reihenfolge
+## einhält (Story 054, AC-B16). Gibt false zurück und erhöht E, wenn
 ## keine Kommandoart eines Systems passt, der Index schon belegt ist oder der Schlüssel nicht
 ## planbar ist.
 func kommando_einreihen(kommando: Kommando, log_index: int, journal: bool = false) -> bool:
 	if not _besitzer_kommando.has(kommando.art) or _kommandos.has(log_index):
 		_fehler.erhoehen()
 		return false
+	if journal:
+		kommando.quelle = QUELLE_JOURNAL
 	var ereignis: Ereignis = Ereignis.new()
 	ereignis.zeit = kommando.zeitstempel
 	ereignis.art = kommando.art
-	ereignis.quelle = QUELLE_JOURNAL if journal else 0
+	ereignis.quelle = kommando.quelle
 	ereignis.nummer = log_index
 	if not _schlange.planen(ereignis, EreignisSchluessel.PHASE_KOMMANDO, _fehler):
 		return false
@@ -197,6 +214,12 @@ func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 	_kommandos.erase(ereignis.nummer)
 	if kommando == null:
 		_fehler.erhoehen()
+		return null
+	if kommando.verworfen:
+		return null
+	if kommando.quelle == QUELLE_JOURNAL and _journal_pruefung.is_valid() \
+			and not bool(_journal_pruefung.call(kommando, ereignis.nummer)):
+		kommando.verworfen = true
 		return null
 	var system: Fachsystem = _besitzer_kommando[kommando.art]
 	var wirkung: Wirkung = system.kommando_anwenden(kommando)
