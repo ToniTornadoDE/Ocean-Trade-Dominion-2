@@ -2110,7 +2110,7 @@ stories:
     name: "Lücken-Erkennung und Fristen in sichtbarer Zeit"
     file: "production/epics/host/story-014-luecken-erkennung-und-fristen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-15, Nachrücker; nach host-013 und host-019 (host_sichtbarkeit.gd, host.gd)"

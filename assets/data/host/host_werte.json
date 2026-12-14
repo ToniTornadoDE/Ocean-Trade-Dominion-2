@@ -5,6 +5,9 @@
 		"drossel_fenster_s": "10",
 		"drossel_faktor_pm": "1500",
 		"drossel_deckel_us": "30000",
+		"drossel_pause_s": "120",
+		"akku_min_pm": "200",
+		"sichtbar_luecke_ms": "1000",
 		"leerlauf_takt_fps": "0"
 	},
 	"_leerlauf_takt_fps": "Engine.max_fps ohne offene Arbeit. Sichere Spanne: 0 (kein Deckel) oder 10 bis 60. Ueber 0 erst nach der Akku-Messung an Pruefpunkt A."

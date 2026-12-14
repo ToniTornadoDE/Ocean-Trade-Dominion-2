@@ -1,7 +1,9 @@
 ## Klasse-B-Werte des Hosts aus `assets/data/host/host_werte.json` (ADR-0004 §2: Zahlen als Text).
 ##
-## Die Datei trägt die drei Werte der [Drosselung] (`drossel_*`) und `leerlauf_takt_fps` des
-## [HostTakt]. Der Ladeweg liest nur Text; das Öffnen der Datei ist [method laden].
+## Die Datei trägt die Werte der [Drosselung] (`drossel_fenster_s`, `drossel_faktor_pm`, `drossel_deckel_us`
+## sowie optional `drossel_pause_s` und `akku_min_pm`), `leerlauf_takt_fps` des [HostTakt] und optional
+## `sichtbar_luecke_ms` der [HostSichtbareZeit]. Fehlt ein optionaler Schlüssel, ist die Funktion aus (Wert 0).
+## Der Ladeweg liest nur Text; das Öffnen der Datei ist [method laden].
 class_name HostWerte
 extends RefCounted
 
@@ -10,12 +12,21 @@ const PFAD: String = "res://assets/data/host/host_werte.json"
 ## Sichere Spanne von `leerlauf_takt_fps` über 0 (ADR-0003 §5).
 const LEERLAUF_MIN_FPS: int = 10
 const LEERLAUF_MAX_FPS: int = 60
+## Sichere Spanne von `sichtbar_luecke_ms` in ms (ADR-0003, Tabelle der Stellschrauben).
+const LUECKE_MIN_MS: int = 500
+const LUECKE_MAX_MS: int = 5000
 const _SCHLUESSEL_LEERLAUF: String = "leerlauf_takt_fps"
+const _SCHLUESSEL_LUECKE: String = "sichtbar_luecke_ms"
+## Optionale Schlüssel der Drosselung ([constant Drosselung.Werte.aus_dictionary]).
+const _OPTIONAL_DROSSEL: Array[String] = ["drossel_pause_s", "akku_min_pm"]
 
 ## Werte der Drosselung.
 var drossel: Drosselung.Werte = null
 ## `Engine.max_fps` ohne offene Arbeit: 0 (kein Deckel) oder 10 bis 60.
 var leerlauf_takt_fps: int = 0
+## Lücke zwischen zwei Iterationen in ms, ab der der Host sie als Versteckt und wieder Sichtbar behandelt;
+## 0 heißt: keine Lücken-Erkennung.
+var sichtbar_luecke_ms: int = 0
 
 
 ## Liest [constant PFAD]; `null` bei fehlender oder ungültiger Datei.
@@ -45,7 +56,18 @@ static func aus_text(roh: String) -> HostWerte:
 		if not g.ok:
 			return null
 		zahlen[StringName(name)] = g.wert
+	for name: String in _OPTIONAL_DROSSEL + [_SCHLUESSEL_LUECKE]:
+		if not b.has(name):
+			continue
+		var g: GanzzahlErgebnis = Ganzzahl.lesen(b[name])
+		if not g.ok:
+			return null
+		zahlen[StringName(name)] = g.wert
+	var luecke: int = zahlen.get(StringName(_SCHLUESSEL_LUECKE), 0)
+	if zahlen.has(StringName(_SCHLUESSEL_LUECKE)) and (luecke < LUECKE_MIN_MS or luecke > LUECKE_MAX_MS):
+		return null
 	var w: HostWerte = HostWerte.new()
+	w.sichtbar_luecke_ms = luecke
 	w.drossel = Drosselung.Werte.aus_dictionary(zahlen)
 	w.leerlauf_takt_fps = zahlen[StringName(_SCHLUESSEL_LEERLAUF)]
 	if w.drossel == null or not _leerlauf_gueltig(w.leerlauf_takt_fps):

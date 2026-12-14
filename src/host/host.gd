@@ -35,6 +35,8 @@ const TAG_WEB: StringName = &"web"
 const FEHLER_ANMELDUNG: StringName = &"anmeldung_gescheitert"
 ## Fehlerart: Der Nachweis wurde ein zweites Mal angemeldet (Programmfehler).
 const FEHLER_NACHWEIS: StringName = &"nachweis_doppelt"
+## Schlüssel des Fachsystems, dessen geplante Ereignisse der Kern bei der Gründung einreiht (fracht/026 Teil B).
+const EREIGNISPLAN_FRACHT: StringName = &"fracht"
 ## Fehlerart: Die Klasse-B-Datei des Hosts ist ungültig.
 const FEHLER_HOST_WERTE: StringName = &"host_werte"
 
@@ -98,6 +100,8 @@ class Eingaben extends RefCounted:
 	## `func(zeile: String) -> void` für die Logzeile der Sichtbarkeits-Anmeldung; ungültig heißt `print`.
 	## Eine fehlende Anmeldung ist kein Startfehler (ADR-0003-Nachtrag V1).
 	var sichtbarkeit_log: Callable = Callable()
+	## `func() -> int` in ms für den Zähler sichtbarer Zeit; ungültig heißt `Time.get_ticks_msec`.
+	var sichtbar_uhr_ms: Callable = Callable()
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -143,6 +147,10 @@ class Ergebnis extends RefCounted:
 	var takt: HostTakt = null
 	## Anbindung an die Sichtbarkeit des Tabs; `null`, wenn der Start scheiterte.
 	var sichtbarkeit: HostSichtbarkeit = null
+	## Battery-API-Anbindung, gebunden an [member drosselung]; `null` ohne Drosselung.
+	var akku: HostAkku = null
+	## Zähler der sichtbaren Zeit samt Lücken-Erkennung; `null` ohne [member Eingaben.host_werte_roh].
+	var sichtbare_zeit: HostSichtbareZeit = null
 
 
 var _kern: Kern
@@ -160,6 +168,9 @@ var _zufall_quelle: Callable = Callable()
 ## Vorgemerkte Gründung; `null`, wenn keine ansteht. Der nächste [method _process] gibt sie an den Kern.
 var _gruendung_vorgemerkt: Gruendung = null
 var _gruendung_offen: bool = false
+var _zeit: HostSichtbareZeit = null
+var _spielstand: Spielstand = null
+var _akku: HostAkku = null
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -224,6 +235,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var fabrik: Callable = eingaben.kern_fabrik if eingaben.kern_fabrik.is_valid() else _kern_neu
 	e.kern = fabrik.call(e.uhr, e.scheiben, eingaben.speicher, e.befund.regeln,
 			e.darstellung.hausfarben(), e.einstellungen)
+	e.kern.ereignisplan_anmelden(EREIGNISPLAN_FRACHT)
 	if messbau_tag and eingaben.karte_seams != null:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben, host_werte)
@@ -232,6 +244,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
 	_takt_bauen(e, eingaben, host_werte)
+	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
 	e.sichtbarkeit.anmelden(tag.call(TAG_WEB))
 	return e
@@ -316,6 +329,8 @@ func ist_sichtbar() -> bool:
 ## des Hosts (Story 013); sie ruft getrennt `Kern.sichtbarkeit_setzen`.
 func sichtbarkeit_melden(sichtbar: bool) -> void:
 	_sichtbar = sichtbar
+	if _zeit != null:
+		_zeit.wechsel_melden()
 
 
 ## Merkt die Gründung der Bestätigung im Gründungsblatt vor (ADR-0003, Key Interfaces). Der Host erzeugt
@@ -339,8 +354,22 @@ func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int
 ## Der Host ruft den Speicher nicht.
 func sichtbarkeit_gewechselt(sichtbar: bool) -> void:
 	_sichtbar = sichtbar
+	if _zeit != null:
+		_zeit.wechsel_melden()
 	if _kern != null:
 		_kern.sichtbarkeit_setzen(sichtbar)
+
+
+## Setzt Zähler und Spielstand der Fristmessung (Story 014). Ohne Zähler meldet der Host keine Zeit.
+## Der Spielstand darf `null` sein; dann geht der Stand nur an den Kern.
+func fristen_setzen(zeit: HostSichtbareZeit, spielstand: Spielstand) -> void:
+	_zeit = zeit
+	_spielstand = spielstand
+
+
+## Stand der sichtbaren Zeit in ms; 0 ohne Zähler.
+func sichtbare_zeit_ms() -> int:
+	return _zeit.stand_ms() if _zeit != null else 0
 
 
 func _process(_delta: float) -> void:
@@ -348,10 +377,25 @@ func _process(_delta: float) -> void:
 		return
 	_gruendung_ausfuehren()
 	_takt_messen()
-	# Platz für Story 013 bis 015: Sichtbarkeit und Lücke; Story 016 und 017: Drossel-Fenster.
+	# Platz für Story 016: Drossel-Fenster.
+	_luecke_und_fristen()
 	_kern_scheibe()
-	# Platz für Story 014: Fristen.
 	_takt_anwenden()
+
+
+## Misst die Iteration, behandelt eine Lücke wie Versteckt und wieder Sichtbar und meldet den Stand der
+## sichtbaren Zeit zuerst an den Spielstand, dann an den Kern (ADR-0003 §6, V7). Läuft vor [method Kern.bild].
+## Nach einer Lücke zählt der nächste Abstand nicht (höchstens eine Iteration Ungenauigkeit).
+func _luecke_und_fristen() -> void:
+	if _zeit == null:
+		return
+	if _zeit.iteration(_sichtbar):
+		sichtbarkeit_gewechselt(false)
+		sichtbarkeit_gewechselt(true)
+	var ms: int = _zeit.stand_ms()
+	if _spielstand != null:
+		_spielstand.sichtbare_zeit_setzen(ms)
+	_kern.sichtbare_zeit_setzen(ms)
 
 
 ## Gibt die vorgemerkte Gründung mit frischem Seed an den Kern, vor [method Kern.bild]. Die Gründung gilt als
@@ -442,6 +486,17 @@ func _takt_bauen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte) -> void
 		return
 	e.takt = HostTakt.new(host_werte.leerlauf_takt_fps, eingaben.max_fps_schnittstelle)
 	takt_setzen(e.takt)
+
+
+## Baut den Zähler sichtbarer Zeit (mit Host-Werten) und bindet [HostAkku] an die Drosselung (AC-B1, host/017).
+func _fristen_bauen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte, web: bool) -> void:
+	if host_werte != null:
+		e.sichtbare_zeit = HostSichtbareZeit.new(host_werte.sichtbar_luecke_ms, eingaben.sichtbar_uhr_ms)
+		fristen_setzen(e.sichtbare_zeit, e.spielstand)
+	if e.drosselung != null:
+		e.akku = HostAkku.new(e.drosselung.akku_setzen, e.drosselung.akku_fehlt)
+		_akku = e.akku
+		e.akku.anmelden(web)
 
 
 ## Meldet die Quellen und den Nachweis vor dem Laden an. Anmeldefehler des Spielstands lassen den Start scheitern.
