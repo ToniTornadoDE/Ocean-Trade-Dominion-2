@@ -1,12 +1,12 @@
 # Story 003: Formeln `wartend_hl` und `frachtberg_teu`
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-1** GIVEN an Hafen 2 warten 150 TEU nach 3, 90 nach 5 und 40 TEU mit „kein Weg“, und die erste Linie ist für 3 B und für 5 D, WHEN `wartend_hl` gelesen wird, THEN gilt B = 150, D = 90, A = 0. Die 40 TEU zählen nirgends.
-- [ ] **AC-2** GIVEN die Tabelle des GDD, WHEN `frachtberg_teu` und der Befund gerechnet werden, THEN gilt die Ergebnisspalte: K/1500 mit 180 ja, 179 nein (Schwelle 180); H/1500 mit 449 nein, 450 ja (Schwelle 450); K ohne Schiffe 180 ja; H/2000 mit 600 ja (Schwelle 600).
+- [x] **AC-1** GIVEN an Hafen 2 warten 150 TEU nach 3, 90 nach 5 und 40 TEU mit „kein Weg“, und die erste Linie ist für 3 B und für 5 D, WHEN `wartend_hl` gelesen wird, THEN gilt B = 150, D = 90, A = 0. Die 40 TEU zählen nirgends.
+- [x] **AC-2** GIVEN die Tabelle des GDD, WHEN `frachtberg_teu` und der Befund gerechnet werden, THEN gilt die Ergebnisspalte: K/1500 mit 180 ja, 179 nein (Schwelle 180); H/1500 mit 449 nein, 450 ja (Schwelle 450); K ohne Schiffe 180 ja; H/2000 mit 600 ja (Schwelle 600).
 
 ---
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_formel_frachtberg_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün
 
 ---
 
@@ -80,3 +80,19 @@
 
 - Depends on: `production/epics/brennpunkte/story-002-testgeruest-bm1-und-doubles.md`
 - Unlocks: `production/epics/brennpunkte/story-004-formel-fuellung-und-leere-linie.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 2/2 passing (AC-1: `test_wartend_hl_zaehlt_je_erste_linie_und_ignoriert_kein_weg`; AC-2: `test_frachtberg_schwelle_klasse_k`, `_klasse_h`, `_ohne_schiffe_gilt_kuestenfrachter`, `_obergrenze_bei_pm_2000`)
+**Deviations**: None
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_formel_frachtberg_test.gd` (9 Tests, grün)
+**Reviewed by**: self, no independent review (kein Engine-Helper-Agent verfügbar; Phasen von /code-review selbst gelesen und angewandt)
+**Files**: `src/systeme/brennpunkte/brennpunkte_formeln.gd`, `tests/unit/brennpunkte/brennpunkte_formel_frachtberg_test.gd`
+**Suite**: 2585 Tests, 1 Fehlschlag in fremder Bahn (`tests/unit/ereignisse/ereignisse_randfaelle_test.gd::test_ac30_...`, uncommittete Arbeit der Bahn V), nicht dieser Story.
+
+## Calls beyond the design
+- Signatur: `wartend_hl(linie, teu_je_ziel: Array[int], erste_linie_je_ziel: Array[int])` mit parallelen Feldern; Konstante `KEIN_WEG = -1` (`brennpunkte_formeln.gd`) · kept 2026-12-14
+- `ist_frachtberg(wartend, schwelle)` als eigene Funktion (`>=`) · kept 2026-12-14
+- Ungleich lange Felder: nur das gepaarte Stück zählt · kept 2026-12-14
