@@ -35,6 +35,13 @@ const NUTZ_WAHL: String = "wahl"
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
 const FEHLER_ANWENDEN: StringName = &"engpass_anwenden_ohne_pruefung"
+## Fehlerart: `kai_anfragen` im Rückruf `kai_zugewiesen` für dasselbe Paar (ADR-0005 §8).
+const FEHLER_ANFRAGE_IM_RUECKRUF: StringName = &"engpass_anfrage_im_rueckruf"
+## Fehlerart: ein Aufrufbaum erreicht die fünfte Ebene (ADR-0005 §8); der Aufruf bricht ab.
+const FEHLER_TIEFE: StringName = &"engpass_aufrufbaum_zu_tief"
+## Tiefengrenze: höchstens so viele ineinander liegende `kai_freigeben` (Schiffe, Engpass, Schiffe,
+## Engpass sind vier Ebenen; ein drittes `kai_freigeben` wäre die fünfte).
+const FREIGABE_TIEFE_MAX: int = 2
 ## Fehlerart: ein Ereignis erreicht Engpass, das keine eigenen Ereignisarten hat.
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 
@@ -46,6 +53,10 @@ var _schiffe: SchiffeApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
+# Paarschlüssel, deren Rückruf `kai_zugewiesen` gerade läuft; flüchtig, nicht im Abschnitt.
+var _im_rueckruf: Dictionary[int, bool] = {}
+# Zahl der ineinander liegenden `kai_freigeben`; flüchtig, nicht im Abschnitt.
+var _freigabe_tiefe: int = 0
 
 
 ## [param einstellungen] wird nur gelesen; [param regeldaten] und [param welt] (für `start_kais`)
@@ -231,6 +242,9 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 	var besitzer: int = Kennungen.besitzer_von(schiff)
 	if kais_von(besitzer, hafen) == 0:
 		return EngpassApi.Antwort.WARTEN
+	if _im_rueckruf.has(besitzer * EngpassZustand.PAAR_FAKTOR + hafen):
+		fehler_melden(FEHLER_ANFRAGE_IM_RUECKRUF, schiff)
+		return EngpassApi.Antwort.WARTEN
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
 	if p == null:
@@ -243,6 +257,58 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 		p.stau_seit = jetzt
 	p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, schiff, jetzt))
 	return EngpassApi.Antwort.WARTEN
+
+
+## `kai_freigeben` (Story 009; GDD Regel 4): `belegt` sinkt um 1, danach weist [method zuweisen] zu.
+## Ohne Besitzer, ohne Eintrag oder bei `belegt` 0 ändert sich nichts (Fehlaufrufe: Story 010). Eine
+## fünfte Ebene im Aufrufbaum bricht ab: E steigt, der Zustand bleibt (ADR-0005 §8).
+func kai_freigeben(schiff: int, hafen: int) -> void:
+	if _freigabe_tiefe >= FREIGABE_TIEFE_MAX:
+		fehler_melden(FEHLER_TIEFE, schiff)
+		return
+	var besitzer: int = Kennungen.besitzer_von(schiff)
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p == null or p.belegt <= 0:
+		return
+	_freigabe_tiefe += 1
+	p.belegt -= 1
+	zuweisen(besitzer, hafen)
+	eintrag_bereinigen(besitzer, hafen)
+	_freigabe_tiefe -= 1
+
+
+## Weist Wartende Schiff für Schiff zu, solange `belegt < kais` und die Warteschlange nicht leer ist
+## (GDD Regel 4). Je Schiff: [method naechstes_schiff] wählen, aus der Warteschlange nehmen, `belegt`
+## um 1 erhöhen, erst dann `kai_zugewiesen` rufen; das Schiff sieht also die noch Wartenden und
+## einen konsistenten Zustand. Danach die nächste Wahl. Ist die Warteschlange leer, gilt `stau_seit`
+## gleich `KEINE`. Auch Story 012 (`kais_setzen`) ruft es.
+func zuweisen(besitzer: int, hafen: int) -> void:
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p == null:
+		return
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var schluessel_: int = besitzer * EngpassZustand.PAAR_FAKTOR + hafen
+	while not p.warteschlange.is_empty() and p.belegt < kais_von(besitzer, hafen):
+		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(p, jetzt)
+		p.warteschlange.erase(naechste)
+		p.belegt += 1
+		if p.warteschlange.is_empty():
+			p.stau_seit = EngpassZustand.KEINE
+		if _schiffe != null:
+			_im_rueckruf[schluessel_] = true
+			_schiffe.kai_zugewiesen(naechste.schiff)
+			_im_rueckruf.erase(schluessel_)
+
+
+## Naht für die Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar]
+## (Story 009). Hier gilt `zuerst_da`: früheste `anfrage_t`, bei Gleichstand die kleinere `quelle`.
+## Die anderen Ordnungen und die Alterssicherung folgen in den Stories 013 und 014.
+func naechstes_schiff(paar: EngpassZustand.EngpassPaar, _jetzt: int) -> EngpassZustand.EngpassAnfrage:
+	var beste: EngpassZustand.EngpassAnfrage = paar.warteschlange[0]
+	for a: EngpassZustand.EngpassAnfrage in paar.warteschlange:
+		if a.anfrage_t < beste.anfrage_t or (a.anfrage_t == beste.anfrage_t and a.quelle < beste.quelle):
+			beste = a
+	return beste
 
 
 ## Der Zustand, den dieser Abschnitt schreibt und liest.
@@ -384,8 +450,8 @@ class Aufrufe:
 		return _haus.kai_anfragen(schiff, hafen)
 
 
-	func kai_freigeben(_schiff: int, _hafen: int) -> void:
-		return
+	func kai_freigeben(schiff: int, hafen: int) -> void:
+		_haus.kai_freigeben(schiff, hafen)
 
 
 	func kai_verlassen(_schiff: int, _hafen: int) -> void:
