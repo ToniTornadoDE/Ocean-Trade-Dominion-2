@@ -16,8 +16,8 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 35 stories | Ready |
 | [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 34 stories | Ready |
 | [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 28 stories | Ready |
-| [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | Not yet created | Ready |
-| [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | Not yet created | Ready |
+| [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | 16 stories | Ready |
+| [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 18 stories | Ready |
 | [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | Not yet created | Ready |
 | [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | Not yet created | Ready |
 | [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | Not yet created | Ready |

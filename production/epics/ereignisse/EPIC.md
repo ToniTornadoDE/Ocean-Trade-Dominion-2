@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/ereignisse.md
 > **Architecture Module**: `src/systeme/ereignisse/` (Feature-Fachsystem Ereignisse)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories ereignisse`
+> **Stories**: 16 stories (16 Ready), erstellt 2026-12-14 — siehe Tabelle „Stories“
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -51,6 +51,27 @@ Abdeckung: 11 von 12 aktiven Anforderungen dieses Epics sind durch Accepted-ADRs
 ## Offene Punkte vor Stories
 
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Regeldaten `ereignisse` laden und prüfen](story-001-regeldaten-laden-und-pruefen.md) | Logic | Ready | ADR-0004 |
+| 002 | [Modulhülle, Ereignisarten und Anmeldung](story-002-modulhuelle-api-und-anmeldung.md) | Logic | Ready | ADR-0005 |
+| 003 | [Testgerüst: `EV-R0`, `FN-Double`, Test-Seams](story-003-testgeruest-fixtures-und-doubles.md) | Config/Data | Ready | ADR-0008, ADR-0005 |
+| 004 | [Formeln `ereignis_index` und `hafen_wahl`](story-004-formeln-index-und-hafenwahl.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 005 | [Formeln `anlass_wahl`, `faktor_dauer`, `abstand_plan`](story-005-formeln-anlass-faktor-abstand.md) | Logic | Ready | ADR-0005, ADR-0004 |
+| 006 | [Zustandsabschnitt `ereignisse` v1](story-006-zustandsabschnitt-schreiben-lesen.md) | Logic | Ready | ADR-0005 |
+| 007 | [Weltplan, erste Planung und `ereignis_planen`](story-007-weltplan-und-planen.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 008 | [`ereignis_beginn`, `ereignis_ende` und Aufräumen](story-008-beginn-ende-und-aufraeumen.md) | Logic | Ready | ADR-0005 |
+| 009 | [Lesesicht und Ereignisstrom](story-009-lesesicht-und-ereignisstrom.md) | Logic | Ready | ADR-0005, ADR-0007 |
+| 010 | [Verteilung, Höchstzahl je Sekunde, Grenze von k](story-010-verteilung-hoechstzahl-und-k-grenze.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 011 | [Kosten je Spieltag: Anzahl und Sonde](story-011-kosten-je-spieltag.md) | Logic | Ready | ADR-0005, ADR-0008 |
+| 012 | [Testvektor und statische Prüfung](story-012-testvektor-und-statische-pruefung.md) | Logic | Ready | ADR-0001, ADR-0008 |
+| 013 | [Integration: echte Fracht und geänderte Daten](story-013-integration-fracht-und-datenwechsel.md) | Integration | Ready | ADR-0005, ADR-0004 |
+| 014 | [Integration: Unabhängigkeit und Determinismus](story-014-integration-unabhaengigkeit-und-determinismus.md) | Integration | Ready | ADR-0001, ADR-0008 |
+| 015 | [Integration: Nachholen und Spielstand laden](story-015-integration-nachholen-und-laden.md) | Integration | Ready | ADR-0008, ADR-0005 |
+| 016 | [Integration: Kontrollverlauf und Prognose-Fork](story-016-integration-nachweis-und-prognose.md) | Integration | Ready | ADR-0006, ADR-0001 |
 
 ## Definition of Done
 

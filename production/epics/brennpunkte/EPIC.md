@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/brennpunkte-und-massnahmen.md
 > **Architecture Module**: `src/systeme/brennpunkte/` (Feature-Fachsystem Brennpunkte)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories brennpunkte`
+> **Stories**: 18 stories (18 Ready, 0 Blocked) — siehe Abschnitt Stories
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -48,6 +48,33 @@ Keine.
 ## Offene Punkte vor Stories
 
 - **UX-Form von Brennpunktliste und Brennpunkt-Sheet** (GDD Open Questions, Frist „Vor den Epics“, Zuständig `/ux-design`): Die UX-Spec `design/ux/brennpunkt.md` liegt vor, und das GDD hat ihre Nachzüge am 2026-12-08 und 2026-12-09 übernommen. In der Tabelle des GDD ist der Punkt nicht als erledigt markiert. Ob er geschlossen ist, entscheidet die Design-Seite; dieses Epic löst ihn nicht.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen](story-001-regeldaten-klasse-b-pruefen.md) | Logic | Ready | ADR-0004 |
+| 002 | [Testgerüst: Netz BM-1, Regeldaten BM0 und Doubles](story-002-testgeruest-bm1-und-doubles.md) | Integration | Ready | ADR-0008, ADR-0005 |
+| 003 | [Formeln `wartend_hl` und `frachtberg_teu`](story-003-formel-wartend-hl-und-frachtberg.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 004 | [Formel `fuellung_pm` und Befund „leere Linie“](story-004-formel-fuellung-und-leere-linie.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 005 | [Formeln der Schwere](story-005-formeln-schwere.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 006 | [Lesesicht je Besitzer: vier Befundarten, kein Zustand](story-006-lesesicht-befunde-je-besitzer.md) | Logic | Ready | ADR-0005, ADR-0007 |
+| 007 | [Verdeckung](story-007-verdeckung.md) | Logic | Ready | ADR-0005 |
+| 008 | [Liste: Ordnung, Begrenzung und Gesamtzahl](story-008-liste-ordnung-und-gesamtzahl.md) | Logic | Ready | ADR-0005 |
+| 009 | [Katalog je Brennpunkt, Ziel-Linie und Katalog-Grenzen](story-009-katalog-und-ziel-linie.md) | Logic | Ready | ADR-0005 |
+| 010 | [Nur Annehmbares anbieten: `kommando_pruefen`, Gesperrt, keine Ziel-Linie](story-010-annehmbarkeit-ueber-kommando-pruefen.md) | Logic | Ready | ADR-0005 |
+| 011 | [„Bearbeitet“ aus dem Log des laufenden Besuchs](story-011-bearbeitet-aus-dem-besuchslog.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 012 | [Natürlicher Stopp des Besuchs](story-012-natuerlicher-stopp.md) | Logic | Ready | ADR-0005 |
+| 013 | [Kandidaten für die Prognose und Neuprüfung](story-013-kandidaten-und-neupruefung.md) | Logic | Ready | ADR-0005 |
+| 014 | [Bestätigen außerhalb von Live gesperrt: Feld der Lesesicht](story-014-sperre-ausserhalb-live.md) | Logic | Ready | ADR-0005, ADR-0007 |
+| 015 | [Maßnahme erkennen und Hinweis „Ohne eigenen Nachweis“](story-015-hinweis-ohne-eigenen-nachweis.md) | Integration | Ready | ADR-0005, ADR-0001 |
+| 016 | [Integration: jede Maßnahme ein Kommando mit eigener ID, ohne Kosten](story-016-integration-massnahme-und-kosten.md) | Integration | Ready | ADR-0005, ADR-0001 |
+| 017 | [Integration: liegen bleiben, Schwellenwechsel, aufgelöste Linie](story-017-integration-stabilitaet-und-schwellenwechsel.md) | Integration | Ready | ADR-0005, ADR-0008 |
+| 018 | [Integration: Determinismus über alle Befundarten, headless und Web](story-018-integration-determinismus.md) | Integration | Ready | ADR-0008, ADR-0005, ADR-0001 |
+
+QL-STORY-READY skipped — Lean mode (2026-12-14).
+
+**Übertrag an das noch nicht angelegte Presentation-Epic Entscheidungs-Oberfläche (und Karte):** AC-27 (Doppeltipp, `wartet_auf_sicherung`, `nicht_gesichert` am Sheet), AC-31 bis AC-36 (Liste, Sheet, Sonderlagen, Übernahmezeitpunkte der Liste, Karte im Fokus, Sicherungsablauf) sowie die Anzeige-Teile von AC-8 und AC-26. TR-brennpunkte-009 (Übernahme der Liste nur bei Öffnen, Schließen, Annahme; erstes Bild ≤ 100 ms) liegt vollständig dort. Dieses Epic liefert die Daten dafür in der Lesesicht (Stories 008, 010 bis 015).
 
 ## Definition of Done
 
