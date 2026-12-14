@@ -136,6 +136,13 @@ func lesesichten() -> LesesichtRegister:
 	return _lesesichten
 
 
+## Meldet das Ladeergebnis: Bei L11 `woanders_geoeffnet` sperrt es jede Gründung bis [method neu_geladen]
+## (Story 045, AC-1). Jeder andere Code ändert nichts. Der Kern ruft das nach dem Laden.
+func laden_ausgewertet(ergebnis: LadeErgebnis) -> void:
+	if ergebnis != null and ergebnis.code == &"L11":
+		_gesperrt = true
+
+
 ## Hebt die Sperre nach gescheiterter Gründung auf (Neuladen).
 func neu_geladen() -> void:
 	_gesperrt = false

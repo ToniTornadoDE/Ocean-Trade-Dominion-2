@@ -68,19 +68,23 @@ func bereit() -> bool:
 	return _ergebnis != null and _ergebnis.code == &"L1"
 
 
-## true, wenn der Kern in Laden bleibt, weil kein gültiger Platz da ist (L2 leer, L6 beide ungültig).
+## true, wenn kein gültiger Platz da ist: L2 und L3 (leer), L6 (beide ungültig) und L10 (Speichern
+## nicht möglich; danach folgt das Gründungsblatt wie bei „leer“). L6 zählt zugleich als
+## [method gescheitert] (Story 032, AC-46); alle anderen Codes erfüllen genau ein Prädikat.
 func ohne_platz() -> bool:
-	return _ergebnis != null and (_ergebnis.code == &"L2" or _ergebnis.code == &"L6")
+	return _ergebnis != null and _ergebnis.code in [&"L2", &"L3", &"L6", &"L10"]
 
 
-## true, wenn das Laden scheiterte (L4 bis L9). Der Kern bleibt in Laden; die Quellen erhielten
+## true, wenn das Laden scheiterte (L4 bis L9, L11, L12). Der Kern bleibt in Laden; die Quellen erhielten
 ## keinen Wert, die Plätze blieben unberührt, und dieser Ablauf schreibt nichts (Regel 26, AC-46).
 ## Das gilt für eine neuere Schema-Version (L4), einen scheiternden Abschnitt oder eine entfallene
 ## Ereignisart ohne Migration (L5) und Regeldaten mit Phase 255 (die Meldung des Laders, L7).
+## L11 `woanders_geoeffnet` (Platz in einem anderen Tab geöffnet) und L12 `lesen_gescheitert`
+## (Lesen des Speichers scheiterte) gehören ebenfalls dazu (Story 045).
 func gescheitert() -> bool:
 	if _ergebnis == null:
 		return false
-	return _ergebnis.code in [&"L4", &"L5", &"L6", &"L7", &"L8", &"L9"]
+	return _ergebnis.code in [&"L4", &"L5", &"L6", &"L7", &"L8", &"L9", &"L11", &"L12"]
 
 
 ## Der Grund des gescheiterten Ladens; &"" ohne Ergebnis.

@@ -5,9 +5,11 @@
 class_name LadeErgebnis
 extends RefCounted
 
-## &"L1" bis &"L10" nach Einstieg Regel 2.
+## &"L1" bis &"L12" nach Einstieg Regel 2; L11 `woanders_geoeffnet` und L12 `lesen_gescheitert`
+## stehen noch nicht im GDD (Story 045).
 var code: StringName = &""
-## Bei L4 bis L9 der Grund; bei L10 &"nicht_verfuegbar".
+## Bei L4 bis L9 der Grund; bei L10 &"nicht_verfuegbar"; bei L11 &"woanders_geoeffnet"; bei L12
+## &"lesen_gescheitert".
 var grund: StringName = &""
 ## Nur Protokoll: &"keine_datenbank", &"beanspruchen_gescheitert" (§17), sonst &"".
 var ursache: StringName = &""

@@ -176,8 +176,8 @@ func neue_welt_abschnitte() -> Dictionary:
 ## [member LadeErgebnis.zuletzt_aktiv] und [member LadeErgebnis.zielzeit] die Werte der Pipeline.
 ## Leer ergibt L2, neuere Version L4, Migration L5, beide Plätze ungültig L6, ungültige Regeldaten L7,
 ## fehlender oder nicht beanspruchbarer Speicher L10 mit Grund `nicht_verfuegbar`. Zwei Fälle haben
-## keinen Code in Einstieg Regel 2 und tragen den Code &"" mit einem Grund: `woanders_geoeffnet`
-## (Gesperrt) und `lesen_gescheitert` (Laden gescheitert).
+## keinen Code in Einstieg Regel 2 (Story 045, bis das GDD nachzieht): `woanders_geoeffnet` ergibt L11
+## (Gesperrt) und `lesen_gescheitert` L12 (Laden gescheitert), jeweils mit dem Grund gleichen Namens.
 func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 	var le: LadeErgebnis = LadeErgebnis.new()
 	le.ursache = ergebnis.ursache
@@ -203,11 +203,13 @@ func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 			le.grund = &"spieldaten_beschaedigt"
 		LadePipeline.Status.BEANSPRUCHEN_GESCHEITERT:
 			if ergebnis.adapter_ergebnis == &"woanders_geoeffnet":
+				le.code = &"L11"
 				le.grund = &"woanders_geoeffnet"
 			else:
 				le.code = &"L10"
 				le.grund = &"nicht_verfuegbar"
 		LadePipeline.Status.LESEN_GESCHEITERT:
+			le.code = &"L12"
 			le.grund = &"lesen_gescheitert"
 	return le
 

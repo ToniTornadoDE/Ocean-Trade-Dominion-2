@@ -1304,11 +1304,11 @@ stories:
     name: "Ladecodes L11 woanders_geoeffnet und L12 lesen_gescheitert"
     file: "production/epics/spielstand/story-045-ladecodes-l11-l12.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Story-Datei noch nicht angelegt (/create-stories, V1)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-032"
     name: "Mit dem Kern — Sicherungspunkte (Nachholen, Verstecken)"
     file: "production/epics/spielstand/story-032-kern-sicherungspunkte.md"
