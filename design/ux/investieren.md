@@ -410,6 +410,23 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 
 ---
 
+## Mockups
+
+Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand, Referenz 390 × 844, gebaut aus `design/ux/mockups/investieren.html` (gemeinsame Grundlage `mockup-base.css`, `mockup-base.js`). Übersicht aller Bilder: `design/ux/mockups/investieren-uebersicht.png`. Die älteren Blockbilder (`investieren-block*.png`) bleiben gültig.
+
+- `design/ux/mockups/investieren-blatt-verweis.png`: Blatt mit Verweis aus dem Brennpunkt-Sheet, nicht gedeckter Eintrag
+- `design/ux/mockups/investieren-streifen-schiff.png`: Bestätigungsstreifen Schiffskauf mit Hafen-Eintrag, ohne Nachweis-Zeile
+- `design/ux/mockups/investieren-streifen-kai.png`: Streifen Kaikauf mit Nachweis-Warnung über „Nachweis: ja“ und „Nicht rückbaubar.“
+- `design/ux/mockups/investieren-hafenwahl.png`: Linie anlegen, Hafenwahl mit zwei gewählten Häfen
+- `design/ux/mockups/investieren-takt.png`: Linie anlegen, Takt-Feld mit „Frei: 1 Schiff · fehlt 1“
+- `design/ux/mockups/investieren-gekauft-kai.png`: Blatt nach dem Kaikauf mit Kopfzeile „Gekauft: …“ und Kerbe (IZ1 A)
+- `design/ux/mockups/investieren-region.png`: Streifen Region erschließen, Häfen der Region hohl auf der Karte
+- `design/ux/mockups/investieren-nach-schiffskauf.png`: Nach dem Schiffskauf, Linie gewählt, Feld mit Prognose-Zeile
+
+Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
+
+---
+
 ## Open Questions
 
 | Nr. | Frage | Besitzer | Klären bis |

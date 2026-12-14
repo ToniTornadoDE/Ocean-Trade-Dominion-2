@@ -398,6 +398,22 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 
 ---
 
+## Mockups
+
+Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand, Referenz 390 × 844, gebaut aus `design/ux/mockups/panels.html` (gemeinsame Grundlage `mockup-base.css`, `mockup-base.js`). Übersicht aller Bilder: `design/ux/mockups/panels-uebersicht.png`. Die älteren Blockbilder (`panels-block*.png`) bleiben gültig.
+
+- `design/ux/mockups/panels-hafen.png`: Hafen-Panel mit Brennpunkt, Kopf scrollt
+- `design/ux/mockups/panels-linie-ohne-wahl.png`: Linien-Panel ohne Wahl, Primärknopf gesperrt
+- `design/ux/mockups/panels-linie-schiffszahl-n18.png`: Linien-Panel, Schiffszahl an der Grenze gewählt, N18-Warnung als unterste Kopfzeile
+- `design/ux/mockups/panels-linie-aufloesen.png`: Bestätigungsstreifen „Linie Nord auflösen?“ mit Umriss-Knopf
+- `design/ux/mockups/panels-schiff-zugeteilt.png`: Schiffs-Panel, zugeteilt, mit „Zur Linie ›“
+- `design/ux/mockups/panels-schiff-unzugeteilt.png`: Schiffs-Panel, frei auf Reede
+- `design/ux/mockups/panels-fremde-linie.png`: Infokarte Fremde Linie ohne Knöpfe
+
+Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
+
+---
+
 ## Open Questions
 
 | Nr. | Frage | Besitzer | Klären bis |

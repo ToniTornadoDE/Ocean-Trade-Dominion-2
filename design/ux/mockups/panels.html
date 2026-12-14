@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Mockup Panels · Zustände</title><link rel="stylesheet" href="mockup-base.css">
+<style>.sb{position:absolute;right:4px;width:3px;border-radius:2px;background:var(--bein2);opacity:.6}</style></head>
+<body>
+<h1>UX-Spec Panels · Hauptzustände</h1>
+<p class="intro">Referenz 390 × 844, Stand 2026-12-14. Werte nach <code>design/ux/panels.md</code>, Layout Zones: <code>daumen_oben</code> 555,7 (Hafen, Schiff, Fremde Linie) und 474 (Linien-Panel), Takt-Feld 96, Schiffszahl-Feld 116, Knopfzeile 64 über <code>safe_u</code> 34. Die rosa Strichlinie ist eine Maßangabe. Schrift: Platzhalter. Namen und Zahlen sind Beispielwerte.</p>
+<div class="reihe">
+
+<div class="karte-zustand"><h3>1 · Hafen-Panel mit Brennpunkt</h3>
+<div class="phone" id="hafen"><div class="map" data-ring="Rotterdam"></div>
+ <div class="sheet" style="top:420px"></div><div class="grip" style="top:426px"></div>
+ <div class="abs head" style="top:434px"><div class="titel">Rotterdam · Kai</div>
+  <div class="lz hell">⌃ <b>Mehr Fracht</b> · endet in 20 h</div>
+  <div class="lz">Wartend 1 240 TEU · Nachfrage hoch</div>
+  <div class="lz">Ziele: Hamburg, Dakar, New York</div>
+  <div class="lz">Kais: 1, belegt 1 · Wartet auf Kai: 2</div>
+  <div class="lz">Umsteiger: 180 TEU</div></div>
+ <div class="sb" style="top:480px;height:40px"></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:254px">
+  <div class="e h60"><div><div class="n"><span class="raute"></span>Maßnahmen ansehen</div><div class="u">Stau am Kai</div></div><span class="chev">›</span></div>
+  <div class="e h60"><div class="n">Kai bauen</div><span class="chev">›</span></div>
+  <div class="e h60"><div class="n">Kurz laden einstellen</div><span class="chev">›</span></div>
+  <div class="e h60"><div><div class="n">Linie Nord</div><div class="u">hinkt</div></div><span class="chev">›</span></div>
+ </div>
+ <div class="abs liste" style="top:780px"><div class="mehr">scrollt · 3 weitere</div></div></div>
+<p class="cap">Titel nennt die Art des Engpasses. Lesezeilen in fester Reihenfolge (UR7), Ereignis zuerst; was nicht passt, scrollt im Kopf mit Scrollbalken (H1 A). Verweise vor Linien vor Schiffen; „Kai bauen“ (nicht „Kai kaufen“).</p></div>
+
+<div class="karte-zustand"><h3>2 · Linien-Panel ohne Wahl</h3>
+<div class="phone" id="linie-ohne-wahl"><div class="map" data-filter="nord"></div>
+ <div class="sheet" style="top:362px"></div><div class="grip" style="top:368px"></div>
+ <div class="abs head" style="top:376px"><div class="titel">Linie Nord · hinkt</div>
+  <div class="lz hell">Takt: Soll 6 h, Ist 12 h</div>
+  <div class="lz">Umlauf 48 h · Hamburg – Rotterdam – Dakar</div>
+  <div class="lz">Wartend hin 820 TEU · zurück 310 TEU</div>
+  <div class="lz">Wartende Schiffe: 2 in Rotterdam</div></div>
+ <div class="dl" style="top:474px"></div>
+ <div class="abs liste" style="top:474px;height:60px">
+  <div class="e h60"><div><div class="n">Feeder Nordstern</div><div class="u">hin, 180 TEU</div></div><span class="chev">›</span></div></div>
+ <div class="abs liste" style="top:516px"><div class="mehr">scrollt · 4 weitere</div></div>
+ <div class="abs" style="top:534px"><div class="feld" style="height:96px">
+  <div class="chips"><div class="chip"><span>24 h</span><small><span class="ringe">○</span> 2</small></div>
+   <div class="chip aus"><span>12 h</span><small>gilt</small></div>
+   <div class="chip"><span>8 h</span><small><span class="ringe">○○○</span> 6</small></div>
+   <div class="chip"><span>6 h</span><small><span class="ringe">○○○○</span> 8</small></div></div>
+  <div class="lz" style="margin-top:6px">Takt wählen</div></div></div>
+ <div class="abs" style="top:630px"><div class="feld" style="height:116px">
+  <div class="zaehler"><div class="pm">−</div><div class="wert">4 Schiffe</div><div class="pm">+</div><div class="bed">Auf Bedarf</div></div>
+  <div class="lz">Bedarf 6 · frei 2</div></div></div>
+ <div class="knopfzeile"><div class="btn pri aus">Takt setzen</div></div></div>
+<p class="cap"><code>daumen_oben</code> 474; Liste mindestens ein Eintrag (60), jedes Schiff ein Eintrag. Geltende Stufe 40 % mit „gilt“. Kein Lauf der Prognose ohne Wahl; Primärknopf gesperrt.</p></div>
+
+<div class="karte-zustand"><h3>3 · Schiffszahl gewählt, Nachweis-Warnung (N18)</h3>
+<div class="phone" id="linie-schiffszahl-n18"><div class="map" data-filter="nord"></div>
+ <div class="sheet" style="top:362px"></div><div class="grip" style="top:368px"></div>
+ <div class="abs head" data-ende style="top:376px"><div class="titel">Linie Nord · hinkt</div>
+  <div class="lz">Wartend hin 820 TEU · zurück 310 TEU</div>
+  <div class="lz">Wartende Schiffe: 2 in Rotterdam</div>
+  <div class="lz hell"><x-nw></x-nw> Damit bleibt der Nachweis ab Do 06:00 ohne Ergebnis.</div></div>
+ <div class="sb" style="top:420px;height:30px"></div>
+ <div class="dl" style="top:474px"></div>
+ <div class="abs liste" style="top:474px;height:60px">
+  <div class="e h60"><div><div class="n">Feeder Nordstern</div><div class="u">hin, 180 TEU</div></div><span class="chev">›</span></div></div>
+ <div class="abs liste" style="top:516px"><div class="mehr">scrollt · 4 weitere</div></div>
+ <div class="abs" style="top:534px"><div class="feld" style="height:96px">
+  <div class="chips"><div class="chip"><span>24 h</span><small><span class="ringe">○</span> 2</small></div>
+   <div class="chip aus"><span>12 h</span><small>gilt</small></div>
+   <div class="chip"><span>8 h</span><small><span class="ringe">○○○</span> 6</small></div>
+   <div class="chip"><span>6 h</span><small><span class="ringe">○○○○</span> 8</small></div></div>
+  <div class="lz" style="margin-top:6px">Takt wählen</div></div></div>
+ <div class="abs" style="top:630px"><div class="feld gew" style="height:116px">
+  <div class="zaehler"><div class="pm">−</div><div class="wert">4 → 6 Schiffe</div><div class="pm aus">+</div><div class="bed">Auf Bedarf</div></div>
+  <div class="lz hell">Nur 2 freie Schiffe.</div>
+  <div class="prog"><i></i>Plus · mittel · Takt hält wieder</div></div></div>
+ <div class="knopfzeile"><div class="btn pri">Schiffszahl setzen</div></div></div>
+<p class="cap">Wahl auf Bedarf, an der Grenze: + 40 %, Grund als Zeile 1 des Vorschau-Satzes (Z2). Die N18-Warnung ist unterste Kopfzeile; der Kopf sprang an sein Ende (UR14). Sie sperrt nichts.</p></div>
+
+<div class="karte-zustand"><h3>4 · Bestätigungsstreifen „Linie auflösen“</h3>
+<div class="phone" id="linie-aufloesen"><div class="map" data-filter="nord"></div>
+ <div class="sheet" style="top:362px"></div><div class="grip" style="top:368px"></div>
+ <div class="abs head" style="top:376px"><div class="titel">Linie Nord · hinkt</div>
+  <div class="lz hell">Takt: Soll 6 h, Ist 12 h</div>
+  <div class="lz">Umlauf 48 h · Hamburg – Rotterdam – Dakar</div>
+  <div class="lz">Wartend hin 820 TEU · zurück 310 TEU</div>
+  <div class="lz">Wartende Schiffe: 2 in Rotterdam</div></div>
+ <div class="dl" style="top:474px"></div>
+ <div class="abs streifen" style="top:484px"><div class="st">Linie Nord auflösen?</div>
+  <div class="z">4 Schiffe sind danach unzugeteilt.</div>
+  <div class="z">Sie beenden ihre laufende Reise und liegen dann frei auf Reede.</div>
+  <div class="z"><x-nw></x-nw> Damit bleibt der Nachweis ab Do 06:00 ohne Ergebnis.</div>
+  <div class="z">Nachweis: ja</div></div>
+ <div class="knopfzeile"><div class="btn">Abbrechen</div><div class="btn">⊘ Auflösen</div></div></div>
+<p class="cap">Streifen ersetzt Liste und Felder (Z3). „Auflösen“ als Umriss-Knopf mit Icon, kein Zinnober (17 Regel 7). Nach Annahme schließt der Stapel (Z1).</p></div>
+
+<div class="karte-zustand"><h3>5 · Schiffs-Panel, zugeteilt</h3>
+<div class="phone" id="schiff-zugeteilt"><div class="map" data-ring="Rotterdam"></div>
+ <div class="sheet" style="top:442px"></div><div class="grip" style="top:448px"></div>
+ <div class="abs head" style="top:456px"><div class="titel"><span class="zur">‹ Zurück</span>Feeder Nordstern</div>
+  <div class="lz hell">Linie Nord · Richtung Dakar</div>
+  <div class="lz">Ziel Dakar · Ankunft Mi 14:00</div>
+  <div class="lz">Ladung 180 von 200 TEU</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="knopfzeile"><div class="btn">Zur Linie ›</div></div></div>
+<p class="cap">Ebene 2 aus dem Linien-Panel. Unter <code>daumen_oben</code> nur der Umriss-Knopf „Zur Linie ›“ in voller Breite.</p></div>
+
+<div class="karte-zustand"><h3>6 · Schiffs-Panel, unzugeteilt</h3>
+<div class="phone" id="schiff-unzugeteilt"><div class="map" data-ring="Rotterdam"></div>
+ <div class="sheet" style="top:478px"></div><div class="grip" style="top:484px"></div>
+ <div class="abs head" style="top:492px"><div class="titel">Feeder Möwe</div>
+  <div class="lz hell">Frei auf Reede in Rotterdam</div></div>
+ <div class="dl" style="top:555.7px"></div></div>
+<p class="cap">Ohne „Zur Linie“, ohne Richtungszeile (Schiffe und Reisen AC-57). Der Daumenbereich bleibt leer.</p></div>
+
+<div class="karte-zustand"><h3>7 · Fremde Linie (Infokarte)</h3>
+<div class="phone" id="fremde-linie"><div class="map"></div>
+ <div class="sheet" style="top:424px"></div><div class="grip" style="top:430px"></div>
+ <div class="abs head" style="top:438px"><div class="titel">Reederei Seeadler</div>
+  <div class="lz hell"><span style="display:inline-block;width:22px;border-top:3px solid var(--fremd);vertical-align:middle"></span> Savannah – New York – Dakar</div>
+  <div class="lz">Takt 12 h · 3 Schiffe</div>
+  <div class="lz">Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.</div></div>
+ <div class="dl" style="top:555.7px"></div></div>
+<p class="cap">Sheet ohne Knopfzeile, nur Lesezeilen; Linienzeichen in Fremd 1 <code>#9C9888</code>. Der Satz bricht auf zwei Zeilen um.</p></div>
+
+</div>
+<script src="mockup-base.js"></script>
+</body></html>

@@ -1,0 +1,100 @@
+/* Gemeinsame Grundlage der Zustands-Mockups (investieren.html, panels.html, kontor.html).
+   Farben nach design/art/art-bible.md, Abschnitt 4. Schrift: Platzhalter, Art Bible Abschnitt 7 offen. */
+:root {
+  --petrol: #0C3440; --tief: #082C38; --hoch: #184C58; --kueste: #648084;
+  --bein: #ECE4D4; --bein2: #C8C0B0; --messing: #D4A848; --zinnober: #EC4C20;
+  --minze: #40D0B0; --fremd: #9C9888; --anno: #E87CD0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #E6DFD0; color: #0C3440; font-family: "Liberation Sans", Arial, sans-serif; padding: 24px; }
+h1 { font-size: 24px; margin-bottom: 4px; }
+.intro { font-size: 13px; max-width: 1500px; margin-bottom: 18px; line-height: 1.4; }
+.reihe { display: flex; flex-wrap: wrap; gap: 28px; margin-bottom: 28px; }
+.karte-zustand { width: 390px; }
+.karte-zustand h3 { font-size: 14px; margin-bottom: 6px; }
+.karte-zustand p.cap { font-size: 12px; line-height: 1.4; margin-top: 6px; }
+
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--petrol);
+  color: var(--bein); border-radius: 0; font-size: 15px; }
+.statusbar { position: absolute; top: 0; left: 0; right: 0; height: 47px; display: flex; justify-content: space-between;
+  align-items: center; padding: 6px 28px 0; font-size: 14px; font-weight: 700; z-index: 5; }
+.map { position: absolute; left: 0; top: 0; width: 390px; height: 844px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--hoch); border-radius: 14px 14px 0 0;
+  box-shadow: 0 -2px 10px rgba(0,0,0,.35); }
+.grip { position: absolute; left: 175px; width: 40px; height: 5px; border-radius: 3px; background: var(--bein2); opacity: .7; }
+.abs { position: absolute; left: 0; right: 0; }
+.head { padding: 0 16px; }
+.titel { height: 44px; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.titel .zur { font-weight: 400; font-size: 15px; color: var(--bein2); }
+.lz { font-size: 13px; line-height: 18px; color: var(--bein2); }
+.lz.hell { color: var(--bein); }
+.lz b { color: var(--bein); }
+.dl { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--anno); z-index: 4; }
+.dl span { position: absolute; right: 4px; top: -12px; font-size: 9px; color: var(--anno); font-family: monospace; }
+
+.liste { padding: 0 16px; overflow: hidden; }
+.e { height: 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(200,192,176,.18); }
+.e.h60 { height: 60px; }
+.e .n { font-size: 15px; line-height: 19px; }
+.e .u { font-size: 12px; line-height: 15px; color: var(--bein2); display: flex; align-items: center; gap: 5px; }
+.e .chev { color: var(--bein2); font-size: 20px; }
+.e.dim .n, .e.dim .u span.dimtext { opacity: .4; }
+.e.dim .n { opacity: .4; }
+.mehr { font-size: 12px; color: var(--bein2); text-align: right; padding: 6px 0; background: linear-gradient(rgba(24,76,88,0), var(--hoch)); }
+
+.knopfzeile { position: absolute; left: 16px; right: 16px; bottom: 34px; height: 64px; display: flex; gap: 10px; align-items: center; }
+.btn { flex: 1; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 15px; border: 1.5px solid var(--bein2); color: var(--bein); }
+.btn.pri { background: var(--bein); color: var(--petrol); border-color: var(--bein); font-weight: 600; }
+.btn.aus { opacity: .4; }
+.btn.petrol { background: var(--petrol); color: var(--bein); border-color: var(--petrol); font-weight: 600; }
+
+.streifen { padding: 10px 16px 0; }
+.streifen .st { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.streifen .z { font-size: 13px; line-height: 19px; color: var(--bein); }
+.streifen .z.neben { color: var(--bein2); }
+.streifen .z.erst { font-weight: 600; }
+
+.feld { margin: 0 16px; border: 1px solid rgba(200,192,176,.55); border-radius: 12px; padding: 8px 12px; }
+.feld.gew { border: 3px solid var(--bein); padding: 6px 10px; }
+.feld .fn { font-size: 15px; }
+.feld .fn.dim { opacity: .4; }
+.prog { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--bein); margin-top: 3px; }
+.prog i { display: inline-block; width: 26px; border-top: 2px dashed var(--messing); }
+.prog.rech i { border-top: 2px dotted var(--bein2); }
+.prog.rech { color: var(--bein2); }
+
+.chips { display: flex; gap: 6px; }
+.chip { flex: 1; height: 52px; border: 1px solid rgba(200,192,176,.55); border-radius: 10px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; font-size: 14px; line-height: 17px; }
+.chip small { font-size: 11px; color: var(--bein2); }
+.chip.gew { border: 3px solid var(--bein); }
+.chip.aus { opacity: .4; }
+.ringe { letter-spacing: -1px; font-size: 10px; color: var(--bein2); }
+
+.kerbe { display: inline-block; width: 16px; height: 10px; vertical-align: middle; }
+.nachweis { display: inline-block; width: 18px; height: 12px; vertical-align: middle; }
+.raute { display: inline-block; width: 9px; height: 9px; background: var(--zinnober); transform: rotate(45deg); margin: 0 4px 0 2px; }
+.dispo { border: 1.5px solid var(--bein); border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 17px; display: flex; gap: 8px; align-items: flex-start; }
+.dispo .i { font-weight: 700; border: 1.5px solid currentColor; border-radius: 50%; width: 18px; height: 18px; flex: none;
+  display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.reiter { display: flex; gap: 6px; padding: 6px 16px; }
+.reiter div { flex: 1; height: 44px; border-radius: 22px; border: 1.5px solid var(--bein2); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.reiter div.akt { background: var(--bein); color: var(--petrol); border-color: var(--bein); font-weight: 600; }
+.zaehler { display: flex; align-items: center; gap: 8px; height: 40px; }
+.zaehler .pm { width: 40px; height: 36px; border: 1.5px solid var(--bein2); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.zaehler .pm.aus { opacity: .4; }
+.zaehler .wert { flex: 1; text-align: center; font-size: 16px; font-weight: 600; }
+.zaehler .bed { height: 36px; padding: 0 10px; border: 1.5px solid var(--bein2); border-radius: 18px; display: flex; align-items: center; font-size: 13px; }
+
+/* Abrechnungsbogen: Papier */
+.bogen { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bein); color: var(--petrol); border-radius: 6px 6px 0 0; }
+.bogen .bk { height: 44px; background: var(--petrol); color: var(--bein); display: flex; align-items: center; padding: 0 16px 0 0; gap: 10px; font-weight: 700; font-size: 17px; }
+.bogen .bk .kenn { width: 8px; height: 44px; background: var(--minze); margin-right: 4px; }
+.bogen .bk .rechts { margin-left: auto; font-weight: 400; font-size: 13px; }
+.bz { display: flex; justify-content: space-between; font-size: 13px; line-height: 20px; padding: 0 16px; }
+.bz.kasse { font-size: 17px; font-weight: 700; line-height: 26px; }
+.bz .neben { opacity: .75; }
+.bogen .e { border-bottom: 1px solid rgba(12,52,64,.2); }
+.bogen .e .u, .bogen .e .chev { color: rgba(12,52,64,.75); }
+.bogen .dispo { border-color: var(--petrol); color: var(--petrol); }

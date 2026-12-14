@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Mockup Kontor · Zustände</title><link rel="stylesheet" href="mockup-base.css">
+<style>.verlauf{display:flex;align-items:center;gap:6px;height:56px;padding:0 16px;position:relative}
+.verlauf:before{content:"";position:absolute;left:16px;right:120px;top:28px;border-top:1px solid var(--petrol)}
+.verlauf b{display:block;width:14px;background:var(--petrol)}.verlauf b.m{background:none;border:1.5px solid var(--petrol)}
+.verlauf span{font-size:12px;margin-left:auto}</style></head>
+<body>
+<h1>UX-Spec Kontor · Hauptzustände</h1>
+<p class="intro">Referenz 390 × 844, Stand 2026-12-14. Werte nach <code>design/ux/kontor.md</code>, Layout Zones: <code>sheet_oben</code> 463,7 (Kontor), <code>bogen_oben</code> 231, <code>daumen_oben</code> 555,7 (Kontor, Bogen, Kredit, Tilgen) und 510 (Grundsätze-Blatt). Die rosa Strichlinie ist eine Maßangabe. Schrift: Platzhalter. Beträge, Zeiten und der Wortlaut des Dispo-Bands sind Beispielwerte. Das Darstellung-Sheet zeigt das bestehende Bild <code>kontor-darstellung.png</code>.</p>
+<div class="reihe">
+
+<div class="karte-zustand"><h3>1 · Kontor, Standard</h3>
+<div class="phone" id="standard"><div class="map"></div>
+ <div class="sheet" style="top:463.7px"></div><div class="grip" style="top:469px"></div>
+ <div class="abs head" style="top:475.7px"><div class="titel">Kontor</div>
+  <div class="lz hell">Kasse 141 002 · Stichtag Fr 06:00</div><div class="lz">Schuld 33 702</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:254px">
+  <div class="e"><div><div class="n">Abrechnung</div><div class="u">Stichtag Mo 06:00 · +5 002</div></div><span class="chev">›</span></div>
+  <div class="e"><div class="n">Logbuch</div><span class="chev">›</span></div>
+  <div class="e"><div class="n">Investieren</div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Grundsätze der Reederei</div><div class="u">Bei Stau: Kurz laden</div></div><span class="chev">›</span></div>
+  <div class="mehr">scrollt · 5 weitere</div></div></div>
+<p class="cap">Kopf 80 (Titel 44, zwei Lesezeilen), Einträge 48 nach 17 Regel 8. Unter dem Rand folgen Kredit, Tilgen, Darstellung, Einstieg wiederholen, Spielstand (9 Einträge).</p></div>
+
+<div class="karte-zustand"><h3>2 · Kontor im Dispo</h3>
+<div class="phone" id="dispo"><div class="map"></div>
+ <div class="sheet" style="top:400px"></div><div class="grip" style="top:406px"></div>
+ <div class="abs head" style="top:412px"><div class="titel">Kontor</div>
+  <div class="lz hell">Kasse −2 400 · Stichtag Fr 06:00</div><div class="lz">Schuld 70 000</div>
+  <div class="dispo" style="margin-top:6px"><span class="i">!</span><span>Kasse unter null. Bis sie wieder steigt, gehen keine Käufe.</span></div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:254px">
+  <div class="e"><div><div class="n">Abrechnung</div><div class="u">Stichtag Mo 06:00 · −12 400</div></div><span class="chev">›</span></div>
+  <div class="e"><div class="n">Logbuch</div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Investieren</div><div class="u">Kasse unter null</div></div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Grundsätze der Reederei</div><div class="u">Bei Stau: Kurz laden</div></div><span class="chev">›</span></div>
+  <div class="mehr">scrollt · 5 weitere</div></div></div>
+<p class="cap">Dispo-Band als unterste Lesezeile des Kopfs: Umriss, Icon „!“, Satz in Knochenweiß, keine Signalfarbe (KO6). Der Kopf wächst, <code>daumen_oben</code> bleibt.</p></div>
+
+<div class="karte-zustand"><h3>3 · Abrechnungsbogen in der Folge</h3>
+<div class="phone" id="bogen-folge"><div class="map"></div>
+ <div class="bogen" style="top:231px">
+  <div class="bk"><span class="kenn"></span>Abrechnung<span class="rechts">Stichtag 06:00</span></div>
+  <div style="height:6px"></div>
+  <div class="bz kasse"><span>Kasse</span><span>141 002</span></div>
+  <div class="bz"><span>seit letztem Besuch</span><span>+5 002</span></div>
+  <div class="bz"><span class="neben">nächster Stichtag</span><span class="neben">Fr 06:00</span></div>
+  <div class="bz"><span>Erlöse</span><span>48 300</span></div>
+  <div class="bz"><span>Betrieb</span><span>−31 800</span></div>
+  <div class="bz"><span>Zinsen</span><span>−1 200</span></div>
+  <div class="bz"><span>Schuld</span><span>33 702</span></div>
+  <div class="verlauf"><b style="height:16px;margin-top:-16px"></b><b style="height:22px;margin-top:-22px"></b><b class="m" style="height:12px;margin-top:12px"></b><b style="height:18px;margin-top:-18px"></b><b style="height:24px;margin-top:-24px"></b><b style="height:10px;margin-top:-10px"></b><b style="height:20px;margin-top:-20px"></b><span>Verlauf</span></div>
+ </div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste bogen-liste" style="top:556px;color:var(--petrol)">
+  <div class="e" style="border-color:rgba(12,52,64,.2)"><div class="n">Investieren</div><span class="chev" style="color:var(--petrol)">›</span></div>
+  <div class="e" style="border-color:rgba(12,52,64,.2)"><div><div class="n">Kredit</div><div class="u" style="color:rgba(12,52,64,.75)">frei 36 000</div></div><span class="chev" style="color:var(--petrol)">›</span></div>
+  <div class="e" style="border-color:rgba(12,52,64,.2)"><div><div class="n">Tilgen</div><div class="u" style="color:rgba(12,52,64,.75)">offen 33 702</div></div><span class="chev" style="color:var(--petrol)">›</span></div></div>
+ <div class="knopfzeile"><div class="btn petrol">Weiter</div></div></div>
+<p class="cap">Bogen ab <code>bogen_oben</code> 231 auf Papier (Knochenweiß, Petrol-Text). Petrol-Kopf 44 mit Kennung in Hausfarbe. Beträge rechtsbündig, echtes Minus, keine Farbe für Gewinn oder Verlust; Verlauf plus gefüllt, minus Umriss. „Weiter“ als Petrol-Pille.</p></div>
+
+<div class="karte-zustand"><h3>4 · Kredit, Stufe gewählt</h3>
+<div class="phone" id="kredit-gewaehlt"><div class="map"></div>
+ <div class="sheet" style="top:463.7px"></div><div class="grip" style="top:469px"></div>
+ <div class="abs head" style="top:475.7px"><div class="titel"><span class="zur">‹ Zurück</span>Kredit</div>
+  <div class="lz hell">Rahmen 70 000 · frei 36 000</div><div class="lz">Zins 1,5 % je Stichtag</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs" style="top:678px"><div class="feld" style="height:68px;padding:7px 8px">
+  <div class="chips"><div class="chip"><span>9 000</span><small>25 %</small></div><div class="chip gew"><span>18 000</span><small>50 %</small></div>
+  <div class="chip"><span>27 000</span><small>75 %</small></div><div class="chip"><span>36 000</span><small>100 %</small></div></div></div></div>
+ <div class="knopfzeile"><div class="btn pri">Kredit aufnehmen</div></div></div>
+<p class="cap">Ein Feld aus vier Stufen-Chips (52, Feld 68), keine Prognose-Zeile (17 Regel 16). Gewählt: Umriss 3. Nach Annahme schließt das Sheet zur Herkunft (KZ1).</p></div>
+
+<div class="karte-zustand"><h3>5 · Tilgen im Dispo (gesperrt)</h3>
+<div class="phone" id="tilgen-dispo"><div class="map"></div>
+ <div class="sheet" style="top:445.7px"></div><div class="grip" style="top:451px"></div>
+ <div class="abs head" style="top:457.7px"><div class="titel"><span class="zur">‹ Zurück</span>Tilgen</div>
+  <div class="lz hell">Schuld 70 000 · Kasse −2 400</div><div class="lz">Tilgung senkt die Zinsen ab dem nächsten Stichtag.</div>
+  <div class="lz hell">Die Kasse reicht dafür nicht.</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs" style="top:678px"><div class="feld" style="height:68px;padding:7px 8px">
+  <div class="chips"><div class="chip aus"><span>–</span><small>25 %</small></div><div class="chip aus"><span>–</span><small>50 %</small></div>
+  <div class="chip aus"><span>–</span><small>75 %</small></div><div class="chip aus"><span>–</span><small>100 %</small></div></div></div></div>
+ <div class="knopfzeile"><div class="btn pri aus">Tilgen</div></div></div>
+<p class="cap">min(Schuld, Kasse) ≤ 0: Chips 40 % ohne Betrag, Grund als Lesezeile, Knopf gesperrt (KZ2). Der Kontor-Eintrag bleibt bedienbar.</p></div>
+
+<div class="karte-zustand"><h3>6 · Grundsätze-Blatt, Wahl getroffen</h3>
+<div class="phone" id="grundsaetze-gewaehlt"><div class="map"></div>
+ <div class="sheet" style="top:400px"></div><div class="grip" style="top:406px"></div>
+ <div class="abs head" style="top:414px"><div class="titel"><span class="zur">‹ Zurück</span>Grundsätze der Reederei</div>
+  <div class="lz hell">Kurz laden: Schiffe legen nach 60 TEU ab, der Rest wartet auf das nächste.</div>
+  <div class="lz">Feste Regeln: Umsteigen nur an Häfen mit Kai.</div></div>
+ <div class="dl" style="top:510px"></div>
+ <div class="abs" style="top:510px"><div class="reiter"><div>Am Kai</div><div class="akt">Beim Laden</div><div>Bei Stau</div></div></div>
+ <div class="abs" style="top:568px">
+  <div class="feld" style="height:56px;margin-bottom:4px"><div class="fn dim">Voll laden</div><div class="lz">gilt jetzt</div></div>
+  <div class="feld gew" style="height:56px;margin-bottom:4px"><div class="fn">Kurz laden · 60 TEU</div><div class="prog"><i></i>Plus · klein · weniger Wartende</div></div>
+  <div class="feld" style="height:56px;border-style:dashed;opacity:.35"><div class="lz">frei (Platz der dritten Wahl)</div></div></div>
+ <div class="knopfzeile"><div class="btn pri">Grundsatz setzen</div></div></div>
+<p class="cap"><code>daumen_oben</code> 510, Reiter 56 direkt darunter (R B). Geltende Wahl 40 % mit „gilt jetzt“; die gewählte mit Prognose-Zeile; Kopf zeigt den Satz zur Folge der gewählten Wahl. Reiter mit zwei Wahlen lässt den dritten Platz frei.</p></div>
+
+</div>
+<script src="mockup-base.js"></script>
+</body></html>

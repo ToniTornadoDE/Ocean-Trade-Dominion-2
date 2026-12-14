@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Mockup Investieren · Zustände</title><link rel="stylesheet" href="mockup-base.css"></head>
+<body>
+<h1>UX-Spec Investieren · Hauptzustände</h1>
+<p class="intro">Referenz 390 × 844 (iPhone, Hochformat), Stand 2026-12-14. Werte nach <code>design/ux/investieren.md</code>, Layout Zones und States &amp; Variants: <code>daumen_oben</code> 555,7, Knopfzeile 64 über <code>safe_u</code> 34, Hafenwahl-Sheet ab 570. Die rosa Strichlinie ist eine Maßangabe, kein Teil der Oberfläche. Schrift: Platzhalter (Art Bible Abschnitt 7 offen). Beträge sind Beispielwerte.</p>
+<div class="reihe">
+
+<div class="karte-zustand"><h3>1 · Blatt mit Verweis</h3>
+<div class="phone" id="blatt-verweis"><div class="map"></div>
+ <div class="sheet" style="top:478px"></div><div class="grip" style="top:484px"></div>
+ <div class="abs head" style="top:492px"><div class="titel"><span class="zur">‹ Zurück</span>Investieren</div>
+  <div class="lz">Kasse 141 002 · Netzstil: gemischt</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:254px">
+  <div class="e"><div><div class="n"><span class="raute"></span>Kai in Rotterdam</div><div class="u">Verweis · 30 000</div></div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Feederschiff</div><div class="u">Schiffe · 72 000</div></div><span class="chev">›</span></div>
+  <div class="e dim"><div><div class="n">Hochseefrachter</div><div class="u">Schiffe · 240 000 · fehlen 98 998</div></div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Neue Linie</div><div class="u">Linien · 20 000</div></div><span class="chev">›</span></div>
+  <div class="mehr">scrollt · 3 weitere</div>
+ </div></div>
+<p class="cap">Aus „Investieren ›“ im Brennpunkt-Sheet: Verweis mit zitierter Raute zuerst, dann Schiffe, Linien, Kais, Regionen; Gruppe in der Unterzeile. Nicht gedeckt: Name 40 %, „fehlen N“ (IV5).</p></div>
+
+<div class="karte-zustand"><h3>2 · Streifen Schiffskauf</h3>
+<div class="phone" id="streifen-schiff"><div class="map" data-ring="Rotterdam"></div>
+ <div class="sheet" style="top:496px"></div><div class="grip" style="top:502px"></div>
+ <div class="abs head" style="top:510px"><div class="titel"><span class="zur">‹ Zurück</span>Investieren</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px"><div class="e"><div><div class="n">Hafen: Rotterdam</div><div class="u">ändern</div></div><span class="chev">›</span></div></div>
+ <div class="abs streifen" style="top:604px"><div class="st">Feederschiff kaufen?</div>
+  <div class="z">Preis 72 000 · Kasse danach 69 002</div>
+  <div class="z">Liegt danach frei auf Reede in Rotterdam.</div>
+  <div class="z neben">Kostet Betrieb ab dem nächsten Stichtag.</div></div>
+ <div class="knopfzeile"><div class="btn">Abbrechen</div><div class="btn pri">Kaufen</div></div></div>
+<p class="cap">Streifen ersetzt die Liste (Z3). Eintrag „Hafen: X · ändern ›“ direkt unter <code>daumen_oben</code> (H A, IV14). Keine Nachweis-Zeile: <code>schiff_kaufen</code> trägt Eingriffs-ID 0 (IV-OQ-7).</p></div>
+
+<div class="karte-zustand"><h3>3 · Streifen Kaikauf mit Nachweis-Warnung</h3>
+<div class="phone" id="streifen-kai"><div class="map" data-ring="Rotterdam"></div>
+ <div class="sheet" style="top:496px"></div><div class="grip" style="top:502px"></div>
+ <div class="abs head" style="top:510px"><div class="titel"><span class="zur">‹ Zurück</span>Investieren</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px"><div class="e"><div><div class="n">Hafen: Rotterdam</div><div class="u">ändern</div></div><span class="chev">›</span></div></div>
+ <div class="abs streifen" style="top:604px"><div class="st">Kai kaufen?</div>
+  <div class="z">Preis 30 000 · Kasse danach 111 002</div>
+  <div class="z">2 → 3 Kais in Rotterdam</div>
+  <div class="z"><x-nw></x-nw> Damit bleibt der Nachweis ab Do 06:00 ohne Ergebnis.</div>
+  <div class="z">Nachweis: ja</div>
+  <div class="z">Nicht rückbaubar.</div></div>
+ <div class="knopfzeile"><div class="btn">Abbrechen</div><div class="btn pri">Kaufen</div></div></div>
+<p class="cap">Nur Linie und Kai zeigen die Nachweis-Zeile. Die Nachweis-Warnung steht darüber (UR8), Zeichen in Knochenweiß, kein Zinnober, kein Messing; sie sperrt nichts. Kai und Region: „Nicht rückbaubar.“</p></div>
+
+<div class="karte-zustand"><h3>4 · Linie anlegen: Hafenwahl, 2 gewählt</h3>
+<div class="phone" id="hafenwahl"><div class="map" data-num="Rotterdam:1,Dakar:2"></div>
+ <div class="sheet" style="top:570px"></div><div class="grip" style="top:576px"></div>
+ <div class="abs head" style="top:584px"><div class="titel"><span class="zur">‹ Zurück</span>Neue Linie · Häfen</div>
+  <div class="lz hell">1 Rotterdam · 2 Dakar</div><div class="lz">Nochmal tippen entfernt.</div></div>
+ <div class="knopfzeile"><div class="btn">Abbrechen</div><div class="btn pri">Weiter: Takt wählen</div></div></div>
+<p class="cap">Sheet fest auf <code>sheet_min</code> 240 (Oberkante 570). Folge als Lesezeile, Ziffern auf der Karte, keine Entfernen-Einträge (UR12). Hohle Häfen (Savannah, Santos, Durban) sind nicht erschlossen. „Weiter“ ab 2 Häfen frei.</p></div>
+
+<div class="karte-zustand"><h3>5 · Linie anlegen: Takt, zu wenig freie Schiffe</h3>
+<div class="phone" id="takt"><div class="map" data-num="Rotterdam:1,Dakar:2"></div>
+ <div class="sheet" style="top:460px"></div><div class="grip" style="top:466px"></div>
+ <div class="abs head" style="top:474px"><div class="titel"><span class="zur">‹ Zurück</span>Neue Linie · Takt</div>
+  <div class="lz hell">1 Rotterdam · 2 Dakar</div><div class="lz">Preis 20 000, unabhängig von der Länge</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs" style="top:650px">
+  <div class="feld" style="height:96px">
+   <div class="chips">
+    <div class="chip"><span>24 h</span><small><span class="ringe">○</span> 1 Schiff</small></div>
+    <div class="chip gew"><span>12 h</span><small><span class="ringe">○○</span> 2 Schiffe</small></div>
+    <div class="chip"><span>8 h</span><small><span class="ringe">○○○</span> 3 Schiffe</small></div>
+    <div class="chip"><span>6 h</span><small><span class="ringe">○○○○</span> 4 Schiffe</small></div>
+   </div>
+   <div class="lz hell" style="margin-top:8px">Frei: 1 Schiff · fehlt 1</div></div></div>
+ <div class="knopfzeile"><div class="btn">‹ Häfen</div><div class="btn pri">Weiter</div></div></div>
+<p class="cap">Ein Feld 96 aus vier Stufen-Chips mit Ringen und Schiffsbedarf (<code>panels.md</code> T). Gewählt: Umriss 3. Bedarf-Zeile „Frei: 1 Schiff · fehlt 1“; der Kauf bleibt möglich. Zwischen <code>daumen_oben</code> und Feld bleibt Platz frei (liste_min 0).</p></div>
+
+<div class="karte-zustand"><h3>6 · Gekauft: Kai (IZ1 A)</h3>
+<div class="phone" id="gekauft-kai"><div class="map"></div>
+ <div class="sheet" style="top:460px"></div><div class="grip" style="top:466px"></div>
+ <div class="abs head" style="top:474px"><div class="titel"><span class="zur">‹ Zurück</span>Investieren</div>
+  <div class="lz hell">Gekauft: Kai in Rotterdam (3 von 4).</div><div class="lz">Kasse 111 002 · Netzstil: gemischt</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:254px">
+  <div class="e"><div><div class="n">Feederschiff</div><div class="u">Schiffe · 72 000</div></div><span class="chev">›</span></div>
+  <div class="e dim"><div><div class="n">Hochseefrachter</div><div class="u">Schiffe · 240 000 · fehlen 128 998</div></div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Neue Linie</div><div class="u">Linien · 20 000</div></div><span class="chev">›</span></div>
+  <div class="e"><div><div class="n">Kai</div><div class="u"><x-kerbe></x-kerbe> gekauft · Rotterdam 3 von 4</div></div><span class="chev">›</span></div>
+  <div class="mehr">scrollt · 1 weitere</div>
+ </div></div>
+<p class="cap">Streifen schließt, Liste mit neuem Stand. Kopfzeile „Gekauft: …“ und Kerbe 16 × 10 in Knochen-Zwei im Eintrag des Kaufs, bis zur nächsten Wahl (IV-OQ-8). Region: nur Kopfzeile, keine Kerbe.</p></div>
+
+<div class="karte-zustand"><h3>7 · Region erschließen</h3>
+<div class="phone" id="region"><div class="map" data-hohl="Santos,Durban" data-ring=""></div>
+ <div class="sheet" style="top:496px"></div><div class="grip" style="top:502px"></div>
+ <div class="abs head" style="top:510px"><div class="titel"><span class="zur">‹ Zurück</span>Südatlantik</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs streifen" style="top:560px"><div class="st">Südatlantik erschließen?</div>
+  <div class="z">Preis 60 000 · Kasse danach 81 002</div>
+  <div class="z">Danach wählbar: Santos, Durban</div>
+  <div class="z neben">Nächste Region danach: 120 000</div>
+  <div class="z">Nicht rückbaubar.</div></div>
+ <div class="knopfzeile"><div class="btn">Abbrechen</div><div class="btn pri">Kaufen</div></div></div>
+<p class="cap">Karte zeigt die Häfen der Region hohl mit Namen, Treffer wirken nicht. Keine Nachweis-Zeile (Eingriffs-ID 0). Regionsname ist ein Beispiel; die Spec nennt „Westafrika“.</p></div>
+
+<div class="karte-zustand"><h3>8 · Nach dem Schiffskauf: Linie gewählt</h3>
+<div class="phone" id="nach-schiffskauf"><div class="map" data-filter="nord"></div>
+ <div class="sheet" style="top:460px"></div><div class="grip" style="top:466px"></div>
+ <div class="abs head" style="top:474px"><div class="titel">Neues Feederschiff</div>
+  <div class="lz hell">Frei auf Reede in Rotterdam · kostet Betrieb</div><div class="lz">Welche Linie braucht es?</div></div>
+ <div class="dl" style="top:555.7px"></div>
+ <div class="abs liste" style="top:556px;height:130px">
+  <div class="e h60"><div><div class="n">Linie Nord</div><div class="u">4 Schiffe · Bedarf 6</div></div><span class="chev">›</span></div>
+  <div class="e h60"><div><div class="n">Linie West</div><div class="u">2 Schiffe · Bedarf 2</div></div><span class="chev">›</span></div>
+ </div>
+ <div class="abs" style="top:686px"><div class="feld gew" style="height:60px">
+  <div class="fn">Linie Nord · 4 → 5 Schiffe</div><div class="prog"><i></i>Plus · mittel · Takt hält wieder</div></div></div>
+ <div class="knopfzeile"><div class="btn">Später</div><div class="btn pri">Schiffszahl setzen</div></div></div>
+<p class="cap">Ebene 2 ohne „‹ Zurück“. Linienliste mit Fehlbedarf zuerst (Einträge 60), darunter genau ein Feld mit Prognose-Zeile (Messing gestrichelt, Text Knochenweiß). Karte im Linienfilter der gewählten Linie.</p></div>
+
+</div>
+<script src="mockup-base.js"></script>
+</body></html>

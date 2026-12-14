@@ -450,6 +450,21 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`, `FAKE
 
 ---
 
+## Mockups
+
+Stand 2026-12-14, zur Freigabe durch den Nutzer. Zustandsbilder je Hauptzustand, Referenz 390 × 844, gebaut aus `design/ux/mockups/kontor.html` (gemeinsame Grundlage `mockup-base.css`, `mockup-base.js`). Übersicht aller Bilder: `design/ux/mockups/kontor-uebersicht.png`. Die älteren Blockbilder (`kontor-block*.png`) bleiben gültig.
+
+- `design/ux/mockups/kontor-standard.png`: Kontor, Standard
+- `design/ux/mockups/kontor-dispo.png`: Kontor im Dispo mit Dispo-Band
+- `design/ux/mockups/kontor-bogen-folge.png`: Abrechnungsbogen in der Folge mit „Weiter“
+- `design/ux/mockups/kontor-kredit-gewaehlt.png`: Kredit-Sheet, Stufe gewählt
+- `design/ux/mockups/kontor-tilgen-dispo.png`: Tilgen-Sheet im Dispo, Chips gesperrt mit Grund
+- `design/ux/mockups/kontor-grundsaetze-gewaehlt.png`: Grundsätze-Blatt, Reiter „Beim Laden“, Wahl mit Prognose-Zeile
+
+Schrift im Mockup: Platzhalter (Art Bible Abschnitt 7 offen). Beträge, Namen und Zeiten sind Beispielwerte.
+
+---
+
 ## Open Questions
 
 | Nr. | Frage | Besitzer | Klären bis |
