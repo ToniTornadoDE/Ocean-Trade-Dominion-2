@@ -103,3 +103,5 @@ Wird ein Kommando aus dem Log wiedergegeben, kann sein Hafen inzwischen aus den 
 - Test-first: Da die Story keine Produktionslogik ändert, war der Test von Anfang an grün. Die Gegenprobe (Hafen vorhanden -> Kaufzeile) belegt, dass der Test den Unterschied sieht. Eine Mutationsprobe am Kern lief nicht.
 
 **Suite (2026-12-14)**: `tools/ci/run-tests.sh` Exit 105 wegen fremder Parse-Fehler (`Wegplan` nicht gefunden, `tests/unit/fracht/fracht_wegplan_test.gd`, ungetrackte Dateien der Bahn F, noch ohne Klassen-Cache). Eigene Datei einzeln grün (5/5).
+
+**Unabhängiges Review (2026-12-14, Sprint 17 Teil B)**: ADVISORY. Das dritte Kriterium („geänderte Nummernzuordnung in den Regeldaten“) ist nicht wörtlich belegt, weil die Regeldaten keine Nummernzuordnung kennen. Belegt ist die Ersatzaussage: Art als Text im Log, eine Nummer als Art wird nicht gelesen, die Wiedergabe gleicht dem Live-Lauf. GDD/Story-Wortlaut ist anzupassen (Design-Entscheidung, nicht hier).
