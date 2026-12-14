@@ -8,6 +8,11 @@
 class_name EreignisPlanung
 extends RefCounted
 
+## Wert von `naechste_planung` nach der Planung mit k = [constant EreignisFormeln.K_MAX]: Es folgt keine Planung mehr.
+## Die größte planbare Zeit steht dafür: Der Abschnitt nimmt sie beim Laden an (negative Zahlen nicht), und die
+## Spielzeit erreicht sie nie. [method Ereignisse.geplante_ereignisse] reiht dann keine Planung mehr ein.
+const KEINE_PLANUNG: int = EreignisSchluessel.ZEIT_MAX
+
 
 ## Ein zu planendes Ereignis: Art, Zeit in Sekunden, Planungsnummer k (steht in `werte[0]`) und `quelle` des Weltplans.
 class Termin:
@@ -73,6 +78,7 @@ static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: A
 	if k >= EreignisFormeln.K_MAX:
 		# GDD Edge Case "k = 2^29 - 1": kein weiteres `ereignis_planen`, k bleibt, der Fehlerzähler steigt um 1.
 		fehler.erhoehen()
+		zustand.naechste_planung = KEINE_PLANUNG
 		return termine
 	var abstand: int = EreignisFormeln.abstand_s(w_t, regeln.ereignis_takt_s, regeln.streu_pm, fehler)
 	zustand.k = k + 1

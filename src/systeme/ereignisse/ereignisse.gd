@@ -75,12 +75,14 @@ func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) 
 
 ## Die Termine, die der Kern einreiht (Entscheidung TD 2026-12-14): die nächste Planung, je angekündigtem Ereignis sein
 ## `ereignis_beginn`, je aktivem sein `ereignis_ende`. Quelle ist W, `nummer` ist k des betroffenen Ereignisses.
-## Gelaufene Einträge stehen nicht mehr darin; ohne Weltplan ist die Liste leer.
+## Gelaufene Einträge stehen nicht mehr darin; ohne Weltplan ist die Liste leer. Nach der Planung mit k = 2^29 − 1
+## fehlt die Planung ([constant EreignisPlanung.KEINE_PLANUNG]).
 func geplante_ereignisse() -> Array[Ereignis]:
 	var liste: Array[Ereignis] = []
 	if _zustand.quelle <= 0:
 		return liste
-	liste.append(_termin(EREIGNIS_PLANEN, _zustand.naechste_planung, _zustand.k))
+	if _zustand.naechste_planung != EreignisPlanung.KEINE_PLANUNG:
+		liste.append(_termin(EREIGNIS_PLANEN, _zustand.naechste_planung, _zustand.k))
 	for e: EreignisEintrag in _zustand.eintraege():
 		if e.zustand == EreignisEintrag.ANGEKUENDIGT:
 			liste.append(_termin(EREIGNIS_BEGINN, e.beginn, e.kennung))

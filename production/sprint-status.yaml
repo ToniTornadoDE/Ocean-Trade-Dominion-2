@@ -2386,7 +2386,7 @@ stories:
     name: "Verteilung, Höchstzahl und k-Grenze"
     file: "production/epics/ereignisse/story-010-verteilung-hoechstzahl-und-k-grenze.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-09; nach ereignisse-012"
