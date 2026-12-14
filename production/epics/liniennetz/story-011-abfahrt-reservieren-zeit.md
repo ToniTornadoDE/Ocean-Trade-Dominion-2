@@ -1,12 +1,12 @@
 # Story 011: `abfahrt_reservieren`: Abfahrtszeit je Richtung
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,10 +34,10 @@ Wird ein Schiff an einem Wendehafen bereit, ruft Schiffe und Reisen im selben Er
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-8** GIVEN Stufe 3 und Spielzeit 1794090000, WHEN `hin` und in derselben Sekunde `zurueck` je einmal reserviert werden, THEN erhalten beide 1794090000, und `letzte_abfahrt` wie `abstaende` der einen Richtung bleiben von der anderen unberührt.
-- [ ] **AC-9** GIVEN `letzte_abfahrt` −1 und Spielzeit 1794090000, WHEN reserviert wird, THEN ist das Ergebnis 1794090000, `letzte_abfahrt` wird 1794090000, `letzte_gefahren` bleibt −1 und `abstaende` bleibt leer.
-- [ ] **AC-10** GIVEN `takt_s` 21600 und `letzte_abfahrt` 1794100000, WHEN bei 1794090000 reserviert wird, THEN ist das Ergebnis 1794121600 (Wartezeit 31600 s) und `abstaende` unverändert; bei 1794130000 ist das Ergebnis 1794130000.
-- [ ] **AC-13** GIVEN `takt_s` 21600, WHEN in derselben Sekunde 5 Schiffe reservieren, THEN liegen die Ergebnisse je genau 21600 auseinander, kein Aufruf wird abgelehnt und E bleibt unverändert.
+- [x] **AC-8** GIVEN Stufe 3 und Spielzeit 1794090000, WHEN `hin` und in derselben Sekunde `zurueck` je einmal reserviert werden, THEN erhalten beide 1794090000, und `letzte_abfahrt` wie `abstaende` der einen Richtung bleiben von der anderen unberührt.
+- [x] **AC-9** GIVEN `letzte_abfahrt` −1 und Spielzeit 1794090000, WHEN reserviert wird, THEN ist das Ergebnis 1794090000, `letzte_abfahrt` wird 1794090000, `letzte_gefahren` bleibt −1 und `abstaende` bleibt leer.
+- [x] **AC-10** GIVEN `takt_s` 21600 und `letzte_abfahrt` 1794100000, WHEN bei 1794090000 reserviert wird, THEN ist das Ergebnis 1794121600 (Wartezeit 31600 s) und `abstaende` unverändert; bei 1794130000 ist das Ergebnis 1794130000.
+- [x] **AC-13** GIVEN `takt_s` 21600, WHEN in derselben Sekunde 5 Schiffe reservieren, THEN liegen die Ergebnisse je genau 21600 auseinander, kein Aufruf wird abgelehnt und E bleibt unverändert.
 
 ---
 
@@ -81,7 +81,7 @@ Wird ein Schiff an einem Wendehafen bereit, ruft Schiffe und Reisen im selben Er
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_abfahrt_reservieren_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün (Gesamtsuite 1590, Exit 0)
 
 ---
 
@@ -89,3 +89,13 @@ Wird ein Schiff an einem Wendehafen bereit, ruft Schiffe und Reisen im selben Er
 
 - Depends on: `production/epics/liniennetz/story-002-taktstufen-und-planungsformeln.md`, `production/epics/liniennetz/story-003-linie-zustandsklasse-und-kopie.md`, `production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md`
 - Unlocks: `production/epics/liniennetz/story-012-abfahrt-kennung-und-fehlaufrufe.md`, `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Dateien**: `src/systeme/liniennetz/abfahrt/abfahrt_reservierung.gd` (neu), `src/systeme/liniennetz/liniennetz.gd` (Rumpf `abfahrt_reservieren`, `Taktstufen`-Feld), `tests/unit/liniennetz/liniennetz_abfahrt_reservieren_test.gd` (neu).
+**AC-Belege**: AC-8 `test_ac8_richtungen_sind_unabhaengig`, AC-9 `test_ac9_erste_reservierung_gilt_sofort`, AC-10 `test_ac10_wartezeit_und_freie_zeit`, AC-13 `test_ac13_fuenf_schiffe_in_einer_sekunde`; Formel/Grenze `test_formel_ohne_zustand`.
+**Entscheidungen**: `t_bereit` bleibt Parameter der API (Signatur aus Story 005, vom Schiffe-Fake genutzt) statt `laufzeit_s()`-Lesung; Abweichung vom Implementation-Note-Wortlaut. Bei unbekannter/aufgelöster Linie oder ungültiger Stufe: Rückgabe `t_bereit`, Zustand unverändert (Fehlmeldung wie bisher über `_aktiv_pruefen`; Stufenfehler-Meldung gehört zu Story 012).
+**Review**: nur Selbstprüfung, kein voller /code-review-Lauf.

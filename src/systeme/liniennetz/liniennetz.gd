@@ -38,6 +38,7 @@ var _anlegen_pruefung: LinieAnlegenPruefung
 var _anlegen_wirkung: LinieAnlegenWirkung
 var _aufloesen_pruefung: LinieAufloesenPruefung
 var _takt_pruefung: TaktSetzenPruefung
+var _taktstufen: Taktstufen
 var _fracht: FrachtApi = null
 
 
@@ -53,6 +54,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_anlegen_wirkung = LinieAnlegenWirkung.new(_anlegen_pruefung)
 	_aufloesen_pruefung = LinieAufloesenPruefung.new()
 	_takt_pruefung = TaktSetzenPruefung.new(regeldaten)
+	_taktstufen = Taktstufen.new(regeldaten)
 
 
 ## Holt die [FrachtApi] für die Meldungen `linie_angelegt` und `linie_aufgeloest` (ADR-0005 §1,
@@ -184,10 +186,23 @@ class Aufrufe:
 		_haus = haus
 
 
-	func abfahrt_reservieren(linie: int, _richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
+	## Reserviert die nächste Abfahrt der Richtung (Story 011): `t_abfahrt` nach
+	## [AbfahrtReservierung], `letzte_abfahrt` der einen Richtung wird fortgeschrieben, die andere
+	## bleibt unberührt. Bei unbekannter Linie oder ungültiger Stufe bleibt der Zustand, die
+	## Rückgabe ist `t_bereit` (Kennung und Fehlaufrufe: Story 012). [param t_bereit] liefert der
+	## Aufrufer in Spielzeit-Sekunden.
+	func abfahrt_reservieren(linie: int, richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
 		_aktiv_pruefen(linie)
 		var ergebnis: Reservierung = Reservierung.new()
 		ergebnis.t_abfahrt = t_bereit
+		var z: LiniennetzZustand = _haus.zustand()
+		if not z.hat(linie):
+			return ergebnis
+		var l: Linie = z.linie(linie)
+		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
+		if l.status != Linie.Status.AKTIV or not takt.ok:
+			return ergebnis
+		ergebnis.t_abfahrt = AbfahrtReservierung.reservieren(l.richtung(richtung), takt.wert, t_bereit)
 		return ergebnis
 
 
