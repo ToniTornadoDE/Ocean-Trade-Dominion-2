@@ -1,12 +1,12 @@
 # Story 025: Statischer Scan: kein Fließkomma, Division nur über `rund_div` und `ab_div`
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,8 +34,8 @@ Ein Prüftest durchsucht den Quelltext von Wirtschaft unter `src/systeme/wirtsch
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`, AC-42:*
 
-- [ ] **AC-42** GIVEN den Quelltext von Wirtschaft unter `src/systeme/wirtschaft/`, WHEN der Prüftest ihn durchsucht, THEN gibt es kein `float`, kein Fließkomma-Literal und keine Fließkomma-Funktion; `/` steht nur innerhalb von `rund_div` und `ab_div`; `ab_div` hat genau 2 Aufrufstellen: den Stichtags-Index und `periode_nr`.
-- [ ] GIVEN eine Textprobe mit einem Fließkomma-Literal, einem freien `/` und einem dritten `ab_div`-Aufruf, WHEN der Scan sie liest, THEN meldet er je einen Verstoß (der Scan ist gegen einen Verstoß geprüft).
+- [x] **AC-42** GIVEN den Quelltext von Wirtschaft unter `src/systeme/wirtschaft/`, WHEN der Prüftest ihn durchsucht, THEN gibt es kein `float`, kein Fließkomma-Literal und keine Fließkomma-Funktion; `/` steht nur innerhalb von `rund_div` und `ab_div`; `ab_div` hat genau 2 Aufrufstellen: den Stichtags-Index und `periode_nr`.
+- [x] GIVEN eine Textprobe mit einem Fließkomma-Literal, einem freien `/` und einem dritten `ab_div`-Aufruf, WHEN der Scan sie liest, THEN meldet er je einen Verstoß (der Scan ist gegen einen Verstoß geprüft).
 
 ---
 
@@ -71,7 +71,7 @@ Ein Prüftest durchsucht den Quelltext von Wirtschaft unter `src/systeme/wirtsch
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_scan_ganzzahl_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes (6 Tests)
 
 ---
 
@@ -79,3 +79,21 @@ Ein Prüftest durchsucht den Quelltext von Wirtschaft unter `src/systeme/wirtsch
 
 - Depends on: `production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md`, `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing (keine zurückgestellt)
+**Deviations**: None
+**Test Evidence**: `tests/unit/wirtschaft/wirtschaft_scan_ganzzahl_test.gd` (6 Tests, Suite 2845 Tests, Exit 0)
+**Reviewed by**: self, no independent review (Phasen aus /code-review gelesen und selbst ausgeführt; Engine-Helferagent nicht gestartet)
+
+- AC-42: `test_wirtschaft_quelltext_hat_kein_fliesskomma_und_keine_freie_division`, `test_ab_div_hat_genau_zwei_aufrufstellen_stichtagsindex_und_periode_nr` (`naechster_stichtag`, `periode_nr` in `wirtschaft_formeln.gd`).
+- Probe-AC: `test_probe_meldet_je_einen_verstoss`, `test_probe_meldet_float_und_fliesskomma_funktion`, `test_probe_ignoriert_kommentare_zeichenketten_und_div_funktionen`, `test_probe_ignoriert_mehrzeilige_zeichenkette`.
+- Rot belegt: Wegwerfdatei `src/systeme/wirtschaft/zz_verstoss_probe.gd` (float, 1.5, `/`) ließ den Scan mit Exit 100 fehlschlagen; Datei danach gelöscht.
+
+## Calls beyond the design
+- Scan geht rekursiv über `src/systeme/wirtschaft/` inkl. `api/`; verlangt mindestens 10 Dateien und `wirtschaft_formeln.gd` als Gegenprobe gegen einen leeren Scan · kept 2026-12-15
+- Verbotene Fließkomma-Funktionen als feste Liste im Test (floor, ceil, round, sqrt, pow, lerp, ...Varianten) · kept 2026-12-15
+- `/` ist nur in Funktionen namens `rund_div`/`ab_div` erlaubt (heute keine im Ordner; sie liegen in `src/kern/festkomma.gd`) · kept 2026-12-15
