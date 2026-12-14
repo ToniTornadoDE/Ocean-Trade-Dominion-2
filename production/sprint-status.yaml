@@ -1349,11 +1349,11 @@ stories:
     name: "Mit dem Kern — Journal vor Wirkung, Log und Wiedergabe"
     file: "production/epics/spielstand/story-033-kern-journal-log.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf spielstand-032"
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-039"
     name: "Rangfolge der Rechenarbeit in Live"
     file: "production/epics/simulationskern/story-039-rangfolge-der-rechenarbeit.md"
