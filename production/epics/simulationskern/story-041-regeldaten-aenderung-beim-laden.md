@@ -55,6 +55,7 @@ Liegen beim Laden andere Regeldaten (Klasse A) vor als beim Sichern, gelten die 
 
 ## Files
 
+- `src/kern/kern.gd` (Ladeweg: `kontrolle_nicht_ermittelt(..., &"regeldaten_geaendert")` nach `zuruecksetzen`; nachgetragen bei der Planung von Sprint 13, 2026-12-14)
 - `src/kern/regel_wechsel.gd`
 - `tests/integration/simulationskern/simulationskern_regeldaten_aenderung_test.gd`
 

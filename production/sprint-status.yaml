@@ -1399,3 +1399,145 @@ stories:
     estimate_days: 1
     blocker: "wartet im Sprint auf spielstand-033"
     completed: "2026-12-13"
+  - id: "simulationskern-053"
+    name: "Doppelte Kommando- und Ereignisarten lassen den Start scheitern"
+    file: "production/epics/simulationskern/story-053-doppelte-arten-lassen-start-scheitern.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-14"
+  # --- Sprint 13 (production/sprints/sprint-013.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit 48cff22d; 303 Stories, 18 Epic-Kanten, 1 Zyklus (11 Stories, alle Complete).
+  # Kopf: sprint 13, start 2027-05-31, end 2027-06-13. Ziel: Kern für Live abschließen (Abschnitt log, Regel 9 Live,
+  # zweite Instanz, Regelwechsel beim Laden), Kontingente und Nachweis-Vorlauf, Liniennetz, Fracht-Formeln, kredit_aufnehmen.
+  # simulationskern-050 nicht eingeplant: hängt an simulationskern-024 (In Progress, Lücke L4).
+  # Übertrag (Geräteblock S10-G) behält die bestehenden Einträge; spielstand-034 ist seit fd21406a done.
+  # Alle neuen Einträge stehen auf ready-for-dev (Auftrag: nur ready-for-dev, in-progress, done).
+  - id: "spielstand-046"
+    name: "Log-Abschnitt am Kern und Regel 9 für Live-Kommandos"
+    file: "production/epics/spielstand/story-046-kern-log-abschnitt-und-regel-9-live.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-031"
+    name: "Zweite Instanz und Generation"
+    file: "production/epics/simulationskern/story-031-zweite-instanz-und-generation.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach spielstand-046 mergen (kern.gd)"
+    completed: ""
+  - id: "simulationskern-041"
+    name: "Geänderte Regeldaten beim Laden"
+    file: "production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach simulationskern-031 mergen (kern.gd)"
+    completed: ""
+  - id: "liniennetz-018"
+    name: "Wirkung von linie_aufloesen"
+    file: "production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-011"
+    name: "abfahrt_reservieren: Abfahrtszeit je Richtung"
+    file: "production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-007"
+    name: "Formel menge und Deckel"
+    file: "production/epics/fracht/story-007-formel-menge-und-deckel.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-035"
+    name: "Kontingente, Ergebnis je Eingriff und Rest"
+    file: "production/epics/simulationskern/story-035-kontingente-ergebnis-und-rest.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-040"
+    name: "Nachweis-Vorlauf und Fensterende bei langer Abwesenheit"
+    file: "production/epics/simulationskern/story-040-nachweis-vorlauf-und-fensterende.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-009"
+    name: "Formel anziehung und Welle"
+    file: "production/epics/fracht/story-009-formel-anziehung-und-welle.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-010"
+    name: "nachfrage_faktor"
+    file: "production/epics/fracht/story-010-nachfrage-faktor.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "wirtschaft-011"
+    name: "Kommando kredit_aufnehmen"
+    file: "production/epics/wirtschaft/story-011-kredit-aufnehmen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "engpass-003"
+    name: "Modulhülle Engpass, EngpassApi und Anmeldung beim Kern"
+    file: "production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-012"
+    name: "Kennung der Abfahrt und Fehlaufrufe von abfahrt_reservieren"
+    file: "production/epics/liniennetz/story-012-abfahrt-kennung-und-fehlaufrufe.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker; wartet im Sprint auf liniennetz-011"
+    completed: ""
+  - id: "wirtschaft-012"
+    name: "Kommando kredit_tilgen"
+    file: "production/epics/wirtschaft/story-012-kredit-tilgen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker; wartet im Sprint auf wirtschaft-011"
+    completed: ""

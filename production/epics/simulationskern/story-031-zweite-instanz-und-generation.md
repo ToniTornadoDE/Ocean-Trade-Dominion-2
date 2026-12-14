@@ -55,6 +55,7 @@ Ein zweiter Tab beansprucht beim Laden die nächsthöhere Generation und gewinnt
 
 ## Files
 
+- `src/kern/kern.gd` (Wechsel nach Pausiert und „woanders geöffnet“ in `kern_status()`; nachgetragen bei der Planung von Sprint 13, 2026-12-14)
 - `src/kern/generation.gd`
 - `tests/integration/simulationskern/simulationskern_zweite_instanz_test.gd`
 
