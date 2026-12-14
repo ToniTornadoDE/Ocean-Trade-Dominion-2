@@ -91,7 +91,11 @@ Die Story schreibt den Zustand von Fracht und Nachfrage in den Abschnitt `fracht
 **Abgeschlossen**: 2026-12-14. Format Version 1: acht Gruppen, nur Ganzzahlen, je Gruppe Länge davor, Schlüssel aufsteigend (Feldreihenfolge als Kommentar an `abschnitt_schreiben`). `abschnitt_lesen` baut einen neuen Zustand und übernimmt ihn nur bei Erfolg; Version != 1, Formfehler, Reste, unsortierte Schlüssel, negative Werte, Menge < 1 liefern `false`.
 
 **Eigene Entscheidungen**
-- `FrachtZustand` (nicht in der Files-Liste) bekam die Felder für Faktoren (`faktor_pm`, `ende_s` je Hafen), bediente Linien und abgelieferte TEU (gesamt je Besitzer, heute je Besitzer und Ziel) samt Zugriffen, weil der Zustand sie bisher nicht trug. Story 021 und 018 bis 020 bauen darauf auf.
+- `FrachtZustand` (steht in der Files-Liste als "neu", bestand aber seit Story 001) bekam die Felder für Faktoren (`faktor_pm`, `ende_s` je Hafen), bediente Linien und abgelieferte TEU (gesamt je Besitzer, heute je Besitzer und Ziel) samt Zugriffen, weil der Zustand sie bisher nicht trug. Story 021 und 018 bis 020 bauen darauf auf.
 - AC-47 geprüft am echten Kern: fehlender Abschnitt gibt `lade_grund` `abschnitt_fehlt`, Version 2 gibt `abschnitt_unlesbar`; der Kern bleibt in Laden, E bleibt 0. Es gibt keinen Zähler F (ADR-0005).
 
 **Offen**: Gesamtsuite hat fremde Fehler (liniennetz_modulvertrag, fracht_testgeruest/fracht 005, simulationskern_architektur_scan/rechen_planer.gd:106).
+
+## Review 2026-12-14 (lead-programmer, unabhängig)
+Code-Review: APPROVED WITH SUGGESTIONS; story-done: COMPLETE WITH NOTES. Determinismus: bestätigt. Jede Gruppe läuft über aufsteigend sortierte Schlüssel (`gewichts_haefen`, `faktor_haefen`, `abgeliefert_heute_ziele` usw. sortieren; Wörterbuch-Einfügereihenfolge geht nicht ein), Ladungen liegen durch `_einfuegestelle` immer nach Kennung geordnet; der Test füllt sie bewusst in unsortierter Reihenfolge und prüft Wortfolge, Prüfsumme und Bytes. Das Lesen lehnt unsortierte Schlüssel ab.
+Advisory: (1) `abschnitt_schreiben` hat 55 und `_gruppen_lesen` 85 Zeilen (Grenze 40, Wiederholung gleicher Hafenpaar-Schleifen); Refactor in einen Helfer `_paare_lesen` ist offen. (2) Kein Test lehnt unsortierte Ladungen oder unsortierte Gruppen jenseits der ersten ab; `herkunft` und `ziel` einer gelesenen Ladung werden nicht auf >= 1 geprüft. (3) Ein Besitzer mit leerem Tageszähler schreibt nichts und kommt nach dem Laden nicht zurück; die Bytes bleiben gleich, der Zustandsvergleich über Objekte nicht.

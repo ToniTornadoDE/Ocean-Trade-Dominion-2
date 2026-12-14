@@ -47,7 +47,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 - Dateien: `src/systeme/schiffe/schiffe_system.gd` (Klasse `SchiffeSystem extends Fachsystem`) und `src/systeme/schiffe/api/schiffe_api.gd` (`@abstract`), nach dem Muster des Epics `liniennetz`.
 - Erlaubte Aufrufe von Schiffe (Matrix, ADR-0005 §8): Liniennetz (`abfahrt_reservieren`, `abfahrt_erfolgt`, `abfahrten_neu`, `abfahrt_storniert`), Fracht (`ladung_holen`, `ladung_abgeben`, `ladung_zurueck`, `linie_bedient`), Engpass (`kai_anfragen`, `kai_freigeben`, `kai_verlassen`). Die Rückrufe `kai_zugewiesen`, `takt_geaendert` und `linie_aufgeloest` bietet `SchiffeApi` an.
 - Die Methoden der Hülle, die noch keine Fachlogik haben, sind Rümpfe mit explizitem `return`. Sie werden von den Folgestories gefüllt.
-- Der Kern lehnt beim Start doppelte Kommandoarten ab; ein Test bildet das mit einem zweiten System nach, das `schiffszahl_setzen` meldet.
+- Der Kern lehnt beim Start doppelte Kommandoarten ab (ADR-0005 §4); ein Test bildet das mit einem zweiten System nach, das `schiffszahl_setzen` meldet. **Stand 2026-12-14: Der Kern tut das nicht** (`src/kern/kommando_dienst.gd` und `ereignis_lauf.gd` behalten still das erste System); kein AC dieser Story hängt daran, der Test entfällt, die Lücke gehört dem Epic `simulationskern` (siehe Review unten).
 
 ---
 
@@ -101,3 +101,6 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Diese Story
 - Entscheidungen: Konstruktor `(KernEinstellungen, SchiffeRegeldaten, WeltLeser)`; `LiniennetzApi` und `FrachtApi` in `apis_verdrahten` (EngpassApi folgt Story 016); `umlauf_quelle()` liefert den Port `SchiffeUmlaufQuelle` (additiv); `schiff_anlegen*` mit `klasse: int` (Weltdaten-Kennung) VORLÄUFIG bis Story 010, da `Schiff.klasse` noch `StringName` ist; `abschnitt_schreiben` leer und `abschnitt_lesen` nimmt nur Version 1 ohne Daten bis Story 008.
 - Widerspruch: Der Hinweis "Der Kern lehnt beim Start doppelte Kommandoarten ab" stimmt nicht: `KommandoDienst` nimmt bei doppelter Art still das erste System. Der Test dazu entfällt; offener Punkt für simulationskern.
 - Offen (fremd): Gesamtsuite rot durch `liniennetz_modulvertrag_test` (Prüfsumme, wohl spielstand/044 in `kern.gd`) und `simulationskern_architektur_scan_test` (`rechen_planer.gd:106` Fließkomma, simulationskern/039).
+
+## Review 2026-12-14 (lead-programmer, unabhängig)
+Code-Review: APPROVED WITH SUGGESTIONS; story-done: COMPLETE WITH NOTES. Doppelte Kommandoart: ADR-0005 (Abschnitt Kommandoarten) verlangt Start-Scheitern, der Kern setzt es nicht um. Das ist ein BLOCKING-Befund für den Simulationskern, nicht für diese Story (kein AC, kein Code hier hängt davon ab); es gibt keine Kern-Story, die ihn schließt. Empfehlung: neue Kern-Story "Doppelte Kommando- und Ereignisarten lassen den Start scheitern" (Prüfung in `Kern.starten` neben `_ordnung_pruefen`, Test mit zwei Systemen, die dieselbe Art melden). Bis dahin ist die Gefahr latent: ein zweites System mit gleicher Art wäre still unwirksam. `schluessel()` und `version()` trugen keine Doc-Kommentare (nachgetragen).

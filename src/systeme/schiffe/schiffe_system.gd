@@ -69,10 +69,12 @@ func umlauf_quelle() -> UmlaufQuelle:
 	return _umlauf_quelle
 
 
+## Zustandsschlüssel `schiffe`.
 func schluessel() -> StringName:
 	return SCHLUESSEL
 
 
+## Version des Abschnitts.
 func version() -> int:
 	return VERSION
 

@@ -34,9 +34,9 @@ Die Story baut drei reine Formeln: `zinsen` mit Zinsbasis aus Schuld und Dispo u
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`, AC-5 bis AC-7:*
 
-- [ ] **AC-5** GIVEN (schuld, kasse_nach_saldo, erloese_periode): (3 600 000, 5 000 000, 1 166 000), (3 600 000, 5 000 000, 100 000), (3 600 000, −1 000 000, 0), (0, −400 000, 1 000 000), (0, 400 000, 1 000 000), (50, 0, 10^6), (49, 0, 10^6), (10^6, 0, 3), (10^6, 0, 4), WHEN `zinsen` rechnet, THEN sind die Ergebnisse 36 000, 15 000 (Deckel greift), 0 (Leerlauf zinsfrei), 4 000 (nur der Dispo trägt), 0 (positive Kasse zählt nicht), 1, 0, 0 und 1.
-- [ ] **AC-6** GIVEN (saldo, schuld, kasse_nach_zinsen): (766 000, 3 600 000, 5 000 000), (766 000, 100 000, 5 000 000), (766 000, 3 600 000, 50 000), (0, 3 600 000, 5 000 000), (−400 000, 3 600 000, 5 000 000), (766 000, 0, 5 000 000), (766 000, 3 600 000, 0), (766 000, 3 600 000, −1), (1, 3 600 000, 5 000 000), (2, 3 600 000, 5 000 000), (5, 3 600 000, 5 000 000), WHEN `tilgung` rechnet, THEN sind die Ergebnisse 229 800, 100 000, 50 000, 0, 0, 0, 0, 0, 0, 1 und 2. Danach gilt jeweils `kasse` ≥ 0 und `schuld` ≥ 0.
-- [ ] **AC-7** GIVEN die Flotte 1 K, 2 K, 2 K und 1 H, keine und ein Schiff mit `kaufpreis` 3 bei `rahmen_pm` 500, WHEN `kreditrahmen` rechnet, THEN sind `flottenwert` und `kreditrahmen` 7 200 000 und 3 600 000, 14 400 000 und 7 200 000, 38 400 000 und 19 200 000, 0 und 0, 3 und 2 (1,5 rundet auf).
+- [x] **AC-5** GIVEN (schuld, kasse_nach_saldo, erloese_periode): (3 600 000, 5 000 000, 1 166 000), (3 600 000, 5 000 000, 100 000), (3 600 000, −1 000 000, 0), (0, −400 000, 1 000 000), (0, 400 000, 1 000 000), (50, 0, 10^6), (49, 0, 10^6), (10^6, 0, 3), (10^6, 0, 4), WHEN `zinsen` rechnet, THEN sind die Ergebnisse 36 000, 15 000 (Deckel greift), 0 (Leerlauf zinsfrei), 4 000 (nur der Dispo trägt), 0 (positive Kasse zählt nicht), 1, 0, 0 und 1.
+- [x] **AC-6** GIVEN (saldo, schuld, kasse_nach_zinsen): (766 000, 3 600 000, 5 000 000), (766 000, 100 000, 5 000 000), (766 000, 3 600 000, 50 000), (0, 3 600 000, 5 000 000), (−400 000, 3 600 000, 5 000 000), (766 000, 0, 5 000 000), (766 000, 3 600 000, 0), (766 000, 3 600 000, −1), (1, 3 600 000, 5 000 000), (2, 3 600 000, 5 000 000), (5, 3 600 000, 5 000 000), WHEN `tilgung` rechnet, THEN sind die Ergebnisse 229 800, 100 000, 50 000, 0, 0, 0, 0, 0, 0, 1 und 2. Danach gilt jeweils `kasse` ≥ 0 und `schuld` ≥ 0.
+- [x] **AC-7** GIVEN die Flotte 1 K, 2 K, 2 K und 1 H, keine und ein Schiff mit `kaufpreis` 3 bei `rahmen_pm` 500, WHEN `kreditrahmen` rechnet, THEN sind `flottenwert` und `kreditrahmen` 7 200 000 und 3 600 000, 14 400 000 und 7 200 000, 38 400 000 und 19 200 000, 0 und 0, 3 und 2 (1,5 rundet auf).
 
 ---
 
@@ -93,3 +93,7 @@ Die Story baut drei reine Formeln: `zinsen` mit Zinsbasis aus Schuld und Dispo u
 - AC-5, AC-6, AC-7: je eine Tabellen-Testfunktion (Tabellen als Konstanten); AC-5 zusätzlich Grenzfall mit den Höchstwerten der Regeldaten ohne Überlauf.
 - Entscheidung: `flottenwert` nimmt zwei Wörterbücher (Klasse -> Anzahl, Klasse -> Kaufpreis) wie `betrieb_periode`; Summe über `GeldRechnung.geld_addieren` (sättigt, meldet an `FehlerPort`). Klasse ohne Preis zählt 0.
 - Rahmen-Verhältnis `schuld + betrag <= kreditrahmen` bleibt Story 011.
+
+## Review 2026-12-14 (lead-programmer, unabhängig)
+Code-Review: APPROVED WITH SUGGESTIONS. Die AC-Kästchen standen trotz Complete auf `[ ]` und sind nachgetragen; die Tabellen von AC-5 bis AC-7 stimmen mit den Testkonstanten überein.
+Advisory: `zinsen` prüft `erloese_periode` und die Parameter nicht auf negative Werte (ein negativer Erlös ergäbe negative Zinsen); der Aufrufer (Story 014) muss `erloese_periode >= 0` sichern. `zinsen`/`kreditrahmen` melden Überlauf nur über die Regeldaten-Prüfung (Story 001).
