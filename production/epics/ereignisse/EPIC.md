@@ -69,7 +69,7 @@ Abdeckung: 11 von 12 aktiven Anforderungen dieses Epics sind durch Accepted-ADRs
 | 011 | [Kosten je Spieltag: Anzahl und Sonde](story-011-kosten-je-spieltag.md) | Logic | Complete | ADR-0005, ADR-0008 |
 | 012 | [Testvektor und statische Prüfung](story-012-testvektor-und-statische-pruefung.md) | Logic | Complete | ADR-0001, ADR-0008 |
 | 013 | [Integration: echte Fracht und geänderte Daten](story-013-integration-fracht-und-datenwechsel.md) | Integration | Complete | ADR-0005, ADR-0004 |
-| 014 | [Integration: Unabhängigkeit und Determinismus](story-014-integration-unabhaengigkeit-und-determinismus.md) | Integration | Ready | ADR-0001, ADR-0008 |
+| 014 | [Integration: Unabhängigkeit und Determinismus](story-014-integration-unabhaengigkeit-und-determinismus.md) | Integration | Complete | ADR-0001, ADR-0008 |
 | 015 | [Integration: Nachholen und Spielstand laden](story-015-integration-nachholen-und-laden.md) | Integration | Complete | ADR-0008, ADR-0005 |
 | 016 | [Integration: Kontrollverlauf und Prognose-Fork](story-016-integration-nachweis-und-prognose.md) | Integration | Ready | ADR-0006, ADR-0001 |
 
