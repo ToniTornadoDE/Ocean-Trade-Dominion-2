@@ -20,6 +20,40 @@ static func bestaetigen_sperre(kern: LesesichtPort) -> StringName:
 	return SPERRE_NICHT_LIVE
 
 
+## Kandidaten für die Prognose des geöffneten Brennpunkts (Story 013; GDD Regel 3, AC-22, AC-17 Teil Prognose;
+## TR-brennpunkte-007): die angebotenen, nicht gesperrten Katalog-Einträge als tiefe Kopien der
+## [Kommando]-Objekte mit absolutem Zielwert, höchstens `massnahmen_je_brennpunkt`. Gesperrte Einträge fehlen.
+## Prüft wirkungsfrei über `kommando_pruefen`, rechnet keinen Verlauf und sendet nie. Den Aufruf von
+## `PrognosePort.lauf_anfordern` besitzt die Entscheidungs-Oberfläche; beim Öffnen der Liste entsteht kein Kandidat.
+static func kandidaten(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten, regeln: BrennpunkteRegeln,
+		kommandos: KommandoPort) -> Array[Kommando]:
+	var ergebnis: Array[Kommando] = []
+	for e: KatalogEintrag in BrennpunktKatalog.geprueft(brennpunkt, sichten, regeln, kommandos):
+		if e.zustand == KatalogEintrag.Zustand.ANGEBOTEN:
+			ergebnis.append(_kopie(e.kommando))
+	return ergebnis
+
+
+## Neuprüfung vor dem Bestätigen (Story 013; GDD Regel 12, AC-25): reicht den Grund des besitzenden Systems
+## unverändert durch, zum Beispiel `soll_unveraendert`, `takt_unveraendert` oder `wahl_unveraendert`; `&""`
+## heißt angenommen. Brennpunkte fügt keinen eigenen Grund hinzu und sendet nicht. Die nächste Lesung
+## ([method kandidaten]) liefert dann den neuen Katalog ohne den abgelehnten Eintrag.
+static func neu_pruefen(kommando: Kommando, kommandos: KommandoPort) -> StringName:
+	var antwort: PruefErgebnis = kommandos.kommando_pruefen(kommando)
+	if antwort.angenommen:
+		return &""
+	return antwort.grund
+
+
+static func _kopie(k: Kommando) -> Kommando:
+	var kopie: Kommando = Kommando.new()
+	kopie.besitzer = k.besitzer
+	kopie.art = k.art
+	kopie.eingriff_id = k.eingriff_id
+	kopie.nutzdaten = k.nutzdaten.duplicate(true)
+	return kopie
+
+
 ## Liest die vier Befundarten des Besitzers. Reihenfolge: Engpässe in Listenreihenfolge, dann je Linie
 ## (aufsteigend nach `quelle`) Frachtberge je Hafen, Takt, leere Linie.
 static func lesen(besitzer: int, quellen: BrennpunkteQuellen, regeln: BrennpunkteRegeln,

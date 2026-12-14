@@ -1,12 +1,12 @@
 # Story 013: Kandidaten für die Prognose und Neuprüfung vor dem Bestätigen
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Für den geöffneten Brennpunkt liefert die Lesesicht die Kandidaten für die Pr
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-22** GIVEN BM-1 mit drei Brennpunkten, WHEN die Liste gelesen wird, THEN erhält das `Prognose-Double` 0 Aufrufe. WHEN die Kandidaten von FB(1, A) abgerufen und an das `Prognose-Double` übergeben werden, THEN sind es genau die angebotenen Kommandos mit absolutem Ziel, also `schiffszahl_setzen(A, 3)` und nie „+1“. Brennpunkte rechnet dabei keinen Verlauf.
-- [ ] **AC-17 (Teil Prognose)** GIVEN ein gesperrter Eintrag, WHEN die Kandidaten abgerufen werden, THEN fehlt er.
-- [ ] **AC-25** GIVEN Takt(B) mit Angebot `schiffszahl_setzen(B, 3)`, WHEN B vor dem Bestätigen schon 3 Schiffe hat, THEN liefert die Prüfung `soll_unveraendert` des besitzenden Systems, und die nächste Lesung des Katalogs enthält den Eintrag nicht mehr. Entsprechend für `takt_unveraendert` und `wahl_unveraendert`.
+- [x] **AC-22** GIVEN BM-1 mit drei Brennpunkten, WHEN die Liste gelesen wird, THEN erhält das `Prognose-Double` 0 Aufrufe. WHEN die Kandidaten von FB(1, A) abgerufen und an das `Prognose-Double` übergeben werden, THEN sind es genau die angebotenen Kommandos mit absolutem Ziel, also `schiffszahl_setzen(A, 3)` und nie „+1“. Brennpunkte rechnet dabei keinen Verlauf.
+- [x] **AC-17 (Teil Prognose)** GIVEN ein gesperrter Eintrag, WHEN die Kandidaten abgerufen werden, THEN fehlt er.
+- [x] **AC-25** GIVEN Takt(B) mit Angebot `schiffszahl_setzen(B, 3)`, WHEN B vor dem Bestätigen schon 3 Schiffe hat, THEN liefert die Prüfung `soll_unveraendert` des besitzenden Systems, und die nächste Lesung des Katalogs enthält den Eintrag nicht mehr. Entsprechend für `takt_unveraendert` und `wahl_unveraendert`.
 
 ---
 
@@ -56,8 +56,9 @@ Für den geöffneten Brennpunkt liefert die Lesesicht die Kandidaten für die Pr
 
 ## Files
 
-- `src/systeme/brennpunkte/brennpunkte_lesesicht.gd`
-- `tests/unit/brennpunkte/brennpunkte_kandidaten_test.gd`
+- `src/systeme/brennpunkte/brennpunkte_lesesicht.gd` (geändert: `kandidaten`, `neu_pruefen`)
+- `tests/unit/brennpunkte/brennpunkte_kandidaten_test.gd` (neu)
+- `production/epics/brennpunkte/EPIC.md` (Zeile 013)
 
 ---
 
@@ -73,7 +74,7 @@ Für den geöffneten Brennpunkt liefert die Lesesicht die Kandidaten für die Pr
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_kandidaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -81,3 +82,14 @@ Für den geöffneten Brennpunkt liefert die Lesesicht die Kandidaten für die Pr
 
 - Depends on: `production/epics/brennpunkte/story-010-annehmbarkeit-ueber-kommando-pruefen.md`
 - Unlocks: `production/epics/brennpunkte/story-016-integration-massnahme-und-kosten.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-22, AC-17 Teil Prognose, AC-25)
+**Deviations**: None
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_kandidaten_test.gd` (8 Tests); Gesamtsuite 2877 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt: APPROVED)
+
+## Calls beyond the design
+- `BrennpunkteLesesicht.kandidaten(brennpunkt, sichten, regeln, kommandos)` und `neu_pruefen(kommando, kommandos) -> StringName` (leer = angenommen, sonst Grund unverändert) · kept 2026-12-15
+- Kandidaten sind Kopien (besitzer, art, eingriff_id, tiefe nutzdaten); `zeitstempel`/`quelle` bleiben Standard · kept 2026-12-15
