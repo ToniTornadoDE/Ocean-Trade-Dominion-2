@@ -2402,7 +2402,7 @@ stories:
     name: "Testgerüst: Netz BM-1, Regeldaten BM0 und Doubles"
     file: "production/epics/brennpunkte/story-002-testgeruest-bm1-und-doubles.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-19; Bahn N nach liniennetz-027"

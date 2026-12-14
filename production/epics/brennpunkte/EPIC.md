@@ -54,7 +54,7 @@ Keine.
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen](story-001-regeldaten-klasse-b-pruefen.md) | Logic | Ready | ADR-0004 |
-| 002 | [Testgerüst: Netz BM-1, Regeldaten BM0 und Doubles](story-002-testgeruest-bm1-und-doubles.md) | Integration | Ready | ADR-0008, ADR-0005 |
+| 002 | [Testgerüst: Netz BM-1, Regeldaten BM0 und Doubles](story-002-testgeruest-bm1-und-doubles.md) | Integration | Complete | ADR-0008, ADR-0005 |
 | 003 | [Formeln `wartend_hl` und `frachtberg_teu`](story-003-formel-wartend-hl-und-frachtberg.md) | Logic | Ready | ADR-0005, ADR-0001 |
 | 004 | [Formel `fuellung_pm` und Befund „leere Linie“](story-004-formel-fuellung-und-leere-linie.md) | Logic | Ready | ADR-0005, ADR-0001 |
 | 005 | [Formeln der Schwere](story-005-formeln-schwere.md) | Logic | Ready | ADR-0005, ADR-0001 |
