@@ -66,6 +66,8 @@ var _zufall_rein: Callable = Callable()
 var _zufall_quelle: FrachtZufallsQuelle = null
 ## Wegplan je Besitzer als abgeleiteter Cache (Story 015); nicht im Abschnitt, nach Fork und Laden neu.
 var _wegplan: WegplanCache = WegplanCache.new()
+## [EngpassApi] für `lade_regeln` (Story 019); `null` heißt Standard-Regeln. Gesetzt im Hook `apis_verdrahten`.
+var _engpass: EngpassApi = null
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -78,6 +80,17 @@ func _init(einstellungen: KernEinstellungen, regeln: FrachtRegeln) -> void:
 ## Der Zustand, zum Lesen für Tests und Lesesichten.
 func zustand() -> FrachtZustand:
 	return _zustand
+
+
+## Holt die [EngpassApi] (ADR-0005 §1 und §8: Fracht ruft `lade_regeln` lesend). Der Kern ruft den Hook
+## auch an Fork-Kopien auf.
+func apis_verdrahten(register: ApiRegister) -> void:
+	_engpass = register.api(&"engpass", &"EngpassApi") as EngpassApi
+
+
+## Test-Naht: setzt die [EngpassApi] ohne [ApiRegister]; `null` stellt den Standard wieder her.
+func engpass_setzen(engpass: EngpassApi) -> void:
+	_engpass = engpass
 
 
 ## Setzt die Weltdaten, aus denen der Wegplan die Distanzen liest (Story 015). Verwirft den Cache.
@@ -654,7 +667,10 @@ class Aufrufe:
 			var leer: Array[Posten] = []
 			return leer
 		var plan: Wegplan = _haus.wegplan_lesen(ls.besitzer)
-		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei)
+		var regeln: LadeRegeln = null
+		if _haus._engpass != null:
+			regeln = _haus._engpass.lade_regeln(ls.besitzer, hafen)
+		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei, regeln)
 
 
 	func ladung_abgeben(_hafen: int, _posten: Array[Posten]) -> void:

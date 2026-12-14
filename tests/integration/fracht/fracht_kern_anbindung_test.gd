@@ -43,6 +43,7 @@ func _bauen() -> Aufbau:
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle({&"fracht": a.haus}):
 		a.kern.modul_registrieren(system)
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", a.haus.api())
+	a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
 	assert_bool(a.kern.starten()).is_true()
 	a.start_s = a.sz.uhr.jetzt_s()
 	return a

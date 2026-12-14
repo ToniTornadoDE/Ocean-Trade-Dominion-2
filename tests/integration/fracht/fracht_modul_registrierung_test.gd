@@ -25,6 +25,7 @@ func _bauen(starten: bool = true) -> Aufbau:
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		a.kern.modul_registrieren(system)
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", a.haus.api())
+	a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
 	if starten:
 		assert_bool(a.kern.starten()).is_true()
 	return a

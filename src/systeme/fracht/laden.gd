@@ -3,8 +3,9 @@
 ## Wählt aus den wartenden Ladungen eines Hafens die Kandidaten des Besitzers, ordnet sie nach `aelteste`
 ## (früheste `warten_seit`, dann kleinere Kennung) und füllt bis `frei`. Passt die letzte Ladung nicht ganz,
 ## fährt ein Teil mit neuer Kennung (Zähler des Ursprungshafens), der Rest behält Kennung und `warten_seit`.
-## Reine Zustandsrechnung: kein Zufall, keine Zeit, keine Ereignisse. `lade_regeln` (Engpass, Höchstmenge,
-## Wahl „Beim Laden“) folgt in Story 019; hier gilt der Standard.
+## Reine Zustandsrechnung: kein Zufall, keine Zeit, keine Ereignisse. Die [LadeRegeln] (Story 019, GDD Regel 9,
+## Engpass Regel 12) streichen gebremste Welt-Ladung, wählen die Ordnung und begrenzen die Menge auf
+## `min(frei, Höchstmenge)`. Ohne [LadeRegeln] gilt der Standard: keine Bremse, `aelteste`, `frei`.
 class_name FrachtLaden
 extends RefCounted
 
@@ -17,15 +18,19 @@ static func posten_kennung(quelle: int, zaehler: int) -> int:
 
 ## Lädt am [param hafen] für [param besitzer] auf [param linie] in [param richtung] höchstens [param frei] TEU.
 ## [param plan] ist der aktuelle Wegplan von [param besitzer]. Gibt die Posten in Ladereihenfolge zurück;
-## leer bei [param frei] unter 1.
+## leer bei [param frei] unter 1. [param regeln] kommt von `lade_regeln` der Engpass-API; `null` heißt Standard.
+## `wertvoll` fällt auf `aelteste` zurück, solange `wert_ersatz` fehlt (EngpassApi, Engpass Story 018).
 static func holen(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: int, linie: int,
-		richtung: Linie.Richtung, frei: int) -> Array[Posten]:
+		richtung: Linie.Richtung, frei: int, regeln: LadeRegeln = null) -> Array[Posten]:
 	var posten: Array[Posten] = []
-	if frei < 1:
+	var r: LadeRegeln = regeln if regeln != null else LadeRegeln.new()
+	var grenze: int = frei if r.hoechstmenge_teu == LadeRegeln.KEINE else mini(frei, r.hoechstmenge_teu)
+	if grenze < 1:
 		return posten
 	var kandidaten: Array[Ladung] = _kandidaten(zustand, plan, besitzer, hafen, linie, richtung)
-	kandidaten.sort_custom(_aelter)
-	var rest: int = frei
+	kandidaten = _ungebremst(zustand, plan, besitzer, hafen, kandidaten, r.umstieg_grenze_teu)
+	_ordnen(kandidaten, plan, hafen, r.wahl)
+	var rest: int = grenze
 	for l: Ladung in kandidaten:
 		if rest < 1:
 			break
@@ -52,6 +57,53 @@ static func _kandidaten(zustand: FrachtZustand, plan: Wegplan, besitzer: int, ha
 		if eintrag != null and eintrag.linie == linie and eintrag.richtung == richtung:
 			liste.append(l)
 	return liste
+
+
+# Umsteige-Bremse (Engpass Regel 10 und 11): Welt-Ladung bleibt liegen, wenn an einem Umsteigehafen ihres
+# Weges (Ausstiegshäfen ohne das Ziel) schon `grenze` TEU oder mehr Ladung des Besitzers warten.
+# Eigene Ladung bremst nie. Eine Grenze unter 1 heißt: keine Bremse.
+static func _ungebremst(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: int,
+		kandidaten: Array[Ladung], grenze: int) -> Array[Ladung]:
+	if grenze < 1:
+		return kandidaten
+	var eigene: Dictionary[int, int] = {}
+	for l: Ladung in zustand.wartende():
+		if l.besitzer == besitzer:
+			eigene[l.hafen] = eigene.get(l.hafen, 0) + l.menge
+	var frei: Array[Ladung] = []
+	for l: Ladung in kandidaten:
+		if l.besitzer == 0 and _gebremst(plan, hafen, l.ziel, eigene, grenze):
+			continue
+		frei.append(l)
+	return frei
+
+
+# true, wenn ein Umsteigehafen auf dem Weg von [param hafen] nach [param ziel] voll ist.
+static func _gebremst(plan: Wegplan, hafen: int, ziel: int, eigene: Dictionary[int, int], grenze: int) -> bool:
+	var aktuell: int = hafen
+	var schritte: int = 0
+	while schritte <= plan.anzahl():
+		var eintrag: Wegplan.Eintrag = plan.erste_linie(aktuell, ziel)
+		if eintrag == null or eintrag.ausstieg == ziel:
+			return false
+		aktuell = eintrag.ausstieg
+		if eigene.get(aktuell, 0) >= grenze:
+			return true
+		schritte += 1
+	return false
+
+
+# Ordnung nach der Wahl Beim Laden (Engpass Regel 7); `wertvoll` wie `aelteste`, bis `wert_ersatz` besteht.
+static func _ordnen(kandidaten: Array[Ladung], plan: Wegplan, hafen: int, wahl: LadeRegeln.Wahl) -> void:
+	if wahl != LadeRegeln.Wahl.DIREKT:
+		kandidaten.sort_custom(_aelter)
+		return
+	kandidaten.sort_custom(func(a: Ladung, b: Ladung) -> bool:
+		var da: bool = plan.erste_linie(hafen, a.ziel).ausstieg == a.ziel
+		var db: bool = plan.erste_linie(hafen, b.ziel).ausstieg == b.ziel
+		if da != db:
+			return da
+		return _aelter(a, b))
 
 
 # `aelteste`: früheste `warten_seit`, dann kleinere Kennung.
