@@ -36,6 +36,7 @@
 
 - [ ] **AC-28 (Teil `kais_setzen`)** GIVEN Hafen 5 mit 2 Kais, WHEN `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, THEN folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`.
 - [ ] GIVEN jede Prüfung, WHEN sie läuft, THEN sind Prüfsumme P, Fehlerzähler E und Zufallsindex vor und nach dem Aufruf gleich.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von engpass/003) `EngpassApi.kais_setzen_pruefen` und `kais_setzen` erhalten den Parameter `besitzer`, weil GDD Engpass Regel 6 und Investitionen die Kais je Besitzer und Hafen führen; die Signatur im GDD wird mit nachgezogen (game-designer).
 
 ---
 

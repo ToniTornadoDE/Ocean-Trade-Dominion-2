@@ -230,7 +230,7 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 		fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
 		return wirkung
 	if _kredit_aufnehmen_grund(kommando) != GRUND_OK:
-		fehler_melden(FEHLER_KREDIT, kommando.besitzer)
+		_ablehnung_melden(FEHLER_KREDIT, kommando.besitzer)
 		return wirkung
 	var betrag: int = _nutz_betrag(kommando)
 	var k: Konto = konto(kommando.besitzer)
@@ -324,7 +324,7 @@ func _kredit_tilgen_grund(kommando: Kommando) -> StringName:
 ## Wirkung von `kredit_tilgen`: wiederholt die Prüfung, senkt `kasse` und `schuld`, bucht `tilgung`.
 func _kredit_tilgen_anwenden(kommando: Kommando, wirkung: Wirkung) -> Wirkung:
 	if _kredit_tilgen_grund(kommando) != GRUND_OK:
-		fehler_melden(FEHLER_TILGUNG, kommando.besitzer)
+		_ablehnung_melden(FEHLER_TILGUNG, kommando.besitzer)
 		return wirkung
 	var betrag: int = _nutz_betrag(kommando)
 	var k: Konto = konto(kommando.besitzer)
@@ -334,6 +334,13 @@ func _kredit_tilgen_anwenden(kommando: Kommando, wirkung: Wirkung) -> Wirkung:
 	k.schuld = GeldRechnung.geld_subtrahieren(k.schuld, betrag, senke)
 	wirkung.betrag = betrag
 	return wirkung
+
+
+## Scheitert die wiederholte Prüfung in der Wirkung, zählt der Fehlaufruf nur beim Spieler in E;
+## ein KI-Kommando ist ein stiller Verlust (ADR-0005 §4, Anwendung; wie Liniennetz).
+func _ablehnung_melden(art: StringName, besitzer: int) -> void:
+	if besitzer == KommandoDienst.BESITZER_SPIELER:
+		fehler_melden(art, besitzer)
 
 
 ## Betrag aus den Nutzdaten; 0, wenn er fehlt oder keine Ganzzahl ist.

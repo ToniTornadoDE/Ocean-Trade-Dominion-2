@@ -99,6 +99,14 @@ func test_anwenden_wiederholt_pruefung_und_aendert_bei_ablehnung_nichts() -> voi
 	assert_int(port.wert()).is_equal(1)
 
 
+# ADR-0005 §4: abgelehnte KI-Kommandos in der Wirkung zählen nicht in E
+func test_anwenden_ki_ablehnung_zaehlt_nicht_in_e() -> void:
+	var port: FehlerPort = FehlerPort.new()
+	var w: Wirtschaft = _wirtschaft(port, 1)
+	w.kommando_anwenden(_kommando(1_000, 2))
+	assert_int(port.wert()).is_equal(0)
+
+
 # Der Rahmen folgt der Flotte der Lesesicht; ein zweites Schiff verdoppelt ihn
 func test_rahmen_folgt_der_flotte() -> void:
 	var w: Wirtschaft = _wirtschaft(FehlerPort.new(), 2)

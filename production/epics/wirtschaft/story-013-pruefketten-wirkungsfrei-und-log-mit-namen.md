@@ -38,6 +38,7 @@ Die Story prüft am echten Kern, was die Einzelstories 011 und 012 nur am Konto 
 - [ ] GIVEN ein angenommenes `kredit_aufnehmen(3 600 000)` im echten Kern, WHEN Kommando-Log und Journal gelesen werden, THEN steht in beiden die Art als Text `kredit_aufnehmen`, nicht als Zahl; eine abgelehnte Prüfung hinterlässt weder Log-Eintrag noch Journal-Zeile und verbraucht keinen Log-Index.
 - [ ] GIVEN ein Lauf mit `kredit_aufnehmen` und `kredit_tilgen`, WHEN aus Journal und Log wiedergegeben wird, THEN ist P gleich der des Originals.
 - [ ] GIVEN ein Kommando, dessen Zustand sich zwischen Prüfung und Anwendung geändert hat, WHEN `kommando_anwenden` die Prüfung wiederholt und scheitert, THEN steigt E im Hauptverlauf beim Spieler um 1 und bei der KI nicht; im Kontrollverlauf lehnt der Kern ohne E ab.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von wirtschaft/011 und 012) Ein Test belegt für `kredit_aufnehmen` und `kredit_tilgen`, dass die Prüfsumme vor und nach `kommando_pruefen` gleich ist (ADR-0005 §4); `kauf_buchen` zählt E bei Ablehnung nur für den Spieler; ein Kontrollverlauf zählt bei Ablehnung kein E, in Wirtschaft und Liniennetz; die GDD-Kommandotabelle (wirtschaft-und-abrechnung.md, Zeilen zu kredit_aufnehmen und kredit_tilgen) nennt `kein_konto` nach `betrag_ungueltig` (game-designer).
 
 ---
 

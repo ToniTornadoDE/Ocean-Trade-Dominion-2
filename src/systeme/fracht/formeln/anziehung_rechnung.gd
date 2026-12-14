@@ -29,7 +29,10 @@ static func phase(w: int, periode: int, fehler: Fehlerzaehler) -> int:
 ## `rund_div(amp * (P - 2 * |2 * ((spieltag + phase) mod P) - P|), P)`. `mod` rechnet auf nichtnegativem Wert.
 static func welle(amp: int, periode: int, phase_p: int, spieltag: int, fehler: Fehlerzaehler) -> int:
 	if periode <= 0:
-		return Festkomma.rund_div(0, 0, fehler)
+		# Regeldaten halten die Periode bei 2 bis 365 (FrachtRegeln.PERIODE_MIN/MAX), dieser Zweig ist
+		# nur ein Schutz. Der Architektur-Scan verbietet `erhoehen()` in Systemen; die Division durch
+		# eine Periode 0 zählt der Kern selbst (Festkomma.rund_div: Ergebnis 0, E+1).
+		return Festkomma.rund_div(amp, 0, fehler)
 	var m: int = posmod(spieltag + phase_p, periode)
 	var zaehler: int = amp * (periode - 2 * absi(2 * m - periode))
 	return Festkomma.rund_div(zaehler, periode, fehler)

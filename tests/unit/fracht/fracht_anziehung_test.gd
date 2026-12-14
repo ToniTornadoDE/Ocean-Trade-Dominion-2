@@ -97,3 +97,10 @@ func test_spieltag_und_negative_phase_mod() -> void:
 	assert_int(AnziehungRechnung.welle(25, 28, 27, 2, fehler)).is_equal(-21)
 	assert_int(AnziehungRechnung.welle(25, 0, 0, 1, fehler)).is_equal(0)
 	assert_int(fehler.wert).is_equal(1)
+
+
+# Periode unter 1: Fehlaufruf, E steigt um 1, Welle 0, kein Zustand geändert
+func test_welle_mit_periode_null_zaehlt_fehler() -> void:
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	assert_int(AnziehungRechnung.welle(15, 0, 3, 7, fehler)).is_equal(0)
+	assert_int(fehler.wert).is_equal(1)
