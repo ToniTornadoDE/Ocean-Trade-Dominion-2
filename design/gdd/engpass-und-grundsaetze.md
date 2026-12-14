@@ -30,7 +30,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 3. **`kai_anfragen(schiff, hafen)`** (Schiffe und Reisen Regeln 5 und 9). Ist `belegt < kais`, steigt `belegt` um 1, und die Antwort ist `am_kai`. Sonst kommt das Schiff mit `anfrage_t` = jetzt in die Warteschlange, und die Antwort ist `warten`; war die Warteschlange leer, gilt `stau_seit` = jetzt.
 4. **`kai_freigeben(schiff, hafen)`.** `belegt` sinkt um 1. Danach weist das System zu, solange `belegt < kais` und die Warteschlange nicht leer ist: Der Grundsatz Am Kai wählt das nächste Schiff, es verlässt die Warteschlange, `belegt` steigt um 1, und das System ruft im selben Schritt `kai_zugewiesen(schiff)` bei Schiffe und Reisen. Erst danach wählt es das nächste Schiff; mehrere Zuweisungen laufen also Schiff für Schiff, und ein zugewiesenes Schiff sieht die noch Wartenden (wichtig für `kurz_laden`). Ist die Warteschlange danach leer, gilt `stau_seit` = `KEINE`. Weil `liegezeit_ende` in Phase 20 und `ankunft` in Phase 40 laufen, gehen Wartende in derselben Sekunde vor neu Ankommenden an den Kai.
 5. **`kai_verlassen(schiff, hafen)`** nimmt das Schiff aus der Warteschlange, ohne `belegt` zu ändern. Ist sie danach leer, gilt `stau_seit` = `KEINE`.
-6. **`kais_setzen(hafen, zahl)`** setzt `kais` für den Besitzer. Es ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `kai_kaufen` aus Investitionen und Netzstile; nur dieses Kommando ruft es (Nachzug 2026-11-14). Preis und Erlaubnis legt Investitionen und Netzstile fest; einen Rückbau gibt es nicht (`kein_rueckbau`). So entsteht kein Kai ohne Kostenprüfung. Setzt das Kommando die Zahl zurück auf `start_kais`, wird die gespeicherte Abweichung gelöscht. Steigt die Zahl, weist das System sofort nach Regel 4 zu. Sinkt sie unter `belegt`, bleiben die Schiffe am Kai bis zum Ende ihrer Liegezeit; neue Zuweisungen gibt es erst wieder bei `belegt < kais`. Zurücksetzen und Senken erreicht seit `kein_rueckbau` nur noch ein Test über die Teilwirkung; im Spiel steigt die Zahl nur.
+6. **`kais_setzen(besitzer, hafen, zahl)`** setzt `kais` für den Besitzer `besitzer` am Hafen `hafen`; die Prüfung davor ist `kais_setzen_pruefen(besitzer, hafen, zahl)` und wirkt nicht. Die geltende Zahl, gegen die `kais_unveraendert` prüft, ist die dieses Besitzers. Ein Besitzer außerhalb 1 bis 255 hat keine Kais und wird mit `kais_ungueltig` abgelehnt. Es ist kein eigenes Kommando, sondern Teilprüfung und Teilwirkung von `kai_kaufen` aus Investitionen und Netzstile; nur dieses Kommando ruft es (Nachzug 2026-11-14). Preis und Erlaubnis legt Investitionen und Netzstile fest; einen Rückbau gibt es nicht (`kein_rueckbau`). So entsteht kein Kai ohne Kostenprüfung. Setzt das Kommando die Zahl zurück auf `start_kais`, wird die gespeicherte Abweichung gelöscht. Steigt die Zahl, weist das System sofort nach Regel 4 zu. Sinkt sie unter `belegt`, bleiben die Schiffe am Kai bis zum Ende ihrer Liegezeit; neue Zuweisungen gibt es erst wieder bei `belegt < kais`. Zurücksetzen und Senken erreicht seit `kein_rueckbau` nur noch ein Test über die Teilwirkung; im Spiel steigt die Zahl nur.
 
 **Grundsätze**
 
@@ -80,7 +80,7 @@ Das System erkennt Engpässe, also Häfen, an denen eigene Schiffe zu lange auf 
 | Kommando | Nutzdaten | Wirkung | Ablehnungsgründe |
 | ---- | ---- | ---- | ---- |
 | `grundsatz_setzen` | Fach, Wahl | Regel 9 | `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `wahl_unveraendert` |
-| `kais_setzen` (Teilprüfung von `kai_kaufen`) | Hafen, Zahl | Regel 6 | `hafen_unbekannt`, `kais_ungueltig` (unter 1 oder über `kais_max`), `kais_unveraendert` |
+| `kais_setzen` (Teilprüfung von `kai_kaufen`, geprüft über `kais_setzen_pruefen(besitzer, hafen, zahl)`) | Besitzer, Hafen, Zahl | Regel 6 | `hafen_unbekannt`, `kais_ungueltig` (unter 1 oder über `kais_max`), `kais_unveraendert` |
 
 Bei mehreren Fehlern gilt der zuerst genannte Grund. Spieler und KI nutzen dieselben Kommandos.
 
@@ -208,6 +208,8 @@ Die Formel `kais_max` ist definiert als:
 | kais_max | int | 2 bis 16, Start 4 (Investitionen und Netzstile) | data file (Besitz: Investitionen und Netzstile, Regel 13) | Obergrenze für `kais_setzen` (Regel 6) |
 
 **Output Range:** konstant.
+
+Diese Stellschraube gehört Investitionen und Netzstile. Das System übernimmt den Wert über `kais_max_setzen(kais_max)`. Bis dieser Aufruf erfolgt, gilt die Vorbelegung `KAIS_MAX_VORGABE` = 4, die dem Startwert entspricht.
 **Example:** Der ungünstigste MVP-Knoten (12 Linien, Takt 6 h, Hochseefrachter) hat mit 1 bis 4 Kais eine `kai_last_pm` von 1667, 833, 556 und 417.
 
 Mit 4 Kais fällt auch der schlimmste MVP-Knoten unter 500 ‰; der Bereich deckt sich mit `start_kais` 1 bis 4 aus den Weltdaten. Der Prototyp zeigte, dass schon ein dritter Kai kaum hilft.
@@ -532,12 +534,12 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 
 **Kais (Regeln 1 bis 6)**
 
-- **AC-9** (Logic, Quelle: Weltdaten) **GIVEN** `E0` und ein neuer Zustand, **WHEN** die Lesesicht gelesen wird, **THEN** hat Besitzer 1 an Hafen 5 2 Kais, sonst 1, Besitzer 0 keine, und `engpass` hat keinen Eintrag für Paare ohne Schiffe. **WHEN** `kais_setzen(3, 2)`, dann `kais_setzen(3, 1)` angenommen sind (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** ist der Schlüssel bitgleich mit dem neuen Zustand.
+- **AC-9** (Logic, Quelle: Weltdaten) **GIVEN** `E0` und ein neuer Zustand, **WHEN** die Lesesicht gelesen wird, **THEN** hat Besitzer 1 an Hafen 5 2 Kais, sonst 1, Besitzer 0 keine, und `engpass` hat keinen Eintrag für Paare ohne Schiffe. **WHEN** `kais_setzen(1, 3, 2)`, dann `kais_setzen(1, 3, 1)` angenommen sind (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** ist der Schlüssel bitgleich mit dem neuen Zustand.
 - **AC-10** (Logic) **GIVEN** Hafen 2 mit 1 Kai, **WHEN** `kai_anfragen` in T für S1, in T + 10 für S2 und in T + 20 für F1 kommt, **THEN** lauten die Antworten `am_kai`, `warten`, `am_kai`; Besitzer 1 hat `belegt` 1, Warteschlange nur S2 mit `anfrage_t` T + 10, `stau_seit` T + 10.
 - **AC-11** (Logic) **GIVEN** Hafen 2 mit 1 Kai, S1 am Kai, S2 und S3 wartend seit T, **WHEN** in T + 100 `kai_freigeben(S1)` kommt, **THEN** protokolliert `SR-Double` genau ein `kai_zugewiesen(S2)` in T + 100, `belegt` ist 1, `stau_seit` bleibt T. Nach `kai_freigeben(S2)` folgt `kai_zugewiesen(S3)`, `stau_seit` ist `KEINE`.
 - **AC-12** (Integration; Schiffe `kai_zugewiesen`) **GIVEN** Hafen 2 mit 1 Kai, A am Kai mit `liegezeit_ende` t, W1 wartend seit t − 100, C mit `ankunft` in t, eingefügt in der Folge C, A, **WHEN** t läuft, **THEN** kommt `kai_freigeben(A)` (Phase 20) vor `kai_anfragen(C)` (Phase 40), W1 ist am Kai, C wartet, `stau_seit` ist t, die Schwere 0. **GIVEN** zusätzlich W2 wartend seit t − 50, **THEN** warten danach W2 und C, und `stau_seit` bleibt t − 100.
 - **AC-13** (Logic) **GIVEN** S2 als einzigen Wartenden, **WHEN** `kai_verlassen(S2)` kommt, **THEN** bleibt `belegt`, die Warteschlange ist leer, `stau_seit` `KEINE`, kein `kai_zugewiesen`.
-- **AC-14** (Logic) **GIVEN** Hafen 2 mit 1 Kai, S1 am Kai, S2, S3, S4 wartend, **WHEN** `kais_setzen(2, 3)` in T angenommen ist, **THEN** kommen in T `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. **GIVEN** 2 Kais belegt und S3 wartend, **WHEN** `kais_setzen(2, 1)` angenommen ist (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** bleibt `belegt` 2; erst das zweite `kai_freigeben` weist S3 zu.
+- **AC-14** (Logic) **GIVEN** Hafen 2 mit 1 Kai, S1 am Kai, S2, S3, S4 wartend, **WHEN** `kais_setzen(1, 2, 3)` in T angenommen ist, **THEN** kommen in T `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. **GIVEN** 2 Kais belegt und S3 wartend, **WHEN** `kais_setzen(1, 2, 1)` angenommen ist (nur im Test; im Spiel kein Rückbau, Investitionen und Netzstile Regel 13), **THEN** bleibt `belegt` 2; erst das zweite `kai_freigeben` weist S3 zu.
 - **AC-15** (Logic) **GIVEN** S1 am Kai, S2 wartend, **WHEN** `kai_anfragen(S1)`, `kai_anfragen(S2)`, `kai_freigeben(S2)`, `kai_verlassen(S1)` kommen, **THEN** bleiben `belegt`, Warteschlange und `stau_seit` unverändert, E steigt um 4. `kai_freigeben` bei `belegt` 0 lässt `belegt` 0, E steigt um 1.
 
 **Grundsätze (Regeln 7 bis 9)**
@@ -579,7 +581,7 @@ Alle genannten GDDs sind Approved. **Nachzug** heißt: Ein freigegebenes GDD mus
 | `am_kai` | `zuerst_da` | `wahl_unveraendert` |
 | `bei_stau` | `kurz_laden` | angenommen, Besitzer 2 unverändert |
 
-- **AC-28** (Logic, Quelle: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen` mit (99, 2), (99, 0), (5, 0), (5, 5), (5, 2), (5, 4) geprüft wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (5, 4) `kais_ungueltig`. Die Registrierung enthält für dieses System genau `grundsatz_setzen`; `kais_setzen` ist nur Teilprüfung von `kai_kaufen` (Investitionen und Netzstile AC-6). Kein Kommando nimmt ein Schiff, Spieler und KI teilen den Eintrag.
+- **AC-28** (Logic, Quelle: Investitionen und Netzstile) **GIVEN** Hafen 5 mit 2 Kais, **WHEN** `kais_setzen_pruefen` mit (1, 99, 2), (1, 99, 0), (1, 5, 0), (1, 5, 5), (1, 5, 2), (1, 5, 4) aufgerufen wird, **THEN** folgen `hafen_unbekannt`, `hafen_unbekannt`, `kais_ungueltig`, `kais_ungueltig`, `kais_unveraendert`, angenommen. Mit 4 Kais und `kais_max` 3 ergibt (1, 5, 4) `kais_ungueltig`. Die Registrierung enthält für dieses System genau `grundsatz_setzen`; `kais_setzen` ist nur Teilprüfung von `kai_kaufen` (Investitionen und Netzstile AC-6). Kein Kommando nimmt ein Schiff, Spieler und KI teilen den Eintrag.
 
 **Determinismus und Zustand (Regeln 16 und 17)**
 
