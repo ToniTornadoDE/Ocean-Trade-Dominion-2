@@ -1,0 +1,11 @@
+{
+	"klasse_b": {
+		"frame_us": "16667",
+		"render_us": "6000",
+		"render_leer_us": "1000",
+		"reserve_us": "2000",
+		"budget_min_us": "2000",
+		"budget_max_us": "10000"
+	},
+	"render_sehr_hoch_us": "30000"
+}

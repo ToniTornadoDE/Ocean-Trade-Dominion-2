@@ -1,12 +1,12 @@
 # Story 006: HostScheiben, Messen und Budget-Formel
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -30,11 +30,11 @@
 
 ## Acceptance Criteria
 
-- [ ] Mit `frame_us` 16 667, `render_us` 6 000, `reserve_us` 2 000 liefert `budget_us()` 8 667; bei `render_us` 30 000 liefert es `budget_min_us` (Simulationskern AC-27).
-- [ ] `frame_us` ist der Median der letzten 30 gemeldeten Abstände; weniger als 30 Werte nutzen die vorhandenen, ohne Werte gilt der Platzhalter 16 667.
-- [ ] Ist für das Bild `zeichnen_angekuendigt(false)` gesetzt, rechnet die Formel mit `render_leer_us` (Platzhalter 1 000), sonst mit `render_us`; das Ergebnis steigt höchstens bis `budget_max_us`.
-- [ ] Angemeldete Bildkosten (`bildkosten_anmelden(us)`) ziehen vom Budget ab, aber nie unter `budget_min_us`; nach dem Bild sind sie zurückgesetzt.
-- [ ] Alle Werte (`render_us`, `render_leer_us`, `reserve_us`, `budget_min_us`, `budget_max_us`) kommen aus der Klasse-B-Datei, nicht aus dem Code.
+- [x] Mit `frame_us` 16 667, `render_us` 6 000, `reserve_us` 2 000 liefert `budget_us()` 8 667; bei `render_us` 30 000 liefert es `budget_min_us` (Simulationskern AC-27).
+- [x] `frame_us` ist der Median der letzten 30 gemeldeten Abstände; weniger als 30 Werte nutzen die vorhandenen, ohne Werte gilt der Platzhalter 16 667.
+- [x] Ist für das Bild `zeichnen_angekuendigt(false)` gesetzt, rechnet die Formel mit `render_leer_us` (Platzhalter 1 000), sonst mit `render_us`; das Ergebnis steigt höchstens bis `budget_max_us`.
+- [x] Angemeldete Bildkosten (`bildkosten_anmelden(us)`) ziehen vom Budget ab, aber nie unter `budget_min_us`; nach dem Bild sind sie zurückgesetzt.
+- [x] Alle Werte (`render_us`, `render_leer_us`, `reserve_us`, `budget_min_us`, `budget_max_us`) kommen aus der Klasse-B-Datei, nicht aus dem Code.
 
 ---
 
@@ -59,6 +59,7 @@
 
 - `src/host/host_scheiben.gd`
 - `tests/unit/host/host_scheiben_budget_test.gd`
+- `tests/fixtures/host/scheiben_werte.json` (neu)
 
 ---
 
@@ -73,7 +74,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_scheiben_budget_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/host/host_scheiben_budget_test.gd`, 12 Tests grün (2026-12-14)
 
 ---
 
@@ -83,3 +84,13 @@
 - Unlocks: `production/epics/host/story-007-host-scheiben-ueberzugsregel.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `ScheibenPort` liefert Kern-Story 005 (Complete); die Epic-Kante auf Weltdaten bleibt unverändert. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `RegeldatenLader.laden` mit den Stellschrauben der Klasse B liefert Weltdaten-Story 008. Ersetzt den Satz „die Epic-Kante auf Weltdaten bleibt unverändert“ vom 2026-12-13. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14. Tests: 12 in `host_scheiben_budget_test.gd`.
+
+- Einstellungs-Struktur: innere Klasse `HostScheiben.Werte` (Felder `frame_us`, `render_us`, `render_leer_us`, `reserve_us`, `budget_min_us`, `budget_max_us`), gebaut mit `Werte.aus_dictionary(d)`; `null` bei fehlendem, nicht ganzzahligem oder negativem Feld. Keine Code-Vorgaben für die Werte. Der Platzhalter 16 667 ohne Abstände ist der Wert `frame_us` der Datei.
+- Entscheidungen: gerader Median = abgerundeter Mittelwert der beiden mittleren Werte; ohne Ankündigung gilt `render_us` (zeichnet); `bild_abschliessen()` setzt Bildkosten und Zeichnen-Flag zurück (Host-Knoten ruft es nach `Kern.bild()`, Story 008); `zeichnen_angekuendigt` und `bildkosten_anmelden` liegen hier, `host.gd` (Story 011) reicht sie durch; negative Bildkosten und Abstände werden ignoriert; `_init` nimmt eine Ersatz-Zeitquelle wie `HostUhr`.
+- Offen: Der Loader (Weltdaten) liefert noch kein `render_leer_us`-Feld; die Verdrahtung der Werte aus `LadeBefund.stellschrauben` folgt in Story 008.
