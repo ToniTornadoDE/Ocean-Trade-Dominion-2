@@ -62,7 +62,7 @@ Keine.
 | 007 | [Verdeckung](story-007-verdeckung.md) | Logic | Complete | ADR-0005 |
 | 008 | [Liste: Ordnung, Begrenzung und Gesamtzahl](story-008-liste-ordnung-und-gesamtzahl.md) | Logic | Complete | ADR-0005 |
 | 009 | [Katalog je Brennpunkt, Ziel-Linie und Katalog-Grenzen](story-009-katalog-und-ziel-linie.md) | Logic | Complete | ADR-0005 |
-| 010 | [Nur Annehmbares anbieten: `kommando_pruefen`, Gesperrt, keine Ziel-Linie](story-010-annehmbarkeit-ueber-kommando-pruefen.md) | Logic | Ready | ADR-0005 |
+| 010 | [Nur Annehmbares anbieten: `kommando_pruefen`, Gesperrt, keine Ziel-Linie](story-010-annehmbarkeit-ueber-kommando-pruefen.md) | Logic | Complete | ADR-0005 |
 | 011 | [„Bearbeitet“ aus dem Log des laufenden Besuchs](story-011-bearbeitet-aus-dem-besuchslog.md) | Logic | Ready | ADR-0005, ADR-0001 |
 | 012 | [Natürlicher Stopp des Besuchs](story-012-natuerlicher-stopp.md) | Logic | Ready | ADR-0005 |
 | 013 | [Kandidaten für die Prognose und Neuprüfung](story-013-kandidaten-und-neupruefung.md) | Logic | Ready | ADR-0005 |

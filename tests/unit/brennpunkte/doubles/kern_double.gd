@@ -22,6 +22,7 @@ var _status: KernStatus = KernStatus.new()
 var _log: Array[LogEintrag] = []
 var _angenommen: bool = true
 var _grund: StringName = &""
+var _ausgang_je_art: Dictionary[StringName, StringName] = {}
 var _naechste_id: int = 1
 var _aufrufe: Dictionary[StringName, int] = {}
 
@@ -65,6 +66,12 @@ func fensterzaehlung() -> int:
 func pruefung_setzen(angenommen: bool, grund: StringName = &"") -> void:
 	_angenommen = angenommen
 	_grund = grund
+
+
+## Stellt den Ausgang von `kommando_pruefen` für eine Kommandoart ein: leerer [param grund] nimmt an,
+## sonst lehnt das Double mit genau diesem Grund ab (Double des besitzenden Systems). Vorrang vor [method pruefung_setzen].
+func pruefung_je_art_setzen(art: StringName, grund: StringName = &"") -> void:
+	_ausgang_je_art[art] = grund
 
 
 func sicherung_setzen(antwort: StringName, verzoegerung_ms: int) -> void:
@@ -137,6 +144,10 @@ class Kommandos extends KommandoPort:
 	func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 		_kern().pruef_protokoll.append(kommando)
 		var ergebnis: PruefErgebnis = PruefErgebnis.new()
+		if _kern()._ausgang_je_art.has(kommando.art):
+			ergebnis.grund = _kern()._ausgang_je_art[kommando.art]
+			ergebnis.angenommen = ergebnis.grund == &""
+			return ergebnis
 		ergebnis.angenommen = _kern()._angenommen
 		ergebnis.grund = _kern()._grund
 		return ergebnis

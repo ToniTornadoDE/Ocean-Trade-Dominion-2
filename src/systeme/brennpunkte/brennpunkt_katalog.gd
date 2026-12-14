@@ -1,11 +1,13 @@
 ## Katalog der Maßnahmen je Brennpunkt (Brennpunkte Story 009; GDD Regeln 9 und 10, Katalog-Grenzen;
 ## TR-brennpunkte-007, TR-brennpunkte-001; ADR-0005 §7). Reine Funktion der [BrennpunktKatalogSichten]:
 ## erzeugt Kandidaten als [Kommando] mit Besitzer 1 und absolutem Ziel, sendet nie und vergibt keine
-## Eingriffs-ID. Der Prüfstatus folgt in Story 010. Der Kai-Grundsatz `am_kai` wird nie angeboten.
+## Eingriffs-ID. Den Prüfstatus setzt [method geprueft] (Story 010). Der Kai-Grundsatz `am_kai` wird nie angeboten.
 class_name BrennpunktKatalog
 extends RefCounted
 
 const BESITZER: int = 1
+## Einziger Ablehnungsgrund, der einen Eintrag als Gesperrt stehen lässt (GDD Regel 9).
+const GRUND_ZU_WENIG_SCHIFFE: StringName = &"zu_wenig_schiffe"
 const VERWEIS_KAI_BAUEN: StringName = &"kai_bauen"
 const VERWEIS_SCHIFF_KAUFEN: StringName = &"schiff_kaufen"
 const VERWEIS_DIREKTE_LINIE: StringName = &"direkte_linie"
@@ -41,6 +43,37 @@ static func eintraege(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten,
 	return ergebnis
 
 
+## Der Katalog des Brennpunkts mit Prüfstatus (Story 010; GDD Regeln 3 und 9; ADR-0005 §4 und §7). Jeder
+## Eintrag geht einmal durch `kommando_pruefen` (wirkungsfrei, höchstens `massnahmen_je_brennpunkt` Aufrufe).
+## Angenommen: Angeboten. Abgelehnt mit `zu_wenig_schiffe`: Gesperrt mit Verweis auf den Schiffskauf, der
+## Grund bleibt unverändert; er zählt zum Deckel. Jeder andere Grund: der Eintrag fehlt. Es gibt keinen
+## eigenen Grund und kein `kommando_senden`. Ohne bestimmbare Ziel-Linie entfallen die Linien-Einträge
+## schon im Katalog.
+static func geprueft(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten,
+		regeln: BrennpunkteRegeln, kommandos: KommandoPort) -> Array[KatalogEintrag]:
+	var ergebnis: Array[KatalogEintrag] = []
+	for e: KatalogEintrag in eintraege(brennpunkt, sichten, regeln):
+		var antwort: PruefErgebnis = kommandos.kommando_pruefen(e.kommando)
+		if antwort.angenommen:
+			ergebnis.append(e)
+		elif antwort.grund == GRUND_ZU_WENIG_SCHIFFE:
+			e.zustand = KatalogEintrag.Zustand.GESPERRT
+			e.grund = antwort.grund
+			if not e.verweise.has(VERWEIS_SCHIFF_KAUFEN):
+				e.verweise.append(VERWEIS_SCHIFF_KAUFEN)
+			ergebnis.append(e)
+	return ergebnis
+
+
+## Wahr, wenn kein Eintrag angeboten wird (leer oder nur gesperrt): die Lesesicht meldet dann
+## „keine gültige Maßnahme“ (GDD Regel 9, Edge Case „kein Katalog-Eintrag gültig“).
+static func ohne_gueltige_massnahme(liste: Array[KatalogEintrag]) -> bool:
+	for e: KatalogEintrag in liste:
+		if e.zustand == KatalogEintrag.Zustand.ANGEBOTEN:
+			return false
+	return true
+
+
 ## Der Grund, dessen Katalog gilt: der mit der größeren Schwere, bei Gleichstand `kai`
 ## (Engpass und Grundsätze Regel 13). Leer ohne Grund.
 static func katalog_grund(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSichten) -> StringName:
@@ -56,12 +89,15 @@ static func katalog_grund(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSich
 	return gewaehlt
 
 
-## Die Weiterlinie am Hafen: größtes `wartend_hl`, bei Gleichstand die kleinere `quelle`; 0 ohne Linie.
+## Die Weiterlinie am Hafen: größtes `wartend_hl` über 0, bei Gleichstand die kleinere `quelle`; 0 ohne
+## Linie mit wartender Fracht (keine Ziel-Linie, GDD Edge Case „keine Ziel-Linie“).
 static func weiterlinie(hafen: int, sichten: BrennpunktKatalogSichten) -> int:
 	var beste: int = 0
-	var bester_wert: int = -1
+	var bester_wert: int = 0
 	for linie: int in sichten.linien_am_hafen(hafen):
 		var wert: int = sichten.wartend_hl(hafen, linie)
+		if wert <= 0:
+			continue
 		if wert > bester_wert or (wert == bester_wert and linie < beste):
 			beste = linie
 			bester_wert = wert
