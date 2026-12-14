@@ -60,7 +60,7 @@ Keine.
 | 005 | [Formeln der Schwere](story-005-formeln-schwere.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 006 | [Lesesicht je Besitzer: vier Befundarten, kein Zustand](story-006-lesesicht-befunde-je-besitzer.md) | Logic | Complete | ADR-0005, ADR-0007 |
 | 007 | [Verdeckung](story-007-verdeckung.md) | Logic | Complete | ADR-0005 |
-| 008 | [Liste: Ordnung, Begrenzung und Gesamtzahl](story-008-liste-ordnung-und-gesamtzahl.md) | Logic | Ready | ADR-0005 |
+| 008 | [Liste: Ordnung, Begrenzung und Gesamtzahl](story-008-liste-ordnung-und-gesamtzahl.md) | Logic | Complete | ADR-0005 |
 | 009 | [Katalog je Brennpunkt, Ziel-Linie und Katalog-Grenzen](story-009-katalog-und-ziel-linie.md) | Logic | Ready | ADR-0005 |
 | 010 | [Nur Annehmbares anbieten: `kommando_pruefen`, Gesperrt, keine Ziel-Linie](story-010-annehmbarkeit-ueber-kommando-pruefen.md) | Logic | Ready | ADR-0005 |
 | 011 | [„Bearbeitet“ aus dem Log des laufenden Besuchs](story-011-bearbeitet-aus-dem-besuchslog.md) | Logic | Ready | ADR-0005, ADR-0001 |

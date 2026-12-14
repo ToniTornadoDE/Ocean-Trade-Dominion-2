@@ -38,6 +38,46 @@ static func lesen(besitzer: int, quellen: BrennpunkteQuellen, regeln: Brennpunkt
 	return _verdecken(liste, quellen)
 
 
+## Die Liste je Besitzer (GDD Regeln 7 und 8): [method lesen], dann [method ordnen]. Meldet höchstens
+## `brennpunkt_max` Einträge; `gesamt` zählt alle erkannten. Reine Funktion, kein gespeicherter Rang.
+static func liste_lesen(besitzer: int, quellen: BrennpunkteQuellen, regeln: BrennpunkteRegeln,
+		fehler: Fehlerzaehler) -> BrennpunktListe:
+	return ordnen(lesen(besitzer, quellen, regeln, fehler).eintraege, regeln)
+
+
+## Ordnung und Begrenzung (GDD Regel 7). Zuerst die Engpässe in der Reihenfolge der Eingabe (die der
+## Engpassliste), dann die übrigen nach Schwere absteigend. Bei Gleichstand entscheidet die Art
+## ([enum Brennpunkt.Art]), dann die kleinere Hafenkennung, zuletzt die kleinere `quelle`. Die Ordnung ist
+## vollständig und hängt nicht von der Stabilität der Sortierung ab. Die Eingabe bleibt unverändert.
+static func ordnen(roh: Array[Brennpunkt], regeln: BrennpunkteRegeln) -> BrennpunktListe:
+	var engpaesse: Array[Brennpunkt] = []
+	var uebrige: Array[Brennpunkt] = []
+	for b: Brennpunkt in roh:
+		if b.art == Brennpunkt.Art.ENGPASS:
+			engpaesse.append(b)
+		else:
+			uebrige.append(b)
+	uebrige.sort_custom(_vor)
+	var liste: BrennpunktListe = BrennpunktListe.new()
+	liste.gesamt = roh.size()
+	for b: Brennpunkt in engpaesse + uebrige:
+		if liste.eintraege.size() >= regeln.brennpunkt_max:
+			break
+		liste.eintraege.append(b)
+	return liste
+
+
+## Vergleich für [method ordnen]: wahr, wenn `a` vor `b` steht.
+static func _vor(a: Brennpunkt, b: Brennpunkt) -> bool:
+	if a.schwere != b.schwere:
+		return a.schwere > b.schwere
+	if a.art != b.art:
+		return a.art < b.art
+	if a.hafen != b.hafen:
+		return a.hafen < b.hafen
+	return a.linie < b.linie
+
+
 ## Verdeckung (GDD Regel 6), eigener Schritt nach der Erkennung: Ein Engpass verdeckt den Frachtberg am
 ## selben Hafen. „Linie aus dem Takt“ verdeckt „leere Linie“ derselben Linie. Ein Engpass mit Grund
 ## `kai` verdeckt „Linie aus dem Takt“ jeder Linie, die an diesem Hafen ein wartendes Schiff hat.

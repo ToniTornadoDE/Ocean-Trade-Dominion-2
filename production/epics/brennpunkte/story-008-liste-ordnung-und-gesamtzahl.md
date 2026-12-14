@@ -1,12 +1,12 @@
 # Story 008: Liste: Ordnung, Begrenzung und Gesamtzahl
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Lesesicht meldet je Besitzer höchstens `brennpunkt_max` Brennpunkte. Zuerst
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-12** GIVEN die Befunde Engpass(3), FB(1, A) mit 2000, Leer(C) mit 1168, FB(5, D) mit 1067 (`wartend_hl` 192) und Takt(B) mit 1067, WHEN die Liste gelesen wird, THEN meldet sie Engpass(3), FB(1, A), Leer(C) und die Gesamtzahl 5; auf Rang 4 steht FB(5, D) vor Takt(B).
-- [ ] **AC-12 (Ordnungsregeln)** Bei zwei Engpässen aus `EG-Double` gilt deren Reihenfolge, auch wenn ein Frachtberg schwerer ist. Bei Gleichstand in Schwere und Art entscheidet die kleinere Hafenkennung, dann die kleinere `quelle`. Liegen an Hafen 2 B und D beide über der Schwelle, entstehen FB(2, B) und FB(2, D).
-- [ ] **AC-13** GIVEN die Lage aus AC-12, WHEN Engpass(3) wegfällt, THEN rückt FB(5, D) auf Rang 3, und die Gesamtzahl ist 4.
+- [x] **AC-12** GIVEN die Befunde Engpass(3), FB(1, A) mit 2000, Leer(C) mit 1168, FB(5, D) mit 1067 (`wartend_hl` 192) und Takt(B) mit 1067, WHEN die Liste gelesen wird, THEN meldet sie Engpass(3), FB(1, A), Leer(C) und die Gesamtzahl 5; auf Rang 4 steht FB(5, D) vor Takt(B).
+- [x] **AC-12 (Ordnungsregeln)** Bei zwei Engpässen aus `EG-Double` gilt deren Reihenfolge, auch wenn ein Frachtberg schwerer ist. Bei Gleichstand in Schwere und Art entscheidet die kleinere Hafenkennung, dann die kleinere `quelle`. Liegen an Hafen 2 B und D beide über der Schwelle, entstehen FB(2, B) und FB(2, D).
+- [x] **AC-13** GIVEN die Lage aus AC-12, WHEN Engpass(3) wegfällt, THEN rückt FB(5, D) auf Rang 3, und die Gesamtzahl ist 4.
 
 ---
 
@@ -57,6 +57,7 @@ Die Lesesicht meldet je Besitzer höchstens `brennpunkt_max` Brennpunkte. Zuerst
 
 - `src/systeme/brennpunkte/brennpunkte_lesesicht.gd`
 - `tests/unit/brennpunkte/brennpunkte_liste_ordnung_test.gd`
+- `src/systeme/brennpunkte/brennpunkt_liste.gd` (Feld `gesamt`)
 
 ---
 
@@ -72,7 +73,7 @@ Die Lesesicht meldet je Besitzer höchstens `brennpunkt_max` Brennpunkte. Zuerst
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_liste_ordnung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] erstellt, grün
 
 ---
 
@@ -80,3 +81,17 @@ Die Lesesicht meldet je Besitzer höchstens `brennpunkt_max` Brennpunkte. Zuerst
 
 - Depends on: `production/epics/brennpunkte/story-007-verdeckung.md`
 - Unlocks: `production/epics/brennpunkte/story-009-katalog-und-ziel-linie.md`, `production/epics/brennpunkte/story-017-integration-stabilitaet-und-schwellenwechsel.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-12, AC-12 Ordnungsregeln, AC-13); keine DEFERRED
+**Deviations**: None. ADVISORY: `liste_lesen` und `gesamt` sind in der Story nicht namentlich genannt (Namenswahl).
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_liste_ordnung_test.gd` (9 Tests; Suite 2839 Tests, Exit 0)
+**Reviewed by**: self, no independent review (code-review-Phasen selbst ausgeführt; Engine-Helper nicht gestartet: NOT ASSESSED)
+
+AC-Belege: AC-12 `test_ac12_meldet_drei_und_zaehlt_fuenf`, `test_ac12_rang_4_frachtberg_vor_takt_bei_gleicher_schwere`; Ordnungsregeln `test_ac12_engpaesse_behalten_ihre_reihenfolge_trotz_schwererem_frachtberg`, `test_ac12_gleichstand_art_dann_hafen_dann_quelle`, `test_ac12_zwei_frachtberge_an_hafen_2_aus_den_quellen`; AC-13 `test_ac13_ohne_engpass_rueckt_frachtberg_d_auf_rang_3_gesamt_4`.
+
+## Calls beyond the design
+- `BrennpunkteLesesicht.ordnen(roh, regeln)` (rein) und `liste_lesen(...)` (= `lesen` + `ordnen`) in `brennpunkte_lesesicht.gd`; `lesen` bleibt unbegrenzt, damit Story 006/007 unverändert laufen · kept 2026-12-15
+- `BrennpunktListe.gesamt` (int) als Gesamtzahl; 0 bei Listen aus `lesen` · kept 2026-12-15
+- Engpässe zählen gegen `brennpunkt_max` wie alle anderen (Cap gilt über die ganze Liste) · kept 2026-12-15
