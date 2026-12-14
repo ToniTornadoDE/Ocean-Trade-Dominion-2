@@ -40,6 +40,8 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 
 ---
 
+- [ ] **AC-B2** (Übertrag aus schiffe/015, Sprint 18) Die Ereignisarten von Schiffe (`ankunft` und die weiteren aus dieser Story) stehen mit Kennung und Phase in `assets/data/regeldaten/regeldaten.json`, so wie `ereignisarten` bei Ereignisse. Test: Ein Start über `Startweg` mit den echten Regeldaten und einem zugeteilten Schiff meldet kein `ereignisphase_fehlt` (E bleibt 0). Hintergrund: schiffe/015 meldet Schiffe am Startweg an, die Tests setzen die Phase bisher selbst.
+
 ## Implementation Notes
 
 - `kai_anfragen` kommt für jede Ankunft genau einmal. Der Wiedereintritt über `kai_zugewiesen` und die Regel „im Rückruf kein weiteres `kai_anfragen` für dasselbe Paar (Besitzer, Hafen)“ gehören zu Story 017.

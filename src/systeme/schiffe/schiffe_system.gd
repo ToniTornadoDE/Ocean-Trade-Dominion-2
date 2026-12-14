@@ -46,6 +46,7 @@ var _api: SchiffeApi
 var _umlauf_quelle: SchiffeUmlaufQuelle
 var _liniennetz: LiniennetzApi = null
 var _fracht: FrachtApi = null
+var _engpass: EngpassApi = null
 var _lesesichten: LesesichtRegister = null
 var _abschnitt: SchiffeAbschnitt = SchiffeAbschnitt.new()
 
@@ -65,6 +66,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: SchiffeRegeldaten, welt
 func apis_verdrahten(register: ApiRegister) -> void:
 	_liniennetz = register.api(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
 	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
+	_engpass = register.api(&"engpass", &"EngpassApi") as EngpassApi
 
 
 ## Die API, die der Host unter `schiffe` und der Rolle `SchiffeApi` beim Kern anmeldet.
@@ -148,10 +150,45 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	return ergebnis
 
 
-## Ohne Prüfkette gibt es nichts anzuwenden: Programmfehler, E steigt, die Wirkung ist leer.
+## Wiederholt die volle Prüfung (ADR-0005 §4). Bei Annahme gilt die Teilwirkung
+## [method schiffszahl_teilwirkung] zur Laufzeit des Registers; sonst steigt E und die Wirkung bleibt leer.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
-	fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
+	if not kommando_pruefen(kommando).angenommen:
+		fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
+		return Wirkung.new()
+	schiffszahl_teilwirkung(kommando.besitzer, _nutz_ganzzahl(kommando, NUTZ_LINIE, 0),
+			_nutz_ganzzahl(kommando, NUTZ_SOLL, -1))
 	return Wirkung.new()
+
+
+## Teilwirkung des Zuteilens ohne Kommando (auch für den Startzustand, Investitionen und Netzstile Regel 15):
+## erhöht die Zahl der zugeteilten Schiffe von [param linie] auf [param soll]. Prüft nichts; ohne verdrahtete
+## Nachbarn oder Lesesicht geschieht nichts als ein Fehlaufruf.
+func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
+	if _fracht == null or _engpass == null or _lesesichten == null:
+		fehler_melden(FEHLER_ANWENDEN, besitzer)
+		return
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	var zuteilung: SchiffeZuteilung = SchiffeZuteilung.new(_abschnitt, _welt, _regeldaten, _fracht, _engpass,
+			fehler_melden, zaehler)
+	zuteilung.zuteilen(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll,
+			_lesesichten.laufzeit_s())
+
+
+## Je Schiff in Überführung oder Fahrt ein `ankunft` zu `t_ankunft` (Quelle = Schiff, Nummer = Zähler der
+## laufenden Reise), aufsteigend nach Quelle. Der Kern reiht nur über diese Liste ein.
+func geplante_ereignisse() -> Array[Ereignis]:
+	var liste: Array[Ereignis] = []
+	for s: Schiff in _abschnitt.schiffe():
+		if s.zustand != SchiffZustand.Wert.UEBERFUEHRUNG and s.zustand != SchiffZustand.Wert.FAEHRT:
+			continue
+		var e: Ereignis = Ereignis.new()
+		e.zeit = s.t_ankunft
+		e.art = EREIGNIS_ANKUNFT
+		e.quelle = s.quelle
+		e.nummer = s.reisezaehler - 1
+		liste.append(e)
+	return liste
 
 
 ## Bis die Behandlung steht, ist jedes Ereignis ein Fehlaufruf.

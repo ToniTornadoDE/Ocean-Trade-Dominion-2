@@ -22,6 +22,7 @@ func _bauen(flotte_max: int = 150) -> Aufbau:
 	a.kern = Kern.new(a.sz.uhr, a.sz.scheibe, a.sz.speicher, a.sz.regeln, null, KernEinstellungen.new())
 	a.kern.api_anmelden(&"liniennetz", &"LiniennetzApi", LiniennetzFake.new())
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())
+	a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
 	var vorgaben: Dictionary = {&"schiffe": a.haus, a.sz.termine.schluessel(): a.sz.termine}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		a.kern.modul_registrieren(system)

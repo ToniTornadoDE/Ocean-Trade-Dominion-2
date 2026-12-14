@@ -7,10 +7,10 @@ class_name Startweg
 extends RefCounted
 
 ## Systemschlüssel, deren `geplante_ereignisse` der Kern bei der Gründung einreiht.
-const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse"]
+const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse", &"schiffe"]
 
 
-## Meldet die Ereignispläne von Fracht und Ereignisse beim Kern an (`ereignisplan_anmelden`). Vor `Kern.starten`
+## Meldet die Ereignispläne von Fracht, Ereignisse und Schiffe (schiffe/015 AC-B1) beim Kern an (`ereignisplan_anmelden`). Vor `Kern.starten`
 ## zu rufen; danach lehnt der Kern die Anmeldung als Startfehler ab. Mehrfaches Anmelden ist unschädlich.
 static func vor_start(kern: Kern) -> void:
 	if kern == null:

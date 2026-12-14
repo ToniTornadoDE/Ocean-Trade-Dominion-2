@@ -2354,7 +2354,7 @@ stories:
     name: "Zuteilen, Überführung und Wendehafen"
     file: "production/epics/schiffe/story-015-zuteilen-ueberfuehrung-und-wendehafen.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-21; nach schiffe-013 und liniennetz-027"

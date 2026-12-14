@@ -31,6 +31,7 @@ func _bauen(starten: bool = true, umgekehrt: bool = false, ohne_apis: bool = fal
 	if not ohne_apis:
 		a.kern.api_anmelden(&"liniennetz", &"LiniennetzApi", LiniennetzFake.new())
 		a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())
+		a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
 	var vorgaben: Dictionary = {&"schiffe": a.haus, a.sz.termine.schluessel(): a.sz.termine}
 	var systeme: Array[Fachsystem] = TestsystemeFabrik.testsysteme_alle(vorgaben)
 	if umgekehrt:
