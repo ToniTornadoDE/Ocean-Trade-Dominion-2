@@ -35,6 +35,9 @@ var _einstellungen: KernEinstellungen
 var _regeln: FrachtRegeln
 var _zustand: FrachtZustand = FrachtZustand.new()
 var _api: FrachtApi
+## Lesesichten des Verlaufs; liefert die Laufzeit für `nachfrage_faktor`. Story 013 setzt sie in
+## `startzustand_anlegen` und `nach_laden_ableiten` über [method lesesichten_setzen].
+var _lesesichten: LesesichtRegister = null
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -47,6 +50,11 @@ func _init(einstellungen: KernEinstellungen, regeln: FrachtRegeln) -> void:
 ## Der Zustand, zum Lesen für Tests und Lesesichten.
 func zustand() -> FrachtZustand:
 	return _zustand
+
+
+## Setzt die Lesesichten, aus denen Fracht die Laufzeit liest (Fracht Story 010).
+func lesesichten_setzen(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
 
 
 ## Die API, die der Host unter `fracht` und der Rolle `FrachtApi` beim Kern anmeldet.
@@ -336,5 +344,8 @@ class Aufrufe:
 		return
 
 
-	func nachfrage_faktor(_hafen: int, _faktor_pm: int, _dauer_s: int) -> bool:
-		return false
+	## Ablehnung (dauer_s unter 1, unbekannter Hafen) lässt den Zustand unverändert (Story 010);
+	## sie zählt nicht in E, damit die Prüfsumme gleich bleibt (GDD AC-22, ADR-0005 §13).
+	func nachfrage_faktor(hafen: int, faktor_pm: int, dauer_s: int) -> bool:
+		var jetzt: int = _haus._lesesichten.laufzeit_s() if _haus._lesesichten != null else 0
+		return NachfrageFaktor.setzen(_haus._zustand, hafen, faktor_pm, dauer_s, jetzt)

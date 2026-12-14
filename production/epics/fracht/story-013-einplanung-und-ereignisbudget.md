@@ -40,6 +40,7 @@ Die Story hängt die Ereignisse an die Gründung: `startzustand_anlegen` setzt d
 - [ ] **AC-14** GIVEN Hamburg mit einem `fracht_entsteht` bei T + 86 400, WHEN der Spieltag wechselt, THEN läuft `nachfrage_wandel` (Phase 5) vor `fracht_entsteht` (Phase 10), Hamburgs `aufkommen` ist 504, und der neue Abstand nutzt T = 6000 (`T_lo` 3000, `T_hi` 9000).
 - [ ] **AC-55 (Budgetformel)** GIVEN `FN-Welt12`, `R0`, WHEN `E_fracht` rechnet, THEN ist es 130 beim Start (Summanden 14, 18, 13, 8, 9, 6, 4, 7, 18, 20, 7, 5, dazu 1), 257 bei verdoppeltem `aufkommen` und 577 mit allen Häfen an `T_min_s`.
 - [ ] **AC-56 (Messung Ereignisbudget)** GIVEN `FN-Welt12`, `R0`, `ZW-Stub` mit Rückfallwerten, WHEN 30 Spieltage ohne Linien laufen, THEN liegt die Zahl der Ereignisse `fracht_entsteht` und `nachfrage_wandel` je Spieltag im Mittel höchstens 10 % über dem `E_fracht` des Tages, an keinem Tag über 1154 (2 · 577), `ladung_holen`, `ladung_abgeben` und `ladung_zurueck` erzeugen keine Ereignisse, und der Messbau meldet je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`. Das Ergebnis (Mittelwert, Maximum, Anteil an 7800) wird in `production/qa/evidence/fracht-ereignisbudget.md` festgehalten.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus fracht/010) `Fracht.startzustand_anlegen` und `Fracht.nach_laden_ableiten` rufen `lesesichten_setzen(...)`, damit `nachfrage_faktor` die Zeit aus `LesesichtRegister.laufzeit_s()` liest statt 0; belegt über einen Kernstart und einen geladenen Stand.
 
 ---
 
