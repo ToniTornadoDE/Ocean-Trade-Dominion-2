@@ -1,12 +1,12 @@
 # Story 012: `kais_setzen`: Teilwirkung
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Teilwirkung setzt `kais` für den Besitzer. Wird die Zahl auf `start_kais` z
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-9 (Teil 2)** GIVEN `E0`, WHEN `kais_setzen(3, 2)`, dann `kais_setzen(3, 1)` angenommen sind (nur im Test), THEN ist der Schlüssel `engpass` bitgleich mit dem neuen Zustand.
-- [ ] **AC-14** GIVEN Hafen 2 mit 1 Kai, S1 am Kai, S2, S3, S4 wartend, WHEN `kais_setzen(2, 3)` in T angenommen ist, THEN kommen in T `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. GIVEN 2 Kais belegt und S3 wartend, WHEN `kais_setzen(2, 1)` angenommen ist (nur im Test), THEN bleibt `belegt` 2; erst das zweite `kai_freigeben` weist S3 zu.
-- [ ] GIVEN `kais_setzen` mit gleicher Zahl wie die Abweichung, WHEN es wirkt, THEN weist die Wiederholung der Prüfung es als `kais_unveraendert` ab, und der Zustand bleibt.
+- [x] **AC-9 (Teil 2)** GIVEN `E0`, WHEN `kais_setzen(3, 2)`, dann `kais_setzen(3, 1)` angenommen sind (nur im Test), THEN ist der Schlüssel `engpass` bitgleich mit dem neuen Zustand.
+- [x] **AC-14** GIVEN Hafen 2 mit 1 Kai, S1 am Kai, S2, S3, S4 wartend, WHEN `kais_setzen(2, 3)` in T angenommen ist, THEN kommen in T `kai_zugewiesen(S2)` und `kai_zugewiesen(S3)`, S4 wartet. GIVEN 2 Kais belegt und S3 wartend, WHEN `kais_setzen(2, 1)` angenommen ist (nur im Test), THEN bleibt `belegt` 2; erst das zweite `kai_freigeben` weist S3 zu.
+- [x] GIVEN `kais_setzen` mit gleicher Zahl wie die Abweichung, WHEN es wirkt, THEN weist die Wiederholung der Prüfung es als `kais_unveraendert` ab, und der Zustand bleibt.
 
 ---
 
@@ -73,7 +73,7 @@ Die Teilwirkung setzt `kais` für den Besitzer. Wird die Zahl auf `start_kais` z
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_kais_setzen_wirkung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün
 
 ---
 
@@ -81,3 +81,14 @@ Die Teilwirkung setzt `kais` für den Besitzer. Wird die Zahl auf `start_kais` z
 
 - Depends on: `production/epics/engpass/story-009-kai-freigeben-und-zuweisen.md`, `production/epics/engpass/story-011-kais-setzen-pruefkette.md`
 - Unlocks: `production/epics/engpass/story-023-zuweisung-bei-gestiegenem-start-kais.md`, `production/epics/engpass/story-034-integration-fork.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 (Sprint 18, S18-10)
+
+- `Engpass.kais_setzen(besitzer, hafen, zahl)` in `src/systeme/engpass/engpass.gd`; `Aufrufe.kais_setzen` ruft es. Ablauf: `kais_setzen_pruefen` wiederholen, Zahl setzen (gleich `start_kais` -> `KEINE`), `zuweisen` (dieselbe Schleife wie `kai_freigeben`), `eintrag_bereinigen`.
+- AC-9 Teil 2: `test_ac9_zurueck_auf_start_kais_ist_bitgleich_neuer_zustand`. AC-14: `test_ac14_erhoehen_weist_sofort_zu`, `test_ac14_senken_unter_belegt_haelt_zuweisung_bis_zweite_freigabe`. AC-3: `test_gleiche_zahl_wie_abweichung_wird_abgewiesen_zustand_bleibt`.
+- Eigene Entscheidung: Fällt die wiederholte Prüfung durch, ändert sich nichts und E steigt (`FEHLER_KAIS_SETZEN_ABGELEHNT`, `engpass_kais_setzen_abgelehnt`); der Aufrufer (`kai_kaufen`) soll vorher prüfen. Das GDD nennt dafür keine Fehlerart.
+- Suite: `tests/unit/engpass` und `tests/unit/schiffe` grün (246 Tests). Gesamtsuite Exit 105 durch fremde Datei `tests/unit/host/host_speicher_sonde_test.gd` (Typ `SpeicherSonde` fehlt, Lane H).

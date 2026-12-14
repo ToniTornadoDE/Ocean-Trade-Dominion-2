@@ -55,6 +55,8 @@ const FEHLER_ANFRAGE_DOPPELT: StringName = &"engpass_anfrage_doppelt"
 const FEHLER_FREIGABE_OHNE_KAI: StringName = &"engpass_freigabe_ohne_kai"
 ## Fehlerart: `kai_verlassen` für ein Schiff, das nicht wartet.
 const FEHLER_VERLASSEN_OHNE_WARTEN: StringName = &"engpass_verlassen_ohne_warten"
+## Fehlerart: `kais_setzen` fällt in der wiederholten Prüfung durch (Story 012).
+const FEHLER_KAIS_SETZEN_ABGELEHNT: StringName = &"engpass_kais_setzen_abgelehnt"
 ## Fehlerart: ein Ereignis erreicht Engpass, das keine eigenen Ereignisarten hat.
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 
@@ -292,6 +294,26 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 		p.stau_seit = jetzt
 	p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, schiff, jetzt))
 	return EngpassApi.Antwort.WARTEN
+
+
+## Teilwirkung von `kais_setzen` (Story 012; GDD Regel 6, ADR-0005 §4, §8): wiederholt die volle
+## Prüfung [method kais_setzen_pruefen]. Fällt sie durch (auch `kais_unveraendert`), ändert sich nichts,
+## E steigt. Sonst gilt die Zahl für [param besitzer]; gleich `start_kais` löscht die Abweichung (nie
+## gespeichert, ein leerer Eintrag fällt weg). Danach weist dieselbe Schleife wie bei `kai_freigeben` zu
+## ([method zuweisen]). Eine Senkung unter `belegt` lässt Schiffe und `stau_seit` unberührt; neue
+## Zuweisungen gibt es erst bei `belegt < kais` (nur im Test, im Spiel steigt die Zahl nur).
+func kais_setzen(besitzer: int, hafen: int, zahl: int) -> void:
+	if not kais_setzen_pruefen(besitzer, hafen, zahl).angenommen:
+		fehler_melden(FEHLER_KAIS_SETZEN_ABGELEHNT, besitzer)
+		return
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p == null:
+		p = EngpassZustand.EngpassPaar.new()
+		_zustand.paar_setzen(besitzer, hafen, p)
+	var start: int = _welt.feld(WeltLeser.ART_HAFEN, hafen, &"start_kais")
+	p.kais = EngpassZustand.KEINE if zahl == start else zahl
+	zuweisen(besitzer, hafen)
+	eintrag_bereinigen(besitzer, hafen)
 
 
 ## `kai_freigeben` (Story 009; GDD Regel 4): `belegt` sinkt um 1, danach weist [method zuweisen] zu.
@@ -543,8 +565,8 @@ class Aufrufe:
 		return _haus.kais_setzen_pruefen(besitzer, hafen, zahl)
 
 
-	func kais_setzen(_besitzer: int, _hafen: int, _zahl: int) -> void:
-		return
+	func kais_setzen(besitzer: int, hafen: int, zahl: int) -> void:
+		_haus.kais_setzen(besitzer, hafen, zahl)
 
 
 	func lade_regeln(_besitzer: int, _hafen: int) -> LadeRegeln:
