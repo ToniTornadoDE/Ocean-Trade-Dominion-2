@@ -43,6 +43,7 @@
 - Die Anbindung an `JavaScriptBridge` liegt hinter einer kleinen Klasse `HostSichtbarkeit` (`src/host/host_sichtbarkeit.gd`), die im Test ein Signal einspeist (ADR-0003 §6: „Tests dürfen das Signal einspeisen“).
 - Zwei Ereignisse (`visibilitychange` und `pagehide`) können kurz hintereinander kommen; mehrfaches Versteckt-Signal ist für den Kern ungefährlich, der Host meldet aber nur Zustandswechsel.
 - Das Verhalten des Kerns bei besuch_pause_s (neues „Öffnen“) liegt im Kern (AC-40, Epic Simulationskern); der Host liefert nur den Wechsel.
+- **Entscheidung TD 2026-12-14 (Sprint 17 V1):** Eine fehlende Anmeldung der Sichtbarkeits-Callbacks ist **kein** Startfehler: Sie setzt kein `Ergebnis.fehler`, ruft weder `fehler_senke` noch einen `FehlerPort` und lässt den Start gelingen (headless ist sie der Normalfall). Die Log-Zeile aus dem letzten AC geht über eine injizierbare Callable (Muster `protokoll_senke`), damit der Test sie ohne `print` prüft. Tritt in dieser Story ein echter Startfehler hinzu, setzt sie ihn über die Hilfe aus host/015 AC-B1. Grund und Verworfenes: host/015, „Entscheidung TD 2026-12-14 (Sprint 17 V1)“.
 
 ---
 

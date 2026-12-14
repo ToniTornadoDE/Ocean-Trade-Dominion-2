@@ -43,6 +43,11 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 - Zusätzlicher Rundlauftest: schreiben, in frische Instanz lesen, erneut schreiben ergibt dieselben Bytes; eine unbekannte Version liefert `false`.
 - Der Anlass wird als Schlüssel gespeichert, nicht als Listenindex (Edge Case „Anlass fehlt“, Story 013).
 - Nach Story 007 prüft der Test AC-19 zusätzlich mit dem echten Zustand nach AC-10.
+- **Entscheidung TD 2026-12-14 (Sprint 17 V2): Ja, der Zähler F reicht. Der Abschnitt `ereignisse` v1 führt F als eine ganze Zahl, ohne Art und Kennung des Fehlers.**
+  - Grund: Art und Kennung sind Diagnose, kein Spielzustand. Der Kern hält es bei E genauso: `FehlerPort` merkt die erste Meldung als Verwaltungsdatum, weder im Zustand noch in der Prüfsumme. Stünden Art und Kennung im Abschnitt, wären sie in Prüfsumme und Spielstand und unterschieden zwei Läufe, die sich nur in der Diagnose unterscheiden. ADR-0005 §13 und GDD Regel 12 nennen nur F; AC-19 bleibt wörtlich.
+  - Folge für die Bytes: Eine spätere Meldung von Art und Kennung, falls je nötig, ist ein flüchtiges Feld in `Ereignisse` (nicht geschrieben, nicht kopiert-relevant für die Prüfsumme). Sie ändert den Abschnitt nie; Version 1 bleibt.
+  - Tests: unverändert AC-19 mit F; zusätzlich (Rundlauf) F = 2 nach zwei Fehlaufrufen übersteht Schreiben, Lesen und `kopieren()`.
+  - Verworfen: Art und Kennung der ersten Meldung im Abschnitt, aus dem Grund oben. Kein ADR-Nachtrag.
 
 ---
 

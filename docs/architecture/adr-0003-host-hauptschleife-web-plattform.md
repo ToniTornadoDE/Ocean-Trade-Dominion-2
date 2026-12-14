@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-14 — Nachtrag Startfehler (Sprint 17 V1, Entscheidung TD 2026-12-14, Key Interfaces): `Host.starten` meldet Startfehler über `Ergebnis.fehler` als einzigen maschinenlesbaren Weg und zusätzlich genau einmal je Fehler an die injizierbare Senke `Eingaben.fehler_senke` (`func(art: StringName) -> void`, Standard `push_error`). Startfehler gehen nie über `Kern.fehler_melden` oder einen `FehlerPort`, weil E in der Prüfsumme steht. Umsetzung: host/story-015 AC-B1. Status bleibt Accepted; **Freigabe durch Nutzer offen**.
+
 2026-12-13 — Nachtrag V7 (Entscheidung der Schnittstelle der sichtbaren Fristen, vor `host/story-014`): Der Host meldet je Iteration den Stand seines Zählers sichtbarer Zeit mit `Kern.sichtbare_zeit_setzen(ms)` und `Spielstand.sichtbare_zeit_setzen(ms)`; Kern und Spielstand vergleichen selbst mit `journal_frist_ms`, `platz_frist_ms` und `nachhol_sicherung_s`. Kein neuer Port, `UhrPort` bleibt unverändert (§6, Punkt „Fristen“). Umsetzung: host/story-014; Anwendung in simulationskern/story-028, spielstand/story-012, -032 und simulationskern/story-030. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag V6 (Klarstellung nach Code, keine neue Entscheidung): Quelle des Zeitzonenversatzes ist `HostEingaenge.zeitzone_versatz_s()` mit `Date.getTimezoneOffset` im Web (Vorzeichen umgekehrt, sonst 0), wie TR-messung-002 verlangt und host/story-005 umgesetzt hat; der bisherige Wortlaut `Time.get_time_zone_from_system()` ist ersetzt (§3). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.

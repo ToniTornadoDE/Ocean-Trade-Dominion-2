@@ -34,6 +34,7 @@
 - [ ] Zu Beginn des nächsten `_process` ruft der Host `Kern.welt_gruenden(gruendung)` mit einem Seed aus einer injizierbaren Quelle, und zwar vor `Kern.bild()` (Aufruf-Protokoll).
 - [ ] Der Seed liegt zwischen 0 und 2^32−1 (Test mit festen Bytes 00 00 00 00 und FF FF FF FF).
 - [ ] Während die Gründung läuft, läuft die Hauptschleife weiter (`bild()` wird weiter gerufen); die Sperre der Spielerkommandos liegt im Kern.
+- [ ] **AC-B1** (Entscheidung TD 2026-12-14, Sprint 17 V1) Jede Stelle in `host.gd`, die `Ergebnis.fehler` setzt (`FEHLER_DATEN`, `FEHLER_TAGS`, `FEHLER_SCHEIBEN`, `FEHLER_HOST_WERTE`, `FEHLER_ANMELDUNG`, `FEHLER_NACHWEIS`), setzt ihn über eine einzige private Hilfe, die die Fehlerart genau einmal an eine injizierbare Senke `Eingaben.fehler_senke` (`func(art: StringName) -> void`, Standard `push_error`) meldet. Test mit Senken-Double: je Fehlerart genau ein Aufruf mit dieser Art; ein gelungener Start ruft die Senke nicht; kein Startfehler erreicht `Kern.fehler_melden` oder einen `FehlerPort` (E bleibt 0, auch wenn ein Kern gebaut wurde). Der Fehlerweg von `gruendung_bestaetigen` bleibt der Rückgabewert `false`; er setzt kein `Ergebnis.fehler`.
 
 ---
 
@@ -41,6 +42,13 @@
 
 - Die Zufallsquelle ist eine Callable, im Standard `Crypto.generate_random_bytes(4)`.
 - Das Gründungsobjekt (`name`, `hausfarbe`, `heimathafen`) definiert das Epic Simulationskern; die Story nutzt dessen Typ.
+- **Entscheidung TD 2026-12-14 (Sprint 17 V1): Startfehler des Hosts melden über `Ergebnis.fehler` und zusätzlich einmal über eine Protokoll-Senke; nie über den FehlerPort.**
+  - `Ergebnis.fehler` bleibt der einzige maschinenlesbare Weg; Aufrufer und Tests verzweigen nur darauf. Die Senke ist Diagnose für Entwickler, ohne Wirkung auf den Ablauf.
+  - Kein FehlerPort: Der Port gehört einem Verlauf und erhöht E, und E steht in der Prüfsumme (Kern Regel 7, ADR-0005 §13). Ein Startfehler ist kein Fehlaufruf eines Verlaufs; bei `FEHLER_DATEN`, `FEHLER_TAGS`, `FEHLER_SCHEIBEN` und `FEHLER_HOST_WERTE` gibt es noch gar keinen Kern. Ein Startfehler in E würde die Prüfsumme von Plattform und Build abhängig machen.
+  - Nur `Ergebnis.fehler` reicht nicht: Headless und im Web sieht ohne Protokollzeile niemand, warum der Start scheiterte, wenn der Aufrufer das Ergebnis nicht auswertet (gleiche Lage wie host/013 „nicht angemeldet“). Die Senke folgt dem Muster von `protokoll_senke`.
+  - Umsetzung in dieser Story (erster Slot in Bahn H), damit `host.gd` nur einmal umgebaut wird; host/013 und spätere Host-Stories nutzen die Hilfe.
+  - Verworfen: (a) nur `Ergebnis.fehler`, aus dem Grund oben; (b) FehlerPort, aus dem Prüfsummen-Grund oben.
+  - Folge: Nachtrag in ADR-0003 (Key Interfaces, `Eingaben.fehler_senke`), Freigabe durch den Nutzer offen.
 
 ---
 

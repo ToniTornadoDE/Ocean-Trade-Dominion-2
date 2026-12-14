@@ -84,7 +84,7 @@ Ein Schiff ist ein Stammobjekt mit allen Feldern aus Regel 1, ohne Tag-Liste. Ei
 
 ## Dependencies
 
-- Depends on: Epic `simulationskern` (Besitzer und `quelle`, Stammobjekt-Regeln)
+- Depends on: `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md` (Besitzer und `quelle`, Stammobjekt-Regeln; Kantenverengung TD 2026-12-14, Sprint 17 V5)
 - Unlocks: `story-007-modulhuelle-api-und-anmeldung.md`, `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`, `story-010-schiff-anlegen.md`
 
 ---

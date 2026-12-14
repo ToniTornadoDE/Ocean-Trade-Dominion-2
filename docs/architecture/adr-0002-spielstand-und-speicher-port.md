@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-14 — Nachtrag Auftrags-ID unter 0 (Sprint 17 V3, Entscheidung TD 2026-12-14, Key Interfaces `SpeicherPort`): Liefert `platz_schreiben`, `journal_anhaengen` oder `welt_anlegen` eine ID unter 0, hat der Speicher den Auftrag nicht angenommen; der Kern behandelt das sofort wie die Antwort `gescheitert`, es folgt kein Signal. Die Produktions-Brücke `SpeicherBruecke` hat keinen `FehlerPort` (E steht in der Prüfsumme, Speicherausfall ist kein Simulationszustand) und protokolliert jeden solchen Pfad an eine Diagnose-Senke. Umsetzung: fracht/story-026 AC-B5 (Sprint 17, S17-01b). Status bleibt Accepted; **Freigabe durch Nutzer offen**.
+
 2026-12-14 — Nachtrag Welt-Seed und Zufallszustand im Abschnitt `kern` (§6; Abweichung des Codes, Commits d2efda98 und 08a6725c, simulationskern/story-054 Teile A und D): `KernAbschnitt.VERSION` ist 3; Welt-Seed nur in der Platz-Sicht, die Indexliste des Zufallszustands ab der Umsetzung von simulationskern/story-055 AC-B7 auch in der Prüfsummen-Sicht (Entscheidung TD 2026-12-14); beim Laden behält der Kern seine `KontrollVerwaltung` nur, wenn er genau den laufenden Stand neu lädt (simulationskern/story-055 AC-B6). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-14.
 
 2026-12-14 — Nachtrag Log-Grenzen im Abschnitt `kern` (§6, Review spielstand/story-046): `log_ende` und `log_beginn` stehen im Abschnitt `kern` des Platzes, damit sie einen leeren Abschnitt `log` überstehen; `log_beginn` bleibt VORLÄUFIG bis zur GDD-Formel. Umsetzung spielstand/story-047 (AC-B1, AC-B2, AC-B7). Status bleibt Accepted; Nachtrag freigegeben vom Nutzer am 2026-12-14.

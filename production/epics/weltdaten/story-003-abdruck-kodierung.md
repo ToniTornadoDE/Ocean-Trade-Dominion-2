@@ -80,7 +80,7 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/weltdaten/story-001-ganzzahl-parser.md`; Wertbaum-Kodierer `src/gemeinsam/wertbaum/` aus dem Epic simulationskern (dessen Stories sind noch nicht angelegt)
+- Depends on: `production/epics/weltdaten/story-001-ganzzahl-parser.md`; `production/epics/simulationskern/story-001-wertbaum-kodierer.md` (Wertbaum-Kodierer `src/gemeinsam/wertbaum/`; Kantenverengung TD 2026-12-14, Sprint 17 V5)
 - Unlocks: `production/epics/weltdaten/story-004-verifikation-json-und-hash-headless.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-021-bau-abdruecke-kennungen.md`
 
 ---
