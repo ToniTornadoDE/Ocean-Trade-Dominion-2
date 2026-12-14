@@ -175,3 +175,16 @@ func test_ac19_abschnitt_nach_echtem_ac10() -> void:
 			5, 9, "hafenstreik", 550, S + 176400, 172800, 0,
 			0])
 	assert_int(haus.version()).is_equal(1)
+
+
+func test_k_max_plant_nicht_weiter_und_zaehlt_f() -> void:
+	var z: EreignisseZustand = EreignisseZustand.new()
+	z.quelle = W
+	z.k = EreignisFormeln.K_MAX
+	z.naechste_planung = S
+	var f: Fehlerzaehler = Fehlerzaehler.new()
+	var termine: Array[EreignisPlanung.Termin] = _planen(z, ZwStub.new(), f)
+	assert_int(z.k).is_equal(EreignisFormeln.K_MAX)
+	assert_int(f.wert).is_equal(1)
+	for t: EreignisPlanung.Termin in termine:
+		assert_that(t.art).is_not_equal(Ereignisse.EREIGNIS_PLANEN)

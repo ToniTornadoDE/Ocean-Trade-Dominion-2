@@ -133,3 +133,7 @@ Prüfung, ob die Pflicht `nummer` = k weiter trägt: **ja, sie trägt und wird w
 - Hinweis zum Ablauf: Der Kern-Test wurde zusammen mit der Umsetzung geschrieben; ein eigener roter Lauf davor fehlt (die Teil-A-Tests waren zuerst rot).
 - Offen für andere Bahnen: Der Host muss `ereignisplan_anmelden(&"ereignisse")` und `haefen_setzen(...)` aus den Weltdaten aufrufen (`src/host/host.gd`, Bahn H). Ohne `haefen_setzen` wählt die Planung nie einen Hafen. Beginn und Ende (Story 008) sind weiter Rümpfe; k-Grenze (Story 010) und Aufräumen (008) fehlen bewusst.
 - Review (SKILL.md-Phasen als Selbstprüfung, kein Skill-Aufruf): keine BLOCKING-Befunde. ADVISORY: Test setzt Zustand nach der Gründung direkt; ein Lauf mit gebundenem echtem Zufall über k = 5 fehlt (Story 012).
+
+### Unabhängiges Review Sprint 17, Teil A (2026-12-14)
+- BLOCKING behoben: GDD Edge Case "k = 2^29 - 1" fehlte. `EreignisPlanung.planen` plant bei `k >= EreignisFormeln.K_MAX` kein weiteres `ereignis_planen`, k bleibt, F steigt um 1; Test `test_k_max_plant_nicht_weiter_und_zaehlt_f`.
+- ADVISORY: `EreignisFormeln.hafen_index` mit `fehler == null` schluckt Fehler in einem Wegwerfzähler.

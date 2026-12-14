@@ -69,6 +69,10 @@ static func planen(zustand: EreignisseZustand, regeln: EreignisRegeln, haefen: A
 		e.zustand = EreignisEintrag.ANGEKUENDIGT
 		zustand.eintrag_setzen(e)
 		termine.append(Termin.new(Ereignisse.EREIGNIS_BEGINN, e.beginn, k, zustand.quelle))
+	if k >= EreignisFormeln.K_MAX:
+		# GDD Edge Case "k = 2^29 - 1": kein weiteres `ereignis_planen`, k bleibt, der Fehlerzähler steigt um 1.
+		fehler.erhoehen()
+		return termine
 	var abstand: int = EreignisFormeln.abstand_s(w_t, regeln.ereignis_takt_s, regeln.streu_pm, fehler)
 	zustand.k = k + 1
 	zustand.naechste_planung = jetzt + abstand

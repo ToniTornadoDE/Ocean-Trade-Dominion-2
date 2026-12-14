@@ -14,6 +14,8 @@ const INDIZES_JE_PLANUNG: int = 8
 const KEIN_HAFEN: int = -1
 ## Rückgabe von [method anlass_wahl], wenn kein Anlass ein Gewicht über 0 hat.
 const KEIN_ANLASS: int = -1
+## Größte Planungsnummer k, 2^29−1; mit ihr endet die Kette der Planungen (GDD Edge Case).
+const K_MAX: int = 536870911
 ## Promille-Nenner von `streu_pm`.
 const PROMILLE: int = 1000
 

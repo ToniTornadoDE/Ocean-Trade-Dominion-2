@@ -102,3 +102,8 @@ Review-Vorschläge (nicht umgesetzt): `Besitz.stammobjekt_vergeben` bei ungülti
 - `Gruendung.loesen()` löst nur den `Besitz`, der Fehlerzähler bleibt, damit ein Aufruf nach dem Hook E erhöht (`src/kern/gruendung.gd`) · kept 2026-12-14
 - Index zählt Anzahl je Identität, weil `planen` Duplikate nicht abweist (`src/kern/ereignis_warteschlange.gd`) · kept 2026-12-14
 - Eintrag ohne Phase in `ereignisphasen()` wird nicht eingereiht und über `ereignisphase_fehlt` gemeldet (`src/kern/kern.gd`) · kept 2026-12-14
+
+### Unabhängiges Review Sprint 17, Teil A (2026-12-14): APPROVED WITH SUGGESTIONS, Status Complete bleibt
+- Index `(quelle << 32) + nummer` ist ganzzahlig und kollisionsfrei (quelle <= 2^31-1, nummer <= 2^32-1); er wird in `planen`, `entnehmen`, `duplizieren` gepflegt, Laden und `RegelWechsel` laufen über `planen`. Nicht in Prüfsumme oder Abschnitt. Determinismus: nur Nachschlagen, keine Iteration über Dictionary.
+- ADVISORY: `ereignisphase_fehlt` ist nur im Lauf mit Stub-Melder getestet, nicht über den echten Kern (`Kern._phase_fehlt_melden`, `kern.gd` Z. 439). AC-1 sagt "meldet der Kern". Test über den echten Kern nachziehen.
+- ADVISORY: `Gruendung.stammobjekt_vergeben` und der Fork-Lauf erhöhen E direkt am Zähler statt über den FehlerPort (kein erster Fehler vermerkt).

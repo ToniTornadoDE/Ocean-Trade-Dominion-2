@@ -99,3 +99,6 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 - `EreignisseZustand.aus_seams(seams, quelle_w)` liest die Seam-Liste mit den Schlüsseln `kennung, hafen, anlass, faktor, beginn, dauer, zustand`; der Fixture-Test von Story 003 nutzt nur `hafen`.
 - Offen: AC-19 mit dem echten Zustand nach AC-10 (Hinweis in den Implementation Notes) folgt nach Story 007. Review ADVISORY: `eintraege()` gibt die innere Liste frei (Konvention: nicht ändern).
 - Gesamtsuite: 4 fremde Fehlschläge in `tests/integration/simulationskern/simulationskern_journal_frist_test.gd` (Bahn K), Ereignisse-Tests grün.
+
+### Unabhängiges Review Sprint 17, Teil A (2026-12-14)
+- Der Vermerk "AC-19 mit dem echten Zustand folgt nach 007" ist erledigt: `ereignisse_planen_test.gd::test_ac19_abschnitt_nach_echtem_ac10`. Keine Befunde.
