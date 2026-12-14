@@ -1,12 +1,12 @@
 # Story 018: `wert_ersatz` für die Wahl `wertvoll`
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-7** GIVEN an Hafen 2 Welt-Ladung 2→3 und 2→4 und Ladung von b 1→3, WHEN `wert_ersatz` gelesen wird, THEN ist er 12 000, 8 000 und 17 000 (`erloes_grund` 2 000, `erloes_je_sm` 50; Distanzen 200, 120 und 300 sm); es zählt die Herkunft, nicht der aktuelle Hafen.
-- [ ] GIVEN `erloes_je_sm` 0, WHEN zwei Ladungen verglichen werden, THEN haben beide denselben `wert_ersatz`, und `warten_seit` und Kennung entscheiden.
+- [x] **AC-7** GIVEN an Hafen 2 Welt-Ladung 2→3 und 2→4 und Ladung von b 1→3, WHEN `wert_ersatz` gelesen wird, THEN ist er 12 000, 8 000 und 17 000 (`erloes_grund` 2 000, `erloes_je_sm` 50; Distanzen 200, 120 und 300 sm); es zählt die Herkunft, nicht der aktuelle Hafen.
+- [x] GIVEN `erloes_je_sm` 0, WHEN zwei Ladungen verglichen werden, THEN haben beide denselben `wert_ersatz`, und `warten_seit` und Kennung entscheiden.
 
 ---
 
@@ -57,6 +57,8 @@
 
 - `src/systeme/engpass/engpass.gd`
 - `tests/unit/engpass/engpass_wert_ersatz_test.gd`
+- `src/systeme/engpass/api/engpass_api.gd` (neue abstrakte Methode `wert_ersatz`)
+- `tests/support/fakes/engpass_double.gd` (Double liefert 0)
 
 ---
 
@@ -72,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_wert_ersatz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 4/4 grün
 
 ---
 
@@ -80,3 +82,22 @@
 
 - Depends on: `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`, `production/epics/engpass/story-017-lade-regeln.md`
 - Unlocks: `production/epics/engpass/story-027-integration-beim-laden-wahlen.md`
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 2/2 passing (kein DEFERRED)
+**Deviations**: ADVISORY: `engpass_api.gd` und `tests/support/fakes/engpass_double.gd` stehen nicht in der ursprünglichen `## Files`-Liste; die abstrakte Methode `wert_ersatz` verlangt beide (das Double würde sonst nicht mehr laden). Die Form des Zugangs (offen im Story-Text) ist hier entschieden: Methode `wert_ersatz(herkunft, ziel)` an `EngpassApi`; ADR-0005-Nachtrag zur Matrix steht aus (Fracht -> Engpass nennt dort nur `lade_regeln`).
+**Test Evidence**: `tests/unit/engpass/engpass_wert_ersatz_test.gd` (erst rot, dann 4/4 grün); Gesamtsuite 2722 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt; Engine-Helfer nicht gestartet)
+
+| AC | Test |
+|----|------|
+| AC-7 | `test_ac7_wert_ersatz_ist_erloes_je_teu_der_herkunft` |
+| `erloes_je_sm` 0 | `test_erloes_je_sm_null_gibt_gleichen_wert_ersatz` |
+| (Zusatz) ohne Wirtschaft 0 | `test_ohne_wirtschaft_ist_wert_ersatz_null` |
+| (Zusatz) wirkungsfrei | `test_wert_ersatz_aendert_den_zustand_nicht` |
+
+## Calls beyond the design
+- Zugang als Methode `EngpassApi.wert_ersatz`, nicht als Feld in `LadeRegeln` (Fracht kennt die Ladung je Aufruf, `LadeRegeln` ist je Besitzer und Hafen) · kept 2026-12-14
+- Wirtschaft kommt über `Engpass.wirtschaft_setzen(WirtschaftApi)` wie bei Fracht, nicht über `apis_verdrahten` (ein nicht angemeldetes Objekt wäre ein Startfehler) · kept 2026-12-14
+- Ohne angeschlossene Wirtschaft liefert `wert_ersatz` 0 · kept 2026-12-14

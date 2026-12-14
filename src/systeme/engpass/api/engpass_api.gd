@@ -3,12 +3,12 @@
 ## Klasse, nie [Engpass]. Doubles sind konkrete Unterklassen, nie `mock()` auf dieser Klasse.
 ##
 ## Erlaubte Aufrufer nach der Matrix: Schiffe und Reisen (`kai_anfragen`, `kai_freigeben`,
-## `kai_verlassen`), Fracht (`lade_regeln`) und Investitionen (`kais_setzen_pruefen`,
+## `kai_verlassen`), Fracht (`lade_regeln`, `wert_ersatz`) und Investitionen (`kais_setzen_pruefen`,
 ## `kais_setzen`, Teile von `kai_kaufen`; kein eigenes Kommando). Fehlaufrufe laufen über
 ## [method Fachsystem.fehler_melden]. Ein Schiff ist seine `quelle` als Ganzzahl.
 ##
 ## VORLÄUFIG: Rückgabetypen von `kai_anfragen` und der Teilprüfung legen die Stories 008 und 011
-## endgültig fest; `wert_ersatz` (Story 018) fehlt noch.
+## endgültig fest.
 @abstract
 class_name EngpassApi
 extends RefCounted
@@ -31,3 +31,6 @@ enum Antwort { AM_KAI, WARTEN }
 @abstract func kais_setzen(besitzer: int, hafen: int, zahl: int) -> void
 ## Lade-Regeln für [param besitzer] am Hafen [param hafen] (GDD Regel 12).
 @abstract func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln
+## Ordnungswert der Wahl `wertvoll` (GDD Formel `wert_ersatz`, Engpass Story 018): `erloes_je_teu` der
+## Herkunft [param herkunft] nach [param ziel]. Lesend, wirkungsfrei; 0 ohne Wirtschaft oder bei unbekanntem Paar.
+@abstract func wert_ersatz(herkunft: int, ziel: int) -> int

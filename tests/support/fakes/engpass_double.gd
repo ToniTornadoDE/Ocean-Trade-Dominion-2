@@ -99,6 +99,10 @@ func lade_regeln(_besitzer: int, _hafen: int) -> LadeRegeln:
 	return LadeRegeln.new()
 
 
+func wert_ersatz(_herkunft: int, _ziel: int) -> int:
+	return 0
+
+
 func _liste(speicher: Dictionary[int, Array], hafen: int) -> Array:
 	if not speicher.has(hafen):
 		speicher[hafen] = []

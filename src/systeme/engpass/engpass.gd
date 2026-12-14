@@ -68,6 +68,8 @@ var _regeldaten: EngpassRegeldaten
 var _welt: WeltLeser
 var _api: EngpassApi
 var _schiffe: SchiffeApi = null
+## Wirtschaft für `wert_ersatz` (lesend); null, solange der Host sie nicht anschließt.
+var _wirtschaft: WirtschaftApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
@@ -96,6 +98,13 @@ func _init(einstellungen: KernEinstellungen, regeldaten: EngpassRegeldaten, welt
 ## Hook auch an Fork-Kopien auf.
 func apis_verdrahten(register: ApiRegister) -> void:
 	_schiffe = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+
+
+## Setzt die [WirtschaftApi], aus der `wert_ersatz` `erloes_je_teu` liest (Story 018). Der Host meldet
+## Wirtschaft noch nicht an, darum holt [method apis_verdrahten] sie nicht (ein Fehlgriff im
+## [ApiRegister] wäre ein Startfehler); `null` heißt: `wert_ersatz` ist 0.
+func wirtschaft_setzen(wirtschaft: WirtschaftApi) -> void:
+	_wirtschaft = wirtschaft
 
 
 ## Setzt die Lesesichten, aus denen Engpass die Laufzeit liest (Story 008).
@@ -717,6 +726,15 @@ func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln:
 	return regeln
 
 
+## Ordnungswert bei `wertvoll` (Story 018; GDD Formel `wert_ersatz`): `erloes_je_teu(herkunft, ziel)`
+## der Wirtschaft. Es zählt die Herkunft der Ladung, nicht der aktuelle Hafen. Lesend und
+## wirkungsfrei; ohne angeschlossene Wirtschaft 0.
+func wert_ersatz(herkunft: int, ziel: int) -> int:
+	if _wirtschaft == null:
+		return 0
+	return _wirtschaft.erloes_je_teu(herkunft, ziel)
+
+
 ## Engpass hat keine Ereignisarten; jedes Ereignis ist ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
@@ -755,3 +773,7 @@ class Aufrufe:
 
 	func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln:
 		return _haus.lade_regeln(besitzer, hafen)
+
+
+	func wert_ersatz(herkunft: int, ziel: int) -> int:
+		return _haus.wert_ersatz(herkunft, ziel)
