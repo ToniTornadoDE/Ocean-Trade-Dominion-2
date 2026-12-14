@@ -73,6 +73,15 @@ func zustand() -> LiniennetzZustand:
 	return _abschnitt.zustand()
 
 
+## Mittlerer Abstand der gefahrenen Abfahrten einer Richtung in Sekunden, sonst
+## [constant AbstandsFenster.KEINE] (Story 013). Nur Anzeige; unbekannte Linie liefert `KEINE`.
+func ist_abstand_s(linie: int, richtung: Linie.Richtung) -> int:
+	if not zustand().hat(linie):
+		return AbstandsFenster.KEINE
+	var fehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	return AbstandsFenster.ist_abstand_s(zustand().linie(linie).richtung(richtung).abstaende, fehler)
+
+
 ## Die API, die der Host unter `liniennetz` und der Rolle `LiniennetzApi` beim Kern anmeldet.
 func api() -> LiniennetzApi:
 	return _api
@@ -220,8 +229,15 @@ class Aufrufe:
 		return ergebnis
 
 
-	func abfahrt_erfolgt(linie: int, _richtung: Linie.Richtung, _t_jetzt: int) -> void:
-		_aktiv_pruefen(linie)
+	## Meldet das tatsächliche Ablegen (Story 013): trägt den Abstand zur vorigen gefahrenen
+	## Abfahrt ein und setzt `letzte_gefahren` ([AbfahrtGefahren]). Bei unbekannter oder
+	## aufgelöster Linie bleibt der Zustand und E steigt um 1.
+	func abfahrt_erfolgt(linie: int, richtung: Linie.Richtung, t_jetzt: int) -> void:
+		if not _aktiv_pruefen(linie):
+			return
+		var l: Linie = _haus.zustand().linie(linie)
+		AbfahrtGefahren.anwenden(l.richtung(richtung), l.takt_seit, t_jetzt,
+				_haus._regeldaten.abstaende_fenster())
 
 
 	func abfahrten_neu(linie: int, _richtung: Linie.Richtung, _n: int, _t_jetzt: int) -> Array[int]:
@@ -264,7 +280,10 @@ class Aufrufe:
 		_aktiv_pruefen(linie)
 
 
-	func _aktiv_pruefen(quelle: int) -> void:
+	# Wahr, wenn die Linie bekannt und aktiv ist; sonst meldet es den Fehlaufruf und ist falsch.
+	func _aktiv_pruefen(quelle: int) -> bool:
 		var z: LiniennetzZustand = _haus.zustand()
 		if not z.hat(quelle) or z.linie(quelle).status != Linie.Status.AKTIV:
 			_haus.fehler_melden(FEHLER_LINIE, quelle)
+			return false
+		return true

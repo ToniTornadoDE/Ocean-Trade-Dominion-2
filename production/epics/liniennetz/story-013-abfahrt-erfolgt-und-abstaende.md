@@ -1,12 +1,12 @@
 # Story 013: `abfahrt_erfolgt` und das Fenster `abstaende`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,12 +34,12 @@ Beim tatsächlichen Ablegen ruft Schiffe und Reisen `abfahrt_erfolgt(linie, rich
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-11** GIVEN eine Reservierung mit Ergebnis 1794121600 und `letzte_gefahren` −1, WHEN bei 1794121600 `abfahrt_erfolgt` läuft, THEN ist `letzte_gefahren` dieser Richtung 1794121600, `letzte_abfahrt` und die andere Richtung bleiben unverändert und `abstaende` bleibt leer. WHEN danach bei 1794143200 erneut `abfahrt_erfolgt` läuft, THEN erhält `abstaende` dieser Richtung 21600.
-- [ ] **AC-21** GIVEN `abfahrt_erfolgt` bei 1794000000, 1794021600, 1794043200, 1794086400, 1794108000, 1794129600, 1794151200, WHEN `ist_abstand_s` rechnet, THEN ist die Summe 151200 und das Ergebnis 25200.
-- [ ] **AC-22** GIVEN das Fenster aus AC-21, WHEN bei 1794181200 `abfahrt_erfolgt` läuft, THEN fällt der älteste Wert heraus, das Fenster ist 21600, 43200, 21600, 21600, 21600, 30000 und das Ergebnis 26600.
-- [ ] **AC-23** GIVEN das Fenster [21600, 21601] beziehungsweise ein leeres Fenster, WHEN `ist_abstand_s` rechnet, THEN ist das Ergebnis 21601 beziehungsweise `KEINE`.
-- [ ] **AC-38 (Teil `abfahrt_erfolgt`)** GIVEN eine unbekannte und eine aufgelöste Linie, WHEN `abfahrt_erfolgt` läuft, THEN ändert sich nichts und E steigt je Aufruf um 1.
-- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus liniennetz/012) `LiniennetzAbschnitt` lehnt beim Laden einen Zähler `abfahrt` außerhalb 0 bis 2^32 als ungültigen Abschnitt ab; belegt mit einem Stand je Grenzwert und einem außerhalb.
+- [x] **AC-11** GIVEN eine Reservierung mit Ergebnis 1794121600 und `letzte_gefahren` −1, WHEN bei 1794121600 `abfahrt_erfolgt` läuft, THEN ist `letzte_gefahren` dieser Richtung 1794121600, `letzte_abfahrt` und die andere Richtung bleiben unverändert und `abstaende` bleibt leer. WHEN danach bei 1794143200 erneut `abfahrt_erfolgt` läuft, THEN erhält `abstaende` dieser Richtung 21600.
+- [x] **AC-21** GIVEN `abfahrt_erfolgt` bei 1794000000, 1794021600, 1794043200, 1794086400, 1794108000, 1794129600, 1794151200, WHEN `ist_abstand_s` rechnet, THEN ist die Summe 151200 und das Ergebnis 25200.
+- [x] **AC-22** GIVEN das Fenster aus AC-21, WHEN bei 1794181200 `abfahrt_erfolgt` läuft, THEN fällt der älteste Wert heraus, das Fenster ist 21600, 43200, 21600, 21600, 21600, 30000 und das Ergebnis 26600.
+- [x] **AC-23** GIVEN das Fenster [21600, 21601] beziehungsweise ein leeres Fenster, WHEN `ist_abstand_s` rechnet, THEN ist das Ergebnis 21601 beziehungsweise `KEINE`.
+- [x] **AC-38 (Teil `abfahrt_erfolgt`)** GIVEN eine unbekannte und eine aufgelöste Linie, WHEN `abfahrt_erfolgt` läuft, THEN ändert sich nichts und E steigt je Aufruf um 1.
+- [x] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus liniennetz/012) `LiniennetzAbschnitt` lehnt beim Laden einen Zähler `abfahrt` außerhalb 0 bis 2^32 als ungültigen Abschnitt ab; belegt mit einem Stand je Grenzwert und einem außerhalb.
 
 ---
 
@@ -67,6 +67,8 @@ Beim tatsächlichen Ablegen ruft Schiffe und Reisen `abfahrt_erfolgt(linie, rich
 - `src/systeme/liniennetz/abfahrt/abfahrt_gefahren.gd`
 - `src/systeme/liniennetz/abfahrt/abstands_fenster.gd`
 - `tests/unit/liniennetz/liniennetz_abfahrt_erfolgt_test.gd`
+- `src/systeme/liniennetz/liniennetz.gd` (API `abfahrt_erfolgt`, `ist_abstand_s`)
+- `src/systeme/liniennetz/liniennetz_abschnitt.gd` (AC-B1)
 
 ---
 
@@ -82,7 +84,7 @@ Beim tatsächlichen Ablegen ruft Schiffe und Reisen `abfahrt_erfolgt(linie, rich
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_abfahrt_erfolgt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 11 Tests grün (2026-12-14)
 
 ---
 
@@ -91,3 +93,14 @@ Beim tatsächlichen Ablegen ruft Schiffe und Reisen `abfahrt_erfolgt(linie, rich
 - Depends on: `production/epics/liniennetz/story-012-abfahrt-kennung-und-fehlaufrufe.md`, `production/epics/simulationskern/story-002-festkomma-arithmetik.md` (`rund_div`)
 - Unlocks: `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`, `production/epics/liniennetz/story-019-lage-fensterurteil.md`, `production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `rund_div` liefert Kern-Story 002. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+- Alle AC belegt in `tests/unit/liniennetz/liniennetz_abfahrt_erfolgt_test.gd` (AC-11, AC-21, AC-22, AC-23, AC-38, AC-B1 je Grenzwert: 0, 2^32, 2^32+1, -1).
+- Entscheidung: Der Bereich des Zählers beim Laden ist 0 bis 2^32 einschließlich (2^32 = `AbfahrtKennung.ZAEHLER_ERSCHOEPFT`, der Zustand nach der letzten Vergabe).
+- Entscheidung: `ist_abstand_s(linie, richtung)` liegt als Methode auf `Liniennetz` (nicht in `LiniennetzApi`, deren Datei außerhalb der Bahn liegt); Rundung über `Festkomma.rund_div` mit dem Zähler des FehlerPort.
+- Gesamtsuite: nur `simulationskern_architektur_scan_test` rot, Ursache fremd: `src/systeme/fracht/ereignisse/nachfrage_wandel.gd` (Bahn F) nutzt den Bezeichner `tags`.
+- Grenze: `takt_seit`-Sonderfälle um die Kommandosekunde bleiben Story 014 (AC-88).
