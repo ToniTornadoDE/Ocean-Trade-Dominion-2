@@ -1873,11 +1873,11 @@ stories:
     name: "Taktwechsel in derselben Sekunde und Aufrufreihenfolge"
     file: "production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-07"
-    completed: ""
+    completed: "2026-12-14"
   - id: "engpass-004"
     name: "Testgerüst: Fixture EG-Netz, SR-Double, FN-Double und Wirtschaft-Double"
     file: "production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md"

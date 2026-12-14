@@ -200,6 +200,12 @@ class Aufrufe:
 	const FEHLER_ZAEHLER: StringName = &"abfahrt_zaehler_erschoepft"
 	## Fehlerart: `abfahrten_neu` mit negativer Anzahl.
 	const FEHLER_ANZAHL: StringName = &"abfahrten_neu_anzahl_negativ"
+	## Fehlerart: `abfahrten_neu` bei einer Linie, deren `takt_stufe` die Taktstufen-Tabelle nicht kennt.
+	const FEHLER_TAKT_STUFE: StringName = &"abfahrten_neu_takt_stufe_unbekannt"
+	## Fehlerart: `abfahrt_storniert` mit negativer Anzahl.
+	const FEHLER_STORNO_ANZAHL: StringName = &"abfahrt_storniert_anzahl_negativ"
+	## Fehlerart: `abfahrt_storniert` bei einer Linie mit unbekannter `takt_stufe`.
+	const FEHLER_STORNO_TAKT_STUFE: StringName = &"abfahrt_storniert_takt_stufe_unbekannt"
 
 	var _haus: Liniennetz
 
@@ -248,9 +254,9 @@ class Aufrufe:
 
 	## Liefert [param n] neue Abfahrtszeiten nach einem Taktwechsel (Story 015, [AbfahrtenNeu]) und
 	## setzt `letzte_abfahrt` der Richtung auf die letzte. [param t_jetzt] ist die Kommandosekunde.
-	## Bei unbekannter oder aufgelöster Linie, ungültiger Stufe oder negativem [param n] bleibt der
-	## Zustand, die Liste ist leer und E steigt um 1 (nur bei Linie und negativem n); `n = 0`
-	## liefert leer ohne Fehler.
+	## Bei unbekannter oder aufgelöster Linie, unbekannter Taktstufe oder negativem [param n] bleibt
+	## der Zustand, die Liste ist leer und E steigt um 1 (Fehlerarten [constant FEHLER_LINIE],
+	## [constant FEHLER_TAKT_STUFE], [constant FEHLER_ANZAHL]); `n = 0` liefert leer ohne Fehler.
 	func abfahrten_neu(linie: int, richtung: Linie.Richtung, n: int, t_jetzt: int) -> Array[int]:
 		var leer: Array[int] = []
 		if not _aktiv_pruefen(linie):
@@ -261,13 +267,29 @@ class Aufrufe:
 		var l: Linie = _haus.zustand().linie(linie)
 		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
 		if not takt.ok:
+			_haus.fehler_melden(FEHLER_TAKT_STUFE, linie)
 			return leer
 		return AbfahrtenNeu.anwenden(l.richtung(richtung), takt.wert, t_jetzt, n)
 
 
-	func abfahrt_storniert(linie: int, _richtung: Linie.Richtung, _n: int, _t_jetzt: int) -> Array[int]:
-		_aktiv_pruefen(linie)
-		return []
+	## Storniert wartende Abfahrten (Story 017, [AbfahrtStorniert]): liefert [param n] neue Zeiten ab
+	## der Sekunde [param t_jetzt] des Aufrufs und setzt `letzte_abfahrt` der Richtung auf die
+	## letzte, bei `n = 0` auf `letzte_gefahren`. Der Zähler `abfahrt` und `abstaende` bleiben. Bei
+	## unbekannter oder aufgelöster Linie, unbekannter Taktstufe oder negativem [param n] bleibt der
+	## Zustand, die Liste ist leer und E steigt um 1.
+	func abfahrt_storniert(linie: int, richtung: Linie.Richtung, n: int, t_jetzt: int) -> Array[int]:
+		var leer: Array[int] = []
+		if not _aktiv_pruefen(linie):
+			return leer
+		if n < 0:
+			_haus.fehler_melden(FEHLER_STORNO_ANZAHL, linie)
+			return leer
+		var l: Linie = _haus.zustand().linie(linie)
+		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
+		if not takt.ok:
+			_haus.fehler_melden(FEHLER_STORNO_TAKT_STUFE, linie)
+			return leer
+		return AbfahrtStorniert.anwenden(l.richtung(richtung), takt.wert, t_jetzt, n)
 
 
 	## Wirkungsfreie Prüfkette von `linie_anlegen` (Story 006); meldet keinen Fehler.

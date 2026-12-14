@@ -1,6 +1,5 @@
 ## Prüft die Reihenfolge-Freiheit beim Taktwechsel (Liniennetz Story 016, AC-45, AC-48).
-## AC-B1 (unbekannte Taktstufe in `abfahrten_neu`) steht aus: der Fix liegt in `liniennetz.gd`,
-## das nicht zur Bahn N gehört; siehe Completion Notes der Story.
+## AC-B1: unbekannte Taktstufe in `abfahrten_neu` meldet einen Fehler.
 extends GdUnitTestSuite
 
 const SPIELER: int = 1
@@ -77,3 +76,15 @@ func test_ac48_richtungsreihenfolge_aendert_pruefsumme_nicht() -> void:
 	assert_array(a_zur).is_equal(b_zur)
 	assert_int(_summe(a)).is_equal(_summe(b))
 	assert_int(a.zustand().linie(QUELLE).hin.letzte_abfahrt).is_equal(a_hin[2])
+
+
+func test_acb1_unbekannte_taktstufe_meldet_fehler() -> void:
+	var haus: Liniennetz = _haus()
+	haus.zustand().linie(QUELLE).takt_stufe = 99
+	var port: FehlerPort = FehlerPort.new()
+	haus.fehler_port_setzen(port)
+	var neu: Array[int] = haus.api().abfahrten_neu(QUELLE, Linie.Richtung.HIN, 2, T_BEREIT)
+	assert_array(neu).is_empty()
+	assert_int(port.wert()).is_equal(1)
+	assert_str(String(port.erste_art())).is_equal("abfahrten_neu_takt_stufe_unbekannt")
+	assert_int(haus.zustand().linie(QUELLE).hin.letzte_abfahrt).is_equal(ABFAHRT)
