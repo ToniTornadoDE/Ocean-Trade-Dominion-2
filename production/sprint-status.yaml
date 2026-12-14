@@ -1769,10 +1769,10 @@ stories:
     name: "Integration, MVP-Datenbestand in der realen Datendatei"
     file: "production/epics/weltdaten/story-026-integration-mvp-datenbestand.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "wartet im Sprint auf weltdaten-027"
+    blocker: "Übertrag Sprint 16 (S16-17): längste Distanz 855 statt etwa 670; Kartenfreigabe durch den Nutzer (V4)"
     completed: ""
   - id: "ereignisse-001"
     name: "Regeldaten ereignisse laden und prüfen (Prüfungen 1 bis 7)"
@@ -1786,11 +1786,11 @@ stories:
   - id: "simulationskern-055"
     name: "Kern meldet arbeit_offen"
     file: "production/epics/simulationskern/story-055-kern-arbeit-offen.md"
-    priority: nice-to-have
-    status: ready-for-dev
+    priority: must-have
+    status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "nach simulationskern-054 Teil D (kern.gd); Auslegung Abnehmer (V2)"
+    blocker: "Übertrag Sprint 16 (S16-01a bis -d): offen AC-B1 bis B5, B7, B8, Rest B9; Teil A 973ce1b8, Teil B e73b8308; B1 nach V1, B7 nach V2"
     completed: ""
   - id: "schiffe-006"
     name: "Doubles EG-Double und FN-Double und Fixtures für die Integrationstests"
@@ -1828,3 +1828,143 @@ stories:
     estimate_days: 1
     blocker: "Nachrücker; wartet im Sprint auf host-009"
     completed: "2026-12-14"
+
+  # --- Abschluss Sprint 15, vermerkt 2026-12-14 ---
+  # 14 von 16 Story-Dateien done: simulationskern-054, weltdaten-023, -024, -025, -027, host-006 bis -009, brennpunkte-001,
+  # ereignisse-001, schiffe-006, fracht-013, liniennetz-015. Übertrag: simulationskern-055 (Teil A 973ce1b8, Teil B e73b8308
+  # gemergt; offen AC-B1 bis B5, B7, B8, Rest B9) und weltdaten-026 (längste Distanz 855 statt etwa 670, Kartenfreigabe offen);
+  # beide oben auf in-progress gesetzt, passend zu den Story-Dateien. Geräteblock S10-G weiter offen. Gesamtsuite grün, 2014 Tests.
+  # Hinweis: Der Kopf oben (sprint, goal, start, end) steht seit Sprint 11 unverändert; die Köpfe ab Sprint 12 stehen in den Blockkommentaren.
+
+  # --- Sprint 16 (production/sprints/sprint-016.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit e73b8308; 341 Stories (184 Complete), 8 Epic-Kanten, 1 Zyklus (11 Stories, alle Complete).
+  # Kopf: sprint 16, start 2027-07-12, end 2027-07-25. Ziel: simulationskern-055 in vier Teilen abschließen (Vorrang), Host-Dienste,
+  # Drosselung und Anmeldungen vor dem Laden, Zustandsabschnitt und schiff_anlegen in Schiffe, nächste Glieder von Liniennetz,
+  # Engpass, Fracht und Ereignisse. Übertrag (simulationskern-055, weltdaten-026, Geräteblock S10-G) behält die bestehenden Einträge.
+  # Alle neuen Einträge stehen auf ready-for-dev.
+  - id: "host-011"
+    name: "Host-Dienste für die Darstellung"
+    file: "production/epics/host/story-011-host-dienste-fuer-darstellung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-02; erster Slot in Bahn H"
+    completed: ""
+  - id: "host-010"
+    name: "Adapterwahl und Anmeldungen vor dem Laden"
+    file: "production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-03; nach host-016 (host.gd), mergt nach simulationskern-055 Teil A"
+    completed: ""
+  - id: "schiffe-008"
+    name: "Zustandsabschnitt schiffe schreiben, lesen und kopieren"
+    file: "production/epics/schiffe/story-008-zustandsabschnitt-schreiben-lesen-kopieren.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-05"
+    completed: ""
+  - id: "liniennetz-016"
+    name: "Taktwechsel in derselben Sekunde und Aufrufreihenfolge"
+    file: "production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-07"
+    completed: ""
+  - id: "engpass-004"
+    name: "Testgerüst: Fixture EG-Netz, SR-Double, FN-Double und Wirtschaft-Double"
+    file: "production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-10"
+    completed: ""
+  - id: "host-016"
+    name: "Drosselungs-Erkennung, Durchsatz-Proxy und 30-Hz-Deckel"
+    file: "production/epics/host/story-016-drosselung-durchsatz-proxy.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-04; nach host-011 (host_scheiben.gd)"
+    completed: ""
+  - id: "ereignisse-002"
+    name: "Modulhülle, Ereignisarten und Anmeldung beim Kern"
+    file: "production/epics/ereignisse/story-002-modulhuelle-api-und-anmeldung.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-08; Bahn V, vor weltdaten-026 (assets/data/regeldaten/)"
+    completed: ""
+  - id: "liniennetz-017"
+    name: "abfahrt_storniert"
+    file: "production/epics/liniennetz/story-017-abfahrt-storniert.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-11; nach liniennetz-016"
+    completed: ""
+  - id: "fracht-025"
+    name: "Determinismus und Nachholen"
+    file: "production/epics/fracht/story-025-determinismus-und-nachholen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-09"
+    completed: ""
+  - id: "host-018"
+    name: "MessbauSteuerung, Erzeugung und zeichnen_erzwingen"
+    file: "production/epics/host/story-018-messbau-steuerung-grundlage.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-12; nach host-010 (host.gd); Epic Karte über Fake"
+    completed: ""
+  - id: "schiffe-010"
+    name: "Teilprüfung und Teilwirkung schiff_anlegen"
+    file: "production/epics/schiffe/story-010-schiff-anlegen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-13; nach schiffe-008"
+    completed: ""
+  - id: "liniennetz-020"
+    name: "lage: Stillstand, ohne_schiffe und lage_grund"
+    file: "production/epics/liniennetz/story-020-lage-stillstand-und-grund.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-14; nach liniennetz-017"
+    completed: ""
+  - id: "simulationskern-025"
+    name: "Snapshot und t_lauf als Rechengrenze"
+    file: "production/epics/simulationskern/story-025-snapshot-und-t-lauf.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-15; nach simulationskern-055 (Bahn K); Umschnitt AC-80 (V3)"
+    completed: ""
+  - id: "host-012"
+    name: "Leerlaufmodus nach offener Arbeit"
+    file: "production/epics/host/story-012-leerlaufmodus.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S16-16, Nachrücker; erst nach simulationskern-055 Complete und host-011"
+    completed: ""
