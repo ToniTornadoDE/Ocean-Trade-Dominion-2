@@ -1,12 +1,12 @@
 # Story 025: Snapshot und `t_lauf` als Rechengrenze
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14 (Sprint 16, Bahn K, S16-15: AC-33, AC-80, AC-B1, AC-B3 umgesetzt; AC-B2 offen)
 
 ## Context
 
@@ -34,14 +34,14 @@ Ein Snapshot ist nur lesbar und gilt für einen Zeitpunkt zwischen zwei Ereignis
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-33** GIVEN ein Snapshot am Ende einer Scheibe, WHEN ein Test ihn zu verändern versucht, THEN bleibt die Prüfsumme gleich.
-- [ ] **AC-80** (Teil „Zusammenfassungen gleich“ umgeschnitten, siehe Umschnitt 2026-12-14; geprüft wird hier nur die Prüfsumme) (Integration, Regel 24) GIVEN `SZ` mit angemeldetem Abnehmer, der `t_lauf` je Bild meldet, WHEN der Lauf läuft, THEN beginnt keine Scheibe bei Spielzeit ≥ `t_lauf`, und die Spielzeit liegt in jedem Bild höchstens eine Scheibe über `t_lauf`; WHEN sich der Abnehmer abmeldet, THEN rechnet der Kern ohne Grenze bis zur Zielzeit. Prüfsumme und Zusammenfassungen gleichen dem Lauf ohne Abnehmer (AC-31).
+- [x] **AC-33** GIVEN ein Snapshot am Ende einer Scheibe, WHEN ein Test ihn zu verändern versucht, THEN bleibt die Prüfsumme gleich.
+- [x] **AC-80** (Teil „Zusammenfassungen gleich“ umgeschnitten, siehe Umschnitt 2026-12-14; geprüft wird hier nur die Prüfsumme) (Integration, Regel 24) GIVEN `SZ` mit angemeldetem Abnehmer, der `t_lauf` je Bild meldet, WHEN der Lauf läuft, THEN beginnt keine Scheibe bei Spielzeit ≥ `t_lauf`, und die Spielzeit liegt in jedem Bild höchstens eine Scheibe über `t_lauf`; WHEN sich der Abnehmer abmeldet, THEN rechnet der Kern ohne Grenze bis zur Zielzeit. Prüfsumme und Zusammenfassungen gleichen dem Lauf ohne Abnehmer (AC-31).
 
 ---
 
-- [ ] **AC-B1** (Übertrag aus simulationskern/055 AC-B3, Koordinator 2026-12-14) Test: Holt der Kern in Live auf, schreibt die Nachholen-Sicherung (`_sicherung_pruefen`) am Ereignisrand einen Platz. Hinweis aus Teil B: Mit gebundenem Haken und Frist 30000 ms schrieb `bild()` keinen Platz; Vermutung: `ereignis_melden` wird nicht gerufen. Muster: `simulationskern_nachholen_sicherung_test.gd`.
+- [x] **AC-B1** (Übertrag aus simulationskern/055 AC-B3, Koordinator 2026-12-14) Test: Holt der Kern in Live auf, schreibt die Nachholen-Sicherung (`_sicherung_pruefen`) am Ereignisrand einen Platz. Hinweis aus Teil B: Mit gebundenem Haken und Frist 30000 ms schrieb `bild()` keinen Platz; Vermutung: `ereignis_melden` wird nicht gerufen. Muster: `simulationskern_nachholen_sicherung_test.gd`.
 - [ ] **AC-B2** (Übertrag aus simulationskern/055 AC-B4 Punkt 2 und Rest AC-B9, Koordinator 2026-12-14) Prüfsummentest am echten Kern: Ein zur Laufzeit verworfenes Journal-Kommando ergibt im Hauptverlauf, nach Sichern und Laden und im Replay mit `log_voll` dieselbe Prüfsumme.
-- [ ] **AC-B3** (Übertrag aus simulationskern/055, Teil C, Koordinator 2026-12-14) Die Produktions-Brücke zum Speicher-Port entsteht in `src/spielstand/` und baut die Platz-Abschnitte über `PlatzVersionen.platz_bauen`; Test, dass der erste Platz einer neuen Welt den Abschnitt `kern` mit `KernAbschnitt.VERSION` trägt.
+- [x] **AC-B3** (Übertrag aus simulationskern/055, Teil C, Koordinator 2026-12-14) Die Produktions-Brücke zum Speicher-Port entsteht in `src/spielstand/` und baut die Platz-Abschnitte über `PlatzVersionen.platz_bauen`; Test, dass der erste Platz einer neuen Welt den Abschnitt `kern` mit `KernAbschnitt.VERSION` trägt.
 
 ## Implementation Notes
 
@@ -53,6 +53,13 @@ Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lau
 
 ---
 
+## Completion Notes (2026-12-14, Sprint 16)
+
+- AC-33: `Snapshot.bauen` hält tiefe Kopien, `abschnitt()` liefert wieder Kopien. AC-80: `Ereignisstrom.t_lauf_erreicht` (nur mit Abnehmer und gemeldeter Grenze), `Nachholen.scheibe_rechnen` beginnt dann keine Scheibe; `Nachholen.wartet_auf_abnehmer`. Entscheidung: ohne gemeldetes `t_lauf` gilt keine Grenze (sonst stünde jeder Abnehmer vor der ersten Meldung).
+- AC-B1: Die Vermutung „`ereignis_melden` fehlt“ traf nicht zu; der Test scheiterte an der Einrichtung (Live braucht `zeit_pruefen` bei Rückstand 0 vor dem Vorrücken der Uhr). Der Haken schreibt beim Aufholen in Live am Ereignisrand einen Platz.
+- AC-B3: `SpeicherBruecke` (`laden_starten` und `klein_schreiben` bewusst nicht verdrahtet, siehe Klassenkommentar).
+- OFFEN: AC-B2 (Prüfsummentest mit zur Laufzeit verworfenem Journal-Kommando, Hauptverlauf = Sichern/Laden = Replay mit `log_voll`), `SpeicherBruecke.laden_starten`/`klein_schreiben`. Review und story-done: nur Kernphasen, Urteil siehe Bericht.
+
 ## Out of Scope
 
 - Story 024: Puffer und Überspringen
@@ -63,6 +70,10 @@ Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lau
 ## Files
 
 - `src/kern/snapshot.gd`
+- `src/kern/ereignisstrom.gd` (`t_lauf_erreicht`)
+- `src/kern/kern.gd` (Schleife in `auf_zielzeit_vorruecken` endet, wenn der Abnehmer wartet)
+- `src/spielstand/speicher_bruecke.gd` (AC-B3)
+- `tests/integration/spielstand/spielstand_speicher_bruecke_test.gd`
 - `tests/integration/simulationskern/simulationskern_snapshot_t_lauf_test.gd`
 
 ---
@@ -79,7 +90,7 @@ Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lau
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_snapshot_t_lauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `simulationskern_snapshot_t_lauf_test.gd` (AC-33, AC-80, AC-B1), `tests/integration/spielstand/spielstand_speicher_bruecke_test.gd` (AC-B3); AC-B2 offen
 
 ---
 

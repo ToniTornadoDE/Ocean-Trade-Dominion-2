@@ -785,7 +785,8 @@ func auf_zielzeit_vorruecken() -> bool:
 		_nachholen_gestartet = true
 		_strom_bemessen()
 		_nachholen.starten(zielzeit_s())
-	while _nachholen.laeuft():
+	# Wartet der Abnehmer (Puffer voll oder t_lauf erreicht), endet die Schleife; sonst käme sie nie zurück.
+	while _nachholen.laeuft() and not _nachholen.wartet_auf_abnehmer():
 		_nachholen.scheibe_rechnen()
 	_nachholen_ende_sichern(true)
 	return _spielzeit.sekunden() != vorher

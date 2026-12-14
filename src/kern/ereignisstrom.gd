@@ -16,8 +16,9 @@
 ## Ohne Abnehmer, auch beim Überspringen ([code]zeitraffer_us[/code] = 0), schreibt nichts in den
 ## Puffer und es gibt nie Gegendruck.
 ##
-## Die Rechengrenze [code]t_lauf[/code] wird hier nur gespeichert; ihre Wirkung auf das Rechnen
-## ist Story 025.
+## Die Rechengrenze [code]t_lauf[/code] (Story 025) gilt nur, solange ein Abnehmer angemeldet ist und
+## sie gemeldet hat: [method t_lauf_erreicht] sagt [method Nachholen.scheibe_rechnen], dass keine neue
+## Scheibe beginnt. Abmelden und neues Anmelden heben sie auf.
 class_name Ereignisstrom
 extends EreignisstromPort
 
@@ -42,6 +43,7 @@ var _ereignisse_pro_tag: int = 0
 var _werte: PackedInt64Array = PackedInt64Array()
 var _lesekopf: int = 0
 var _t_lauf: int = 0
+var _t_lauf_gemeldet: bool = false
 var _unbekannt: int = 0
 var _verworfen: int = 0
 
@@ -61,6 +63,7 @@ func _init(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary, puffer_
 ## für den neuen Abnehmer sofort danach (Story 054, AC-B18).
 func abonnieren(zeitraffer_us: int) -> bool:
 	_leeren()
+	_t_lauf_gemeldet = false
 	_abonniert = zeitraffer_us > 0
 	_zeitraffer_us = maxi(0, zeitraffer_us)
 	_kapazitaet = _puffer_max if _abonniert else 0
@@ -83,9 +86,18 @@ func bemessen(zeitraffer_us: int, abwesenheit_s: int, ereignisse_pro_tag: int) -
 	_kapazitaet = maxi(1, Planung.ereignis_puffer(zeitraffer_us, abwesenheit_s, ereignisse_pro_tag, _puffer_max))
 
 
-## Speichert die vom Abnehmer gemeldete Rechengrenze; die Wirkung ist Story 025.
+## Speichert die vom Abnehmer gemeldete Rechengrenze (Regel 24, Story 025). Ohne angemeldeten Abnehmer
+## bleibt die Meldung ohne Wirkung auf das Rechnen.
 func t_lauf_melden(t_lauf: int) -> void:
 	_t_lauf = t_lauf
+	_t_lauf_gemeldet = true
+
+
+## true, wenn ein Abnehmer angemeldet ist, er [method t_lauf_melden] gerufen hat und [param spielzeit_s]
+## die Grenze erreicht oder überschreitet: Dann beginnt keine neue Scheibe. Eine Scheibe, die darunter
+## beginnt, rechnet zu Ende, die Spielzeit liegt also höchstens eine Scheibe über [method t_lauf].
+func t_lauf_erreicht(spielzeit_s: int) -> bool:
+	return _abonniert and _t_lauf_gemeldet and spielzeit_s >= _t_lauf
 
 
 ## Entnimmt höchstens [param max_n] Einträge in Laufreihenfolge; leer ohne Abnehmer oder bei leerem Puffer.
@@ -102,6 +114,7 @@ func entnehmen(max_n: int) -> PackedInt64Array:
 ## Meldet den Abnehmer ab, leert den Puffer und hebt den Gegendruck auf (Überspringen).
 func abmelden() -> void:
 	_leeren()
+	_t_lauf_gemeldet = false
 	_abonniert = false
 	_kapazitaet = 0
 

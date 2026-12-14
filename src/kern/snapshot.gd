@@ -1,7 +1,10 @@
-## Unveränderlicher Stand eines Verlaufs am Ende einer Scheibe (ADR-0007 Key Interfaces).
+## Unveränderlicher Stand eines Verlaufs am Ende einer Scheibe (ADR-0007 Key Interfaces, GDD Regel 23).
 ##
-## PLATZHALTER: Nur die Felder der ADR. Die Story, die den Snapshot baut
-## (Simulationskern Story 025), ergänzt die Lesesichten.
+## Ein Snapshot gilt für einen Zeitpunkt zwischen zwei Ereignissen und ist nur lesbar: Er hält Werte
+## und tiefe Kopien der Abschnitte, nie einen Verweis auf den Zustand des Kerns, und jedes Lesen
+## liefert wieder eine tiefe Kopie. Wer einen gelesenen Container verändert, ändert weder den Snapshot
+## noch den Kern; die Prüfsumme bleibt gleich (Story 025, AC-33). Die Lesesichten der Fachsysteme
+## ([Lesesicht]) entstehen in der Darstellungs-Epic und lesen aus diesen Abschnitten.
 class_name Snapshot
 extends RefCounted
 
@@ -9,3 +12,37 @@ extends RefCounted
 var snapshot_id: int = 0
 ## Spielzeit des Stands in Sekunden.
 var spielzeit_s: int = 0
+
+# Schlüssel (StringName) -> Wertbaum des Abschnitts als tiefe Kopie.
+var _abschnitte: Dictionary = {}
+
+
+## Baut einen Snapshot aus den Abschnitten [param schreiber] (etwa [method Kern.abschnitte_schreiben]).
+## Die Werte werden tief kopiert; spätere Änderungen am Zustand erreichen den Snapshot nicht.
+static func bauen(id: int, zeit_s: int, schreiber: Array[AbschnittSchreiber]) -> Snapshot:
+	var snapshot: Snapshot = Snapshot.new()
+	snapshot.snapshot_id = id
+	snapshot.spielzeit_s = zeit_s
+	for abschnitt: AbschnittSchreiber in schreiber:
+		snapshot._abschnitte[abschnitt.schluessel] = abschnitt.werte().duplicate(true)
+	return snapshot
+
+
+## true, wenn der Snapshot einen Abschnitt unter [param schluessel] trägt.
+func hat_abschnitt(schluessel: StringName) -> bool:
+	return _abschnitte.has(schluessel)
+
+
+## Die Schlüssel der Abschnitte in der Reihenfolge des Bauens.
+func schluessel() -> Array[StringName]:
+	var liste: Array[StringName] = []
+	for eintrag: Variant in _abschnitte.keys():
+		liste.append(eintrag as StringName)
+	return liste
+
+
+## Tiefe Kopie des Abschnitts [param schluessel]; leer, wenn er fehlt. Die Kopie gehört dem Aufrufer.
+func abschnitt(schluessel_name: StringName) -> Array:
+	if not _abschnitte.has(schluessel_name):
+		return []
+	return (_abschnitte[schluessel_name] as Array).duplicate(true)

@@ -1,0 +1,112 @@
+## Produktions-Brücke zwischen dem [SpeicherPort] des Kerns und dem Spielstand (Story simulationskern/025, AC-B3,
+## Übertrag aus 055 Teil C).
+##
+## Der Kern reicht Abschnitte als Tabelle Schlüssel auf Wertbaum; der Spielstand schreibt
+## [PlatzFormat.Abschnitt]e mit Version. Die Brücke baut die Platz-Abschnitte über [method PlatzVersionen.platz_bauen]
+## (Versionen: `kern` aus [constant KernAbschnitt.VERSION], `log`, `fenster`, Fachsysteme aus den Modulen,
+## Eigenabschnitte aus [param eigene_versionen]) und reicht sie an [PlatzSchreiber], [Journal] und
+## [SpielstandGruendung] weiter. Ergebnisse gehen über die Signale des Ports an den Kern zurück; bestätigt die
+## Gründung die Welt, ruft die Brücke [method Spielstand.welt_bestaetigt].
+##
+## Nicht Teil dieser Brücke (offen): [method laden_starten] (die Lade-Pipeline wird vom Host verdrahtet) und
+## [method klein_schreiben] (der kleine Store hat im Spielstand noch keinen Schreiber); beide melden nichts.
+class_name SpeicherBruecke
+extends SpeicherPort
+
+var _spielstand: Spielstand
+var _gruendung: SpielstandGruendung
+var _module: Callable
+var _eigene: Dictionary
+var _generation: int
+var _zuletzt_gebaut: Dictionary = {}
+
+
+## [param module] ([code]func() -> Array[Fachsystem][/code]) liefert die Module des Kerns beim Schreiben, denn sie
+## stehen erst nach dem Start fest. [param gruendung] darf null sein, solange keine Welt gegründet wird.
+func _init(spielstand: Spielstand, gruendung: SpielstandGruendung, module: Callable, generation: int = 1,
+		eigene_versionen: Dictionary = {}) -> void:
+	_spielstand = spielstand
+	_gruendung = gruendung
+	_module = module
+	_generation = generation
+	_eigene = eigene_versionen
+	var schreiber: PlatzSchreiber = spielstand.platz_schreiber()
+	if schreiber != null:
+		schreiber.geschrieben.connect(func(id: int, ergebnis: StringName) -> void: geschrieben.emit(id, ergebnis))
+	var journal: Journal = spielstand.journal()
+	if journal != null:
+		journal.angehaengt.connect(func(id: int, _index: int, ergebnis: StringName) -> void:
+			geschrieben.emit(id, ergebnis))
+		journal.gekuerzt.connect(func(id: int, _ende: int, ergebnis: StringName) -> void:
+			geschrieben.emit(id, ergebnis))
+	if gruendung != null:
+		gruendung.welt_angelegt.connect(_auf_welt_angelegt)
+
+
+## Die zuletzt gebauten [PlatzFormat.Abschnitt]e (Schlüssel auf Abschnitt), zur Prüfung.
+func zuletzt_gebaut() -> Dictionary:
+	return _zuletzt_gebaut
+
+
+## Noch nicht verdrahtet (siehe Kopfkommentar).
+func laden_starten(_regeln: Regeldaten) -> void:
+	pass
+
+
+## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist.
+func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	if schreiber == null:
+		return -1
+	_zuletzt_gebaut = _bauen(abschnitte)
+	return schreiber.schreiben(_zuletzt_gebaut, kopf)
+
+
+## Hängt einen Journal-Eintrag an; -1 ohne [Journal].
+func journal_anhaengen(log_index: int, kommando: Kommando) -> int:
+	var journal: Journal = _spielstand.journal()
+	return journal.anhaengen(log_index, kommando) if journal != null else -1
+
+
+## Das Kürzen läuft im [Journal] selbst nach Regel 9, sobald beide Plätze bestätigt sind; kein eigener Auftrag.
+func journal_kuerzen(_log_ende: int) -> int:
+	return -1
+
+
+## Noch nicht verdrahtet (siehe Kopfkommentar); -1.
+func klein_schreiben(_schluessel: StringName, _wert: int) -> int:
+	return -1
+
+
+## true, solange eine Platztransaktion offen ist.
+func schreibt() -> bool:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	return schreiber != null and schreiber.schreibt()
+
+
+## Die beanspruchte Generation dieser Sitzung.
+func generation() -> int:
+	return _generation
+
+
+## Gründet eine Welt; die Abschnitte tragen ihre Versionen aus [method PlatzVersionen.platz_bauen]. -1 ohne Gründung.
+func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+	if _gruendung == null:
+		return -1
+	_zuletzt_gebaut = _bauen(abschnitte)
+	if kopf.schema_version < 1:
+		kopf.schema_version = 1
+	return _gruendung.welt_anlegen(_zuletzt_gebaut, kopf)
+
+
+func _bauen(abschnitte: Dictionary) -> Dictionary:
+	var module: Array[Fachsystem] = []
+	if _module.is_valid():
+		module = _module.call()
+	return PlatzVersionen.platz_bauen(abschnitte, module, _eigene)
+
+
+func _auf_welt_angelegt(auftrag_id: int, ergebnis: StringName) -> void:
+	if ergebnis == &"ok":
+		_spielstand.welt_bestaetigt()
+	welt_angelegt.emit(auftrag_id, ergebnis)

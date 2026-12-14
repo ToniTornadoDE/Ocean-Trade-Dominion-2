@@ -64,9 +64,12 @@ func _init(lauf: EreignisLauf, spielzeit: Spielzeit, scheibe: ScheibenPort, zust
 	_nach_ereignis = nach_ereignis
 
 
-## Hängt den Ereignisstrom an (Regel 24, Story 024). Ist ein Abnehmer angemeldet und der Puffer
+## Hängt den Ereignisstrom an (Regel 24, Stories 024 und 025). Ist ein Abnehmer angemeldet und der Puffer
 ## voll ([method Ereignisstrom.gegendruck]), beginnt [method scheibe_rechnen] keinen Eintrag mehr:
-## Das Rechnen wartet, die Spielzeit bleibt stehen. Das gilt auch zu Beginn einer Scheibe, dann
+## Das Rechnen wartet, die Spielzeit bleibt stehen. Hat der Abnehmer außerdem seine Rechengrenze
+## gemeldet und die Spielzeit sie erreicht ([method Ereignisstrom.t_lauf_erreicht]), beginnt keine neue
+## Scheibe; eine begonnene Scheibe rechnet zu Ende, der Kern liegt höchstens eine Scheibe über der Grenze.
+## Abmelden hebt die Grenze auf. Prüfsumme und Zustand hängen nicht davon ab, wo Scheiben enden. Das gilt auch zu Beginn einer Scheibe, dann
 ## rechnet sie ausnahmsweise keinen Eintrag und zählt nicht als Scheibe. Ohne Abnehmer gibt es
 ## keinen Gegendruck.
 func strom_setzen(strom: Ereignisstrom) -> void:
@@ -147,6 +150,14 @@ func laeuft() -> bool:
 	return _laeuft
 
 
+## true, wenn [method scheibe_rechnen] jetzt nichts beginnt, weil der Abnehmer die Rechengrenze [code]t_lauf[/code]
+## erreicht hat oder der Puffer voll ist. Ein Aufrufer, der ohne Bild schleift, wartet dann auf den Abnehmer.
+func wartet_auf_abnehmer() -> bool:
+	if not _laeuft or _strom == null:
+		return false
+	return _strom.gegendruck() or _strom.t_lauf_erreicht(_spielzeit.sekunden())
+
+
 ## Rechnet eine Scheibe und gibt die Zahl der darin gelaufenen Ereignisse und Kommandos zurück;
 ## ohne laufendes Nachholen 0 und ohne Wirkung. Endet das Nachholen in dieser Scheibe, springt die
 ## Spielzeit auf die Zielzeit und der Zustand geht nach Live.
@@ -158,6 +169,9 @@ func laeuft() -> bool:
 ## (Fortschritt), wie beim Budget des Ports.
 func scheibe_rechnen(budget_us: int = -1) -> int:
 	if not _laeuft:
+		return 0
+	# Rechengrenze (Story 025): Ab t_lauf beginnt keine neue Scheibe, und sie zählt nicht als Scheibe.
+	if _strom != null and _strom.t_lauf_erreicht(_spielzeit.sekunden()):
 		return 0
 	var anfang_us: int = _scheibe.messen_us()
 	if budget_us < 0:
