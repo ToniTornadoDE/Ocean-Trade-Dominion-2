@@ -2006,7 +2006,7 @@ stories:
     name: "Gründung und Welt-Seed"
     file: "production/epics/host/story-015-gruendung-und-welt-seed.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-02; erster Slot in Bahn H"

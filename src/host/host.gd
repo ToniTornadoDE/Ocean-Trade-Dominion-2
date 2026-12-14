@@ -88,6 +88,13 @@ class Eingaben extends RefCounted:
 	## Zeitquelle für die Wanduhr der Kern-Scheibe in Mikrosekunden (`func() -> int`); ungültig heißt Systemuhr.
 	## Getrennt von [member scheiben_zeit], damit die Taktmessung der [HostScheiben] eine Lesung je Iteration behält.
 	var scheibe_uhr: Callable = Callable()
+	## Senke für Startfehler (`func(art: StringName) -> void`); ungültig heißt `push_error`. Reine Diagnose
+	## für Entwickler: Sie meldet jede Fehlerart genau einmal und wirkt nicht auf den Ablauf. Startfehler
+	## gehen nie an den FehlerPort, denn der erhöht E, und E steht in der Prüfsumme (ADR-0003-Nachtrag V1).
+	var fehler_senke: Callable = Callable()
+	## Zufallsquelle der Gründung (`func() -> PackedByteArray`, 4 Byte); ungültig heißt
+	## `Crypto.generate_random_bytes(4)`. Einzige Zufallsquelle des Hosts.
+	var zufall_quelle: Callable = Callable()
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -143,6 +150,11 @@ var _sichtbar: bool = true
 var _takt: HostTakt = null
 var _ereignis_quelle: Callable = Callable()
 var _scheibe_uhr: Callable = Callable()
+var _fehler_senke: Callable = Callable()
+var _zufall_quelle: Callable = Callable()
+## Vorgemerkte Gründung; `null`, wenn keine ansteht. Der nächste [method _process] gibt sie an den Kern.
+var _gruendung_vorgemerkt: Gruendung = null
+var _gruendung_offen: bool = false
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -181,10 +193,12 @@ func scheibe_uhr_setzen(uhr: Callable) -> void:
 func starten(eingaben: Eingaben) -> Ergebnis:
 	var e: Ergebnis = Ergebnis.new()
 	_startmeldung = ""
+	_fehler_senke = eingaben.fehler_senke
+	_zufall_quelle = eingaben.zufall_quelle
 	e.befund = RegeldatenLader.new().laden(eingaben.regeldaten_roh, eingaben.vorgaben_roh,
 			eingaben.stellschrauben_roh, eingaben.darstellung_roh)
 	if not e.befund.ist_gueltig():
-		e.fehler = FEHLER_DATEN
+		_fehler_setzen(e, FEHLER_DATEN)
 		e.verstoss = e.befund.verstoss_a
 		e.meldung = MELDUNG_DATEN_BESCHAEDIGT
 		_startmeldung = e.meldung
@@ -193,8 +207,9 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
 	var host_werte: HostWerte = HostWerte.aus_text(eingaben.host_werte_roh) if eingaben.host_werte_roh != "" else null
-	e.fehler = _vorpruefen(eingaben, tag.call(TAG_TESTBAU), messbau_tag, host_werte)
-	if e.fehler != &"":
+	var vorfehler: StringName = _vorpruefen(eingaben, tag.call(TAG_TESTBAU), messbau_tag, host_werte)
+	if vorfehler != &"":
+		_fehler_setzen(e, vorfehler)
 		return e
 	e.uhr = HostUhr.new(eingaben.uhr_quelle)
 	e.scheiben = HostScheiben.new(eingaben.scheiben_werte, eingaben.scheiben_zeit)
@@ -233,7 +248,7 @@ func _vorpruefen(eingaben: Eingaben, testbau_tag: bool, messbau_tag: bool, host_
 ## [method laden_beginnen] startet dann nicht.
 func nachweis_anmelden(e: Ergebnis, nachweis: NachweisPort) -> bool:
 	if e.kern == null or e.nachweis_angemeldet:
-		e.fehler = FEHLER_NACHWEIS
+		_fehler_setzen(e, FEHLER_NACHWEIS)
 		return false
 	e.nachweis_angemeldet = true
 	e.kern.nachweis_anmelden(nachweis)
@@ -296,14 +311,61 @@ func sichtbarkeit_melden(sichtbar: bool) -> void:
 	_sichtbar = sichtbar
 
 
+## Merkt die Gründung der Bestätigung im Gründungsblatt vor (ADR-0003, Key Interfaces). Der Host erzeugt
+## den Welt-Seed und ruft zu Beginn des nächsten [method _process], vor [method Kern.bild],
+## [method Kern.welt_gruenden]. Liefert `false`, wenn schon eine Gründung vorgemerkt oder offen ist,
+## und vor [method verdrahten]; dann ändert sich nichts. Der Fehlerweg ist nur der Rückgabewert.
+## Nur die Bestätigung ruft das; Abbrechen ruft es nie.
+func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int) -> bool:
+	if _kern == null or _gruendung_vorgemerkt != null or _gruendung_offen:
+		return false
+	var g: Gruendung = Gruendung.new()
+	g.name = name
+	g.hausfarbe = hausfarbe
+	g.heimathafen = heimathafen
+	_gruendung_vorgemerkt = g
+	return true
+
+
 func _process(_delta: float) -> void:
 	if _kern == null or _scheiben == null:
 		return
+	_gruendung_ausfuehren()
 	_takt_messen()
 	# Platz für Story 013 bis 015: Sichtbarkeit und Lücke; Story 016 und 017: Drossel-Fenster.
 	_kern_scheibe()
 	# Platz für Story 014: Fristen.
 	_takt_anwenden()
+
+
+## Gibt die vorgemerkte Gründung mit frischem Seed an den Kern, vor [method Kern.bild]. Die Gründung gilt als
+## offen, bis der Kern sie nicht mehr führt ([method GruendungAblauf.laeuft]); liefert der Kern -1, ist sie
+## sofort wieder frei.
+func _gruendung_ausfuehren() -> void:
+	if _gruendung_offen:
+		var ablauf: GruendungAblauf = _kern.gruendung_ablauf()
+		_gruendung_offen = ablauf != null and ablauf.laeuft()
+	if _gruendung_vorgemerkt == null:
+		return
+	var g: Gruendung = _gruendung_vorgemerkt
+	_gruendung_vorgemerkt = null
+	g.welt_seed = _seed_ziehen()
+	_gruendung_offen = _kern.welt_gruenden(g) >= 0
+
+
+## Liest 4 Byte der Zufallsquelle als Zahl ohne Vorzeichen (Big-Endian), 0 bis 2^32 - 1.
+func _seed_ziehen() -> int:
+	var b: PackedByteArray = _zufall_quelle.call() if _zufall_quelle.is_valid() else Crypto.new().generate_random_bytes(4)
+	return (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]
+
+
+## Setzt [member Ergebnis.fehler] und meldet die Art genau einmal an die Senke. Einzige Stelle, die das tut.
+func _fehler_setzen(e: Ergebnis, art: StringName) -> void:
+	e.fehler = art
+	if _fehler_senke.is_valid():
+		_fehler_senke.call(art)
+	else:
+		push_error("Host-Startfehler: %s" % art)
 
 
 ## Meldet den Abstand zur vorigen Iteration an [HostScheiben]; das stößt dort die Auswertung der
@@ -378,7 +440,7 @@ func _anmelden(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	if eingaben.nachweis != null:
 		nachweis_anmelden(e, eingaben.nachweis)
 	if not e.spielstand.anmeldefehler().is_empty():
-		e.fehler = FEHLER_ANMELDUNG
+		_fehler_setzen(e, FEHLER_ANMELDUNG)
 
 
 func _protokoll_warnen(v: Verstoss) -> void:

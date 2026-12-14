@@ -1,12 +1,12 @@
 # Story 015: Gründung und Welt-Seed
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -30,11 +30,11 @@
 
 ## Acceptance Criteria
 
-- [ ] `gruendung_bestaetigen(name, hausfarbe, heimathafen)` liefert `true` und merkt die Gründung vor; ein zweiter Aufruf davor liefert `false`, ebenso während eine Gründung offen ist.
-- [ ] Zu Beginn des nächsten `_process` ruft der Host `Kern.welt_gruenden(gruendung)` mit einem Seed aus einer injizierbaren Quelle, und zwar vor `Kern.bild()` (Aufruf-Protokoll).
-- [ ] Der Seed liegt zwischen 0 und 2^32−1 (Test mit festen Bytes 00 00 00 00 und FF FF FF FF).
-- [ ] Während die Gründung läuft, läuft die Hauptschleife weiter (`bild()` wird weiter gerufen); die Sperre der Spielerkommandos liegt im Kern.
-- [ ] **AC-B1** (Entscheidung TD 2026-12-14, Sprint 17 V1) Jede Stelle in `host.gd`, die `Ergebnis.fehler` setzt (`FEHLER_DATEN`, `FEHLER_TAGS`, `FEHLER_SCHEIBEN`, `FEHLER_HOST_WERTE`, `FEHLER_ANMELDUNG`, `FEHLER_NACHWEIS`), setzt ihn über eine einzige private Hilfe, die die Fehlerart genau einmal an eine injizierbare Senke `Eingaben.fehler_senke` (`func(art: StringName) -> void`, Standard `push_error`) meldet. Test mit Senken-Double: je Fehlerart genau ein Aufruf mit dieser Art; ein gelungener Start ruft die Senke nicht; kein Startfehler erreicht `Kern.fehler_melden` oder einen `FehlerPort` (E bleibt 0, auch wenn ein Kern gebaut wurde). Der Fehlerweg von `gruendung_bestaetigen` bleibt der Rückgabewert `false`; er setzt kein `Ergebnis.fehler`.
+- [x] `gruendung_bestaetigen(name, hausfarbe, heimathafen)` liefert `true` und merkt die Gründung vor; ein zweiter Aufruf davor liefert `false`, ebenso während eine Gründung offen ist.
+- [x] Zu Beginn des nächsten `_process` ruft der Host `Kern.welt_gruenden(gruendung)` mit einem Seed aus einer injizierbaren Quelle, und zwar vor `Kern.bild()` (Aufruf-Protokoll).
+- [x] Der Seed liegt zwischen 0 und 2^32−1 (Test mit festen Bytes 00 00 00 00 und FF FF FF FF).
+- [x] Während die Gründung läuft, läuft die Hauptschleife weiter (`bild()` wird weiter gerufen); die Sperre der Spielerkommandos liegt im Kern.
+- [x] **AC-B1** (Entscheidung TD 2026-12-14, Sprint 17 V1) Jede Stelle in `host.gd`, die `Ergebnis.fehler` setzt (`FEHLER_DATEN`, `FEHLER_TAGS`, `FEHLER_SCHEIBEN`, `FEHLER_HOST_WERTE`, `FEHLER_ANMELDUNG`, `FEHLER_NACHWEIS`), setzt ihn über eine einzige private Hilfe, die die Fehlerart genau einmal an eine injizierbare Senke `Eingaben.fehler_senke` (`func(art: StringName) -> void`, Standard `push_error`) meldet. Test mit Senken-Double: je Fehlerart genau ein Aufruf mit dieser Art; ein gelungener Start ruft die Senke nicht; kein Startfehler erreicht `Kern.fehler_melden` oder einen `FehlerPort` (E bleibt 0, auch wenn ein Kern gebaut wurde). Der Fehlerweg von `gruendung_bestaetigen` bleibt der Rückgabewert `false`; er setzt kein `Ergebnis.fehler`.
 
 ---
 
@@ -77,7 +77,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_gruendung_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/host/host_gruendung_test.gd`, 18 Tests, grün
 
 ---
 
@@ -86,3 +86,15 @@
 - Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`, `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`; `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-051-kern-zusammenfuehrung-gruendung-journal.md` (`welt_gruenden`)
 - Unlocks: None
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `welt_gruenden` liefern Kern-Story 042 und die Zusammenführung 051. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Review: APPROVED (Selbstprüfung nach den Kernphasen von /code-review). story-done: COMPLETE.
+
+- Umgesetzt in `src/host/host.gd`: `gruendung_bestaetigen`, `_gruendung_ausfuehren` (vor `Kern.bild()`), `_seed_ziehen`, `_fehler_setzen` (einzige Stelle für `Ergebnis.fehler`), `Eingaben.fehler_senke`, `Eingaben.zufall_quelle`.
+- AC-1 bis AC-4 und AC-B1: `tests/unit/host/host_gruendung_test.gd` (je AC im Test kommentiert).
+- Entscheidungen: Seed Big-Endian aus 4 Byte; "offen" = `Kern.gruendung_ablauf().laeuft()`; liefert der Kern -1, ist die Gründung sofort wieder frei; vor `verdrahten` liefert der Dienst `false`; Standard der Senke ist `push_error("Host-Startfehler: <art>")`.
+- Bekannt: Setzt ein Start zwei Fehlerarten nacheinander (`FEHLER_NACHWEIS`, dann `FEHLER_ANMELDUNG`), meldet die Senke beide; `Ergebnis.fehler` behält die letzte (bisheriges Verhalten).
+- Offen: ADR-0003-Nachtrag für `Eingaben.fehler_senke` und `zufall_quelle` (Key Interfaces) — `docs/` nicht angefasst.
