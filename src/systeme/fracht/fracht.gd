@@ -89,7 +89,8 @@ func welt_setzen(welt: WeltLeser) -> void:
 ## der Antwort neu, aber nur für Besitzer, deren Menge aktiver und bedienter Linien sich geändert hat.
 ## Ein Besitzer ohne solche Linie erhält einen leeren Plan.
 func wegplan_lesen(besitzer: int) -> Wegplan:
-	return _wegplan.lesen(besitzer, _liniennetz_sicht(), _zustand.bediente_linien())
+	_wegplan_aktualisieren()
+	return _wegplan.plan(besitzer)
 
 
 ## Test-Seam `wegplan_rechnungen` (ADR-0008): Zahl der Wegplan-Neuberechnungen, je Besitzer gezählt.
@@ -100,7 +101,14 @@ func wegplan_rechnungen() -> int:
 ## Hook (ADR-0005 §2): rechnet eine übrig gebliebene Schmutzmarke nach dem Kommando oder Ereignis
 ## genau einmal ab.
 func abschluss_nach_aufruf() -> void:
-	_wegplan.aktualisieren(_liniennetz_sicht(), _zustand.bediente_linien())
+	_wegplan_aktualisieren()
+
+
+# Rechnet bei gesetzter Marke neu und lässt die Ladung der betroffenen Besitzer ohne Weg zu
+# Welt-Ladung werden (Story 016, Regel 7); der Rückfall läuft nur nach einer Rechnung.
+func _wegplan_aktualisieren() -> void:
+	for besitzer: int in _wegplan.aktualisieren(_liniennetz_sicht(), _zustand.bediente_linien()):
+		BesitzRueckfall.anwenden(_zustand, besitzer, _wegplan.plan(besitzer))
 
 
 # Lesesicht des Liniennetzes; null, solange keine angemeldet ist.

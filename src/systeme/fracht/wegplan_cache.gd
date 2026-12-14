@@ -55,9 +55,11 @@ func rechnungen() -> int:
 ## Rechnet bei gesetzter Marke jeden Besitzer neu, dessen Menge aktiver und bedienter Linien sich
 ## gegenüber der letzten Rechnung geändert hat. [param sicht] ist die Lesesicht des Liniennetzes,
 ## [param bediente] die Menge der bedienten Linien aus dem Zustand. Ohne Sicht bleibt die Marke stehen.
-func aktualisieren(sicht: LiniennetzLesesicht, bediente: Array[int]) -> void:
+## Gibt die Besitzer zurück, deren Plan neu gerechnet wurde (aufsteigend), leer ohne Rechnung.
+func aktualisieren(sicht: LiniennetzLesesicht, bediente: Array[int]) -> Array[int]:
+	var geaendert: Array[int] = []
 	if not _schmutz or sicht == null:
-		return
+		return geaendert
 	_schmutz = false
 	var je_besitzer: Dictionary[int, Array] = {}
 	for ls: LiniennetzLesesicht.LinienSicht in sicht.linien():
@@ -85,16 +87,23 @@ func aktualisieren(sicht: LiniennetzLesesicht, bediente: Array[int]) -> void:
 		eingabe.append_array(linien)
 		_plaene[b] = Wegplan.rechnen(eingabe, _welt)
 		_rechnungen += 1
+		geaendert.append(b)
 		if menge.is_empty():
 			_mengen.erase(b)
 		else:
 			_mengen[b] = menge
+	return geaendert
 
 
 ## Wegplan von [param besitzer] nach [method aktualisieren]; ein Besitzer ohne aktive, bediente Linie
 ## erhält einen leeren Plan („kein Weg“).
 func lesen(besitzer: int, sicht: LiniennetzLesesicht, bediente: Array[int]) -> Wegplan:
 	aktualisieren(sicht, bediente)
+	return plan(besitzer)
+
+
+## Der gerechnete Plan von [param besitzer] ohne neue Rechnung; leer, wenn er keine bediente Linie hat.
+func plan(besitzer: int) -> Wegplan:
 	if _plaene.has(besitzer) and _mengen.has(besitzer):
 		return _plaene[besitzer]
 	return Wegplan.new()

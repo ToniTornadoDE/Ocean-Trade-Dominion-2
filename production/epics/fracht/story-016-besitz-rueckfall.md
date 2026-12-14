@@ -1,12 +1,12 @@
 # Story 016: Besitz-Rückfall bei Linienänderung
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,13 +34,13 @@ Wartende Ladung eines Besitzers, der von ihrem Hafen keinen Weg mehr zum Ziel ha
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-36** GIVEN Netz `WP` und an Hafen 3 eine wartende Ladung von Besitzer 1 mit Ziel 4, WHEN Liniennetz M auflöst, THEN ist sie Welt-Ladung, Menge, Kennung und `warten_seit` bleiben; eine zusätzliche Ladung von Besitzer 1 mit Ziel 5 an Hafen 3 behält `besitzer` 1, weil Q weiter nach 5 führt.
-- [ ] **AC-37** GIVEN Besitzer 2 mit nur Linie N und einer wartenden eigenen Ladung an Hafen 5 mit Ziel 6, WHEN N aufgelöst wird, THEN wird sie Welt-Ladung.
-- [ ] **AC-69** GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 5 (M `hin`) und eine nach 4, WHEN `SR-Double` `linie_bedient(M, nein)` ruft, THEN behält die Ladung nach 5 `besitzer` 1 und ihr Wegplan nennt Q `hin`, die Ladung nach 4 wird Welt-Ladung, und die Lesesicht meldet für Besitzer 1, 3→4 „kein Weg“. Mit `linie_bedient(M, ja)` nennt der Wegplan für 3→4 wieder M, und die Ladung nach 4 bleibt Welt-Ladung, bis ein Schiff sie lädt.
+- [x] **AC-36** GIVEN Netz `WP` und an Hafen 3 eine wartende Ladung von Besitzer 1 mit Ziel 4, WHEN Liniennetz M auflöst, THEN ist sie Welt-Ladung, Menge, Kennung und `warten_seit` bleiben; eine zusätzliche Ladung von Besitzer 1 mit Ziel 5 an Hafen 3 behält `besitzer` 1, weil Q weiter nach 5 führt.
+- [x] **AC-37** GIVEN Besitzer 2 mit nur Linie N und einer wartenden eigenen Ladung an Hafen 5 mit Ziel 6, WHEN N aufgelöst wird, THEN wird sie Welt-Ladung.
+- [x] **AC-69** GIVEN Netz `WP`, alle Linien bedient, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 5 (M `hin`) und eine nach 4, WHEN `SR-Double` `linie_bedient(M, nein)` ruft, THEN behält die Ladung nach 5 `besitzer` 1 und ihr Wegplan nennt Q `hin`, die Ladung nach 4 wird Welt-Ladung, und die Lesesicht meldet für Besitzer 1, 3→4 „kein Weg“. Mit `linie_bedient(M, ja)` nennt der Wegplan für 3→4 wieder M, und die Ladung nach 4 bleibt Welt-Ladung, bis ein Schiff sie lädt.
 
 ---
 
-- [ ] **AC-B1** (Übertrag aus fracht/015 AC-74, Sprint 18, freigegeben durch den Koordinator) Im Szenario aus fracht/015 AC-74 (Linie aufgelöst und eine andere unbedient, in beiden Reihenfolgen) ist die Ladung nach Hafen 4 danach Welt-Ladung; der Test baut auf `fracht_wegplan_neurechnen_test.gd` auf.
+- [x] **AC-B1** (Übertrag aus fracht/015 AC-74, Sprint 18, freigegeben durch den Koordinator) Im Szenario aus fracht/015 AC-74 (Linie aufgelöst und eine andere unbedient, in beiden Reihenfolgen) ist die Ladung nach Hafen 4 danach Welt-Ladung; der Test baut auf `fracht_wegplan_neurechnen_test.gd` auf.
 
 ## Implementation Notes
 
@@ -77,7 +77,7 @@ Wartende Ladung eines Besitzers, der von ihrem Hafen keinen Weg mehr zum Ziel ha
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_besitz_rueckfall_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/fracht/fracht_besitz_rueckfall_test.gd` (5 Tests, grün)
 
 ---
 
@@ -85,3 +85,16 @@ Wartende Ladung eines Besitzers, der von ihrem Hafen keinen Weg mehr zum Ziel ha
 
 - Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`
 - Unlocks: Stories 020, 021
+
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 4/4 passing (AC-36, AC-37, AC-69, AC-B1; je ein Test in `fracht_besitz_rueckfall_test.gd`)
+**Deviations**: None. Der Rückfall läuft in `Fracht._wegplan_aktualisieren` und damit nur nach einer Rechnung (Hook oder erstes Lesen), nie je Meldung.
+**Test Evidence**: `tests/unit/fracht/fracht_besitz_rueckfall_test.gd`
+**Reviewed by**: self, no independent review
+**Hinweis**: Der Rückfall braucht einen Grundstand: Ein Besitzer, dessen Plan noch nie gerechnet wurde, hat keine Vorher-Menge. Im Spiel schafft ihn der Hook nach jedem Kommando; nach Laden und Fork baut Story 017 ihn.
+
+## Calls beyond the design
+- Ladung mit `hafen == ziel` fällt nie zurück (`besitz_rueckfall.gd`); das GDD nennt den Fall nicht. · Vorschlag, nicht bestätigt
+- Welt-Ladung wird nie wieder eigen (GDD, Story-Text); `fahrende` Ladung bleibt unberührt.

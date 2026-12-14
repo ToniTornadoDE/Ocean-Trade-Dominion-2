@@ -2330,7 +2330,7 @@ stories:
     name: "Besitz-Rückfall"
     file: "production/epics/fracht/story-016-besitz-rueckfall.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-15; nach fracht-015"

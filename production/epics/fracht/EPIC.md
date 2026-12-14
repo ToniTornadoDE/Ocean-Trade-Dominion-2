@@ -64,8 +64,8 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 012 | Ereignis `fracht_entsteht` | Logic | Ready | ADR-0005, ADR-0001 |
 | 013 | Einplanung je Hafen und Messung des Ereignisbudgets (TR-fracht-010, teilweise gedeckt) | Integration | Ready | ADR-0005, ADR-0008 |
 | 014 | Wegplan rechnen | Logic | Ready | ADR-0005, ADR-0001 |
-| 015 | Bediente Linien und Neurechnen des Wegplans genau einmal | Logic | Ready | ADR-0005, ADR-0008 |
-| 016 | Besitz-Rückfall bei Linienänderung | Logic | Ready | ADR-0005 |
+| 015 | Bediente Linien und Neurechnen des Wegplans genau einmal | Logic | Complete | ADR-0005, ADR-0008 |
+| 016 | Besitz-Rückfall bei Linienänderung | Logic | Complete | ADR-0005 |
 | 017 | Wegplan nach Laden und Fork neu bauen | Integration | Ready | ADR-0002, ADR-0005 |
 | 018 | `ladung_holen`: Kandidaten und Ordnung | Logic | Ready | ADR-0005 |
 | 019 | `ladung_holen`: `lade_regeln` und Teilen | Integration | Ready | ADR-0005 |
