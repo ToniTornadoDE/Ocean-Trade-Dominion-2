@@ -2434,7 +2434,7 @@ stories:
     name: "Lesesicht zuteilung_vorschau"
     file: "production/epics/schiffe/story-014-zuteilung-vorschau.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-N4, Nachrücker; nach schiffe-016"

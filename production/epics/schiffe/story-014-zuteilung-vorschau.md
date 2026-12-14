@@ -1,12 +1,12 @@
 # Story 014: Lesesicht `zuteilung_vorschau`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-47** GIVEN L ohne Schiffe, K an Hafen 6 und K an Hafen 4, WHEN in T `zuteilung_vorschau(L, 2)` tausendmal gelesen wird, THEN liefert sie jedes Mal 2 Schiffe und früheste Ankunft T + 9000; P, Log, E und alle Zähler bleiben unverändert, und die Protokolle der Doubles bleiben leer. Das anschließende Kommando ergibt 2 Überführungen mit kleinstem `t_ankunft` T + 9000.
-- [ ] **AC-48** GIVEN L mit 3 zugeteilten Schiffen, WHEN `zuteilung_vorschau(L, 1)` gelesen wird, THEN liefert sie 2 betroffene Schiffe, P bleibt unverändert, und die früheste Ankunft ist `KEINE`.
+- [x] **AC-47** GIVEN L ohne Schiffe, K an Hafen 6 und K an Hafen 4, WHEN in T `zuteilung_vorschau(L, 2)` tausendmal gelesen wird, THEN liefert sie jedes Mal 2 Schiffe und früheste Ankunft T + 9000; P, Log, E und alle Zähler bleiben unverändert, und die Protokolle der Doubles bleiben leer. Das anschließende Kommando ergibt 2 Überführungen mit kleinstem `t_ankunft` T + 9000.
+- [x] **AC-48** GIVEN L mit 3 zugeteilten Schiffen, WHEN `zuteilung_vorschau(L, 1)` gelesen wird, THEN liefert sie 2 betroffene Schiffe, P bleibt unverändert, und die früheste Ankunft ist `KEINE`.
 
 ---
 
@@ -74,7 +74,7 @@
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_zuteilung_vorschau_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -82,3 +82,18 @@
 
 - Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-012-auswahl-beim-erhoehen.md`, `story-013-auswahl-beim-senken.md`
 - Unlocks: `story-030-lesesicht.md`
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 2/2 passing (AC-47 erster Teil; der zweite Teil, Vergleich mit dem Kommando, gehört laut Implementation Notes in den Integrationstest der Story 015)
+**Deviations**: Keine. Advisory: Ziel- und Reiseregel steht in `ZuteilungVorschau._reise_s` und in `SchiffeZuteilung._zuteilen` doppelt; ein Gleichlauf-Test fehlt.
+**Test Evidence**: `tests/unit/schiffe/schiffe_zuteilung_vorschau_test.gd` (7 Tests: AC-47, AC-48, gleiche Zahl, Wendehafen, ausscheidend, unbekannte Linie, ohne Distanz). Gesamtsuite 2709 Fälle, 0 Fehler, Exit 0.
+**Reviewed by**: self, no independent review (Phasen von /code-review selbst gelesen und ausgeführt, kein Helper-Agent)
+
+## Calls beyond the design
+- `ZuteilungVorschau.lesen(abschnitt, welt, regeldaten, sicht, linie, soll, zeit)` mit Rückgabe `betroffene` und `fruehste_ankunft`; `KEINE = -1` · `src/systeme/schiffe/zuteilung_vorschau.gd` · kept 2026-12-14
+- Ausscheidende Schiffe und Schiffe am Wendehafen zählen als betroffen, nicht für die Ankunft. Ein Schiff ohne Distanz oder Geschwindigkeit ist nicht betroffen (Kommando würde es nicht zuteilen). · kept 2026-12-14
+- Besitzer kommt aus der Linie der Lesesicht, nicht als Parameter. Reisezeit rechnet mit einem Wegwerf-Fehlerzähler, E bleibt unberührt. · kept 2026-12-14
+- `snapshot_id` und `gueltig_ab_s` trägt die Klasse noch nicht; das Einhängen in `SchiffeSystem` und das Lesesicht-Objekt gehören zu Story 030. · kept 2026-12-14
