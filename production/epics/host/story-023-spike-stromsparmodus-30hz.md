@@ -1,12 +1,12 @@
 # Story 023: Spike, 30-Hz-Takt im iOS-Stromsparmodus
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress (Testbau bereit, Gerätenachweis offen)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -51,6 +51,7 @@
 
 ## Files
 
+- `prototypes/host-visibilitychange-2026-12/` (Testbau: `web/index.html`, `server.py`, `ANLEITUNG.md`; Stand 2026-12-14)
 - `production/qa/evidence/host-spike-stromsparmodus-evidence.md`
 
 ---

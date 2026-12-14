@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION: Spike host/022 (visibilitychange/pagehide) und host/023 (Rate je Sekunde) -->
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Host-Spike 022/023</title>
+<style>body{font:16px sans-serif;margin:12px}button{font-size:18px;padding:10px;margin:4px 4px 4px 0}
+pre{background:#eee;padding:6px;white-space:pre-wrap;font-size:13px}#z td{padding:2px 10px}</style></head><body>
+<h3>Host-Spike 022 / 023</h3>
+<div id="info"></div>
+<h4>022: Wechsel</h4>
+<div>Fall: <select id="fall"><option>tab_verlassen</option><option>app_wechseln</option><option>bildschirm_sperren</option></select>
+<button id="neu">Neuer Wechsel</button></div>
+<table id="z"><tr><td>Fall</td><td>visibilitychange (hidden)</td><td>pagehide</td></tr></table>
+<p>Ablauf: Fall wählen, auf "Neuer Wechsel" tippen, dann verlassen, nach 5 s zurückkehren.
+Zähler "angekommen" = Ereignis lief vor dem Einfrieren und erreichte den Server (sendBeacon/fetch).</p>
+<h4>023: Rate</h4>
+<div>Stromsparmodus: <select id="modus"><option>aus</option><option>an</option></select>
+<button id="rate">30 s messen</button></div>
+<pre id="log"></pre>
+<script>
+"use strict";
+const sitz = Math.random().toString(36).slice(2, 8);
+const ua = navigator.userAgent;
+const ios = (/OS (\d+[_\d]*) like Mac OS X/.exec(ua) || [0, "unbekannt"])[1].replace(/_/g, ".");
+document.getElementById("info").textContent = "iOS " + ios + " | Sitzung " + sitz + " | " + ua;
+let wechsel = 0, aktiv = null, seq = 0;
+const stand = {vis: 0, ph: 0};
+const log = t => { const l = document.getElementById("log"); l.textContent = t + "\n" + l.textContent; };
+function senden(art, extra) {
+  const z = Object.assign({sitz, seq: seq++, art, ios, wechsel, fall: document.getElementById("fall").value,
+    hidden: document.hidden, client_ms: Date.now(), perf_ms: Math.round(performance.now())}, extra || {});
+  const roh = JSON.stringify(z);
+  const ok = navigator.sendBeacon && navigator.sendBeacon("/ledger", new Blob([roh], {type: "application/json"}));
+  if (!ok) fetch("/ledger", {method: "POST", body: roh, keepalive: true}).catch(() => {});
+  const q = JSON.parse(localStorage.getItem("q") || "[]"); q.push(z); localStorage.setItem("q", JSON.stringify(q.slice(-500)));
+}
+function zaehler() {
+  const t = document.getElementById("z"); while (t.rows.length > 1) t.deleteRow(1);
+  const r = t.insertRow(); r.insertCell().textContent = "Zähler (lokal)";
+  r.insertCell().textContent = stand.vis; r.insertCell().textContent = stand.ph;
+}
+document.getElementById("neu").onclick = () => { wechsel++; senden("wechsel_start"); log("Wechsel " + wechsel + " (" + document.getElementById("fall").value + ") bereit"); };
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { stand.vis++; senden("visibilitychange_hidden"); } else { senden("visibilitychange_visible"); }
+  zaehler();
+});
+window.addEventListener("pagehide", () => { stand.ph++; senden("pagehide"); zaehler(); });
+window.addEventListener("pageshow", () => senden("pageshow"));
+document.addEventListener("freeze", () => senden("freeze"));
+document.addEventListener("resume", () => senden("resume"));
+// 023: rAF-Frames je Sekunde ueber 30 s, wie Engine.get_process_frames je Sekunde
+document.getElementById("rate").onclick = () => {
+  const modus = document.getElementById("modus").value, rate = [], DAUER = Number(new URLSearchParams(location.search).get("sek")) || 30;
+  let n = 0, start = performance.now(), letzte = start, sek = 0, maxdt = 0, mindt = 1e9, mel = 0;
+  log("Messung 023 läuft (Stromsparmodus " + modus + "), 30 s, Seite sichtbar lassen");
+  function f(t) {
+    n++; const dt = t - letzte; letzte = t; if (dt > maxdt) maxdt = dt; if (dt < mindt && dt > 0) mindt = dt; mel++;
+    if (t - start >= (sek + 1) * 1000) { rate.push(n); n = 0; sek++; }
+    if (sek < DAUER) requestAnimationFrame(f); else fertig();
+  }
+  function fertig() {
+    const sort = rate.slice().sort((a, b) => a - b);
+    const b = {art: "rate", sitz, ios, modus, ua, rate_je_s: rate, min: sort[0], max: sort[sort.length - 1],
+      median: sort[Math.floor(sort.length / 2)], schwankt_30_60: sort[0] <= 35 && sort[sort.length - 1] >= 50,
+      frame_us_max: Math.round(maxdt * 1000), frame_us_min: Math.round(mindt * 1000)};
+    log("Fertig: min " + b.min + ", median " + b.median + ", max " + b.max + ", schwankt 30/60: " + b.schwankt_30_60 +
+      ", frame_us max " + b.frame_us_max + "\n" + JSON.stringify(rate));
+    fetch("/ergebnis", {method: "POST", body: JSON.stringify(b)}).catch(() => log("Senden fehlgeschlagen"));
+  }
+  requestAnimationFrame(f);
+};
+zaehler();
+senden("seite_geladen");
+</script></body></html>
