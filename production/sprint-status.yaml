@@ -1724,11 +1724,11 @@ stories:
     name: "HostScheiben, Überzugsregel"
     file: "production/epics/host/story-007-host-scheiben-ueberzugsregel.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf host-006 (host_scheiben.gd)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-008"
     name: "Host-Knoten und Hauptschleife"
     file: "production/epics/host/story-008-host-knoten-hauptschleife.md"
