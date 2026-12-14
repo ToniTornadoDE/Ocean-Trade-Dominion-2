@@ -39,6 +39,7 @@ var _anlegen_wirkung: LinieAnlegenWirkung
 var _aufloesen_pruefung: LinieAufloesenPruefung
 var _takt_pruefung: TaktSetzenPruefung
 var _aufloesen_wirkung: LinieAufloesenWirkung
+var _takt_wirkung: TaktSetzenWirkung
 var _taktstufen: Taktstufen
 var _fracht: FrachtApi = null
 var _schiffe: SchiffeApi = null
@@ -57,6 +58,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_aufloesen_pruefung = LinieAufloesenPruefung.new()
 	_aufloesen_wirkung = LinieAufloesenWirkung.new(_aufloesen_pruefung)
 	_takt_pruefung = TaktSetzenPruefung.new(regeldaten)
+	_takt_wirkung = TaktSetzenWirkung.new(_takt_pruefung)
 	_taktstufen = Taktstufen.new(regeldaten)
 
 
@@ -139,10 +141,11 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 
 ## Wiederholt die Prüfkette in Phase 255 gegen den Zustand am Ende der Sekunde (ADR-0005 §4,
 ## Anwendung). Scheitert sie, bleibt der Zustand; der Fehlaufruf zählt nur beim Spieler in E, ein
-## KI-Kommando ist dann ein stiller Verlust (Story 010, AC-4). Sonst setzt `takt_setzen` die Stufe;
+## KI-Kommando ist dann ein stiller Verlust (Story 010, AC-4). Sonst läuft `takt_setzen` über
+## [TaktSetzenWirkung] (Stufe, Fenster leeren, `takt_seit` auf die Kommandosekunde, dann
+## `takt_geaendert` an Schiffe; Story 014, AC-B1);
 ## `linie_aufloesen` läuft über [LinieAufloesenWirkung] (Status Aufgelöst, dann `linie_aufgeloest`
-## an Schiffe, dann an Fracht, je einmal; Story 012, AC-B1). Fenster und `takt_seit` von
-## `takt_setzen` folgen in Story 014.
+## an Schiffe, dann an Fracht, je einmal; Story 012, AC-B1).
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)
 	if _grund(kommando) != &"":
@@ -150,7 +153,8 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 			fehler_melden(FEHLER_ANWENDEN, linie)
 		return Wirkung.new()
 	if kommando.art == ART_TAKT_SETZEN:
-		zustand().linie(linie).takt_stufe = _nutz_ganzzahl(kommando, NUTZ_STUFE, -1)
+		_takt_wirkung.anwenden(zustand(), _schiffe, linie, kommando.besitzer,
+				_nutz_ganzzahl(kommando, NUTZ_STUFE, -1), kommando.zeitstempel)
 	else:
 		_aufloesen_wirkung.anwenden(zustand(), _schiffe, _fracht, linie, kommando.besitzer)
 	return Wirkung.new()

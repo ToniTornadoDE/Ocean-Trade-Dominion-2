@@ -1626,11 +1626,11 @@ stories:
     name: "Wirkung von takt_setzen"
     file: "production/epics/liniennetz/story-014-takt-setzen-wirkung.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf liniennetz-013"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-019"
     name: "lage: Fenster- und Frühurteil"
     file: "production/epics/liniennetz/story-019-lage-fensterurteil.md"
