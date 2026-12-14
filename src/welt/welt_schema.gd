@@ -80,3 +80,35 @@ const FRACHTBERG_PM_MAX: int = 2000
 const INV_BRENNPUNKT_MAX: StringName = &"brennpunkt_max<=engpass_max"
 ## Name der Invariante `frachtberg_pm` <= 2000 im Protokoll.
 const INV_FRACHTBERG_PM: StringName = &"frachtberg_pm<=2000"
+
+## Kopffelder des Abschnitts `ereignisse` der Regeldaten (Ereignisse GDD, Startliste und Prüfung beim Laden). Zahlen als Text.
+## Der Abschnitt ist optional; fehlt er, bleiben die übrigen Regeldaten gültig. Feldschlüssel wie bei `EINTRAEGE`.
+const EREIGNISSE_KOPF: Dictionary = {
+	&"vorlauf_s": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"nachlauf_s": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"ereignis_takt_s": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"streu_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1},
+}
+## Schlüssel der Liste der Anlässe im Abschnitt `ereignisse`.
+const EREIGNISSE_ANLASS_LISTE: StringName = &"anlaesse"
+## Felder je Anlass. Schritte und Bereiche gelten je Anlass (GDD AC-23 prüft sie einzeln).
+const EREIGNISSE_ANLASS: Dictionary = {
+	&"schluessel": {ART: ART_TEXTSCHLUESSEL, EINHEIT: "Textschlüssel"},
+	&"name_key": {ART: ART_TEXTSCHLUESSEL, EINHEIT: "Textschlüssel"},
+	&"richtung": {ART: ART_TEXT, EINHEIT: "Text"},
+	&"f_min": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1},
+	&"f_max": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1},
+	&"f_schritt": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1},
+	&"d_min": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"d_max": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"d_schritt": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1},
+	&"gewicht": {ART: ART_ZAHL, EINHEIT: "Gewicht", SKALA: 1},
+}
+## Richtung eines Anlasses: Schub (Faktor über 1000).
+const RICHTUNG_SCHUB: String = "schub"
+## Richtung eines Anlasses: Flaute (Faktor unter 1000).
+const RICHTUNG_FLAUTE: String = "flaute"
+## Vorgabe von `horizont_s` der Prognose in Sekunden (Ereignisse GDD Regel 6), bis die Klasse B der Prognose sie führt.
+const HORIZONT_S_VORGABE: int = 172800
+## Name der Invariante `vorlauf_s` > `horizont_s` im Protokoll (ADR-0004 INV-2).
+const INV_VORLAUF: StringName = &"vorlauf_s>horizont_s"

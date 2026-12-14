@@ -1,12 +1,12 @@
 # Story 001: Regeldaten `ereignisse` laden und prüfen (Prüfungen 1 bis 7)
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 
 *Aus `design/gdd/ereignisse.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-22** GIVEN `EV-R0` mit `horizont_s` 172 800, WHEN die Regeldaten mit `vorlauf_s` 172 800, 172 801, 604 800 oder 604 801 geladen werden, THEN sind 172 800 und 604 801 ein Datenfehler mit Prüfnummer 1; 172 801 und 604 800 werden angenommen.
-- [ ] **AC-23** GIVEN `EV-R0` mit genau einer Änderung, WHEN die Regeldaten geladen werden, THEN gilt jede der 24 Zeilen der Tabelle in AC-23 der GDD (Prüfungen 2 bis 6): „Fehler“ ist ein Datenfehler mit der genannten Prüfnummer, „angenommen“ lädt ohne Fehler. Jede Zeile ist ein eigener Testfall.
-- [ ] **AC-24** GIVEN `EV-R0`, aber alle Flauten mit Gewicht 0 (im zweiten Fall alle Schübe), WHEN die Regeldaten geladen werden, THEN werden sie in beiden Fällen angenommen, und genau eine Warnung steht im Entwicklerprotokoll.
+- [x] **AC-22** GIVEN `EV-R0` mit `horizont_s` 172 800, WHEN die Regeldaten mit `vorlauf_s` 172 800, 172 801, 604 800 oder 604 801 geladen werden, THEN sind 172 800 und 604 801 ein Datenfehler mit Prüfnummer 1; 172 801 und 604 800 werden angenommen.
+- [x] **AC-23** GIVEN `EV-R0` mit genau einer Änderung, WHEN die Regeldaten geladen werden, THEN gilt jede der 24 Zeilen der Tabelle in AC-23 der GDD (Prüfungen 2 bis 6): „Fehler“ ist ein Datenfehler mit der genannten Prüfnummer, „angenommen“ lädt ohne Fehler. Jede Zeile ist ein eigener Testfall.
+- [x] **AC-24** GIVEN `EV-R0`, aber alle Flauten mit Gewicht 0 (im zweiten Fall alle Schübe), WHEN die Regeldaten geladen werden, THEN werden sie in beiden Fällen angenommen, und genau eine Warnung steht im Entwicklerprotokoll.
 
 ---
 
@@ -62,7 +62,8 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 
 - `src/systeme/ereignisse/regeln/ereignis_regeln.gd`
 - `src/systeme/ereignisse/regeln/ereignis_regeln_pruefung.gd`
-- `assets/data/` (Abschnitt `ereignisse` der Regeldaten Klasse A, Startwerte `EV-R0`)
+- `assets/data/` (Abschnitt `ereignisse` der Regeldaten Klasse A, Startwerte `EV-R0`) — OFFEN, siehe Completion Notes
+- `src/welt/welt_schema.gd`, `src/welt/lader.gd`, `src/welt/verstoss.gd`, `src/welt/lade_befund.gd` (Schema, Einbindung, Art `regel` mit `pruefnummer`)
 - `tests/fixtures/ereignisse/ev_r0.json` (Fixture `EV-R0`; diese Story legt sie an, Story 003 nutzt sie weiter)
 - `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd`
 
@@ -80,7 +81,7 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (2026-12-14)
 
 ---
 
@@ -88,3 +89,19 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 
 - Depends on: `production/epics/weltdaten/story-006-regeldaten-schema.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`
 - Unlocks: `production/epics/ereignisse/story-002-modulhuelle-api-und-anmeldung.md`, `production/epics/ereignisse/story-005-formeln-anlass-faktor-abstand.md`
+
+---
+
+## Completion Notes (dev-story, 2026-12-14)
+
+**Stand**: AC-22 bis AC-24 durch `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd` belegt. Status bleibt In Progress: Der Abschnitt `ereignisse` in `assets/data/regeldaten/quelle/regeldaten_quelle.json` samt Werkzeuglauf fehlt noch (gehört nach dem Merge von weltdaten/026 in diese Story, Bahn V).
+
+**Eigene Entscheidungen**
+- Abschnitt `ereignisse` ist optional (Bahn R besitzt die Quelldatei noch). Format: Kopf `vorlauf_s`, `nachlauf_s`, `ereignis_takt_s`, `streu_pm` und Liste `anlaesse` (`schluessel`, `name_key`, `richtung` `schub`/`flaute`, `f_min`, `f_max`, `f_schritt`, `d_min`, `d_max`, `d_schritt`, `gewicht`), alle Zahlen als Text.
+- `f_schritt` und `d_schritt` gelten je Anlass, denn die Tabelle in AC-23 ändert sie je Anlass.
+- Neue Verstoß-Art `regel` mit Feld `pruefnummer`; Prüfung 1 meldet Stufe 3, Prüfungen 2 bis 6 Stufe 2, Prüfung 7 geht als Eintrag in `protokoll`.
+- `horizont_s` der Vorgabe: `RegeldatenLader.horizont_vorgabe_s` (Standard 172 800, `WeltSchema.HORIZONT_S_VORGABE`), bis die Prognose ihr Klasse-B-Format festlegt. Eine Klasse-B-Datei darf `horizont_s` als Text tragen; INV-2 gilt dann nur, wenn der Abschnitt `ereignisse` vorhanden ist.
+- Prüfung 6 „Weltdaten ohne Hafen“: Der Lader meldet leere Weltdaten schon als `tabelle_leer`; der Fall wird deshalb direkt gegen `EreignisRegelnPruefung.pruefen` getestet.
+- Die Ereignis-Phasen (`ereignis_planen` usw.) liest diese Story nicht; sie gehören zu Story 002.
+
+**Offen**: Eintrag `ereignisse` in `regeldaten_quelle.json` (Fixture `ev_r0.json` ist die Vorlage, Abdruck vom Werkzeug); danach `/story-done` erneut.

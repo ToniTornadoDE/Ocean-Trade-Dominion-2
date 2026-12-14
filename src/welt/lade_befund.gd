@@ -11,6 +11,9 @@ var verstoss_a: Verstoss = null
 ## Geltende Stellschrauben von Brennpunkte und Maßnahmen (Klasse B): die der aktiven Datei, sonst die der
 ## Vorgaben. `null`, wenn kein Text der Klasse B übergeben wurde oder die Regeldaten ungültig sind.
 var brennpunkte_regeln: BrennpunkteRegeln = null
+## Geprüfte Regeldaten von Ereignisse (Abschnitt `ereignisse`). `null`, wenn das Bündel den Abschnitt nicht
+## trägt oder ungültig ist.
+var ereignis_regeln: EreignisRegeln = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

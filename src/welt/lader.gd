@@ -29,6 +29,11 @@ const _ZAHLARTEN: Array[StringName] = [
 
 ## Höchstzahl gleichzeitiger Engpässe aus Klasse A; Bezug der Invariante `brennpunkt_max` <= `engpass_max`.
 var engpass_max: int = EngpassRegeldaten.ENGPASS_MAX
+## Vorgabe von `horizont_s` der Prognose in Sekunden; Bezug der Prüfung 1 von Ereignisse (INV-2, Stufe 3).
+var horizont_vorgabe_s: int = WeltSchema.HORIZONT_S_VORGABE
+
+# `vorlauf_s` des geprüften Abschnitts `ereignisse`; 0, wenn das Bündel ihn nicht trägt.
+var _vorlauf_s: int = 0
 
 
 ## Lädt die Regeldaten aus dem Text von `regeldaten.json` und prüft die Klasse B von Brennpunkte und
@@ -40,6 +45,7 @@ var engpass_max: int = EngpassRegeldaten.ENGPASS_MAX
 func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: String,
 		_darstellung_roh: String) -> LadeBefund:
 	var befund: LadeBefund = LadeBefund.new()
+	_vorlauf_s = 0
 	var buendel: Variant = JSON.parse_string(regeldaten_roh)
 	if typeof(buendel) != TYPE_DICTIONARY:
 		befund.verstoss_a = Verstoss.neu(_STUFE_ABDRUCK, Verstoss.ART_FORMAT)
@@ -48,14 +54,20 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.verstoss_a = _stufe_1(b)
 	if befund.verstoss_a != null:
 		return befund
-	befund.verstoss_a = _stufe_2(b)
+	befund.verstoss_a = _stufe_2(b, befund.protokoll)
 	if befund.verstoss_a != null:
 		return befund
+	var ereignisse: EreignisRegeln = null
+	if b.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
+		var gelesen: Dictionary = EreignisRegelnPruefung.lesen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
+		_vorlauf_s = (gelesen["kopf"] as Dictionary)[&"vorlauf_s"]
+		ereignisse = EreignisRegeln.new(gelesen)
 	if vorgaben_roh != "" or stellschrauben_roh != "":
 		_klasse_b(befund, vorgaben_roh, stellschrauben_roh)
 		if befund.verstoss_a != null:
 			return befund
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(b.get(_VERSION_FELD))
+	befund.ereignis_regeln = ereignisse
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary))
 	return befund
 
@@ -108,6 +120,15 @@ func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte:
 	if (werte[&"frachtberg_pm"] as int) > WeltSchema.FRACHTBERG_PM_MAX:
 		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_FRACHTBERG_PM,
 				"frachtberg_pm=%d" % [werte[&"frachtberg_pm"]])
+	# INV-2: `horizont_s` ist optional in der Klasse-B-Datei; `vorlauf_s` von Ereignisse muss größer sein.
+	if _vorlauf_s > 0 and d.has("horizont_s"):
+		var h: GanzzahlErgebnis = Ganzzahl.lesen(d["horizont_s"])
+		if not h.ok:
+			var h_art: StringName = Verstoss.ART_BEREICH if h.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+			return Verstoss.neu(stufe, h_art, abschnitt, &"horizont_s")
+		if _vorlauf_s <= h.wert:
+			return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_VORLAUF,
+					"vorlauf_s=%d horizont_s=%d" % [_vorlauf_s, h.wert])
 	return null
 
 
@@ -132,7 +153,7 @@ func _stufe_1(buendel: Dictionary) -> Verstoss:
 
 
 # Stufe 2: Inhalt. Erweiterungspunkt: weitere Abschnitte kommen mit den Stories ihrer Systeme.
-func _stufe_2(buendel: Dictionary) -> Verstoss:
+func _stufe_2(buendel: Dictionary, protokoll: Array[Verstoss]) -> Verstoss:
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(buendel.get(_VERSION_FELD))
 	if not buendel.has(_VERSION_FELD):
 		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, &"", StringName(_VERSION_FELD))
@@ -140,7 +161,12 @@ func _stufe_2(buendel: Dictionary) -> Verstoss:
 		# Überlauf aus int64 ist `bereich`, jeder Grammatikverstoß `nicht_ganzzahlig` (ADR-0004 Abschnitt 2).
 		var art: StringName = Verstoss.ART_BEREICH if version.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
 		return Verstoss.neu(_STUFE_INHALT, art, &"", StringName(_VERSION_FELD))
-	return _pruefe_welt(buendel[_WELT] as Dictionary)
+	var v: Verstoss = _pruefe_welt(buendel[_WELT] as Dictionary)
+	if v == null and buendel.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
+		var haefen: Array = (buendel[_WELT] as Dictionary)["haefen"] as Array
+		v = EreignisRegelnPruefung.pruefen(buendel[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary,
+				horizont_vorgabe_s, haefen.size(), protokoll)
+	return v
 
 
 # Abschnitt `welt` in der Reihenfolge der Regel 13.

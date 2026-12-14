@@ -25,6 +25,9 @@ const ART_REGION_OHNE_HAFEN: StringName = &"region_ohne_hafen"
 const ART_DISTANZ_TABELLE: StringName = &"distanz_tabelle"
 ## Art: Eine Querbedingung zwischen Werten ist verletzt (Stufen 3 bis 5); `feld` nennt die Bedingung, `kennung` die Werte.
 const ART_INVARIANTE: StringName = &"invariante"
+## Art: Eine nummerierte Prüfung eines Systemabschnitts ist verletzt (Stufen 2 und 3); `pruefnummer` nennt sie, `feld` das
+## Feld, `kennung` den Schlüssel des Eintrags (Ereignisse: Schlüssel des Anlasses) oder die Werte.
+const ART_REGEL: StringName = &"regel"
 
 ## Stufe der Prüfreihenfolge (1 bis 6).
 var stufe: int = 0
@@ -36,15 +39,18 @@ var abschnitt: StringName = &""
 var feld: StringName = &""
 ## Kennung des Eintrags als Text; bei einer Distanz `"hafen_a:hafen_b"`; `""` ohne Eintrag.
 var kennung: String = ""
+## Nummer der verletzten Prüfung aus dem GDD des Systems (Art `regel`); 0 bei den übrigen Arten.
+var pruefnummer: int = 0
 
 
 ## Baut einen Verstoß.
 static func neu(p_stufe: int, p_art: StringName, p_abschnitt: StringName = &"",
-		p_feld: StringName = &"", p_kennung: String = "") -> Verstoss:
+		p_feld: StringName = &"", p_kennung: String = "", p_pruefnummer: int = 0) -> Verstoss:
 	var v: Verstoss = Verstoss.new()
 	v.stufe = p_stufe
 	v.art = p_art
 	v.abschnitt = p_abschnitt
 	v.feld = p_feld
 	v.kennung = p_kennung
+	v.pruefnummer = p_pruefnummer
 	return v
