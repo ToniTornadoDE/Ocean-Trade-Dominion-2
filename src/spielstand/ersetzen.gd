@@ -13,6 +13,12 @@
 ## Platzes bleiben bis auf Generation, `journal_basis`, Sicherungsnummer und Prüfsumme
 ## unverändert. Jedes Ende meldet [signal ersetzt] mit dem Ergebnis.
 ##
+## Wartet ein Journal-Eintrag auf seine Bestätigung ([method Journal.eintrag_offen]), beginnt das
+## Ersetzen erst nach dessen Bestätigung oder Scheitern, oder wenn der Host [method frist_abgelaufen]
+## meldet (AC-33). Mit dem Beginn sperrt es Platz und Journal ([method Spielstand.ersetzen_sperren]);
+## danach lehnt der Kern jedes Spielerkommando bis zum Neuladen ab. Endet das Ersetzen ohne
+## Neuladen, fällt die Sperre wieder.
+##
 ## Scheitern (GDD Edge Cases, AC-32; ADR-0002 §18): Ist der erste Platz bestätigt, trägt der
 ## lokale Speicher schon den Stand des Blocks; scheitert danach der zweite Platz oder die
 ## Journal-Transaktion, folgt auf [signal ersetzt] (`gescheitert`) ebenfalls
@@ -38,7 +44,7 @@ const _FELD_SICHERUNGSNUMMER: int = 5
 const _EINTRAG_OFFSET_GENERATION: int = 8
 const _EINTRAG_OFFSET_PRUEFSUMME: int = 24
 
-enum _Schritt { RUHT, BEANSPRUCHEN, PLATZ_ERSTER, PLATZ_ZWEITER, JOURNAL }
+enum _Schritt { RUHT, WARTEN, BEANSPRUCHEN, PLATZ_ERSTER, PLATZ_ZWEITER, JOURNAL }
 
 var _spielstand: Spielstand
 var _adapter: SpeicherAdapter
@@ -81,11 +87,20 @@ func ersetzen(pruefung: ImportPruefung) -> int:
 	if _ersetzen_id < 0 or _offene_id < 0:
 		return -1
 	_pruefung = pruefung
-	_schritt = _Schritt.BEANSPRUCHEN
-	_adapter.fertig.connect(_on_fertig)
-	# Zustand vor dem Aufruf gesetzt: der Fake meldet noch innerhalb des Aufrufs.
-	_adapter.beanspruchen(_offene_id, not pruefung.eintraege.is_empty())
+	var journal: Journal = _spielstand.journal()
+	if journal != null and journal.eintrag_offen():
+		_schritt = _Schritt.WARTEN
+		journal.angehaengt.connect(_on_eintrag_beendet)
+		return _ersetzen_id
+	_beginnen()
 	return _ersetzen_id
+
+
+## Die Frist des offenen Journal-Eintrags ist abgelaufen ([signal JournalFrist.haengt_gemeldet]):
+## Das Ersetzen beginnt, auch wenn der Eintrag noch nicht beantwortet ist. Ohne Wartezustand ohne Wirkung.
+func frist_abgelaufen() -> void:
+	if _schritt == _Schritt.WARTEN:
+		_beginnen()
 
 
 ## Der Platz des Blocks mit neuer Generation, `journal_basis` und Sicherungsnummer; die
@@ -113,6 +128,23 @@ static func eintrag_umstempeln(eintrag: PackedByteArray, generation: int) -> Pac
 
 static func _feld(index: int) -> int:
 	return 4 + 8 * index
+
+
+# Sperrt, beansprucht die neue Generation. Zustand vor dem Aufruf gesetzt: der Fake meldet noch innerhalb des Aufrufs.
+func _beginnen() -> void:
+	var journal: Journal = _spielstand.journal()
+	if journal != null and journal.angehaengt.is_connected(_on_eintrag_beendet):
+		journal.angehaengt.disconnect(_on_eintrag_beendet)
+	_spielstand.ersetzen_sperren()
+	_schritt = _Schritt.BEANSPRUCHEN
+	_adapter.fertig.connect(_on_fertig)
+	_adapter.beanspruchen(_offene_id, not _pruefung.eintraege.is_empty())
+
+
+func _on_eintrag_beendet(_auftrag_id: int, _log_index: int, _ergebnis: StringName) -> void:
+	var journal: Journal = _spielstand.journal()
+	if _schritt == _Schritt.WARTEN and (journal == null or not journal.eintrag_offen()):
+		_beginnen()
 
 
 func _on_fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray) -> void:
@@ -172,6 +204,8 @@ func _ende(ergebnis: StringName) -> void:
 	var neu_laden: bool = ergebnis == &"ok" or (ergebnis == &"gescheitert"
 			and (_schritt == _Schritt.PLATZ_ZWEITER or _schritt == _Schritt.JOURNAL))
 	_adapter.fertig.disconnect(_on_fertig)
+	if not neu_laden and ergebnis != &"woanders_geoeffnet":
+		_spielstand.ersetzen_freigeben()
 	_schritt = _Schritt.RUHT
 	_pruefung = null
 	ersetzt.emit(_ersetzen_id, ergebnis)

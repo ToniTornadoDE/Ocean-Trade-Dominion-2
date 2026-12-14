@@ -1394,8 +1394,8 @@ stories:
     name: "Mit dem Kern — Ersetzen nach Import"
     file: "production/epics/spielstand/story-034-kern-ersetzen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf spielstand-033"
-    completed: ""
+    completed: "2026-12-13"

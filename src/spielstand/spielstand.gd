@@ -23,6 +23,7 @@ var _ohne_speicher: bool = false
 var _gesperrt: bool = false
 var _laden_gescheitert: bool = false
 var _speicher_voll: bool = false
+var _ersetzen_sperre: bool = false
 
 
 ## Meldet eine Quelle an; der Host tut das vor `laden_starten`. Ein anderer Schlüssel als
@@ -127,6 +128,25 @@ func welt_bestaetigt() -> void:
 func status() -> SpeicherStatus.Wert:
 	var nicht_gesichert: bool = _schreiber != null and _schreiber.nicht_gesichert()
 	return SpeicherStatus.auswerten(_ohne_speicher, _gesperrt, _speicher_voll, nicht_gesichert)
+
+
+## Das Ersetzen nach Import hat begonnen (Regel 17, AC-33): Platz und Journal nehmen nichts mehr an, bis der Host
+## neu lädt; der Kern lehnt dann jedes Spielerkommando mit `nicht_gesichert` ab. Die Sperre ändert
+## [method schreiben_gesperrt] und den Status nicht, damit das Ersetzen selbst weiterschreiben kann.
+func ersetzen_sperren() -> void:
+	_ersetzen_sperre = true
+	_sperre_anwenden()
+
+
+## Hebt die Sperre des Ersetzens auf, wenn es ohne Neuladen endet (der erste Platz scheiterte, die alte Welt gilt weiter).
+func ersetzen_freigeben() -> void:
+	_ersetzen_sperre = false
+	_sperre_anwenden()
+
+
+## Gilt die Sperre des Ersetzens ([method ersetzen_sperren])?
+func ersetzen_gesperrt() -> bool:
+	return _ersetzen_sperre
 
 
 ## Schreibt der Spielstand gerade weder Plätze noch Journal-Einträge (Ohne Speicher, Gesperrt,
@@ -265,7 +285,7 @@ static func reservierte_schluessel_finden(fachsystem_schluessel: Array[StringNam
 
 
 func _sperre_anwenden() -> void:
-	var gesperrt: bool = schreiben_gesperrt()
+	var gesperrt: bool = schreiben_gesperrt() or _ersetzen_sperre
 	if _schreiber != null:
 		_schreiber.gesperrt = gesperrt
 	if _journal != null:
