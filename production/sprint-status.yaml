@@ -1778,11 +1778,11 @@ stories:
     name: "Regeldaten ereignisse laden und prüfen (Prüfungen 1 bis 7)"
     file: "production/epics/ereignisse/story-001-regeldaten-laden-und-pruefen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
     blocker: "nach brennpunkte-001 (src/welt/); Abschnitt in der Quelldatei erst nach weltdaten-026"
-    completed: ""
+    completed: "2026-12-14"
   - id: "simulationskern-055"
     name: "Kern meldet arbeit_offen"
     file: "production/epics/simulationskern/story-055-kern-arbeit-offen.md"

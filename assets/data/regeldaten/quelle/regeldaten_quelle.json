@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "1",
+ "regeldaten_version": "2",
  "welt": {
   "regionen": [
    {
@@ -449,6 +449,86 @@
     "geschwindigkeit": "1800",
     "kaufpreis": "24000000",
     "betriebskosten_tag": "2600000"
+   }
+  ]
+ },
+ "ereignisse": {
+  "vorlauf_s": "176400",
+  "nachlauf_s": "259200",
+  "ereignis_takt_s": "86400",
+  "streu_pm": "500",
+  "anlaesse": [
+   {
+    "schluessel": "ernte",
+    "name_key": "ereignis.anlass.ernte",
+    "richtung": "schub",
+    "f_min": "1300",
+    "f_max": "1700",
+    "f_schritt": "50",
+    "d_min": "129600",
+    "d_max": "259200",
+    "d_schritt": "21600",
+    "gewicht": "10"
+   },
+   {
+    "schluessel": "handelsabkommen",
+    "name_key": "ereignis.anlass.handelsabkommen",
+    "richtung": "schub",
+    "f_min": "1200",
+    "f_max": "1400",
+    "f_schritt": "50",
+    "d_min": "172800",
+    "d_max": "302400",
+    "d_schritt": "21600",
+    "gewicht": "10"
+   },
+   {
+    "schluessel": "hafenmesse",
+    "name_key": "ereignis.anlass.hafenmesse",
+    "richtung": "schub",
+    "f_min": "1400",
+    "f_max": "1800",
+    "f_schritt": "50",
+    "d_min": "86400",
+    "d_max": "216000",
+    "d_schritt": "21600",
+    "gewicht": "25"
+   },
+   {
+    "schluessel": "hafenstreik",
+    "name_key": "ereignis.anlass.hafenstreik",
+    "richtung": "flaute",
+    "f_min": "500",
+    "f_max": "700",
+    "f_schritt": "50",
+    "d_min": "86400",
+    "d_max": "216000",
+    "d_schritt": "21600",
+    "gewicht": "25"
+   },
+   {
+    "schluessel": "sturmsaison",
+    "name_key": "ereignis.anlass.sturmsaison",
+    "richtung": "flaute",
+    "f_min": "500",
+    "f_max": "800",
+    "f_schritt": "50",
+    "d_min": "86400",
+    "d_max": "216000",
+    "d_schritt": "21600",
+    "gewicht": "20"
+   },
+   {
+    "schluessel": "zollstreit",
+    "name_key": "ereignis.anlass.zollstreit",
+    "richtung": "flaute",
+    "f_min": "650",
+    "f_max": "850",
+    "f_schritt": "50",
+    "d_min": "129600",
+    "d_max": "259200",
+    "d_schritt": "21600",
+    "gewicht": "10"
    }
   ]
  }

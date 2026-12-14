@@ -1,7 +1,7 @@
 # Story 001: Regeldaten `ereignisse` laden und prüfen (Prüfungen 1 bis 7)
 
 > **Epic**: Ereignisse (klein)
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -62,10 +62,12 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 
 - `src/systeme/ereignisse/regeln/ereignis_regeln.gd`
 - `src/systeme/ereignisse/regeln/ereignis_regeln_pruefung.gd`
-- `assets/data/` (Abschnitt `ereignisse` der Regeldaten Klasse A, Startwerte `EV-R0`) — OFFEN, siehe Completion Notes
+- `assets/data/regeldaten/quelle/regeldaten_quelle.json` (Abschnitt `ereignisse`, Startwerte `EV-R0`, Version 2) und die Werkzeugausgabe `assets/data/regeldaten/regeldaten.json`, `abdruecke.json`
 - `src/welt/welt_schema.gd`, `src/welt/lader.gd`, `src/welt/verstoss.gd`, `src/welt/lade_befund.gd` (Schema, Einbindung, Art `regel` mit `pruefnummer`)
 - `tests/fixtures/ereignisse/ev_r0.json` (Fixture `EV-R0`; diese Story legt sie an, Story 003 nutzt sie weiter)
 - `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd`
+- `tests/integration/ereignisse/ereignisse_regeldaten_bestand_test.gd` (echter Bestand)
+- `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (Abdruck-Test auf zwei Versionen angepasst)
 
 ---
 
@@ -82,6 +84,7 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 - Logic: `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd` — must exist and pass
 
 **Status**: [x] Created, passing (2026-12-14)
+Echt-Bestand: `tests/integration/ereignisse/ereignisse_regeldaten_bestand_test.gd` (3 Tests, grün).
 
 ---
 
@@ -104,4 +107,11 @@ Der Lader liest den Regeldaten-Teil des Systems: Anlassliste, `vorlauf_s`, `nach
 - Prüfung 6 „Weltdaten ohne Hafen“: Der Lader meldet leere Weltdaten schon als `tabelle_leer`; der Fall wird deshalb direkt gegen `EreignisRegelnPruefung.pruefen` getestet.
 - Die Ereignis-Phasen (`ereignis_planen` usw.) liest diese Story nicht; sie gehören zu Story 002.
 
-**Offen**: Eintrag `ereignisse` in `regeldaten_quelle.json` (Fixture `ev_r0.json` ist die Vorlage, Abdruck vom Werkzeug); danach `/story-done` erneut.
+## Übertrag abgeschlossen (dev-story S15-11, 2026-12-14)
+
+- Abschnitt `ereignisse` (Inhalt von `ev_r0.json`) in `regeldaten_quelle.json` eingetragen; Werkzeuglauf `bauen.gd` ohne `--nur-pruefen` schrieb `regeldaten.json`, `abdruecke.json`.
+- **Version 1 auf 2 erhöht**: Das Werkzeug lehnt einen neuen Abschnitt bei gleicher Version ab („Abschnitt ereignisse ist neu; Regeldaten geändert, Version erhöhen“). `abdruecke.json` führt jetzt zwei Einträge; der Abschnitt `welt` hat unverändert denselben Abdruck.
+- `weltdaten_mvp_bestand_test.gd` (Bahn R): Test „Abdruck und Version“ erwartet nun zwei Versionen und prüft den letzten Eintrag. Sonst unverändert; der Byte-Gleichheits-Test ist grün.
+- Neuer Test auf den echten Bestand: `tests/integration/ereignisse/ereignisse_regeldaten_bestand_test.gd` (lädt ohne Verstoß, ohne Protokolleintrag, 6 Anlässe in Schlüsselreihenfolge, Prüfungen 1 bis 7 ohne Warnung).
+- Lagen, Häfen, Distanzen, Bögen unberührt. Gesamtsuite: 1983 Tests, 0 Fehler (Exit 0).
+- Offen: keine. Die Werte sind die Startwerte `EV-R0` und gelten wie die Karte als vorläufig.

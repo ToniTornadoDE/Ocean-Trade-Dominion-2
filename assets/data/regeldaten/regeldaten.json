@@ -1,5 +1,86 @@
 {
-	"regeldaten_version": "1",
+	"ereignisse": {
+		"abdruck": "424a745a5dffddfa833bde4c1d17f7988f787e3a8f76540ec3a46ce7c48692d5",
+		"anlaesse": [
+			{
+				"d_max": "259200",
+				"d_min": "129600",
+				"d_schritt": "21600",
+				"f_max": "1700",
+				"f_min": "1300",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.ernte",
+				"richtung": "schub",
+				"schluessel": "ernte"
+			},
+			{
+				"d_max": "302400",
+				"d_min": "172800",
+				"d_schritt": "21600",
+				"f_max": "1400",
+				"f_min": "1200",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.handelsabkommen",
+				"richtung": "schub",
+				"schluessel": "handelsabkommen"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "1800",
+				"f_min": "1400",
+				"f_schritt": "50",
+				"gewicht": "25",
+				"name_key": "ereignis.anlass.hafenmesse",
+				"richtung": "schub",
+				"schluessel": "hafenmesse"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "700",
+				"f_min": "500",
+				"f_schritt": "50",
+				"gewicht": "25",
+				"name_key": "ereignis.anlass.hafenstreik",
+				"richtung": "flaute",
+				"schluessel": "hafenstreik"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "800",
+				"f_min": "500",
+				"f_schritt": "50",
+				"gewicht": "20",
+				"name_key": "ereignis.anlass.sturmsaison",
+				"richtung": "flaute",
+				"schluessel": "sturmsaison"
+			},
+			{
+				"d_max": "259200",
+				"d_min": "129600",
+				"d_schritt": "21600",
+				"f_max": "850",
+				"f_min": "650",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.zollstreit",
+				"richtung": "flaute",
+				"schluessel": "zollstreit"
+			}
+		],
+		"ereignis_takt_s": "86400",
+		"nachlauf_s": "259200",
+		"streu_pm": "500",
+		"vorlauf_s": "176400"
+	},
+	"regeldaten_version": "2",
 	"welt": {
 		"abdruck": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303",
 		"distanzen": [

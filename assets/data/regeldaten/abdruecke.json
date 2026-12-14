@@ -5,6 +5,13 @@
 				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303"
 			},
 			"regeldaten_version": "1"
+		},
+		{
+			"abdruecke": {
+				"ereignisse": "424a745a5dffddfa833bde4c1d17f7988f787e3a8f76540ec3a46ce7c48692d5",
+				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303"
+			},
+			"regeldaten_version": "2"
 		}
 	]
 }
