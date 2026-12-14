@@ -58,6 +58,20 @@ static func waehlen(wahl: StringName, warteschlange: Array[EngpassZustand.Engpas
 	return beste
 
 
+## Alterssicherung (Story 014; GDD Regel 8): die Schiffe mit Wartezeit `jetzt − anfrage_t` von
+## mindestens [param stau_dauer_s] (die Schwelle gehört dazu), früheste `anfrage_t` zuerst, dann
+## kleinere `quelle`. Liest nur; die Menge wird nie gespeichert.
+static func ueber_alter(warteschlange: Array[EngpassZustand.EngpassAnfrage], jetzt: int,
+		stau_dauer_s: int) -> Array[EngpassZustand.EngpassAnfrage]:
+	var alte: Array[EngpassZustand.EngpassAnfrage] = []
+	for a: EngpassZustand.EngpassAnfrage in warteschlange:
+		if jetzt - a.anfrage_t >= stau_dauer_s:
+			alte.append(a)
+	alte.sort_custom(func(a: EngpassZustand.EngpassAnfrage, b: EngpassZustand.EngpassAnfrage) -> bool:
+		return a.anfrage_t < b.anfrage_t if a.anfrage_t != b.anfrage_t else a.quelle < b.quelle)
+	return alte
+
+
 static func _kleiner(a: Array[int], b: Array[int]) -> bool:
 	for i: int in mini(a.size(), b.size()):
 		if a[i] != b[i]:

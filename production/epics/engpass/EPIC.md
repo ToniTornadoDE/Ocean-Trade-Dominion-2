@@ -62,7 +62,7 @@ Keine.
 | 011 | `kais_setzen`: Teilprüfung | Logic | Ready | ADR-0005 |
 | 012 | `kais_setzen`: Teilwirkung | Logic | Ready | ADR-0005 |
 | 013 | Grundsatz Am Kai: Ordnungen `zuerst_da`, `dichter_takt`, `wenig_arbeit` | Logic | Ready | ADR-0005 |
-| 014 | Alterssicherung | Logic | Ready | ADR-0005 |
+| 014 | Alterssicherung | Logic | Complete | ADR-0005 |
 | 015 | `grundsatz_setzen`: Prüfkette und Kommandoname | Logic | Ready | ADR-0005 |
 | 016 | `grundsatz_setzen`: Wirkung | Logic | Ready | ADR-0005 |
 | 017 | `lade_regeln` für Fracht | Logic | Ready | ADR-0005 |

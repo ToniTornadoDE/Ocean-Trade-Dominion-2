@@ -405,13 +405,32 @@ func zuweisen(besitzer: int, hafen: int) -> void:
 				_im_rueckruf.erase(schluessel_)
 
 
-## Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar] (Stories 009, 013):
-## die Ordnung des Grundsatzes Am Kai von [param besitzer] ([EngpassOrdnung]), gerechnet mit den
-## Werten im Moment der Zuweisung. Die Alterssicherung (Story 014) steht später davor.
+## Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar] (Stories 009, 013,
+## 014): zuerst die Alterssicherung ([method ueber_alter], früheste `anfrage_t`, dann `quelle`), sonst
+## die Ordnung des Grundsatzes Am Kai von [param besitzer] ([EngpassOrdnung]); beides gerechnet mit
+## den Werten im Moment der Zuweisung. Ohne Regeldaten (nur in Tests) gibt es keine Alterssicherung.
 func naechstes_schiff(besitzer: int, hafen: int, paar: EngpassZustand.EngpassPaar,
-		_jetzt: int) -> EngpassZustand.EngpassAnfrage:
+		jetzt: int) -> EngpassZustand.EngpassAnfrage:
+	if _regeldaten != null:
+		var alte: Array[EngpassZustand.EngpassAnfrage] = EngpassOrdnung.ueber_alter(
+				paar.warteschlange, jetzt, _regeldaten.stau_dauer_s)
+		if not alte.is_empty():
+			return alte[0]
 	var wahl: StringName = _geltende_wahl(besitzer, &"am_kai")
 	return EngpassOrdnung.waehlen(wahl, paar.warteschlange, hafen, _ordnung_quelle)
+
+
+## Die Schiffe der Warteschlange von [param paar], die zur Zeit [param jetzt] über die Alterssicherung
+## vorgehen (Wartezeit ab `stau_dauer_s`), als `quelle`-Werte in der Reihenfolge `anfrage_t`, `quelle`.
+## Liest nur; leer ohne Regeldaten.
+func ueber_alter(paar: EngpassZustand.EngpassPaar, jetzt: int) -> Array[int]:
+	var liste: Array[int] = []
+	if _regeldaten == null:
+		return liste
+	for a: EngpassZustand.EngpassAnfrage in EngpassOrdnung.ueber_alter(
+			paar.warteschlange, jetzt, _regeldaten.stau_dauer_s):
+		liste.append(a.schiff)
+	return liste
 
 
 ## Der Zustand, den dieser Abschnitt schreibt und liest.

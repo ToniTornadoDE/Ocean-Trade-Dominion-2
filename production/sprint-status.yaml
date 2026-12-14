@@ -2418,7 +2418,7 @@ stories:
     name: "Alterssicherung"
     file: "production/epics/engpass/story-014-alterssicherung.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-N2, Nachrücker; nach engpass-013"
