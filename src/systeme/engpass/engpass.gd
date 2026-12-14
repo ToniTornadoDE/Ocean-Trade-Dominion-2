@@ -19,8 +19,18 @@ const SCHLUESSEL: StringName = &"engpass"
 const VERSION: int = 1
 ## Kommandoart: Grundsatz setzen.
 const ART_GRUNDSATZ_SETZEN: StringName = &"grundsatz_setzen"
-## Ablehnungsgrund, solange die Prüfkette der Art fehlt (Story 015).
+## Ablehnungsgrund der Rümpfe, deren Prüfkette noch fehlt (`kais_setzen_pruefen`).
 const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
+## Ablehnungsgrund: das Fach gibt es nicht.
+const GRUND_FACH_UNBEKANNT: StringName = &"fach_unbekannt"
+## Ablehnungsgrund: die Wahl gibt es im Fach nicht.
+const GRUND_WAHL_UNBEKANNT: StringName = &"wahl_unbekannt"
+## Ablehnungsgrund: die Wahl gilt schon.
+const GRUND_WAHL_UNVERAENDERT: StringName = &"wahl_unveraendert"
+## Schlüssel `fach` in den Nutzdaten von `grundsatz_setzen`.
+const NUTZ_FACH: String = "fach"
+## Schlüssel `wahl` in den Nutzdaten von `grundsatz_setzen`.
+const NUTZ_WAHL: String = "wahl"
 ## Ablehnungsgrund für eine fremde Kommandoart.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
@@ -171,6 +181,44 @@ func kopieren() -> Fachsystem:
 	return kopie
 
 
+# Erster Ablehnungsgrund von `grundsatz_setzen`; `&""` heißt angenommen. Liest nur, legt keinen
+# Eintrag an.
+func _grundsatz_grund(kommando: Kommando) -> StringName:
+	var fach: StringName = _nutz_name(kommando, NUTZ_FACH)
+	var wahlen: Array[StringName] = EngpassZustand.wahlen_des_fachs(fach)
+	if wahlen.is_empty():
+		return GRUND_FACH_UNBEKANNT
+	var wahl: StringName = _nutz_name(kommando, NUTZ_WAHL)
+	if not wahlen.has(wahl):
+		return GRUND_WAHL_UNBEKANNT
+	if _geltende_wahl(kommando.besitzer, fach) == wahl:
+		return GRUND_WAHL_UNVERAENDERT
+	return &""
+
+
+# Die geltende Wahl des Besitzers im Fach; ohne Eintrag gilt der Standard (erste Wahl).
+func _geltende_wahl(besitzer: int, fach: StringName) -> StringName:
+	var wahlen: Array[StringName] = EngpassZustand.wahlen_des_fachs(fach)
+	if not _zustand.grundsatz_besitzer().has(besitzer):
+		return wahlen[0]
+	var g: EngpassZustand.EngpassGrundsaetze = _zustand.grundsaetze(besitzer)
+	match fach:
+		&"am_kai":
+			return g.am_kai
+		&"beim_laden":
+			return g.beim_laden
+		_:
+			return g.bei_stau
+
+
+# Liest einen Namen aus den Nutzdaten (Text oder Name); fehlt er oder hat er eine andere Art, `&""`.
+func _nutz_name(kommando: Kommando, schluessel: String) -> StringName:
+	var wert: Variant = kommando.nutzdaten.get(schluessel, &"")
+	if wert is String or wert is StringName:
+		return StringName(wert as String)
+	return &""
+
+
 # Wahr, wenn alle drei Wahlen der Standard sind (dann wird der Besitzer nicht geschrieben).
 func _ist_standard(g: EngpassZustand.EngpassGrundsaetze) -> bool:
 	return g.am_kai == EngpassZustand.AM_KAI_WAHLEN[0] \
@@ -218,13 +266,18 @@ func kommandoarten() -> Array[StringName]:
 	return [ART_GRUNDSATZ_SETZEN]
 
 
-## Lehnt jede Art ab, bis die Prüfkette steht (Story 015). Wirkungsfrei, ohne Fehlermeldung.
+## Prüft ein Kommando; wirkungsfrei (ADR-0005 §4, §8): ändert weder Zustand noch Fehlerzähler, eine
+## Ablehnung zählt in E nur über den Kern und nur für den Spieler (ADR-0005 §13). `grundsatz_setzen`
+## liest `fach` und `wahl` aus den Nutzdaten (Text oder Name) und lehnt in dieser Reihenfolge ab:
+## `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `wahl_unveraendert`.
+## Eine fremde Art lehnt es mit `unbekannte_art` ab.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	ergebnis.angenommen = false
 	if kommando.art == ART_GRUNDSATZ_SETZEN:
-		ergebnis.grund = GRUND_NICHT_UMGESETZT
+		ergebnis.grund = _grundsatz_grund(kommando)
+		ergebnis.angenommen = ergebnis.grund == &""
 	else:
+		ergebnis.angenommen = false
 		ergebnis.grund = GRUND_UNBEKANNTE_ART
 	return ergebnis
 

@@ -94,6 +94,20 @@ class EngpassGrundsaetze extends RefCounted:
 		return g
 
 
+## Die Wahlen eines Fachs (`am_kai`, `beim_laden`, `bei_stau`), die erste ist der Standard; für ein
+## unbekanntes Fach leer.
+static func wahlen_des_fachs(fach: StringName) -> Array[StringName]:
+	match fach:
+		&"am_kai":
+			return AM_KAI_WAHLEN
+		&"beim_laden":
+			return BEIM_LADEN_WAHLEN
+		&"bei_stau":
+			return BEI_STAU_WAHLEN
+	var leer: Array[StringName] = []
+	return leer
+
+
 ## Wahr, wenn `besitzer` zwischen 1 und 255 liegt.
 static func besitzer_gueltig(besitzer: int) -> bool:
 	return besitzer >= BESITZER_MIN and besitzer <= BESITZER_MAX
