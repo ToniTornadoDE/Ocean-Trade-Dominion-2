@@ -35,6 +35,8 @@ const FEHLER_KOMMANDO: StringName = &"fracht_kommando_ohne_besitz"
 ## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 011, 012).
 const FEHLER_EREIGNIS: StringName = &"fracht_ereignis_nicht_behandelt"
 
+## Fehlerart: Posten ohne fahrende Ladung dieser Kennung (Story 020, AC-35; Schlüssel = Kennung).
+const FEHLER_POSTEN_UNBEKANNT: StringName = &"fracht_posten_unbekannt"
 ## Fehlerart: zwei eingereihte `fracht_entsteht` an einem Hafen im geladenen Stand (Schlüssel = Hafen).
 const FEHLER_ENTSTEHT_DOPPELT: StringName = &"fracht_entsteht_doppelt"
 ## Fehlerart: die Zufallsquelle liefert keine Ganzzahl (Schlüssel = Quelle der Ziehung, Story 026 AC-B1).
@@ -68,6 +70,8 @@ var _zufall_quelle: FrachtZufallsQuelle = null
 var _wegplan: WegplanCache = WegplanCache.new()
 ## [EngpassApi] für `lade_regeln` (Story 019); `null` heißt Standard-Regeln. Gesetzt im Hook `apis_verdrahten`.
 var _engpass: EngpassApi = null
+## Wirtschaft für `fracht_abgeliefert` (ADR-0005 §8); `null` meldet nichts.
+var _wirtschaft: WirtschaftApi = null
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -91,6 +95,13 @@ func apis_verdrahten(register: ApiRegister) -> void:
 ## Test-Naht: setzt die [EngpassApi] ohne [ApiRegister]; `null` stellt den Standard wieder her.
 func engpass_setzen(engpass: EngpassApi) -> void:
 	_engpass = engpass
+
+
+## Setzt die [WirtschaftApi] für `fracht_abgeliefert`; `null` meldet keine Ablieferung. Der Host meldet
+## Wirtschaft noch nicht an, darum holt [method apis_verdrahten] sie nicht (ein Fehlgriff im [ApiRegister]
+## wäre ein Startfehler); die Verdrahtung folgt, sobald der Host sie anmeldet.
+func wirtschaft_setzen(wirtschaft: WirtschaftApi) -> void:
+	_wirtschaft = wirtschaft
 
 
 ## Setzt die Weltdaten, aus denen der Wegplan die Distanzen liest (Story 015). Verwirft den Cache.
@@ -673,8 +684,17 @@ class Aufrufe:
 		return FrachtLaden.holen(_haus._zustand, plan, ls.besitzer, hafen, linie, richtung, frei, regeln)
 
 
-	func ladung_abgeben(_hafen: int, _posten: Array[Posten]) -> void:
-		return
+	## Gibt die Posten am tatsächlichen Hafen ab (Story 020, Regel 10): abgeliefert am Ziel, sonst wartend.
+	## Ein Posten ohne fahrende Ladung dieser Kennung zählt in F und wird verworfen, der Zustand bleibt.
+	func ladung_abgeben(hafen: int, posten: Array[Posten]) -> void:
+		var jetzt: int = _haus._lesesichten.laufzeit_s() if _haus._lesesichten != null else 0
+		for p: Posten in posten:
+			var l: Ladung = FrachtAblieferung.fahrende(_haus._zustand, p.kennung)
+			if l == null:
+				_haus.fehler_melden(FEHLER_POSTEN_UNBEKANNT, p.kennung)
+				continue
+			FrachtAblieferung.abgeben(_haus._zustand, _haus._wirtschaft, hafen, l, jetzt,
+					_haus.wegplan_lesen(l.besitzer))
 
 
 	func ladung_zurueck(_hafen: int, _posten: Array[Posten]) -> void:

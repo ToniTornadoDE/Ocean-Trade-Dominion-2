@@ -69,7 +69,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 017 | Wegplan nach Laden und Fork neu bauen | Integration | Ready | ADR-0002, ADR-0005 |
 | 018 | `ladung_holen`: Kandidaten und Ordnung | Logic | Complete | ADR-0005 |
 | 019 | `ladung_holen`: `lade_regeln` und Teilen | Integration | In Progress | ADR-0005 |
-| 020 | `ladung_abgeben` und Ablieferung | Logic | Ready | ADR-0005 |
+| 020 | `ladung_abgeben` und Ablieferung | Logic | Complete | ADR-0005 |
 | 021 | `ladung_zurueck` und `warten_seit` | Logic | Ready | ADR-0005 |
 | 022 | Lesesicht: wartende Mengen und Ablieferungen | Logic | Ready | ADR-0005 |
 | 023 | Lesesicht: Wegplan, Linien und Wegprüfung | Logic | Ready | ADR-0005 |
