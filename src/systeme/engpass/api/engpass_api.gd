@@ -1,0 +1,31 @@
+## Aufrufbare Schnittstelle von Engpass und Grundsätze für andere Fachsysteme (Engpass Story 003,
+## ADR-0005 §1 und §8, TR-engpass-002, TR-engpass-007). Abstrakt: Aufrufer kennen nur diese
+## Klasse, nie [Engpass]. Doubles sind konkrete Unterklassen, nie `mock()` auf dieser Klasse.
+##
+## Erlaubte Aufrufer nach der Matrix: Schiffe und Reisen (`kai_anfragen`, `kai_freigeben`,
+## `kai_verlassen`), Fracht (`lade_regeln`) und Investitionen (`kais_setzen_pruefen`,
+## `kais_setzen`, Teile von `kai_kaufen`; kein eigenes Kommando). Fehlaufrufe laufen über
+## [method Fachsystem.fehler_melden]. Ein Schiff ist seine `quelle` als Ganzzahl.
+##
+## VORLÄUFIG: Rückgabetypen von `kai_anfragen` und der Teilprüfung legen die Stories 008 und 011
+## endgültig fest; `wert_ersatz` (Story 018) fehlt noch.
+@abstract
+class_name EngpassApi
+extends RefCounted
+
+## Antwort auf `kai_anfragen` (GDD Regel 3).
+enum Antwort { AM_KAI, WARTEN }
+
+
+## Das Schiff [param schiff] fragt am Hafen [param hafen] einen Kai an (GDD Regel 3).
+@abstract func kai_anfragen(schiff: int, hafen: int) -> Antwort
+## Das Schiff gibt seinen Kai am Hafen frei; Wartende werden zugewiesen (GDD Regel 4).
+@abstract func kai_freigeben(schiff: int, hafen: int) -> void
+## Das wartende Schiff verlässt die Warteschlange des Hafens (GDD Regel 5).
+@abstract func kai_verlassen(schiff: int, hafen: int) -> void
+## Teilprüfung von `kai_kaufen`: ohne Wirkung; der Grund steht in [member PruefErgebnis.grund].
+@abstract func kais_setzen_pruefen(hafen: int, zahl: int) -> PruefErgebnis
+## Teilwirkung von `kai_kaufen`: setzt die Kaizahl am Hafen (GDD Regel 6).
+@abstract func kais_setzen(hafen: int, zahl: int) -> void
+## Lade-Regeln für [param besitzer] am Hafen [param hafen] (GDD Regel 12).
+@abstract func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln

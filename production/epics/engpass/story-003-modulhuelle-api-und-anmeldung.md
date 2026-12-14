@@ -1,12 +1,12 @@
 # Story 003: Modulhülle `Engpass`, `EngpassApi` und Anmeldung beim Kern
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -67,6 +67,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 
 - `src/systeme/engpass/engpass.gd`
 - `src/systeme/engpass/api/engpass_api.gd`
+- `src/systeme/engpass/api/lade_regeln.gd` (neu: Wert mit drei Feldern, Regel 12)
 - `tests/integration/engpass/engpass_modulvertrag_test.gd`
 
 ---
@@ -83,7 +84,7 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_modulvertrag_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 13 Tests grün
 
 ---
 
@@ -92,3 +93,17 @@ Das System tritt beim Kern nur als Unterklasse von `Fachsystem` auf. Die Story b
 - Depends on: `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/engpass/story-001-regeldaten-pruefen.md`; `production/epics/schiffe/story-007-modulhuelle-api-und-anmeldung.md` (`SchiffeApi` mit `kai_zugewiesen(schiff)`; beide Systeme holen die API des anderen in `apis_verdrahten`, ADR-0005 §1)
 - Unlocks: `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`, `production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf Schiffe Story 007 ist echt und bleibt bestehen, denn diese Hülle holt im Hook `apis_verdrahten` eine typisierte `SchiffeApi`. Den früheren Zyklus mit Schiffe Story 007 löst die Gegenrichtung: Schiffe Story 007 hängt nicht mehr am Epic `engpass`, weil sie `EngpassApi` nicht braucht. Schiffe Story 006 und die Integrationsstories von Schiffe warten nur noch auf diese Story, nicht auf das ganze Epic.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Alle 4 AC durch `tests/integration/engpass/engpass_modulvertrag_test.gd` belegt (13 Tests grün); Architektur-Scan und `fehler_melden`-Test einzeln grün.
+
+**Entscheidungen**
+- `Engpass._init(einstellungen, regeldaten, welt: WeltLeser)`; `SchiffeApi` nur im Hook `apis_verdrahten`; Fork-Kopie unverdrahtet.
+- `EngpassApi` mit `enum Antwort { AM_KAI, WARTEN }` (vorläufig, Story 008); Teilprüfung heißt `kais_setzen_pruefen(hafen, zahl) -> PruefErgebnis`; `lade_regeln` liefert `LadeRegeln` (wahl, hoechstmenge_teu, umstieg_grenze_teu; `KEINE = -1`).
+- Hülle implementiert die API über die innere Fassade `Aufrufe`, kein anderes System nennt die konkrete Klasse.
+- `kommando_pruefen` lehnt `grundsatz_setzen` mit `nicht_umgesetzt`, fremde Arten mit `unbekannte_art` ab.
+
+**Offen**: `kais_setzen(hafen, zahl)` hat laut Story keinen Besitzer-Parameter, das GDD setzt `kais` aber je Besitzer; Story 012 klärt das. `wert_ersatz` fehlt in der API (Story 018). Kein `/code-review`-Lauf nach SKILL.md, nur Selbstprüfung.
