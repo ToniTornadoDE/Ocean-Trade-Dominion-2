@@ -35,6 +35,7 @@
 - [ ] `laden_starten` wird erst nach den Anmeldungen und nur einmal je Start gerufen.
 
 ---
+- [ ] **AC-B1** (aus host/009, Koordinator 2026-12-14) `platz_schreiber_bauen` erhält dieselbe `HostUhr`-Instanz, die der Kern bekam (`Host.Ergebnis.uhr`); Identitätsvergleich im Test.
 
 ## Implementation Notes
 

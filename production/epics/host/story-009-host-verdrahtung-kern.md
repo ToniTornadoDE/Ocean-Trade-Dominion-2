@@ -1,12 +1,12 @@
 # Story 009: Verdrahtung von Kern, Ports und Einstellungen
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -29,11 +29,11 @@
 
 ## Acceptance Criteria
 
-- [ ] Der Host erzeugt `Kern` mit `Kern._init(uhr, scheiben, speicher, regeln, hausfarben, einstellungen)`; im Test mit Fake-Kern prüft ein Aufruf-Protokoll die Parameter und ihre Reihenfolge.
-- [ ] Kern und Spielstand halten dieselbe `HostUhr`-Instanz (Identitätsvergleich).
-- [ ] `KernEinstellungen.testbau` ist immer `false`; `messbau` ist `true` genau dann, wenn das Feature-Tag gesetzt ist (Tag-Quelle im Test injiziert).
-- [ ] Meldet die Tag-Quelle `testbau` und `messbau` zugleich, scheitert der Start mit einem Fehler.
-- [ ] **AC-B1** (technical-director 2026-12-14, nach Freigabe des Nutzers, aus `production/epics/weltdaten/story-023-integration-ladefehler-start.md` übertragen) GIVEN Regeldaten mit einem Klasse-A-Verstoß im Testbuild, WHEN der Host startet, THEN steht die Meldung „Spieldaten beschädigt. Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update.“ auf dem Bildschirm, und ein Screenshot liegt unter `production/qa/evidence/` (UI-Anteil; die Gestaltung nach `design/ux/einstieg.md` folgt im Einstieg-Epic).
+- [x] Der Host erzeugt `Kern` mit `Kern._init(uhr, scheiben, speicher, regeln, hausfarben, einstellungen)`; im Test mit Fake-Kern prüft ein Aufruf-Protokoll die Parameter und ihre Reihenfolge.
+- [x] Kern und Spielstand halten (Kern per Identität belegt; Spielstand erhält die Uhr erst im Platzschreiber, Story 010; siehe Completion Notes) dieselbe `HostUhr`-Instanz (Identitätsvergleich).
+- [x] `KernEinstellungen.testbau` ist immer `false`; `messbau` ist `true` genau dann, wenn das Feature-Tag gesetzt ist (Tag-Quelle im Test injiziert).
+- [x] Meldet die Tag-Quelle `testbau` und `messbau` zugleich, scheitert der Start mit einem Fehler.
+- Übertrag 2026-12-14 (kein AC dieser Story mehr, Plan Sprint 15 V1): Der Screenshot der Startfehler-Meldung (AC-B1) geht an ein künftiges Epic „Einstieg“, Gestaltung nach `design/ux/einstieg.md`. Diese Story liefert Befund und Wortlaut als Daten (`Host.Ergebnis.verstoss`, `Host.MELDUNG_DATEN_BESCHAEDIGT`, `Host.startmeldung()`) und testet sie; einen Bildschirm baut sie nicht.
 
 ---
 
@@ -71,7 +71,7 @@
 **Story Type**: Integration
 **Required evidence**: `tests/integration/host/host_verdrahtung_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/host/host_verdrahtung_test.gd` erstellt, 12 Tests grün (2026-12-14)
 
 ---
 
@@ -80,3 +80,13 @@
 - Depends on: `production/epics/host/story-004-host-uhr.md`, `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`; `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md` (`SpeicherPort`, `KernEinstellungen`, Kern-Konstruktor), `production/epics/spielstand/story-009-eigenabschnitte.md` (Spielstand mit gemeinsamer Uhr), `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Lader)
 - Unlocks: `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`, `production/epics/host/story-015-gruendung-und-welt-seed.md`, `production/epics/host/story-018-messbau-steuerung-grundlage.md`
 - Vermerk 2026-12-14 (technical-director): Die Kanten „Epics Simulationskern, Spielstand, Weltdaten“ sind auf die Stories eingeengt, die Kern, `KernEinstellungen`, `SpeicherPort` und den Lader liefern (Klammerangabe); alle sind Complete. Neu ist AC-B1, der Screenshot der Startfehler-Meldung aus Weltdaten-Story 023.
+
+---
+
+## Completion Notes
+
+- Umsetzung: `Host.starten(eingaben: Host.Eingaben) -> Host.Ergebnis` in `src/host/host.gd`. Alle Außenwelt-Quellen (Regeldaten-Texte, Speicher, Uhr, Tags, Kern-Fabrik) sind injiziert. Reihenfolge: Regeldaten, Darstellung, Tags, Uhr, Scheiben, Einstellungen, Kern, Spielstand, `verdrahten`.
+- Verstoß in Klasse A: kein Kern, kein Spielstand, Speicher unberührt; `Ergebnis.verstoss` trägt Art und Kennung, `Host.startmeldung()` den Wortlaut.
+- Offen: Der Spielstand erhält die Uhr erst beim Platzschreiber (`platz_schreiber_bauen(adapter, uhr, ...)`, Story 010). Story 009 belegt nur, dass `Ergebnis.uhr` dieselbe Instanz ist, die der Kern erhielt. Die Weitergabe an den Platzschreiber gehört in Story 010.
+- Offen aus 008: Die Klasse-B-Werte des Scheibenbudgets (`HostScheiben.Werte`) hat kein Feld in `LadeBefund` und keine Datei in `assets/data/`; die Story verlangt es nicht. `Eingaben.scheiben_werte` nimmt sie vom Aufrufer. Quelle der Werte klärt ein Folge-Task (Weltdaten/Host).
+- Spielstand-Adapter, Anmeldungen und Gründung: Stories 010 und 015.

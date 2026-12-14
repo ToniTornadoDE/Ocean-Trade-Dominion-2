@@ -1742,11 +1742,11 @@ stories:
     name: "Verdrahtung von Kern, Ports und Einstellungen"
     file: "production/epics/host/story-009-host-verdrahtung-kern.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf host-008; AC-B1 über V1 übertragen; nach simulationskern-054 Teil A mergen"
-    completed: ""
+    completed: "2026-12-14"
   - id: "weltdaten-027"
     name: "Vorläufiger MVP-Quelldatenbestand mit Kartenbild"
     file: "production/epics/weltdaten/story-027-vorlaeufiger-mvp-quelldatenbestand.md"
