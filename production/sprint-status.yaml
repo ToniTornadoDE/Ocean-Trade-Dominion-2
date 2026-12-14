@@ -2078,7 +2078,7 @@ stories:
     name: "Formeln anlass_wahl, faktor_dauer und abstand_plan"
     file: "production/epics/ereignisse/story-005-formeln-anlass-faktor-abstand.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-11; nach ereignisse-004 (ereignis_formeln.gd)"
