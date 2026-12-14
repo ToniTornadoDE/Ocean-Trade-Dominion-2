@@ -1,12 +1,12 @@
 # Story 007: Weltplan, erste Planung und `ereignis_planen`
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -46,6 +46,28 @@ In `startzustand_anlegen` legt das System das Stammobjekt Weltplan an (Besitzer 
 - Die Sperre liest nur den eigenen Zustand (Angekündigt oder Aktiv).
 - Ereignisse tragen keine Tag-Liste (AC-9 der Kern-GDD, ADR-0005 §10).
 
+### Entscheidung TD 2026-12-14 (Folgeplan und Weltplan-Quelle; Befund Bahn V)
+
+**Frage 1: Wie kommen `ereignis_beginn` und `ereignis_ende` in die Warteschlange? Entscheidung: Option A, mit fester Identität.**
+
+- Nach jedem Ereignis eines Systems im Folgeplan (`Kern.ereignisplan_anmelden`) reiht der Kern jeden Eintrag aus `geplante_ereignisse()` ein, der (a) noch nicht in der Warteschlange steht, (b) nicht das laufende Ereignis ist und (c) einen Schlüssel größer als den des laufenden Ereignisses hat. Die Phase kommt je Art aus `ereignisphasen()`; fehlt sie, meldet der Kern `ereignisphase_fehlt` wie in `_plan_einreihen`.
+- **Identität** eines Eintrags ist `(art, quelle, nummer)`, nicht die Zeit. Grund: `_nach_naechster_sekunde_verschieben` ändert `ereignis.zeit` in der Schlange; ein Vergleich über die Zeit reihte ein verschobenes Ereignis doppelt ein. Einträge, die (b) oder (c) nicht erfüllen, überspringt der Kern ohne Fehlerzähler (AC-10: F bleibt unverändert).
+- **Pflicht für Ereignisse (diese Story und Story 008):** `geplante_ereignisse()` liefert das nächste `ereignis_planen` sowie je angekündigtem Ereignis sein `ereignis_beginn` und je aktivem sein `ereignis_ende`, alle mit `quelle` = W und **`nummer` = k** des betroffenen Ereignisses (für `ereignis_planen` die Planungsnummer, die es ausführen wird). Grund: `ereignis_beginn` und `ereignis_ende` haben beide Phase 4 (ADR-0005 §5); ohne `nummer` = k fielen zwei Einträge mit Quelle W in derselben Sekunde zusammen. `nummer` hat 32 Bit (`EreignisSchluessel.NUMMER_MAX`); die k-Grenze aus Story 010 muss darunter liegen.
+- Ein Eintrag, dessen Identität schon in der Schlange steht, wird nicht verlegt. `geplante_ereignisse()` kann ein eingereihtes Ereignis also nicht umplanen.
+- **Fracht (fracht/026) bleibt unverändert.** `nachfrage_wandel` hat Quelle 0, `fracht_entsteht` Quelle = Hafen, je Hafen steht genau ein `fracht_entsteht` in der Schlange (Invariante aus fracht/026 AC-B4). Nach jedem Fracht-Ereignis ist genau ein Eintrag neu, wie heute; Reihenfolge und Prüfsumme bleiben gleich. Unter Option B hätte Fracht den neuen Hook umsetzen müssen, oder der Kern hätte zwei Wege parallel geführt.
+- Verworfen: **B** (neuer Hook `ereignisse_neu_geplant`): sauber und O(neu) je Ereignis, aber ein Puffer je System außerhalb des Zustands, der in Fork, Laden und Gründung leer sein muss, ein neuer Vertrag für alle planenden Systeme und eine Änderung an Fracht. Der Kostenvorteil von B entfällt mit dem Identitätsindex (siehe Kern-Story). **C** widerspricht GDD Regeln 3, 7 und 8.
+- Kern-Anteil: `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md`, AC-1 und AC-2.
+
+**Frage 2: Hat `startzustand_anlegen(gruendung, lesesichten)` Zugriff auf `Besitz`? Nein. Entscheidung: Vergabe über `Gruendung`, zur Aufrufzeit gebunden.**
+
+- `Gruendung` trägt heute nur `name`, `hausfarbe`, `heimathafen` und `welt_seed`; das `LesesichtRegister` liest nur. Der Kern ergänzt `Gruendung.stammobjekt_vergeben(besitzer, bereich) -> int`. `GruendungAblauf` bindet die Methode vor `_startzustand_anlegen` an den `Besitz` und den Fehlerzähler der **neuen** Welt (nach `_gruendung_verwerfen`, das `Besitz` ersetzt) und löst die Bindung danach wieder. Außerhalb von `startzustand_anlegen` liefert sie `Kennungen.KEINE_QUELLE` und erhöht E.
+- Ereignisse ruft in `startzustand_anlegen` genau einmal `gruendung.stammobjekt_vergeben(0, 1)` und schreibt das Ergebnis als W in den Abschnitt `ereignisse` (Regel 12). Beim Laden kommt W aus dem Abschnitt, der Zähler aus dem Abschnitt `kern`.
+- „Nach den Häfen“ (AC-8): Häfen tragen als `quelle` ihre Weltdaten-ID (Besitzer 0, Bereich 0, klein); jede Nummer aus Bereich 1 liegt darüber. W wird trotzdem über `Besitz` vergeben, nicht als Konstante berechnet, damit der Zähler (0, 1) im Abschnitt `kern` steigt und kein späteres Stammobjekt der Welt W erneut bekommt.
+- Verworfen: (a) Zugriff über `apis_verdrahten`: Die Verdrahtung läuft vor der Gründung, und die Gründung ersetzt `Besitz`; eine dort gemerkte Referenz wäre veraltet. (b) W als Konstante `Kennungen` + Bit 22: kein Zählerstand, Gefahr doppelter Vergabe. (c) Dritter Parameter des Hooks: bräche die Signatur aller Systeme.
+- Reihenfolge geprüft: `GruendungAblauf.welt_gruenden` ruft `_alte_welt_verwerfen`, dann `_startzustand_anlegen`, dann den Einreih-Haken `Kern._plan_einreihen`. Das erste `ereignis_planen` bei S ist damit bei der Gründung eingereiht (AC-8).
+- Kern-Anteil: simulationskern/story-056, AC-3.
+- ADR: Nachtrag zu ADR-0005 §1 vom 2026-12-14, **Freigabe durch Nutzer offen**. Bis zur Freigabe bleibt diese Story bei Ready, die Umsetzung wartet auf story-056.
+
 ---
 
 ## Out of Scope
@@ -75,11 +97,22 @@ In `startzustand_anlegen` legt das System das Stammobjekt Weltplan an (Besitzer 
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_planen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ereignisse/ereignisse_planen_test.gd` besteht (Rechenlogik); [ ] Anschluss an den echten Kern offen
 
 ---
 
 ## Dependencies
 
-- Depends on: `production/epics/ereignisse/story-004-formeln-index-und-hafenwahl.md`, `production/epics/ereignisse/story-005-formeln-anlass-faktor-abstand.md`, `production/epics/ereignisse/story-006-zustandsabschnitt-schreiben-lesen.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`, `production/epics/simulationskern/story-042-welt-gruenden.md`
+- Depends on: `production/epics/ereignisse/story-004-formeln-index-und-hafenwahl.md`, `production/epics/ereignisse/story-005-formeln-anlass-faktor-abstand.md`, `production/epics/ereignisse/story-006-zustandsabschnitt-schreiben-lesen.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`, `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md` (TD 2026-12-14)
 - Unlocks: `production/epics/ereignisse/story-008-beginn-ende-und-aufraeumen.md`, `production/epics/ereignisse/story-012-testvektor-und-statische-pruefung.md`
+
+---
+
+## Completion Notes
+
+*(Teil A, Sprint 17, 2026-12-14; die Story ist in Sprint 17 vorgezogen.)*
+
+- Umgesetzt: reine Rechenlogik `EreignisPlanung` (`anlegen`, `planen`, innere Klasse `Termin`). Sie ändert den `EreignisseZustand` und gibt die zu planenden Termine als Werte zurück. AC-8, AC-10, AC-11 sind auf dieser Ebene belegt; AC-19 aus Story 006 mit dem echten Zustand nach AC-10 (`test_ac19_abschnitt_nach_echtem_ac10`).
+- Vorläufig: `quelle` des Weltplans, Hafenliste, Zufallsquelle und Art-ID kommen als Parameter (injizierbar). Die Vergabe über `Besitz.stammobjekt_vergeben(0, 1, ...)` nach den Häfen folgt mit dem Kern-Anschluss (Bahn K).
+- OFFEN (Story bleibt In Progress): AC-8 (Zeile "geplant für S"), AC-10 ("geplant") und AC-11 (nächste Planung) über den echten Kern. Der Kern reiht `ereignis_beginn` nicht ein (`EreignisLauf._folge_einreihen` nur gleiche Art und Quelle) und kann Duplikate bei mehreren offenen Beginn-Ereignissen erzeugen. Entscheidung des technical-director steht aus. Hooks in `ereignisse.gd` (`startzustand_anlegen`, `ereignis_behandeln`, `geplante_ereignisse`, `zufall_setzen`) folgen danach.
+- Aufräumen (Story 008) ist nicht eingehängt; k-Grenze 2^29-1 gehört zu Story 010.
