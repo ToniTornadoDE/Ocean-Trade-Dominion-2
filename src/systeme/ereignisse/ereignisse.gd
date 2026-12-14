@@ -225,18 +225,25 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	_fehler += zaehler.wert
 
 
+## Die Lesesicht `ereignisse` zur Zeit [param jetzt] (Story 009, GDD Regel 13). Wirkungsfrei; auch ein Fork liest sie
+## über seine Kopie. Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
+func lesesicht(jetzt: int) -> EreignisseLesesicht:
+	return EreignisseLesesicht.aufbauen(_zustand, _regeln, jetzt)
+
+
 ## Eigener Fehlerzähler F.
 func fehlerzaehler() -> int:
 	return _fehler
 
 
-# Termin für den Kern: Quelle W, `nummer` k.
+# Termin für den Kern: Quelle W, `nummer` k; `werte[0]` ist k, damit der Ereignisstrom die Planungsnummer trägt (GDD Regel 14).
 func _termin(art: StringName, zeit: int, k: int) -> Ereignis:
 	var e: Ereignis = Ereignis.new()
 	e.art = art
 	e.zeit = zeit
 	e.quelle = _zustand.quelle
 	e.nummer = k
+	e.werte = PackedInt64Array([k])
 	return e
 
 

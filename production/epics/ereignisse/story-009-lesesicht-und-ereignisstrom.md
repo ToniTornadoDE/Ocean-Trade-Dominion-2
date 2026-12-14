@@ -1,12 +1,12 @@
 # Story 009: Lesesicht `ereignisse` und Einträge im Ereignisstrom
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Lesesicht zeigt Angekündigte, Aktive und Beendete mit `ende + nachlauf_s > 
 
 *Aus `design/gdd/ereignisse.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-20** GIVEN den Zustand nach AC-10, WHEN die Lesesicht gelesen wird, THEN zeigt (W, 5) Hafen 9, den Sprachschlüssel von `hafenstreik`, Richtung Flaute mit `ereignis.richtung.flaute`, Faktor 550, Beginn S + 176 400, Ende S + 349 200 und Zustand Angekündigt. Je Hafen zeigen 1, 2, 3 und 9 ihr Ereignis, alle anderen einen leeren Wert. Ein Prognose-Fork, der in S nach der Planung startet, liefert dieselbe Lesesicht.
-- [ ] **AC-21** GIVEN AC-10, WHEN die Zeit bis S + 349 200 läuft, THEN enthält der Ereignisstrom diese vier Einträge als Teilfolge in dieser Reihenfolge: `ereignis_planen` in S (k 5), `ereignis_planen` in S + 103 550 (k 6), `ereignis_beginn` (W, 5) in S + 176 400 und `ereignis_ende` (W, 5) in S + 349 200. Andere Einträge dürfen dazwischen stehen. Für (W, 5) stehen genau ein `ereignis_beginn` und genau ein `ereignis_ende` im Strom.
+- [x] **AC-20** GIVEN den Zustand nach AC-10, WHEN die Lesesicht gelesen wird, THEN zeigt (W, 5) Hafen 9, den Sprachschlüssel von `hafenstreik`, Richtung Flaute mit `ereignis.richtung.flaute`, Faktor 550, Beginn S + 176 400, Ende S + 349 200 und Zustand Angekündigt. Je Hafen zeigen 1, 2, 3 und 9 ihr Ereignis, alle anderen einen leeren Wert. Ein Prognose-Fork, der in S nach der Planung startet, liefert dieselbe Lesesicht.
+- [x] **AC-21** GIVEN AC-10, WHEN die Zeit bis S + 349 200 läuft, THEN enthält der Ereignisstrom diese vier Einträge als Teilfolge in dieser Reihenfolge: `ereignis_planen` in S (k 5), `ereignis_planen` in S + 103 550 (k 6), `ereignis_beginn` (W, 5) in S + 176 400 und `ereignis_ende` (W, 5) in S + 349 200. Andere Einträge dürfen dazwischen stehen. Für (W, 5) stehen genau ein `ereignis_beginn` und genau ein `ereignis_ende` im Strom.
 
 ---
 
@@ -57,6 +57,7 @@ Die Lesesicht zeigt Angekündigte, Aktive und Beendete mit `ende + nachlauf_s > 
 
 - `src/systeme/ereignisse/sicht/ereignisse_lesesicht.gd`
 - `tests/unit/ereignisse/ereignisse_lesesicht_strom_test.gd`
+- `src/systeme/ereignisse/ereignisse.gd` (Methode `lesesicht`, `werte[0]` = k im Termin)
 
 ---
 
@@ -72,7 +73,7 @@ Die Lesesicht zeigt Angekündigte, Aktive und Beendete mit `ende + nachlauf_s > 
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_lesesicht_strom_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 11 Fälle grün
 
 ---
 
@@ -80,3 +81,20 @@ Die Lesesicht zeigt Angekündigte, Aktive und Beendete mit `ende + nachlauf_s > 
 
 - Depends on: `production/epics/ereignisse/story-008-beginn-ende-und-aufraeumen.md`, `production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`
 - Unlocks: `production/epics/ereignisse/story-013-integration-fracht-und-datenwechsel.md`, `production/epics/ereignisse/story-014-integration-unabhaengigkeit-und-determinismus.md`, `production/epics/ereignisse/story-015-integration-nachholen-und-laden.md`, `production/epics/ereignisse/story-016-integration-nachweis-und-prognose.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Criteria**: 2/2 passing (AC-20, AC-21); Teile von AC-15 und AC-16 (Story 008) laufen jetzt gegen die echte Lesesicht.
+**Deviations**: Keine zum GDD. Offen: Registrierung beim `LesesichtRegister` (ADR-0005 §3/§8 Nachtrag offen); die Sicht kommt über `Ereignisse.lesesicht(jetzt)`.
+**Test Evidence**: `tests/unit/ereignisse/ereignisse_lesesicht_strom_test.gd`
+**Reviewed by**: self, no independent review (code-review-Phasen selbst ausgeführt; kein Engine-Helfer gestartet)
+
+## Calls beyond the design
+- `Ereignisse._termin` setzt `werte[0]` = k (Planungsnummer), damit der Ereignisstrom (Wert 4) k trägt; ohne das ist AC-21 „(k 5)“ im Strom nicht prüfbar. `src/systeme/ereignisse/ereignisse.gd` · Eigene Entscheidung, Bestätigung durch Koordinator offen
+- Leerer Wert je Hafen ist `null`; Ereignisse kommen als Kopien. `ereignisse_lesesicht.gd`
+- Sicht trägt keine `naechste_planung`; damit zeigt sie `KEINE_PLANUNG` nie als Zeitpunkt (Auflage ereignisse/010).
+- Faktor genau 1000 gilt als Flaute („über 1000 Schub, sonst Flaute“).
+- Fehlt Regeldatei (null): `nachlauf_s` 0, Anlass-Schlüssel = Richtungsschlüssel.
