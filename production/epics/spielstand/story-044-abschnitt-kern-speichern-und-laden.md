@@ -81,3 +81,8 @@
 - `AbschnittMigration` kennt `kern` selbst: neuere Version gibt BITTE_AKTUALISIEREN, ein beschädigter Abschnitt MIGRATION_GESCHEITERT (Code L5). Fehlt `kern` in einem älteren Platz, bleibt `LadeStand` unberührt und der Kern beginnt frisch (Entscheidung nach Empfehlung; Live-Freigabe sollte klären, ob das so bleibt).
 - Auswirkung: E steckt jetzt in der Prüfsumme. `liniennetz_modulvertrag_test` rechnete die Summe über alle Abschnitte und erwartete nach einem Fehlaufruf Gleichheit; seine Hilfe `_summe` lässt `kern` jetzt weg, E prüft der Test selbst.
 - Offen: Abschnitt `kern` hat noch keinen Migrationsschritt (Version 1).
+
+**Unabhängiges Review 2026-12-14 (lead-programmer)**: Code-Review APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES.
+- E in der Prüfsumme widerspricht weder GDD (Simulationskern, Edge Case Fehlerzähler: „gehört zur Prüfsumme“) noch Formel `pruefsumme` („zuerst `kern`“) noch `Pruefsumme.ZAEHLENDE_ABSCHNITTE`. Der Besitz-Zähler im Abschnitt `kern` beantwortet auch die offene Frage im Kopf von ADR-0001 (Besitz, Zeile ~465); der ADR-Text ist veraltet (Nachtrag steht aus, Freigabe offen).
+- Fehlt `kern` in einem älteren Platz, beginnt der Kern frisch: vertretbar, solange kein Live-Platz ohne `kern` existiert (der Kern schreibt ihn seit dieser Story immer). Gefahr: E, Besitz und Warteschlange gehen dann still verloren und die Prüfsumme weicht vom Lauf ab. Empfehlung für die Live-Freigabe: ein Platz mit Zustandsabschnitten, aber ohne `kern`, ist L5 (beschädigt), kein Frischstart.
+- Vorschlag: Der Fall „`kern` fehlt“ hat keinen eigenen Test; ein Fall in `spielstand_abschnitt_kern_test.gd` würde das Verhalten festschreiben.

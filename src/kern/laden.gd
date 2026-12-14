@@ -20,6 +20,10 @@ extends RefCounted
 ## Die Antwort des Ladens ist eingetroffen; [param bereit] ist true nur bei L1.
 signal abgeschlossen(bereit: bool)
 
+## Ein von [method platz_sichern] gestarteter Platzauftrag wurde beantwortet; [param ok] ist true bei `ok`.
+## Nur eigene Aufträge melden sich hier, fremde Antworten (Journal, kleine Einträge) nie.
+signal platz_beantwortet(ok: bool)
+
 var _speicher: SpeicherPort
 var _ergebnis: LadeErgebnis
 var _neue_welt_bestaetigt: bool = false
@@ -70,7 +74,7 @@ func bereit() -> bool:
 
 ## true, wenn kein gültiger Platz da ist: L2 und L3 (leer), L6 (beide ungültig) und L10 (Speichern
 ## nicht möglich; danach folgt das Gründungsblatt wie bei „leer“). L6 zählt zugleich als
-## [method gescheitert] (Story 032, AC-46); alle anderen Codes erfüllen genau ein Prädikat.
+## [method gescheitert] (Simulationskern AC-42 und AC-46); alle anderen Codes erfüllen genau ein Prädikat.
 func ohne_platz() -> bool:
 	return _ergebnis != null and _ergebnis.code in [&"L2", &"L3", &"L6", &"L10"]
 
@@ -149,6 +153,7 @@ func _verarbeiten(auftrag_id: int, ergebnis: StringName) -> void:
 		return
 	var log_ende: int = _offen[auftrag_id]
 	_offen.erase(auftrag_id)
+	platz_beantwortet.emit(ergebnis == &"ok")
 	if ergebnis != &"ok":
 		_nicht_gesichert = true
 		return

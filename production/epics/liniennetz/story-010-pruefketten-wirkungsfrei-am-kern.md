@@ -109,3 +109,5 @@ Die Stories 006, 008 und 009 testen die Ketten einzeln. Diese Story prüft sie a
 - Zufallsindex entfällt: der Kern hat keinen eigenen Zufallszustand (spielstand/030).
 
 **Offen**: Die Reihenfolge Reservierung gegen Kommando derselben Sekunde (AC-45) ist erst mit Story 011 und 016 prüfbar, `abfahrt_reservieren` ist noch ein Rumpf.
+
+**Unabhängiges Review 2026-12-14 (lead-programmer)**: Code-Review APPROVED, story-done COMPLETE WITH NOTES. `kommando_pruefen` liest nur Nutzdaten und ruft die reinen Ketten (`LinienSuche`, `TaktSetzenPruefung`, `LinieAufloesenPruefung`); kein `fehler_melden`, kein Schreibzugriff: wirkungsfrei. `kommando_anwenden` prüft erneut, setzt bei Erfolg nur `takt_stufe` bzw. Status Aufgelöst und zählt nur den Spieler in E; `zustand().linie()` ist nach erfolgreicher Prüfung nie null. Anmerkung: Der Fehlerschlüssel für `anwenden_ohne_pruefung` ist jetzt die Linie statt des Besitzers (vorher `kommando.besitzer`); das ändert die Protokollzeile des ersten Fehlers, nicht E.

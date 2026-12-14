@@ -116,7 +116,6 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 	_hausfarben = hausfarben
 	_einstellungen = einstellungen
 	_einstellungen.einfrieren()
-	_speicher.geschrieben.connect(_auf_geschrieben)
 	if not _einstellungen.ist_gueltig():
 		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
 
@@ -848,11 +847,11 @@ func _rand_sicherung_vormerken() -> void:
 
 
 # Antwort des Speichers: bestätigt ein Platzauftrag, wird t_platz_ok gesetzt und „nicht gesichert“ endet.
-func _auf_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:
-	if not _platz_wartet or _speicher.schreibt():
+func _auf_platz_beantwortet(ok: bool) -> void:
+	if not _platz_wartet:
 		return
 	_platz_wartet = false
-	if ergebnis == &"ok":
+	if ok:
 		_t_platz_ok_s = _platz_kandidat_s
 		_nachsichern = false
 
@@ -901,6 +900,7 @@ func _laden_holen() -> Laden:
 		_laden = Laden.new(_speicher)
 		_laden.uebernahme_anbinden(_auf_laden_bereit)
 		_laden.abgeschlossen.connect(_auf_laden_abgeschlossen)
+		_laden.platz_beantwortet.connect(_auf_platz_beantwortet)
 	return _laden
 
 

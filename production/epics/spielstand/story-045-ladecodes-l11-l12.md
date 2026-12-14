@@ -70,3 +70,8 @@
 - **Entscheidung Koordinator 2026-12-14 (nach Empfehlung)**: AC-3 ist für L6 gelockert, die Tests zu AC-42 und AC-46 bleiben. Die Verdrahtung `GruendungAblauf.laden_ausgewertet(ergebnis)` in `kern.gd` übernimmt spielstand/032 als AC-B1.
 - `Kern` muss nach dem Laden `GruendungAblauf.laden_ausgewertet(ergebnis)` rufen (`src/kern/kern.gd`, spielstand/032). Bis dahin sperrt nur der Spielstand (Platzschreiben, `Gruendung.welt_anlegen` -1), nicht der Kern-Ablauf.
 - `src/kern/ports/speicher_port.gd` nennt noch „L1 bis L10“; GDD (Einstieg Regel 2, Spielstand Regel 11) trägt L11/L12 noch nicht nach (game-designer).
+
+**Unabhängiges Review 2026-12-14 (lead-programmer)**: Code-Review APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES. Der Hinweis „Story bleibt In Progress“ oben ist durch die Koordinator-Entscheidung zu AC-3 und AC-B1 aus Story 032 überholt.
+- L6 zugleich `ohne_platz` und `gescheitert` ist durch Simulationskern AC-42 und AC-46 gedeckt; die Lockerung ist vertretbar, der Test `test_ac3_l6_ist_ohne_platz_und_gescheitert` hält sie fest. Verbraucher dürfen nicht „genau eines“ annehmen.
+- Befund (ADVISORY, `src/kern/laden.gd:75`): `ohne_platz()` zählt jetzt L3 mit. Nach Einstieg Regel 2 führt L3 (leer im Tab) zur Anleitung, nicht zur Gründung; `neue_welt_bestaetigen()` gilt damit auch bei L3. Prüfen, ob der Host die Gründung bei L3 trotzdem sperrt, sonst L3 aus `ohne_platz()` nehmen und ein eigenes Prädikat führen.
+- `speicher_port.gd` nennt noch „L1 bis L10“; GDD trägt L11/L12 nicht nach (game-designer).

@@ -102,7 +102,7 @@ func test_ac2_lesen_gescheitert_ergibt_l12_laden_gescheitert_und_gruendung_erlau
 	assert_bool(_spielstand.schreiben_gesperrt()).is_false()
 
 
-# AC-3 (L6 ausgenommen: bleibt zugleich ohne_platz und gescheitert, Story 032 AC-42 und AC-46)
+# AC-3 (L6 ausgenommen: bleibt zugleich ohne_platz und gescheitert, Simulationskern AC-42 und AC-46)
 func test_ac3_kein_code_leer_und_genau_ein_praedikat() -> void:
 	var codes: Array[StringName] = [&"L1", &"L2", &"L3", &"L4", &"L5", &"L7", &"L8", &"L9",
 			&"L10", &"L11", &"L12"]
