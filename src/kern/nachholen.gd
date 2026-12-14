@@ -64,14 +64,17 @@ func _init(lauf: EreignisLauf, spielzeit: Spielzeit, scheibe: ScheibenPort, zust
 	_nach_ereignis = nach_ereignis
 
 
-## Hängt den Ereignisstrom an (Regel 24, Stories 024 und 025). Ist ein Abnehmer angemeldet und der Puffer
-## voll ([method Ereignisstrom.gegendruck]), beginnt [method scheibe_rechnen] keinen Eintrag mehr:
-## Das Rechnen wartet, die Spielzeit bleibt stehen. Hat der Abnehmer außerdem seine Rechengrenze
-## gemeldet und die Spielzeit sie erreicht ([method Ereignisstrom.t_lauf_erreicht]), beginnt keine neue
-## Scheibe; eine begonnene Scheibe rechnet zu Ende, der Kern liegt höchstens eine Scheibe über der Grenze.
-## Abmelden hebt die Grenze auf. Prüfsumme und Zustand hängen nicht davon ab, wo Scheiben enden. Das gilt auch zu Beginn einer Scheibe, dann
-## rechnet sie ausnahmsweise keinen Eintrag und zählt nicht als Scheibe. Ohne Abnehmer gibt es
-## keinen Gegendruck.
+## Hängt den Ereignisstrom an (Regel 24, Stories 024 und 025). Ohne Abnehmer gibt es keinen Gegendruck.
+##
+## Ist ein Abnehmer angemeldet und der Puffer voll ([method Ereignisstrom.gegendruck]), beginnt
+## [method scheibe_rechnen] keinen Eintrag mehr: Das Rechnen wartet, die Spielzeit bleibt stehen.
+##
+## Hat der Abnehmer außerdem seine Rechengrenze gemeldet und die Spielzeit sie erreicht
+## ([method Ereignisstrom.t_lauf_erreicht]), beginnt keine neue Scheibe; eine begonnene Scheibe rechnet zu
+## Ende, der Kern liegt höchstens eine Scheibe über der Grenze. Das gilt auch zu Beginn einer Scheibe: Dann
+## rechnet sie ausnahmsweise keinen Eintrag und zählt nicht als Scheibe. Abmelden hebt die Grenze auf.
+##
+## Prüfsumme und Zustand hängen nicht davon ab, wo Scheiben enden.
 func strom_setzen(strom: Ereignisstrom) -> void:
 	_strom = strom
 

@@ -101,7 +101,8 @@ var _rand_offen: bool = false
 var _ereignisse_je_sekunde_max: int = 0
 var _sichtbar_ms: int = 0
 var _sichtbar_bekannt: bool = false
-# journal_frist_ms (Klasse B); -1, solange keine Klasse-B-Werte übernommen sind (dann verdrahtet der Kern kein Journal).
+# journal_frist_ms (Klasse B); -1, solange keine Klasse-B-Werte übernommen sind
+# (dann verdrahtet der Kern kein Journal).
 var _journal_frist_ms: int = -1
 var _journal_weg: JournalWeg
 # Die vom Kern selbst gebaute Frist; eine über journal_frist_anbinden gesetzte gehört dem Aufrufer.
@@ -157,7 +158,8 @@ const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
 const NAME_RUECKSTAND: StringName = &"live_rueckstand_max_s"
 ## Klasse-B-Namen der Rechenplanung; fehlt ein Name, gilt 0 (Vorlauf aus, keine Reserve).
 const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min"]
-## Standard für `kontroll_anteil_min` (Prozent), wenn der Name in den Klasse-B-Werten fehlt (GDD: 25 %, Story 054, AC-B19).
+## Standard für `kontroll_anteil_min` (Prozent), wenn der Name in den Klasse-B-Werten fehlt
+## (GDD: 25 %, Story 054, AC-B19).
 const KONTROLL_ANTEIL_MIN_STANDARD: int = 25
 
 
@@ -281,7 +283,8 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 ## Übernimmt die Klasse-B-Werte des Kerns aus dem Block `klasse_b` der Klasse-B-Datei (Name auf Text, ADR-0004 §2).
 ## Der Kern liest `journal_frist_ms`, `besuch_pause_s`, `fenster_min_s`, `fenster_max_s` und `zuletzt_aktiv_takt_s`
 ## selbst; steht `live_rueckstand_max_s` im Block, liest er auch ihn (ungültig ist ein Startfehler; fehlt er, bleibt
-## der bisherige Wert, Story 055 AC-B3) mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg], [JournalFrist], [Besuch], [Fenster] und
+## der bisherige Wert, Story 055 AC-B3) mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg],
+## [JournalFrist], [Besuch], [Fenster] und
 ## [ZwischenstandAblauf] bei jedem Aufbau seiner Teile (Story 051, AC-1; Story 052, AC-1). Fehlt ein Wert oder ist
 ## er keine gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück;
 ## der Kern übernimmt dann nichts und verdrahtet kein Journal. Der Aufruf gehört vor [method laden_starten] und
@@ -412,8 +415,13 @@ func kosten_sonde() -> EreignisKostenSonde:
 
 
 ## Setzt den Welt-Seed des Hauptverlaufs (Forks ziehen damit, wenn sie keinen Ersatz-Seed tragen). Gründung und Laden
-## rufen das selbst (Story 054, AC-B13); von außen nur noch für Tests ohne beides.
+## rufen das selbst (Story 054, AC-B13); von außen nur noch für Tests ohne beides. Ein negativer Seed ist ein
+## Fehlaufruf: Er geht an den [FehlerPort] (Art [code]welt_seed_negativ[/code]) und ändert nichts, denn die
+## Platz-Sicht des Abschnitts [code]kern[/code] hängt an einem Seed ab 0.
 func welt_seed_setzen(welt_seed: int) -> void:
+	if welt_seed < 0:
+		_fehler_port.melden(&"welt_seed_negativ", welt_seed)
+		return
 	_welt_seed = welt_seed
 	if _verlauf != null:
 		_verlauf.welt_seed = welt_seed
@@ -575,16 +583,22 @@ func kommando_dienst() -> KommandoDienst:
 ## [GruendungAblauf]. Eine Gründung gilt als neuer Kern: sie verlässt jeden Zustand, auch „Sichern hängt“
 ## (AC-6); die späte Antwort auf einen alten, hängenden Journal-Eintrag zählt danach nicht. Gibt die
 ## Auftrags-ID des Speichers zurück oder -1, wenn der Kern nicht gestartet ist, eine Gründung läuft oder eine
-## gescheitert ist (dann ändert sich nichts).
+## gescheitert ist oder der Seed der Gründung negativ ist (dann ändert sich nichts; der Seed-Fehler geht an den
+## [FehlerPort]).
 func welt_gruenden(gruendung: Gruendung) -> int:
 	if not _gestartet:
+		return -1
+	# Ein negativer Seed ist ein Fehlaufruf (siehe welt_seed_setzen): Er geht an den FehlerPort, nichts ändert sich.
+	if gruendung.welt_seed < 0:
+		_fehler_port.melden(&"welt_seed_negativ", gruendung.welt_seed)
 		return -1
 	if _gruendung == null:
 		_maschine_bauen()
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
 				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
 		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
-		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2); die Brücke braucht dafür eine Version.
+		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2);
+		# die Brücke braucht dafür eine Version.
 		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
@@ -674,7 +688,10 @@ func kern_status() -> KernStatus:
 ## Hat der Kern offene Arbeit (ADR-0003 §5, ADR-0001 Key Interfaces)? Wahr bei Nachholen, laufendem
 ## Nachweis-Vorlauf, laufender Prognose, offenem Kontrollverlauf, Live mit Rückstand nach der Scheibe oder einem
 ## angemeldeten Ereignisstrom-Abnehmer mit nicht leerem Puffer (Entscheidung technical-director 2026-12-14, V2:
-## der Abnehmer allein zählt nicht). Im Zustand Pausiert und ohne Start gilt [code]false[/code]. Reine Abfrage:
+## der Abnehmer allein zählt nicht). Wartet das Nachholen auf die Rechengrenze [code]t_lauf[/code] des Abnehmers
+## ([method Ereignisstrom.t_lauf_erreicht]), bleibt der Zustand Nachholen und damit der Wert [code]true[/code], bis der
+## Abnehmer die Grenze anhebt oder sich abmeldet: Die Abfrage sagt „es ist noch zu rechnen“, nicht „es rechnet
+## gerade“. Im Zustand Pausiert und ohne Start gilt [code]false[/code]. Reine Abfrage:
 ## ändert weder Zustand noch Prüfsumme.
 func arbeit_offen() -> bool:
 	if not _gestartet:
@@ -780,7 +797,8 @@ func scheiben_geplant() -> int:
 	return _scheiben_geplant
 
 
-## Rechnet bis zur Zielzeit (nicht, solange die Frist sperrt, siehe [method nachholen_scheibe]): das echte [Nachholen] läuft Scheibe für Scheibe zu Ende (mit denselben
+## Rechnet bis zur Zielzeit (nicht, solange die Frist sperrt, siehe [method nachholen_scheibe]): das echte
+## [Nachholen] läuft Scheibe für Scheibe zu Ende (mit denselben
 ## Ereignissen und Kommandos wie live). Gibt false zurück, wenn der Kern nicht rechnet, pausiert ist
 ## oder die Spielzeit sich nicht bewegt. Der Host rechnet je Bild mit [method nachholen_scheibe].
 func auf_zielzeit_vorruecken() -> bool:
@@ -1077,11 +1095,13 @@ func _arten_pruefen(geordnet: Array[Fachsystem]) -> bool:
 	for modul: Fachsystem in geordnet:
 		for art: StringName in modul.kommandoarten():
 			if kommando_besitzer.has(art):
-				return _fehler_merken("Kommandoart %s doppelt: Systeme %s und %s" % [art, kommando_besitzer[art], modul.schluessel()])
+				return _fehler_merken("Kommandoart %s doppelt: Systeme %s und %s" % [
+						art, kommando_besitzer[art], modul.schluessel()])
 			kommando_besitzer[art] = modul.schluessel()
 		for art: StringName in modul.ereignisarten():
 			if ereignis_besitzer.has(art):
-				return _fehler_merken("Ereignisart %s doppelt: Systeme %s und %s" % [art, ereignis_besitzer[art], modul.schluessel()])
+				return _fehler_merken("Ereignisart %s doppelt: Systeme %s und %s" % [
+						art, ereignis_besitzer[art], modul.schluessel()])
 			ereignis_besitzer[art] = modul.schluessel()
 	return true
 

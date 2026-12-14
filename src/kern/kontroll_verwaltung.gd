@@ -46,6 +46,8 @@ var _nachweis: NachweisPort
 var _zwischenstaende: Array[Zwischenstand] = []
 var _auftraege: Array[KontrollAuftrag] = []
 # Ende je Fenster (t_z -> HaltMarke), sobald es geschlossen ist; spät abgelegte Aufträge erhalten daraus ihren Halt.
+# Nicht im Platz: Eine neu gebaute Verwaltung hält auch keine Zwischenstände, ein dort abgelegter Auftrag endet sofort
+# mit GRUND_ZWISCHENSTAND_FEHLT und braucht keinen Halt. Ein Eintrag lebt nur so lang wie der Zwischenstand seines Fensters.
 var _fensterenden: Dictionary = {}
 
 
@@ -79,6 +81,8 @@ func verdraengen() -> int:
 	if _zwischenstaende.is_empty():
 		return -1
 	var aeltester: Zwischenstand = _zwischenstaende.pop_front()
+	if _zwischenstand(aeltester.t_z) == null:
+		_fensterenden.erase(aeltester.t_z)
 	for auftrag: KontrollAuftrag in _auftraege:
 		if auftrag.t_z == aeltester.t_z and auftrag.status == STATUS_OFFEN:
 			_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)

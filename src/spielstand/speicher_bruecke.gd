@@ -8,6 +8,9 @@
 ## [SpielstandGruendung] weiter. Ergebnisse gehen über die Signale des Ports an den Kern zurück; bestätigt die
 ## Gründung die Welt, ruft die Brücke [method Spielstand.welt_bestaetigt].
 ##
+## Die Brücke hat keinen FehlerPort: Ohne Schreiber, Journal oder Gründung liefern die Wege -1 und melden nichts.
+## Der Kern erkennt das am Rückgabewert.
+##
 ## Nicht Teil dieser Brücke (offen): [method laden_starten] (die Lade-Pipeline wird vom Host verdrahtet) und
 ## [method klein_schreiben] (der kleine Store hat im Spielstand noch keinen Schreiber); beide melden nichts.
 class_name SpeicherBruecke
@@ -94,9 +97,13 @@ func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if _gruendung == null:
 		return -1
 	_zuletzt_gebaut = _bauen(abschnitte)
-	if kopf.schema_version < 1:
-		kopf.schema_version = 1
-	return _gruendung.welt_anlegen(_zuletzt_gebaut, kopf)
+	# Auf einer Kopie: Der übergebene Kopf bleibt unverändert.
+	var eigener_kopf: PlatzKopf = PlatzKopf.new()
+	eigener_kopf.spielzeit_s = kopf.spielzeit_s
+	eigener_kopf.schema_version = maxi(1, kopf.schema_version)
+	eigener_kopf.regeldaten_version = kopf.regeldaten_version
+	eigener_kopf.journal_basis = kopf.journal_basis
+	return _gruendung.welt_anlegen(_zuletzt_gebaut, eigener_kopf)
 
 
 func _bauen(abschnitte: Dictionary) -> Dictionary:

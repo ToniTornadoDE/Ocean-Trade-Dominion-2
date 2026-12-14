@@ -28,9 +28,9 @@ static func bauen(id: int, zeit_s: int, schreiber: Array[AbschnittSchreiber]) ->
 	return snapshot
 
 
-## true, wenn der Snapshot einen Abschnitt unter [param schluessel] trägt.
-func hat_abschnitt(schluessel: StringName) -> bool:
-	return _abschnitte.has(schluessel)
+## true, wenn der Snapshot einen Abschnitt unter [param schluessel_name] trägt.
+func hat_abschnitt(schluessel_name: StringName) -> bool:
+	return _abschnitte.has(schluessel_name)
 
 
 ## Die Schlüssel der Abschnitte in der Reihenfolge des Bauens.
@@ -41,7 +41,7 @@ func schluessel() -> Array[StringName]:
 	return liste
 
 
-## Tiefe Kopie des Abschnitts [param schluessel]; leer, wenn er fehlt. Die Kopie gehört dem Aufrufer.
+## Tiefe Kopie des Abschnitts [param schluessel_name]; leer, wenn er fehlt. Die Kopie gehört dem Aufrufer.
 func abschnitt(schluessel_name: StringName) -> Array:
 	if not _abschnitte.has(schluessel_name):
 		return []

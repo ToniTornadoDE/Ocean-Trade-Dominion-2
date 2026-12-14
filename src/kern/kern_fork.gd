@@ -258,7 +258,8 @@ func als_verlauf() -> Verlauf:
 
 
 ## Prüfsumme über den Zustand des Forks: Spielzeit, Log-Größe, Fehlerzähler E, Besitz-Zähler, die Indexliste
-## des Zufalls (ohne Seed, entfällt ohne Ziehung; Story simulationskern/055 AC-B7) und die Abschnitte aller Fachsysteme in Systemordnung. Liest nur; ändert nichts. Gibt -1 zurück, wenn die
+## des Zufalls (ohne Seed, entfällt ohne Ziehung; Story simulationskern/055 AC-B7) und die Abschnitte aller
+## Fachsysteme in Systemordnung. Liest nur; ändert nichts. Gibt -1 zurück, wenn die
 ## Kodierung eines Abschnitts scheitert.
 func zustand_pruefsumme() -> int:
 	var woerter: PackedInt64Array = PackedInt64Array([_spielzeit.sekunden(), _log.groesse(), _fehler.wert])

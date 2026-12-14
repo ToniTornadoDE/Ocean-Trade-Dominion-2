@@ -60,6 +60,16 @@ Wie AC-31 in Story 024: Der Teil von AC-80 „Zusammenfassungen gleichen dem Lau
 - AC-B3: `SpeicherBruecke` (`laden_starten` und `klein_schreiben` bewusst nicht verdrahtet, siehe Klassenkommentar).
 - AC-B2: `test_025_b2_verworfenes_kommando_gibt_gleiche_pruefsumme_in_hauptverlauf_laden_und_replay` in `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd` (ART_A besteht `_vorab_gueltig`, fällt in `_gueltig`; Prüfsumme und Besitz-Zähler gleich in Hauptverlauf, Sichern/Laden und Replay mit `log_voll`; Folgekommando behält Log-Index 1). Kein Kernfehler gefunden. Beim Laden des Platzes bleibt das Log leer (log_ende 0), die Kommandos kommen aus dem Journal. OFFEN (nicht AC): `SpeicherBruecke.laden_starten`/`klein_schreiben`. Review und story-done: nur Kernphasen, Urteil siehe Bericht.
 
+### Review Sprint 16
+
+- F1 erledigt, ohne Formatwechsel: Die Fensterenden müssen nicht persistiert werden. Beim Laden desselben Stands bleibt die Verwaltung samt `_fensterenden` bestehen; bei einem anderen Stand ist sie neu und hält keinen Zwischenstand, ein später Auftrag endet sofort mit `zwischenstand_fehlt`. Bereinigung: `verdraengen()` entfernt das Fensterende des verdrängten Zwischenstands. Tests: `simulationskern_kontroll_verwaltung_fensterende_test.gd` (3, mit Laden dazwischen). Der Bereinigungstest wurde nicht gegen den ungefixten Code rot gesehen.
+- F2 erledigt: `simulationskern_kern_review16_test.gd` (Aufruf kehrt zurück, Spielzeit bleibt, `sicherungen()` 0). Die Grenze steht auf der Spielzeit, weil ohne Ereignisse eine einzige Scheibe bis zur Zielzeit liefe. Ein Lauf mit mehreren Scheiben unter t_lauf ist nicht belegt.
+- F3 erledigt: `Kern.welt_seed_setzen` und `Kern.welt_gruenden` weisen Seeds unter 0 über den FehlerPort ab (Art `welt_seed_negativ`), ohne Signaturänderung. Tests im selben File. `GruendungAblauf.welt_gruenden` direkt hat keine Prüfung (kein FehlerPort dort).
+- F4 erledigt: Doc-Kommentar von `Kern.arbeit_offen` und Test `test_f4_...`.
+- F5 erledigt: `spielstand_speicher_bruecke_review16_test.gd` (Platz, Journal, `gekuerzt` mit derselben ID, geteilter ID-Zähler, `_auf_welt_angelegt` mit `welt_bestaetigt`, Kopf unverändert, -1-Pfade). `welt_anlegen` arbeitet auf einer Kopie des Kopfs. OFFEN: Die -1-Pfade bleiben stumm, die Brücke hat keinen FehlerPort (im Klassenkommentar vermerkt). `journal_kuerzen` gibt weiterhin -1.
+- F6 erledigt: Doc-Absätze von `strom_setzen` neu geordnet; Zeilen über 120 Zeichen in `kern_fork.gd`, `kern.gd`, `nachholen.gd` gekürzt (nur die dort gefundenen). Wortverbot per grep in `src/kern/`: keine Treffer.
+- F7 erledigt: Parameter von `hat_abschnitt` heißt `schluessel_name`; Unit-Tests `tests/unit/simulationskern/simulationskern_snapshot_test.gd`.
+
 ## Out of Scope
 
 - Story 024: Puffer und Überspringen
