@@ -47,6 +47,10 @@ const FEHLER_TILGUNG: StringName = &"wirtschaft_tilgung_abgelehnt"
 const FEHLER_KAUF: StringName = &"wirtschaft_kauf_ungueltig"
 ## Art der Fehlermeldung, wenn [method kauf_buchen] mit zu kleiner Kasse bucht (Programmfehler).
 const FEHLER_KAUF_UNGEDECKT: StringName = &"wirtschaft_kauf_ungedeckt"
+## Fehlaufruf: `fracht_abgeliefert` für einen Besitzer ohne Konto.
+const FEHLER_ABLIEFERUNG: StringName = &"wirtschaft_ablieferung_ohne_konto"
+## Fehlaufruf: `fracht_abgeliefert` für ein Paar ohne Distanz; der Erlös ist nur der Grundanteil.
+const FEHLER_STRECKE: StringName = &"wirtschaft_ablieferung_ohne_strecke"
 ## Kaufart Schiff, der einzige Sonderfall; andere Arten legen Investitionen und Netzstile fest.
 const KAUF_ART_SCHIFF: int = 0
 
@@ -138,6 +142,34 @@ func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
 		var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 		k.kaufmarken.append(Kaufmarke.neu(StringName(str(klasse)), jetzt))
 	return true
+
+
+## Erlös je TEU der Strecke `herkunft` nach `ziel` nach den Regeldaten und der Distanz der
+## Weltdaten (0 bei gleichem Hafen oder fehlendem Paar: dann zählt nur der Grundanteil). Rein:
+## ändert weder Konto noch Fehlerzähler.
+func erloes_je_teu(herkunft: int, ziel: int) -> int:
+	return WirtschaftFormeln.erloes_je_teu(_regeldaten.erloes_grund, _regeldaten.erloes_je_sm,
+			_distanz(herkunft, ziel))
+
+
+## Nimmt eine Ablieferung von `menge` TEU entgegen und bucht `menge · erloes_je_teu` sofort als
+## Erlös in die laufende Periode von `besitzer`, nicht in die Kasse (GDD Regel 5 und 6). Liefert
+## den gebuchten Erlös. Besitzer 0 oder ohne Konto bucht nichts (Rückgabe 0) und erhöht E um 1.
+## Fehlt das Paar oder ist Herkunft gleich Ziel, zählt nur der Grundanteil; die Buchung erhöht E
+## um 1, aber nur, wenn die Buchung zustande kommt. Eine Prüfung der Menge gibt es nicht;
+## `menge` ≤ 0 bucht nichts und meldet nichts.
+func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> int:
+	var k: Konto = konto(besitzer)
+	if k == null:
+		fehler_melden(FEHLER_ABLIEFERUNG, besitzer)
+		return 0
+	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
+	var erloes: int = WirtschaftFormeln.erloes(menge, erloes_je_teu(herkunft, ziel))
+	if not k.buchen(HauptbuchZeile.Art.ERLOES, erloes, menge, senke):
+		return 0
+	if _distanz(herkunft, ziel) <= 0:
+		fehler_melden(FEHLER_STRECKE, besitzer)
+	return erloes
 
 
 ## Das Objekt für die Rolle `WirtschaftApi`; dieselbe Instanz bei jedem Aufruf.
@@ -350,12 +382,19 @@ func _nutz_betrag(kommando: Kommando) -> int:
 	return wert as int if typeof(wert) == TYPE_INT else 0
 
 
+## Distanz der Weltdaten in sm; 0 ohne Weltdaten, bei gleichem Hafen oder fehlendem Paar.
+func _distanz(herkunft: int, ziel: int) -> int:
+	if _weltdaten == null or not _weltdaten.has_method(&"distanz") or herkunft == ziel:
+		return 0
+	return maxi(_weltdaten.call(&"distanz", herkunft, ziel), 0)
+
+
 func _klasse_bekannt(klasse: int) -> bool:
 	return _weltdaten != null and _weltdaten.has_method(&"klasse_bekannt") \
 			and _weltdaten.call(&"klasse_bekannt", klasse)
 
 
-## Zugang für andere Systeme; `kauf_*` leiten an die Hülle, die übrigen sind Rümpfe bis Story 009.
+## Zugang für andere Systeme; alle Methoden leiten an die Hülle.
 class Zugang extends WirtschaftApi:
 	var _huelle: Wirtschaft
 
@@ -368,8 +407,8 @@ class Zugang extends WirtschaftApi:
 	func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
 		return _huelle.kauf_buchen(besitzer, betrag, art, klasse)
 
-	func erloes_je_teu(_herkunft: int, _ziel: int) -> int:
-		return 0
+	func erloes_je_teu(herkunft: int, ziel: int) -> int:
+		return _huelle.erloes_je_teu(herkunft, ziel)
 
-	func fracht_abgeliefert(_besitzer: int, _herkunft: int, _ziel: int, _menge: int) -> int:
-		return 0
+	func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> int:
+		return _huelle.fracht_abgeliefert(besitzer, herkunft, ziel, menge)

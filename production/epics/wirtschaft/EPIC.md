@@ -57,7 +57,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 006 | Datenmodell Konto, Periode, Kaufmarke und Hauptbuch | Logic | Ready | ADR-0005, ADR-0001 |
 | 007 | Doubles, Fixtures und Test-Seams für Wirtschaft | Logic | Ready | ADR-0008, ADR-0005 |
 | 008 | Modulhülle `Wirtschaft`, `WirtschaftApi` und Startzustand | Integration | Ready | ADR-0005 |
-| 009 | Erlös buchen: `fracht_abgeliefert` | Logic | Ready | ADR-0005 |
+| 009 | Erlös buchen: `fracht_abgeliefert` | Logic | Complete | ADR-0005 |
 | 010 | `kauf_pruefen` und `kauf_buchen` | Logic | Ready | ADR-0005 |
 | 011 | Kommando `kredit_aufnehmen` | Logic | Ready | ADR-0005 |
 | 012 | Kommando `kredit_tilgen` | Logic | Ready | ADR-0005 |

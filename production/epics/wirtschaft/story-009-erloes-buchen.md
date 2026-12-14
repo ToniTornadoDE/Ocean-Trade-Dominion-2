@@ -1,12 +1,12 @@
 # Story 009: Erlös buchen: `fracht_abgeliefert`
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Meldet Fracht und Nachfrage `fracht_abgeliefert(besitzer, herkunft, ziel, menge)
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
 
-- [ ] **AC-9** GIVEN Konto 1 mit `kasse` 10 000 000, WHEN bei +100 `fracht_abgeliefert(1, 1, 3, 30)` kommt, THEN hat die laufende Periode Erlöse 510 000 und 30 TEU, und `kasse` bleibt 10 000 000.
-- [ ] **AC-11** GIVEN `fracht_abgeliefert` mit Besitzer 0 beziehungsweise 3, WHEN der Aufruf kommt, THEN wird nichts gebucht, und E steigt je Aufruf um 1.
-- [ ] **AC-12** GIVEN Konto 1, WHEN `fracht_abgeliefert(1, 1, 1, 10)` und `fracht_abgeliefert(1, 1, 99, 10)` kommen, THEN bucht jeder Aufruf 20 000 als Erlös, und E steigt je Aufruf um 1; 1 000 Aufrufe von `erloes_je_teu(1, 1)` liefern jeweils 2 000 und lassen P und E gleich.
+- [x] **AC-9** GIVEN Konto 1 mit `kasse` 10 000 000, WHEN bei +100 `fracht_abgeliefert(1, 1, 3, 30)` kommt, THEN hat die laufende Periode Erlöse 510 000 und 30 TEU, und `kasse` bleibt 10 000 000.
+- [x] **AC-11** GIVEN `fracht_abgeliefert` mit Besitzer 0 beziehungsweise 3, WHEN der Aufruf kommt, THEN wird nichts gebucht, und E steigt je Aufruf um 1.
+- [x] **AC-12** GIVEN Konto 1, WHEN `fracht_abgeliefert(1, 1, 1, 10)` und `fracht_abgeliefert(1, 1, 99, 10)` kommen, THEN bucht jeder Aufruf 20 000 als Erlös, und E steigt je Aufruf um 1; 1 000 Aufrufe von `erloes_je_teu(1, 1)` liefern jeweils 2 000 und lassen P und E gleich.
 
 ---
 
@@ -75,7 +75,7 @@ Meldet Fracht und Nachfrage `fracht_abgeliefert(besitzer, herkunft, ziel, menge)
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_erloes_buchen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 4 Tests grün (`tests/unit/wirtschaft/wirtschaft_erloes_buchen_test.gd`)
 
 ---
 
@@ -83,3 +83,16 @@ Meldet Fracht und Nachfrage `fracht_abgeliefert(besitzer, herkunft, ziel, menge)
 
 - Depends on: `production/epics/wirtschaft/story-003-formeln-erloes-stichtagsindex-periodennummer.md`, `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md`; Aufrufer: `production/epics/fracht/story-020-ladung-abgeben-und-ablieferung.md`
 - Unlocks: `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`, `production/epics/wirtschaft/story-026-integration-fracht-erloes.md`
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (AC-9, AC-11, AC-12 durch `wirtschaft_erloes_buchen_test.gd`)
+**Deviations**: None. Advisory: Fachsystem-Engine-Review nicht gelaufen (kein Helper-Agent in diesem Lauf).
+**Test Evidence**: `tests/unit/wirtschaft/wirtschaft_erloes_buchen_test.gd`; Gesamtsuite 2722 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst ausgeführt)
+
+## Calls beyond the design
+- Fehlerarten `wirtschaft_ablieferung_ohne_konto` und `wirtschaft_ablieferung_ohne_strecke` (`wirtschaft.gd`); die Story nennt nur "E + 1" · kept 2026-12-14
+- Fehlende Strecke zählt E nur, wenn die Buchung zustande kommt; `menge` <= 0 bucht und meldet nichts (Story: keine Mengenprüfung) · kept 2026-12-14
+- E steigt bei Besitzer 0 oder ohne Konto für Spieler und KI gleich (anders als `kauf_buchen`), nach AC-11 · kept 2026-12-14
+- Offen: `Fracht.apis_verdrahten` holt `WirtschaftApi` noch nicht, Host meldet Wirtschaft noch nicht an (Story 026)
