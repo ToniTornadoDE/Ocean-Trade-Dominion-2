@@ -59,9 +59,17 @@ const FEHLER_FREIGABE_OHNE_KAI: StringName = &"engpass_freigabe_ohne_kai"
 ## Fehlerart: `kai_verlassen` für ein Schiff, das nicht wartet.
 const FEHLER_VERLASSEN_OHNE_WARTEN: StringName = &"engpass_verlassen_ohne_warten"
 ## Fehlerart: `kais_setzen` fällt in der wiederholten Prüfung durch (Story 012).
+const FEHLER_ANFRAGE_AM_KAI: StringName = &"engpass_anfrage_am_kai"
 const FEHLER_KAIS_SETZEN_ABGELEHNT: StringName = &"engpass_kais_setzen_abgelehnt"
 ## Fehlerart: ein Ereignis erreicht Engpass, das keine eigenen Ereignisarten hat.
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
+## Name der Invariante `belegt` gegen die Schiffe Am Kai (Story 022; ADR-0005 §9).
+const INVARIANTE_BELEGT: StringName = &"engpass_belegt_gleich_schiffe_am_kai"
+## Zahlenwert von `SchiffZustand.Wert.AM_KAI`. Die Matrix (Story 024, AC-29) verbietet Engpass den Namen
+## der Schiffe-Klasse; ein Test (`engpass_invariante_test.gd`) hält den Wert gleich dem Enum.
+const ZUSTAND_AM_KAI: int = 4
+## Schlüssel von Schiffe im Lesesicht-Register (ADR-0005 §3).
+const SCHIFFE_SICHT: StringName = &"schiffe"
 
 var _einstellungen: KernEinstellungen
 var _regeldaten: EngpassRegeldaten
@@ -405,6 +413,9 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 	if _im_rueckruf.has(besitzer * EngpassZustand.PAAR_FAKTOR + hafen):
 		fehler_melden(FEHLER_ANFRAGE_IM_RUECKRUF, schiff)
 		return EngpassApi.Antwort.WARTEN
+	if _liegt_am_kai(schiff, hafen) == 1:
+		fehler_melden(FEHLER_ANFRAGE_AM_KAI, schiff)
+		return EngpassApi.Antwort.WARTEN
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
 	if p == null:
@@ -420,6 +431,61 @@ func kai_anfragen(schiff: int, hafen: int) -> EngpassApi.Antwort:
 		p.stau_seit = jetzt
 	p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, schiff, jetzt))
 	return EngpassApi.Antwort.WARTEN
+
+
+## Die Schiffe-Sicht des Registers; `null`, wenn kein Register oder keine Sicht da ist (Unit-Tests).
+func _schiffe_sicht(lesesichten: LesesichtRegister) -> SchiffeLesesicht:
+	return lesesichten.sicht(SCHIFFE_SICHT) as SchiffeLesesicht if lesesichten != null else null
+
+
+## Liegt [param schiff] laut Sicht von Schiffe am Kai von [param hafen]? 1 ja, 0 nein, -1 unbekannt (keine
+## Sicht: das alte Verhalten gilt). Story 022, AC-B1: Schiffe ruft vor dem Zustandswechsel (TD 2026-12-14).
+func _liegt_am_kai(schiff: int, hafen: int) -> int:
+	var sicht: SchiffeLesesicht = _schiffe_sicht(_lesesichten)
+	if sicht == null:
+		return -1
+	var s: SchiffeLesesicht.SchiffSicht = sicht.schiff(schiff)
+	return 1 if s != null and int(s.zustand) == ZUSTAND_AM_KAI and s.hafen == hafen else 0
+
+
+## Invariante `belegt` gleich der Zahl der Schiffe Am Kai je (Besitzer, Hafen) (Story 022; GDD Edge Case
+## "Spielstand geladen", ADR-0005 §9). Eine Invariante für alle Paare: ein Verstoß ist eine Meldung.
+## Die Prüfung liest nur die Lesesicht von Schiffe und den eigenen Zustand, sie ändert nichts.
+func invarianten() -> Array[Invariante]:
+	var inv: Invariante = Invariante.new()
+	inv.name = INVARIANTE_BELEGT
+	inv.pruefung = func(lesesichten: LesesichtRegister) -> bool:
+		return belegt_verstoesse(lesesichten).is_empty()
+	return [inv]
+
+
+## Paare (x = Besitzer, y = Hafen), deren `belegt` von der Zahl der Schiffe Am Kai abweicht, aufsteigend
+## nach Besitzer und Hafen. Ohne Sicht von Schiffe: leer (nichts zu prüfen). Ein Schiff Am Kai ohne
+## Eintrag zählt gegen `belegt` 0. Ändert weder Zustand noch Zähler.
+func belegt_verstoesse(lesesichten: LesesichtRegister) -> Array[Vector2i]:
+	var verstoesse: Array[Vector2i] = []
+	var sicht: SchiffeLesesicht = _schiffe_sicht(lesesichten)
+	if sicht == null:
+		return verstoesse
+	var am_kai: Dictionary[int, int] = {}
+	for s: SchiffeLesesicht.SchiffSicht in sicht.schiffe():
+		if int(s.zustand) == ZUSTAND_AM_KAI:
+			var k: int = s.besitzer * EngpassZustand.PAAR_FAKTOR + s.hafen
+			am_kai[k] = am_kai.get(k, 0) + 1
+	var schluessel: Dictionary[int, bool] = {}
+	for k: int in am_kai.keys():
+		schluessel[k] = true
+	for k: int in _zustand.paar_schluessel():
+		schluessel[k] = true
+	var geordnet: Array[int] = []
+	geordnet.assign(schluessel.keys())
+	geordnet.sort()
+	for k: int in geordnet:
+		var p: EngpassZustand.EngpassPaar = _zustand.paar_zu_schluessel(k)
+		var belegt: int = p.belegt if p != null else 0
+		if belegt != am_kai.get(k, 0):
+			verstoesse.append(Vector2i(EngpassZustand.schluessel_besitzer(k), EngpassZustand.schluessel_hafen(k)))
+	return verstoesse
 
 
 ## Teilwirkung von `kais_setzen` (Story 012; GDD Regel 6, ADR-0005 §4, §8): wiederholt die volle
@@ -452,7 +518,7 @@ func kai_freigeben(schiff: int, hafen: int) -> void:
 		return
 	var besitzer: int = Kennungen.besitzer_von(schiff)
 	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
-	if p == null or p.belegt <= 0 or _wartet(p, schiff):
+	if p == null or p.belegt <= 0 or _wartet(p, schiff) or _liegt_am_kai(schiff, hafen) == 0:
 		fehler_melden(FEHLER_FREIGABE_OHNE_KAI, schiff)
 		return
 	_freigabe_tiefe += 1

@@ -2410,7 +2410,7 @@ stories:
     name: "Invariante belegt"
     file: "production/epics/engpass/story-022-invariante-belegt.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-N1, Nachrücker; nach simulationskern-057 und Lesesicht Schiff am Kai"

@@ -1,12 +1,12 @@
 # Story 022: Invariante `belegt` gegen Schiffe Am Kai
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,10 +34,10 @@ Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft. Di
 
 *Aus dem Edge Case der GDD und ADR-0005 §9 (kein GDD-AC):*
 
-- [ ] GIVEN `belegt` gleich der Zahl der Schiffe Am Kai je Paar, WHEN `invarianten()` läuft, THEN meldet sie keinen Verstoß.
-- [ ] GIVEN `belegt` 2 und ein Schiff Am Kai in der Lesesicht von Schiffe, WHEN `invarianten()` läuft, THEN meldet sie einen Verstoß mit Besitzer und Hafen; Zustand und P bleiben unverändert.
-- [ ] GIVEN einen Verstoß nach dem Laden im Spielerbetrieb, WHEN die Invarianten laufen, THEN steigt E um 1 je verletzter Invariante, das Laden gelingt.
-- [ ] **AC-B1** (Übertrag aus Story 010, AC-15) GIVEN S1 am Kai, WHEN `kai_anfragen(S1)` kommt, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert und E steigt um 1; GIVEN zwei Schiffe am Kai, WHEN S1 doppelt `kai_freigeben` ruft, THEN gilt die zweite Freigabe als Fehlaufruf (E + 1, `belegt` bleibt 1). Braucht Lesesicht „Schiff am Kai“ aus Schiffe, Entscheidung technical-director offen.
+- [x] GIVEN `belegt` gleich der Zahl der Schiffe Am Kai je Paar, WHEN `invarianten()` läuft, THEN meldet sie keinen Verstoß.
+- [x] GIVEN `belegt` 2 und ein Schiff Am Kai in der Lesesicht von Schiffe, WHEN `invarianten()` läuft, THEN meldet sie einen Verstoß mit Besitzer und Hafen; Zustand und P bleiben unverändert.
+- [x] GIVEN einen Verstoß nach dem Laden im Spielerbetrieb, WHEN die Invarianten laufen, THEN steigt E um 1 je verletzter Invariante, das Laden gelingt.
+- [x] **AC-B1** (Übertrag aus Story 010, AC-15) GIVEN S1 am Kai, WHEN `kai_anfragen(S1)` kommt, THEN bleiben `belegt`, Warteschlange und `stau_seit` unverändert und E steigt um 1; GIVEN zwei Schiffe am Kai, WHEN S1 doppelt `kai_freigeben` ruft, THEN gilt die zweite Freigabe als Fehlaufruf (E + 1, `belegt` bleibt 1). Braucht Lesesicht „Schiff am Kai“ aus Schiffe, Entscheidung technical-director offen.
 
 ---
 
@@ -74,7 +74,7 @@ Weicht `belegt` von der Zahl der Schiffe Am Kai ab, ist der Stand fehlerhaft. Di
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_invariante_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_invariante_test.gd` angelegt, 9 Tests grün
 
 ---
 
@@ -104,3 +104,21 @@ AC-B1 bleibt hier und ist freigegeben (Übertrag aus Story 010, Weg (a)). Begrü
 - Hält Schiffe diese Reihenfolge nicht ein, meldet Engpass gültige Aufrufe als Fehlaufruf. Ein Integrationstest prüft die Reihenfolge mit dem echten Schiffe-System.
 
 **Umfang der Umsetzung.** `kai_anfragen` und `kai_freigeben` in `src/systeme/engpass/engpass.gd` prüfen zusätzlich die Schiffe-Sicht. Fehlt die Sicht (null), bleibt das heutige Verhalten (E + 3 im Ablauf aus AC-15), damit Unit-Tests ohne Register laufen. Neue Tests: AC-B1 mit dem Double der Schiffe-Lesesicht (Story 004) und ein Integrationsfall mit dem echten Schiffe-System.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (AC-3 und AC-B1 gegen Test-Doubles; kein echtes Register, kein echtes Schiffe-System)
+**Deviations**: ADVISORY: `Engpass.ZUSTAND_AM_KAI = 4` statt `SchiffZustand.Wert.AM_KAI`, weil die statische Prüfung (Story 024, AC-29) den Klassennamen in Engpass verbietet; ein Test hält den Wert gleich dem Enum.
+**Test Evidence**: `tests/unit/engpass/engpass_invariante_test.gd`
+**Reviewed by**: self, no independent review (code-review und story-done als Phasen aus den SKILL.md ausgeführt)
+
+Offen:
+- `LesesichtRegister.sicht()` liefert im Spiel noch null (Story „LesesichtRegister befüllen“ fehlt, Freigabe ADR-0005-Nachtrag §3 offen): Invariante und die Schiffe-Sicht-Prüfung in `kai_anfragen`/`kai_freigeben` wirken erst danach.
+- Integrationsfall mit dem echten Schiffe-System (Aufrufreihenfolge, TD 2026-12-14) fehlt; hängt am Register.
+- AC-3: E-Erhöhung durch den Kern (Schritt 10) im Test nachgebildet; der echte Kern-Pfad gehört zu spielstand/030.
+- Gesamtsuite: Exit 100 durch fremden Test `tests/unit/fracht/fracht_lesesicht_wegplan_test.gd::test_ac41_linie_l_zeigt_hin_70_und_rueck_20` (70 erwartet, 120 erhalten).
+
+## Calls beyond the design
+- Eine Invariante `engpass_belegt_gleich_schiffe_am_kai` für alle Paare; Verstöße einzeln über `Engpass.belegt_verstoesse()` (Vector2i Besitzer/Hafen). Platzhalter `Invariante` trägt keine Felder. · kept 2026-12-15
+- Schiff Am Kai ohne Eintrag im Zustand zählt als Verstoß (belegt 0). · kept 2026-12-15
+- Fehlende Schiff-Sicht-Zeile bei `kai_freigeben` (Schiff nicht Am Kai am Hafen) ist Fehlaufruf; neuer Fehlercode `engpass_anfrage_am_kai`. · kept 2026-12-15
