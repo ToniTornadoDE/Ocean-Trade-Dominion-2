@@ -1927,11 +1927,11 @@ stories:
     name: "MessbauSteuerung, Erzeugung und zeichnen_erzwingen"
     file: "production/epics/host/story-018-messbau-steuerung-grundlage.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-12; nach host-010 (host.gd); Epic Karte über Fake"
-    completed: ""
+    completed: "2026-12-14"
   - id: "schiffe-010"
     name: "Teilprüfung und Teilwirkung schiff_anlegen"
     file: "production/epics/schiffe/story-010-schiff-anlegen.md"

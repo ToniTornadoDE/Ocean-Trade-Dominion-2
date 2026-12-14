@@ -72,6 +72,9 @@ class Eingaben extends RefCounted:
 	var protokoll_senke: Callable = Callable()
 	## Klasse-B-Werte der Drosselung. `null` lässt die Drosselung aus (Datei unter `assets/data/` fehlt noch).
 	var drossel_werte: Drosselung.Werte = null
+	## Seam-Objekt der Karte (`KarteSeams`) für die [MessbauSteuerung]; `null` heißt: keine Steuerung,
+	## auch bei gesetztem Tag `messbau` (das Epic Karte liefert die Klasse noch nicht).
+	var karte_seams: RefCounted = null
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -111,6 +114,8 @@ class Ergebnis extends RefCounted:
 	var nachweis_angemeldet: bool = false
 	## `laden_starten` lief für diesen Start.
 	var laden_gestartet: bool = false
+	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
+	var messbau_steuerung: MessbauSteuerung = null
 
 
 var _kern: Kern
@@ -169,6 +174,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var fabrik: Callable = eingaben.kern_fabrik if eingaben.kern_fabrik.is_valid() else _kern_neu
 	e.kern = fabrik.call(e.uhr, e.scheiben, eingaben.speicher, e.befund.regeln,
 			e.darstellung.hausfarben(), e.einstellungen)
+	if messbau_tag and eingaben.karte_seams != null:
+		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben)
 	e.spielstand = eingaben.spielstand_fabrik.call() if eingaben.spielstand_fabrik.is_valid() else Spielstand.new()
 	e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
