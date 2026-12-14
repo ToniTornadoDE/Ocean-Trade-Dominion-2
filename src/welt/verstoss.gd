@@ -23,6 +23,8 @@ const ART_VERWEIS: StringName = &"verweis"
 const ART_REGION_OHNE_HAFEN: StringName = &"region_ohne_hafen"
 ## Art: Die Distanztabelle ist nicht lückenlos, hat ein Paar doppelt oder `hafen_a` >= `hafen_b` (Stufe 2).
 const ART_DISTANZ_TABELLE: StringName = &"distanz_tabelle"
+## Art: Eine Querbedingung zwischen Werten ist verletzt (Stufen 3 bis 5); `feld` nennt die Bedingung, `kennung` die Werte.
+const ART_INVARIANTE: StringName = &"invariante"
 
 ## Stufe der Prüfreihenfolge (1 bis 6).
 var stufe: int = 0

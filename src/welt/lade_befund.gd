@@ -8,6 +8,9 @@ extends RefCounted
 var regeln: Regeldaten = null
 ## Erster Verstoß in Klasse A; `null`, wenn die Regeldaten gültig sind.
 var verstoss_a: Verstoss = null
+## Geltende Stellschrauben von Brennpunkte und Maßnahmen (Klasse B): die der aktiven Datei, sonst die der
+## Vorgaben. `null`, wenn kein Text der Klasse B übergeben wurde oder die Regeldaten ungültig sind.
+var brennpunkte_regeln: BrennpunkteRegeln = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

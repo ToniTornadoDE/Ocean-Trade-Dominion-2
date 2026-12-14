@@ -63,3 +63,20 @@ const EINTRAEGE: Dictionary = {
 		&"betriebskosten_tag": {ART: ART_GELD, EINHEIT: "Geld", FESTGELEGT_VON: WIRTSCHAFT_ABRECHNUNG},
 	},
 }
+
+## Schlüssel der Stellschrauben der Klasse B von Brennpunkte und Maßnahmen (ADR-0004 Abschnitt 1, Brennpunkte GDD
+## Tuning Knobs). Ein Wert je Feld in `vorgaben.json` und `stellschrauben.json`, Zahlen als Text.
+## Feldschlüssel wie bei `EINTRAEGE`; eine fehlende Obergrenze prüft die Invariante unten.
+const BRENNPUNKTE_STELLSCHRAUBEN: Dictionary = {
+	&"brennpunkt_max": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 1},
+	&"massnahmen_je_brennpunkt": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 2, MAX: 3},
+	&"frachtberg_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 1000},
+	&"leer_schwelle_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 100, MAX: 400},
+	&"leer_min_schiffe": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 2, MAX: 4},
+}
+## Invariante: `frachtberg_pm` ist höchstens so groß (Brennpunkte GDD Formulas `frachtberg_teu`, Ladeprüfung).
+const FRACHTBERG_PM_MAX: int = 2000
+## Name der Invariante `brennpunkt_max` <= `engpass_max` im Protokoll.
+const INV_BRENNPUNKT_MAX: StringName = &"brennpunkt_max<=engpass_max"
+## Name der Invariante `frachtberg_pm` <= 2000 im Protokoll.
+const INV_FRACHTBERG_PM: StringName = &"frachtberg_pm<=2000"

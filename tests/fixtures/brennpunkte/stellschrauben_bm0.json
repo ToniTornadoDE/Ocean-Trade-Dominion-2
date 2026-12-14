@@ -1,0 +1,7 @@
+{
+	"brennpunkt_max": "3",
+	"massnahmen_je_brennpunkt": "3",
+	"frachtberg_pm": "1500",
+	"leer_schwelle_pm": "250",
+	"leer_min_schiffe": "2"
+}

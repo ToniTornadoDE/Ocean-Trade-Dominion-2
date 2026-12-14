@@ -8,6 +8,10 @@ extends RefCounted
 
 const _STUFE_ABDRUCK: int = 1
 const _STUFE_INHALT: int = 2
+const _STUFE_VORGABEN: int = 4
+const _STUFE_STELLSCHRAUBEN: int = 5
+const _VORGABEN: StringName = &"vorgaben"
+const _STELLSCHRAUBEN: StringName = &"stellschrauben"
 const _WELT: StringName = &"welt"
 const _VERSION_FELD: String = "regeldaten_version"
 ## Listenschlüssel des Abschnitts `welt` und Schema-Eintrag je Liste, in der Reihenfolge der Datei.
@@ -23,9 +27,17 @@ const _ZAHLARTEN: Array[StringName] = [
 ]
 
 
-## Lädt die Regeldaten aus dem Text von `regeldaten.json`. Vorgaben, Stellschrauben und Darstellung
-## prüfen spätere Stories (Stufen 4 bis 6); ihre Texte bleiben hier ungelesen.
-func laden(regeldaten_roh: String, _vorgaben_roh: String, _stellschrauben_roh: String,
+## Höchstzahl gleichzeitiger Engpässe aus Klasse A; Bezug der Invariante `brennpunkt_max` <= `engpass_max`.
+var engpass_max: int = EngpassRegeldaten.ENGPASS_MAX
+
+
+## Lädt die Regeldaten aus dem Text von `regeldaten.json` und prüft die Klasse B von Brennpunkte und
+## Maßnahmen (Stufen 4 und 5, ADR-0004 Abschnitt 5). Sind Vorgaben und Stellschrauben beide leer, bleibt die
+## Klasse B ungelesen (`brennpunkte_regeln` null). Verletzen die Vorgaben eine Bedingung, ist das ein Verstoß
+## der Stufe 4 und die Regeldaten sind ungültig. Verletzt nur die aktive Datei eine, bleibt sie ungelesen: Die
+## Vorgaben gelten, `protokoll` erhält einen Eintrag der Stufe 5, und der Start gelingt. Darstellung prüfen
+## spätere Stories (Stufe 6).
+func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: String,
 		_darstellung_roh: String) -> LadeBefund:
 	var befund: LadeBefund = LadeBefund.new()
 	var buendel: Variant = JSON.parse_string(regeldaten_roh)
@@ -39,9 +51,64 @@ func laden(regeldaten_roh: String, _vorgaben_roh: String, _stellschrauben_roh: S
 	befund.verstoss_a = _stufe_2(b)
 	if befund.verstoss_a != null:
 		return befund
+	if vorgaben_roh != "" or stellschrauben_roh != "":
+		_klasse_b(befund, vorgaben_roh, stellschrauben_roh)
+		if befund.verstoss_a != null:
+			return befund
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(b.get(_VERSION_FELD))
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary))
 	return befund
+
+
+# Stufen 4 und 5 für Brennpunkte und Maßnahmen. Setzt `verstoss_a` (Vorgaben) oder `protokoll` (aktive Datei).
+func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: String) -> void:
+	var vorgaben: Dictionary = {}
+	var v: Verstoss = _brennpunkte_pruefen(vorgaben_roh, _STUFE_VORGABEN, _VORGABEN, vorgaben)
+	if v != null:
+		befund.verstoss_a = v
+		return
+	var aktiv: Dictionary = {}
+	if stellschrauben_roh != "":
+		var a: Verstoss = _brennpunkte_pruefen(stellschrauben_roh, _STUFE_STELLSCHRAUBEN, _STELLSCHRAUBEN, aktiv)
+		if a != null:
+			befund.protokoll.append(a)
+			aktiv = vorgaben
+	else:
+		aktiv = vorgaben
+	befund.brennpunkte_regeln = BrennpunkteRegeln.new(
+		aktiv["brennpunkt_max"], aktiv["massnahmen_je_brennpunkt"], aktiv["frachtberg_pm"],
+		aktiv["leer_schwelle_pm"], aktiv["leer_min_schiffe"])
+
+
+# Prüft einen Text der Klasse B: Format, Felder, Grammatik, Bereiche, dann die Invarianten gegen Klasse A.
+# Bei Erfolg liefert die Funktion null und füllt `werte` mit Name -> int. Sonst den ersten Verstoß.
+func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte: Dictionary) -> Verstoss:
+	var daten: Variant = JSON.parse_string(roh)
+	if typeof(daten) != TYPE_DICTIONARY:
+		return Verstoss.neu(stufe, Verstoss.ART_FORMAT, abschnitt)
+	var d: Dictionary = daten as Dictionary
+	var felder: Dictionary = WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN
+	for name: StringName in felder.keys():
+		if not d.has(String(name)):
+			return Verstoss.neu(stufe, Verstoss.ART_FELD_FEHLT, abschnitt, name)
+	for name: StringName in felder.keys():
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(d[String(name)])
+		if not z.ok:
+			var art: StringName = Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+			return Verstoss.neu(stufe, art, abschnitt, name)
+		werte[name] = z.wert
+	for name: StringName in felder.keys():
+		var def: Dictionary = felder[name] as Dictionary
+		var wert: int = werte[name]
+		if wert < (def[WeltSchema.MIN] as int) or (def.has(WeltSchema.MAX) and wert > (def[WeltSchema.MAX] as int)):
+			return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, name, "%s=%d" % [name, wert])
+	if (werte[&"brennpunkt_max"] as int) > engpass_max:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_BRENNPUNKT_MAX,
+				"brennpunkt_max=%d engpass_max=%d" % [werte[&"brennpunkt_max"], engpass_max])
+	if (werte[&"frachtberg_pm"] as int) > WeltSchema.FRACHTBERG_PM_MAX:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_FRACHTBERG_PM,
+				"frachtberg_pm=%d" % [werte[&"frachtberg_pm"]])
+	return null
 
 
 # Stufe 1: Abdruck je Abschnitt, Schlüssel in Byte-Reihenfolge. `welt` ist Pflicht.

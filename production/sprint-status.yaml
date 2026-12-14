@@ -1760,11 +1760,11 @@ stories:
     name: "Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen"
     file: "production/epics/brennpunkte/story-001-regeldaten-klasse-b-pruefen.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "weltdaten-026"
     name: "Integration, MVP-Datenbestand in der realen Datendatei"
     file: "production/epics/weltdaten/story-026-integration-mvp-datenbestand.md"

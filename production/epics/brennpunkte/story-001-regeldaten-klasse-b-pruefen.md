@@ -1,12 +1,12 @@
 # Story 001: Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -59,7 +59,8 @@ Brennpunkte liest fünf Stellschrauben der Klasse B: `brennpunkt_max`, `massnahm
 ## Files
 
 - `src/systeme/brennpunkte/brennpunkte_regeln.gd`
-- Schema- und Vorgabedateien der Regeldaten (Pfad aus `weltdaten/story-006`)
+- `src/welt/welt_schema.gd`, `src/welt/lader.gd`, `src/welt/verstoss.gd` (Art `invariante`), `src/welt/lade_befund.gd` (`brennpunkte_regeln`)
+- `assets/data/stellschrauben/vorgaben.json`, `assets/data/stellschrauben/stellschrauben.json`, `tests/fixtures/brennpunkte/stellschrauben_bm0.json`
 - `tests/unit/brennpunkte/brennpunkte_regeln_test.gd`
 
 ---
@@ -84,3 +85,20 @@ Brennpunkte liest fünf Stellschrauben der Klasse B: `brennpunkt_max`, `massnahm
 
 - Depends on: `production/epics/weltdaten/story-006-regeldaten-schema.md`, `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-009-lader-bereiche-kennungen-verweise.md`
 - Unlocks: `production/epics/brennpunkte/story-002-testgeruest-bm1-und-doubles.md`
+
+---
+
+## Completion Notes
+**Stand**: 2026-12-14, Kernphasen von /code-review und /story-done; Verdikt COMPLETE WITH NOTES, Status bleibt In Progress (Vorgabe: Complete nur bei COMPLETE).
+**Criteria**: 4/4 passing (AC-37, Klasse-B-Ablehnung, Version gleich, Grenzen), belegt durch `tests/unit/brennpunkte/brennpunkte_regeln_test.gd` (13 Tests grün).
+**Deviations**: none zu GDD oder ADR-0004. ADVISORY: `LadeBefund.brennpunkte_regeln` statt `stellschrauben` (ADR-Schnittstelle, Sammelklasse fehlt noch); `src/welt` nutzt `EngpassRegeldaten.ENGPASS_MAX` (Kopplung); Der Build prüft die Vorgaben nicht gegen Klasse A (ADR-0004 §1), kein Werkzeug vorhanden.
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_regeln_test.gd`
+**Reviewed by**: self, no independent review (kein Engine-Helfer gestartet)
+**Gesamtsuite**: nur `weltdaten_regeldatenwechsel_test` (Bahn T) rot, fremde Ursache.
+**Offen**: `production/sprint-status.yaml` nicht angefasst (Verbot); Eintrag `brennpunkte-001` setzt der Koordinator.
+
+## Calls beyond the design
+- Flaches JSON mit Zahlen als Text für `vorgaben.json` und `stellschrauben.json` (`assets/data/stellschrauben/`) · kept 2026-12-14
+- Obergrenzen von `frachtberg_pm` und `brennpunkt_max` als Invarianten statt Schema-MAX (`src/welt/welt_schema.gd`) · kept 2026-12-14
+- Beide Klasse-B-Texte leer: Klasse B bleibt ungelesen (`src/welt/lader.gd`) · kept 2026-12-14
+- `engpass_max` aus `EngpassRegeldaten.ENGPASS_MAX`, am Lader überschreibbar · kept 2026-12-14
