@@ -38,6 +38,12 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
 ---
 - [ ] **AC-B1** (Befund aus fracht/013, Koordinator 2026-12-14) Fachsysteme erhalten nach dem Laden eine Lesesicht auf ihre eingereihten Ereignisse (oder einen Hook mit den geplanten Ereignissen), damit Fracht `_entsteht_s` und die Invariante „genau ein `fracht_entsteht` je Hafen“ wiederherstellen kann; Test mit geladenem Stand.
 
+- Übertrag aus simulationskern/054 (Teil D, 2026-12-14), ohne Checkbox, im gleichen Wortlaut:
+  - AC-B2 (aus 054 AC-B22, Rest von AC-B13) Der erste Platz einer neuen Welt trägt den Abschnitt `kern` mit Seed und Zufall (`GruendungAblauf.kern_hilfen_setzen`, Haken `kern_werte`, heute ungebunden, weil die `BrueckenPort` in `spielstand_kern_neue_welt_test.gd` für `kern` keine Version kennt). Dazu je ein Test: Gründen, dann Laden zieht denselben Zufall wie der ununterbrochene Lauf; `Kern._auf_laden_bereit` übernimmt Seed und Zufall aus dem `LadeStand`; `Spielstand._kern_uebernehmen` füllt beide Felder.
+  - AC-B3 (aus 054 AC-B23, Rest aus Teil B) Ein Kontrollauftrag, den der Nachweis erst nach dem Fensterende ablegt, erhält einen Halt; die `Nachholen`-Sicherung am Ereignisrand (`_sicherung_pruefen`) beim Aufholen in Live ist getestet; der Kern liest `live_rueckstand_max_s` aus Klasse B statt über `rueckstand_max_setzen`.
+  - AC-B4 (aus 054 AC-B24, Rest aus Teil C) Ein Fork erbt die Journal-Prüfung (`journal_pruefung_setzen`); AC-B16 ist zusätzlich am echten Kern über die Prüfsumme belegt; liefert `RegelWechsel.schlange_neu` null, meldet der Kern einen Startfehler über den FehlerPort statt still auf die alte Schlange zurückzufallen.
+  - AC-B5 (Rest von 054 AC-B15, Teil D) Der Kern schreibt die Fensterdaten des Nachweises (`fensterdaten_lesen`) unter `Kern.FENSTER_SCHLUESSEL` in den Platz, und die Abschnittsmigration (`AbschnittMigration`) führt den Schlüssel bis `LadePipeline.Ergebnis.migration` durch; Test: Sichern, dann Laden meldet einen nur dort stehenden Auftrag als `kontrolle_nicht_ermittelt`.
+
 ## Implementation Notes
 
 - „Angemeldeter Ereignisstrom-Abnehmer“ steht so in ADR-0003 §5. Wörtlich gelesen hielte jeder angemeldete Abnehmer den Takt dauerhaft hoch. Vor der Umsetzung klärt technical-director die Auslegung (Empfehlung: Abnehmer angemeldet **und** Puffer nicht leer); die gewählte Auslegung steht als Vermerk in dieser Story.

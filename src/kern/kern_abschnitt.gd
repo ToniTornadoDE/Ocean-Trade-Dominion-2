@@ -61,6 +61,21 @@ static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besit
 		schreiber.ganzzahl(log_beginn_)
 
 
+## `log_beginn` nach GDD Regel 14 an einer einzigen Stelle ([method Journal.log_beginn] ruft sie). Ohne
+## [param log_voll]: das kleinste von [param log_ende] und allen [param starts] (Zwischenstände und offene
+## Aufträge), nicht unter [param untergrenze]. Mit [param log_voll]: [param untergrenze], höchstens
+## [param log_ende]. [param untergrenze] ist der erste echte Eintrag eines geladenen Logs (davor stehen nur
+## Platzhalter); bei einer neuen Welt 0.
+static func log_beginn_berechnen(log_voll: bool, log_ende: int, starts: Array[int], untergrenze: int = 0) -> int:
+	var boden: int = mini(untergrenze, log_ende)
+	if log_voll:
+		return boden
+	var beginn: int = log_ende
+	for start: int in starts:
+		beginn = mini(beginn, start)
+	return clampi(beginn, boden, log_ende)
+
+
 ## Liest den Abschnitt; null, wenn er beschädigt ist (Form, Typ oder Wertebereich verletzt).
 static func lesen(werte: Array) -> KernAbschnitt:
 	var leser: AbschnittLeser = AbschnittLeser.new(werte)

@@ -1688,11 +1688,11 @@ stories:
     name: "Kern-Zusammenführung Rest: Budget, Halte, Live-Arbeit und Log-Schalter (vier Teile)"
     file: "production/epics/simulationskern/story-054-kern-zusammenfuehrung-rest.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 4
     blocker: "Bahn K seriell, Teile A bis D; done erst nach Teil D"
-    completed: ""
+    completed: "2026-12-14"
   - id: "weltdaten-024"
     name: "Integration, Regeldaten-Wechsel im Standardszenario"
     file: "production/epics/weltdaten/story-024-integration-regeldatenwechsel.md"

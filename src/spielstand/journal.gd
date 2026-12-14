@@ -91,14 +91,10 @@ func _init(adapter: SpeicherAdapter, zaehler: AuftragsZaehler, generation: int,
 ## Leere Mengen ergeben [param log_ende], also ein leeres `log`.
 static func log_beginn(log_voll: bool, log_ende: int, zwischenstand_starts: Array[int],
 		auftrag_starts: Array[int]) -> int:
-	if log_voll:
-		return 0
-	var beginn: int = log_ende
-	for start: int in zwischenstand_starts:
-		beginn = mini(beginn, start)
-	for start: int in auftrag_starts:
-		beginn = mini(beginn, start)
-	return beginn
+	var starts: Array[int] = []
+	starts.append_array(zwischenstand_starts)
+	starts.append_array(auftrag_starts)
+	return KernAbschnitt.log_beginn_berechnen(log_voll, log_ende, starts, 0)
 
 
 ## Das Log ab [param beginn]: die Einträge mit Log-Index von [param beginn] bis zum Ende. Der

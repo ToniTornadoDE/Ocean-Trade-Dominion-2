@@ -28,6 +28,9 @@ const SYSTEMORDNUNG: Array[StringName] = [
 
 ## Schlüssel des Abschnitts `log` im Platz (GDD Regel 14); er gehört dem Kern, kein Fachsystem darf ihn führen.
 const LOG_SCHLUESSEL: StringName = &"log"
+## Schlüssel, unter dem der Platz die Fensterdaten des Nachweises trägt (Wertbaum, siehe
+## [method NachweisPort.fensterdaten_lesen]); [method Spielstand.lade_stand_bauen] liest ihn.
+const FENSTER_SCHLUESSEL: StringName = &"fenster"
 ## Grund in [member KernStatus.grund], wenn ein anderer Tab eine höhere Generation hält (Story 031).
 const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 
@@ -109,6 +112,8 @@ var _kontroll_versuche_max: int = 0
 var _besuch: Besuch
 var _fenster: Fenster
 var _verwaltung: KontrollVerwaltung
+# Nur während des Ladens gesetzt: die Verwaltung, die _besuch_verdrahten statt einer neuen übernimmt.
+var _verwaltung_behalten: KontrollVerwaltung
 ## Schalter `log_voll` (GDD Regel 14): Im Golden-Run und in der CI bleibt das Log ab Start vollständig; ein Platz
 ## schreibt es dann ab dem ersten Eintrag, den der geladene Stand noch hat. Im Spielerbetrieb false.
 var log_voll: bool = false
@@ -181,6 +186,7 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 	_hausfarben = hausfarben
 	_einstellungen = einstellungen
 	_einstellungen.einfrieren()
+	log_voll = _einstellungen.log_voll
 	if not _einstellungen.ist_gueltig():
 		_fehler_merken("testbau und messbau zugleich gesetzt (ADR-0001 Entscheidung 1)")
 
@@ -1099,7 +1105,8 @@ func _verlauf_bauen() -> KernFork.Verlauf:
 # Ablauf erhalten dieselbe Frist wie der Kern (Story 052, AC-1). VORLÄUFIG ohne Welt-Seed: Zufall und Seed des
 # Hauptverlaufs legt Story 050 an; ein Zwischenstand-Fork zieht nicht.
 func _besuch_verdrahten() -> void:
-	_verwaltung = KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis)
+	_verwaltung = _verwaltung_behalten if _verwaltung_behalten != null \
+			else KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis)
 	_besuch = Besuch.new(_speicher, _besuch_pause_s, _takt_s)
 	_fenster = Fenster.new(_speicher, _nachweis, _fenster_min_s)
 	_fenster.frist_anbinden(_journal_frist)
@@ -1268,13 +1275,8 @@ func _log_abschnitt(beginn: int, ende: int) -> Array:
 # Mit [member log_voll] bleibt es bei dieser Untergrenze.
 func _log_beginn_bestimmen(log_ende: int) -> int:
 	var untergrenze: int = _stand.log_beginn if _stand != null else 0
-	if log_voll:
-		return mini(untergrenze, log_ende)
-	var beginn: int = log_ende
-	if _verwaltung != null:
-		for start: int in _verwaltung.log_starts():
-			beginn = mini(beginn, start)
-	return clampi(beginn, mini(untergrenze, log_ende), log_ende)
+	var starts: Array[int] = _verwaltung.log_starts() if _verwaltung != null else ([] as Array[int])
+	return KernAbschnitt.log_beginn_berechnen(log_voll, log_ende, starts, untergrenze)
 
 
 # Nach dem Laden: meldet das Ergebnis dem Gründungsablauf; bei L11 sperrt er jede Gründung.
@@ -1330,11 +1332,16 @@ func _auf_laden_bereit() -> void:
 		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
 	if stand.fehler_wert >= 0:
 		_fehler_port.zaehler().wert = stand.fehler_wert
+	# Unveränderte Regeldaten: dieselbe Verwaltung weiter nutzen, sonst verlöre der Nachweis seine Aufträge still.
+	_verwaltung_behalten = alte_verwaltung if not gewechselt else null
 	_maschine_bauen(true, stand.besitz, schlange)
+	_verwaltung_behalten = null
 	if gewechselt:
 		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
-	elif _nachweis != null and stand.fensterdaten != null:
-		_nachweis.zuruecksetzen(stand.fensterdaten)
+	elif _nachweis != null:
+		if stand.fensterdaten != null:
+			_nachweis.zuruecksetzen(stand.fensterdaten)
+		_auftraege_nach_laden_melden(stand.fensterdaten)
 	_laden_zeiten_uebernehmen(stand)
 	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
 	for _vor_beginn: int in stand.log_beginn:
@@ -1363,6 +1370,25 @@ func _auf_laden_bereit() -> void:
 		if _woanders_sperren():
 			return
 		_nachholen_beginnen()
+
+
+# Nach dem Laden mit unveränderten Regeldaten bleibt die Verwaltung bestehen (siehe _verwaltung_behalten):
+# Zwischenstände, offene Aufträge und ihr Log gehen nicht verloren (Story 054, AC-B21). Ein Auftrag, der nur in
+# den Fensterdaten des Nachweises steht (Schlüssel `auftraege`, Liste von [t_z, eingriff_id], siehe NachweisPort),
+# hat in der Verwaltung keinen Zwischenstand und endet darum mit `zwischenstand_fehlt` (AC-B15).
+func _auftraege_nach_laden_melden(fensterdaten: Variant) -> void:
+	if not fensterdaten is Dictionary or not (fensterdaten as Dictionary).get("auftraege") is Array:
+		return
+	for eintrag: Variant in (fensterdaten as Dictionary)["auftraege"] as Array:
+		if not eintrag is Array or (eintrag as Array).size() != 2 \
+				or not (eintrag as Array)[0] is int or not (eintrag as Array)[1] is int:
+			_fehler_port.melden(&"fensterdaten_auftrag_unlesbar", 0)
+			continue
+		var t_z: int = (eintrag as Array)[0] as int
+		var eingriff_id: int = (eintrag as Array)[1] as int
+		if _verwaltung != null and _verwaltung.auftrag_finden(t_z, eingriff_id) != null:
+			continue
+		_nachweis.kontrolle_nicht_ermittelt(t_z, eingriff_id, KontrollVerwaltung.GRUND_ZWISCHENSTAND_FEHLT)
 
 
 # Besuch und Fenster aus dem kleinen Eintrag (Story spielstand/030): zuletzt_aktiv, letzter Eingriff im Log, Zielzeit.

@@ -25,7 +25,22 @@ var messbau: bool = false:
 		if not _eingefroren:
 			messbau = wert
 
+## Setzt Golden-Run- und CI-Bau: Das Log des Platzes bleibt ab dem ersten Eintrag vollständig (GDD Regel 14,
+## `log_voll`). Der Spielerbetrieb lässt es false. Der Kern übernimmt den Wert in [member Kern.log_voll].
+var log_voll: bool = false:
+	set(wert):
+		if not _eingefroren:
+			log_voll = wert
+
 var _eingefroren: bool = false
+
+
+## Die Einstellungen des Golden-Run-Baus (Story simulationskern/043): Testbau mit vollem Log.
+static func golden_run() -> KernEinstellungen:
+	var e: KernEinstellungen = KernEinstellungen.new()
+	e.testbau = true
+	e.log_voll = true
+	return e
 
 
 ## Friert die Werte ein. Wiederholter Aufruf ist ohne Wirkung.

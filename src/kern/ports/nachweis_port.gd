@@ -40,5 +40,9 @@ extends RefCounted
 ## Setzt die Fensterdaten nach dem Laden bzw. verwirft sie nach der Gründung (null).
 @abstract func zuruecksetzen(fensterdaten: Variant) -> void
 
-## Liefert die Fensterdaten als Wertbaum; ändert nichts.
+## Liefert die Fensterdaten als Wertbaum; ändert nichts. Festes Format für den Kern (Story 054, AC-B15):
+## ein Dictionary; der Schlüssel `auftraege` ist eine Liste von Paaren [code][t_z, eingriff_id][/code] der
+## Aufträge, die der Nachweis noch offen führt. Weitere Schlüssel gehören dem Nachweis; der Kern liest nur
+## `auftraege`. Nach dem Laden endet jeder dieser Aufträge mit [method kontrolle_nicht_ermittelt]
+## (`zwischenstand_fehlt`), weil kein Zwischenstand den Neustart überlebt.
 @abstract func fensterdaten_lesen() -> Variant

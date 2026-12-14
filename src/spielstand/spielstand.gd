@@ -252,6 +252,9 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 		return stand
 	LogAbschnittLeser.uebernehmen(ergebnis.migration.abschnitte.get(Kern.LOG_SCHLUESSEL), stand)
 	_kern_uebernehmen(ergebnis, stand)
+	var fenster: Variant = ergebnis.migration.abschnitte.get(Kern.FENSTER_SCHLUESSEL)
+	if fenster is Array or fenster is Dictionary:
+		stand.fensterdaten = _tief_kopieren(fenster)
 	for schluessel: Variant in ergebnis.versionen.keys():
 		if not ergebnis.migration.abschnitte.has(schluessel):
 			continue
