@@ -37,6 +37,8 @@ Jede Reservierung vergibt die Kennung eines Bewegungsobjekts Abfahrt aus der `qu
 - [ ] **AC-14** GIVEN eine Linie `quelle` 8388608 ohne Abfahrt, WHEN zweimal reserviert wird, THEN liefern die Aufrufe die Kennungen (8388608, 0) und (8388608, 1), `abstaende` bleibt leer, und der Zustand `liniennetz` enthält keine Liste offener Abfahrten.
 - [ ] **AC-38 (Teil `abfahrt_reservieren`)** GIVEN eine unbekannte und eine aufgelöste Linie, WHEN bei 1794090000 reserviert wird, THEN ist das Ergebnis 1794090000 ohne Kennung, `liniennetz` bleibt unverändert, E steigt je Aufruf um 1.
 - [ ] **AC-39** GIVEN eine Linie, deren Zähler `abfahrt` den letzten Wert 2^32−1 vergeben hat, WHEN reserviert wird, THEN ist das Ergebnis `t_bereit`, es entsteht keine Kennung, `letzte_abfahrt` bleibt und E steigt um 1.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus liniennetz/018) `Liniennetz.kommando_anwenden` ruft im Zweig `ART_LINIE_AUFLOESEN` `LinieAufloesenWirkung.anwenden` auf statt nur den Status zu setzen; am echten Kern erhalten Schiffe und Fracht `linie_aufgeloest` je genau einmal, Schiffe zuerst.
+- [ ] **AC-B2** (Koordinator 2026-12-14 nach Empfehlung, aus liniennetz/018) `Liniennetz.apis_verdrahten` holt zusätzlich die `SchiffeApi` (Matrix Liniennetz → Schiffe und Host-Angebot prüfen; fehlt die Richtung in `ApiRegister.MATRIX`, ADR-0005-Nachtrag mit Freigabe offen).
 
 ---
 

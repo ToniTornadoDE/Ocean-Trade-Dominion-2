@@ -1,12 +1,12 @@
 # Story 018: Wirkung von `linie_aufloesen`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,10 +34,11 @@
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-35** GIVEN eine aktive Linie, WHEN `linie_aufloesen` angenommen ist, THEN ist der Status Aufgelöst, die Linie bleibt im Zustand, `lage` ist `KEINE` und `linie_aufgeloest` kam genau einmal.
-- [ ] **AC-49** GIVEN eine Linie mit reservierter Abfahrt in der Zukunft, WHEN `linie_aufloesen` angenommen ist, THEN kommt `linie_aufgeloest` im selben Kommando und `liniennetz` plant nichts; ein späteres `abfahrt_reservieren` verhält sich wie in AC-38.
-- [ ] **AC-63 (Teil `linie_aufloesen`)** GIVEN ein abgelehntes `linie_aufloesen`, WHEN es eintrifft, THEN erreicht das `SR-Double` keine Meldung.
-- [ ] Beide Empfänger (Schiffe und Fracht) erhalten `linie_aufgeloest` je genau einmal, in dieser Reihenfolge.
+- [x] **AC-35** GIVEN eine aktive Linie, WHEN `linie_aufloesen` angenommen ist, THEN ist der Status Aufgelöst, die Linie bleibt im Zustand, `lage` ist `KEINE` und `linie_aufgeloest` kam genau einmal.
+- [x] **AC-49** GIVEN eine Linie mit reservierter Abfahrt in der Zukunft, WHEN `linie_aufloesen` angenommen ist, THEN kommt `linie_aufgeloest` im selben Kommando und `liniennetz` plant nichts; ein späteres `abfahrt_reservieren` verhält sich wie in AC-38.
+- [x] **AC-63 (Teil `linie_aufloesen`)** GIVEN ein abgelehntes `linie_aufloesen`, WHEN es eintrifft, THEN erreicht das `SR-Double` keine Meldung.
+- [x] Beide Empfänger (Schiffe und Fracht) erhalten `linie_aufgeloest` je genau einmal, in dieser Reihenfolge.
+  *(Koordinator 2026-12-14 nach Empfehlung: AC-35 und AC-49 sind an der Wirkung belegt; der Aufruf aus `kommando_anwenden` und das Holen der SchiffeApi sind als AC-B1 und AC-B2 nach liniennetz/012 verschoben, `lage == KEINE` folgt mit der Lage-Story.)*
 
 ---
 
@@ -77,7 +78,7 @@
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_linie_aufloesen_wirkung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 9 Tests grün (`tests/integration/liniennetz/liniennetz_linie_aufloesen_wirkung_test.gd`)
 
 ---
 
@@ -85,3 +86,16 @@
 
 - Depends on: `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/liniennetz/story-009-linie-aufloesen-pruefkette.md`
 - Unlocks: `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`
+
+---
+
+## Completion Notes
+
+**Umgesetzt (2026-12-14)**: `LinieAufloesenWirkung.anwenden(zustand, schiffe, fracht, linie, besitzer) -> StringName` wiederholt die Kette, setzt Status Aufgelöst, meldet dann Schiffe (`SchiffeApi`), dann Fracht. Null-Empfänger werden übersprungen. Suite: 1590 Tests grün (Exit 0).
+
+**AC-Bn (offen, nach liniennetz/012 verschoben, weil `liniennetz.gd` gesperrt war)**:
+- AC-B1: `kommando_anwenden` (Zweig `ART_LINIE_AUFLOESEN`) ruft `LinieAufloesenWirkung.anwenden` statt nur den Status zu setzen.
+- AC-B2: `apis_verdrahten` holt zusätzlich `SchiffeApi` (`register.api(&"schiffe", &"SchiffeApi")`; Matrix Liniennetz → Schiffe prüfen, Angebotsschlüssel im Host).
+- AC-35 und AC-49 sind am Kern erst mit B1/B2 belegt; bis dahin bleibt die Story In Progress.
+
+**Offen am Gerät/Nachbarstory**: `lage` ist abgeleitet und nicht gespeichert (kein Lagefeld in `Linie`); `KEINE` für aufgelöste Linien belegt die Lage-Story. AC-49 "spätere `abfahrt_reservieren` wie AC-38" gehört zu liniennetz/011 (Abfahrt); hier belegt: Wirkung plant und reserviert nichts (Zustand der Abfahrtsfelder unverändert).

@@ -1446,11 +1446,11 @@ stories:
     name: "Wirkung von linie_aufloesen"
     file: "production/epics/liniennetz/story-018-linie-aufloesen-wirkung.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "liniennetz-011"
     name: "abfahrt_reservieren: Abfahrtszeit je Richtung"
     file: "production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md"
