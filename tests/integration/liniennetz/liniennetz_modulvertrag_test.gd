@@ -55,8 +55,13 @@ func _fuellen(haus: Liniennetz) -> void:
 		haus.zustand().setzen(l)
 
 
+# Prüfsumme über die Modulabschnitte; der Abschnitt `kern` (mit E) bleibt außen vor, E prüfen die Tests selbst.
 func _summe(a: Aufbau) -> String:
-	var e: Pruefsumme.Ergebnis = Pruefsumme.ueber_abschnitte(a.kern.abschnitte_schreiben())
+	var module: Array[AbschnittSchreiber] = []
+	for s: AbschnittSchreiber in a.kern.abschnitte_schreiben():
+		if s.schluessel != KernAbschnitt.SCHLUESSEL:
+			module.append(s)
+	var e: Pruefsumme.Ergebnis = Pruefsumme.ueber_abschnitte(module)
 	assert_bool(e.ok).is_true()
 	return e.als_text()
 

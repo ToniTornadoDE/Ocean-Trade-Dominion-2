@@ -22,7 +22,7 @@ func test_sz_bauen_liefert_startbereiten_kern_mit_allen_teilen() -> void:
 	assert_object(aufbau.regeln).is_instanceof(Regeldaten)
 	assert_bool(aufbau.kern.starten()).is_true()
 	assert_str(aufbau.kern.startfehler()).is_empty()
-	assert_int(aufbau.kern.abschnitte_schreiben().size()).is_equal(Kern.SYSTEMORDNUNG.size())
+	assert_int(aufbau.kern.abschnitte_schreiben().size()).is_equal(Kern.SYSTEMORDNUNG.size() + 1)
 
 
 func test_sz_bauen_nutzt_seed_und_r1_aus_den_dateien() -> void:

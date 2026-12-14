@@ -1,0 +1,117 @@
+## Der Abschnitt `kern` (Story spielstand/044, ADR-0002 §9, ADR-0005 §1): Fehlerzähler E, Besitz-Zähler
+## und Warteschlange in ganzzahliger, deterministischer Form. Zufall gehört nicht dazu: Der Kern hält keinen
+## eigenen Zufallszustand (Story spielstand/030).
+##
+## Werte in Schreibreihenfolge: [code][E, besitz, schlange, laufend][/code].
+## - `besitz`: Liste wie [method Besitz.abschnitt_schreiben] (Eingriffs-Zähler, 512 Laufnummern, Anzahl, Tripel).
+## - `schlange`: Liste je Ereignis [code][phase, zeit, art, quelle, nummer, werte][/code] in Schlüsselordnung.
+## - `laufend`: leer oder [code][hoch, tief][/code], die untere Grenze des laufenden Ereignisses.
+class_name KernAbschnitt
+extends RefCounted
+
+## Schlüssel des Abschnitts.
+const SCHLUESSEL: StringName = &"kern"
+## Version des Abschnitts.
+const VERSION: int = 1
+
+## Fehlerzähler E; -1, wenn nicht gelesen.
+var fehler_wert: int = -1
+## Besitz-Zähler; null, wenn nicht gelesen.
+var besitz: Besitz = null
+## Warteschlange; null, wenn nicht gelesen.
+var schlange: EreignisWarteschlange = null
+
+
+## Schreibt E, Besitz und Warteschlange in [param schreiber].
+static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besitz,
+		schlange_: EreignisWarteschlange) -> void:
+	schreiber.ganzzahl(fehler)
+	var teil: AbschnittSchreiber = AbschnittSchreiber.new()
+	besitz_.abschnitt_schreiben(teil)
+	schreiber.liste(teil.werte())
+	var liste: Array = []
+	var phasen: PackedInt64Array = schlange_.phasen()
+	var eintraege: Array[Ereignis] = schlange_.eintraege_kopieren()
+	for i: int in eintraege.size():
+		var e: Ereignis = eintraege[i]
+		liste.append([phasen[i], e.zeit, String(e.art), e.quelle, e.nummer, Array(e.werte)])
+	schreiber.liste(liste)
+	var laufend: EreignisSchluessel = schlange_.laufender_schluessel()
+	schreiber.liste([] if laufend == null else [laufend.hoch, laufend.tief])
+
+
+## Liest den Abschnitt; null, wenn er beschädigt ist (Form, Typ oder Wertebereich verletzt).
+static func lesen(werte: Array) -> KernAbschnitt:
+	var leser: AbschnittLeser = AbschnittLeser.new(werte)
+	var ergebnis: KernAbschnitt = KernAbschnitt.new()
+	ergebnis.fehler_wert = leser.ganzzahl()
+	var besitz_werte: Array = leser.liste()
+	var eintraege: Array = leser.liste()
+	var laufend: Array = leser.liste()
+	if not leser.ok() or not leser.am_ende() or ergebnis.fehler_wert < 0:
+		return null
+	ergebnis.besitz = _besitz_lesen(besitz_werte)
+	if ergebnis.besitz == null:
+		return null
+	ergebnis.schlange = _schlange_lesen(eintraege, laufend)
+	if ergebnis.schlange == null:
+		return null
+	return ergebnis
+
+
+static func _besitz_lesen(werte: Array) -> Besitz:
+	var besitz_: Besitz = Besitz.new()
+	var leser: AbschnittLeser = AbschnittLeser.new(werte)
+	if not besitz_.eingriff_laden(leser.ganzzahl()):
+		return null
+	for besitzer: int in range(Kennungen.BESITZER_MAX + 1):
+		for bereich: int in [Kennungen.BEREICH_SPIELER, Kennungen.BEREICH_ANDERE]:
+			if not leser.ok() or not besitz_.zaehler_laden(besitzer, bereich, leser.ganzzahl()):
+				return null
+	var anzahl: int = leser.ganzzahl()
+	if not leser.ok() or anzahl < 0 or anzahl > werte.size():
+		return null
+	for _k: int in anzahl:
+		var quelle: int = leser.ganzzahl()
+		var art: int = leser.ganzzahl()
+		var naechster: int = leser.ganzzahl()
+		if not leser.ok() or not besitz_.bewegung_laden(quelle, art, naechster):
+			return null
+	if not leser.ok() or not leser.am_ende():
+		return null
+	return besitz_
+
+
+static func _schlange_lesen(eintraege: Array, laufend: Array) -> EreignisWarteschlange:
+	var schlange_: EreignisWarteschlange = EreignisWarteschlange.new()
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	var vorher: EreignisSchluessel = null
+	for roh: Variant in eintraege:
+		if not roh is Array or (roh as Array).size() != 6:
+			return null
+		var teil: Array = roh
+		for i: int in [0, 1, 3, 4]:
+			if not teil[i] is int:
+				return null
+		if not teil[2] is String or not teil[5] is Array:
+			return null
+		var e: Ereignis = Ereignis.new()
+		e.zeit = teil[1]
+		e.art = StringName(teil[2] as String)
+		e.quelle = teil[3]
+		e.nummer = teil[4]
+		for w: Variant in teil[5] as Array:
+			if not w is int:
+				return null
+			e.werte.append(w as int)
+		var s: EreignisSchluessel = EreignisSchluessel.bilden(e.zeit, teil[0], e.quelle, e.nummer)
+		if s == null or (vorher != null and EreignisSchluessel.vergleichen(vorher, s) > 0):
+			return null
+		vorher = s
+		if not schlange_.planen(e, teil[0], fehler):
+			return null
+	if not laufend.is_empty():
+		if laufend.size() != 2 or not laufend[0] is int or not laufend[1] is int:
+			return null
+		schlange_.laufenden_setzen(laufend[0], laufend[1])
+	return schlange_

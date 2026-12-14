@@ -23,6 +23,8 @@ enum Status {
 
 ## Schlüssel des Abschnitts mit dem Protokoll des Kerns; er wird unverändert durchgereicht.
 const SCHLUESSEL_LOG: StringName = &"log"
+## Schlüssel des Abschnitts des Kerns (E, Besitz, Warteschlange); [KernAbschnitt] prüft ihn.
+const SCHLUESSEL_KERN: StringName = KernAbschnitt.SCHLUESSEL
 ## Schlüssel des Verwaltungsabschnitts, der den Eintrag `prognose` trägt.
 const SCHLUESSEL_VERWALTUNG: StringName = &"verwaltung"
 ## Schlüssel des Eintrags und der Quelle der Prognose-Ablage.
@@ -102,6 +104,8 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 		if systeme.has(schluessel):
 			var system: Fachabschnitt = systeme[schluessel]
 			lauf = _hochmigrieren(abschnitt, system.version(), system.migrieren)
+		elif schluessel == SCHLUESSEL_KERN:
+			lauf = _kern(abschnitt)
 		elif schluessel == SCHLUESSEL_LOG:
 			lauf = _Lauf.new()
 			lauf.wert = abschnitt.wert
@@ -158,6 +162,21 @@ static func _hochmigrieren(abschnitt: _Abschnitt, soll: int, schritt: Callable) 
 			lauf.status = Status.MIGRATION_GESCHEITERT
 			return lauf
 	lauf.wert = wert
+	return lauf
+
+
+## `kern`: neuere Version heißt Aktualisieren; ein beschädigter Abschnitt scheitert (kein stilles Leeren).
+## Fehlt der Abschnitt im Platz, bleibt er auch im Ergebnis weg (älterer Platz, der Kern beginnt frisch).
+static func _kern(abschnitt: _Abschnitt) -> _Lauf:
+	var lauf: _Lauf = _Lauf.new()
+	if abschnitt.version > KernAbschnitt.VERSION:
+		lauf.status = Status.BITTE_AKTUALISIEREN
+		return lauf
+	if abschnitt.version < 1 or not abschnitt.wert is Array \
+			or KernAbschnitt.lesen(abschnitt.wert as Array) == null:
+		lauf.status = Status.MIGRATION_GESCHEITERT
+		return lauf
+	lauf.wert = _kopie(abschnitt.wert)
 	return lauf
 
 

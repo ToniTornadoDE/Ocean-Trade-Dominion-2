@@ -44,6 +44,6 @@ var fehler_wert: int = -1
 var besitz: Besitz = null
 ## Warteschlange (Termine) aus dem Abschnitt `kern`; null heißt: nicht gesetzt, der Kern beginnt leer.
 ## Zufall entfällt: Der Kern hält keinen eigenen Zufallszustand (Story spielstand/030).
-## VORLÄUFIG: Der Kern schreibt den Abschnitt `kern` noch nicht in den Platz; bis dahin füllt der Spielstand
-## diese drei Felder nicht und der Kern wendet sie nur an, wenn sie gesetzt sind.
+## Der Kern schreibt den Abschnitt `kern` ([KernAbschnitt], Story spielstand/044); fehlt er in einem älteren
+## Platz, bleiben diese drei Felder ungesetzt und der Kern beginnt frisch.
 var schlange: EreignisWarteschlange = null

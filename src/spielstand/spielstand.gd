@@ -227,6 +227,7 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 	stand.kopf.journal_basis = ergebnis.platz.journal_basis
 	if ergebnis.migration == null:
 		return stand
+	_kern_uebernehmen(ergebnis, stand)
 	for schluessel: Variant in ergebnis.versionen.keys():
 		if not ergebnis.migration.abschnitte.has(schluessel):
 			continue
@@ -235,6 +236,20 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 		stand.abschnitte[String(schluessel)] = LadeStand.Abschnitt.new(
 				ergebnis.versionen[schluessel] as int, werte)
 	return stand
+
+
+# Füllt `fehler_wert`, `besitz` und `schlange` aus dem Abschnitt `kern`. Fehlt er (älterer Platz), bleiben die
+# Felder unberührt. Die Migration hat den Abschnitt schon geprüft; ein Fehler hier bleibt trotzdem unberührt.
+func _kern_uebernehmen(ergebnis: LadePipeline.Ergebnis, stand: LadeStand) -> void:
+	var wert: Variant = ergebnis.migration.abschnitte.get(KernAbschnitt.SCHLUESSEL)
+	if not wert is Array:
+		return
+	var kern: KernAbschnitt = KernAbschnitt.lesen(wert as Array)
+	if kern == null:
+		return
+	stand.fehler_wert = kern.fehler_wert
+	stand.besitz = kern.besitz
+	stand.schlange = kern.schlange
 
 
 ## Prüft die Schlüssel, die Fachsysteme anmelden (Build-Prüfung, Spielstand AC-13).

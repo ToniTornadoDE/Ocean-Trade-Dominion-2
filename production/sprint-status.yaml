@@ -1295,11 +1295,11 @@ stories:
     name: "Abschnitt kern speichern und laden"
     file: "production/epics/spielstand/story-044-abschnitt-kern-speichern-und-laden.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
     blocker: "Story-Datei noch nicht angelegt (/create-stories, V1); wartet auf gemergten Übertrag spielstand-031 (kern.gd)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "spielstand-045"
     name: "Ladecodes L11 woanders_geoeffnet und L12 lesen_gescheitert"
     file: "production/epics/spielstand/story-045-ladecodes-l11-l12.md"

@@ -179,11 +179,13 @@ func test_abschnitte_schreiben_liefert_schluessel_und_version_in_systemordnung()
 
 	var abschnitte: Array[AbschnittSchreiber] = kern.abschnitte_schreiben()
 
-	assert_int(abschnitte.size()).is_equal(9)
+	# Vorn steht der Abschnitt `kern` (Story spielstand/044).
+	assert_int(abschnitte.size()).is_equal(10)
+	assert_str(String(abschnitte[0].schluessel)).is_equal("kern")
 	for i: int in 9:
-		assert_str(String(abschnitte[i].schluessel)).is_equal(String(Kern.SYSTEMORDNUNG[i]))
-		assert_int(abschnitte[i].version).is_equal(3)
-		assert_array(abschnitte[i].werte()).is_equal([7])
+		assert_str(String(abschnitte[i + 1].schluessel)).is_equal(String(Kern.SYSTEMORDNUNG[i]))
+		assert_int(abschnitte[i + 1].version).is_equal(3)
+		assert_array(abschnitte[i + 1].werte()).is_equal([7])
 
 
 # --- AC 2: fehlende Stelle, doppelter Schlüssel ---

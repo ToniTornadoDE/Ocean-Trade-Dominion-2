@@ -255,10 +255,11 @@ func test_alle_testsysteme_starten_im_kern_in_systemordnung() -> void:
 
 	assert_bool(gestartet).is_true()
 	assert_str(kern.startfehler()).is_empty()
-	assert_int(abschnitte.size()).is_equal(9)
+	# Vorn steht der Abschnitt `kern` (Story spielstand/044).
+	assert_int(abschnitte.size()).is_equal(10)
 	for i: int in 9:
-		assert_str(String(abschnitte[i].schluessel)).is_equal(String(Kern.SYSTEMORDNUNG[i]))
-		assert_bool(abschnitte[i].kodieren().ok).is_true()
+		assert_str(String(abschnitte[i + 1].schluessel)).is_equal(String(Kern.SYSTEMORDNUNG[i]))
+		assert_bool(abschnitte[i + 1].kodieren().ok).is_true()
 
 
 func test_fabrik_systeme_lassen_sich_ohne_ueberschreibung_im_kern_anmelden() -> void:

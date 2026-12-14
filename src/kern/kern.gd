@@ -547,9 +547,20 @@ func module_in_ordnung() -> Array[Fachsystem]:
 
 
 ## Lässt jedes System seinen Abschnitt schreiben, in Systemordnung. Je System ein Schreiber mit
-## Schlüssel und Version. Leer vor dem Start.
+## Schlüssel und Version. Vorn steht der Abschnitt `kern` mit E, Besitz und Warteschlange
+## ([KernAbschnitt], Story spielstand/044). Leer vor dem Start.
 func abschnitte_schreiben() -> Array[AbschnittSchreiber]:
 	var abschnitte: Array[AbschnittSchreiber] = []
+	if _geordnet.is_empty():
+		return abschnitte
+	var kern_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+	kern_schreiber.schluessel = KernAbschnitt.SCHLUESSEL
+	kern_schreiber.version = KernAbschnitt.VERSION
+	# Vor dem ersten Verlauf gilt der Anfangszustand: frische Zähler, leere Warteschlange.
+	KernAbschnitt.schreiben(kern_schreiber, _fehler_port.wert(),
+			_besitz if _besitz != null else Besitz.new(),
+			_schlange if _schlange != null else EreignisWarteschlange.new())
+	abschnitte.append(kern_schreiber)
 	for modul: Fachsystem in _geordnet:
 		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 		schreiber.schluessel = modul.schluessel()

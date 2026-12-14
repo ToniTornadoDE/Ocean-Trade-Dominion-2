@@ -1,7 +1,7 @@
 # Story 044: Abschnitt `kern` speichern und laden
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M
@@ -27,10 +27,10 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** GIVEN ein laufender Kern mit Fehlerzähler E > 0, belegten Besitz-Zählern und geplanten Ereignissen in der Warteschlange, WHEN `Kern.abschnitte_schreiben` läuft, THEN enthält das Ergebnis einen Abschnitt `kern` mit E, Besitz und Warteschlange in ganzzahliger, deterministischer Form.
-- [ ] **AC-2** GIVEN ein Platz mit Abschnitt `kern`, WHEN `Spielstand.lade_stand_bauen` läuft, THEN sind `fehler_wert`, `besitz` und `schlange` im `LadeStand` gefüllt; `AbschnittMigration` kennt den Schlüssel `kern`, und ein beschädigter Abschnitt `kern` führt zu einem gemeldeten Ladefehler statt still zu leeren Werten.
-- [ ] **AC-3** GIVEN zwei Läufe mit derselben Kommando- und Ereignisfolge (mit geplanten Ereignissen und E > 0), WHEN einer davon mittendrin sichert und neu lädt, THEN sind Zustand, Prüfsumme, E, Besitz und Warteschlange am Ende beider Läufe gleich.
-- [ ] **AC-4** (aus dem Review von simulationskern/052, AC-6) GIVEN ein Kern ganz ohne Nachweis und Fenster und ein Kern mit beiden, WHEN dieselbe Folge aus Kommandos, Ereignissen und Fehlaufrufen läuft, THEN ist der Hauptverlauf (Zustand, Prüfsumme, E) gleich.
+- [x] **AC-1** GIVEN ein laufender Kern mit Fehlerzähler E > 0, belegten Besitz-Zählern und geplanten Ereignissen in der Warteschlange, WHEN `Kern.abschnitte_schreiben` läuft, THEN enthält das Ergebnis einen Abschnitt `kern` mit E, Besitz und Warteschlange in ganzzahliger, deterministischer Form.
+- [x] **AC-2** GIVEN ein Platz mit Abschnitt `kern`, WHEN `Spielstand.lade_stand_bauen` läuft, THEN sind `fehler_wert`, `besitz` und `schlange` im `LadeStand` gefüllt; `AbschnittMigration` kennt den Schlüssel `kern`, und ein beschädigter Abschnitt `kern` führt zu einem gemeldeten Ladefehler statt still zu leeren Werten.
+- [x] **AC-3** GIVEN zwei Läufe mit derselben Kommando- und Ereignisfolge (mit geplanten Ereignissen und E > 0), WHEN einer davon mittendrin sichert und neu lädt, THEN sind Zustand, Prüfsumme, E, Besitz und Warteschlange am Ende beider Läufe gleich.
+- [x] **AC-4** (aus dem Review von simulationskern/052, AC-6) GIVEN ein Kern ganz ohne Nachweis und Fenster und ein Kern mit beiden, WHEN dieselbe Folge aus Kommandos, Ereignissen und Fehlaufrufen läuft, THEN ist der Hauptverlauf (Zustand, Prüfsumme, E) gleich.
 
 ---
 
@@ -51,6 +51,8 @@
 - `src/spielstand/spielstand.gd`
 - `src/spielstand/abschnitt_migration.gd`
 - `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd`
+- neu: `src/kern/kern_abschnitt.gd` (Form des Abschnitts), kleine Zugriffe in `src/kern/ereignis_warteschlange.gd`, Kommentar in `src/kern/lade_stand.gd`
+- Tests angepasst (Abschnittszahl 9 auf 10, E steckt nun in der Prüfsumme): `simulationskern_sz_fabrik_test.gd`, `simulationskern_testsysteme_test.gd`, `simulationskern_modul_registrieren_test.gd`, `liniennetz_modulvertrag_test.gd`
 
 ---
 
@@ -60,7 +62,7 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd` besteht (6 Fälle); Gesamtsuite 1525 Fälle, Exit 0 (2026-12-14)
 
 ---
 
@@ -68,3 +70,14 @@
 
 - Depends on: `production/epics/spielstand/story-030-kern-laden-uebernahme.md`, `production/epics/spielstand/story-031-kern-neue-welt.md`
 - Unlocks: `production/epics/spielstand/story-032-kern-sicherungspunkte.md`, Live-Freigabe
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Review und story-done als gekürzte Selbstprüfung (Kernphasen), kein getrennter Prüfer.
+
+- Abschnitt `kern`: `Kern.abschnitte_schreiben` stellt ihn vorn an (Systemordnung, Prüfsumme zählt ihn schon). Werte: `[E, besitz (Liste), schlange (Liste je Ereignis [phase, zeit, art, quelle, nummer, werte]), laufend ([] oder [hoch, tief])]`. Besitz liegt als Eintrag im Wertbaum von `kern` (V10).
+- `AbschnittMigration` kennt `kern` selbst: neuere Version gibt BITTE_AKTUALISIEREN, ein beschädigter Abschnitt MIGRATION_GESCHEITERT (Code L5). Fehlt `kern` in einem älteren Platz, bleibt `LadeStand` unberührt und der Kern beginnt frisch (Entscheidung nach Empfehlung; Live-Freigabe sollte klären, ob das so bleibt).
+- Auswirkung: E steckt jetzt in der Prüfsumme. `liniennetz_modulvertrag_test` rechnete die Summe über alle Abschnitte und erwartete nach einem Fehlaufruf Gleichheit; seine Hilfe `_summe` lässt `kern` jetzt weg, E prüft der Test selbst.
+- Offen: Abschnitt `kern` hat noch keinen Migrationsschritt (Version 1).

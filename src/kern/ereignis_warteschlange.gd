@@ -42,6 +42,29 @@ func laufender_schluessel() -> EreignisSchluessel:
 	return _laufend
 
 
+## Die Einträge in Schlüsselordnung als Kopien (Phase steckt im Schlüssel); für den Abschnitt `kern`.
+func eintraege_kopieren() -> Array[Ereignis]:
+	var kopie: Array[Ereignis] = []
+	for ereignis: Ereignis in _ereignisse:
+		kopie.append(ereignis_kopieren(ereignis))
+	return kopie
+
+
+## Die Phasen der Einträge, in derselben Reihenfolge wie [method eintraege_kopieren].
+func phasen() -> PackedInt64Array:
+	var liste: PackedInt64Array = PackedInt64Array()
+	for s: EreignisSchluessel in _schluessel:
+		liste.append(s.hoch & EreignisSchluessel.PHASE_MAX)
+	return liste
+
+
+## Setzt die untere Grenze des laufenden Ereignisses beim Laden; [param hoch] und [param tief] aus dem Schlüssel.
+func laufenden_setzen(hoch: int, tief: int) -> void:
+	_laufend = EreignisSchluessel.new()
+	_laufend.hoch = hoch
+	_laufend.tief = tief
+
+
 ## Plant ein Ereignis mit Phase und der Ordnung aus `ereignis.zeit`, `.quelle`, `.nummer`.
 ## Liefert `false` und erhöht `fehler`, wenn ein Wert außerhalb seines Bereichs liegt
 ## oder der Schlüssel kleiner oder gleich dem des laufenden Ereignisses ist.
