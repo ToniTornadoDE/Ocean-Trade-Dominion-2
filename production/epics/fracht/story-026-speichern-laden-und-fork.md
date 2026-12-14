@@ -1,7 +1,7 @@
 # Story 026: Speichern, Laden und Fork
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -41,7 +41,8 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - [x] **AC-B1** [UMGESETZT 2026-12-14: `FrachtZufallsQuelle`, `Fracht.zufall_quelle_setzen`; vier Tests `test_b1_*` in `fracht_fork_test.gd`, Mutationsprobe rot] (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
 - [x] **AC-B2** [UMGESETZT 2026-12-14, Teil B: `Kern.ereignisplan_anmelden`, `zufall_ziehen`/`zufall_rein`, `EreignisLauf.folgeplan_setzen`, `KernLesesichten`; `test_acb2_*` in `fracht_kern_anbindung_test.gd`; Regionen setzt der Test aus FN-Welt12] (aus fracht/013 AC-B4, Koordinator 2026-12-14) `fracht_entsteht` im echten Kern: `zufall_setzen` an `Kern.zufall_zustand().ziehen(...)` und `zufall_rein_setzen` an `Zufall.zufall_wert` gebunden (je Fork neu), `regionen_setzen` aus den Weltdaten, `geplante_ereignisse()` beim Start und Laden eingereiht. Belegt über einen Kernstart mit `welt_gruenden`, in dem an einem Hafen eine Ladung entsteht, das Folgeereignis eingereiht ist und `nachfrage_wandel` an zwei Folgetagen wirkt.
 - [x] **AC-B4** [UMGESETZT 2026-12-14: `Fracht.nach_laden`, Fehlerart `fracht_entsteht_doppelt`; vier Tests `test_b4_*` in `fracht_speichern_laden_test.gd`, Mutationsprobe rot] (aus simulationskern/055 AC-B1, Entscheidung TD 2026-12-14) Nach dem Laden stellt Fracht `_entsteht_s` aus den eingereihten `fracht_entsteht` der Lesesicht am `Ladekontext` wieder her (in `nach_laden`), und die Invariante „genau ein `fracht_entsteht` je Hafen“ hält. Test mit geladenem Stand: `naechstes_entsteht_s(h)` gleich dem Lauf ohne Speichern für jeden Hafen; je Hafen genau ein eingereihtes `fracht_entsteht`; eine verletzte Invariante (zwei Ereignisse an einem Hafen im Stand) wird gemeldet.
-- [ ] **AC-B3** (Kostenteil von fracht/013 AC-56) Im Messbau meldet ein 30-Tage-Lauf je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`; Ergebnis in `production/qa/evidence/fracht-ereignisbudget.md`.
+- [x] **AC-B3** [HEADLESS-TEIL UMGESETZT 2026-12-14, Teil C: `test_acb3_*` in `fracht_ereignisbudget_test.gd`, Evidenz `production/qa/evidence/fracht-ereignisbudget.md`; GERÄTE-TEIL → fracht/029 AC-B1] (Kostenteil von fracht/013 AC-56) Im Messbau meldet ein 30-Tage-Lauf je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`; Ergebnis in `production/qa/evidence/fracht-ereignisbudget.md`.
+Übertrag: **Grenzprüfung `c_max_us` am Referenzgerät** → fracht/029 AC-B1 (`c_max_us` gilt für das iPhone; die Wanduhr des Rechners im Debug-Bau schwankt um den Faktor 4 und ist keine Prüfung der Grenze).
 - [x] **AC-B5** [UMGESETZT 2026-12-14: `Laden.platz_sichern`, `JournalWeg.anhaengen`, `SpeicherBruecke.senke_setzen`; `spielstand_speicher_bruecke_minus_eins_test.gd`] (Entscheidung TD 2026-12-14, Sprint 17 V3; Kern- und Ladeweg-Teil, Bahn K, Teil von S17-01b, kein Fracht-Umfang) Liefert der `SpeicherPort` für `platz_schreiben` oder `journal_anhaengen` eine Auftrags-ID unter 0, behandelt der Kern das sofort wie die Antwort `gescheitert` dieses Auftrags (`Laden.platz_sichern`: kein Eintrag unter `_offen`; `JournalWeg`: `_abschliessen(false)`), wie `GruendungAblauf._platz_anlegen` es für `welt_anlegen` schon tut. `SpeicherBruecke` meldet jeden -1-Pfad (auch `journal_kuerzen`, `klein_schreiben`, `welt_anlegen`) einmal je Aufruf an eine injizierbare Senke (`func(weg: StringName) -> void`, Standard `push_warning`) und erhält keinen FehlerPort. Tests: Brücke ohne Schreiber, `platz_sichern` hinterlässt keinen offenen Auftrag und `schreibt()` ist danach `false`; Brücke ohne Journal, der Journal-Eintrag endet als gescheitert und bleibt nicht offen; E bleibt in beiden Fällen gleich; Senken-Double zählt je Pfad einen Aufruf.
 
 ## Implementation Notes
@@ -72,6 +73,9 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - `src/systeme/fracht/fracht_zufalls_quelle.gd` (AC-B1)
 - `tests/integration/fracht/fracht_fork_test.gd` (AC-B1; AC-48 liegt vorerst in `fracht_speichern_laden_test.gd`)
 - `tests/support/fracht/zw_stub_quelle.gd` (AC-B1, ZW-Stub als `FrachtZufallsQuelle`)
+- `tests/integration/fracht/fracht_ereignisbudget_test.gd` (AC-B3, `test_acb3_*`)
+- `production/qa/evidence/fracht-ereignisbudget.md` (AC-B3)
+- `src/kern/kern.gd`, `src/kern/gruendung_ablauf.gd`, `tests/integration/fracht/fracht_kern_anbindung_test.gd` (Teil B, Bahn K)
 
 ---
 
@@ -124,3 +128,10 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - AC-B5: `id < 0` gilt sofort als gescheitert (kein `_offen[-1]`, `JournalWeg` nicht offen); die Brücke meldet jeden -1-Pfad an die Senke (Standard `push_warning`).
 - AC-45 im echten Kern belegt: `test_ac45_geladener_kern_rechnet_wie_lauf_ohne_speichern_weiter` (Stand bei 12 h mit Ladungen, Linie und Faktor an Hamburg, frischer Kern lädt, beide rechnen 48 h weiter, Abschnitt `fracht` gleich). Die vier alten Tests in `simulationskern_journal_frist_test.gd` (-1 wartet auf die Frist) sind auf AC-B5 umgestellt.
 - Offen: AC-B3 (Bahn F), Regionen aus den Weltdaten im Kern (Host/Bahn H). AC-48 im Kern belegt: `test_ac48_fork_im_echten_kern_*`.
+
+### Teil C (S17-01c, 2026-12-14, Bahn F): AC-B3
+- Der Messlauf nutzt die vorhandene `EreignisKostenSonde` (Kern-Story 047) über `EreignisLauf.sonde_setzen`, keine neue Sonde. Drei Tests in `fracht_ereignisbudget_test.gd`: Zählung je Art gleich Ereignisstrom und Summe gleich 100 µs je Ereignis mit virtueller Uhr (`FakeScheibe`), keine Werte ohne Messbau, Messlauf mit Wanduhr (druckt, sichert nur die Zählung).
+- Messung am Rechner (Debug, headless, parallele Last): `fracht_entsteht` 6633 Ereignisse, Mittel 1,0 bis 2,2 ms, Maximum 11,9 bis 42,6 ms; `nachfrage_wandel` 29 Ereignisse, Maximum 0,2 bis 0,8 ms. Nur `fracht_entsteht` erreicht die Messschwelle (10 ms) und bekommt einen Mittelwert.
+- Befund für `technical-director`: Mittel über 1 ms je `fracht_entsteht` ist hoch (Grenze `c_max_us` 2000 µs gilt je Ereignis). Ob Debug-Bau und Last oder der Ereignisweg (Ziehung, Einreihen des Folgeereignisses sind mitgemessen) die Ursache sind, klärt erst der Gerätelauf. Kein Profil gezogen.
+- Eigene Entscheidung: Die Zusicherung `maximum <= c_max_us` steht nicht im Test (Wanduhr, Testregel Determinismus); die Grenzprüfung geht als fracht/029 AC-B1 an das Referenzgerät.
+- Alle ACs der Story erledigt oder übertragen: Status Complete.

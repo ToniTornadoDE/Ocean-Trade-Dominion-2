@@ -1981,7 +1981,7 @@ stories:
     name: "Speichern, Laden und Fork"
     file: "production/epics/fracht/story-026-speichern-laden-und-fork.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 3
     blocker: "Übertrag Sprint 17 (S17-01a bis -c): AC-B4 erledigt (Sprint 16, Folge der TD-Entscheidung zu simulationskern-055 AC-B1); offen AC-B1, AC-B2 (Kern-Verdrahtung, Bahn K), AC-B3; Abhängigkeit fracht-017 steht noch auf Ready"

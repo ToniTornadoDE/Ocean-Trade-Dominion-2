@@ -88,3 +88,87 @@ func test_ac56_ereignisse_je_spieltag() -> void:
 	# Mittel höchstens 10 % über E_fracht des Tages (ganzzahlig).
 	assert_int(summe * 10).is_less_equal(e_summe * 11)
 	assert_int(f.zustand().ladungen_anzahl()).is_greater(0)
+
+
+## Uhr der Messläufe: echte Wanduhr des Rechners. Sie dient nur der Messung; Zusicherungen hängen nie an ihr.
+class WanduhrScheibe extends ScheibenPort:
+	func budget_us() -> int:
+		return 8667
+
+	func messen_us() -> int:
+		return Time.get_ticks_usec()
+
+	func gedrosselt() -> bool:
+		return false
+
+
+## Führt 30 Spieltage wie der AC-56-Lauf und bucht jedes Ereignis in [param sonde]. Gibt die Zahl der
+## behandelten Ereignisse je Art zurück (Zählung des Ereignisstroms, unabhängig von der Sonde).
+func _lauf_mit_sonde(sonde: EreignisKostenSonde) -> Dictionary:
+	_geplant.clear()
+	var regeln: FrachtRegeln = RegeldatenR0.regeldaten()
+	var f: Fracht = Fracht.new(KernEinstellungen.new(), regeln)
+	var stub: ZwStub = ZwStub.new()
+	f.zufall_setzen(stub.zufall_wert)
+	f.regionen_setzen(_regionen())
+	var reg: FrachtRegister = FrachtRegister.new()
+	reg.zeit = T0
+	f.startzustand_anlegen(Gruendung.new(), reg)
+	var schlange: EreignisWarteschlange = EreignisWarteschlange.new()
+	var lauf: EreignisLauf = EreignisLauf.new(schlange, Spielzeit.new(T0), Fehlerzaehler.new(), [f], 7000)
+	var strom: Ereignisstrom = Ereignisstrom.new({Fracht.EREIGNIS_NACHFRAGE_WANDEL: ID_WANDEL,
+			Fracht.EREIGNIS_FRACHT_ENTSTEHT: 2}, {}, 1_000_000)
+	strom.abonnieren(1_000_000)
+	lauf.strom_setzen(strom)
+	lauf.sonde_setzen(sonde)
+	var zaehlung: Dictionary = {}
+	for tag: int in TAGE:
+		var tag_ende: int = T0 + (tag + 1) * 86400 - 1
+		_einreihen(f, lauf)
+		while lauf.schritt(tag_ende) != EreignisLauf.SCHRITT_NICHTS:
+			_einreihen(f, lauf)
+		_einreihen(f, lauf)
+		var werte: PackedInt64Array = strom.entnehmen(1_000_000)
+		for i: int in range(0, werte.size(), Ereignisstrom.WERTE_JE_EINTRAG):
+			var art: StringName = Fracht.EREIGNIS_NACHFRAGE_WANDEL if werte[i + 1] == ID_WANDEL \
+					else Fracht.EREIGNIS_FRACHT_ENTSTEHT
+			zaehlung[art] = int(zaehlung.get(art, 0)) + 1
+	return zaehlung
+
+
+# AC-B3, Anschluss: Die Sonde bucht im Messbau je Art genau die Ereignisse des Laufs (virtuelle Uhr, deterministisch).
+func test_acb3_sonde_zaehlt_je_ereignisart_mit_virtueller_uhr() -> void:
+	var einstellungen: KernEinstellungen = KernEinstellungen.new()
+	einstellungen.messbau = true
+	var sonde: EreignisKostenSonde = EreignisKostenSonde.new(einstellungen, FakeScheibe.new(8667, 100), 10000, 2000)
+	var zaehlung: Dictionary = _lauf_mit_sonde(sonde)
+	assert_int(sonde.arten().size()).is_equal(2)
+	for art: StringName in [Fracht.EREIGNIS_NACHFRAGE_WANDEL, Fracht.EREIGNIS_FRACHT_ENTSTEHT]:
+		assert_int(sonde.anzahl(art)).is_equal(int(zaehlung[art]))
+		assert_int(sonde.anzahl(art)).is_greater(0)
+		# Virtuelle Uhr: jede Messung kostet genau 100 µs je Ereignis, also Summe = 100 · Anzahl.
+		assert_int(sonde.summe_us(art)).is_equal(100 * sonde.anzahl(art))
+		assert_int(sonde.maximum_us(art)).is_equal(100)
+	assert_array(sonde.durchgefallen()).is_empty()
+
+
+# AC-B3: Ohne Messbau fasst die Sonde die Uhr nicht an und liefert nichts.
+func test_acb3_ohne_messbau_keine_werte() -> void:
+	var sonde: EreignisKostenSonde = EreignisKostenSonde.new(KernEinstellungen.new(), FakeScheibe.new(), 10000, 2000)
+	_lauf_mit_sonde(sonde)
+	assert_array(sonde.arten()).is_empty()
+
+
+# AC-B3, Messlauf: 30 Spieltage mit der Wanduhr des Rechners. Gedruckt wird die Tabelle für die Evidenz;
+# die Zusicherung prüft nur, dass beide Arten erfasst wurden. Die Grenze c_max_us gilt am Referenzgerät.
+func test_acb3_messlauf_wanduhr_30_tage() -> void:
+	var einstellungen: KernEinstellungen = KernEinstellungen.new()
+	einstellungen.messbau = true
+	var sonde: EreignisKostenSonde = EreignisKostenSonde.new(einstellungen, WanduhrScheibe.new(), 10000, 2000)
+	var zaehlung: Dictionary = _lauf_mit_sonde(sonde)
+	for art: StringName in sonde.arten():
+		assert_int(sonde.anzahl(art)).is_equal(int(zaehlung[art]))
+		print("fracht-ereigniskosten: art=%s anzahl=%d summe_us=%d maximum_us=%d mittel_us=%d" % [art,
+				sonde.anzahl(art), sonde.summe_us(art), sonde.maximum_us(art), sonde.mittel_us(art)])
+	print("fracht-ereigniskosten: durchgefallen=%s" % [sonde.durchgefallen()])
+	assert_int(sonde.arten().size()).is_equal(2)
