@@ -284,6 +284,35 @@ func paar_sicht(besitzer: int, hafen: int) -> EngpassPaarSicht:
 	return sicht
 
 
+## Lesesicht je Besitzer (Story 021; GDD Regeln 13 und 14): die drei Grundsätze, die Engpassliste
+## mit Gründen und Schwere und die Gesamtzahl. Die Häfen kommen aus den Weltdaten, denn ein
+## Umstieg-Grund braucht keinen Eintrag im Zustand. Fremde Warteschlangen zählen nicht. Liest nur:
+## legt keinen Eintrag an und ändert weder Zustand noch Zähler.
+func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
+	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var s: EngpassBesitzerSicht = EngpassBesitzerSicht.new()
+	s.snapshot_id = -1
+	s.gueltig_ab_s = jetzt
+	s.am_kai = _geltende_wahl(besitzer, &"am_kai")
+	s.beim_laden = _geltende_wahl(besitzer, &"beim_laden")
+	s.bei_stau = _geltende_wahl(besitzer, &"bei_stau")
+	if _regeldaten == null:
+		return s
+	var q: EngpassPaarSicht.Quelle = _sicht_quelle if _sicht_quelle != null else EngpassPaarSicht.Quelle.new()
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	var alle: Array[EngpassBesitzerSicht.Eintrag] = []
+	for hafen: int in _welt.haefen():
+		var paar: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+		var nicht_leer: bool = paar != null and not paar.warteschlange.is_empty()
+		var alter: int = jetzt - paar.stau_seit if nicht_leer else 0
+		var e: EngpassBesitzerSicht.Eintrag = EngpassBesitzerSicht.eintrag_bauen(hafen, nicht_leer,
+				alter, q.wartend_b(besitzer, hafen), _regeldaten, fehler)
+		if e != null:
+			alle.append(e)
+	s.liste_setzen(alle)
+	return s
+
+
 ## Wartende Schiffe je Linie (Story 020; GDD Regel 15): wie viele Schiffe von [param besitzer] in
 ## Warteschlangen stehen, über alle seine Häfen, je Linie nach der Quelle. Schiffe ohne Linie
 ## (Linie 0) zählen nicht; eine Linie ohne Wartende fehlt im Ergebnis ([method wartende_auf_linie]

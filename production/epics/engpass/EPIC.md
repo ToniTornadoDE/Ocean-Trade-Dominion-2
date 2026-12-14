@@ -69,7 +69,7 @@ Keine.
 | 018 | `wert_ersatz` für die Wahl `wertvoll` | Logic | Ready | ADR-0005 |
 | 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Complete | ADR-0005, ADR-0007 |
 | 020 | Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie | Logic | Complete | ADR-0005 |
-| 021 | Lesesicht je Besitzer: Engpassliste und Gesamtzahl | Logic | Ready | ADR-0005, ADR-0007 |
+| 021 | Lesesicht je Besitzer: Engpassliste und Gesamtzahl | Logic | Complete | ADR-0005, ADR-0007 |
 | 022 | Invariante `belegt` gegen Schiffe Am Kai | Logic | Ready | ADR-0005, ADR-0002 |
 | 023 | Zuweisung beim Laden bei gestiegenem `start_kais` | Logic | Ready | ADR-0002 |
 | 024 | Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma | Logic | Ready | ADR-0001 |
