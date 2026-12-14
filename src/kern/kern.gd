@@ -654,7 +654,26 @@ func _ordnung_pruefen() -> bool:
 		if not nach_schluessel.has(schluessel):
 			return _fehler_merken("Stelle %s der Systemordnung ist nicht besetzt" % schluessel)
 		geordnet.append(nach_schluessel[schluessel])
+	if not _arten_pruefen(geordnet):
+		return false
 	_geordnet = geordnet
+	return true
+
+
+# Jede Kommando- und jede Ereignisart gehört genau einem System (ADR-0005, Kommandoarten): eine doppelte
+# Art ist ein Startfehler, der die Art und beide Systeme nennt. Die Dienste behalten nie still das erste.
+func _arten_pruefen(geordnet: Array[Fachsystem]) -> bool:
+	var kommando_besitzer: Dictionary = {}
+	var ereignis_besitzer: Dictionary = {}
+	for modul: Fachsystem in geordnet:
+		for art: StringName in modul.kommandoarten():
+			if kommando_besitzer.has(art):
+				return _fehler_merken("Kommandoart %s doppelt: Systeme %s und %s" % [art, kommando_besitzer[art], modul.schluessel()])
+			kommando_besitzer[art] = modul.schluessel()
+		for art: StringName in modul.ereignisarten():
+			if ereignis_besitzer.has(art):
+				return _fehler_merken("Ereignisart %s doppelt: Systeme %s und %s" % [art, ereignis_besitzer[art], modul.schluessel()])
+			ereignis_besitzer[art] = modul.schluessel()
 	return true
 
 

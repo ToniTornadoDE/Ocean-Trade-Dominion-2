@@ -1,7 +1,7 @@
 # Story 053: Doppelte Kommando- und Ereignisarten lassen den Start scheitern
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
@@ -22,9 +22,9 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** GIVEN zwei angemeldete Fachsysteme, die dieselbe Kommandoart registrieren, WHEN `Kern.starten` läuft, THEN scheitert der Start, `startfehler()` nennt die Art und beide Systeme, und kein System wurde registriert.
-- [ ] **AC-2** GIVEN zwei Fachsysteme mit derselben Ereignisart, WHEN `Kern.starten` läuft, THEN scheitert der Start ebenso mit Nennung.
-- [ ] **AC-3** GIVEN alle produktiven Fachsysteme (Liniennetz, Fracht, Schiffe, Wirtschaft) in jeder Anmeldereihenfolge, WHEN gestartet wird, THEN gelingt der Start.
+- [x] **AC-1** GIVEN zwei angemeldete Fachsysteme, die dieselbe Kommandoart registrieren, WHEN `Kern.starten` läuft, THEN scheitert der Start, `startfehler()` nennt die Art und beide Systeme, und kein System wurde registriert.
+- [x] **AC-2** GIVEN zwei Fachsysteme mit derselben Ereignisart, WHEN `Kern.starten` läuft, THEN scheitert der Start ebenso mit Nennung.
+- [x] **AC-3** GIVEN alle produktiven Fachsysteme (Liniennetz, Fracht, Schiffe, Wirtschaft) in jeder Anmeldereihenfolge, WHEN gestartet wird, THEN gelingt der Start.
 
 ---
 
@@ -43,7 +43,7 @@
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_doppelte_arten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes
 
 ---
 
@@ -51,3 +51,9 @@
 
 - Depends on: `production/epics/schiffe/story-007-modulhuelle-api-und-anmeldung.md`
 - Unlocks: Live-Freigabe
+
+## Completion Notes
+
+- Prüfung in `Kern._arten_pruefen` (aus `_ordnung_pruefen`), vor Verdrahtung und vor `_geordnet`; Meldung nennt Art und beide Schlüssel. `KommandoDienst`/`EreignisLauf` unverändert: sie sehen nur noch geprüfte Systemlisten.
+- Gleiche Art als Kommando und als Ereignis ist erlaubt (getrennte Räume).
+- Suite: 1562 Tests, Exit 0.
