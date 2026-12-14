@@ -1,7 +1,7 @@
 # Story 024: Ereignisstrom, Puffer und Überspringen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -34,7 +34,7 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [~] **AC-31** (Teil belegt; Logbuch-Zusammenfassungen offen, siehe Completion Notes) GIVEN `SZ`, WHEN es mit Zeitraffer-Abnehmer und mit Überspringen läuft, THEN sind Prüfsumme und Logbuch-Zusammenfassungen gleich, nach der ersten Scheibe liegen Ereignisse geordnet im Puffer, und Überspringen meldet erst beim Rechen-Ende fertig.
+- [x] **AC-31** (Teil „Logbuch-Zusammenfassungen gleich“ umgeschnitten, siehe Umschnitt 2026-12-14) GIVEN `SZ`, WHEN es mit Zeitraffer-Abnehmer und mit Überspringen läuft, THEN sind Prüfsumme und Logbuch-Zusammenfassungen gleich, nach der ersten Scheibe liegen Ereignisse geordnet im Puffer, und Überspringen meldet erst beim Rechen-Ende fertig.
 - [x] **AC-32** GIVEN voller Puffer mit Abnehmer, WHEN der Spieler überspringt, THEN rechnet der Kern vorher nicht weiter, danach ist der Puffer leer und das Rechnen läuft bis zur Zielzeit.
 
 ---
@@ -106,3 +106,6 @@ Der Ereignisstrom gibt die Ereignisse des Hauptverlaufs geordnet aus, dazu die K
 **Review**: APPROVED WITH SUGGESTIONS (Teil `ereignisstrom.gd`). **story-done**: NOT ASSESSED für AC-31, weil die Logbuch-Zusammenfassungen fehlen; Status bleibt In Progress. AC-32 belegt, Suite 1167 Tests, Exit 0. Gerätenachweis nicht betroffen.
 - Vorschlag: `kommando_aufnehmen` (`ereignisstrom.gd` Z. 160 bis 165) wirft bei nicht numerischen Werten in `haefen` einen Laufzeitfehler (`int()` auf Nicht-Zahl); das KI-Kommandoformat steht noch nicht fest.
 - Information: Ohne Abnehmer zählt `ereignis_aufnehmen` unbekannte Ereignisarten nicht in `unbekannte()`; so gewollt (kein Puffer).
+
+### Umschnitt 2026-12-14 (Sprint 14, S14-01, Vorbedingung V1)
+Der offene Teil von AC-31 („Logbuch-Zusammenfassungen gleich“ bei Zeitraffer-Abnehmer und Überspringen) geht an das künftige Epic „Zeitraffer, Rückkehr, Logbuch“ (GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`), weil die Zusammenfassungen dort entstehen und es im Backlog weder Story noch Epic dafür gibt (Lücke L4 aus sprint-009.md). Die erste Story dieses Epics, die Logbuch-Zusammenfassungen aus dem Ereignisstrom bildet, übernimmt ihn als AC-B1: GIVEN `SZ`, WHEN es mit Zeitraffer-Abnehmer und mit Überspringen läuft, THEN sind die Logbuch-Zusammenfassungen gleich. Der Kern-Teil von AC-31 (Prüfsumme, Ordnung im Puffer, Rechen-Ende) ist belegt. Entscheidung nach Empfehlung des Producers (Nutzervorgabe 2026-12-12: Empfehlung nehmen); kein Pfeiler und kein MVP-Umfang berührt, weil nur der Ort des Nachweises wechselt. Damit ist die Story Complete und simulationskern/050 frei.

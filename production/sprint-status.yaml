@@ -1007,11 +1007,11 @@ stories:
     name: "Ereignisstrom, Puffer und Überspringen (Übertrag)"
     file: "production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0
-    blocker: "AC-31 Teil Logbuch-Zusammenfassungen: keine Story im Backlog (Lücke L4 in sprint-009.md)"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-14"
   - id: "simulationskern-030"
     name: "Wiedergabe aus Platz und Journal (Übertrag)"
     file: "production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md"
@@ -1541,3 +1541,138 @@ stories:
     estimate_days: 1
     blocker: "Nachrücker; wartet im Sprint auf wirtschaft-011"
     completed: "2026-12-13"
+  # --- Sprint 14 (production/sprints/sprint-014.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit 3d6a0b57; 304 Stories, 18 Epic-Kanten, 1 Zyklus (11 Stories, alle Complete).
+  # Kopf: sprint 14, start 2027-06-14, end 2027-06-27. Ziel: Kern-Bausteine im echten Kern verdrahten (Log-Grenzen im Abschnitt kern,
+  # Platzhalter-Marker, Planer, Fork-Zufall, Strom, Sonde, woanders in Laden und Gründung), Wächter bei zwei Instanzen,
+  # Wirtschaft-Log mit Namen, nächste Glieder von Liniennetz, Fracht und Engpass.
+  # simulationskern-024 (Umschnitt AC-31, S14-01) behält den bestehenden Eintrag; simulationskern-050 läuft in vier Teilen
+  # (S14-03a bis -d) unter einer Story-Datei und steht erst nach Teil D auf done.
+  # Übertrag (Geräteblock S10-G) behält die bestehenden Einträge. engpass-011 nicht eingeplant (Kette an Weltdaten-Blockern).
+  # Alle neuen Einträge stehen auf ready-for-dev.
+  - id: "spielstand-047"
+    name: "Feinschliff am Log-Abschnitt (Rest aus Story 046)"
+    file: "production/epics/spielstand/story-047-log-abschnitt-feinschliff.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-050"
+    name: "Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde (vier Teile)"
+    file: "production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 4
+    blocker: "wartet auf simulationskern-024 (Umschnitt AC-31, V1); nach spielstand-047 mergen (kern.gd)"
+    completed: ""
+  - id: "wirtschaft-013"
+    name: "Prüfketten wirkungsfrei, Kommando-Log und Journal mit Namen"
+    file: "production/epics/wirtschaft/story-013-pruefketten-wirkungsfrei-und-log-mit-namen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "spielstand-035"
+    name: "Mit dem Kern — Wächter bei zwei Instanzen"
+    file: "production/epics/spielstand/story-035-kern-waechter-zwei-instanzen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach simulationskern-050 Teil A (S14-03a)"
+    completed: ""
+  - id: "liniennetz-013"
+    name: "abfahrt_erfolgt und das Fenster abstaende"
+    file: "production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-011"
+    name: "Ereignis nachfrage_wandel: Wachstum und Tageszähler"
+    file: "production/epics/fracht/story-011-ereignis-nachfrage-wandel.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "engpass-005"
+    name: "Datenmodell: Kai-Paar, Anfrage und Grundsätze"
+    file: "production/epics/engpass/story-005-datenmodell-kai-paar-und-grundsaetze.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "engpass-024"
+    name: "Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma"
+    file: "production/epics/engpass/story-024-statische-pruefung-determinismus.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach engpass-005"
+    completed: ""
+  - id: "liniennetz-014"
+    name: "Wirkung von takt_setzen"
+    file: "production/epics/liniennetz/story-014-takt-setzen-wirkung.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf liniennetz-013"
+    completed: ""
+  - id: "liniennetz-019"
+    name: "lage: Fenster- und Frühurteil"
+    file: "production/epics/liniennetz/story-019-lage-fensterurteil.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf liniennetz-013"
+    completed: ""
+  - id: "engpass-006"
+    name: "Zustandsabschnitt engpass schreiben und lesen"
+    file: "production/epics/engpass/story-006-zustandsabschnitt-schreiben-lesen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf engpass-005"
+    completed: ""
+  - id: "fracht-012"
+    name: "Ereignis fracht_entsteht"
+    file: "production/epics/fracht/story-012-ereignis-fracht-entsteht.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf fracht-011 (fracht.gd)"
+    completed: ""
+  - id: "liniennetz-023"
+    name: "Konstante Kosten von Reservierung und abfahrt_erfolgt"
+    file: "production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker; wartet im Sprint auf liniennetz-013"
+    completed: ""
+  - id: "engpass-015"
+    name: "grundsatz_setzen: Prüfkette und Kommandoname"
+    file: "production/epics/engpass/story-015-grundsatz-setzen-pruefkette.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker; nach engpass-006 mergen (engpass.gd)"
+    completed: ""
