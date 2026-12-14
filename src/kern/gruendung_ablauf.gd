@@ -76,6 +76,17 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_offen = true
 	_ohne_sicherung = false
 	_welt_seed = gruendung.welt_seed
+	_alte_welt_verwerfen()
+	_startzustand_anlegen(gruendung)
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.spielzeit_s = _spielzeit.sekunden()
+	if _regeln != null:
+		kopf.regeldaten_version = _regeln.version()
+	return _platz_anlegen(_abschnitte_sammeln(), kopf)
+
+
+# Alte Welt verwerfen; der Zustand geht nach Laden (Grund Gründung).
+func _alte_welt_verwerfen() -> void:
 	if _nachweis != null:
 		_nachweis.zuruecksetzen(null)
 	var uhr_s: int = _uhr.jetzt_s()
@@ -84,10 +95,18 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_zustand.zur_gruendung()
 	_status.grund = GRUND_GRUENDUNG
 	_lesesichten = LesesichtRegister.new()
+
+
+# Startzustand der Fachsysteme in Systemordnung, danach das Ableiten.
+func _startzustand_anlegen(gruendung: Gruendung) -> void:
 	for system: Fachsystem in _systeme:
 		system.startzustand_anlegen(gruendung, _lesesichten)
 	for system: Fachsystem in _systeme:
 		system.nach_laden_ableiten(_lesesichten)
+
+
+# Die Abschnitte des ersten Platzes: `kern` (wenn gebunden) und je ein Abschnitt je Fachsystem.
+func _abschnitte_sammeln() -> Dictionary:
 	var abschnitte: Dictionary = {}
 	if _kern_werte.is_valid():
 		abschnitte[String(KernAbschnitt.SCHLUESSEL)] = _kern_werte.call()
@@ -97,10 +116,11 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		schreiber.version = system.version()
 		system.abschnitt_schreiben(schreiber)
 		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
-	var kopf: PlatzKopf = PlatzKopf.new()
-	kopf.spielzeit_s = _spielzeit.sekunden()
-	if _regeln != null:
-		kopf.regeldaten_version = _regeln.version()
+	return abschnitte
+
+
+# Übergibt den Platz dem Speicher und wertet eine Antwort aus, die schon im Aufruf kam.
+func _platz_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	_vorab.clear()
 	_im_aufruf = true
 	var id: int = _speicher.welt_anlegen(abschnitte, kopf)

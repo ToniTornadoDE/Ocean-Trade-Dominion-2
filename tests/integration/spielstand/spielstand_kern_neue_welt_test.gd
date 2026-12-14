@@ -31,6 +31,23 @@ class GruendungOberflaecheStub extends RefCounted:
 		return _kern.welt_gruenden(gruendung)
 
 
+## Fachabschnitt-Sicht auf ein Fachsystem für die Lade-Pipeline; die Migration ist die Identität.
+class ModulAbschnitt extends AbschnittMigration.Fachabschnitt:
+	var _modul: Fachsystem
+
+	func _init(modul: Fachsystem) -> void:
+		_modul = modul
+
+	func schluessel() -> StringName:
+		return _modul.schluessel()
+
+	func version() -> int:
+		return _modul.version()
+
+	func migrieren(_von_version: int, wert: Variant) -> Variant:
+		return wert
+
+
 ## Port zwischen Kern und Spielstand. Die Versionen der Abschnitte stammen aus den Modulen des Kerns.
 class BrueckenPort extends SpeicherPort:
 	var ergebnis: LadeErgebnis = null
@@ -101,6 +118,7 @@ func before_test() -> void:
 	assert_bool(_kern.starten()).is_true()
 	for modul: Fachsystem in _kern.module_in_ordnung():
 		_port.versionen[String(modul.schluessel())] = modul.version()
+	_port.versionen[String(KernAbschnitt.SCHLUESSEL)] = KernAbschnitt.VERSION
 	_oberflaeche = GruendungOberflaecheStub.new(_kern)
 
 
@@ -349,3 +367,108 @@ func test_acb1_gesperrter_spielstand_liefert_minus_1_ohne_schreiben() -> void:
 	assert_int(_spielstand.status()).is_equal(SpeicherStatus.Wert.GESPERRT)
 	assert_int(_adapter.schreibvorgaenge()).is_equal(schreibvorgaenge)
 	assert_array(_antworten).is_empty()
+
+
+# Pipeline über die Plätze im Adapter, mit den Fachabschnitten der Module des Kerns.
+func _stand_aus_plaetzen() -> LadeStand:
+	var fach: Array[AbschnittMigration.Fachabschnitt] = []
+	for modul: Fachsystem in _kern.module_in_ordnung():
+		fach.append(ModulAbschnitt.new(modul))
+	var pipeline: LadePipeline = _spielstand.lade_pipeline_bauen(_adapter, RegeldatenPruefer.new())
+	pipeline.abschnitte_setzen(fach, {})
+	pipeline.starten()
+	var e: LadePipeline.Ergebnis = pipeline.ergebnis()
+	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
+	return _spielstand.lade_stand_bauen(e)
+
+
+# Zweiter, frisch gestarteter Kern mit denselben Modulen; er lädt [param stand].
+func _zweiter_kern_laedt(stand: LadeStand) -> Kern:
+	var aufbau: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
+	var kern: Kern = Kern.new(aufbau.uhr, aufbau.scheibe, aufbau.speicher, aufbau.regeln, null, KernEinstellungen.new())
+	kern.ereignisse_je_sekunde_setzen(7000)
+	var vorgaben: Dictionary = {aufbau.termine.schluessel(): aufbau.termine, aufbau.ki.schluessel(): aufbau.ki,
+			SCHLUESSEL_KOMMANDOS: TestSystemKommandos.new(SCHLUESSEL_KOMMANDOS)}
+	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
+		kern.modul_registrieren(system)
+	assert_bool(kern.starten()).is_true()
+	aufbau.speicher.platz_schreiben({"x": [1]}, PlatzKopf.new())
+	aufbau.uhr.setzen(stand.kopf.spielzeit_s)
+	stand.kopf.regeldaten_version = aufbau.regeln.version()
+	assert_bool(kern.laden_starten(func() -> LadeStand: return stand)).is_true()
+	return kern
+
+
+# 055 AC-B2: der erste Platz trägt den Abschnitt `kern`; Laden zieht denselben Zufall wie der ununterbrochene Lauf
+func test_055_b2_gruenden_dann_laden_zieht_denselben_zufall_wie_der_ununterbrochene_lauf() -> void:
+	# Arrange
+	_gruendung_bauen()
+	assert_int(_oberflaeche.neue_welt_waehlen(true, true, _gruendung())).is_greater(0)
+	assert_str(_kern.zustand()).is_equal(KernZustand.LIVE)
+	var fehler: Fehlerzaehler = _kern.fehler_port().zaehler()
+	var stand: LadeStand = _stand_aus_plaetzen()
+
+	# Act
+	var geladen: Kern = _zweiter_kern_laedt(stand)
+	var geladen_fehler: Fehlerzaehler = geladen.fehler_port().zaehler()
+
+	# Assert: Seed und Zufall stammen aus dem Platz
+	assert_int(stand.welt_seed).is_equal(11)
+	assert_object(stand.zufall).is_not_null()
+	assert_int(geladen.welt_seed()).is_equal(11)
+	for index: int in 4:
+		assert_int(geladen.zufall_zustand().ziehen(11, 1, 2, index, geladen_fehler)) \
+				.is_equal(_kern.zufall_zustand().ziehen(11, 1, 2, index, fehler))
+	assert_int(geladen_fehler.wert).is_equal(fehler.wert)
+
+
+# 055 AC-B2: Kern._auf_laden_bereit übernimmt Seed und Zufall aus dem LadeStand
+func test_055_b2_kern_laden_uebernimmt_seed_und_zufall_aus_dem_lade_stand() -> void:
+	# Arrange
+	var stand: LadeStand = LadeStand.new()
+	for modul: Fachsystem in _kern.module_in_ordnung():
+		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		schreiber.schluessel = modul.schluessel()
+		schreiber.version = modul.version()
+		modul.abschnitt_schreiben(schreiber)
+		stand.abschnitte[String(modul.schluessel())] = LadeStand.Abschnitt.new(schreiber.version, schreiber.werte())
+	stand.welt_seed = 77
+	stand.zufall = ZufallZustand.new()
+	assert_int(stand.zufall.ziehen(77, 3, 4, 5, Fehlerzaehler.new())).is_not_equal(0)
+
+	# Act
+	var geladen: Kern = _zweiter_kern_laedt(stand)
+
+	# Assert
+	assert_int(geladen.welt_seed()).is_equal(77)
+	assert_int(geladen.zufall_zustand().letzter_index(3, 4)).is_equal(5)
+
+
+# 055 AC-B2: Spielstand._kern_uebernehmen füllt Seed und Zufall aus dem Abschnitt `kern` des Platzes
+func test_055_b2_lade_stand_bauen_fuellt_seed_und_zufall_aus_dem_platz() -> void:
+	# Arrange: gegründete Welt, danach Ziehungen, dann ein Platz aus dem Stand des Kerns
+	_gruendung_bauen()
+	assert_int(_oberflaeche.neue_welt_waehlen(true, true, _gruendung())).is_greater(0)
+	var fehler: Fehlerzaehler = _kern.fehler_port().zaehler()
+	for index: int in 4:
+		_kern.zufall_zustand().ziehen(11, 1, 2, index, fehler)
+	var abschnitte: Dictionary = {}
+	for schreiber: AbschnittSchreiber in _kern.abschnitte_schreiben(true):
+		abschnitte[String(schreiber.schluessel)] = PlatzFormat.Abschnitt.new(schreiber.version, schreiber.werte())
+	var kopf: PlatzFormat.Kopf = PlatzFormat.Kopf.new()
+	kopf.schema_version = 1
+	kopf.regeldaten_version = _sz.regeln.version()
+	kopf.generation = 9
+	kopf.sicherungsnummer = 9
+	_adapter.schreiben(8000, AdapterFormat.STORE_PLAETZE, "A".to_utf8_buffer(),
+			PlatzFormat.bauen(kopf, abschnitte, _sz.uhr).bytes, 1)
+	_adapter.schreiben(8001, AdapterFormat.STORE_PLAETZE, "B".to_utf8_buffer(),
+			PlatzFormat.bauen(kopf, abschnitte, _sz.uhr).bytes, 1)
+
+	# Act
+	var stand: LadeStand = _stand_aus_plaetzen()
+
+	# Assert
+	assert_int(stand.welt_seed).is_equal(11)
+	assert_object(stand.zufall).is_not_null()
+	assert_int(stand.zufall.letzter_index(1, 2)).is_equal(3)

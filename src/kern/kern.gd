@@ -552,8 +552,8 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
 				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
 		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
-		# Der Gründungsplatz trägt noch keinen Abschnitt `kern`: die Brücke braucht dafür eine Version (offen, Story 054).
-		_gruendung.kern_hilfen_setzen(_strom_bemessen, Callable())
+		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2); die Brücke braucht dafür eine Version.
+		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
@@ -1350,28 +1350,64 @@ func _auf_laden_bereit() -> void:
 	if _stand_quelle.is_valid():
 		stand = _stand_quelle.call()
 	var grund: StringName = _stand_pruefen(stand)
+	if grund == &"":
+		grund = _phasen_pruefen(stand)
 	if grund != &"":
 		_lade_grund = grund
 		return
 	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
-	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
-	if gewechselt and phasen.is_empty():
-		# Ohne Phasentabelle bliebe die Warteschlange mit den alten Schlüsseln stehen (Story 054, AC-B20).
-		_fehler_merken("laden: regeldaten_version geändert, aber die Regeldaten tragen keine Ereignisphasen")
-		_lade_grund = &"phasen_fehlen"
-		return
-	# Schritt 7: Zustand übernehmen (alle Abschnitte lesbar, siehe _stand_pruefen).
-	var gleicher_verlauf: bool = _stand_ist_laufender_verlauf(stand)
+	var alte_verwaltung: KontrollVerwaltung = _verwaltung
+	# Vor dem Lesen der Abschnitte (siehe _stand_ist_laufender_verlauf).
+	var behalten: bool = not gewechselt and alte_verwaltung != null and _stand_ist_laufender_verlauf(stand)
+	# Schritt 7: Zustand übernehmen, Maschine bauen, Nachweis, Log und Journal.
 	_stand = stand
 	_regeln_gewechselt = gewechselt
-	var alte_verwaltung: KontrollVerwaltung = _verwaltung
-	var schlange: EreignisWarteschlange = stand.schlange
-	if gewechselt and schlange != null:
-		schlange = RegelWechsel.schlange_neu(schlange, phasen)
-		if schlange == null:
-			schlange = stand.schlange
-	# Welt-Seed und Zufall aus dem Platz (ab Version 3 des Abschnitts `kern`); ein älterer Platz lässt den Seed
-	# stehen und beginnt den Zufall frisch. Vor dem Neubau, weil der Verlauf beide festhält (Story 054, AC-B13).
+	var schlange: EreignisWarteschlange = _schlange_fuer_laden(stand, gewechselt)
+	_zustand_uebernehmen(stand)
+	# Dieselbe Verwaltung nur, wenn der Kern genau den Stand neu lädt, auf dem er läuft (TD 2026-12-14, AC-B6).
+	_verwaltung_behalten = alte_verwaltung if behalten else null
+	_maschine_bauen(true, stand.besitz, schlange)
+	_verwaltung_behalten = null
+	_nachweis_nach_laden(stand, gewechselt, alte_verwaltung, behalten)
+	_laden_zeiten_uebernehmen(stand)
+	_log_aus_stand_fuellen(stand)
+	if stand.termine.is_valid():
+		stand.termine.call(_lauf)
+	# Schritt 8 bis 10.
+	_nach_laden_ableiten(gewechselt)
+	# Schritt 11: Wechsel nach Nachholen, danach wirkt das Journal.
+	_wiedergabe_offen = true
+	_uhr_lesen()
+	if _rechnet:
+		_zustand.geladen()
+		if _woanders_sperren():
+			return
+		_nachholen_beginnen()
+
+
+# Ohne Phasentabelle bliebe die Warteschlange mit den alten Schlüsseln stehen (Story 054, AC-B20).
+# Liefert den Grund einer Ablehnung oder leer.
+func _phasen_pruefen(stand: LadeStand) -> StringName:
+	var gewechselt: bool = _regeln != null and stand.kopf.regeldaten_version != _regeln.version()
+	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
+	if gewechselt and phasen.is_empty():
+		_fehler_merken("laden: regeldaten_version geändert, aber die Regeldaten tragen keine Ereignisphasen")
+		return &"phasen_fehlen"
+	return &""
+
+
+# Die Warteschlange des Standes; bei geänderten Regeldaten mit den neuen Phasen aufgebaut.
+func _schlange_fuer_laden(stand: LadeStand, gewechselt: bool) -> EreignisWarteschlange:
+	if not gewechselt or stand.schlange == null:
+		return stand.schlange
+	var neu: EreignisWarteschlange = RegelWechsel.schlange_neu(stand.schlange, _regeln.ereignisphasen())
+	return neu if neu != null else stand.schlange
+
+
+# Welt-Seed und Zufall aus dem Platz (ab Version 3 des Abschnitts `kern`); ein älterer Platz lässt den Seed
+# stehen und beginnt den Zufall frisch. Vor dem Neubau, weil der Verlauf beide festhält (Story 054, AC-B13).
+# Dazu Spielzeit, Abschnitte der Fachsysteme und Fehlerzähler.
+func _zustand_uebernehmen(stand: LadeStand) -> void:
 	if stand.welt_seed >= 0:
 		welt_seed_setzen(stand.welt_seed)
 	_zufall = stand.zufall if stand.zufall != null else ZufallZustand.new()
@@ -1381,37 +1417,28 @@ func _auf_laden_bereit() -> void:
 		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
 	if stand.fehler_wert >= 0:
 		_fehler_port.zaehler().wert = stand.fehler_wert
-	# Dieselbe Verwaltung nur, wenn der Kern genau den Stand neu lädt, auf dem er läuft (TD 2026-12-14, AC-B6).
-	var behalten: bool = not gewechselt and alte_verwaltung != null and gleicher_verlauf
-	_verwaltung_behalten = alte_verwaltung if behalten else null
-	_maschine_bauen(true, stand.besitz, schlange)
-	_verwaltung_behalten = null
+
+
+# Der Nachweis nach dem Neubau: bei geänderten Regeldaten fallen die Aufträge weg, sonst ersetzt der Neubau die
+# Fenster immer, auch mit null (älterer Platz ohne Fensterdaten).
+func _nachweis_nach_laden(stand: LadeStand, gewechselt: bool, alte_verwaltung: KontrollVerwaltung,
+		behalten: bool) -> void:
 	if gewechselt:
 		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
 	elif _nachweis != null:
-		# Neubau ersetzt die Fenster des Nachweises immer, auch mit null (älterer Platz ohne Fensterdaten).
 		if stand.fensterdaten != null or not behalten:
 			_nachweis.zuruecksetzen(stand.fensterdaten)
 		_auftraege_nach_laden_melden(stand.fensterdaten)
-	_laden_zeiten_uebernehmen(stand)
-	_log_aus_stand_fuellen(stand)
-	if stand.termine.is_valid():
-		stand.termine.call(_lauf)
-	# Schritt 8 und 9.
+
+
+# Schritt 8 bis 10: ableiten, nach_laden der Module, Invarianten.
+func _nach_laden_ableiten(gewechselt: bool) -> void:
 	ableiten(_lesesichten)
 	var kontext: Ladekontext = Ladekontext.new()
 	kontext.lesesichten = _lesesichten
 	kontext.regeldaten_gewechselt = gewechselt
 	nach_laden(kontext)
 	_invarianten_nach_laden_pruefen()
-	# Schritt 11: Wechsel nach Nachholen, danach wirkt das Journal.
-	_wiedergabe_offen = true
-	_uhr_lesen()
-	if _rechnet:
-		_zustand.geladen()
-		if _woanders_sperren():
-			return
-		_nachholen_beginnen()
 
 
 # Ist der Stand der, auf dem der Kern läuft? Spielzeit, Log-Ende und der Inhalt der Fachsystem-Abschnitte
