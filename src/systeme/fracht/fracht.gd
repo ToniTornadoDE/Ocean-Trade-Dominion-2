@@ -35,6 +35,9 @@ const FEHLER_KOMMANDO: StringName = &"fracht_kommando_ohne_besitz"
 ## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 011, 012).
 const FEHLER_EREIGNIS: StringName = &"fracht_ereignis_nicht_behandelt"
 
+## Fehlerart: zwei eingereihte `fracht_entsteht` an einem Hafen im geladenen Stand (Schlüssel = Hafen).
+const FEHLER_ENTSTEHT_DOPPELT: StringName = &"fracht_entsteht_doppelt"
+
 var _einstellungen: KernEinstellungen
 var _regeln: FrachtRegeln
 var _zustand: FrachtZustand = FrachtZustand.new()
@@ -133,12 +136,28 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 
 ## Nach Laden und Fork (Story 013): Lesesichten, Phasen je Paar (rein neu gezogen) und das nächste
 ## `nachfrage_wandel` auf 00:00 des folgenden Spieltags. Die geplanten `fracht_entsteht` stehen in der
-## Warteschlange des Kerns, nicht im Abschnitt; Fracht leitet sie hier nicht ab (offen, siehe Befund).
+## Warteschlange des Kerns, nicht im Abschnitt; sie stellt [method nach_laden] wieder her.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_phasen_ableiten(zaehler)
 	_wandel_s = _naechster_tag_s(lesesichten.laufzeit_s() if lesesichten != null else 0, zaehler)
+
+
+## Nur beim Laden (fracht/026 AC-B4, Entscheidung TD 2026-12-14): stellt `_entsteht_s` aus den
+## eingereihten `fracht_entsteht` der Warteschlange wieder her. Die Warteschlange ist die einzige Quelle;
+## `_entsteht_s` steht nicht im Abschnitt `fracht`. Gilt die Invariante „genau ein `fracht_entsteht` je
+## Hafen“ nicht, meldet Fracht [constant FEHLER_ENTSTEHT_DOPPELT] je überzähligem Ereignis und behält
+## das früheste (die Schlange liefert in Schlüsselordnung). Eingereiht wird hier nichts: Die Schlange
+## kommt aus dem Abschnitt `kern`, [method geplante_ereignisse] würde sie verdoppeln.
+func nach_laden(ladekontext: Ladekontext) -> void:
+	_entsteht_s.clear()
+	var arten: Array[StringName] = [EREIGNIS_FRACHT_ENTSTEHT]
+	for e: Ereignis in ladekontext.eingereihte_ereignisse(arten):
+		if _entsteht_s.has(e.quelle):
+			fehler_melden(FEHLER_ENTSTEHT_DOPPELT, e.quelle)
+			continue
+		entsteht_planen(e.quelle, e.zeit)
 
 
 ## Merkt die Weltzeit des nächsten `fracht_entsteht` von [param hafen]; 0 oder weniger löscht sie.

@@ -1,12 +1,12 @@
 # Story 026: Speichern, Laden und Fork
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,13 +34,13 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-45** GIVEN den Verlauf aus AC-42 bis T + 43 200 mit wartenden und fahrenden Ladungen und aktivem Faktor an Hamburg, WHEN gespeichert, in einer frischen Instanz geladen und bis T + 216 000 weitergerechnet wird, THEN sind Ladungsliste und P gleich einem Lauf ohne Speichern.
-- [ ] **AC-48** GIVEN den Verlauf aus AC-42 bei T + 43 200 und P0 im Hauptverlauf, WHEN ein Fork 24 Stunden vorausrechnet und verworfen wird, THEN ist P im Hauptverlauf weiter P0, keine Ladung des Hauptverlaufs hat sich geändert, und der Stand `fracht` im Fork am Ende gleicht dem des Hauptverlaufs 24 Stunden später, wenn dort keine Kommandos kamen.
+- [x] **AC-45** [auf Fracht-Ebene belegt: `test_ac45_*`, frische Instanz mit Abschnitt und Schlangenkopie; über den echten Kern erst mit AC-B2] GIVEN den Verlauf aus AC-42 bis T + 43 200 mit wartenden und fahrenden Ladungen und aktivem Faktor an Hamburg, WHEN gespeichert, in einer frischen Instanz geladen und bis T + 216 000 weitergerechnet wird, THEN sind Ladungsliste und P gleich einem Lauf ohne Speichern.
+- [x] **AC-48** [auf Fracht-Ebene belegt: `test_ac48_*`, `kopieren()` mit Schlangenkopie; Fork-Test im echten Kern erst mit AC-B2] GIVEN den Verlauf aus AC-42 bei T + 43 200 und P0 im Hauptverlauf, WHEN ein Fork 24 Stunden vorausrechnet und verworfen wird, THEN ist P im Hauptverlauf weiter P0, keine Ladung des Hauptverlaufs hat sich geändert, und der Stand `fracht` im Fork am Ende gleicht dem des Hauptverlaufs 24 Stunden später, wenn dort keine Kommandos kamen.
 
 ---
 - [ ] **AC-B1** (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
 - [ ] **AC-B2** (aus fracht/013 AC-B4, Koordinator 2026-12-14) `fracht_entsteht` im echten Kern: `zufall_setzen` an `Kern.zufall_zustand().ziehen(...)` und `zufall_rein_setzen` an `Zufall.zufall_wert` gebunden (je Fork neu), `regionen_setzen` aus den Weltdaten, `geplante_ereignisse()` beim Start und Laden eingereiht. Belegt über einen Kernstart mit `welt_gruenden`, in dem an einem Hafen eine Ladung entsteht, das Folgeereignis eingereiht ist und `nachfrage_wandel` an zwei Folgetagen wirkt.
-- [ ] **AC-B4** (aus simulationskern/055 AC-B1, Entscheidung TD 2026-12-14) Nach dem Laden stellt Fracht `_entsteht_s` aus den eingereihten `fracht_entsteht` der Lesesicht am `Ladekontext` wieder her (in `nach_laden`), und die Invariante „genau ein `fracht_entsteht` je Hafen“ hält. Test mit geladenem Stand: `naechstes_entsteht_s(h)` gleich dem Lauf ohne Speichern für jeden Hafen; je Hafen genau ein eingereihtes `fracht_entsteht`; eine verletzte Invariante (zwei Ereignisse an einem Hafen im Stand) wird gemeldet.
+- [x] **AC-B4** [UMGESETZT 2026-12-14: `Fracht.nach_laden`, Fehlerart `fracht_entsteht_doppelt`; vier Tests `test_b4_*` in `fracht_speichern_laden_test.gd`, Mutationsprobe rot] (aus simulationskern/055 AC-B1, Entscheidung TD 2026-12-14) Nach dem Laden stellt Fracht `_entsteht_s` aus den eingereihten `fracht_entsteht` der Lesesicht am `Ladekontext` wieder her (in `nach_laden`), und die Invariante „genau ein `fracht_entsteht` je Hafen“ hält. Test mit geladenem Stand: `naechstes_entsteht_s(h)` gleich dem Lauf ohne Speichern für jeden Hafen; je Hafen genau ein eingereihtes `fracht_entsteht`; eine verletzte Invariante (zwei Ereignisse an einem Hafen im Stand) wird gemeldet.
 - [ ] **AC-B3** (Kostenteil von fracht/013 AC-56) Im Messbau meldet ein 30-Tage-Lauf je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`; Ergebnis in `production/qa/evidence/fracht-ereignisbudget.md`.
 
 ## Implementation Notes
@@ -62,7 +62,7 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 - `src/systeme/fracht/fracht.gd` (AC-B4, `nach_laden`)
 - `tests/integration/fracht/fracht_speichern_laden_test.gd`
-- `tests/integration/fracht/fracht_fork_test.gd`
+- `tests/integration/fracht/fracht_fork_test.gd` (nicht angelegt; AC-48 liegt vorerst in `fracht_speichern_laden_test.gd`)
 
 ---
 
@@ -87,3 +87,11 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; `production/epics/simulationskern/story-026-fork-tiefe-kopie.md` (Fork)
 - Unlocks: None
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork liefert Kern-Story 026. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes (Zwischenstand 2026-12-14, Status bleibt In Progress)
+
+- Umgesetzt: AC-B4 (`Fracht.nach_laden` leert `_entsteht_s` und stellt es aus `Ladekontext.eingereihte_ereignisse` wieder her; bei zwei Ereignissen an einem Hafen meldet Fracht `fracht_entsteht_doppelt` mit dem Hafen als Schlüssel und behält das frühere; `geplante_ereignisse()` wird beim Laden nicht eingereiht). Dazu AC-45 und AC-48 auf Fracht-Ebene (ohne Kern).
+- Offen: AC-B1 (Zufall im Fork), AC-B2 (Kernanbindung: `zufall_setzen`/`regionen_setzen`/Einreihen bei Gründung braucht Host oder Kern, nicht in `src/systeme/fracht/`), AC-B3 (Messbau). AC-45 und AC-48 über den echten Kern hängen an AC-B2.
+- Eigene Entscheidung: Fehlerart `fracht_entsteht_doppelt` (kein Eintrag in einer Liste der Fehlerarten gefunden).
