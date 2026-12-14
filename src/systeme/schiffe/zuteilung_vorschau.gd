@@ -4,15 +4,13 @@
 ## Reine Funktion des Zustands: gleiche Eingabe, gleiche Antwort. Sie schreibt weder in den Abschnitt noch
 ## in einen Fehlerzähler, nutzt keinen Zufall und ruft keinen Nachbarn. Die Rückgabe trägt nur Ganzzahlen,
 ## also keine Verweise auf Zustandsobjekte. Die Auswahl liefern [ZuteilungAuswahl.erhoehen] und
-## [ZuteilungAuswahl.senken]; Ziel und Reisezeit folgen derselben Regel wie [SchiffeZuteilung].
+## [ZuteilungAuswahl.senken]; Ziel und Reisezeit liefert [ZuteilungZiel], dieselbe Regel wie in [SchiffeZuteilung].
 class_name ZuteilungVorschau
 extends RefCounted
 
 ## Wert von [member fruehste_ankunft], wenn keine Überführung ausgelöst würde (Senken, kein Schiff,
 ## nur Schiffe am Wendehafen oder zurückgeholte).
 const KEINE: int = -1
-## Marke für ein Schiff, das sich nicht zuteilen ließe (nur intern).
-const FEHLER: int = -1
 
 ## Zahl der Schiffe, die das Kommando zuteilen, zurückholen oder abgeben würde.
 var betroffene: int = 0
@@ -51,29 +49,13 @@ func _erhoehen(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: Schiffe
 		if s.ausscheidend:
 			betroffene += 1
 			continue
-		var reise: int = _reise_s(s, welt, regeldaten, ls.haefen, verwerfen)
-		if reise == FEHLER:
+		var ziel: int = ZuteilungZiel.ziel(welt, s.hafen, ls.haefen)
+		if ziel == ZuteilungZiel.KEIN_ZIEL:
+			continue
+		var reise: int = ZuteilungZiel.reise_s(welt, regeldaten, s, ziel, verwerfen)
+		if reise == ZuteilungZiel.FEHLER:
 			continue
 		betroffene += 1
 		if reise > 0 and (fruehste_ankunft == KEINE or zeit + reise < fruehste_ankunft):
 			fruehste_ankunft = zeit + reise
 
-
-
-# Reisezeit zum Wendehafen nach der Regel von [SchiffeZuteilung]: 0 am Wendehafen, [constant FEHLER] ohne
-# Distanz oder Geschwindigkeit. Der Fehlerzähler ist ein Wegwerfwert und bleibt ohne Wirkung.
-static func _reise_s(s: Schiff, welt: WeltLeser, regeldaten: SchiffeRegeldaten, haefen: Array[int],
-		verwerfen: Fehlerzaehler) -> int:
-	var erster: int = haefen[0]
-	var letzter: int = haefen[haefen.size() - 1]
-	if s.hafen == erster or s.hafen == letzter:
-		return 0
-	if not welt.hat_distanz(s.hafen, erster) or not welt.hat_distanz(s.hafen, letzter):
-		return FEHLER
-	var ziel: int = erster
-	if welt.distanz(s.hafen, letzter) < welt.distanz(s.hafen, erster):
-		ziel = letzter
-	var geschw: int = welt.feld(WeltLeser.ART_KLASSE, int(String(s.klasse)), &"geschwindigkeit")
-	if geschw <= 0:
-		return FEHLER
-	return SchiffeFormeln.reise_s(welt.distanz(s.hafen, ziel), geschw, regeldaten.zeit_faktor_pm, verwerfen)

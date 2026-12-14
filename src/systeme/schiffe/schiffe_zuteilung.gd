@@ -62,21 +62,15 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 func _zuteilen(s: Schiff, linie: int, haefen: Array[int], zeit: int) -> bool:
 	var erster: int = haefen[0]
 	var letzter: int = haefen[haefen.size() - 1]
-	if s.hafen != erster and s.hafen != letzter \
-			and (not _welt.hat_distanz(s.hafen, erster) or not _welt.hat_distanz(s.hafen, letzter)):
+	var ziel: int = ZuteilungZiel.ziel(_welt, s.hafen, haefen)
+	if ziel == ZuteilungZiel.KEIN_ZIEL:
 		_fehler.call(FEHLER_UEBERFUEHRUNG, s.quelle)
 		return false
-	var ziel: int = erster
-	if s.hafen != erster and (s.hafen == letzter or _welt.distanz(s.hafen, letzter) < _welt.distanz(s.hafen, erster)):
-		ziel = letzter
 	var hin: bool = ziel == letzter and ziel != erster
-	var reise_s: int = 0
-	if s.hafen != ziel:
-		var geschw: int = _welt.feld(WeltLeser.ART_KLASSE, int(String(s.klasse)), &"geschwindigkeit")
-		if geschw <= 0:
-			_fehler.call(FEHLER_UEBERFUEHRUNG, s.quelle)
-			return false
-		reise_s = SchiffeFormeln.reise_s(_welt.distanz(s.hafen, ziel), geschw, _regeldaten.zeit_faktor_pm, _zaehler)
+	var reise_s: int = ZuteilungZiel.reise_s(_welt, _regeldaten, s, ziel, _zaehler)
+	if reise_s == ZuteilungZiel.FEHLER:
+		_fehler.call(FEHLER_UEBERFUEHRUNG, s.quelle)
+		return false
 	s.linie = linie
 	s.richtung = Linie.Richtung.HIN if hin else Linie.Richtung.ZURUECK
 	if s.hafen == ziel:

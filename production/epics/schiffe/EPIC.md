@@ -80,7 +80,7 @@ Keine.
 | 027 | Phasenreihenfolge und Kommandosekunde | Integration | Ready | ADR-0005, ADR-0001 |
 | 028 | Zustandsübergänge im Gesamtszenario | Integration | Ready | ADR-0005 |
 | 029 | Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit | Integration | Ready | ADR-0002, ADR-0004 |
-| 030 | Lesesichten je Schiff, je Linie und je Besitzer | Logic | Ready | ADR-0005 |
+| 030 | Lesesichten je Schiff, je Linie und je Besitzer | Logic | Complete | ADR-0005 |
 | 031 | Standardszenario `SR` und Determinismus | Integration | Ready | ADR-0001, ADR-0008 |
 | 032 | Burst-Grenze von 7000 Ereignissen je Spielsekunde | Integration | Ready | ADR-0001 |
 | 033 | Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag` | Integration | Ready | ADR-0008 |

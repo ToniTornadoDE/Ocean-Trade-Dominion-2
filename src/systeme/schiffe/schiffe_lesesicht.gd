@@ -1,0 +1,122 @@
+## Lesesicht von Schiffe und Reisen (Story 030, GDD Vertrag mit dem Simulationskern, AC-46, ADR-0005 §3 und §7,
+## TR-schiffe-010).
+##
+## Unveränderliche Sicht auf einen Snapshot: je Schiff die Felder von [SchiffSicht], je Linie
+## `schiffe_zugeteilt`, je Besitzer die Flotte je Klasse und `wartezeit_kai_s`, dazu die Methode
+## `zuteilung_vorschau`. Die Sicht hält nur Werte und eine private tiefe Kopie des Abschnitts; jede Rückgabe ist
+## neu (Schreiben hinein ändert weder den Zustand noch eine zweite Lesung). Die Sicht ruft keinen Nachbarn und
+## schreibt nichts. Sie wird nicht zwischengespeichert, der Aufrufer liest sie je Snapshot neu aus dem Register.
+class_name SchiffeLesesicht
+extends Lesesicht
+
+## Wert eines Schiffs zum Zeitpunkt der Sicht; ohne Verweis auf das Zustandsobjekt.
+class SchiffSicht:
+	extends RefCounted
+	var quelle: int = 0
+	var besitzer: int = 0
+	var klasse: StringName = &""
+	var linie: int = 0
+	var zustand: SchiffZustand.Wert = SchiffZustand.Wert.UNZUGETEILT
+	var ausscheidend: bool = false
+	## Aktueller Hafen oder Starthafen des laufenden Abschnitts.
+	var hafen: int = 0
+	## Hafen am Ende der laufenden Reise; bei nicht fahrenden Schiffen der aktuelle Hafen, 0 (unbekannt) wenn die
+	## Linie fehlt.
+	var ziel_hafen: int = 0
+	var richtung: Linie.Richtung = Linie.Richtung.HIN
+	var t_start: int = Linie.KEINE
+	var t_ankunft: int = Linie.KEINE
+	var ladung_teu: int = 0
+
+
+# Privat, nur für die Methoden der Sicht; nie nach außen gereicht.
+var _abschnitt: SchiffeAbschnitt
+var _welt: WeltLeser
+var _regeldaten: SchiffeRegeldaten
+var _liniennetz: LiniennetzLesesicht
+
+
+## Baut die Sicht zur Sekunde [param zeit] ([member gueltig_ab_s]) für [param snapshot]. [param liniennetz] darf
+## `null` sein (dann bleibt `ziel_hafen` fahrender Schiffe 0).
+static func aufbauen(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRegeldaten,
+		liniennetz: LiniennetzLesesicht, zeit: int, snapshot: int = -1) -> SchiffeLesesicht:
+	var v: SchiffeLesesicht = SchiffeLesesicht.new()
+	v.snapshot_id = snapshot
+	v.gueltig_ab_s = zeit
+	v._abschnitt = abschnitt.kopieren()
+	v._welt = welt
+	v._regeldaten = regeldaten
+	v._liniennetz = liniennetz
+	return v
+
+
+## Alle Schiffe aufsteigend nach `quelle`, als neue Werte.
+func schiffe() -> Array[SchiffSicht]:
+	var r: Array[SchiffSicht] = []
+	for s: Schiff in _abschnitt.schiffe():
+		r.append(_sicht_von(s))
+	return r
+
+
+## Das Schiff [param quelle] als neuer Wert, `null` wenn es fehlt.
+func schiff(quelle: int) -> SchiffSicht:
+	var s: Schiff = _abschnitt.schiff(quelle)
+	return _sicht_von(s) if s != null else null
+
+
+## Zahl der Schiffe von [param linie]; ausscheidende zählen nicht (GDD Regel 4).
+func schiffe_zugeteilt(linie: int) -> int:
+	return SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
+
+
+## Flotte von [param besitzer]: `klasse` (StringName) auf Zahl der Schiffe, alle Zustände. Neue Kopie.
+func flotte(besitzer: int) -> Dictionary:
+	var r: Dictionary = {}
+	for s: Schiff in _abschnitt.schiffe():
+		if s.besitzer == besitzer:
+			r[s.klasse] = int(r.get(s.klasse, 0)) + 1
+	return r
+
+
+## `wartezeit_kai_s` des [param besitzer] zur Zeit der Sicht (GDD Regel 20); 0 ohne Zähler.
+func wartezeit_kai_s(besitzer: int) -> int:
+	return WartezeitZaehler.wartezeit_kai_s(_abschnitt, besitzer, gueltig_ab_s)
+
+
+## Was `schiffszahl_setzen(linie, soll)` auslösen würde (GDD Regeln 4 bis 6), zur Zeit der Sicht.
+func zuteilung_vorschau(linie: int, soll: int) -> ZuteilungVorschau:
+	return ZuteilungVorschau.lesen(_abschnitt, _welt, _regeldaten, _liniennetz, linie, soll, gueltig_ab_s)
+
+
+func _sicht_von(s: Schiff) -> SchiffSicht:
+	var v: SchiffSicht = SchiffSicht.new()
+	v.quelle = s.quelle
+	v.besitzer = s.besitzer
+	v.klasse = s.klasse
+	v.linie = s.linie
+	v.zustand = s.zustand
+	v.ausscheidend = s.ausscheidend
+	v.hafen = s.hafen
+	v.richtung = s.richtung
+	v.t_start = s.t_start
+	v.t_ankunft = s.t_ankunft
+	v.ladung_teu = s.ladung_teu()
+	v.ziel_hafen = _ziel_hafen(s)
+	return v
+
+
+# Hafen am Ende der laufenden Reise nach der Regel von SchiffeAnkunft: Überführung zum Wendehafen in
+# Fahrtrichtung, Fahrt zum nächsten Abschnitt; sonst der aktuelle Hafen.
+func _ziel_hafen(s: Schiff) -> int:
+	if s.zustand != SchiffZustand.Wert.UEBERFUEHRUNG and s.zustand != SchiffZustand.Wert.FAEHRT:
+		return s.hafen
+	var ls: LiniennetzLesesicht.LinienSicht = _liniennetz.linie(s.linie) if _liniennetz != null else null
+	if ls == null or ls.haefen.is_empty():
+		return 0
+	var hin: bool = s.richtung == Linie.Richtung.HIN
+	var index: int = 0
+	if s.zustand == SchiffZustand.Wert.UEBERFUEHRUNG:
+		index = ls.haefen.size() - 1 if hin else 0
+	else:
+		index = s.abschnitt + 1 if hin else s.abschnitt - 1
+	return ls.haefen[index] if index >= 0 and index < ls.haefen.size() else 0

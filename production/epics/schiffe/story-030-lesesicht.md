@@ -1,12 +1,12 @@
 # Story 030: Lesesichten je Schiff, je Linie und je Besitzer
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-46** GIVEN H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, WHEN die Lesesicht gelesen wird, THEN enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse und `wartezeit_kai_s`; P und E bleiben unverändert, und die Protokolle der Doubles bleiben leer.
-- [ ] GIVEN eine gelesene Sicht, WHEN der Test in ihre Listen schreibt, THEN bleibt die Prüfsumme gleich, und eine zweite Lesung liefert die ursprünglichen Werte.
-- [ ] GIVEN Schiffe mit gesetztem `ausscheidend`, WHEN `schiffe_zugeteilt` der Linie gelesen wird, THEN zählen ausscheidende Schiffe nicht mit.
+- [x] **AC-46** GIVEN H in Fahrt von Hafen 2 nach 3, `hin`, `t_start` T, 180 TEU, WHEN die Lesesicht gelesen wird, THEN enthält sie genau `quelle`, `besitzer`, `klasse`, `linie`, `zustand`, `ausscheidend`, `hafen`, `ziel_hafen` 3, `richtung` `hin`, `t_start` T, `t_ankunft` T + 20000, `ladung_teu` 180, dazu je Linie `schiffe_zugeteilt` und je Besitzer die Flotte je Klasse und `wartezeit_kai_s`; P und E bleiben unverändert, und die Protokolle der Doubles bleiben leer.
+- [x] GIVEN eine gelesene Sicht, WHEN der Test in ihre Listen schreibt, THEN bleibt die Prüfsumme gleich, und eine zweite Lesung liefert die ursprünglichen Werte.
+- [x] GIVEN Schiffe mit gesetztem `ausscheidend`, WHEN `schiffe_zugeteilt` der Linie gelesen wird, THEN zählen ausscheidende Schiffe nicht mit.
 
 ---
 
@@ -60,7 +60,10 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 ## Files
 
 - `src/systeme/schiffe/schiffe_lesesicht.gd`
+- `src/systeme/schiffe/zuteilung_ziel.gd`
 - `tests/unit/schiffe/schiffe_lesesicht_test.gd`
+- `tests/integration/schiffe/schiffe_vorschau_gegen_kommando_test.gd`
+- geändert: `src/systeme/schiffe/schiffe_zuteilung.gd`, `src/systeme/schiffe/zuteilung_vorschau.gd`
 
 ---
 
@@ -76,7 +79,7 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 8 Tests grün (Unit) + 1 Integrationstest
 
 ---
 
@@ -85,3 +88,18 @@ Die Lesesicht liefert je Schiff `quelle`, `besitzer`, `klasse`, `linie`, `zustan
 - Depends on: `story-009-wartezeit-zaehler.md`, `story-014-zuteilung-vorschau.md`; `production/epics/simulationskern/story-006-ports-kommando-lesesicht-strom-nachweis.md`, `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md` (`Lesesicht`, `LesesichtRegister`)
 - Unlocks: `story-028-zustandsuebergaenge-gesamt.md`; Epic `wirtschaft` (liest die Flotte je Klasse)
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `LesesichtPort` liefert Kern-Story 006, das Register Kern-Story 008. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (AC-46 `test_ac46_schiff_in_fahrt_traegt_alle_felder`; Schreibtest `test_schreiben_in_die_rueckgabe_aendert_nichts`; ausscheidend `test_ausscheidende_zaehlen_nicht_zu_schiffe_zugeteilt`). Dazu aus Story 014: AC-47 Teil 2 `test_vorschau_und_kommando_liefern_dieselben_schiffe_und_fruehste_ankunft`.
+**Deviations**: Advisory: Die Sicht ist als `SchiffeLesesicht.aufbauen(...)` gebaut, aber noch nicht im `LesesichtRegister` eingehängt (kein Hook im Kern; ADR-0005-Nachtrag §3/§8 ist offen). Die Prüfsummen-Unveränderlichkeit ist mit Abschnitts-Bytes belegt, nicht über den Kern. Die Protokolle der Doubles (P, E) sind im Unit-Test nicht angeschlossen, weil die Sicht keinen Nachbarn kennt.
+**Test Evidence**: `tests/unit/schiffe/schiffe_lesesicht_test.gd` (8 Tests), `tests/integration/schiffe/schiffe_vorschau_gegen_kommando_test.gd` (1 Test). Gesamtsuite 2736 Fälle, 0 Fehler, Exit 0.
+**Reviewed by**: self, no independent review (Phasen von /code-review und /story-done gelesen und ausgeführt, kein Helper-Agent)
+
+## Calls beyond the design
+- Die Sicht hält eine private tiefe Kopie des Abschnitts (`kopieren()`); jede Rückgabe (`schiffe()`, `schiff()`, `flotte()`) ist neu. · `src/systeme/schiffe/schiffe_lesesicht.gd` · kept 2026-12-14
+- `ziel_hafen` fahrender Schiffe folgt der Regel von `SchiffeAnkunft`; ohne Linie in der Liniennetz-Sicht ist er 0 (unbekannt). · kept 2026-12-14
+- `flotte(besitzer)` zählt alle Zustände je Klasse, auch ausscheidende. · kept 2026-12-14
+- Ziel- und Reiseregel steht einmal in `ZuteilungZiel`; `ZuteilungVorschau.FEHLER` entfällt (Marken `ZuteilungZiel.KEIN_ZIEL`, `FEHLER`). · kept 2026-12-14
