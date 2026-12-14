@@ -35,6 +35,7 @@ Reederei-Identität macht aus Besitzer 1 die Reederei des Spielers. Vor der neue
    - die sieben Farbtupfen der Liste `hausfarben`, Minze ist vorausgewählt;
    - den Heimathafen als Text, nicht wählbar, dazu den Satz „Name und Farbe gelten für diese Welt und lassen sich später nicht ändern.“
 3. Name: Er wird nach der Formel `name_normalisiert` aufbereitet und ist gültig nach `name_gueltig` (Formulas): 1 bis 24 Zeichen, erlaubt sind lateinische Buchstaben, Ziffern, Leerzeichen und `. - & ' ’`, mindestens ein Buchstabe oder eine Ziffer, und er darf keinem `ki_name` gleichen. Unerlaubte Zeichen nimmt das Feld nicht an. Ab 24 Zeichen nimmt es nichts mehr an.
+   - **Namensvergleich** (Nutzerentscheidung 2026-12-14): Jeder Vergleich eines Reedereinamens mit einem anderen Namen, auch mit `ki_name`, läuft über die Vergleichsform `name_vergleich` (Formulas). Sie gleicht Groß- und Kleinschreibung und ß/ss an und faltet den typografischen Apostroph `’` (U+2019) auf den geraden `'` (U+0027). „Nordlicht's“ und „Nordlicht’s“ gelten damit als gleich. Angezeigt und gespeichert wird der Name so, wie er eingegeben wurde; die Vergleichsform landet nie im Zustand.
 4. Solange der Name ungültig ist, ist „Reederei gründen“ gesperrt. Unter dem Feld steht genau ein Hinweis in dieser Reihenfolge: leer → „Gib deiner Reederei einen Namen.“; ohne Buchstabe oder Ziffer → „Der Name braucht mindestens einen Buchstaben oder eine Ziffer.“; gleich `ki_name` → „So heißt schon eine andere Reederei.“ Der leere Hinweis erscheint erst nach dem ersten Antippen des Felds.
 5. Hausfarbe: Ein Tipp auf einen Tupfen wählt ihn, es ist immer genau einer gewählt. Gespeichert wird der Schlüssel (`minze`, `blattgruen`, `himmel`, `kornblume`, `violett`, `orchidee`, `rose`), nie der Hex-Wert. Die Hex-Werte stehen in den Darstellungsdaten nach der Art Bible.
 6. Heimathafen: Im MVP gilt der Regeldaten-Wert `spieler_heimathafen` = 1 (Hamburg, Klasse A). Bei der Gründung kopiert das System ihn in den Zustand. Eine spätere Regeldaten-Version mit anderem Wert ändert eine bestehende Welt nicht.
@@ -119,17 +120,21 @@ The `name_normalisiert` formula is defined as:
 
 The `name_gueltig` formula is defined as:
 
-`name_gueltig(n) = 1 ≤ laenge(n) ≤ name_max ∧ ∃ Buchstabe oder Ziffer im Sinne von erlaubt(z) in n ∧ ∀ k ∈ ki_namen: casefold(n) ≠ casefold(name_normalisiert(k))`
+`name_gueltig(n) = 1 ≤ laenge(n) ≤ name_max ∧ ∃ Buchstabe oder Ziffer im Sinne von erlaubt(z) in n ∧ ∀ k ∈ ki_namen: name_vergleich(n) ≠ name_vergleich(name_normalisiert(k))`
+
+`name_vergleich(n) = casefold(apostroph_falten(n))` (Nutzerentscheidung 2026-12-14)
 
 **Variables:**
 | Variable | Type | Range | Source | Description |
 |----------|------|-------|--------|-------------|
 | n | Text | Ergebnis von `name_normalisiert` | calculated | Kandidat |
 | ki_namen | Liste Text | MVP 1 Eintrag („Südkreuz“) | data file (KI-Reederei, `ki_name`) | Namen aller KI-Besitzer |
-| casefold | Funktion | — | constant | Unicode-Casefolding; „SÜDKREUZ“ und „südkreuz“ sind gleich |
+| casefold | Funktion | — | constant | volles Unicode-Casefolding; „SÜDKREUZ“ und „südkreuz“ sind gleich, ebenso „ß“ und „ss“ |
+| apostroph_falten | Funktion | — | constant | ersetzt jedes `’` (U+2019) durch `'` (U+0027); alle anderen Zeichen bleiben (Nutzerentscheidung 2026-12-14) |
+| name_vergleich | Text | — | calculated | Vergleichsform; nur für Vergleiche, nie gespeichert oder angezeigt (Nutzerentscheidung 2026-12-14) |
 
 **Output Range:** wahr oder falsch. Ist es falsch, ist „Reederei gründen“ gesperrt, und der Hinweis folgt Regel 4.
-**Example:** „Müller & Söhne“ → wahr. „---“ → falsch (keine Buchstaben oder Ziffern). „SÜDKREUZ“ → falsch (gleicht der KI).
+**Example:** „Müller & Söhne“ → wahr. „---“ → falsch (keine Buchstaben oder Ziffern). „SÜDKREUZ“ → falsch (gleicht der KI). `name_vergleich`(„Nordlicht's“) = `name_vergleich`(„Nordlicht’s“) = „nordlicht's“ (Nutzerentscheidung 2026-12-14).
 
 **Grenzen geprüft:** Bei `name_max` 16 passen typische Namen gerade noch, bei 32 kürzt der Bogenkopf öfter (UI Requirements). Bei 0 wäre keine Gründung möglich, deshalb verlangt die Ladeprüfung der Regeldaten mindestens 16.
 
@@ -143,6 +148,7 @@ The `name_gueltig` formula is defined as:
 - **If ein eingefügter Text Zeilenumbrüche, Tabs, Emoji oder nicht-lateinische Buchstaben enthält**: `name_live` lässt diese Zeichen fallen. Der Rest kommt bis `name_max` an.
 - **If die Bildschirmtastatur das Blatt verdecken würde**: Das Blatt rückt über die Tastatur, und „Reederei gründen“ bleibt sichtbar (UI Requirements).
 - **If der Name nur aus Leerzeichen und Satzzeichen besteht**: `name_gueltig` ist falsch, es erscheint der zweite Hinweis aus Regel 4.
+- **If ein Name sich von einem anderen nur im Apostroph unterscheidet** (Nutzerentscheidung 2026-12-14), etwa weil iOS beim Tippen `'` automatisch in `’` umwandelt: Der Vergleich nach `name_vergleich` wertet beide als gleich. Gleicht der Name so einem `ki_name`, ist `name_gueltig` falsch, und der dritte Hinweis aus Regel 4 erscheint. Ist der Name gültig, speichert der Abschnitt `identitaet` genau die eingegebene Form, und alle Leser zeigen sie unverändert, mit dem Apostroph, den der Spieler getippt hat.
 
 **Laden und Versionen**
 
@@ -242,6 +248,7 @@ The `name_gueltig` formula is defined as:
 - **AC-9** (Regel 10) **GIVEN** eine Welt mit `violett`, **WHEN** `identitaet_lesen()` gelesen wird, **THEN** gilt: `hausfarbe_hex` `#B884F0`, `heimathafen` 1, `heimatregion` 1. Ein Schreibversuch auf das Ergebnis lässt die Prüfsumme des Zustands unverändert.
 - **AC-10** (Edge Case Farbe) **GIVEN** einen geladenen Abschnitt mit `hausfarbe` „gold“, **WHEN** gelesen wird, **THEN** gilt: `hausfarbe_hex` `#40D0B0`, im Zustand bleibt „gold“ stehen, und die Prüfsumme gleicht der vor dem Laden.
 - **AC-11** (Edge Cases Laden) **GIVEN** drei Plätze in `FS`, **WHEN** jeder geladen wird, **THEN** scheitert das Laden ohne Abschnitt `identitaet` und mit leerem Namen oder einem Namen von 33 Codepunkten; mit einem Namen von 30 Codepunkten lädt die Welt.
+- **AC-22** (Regel 3 Namensvergleich, Formel `name_vergleich`, Edge Case Apostroph; Nutzerentscheidung 2026-12-14) **GIVEN** `RI-Daten` mit `ki_name` „Nordlicht's“ (gerader Apostroph U+0027), **WHEN** `name_gueltig` für „Nordlicht’s“ (U+2019) und für „NORDLICHT’S“ rechnet, **THEN** ist sie in beiden Fällen falsch. **GIVEN** `RI-Daten` mit `ki_name` „Südkreuz“ und die Gründung mit „Nordlicht’s“ (U+2019), **WHEN** die Welt entsteht und `identitaet_lesen()` gelesen wird, **THEN** enthalten Abschnitt und Lesesicht „Nordlicht’s“ mit U+2019, nicht mit U+0027. Außerdem gilt `name_vergleich`(„Straße“) = `name_vergleich`(„STRASSE“).
 - **AC-12** (Edge Case Hafen entfernt) **GIVEN** eine Welt mit `heimathafen` 1 und eine Regeldaten-Version ohne Hafen 1, **WHEN** gelesen wird, **THEN** gilt: `heimatregion` leer, der Heimathafen-Text ist „—“, und `heimathafen` im Zustand bleibt 1.
 
 ### Integration (automatisiert, `tests/integration/reederei_identitaet/`)
