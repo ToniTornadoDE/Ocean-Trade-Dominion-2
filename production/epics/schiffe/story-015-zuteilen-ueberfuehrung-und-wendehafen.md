@@ -41,6 +41,10 @@
 
 ---
 
+- [ ] **AC-B1** (TD 2026-12-14) Der Startweg meldet Schiffe beim Kern an: `ereignisplan_anmelden(&"schiffe")` in `src/host/startweg.gd` (Liste der Ereignispläne), vor `Kern.starten`. Test: Nach der Gründung mit einem zugeteilten Schiff steht dessen `ankunft` in der Warteschlange des echten Kerns.
+
+> **TD-Vermerk 2026-12-14:** AC-14 („genau ein `ankunft`“) ist über den echten Kern erst mit `production/epics/simulationskern/story-058-folgeplan-nach-kommandos-und-ueber-systemgrenzen.md` belegbar, weil der Kern nach `kommando_anwenden` heute nichts einreiht. Bis dahin wird AC-14 über `SchiffeSystem.geplante_ereignisse()` geprüft (genau ein Eintrag `ankunft` mit Quelle = Schiff bei `t_ankunft`). AC-B1 ist angehängt.
+
 ## Implementation Notes
 
 - Die Reise zählt den Reisezähler des Schiffs hoch (Kennung `quelle`, Zähler); die Überführung ist eine Reise wie jede andere.
