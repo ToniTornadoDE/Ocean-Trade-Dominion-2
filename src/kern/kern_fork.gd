@@ -257,14 +257,19 @@ func als_verlauf() -> Verlauf:
 	return verlauf
 
 
-## Prüfsumme über den Zustand des Forks: Spielzeit, Log-Größe, Fehlerzähler E, Besitz-Zähler und die
-## Abschnitte aller Fachsysteme in Systemordnung. Liest nur; ändert nichts. Gibt -1 zurück, wenn die
+## Prüfsumme über den Zustand des Forks: Spielzeit, Log-Größe, Fehlerzähler E, Besitz-Zähler, die Indexliste
+## des Zufalls (ohne Seed, entfällt ohne Ziehung; Story simulationskern/055 AC-B7) und die Abschnitte aller Fachsysteme in Systemordnung. Liest nur; ändert nichts. Gibt -1 zurück, wenn die
 ## Kodierung eines Abschnitts scheitert.
 func zustand_pruefsumme() -> int:
 	var woerter: PackedInt64Array = PackedInt64Array([_spielzeit.sekunden(), _log.groesse(), _fehler.wert])
 	var besitz_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 	_besitz.abschnitt_schreiben(besitz_schreiber)
 	var abschnitte: Array[AbschnittSchreiber] = [besitz_schreiber]
+	var zufall_liste: Array = _zufall.als_liste()
+	if not zufall_liste.is_empty():
+		var zufall_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		zufall_schreiber.liste(zufall_liste)
+		abschnitte.append(zufall_schreiber)
 	for system: Fachsystem in _systeme:
 		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 		schreiber.schluessel = system.schluessel()

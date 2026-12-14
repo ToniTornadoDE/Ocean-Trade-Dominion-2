@@ -96,8 +96,10 @@ func test_ac_b13_gruendung_gibt_seed_setzt_zufall_neu_und_schreibt_ihn_in_die_pl
 	assert_int(gelesen.welt_seed).is_equal(1234)
 	assert_int(gelesen.zufall.letzter_index(7, 3)).is_equal(0)
 	assert_int(gelesen.zufall.letzter_index(2, 9)).is_equal(4)
-	# Prüfsummen-Sicht ohne Seed und Zufall.
-	assert_int(KernAbschnitt.lesen(_kern.abschnitte_schreiben()[0].werte()).welt_seed).is_equal(-1)
+	# Prüfsummen-Sicht ohne Seed, aber mit der Indexliste des Zufalls (055 AC-B7, Entscheidung TD 2026-12-14);
+	# sie ist keine Platz-Form und wird nicht mit `KernAbschnitt.lesen` gelesen.
+	var summen_werte: Array = _kern.abschnitte_schreiben()[0].werte()
+	assert_array(summen_werte[4] as Array).is_equal(_kern.zufall_zustand().als_liste())
 
 
 # AC-B13: Lesen und Prüfen des Zufalls im Abschnitt.

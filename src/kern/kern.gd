@@ -965,7 +965,9 @@ func module_in_ordnung() -> Array[Fachsystem]:
 ## ([KernAbschnitt], Story spielstand/044). Leer vor dem Start.
 ##
 ## Mit [param mit_log_grenzen] hängt der Abschnitt `kern` `log_ende` und `log_beginn` des Platzes an
-## (Platz-Sicht, [method _abschnitte_werte]); ohne sie ist es die Prüfsummen-Sicht: das Log zählt nicht.
+## (Platz-Sicht, [method _abschnitte_werte]) und davor Seed samt Zufallszustand. Ohne sie ist es die
+## Prüfsummen-Sicht: das Log zählt nicht, der Seed auch nicht (Eingabe), die Indexliste des Zufalls
+## ([method ZufallZustand.als_liste]) aber schon (Story simulationskern/055 AC-B7). Ohne Ziehung entfällt sie.
 func abschnitte_schreiben(mit_log_grenzen: bool = false) -> Array[AbschnittSchreiber]:
 	var abschnitte: Array[AbschnittSchreiber] = []
 	if _geordnet.is_empty():
@@ -1090,7 +1092,8 @@ func _fehler_merken(text: String) -> bool:
 	return false
 
 
-# Der Abschnitt `kern`. Die Platz-Sicht trägt zusätzlich Welt-Seed und Zufallszustand (Story 054, AC-B13).
+# Der Abschnitt `kern`. Die Platz-Sicht trägt zusätzlich Welt-Seed und Zufallszustand (Story 054, AC-B13); die
+# Prüfsummen-Sicht nur die Indexliste des Zufalls ohne Seed (Story 055, AC-B7).
 func _kern_schreiber(mit_log_grenzen: bool) -> AbschnittSchreiber:
 	var kern_schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
 	kern_schreiber.schluessel = KernAbschnitt.SCHLUESSEL
@@ -1100,7 +1103,7 @@ func _kern_schreiber(mit_log_grenzen: bool) -> AbschnittSchreiber:
 			_besitz if _besitz != null else Besitz.new(),
 			_schlange if _schlange != null else EreignisWarteschlange.new(),
 			_platz_log_ende if mit_log_grenzen else -1, _platz_log_beginn,
-			_welt_seed if mit_log_grenzen else -1, _zufall if mit_log_grenzen else null)
+			_welt_seed if mit_log_grenzen else -1, _zufall)
 	return kern_schreiber
 
 
@@ -1482,6 +1485,7 @@ func _nach_laden_ableiten(gewechselt: bool) -> void:
 	var kontext: Ladekontext = Ladekontext.new()
 	kontext.lesesichten = _lesesichten
 	kontext.regeldaten_gewechselt = gewechselt
+	kontext.schlange = _schlange
 	nach_laden(kontext)
 	_invarianten_nach_laden_pruefen()
 

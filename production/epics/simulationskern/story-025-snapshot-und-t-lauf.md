@@ -39,6 +39,10 @@ Ein Snapshot ist nur lesbar und gilt für einen Zeitpunkt zwischen zwei Ereignis
 
 ---
 
+- [ ] **AC-B1** (Übertrag aus simulationskern/055 AC-B3, Koordinator 2026-12-14) Test: Holt der Kern in Live auf, schreibt die Nachholen-Sicherung (`_sicherung_pruefen`) am Ereignisrand einen Platz. Hinweis aus Teil B: Mit gebundenem Haken und Frist 30000 ms schrieb `bild()` keinen Platz; Vermutung: `ereignis_melden` wird nicht gerufen. Muster: `simulationskern_nachholen_sicherung_test.gd`.
+- [ ] **AC-B2** (Übertrag aus simulationskern/055 AC-B4 Punkt 2 und Rest AC-B9, Koordinator 2026-12-14) Prüfsummentest am echten Kern: Ein zur Laufzeit verworfenes Journal-Kommando ergibt im Hauptverlauf, nach Sichern und Laden und im Replay mit `log_voll` dieselbe Prüfsumme.
+- [ ] **AC-B3** (Übertrag aus simulationskern/055, Teil C, Koordinator 2026-12-14) Die Produktions-Brücke zum Speicher-Port entsteht in `src/spielstand/` und baut die Platz-Abschnitte über `PlatzVersionen.platz_bauen`; Test, dass der erste Platz einer neuen Welt den Abschnitt `kern` mit `KernAbschnitt.VERSION` trägt.
+
 ## Implementation Notes
 
 - Der Test verändert Snapshot-Container gezielt (Array anhängen, Wert überschreiben) und vergleicht die Prüfsumme vorher und nachher.

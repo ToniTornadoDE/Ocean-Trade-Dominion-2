@@ -7,8 +7,12 @@
 ## - `schlange`: Liste je Ereignis [code][phase, zeit, art, quelle, nummer, werte][/code] in Schlüsselordnung.
 ## - `laufend`: leer oder [code][hoch, tief][/code], die untere Grenze des laufenden Ereignisses.
 ## - `zufall` (ab Version 3, nur im Platz): [code][welt_seed, quelle, ereignisart, letzter_index, ...][/code] als
-##   Liste, vor den Log-Grenzen. Die Prüfsummen-Sicht lässt sie weg wie die Log-Grenzen; das Versionswort geht
-##   trotzdem in die Prüfsumme.
+##   Liste, vor den Log-Grenzen.
+## - Prüfsummen-Sicht (ohne Seed, Story simulationskern/055 AC-B7, Entscheidung TD 2026-12-14): Der Zufall steht
+##   dort als Liste [code][quelle, ereignisart, letzter_index, ...][/code] an derselben Stelle, aber ohne den
+##   führenden Seed (der Seed ist Eingabe wie das Log). Ohne Ziehung entfällt die Liste. Die Log-Grenzen fehlen
+##   in dieser Sicht weiter; das Versionswort geht in die Prüfsumme. [constant VERSION] bleibt 3: Das
+##   Speicherformat des Platzes ändert sich nicht, nur die Prüfsumme.
 ## Version 2 hängt im Platz [code][log_ende, log_beginn][/code] an (ADR-0002 §6, Nachtrag 2026-12-14). Die
 ## Prüfsummen-Sicht des Kerns lässt sie weg: Das Log zählt nicht zur Prüfsumme. Ein Platz der Version 1 hat sie nicht.
 class_name KernAbschnitt
@@ -37,7 +41,8 @@ var zufall: ZufallZustand = null
 
 ## Schreibt E, Besitz und Warteschlange in [param schreiber]; mit [param log_ende_] >= 0 folgen die
 ## Log-Grenzen [param log_ende_] und [param log_beginn_]. Mit [param zufall_] und [param welt_seed_] >= 0 steht
-## davor die Zufalls-Liste (Platz-Sicht, Version 3).
+## davor die Zufalls-Liste mit Seed (Platz-Sicht, Version 3). Mit [param zufall_] und [param welt_seed_] < 0
+## (Prüfsummen-Sicht) steht dort die Indexliste ohne Seed, wenn der Zufall schon gezogen hat.
 static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besitz,
 		schlange_: EreignisWarteschlange, log_ende_: int = -1, log_beginn_: int = -1,
 		welt_seed_: int = -1, zufall_: ZufallZustand = null) -> void:
@@ -56,6 +61,8 @@ static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besit
 	schreiber.liste([] if laufend == null else [laufend.hoch, laufend.tief])
 	if welt_seed_ >= 0 and zufall_ != null:
 		schreiber.liste([welt_seed_] + zufall_.als_liste())
+	elif zufall_ != null and welt_seed_ < 0 and not zufall_.als_liste().is_empty():
+		schreiber.liste(zufall_.als_liste())
 	if log_ende_ >= 0:
 		schreiber.ganzzahl(log_ende_)
 		schreiber.ganzzahl(log_beginn_)

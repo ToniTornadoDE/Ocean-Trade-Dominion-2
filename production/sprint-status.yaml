@@ -1787,11 +1787,11 @@ stories:
     name: "Kern meldet arbeit_offen"
     file: "production/epics/simulationskern/story-055-kern-arbeit-offen.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Übertrag Sprint 16 (S16-01a bis -d): offen AC-B1 bis B5, B7, B8, Rest B9; Teil A 973ce1b8, Teil B e73b8308; B1 nach V1, B7 nach V2"
-    completed: ""
+    completed: "2026-12-14"
   - id: "schiffe-006"
     name: "Doubles EG-Double und FN-Double und Fixtures für die Integrationstests"
     file: "production/epics/schiffe/story-006-doubles-und-fixtures-fuer-integration.md"
