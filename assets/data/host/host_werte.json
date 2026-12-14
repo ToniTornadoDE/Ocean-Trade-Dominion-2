@@ -1,0 +1,11 @@
+{
+	"version": 1,
+	"_doku": "Klasse B des Hosts (ADR-0004, ADR-0003 §5 und §7): ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. Alle Werte vorlaeufig, nicht gemessen.",
+	"klasse_b": {
+		"drossel_fenster_s": "10",
+		"drossel_faktor_pm": "1500",
+		"drossel_deckel_us": "30000",
+		"leerlauf_takt_fps": "0"
+	},
+	"_leerlauf_takt_fps": "Engine.max_fps ohne offene Arbeit. Sichere Spanne: 0 (kein Deckel) oder 10 bis 60. Ueber 0 erst nach der Akku-Messung an Pruefpunkt A."
+}

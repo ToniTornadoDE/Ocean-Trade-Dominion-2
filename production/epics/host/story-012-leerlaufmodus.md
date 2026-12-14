@@ -1,7 +1,7 @@
 # Story 012: Leerlaufmodus nach offener Arbeit
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -29,10 +29,10 @@
 
 ## Acceptance Criteria
 
-- [ ] Meldet der Fake-Kern `arbeit_offen = true`, setzt der Host `max_fps` auf 0 und jede Iteration erhält eine Scheibe (`bild()` je Iteration, Budget > 0).
-- [ ] Meldet er `false`, setzt der Host `max_fps` auf `leerlauf_takt_fps` aus der Klasse-B-Datei (Startwert 0).
-- [ ] Der Wechsel von `false` auf `true` wirkt in derselben Iteration, nicht erst in der nächsten (Test mit umschaltendem Fake).
-- [ ] Die Engine-Schnittstelle (`max_fps` setzen) ist hinter einem injizierbaren Objekt gekapselt, damit der Test ohne `Engine` läuft.
+- [x] Meldet der Fake-Kern `arbeit_offen = true`, setzt der Host `max_fps` auf 0 und jede Iteration erhält eine Scheibe (`bild()` je Iteration, Budget > 0).
+- [x] Meldet er `false`, setzt der Host `max_fps` auf `leerlauf_takt_fps` aus der Klasse-B-Datei (Startwert 0).
+- [x] Der Wechsel von `false` auf `true` wirkt in derselben Iteration, nicht erst in der nächsten (Test mit umschaltendem Fake).
+- [x] Die Engine-Schnittstelle (`max_fps` setzen) ist hinter einem injizierbaren Objekt gekapselt, damit der Test ohne `Engine` läuft.
 
 ---
 
@@ -58,6 +58,8 @@
 
 - `src/host/host.gd`
 - `src/host/host_takt.gd`
+- `src/host/host_werte.gd` (Ladeweg der Klasse-B-Datei, neu)
+- `assets/data/host/host_werte.json` (neu)
 - `tests/unit/host/host_leerlauf_test.gd`
 
 ---
@@ -73,7 +75,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_leerlauf_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/host/host_leerlauf_test.gd` besteht (9 Tests); Gesamtsuite 2206 Tests, Exit 0 (2026-12-14)
 
 ---
 
@@ -83,3 +85,15 @@
 - Unlocks: `production/epics/host/story-020-spike-process-takt-und-max-fps.md`, `production/epics/host/story-021-rueckfallregel-low-processor-mode.md`
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Keine Kern-Story liefert `arbeit_offen`; die Lücke ist gemeldet. Bis eine Story sie baut, wartet diese Story auf das ganze Epic.
 - Vermerk 2026-12-14 (producer, Sprint-15-Planung): Die Epic-Kante auf Simulationskern ist auf `simulationskern/story-055` eingeengt, die `arbeit_offen` jetzt liefert. Ersetzt den Vermerk „Die Epic-Kante bleibt stehen“ vom selben Tag. Die Story bleibt Ready und wartet weiter auf host/008 und host/011.
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-14 (Sprint 16, Bahn H): In Progress.** AC-1 bis AC-4 erfüllt und getestet. AC-B1 nur auf der Host-Seite.
+
+- AC-1: `test_offene_arbeit_setzt_max_fps_0_und_jede_iteration_bekommt_eine_scheibe`. AC-2: `test_ohne_offene_arbeit_gilt_leerlauf_takt_aus_der_klasse_b_datei`, `test_startwert_der_realen_klasse_b_datei_ist_kein_deckel`. AC-3: `test_wechsel_auf_offen_wirkt_in_derselben_iteration`. AC-4: `HostTakt.MaxFps` (Fake) und `test_ohne_takt_bleibt_die_engine_unberuehrt`.
+- AC-B1 Host-Seite: `test_scheibe_gemessen_je_iteration_mit_ereigniszahl_der_scheibe`, `test_ereignis_quelle_des_hosts_hat_vorrang_vor_dem_kern`, `test_klasse_b_datei_traegt_die_drosselwerte_der_fixture`, `test_klasse_b_datei_lehnt_ungueltige_werte_ab`.
+- **Offen (Bahn K):** `Kern` hat keine Lesefunktion für die Ereigniszahl der letzten Scheibe. Der Host ruft sie, wenn vorhanden, als `Kern.ereignisse_letzte_scheibe() -> int` (Konstante `Host.KERN_EREIGNISSE`), sonst meldet er 0. Bis der Kern sie liefert, bleibt AC-B1 unerfüllt und die Drosselung sieht nie ein Ereignis. Der Test nutzt einen Fake-Kern.
+- Eigene Entscheidungen: (1) `leerlauf_takt_fps` steht als vierter Wert in `host_werte.json` (AC-2 verlangt ihn aus der Klasse-B-Datei); gültig sind 0 und 10 bis 60 (ADR-0003 §5). (2) Die Scheibenzeit misst eine eigene Uhr (`Eingaben.scheibe_uhr`, Standard Systemuhr), damit bestehende Tests mit einer Zähluhr je Iteration (`host_hauptschleife_test`, `host_dienste_test`) gültig bleiben. (3) Ohne `Eingaben.host_werte_roh` gibt es keinen `HostTakt`, `Engine.max_fps` bleibt unberührt. (4) `max_fps` wird nach der Scheibe gesetzt, damit ein Wechsel in derselben Iteration wirkt.
+- Nicht belegt: `Host.starten` mit `host_werte_roh` (Pfad `_takt_bauen`) hat keinen eigenen Test; die Datei wird in `starten` noch nicht aus `res://` geladen (der Aufrufer reicht den Text, `HostWerte.laden()` liest ihn). Story 020 prüft, ob `max_fps` im Web drosselt.

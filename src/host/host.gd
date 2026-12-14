@@ -35,6 +35,10 @@ const TAG_WEB: StringName = &"web"
 const FEHLER_ANMELDUNG: StringName = &"anmeldung_gescheitert"
 ## Fehlerart: Der Nachweis wurde ein zweites Mal angemeldet (Programmfehler).
 const FEHLER_NACHWEIS: StringName = &"nachweis_doppelt"
+## Fehlerart: Die Klasse-B-Datei des Hosts ist ungültig.
+const FEHLER_HOST_WERTE: StringName = &"host_werte"
+## Name der Lesefunktion des Kerns für die Ereignisse der letzten Scheibe (Befund an Bahn K).
+const KERN_EREIGNISSE: StringName = &"ereignisse_letzte_scheibe"
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -75,6 +79,17 @@ class Eingaben extends RefCounted:
 	## Seam-Objekt der Karte (`KarteSeams`) für die [MessbauSteuerung]; `null` heißt: keine Steuerung,
 	## auch bei gesetztem Tag `messbau` (das Epic Karte liefert die Klasse noch nicht).
 	var karte_seams: RefCounted = null
+	## Text von `assets/data/host/host_werte.json` (Klasse B des Hosts). Gesetzt: Drosselwerte und Leerlauftakt
+	## daraus (ersetzt [member drossel_werte]) und der [HostTakt] entsteht. Leer: kein [HostTakt].
+	var host_werte_roh: String = ""
+	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
+	var max_fps_schnittstelle: HostTakt.MaxFps = null
+	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
+	## wenn der Kern sie hat, sonst 0.
+	var ereignis_quelle: Callable = Callable()
+	## Zeitquelle für die Wanduhr der Kern-Scheibe in Mikrosekunden (`func() -> int`); ungültig heißt Systemuhr.
+	## Getrennt von [member scheiben_zeit], damit die Taktmessung der [HostScheiben] eine Lesung je Iteration behält.
+	var scheibe_uhr: Callable = Callable()
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -116,6 +131,8 @@ class Ergebnis extends RefCounted:
 	var laden_gestartet: bool = false
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
+	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
+	var takt: HostTakt = null
 
 
 var _kern: Kern
@@ -125,6 +142,9 @@ var _scheiben: HostScheiben
 var _letzter_takt_us: int = -1
 ## Sichtbarkeit des Tabs; `true` bis zur ersten Meldung (Story 013 meldet).
 var _sichtbar: bool = true
+var _takt: HostTakt = null
+var _ereignis_quelle: Callable = Callable()
+var _scheibe_uhr: Callable = Callable()
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -139,6 +159,21 @@ func verdrahten(kern: Kern, scheiben: HostScheiben) -> void:
 	_kern = kern
 	_scheiben = scheiben
 	_letzter_takt_us = -1
+
+
+## Setzt den [HostTakt]; ohne ihn bleibt `max_fps` unberührt. `null` löst ihn.
+func takt_setzen(takt: HostTakt) -> void:
+	_takt = takt
+
+
+## Setzt die Quelle der Ereignisse je Scheibe (`func() -> int`); ungültig heißt Lesefunktion des Kerns.
+func ereignis_quelle_setzen(quelle: Callable) -> void:
+	_ereignis_quelle = quelle
+
+
+## Setzt die Zeitquelle der Scheibenmessung (`func() -> int`, Mikrosekunden); ungültig heißt Systemuhr.
+func scheibe_uhr_setzen(uhr: Callable) -> void:
+	_scheibe_uhr = uhr
 
 
 ## Baut Regeldaten, Uhr, Scheiben, Einstellungen, Kern und Spielstand in der Reihenfolge von ADR-0003 §2
@@ -166,6 +201,12 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	if eingaben.scheiben_werte == null:
 		e.fehler = FEHLER_SCHEIBEN
 		return e
+	var host_werte: HostWerte = null
+	if eingaben.host_werte_roh != "":
+		host_werte = HostWerte.aus_text(eingaben.host_werte_roh)
+		if host_werte == null:
+			e.fehler = FEHLER_HOST_WERTE
+			return e
 	e.uhr = HostUhr.new(eingaben.uhr_quelle)
 	e.scheiben = HostScheiben.new(eingaben.scheiben_werte, eingaben.scheiben_zeit)
 	e.einstellungen = KernEinstellungen.new()
@@ -176,11 +217,12 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 			e.darstellung.hausfarben(), e.einstellungen)
 	if messbau_tag and eingaben.karte_seams != null:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
-	_befunde_verteilen(e, eingaben)
+	_befunde_verteilen(e, eingaben, host_werte)
 	e.spielstand = eingaben.spielstand_fabrik.call() if eingaben.spielstand_fabrik.is_valid() else Spielstand.new()
 	e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
+	_takt_bauen(e, eingaben, host_werte)
 	return e
 
 
@@ -258,7 +300,8 @@ func _process(_delta: float) -> void:
 	_takt_messen()
 	# Platz für Story 013 bis 015: Sichtbarkeit und Lücke; Story 016 und 017: Drossel-Fenster.
 	_kern_scheibe()
-	# Platz für Story 014: Fristen; Story 012: arbeit_offen und Engine.max_fps.
+	# Platz für Story 014: Fristen.
+	_takt_anwenden()
 
 
 ## Meldet den Abstand zur vorigen Iteration an [HostScheiben]; das stößt dort die Auswertung der
@@ -270,23 +313,57 @@ func _takt_messen() -> void:
 	_letzter_takt_us = jetzt_us
 
 
-## Genau ein [method Kern.bild] je Iteration, danach endet das Bild für die Scheiben.
+## Genau ein [method Kern.bild] je Iteration. Danach meldet der Host Scheibenzeit (Wanduhr um
+## [method Kern.bild]) und Ereignisse an die Drosselung; dann endet das Bild für die Scheiben.
 func _kern_scheibe() -> void:
+	var anfang_us: int = _scheibe_us()
 	_kern.bild()
+	_scheiben.scheibe_gemessen(maxi(0, _scheibe_us() - anfang_us), _ereignisse_lesen())
 	_scheiben.bild_abschliessen()
+
+
+func _scheibe_us() -> int:
+	return _scheibe_uhr.call() if _scheibe_uhr.is_valid() else Time.get_ticks_usec()
+
+
+## Ereignisse der letzten Kern-Scheibe aus der Quelle des Hosts oder der Lesefunktion des Kerns; sonst 0.
+func _ereignisse_lesen() -> int:
+	if _ereignis_quelle.is_valid():
+		return _ereignis_quelle.call()
+	if _kern.has_method(KERN_EREIGNISSE):
+		return _kern.call(KERN_EREIGNISSE)
+	return 0
+
+
+## Setzt `max_fps` nach `arbeit_offen` des Kerns (ADR-0003 §5). Ein Wechsel auf offen wirkt noch in derselben
+## Iteration, weil der Status nach der Scheibe gelesen wird.
+func _takt_anwenden() -> void:
+	if _takt != null:
+		_takt.anwenden(_kern.kern_status().arbeit_offen)
 
 
 ## Legt die Klasse-B-Befunde des Laders ins Ergebnis, reicht das Entwicklerprotokoll an die Senke und
 ## verbindet die Drosselung, wenn Werte vorliegen.
-func _befunde_verteilen(e: Ergebnis, eingaben: Eingaben) -> void:
+func _befunde_verteilen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte) -> void:
 	e.brennpunkte_regeln = e.befund.brennpunkte_regeln
 	e.ereignis_regeln = e.befund.ereignis_regeln
 	e.protokoll = e.befund.protokoll
 	var senke: Callable = eingaben.protokoll_senke if eingaben.protokoll_senke.is_valid() else _protokoll_warnen
 	protokoll_weiterreichen(e.protokoll, senke)
-	if eingaben.drossel_werte != null:
-		e.drosselung = Drosselung.new(eingaben.drossel_werte)
+	var drossel: Drosselung.Werte = host_werte.drossel if host_werte != null else eingaben.drossel_werte
+	if drossel != null:
+		e.drosselung = Drosselung.new(drossel)
 		e.scheiben.drosselung_setzen(e.drosselung)
+
+
+## Baut den [HostTakt] und die Ereignisquelle, wenn die Klasse-B-Datei des Hosts vorlag.
+func _takt_bauen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte) -> void:
+	_ereignis_quelle = eingaben.ereignis_quelle
+	_scheibe_uhr = eingaben.scheibe_uhr
+	if host_werte == null:
+		return
+	e.takt = HostTakt.new(host_werte.leerlauf_takt_fps, eingaben.max_fps_schnittstelle)
+	takt_setzen(e.takt)
 
 
 ## Meldet die Quellen und den Nachweis vor dem Laden an. Anmeldefehler des Spielstands lassen den Start scheitern.
