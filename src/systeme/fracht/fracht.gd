@@ -219,8 +219,12 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 ## Nach Laden und Fork (Story 013): Lesesichten, Phasen je Paar (rein neu gezogen) und das nächste
 ## `nachfrage_wandel` auf 00:00 des folgenden Spieltags. Die geplanten `fracht_entsteht` stehen in der
 ## Warteschlange des Kerns, nicht im Abschnitt; sie stellt [method nach_laden] wieder her.
+## Als Schritt 8 des Ladeablaufs (ADR-0002 §9) und nach dem Fork baut die Methode auch den Wegplan neu
+## (Story 017, GDD Regel 13): Er steht nicht im Abschnitt, und vor dem ersten Ereignis ist er gültig.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	lesesichten_setzen(lesesichten)
+	_wegplan.schmutz_setzen()
+	_wegplan_aktualisieren()
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_phasen_ableiten(zaehler)
 	_wandel_s = _naechster_tag_s(lesesichten.laufzeit_s() if lesesichten != null else 0, zaehler)
