@@ -1,12 +1,12 @@
 # Story 015: Stichtag, Schritte 5 und 6: Hauptbuch, Falten und neue Periode
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,10 +34,10 @@ Die Story ergänzt `stichtag_rechnen` um die Schritte 5 und 6: Die Periode wird 
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
 
-- [ ] **AC-10** GIVEN drei Ablieferungen (1, 1, 2, 10), (1, 1, 3, 5) und (1, 2, 3, 1) in einer Periode, WHEN der Stichtag +21 600 rechnet, THEN hat die Periode 41 531 genau eine `erloes`-Zeile mit 167 000 (70 000 + 85 000 + 12 000) und 16 TEU.
-- [ ] **AC-24** GIVEN den Ausgangszustand aus AC-20 (`kasse` 13 600 000, `schuld` 3 600 000, 1 K, Erlöse 1 166 000) mit manuellem `kredit_tilgen(1 000 000)` bei +30 000, WHEN der Stichtag +64 800 rechnet, THEN sind nach dem Tilgen `kasse` 12 600 000 und `schuld` 2 600 000, die Zinsen am Stichtag 26 000, die automatische Tilgung 229 800, danach `kasse` 13 110 200 und `schuld` 2 370 200, und die Periode hat genau eine `tilgung`-Zeile mit 1 229 800.
-- [ ] **AC-34** GIVEN per Seam `kasse` = 2^63−1−100, ohne Schiffe, WHEN eine Ablieferung (1, 1, 2, 1) mit 7 000 und danach der Stichtag laufen, THEN ist `kasse` 2^63−1, und E steigt um 1; dasselbe gilt für eine Summe seit Spielbeginn bei 2^63−1−100, in die eine Zeile mit 1 000 gefaltet wird.
-- [ ] **AC-35** GIVEN das Szenario aus AC-30 (Story 020) ab +0 und Rechnung bis zum Stichtag +626 400 (`periode_nr` 41 545), WHEN gerechnet wird, THEN ist die Periode 41 531 gefaltet, die Summe seit Spielbeginn ist `erloes` 840 000 (120 TEU) und `betrieb` 200 000, das Hauptbuch hält die Perioden 41 532 bis 41 545 mit 28 Zeilen, und `kasse` ist 28 560 000.
+- [x] **AC-10** GIVEN drei Ablieferungen (1, 1, 2, 10), (1, 1, 3, 5) und (1, 2, 3, 1) in einer Periode, WHEN der Stichtag +21 600 rechnet, THEN hat die Periode 41 531 genau eine `erloes`-Zeile mit 167 000 (70 000 + 85 000 + 12 000) und 16 TEU.
+- [x] **AC-24** GIVEN den Ausgangszustand aus AC-20 (`kasse` 13 600 000, `schuld` 3 600 000, 1 K, Erlöse 1 166 000) mit manuellem `kredit_tilgen(1 000 000)` bei +30 000, WHEN der Stichtag +64 800 rechnet, THEN sind nach dem Tilgen `kasse` 12 600 000 und `schuld` 2 600 000, die Zinsen am Stichtag 26 000, die automatische Tilgung 229 800, danach `kasse` 13 110 200 und `schuld` 2 370 200, und die Periode hat genau eine `tilgung`-Zeile mit 1 229 800.
+- [x] **AC-34** GIVEN per Seam `kasse` = 2^63−1−100, ohne Schiffe, WHEN eine Ablieferung (1, 1, 2, 1) mit 7 000 und danach der Stichtag laufen, THEN ist `kasse` 2^63−1, und E steigt um 1; dasselbe gilt für eine Summe seit Spielbeginn bei 2^63−1−100, in die eine Zeile mit 1 000 gefaltet wird.
+- [x] **AC-35** GIVEN das Szenario aus AC-30 (Story 020) ab +0 und Rechnung bis zum Stichtag +626 400 (`periode_nr` 41 545), WHEN gerechnet wird, THEN ist die Periode 41 531 gefaltet, die Summe seit Spielbeginn ist `erloes` 840 000 (120 TEU) und `betrieb` 200 000, das Hauptbuch hält die Perioden 41 532 bis 41 545 mit 28 Zeilen, und `kasse` ist 28 560 000.
 
 ---
 
@@ -63,6 +63,8 @@ Die Story ergänzt `stichtag_rechnen` um die Schritte 5 und 6: Die Periode wird 
 
 - `src/systeme/wirtschaft/wirtschaft.gd` (Schritte 5 und 6)
 - `tests/unit/wirtschaft/wirtschaft_hauptbuch_test.gd`
+- `tests/support/wirtschaft/wirtschaft_szenario.gd` (Hilfsszenario AC-30/AC-35, geteilt mit Story 020)
+- `src/systeme/wirtschaft/stichtag_ergebnis.gd` (nur Doc-Kommentar)
 
 ---
 
@@ -78,7 +80,7 @@ Die Story ergänzt `stichtag_rechnen` um die Schritte 5 und 6: Die Periode wird 
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_hauptbuch_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing
 
 ---
 
@@ -86,3 +88,15 @@ Die Story ergänzt `stichtag_rechnen` um die Schritte 5 und 6: Die Periode wird 
 
 - Depends on: `production/epics/wirtschaft/story-012-kredit-tilgen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`
 - Unlocks: `production/epics/wirtschaft/story-016-abgleich-buchfuehrung-und-invarianten.md`, `production/epics/wirtschaft/story-017-ereignis-stichtag.md`, `production/epics/wirtschaft/story-019-abschnitt-schreiben-und-lesen.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (AC-10, AC-24, AC-34, AC-35)
+**Deviations**: None gegen GDD und ADR. Advisory: Gesamtsuite Exit 100 durch fremden Test `tests/integration/engpass/engpass_beim_laden_wahlen_test.gd::test_ac18_wertvoll_laedt_p2_dann_p1` (erwartet [2, 1], war [3, 1]); nicht geändert.
+**Test Evidence**: `tests/unit/wirtschaft/wirtschaft_hauptbuch_test.gd` (8 Tests, grün); Gesamtsuite 2803 Fälle, 1 fremder Rotfall
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt, kein Engine-Helfer)
+
+## Calls beyond the design
+- Die Periodennummer wird erst am Stichtag gesetzt: Zeilen der laufenden Periode tragen bis dahin die Nummer des Kontos (0 im Startzustand) und werden in Schritt 5 auf `periode_nr(t_e)` umnummeriert (`wirtschaft.gd`, `_hauptbuch_ablegen`). Grund: bestehende Tests aus 009/010 erwarten Periode 0. Vorschlag: Story 019/020 kann die Nummer schon im Startzustand setzen.
+- Szenarien AC-30/AC-35 nutzen absolute Sekunden ab `T_W` = 1 794 096 000 ("+0" der GDD); Stichtag läuft vor einer Ablieferung derselben Sekunde (sonst wären es 175 Ablieferungen). `tests/support/wirtschaft/wirtschaft_szenario.gd`.
+- `_stichtag_s` wird je Konto in Schritt 6 gesetzt (idempotent); die Schleife über Konten baut Story 017.

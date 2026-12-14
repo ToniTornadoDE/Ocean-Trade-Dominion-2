@@ -1,7 +1,7 @@
 ## Zwischenwerte der Schritte 1 bis 4 des Stichtags eines Kontos (Story 014, GDD Regel 9).
 ##
 ## Reine Werte, die [method Wirtschaft.stichtag_rechnen] füllt; das Ablegen im Hauptbuch
-## (Schritte 5 und 6) folgt in Story 015.
+## (Schritte 5 und 6) steht in [method Wirtschaft.stichtag_rechnen] (Story 015).
 class_name StichtagErgebnis
 extends RefCounted
 

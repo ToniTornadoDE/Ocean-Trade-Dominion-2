@@ -182,7 +182,8 @@ static func klassen_schluessel(klasse: int) -> StringName:
 ## Kaufmarken, Saldo (Erlöse minus Betrieb) auf die Kasse, Zinsen aus Schuld und Kasse nach dem
 ## Saldo, Tilgung aus dem Saldo. Die Flotte je Klasse liest es zur Sekunde `t_e` aus der
 ## Lesesicht-Quelle; Regeldaten und Weltdaten gelten wie beim Stichtag. Ändert Kasse und Schuld,
-## legt aber nichts im Hauptbuch ab (Story 015). Ohne Konto liefert es null.
+## legt Zeilen ab, faltet, beginnt die neue Periode und setzt den nächsten Stichtag (Schritte 5
+## und 6, Story 015). Ohne Konto liefert es null.
 func stichtag_rechnen(k: Konto, t_e: int) -> StichtagErgebnis:
 	if k == null:
 		return null
@@ -201,7 +202,53 @@ func stichtag_rechnen(k: Konto, t_e: int) -> StichtagErgebnis:
 			_regeldaten.tilgung_pm, senke.zaehler())
 	k.kasse = GeldRechnung.geld_subtrahieren(k.kasse, ergebnis.tilgung, senke)
 	k.schuld = GeldRechnung.geld_subtrahieren(k.schuld, ergebnis.tilgung, senke)
+	_hauptbuch_ablegen(k, ergebnis, t_e, senke)
+	_neue_periode_beginnen(k, t_e)
 	return ergebnis
+
+
+## Schritt 5: legt Betrieb, Zinsen und automatische Tilgung als Zeilen der endenden Periode ab
+## (Beträge von 0 entfallen; `tilgung` teilt die Zeile mit der manuellen Tilgung), nummeriert die
+## Zeilen der Periode nach `periode_nr(t_e)` und faltet dann alles bis `periode_nr − perioden_max`
+## je Art in die Summe seit Spielbeginn. Erlös, Kauf, Kredit und manuelle Tilgung stehen schon
+## als Zeilen, weil ihre Buchung sie anlegt.
+func _hauptbuch_ablegen(k: Konto, ergebnis: StichtagErgebnis, t_e: int, senke: FehlerPort) -> void:
+	var nummer: int = WirtschaftFormeln.periode_nr(t_e, senke.zaehler())
+	for z: HauptbuchZeile in k.hauptbuch:
+		if z.periodennummer == k.periode.nummer:
+			z.periodennummer = nummer
+	k.periode.nummer = nummer
+	k.buchen(HauptbuchZeile.Art.BETRIEB, ergebnis.betrieb, 0, senke)
+	k.buchen(HauptbuchZeile.Art.ZINS, ergebnis.zinsen, 0, senke)
+	k.buchen(HauptbuchZeile.Art.TILGUNG, ergebnis.tilgung, 0, senke)
+	_falten(k, nummer - _regeldaten.perioden_max, senke)
+
+
+## Faltet alle Zeilen mit Periodennummer bis [param grenze] in die Summe seit Spielbeginn, nach
+## aufsteigender Periodennummer und Art, und löscht sie aus dem Hauptbuch.
+func _falten(k: Konto, grenze: int, senke: FehlerPort) -> void:
+	var alt: Array[HauptbuchZeile] = []
+	var bleibt: Array[HauptbuchZeile] = []
+	for z: HauptbuchZeile in k.hauptbuch:
+		if z.periodennummer <= grenze:
+			alt.append(z)
+		else:
+			bleibt.append(z)
+	alt.sort_custom(func(a: HauptbuchZeile, b: HauptbuchZeile) -> bool:
+		return a.periodennummer < b.periodennummer \
+				or (a.periodennummer == b.periodennummer and a.art < b.art))
+	for z: HauptbuchZeile in alt:
+		k.summe.addieren(z.art, z.betrag, z.teu, senke)
+	k.hauptbuch = bleibt
+
+
+## Schritt 6: leere Periode ab [param t_e] mit der nächsten Nummer, Kaufmarken leer, nächster
+## Stichtag aus `naechster_stichtag(t_e)`.
+func _neue_periode_beginnen(k: Konto, t_e: int) -> void:
+	k.periode = Periode.neu(k.periode.nummer + 1, t_e)
+	k.kaufmarken.clear()
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t_e, zaehler)
 
 
 ## Das Objekt für die Rolle `WirtschaftApi`; dieselbe Instanz bei jedem Aufruf.
