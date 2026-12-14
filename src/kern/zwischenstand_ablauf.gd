@@ -30,6 +30,11 @@ var _fenster: Fenster
 var _max_s: int
 var _letzte_grenze_s: int = -1
 var _frist: JournalFrist = null
+var _planer: KontrollPlaner = null
+# Eingriffe je Fenster (t_z) in Log-Reihenfolge: "ids" (Array[int]) und "arten" (Array[StringName]).
+var _eingriffe: Dictionary = {}
+# Aufträge des Verlaufs ohne alle Eingriffe (ID 0), die auf den zweiten Platz des Fensters warten.
+var _ohne_alle: Dictionary = {}
 
 
 ## [param verlauf] und [param dienst] gehören dem Hauptverlauf (oder dem geladenen Platz bei der
@@ -54,6 +59,14 @@ func _init(verlauf: KernFork.Verlauf, dienst: KommandoDienst, verwaltung: Kontro
 ## Kern in „Sichern hängt“ ist, rechnet [method rechnen_bis] nichts.
 func frist_anbinden(frist: JournalFrist) -> void:
 	_frist = frist
+
+
+## Bindet den [KontrollPlaner] (Story 050 Teil B, AC-B3): Aufträge von Eingriffen ohne Kontingentplatz legt der
+## Ablauf nicht in die [KontrollVerwaltung] (ADR-0001 Entscheidung 6, Nachtrag 2026-12-14): kein Kontrollverlauf
+## und kein [code]kontrolle_nicht_ermittelt[/code]. Der Auftrag des Verlaufs ohne alle (ID 0) folgt, sobald das
+## Fenster zwei Plätze belegt. Ohne Planer legt der Ablauf jeden Auftrag ab.
+func planer_anbinden(planer: KontrollPlaner) -> void:
+	_planer = planer
 
 
 ## Das offene Fenster.
@@ -101,8 +114,37 @@ func _angenommen_melden(kommando: Kommando, log_index: int, zeit: int, wirkung: 
 		return
 	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
 			KommandoLog.kopiere_kommando(kommando), log_index, zeit, wirkung)
+	_auftraege_ablegen(kommando, auftraege)
+
+
+# Legt die Aufträge ab, die einen Kontingentplatz haben; ohne Planer alle.
+func _auftraege_ablegen(kommando: Kommando, auftraege: Array[KontrollAuftrag]) -> void:
+	if _planer == null:
+		for auftrag: KontrollAuftrag in auftraege:
+			_verwaltung.auftrag_ablegen(auftrag)
+		return
 	for auftrag: KontrollAuftrag in auftraege:
-		_verwaltung.auftrag_ablegen(auftrag)
+		if auftrag.eingriff_id == Kennungen.KEIN_EINGRIFF:
+			var wartend: Array = _ohne_alle.get(auftrag.t_z, [])
+			wartend.append(auftrag)
+			_ohne_alle[auftrag.t_z] = wartend
+			continue
+		var fenster_eingriffe: Dictionary = _eingriffe.get(auftrag.t_z, {"ids": [] as Array[int], "arten": [] as Array[StringName]})
+		var ids: Array[int] = fenster_eingriffe["ids"]
+		var arten: Array[StringName] = fenster_eingriffe["arten"]
+		if not ids.has(auftrag.eingriff_id):
+			ids.append(auftrag.eingriff_id)
+			arten.append(kommando.art)
+		_eingriffe[auftrag.t_z] = fenster_eingriffe
+		if _planer.plaene(ids, arten).has(auftrag.eingriff_id):
+			_verwaltung.auftrag_ablegen(auftrag)
+	for t_z: int in _ohne_alle.keys():
+		var belegt: Dictionary = _eingriffe.get(t_z, {})
+		if belegt.is_empty() or not _planer.plaene(belegt["ids"], belegt["arten"]).has(Kennungen.KEIN_EINGRIFF):
+			continue
+		for wartender: KontrollAuftrag in _ohne_alle[t_z]:
+			_verwaltung.auftrag_ablegen(wartender)
+		_ohne_alle.erase(t_z)
 
 
 ## Schritt 6: fragt den Nachweis nach der nächsten Grenze; -1 ohne Nachweis.

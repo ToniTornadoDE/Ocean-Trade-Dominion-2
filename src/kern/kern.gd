@@ -120,6 +120,36 @@ var _ereignisphasen: Dictionary = {}
 # true, wenn der geladene Platz eine andere regeldaten_version trug: Journal wirkt mit neuen Log-Indizes.
 var _regeln_gewechselt: bool = false
 var _zwischenstand: ZwischenstandAblauf
+# Rangfolge der Rechenarbeit (Story 050 Teil B): Planer, Vorlauf und Kontingente aus Klasse B.
+var _rechen_planer: RechenPlaner
+var _vorlauf: NachweisVorlauf
+var _kontroll_planer: KontrollPlaner = null
+var _vorlauf_us: int = 0
+var _vorlauf_anteil: int = 0
+var _kontroll_anteil_min: int = 0
+var _tab_sichtbar: bool = true
+
+## Kontingent des Kontrollrechners in Live: ohne Grenze je Öffnen (nur der Vorlauf im Nachholen ist gedeckelt).
+const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
+## Klasse-B-Namen der Rechenplanung; fehlt ein Name, gilt 0 (Vorlauf aus, keine Reserve).
+const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min"]
+
+
+## Live-Rechner des [RechenPlaner]: rechnet im Zustand Nachholen eine Scheibe des echten [Nachholen]. Der Kern
+## ruft die Rechenschritte über Callables; die Klasse hält ihn nicht.
+class HauptRechner extends RechenPlaner.Rechner:
+	var _arbeit: Callable
+	var _rechne: Callable
+
+	func _init(arbeit: Callable, rechne: Callable) -> void:
+		_arbeit = arbeit
+		_rechne = rechne
+
+	func hat_arbeit() -> bool:
+		return bool(_arbeit.call())
+
+	func rechnen(budget_us: int) -> int:
+		return int(_rechne.call(budget_us))
 
 
 ## Parameter nach ADR-0001 Key Interfaces. [param hausfarben] ist der schmale Leser nur für
@@ -202,6 +232,7 @@ func spielzeit_zustand() -> Spielzeit:
 ## Zielzeit (Uhr jetzt) nach Nachholen; bei ungültiger Uhr bleibt er in Pausiert. Die Antworten der
 ## Schreibaufträge wertet Story 027 aus.
 func sichtbarkeit_setzen(sichtbar: bool) -> void:
+	_tab_sichtbar = sichtbar
 	if _zustand.haengt():
 		return
 	if _journal_frist != null and _journal_frist.sichtbarkeit_melden(sichtbar, sichtbarkeit_setzen):
@@ -229,6 +260,15 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 ## nie auf Prüfsumme oder Regeldaten-Version.
 func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	var werte: Dictionary = {}
+	var planung: Dictionary = {}
+	for name: StringName in NAMEN_PLANUNG:
+		if not klasse_b.has(String(name)) and not klasse_b.has(name):
+			planung[name] = 0
+			continue
+		var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
+		if not gelesen.ok or gelesen.wert < 0 or (name != &"nachweis_vorlauf_us" and gelesen.wert > 100):
+			return _fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+		planung[name] = gelesen.wert
 	for name: StringName in [&"journal_frist_ms", &"besuch_pause_s", &"fenster_min_s", &"fenster_max_s",
 			&"zuletzt_aktiv_takt_s"]:
 		var ergebnis: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
@@ -240,7 +280,80 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	_fenster_min_s = werte[&"fenster_min_s"]
 	_fenster_max_s = werte[&"fenster_max_s"]
 	_takt_s = werte[&"zuletzt_aktiv_takt_s"]
+	_vorlauf_us = planung[&"nachweis_vorlauf_us"]
+	_vorlauf_anteil = planung[&"vorlauf_anteil"]
+	_kontroll_anteil_min = planung[&"kontroll_anteil_min"]
+	_kontroll_planer = KontrollPlaner.aus_klasse_b(klasse_b)
 	return true
+
+
+## Der [KontrollPlaner] aus den Klasse-B-Werten; null vor [method klasse_b_uebernehmen]. Hat er die Datei
+## abgelehnt, gelten die Vorgaben und der Host liest [method KontrollPlaner.protokoll].
+func kontroll_planer() -> KontrollPlaner:
+	return _kontroll_planer
+
+
+## Der [RechenPlaner] des Kerns (Rangfolge nach GDD Regel 25); null vor dem Start. Die Prognose setzt der Host
+## über [method RechenPlaner.prognose_setzen].
+func rechen_planer() -> RechenPlaner:
+	if not _gestartet:
+		return null
+	_maschine_bauen()
+	return _rechen_planer
+
+
+## Der [NachweisVorlauf] des Kerns; null vor dem Start und ohne Klasse-B-Werte (dann gibt es keine Verwaltung).
+func nachweis_vorlauf() -> NachweisVorlauf:
+	rechen_planer()
+	return _vorlauf
+
+
+## Ein Durchlauf der Hauptschleife: verteilt das Scheibenbudget in fester Rangfolge (Regel 25) über den
+## [RechenPlaner]: Hauptverlauf, Nachweis-Vorlauf (nur Nachholen), Prognose, Kontrollverläufe. Außerhalb von
+## Live und Nachholen, ohne gültige Uhr oder ohne Start geschieht nichts. Bei unsichtbarem Tab oder
+## [code]gedrosselt[/code] ruht die Kontrolle ohne Versuch. Fällt der Kern von Live nach Nachholen zurück,
+## verwirft der Planer die Prognose.
+func bild() -> void:
+	if not _gestartet or not _rechnet:
+		return
+	var zustand: StringName = _zustand.zustand()
+	if zustand != KernZustand.LIVE and zustand != KernZustand.NACHHOLEN:
+		return
+	_maschine_bauen()
+	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+
+
+# Hat der Hauptverlauf im Nachholen Arbeit? Nicht, solange die Journal-Frist sperrt.
+func _haupt_hat_arbeit() -> bool:
+	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN or _frist_sperrt():
+		return false
+	return _nachholen.laeuft() or zielzeit_s() > _spielzeit.sekunden()
+
+
+# Rechnet eine Scheibe des echten Nachholens (beginnt es bei Bedarf) und meldet die gemessenen Mikrosekunden.
+func _haupt_rechnen(_budget_us: int) -> int:
+	var anfang_us: int = _scheiben.messen_us()
+	if not _nachholen.laeuft():
+		_nachholen_gestartet = true
+		if not _nachholen.starten(zielzeit_s()):
+			return 0
+	var war_laufend: bool = _nachholen.laeuft()
+	_nachholen.scheibe_rechnen()
+	_nachholen_ende_sichern(war_laufend)
+	return maxi(0, _scheiben.messen_us() - anfang_us)
+
+
+# Baut den Rechenplaner über den Teilen des Verlaufs; ohne Verwaltung (ohne Klasse-B-Werte) gibt es weder
+# Kontrollrechner noch Vorlauf.
+func _planer_verdrahten() -> void:
+	_rechen_planer = RechenPlaner.new(_scheiben, _kontroll_anteil_min)
+	_rechen_planer.live_setzen(HauptRechner.new(_haupt_hat_arbeit, _haupt_rechnen))
+	_vorlauf = null
+	if _verwaltung == null:
+		return
+	_rechen_planer.kontrolle_setzen(NachweisVorlauf.new(_verwaltung, _log, _scheiben, KONTROLL_OHNE_GRENZE_US))
+	_vorlauf = NachweisVorlauf.new(_verwaltung, _log, _scheiben, _vorlauf_us)
+	_rechen_planer.vorlauf_setzen(_vorlauf, _vorlauf_anteil)
 
 
 ## Setzt die Phase je Ereignisart (Art als Name auf Phase 0 bis 254) der geladenen Regeldaten. VORLÄUFIG wie
@@ -816,6 +929,7 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	if _sichtbar_bekannt:
 		_nachholen.sichtbare_zeit_setzen(_sichtbar_ms)
 	_sicherung_binden()
+	_planer_verdrahten()
 
 
 # Baut den Dienst; mit Klasse-B-Wert journal_frist_ms verdrahtet der Kern JournalWeg und JournalFrist selbst.
@@ -856,6 +970,7 @@ func _besuch_verdrahten() -> void:
 	_zwischenstand = ZwischenstandAblauf.new(verlauf, _dienst, _verwaltung, _nachweis, _lesesichten, _besuch,
 			_fenster, _fenster_max_s)
 	_zwischenstand.frist_anbinden(_journal_frist)
+	_zwischenstand.planer_anbinden(_kontroll_planer)
 
 
 # true, solange ein Schreiben auf Bestätigung wartet oder „Sichern hängt“ gilt: dann rechnet der Kern nicht.
@@ -866,6 +981,8 @@ func _frist_sperrt() -> bool:
 # Ein Öffnen (Rückkehr aus Pausiert): Besuch feststellen, dann das Fenster öffnen lassen; die Zielzeit geht über die
 # Frist in den kleinen Eintrag, und bis zu seiner Bestätigung rechnet der Kern nicht.
 func _oeffnen_pruefen() -> void:
+	if _vorlauf != null:
+		_vorlauf.oeffnen()
 	if _besuch == null or not _besuch.oeffnen_feststellen(_uhr_s):
 		return
 	_fenster.oeffnen(zielzeit_s())
@@ -1130,6 +1247,8 @@ func _stand_pruefen(stand: LadeStand) -> StringName:
 # Spielt nach dem Wechsel das Journal ein und beginnt das Nachholen bis zur Zielzeit.
 func _nachholen_beginnen() -> void:
 	_maschine_bauen()
+	if _vorlauf != null:
+		_vorlauf.oeffnen()
 	if _wiedergabe_offen and _stand != null:
 		_wiedergabe_offen = false
 		if _regeln_gewechselt:
