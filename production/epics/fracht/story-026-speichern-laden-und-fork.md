@@ -39,6 +39,8 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 ---
 - [ ] **AC-B1** (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
+- [ ] **AC-B2** (aus fracht/013 AC-B4, Koordinator 2026-12-14) `fracht_entsteht` im echten Kern: `zufall_setzen` an `Kern.zufall_zustand().ziehen(...)` und `zufall_rein_setzen` an `Zufall.zufall_wert` gebunden (je Fork neu), `regionen_setzen` aus den Weltdaten, `geplante_ereignisse()` beim Start und Laden eingereiht. Belegt über einen Kernstart mit `welt_gruenden`, in dem an einem Hafen eine Ladung entsteht, das Folgeereignis eingereiht ist und `nachfrage_wandel` an zwei Folgetagen wirkt.
+- [ ] **AC-B3** (Kostenteil von fracht/013 AC-56) Im Messbau meldet ein 30-Tage-Lauf je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`; Ergebnis in `production/qa/evidence/fracht-ereignisbudget.md`.
 
 ## Implementation Notes
 

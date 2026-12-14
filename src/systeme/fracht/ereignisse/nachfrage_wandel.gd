@@ -32,11 +32,9 @@ static func wachstum_von(aufkommen: int, maximum: int, wachstum_pm: int, fehler:
 	return mini(maximum, aufkommen + Festkomma.rund_div(aufkommen * wachstum_pm, 1000, fehler))
 
 
-# Der Zustand kennt kein Leeren; die Zähler gehen auf 0, der Gesamtzähler bleibt (AC-73).
+# Die Tageszähler fallen weg (Einträge, nicht Nullen); der Gesamtzähler bleibt (AC-73, AC-B3).
 static func _tageszaehler_nullen(zustand: FrachtZustand) -> void:
-	for b: int in zustand.abgeliefert_heute_besitzer():
-		for ziel: int in zustand.abgeliefert_heute_ziele(b):
-			zustand.abgeliefert_heute_setzen(b, ziel, 0)
+	zustand.abgeliefert_heute_leeren()
 
 
 static func _wachstum(zustand: FrachtZustand, regeln: FrachtRegeln, fehler: Fehlerzaehler) -> void:

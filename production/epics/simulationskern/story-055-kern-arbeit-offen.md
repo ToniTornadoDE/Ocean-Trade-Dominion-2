@@ -36,6 +36,7 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
 - [ ] **AC-4** Der Wert gilt für den Zustand nach der Scheibe: Endet das Nachholen in einem Aufruf von `bild()`, meldet der Kern direkt danach `false`; beginnt ein Nachholen (zum Beispiel nach dem Laden), meldet er direkt danach `true`. So kann der Host in derselben Iteration umschalten (host/012, AC 3).
 
 ---
+- [ ] **AC-B1** (Befund aus fracht/013, Koordinator 2026-12-14) Fachsysteme erhalten nach dem Laden eine Lesesicht auf ihre eingereihten Ereignisse (oder einen Hook mit den geplanten Ereignissen), damit Fracht `_entsteht_s` und die Invariante „genau ein `fracht_entsteht` je Hafen“ wiederherstellen kann; Test mit geladenem Stand.
 
 ## Implementation Notes
 

@@ -24,6 +24,10 @@ const EREIGNIS_FRACHT_ENTSTEHT: StringName = &"fracht_entsteht"
 const EREIGNIS_FRACHT_START: StringName = &"fracht_start"
 ## Ereignisart: Phase der Nachfragewellen (Quelle der Zufallsziehung).
 const EREIGNIS_NACHFRAGE_PHASE: StringName = &"nachfrage_phase"
+## Ereignisart-ID von `fracht_start` im Zufall (ADR-0005 §5, Liste der Arten).
+const ART_ID_START: int = 3
+## Ereignisart-ID von `nachfrage_phase` im Zufall (ADR-0005 §5, Liste der Arten).
+const ART_ID_PHASE: int = 4
 ## Grund der Ablehnung: Fracht besitzt keine Kommandoart.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 ## Fehlerart: ein Kommando wird angewendet, obwohl Fracht keines besitzt.
@@ -49,6 +53,9 @@ var _entsteht_s: Dictionary[int, int] = {}
 var _regionen: Dictionary[int, int] = {}
 ## Zufallsquelle `Callable(quelle, art, index) -> int`; Story 013 bindet sie an den Kern.
 var _zufall: Callable = Callable()
+## Reine Zufallsquelle für Werte mit festem Index 0 (Phasen), auch nach dem Laden wiederholbar; ohne
+## sie gilt [member _zufall]. Der Kern bindet sie an `Zufall.zufall_wert` ohne `ZufallZustand`.
+var _zufall_rein: Callable = Callable()
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -93,6 +100,45 @@ func regionen_setzen(regionen: Dictionary[int, int]) -> void:
 ## ein RefCounted-Ziel nicht am Leben: der Aufrufer behält das Objekt der Quelle.
 func zufall_setzen(zufall: Callable) -> void:
 	_zufall = zufall
+
+
+## Setzt die reine Zufallsquelle `Callable(quelle, art, index) -> int` ohne Indexzähler für die Phasen,
+## die nach dem Laden erneut gezogen werden (Index 0 gilt im `ZufallZustand` nur einmal).
+func zufall_rein_setzen(zufall: Callable) -> void:
+	_zufall_rein = zufall
+
+
+## Legt die Welt an (GDD Regel 3, Story 013): Lesesichten, Startwerte, Phase je Paar, n = 0 und das
+## erste `fracht_entsteht` je Hafen mit `aufkommen` > 0 zu `jetzt + abstand_s` (`w2` aus `fracht_start`
+## Index 0), das erste `nachfrage_wandel` auf den nächsten 00:00-Zeitpunkt. Ohne Zufallsquelle
+## bleiben Phasen und Einplanung leer. Regionen setzt der Host vorher über [method regionen_setzen].
+func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	lesesichten_setzen(lesesichten)
+	_entsteht_s.clear()
+	_regeln.startwerte_laden(_zustand)
+	for h: int in _regeln.haefen():
+		_zustand.index_n_setzen(h, 0)
+	var jetzt: int = lesesichten.laufzeit_s() if lesesichten != null else 0
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	_phasen_ableiten(zaehler)
+	_wandel_s = _naechster_tag_s(jetzt, zaehler)
+	if not _zufall.is_valid():
+		return
+	for h: int in _regeln.haefen():
+		var auf_eff: int = NachfrageFaktor.auf_eff(_zustand, h, jetzt, zaehler)
+		if auf_eff > 0:
+			var w2: int = int(_zufall.call(h, ART_ID_START, 0))
+			entsteht_planen(h, jetzt + AbstandRechnung.abstand_s(auf_eff, w2, _regeln, zaehler))
+
+
+## Nach Laden und Fork (Story 013): Lesesichten, Phasen je Paar (rein neu gezogen) und das nächste
+## `nachfrage_wandel` auf 00:00 des folgenden Spieltags. Die geplanten `fracht_entsteht` stehen in der
+## Warteschlange des Kerns, nicht im Abschnitt; Fracht leitet sie hier nicht ab (offen, siehe Befund).
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	lesesichten_setzen(lesesichten)
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	_phasen_ableiten(zaehler)
+	_wandel_s = _naechster_tag_s(lesesichten.laufzeit_s() if lesesichten != null else 0, zaehler)
 
 
 ## Merkt die Weltzeit des nächsten `fracht_entsteht` von [param hafen]; 0 oder weniger löscht sie.
@@ -233,6 +279,7 @@ func kopieren() -> Fachsystem:
 	kopie._entsteht_s = _entsteht_s.duplicate()
 	kopie._regionen = _regionen.duplicate()
 	kopie._zufall = _zufall
+	kopie._zufall_rein = _zufall_rein
 	return kopie
 
 
@@ -272,6 +319,26 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 		return
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_wandel_s = NachfrageWandel.behandeln(_zustand, _regeln, _phasen, ereignis.zeit, zaehler)
+
+
+# 00:00 des Spieltags nach [param jetzt_s].
+func _naechster_tag_s(jetzt_s: int, fehler: Fehlerzaehler) -> int:
+	return (AnziehungRechnung.spieltag_aus(jetzt_s, fehler) + 1) * AnziehungRechnung.SEKUNDEN_JE_TAG
+
+
+# Phase je Paar aus `zufall_wert(quelle_a, nachfrage_phase, 0)`; ein Hafen a wird nur einmal gezogen.
+# Ohne gültige Quelle bleiben die Phasen, wie sie sind.
+func _phasen_ableiten(fehler: Fehlerzaehler) -> void:
+	var quelle: Callable = _zufall_rein if _zufall_rein.is_valid() else _zufall
+	if not quelle.is_valid():
+		return
+	var gezogen: Dictionary[int, int] = {}
+	var phasen: Array[int] = []
+	for p: FrachtRegeln.Paar in _regeln.paare():
+		if not gezogen.has(p.a):
+			gezogen[p.a] = int(quelle.call(p.a, ART_ID_PHASE, AnziehungRechnung.PHASE_INDEX))
+		phasen.append(AnziehungRechnung.phase(gezogen[p.a], p.periode, fehler))
+	_phasen = phasen
 
 
 # Ohne Zufallsquelle oder für einen Hafen ohne Gewichte geschieht nichts außer dem Fehler in E.

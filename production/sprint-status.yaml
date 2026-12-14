@@ -1805,11 +1805,11 @@ stories:
     name: "Einplanung je Hafen und Messung des Ereignisbudgets"
     file: "production/epics/fracht/story-013-einplanung-und-ereignisbudget.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-015"
     name: "abfahrten_neu beim Taktwechsel"
     file: "production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md"

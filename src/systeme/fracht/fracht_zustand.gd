@@ -253,6 +253,12 @@ func abgeliefert_heute(besitzer: int, ziel: int) -> int:
 	return (_abgeliefert_heute[besitzer] as Dictionary).get(ziel, 0)
 
 
+## Entfernt alle Tageszähler (Einträge, nicht Nullen); der Gesamtzähler bleibt. Der Abschnitt `fracht`
+## schreibt danach keine Paare, die Prüfsumme gleicht der eines Standes ohne diese Einträge (AC-B3).
+func abgeliefert_heute_leeren() -> void:
+	_abgeliefert_heute.clear()
+
+
 ## Besitzer mit Tageszähler, aufsteigend.
 func abgeliefert_heute_besitzer() -> Array[int]:
 	var r: Array[int] = []
