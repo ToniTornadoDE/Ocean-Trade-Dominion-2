@@ -1751,11 +1751,11 @@ stories:
     name: "Vorläufiger MVP-Quelldatenbestand mit Kartenbild"
     file: "production/epics/weltdaten/story-027-vorlaeufiger-mvp-quelldatenbestand.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: "Freigabe durch den Nutzer offen, kein Abschlusskriterium"
-    completed: ""
+    completed: "2026-12-14"
   - id: "brennpunkte-001"
     name: "Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen"
     file: "production/epics/brennpunkte/story-001-regeldaten-klasse-b-pruefen.md"

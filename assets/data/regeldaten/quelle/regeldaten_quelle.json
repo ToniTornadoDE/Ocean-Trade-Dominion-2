@@ -1,0 +1,455 @@
+{
+ "regeldaten_version": "1",
+ "welt": {
+  "regionen": [
+   {
+    "id": "1",
+    "name_key": "region.europa"
+   },
+   {
+    "id": "2",
+    "name_key": "region.nordamerika"
+   },
+   {
+    "id": "3",
+    "name_key": "region.suedamerika"
+   },
+   {
+    "id": "4",
+    "name_key": "region.afrika"
+   },
+   {
+    "id": "5",
+    "name_key": "region.asien"
+   },
+   {
+    "id": "6",
+    "name_key": "region.ozeanien"
+   }
+  ],
+  "haefen": [
+   {
+    "id": "1",
+    "name_key": "hafen.hamburg",
+    "region_id": "1",
+    "start_kais": "1"
+   },
+   {
+    "id": "2",
+    "name_key": "hafen.rotterdam",
+    "region_id": "1",
+    "start_kais": "1"
+   },
+   {
+    "id": "3",
+    "name_key": "hafen.new_york",
+    "region_id": "2",
+    "start_kais": "1"
+   },
+   {
+    "id": "4",
+    "name_key": "hafen.savannah",
+    "region_id": "2",
+    "start_kais": "1"
+   },
+   {
+    "id": "5",
+    "name_key": "hafen.santos",
+    "region_id": "3",
+    "start_kais": "1"
+   },
+   {
+    "id": "6",
+    "name_key": "hafen.buenos_aires",
+    "region_id": "3",
+    "start_kais": "1"
+   },
+   {
+    "id": "7",
+    "name_key": "hafen.dakar",
+    "region_id": "4",
+    "start_kais": "1"
+   },
+   {
+    "id": "8",
+    "name_key": "hafen.durban",
+    "region_id": "4",
+    "start_kais": "1"
+   },
+   {
+    "id": "9",
+    "name_key": "hafen.singapur",
+    "region_id": "5",
+    "start_kais": "1"
+   },
+   {
+    "id": "10",
+    "name_key": "hafen.schanghai",
+    "region_id": "5",
+    "start_kais": "1"
+   },
+   {
+    "id": "11",
+    "name_key": "hafen.sydney",
+    "region_id": "6",
+    "start_kais": "1"
+   },
+   {
+    "id": "12",
+    "name_key": "hafen.perth",
+    "region_id": "6",
+    "start_kais": "1"
+   }
+  ],
+  "distanzen": [
+   {
+    "hafen_a": "1",
+    "hafen_b": "2",
+    "distanz": "65"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "3",
+    "distanz": "150"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "4",
+    "distanz": "200"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "5",
+    "distanz": "465"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "6",
+    "distanz": "560"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "7",
+    "distanz": "245"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "8",
+    "distanz": "580"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "9",
+    "distanz": "734"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "10",
+    "distanz": "855"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "11",
+    "distanz": "795"
+   },
+   {
+    "hafen_a": "1",
+    "hafen_b": "12",
+    "distanz": "705"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "3",
+    "distanz": "110"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "4",
+    "distanz": "145"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "5",
+    "distanz": "405"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "6",
+    "distanz": "500"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "7",
+    "distanz": "185"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "8",
+    "distanz": "520"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "9",
+    "distanz": "674"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "10",
+    "distanz": "795"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "11",
+    "distanz": "735"
+   },
+   {
+    "hafen_a": "2",
+    "hafen_b": "12",
+    "distanz": "645"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "4",
+    "distanz": "75"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "5",
+    "distanz": "375"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "6",
+    "distanz": "470"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "7",
+    "distanz": "180"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "8",
+    "distanz": "515"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "9",
+    "distanz": "669"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "10",
+    "distanz": "790"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "11",
+    "distanz": "725"
+   },
+   {
+    "hafen_a": "3",
+    "hafen_b": "12",
+    "distanz": "630"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "5",
+    "distanz": "300"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "6",
+    "distanz": "400"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "7",
+    "distanz": "120"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "8",
+    "distanz": "455"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "9",
+    "distanz": "609"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "10",
+    "distanz": "730"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "11",
+    "distanz": "655"
+   },
+   {
+    "hafen_a": "4",
+    "hafen_b": "12",
+    "distanz": "560"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "6",
+    "distanz": "100"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "7",
+    "distanz": "220"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "8",
+    "distanz": "200"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "9",
+    "distanz": "335"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "10",
+    "distanz": "475"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "11",
+    "distanz": "365"
+   },
+   {
+    "hafen_a": "5",
+    "hafen_b": "12",
+    "distanz": "270"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "7",
+    "distanz": "315"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "8",
+    "distanz": "190"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "9",
+    "distanz": "320"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "10",
+    "distanz": "460"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "11",
+    "distanz": "330"
+   },
+   {
+    "hafen_a": "6",
+    "hafen_b": "12",
+    "distanz": "235"
+   },
+   {
+    "hafen_a": "7",
+    "hafen_b": "8",
+    "distanz": "335"
+   },
+   {
+    "hafen_a": "7",
+    "hafen_b": "9",
+    "distanz": "489"
+   },
+   {
+    "hafen_a": "7",
+    "hafen_b": "10",
+    "distanz": "610"
+   },
+   {
+    "hafen_a": "7",
+    "hafen_b": "11",
+    "distanz": "550"
+   },
+   {
+    "hafen_a": "7",
+    "hafen_b": "12",
+    "distanz": "460"
+   },
+   {
+    "hafen_a": "8",
+    "hafen_b": "9",
+    "distanz": "154"
+   },
+   {
+    "hafen_a": "8",
+    "hafen_b": "10",
+    "distanz": "275"
+   },
+   {
+    "hafen_a": "8",
+    "hafen_b": "11",
+    "distanz": "215"
+   },
+   {
+    "hafen_a": "8",
+    "hafen_b": "12",
+    "distanz": "125"
+   },
+   {
+    "hafen_a": "9",
+    "hafen_b": "10",
+    "distanz": "150"
+   },
+   {
+    "hafen_a": "9",
+    "hafen_b": "11",
+    "distanz": "325"
+   },
+   {
+    "hafen_a": "9",
+    "hafen_b": "12",
+    "distanz": "240"
+   },
+   {
+    "hafen_a": "10",
+    "hafen_b": "11",
+    "distanz": "475"
+   },
+   {
+    "hafen_a": "10",
+    "hafen_b": "12",
+    "distanz": "390"
+   },
+   {
+    "hafen_a": "11",
+    "hafen_b": "12",
+    "distanz": "106"
+   }
+  ],
+  "schiffsklassen": [
+   {
+    "id": "1",
+    "name_key": "klasse.kuestenfrachter",
+    "kapazitaet": "120",
+    "geschwindigkeit": "1200",
+    "kaufpreis": "7200000",
+    "betriebskosten_tag": "800000"
+   },
+   {
+    "id": "2",
+    "name_key": "klasse.hochseefrachter",
+    "kapazitaet": "300",
+    "geschwindigkeit": "1800",
+    "kaufpreis": "24000000",
+    "betriebskosten_tag": "2600000"
+   }
+  ]
+ }
+}

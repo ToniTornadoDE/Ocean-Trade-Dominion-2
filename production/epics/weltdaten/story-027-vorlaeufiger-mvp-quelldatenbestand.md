@@ -1,7 +1,7 @@
 # Story 027: Vorläufiger MVP-Quelldatenbestand mit Kartenbild
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete (Freigabe durch den Nutzer offen)
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand; im Sprint mit 1,5 h gerechnet)
@@ -32,11 +32,11 @@ Angelegt am 2026-12-14 nach der Entscheidung des Nutzers zu den realen Weltdaten
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** (Quellformat) Unter `assets/data/regeldaten/quelle/` liegen die drei Quelldateien im Format aus `tools/weltdaten/README.md`: `regeldaten_quelle.json` (Abschnitt `welt` mit 6 Regionen, 12 Häfen und 2 Schiffsklassen mit den Kennungen aus GDD Weltdaten „Inhalt des MVP“: Hamburg 1, Rotterdam 2, New York 3, Savannah 4, Santos 5, Buenos Aires 6, Dakar 7, Durban 8, Singapur 9, Schanghai 10, Sydney 11, Perth 12; Küstenfrachter 1, Hochseefrachter 2), `weltkarte.json` (je Hafen Lage und `namen_seite`, je Hafenpaar ein oder zwei Bögen für alle 66 Paare) und `kuesten.json` (je Landmasse ein geschlossener Umriss).
-- [ ] **AC-2** (Klassenwerte) Die Klassen tragen die vorläufigen Werte aus GDD Weltdaten, Abschnitt `Wertebereiche`: `kapazitaet` 120 und 300, `geschwindigkeit` 1200 und 1800, `kaufpreis` 7 200 000 und 24 000 000, `betriebskosten_tag` 800 000 und 2 600 000 (roh, `skala_geld` 100), `start_kais` 1 in allen Häfen.
-- [ ] **AC-3** (Geografie) Die Hafenlagen folgen der realen Lage der zwölf Häfen im Referenzraum 390 × 844 dp nach GDD Karte und Netzdarstellung (Hochformat). Jede Hafenlage und jeder Verbindungspunkt liegt im Referenzraum; die Küstenumrisse trennen die sechs Regionen so, dass jeder Hafen an Wasser liegt.
-- [ ] **AC-4** (Werkzeuglauf) Das Bauwerkzeug läuft über die Quelldaten mit `--nur-pruefen` ohne Abbruch: kein Bogen über Land, kein Knick über `knick_max`, kein Kontrollpunkt auf einem Verbindungspunkt, höchstens zwei Bögen je Paar, `dreiecke_geprueft` nennt 660, alle Distanzen liegen im Toleranzband (im MVP etwa 65 bis 670 `sm`). Die Ausgabe steht im Nachweis (AC-5).
-- [ ] **AC-5** (Kartenbild als Nachweis) Ein Kartenbild liegt als PNG in `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png`. Es zeigt die Küsten, die zwölf Häfen mit Namen und alle Bögen der 66 Paare. Das Bild entsteht reproduzierbar aus den Quelldaten (Skript unter `tools/weltdaten/` oder Web-Testbau mit Screenshot über das Playwright-Plugin), nicht von Hand. Daneben liegt `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.md` mit Erzeugungsweg, Werkzeugausgabe aus AC-4 und dem Vermerk „VORLÄUFIG — Freigabe durch den Nutzer offen“.
+- [x] **AC-1** (Quellformat) Unter `assets/data/regeldaten/quelle/` liegen die drei Quelldateien im Format aus `tools/weltdaten/README.md`: `regeldaten_quelle.json` (Abschnitt `welt` mit 6 Regionen, 12 Häfen und 2 Schiffsklassen mit den Kennungen aus GDD Weltdaten „Inhalt des MVP“: Hamburg 1, Rotterdam 2, New York 3, Savannah 4, Santos 5, Buenos Aires 6, Dakar 7, Durban 8, Singapur 9, Schanghai 10, Sydney 11, Perth 12; Küstenfrachter 1, Hochseefrachter 2), `weltkarte.json` (je Hafen Lage und `namen_seite`, je Hafenpaar ein oder zwei Bögen für alle 66 Paare) und `kuesten.json` (je Landmasse ein geschlossener Umriss).
+- [x] **AC-2** (Klassenwerte) Die Klassen tragen die vorläufigen Werte aus GDD Weltdaten, Abschnitt `Wertebereiche`: `kapazitaet` 120 und 300, `geschwindigkeit` 1200 und 1800, `kaufpreis` 7 200 000 und 24 000 000, `betriebskosten_tag` 800 000 und 2 600 000 (roh, `skala_geld` 100), `start_kais` 1 in allen Häfen.
+- [x] **AC-3** (Geografie) Die Hafenlagen folgen der realen Lage der zwölf Häfen im Referenzraum 390 × 844 dp nach GDD Karte und Netzdarstellung (Hochformat). Jede Hafenlage und jeder Verbindungspunkt liegt im Referenzraum; die Küstenumrisse trennen die sechs Regionen so, dass jeder Hafen an Wasser liegt.
+- [x] **AC-4** (Werkzeuglauf) Das Bauwerkzeug läuft über die Quelldaten mit `--nur-pruefen` ohne Abbruch: kein Bogen über Land, kein Knick über `knick_max`, kein Kontrollpunkt auf einem Verbindungspunkt, höchstens zwei Bögen je Paar, `dreiecke_geprueft` nennt 660, alle Distanzen liegen im Toleranzband (im MVP etwa 65 bis 670 `sm`). Die Ausgabe steht im Nachweis (AC-5).
+- [x] **AC-5** (Kartenbild als Nachweis) Ein Kartenbild liegt als PNG in `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png`. Es zeigt die Küsten, die zwölf Häfen mit Namen und alle Bögen der 66 Paare. Das Bild entsteht reproduzierbar aus den Quelldaten (Skript unter `tools/weltdaten/` oder Web-Testbau mit Screenshot über das Playwright-Plugin), nicht von Hand. Daneben liegt `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.md` mit Erzeugungsweg, Werkzeugausgabe aus AC-4 und dem Vermerk „VORLÄUFIG — Freigabe durch den Nutzer offen“.
 
 ---
 
@@ -62,12 +62,18 @@ Angelegt am 2026-12-14 nach der Entscheidung des Nutzers zu den realen Weltdaten
 
 ---
 
+## Completion Notes
+
+Umgesetzt 2026-12-14. Quelldateien unter `assets/data/regeldaten/quelle/`; `bauen.gd --nur-pruefen` Exit 0, `dreiecke_geprueft` 660, keine Warnung. Kartenbild per `python3 -I tools/weltdaten/kartenbild.py` (Standardbibliothek, deterministisch). Beispielkarte vom 2026-11-08 nicht auffindbar; elf GDD-Distanzen als Zielwerte. Distanzen 65 bis 855 sm (GDD: etwa 65 bis 670), 22 Paare mit zwei Bögen (Probelauf: 9). Offen: Freigabe durch den Nutzer; Abweichung Küstenlinien `weltkarte.json` (ADR-0004) gegen `kuesten.json` (Werkzeug) bleibt beim technical-director.
+
+---
+
 ## Files
 
 - `assets/data/regeldaten/quelle/regeldaten_quelle.json`
 - `assets/data/regeldaten/quelle/weltkarte.json`
 - `assets/data/regeldaten/quelle/kuesten.json`
-- `tools/weltdaten/` (neues Skript für das Kartenbild, falls der Weg über ein Skript geht)
+- `tools/weltdaten/kartenbild.py` (neu, Kartenbild)
 - `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png`
 - `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.md`
 
@@ -86,7 +92,7 @@ Angelegt am 2026-12-14 nach der Entscheidung des Nutzers zu den realen Weltdaten
 - Werkzeuglauf mit `--nur-pruefen` ohne Abbruch (Ausgabe in `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.md`)
 - Retained screenshot: `production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.png`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created 2026-12-14 (`production/qa/evidence/weltdaten-mvp-karte-vorlaeufig.md` und `.png`)
 
 ---
 
