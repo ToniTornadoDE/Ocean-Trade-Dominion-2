@@ -1,7 +1,7 @@
 # Story 055: Kern meldet `arbeit_offen`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -30,10 +30,10 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** `Kern.arbeit_offen() -> bool` steht mit der Signatur aus ADR-0001 im Kern. Je Fall aus ADR-0003 §5 belegt ein Test `true`: Nachholen, Nachweis-Vorlauf, laufende Prognose, offener Kontrollverlauf, angemeldeter Ereignisstrom-Abnehmer (Auslegung siehe Implementation Notes) und Live mit Rückstand nach der Scheibe.
-- [ ] **AC-2** In Live ohne Rückstand, ohne Prognose, ohne Kontrollverlauf und ohne Abnehmer sowie im Zustand Pausiert liefert `arbeit_offen()` `false`.
-- [ ] **AC-3** `kern_status()` (LesesichtPort) füllt `KernStatus.arbeit_offen` mit demselben Wert wie `arbeit_offen()`; ein Test prüft beide Wege für mindestens einen Fall `true` und einen Fall `false`.
-- [ ] **AC-4** Der Wert gilt für den Zustand nach der Scheibe: Endet das Nachholen in einem Aufruf von `bild()`, meldet der Kern direkt danach `false`; beginnt ein Nachholen (zum Beispiel nach dem Laden), meldet er direkt danach `true`. So kann der Host in derselben Iteration umschalten (host/012, AC 3).
+- [x] **AC-1** `Kern.arbeit_offen() -> bool` steht mit der Signatur aus ADR-0001 im Kern. Je Fall aus ADR-0003 §5 belegt ein Test `true`: Nachholen, Nachweis-Vorlauf, laufende Prognose, offener Kontrollverlauf, angemeldeter Ereignisstrom-Abnehmer (Auslegung siehe Implementation Notes) und Live mit Rückstand nach der Scheibe.
+- [x] **AC-2** In Live ohne Rückstand, ohne Prognose, ohne Kontrollverlauf und ohne Abnehmer sowie im Zustand Pausiert liefert `arbeit_offen()` `false`.
+- [x] **AC-3** `kern_status()` (LesesichtPort) füllt `KernStatus.arbeit_offen` mit demselben Wert wie `arbeit_offen()`; ein Test prüft beide Wege für mindestens einen Fall `true` und einen Fall `false`.
+- [x] **AC-4** Der Wert gilt für den Zustand nach der Scheibe: Endet das Nachholen in einem Aufruf von `bild()`, meldet der Kern direkt danach `false`; beginnt ein Nachholen (zum Beispiel nach dem Laden), meldet er direkt danach `true`. So kann der Host in derselben Iteration umschalten (host/012, AC 3).
 
 ---
 - [ ] **AC-B1** (Befund aus fracht/013, Koordinator 2026-12-14) Fachsysteme erhalten nach dem Laden eine Lesesicht auf ihre eingereihten Ereignisse (oder einen Hook mit den geplanten Ereignissen), damit Fracht `_entsteht_s` und die Invariante „genau ein `fracht_entsteht` je Hafen“ wiederherstellen kann; Test mit geladenem Stand.
@@ -43,10 +43,10 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
   - AC-B3 (aus 054 AC-B23, Rest aus Teil B) Ein Kontrollauftrag, den der Nachweis erst nach dem Fensterende ablegt, erhält einen Halt; die `Nachholen`-Sicherung am Ereignisrand (`_sicherung_pruefen`) beim Aufholen in Live ist getestet; der Kern liest `live_rueckstand_max_s` aus Klasse B statt über `rueckstand_max_setzen`.
   - AC-B4 (aus 054 AC-B24, Rest aus Teil C) Ein Fork erbt die Journal-Prüfung (`journal_pruefung_setzen`); AC-B16 ist zusätzlich am echten Kern über die Prüfsumme belegt; liefert `RegelWechsel.schlange_neu` null, meldet der Kern einen Startfehler über den FehlerPort statt still auf die alte Schlange zurückzufallen.
   - AC-B5 (Rest von 054 AC-B15, Teil D) Der Kern schreibt die Fensterdaten des Nachweises (`fensterdaten_lesen`) unter `Kern.FENSTER_SCHLUESSEL` in den Platz, und die Abschnittsmigration (`AbschnittMigration`) führt den Schlüssel bis `LadePipeline.Ergebnis.migration` durch; Test: Sichern, dann Laden meldet einen nur dort stehenden Auftrag als `kontrolle_nicht_ermittelt`.
-  - AC-B6 (Review Sprint 15, Kern) `Kern._auf_laden_bereit` behält bei gleichen Regeldaten die alte `KontrollVerwaltung` (`_verwaltung_behalten`, 054 AC-B21). Ihre Zwischenstände halten Forks der Zeitlinie vor dem Laden, ihre `log_starts` zählen Indizes des alten Logs; lädt der Kern einen anderen Stand als den laufenden, rechnet eine Kontrolle aus dem alten Fork gegen den neuen Hauptwert. Gleichzeitig verlangen `weltdaten_regeldatenwechsel_test` (AC-23) und `simulationskern_regeldaten_aenderung_test` (AC-47), dass bei gleichen Regeldaten nichts verworfen und nichts gemeldet wird, und `NachweisPort.fensterdaten_lesen` sagt, kein Zwischenstand überlebe den Neustart. Entscheidung durch technical-director: entweder Behalten nur, wenn Spielzeit und Log-Ende des Standes zum laufenden Verlauf passen (sonst Aufträge mit `zwischenstand_fehlt` beenden und neue Verwaltung), oder die zwei Tests und die Regel in 041/weltdaten/024 ändern. Test: Laden eines anderen Standes im selben Kern lässt keinen alten Zwischenstand zurück.
+  - AC-B6 [Teil A umgesetzt 2026-12-14: Behalten nur bei gleichem Verlauf, Tests in `simulationskern_kern_zusammenfuehrung_d_test.gd`] (Review Sprint 15, Kern) `Kern._auf_laden_bereit` behält bei gleichen Regeldaten die alte `KontrollVerwaltung` (`_verwaltung_behalten`, 054 AC-B21). Ihre Zwischenstände halten Forks der Zeitlinie vor dem Laden, ihre `log_starts` zählen Indizes des alten Logs; lädt der Kern einen anderen Stand als den laufenden, rechnet eine Kontrolle aus dem alten Fork gegen den neuen Hauptwert. Gleichzeitig verlangen `weltdaten_regeldatenwechsel_test` (AC-23) und `simulationskern_regeldaten_aenderung_test` (AC-47), dass bei gleichen Regeldaten nichts verworfen und nichts gemeldet wird, und `NachweisPort.fensterdaten_lesen` sagt, kein Zwischenstand überlebe den Neustart. Entscheidung durch technical-director: entweder Behalten nur, wenn Spielzeit und Log-Ende des Standes zum laufenden Verlauf passen (sonst Aufträge mit `zwischenstand_fehlt` beenden und neue Verwaltung), oder die zwei Tests und die Regel in 041/weltdaten/024 ändern. Test: Laden eines anderen Standes im selben Kern lässt keinen alten Zwischenstand zurück.
   - AC-B7 (Review Sprint 15, Kern) Der Zufallszustand steht seit `KernAbschnitt` Version 3 im Platz, aber nicht in der Prüfsumme (Prüfsummen-Sicht lässt ihn weg). Ein beschädigter oder abgewichener Zufall nach Laden oder Fork fällt der Prüfsumme nicht auf. Klären, ob eine Kurzfassung des Zufalls in die Prüfsummen-Sicht gehört (ADR-0002 §6, Nachtrag von technical-director prüfen); Test: zwei Läufe mit verschiedenem Zufallszustand haben verschiedene Prüfsummen.
   - AC-B8 (Review Sprint 15, Kern) `Kern._auf_laden_bereit` ist mit über 40 Zeilen und Komplexität über 10 schon vor Sprint 15 zu lang (Messung: 52 Zeilen vorher, 56 nachher nach Auszug zweier Helfer). In Schritte teilen (Zustand übernehmen, Maschine bauen, Nachweis, Log, Journal). Ebenso `GruendungAblauf.welt_gruenden` (41 Zeilen).
-  - AC-B9 (Review Sprint 15, Kern) Ein verworfenes Journal-Kommando trägt im Log `verworfen` statt zu entfallen. Das Log kennt schon Platzhalter, die einen Index ohne Inhalt halten (`Kommando.platzhalter_neu`); ein Platzhalter an der Stelle würde Story 041 wörtlich erfüllen und das Log-Schema nicht um `verworfen` erweitern. Prüfen, ob ein Replay und der Kontrollverlauf einen Platzhalter an dieser Stelle richtig überspringen; dann `Kommando.verworfen` und den Log-Schlüssel streichen, sonst die Abweichung im ADR-Nachtrag zu Entscheidung 2 bestätigen. Zusätzlich: Das Kommando erhielt vor dem Lauf schon Log-Index und Eingriffs-ID über `kommando_wiedergeben`; prüfen, dass das Verwerfen zur Laufzeit keinen Zähler (Besitz) verschiebt, mit Test an der Prüfsumme.
+  - AC-B9 [Teil A teilweise: `ZwischenstandAblauf.wiedergeben` meldet für `verworfen` nichts mehr; OFFEN: Version 2 des Abschnitts `log`, Test an der Prüfsumme] (Review Sprint 15, Kern) Ein verworfenes Journal-Kommando trägt im Log `verworfen` statt zu entfallen. Das Log kennt schon Platzhalter, die einen Index ohne Inhalt halten (`Kommando.platzhalter_neu`); ein Platzhalter an der Stelle würde Story 041 wörtlich erfüllen und das Log-Schema nicht um `verworfen` erweitern. Prüfen, ob ein Replay und der Kontrollverlauf einen Platzhalter an dieser Stelle richtig überspringen; dann `Kommando.verworfen` und den Log-Schlüssel streichen, sonst die Abweichung im ADR-Nachtrag zu Entscheidung 2 bestätigen. Zusätzlich: Das Kommando erhielt vor dem Lauf schon Log-Index und Eingriffs-ID über `kommando_wiedergeben`; prüfen, dass das Verwerfen zur Laufzeit keinen Zähler (Besitz) verschiebt, mit Test an der Prüfsumme.
 
 ## Implementation Notes
 
@@ -104,7 +104,7 @@ Angelegt am 2026-12-14 in der Planung von Sprint 15. Lücke aus `tools/produktio
 **Story Type**: Integration
 **Required evidence**: `tests/integration/simulationskern/simulationskern_arbeit_offen_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Teil A: Test liegt und läuft grün (10 Fälle). Teil B offen.
 
 ---
 

@@ -163,8 +163,9 @@ func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, jou
 	var angewendet: int = 0
 	for eintrag: JournalWiedergabe.Eintrag in JournalWiedergabe.auswaehlen(eintraege, log_ende, journal_basis, stopp):
 		var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
+		# Ein zur Laufzeit verworfenes Kommando meldet wie im Hauptverlauf weder Besuch noch Fenster (AC-B9).
 		var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
-				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF
+				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF and not kommando.verworfen
 		if kommando.nutzdaten.has(NUTZ_MARKE):
 			_verlauf.lauf.bis(kommando.zeitstempel)
 			_zwischenstand_anlegen(kommando.zeitstempel, eintrag.log_index, int(kommando.nutzdaten[NUTZ_MARKE]))

@@ -49,7 +49,7 @@ func _stand() -> LadeStand:
 		schreiber.version = modul.version()
 		modul.abschnitt_schreiben(schreiber)
 		stand.abschnitte[String(modul.schluessel())] = LadeStand.Abschnitt.new(schreiber.version, schreiber.werte())
-	stand.kopf.spielzeit_s = 0
+	stand.kopf.spielzeit_s = _sz.kern.spielzeit_s()
 	stand.kopf.regeldaten_version = 2
 	stand.kopf.journal_basis = 1
 	stand.schlange = EreignisWarteschlange.new()
@@ -57,6 +57,14 @@ func _stand() -> LadeStand:
 	stand.log_ende = 4
 	stand.log = [_kommando(1), _kommando(2)]
 	return stand
+
+
+# Bringt das Log des laufenden Kerns auf das Log-Ende des Standes (4), damit der Kern genau den Stand neu lädt,
+# auf dem er läuft (AC-B6: Behalten der Verwaltung nur bei gleichem Verlauf).
+func _log_wie_stand() -> void:
+	_sz.kern._maschine_bauen()
+	while _sz.kern._log.groesse() < 4:
+		_sz.kern._log.anhaengen(Kommando.platzhalter_neu())
 
 
 func _laden(stand: LadeStand) -> void:
@@ -148,6 +156,7 @@ func test_ac_b21_formel_an_einer_stelle() -> void:
 # AC-B15: Die Verwaltung bleibt beim Laden mit gleichen Regeldaten bestehen; gemeldet wird nur der Auftrag, der
 # allein in den Fensterdaten des Nachweises steht.
 func test_ac_b15_laden_meldet_nur_auftraege_aus_den_fensterdaten_nicht_ermittelt() -> void:
+	_log_wie_stand()
 	_auftrag_anlegen(0)
 	var verwaltung: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
 	var stand: LadeStand = _stand()
@@ -163,6 +172,7 @@ func test_ac_b15_laden_meldet_nur_auftraege_aus_den_fensterdaten_nicht_ermittelt
 
 # AC-B15: Fensterdaten ohne Aufträge melden nichts; ein Auftrag der Verwaltung wird nicht verworfen.
 func test_ac_b15_fensterdaten_ohne_auftraege_melden_nichts() -> void:
+	_log_wie_stand()
 	_auftrag_anlegen(0)
 	var stand: LadeStand = _stand()
 	stand.fensterdaten = {"t_z": 30}
@@ -182,6 +192,7 @@ func test_ac_b15_unlesbarer_auftrag_in_den_fensterdaten_zaehlt_als_fehler() -> v
 
 # AC-B21: Laden, dann Sichern, mit offenem Auftrag: log_beginn springt nicht auf log_ende.
 func test_ac_b21_laden_dann_sichern_haelt_das_log_des_offenen_auftrags() -> void:
+	_log_wie_stand()
 	_auftrag_anlegen(3)
 	assert_int(_sz.kern._log_beginn_bestimmen(4)).is_equal(3)
 	_laden(_stand())
@@ -213,3 +224,37 @@ func test_ac_b15_spielstand_fuellt_fensterdaten_im_lade_stand() -> void:
 	assert_dict(stand.fensterdaten as Dictionary).is_equal({"auftraege": [[3, 4]]})
 	ergebnis.migration.abschnitte = {}
 	assert_object(Spielstand.new().lade_stand_bauen(ergebnis).fensterdaten).is_null()
+
+
+# AC-B6 Gegenprobe: derselbe Stand, auf dem der Kern läuft, lässt Verwaltung und Auftrag stehen (is_same).
+func test_ac_b6_derselbe_stand_behaelt_verwaltung_und_auftrag() -> void:
+	_log_wie_stand()
+	_auftrag_anlegen(0)
+	var verwaltung: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
+	_laden(_stand())
+	assert_object(_sz.kern.kontroll_verwaltung()).is_same(verwaltung)
+	assert_int(verwaltung.offene_in_reihenfolge().size()).is_equal(1)
+
+
+# AC-B6: Ein anderer Stand derselben Welt (hier: Log-Ende abweichend) baut die Verwaltung neu; kein alter
+# Zwischenstand bleibt, kein log_start zeigt über das geladene Log-Ende, der Nachweis erhält zuruecksetzen.
+func test_ac_b6_anderer_stand_baut_verwaltung_neu_ohne_alte_zwischenstaende() -> void:
+	_log_wie_stand()
+	_auftrag_anlegen(0)
+	var verwaltung: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
+	assert_int(verwaltung.zwischenstand_anzahl()).is_greater(0)
+	var stand: LadeStand = _stand()
+	stand.fensterdaten = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
+	stand.log_beginn = 1
+	stand.log_ende = 3
+	stand.log = [_kommando(1), _kommando(2)]
+	_laden(stand)
+	var neu: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
+	assert_object(neu).is_not_same(verwaltung)
+	assert_int(neu.zwischenstand_anzahl()).is_equal(0)
+	for start: int in neu.log_starts():
+		assert_int(start).is_less_equal(stand.log_ende)
+	assert_array(_nachweis.zuruecksetzungen).is_equal([stand.fensterdaten])
+	assert_array(_nachweis.nicht_ermittelt_aufrufe).is_equal([
+		{"t_z": T_KOMMANDO, "ohne_eingriff": EINGRIFF, "grund": &"zwischenstand_fehlt"},
+	])

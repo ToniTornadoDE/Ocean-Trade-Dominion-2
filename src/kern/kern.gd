@@ -126,6 +126,7 @@ var _zwischenstand: ZwischenstandAblauf
 # Rangfolge der Rechenarbeit (Story 050 Teil B): Planer, Vorlauf und Kontingente aus Klasse B.
 var _rechen_planer: RechenPlaner
 var _vorlauf: NachweisVorlauf
+var _kontrolle_rechner: NachweisVorlauf = null
 var _kontroll_planer: KontrollPlaner = null
 var _vorlauf_us: int = 0
 var _vorlauf_anteil: int = 0
@@ -483,9 +484,11 @@ func _planer_verdrahten() -> void:
 	_rechen_planer = RechenPlaner.new(_scheiben, _kontroll_anteil_min)
 	_rechen_planer.live_setzen(HauptRechner.new(_haupt_hat_arbeit, _haupt_rechnen))
 	_vorlauf = null
+	_kontrolle_rechner = null
 	if _verwaltung == null:
 		return
-	_rechen_planer.kontrolle_setzen(NachweisVorlauf.new(_verwaltung, _log, _scheiben, KONTROLL_OHNE_GRENZE_US))
+	_kontrolle_rechner = NachweisVorlauf.new(_verwaltung, _log, _scheiben, KONTROLL_OHNE_GRENZE_US)
+	_rechen_planer.kontrolle_setzen(_kontrolle_rechner)
 	_vorlauf = NachweisVorlauf.new(_verwaltung, _log, _scheiben, _vorlauf_us)
 	_rechen_planer.vorlauf_setzen(_vorlauf, _vorlauf_anteil)
 
@@ -626,9 +629,51 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 		_journal_frist.zeit_setzen(ms)
 
 
-## Status für die Darstellung (Zustand, Grund). Dieselbe Instanz bei jedem Aufruf.
+## Status für die Darstellung (Zustand, Grund, [member KernStatus.arbeit_offen]). Dieselbe Instanz bei jedem
+## Aufruf; [member KernStatus.arbeit_offen] trägt den Wert von [method arbeit_offen] zum Zeitpunkt des Aufrufs.
 func kern_status() -> KernStatus:
+	_status.arbeit_offen = arbeit_offen()
 	return _status
+
+
+## Hat der Kern offene Arbeit (ADR-0003 §5, ADR-0001 Key Interfaces)? Wahr bei Nachholen, laufendem
+## Nachweis-Vorlauf, laufender Prognose, offenem Kontrollverlauf, Live mit Rückstand nach der Scheibe oder einem
+## angemeldeten Ereignisstrom-Abnehmer mit nicht leerem Puffer (Entscheidung technical-director 2026-12-14, V2:
+## der Abnehmer allein zählt nicht). Im Zustand Pausiert und ohne Start gilt [code]false[/code]. Reine Abfrage:
+## ändert weder Zustand noch Prüfsumme.
+func arbeit_offen() -> bool:
+	if not _gestartet:
+		return false
+	var zustand: StringName = _zustand.zustand()
+	if zustand == KernZustand.PAUSIERT:
+		return false
+	if zustand == KernZustand.NACHHOLEN:
+		return true
+	if _strom != null and _strom.abonniert() and _strom.eintraege() > 0:
+		return true
+	if zustand != KernZustand.LIVE:
+		return false
+	return _live_rueckstand() or _planer_hat_arbeit()
+
+
+# Live mit Rückstand: Der Hauptverlauf rechnet noch (siehe _haupt_hat_arbeit). Vor dem ersten bild() fehlt der
+# Ereignislauf; dann zählt die Zielzeit hinter der Spielzeit, denn bild() baut ihn und rechnet sie ab.
+func _live_rueckstand() -> bool:
+	if _nachholen == null or _lauf == null:
+		return _rechnet and not _frist_sperrt() and zielzeit_s() > _spielzeit.sekunden()
+	return _haupt_hat_arbeit()
+
+
+# Arbeit der Nebenrechner: Nachweis-Vorlauf, Prognose und Kontrollverlauf des Planers.
+func _planer_hat_arbeit() -> bool:
+	if _vorlauf != null and _vorlauf.hat_arbeit():
+		return true
+	if _rechen_planer == null:
+		return false
+	var prognose: RechenPlaner.PrognoseRechner = _rechen_planer.prognose()
+	if prognose != null and prognose.hat_arbeit():
+		return true
+	return _kontrolle_rechner != null and _kontrolle_rechner.hat_arbeit()
 
 
 ## Übernimmt die Spielzeit aus einem geladenen Stand. Gibt false zurück und ändert nichts, wenn der
@@ -1313,6 +1358,7 @@ func _auf_laden_bereit() -> void:
 		_lade_grund = &"phasen_fehlen"
 		return
 	# Schritt 7: Zustand übernehmen (alle Abschnitte lesbar, siehe _stand_pruefen).
+	var gleicher_verlauf: bool = _stand_ist_laufender_verlauf(stand)
 	_stand = stand
 	_regeln_gewechselt = gewechselt
 	var alte_verwaltung: KontrollVerwaltung = _verwaltung
@@ -1332,14 +1378,16 @@ func _auf_laden_bereit() -> void:
 		modul.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte), abschnitt.version)
 	if stand.fehler_wert >= 0:
 		_fehler_port.zaehler().wert = stand.fehler_wert
-	# Unveränderte Regeldaten: dieselbe Verwaltung weiter nutzen, sonst verlöre der Nachweis seine Aufträge still.
-	_verwaltung_behalten = alte_verwaltung if not gewechselt else null
+	# Dieselbe Verwaltung nur, wenn der Kern genau den Stand neu lädt, auf dem er läuft (TD 2026-12-14, AC-B6).
+	var behalten: bool = not gewechselt and alte_verwaltung != null and gleicher_verlauf
+	_verwaltung_behalten = alte_verwaltung if behalten else null
 	_maschine_bauen(true, stand.besitz, schlange)
 	_verwaltung_behalten = null
 	if gewechselt:
 		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
 	elif _nachweis != null:
-		if stand.fensterdaten != null:
+		# Neubau ersetzt die Fenster des Nachweises immer, auch mit null (älterer Platz ohne Fensterdaten).
+		if stand.fensterdaten != null or not behalten:
 			_nachweis.zuruecksetzen(stand.fensterdaten)
 		_auftraege_nach_laden_melden(stand.fensterdaten)
 	_laden_zeiten_uebernehmen(stand)
@@ -1361,6 +1409,24 @@ func _auf_laden_bereit() -> void:
 		if _woanders_sperren():
 			return
 		_nachholen_beginnen()
+
+
+# Ist der Stand der, auf dem der Kern läuft? Spielzeit, Log-Ende und der Inhalt der Fachsystem-Abschnitte
+# stimmen überein (AC-B6). Nur dann sind die Zwischenstände der Verwaltung Forks derselben Zeitlinie. Die
+# Abschnitte `kern` und `verwaltung` gehen nicht ein; verglichen werden Version und Werte, die das System
+# schreibt (dieselbe kanonische Sicht wie die Prüfsumme). Muss vor dem Lesen der Abschnitte laufen.
+func _stand_ist_laufender_verlauf(stand: LadeStand) -> bool:
+	if _log == null or stand.kopf.spielzeit_s != _spielzeit.sekunden() or stand.log_ende != _log.groesse():
+		return false
+	for modul: Fachsystem in _geordnet:
+		var abschnitt: LadeStand.Abschnitt = stand.abschnitte[String(modul.schluessel())]
+		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		schreiber.schluessel = modul.schluessel()
+		schreiber.version = modul.version()
+		modul.abschnitt_schreiben(schreiber)
+		if schreiber.version != abschnitt.version or schreiber.werte() != abschnitt.werte:
+			return false
+	return true
 
 
 # Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
