@@ -38,14 +38,21 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 - [x] **AC-48** [auf Fracht-Ebene belegt: `test_ac48_*`, `kopieren()` mit Schlangenkopie; Fork-Test im echten Kern erst mit AC-B2] GIVEN den Verlauf aus AC-42 bei T + 43 200 und P0 im Hauptverlauf, WHEN ein Fork 24 Stunden vorausrechnet und verworfen wird, THEN ist P im Hauptverlauf weiter P0, keine Ladung des Hauptverlaufs hat sich geändert, und der Stand `fracht` im Fork am Ende gleicht dem des Hauptverlaufs 24 Stunden später, wenn dort keine Kommandos kamen.
 
 ---
-- [ ] **AC-B1** (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
+- [x] **AC-B1** [UMGESETZT 2026-12-14: `FrachtZufallsQuelle`, `Fracht.zufall_quelle_setzen`; vier Tests `test_b1_*` in `fracht_fork_test.gd`, Mutationsprobe rot] (Review Sprint 14, aus fracht/012) `Fracht.kopieren` teilt `_zufall` (Callable auf ein RefCounted, das die Kopie nicht am Leben hält) mit dem Original. Belegt: ein Fork zieht aus einer eigenen, gleich geseedeten Quelle (Index-Folge gleich dem Hauptverlauf), liefert auch nach Freigabe der Quelle des Hauptverlaufs gleiche Ergebnisse oder meldet den Fehler, und `zufall.call` mit nicht-ganzzahligem Ergebnis (`int(null)` = 0) wird erkannt.
 - [ ] **AC-B2** (aus fracht/013 AC-B4, Koordinator 2026-12-14) `fracht_entsteht` im echten Kern: `zufall_setzen` an `Kern.zufall_zustand().ziehen(...)` und `zufall_rein_setzen` an `Zufall.zufall_wert` gebunden (je Fork neu), `regionen_setzen` aus den Weltdaten, `geplante_ereignisse()` beim Start und Laden eingereiht. Belegt über einen Kernstart mit `welt_gruenden`, in dem an einem Hafen eine Ladung entsteht, das Folgeereignis eingereiht ist und `nachfrage_wandel` an zwei Folgetagen wirkt.
 - [x] **AC-B4** [UMGESETZT 2026-12-14: `Fracht.nach_laden`, Fehlerart `fracht_entsteht_doppelt`; vier Tests `test_b4_*` in `fracht_speichern_laden_test.gd`, Mutationsprobe rot] (aus simulationskern/055 AC-B1, Entscheidung TD 2026-12-14) Nach dem Laden stellt Fracht `_entsteht_s` aus den eingereihten `fracht_entsteht` der Lesesicht am `Ladekontext` wieder her (in `nach_laden`), und die Invariante „genau ein `fracht_entsteht` je Hafen“ hält. Test mit geladenem Stand: `naechstes_entsteht_s(h)` gleich dem Lauf ohne Speichern für jeden Hafen; je Hafen genau ein eingereihtes `fracht_entsteht`; eine verletzte Invariante (zwei Ereignisse an einem Hafen im Stand) wird gemeldet.
 - [ ] **AC-B3** (Kostenteil von fracht/013 AC-56) Im Messbau meldet ein 30-Tage-Lauf je Ereignisart Anzahl, Summe und Maximum der Kosten ohne Überschreitung von `c_max_us`; Ergebnis in `production/qa/evidence/fracht-ereignisbudget.md`.
+- [ ] **AC-B5** (Entscheidung TD 2026-12-14, Sprint 17 V3; Kern- und Ladeweg-Teil, Bahn K, Teil von S17-01b, kein Fracht-Umfang) Liefert der `SpeicherPort` für `platz_schreiben` oder `journal_anhaengen` eine Auftrags-ID unter 0, behandelt der Kern das sofort wie die Antwort `gescheitert` dieses Auftrags (`Laden.platz_sichern`: kein Eintrag unter `_offen`; `JournalWeg`: `_abschliessen(false)`), wie `GruendungAblauf._platz_anlegen` es für `welt_anlegen` schon tut. `SpeicherBruecke` meldet jeden -1-Pfad (auch `journal_kuerzen`, `klein_schreiben`, `welt_anlegen`) einmal je Aufruf an eine injizierbare Senke (`func(weg: StringName) -> void`, Standard `push_warning`) und erhält keinen FehlerPort. Tests: Brücke ohne Schreiber, `platz_sichern` hinterlässt keinen offenen Auftrag und `schreibt()` ist danach `false`; Brücke ohne Journal, der Journal-Eintrag endet als gescheitert und bleibt nicht offen; E bleibt in beiden Fällen gleich; Senken-Double zählt je Pfad einen Aufruf.
 
 ## Implementation Notes
 
 - **Entscheidung TD 2026-12-14 (Sprint 16 V1, aus simulationskern/055 AC-B1): Die Fracht-Seite liegt hier als AC-B4.** Der Kern liefert in 055 eine reine Leseabfrage auf die eingereihten Ereignisse am `Ladekontext` (nur beim Laden, Warteschlange nach einer Umrechnung bei Regeldatenwechsel). Fracht liest daraus in `nach_laden` ihre `fracht_entsteht` und füllt `_entsteht_s`; sie speichert `_entsteht_s` nicht im Abschnitt `fracht`, weil die Warteschlange die einzige Quelle bleibt. Fork: nichts zu tun, `kopieren` dupliziert `_entsteht_s`. AC-B4 startet erst, wenn die Kern-Seite von 055 AC-B1 liegt.
+- **Entscheidung TD 2026-12-14 (Sprint 17 V3): `SpeicherBruecke` bekommt keinen FehlerPort. Die -1-Pfade werden über den Kern als gescheiterter Auftrag sichtbar und über eine Diagnose-Senke protokolliert (AC-B5).**
+  - Grund gegen den FehlerPort: Er erhöht E, und E steht in der Prüfsumme. Ob ein Speicher schreibt, hängt von Plattform und Gerät ab; mit E in der Prüfsumme wichen Golden-Run, Replay und Fork voneinander ab, obwohl die Simulation gleich lief. Die Brücke ist auch kein Verlauf.
+  - Befund (Code 2026-12-14): Der Klassenkommentar „Der Kern erkennt das am Rückgabewert“ gilt nur für `welt_anlegen`. `JournalWeg` speichert -1 als erwartete ID und bleibt offen; `Laden.platz_sichern` legt `_offen[-1]` an. Beide warten auf eine Antwort, die nie kommt. Erst dadurch werden Speicherfehler unsichtbar.
+  - Schnitt: Teil von S17-01b, weil Bahn K `src/kern/` und den Ladeweg im Spielstand hält; die Story 026 ist schon Träger der Kern-Seite (AC-B2). AC-B5 zählt für `/story-done` von 026 wie AC-B2.
+  - Verworfen: (a) FehlerPort in der Brücke, aus dem Grund oben; (b) eigene Story, weil der Umfang klein ist und dieselben Dateien wie S17-01b berührt.
+  - Folge: Nachtrag in ADR-0002 (Key Interfaces `SpeicherPort`: ID unter 0 heißt „nicht angenommen“ und gilt als gescheitert), Freigabe durch den Nutzer offen.
   - Klarstellung zu AC-B2 („`geplante_ereignisse()` beim Start und Laden eingereiht“): Eingereiht wird nur bei Start und Gründung. Beim Laden kommt die Warteschlange schon aus dem Abschnitt `kern`; ein erneutes Einreihen verdoppelte `fracht_entsteht` und `nachfrage_wandel` und bräche die Invariante aus AC-B4. Heute ruft nichts in `src/` `geplante_ereignisse()` auf.
 - Die Größe von `kopieren()` wird im Test gemessen und im Bericht festgehalten; ein Grenzwert ist erst nach der Messung zu setzen (Guardrail aus ADR-0005 ist eine Größenordnung, kein Grenzwert).
 
@@ -62,7 +69,9 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 - `src/systeme/fracht/fracht.gd` (AC-B4, `nach_laden`)
 - `tests/integration/fracht/fracht_speichern_laden_test.gd`
-- `tests/integration/fracht/fracht_fork_test.gd` (nicht angelegt; AC-48 liegt vorerst in `fracht_speichern_laden_test.gd`)
+- `src/systeme/fracht/fracht_zufalls_quelle.gd` (AC-B1)
+- `tests/integration/fracht/fracht_fork_test.gd` (AC-B1; AC-48 liegt vorerst in `fracht_speichern_laden_test.gd`)
+- `tests/support/fracht/zw_stub_quelle.gd` (AC-B1, ZW-Stub als `FrachtZufallsQuelle`)
 
 ---
 
@@ -84,7 +93,8 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; `production/epics/simulationskern/story-026-fork-tiefe-kopie.md` (Fork)
+- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-025-determinismus-und-nachholen.md`; `production/epics/simulationskern/story-026-fork-tiefe-kopie.md` (Fork)
+- Kante zu fracht/017 entfernt (Entscheidung TD 2026-12-14, Sprint 17 V5): Die offenen ACs B1, B2, B3 und B5 brauchen den Wegplan nicht, und der Neubau des Wegplans steht hier unter Out of Scope (Story 017). Beide Stories berühren `Fracht.nach_laden` und `kopieren`; die Reihenfolge regelt Bahn F, nicht der Graph.
 - Unlocks: None
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork liefert Kern-Story 026. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 
@@ -99,3 +109,11 @@ Die Story belegt, dass ein gespeicherter und in einer frischen Instanz geladener
 ### Review Sprint 16
 - `Fracht.abschnitt_schreiben` und `_gruppen_lesen` in je acht Hilfsmethoden je Gruppe zerlegt; Verhalten und Bytes unverändert (Fracht-Integrationstests grün).
 - `Register` und `Verlauf` der Integrationstests liegen nun in `tests/support/fracht/fracht_register.gd` und `fracht_verlauf.gd` (`FrachtRegister`, `FrachtVerlauf`); Phasenkonstanten dort.
+
+### Teil A (S17-01a, 2026-12-14): AC-B1, Status bleibt In Progress
+- Neu: `FrachtZufallsQuelle` (Basisklasse mit `wert`, `wert_rein`, `kopieren`) und `Fracht.zufall_quelle_setzen(quelle)`. Fracht hält das Objekt stark; `kopieren()` ruft `quelle.kopieren()` und bindet die Callables der Kopie daran. Die Callable-Wege `zufall_setzen` und `zufall_rein_setzen` bleiben unverändert (der Fork teilt dann das Callable wie bisher).
+- Neu: Alle Ziehungen laufen über `Fracht._ziehen_aus`; ein Ergebnis ohne Typ int meldet `fracht_zufall_keine_ganzzahl` (Schlüssel = Quelle der Ziehung) und liefert 0.
+- Belegt durch `fracht_fork_test.gd`: (1) `test_b1_fork_zieht_aus_eigener_quelle_mit_gleicher_indexfolge`: Fork-Quelle ist ein anderes Objekt, nach 24 h Vorausrechnen ist das Ziehungsprotokoll gleich dem des Hauptverlaufs, ebenso der Abschnitt `fracht`. (2) `..._nach_freigabe_des_hauptverlaufs_gleiche_ergebnisse`: nach Freigabe von Verlauf und Quelle des Hauptverlaufs liefert der Fork denselben Abschnitt wie ein Lauf ohne Fork. (3) `test_b1_freigegebene_callable_quelle_meldet_fehler`: ein Callable auf eine freigegebene Quelle wird gemeldet (`fracht_ereignis_nicht_behandelt`). (4) `test_b1_zufall_ohne_ganzzahl_wird_erkannt`. Mutationsprobe (Fork teilt die Quelle) macht (1) rot.
+- Hinweis für Teil B (Bahn K): Der Kern bindet statt `zufall_setzen(Callable)` besser eine Ableitung von `FrachtZufallsQuelle`, deren `kopieren()` den `ZufallZustand` mit `duplizieren()` und denselben `welt_seed` übernimmt; `wert_rein` bindet `Zufall.zufall_wert`. Mit reinen Callables auf `Kern.zufall_zustand()` bliebe der Fork-Zufall geteilt (AC-B1 nicht erfüllt).
+- Offen: AC-B2, AC-B3.
+

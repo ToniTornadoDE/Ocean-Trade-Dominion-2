@@ -37,6 +37,8 @@ const FEHLER_EREIGNIS: StringName = &"fracht_ereignis_nicht_behandelt"
 
 ## Fehlerart: zwei eingereihte `fracht_entsteht` an einem Hafen im geladenen Stand (Schlüssel = Hafen).
 const FEHLER_ENTSTEHT_DOPPELT: StringName = &"fracht_entsteht_doppelt"
+## Fehlerart: die Zufallsquelle liefert keine Ganzzahl (Schlüssel = Quelle der Ziehung, Story 026 AC-B1).
+const FEHLER_ZUFALL_KEINE_GANZZAHL: StringName = &"fracht_zufall_keine_ganzzahl"
 
 var _einstellungen: KernEinstellungen
 var _regeln: FrachtRegeln
@@ -59,6 +61,9 @@ var _zufall: Callable = Callable()
 ## Reine Zufallsquelle für Werte mit festem Index 0 (Phasen), auch nach dem Laden wiederholbar; ohne
 ## sie gilt [member _zufall]. Der Kern bindet sie an `Zufall.zufall_wert` ohne `ZufallZustand`.
 var _zufall_rein: Callable = Callable()
+## Quelle als Objekt (Story 026 AC-B1): hält sie am Leben, und der Fork bekommt eine eigene Kopie.
+## Ohne sie teilt der Fork die Callables des Originals.
+var _zufall_quelle: FrachtZufallsQuelle = null
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -105,6 +110,19 @@ func zufall_setzen(zufall: Callable) -> void:
 	_zufall = zufall
 
 
+## Setzt beide Zufallsquellen aus einem Objekt, das die Fracht hält. Der Fork erhält über
+## [method FrachtZufallsQuelle.kopieren] eine eigene, gleich geseedete Quelle (Story 026 AC-B1).
+func zufall_quelle_setzen(quelle: FrachtZufallsQuelle) -> void:
+	_zufall_quelle = quelle
+	_zufall = quelle.wert
+	_zufall_rein = quelle.wert_rein
+
+
+## Die Quelle als Objekt aus [method zufall_quelle_setzen]; null, wenn nur Callables gesetzt sind.
+func zufall_quelle() -> FrachtZufallsQuelle:
+	return _zufall_quelle
+
+
 ## Setzt die reine Zufallsquelle `Callable(quelle, art, index) -> int` ohne Indexzähler für die Phasen,
 ## die nach dem Laden erneut gezogen werden (Index 0 gilt im `ZufallZustand` nur einmal).
 func zufall_rein_setzen(zufall: Callable) -> void:
@@ -130,7 +148,7 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 	for h: int in _regeln.haefen():
 		var auf_eff: int = NachfrageFaktor.auf_eff(_zustand, h, jetzt, zaehler)
 		if auf_eff > 0:
-			var w2: int = int(_zufall.call(h, ART_ID_START, 0))
+			var w2: int = _ziehen(h, ART_ID_START, 0)
 			entsteht_planen(h, jetzt + AbstandRechnung.abstand_s(auf_eff, w2, _regeln, zaehler))
 
 
@@ -253,8 +271,11 @@ func kopieren() -> Fachsystem:
 	kopie._wandel_s = _wandel_s
 	kopie._entsteht_s = _entsteht_s.duplicate()
 	kopie._regionen = _regionen.duplicate()
-	kopie._zufall = _zufall
-	kopie._zufall_rein = _zufall_rein
+	if _zufall_quelle != null:
+		kopie.zufall_quelle_setzen(_zufall_quelle.kopieren())
+	else:
+		kopie._zufall = _zufall
+		kopie._zufall_rein = _zufall_rein
 	return kopie
 
 
@@ -304,16 +325,31 @@ func _naechster_tag_s(jetzt_s: int, fehler: Fehlerzaehler) -> int:
 # Phase je Paar aus `zufall_wert(quelle_a, nachfrage_phase, 0)`; ein Hafen a wird nur einmal gezogen.
 # Ohne gültige Quelle bleiben die Phasen, wie sie sind.
 func _phasen_ableiten(fehler: Fehlerzaehler) -> void:
-	var quelle: Callable = _zufall_rein if _zufall_rein.is_valid() else _zufall
-	if not quelle.is_valid():
+	var rein: bool = _zufall_rein.is_valid()
+	if not rein and not _zufall.is_valid():
 		return
 	var gezogen: Dictionary[int, int] = {}
 	var phasen: Array[int] = []
 	for p: FrachtRegeln.Paar in _regeln.paare():
 		if not gezogen.has(p.a):
-			gezogen[p.a] = int(quelle.call(p.a, ART_ID_PHASE, AnziehungRechnung.PHASE_INDEX))
+			gezogen[p.a] = _ziehen_aus(_zufall_rein if rein else _zufall, p.a, ART_ID_PHASE,
+					AnziehungRechnung.PHASE_INDEX)
 		phasen.append(AnziehungRechnung.phase(gezogen[p.a], p.periode, fehler))
 	_phasen = phasen
+
+
+# Ziehung aus `_zufall` mit Prüfung des Ergebnistyps; Ziel der Callables, die an die Regeln gehen.
+func _ziehen(quelle: int, art: int, index: int) -> int:
+	return _ziehen_aus(_zufall, quelle, art, index)
+
+
+# Ein Ergebnis, das keine Ganzzahl ist (`int(null)` wäre still 0), meldet E und liefert 0.
+func _ziehen_aus(zufall: Callable, quelle: int, art: int, index: int) -> int:
+	var roh: Variant = zufall.call(quelle, art, index)
+	if typeof(roh) != TYPE_INT:
+		fehler_melden(FEHLER_ZUFALL_KEINE_GANZZAHL, quelle)
+		return 0
+	return roh as int
 
 
 # Ohne Zufallsquelle oder für einen Hafen ohne Gewichte geschieht nichts außer dem Fehler in E.
@@ -323,7 +359,7 @@ func _entsteht_behandeln(ereignis: Ereignis) -> void:
 		return
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	var naechstes: int = FrachtEntsteht.behandeln(_zustand, _regeln, _regionen, ereignis.quelle,
-			ereignis.zeit, _zufall, zaehler)
+			ereignis.zeit, Callable(self, &"_ziehen"), zaehler)
 	entsteht_planen(ereignis.quelle, naechstes)
 
 
