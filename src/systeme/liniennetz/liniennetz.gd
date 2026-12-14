@@ -198,6 +198,8 @@ class Aufrufe:
 	const FEHLER_LINIE: StringName = &"linie_unbekannt_oder_aufgeloest"
 	## Fehlerart: der Zähler `abfahrt` der Linie ist erschöpft (2^32 Kennungen vergeben).
 	const FEHLER_ZAEHLER: StringName = &"abfahrt_zaehler_erschoepft"
+	## Fehlerart: `abfahrten_neu` mit negativer Anzahl.
+	const FEHLER_ANZAHL: StringName = &"abfahrten_neu_anzahl_negativ"
 
 	var _haus: Liniennetz
 
@@ -244,9 +246,23 @@ class Aufrufe:
 				_haus._regeldaten.abstaende_fenster())
 
 
-	func abfahrten_neu(linie: int, _richtung: Linie.Richtung, _n: int, _t_jetzt: int) -> Array[int]:
-		_aktiv_pruefen(linie)
-		return []
+	## Liefert [param n] neue Abfahrtszeiten nach einem Taktwechsel (Story 015, [AbfahrtenNeu]) und
+	## setzt `letzte_abfahrt` der Richtung auf die letzte. [param t_jetzt] ist die Kommandosekunde.
+	## Bei unbekannter oder aufgelöster Linie, ungültiger Stufe oder negativem [param n] bleibt der
+	## Zustand, die Liste ist leer und E steigt um 1 (nur bei Linie und negativem n); `n = 0`
+	## liefert leer ohne Fehler.
+	func abfahrten_neu(linie: int, richtung: Linie.Richtung, n: int, t_jetzt: int) -> Array[int]:
+		var leer: Array[int] = []
+		if not _aktiv_pruefen(linie):
+			return leer
+		if n < 0:
+			_haus.fehler_melden(FEHLER_ANZAHL, linie)
+			return leer
+		var l: Linie = _haus.zustand().linie(linie)
+		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
+		if not takt.ok:
+			return leer
+		return AbfahrtenNeu.anwenden(l.richtung(richtung), takt.wert, t_jetzt, n)
 
 
 	func abfahrt_storniert(linie: int, _richtung: Linie.Richtung, _n: int, _t_jetzt: int) -> Array[int]:
