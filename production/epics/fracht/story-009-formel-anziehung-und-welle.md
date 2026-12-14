@@ -1,12 +1,12 @@
 # Story 009: Formel `anziehung` und Welle
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story rechnet die Anziehung je Hafen und Tag als Dreieckswelle je Hafenpaar.
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-15** GIVEN amp 25, P 28, Phase 0, Schanghai (`basis` 140) und Sydney (70), WHEN `welle` und `anziehung` für Tag 0, 1, 7, 13, 14, 21 und 28 rechnen, THEN gilt die Tabelle (Tag 1: `welle` −21, Schanghai 119, Sydney 91, da −600/28 auf −21 rundet).
-- [ ] **AC-16** GIVEN das Paar Hamburg–Perth (amp 15, P 26) und `ZW-Stub` mit (`quelle` Hamburg, `nachfrage_phase`, 0) → 2555591991, WHEN Phase und Anziehung für den Tag rechnen, THEN ist `phase_p` 15 und gilt die Tabelle (Tage 0, 1, 11, 24, 26).
-- [ ] **AC-17** GIVEN `R0` mit allen sechs Start-Paaren, WHEN `anziehung` für die Tage 0 bis 400 rechnet, THEN ist die Summe aller 12 Werte an jedem Tag 1000, kein Wert liegt unter 25, und der Wert für Tag d ist gleich, ob er direkt oder nach dem Durchrechnen aller Tage davor gelesen wird.
+- [x] **AC-15** GIVEN amp 25, P 28, Phase 0, Schanghai (`basis` 140) und Sydney (70), WHEN `welle` und `anziehung` für Tag 0, 1, 7, 13, 14, 21 und 28 rechnen, THEN gilt die Tabelle (Tag 1: `welle` −21, Schanghai 119, Sydney 91, da −600/28 auf −21 rundet).
+- [x] **AC-16** GIVEN das Paar Hamburg–Perth (amp 15, P 26) und `ZW-Stub` mit (`quelle` Hamburg, `nachfrage_phase`, 0) → 2555591991, WHEN Phase und Anziehung für den Tag rechnen, THEN ist `phase_p` 15 und gilt die Tabelle (Tage 0, 1, 11, 24, 26).
+- [x] **AC-17** GIVEN `R0` mit allen sechs Start-Paaren, WHEN `anziehung` für die Tage 0 bis 400 rechnet, THEN ist die Summe aller 12 Werte an jedem Tag 1000, kein Wert liegt unter 25, und der Wert für Tag d ist gleich, ob er direkt oder nach dem Durchrechnen aller Tage davor gelesen wird.
 
 ---
 
@@ -74,7 +74,7 @@ Die Story rechnet die Anziehung je Hafen und Tag als Dreieckswelle je Hafenpaar.
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_anziehung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 5 Tests grün
 
 ---
 
@@ -82,3 +82,12 @@ Die Story rechnet die Anziehung je Hafen und Tag als Dreieckswelle je Hafenpaar.
 
 - Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`
 - Unlocks: Stories 011, 013
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Dateien**: `src/systeme/fracht/formeln/anziehung_rechnung.gd` (`AnziehungRechnung`: `spieltag_aus`, `phase`, `welle`, `welle_paar`, `anziehung`, `anziehung_aller`), `tests/unit/fracht/fracht_anziehung_test.gd`.
+**Belege**: AC-15 `test_ac15_tabelle` + `test_ac15_anziehung_je_hafen`; AC-16 `test_ac16_phase_und_tabelle`; AC-17 `test_ac17_summe_boden_und_ohne_drift`; Spieltag/Mod/Fehlerzähler `test_spieltag_und_negative_phase_mod`.
+**Entscheidungen**: Phase kommt als `Array[int]` in der Reihenfolge von `FrachtRegeln.paare()`; die Funktionen sind rein. `phase(w, periode)` = `zufall_bereich`, Ziehung (Quelle Hafen a, `nachfrage_phase`, Index 0) bleibt beim Aufrufer (Story 013). AC-15 nutzt P 28 über ein lokal gebautes Regelwerk (Paar Schanghai-Sydney).
