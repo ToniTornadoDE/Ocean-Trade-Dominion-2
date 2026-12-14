@@ -18,10 +18,9 @@
 class_name EreignisLauf
 extends RefCounted
 
-## Ergebnis von [method schritt]: kein fälliger Eintrag.
 ## Quelle eines Journal-Kommandos unter geänderten Regeldaten: nach allen Kommandos mit Quelle 0.
 const QUELLE_JOURNAL: int = 1
-## Schritt-Ergebnis: kein Eintrag war fällig.
+## Ergebnis von [method schritt]: kein fälliger Eintrag.
 const SCHRITT_NICHTS: int = -1
 ## Ergebnis von [method schritt]: ein Eintrag wurde verschoben oder verworfen, kein Ereignis lief.
 const SCHRITT_VERSCHOBEN: int = 0

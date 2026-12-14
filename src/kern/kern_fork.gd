@@ -63,14 +63,17 @@ class ForkLesesicht extends LesesichtPort:
 		var i: int = maxi(0, ab_index)
 		while i < _fork._log.groesse() and liste.size() < max_n:
 			var k: Kommando = _fork._log.eintrag(i)
+			i += 1
+			# Platzhalter unter log_beginn sind keine Einträge (ADR-0001 Entscheidung 2, Nachtrag 2026-12-14).
+			if k.platzhalter:
+				continue
 			var e: LogEintrag = LogEintrag.new()
-			e.log_index = i
+			e.log_index = i - 1
 			e.zeit = k.zeitstempel
 			e.art = k.art
 			e.besitzer = k.besitzer
 			e.eingriff_id = k.eingriff_id
 			liste.append(e)
-			i += 1
 		return liste
 
 
