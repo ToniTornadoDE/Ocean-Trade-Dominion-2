@@ -150,6 +150,8 @@ var _kommandoart_nummern: Dictionary = {}
 
 ## Kontingent des Kontrollrechners in Live: ohne Grenze je Öffnen (nur der Vorlauf im Nachholen ist gedeckelt).
 const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
+## Klasse-B-Name des größten Rückstands in Live (Sekunden); darüber geht der Kern nach Nachholen.
+const NAME_RUECKSTAND: StringName = &"live_rueckstand_max_s"
 ## Klasse-B-Namen der Rechenplanung; fehlt ein Name, gilt 0 (Vorlauf aus, keine Reserve).
 const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min"]
 ## Standard für `kontroll_anteil_min` (Prozent), wenn der Name in den Klasse-B-Werten fehlt (GDD: 25 %, Story 054, AC-B19).
@@ -201,8 +203,9 @@ func zustand() -> StringName:
 	return _status.zustand
 
 
-## Setzt [code]live_rueckstand_max_s[/code] (Klasse B, Sekunden). VORLÄUFIG: Die ADR sagt nicht, wie
-## Klasse-B-Werte den Kern erreichen; bis dahin setzt sie der Host bzw. das Testgerüst.
+## Setzt [code]live_rueckstand_max_s[/code] (Klasse B, Sekunden) von Hand. Überholt: Der Kern liest den Wert
+## selbst aus dem Block `klasse_b` ([method klasse_b_uebernehmen], Story 055 AC-B3); der Setter bleibt nur für
+## Aufrufer, die keinen Block übergeben.
 func rueckstand_max_setzen(sekunden: int) -> void:
 	_rueckstand_max_s = maxi(0, sekunden)
 
@@ -274,7 +277,8 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 
 ## Übernimmt die Klasse-B-Werte des Kerns aus dem Block `klasse_b` der Klasse-B-Datei (Name auf Text, ADR-0004 §2).
 ## Der Kern liest `journal_frist_ms`, `besuch_pause_s`, `fenster_min_s`, `fenster_max_s` und `zuletzt_aktiv_takt_s`
-## selbst mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg], [JournalFrist], [Besuch], [Fenster] und
+## selbst; steht `live_rueckstand_max_s` im Block, liest er auch ihn (ungültig ist ein Startfehler; fehlt er, bleibt
+## der bisherige Wert, Story 055 AC-B3) mit [method Ganzzahl.lesen] und verdrahtet danach [JournalWeg], [JournalFrist], [Besuch], [Fenster] und
 ## [ZwischenstandAblauf] bei jedem Aufbau seiner Teile (Story 051, AC-1; Story 052, AC-1). Fehlt ein Wert oder ist
 ## er keine gültige Ganzzahl, ist das ein Startfehler ([method startfehler]) und die Funktion gibt false zurück;
 ## der Kern übernimmt dann nichts und verdrahtet kein Journal. Der Aufruf gehört vor [method laden_starten] und
@@ -303,6 +307,10 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	var strom_sonde: Dictionary = _strom_und_sonde_lesen(klasse_b)
 	if strom_sonde.is_empty():
 		return false
+	var rueckstand: int = _rueckstand_lesen(klasse_b)
+	if rueckstand < 0:
+		return false
+	_rueckstand_max_s = rueckstand
 	_journal_frist_ms = werte[&"journal_frist_ms"]
 	_besuch_pause_s = werte[&"besuch_pause_s"]
 	_fenster_min_s = werte[&"fenster_min_s"]
@@ -316,6 +324,19 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	if _rechen_planer != null:
 		_planer_verdrahten()
 	return true
+
+
+# Liest `live_rueckstand_max_s` aus dem Block (Story 055 AC-B3), ohne etwas zu ändern. Fehlt er, gilt der bisherige
+# Wert; ein ungültiger Wert ist ein Startfehler und gibt -1 zurück.
+func _rueckstand_lesen(klasse_b: Dictionary) -> int:
+	var name: String = String(NAME_RUECKSTAND)
+	if not klasse_b.has(name) and not klasse_b.has(NAME_RUECKSTAND):
+		return _rueckstand_max_s
+	var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(name, klasse_b.get(NAME_RUECKSTAND)))
+	if not gelesen.ok or gelesen.wert < 0:
+		_fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % NAME_RUECKSTAND)
+		return -1
+	return gelesen.wert
 
 
 # Liest die optionalen Werte von Strom (puffer_max, ereignisse_pro_tag) und Sonde (messschwelle_us, c_max_us),

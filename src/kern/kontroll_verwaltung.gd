@@ -45,6 +45,8 @@ var kontroll_versuche_max: int
 var _nachweis: NachweisPort
 var _zwischenstaende: Array[Zwischenstand] = []
 var _auftraege: Array[KontrollAuftrag] = []
+# Ende je Fenster (t_z -> HaltMarke), sobald es geschlossen ist; spät abgelegte Aufträge erhalten daraus ihren Halt.
+var _fensterenden: Dictionary = {}
 
 
 ## [param zwischenstand_max_] und [param kontroll_versuche_max_] sind die Klasse-A-Werte (mindestens 1).
@@ -100,6 +102,13 @@ func verdraengt_bei_naechstem_eingriff() -> int:
 ## Zwischenstand seines Fensters, endet er sofort mit [constant GRUND_ZWISCHENSTAND_FEHLT].
 func auftrag_ablegen(auftrag: KontrollAuftrag) -> void:
 	_auftraege.append(auftrag)
+	# Legt der Nachweis den Auftrag erst nach dem Ende seines Fensters ab (Kontingent frei geworden), erhält er den
+	# Halt des Fensters sofort (Story 055 AC-B3); sonst bliebe sein t_ende für immer offen.
+	if auftrag.status == STATUS_OFFEN and auftrag.halt == null and _fensterenden.has(auftrag.t_z):
+		var ende: HaltMarke = _fensterenden[auftrag.t_z] as HaltMarke
+		auftrag.halt = HaltMarke.new()
+		auftrag.halt.t_s = ende.t_s
+		auftrag.halt.vor_log_index = ende.vor_log_index
 	if auftrag.status == STATUS_OFFEN and _zwischenstand(auftrag.t_z) == null:
 		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
 
@@ -169,6 +178,10 @@ func versuch_beendet(t_z: int, eingriff_id: int) -> void:
 ## der gesetzten Halte zurück; ein vorhandener Halt bleibt unberührt.
 func halte_setzen(t_z: int, t_s: int, vor_log_index: int) -> int:
 	var gesetzt: int = 0
+	var ende: HaltMarke = HaltMarke.new()
+	ende.t_s = t_s
+	ende.vor_log_index = vor_log_index
+	_fensterenden[t_z] = ende
 	for auftrag: KontrollAuftrag in _auftraege:
 		if auftrag.t_z != t_z or auftrag.status != STATUS_OFFEN or auftrag.halt != null:
 			continue
