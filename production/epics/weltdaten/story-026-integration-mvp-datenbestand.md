@@ -1,12 +1,12 @@
 # Story 026: Integration, MVP-Datenbestand in der realen Datendatei
 
 > **Epic**: Weltdaten
-> **Status**: Blocked — BLOCKED: Die Distanzen folgen aus den Bögen der Karte (Formel `distanz_start`), und Hafenlagen, Küsten und Bögen legt die Arbeit am GDD Karte und Netzdarstellung fest; ohne sie gibt es keinen Datenbestand zum Zählen. Die Geld-Felder der Schiffsklassen liefert Wirtschaft und Abrechnung
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -81,5 +81,6 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 
 ## Dependencies
 
-- Depends on: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`; Quelldaten aus der Arbeit am GDD Karte und Netzdarstellung und aus Wirtschaft und Abrechnung
+- Depends on: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`, `production/epics/weltdaten/story-027-vorlaeufiger-mvp-quelldatenbestand.md` (Quelldaten: Hafenlagen, Küsten, Bögen, Klassenwerte)
 - Unlocks: None
+- Vermerk 2026-12-14 (producer, Sprint-15-Planung, Entscheidung des Nutzers vom 2026-12-14): Status von Blocked auf Ready. Hafenlagen, Küsten und Bögen liefert `weltdaten/story-027` als vorläufigen Bestand; die Freigabe durch den Nutzer anhand des Kartenbilds bleibt offen und ist kein Abschlusskriterium dieser Story. Die Geld-Felder der Klassen stehen vorläufig in GDD Weltdaten, Abschnitt `Wertebereiche` (K 7 200 000 / 800 000, H 24 000 000 / 2 600 000, roh, `skala_geld` 100); damit ist auch der zweite Teil des Blockers erledigt. Offen bleibt nur die Kante auf Story 027.

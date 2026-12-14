@@ -6,7 +6,7 @@
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -77,6 +77,7 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; Epic Simulationskern (`arbeit_offen`)
+- Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; `production/epics/simulationskern/story-055-kern-arbeit-offen.md` (`arbeit_offen`)
 - Unlocks: `production/epics/host/story-020-spike-process-takt-und-max-fps.md`, `production/epics/host/story-021-rueckfallregel-low-processor-mode.md`
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Keine Kern-Story liefert `arbeit_offen`; die Lücke ist gemeldet. Bis eine Story sie baut, wartet diese Story auf das ganze Epic.
+- Vermerk 2026-12-14 (producer, Sprint-15-Planung): Die Epic-Kante auf Simulationskern ist auf `simulationskern/story-055` eingeengt, die `arbeit_offen` jetzt liefert. Ersetzt den Vermerk „Die Epic-Kante bleibt stehen“ vom selben Tag. Die Story bleibt Ready und wartet weiter auf host/008 und host/011.

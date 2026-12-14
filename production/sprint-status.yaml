@@ -1676,3 +1676,155 @@ stories:
     estimate_days: 1
     blocker: "Nachrücker; nach engpass-006 mergen (engpass.gd)"
     completed: "2026-12-14"
+  # --- Sprint 15 (production/sprints/sprint-015.md), angehängt 2026-12-14 ---
+  # Grundlage: story_graph.py --frei am 2026-12-14 nach Commit 11997450; 339 Stories, 9 Epic-Kanten, 1 Zyklus (11 Stories, alle Complete).
+  # Kopf: sprint 15, start 2027-06-28, end 2027-07-11. Ziel: Kern-Zusammenführung abschließen (simulationskern-054 in vier Teilen),
+  # Regeldaten-Wechsel und entfernte Kennung im Standardszenario, Host von den Zeitscheiben bis zur Hauptszene mit verdrahtetem Kern,
+  # vorläufiger MVP-Weltdatenbestand mit Kartenbild, erste Glieder von Brennpunkte und Ereignisse.
+  # Neu angelegt: weltdaten-027 und simulationskern-055. weltdaten-026 von Blocked auf Ready (Kante auf weltdaten-027);
+  # host-012 Kante auf simulationskern-055 verengt, nicht eingeplant (wartet auf host-011).
+  # Übertrag (Geräteblock S10-G) behält die bestehenden Einträge. Alle neuen Einträge stehen auf ready-for-dev.
+  - id: "simulationskern-054"
+    name: "Kern-Zusammenführung Rest: Budget, Halte, Live-Arbeit und Log-Schalter (vier Teile)"
+    file: "production/epics/simulationskern/story-054-kern-zusammenfuehrung-rest.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 4
+    blocker: "Bahn K seriell, Teile A bis D; done erst nach Teil D"
+    completed: ""
+  - id: "weltdaten-024"
+    name: "Integration, Regeldaten-Wechsel im Standardszenario"
+    file: "production/epics/weltdaten/story-024-integration-regeldatenwechsel.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-025"
+    name: "Integration, entfernte Kennung in Zustand und Kommando"
+    file: "production/epics/weltdaten/story-025-integration-entfernte-kennung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf weltdaten-024"
+    completed: ""
+  - id: "host-006"
+    name: "HostScheiben, Messen und Budget-Formel"
+    file: "production/epics/host/story-006-host-scheiben-messen-und-budget.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "host-007"
+    name: "HostScheiben, Überzugsregel"
+    file: "production/epics/host/story-007-host-scheiben-ueberzugsregel.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf host-006 (host_scheiben.gd)"
+    completed: ""
+  - id: "host-008"
+    name: "Host-Knoten und Hauptschleife"
+    file: "production/epics/host/story-008-host-knoten-hauptschleife.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf host-006, host-007"
+    completed: ""
+  - id: "host-009"
+    name: "Verdrahtung von Kern, Ports und Einstellungen"
+    file: "production/epics/host/story-009-host-verdrahtung-kern.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf host-008; AC-B1 über V1 übertragen; nach simulationskern-054 Teil A mergen"
+    completed: ""
+  - id: "weltdaten-027"
+    name: "Vorläufiger MVP-Quelldatenbestand mit Kartenbild"
+    file: "production/epics/weltdaten/story-027-vorlaeufiger-mvp-quelldatenbestand.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1.5
+    blocker: "Freigabe durch den Nutzer offen, kein Abschlusskriterium"
+    completed: ""
+  - id: "brennpunkte-001"
+    name: "Stellschrauben Klasse B lesen und mit Klasse A kreuzprüfen"
+    file: "production/epics/brennpunkte/story-001-regeldaten-klasse-b-pruefen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "weltdaten-026"
+    name: "Integration, MVP-Datenbestand in der realen Datendatei"
+    file: "production/epics/weltdaten/story-026-integration-mvp-datenbestand.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "wartet im Sprint auf weltdaten-027"
+    completed: ""
+  - id: "ereignisse-001"
+    name: "Regeldaten ereignisse laden und prüfen (Prüfungen 1 bis 7)"
+    file: "production/epics/ereignisse/story-001-regeldaten-laden-und-pruefen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "nach brennpunkte-001 (src/welt/); Abschnitt in der Quelldatei erst nach weltdaten-026"
+    completed: ""
+  - id: "simulationskern-055"
+    name: "Kern meldet arbeit_offen"
+    file: "production/epics/simulationskern/story-055-kern-arbeit-offen.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "nach simulationskern-054 Teil D (kern.gd); Auslegung Abnehmer (V2)"
+    completed: ""
+  - id: "schiffe-006"
+    name: "Doubles EG-Double und FN-Double und Fixtures für die Integrationstests"
+    file: "production/epics/schiffe/story-006-doubles-und-fixtures-fuer-integration.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "fracht-013"
+    name: "Einplanung je Hafen und Messung des Ereignisbudgets"
+    file: "production/epics/fracht/story-013-einplanung-und-ereignisbudget.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "liniennetz-015"
+    name: "abfahrten_neu beim Taktwechsel"
+    file: "production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker"
+    completed: ""
+  - id: "weltdaten-023"
+    name: "Integration, ungültige Regeldaten stoppen den Start"
+    file: "production/epics/weltdaten/story-023-integration-ladefehler-start.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "Nachrücker; wartet im Sprint auf host-009"
+    completed: ""
