@@ -1,12 +1,12 @@
 # Story 023: Integration, ungültige Regeldaten stoppen den Start
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -32,8 +32,8 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-22, AC-27):*
 
-- [ ] Mit Regeldaten, die einen Verstoß tragen, und zwei gefüllten Plätzen startet das Spiel nicht, zeigt die Meldung wörtlich, bietet den Export an, beide Plätze bleiben bytegleich, und das Protokoll enthält Art und Kennung.
-- [ ] Bei fehlenden Darstellungsdaten oder einem fehlerhaften Bogen ist die Prüfsumme gleich wie mit Daten, der Leser liefert für das Paar eine leere Bogenliste, das Paar steht in `darstellungsfehler`, das Protokoll erhält einen Eintrag, und das Spiel startet.
+- [x] Mit Regeldaten, die einen Verstoß tragen, und zwei gefüllten Plätzen startet das Spiel nicht, zeigt die Meldung wörtlich, bietet den Export an, beide Plätze bleiben bytegleich, und das Protokoll enthält Art und Kennung.
+- [x] Bei fehlenden Darstellungsdaten oder einem fehlerhaften Bogen ist die Prüfsumme gleich wie mit Daten, der Leser liefert für das Paar eine leere Bogenliste, das Paar steht in `darstellungsfehler`, das Protokoll erhält einen Eintrag, und das Spiel startet.
 - Übertrag 2026-12-14 (kein AC dieser Story mehr): Der Screenshot der Fehlermeldung unter `production/qa/evidence/` (UI-Anteil) ist übertragen 2026-12-14 als AC-B1 an `production/epics/host/story-009-host-verdrahtung-kern.md`; diese Story prüft den Wortlaut der Meldung im Test, nicht ihr Aussehen.
 
 ---
@@ -71,7 +71,7 @@ Der Test baut die Regeldaten-Dateien als Fixture mit einem Verstoß und lässt d
 **Required evidence**:
 - Integration: `tests/integration/weltdaten/weltdaten_ladefehler_start_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/weltdaten/weltdaten_ladefehler_start_test.gd` (4 Tests) und `production/qa/evidence/weltdaten-ladefehler-start.md`
 
 ---
 
@@ -80,3 +80,13 @@ Der Test baut die Regeldaten-Dateien als Fixture mit einem Verstoß und lässt d
 - Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`, `production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-009-host-verdrahtung-kern.md` (Hauptschleife, Verdrahtung mit Regeldaten zuerst), `production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md`, `production/epics/spielstand/story-012-platzschreiben.md`, `production/epics/spielstand/story-016-export-lwex.md` (zwei Plätze, Platzschreiben, Export), `production/epics/simulationskern/story-032-laden-scheitert-ganz.md`, `production/epics/simulationskern/story-046-kern-fehler-melden.md` (Laden scheitert ganz mit wörtlicher Meldung, Fehler melden)
 - Unlocks: None
 - Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready. Spielstand- und Kern-Voraussetzungen sind Complete; offen sind nur host/008 und host/009. Den Screenshot-AC (UI-Anteil) trägt host/009 als AC-B1, weil keine Host-Story die Startfehler-Meldung als Bildschirm baut (Übertrag wie bei Kern-Story 024 AC-31).
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+- AC-22: `test_verstoss_klasse_a_startet_nicht_meldet_wortlaut_und_laesst_plaetze_bytegleich` (plus Gegenprobe). AC-27: `test_fehlende_darstellung_...` und `test_fehlerhafter_bogen_...`.
+- Eigene Entscheidungen: "Protokoll mit Art und Kennung" ist `Host.Ergebnis.verstoss` (der Host hat keine Protokollsenke). Die Plätze liegen im `FakeSpeicher`; weil seine Bytes kein gültiger Platz sind, prüft der Test den Rohexport `LWRO`. Der `LWEX`-Weg ist durch `weltdaten_entfernte_kennung_test.gd` belegt. Verstoß: Hafen 1 verweist auf Region 99 (Art `verweis`, Kennung `1`).
+- Kein Screenshot (Übertrag an host/009 AC-B1, Einstieg-Epic).
+- Offen: der Host protokolliert nicht selbst und baut das Laden der Plätze nicht (host/010, Einstieg).

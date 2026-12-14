@@ -1823,8 +1823,8 @@ stories:
     name: "Integration, ungültige Regeldaten stoppen den Start"
     file: "production/epics/weltdaten/story-023-integration-ladefehler-start.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Nachrücker; wartet im Sprint auf host-009"
-    completed: ""
+    completed: "2026-12-14"
