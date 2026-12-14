@@ -11,13 +11,19 @@
 class_name MessbauSteuerung
 extends RefCounted
 
+## Speicher-Sonde (ADR-0008 §7). Sie gibt es nur hier, also nur im Messbau.
+var speicher_sonde: SpeicherSonde
+
 var _karte_seams: RefCounted
 
 
 ## [param karte_seams] ist das Seam-Objekt der Karte (`KarteSeams`); es darf nicht `null` sein.
-func _init(karte_seams: RefCounted) -> void:
+## [param sonde] ist die Speicher-Sonde; ohne Angabe entsteht die für die laufende Plattform
+## (Feature-Tag `web` bestimmt die Quelle).
+func _init(karte_seams: RefCounted, sonde: SpeicherSonde = null) -> void:
 	assert(karte_seams != null, "MessbauSteuerung braucht KarteSeams")
 	_karte_seams = karte_seams
+	speicher_sonde = sonde if sonde != null else SpeicherSonde.fuer_laufzeit(OS.has_feature("web"))
 
 
 ## Schaltet das erzwungene Zeichnen der Karte ein oder aus und reicht den Aufruf unverändert weiter.

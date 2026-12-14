@@ -1,12 +1,12 @@
 # Story 019: Speicher-Sonde im Messbau (WASM-Heap-Höchststand)
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -29,10 +29,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `SpeicherSonde` hat die Implementierungen Desktop/Headless (`OS.get_static_memory_usage()`) und Web (WASM-Heap-Höchststand); die Wahl folgt einer injizierten Plattform-Quelle, beide Zweige sind unit-getestet.
+- [x] `SpeicherSonde` hat die Implementierungen Desktop/Headless (`OS.get_static_memory_usage()`) und Web (WASM-Heap-Höchststand); die Wahl folgt einer injizierten Plattform-Quelle, beide Zweige sind unit-getestet.
 - [ ] Ein Messlauf im Messbau-Web-Build auf dem Gerät liefert einen Heap-Wert größer 0; der Wert, das Gerät und der Browser stehen in `production/qa/evidence/host-speicher-sonde-evidence.md`. Liefert der Weg nichts, ist das Ergebnis „Weg nicht tragfähig“ mit Begründung, nicht eine Null.
-- [ ] Der Höchststand wird gegen `memory_ceiling_mb` verglichen; ein Wert darüber wird als Überschreitung gemeldet (Unit-Test mit festen Werten).
-- [ ] Ist die Sonde nicht aktiv (Spieler-Preset), existiert keine Instanz.
+- [x] Der Höchststand wird gegen `memory_ceiling_mb` verglichen; ein Wert darüber wird als Überschreitung gemeldet (Unit-Test mit festen Werten).
+- [x] Ist die Sonde nicht aktiv (Spieler-Preset), existiert keine Instanz.
 
 ---
 
@@ -71,7 +71,7 @@
 **Story Type**: Integration
 **Required evidence**: `tests/unit/host/host_speicher_sonde_test.gd` für die Zweige und der Gerätebericht `production/qa/evidence/host-speicher-sonde-evidence.md` (dokumentierter Playtest).
 
-**Status**: [ ] Not yet created
+**Status**: Unit-Test grün (`tests/unit/host/host_speicher_sonde_test.gd`, 15 Tests). Gerätebericht `production/qa/evidence/host-speicher-sonde-evidence.md` als Vorlage mit Status OFFEN angelegt; Messwert fehlt.
 
 ---
 
@@ -79,3 +79,12 @@
 
 - Depends on: `production/epics/host/story-018-messbau-steuerung-grundlage.md`, `production/epics/host/story-001-export-presets-spieler-messbau.md`
 - Unlocks: None
+
+---
+
+## Completion Notes (S18-04, 2026-12-14)
+
+- AC-1, AC-3, AC-4 erfüllt und unit-getestet; AC-2 (Gerätelauf, Heap-Wert > 0) OFFEN, gehört zum Geräteblock S18-G. Story bleibt In Progress.
+- Neu: `src/host/speicher_sonde.gd` (`SpeicherSonde`, Plattform DESKTOP/WEB über injizierte Quellen, `Messung`), `tools/web/heap_hook.js` (unter Node geprüft), `MessbauSteuerung.speicher_sonde`.
+- Eigene Entscheidungen: Obergrenze als Konstruktorparameter, Standard 512 (Annahme aus `project.yaml`, Laufzeit liest die Datei nicht). Quelle 0 oder negativ ergibt `tragfaehig = false` statt einer Null. Höchststand fällt nicht. Gleich der Obergrenze ist keine Überschreitung (MiB = 1 048 576 Byte). `host.gd` unverändert; `MessbauSteuerung` baut die Sonde selbst über `OS.has_feature("web")`.
+- Offen: (1) `html/head_include` des Messbau-Presets in `export_presets.cfg` auf `heap_hook.js` setzen (nicht in den Story-Dateien; Koordinator oder Story 001 nachziehen). (2) Obergrenze aus Klasse-B/Host-Werten statt Konstante, sobald `memory_ceiling_mb` dort geführt wird. (3) Manifest sagt „JavaScriptBridge nur in MessbauSteuerung“; die Nutzung liegt in `SpeicherSonde`, die der Steuerung gehört (beide in `src/host/`, ADR-0003 erlaubt den Host). Kleine Abweichung im Wortlaut.
