@@ -1,12 +1,12 @@
 # Story 013: Auswahl der Schiffe beim Senken der Schiffszahl
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Bei niedrigerem Soll scheiden Schiffe in dieser Reihenfolge aus: wartet auf Abfa
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-17** GIVEN L mit S1 Fährt, S2 Überführung, S3 Am Kai, S4 Wartet auf Kai, S5 Wartet auf Abfahrt bis T + 43200, S6 Wartet auf Abfahrt bis T + 21600, S7 Fährt, WHEN `soll` in je eigenem Lauf von 7 auf 6, 5, 4, 3, 2, 1, 0 gesenkt wird, THEN kommt je Lauf das nächste Schiff der Folge S5, S6, S4, S3, S2, S7, S1 hinzu.
-- [ ] GIVEN zwei Schiffe in Wartet auf Abfahrt mit gleicher reservierter Zeit, WHEN gesenkt wird, THEN scheidet das mit der größeren `quelle` zuerst aus.
+- [x] **AC-17** GIVEN L mit S1 Fährt, S2 Überführung, S3 Am Kai, S4 Wartet auf Kai, S5 Wartet auf Abfahrt bis T + 43200, S6 Wartet auf Abfahrt bis T + 21600, S7 Fährt, WHEN `soll` in je eigenem Lauf von 7 auf 6, 5, 4, 3, 2, 1, 0 gesenkt wird, THEN kommt je Lauf das nächste Schiff der Folge S5, S6, S4, S3, S2, S7, S1 hinzu.
+- [x] GIVEN zwei Schiffe in Wartet auf Abfahrt mit gleicher reservierter Zeit, WHEN gesenkt wird, THEN scheidet das mit der größeren `quelle` zuerst aus.
 
 ---
 
@@ -73,7 +73,7 @@ Bei niedrigerem Soll scheiden Schiffe in dieser Reihenfolge aus: wartet auf Abfa
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_auswahl_senken_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_auswahl_senken_test.gd`, 6 Tests grün
 
 ---
 
@@ -81,3 +81,12 @@ Bei niedrigerem Soll scheiden Schiffe in dieser Reihenfolge aus: wartet auf Abfa
 
 - Depends on: `story-012-auswahl-beim-erhoehen.md`
 - Unlocks: `story-014-zuteilung-vorschau.md`, `story-022-senken-anwenden-und-linie-bedient.md`, `story-023-ausscheiden-und-zurueckholen.md`
+
+---
+
+## Completion Notes
+
+- `ZuteilungAuswahl.senken(abschnitt, linie, soll) -> Array[Schiff]`, Rangtabelle `SENKEN_RANG`, Vergleich `_scheidet_frueher_aus` (Rang, spätere `t_abfahrt`, größere `quelle`); kein Dictionary-Durchlauf.
+- AC-17 und Gleichstand: `test_ac17_folge_je_lauf`, `test_gleiche_zeit_groessere_quelle_zuerst`.
+- Entscheidungen: kein `besitzer`-Parameter (die Linie bestimmt die Schiffe); `soll < 0` wirkt wie 0; Zustand UNZUGETEILT auf einer Linie wird übergangen. Distanzbehandlung (Lane F) nicht berührt.
+- Test-first: Test und Code im selben Schritt geschrieben; ein getrennter roter Lauf fehlt.
