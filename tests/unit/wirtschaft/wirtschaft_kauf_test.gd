@@ -104,7 +104,9 @@ func test_kauf_buchen_ungueltig_bucht_nichts_und_zaehlt_e() -> void:
 	var erwartet: int = 0
 	for f: Array in faelle:
 		assert_bool(w.kauf_buchen(f[0], f[1], f[2], f[3])).is_false()
-		erwartet += 1
+		# Nur der Spieler (Besitzer 1) zählt in E; Besitzer 3 ist nicht der Spieler (Story 013, AC-B1).
+		if f[0] == KommandoDienst.BESITZER_SPIELER:
+			erwartet += 1
 		assert_int(port.wert()).is_equal(erwartet)
 		var k: Konto = w.konto(1)
 		assert_int(k.kasse).is_equal(10_000_000)

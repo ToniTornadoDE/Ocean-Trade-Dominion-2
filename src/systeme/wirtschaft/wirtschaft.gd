@@ -117,16 +117,17 @@ func kauf_pruefen(besitzer: int, betrag: int) -> StringName:
 ## Bucht einen Kauf ohne Prüfung: der Betrag geht sofort von der Kasse ab und als Kaufzeile in die
 ## laufende Periode; bei [constant KAUF_ART_SCHIFF] legt es eine Kaufmarke (Klasse, aktuelle
 ## Weltsekunde) an. Betrag unter 1, Besitzer ohne Konto oder bei `schiff` eine unbekannte
-## `klasse` buchen nichts und melden einen Fehler (false). Eine zu kleine Kasse bucht trotzdem,
+## `klasse` buchen nichts und melden einen Fehler (false); der zählt nur beim Spieler in E, bei der KI
+## nicht (ADR-0005 §4, Anwendung; Story 013, AC-B1). Eine zu kleine Kasse bucht trotzdem,
 ## meldet einen Fehler und lässt das Konto im Dispo (Programmfehler des Aufrufers).
 func kauf_buchen(besitzer: int, betrag: int, art: int, klasse: int) -> bool:
 	var k: Konto = konto(besitzer)
 	if betrag <= 0 or k == null:
-		fehler_melden(FEHLER_KAUF, besitzer)
+		_ablehnung_melden(FEHLER_KAUF, besitzer)
 		return false
 	var schiff: bool = art == KAUF_ART_SCHIFF
 	if schiff and not _klasse_bekannt(klasse):
-		fehler_melden(FEHLER_KAUF, besitzer)
+		_ablehnung_melden(FEHLER_KAUF, besitzer)
 		return false
 	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
 	if k.kasse < betrag:

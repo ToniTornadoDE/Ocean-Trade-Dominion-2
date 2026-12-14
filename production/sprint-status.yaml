@@ -1572,11 +1572,11 @@ stories:
     name: "Prüfketten wirkungsfrei, Kommando-Log und Journal mit Namen"
     file: "production/epics/wirtschaft/story-013-pruefketten-wirkungsfrei-und-log-mit-namen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-14"
   - id: "spielstand-035"
     name: "Mit dem Kern — Wächter bei zwei Instanzen"
     file: "production/epics/spielstand/story-035-kern-waechter-zwei-instanzen.md"
