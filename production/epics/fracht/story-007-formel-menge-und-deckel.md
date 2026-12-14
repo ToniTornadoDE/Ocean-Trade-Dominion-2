@@ -1,12 +1,12 @@
 # Story 007: Formel `menge` und Deckel
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story rechnet die Menge einer neuen Ladung in Stufen und kappt sie am Deckel
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-4** GIVEN `R0` (6 Stufen), WHEN `menge` mit `w1` und `wartend_ij` rechnet, THEN gilt die Tabelle (1234567890/0 → 20; 0/0 → 10; 2^32 − 1/0 → 60; 1234567890/590 → 10; 2^32 − 1/599 → 1).
-- [ ] **AC-6 (Annahme am Deckel)** GIVEN Hamburg mit 590 wartenden TEU nach Rotterdam, WHEN über `ladung_abgeben` am Hafen Hamburg ein Posten von 40 TEU mit Ziel Rotterdam ankommt, THEN wird er angenommen, Hamburg → Rotterdam hat 630 wartende TEU, F bleibt 0, und bei den nächsten 20 `fracht_entsteht` mit Rückfallwerten entsteht keine Ladung nach Rotterdam. Nach dem Laden von 40 TEU (590 übrig) ist Rotterdam wieder Ziel.
+- [x] **AC-4** GIVEN `R0` (6 Stufen), WHEN `menge` mit `w1` und `wartend_ij` rechnet, THEN gilt die Tabelle (1234567890/0 → 20; 0/0 → 10; 2^32 − 1/0 → 60; 1234567890/590 → 10; 2^32 − 1/599 → 1).
+- [x] **AC-6 (Annahme am Deckel)** GIVEN Hamburg mit 590 wartenden TEU nach Rotterdam, WHEN über `ladung_abgeben` am Hafen Hamburg ein Posten von 40 TEU mit Ziel Rotterdam ankommt, THEN wird er angenommen, Hamburg → Rotterdam hat 630 wartende TEU, F bleibt 0, und bei den nächsten 20 `fracht_entsteht` mit Rückfallwerten entsteht keine Ladung nach Rotterdam. Nach dem Laden von 40 TEU (590 übrig) ist Rotterdam wieder Ziel.
 
 ---
 
@@ -72,7 +72,7 @@ Die Story rechnet die Menge einer neuen Ladung in Stufen und kappt sie am Deckel
 **Required evidence**:
 - Logic: `tests/unit/fracht/fracht_menge_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -80,3 +80,15 @@ Die Story rechnet die Menge einer neuen Ladung in Stufen und kappt sie am Deckel
 
 - Depends on: `production/epics/fracht/story-004-regeldaten-laden-und-pruefen.md`, `production/epics/fracht/story-006-formel-ziel.md`
 - Unlocks: `production/epics/fracht/story-012-ereignis-fracht-entsteht.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Suite: 1590 Tests, 0 Fehler, Exit 0.
+
+- `MengeRechnung` (`menge`, `stufen`, `wartend_je_ziel`): nur Ganzzahl; `ab_div` nur in `stufen`, sonst keine Division.
+- AC-4: `test_ac4_tabelle` (alle fünf Zeilen, F bleibt 0); AC-7-Teil `test_deckel_120_zeile_1`.
+- AC-6: `test_ac6_annahme_am_deckel` setzt den Posten über `ladung_anlegen` (630 wartend, 20 Rückfallwerte ohne Rotterdam, nach Entfernen 590 und `w0` = 0 gibt Rotterdam). Offen, laut Implementation Notes: `ladung_abgeben` selbst (Story 020) und die Ereignis-Prüfung der 20 `fracht_entsteht` (Story 012).
+- Entscheidung: `menge` klemmt auf mindestens 0, falls `wartend_ij` über dem Deckel liegt (Aufrufer wählt ohnehin nur Ziele unter dem Deckel).
+- Entscheidung: Hilfsfunktion `wartend_je_ziel(zustand, ursprung)` liefert die Eingabe `wartend` für `ZielWahl` (nur wartende Ladung am Hafen, jeder Besitzer).
