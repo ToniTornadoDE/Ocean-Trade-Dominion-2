@@ -1,12 +1,12 @@
 # Story 025: Determinismus von `LT`: live, Nachholen, Kontrollverlauf und Fork
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,13 +34,13 @@ Mit dem Szenario `LT` aus Story 024 belegt diese Story, dass das Liniennetz bitg
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-55** GIVEN das Szenario `LT`, WHEN es sekundenweise live und als Nachholen mit Scheibenenden nach 1, 7 und allen Ereignissen läuft, THEN sind alle P und die Bytes von `liniennetz` gleich und E ist 0.
-- [ ] **AC-56** GIVEN `LT` mit einem `takt_setzen` als weggelassenem Eingriff, WHEN der Kontrollverlauf vom Zwischenstand rechnet, THEN ist `liniennetz` bitgleich zu einem Referenzlauf ohne dieses Kommando und die spätere Linie behält ihre geloggte `quelle`.
-- [ ] **AC-57** GIVEN Live mit Fork, in dem `takt_setzen` und `linie_aufloesen` laufen, WHEN der Fork rechnet und verworfen wird, THEN bleiben `liniennetz`, Log und E des Hauptverlaufs unverändert; zwei Forks mit gleichem Kommando ergeben dieselben Bytes.
-- [ ] **AC-62 (Rest)** GIVEN das `SR-Double` und zwei Wartende `hin`, einer `zurueck`, WHEN `takt_setzen` angenommen ist, THEN liefert `abfahrten_neu(linie, hin, 2)` 2 und `abfahrten_neu(linie, zurueck, 1)` 1 Zeit, und es entsteht kein Ereignis.
+- [x] **AC-55** GIVEN das Szenario `LT`, WHEN es sekundenweise live und als Nachholen mit Scheibenenden nach 1, 7 und allen Ereignissen läuft, THEN sind alle P und die Bytes von `liniennetz` gleich und E ist 0.
+- [x] **AC-56** GIVEN `LT` mit einem `takt_setzen` als weggelassenem Eingriff, WHEN der Kontrollverlauf vom Zwischenstand rechnet, THEN ist `liniennetz` bitgleich zu einem Referenzlauf ohne dieses Kommando und die spätere Linie behält ihre geloggte `quelle`.
+- [x] **AC-57** GIVEN Live mit Fork, in dem `takt_setzen` und `linie_aufloesen` laufen, WHEN der Fork rechnet und verworfen wird, THEN bleiben `liniennetz`, Log und E des Hauptverlaufs unverändert; zwei Forks mit gleichem Kommando ergeben dieselben Bytes.
+- [x] **AC-62 (Rest)** GIVEN das `SR-Double` und zwei Wartende `hin`, einer `zurueck`, WHEN `takt_setzen` angenommen ist, THEN liefert `abfahrten_neu(linie, hin, 2)` 2 und `abfahrten_neu(linie, zurueck, 1)` 1 Zeit, und es entsteht kein Ereignis.
 
 ---
-- [ ] **AC-B1** (Review Sprint 14, aus liniennetz/023) Der Zugriffszähler von `LiniennetzZustand` bleibt im Betrieb ein Null-Objekt: belegt in Live, Nachholen und Fork mit Prüfsumme und Kopie gleich mit und ohne `ZaehlenderZugriff` (liniennetz/023 belegt das nur für den Abschnitt und eine Kopie am Einzelfall).
+- [x] **AC-B1** (Review Sprint 14, aus liniennetz/023) Der Zugriffszähler von `LiniennetzZustand` bleibt im Betrieb ein Null-Objekt: belegt in Live, Nachholen und Fork mit Prüfsumme und Kopie gleich mit und ohne `ZaehlenderZugriff` (liniennetz/023 belegt das nur für den Abschnitt und eine Kopie am Einzelfall).
 
 ## Implementation Notes
 
@@ -76,7 +76,7 @@ Mit dem Szenario `LT` aus Story 024 belegt diese Story, dass das Liniennetz bitg
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_determinismus_lt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün
 
 ---
 
@@ -85,3 +85,24 @@ Mit dem Szenario `LT` aus Story 024 belegt diese Story, dass das Liniennetz bitg
 - Depends on: `production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md`, `production/epics/liniennetz/story-016-abfahrten-neu-reihenfolge-und-sekunde.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`, `production/epics/simulationskern/story-023-nachholen-in-scheiben.md`, `production/epics/simulationskern/story-033-kontrollverlauf-regel-17.md` (Fork, Nachholen, Kontrollverlauf)
 - Unlocks: `production/epics/liniennetz/story-028-nachhol-budget-messung.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork, Nachholen und Kontrollverlauf liefern die Kern-Stories 026, 023 und 033. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+
+**Vorgezogen in Sprint 17** (S17-Bahn N), vor dem Abschluss der Kern-Stories bis 043; Grundlage liniennetz/024 (Commit ce09c0e5: `LiniennetzSrDouble`, Szenario LT).
+
+**Test**: `tests/integration/liniennetz/liniennetz_determinismus_lt_test.gd` (6 Tests, keine Produktionsänderung).
+- AC-55: `test_ac55_live_und_nachholen_in_scheiben_sind_bitgleich_und_e_ist_null`, `test_ac55_liniennetz_plant_keine_eigenen_ereignisse`
+- AC-56: `test_ac56_kontrollverlauf_ohne_takt_setzen_gleicht_dem_referenzlauf`
+- AC-57: `test_ac57_verworfener_fork_laesst_den_hauptverlauf_unveraendert_und_zwei_forks_gleichen_sich`
+- AC-62 (Rest): `test_ac62_nach_takt_setzen_liefert_abfahrten_neu_die_wartenden_und_plant_nichts`
+- AC-B1: `test_ac_b1_zugriffszaehler_aendert_pruefsumme_abschnitt_und_kopie_in_live_nachholen_und_fork_nicht`
+
+**Entscheidungen**:
+- Scheiben mit `EreignisLauf.bis` am echten Kern (wie die Kern-Tests): Scheibenende nach 1 s, 7 s und nach jedem Ereignis. Kein Lauf über `Kern.nachholen_scheibe()`, weil die Aktionen des Szenarios an festen Sekunden eingreifen.
+- `linie_anlegen` ist kein Kommando des Liniennetzes; das Szenario legt Linien über `zustand().setzen` an. Die Bereit-Zeiten vor dem Taktwechsel laufen als eigene Aktion einen Tag vor dem Eingriff, damit der Zwischenstand des Kontrollverlaufs sie trägt.
+- `takt_setzen` läuft als Eingriff (`NUTZ_EINGRIFF`, ID 1). Der Referenzlauf ohne Kommando endet eine Sekunde vor Tag 4; die spätere Linie wird danach mit ihrer geloggten `quelle` in Fork und Referenz gesetzt.
+- Gegenprobe: ein Referenzlauf mit dem Kommando lässt AC-56 rot werden.
+
+**Suite (2026-12-14)**: `tools/ci/run-tests.sh` Exit 100 wegen zweier fremder Tests (laufende Bahnen E und V): `engpass_modulvertrag_test.gd::test_lade_regeln_hat_drei_felder_und_ruempfe_melden_keinen_fehler` und `ereignisse_anmeldung_test.gd::test_scan_keine_phasen_oder_ids_im_quelltext`. Eigene 6 Tests grün.
