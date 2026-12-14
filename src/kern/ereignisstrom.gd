@@ -34,6 +34,7 @@ var _ereignisart_ids: Dictionary
 var _kommandoart_nummern: Dictionary
 var _puffer_max: int
 var _abonniert: bool = false
+var _zeitraffer_us: int = 0
 var _kapazitaet: int = 0
 var _werte: PackedInt64Array = PackedInt64Array()
 var _lesekopf: int = 0
@@ -56,6 +57,7 @@ func _init(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary, puffer_
 func abonnieren(zeitraffer_us: int) -> bool:
 	_leeren()
 	_abonniert = zeitraffer_us > 0
+	_zeitraffer_us = maxi(0, zeitraffer_us)
 	_kapazitaet = _puffer_max if _abonniert else 0
 	return true
 
@@ -90,6 +92,11 @@ func abmelden() -> void:
 	_leeren()
 	_abonniert = false
 	_kapazitaet = 0
+
+
+## Zeitraffer des Abnehmers in µs ([method abonnieren]); 0 ohne Abnehmer oder beim Überspringen.
+func zeitraffer_us() -> int:
+	return _zeitraffer_us if _abonniert else 0
 
 
 ## true, wenn ein Abnehmer angemeldet ist.

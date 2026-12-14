@@ -128,6 +128,18 @@ var _vorlauf_us: int = 0
 var _vorlauf_anteil: int = 0
 var _kontroll_anteil_min: int = 0
 var _tab_sichtbar: bool = true
+# Zufall des Hauptverlaufs (GDD Regel 9): Forks erben eine Kopie, der Hauptverlauf bleibt unberührt.
+var _zufall: ZufallZustand = ZufallZustand.new()
+var _welt_seed: int = 0
+# Teile des Hauptverlaufs, aus denen Forks entstehen; null bis zum Aufbau von Lauf und Warteschlange.
+var _verlauf: KernFork.Verlauf = null
+# Ereignisstrom (Regel 24) und Kostensonde (Messbau); null ohne die zugehörigen Klasse-B-Werte.
+var _strom: Ereignisstrom = null
+var _sonde: EreignisKostenSonde = null
+var _puffer_max: int = 0
+var _ereignisse_pro_tag: int = 0
+var _ereignisart_ids: Dictionary = {}
+var _kommandoart_nummern: Dictionary = {}
 
 ## Kontingent des Kontrollrechners in Live: ohne Grenze je Öffnen (nur der Vorlauf im Nachholen ist gedeckelt).
 const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
@@ -284,7 +296,89 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	_vorlauf_anteil = planung[&"vorlauf_anteil"]
 	_kontroll_anteil_min = planung[&"kontroll_anteil_min"]
 	_kontroll_planer = KontrollPlaner.aus_klasse_b(klasse_b)
+	return _strom_und_sonde_uebernehmen(klasse_b)
+
+
+# Liest die optionalen Werte von Strom (puffer_max, ereignisse_pro_tag) und Sonde (messschwelle_us, c_max_us).
+# Fehlt ein Paar ganz, gibt es den Strom oder die Sonde nicht; ein ungültiger Wert ist Startfehler.
+func _strom_und_sonde_uebernehmen(klasse_b: Dictionary) -> bool:
+	var werte: Dictionary = {}
+	for name: StringName in [&"puffer_max", &"ereignisse_pro_tag", &"messschwelle_us", &"c_max_us"]:
+		if not klasse_b.has(String(name)) and not klasse_b.has(name):
+			continue
+		var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
+		if not gelesen.ok or gelesen.wert < 0:
+			return _fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+		werte[name] = gelesen.wert
+	_puffer_max = int(werte.get(&"puffer_max", 0))
+	_ereignisse_pro_tag = int(werte.get(&"ereignisse_pro_tag", 0))
+	_sonde = null
+	if werte.has(&"messschwelle_us") and werte.has(&"c_max_us"):
+		_sonde = EreignisKostenSonde.new(_einstellungen, _scheiben, werte[&"messschwelle_us"], werte[&"c_max_us"])
+	_strom_bauen()
 	return true
+
+
+# Bemisst den Puffer des Stroms aus Abwesenheit und ereignisse_pro_tag (Formel ereignis_puffer); ohne Abnehmer nichts.
+func _strom_bemessen() -> void:
+	if _strom != null:
+		_strom.bemessen(_strom.zeitraffer_us(), abwesenheit_s(), _ereignisse_pro_tag)
+
+
+# Legt den Ereignisstrom neu an, sobald puffer_max bekannt ist; ein angemeldeter Abnehmer geht dabei verloren.
+func _strom_bauen() -> void:
+	_strom = null
+	if _puffer_max > 0:
+		_strom = Ereignisstrom.new(_ereignisart_ids, _kommandoart_nummern, _puffer_max)
+	if _lauf != null:
+		_lauf.strom_setzen(_strom)
+		_lauf.sonde_setzen(_sonde)
+	if _nachholen != null:
+		_nachholen.strom_setzen(_strom)
+
+
+## Setzt die Tabellen des Stroms: Ereignisart (Name) auf ID 0 bis 65 535, Kommandoart auf Nummer (Klasse A). VORLÄUFIG
+## wie [method ereignisphasen_setzen], bis [Regeldaten] sie liefert. Wirkt vor dem Abonnieren; ein Abnehmer geht verloren.
+func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary) -> void:
+	_ereignisart_ids = ereignisart_ids.duplicate()
+	_kommandoart_nummern = kommandoart_nummern.duplicate()
+	_strom_bauen()
+
+
+## Der Ereignisstrom des Hauptverlaufs als Port (ADR-0007 §3): [code]abonnieren[/code], [code]entnehmen[/code] und
+## [code]abmelden[/code] laufen darüber. Der Kern bemisst den Puffer beim Beginn des Nachholens aus der Abwesenheit.
+## null ohne Klasse-B-Wert [code]puffer_max[/code].
+func ereignisstrom() -> EreignisstromPort:
+	return _strom
+
+
+## Die Kostensonde des Messbaus; null ohne [code]messschwelle_us[/code] und [code]c_max_us[/code]. Ohne
+## [member KernEinstellungen.messbau] liest sie die Uhr nie. Ein Fork erbt sie nicht.
+func kosten_sonde() -> EreignisKostenSonde:
+	return _sonde
+
+
+## Setzt den Welt-Seed des Hauptverlaufs (Forks ziehen damit, wenn sie keinen Ersatz-Seed tragen). VORLÄUFIG, bis
+## Laden und Gründung ihn dem Kern geben.
+func welt_seed_setzen(welt_seed: int) -> void:
+	_welt_seed = welt_seed
+	if _verlauf != null:
+		_verlauf.welt_seed = welt_seed
+
+
+## Zufallszustand des Hauptverlaufs; Forks ziehen auf einer Kopie.
+func zufall_zustand() -> ZufallZustand:
+	return _zufall
+
+
+## Erzeugt einen Fork des Hauptverlaufs ([method KernFork.erzeugen]): tiefe Kopie mit eigener Warteschlange, eigenem
+## Log, eigenen Port-Instanzen und eigenem Fehlerzähler. Er berührt weder Journal, Speicher noch Ereignisstrom.
+## [param seed_ersatz] 0 heißt Welt-Seed. null vor dem Start.
+func fork(art: StringName, seed_ersatz: int) -> KernFork:
+	if not _gestartet:
+		return null
+	_maschine_bauen()
+	return KernFork.erzeugen(art, seed_ersatz, _verlauf)
 
 
 ## Der [KontrollPlaner] aus den Klasse-B-Werten; null vor [method klasse_b_uebernehmen]. Hat er die Datei
@@ -335,6 +429,7 @@ func _haupt_rechnen(_budget_us: int) -> int:
 	var anfang_us: int = _scheiben.messen_us()
 	if not _nachholen.laeuft():
 		_nachholen_gestartet = true
+		_strom_bemessen()
 		if not _nachholen.starten(zielzeit_s()):
 			return 0
 	var war_laufend: bool = _nachholen.laeuft()
@@ -590,6 +685,7 @@ func auf_zielzeit_vorruecken() -> bool:
 		if zielzeit_s() <= vorher:
 			return false
 		_nachholen_gestartet = true
+		_strom_bemessen()
 		_nachholen.starten(zielzeit_s())
 	while _nachholen.laeuft():
 		_nachholen.scheibe_rechnen()
@@ -922,12 +1018,16 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	_log = KommandoLog.new()
 	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
 			_ereignisse_je_sekunde_max)
+	_lauf.strom_setzen(_strom)
+	_lauf.sonde_setzen(_sonde)
+	_verlauf = _verlauf_bauen()
 	_journal_verdrahten()
 	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,
 			invarianten_sammeln(), _lesesichten)
 	_nachholen_gestartet = false
 	if _sichtbar_bekannt:
 		_nachholen.sichtbare_zeit_setzen(_sichtbar_ms)
+	_nachholen.strom_setzen(_strom)
 	_sicherung_binden()
 	_planer_verdrahten()
 
@@ -950,10 +1050,9 @@ func _journal_verdrahten() -> void:
 	_besuch_verdrahten()
 
 
-# Baut Besuch, Fenster, Verwaltung und ZwischenstandAblauf über denselben Verlauf wie der Dienst; Fenster und
-# Ablauf erhalten dieselbe Frist wie der Kern (Story 052, AC-1). VORLÄUFIG ohne Welt-Seed: Zufall und Seed des
-# Hauptverlaufs legt Story 050 an; ein Zwischenstand-Fork zieht nicht.
-func _besuch_verdrahten() -> void:
+# Die Teile des Hauptverlaufs für Forks. Der Zufall ist der des Kerns, nicht ein frischer: zwei Forks vom selben
+# Stand ziehen damit denselben Zufall (Story 050, AC-B1).
+func _verlauf_bauen() -> KernFork.Verlauf:
 	var verlauf: KernFork.Verlauf = KernFork.Verlauf.new()
 	verlauf.systeme = _geordnet
 	verlauf.schlange = _schlange
@@ -962,12 +1061,20 @@ func _besuch_verdrahten() -> void:
 	verlauf.fehler = _fehler_port.zaehler()
 	verlauf.besitz = _besitz
 	verlauf.log = _log
-	verlauf.zufall = ZufallZustand.new()
+	verlauf.zufall = _zufall
+	verlauf.welt_seed = _welt_seed
+	return verlauf
+
+
+# Baut Besuch, Fenster, Verwaltung und ZwischenstandAblauf über denselben Verlauf wie der Dienst; Fenster und
+# Ablauf erhalten dieselbe Frist wie der Kern (Story 052, AC-1). VORLÄUFIG ohne Welt-Seed: Zufall und Seed des
+# Hauptverlaufs legt Story 050 an; ein Zwischenstand-Fork zieht nicht.
+func _besuch_verdrahten() -> void:
 	_verwaltung = KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis)
 	_besuch = Besuch.new(_speicher, _besuch_pause_s, _takt_s)
 	_fenster = Fenster.new(_speicher, _nachweis, _fenster_min_s)
 	_fenster.frist_anbinden(_journal_frist)
-	_zwischenstand = ZwischenstandAblauf.new(verlauf, _dienst, _verwaltung, _nachweis, _lesesichten, _besuch,
+	_zwischenstand = ZwischenstandAblauf.new(_verlauf, _dienst, _verwaltung, _nachweis, _lesesichten, _besuch,
 			_fenster, _fenster_max_s)
 	_zwischenstand.frist_anbinden(_journal_frist)
 	_zwischenstand.planer_anbinden(_kontroll_planer)
@@ -1259,5 +1366,6 @@ func _nachholen_beginnen() -> void:
 					_dienst, _lauf, _stand.loeschen_ab)
 	_nachholen_gestartet = true
 	_scheiben_geplant = -1
+	_strom_bemessen()
 	if not _nachholen.starten(zielzeit_s()):
 		_scheiben_geplant = 0
