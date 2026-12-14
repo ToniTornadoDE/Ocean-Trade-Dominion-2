@@ -28,6 +28,8 @@ const SYSTEMORDNUNG: Array[StringName] = [
 
 ## Schlüssel des Abschnitts `log` im Platz (GDD Regel 14); er gehört dem Kern, kein Fachsystem darf ihn führen.
 const LOG_SCHLUESSEL: StringName = &"log"
+## Grund in [member KernStatus.grund], wenn ein anderer Tab eine höhere Generation hält (Story 031).
+const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 
 ## Die Frist des offenen Journal-Eintrags ist abgelaufen ([signal JournalFrist.haengt_gemeldet]). Der Host
 ## verbindet damit das Ersetzen (Story spielstand/046, AC-4); der Kern kennt den Spielstand nicht.
@@ -37,6 +39,8 @@ var _einstellungen: KernEinstellungen
 var _uhr: UhrPort
 var _scheiben: ScheibenPort
 var _speicher: SpeicherPort
+# Wächter der Generation (Story 031): ein Schreibergebnis „woanders geöffnet“ schickt den Kern nach Pausiert.
+var _generation: Generation
 var _regeln: Regeldaten
 var _hausfarben: RefCounted
 var _nachweis: NachweisPort
@@ -119,6 +123,8 @@ func _init(uhr: UhrPort, scheiben: ScheibenPort, speicher: SpeicherPort, regeln:
 	_uhr = uhr
 	_scheiben = scheiben
 	_speicher = speicher
+	_generation = Generation.new(speicher)
+	_generation.woanders_gemeldet.connect(_auf_woanders)
 	_regeln = regeln
 	_hausfarben = hausfarben
 	_einstellungen = einstellungen
@@ -300,6 +306,20 @@ func journal_frist_anbinden(frist: JournalFrist) -> void:
 func _frist_weiterreichen(frist: JournalFrist) -> void:
 	if frist != null and not frist.haengt_gemeldet.is_connected(_auf_frist_haengt):
 		frist.haengt_gemeldet.connect(_auf_frist_haengt)
+
+
+## true, nachdem ein Schreibauftrag „woanders geöffnet“ ergab (GDD Regel 26). Der Kern ist dann in Pausiert
+## mit dem Grund [code]woanders_geoeffnet[/code] in [method kern_status], schreibt nichts mehr und verlässt
+## den Zustand nur durch Neuladen. Die Anzeige gehört der Entscheidungs-Oberfläche.
+func woanders_geoeffnet() -> bool:
+	return _generation.woanders()
+
+
+# Ein anderer Tab hat eine höhere Generation: nach Pausiert, gesperrt wie bei „Sichern hängt“ (Story 031).
+# In Laden ohne Wirkung auf den Zustand: dort schreibt der Kern nichts; der Grund meldet das Laden (L11).
+func _auf_woanders() -> void:
+	if _zustand.sichern_haengt():
+		_status.grund = GRUND_WOANDERS
 
 
 func _auf_frist_haengt() -> void:

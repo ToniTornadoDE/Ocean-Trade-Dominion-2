@@ -1419,7 +1419,7 @@ stories:
     name: "Log-Abschnitt am Kern und Regel 9 für Live-Kommandos"
     file: "production/epics/spielstand/story-046-kern-log-abschnitt-und-regel-9-live.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: ""
@@ -1428,16 +1428,16 @@ stories:
     name: "Zweite Instanz und Generation"
     file: "production/epics/simulationskern/story-031-zweite-instanz-und-generation.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "nach spielstand-046 mergen (kern.gd)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-041"
     name: "Geänderte Regeldaten beim Laden"
     file: "production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md"
     priority: must-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
     blocker: "nach simulationskern-031 mergen (kern.gd)"

@@ -1,12 +1,12 @@
 # Story 031: Zweite Instanz und Generation
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Ein zweiter Tab beansprucht beim Laden die nächsthöhere Generation und gewinnt
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-45** GIVEN zwei Kern-Instanzen auf einem Fake-Speicher, WHEN die erste eine höhere Generation schreibt, THEN schreibt die zweite bei ihrem nächsten Versuch nichts, geht nach Pausiert und meldet „woanders geöffnet“.
-- [ ] **AC-66** GIVEN zwei Tabs auf einem Fake-Speicher, WHEN der zweite lädt und der erste danach ein Kommando gibt, THEN steht die höhere Generation vor dem ersten Lesen des zweiten Tabs fest, der erste lehnt mit `nicht_gesichert` ab, das Journal enthält keinen doppelten Log-Index, und ein Eintrag mit niedrigerer Generation als die `journal_basis` des Platzes wird beim Laden nicht wiedergegeben.
+- [x] **AC-45** GIVEN zwei Kern-Instanzen auf einem Fake-Speicher, WHEN die erste eine höhere Generation schreibt, THEN schreibt die zweite bei ihrem nächsten Versuch nichts, geht nach Pausiert und meldet „woanders geöffnet“.
+- [x] **AC-66** GIVEN zwei Tabs auf einem Fake-Speicher, WHEN der zweite lädt und der erste danach ein Kommando gibt, THEN steht die höhere Generation vor dem ersten Lesen des zweiten Tabs fest, der erste lehnt mit `nicht_gesichert` ab, das Journal enthält keinen doppelten Log-Index, und ein Eintrag mit niedrigerer Generation als die `journal_basis` des Platzes wird beim Laden nicht wiedergegeben.
 
 ---
 
@@ -73,7 +73,7 @@ Ein zweiter Tab beansprucht beim Laden die nächsthöhere Generation und gewinnt
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_zweite_instanz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/simulationskern/simulationskern_zweite_instanz_test.gd`, 5 Tests, grün
 
 ---
 
@@ -81,3 +81,15 @@ Ein zweiter Tab beansprucht beim Laden die nächsthöhere Generation und gewinnt
 
 - Depends on: `story-030-laden-und-journal-wiedergabe.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14. Suite 1658 Tests grün (Exit 0).
+
+- Neu: `src/kern/generation.gd` (`Generation`, Wächter des Kerns): hört `SpeicherPort.geschrieben`; `woanders_geoeffnet` bei irgendeinem Schreibauftrag setzt das Flag und sendet einmal `woanders_gemeldet`.
+- `src/kern/kern.gd`: Kern legt `Generation` in `_init` an; bei der Meldung `sichern_haengt()` (Pausiert, gesperrt bis Neuladen) und `kern_status().grund = &"woanders_geoeffnet"` (`Kern.GRUND_WOANDERS`); Zugriff `woanders_geoeffnet()`. In Laden ohne Zustandswirkung.
+- Bereits vorhanden und genutzt, nicht doppelt gebaut: Journal-Weg lehnt bei Nicht-ok mit `nicht_gesichert` ab (Story 027); `FakeSpeicher.teilen()` mit Wächter; `JournalWiedergabe.auswaehlen` filtert nach `journal_basis` (Story 030); `GruendungAblauf` L11 (Story 042, außerhalb).
+- Entscheidung: „woanders geöffnet“ nutzt die Sperre von „Sichern hängt“ (`KernZustand._haengt`), damit Zeigen und Rückfrage gesperrt sind, ohne `kern_zustand.gd` zu ändern; nur der Grund unterscheidet sich.
+- Offen: Gründung (`zur_gruendung`) hebt die Sperre auf; Behandlung bei „woanders“ gehört Story 042. Atomarität des echten Wächters: iPhone-Abbruchtest im Spielstand-Epic.
