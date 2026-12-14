@@ -103,7 +103,7 @@ func durchlauf(zustand: StringName, sichtbar: bool) -> void:
 		return
 	var reserve: int = 0
 	if kontrolle_darf and _prognose.erstanzeige():
-		reserve = mini(rest, ceili(rest * kontroll_anteil_min / 100.0))
+		reserve = mini(rest, (rest * kontroll_anteil_min + 99) / 100)
 	rest -= reserve
 	rest -= _verbrauch(_prognose, rest)
 	if kontrolle_darf:
