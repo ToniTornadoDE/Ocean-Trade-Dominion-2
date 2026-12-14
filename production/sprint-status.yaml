@@ -2054,7 +2054,7 @@ stories:
     name: "Formeln ereignis_index und hafen_wahl"
     file: "production/epics/ereignisse/story-004-formeln-index-und-hafenwahl.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-08; nach ereignisse-006"

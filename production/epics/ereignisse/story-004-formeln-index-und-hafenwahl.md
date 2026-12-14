@@ -1,12 +1,12 @@
 # Story 004: Formeln `ereignis_index` und `hafen_wahl`
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Jede Planung k zieht fünf Werte mit den Indizes `8·k + i`, i = 0 bis 4. Die Ha
 
 *Aus `design/gdd/ereignisse.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-1** GIVEN `EV-R0` und `ZW-Stub`, WHEN die Planung k läuft, THEN ruft sie `zufall_wert` genau fünfmal auf, mit den Indizes 8k bis 8k + 4 in dieser Reihenfolge und nie mit 8k + 5 bis 8k + 7. (k 0, i 0) ergibt 0, (0, 4) ergibt 4, (1, 0) ergibt 8, (5, 3) ergibt 43, (536 870 911, 4) ergibt 4 294 967 292. Über die Planungen 0 bis 99 steigt der Index streng.
-- [ ] **AC-2** GIVEN `FN-Welt12`, WHEN die Hafenwahl mit w_h und der freien Liste F rechnet, THEN gilt die Tabelle in AC-2 der GDD: 2 555 591 991 mit F 4–12 ergibt Index 5, Hafen 9; 0 ergibt 4; 2^32 − 1 ergibt 12; 2 147 483 648 mit F 1–12 (Dakar `aufkommen` 0) ergibt Index 6, Hafen 7; ein einziger freier Hafen 4 ergibt für jedes w_h Hafen 4.
+- [x] **AC-1** GIVEN `EV-R0` und `ZW-Stub`, WHEN die Planung k läuft, THEN ruft sie `zufall_wert` genau fünfmal auf, mit den Indizes 8k bis 8k + 4 in dieser Reihenfolge und nie mit 8k + 5 bis 8k + 7. (k 0, i 0) ergibt 0, (0, 4) ergibt 4, (1, 0) ergibt 8, (5, 3) ergibt 43, (536 870 911, 4) ergibt 4 294 967 292. Über die Planungen 0 bis 99 steigt der Index streng.
+- [x] **AC-2** GIVEN `FN-Welt12`, WHEN die Hafenwahl mit w_h und der freien Liste F rechnet, THEN gilt die Tabelle in AC-2 der GDD: 2 555 591 991 mit F 4–12 ergibt Index 5, Hafen 9; 0 ergibt 4; 2^32 − 1 ergibt 12; 2 147 483 648 mit F 1–12 (Dakar `aufkommen` 0) ergibt Index 6, Hafen 7; ein einziger freier Hafen 4 ergibt für jedes w_h Hafen 4.
 
 ---
 
@@ -72,7 +72,7 @@ Jede Planung k zieht fünf Werte mit den Indizes `8·k + i`, i = 0 bis 4. Die Ha
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_formel_index_hafen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ereignisse/ereignisse_formel_index_hafen_test.gd`, 7 Tests, grün (erst rot: Klasse fehlte)
 
 ---
 
@@ -80,3 +80,13 @@ Jede Planung k zieht fünf Werte mit den Indizes `8·k + i`, i = 0 bis 4. Die Ha
 
 - Depends on: `production/epics/ereignisse/story-003-testgeruest-fixtures-und-doubles.md`
 - Unlocks: `production/epics/ereignisse/story-007-weltplan-und-planen.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14 | **Kriterien**: 2/2
+
+- `EreignisFormeln` (statisch): `index(k, i) = 8k + i`, `hafen_index(w_h, n_f)`, `hafen_wahl(w_h, frei, fehler)`; Konstanten `ZIEHUNGEN` 5, `KEIN_HAFEN` -1. Die Wahl nutzt `Zufall.zufall_bereich`, ordnet eine Kopie der Liste nach Hafenkennung und ruft bei leerer Liste nichts.
+- AC-2: Die Story-Zeile „2^32 − 1 ergibt 12“ meint Hafen 12 (Index 8); maßgeblich ist die GDD-Tabelle (Index 8, Hafen 12 Perth). Der Test prüft diese.
+- AC-1: Die Fünferziehung im echten Ablauf prüft Story 007; hier belegt der ZwStub die Indexfolge.
