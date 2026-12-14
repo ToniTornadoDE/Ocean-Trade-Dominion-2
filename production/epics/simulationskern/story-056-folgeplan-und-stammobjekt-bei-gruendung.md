@@ -1,12 +1,12 @@
 # Story 056: Folgeplan nach Identität und Stammobjekt bei der Gründung
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14 (angelegt durch technical-director, Entscheidung TD 2026-12-14 in ereignisse/007)
+> **Last Updated**: 2026-12-14 (abgeschlossen; angelegt durch technical-director, Entscheidung TD 2026-12-14 in ereignisse/007)
 
 ## Context
 
@@ -16,7 +16,7 @@
 
 Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgeplan aus Commit 04d1e4be (`Kern.ereignisplan_anmelden`, `EreignisLauf._folge_einreihen`, `src/kern/ereignis_lauf.gd` Z. 220–228) reiht nach einem Ereignis nur spätere Einträge gleicher Art **und** gleicher Quelle ein. Damit wird `ereignis_beginn` nach `ereignis_planen` nie eingereiht (ereignisse/007 AC-10, ereignisse/008), und bei mehreren offenen Einträgen mit Quelle W wird doppelt eingereiht; `EreignisWarteschlange.planen` weist Duplikate nicht ab. Außerdem hat `startzustand_anlegen` keinen Weg zu `Besitz` (ereignisse/007 AC-8).
 
-**ADR Governing Implementation**: ADR-0005 §1 (Nachtrag 2026-12-14, Freigabe durch Nutzer offen); ADR-0001 Entscheidung 1 (Terminkalender-Lauf) und Entscheidung 7 (Gründung)
+**ADR Governing Implementation**: ADR-0005 §1 (Nachtrag 2026-12-14, vom Nutzer freigegeben am 2026-12-14); ADR-0001 Entscheidung 1 (Terminkalender-Lauf) und Entscheidung 7 (Gründung)
 **ADR Decision Summary**: Folgeplan reiht nach Identität `(art, quelle, nummer)` ein, was noch nicht in der Schlange steht und später als das laufende Ereignis liegt; `Gruendung.stammobjekt_vergeben` vergibt Stammobjekte nur während `startzustand_anlegen` aus dem `Besitz` der neuen Welt.
 **ADR Version**: 2026-12-14 (ADR-0005, Nachtrag offen)
 
@@ -31,7 +31,7 @@ Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgepl
 
 ## Acceptance Criteria
 
-- [x] **AC-1** (Folgeplan nach Identität) Nach jedem Ereignis eines Systems im Folgeplan reiht `EreignisLauf` jeden Eintrag aus `geplante_ereignisse()` ein, der (a) mit seiner Identität `(art, quelle, nummer)` nicht in der Warteschlange steht, (b) nicht das laufende Ereignis ist und (c) einen Schlüssel größer als den des laufenden hat. Die Phase kommt je Art aus `ereignisphasen()` (der Lauf erhält die Tabelle vom Kern); fehlt sie, meldet der Kern `ereignisphase_fehlt` wie `_plan_einreihen`. Einträge, die (a), (b) oder (c) verletzen, entfallen ohne Fehlerzähler. Tests mit einem Testsystem:
+- [x] **AC-1** (Folgeplan nach Identität) Nach jedem Ereignis eines Systems im Folgeplan reiht `EreignisLauf` jeden Eintrag aus `geplante_ereignisse()` ein, der (a) mit seiner Identität `(art, quelle, nummer)` nicht in der Warteschlange steht, (b) nicht das laufende Ereignis ist und (c) einen Schlüssel größer als den des laufenden hat. Die Phase kommt je Art aus `ereignisphasen()` (der Lauf erhält die Tabelle vom Kern); fehlt sie, meldet der Kern `ereignisphase_fehlt` wie `_plan_einreihen`. Einträge, die (a), (b) oder (c) verletzen, entfallen ohne Fehlerzähler. **Abweichung zu (b)** (umgesetzt 2026-12-14): Eine Identitätssperre für das laufende Ereignis gibt es nicht. Das laufende Ereignis fällt über (c) weg (sein Schlüssel ist nicht größer als der laufende); ein späterer Eintrag derselben Identität wird eingereiht, weil Fracht seinen Folgetermin mit gleicher Art, Quelle und `nummer` 0 plant (`test_acb2_*`). Tests mit einem Testsystem:
   - Nach Ereignis X (Art `x`) erscheint ein später geplantes Ereignis der Art `y` derselben Quelle in der Schlange (heute nicht).
   - Zwei offene Einträge gleicher Art und Quelle W mit `nummer` 3 und 4: nach einem weiteren Ereignis steht jeder genau einmal in der Schlange (heute doppelt).
   - Ein Eintrag, der wegen der Höchstzahl je Sekunde verschoben wurde (`zeit` + 1 in der Schlange, alte Zeit in `geplante_ereignisse()`), wird nicht ein zweites Mal eingereiht.
@@ -82,9 +82,23 @@ Angelegt am 2026-12-14 nach dem Befund von Bahn V zu ereignisse/007. Der Folgepl
 
 ---
 
-## Completion Notes (Entwurf, 2026-12-14)
+## Completion Notes
 
-- Umgesetzt: `EreignisWarteschlange.enthaelt` mit Index (Anzahl je Identität; gepflegt in `planen`, `entnehmen`, `duplizieren`; Laden und `schlange_neu` laufen über `planen`); `EreignisLauf.phasen_setzen` und neues `_folge_einreihen`; `Kern` bindet Phasen und Melder `ereignisphase_fehlt`; `Gruendung.stammobjekt_vergeben/binden/loesen`; `GruendungAblauf.welt_bindung_setzen`.
-- Abweichung: Bedingung (b) „nicht das laufende Ereignis“ ist nur über den Schlüssel (c) umgesetzt, nicht über die Identität. Fracht plant den Folgetermin mit gleicher Identität (nummer 0, gleiche Quelle, späterer Termin); eine Identitätssperre bricht `test_acb2_*`. Das laufende Ereignis selbst fällt durch (c) weg. ADR-0005-Nachtrag und Story-Text bitte angleichen.
-- Fork: `phasen_setzen` wird kopiert, der Melder nicht; im Fork zählt eine fehlende Phase E des Forks.
-- Offen: /code-review und /story-done nicht ausgeführt; Freigabe des ADR-0005-Nachtrags steht aus.
+**Completed**: 2026-12-14
+**Criteria**: 3/3 passing (AC-1 bis AC-3 je durch Tests belegt, siehe Traceability unten)
+**Deviations**: ADVISORY: Bedingung (b) ohne Identitätssperre, nur über (c); ADR-0005-Nachtrag und Story-Text gleicht der technical-director an. Der Nachtrag ist vom Nutzer am 2026-12-14 freigegeben (Commit bf90f709).
+**Test Evidence**: `tests/unit/simulationskern/simulationskern_folgeplan_test.gd` (13 Fälle), `tests/integration/simulationskern/simulationskern_gruendung_stammobjekt_test.gd` (4 Fälle); `test_acb2_*` und Golden Run unverändert grün; Gesamtsuite grün.
+**Reviewed by**: self, no independent review (kein Agent-Start möglich; /code-review als Selbstprüfung: Verdict APPROVED WITH SUGGESTIONS)
+**Run result**: N/A — Logic-Story ohne beobachtbare Oberfläche.
+
+Traceability: AC-1 `simulationskern_folgeplan_test.gd::test_ac1_*`; AC-2 `::test_ac2_*` plus `fracht_kern_anbindung_test.gd::test_acb2_*`; AC-3 `simulationskern_gruendung_stammobjekt_test.gd::test_ac3_*`.
+
+Umsetzung: `EreignisWarteschlange.enthaelt` mit Index (Anzahl je Identität); `EreignisLauf.phasen_setzen` und neues `_folge_einreihen`; `Kern` bindet Phasen und Melder `ereignisphase_fehlt`; `Gruendung.stammobjekt_vergeben/binden/loesen`; `GruendungAblauf.welt_bindung_setzen`.
+
+Review-Vorschläge (nicht umgesetzt): `Besitz.stammobjekt_vergeben` bei ungültigem Besitzer meldet über denselben Zähler; ein Test für `ereignisphase_fehlt` über den echten Kern (Melder, nicht nur Lauf) fehlt.
+
+## Calls beyond the design
+- Fork-Lauf erbt die Phasentabelle, nicht den Melder; fehlende Phase zählt E des Forks (`src/kern/ereignis_lauf.gd`) · kept 2026-12-14
+- `Gruendung.loesen()` löst nur den `Besitz`, der Fehlerzähler bleibt, damit ein Aufruf nach dem Hook E erhöht (`src/kern/gruendung.gd`) · kept 2026-12-14
+- Index zählt Anzahl je Identität, weil `planen` Duplikate nicht abweist (`src/kern/ereignis_warteschlange.gd`) · kept 2026-12-14
+- Eintrag ohne Phase in `ereignisphasen()` wird nicht eingereiht und über `ereignisphase_fehlt` gemeldet (`src/kern/kern.gd`) · kept 2026-12-14
