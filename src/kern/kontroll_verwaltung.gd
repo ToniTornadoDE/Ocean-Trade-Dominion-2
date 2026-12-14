@@ -163,6 +163,22 @@ func versuch_beendet(t_z: int, eingriff_id: int) -> void:
 		auftrag.status = STATUS_FERTIG
 
 
+## Setzt den Halt der offenen Aufträge des Fensters [param t_z], die noch keinen haben (Story 054 AC-B11,
+## ADR-0006 §3): [param t_s] ist das Ende des Fensters, [param vor_log_index] -1 (Form a, Sekundenende) oder
+## der Log-Index des neuen Eingriffs (Form b). Jeder Auftrag erhält eine eigene [HaltMarke]. Gibt die Zahl
+## der gesetzten Halte zurück; ein vorhandener Halt bleibt unberührt.
+func halte_setzen(t_z: int, t_s: int, vor_log_index: int) -> int:
+	var gesetzt: int = 0
+	for auftrag: KontrollAuftrag in _auftraege:
+		if auftrag.t_z != t_z or auftrag.status != STATUS_OFFEN or auftrag.halt != null:
+			continue
+		auftrag.halt = HaltMarke.new()
+		auftrag.halt.t_s = t_s
+		auftrag.halt.vor_log_index = vor_log_index
+		gesetzt += 1
+	return gesetzt
+
+
 ## Zahl der gehaltenen Zwischenstände; nie größer als [member zwischenstand_max].
 func zwischenstand_anzahl() -> int:
 	return _zwischenstaende.size()

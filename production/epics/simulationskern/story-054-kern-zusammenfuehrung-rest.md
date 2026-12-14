@@ -30,9 +30,9 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 
 - [ ] **AC-B8** (Koordinator 2026-12-14, aus spielstand/047) Der Schalter `Kern.log_voll` (Standard false; true schreibt das ganze Log statt ab `log_beginn` nach Regel 14) ist für Golden-Run und CI-Bau verdrahtet oder bewusst aus `KernEinstellungen` gesteuert; ein Test belegt, dass der Golden-Run-Bau ihn so setzt, wie sk/043 es erwartet.
 - [x] **AC-B9** (Koordinator 2026-12-14, aus Teil A) Das Schreibergebnis `woanders_geoeffnet` von `welt_anlegen` erreicht `Generation` (heute hört `Generation` nur auf `geschrieben`, `GruendungAblauf` nur auf `welt_angelegt`): GIVEN eine Gründung, deren `welt_anlegen` mit „woanders“ endet, THEN geht der Kern nach Pausiert mit `GRUND_WOANDERS`, und `Generation` meldet genau einmal.
-- [ ] **AC-B10** (Koordinator 2026-12-14, aus Teil B) `Nachholen.scheibe_rechnen` nimmt ein Budget je Aufruf an, damit der Hauptrechner des `RechenPlaner` seinen Anteil nicht über den Vorlauf hinaus überzieht; Test: bei `vorlauf_anteil` 50 rechnet der Hauptrechner je Scheibe höchstens die Hälfte des Budgets (Änderung in `src/kern/nachholen.gd`).
-- [ ] **AC-B11** (aus Teil B) Der Kern setzt `KontrollAuftrag.halt` selbst und schließt Fenster auch im Nachholen (`rechnen_bis` bzw. Fenstergrenze), sodass AC-70 am echten Kern ohne von Hand gesetzte Halte belegt ist.
-- [ ] **AC-B12** (aus Teil B) `HauptRechner.hat_arbeit` gilt auch in Live, sobald der Kern einen Live-Ereignislauf hat; dazu ein Test für die Reihenfolge Nachholen vor Kontrolle.
+- [x] **AC-B10** (Koordinator 2026-12-14, aus Teil B) `Nachholen.scheibe_rechnen` nimmt ein Budget je Aufruf an, damit der Hauptrechner des `RechenPlaner` seinen Anteil nicht über den Vorlauf hinaus überzieht; Test: bei `vorlauf_anteil` 50 rechnet der Hauptrechner je Scheibe höchstens die Hälfte des Budgets (Änderung in `src/kern/nachholen.gd`).
+- [x] **AC-B11** (aus Teil B) Der Kern setzt `KontrollAuftrag.halt` selbst und schließt Fenster auch im Nachholen (`rechnen_bis` bzw. Fenstergrenze), sodass AC-70 am echten Kern ohne von Hand gesetzte Halte belegt ist.
+- [x] **AC-B12** (aus Teil B) `HauptRechner.hat_arbeit` gilt auch in Live, sobald der Kern einen Live-Ereignislauf hat; dazu ein Test für die Reihenfolge Nachholen vor Kontrolle.
 - [x] **AC-B13** (aus 050 Teil C) Laden und Gründung geben den Welt-Seed an den Kern (`welt_seed_setzen` entfällt als vorläufiger Setter oder wird aus dem Ladeweg gerufen); bei der Gründung startet der Zufall neu, und der Zufallszustand steht im Spielstand, sodass ein geladener Stand denselben Zufall zieht wie der ununterbrochene Lauf.
 - [ ] **AC-B14** (aus 050 AC-B5 (d)) `RegelWechsel.journal_anwenden` prüft die Gültigkeit eines Journal-Kommandos zum Zeitpunkt seines Laufs statt beim Laden (Vorprüfung im `EreignisLauf` vor `kommando_anwenden`); offen ist, wie ein dann verworfenes Kommando aus dem schon vergebenen Log-Index verschwindet (Log-Eintrag entfällt laut Story 041).
 - [ ] **AC-B15** (aus 050 AC-B5 (b)) Der Kern meldet Aufträge, die nur in den Fensterdaten des Nachweises stehen, als `kontrolle_nicht_ermittelt`; dazu braucht `NachweisPort` ein festes Format der Fensterdaten, und `Spielstand.lade_stand_bauen` muss `LadeStand.fensterdaten` füllen (spielstand-Lane).
@@ -43,15 +43,16 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 - [ ] **AC-B20** (Review Sprint 14, aus 050 Teil D) `Kern._auf_laden_bereit` schlüsselt die Warteschlange bei geänderten Regeldaten nur um, wenn `Regeldaten.ereignisphasen()` nicht leer ist; fehlt die Tabelle (oder `_regeln` null), bleiben die alten Schlüssel ohne Fehlermeldung. Bei geänderter Version und leerer Phasentabelle ein Startfehler über den FehlerPort; Test dazu.
 - [ ] **AC-B21** (Review Sprint 14, aus spielstand/047) `Kern._log_beginn_bestimmen` dupliziert die Formel aus `Journal.log_beginn` (`src/spielstand/journal.gd`) und klemmt zusätzlich auf den geladenen `log_beginn`. Nach einem Laden kennt die neue `KontrollVerwaltung` die Starts der Aufträge aus dem Platz nicht (AC-B15), `log_beginn` springt dann auf `log_ende`, und ein offener Auftrag verliert sein Log. Formel an einer Stelle halten und den Fall „Laden, dann sichern“ mit offenem Auftrag testen.
 - [ ] **AC-B22** (Rest von AC-B13, Koordinator 2026-12-14) Der erste Platz einer neuen Welt trägt den Abschnitt `kern` mit Seed und Zufall (`GruendungAblauf.kern_hilfen_setzen`, Haken `kern_werte`, heute ungebunden, weil die `BrueckenPort` in `spielstand_kern_neue_welt_test.gd` für `kern` keine Version kennt). Dazu je ein Test: Gründen, dann Laden zieht denselben Zufall wie der ununterbrochene Lauf; `Kern._auf_laden_bereit` übernimmt Seed und Zufall aus dem `LadeStand`; `Spielstand._kern_uebernehmen` füllt beide Felder.
+- [ ] **AC-B23** (Rest aus Teil B, Koordinator 2026-12-14) Ein Kontrollauftrag, den der Nachweis erst nach dem Fensterende ablegt, erhält einen Halt; die `Nachholen`-Sicherung am Ereignisrand (`_sicherung_pruefen`) beim Aufholen in Live ist getestet; der Kern liest `live_rueckstand_max_s` aus Klasse B statt über `rueckstand_max_setzen`.
 
 ## Files
 
-- `src/kern/kern.gd`, `src/kern/nachholen.gd`, `src/kern/kontroll_verwaltung.gd`, `src/kern/generation.gd`, `src/kern/gruendung_ablauf.gd`
+- `src/kern/kern.gd`, `src/kern/nachholen.gd`, `src/kern/kontroll_verwaltung.gd`, `src/kern/zwischenstand_ablauf.gd`, `src/kern/generation.gd`, `src/kern/gruendung_ablauf.gd`
 - Tests unter `tests/integration/simulationskern/`
 
 ## Test Evidence
 
-**Status**: Teil A: `tests/integration/simulationskern/simulationskern_kern_zusammenfuehrung_a_test.gd` (6 Tests)
+**Status**: Teil A: `tests/integration/simulationskern/simulationskern_kern_zusammenfuehrung_a_test.gd` (6 Tests); Teil B: `tests/integration/simulationskern/simulationskern_kern_zusammenfuehrung_b_test.gd` (5 Tests)
 
 ## Completion Notes
 
@@ -61,3 +62,10 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 - B18: `Ereignisstrom` merkt die Bemessung (auch ohne Abnehmer), `abonnieren` bemisst sofort; `GruendungAblauf._beenden` ruft vor dem Nachholen `_strom_bemessen` über `kern_hilfen_setzen`.
 - B13: Kern setzt Seed und frischen Zufall bei Gründung und aus dem `LadeStand` beim Laden. Entscheidung nach Empfehlung: Seed und Zufall stehen im Abschnitt `kern`, `VERSION` 3, nur in der Platz-Sicht (wie die Log-Grenzen, Prüfsummen-Sicht unverändert; das Versionswort geht trotzdem in die Prüfsumme; keine gepinnten Prüfsummen in Tests gefunden). `ZufallZustand.als_liste/aus_liste`, `KernAbschnitt.lesen` erkennt v1/v2/v3.
 - OFFEN: Der Gründungsplatz trägt noch keinen Abschnitt `kern` (der fremde Test `spielstand_kern_neue_welt_test.gd` kennt dafür keine Version; Brücke/host/009). `GruendungAblauf` hat den Haken `kern_werte`, der Kern bindet ihn noch nicht. Ladeweg (`_auf_laden_bereit` übernimmt Seed/Zufall) ohne eigenen Kern-Test; nur `KernAbschnitt`-Rundlauf belegt. Berührt AC-B17 (VERSION 3).
+
+### Teil B (S15-01b, 2026-12-14): AC-B10, AC-B11, AC-B12
+
+- B10: `Nachholen.scheibe_rechnen(budget_us: int = -1)`; unter 0 gilt das Budget des Ports. `Kern._haupt_rechnen` reicht das Budget des Planers durch. `RechenPlaner` unverändert (er übergab schon den Rest nach dem Vorlauf).
+- B11: `KontrollVerwaltung.halte_setzen`; `ZwischenstandAblauf.fenster_beenden/fenster_grenze_s` (neu, `rechnen_bis` nutzt sie) setzen die Halte bei Fensterende (Form a) und neuem Besuch (Form b). `Nachholen.fenster_anbinden` rechnet bis zur Fenstergrenze, ruft das Beenden und rechnet weiter; der Kern bindet es in `_maschine_bauen`. Entscheidung: `zwischenstand_ablauf.gd` mit angefasst (nicht in der Bahnliste), weil dort die Fensterenden entstehen.
+- B12: `_haupt_hat_arbeit` gilt auch in Live (Spielzeit hinter Zielzeit); die Scheibe holt den Rückstand vor der Kontrolle nach. Das Sichern am Nachholende gilt nur im Zustand Nachholen.
+- OFFEN: Ein Auftrag, den der Nachweis nach dem Fensterende ablegt, bekommt keinen Halt (nur Aufträge des Fensters zum Zeitpunkt des Endes). Einträge der laufenden Sekunde laufen in Live erst, wenn die Uhr weiterrückt. Ladeweg setzt keine Halte (AC-B15).

@@ -420,15 +420,22 @@ func bild() -> void:
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
 
 
-# Hat der Hauptverlauf im Nachholen Arbeit? Nicht, solange die Journal-Frist sperrt.
+# Hat der Hauptverlauf Arbeit? Im Nachholen und (AC-B12) in Live, sobald der Kern einen Ereignislauf hat: Spielzeit
+# hinter der Zielzeit (Einträge der laufenden Sekunde laufen, sobald die Uhr weiterrückt). Nicht, solange die
+# Journal-Frist sperrt.
 func _haupt_hat_arbeit() -> bool:
-	if _nachholen == null or _zustand.zustand() != KernZustand.NACHHOLEN or _frist_sperrt():
+	if _nachholen == null or _lauf == null or _frist_sperrt():
+		return false
+	var zustand: StringName = _zustand.zustand()
+	if zustand != KernZustand.NACHHOLEN and zustand != KernZustand.LIVE:
 		return false
 	return _nachholen.laeuft() or zielzeit_s() > _spielzeit.sekunden()
 
 
-# Rechnet eine Scheibe des echten Nachholens (beginnt es bei Bedarf) und meldet die gemessenen Mikrosekunden.
-func _haupt_rechnen(_budget_us: int) -> int:
+# Rechnet eine Scheibe des echten Nachholens (beginnt es bei Bedarf) mit dem Budget des Planers (AC-B10) und
+# meldet die gemessenen Mikrosekunden. In Live holt dieselbe Scheibe den kleinen Rückstand auf; das Sichern am Ende
+# des Nachholens (Regel 7) gilt nur im Zustand Nachholen.
+func _haupt_rechnen(budget_us: int) -> int:
 	var anfang_us: int = _scheiben.messen_us()
 	if not _nachholen.laeuft():
 		_nachholen_gestartet = true
@@ -436,8 +443,10 @@ func _haupt_rechnen(_budget_us: int) -> int:
 		if not _nachholen.starten(zielzeit_s()):
 			return 0
 	var war_laufend: bool = _nachholen.laeuft()
-	_nachholen.scheibe_rechnen()
-	_nachholen_ende_sichern(war_laufend)
+	var im_nachholen: bool = _zustand.zustand() == KernZustand.NACHHOLEN
+	_nachholen.scheibe_rechnen(budget_us)
+	if im_nachholen:
+		_nachholen_ende_sichern(war_laufend)
 	return maxi(0, _scheiben.messen_us() - anfang_us)
 
 
@@ -1025,6 +1034,8 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	if _sichtbar_bekannt:
 		_nachholen.sichtbare_zeit_setzen(_sichtbar_ms)
 	_nachholen.strom_setzen(_strom)
+	if _zwischenstand != null:
+		_nachholen.fenster_anbinden(_zwischenstand.fenster_grenze_s, _zwischenstand.fenster_beenden)
 	_sicherung_binden()
 	_planer_verdrahten()
 

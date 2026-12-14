@@ -189,23 +189,44 @@ func rechnen_bis(ziel_s: int) -> bool:
 		return false
 	var gemeldet: bool = false
 	if _fenster.ist_offen():
-		var grenze: int = _fenster.t_ende() if _fenster.t_ende() >= 0 else _fenster.grenze_s()
+		var grenze: int = fenster_grenze_s()
 		if grenze <= ziel_s:
 			_verlauf.lauf.bis(grenze)
-			_fenster.schliessen(grenze)
-			if _nachweis != null:
-				_nachweis.fensterende_erreicht(grenze, -1, _sichten)
+			fenster_beenden(grenze)
 			gemeldet = true
 	_verlauf.lauf.bis(ziel_s)
 	return gemeldet
 
 
+## Spielzeit, an der das offene Fenster endet (festes Ende, sonst Zwischenstand plus `fenster_max_s`); -1 ohne
+## offenes Fenster. Das Nachholen fragt sie (Story 054 AC-B11).
+func fenster_grenze_s() -> int:
+	if not _fenster.ist_offen():
+		return -1
+	return _fenster.t_ende() if _fenster.t_ende() >= 0 else _fenster.grenze_s()
+
+
+## Schließt das offene Fenster an [param grenze_s] (Form a): Der Nachweis sichert den Hauptwert über
+## [method NachweisPort.fensterende_erreicht], und die Aufträge des Fensters erhalten ihren Halt. Der Aufrufer hat
+## vorher alle Ereignisse und Kommandos bis zur Grenze gerechnet. Ohne offenes Fenster geschieht nichts.
+func fenster_beenden(grenze_s: int) -> void:
+	if not _fenster.ist_offen():
+		return
+	var t_z: int = _fenster.t_z()
+	_fenster.schliessen(grenze_s)
+	if _nachweis != null:
+		_nachweis.fensterende_erreicht(grenze_s, -1, _sichten)
+	_verwaltung.halte_setzen(t_z, grenze_s, -1)
+
+
 func _zwischenstand_anlegen(t: int, log_index: int, max_s: int) -> void:
 	if _fenster.ist_offen():
 		var fest: bool = _fenster.t_ende() >= 0
+		var t_z_alt: int = _fenster.t_z()
 		var ende: int = _fenster.schliessen(t)
 		if _nachweis != null:
 			_nachweis.fensterende_erreicht(ende, -1 if fest else log_index, _sichten)
+		_verwaltung.halte_setzen(t_z_alt, ende, -1 if fest else log_index)
 	var fork: KernFork = KernFork.erzeugen(&"zwischenstand", KernFork.KEIN_ERSATZ, _verlauf)
 	_verwaltung.zwischenstand_anlegen(fork, log_index)
 	if _nachweis != null:

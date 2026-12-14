@@ -33,6 +33,9 @@ var _je_scheibe: Array[int] = []
 var _pruefungen: int = 0
 var _verstoesse: Array[String] = []
 var _strom: Ereignisstrom = null
+# Fenster-Seam (Story 054 B): Grenze des offenen Fensters und Abschluss an dieser Grenze.
+var _fenster_grenze: Callable = Callable()
+var _fenster_beenden: Callable = Callable()
 # Sicherungs-Seam (Story 048): Haken, Frist in ms, Journal-Weg und Stand der sichtbaren Zeit.
 var _sicherung: Callable = Callable()
 var _sicherung_frist_ms: int = 0
@@ -68,6 +71,16 @@ func _init(lauf: EreignisLauf, spielzeit: Spielzeit, scheibe: ScheibenPort, zust
 ## keinen Gegendruck.
 func strom_setzen(strom: Ereignisstrom) -> void:
 	_strom = strom
+
+
+## Hängt das offene Fenster an (Story 054 Teil B, GDD Regel 17). [param grenze]
+## ([code]func() -> int[/code]) liefert die Spielzeit, an der das offene Fenster endet, -1 ohne offenes Fenster.
+## Liegt sie vor der Zielzeit, rechnet eine Scheibe bis zu ihr (alle Ereignisse und Kommandos dieser Sekunde,
+## kein späteres), ruft [param beenden] ([code]func(grenze_s: int) -> void[/code]) und rechnet weiter: Das Fenster
+## endet im Nachholen an derselben Stelle wie live und gibt den Aufträgen ihren Halt.
+func fenster_anbinden(grenze: Callable, beenden: Callable) -> void:
+	_fenster_grenze = grenze
+	_fenster_beenden = beenden
 
 
 ## Hängt den Sicherungs-Haken an (Story 048, GDD Edge Case Tab-Abbruch im Nachholen). [param haken]
@@ -137,11 +150,18 @@ func laeuft() -> bool:
 ## Rechnet eine Scheibe und gibt die Zahl der darin gelaufenen Ereignisse und Kommandos zurück;
 ## ohne laufendes Nachholen 0 und ohne Wirkung. Endet das Nachholen in dieser Scheibe, springt die
 ## Spielzeit auf die Zielzeit und der Zustand geht nach Live.
-func scheibe_rechnen() -> int:
+##
+## [param budget_us] ist das Budget dieses Aufrufs in Mikrosekunden (Story 054 AC-B10, GDD Formel
+## [code]scheiben_budget[/code]). Ein Wert unter 0 (Standard) nimmt das Budget des [ScheibenPort]. Der
+## [RechenPlaner] übergibt seinen Anteil: Nach dem Anteil des Nachweis-Vorlaufs bleibt dem Hauptrechner nur
+## der Rest, und er überzieht ihn höchstens um den letzten Eintrag (Ereignisrand). 0 gibt trotzdem einen Eintrag
+## (Fortschritt), wie beim Budget des Ports.
+func scheibe_rechnen(budget_us: int = -1) -> int:
 	if not _laeuft:
 		return 0
 	var anfang_us: int = _scheibe.messen_us()
-	var budget_us: int = _scheibe.budget_us()
+	if budget_us < 0:
+		budget_us = _scheibe.budget_us()
 	var gelaufen: int = 0
 	var fertig: bool = false
 	while true:
@@ -149,8 +169,20 @@ func scheibe_rechnen() -> int:
 			if gelaufen == 0:
 				return 0
 			break
-		var ergebnis: int = _lauf.schritt(_ziel_s)
+		var grenze_s: int = _fenster_grenze.call() if _fenster_grenze.is_valid() else -1
+		var bis_s: int = _ziel_s
+		if grenze_s >= 0 and grenze_s < _ziel_s:
+			bis_s = grenze_s
+		var ergebnis: int = _lauf.schritt(bis_s)
 		if ergebnis == EreignisLauf.SCHRITT_NICHTS:
+			if bis_s < _ziel_s:
+				# Fenstergrenze: Alles bis zu ihr ist gelaufen; das Fenster endet, dann geht es weiter.
+				_spielzeit.vorruecken_auf(bis_s)
+				_fenster_beenden.call(bis_s)
+				if int(_fenster_grenze.call()) == grenze_s:
+					# Das Fenster blieb offen: nicht endlos wiederholen, die Scheibe endet.
+					break
+				continue
 			fertig = true
 			break
 		if ergebnis == EreignisLauf.SCHRITT_GELAUFEN:
