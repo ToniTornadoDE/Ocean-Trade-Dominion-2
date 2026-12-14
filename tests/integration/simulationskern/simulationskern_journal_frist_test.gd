@@ -149,24 +149,22 @@ func test_gegenprobe_antwortet_der_speicher_bleibt_der_kern_live() -> void:
 	assert_int(_neu_laden()).is_equal(1)
 
 
-func test_auftrags_id_minus_eins_wird_von_der_frist_abgefangen() -> void:
-	# Review-Punkt: Rückgabe -1 kollidierte mit dem Sentinel; jetzt endet das Warten nur durch Frist.
+func test_auftrags_id_minus_eins_gilt_sofort_als_gescheitert() -> void:
+	# AC-B5 (fracht/026, TD 2026-12-14): Eine Auftrags-ID unter 0 ist „nicht angenommen“; der Weg wartet nicht.
 	var speicher: OhneAuftrag = OhneAuftrag.new()
 	_weg = JournalWeg.new(speicher)
 	assert_bool(_weg.wartet()).is_false()
 	_weg.anhaengen(0, _kommando())
-	assert_bool(_weg.wartet()).is_true()
+	assert_bool(_weg.wartet()).is_false()
+	assert_bool(_weg.gesichert()).is_false()
 	speicher.geschrieben.emit(-1, &"ok")
-	assert_bool(_weg.wartet()).is_true()
+	assert_bool(_weg.wartet()).is_false()
+	assert_bool(_weg.gesichert()).is_false()
 	var frist: JournalFrist = JournalFrist.new(FRIST_MS, _kern.zustandsmaschine(), _weg)
 	assert_bool(frist.offen()).is_false()
-	_weg.haengt_setzen()
-	assert_bool(_weg.haengt()).is_true()
-	speicher.geschrieben.emit(1, &"ok")
-	assert_bool(_weg.wartet()).is_true()
 
 
-func test_minus_eins_laeuft_ueber_die_frist_in_sichern_haengt() -> void:
+func test_minus_eins_haengt_keine_frist_auf_und_pausiert_den_kern_nicht() -> void:
 	var speicher: OhneAuftrag = OhneAuftrag.new()
 	var systeme: Array[Fachsystem] = [Stub.new(&"wirtschaft")]
 	var zeit: Spielzeit = _kern.spielzeit_zustand()
@@ -176,11 +174,12 @@ func test_minus_eins_laeuft_ueber_die_frist_in_sichern_haengt() -> void:
 			Fehlerzaehler.new(), _kern.zustandsmaschine(), _sz.uhr, RUECKSTAND_MAX_S, weg)
 	var frist: JournalFrist = JournalFrist.new(FRIST_MS, _kern.zustandsmaschine(), weg)
 	frist.zeit_setzen(0)
-	assert_bool(dienst.kommando_senden(_kommando()).offen).is_true()
-	assert_bool(frist.offen()).is_true()
+	dienst.kommando_senden(_kommando())
+	assert_bool(weg.wartet()).is_false()
+	assert_bool(frist.offen()).is_false()
 	frist.zeit_setzen(FRIST_MS + 1)
-	assert_str(String(_kern.zustand())).is_equal("pausiert")
-	assert_bool(weg.haengt()).is_true()
+	assert_bool(weg.haengt()).is_false()
+	assert_str(String(_kern.zustand())).is_not_equal("pausiert")
 
 
 # --- AC-77 ---

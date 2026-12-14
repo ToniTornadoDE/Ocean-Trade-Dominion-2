@@ -49,6 +49,9 @@ var _sonde: EreignisKostenSonde = null
 var _kommando_haken: Callable = Callable()
 # Vorprüfung eines Journal-Kommandos zum Zeitpunkt seines Laufs (Story 054, AC-B14); ungültig im Lauf ohne sie.
 var _journal_pruefung: Callable = Callable()
+# Schlüssel der Systeme, deren nächstes Ereignis gleicher Art und Quelle der Lauf nach jedem Ereignis einreiht
+# (fracht/026 AC-B2); leer im Lauf ohne Folgeplan. Der Kern setzt es, ein Fork erbt es.
+var _folgeplan: Array[StringName] = []
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -68,6 +71,13 @@ func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehler
 		for art: StringName in system.kommandoarten():
 			if not _besitzer_kommando.has(art):
 				_besitzer_kommando[art] = system
+
+
+## Setzt die Schlüssel der Systeme mit Folgeplan: Nach jedem Ereignis eines solchen Systems reiht der Lauf dessen
+## `geplante_ereignisse()` ein, soweit sie Art und Quelle des gelaufenen Ereignisses tragen und später liegen
+## (fracht/026 AC-B2). Die Phase ist die des gelaufenen Ereignisses.
+func folgeplan_setzen(schluessel: Array[StringName]) -> void:
+	_folgeplan = schluessel.duplicate()
 
 
 ## Hängt den Ereignisstrom des Hauptverlaufs an (Regel 24): Jedes gelaufene Ereignis und jedes
@@ -187,24 +197,35 @@ func _eintrag_abarbeiten() -> bool:
 		_nach_naechster_sekunde_verschieben(ereignis, phase, sekunde)
 	else:
 		_zaehl_anzahl += 1
-		gelaufen = _ereignis_ausfuehren(ereignis)
+		gelaufen = _ereignis_ausfuehren(ereignis, phase)
 	_schlange.laufendes_beenden()
 	return gelaufen
 
 
-func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
+func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	if not _besitzer_ereignis.has(ereignis.art):
 		_fehler.erhoehen()
 		return false
 	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
 	var start_us: int = _sonde.beginnen() if _sonde != null else EreignisKostenSonde.KEIN_START
 	system.ereignis_behandeln(ereignis)
+	_folge_einreihen(system, ereignis, phase)
 	if _strom != null:
 		_strom.ereignis_aufnehmen(ereignis)
 	_abschluss_melden()
 	if _sonde != null:
 		_sonde.beenden(ereignis.art, start_us)
 	return true
+
+
+# Reiht das Folgeereignis gleicher Art und Quelle ein, wenn das System im Folgeplan steht und es später liegt.
+func _folge_einreihen(system: Fachsystem, ereignis: Ereignis, phase: int) -> void:
+	if _folgeplan.is_empty() or not _folgeplan.has(system.schluessel()) \
+			or not system.has_method(&"geplante_ereignisse"):
+		return
+	for geplant: Ereignis in system.call(&"geplante_ereignisse") as Array[Ereignis]:
+		if geplant.art == ereignis.art and geplant.quelle == ereignis.quelle and geplant.zeit > ereignis.zeit:
+			_schlange.planen(geplant, phase, _fehler)
 
 
 # Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Ein verworfenes
@@ -262,4 +283,5 @@ func duplizieren(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: 
 		kopie._kommandos[log_index] = KommandoLog.kopiere_kommando(_kommandos[log_index] as Kommando)
 	kopie._zaehl_sekunde = _zaehl_sekunde
 	kopie._zaehl_anzahl = _zaehl_anzahl
+	kopie._folgeplan = _folgeplan.duplicate()
 	return kopie

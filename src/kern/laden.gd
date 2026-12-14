@@ -133,6 +133,12 @@ func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int) -> vo
 	_im_aufruf = true
 	var id: int = _speicher.platz_schreiben(abschnitte, kopf)
 	_im_aufruf = false
+	if id < 0:
+		# Der Speicher nahm den Auftrag nicht an (fracht/026 AC-B5): wie `gescheitert`, nichts bleibt offen.
+		_vorab.clear()
+		platz_beantwortet.emit(false)
+		_nicht_gesichert = true
+		return
 	_offen[id] = log_ende
 	var antworten: Array[Array] = _vorab.duplicate()
 	_vorab.clear()

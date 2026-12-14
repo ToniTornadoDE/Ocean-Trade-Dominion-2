@@ -8,7 +8,7 @@
 ## [SpielstandGruendung] weiter. Ergebnisse gehen über die Signale des Ports an den Kern zurück; bestätigt die
 ## Gründung die Welt, ruft die Brücke [method Spielstand.welt_bestaetigt].
 ##
-## Die Brücke hat keinen FehlerPort: Ohne Schreiber, Journal oder Gründung liefern die Wege -1 und melden nichts.
+## Die Brücke hat keinen FehlerPort: Ohne Schreiber, Journal oder Gründung liefern die Wege -1 und melden an die Senke ([method senke_setzen]).
 ## Der Kern erkennt das am Rückgabewert.
 ##
 ## Nicht Teil dieser Brücke (offen): [method laden_starten] (die Lade-Pipeline wird vom Host verdrahtet) und
@@ -22,6 +22,8 @@ var _module: Callable
 var _eigene: Dictionary
 var _generation: int
 var _zuletzt_gebaut: Dictionary = {}
+## Diagnose-Senke `func(weg: StringName) -> void`; Standard `push_warning`. Kein FehlerPort (E steht in der Prüfsumme).
+var _senke: Callable = Callable()
 
 
 ## [param module] ([code]func() -> Array[Fachsystem][/code]) liefert die Module des Kerns beim Schreiben, denn sie
@@ -56,11 +58,25 @@ func laden_starten(_regeln: Regeldaten) -> void:
 	pass
 
 
+## Setzt die Diagnose-Senke für jeden -1-Pfad (`func(weg: StringName) -> void`); ungültig heißt `push_warning`.
+func senke_setzen(senke: Callable) -> void:
+	_senke = senke
+
+
+# Meldet einen -1-Pfad genau einmal je Aufruf an die Senke und liefert -1.
+func _abgelehnt(weg: StringName) -> int:
+	if _senke.is_valid():
+		_senke.call(weg)
+	else:
+		push_warning("SpeicherBruecke: %s nicht angenommen (-1)" % weg)
+	return -1
+
+
 ## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist.
 func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
-		return -1
+		return _abgelehnt(&"platz_schreiben")
 	_zuletzt_gebaut = _bauen(abschnitte)
 	return schreiber.schreiben(_zuletzt_gebaut, kopf)
 
@@ -68,17 +84,17 @@ func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 ## Hängt einen Journal-Eintrag an; -1 ohne [Journal].
 func journal_anhaengen(log_index: int, kommando: Kommando) -> int:
 	var journal: Journal = _spielstand.journal()
-	return journal.anhaengen(log_index, kommando) if journal != null else -1
+	return journal.anhaengen(log_index, kommando) if journal != null else _abgelehnt(&"journal_anhaengen")
 
 
 ## Das Kürzen läuft im [Journal] selbst nach Regel 9, sobald beide Plätze bestätigt sind; kein eigener Auftrag.
 func journal_kuerzen(_log_ende: int) -> int:
-	return -1
+	return _abgelehnt(&"journal_kuerzen")
 
 
 ## Noch nicht verdrahtet (siehe Kopfkommentar); -1.
 func klein_schreiben(_schluessel: StringName, _wert: int) -> int:
-	return -1
+	return _abgelehnt(&"klein_schreiben")
 
 
 ## true, solange eine Platztransaktion offen ist.
@@ -95,7 +111,7 @@ func generation() -> int:
 ## Gründet eine Welt; die Abschnitte tragen ihre Versionen aus [method PlatzVersionen.platz_bauen]. -1 ohne Gründung.
 func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	if _gruendung == null:
-		return -1
+		return _abgelehnt(&"welt_anlegen")
 	_zuletzt_gebaut = _bauen(abschnitte)
 	# Auf einer Kopie: Der übergebene Kopf bleibt unverändert.
 	var eigener_kopf: PlatzKopf = PlatzKopf.new()

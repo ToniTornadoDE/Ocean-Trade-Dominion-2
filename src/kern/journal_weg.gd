@@ -66,6 +66,13 @@ func anhaengen(log_index: int, kommando: Kommando) -> void:
 	_vorab.clear()
 	_im_aufruf = true
 	var id: int = _speicher.journal_anhaengen(log_index, kommando)
+	if id < 0:
+		# Nicht angenommen (fracht/026 AC-B5): gescheitert, kein Eintrag bleibt offen, -1 wird nie erwartet.
+		_id_da = true
+		_vorab.clear()
+		_abschliessen(false)
+		_im_aufruf = false
+		return
 	_erwartet_id = id
 	_id_da = true
 	for antwort: Array in _vorab:

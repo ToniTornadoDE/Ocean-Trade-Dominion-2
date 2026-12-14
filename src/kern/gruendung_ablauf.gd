@@ -38,7 +38,7 @@ var _spielzeit: Spielzeit
 var _uhr: UhrPort
 var _regeln: Regeldaten
 var _verwerfen: Callable
-var _lesesichten: LesesichtRegister = LesesichtRegister.new()
+var _lesesichten: LesesichtRegister = null
 var _offen: bool = false
 var _gesperrt: bool = false
 var _ohne_sicherung: bool = false
@@ -47,6 +47,7 @@ var _im_aufruf: bool = false
 var _vorab: Array[StringName] = []
 var _vor_nachholen: Callable = Callable()
 var _kern_werte: Callable = Callable()
+var _einreihen: Callable = Callable()
 
 
 ## [param systeme] in Systemordnung. [param verwerfen] ist [code]func(start_s: int) -> void[/code]
@@ -65,6 +66,7 @@ func _init(speicher: SpeicherPort, zustand: KernZustand, status: KernStatus,
 	_uhr = uhr
 	_regeln = regeln
 	_verwerfen = verwerfen
+	_lesesichten = KernLesesichten.new(spielzeit)
 	_speicher.welt_angelegt.connect(_auf_welt_angelegt)
 
 
@@ -78,6 +80,8 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_welt_seed = gruendung.welt_seed
 	_alte_welt_verwerfen()
 	_startzustand_anlegen(gruendung)
+	if _einreihen.is_valid():
+		_einreihen.call()
 	var kopf: PlatzKopf = PlatzKopf.new()
 	kopf.spielzeit_s = _spielzeit.sekunden()
 	if _regeln != null:
@@ -94,7 +98,7 @@ func _alte_welt_verwerfen() -> void:
 	# Eine Gründung gilt als neuer Kern: Sie verlässt auch „Sichern hängt“ (Story 051, AC-6).
 	_zustand.zur_gruendung()
 	_status.grund = GRUND_GRUENDUNG
-	_lesesichten = LesesichtRegister.new()
+	_lesesichten = KernLesesichten.new(_spielzeit)
 
 
 # Startzustand der Fachsysteme in Systemordnung, danach das Ableiten.
@@ -142,6 +146,12 @@ func _platz_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 func kern_hilfen_setzen(vor_nachholen: Callable, kern_werte: Callable) -> void:
 	_vor_nachholen = vor_nachholen
 	_kern_werte = kern_werte
+
+
+## Bindet das Einreihen der geplanten Ereignisse ([code]func() -> void[/code]); es läuft nur bei der Gründung,
+## nach dem Startzustand und vor dem ersten Platz, nie beim Laden (fracht/026 AC-B2).
+func einreihen_setzen(einreihen: Callable) -> void:
+	_einreihen = einreihen
 
 
 ## Tauscht das [Nachholen] aus, wenn der Kern seine Teile beim Verwerfen neu baut (Story 051).
@@ -203,5 +213,5 @@ func _beenden(ergebnis: StringName) -> void:
 	else:
 		_gesperrt = true
 		_status.grund = GRUND_WOANDERS if ergebnis == &"woanders_geoeffnet" else GRUND_GESCHEITERT
-		_lesesichten = LesesichtRegister.new()
+		_lesesichten = KernLesesichten.new(_spielzeit)
 	abgeschlossen.emit(ergebnis)

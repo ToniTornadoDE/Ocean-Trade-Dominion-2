@@ -87,7 +87,9 @@ var _dienst: KommandoDienst
 var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
 var _ereignisse_scheibe: int = 0
-var _lesesichten: LesesichtRegister = LesesichtRegister.new()
+var _lesesichten: LesesichtRegister = KernLesesichten.new(_spielzeit)
+# Schlüssel der Systeme, deren geplante Ereignisse der Kern einreiht und fortschreibt (fracht/026 AC-B2).
+var _plan_schluessel: Array[StringName] = []
 var _nachhol_sicherung_s: int = 0
 # Platzsicherung (Spielstand AC-17, AC-18): Wanduhr der letzten bestätigten Sicherung, wartender Auftrag,
 # Uhrstand des wartenden Auftrags, unbestätigtes Verstecken, einmaliger Versuch am ersten Ereignisrand.
@@ -401,6 +403,50 @@ func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: 
 	_strom_bauen()
 
 
+## Meldet an, dass der Kern die geplanten Ereignisse des Systems [param schluessel] (Methode
+## [code]geplante_ereignisse[/code]) bei der Gründung einreiht und nach jedem seiner Ereignisse das Folgeereignis
+## gleicher Art und Quelle (fracht/026 AC-B2). Beim Laden reiht der Kern nichts ein: Die Warteschlange kommt aus
+## dem Abschnitt `kern`. Vor dem Start; danach ist es ein Startfehler.
+func ereignisplan_anmelden(schluessel: StringName) -> void:
+	if _gestartet:
+		_fehler_merken("ereignisplan_anmelden nach dem Start")
+		return
+	if not _plan_schluessel.has(schluessel):
+		_plan_schluessel.append(schluessel)
+
+
+## Zufallsquelle des Hauptverlaufs `(quelle, art, index) -> int` über den [ZufallZustand] mit Welt-Seed und E des
+## Kerns. Sie liest den Zustand bei jedem Aufruf neu, denn Gründung und Laden ersetzen ihn.
+func zufall_ziehen(quelle: int, art: int, index: int) -> int:
+	return _zufall.ziehen(_welt_seed, quelle, art, index, _fehler_port.zaehler())
+
+
+## Reine Zufallsquelle des Hauptverlaufs ohne Indexzähler und ohne E, mit dem Welt-Seed.
+func zufall_rein(quelle: int, art: int, index: int) -> int:
+	return Zufall.zufall_wert(_welt_seed, quelle, art, index)
+
+
+# Bindet die Zufallsquellen der Systeme mit `zufall_setzen` und `zufall_rein_setzen` an den Hauptverlauf.
+func _zufall_binden() -> void:
+	for system: Fachsystem in _geordnet:
+		if system.has_method(&"zufall_setzen") and system.has_method(&"zufall_rein_setzen"):
+			system.call(&"zufall_setzen", zufall_ziehen)
+			system.call(&"zufall_rein_setzen", zufall_rein)
+
+
+# Reiht die geplanten Ereignisse der angemeldeten Systeme ein; die Phase kommt aus den Regeldaten.
+func _plan_einreihen() -> void:
+	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
+	for system: Fachsystem in _geordnet:
+		if not _plan_schluessel.has(system.schluessel()) or not system.has_method(&"geplante_ereignisse"):
+			continue
+		for ereignis: Ereignis in system.call(&"geplante_ereignisse") as Array[Ereignis]:
+			if not phasen.has(ereignis.art):
+				_fehler_port.melden(&"ereignisphase_fehlt", ereignis.quelle)
+				continue
+			_lauf.ereignis_planen(ereignis, phasen[ereignis.art] as int)
+
+
 ## Der Ereignisstrom des Hauptverlaufs als Port (ADR-0007 §3): [code]abonnieren[/code], [code]entnehmen[/code] und
 ## [code]abmelden[/code] laufen darüber. Der Kern bemisst den Puffer beim Beginn des Nachholens aus der Abwesenheit.
 ## null ohne Klasse-B-Wert [code]puffer_max[/code].
@@ -600,6 +646,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2);
 		# die Brücke braucht dafür eine Version.
 		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
+		_gruendung.einreihen_setzen(_plan_einreihen)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
@@ -975,6 +1022,7 @@ func starten() -> bool:
 		_gestartet = false
 		_geordnet.clear()
 		return false
+	_zufall_binden()
 	return true
 
 
@@ -1157,6 +1205,7 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 			_ereignisse_je_sekunde_max)
 	_lauf.strom_setzen(_strom)
 	_lauf.sonde_setzen(_sonde)
+	_lauf.folgeplan_setzen(_plan_schluessel)
 	_verlauf = _verlauf_bauen()
 	_journal_verdrahten()
 	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,

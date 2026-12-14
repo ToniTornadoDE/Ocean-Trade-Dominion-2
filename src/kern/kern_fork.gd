@@ -127,6 +127,11 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	fork.lesesichten = ForkLesesicht.new(fork)
 	for system: Fachsystem in fork._systeme:
 		system.fork_verdrahten(fork.kommandos)
+	# Zufallsquellen je Fork neu binden (fracht/026 AC-B2): Die Kopie trägt sonst die Bindung an den Hauptverlauf.
+	for system: Fachsystem in fork._systeme:
+		if system.has_method(&"zufall_setzen") and system.has_method(&"zufall_rein_setzen"):
+			system.call(&"zufall_setzen", fork.ziehen)
+			system.call(&"zufall_rein_setzen", fork.zufall_rein)
 	for system: Fachsystem in fork._systeme:
 		system.nach_laden_ableiten(fork.register)
 	return fork
@@ -141,6 +146,11 @@ static func prognose_seed(welt_seed: int, prognose_nr: int) -> int:
 ## Seed, mit dem der Fork zieht: Ersatz-Seed, sonst Welt-Seed.
 func seed_wirksam() -> int:
 	return _welt_seed if _seed_ersatz == KEIN_ERSATZ else _seed_ersatz
+
+
+## Reine Ziehung ohne Indexzähler und ohne E mit dem wirksamen Seed (Werte mit festem Index, etwa Phasen).
+func zufall_rein(quelle: int, ereignisart: int, index: int) -> int:
+	return Zufall.zufall_wert(seed_wirksam(), quelle, ereignisart, index)
 
 
 ## Zieht im Fork (Regel 9) mit dem wirksamen Seed; Zähler und E gehören dem Fork.
