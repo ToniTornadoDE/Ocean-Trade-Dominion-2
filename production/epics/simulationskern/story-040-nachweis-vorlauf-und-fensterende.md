@@ -1,12 +1,12 @@
 # Story 040: Nachweis-Vorlauf und Fensterende bei langer Abwesenheit
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Im Zustand Nachholen erhält der Nachweis-Vorlauf je Durchlauf den Anteil `vorla
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-82** (Regel 25, Nachweis-Vorlauf) GIVEN `SZ`, eine Fake-Wanduhr und eine Abwesenheit von 48 Stunden mit 2 fälligen Fenstern und zusammen 6 Kontrollverläufen, deren Rechenzeit zusammen unter `nachweis_vorlauf_us` liegt, WHEN nachgeholt wird, THEN sind alle sechs Ergebnisse beim Übergang nach Live fertig, Live wird höchstens `nachweis_vorlauf_us` plus ein Durchlauf später erreicht als im selben Lauf ohne Vorlauf, und die Prüfsumme des Hauptverlaufs gleicht diesem Lauf.
-- [ ] **AC-70** GIVEN ein Zwischenstand bei t0, ein Eingriff und eine Abwesenheit von 9 Tagen, WHEN nachgeholt wird, THEN ist der Hauptwert an t0 + `fenster_max_s` gesichert, nachdem alle Ereignisse und Kommandos dieser Sekunde gelaufen sind, der Kontrollverlauf endet an derselben Spielzeit, und das Öffnen ändert den Wert nicht; eine danach geänderte Klasse-B-Datei verschiebt die Grenze nicht.
+- [x] **AC-82** (Regel 25, Nachweis-Vorlauf) GIVEN `SZ`, eine Fake-Wanduhr und eine Abwesenheit von 48 Stunden mit 2 fälligen Fenstern und zusammen 6 Kontrollverläufen, deren Rechenzeit zusammen unter `nachweis_vorlauf_us` liegt, WHEN nachgeholt wird, THEN sind alle sechs Ergebnisse beim Übergang nach Live fertig, Live wird höchstens `nachweis_vorlauf_us` plus ein Durchlauf später erreicht als im selben Lauf ohne Vorlauf, und die Prüfsumme des Hauptverlaufs gleicht diesem Lauf.
+- [x] **AC-70** GIVEN ein Zwischenstand bei t0, ein Eingriff und eine Abwesenheit von 9 Tagen, WHEN nachgeholt wird, THEN ist der Hauptwert an t0 + `fenster_max_s` gesichert, nachdem alle Ereignisse und Kommandos dieser Sekunde gelaufen sind, der Kontrollverlauf endet an derselben Spielzeit, und das Öffnen ändert den Wert nicht; eine danach geänderte Klasse-B-Datei verschiebt die Grenze nicht.
 
 ---
 
@@ -56,6 +56,8 @@ Im Zustand Nachholen erhält der Nachweis-Vorlauf je Durchlauf den Anteil `vorla
 ## Files
 
 - `src/kern/nachweis_vorlauf.gd`
+- `src/kern/rechen_planer.gd` (erweitert um `vorlauf_setzen`, Zweig Nachholen in `durchlauf`)
+- `tests/support/fenster_aufbau.gd` (Haken `kontrolle_hook` in `Aufzeichnung`)
 - `tests/integration/simulationskern/simulationskern_nachweis_vorlauf_test.gd`
 
 ---
@@ -72,7 +74,7 @@ Im Zustand Nachholen erhält der Nachweis-Vorlauf je Durchlauf den Anteil `vorla
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_nachweis_vorlauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 7 Tests grün
 
 ---
 
@@ -80,3 +82,16 @@ Im Zustand Nachholen erhält der Nachweis-Vorlauf je Durchlauf den Anteil `vorla
 
 - Depends on: `story-023-nachholen-in-scheiben.md`, `story-038-hauptwert-sichern-und-marke.md`, `story-039-rangfolge-der-rechenarbeit.md`
 - Unlocks: `story-044-messung-nachholen-und-scheibe.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Criteria**: 2/2 belegt (AC-82: 4 Tests plus Drosselung und Nur-Nachholen; AC-70: 1 Test).
+**Eigene Entscheidungen**:
+- `NachweisVorlauf` ist ein `RechenPlaner.Rechner`; der Anteil je Durchlauf (`vorlauf_anteil`) liegt im Planer, das Kontingent je Öffnen (`nachweis_vorlauf_us`) im Vorlauf. Beide Werte kommen als Parameter; das Lesen aus Klasse B (`kern_regeln.json`) gehört zur Verdrahtung in simulationskern/050.
+- Ein Kontrollverlauf rechnet unteilbar; das Budget wird nur zwischen Verläufen geprüft (Überschreitung möglich, zählt voll gegen das Kontingent). Der Planer begrenzt die Abrechnung je Durchlauf auf den Anteil.
+- Vorlauf rechnet vor dem Hauptverlauf; was er nicht verbraucht, bleibt dem Hauptverlauf. Bei `gedrosselt` und in Live ruht er.
+- AC-70 wird an `ZwischenstandAblauf.rechnen_bis` belegt (Grenze steht im Fenster, festgeschrieben). Die Anbindung an `Nachholen` im Kern bleibt simulationskern/050.
+**Offen für 050**: Vorlauf im `kern.gd` anlegen, `oeffnen()` je Öffnen rufen, Werte aus Klasse B lesen, Halt eines Auftrags aus dem echten Nachweis setzen.

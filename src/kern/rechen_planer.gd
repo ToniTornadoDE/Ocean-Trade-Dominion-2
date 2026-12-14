@@ -47,6 +47,8 @@ var _scheibe: ScheibenPort
 var _live: Rechner
 var _prognose: PrognoseRechner
 var _kontrolle: Rechner
+var _vorlauf: Rechner
+var _vorlauf_anteil: int = 0
 
 
 ## [param scheibe] liefert Budget und Drosselzustand. [param kontroll_anteil_min_] ist der Anteil in
@@ -71,6 +73,15 @@ func kontrolle_setzen(rechner: Rechner) -> void:
 	_kontrolle = rechner
 
 
+## Setzt den Nachweis-Vorlauf (Story 040). [param anteil_prozent] ist [code]vorlauf_anteil[/code] (0 bis 100):
+## Im Nachholen erhält er je Durchlauf diesen Anteil des Budgets, solange [method Rechner.hat_arbeit] wahr
+## ist. Das Kontingent je Öffnen verwaltet der Rechner selbst ([NachweisVorlauf]); ist es verbraucht, meldet
+## er keine Arbeit mehr, und der Hauptverlauf erhält wieder das ganze Budget.
+func vorlauf_setzen(rechner: Rechner, anteil_prozent: int) -> void:
+	_vorlauf = rechner
+	_vorlauf_anteil = clampi(anteil_prozent, 0, 100)
+
+
 ## Der gesetzte Prognoserechner, null ohne Prognose.
 func prognose() -> PrognoseRechner:
 	return _prognose
@@ -85,10 +96,14 @@ func prognose_verwerfen() -> void:
 
 ## Verteilt das Budget eines Durchlaufs. [param zustand] ist [constant KernZustand.LIVE] oder
 ## [constant KernZustand.NACHHOLEN]; [param sichtbar] ist die Sichtbarkeit des Tabs. Im Nachholen
-## rechnet nur der Hauptverlauf mit dem ganzen Budget und eine Prognose wird verworfen
-## (der Nachweis-Vorlauf ist Sache von Story 040).
+## rechnet der Nachweis-Vorlauf zuerst mit seinem Anteil (nicht bei [code]gedrosselt[/code]), der
+## Hauptverlauf erhält den Rest, und eine Prognose wird verworfen. Kontrollverläufe außerhalb des
+## Vorlaufs rechnen im Nachholen nicht.
 func durchlauf(zustand: StringName, sichtbar: bool) -> void:
 	var rest: int = maxi(0, _scheibe.budget_us())
+	if zustand != KernZustand.LIVE and _vorlauf != null and _vorlauf_anteil > 0 \
+			and not _scheibe.gedrosselt() and _vorlauf.hat_arbeit():
+		rest -= _verbrauch(_vorlauf, mini(rest, (rest * _vorlauf_anteil) / 100))
 	if _live != null and _live.hat_arbeit():
 		rest -= _verbrauch(_live, rest)
 	if zustand != KernZustand.LIVE:

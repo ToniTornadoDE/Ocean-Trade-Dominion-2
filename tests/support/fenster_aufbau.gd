@@ -40,6 +40,13 @@ class Aufzeichnung extends TestNachweis:
 	var grenze: int = -1
 	## Wert des Hauptverlaufs beim letzten Aufruf von fensterende_erreicht.
 	var fensterende_wert: int = -1
+	## Wird bei jedem Halt-Aufruf eines Kontrollverlaufs gerufen (Story 040: Rechenzeit des Verlaufs zählen).
+	var kontrolle_hook: Callable = Callable()
+
+	func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: LesesichtRegister) -> void:
+		super.kontrolle_am_halt(t_z, ohne_eingriff, t_ende, sichten)
+		if kontrolle_hook.is_valid():
+			kontrolle_hook.call()
 
 	func _wert() -> int:
 		return wert_lesen.call() if wert_lesen.is_valid() else 0
