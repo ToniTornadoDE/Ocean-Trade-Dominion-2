@@ -1,12 +1,12 @@
 # Story 012: Auswahl der Schiffe beim Erhöhen der Schiffszahl
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Bei höherem Soll holt das System zuerst ausscheidende Schiffe dieser Linie zur�
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-13 (Teil 1)** GIVEN L ohne Schiffe und unzugeteilt S1 an Hafen 4 (näherer Wendehafen 150 sm), S2 an 5 (150), S3 an 6 (60), S4 an 1 (0), S5 an 2 (100), WHEN `soll` 1 bis 5 in je eigenem Lauf gesetzt wird, THEN sind es der Reihe nach {S4}, {S4, S3}, {S4, S3, S5}, {S4, S3, S5, S1}, {S4, S3, S5, S1, S2}.
-- [ ] **AC-13 (Teil 2)** GIVEN zusätzlich ausscheidende S6 und S7 von L und nur S4 unzugeteilt, WHEN `soll` 1, 2, 3 in je eigenem Lauf gesetzt wird, THEN sind es {S6}, {S6, S7}, {S6, S7, S4}.
+- [x] **AC-13 (Teil 1)** GIVEN L ohne Schiffe und unzugeteilt S1 an Hafen 4 (näherer Wendehafen 150 sm), S2 an 5 (150), S3 an 6 (60), S4 an 1 (0), S5 an 2 (100), WHEN `soll` 1 bis 5 in je eigenem Lauf gesetzt wird, THEN sind es der Reihe nach {S4}, {S4, S3}, {S4, S3, S5}, {S4, S3, S5, S1}, {S4, S3, S5, S1, S2}.
+- [x] **AC-13 (Teil 2)** GIVEN zusätzlich ausscheidende S6 und S7 von L und nur S4 unzugeteilt, WHEN `soll` 1, 2, 3 in je eigenem Lauf gesetzt wird, THEN sind es {S6}, {S6, S7}, {S6, S7, S4}.
 
 ---
 
@@ -74,7 +74,7 @@ Bei höherem Soll holt das System zuerst ausscheidende Schiffe dieser Linie zur�
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_auswahl_erhoehen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes (10 Tests)
 
 ---
 
@@ -84,3 +84,18 @@ Bei höherem Soll holt das System zuerst ausscheidende Schiffe dieser Linie zur�
 - Unlocks: `story-014-zuteilung-vorschau.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Distanzen liest der Welt-Leser aus Weltdaten-Story 007. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. In Sprint 17 vorgezogen (Bahn S); Grundlage schiffe/011, Commit 5303995e.
+**Kriterien**: 2/2 belegt durch `tests/unit/schiffe/schiffe_auswahl_erhoehen_test.gd` (AC-13 Teil 1: `test_ac13_teil1_reihenfolge_nach_distanz`, soll 1 bis 5; AC-13 Teil 2: `test_ac13_teil2_ausscheidende_zuerst`, soll 1 bis 3). Dazu Tests für Gleichstand nach `quelle`, ausscheidende nach `quelle`, bereits Zugeteilte, fremde Schiffe, zu wenig Schiffe, soll 0, unbekannte Linie und fehlende Sicht, Wirkungsfreiheit.
+**Review**: /code-review nach SKILL.md als Kernphasen (Selbstprüfung gegen Story, GDD Regel 4, ADR-0005 §3/§4, Guardrail 40 Zeilen): keine BLOCKING-Befunde. `erhoehen` hat 34 Zeilen. Das `Dictionary[int, int]` dient nur dem Nachschlagen der Distanz, nie der Reihenfolge.
+**Entscheidungen**:
+- API: `ZuteilungAuswahl.erhoehen(abschnitt, welt, sicht, besitzer, linie, soll) -> Array[Schiff]` (statisch, rein). Liefert genau `soll - zugeteilte` Schiffe, oder alle verfügbaren, wenn es weniger gibt; leer bei `soll <=` zugeteilt, fehlender Sicht oder unbekannter Linie. Die Regelprüfung bleibt bei `SchiffszahlPruefung`.
+- Wendehäfen sind erster und letzter Hafen aus `LinienSicht.haefen`. Distanz 0 am eigenen Wendehafen. Fehlt ein Weltdaten-Eintrag (`WeltLeser.distanz` liefert 0), zählt die Strecke als `DISTANZ_UNBEKANNT` und das Schiff reiht sich hinten ein, statt fälschlich vorn.
+- „Unzugeteilt“ heißt `linie == KEINE_LINIE` und gleicher Besitzer, wie in `SchiffszahlPruefung`.
+**Offene Punkte**:
+- Die Auswahl ist noch nicht an `kommando_anwenden` angeschlossen (Stories 014 und 015).
+- Gesamtsuite: 2406 Tests, 1 Fehlschlag in `tests/integration/engpass/engpass_modulvertrag_test.gd::test_lade_regeln_hat_drei_felder_und_ruempfe_melden_keinen_fehler` (Bahn E, `engpass.gd` in Arbeit; nicht diese Story). Alle 10 eigenen Tests grün.
