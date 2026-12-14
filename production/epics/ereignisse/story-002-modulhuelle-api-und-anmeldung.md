@@ -99,4 +99,5 @@ Das System tritt beim Kern als Unterklasse von `Fachsystem` mit dem Schlüssel `
 
 **Offen / Befunde**
 - `src/welt/lader.gd` reicht `ereignisarten` nicht an `Regeldaten.ereignisphasen()` weiter (`Regeldaten.new` ohne Phasen), und `WeltSchema`/Lader prüfen die Liste nicht (ADR-0005 §5: doppelte IDs/Namen, Phase 255, ID 65535, fehlende Namen). Nicht Teil von AC-9; der Test liest die Datei selbst. Folge-Story nötig, sonst laufen die drei Arten im echten Start ohne Phase.
+- **Befund Lader behoben (2026-12-14, Bahn V):** Der Lader reicht `ereignisarten` jetzt an `Regeldaten.ereignisphasen()` weiter, `WeltSchema` kennt die Liste, und die Prüfung nach ADR-0005 §5 läuft beim Laden. Festgehalten als AC-B1 in `production/epics/ereignisse/story-013-integration-fracht-und-datenwechsel.md` (abgehakt, Beleg `tests/unit/ereignisse/ereignisse_arten_lader_test.gd`).
 - Koordinator: Regeldatenversion ist jetzt 3.

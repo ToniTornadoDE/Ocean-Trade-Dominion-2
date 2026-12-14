@@ -38,6 +38,8 @@ Drei Abläufe mit der echten Fracht und Nachfrage: Phasenfolge 4, 5, 10 in der S
 - [ ] **AC-32** GIVEN einen Spielstand mit (W, 5) angekündigt (hafenstreik, 550, 172 800) und der nächsten Planung bei S + 103 550, geladen mit Regeldaten ohne `hafenstreik` und mit `ereignis_takt_s` 43 200, WHEN die Zeit läuft und w_t dieser Planung 3 000 000 000 ist, THEN nennt die Lesesicht für (W, 5) den Sprachschlüssel `ereignis.richtung.flaute`, der Beginn ruft `nachfrage_faktor(9, 550, 172800)`, die Planung läuft bei S + 103 550, und die folgende liegt bei S + 155 325 (a_lo 21 600, n 43 201, Zug 30 175).
 - [ ] **AC-33** GIVEN einen Spielstand mit einem angekündigten Ereignis an Hafen 12, geladen mit Weltdaten ohne Hafen 12, sonst kein Hafen gesperrt, WHEN die nächste Planung und danach der Beginn des Ereignisses laufen, THEN ist bei der Planung n_f = 11, und beim Beginn lehnt die echte Fracht ab: Das Ereignis wird Beendet, F steigt um 1, und kein `ereignis_ende` ist geplant.
 
+- [x] **AC-B1** (Übertrag aus Story 002, 2026-12-14) GIVEN die Liste `ereignisarten` im Abschnitt `ereignisse` der Regeldaten, WHEN der Lader das Bündel lädt, THEN reicht er die Phasen an `Regeldaten.ereignisphasen()` weiter, und doppelte ID oder doppelter Name, Phase 255, ID 65535 und ein fehlender Name sind Lader-Verstöße (ADR-0005 §5). Umgesetzt in Bahn V (Sprint 16) vorab: `src/welt/lader.gd`, `src/welt/welt_schema.gd`, `EreignisRegelnPruefung`; Beleg `tests/unit/ereignisse/ereignisse_arten_lader_test.gd` (16 Tests). Offen für den Kern: die Gegenprobe „angemeldeter Name fehlt in der Datei“ (ADR-0005 §5) kennt nur der Kern, der die Module sieht; der Lader hat keine Modulliste.
+
 ---
 
 ## Implementation Notes
@@ -56,6 +58,7 @@ Drei Abläufe mit der echten Fracht und Nachfrage: Phasenfolge 4, 5, 10 in der S
 ## Files
 
 - `tests/integration/ereignisse/ereignisse_fracht_und_datenwechsel_test.gd`
+- AC-B1 (bereits umgesetzt): `src/welt/lader.gd`, `src/welt/welt_schema.gd`, `src/systeme/ereignisse/regeln/ereignis_regeln_pruefung.gd`, `tests/unit/ereignisse/ereignisse_arten_lader_test.gd`
 
 ---
 

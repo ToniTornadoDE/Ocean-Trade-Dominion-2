@@ -112,3 +112,16 @@ const RICHTUNG_FLAUTE: String = "flaute"
 const HORIZONT_S_VORGABE: int = 172800
 ## Name der Invariante `vorlauf_s` > `horizont_s` im Protokoll (ADR-0004 INV-2).
 const INV_VORLAUF: StringName = &"vorlauf_s>horizont_s"
+## Schlüssel der Liste der Ereignisarten im Abschnitt `ereignisse` (ADR-0005 Abschnitt 5). Die Liste ist optional;
+## fehlt sie, tragen die Regeldaten keine Phasen. Ist sie da, prüft der Lader sie bei jedem Start.
+const EREIGNISSE_ARTEN_LISTE: StringName = &"ereignisarten"
+## Felder je Ereignisart: Name, ID (0 bis 65534, 65535 ist reserviert) und Phase (0 bis 254, 255 gehört den Kommandos).
+const EREIGNISSE_ART: Dictionary = {
+	&"name": {ART: ART_TEXT, EINHEIT: "Text"},
+	&"id": {ART: ART_ZAHL, EINHEIT: "Kennung", SKALA: 1},
+	&"phase": {ART: ART_ZAHL, EINHEIT: "Phase", SKALA: 1},
+}
+## Größte vergebbare Ereignisart-ID; 65535 (`ART_PROGNOSE_SEED`) ist dem Kern vorbehalten.
+const EREIGNISART_ID_MAX: int = 65534
+## Größte Phase einer Ereignisart; 255 ist für Kommandos reserviert (Kern AC-46).
+const EREIGNISART_PHASE_MAX: int = 254

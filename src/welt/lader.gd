@@ -58,17 +58,19 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	if befund.verstoss_a != null:
 		return befund
 	var ereignisse: EreignisRegeln = null
+	var phasen: Dictionary = {}
 	if b.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
 		var gelesen: Dictionary = EreignisRegelnPruefung.lesen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 		_vorlauf_s = (gelesen["kopf"] as Dictionary)[&"vorlauf_s"]
 		ereignisse = EreignisRegeln.new(gelesen)
+		phasen = EreignisRegelnPruefung.phasen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 	if vorgaben_roh != "" or stellschrauben_roh != "":
 		_klasse_b(befund, vorgaben_roh, stellschrauben_roh)
 		if befund.verstoss_a != null:
 			return befund
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(b.get(_VERSION_FELD))
 	befund.ereignis_regeln = ereignisse
-	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary))
+	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
 	return befund
 
 

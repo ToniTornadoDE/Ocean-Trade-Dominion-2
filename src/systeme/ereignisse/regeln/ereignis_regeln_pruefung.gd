@@ -30,6 +30,9 @@ static func pruefen(abschnitt: Dictionary, horizont_s: int, hafen_zahl: int, war
 	var v: Verstoss = _felder_pruefen(abschnitt)
 	if v != null:
 		return v
+	v = _arten_pruefen(abschnitt)
+	if v != null:
+		return v
 	var g: Dictionary = lesen(abschnitt)
 	var kopf: Dictionary = g["kopf"] as Dictionary
 	var anlaesse: Array = g["anlaesse"] as Array
@@ -67,6 +70,76 @@ static func lesen(abschnitt: Dictionary) -> Dictionary:
 				a[String(name)] = eintrag[String(name)]
 		anlaesse.append(a)
 	return {"kopf": kopf, "anlaesse": anlaesse}
+
+
+## Phase je Ereignisart aus einem geprüften Abschnitt: Name als [StringName] auf Phase. Leer ohne Liste `ereignisarten`.
+## Nur nach bestandener Prüfung aufrufen.
+static func phasen(abschnitt: Dictionary) -> Dictionary:
+	var ergebnis: Dictionary = {}
+	var liste: Variant = abschnitt.get(String(WeltSchema.EREIGNISSE_ARTEN_LISTE))
+	if not (liste is Array):
+		return ergebnis
+	for roh: Variant in liste as Array:
+		var eintrag: Dictionary = roh as Dictionary
+		ergebnis[StringName(str(eintrag["name"]))] = Ganzzahl.lesen(eintrag["phase"]).wert
+	return ergebnis
+
+
+# Liste `ereignisarten` (ADR-0005 Abschnitt 5), falls vorhanden: je Eintrag Felder, Grammatik, Bereich von Phase und ID,
+# dann doppelte ID und doppelter Name. Erster Verstoß in Dateireihenfolge; Kennung ist der Name (sonst `#Index`).
+static func _arten_pruefen(abschnitt: Dictionary) -> Verstoss:
+	var feld: StringName = WeltSchema.EREIGNISSE_ARTEN_LISTE
+	if not abschnitt.has(String(feld)):
+		return null
+	var liste: Variant = abschnitt[String(feld)]
+	if not (liste is Array):
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, feld)
+	if (liste as Array).is_empty():
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_TABELLE_LEER, ABSCHNITT, feld)
+	var ids: Dictionary = {}
+	var namen: Dictionary = {}
+	for i: int in (liste as Array).size():
+		var eintrag: Dictionary = (liste as Array)[i] as Dictionary if (liste as Array)[i] is Dictionary else {}
+		var kennung: String = str(eintrag.get("name", "#%d" % i))
+		var v: Verstoss = _art_felder_pruefen(eintrag, kennung)
+		if v == null:
+			v = _art_werte_pruefen(eintrag, kennung, ids, namen)
+		if v != null:
+			return v
+	return null
+
+
+# Name nicht leer, ID und Phase vorhanden und Ganzzahl nach der Grammatik.
+static func _art_felder_pruefen(eintrag: Dictionary, kennung: String) -> Verstoss:
+	var name: Variant = eintrag.get("name")
+	if typeof(name) != TYPE_STRING or name == "":
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, &"name", kennung)
+	for feld: StringName in [&"id", &"phase"]:
+		if not eintrag.has(String(feld)):
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, ABSCHNITT, feld, kennung)
+	for feld: StringName in [&"id", &"phase"]:
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(eintrag[String(feld)])
+		if not z.ok:
+			var art: StringName = Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
+			return Verstoss.neu(_STUFE_INHALT, art, ABSCHNITT, feld, kennung)
+	return null
+
+
+# Phase 0 bis 254, ID 0 bis 65534 (65535 ist `kennung`), keine ID und kein Name zweimal. Füllt `ids` und `namen`.
+static func _art_werte_pruefen(eintrag: Dictionary, kennung: String, ids: Dictionary, namen: Dictionary) -> Verstoss:
+	var phase: int = Ganzzahl.lesen(eintrag["phase"]).wert
+	var id: int = Ganzzahl.lesen(eintrag["id"]).wert
+	if phase < 0 or phase > WeltSchema.EREIGNISART_PHASE_MAX:
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_BEREICH, ABSCHNITT, &"phase", kennung)
+	if id < 0 or id > WeltSchema.EREIGNISART_ID_MAX + 1:
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_BEREICH, ABSCHNITT, &"id", kennung)
+	if id > WeltSchema.EREIGNISART_ID_MAX or ids.has(id):
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, ABSCHNITT, &"id", kennung)
+	if namen.has(kennung):
+		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_KENNUNG, ABSCHNITT, &"name", kennung)
+	ids[id] = true
+	namen[kennung] = true
+	return null
 
 
 # Felder vorhanden, Zahlen nach der Grammatik, dann int64-Überlauf. Jeweils über alle Felder, bevor die nächste Art zählt.
