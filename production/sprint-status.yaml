@@ -1882,11 +1882,11 @@ stories:
     name: "Testgerüst: Fixture EG-Netz, SR-Double, FN-Double und Wirtschaft-Double"
     file: "production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-10"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-016"
     name: "Drosselungs-Erkennung, Durchsatz-Proxy und 30-Hz-Deckel"
     file: "production/epics/host/story-016-drosselung-durchsatz-proxy.md"

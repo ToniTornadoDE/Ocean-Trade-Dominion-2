@@ -1,0 +1,38 @@
+{
+	"quelle": "Fixture EG-Netz des GDD Engpass und Grundsaetze (Testvoraussetzungen). Zahlen als Strings (ADR-0004 Abschnitt 2). Die Distanzen W1 und die Regeldaten S1 stehen in tests/fixtures/schiffe/ und werden nicht kopiert; die Regeldaten E0 stehen in regeldaten_e0.json.",
+	"haefen": ["1", "2", "3", "4", "5", "6"],
+	"unbekannt": "99",
+	"distanzen": "W1",
+	"klassen": [
+		{"name": "K", "id": "1", "kapazitaet": "120"},
+		{"name": "H", "id": "2", "kapazitaet": "300"}
+	],
+	"start_kais": {
+		"standard": "1",
+		"hafen": {"5": "2"}
+	},
+	"besitzer": [
+		{
+			"id": "1",
+			"name": "Spieler",
+			"linien": [
+				{"name": "X", "haefen": ["1", "2"], "takt_s": "21600"},
+				{"name": "Y", "haefen": ["2", "3"], "takt_s": "21600"},
+				{"name": "Z", "haefen": ["3", "4"], "takt_s": "21600"}
+			],
+			"umsteigehaefen": ["2", "3"]
+		},
+		{
+			"id": "2",
+			"name": "KI",
+			"linien": [
+				{"name": "N", "haefen": ["5", "6"], "takt_s": "21600"}
+			],
+			"umsteigehaefen": []
+		}
+	],
+	"wirtschaft": {
+		"erloes_grund": "2000",
+		"erloes_je_sm": "50"
+	}
+}
