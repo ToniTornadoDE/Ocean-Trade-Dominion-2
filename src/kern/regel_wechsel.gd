@@ -73,16 +73,7 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 	var stopp: Array[int] = []
 	# Log-Index -> [t_z, Eingriff-ID] der Spielerkommandos mit Eingriff, für die Meldung beim Verwurf zur Laufzeit.
 	var meldungen: Dictionary = {}
-	lauf.journal_pruefung_setzen(func(kommando: Kommando, log_index: int) -> bool:
-		if _gueltig(kommando, systeme):
-			return true
-		var eintrag_im_log: Kommando = log.eintrag(log_index)
-		if eintrag_im_log != null:
-			eintrag_im_log.verworfen = true
-		if nachweis != null and meldungen.has(log_index):
-			var angaben: Array = meldungen[log_index]
-			nachweis.kontrolle_nicht_ermittelt(angaben[0] as int, angaben[1] as int, GRUND)
-		return false)
+	lauf.journal_pruefung_setzen(_laufzeit_pruefung(systeme, log, nachweis, meldungen))
 	var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 			eintraege, log_ende, journal_basis, stopp)
 	for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
@@ -113,6 +104,22 @@ static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_en
 		if loeschen_ab.is_valid():
 			loeschen_ab.call(stopp[0])
 	return ergebnis
+
+
+# Die Prüfung, die der Lauf unmittelbar vor der Wirkung eines Journal-Kommandos ruft (AC-B14). Bei Ablehnung trägt sie
+# den Verwurf im Log nach und meldet ihn dem Nachweis, wenn das Kommando einen Eingriff trägt ([param meldungen]).
+static func _laufzeit_pruefung(systeme: Array[Fachsystem], log: KommandoLog, nachweis: NachweisPort,
+		meldungen: Dictionary) -> Callable:
+	return func(kommando: Kommando, log_index: int) -> bool:
+		if _gueltig(kommando, systeme):
+			return true
+		var eintrag_im_log: Kommando = log.eintrag(log_index)
+		if eintrag_im_log != null:
+			eintrag_im_log.verworfen = true
+		if nachweis != null and meldungen.has(log_index):
+			var angaben: Array = meldungen[log_index]
+			nachweis.kontrolle_nicht_ermittelt(angaben[0] as int, angaben[1] as int, GRUND)
+		return false
 
 
 # Vorprüfung beim Einspielen: Besitzer erlaubt und Art bei einem System bekannt (sonst lässt sich nichts einreihen).

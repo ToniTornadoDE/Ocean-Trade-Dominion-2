@@ -207,8 +207,9 @@ func _ereignis_ausfuehren(ereignis: Ereignis) -> bool:
 	return true
 
 
-# Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Liefert das
-# Fachsystem keine Wirkung, gilt eine leere.
+# Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Ein verworfenes
+# Journal-Kommando (Story 054, AC-B14) gibt ebenfalls null zurück, ohne E zu erhöhen. Liefert das Fachsystem
+# keine Wirkung, gilt eine leere.
 func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 	var kommando: Kommando = _kommandos.get(ereignis.nummer)
 	_kommandos.erase(ereignis.nummer)

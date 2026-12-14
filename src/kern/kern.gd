@@ -1343,11 +1343,7 @@ func _auf_laden_bereit() -> void:
 			_nachweis.zuruecksetzen(stand.fensterdaten)
 		_auftraege_nach_laden_melden(stand.fensterdaten)
 	_laden_zeiten_uebernehmen(stand)
-	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
-	for _vor_beginn: int in stand.log_beginn:
-		_log.anhaengen(Kommando.platzhalter_neu())
-	for eingearbeitet: Kommando in stand.log:
-		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
+	_log_aus_stand_fuellen(stand)
 	if stand.termine.is_valid():
 		stand.termine.call(_lauf)
 	# Schritt 8 und 9.
@@ -1356,12 +1352,7 @@ func _auf_laden_bereit() -> void:
 	kontext.lesesichten = _lesesichten
 	kontext.regeldaten_gewechselt = gewechselt
 	nach_laden(kontext)
-	# Schritt 10: ein Verstoß erhöht E, das Laden gelingt (ADR-0005 §9).
-	var nummer: int = 0
-	for invariante: Invariante in invarianten_sammeln():
-		nummer += 1
-		if not bool(invariante.pruefung.call(_lesesichten)):
-			_fehler_port.melden(invariante.name, nummer)
+	_invarianten_nach_laden_pruefen()
 	# Schritt 11: Wechsel nach Nachholen, danach wirkt das Journal.
 	_wiedergabe_offen = true
 	_uhr_lesen()
@@ -1370,6 +1361,23 @@ func _auf_laden_bereit() -> void:
 		if _woanders_sperren():
 			return
 		_nachholen_beginnen()
+
+
+# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
+func _log_aus_stand_fuellen(stand: LadeStand) -> void:
+	for _vor_beginn: int in stand.log_beginn:
+		_log.anhaengen(Kommando.platzhalter_neu())
+	for eingearbeitet: Kommando in stand.log:
+		_log.anhaengen(KommandoLog.kopiere_kommando(eingearbeitet))
+
+
+# Schritt 10: ein Verstoß erhöht E, das Laden gelingt (ADR-0005 §9).
+func _invarianten_nach_laden_pruefen() -> void:
+	var nummer: int = 0
+	for invariante: Invariante in invarianten_sammeln():
+		nummer += 1
+		if not bool(invariante.pruefung.call(_lesesichten)):
+			_fehler_port.melden(invariante.name, nummer)
 
 
 # Nach dem Laden mit unveränderten Regeldaten bleibt die Verwaltung bestehen (siehe _verwaltung_behalten):
