@@ -1,12 +1,12 @@
 # Story 026: Log-Wiedergabe: entfernter Hafen und fehlender Kauf
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Wird ein Kommando aus dem Log wiedergegeben, kann sein Hafen inzwischen aus den 
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-53** GIVEN ein geloggtes `linie_kaufen` mit Häfen [1, 3], Hafen 3 ist entfernt, WHEN die Wiedergabe es erreicht, THEN wird es verworfen, es entsteht keine Kaufzeile, E bleibt unverändert, der Eingriff lautet „nicht ermittelt (Regeländerung)“ und das Laden scheitert nicht.
-- [ ] **AC-54 (Wiedergabeteil)** GIVEN ein Kontrollverlauf ohne `linie_kaufen`, gefolgt vom geloggten `takt_setzen`, WHEN er rechnet, THEN wird `takt_setzen` mit `linie_unbekannt` abgelehnt und E bleibt unverändert.
-- [ ] Das geloggte `takt_setzen` und `linie_aufloesen` tragen die Kommandoart als Name `takt_setzen` beziehungsweise `linie_aufloesen`; eine Wiedergabe mit geänderter Nummernzuordnung in den Regeldaten liefert dieselbe Wirkung.
+- [x] **AC-53** GIVEN ein geloggtes `linie_kaufen` mit Häfen [1, 3], Hafen 3 ist entfernt, WHEN die Wiedergabe es erreicht, THEN wird es verworfen, es entsteht keine Kaufzeile, E bleibt unverändert, der Eingriff lautet „nicht ermittelt (Regeländerung)“ und das Laden scheitert nicht.
+- [x] **AC-54 (Wiedergabeteil)** GIVEN ein Kontrollverlauf ohne `linie_kaufen`, gefolgt vom geloggten `takt_setzen`, WHEN er rechnet, THEN wird `takt_setzen` mit `linie_unbekannt` abgelehnt und E bleibt unverändert.
+- [x] Das geloggte `takt_setzen` und `linie_aufloesen` tragen die Kommandoart als Name `takt_setzen` beziehungsweise `linie_aufloesen`; eine Wiedergabe mit geänderter Nummernzuordnung in den Regeldaten liefert dieselbe Wirkung.
 
 ---
 
@@ -74,7 +74,7 @@ Wird ein Kommando aus dem Log wiedergegeben, kann sein Hafen inzwischen aus den 
 **Required evidence**:
 - Integration: `tests/integration/liniennetz/liniennetz_log_wiedergabe_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 5 Tests grün
 
 ---
 
@@ -84,3 +84,22 @@ Wird ein Kommando aus dem Log wiedergegeben, kann sein Hafen inzwischen aus den 
 - Unlocks: None
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Wiedergabe aus dem Log liefert Kern-Story 030, den Kontrollverlauf aus AC mit fehlendem Kauf Kern-Story 033. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Das Journal-Format im Kern liefert Spielstand-Story 033. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Vorgezogen in Sprint 17** (S17-Bahn N), vor dem Abschluss der Kern-Stories bis 043; Grundlage liniennetz/024 (ce09c0e5) und liniennetz/025 (4773c75c).
+
+**Test**: `tests/integration/liniennetz/liniennetz_log_wiedergabe_test.gd` (5 Tests, keine Produktionsänderung).
+- AC-53: `test_ac53_kauf_mit_entferntem_hafen_wird_verworfen_e_und_zustand_bleiben_laden_scheitert_nicht`; Gegenprobe `test_ac53_gegenprobe_derselbe_kauf_mit_vorhandenem_hafen_legt_die_linie_an`
+- AC-54 (Wiedergabeteil): `test_ac54_kontrollverlauf_ohne_kauf_lehnt_takt_setzen_mit_linie_unbekannt_ab_e_bleibt`
+- AC-3 (Name): `test_log_traegt_takt_setzen_und_linie_aufloesen_als_name_und_wiedergabe_gleicht_dem_live_lauf`, `test_eintrag_mit_nummer_als_art_wird_nicht_wiedergegeben`
+
+**Entscheidungen**:
+- `linie_kaufen` gehört Investitionen (noch nicht gebaut): ein Test-Double `KaufDouble` im Testfile besetzt die Stelle `investitionen`, prüft über `linie_anlegen_pruefen` des Liniennetzes und legt über `linie_anlegen` an. Entfernter Hafen = Weltdaten ohne Hafen 3.
+- AC-53 läuft über `RegelWechsel.journal_anwenden` (Verwurf zur Laufzeit, Marke `verworfen` im Log, Meldung `kontrolle_nicht_ermittelt` mit Grund `regeldaten_geaendert`); der Eingriff „nicht ermittelt (Regeländerung)“ ist diese Meldung am Nachweis.
+- Die Regeldaten kennen keine Nummernzuordnung der Kommandoarten; „geänderte Nummernzuordnung“ ist daher nicht darstellbar. Belegt wird: Journal trägt die Art als Text, eine Nummer als Art ist nicht lesbar, Wiedergabe gleicht dem Live-Lauf.
+- Test-first: Da die Story keine Produktionslogik ändert, war der Test von Anfang an grün. Die Gegenprobe (Hafen vorhanden -> Kaufzeile) belegt, dass der Test den Unterschied sieht. Eine Mutationsprobe am Kern lief nicht.
+
+**Suite (2026-12-14)**: `tools/ci/run-tests.sh` Exit 105 wegen fremder Parse-Fehler (`Wegplan` nicht gefunden, `tests/unit/fracht/fracht_wegplan_test.gd`, ungetrackte Dateien der Bahn F, noch ohne Klassen-Cache). Eigene Datei einzeln grün (5/5).
