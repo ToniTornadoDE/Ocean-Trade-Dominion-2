@@ -2030,7 +2030,7 @@ stories:
     name: "Zähler wartezeit_kai_s je Besitzer"
     file: "production/epics/schiffe/story-009-wartezeit-zaehler.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-05"

@@ -1,12 +1,12 @@
 # Story 009: Zähler `wartezeit_kai_s` je Besitzer
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Je Besitzer führt das System drei ganze Zahlen: `wz_summe`, `wz_n` (eigene Schi
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-63** GIVEN S1 von Besitzer 1 tritt in T in Wartet auf Kai ein, S2 von Besitzer 1 in T + 100, S1 verlässt die Warteschlange in T + 400, WHEN in T + 1000 gelesen wird, THEN ist `wartezeit_kai_s` von Besitzer 1 gleich 1 300 (400 + 900), und ein Schiff von Besitzer 2 in der Warteschlange ändert den Wert nicht.
-- [ ] GIVEN dieselbe Folge, WHEN der Abschnitt geschrieben wird, THEN enthält er `wz_summe`, `wz_n`, `wz_t` je Besitzer, und die Prüfsumme ändert sich bei jeder Fortschreibung.
-- [ ] GIVEN eine beliebige Folge von Ein- und Austritten, WHEN `wartezeit_kai_s(b, t)` für wachsende t gelesen wird, THEN ist die Folge der Werte nicht fallend.
+- [x] **AC-63** GIVEN S1 von Besitzer 1 tritt in T in Wartet auf Kai ein, S2 von Besitzer 1 in T + 100, S1 verlässt die Warteschlange in T + 400, WHEN in T + 1000 gelesen wird, THEN ist `wartezeit_kai_s` von Besitzer 1 gleich 1 300 (400 + 900), und ein Schiff von Besitzer 2 in der Warteschlange ändert den Wert nicht.
+- [x] GIVEN dieselbe Folge, WHEN der Abschnitt geschrieben wird, THEN enthält er `wz_summe`, `wz_n`, `wz_t` je Besitzer, und die Prüfsumme ändert sich bei jeder Fortschreibung.
+- [x] GIVEN eine beliebige Folge von Ein- und Austritten, WHEN `wartezeit_kai_s(b, t)` für wachsende t gelesen wird, THEN ist die Folge der Werte nicht fallend.
 
 ---
 
@@ -60,6 +60,8 @@ Je Besitzer führt das System drei ganze Zahlen: `wz_summe`, `wz_n` (eigene Schi
 
 - `src/systeme/schiffe/wartezeit_zaehler.gd`
 - `tests/unit/schiffe/schiffe_wartezeit_zaehler_test.gd`
+- `src/systeme/schiffe/schiffe_abschnitt.gd` (innere Klasse entfernt)
+- `tests/unit/schiffe/schiffe_abschnitt_test.gd` (Verweis auf die neue Klasse)
 
 ---
 
@@ -75,7 +77,7 @@ Je Besitzer führt das System drei ganze Zahlen: `wz_summe`, `wz_n` (eigene Schi
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_wartezeit_zaehler_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_wartezeit_zaehler_test.gd`, 5 Tests, grün
 
 ---
 
@@ -83,3 +85,16 @@ Je Besitzer führt das System drei ganze Zahlen: `wz_summe`, `wz_n` (eigene Schi
 
 - Depends on: `story-008-zustandsabschnitt-schreiben-lesen-kopieren.md`
 - Unlocks: `story-016-ankunft-und-kai-anfrage.md`, `story-030-lesesicht.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14
+**Criteria**: 3/3 belegt
+- AC-63: `test_ac63_beispiel_1300_und_fremder_besitzer`
+- Abschnitt und Prüfsumme: `test_abschnitt_enthaelt_drei_werte_und_summe_aendert_sich` (Werte `[0, 1, 1, 700, 1, T+400]`, Prüfsumme je Schritt anders, Rundlauf), `test_lesen_aendert_nichts`, `test_kopie_ist_unabhaengig`
+- Nicht fallend: `test_folge_ist_nicht_fallend`, `test_fehlaufrufe_aendern_nichts`
+
+**Entscheidungen**: Der Zähler ist jetzt die globale Klasse `WartezeitZaehler` (Datei laut Story); die innere Klasse in `SchiffeAbschnitt` entfällt. Einzige Fortschreibung: `WartezeitZaehler.wechsel(zeit, +1/-1)`, aufgerufen über `eintritt`/`austritt`. Fehlaufrufe (Zeit vor `wz_t`, `wz_n` unter 0, Austritt ohne Zähler) ändern nichts und liefern false; der Aufrufer (Story 016 ff.) meldet sie über `Fachsystem.fehler_melden`. Lesen vor `wz_t` liefert `summe`.
+**Offen**: keine Verdrahtung in die Zustandswechsel (Story 016, 019 u. a.); Lesesicht Story 030.

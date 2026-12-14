@@ -26,26 +26,6 @@ var _schiffe: Dictionary = {}
 var _zaehler: Dictionary = {}
 
 
-## Zähler `wartezeit_kai_s` eines Besitzers (Regel 20); die Rechenregeln liefert Story 009.
-class WartezeitZaehler:
-	extends RefCounted
-	## Aufgelaufene Schiffssekunden bis `wz_t`.
-	var summe: int = 0
-	## Eigene Schiffe im Zustand Wartet auf Kai.
-	var n: int = 0
-	## Sekunde der letzten Änderung von `n`.
-	var t: int = 0
-
-
-	## Baut einen Zähler.
-	static func neu(p_summe: int, p_n: int, p_t: int) -> WartezeitZaehler:
-		var z: WartezeitZaehler = WartezeitZaehler.new()
-		z.summe = p_summe
-		z.n = p_n
-		z.t = p_t
-		return z
-
-
 ## Trägt [param schiff] unter seiner `quelle` ein und ersetzt ein vorhandenes.
 func schiff_setzen(schiff: Schiff) -> void:
 	_schiffe[schiff.quelle] = schiff

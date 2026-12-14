@@ -28,8 +28,8 @@ func _befuellen(haus: SchiffeSystem) -> void:
 			s.posten.append(Posten.neu(7, 40, 2))
 			s.posten.append(Posten.neu(9, 15, 5))
 		z.schiff_setzen(s)
-	z.zaehler_setzen(2, SchiffeAbschnitt.WartezeitZaehler.neu(900, 1, 1500))
-	z.zaehler_setzen(1, SchiffeAbschnitt.WartezeitZaehler.neu(1300, 0, 1400))
+	z.zaehler_setzen(2, WartezeitZaehler.neu(900, 1, 1500))
+	z.zaehler_setzen(1, WartezeitZaehler.neu(1300, 0, 1400))
 
 
 func _bytes(haus: SchiffeSystem) -> PackedByteArray:
@@ -70,7 +70,7 @@ func test_rundlauf_ist_bitgleich() -> void:
 	var kopie: SchiffeSystem = _haus()
 	assert_bool(kopie.abschnitt_lesen(_leser(erste), 1)).is_true()
 	assert_array(_bytes(kopie)).is_equal(erste)
-	var z: SchiffeAbschnitt.WartezeitZaehler = kopie.zustand().zaehler(2)
+	var z: WartezeitZaehler = kopie.zustand().zaehler(2)
 	assert_int(z.summe).is_equal(900)
 	assert_int(z.n).is_equal(1)
 	assert_int(z.t).is_equal(1500)
