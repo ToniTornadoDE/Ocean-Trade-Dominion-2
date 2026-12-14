@@ -1,9 +1,9 @@
 ## Modulhülle des Liniennetzes (Liniennetz Story 005, ADR-0005 §1, TR-liniennetz-004 und 006).
 ##
 ## Tritt beim Kern nur als [Fachsystem] auf, an der Stelle `liniennetz` der Systemordnung.
-## Schreiben und Lesen des Abschnitts liegen in [LiniennetzAbschnitt]. Die Prüfketten und
-## Wirkungen der Kommandos `takt_setzen` und `linie_aufloesen` bauen die Stories 006 bis 018;
-## bis dahin lehnt die Hülle jedes Kommando ab. Keine eigenen Ereignisarten, kein eigener
+## Schreiben und Lesen des Abschnitts liegen in [LiniennetzAbschnitt]. Die Prüfketten der
+## Kommandos `takt_setzen` und `linie_aufloesen` hängen seit Story 010 an `kommando_pruefen` und
+## `kommando_anwenden`; die volle Wirkung bauen die Stories 014 und 018. Keine eigenen Ereignisarten, kein eigener
 ## Fehlerzähler: Fehlaufrufe laufen über [method Fachsystem.fehler_melden].
 ##
 ## Die Meldungs-APIs von Schiffe und Fracht holt die Hülle später im Hook `apis_verdrahten`
@@ -17,6 +17,13 @@ const ART_TAKT_SETZEN: StringName = &"takt_setzen"
 const ART_LINIE_AUFLOESEN: StringName = &"linie_aufloesen"
 ## Ablehnungsgrund, solange die Prüfkette der Art fehlt.
 const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
+## Nutzdaten-Schlüssel der Kommandos `takt_setzen` und `linie_aufloesen`: die `quelle` der Linie
+## (Ganzzahl). Text, damit der Wertbaum von Journal und Log ihn trägt.
+const NUTZ_LINIE: String = "linie"
+## Nutzdaten-Schlüssel von `takt_setzen`: die neue Taktstufe (Ganzzahl).
+const NUTZ_STUFE: String = "stufe"
+## Besitzer des Spielers; nur sein Fehlaufruf zählt in E (KI-Kommandos zählen nicht).
+const BESITZER_SPIELER: int = KommandoDienst.BESITZER_SPIELER
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
 const FEHLER_ANWENDEN: StringName = &"anwenden_ohne_pruefung"
 ## Fehlerart: ein Ereignis erreicht das System, das keine Ereignisarten hat.
@@ -30,6 +37,7 @@ var _api: LiniennetzApi
 var _anlegen_pruefung: LinieAnlegenPruefung
 var _anlegen_wirkung: LinieAnlegenWirkung
 var _aufloesen_pruefung: LinieAufloesenPruefung
+var _takt_pruefung: TaktSetzenPruefung
 var _fracht: FrachtApi = null
 
 
@@ -44,6 +52,7 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 	_anlegen_pruefung = LinieAnlegenPruefung.new(regeldaten, welt)
 	_anlegen_wirkung = LinieAnlegenWirkung.new(_anlegen_pruefung)
 	_aufloesen_pruefung = LinieAufloesenPruefung.new()
+	_takt_pruefung = TaktSetzenPruefung.new(regeldaten)
 
 
 ## Holt die [FrachtApi] für die Meldungen `linie_angelegt` und `linie_aufgeloest` (ADR-0005 §1,
@@ -100,20 +109,34 @@ func kommandoarten() -> Array[StringName]:
 	return [ART_TAKT_SETZEN, ART_LINIE_AUFLOESEN]
 
 
-## Lehnt jede Art ab, bis die Prüfketten der Stories 006 bis 009 stehen. Die Prüfung ist
-## wirkungsfrei und meldet auch bei einer fremden Art keinen Fehler (ADR-0005 §4,
-## Wirkungsfreiheit); der Kern ordnet Kommandos über `kommandoarten()` zu.
+## Prüft [param kommando] mit der Kette seiner Art (`takt_setzen`, `linie_aufloesen`); liest die
+## `nutzdaten` und bleibt wirkungsfrei: kein Fehlerzähler, kein Zustandswechsel (ADR-0005 §4,
+## Wirkungsfreiheit). Eine fremde Art lehnt es mit [constant GRUND_NICHT_UMGESETZT] ab; der Kern
+## ordnet Kommandos über `kommandoarten()` zu.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	ergebnis.angenommen = false
-	ergebnis.grund = GRUND_NICHT_UMGESETZT
+	var grund: StringName = _grund(kommando)
+	ergebnis.grund = grund
+	ergebnis.angenommen = grund == &""
 	return ergebnis
 
 
-## Ohne Prüfkette gibt es nichts anzuwenden: der Aufruf ist ein Programmfehler, der Zustand
-## bleibt und die Wirkung ist leer.
+## Wiederholt die Prüfkette in Phase 255 gegen den Zustand am Ende der Sekunde (ADR-0005 §4,
+## Anwendung). Scheitert sie, bleibt der Zustand; der Fehlaufruf zählt nur beim Spieler in E, ein
+## KI-Kommando ist dann ein stiller Verlust (Story 010, AC-4). Sonst setzt `takt_setzen` die Stufe
+## und `linie_aufloesen` den Status Aufgelöst. Fenster, `takt_seit` und Meldungen der Wirkung
+## folgen in den Stories 014 und 018.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
-	fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
+	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)
+	if _grund(kommando) != &"":
+		if kommando.besitzer == BESITZER_SPIELER:
+			fehler_melden(FEHLER_ANWENDEN, linie)
+		return Wirkung.new()
+	var ziel: Linie = zustand().linie(linie)
+	if kommando.art == ART_TAKT_SETZEN:
+		ziel.takt_stufe = _nutz_ganzzahl(kommando, NUTZ_STUFE, -1)
+	else:
+		ziel.status = Linie.Status.AUFGELOEST
 	return Wirkung.new()
 
 
@@ -125,6 +148,26 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 ## Startzustand einer neuen Welt: keine Linien (Annahme der Story, GDD nennt keine Startlinien).
 func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister) -> void:
 	_abschnitt = LiniennetzAbschnitt.new(_regeldaten, _welt)
+
+
+# Erster Verstoß der Kette der Kommandoart, sonst `&""`. Wirkungsfrei.
+func _grund(kommando: Kommando) -> StringName:
+	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)
+	if kommando.art == ART_TAKT_SETZEN:
+		return _takt_pruefung.pruefen(zustand(), kommando.besitzer, linie,
+				_nutz_ganzzahl(kommando, NUTZ_STUFE, -1))
+	if kommando.art == ART_LINIE_AUFLOESEN:
+		return _aufloesen_pruefung.pruefen(zustand(), kommando.besitzer, linie)
+	return GRUND_NICHT_UMGESETZT
+
+
+# Liest eine Ganzzahl aus den Nutzdaten; fehlt der Schlüssel oder ist der Wert keine Ganzzahl,
+# gilt [param vorgabe] (die Kette lehnt das dann mit ihrem Grund ab).
+func _nutz_ganzzahl(kommando: Kommando, schluessel: String, vorgabe: int) -> int:
+	var wert: Variant = kommando.nutzdaten.get(schluessel, vorgabe)
+	if typeof(wert) == TYPE_INT:
+		return wert as int
+	return vorgabe
 
 
 ## Rümpfe der [LiniennetzApi]: lesen den Zustand, ändern ihn nicht. Die Fachlogik folgt in den

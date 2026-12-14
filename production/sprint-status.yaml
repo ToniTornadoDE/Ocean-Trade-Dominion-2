@@ -1322,11 +1322,11 @@ stories:
     name: "Prüfketten wirkungsfrei am Kern, Annahme und Phase 255"
     file: "production/epics/liniennetz/story-010-pruefketten-wirkungsfrei-am-kern.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "nach spielstand-032 mergen (kern.gd)"
-    completed: ""
+    completed: "2026-12-13"
   - id: "fracht-005"
     name: "Testgerüst: Fixtures, ZW-Stub und Doubles"
     file: "production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md"
