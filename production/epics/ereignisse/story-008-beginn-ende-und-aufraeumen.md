@@ -41,6 +41,8 @@
 
 ---
 
+- [ ] **AC-B1** (Übertrag aus ereignisse/007 Teil B, Sprint 17) Der Startweg meldet Ereignisse mit `kern.ereignisplan_anmelden(&"ereignisse")` an und übergibt die Häfen der Weltdaten mit `haefen_setzen`; ein Test über den echten Kern zeigt, dass danach das erste `ereignis_planen` eingereiht wird und eine Planung einen Hafen wählt. Liegt der Startweg dann noch nicht im Host, setzt ihn der Test (wie fracht/029 AC-B2) und der Host-Teil geht an den Ort, der `Kern.starten` im Spiel ruft.
+
 ## Implementation Notes
 
 - Die Lesesicht-Teile von AC-15 und AC-16 prüft diese Story über einen Filter auf dem Zustand (`ende + nachlauf_s > jetzt`); die Lesesicht-Klasse baut Story 009 und übernimmt die Prüfung.
