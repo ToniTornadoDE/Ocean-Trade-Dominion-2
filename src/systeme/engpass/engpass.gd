@@ -169,6 +169,41 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	return true
 
 
+## Zahl der Kais von [param besitzer] an [param hafen] (Story 007; GDD Regel 1): die gespeicherte
+## Abweichung des Paars, sonst `start_kais` des Hafens aus den Weltdaten. Die Kaikapazität hat keine
+## eigene `quelle`. Besitzer 0 (Welt), ein Besitzer außerhalb 1 bis 255 und ein unbekannter Hafen
+## haben 0 Kais. Liest nur: legt keinen Eintrag an und ändert weder Zustand noch Zähler.
+func kais_von(besitzer: int, hafen: int) -> int:
+	if not EngpassZustand.besitzer_gueltig(besitzer) or not _welt.hat_kennung(WeltLeser.ART_HAFEN, hafen):
+		return 0
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p != null and p.kais != EngpassZustand.KEINE:
+		return p.kais
+	return _welt.feld(WeltLeser.ART_HAFEN, hafen, &"start_kais")
+
+
+## Wahr, wenn das Paar einen freien Kai hat: `belegt < kais` (GDD Regel 3). Bei `belegt` über der
+## Kaizahl (nach neuen Regeldaten) bleibt `belegt` unverändert und neue Zuweisungen gibt es erst
+## wieder bei `belegt < kais`. Ein Paar ohne Eintrag hat `belegt` 0. Liest nur.
+func kai_frei(besitzer: int, hafen: int) -> bool:
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	var belegt: int = 0 if p == null else p.belegt
+	return belegt < kais_von(besitzer, hafen)
+
+
+## Entfernt den Eintrag des Paars, wenn er nichts hält: `belegt` 0, leere Warteschlange, keine
+## Abweichung von `start_kais`, kein Stau (GDD Regel 2). So bleibt der Zustand bitgleich zum neuen
+## Zustand. Ohne Eintrag oder mit Inhalt geschieht nichts. Die Stories 008 bis 012 rufen es nach
+## jeder Änderung des Paars.
+func eintrag_bereinigen(besitzer: int, hafen: int) -> void:
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if p == null:
+		return
+	if p.belegt == 0 and p.warteschlange.is_empty() and p.kais == EngpassZustand.KEINE \
+			and p.stau_seit == EngpassZustand.KEINE:
+		_zustand.paar_entfernen(besitzer, hafen)
+
+
 ## Der Zustand, den dieser Abschnitt schreibt und liest.
 func zustand() -> EngpassZustand:
 	return _zustand

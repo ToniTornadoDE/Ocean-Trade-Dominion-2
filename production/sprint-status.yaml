@@ -2022,7 +2022,7 @@ stories:
     name: "Kaikapazität und Belegung lesen"
     file: "production/epics/engpass/story-007-kaikapazitaet-und-belegung-lesen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-04"
