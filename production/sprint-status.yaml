@@ -1662,11 +1662,11 @@ stories:
     name: "Konstante Kosten von Reservierung und abfahrt_erfolgt"
     file: "production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Nachrücker; wartet im Sprint auf liniennetz-013"
-    completed: ""
+    completed: "2026-12-14"
   - id: "engpass-015"
     name: "grundsatz_setzen: Prüfkette und Kommandoname"
     file: "production/epics/engpass/story-015-grundsatz-setzen-pruefkette.md"

@@ -1,12 +1,12 @@
 # Story 023: Konstante Kosten von Reservierung und `abfahrt_erfolgt`
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Für `abfahrt_reservieren` gibt es kein belegtes µs-Budget je Aufruf; der Kern 
 
 *Aus `design/gdd/liniennetz-und-takt.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-65** GIVEN ein Zugriffszähler im Test und 1 beziehungsweise 12 Linien mit 0 beziehungsweise 100 Reservierungen, WHEN eine Reservierung oder ein `abfahrt_erfolgt` läuft, THEN berührt der Aufruf in allen Fällen dieselbe Zahl an Feldern: die einer Linie und Richtung, bei `abfahrt_erfolgt` zusätzlich ein Fenster mit höchstens N Einträgen.
-- [ ] Der Test nennt die gemessene Feldzahl in der Ausgabe, damit eine Änderung auffällt.
+- [x] **AC-65** GIVEN ein Zugriffszähler im Test und 1 beziehungsweise 12 Linien mit 0 beziehungsweise 100 Reservierungen, WHEN eine Reservierung oder ein `abfahrt_erfolgt` läuft, THEN berührt der Aufruf in allen Fällen dieselbe Zahl an Feldern: die einer Linie und Richtung, bei `abfahrt_erfolgt` zusätzlich ein Fenster mit höchstens N Einträgen.
+- [x] Der Test nennt die gemessene Feldzahl in der Ausgabe, damit eine Änderung auffällt.
 
 ---
 
@@ -75,7 +75,7 @@ Für `abfahrt_reservieren` gibt es kein belegtes µs-Budget je Aufruf; der Kern 
 **Required evidence**:
 - Logic: `tests/unit/liniennetz/liniennetz_konstante_kosten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/liniennetz/liniennetz_konstante_kosten_test.gd` besteht (5 Tests)
 
 ---
 
@@ -83,3 +83,15 @@ Für `abfahrt_reservieren` gibt es kein belegtes µs-Budget je Aufruf; der Kern 
 
 - Depends on: `production/epics/liniennetz/story-011-abfahrt-reservieren-zeit.md`, `production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md`
 - Unlocks: `production/epics/liniennetz/story-028-nachhol-budget-messung.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14. Ein AC (AC-65) plus Ausgabe-Kriterium erfüllt.
+
+- Seam: `LiniennetzZustand.ZugriffsZaehler` (Null-Objekt, leerer Rumpf), `ZaehlenderZugriff` (Test), `zaehler_setzen()`. Gezählt werden `hat`, `linie`, `setzen` und Durchläufe (`quellen`/`linien`, je Linie). Der Zähler wird nie kopiert, geschrieben oder geprüfsummt.
+- Test: Container-Zugriffe (4 bei `abfahrt_reservieren`, 3 bei `abfahrt_erfolgt`) und geänderte Felder (2 bzw. 7 inkl. Fenster N=6) sind in den Fällen 1/0, 1/100, 12/0, 12/100 gleich; die Ausgabe nennt beide Zahlen.
+- **Eigene Entscheidung**: Feldzugriffe im Linien-Objekt selbst (Lesen) zählt der Seam nicht, denn dafür müsste `liniennetz.gd` (gesperrt) oder `Linie` geändert werden. Ersatz: Container-Zugriffe plus Feldvergleich vor/nach dem Aufruf (geschriebene Felder, Fenstereinträge einzeln).
+- **AC-B1 (offen, optional)**: Echte Lesezähler je Feld bräuchten Zugriffs-Hooks in `liniennetz.gd`/`linie.gd`; nicht nötig für AC-65, nur falls Story 028 es fordert.
+- Offen: Nachhol-Messung auf Zielgerät (Story 028).
