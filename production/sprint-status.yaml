@@ -1733,11 +1733,11 @@ stories:
     name: "Host-Knoten und Hauptschleife"
     file: "production/epics/host/story-008-host-knoten-hauptschleife.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf host-006, host-007"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-009"
     name: "Verdrahtung von Kern, Ports und Einstellungen"
     file: "production/epics/host/story-009-host-verdrahtung-kern.md"

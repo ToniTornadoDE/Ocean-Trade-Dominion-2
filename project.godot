@@ -1,12 +1,12 @@
 ; Engine configuration file.
-; run/main_scene stays unset: /dev-story or the developer sets it once a scene exists.
-
 config_version=5
 
 [application]
 
 config/name="Linienwerk mit Hausflagge"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+run/main_scene="res://src/host/host.tscn"
+run/low_processor_mode=true
 run/main_scene.testbau="res://tests/web/testgeruest_web.tscn"
 
 [rendering]
