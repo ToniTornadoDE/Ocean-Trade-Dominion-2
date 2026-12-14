@@ -692,6 +692,31 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
+## Lade-Regeln für Fracht (Story 017; GDD Regel 10 bis 12). Lesend und wirkungsfrei: legt keinen Eintrag an,
+## hält keinen Bremszustand. Wahl Beim Laden und Wahl Bei Stau stammen aus den Grundsätzen von
+## [param besitzer] (Standard ohne Eintrag). Die Höchstmenge ist `kurz_teu` bei `kurz_laden`, wenn im Paar
+## (`besitzer`, `hafen`) mindestens ein Schiff wartet; die Warteschlange gehört dem Besitzer, fremde Wartende
+## zählen nicht. Sonst [constant LadeRegeln.KEINE]. Die Grenze ist `umstieg_grenze_teu` der Regeldaten.
+func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln:
+	var regeln: LadeRegeln = LadeRegeln.new()
+	var g: EngpassZustand.EngpassGrundsaetze = _zustand.grundsaetze_lesen(besitzer)
+	if g != null:
+		match g.beim_laden:
+			&"direkt":
+				regeln.wahl = LadeRegeln.Wahl.DIREKT
+			&"wertvoll":
+				regeln.wahl = LadeRegeln.Wahl.WERTVOLL
+			_:
+				regeln.wahl = LadeRegeln.Wahl.AELTESTE
+	if _regeldaten == null:
+		return regeln
+	regeln.umstieg_grenze_teu = _regeldaten.umstieg_grenze_teu
+	var p: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
+	if g != null and g.bei_stau == &"kurz_laden" and p != null and not p.warteschlange.is_empty():
+		regeln.hoechstmenge_teu = _regeldaten.kurz_teu
+	return regeln
+
+
 ## Engpass hat keine Ereignisarten; jedes Ereignis ist ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
@@ -728,7 +753,5 @@ class Aufrufe:
 		_haus.kais_setzen(besitzer, hafen, zahl)
 
 
-	func lade_regeln(_besitzer: int, _hafen: int) -> LadeRegeln:
-		var regeln: LadeRegeln = LadeRegeln.new()
-		regeln.umstieg_grenze_teu = _haus._regeldaten.umstieg_grenze_teu
-		return regeln
+	func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln:
+		return _haus.lade_regeln(besitzer, hafen)

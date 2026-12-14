@@ -65,7 +65,7 @@ Keine.
 | 014 | Alterssicherung | Logic | Complete | ADR-0005 |
 | 015 | `grundsatz_setzen`: Prüfkette und Kommandoname | Logic | Ready | ADR-0005 |
 | 016 | `grundsatz_setzen`: Wirkung | Logic | Complete | ADR-0005 |
-| 017 | `lade_regeln` für Fracht | Logic | Ready | ADR-0005 |
+| 017 | `lade_regeln` für Fracht | Logic | Complete | ADR-0005 |
 | 018 | `wert_ersatz` für die Wahl `wertvoll` | Logic | Ready | ADR-0005 |
 | 019 | Lesesicht je (Besitzer, Hafen): Felder, Lage und Bremse | Logic | Complete | ADR-0005, ADR-0007 |
 | 020 | Lesesicht: Warteschlange in Reihenfolge und wartende Schiffe je Linie | Logic | Complete | ADR-0005 |

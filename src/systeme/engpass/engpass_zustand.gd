@@ -123,6 +123,12 @@ func grundsaetze(besitzer: int) -> EngpassGrundsaetze:
 	return _grundsaetze[besitzer]
 
 
+## Die gespeicherten Grundsätze von `besitzer` oder `null`, wenn er keinen Eintrag hat; legt nie einen an
+## (anders als [method grundsaetze]), also für lesende Aufrufe.
+func grundsaetze_lesen(besitzer: int) -> EngpassGrundsaetze:
+	return _grundsaetze.get(besitzer, null)
+
+
 ## Das Paar (`besitzer`, `hafen`) oder `null`, wenn es keinen Eintrag hat.
 func paar(besitzer: int, hafen: int) -> EngpassPaar:
 	return _paare.get(_schluessel(besitzer, hafen), null)
