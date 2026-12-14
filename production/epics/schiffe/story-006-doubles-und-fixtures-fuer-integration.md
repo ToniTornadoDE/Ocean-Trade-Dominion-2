@@ -1,12 +1,12 @@
 # Story 006: Doubles `EG-Double` und `FN-Double` und Fixtures für die Integrationstests
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Integrationstests ersetzen Engpass und Fracht durch Doubles; Liniennetz läu
 
 *Aus den Testvoraussetzungen des GDD (`EG-Double`, `FN-Double`, `S1`, `W1`):*
 
-- [ ] GIVEN `EG-Double` mit einer Kaizahl je Hafen (Standard 1), WHEN Schiffe nacheinander `kai_anfragen` rufen, THEN antwortet es `am_kai` oder `warten` in Anfragereihenfolge, ruft bei `kai_freigeben` für das nächste wartende Schiff `kai_zugewiesen` und protokolliert `kai_anfragen`, `kai_freigeben` und `kai_verlassen` mit Besitzer, Hafen und Schiff.
-- [ ] GIVEN `FN-Double` mit voreingestellten Posten je `(hafen, linie, richtung, frei)` (Standard: keine), WHEN `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` oder `linie_bedient` gerufen werden, THEN liefert es die voreingestellten Posten und protokolliert jeden Aufruf mit allen Argumenten.
-- [ ] GIVEN die Fixtures, WHEN sie gelesen werden, THEN enthalten sie die Häfen 1 bis 6 (Kennung 99 unbekannt), die Klassen K (`kapazitaet` 120, `geschwindigkeit` 1200) und H (300, 1800), die Distanzen `W1` (15 Paare) und die Regeldaten `S1`, und zweimal gebaut sind sie gleich.
+- [x] GIVEN `EG-Double` mit einer Kaizahl je Hafen (Standard 1), WHEN Schiffe nacheinander `kai_anfragen` rufen, THEN antwortet es `am_kai` oder `warten` in Anfragereihenfolge, ruft bei `kai_freigeben` für das nächste wartende Schiff `kai_zugewiesen` und protokolliert `kai_anfragen`, `kai_freigeben` und `kai_verlassen` mit Besitzer, Hafen und Schiff.
+- [x] GIVEN `FN-Double` mit voreingestellten Posten je `(hafen, linie, richtung, frei)` (Standard: keine), WHEN `ladung_holen`, `ladung_abgeben`, `ladung_zurueck` oder `linie_bedient` gerufen werden, THEN liefert es die voreingestellten Posten und protokolliert jeden Aufruf mit allen Argumenten.
+- [x] GIVEN die Fixtures, WHEN sie gelesen werden, THEN enthalten sie die Häfen 1 bis 6 (Kennung 99 unbekannt), die Klassen K (`kapazitaet` 120, `geschwindigkeit` 1200) und H (300, 1800), die Distanzen `W1` (15 Paare) und die Regeldaten `S1`, und zweimal gebaut sind sie gleich.
 
 ---
 
@@ -76,7 +76,7 @@ Die Integrationstests ersetzen Engpass und Fracht durch Doubles; Liniennetz läu
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_doubles_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_doubles_test.gd` angelegt, 10 Tests, einzeln gelaufen: 10/10 grün
 
 ---
 
@@ -87,3 +87,15 @@ Die Integrationstests ersetzen Engpass und Fracht durch Doubles; Liniennetz läu
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Das Fake- und Fixture-Muster legen die Kern-Stories 009, 010 und 011 fest. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`, denn das `EG-Double` ist eine konkrete Unterklasse davon. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen. Aus demselben Grund ist die Abhängigkeit auf das ganze Epic `fracht` auf dessen API-Story eingeengt, denn Fracht Story 019 wartet auf das ganze Epic `engpass` und damit auf Engpass Story 004, die auf diese Story wartet.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Das Fixture-Muster der Mini-Welt liefert Weltdaten-Story 002, den Leser Story 007; die Fixture `W1` baut diese Story selbst. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14 (Sprint 15, Bahn S, S15-13)
+
+- AC-1: `test_ac1_antworten_in_anfragereihenfolge_und_zuweisung`, `test_ac1_kaizahl_je_hafen_und_standard`, `test_ac1_protokoll_mit_besitzer_hafen_schiff`
+- AC-2: `test_ac2_voreingestellte_posten_und_protokoll`, `test_ac2_abgeben_zurueck_bedient_protokolliert`, `test_ac2_standard_ohne_posten`, `test_modus_sr_20_teu_hoechstens_frei_naechster_hafen` (Modus SR)
+- AC-3: `test_ac3_fixture_haefen_klassen_distanzen`, `test_ac3_regeldaten_s1_wie_datei`, `test_ac3_zweimal_gebaut_gleich`
+- Eigene Entscheidungen (gehalten): Besitzer im Protokoll = `Kennungen.besitzer_von(quelle)`; `kai_zugewiesen` geht an eine per `schiffe_setzen` gesetzte `SchiffeApi` und wird zusätzlich in `zuweisungen` geführt; FN-Double im Modus SR liefert leer, wenn es keinen nächsten Hafen der Richtung gibt (Wendehafen); Voreinstellung geht dem Modus SR vor; Posten werden als Kopien geliefert und protokolliert; Fixture baut `welt` aus `WeltMini.daten()` mit eigenen Häfen (alle Region 1, `start_kais` 1), `W1` 1-2 = 100 sm (GDD); `S1` als Konstanten, im Test gegen `regeldaten_s1.json` geprüft.
+- Offen: Nicht-Test-Pfade (`PruefErgebnis.new()` in `kais_setzen_pruefen`) liefern Standardwerte; echtes Verhalten kommt mit den Integrationsstories.
