@@ -86,6 +86,7 @@ var _lauf: EreignisLauf
 var _dienst: KommandoDienst
 var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
+var _ereignisse_scheibe: int = 0
 var _lesesichten: LesesichtRegister = LesesichtRegister.new()
 var _nachhol_sicherung_s: int = 0
 # Platzsicherung (Spielstand AC-17, AC-18): Wanduhr der letzten bestätigten Sicherung, wartender Auftrag,
@@ -465,6 +466,7 @@ func nachweis_vorlauf() -> NachweisVorlauf:
 ## [code]gedrosselt[/code] ruht die Kontrolle ohne Versuch. Fällt der Kern von Live nach Nachholen zurück,
 ## verwirft der Planer die Prognose.
 func bild() -> void:
+	_ereignisse_scheibe = 0
 	if not _gestartet or not _rechnet:
 		return
 	var zustand: StringName = _zustand.zustand()
@@ -472,6 +474,13 @@ func bild() -> void:
 		return
 	_maschine_bauen()
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+
+
+## Zahl der Ereignisse, die die letzte [method bild]-Scheibe gerechnet hat (host/012 AC-B1). Ein Bild ohne
+## Rechnen (nicht gestartet, anderer Zustand, Frist sperrt, Grenze `t_lauf`) liefert 0. Der Host liest den Wert
+## nach jedem Bild für die Drosselung.
+func ereignisse_letzte_scheibe() -> int:
+	return _ereignisse_scheibe
 
 
 # Hat der Hauptverlauf Arbeit? Im Nachholen und (AC-B12) in Live, sobald der Kern einen Ereignislauf hat: Spielzeit
@@ -498,7 +507,7 @@ func _haupt_rechnen(budget_us: int) -> int:
 			return 0
 	var war_laufend: bool = _nachholen.laeuft()
 	var im_nachholen: bool = _zustand.zustand() == KernZustand.NACHHOLEN
-	_nachholen.scheibe_rechnen(budget_us)
+	_ereignisse_scheibe += _nachholen.scheibe_rechnen(budget_us)
 	if im_nachholen:
 		_nachholen_ende_sichern(war_laufend)
 	return maxi(0, _scheiben.messen_us() - anfang_us)

@@ -1,12 +1,12 @@
 # Story 012: Leerlaufmodus nach offener Arbeit
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-14 (Sprint 16, Bahn K: AC-B1 Kern-Seite, Status Complete)
 
 ## Context
 
@@ -36,7 +36,7 @@
 
 ---
 
-- [ ] **AC-B1** (Übertrag aus host/010 AC-B3, Koordinator 2026-12-14) Der Host ruft `HostScheiben.scheibe_gemessen(scheibe_us, ereignisse)` je Iteration auf; Test belegt den Aufruf mit der Ereigniszahl der Scheibe. Voraussetzung im Kern (Bahn K): `Kern.bild()` liefert die Zahl der gerechneten Ereignisse der letzten Scheibe, als Rückgabewert oder Lesefunktion. Dazu legt die Story eine Klasse-B-Datei des Hosts unter `assets/data/` mit `drossel_fenster_s`, `drossel_faktor_pm` und `drossel_deckel_us` an, samt Ladeweg; heute stehen die Werte nur in `tests/fixtures/host/drosselung_werte.json`.
+- [x] **AC-B1** (Übertrag aus host/010 AC-B3, Koordinator 2026-12-14) Der Host ruft `HostScheiben.scheibe_gemessen(scheibe_us, ereignisse)` je Iteration auf; Test belegt den Aufruf mit der Ereigniszahl der Scheibe. Voraussetzung im Kern (Bahn K): `Kern.bild()` liefert die Zahl der gerechneten Ereignisse der letzten Scheibe, als Rückgabewert oder Lesefunktion. Dazu legt die Story eine Klasse-B-Datei des Hosts unter `assets/data/` mit `drossel_fenster_s`, `drossel_faktor_pm` und `drossel_deckel_us` an, samt Ladeweg; heute stehen die Werte nur in `tests/fixtures/host/drosselung_werte.json`.
 
 ## Implementation Notes
 
@@ -94,6 +94,6 @@
 
 - AC-1: `test_offene_arbeit_setzt_max_fps_0_und_jede_iteration_bekommt_eine_scheibe`. AC-2: `test_ohne_offene_arbeit_gilt_leerlauf_takt_aus_der_klasse_b_datei`, `test_startwert_der_realen_klasse_b_datei_ist_kein_deckel`. AC-3: `test_wechsel_auf_offen_wirkt_in_derselben_iteration`. AC-4: `HostTakt.MaxFps` (Fake) und `test_ohne_takt_bleibt_die_engine_unberuehrt`.
 - AC-B1 Host-Seite: `test_scheibe_gemessen_je_iteration_mit_ereigniszahl_der_scheibe`, `test_ereignis_quelle_des_hosts_hat_vorrang_vor_dem_kern`, `test_klasse_b_datei_traegt_die_drosselwerte_der_fixture`, `test_klasse_b_datei_lehnt_ungueltige_werte_ab`.
-- **Offen (Bahn K):** `Kern` hat keine Lesefunktion für die Ereigniszahl der letzten Scheibe. Der Host ruft sie, wenn vorhanden, als `Kern.ereignisse_letzte_scheibe() -> int` (Konstante `Host.KERN_EREIGNISSE`), sonst meldet er 0. Bis der Kern sie liefert, bleibt AC-B1 unerfüllt und die Drosselung sieht nie ein Ereignis. Der Test nutzt einen Fake-Kern.
+- **Erledigt (Bahn K, 2026-12-14):** `Kern.ereignisse_letzte_scheibe() -> int` liefert die Ereignisse der letzten `bild()`-Scheibe (Hauptrechner; 0 ohne Rechnen). Tests: `tests/integration/simulationskern/simulationskern_ereignisse_scheibe_test.gd`, echter Host mit echtem Kern: `tests/integration/host/host_kern_ereignisse_test.gd`. Ursprünglich offen: `Kern` hat keine Lesefunktion für die Ereigniszahl der letzten Scheibe. Der Host ruft sie, wenn vorhanden, als `Kern.ereignisse_letzte_scheibe() -> int` (Konstante `Host.KERN_EREIGNISSE`), sonst meldet er 0. Bis der Kern sie liefert, bleibt AC-B1 unerfüllt und die Drosselung sieht nie ein Ereignis. Der Test nutzt einen Fake-Kern.
 - Eigene Entscheidungen: (1) `leerlauf_takt_fps` steht als vierter Wert in `host_werte.json` (AC-2 verlangt ihn aus der Klasse-B-Datei); gültig sind 0 und 10 bis 60 (ADR-0003 §5). (2) Die Scheibenzeit misst eine eigene Uhr (`Eingaben.scheibe_uhr`, Standard Systemuhr), damit bestehende Tests mit einer Zähluhr je Iteration (`host_hauptschleife_test`, `host_dienste_test`) gültig bleiben. (3) Ohne `Eingaben.host_werte_roh` gibt es keinen `HostTakt`, `Engine.max_fps` bleibt unberührt. (4) `max_fps` wird nach der Scheibe gesetzt, damit ein Wechsel in derselben Iteration wirkt.
 - Nicht belegt: `Host.starten` mit `host_werte_roh` (Pfad `_takt_bauen`) hat keinen eigenen Test; die Datei wird in `starten` noch nicht aus `res://` geladen (der Aufrufer reicht den Text, `HostWerte.laden()` liest ihn). Story 020 prüft, ob `max_fps` im Web drosselt.
