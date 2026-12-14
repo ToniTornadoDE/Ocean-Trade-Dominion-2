@@ -98,3 +98,15 @@ Die Story führt die Menge der bedienten Linien im Zustand (`linie_bedient(linie
 **Wirkung heute.** Die Kosten im Wegplan sind lexikografisch (Linien, sm; GDD Fracht Regel 8). Die 0 verfälscht also nur den Gleichstand bei gleicher Linienzahl. Die Regel gilt trotzdem.
 
 **Umfang der Umsetzung.** Kleine Änderung in `wegplan.gd` (Kante entfällt) und `welt_leser.gd` (Konstante oder `hat_distanz`). Neuer Testfall in `tests/unit/fracht/fracht_wegplan_test.gd`: eine Fixture mit fehlender Distanz, und der Plan nimmt die Strecke ohne Eintrag nicht. Kann in dieser Story oder als eigener Nachtrag zu Story 014 laufen.
+
+---
+
+## Umsetzung TD-Entscheidung 2026-12-14 (S18-14, Teil: unbekannte Distanz)
+
+Nur die Entscheidung „unbekannte Distanz“ ist umgesetzt. AC-27 und AC-74 (Neurechnen genau einmal) sind nicht Teil dieses Laufs; Status bleibt Ready.
+
+- `src/welt/welt_leser.gd`: `WeltLeser.DISTANZ_UNBEKANNT` (0x7FFFFFFF) und `hat_distanz(a, b)`.
+- `src/systeme/fracht/wegplan.gd` (`_kanten`): Abschnitte über ein Paar ohne Distanz entfallen; die Linie bleibt in den bekannten Teilen nutzbar.
+- `src/systeme/schiffe/zuteilung_auswahl.gd` (Lane S, nur der Verweis): `DISTANZ_UNBEKANNT` verweist auf `WeltLeser`, `distanz_zum_wendehafen` prüft mit `hat_distanz`.
+- Test: `tests/unit/fracht/fracht_wegplan_test.gd::test_unbekannte_distanz_kante_entfaellt` (rot vor der Umsetzung, danach grün).
+- Kein Eintrag an den FehlerPort, wie entschieden.

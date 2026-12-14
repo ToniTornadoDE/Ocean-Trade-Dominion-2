@@ -89,6 +89,7 @@ func anzahl() -> int:
 
 
 # Alle Etappen aller Linien, nach `quelle` geordnet; je Linie jedes Paar (i < j) in beiden Richtungen.
+# Ein Abschnitt über ein Hafenpaar ohne Distanz entfällt; die Linie bleibt in den bekannten Teilen nutzbar.
 static func _kanten(linien: Array[LiniennetzLesesicht.LinienSicht], welt: WeltLeser) -> Array[_Kante]:
 	var sortiert: Array[LiniennetzLesesicht.LinienSicht] = linien.duplicate()
 	sortiert.sort_custom(func(a: LiniennetzLesesicht.LinienSicht, b: LiniennetzLesesicht.LinienSicht) -> bool:
@@ -99,6 +100,9 @@ static func _kanten(linien: Array[LiniennetzLesesicht.LinienSicht], welt: WeltLe
 		for i: int in h.size():
 			var summe: int = 0
 			for j: int in range(i + 1, h.size()):
+				# Unbekannte Distanz (TD 2026-12-14): jeder Abschnitt über das Paar entfällt.
+				if not welt.hat_distanz(h[j - 1], h[j]):
+					break
 				summe += welt.distanz(h[j - 1], h[j])
 				kanten.append(_kante(l.quelle, Linie.Richtung.HIN, h[i], h[j], summe))
 				kanten.append(_kante(l.quelle, Linie.Richtung.ZURUECK, h[j], h[i], summe))

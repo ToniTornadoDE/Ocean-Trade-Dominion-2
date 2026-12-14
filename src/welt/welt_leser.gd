@@ -5,6 +5,10 @@
 class_name WeltLeser
 extends RegelLeser
 
+## Distanz für ein Hafenpaar ohne Eintrag, wo eine Ordnung „unbekannt hinter bekannt“ braucht
+## (Zuteilung). [method distanz] selbst liefert für ein unbekanntes Paar 0; eine echte Distanz ist
+## nie 0. Der Wegplan lässt Abschnitte über ein unbekanntes Paar weg ([method hat_distanz]).
+const DISTANZ_UNBEKANNT: int = 0x7FFFFFFF
 ## Art für Regionen in `hat_kennung` und `feld`.
 const ART_REGION: StringName = &"region"
 ## Art für Häfen in `hat_kennung` und `feld`.
@@ -77,6 +81,12 @@ func distanz_paare() -> Array[Vector2i]:
 func distanz(hafen_a: int, hafen_b: int) -> int:
 	var paar: Vector2i = Vector2i(mini(hafen_a, hafen_b), maxi(hafen_a, hafen_b))
 	return _distanzen.get(paar, 0)
+
+
+## Gibt es zum Paar eine Distanz? Falsch bei einem unbekannten Paar und für einen Hafen mit sich selbst
+## ohne Eintrag; die Reihenfolge der Häfen ist gleichgültig. Eine 0 aus [method distanz] heißt „unbekannt“.
+func hat_distanz(hafen_a: int, hafen_b: int) -> bool:
+	return distanz(hafen_a, hafen_b) > 0
 
 
 ## Ganzzahlfeld `feld` des Eintrags `id` der Art `art` (Kennung, Verweis, Zahl oder Geld; Textfelder

@@ -137,3 +137,33 @@ func test_eingabereihenfolge_egal() -> void:
 				assert_int(ea.richtung).is_equal(eb.richtung)
 				assert_int(ea.ausstieg).is_equal(eb.ausstieg)
 				assert_int(ea.distanz_sm).is_equal(eb.distanz_sm)
+
+
+# TD 2026-12-14: Ein Abschnitt über ein Hafenpaar ohne Distanz entfällt; der Plan nimmt die Strecke
+# ohne Eintrag nicht, auch wenn sie mit der 0 am billigsten wäre. M (3, 4, 5) verliert Paar (3, 4).
+func test_unbekannte_distanz_kante_entfaellt() -> void:
+	var distanzen: Array[Vector3i] = []
+	for d: Vector3i in NetzWp.DISTANZEN:
+		if not (d.x == 3 and d.y == 4):
+			distanzen.append(d)
+	var abschnitt: Dictionary = NetzWp.welt_abschnitt_aus(NetzWp.HAEFEN, NetzWp.REGIONEN, distanzen)
+	var leser: WeltLeser = WeltLeser.aus_abschnitt(abschnitt)
+	assert_bool(leser.hat_distanz(3, 4)).is_false()
+	assert_bool(leser.hat_distanz(4, 3)).is_false()
+	assert_bool(leser.hat_distanz(4, 5)).is_true()
+	var plan: Wegplan = Wegplan.rechnen(_sichten(NetzWp.linien(), 1), leser)
+	# 3 -> 4: nicht direkt über M (Lücke), sondern über Q nach 5 und M zurück.
+	var umweg: Wegplan.Eintrag = plan.erste_linie(3, 4)
+	assert_object(umweg).is_not_null()
+	assert_int(umweg.linie).is_equal(_q(&"Q"))
+	assert_int(umweg.linien).is_equal(2)
+	# 3 -> 5: M wäre ohne Eintrag am billigsten; der Plan nimmt Q.
+	var e: Wegplan.Eintrag = plan.erste_linie(3, 5)
+	assert_object(e).is_not_null()
+	assert_int(e.linie).is_equal(_q(&"Q"))
+	assert_int(e.distanz_sm).is_equal(660 - NetzWp.distanz(1, 3))
+	# Der bekannte Teil von M bleibt nutzbar.
+	var teil: Wegplan.Eintrag = plan.erste_linie(4, 5)
+	assert_object(teil).is_not_null()
+	assert_int(teil.linie).is_equal(_q(&"M"))
+	assert_int(teil.distanz_sm).is_equal(NetzWp.distanz(4, 5))
