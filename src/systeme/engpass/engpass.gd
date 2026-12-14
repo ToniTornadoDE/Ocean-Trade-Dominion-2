@@ -32,6 +32,9 @@ const KAIS_MAX_VORGABE: int = 4
 const GRUND_FACH_UNBEKANNT: StringName = &"fach_unbekannt"
 ## Ablehnungsgrund: die Wahl gibt es im Fach nicht.
 const GRUND_WAHL_UNBEKANNT: StringName = &"wahl_unbekannt"
+## Ablehnungsgrund: der Besitzer liegt nicht zwischen 1 und 255. Der Kern lässt so ein Kommando nicht ein
+## (`RegelWechsel._vorab_gueltig`); der Grund ist eine Schutzprüfung und steht nicht im GDD.
+const GRUND_BESITZER_UNGUELTIG: StringName = &"besitzer_ungueltig"
 ## Ablehnungsgrund: die Wahl gilt schon.
 const GRUND_WAHL_UNVERAENDERT: StringName = &"wahl_unveraendert"
 ## Schlüssel `fach` in den Nutzdaten von `grundsatz_setzen`.
@@ -527,6 +530,8 @@ func _grundsatz_grund(kommando: Kommando) -> StringName:
 	var wahl: StringName = _nutz_name(kommando, NUTZ_WAHL)
 	if not wahlen.has(wahl):
 		return GRUND_WAHL_UNBEKANNT
+	if not EngpassZustand.besitzer_gueltig(kommando.besitzer):
+		return GRUND_BESITZER_UNGUELTIG
 	if _geltende_wahl(kommando.besitzer, fach) == wahl:
 		return GRUND_WAHL_UNVERAENDERT
 	return &""
@@ -629,7 +634,8 @@ func kommandoarten() -> Array[StringName]:
 ## Prüft ein Kommando; wirkungsfrei (ADR-0005 §4, §8): ändert weder Zustand noch Fehlerzähler, eine
 ## Ablehnung zählt in E nur über den Kern und nur für den Spieler (ADR-0005 §13). `grundsatz_setzen`
 ## liest `fach` und `wahl` aus den Nutzdaten (Text oder Name) und lehnt in dieser Reihenfolge ab:
-## `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `wahl_unveraendert`.
+## `fach_unbekannt`, `wahl_unbekannt` (auch eine Wahl aus einem anderen Fach), `besitzer_ungueltig`
+## (Schutzprüfung, der Kern lässt keinen solchen Besitzer ein), `wahl_unveraendert`.
 ## Eine fremde Art lehnt es mit `unbekannte_art` ab.
 func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
@@ -642,9 +648,30 @@ func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	return ergebnis
 
 
-## Ohne Prüfkette gibt es nichts anzuwenden: Programmfehler, E steigt, die Wirkung ist leer.
+## Wiederholt die volle Prüfung (ADR-0005 §4, §8). Fällt sie durch, ändert sich nichts und E steigt.
+## Sonst gilt die Wahl für den Besitzer des Kommandos ab der nächsten Entscheidung (GDD Regel 9): nur der
+## Name im Fach ändert sich, Schiffe am Kai, ihre Liegezeit und geladene Posten bleiben unberührt. Die
+## Wirkung schreibt über [method EngpassZustand.grundsaetze_setzen] eine Kopie; sind danach alle drei Wahlen
+## der Standard, fällt der Eintrag weg (der Zustand ist dann bitgleich dem neuen).
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
-	fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
+	if not kommando_pruefen(kommando).angenommen:
+		fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
+		return Wirkung.new()
+	var fach: StringName = _nutz_name(kommando, NUTZ_FACH)
+	var wahl: StringName = _nutz_name(kommando, NUTZ_WAHL)
+	var g: EngpassZustand.EngpassGrundsaetze = EngpassZustand.EngpassGrundsaetze.new()
+	if _zustand.grundsatz_besitzer().has(kommando.besitzer):
+		g = _zustand.grundsaetze(kommando.besitzer).kopieren()
+	match fach:
+		&"am_kai":
+			g.am_kai = wahl
+		&"beim_laden":
+			g.beim_laden = wahl
+		_:
+			g.bei_stau = wahl
+	_zustand.grundsaetze_setzen(kommando.besitzer, g)
+	if _ist_standard(g):
+		_zustand.grundsaetze_entfernen(kommando.besitzer)
 	return Wirkung.new()
 
 

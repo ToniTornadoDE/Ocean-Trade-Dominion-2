@@ -1,12 +1,12 @@
 # Story 016: `grundsatz_setzen`: Wirkung
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,12 +34,12 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-19** GIVEN S1 am Kai, wartend S2 (T, Lösch-Menge 120), S3 (T + 10, 80), S4 (T + 20, 0), WHEN in t `liegezeit_ende` von S1 und `grundsatz_setzen(am_kai, wenig_arbeit)` zusammenfallen, THEN geht in t S2 an den Kai (die Wahl gilt noch nicht), bei der nächsten Freigabe S4; Liegezeit und Posten von S1 bleiben unverändert.
-- [ ] **AC-27 (Teil Wirkung)** GIVEN `bei_stau` `kurz_laden` von Besitzer 1 angenommen, WHEN gelesen wird, THEN gilt die Wahl für Besitzer 1, und die Grundsätze von Besitzer 2 sind unverändert.
+- [x] **AC-19** GIVEN S1 am Kai, wartend S2 (T, Lösch-Menge 120), S3 (T + 10, 80), S4 (T + 20, 0), WHEN in t `liegezeit_ende` von S1 und `grundsatz_setzen(am_kai, wenig_arbeit)` zusammenfallen, THEN geht in t S2 an den Kai (die Wahl gilt noch nicht), bei der nächsten Freigabe S4; Liegezeit und Posten von S1 bleiben unverändert.
+- [x] **AC-27 (Teil Wirkung)** GIVEN `bei_stau` `kurz_laden` von Besitzer 1 angenommen, WHEN gelesen wird, THEN gilt die Wahl für Besitzer 1, und die Grundsätze von Besitzer 2 sind unverändert.
 
 ---
 - [ ] **AC-B1** (Review Sprint 14, aus engpass/015) Die Nutzdaten-Schlüssel `fach` und `wahl` (`Engpass.NUTZ_FACH`, `NUTZ_WAHL`) stehen im GDD nicht; Tabelle `grundsatz_setzen` (Zeile 82) um die Schlüsselnamen ergänzen lassen (game-designer) und Test gegen die dort genannten Namen.
-- [ ] **AC-B2** (Review Sprint 14, aus engpass/015) `kommando_pruefen` lehnt `grundsatz_setzen` für Besitzer 0 oder außerhalb 1 bis 255 nicht ab (`EngpassZustand.besitzer_gueltig`), und `grundsaetze()` legt beim Lesen einen Eintrag an. Belegt: Wirkung und Prüfung für ungültigen Besitzer entschieden und getestet (Ablehnung oder Kern-Garantie dokumentiert); die Wirkung schreibt nur über `grundsaetze_setzen` und lässt keinen Standardeintrag im Zustand zurück, der die Kopie vom Original unterscheidet.
+- [x] **AC-B2** (Review Sprint 14, aus engpass/015) `kommando_pruefen` lehnt `grundsatz_setzen` für Besitzer 0 oder außerhalb 1 bis 255 nicht ab (`EngpassZustand.besitzer_gueltig`), und `grundsaetze()` legt beim Lesen einen Eintrag an. Belegt: Wirkung und Prüfung für ungültigen Besitzer entschieden und getestet (Ablehnung oder Kern-Garantie dokumentiert); die Wirkung schreibt nur über `grundsaetze_setzen` und lässt keinen Standardeintrag im Zustand zurück, der die Kopie vom Original unterscheidet.
 
 ## Implementation Notes
 
@@ -58,6 +58,7 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 ## Files
 
 - `src/systeme/engpass/engpass.gd`
+- `src/systeme/engpass/engpass_zustand.gd` (neu: `grundsaetze_entfernen`)
 - `tests/unit/engpass/engpass_grundsatz_wirkung_test.gd`
 
 ---
@@ -74,7 +75,7 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_grundsatz_wirkung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_grundsatz_wirkung_test.gd` (Engpass-Ordner 158 Tests grün)
 
 ---
 
@@ -82,3 +83,9 @@ Die Wirkung ändert einen Grundsatz des Besitzers des Kommandos. Er gilt ab der 
 
 - Depends on: `production/epics/engpass/story-015-grundsatz-setzen-pruefkette.md`, `production/epics/engpass/story-013-grundsatz-am-kai-ordnung.md`
 - Unlocks: `production/epics/engpass/story-017-lade-regeln.md`
+
+## Completion Notes
+**Stand 2026-12-14**: In Progress. AC-19, AC-27 (Wirkung), AC-B2 belegt; AC-B1 offen (GDD-Zeile 82 gehört dem game-designer; Test prüft nur die Konstanten `fach`/`wahl`).
+**Eigene Entscheidungen**: (1) `kommando_anwenden` wiederholt die Prüfung, sonst E über `FEHLER_ANWENDEN`. (2) Ungültiger Besitzer: Ablehnung `besitzer_ungueltig`, vor `wahl_unveraendert`; steht nicht im GDD, der Kern lässt ihn nie ein (`RegelWechsel._vorab_gueltig`). (3) `EngpassZustand.grundsaetze_entfernen` neu, damit nach Rückkehr zum Standard kein Eintrag bleibt; Datei steht nicht in der Story-Dateiliste.
+**Review**: /code-review-Phasen selbst ausgeführt, kein Engine-Helfer (Phase 7 nicht gelaufen: NOT ASSESSED). Reviewed by: self.
+**Gesamtsuite**: Fremde Rotfälle in tests/integration/fracht (siehe Bericht).

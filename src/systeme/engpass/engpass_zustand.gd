@@ -181,6 +181,11 @@ func grundsaetze_setzen(besitzer: int, g: EngpassGrundsaetze) -> void:
 		_grundsaetze[besitzer] = g
 
 
+## Entfernt den Grundsätze-Eintrag von [param besitzer]; ohne Eintrag geschieht nichts.
+func grundsaetze_entfernen(besitzer: int) -> void:
+	_grundsaetze.erase(besitzer)
+
+
 ## Tiefe Kopie des ganzen Zustands für den Fork.
 func kopieren() -> EngpassZustand:
 	var z: EngpassZustand = EngpassZustand.new()
