@@ -1,0 +1,30 @@
+{
+	"kennungen": {
+		"hafen": {
+			"1": "aktiv",
+			"10": "aktiv",
+			"11": "aktiv",
+			"12": "aktiv",
+			"2": "aktiv",
+			"3": "aktiv",
+			"4": "aktiv",
+			"5": "aktiv",
+			"6": "aktiv",
+			"7": "aktiv",
+			"8": "aktiv",
+			"9": "aktiv"
+		},
+		"klasse": {
+			"1": "aktiv",
+			"2": "aktiv"
+		},
+		"region": {
+			"1": "aktiv",
+			"2": "aktiv",
+			"3": "aktiv",
+			"4": "aktiv",
+			"5": "aktiv",
+			"6": "aktiv"
+		}
+	}
+}

@@ -1,7 +1,7 @@
 # Story 026: Integration, MVP-Datenbestand in der realen Datendatei
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -32,9 +32,9 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-28, Abschnitt „Inhalt des MVP“):*
 
-- [ ] Die reale Datendatei besteht die Ladeprüfung und enthält 6 Regionen, 12 Häfen, 66 Distanzen und 2 Schiffsklassen mit den Kennungen aus „Inhalt des MVP“ (Hamburg 1, Rotterdam 2, New York 3, Savannah 4, Santos 5, Buenos Aires 6, Dakar 7, Durban 8, Singapur 9, Schanghai 10, Sydney 11, Perth 12; Küstenfrachter 1, Hochseefrachter 2).
-- [ ] Das Bauwerkzeug baut die Daten ohne Abbruch, `dreiecke_geprueft` nennt 660, und die Distanzen liegen im Band zwischen 65 und etwa 670.
-- [ ] `kennungen.json` enthält alle 6 + 12 + 2 Kennungen.
+- [x] Die reale Datendatei besteht die Ladeprüfung und enthält 6 Regionen, 12 Häfen, 66 Distanzen und 2 Schiffsklassen mit den Kennungen aus „Inhalt des MVP“ (Hamburg 1, Rotterdam 2, New York 3, Savannah 4, Santos 5, Buenos Aires 6, Dakar 7, Durban 8, Singapur 9, Schanghai 10, Sydney 11, Perth 12; Küstenfrachter 1, Hochseefrachter 2).
+- [ ] Das Bauwerkzeug baut die Daten ohne Abbruch, `dreiecke_geprueft` nennt 660, und die Distanzen liegen im Band zwischen 65 und etwa 670. (Bau und 660 erfüllt; offen: längste Distanz 855 sm statt etwa 670, siehe Completion Notes)
+- [x] `kennungen.json` enthält alle 6 + 12 + 2 Kennungen.
 
 ---
 
@@ -58,7 +58,7 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 - `assets/data/regeldaten/regeldaten.json` (vom Werkzeug erzeugt)
 - `assets/data/regeldaten/abdruecke.json`
 - `assets/data/regeldaten/kennungen.json`
-- `assets/data/darstellung/weltkarte.json`
+- `assets/data/darstellung/weltkarte.json` (Kopie von `assets/data/regeldaten/quelle/weltkarte.json`, vom Werkzeug nicht erzeugt)
 - `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd`
 
 ---
@@ -75,7 +75,7 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 **Required evidence**:
 - Integration: `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (9 Tests, grün)
 
 ---
 
@@ -84,3 +84,16 @@ Entsperrt wird die Story, wenn Hafenlagen, Küstenlinien und Bögen (Darstellung
 - Depends on: `production/epics/weltdaten/story-022-bau-werkzeug-lauf.md`, `production/epics/weltdaten/story-027-vorlaeufiger-mvp-quelldatenbestand.md` (Quelldaten: Hafenlagen, Küsten, Bögen, Klassenwerte)
 - Unlocks: None
 - Vermerk 2026-12-14 (producer, Sprint-15-Planung, Entscheidung des Nutzers vom 2026-12-14): Status von Blocked auf Ready. Hafenlagen, Küsten und Bögen liefert `weltdaten/story-027` als vorläufigen Bestand; die Freigabe durch den Nutzer anhand des Kartenbilds bleibt offen und ist kein Abschlusskriterium dieser Story. Die Geld-Felder der Klassen stehen vorläufig in GDD Weltdaten, Abschnitt `Wertebereiche` (K 7 200 000 / 800 000, H 24 000 000 / 2 600 000, roh, `skala_geld` 100); damit ist auch der zweite Teil des Blockers erledigt. Offen bleibt nur die Kante auf Story 027.
+
+## Completion Notes
+
+Umgesetzt 2026-12-14 (Bahn R, S15-10). Status bleibt In Progress: ein AC ist nur zum Teil erfüllt.
+
+- Bau: `bauen.gd` ohne Optionen über die Quellen aus weltdaten/027 gelaufen, Exit 0, `dreiecke_geprueft: 660`. Erzeugt `regeldaten.json`, `abdruecke.json`, `kennungen.json` (Version 1, Abschnitt `welt`, ohne `ereignisse`). Inhalt der Quellen nicht geändert.
+- AC 1 und AC 3: erfüllt. Belege `test_reale_regeldaten_bestehen_die_ladepruefung`, `test_zaehlung_und_kennungen_entsprechen_dem_gdd`, `test_haefen_liegen_in_den_gdd_regionen`, `test_kennungen_json_enthaelt_alle_kennungen`.
+- AC 2: Bau ohne Abbruch und 660 belegt durch `test_bestand_ist_die_ausgabe_des_werkzeugs`; Untergrenze 65 und Wertebereich 30 bis 1000 durch `test_distanzen_liegen_im_wertebereich_ab_65`. **Offen:** längste Distanz 855 sm (Hamburg–Schanghai), GDD und AC nennen „etwa 670“. Kein Test dafür, damit die Suite grün bleibt. Entscheidung nötig: GDD-Band oder Quelldaten anpassen (Quelldaten gehören nach Freigabe der Karte).
+- Eigener Entscheid: `assets/data/darstellung/weltkarte.json` ist eine byte-genaue Kopie von `quelle/weltkarte.json`; das Werkzeug schreibt sie nicht. Test `test_weltkarte_ist_lesbar_und_gleicht_der_quelle` hält Kopie und Leser (`Darstellung`) zusammen. Ein Werkzeugschritt dafür fehlt (Befund).
+- Befund ADR-0004: Küsten liegen in `quelle/kuesten.json`, nicht in `weltkarte.json`; `darstellung/` enthält daher keine Küstenlinien.
+- Handschrift-Wächter: der Test baut aus den Quellen neu und vergleicht mit den drei Dateien auf der Platte. Der Lauf dauert etwa 25 s.
+- Vorläufig: Freigabe der Karte durch den Nutzer steht aus.
+- Run result: N/A — Integration-Story ohne Bildschirmbeobachtung (Karte: Bild aus weltdaten/027).
