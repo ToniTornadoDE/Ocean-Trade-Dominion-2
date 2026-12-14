@@ -1,15 +1,16 @@
-## Fenster- und Frühurteil der Lage einer Linie (Liniennetz Story 019, GDD Formulas `lage`,
+## Urteil über die Lage einer Linie (Liniennetz Story 019 und 020, GDD Formulas `lage`,
 ## TR-liniennetz-008, TR-liniennetz-009, ADR-0005 §3).
 ##
 ## Reine Funktion der Richtungszustände und der Regeldaten: Die Lage wird gelesen, nie gespeichert,
 ## und die Funktion schreibt weder in die Richtungszustände noch sonst irgendwohin. Alle Vergleiche
 ## laufen über Multiplikation in 64-Bit-Ganzzahlen (größtes Produkt `summe · 1000`, rund 5,2 · 10^13);
-## es gibt keine Division und kein Fließkomma. Der Stillstand und `ohne_schiffe` ergänzt Story 020
-## an [method lage]; [param t_jetzt] und [param schiffe_zugeteilt] stehen dafür schon im Kopf.
+## es gibt keine Division und kein Fließkomma. Rangfolge: `ohne_schiffe`, dann `zu_langsam`
+## (Fenster, Frühurteil oder Stillstand), dann `wird_gemessen`, sonst `im_takt`. Den Grund liefert
+## [LageGrund].
 class_name LageUrteil
 extends RefCounted
 
-## Die Lagen der Linie. `OHNE_SCHIFFE` liefert erst Story 020.
+## Die Lagen der Linie.
 enum Lage { IM_TAKT, HINKT, UNTERBESETZT, WIRD_GEMESSEN, OHNE_SCHIFFE }
 
 ## Nenner der Schwelle: `lage_schwelle_pm` ist ein Anteil in Promille.
@@ -21,17 +22,30 @@ const PROMILLE: int = 1000
 ## (nicht die letzte Listenstelle), [param fenster_n] das N aus `abstaende_fenster` und
 ## [param schwelle_pm] das `lage_schwelle_pm`. Bei `zu_langsam` ergibt die längste Stufe
 ## `UNTERBESETZT`, jede andere `HINKT`; sonst `WIRD_GEMESSEN`, wenn eine Richtung weniger als N
-## Einträge hat, andernfalls `IM_TAKT`.
-@warning_ignore("unused_parameter")
+## Einträge hat, andernfalls `IM_TAKT`. Ohne zugeteiltes Schiff ([param schiffe_zugeteilt] gleich 0)
+## ist die Lage immer `OHNE_SCHIFFE`. [param t_jetzt] ist die Spielzeit in Sekunden (`laufzeit_s()`).
 static func lage(hin: RichtungZustand, zurueck: RichtungZustand, takt_s: int,
 		laengster_takt_s: int, fenster_n: int, schwelle_pm: int, t_jetzt: int,
 		schiffe_zugeteilt: int) -> Lage:
+	if schiffe_zugeteilt == 0:
+		return Lage.OHNE_SCHIFFE
 	if abstaende_zu_langsam(hin.abstaende, takt_s, fenster_n, schwelle_pm) \
-			or abstaende_zu_langsam(zurueck.abstaende, takt_s, fenster_n, schwelle_pm):
+			or abstaende_zu_langsam(zurueck.abstaende, takt_s, fenster_n, schwelle_pm) \
+			or stillstand(hin.letzte_abfahrt, takt_s, t_jetzt) \
+			or stillstand(zurueck.letzte_abfahrt, takt_s, t_jetzt):
 		return Lage.UNTERBESETZT if takt_s == laengster_takt_s else Lage.HINKT
 	if hin.abstaende.size() < fenster_n or zurueck.abstaende.size() < fenster_n:
 		return Lage.WIRD_GEMESSEN
 	return Lage.IM_TAKT
+
+
+## Wahr, wenn eine Richtung stillsteht: `letzte_abfahrt` ist gesetzt und `t_jetzt − letzte_abfahrt`
+## liegt über `2 · takt_s`. Ein ungesetzter Wert (`KEINE`) und eine `letzte_abfahrt` in der Zukunft
+## lösen nie aus (negative Differenz).
+static func stillstand(letzte_abfahrt: int, takt_s: int, t_jetzt: int) -> bool:
+	if letzte_abfahrt == RichtungZustand.KEINE:
+		return false
+	return t_jetzt - letzte_abfahrt > 2 * takt_s
 
 
 ## Wahr, wenn das Fenster einer Richtung `zu_langsam` auslöst: volles Fenster über der Schwelle

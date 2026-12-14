@@ -102,3 +102,4 @@ Fällt eine Reservierung in dieselbe Sekunde wie `takt_setzen`, läuft die Reser
 - Befund, nicht geändert: `abfahrt_reservieren` hat bei `not takt.ok` denselben stummen Pfad (Rückgabe `t_bereit` ohne Kennung, kein E). Eigene Story oder Nachtrag nötig.
 - Grenze AC-45 (siehe oben) bleibt: Phasenfolge am Haus, nicht über den Kern.
 - Gesamtsuite grün (2092 Tests, Exit 0).
+- Übertrag (2026-12-14, Sprint 16): Der stumme Pfad in `abfahrt_reservieren` bei unbekannter Taktstufe (Befund oben) ist behoben in Story 020 als AC-B1 (Fehlerart `abfahrt_reservieren_takt_stufe_unbekannt`, Test `liniennetz_abfahrt_reservieren_taktstufe_test.gd`).

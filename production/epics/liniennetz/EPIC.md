@@ -72,7 +72,7 @@ Keine.
 | 017 | `abfahrt_storniert` | Integration | Ready | ADR-0005 |
 | 018 | Wirkung von `linie_aufloesen` | Integration | Ready | ADR-0005 |
 | 019 | `lage`: Fenster- und Frühurteil | Logic | Ready | ADR-0005 |
-| 020 | `lage`: Stillstand, `ohne_schiffe` und `lage_grund` | Logic | Ready | ADR-0005 |
+| 020 | `lage`: Stillstand, `ohne_schiffe` und `lage_grund` | Logic | Complete | ADR-0005 |
 | 021 | `schiffe_bedarf` und `bedarf_vorschau` | Logic | Ready | ADR-0005 |
 | 022 | Lesesicht je Linie | Logic | Ready | ADR-0005 |
 | 023 | Konstante Kosten von Reservierung und `abfahrt_erfolgt` | Logic | Ready | ADR-0008 |

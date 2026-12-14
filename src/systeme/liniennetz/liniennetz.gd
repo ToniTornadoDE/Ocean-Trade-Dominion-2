@@ -202,6 +202,8 @@ class Aufrufe:
 	const FEHLER_ANZAHL: StringName = &"abfahrten_neu_anzahl_negativ"
 	## Fehlerart: `abfahrten_neu` bei einer Linie, deren `takt_stufe` die Taktstufen-Tabelle nicht kennt.
 	const FEHLER_TAKT_STUFE: StringName = &"abfahrten_neu_takt_stufe_unbekannt"
+	## Fehlerart: `abfahrt_reservieren` bei einer Linie, deren `takt_stufe` die Taktstufen-Tabelle nicht kennt.
+	const FEHLER_RESERVIEREN_TAKT_STUFE: StringName = &"abfahrt_reservieren_takt_stufe_unbekannt"
 	## Fehlerart: `abfahrt_storniert` mit negativer Anzahl.
 	const FEHLER_STORNO_ANZAHL: StringName = &"abfahrt_storniert_anzahl_negativ"
 	## Fehlerart: `abfahrt_storniert` bei einer Linie mit unbekannter `takt_stufe`.
@@ -218,7 +220,8 @@ class Aufrufe:
 	## [AbfahrtReservierung], `letzte_abfahrt` der einen Richtung wird fortgeschrieben, die andere
 	## bleibt unberührt. Jede Reservierung vergibt die Kennung der Abfahrt ([AbfahrtKennung]) und
 	## erhöht den Zähler. Bei unbekannter oder aufgelöster Linie (Fehlaufruf, E steigt), bei
-	## erschöpftem Zähler (Fehlaufruf) oder ungültiger Stufe bleibt der Zustand; die Rückgabe ist
+	## erschöpftem Zähler oder unbekannter Taktstufe (beides Fehlaufrufe, Fehlerart
+	## [constant FEHLER_RESERVIEREN_TAKT_STUFE] bei der Stufe) bleibt der Zustand; die Rückgabe ist
 	## `t_bereit` ohne Kennung. [param t_bereit] liefert der Aufrufer in Spielzeit-Sekunden.
 	func abfahrt_reservieren(linie: int, richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
 		_aktiv_pruefen(linie)
@@ -229,7 +232,10 @@ class Aufrufe:
 			return ergebnis
 		var l: Linie = z.linie(linie)
 		var takt: Taktstufen.Ergebnis = _haus._taktstufen.takt_s(l.takt_stufe)
-		if l.status != Linie.Status.AKTIV or not takt.ok:
+		if l.status != Linie.Status.AKTIV:
+			return ergebnis
+		if not takt.ok:
+			_haus.fehler_melden(FEHLER_RESERVIEREN_TAKT_STUFE, linie)
 			return ergebnis
 		var kennung: AbfahrtKennung = AbfahrtKennung.vergeben(l)
 		if kennung == null:
