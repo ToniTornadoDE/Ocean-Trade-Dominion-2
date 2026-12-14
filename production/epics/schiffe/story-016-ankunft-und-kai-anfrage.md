@@ -1,12 +1,12 @@
 # Story 016: Ereignis `ankunft` und Kai-Anfrage
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,13 +34,13 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 
 *Aus `design/gdd/schiffe-und-reisen.md` (AC-35 Zeilen 4, 5, 7, 8; Regel 9):*
 
-- [ ] GIVEN ein Schiff in Überführung oder Fährt, WHEN `ankunft` bei freiem Kai läuft, THEN ruft es genau einmal `kai_anfragen` und ist Am Kai (Zeilen 4 und 7); bei belegtem Kai ist es Wartet auf Kai (Zeilen 5 und 8).
-- [ ] GIVEN ein Schiff, das in Wartet auf Kai eintritt, WHEN es später den Kai erhält, THEN hat der Zähler `wartezeit_kai_s` seine Wartezeit gezählt (Story 009), und `ankunft` ändert `hafen` und `abschnitt` des Schiffs auf den Ankunftshafen.
-- [ ] GIVEN zwei Schiffe, die in derselben Sekunde am selben Hafen mit einem Kai ankommen, WHEN `ankunft` läuft, THEN erhält das mit der kleineren `quelle` den Kai, und das andere wartet.
+- [x] GIVEN ein Schiff in Überführung oder Fährt, WHEN `ankunft` bei freiem Kai läuft, THEN ruft es genau einmal `kai_anfragen` und ist Am Kai (Zeilen 4 und 7); bei belegtem Kai ist es Wartet auf Kai (Zeilen 5 und 8).
+- [x] GIVEN ein Schiff, das in Wartet auf Kai eintritt, WHEN es später den Kai erhält, THEN hat der Zähler `wartezeit_kai_s` seine Wartezeit gezählt (Story 009), und `ankunft` ändert `hafen` und `abschnitt` des Schiffs auf den Ankunftshafen.
+- [x] GIVEN zwei Schiffe, die in derselben Sekunde am selben Hafen mit einem Kai ankommen, WHEN `ankunft` läuft, THEN erhält das mit der kleineren `quelle` den Kai, und das andere wartet.
 
 ---
 
-- [ ] **AC-B2** (Übertrag aus schiffe/015, Sprint 18) Die Ereignisarten von Schiffe (`ankunft` und die weiteren aus dieser Story) stehen mit Kennung und Phase in `assets/data/regeldaten/regeldaten.json`, so wie `ereignisarten` bei Ereignisse. Test: Ein Start über `Startweg` mit den echten Regeldaten und einem zugeteilten Schiff meldet kein `ereignisphase_fehlt` (E bleibt 0). Hintergrund: schiffe/015 meldet Schiffe am Startweg an, die Tests setzen die Phase bisher selbst.
+- [x] **AC-B2** (Übertrag aus schiffe/015, Sprint 18) Die Ereignisarten von Schiffe (`ankunft` und die weiteren aus dieser Story) stehen mit Kennung und Phase in `assets/data/regeldaten/regeldaten.json`, so wie `ereignisarten` bei Ereignisse. Test: Ein Start über `Startweg` mit den echten Regeldaten und einem zugeteilten Schiff meldet kein `ereignisphase_fehlt` (E bleibt 0). Hintergrund: schiffe/015 meldet Schiffe am Startweg an, die Tests setzen die Phase bisher selbst.
 
 ## Implementation Notes
 
@@ -77,7 +77,7 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_ankunft_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/schiffe/schiffe_ankunft_test.gd` (7 Fälle) und `schiffe_startweg_test.gd` (AC-B2)
 
 ---
 
@@ -98,3 +98,12 @@ Bestätigt: Story 016 meldet die Fehlaufrufe des Wartezeit-Zählers an den Fehle
 **Reihenfolge zum Kai (aus engpass/022).** `kai_anfragen` kommt, solange das Schiff noch in Fährt oder Überführung ist, also vor dem Wechsel nach Am Kai oder Wartet auf Kai. Engpass prüft künftig über die Lesesicht von Schiffe, ob das Schiff schon am Kai liegt (Entscheidung in `production/epics/engpass/story-022-invariante-belegt.md`).
 
 **Umfang.** Eine Konstante und je eine Prüfung des Rückgabewerts an den beiden Aufrufstellen. Dazu ein Testfall in `tests/integration/schiffe/schiffe_ankunft_test.gd` oder als Unit-Fall.
+
+---
+
+## Completion Notes (In Progress, 2026-12-14)
+
+**Criteria**: AC 1 bis 3 und AC-B2 erfüllt. AC-B1 zur Hälfte: die Prüfung des Eintritts (`SchiffeZuteilung.FEHLER_WARTEZEIT`, Test `test_ablehnung_des_zaehlers_meldet_einen_fehler`) steht. Die Prüfung des Austritts gehört in `kai_zugewiesen` (Story 017) und fehlt noch. Deshalb bleibt die Story In Progress.
+**Offen**: AC-B1 Austritt (mit Story 017); AC-14 über die echte Kern-Schlange (simulationskern/058).
+**Files**: `src/systeme/schiffe/schiffe_ankunft.gd` (neu), `schiffe_system.gd` (`ereignis_behandeln`), `tests/integration/schiffe/schiffe_ankunft_test.gd`, `schiffe_startweg_test.gd`, Regeldaten (`quelle/regeldaten_quelle.json`, `regeldaten.json`, `abdruecke.json`), Folgeanpassung `weltdaten_mvp_bestand_test.gd`, `ereignisse_anmeldung_test.gd`.
+**Eigene Entscheidungen**: Ereignisarten `liegezeit_ende` (ID 10, Phase 20), `abfahrt` (11, 30), `ankunft` (12, 40) nach ADR-0005 §5; `regeldaten_version` 4, weil der Abdruck des Abschnitts `ereignisse` sich ändert (Weltdaten Regel 14). Die Arten liegen in `ereignisse.ereignisarten`, weil der Lader nur dort Phasen liest. Neue Fehlerart `schiffe_ankunft_fehlaufruf` für unpassende `ankunft`. Ziel-Hafen aus Linie, Richtung und Abschnitt über die Lesesicht des Liniennetzes.

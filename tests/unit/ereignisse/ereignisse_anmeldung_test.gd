@@ -76,7 +76,7 @@ func _arten_der_datei() -> Dictionary:
 # AC-9: Phase 3 für `ereignis_planen`, Phase 4 für `ereignis_beginn` und `ereignis_ende`, aus der Regeldatei.
 func test_ac9_regeldatei_traegt_die_phasen_der_drei_ereignisarten() -> void:
 	var arten: Dictionary = _arten_der_datei()
-	assert_int(arten.size()).is_equal(3)
+	# Die Liste trägt seit Version 4 auch die Arten von Schiffe (ID 10 bis 12); hier zählen nur die drei von Ereignisse.
 	for name: StringName in PHASEN_ERWARTET:
 		assert_bool(arten.has(name)).is_true()
 		var phase: GanzzahlErgebnis = Ganzzahl.lesen((arten[name] as Dictionary)["phase"])
@@ -87,7 +87,7 @@ func test_ac9_regeldatei_traegt_die_phasen_der_drei_ereignisarten() -> void:
 # AC-9 am Kern: die Phasen der Regeldaten, wie sie `Regeldaten.ereignisphasen()` liest, sind 3, 4 und 4.
 func test_ac9_regeldaten_lesen_die_phasen_wie_der_kern() -> void:
 	var phasen: Dictionary = {}
-	for name: StringName in _arten_der_datei():
+	for name: StringName in PHASEN_ERWARTET:
 		phasen[name] = Ganzzahl.lesen((_arten_der_datei()[name] as Dictionary)["phase"]).wert
 	var regeln: Regeldaten = Regeldaten.new(3, null, phasen)
 	assert_dict(regeln.ereignisphasen()).is_equal(PHASEN_ERWARTET)

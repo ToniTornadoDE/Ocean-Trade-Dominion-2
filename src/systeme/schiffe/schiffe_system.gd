@@ -36,7 +36,7 @@ const FEHLER_ANLEGEN: StringName = &"schiffe_anlegen_fehlaufruf"
 const NUTZ_LINIE: String = "linie"
 ## Schlüssel der Nutzdaten von `schiffszahl_setzen`: die Zielzahl zugeteilter Schiffe.
 const NUTZ_SOLL: String = "soll"
-## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 015 bis 026).
+## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 017 bis 026).
 const FEHLER_EREIGNIS: StringName = &"schiffe_ereignis_nicht_behandelt"
 
 var _einstellungen: KernEinstellungen
@@ -191,9 +191,14 @@ func geplante_ereignisse() -> Array[Ereignis]:
 	return liste
 
 
-## Bis die Behandlung steht, ist jedes Ereignis ein Fehlaufruf.
+## Behandelt `ankunft` mit [SchiffeAnkunft] (Story 016). Die übrigen Arten sind bis zu ihren Stories (017 bis 026)
+## ein Fehlaufruf, ebenso `ankunft` ohne verdrahtete Nachbarn.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
-	fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+	if ereignis.art != EREIGNIS_ANKUNFT or _engpass == null or _lesesichten == null:
+		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+		return
+	SchiffeAnkunft.new(_abschnitt, _engpass, fehler_melden).behandeln(
+			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
 
 
 # Liest eine Ganzzahl aus den Nutzdaten; sonst [param vorgabe] (die Kette lehnt das dann ab).
