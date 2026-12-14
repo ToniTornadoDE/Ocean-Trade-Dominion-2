@@ -1,12 +1,12 @@
 # Story 006: Zustandsabschnitt `ereignisse` v1 schreiben, lesen und kopieren
 
 > **Epic**: Ereignisse (klein)
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,7 +34,7 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 
 *Aus `design/gdd/ereignisse.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-19** GIVEN den Zustand nach AC-10 (hier über `ereignisse_setzen` hergestellt: k 6, nächste Planung S + 103 550, Ereignisse an den Häfen 1, 2, 3 und (W, 5)), WHEN der Abschnitt `ereignisse` serialisiert wird, THEN enthält er Version 1, `quelle` W, k 6, die nächste Planung S + 103 550, die 4 Ereignisse nach Kennung aufsteigend mit Kennung, Hafen, Anlass, Faktor, Beginn, Dauer und Zustand, und F.
+- [x] **AC-19** GIVEN den Zustand nach AC-10 (hier über `ereignisse_setzen` hergestellt: k 6, nächste Planung S + 103 550, Ereignisse an den Häfen 1, 2, 3 und (W, 5)), WHEN der Abschnitt `ereignisse` serialisiert wird, THEN enthält er Version 1, `quelle` W, k 6, die nächste Planung S + 103 550, die 4 Ereignisse nach Kennung aufsteigend mit Kennung, Hafen, Anlass, Faktor, Beginn, Dauer und Zustand, und F.
 
 ---
 
@@ -62,6 +62,7 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 - `src/systeme/ereignisse/zustand/ereignis_eintrag.gd`
 - `src/systeme/ereignisse/zustand/ereignisse_zustand.gd`
 - `tests/unit/ereignisse/ereignisse_abschnitt_test.gd`
+- `src/systeme/ereignisse/ereignisse.gd` (Nachtrag: Abschnitt schreiben und lesen, `zustand()`, `kopieren()`)
 
 ---
 
@@ -77,7 +78,7 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 **Required evidence**:
 - Logic: `tests/unit/ereignisse/ereignisse_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ereignisse/ereignisse_abschnitt_test.gd`, 7 Tests, grün
 
 ---
 
@@ -85,3 +86,16 @@ Der Abschnitt `ereignisse`, Version 1, enthält `quelle` des Weltplans, k, die n
 
 - Depends on: `production/epics/ereignisse/story-002-modulhuelle-api-und-anmeldung.md`, `production/epics/ereignisse/story-003-testgeruest-fixtures-und-doubles.md`
 - Unlocks: `production/epics/ereignisse/story-007-weltplan-und-planen.md`, `production/epics/ereignisse/story-015-integration-nachholen-und-laden.md`
+
+---
+
+## Completion Notes
+
+**Abgeschlossen**: 2026-12-14 | **Kriterien**: 1/1 (AC-19) plus Rundlauf und V2
+
+- Abschnitt v1, Reihenfolge: `quelle`, k, nächste Planung, Zahl N, je Ereignis (Kennung, Hafen, Anlass als Text, Faktor, Beginn, Dauer, Zustand), F. Kennung im Eintrag ist die Planungsnummer k; der Weltplan steht einmal als `quelle`. Zustand als Ganzzahl 0 Angekündigt, 1 Aktiv, 2 Beendet.
+- Lesen prüft Version, Art und Zahl der Werte, Vorzeichen, Zustand, aufsteigende Kennungen, Ende; bei Fehler `false` und Zustand unverändert.
+- V2: F ist eine Zahl; Test `test_f_zwei_uebersteht_schreiben_lesen_und_kopieren`.
+- `EreignisseZustand.aus_seams(seams, quelle_w)` liest die Seam-Liste mit den Schlüsseln `kennung, hafen, anlass, faktor, beginn, dauer, zustand`; der Fixture-Test von Story 003 nutzt nur `hafen`.
+- Offen: AC-19 mit dem echten Zustand nach AC-10 (Hinweis in den Implementation Notes) folgt nach Story 007. Review ADVISORY: `eintraege()` gibt die innere Liste frei (Konvention: nicht ändern).
+- Gesamtsuite: 4 fremde Fehlschläge in `tests/integration/simulationskern/simulationskern_journal_frist_test.gd` (Bahn K), Ereignisse-Tests grün.

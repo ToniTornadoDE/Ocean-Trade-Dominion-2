@@ -2014,7 +2014,7 @@ stories:
     name: "Zustandsabschnitt ereignisse v1 schreiben, lesen und kopieren"
     file: "production/epics/ereignisse/story-006-zustandsabschnitt-schreiben-lesen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-03; erster Slot in Bahn V"

@@ -26,6 +26,7 @@ var _api: EreignisseApi
 var _fracht: FrachtApi = null
 ## Eigener Fehlerzähler F (ADR-0005 §13); geht nie in E des Kerns.
 var _fehler: int = 0
+var _zustand: EreignisseZustand = EreignisseZustand.new()
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -53,19 +54,73 @@ func version() -> int:
 	return VERSION
 
 
-## Vorläufig leer: der Abschnitt entsteht in Story 006.
-func abschnitt_schreiben(_schreiber: AbschnittSchreiber) -> void:
-	return
+## Schreibt den Abschnitt `ereignisse` v1 in dieser festen Reihenfolge: `quelle` des Weltplans, k, nächste
+## Planung, Zahl der Ereignisse, je Ereignis (nach Kennung aufsteigend) Kennung, Hafen, Anlass als Text,
+## Faktor, Beginn, Dauer, Zustand; zuletzt der Fehlerzähler F. Art und Kennung eines Fehlers gehören nicht
+## dazu (Entscheidung Sprint 17 V2). Abgeleitetes steht nicht im Abschnitt.
+func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
+	schreiber.ganzzahl(_zustand.quelle)
+	schreiber.ganzzahl(_zustand.k)
+	schreiber.ganzzahl(_zustand.naechste_planung)
+	var eintraege: Array[EreignisEintrag] = _zustand.eintraege()
+	schreiber.ganzzahl(eintraege.size())
+	for e: EreignisEintrag in eintraege:
+		schreiber.ganzzahl(e.kennung)
+		schreiber.ganzzahl(e.hafen)
+		schreiber.text(String(e.anlass))
+		schreiber.ganzzahl(e.faktor)
+		schreiber.ganzzahl(e.beginn)
+		schreiber.ganzzahl(e.dauer)
+		schreiber.ganzzahl(e.zustand)
+	schreiber.ganzzahl(_fehler)
 
 
-## Vorläufig: nimmt nur Version 1 ohne Daten an (Story 006 liest den Abschnitt).
+## Liest Version 1. Bei jedem Fehler (unbekannte Version, zu wenig oder zu viele Werte, falsche Art, negative
+## Zahl, unbekannter Zustand, Kennungen nicht aufsteigend) bleibt der Zustand unverändert und das Ergebnis ist `false`.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
-	return version_ == VERSION and leser.ok() and leser.am_ende()
+	if version_ != VERSION:
+		return false
+	var neu: EreignisseZustand = EreignisseZustand.new()
+	neu.quelle = leser.ganzzahl()
+	neu.k = leser.ganzzahl()
+	neu.naechste_planung = leser.ganzzahl()
+	var anzahl: int = leser.ganzzahl()
+	if not leser.ok() or neu.quelle < 0 or neu.k < 0 or neu.naechste_planung < 0 or anzahl < 0:
+		return false
+	var liste: Array[EreignisEintrag] = []
+	var vorige: int = -1
+	for i: int in anzahl:
+		var e: EreignisEintrag = EreignisEintrag.new()
+		e.kennung = leser.ganzzahl()
+		e.hafen = leser.ganzzahl()
+		e.anlass = StringName(leser.text())
+		e.faktor = leser.ganzzahl()
+		e.beginn = leser.ganzzahl()
+		e.dauer = leser.ganzzahl()
+		e.zustand = leser.ganzzahl()
+		if not leser.ok() or e.kennung <= vorige or e.hafen < 0 or e.faktor < 0 \
+				or e.beginn < 0 or e.dauer < 0 or not EreignisEintrag.zustand_gueltig(e.zustand):
+			return false
+		vorige = e.kennung
+		liste.append(e)
+	var f: int = leser.ganzzahl()
+	if not leser.ok() or f < 0 or not leser.am_ende():
+		return false
+	neu.eintraege_ersetzen(liste)
+	_zustand = neu
+	_fehler = f
+	return true
 
 
-## Unverdrahtete Kopie mit dem Stand von F.
+## Der Zustand des Systems (für Tests und die Stories 007 bis 009).
+func zustand() -> EreignisseZustand:
+	return _zustand
+
+
+## Unverdrahtete Kopie mit tiefer Kopie des Zustands und dem Stand von F.
 func kopieren() -> Fachsystem:
 	var kopie: Ereignisse = Ereignisse.new(_einstellungen, _regeln)
+	kopie._zustand = _zustand.kopieren()
 	kopie._fehler = _fehler
 	return kopie
 
