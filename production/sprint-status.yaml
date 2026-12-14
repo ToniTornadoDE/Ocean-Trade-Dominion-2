@@ -1617,11 +1617,11 @@ stories:
     name: "Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma"
     file: "production/epics/engpass/story-024-statische-pruefung-determinismus.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "nach engpass-005"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-014"
     name: "Wirkung von takt_setzen"
     file: "production/epics/liniennetz/story-014-takt-setzen-wirkung.md"

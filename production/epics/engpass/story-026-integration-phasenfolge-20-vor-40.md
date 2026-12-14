@@ -36,6 +36,7 @@ Weil `liegezeit_ende` in Phase 20 und `ankunft` in Phase 40 laufen, gehen Warten
 
 - [ ] **AC-12** GIVEN Hafen 2 mit 1 Kai, A am Kai mit `liegezeit_ende` t, W1 wartend seit t − 100, C mit `ankunft` in t, eingefügt in der Folge C, A, WHEN t läuft, THEN kommt `kai_freigeben(A)` (Phase 20) vor `kai_anfragen(C)` (Phase 40), W1 ist am Kai, C wartet, `stau_seit` ist t, die Schwere 0.
 - [ ] **AC-12 (zusätzlich)** GIVEN zusätzlich W2 wartend seit t − 50, WHEN t läuft, THEN warten danach W2 und C, und `stau_seit` bleibt t − 100.
+- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus engpass/024 AC 3) Das Aufrufprotokoll dieses Tests (ADR-0005 §8, zweiter Test) zeigt, dass Engpass nur die Aufrufpaare der Matrix nutzt: `SchiffeApi` und `WirtschaftApi` hinaus, `EngpassApi` herein, Liniennetz und Fracht nur über Lesesichten; jedes andere Paar lässt den Test scheitern.
 
 ---
 

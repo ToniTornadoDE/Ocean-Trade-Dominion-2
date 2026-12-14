@@ -1,12 +1,12 @@
 # Story 024: Statische Prüfung: ohne Zufall, Ereignisse und Fließkomma
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,8 +34,8 @@ Das System zieht keinen Zufall, plant keine Ereignisse, rechnet ohne Fließkomma
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-29 (Teil statisch)** GIVEN den Quelltext unter `src/systeme/engpass/`, WHEN der Scan läuft, THEN findet er keine Fließkomma-Typen oder -Literale, keinen Zufall, kein `OS`, `Time`, `Engine`, keinen `Node`, kein Signal und kein `call_deferred`; `ab_div` steht nur in `kais_noetig`.
-- [ ] GIVEN `ereignisarten()` und die Zufallsindizes, WHEN `EG-Netz` mit `EG` läuft, THEN plant das System 0 Ereignisse und zieht 0 Zufallswerte.
+- [x] **AC-29 (Teil statisch)** GIVEN den Quelltext unter `src/systeme/engpass/`, WHEN der Scan läuft, THEN findet er keine Fließkomma-Typen oder -Literale, keinen Zufall, kein `OS`, `Time`, `Engine`, keinen `Node`, kein Signal und kein `call_deferred`; `ab_div` steht nur in `kais_noetig`.
+- [x] GIVEN `ereignisarten()` und die Zufallsindizes, WHEN `EG-Netz` mit `EG` läuft, THEN plant das System 0 Ereignisse und zieht 0 Zufallswerte.
 - [ ] GIVEN das Aufrufprotokoll in `SZ`, WHEN Engpass Aufrufe macht oder erhält, THEN stehen nur Paare der Matrix darin (Schiffe → Engpass, Engpass → Schiffe, Fracht → Engpass, Investitionen → Engpass, Engpass → Wirtschaft, Engpass → Liniennetz).
 
 ---
@@ -71,7 +71,7 @@ Das System zieht keinen Zufall, plant keine Ereignisse, rechnet ohne Fließkomma
 **Required evidence**:
 - Logic: `tests/unit/engpass/engpass_statische_pruefung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/engpass/engpass_statische_pruefung_test.gd` besteht (8 Tests)
 
 ---
 
@@ -79,3 +79,18 @@ Das System zieht keinen Zufall, plant keine Ereignisse, rechnet ohne Fließkomma
 
 - Depends on: `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md`, `production/epics/simulationskern/story-021-architektur-scan.md`
 - Unlocks: `production/epics/engpass/story-032-integration-determinismus.md`
+
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-14: In Progress.** Verdikt story-done: COMPLETE WITH NOTES (AC 3 nur statisch belegt, Laufzeitteil DEFERRED).
+
+- AC-29 statisch: `test_ac29_quelltext_ohne_verbotene_token`, `test_ac29_ab_div_nur_in_kais_noetig`. Probelauf mit `randi()` in `engpass_formeln.gd` machte den Scan rot (Exit 100), danach zurückgesetzt.
+- AC 2 (0 Ereignisse, 0 Zufall): `test_ac29_ereignisarten_leer_und_kein_zufall_im_vertrag`; Zufall ist zusätzlich als Token (`ZufallZustand`, `randi` usw.) gesperrt.
+- AC 3 (Matrix): `test_ac29_nur_matrix_klassen` prüft statisch: keine konkrete Klasse eines anderen Systems, nur `EngpassApi`, `SchiffeApi`, `WirtschaftApi`, keine Ladepfade außerhalb von Engpass. Das Aufrufprotokoll in `SZ` (ADR-0005 §8, zweiter Test) fehlt als Testinfrastruktur; es gehört zu einer Story mit Protokoll-Double. OFFEN.
+- Gegenproben: `test_gegenprobe_*` (eingebaute Verletzungen, je Regel).
+- Suite gesamt: 1736 Tests, 1 Fehlschlag in fremder Datei (`simulationskern_ports_hinaus_test`, Bahn K ändert `kommando.gd`). Eigene Datei: 8/8 grün.
+
+**Umschnitt 2026-12-14 (Koordinator nach Empfehlung):** Der Laufzeitteil von AC 3 (Aufrufprotokoll in `SZ`) geht als AC-B1 an engpass/story-026, deren Test `EG-Netz` mit Aufrufprotokoll baut. Der statische Teil ist hier belegt. Damit Complete.
