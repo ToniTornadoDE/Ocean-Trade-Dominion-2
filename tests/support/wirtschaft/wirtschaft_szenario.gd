@@ -38,8 +38,10 @@ static func wirtschaft_bauen(port: FehlerPort, k_schiffe: int, start_s: int) -> 
 
 
 ## Rechnet AC-30 ab `T_W`: je volle Stunde eine Ablieferung (1, 1, 2, 20) zu 140 000, dazu jeden
-## Stichtag bis einschließlich [param bis_stichtag_s]. Liefert die Zahl der Stichtage.
-static func bis_stichtag_rechnen(w: Wirtschaft, bis_stichtag_s: int) -> int:
+## Stichtag bis einschließlich [param bis_stichtag_s]. Liefert die Zahl der Stichtage. Ein gültiges
+## [param nach_stichtag] (`func(w: Wirtschaft) -> void`) läuft nach jedem Stichtag (Story 016).
+static func bis_stichtag_rechnen(w: Wirtschaft, bis_stichtag_s: int,
+		nach_stichtag: Callable = Callable()) -> int:
 	var naechste_stunde: int = 0
 	var stichtage: int = 0
 	while w.naechster_stichtag_s() <= bis_stichtag_s:
@@ -50,4 +52,6 @@ static func bis_stichtag_rechnen(w: Wirtschaft, bis_stichtag_s: int) -> int:
 			naechste_stunde += 1
 		w.stichtag_rechnen(w.konto(1), stichtag)
 		stichtage += 1
+		if nach_stichtag.is_valid():
+			nach_stichtag.call(w)
 	return stichtage

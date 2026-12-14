@@ -37,6 +37,8 @@ const GRUND_RAHMEN_UEBERSCHRITTEN: StringName = &"rahmen_ueberschritten"
 const GRUND_KEINE_SCHULD: StringName = &"keine_schuld"
 ## Ablehnung von `kredit_tilgen`: der Betrag liegt über der Schuld.
 const GRUND_SCHULD_KLEINER: StringName = &"schuld_kleiner"
+## Name der Invariante „Kaufmarken gegen Flotte“ (ADR-0005 §9).
+const INVARIANTE_KAUFMARKEN: StringName = &"wirtschaft_kaufmarken_gegen_flotte"
 ## Schlüssel des Betrags in den Nutzdaten der Kredit-Kommandos.
 const NUTZ_BETRAG: String = "betrag"
 ## Fehlaufruf: `kredit_aufnehmen` in der Wirkung trotz abgelehnter Prüfung.
@@ -375,6 +377,39 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 				konten.append(k)
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
+
+
+## Invariante „je Konto und Klasse höchstens so viele Kaufmarken wie Schiffe“ (Story 016; GDD Core
+## Rule 11, ADR-0005 §9). Die Prüfung liest nur die Lesesicht der Flotte und den eigenen Zustand und
+## ändert nichts; ein Verstoß ist eine Meldung je Konto und Klasse.
+func invarianten() -> Array[Invariante]:
+	var inv: Invariante = Invariante.new()
+	inv.name = INVARIANTE_KAUFMARKEN
+	inv.pruefung = func(lesesichten: LesesichtRegister) -> bool:
+		return kaufmarken_verstoesse(lesesichten).is_empty()
+	return [inv]
+
+
+## Paare (x = Besitzer, y = Klasse), deren Kaufmarken die Schiffe der Klasse zur Weltsekunde der
+## [param lesesichten] übersteigen, aufsteigend nach Besitzer und Klasse. Ohne Lesesicht-Quelle der
+## Flotte: leer (nichts zu prüfen). Ändert weder Konto noch Fehlerzähler.
+func kaufmarken_verstoesse(lesesichten: LesesichtRegister) -> Array[Vector2i]:
+	var verstoesse: Array[Vector2i] = []
+	if _flotte_quelle == null or lesesichten == null:
+		return verstoesse
+	for k: Konto in konten:
+		var flotte: Dictionary[StringName, int] = _flotte_zu(k.besitzer, lesesichten.laufzeit_s())
+		var marken: Dictionary[StringName, int] = {}
+		for m: Kaufmarke in k.kaufmarken:
+			marken[m.klasse] = marken.get(m.klasse, 0) + 1
+		var klassen: Array[int] = []
+		for klasse: StringName in marken.keys():
+			if marken[klasse] > flotte.get(klasse, 0):
+				klassen.append(String(klasse).to_int())
+		klassen.sort()
+		for klasse: int in klassen:
+			verstoesse.append(Vector2i(k.besitzer, klasse))
+	return verstoesse
 
 
 ## Merkt das Register des eigenen Verlaufs für die Kaufsekunde; der Kern ruft es nach Laden,
