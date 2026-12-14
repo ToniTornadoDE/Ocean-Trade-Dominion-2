@@ -43,6 +43,12 @@ var _lesesichten: LesesichtRegister = null
 var _phasen: Array[int] = []
 ## Weltzeit des nächsten `nachfrage_wandel`; 0, solange keines geplant ist (Story 013 plant das erste).
 var _wandel_s: int = 0
+## Weltzeit des nächsten `fracht_entsteht` je Hafen; fehlt der Hafen, ist keines geplant (Story 013).
+var _entsteht_s: Dictionary[int, int] = {}
+## Region je Hafenkennung für die Zielwahl; Story 013 setzt sie aus den Weltdaten.
+var _regionen: Dictionary[int, int] = {}
+## Zufallsquelle `Callable(quelle, art, index) -> int`; Story 013 bindet sie an den Kern.
+var _zufall: Callable = Callable()
 
 
 ## [param einstellungen] wird nur gelesen, [param regeln] sind die geprüften Regeldaten.
@@ -77,7 +83,33 @@ func wandel_planen(zeit_s: int) -> void:
 	_wandel_s = zeit_s
 
 
-## Das geplante `nachfrage_wandel`, das der Host einreiht; leer, solange keines geplant ist.
+## Setzt die Region je Hafenkennung für die Zielwahl (Story 013 beim Gründen und Laden).
+func regionen_setzen(regionen: Dictionary[int, int]) -> void:
+	_regionen = regionen.duplicate()
+
+
+## Setzt die Zufallsquelle `Callable(quelle: int, art: int, index: int) -> int` (Story 013 bindet
+## sie an `zufall_wert` des Kerns mit dem Seed der Welt; Tests binden den ZW-Stub). Ein Callable hält
+## ein RefCounted-Ziel nicht am Leben: der Aufrufer behält das Objekt der Quelle.
+func zufall_setzen(zufall: Callable) -> void:
+	_zufall = zufall
+
+
+## Merkt die Weltzeit des nächsten `fracht_entsteht` von [param hafen]; 0 oder weniger löscht sie.
+func entsteht_planen(hafen: int, zeit_s: int) -> void:
+	if zeit_s > 0:
+		_entsteht_s[hafen] = zeit_s
+	else:
+		_entsteht_s.erase(hafen)
+
+
+## Weltzeit des nächsten `fracht_entsteht` von [param hafen]; 0, solange keines geplant ist.
+func naechstes_entsteht_s(hafen: int) -> int:
+	return _entsteht_s.get(hafen, 0)
+
+
+## Die geplanten Ereignisse, die der Host einreiht: `nachfrage_wandel`, dann `fracht_entsteht` je
+## Hafen aufsteigend nach Kennung (Quelle = Hafen); leer, solange keines geplant ist.
 func geplante_ereignisse() -> Array[Ereignis]:
 	var liste: Array[Ereignis] = []
 	if _wandel_s > 0:
@@ -85,6 +117,14 @@ func geplante_ereignisse() -> Array[Ereignis]:
 		ereignis.zeit = _wandel_s
 		ereignis.art = EREIGNIS_NACHFRAGE_WANDEL
 		liste.append(ereignis)
+	var haefen: Array[int] = _entsteht_s.keys()
+	haefen.sort()
+	for h: int in haefen:
+		var e: Ereignis = Ereignis.new()
+		e.zeit = _entsteht_s[h]
+		e.art = EREIGNIS_FRACHT_ENTSTEHT
+		e.quelle = h
+		liste.append(e)
 	return liste
 
 
@@ -190,6 +230,9 @@ func kopieren() -> Fachsystem:
 	kopie._zustand = _zustand.kopieren()
 	kopie._phasen = _phasen.duplicate()
 	kopie._wandel_s = _wandel_s
+	kopie._entsteht_s = _entsteht_s.duplicate()
+	kopie._regionen = _regionen.duplicate()
+	kopie._zufall = _zufall
 	return kopie
 
 
@@ -218,14 +261,28 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
-## `nachfrage_wandel` wirkt (Story 011) und merkt den nächsten Tag; jede andere Art bleibt bis
-## Story 012 ein Fehlaufruf.
+## `nachfrage_wandel` (Story 011) und `fracht_entsteht` (Story 012) wirken und merken ihr nächstes
+## Ereignis; jede andere Art ist ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
+	if ereignis.art == EREIGNIS_FRACHT_ENTSTEHT:
+		_entsteht_behandeln(ereignis)
+		return
 	if ereignis.art != EREIGNIS_NACHFRAGE_WANDEL:
 		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
 		return
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	_wandel_s = NachfrageWandel.behandeln(_zustand, _regeln, _phasen, ereignis.zeit, zaehler)
+
+
+# Ohne Zufallsquelle oder für einen Hafen ohne Gewichte geschieht nichts außer dem Fehler in E.
+func _entsteht_behandeln(ereignis: Ereignis) -> void:
+	if not _zufall.is_valid() or not _zustand.gewichts_haefen().has(ereignis.quelle):
+		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
+		return
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	var naechstes: int = FrachtEntsteht.behandeln(_zustand, _regeln, _regionen, ereignis.quelle,
+			ereignis.zeit, _zufall, zaehler)
+	entsteht_planen(ereignis.quelle, naechstes)
 
 
 ## Setzt den Port am System und am Zustand, damit beide an E des Verlaufs melden.

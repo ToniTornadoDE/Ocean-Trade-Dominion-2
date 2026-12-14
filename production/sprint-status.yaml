@@ -1653,11 +1653,11 @@ stories:
     name: "Ereignis fracht_entsteht"
     file: "production/epics/fracht/story-012-ereignis-fracht-entsteht.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf fracht-011 (fracht.gd)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-023"
     name: "Konstante Kosten von Reservierung und abfahrt_erfolgt"
     file: "production/epics/liniennetz/story-023-konstante-kosten-der-aufrufe.md"
