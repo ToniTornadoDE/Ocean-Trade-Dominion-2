@@ -78,5 +78,6 @@ Der Wegplan gehört nicht in den Zustand. Die Story baut ihn im Hook `nach_laden
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; Epics `production/epics/simulationskern/EPIC.md`, `production/epics/liniennetz/EPIC.md`
+- Depends on: `production/epics/fracht/story-003-abschnitt-schreiben-lesen.md`, `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-018-ladung-holen-grundablauf.md`; `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`, `production/epics/simulationskern/story-029-laden-und-platzwahl.md`, `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md` (Fork, Laden), `production/epics/liniennetz/story-022-lesesicht-je-linie.md` (Linien für den Wegplan)
 - Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fork liefert Kern-Story 026, das Laden 029 und 030; die Linien für den Wegplan liest Fracht über die Lesesicht aus Liniennetz-Story 022. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

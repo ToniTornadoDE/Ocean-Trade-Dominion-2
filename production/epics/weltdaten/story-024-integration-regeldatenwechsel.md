@@ -1,7 +1,7 @@
 # Story 024: Integration, Regeldaten-Wechsel im Standardszenario
 
 > **Epic**: Weltdaten
-> **Status**: Blocked — BLOCKED: braucht das Standardszenario `SZ` des Simulationskerns, Nachholen und Kern-Laden; deren Stories sind noch nicht angelegt und gebaut
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -42,7 +42,7 @@
 
 *Aus dem GDD, Abschnitt Acceptance Criteria (Fixtures):*
 
-`SZ_M` ist das Standardszenario `SZ` des Simulationskerns mit `R1_M` und den Testsystemen `leser_test` und `kennung_test`. Die Folgen für Warteschlange und Eingriffe bei `R2d` prüft AC-47 des Simulationskerns, nicht diese Story. Die Pfade der Kern-Stories sind nach deren Anlage einzutragen.
+`SZ_M` ist das Standardszenario `SZ` des Simulationskerns mit `R1_M` und den Testsystemen `leser_test` und `kennung_test`. Die Folgen für Warteschlange und Eingriffe bei `R2d` prüft AC-47 des Simulationskerns, nicht diese Story. Die Kern-Stories stehen unter Dependencies (Stand 2026-12-14). Die Testsysteme `leser_test` und `kennung_test` baut diese Story selbst.
 
 ---
 
@@ -78,5 +78,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`; Stories aus `production/epics/simulationskern/` (noch nicht angelegt)
+- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`, `production/epics/simulationskern/story-012-sz-standardszenario-fixture.md`, `production/epics/simulationskern/story-023-nachholen-in-scheiben.md`, `production/epics/simulationskern/story-029-laden-und-platzwahl.md`, `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md` (`SZ`, Nachholen, Laden mit Platzwahl, Laden und Journal-Wiedergabe, Regeldaten-Änderung beim Laden)
 - Unlocks: `production/epics/weltdaten/story-025-integration-entfernte-kennung.md`
+- Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready. Die genannten Voraussetzungen (`SZ`, Nachholen, Kern-Laden, Regeldaten-Änderung beim Laden) sind Complete; der Platzhalter „Stories aus simulationskern (noch nicht angelegt)“ ist durch die konkreten Kern-Stories ersetzt.

@@ -79,3 +79,4 @@
 
 - Depends on: `production/epics/spielstand/story-028-tab-app-erkennung.md`, `production/epics/spielstand/story-029-web-testbau-adapter.md`; Epic Presentation: Hinweisband (noch keine Story)
 - Unlocks: Story 038, 039
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Das Hinweisband gehört in ein Presentation-Epic, das noch keine Stories hat.

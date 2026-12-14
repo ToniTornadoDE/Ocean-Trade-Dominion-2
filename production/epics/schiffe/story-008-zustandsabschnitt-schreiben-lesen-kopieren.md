@@ -85,6 +85,7 @@ Der gesamte Zustand liegt unter dem Schlüssel `schiffe`, Version 1: die Schiffe
 
 ## Dependencies
 
-- Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-007-modulhuelle-api-und-anmeldung.md`; `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-014-pruefsumme.md` (`AbschnittSchreiber`, `AbschnittLeser`, Prüfsumme); Epic `spielstand` (Wertbaum-Einbindung)
+- Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-007-modulhuelle-api-und-anmeldung.md`; `production/epics/simulationskern/story-008-fachsystem-basis-und-modul-registrieren.md`, `production/epics/simulationskern/story-014-pruefsumme.md` (`AbschnittSchreiber`, `AbschnittLeser`, Prüfsumme); `production/epics/spielstand/story-007-wertbaum-einbindung.md` (Wertbaum-Einbindung)
 - Unlocks: `story-009-wartezeit-zaehler.md`, `story-031-determinismus-standardszenario.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Schreiber und Leser liefert Kern-Story 008, die Prüfsumme Kern-Story 014. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Wertbaum-Einbindung liefert Spielstand-Story 007. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

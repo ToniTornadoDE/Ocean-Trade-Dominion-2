@@ -78,5 +78,6 @@ Die Story belegt, dass Fracht und Nachfrage im Zusammenspiel mit dem echten Kern
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-013-einplanung-und-ereignisbudget.md`; Epics `production/epics/simulationskern/EPIC.md`, `production/epics/liniennetz/EPIC.md`
+- Depends on: `production/epics/fracht/story-013-einplanung-und-ereignisbudget.md`; `production/epics/simulationskern/story-009-fakes-uhr-scheibe-sichtbarkeit.md`, `production/epics/simulationskern/story-010-fake-speicher.md`, `production/epics/simulationskern/story-012-sz-standardszenario-fixture.md`, `production/epics/simulationskern/story-023-nachholen-in-scheiben.md` (Fakes, `SZ`, Nachholen), `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md` (Startlinie anlegen)
 - Unlocks: `production/epics/fracht/story-026-speichern-laden-und-fork.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Fakes liefern Kern-Story 009 und 010, `SZ` 012, Nachholen 023; die Startlinie legt Liniennetz-Story 007 an. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

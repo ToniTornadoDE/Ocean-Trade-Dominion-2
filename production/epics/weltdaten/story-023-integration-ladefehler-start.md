@@ -1,7 +1,7 @@
 # Story 023: Integration, ungültige Regeldaten stoppen den Start
 
 > **Epic**: Weltdaten
-> **Status**: Blocked — BLOCKED: braucht den Host (Spielstart, Fehlermeldung, Export) und den Spielstand (zwei Plätze); deren Stories sind noch nicht angelegt und gebaut
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -34,7 +34,7 @@
 
 - [ ] Mit Regeldaten, die einen Verstoß tragen, und zwei gefüllten Plätzen startet das Spiel nicht, zeigt die Meldung wörtlich, bietet den Export an, beide Plätze bleiben bytegleich, und das Protokoll enthält Art und Kennung.
 - [ ] Bei fehlenden Darstellungsdaten oder einem fehlerhaften Bogen ist die Prüfsumme gleich wie mit Daten, der Leser liefert für das Paar eine leere Bogenliste, das Paar steht in `darstellungsfehler`, das Protokoll erhält einen Eintrag, und das Spiel startet.
-- [ ] Ein Screenshot der Fehlermeldung ist unter `production/qa/evidence/` abgelegt (UI-Anteil).
+- Übertrag 2026-12-14 (kein AC dieser Story mehr): Der Screenshot der Fehlermeldung unter `production/qa/evidence/` (UI-Anteil) ist übertragen 2026-12-14 als AC-B1 an `production/epics/host/story-009-host-verdrahtung-kern.md`; diese Story prüft den Wortlaut der Meldung im Test, nicht ihr Aussehen.
 
 ---
 
@@ -42,7 +42,7 @@
 
 *Aus ADR-0004 Abschnitt 5 und Edge Cases im GDD:*
 
-Der Test baut die Regeldaten-Dateien als Fixture mit einem Verstoß und lässt den Host-Start mit Platz-Fixtures laufen. Die Freigabe dieser Story hängt an den Stories des Host-Epics (Hauptschleife, Fehlerblatt) und des Spielstand-Epics (Plätze, Export); die Pfade sind nach deren Anlage hier einzutragen.
+Der Test baut die Regeldaten-Dateien als Fixture mit einem Verstoß und lässt den Host-Start mit Platz-Fixtures laufen. Die Freigabe dieser Story hängt an den Stories des Host-Epics (Hauptschleife, Fehlerblatt) und des Spielstand-Epics (Plätze, Export); die Pfade stehen unter Dependencies (Stand 2026-12-14).
 
 ---
 
@@ -77,5 +77,6 @@ Der Test baut die Regeldaten-Dateien als Fixture mit einem Verstoß und lässt d
 
 ## Dependencies
 
-- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`, `production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md`; Stories aus `production/epics/host/` und `production/epics/spielstand/` (noch nicht angelegt)
+- Depends on: `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md`, `production/epics/weltdaten/story-012-darstellung-leser-fehlerpfad.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-009-host-verdrahtung-kern.md` (Hauptschleife, Verdrahtung mit Regeldaten zuerst), `production/epics/spielstand/story-010-ladepipeline-plaetze-lesen.md`, `production/epics/spielstand/story-012-platzschreiben.md`, `production/epics/spielstand/story-016-export-lwex.md` (zwei Plätze, Platzschreiben, Export), `production/epics/simulationskern/story-032-laden-scheitert-ganz.md`, `production/epics/simulationskern/story-046-kern-fehler-melden.md` (Laden scheitert ganz mit wörtlicher Meldung, Fehler melden)
 - Unlocks: None
+- Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready. Spielstand- und Kern-Voraussetzungen sind Complete; offen sind nur host/008 und host/009. Den Screenshot-AC (UI-Anteil) trägt host/009 als AC-B1, weil keine Host-Story die Startfehler-Meldung als Bildschirm baut (Übertrag wie bei Kern-Story 024 AC-31).

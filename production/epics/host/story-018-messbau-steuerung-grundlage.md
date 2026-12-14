@@ -78,3 +78,4 @@
 
 - Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`; Epic Karte (`KarteSeams`), solange nicht vorhanden mit Fake
 - Unlocks: `production/epics/host/story-019-messbau-speicher-sonde.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Das Epic Karte hat noch keine Stories; `KarteSeams` ersetzt bis dahin ein Fake.

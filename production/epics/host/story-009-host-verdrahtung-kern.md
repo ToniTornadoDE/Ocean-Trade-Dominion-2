@@ -33,6 +33,7 @@
 - [ ] Kern und Spielstand halten dieselbe `HostUhr`-Instanz (Identitätsvergleich).
 - [ ] `KernEinstellungen.testbau` ist immer `false`; `messbau` ist `true` genau dann, wenn das Feature-Tag gesetzt ist (Tag-Quelle im Test injiziert).
 - [ ] Meldet die Tag-Quelle `testbau` und `messbau` zugleich, scheitert der Start mit einem Fehler.
+- [ ] **AC-B1** (technical-director 2026-12-14, nach Freigabe des Nutzers, aus `production/epics/weltdaten/story-023-integration-ladefehler-start.md` übertragen) GIVEN Regeldaten mit einem Klasse-A-Verstoß im Testbuild, WHEN der Host startet, THEN steht die Meldung „Spieldaten beschädigt. Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update.“ auf dem Bildschirm, und ein Screenshot liegt unter `production/qa/evidence/` (UI-Anteil; die Gestaltung nach `design/ux/einstieg.md` folgt im Einstieg-Epic).
 
 ---
 
@@ -76,5 +77,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-004-host-uhr.md`, `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`; Epics Simulationskern, Spielstand, Weltdaten (Kern, `KernEinstellungen`, `SpeicherPort`, Lader)
+- Depends on: `production/epics/host/story-004-host-uhr.md`, `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`, `production/epics/host/story-008-host-knoten-hauptschleife.md`; `production/epics/simulationskern/story-005-ports-uhr-scheibe-speicher.md`, `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md` (`SpeicherPort`, `KernEinstellungen`, Kern-Konstruktor), `production/epics/spielstand/story-009-eigenabschnitte.md` (Spielstand mit gemeinsamer Uhr), `production/epics/weltdaten/story-008-lader-pflichtfelder-und-abdruck.md`, `production/epics/weltdaten/story-010-lader-tabellen-und-reihenfolge.md` (Lader)
 - Unlocks: `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`, `production/epics/host/story-015-gruendung-und-welt-seed.md`, `production/epics/host/story-018-messbau-steuerung-grundlage.md`
+- Vermerk 2026-12-14 (technical-director): Die Kanten „Epics Simulationskern, Spielstand, Weltdaten“ sind auf die Stories eingeengt, die Kern, `KernEinstellungen`, `SpeicherPort` und den Lader liefern (Klammerangabe); alle sind Complete. Neu ist AC-B1, der Screenshot der Startfehler-Meldung aus Weltdaten-Story 023.

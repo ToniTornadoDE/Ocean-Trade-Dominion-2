@@ -75,5 +75,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/spielstand/story-032-kern-sicherungspunkte.md`, `production/epics/spielstand/story-029-web-testbau-adapter.md`; Epics der Core-Schicht (liniennetz, fracht, schiffe, engpass, wirtschaft) für echte Systeme
+- Depends on: `production/epics/spielstand/story-032-kern-sicherungspunkte.md`, `production/epics/spielstand/story-029-web-testbau-adapter.md`; Epic `liniennetz`, Epic `fracht`, Epic `schiffe`, Epic `engpass`, Epic `wirtschaft` (Core-Schicht, echte Systeme)
 - Unlocks: Story 041
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Die Messung braucht alle Core-Systeme vollständig (echte Systeme auf dem iPhone); das ist echt epic-weit, und Wirtschaft und Engpass haben keine Abschluss-Story als Stellvertreter. Die Kanten stehen einzeln in Singularform, damit `story_graph.py` sie erkennt (das Muster `Epic\s+` erfasst die Pluralform „Epics“ nicht).

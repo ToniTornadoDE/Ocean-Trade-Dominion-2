@@ -79,3 +79,4 @@
 
 - Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; Epic Simulationskern (`arbeit_offen`)
 - Unlocks: `production/epics/host/story-020-spike-process-takt-und-max-fps.md`, `production/epics/host/story-021-rueckfallregel-low-processor-mode.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante bleibt stehen. Grund: Keine Kern-Story liefert `arbeit_offen`; die Lücke ist gemeldet. Bis eine Story sie baut, wartet diese Story auf das ganze Epic.

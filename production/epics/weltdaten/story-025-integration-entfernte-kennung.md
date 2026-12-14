@@ -1,7 +1,7 @@
 # Story 025: Integration, entfernte Kennung in Zustand und Kommando
 
 > **Epic**: Weltdaten
-> **Status**: Blocked — BLOCKED: braucht Kern-Laden, Migration, Journal-Nachholen und Export; deren Stories im Simulationskern- und Spielstand-Epic sind noch nicht angelegt und gebaut
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -76,5 +76,6 @@ Beide Fälle nutzen die Testsysteme aus Story 024. Die Fachsystem-seitige Prüfu
 
 ## Dependencies
 
-- Depends on: `production/epics/weltdaten/story-007-welt-leser.md`, `production/epics/weltdaten/story-024-integration-regeldatenwechsel.md`; Stories aus `production/epics/simulationskern/` und `production/epics/spielstand/` (noch nicht angelegt)
+- Depends on: `production/epics/weltdaten/story-007-welt-leser.md`, `production/epics/weltdaten/story-024-integration-regeldatenwechsel.md`, `production/epics/spielstand/story-014-abschnittsmigration.md`, `production/epics/spielstand/story-016-export-lwex.md`, `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md`, `production/epics/simulationskern/story-032-laden-scheitert-ganz.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md` (Abschnittsmigration, Export `LWEX`, Journal-Wiedergabe, Laden scheitert ganz, Eingriff „nicht ermittelt (Regeländerung)“)
 - Unlocks: None
+- Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready; offen bleibt nur die Kante auf Story 024 (Testsysteme `leser_test`, `kennung_test`, Fixture `SZ_M`). Gegen den Text geprüft: AC 1 braucht Migration und das ganze Scheitern mit Export (spielstand/014, 016, Kern 032), AC 2 die Journal-Wiedergabe (Kern 030). Der Eingriff „nicht ermittelt (Regeländerung)“ steht in Kern-Story 041, darum ist sie zusätzlich zur Freigabe-Liste eingetragen.

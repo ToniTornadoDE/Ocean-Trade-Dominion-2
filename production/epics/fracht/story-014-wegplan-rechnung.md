@@ -81,6 +81,7 @@ Die Story rechnet den Wegplan eines Besitzers als reine Funktion über die bedie
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`; `production/epics/liniennetz/story-022-lesesicht-je-linie.md` (Lesesicht je Linie mit Hafenfolge); Epic `production/epics/weltdaten/EPIC.md` (Distanzen)
+- Depends on: `production/epics/fracht/story-001-ladung-kennung-zustand.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`; `production/epics/liniennetz/story-022-lesesicht-je-linie.md` (Lesesicht je Linie mit Hafenfolge); `production/epics/weltdaten/story-007-welt-leser.md` (Distanzen)
 - Unlocks: Stories 015, 016, 017, 018
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Distanzen liest der Welt-Leser aus Weltdaten-Story 007. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

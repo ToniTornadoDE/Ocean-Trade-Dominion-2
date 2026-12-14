@@ -74,5 +74,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`; Epic Spielstand (`eigenabschnitt_anmelden`, Adapter), Epic Simulationskern (`nachweis_anmelden`, `laden_starten`)
+- Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`; `production/epics/spielstand/story-009-eigenabschnitte.md`, `production/epics/spielstand/story-027-idb-adapter.md`, `production/epics/spielstand/story-004-fake-adapter-kern.md` (`eigenabschnitt_anmelden`, `IdbAdapter`, `FakeAdapter`), `production/epics/simulationskern/story-013-spielzeit-und-zielzeit.md`, `production/epics/simulationskern/story-049-kern-zusammenfuehrung-laden.md` (`nachweis_anmelden`, `laden_starten`)
 - Unlocks: `production/epics/host/story-015-gruendung-und-welt-seed.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Eigenabschnitte liefert Spielstand-Story 009, die Adapter 027 und 004, `nachweis_anmelden` Kern-Story 013, `laden_starten` Kern-Story 049. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

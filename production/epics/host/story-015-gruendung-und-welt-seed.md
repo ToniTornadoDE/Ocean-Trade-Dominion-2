@@ -75,5 +75,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`, `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`; Epic Simulationskern (`welt_gruenden`)
+- Depends on: `production/epics/host/story-009-host-verdrahtung-kern.md`, `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`; `production/epics/simulationskern/story-042-welt-gruenden.md`, `production/epics/simulationskern/story-051-kern-zusammenfuehrung-gruendung-journal.md` (`welt_gruenden`)
 - Unlocks: None
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `welt_gruenden` liefern Kern-Story 042 und die Zusammenführung 051. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

@@ -78,5 +78,6 @@ Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Rei
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`; Epics `production/epics/liniennetz/EPIC.md`, `production/epics/schiffe/EPIC.md`
+- Depends on: `production/epics/fracht/story-015-wegplan-neurechnen-genau-einmal.md`, `production/epics/fracht/story-016-besitz-rueckfall.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`; `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes Liniennetz), `production/epics/schiffe/story-031-determinismus-standardszenario.md` (echtes Schiffe und Reisen; Story 031 setzt alle fachlichen Schiffe-Stories voraus)
 - Unlocks: None
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Test braucht die echten Systeme. Stellvertreter wie bei liniennetz/028: liniennetz/025 und 027 für Liniennetz, schiffe/031 für Schiffe. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

@@ -78,5 +78,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-006-host-scheiben-messen-und-budget.md`, `production/epics/host/story-007-host-scheiben-ueberzugsregel.md`; Epic Simulationskern (`Kern.bild()`, Fake-Kern)
+- Depends on: `production/epics/host/story-006-host-scheiben-messen-und-budget.md`, `production/epics/host/story-007-host-scheiben-ueberzugsregel.md`; `production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md` (`Kern.bild()`; den Fake-Kern baut diese Story selbst)
 - Unlocks: `production/epics/host/story-009-host-verdrahtung-kern.md`, `production/epics/host/story-012-leerlaufmodus.md`, `production/epics/host/story-013-sichtbarkeit-callbacks.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `Kern.bild()` mit `RechenPlaner.durchlauf` liefert Kern-Story 050; keine Kern-Story baut einen Fake-Kern. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

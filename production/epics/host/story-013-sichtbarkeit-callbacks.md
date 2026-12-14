@@ -79,5 +79,6 @@
 
 ## Dependencies
 
-- Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; Epic Simulationskern (`sichtbarkeit_setzen`, Zustand Pausiert)
+- Depends on: `production/epics/host/story-008-host-knoten-hauptschleife.md`, `production/epics/host/story-011-host-dienste-fuer-darstellung.md`; `production/epics/simulationskern/story-019-zustandsmaschine-und-annahmeregeln.md`, `production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md` (`sichtbarkeit_setzen`, Zustand Pausiert)
 - Unlocks: `production/epics/host/story-014-luecken-erkennung-und-fristen.md`, `production/epics/host/story-022-spike-visibilitychange-safari.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Zustandsmaschine mit Pausiert liefert Kern-Story 019, `sichtbarkeit_setzen` im zusammengeführten Kern Story 050. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

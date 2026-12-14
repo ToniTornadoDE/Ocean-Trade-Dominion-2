@@ -77,5 +77,6 @@ Die Story prüft `ladung_holen`, `ladung_abgeben` und `ladung_zurueck` mit dem e
 
 ## Dependencies
 
-- Depends on: `production/epics/fracht/story-019-ladung-holen-regeln-und-teilen.md`, `production/epics/fracht/story-021-ladung-zurueck.md`; Epics `production/epics/schiffe/EPIC.md`, `production/epics/liniennetz/EPIC.md`
+- Depends on: `production/epics/fracht/story-019-ladung-holen-regeln-und-teilen.md`, `production/epics/fracht/story-021-ladung-zurueck.md`; `production/epics/schiffe/story-031-determinismus-standardszenario.md` (echtes Schiffe und Reisen; Story 031 setzt alle fachlichen Schiffe-Stories voraus), `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes Liniennetz)
 - Unlocks: `production/epics/fracht/story-028-integration-umladen-und-konkurrenz.md`
+- Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Test braucht die echten Systeme. Stellvertreter wie bei liniennetz/028: schiffe/031 für Schiffe, liniennetz/025 und 027 für Liniennetz. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.

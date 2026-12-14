@@ -1,7 +1,7 @@
 # Story 028: Nachhol-Budget: 48 Stunden mit echten Systemen messen
 
 > **Epic**: Liniennetz und Takt
-> **Status**: Blocked — BLOCKED: Die Messung braucht die echten Fachsysteme des Epics `schiffe`; GDD AC-66 ist „offen bis Schiffe und Reisen“. Story wird Ready, sobald dessen Stories umgesetzt sind.
+> **Status**: Ready
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -84,3 +84,4 @@ Auf dem Zielgerät (iPhone 18 Pro) wird 48 Stunden Spielzeit mit der Ereignisdic
 - Unlocks: None
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Bauschalter `messbau` liefert Kern-Story 007, `SZ` Kern-Story 012, die Sonden Kern-Story 044. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `schiffe` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+- Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready. Die Kanten sind seit 2026-12-13 verengt; die Reihenfolge regeln schiffe/031 und Kern-Story 044 (beide Ready). „Blocked“ war ein Reihenfolge-Status, kein Design-Blocker.
