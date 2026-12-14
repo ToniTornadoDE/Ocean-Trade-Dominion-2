@@ -1,7 +1,7 @@
 # Story 046: Log-Abschnitt am Kern und Regel 9 für Live-Kommandos
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -20,19 +20,20 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** (aus spielstand/033 AC-B2) Ein Platz mit gekürztem Log (`log_beginn` > 0) lädt: `Kern._stand_pruefen` verlangt `stand.log.size() == log_ende` und lehnt sonst mit `log_ende_unstimmig` ab. Außerdem schreibt nichts den Abschnitt `log` in den Platz; K1 für das Log ist erst damit prüfbar.
-- [ ] **AC-2** (aus spielstand/033 AC-B3) `Kern._nachhol_sichern` nimmt `log_ende` nur aus dem geladenen Stand, nicht aus dem laufenden Log: In Live angenommene Kommandos zählen nicht für Regel 9.
-- [ ] **AC-3** (aus spielstand/033, K1 für das Log) Ein Platz-Abschnitt `log` mit Kommandos trägt die Kommandoart als Namen: Ein Test liest den gespeicherten Wertbaum und prüft Text; eine Nummer gilt nicht.
-- [ ] **AC-4** (Koordinator 2026-12-14 nach Empfehlung, aus spielstand/034) GIVEN ein Ersetzen wartet auf einen offenen Journal-Eintrag, WHEN die Journal-Frist des Kerns abläuft (`JournalFrist.haengt_gemeldet`), THEN ruft der Kern `SpielstandErsetzen.frist_abgelaufen()` und das Ersetzen beginnt; belegt über den echten Kern statt über einen direkten Aufruf.
-- [ ] **AC-5** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/032) GIVEN ein Platzauftrag scheitert, WHEN danach eine Journal- oder zuletzt_aktiv-Antwort mit ok eintrifft, THEN bleibt `t_platz_ok` unverändert und „nicht gesichert“ bleibt bestehen (Regressionstest zu `Laden.platz_beantwortet`).
-- [ ] **AC-6** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/044) GIVEN ein Platz mit Zustandsabschnitten, aber ohne Abschnitt `kern`, WHEN geladen wird, THEN scheitert das Laden mit L5 statt eines Frischstarts.
-- [ ] **AC-7** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/045) GIVEN Ladecode L3, WHEN der Einstieg ausgewertet wird, THEN führt er nach GDD Einstieg Regel 2 zur Anleitung und nicht zur Gründung; `ohne_platz()` und `neue_welt_bestaetigen()` unterscheiden L3 entsprechend.
+- [x] **AC-1** (aus spielstand/033 AC-B2) Ein Platz mit gekürztem Log (`log_beginn` > 0) lädt: `Kern._stand_pruefen` verlangt `stand.log.size() == log_ende` und lehnt sonst mit `log_ende_unstimmig` ab. Außerdem schreibt nichts den Abschnitt `log` in den Platz; K1 für das Log ist erst damit prüfbar.
+- [x] **AC-2** (aus spielstand/033 AC-B3) `Kern._nachhol_sichern` nimmt `log_ende` nur aus dem geladenen Stand, nicht aus dem laufenden Log: In Live angenommene Kommandos zählen nicht für Regel 9.
+- [x] **AC-3** (aus spielstand/033, K1 für das Log) Ein Platz-Abschnitt `log` mit Kommandos trägt die Kommandoart als Namen: Ein Test liest den gespeicherten Wertbaum und prüft Text; eine Nummer gilt nicht.
+- [x] **AC-4** (Koordinator 2026-12-14 nach Empfehlung, aus spielstand/034) GIVEN ein Ersetzen wartet auf einen offenen Journal-Eintrag, WHEN die Journal-Frist des Kerns abläuft (`JournalFrist.haengt_gemeldet`), THEN ruft der Kern `SpielstandErsetzen.frist_abgelaufen()` und das Ersetzen beginnt; belegt über den echten Kern statt über einen direkten Aufruf.
+- [x] **AC-5** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/032) GIVEN ein Platzauftrag scheitert, WHEN danach eine Journal- oder zuletzt_aktiv-Antwort mit ok eintrifft, THEN bleibt `t_platz_ok` unverändert und „nicht gesichert“ bleibt bestehen (Regressionstest zu `Laden.platz_beantwortet`).
+- [x] **AC-6** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/044) GIVEN ein Platz mit Zustandsabschnitten, aber ohne Abschnitt `kern`, WHEN geladen wird, THEN scheitert das Laden mit L5 statt eines Frischstarts.
+- [x] **AC-7** (Koordinator 2026-12-14 nach Empfehlung, aus dem Review von spielstand/045) GIVEN Ladecode L3, WHEN der Einstieg ausgewertet wird, THEN führt er nach GDD Einstieg Regel 2 zur Anleitung und nicht zur Gründung; `ohne_platz()` und `neue_welt_bestaetigen()` unterscheiden L3 entsprechend.
 
 ---
 
 ## Files
 
 - `src/kern/kern.gd` (`_stand_pruefen`, `_nachhol_sichern`, Schreiben des Abschnitts `log`)
+- `src/spielstand/log_abschnitt_leser.gd`, `src/spielstand/spielstand.gd` (`lade_stand_bauen`)
 - `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd`
 
 ---
@@ -43,7 +44,17 @@
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] `spielstand_kern_log_abschnitt_test.gd` noch nicht geschrieben (Budget erschöpft); Gesamtsuite grün (1651 Tests, Exit 0)
+**Status**: [x] `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd` geschrieben, 10 Tests grün; Gesamtsuite 1668 Tests, Exit 0 (2026-12-14); `simulationskern_architektur_scan_test.gd` und `schiffe_flottengrenze_test.gd` einzeln grün.
+
+| AC | Test |
+|---|---|
+| AC-1 | `test_ac1_log_abschnitt_rundlauf_voll`, `test_ac1_gekuerztes_log_laedt_und_falsche_laenge_wird_abgelehnt`, `test_ac1_unlesbarer_logeintrag_lehnt_der_kern_ab` |
+| AC-2 | `test_ac2_live_kommandos_zaehlen_nicht_fuer_regel_9` |
+| AC-3 | `test_ac3_gespeicherter_wertbaum_traegt_die_kommandoart_als_text` |
+| AC-4 | `test_ac4_frist_ablauf_ueber_den_kern_startet_das_ersetzen` (echter Kern, Frist; belegt den Beginn über die Sperre des Journals) |
+| AC-5 | `test_ac5_fremde_antwort_ok_nach_gescheitertem_platz_meldet_keinen_platz_ok` (Laden), `test_ac5_kern_t_platz_ok_bleibt_nach_gescheitertem_platz` |
+| AC-6 | `test_ac6_platz_ohne_kern_abschnitt_ergibt_l5_und_mit_kern_l1` |
+| AC-7 | `test_ac7_l3_gilt_als_zur_anleitung_und_nicht_als_ohne_platz` |
 
 ---
 
@@ -54,7 +65,9 @@
 
 ## Completion Notes
 
-Stand 2026-12-14: Code für AC-1 bis AC-4, AC-6, AC-7 steht; die Story bleibt In Progress, weil die neue Testdatei fehlt.
+Stand 2026-12-14: Alle ACs belegt, Status Complete. Restpunkte stehen als AC-B in `story-047-log-abschnitt-feinschliff.md`.
+
+**Nachtrag (Abschluss)**: Neu `src/spielstand/log_abschnitt_leser.gd` (`LogAbschnittLeser.uebernehmen`); `Spielstand.lade_stand_bauen` ruft ihn mit dem Abschnitt `Kern.LOG_SCHLUESSEL` auf und füllt `log`, `log_beginn`, `log_ende`. `log_beginn` ist der Index des ersten Eintrags (VORLÄUFIG, nicht die GDD-Formel: Zwischenstand- und Auftragsstarts kennt der Spielstand nicht). Unlesbare Einträge oder Lücken lassen `log` leer bei vollem `log_ende`; der Kern lehnt mit `log_ende_unstimmig` ab. Der Leser akzeptiert `zeit` (Kern) und `zeitstempel` (Journal).
 
 **Umgesetzt**
 - AC-1: `LadeStand.log_beginn` neu; `Kern._stand_pruefen` verlangt `log.size() == log_ende - log_beginn` (bei `log_beginn` 0 identisch zu `log_ende`; das gekürzte Log nach GDD Regel 14 hat nur `log_ende - log_beginn` Einträge, daher weicht der AC-Text bewusst ab). Beim Laden füllen Platzhalter-Kommandos die Indizes unter `log_beginn`, damit Position und Log-Index übereinstimmen (VORLÄUFIG). `Kern._nachhol_sichern` schreibt jetzt den Abschnitt `log` (`Kern.LOG_SCHLUESSEL`, Kommandoart als Text) in den Platz.
@@ -66,7 +79,4 @@ Stand 2026-12-14: Code für AC-1 bis AC-4, AC-6, AC-7 steht; die Story bleibt In
 
 **Angepasste fremde Tests (wegen AC-6 und AC-7)**: Fixtures bekamen einen Abschnitt `kern` (`StFixture.kern_abschnitt()`, `abschnitte_mit_kern()`); `spielstand_ladecodes_test` zählt `zur_anleitung()` als Prädikat; `spielstand_kern_laden_test` liest `versionen` mit Vorgabe für `log`.
 
-**Offen (als AC-Bn in eine Folgestory, Datei nicht angelegt)**
-- Test `tests/integration/spielstand/spielstand_kern_log_abschnitt_test.gd` für AC-1 (gekürztes Log lädt, falsche Länge lehnt ab), AC-2, AC-3 (Wertbaum mit Text), AC-4 (über echten Kern und Frist), AC-5, AC-6 (negativ: Platz ohne `kern` ergibt L5), AC-7 (L3).
-- Lesen des Abschnitts `log` in `Spielstand.lade_stand_bauen` (füllt `log`, `log_beginn`, `log_ende` weiterhin nicht).
-- Berechnung von `log_beginn` nach GDD-Formel (Zwischenstände, Aufträge); der Kern schreibt vorerst ab dem `log_beginn` des geladenen Stands.
+**Offen**: siehe `story-047-log-abschnitt-feinschliff.md`.

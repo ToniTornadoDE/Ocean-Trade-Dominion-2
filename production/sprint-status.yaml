@@ -1419,11 +1419,11 @@ stories:
     name: "Log-Abschnitt am Kern und Regel 9 für Live-Kommandos"
     file: "production/epics/spielstand/story-046-kern-log-abschnitt-und-regel-9-live.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-13"
   - id: "simulationskern-031"
     name: "Zweite Instanz und Generation"
     file: "production/epics/simulationskern/story-031-zweite-instanz-und-generation.md"
