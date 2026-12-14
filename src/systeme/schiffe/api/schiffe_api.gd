@@ -7,9 +7,9 @@
 ## `schiff_anlegen`). Ein Schiff wird über seine `quelle` angesprochen. `schiff_anlegen` ist
 ## Teilprüfung und Teilwirkung von `schiff_kaufen`, kein Kommando (GDD Regel 2).
 ##
-## VORLÄUFIG: Die Parameter von `schiff_anlegen*` (insbesondere der Typ der Klasse, Weltdaten-
-## Kennung als Ganzzahl) legt Story 010 endgültig fest; Fehlaufrufe laufen über
-## [method Fachsystem.fehler_melden].
+## Parameter von `schiff_anlegen*` (Story 010): Hafen und Klasse sind Weltdaten-Kennungen als
+## Ganzzahl. Fehlaufrufe der Wirkung laufen über [method Fachsystem.fehler_melden]; die Prüfung
+## nennt die Gründe `hafen_unbekannt`, `klasse_unbekannt`, `flotte_max` in dieser Reihenfolge.
 @abstract
 class_name SchiffeApi
 extends RefCounted

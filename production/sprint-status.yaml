@@ -1936,11 +1936,11 @@ stories:
     name: "Teilprüfung und Teilwirkung schiff_anlegen"
     file: "production/epics/schiffe/story-010-schiff-anlegen.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-13; nach schiffe-008"
-    completed: ""
+    completed: "2026-12-14"
   - id: "liniennetz-020"
     name: "lage: Stillstand, ohne_schiffe und lage_grund"
     file: "production/epics/liniennetz/story-020-lage-stillstand-und-grund.md"

@@ -1,12 +1,12 @@
 # Story 010: Teilprüfung und Teilwirkung `schiff_anlegen`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -34,10 +34,10 @@ Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunäc
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-7** GIVEN ein Zustand ohne Stammobjekte der Besitzer 1 und 2, WHEN die Teilwirkung mit Hafen 4 und Klasse K für Besitzer 1 und für die KI (Besitzer 2) läuft, je mit der vorgemerkten `quelle`, THEN haben die Schiffe `quelle` 8388608 beziehungsweise 20971520; das Schiff von Besitzer 1 hat `linie` 0, `hafen` 4, Zustand Unzugeteilt, `ausscheidend` falsch, keine Posten und alle Felder aus Regel 1, und `kai_anfragen` wird nicht gerufen.
-- [ ] **AC-8** GIVEN Besitzer 1 und die Fälle der Tabelle (Hafen 99 → `hafen_unbekannt`; Klasse 99 → `klasse_unbekannt`; Bestand 150 → `flotte_max`; Bestand 149 → angenommen, Bestand 150; Hafen 99 und Klasse 99 bei Bestand 150 → `hafen_unbekannt`; Hafen 1 und Klasse 99 bei Bestand 150 → `klasse_unbekannt`), WHEN geprüft wird, THEN gilt die Ergebnisspalte; jede Ablehnung lässt Log, P und E unverändert, und 150 Schiffe von Besitzer 2 sperren Besitzer 1 nicht.
-- [ ] **AC-41** GIVEN Bestand 5 und `flotte_max` 3, WHEN Regeldaten geladen werden und `schiff_anlegen` läuft, THEN bleibt der Bestand 5, die Prüfung liefert `flotte_max` bei Bestand 5 und 3 und nimmt bei Bestand 2 an (Bestand aus der Fixture gesetzt).
-- [ ] GIVEN der Startzustand, WHEN er die Teilwirkung ohne Kommando ruft, THEN entsteht das Schiff ohne Eintrag im Kommando-Log.
+- [x] **AC-7** GIVEN ein Zustand ohne Stammobjekte der Besitzer 1 und 2, WHEN die Teilwirkung mit Hafen 4 und Klasse K für Besitzer 1 und für die KI (Besitzer 2) läuft, je mit der vorgemerkten `quelle`, THEN haben die Schiffe `quelle` 8388608 beziehungsweise 20971520; das Schiff von Besitzer 1 hat `linie` 0, `hafen` 4, Zustand Unzugeteilt, `ausscheidend` falsch, keine Posten und alle Felder aus Regel 1, und `kai_anfragen` wird nicht gerufen.
+- [x] **AC-8** GIVEN Besitzer 1 und die Fälle der Tabelle (Hafen 99 → `hafen_unbekannt`; Klasse 99 → `klasse_unbekannt`; Bestand 150 → `flotte_max`; Bestand 149 → angenommen, Bestand 150; Hafen 99 und Klasse 99 bei Bestand 150 → `hafen_unbekannt`; Hafen 1 und Klasse 99 bei Bestand 150 → `klasse_unbekannt`), WHEN geprüft wird, THEN gilt die Ergebnisspalte; jede Ablehnung lässt Log, P und E unverändert, und 150 Schiffe von Besitzer 2 sperren Besitzer 1 nicht.
+- [x] **AC-41** GIVEN Bestand 5 und `flotte_max` 3, WHEN Regeldaten geladen werden und `schiff_anlegen` läuft, THEN bleibt der Bestand 5, die Prüfung liefert `flotte_max` bei Bestand 5 und 3 und nimmt bei Bestand 2 an (Bestand aus der Fixture gesetzt).
+- [x] GIVEN der Startzustand, WHEN er die Teilwirkung ohne Kommando ruft, THEN entsteht das Schiff ohne Eintrag im Kommando-Log.
 
 ---
 
@@ -60,6 +60,7 @@ Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunäc
 
 - `src/systeme/schiffe/schiff_anlegen.gd`
 - `src/systeme/schiffe/api/schiffe_api.gd` (Erweiterung aus Story 007)
+- `src/systeme/schiffe/schiffe_system.gd` (Rümpfe der API an `SchiffAnlegen` angeschlossen, Fehlerart)
 - `tests/unit/schiffe/schiffe_schiff_anlegen_test.gd`
 
 ---
@@ -76,7 +77,7 @@ Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunäc
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_schiff_anlegen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_schiff_anlegen_test.gd`, 11 Fälle grün
 
 ---
 
@@ -86,3 +87,17 @@ Neue Schiffe entstehen nur über `schiff_anlegen` an einem Hafen und sind zunäc
 - Unlocks: `story-011-schiffszahl-setzen-pruefkette.md`, `story-015-zuteilen-ueberfuehrung-und-wendehafen.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Besitzer und `quelle` liefert Kern-Story 015. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: `hat_kennung` liefert der Welt-Leser aus Weltdaten-Story 007. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-14
+**Criteria**: 4/4 passing (AC-7, AC-8, AC-41, Startzustand ohne Kommando-Log)
+**Deviations**: None. Ein Teil von AC-7 ("`kai_anfragen` wird nicht gerufen") ist nur durch Quelltext-Scan belegt, weil `SchiffeSystem` noch keine EngpassApi hält (Story 016).
+**Test Evidence**: `tests/unit/schiffe/schiffe_schiff_anlegen_test.gd` (11 Fälle); Suite `bash tools/ci/run-tests.sh`: 2103 Fälle, Exit 0
+**Reviewed by**: /code-review (Kernphasen, eigenständig; Engine-Helferagent nicht gestartet)
+
+### Calls beyond the design
+- Klasse ist die Weltdaten-Kennung als `int`; `Schiff.klasse` hält sie als Text der Kennung (`&"1"`) · kept 2026-12-14
+- `SchiffAnlegen` (statische Funktionen) trägt Prüfung und Wirkung; `SchiffeApi.Aufrufe` delegiert · kept 2026-12-14
+- Wirkung prüft nicht `flotte_max` (Edge Case "sinkt"), wohl Hafen, Klasse, `quelle` zu Besitzer, `quelle` frei; sonst nichts angelegt und Fehlerart `schiffe_anlegen_fehlaufruf` an E · kept 2026-12-14

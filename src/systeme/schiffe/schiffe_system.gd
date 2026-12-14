@@ -9,7 +9,7 @@
 ## Die APIs anderer Systeme holt die Hülle im Hook `apis_verdrahten` über das [ApiRegister]
 ## (ADR-0005 §1, Nachtrag 2026-12-12), nicht per Konstruktor. [EngpassApi] kommt in Story 016,
 ## der ersten Story, die Engpass aufruft. Rümpfe ohne Fachlogik tragen ein explizites `return`.
-## Fachlogik folgt: Anlegen (010), `schiffszahl_setzen` (011),
+## Anlegen (010) steht in [SchiffAnlegen]. Fachlogik folgt: `schiffszahl_setzen` (011),
 ## Ereignisse und Rückrufe (015 bis 026).
 class_name SchiffeSystem
 extends Fachsystem
@@ -30,6 +30,8 @@ const ART_SCHIFFSZAHL_SETZEN: StringName = &"schiffszahl_setzen"
 const GRUND_NICHT_UMGESETZT: StringName = &"nicht_umgesetzt"
 ## Fehlerart: ein Kommando wird ohne Annahme angewendet.
 const FEHLER_ANWENDEN: StringName = &"schiffe_anwenden_ohne_pruefung"
+## Fehlerart: `schiff_anlegen` wird mit unbekanntem Hafen oder unbekannter Klasse, fremder oder belegter `quelle` gerufen.
+const FEHLER_ANLEGEN: StringName = &"schiffe_anlegen_fehlaufruf"
 ## Fehlerart: ein Ereignis erreicht die Hülle, bevor die Behandlung steht (Stories 015 bis 026).
 const FEHLER_EREIGNIS: StringName = &"schiffe_ereignis_nicht_behandelt"
 
@@ -154,12 +156,10 @@ class Aufrufe:
 		return
 
 
-	func schiff_anlegen_pruefen(_besitzer: int, _hafen: int, _klasse: int) -> PruefErgebnis:
-		var ergebnis: PruefErgebnis = PruefErgebnis.new()
-		ergebnis.angenommen = false
-		ergebnis.grund = SchiffeSystem.GRUND_NICHT_UMGESETZT
-		return ergebnis
+	func schiff_anlegen_pruefen(besitzer: int, hafen: int, klasse: int) -> PruefErgebnis:
+		return SchiffAnlegen.pruefen(_haus._abschnitt, _haus._welt, _haus._regeldaten, besitzer, hafen, klasse)
 
 
-	func schiff_anlegen(_quelle: int, _besitzer: int, _hafen: int, _klasse: int) -> void:
-		return
+	func schiff_anlegen(quelle: int, besitzer: int, hafen: int, klasse: int) -> void:
+		if not SchiffAnlegen.anlegen(_haus._abschnitt, _haus._welt, quelle, besitzer, hafen, klasse):
+			_haus.fehler_melden(SchiffeSystem.FEHLER_ANLEGEN, quelle)
