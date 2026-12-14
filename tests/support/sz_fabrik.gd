@@ -130,12 +130,12 @@ static func klasse_b_lesen(datei: String) -> Dictionary:
 
 
 static func _regeldaten_in(aufbau: SzAufbau, daten: Dictionary) -> void:
-	aufbau.regeln = Regeldaten.new(_zahl(daten.get("regeldaten_version")),
-			WeltLeser.aus_abschnitt(daten.get("welt", {}) as Dictionary))
 	var phasen: Dictionary = daten.get("ereignisphasen", {}) as Dictionary
 	for name: String in phasen.keys():
 		if name != "quelle":
 			aufbau.phasen[StringName(name)] = _zahl(phasen[name])
+	aufbau.regeln = Regeldaten.new(_zahl(daten.get("regeldaten_version")),
+			WeltLeser.aus_abschnitt(daten.get("welt", {}) as Dictionary), aufbau.phasen)
 
 
 static func _json(datei: String) -> Dictionary:

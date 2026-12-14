@@ -115,8 +115,6 @@ var log_voll: bool = false
 # Log-Grenzen für den Abschnitt `kern` des nächsten Platzes (siehe _nachhol_sichern); 0 bei einer neuen Welt.
 var _platz_log_ende: int = 0
 var _platz_log_beginn: int = 0
-# Phase je Ereignisart (Name auf Phase) der geladenen Regeldaten; leer, solange der Host sie nicht setzt.
-var _ereignisphasen: Dictionary = {}
 # true, wenn der geladene Platz eine andere regeldaten_version trug: Journal wirkt mit neuen Log-Indizes.
 var _regeln_gewechselt: bool = false
 var _zwischenstand: ZwischenstandAblauf
@@ -337,8 +335,8 @@ func _strom_bauen() -> void:
 		_nachholen.strom_setzen(_strom)
 
 
-## Setzt die Tabellen des Stroms: Ereignisart (Name) auf ID 0 bis 65 535, Kommandoart auf Nummer (Klasse A). VORLÄUFIG
-## wie [method ereignisphasen_setzen], bis [Regeldaten] sie liefert. Wirkt vor dem Abonnieren; ein Abnehmer geht verloren.
+## Setzt die Tabellen des Stroms: Ereignisart (Name) auf ID 0 bis 65 535, Kommandoart auf Nummer (Klasse A). VORLÄUFIG,
+## bis [Regeldaten] sie liefert. Wirkt vor dem Abonnieren; ein Abnehmer geht verloren.
 func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary) -> void:
 	_ereignisart_ids = ereignisart_ids.duplicate()
 	_kommandoart_nummern = kommandoart_nummern.duplicate()
@@ -449,20 +447,6 @@ func _planer_verdrahten() -> void:
 	_rechen_planer.kontrolle_setzen(NachweisVorlauf.new(_verwaltung, _log, _scheiben, KONTROLL_OHNE_GRENZE_US))
 	_vorlauf = NachweisVorlauf.new(_verwaltung, _log, _scheiben, _vorlauf_us)
 	_rechen_planer.vorlauf_setzen(_vorlauf, _vorlauf_anteil)
-
-
-## Setzt die Phase je Ereignisart (Art als Name auf Phase 0 bis 254) der geladenen Regeldaten. VORLÄUFIG wie
-## [method kontroll_grenzen_setzen], bis [Regeldaten] die Phasen aus ADR-0004 §4 liefern. Beim Laden mit anderer
-## Regeldaten-Version erhält die Warteschlange mit ihnen neue Schlüssel ([method RegelWechsel.schlange_neu]).
-## Gibt false zurück und ändert nichts, wenn ein Eintrag keine Art als Name oder keine Phase von 0 bis 254 trägt.
-func ereignisphasen_setzen(phasen: Dictionary) -> bool:
-	for art: Variant in phasen:
-		var phase: Variant = phasen[art]
-		if not (art is StringName) or not (phase is int) \
-				or (phase as int) < 0 or (phase as int) >= EreignisSchluessel.PHASE_KOMMANDO:
-			return false
-	_ereignisphasen = phasen.duplicate()
-	return true
 
 
 ## Setzt `zwischenstand_max` und `kontroll_versuche_max` (Klasse A) für die [KontrollVerwaltung]. VORLÄUFIG wie
@@ -1270,8 +1254,9 @@ func _auf_laden_bereit() -> void:
 	_regeln_gewechselt = gewechselt
 	var alte_verwaltung: KontrollVerwaltung = _verwaltung
 	var schlange: EreignisWarteschlange = stand.schlange
-	if gewechselt and schlange != null and not _ereignisphasen.is_empty():
-		schlange = RegelWechsel.schlange_neu(schlange, _ereignisphasen)
+	var phasen: Dictionary = _regeln.ereignisphasen() if _regeln != null else {}
+	if gewechselt and schlange != null and not phasen.is_empty():
+		schlange = RegelWechsel.schlange_neu(schlange, phasen)
 		if schlange == null:
 			schlange = stand.schlange
 	_spielzeit.uebernehmen(stand.kopf.spielzeit_s)
@@ -1283,6 +1268,8 @@ func _auf_laden_bereit() -> void:
 	_maschine_bauen(true, stand.besitz, schlange)
 	if gewechselt:
 		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
+	elif _nachweis != null and stand.fensterdaten != null:
+		_nachweis.zuruecksetzen(stand.fensterdaten)
 	_laden_zeiten_uebernehmen(stand)
 	# Gekürztes Log (log_beginn > 0): Platzhalter halten die Log-Indizes fest, damit Position und Index übereinstimmen.
 	for _vor_beginn: int in stand.log_beginn:
@@ -1351,6 +1338,11 @@ func _stand_pruefen(stand: LadeStand) -> StringName:
 	return &""
 
 
+# t_z des offenen Fensters, sonst -1.
+func _fenster_t_z_offen() -> int:
+	return _fenster.t_z() if _fenster != null and _fenster.ist_offen() else -1
+
+
 # Spielt nach dem Wechsel das Journal ein und beginnt das Nachholen bis zur Zielzeit.
 func _nachholen_beginnen() -> void:
 	_maschine_bauen()
@@ -1360,7 +1352,7 @@ func _nachholen_beginnen() -> void:
 		_wiedergabe_offen = false
 		if _regeln_gewechselt:
 			RegelWechsel.journal_anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
-					_dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab)
+					_dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab, _fenster_t_z_offen())
 		else:
 			JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
 					_dienst, _lauf, _stand.loeschen_ab)

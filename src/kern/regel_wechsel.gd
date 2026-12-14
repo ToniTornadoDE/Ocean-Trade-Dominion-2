@@ -58,27 +58,32 @@ static func auftraege_verwerfen(verwaltung: KontrollVerwaltung, nachweis: Nachwe
 ## Zeitstempel in Phase 255. Ein Kommando, das keine Art eines Systems in [param systeme] trägt, einen
 ## ungültigen Besitzer hat oder von seinem System abgelehnt wird, entfällt ohne Log-Eintrag, ohne Eingriffs-ID
 ## und ohne Änderung des Fehlerzählers; der Nachweis erhält für Spielerkommandos mit Eingriff
-## [code]kontrolle_nicht_ermittelt(zeitstempel, eingriff_id, GRUND)[/code]. Ein beschädigter Eintrag geht wie
-## sonst an [param loeschen_ab].
+## [code]kontrolle_nicht_ermittelt(t_z, eingriff_id, GRUND)[/code]. [code]t_z[/code] ist das des Fensters:
+## [param fenster_t_z] (-1 ohne offenes Fenster), sonst der Zeitstempel des ersten Spieler-Eingriffs des
+## Journals, der das Fenster eröffnet. Ein beschädigter Eintrag geht wie sonst an [param loeschen_ab].
+## Kommandos laufen mit [constant EreignisLauf.QUELLE_JOURNAL] und damit nach jedem KI-Kommando ihrer Sekunde.
 static func journal_anwenden(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int,
 		dienst: KommandoDienst, lauf: EreignisLauf, log: KommandoLog, systeme: Array[Fachsystem],
-		nachweis: NachweisPort, loeschen_ab: Callable = Callable()) -> JournalWiedergabe.Ergebnis:
+		nachweis: NachweisPort, loeschen_ab: Callable = Callable(), fenster_t_z: int = -1) -> JournalWiedergabe.Ergebnis:
 	var ergebnis: JournalWiedergabe.Ergebnis = JournalWiedergabe.Ergebnis.new()
 	var stopp: Array[int] = []
 	var gewaehlt: Array[JournalWiedergabe.Eintrag] = JournalWiedergabe.auswaehlen(
 			eintraege, log_ende, journal_basis, stopp)
 	for eintrag: JournalWiedergabe.Eintrag in gewaehlt:
 		var kommando: Kommando = JournalWiedergabe.kommando_lesen(eintrag.baum)
+		var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
+				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF
+		if eingriff and fenster_t_z < 0:
+			fenster_t_z = kommando.zeitstempel
 		if not _gueltig(kommando, systeme):
-			if nachweis != null and kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
-					and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF:
-				nachweis.kontrolle_nicht_ermittelt(kommando.zeitstempel, kommando.eingriff_id, GRUND)
+			if nachweis != null and eingriff:
+				nachweis.kontrolle_nicht_ermittelt(fenster_t_z, kommando.eingriff_id, GRUND)
 			continue
 		var index: int = log.naechster_index()
 		if not dienst.kommando_wiedergeben(kommando, index):
 			ergebnis.stopp = JournalWiedergabe.STOPP_LUECKE
 			return ergebnis
-		if not lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), index):
+		if not lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), index, true):
 			ergebnis.stopp = JournalWiedergabe.STOPP_NICHT_PLANBAR
 			return ergebnis
 		ergebnis.angewendet += 1

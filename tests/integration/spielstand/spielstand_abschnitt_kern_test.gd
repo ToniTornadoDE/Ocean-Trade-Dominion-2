@@ -106,6 +106,8 @@ func _stand_aus(kern: Kern) -> LadeStand:
 			continue
 		stand.abschnitte[String(schreiber.schluessel)] = LadeStand.Abschnitt.new(schreiber.version, schreiber.werte())
 	stand.kopf.spielzeit_s = kern.spielzeit_s()
+	# Gleiche Regeldaten-Version wie der Kern: Regeldaten tragen jetzt Phasen, eine andere Version schlüsselte neu.
+	stand.kopf.regeldaten_version = SzFabrik.sz_bauen().regeln.version()
 	return stand
 
 

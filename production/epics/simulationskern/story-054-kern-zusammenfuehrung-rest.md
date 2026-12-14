@@ -34,6 +34,8 @@ Ausgelagert aus simulationskern/story-050 an der Schnittlinie von Sprint 14 (`pr
 - [ ] **AC-B11** (aus Teil B) Der Kern setzt `KontrollAuftrag.halt` selbst und schließt Fenster auch im Nachholen (`rechnen_bis` bzw. Fenstergrenze), sodass AC-70 am echten Kern ohne von Hand gesetzte Halte belegt ist.
 - [ ] **AC-B12** (aus Teil B) `HauptRechner.hat_arbeit` gilt auch in Live, sobald der Kern einen Live-Ereignislauf hat; dazu ein Test für die Reihenfolge Nachholen vor Kontrolle.
 - [ ] **AC-B13** (aus 050 Teil C) Laden und Gründung geben den Welt-Seed an den Kern (`welt_seed_setzen` entfällt als vorläufiger Setter oder wird aus dem Ladeweg gerufen); bei der Gründung startet der Zufall neu, und der Zufallszustand steht im Spielstand, sodass ein geladener Stand denselben Zufall zieht wie der ununterbrochene Lauf.
+- [ ] **AC-B14** (aus 050 AC-B5 (d)) `RegelWechsel.journal_anwenden` prüft die Gültigkeit eines Journal-Kommandos zum Zeitpunkt seines Laufs statt beim Laden (Vorprüfung im `EreignisLauf` vor `kommando_anwenden`); offen ist, wie ein dann verworfenes Kommando aus dem schon vergebenen Log-Index verschwindet (Log-Eintrag entfällt laut Story 041).
+- [ ] **AC-B15** (aus 050 AC-B5 (b)) Der Kern meldet Aufträge, die nur in den Fensterdaten des Nachweises stehen, als `kontrolle_nicht_ermittelt`; dazu braucht `NachweisPort` ein festes Format der Fensterdaten, und `Spielstand.lade_stand_bauen` muss `LadeStand.fensterdaten` füllen (spielstand-Lane).
 
 ## Files
 

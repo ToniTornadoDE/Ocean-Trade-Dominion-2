@@ -46,12 +46,16 @@ func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: Leses
 	halt_aufrufe.append(aufruf)
 
 
+## Die Werte aller Aufrufe von [method zuruecksetzen] in Reihenfolge.
+var zuruecksetzungen: Array = []
+
+
 func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) -> void:
 	nicht_ermittelt_aufrufe.append({"t_z": t_z, "ohne_eingriff": ohne_eingriff, "grund": grund})
 
 
-func zuruecksetzen(_fensterdaten: Variant) -> void:
-	return
+func zuruecksetzen(fensterdaten: Variant) -> void:
+	zuruecksetzungen.append(fensterdaten)
 
 
 func fensterdaten_lesen() -> Variant:

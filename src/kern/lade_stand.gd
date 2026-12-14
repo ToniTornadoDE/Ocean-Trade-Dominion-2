@@ -49,3 +49,8 @@ var besitz: Besitz = null
 ## Der Kern schreibt den Abschnitt `kern` ([KernAbschnitt], Story spielstand/044); fehlt er in einem älteren
 ## Platz, bleiben diese drei Felder ungesetzt und der Kern beginnt frisch.
 var schlange: EreignisWarteschlange = null
+## Fensterdaten des Nachweises aus dem Platz (Wertbaum, siehe [method NachweisPort.fensterdaten_lesen]); null
+## heißt: nicht gesetzt. Der Kern gibt sie bei unveränderter Regeldaten-Version an
+## [method NachweisPort.zuruecksetzen], bei geänderter gibt er null weiter. Der Spielstand füllt das Feld
+## ([code]Spielstand.lade_stand_bauen[/code]).
+var fensterdaten: Variant = null

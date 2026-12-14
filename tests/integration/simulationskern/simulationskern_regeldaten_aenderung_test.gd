@@ -34,7 +34,6 @@ func before_test() -> void:
 		_sz.kern.modul_registrieren(system)
 	assert_str(_sz.kern.startfehler()).is_empty()
 	assert_bool(_sz.kern.starten()).is_true()
-	assert_bool(_sz.kern.ereignisphasen_setzen({KiStub.ART_ZUG: 61, &"test_zug": 10})).is_true()
 
 
 func _kommando(art: StringName, zeit_s: int, eingriff_id: int = 0) -> Kommando:
@@ -190,6 +189,54 @@ func test_unbekannte_kommandoart_wird_verworfen_ohne_fehlerzaehler() -> void:
 	assert_int(_nachweis.nicht_ermittelt_aufrufe.size()).is_equal(1)
 
 
-func test_ereignisphasen_setzen_lehnt_ungueltige_phase_ab() -> void:
-	assert_bool(_sz.kern.ereignisphasen_setzen({&"x": 255})).is_false()
-	assert_bool(_sz.kern.ereignisphasen_setzen({"x": 3})).is_false()
+# AC-B5 (a): Regeldaten liefern die Phasen; ungültige Einträge entfallen, 255 gehört den Kommandos.
+func test_regeldaten_liefern_nur_gueltige_phasen_als_kopie() -> void:
+	var regeln: Regeldaten = Regeldaten.new(3, null, {&"a": 5, &"b": 255, &"c": -1, "d": 3, &"e": 254})
+	assert_dict(regeln.ereignisphasen()).is_equal({&"a": 5, &"e": 254})
+	regeln.ereignisphasen()[&"a"] = 9
+	assert_int(regeln.ereignisphasen()[&"a"] as int).is_equal(5)
+	assert_dict(Regeldaten.new().ereignisphasen()).is_empty()
+
+
+# AC-B5 (b): unveränderte Version gibt die Fensterdaten weiter.
+func test_gleiche_regeldaten_geben_die_fensterdaten_an_den_nachweis() -> void:
+	var stand: LadeStand = _stand(2)
+	stand.fensterdaten = {"t_z": 30}
+	_laden(stand)
+	assert_array(_nachweis.zuruecksetzungen).is_equal([{"t_z": 30}])
+
+
+# AC-B5 (b): geänderte Version setzt mit null zurück, auch wenn Fensterdaten im Stand stehen.
+func test_geaenderte_regeldaten_setzen_den_nachweis_mit_null_zurueck() -> void:
+	var stand: LadeStand = _stand(1)
+	stand.fensterdaten = {"t_z": 30}
+	_laden(stand)
+	assert_array(_nachweis.zuruecksetzungen).is_equal([null])
+
+
+# AC-B5 (c): ein verworfenes Kommando nennt das t_z seines Fensters (erster Eingriff), nicht den Zeitstempel.
+func test_verworfenes_kommando_nennt_das_t_z_des_fensters() -> void:
+	var eintraege: Array[JournalWiedergabe.Eintrag] = [
+		JournalWiedergabe.Eintrag.aus_kommando(5, 1, _kommando(TestSystemKommandos.ART_B, T_KOMMANDO, EINGRIFF)),
+		JournalWiedergabe.Eintrag.aus_kommando(6, 1, _kommando(TestSystemKommandos.ART_A, T_KOMMANDO + 5, EINGRIFF + 1)),
+	]
+	_laden(_stand(1, eintraege))
+	assert_bool(_sz.kern.auf_zielzeit_vorruecken()).is_true()
+	assert_array(_nachweis.nicht_ermittelt_aufrufe).is_equal(
+			[{"t_z": T_KOMMANDO, "ohne_eingriff": EINGRIFF + 1, "grund": &"regeldaten_geaendert"}])
+
+
+# AC-B5 (e): ein Journal-Kommando läuft nach einem Kommando derselben Sekunde mit höherem Log-Index.
+func test_journal_kommando_laeuft_nach_kommando_mit_hoeherem_index() -> void:
+	var reihenfolge: Array[int] = []
+	var haken: Callable = func(_k: Kommando, log_index: int, _z: int, _w: Wirkung) -> void:
+		reihenfolge.append(log_index)
+	var systeme: Array[Fachsystem] = [TestSystemKommandos.new(SCHLUESSEL_KOMMANDOS)]
+	var lauf: EreignisLauf = EreignisLauf.new(EreignisWarteschlange.new(), Spielzeit.new(0), Fehlerzaehler.new(),
+			systeme, 100)
+	lauf.kommando_haken_setzen(haken)
+	assert_bool(lauf.kommando_einreihen(_kommando(TestSystemKommandos.ART_B, 7), 1, true)).is_true()
+	assert_bool(lauf.kommando_einreihen(_kommando(TestSystemKommandos.ART_B, 7), 2)).is_true()
+	assert_bool(lauf.kommando_einreihen(_kommando(TestSystemKommandos.ART_B, 7), 3)).is_true()
+	lauf.bis(7)
+	assert_array(reihenfolge).is_equal([2, 3, 1])

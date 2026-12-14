@@ -1563,11 +1563,11 @@ stories:
     name: "Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde (vier Teile)"
     file: "production/epics/simulationskern/story-050-kern-zusammenfuehrung-fork-strom-sonde.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 4
     blocker: "wartet auf simulationskern-024 (Umschnitt AC-31, V1); nach spielstand-047 mergen (kern.gd)"
-    completed: ""
+    completed: "2026-12-14"
   - id: "wirtschaft-013"
     name: "Prüfketten wirkungsfrei, Kommando-Log und Journal mit Namen"
     file: "production/epics/wirtschaft/story-013-pruefketten-wirkungsfrei-und-log-mit-namen.md"

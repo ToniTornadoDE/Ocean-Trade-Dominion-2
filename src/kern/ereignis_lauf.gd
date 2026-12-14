@@ -19,6 +19,9 @@ class_name EreignisLauf
 extends RefCounted
 
 ## Ergebnis von [method schritt]: kein fälliger Eintrag.
+## Quelle eines Journal-Kommandos unter geänderten Regeldaten: nach allen Kommandos mit Quelle 0.
+const QUELLE_JOURNAL: int = 1
+## Schritt-Ergebnis: kein Eintrag war fällig.
 const SCHRITT_NICHTS: int = -1
 ## Ergebnis von [method schritt]: ein Eintrag wurde verschoben oder verworfen, kein Ereignis lief.
 const SCHRITT_VERSCHOBEN: int = 0
@@ -94,17 +97,19 @@ func ereignis_planen(ereignis: Ereignis, phase: int) -> bool:
 
 
 ## Reiht ein bereits angenommenes Kommando in seiner Sekunde ein (Phase 255, Quelle 0, Nummer =
-## [param log_index]). Annahme und Log sind Story 018. Gibt false zurück und erhöht E, wenn
+## [param log_index]). Mit [param journal] trägt es [constant QUELLE_JOURNAL] und läuft dadurch nach jedem
+## Kommando derselben Sekunde mit Quelle 0, auch nach einem mit höherem Log-Index (Story 041 AC-69, nur beim
+## Einspielen unter geänderten Regeldaten; ADR-0001 nennt sonst Quelle 0 für alle Kommandos). Annahme und Log sind Story 018. Gibt false zurück und erhöht E, wenn
 ## keine Kommandoart eines Systems passt, der Index schon belegt ist oder der Schlüssel nicht
 ## planbar ist.
-func kommando_einreihen(kommando: Kommando, log_index: int) -> bool:
+func kommando_einreihen(kommando: Kommando, log_index: int, journal: bool = false) -> bool:
 	if not _besitzer_kommando.has(kommando.art) or _kommandos.has(log_index):
 		_fehler.erhoehen()
 		return false
 	var ereignis: Ereignis = Ereignis.new()
 	ereignis.zeit = kommando.zeitstempel
 	ereignis.art = kommando.art
-	ereignis.quelle = 0
+	ereignis.quelle = QUELLE_JOURNAL if journal else 0
 	ereignis.nummer = log_index
 	if not _schlange.planen(ereignis, EreignisSchluessel.PHASE_KOMMANDO, _fehler):
 		return false
