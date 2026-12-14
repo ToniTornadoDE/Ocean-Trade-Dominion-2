@@ -2338,7 +2338,7 @@ stories:
     name: "Grundsatz Am Kai: Ordnungen"
     file: "production/epics/engpass/story-013-grundsatz-am-kai-ordnung.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-11; nach engpass-012 (engpass.gd)"

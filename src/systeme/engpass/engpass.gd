@@ -68,6 +68,8 @@ var _schiffe: SchiffeApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
 var _zustand: EngpassZustand = EngpassZustand.new()
+# Woher die Ordnungen von Am Kai `takt_h` und die Lösch-Menge lesen; null liefert 0 (Story 013).
+var _ordnung_quelle: EngpassOrdnung.Quelle = null
 # Obergrenze der Kais je Besitzer und Hafen; Besitz von Investitionen und Netzstile, hier nur gelesen.
 var _kais_max: int = KAIS_MAX_VORGABE
 # Paarschlüssel, deren Rückruf `kai_zugewiesen` gerade läuft; flüchtig, nicht im Abschnitt.
@@ -109,6 +111,13 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 ## Setzt `kais_max` aus den Regeldaten von Investitionen und Netzstile (GDD Regel 6, Regel 13 dort).
 func kais_max_setzen(kais_max: int) -> void:
 	_kais_max = kais_max
+
+
+## Setzt die Quelle für `takt_h` und Lösch-Menge der Ordnungen (Story 013). Die echte Anbindung an
+## die Lesesichten folgt, sobald das `LesesichtRegister` befüllt ist; ohne Quelle ordnen `anfrage_t` und
+## `quelle`.
+func ordnung_quelle_setzen(quelle: EngpassOrdnung.Quelle) -> void:
+	_ordnung_quelle = quelle
 
 
 ## Teilprüfung von `kais_setzen` (Story 011; GDD Regel 6): wirkungsfrei, liest nur. Erster Grund gilt:
@@ -364,7 +373,7 @@ func zuweisen(besitzer: int, hafen: int) -> void:
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var schluessel_: int = besitzer * EngpassZustand.PAAR_FAKTOR + hafen
 	while not p.warteschlange.is_empty() and p.belegt < kais_von(besitzer, hafen):
-		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(p, jetzt)
+		var naechste: EngpassZustand.EngpassAnfrage = naechstes_schiff(besitzer, hafen, p, jetzt)
 		p.warteschlange.erase(naechste)
 		p.belegt += 1
 		if p.warteschlange.is_empty():
@@ -378,15 +387,13 @@ func zuweisen(besitzer: int, hafen: int) -> void:
 				_im_rueckruf.erase(schluessel_)
 
 
-## Naht für die Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar]
-## (Story 009). Hier gilt `zuerst_da`: früheste `anfrage_t`, bei Gleichstand die kleinere `quelle`.
-## Die anderen Ordnungen und die Alterssicherung folgen in den Stories 013 und 014.
-func naechstes_schiff(paar: EngpassZustand.EngpassPaar, _jetzt: int) -> EngpassZustand.EngpassAnfrage:
-	var beste: EngpassZustand.EngpassAnfrage = paar.warteschlange[0]
-	for a: EngpassZustand.EngpassAnfrage in paar.warteschlange:
-		if a.anfrage_t < beste.anfrage_t or (a.anfrage_t == beste.anfrage_t and a.quelle < beste.quelle):
-			beste = a
-	return beste
+## Wahl des nächsten Schiffs aus der nicht leeren Warteschlange von [param paar] (Stories 009, 013):
+## die Ordnung des Grundsatzes Am Kai von [param besitzer] ([EngpassOrdnung]), gerechnet mit den
+## Werten im Moment der Zuweisung. Die Alterssicherung (Story 014) steht später davor.
+func naechstes_schiff(besitzer: int, hafen: int, paar: EngpassZustand.EngpassPaar,
+		_jetzt: int) -> EngpassZustand.EngpassAnfrage:
+	var wahl: StringName = _geltende_wahl(besitzer, &"am_kai")
+	return EngpassOrdnung.waehlen(wahl, paar.warteschlange, hafen, _ordnung_quelle)
 
 
 ## Der Zustand, den dieser Abschnitt schreibt und liest.
@@ -399,6 +406,7 @@ func kopieren() -> Fachsystem:
 	var kopie: Engpass = Engpass.new(_einstellungen, _regeldaten, _welt)
 	kopie._zustand = _zustand.kopieren()
 	kopie._kais_max = _kais_max
+	kopie._ordnung_quelle = _ordnung_quelle
 	return kopie
 
 
