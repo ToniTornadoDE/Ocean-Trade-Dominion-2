@@ -1,12 +1,12 @@
 # Story 017: Drosselung, Battery API und Aufheben
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -29,10 +29,10 @@
 
 ## Acceptance Criteria
 
-- [ ] Mit einer injizierten Battery-Quelle (Stand 199 ‰, nicht ladend) gilt `gedrosselt`; bei 200 ‰ oder bei Laden nicht (Grenzwerte 199 und 200).
-- [ ] Fehlt die Battery API (Quelle meldet „nicht vorhanden“), bleibt dieser Weg ohne Wirkung und ohne Fehler; der Zustand folgt allein dem Proxy aus Story 016.
-- [ ] Nach `drossel_pause_s` startet ein Probefenster; liegt der Durchsatz darin unter der Schwelle, endet `gedrosselt`, sonst bleibt es und das nächste Probefenster startet nach `drossel_pause_s` (Fake-Uhr).
-- [ ] Der Akkustand wird beim Eintreffen in Promille umgerechnet (0,2 → 200) und als `int` gehalten.
+- [x] Mit einer injizierten Battery-Quelle (Stand 199 ‰, nicht ladend) gilt `gedrosselt`; bei 200 ‰ oder bei Laden nicht (Grenzwerte 199 und 200).
+- [x] Fehlt die Battery API (Quelle meldet „nicht vorhanden“), bleibt dieser Weg ohne Wirkung und ohne Fehler; der Zustand folgt allein dem Proxy aus Story 016.
+- [x] Nach `drossel_pause_s` startet ein Probefenster; liegt der Durchsatz darin unter der Schwelle, endet `gedrosselt`, sonst bleibt es und das nächste Probefenster startet nach `drossel_pause_s` (Fake-Uhr).
+- [x] Der Akkustand wird beim Eintreffen in Promille umgerechnet (0,2 → 200) und als `int` gehalten.
 
 ---
 
@@ -70,7 +70,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_drosselung_akku_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/host/host_drosselung_akku_test.gd` — 19 Tests grün
 
 ---
 
@@ -78,3 +78,15 @@
 
 - Depends on: `production/epics/host/story-016-drosselung-durchsatz-proxy.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-14. Kein AC hängt am iPhone (Safari hat keine Battery API; AC-2 deckt das per Quelle „nicht vorhanden“).
+
+**Belege**: AC-1 `test_ac1_*` (199/200, Laden, Ende, neben Proxy); AC-2 `test_ac2_*`; AC-3 `test_ac3_*` (Pause, Probefenster, Halten, Aufheben, Grenze auf das Bild); AC-4 `test_ac4_*`.
+
+**Entscheidungen**: (1) Die Pause zählt als Summe der gemeldeten `frame_us` (wie das Fenster, ADR-0003 §4), keine Wanduhr; „Fake-Uhr“ ist der Wert von `frame_us` im Test. (2) `Drosselung.Werte` bekommt die optionalen Felder `pause_s` und `akku_min_pm` (0 = aus, bisheriges Verhalten); Schlüssel `drossel_pause_s` und `akku_min_pm`. (3) `probefenster_aktiv()` zeigt dem Host das Probefenster; was der Kern damit freigibt, ist nicht Teil der Story.
+
+**Offen (außerhalb der Dateiliste)**: `assets/data/host/host_werte.json` und `src/host/host_werte.gd` tragen `drossel_pause_s` und `akku_min_pm` noch nicht; `src/host/host.gd` bindet `HostAkku` noch nicht an die Drosselung (Befund an Bahn H/Koordinator). Der Web-Zweig von `HostAkku` (`getBattery`, Ereignisse) ist headless nicht ausführbar und braucht einen Chromium-Lauf (nicht Teil der ACs).

@@ -2062,7 +2062,7 @@ stories:
     name: "Drosselung, Battery API und Aufheben"
     file: "production/epics/host/story-017-drosselung-battery-api-und-aufheben.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-09; nach host-013"
