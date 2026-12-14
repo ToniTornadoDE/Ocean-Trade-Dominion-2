@@ -8,11 +8,13 @@ const ERSTE_ANDERE: int = Kennungen.BEREICH_BIT
 ## Vergibt im Hook ein Stammobjekt und merkt Ergebnis und Gründungsobjekt.
 class HookSystem extends TestSystemBasis:
 	var vergeben: Array[int] = []
+	## Besitzer, den der Hook anfragt; ein ungültiger löst den Fehlerweg aus.
+	var besitzer: int = 0
 	var gruendung_gemerkt: Gruendung = null
 
 	func startzustand_anlegen(gruendung: Gruendung, _lesesichten: LesesichtRegister) -> void:
 		gruendung_gemerkt = gruendung
-		vergeben.append(gruendung.stammobjekt_vergeben(0, Kennungen.BEREICH_ANDERE))
+		vergeben.append(gruendung.stammobjekt_vergeben(besitzer, Kennungen.BEREICH_ANDERE))
 
 var _sz: SzFabrik.SzAufbau
 var _kern: Kern
@@ -83,3 +85,13 @@ func test_ac3_aufruf_nach_dem_hook_liefert_keine_quelle_und_erhoeht_e() -> void:
 func test_ac3_gruendung_ohne_ablauf_liefert_keine_quelle() -> void:
 	var g: Gruendung = _gruendung()
 	assert_int(g.stammobjekt_vergeben(0, Kennungen.BEREICH_ANDERE)).is_equal(Kennungen.KEINE_QUELLE)
+
+
+# S18-03: Ein ungültiger Besitzer im Hook liefert keine Quelle, erhöht E um 1 und ändert keinen Zähler.
+func test_ac3_ungueltiger_besitzer_im_hook_liefert_keine_quelle_und_erhoeht_e_um_1() -> void:
+	_hook.besitzer = -1
+	assert_int(_kern.welt_gruenden(_gruendung())).is_greater_equal(0)
+	assert_int(_hook.vergeben.size()).is_equal(1)
+	assert_int(_hook.vergeben[0]).is_equal(Kennungen.KEINE_QUELLE)
+	assert_int(_kern.fehler_wert()).is_equal(1)
+	assert_int(_kern.besitz().naechste_laufnummer(0, Kennungen.BEREICH_ANDERE)).is_equal(ERSTE_ANDERE)
