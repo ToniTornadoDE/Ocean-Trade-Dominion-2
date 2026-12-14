@@ -1846,11 +1846,11 @@ stories:
     name: "Host-Dienste für die Darstellung"
     file: "production/epics/host/story-011-host-dienste-fuer-darstellung.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S16-02; erster Slot in Bahn H"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-010"
     name: "Adapterwahl und Anmeldungen vor dem Laden"
     file: "production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md"

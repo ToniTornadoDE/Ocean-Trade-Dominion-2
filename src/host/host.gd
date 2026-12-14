@@ -81,6 +81,8 @@ var _startmeldung: String = ""
 var _scheiben: HostScheiben
 ## Zeitstempel der vorigen Iteration in Mikrosekunden; -1 bis zur ersten Iteration.
 var _letzter_takt_us: int = -1
+## Sichtbarkeit des Tabs; `true` bis zur ersten Meldung (Story 013 meldet).
+var _sichtbar: bool = true
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -154,6 +156,18 @@ func bildkosten_anmelden(us: int) -> void:
 func zeichnen_angekuendigt(ja: bool) -> void:
 	if _scheiben != null:
 		_scheiben.zeichnen_angekuendigt(ja)
+
+
+## Liefert `true`, solange der Tab sichtbar ist, und vor der ersten Meldung. Die Darstellung liest
+## damit, ob sie zeichnen darf (ADR-0003, Key Interfaces).
+func ist_sichtbar() -> bool:
+	return _sichtbar
+
+
+## Setzt den Sichtbarkeitszustand für [method ist_sichtbar]. Aufrufer ist die Sichtbarkeits-Erkennung
+## des Hosts (Story 013); sie ruft getrennt `Kern.sichtbarkeit_setzen`.
+func sichtbarkeit_melden(sichtbar: bool) -> void:
+	_sichtbar = sichtbar
 
 
 func _process(_delta: float) -> void:

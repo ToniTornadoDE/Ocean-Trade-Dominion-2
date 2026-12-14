@@ -1,12 +1,12 @@
 # Story 011: Host-Dienste für die Darstellung
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -29,10 +29,10 @@
 
 ## Acceptance Criteria
 
-- [ ] `bildkosten_anmelden(us)` summiert Kosten für das nächste Bild; das Budget des Bildes sinkt entsprechend, nie unter `budget_min_us`; im Folgebild sind sie zurückgesetzt.
-- [ ] `zeichnen_angekuendigt(true)` im Bild N schaltet das Budget in Bild N+1 auf `render_us`; ohne Anmeldung gilt `render_leer_us`.
-- [ ] `ist_sichtbar()` spiegelt den Sichtbarkeitszustand des Hosts und liefert vor der ersten Meldung `true`.
-- [ ] Alle drei Methoden haben Doc-Kommentare und sind im Unit-Test ohne Szenenbaum prüfbar.
+- [x] `bildkosten_anmelden(us)` summiert Kosten für das nächste Bild; das Budget des Bildes sinkt entsprechend, nie unter `budget_min_us`; im Folgebild sind sie zurückgesetzt.
+- [x] `zeichnen_angekuendigt(true)` im Bild N schaltet das Budget in Bild N+1 auf `render_us`; ohne Anmeldung gilt `render_leer_us`.
+- [x] `ist_sichtbar()` spiegelt den Sichtbarkeitszustand des Hosts und liefert vor der ersten Meldung `true`.
+- [x] Alle drei Methoden haben Doc-Kommentare und sind im Unit-Test ohne Szenenbaum prüfbar.
 
 ---
 
@@ -58,6 +58,19 @@
 
 ---
 
+## Completion Notes
+
+**Completed**: 2026-12-14 · **Criteria**: 4/4 · **Reviewed by**: self, no gate (code-review und story-done Kernphasen vom Dev-Agent ausgeführt)
+- AC-1: `host_dienste_test.gd::test_bildkosten_senken_das_budget_des_naechsten_bildes_und_sind_danach_zurueck`, `::test_bildkosten_sinken_nie_unter_budget_min`
+- AC-2: `::test_zeichnen_angekuendigt_gilt_fuer_ein_bild_ohne_anmeldung_gilt_leer`
+- AC-3: `::test_ist_sichtbar_ist_vor_der_ersten_meldung_true`, `::test_ist_sichtbar_folgt_der_meldung`
+- AC-4: Doc-Kommentare an allen drei Methoden; Tests bauen `Host.new()` ohne Szenenbaum.
+- Vorbestand: `bildkosten_anmelden` und `zeichnen_angekuendigt` waren in `host.gd` und `host_scheiben.gd` schon da (Story 006/008); neu sind `ist_sichtbar()` und `sichtbarkeit_melden(sichtbar)` sowie der Host-Test.
+- Eigene Entscheidungen: (1) `sichtbarkeit_melden(bool)` als Schreibzugang für Story 013, Zustand liegt im Host (`_sichtbar`), nicht in `HostScheiben`. (2) "Abgelehnt" für negative Kosten = ignoriert ohne Fehler (wie schon in `HostScheiben`); kein Assert, weil ein Assert im Web-Build die Schleife stoppt.
+- Offen: Wann die Darstellung die Dienste ruft: Epic Karte. Sichtbarkeits-Erkennung: Story 013.
+
+---
+
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
@@ -69,7 +82,7 @@
 **Story Type**: Logic
 **Required evidence**: `tests/unit/host/host_dienste_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/host/host_dienste_test.gd` besteht (7 Tests)
 
 ---
 
