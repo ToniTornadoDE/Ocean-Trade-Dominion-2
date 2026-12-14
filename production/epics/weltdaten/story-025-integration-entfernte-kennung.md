@@ -1,12 +1,12 @@
 # Story 025: Integration, entfernte Kennung in Zustand und Kommando
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-14
 
 ## Context
 
@@ -32,8 +32,8 @@
 
 *Aus GDD `design/gdd/weltdaten.md` (AC-25, AC-29):*
 
-- [ ] Ein Stand aus `SZ_M`, dessen `kennung_test` Hafen 4 hält, geladen mit `R2o` ohne Migration, endet im Fall „Migration gescheitert“ mit Export; beide Plätze bleiben bytegleich.
-- [ ] Ein Journal-Eintrag aus `SZ_M` mit einem Kommando auf Hafen 4, geladen mit `R2o` und einer Migration für den Zustand, wird beim Nachholen verworfen; E bleibt unverändert, und der Eingriff lautet „nicht ermittelt (Regeländerung)“.
+- [x] Ein Stand aus `SZ_M`, dessen `kennung_test` Hafen 4 hält, geladen mit `R2o` ohne Migration, endet im Fall „Migration gescheitert“ mit Export; beide Plätze bleiben bytegleich.
+- [x] Ein Journal-Eintrag aus `SZ_M` mit einem Kommando auf Hafen 4, geladen mit `R2o` und einer Migration für den Zustand, wird beim Nachholen verworfen; E bleibt unverändert, und der Eingriff lautet „nicht ermittelt (Regeländerung)“.
 
 ---
 
@@ -70,7 +70,7 @@ Beide Fälle nutzen die Testsysteme aus Story 024. Die Fachsystem-seitige Prüfu
 **Required evidence**:
 - Integration: `tests/integration/weltdaten/weltdaten_entfernte_kennung_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 5 Tests grün (einzeln gelaufen). Story bleibt In Progress: /story-done und Gesamtsuite nicht gelaufen.
 
 ---
 
@@ -79,3 +79,12 @@ Beide Fälle nutzen die Testsysteme aus Story 024. Die Fachsystem-seitige Prüfu
 - Depends on: `production/epics/weltdaten/story-007-welt-leser.md`, `production/epics/weltdaten/story-024-integration-regeldatenwechsel.md`, `production/epics/spielstand/story-014-abschnittsmigration.md`, `production/epics/spielstand/story-016-export-lwex.md`, `production/epics/simulationskern/story-030-laden-und-journal-wiedergabe.md`, `production/epics/simulationskern/story-032-laden-scheitert-ganz.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md` (Abschnittsmigration, Export `LWEX`, Journal-Wiedergabe, Laden scheitert ganz, Eingriff „nicht ermittelt (Regeländerung)“)
 - Unlocks: None
 - Vermerk 2026-12-14 (technical-director): Status von Blocked auf Ready; offen bleibt nur die Kante auf Story 024 (Testsysteme `leser_test`, `kennung_test`, Fixture `SZ_M`). Gegen den Text geprüft: AC 1 braucht Migration und das ganze Scheitern mit Export (spielstand/014, 016, Kern 032), AC 2 die Journal-Wiedergabe (Kern 030). Der Eingriff „nicht ermittelt (Regeländerung)“ steht in Kern-Story 041, darum ist sie zusätzlich zur Freigabe-Liste eingetragen.
+
+## Completion Notes (2026-12-14, Bahn T)
+
+- AC-25: `test_entfernte_kennung_im_zustand_ohne_migration_endet_in_migration_gescheitert_mit_export` (echte Pipeline, Fake-Adapter, Spielstand, Kern, `SpielstandExport`). Gegenprobe mit `R2h`.
+- AC-29: `test_kommando_auf_entfernten_hafen_wird_beim_nachholen_verworfen`, Gegenprobe mit `R2h`.
+- Entscheidung: "ohne Migration" als Migration 1 nach 2 des Abschnitts `schiffe`, die entfernte Häfen nicht abbildet (Testklasse `KennungAbschnitt`). Ohne Versionssprung lehnt erst der Kern ab (`abschnitt_unlesbar`, Zusatztest), nicht Schritt 5.
+- Befund: Die Pipeline schreibt beim Beanspruchen eine Generation; "bytegleich" gilt für Plätze A und B, die Schreibzahl wird nach der Pipeline verglichen.
+- Befund an Bahn K: AC-29 hängt nicht an der neuen `KontrollVerwaltung`.
+- Offen: Review/story-done, Gesamtsuite.

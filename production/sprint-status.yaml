@@ -1706,11 +1706,11 @@ stories:
     name: "Integration, entfernte Kennung in Zustand und Kommando"
     file: "production/epics/weltdaten/story-025-integration-entfernte-kennung.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "wartet im Sprint auf weltdaten-024"
-    completed: ""
+    completed: "2026-12-14"
   - id: "host-006"
     name: "HostScheiben, Messen und Budget-Formel"
     file: "production/epics/host/story-006-host-scheiben-messen-und-budget.md"

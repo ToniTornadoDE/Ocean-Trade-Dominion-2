@@ -1,6 +1,6 @@
 ## Regeldaten-Varianten der Weltdaten-Integrationstests (GDD weltdaten, Fixtures `SZ_M`).
 ## `R1_M` ist Fixture `M` (Version 1); `R2d` ändert d(1,2) auf 65, `R2h` ergänzt Hafen 5 in Region 1 mit
-## vier Distanzen (beide Version 2). Jede Variante läuft durch den echten [RegeldatenLader]; die
+## vier Distanzen, `R2o` entfernt Hafen 4 samt seinen drei Distanzen (alle Version 2). Jede Variante läuft durch den echten [RegeldatenLader]; die
 ## Ereignisphasen trägt der Lader noch nicht, sie kommen hier dazu (wie in [SzFabrik]).
 ## Kein Dateizugriff, jeder Aufruf baut neu.
 class_name RegeldatenVarianten
@@ -12,6 +12,10 @@ const R1_M: StringName = &"r1_m"
 const R2D: StringName = &"r2d"
 ## `R1_M` mit Hafen 5 in Region 1 und vier Distanzen, Version 2.
 const R2H: StringName = &"r2h"
+## `R1_M` ohne Hafen 4 und ohne dessen drei Distanzen, Version 2.
+const R2O: StringName = &"r2o"
+## Der Hafen, den [constant R2O] entfernt.
+const ENTFERNTER_HAFEN: int = 4
 
 ## d(1,2) in `R1_M`.
 const DISTANZ_1_2: int = 60
@@ -42,6 +46,13 @@ static func welt_abschnitt(variante: StringName) -> Dictionary:
 		(m["haefen"] as Array).append({"id": "5", "name_key": "hafen.mini_5", "region_id": "1", "start_kais": "1"})
 		for i: int in _R2H_DISTANZEN.size():
 			(m["distanzen"] as Array).append({"hafen_a": str(i + 1), "hafen_b": "5", "distanz": _R2H_DISTANZEN[i]})
+	elif variante == R2O:
+		var haefen: Array = (m["haefen"] as Array).filter(
+				func(h: Dictionary) -> bool: return h["id"] != str(ENTFERNTER_HAFEN))
+		m["haefen"] = haefen
+		var distanzen: Array = (m["distanzen"] as Array).filter(func(z: Dictionary) -> bool:
+				return z["hafen_a"] != str(ENTFERNTER_HAFEN) and z["hafen_b"] != str(ENTFERNTER_HAFEN))
+		m["distanzen"] = distanzen
 	return AbdruckHelfer.mit_abdruck(m)
 
 
