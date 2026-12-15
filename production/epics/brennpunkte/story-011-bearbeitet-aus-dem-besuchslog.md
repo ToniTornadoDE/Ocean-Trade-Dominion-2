@@ -18,7 +18,7 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 
 **ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§7, Log-Lesesicht); ADR-0001 (Kommando-Log, Besuch)
 **ADR Decision Summary**: Brennpunkte liest die angenommenen Spielerkommandos des laufenden Besuchs und die Besuchsgrenze über die Log-Lesesicht; es hat keinen Zustandsabschnitt.
-**ADR Version**: 2026-12-11 (ADR-0005); 2026-12-13 (ADR-0001)
+**ADR Version**: 2026-12-15 (ADR-0005, Nachtrag §7 Log-Lesesicht: Nutzdaten je Eintrag, `besuch_log_beginn()`, Leseweg über `LesesichtRegister`); 2026-12-13 (ADR-0001)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: `LesesichtPort.log_lesen(ab_index, max_n)` liefert `Array[LogEintrag]`; nur lesen, nie behalten.
@@ -80,5 +80,5 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 
 ## Dependencies
 
-- Depends on: `production/epics/brennpunkte/story-010-annehmbarkeit-ueber-kommando-pruefen.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`, `production/epics/simulationskern/story-037-besuch-und-fenster.md`
+- Depends on: `production/epics/simulationskern/story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md`, `production/epics/brennpunkte/story-010-annehmbarkeit-ueber-kommando-pruefen.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`, `production/epics/simulationskern/story-037-besuch-und-fenster.md`
 - Unlocks: `production/epics/brennpunkte/story-012-natuerlicher-stopp.md`, `production/epics/brennpunkte/story-015-hinweis-ohne-eigenen-nachweis.md`
