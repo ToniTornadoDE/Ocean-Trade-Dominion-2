@@ -57,6 +57,10 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.verstoss_a = _stufe_2(b, befund.protokoll)
 	if befund.verstoss_a != null:
 		return befund
+	var fach: Dictionary = {}
+	befund.verstoss_a = _fachsysteme(b, fach)
+	if befund.verstoss_a != null:
+		return befund
 	var ereignisse: EreignisRegeln = null
 	var phasen: Dictionary = {}
 	if b.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
@@ -70,8 +74,93 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 			return befund
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(b.get(_VERSION_FELD))
 	befund.ereignis_regeln = ereignisse
+	befund.schiffe_regeldaten = fach.get(SchiffeRegeldaten.ABSCHNITT)
+	befund.engpass_regeldaten = fach.get(EngpassRegeldaten.ABSCHNITT)
+	befund.fracht_regeln = fach.get(FrachtRegeln.ABSCHNITT)
+	befund.liniennetz_regeldaten = fach.get(LiniennetzRegeldaten.ABSCHNITT)
+	befund.wirtschaft_regeldaten = fach.get(WirtschaftRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
 	return befund
+
+
+# Stufe 2 der Fachsystem-Abschnitte in fester Reihenfolge: schiffe, engpass, fracht, liniennetz, wirtschaft
+# (Story 030). Ein Abschnitt, den das Bündel nicht trägt, bleibt ungelesen. Die geprüften Objekte kommen
+# unter dem Abschnittsschlüssel in `fertig`. Erster Verstoß: Klasse A mit Abschnitt und Wertname.
+func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
+	var welt: Dictionary = b[_WELT] as Dictionary
+	var kapazitaeten: Array[int] = []
+	for roh: Variant in welt["schiffsklassen"] as Array:
+		kapazitaeten.append(Ganzzahl.lesen((roh as Dictionary)["kapazitaet"]).wert)
+	var haefen: Array[int] = []
+	for roh: Variant in welt["haefen"] as Array:
+		haefen.append(Ganzzahl.lesen((roh as Dictionary)["id"]).wert)
+	var kap_max: int = 0
+	var kap_min: int = 0
+	if not kapazitaeten.is_empty():
+		kap_max = kapazitaeten[0]
+		kap_min = kapazitaeten[0]
+		for k: int in kapazitaeten:
+			kap_max = maxi(kap_max, k)
+			kap_min = mini(kap_min, k)
+	var schiffe: Dictionary = _abschnitt(b, SchiffeRegeldaten.ABSCHNITT)
+	var engpass: Dictionary = _abschnitt(b, EngpassRegeldaten.ABSCHNITT)
+	if not schiffe.is_empty():
+		var ps: SchiffeRegeldaten.Pruefung = SchiffeRegeldaten.aus_abschnitt(schiffe)
+		if not ps.ok():
+			return _fach_verstoss(SchiffeRegeldaten.ABSCHNITT, ps.fehler, schiffe)
+		fertig[SchiffeRegeldaten.ABSCHNITT] = ps.regeldaten
+	if not engpass.is_empty():
+		var sr: SchiffeRegeldaten = fertig.get(SchiffeRegeldaten.ABSCHNITT)
+		if sr == null:
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, EngpassRegeldaten.ABSCHNITT,
+					SchiffeRegeldaten.ABSCHNITT)
+		var pe: EngpassRegeldaten.Pruefung = EngpassRegeldaten.aus_abschnitt(engpass, sr.grund_s, sr.je_teu_s,
+				kap_max, kap_min)
+		if not pe.ok():
+			return _fach_verstoss(EngpassRegeldaten.ABSCHNITT, pe.fehler, engpass)
+		fertig[EngpassRegeldaten.ABSCHNITT] = pe.regeldaten
+	var fracht: Dictionary = _abschnitt(b, FrachtRegeln.ABSCHNITT)
+	if not fracht.is_empty():
+		var pf: FrachtRegeln.Pruefung = FrachtRegeln.aus_abschnitt(fracht, haefen)
+		if not pf.ok():
+			return _fach_verstoss(FrachtRegeln.ABSCHNITT, pf.fehler, fracht)
+		fertig[FrachtRegeln.ABSCHNITT] = pf.regeldaten
+	var liniennetz: Dictionary = _abschnitt(b, LiniennetzRegeldaten.ABSCHNITT)
+	if not liniennetz.is_empty():
+		var pl: LiniennetzRegeldaten.Pruefung = LiniennetzRegeldaten.aus_abschnitt(liniennetz)
+		if not pl.ok():
+			return _fach_verstoss(LiniennetzRegeldaten.ABSCHNITT, pl.fehler, liniennetz)
+		fertig[LiniennetzRegeldaten.ABSCHNITT] = pl.regeldaten
+	var wirtschaft: Dictionary = _abschnitt(b, WirtschaftRegeldaten.ABSCHNITT)
+	if not wirtschaft.is_empty():
+		var pw: WirtschaftRegeldaten.Pruefung = WirtschaftRegeldaten.aus_abschnitt(wirtschaft)
+		if not pw.ok():
+			return _fach_verstoss(WirtschaftRegeldaten.ABSCHNITT, pw.fehler, wirtschaft)
+		fertig[WirtschaftRegeldaten.ABSCHNITT] = pw.regeldaten
+	return null
+
+
+# Abschnitt des Bündels oder ein leeres Dictionary, wenn er fehlt.
+func _abschnitt(b: Dictionary, name: StringName) -> Dictionary:
+	var roh: Variant = b.get(String(name))
+	return roh as Dictionary if roh is Dictionary else {}
+
+
+# Verstoß der Klasse A für den ersten Fehlernamen. Art: fehlender Wert `feld_fehlt`, nicht lesbarer Wert
+# `nicht_ganzzahlig` bzw. `bereich`, sonst `bereich` (auch für Kreuzprüfungen und Namen wie `startwerte.7`).
+func _fach_verstoss(name: StringName, fehler: Array[StringName], abschnitt: Dictionary) -> Verstoss:
+	var feld: StringName = fehler[0]
+	var art: StringName = Verstoss.ART_BEREICH
+	if abschnitt.has(String(feld)):
+		var g: GanzzahlErgebnis = Ganzzahl.lesen(abschnitt[String(feld)])
+		if not g.ok and abschnitt[String(feld)] is String:
+			art = _grammatik_art(g)
+	elif not String(feld).contains("."):
+		art = Verstoss.ART_FELD_FEHLT
+	var alle: PackedStringArray = PackedStringArray()
+	for f: StringName in fehler:
+		alle.append(String(f))
+	return Verstoss.neu(_STUFE_INHALT, art, name, feld, ",".join(alle))
 
 
 # Stufen 4 und 5 für Brennpunkte und Maßnahmen. Setzt `verstoss_a` (Vorgaben) oder `protokoll` (aktive Datei).

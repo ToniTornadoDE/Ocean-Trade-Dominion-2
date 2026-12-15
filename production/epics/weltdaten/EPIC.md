@@ -73,6 +73,7 @@ Keine.
 | 026 | Integration, MVP-Datenbestand in der realen Datendatei | Integration | Complete | ADR-0004 |
 | 028 | `WeltLeser.betriebskosten_tag(klasse)` in den echten Weltdaten | Logic | Complete | ADR-0004 |
 | 029 | Regeldaten: Phasen der Fracht-Ereignisarten und Kostenprobe-Werte | Config/Data | Complete | ADR-0001 |
+| 030 | Regeldaten-Abschnitte von Liniennetz, Schiffe, Engpass, Fracht, Wirtschaft und ihr Ladepfad | Config/Data | In Progress | ADR-0004 |
 
 Story 003 setzt den Wertbaum-Kodierer aus dem Epic simulationskern voraus. Die Stories 023 bis 025 warten auf Stories aus den Epics host, spielstand und simulationskern, Story 026 auf Karten- und Geld-Quelldaten.
 

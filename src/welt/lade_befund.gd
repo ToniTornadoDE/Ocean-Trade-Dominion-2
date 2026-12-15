@@ -14,6 +14,13 @@ var brennpunkte_regeln: BrennpunkteRegeln = null
 ## Geprüfte Regeldaten von Ereignisse (Abschnitt `ereignisse`). `null`, wenn das Bündel den Abschnitt nicht
 ## trägt oder ungültig ist.
 var ereignis_regeln: EreignisRegeln = null
+## Geprüfte Regeldaten der Fachsysteme (Story 030, Abschnitte `schiffe`, `engpass`, `fracht`, `liniennetz`,
+## `wirtschaft`). Je `null`, wenn das Bündel den Abschnitt nicht trägt oder die Regeldaten ungültig sind.
+var schiffe_regeldaten: SchiffeRegeldaten = null
+var engpass_regeldaten: EngpassRegeldaten = null
+var fracht_regeln: FrachtRegeln = null
+var liniennetz_regeldaten: LiniennetzRegeldaten = null
+var wirtschaft_regeldaten: WirtschaftRegeldaten = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

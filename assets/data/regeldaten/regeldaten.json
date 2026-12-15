@@ -1,4 +1,10 @@
 {
+	"engpass": {
+		"abdruck": "f70f7370829d75987eca6d04a93303a67f2b298b8467c6c4396847c125520577",
+		"kurz_teu": "60",
+		"stau_dauer_s": "21600",
+		"umstieg_grenze_teu": "600"
+	},
 	"ereignisse": {
 		"abdruck": "aae3a0f17455251311cbbc6553ad01f57dd449ec8c39842d02e8b30f28330c30",
 		"anlaesse": [
@@ -122,7 +128,143 @@
 		"streu_pm": "500",
 		"vorlauf_s": "176400"
 	},
-	"regeldaten_version": "5",
+	"fracht": {
+		"T_max_s": "172800",
+		"T_min_s": "1800",
+		"abdruck": "0815f376483d89a9c6c80d689224996e2c36834b2bc13babd6b5d15394288eca",
+		"anz_min": "25",
+		"deckel_teu": "600",
+		"menge_max": "60",
+		"menge_min": "10",
+		"paare": [
+			{
+				"a": "2",
+				"amp": "15",
+				"b": "7",
+				"periode": "24"
+			},
+			{
+				"a": "1",
+				"amp": "15",
+				"b": "12",
+				"periode": "26"
+			},
+			{
+				"a": "3",
+				"amp": "20",
+				"b": "6",
+				"periode": "28"
+			},
+			{
+				"a": "4",
+				"amp": "20",
+				"b": "8",
+				"periode": "30"
+			},
+			{
+				"a": "9",
+				"amp": "25",
+				"b": "5",
+				"periode": "32"
+			},
+			{
+				"a": "10",
+				"amp": "25",
+				"b": "11",
+				"periode": "34"
+			}
+		],
+		"region_faktor": "4",
+		"schritt": "10",
+		"startwerte": {
+			"1": {
+				"aufkommen": "480",
+				"aufkommen_max": "960",
+				"basis": "100"
+			},
+			"10": {
+				"aufkommen": "700",
+				"aufkommen_max": "1400",
+				"basis": "140"
+			},
+			"11": {
+				"aufkommen": "260",
+				"aufkommen_max": "520",
+				"basis": "70"
+			},
+			"12": {
+				"aufkommen": "160",
+				"aufkommen_max": "320",
+				"basis": "40"
+			},
+			"2": {
+				"aufkommen": "620",
+				"aufkommen_max": "1240",
+				"basis": "120"
+			},
+			"3": {
+				"aufkommen": "460",
+				"aufkommen_max": "920",
+				"basis": "110"
+			},
+			"4": {
+				"aufkommen": "280",
+				"aufkommen_max": "560",
+				"basis": "70"
+			},
+			"5": {
+				"aufkommen": "320",
+				"aufkommen_max": "640",
+				"basis": "70"
+			},
+			"6": {
+				"aufkommen": "200",
+				"aufkommen_max": "400",
+				"basis": "50"
+			},
+			"7": {
+				"aufkommen": "140",
+				"aufkommen_max": "280",
+				"basis": "40"
+			},
+			"8": {
+				"aufkommen": "240",
+				"aufkommen_max": "480",
+				"basis": "60"
+			},
+			"9": {
+				"aufkommen": "640",
+				"aufkommen_max": "1280",
+				"basis": "130"
+			}
+		},
+		"streu_pm": "500",
+		"teu_je_punkt": "120",
+		"wachstum_pm": "50"
+	},
+	"liniennetz": {
+		"abdruck": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
+		"abstaende_fenster": "6",
+		"haefen_je_linie_max": "4",
+		"lage_schwelle_pm": "250",
+		"linien_max": "12",
+		"takt_stufen_s": [
+			"86400",
+			"43200",
+			"28800",
+			"21600"
+		]
+	},
+	"regeldaten_version": "6",
+	"schiffe": {
+		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
+		"anteil_schiffe_pm": "700",
+		"flotte_max": "150",
+		"fuell_plan_pm": "500",
+		"grund_s": "1200",
+		"je_teu_s": "6",
+		"zeit_faktor_pm": "500"
+	},
 	"welt": {
 		"abdruck": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303",
 		"distanzen": [
@@ -575,5 +717,17 @@
 				"name_key": "klasse.hochseefrachter"
 			}
 		]
+	},
+	"wirtschaft": {
+		"abdruck": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b",
+		"erloes_grund": "2000",
+		"erloes_je_sm": "50",
+		"perioden_max": "14",
+		"rahmen_pm": "500",
+		"skala_geld": "100",
+		"startkapital": "10000000",
+		"tilgung_pm": "300",
+		"zins_bp": "100",
+		"zinsdeckel_pm": "150"
 	}
 }

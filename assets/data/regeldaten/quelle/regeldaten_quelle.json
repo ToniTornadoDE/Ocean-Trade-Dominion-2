@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "5",
+ "regeldaten_version": "6",
  "welt": {
   "regionen": [
    {
@@ -541,5 +541,154 @@
    {"name": "ereignis_beginn", "id": "41", "phase": "4"},
    {"name": "ereignis_ende", "id": "42", "phase": "4"}
   ]
+ },
+ "schiffe": {
+  "zeit_faktor_pm": "500",
+  "grund_s": "1200",
+  "je_teu_s": "6",
+  "fuell_plan_pm": "500",
+  "flotte_max": "150",
+  "anteil_schiffe_pm": "700"
+ },
+ "engpass": {
+  "stau_dauer_s": "21600",
+  "umstieg_grenze_teu": "600",
+  "kurz_teu": "60"
+ },
+ "fracht": {
+  "region_faktor": "4",
+  "deckel_teu": "600",
+  "menge_min": "10",
+  "menge_max": "60",
+  "schritt": "10",
+  "streu_pm": "500",
+  "T_min_s": "1800",
+  "T_max_s": "172800",
+  "wachstum_pm": "50",
+  "anz_min": "25",
+  "teu_je_punkt": "120",
+  "paare": [
+   {
+    "a": "2",
+    "b": "7",
+    "amp": "15",
+    "periode": "24"
+   },
+   {
+    "a": "1",
+    "b": "12",
+    "amp": "15",
+    "periode": "26"
+   },
+   {
+    "a": "3",
+    "b": "6",
+    "amp": "20",
+    "periode": "28"
+   },
+   {
+    "a": "4",
+    "b": "8",
+    "amp": "20",
+    "periode": "30"
+   },
+   {
+    "a": "9",
+    "b": "5",
+    "amp": "25",
+    "periode": "32"
+   },
+   {
+    "a": "10",
+    "b": "11",
+    "amp": "25",
+    "periode": "34"
+   }
+  ],
+  "startwerte": {
+   "1": {
+    "aufkommen": "480",
+    "basis": "100",
+    "aufkommen_max": "960"
+   },
+   "2": {
+    "aufkommen": "620",
+    "basis": "120",
+    "aufkommen_max": "1240"
+   },
+   "3": {
+    "aufkommen": "460",
+    "basis": "110",
+    "aufkommen_max": "920"
+   },
+   "4": {
+    "aufkommen": "280",
+    "basis": "70",
+    "aufkommen_max": "560"
+   },
+   "5": {
+    "aufkommen": "320",
+    "basis": "70",
+    "aufkommen_max": "640"
+   },
+   "6": {
+    "aufkommen": "200",
+    "basis": "50",
+    "aufkommen_max": "400"
+   },
+   "7": {
+    "aufkommen": "140",
+    "basis": "40",
+    "aufkommen_max": "280"
+   },
+   "8": {
+    "aufkommen": "240",
+    "basis": "60",
+    "aufkommen_max": "480"
+   },
+   "9": {
+    "aufkommen": "640",
+    "basis": "130",
+    "aufkommen_max": "1280"
+   },
+   "10": {
+    "aufkommen": "700",
+    "basis": "140",
+    "aufkommen_max": "1400"
+   },
+   "11": {
+    "aufkommen": "260",
+    "basis": "70",
+    "aufkommen_max": "520"
+   },
+   "12": {
+    "aufkommen": "160",
+    "basis": "40",
+    "aufkommen_max": "320"
+   }
+  }
+ },
+ "liniennetz": {
+  "takt_stufen_s": [
+   "86400",
+   "43200",
+   "28800",
+   "21600"
+  ],
+  "haefen_je_linie_max": "4",
+  "linien_max": "12",
+  "abstaende_fenster": "6",
+  "lage_schwelle_pm": "250"
+ },
+ "wirtschaft": {
+  "skala_geld": "100",
+  "erloes_grund": "2000",
+  "erloes_je_sm": "50",
+  "startkapital": "10000000",
+  "zins_bp": "100",
+  "zinsdeckel_pm": "150",
+  "tilgung_pm": "300",
+  "rahmen_pm": "500",
+  "perioden_max": "14"
  }
 }

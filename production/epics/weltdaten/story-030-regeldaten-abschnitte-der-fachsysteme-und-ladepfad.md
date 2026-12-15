@@ -1,7 +1,7 @@
 # Story 030: Regeldaten-Abschnitte von Liniennetz, Schiffe, Engpass, Fracht, Wirtschaft und ihr Ladepfad
 
 > **Epic**: Weltdaten
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Config/Data
 > **Estimate**: M (4 bis 8 h)
@@ -27,11 +27,11 @@ Entscheidung technical-director (2026-12-15), Muster `ereignisse` in `src/welt/l
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** Die fünf Abschnitte stehen mit den Startwerten aus den GDDs in der Quelldatei; das Bauwerkzeug erzeugt `regeldaten.json` und je Abschnitt einen Abdruck. Fehlt ein Startwert im GDD, wird er als GDD-Aufgabe gemeldet, nicht geraten.
-- [ ] **AC-2** `RegeldatenLader.laden` liefert mit den echten Daten keinen Verstoß und am `LadeBefund` fünf Objekte ungleich `null`.
-- [ ] **AC-3** Je Abschnitt ein Test: ein Wert außerhalb seines Bereichs liefert einen Verstoß Klasse A mit Abschnitt und Wertname, und `befund.regeln` bleibt `null`.
-- [ ] **AC-4** Kreuzprüfung: `umstieg_grenze_teu < 2 · kapazitaet_max` und eine Fracht-Startwert-Kennung ohne Hafen der Welt sind Verstöße.
-- [ ] **AC-5** Klasse prüfen: Sind Werte eines Abschnitts laut GDD Stellschrauben Klasse B (Fracht nennt sie so), bleiben sie in der Klasse-A-Datei, wenn ADR-0004 §2 das deckt; sonst Befund an technical-director vor der Umsetzung.
+- [x] **AC-1** Die fünf Abschnitte stehen mit den Startwerten aus den GDDs in der Quelldatei; das Bauwerkzeug erzeugt `regeldaten.json` und je Abschnitt einen Abdruck. Fehlt ein Startwert im GDD, wird er als GDD-Aufgabe gemeldet, nicht geraten.
+- [x] **AC-2** `RegeldatenLader.laden` liefert mit den echten Daten keinen Verstoß und am `LadeBefund` fünf Objekte ungleich `null`.
+- [x] **AC-3** Je Abschnitt ein Test: ein Wert außerhalb seines Bereichs liefert einen Verstoß Klasse A mit Abschnitt und Wertname, und `befund.regeln` bleibt `null`.
+- [x] **AC-4** Kreuzprüfung: `umstieg_grenze_teu < 2 · kapazitaet_max` und eine Fracht-Startwert-Kennung ohne Hafen der Welt sind Verstöße.
+- [x] **AC-5** Klasse prüfen: Sind Werte eines Abschnitts laut GDD Stellschrauben Klasse B (Fracht nennt sie so), bleiben sie in der Klasse-A-Datei, wenn ADR-0004 §2 das deckt; sonst Befund an technical-director vor der Umsetzung.
 - [ ] **AC-6** Smoke-Check nach `production/qa/smoke-[date].md`.
 
 ## Out of Scope
@@ -44,13 +44,26 @@ Entscheidung technical-director (2026-12-15), Muster `ereignisse` in `src/welt/l
 - `src/welt/lader.gd`, `src/welt/lade_befund.gd`
 - `tests/integration/weltdaten/` (neu: Ladepfad der Fachsystem-Abschnitte; `weltdaten_mvp_bestand_test.gd` auf die neue Version)
 
+Geändert bzw. neu (Stand 2026-12-15):
+- `assets/data/regeldaten/quelle/regeldaten_quelle.json` (fünf Abschnitte, Version 6)
+- `assets/data/regeldaten/regeldaten.json`, `assets/data/regeldaten/abdruecke.json` (vom Bauwerkzeug erzeugt)
+- `src/welt/lader.gd` (`_fachsysteme`, `_abschnitt`, `_fach_verstoss`), `src/welt/lade_befund.gd` (fünf Felder)
+- `tests/integration/weltdaten/weltdaten_fachsystem_abschnitte_test.gd` (neu), `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (Version 6)
+
 ## Test Evidence
 
 **Story Type**: Config/Data (mit Logic-Anteil im Lader: Tests BLOCKING)
-**Status**: [ ] offen
+**Status**: [x] AC-1 bis AC-4 durch `weltdaten_fachsystem_abschnitte_test.gd`; [ ] AC-6 Smoke-Check offen (kein `production/qa/smoke-*.md` für diese Story)
 
 ## Dependencies
 
 - Depends on: `production/epics/weltdaten/story-029-regeldaten-phasen-fracht-und-kostenprobe.md`
 - Bezug (keine Kante, sonst Zyklus über die Epic-Kanten der Fachsysteme auf Epic weltdaten): `production/epics/fracht/story-004-*`, `liniennetz/story-001`, `schiffe/story-001`, `engpass/story-001` (Regeldaten-Klassen, alle vorhanden)
 - Unlocks: `production/epics/host/story-026-spielstart-mit-echten-systemen-und-regeldaten.md`, `production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md`
+
+## Completion Notes (2026-12-15)
+
+- Startwerte: Schiffe, Engpass, Liniennetz, Wirtschaft, Fracht-Skalare und Start-Paare aus den GDD-Tuning-Knobs (identisch mit den Fixtures); `aufkommen`, `basis` je Hafen aus der Startwerte-Tabelle des Fracht-GDD (Fixture `FnWelt12`), `aufkommen_max` = 2 x Startwert. `teu_je_punkt` 120 aus Tuning Knobs. Nichts geraten.
+- AC-5: ADR-0004 Abschnitt 1 führt `fracht` als Abschnitt der Klasse-A-Datei; die Schlussregel („Klasse A ändert Zustand oder Prüfsumme") deckt `deckel_teu` usw. (sie bestimmen den Zustand). Das Fracht-GDD nennt sie „Regeldatei", nicht Klasse B. Einzige Randlage: `teu_je_punkt` ist „Stellschraube der Karte" (Anzeige); `FrachtRegeln.aus_abschnitt` liest sie aber aus dem Abschnitt, daher dort belassen. Kein ADR-Nachtrag nötig; Hinweis an technical-director, falls `teu_je_punkt` später Klasse B werden soll.
+- Verstoß: Stufe 2, Art `feld_fehlt` / `nicht_ganzzahlig` / `bereich`, Abschnitt und erster Wertname; `kennung` trägt alle Fehlernamen. Abschnitt, den das Bündel nicht trägt, bleibt ungelesen (bestehende Fixtures ohne die Abschnitte laden weiter). `engpass` ohne `schiffe` ist `feld_fehlt`.
+- Offen: AC-6 Smoke-Check; Anschluss der Objekte an den Host (host/026).
