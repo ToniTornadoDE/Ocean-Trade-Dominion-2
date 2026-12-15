@@ -1,12 +1,12 @@
 # Story 029: Integration: Wegplan mit Liniennetz und Schiffe
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Rei
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-53** GIVEN Netz `WP` über das echte Liniennetz, alle Linien bedient über `SR-Double`, WHEN Liniennetz L auflöst, THEN rechnet Fracht den Wegplan von Besitzer 1 genau einmal neu, bevor das nächste Ereignis läuft; 1→3 führt danach über Q `hin`, 2→5 meldet „kein Weg“.
-- [ ] **AC-70** GIVEN Netz `WP` mit echtem Schiffe und Reisen, je ein K von Besitzer 1 auf L und auf M, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4, WHEN `schiffszahl_setzen(M, 0)` angenommen wird, THEN ruft Schiffe und Reisen im selben Schritt genau einmal `linie_bedient(M, nein)`, die Ladung ist Welt-Ladung, und die Lesesicht meldet 3→4 „kein Weg“; nach `schiffszahl_setzen(M, 1)` kommt genau einmal `linie_bedient(M, ja)`.
-- [ ] **AC-75** GIVEN Netz `WP` mit echten Liniennetz und Schiffe und Reisen, je ein K von Besitzer 1 auf L, Q und M, an Hafen 3 eine wartende Ladung nach 4 und `wegplan_rechnungen` = k, WHEN `linie_aufloesen(M)` angenommen wird, THEN kommen im selben Kommando `linie_aufgeloest` für M und genau ein `linie_bedient(M, nein)`, der Zähler ist k + 1, die Ladung nach 4 ist Welt-Ladung, und 3→5 führt über Q `hin`.
+- [x] **AC-53** GIVEN Netz `WP` über das echte Liniennetz, alle Linien bedient über `SR-Double`, WHEN Liniennetz L auflöst, THEN rechnet Fracht den Wegplan von Besitzer 1 genau einmal neu, bevor das nächste Ereignis läuft; 1→3 führt danach über Q `hin`, 2→5 meldet „kein Weg“.
+- [x] **AC-70** GIVEN Netz `WP` mit echtem Schiffe und Reisen, je ein K von Besitzer 1 auf L und auf M, an Hafen 3 eine wartende Ladung von Besitzer 1 nach 4, WHEN `schiffszahl_setzen(M, 0)` angenommen wird, THEN ruft Schiffe und Reisen im selben Schritt genau einmal `linie_bedient(M, nein)`, die Ladung ist Welt-Ladung, und die Lesesicht meldet 3→4 „kein Weg“; nach `schiffszahl_setzen(M, 1)` kommt genau einmal `linie_bedient(M, ja)`.
+- [x] **AC-75** GIVEN Netz `WP` mit echten Liniennetz und Schiffe und Reisen, je ein K von Besitzer 1 auf L, Q und M, an Hafen 3 eine wartende Ladung nach 4 und `wegplan_rechnungen` = k, WHEN `linie_aufloesen(M)` angenommen wird, THEN kommen im selben Kommando `linie_aufgeloest` für M und genau ein `linie_bedient(M, nein)`, der Zähler ist k + 1, die Ladung nach 4 ist Welt-Ladung, und 3→5 führt über Q `hin`.
 - [ ] **AC-B1** (Übertrag aus fracht/026 AC-B3, Gerätenachweis, Sprint 17) Im Messbau am Referenzgerät (iPhone, Safari-Tab) meldet ein 30-Tage-Lauf mit dem echten Kern und den echten Systemen je Ereignisart Anzahl, Summe und Maximum der Kosten; `fracht_entsteht` bleibt mit dem Maximum unter `c_max_us` (Klasse B, 2000 µs), sonst Befund an `technical-director` (`EreignisKostenSonde.durchgefallen`). Ergebnis ergänzt `production/qa/evidence/fracht-ereignisbudget.md`. Der Headless-Messlauf am Rechner steht dort schon (Mittel 1,0 bis 2,2 ms je `fracht_entsteht`, Maximum 12 bis 43 ms); er ist wegen Schwankung und Debug-Bau keine Grenzprüfung.
 - [x] **AC-B2** (Teil erledigt 2026-12-14, Lane H S18-06: Startweg und Test; der Host-Aufruf hängt am Ort, der im Spiel `Kern.starten` ruft) (Übertrag aus host/014 AC-B4, Sprint 17) Läuft der echte Kern mit Fracht, setzt der Startweg nach `Kern.starten` die Regionen aus den Weltdaten (`WeltLeser`, Hafen auf `region_id`) über `module_in_ordnung()` an jedem Modul mit `regionen_setzen`; ein Test zeigt, dass `fracht_entsteht` danach die Regionen der Weltdaten nutzt. Liegt der Startweg dann noch nicht im Host, setzt ihn der Test und der Rest geht an den Ort, der `Kern.starten` im Spiel ruft.
 
@@ -58,7 +58,7 @@ Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Rei
 
 ## Files
 
-- `tests/integration/fracht/fracht_wegplan_integration_test.gd`
+- `tests/integration/fracht/fracht_wegplan_integration_test.gd` (AC-53, AC-70, AC-75; Lane F2, Sprint 19)
 - `src/host/startweg.gd` (AC-B2, Lane H)
 - `tests/unit/host/host_startweg_test.gd` (AC-B2, Lane H)
 
@@ -76,7 +76,7 @@ Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Rei
 **Required evidence**:
 - Integration: `tests/integration/fracht/fracht_wegplan_integration_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/fracht/fracht_wegplan_integration_test.gd` (3 Tests, grün; AC-B1 braucht den Gerätenachweis)
 
 ---
 
@@ -92,3 +92,11 @@ Die Story belegt mit dem echten Liniennetz und dem echten System Schiffe und Rei
 - `Startweg.nach_start(kern, welt)` (`src/host/startweg.gd`) setzt nach `Kern.starten` die Region je Hafen (`region_id` aus dem `WeltLeser`) über `module_in_ordnung()` an jedes Modul mit `regionen_setzen`.
 - Beleg: `tests/unit/host/host_startweg_test.gd::test_acb2_startweg_setzt_regionen_aus_den_weltdaten_an_fracht` (Tabelle gleich Soll, 12 Häfen) und `test_acb2_fracht_entsteht_nutzt_die_regionen_der_weltdaten` (echter Kern, 3 Tage: Ziele der Ladungen weichen von einer leeren Regionentabelle ab).
 - Offen: Der Host-Aufruf hängt am Ort, der im Spiel `Kern.starten` ruft (host/014: Host registriert keine Systeme).
+
+**Stand 2026-12-15 (Lane F2, Sprint 19): AC-53, AC-70 und AC-75 belegt. Status bleibt In Progress, weil AC-B1 (Gerätenachweis am iPhone) offen ist.**
+- Beleg: `fracht_wegplan_integration_test.gd`: `test_ac53_aufloesen_rechnet_den_wegplan_genau_einmal_vor_dem_naechsten_ereignis`, `test_ac70_schiffszahl_null_und_eins_melden_je_einmal_bedient`, `test_ac75_aufloesen_meldet_je_einmal_und_rechnet_den_plan_einmal`.
+- Aufbau im Test (keine Änderung an `tests/support/`): echtes Liniennetz (Netz `WP`, L = 1, Q = 2, M = 3, N = 4), echte Schiffe, Engpass und Fracht über das `ApiRegister`. Eine Hülle um die `FrachtApi` zählt `linie_bedient` und `linie_aufgeloest`. Das Register baut die Liniennetz-Sicht bei jeder Anfrage neu, sonst sähe Fracht die Auflösung nicht. Die Kommandos laufen über `kommando_anwenden` des jeweiligen Systems, danach ruft der Test den Hook `abschluss_nach_aufruf` der Fracht wie der Kern.
+- Der Zähler `wegplan_rechnungen` wird nach dem Hook gelesen, vor jedem Wegplan- oder Lesesicht-Lesen, und bleibt nach dem Lesen gleich.
+- Gegenprobe: je Test mit falscher Erwartung (Zähler k + 2, zweiter Aufruf, falscher Besitzer, falsche Linie) scheitert er; die Fälschungen sind wieder entfernt.
+- Eigene Entscheidung: Die Ladung wird erst nach der Zuteilung der Schiffe angelegt, damit kein Rückfall (Regel 7, 15) vor der Aktion greift. Linien liegen über `zustand().setzen` im echten Liniennetz, weil `WeltMini` die Häfen 4 bis 6 nicht kennt (wie in den Vorlagen).
+- Offen: AC-B1 (Gerätenachweis am iPhone, Messbau); AC-B2 steht wie oben.
