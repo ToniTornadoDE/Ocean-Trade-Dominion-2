@@ -106,8 +106,8 @@ func apis_verdrahten(register: ApiRegister) -> void:
 
 
 ## Setzt die [WirtschaftApi], aus der `wert_ersatz` `erloes_je_teu` liest (Story 018). Der Host meldet
-## Wirtschaft noch nicht an, darum holt [method apis_verdrahten] sie nicht (ein Fehlgriff im
-## [ApiRegister] wäre ein Startfehler); `null` heißt: `wert_ersatz` ist 0.
+## Wirtschaft an und ruft diese Methode nach `Kern.starten` (`HostStart`, host/025); [method apis_verdrahten]
+## holt sie nicht. `null` heißt: `wert_ersatz` ist 0.
 func wirtschaft_setzen(wirtschaft: WirtschaftApi) -> void:
 	_wirtschaft = wirtschaft
 

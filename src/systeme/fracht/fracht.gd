@@ -98,9 +98,8 @@ func engpass_setzen(engpass: EngpassApi) -> void:
 	_engpass = engpass
 
 
-## Setzt die [WirtschaftApi] für `fracht_abgeliefert`; `null` meldet keine Ablieferung. Der Host meldet
-## Wirtschaft noch nicht an, darum holt [method apis_verdrahten] sie nicht (ein Fehlgriff im [ApiRegister]
-## wäre ein Startfehler); die Verdrahtung folgt, sobald der Host sie anmeldet.
+## Test-Naht: setzt die [WirtschaftApi] für `fracht_abgeliefert` ohne [ApiRegister]; `null` meldet keine
+## Ablieferung. Im Spiel holt [method apis_verdrahten] sie, die der Host (`HostStart`) angemeldet hat.
 func wirtschaft_setzen(wirtschaft: WirtschaftApi) -> void:
 	_wirtschaft = wirtschaft
 

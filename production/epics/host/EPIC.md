@@ -71,7 +71,7 @@ Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(
 | 022 | Spike, `visibilitychange` vor dem Einfrieren in Safari | Integration | Ready | ADR-0003 |
 | 023 | Spike, 30-Hz-Takt im iOS-Stromsparmodus | Integration | Ready | ADR-0003 |
 | 024 | Startstelle: Systeme anmelden, `Kern.starten` und Startweg aufrufen | Integration | Complete | ADR-0003 |
-| 025 | Wirtschaft im Host anmelden und verdrahten | Integration | In Progress | ADR-0005 |
+| 025 | Wirtschaft im Host anmelden und verdrahten | Integration | Complete | ADR-0005 |
 
 ## Definition of Done
 

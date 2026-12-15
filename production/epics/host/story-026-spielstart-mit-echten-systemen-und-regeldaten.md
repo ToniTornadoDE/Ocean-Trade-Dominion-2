@@ -26,6 +26,7 @@
 - [ ] **AC-2** Die Regeldaten-Objekte der Systeme kommen nur aus dem `LadeBefund`; kein Konstruktor bekommt hartcodierte Werte.
 - [ ] **AC-3** `Host.starten` ruft `HostStart` genau einmal; scheitert der Start, gilt host/024 AC-3 weiter.
 - [ ] **AC-4** Kein Import aus `tests/support/` in `src/` (Scan oder Test).
+- [ ] **AC-6** (vormals host/025 AC-4) Der Start mit den echten Regeldaten meldet Wirtschaft an (host/025): Fracht hält die `WirtschaftApi`, Engpass hat `wirtschaft_setzen` erhalten, E bleibt 0.
 - [ ] **AC-5** Retained Screenshot des gestarteten Spiels in `production/qa/evidence/`, sobald der Start Sichtbares ändert; sonst begründet entfallen.
 
 ## Out of Scope
