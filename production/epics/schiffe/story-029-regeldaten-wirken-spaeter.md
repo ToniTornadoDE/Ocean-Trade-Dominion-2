@@ -1,12 +1,12 @@
 # Story 029: Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,8 +34,8 @@ Beim Laden mit anderen Regeldaten bleiben bereits geplante Ankünfte und Liegeze
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-40** GIVEN S1 in Fahrt mit `t_ankunft` X und S2 Am Kai mit Liegezeitende Y, WHEN Regeldaten mit `zeit_faktor_pm` 250 und `grund_s` 600 geladen werden, THEN bleiben X und Y; die nächste Reise von K über 200 sm dauert 15000 s, die nächste leere Liegezeit 600 s.
-- [ ] GIVEN ein Spielstand, der mit den Regeldaten `S1` gespeichert wurde, WHEN er mit geänderten Regeldaten geladen wird und ein Schiff später ankommt, THEN stimmen die geplanten Ereignisse mit den gespeicherten Zeiten überein, und die Prüfsumme nach dem Laden gleicht der vor dem Speichern.
+- [x] **AC-40** GIVEN S1 in Fahrt mit `t_ankunft` X und S2 Am Kai mit Liegezeitende Y, WHEN Regeldaten mit `zeit_faktor_pm` 250 und `grund_s` 600 geladen werden, THEN bleiben X und Y; die nächste Reise von K über 200 sm dauert 15000 s, die nächste leere Liegezeit 600 s.
+- [x] GIVEN ein Spielstand, der mit den Regeldaten `S1` gespeichert wurde, WHEN er mit geänderten Regeldaten geladen wird und ein Schiff später ankommt, THEN stimmen die geplanten Ereignisse mit den gespeicherten Zeiten überein, und die Prüfsumme nach dem Laden gleicht der vor dem Speichern.
 
 ---
 
@@ -73,7 +73,7 @@ Beim Laden mit anderen Regeldaten bleiben bereits geplante Ankünfte und Liegeze
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_regeldaten_wechsel_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 4 Tests grün
 
 ---
 
@@ -83,3 +83,14 @@ Beim Laden mit anderen Regeldaten bleiben bereits geplante Ankünfte und Liegeze
 - Unlocks: `story-031-determinismus-standardszenario.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Story prüft geänderte Regeldaten beim Laden; das liefert Kern-Story 041, den Fake-Speicher Kern-Story 010. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Die Ladepipeline liefern Spielstand-Story 010 (Plätze lesen) und 030 (Kern-Laden). Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing
+**Deviations**: None. Advisory: Der Test stellt Ereignisse über `ereignis_behandeln` aus `geplante_ereignisse()` zu, nicht über die echte `EreignisWarteschlange`; Schiffe plant beim Laden nichts, die Wiederaufnahme ist Sache des Kerns (Implementation Notes).
+**Test Evidence**: `tests/integration/schiffe/schiffe_regeldaten_wechsel_test.gd` (4 Tests; AC-40 = `test_neue_regeldaten_wirken_erst_ab_naechster_reise_und_liegezeit`; Gegenprobe mit alten Regeldaten; zweites AC = `test_laden_mit_anderen_regeldaten_plant_nichts_neu_und_haelt_den_abschnitt` und `test_pruefsumme_nach_laden_gleicht_der_vor_dem_speichern`). Gesamtsuite: 3075 Fälle, 0 Fehler, Exit 0.
+**Reviewed by**: self, no independent review (Engine-Helfer nicht gestartet)
+
+## Calls beyond the design
+- Szenario: S1 fährt Hafen 2 nach 3 (X = T+1000), S2 Am Kai in Hafen 2 (Y = T+500), danach 200 sm nach Hafen 3 · kept 2026-12-15
+- Prüfsumme über `Pruefsumme.ueber_abschnitte` mit nur dem Abschnitt `schiffe` · kept 2026-12-15
