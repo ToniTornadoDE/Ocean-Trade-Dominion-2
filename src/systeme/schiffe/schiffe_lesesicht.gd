@@ -9,6 +9,15 @@
 class_name SchiffeLesesicht
 extends Lesesicht
 
+## Zustandswerte eines Schiffs (Story 036). Gleich den Werten von [enum SchiffZustand.Wert]; fremde Systeme
+## vergleichen [member SchiffSicht.zustand] damit, ohne `SchiffZustand` zu nennen (ADR-0005 §8).
+const ZUSTAND_UNZUGETEILT: int = SchiffZustand.Wert.UNZUGETEILT
+const ZUSTAND_UEBERFUEHRUNG: int = SchiffZustand.Wert.UEBERFUEHRUNG
+const ZUSTAND_FAEHRT: int = SchiffZustand.Wert.FAEHRT
+const ZUSTAND_WARTET_AUF_KAI: int = SchiffZustand.Wert.WARTET_AUF_KAI
+const ZUSTAND_AM_KAI: int = SchiffZustand.Wert.AM_KAI
+const ZUSTAND_WARTET_AUF_ABFAHRT: int = SchiffZustand.Wert.WARTET_AUF_ABFAHRT
+
 ## Wert eines Schiffs zum Zeitpunkt der Sicht; ohne Verweis auf das Zustandsobjekt.
 class SchiffSicht:
 	extends RefCounted
@@ -62,6 +71,12 @@ func schiffe() -> Array[SchiffSicht]:
 func schiff(quelle: int) -> SchiffSicht:
 	var s: Schiff = _abschnitt.schiff(quelle)
 	return _sicht_von(s) if s != null else null
+
+
+## Wahr, wenn das Schiff [param schiff] (`quelle`) am Kai liegt; falsch für ein fehlendes Schiff.
+func am_kai(schiff: int) -> bool:
+	var s: Schiff = _abschnitt.schiff(schiff)
+	return s != null and SchiffZustand.hat_kai(s.zustand)
 
 
 ## Zahl der Schiffe von [param linie]; ausscheidende zählen nicht (GDD Regel 4).

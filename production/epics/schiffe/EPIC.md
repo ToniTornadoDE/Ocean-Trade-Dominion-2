@@ -86,6 +86,7 @@ Keine.
 | 033 | Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag` | Integration | Ready | ADR-0008 |
 | 034 | Ereignisbudget je System messen und `flotte_max` festlegen | Integration | Ready | ADR-0005, ADR-0008 |
 | 035 | Umlaufzeit `umlauf_s` als Quelle für Liniennetz und Takt | Logic | Ready | ADR-0005 |
+| 036 | `SchiffZustand` und `am_kai()` in die Lesesicht | Logic | Complete | ADR-0005 |
 
 ## Definition of Done
 
