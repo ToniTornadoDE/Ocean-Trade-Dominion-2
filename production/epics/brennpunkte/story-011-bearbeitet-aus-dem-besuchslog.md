@@ -1,7 +1,7 @@
 # Story 011: „Bearbeitet“ aus dem Log des laufenden Besuchs
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: In Review (Code und Tests fertig, /code-review und /story-done nach SKILL.md ausstehend)
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -91,5 +91,9 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 **Completed**: 2026-12-15
 **Criteria**: 3/3 erfüllt. AC-19: `test_ac19_*` (3 Tests); AC-20: `test_ac20_*`; AC-38: `test_ac38_*` (3 Tests). Dazu: KI-ID 0, Besuchsgrenze, ungefilterter Katalog, Umstieg, Seitenlesung.
 **Umsetzung**: `BrennpunkteBearbeitet.lesen(lesesicht)` liest seitenweise ab `besuch_log_beginn()` die Einträge mit Eingriffs-ID ≠ 0; `ist_bearbeitet(brennpunkt, massnahmen, sichten)` gleicht gegen Ziel-Linien und Fächer des ungefilterten Katalogs (nicht gegen `eintraege()`, das an Grenzen kürzt) und gegen den Hafen ab. Kein Zustand, kein Schlüssel.
-**Abweichungen**: keine. Hinweis: Investitionen hat noch keine Nutzdaten-Konstanten; `kai_kaufen` liest `hafen`, `linie_kaufen` liest `haefen` (wie `Ereignisstrom`). Beim Bau von Investitionen die Schlüssel abgleichen und die Konstanten in `BrennpunkteBearbeitet` auf die der Investitionen umstellen.
-**Offen**: Anbindung an die echte Lesesicht (`Kern.lesesicht_port()`) folgt mit der Liste in Story 012/015; kein Test gegen den echten Kern.
+**Review (2026-12-15, /code-review nach SKILL.md)**: APPROVED WITH SUGGESTIONS. Ohne Engine-Helfer-Agent (Subagent ohne Agent-Tool): Engine-Review NOT ASSESSED. ADR-0005 §7 / ADR-0001: COMPLIANT, keine Verstöße. Ziel-Linien und Fächer spiegeln `BrennpunktKatalog._engpass` / `_linie` / `_leer`. Gesamtsuite Exit 0 nach der Kommentar-Korrektur.
+**Suggestions (ADVISORY, offen)**: (1) `lesen()` hat keine Schutzklausel gegen einen Port, der `SEITE` Einträge ohne wachsenden `log_index` liefert (Endlosschleife); Kern-Port tut das nicht. (2) Kopfzeile 4 in `tests/unit/brennpunkte/doubles/kern_double.gd` ist über 120 Zeichen lang.
+**Nutzdaten-Schlüssel (geprüft 2026-12-15)**: `haefen` (`linie_kaufen`) ist durch `src/kern/ereignisstrom.gd` (`kommando_aufnehmen`) gestützt. `hafen` (`kai_kaufen`) ist durch nichts festgelegt: `kai_kaufen` steht nicht in `KOMMANDOS_IM_STROM`, und `design/gdd/investitionen-und-netzstile.md` (Tabelle, Regel 13) sowie `entscheidungs-oberflaeche.md` nennen nur die Bezeichnungen „Hafen, Zahl, Kaufpreis“, keine Schlüssel. Bleibt Annahme; beim Bau von Investitionen abgleichen und die Konstanten `NUTZ_HAFEN`/`NUTZ_HAEFEN` umstellen.
+**Eigene Entscheidungen (behalten)**: Ein Kauf am Hafen zählt für jeden Brennpunkt mit `hafen != 0` (Engpass, Frachtberg), nicht nur für die in AC-38 genannten Arten; Regel 11 sagt „Hafen des Brennpunkts“.
+**Abweichungen**: keine.
+**Offen**: Anbindung an die echte Lesesicht (`Kern.lesesicht_port()`) folgt mit der Liste in Story 012/015; kein Test gegen den echten Kern. Gerätenachweis nicht nötig (Logic).

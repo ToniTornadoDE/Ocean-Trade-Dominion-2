@@ -8,10 +8,12 @@ extends RefCounted
 
 ## Größe einer Seite beim Lesen des Logs (`log_lesen(ab, max_n)`).
 const SEITE: int = 256
-## Nutzdaten-Schlüssel von `kai_kaufen`: der Hafen. Investitionen und Netzstile besitzen die Art, haben aber
-## noch keine Konstante (ihr Code fehlt); der Schlüssel folgt dem GDD (Kommandotabelle, Regel 13).
+## Nutzdaten-Schlüssel von `kai_kaufen`: der Hafen. ANGENOMMEN, nicht verifiziert: Investitionen und Netzstile
+## besitzen die Art, haben aber noch keine Konstante, und das GDD (Kommandotabelle, Regel 13) nennt nur die
+## Bezeichnung „Hafen“, keinen Schlüssel. Beim Bau von Investitionen abgleichen.
 const NUTZ_HAFEN: String = "hafen"
-## Nutzdaten-Schlüssel von `linie_kaufen`: die Hafenfolge (wie in `Ereignisstrom.kommando_aufnehmen`).
+## Nutzdaten-Schlüssel von `linie_kaufen`: die Hafenfolge. Gestützt durch `Ereignisstrom.kommando_aufnehmen`
+## (`src/kern/ereignisstrom.gd`, liest `haefen` für `linie_kaufen`); das GDD nennt keinen Schlüssel.
 const NUTZ_HAEFEN: String = "haefen"
 const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
 const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
