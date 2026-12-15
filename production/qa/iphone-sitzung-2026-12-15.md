@@ -61,7 +61,7 @@ Beide Szenen liegen im Testbau-Export. `--root` für alle vier Seiten dieser Sit
 Erst nach Teil A; der Koordinator startet dafür den Server der Testseite aus `prototypes/host-visibilitychange-2026-12/` auf Port 8943.
 
 - URL: https://192.168.1.109:8943/
-- 022, mindestens 30 Wechsel: Fall wählen, "Neuer Wechsel" tippen, Seite verlassen, nach etwa 5 s zurückkehren. Je etwa 10 Wechsel für `tab_verlassen` (anderer Tab), `app_wechseln` (Home-Bildschirm) und `bildschirm_sperren` (Seitentaste).
+- 022, Stichprobe mit 9 Wechseln (Nutzerentscheidung vom 2026-12-15): Fall wählen, "Neuer Wechsel" tippen, Seite verlassen, nach etwa 5 s zurückkehren. Je 3 Wechsel für `tab_verlassen` (anderer Tab), `app_wechseln` (Home-Bildschirm) und `bildschirm_sperren` (Seitentaste).
 - 023: Seite sichtbar lassen, Bildschirm nicht sperren. Stromsparmodus aus, "30 s messen". Dann Stromsparmodus in den Einstellungen an, Auswahl auf "an", noch einmal mindestens 30 s messen.
-- Dauer: 30 bis 40 Minuten.
+- Dauer: etwa 7 Minuten.
 - Ergebnis auf dem Rechner: `prototypes/host-visibilitychange-2026-12/ergebnisse/`.

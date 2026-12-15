@@ -29,7 +29,7 @@
 
 ## Acceptance Criteria
 
-- [ ] Ein Testbau mit Host-Callback zählt auf dem iPhone, in wie vielen von mindestens 30 Wechseln (Tab verlassen, App wechseln, Bildschirm sperren) der `visibilitychange`-Callback vor dem Einfrieren lief; der Bericht trennt die Fälle.
+- [ ] Ein Testbau mit Host-Callback zählt auf dem iPhone, in wie vielen von mindestens 9 Wechseln, je 3 für Tab verlassen, App wechseln und Bildschirm sperren (Stichprobe statt 30 Wechsel, Nutzerentscheidung vom 2026-12-15; fällt ein Wechsel durch, lautet das Urteil „unzuverlässig“), der `visibilitychange`-Callback vor dem Einfrieren lief; der Bericht trennt die Fälle.
 - [ ] Derselbe Lauf zählt `pagehide` einzeln.
 - [ ] Der Bericht `production/qa/evidence/host-spike-visibilitychange-evidence.md` nennt Gerät, iOS-Version, Rohzahlen und das Urteil („zuverlässig“, „unzuverlässig“); der Wert fließt in die Revisionsprüfung an Prüfpunkt A ein.
 
