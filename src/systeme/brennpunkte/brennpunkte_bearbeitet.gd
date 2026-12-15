@@ -17,6 +17,8 @@ const NUTZ_HAFEN: String = "hafen"
 const NUTZ_HAEFEN: String = "haefen"
 const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
 const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
+## Die Spielerseite im Log (`LogEintrag.besitzer`).
+const BESITZER_SPIELER: int = BrennpunkteQuellenRegister.BESITZER_SPIELER
 
 
 ## Was der laufende Besuch angenommen hat, soweit es Brennpunkte betrifft.
@@ -29,6 +31,46 @@ class BesuchsMassnahmen extends RefCounted:
 	var haefen: Array[int] = []
 
 
+## Wahr, wenn [param e] eine Maßnahme ist (GDD Regel 1, TR-brennpunkte-005): Art `takt_setzen`,
+## `schiffszahl_setzen` oder `grundsatz_setzen`, Besitzer Spieler, Eingriffs-ID ≠ 0. Der Kern führt keine eigene
+## Markierung. KI-Kommandos (ID 0) und Investitionen (`linie_kaufen`, `kai_kaufen`) sind keine Maßnahmen.
+## Einzige Quelle für „Maßnahme“ in Brennpunkte; [method lesen] und [method massnahmen_im_fenster] nutzen sie.
+static func ist_massnahme(e: LogEintrag) -> bool:
+	if e.besitzer != BESITZER_SPIELER or e.eingriff_id == 0:
+		return false
+	return e.art == SchiffeApi.ART_SCHIFFSZAHL_SETZEN or e.art == LiniennetzApi.ART_TAKT_SETZEN \
+			or e.art == EngpassApi.ART_GRUNDSATZ_SETZEN
+
+
+## Die Maßnahmen des laufenden Besuchs (= Fenster) in Log-Reihenfolge, von
+## [method LesesichtPort.besuch_log_beginn] bis zum Ende des Logs, seitenweise.
+static func massnahmen_lesen(lesesicht: LesesichtPort) -> Array[LogEintrag]:
+	var ergebnis: Array[LogEintrag] = []
+	var ab: int = maxi(0, lesesicht.besuch_log_beginn())
+	while true:
+		var seite: Array[LogEintrag] = lesesicht.log_lesen(ab, SEITE)
+		for e: LogEintrag in seite:
+			if ist_massnahme(e):
+				ergebnis.append(e)
+			ab = maxi(ab, e.log_index + 1)
+		if seite.size() < SEITE:
+			break
+	return ergebnis
+
+
+## Zahl der angenommenen Maßnahmen im laufenden Fenster. Investitionen zählen nicht (GDD Regel 4).
+static func massnahmen_im_fenster(lesesicht: LesesichtPort) -> int:
+	return massnahmen_lesen(lesesicht).size()
+
+
+## Das Flag „Ohne eigenen Nachweis“ (GDD Regel 4, Textschlüssel `bm_ohne_nachweis`): wahr, wenn das laufende
+## Fenster schon [param eingriffe_nachweis_max] Maßnahmen hat. Die nächste wirkt normal, bekommt aber keinen
+## Kontrollverlauf. Nur ein Flag der Lesung: Es sperrt weder Planen noch Bestätigen. Der Grenzwert ist der
+## des Kerns (`KontrollPlaner.eingriffe_nachweis_max`); der Aufrufer reicht ihn herein.
+static func ohne_eigenen_nachweis(lesesicht: LesesichtPort, eingriffe_nachweis_max: int) -> bool:
+	return massnahmen_im_fenster(lesesicht) >= eingriffe_nachweis_max
+
+
 ## Liest die angenommenen Spielerkommandos des laufenden Besuchs, von [method LesesichtPort.besuch_log_beginn]
 ## bis zum Ende des Logs, seitenweise. Behält weder Einträge noch Kopien.
 static func lesen(lesesicht: LesesichtPort) -> BesuchsMassnahmen:
@@ -37,7 +79,7 @@ static func lesen(lesesicht: LesesichtPort) -> BesuchsMassnahmen:
 	while true:
 		var seite: Array[LogEintrag] = lesesicht.log_lesen(ab, SEITE)
 		for e: LogEintrag in seite:
-			if e.eingriff_id != 0:
+			if ist_massnahme(e) or _ist_kauf(e):
 				_aufnehmen(e, m)
 			ab = maxi(ab, e.log_index + 1)
 		if seite.size() < SEITE:
@@ -90,6 +132,12 @@ static func ziel_faecher(brennpunkt: Brennpunkt, sichten: BrennpunktKatalogSicht
 		&"umstieg":
 			ergebnis.append(BrennpunktKatalog.FACH_BEIM_LADEN)
 	return ergebnis
+
+
+# Kai- oder Linienkauf des Spielers mit Eingriffs-ID: keine Maßnahme, zählt aber für „bearbeitet“ (Regel 11).
+static func _ist_kauf(e: LogEintrag) -> bool:
+	return e.besitzer == BESITZER_SPIELER and e.eingriff_id != 0 \
+			and (e.art == ART_KAI_KAUFEN or e.art == ART_LINIE_KAUFEN)
 
 
 static func _aufnehmen(e: LogEintrag, m: BesuchsMassnahmen) -> void:
