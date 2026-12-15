@@ -1,7 +1,8 @@
 ## Adapter von [BrennpunktKatalogSichten] auf das [LesesichtRegister] (Brennpunkte Story 020; ADR-0005 §3 und §8).
 ## Alles gilt für den Spieler. Liest bei jedem Aufruf aus dem Register des Verlaufs (im Fork aus dem des
 ## Forks), ohne Zwischenspeicher. Fehlt eine Sicht, liefern die Lesungen 0, `&""` oder leere Listen.
-## Die Sicht von Engpass wird ohne Namen ihrer Klasse gelesen (Felder `am_kai`, `beim_laden`, `bei_stau`,
+## Engpass liefert eine Fassade ([EngpassRegisterLesesicht]); ihre Sicht für den Spieler wird ohne Namen
+## ihrer Klasse gelesen (Felder `am_kai`, `beim_laden`, `bei_stau`,
 ## `engpaesse` mit `hafen`, `schwere_pm`, `gruende`, `schweren`).
 class_name BrennpunktKatalogSichtenRegister
 extends BrennpunktKatalogSichten
@@ -72,7 +73,7 @@ func kai_wartende(linie: int, hafen: int) -> int:
 
 
 func grund_schwere(hafen: int, grund: StringName) -> int:
-	var sicht: Lesesicht = _register.sicht(&"engpass")
+	var sicht: Lesesicht = _engpass_sicht()
 	if sicht == null or not _GRUENDE.has(grund):
 		return 0
 	for e: Object in sicht.get(&"engpaesse") as Array:
@@ -85,10 +86,16 @@ func grund_schwere(hafen: int, grund: StringName) -> int:
 
 
 func grundsatz(fach: StringName) -> StringName:
-	var sicht: Lesesicht = _register.sicht(&"engpass")
+	var sicht: Lesesicht = _engpass_sicht()
 	if sicht == null or not (fach in [&"am_kai", &"beim_laden", &"bei_stau"]):
 		return &""
 	return sicht.get(fach) as StringName
+
+
+# Sicht von Engpass für den Spieler, über die Fassade neu gebaut; null ohne Modul oder Hook.
+func _engpass_sicht() -> Lesesicht:
+	var fassade: EngpassRegisterLesesicht = _register.sicht(&"engpass") as EngpassRegisterLesesicht
+	return null if fassade == null else fassade.besitzer_sicht(BrennpunkteQuellenRegister.BESITZER_SPIELER)
 
 
 func _netz() -> LiniennetzLesesicht:

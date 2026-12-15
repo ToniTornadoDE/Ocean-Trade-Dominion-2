@@ -1,7 +1,7 @@
 # Story 020: Adapter für `BrennpunkteQuellen` und `BrennpunktKatalogSichten` auf echte Lesesichten
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -23,7 +23,7 @@ Befund brennpunkte/006–009: Die Ports `BrennpunkteQuellen` und `BrennpunktKata
 ## Acceptance Criteria
 
 - [x] **AC-1** Je Port ein Adapter, der aus dem `LesesichtRegister` des Verlaufs liest; im Fork aus dem Register des Forks.
-- [ ] **AC-2** Integrationstest durch den echten Kern ohne eingespeistes Register: ein Engpass im Szenario erscheint als Befund in der Brennpunkte-Lesesicht.
+- [x] **AC-2** Integrationstest durch den echten Kern ohne eingespeistes Register: ein Engpass im Szenario erscheint als Befund in der Brennpunkte-Lesesicht.
 - [x] **AC-3** Die Unit-Tests mit Doubles bleiben grün.
 
 ---
@@ -42,11 +42,12 @@ Befund brennpunkte/006–009: Die Ports `BrennpunkteQuellen` und `BrennpunktKata
 
 - `src/systeme/brennpunkte/**`
 - `tests/integration/brennpunkte/`
+- `src/systeme/brennpunkte/brennpunkt_katalog_sichten_register.gd` (Engpass-Sicht über die Fassade)
 
 ## Test Evidence
 
 **Story Type**: Integration
-**Status**: [~] AC-1, AC-3 belegt; AC-2 nur mit Engpass-Platzhalter belegt
+**Status**: [x] AC-1, AC-2, AC-3 belegt; AC-2 mit dem echten `Engpass` (`brennpunkte_register_adapter_test.gd`, 3 Tests, grün)
 
 ## Dependencies
 
@@ -59,3 +60,7 @@ Befund brennpunkte/006–009: Die Ports `BrennpunkteQuellen` und `BrennpunktKata
 - AC-2 offen: Engpass und Fracht haben noch keinen Hook `lesesicht(register)` (Lane E/F). Der Test setzt an die Stelle von Engpass ein Testsystem mit Hook und der echten `EngpassBesitzerSicht`; der Befund kommt durch den echten Kern. Mit dem echten Engpass-Hook den Test auf `Engpass` umstellen. Fracht-Teile (`ziele`, `wartend`, `erste_linie`, `wartend_hl`) sind ohne Hook leer und ungetestet.
 - Engpass-Sicht wird per `get()` gelesen, weil `EngpassBesitzerSicht` nicht zur Matrix §8 gehört; bei anderem Typ des Hooks anpassen. Der Hook trägt keinen Besitzer: Adapter gilt nur für Besitzer 1.
 - `takt_teile` leer (keine Lesesicht liefert sie). `stufe` folgt aus `takt_h`. Bezugsklasse: Regel aus Schiffe nachgebildet; Klassenname zu Kennung per Callable (Standard: Name als Zahl).
+
+- AC-2 geschlossen (2026-12-15): `Engpass.lesesicht(register)` liefert die Fassade `EngpassRegisterLesesicht` (engpass/036). Beide Adapter lesen die Engpass-Sicht über `fassade.besitzer_sicht(besitzer)`, weiter per `get()` ohne Namen von `EngpassBesitzerSicht` (Architektur-Scan: nur `*Lesesicht`). Der Test nutzt den echten `Engpass` (Stau am Hafen 2, Schwere 2000 ‰, Grundsatz `kurz_laden`). `engpaesse(besitzer)` gilt jetzt für jeden Besitzer; der Besitzer-1-Vorbehalt oben entfällt für diese Lesung, Katalog und Grundsätze bleiben Spieler.
+- Offen, kein AC: Fracht-Teile (`ziele`, `wartend`, `erste_linie`, `wartend_b`) lesen im Test noch ein Testsystem ohne Hook; `Fracht.lesesicht` existiert inzwischen, die Lesung ist ungetestet. `takt_teile` bleibt leer.
+- **Completed**: 2026-12-15. **Criteria**: 3/3. **Deviations**: none. **Reviewed by**: self (/code-review als Phasen, APPROVED WITH SUGGESTIONS). **Test Evidence**: `tests/integration/brennpunkte/brennpunkte_register_adapter_test.gd`.

@@ -2,8 +2,9 @@
 ## Liest bei jedem Aufruf die Lesesichten des Verlaufs, dem das Register gehört (Hauptverlauf oder
 ## [KernFork]); nichts wird zwischengespeichert, nichts geschrieben. Fehlt eine Sicht (Modul nicht
 ## angemeldet oder ohne Hook), liefern alle Lesungen daraus leere Werte, nie einen Fehler.
-## Die Sicht von Engpass wird ohne Namen ihrer Klasse gelesen (Felder `engpaesse` mit `hafen`,
-## `schwere_pm`, `gruende`), weil `EngpassBesitzerSicht` nicht zur Matrix von §8 gehört.
+## Engpass liefert eine Fassade ([EngpassRegisterLesesicht]); ihre Sicht je Besitzer wird ohne Namen ihrer
+## Klasse gelesen (Felder `engpaesse` mit `hafen`, `schwere_pm`, `gruende`), weil `EngpassBesitzerSicht` nicht
+## zur Matrix von §8 gehört.
 class_name BrennpunkteQuellenRegister
 extends BrennpunkteQuellen
 
@@ -12,7 +13,7 @@ const SCHLUESSEL_ENGPASS: StringName = &"engpass"
 const SCHLUESSEL_LINIENNETZ: StringName = &"liniennetz"
 const SCHLUESSEL_SCHIFFE: StringName = &"schiffe"
 const SCHLUESSEL_FRACHT: StringName = &"fracht"
-## Besitzer, für den die Engpass-Sicht gilt (die Sicht des Hooks trägt den Spieler).
+## Besitzer des Spielers (Katalog und Grundsätze gelten nur für ihn).
 const BESITZER_SPIELER: int = 1
 ## `EngpassBesitzerSicht.Grund.KAI` und `.UMSTIEG` in der Reihenfolge ihrer Aufzählung.
 const GRUENDE: Array[StringName] = [&"kai", &"umstieg"]
@@ -34,9 +35,10 @@ func _init(register: LesesichtRegister, welt: WeltLeser, klasse_kennung: Callabl
 
 func engpaesse(besitzer: int) -> Array[Dictionary]:
 	var ergebnis: Array[Dictionary] = []
-	var sicht: Lesesicht = _register.sicht(SCHLUESSEL_ENGPASS)
-	if sicht == null or besitzer != BESITZER_SPIELER:
+	var fassade: EngpassRegisterLesesicht = _register.sicht(SCHLUESSEL_ENGPASS) as EngpassRegisterLesesicht
+	if fassade == null:
 		return ergebnis
+	var sicht: Lesesicht = fassade.besitzer_sicht(besitzer)
 	for e: Object in sicht.get(&"engpaesse") as Array:
 		var gruende: Array = e.get(&"gruende")
 		ergebnis.append({

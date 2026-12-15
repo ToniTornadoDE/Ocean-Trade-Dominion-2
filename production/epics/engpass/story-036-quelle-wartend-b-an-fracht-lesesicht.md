@@ -1,7 +1,7 @@
 # Story 036: `EngpassPaarSicht.Quelle.wartend_b` an `Fracht.lesesicht` anbinden
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: In Progress (Code und Tests fertig, /code-review und /story-done ausstehend)
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -41,7 +41,9 @@ Befund engpass/029: `EngpassPaarSicht.Quelle.wartend_b` ist nicht an die Lesesic
 ## Files
 
 - `src/systeme/fracht/fracht.gd` (Hook `lesesicht(register)`)
-- `src/systeme/engpass/engpass.gd` (`RegisterQuelle`, `FEHLER_FRACHT_SICHT_FEHLT`)
+- `src/systeme/engpass/engpass.gd` (`RegisterQuelle`, `FEHLER_FRACHT_SICHT_FEHLT`, Hook `lesesicht`)
+- `src/systeme/engpass/engpass_register_lesesicht.gd` (neu, Fassade `EngpassRegisterLesesicht`), `engpass_lesesicht.gd` (nur Kopfkommentar)
+- `tests/integration/engpass/engpass_register_lesesicht_test.gd` (neu, 5 Tests)
 - `tests/integration/engpass/engpass_fracht_lesesicht_test.gd` (neu), `engpass_phasenfolge_test.gd` (leere Quelle gesetzt)
 - `src/systeme/engpass/**`
 - `tests/integration/engpass/`
@@ -49,7 +51,7 @@ Befund engpass/029: `EngpassPaarSicht.Quelle.wartend_b` ist nicht an die Lesesic
 ## Test Evidence
 
 **Story Type**: Integration
-**Status**: [x] `tests/integration/engpass/engpass_fracht_lesesicht_test.gd` (3 Tests, grün)
+**Status**: [x] `tests/integration/engpass/engpass_fracht_lesesicht_test.gd` (3 Tests, grün); `engpass_register_lesesicht_test.gd` (5 Tests, grün)
 
 ## Dependencies
 
@@ -60,4 +62,7 @@ Befund engpass/029: `EngpassPaarSicht.Quelle.wartend_b` ist nicht an die Lesesic
 
 - Ohne gesetzte Quelle (`sicht_quelle_setzen`) wählt Engpass `RegisterQuelle`: `wartend_b` aus `register.sicht(&"fracht")`; fehlt sie, `fehler_melden(&"engpass_fracht_sicht_fehlt", hafen)` und Wert 0. Eine gesetzte Quelle (Tests) hat Vorrang. `linien_am_hafen` und `linie_von` bleiben 0 (Liniennetz-Anbindung nicht Teil dieser Story).
 - Der Fehler zählt je Abfrage von `wartend_b` (die Besitzersicht fragt je Hafen). Tests ohne Fracht im Register setzen die leere Quelle (`engpass_phasenfolge_test.gd`).
-- Kein Engpass-eigener Hook `lesesicht` nötig (Sichten brauchen Besitzer/Hafen).
+- Nachtrag 2026-12-15 (Entscheidung des Koordinators): `Engpass.lesesicht(register)` liefert die Fassade `EngpassRegisterLesesicht` (Unterklasse von `Lesesicht`, hält das Modul). `besitzer_sicht(besitzer)` und `paar_sicht(besitzer, hafen)` bauen bei jedem Aufruf neu, ohne Zwischenspeicher. So bleibt der Hook parameterlos (ADR-0005 §3). Datei und Klasse liegen neu, weil `engpass_lesesicht.gd` die Klasse `EngpassPaarSicht` trägt; deren Kopfkommentar ist berichtigt. Belege: `engpass_register_lesesicht_test.gd` (Hook, Neubau je Aufruf, Parameter, kein Schreiben, Fork).
+- Der Hook ignoriert `register`: Laufzeit und Fracht-Sicht liest das Modul aus den Lesesichten, die der Kern ihm gab (`nach_laden_ableiten`, im Fork mit dem Register des Forks; im Test belegt).
+- **Completed**: 2026-12-15. **Criteria**: 3/3. **Deviations**: none. **Reviewed by**: self (/code-review als Phasen ohne Engine-Helfer, Urteil APPROVED WITH SUGGESTIONS), kein unabhängiger Review. **Test Evidence**: `tests/integration/engpass/engpass_fracht_lesesicht_test.gd`, `engpass_register_lesesicht_test.gd`.
+- Calls beyond the design: Klassenname `EngpassRegisterLesesicht` statt `EngpassLesesicht` (Name belegt durch Dateiname) · kept 2026-12-15.

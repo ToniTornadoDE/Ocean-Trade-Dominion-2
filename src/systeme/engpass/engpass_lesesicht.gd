@@ -1,13 +1,14 @@
-## Lesesicht von Engpass und Grundsätze je (Besitzer, Hafen) (Engpass Story 019, GDD Regeln 13 und
-## 15, States and Transitions, TR-engpass-008, ADR-0005 §3 und §7).
+## Sicht von Engpass und Grundsätze je (Besitzer, Hafen) (Engpass Story 019, GDD Regeln 13 und
+## 15, States and Transitions, TR-engpass-008, ADR-0005 §3 und §7). Die Datei heißt aus historischen
+## Gründen `engpass_lesesicht.gd`; der Hook im [LesesichtRegister] ist [EngpassRegisterLesesicht].
 ##
 ## Ein Engpass ist kein gespeicherter Zustand, er wird gelesen. Die Sicht trägt `kais`, `belegt`,
 ## `stau_seit`, die wartende Ladung von b, ob die Bremse greift, `kai_last_pm`, `kais_noetig` und die
 ## beiden Lagen (Kai-Lage und Bremse). Sie besteht nur aus Ganzzahlen und Aufzählungswerten, hält keine
 ## Referenz auf Zustandsobjekte und ist eine reine Funktion des Zustands, der Regeldaten und der
 ## Werte der [Quelle]. Der Bau schreibt nichts, meldet nichts an den Fehlerzähler des Kerns und
-## zieht keinen Zufall. Eine Sicht aus dem Register trägt `snapshot_id` −1 und gilt nur bis zum Ende
-## des Aufrufs; der Aufrufer legt sie nicht ab.
+## zieht keinen Zufall. `Engpass.paar_sicht` baut sie neu; die Sicht trägt `snapshot_id` −1 und gilt nur
+## bis zum Ende des Aufrufs; der Aufrufer legt sie nicht ab.
 class_name EngpassPaarSicht
 extends Lesesicht
 
@@ -41,8 +42,8 @@ class LinienAnlauf extends RefCounted:
 
 ## Woher die Sicht die Werte fremder Systeme liest: wartende Ladung von b (Lesesicht von Fracht)
 ## und die Linien am Hafen (Lesesicht des Liniennetzes, `halt_s` aus Schiffe und Reisen). Der
-## Standard kennt nichts (0, keine Linien). Wie Engpass die echten Lesesichten erhält, ist nach
-## ADR-0005 §7 nicht geregelt (offener Punkt der Story 019).
+## Standard kennt nichts (0, keine Linien). `Engpass` setzt im Kern eine Quelle, die `wartend_b` aus der
+## Fracht-Lesesicht des Registers liest (Story 036); die Linien bleiben 0, bis Liniennetz angebunden ist.
 class Quelle extends RefCounted:
 	## Wartende Ladung von [param besitzer] am Hafen in TEU.
 	func wartend_b(_besitzer: int, _hafen: int) -> int:

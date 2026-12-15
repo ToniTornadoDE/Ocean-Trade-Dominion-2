@@ -385,6 +385,14 @@ func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
 	return s
 
 
+## Hook [method Fachsystem.lesesicht] (Story 036 und Brennpunkte Story 020; ADR-0005 §3): eine
+## [EngpassRegisterLesesicht], die dieses Modul hält. Die Sichten je Besitzer und je Paar brauchen Parameter;
+## die Fassade baut sie bei jedem Aufruf neu, ohne Zwischenspeicher. [param register] bleibt ungenutzt:
+## Laufzeit und Fracht-Sicht liest das Modul aus den Lesesichten, die es vom Kern erhielt.
+func lesesicht(_register: LesesichtRegister) -> Lesesicht:
+	return EngpassRegisterLesesicht.new(self)
+
+
 ## Wartende Schiffe je Linie (Story 020; GDD Regel 15): wie viele Schiffe von [param besitzer] in
 ## Warteschlangen stehen, über alle seine Häfen, je Linie nach der Quelle. Schiffe ohne Linie
 ## (Linie 0) zählen nicht; eine Linie ohne Wartende fehlt im Ergebnis ([method wartende_auf_linie]

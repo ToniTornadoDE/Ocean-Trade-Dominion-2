@@ -1,27 +1,20 @@
 ## Brennpunkte Story 020: Adapter auf das LesesichtRegister des echten Kerns (AC-1, AC-2).
-## Der Kern ist echt (Liniennetz, Schiffe, Register ohne eingespeiste Sichten). Engpass und Fracht haben
-## noch keinen Hook `lesesicht(register)` (Lane E, Lane F); an der Stelle von Engpass steht ein Testsystem,
-## das seine Sicht über genau den Hook liefert.
+## Der Kern ist echt (Liniennetz, Schiffe, Engpass, Register ohne eingespeiste Sichten). Engpass liefert seine
+## Sicht über den echten Hook `lesesicht(register)` (Fassade [EngpassRegisterLesesicht]); Fracht ist ein
+## Testsystem ohne Hook.
 extends GdUnitTestSuite
 
 const SPIELER: int = 1
 const L: int = (1 << 23) + 1
+const STAU_DAUER_S: int = 14400
 const STUFEN: Array[int] = [86400, 43200, 28800, 21600]
-
-
-## Engpass-Platzhalter mit Hook; die Sicht ist die echte [EngpassBesitzerSicht].
-class EngpassHook extends TestSystemBasis:
-	var sicht: EngpassBesitzerSicht = EngpassBesitzerSicht.new()
-
-	func lesesicht(_register: LesesichtRegister) -> Lesesicht:
-		return sicht
 
 
 var _sz: SzFabrik.SzAufbau
 var _kern: Kern
 var _netz: Liniennetz
 var _schiffe: SchiffeSystem
-var _engpass: EngpassHook
+var _engpass: Engpass
 
 
 func before_test() -> void:
@@ -32,12 +25,14 @@ func before_test() -> void:
 	var ln: LiniennetzRegeldaten.Pruefung = LiniennetzRegeldaten.pruefen(STUFEN, 4, 12, 6, 250)
 	_netz = Liniennetz.new(KernEinstellungen.new(), ln.regeldaten, SchiffeFixture.welt_leser())
 	_schiffe = SchiffeSystem.new(KernEinstellungen.new(), SchiffeFixture.regeldaten(), SchiffeFixture.welt_leser())
-	_engpass = EngpassHook.new(&"engpass")
+	var ep: EngpassRegeldaten.Pruefung = EngpassRegeldaten.pruefen(STAU_DAUER_S, 600, 60, 1200, 6, 300, 120)
+	assert_bool(ep.ok()).is_true()
+	_engpass = Engpass.new(KernEinstellungen.new(), ep.regeldaten, SchiffeFixture.welt_leser())
 	_kern.api_anmelden(&"liniennetz", &"LiniennetzApi", _netz.api())
 	_kern.api_anmelden(&"schiffe", &"SchiffeApi", _schiffe.api())
 	_kern.api_anmelden(&"schiffe", &"UmlaufQuelle", _schiffe.umlauf_quelle())
 	_kern.api_anmelden(&"fracht", &"FrachtApi", FrachtDouble.new())
-	_kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+	_kern.api_anmelden(&"engpass", &"EngpassApi", _engpass.api())
 	var vorgaben: Dictionary = {&"liniennetz": _netz, &"schiffe": _schiffe, &"engpass": _engpass}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		_kern.modul_registrieren(system)
@@ -83,15 +78,17 @@ func test_katalog_adapter_liest_im_fork_aus_dem_fork_register() -> void:
 	assert_array(haupt.takt_stufen_s()).is_equal(STUFEN)
 
 
-# AC-2 (Teil): Engpass im Szenario erscheint als Befund; Register ohne eingespeiste Sicht.
+# AC-2: Engpass im Szenario erscheint als Befund; echter Engpass, Sicht über die Fassade des Registers.
 func test_engpass_im_szenario_erscheint_als_befund() -> void:
-	var e: EngpassBesitzerSicht.Eintrag = EngpassBesitzerSicht.Eintrag.new()
-	e.hafen = 2
-	e.schwere_pm = 600
-	e.gruende = [EngpassBesitzerSicht.Grund.KAI] as Array[EngpassBesitzerSicht.Grund]
-	e.schweren = [600] as Array[int]
-	_engpass.sicht.liste_setzen([e] as Array[EngpassBesitzerSicht.Eintrag])
-	_engpass.sicht.bei_stau = &"voll_laden"
+	var dauer: int = STAU_DAUER_S
+	var paar: EngpassZustand.EngpassPaar = EngpassZustand.EngpassPaar.new()
+	paar.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(1001, 1, 0))
+	paar.stau_seit = _kern._lesesichten.laufzeit_s() - 2 * dauer
+	_engpass.zustand().paar_setzen(SPIELER, 2, paar)
+	var g: EngpassZustand.EngpassGrundsaetze = EngpassZustand.EngpassGrundsaetze.new()
+	g.bei_stau = &"kurz_laden"
+	_engpass.zustand().grundsaetze_setzen(SPIELER, g)
+	assert_object(_kern._lesesichten.sicht(&"engpass")).is_instanceof(EngpassRegisterLesesicht)
 	var q: BrennpunkteQuellenRegister = _quellen(_kern._lesesichten)
 	var liste: BrennpunktListe = BrennpunkteLesesicht.liste_lesen(SPIELER, q, Bm0Regeldaten.regeln(),
 			Fehlerzaehler.new())
@@ -99,8 +96,9 @@ func test_engpass_im_szenario_erscheint_als_befund() -> void:
 	var b: Brennpunkt = liste.eintraege[0]
 	assert_int(b.art).is_equal(Brennpunkt.Art.ENGPASS)
 	assert_int(b.hafen).is_equal(2)
-	assert_int(b.schwere).is_equal(600)
+	assert_int(b.schwere).is_equal(2000)
+	assert_array(q.engpaesse(2)).is_empty()
 	var k: BrennpunktKatalogSichtenRegister = BrennpunktKatalogSichtenRegister.new(_kern._lesesichten, STUFEN)
-	assert_int(k.grund_schwere(2, &"kai")).is_equal(600)
+	assert_int(k.grund_schwere(2, &"kai")).is_equal(2000)
 	assert_int(k.grund_schwere(2, &"umstieg")).is_equal(0)
-	assert_str(k.grundsatz(&"bei_stau")).is_equal("voll_laden")
+	assert_str(k.grundsatz(&"bei_stau")).is_equal("kurz_laden")
