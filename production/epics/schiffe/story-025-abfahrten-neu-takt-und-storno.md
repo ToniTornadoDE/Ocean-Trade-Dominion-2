@@ -1,12 +1,12 @@
 # Story 025: Abfahrten neu planen bei Taktwechsel und Storno
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -36,7 +36,7 @@ Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung,
 
 - [ ] **AC-28** GIVEN Stufe 1, `letzte_gefahren` beider Richtungen 1794100000, Wartende S1 `hin` auf 1794143200, S2 `hin` auf 1794186400, S3 `zurueck`, alle mit `planungsnummer` 4, WHEN in Sekunde 1794110000 `takt_setzen` auf Stufe 3 angenommen ist, THEN kommen `abfahrten_neu(L, hin, 2)` und `abfahrten_neu(L, zurueck, 1)` genau einmal; S1 hat 1794121600, S2 1794143200, S3 1794121600, alle `planungsnummer` 5. Bei 1794143200 legt nur S2 ab, das alte Ereignis von S1 tut nichts, bei 1794186400 geschieht nichts, E bleibt unverändert, und die Zuordnung folgt bisheriger `t_abfahrt`, dann `quelle`, unabhängig von der Einfügefolge.
 - [ ] **AC-29** GIVEN S1 Am Kai an Hafen 1 mit Liegezeitende T + 1000 und `letzte_abfahrt` `hin` T, WHEN bei T + 100 von Stufe 3 auf Stufe 1 gewechselt wird, THEN ist S1 nicht unter den wartenden Schiffen, seine `planungsnummer` bleibt, und bei T + 1000 reserviert es T + 43200.
-- [ ] **AC-30 (Teil Übernahme)** GIVEN der Storno aus Story 022, WHEN `abfahrt_storniert` die neuen Zeiten liefert, THEN übernimmt S1 seine Zeit mit erhöhter `planungsnummer` und legt dort genau einmal ab.
+- [x] **AC-30 (Teil Übernahme)** GIVEN der Storno aus Story 022, WHEN `abfahrt_storniert` die neuen Zeiten liefert, THEN übernimmt S1 seine Zeit mit erhöhter `planungsnummer` und legt dort genau einmal ab.
 
 ---
 
@@ -60,6 +60,8 @@ Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung,
 
 - `src/systeme/schiffe/schiffe_abfahrten_neu.gd`
 - `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `src/systeme/schiffe/schiffe_zuteilung.gd` (Teil AC-30: `_stornieren` übernimmt die Zeiten)
+- `tests/integration/schiffe/schiffe_senken_anwenden_test.gd` (Teil AC-30: Fake liefert Zeiten)
 - `tests/integration/schiffe/schiffe_abfahrten_neu_test.gd`
 
 ---
@@ -85,3 +87,9 @@ Bei `takt_geaendert` ruft das System je Richtung `abfahrten_neu(linie, richtung,
 - Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-022-senken-anwenden-und-linie-bedient.md`; `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`, `production/epics/liniennetz/story-015-abfahrten-neu-taktwechsel.md`, `production/epics/liniennetz/story-017-abfahrt-storniert.md` (`takt_geaendert`, `abfahrten_neu`, `abfahrt_storniert`)
 - Unlocks: `story-027-phasen-und-kommandosekunde.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+
+## Completion Notes (Teil AC-30, Übernahme nach `abfahrt_storniert`)
+**Stand**: Teil 1 von 2. Status bleibt In Progress: AC-28 und AC-29 (`takt_geaendert`, `abfahrten_neu`, `schiffe_abfahrten_neu.gd`) sind offen.
+**Criteria**: AC-30 (Teil Übernahme) belegt durch `test_ac30_uebernahme_der_zeiten_aus_abfahrt_storniert` und `test_ac30_lieferung_falscher_laenge_aendert_nichts_und_meldet_fehler` in `tests/integration/schiffe/schiffe_senken_anwenden_test.gd` (vorher rot gesehen). Gesamtsuite 3033 Tests, 0 Fehler, Exit 0.
+**Own calls**: Wartende der Richtung werden nach `t_abfahrt`, dann `quelle` sortiert und bekommen die gelieferten Zeiten der Reihe nach; `planungsnummer` +1. Leere Lieferung ändert nichts (Fakes ohne Zeiten); andere Länge ändert nichts und meldet `schiffe_storno_zeiten_unpassend`. Die Zusammenführung von `_unzuteilen` und `SchiffeAusscheidenEnde.beenden` blieb aus (`_unzuteilen` enthält Warteschlange und Zähler, nicht klein).
+**Reviewed by**: self (code-review und story-done Phasen, kein Helper), APPROVED.

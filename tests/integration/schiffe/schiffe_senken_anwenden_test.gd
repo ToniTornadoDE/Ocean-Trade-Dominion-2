@@ -36,11 +36,12 @@ class ReservierFake extends "res://tests/fixtures/schiffe/liniennetz_api_fake.gd
 		erfolge.append({"linie": linie, "richtung": richtung, "t": t_jetzt})
 
 	var stornos: Array[Dictionary] = []
+	## Zeiten, die `abfahrt_storniert` liefert; leer heißt: keine Übernahme.
+	var zeiten: Array[int] = []
 
 	func abfahrt_storniert(linie: int, richtung: Linie.Richtung, n: int, t_jetzt: int) -> Array[int]:
 		stornos.append({"linie": linie, "richtung": richtung, "n": n, "t": t_jetzt})
-		var leer: Array[int] = []
-		return leer
+		return zeiten.duplicate()
 
 	func abfahrt_reservieren(linie: int, richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
 		reservierungen.append({"linie": linie, "richtung": richtung, "t_bereit": t_bereit})
@@ -203,6 +204,48 @@ func test_ac30_senken_um_eins_storniert_einmal_und_s2_altes_ereignis_tut_nichts(
 	assert_int(s1.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
 	assert_int(a.netz.erfolge.size()).is_equal(1)
 	assert_int(a.e.wert).is_equal(0)
+
+
+# AC-30 (Teil Übernahme, Story 025): S2 geht, `abfahrt_storniert` liefert zwei Zeiten; S1 und S3 übernehmen sie in der
+# Reihenfolge `t_abfahrt`, `quelle` mit erhöhter `planungsnummer`; das alte Ereignis von S1 tut nichts, das neue legt einmal ab.
+func test_ac30_uebernahme_der_zeiten_aus_abfahrt_storniert() -> void:
+	var a: Aufbau = _bauen()
+	var s3: Schiff = _schiff(a, 3, SchiffZustand.Wert.WARTET_AUF_ABFAHRT, 1794122000)
+	var s1: Schiff = _schiff(a, 1, SchiffZustand.Wert.WARTET_AUF_ABFAHRT, 1794111600)
+	var s2: Schiff = _schiff(a, 2, SchiffZustand.Wert.WARTET_AUF_ABFAHRT, 1794133200)
+	var altes: Ereignis = null
+	for e: Ereignis in a.haus.geplante_ereignisse():
+		if e.quelle == s1.quelle:
+			altes = e
+	a.netz.zeiten = [1794105600, 1794127200]
+	_setzen(a, 2)
+	assert_int(s2.zustand).is_equal(SchiffZustand.Wert.UNZUGETEILT)
+	assert_int(s1.t_abfahrt).is_equal(1794105600)
+	assert_int(s3.t_abfahrt).is_equal(1794127200)
+	assert_int(s1.planungsnummer).is_equal(4)
+	assert_int(s3.planungsnummer).is_equal(4)
+	a.haus.ereignis_behandeln(altes)
+	assert_int(s1.zustand).is_equal(SchiffZustand.Wert.WARTET_AUF_ABFAHRT)
+	assert_int(a.netz.erfolge.size()).is_equal(0)
+	for e: Ereignis in a.haus.geplante_ereignisse():
+		if e.quelle == s1.quelle:
+			a.register.zeit = e.zeit
+			a.haus.ereignis_behandeln(e)
+	assert_int(s1.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
+	assert_int(a.netz.erfolge.size()).is_equal(1)
+	assert_int(a.e.wert).is_equal(0)
+
+
+# Eine Lieferung mit falscher Länge wird nicht übernommen und als Fehler gemeldet.
+func test_ac30_lieferung_falscher_laenge_aendert_nichts_und_meldet_fehler() -> void:
+	var a: Aufbau = _bauen()
+	var s1: Schiff = _schiff(a, 1, SchiffZustand.Wert.WARTET_AUF_ABFAHRT, 1794111600)
+	_schiff(a, 2, SchiffZustand.Wert.WARTET_AUF_ABFAHRT, 1794133200)
+	a.netz.zeiten = [1794105600, 1794127200]
+	_setzen(a, 1)
+	assert_int(s1.t_abfahrt).is_equal(1794111600)
+	assert_int(s1.planungsnummer).is_equal(3)
+	assert_int(a.e.wert).is_greater(0)
 
 
 # Wer nur aus Wartet auf Kai geht, löst keinen Storno aus (keine reservierte Abfahrt).

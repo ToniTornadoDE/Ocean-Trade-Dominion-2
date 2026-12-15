@@ -15,6 +15,9 @@ const FEHLER_UEBERFUEHRUNG: StringName = &"schiffe_ueberfuehrung_unmoeglich"
 ## Fehlerart: der Zähler der Wartezeit lehnt den Eintritt eines wartenden Schiffs ab.
 const FEHLER_WARTEZEIT: StringName = &"schiffe_wartezeit_eintritt_abgelehnt"
 
+## Fehlerart: `abfahrt_storniert` lieferte eine andere Zahl Zeiten als Wartende; die Zeiten werden nicht übernommen.
+const FEHLER_STORNO_ZEITEN: StringName = &"schiffe_storno_zeiten_unpassend"
+
 var _abschnitt: SchiffeAbschnitt
 var _welt: WeltLeser
 var _regeldaten: SchiffeRegeldaten
@@ -69,7 +72,7 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 ## Am Kai, Überführung und Fährt werden `ausscheidend` (Story 023), behalten Zustand, Zeiten, `planungsnummer` und
 ## geplante Ereignisse und zählen nicht mehr als zugeteilt. Nach allen Abgängen folgt je Richtung,
 ## in der ein Schiff mit reservierter Abfahrt ging, genau ein `abfahrt_storniert(linie, richtung, n)` mit `n` gleich
-## der Zahl der verbleibenden Wartenden dieser Richtung (die Übernahme der Zeiten ist Story 025). Fällt die Zahl der
+## der Zahl der verbleibenden Wartenden dieser Richtung (die Zeiten daraus übernehmen die Wartenden, Story 025). Fällt die Zahl der
 ## zugeteilten Schiffe auf 0, folgt `linie_bedient(linie, nein)`. Die Regelprüfung ist Sache des Aufrufers.
 func senken(besitzer: int, linie: int, soll: int, zeit: int) -> void:
 	var vorher: int = SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
@@ -112,16 +115,28 @@ func _unzuteilen(s: Schiff, zeit: int) -> void:
 	s.t_abfahrt = Linie.KEINE
 
 
-# Meldet dem Liniennetz die Abgänge der Richtung; `n` ist die Zahl der verbleibenden Wartenden.
+# Meldet dem Liniennetz die Abgänge der Richtung; `n` ist die Zahl der verbleibenden Wartenden. Die gelieferten Zeiten
+# gehören den Wartenden in der Reihenfolge `t_abfahrt`, dann `quelle` (Story 025); jedes Schiff erhöht die `planungsnummer`.
+# Eine leere Lieferung ändert nichts; eine Lieferung anderer Länge meldet [constant FEHLER_STORNO_ZEITEN].
 func _stornieren(besitzer: int, linie: int, richtung: LiniennetzApi.Richtung, zeit: int) -> void:
-	var n: int = 0
 	if _liniennetz == null:
 		return
+	var wartende: Array[Schiff] = []
 	for s: Schiff in _abschnitt.schiffe():
 		if s.linie == linie and s.besitzer == besitzer and s.richtung == richtung \
 				and s.zustand == SchiffZustand.Wert.WARTET_AUF_ABFAHRT:
-			n += 1
-	_liniennetz.abfahrt_storniert(linie, richtung, n, zeit)
+			wartende.append(s)
+	wartende.sort_custom(func(x: Schiff, y: Schiff) -> bool:
+		return x.t_abfahrt < y.t_abfahrt or (x.t_abfahrt == y.t_abfahrt and x.quelle < y.quelle))
+	var zeiten: Array[int] = _liniennetz.abfahrt_storniert(linie, richtung, wartende.size(), zeit)
+	if zeiten.is_empty():
+		return
+	if zeiten.size() != wartende.size():
+		_fehler.call(FEHLER_STORNO_ZEITEN, linie)
+		return
+	for i: int in wartende.size():
+		wartende[i].t_abfahrt = zeiten[i]
+		wartende[i].planungsnummer += 1
 
 
 # Teilt ein unzugeteiltes Schiff zu; false (Schiff bleibt unzugeteilt), wenn die Distanz fehlt.
