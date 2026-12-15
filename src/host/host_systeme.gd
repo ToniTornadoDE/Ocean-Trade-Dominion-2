@@ -1,0 +1,57 @@
+## Baut die Fachsysteme des Spielstarts (host/026, ADR-0003 §2, ADR-0005 §1): je eine Produktionsklasse für jede
+## Stelle der [constant Kern.SYSTEMORDNUNG], in dieser Reihenfolge. Alle Regeldaten-Objekte stammen aus dem
+## [LadeBefund]; fehlt eines (Abschnitt nicht geladen), bleibt die Stelle unbesetzt und [method Kern.starten]
+## lehnt den Start ab. Die Besitzerlisten sind Aufbau der Gründung, keine Regeldaten (siehe Konstanten).
+class_name HostSysteme
+extends RefCounted
+
+## Besitzer mit Konto und Investitionen: 1 ist der Spieler, 2 die KI-Reederei (GDD wirtschaft-und-abrechnung,
+## Abschnitt Besitzer; MVP, `besitzer_anz` 2 in schiffe-und-reisen).
+const BESITZER: Array[int] = [1, 2]
+## KI-Besitzer im MVP (GDD ki-reederei, Regel 1: `besitzer_ki` 1, der Besitzer 2).
+const KI_BESITZER: Array[int] = [2]
+
+
+## Baut die Systeme in der Reihenfolge der Systemordnung aus [param befund]. Fehlt ein Regeldaten-Objekt
+## oder die Welt, lässt die Methode das betroffene System weg.
+static func bauen(befund: LadeBefund, einstellungen: KernEinstellungen) -> Array[Fachsystem]:
+	var systeme: Array[Fachsystem] = []
+	if befund == null or befund.regeln == null:
+		return systeme
+	var welt: WeltLeser = befund.regeln.welt
+	for schluessel: StringName in Kern.SYSTEMORDNUNG:
+		var system: Fachsystem = _bauen(schluessel, befund, einstellungen, welt)
+		if system != null:
+			systeme.append(system)
+	return systeme
+
+
+static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: KernEinstellungen,
+		welt: WeltLeser) -> Fachsystem:
+	match schluessel:
+		&"identitaet":
+			if befund.identitaet_regeldaten != null:
+				return Identitaet.new(befund.identitaet_regeldaten, welt)
+		&"liniennetz":
+			if befund.liniennetz_regeldaten != null:
+				return Liniennetz.new(einstellungen, befund.liniennetz_regeldaten, welt)
+		&"schiffe":
+			if befund.schiffe_regeldaten != null:
+				return SchiffeSystem.new(einstellungen, befund.schiffe_regeldaten, welt)
+		&"engpass":
+			if befund.engpass_regeldaten != null:
+				return Engpass.new(einstellungen, befund.engpass_regeldaten, welt)
+		&"fracht":
+			if befund.fracht_regeln != null:
+				return Fracht.new(einstellungen, befund.fracht_regeln)
+		&"wirtschaft":
+			if befund.wirtschaft_regeldaten != null:
+				return Wirtschaft.new(einstellungen, befund.wirtschaft_regeldaten, welt, null, BESITZER)
+		&"investitionen":
+			return Investitionen.new(BESITZER)
+		&"ki":
+			return KiReederei.new(KI_BESITZER)
+		&"ereignisse":
+			if befund.ereignis_regeln != null:
+				return Ereignisse.new(einstellungen, befund.ereignis_regeln)
+	return null

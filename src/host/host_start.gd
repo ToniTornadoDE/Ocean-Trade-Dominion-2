@@ -24,6 +24,7 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	for system: Fachsystem in systeme:
 		e.kern.modul_registrieren(system)
 	_wirtschaft_anmelden(e.kern, systeme)
+	_apis_anmelden(e.kern, systeme)
 	if not e.kern.starten():
 		_fehler_setzen(e, FEHLER_KERN_START, fehler_senke)
 		return false
@@ -40,6 +41,20 @@ static func _wirtschaft_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void
 	var wirtschaft: Wirtschaft = _wirtschaft_suchen(systeme)
 	if wirtschaft != null:
 		kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", wirtschaft.api())
+
+
+# Meldet die APIs der Fachsysteme an, die andere in `apis_verdrahten` holen (ADR-0005 §8, Matrix): Liniennetz,
+# Schiffe, Engpass und Fracht. Stubs und andere Klassen melden nichts an.
+static func _apis_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void:
+	for system: Fachsystem in systeme:
+		if system is Liniennetz:
+			kern.api_anmelden(&"liniennetz", &"LiniennetzApi", (system as Liniennetz).api())
+		elif system is SchiffeSystem:
+			kern.api_anmelden(&"schiffe", &"SchiffeApi", (system as SchiffeSystem).api())
+		elif system is Engpass:
+			kern.api_anmelden(&"engpass", &"EngpassApi", (system as Engpass).api())
+		elif system is Fracht:
+			kern.api_anmelden(&"fracht", &"FrachtApi", (system as Fracht).api())
 
 
 # Setzt die WirtschaftApi an Engpass (host/025 AC-3); Engpass holt sie nicht selbst (Matrix, ADR-0005 §8).

@@ -102,6 +102,10 @@ class Eingaben extends RefCounted:
 	var sichtbarkeit_log: Callable = Callable()
 	## `func() -> int` in ms für den Zähler sichtbarer Zeit; ungültig heißt `Time.get_ticks_msec`.
 	var sichtbar_uhr_ms: Callable = Callable()
+	## `true`: Der Host baut die Fachsysteme aus dem [LadeBefund] ([HostSysteme]) und startet sie über
+	## [HostStart] (host/026), das ist der echte Spielstart. `false` (Vorgabe, bis der Einstieg es setzt):
+	## Der Host ruft weder Systeme noch `Kern.starten`; ältere Tests der Verdrahtung brauchen das.
+	var systeme_starten: bool = false
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -243,6 +247,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
+	if eingaben.systeme_starten:
+		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen), e.befund.regeln.welt, eingaben.fehler_senke)
 	_takt_bauen(e, eingaben, host_werte)
 	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
