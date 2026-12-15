@@ -109,8 +109,26 @@ Keine zwei Bahnen schreiben dieselbe Datei. Host-Teile anderer Stories laufen in
 ## Definition of Done
 
 - [ ] Must Have erledigt: S18-01, S18-05, S18-07, S18-10, S18-14, S18-18, S18-20
-- [ ] Alle Logic- und Integration-Stories mit grünen Tests; Suite 0 Fehler
+- [x] Alle Logic- und Integration-Stories mit grünen Tests; Suite 0 Fehler
 - [ ] QA-Plan, Smoke-Check, `/team-qa sprint`
 - [ ] `fracht/026` Complete nach S18-G oder ausdrücklicher Entscheidung des technical-director
 - [ ] Retained Screenshot in `production/qa/evidence/` für jede Story mit sichtbarer Änderung
-- [ ] `story_graph.py` weiter 0 Zyklen
+- [x] `story_graph.py` weiter 0 Zyklen
+
+## Abschluss (2026-12-15)
+
+**Sprintziel nicht erreicht.** `simulationskern/057` bleibt Ready, weil die Freigabe des ADR-0005-Nachtrags §3/§8 (V1) fehlt. `fracht/026` bleibt In Progress, weil der Geräteblock S18-G zum zwölften Mal nicht lief. Die Host-Verdrahtung von Ereignisse (`ereignisse/008` AC-B1) ist geliefert.
+
+- **Bearbeitet und Complete:** **54 Story-Dateien** (Vorgabe „etwa 56“; gezählt aus dem Status der Story-Dateien zwischen `125937d5` und `b54fb8d1`). Gesamtstand 277 von 344 Complete (223 + 54).
+- **Geplant und Complete (18):** ereignisse/008, 010, 011, 012; engpass/012, 013, 014, 019, 022; fracht/015, 016, 018, 024; liniennetz/027; brennpunkte/002; schiffe/013, 014, 015.
+- **Vorgezogen und Complete (36):** brennpunkte/003 bis 010, 013, 014; engpass/016, 017, 018, 020, 021, 023, 027, 029; ereignisse/009, 013, 014, 015, 016; fracht/017, 019 bis 023; schiffe/030; wirtschaft/009, 014, 015, 016, 024, 025.
+- **Nicht Complete:** simulationskern/057 (V1); schiffe/016 In Progress (AC-B1 Austritt gehört zu schiffe/017); host/019 In Progress (AC-2 am Gerät); host/022, 023 In Progress (Testbau bereit, Gerätenachweis offen); simulationskern/043 In Progress; fracht/029 Ready (hängt an der Schiffe-Kette); host/021 nicht begonnen (hängt an host/020).
+- **Neu angelegt:** simulationskern/058 (Blocked, ADR-0005-Nachtrag §1 offen).
+- **Aufgaben:** S18-13 erledigt (`888e64a2`, `8ac94903`); S18-23 erledigt (Notiz `kai_freigeben` in schiffe/019); S18-02 belegt über `tests/integration/schiffe/schiffe_startweg_test.gd` (schiffe/016 AC-B2); S18-03: `stammobjekt_vergeben` kommt in `tests/integration/simulationskern/simulationskern_gruendung_stammobjekt_test.gd` vor; ob dort der Fehlerweg geprüft wird, ist nicht einzeln nachgeprüft.
+- **Suite:** Gesamtlauf des Koordinators am 2026-12-15: 2877 Tests, 0 Fehler, Exit 0 (Sprint 17: 2471).
+- **Review:** unabhängig, technical-director, 2026-12-15: **APPROVED WITH NOTES**. HOCH: `LesesichtRegister.sicht()` liefert in Produktion null; `ladung_holen`, Wegplan, Schiffe-Sichten und die Engpass-Invariante sind im echten Kern unwirksam und nur über `lesesichten_setzen` in Tests belegt. MITTEL: fremde konkrete Klassen trotz ADR-0005 §8 (Brennpunkte, Fracht), kein systemweiter §8-Scan. NIEDRIG: flache Kopie in `fracht_lesesicht.gd:49`; GDD Fracht Z. 228 und Doc `fracht.gd:716` sagen F statt E; Kopierkosten in `schiffe_lesesicht.gd:48`. Alle Punkte sind in Sprint 19 eingeplant.
+- **Sprintende-Befunde:** als Stories (`simulationskern/059` bis `061`, `host/024`, `025`, `weltdaten/028`, `029`, `schiffe/036`, `liniennetz/029`, `fracht/031`, `engpass/035`, `036`, `brennpunkte/019`, `020`) oder Aufgaben in `sprint-019.md`. `brennpunkte/011` ist gesperrt, bis ein ADR-0005-§7-Nachtrag geschrieben und freigegeben ist.
+- **Graph:** 344 Stories, 6 Epic-Kanten, 0 Zyklen (vor dem Anlegen für Sprint 19).
+- **Commits:** 67, von `125937d5` (ausschließlich) bis `b54fb8d1`.
+- **Offen in der DoD:** Must Have unvollständig (S18-01); QA-Plan, Smoke-Check und `/team-qa` sind nicht gelaufen; `fracht/026` offen; Geräteblock nicht gelaufen.
+- **Geschwindigkeit:** 54 Story-Dateien, davon 36 vorgezogen. Der Sprint hat den freien Vorrat abgearbeitet; die Zahl ist kein Maß für Sprint 19.
