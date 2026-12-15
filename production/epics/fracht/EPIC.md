@@ -77,7 +77,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 025 | Determinismus und Nachholen | Integration | Ready | ADR-0001, ADR-0008 |
 | 026 | Speichern, Laden und Fork | Integration | Ready | ADR-0002, ADR-0001 |
 | 027 | Integration mit Schiffe: Laden, Teilen und Rückgabe | Integration | Complete | ADR-0005, ADR-0008 |
-| 028 | Integration: Umladen, Konkurrenz und Audio-Stille | Integration | In Progress | ADR-0005, ADR-0008 |
+| 028 | Integration: Umladen, Konkurrenz und Audio-Stille | Integration | Complete | ADR-0005, ADR-0008 |
 | 029 | Integration: Wegplan mit Liniennetz und Schiffe | Integration | Ready | ADR-0005 |
 | 030 | Fracht meldet Fehlaufrufe über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 | 031 | Fracht ohne fremde Klassen, tiefe Kopie in der Lesesicht, Zählung E | Logic | Complete | ADR-0005 |
