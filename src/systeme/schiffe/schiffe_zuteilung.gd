@@ -66,7 +66,8 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 
 ## Senkt die Zahl der zugeteilten Schiffe von [param linie] auf [param soll] zur Sekunde [param zeit] (Auswahl nach
 ## [ZuteilungAuswahl.senken]). Schiffe in Wartet auf Abfahrt und Wartet auf Kai werden sofort unzugeteilt; Schiffe in
-## Am Kai, Überführung und Fährt markiert Story 023 und bleiben hier unberührt. Nach allen Abgängen folgt je Richtung,
+## Am Kai, Überführung und Fährt werden `ausscheidend` (Story 023), behalten Zustand, Zeiten, `planungsnummer` und
+## geplante Ereignisse und zählen nicht mehr als zugeteilt. Nach allen Abgängen folgt je Richtung,
 ## in der ein Schiff mit reservierter Abfahrt ging, genau ein `abfahrt_storniert(linie, richtung, n)` mit `n` gleich
 ## der Zahl der verbleibenden Wartenden dieser Richtung (die Übernahme der Zeiten ist Story 025). Fällt die Zahl der
 ## zugeteilten Schiffe auf 0, folgt `linie_bedient(linie, nein)`. Die Regelprüfung ist Sache des Aufrufers.
@@ -81,6 +82,7 @@ func senken(besitzer: int, linie: int, soll: int, zeit: int) -> void:
 			if not richtungen.has(s.richtung):
 				richtungen.append(s.richtung)
 		elif s.zustand != SchiffZustand.Wert.WARTET_AUF_KAI:
+			_ausscheiden(s)
 			continue
 		_unzuteilen(s, zeit)
 	richtungen.sort()
@@ -88,6 +90,11 @@ func senken(besitzer: int, linie: int, soll: int, zeit: int) -> void:
 		_stornieren(besitzer, linie, richtung as LiniennetzApi.Richtung, zeit)
 	if vorher > 0 and SchiffszahlPruefung.zugeteilt(_abschnitt, linie) == 0:
 		_fracht.linie_bedient(linie, false)
+
+
+# Markiert ein Schiff als ausscheidend; es behält Linie, Zustand, Zeiten und `planungsnummer` (Ende: Story 024).
+func _ausscheiden(s: Schiff) -> void:
+	s.ausscheidend = true
 
 
 # Verlässt die Warteschlange (`kai_verlassen`, Zähler), gibt die Posten zurück und macht das Schiff unzugeteilt.
