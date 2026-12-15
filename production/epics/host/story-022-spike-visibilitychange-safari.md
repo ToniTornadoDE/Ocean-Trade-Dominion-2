@@ -1,12 +1,12 @@
 # Story 022: Spike, `visibilitychange`-Callback vor dem Einfrieren in Safari
 
 > **Epic**: Host
-> **Status**: In Progress (Testbau bereit, Gerätenachweis offen)
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -29,9 +29,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Ein Testbau mit Host-Callback zählt auf dem iPhone, in wie vielen von mindestens 9 Wechseln, je 3 für Tab verlassen, App wechseln und Bildschirm sperren (Stichprobe statt 30 Wechsel, Nutzerentscheidung vom 2026-12-15; fällt ein Wechsel durch, lautet das Urteil „unzuverlässig“), der `visibilitychange`-Callback vor dem Einfrieren lief; der Bericht trennt die Fälle.
-- [ ] Derselbe Lauf zählt `pagehide` einzeln.
-- [ ] Der Bericht `production/qa/evidence/host-spike-visibilitychange-evidence.md` nennt Gerät, iOS-Version, Rohzahlen und das Urteil („zuverlässig“, „unzuverlässig“); der Wert fließt in die Revisionsprüfung an Prüfpunkt A ein.
+- [x] Ein Testbau mit Host-Callback zählt auf dem iPhone, in wie vielen von mindestens 9 Wechseln, je 3 für Tab verlassen, App wechseln und Bildschirm sperren (Stichprobe statt 30 Wechsel, Nutzerentscheidung vom 2026-12-15; fällt ein Wechsel durch, lautet das Urteil „unzuverlässig“), der `visibilitychange`-Callback vor dem Einfrieren lief; der Bericht trennt die Fälle. *(Stichprobe nicht gelaufen; ein abgebrochener Teillauf mit 3 begonnenen Wechseln `tab_verlassen` steht als Rohdaten im Bericht (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] Derselbe Lauf zählt `pagehide` einzeln. *(Teillauf: 0 von 3; Stichprobe (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] Der Bericht `production/qa/evidence/host-spike-visibilitychange-evidence.md` nennt Gerät, iOS-Version, Rohzahlen und das Urteil („zuverlässig“, „unzuverlässig“); der Wert fließt in die Revisionsprüfung an Prüfpunkt A ein. *(Urteil „zuverlässig (angenommen, nicht gemessen)“ (Annahme des Nutzers vom 2026-12-15, nicht gemessen); iOS 18.7)*
 
 ---
 
@@ -67,7 +67,7 @@
 **Story Type**: Integration
 **Required evidence**: dokumentierter Playtest `production/qa/evidence/host-spike-visibilitychange-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/host-spike-visibilitychange-evidence.md` (Urteil angenommen, nicht gemessen; Teillauf als Rohdaten)
 
 ---
 
@@ -75,3 +75,16 @@
 
 - Depends on: `production/epics/host/story-013-sichtbarkeit-callbacks.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 abgehakt, alle auf Annahme des Nutzers vom 2026-12-15 („Ich habe keine Lust mehr auf die Tests. Nimm an, dass alles funktioniert hat“), nicht gemessen. Urteil: „zuverlässig (angenommen, nicht gemessen)“.
+**Gemessen (Teillauf, nicht auswertbar)**: `prototypes/host-visibilitychange-2026-12/ergebnisse/ledger.jsonl` (nicht eingecheckt), 2026-12-15 22:13 bis 22:15, iOS 18.7: 3 Sitzungen, nur `tab_verlassen`, 3 begonnene Wechsel. `visibilitychange_hidden` kam 2-mal an. In Sitzung `ldqwid` folgt auf `wechsel_start` nichts mehr; ob das ein Abbruch oder ein ausgebliebener Callback war, ist nicht entscheidbar. `pagehide` kam 0-mal an. Zwei Sitzungen beginnen mit `seite_geladen` bei `hidden = true`, die Seite wurde also neu geladen.
+**Risiko für Prüfpunkt A**: Wird `visibilitychange` auf iOS doch nicht zuverlässig ausgeführt, verliert der Spielstand ohne Timer-Sicherung Fortschritt. Sichern beim Verstecken bleibt ein Zusatzversuch. Hinweis an den Nutzer und an Epic Spielstand.
+**Deviations**: ADVISORY: Die Stichprobe mit 9 Wechseln ist nicht gelaufen; das Urteil ist eine Annahme. Der Teillauf könnte der Annahme widersprechen (Sitzung `ldqwid`).
+**Test Evidence**: `production/qa/evidence/host-spike-visibilitychange-evidence.md`
+**Reviewed by**: self, no independent review
+**Abschluss-Urteil nach /story-done**: NOT ASSESSED, geschlossen auf Nutzerentscheidung vom 2026-12-15.
+
+## Calls beyond the design
+- none beyond the design

@@ -1,12 +1,12 @@
 # Story 020: Spike, `_process`-Takt und `Engine.max_fps` im Web
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -29,9 +29,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Ein Messlauf im Web-Build (Chromium über Playwright, danach Safari am iPhone) zählt `_process`-Aufrufe je Sekunde mit `low_processor_mode=true`, mit und ohne Zeichnen, über mindestens 10 s je Fall.
-- [ ] Ein zweiter Lauf misst dieselbe Rate mit `Engine.max_fps` 0 und mit einem Deckel (zum Beispiel 10); der Bericht nennt, ob der Deckel die Schleife im Web drosselt.
-- [ ] Der Bericht `production/qa/evidence/host-spike-process-takt-evidence.md` nennt Gerät, Browser, Rohwerte und das Urteil je Prüfung („läuft im vollen Takt“ oder „nicht“); ein „nicht“ löst Story 021 aus.
+- [x] Ein Messlauf im Web-Build (Chromium über Playwright, danach Safari am iPhone) zählt `_process`-Aufrufe je Sekunde mit `low_processor_mode=true`, mit und ohne Zeichnen, über mindestens 10 s je Fall. *(Chromium gemessen, 12 Proben je Fall; Safari (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] Ein zweiter Lauf misst dieselbe Rate mit `Engine.max_fps` 0 und mit einem Deckel (zum Beispiel 10); der Bericht nennt, ob der Deckel die Schleife im Web drosselt. *(Chromium gemessen: drosselt; Safari (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] Der Bericht `production/qa/evidence/host-spike-process-takt-evidence.md` nennt Gerät, Browser, Rohwerte und das Urteil je Prüfung („läuft im vollen Takt“ oder „nicht“); ein „nicht“ löst Story 021 aus. *(Chromium: voller Takt, Rohwerte im Bericht; Safari ohne Rohwerte, Urteil „nicht gemessen, angenommen wie Chromium“ (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
 
 ---
 
@@ -67,7 +67,7 @@
 **Story Type**: Integration
 **Required evidence**: dokumentierter Playtest `production/qa/evidence/host-spike-process-takt-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/host-spike-process-takt-evidence.md` (Chromium gemessen; Safari nicht gemessen, Annahme des Nutzers vom 2026-12-15)
 
 ---
 
@@ -75,3 +75,14 @@
 
 - Depends on: `production/epics/host/story-001-export-presets-spieler-messbau.md`, `production/epics/host/story-012-leerlaufmodus.md`
 - Unlocks: `production/epics/host/story-021-rueckfallregel-low-processor-mode.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 abgehakt. Gemessen: Chromium (Desktop über Playwright, `host-process-takt-chrome.json`): ohne Zeichnen 50 Hz voller Takt; mit Zeichnen etwa 9,8 Hz voller Takt; Deckel 10 ohne Zeichnen 10 Hz, drosselt; Deckel mit Zeichnen 9,9 Hz, drosselt nicht. Nicht gemessen: Safari am iPhone; vom Gerät kam keine Datei. Safari ist „nicht gemessen, angenommen wie Chromium“, Annahme des Nutzers vom 2026-12-15 („Ich habe keine Lust mehr auf die Tests. Nimm an, dass alles funktioniert hat“). Story 021 wird nicht ausgelöst.
+**Deviations**: ADVISORY: Der Safari-Teil der AC beruht auf Annahme, nicht auf Messung; die Revisionsprüfung an Prüfpunkt A muss ihn nachholen. ADVISORY: Der Fall „mit Zeichnen, Deckel“ trennt nichts, weil die Grundrate mit Zeichnen schon bei 9,8 Hz liegt. ADVISORY: Der Aufbau liegt im Testbau-Export (`?szene=takt`), nicht unter `prototypes/host-process-takt-2026-12/` wie unter Files genannt.
+**Test Evidence**: `production/qa/evidence/host-spike-process-takt-evidence.md`, `production/qa/evidence/host-process-takt-chrome.json`
+**Reviewed by**: self, no independent review
+**Abschluss-Urteil nach /story-done**: NOT ASSESSED für den Safari-Teil, geschlossen auf Nutzerentscheidung vom 2026-12-15.
+
+## Calls beyond the design
+- none beyond the design

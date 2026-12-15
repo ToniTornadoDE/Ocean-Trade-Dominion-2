@@ -1,0 +1,56 @@
+{
+  "ergebnis": {
+    "arten": [
+      {
+        "anzahl": 31,
+        "art": "ereignis_planen",
+        "maximum_us": 1000,
+        "mittel_us": -1,
+        "summe_us": 5000
+      },
+      {
+        "anzahl": 6865,
+        "art": "fracht_entsteht",
+        "maximum_us": 1000,
+        "mittel_us": 339,
+        "summe_us": 2333000
+      },
+      {
+        "anzahl": 30,
+        "art": "nachfrage_wandel",
+        "maximum_us": 1000,
+        "mittel_us": -1,
+        "summe_us": 3000
+      },
+      {
+        "anzahl": 29,
+        "art": "ereignis_beginn",
+        "maximum_us": 1000,
+        "mittel_us": -1,
+        "summe_us": 1000
+      },
+      {
+        "anzahl": 28,
+        "art": "ereignis_ende",
+        "maximum_us": 0,
+        "mittel_us": -1,
+        "summe_us": 0
+      }
+    ],
+    "durchgefallen": [],
+    "e": 0,
+    "einreihen": {
+      "anzahl": 6983,
+      "maximum_us": 1000,
+      "summe_us": 190000
+    },
+    "sonde_vorhanden": true,
+    "startfehler": [],
+    "tage": 30,
+    "umgebung": "safari",
+    "urteil": "UNTER c_max_us",
+    "welt_seed": 20261215
+  },
+  "versuch": "fracht30-safari-1797366190",
+  "server_ts": "2026-12-15T21:23:10.541017"
+}

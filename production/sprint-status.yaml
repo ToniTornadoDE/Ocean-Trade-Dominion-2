@@ -1143,11 +1143,11 @@ stories:
     name: "[iPhone] Golden-Run in Chrome, Safari und headless (Geräteblock S10-G)"
     file: "production/epics/simulationskern/story-043-golden-run.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-15"
   - id: "liniennetz-005"
     name: "Modulhülle Liniennetz, LiniennetzApi und Anmeldung beim Kern"
     file: "production/epics/liniennetz/story-005-modulhuelle-api-und-anmeldung.md"
@@ -2099,10 +2099,11 @@ stories:
     name: "Spike, _process-Takt und Engine.max_fps im Web"
     file: "production/epics/host/story-020-spike-process-takt-und-max-fps.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-13; Bahn P; Übertrag Sprint 18"
+    completed: "2026-12-15"
   - id: "engpass-008"
     name: "kai_anfragen"
     file: "production/epics/engpass/story-008-kai-anfragen.md"
@@ -2123,10 +2124,11 @@ stories:
     name: "Spike, 30-Hz-Takt im iOS-Stromsparmodus"
     file: "production/epics/host/story-023-spike-stromsparmodus-30hz.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Geräteblock S18-G (vorher S10-G); Nutzer bedient das iPhone"
+    completed: "2026-12-15"
 
   # --- Sprint 17, Abschluss 2026-12-14 ---
   # Abgleich mit den Story-Dateien (Quelle der Wahrheit) nach Commit 2123b44b: 342 Story-Dateien, 223 Complete, 115 Ready, 4 In Progress
@@ -2450,18 +2452,20 @@ stories:
     name: "Spike, visibilitychange-Callback vor dem Einfrieren in Safari"
     file: "production/epics/host/story-022-spike-visibilitychange-safari.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "Geräteblock S18-G; Nutzer bedient das iPhone"
+    completed: "2026-12-15"
   - id: "fracht-029"
     name: "Integration: Wegplan mit Liniennetz und Schiffe"
     file: "production/epics/fracht/story-029-integration-wegplan-mit-liniennetz-und-schiffe.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "AC-B2 als S18-06 in Bahn H; AC-B1 im Geräteblock S18-G; Story erst nach fracht-016 und fracht-023 abschließbar"
+    completed: "2026-12-15"
 
   # --- Sprint 18, Nachtrag beim Abschluss am 2026-12-15: vorgezogen und Complete, bisher ohne Eintrag ---
   - id: "brennpunkte-003"

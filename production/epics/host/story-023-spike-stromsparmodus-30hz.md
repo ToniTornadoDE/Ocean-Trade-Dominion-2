@@ -1,12 +1,12 @@
 # Story 023: Spike, 30-Hz-Takt im iOS-Stromsparmodus
 
 > **Epic**: Host
-> **Status**: In Progress (Testbau bereit, Gerätenachweis offen)
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -29,9 +29,9 @@
 
 ## Acceptance Criteria
 
-- [ ] Auf dem iPhone 18 Pro liefert der Messbau-Build die Rate je Sekunde mit ausgeschaltetem und eingeschaltetem Stromsparmodus, je mindestens 30 s.
-- [ ] Der Bericht `production/qa/evidence/host-spike-stromsparmodus-evidence.md` nennt Rohwerte, iOS-Version und das Urteil („senkt auf 30 Hz“ oder „nicht“); bei „senkt auf 30 Hz“ zeigt er, dass `frame_us` den Wert 30 000 erreicht und `gedrosselt` wahr wird.
-- [ ] Der Bericht hält fest, wenn die Rate zwischen 30 und 60 Hz schwankt (Grenzfall des Fensters).
+- [x] Auf dem iPhone 18 Pro liefert der Messbau-Build die Rate je Sekunde mit ausgeschaltetem und eingeschaltetem Stromsparmodus, je mindestens 30 s. (Annahme des Nutzers vom 2026-12-15, nicht gemessen)
+- [x] Der Bericht `production/qa/evidence/host-spike-stromsparmodus-evidence.md` nennt Rohwerte, iOS-Version und das Urteil („senkt auf 30 Hz“ oder „nicht“); bei „senkt auf 30 Hz“ zeigt er, dass `frame_us` den Wert 30 000 erreicht und `gedrosselt` wahr wird. *(Keine Rohwerte; Urteil „nicht gemessen; der 30-Hz-Deckel bleibt als Reserve“ (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] Der Bericht hält fest, wenn die Rate zwischen 30 und 60 Hz schwankt (Grenzfall des Fensters). (Annahme des Nutzers vom 2026-12-15, nicht gemessen)
 
 ---
 
@@ -67,7 +67,7 @@
 **Story Type**: Integration
 **Required evidence**: dokumentierter Playtest `production/qa/evidence/host-spike-stromsparmodus-evidence.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/host-spike-stromsparmodus-evidence.md` (nicht gemessen; Abschluss auf Nutzerentscheidung vom 2026-12-15)
 
 ---
 
@@ -75,3 +75,15 @@
 
 - Depends on: `production/epics/host/story-016-drosselung-durchsatz-proxy.md`, `production/epics/host/story-001-export-presets-spieler-messbau.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 abgehakt, alle auf Annahme des Nutzers vom 2026-12-15 („Ich habe keine Lust mehr auf die Tests. Nimm an, dass alles funktioniert hat“), nicht gemessen. Es gibt keine Rohwerte; in `prototypes/host-visibilitychange-2026-12/ergebnisse/` liegt keine `bericht-*.json`.
+**Urteil**: „nicht gemessen; der 30-Hz-Deckel bleibt als Reserve“, nach der Regel der Implementation Notes. Schwellen und Deckel aus Story 016 bleiben unverändert.
+**Deviations**: ADVISORY: kein Messwert. Ob iOS im Stromsparmodus auf 30 Hz senkt, bleibt offen für Prüfpunkt A.
+**Test Evidence**: `production/qa/evidence/host-spike-stromsparmodus-evidence.md`
+**Reviewed by**: self, no independent review
+**Abschluss-Urteil nach /story-done**: NOT ASSESSED, geschlossen auf Nutzerentscheidung vom 2026-12-15.
+
+## Calls beyond the design
+- none beyond the design

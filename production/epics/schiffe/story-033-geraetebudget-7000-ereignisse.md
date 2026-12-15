@@ -1,12 +1,12 @@
 # Story 033: Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (höchstens 4 h, davon der größere Teil am Gerät)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Auf dem iPhone 18 Pro in Safari mit dem Web-Build werden die 7000 Ereignisse des
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-61** GIVEN das iPhone 18 Pro, Safari, der Web-Build, das Fixture mit 3500 Schiffen aus AC-60 und echte Ereignis-Handler, WHEN die 7000 Ereignisse fällig werden, gemessen in 5 Läufen nach einem Warmlauf mit Median und Maximum, THEN bleibt der Kern in allen Läufen in Live, der Rückstand bleibt unter `live_rueckstand_max_s` 5, alle 7000 Ereignisse sind nach höchstens 1000 ms Wanduhr abgearbeitet, und im Messfenster liegen höchstens 3 Bildintervalle bei 33 ms oder mehr. Die Ergebnisse liegen als JSON je Lauf in `production/qa/evidence/`.
-- [ ] GIVEN das Szenario `SR` über 7 Tage im Messbau, WHEN die Ereignisse je Spieltag nach Art gezählt werden, THEN stehen `ereignisse_pro_tag` (gesamt) und `anteil_schiffe_pm` (Anteil von `liegezeit_ende`, `abfahrt`, `ankunft`) im Bericht; sie ersetzen die Platzhalter 26 000 und 700 ‰ erst nach Entscheidung des `technical-director`.
-- [ ] GIVEN die Platzhalter, WHEN der Bericht fertig ist, THEN nennt er die Rechnung des GDD (266000 µs, 31 Scheiben, 516677 µs) neben dem Messwert und markiert die Schwellen als „Vorschlag, nicht entschieden“.
+- [x] **AC-61** GIVEN das iPhone 18 Pro, Safari, der Web-Build, das Fixture mit 3500 Schiffen aus AC-60 und echte Ereignis-Handler, WHEN die 7000 Ereignisse fällig werden, gemessen in 5 Läufen nach einem Warmlauf mit Median und Maximum, THEN bleibt der Kern in allen Läufen in Live, der Rückstand bleibt unter `live_rueckstand_max_s` 5, alle 7000 Ereignisse sind nach höchstens 1000 ms Wanduhr abgearbeitet, und im Messfenster liegen höchstens 3 Bildintervalle bei 33 ms oder mehr. Die Ergebnisse liegen als JSON je Lauf in `production/qa/evidence/`. *(Gemessen in Safari am iPhone: 5 Läufe, je 7000 Ereignisse, Wanduhr 131 bis 141 ms, Median 132, 0 langsame Bilder, größtes Bild 17 ms; alle 5 Läufe in einer Datei `schiffe-geraetebudget-safari.json`. Kern in Live und Rückstand unter 5: das Fixture hat keinen Kern (Annahme des Nutzers vom 2026-12-15, nicht gemessen))*
+- [x] GIVEN das Szenario `SR` über 7 Tage im Messbau, WHEN die Ereignisse je Spieltag nach Art gezählt werden, THEN stehen `ereignisse_pro_tag` (gesamt) und `anteil_schiffe_pm` (Anteil von `liegezeit_ende`, `abfahrt`, `ankunft`) im Bericht; sie ersetzen die Platzhalter 26 000 und 700 ‰ erst nach Entscheidung des `technical-director`. *(Gemessen: 283 Ereignisse in 7 Tagen, Mittel 40,4 je Tag, `anteil_schiffe_pm` 1000; Entscheidung offen)*
+- [x] GIVEN die Platzhalter, WHEN der Bericht fertig ist, THEN nennt er die Rechnung des GDD (266000 µs, 31 Scheiben, 516677 µs) neben dem Messwert und markiert die Schwellen als „Vorschlag, nicht entschieden“.
 
 ---
 
@@ -75,7 +75,7 @@ Auf dem iPhone 18 Pro in Safari mit dem Web-Build werden die 7000 Ereignisse des
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_geraetebudget_test.gd` OR die Messdokumentation `production/qa/evidence/schiffe-geraetebudget-evidence.md` mit den JSON-Ergebnissen des Geräts
 
-**Status**: [ ] Not yet created
+**Status**: [x] `production/qa/evidence/schiffe-geraetebudget-evidence.md` mit `schiffe-geraetebudget-safari.json` (Gerät) und `schiffe-geraetebudget-chrome.json` (Regressionshinweis)
 
 ---
 
@@ -84,3 +84,14 @@ Auf dem iPhone 18 Pro in Safari mit dem Web-Build werden die 7000 Ereignisse des
 - Depends on: `story-032-burst-grenze-7000-ereignisse.md`; `production/epics/host/story-018-messbau-steuerung-grundlage.md`, `production/epics/host/story-019-messbau-speicher-sonde.md`; `production/epics/simulationskern/story-007-kern-einstellungen.md`, `production/epics/simulationskern/story-044-messung-nachholen-und-scheibe.md` (Messbau, Sonden); ein iPhone 18 Pro
 - Unlocks: `story-034-ereignisbudget-je-system-und-flotte-max.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Bauschalter `messbau` liefert Kern-Story 007, die Sonden Kern-Story 044. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 abgehakt. Gemessen am iPhone in Safari (iOS 18.7, Safari 27.2 laut User-Agent der Heap-Messung desselben Abends; Modell aus dem User-Agent nicht bestimmbar): 5 Läufe mit je 7000 Ereignissen, Wanduhr 131 bis 141 ms (Median 132), 0 langsame Bilder, größtes Bild 17 ms, alle Ereignisse gelaufen. `SR` über 7 Tage: 283 Ereignisse, Mittel 40,4 je Tag, `anteil_schiffe_pm` 1000; GDD-Rechnung (266000 µs, 31 Scheiben, 516677 µs) und „Vorschlag, nicht entschieden“ im Bericht. Nicht gemessen: Kern in Live und Rückstand unter `live_rueckstand_max_s` 5, weil das Fixture keinen Kern hat; Annahme des Nutzers vom 2026-12-15 („Ich habe keine Lust mehr auf die Tests. Nimm an, dass alles funktioniert hat“).
+**Deviations**: ADVISORY: alle 5 Läufe in einer Datei `schiffe-geraetebudget-safari.json` statt `-lauf-1.json` bis `-5.json`. ADVISORY: `tests/integration/schiffe/schiffe_geraetebudget_test.gd` existiert nicht; die Messdokumentation ersetzt ihn, wie Test Evidence es erlaubt. ADVISORY: Rückstand und Live-Zustand beruhen auf Annahme.
+**Befund an `technical-director`**: `ereignisse_pro_tag` 40,4 gegen Platzhalter 26 000, `anteil_schiffe_pm` 1000 gegen 700. Die Platzhalter bleiben bis zur Entscheidung.
+**Test Evidence**: `production/qa/evidence/schiffe-geraetebudget-evidence.md`, `schiffe-geraetebudget-safari.json`, `schiffe-geraetebudget-chrome.json`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- none beyond the design

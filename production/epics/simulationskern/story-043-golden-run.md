@@ -1,7 +1,7 @@
 # Story 043: Golden-Run in Chrome, Safari und headless
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, nur der Aufbau; der iPhone-Lauf zählt als Handzeit)
@@ -34,8 +34,8 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 
 *Aus `design/gdd/simulationskern.md`:*
 
-- [ ] **AC-49** GIVEN der Web-Build, WHEN die Sonde 2^62 + (2^62 − 1), die MurmurHash3-Testvektoren und die Bereichsgrenzen rechnet, THEN sind alle Ergebnisse in beiden Browsern bitgleich zur Headless-Referenz. *(Spike 1: JA, 9 von 9 Sonden.)*
-- [ ] **AC-50** GIVEN drei feste Seeds mit festem Log, WHEN jeder Lauf in beiden Browsern und headless ohne UI rechnet, THEN sind die Prüfsummen je Seed identisch und E ist 0. *(Spike 1: am Ersatzlauf; am Szenario `SZ` nicht gemessen.)*
+- [x] **AC-49** GIVEN der Web-Build, WHEN die Sonde 2^62 + (2^62 − 1), die MurmurHash3-Testvektoren und die Bereichsgrenzen rechnet, THEN sind alle Ergebnisse in beiden Browsern bitgleich zur Headless-Referenz. *(Spike 1: JA, 9 von 9 Sonden.)*
+- [x] **AC-50** GIVEN drei feste Seeds mit festem Log, WHEN jeder Lauf in beiden Browsern und headless ohne UI rechnet, THEN sind die Prüfsummen je Seed identisch und E ist 0. *(Spike 1: am Ersatzlauf; am Szenario `SZ` nicht gemessen.)*
 
 ---
 
@@ -78,7 +78,7 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Required evidence**:
 - Integration: `tests/integration/web/golden_run_headless_test.gd` OR playtest doc — must exist and pass; Browser-Ergebnisse als Ergebnis-JSON in `production/qa/evidence/`
 
-**Status**: [x] Headless-Teil grün (`tests/integration/web/golden_run_headless_test.gd`, 9 Tests). [ ] Browser-Ergebnisse: die Läufe vom 2026-12-15 (`simulationskern-golden-run-{headless,chrome,safari}.json`) sind ENTWERTET (alte Rechnung, siehe Completion Notes) und müssen neu laufen.
+**Status**: [x] Headless-Teil grün (`tests/integration/web/golden_run_headless_test.gd`, 9 Tests). [x] Browser-Ergebnisse nach Commit `40e039bd`: `simulationskern-golden-run-{headless,chrome,safari}.json` stimmen je Seed überein (Safari-Lauf 2026-12-15 21:21:58). Bericht: `production/qa/evidence/simulationskern-golden-run-evidence.md`. Die alte Safari-Datei (19:44, alter Build) ist ersetzt.
 
 ---
 
@@ -105,3 +105,13 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Offen für Complete (AC-49, AC-50)**: Neulauf headless (Evidence-JSON ersetzen), Chrome über Playwright, Safari am iPhone; Vergleich je Seed gegen die neue Referenz. Chrome und Safari stimmen mit der neuen Referenz nicht überein, solange sie nicht neu gelaufen sind.
 **Weiter offen**: keine festgeschriebenen Referenzwerte in der Fixture (schiffe/015, simulationskern/058 können die Folge verschieben).
 **Reviewed by**: self, no independent review
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing, gemessen (AC-49, AC-50). Headless, Chrome (Desktop-Chromium über Playwright, 20:03:42) und Safari am iPhone (iOS 18.7, Safari 27.2 laut User-Agent der Heap-Messung desselben Abends; 21:21:58) liefern je Seed dieselbe Prüfsumme (1: 2300200898415983591; 20261213: 2539061654195117746; 4294967295: 599065849719620370), E = 0, alle neun System-Zähler 0, `breite_64`, Grenzen und 18 MurmurHash3-Vektoren gleich. Keine Annahme des Nutzers nötig.
+**Deviations**: ADVISORY: Die Fixture schreibt keine Referenzwerte fest; nach schiffe/015 oder simulationskern/058 muss der Golden-Run neu laufen. Die ungültige Safari-Datei des alten Builds (19:44) wurde überschrieben.
+**Test Evidence**: `tests/integration/web/golden_run_headless_test.gd`; `production/qa/evidence/simulationskern-golden-run-evidence.md` mit `simulationskern-golden-run-{headless,chrome,safari}.json`
+**Reviewed by**: self, no independent review
+
+## Calls beyond the design
+- Rückstand 0 erzwingt je Sprung das Nachholen; Zusatzsystem `wirtschaft`; Zielzeit 90 000 s; Seed über `identitaet` in der Prüfsumme (siehe Notes oben) · übernommen 2026-12-15, ohne Einzelrückfrage beim Nutzer

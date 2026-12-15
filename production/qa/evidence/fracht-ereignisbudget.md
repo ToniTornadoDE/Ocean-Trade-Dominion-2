@@ -38,3 +38,57 @@ Lauf: `test_acb3_messlauf_wanduhr_30_tage`, `EreignisKostenSonde` mit `messbau =
 - Aussagekraft: Die Werte schwanken um den Faktor 2 bis 4 und stammen vom Debug-Bau eines Desktop-Rechners; sie belegen die Verdrahtung und die Größenordnung, nicht die Grenze am Referenzgerät. Die Sonde mißt den ganzen Aufruf (Behandlung, Folgeereignis, Strom).
 - Verdrahtung belegt (deterministisch, virtuelle Uhr): `test_acb3_sonde_zaehlt_je_ereignisart_mit_virtueller_uhr` (Anzahl je Art gleich Ereignisstrom, Summe 100 µs je Ereignis), `test_acb3_ohne_messbau_keine_werte`.
 - Offen: Prüfung der Grenze am iPhone, übertragen nach fracht/029 AC-B1. Befund an `technical-director`: Mittel über 1 ms je `fracht_entsteht` ist ungewöhnlich hoch; ein Profil steht aus.
+
+## Gerätenachweis am iPhone (fracht/029 AC-B1, 2026-12-15)
+
+Build: Testbau-Export nach Commit `40e039bd`, Szene `?szene=fracht30` (setzt `messbau` selbst), HTTPS.
+30 Spieltage mit dem echten Kern und den echten Systemen, `welt_seed` 20261215, `c_max_us` 2000.
+Gerät: iPhone; das Modell ist aus dem User-Agent nicht bestimmbar. iOS 18.7 und Safari 27.2 laut
+User-Agent der Heap-Messung vom selben Abend (`host-speicher-sonde-iphone.json`); die Datei des
+Laufs trägt keinen User-Agent.
+
+### Gemessen: Safari am iPhone
+
+Rohdatei: `fracht30-safari.json` (Upload `fracht30-safari-1797366190`, 2026-12-15 21:23:10).
+Startfehler keine, Sonde vorhanden, E = 0, `durchgefallen` leer, Urteil der Messseite „UNTER c_max_us“.
+
+| Art | Anzahl | Summe µs | Maximum µs | Mittel µs |
+|---|---|---|---|---|
+| `fracht_entsteht` | 6865 | 2 333 000 | 1000 | 339 |
+| `ereignis_planen` | 31 | 5000 | 1000 | nicht gemessen |
+| `nachfrage_wandel` | 30 | 3000 | 1000 | nicht gemessen |
+| `ereignis_beginn` | 29 | 1000 | 1000 | nicht gemessen |
+| `ereignis_ende` | 28 | 0 | 0 | nicht gemessen |
+| Einreihen | 6983 | 190 000 | 1000 | – |
+
+**Grenze der Aussage:** Safari misst Zeit nur in 1-ms-Schritten; alle Werte sind Vielfache von
+1000 µs. Ein gemessenes Maximum von 1000 µs kann in Wahrheit bis knapp 2000 µs reichen. Es liegt
+zudem unter der Messschwelle `messschwelle_us` 10 000 (ADR-0008: Werte unter 10 ms gelten als nicht
+gemessen). „Maximum unter `c_max_us`“ ist in Safari deshalb **nicht belegbar**; das Urteil der
+Messseite ist grob und nach oben unscharf.
+
+### Gemessen: Chromium (Vergleich)
+
+Rohdatei: `fracht30-chrome.json` (Desktop-Chromium über Playwright, `fracht30-chrome-1797361581`,
+2026-12-15 20:06:21). Gleicher Seed, gleiche Anzahlen.
+
+| Art | Anzahl | Summe µs | Maximum µs | Mittel µs |
+|---|---|---|---|---|
+| `fracht_entsteht` | 6865 | 7 620 100 | 19 000 | 1109 |
+| Einreihen | 6983 | 619 700 | 8300 | – |
+
+Urteil: **DURCHGEFALLEN** (`fracht_entsteht`, Maximum 19 000 µs gegen `c_max_us` 2000).
+
+### Befund an `technical-director`
+
+Derselbe Lauf fällt in Chromium durch (Maximum 19 000 µs, Mittel 1109 µs) und liegt in Safari unter
+der Grenze (Maximum 1000 µs, Mittel 339 µs), wobei Safari die Grenze wegen der 1-ms-Auflösung nicht
+prüfen kann. Nach AC-B1 („sonst Befund an `technical-director`“) geht die Abweichung als Befund
+weiter. Offen: ein Profil von `fracht_entsteht` (schon im Abschnitt oben gefordert) und eine
+Messung, die Spitzen unter 10 ms am Gerät auflöst, etwa über viele Ereignisse aggregiert.
+
+### Nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen
+
+- dass `fracht_entsteht` am Referenzgerät mit dem Maximum unter `c_max_us` 2000 µs bleibt. Der
+  Nutzer hat am 2026-12-15 entschieden: „Ich habe keine Lust mehr auf die Tests. Nimm an, dass alles
+  funktioniert hat“. Das ist eine Annahme, kein Messwert.

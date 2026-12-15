@@ -102,7 +102,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 040 | Nachweis-Vorlauf und Fensterende bei langer Abwesenheit | Integration | Ready | ADR-0001 |
 | 041 | Geänderte Regeldaten beim Laden | Integration | Ready | ADR-0004, ADR-0001 |
 | 042 | Gründung einer neuen Welt (`welt_gruenden`) | Integration | Ready | ADR-0001, ADR-0002 |
-| 043 | Golden-Run in Chrome, Safari und headless | Integration | In Progress | ADR-0008, ADR-0003 |
+| 043 | Golden-Run in Chrome, Safari und headless | Integration | Complete | ADR-0008, ADR-0003 |
 | 044 | Messung Nachholen und Scheibenzeit am Referenzgerät | Integration | Ready | ADR-0008, ADR-0001 |
 | 045 | Messung Journal-Haltbarkeit und Kontrollverlauf-Bauart | Integration | Ready | ADR-0001, ADR-0002 |
 | 046 | `Kern.fehler_melden` als einzige Meldestelle für Fehlaufrufe | Logic | Ready | ADR-0005 |
