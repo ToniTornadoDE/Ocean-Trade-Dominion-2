@@ -125,10 +125,68 @@ Eine Bahn je Dateibereich; keine zwei Bahnen schreiben dieselbe Datei. Das Versc
 
 ## Definition of Done
 
-- [ ] Must Have erledigt: S19-01 (nach V1), S19-02, S19-06, S19-07, S19-08, S19-09, S19-10, S19-11
-- [ ] E2E-Test durch den echten Kern ohne eingespeistes Register grün (mit S19-01)
-- [ ] Alle Logic- und Integration-Stories mit grünen Tests; Suite 0 Fehler
-- [ ] Start mit den echten Regeldaten: kein `ereignisphase_fehlt`, E = 0
+- [x] Must Have erledigt: S19-01 (nach V1), S19-02, S19-06, S19-07, S19-08, S19-09, S19-10, S19-11
+- [ ] E2E-Test durch den echten Kern ohne eingespeistes Register grün (mit S19-01). Beim Abschluss nicht gefunden: `simulationskern/057` belegt das Register mit 4 Integrationstests (AC-10 bis AC-13) und 2 zum `NachweisPort`; einen Test durch den echten Kern über Ankunft, Laden, Abliefern und Erlös nennt keine Story-Datei.
+- [x] Alle Logic- und Integration-Stories mit grünen Tests; Suite 0 Fehler (zuletzt belegt in `simulationskern/043`, Commit `40e039bd`: 3195 Tests, 0 Fehler, Exit 0; beim Abschluss nicht neu gelaufen)
+- [x] Start mit den echten Regeldaten: kein `ereignisphase_fehlt`, E = 0 (`production/qa/smoke-2026-12-15.md`, Abschnitt `weltdaten/029`)
 - [ ] QA-Plan, Smoke-Check, `/team-qa sprint` (S19-A11)
-- [ ] Retained Screenshot in `production/qa/evidence/` für jede Story mit sichtbarer Änderung
-- [ ] `story_graph.py` weiter 0 Zyklen
+- [ ] Retained Screenshot in `production/qa/evidence/` für jede Story mit sichtbarer Änderung (beim Abschluss nicht einzeln geprüft)
+- [x] `story_graph.py` weiter 0 Zyklen
+
+## Abschluss (2026-12-15)
+
+**Sprintziel teilweise erreicht.** Im Kern wirkt die Arbeit von Sprint 18 jetzt: `simulationskern/057` füllt das `LesesichtRegister`; Integrationstests belegen die Sichten von Liniennetz und Schiffe im echten Kern. Der geplante E2E-Test über Ankunft, Laden, Abliefern und Erlös ist in keiner Story-Datei belegt. `engpass/036` und `brennpunkte/020` lesen über das Register. Die Schiffe-Kette ist offen und bis `schiffe/033` geschlossen. Zwei Teile fehlen noch. Erstens läuft das Spiel in Produktion noch nicht über diesen Weg: `Eingaben.systeme_starten` hat keinen Produktionsaufrufer (`host/026`, AC-5), und die Brennpunkte-Adapter sind im Host nicht verdrahtet. Zweitens fehlt der E2E-Test durch den echten Kern. Drittens sind vier Gerätestories offen, und QA-Plan und `/team-qa` sind nicht gelaufen.
+
+- **Bearbeitet und Complete:** **59 Story-Dateien**, gezählt aus dem Status der Story-Dateien zwischen `b54fb8d1` und `a3cab55c`. Gesamtstand **336 von 364 Complete**, 24 Ready, 4 In Progress, 0 Blocked.
+- **Geplant und Complete (20 von 20):** simulationskern/057, 058, 059, 060, 061; host/024, 025; weltdaten/028, 029; schiffe/016, 017, 018, 019, 036; liniennetz/029; fracht/031; engpass/035, 036; brennpunkte/019, 020.
+- **Nachrücker und Complete (4 von 4):** schiffe/020, 022; engpass/025, 028.
+- **Übertrag und Geräteblock, Complete (7):** brennpunkte/011 (nach V2); host/019, 020, 022, 023; simulationskern/043; fracht/029.
+- **Im Sprint angelegt und Complete (6):** host/026, identitaet/001, investitionen/001, ki/001, simulationskern/062, weltdaten/030.
+- **Vorgezogen und Complete (22):** brennpunkte/012, 015, 016; engpass/026, 030 bis 034; fracht/027, 028; schiffe/021, 023 bis 029, 031, 032, 033.
+- **Übertragen (5; 4 Gerät, 1 hängt am Gerätebericht):** fracht/026, spielstand/028, 029, weltdaten/011 (In Progress); host/021 (Ready, schließt laut eigenem AC als „nicht nötig“, weil der Bericht zu host/020 „voller Takt“ sagt). In Sprint 20 bekommt nur host/021 einen Platz; die vier Gerätestories warten auf eine iPhone-Sitzung.
+- **Blockiert:** 0.
+- **Entscheidungen:** V1 freigegeben (`c503d028`), V2 nach Entwurf S19-A7 freigegeben (`560e4222`, `04222b65`), V3 freigegeben (`38fef21d`), V5 erledigt (iPhone-Sitzung 2026-12-15). Offen bleibt V4 (`wert_ersatz`, Entwurf S19-A6 fehlt). V6 entfällt: Ist-Stunden werden nach Entscheidung des Nutzers nicht erfasst.
+- **Aufgaben:** erledigt S19-A7, S19-A8, S19-A10 (Golden-Run neu aufgenommen, `simulationskern/043` Complete). Offen und nach Sprint 20 übertragen: S19-A1 (Kante `wirtschaft/017` → `simulationskern/044`), S19-A2 (Epic Einstieg, `simulationskern/EPIC.md` sagt weiter „Alle 52 Stories“, `epics/index.md`), S19-A3 bis S19-A5 (GDD-Nachzüge in `design/`), S19-A6 (Entwurf zu V4), S19-A11 (QA-Plan, Smoke-Check, `/team-qa sprint`). S19-A9 ist weiter nicht möglich (KI-Reederei hat nur die Modulhülle `ki/001`).
+- **Suite:** zuletzt belegt mit 3195 Tests, 0 Fehler, Exit 0 (`simulationskern/043`, `40e039bd`; Sprint 18: 2877). Beim Abschluss nicht neu gelaufen.
+- **Graph:** 364 Stories, 7 Epic-Kanten, 0 Zyklen. Unaufgelöst: `host/018` → Epic Karte, `spielstand/037` → Epic Presentation. Widerspruch: `schiffe/033` ist Complete, seine Abhängigkeit `simulationskern/044` ist Ready.
+- **Commits:** 78, von `b54fb8d1` (ausschließlich) bis `a3cab55c`.
+- **`sprint-status.yaml`:** 25 Einträge auf `done` nachgezogen: die 20 geplanten (darunter die Überträge schiffe/016, simulationskern/057, 058), die 4 Nachrücker und host/019. 29 Stories, die Complete waren und keinen Eintrag hatten, stehen im Nachtrag-Block von Sprint 19, darunter schiffe/033.
+- **Offen in der DoD:** E2E-Test durch den echten Kern (nicht belegt); QA-Plan, Smoke-Check und `/team-qa sprint` (S19-A11); Screenshots nicht einzeln geprüft.
+- **Geschwindigkeit:** 59 Story-Dateien, davon 22 vorgezogen. Der freie Vorrat ohne Gerät ist danach fast leer (siehe Sprint 20); die Zahl ist kein Maß für Sprint 20.
+
+### Nutzerannahme statt Messung
+
+**host/020 (Safari-Teil), host/022 und host/023 sind auf Annahme des Nutzers geschlossen, nicht gemessen.** Der Nutzer hat am 2026-12-15 entschieden, sie als erfolgreich anzunehmen. Die Berichte in `production/qa/evidence/` trennen gemessen und angenommen ausdrücklich. Bei `fracht/029` AC-B1 ist das Safari-Maximum wegen der 1-ms-Auflösung ebenfalls nur angenommen. **Prüfpunkt A braucht echte Messungen** für diese Punkte: `visibilitychange` vor dem Einfrieren (host/022), 30-Hz-Takt im Stromsparmodus (host/023), `_process`-Takt in Safari (host/020). Bis dahin bleibt die Timer-Sicherung aus host/022 Pflicht und der 30-Hz-Deckel aus host/023 Reserve.
+
+### Sprintende-Befunde
+
+Quelle: Sammelliste der Sprint-19-Befunde (aus dem Gedächtnis wiederhergestellt, weil der alte Scratchpad verloren ging). Jeder Befund ist am 2026-12-15 gegen den Code geprüft; der Stand steht in der Spalte Stand.
+
+| # | Befund | Stand 2026-12-15 | Empfänger |
+|---|--------|------------------|-----------|
+| B1 | Wirtschaft: `flotte_quelle` ist im Host `null`; `WeltLeser.kaufpreis` fehlt. Kreditrahmen und Kaufdeckung rechnen in Produktion nicht. | offen: `host_systeme.gd` baut `Wirtschaft.new(…, welt, null, BESITZER)` | Backlog (Vorschlag neue Story Host/Wirtschaft); vor `wirtschaft/027` klären |
+| B2 | `systeme_starten` hat keinen Produktionsaufrufer; Ereignisse und Identitaet melden keine Api an. | offen: nur `tests/integration/host/host_spielstart_test.gd` setzt den Schalter | producer (Epic Einstieg, S20-A5); Api-Anmeldung: Backlog, solange kein Konsument |
+| B3 | GDD Schiffe: Übergangstabelle hat noch Am Kai → Fährt direkt. | offen | game-designer (GDD-Nachzug, S20-A4) |
+| B4 | Neuplanungs-Dedupe braucht die Zeit (für 058; 058 ließ Identität und Zeit über den Schlüsselvergleich). | offen | technical-director (S20-A2) |
+| B5 | GDD Engpass AC-30: Im Szenario steht an Tag 12 keine Schlange an Hafen 3; die erste kommt an Tag 14,7. | offen | game-designer (GDD-Nachzug, S20-A4) |
+| B6 | Determinismus, Nachholen und Fork sind nur auf Systemebene bewiesen, nicht über `Kern.fork`, `laden_starten` und Journal (058 deckt Fork und Journal-Wiedergabe teilweise). | offen | technical-director (S20-A2); Backlog |
+| B7 | Ungeklärt, warum `bediente_linien()` vor der ersten Zuteilung `[1]` liefert. | offen | technical-director (S20-A2) |
+| B8 | 058 AC-8: Messwert am echten Fracht fehlt; der Host schaltet `einreihen_messung_setzen` im Messbau nicht ein. | offen | Backlog (Vorschlag); Prüfpunkt A |
+| B9 | `engpass/036`: Der Fehler `engpass_fracht_sicht_fehlt` zählt je Abfrage. | offen | technical-director (S20-A2) |
+| B10 | `brennpunkte/020`: `LinienSicht` ohne Stufe und Bezugsklasse; Adapter nirgends verdrahtet; Fracht-Teile ungetestet; `takt_teile` leer. | offen: außerhalb `src/systeme/brennpunkte/` nutzt kein Code die Register | Backlog (Vorschlag neue Story); Sprint 20 nur über `brennpunkte/017` mittelbar |
+| B11 | `simulationskern/062`: Beim Laden ruft der Kern `Besuch.oeffnen_feststellen` nicht auf; ein Laden mit Öffnen schreibt `zuletzt_aktiv` nicht neu und startet kein Fenster (älter als 062). | offen: Aufruf nur in `_oeffnen_pruefen` (Weg Pausiert → Öffnen, `kern.gd:288`) | technical-director (Einordnung); Backlog (Vorschlag neue Kern-Story) |
+| B12 | 062: Die Grenzen-Ableitung zählt nur Spielerkommandos, die Journal-Wiedergabe nach dem Laden nicht (sichere Richtung, Wortlaut ADR „Einträge“). | offen | technical-director (S20-A2) |
+| B13 | `brennpunkte/011`: Nutzdaten-Schlüssel `hafen` (`kai_kaufen`) und `haefen` (`linie_kaufen`) sind angenommen, nicht gegen Investitionen geprüft; kein Test gegen den echten Kern. | offen | Backlog (mit den Investitionen-Stories) |
+| B14 | `brennpunkte/011` (advisory): `lesen()` ohne Schutz gegen einen Port ohne wachsenden `log_index`; Kopfzeile in `kern_double` über 120 Zeichen. | offen | Backlog (lead-programmer) |
+| B15 | `brennpunkte/015`: Die Lesesicht liefert das Flag `bm_ohne_nachweis` noch nicht; `eingriffe_nachweis_max` ist für Brennpunkte nicht lesbar. | offen | technical-director (Kern-Story oder Regeldaten-Zugang, S20-A2) |
+| B16 | 043 Golden-Run: alle drei Welt-Seeds gleiche Prüfsumme, `system_zaehler` leer. | **erledigt** in `40e039bd` (Zähler aller neun Systeme, Testsystem `identitaet` zieht Zufall) | keiner |
+| B17 | `assert` mit Seiteneffekten in `tests/fixtures/weltdaten/sz_m.gd` (Zeilen 127, 134, 135, 170) und `tests/support/sz_fabrik.gd` (143, 145, 151); im Release-Export laufen sie nicht. | offen | Backlog (Vorschlag neue Story, lead-programmer) |
+| B18 | `fracht/029`: Der Host lädt `kern_klasse_b.json` nirgends, die Kostensonde entsteht im Spiel nicht. Das Messbau-Preset schließt `tests/*` aus; Messszenen laufen im Testbau (ADR-0003 „Messbau an“ nicht erfüllt). | offen: kein Treffer für `kern_klasse_b` in `src/` | technical-director (S20-A3); Backlog (Vorschlag) |
+| B19 | `host/022` Teillauf: 2 von 3 Wechseln mit `visibilitychange_hidden`, 0 `pagehide`, iOS lädt verworfene Tabs neu. Urteil nur angenommen. | offen | Prüfpunkt A (Messung); Timer-Sicherung bleibt Pflicht |
+| B20 | `host/020`, `host/023`: Safari nicht gemessen (Annahme des Nutzers); 30-Hz-Deckel bleibt Reserve. | offen | Prüfpunkt A |
+| B21 | `fracht_entsteht`: Chromium Maximum 19 000 µs über `c_max_us` 2000; Safari nur mit 1-ms-Auflösung. Profil fehlt. | offen | technical-director (S20-A3) |
+| B22 | `schiffe/033`: `ereignisse_pro_tag` 40,4 gegen Platzhalter 26 000, `anteil_schiffe_pm` 1000 gegen 700. Die Abhängigkeit `simulationskern/044` steht noch auf Ready. | offen | technical-director (Schwellen, S20-A3) |
+| B23 | `fracht/029` AC-B2: Der Aufruf des Startwegs im Spiel fehlt. `HostStart.starten` ruft `Startweg.vor_start` und `nach_start`, aber nur hinter `systeme_starten` (B2). | offen, gleiche Ursache wie B2 | producer (Epic Einstieg, S20-A5) |
+| B24 | `host/020`: Die Messseite nennt 9,8 Hz mit Zeichnen „voller Takt“; der Fall mit Deckel trennt nichts. | offen | technical-director (S20-A3, vor S20-10) |
+| B25 | `simulationskern/043`: alte Abschnitte „bleibt In Progress“ in den Completion Notes. | offen | producer (Story-Datei bereinigen, S20-A6) |
+

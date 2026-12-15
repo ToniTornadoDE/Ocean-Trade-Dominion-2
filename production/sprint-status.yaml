@@ -12,7 +12,7 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Kopf oben: Sprint 19 (production/sprints/sprint-019.md); Kopf von Sprint 18 im Blockkommentar von Sprint 19; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
+# Kopf oben: Sprint 20 (production/sprints/sprint-020.md); Kopf von Sprint 19 im Blockkommentar von Sprint 20; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
 # unter stories stammen aus Sprint 1 bis 8. Dreiundachtzig davon stehen auf done.
 # spielstand-029 und spielstand-028 (Sprint 7) sowie weltdaten-011 (Sprint 8) warten
 # weiter nur auf den Gerätenachweis. simulationskern-028 (Sprint 8) wurde bei dieser
@@ -75,10 +75,10 @@
 #   goal: "Kern-Zusammenführung Besuch, Fenster und Zwischenstände in kern.gd (simulationskern-052) mit Rechensperre bei offener Frist und echter Wirkung für den Nachweis; danach Übernahme des Kern-Ladens im Spielstand (spielstand-030) und Nachprüfung der neuen Welt (spielstand-031); im Liniennetz die Prüfketten linie_anlegen, takt_setzen, linie_aufloesen und die Wirkung von linie_anlegen; schiffe_bedarf mit der echten Umlaufquelle aus Schiffe; Formel Betriebskosten; der Geräteblock S10-G kommt unverändert mit."
 #   start: "2027-05-03"
 #   end: "2027-05-16"
-sprint: 19
-goal: "LesesichtRegister im Kern befüllen mit E2E-Test durch den echten Kern (simulationskern-057, wartet auf die Freigabe des ADR-0005-Nachtrags), danach die Anbindungen engpass-036 und brennpunkte-020; bis zur Freigabe systemweiter Paragraf-8-Scan, fremde Klassen je System verschieben, Startstelle und Wirtschaft im Host, betriebskosten_tag und Regeldaten-Phasen; Schiffe-Kette mit schiffe-016 und -017 öffnen; Geräteblock S19-G."
-start: "2027-08-23"
-end: "2027-09-05"
+sprint: 20
+goal: "Integrationen mit echten Systemen: Stabilität und Schwellenwechsel der Brennpunkte (brennpunkte-017) und Erlös aus der Ablieferung (wirtschaft-026); nach der Entscheidung des technical-director zur Kante wirtschaft-017 zu simulationskern-044 die Wirtschaft-Kette Stichtag, Dispo, Abschnitt, Nachholen, Fork und Regeldatenwechsel (wirtschaft-017 bis -023); Determinismus der Brennpunkte headless und in Chromium; host-021 nach dem Bericht zu host-020 schließen; keine Gerätestories, höchstens eine optionale Gerätesitzung S20-G am Sprintende."
+start: "2027-09-06"
+end: "2027-09-19"
 generated: "2026-12-13"
 updated: "2026-12-15"
 
@@ -2091,10 +2091,11 @@ stories:
     name: "Speicher-Sonde im Messbau (WASM-Heap-Höchststand)"
     file: "production/epics/host/story-019-messbau-speicher-sonde.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S17-12; nach host-017; Übertrag Sprint 18"
+    completed: "2026-12-15"
   - id: "host-020"
     name: "Spike, _process-Takt und Engine.max_fps im Web"
     file: "production/epics/host/story-020-spike-process-takt-und-max-fps.md"
@@ -2284,10 +2285,11 @@ stories:
     name: "LesesichtRegister befüllen"
     file: "production/epics/simulationskern/story-057-lesesicht-register-befuellen.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-01 (vorher S18-01); Bahn K, Vorrang, mit E2E-Test; hängt an der Freigabe des ADR-0005-Nachtrags §3/§8 (2026-12-14) durch den Nutzer"
+    completed: "2026-12-15"
   - id: "ereignisse-008"
     name: "ereignis_beginn, ereignis_ende und Aufräumen"
     file: "production/epics/ereignisse/story-008-beginn-ende-und-aufraeumen.md"
@@ -2364,10 +2366,11 @@ stories:
     name: "Ereignis ankunft und Kai-Anfrage"
     file: "production/epics/schiffe/story-016-ankunft-und-kai-anfrage.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S18-22; nach schiffe-015; AC-B1 fehler_melden (TD 2026-12-14)"
+    completed: "2026-12-15"
   - id: "fracht-018"
     name: "ladung_holen: Kandidaten und Ordnung"
     file: "production/epics/fracht/story-018-ladung-holen-grundablauf.md"
@@ -2760,10 +2763,11 @@ stories:
     name: "Folgeplan nach Kommandos und über Systemgrenzen einreihen"
     file: "production/epics/simulationskern/story-058-folgeplan-nach-kommandos-und-ueber-systemgrenzen.md"
     priority: should-have
-    status: blocked
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "in Sprint 18 angelegt; Freigabe ADR-0005-Nachtrag Paragraf 1 durch den Nutzer offen (V1); S19-05 in Bahn K nach S19-01"
+    completed: "2026-12-15"
 
   # --- Sprint 19 (production/sprints/sprint-019.md), angehängt 2026-12-15 ---
   # Grundlage: story_graph.py --frei am 2026-12-15 nach Commit b54fb8d1; 358 Stories nach dem Anlegen von 14 neuen, 6 Epic-Kanten, 0 Zyklen.
@@ -2773,167 +2777,544 @@ stories:
     name: "Architektur-Scan ADR-0005 §8 über alle Fachsysteme"
     file: "production/epics/simulationskern/story-059-architektur-scan-paragraf-8-alle-systeme.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-02; Bahn K"
+    completed: "2026-12-15"
   - id: "simulationskern-060"
     name: "Fork-Kopie von Ereignisse mit FrachtApi verdrahten"
     file: "production/epics/simulationskern/story-060-fork-kopie-ereignisse-mit-frachtapi.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-03; Bahn K"
+    completed: "2026-12-15"
   - id: "simulationskern-061"
     name: "Gründung und Fork erfassen den ersten Fehlertyp"
     file: "production/epics/simulationskern/story-061-erster-fehlertyp-bei-gruendung-und-fork.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-04; Bahn K"
+    completed: "2026-12-15"
   - id: "host-024"
     name: "Startstelle: Systeme anmelden, `Kern.starten` und Startweg aufrufen"
     file: "production/epics/host/story-024-startstelle-anmelden-kern-starten-startweg.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-06; Bahn H; nach weltdaten-029"
+    completed: "2026-12-15"
   - id: "host-025"
     name: "Wirtschaft im Host anmelden und verdrahten"
     file: "production/epics/host/story-025-wirtschaft-anmelden-und-verdrahten.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-07; Bahn H; nach host-024 und weltdaten-028"
+    completed: "2026-12-15"
   - id: "weltdaten-028"
     name: "`Weltdaten.betriebskosten_tag(klasse)` in den echten Weltdaten"
     file: "production/epics/weltdaten/story-028-betriebskosten-tag-in-echten-weltdaten.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-08; Bahn D"
+    completed: "2026-12-15"
   - id: "weltdaten-029"
     name: "Regeldaten: Phasen der Fracht-Ereignisarten und Kostenprobe-Werte"
     file: "production/epics/weltdaten/story-029-regeldaten-phasen-fracht-und-kostenprobe.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-09; Bahn D"
+    completed: "2026-12-15"
   - id: "schiffe-017"
     name: "Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit"
     file: "production/epics/schiffe/story-017-kai-zugewiesen-loeschen-und-laden.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-11; Bahn S; nach schiffe-016"
+    completed: "2026-12-15"
   - id: "schiffe-036"
     name: "`SchiffZustand` und `am_kai()` in die Lesesicht"
     file: "production/epics/schiffe/story-036-schiffzustand-und-am-kai-in-lesesicht.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-12; Bahn S"
+    completed: "2026-12-15"
   - id: "schiffe-019"
     name: "Ereignis `liegezeit_ende`, Kai freigeben und Abfahrt reservieren"
     file: "production/epics/schiffe/story-019-liegezeit-ende-und-abfahrt-reservieren.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-13; Bahn S; nach schiffe-017"
+    completed: "2026-12-15"
   - id: "schiffe-018"
     name: "Gelieferte Ladung prüfen und überzählige Posten zurückgeben"
     file: "production/epics/schiffe/story-018-ladung-pruefen-und-zurueckgeben.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-14; Bahn S; nach schiffe-017"
+    completed: "2026-12-15"
   - id: "liniennetz-029"
     name: "Linie-Enums in `LiniennetzApi` bzw. Lesesicht"
     file: "production/epics/liniennetz/story-029-linie-enums-in-api-und-lesesicht.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-15; Bahn D"
+    completed: "2026-12-15"
   - id: "fracht-031"
     name: "Fracht ohne fremde Klassen, tiefe Kopie in der Lesesicht, Zählung E"
     file: "production/epics/fracht/story-031-linie-enums-ueber-api-und-tiefe-kopie.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-16; Bahn D; nach liniennetz-029 und simulationskern-059"
+    completed: "2026-12-15"
   - id: "engpass-035"
     name: "Am Kai über `SchiffeLesesicht.am_kai()` statt Zahl 4"
     file: "production/epics/engpass/story-035-am-kai-ueber-schiffe-lesesicht.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-17; Bahn D; nach schiffe-036 und simulationskern-059"
+    completed: "2026-12-15"
   - id: "brennpunkte-019"
     name: "`ART_`/`NUTZ_` ohne fremde konkrete Klassen"
     file: "production/epics/brennpunkte/story-019-art-und-nutz-ohne-fremde-klassen.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-18; Bahn D; nach liniennetz-029, schiffe-036 und simulationskern-059"
+    completed: "2026-12-15"
   - id: "engpass-036"
     name: "`EngpassPaarSicht.Quelle.wartend_b` an `Fracht.lesesicht` anbinden"
     file: "production/epics/engpass/story-036-quelle-wartend-b-an-fracht-lesesicht.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-21; Bahn D; nach simulationskern-057 (V1)"
+    completed: "2026-12-15"
   - id: "brennpunkte-020"
     name: "Adapter für `BrennpunkteQuellen` und `BrennpunktKatalogSichten` auf echte Lesesichten"
     file: "production/epics/brennpunkte/story-020-adapter-auf-echte-lesesichten.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-22; Bahn D; nach simulationskern-057 (V1) und brennpunkte-019"
+    completed: "2026-12-15"
   - id: "schiffe-020"
     name: "Ereignis `abfahrt`, Reise und `planungsnummer`"
     file: "production/epics/schiffe/story-020-abfahrt-ereignis-und-reise.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-N1; Nachrücker"
+    completed: "2026-12-15"
   - id: "engpass-025"
     name: "Integration: Kai-Zuweisung als Schritt 9 der Ladefolge"
     file: "production/epics/engpass/story-025-integration-ladefolge-schritt-9.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-N2; Nachrücker"
+    completed: "2026-12-15"
   - id: "engpass-028"
     name: "Integration: `kurz_laden` mit echtem Fracht und Schiffe"
     file: "production/epics/engpass/story-028-integration-kurz-laden.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-N3; Nachrücker"
+    completed: "2026-12-15"
   - id: "schiffe-022"
     name: "Senken anwenden: sofort unzugeteilt, `kai_verlassen`, Ladung zurück"
     file: "production/epics/schiffe/story-022-senken-anwenden-und-linie-bedient.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
     blocker: "S19-N4; Nachrücker"
+    completed: "2026-12-15"
+
+  # --- Sprint 19, Nachtrag beim Abschluss am 2026-12-15: in Sprint 19 Complete, bisher ohne Eintrag ---
+  - id: "brennpunkte-011"
+    name: "„Bearbeitet“ aus dem Log des laufenden Besuchs"
+    file: "production/epics/brennpunkte/story-011-bearbeitet-aus-dem-besuchslog.md"
+    priority: should-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "Übertrag aus Sprint 18, gesperrt bis V2 (ADR-0005-Nachtrag Paragraf 7); in Sprint 19 freigegeben und geschlossen"
+    completed: "2026-12-15"
+  - id: "brennpunkte-012"
+    name: "Natürlicher Stopp des Besuchs"
+    file: "production/epics/brennpunkte/story-012-natuerlicher-stopp.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "brennpunkte-015"
+    name: "Maßnahme erkennen und Hinweis „Ohne eigenen Nachweis“"
+    file: "production/epics/brennpunkte/story-015-hinweis-ohne-eigenen-nachweis.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "brennpunkte-016"
+    name: "Integration: jede Maßnahme ein Kommando mit eigener ID, ohne Kosten"
+    file: "production/epics/brennpunkte/story-016-integration-massnahme-und-kosten.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-026"
+    name: "Integration: Wartende gehen vor neu Ankommenden (Phase 20 vor 40)"
+    file: "production/epics/engpass/story-026-integration-phasenfolge-20-vor-40.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-030"
+    name: "Integration: keine Verklemmung der Umsteige-Bremse"
+    file: "production/epics/engpass/story-030-integration-keine-verklemmung.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-031"
+    name: "Integration: Stabilität der Umsteige-Bremse über 60 Tage"
+    file: "production/epics/engpass/story-031-integration-stabilitaet-60-tage.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-032"
+    name: "Integration: bitgleiche Doppelläufe"
+    file: "production/epics/engpass/story-032-integration-determinismus.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-033"
+    name: "Integration: live, Nachholen und Speichern/Laden"
+    file: "production/epics/engpass/story-033-integration-speichern-laden-nachholen.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "engpass-034"
+    name: "Integration: Fork mit `grundsatz_setzen` und `kai_kaufen`"
+    file: "production/epics/engpass/story-034-integration-fork.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "fracht-027"
+    name: "Integration mit Schiffe: Laden, Teilen und Rückgabe"
+    file: "production/epics/fracht/story-027-integration-laden-teilen-rueckgabe.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "fracht-028"
+    name: "Integration: Umladen, Konkurrenz und Audio-Stille"
+    file: "production/epics/fracht/story-028-integration-umladen-und-konkurrenz.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "host-026"
+    name: "Spielstart mit echten Systemen und echten Regeldaten"
+    file: "production/epics/host/story-026-spielstart-mit-echten-systemen-und-regeldaten.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+  - id: "identitaet-001"
+    name: "Modulhülle `Identitaet`, Abschnitt `identitaet` v1 und Startzustand"
+    file: "production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+  - id: "investitionen-001"
+    name: "Modulhülle `Investitionen`, Abschnitt `investitionen` v1 und leerer Startzustand"
+    file: "production/epics/investitionen/story-001-modulhuelle-abschnitt-und-startzustand.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+  - id: "ki-001"
+    name: "Modulhülle `KiReederei`, Abschnitt `ki` v1 und Startzustand"
+    file: "production/epics/ki/story-001-modulhuelle-abschnitt-und-startzustand.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+  - id: "schiffe-021"
+    name: "Umlauf über die ganze Linie"
+    file: "production/epics/schiffe/story-021-umlauf-durchlauf.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-023"
+    name: "`ausscheidend` markieren und zurückholen"
+    file: "production/epics/schiffe/story-023-ausscheiden-und-zurueckholen.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-024"
+    name: "Ausscheiden am Ende von Abschnitt oder Liegezeit"
+    file: "production/epics/schiffe/story-024-ausscheiden-am-ende.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-025"
+    name: "Abfahrten neu planen bei Taktwechsel und Storno"
+    file: "production/epics/schiffe/story-025-abfahrten-neu-takt-und-storno.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-026"
+    name: "Auflösung einer Linie (`linie_aufgeloest`)"
+    file: "production/epics/schiffe/story-026-linie-aufgeloest.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-027"
+    name: "Phasenreihenfolge und Kommandosekunde"
+    file: "production/epics/schiffe/story-027-phasen-und-kommandosekunde.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-028"
+    name: "Zustandsübergänge im Gesamtszenario"
+    file: "production/epics/schiffe/story-028-zustandsuebergaenge-gesamt.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-029"
+    name: "Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit"
+    file: "production/epics/schiffe/story-029-regeldaten-wirken-spaeter.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-031"
+    name: "Standardszenario `SR` und Determinismus"
+    file: "production/epics/schiffe/story-031-determinismus-standardszenario.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-032"
+    name: "Burst-Grenze von 7000 Ereignissen je Spielsekunde"
+    file: "production/epics/schiffe/story-032-burst-grenze-7000-ereignisse.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "schiffe-033"
+    name: "Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag`"
+    file: "production/epics/schiffe/story-033-geraetebudget-7000-ereignisse.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "vorgezogen in Sprint 19"
+    completed: "2026-12-15"
+  - id: "simulationskern-062"
+    name: "Log-Lesesicht mit Nutzdaten und Besuchsgrenze"
+    file: "production/epics/simulationskern/story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+  - id: "weltdaten-030"
+    name: "Regeldaten-Abschnitte von Liniennetz, Schiffe, Engpass, Fracht, Wirtschaft und ihr Ladepfad"
+    file: "production/epics/weltdaten/story-030-regeldaten-abschnitte-der-fachsysteme-und-ladepfad.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: "in Sprint 19 angelegt und geschlossen"
+    completed: "2026-12-15"
+
+  # --- Sprint 20 (production/sprints/sprint-020.md), angehängt 2026-12-15 ---
+  # Grundlage: story_graph.py --frei am 2026-12-15 nach Commit a3cab55c; 364 Stories, 7 Epic-Kanten, 0 Zyklen; 336 Complete, 24 Ready, 4 In Progress, 0 Blocked.
+  # Kopf von Sprint 19 vor der Umstellung: sprint 19, start 2027-08-23, end 2027-09-05, goal LesesichtRegister im Kern befüllen mit E2E-Test durch den echten Kern (simulationskern-057, wartet auf die Freigabe des ADR-0005-Nachtrags), danach die Anbindungen engpass-036 und brennpunkte-020; bis zur Freigabe systemweiter Paragraf-8-Scan, fremde Klassen je System verschieben, Startstelle und Wirtschaft im Host, betriebskosten_tag und Regeldaten-Phasen; Schiffe-Kette mit schiffe-016 und -017 öffnen; Geräteblock S19-G.
+  # Übertrag mit eigenem Eintrag: host-021 (S20-10, Abschluss als nicht nötig); Geräteblock ohne Platz in der Kapazität (fracht-026, spielstand-028, -029, weltdaten-011), nur in der optionalen Gerätesitzung S20-G.
+  - id: "brennpunkte-017"
+    name: "Integration: liegen bleiben, Schwellenwechsel, aufgelöste Linie"
+    file: "production/epics/brennpunkte/story-017-integration-stabilitaet-und-schwellenwechsel.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-01; Bahn B"
+  - id: "wirtschaft-026"
+    name: "Integration: Ablieferung durch Fracht, Schiffe und Liniennetz bucht Erlös"
+    file: "production/epics/wirtschaft/story-026-integration-fracht-erloes.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-02; Bahn W, erster Slot"
+  - id: "wirtschaft-017"
+    name: "Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage"
+    file: "production/epics/wirtschaft/story-017-ereignis-stichtag.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-03; Bahn W; nach S20-A1 (Kante zu simulationskern-044, Messung am Gerät abtrennen)"
+  - id: "wirtschaft-018"
+    name: "Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe"
+    file: "production/epics/wirtschaft/story-018-stichtagssekunde-und-dispo-verlauf.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-04; Bahn W; nach wirtschaft-017"
+  - id: "wirtschaft-019"
+    name: "Abschnitt `wirtschaft` Version 1 schreiben, lesen und kopieren"
+    file: "production/epics/wirtschaft/story-019-abschnitt-schreiben-und-lesen.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-05; Bahn W; nach wirtschaft-017"
+  - id: "wirtschaft-020"
+    name: "Live gegen Nachholen und Determinismus"
+    file: "production/epics/wirtschaft/story-020-nachholen-und-determinismus.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-06; Bahn W; nach wirtschaft-018"
+  - id: "wirtschaft-022"
+    name: "Fork und Kontrollverlauf"
+    file: "production/epics/wirtschaft/story-022-fork-und-kontrollverlauf.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-07; Bahn W; nach wirtschaft-019"
+  - id: "wirtschaft-023"
+    name: "Neue Regeldaten-Version beim Laden"
+    file: "production/epics/wirtschaft/story-023-regeldatenwechsel-beim-laden.md"
+    priority: should-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-08; Bahn W; nach wirtschaft-019"
+  - id: "brennpunkte-018"
+    name: "Integration: Determinismus über alle Befundarten, headless und Web"
+    file: "production/epics/brennpunkte/story-018-integration-determinismus.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-09; Bahn B; nach brennpunkte-017; Safari-Teil von AC-23 nur in der optionalen Gerätesitzung S20-G"
+  - id: "wirtschaft-021"
+    name: "Nachholen über 101 Tage: 202 Stichtage je Konto"
+    file: "production/epics/wirtschaft/story-021-nachholen-101-tage.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-N1; Nachrücker; nach wirtschaft-020"
+  - id: "wirtschaft-027"
+    name: "Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen"
+    file: "production/epics/wirtschaft/story-027-integration-schiffe-kauf-und-betrieb.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: "S20-N2; Nachrücker; nach wirtschaft-017"
