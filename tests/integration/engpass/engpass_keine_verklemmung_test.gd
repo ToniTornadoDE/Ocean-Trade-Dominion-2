@@ -53,28 +53,11 @@ func _wartend(a: EngpassSchiffeAufbau, hafen: int, besitzer: int) -> int:
 	return summe
 
 
-func _naechstes(a: EngpassSchiffeAufbau, phasen: Dictionary) -> Ereignis:
-	var best: Ereignis = null
-	for e: Ereignis in a.schiffe.geplante_ereignisse():
-		if best == null or e.zeit < best.zeit \
-				or (e.zeit == best.zeit and (phasen[e.art] as int) < (phasen[best.art] as int)) \
-				or (e.zeit == best.zeit and phasen[e.art] == phasen[best.art] and e.quelle < best.quelle):
-			best = e
-	return best
-
-
 func _lauf(a: EngpassSchiffeAufbau) -> Array[Spur]:
 	var befund: LadeBefund = EreignisseAufbau.regeln_befund()
 	assert_bool(befund.ist_gueltig()).is_true()
-	var phasen: Dictionary = befund.regeln.ereignisphasen()
 	var spuren: Array[Spur] = []
-	var ende: int = T + TAGE * 86400
-	while true:
-		var e: Ereignis = _naechstes(a, phasen)
-		if e == null or e.zeit > ende:
-			break
-		a.register.zeit = e.zeit
-		a.schiffe.ereignis_behandeln(e)
+	var messen: Callable = func(e: Ereignis) -> void:
 		var s: Spur = Spur.new()
 		s.zeit = e.zeit
 		s.art = e.art
@@ -86,8 +69,7 @@ func _lauf(a: EngpassSchiffeAufbau) -> Array[Spur]:
 		for p: Posten in a.schiffe.zustand().schiff(e.quelle).posten:
 			s.geladen += p.menge_teu
 		spuren.append(s)
-		if spuren.size() > 5000:
-			break
+	EngpassEreignisLauf.laufen(a, befund.regeln.ereignisphasen(), T + TAGE * 86400, messen)
 	return spuren
 
 
