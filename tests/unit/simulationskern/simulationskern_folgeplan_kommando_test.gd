@@ -251,3 +251,77 @@ func test_ac6_zwei_laeufe_mit_demselben_kommando_haben_dieselbe_schlange() -> vo
 	for i: int in erste.size():
 		assert_int(erste[i].zeit).is_equal(zweite[i].zeit)
 		assert_int(erste[i].nummer).is_equal(zweite[i].nummer)
+
+
+# --- AC-8 ---
+
+## Uhr des Messlaufs: echte Wanduhr; Zusicherungen hängen nie an ihr.
+class WanduhrScheibe extends FakeScheibe:
+	func messen_us() -> int:
+		return Time.get_ticks_usec()
+
+
+func _sonde(messbau: bool, scheibe: ScheibenPort) -> EreignisKostenSonde:
+	var einstellungen: KernEinstellungen = KernEinstellungen.new()
+	einstellungen.messbau = messbau
+	einstellungen.einfrieren()
+	var sonde: EreignisKostenSonde = EreignisKostenSonde.new(einstellungen, scheibe, 10000, 2000)
+	sonde.einreihen_messung_setzen(true)
+	return sonde
+
+
+func test_ac8_sonde_bucht_jedes_einreihen_im_messbau_mit_virtueller_uhr() -> void:
+	var sonde: EreignisKostenSonde = _sonde(true, FakeScheibe.new(8667, 7, 0))
+	var lauf: EreignisLauf = _lauf()
+	lauf.sonde_setzen(sonde)
+	_a.plan_zeit = 5
+	lauf.kommando_einreihen(_kommando(), 0)
+	lauf.bis(T + 5)
+	# Ein Kommando und ein Ereignis (plan_art): zwei Einreihungen, je 7 us auf der virtuellen Uhr.
+	assert_int(sonde.einreihen_anzahl()).is_equal(2)
+	assert_int(sonde.einreihen_summe_us()).is_equal(14)
+	assert_int(sonde.einreihen_maximum_us()).is_equal(7)
+
+
+func test_ac8_ohne_messbau_keine_uhrlesung_und_keine_werte() -> void:
+	var sonde: EreignisKostenSonde = _sonde(false, FakeScheibe.new(8667, 7, 0))
+	var lauf: EreignisLauf = _lauf()
+	lauf.sonde_setzen(sonde)
+	_a.plan_zeit = 5
+	lauf.kommando_einreihen(_kommando(), 0)
+	lauf.bis(T + 5)
+	assert_int(sonde.einreihen_anzahl()).is_equal(0)
+	assert_int(sonde.einreihen_summe_us()).is_equal(0)
+
+
+# Messlauf mit der Wanduhr: 300 Kommandos je ein Folgeeintrag (die Planliste des Testsystems wächst mit; Einreihen ist je Aufruf linear in ihr). Gedruckt wird für die Completion Notes; kein Grenzwert.
+func test_ac8_messlauf_wanduhr_gibt_anteil_des_einreihens_aus() -> void:
+	var sonde: EreignisKostenSonde = _sonde(true, WanduhrScheibe.new())
+	var lauf: EreignisLauf = _lauf()
+	lauf.sonde_setzen(sonde)
+	_a.plan_zeit = 5
+	var n: int = 300
+	for i: int in n:
+		var k: Kommando = _kommando(T + i)
+		lauf.kommando_einreihen(k, i)
+	lauf.bis(T + n + 10)
+	print("MESS058 einreihen anzahl=%d summe_us=%d max_us=%d" % [sonde.einreihen_anzahl(),
+			sonde.einreihen_summe_us(), sonde.einreihen_maximum_us()])
+	for art: StringName in sonde.arten():
+		print("MESS058 art=%s anzahl=%d summe_us=%d max_us=%d" % [art, sonde.anzahl(art),
+				sonde.summe_us(art), sonde.maximum_us(art)])
+	assert_int(sonde.einreihen_anzahl()).is_greater(0)
+
+
+func test_ac8_ohne_eingeschaltete_messung_bleibt_die_uhr_unberuehrt() -> void:
+	var scheibe: FakeScheibe = FakeScheibe.new(8667, 7, 0)
+	var sonde: EreignisKostenSonde = _sonde(true, scheibe)
+	sonde.einreihen_messung_setzen(false)
+	var lauf: EreignisLauf = _lauf()
+	lauf.sonde_setzen(sonde)
+	_a.plan_zeit = 5
+	lauf.kommando_einreihen(_kommando(), 0)
+	lauf.bis(T + 5)
+	assert_int(sonde.einreihen_anzahl()).is_equal(0)
+	# Nur das Ereignis `plan_art` liest die Uhr (zwei Lesungen zu je 7 us), das Einreihen nicht.
+	assert_int(sonde.summe_us(ART_PLAN)).is_equal(7)

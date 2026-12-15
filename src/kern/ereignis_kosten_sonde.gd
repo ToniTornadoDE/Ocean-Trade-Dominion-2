@@ -30,6 +30,9 @@ var _fehler: Fehlerzaehler = Fehlerzaehler.new()
 # Art -> [Anzahl, Summe_us, Maximum_us]; nur nachgeschlagen, Durchlauf über _arten.
 var _werte: Dictionary = {}
 var _arten: Array[StringName] = []
+# Einreihen des Folgeplans (Story 058, AC-8): [Anzahl, Summe_us, Maximum_us]; getrennt von den Arten.
+var _einreihen: Array[int] = [0, 0, 0]
+var _einreihen_messen: bool = false
 
 
 ## [param messschwelle_us] und [param c_max_us] sind Klasse-B-Werte der Datei, keine Konstanten.
@@ -59,6 +62,45 @@ func beenden(art: StringName, start_us: int) -> void:
 	if start_us == KEIN_START or not aktiv():
 		return
 	erfassen(art, _scheibe.messen_us() - start_us)
+
+
+## Schaltet die Messung des Einreihens ein (nur im Messbau wirksam). Sie liest die Uhr zusätzlich innerhalb
+## der Ereigniskosten; darum ist sie standardmäßig aus und ändert die Werte je Art nur, wenn sie läuft.
+func einreihen_messung_setzen(an: bool) -> void:
+	_einreihen_messen = an
+
+
+## Startwert für das Einreihen; ohne Messbau oder ohne eingeschaltete Messung [constant KEIN_START] ohne Uhrlesung.
+func einreihen_beginnen() -> int:
+	if not _einreihen_messen:
+		return KEIN_START
+	return beginnen()
+
+
+## Liest die Uhr und bucht die Dauer seit [param start_us] auf das Einreihen des Folgeplans (Story 058, AC-8).
+## Ohne Messbau oder mit [constant KEIN_START] geschieht nichts. Die Zeit steckt zugleich in der Dauer der Art.
+func einreihen_beenden(start_us: int) -> void:
+	if start_us == KEIN_START or not aktiv():
+		return
+	var dauer_us: int = _scheibe.messen_us() - start_us
+	_einreihen[0] += 1
+	_einreihen[1] += dauer_us
+	_einreihen[2] = maxi(_einreihen[2], dauer_us)
+
+
+## Zahl der gemessenen Einreihungen; 0 ohne Messbau.
+func einreihen_anzahl() -> int:
+	return _einreihen[0] if aktiv() else 0
+
+
+## Summe der Kosten aller Einreihungen in µs; 0 ohne Messbau.
+func einreihen_summe_us() -> int:
+	return _einreihen[1] if aktiv() else 0
+
+
+## Größte Einzelkosten einer Einreihung in µs; 0 ohne Messbau.
+func einreihen_maximum_us() -> int:
+	return _einreihen[2] if aktiv() else 0
 
 
 ## Bucht eine Dauer in µs auf [param art]; ohne Messbau wirkungslos.

@@ -1,12 +1,12 @@
 # Story 058: Folgeplan nach Kommandos und über Systemgrenzen einreihen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-15 (Umsetzung Sprint 19; AC-1 bis AC-4 und AC-7 belegt, AC-5/AC-6 nur auf Lauf-Ebene, AC-8 offen)
+> **Last Updated**: 2026-12-15 (Sprint 19: alle AC belegt, Gesamtsuite 3138 Fälle grün)
 
 ## Context
 
@@ -80,7 +80,7 @@ Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 **Story Type**: Logic
 **Required evidence**: die neuen Tests grün; dazu `simulationskern_folgeplan_test.gd`, `fracht_kern_anbindung_test.gd` und Golden Run unverändert grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] `simulationskern_folgeplan_kommando_test.gd` (16), `simulationskern_folgeplan_kommando_fork_test.gd` (3)
 
 ---
 
@@ -91,10 +91,13 @@ Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 
 ---
 
-## Completion Notes (2026-12-15, Zwischenstand)
+## Completion Notes (2026-12-15)
 
 - Umgesetzt in `src/kern/ereignis_lauf.gd`: `_folge_einreihen()` fragt nach jedem Ereignis und jedem angewendeten Kommando alle Systeme im `_folgeplan` in Systemordnung. Im Kommandoweg steht der Aufruf vor Strom, Abschluss und Haken; verworfene und fehlende Kommandos reihen nichts ein.
-- Belegt: AC-1 bis AC-4 (12 Tests in `simulationskern_folgeplan_kommando_test.gd`), AC-7 (Gesamtsuite 3123 Tests, 0 Fehler, Exit 0).
-- Offen: AC-5 und AC-6 nur auf Ebene `EreignisLauf` (Schlange des Forks, Schlange zweier Läufe), nicht am echten `KernFork` und nicht über die Prüfsumme. AC-8 (Sonde) nicht gemessen. Gerätenachweis nicht nötig.
+- Belegt: AC-1 bis AC-4 (`simulationskern_folgeplan_kommando_test.gd`), AC-5 und AC-6 am echten `KernFork` und über `JournalWiedergabe.anwenden` (`tests/integration/simulationskern/simulationskern_folgeplan_kommando_fork_test.gd`, 3 Tests: Fork plant nur im Fork, Hauptverlauf-Schlange und Prüfsumme unverändert; zwei Läufe und Wiedergabe aus Platz plus Journal-Eintrag ergeben dieselbe Prüfsumme), AC-7 (Gesamtsuite 3138 Fälle, 0 Fehler, Exit 0, Ausgabe im Scratchpad `058-suite3.txt`), AC-8 siehe unten.
+- AC-8 (Kosten, Entscheidung Koordinator): Messpunkt um `_folge_einreihen()` in `ereignis_lauf.gd`, neue Zähler `einreihen_anzahl/_summe_us/_maximum_us` in `EreignisKostenSonde`; kein Zustand, nicht in der Prüfsumme. Die Messung ist zusätzlich mit `einreihen_messung_setzen(true)` einzuschalten (nur im Messbau), weil die zusätzlichen Uhrlesungen sonst die Kosten je Art auf einer virtuellen Uhr verschieben (erste Fassung brach `ereignisse_kosten_test`). Tests: virtuelle Uhr (2 Einreihungen = 14 us), ohne Messbau 0, ohne eingeschaltete Messung unberührte Uhr. Messwert (Wanduhr, Headless, Testsysteme A/B, 300 Kommandos mit je einem Folgeeintrag, 600 Einreihungen, zwei Läufe): Summe 149 und 151 ms, rund 250 us je Einreihung, Maximum 0,8 und 4,5 ms. Das ist eine Obergrenze: Die Planliste des Testsystems wächst mit (kein Abräumen) und der Aufwand ist je Aufruf linear in ihr (bei 3000 Kommandos 2,7 ms je Aufruf). Reale Systeme liefern kurze Listen. Der echte Fracht-Messlauf (`fracht_ereignisbudget_test`) hängt keinen Folgeplan an; ein Wert am echten Fracht fehlt. Kein Budget, nur notiert (ADR-0005 §12).
 - Dedupe bleibt bei der Identität `(art, quelle, nummer)` (ADR-Regel, Story-056-Tests); die Zeit steckt im Schlüsselvergleich gegen den laufenden Schlüssel.
 - Fixture-Anpassung `ereignisse_randfaelle_test`: Der Test setzte `z.k = 5` an der Schlange vorbei; die alte Planung (Nummer 0) blieb stehen, der Kern reihte zusätzlich Planung 5 ein. Die Fixture ersetzt nun den Planungseintrag durch einen mit Nummer 5. Erwartungswerte unverändert.
+- Code-Review (SKILL.md gelesen, Kernphasen): ohne Befund; der Messpunkt misst bei leerem Folgeplan nichts. Verbotene Wörter (Node, Time, OS, Engine, JavaScriptBridge): kein Treffer in `ereignis_lauf.gd` und `ereignis_kosten_sonde.gd`; `Time` steht nur in der Test-Wanduhr.
+
+**Completed**: 2026-12-15 · **Criteria**: 8/8 · **Reviewed by**: self, no independent review (Kernphasen von /code-review und /story-done nach SKILL.md ausgeführt)

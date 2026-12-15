@@ -240,6 +240,14 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 func _folge_einreihen() -> void:
 	if _folgeplan.is_empty():
 		return
+	# Messpunkt des Messbaus (Story 058, AC-8): ohne Sonde oder ohne Messbau keine Uhrlesung.
+	var start_us: int = _sonde.einreihen_beginnen() if _sonde != null else EreignisKostenSonde.KEIN_START
+	_folge_einreihen_ausfuehren()
+	if _sonde != null:
+		_sonde.einreihen_beenden(start_us)
+
+
+func _folge_einreihen_ausfuehren() -> void:
 	var laufend: EreignisSchluessel = _schlange.laufender_schluessel()
 	for system: Fachsystem in _systeme:
 		if _folgeplan.has(system.schluessel()) and system.has_method(&"geplante_ereignisse"):
