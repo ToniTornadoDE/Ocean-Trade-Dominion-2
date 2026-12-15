@@ -3,7 +3,7 @@
 ##
 ## Je Richtung der Linie fragt die Klasse [method LiniennetzApi.abfahrten_neu] mit der Zahl der Schiffe in Wartet auf
 ## Abfahrt. Die gelieferten Zeiten gehören den Wartenden in der Reihenfolge bisherige `t_abfahrt`, dann `quelle`
-## (stabil, unabhängig von der Einfügefolge); jedes Schiff erhöht die `planungsnummer`, sodass das alte `abfahrt` später
+## (stabil, unabhängig von der Einfügefolge; keine Zeit vor `t_jetzt + 1`); jedes Schiff erhöht die `planungsnummer`, sodass das alte `abfahrt` später
 ## nichts tut. Schiffe Am Kai, in Fahrt, Überführung oder Wartet auf Kai bekommen keine neue Zeit; wer Am Kai liegt,
 ## reserviert am Ende der Liegezeit nach dem neuen Takt. Richtungen ohne Wartende lösen keinen Aufruf aus.
 ## Instanzbasiert; Zufall und Uhr kommen nicht vor, die Zeit ist ein Parameter.
@@ -50,5 +50,7 @@ func _richtung(linie: int, richtung: LiniennetzApi.Richtung, t_jetzt: int) -> vo
 		_fehler.call(FEHLER_ZEITEN, linie)
 		return
 	for i: int in wartende.size():
-		wartende[i].t_abfahrt = zeiten[i]
+		# Das Kommando läuft in Phase 255; ein Ereignis derselben Sekunde hätte einen kleineren Schlüssel, den der
+		# Kern ablehnt (GDD Edge Case „t_abfahrt gleich der aktuellen Sekunde“, AC-39): frühestens `t_jetzt + 1`.
+		wartende[i].t_abfahrt = maxi(zeiten[i], t_jetzt + 1)
 		wartende[i].planungsnummer += 1

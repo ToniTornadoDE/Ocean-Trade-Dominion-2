@@ -1,12 +1,12 @@
 # Story 027: Phasenreihenfolge und Kommandosekunde
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Innerhalb einer Sekunde wird zuerst ein Kai frei (`liegezeit_ende`, Phase 20), d
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-37** GIVEN an Hafen 2 mit einem Kai in Sekunde t `liegezeit_ende` von A, `abfahrt` von B, `ankunft` von C, eingefügt in der Folge C, B, A, WHEN t läuft, THEN ist die Reihenfolge A (Phase 20), B (30), C (40), `kai_freigeben` von A kommt vor `kai_anfragen` von C, und C ist Am Kai. Kommen zwei Schiffe in derselben Sekunde an, erhält die kleinere `quelle` den Kai. Ein Reservieren in Phase 20 mit Ergebnis t führt zur Abfahrt in Phase 30 derselben Sekunde, E bleibt unverändert.
-- [ ] **AC-38** GIVEN L mit genau zwei Schiffen, S1 mit `ankunft` und S2 Wartet auf Abfahrt mit `abfahrt` in Sekunde t, WHEN in t `soll` 1 angenommen wird, THEN wirkt das Kommando in Phase 255 nach beiden Ereignissen: S1 (Am Kai) wird `ausscheidend`, S2 (Fährt) bleibt zugeteilt.
-- [ ] **AC-39** GIVEN `letzte_gefahren` −1 und ein Taktwechsel auf `takt_s` 21600 mit n = 1 in Sekunde 1794110000, WHEN `abfahrten_neu` 1794110001 liefert, THEN läuft die Abfahrt in Phase 30 von 1794110001. WHEN eine Attrappe von Liniennetz und Takt die Kommandosekunde 1794110000 liefert, THEN läuft die Abfahrt ebenfalls in Phase 30 von 1794110001, und E bleibt unverändert.
+- [x] **AC-37** GIVEN an Hafen 2 mit einem Kai in Sekunde t `liegezeit_ende` von A, `abfahrt` von B, `ankunft` von C, eingefügt in der Folge C, B, A, WHEN t läuft, THEN ist die Reihenfolge A (Phase 20), B (30), C (40), `kai_freigeben` von A kommt vor `kai_anfragen` von C, und C ist Am Kai. Kommen zwei Schiffe in derselben Sekunde an, erhält die kleinere `quelle` den Kai. Ein Reservieren in Phase 20 mit Ergebnis t führt zur Abfahrt in Phase 30 derselben Sekunde, E bleibt unverändert.
+- [x] **AC-38** GIVEN L mit genau zwei Schiffen, S1 mit `ankunft` und S2 Wartet auf Abfahrt mit `abfahrt` in Sekunde t, WHEN in t `soll` 1 angenommen wird, THEN wirkt das Kommando in Phase 255 nach beiden Ereignissen: S1 (Am Kai) wird `ausscheidend`, S2 (Fährt) bleibt zugeteilt.
+- [x] **AC-39** GIVEN `letzte_gefahren` −1 und ein Taktwechsel auf `takt_s` 21600 mit n = 1 in Sekunde 1794110000, WHEN `abfahrten_neu` 1794110001 liefert, THEN läuft die Abfahrt in Phase 30 von 1794110001. WHEN eine Attrappe von Liniennetz und Takt die Kommandosekunde 1794110000 liefert, THEN läuft die Abfahrt ebenfalls in Phase 30 von 1794110001, und E bleibt unverändert.
 
 ---
 
@@ -56,9 +56,9 @@ Innerhalb einer Sekunde wird zuerst ein Kai frei (`liegezeit_ende`, Phase 20), d
 
 ## Files
 
-- `src/systeme/schiffe/schiffe_abfahrten_neu.gd` (kleine Korrektur der Planungssekunde, falls nötig)
-- `tests/support/fakes/liniennetz_double.gd`
-- `tests/integration/schiffe/schiffe_phasen_test.gd`
+- `src/systeme/schiffe/schiffe_abfahrten_neu.gd` (geändert: Planungssekunde `maxi(zeit, t_jetzt + 1)`)
+- `tests/support/fakes/liniennetz_double.gd` (neu)
+- `tests/integration/schiffe/schiffe_phasen_test.gd` (neu)
 
 ---
 
@@ -74,7 +74,7 @@ Innerhalb einer Sekunde wird zuerst ein Kai frei (`liegezeit_ende`, Phase 20), d
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_phasen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/schiffe/schiffe_phasen_test.gd` (4 Tests, grün)
 
 ---
 
@@ -83,3 +83,18 @@ Innerhalb einer Sekunde wird zuerst ein Kai frei (`liegezeit_ende`, Phase 20), d
 - Depends on: `story-021-umlauf-durchlauf.md`, `story-023-ausscheiden-und-zurueckholen.md`, `story-025-abfahrten-neu-takt-und-storno.md`; `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md` (Warteschlange und Schlüssel)
 - Unlocks: `story-028-zustandsuebergaenge-gesamt.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Warteschlange und Schlüssel liefert Kern-Story 016. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-37, AC-38, AC-39), je durch `schiffe_phasen_test.gd` belegt
+**Deviations**: None. Der Test nutzt die echte `EreignisWarteschlange` mit den Phasen aus `regeldaten.json` (Muster von `engpass_phasenfolge_test.gd`), nicht den ganzen Kern; das Kommando wird als Ereignis der Phase 255, Quelle 0 eingereiht und über `kommando_anwenden` ausgeführt.
+**Test Evidence**: `tests/integration/schiffe/schiffe_phasen_test.gd`; Gesamtsuite 3058 Tests, 0 Fehler, Exit 0
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und angewandt; kein Engine-Helfer gestartet)
+
+Rot gesehen: Der zweite Teil von AC-39 schlug vor der Korrektur fehl (`t_abfahrt` = Kommandosekunde, Kern lehnt den Schlüssel ab). AC-37 und AC-38 waren schon mit dem bestehenden Code grün; sie sichern das Verhalten ab.
+
+## Calls beyond the design
+- Korrektur als Untergrenze `maxi(zeiten[i], t_jetzt + 1)` für jede von `abfahrten_neu` gelieferte Zeit, nicht nur bei Gleichheit (`schiffe_abfahrten_neu.gd`) · kept 2026-12-15
+- `LiniennetzDouble` liefert ohne Einstellung `t_jetzt` (Kommandosekunde) von `abfahrten_neu` und `t_bereit` beim Reservieren · kept 2026-12-15
+- Testlinie L hat die Häfen [2, 3], damit Hafen 2 Wendehafen ist (Reservieren in Phase 20) · kept 2026-12-15
+- Der Test bindet die Attrappe per `preload` ein (stabil bei veraltetem Klassen-Cache) · kept 2026-12-15
