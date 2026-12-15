@@ -18,6 +18,13 @@ const Status = Linie.Status
 ## Fahrtrichtung einer Linie (Liniennetz Story 029, ADR-0005 §8). Alias auf [enum Linie.Richtung]:
 ## gleiche Werte. Andere Systeme nennen den Enum über die Api, nie über [Linie].
 const Richtung = Linie.Richtung
+## Kommandoart `takt_setzen` (Brennpunkte Story 019, ADR-0005 §8). Alias auf
+## [constant Liniennetz.ART_TAKT_SETZEN]: gleicher Wert, andere Systeme nennen ihn über die Api.
+const ART_TAKT_SETZEN = Liniennetz.ART_TAKT_SETZEN
+## Nutzdaten-Schlüssel `linie` von `takt_setzen`. Alias auf [constant Liniennetz.NUTZ_LINIE].
+const NUTZ_LINIE = Liniennetz.NUTZ_LINIE
+## Nutzdaten-Schlüssel `stufe` von `takt_setzen`. Alias auf [constant Liniennetz.NUTZ_STUFE].
+const NUTZ_STUFE = Liniennetz.NUTZ_STUFE
 
 
 ## Ergebnis von [method abfahrt_reservieren]: Abfahrtszeit und Kennung der Abfahrt.

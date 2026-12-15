@@ -14,6 +14,14 @@
 class_name SchiffeApi
 extends RefCounted
 
+## Kommandoart `schiffszahl_setzen` (Brennpunkte Story 019, ADR-0005 §8). Alias auf
+## [constant SchiffeSystem.ART_SCHIFFSZAHL_SETZEN]: gleicher Wert, andere Systeme nennen ihn über die Api.
+const ART_SCHIFFSZAHL_SETZEN = SchiffeSystem.ART_SCHIFFSZAHL_SETZEN
+## Nutzdaten-Schlüssel `linie` von `schiffszahl_setzen`. Alias auf [constant SchiffeSystem.NUTZ_LINIE].
+const NUTZ_LINIE = SchiffeSystem.NUTZ_LINIE
+## Nutzdaten-Schlüssel `soll` von `schiffszahl_setzen`. Alias auf [constant SchiffeSystem.NUTZ_SOLL].
+const NUTZ_SOLL = SchiffeSystem.NUTZ_SOLL
+
 
 ## Rückruf von Engpass: dem Schiff [param schiff] wurde ein Kai zugewiesen (GDD Regel 9).
 @abstract func kai_zugewiesen(schiff: int) -> void

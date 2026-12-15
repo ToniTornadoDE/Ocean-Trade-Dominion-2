@@ -17,7 +17,7 @@ const LESESICHT_ENDUNG: String = "Lesesicht"
 ## `UmlaufQuelle`: Port von Liniennetz, von Schiffe umgesetzt. `LadeRegeln`: Datentyp von
 ## `EngpassApi.lade_regeln` (liegt unter `engpass/api/`).
 const ERLAUBT: Dictionary = {
-	"brennpunkte": [],
+	"brennpunkte": ["SchiffeApi", "LiniennetzApi", "EngpassApi"],
 	"engpass": ["SchiffeApi", "WirtschaftApi"],
 	"ereignisse": ["FrachtApi"],
 	"fracht": ["EngpassApi", "WirtschaftApi", "LadeRegeln", "LiniennetzApi"],
@@ -29,10 +29,6 @@ const ERLAUBT: Dictionary = {
 ## Bekannte Verstöße als "<system>/<datei relativ zum System>:<fremde Klasse>".
 ## Entfernt wird ein Eintrag von der Story, die in der Zeile davor steht.
 const AUSNAHMEN: Array[String] = [
-	# brennpunkte/019: `ART_`/`NUTZ_` ohne fremde konkrete Klassen (`brennpunkt_katalog.gd` Z. 212-222).
-	"brennpunkte/brennpunkt_katalog.gd:SchiffeSystem",
-	"brennpunkte/brennpunkt_katalog.gd:Liniennetz",
-	"brennpunkte/brennpunkt_katalog.gd:Engpass",
 	# fracht/031 hat die Linie-Enums auf `LiniennetzApi` umgestellt. Offen: `Posten` (Klasse aus Schiffe, keine
 	# Api oder Lesesicht trägt sie); die Zeilen gehen mit einer Posten-Api (schiffe) weg.
 	"fracht/fracht.gd:Posten",

@@ -13,6 +13,14 @@
 class_name EngpassApi
 extends RefCounted
 
+## Kommandoart `grundsatz_setzen` (Brennpunkte Story 019, ADR-0005 §8). Alias auf
+## [constant Engpass.ART_GRUNDSATZ_SETZEN]: gleicher Wert, andere Systeme nennen ihn über die Api.
+const ART_GRUNDSATZ_SETZEN = Engpass.ART_GRUNDSATZ_SETZEN
+## Nutzdaten-Schlüssel `fach` von `grundsatz_setzen`. Alias auf [constant Engpass.NUTZ_FACH].
+const NUTZ_FACH = Engpass.NUTZ_FACH
+## Nutzdaten-Schlüssel `wahl` von `grundsatz_setzen`. Alias auf [constant Engpass.NUTZ_WAHL].
+const NUTZ_WAHL = Engpass.NUTZ_WAHL
+
 ## Antwort auf `kai_anfragen` (GDD Regel 3).
 enum Antwort { AM_KAI, WARTEN }
 

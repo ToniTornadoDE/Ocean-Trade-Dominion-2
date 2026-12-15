@@ -71,6 +71,7 @@ Keine.
 | 016 | [Integration: jede Maßnahme ein Kommando mit eigener ID, ohne Kosten](story-016-integration-massnahme-und-kosten.md) | Integration | Ready | ADR-0005, ADR-0001 |
 | 017 | [Integration: liegen bleiben, Schwellenwechsel, aufgelöste Linie](story-017-integration-stabilitaet-und-schwellenwechsel.md) | Integration | Ready | ADR-0005, ADR-0008 |
 | 018 | [Integration: Determinismus über alle Befundarten, headless und Web](story-018-integration-determinismus.md) | Integration | Ready | ADR-0008, ADR-0005, ADR-0001 |
+| 019 | [`ART_`/`NUTZ_` ohne fremde konkrete Klassen](story-019-art-und-nutz-ohne-fremde-klassen.md) | Logic | Complete | ADR-0005 |
 
 QL-STORY-READY skipped — Lean mode (2026-12-14).
 

@@ -209,17 +209,17 @@ static func _takt_laenger(linie: int, s: BrennpunktKatalogSichten) -> Kommando:
 
 
 static func _schiffszahl(linie: int, soll: int) -> Kommando:
-	return _kommando(SchiffeSystem.ART_SCHIFFSZAHL_SETZEN,
-			{SchiffeSystem.NUTZ_LINIE: linie, SchiffeSystem.NUTZ_SOLL: soll})
+	return _kommando(SchiffeApi.ART_SCHIFFSZAHL_SETZEN,
+			{SchiffeApi.NUTZ_LINIE: linie, SchiffeApi.NUTZ_SOLL: soll})
 
 
 static func _takt(linie: int, stufe: int) -> Kommando:
-	return _kommando(Liniennetz.ART_TAKT_SETZEN,
-			{Liniennetz.NUTZ_LINIE: linie, Liniennetz.NUTZ_STUFE: stufe})
+	return _kommando(LiniennetzApi.ART_TAKT_SETZEN,
+			{LiniennetzApi.NUTZ_LINIE: linie, LiniennetzApi.NUTZ_STUFE: stufe})
 
 
 static func _grundsatz(fach: StringName, wahl: StringName) -> Kommando:
-	return _kommando(Engpass.ART_GRUNDSATZ_SETZEN, {Engpass.NUTZ_FACH: fach, Engpass.NUTZ_WAHL: wahl})
+	return _kommando(EngpassApi.ART_GRUNDSATZ_SETZEN, {EngpassApi.NUTZ_FACH: fach, EngpassApi.NUTZ_WAHL: wahl})
 
 
 static func _kommando(art: StringName, nutzdaten: Dictionary) -> Kommando:

@@ -196,3 +196,16 @@ func test_ac16_schwererer_grund_waehlt_den_katalog() -> void:
 	assert_str(_letzter(_eintraege(beide, s))).is_equal("grundsatz_setzen(bei_stau,kurz_laden)")
 	s.schweren[3 * 1000 + 1] = 1600
 	assert_str(_letzter(_eintraege(beide, s))).is_equal("grundsatz_setzen(beim_laden,direkt)")
+
+
+# brennpunkte/019 AC-1: die Api-Aliase tragen dieselben Werte wie die Systeme.
+func test_api_aliase_gleichen_den_systemen() -> void:
+	assert_that(SchiffeApi.ART_SCHIFFSZAHL_SETZEN).is_equal(SchiffeSystem.ART_SCHIFFSZAHL_SETZEN)
+	assert_str(SchiffeApi.NUTZ_LINIE).is_equal(SchiffeSystem.NUTZ_LINIE)
+	assert_str(SchiffeApi.NUTZ_SOLL).is_equal(SchiffeSystem.NUTZ_SOLL)
+	assert_that(LiniennetzApi.ART_TAKT_SETZEN).is_equal(Liniennetz.ART_TAKT_SETZEN)
+	assert_str(LiniennetzApi.NUTZ_LINIE).is_equal(Liniennetz.NUTZ_LINIE)
+	assert_str(LiniennetzApi.NUTZ_STUFE).is_equal(Liniennetz.NUTZ_STUFE)
+	assert_that(EngpassApi.ART_GRUNDSATZ_SETZEN).is_equal(Engpass.ART_GRUNDSATZ_SETZEN)
+	assert_str(EngpassApi.NUTZ_FACH).is_equal(Engpass.NUTZ_FACH)
+	assert_str(EngpassApi.NUTZ_WAHL).is_equal(Engpass.NUTZ_WAHL)
