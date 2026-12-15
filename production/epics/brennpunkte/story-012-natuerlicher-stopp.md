@@ -1,12 +1,12 @@
 # Story 012: Natürlicher Stopp des Besuchs
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -57,8 +57,6 @@ Die Lesesicht meldet, ob der natürliche Stopp des Besuchs erreicht ist. Das gil
 - `src/systeme/brennpunkte/brennpunkte_lesesicht.gd`
 - `tests/unit/brennpunkte/brennpunkte_natuerlicher_stopp_test.gd`
 
----
-
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
@@ -71,7 +69,7 @@ Die Lesesicht meldet, ob der natürliche Stopp des Besuchs erreicht ist. Das gil
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_natuerlicher_stopp_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/brennpunkte/brennpunkte_natuerlicher_stopp_test.gd`, 9 Testfälle, grün; Gesamtsuite Exit 0 (2026-12-15)
 
 ---
 
@@ -79,3 +77,15 @@ Die Lesesicht meldet, ob der natürliche Stopp des Besuchs erreicht ist. Das gil
 
 - Depends on: `production/epics/brennpunkte/story-011-bearbeitet-aus-dem-besuchslog.md`
 - Unlocks: `production/epics/brennpunkte/story-018-integration-determinismus.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-21, AC-19 Teil Stopp, AC-17 letzter Satz)
+**Deviations**: None. ADVISORY: Das „Feld“ `stopp_erreicht` ist eine statische reine Funktion `BrennpunkteLesesicht.stopp_erreicht(liste, sichten, regeln, kern, kommandos) -> bool`, kein Feld an einem Objekt; die Lesesicht besteht nur aus statischen Funktionen und hält nichts.
+**Test Evidence**: `tests/unit/brennpunkte/brennpunkte_natuerlicher_stopp_test.gd` (9 Testfälle, grün; Gesamtsuite Exit 0)
+**Reviewed by**: self, no independent review (Review-Modus lean; Engine-Prüfung ohne frischen Helfer, da kein Agent-Start möglich)
+**Run result**: N/A — Logic-Story ohne sichtbare Fläche; Darstellung gehört der Entscheidungs-Oberfläche.
+
+## Calls beyond the design
+- Signatur und Ort: statische Funktion in `brennpunkte_lesesicht.gd` statt Feld; liest das Log selbst über `BrennpunkteBearbeitet.lesen(kern)` (`src/systeme/brennpunkte/brennpunkte_lesesicht.gd`) · kept 2026-12-15
+- Nur `liste.eintraege` (gemeldete) zählen, „weitere“ nicht; bearbeitete Brennpunkte werden nicht geprüft (keine `kommando_pruefen`-Aufrufe für sie) · kept 2026-12-15

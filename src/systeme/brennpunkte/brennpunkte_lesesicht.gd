@@ -45,6 +45,28 @@ static func neu_pruefen(kommando: Kommando, kommandos: KommandoPort) -> StringNa
 	return antwort.grund
 
 
+## Natürlicher Stopp des Besuchs (Story 012; GDD Regel 11 letzter Satz, Edge Cases „keine eigene Linie“ und
+## „kein Katalog-Eintrag gültig“; AC-21, AC-19 Teil Stopp, AC-17 letzter Satz; TR-brennpunkte-004): wahr, wenn
+## jeder gemeldete Brennpunkt der [param liste] bearbeitet ist ([method BrennpunkteBearbeitet.ist_bearbeitet],
+## gelesen aus dem Log ab der Besuchsgrenze von [param kern]) oder ohne gültige Maßnahme ist (kein angebotener
+## Katalog-Eintrag; nur gesperrte Einträge zählen dazu), und wahr bei leerer Liste. Nur `liste.eintraege` zählt:
+## Brennpunkte unter „weitere“ (`gesamt` minus Meldung) bleiben außer Acht. Das ist das Feld `stopp_erreicht`
+## der Lesesicht; es wird bei jeder Lesung neu gerechnet und nie gespeichert. Prüft wirkungsfrei über
+## `kommando_pruefen` (nur für nicht bearbeitete Brennpunkte) und sendet nie.
+static func stopp_erreicht(liste: BrennpunktListe, sichten: BrennpunktKatalogSichten, regeln: BrennpunkteRegeln,
+		kern: LesesichtPort, kommandos: KommandoPort) -> bool:
+	if liste.eintraege.is_empty():
+		return true
+	var besuch: BrennpunkteBearbeitet.BesuchsMassnahmen = BrennpunkteBearbeitet.lesen(kern)
+	for b: Brennpunkt in liste.eintraege:
+		if BrennpunkteBearbeitet.ist_bearbeitet(b, besuch, sichten):
+			continue
+		if not BrennpunktKatalog.ohne_gueltige_massnahme(
+				BrennpunktKatalog.geprueft(b, sichten, regeln, kommandos)):
+			return false
+	return true
+
+
 static func _kopie(k: Kommando) -> Kommando:
 	var kopie: Kommando = Kommando.new()
 	kopie.besitzer = k.besitzer
