@@ -86,11 +86,13 @@ func bezugskapazitaet(linie: int) -> int:
 	return _welt.feld(WeltLeser.ART_KLASSE, _bezugsklasse(linie), &"kapazitaet")
 
 
+## Alle Häfen der Weltdaten, aufsteigend: Ladung wartet an einem Hafen mit Ziel in jedem anderen Hafen, auch in
+## einem, an dem selbst nichts wartet. Ohne Fracht-Sicht leer.
 func ziele() -> Array[int]:
 	var ergebnis: Array[int] = []
-	var fracht: FrachtLesesicht = _fracht()
-	if fracht != null:
-		ergebnis.assign(fracht.haefen())
+	if _fracht() == null:
+		return ergebnis
+	ergebnis.assign(_welt.haefen())
 	return ergebnis
 
 

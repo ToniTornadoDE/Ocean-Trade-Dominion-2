@@ -3234,10 +3234,11 @@ stories:
     name: "Integration: liegen bleiben, Schwellenwechsel, aufgelöste Linie"
     file: "production/epics/brennpunkte/story-017-integration-stabilitaet-und-schwellenwechsel.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-01; Bahn B"
+    blocker: ""
+    completed: "2026-12-15"
   - id: "wirtschaft-026"
     name: "Integration: Ablieferung durch Fracht, Schiffe und Liniennetz bucht Erlös"
     file: "production/epics/wirtschaft/story-026-integration-fracht-erloes.md"
