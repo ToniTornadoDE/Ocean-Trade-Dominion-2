@@ -135,18 +135,22 @@ class SchiffeHuelle extends SchiffeApi:
 		_innen.schiff_anlegen(quelle, besitzer, hafen, klasse)
 
 
-## Baut den Aufbau. [param grundsatz] ist der Grundsatz Bei Stau (`voll_laden` ist die Vorgabe und braucht kein
+## Baut den Aufbau. [param linien] (je `[Kennung, Häfen]`) ersetzt die eine Linie [constant L] durch mehrere
+## Linien von Besitzer 1; die Aufrufer teilen Schiffe selbst zu. [param grundsatz] ist der Grundsatz Bei Stau (`voll_laden` ist die Vorgabe und braucht kein
 ## Kommando); [param protokoll] schaltet die Aufrufhüllen ein; [param schiffe_sicht] gibt Engpass die echte
 ## Schiffe-Sicht (sonst fehlt sie und `kai_freigeben` prüft nicht, ob das Schiff am Kai liegt).
 static func bauen(grundsatz: String = "kurz_laden", protokoll: bool = false,
-		schiffe_sicht: bool = false) -> EngpassSchiffeAufbau:
+		schiffe_sicht: bool = false, linien: Array[Array] = []) -> EngpassSchiffeAufbau:
 	var a: EngpassSchiffeAufbau = EngpassSchiffeAufbau.new()
 	var ln: LiniennetzRegeldaten.Pruefung = LiniennetzRegeldaten.pruefen(STUFEN, 4, 12, 6, 250)
 	assert(ln.ok())
 	var netz: Liniennetz = Liniennetz.new(KernEinstellungen.new(), ln.regeldaten,
 			WeltLeser.aus_abschnitt(WeltMini.daten()))
 	var haefen: Array[int] = [1, 2, 3]
-	netz.zustand().setzen(Linie.new(L, BESITZER, haefen, 1))
+	if linien.is_empty():
+		netz.zustand().setzen(Linie.new(L, BESITZER, haefen, 1))
+	for eintrag: Array in linien:
+		netz.zustand().setzen(Linie.new(eintrag[0] as int, BESITZER, eintrag[1] as Array[int], 1))
 	a.register.liniennetz = LiniennetzLesesicht.aufbauen(netz.zustand(), ln.regeldaten, KeineQuelle.new(),
 			{} as Dictionary[int, int], T)
 	a.fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())

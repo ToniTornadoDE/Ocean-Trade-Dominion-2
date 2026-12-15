@@ -78,7 +78,7 @@ Keine.
 | 027 | Integration: Wahlen Beim Laden mit echtem Fracht | Integration | Complete | ADR-0005 |
 | 028 | Integration: `kurz_laden` mit echtem Fracht und Schiffe | Integration | Complete | ADR-0005 |
 | 029 | Integration: Umsteige-Bremse und zurückgegebene Ladung | Integration | Complete | ADR-0005 |
-| 030 | Integration: keine Verklemmung der Umsteige-Bremse | Integration | Ready | ADR-0005 |
+| 030 | Integration: keine Verklemmung der Umsteige-Bremse | Integration | Complete | ADR-0005 |
 | 031 | Integration: Stabilität der Umsteige-Bremse über 60 Tage | Integration | Ready | ADR-0008, ADR-0005 |
 | 032 | Integration: bitgleiche Doppelläufe | Integration | Ready | ADR-0001, ADR-0008 |
 | 033 | Integration: live, Nachholen und Speichern/Laden | Integration | Ready | ADR-0002 |
