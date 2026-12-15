@@ -78,7 +78,7 @@ Keine.
 | 025 | Abfahrten neu planen bei Taktwechsel und Storno | Integration | Complete | ADR-0005 |
 | 026 | Auflösung einer Linie (`linie_aufgeloest`) | Integration | Complete | ADR-0005 |
 | 027 | Phasenreihenfolge und Kommandosekunde | Integration | Complete | ADR-0005, ADR-0001 |
-| 028 | Zustandsübergänge im Gesamtszenario | Integration | Ready | ADR-0005 |
+| 028 | Zustandsübergänge im Gesamtszenario | Integration | Complete | ADR-0005 |
 | 029 | Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit | Integration | Ready | ADR-0002, ADR-0004 |
 | 030 | Lesesichten je Schiff, je Linie und je Besitzer | Logic | Complete | ADR-0005 |
 | 031 | Standardszenario `SR` und Determinismus | Integration | Ready | ADR-0001, ADR-0008 |

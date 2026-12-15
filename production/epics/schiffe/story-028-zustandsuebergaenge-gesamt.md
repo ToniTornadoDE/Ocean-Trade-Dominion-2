@@ -1,12 +1,12 @@
 # Story 028: Zustandsübergänge im Gesamtszenario
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Zustandsmaschine hat sechs Zustände und 19 benannte Übergänge. Diese Stor
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-35** GIVEN ein Schiff im Ausgangszustand je Zeile der Tabelle (19 Übergänge: Zuteilung mit Überführung, Am Kai, Wartet auf Kai; Ankunft mit freiem oder belegtem Kai; Ankunft `ausscheidend`; Kai-Zuweisung; Regel 6 und 16; Liegezeitende am Zwischen- und Wendehafen; `t_abfahrt` erreicht), WHEN der Auslöser eintritt, THEN erreicht es den Zielzustand, und `kai_freigeben` und `kai_anfragen` passen zur Kai-Spalte des GDD.
-- [ ] **AC-36** GIVEN das Szenario `SR`, WHEN nach jedem Ereignis und Kommando jedes Schiff gelesen wird, THEN ist jeder Zustandswechsel eines der Paare aus AC-35, und die Zahl der Schiffe Am Kai je Hafen gleicht der Kaibelegung im `EG-Double`.
+- [x] **AC-35** GIVEN ein Schiff im Ausgangszustand je Zeile der Tabelle (19 Übergänge: Zuteilung mit Überführung, Am Kai, Wartet auf Kai; Ankunft mit freiem oder belegtem Kai; Ankunft `ausscheidend`; Kai-Zuweisung; Regel 6 und 16; Liegezeitende am Zwischen- und Wendehafen; `t_abfahrt` erreicht), WHEN der Auslöser eintritt, THEN erreicht es den Zielzustand, und `kai_freigeben` und `kai_anfragen` passen zur Kai-Spalte des GDD.
+- [x] **AC-36** GIVEN das Szenario `SR`, WHEN nach jedem Ereignis und Kommando jedes Schiff gelesen wird, THEN ist jeder Zustandswechsel eines der Paare aus AC-35, und die Zahl der Schiffe Am Kai je Hafen gleicht der Kaibelegung im `EG-Double`.
 
 ---
 
@@ -55,7 +55,6 @@ Die Zustandsmaschine hat sechs Zustände und 19 benannte Übergänge. Diese Stor
 
 ## Files
 
-- `src/systeme/schiffe/schiffe_seams.gd`
 - `tests/integration/schiffe/schiffe_zustandsuebergaenge_test.gd`
 
 ---
@@ -72,7 +71,7 @@ Die Zustandsmaschine hat sechs Zustände und 19 benannte Übergänge. Diese Stor
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_zustandsuebergaenge_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (Gesamtsuite 3068 Tests, Exit 0)
 
 ---
 
@@ -80,3 +79,14 @@ Die Zustandsmaschine hat sechs Zustände und 19 benannte Übergänge. Diese Stor
 
 - Depends on: `story-024-ausscheiden-am-ende.md`, `story-026-linie-aufgeloest.md`, `story-027-phasen-und-kommandosekunde.md`, `story-030-lesesicht.md`
 - Unlocks: `story-031-determinismus-standardszenario.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 2/2 passing (AC-35: 18 Zeilen einzeln, siehe Abweichung; AC-36 mit eigenem Lauf statt `SR`)
+**Deviations**: ADVISORY: (1) Kein `SchiffeSeams` angelegt (existiert nicht, Story rechnet ohne Produktionscode): Zustand wird nach jedem Schritt aus dem Abschnitt gelesen; die Files-Zeile für `schiffe_seams.gd` entfällt. (2) Die Tabelle hat 18 beobachtbare Zeilen, nicht 19: Am Kai -> Fährt direkt gibt es nach der Koordinator-Entscheidung 2026-12-15 (`SchiffeLiegezeitEnde`) nicht mehr; die Abfahrt läuft immer über `abfahrt` aus Wartet auf Abfahrt. Das GDD-Tabellenfeld nennt den Weg noch. (3) AC-36 läuft mit eigenem Lauf (4 Schiffe, Linie [1,2,3], Kommando auf 4, später auf 1, 400 Schritte), da `SR` erst mit Story 031 kommt.
+**Test Evidence**: `tests/integration/schiffe/schiffe_zustandsuebergaenge_test.gd` (4 Tests). Rot-Gegenprobe: geänderte Erwartung nennt Zeile `AmKai->U ausscheidend`; entferntes Paar Am Kai -> Wartet auf Abfahrt lässt AC-36 fehlschlagen.
+**Reviewed by**: self, no independent review (kein Engine-Helper in dieser Bahn)
+
+## Calls beyond the design
+- Dedupe-Schlüssel im Lauf enthält die Zeit (`art|quelle|nummer|zeit`), weil `planungsnummer` über Reisen gleich bleibt; Kern-Verhalten dazu für Story 031 prüfen · kept 2026-12-15
+- AC-36 prüft zusätzlich Hafen 4 und 1 bis 3 gegen `EngpassDouble.belegt` · kept 2026-12-15
