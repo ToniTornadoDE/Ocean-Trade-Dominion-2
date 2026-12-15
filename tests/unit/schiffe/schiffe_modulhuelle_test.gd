@@ -133,9 +133,11 @@ func test_anmeldung_api_und_umlauf_quelle_sind_nutzbar() -> void:
 	var a: Aufbau = _bauen()
 	assert_bool(a.haus.api() is SchiffeApi).is_true()
 	assert_bool(a.haus.umlauf_quelle() is SchiffeUmlaufQuelle).is_true()
-	a.haus.api().kai_zugewiesen(8388608)
 	a.haus.api().takt_geaendert(1)
 	assert_int(a.kern.fehler_wert()).is_equal(0)
+	# Seit Story 017 ist `kai_zugewiesen` an ein unbekanntes Schiff ein Fehlaufruf (E + 1).
+	a.haus.api().kai_zugewiesen(8388608)
+	assert_int(a.kern.fehler_wert()).is_equal(1)
 
 
 func test_api_ist_abstrakt_mit_festen_methoden() -> void:

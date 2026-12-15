@@ -176,17 +176,22 @@ func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 
 
 ## Je Schiff in Überführung oder Fahrt ein `ankunft` zu `t_ankunft` (Quelle = Schiff, Nummer = Zähler der
-## laufenden Reise), aufsteigend nach Quelle. Der Kern reiht nur über diese Liste ein.
+## laufenden Reise), je Schiff Am Kai ein `liegezeit_ende` zu `t_abfahrt` (Nummer = `planungsnummer`), aufsteigend nach Quelle. Der Kern reiht nur über diese Liste ein.
 func geplante_ereignisse() -> Array[Ereignis]:
 	var liste: Array[Ereignis] = []
 	for s: Schiff in _abschnitt.schiffe():
-		if s.zustand != SchiffZustand.Wert.UEBERFUEHRUNG and s.zustand != SchiffZustand.Wert.FAEHRT:
-			continue
 		var e: Ereignis = Ereignis.new()
-		e.zeit = s.t_ankunft
-		e.art = EREIGNIS_ANKUNFT
 		e.quelle = s.quelle
-		e.nummer = s.reisezaehler - 1
+		if s.zustand == SchiffZustand.Wert.UEBERFUEHRUNG or s.zustand == SchiffZustand.Wert.FAEHRT:
+			e.zeit = s.t_ankunft
+			e.art = EREIGNIS_ANKUNFT
+			e.nummer = s.reisezaehler - 1
+		elif s.zustand == SchiffZustand.Wert.AM_KAI:
+			e.zeit = s.t_abfahrt
+			e.art = EREIGNIS_LIEGEZEIT_ENDE
+			e.nummer = s.planungsnummer
+		else:
+			continue
 		liste.append(e)
 	return liste
 
@@ -197,8 +202,19 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if ereignis.art != EREIGNIS_ANKUNFT or _engpass == null or _lesesichten == null:
 		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
 		return
-	SchiffeAnkunft.new(_abschnitt, _engpass, fehler_melden).behandeln(
+	var kai: SchiffeKai = SchiffeKai.new(_abschnitt, _welt, _regeldaten, _fracht, fehler_melden)
+	SchiffeAnkunft.new(_abschnitt, _engpass, kai, fehler_melden).behandeln(
 			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
+
+
+# Rückruf von Engpass (Story 017): löscht und lädt das Schiff, das den Kai erhalten hat. Ohne verdrahtete
+# Nachbarn ist der Aufruf ein Fehlaufruf.
+func _kai_zugewiesen(schiff: int) -> void:
+	if _fracht == null or _lesesichten == null:
+		fehler_melden(SchiffeKai.FEHLER_ZUWEISUNG, schiff)
+		return
+	SchiffeKai.new(_abschnitt, _welt, _regeldaten, _fracht, fehler_melden).zugewiesen(
+			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, schiff, _lesesichten.laufzeit_s())
 
 
 # Liest eine Ganzzahl aus den Nutzdaten; sonst [param vorgabe] (die Kette lehnt das dann ab).
@@ -220,8 +236,8 @@ class Aufrufe:
 		_haus = haus
 
 
-	func kai_zugewiesen(_schiff: int) -> void:
-		return
+	func kai_zugewiesen(schiff: int) -> void:
+		_haus._kai_zugewiesen(schiff)
 
 
 	func takt_geaendert(_linie: int) -> void:

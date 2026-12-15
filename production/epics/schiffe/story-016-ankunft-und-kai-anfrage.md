@@ -1,12 +1,12 @@
 # Story 016: Ereignis `ankunft` und Kai-Anfrage
 
 > **Epic**: Schiffe und Reisen
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -62,6 +62,7 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 - `src/systeme/schiffe/schiffe_ankunft.gd`
 - `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
 - `tests/integration/schiffe/schiffe_ankunft_test.gd`
+- Sprint 19 (AC-B1 Austritt, mit Story 017): `src/systeme/schiffe/schiffe_kai.gd` (neu), `src/systeme/schiffe/schiffe_zuteilung.gd`, `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd` (neu), `tests/unit/schiffe/schiffe_modulhuelle_test.gd` (Erwartung für `kai_zugewiesen` an unbekanntes Schiff)
 
 ---
 
@@ -93,7 +94,7 @@ Bei der Ankunft gibt das Schiff den Hafen an und ruft bei Engpass `kai_anfragen`
 
 Bestätigt: Story 016 meldet die Fehlaufrufe des Wartezeit-Zählers an den FehlerPort. `WartezeitZaehler.eintritt` und `WartezeitZaehler.austritt` (Story 009, `src/systeme/schiffe/wartezeit_zaehler.gd`) liefern bei einem Fehlaufruf nur `false` und melden selbst nichts. Den Port erreicht nur das Modul, über den Hook der Basisklasse (`Fachsystem.fehler_melden`).
 
-- [ ] **AC-B1** GIVEN einen Übergang in oder aus Wartet auf Kai, bei dem `eintritt` oder `austritt` `false` liefert (zum Beispiel `austritt` ohne Zähler, bei `n` 0 oder mit einer Zeit vor `t`), WHEN `ankunft` bzw. die Zuweisung läuft, THEN ruft Schiffe genau einmal `fehler_melden` mit einer benannten Konstante (zum Beispiel `FEHLER_WARTEZEIT`) und der `quelle` des Schiffs. E steigt um 1, der Zähler bleibt unverändert. Ein eigener Testfall prüft das.
+- [x] **AC-B1** GIVEN einen Übergang in oder aus Wartet auf Kai, bei dem `eintritt` oder `austritt` `false` liefert (zum Beispiel `austritt` ohne Zähler, bei `n` 0 oder mit einer Zeit vor `t`), WHEN `ankunft` bzw. die Zuweisung läuft, THEN ruft Schiffe genau einmal `fehler_melden` mit einer benannten Konstante (zum Beispiel `FEHLER_WARTEZEIT`) und der `quelle` des Schiffs. E steigt um 1, der Zähler bleibt unverändert. Ein eigener Testfall prüft das.
 
 **Reihenfolge zum Kai (aus engpass/022).** `kai_anfragen` kommt, solange das Schiff noch in Fährt oder Überführung ist, also vor dem Wechsel nach Am Kai oder Wartet auf Kai. Engpass prüft künftig über die Lesesicht von Schiffe, ob das Schiff schon am Kai liegt (Entscheidung in `production/epics/engpass/story-022-invariante-belegt.md`).
 
@@ -107,3 +108,12 @@ Bestätigt: Story 016 meldet die Fehlaufrufe des Wartezeit-Zählers an den Fehle
 **Offen**: AC-B1 Austritt (mit Story 017); AC-14 über die echte Kern-Schlange (simulationskern/058).
 **Files**: `src/systeme/schiffe/schiffe_ankunft.gd` (neu), `schiffe_system.gd` (`ereignis_behandeln`), `tests/integration/schiffe/schiffe_ankunft_test.gd`, `schiffe_startweg_test.gd`, Regeldaten (`quelle/regeldaten_quelle.json`, `regeldaten.json`, `abdruecke.json`), Folgeanpassung `weltdaten_mvp_bestand_test.gd`, `ereignisse_anmeldung_test.gd`.
 **Eigene Entscheidungen**: Ereignisarten `liegezeit_ende` (ID 10, Phase 20), `abfahrt` (11, 30), `ankunft` (12, 40) nach ADR-0005 §5; `regeldaten_version` 4, weil der Abdruck des Abschnitts `ereignisse` sich ändert (Weltdaten Regel 14). Die Arten liegen in `ereignisse.ereignisarten`, weil der Lader nur dort Phasen liest. Neue Fehlerart `schiffe_ankunft_fehlaufruf` für unpassende `ankunft`. Ziel-Hafen aus Linie, Richtung und Abschnitt über die Lesesicht des Liniennetzes.
+
+---
+
+## Completion Notes (Complete WITH NOTES, 2026-12-15, Sprint 19 S19-10)
+
+**Criteria**: AC 1 bis 3, AC-B1 (Eintritt und Austritt) und AC-B2 erfüllt, außer dem unten genannten Teil von AC 3.
+**AC-B1 Austritt**: `SchiffeKai.zugewiesen` prüft den Rückgabewert von `WartezeitZaehler.austritt` und meldet genau einmal `SchiffeKai.FEHLER_WARTEZEIT_AUSTRITT` mit der `quelle`; E steigt um 1, der Zähler bleibt, das Schiff ist Am Kai. Test: `schiffe_kai_zugewiesen_test.gd::test_ablehnung_des_austritts_meldet_einen_fehler`.
+**DEFERRED (AC 3, Teil über die echte Kern-Schlange)**: Dass in derselben Sekunde die kleinere `quelle` zuerst läuft, belegt `test_kleinere_quelle_erhaelt_den_kai_das_andere_wartet` nur mit Ereignissen, die der Test in `quelle`-Reihenfolge selbst gibt. Die Reihenfolge im echten Lauf sichert der Kern (`simulationskern/058`, blockiert). Nachweis folgt mit 058.
+**Eigene Entscheidungen**: eigene Fehlerart für den Austritt (`schiffe_wartezeit_austritt_abgelehnt`), getrennt von der des Eintritts. Nach einem abgelehnten Austritt wird das Schiff trotzdem Am Kai (der Kai ist vergeben, der Zähler driftet nur).

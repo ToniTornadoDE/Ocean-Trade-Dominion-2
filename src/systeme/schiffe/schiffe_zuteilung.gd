@@ -19,6 +19,7 @@ var _welt: WeltLeser
 var _regeldaten: SchiffeRegeldaten
 var _fracht: FrachtApi
 var _engpass: EngpassApi
+var _kai: SchiffeKai
 var _fehler: Callable
 var _zaehler: Fehlerzaehler
 
@@ -33,6 +34,7 @@ func _init(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRege
 	_regeldaten = regeldaten
 	_fracht = fracht
 	_engpass = engpass
+	_kai = SchiffeKai.new(abschnitt, welt, regeldaten, fracht, fehler)
 	_fehler = fehler
 	_zaehler = zaehler
 
@@ -53,13 +55,13 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 		if s.ausscheidend:
 			s.ausscheidend = false
 		else:
-			_zuteilen(s, linie, ls.haefen, zeit)
+			_zuteilen(sicht, s, linie, ls.haefen, zeit)
 	if vorher == 0 and SchiffszahlPruefung.zugeteilt(_abschnitt, linie) >= 1:
 		_fracht.linie_bedient(linie, true)
 
 
 # Teilt ein unzugeteiltes Schiff zu; false (Schiff bleibt unzugeteilt), wenn die Distanz fehlt.
-func _zuteilen(s: Schiff, linie: int, haefen: Array[int], zeit: int) -> bool:
+func _zuteilen(sicht: LiniennetzLesesicht, s: Schiff, linie: int, haefen: Array[int], zeit: int) -> bool:
 	var erster: int = haefen[0]
 	var letzter: int = haefen[haefen.size() - 1]
 	var ziel: int = ZuteilungZiel.ziel(_welt, s.hafen, haefen)
@@ -75,7 +77,7 @@ func _zuteilen(s: Schiff, linie: int, haefen: Array[int], zeit: int) -> bool:
 	s.richtung = Linie.Richtung.HIN if hin else Linie.Richtung.ZURUECK
 	if s.hafen == ziel:
 		s.abschnitt = haefen.size() - 1 if hin else 0
-		_am_wendehafen(s, zeit)
+		_am_wendehafen(sicht, s, zeit)
 		return true
 	s.zustand = SchiffZustand.Wert.UEBERFUEHRUNG
 	s.t_start = zeit
@@ -85,9 +87,10 @@ func _zuteilen(s: Schiff, linie: int, haefen: Array[int], zeit: int) -> bool:
 
 
 # Schon am Ziel: sofortige Kai-Anfrage, Antwort bestimmt den Zustand.
-func _am_wendehafen(s: Schiff, zeit: int) -> void:
+func _am_wendehafen(sicht: LiniennetzLesesicht, s: Schiff, zeit: int) -> void:
 	if _engpass.kai_anfragen(s.quelle, s.hafen) == EngpassApi.Antwort.AM_KAI:
 		s.zustand = SchiffZustand.Wert.AM_KAI
+		_kai.beginnen(sicht, s, zeit)
 		return
 	s.zustand = SchiffZustand.Wert.WARTET_AUF_KAI
 	if not WartezeitZaehler.eintritt(_abschnitt, s.besitzer, zeit):

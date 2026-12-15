@@ -6,7 +6,7 @@
 ## Überführung oder Fährt), dann erst der Wechsel von Hafen, Abschnitt und Zustand (Entscheidung engpass/022).
 ## Ein Fehlaufruf (falscher Zustand, veraltete Nummer, unbekannte Linie oder Hafenfolge, abgelehnter Eintritt in
 ## den Zähler) lässt den Zustand des Schiffs unverändert und meldet über den Fehlerweg; der Eintritt in den
-## Zähler meldet [constant SchiffeZuteilung.FEHLER_WARTEZEIT]. Das Verlassen von Wartet auf Kai gehört zu Story 017.
+## Zähler meldet [constant SchiffeZuteilung.FEHLER_WARTEZEIT]. Das Verlassen von Wartet auf Kai und das Löschen und Laden stehen in [SchiffeKai] (Story 017).
 class_name SchiffeAnkunft
 extends RefCounted
 
@@ -16,14 +16,16 @@ const FEHLER_ANKUNFT: StringName = &"schiffe_ankunft_fehlaufruf"
 
 var _abschnitt: SchiffeAbschnitt
 var _engpass: EngpassApi
+var _kai: SchiffeKai
 var _fehler: Callable
 
 
 ## [param fehler] hat die Form `(art: StringName, schluessel: int) -> void` ([method Fachsystem.fehler_melden]).
-## [param engpass] darf nicht null sein.
-func _init(abschnitt: SchiffeAbschnitt, engpass: EngpassApi, fehler: Callable) -> void:
+## [param engpass] und [param kai] dürfen nicht null sein; [param kai] löscht und lädt bei `am_kai`.
+func _init(abschnitt: SchiffeAbschnitt, engpass: EngpassApi, kai: SchiffeKai, fehler: Callable) -> void:
 	_abschnitt = abschnitt
 	_engpass = engpass
+	_kai = kai
 	_fehler = fehler
 
 
@@ -46,6 +48,7 @@ func behandeln(sicht: LiniennetzLesesicht, ereignis: Ereignis) -> void:
 	s.abschnitt = index
 	if antwort == EngpassApi.Antwort.AM_KAI:
 		s.zustand = SchiffZustand.Wert.AM_KAI
+		_kai.beginnen(sicht, s, ereignis.zeit)
 		return
 	s.zustand = SchiffZustand.Wert.WARTET_AUF_KAI
 	if not WartezeitZaehler.eintritt(_abschnitt, s.besitzer, ereignis.zeit):
