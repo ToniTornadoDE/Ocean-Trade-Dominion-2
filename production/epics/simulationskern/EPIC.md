@@ -112,7 +112,8 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 050 | Kern-Zusammenführung Fork, Ereignisstrom und Kostensonde | Integration | Ready | ADR-0001, ADR-0007, ADR-0008 |
 | 051 | Kern-Zusammenführung Gründung, `JournalWeg` und `JournalFrist` | Integration | Ready | ADR-0001, ADR-0002, ADR-0003 |
 | 052 | Kern-Zusammenführung Besuch, Fenster, Zwischenstände | Integration | Ready | ADR-0001, ADR-0002, ADR-0003 |
-| 058 | [Folgeplan nach Kommandos und über Systemgrenzen einreihen](story-058-folgeplan-nach-kommandos-und-ueber-systemgrenzen.md) | Logic | Blocked (Freigabe ADR-0005-Nachtrag offen) | ADR-0005, ADR-0001 |
+| 057 | [`LesesichtRegister` befüllen](story-057-lesesicht-register-befuellen.md) | Logic | Complete | ADR-0005 |
+| 058 | [Folgeplan nach Kommandos und über Systemgrenzen einreihen](story-058-folgeplan-nach-kommandos-und-ueber-systemgrenzen.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 059 | [Architektur-Scan ADR-0005 §8 über alle Fachsysteme](story-059-architektur-scan-paragraf-8-alle-systeme.md) | Logic | Complete | ADR-0005 |
 | 060 | [Fork-Kopie von Ereignisse mit FrachtApi verdrahten](story-060-fork-kopie-ereignisse-mit-frachtapi.md) | Integration | Complete | ADR-0005 |
 | 061 | [Gründung und Fork erfassen den ersten Fehlertyp](story-061-erster-fehlertyp-bei-gruendung-und-fork.md) | Logic | Complete | ADR-0005 |
