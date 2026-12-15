@@ -1,12 +1,12 @@
 # Story 062: Log-Lesesicht mit Nutzdaten und Besuchsgrenze
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-15 (angelegt vom Koordinator nach der Freigabe des ADR-0005-Nachtrags zu §7)
+> **Last Updated**: 2026-12-15 (umgesetzt; Review und story-done offen)
 
 ## Context
 
@@ -31,13 +31,13 @@ Befund brennpunkte/011: Die Log-Lesesicht reicht für Brennpunkte Regel 11 nicht
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** Ein angenommenes Spielerkommando mit Nutzdaten erscheint in `log_lesen` mit gleichen Nutzdaten. Der Schlüssel `neue_quellen` fehlt. Eine Änderung an der gelesenen Kopie ändert weder das Log noch einen zweiten Lesevorgang.
-- [ ] **AC-2** `besuch_log_beginn()` ist nach einem festgestellten Öffnen gleich der Länge des Logs zu diesem Zeitpunkt. Kommandos danach liegen bei Index ≥ Grenze, Kommandos davor bei Index < Grenze.
-- [ ] **AC-3** Kein Öffnen seit dem Start und leeres Log: `besuch_log_beginn()` ist 0.
-- [ ] **AC-4** Laden mit fortgesetztem Besuch, Log [t=100, t=5000, t=5100], `zuletzt_aktiv` 5200 und `besuch_pause_s` 1800: Die Grenze ist 1, weil der Abstand von 100 zu 5000 die Pause überschreitet. Laden mit Öffnen setzt die Grenze auf die Länge des Logs.
-- [ ] **AC-5** `LesesichtRegister.log_lesen` und `besuch_log_beginn` liefern im Hauptverlauf dasselbe wie der `LesesichtPort` des Kerns. Im Fork liest das Register das Log des Forks, und die Grenze ist der Wert des Hauptverlaufs beim Erzeugen. Ein Kommando im Fork erscheint nicht im Log des Hauptverlaufs.
-- [ ] **AC-6** `log_lesen(ab, max_n)` liefert höchstens `max_n` Einträge ab `ab`. Ein Index außerhalb des Logs liefert ein leeres Array, ohne E.
-- [ ] **AC-7** Prüfsumme, Golden Run und Journal-Wiedergabe sind unverändert, weil die Grenze nicht im Zustand liegt. Die Gesamtsuite ist grün.
+- [x] **AC-1** Ein angenommenes Spielerkommando mit Nutzdaten erscheint in `log_lesen` mit gleichen Nutzdaten. Der Schlüssel `neue_quellen` fehlt. Eine Änderung an der gelesenen Kopie ändert weder das Log noch einen zweiten Lesevorgang.
+- [x] **AC-2** `besuch_log_beginn()` ist nach einem festgestellten Öffnen gleich der Länge des Logs zu diesem Zeitpunkt. Kommandos danach liegen bei Index ≥ Grenze, Kommandos davor bei Index < Grenze.
+- [x] **AC-3** Kein Öffnen seit dem Start und leeres Log: `besuch_log_beginn()` ist 0.
+- [x] **AC-4** Laden mit fortgesetztem Besuch, Log [t=100, t=5000, t=5100], `zuletzt_aktiv` 5200 und `besuch_pause_s` 1800: Die Grenze ist 1, weil der Abstand von 100 zu 5000 die Pause überschreitet. Laden mit Öffnen setzt die Grenze auf die Länge des Logs.
+- [x] **AC-5** `LesesichtRegister.log_lesen` und `besuch_log_beginn` liefern im Hauptverlauf dasselbe wie der `LesesichtPort` des Kerns. Im Fork liest das Register das Log des Forks, und die Grenze ist der Wert des Hauptverlaufs beim Erzeugen. Ein Kommando im Fork erscheint nicht im Log des Hauptverlaufs.
+- [x] **AC-6** `log_lesen(ab, max_n)` liefert höchstens `max_n` Einträge ab `ab`. Ein Index außerhalb des Logs liefert ein leeres Array, ohne E.
+- [x] **AC-7** Prüfsumme, Golden Run und Journal-Wiedergabe sind unverändert, weil die Grenze nicht im Zustand liegt. Die Gesamtsuite ist grün.
 
 ---
 
@@ -60,6 +60,7 @@ Befund brennpunkte/011: Die Log-Lesesicht reicht für Brennpunkte Regel 11 nicht
 ## Files
 
 - `src/kern/log_eintrag.gd`, `src/kern/kommando_log.gd`, `src/kern/kern.gd` (knapp), `src/kern/kern_fork.gd`, `src/kern/modul/lesesicht_register.gd`, `src/kern/ports/lesesicht_port.gd`
+- `src/kern/kern_lesesicht_port.gd` (neu, Port des Hauptverlaufs), `src/kern/kern_lesesicht_port.gd.uid` (vom Import)
 - `tests/unit/simulationskern/simulationskern_log_lesesicht_test.gd`
 
 ---
@@ -70,7 +71,7 @@ Befund brennpunkte/011: Die Log-Lesesicht reicht für Brennpunkte Regel 11 nicht
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_log_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Test liegt vor, 9 Tests grün; Gesamtsuite Exit 0 (2026-12-15)
 
 ---
 
@@ -78,3 +79,13 @@ Befund brennpunkte/011: Die Log-Lesesicht reicht für Brennpunkte Regel 11 nicht
 
 - Depends on: `production/epics/simulationskern/story-057-lesesicht-register-befuellen.md`, `production/epics/simulationskern/story-037-besuch-und-fenster.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`
 - Unlocks: `production/epics/brennpunkte/story-011-bearbeitet-aus-dem-besuchslog.md`
+
+---
+
+## Completion Notes
+
+- Umsetzung: `LogEintrag.aus_kommando` (tiefe Kopie ohne `neue_quellen`), `KommandoLog.lesen` und `besuch_beginn_ableiten`, `LesesichtRegister.log_binden/log_lesen/besuch_log_beginn`, `KernLesesichtPort` mit `Kern.lesesicht_port()`, Grenze in `kern.gd` (Öffnen, Laden, Neubau) und in `KernFork.Verlauf`.
+- Entscheidung: `LesesichtPort.besuch_log_beginn()` ist nicht abstrakt (Standard 0), damit bestehende Fakes (auch `tests/unit/brennpunkte/doubles/kern_double.gd`) nicht brechen. Brennpunkte/011 sollte im Double überschreiben.
+- Entscheidung: Die Ableitung beim fortgesetzten Besuch zählt nur Spielerkommandos; KI-Kommandos würden den Besuch fälschlich verlängern. Journal-Einträge, die nach dem Laden wiedergegeben werden, fließen nicht in die Ableitung ein (Grenze eher zu spät, nie fälschlich „bearbeitet“).
+- Entscheidung: Der Kern prüft beim Laden mit `Besuch.ist_oeffnen` (ändert nichts) gegen `UhrPort.jetzt_s()`; `oeffnen_feststellen` wird beim Laden weiterhin nicht gerufen.
+- Offen: `/code-review` und `/story-done` nicht förmlich gelaufen.

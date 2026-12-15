@@ -119,6 +119,13 @@ var _takt_s: int = -1
 var _zwischenstand_max: int = 0
 var _kontroll_versuche_max: int = 0
 var _besuch: Besuch
+# Log-Index des ersten Eintrags des laufenden Besuchs (ADR-0005 §7, Nachtrag 2026-12-15): abgeleitet, nie
+# gespeichert und nicht im Zustand; Prüfsumme, Golden Run und Journal bleiben davon unberührt.
+var _besuch_log_beginn: int = 0
+var _naechste_snapshot_id: int = 1
+# Zwischenmerker des Ladens: derselbe Besuch setzt fort; zuletzt_aktiv des Standes.
+var _besuch_setzt_fort: bool = false
+var _zuletzt_aktiv_geladen_s: int = -1
 var _fenster: Fenster
 var _verwaltung: KontrollVerwaltung
 # Nur während des Ladens gesetzt: die Verwaltung, die _besuch_verdrahten statt einer neuen übernimmt.
@@ -1209,6 +1216,9 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	_schlange = schlange if schlange != null else EreignisWarteschlange.new()
 	_besitz = besitz if besitz != null else Besitz.new()
 	_log = KommandoLog.new()
+	_lesesichten.log_binden(_log)
+	_besuch_log_beginn = 0
+	_lesesichten.besuch_log_beginn_setzen(0)
 	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
 			_ereignisse_je_sekunde_max)
 	_lauf.strom_setzen(_strom)
@@ -1258,6 +1268,7 @@ func _verlauf_bauen() -> KernFork.Verlauf:
 	verlauf.fehler = _fehler_port.zaehler()
 	verlauf.besitz = _besitz
 	verlauf.log = _log
+	verlauf.besuch_log_beginn = _besuch_log_beginn
 	verlauf.zufall = _zufall
 	verlauf.welt_seed = _welt_seed
 	verlauf.angebot = _angebot
@@ -1291,6 +1302,7 @@ func _oeffnen_pruefen() -> void:
 		_vorlauf.oeffnen()
 	if _besuch == null or not _besuch.oeffnen_feststellen(_uhr_s):
 		return
+	_besuch_log_beginn_setzen(_log.groesse())
 	_fenster.oeffnen(zielzeit_s())
 
 
@@ -1500,6 +1512,7 @@ func _auf_laden_bereit() -> void:
 	_nachweis_nach_laden(stand, gewechselt, alte_verwaltung, behalten)
 	_laden_zeiten_uebernehmen(stand)
 	_log_aus_stand_fuellen(stand)
+	_besuch_log_beginn_ableiten()
 	if stand.termine.is_valid():
 		stand.termine.call(_lauf)
 	# Schritt 8 bis 10.
@@ -1645,8 +1658,47 @@ func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
 			letzter_eingriff_s = maxi(letzter_eingriff_s, kommando.zeitstempel)
 	if _besuch != null:
 		_besuch.laden(ergebnis.zuletzt_aktiv, letzter_eingriff_s)
+		_besuch_setzt_fort = not _besuch.ist_oeffnen(_uhr.jetzt_s())
+		_zuletzt_aktiv_geladen_s = ergebnis.zuletzt_aktiv
 	if _fenster != null:
 		_fenster.zielzeit_uebernehmen(ergebnis.zielzeit)
+
+
+# Setzt die Besuchsgrenze und reicht sie an Register und Verlauf weiter (Forks lesen den Wert beim Erzeugen).
+func _besuch_log_beginn_setzen(index: int) -> void:
+	_besuch_log_beginn = index
+	_lesesichten.besuch_log_beginn_setzen(index)
+	if _verlauf != null:
+		_verlauf.besuch_log_beginn = index
+
+
+# Nach dem Laden: ein Öffnen setzt die Grenze auf die Länge des Logs, derselbe Besuch leitet sie aus dem Log ab.
+func _besuch_log_beginn_ableiten() -> void:
+	if _besuch == null:
+		return
+	if _besuch_setzt_fort:
+		_besuch_log_beginn_setzen(_log.besuch_beginn_ableiten(_zuletzt_aktiv_geladen_s, _besuch_pause_s,
+				KommandoDienst.BESITZER_SPIELER))
+	else:
+		_besuch_log_beginn_setzen(_log.groesse())
+
+
+## Der [LesesichtPort] des Hauptverlaufs (ADR-0005 §7): Snapshot, Status, Log und Besuchsgrenze. Der Kern hält die
+## Instanz nicht; jeder Aufruf liefert eine neue Sicht auf denselben Stand.
+func lesesicht_port() -> LesesichtPort:
+	return KernLesesichtPort.new(self, _lesesichten)
+
+
+## Nächste Snapshot-ID für den [LesesichtPort]; streng steigend je Kern.
+func snapshot_id_vergeben() -> int:
+	var id: int = _naechste_snapshot_id
+	_naechste_snapshot_id += 1
+	return id
+
+
+## Spielzeit in Sekunden für den [LesesichtPort].
+func lesesicht_spielzeit_s() -> int:
+	return _spielzeit.sekunden()
 
 
 # Prüft den Stand vor jeder Änderung: ohne Stand, ohne gültige Spielzeit oder mit einem Abschnitt,

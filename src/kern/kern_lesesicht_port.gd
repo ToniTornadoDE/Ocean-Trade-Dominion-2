@@ -1,0 +1,38 @@
+## [LesesichtPort] des Hauptverlaufs (ADR-0005 §7, Nachtrag 2026-12-15).
+##
+## Liest über den [Kern] und das [LesesichtRegister] des Hauptverlaufs; ändert nichts. [method Kern.lesesicht_port]
+## liefert eine neue Instanz je Aufruf, damit Kern und Sicht sich nicht gegenseitig halten.
+class_name KernLesesichtPort
+extends LesesichtPort
+
+var _kern: Kern
+var _register: LesesichtRegister
+
+
+## [param kern] liefert Status, Zeit und Snapshot-ID; [param register] Log und Besuchsgrenze.
+func _init(kern: Kern, register: LesesichtRegister) -> void:
+	_kern = kern
+	_register = register
+
+
+## Neuer Snapshot mit streng steigender ID und der Spielzeit des Kerns.
+func snapshot() -> Snapshot:
+	var s: Snapshot = Snapshot.new()
+	s.snapshot_id = _kern.snapshot_id_vergeben()
+	s.spielzeit_s = _kern.lesesicht_spielzeit_s()
+	return s
+
+
+## Status des Kerns.
+func kern_status() -> KernStatus:
+	return _kern.kern_status()
+
+
+## Kopien der Log-Einträge ab [param ab_index], höchstens [param max_n].
+func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+	return _register.log_lesen(ab_index, max_n)
+
+
+## Log-Index des ersten Eintrags des laufenden Besuchs.
+func besuch_log_beginn() -> int:
+	return _register.besuch_log_beginn()

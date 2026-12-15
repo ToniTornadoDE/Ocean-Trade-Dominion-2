@@ -32,6 +32,8 @@ class Verlauf extends RefCounted:
 	var fehler: Fehlerzaehler
 	var besitz: Besitz
 	var log: KommandoLog
+	## Log-Index, ab dem der laufende Besuch beginnt; der Fork übernimmt ihn beim Erzeugen.
+	var besuch_log_beginn: int = 0
 	var zufall: ZufallZustand
 	var welt_seed: int = 0
 	## Angebot der APIs und Port-Objekte (Schlüssel aus [method ApiRegister.angebot_schluessel]), das der Kern beim
@@ -64,22 +66,11 @@ class ForkLesesicht extends LesesichtPort:
 
 	## Höchstens [param max_n] Einträge des Fork-Logs ab [param ab_index].
 	func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
-		var liste: Array[LogEintrag] = []
-		var i: int = maxi(0, ab_index)
-		while i < _fork._log.groesse() and liste.size() < max_n:
-			var k: Kommando = _fork._log.eintrag(i)
-			i += 1
-			# Platzhalter unter log_beginn sind keine Einträge (ADR-0001 Entscheidung 2, Nachtrag 2026-12-14).
-			if k.platzhalter:
-				continue
-			var e: LogEintrag = LogEintrag.new()
-			e.log_index = i - 1
-			e.zeit = k.zeitstempel
-			e.art = k.art
-			e.besitzer = k.besitzer
-			e.eingriff_id = k.eingriff_id
-			liste.append(e)
-		return liste
+		return _fork._log.lesen(ab_index, max_n)
+
+	## Der Wert des Hauptverlaufs beim Erzeugen des Forks.
+	func besuch_log_beginn() -> int:
+		return _fork.register.besuch_log_beginn()
 
 
 ## Art des Forks, zum Beispiel &"prognose" oder &"kontrolle".
@@ -123,6 +114,8 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 		system.fehler_port_setzen(fork._fehler_port)
 	fork._besitz = verlauf.besitz.duplizieren()
 	fork._log = verlauf.log.duplizieren()
+	fork.register.log_binden(fork._log)
+	fork.register.besuch_log_beginn_setzen(verlauf.besuch_log_beginn)
 	fork._zufall = verlauf.zufall.duplizieren()
 	fork._lauf = verlauf.lauf.duplizieren(fork._schlange, fork._spielzeit, fork._fehler, fork._systeme)
 	# Ein Journal-Kommando, das noch in der Schlange wartet, prüft der Fork wie der Hauptverlauf, aber ohne
@@ -296,6 +289,7 @@ func als_verlauf() -> Verlauf:
 	verlauf.fehler = _fehler
 	verlauf.besitz = _besitz
 	verlauf.log = _log
+	verlauf.besuch_log_beginn = register.besuch_log_beginn()
 	verlauf.zufall = _zufall
 	verlauf.welt_seed = _welt_seed
 	return verlauf

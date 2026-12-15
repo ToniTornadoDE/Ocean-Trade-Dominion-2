@@ -14,3 +14,9 @@ extends RefCounted
 
 ## Liefert Kopien der Log-Einträge ab [param ab_index], höchstens [param max_n].
 @abstract func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]
+
+
+## Log-Index des ersten Eintrags des laufenden Besuchs (ADR-0005 §7, Nachtrag 2026-12-15). Nicht abstrakt, damit
+## ältere Ableitungen weiter gelten; die Standardantwort 0 heißt „kein Öffnen bekannt“.
+func besuch_log_beginn() -> int:
+	return 0

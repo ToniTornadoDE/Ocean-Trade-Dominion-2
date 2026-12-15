@@ -35,6 +35,39 @@ func eintrag(log_index: int) -> Kommando:
 	return _eintraege[log_index]
 
 
+## Kopien der Einträge ab [param ab_index], höchstens [param max_n]. Platzhalter unter dem Log-Beginn sind keine
+## Einträge (ADR-0001 Entscheidung 2, Nachtrag 2026-12-14); sie zählen nicht mit. Außerhalb des Logs oder bei
+## [param max_n] unter 1 ist das Ergebnis leer. Ändert nichts.
+func lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+	var liste: Array[LogEintrag] = []
+	var i: int = maxi(0, ab_index)
+	while i < _eintraege.size() and liste.size() < max_n:
+		var kommando: Kommando = _eintraege[i]
+		if not kommando.platzhalter:
+			liste.append(LogEintrag.aus_kommando(kommando, i))
+		i += 1
+	return liste
+
+
+## Log-Index des ersten Eintrags des Besuchs, der nach einem Laden ohne Öffnen fortsetzt (ADR-0005 §7, Nachtrag
+## 2026-12-15). Zum Besuch gehört die längste Folge von Spielerkommandos am Ende des Logs, in der der Abstand
+## zweier Kommandos und der des letzten zu [param zuletzt_aktiv_s] jeweils unter [param pause_s] liegen. KI-Kommandos
+## und Platzhalter zählen nicht: sie verlängerten den Besuch fälschlich. Ohne solche Folge ist das Ergebnis
+## [method groesse]. Ändert nichts.
+func besuch_beginn_ableiten(zuletzt_aktiv_s: int, pause_s: int, spieler: int) -> int:
+	var beginn: int = _eintraege.size()
+	var spaeter_s: int = zuletzt_aktiv_s
+	for i: int in range(_eintraege.size() - 1, -1, -1):
+		var kommando: Kommando = _eintraege[i]
+		if kommando.platzhalter or kommando.besitzer != spieler:
+			continue
+		if spaeter_s < 0 or spaeter_s - kommando.zeitstempel >= pause_s:
+			break
+		beginn = i
+		spaeter_s = kommando.zeitstempel
+	return beginn
+
+
 ## Hängt [param kommando] unverändert an und gibt seinen Log-Index zurück; −1 bei erschöpftem Index.
 func anhaengen(kommando: Kommando) -> int:
 	if erschoepft():

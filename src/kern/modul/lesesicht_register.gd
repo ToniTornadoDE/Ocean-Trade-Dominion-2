@@ -12,6 +12,10 @@ var _spielzeit: Spielzeit
 var _systeme: Array[Fachsystem]
 # Schlüssel der Sichten im Bau (Zyklus-Sperre); je Register-Instanz.
 var _im_bau: Dictionary[StringName, bool] = {}
+# Log des Verlaufs; null, solange keines gebunden ist.
+var _log: KommandoLog
+# Log-Index des ersten Eintrags des laufenden Besuchs (ADR-0005 §7, Nachtrag 2026-12-15).
+var _besuch_log_beginn: int = 0
 
 
 ## [param spielzeit] ist die Spielzeit des Verlaufs; [param systeme] die Module des Verlaufs. Das Register
@@ -42,3 +46,27 @@ func sicht(schluessel: StringName) -> Lesesicht:
 ## Laufzeit des Verlaufs in Spielsekunden; 0 ohne Spielzeit.
 func laufzeit_s() -> int:
 	return _spielzeit.sekunden() if _spielzeit != null else 0
+
+
+## Bindet das Log des Verlaufs. Hauptverlauf: bei jedem Neubau der Maschine; Fork: beim Erzeugen.
+func log_binden(log: KommandoLog) -> void:
+	_log = log
+
+
+## Setzt den Log-Index, ab dem der laufende Besuch beginnt. Nur der Kern und [KernFork] rufen das.
+func besuch_log_beginn_setzen(index: int) -> void:
+	_besuch_log_beginn = index
+
+
+## Kopien der Log-Einträge des Verlaufs ab [param ab_index], höchstens [param max_n]; ohne Log oder außerhalb des
+## Logs leer. Liest nur. Die KI nutzt diesen Weg nicht (ADR-0005 §7, Tabelle Lesewege).
+func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+	if _log == null:
+		return []
+	return _log.lesen(ab_index, max_n)
+
+
+## Log-Index des ersten Eintrags des laufenden Besuchs; 0 ohne Öffnen und ohne Log. Im Fork der Wert des
+## Hauptverlaufs beim Erzeugen.
+func besuch_log_beginn() -> int:
+	return _besuch_log_beginn
