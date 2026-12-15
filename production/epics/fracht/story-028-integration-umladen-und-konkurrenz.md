@@ -1,12 +1,12 @@
 # Story 028: Integration: Umladen, Konkurrenz und Audio-Stille
 
 > **Epic**: Fracht und Nachfrage
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Die Story prüft mit dem echten System Schiffe und Reisen den Weg einer Ladung �
 
 *Aus `design/gdd/fracht-und-nachfrage.md`:*
 
-- [ ] **AC-50** GIVEN Netz `WP`, je ein K von Besitzer 1 auf L und auf M, an Hafen 2 eine Welt-Ladung nach 5 mit 40 TEU, WHEN die Simulation läuft, bis die Ladung abgeliefert ist, THEN fährt sie auf L bis 3, wartet dort mit `besitzer` 1, fährt auf M bis 5, und `WA-Double` protokolliert genau einmal `fracht_abgeliefert(1, 2, 5, 40)`; die Summe aller wartenden, fahrenden und abgelieferten TEU ist an jedem Zeitpunkt gleich der Summe aller erzeugten TEU.
+- [x] **AC-50** GIVEN Netz `WP`, je ein K von Besitzer 1 auf L und auf M, an Hafen 2 eine Welt-Ladung nach 5 mit 40 TEU, WHEN die Simulation läuft, bis die Ladung abgeliefert ist, THEN fährt sie auf L bis 3, wartet dort mit `besitzer` 1, fährt auf M bis 5, und `WA-Double` protokolliert genau einmal `fracht_abgeliefert(1, 2, 5, 40)`; die Summe aller wartenden, fahrenden und abgelieferten TEU ist an jedem Zeitpunkt gleich der Summe aller erzeugten TEU.
 - [ ] **AC-52** GIVEN Netz `WP`, an Hafen 5 Welt-Ladung nach 6 (A 90 TEU, `warten_seit` T − 1000; B 60 TEU, T − 500), ein K von Besitzer 2 auf N und ein K von Besitzer 1 auf Q `rueck`, beide laden in T, das Schiff von Besitzer 2 nach Ereignisreihenfolge zuerst, WHEN beide `ladung_holen` mit `frei` 120 rufen, THEN bekommt Besitzer 2 A ganz und 30 TEU von B, Besitzer 1 die übrigen 30 TEU von B; an Hafen 5 wartet nichts nach 6.
-- [ ] **AC-54** GIVEN einen Verlauf über 2 Spieltage mit Entstehung, Laden, Umladen und Ablieferung, WHEN der Audio-Bus protokolliert wird, THEN spielt Fracht und Nachfrage keinen einzigen Ton.
+- [x] **AC-54** GIVEN einen Verlauf über 2 Spieltage mit Entstehung, Laden, Umladen und Ablieferung, WHEN der Audio-Bus protokolliert wird, THEN spielt Fracht und Nachfrage keinen einzigen Ton.
 
 ---
 
@@ -73,7 +73,7 @@ Die Story prüft mit dem echten System Schiffe und Reisen den Weg einer Ladung �
 **Required evidence**:
 - Integration: `tests/integration/fracht/fracht_umladen_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [~] Erstellt: `fracht_umladen_test.gd` (AC-50), `fracht_audio_stille_test.gd` (AC-54), `fracht_konkurrenz_test.gd` (AC-52 nur als Variante, siehe Completion Notes)
 
 ---
 
@@ -82,3 +82,19 @@ Die Story prüft mit dem echten System Schiffe und Reisen den Weg einer Ladung �
 - Depends on: `production/epics/fracht/story-020-ladung-abgeben-und-ablieferung.md`, `production/epics/fracht/story-027-integration-laden-teilen-rueckgabe.md`; `production/epics/schiffe/story-031-determinismus-standardszenario.md` (echtes Schiffe und Reisen; Story 031 setzt alle fachlichen Schiffe-Stories voraus), `production/epics/liniennetz/story-025-determinismus-live-nachholen-fork.md`, `production/epics/liniennetz/story-027-architektur-scan.md` (echtes Liniennetz)
 - Unlocks: None
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Der Test braucht die echten Systeme. Stellvertreter wie bei liniennetz/028: schiffe/031 für Schiffe, liniennetz/025 und 027 für Liniennetz. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+## Files geliefert
+
+- `tests/integration/fracht/fracht_umladen_test.gd`, `fracht_konkurrenz_test.gd`, `fracht_audio_stille_test.gd`
+- `tests/support/fracht/fracht_schiffe_aufbau.gd` (erweitert: `bauen_wp`, `schiff_zuteilen_wp`, `teu_summe`, `laufen_mit_fracht`, eigener Engpass mit Welt von Schiffe und Reisen)
+- `tests/support/fracht/audio_bus_protokoll.gd` (neu)
+
+## Completion Notes (Zwischenstand, Story bleibt In Progress)
+
+**Stand**: 2026-12-15. Gesamtsuite `tools/ci/run-tests.sh`: 3096 Tests, 0 Fehler, Exit 0. Falsifiziert: je eine falsche Erwartung (Menge 41, 31 TEU, ein gespielter Ton) liess jeden der drei Tests scheitern, danach entfernt.
+
+- AC-50: `test_ac50_ladung_wird_ueber_umstieg_in_hafen_3_abgeliefert`. Erhaltungssumme nach jedem Ereignis geprueft (eigene Summe `teu_summe()`; ein `invarianten()` des Moduls gibt es nicht).
+- AC-54: `test_ac54_fracht_spielt_in_zwei_spieltagen_keinen_ton`. Es gibt keine Audio-API im Projekt. Belegt ueber ein Protokoll-Fake im Angebot des Verlaufs (leer nach 2 Tagen mit Entstehung, Laden, Umladen, Ablieferung), die Matrix (`audio` nicht vorgesehen) und einen Quelltext-Scan von `src/systeme/fracht`.
+- AC-52: OFFEN. `test_ac52_zwei_besitzer_laden_dieselbe_welt_ladung_aelteres_zuerst` belegt nur die Teilung in derselben Sekunde: Der erste Lader bekommt A (90) und 30 TEU von B, der zweite die uebrigen 30 TEU, danach wartet nichts nach 6. Es laedt aber Besitzer 1 zuerst, nicht Besitzer 2: Die Schiffskennung traegt den Besitzer (`Kennungen.besitzer_von`), also ist die Quelle von Besitzer 2 groesser, und beide Ankuenfte haben dieselbe Phase. Das AC verlangt Besitzer 2 zuerst. Moeglicher Weg: Besitzer 2 bekommt den Kai ueber `kai_zugewiesen` in einem `liegezeit_ende` (Phase 20) derselben Sekunde, vor der Ankunft (Phase 40). Das braucht ein weiteres Schiff von Besitzer 2 und ist nicht gebaut. Alternativ GDD-Praezisierung.
+- Eigene Entscheidungen: (1) Netz `WP` mit Linien 1 bis 4 ersetzt das Liniennetz des Engpass-Aufbaus in `bauen_wp`; (2) Engpass des Aufbaus kannte nur Haefen 1 bis 4 (`WeltMini`), `bauen_wp` ersetzt ihn durch einen mit der Welt von Schiffe und Reisen (Haefen 1 bis 6), ohne `tests/support/engpass` zu aendern; (3) ein Schiff laedt beim Zuteilen vor `linie_bedient`, also nichts: Laden braucht eine Ankunft.
+- Review: Phasen 3 bis 7 von code-review selbst, kein Engine-Helfer; story-done Urteil BLOCKED wegen AC-52 (Abweichung), nicht Complete.
