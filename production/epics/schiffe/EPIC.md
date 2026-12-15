@@ -72,7 +72,7 @@ Keine.
 | 019 | Ereignis `liegezeit_ende`, Kai freigeben und Abfahrt reservieren | Integration | Complete | ADR-0005 |
 | 020 | Ereignis `abfahrt`, Reise und `planungsnummer` | Logic | Complete | ADR-0005 |
 | 021 | Umlauf über die ganze Linie | Integration | Complete | ADR-0005 |
-| 022 | Senken anwenden: sofort unzugeteilt, `kai_verlassen`, Ladung zurück | Integration | Ready | ADR-0005 |
+| 022 | Senken anwenden: sofort unzugeteilt, `kai_verlassen`, Ladung zurück | Integration | Complete | ADR-0005 |
 | 023 | `ausscheidend` markieren und zurückholen | Integration | Ready | ADR-0005 |
 | 024 | Ausscheiden am Ende von Abschnitt oder Liegezeit | Integration | Ready | ADR-0005 |
 | 025 | Abfahrten neu planen bei Taktwechsel und Storno | Integration | Ready | ADR-0005 |

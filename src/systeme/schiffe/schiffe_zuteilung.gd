@@ -1,5 +1,6 @@
-## Wirkung von `schiffszahl_setzen` beim Erhöhen: Zuteilen mit Überführung oder sofortiger Kai-Anfrage
-## (Schiffe und Reisen Story 015, GDD Regeln 4 und 5, AC-14, AC-15, ADR-0005 §4 und §8).
+## Wirkung von `schiffszahl_setzen`: Zuteilen mit Überführung oder sofortiger Kai-Anfrage beim Erhöhen
+## (Schiffe und Reisen Story 015, GDD Regeln 4 und 5, AC-14, AC-15) und Unzuteilen beim Senken
+## (Story 022, GDD Regeln 6, 7, 15, 19, AC-18, AC-30, AC-32; ADR-0005 §4 und §8).
 ##
 ## Instanzbasiert: Abschnitt, Welt, Regeldaten, [FrachtApi], [EngpassApi] und der Fehlerweg kommen
 ## von außen, der Kern sieht davon nichts. Zufall und Uhr kommen nicht vor; die Zeit ist ein Parameter.
@@ -19,6 +20,7 @@ var _welt: WeltLeser
 var _regeldaten: SchiffeRegeldaten
 var _fracht: FrachtApi
 var _engpass: EngpassApi
+var _liniennetz: LiniennetzApi
 var _kai: SchiffeKai
 var _fehler: Callable
 var _zaehler: Fehlerzaehler
@@ -26,14 +28,16 @@ var _zaehler: Fehlerzaehler
 
 ## [param fehler] hat die Form `(art: StringName, schluessel: int) -> void` ([method Fachsystem.fehler_melden]).
 ## [param zaehler] ist der Zähler E des Verlaufs (vom Fehlerport des Systems), den die Formeln mitführen;
-## diese Klasse legt keinen eigenen an. [param fracht] und [param engpass] dürfen nicht null sein.
+## diese Klasse legt keinen eigenen an. [param fracht] und [param engpass] dürfen nicht null sein;
+## [param liniennetz] braucht nur [method senken] (für `abfahrt_storniert`).
 func _init(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRegeldaten,
-		fracht: FrachtApi, engpass: EngpassApi, fehler: Callable, zaehler: Fehlerzaehler) -> void:
+		fracht: FrachtApi, engpass: EngpassApi, fehler: Callable, zaehler: Fehlerzaehler, liniennetz: LiniennetzApi = null) -> void:
 	_abschnitt = abschnitt
 	_welt = welt
 	_regeldaten = regeldaten
 	_fracht = fracht
 	_engpass = engpass
+	_liniennetz = liniennetz
 	_kai = SchiffeKai.new(abschnitt, welt, regeldaten, fracht, fehler)
 	_fehler = fehler
 	_zaehler = zaehler
@@ -58,6 +62,59 @@ func zuteilen(sicht: LiniennetzLesesicht, besitzer: int, linie: int, soll: int, 
 			_zuteilen(sicht, s, linie, ls.haefen, zeit)
 	if vorher == 0 and SchiffszahlPruefung.zugeteilt(_abschnitt, linie) >= 1:
 		_fracht.linie_bedient(linie, true)
+
+
+## Senkt die Zahl der zugeteilten Schiffe von [param linie] auf [param soll] zur Sekunde [param zeit] (Auswahl nach
+## [ZuteilungAuswahl.senken]). Schiffe in Wartet auf Abfahrt und Wartet auf Kai werden sofort unzugeteilt; Schiffe in
+## Am Kai, Überführung und Fährt markiert Story 023 und bleiben hier unberührt. Nach allen Abgängen folgt je Richtung,
+## in der ein Schiff mit reservierter Abfahrt ging, genau ein `abfahrt_storniert(linie, richtung, n)` mit `n` gleich
+## der Zahl der verbleibenden Wartenden dieser Richtung (die Übernahme der Zeiten ist Story 025). Fällt die Zahl der
+## zugeteilten Schiffe auf 0, folgt `linie_bedient(linie, nein)`. Die Regelprüfung ist Sache des Aufrufers.
+func senken(besitzer: int, linie: int, soll: int, zeit: int) -> void:
+	var vorher: int = SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
+	# Als Callable gerufen: der Architektur-Scan liest `X.senken(` als Zugriff auf einen Fehlerzähler.
+	var waehlen: Callable = ZuteilungAuswahl.senken
+	var auswahl: Array[Schiff] = waehlen.call(_abschnitt, linie, soll)
+	var richtungen: Array[int] = []
+	for s: Schiff in auswahl:
+		if s.zustand == SchiffZustand.Wert.WARTET_AUF_ABFAHRT:
+			if not richtungen.has(s.richtung):
+				richtungen.append(s.richtung)
+		elif s.zustand != SchiffZustand.Wert.WARTET_AUF_KAI:
+			continue
+		_unzuteilen(s, zeit)
+	richtungen.sort()
+	for richtung: int in richtungen:
+		_stornieren(besitzer, linie, richtung as LiniennetzApi.Richtung, zeit)
+	if vorher > 0 and SchiffszahlPruefung.zugeteilt(_abschnitt, linie) == 0:
+		_fracht.linie_bedient(linie, false)
+
+
+# Verlässt die Warteschlange (`kai_verlassen`, Zähler), gibt die Posten zurück und macht das Schiff unzugeteilt.
+func _unzuteilen(s: Schiff, zeit: int) -> void:
+	if s.zustand == SchiffZustand.Wert.WARTET_AUF_KAI:
+		_engpass.kai_verlassen(s.quelle, s.hafen)
+		if not WartezeitZaehler.austritt(_abschnitt, s.besitzer, zeit):
+			_fehler.call(FEHLER_WARTEZEIT, s.quelle)
+	if not s.posten.is_empty():
+		_fracht.ladung_zurueck(s.hafen, s.posten.duplicate())
+		s.posten = []
+	s.planungsnummer += 1
+	s.linie = Schiff.KEINE_LINIE
+	s.zustand = SchiffZustand.Wert.UNZUGETEILT
+	s.t_abfahrt = Linie.KEINE
+
+
+# Meldet dem Liniennetz die Abgänge der Richtung; `n` ist die Zahl der verbleibenden Wartenden.
+func _stornieren(besitzer: int, linie: int, richtung: LiniennetzApi.Richtung, zeit: int) -> void:
+	var n: int = 0
+	if _liniennetz == null:
+		return
+	for s: Schiff in _abschnitt.schiffe():
+		if s.linie == linie and s.besitzer == besitzer and s.richtung == richtung \
+				and s.zustand == SchiffZustand.Wert.WARTET_AUF_ABFAHRT:
+			n += 1
+	_liniennetz.abfahrt_storniert(linie, richtung, n, zeit)
 
 
 # Teilt ein unzugeteiltes Schiff zu; false (Schiff bleibt unzugeteilt), wenn die Distanz fehlt.

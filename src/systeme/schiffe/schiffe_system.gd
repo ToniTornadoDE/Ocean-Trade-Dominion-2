@@ -162,7 +162,8 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 
 
 ## Teilwirkung des Zuteilens ohne Kommando (auch für den Startzustand, Investitionen und Netzstile Regel 15):
-## erhöht die Zahl der zugeteilten Schiffe von [param linie] auf [param soll]. Prüft nichts; ohne verdrahtete
+## setzt die Zahl der zugeteilten Schiffe von [param linie] auf [param soll]: Zuteilen beim Erhöhen (Story 015),
+## sofortiges Unzugeteilt beim Senken (Story 022). Prüft nichts; ohne verdrahtete
 ## Nachbarn oder Lesesicht geschieht nichts als ein Fehlaufruf.
 func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 	if _fracht == null or _engpass == null or _lesesichten == null:
@@ -170,7 +171,10 @@ func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 		return
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 	var zuteilung: SchiffeZuteilung = SchiffeZuteilung.new(_abschnitt, _welt, _regeldaten, _fracht, _engpass,
-			fehler_melden, zaehler)
+			fehler_melden, zaehler, _liniennetz)
+	if soll < SchiffszahlPruefung.zugeteilt(_abschnitt, linie):
+		zuteilung.senken(besitzer, linie, soll, _lesesichten.laufzeit_s())
+		return
 	zuteilung.zuteilen(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, besitzer, linie, soll,
 			_lesesichten.laufzeit_s())
 
