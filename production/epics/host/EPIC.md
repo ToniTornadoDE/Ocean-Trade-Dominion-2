@@ -72,6 +72,7 @@ Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(
 | 023 | Spike, 30-Hz-Takt im iOS-Stromsparmodus | Integration | Ready | ADR-0003 |
 | 024 | Startstelle: Systeme anmelden, `Kern.starten` und Startweg aufrufen | Integration | Complete | ADR-0003 |
 | 025 | Wirtschaft im Host anmelden und verdrahten | Integration | Complete | ADR-0005 |
+| 026 | Spielstart mit echten Systemen und echten Regeldaten | Integration | Complete | ADR-0003, ADR-0005 |
 
 ## Definition of Done
 
