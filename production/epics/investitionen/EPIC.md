@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/investitionen-und-netzstile.md
 > **Architecture Module**: `src/systeme/investitionen/` (Feature-Fachsystem Investitionen)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories investitionen`
+> **Stories**: 1 angelegt (story-001, Modulhülle, technical-director 2026-12-15); Rest über `/create-stories investitionen`
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)

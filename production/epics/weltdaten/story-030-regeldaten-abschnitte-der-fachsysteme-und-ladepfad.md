@@ -1,0 +1,56 @@
+# Story 030: Regeldaten-Abschnitte von Liniennetz, Schiffe, Engpass, Fracht, Wirtschaft und ihr Ladepfad
+
+> **Epic**: Weltdaten
+> **Status**: Ready
+> **Layer**: Foundation
+> **Type**: Config/Data
+> **Estimate**: M (4 bis 8 h)
+> **Manifest Version**: 2026-12-12
+> **Last Updated**: 2026-12-15 (angelegt durch technical-director, Entscheidung zu host/024 AC-2, Lücke C)
+
+## Context
+
+**GDD**: `design/gdd/weltdaten.md`; Tuning Knobs bzw. Formulas „Regeldaten (Klasse A)“ in `liniennetz-und-takt.md`, `schiffe-und-reisen.md`, `engpass-und-grundsaetze.md`, `fracht-und-nachfrage.md`, `wirtschaft-und-abrechnung.md`
+**ADR Governing Implementation**: ADR-0004 (§2 Abschnitte, §5 Ladeprüfung mit Kreuzprüfungen)
+
+**Engine**: Godot 4.7.2 | **Risk**: LOW
+**Engine Notes**: Keine Post-Cutoff-API; Zahlen über den eigenen Ganzzahl-Parser, nie über JSON-Zahlen.
+
+`regeldaten.json` trägt nur `ereignisse` und `welt`. Die fünf Klassen `LiniennetzRegeldaten`, `SchiffeRegeldaten`, `EngpassRegeldaten`, `FrachtRegeln` und `WirtschaftRegeldaten` haben je `ABSCHNITT` und `aus_abschnitt`, aber keine Datenquelle und keinen Ladepfad. Der Auftrag nannte vier; `WirtschaftRegeldaten` fehlt ebenso.
+
+Entscheidung technical-director (2026-12-15), Muster `ereignisse` in `src/welt/lader.gd`:
+- **Form:** je System ein Abschnitt auf oberster Ebene des Bündels unter seinem `ABSCHNITT`-Schlüssel (`liniennetz`, `schiffe`, `engpass`, `fracht`, `wirtschaft`), mit den Feldnamen, die das jeweilige `aus_abschnitt` liest; Zahlen als Text wie im übrigen Bündel; je Abschnitt ein `abdruck`.
+- **Quelle:** Werte in `assets/data/regeldaten/quelle/regeldaten_quelle.json`; `regeldaten.json` und `abdruecke.json` erzeugt das Bauwerkzeug (wie weltdaten/029), nie von Hand. `regeldaten_version` steigt.
+- **Ladepfad:** `RegeldatenLader.laden` ruft nach Stufe 2 die `aus_abschnitt` in fester Reihenfolge: `schiffe`, dann `engpass` (mit `grund_s`, `je_teu_s` aus Schiffe und Kapazität max/min aus den Schiffsklassen der Welt), `fracht` (mit den Hafenkennungen der Welt), `liniennetz`, `wirtschaft`. Ein Fehler ist ein Verstoß Klasse A mit Abschnitt und Wertname: kein Kern, kein Spielstand (host.gd, ADR-0003 §2). Die typisierten Objekte liegen am `LadeBefund` neben `ereignis_regeln`; der Host reicht sie an die Konstruktoren (host/026). Kein Fachsystem liest die Datei selbst.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-1** Die fünf Abschnitte stehen mit den Startwerten aus den GDDs in der Quelldatei; das Bauwerkzeug erzeugt `regeldaten.json` und je Abschnitt einen Abdruck. Fehlt ein Startwert im GDD, wird er als GDD-Aufgabe gemeldet, nicht geraten.
+- [ ] **AC-2** `RegeldatenLader.laden` liefert mit den echten Daten keinen Verstoß und am `LadeBefund` fünf Objekte ungleich `null`.
+- [ ] **AC-3** Je Abschnitt ein Test: ein Wert außerhalb seines Bereichs liefert einen Verstoß Klasse A mit Abschnitt und Wertname, und `befund.regeln` bleibt `null`.
+- [ ] **AC-4** Kreuzprüfung: `umstieg_grenze_teu < 2 · kapazitaet_max` und eine Fracht-Startwert-Kennung ohne Hafen der Welt sind Verstöße.
+- [ ] **AC-5** Klasse prüfen: Sind Werte eines Abschnitts laut GDD Stellschrauben Klasse B (Fracht nennt sie so), bleiben sie in der Klasse-A-Datei, wenn ADR-0004 §2 das deckt; sonst Befund an technical-director vor der Umsetzung.
+- [ ] **AC-6** Smoke-Check nach `production/qa/smoke-[date].md`.
+
+## Out of Scope
+
+- Abschnitt `identitaet` (`spieler_heimathafen`, identitaet/001 AC-5); Anmeldung der Systeme (host/026); Änderungen an `design/` und `docs/`.
+
+## Files
+
+- `assets/data/regeldaten/**` (Quelle, erzeugte Dateien)
+- `src/welt/lader.gd`, `src/welt/lade_befund.gd`
+- `tests/integration/weltdaten/` (neu: Ladepfad der Fachsystem-Abschnitte; `weltdaten_mvp_bestand_test.gd` auf die neue Version)
+
+## Test Evidence
+
+**Story Type**: Config/Data (mit Logic-Anteil im Lader: Tests BLOCKING)
+**Status**: [ ] offen
+
+## Dependencies
+
+- Depends on: `production/epics/weltdaten/story-029-regeldaten-phasen-fracht-und-kostenprobe.md`
+- Bezug (keine Kante, sonst Zyklus über die Epic-Kanten der Fachsysteme auf Epic weltdaten): `production/epics/fracht/story-004-*`, `liniennetz/story-001`, `schiffe/story-001`, `engpass/story-001` (Regeldaten-Klassen, alle vorhanden)
+- Unlocks: `production/epics/host/story-026-spielstart-mit-echten-systemen-und-regeldaten.md`, `production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md`
