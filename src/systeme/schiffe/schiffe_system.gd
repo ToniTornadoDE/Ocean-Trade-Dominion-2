@@ -235,6 +235,17 @@ func _takt_geaendert(linie: int) -> void:
 	SchiffeAbfahrtenNeu.new(_abschnitt, _liniennetz, fehler_melden).anwenden(linie, _lesesichten.laufzeit_s())
 
 
+# `linie_aufgeloest` von Liniennetz (Story 026). Ohne verdrahtete Nachbarn oder Lesesicht ein Fehlaufruf.
+func _linie_aufgeloest(linie: int) -> void:
+	if _fracht == null or _engpass == null or _lesesichten == null:
+		fehler_melden(FEHLER_ANWENDEN, linie)
+		return
+	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+	var zuteilung: SchiffeZuteilung = SchiffeZuteilung.new(_abschnitt, _welt, _regeldaten, _fracht, _engpass,
+			fehler_melden, zaehler, _liniennetz)
+	SchiffeLinieAufgeloest.new(_abschnitt, _fracht, zuteilung).anwenden(linie, _lesesichten.laufzeit_s())
+
+
 # Ende des Ausscheidens (Story 024); null, solange Fracht nicht verdrahtet ist.
 func _ausscheiden_ende() -> SchiffeAusscheidenEnde:
 	return SchiffeAusscheidenEnde.new(_fracht) if _fracht != null else null
@@ -277,8 +288,8 @@ class Aufrufe:
 		_haus._takt_geaendert(linie)
 
 
-	func linie_aufgeloest(_linie: int) -> void:
-		return
+	func linie_aufgeloest(linie: int) -> void:
+		_haus._linie_aufgeloest(linie)
 
 
 	func schiff_anlegen_pruefen(besitzer: int, hafen: int, klasse: int) -> PruefErgebnis:

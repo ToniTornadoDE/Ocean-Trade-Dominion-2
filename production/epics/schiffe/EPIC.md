@@ -76,7 +76,7 @@ Keine.
 | 023 | `ausscheidend` markieren und zurückholen | Integration | Complete | ADR-0005 |
 | 024 | Ausscheiden am Ende von Abschnitt oder Liegezeit | Integration | Complete | ADR-0005 |
 | 025 | Abfahrten neu planen bei Taktwechsel und Storno | Integration | Complete | ADR-0005 |
-| 026 | Auflösung einer Linie (`linie_aufgeloest`) | Integration | Ready | ADR-0005 |
+| 026 | Auflösung einer Linie (`linie_aufgeloest`) | Integration | Complete | ADR-0005 |
 | 027 | Phasenreihenfolge und Kommandosekunde | Integration | Ready | ADR-0005, ADR-0001 |
 | 028 | Zustandsübergänge im Gesamtszenario | Integration | Ready | ADR-0005 |
 | 029 | Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit | Integration | Ready | ADR-0002, ADR-0004 |

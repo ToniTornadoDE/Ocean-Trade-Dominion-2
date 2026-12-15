@@ -95,6 +95,17 @@ func senken(besitzer: int, linie: int, soll: int, zeit: int) -> void:
 		_fracht.linie_bedient(linie, false)
 
 
+## Macht [param s] sofort unzugeteilt (Warteschlange, Posten, Zähler, `planungsnummer`; Story 026 ruft es bei der
+## Auflösung der Linie, ohne Storno).
+func sofort_unzuteilen(s: Schiff, zeit: int) -> void:
+	_unzuteilen(s, zeit)
+
+
+## Markiert [param s] als ausscheidend (Story 026).
+func ausscheiden_markieren(s: Schiff) -> void:
+	_ausscheiden(s)
+
+
 # Markiert ein Schiff als ausscheidend; es behält Linie, Zustand, Zeiten und `planungsnummer` (Ende: Story 024).
 func _ausscheiden(s: Schiff) -> void:
 	s.ausscheidend = true
