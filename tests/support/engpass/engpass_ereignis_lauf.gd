@@ -22,11 +22,15 @@ static func naechstes(a: EngpassSchiffeAufbau, phasen: Dictionary) -> Ereignis:
 
 ## Läuft bis [param ende] (Sekunden). Nach jedem Ereignis ruft es [param nach_ereignis] mit dem Ereignis auf.
 ## Mit [param treiber_abstand] > 0 ruft es [param treiber] ab [constant EngpassSchiffeAufbau.T] alle
-## [param treiber_abstand] Sekunden mit der Zeit auf. Liefert die Zahl der Schritte.
+## [param treiber_abstand] Sekunden mit der Zeit auf. Mit [param von] > [constant EngpassSchiffeAufbau.T]
+## setzt der Lauf nach einem früheren Abschnitt fort: der Treiber läuft dann ab dem ersten Takt ab [param von].
+## Liefert die Zahl der Schritte.
 static func laufen(a: EngpassSchiffeAufbau, phasen: Dictionary, ende: int, nach_ereignis: Callable,
-		treiber: Callable = Callable(), treiber_abstand: int = 0) -> int:
+		treiber: Callable = Callable(), treiber_abstand: int = 0, von: int = 0) -> int:
 	var schritte: int = 0
 	var treiber_zeit: int = EngpassSchiffeAufbau.T
+	if von > treiber_zeit and treiber_abstand > 0:
+		treiber_zeit += ((von - treiber_zeit + treiber_abstand - 1) / treiber_abstand) * treiber_abstand
 	while schritte < SCHRITTE_MAX:
 		var e: Ereignis = naechstes(a, phasen)
 		var treiber_dran: bool = treiber.is_valid() and treiber_abstand > 0 and treiber_zeit <= ende \
