@@ -229,7 +229,9 @@ func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 ## neu berechnet. Scheitert (false): Version unbekannt, Form falsch oder abgeschnitten, Rest
 ## übrig, Besitzer oder Paare nicht aufsteigend, Besitzer außerhalb 1 bis 255, unbekannter
 ## Grundsatzname, `kais` unter 1 (außer `KEINE`), negative `belegt`, `stau_seit` unter `KEINE`,
-## Warteschlange nicht aufsteigend nach `quelle`.
+## Warteschlange nicht streng aufsteigend nach (`quelle`, Schiff), ein Schiff doppelt in einer Warteschlange
+## (GDD Regel 17). Nicht-Kanonisches, das `abschnitt_schreiben` nie erzeugt, scheitert ebenfalls: ein Besitzer
+## mit lauter Standardwahlen und `kais` gleich `start_kais` des Hafens (Regel 1; nur mit Weltdaten).
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	if version_ != VERSION:
 		return false
@@ -250,6 +252,8 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 				and EngpassZustand.BEIM_LADEN_WAHLEN.has(g.beim_laden) \
 				and EngpassZustand.BEI_STAU_WAHLEN.has(g.bei_stau)):
 			return false
+		if _ist_standard(g):
+			return false
 		vorige_besitzer = besitzer
 		neu.grundsaetze_setzen(besitzer, g)
 	var zahl_paare: int = leser.ganzzahl()
@@ -263,6 +267,9 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 		if p == null or not EngpassZustand.besitzer_gueltig(besitzer):
 			return false
 		if hafen < 0 or hafen >= EngpassZustand.PAAR_FAKTOR:
+			return false
+		if _welt != null and p.kais != EngpassZustand.KEINE and _welt.hat_kennung(WeltLeser.ART_HAFEN, hafen) \
+				and p.kais == _welt.feld(WeltLeser.ART_HAFEN, hafen, &"start_kais"):
 			return false
 		var schluessel_: int = besitzer * EngpassZustand.PAAR_FAKTOR + hafen
 		if schluessel_ <= vorige_schluessel:
@@ -687,7 +694,8 @@ func _anfrage_vor(a: EngpassZustand.EngpassAnfrage, b: EngpassZustand.EngpassAnf
 	return a.schiff < b.schiff
 
 
-# Liest `kais`, `belegt`, `stau_seit` und die Warteschlange; null bei Scheitern.
+# Liest `kais`, `belegt`, `stau_seit` und die Warteschlange; null bei Scheitern, auch bei einer Warteschlange
+# nicht streng aufsteigend nach (`quelle`, Schiff) oder mit doppeltem Schiff.
 func _paar_lesen(leser: AbschnittLeser) -> EngpassZustand.EngpassPaar:
 	var p: EngpassZustand.EngpassPaar = EngpassZustand.EngpassPaar.new()
 	p.kais = leser.ganzzahl()
@@ -704,9 +712,12 @@ func _paar_lesen(leser: AbschnittLeser) -> EngpassZustand.EngpassPaar:
 		var anfrage_t: int = leser.ganzzahl()
 		if not leser.ok():
 			return null
-		if i > 0 and quelle < p.warteschlange[i - 1].quelle:
+		var anfrage: EngpassZustand.EngpassAnfrage = EngpassZustand.EngpassAnfrage.neu(schiff, quelle, anfrage_t)
+		if i > 0 and not _anfrage_vor(p.warteschlange[i - 1], anfrage):
 			return null
-		p.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(schiff, quelle, anfrage_t))
+		if _wartet(p, schiff):
+			return null
+		p.warteschlange.append(anfrage)
 	return p
 
 

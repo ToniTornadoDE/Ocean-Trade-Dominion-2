@@ -1,7 +1,7 @@
 # Story 025: Integration: Kai-Zuweisung als Schritt 9 der Ladefolge
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -37,8 +37,8 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 - [x] GIVEN einen Spielstand mit Wartenden an Hafen 2 und neue Regeldaten mit höherem `start_kais`, WHEN geladen wird, THEN protokolliert das Aufrufprotokoll Schritt 8 (Wegplan) vor Schritt 9 (Zuweisung mit `kai_zugewiesen`) vor Schritt 10 (Invarianten) vor dem Wirken der Journal-Einträge.
 - [x] GIVEN ein zugewiesenes Schiff, WHEN `kai_zugewiesen` im Schritt 9 läuft, THEN lädt es über das echte Fracht den Wegplan des Besitzers.
 - [x] GIVEN Regeldaten mit `umstieg_grenze_teu` 599 bei `kapazitaet_max` 300, WHEN das Spiel startet, THEN startet es nicht, und beide Plätze bleiben unberührt.
-- [ ] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus engpass/006) Beim Lesen des Abschnitts `engpass` mit Welt gilt eine gespeicherte Kai-Abweichung, die gleich `start_kais` des Hafens ist, als ungültig (oder wird verworfen, wie das GDD es festlegt); belegt mit einem Stand, dessen Abweichung `start_kais` entspricht.
-- [ ] **AC-B2** (Review Sprint 14, aus engpass/006) `Engpass.abschnitt_lesen` nimmt Nicht-Kanonisches an, das `abschnitt_schreiben` nie erzeugt: einen Besitzer mit reiner Standardwahl, dieselbe (`quelle`, Schiff)-Folge in anderer Schiff-Ordnung, doppelte Schiffe in einer Warteschlange. Belegt: Lesen lehnt diese Formen ab (oder das GDD erlaubt sie, dann Test auf Bytegleichheit nach Schreiben), plus je ein Fehlerfall für `kais` unter 1, `belegt` unter 0, `stau_seit` unter -1, Besitzer 0 und 256 und `hafen` ab 2^32.
+- [x] **AC-B1** (Koordinator 2026-12-14 nach Empfehlung, aus engpass/006) Beim Lesen des Abschnitts `engpass` mit Welt gilt eine gespeicherte Kai-Abweichung, die gleich `start_kais` des Hafens ist, als ungültig (oder wird verworfen, wie das GDD es festlegt); belegt mit einem Stand, dessen Abweichung `start_kais` entspricht.
+- [x] **AC-B2** (Review Sprint 14, aus engpass/006) `Engpass.abschnitt_lesen` nimmt Nicht-Kanonisches an, das `abschnitt_schreiben` nie erzeugt: einen Besitzer mit reiner Standardwahl, dieselbe (`quelle`, Schiff)-Folge in anderer Schiff-Ordnung, doppelte Schiffe in einer Warteschlange. Belegt: Lesen lehnt diese Formen ab (oder das GDD erlaubt sie, dann Test auf Bytegleichheit nach Schreiben), plus je ein Fehlerfall für `kais` unter 1, `belegt` unter 0, `stau_seit` unter -1, Besitzer 0 und 256 und `hafen` ab 2^32.
 ---
 
 ## Implementation Notes
@@ -58,6 +58,8 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 ## Files
 
 - `tests/integration/engpass/engpass_ladefolge_schritt9_test.gd`
+- `tests/unit/engpass/engpass_abschnitt_lesen_grenzen_test.gd`
+- `src/systeme/engpass/engpass.gd` (nur `abschnitt_lesen`, `_paar_lesen`, Freigabe des Koordinators)
 
 ---
 
@@ -73,7 +75,7 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_ladefolge_schritt9_test.gd` OR playtest doc
 
-**Status**: [x] Teilweise: AC 1 bis 3 belegt, AC-B1 und AC-B2 offen
+**Status**: [x] AC 1 bis 3 und AC-B1, AC-B2 belegt
 
 ---
 
@@ -90,4 +92,15 @@ Die Story prüft die Einbindung in die Ladefolge: Die Zuweisung (Story 023) läu
 - AC 1: `test_ac1_reihenfolge_8_9_10_journal` (echter Kern; Protokoll 8 Wegplan, 9 start, 9 kai_zugewiesen, 10 Invarianten; Journal-Kommando steht bei Schritt 10 noch nicht in der Schlange, danach schon).
 - AC 2: `test_ac2_zugewiesenes_schiff_laedt_ueber_echtes_fracht_mit_wegplan` (keine Neurechnung des Wegplans in Schritt 9).
 - AC 3: `test_ac3_regeldaten_ausserhalb_des_bereichs_starten_nicht_plaetze_unberuehrt` (Prüfung und Lader lehnen ab; Plätze A und B bytegleich). Der Kern-Start selbst wird nicht gefahren.
-- OFFEN: AC-B1 und AC-B2 (abschnitt_lesen mit Nicht-Kanonischem); Story bleibt In Progress. /code-review und /story-done nicht ausgeführt (Rundengrenze).
+- AC-B1, AC-B2: `tests/unit/engpass/engpass_abschnitt_lesen_grenzen_test.gd` (12 Tests). Zuerst rot (7): `abschnitt_lesen` nahm `kais` gleich `start_kais`, Besitzer mit Standardwahlen, absteigendes Schiff bei gleicher `quelle` und doppelte Schiffe an. Fix nach Entscheid des Koordinators (GDD Regel 1 und 17) in `engpass.gd` (`abschnitt_lesen`, `_paar_lesen`); Tests unverändert, nun grün. Die Prüfung auf `start_kais` greift nur mit Weltdaten.
+- Läufe: `tests/unit/engpass` und `tests/integration/engpass` 222 Tests grün; Gesamtsuite 2979 Tests, 1 fremder Rotfall (`simulationskern_architektur_scan_systeme_test`: `schiffe/schiffe_ladung.gd:Linie`, andere Bahn).
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 5/5 passing
+**Deviations**: Code-Fix in `engpass.gd` (Freigabe des Koordinators), sonst keine.
+**Test Evidence**: `tests/integration/engpass/engpass_ladefolge_schritt9_test.gd`, `tests/unit/engpass/engpass_abschnitt_lesen_grenzen_test.gd`
+**Reviewed by**: self, no independent review (Phasen aus code-review/story-done selbst ausgeführt; kein Engine-Helfer)
+
+## Calls beyond the design
+- Prüfung `kais == start_kais` nur bei vorhandenen Weltdaten und bekanntem Hafen · kept 2026-12-15
