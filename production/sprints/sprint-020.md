@@ -27,6 +27,7 @@ Zum fehlenden Punkt gibt es drei Wege: (1) Der technical-director lockert die Ka
 | ID | Frage | Wer |
 |----|-------|-----|
 | V1 | Kante `wirtschaft/017` → `simulationskern/044`: lockern, und die Messung zu TR-wirtschaft-004 („Messung zu TR-wirtschaft-004“ in `wirtschaft/017`) an Prüfpunkt A verlegen? Daran hängen `wirtschaft/017` bis `023` und `027`. | technical-director (S20-A1); fasst er die Story an, braucht es die Freigabe des Nutzers |
+| V1 erledigt | 2026-12-15: Die Kante war ein Zuordnungsfehler. Sie zeigt jetzt auf `simulationskern/047`, die Mess-AC liegt in der neuen Gerätestory `wirtschaft/029` (Option 2 des technical-director, nach Nutzervorgabe die Empfehlung übernommen). `wirtschaft/017` ist frei. | – |
 | V2 | Freigabe des ADR-Nachtrags zu `wert_ersatz` (§8), Entwurf S20-A7 (aus Sprint 19: V4, S19-A6). | Nutzer (nach Entwurf) |
 | V3 | Termin für eine optionale Gerätesitzung S20-G. Ohne Termin läuft sie nicht. | Nutzer |
 
