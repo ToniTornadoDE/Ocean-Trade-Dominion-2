@@ -196,9 +196,16 @@ func geplante_ereignisse() -> Array[Ereignis]:
 	return liste
 
 
-## Behandelt `ankunft` mit [SchiffeAnkunft] (Story 016). Die übrigen Arten sind bis zu ihren Stories (017 bis 026)
-## ein Fehlaufruf, ebenso `ankunft` ohne verdrahtete Nachbarn.
+## Behandelt `ankunft` mit [SchiffeAnkunft] (Story 016) und `liegezeit_ende` mit [SchiffeLiegezeitEnde]
+## (Story 019). Die übrigen Arten sind bis zu ihren Stories (020 bis 026) ein Fehlaufruf, ebenso jede Art ohne
+## verdrahtete Nachbarn.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
+	if ereignis.art == EREIGNIS_LIEGEZEIT_ENDE and _engpass != null and _liniennetz != null \
+			and _lesesichten != null:
+		var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+		SchiffeLiegezeitEnde.new(_abschnitt, _welt, _regeldaten, _engpass, _liniennetz, fehler_melden,
+				zaehler).behandeln(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
+		return
 	if ereignis.art != EREIGNIS_ANKUNFT or _engpass == null or _lesesichten == null:
 		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
 		return

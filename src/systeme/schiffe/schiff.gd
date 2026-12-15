@@ -10,6 +10,8 @@ extends RefCounted
 
 ## Linie 0 heißt unzugeteilt.
 const KEINE_LINIE: int = 0
+## Marke „keine Zeit“ für `t_start`, `t_ankunft` und `t_abfahrt` (gleich [constant Linie.KEINE]).
+const KEINE_ZEIT: int = Linie.KEINE
 
 ## Stammobjekt-Kennung des Schiffs.
 var quelle: int:
