@@ -1259,6 +1259,7 @@ func _verlauf_bauen() -> KernFork.Verlauf:
 	verlauf.log = _log
 	verlauf.zufall = _zufall
 	verlauf.welt_seed = _welt_seed
+	verlauf.angebot = _angebot
 	return verlauf
 
 

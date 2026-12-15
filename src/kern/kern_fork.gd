@@ -19,6 +19,8 @@ extends RefCounted
 const ART_PROGNOSE_SEED: int = 65535
 ## Wert von [code]seed_ersatz[/code], der "kein Ersatz-Seed" heißt.
 const KEIN_ERSATZ: int = 0
+## Art des Fehlers, den der Fork meldet, wenn eine Kopie ihre APIs nicht bekommt (Schlüssel: Index des Systems).
+const FEHLER_VERDRAHTUNG_FEHLT: StringName = &"fork_verdrahtung_fehlt"
 
 
 ## Die Teile eines Verlaufs, aus denen ein Fork entsteht. Der Fork liest sie nur.
@@ -32,6 +34,9 @@ class Verlauf extends RefCounted:
 	var log: KommandoLog
 	var zufall: ZufallZustand
 	var welt_seed: int = 0
+	## Angebot der APIs und Port-Objekte (Schlüssel aus [method ApiRegister.angebot_schluessel]), das der Kern beim
+	## Start verdrahtet hat. Leer: Der Fork verdrahtet die Kopien nicht neu.
+	var angebot: Dictionary = {}
 
 
 ## Lesesicht des Forks; liest dessen aktuellen Stand, ändert nichts.
@@ -127,6 +132,7 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	fork.lesesichten = ForkLesesicht.new(fork)
 	for system: Fachsystem in fork._systeme:
 		system.fork_verdrahten(fork.kommandos)
+	fork._apis_verdrahten(verlauf)
 	# Zufallsquellen je Fork neu binden (fracht/026 AC-B2): Die Kopie trägt sonst die Bindung an den Hauptverlauf.
 	for system: Fachsystem in fork._systeme:
 		if system.has_method(&"zufall_setzen") and system.has_method(&"zufall_rein_setzen"):
@@ -135,6 +141,33 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	for system: Fachsystem in fork._systeme:
 		system.nach_laden_ableiten(fork.register)
 	return fork
+
+
+# Verdrahtet die Kopien neu (ADR-0005 §3): Jede Kopie holt ihre APIs über ein eigenes [ApiRegister] aus dem Angebot
+# des Forks. Dort steht statt der API eines Systems die API seiner Kopie; andere Einträge (Host-Objekte, Doubles)
+# bleiben. Ein Register-Fehler oder eine Kopie ohne API ist ein benannter Fehler im Fork. Ohne Angebot im Verlauf
+# gibt es nichts zu verdrahten.
+func _apis_verdrahten(verlauf: Verlauf) -> void:
+	if verlauf.angebot.is_empty():
+		return
+	var angebot: Dictionary = {}
+	for schluessel: Variant in verlauf.angebot:
+		angebot[schluessel] = _kopie_des_angebots(verlauf, verlauf.angebot[schluessel] as RefCounted)
+	for i: int in _systeme.size():
+		var register: ApiRegister = ApiRegister.new(_systeme[i].schluessel(), angebot)
+		_systeme[i].apis_verdrahten(register)
+		if not register.fehler().is_empty():
+			_fehler_port.melden(FEHLER_VERDRAHTUNG_FEHLT, i)
+
+
+# Die API der Kopie, wenn [param objekt] die API eines Systems des Hauptverlaufs ist; sonst [param objekt] selbst.
+func _kopie_des_angebots(verlauf: Verlauf, objekt: RefCounted) -> RefCounted:
+	for i: int in verlauf.systeme.size():
+		var original: Fachsystem = verlauf.systeme[i]
+		if original.has_method(&"api") and original.call(&"api") == objekt:
+			var kopie: Variant = _systeme[i].call(&"api")
+			return kopie as RefCounted if kopie != null else objekt
+	return objekt
 
 
 ## Ersatz-Seed der Prognose: reine Funktion von [param welt_seed] und [param prognose_nr], unter

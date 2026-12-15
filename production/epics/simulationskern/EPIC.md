@@ -114,6 +114,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 052 | Kern-Zusammenführung Besuch, Fenster, Zwischenstände | Integration | Ready | ADR-0001, ADR-0002, ADR-0003 |
 | 058 | [Folgeplan nach Kommandos und über Systemgrenzen einreihen](story-058-folgeplan-nach-kommandos-und-ueber-systemgrenzen.md) | Logic | Blocked (Freigabe ADR-0005-Nachtrag offen) | ADR-0005, ADR-0001 |
 | 059 | [Architektur-Scan ADR-0005 §8 über alle Fachsysteme](story-059-architektur-scan-paragraf-8-alle-systeme.md) | Logic | Complete | ADR-0005 |
+| 060 | [Fork-Kopie von Ereignisse mit FrachtApi verdrahten](story-060-fork-kopie-ereignisse-mit-frachtapi.md) | Integration | Complete | ADR-0005 |
 
 Alle 52 Stories haben die Schätzung S (bis 4 h; 052 oberer Rand). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
