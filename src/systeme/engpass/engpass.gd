@@ -65,6 +65,10 @@ const FEHLER_KAIS_SETZEN_ABGELEHNT: StringName = &"engpass_kais_setzen_abgelehnt
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 ## Name der Invariante `belegt` gegen die Schiffe Am Kai (Story 022; ADR-0005 §9).
 const INVARIANTE_BELEGT: StringName = &"engpass_belegt_gleich_schiffe_am_kai"
+## Fehlerart: die Lesesicht von Fracht fehlt im Register; die wartende Ladung von b zählt dann 0 (Story 036).
+const FEHLER_FRACHT_SICHT_FEHLT: StringName = &"engpass_fracht_sicht_fehlt"
+## Schlüssel von Fracht im Lesesicht-Register (ADR-0005 §3).
+const FRACHT_SICHT: StringName = &"fracht"
 ## Schlüssel von Schiffe im Lesesicht-Register (ADR-0005 §3).
 const SCHIFFE_SICHT: StringName = &"schiffe"
 
@@ -304,11 +308,38 @@ func kai_frei(besitzer: int, hafen: int) -> bool:
 	return belegt < kais_von(besitzer, hafen)
 
 
-## Setzt die Quelle für wartende Ladung und Linien der Lesesicht je Paar (Story 019). Ohne Quelle sind
-## beide Werte 0; die echte Anbindung an die Lesesichten von Fracht und Liniennetz ist offen
-## (ADR-0005 §7).
+## Setzt die Quelle für wartende Ladung und Linien der Lesesicht je Paar (Story 019). Ohne gesetzte Quelle
+## liest `wartend_b` aus der Lesesicht `fracht` des Registers (Story 036); fehlt sie, meldet Engpass
+## [constant FEHLER_FRACHT_SICHT_FEHLT]. Die Linien bleiben 0, bis Liniennetz angebunden ist (ADR-0005 §7).
 func sicht_quelle_setzen(quelle: EngpassPaarSicht.Quelle) -> void:
 	_sicht_quelle = quelle
+
+
+## Die gesetzte Quelle, sonst die Register-Quelle, sonst die leere Standardquelle (Story 036).
+func _quelle_waehlen() -> EngpassPaarSicht.Quelle:
+	if _sicht_quelle != null:
+		return _sicht_quelle
+	if _lesesichten != null:
+		return RegisterQuelle.new(self, _lesesichten)
+	return EngpassPaarSicht.Quelle.new()
+
+
+## Quelle aus dem [LesesichtRegister]: `wartend_b` aus der Lesesicht `fracht` (Story 036, ADR-0005 §3 und §7).
+## Fehlt die Sicht, steigt E um 1 und der Wert ist 0.
+class RegisterQuelle extends EngpassPaarSicht.Quelle:
+	var _haus: Engpass
+	var _register: LesesichtRegister
+
+	func _init(haus: Engpass, register: LesesichtRegister) -> void:
+		_haus = haus
+		_register = register
+
+	func wartend_b(besitzer: int, hafen: int) -> int:
+		var sicht: FrachtLesesicht = _register.sicht(FRACHT_SICHT) as FrachtLesesicht
+		if sicht == null:
+			_haus.fehler_melden(FEHLER_FRACHT_SICHT_FEHLT, hafen)
+			return 0
+		return sicht.wartend_besitzer(hafen, besitzer)
 
 
 ## Lesesicht je (Besitzer, Hafen) zur Laufzeit (Story 019; GDD Regel 15): eine neue [EngpassPaarSicht]
@@ -318,7 +349,7 @@ func paar_sicht(besitzer: int, hafen: int) -> EngpassPaarSicht:
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var paar: EngpassZustand.EngpassPaar = _zustand.paar(besitzer, hafen)
 	var sicht: EngpassPaarSicht = EngpassPaarSicht.bauen(paar, kais_von(besitzer, hafen),
-			besitzer, hafen, jetzt, _regeldaten, _sicht_quelle)
+			besitzer, hafen, jetzt, _regeldaten, _quelle_waehlen())
 	if paar != null and not paar.warteschlange.is_empty():
 		sicht.warteschlange = _folge(besitzer, hafen, paar, jetzt)
 		sicht.vorgehend = ueber_alter(paar, jetzt)
@@ -339,7 +370,7 @@ func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
 	s.bei_stau = _geltende_wahl(besitzer, &"bei_stau")
 	if _regeldaten == null:
 		return s
-	var q: EngpassPaarSicht.Quelle = _sicht_quelle if _sicht_quelle != null else EngpassPaarSicht.Quelle.new()
+	var q: EngpassPaarSicht.Quelle = _quelle_waehlen()
 	var fehler: Fehlerzaehler = Fehlerzaehler.new()
 	var alle: Array[EngpassBesitzerSicht.Eintrag] = []
 	for hafen: int in _welt.haefen():
@@ -360,7 +391,7 @@ func besitzer_sicht(besitzer: int) -> EngpassBesitzerSicht:
 ## liefert dafür 0). Liest nur.
 func wartende_je_linie(besitzer: int) -> Dictionary[int, int]:
 	var je_linie: Dictionary[int, int] = {}
-	var q: EngpassPaarSicht.Quelle = _sicht_quelle if _sicht_quelle != null else EngpassPaarSicht.Quelle.new()
+	var q: EngpassPaarSicht.Quelle = _quelle_waehlen()
 	for key: int in _zustand.paar_schluessel():
 		if EngpassZustand.schluessel_besitzer(key) != besitzer:
 			continue

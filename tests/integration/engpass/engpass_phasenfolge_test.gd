@@ -76,6 +76,8 @@ func _lage(mit_w2: bool, c_zuerst: bool) -> Lauf:
 	l.spion = SichtSpion.new()
 	l.spion.innen = a.register
 	a.engpass.lesesichten_setzen(l.spion)
+	# Diese Lage hat kein Fracht-System im Register; die leere Quelle hält `wartend_b` bei 0 ohne Fehler (Story 036).
+	a.engpass.sicht_quelle_setzen(EngpassPaarSicht.Quelle.new())
 	var schiff_a: Schiff = _fahrend(a, A, T - 5000)
 	_ankunft(a, schiff_a)
 	assert_int(schiff_a.zustand).is_equal(SchiffZustand.Wert.AM_KAI)

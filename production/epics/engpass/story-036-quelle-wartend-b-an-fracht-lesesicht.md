@@ -1,7 +1,7 @@
 # Story 036: `EngpassPaarSicht.Quelle.wartend_b` an `Fracht.lesesicht` anbinden
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: In Progress (Code und Tests fertig, /code-review und /story-done ausstehend)
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
@@ -22,9 +22,9 @@ Befund engpass/029: `EngpassPaarSicht.Quelle.wartend_b` ist nicht an die Lesesic
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** Im echten Kern liest Engpass `wartend_b` über das `LesesichtRegister` aus der Fracht-Lesesicht, nicht aus einem Double.
-- [ ] **AC-2** Integrationstest durch den echten Kern ohne eingespeistes Register: wartende Ladung in B ändert die Paarsicht.
-- [ ] **AC-3** Fehlt die Lesesicht, meldet Engpass einen benannten Fehler; E steigt um 1.
+- [x] **AC-1** Im echten Kern liest Engpass `wartend_b` über das `LesesichtRegister` aus der Fracht-Lesesicht, nicht aus einem Double.
+- [x] **AC-2** Integrationstest durch den echten Kern ohne eingespeistes Register: wartende Ladung in B ändert die Paarsicht.
+- [x] **AC-3** Fehlt die Lesesicht, meldet Engpass einen benannten Fehler; E steigt um 1.
 
 ---
 
@@ -40,15 +40,24 @@ Befund engpass/029: `EngpassPaarSicht.Quelle.wartend_b` ist nicht an die Lesesic
 
 ## Files
 
+- `src/systeme/fracht/fracht.gd` (Hook `lesesicht(register)`)
+- `src/systeme/engpass/engpass.gd` (`RegisterQuelle`, `FEHLER_FRACHT_SICHT_FEHLT`)
+- `tests/integration/engpass/engpass_fracht_lesesicht_test.gd` (neu), `engpass_phasenfolge_test.gd` (leere Quelle gesetzt)
 - `src/systeme/engpass/**`
 - `tests/integration/engpass/`
 
 ## Test Evidence
 
 **Story Type**: Integration
-**Status**: [ ] offen
+**Status**: [x] `tests/integration/engpass/engpass_fracht_lesesicht_test.gd` (3 Tests, grün)
 
 ## Dependencies
 
 - Depends on: `production/epics/simulationskern/story-057-lesesicht-register-befuellen.md`, `production/epics/engpass/story-029-integration-bremse-und-rueckgabe.md`, `production/epics/engpass/story-019-lesesicht-paar-und-lage.md`
 - Unlocks: siehe Sprintplan `production/sprints/sprint-019.md`
+
+## Completion Notes
+
+- Ohne gesetzte Quelle (`sicht_quelle_setzen`) wählt Engpass `RegisterQuelle`: `wartend_b` aus `register.sicht(&"fracht")`; fehlt sie, `fehler_melden(&"engpass_fracht_sicht_fehlt", hafen)` und Wert 0. Eine gesetzte Quelle (Tests) hat Vorrang. `linien_am_hafen` und `linie_von` bleiben 0 (Liniennetz-Anbindung nicht Teil dieser Story).
+- Der Fehler zählt je Abfrage von `wartend_b` (die Besitzersicht fragt je Hafen). Tests ohne Fracht im Register setzen die leere Quelle (`engpass_phasenfolge_test.gd`).
+- Kein Engpass-eigener Hook `lesesicht` nötig (Sichten brauchen Besitzer/Hafen).

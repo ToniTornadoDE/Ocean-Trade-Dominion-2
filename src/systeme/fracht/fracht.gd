@@ -281,7 +281,7 @@ func geplante_ereignisse() -> Array[Ereignis]:
 
 ## Die Lesesicht `fracht` (Mengen, Ablieferungen, Wegplan-Teile) zur Zeit [param jetzt] (Story 022 und 023, GDD
 ## Regel 14). Außer der Neurechnung des Wegplan-Caches wirkungsfrei; auch ein Fork liest sie über seine Kopie.
-## Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
+## Der Hook [method lesesicht] ruft diese Methode mit der Laufzeit des Registers.
 func lesesicht_aufbauen(jetzt: int) -> FrachtLesesicht:
 	_wegplan_aktualisieren()
 	var besitzer: Array[int] = []
@@ -300,6 +300,12 @@ func lesesicht_aufbauen(jetzt: int) -> FrachtLesesicht:
 	for b: int in besitzer:
 		plaene[b] = _wegplan.plan(b)
 	return FrachtLesesicht.aufbauen(_zustand, jetzt, plaene, linien)
+
+
+## Hook [method Fachsystem.lesesicht] (ADR-0005 §3, §8): die Lesesicht `fracht` zur Laufzeit des Registers.
+## Baut bei jedem Aufruf neu über [method lesesicht_aufbauen]; das Register legt Fracht dabei nicht ab.
+func lesesicht(register: LesesichtRegister) -> Lesesicht:
+	return lesesicht_aufbauen(register.laufzeit_s())
 
 
 ## Die API, die der Host unter `fracht` und der Rolle `FrachtApi` beim Kern anmeldet.
