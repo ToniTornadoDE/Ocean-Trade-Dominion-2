@@ -199,7 +199,7 @@ func test_ac32_andere_regeldaten_anlass_fehlt_und_anderer_takt() -> void:
 	_uebertragen(alt, a.haus)
 	assert_int(a.haus.zustand().naechste_planung).is_equal(s + 103550)
 	a.stub.setzen(W, ART_PLANEN, EreignisFormeln.index(6, 4), 3000000000)
-	var sicht: EreignisseLesesicht.EreignisSicht = a.haus.lesesicht(s).ereignis_je_hafen(9)
+	var sicht: EreignisseLesesicht.EreignisSicht = a.haus.lesesicht_aufbauen(s).ereignis_je_hafen(9)
 	assert_object(sicht).is_not_null()
 	assert_int(sicht.kennung).is_equal(5)
 	assert_str(sicht.anlass_key).is_equal("ereignis.richtung.flaute")

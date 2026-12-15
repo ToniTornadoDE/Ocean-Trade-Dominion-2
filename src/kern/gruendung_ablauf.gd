@@ -57,7 +57,8 @@ var _welt_fehler: Callable = Callable()
 ## [param regeln] darf null sein (dann bleibt die Regeldaten-Version des Kopfes 0).
 func _init(speicher: SpeicherPort, zustand: KernZustand, status: KernStatus,
 		systeme: Array[Fachsystem], nachweis: NachweisPort, nachholen: Nachholen,
-		spielzeit: Spielzeit, uhr: UhrPort, regeln: Regeldaten, verwerfen: Callable) -> void:
+		spielzeit: Spielzeit, uhr: UhrPort, regeln: Regeldaten, verwerfen: Callable,
+		lesesichten: LesesichtRegister = null) -> void:
 	_speicher = speicher
 	_zustand = zustand
 	_status = status
@@ -68,7 +69,7 @@ func _init(speicher: SpeicherPort, zustand: KernZustand, status: KernStatus,
 	_uhr = uhr
 	_regeln = regeln
 	_verwerfen = verwerfen
-	_lesesichten = KernLesesichten.new(spielzeit)
+	_lesesichten = lesesichten if lesesichten != null else KernLesesichten.new(spielzeit, systeme)
 	_speicher.welt_angelegt.connect(_auf_welt_angelegt)
 
 
@@ -103,7 +104,6 @@ func _alte_welt_verwerfen() -> void:
 	# Eine Gründung gilt als neuer Kern: Sie verlässt auch „Sichern hängt“ (Story 051, AC-6).
 	_zustand.zur_gruendung()
 	_status.grund = GRUND_GRUENDUNG
-	_lesesichten = KernLesesichten.new(_spielzeit)
 
 
 # Startzustand der Fachsysteme in Systemordnung, danach das Ableiten.
@@ -187,7 +187,8 @@ func welt_seed() -> int:
 	return _welt_seed
 
 
-## Die Lesesichten der Gründung; nach einem Scheitern ein leeres, neues Register.
+## Das Register des Verlaufs (ADR-0005 §3): immer dieselbe Instanz, auch nach einer gescheiterten oder
+## wiederholten Gründung. Es liest nach dem Verwerfen die neuen Zustände derselben Module.
 func lesesichten() -> LesesichtRegister:
 	return _lesesichten
 
@@ -226,5 +227,4 @@ func _beenden(ergebnis: StringName) -> void:
 	else:
 		_gesperrt = true
 		_status.grund = GRUND_WOANDERS if ergebnis == &"woanders_geoeffnet" else GRUND_GESCHEITERT
-		_lesesichten = KernLesesichten.new(_spielzeit)
 	abgeschlossen.emit(ergebnis)

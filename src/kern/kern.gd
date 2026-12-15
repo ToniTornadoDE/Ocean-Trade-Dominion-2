@@ -87,7 +87,7 @@ var _dienst: KommandoDienst
 var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
 var _ereignisse_scheibe: int = 0
-var _lesesichten: LesesichtRegister = KernLesesichten.new(_spielzeit)
+var _lesesichten: LesesichtRegister = KernLesesichten.new(_spielzeit, _geordnet)
 # Schlüssel der Systeme, deren geplante Ereignisse der Kern einreiht und fortschreibt (fracht/026 AC-B2).
 var _plan_schluessel: Array[StringName] = []
 var _nachhol_sicherung_s: int = 0
@@ -404,9 +404,9 @@ func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: 
 
 
 ## Meldet an, dass der Kern die geplanten Ereignisse des Systems [param schluessel] (Methode
-## [code]geplante_ereignisse[/code]) bei der Gründung einreiht und nach jedem seiner Ereignisse jeden Eintrag, dessen Identität
-## `(art, quelle, nummer)` nicht in der Warteschlange steht und der später liegt als das laufende Ereignis
-## (fracht/026 AC-B2, Story 056). Beim Laden reiht der Kern nichts ein: Die Warteschlange kommt aus
+## [code]geplante_ereignisse[/code]) bei der Gründung einreiht und nach jedem Ereignis und jedem angewendeten Kommando (auch
+## eines anderen Systems) jeden Eintrag, dessen Identität `(art, quelle, nummer)` nicht in der Warteschlange steht
+## und der später liegt als das laufende Ereignis oder Kommando (fracht/026 AC-B2, Story 056 und 058). Beim Laden reiht der Kern nichts ein: Die Warteschlange kommt aus
 ## dem Abschnitt `kern`. Vor dem Start; danach ist es ein Startfehler.
 func ereignisplan_anmelden(schluessel: StringName) -> void:
 	if _gestartet:
@@ -647,7 +647,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	if _gruendung == null:
 		_maschine_bauen()
 		_gruendung = GruendungAblauf.new(_speicher, _zustand, _status, _geordnet, _nachweis, _nachholen,
-				_spielzeit, _uhr, _regeln, _gruendung_verwerfen)
+				_spielzeit, _uhr, _regeln, _gruendung_verwerfen, _lesesichten)
 		_gruendung.abgeschlossen.connect(_auf_gruendung_abgeschlossen)
 		# Der erste Platz trägt den Abschnitt `kern` mit Seed und Zufall (055 AC-B2);
 		# die Brücke braucht dafür eine Version.
@@ -1138,7 +1138,8 @@ func _ordnung_pruefen() -> bool:
 		geordnet.append(nach_schluessel[schluessel])
 	if not _arten_pruefen(geordnet):
 		return false
-	_geordnet = geordnet
+	# assign statt Zuweisung: Das Lesesicht-Register hält den Verweis auf diese Liste.
+	_geordnet.assign(geordnet)
 	return true
 
 

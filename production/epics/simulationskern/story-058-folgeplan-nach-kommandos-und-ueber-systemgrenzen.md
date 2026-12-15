@@ -1,12 +1,12 @@
 # Story 058: Folgeplan nach Kommandos und über Systemgrenzen einreihen
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14 (angelegt durch technical-director, Entscheidung TD 2026-12-14, Befund schiffe/015)
+> **Last Updated**: 2026-12-15 (Umsetzung Sprint 19; AC-1 bis AC-4 und AC-7 belegt, AC-5/AC-6 nur auf Lauf-Ebene, AC-8 offen)
 
 ## Context
 
@@ -71,6 +71,7 @@ Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 
 - `src/kern/ereignis_lauf.gd`, `src/kern/kern.gd` (nur Doc-Kommentar)
 - `tests/unit/simulationskern/simulationskern_folgeplan_kommando_test.gd` (neu), `tests/integration/simulationskern/` (Fork und Wiedergabe)
+- `tests/unit/ereignisse/ereignisse_randfaelle_test.gd` (nur Fixture von `test_ac30_hoechstzahl_schiebt_planung_und_kette_rueckt_nach`, Freigabe Koordinator 2026-12-15)
 
 ---
 
@@ -87,3 +88,13 @@ Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 
 - Depends on: `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md` (Sonde für AC-8); Freigabe des Nachtrags zu ADR-0005 §1 „Folgeplan nach Kommandos und über Systemgrenzen“ vom 2026-12-14 (erteilt vom Nutzer am 2026-12-15)
 - Unlocks: `production/epics/schiffe/story-015-zuteilen-ueberfuehrung-und-wendehafen.md` (AC-14 über den echten Kern), `production/epics/schiffe/story-025-abfahrten-neu-takt-und-storno.md` (Plan nach `takt_setzen`)
+
+---
+
+## Completion Notes (2026-12-15, Zwischenstand)
+
+- Umgesetzt in `src/kern/ereignis_lauf.gd`: `_folge_einreihen()` fragt nach jedem Ereignis und jedem angewendeten Kommando alle Systeme im `_folgeplan` in Systemordnung. Im Kommandoweg steht der Aufruf vor Strom, Abschluss und Haken; verworfene und fehlende Kommandos reihen nichts ein.
+- Belegt: AC-1 bis AC-4 (12 Tests in `simulationskern_folgeplan_kommando_test.gd`), AC-7 (Gesamtsuite 3123 Tests, 0 Fehler, Exit 0).
+- Offen: AC-5 und AC-6 nur auf Ebene `EreignisLauf` (Schlange des Forks, Schlange zweier Läufe), nicht am echten `KernFork` und nicht über die Prüfsumme. AC-8 (Sonde) nicht gemessen. Gerätenachweis nicht nötig.
+- Dedupe bleibt bei der Identität `(art, quelle, nummer)` (ADR-Regel, Story-056-Tests); die Zeit steckt im Schlüsselvergleich gegen den laufenden Schlüssel.
+- Fixture-Anpassung `ereignisse_randfaelle_test`: Der Test setzte `z.k = 5` an der Schlange vorbei; die alte Planung (Nummer 0) blieb stehen, der Kern reihte zusätzlich Planung 5 ein. Die Fixture ersetzt nun den Planungseintrag durch einen mit Nummer 5. Erwartungswerte unverändert.

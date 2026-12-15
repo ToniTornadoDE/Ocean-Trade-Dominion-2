@@ -194,7 +194,7 @@ func test_ac27_nachholen_14_tage_gleicht_live() -> void:
 	assert_str(_summe(nach)).is_equal(_summe(live))
 	# Die Lesesicht nennt nur angekündigte, aktive und noch nicht verfallene beendete Ereignisse.
 	var jetzt: int = Z_S + TAGE_14_S
-	var sichten: Array[EreignisseLesesicht.EreignisSicht] = nach.haus.lesesicht(jetzt).ereignisse()
+	var sichten: Array[EreignisseLesesicht.EreignisSicht] = nach.haus.lesesicht_aufbauen(jetzt).ereignisse()
 	assert_int(sichten.size()).is_greater(0)
 	for sicht: EreignisseLesesicht.EreignisSicht in sichten:
 		if sicht.zustand == EreignisEintrag.BEENDET:

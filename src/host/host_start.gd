@@ -51,6 +51,7 @@ static func _apis_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void:
 			kern.api_anmelden(&"liniennetz", &"LiniennetzApi", (system as Liniennetz).api())
 		elif system is SchiffeSystem:
 			kern.api_anmelden(&"schiffe", &"SchiffeApi", (system as SchiffeSystem).api())
+			kern.api_anmelden(&"schiffe", &"UmlaufQuelle", (system as SchiffeSystem).umlauf_quelle())
 		elif system is Engpass:
 			kern.api_anmelden(&"engpass", &"EngpassApi", (system as Engpass).api())
 		elif system is Fracht:

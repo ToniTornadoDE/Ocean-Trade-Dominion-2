@@ -18,7 +18,7 @@ func test_lesesicht_zeigt_werte_aus_ac_40_und_aendert_nichts() -> void:
 	var port: FehlerPort = FehlerPort.new()
 	var w: Wirtschaft = _wirtschaft(port)
 	var vorher: PackedInt64Array = _stand(w)
-	var s: WirtschaftLesesicht = w.lesesicht(1)
+	var s: WirtschaftLesesicht = w.lesesicht_aufbauen(1)
 	assert_int(s.kasse).is_equal(10_000_000)
 	assert_int(s.schuld).is_equal(0)
 	assert_int(s.rahmen).is_equal(3_600_000)
@@ -39,13 +39,13 @@ func test_schreiben_in_die_sicht_aendert_konto_und_zweite_sicht_nicht() -> void:
 	var w: Wirtschaft = _wirtschaft(FehlerPort.new())
 	w.fracht_abgeliefert(1, 1, 2, 3)
 	var vorher: PackedInt64Array = _stand(w)
-	var a: WirtschaftLesesicht = w.lesesicht(1)
+	var a: WirtschaftLesesicht = w.lesesicht_aufbauen(1)
 	assert_int(a.hauptbuch.size()).is_equal(1)
 	a.hauptbuch[0].betrag = 1
 	a.hauptbuch.clear()
 	a.summe.teu = 77
 	a.summe.betraege[0] = 5
-	var b: WirtschaftLesesicht = w.lesesicht(1)
+	var b: WirtschaftLesesicht = w.lesesicht_aufbauen(1)
 	assert_int(b.hauptbuch.size()).is_equal(1)
 	assert_int(b.hauptbuch[0].betrag).is_equal(21_000)
 	assert_int(b.summe.teu).is_equal(0)
@@ -56,14 +56,14 @@ func test_schreiben_in_die_sicht_aendert_konto_und_zweite_sicht_nicht() -> void:
 func test_im_dispo_deckt_keine_klasse() -> void:
 	var w: Wirtschaft = _wirtschaft(FehlerPort.new())
 	assert_bool(WirtschaftSeams.new(true).kasse_setzen(w.konto(1), -1)).is_true()
-	var s: WirtschaftLesesicht = w.lesesicht(1)
+	var s: WirtschaftLesesicht = w.lesesicht_aufbauen(1)
 	assert_int(s.zustand).is_equal(Konto.Zustand.IM_DISPO)
 	assert_bool(s.deckt(1)).is_false()
 	assert_bool(s.deckt(2)).is_false()
 
 
 func test_ohne_konto_ist_die_sicht_null() -> void:
-	assert_object(_wirtschaft(FehlerPort.new()).lesesicht(3)).is_null()
+	assert_object(_wirtschaft(FehlerPort.new()).lesesicht_aufbauen(3)).is_null()
 
 
 ## Stand des Kontos 1 als Zahlenfolge (Kasse, Schuld, Zeilen, Erlöse, Marken, Stichtag).

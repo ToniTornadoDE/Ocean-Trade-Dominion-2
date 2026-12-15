@@ -63,7 +63,7 @@ func _ereignis_von(sicht: EreignisseLesesicht, kennung: int) -> EreignisseLesesi
 # AC-20: die Werte von (W, 5), je Hafen das Ereignis, alle anderen Häfen leer.
 func test_ac20_lesesicht_zeigt_werte_und_je_hafen_das_ereignis() -> void:
 	var haus: Ereignisse = _haus_nach_ac10(_regeln())
-	var sicht: EreignisseLesesicht = haus.lesesicht(S + 72000)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 72000)
 	var e: EreignisseLesesicht.EreignisSicht = _ereignis_von(sicht, 5)
 	assert_object(e).is_not_null()
 	assert_int(e.quelle).is_equal(W)
@@ -90,12 +90,12 @@ func test_ac20_lesesicht_zeigt_werte_und_je_hafen_das_ereignis() -> void:
 func test_ac20_fork_liefert_dieselbe_lesesicht() -> void:
 	var haus: Ereignisse = _haus_nach_ac10(_regeln())
 	var kopie: Ereignisse = haus.kopieren() as Ereignisse
-	var a: EreignisseLesesicht = haus.lesesicht(S + 72000)
-	var b: EreignisseLesesicht = kopie.lesesicht(S + 72000)
+	var a: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 72000)
+	var b: EreignisseLesesicht = kopie.lesesicht_aufbauen(S + 72000)
 	assert_str(_text(a)).is_equal(_text(b))
 	assert_int(b.ereignisse().size()).is_equal(4)
 	kopie.zustand().eintrag(5).zustand = EreignisEintrag.AKTIV
-	assert_int(_ereignis_von(haus.lesesicht(S + 72000), 5).zustand).is_equal(EreignisEintrag.ANGEKUENDIGT)
+	assert_int(_ereignis_von(haus.lesesicht_aufbauen(S + 72000), 5).zustand).is_equal(EreignisEintrag.ANGEKUENDIGT)
 
 
 func _text(sicht: EreignisseLesesicht) -> String:
@@ -114,7 +114,7 @@ func test_richtung_folgt_dem_faktor_und_fehlender_anlass_nennt_die_richtung() ->
 	haus.zustand().eintrag_setzen(_eintrag(2, 2, EreignisEintrag.AKTIV, S, 100, 1000, &"ernte"))
 	haus.zustand().eintrag_setzen(_eintrag(3, 3, EreignisEintrag.AKTIV, S, 100, 3000, &"gibt_es_nicht"))
 	haus.zustand().eintrag_setzen(_eintrag(4, 4, EreignisEintrag.AKTIV, S, 100, 250, &"gibt_es_nicht"))
-	var sicht: EreignisseLesesicht = haus.lesesicht(S + 1)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 1)
 	assert_int(_ereignis_von(sicht, 1).richtung).is_equal(EreignisseLesesicht.Richtung.SCHUB)
 	assert_int(_ereignis_von(sicht, 2).richtung).is_equal(EreignisseLesesicht.Richtung.FLAUTE)
 	assert_str(_ereignis_von(sicht, 1).anlass_key).is_equal("ereignis.anlass.ernte")
@@ -127,9 +127,9 @@ func test_ac15_abgelehntes_ereignis_steht_bis_nachlauf_in_der_lesesicht() -> voi
 	var haus: Ereignisse = Ereignisse.new(KernEinstellungen.new(), _regeln())
 	haus.zustand().quelle = W
 	haus.zustand().eintrag_setzen(_eintrag(5, 9, EreignisEintrag.BEENDET, S + 176400, 0))
-	assert_object(_ereignis_von(haus.lesesicht(S + 435599), 5)).is_not_null()
-	assert_object(_ereignis_von(haus.lesesicht(S + 435600), 5)).is_null()
-	assert_object(haus.lesesicht(S + 435599).ereignis_je_hafen(9)).is_null()
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 435599), 5)).is_not_null()
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 435600), 5)).is_null()
+	assert_object(haus.lesesicht_aufbauen(S + 435599).ereignis_je_hafen(9)).is_null()
 
 
 # AC-16 gegen die echte Lesesicht: Ende S + 349 200, sichtbar bis S + 608 399, ab S + 608 400 nicht mehr.
@@ -137,10 +137,10 @@ func test_ac16_beendetes_ereignis_bleibt_nachlauf_s_sichtbar() -> void:
 	var haus: Ereignisse = Ereignisse.new(KernEinstellungen.new(), _regeln())
 	haus.zustand().quelle = W
 	haus.zustand().eintrag_setzen(_eintrag(5, 9, EreignisEintrag.BEENDET, S + 176400, 172800))
-	assert_object(_ereignis_von(haus.lesesicht(S + 349200), 5)).is_not_null()
-	assert_object(_ereignis_von(haus.lesesicht(S + 608399), 5)).is_not_null()
-	assert_object(_ereignis_von(haus.lesesicht(S + 608400), 5)).is_null()
-	assert_int(_ereignis_von(haus.lesesicht(S + 608399), 5).zustand).is_equal(EreignisEintrag.BEENDET)
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 349200), 5)).is_not_null()
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 608399), 5)).is_not_null()
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 608400), 5)).is_null()
+	assert_int(_ereignis_von(haus.lesesicht_aufbauen(S + 608399), 5).zustand).is_equal(EreignisEintrag.BEENDET)
 
 
 # AC-16, nachlauf_s 0: ab dem Ende nicht mehr in der Lesesicht; Angekündigte und Aktive bleiben immer.
@@ -150,18 +150,18 @@ func test_ac16_nachlauf_null_blendet_beendete_sofort_aus() -> void:
 	haus.zustand().eintrag_setzen(_eintrag(5, 9, EreignisEintrag.BEENDET, S + 176400, 172800))
 	haus.zustand().eintrag_setzen(_eintrag(6, 1, EreignisEintrag.AKTIV, S, 10))
 	haus.zustand().eintrag_setzen(_eintrag(7, 2, EreignisEintrag.ANGEKUENDIGT, S, 10))
-	var sicht: EreignisseLesesicht = haus.lesesicht(S + 349200)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 349200)
 	assert_object(_ereignis_von(sicht, 5)).is_null()
 	assert_object(_ereignis_von(sicht, 6)).is_not_null()
 	assert_object(_ereignis_von(sicht, 7)).is_not_null()
-	assert_object(_ereignis_von(haus.lesesicht(S + 349199), 5)).is_not_null()
+	assert_object(_ereignis_von(haus.lesesicht_aufbauen(S + 349199), 5)).is_not_null()
 	assert_object(sicht.ereignis_je_hafen(9)).is_null()
 
 
 # Die Sicht trägt Kopien: Eingriffe in ihre Ereignisse ändern weder die Sicht noch den Zustand.
 func test_sicht_haelt_kopien_und_keine_zustandsobjekte() -> void:
 	var haus: Ereignisse = _haus_nach_ac10(_regeln())
-	var sicht: EreignisseLesesicht = haus.lesesicht(S)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S)
 	sicht.ereignisse()[0].faktor = 1
 	sicht.ereignis_je_hafen(9).faktor = 1
 	assert_int(_ereignis_von(sicht, 5).faktor).is_equal(550)
@@ -172,8 +172,8 @@ func test_sicht_haelt_kopien_und_keine_zustandsobjekte() -> void:
 func test_lesen_aendert_keinen_zustand() -> void:
 	var haus: Ereignisse = _haus_nach_ac10(_regeln())
 	var vorher: Array = _abschnitt(haus)
-	haus.lesesicht(S + 1)
-	haus.lesesicht(S + 349200)
+	haus.lesesicht_aufbauen(S + 1)
+	haus.lesesicht_aufbauen(S + 349200)
 	assert_bool(_abschnitt(haus) == vorher).is_true()
 	assert_int(haus.fehlerzaehler()).is_equal(0)
 
@@ -189,7 +189,7 @@ func _abschnitt(haus: Ereignisse) -> Array:
 func test_keine_planung_erscheint_nicht_in_der_lesesicht() -> void:
 	var haus: Ereignisse = _haus_nach_ac10(_regeln())
 	haus.zustand().naechste_planung = EreignisPlanung.KEINE_PLANUNG
-	var sicht: EreignisseLesesicht = haus.lesesicht(S + 72000)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 72000)
 	assert_int(sicht.ereignisse().size()).is_equal(4)
 	for e: EreignisseLesesicht.EreignisSicht in sicht.ereignisse():
 		assert_bool(e.beginn == EreignisPlanung.KEINE_PLANUNG or e.ende == EreignisPlanung.KEINE_PLANUNG).is_false()
@@ -202,7 +202,7 @@ func test_ohne_regeln_ist_die_sicht_lesbar() -> void:
 	haus.zustand().quelle = W
 	haus.zustand().eintrag_setzen(_eintrag(5, 9, EreignisEintrag.ANGEKUENDIGT, S + 10, 10))
 	haus.zustand().eintrag_setzen(_eintrag(6, 1, EreignisEintrag.BEENDET, S, 10))
-	var sicht: EreignisseLesesicht = haus.lesesicht(S + 20)
+	var sicht: EreignisseLesesicht = haus.lesesicht_aufbauen(S + 20)
 	assert_int(sicht.ereignisse().size()).is_equal(1)
 	assert_str(_ereignis_von(sicht, 5).anlass_key).is_equal("ereignis.richtung.flaute")
 

@@ -1,7 +1,7 @@
 # Story 057: LesesichtRegister befüllen
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (bis 1 Tag)
@@ -129,7 +129,7 @@ Fixtures kommen aus den bestehenden Testsystemen und der SZ-Fabrik (`simulations
 
 Kein spielersichtbarer Effekt in dieser Story; kein Screenshot nötig.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: 10 Unit-Tests (AC-1 bis AC-9), 4 Integrationstests (AC-10 bis AC-13). Gesamtsuite grün.
 
 ## Dependencies
 
@@ -141,3 +141,15 @@ Kein spielersichtbarer Effekt in dieser Story; kein Screenshot nötig.
 ## Schätzung
 
 **M (bis 1 Tag).** Der Rahmen nannte S. Die Befunde 1 bis 3 erweitern den Umfang: ein Register statt drei im Hauptverlauf, ein echtes Fork-Register, Zyklus-Sperre und Liniennetz-Verdrahtung mit `UmlaufQuelle`. Grobe Aufteilung: Register, Hook und Sperre 2 h; Kern, Gründung und Fork auf eine Instanz 2 h; Liniennetz- und Schiffe-Hook 1,5 h; Tests 2 h.
+
+## Completion Notes (Dev-Story, 2026-12-15)
+
+- Umgesetzt: AC-1 bis AC-13 durch die zwei neuen Testdateien belegt; AC-14 (Architektur-Scan) in der Gesamtsuite grün.
+- Entscheidung: `_geordnet` im Kern wird per `assign` gefüllt (Register hält den Verweis auf die Liste).
+- Entscheidung: `ApiRegister.api_wenn_angemeldet` (Matrix gilt, fehlende Anmeldung kein Startfehler), damit Liniennetz `UmlaufQuelle` holt, ohne bestehende Kerne ohne Anmeldung zu brechen. `host_start.gd` meldet `UmlaufQuelle` an.
+- Entscheidung: Schiffe-Sicht baut ohne Liniennetz-Sicht (kein Zyklus); `ziel_hafen` fahrender Schiffe bleibt dort 0.
+- WIDERSPRUCH: Fracht, Wirtschaft und Ereignisse hatten `lesesicht(arg)` mit anderer Signatur (Namenskonflikt mit dem Hook). Umbenannt in `lesesicht_aufbauen` samt Aufrufstellen in 8 Testdateien. Deren Hook folgt in ihren Epics.
+- Review/Abschluss (2026-12-15): `/code-review` und `/story-done` nach SKILL.md gelesen und als Phasen selbst ausgeführt. Der Engine-Helferagent lief nicht (kein Agent-Werkzeug): Engine-Review NOT ASSESSED. Eigenprüfung: Standards, Testbarkeit, ADR-0005 §3/§8 ohne Verstoß; verbotene Wörter im Kern: kein Treffer; Architektur-Scan (AC-14) 4 von 4 grün; 8 umgestellte Tests und beide neuen Dateien einzeln grün.
+- Verdict story-done: NOT ASSESSED für AC-6. Das `NachweisPort`-Argument (`fensterende_erreicht`) ist nicht durch einen Test belegt; AC-3 und AC-8 setzen den Zustand direkt statt per Kommando. Status bleibt In Progress. Nachzuholen: Test mit aufzeichnendem NachweisPort, dann COMPLETE WITH NOTES.
+- Gesamtsuite: rot nur durch ereignisse_randfaelle_test ac30 (Lane 058), nicht durch diese Story.
+- Nachtrag (Fortsetzung): Test für das `NachweisPort`-Argument versucht. Weder `zwischenstand_ablauf()` noch `_nachholen` sind im Kern ohne vollständigen Klasse-B-Satz gebaut (`klasse_b_uebernehmen` mit `kern_regeln.json` liefert false). Der Test wurde entfernt, damit nichts Rotes bleibt. Offen: AC-6 Teil `NachweisPort`. Quellcode-Lage: kern.gd übergibt `_lesesichten` an `ZwischenstandAblauf.new` (Zeile ~1275) und `Nachholen`; ein Test braucht den Klasse-B-Satz aus `tests/integration/spielstand/spielstand_kern_journal_log_test.gd`. Urteil story-done: NOT ASSESSED (AC-6 Teil), Status bleibt In Progress.

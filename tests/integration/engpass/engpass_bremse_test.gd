@@ -33,7 +33,7 @@ class FrachtQuelle extends EngpassPaarSicht.Quelle:
 	var fracht: Fracht = null
 
 	func wartend_b(besitzer: int, hafen: int) -> int:
-		return fracht.lesesicht(T).wartend_besitzer(hafen, besitzer)
+		return fracht.lesesicht_aufbauen(T).wartend_besitzer(hafen, besitzer)
 
 
 ## Register mit der aktuellen Liniennetz-Sicht.

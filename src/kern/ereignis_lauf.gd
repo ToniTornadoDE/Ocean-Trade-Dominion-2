@@ -13,6 +13,9 @@
 ## laufen als Letztes ihrer Sekunde, und ihre Folgeereignisse liegen frühestens bei t + 1,
 ## weil die Warteschlange keinen Schlüssel kleiner oder gleich dem laufenden plant.
 ##
+## Folgeplan: Nach jedem Ereignis und jedem angewendeten Kommando reiht der Lauf die Einträge aus
+## `geplante_ereignisse()` aller angemeldeten Systeme ein (Story 056 und 058, ADR-0005 §1).
+##
 ## Der Sekundenzähler ([method sekunde_zaehler], [method ereignisse_in_sekunde]) gehört zum
 ## Zustand. Seinen Abschnitt in Spielstand und Prüfsumme legt eine spätere Story an.
 class_name EreignisLauf
@@ -75,8 +78,9 @@ func _init(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: Fehler
 				_besitzer_kommando[art] = system
 
 
-## Setzt die Schlüssel der Systeme mit Folgeplan: Nach jedem Ereignis eines solchen Systems reiht der Lauf jeden
-## Eintrag aus dessen `geplante_ereignisse()` ein, dessen Identität `(art, quelle, nummer)` nicht in der
+## Setzt die Schlüssel der Systeme mit Folgeplan: Nach jedem Ereignis und jedem angewendeten Kommando reiht der
+## Lauf jeden Eintrag aus `geplante_ereignisse()` aller solchen Systeme ein (in Systemordnung, auch wenn ein anderes
+## System als der Besitzer des Ereignisses neu geplant hat; Story 058), dessen Identität `(art, quelle, nummer)` nicht in der
 ## Warteschlange steht und dessen Schlüssel über dem des laufenden liegt
 ## (Story 056, ADR-0005 §1). Die Phase kommt je Art aus [method phasen_setzen]. Das System liefert alle künftig
 ## geplanten Einträge, die Identität ist je System eindeutig.
@@ -221,7 +225,7 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	var system: Fachsystem = _besitzer_ereignis[ereignis.art]
 	var start_us: int = _sonde.beginnen() if _sonde != null else EreignisKostenSonde.KEIN_START
 	system.ereignis_behandeln(ereignis)
-	_folge_einreihen(system, ereignis)
+	_folge_einreihen()
 	if _strom != null:
 		_strom.ereignis_aufnehmen(ereignis)
 	_abschluss_melden()
@@ -230,13 +234,20 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	return true
 
 
-# Reiht nach einem Ereignis die Einträge des Folgeplans ein: Identität nicht in der Schlange, Schlüssel über dem
+# Reiht nach jedem Ereignis und jedem angewendeten Kommando die Einträge des Folgeplans aller angemeldeten
+# Systeme ein, in Systemordnung (ADR-0005 §1, Story 058): Identität nicht in der Schlange, Schlüssel über dem
 # des laufenden (das laufende Ereignis selbst fällt damit weg). Verletzte Bedingungen entfallen ohne E (Story 056).
-func _folge_einreihen(system: Fachsystem, ereignis: Ereignis) -> void:
-	if _folgeplan.is_empty() or not _folgeplan.has(system.schluessel()) \
-			or not system.has_method(&"geplante_ereignisse"):
+func _folge_einreihen() -> void:
+	if _folgeplan.is_empty():
 		return
 	var laufend: EreignisSchluessel = _schlange.laufender_schluessel()
+	for system: Fachsystem in _systeme:
+		if _folgeplan.has(system.schluessel()) and system.has_method(&"geplante_ereignisse"):
+			_system_einreihen(system, laufend)
+
+
+# Reiht die Einträge eines Systems ein; [param laufend] ist der Schlüssel des laufenden Ereignisses oder Kommandos.
+func _system_einreihen(system: Fachsystem, laufend: EreignisSchluessel) -> void:
 	for geplant: Ereignis in system.call(&"geplante_ereignisse") as Array[Ereignis]:
 		# Das laufende Ereignis (b) steht nicht mehr in der Schlange; sein Schlüssel ist nicht größer als der
 		# laufende (c). Ein späterer Eintrag derselben Identität ist der Folgetermin (Fracht, nummer 0).
@@ -275,6 +286,8 @@ func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 	var wirkung: Wirkung = system.kommando_anwenden(kommando)
 	if wirkung == null:
 		wirkung = Wirkung.new()
+	# Vor Strom, Abschluss und Haken: Der Haken sieht die neuen Einträge schon in der Schlange (Story 058, AC-1).
+	_folge_einreihen()
 	if _strom != null:
 		_strom.kommando_aufnehmen(kommando)
 	_abschluss_melden()

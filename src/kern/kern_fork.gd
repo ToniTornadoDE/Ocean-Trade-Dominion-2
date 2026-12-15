@@ -89,7 +89,7 @@ var kommandos: KommandoPort
 ## Eigene Lesesicht.
 var lesesichten: LesesichtPort
 ## Eigenes Register für das Lesen mitten in der Rechnung.
-var register: LesesichtRegister = LesesichtRegister.new()
+var register: LesesichtRegister = LesesichtRegister.new()  # erzeugen() ersetzt es durch das Register über die Kopien
 
 var _systeme: Array[Fachsystem] = []
 var _schlange: EreignisWarteschlange
@@ -116,6 +116,7 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 		fork._systeme.append(system.kopieren())
 	fork._schlange = verlauf.schlange.duplizieren()
 	fork._spielzeit = verlauf.spielzeit.duplizieren()
+	fork.register = KernLesesichten.new(fork._spielzeit, fork._systeme)
 	fork._fehler = verlauf.fehler.duplizieren()
 	fork._fehler_port = FehlerPort.new(fork._fehler)
 	for system: Fachsystem in fork._systeme:

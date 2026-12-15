@@ -136,6 +136,31 @@ func _eintrag(kennung: int, hafen: int, zustand: int) -> EreignisEintrag:
 	return e
 
 
+# Der Test setzt `k` am Zustand vorbei an der Warteschlange. Seit Story 058 fragt der Kern nach jedem Schritt alle
+# Systeme nach ihrem Plan; die Warteschlange muss deshalb zum gesetzten `k` passen. Ersetzt den Planungseintrag
+# (Nummer = altes k) durch einen mit Nummer [param k] zur selben Zeit.
+func _planung_auf_k_umstellen(a: Aufbau, k: int) -> void:
+	var schlange: EreignisWarteschlange = a.kern.warteschlange()
+	var rest: Array[Ereignis] = []
+	var phasen: Array[int] = []
+	var planung: Ereignis = null
+	while not schlange.ist_leer():
+		var phase: int = schlange.naechster_schluessel().hoch & 255
+		var e: Ereignis = schlange.entnehmen()
+		if e.art == Ereignisse.EREIGNIS_PLANEN:
+			planung = e
+		else:
+			rest.append(e)
+			phasen.append(phase)
+	schlange.laufendes_beenden()
+	assert_object(planung).is_not_null()
+	planung.nummer = k
+	rest.append(planung)
+	phasen.append(PHASEN[Ereignisse.EREIGNIS_PLANEN] as int)
+	for i: int in rest.size():
+		assert_bool(schlange.planen(rest[i], phasen[i], Fehlerzaehler.new())).is_true()
+
+
 func _warte(a: Aufbau, art: StringName, nummer: int) -> Ereignis:
 	for e: Ereignis in a.kern.warteschlange().eintraege_kopieren():
 		if e.art == art and e.nummer == nummer:
@@ -189,6 +214,7 @@ func test_ac30_hoechstzahl_schiebt_planung_und_kette_rueckt_nach() -> void:
 	var z: EreignisseZustand = a.haus.zustand()
 	var w: int = z.quelle
 	z.k = 5
+	_planung_auf_k_umstellen(a, 5)
 	z.eintrag_setzen(_eintrag(2, 1, EreignisEintrag.ANGEKUENDIGT))
 	z.eintrag_setzen(_eintrag(3, 2, EreignisEintrag.ANGEKUENDIGT))
 	z.eintrag_setzen(_eintrag(4, 3, EreignisEintrag.ANGEKUENDIGT))

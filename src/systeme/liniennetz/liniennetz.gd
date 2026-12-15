@@ -43,6 +43,7 @@ var _takt_wirkung: TaktSetzenWirkung
 var _taktstufen: Taktstufen
 var _fracht: FrachtApi = null
 var _schiffe: SchiffeApi = null
+var _umlauf_quelle: UmlaufQuelle = null
 
 
 ## [param einstellungen] nur lesen, [param regeldaten] und [param welt] sind unveränderliche
@@ -68,6 +69,23 @@ func _init(einstellungen: KernEinstellungen, regeldaten: LiniennetzRegeldaten, w
 func apis_verdrahten(register: ApiRegister) -> void:
 	_fracht = register.api(&"fracht", &"FrachtApi") as FrachtApi
 	_schiffe = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+	# Nur für die Lesesicht (Matrix `liniennetz>schiffe>UmlaufQuelle`); ohne Anmeldung liefert die Sicht null.
+	_umlauf_quelle = register.api_wenn_angemeldet(&"schiffe", &"UmlaufQuelle") as UmlaufQuelle
+
+
+## Lesesicht des Liniennetzes (ADR-0005 §3): baut aus dem eigenen Zustand, der [UmlaufQuelle] und der Schiffe-Sicht
+## des [param register] (`schiffe_zugeteilt` je Linie; fehlt die Sicht, zählt jede Linie 0). Ohne [UmlaufQuelle]
+## null. Die Bezugsklassen bleiben leer, bis die Schiffe-Sicht eine Klasse je Linie liefert.
+func lesesicht(register: LesesichtRegister) -> Lesesicht:
+	if _umlauf_quelle == null:
+		return null
+	var zugeteilt: Dictionary[int, int] = {}
+	var schiffe_sicht: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+	if schiffe_sicht != null:
+		for linie: Linie in zustand().linien():
+			zugeteilt[linie.quelle] = schiffe_sicht.schiffe_zugeteilt(linie.quelle)
+	return LiniennetzLesesicht.aufbauen(zustand(), _regeldaten, _umlauf_quelle, zugeteilt,
+			register.laufzeit_s())
 
 
 ## Zustand des Systems, zum Lesen für Tests und Lesesichten.

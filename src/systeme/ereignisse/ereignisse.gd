@@ -227,7 +227,7 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 
 ## Die Lesesicht `ereignisse` zur Zeit [param jetzt] (Story 009, GDD Regel 13). Wirkungsfrei; auch ein Fork liest sie
 ## über seine Kopie. Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
-func lesesicht(jetzt: int) -> EreignisseLesesicht:
+func lesesicht_aufbauen(jetzt: int) -> EreignisseLesesicht:
 	return EreignisseLesesicht.aufbauen(_zustand, _regeln, jetzt)
 
 

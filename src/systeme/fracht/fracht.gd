@@ -282,7 +282,7 @@ func geplante_ereignisse() -> Array[Ereignis]:
 ## Die Lesesicht `fracht` (Mengen, Ablieferungen, Wegplan-Teile) zur Zeit [param jetzt] (Story 022 und 023, GDD
 ## Regel 14). Außer der Neurechnung des Wegplan-Caches wirkungsfrei; auch ein Fork liest sie über seine Kopie.
 ## Die Anmeldung beim [LesesichtRegister] steht aus (ADR-0005 §3, §8).
-func lesesicht(jetzt: int) -> FrachtLesesicht:
+func lesesicht_aufbauen(jetzt: int) -> FrachtLesesicht:
 	_wegplan_aktualisieren()
 	var besitzer: Array[int] = []
 	var linien: Array[Vector2i] = []

@@ -155,7 +155,7 @@ func _besitzer_der_ladung(a: Aufbau, ziel: int) -> int:
 
 # Wegplan von Besitzer 1 gelesen: [param von] nach [param nach] als Eintrag (null = kein Weg).
 func _weg(a: Aufbau, von: int, nach: int) -> Wegplan.Eintrag:
-	return a.fracht.lesesicht(T).erste_linie(BESITZER, von, nach)
+	return a.fracht.lesesicht_aufbauen(T).erste_linie(BESITZER, von, nach)
 
 
 func _ueber(e: Wegplan.Eintrag, linie: int) -> bool:

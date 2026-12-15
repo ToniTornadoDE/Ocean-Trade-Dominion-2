@@ -33,7 +33,7 @@ func _abschnitt() -> Array:
 # AC-41 (Mengen)
 func test_ac41_mengen_gesamt_welt_besitzer_und_je_ziel() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_int(sicht.wartend_gesamt(2)).is_equal(140)
 	assert_int(sicht.wartend_welt(2)).is_equal(90)
 	assert_int(sicht.wartend_besitzer(2, 2)).is_equal(50)
@@ -47,7 +47,7 @@ func test_ac41_mengen_gesamt_welt_besitzer_und_je_ziel() -> void:
 
 func test_unbekannter_hafen_und_besitzer_liefern_null() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_int(sicht.wartend_gesamt(9)).is_equal(0)
 	assert_int(sicht.wartend_besitzer(2, 7)).is_equal(0)
 	assert_int(sicht.abgeliefert_gesamt(5)).is_equal(0)
@@ -58,7 +58,7 @@ func test_unbekannter_hafen_und_besitzer_liefern_null() -> void:
 func test_fahrende_ladung_zaehlt_nicht_als_wartend() -> void:
 	_ac41_aufbau()
 	_fracht.zustand().ladung_anlegen(2, 3, 99, 1, 0, T0)
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_int(sicht.wartend_gesamt(2)).is_equal(140)
 	assert_array(sicht.haefen()).is_equal([2])
 
@@ -67,7 +67,7 @@ func test_fahrende_ladung_zaehlt_nicht_als_wartend() -> void:
 func test_schreibversuch_in_rueckgabe_aendert_zustand_nicht() -> void:
 	_ac41_aufbau()
 	var vorher: Array = _abschnitt()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	var je_ziel: Dictionary[int, int] = sicht.wartend_je_ziel(2)
 	je_ziel[3] = 1
 	je_ziel[77] = 5
@@ -87,8 +87,8 @@ func test_schreibversuch_in_rueckgabe_aendert_zustand_nicht() -> void:
 
 func test_zwei_lesungen_am_selben_stand_sind_gleich() -> void:
 	_ac41_aufbau()
-	var a: FrachtLesesicht = _fracht.lesesicht(T0)
-	var b: FrachtLesesicht = _fracht.lesesicht(T0)
+	var a: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
+	var b: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_dict(a.wartend_je_ziel(2)).is_equal(b.wartend_je_ziel(2))
 	assert_dict(a.wartend_je_besitzer(2)).is_equal(b.wartend_je_besitzer(2))
 	assert_int(a.wartend_gesamt(2)).is_equal(b.wartend_gesamt(2))
@@ -98,9 +98,9 @@ func test_zwei_lesungen_am_selben_stand_sind_gleich() -> void:
 # Die Sicht ist ein Abzug: ein späteres Buchen verändert eine schon gebaute Sicht nicht.
 func test_sicht_ist_ein_abzug_und_haelt_keine_zustandsreferenz() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	_fracht.zustand().abgeliefert_buchen(1, 3, 10)
 	_fracht.zustand().ladung_anlegen(2, 3, 5, 0, 2, T0)
 	assert_int(sicht.abgeliefert_gesamt(1)).is_equal(120)
 	assert_int(sicht.wartend_gesamt(2)).is_equal(140)
-	assert_int(_fracht.lesesicht(T0).wartend_gesamt(2)).is_equal(145)
+	assert_int(_fracht.lesesicht_aufbauen(T0).wartend_gesamt(2)).is_equal(145)

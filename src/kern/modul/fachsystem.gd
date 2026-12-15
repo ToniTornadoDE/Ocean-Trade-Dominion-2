@@ -51,6 +51,14 @@ func nach_laden_ableiten(_lesesichten: LesesichtRegister) -> void:
 	return
 
 
+## Hook: Lesesicht dieses Systems zum aktuellen Stand seines Verlaufs; null ohne Lesesicht (Standard).
+## [param register] ist das Register desselben Verlaufs (Laufzeit, Sichten anderer Systeme nach Matrix §8).
+## Der Hook legt das Register nicht ab und liest nur Richtungen der Matrix; ein Zyklus liefert dem inneren
+## Aufruf null.
+func lesesicht(_register: LesesichtRegister) -> Lesesicht:
+	return null
+
+
 ## Hook: nach jedem abgeschlossenen Ereignis oder Kommando (Fracht: Wegplan genau einmal).
 func abschluss_nach_aufruf() -> void:
 	return

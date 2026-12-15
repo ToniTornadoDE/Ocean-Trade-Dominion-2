@@ -177,7 +177,7 @@ func fracht_abgeliefert(besitzer: int, herkunft: int, ziel: int, menge: int) -> 
 ## Lesesicht je Konto zur Laufzeit (Story 024; GDD Regel 13): Werte und tiefe Kopien, null ohne
 ## Konto. Liest nur: ändert weder Konto noch Fehlerzähler (eigene Senke für die Rechnung). Jeder
 ## Aufruf baut neu; die Sicht gilt nur für diesen Zeitpunkt.
-func lesesicht(besitzer: int) -> WirtschaftLesesicht:
+func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	var k: Konto = konto(besitzer)
 	if k == null:
 		return null

@@ -84,7 +84,7 @@ func _abschnitt() -> Array:
 # AC-41 (Wegplan-Teile): erste Linie je Besitzer und Ziel.
 func test_ac41_erste_linie_je_besitzer_und_ziel() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	for ziel: int in [3, 1, 5]:
 		var e: Wegplan.Eintrag = sicht.erste_linie(1, 2, ziel)
 		assert_object(e).is_not_null()
@@ -97,7 +97,7 @@ func test_ac41_erste_linie_je_besitzer_und_ziel() -> void:
 # AC-41 (Wegplan-Teile): wartende TEU je Linie und Richtung nach dem Wegplan des Linienbesitzers.
 func test_ac41_linie_l_zeigt_hin_70_und_rueck_20() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_int(sicht.linie_wartend(L, Linie.Richtung.HIN, 2)).is_equal(70)
 	assert_int(sicht.linie_wartend(L, Linie.Richtung.ZURUECK, 2)).is_equal(20)
 	assert_int(sicht.linie_wartend(L, Linie.Richtung.HIN, 9)).is_equal(0)
@@ -108,14 +108,14 @@ func test_ac41_linie_l_zeigt_hin_70_und_rueck_20() -> void:
 func test_eigene_ladung_des_linienbesitzers_zaehlt_mit() -> void:
 	_ac41_aufbau()
 	_fracht.zustand().ladung_anlegen(2, 3, 10, 1, 2, T0 - 100)
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_int(sicht.linie_wartend(L, Linie.Richtung.HIN, 2)).is_equal(80)
 
 
 # AC-41 (Wegplan-Teile): Weg 2 -> 6 für Besitzer 1 ja, für Besitzer 2 nein.
 func test_ac41_weg_besteht_je_besitzer_und_hafenpaar() -> void:
 	_ac41_aufbau()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_bool(sicht.weg_besteht(1, 2, 6)).is_true()
 	assert_bool(sicht.weg_besteht(2, 2, 6)).is_false()
 	assert_bool(sicht.weg_besteht(1, 2, 2)).is_false()
@@ -129,7 +129,7 @@ func test_ac39_ohne_linien_kein_weg_und_mengen_bleiben() -> void:
 	var z: FrachtZustand = _fracht.zustand()
 	z.ladung_anlegen(2, 3, 40, 0, 2, T0 - 5000)
 	z.ladung_anlegen(2, 3, 20, 0, 2, T0 - 100)
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	for besitzer: int in [1, 2]:
 		assert_object(sicht.erste_linie(besitzer, 2, 3)).is_null()
 		assert_int(sicht.erste_linie_kennung(besitzer, 2, 3)).is_equal(FrachtLesesicht.KEIN_WEG)
@@ -142,7 +142,7 @@ func test_ac39_ohne_linien_kein_weg_und_mengen_bleiben() -> void:
 # Ohne angemeldete Liniennetz-Sicht gibt es ebenfalls keinen Weg und keinen Fehler.
 func test_ohne_liniennetz_sicht_kein_weg() -> void:
 	_fracht.zustand().ladung_anlegen(2, 3, 40, 0, 2, T0)
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	assert_object(sicht.erste_linie(1, 2, 3)).is_null()
 	assert_int(sicht.wartend_welt(2)).is_equal(40)
 
@@ -153,12 +153,12 @@ func test_lesen_aendert_zustand_nicht_und_eintrag_ist_kopie() -> void:
 	_fracht.wegplan_lesen(1)
 	var vorher: Array = _abschnitt()
 	var rechnungen: int = _fracht.wegplan_rechnungen()
-	var sicht: FrachtLesesicht = _fracht.lesesicht(T0)
+	var sicht: FrachtLesesicht = _fracht.lesesicht_aufbauen(T0)
 	var e: Wegplan.Eintrag = sicht.erste_linie(1, 2, 3)
 	e.linie = 77
 	assert_int(sicht.erste_linie(1, 2, 3).linie).is_equal(L)
 	assert_int(sicht.linie_wartend(L, Linie.Richtung.HIN, 2)).is_equal(70)
-	_fracht.lesesicht(T0)
+	_fracht.lesesicht_aufbauen(T0)
 	assert_bool(_abschnitt() == vorher).is_true()
 	assert_int(_fracht.wegplan_rechnungen()).is_equal(rechnungen)
 

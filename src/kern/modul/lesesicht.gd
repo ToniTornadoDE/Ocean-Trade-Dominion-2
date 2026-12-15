@@ -1,6 +1,6 @@
 ## Unveränderliche Sicht auf einen Snapshot (ADR-0005 Abschnitt 3).
 ##
-## PLATZHALTER: Die Lesesichten der Fachsysteme erben davon.
+## Die Lesesichten der Fachsysteme erben davon; das [LesesichtRegister] baut sie über [method Fachsystem.lesesicht].
 class_name Lesesicht
 extends RefCounted
 

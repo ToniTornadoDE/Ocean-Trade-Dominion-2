@@ -77,6 +77,17 @@ func api(angerufener: StringName, rolle: StringName) -> RefCounted:
 	return objekt
 
 
+## Wie [method api], aber ein nicht angemeldetes Angebot ist kein Fehler: es liefert null und merkt nichts.
+## Für Ports, die ein System nur zum Bau einer Lesesicht braucht; ohne sie liefert die Sicht null. Die
+## Matrix gilt unverändert: eine Anfrage außerhalb der Matrix ist ein Fehler.
+func api_wenn_angemeldet(angerufener: StringName, rolle: StringName) -> RefCounted:
+	if not _angebot.has(angebot_schluessel(angerufener, rolle)):
+		if not ist_erlaubt(_aufrufer, angerufener, rolle):
+			return api(angerufener, rolle)
+		return null
+	return api(angerufener, rolle)
+
+
 ## Erster Fehler dieses Registers; leer, wenn keiner auftrat.
 func fehler() -> String:
 	return _fehler
