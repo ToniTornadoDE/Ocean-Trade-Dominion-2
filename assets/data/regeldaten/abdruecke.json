@@ -26,6 +26,13 @@
 				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303"
 			},
 			"regeldaten_version": "4"
+		},
+		{
+			"abdruecke": {
+				"ereignisse": "aae3a0f17455251311cbbc6553ad01f57dd449ec8c39842d02e8b30f28330c30",
+				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303"
+			},
+			"regeldaten_version": "5"
 		}
 	]
 }

@@ -71,6 +71,7 @@ Keine.
 | 024 | Integration, Regeldaten-Wechsel im Standardszenario | Integration | Blocked | ADR-0004 |
 | 025 | Integration, entfernte Kennung in Zustand und Kommando | Integration | Blocked | ADR-0004, ADR-0002 |
 | 026 | Integration, MVP-Datenbestand in der realen Datendatei | Integration | Complete | ADR-0004 |
+| 029 | Regeldaten: Phasen der Fracht-Ereignisarten und Kostenprobe-Werte | Config/Data | In Progress | ADR-0001 |
 
 Story 003 setzt den Wertbaum-Kodierer aus dem Epic simulationskern voraus. Die Stories 023 bis 025 warten auf Stories aus den Epics host, spielstand und simulationskern, Story 026 auf Karten- und Geld-Quelldaten.
 

@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "4",
+ "regeldaten_version": "5",
  "welt": {
   "regionen": [
    {
@@ -532,6 +532,8 @@
    }
   ],
   "ereignisarten": [
+   {"name": "nachfrage_wandel", "id": "1", "phase": "5"},
+   {"name": "fracht_entsteht", "id": "2", "phase": "10"},
    {"name": "liegezeit_ende", "id": "10", "phase": "20"},
    {"name": "abfahrt", "id": "11", "phase": "30"},
    {"name": "ankunft", "id": "12", "phase": "40"},
