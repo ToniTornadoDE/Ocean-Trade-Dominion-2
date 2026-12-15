@@ -82,7 +82,7 @@ Keine.
 | 029 | Neue Regeldaten wirken erst ab der nächsten Reise oder Liegezeit | Integration | Complete | ADR-0002, ADR-0004 |
 | 030 | Lesesichten je Schiff, je Linie und je Besitzer | Logic | Complete | ADR-0005 |
 | 031 | Standardszenario `SR` und Determinismus | Integration | Complete | ADR-0001, ADR-0008 |
-| 032 | Burst-Grenze von 7000 Ereignissen je Spielsekunde | Integration | Ready | ADR-0001 |
+| 032 | Burst-Grenze von 7000 Ereignissen je Spielsekunde | Integration | Complete | ADR-0001 |
 | 033 | Gerätebudget für 7000 Ereignisse und Messung von `ereignisse_pro_tag` | Integration | Ready | ADR-0008 |
 | 034 | Ereignisbudget je System messen und `flotte_max` festlegen | Integration | Ready | ADR-0005, ADR-0008 |
 | 035 | Umlaufzeit `umlauf_s` als Quelle für Liniennetz und Takt | Logic | Ready | ADR-0005 |

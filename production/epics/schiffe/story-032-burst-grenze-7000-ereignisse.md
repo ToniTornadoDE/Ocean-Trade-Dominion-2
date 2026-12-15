@@ -1,12 +1,12 @@
 # Story 032: Burst-Grenze von 7000 Ereignissen je Spielsekunde
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Kern lässt je Spielsekunde höchstens `ereignisse_je_sekunde_max` (7000, vo
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-59** GIVEN 2 × 150 Schiffe am Zwischenhafen mit `liegezeit_ende` in derselben Sekunde t, WHEN t läuft, THEN laufen in t genau 600 Ereignisse, keines wird verschoben, und E bleibt unverändert. GIVEN `SR`, THEN erzeugt kein Schiff mehr als 2 Ereignisse je Sekunde, weil `grund_s` ≥ 600 und `reise_s` ≥ 720 gelten.
-- [ ] **AC-60 (Grenze)** GIVEN per Fixture 3500 Schiffe mit `liegezeit_ende` in t am Zwischenhafen, WHEN t läuft, THEN laufen 7000 Ereignisse in t, und E bleibt unverändert.
-- [ ] **AC-60 (Überlauf)** GIVEN 3501 Schiffe, WHEN t läuft, THEN laufen in t 3501 Ereignisse in Phase 20 und 3499 in Phase 30, die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, E steigt um 2, und diese Schiffe haben `t_start` t + 1.
+- [x] **AC-59** GIVEN 2 × 150 Schiffe am Zwischenhafen mit `liegezeit_ende` in derselben Sekunde t, WHEN t läuft, THEN laufen in t genau 600 Ereignisse, keines wird verschoben, und E bleibt unverändert. GIVEN `SR`, THEN erzeugt kein Schiff mehr als 2 Ereignisse je Sekunde, weil `grund_s` ≥ 600 und `reise_s` ≥ 720 gelten.
+- [x] **AC-60 (Grenze)** GIVEN per Fixture 3500 Schiffe mit `liegezeit_ende` in t am Zwischenhafen, WHEN t läuft, THEN laufen 7000 Ereignisse in t, und E bleibt unverändert.
+- [x] **AC-60 (Überlauf)** GIVEN 3501 Schiffe, WHEN t läuft, THEN laufen in t 3501 Ereignisse in Phase 20 und 3499 in Phase 30, die beiden `abfahrt`-Ereignisse der größten `quelle` wandern nach t + 1, E steigt um 2, und diese Schiffe haben `t_start` t + 1.
 
 ---
 
@@ -60,6 +60,7 @@ Der Kern lässt je Spielsekunde höchstens `ereignisse_je_sekunde_max` (7000, vo
 
 - `tests/fixtures/schiffe/last_3500_schiffe.gd`
 - `tests/integration/schiffe/schiffe_burst_grenze_test.gd`
+- `tests/support/schiffe/sr_lauf.gd` (unverändert; nur `SrLauf.phasen()` und `SrLauf.bauen()` genutzt)
 
 ---
 
@@ -75,7 +76,7 @@ Der Kern lässt je Spielsekunde höchstens `ereignisse_je_sekunde_max` (7000, vo
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_burst_grenze_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passes (6 Tests)
 
 ---
 
@@ -84,3 +85,17 @@ Der Kern lässt je Spielsekunde höchstens `ereignisse_je_sekunde_max` (7000, vo
 - Depends on: `story-020-abfahrt-ereignis-und-reise.md`, `story-021-umlauf-durchlauf.md`, `story-031-determinismus-standardszenario.md`; `production/epics/simulationskern/story-017-terminkalender-und-sekundengrenze.md` (Burst-Grenze und Verschiebung)
 - Unlocks: `story-033-geraetebudget-7000-ereignisse.md`, `story-034-ereignisbudget-je-system-und-flotte-max.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Höchstzahl je Sekunde und Verschiebung nach t + 1 mit E + 1 liefert Kern-Story 017. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
+
+---
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-59, AC-60 Grenze, AC-60 Überlauf); Gerätelauf ist Story 033
+**Deviations**: Keine. Advisory: Die Fixture plant `abfahrt` der Sekunde t vorab ein (ohne Folgeplan), weil der Folgeplan des Kerns je Ereignis alle Schiffe abfragt (O(n²), bei 3500 Schiffen zu langsam). Die echte Kette prüft ein Zusatztest mit 6 Schiffen und Limit 11.
+**Test Evidence**: `tests/integration/schiffe/schiffe_burst_grenze_test.gd` (6 Tests, rund 0,8 s). Fehlerprobe: Limit 7002 statt 7000 im Überlauftest lässt ihn scheitern.
+**Reviewed by**: self, no independent review (Subagent-Lauf, keine Helfer)
+**Suite**: `bash tools/ci/run-tests.sh` Exit 100 wegen 1 fremdem Test (`tests/integration/fracht/fracht_schiffe_laden_test.gd::test_ac51_...`, Bahn F, noch ungetrackt); alle übrigen 3089 grün, darunter die 6 dieser Story.
+
+## Calls beyond the design
+- Das Limit liest die Fixture aus `tests/fixtures/simulationskern/kern_regeln.json` (Klasse A), Grenzwerttest prüft zusätzlich das Literal 7000 · kept 2026-12-15
+- Zusatztest mit Folgeplan und kleinem Limit (6 Schiffe, Limit 11) · kept 2026-12-15
