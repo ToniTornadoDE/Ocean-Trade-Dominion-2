@@ -1,12 +1,12 @@
 # Story 032: Integration: bitgleiche Doppelläufe
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,7 +34,7 @@ Das Szenario `EG` läuft zweimal headless, einmal mit umgekehrter Einfügefolge 
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-29 (headless)** GIVEN `EG`, WHEN es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, THEN sind `engpass`, Log und P bitgleich, das System zieht 0 Zufallswerte, plant 0 Ereignisse, E ist 0.
+- [x] **AC-29 (headless)** GIVEN `EG`, WHEN es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, THEN sind `engpass`, Log und P bitgleich, das System zieht 0 Zufallswerte, plant 0 Ereignisse, E ist 0.
 
 ---
 
@@ -68,7 +68,7 @@ Das Szenario `EG` läuft zweimal headless, einmal mit umgekehrter Einfügefolge 
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_determinismus_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] vorhanden, grün
 
 ---
 
@@ -76,3 +76,15 @@ Das Szenario `EG` läuft zweimal headless, einmal mit umgekehrter Einfügefolge 
 
 - Depends on: `production/epics/engpass/story-024-statische-pruefung-determinismus.md`, `production/epics/engpass/story-031-integration-stabilitaet-60-tage.md`, `production/epics/engpass/story-006-zustandsabschnitt-schreiben-lesen.md`
 - Unlocks: `production/epics/engpass/story-033-integration-speichern-laden-nachholen.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 1/1 passing (AC-29 headless, 2 Tests); der Web-Teil (Chromium, Safari auf dem iPhone) ist laut Story nicht Teil davon
+**Deviations**: None
+**Test Evidence**: tests/integration/engpass/engpass_determinismus_test.gd (2 Tests grün; Engpass-Integration 41, Unit 194 grün). Negativprobe: mit anderem Starthafen eines Schiffs im zweiten Lauf scheiterte der Test; danach entfernt.
+**Reviewed by**: self, no independent review (/code-review-Phasen selbst ausgeführt; Engine-Helfer nicht gestartet: NOT ASSESSED)
+
+## Calls beyond the design
+- "Umgekehrte Einfügefolge" = Schiffe in umgekehrter Folge anlegen; die Linienzuteilung bleibt X, Y, Z, weil sie unter den freien Schiffen wählt und eine andere Folge ein anderes Szenario ergäbe · kept 2026-12-15
+- Zufall: gezählt werden nur Züge während des Laufs (der Aufbau zieht 18 Fracht-Werte); "plant 0 Ereignisse" = Engpass hat weder `geplante_ereignisse` noch `zufall_setzen` · kept 2026-12-15
+- Lauf 20 Tage mit dem Zufluss-Treiber aus 031; Log = Zeit|Art|Quelle|w2|w3|abgeliefert je Ereignis · kept 2026-12-15
