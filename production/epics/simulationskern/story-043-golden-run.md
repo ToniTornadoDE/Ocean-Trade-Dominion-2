@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, nur der Aufbau; der iPhone-Lauf zählt als Handzeit)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -78,7 +78,7 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Required evidence**:
 - Integration: `tests/integration/web/golden_run_headless_test.gd` OR playtest doc — must exist and pass; Browser-Ergebnisse als Ergebnis-JSON in `production/qa/evidence/`
 
-**Status**: [x] Headless-Teil angelegt, grün (`tests/integration/web/golden_run_headless_test.gd`, 7 Tests). Browser-Ergebnisse (Chrome, iPhone) fehlen noch in `production/qa/evidence/`.
+**Status**: [x] Headless-Teil grün (`tests/integration/web/golden_run_headless_test.gd`, 9 Tests). [ ] Browser-Ergebnisse: die Läufe vom 2026-12-15 (`simulationskern-golden-run-{headless,chrome,safari}.json`) sind ENTWERTET (alte Rechnung, siehe Completion Notes) und müssen neu laufen.
 
 ---
 
@@ -94,4 +94,14 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Keine Referenzwerte festgeschrieben**: schiffe/015 und simulationskern/058 (Folgeplan nach Kommandos) können die Ereignisfolge und damit die Prüfsumme verschieben. Der Test vergleicht nur Wiederholbarkeit; der Vergleich Headless gegen Browser läuft über die Ergebnis-JSON.
 **Befund**: Die drei Seeds liefern dieselbe Prüfsumme, weil die Testsysteme nicht würfeln und der Seed nicht in der Summe steht (GDD: Seed ist Eingabe). AC-50 unterscheidet die Seeds erst mit echten Systemen, die den Zufall ziehen.
 **Eigene Entscheidungen**: Rückstand 0 erzwingt je Sprung das Nachholen; Kern mit zusätzlichem System `wirtschaft` (`test_kommando_b`), weil `SzFabrik.sz_bauen` es nicht anmeldet; Zielzeit 90 000 s.
+**Reviewed by**: self, no independent review
+
+## Completion Notes (2026-12-15, Befund geprüft und behoben, Status bleibt In Progress)
+**Befund**: Alle drei Seeds lieferten 1189712182773864908 und `system_zaehler` war `{}`. Beides war ein Fehler und entwertet die Läufe vom 2026-12-15:
+1. `system_zaehler`: `GoldenRun.lauf` fragte `has_method(&"fehler_wert")`. Kein Fachsystem hat diese Methode, der Zähler heißt `fehlerzaehler()` (ADR-0005, ADR-0008 §4/§5). Die Prüfung „alle System-Zähler = 0" war leer. Behoben: je System `fehlerzaehler()`; das Ergebnis nennt jetzt alle 9 Stellen der Systemordnung.
+2. Seed: `welt_seed_setzen` erreichte den Kern, aber kein Testsystem zog Zufall, und der Seed steht bewusst nicht in der Prüfsumme (Eingabe, `Kern.abschnitte_schreiben`). Die Seeds waren ununterscheidbar; ein Seed-Fehler wäre nie aufgefallen. Behoben: das Testsystem `identitaet` im Lauf trägt am Ende `kern.zufall_ziehen(1, 1, 0)` als Zustandswert in seinem Abschnitt, damit hängt die Summe am Seed.
+**Tests (zuerst rot, dann grün)**: `test_system_zaehler_nennt_jedes_system_der_ordnung`, `test_seed_erreicht_den_lauf_und_aendert_die_pruefsumme`. Gesamtsuite 3195 Tests, 0 Fehler, Exit 0.
+**Neue Headless-Referenz** (Szene headless, E 0, alle Zähler "0"): Seed 1 = 2300200898415983591; Seed 20261213 = 2539061654195117746; Seed 4294967295 = 599065849719620370. Rohdatei: `/tmp/claude-1000/s/404529434412/scratchpad/golden-headless-neu.json` (nicht nach `production/qa/evidence/` kopiert; Koordinator übernimmt).
+**Offen für Complete (AC-49, AC-50)**: Neulauf headless (Evidence-JSON ersetzen), Chrome über Playwright, Safari am iPhone; Vergleich je Seed gegen die neue Referenz. Chrome und Safari stimmen mit der neuen Referenz nicht überein, solange sie nicht neu gelaufen sind.
+**Weiter offen**: keine festgeschriebenen Referenzwerte in der Fixture (schiffe/015, simulationskern/058 können die Folge verschieben).
 **Reviewed by**: self, no independent review

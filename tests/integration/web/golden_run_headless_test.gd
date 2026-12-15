@@ -41,6 +41,24 @@ func test_lauf_je_seed_ist_wiederholbar_mit_e_null() -> void:
 			assert_str((a["system_zaehler"] as Dictionary)[name] as String).is_equal("0")
 
 
+func test_system_zaehler_nennt_jedes_system_der_ordnung() -> void:
+	# ADR-0008 §5: der Lauf meldet jeden System-Zaehler. Ein leeres Dictionary waere eine leere Pruefung.
+	var zaehler: Dictionary = GoldenRun.lauf(1)["system_zaehler"] as Dictionary
+	assert_int(zaehler.size()).is_equal(Kern.SYSTEMORDNUNG.size())
+	for schluessel: StringName in Kern.SYSTEMORDNUNG:
+		assert_bool(zaehler.has(str(schluessel))).is_true()
+		assert_str(zaehler[str(schluessel)] as String).is_equal("0")
+
+
+func test_seed_erreicht_den_lauf_und_aendert_die_pruefsumme() -> void:
+	# AC-50: drei Seeds mit gleicher Summe waeren kein Beleg; der Seed muss die Rechnung erreichen.
+	var summen: Array[String] = []
+	for welt_seed: int in GoldenRun.seeds():
+		var summe: String = GoldenRun.lauf(welt_seed)["pruefsumme"] as String
+		assert_bool(summen.has(summe)).is_false()
+		summen.append(summe)
+
+
 func test_lauf_rechnet_wirklich_und_log_wirkt() -> void:
 	# Ein Lauf, der nichts rechnet, waere trivial gleich: das Log und die Termine muessen laufen.
 	var a: Dictionary = GoldenRun.lauf(1)

@@ -1,12 +1,12 @@
 # Story 019: Speicher-Sonde im Messbau (WASM-Heap-Höchststand)
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -71,7 +71,7 @@
 **Story Type**: Integration
 **Required evidence**: `tests/unit/host/host_speicher_sonde_test.gd` für die Zweige und der Gerätebericht `production/qa/evidence/host-speicher-sonde-evidence.md` (dokumentierter Playtest).
 
-**Status**: Unit-Test grün (`tests/unit/host/host_speicher_sonde_test.gd`, 15 Tests). Gerätebericht `production/qa/evidence/host-speicher-sonde-evidence.md` als Vorlage mit Status OFFEN angelegt; Messwert fehlt.
+**Status**: Unit-Test grün (`tests/unit/host/host_speicher_sonde_test.gd`, 16 Tests, Lauf 2026-12-15). Gerätebericht `production/qa/evidence/host-speicher-sonde-evidence.md` ERLEDIGT: iPhone Safari, 69 730 304 Byte; Rohdaten `host-speicher-sonde-iphone.json`.
 
 ---
 
@@ -88,3 +88,11 @@
 - Neu: `src/host/speicher_sonde.gd` (`SpeicherSonde`, Plattform DESKTOP/WEB über injizierte Quellen, `Messung`), `tools/web/heap_hook.js` (unter Node geprüft), `MessbauSteuerung.speicher_sonde`.
 - Eigene Entscheidungen: Obergrenze als Konstruktorparameter, Standard 512 (Annahme aus `project.yaml`, Laufzeit liest die Datei nicht). Quelle 0 oder negativ ergibt `tragfaehig = false` statt einer Null. Höchststand fällt nicht. Gleich der Obergrenze ist keine Überschreitung (MiB = 1 048 576 Byte). `host.gd` unverändert; `MessbauSteuerung` baut die Sonde selbst über `OS.has_feature("web")`.
 - Offen: (1) `html/head_include` des Messbau-Presets in `export_presets.cfg` auf `heap_hook.js` setzen (nicht in den Story-Dateien; Koordinator oder Story 001 nachziehen). (2) Obergrenze aus Klasse-B/Host-Werten statt Konstante, sobald `memory_ceiling_mb` dort geführt wird. (3) Manifest sagt „JavaScriptBridge nur in MessbauSteuerung“; die Nutzung liegt in `SpeicherSonde`, die der Steuerung gehört (beide in `src/host/`, ADR-0003 erlaubt den Host). Kleine Abweichung im Wortlaut.
+
+## Completion Notes (Abschluss)
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (AC-1 und AC-3 und AC-4 durch `tests/unit/host/host_speicher_sonde_test.gd`; AC-2 durch Gerätebericht und `host-speicher-sonde-iphone.json`)
+**Deviations**: Advisory: (1) Der Gerätewert belegt den JS-Pfad `window.__lwHeapPeakBytes()` (Head-Include im Preset `Messbau`). Der Aufruf über `SpeicherSonde.messen()` und `JavaScriptBridge` ist am Gerät nicht eigens belegt; der Bericht sagt das selbst. (2) iPhone und Chromium melden denselben Wert 69 730 304: das spricht für den Startumfang des Godot-WASM-Speichers, nicht für einen gewachsenen Höchststand. Für die Aussage „Weg trägt" genügt er, für `memory_ceiling_mb` nicht (Out of Scope, Gate-Check Bedenken 5). (3) Manifest-Wortlaut „JavaScriptBridge nur in MessbauSteuerung": die Nutzung liegt in `SpeicherSonde`, die der Steuerung gehört (gleiches Verzeichnis, ADR-0003 erlaubt es).
+**Test Evidence**: `tests/unit/host/host_speicher_sonde_test.gd`; `production/qa/evidence/host-speicher-sonde-evidence.md`
+**Reviewed by**: self, no independent review (`/code-review` ohne Engine-Helfer, siehe Bericht; Review-Gates im Lean-Modus übersprungen)
+**Own calls kept**: Obergrenze als Konstruktorparameter mit Standard 512; Quelle 0 oder negativ ergibt `tragfaehig = false`; gleich der Obergrenze ist keine Überschreitung. · kept 2026-12-15

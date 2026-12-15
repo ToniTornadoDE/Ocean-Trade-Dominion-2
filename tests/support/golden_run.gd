@@ -47,8 +47,11 @@ static func lauf(welt_seed: int) -> Dictionary:
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	# Eigener Kern: das Log von SZ braucht die Kommandoart test_kommando_b (System wirtschaft).
 	sz.kern = Kern.new(sz.uhr, sz.scheibe, sz.speicher, sz.regeln, null, KernEinstellungen.new())
+	# `identitaet` haelt die Zufallsziehung des Laufs: Ohne sie erreicht der Seed die Summe nie (er ist
+	# Eingabe und steht nicht im Abschnitt `kern`; nur Systemzustand zaehlt).
+	var seed_zeuge: TestSystemBasis = TestSystemBasis.new(&"identitaet")
 	var vorgaben: Dictionary = {sz.termine.schluessel(): sz.termine, sz.ki.schluessel(): sz.ki,
-			&"wirtschaft": TestSystemKommandos.new(&"wirtschaft", 77)}
+			&"wirtschaft": TestSystemKommandos.new(&"wirtschaft", 77), &"identitaet": seed_zeuge}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		sz.kern.modul_registrieren(system)
 	sz.kern.welt_seed_setzen(welt_seed)
@@ -65,12 +68,14 @@ static func lauf(welt_seed: int) -> Dictionary:
 		if r.angenommen:
 			angenommen += 1
 	_vorruecken(sz, ZIEL_S)
+	# Eine Ziehung am Ende des Laufs aus dem Zufall des Kerns: Der Wert haengt vom Welt-Seed ab und
+	# geht ueber den Abschnitt von `identitaet` in die Pruefsumme.
+	seed_zeuge.zustandswert = sz.kern.zufall_ziehen(1, 1, 0)
 	var abschnitte: Array[AbschnittSchreiber] = sz.kern.abschnitte_schreiben()
 	var summe: Pruefsumme.Ergebnis = Pruefsumme.ueber_abschnitte(abschnitte)
 	var zaehler: Dictionary = {}
 	for system: Fachsystem in sz.kern.module_in_ordnung():
-		if system.has_method(&"fehler_wert"):
-			zaehler[str(system.schluessel())] = str(system.call(&"fehler_wert"))
+		zaehler[str(system.schluessel())] = str(system.fehlerzaehler())
 	return {
 		"welt_seed": str(welt_seed),
 		"pruefsumme": str(summe.wert) if gestartet and summe.ok else "",

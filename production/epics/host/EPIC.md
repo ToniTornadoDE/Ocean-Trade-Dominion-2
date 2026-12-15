@@ -65,7 +65,7 @@ Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(
 | 016 | Drosselungs-Erkennung, Durchsatz-Proxy und 30-Hz-Deckel | Logic | Ready | ADR-0003 |
 | 017 | Drosselung, Battery API und Aufheben | Logic | Ready | ADR-0003 |
 | 018 | MessbauSteuerung, Erzeugung und `zeichnen_erzwingen` | Integration | Ready | ADR-0003 |
-| 019 | Speicher-Sonde im Messbau | Integration | Ready | ADR-0003 |
+| 019 | Speicher-Sonde im Messbau | Integration | Complete | ADR-0003 |
 | 020 | Spike, `_process`-Takt und `Engine.max_fps` im Web | Integration | Ready | ADR-0003 |
 | 021 | Rückfallregel für `low_processor_usage_mode` (bedingt auf 020) | Logic | Ready | ADR-0003 |
 | 022 | Spike, `visibilitychange` vor dem Einfrieren in Safari | Integration | Ready | ADR-0003 |

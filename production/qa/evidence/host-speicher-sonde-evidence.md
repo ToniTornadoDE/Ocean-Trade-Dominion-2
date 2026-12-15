@@ -10,7 +10,7 @@
 
 ## Voraussetzung vor dem Lauf
 
-`tools/web/heap_hook.js` muss im Messbau-Preset (`export_presets.cfg`, `html/head_include`) als `<script>` stehen. Der Eintrag ist nicht Teil dieser Story-Dateien und noch nicht gesetzt (heute `html/head_include=""`).
+`tools/web/heap_hook.js` steht im Messbau-Preset (`export_presets.cfg`, Preset `Messbau`, `html/head_include`) als `<script>`; das Spieler-Preset trägt es nicht (`html/head_include=""`). Stand 2026-12-15, geprüft beim Abschluss.
 
 ## Ergebnis
 
