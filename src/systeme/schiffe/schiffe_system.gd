@@ -176,7 +176,7 @@ func schiffszahl_teilwirkung(besitzer: int, linie: int, soll: int) -> void:
 
 
 ## Je Schiff in Überführung oder Fahrt ein `ankunft` zu `t_ankunft` (Quelle = Schiff, Nummer = Zähler der
-## laufenden Reise), je Schiff Am Kai ein `liegezeit_ende` zu `t_abfahrt` (Nummer = `planungsnummer`), aufsteigend nach Quelle. Der Kern reiht nur über diese Liste ein.
+## laufenden Reise), je Schiff Am Kai ein `liegezeit_ende` und je Schiff Wartet auf Abfahrt ein `abfahrt`, beide zu `t_abfahrt` (Nummer = `planungsnummer`), aufsteigend nach Quelle. Der Kern reiht nur über diese Liste ein.
 func geplante_ereignisse() -> Array[Ereignis]:
 	var liste: Array[Ereignis] = []
 	for s: Schiff in _abschnitt.schiffe():
@@ -190,14 +190,18 @@ func geplante_ereignisse() -> Array[Ereignis]:
 			e.zeit = s.t_abfahrt
 			e.art = EREIGNIS_LIEGEZEIT_ENDE
 			e.nummer = s.planungsnummer
+		elif s.zustand == SchiffZustand.Wert.WARTET_AUF_ABFAHRT:
+			e.zeit = s.t_abfahrt
+			e.art = EREIGNIS_ABFAHRT
+			e.nummer = s.planungsnummer
 		else:
 			continue
 		liste.append(e)
 	return liste
 
 
-## Behandelt `ankunft` mit [SchiffeAnkunft] (Story 016) und `liegezeit_ende` mit [SchiffeLiegezeitEnde]
-## (Story 019). Die übrigen Arten sind bis zu ihren Stories (020 bis 026) ein Fehlaufruf, ebenso jede Art ohne
+## Behandelt `ankunft` mit [SchiffeAnkunft] (Story 016), `liegezeit_ende` mit [SchiffeLiegezeitEnde]
+## (Story 019) und `abfahrt` mit [SchiffeAbfahrt] (Story 020). Die übrigen Arten sind bis zu ihren Stories (021 bis 026) ein Fehlaufruf, ebenso jede Art ohne
 ## verdrahtete Nachbarn.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if ereignis.art == EREIGNIS_LIEGEZEIT_ENDE and _engpass != null and _liniennetz != null \
@@ -205,6 +209,11 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 		var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 		SchiffeLiegezeitEnde.new(_abschnitt, _welt, _regeldaten, _engpass, _liniennetz, fehler_melden,
 				zaehler).behandeln(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
+		return
+	if ereignis.art == EREIGNIS_ABFAHRT and _liniennetz != null and _lesesichten != null:
+		var zaehler_a: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
+		SchiffeAbfahrt.new(_abschnitt, _welt, _regeldaten, _liniennetz, fehler_melden, zaehler_a).behandeln(
+				_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
 		return
 	if ereignis.art != EREIGNIS_ANKUNFT or _engpass == null or _lesesichten == null:
 		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)

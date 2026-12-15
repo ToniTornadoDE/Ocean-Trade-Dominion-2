@@ -1,12 +1,12 @@
 # Story 020: Ereignis `abfahrt`, Reise und `planungsnummer`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,10 +34,10 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-27** GIVEN ein Schiff Wartet auf Abfahrt mit `planungsnummer` 5 und ein `abfahrt`-Ereignis mit Nummer 4, WHEN es läuft, THEN bleibt der Zustand, es gibt keine Reise und kein `abfahrt_erfolgt`, und E bleibt unverändert.
-- [ ] **AC-42 (Teil 1)** GIVEN S1 Wartet auf Abfahrt mit erschöpftem Reisezähler, WHEN `abfahrt` läuft, THEN entsteht weder Reise noch Ereignis, E steigt um 1, der Zustand bleibt, und es gibt kein `abfahrt_erfolgt`.
-- [ ] **AC-42 (Teil 2)** GIVEN K über 100 sm, WHEN die Abfahrt bei 8589919591 beziehungsweise 8589919592 läuft, THEN ist `t_ankunft` 8589934591 und geplant, beziehungsweise es wird nichts geplant, E steigt um 1, und der Zustand bleibt.
-- [ ] GIVEN ein Schiff, das am Wendehafen ablegt, WHEN `abfahrt` läuft, THEN ruft es genau einmal `abfahrt_erfolgt`; am Zwischenhafen ruft es keines, und die Reise trägt die Kennung (`quelle`, Zähler).
+- [x] **AC-27** GIVEN ein Schiff Wartet auf Abfahrt mit `planungsnummer` 5 und ein `abfahrt`-Ereignis mit Nummer 4, WHEN es läuft, THEN bleibt der Zustand, es gibt keine Reise und kein `abfahrt_erfolgt`, und E bleibt unverändert.
+- [x] **AC-42 (Teil 1)** GIVEN S1 Wartet auf Abfahrt mit erschöpftem Reisezähler, WHEN `abfahrt` läuft, THEN entsteht weder Reise noch Ereignis, E steigt um 1, der Zustand bleibt, und es gibt kein `abfahrt_erfolgt`.
+- [x] **AC-42 (Teil 2)** GIVEN K über 100 sm, WHEN die Abfahrt bei 8589919591 beziehungsweise 8589919592 läuft, THEN ist `t_ankunft` 8589934591 und geplant, beziehungsweise es wird nichts geplant, E steigt um 1, und der Zustand bleibt.
+- [x] GIVEN ein Schiff, das am Wendehafen ablegt, WHEN `abfahrt` läuft, THEN ruft es genau einmal `abfahrt_erfolgt`; am Zwischenhafen ruft es keines, und die Reise trägt die Kennung (`quelle`, Zähler).
 
 ---
 
@@ -59,7 +59,10 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 ## Files
 
 - `src/systeme/schiffe/schiffe_abfahrt.gd`
+- `src/systeme/schiffe/schiffe_abfahrt.gd.uid`
+- `src/systeme/schiffe/schiffe_system.gd` (`geplante_ereignisse` plant `abfahrt` für Wartet auf Abfahrt; `ereignis_behandeln` leitet `abfahrt` weiter)
 - `tests/unit/schiffe/schiffe_abfahrt_test.gd`
+- `tests/unit/schiffe/schiffe_abfahrt_test.gd.uid`
 
 ---
 
@@ -75,7 +78,7 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 **Required evidence**:
 - Logic: `tests/unit/schiffe/schiffe_abfahrt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/schiffe/schiffe_abfahrt_test.gd`, 8 Tests, grün
 
 ---
 
@@ -84,3 +87,14 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 - Depends on: `story-002-zeitformeln-reise-liegezeit-halt.md`, `story-005-datenmodell-schiff-posten-reise.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`; `production/epics/liniennetz/story-013-abfahrt-erfolgt-und-abstaende.md` (`abfahrt_erfolgt`)
 - Unlocks: `story-021-umlauf-durchlauf.md`, `story-025-abfahrten-neu-takt-und-storno.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+
+## Completion Notes (Stand 2026-12-15, Status bleibt In Progress)
+**Criteria**: 4/4 mit Tests belegt (AC-27 `test_ac27_veraltete_nummer_tut_nichts`; AC-42 Teil 1 `test_ac42_erschoepfter_zaehler_ist_fehlaufruf`; AC-42 Teil 2 `test_ac42_zeitgrenze_genau_und_darueber`; Wendehafen/Zwischenhafen `test_ac24_ablegen_am_wendehafen_meldet_abfahrt_erfolgt`, `test_zwischenhafen_ruft_kein_abfahrt_erfolgt`; Plan `test_geplante_ereignisse_plant_abfahrt_fuer_wartende`). AC-24 zweiter Teil (T+22800, `t_ankunft` T+37800) belegt.
+**Offener Widerspruch (nicht gelöst, Entscheidung des Koordinators)**: Story 019 setzt bei `t_abfahrt == jetzt` und am Zwischenhafen direkt Fährt und plant kein `abfahrt`. GDD Regel 11 ("Jede Abfahrt läuft über das Ereignis `abfahrt` in Phase 30"), AC-23 (5 `abfahrt` bei 5 `liegezeit_ende`), AC-37 und ADR-0005 (Reservieren in Phase 20 führt zur Abfahrt in Phase 30 derselben Sekunde) verlangen das Ereignis auch dort. Folge: Beim sofortigen Ablegen am Wendehafen fehlt `abfahrt_erfolgt` (GDD Regel 12, AC-20, AC-26). Die Story-Notiz ("wurde es schon in 019 Fährt") deckt den Zustand, nicht die Planung.
+**Test Evidence**: tests/unit/schiffe/schiffe_abfahrt_test.gd
+**Reviewed by**: self, no independent review (Engine-Helfer nicht startbar in dieser Bahn)
+
+## Calls beyond the design
+- `abfahrt` für ein unbekanntes Schiff ist ein Fehlaufruf (`schiffe_abfahrt_fehlaufruf`); ein Schiff, das nicht mehr wartet, behandelt das Ereignis wie eine veraltete Nummer (still) · kept 2026-12-15
+- Wendehafen = erster oder letzter Hafen der Folge (`abschnitt` 0 oder letzter); nur dort `abfahrt_erfolgt` · kept 2026-12-15
+- Reisezähler gilt als erschöpft bei `reisezaehler > Kennungen.ZAEHLER_MAX`; Zähler 2^32−1 trägt noch eine Reise · kept 2026-12-15
