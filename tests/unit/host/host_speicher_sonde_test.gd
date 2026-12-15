@@ -157,3 +157,17 @@ func test_ac4_spieler_preset_hat_keine_steuerung_und_keine_sonde() -> void:
 	var ergebnis: Host.Ergebnis = host.starten(e)
 	assert_str(String(ergebnis.fehler)).is_empty()
 	assert_object(ergebnis.messbau_steuerung).is_null()
+
+
+## Das Messbau-Preset trägt `heap_hook.js` unverändert als Head-Include (Story 019); die anderen Presets nicht.
+func test_messbau_preset_traegt_den_heap_hook_als_head_include() -> void:
+	var cfg: ConfigFile = ConfigFile.new()
+	assert_int(cfg.load("res://export_presets.cfg")).is_equal(OK)
+	var hook: String = FileAccess.get_file_as_string(HOOK).rstrip("\n")
+	for nr: int in 3:
+		var name: String = str(cfg.get_value("preset.%d" % nr, "name"))
+		var kopf: String = str(cfg.get_value("preset.%d.options" % nr, "html/head_include"))
+		if name == "Messbau":
+			assert_str(kopf).is_equal("<script>\n%s\n</script>" % hook)
+		else:
+			assert_str(kopf).is_equal("")

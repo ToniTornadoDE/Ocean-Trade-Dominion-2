@@ -23,4 +23,6 @@
 
 ## Vorab belegt (kein Gerät)
 
+- 2026-12-15, Chromium (Playwright, Chrome 159, Linux), Messbau-Web-Build mit `heap_hook.js` im `html/head_include`: `window.__lwHeapPeakBytes()` nach 20 s = 69 730 304 Byte (größer 0). Belegt den JS-Weg, nicht den Aufruf über `SpeicherSonde.messen()` und `JavaScriptBridge`; der iPhone-Wert fehlt noch.
+
 - `heap_hook.js` unter Node geprüft: vor Start 0; nach `new WebAssembly.Memory({initial: 2})` 131072; nach `grow(3)` 327680; `WebAssembly.instantiate` bleibt funktionsfähig. Das ersetzt den Gerätelauf nicht (Godot-Export legt den Speicher selbst an).

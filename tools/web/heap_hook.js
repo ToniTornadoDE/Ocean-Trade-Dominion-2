@@ -62,4 +62,36 @@
     }
     return spitze;
   };
+
+  // Gerätemessung (Story 019, AC-2): zeigt den Höchststand als kleine Einblendung und meldet ihn
+  // einmal nach 15 s an den Versuchsprotokoll-Server (POST /protokoll). Ohne Server bleibt die
+  // Einblendung. Das ändert den Messweg nicht: gemeldet wird window.__lwHeapPeakBytes().
+  if (typeof document === "undefined" || typeof setInterval === "undefined") { return; }
+  var start = Date.now();
+  var gemeldet = false;
+  var feld = null;
+  setInterval(function () {
+    var byte = window.__lwHeapPeakBytes();
+    if (!feld && document.body) {
+      feld = document.createElement("div");
+      feld.style.cssText = "position:fixed;left:0;top:0;z-index:99999;background:#000c;color:#0f0;" +
+        "font:16px monospace;padding:6px;white-space:pre-wrap;max-width:100vw";
+      document.body.appendChild(feld);
+    }
+    var text = "Heap-Höchststand: " + byte + " Byte (" + (byte / 1048576).toFixed(1) + " MiB)";
+    var alter = (Date.now() - start) / 1000;
+    if (!gemeldet && alter >= 15) {
+      gemeldet = true;
+      var zeile = {
+        versuch: "heap-" + Math.floor(start / 1000),
+        heap_bytes: byte,
+        user_agent: navigator.userAgent
+      };
+      fetch("/protokoll", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(zeile)})
+        .then(function (r) { return r.json(); })
+        .then(function (j) { window.__lwHeapUpload = "OK " + j.datei; })
+        .catch(function (e) { window.__lwHeapUpload = "FEHLER " + e; });
+    }
+    if (feld) { feld.textContent = text + "\nUpload: " + (window.__lwHeapUpload || (gemeldet ? "läuft" : "in " + Math.max(0, Math.ceil(15 - alter)) + " s")); }
+  }, 1000);
 })();

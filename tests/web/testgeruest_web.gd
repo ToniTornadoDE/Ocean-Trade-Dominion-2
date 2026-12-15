@@ -35,6 +35,10 @@ const PARAMETER_WELTDATEN: String = "szene=weltdaten"
 const SPIELSTAND_SZENE: String = "res://tests/web/spielstand_web_test.tscn"
 ## Startparameter, der die Spielstand-Szene wählt.
 const PARAMETER_SPIELSTAND: String = "szene=spielstand"
+## Szene des Golden-Runs (Simulationskern-Story 043), erreichbar über `?szene=golden`.
+const GOLDEN_SZENE: String = "res://tests/web/golden_run_szene.tscn"
+## Startparameter, der die Golden-Run-Szene wählt.
+const PARAMETER_GOLDEN: String = "szene=golden"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -65,6 +69,8 @@ static func waehle_szene(suche: String) -> String:
 			return WELTDATEN_SZENE
 		if teil == PARAMETER_SPIELSTAND:
 			return SPIELSTAND_SZENE
+		if teil == PARAMETER_GOLDEN:
+			return GOLDEN_SZENE
 	return ""
 
 
