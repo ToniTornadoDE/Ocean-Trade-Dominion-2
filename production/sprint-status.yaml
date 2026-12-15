@@ -3242,10 +3242,11 @@ stories:
     name: "Integration: Ablieferung durch Fracht, Schiffe und Liniennetz bucht Erlös"
     file: "production/epics/wirtschaft/story-026-integration-fracht-erloes.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-02; Bahn W, erster Slot"
+    blocker: ""
+    completed: "2026-12-15"
   - id: "wirtschaft-017"
     name: "Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage"
     file: "production/epics/wirtschaft/story-017-ereignis-stichtag.md"
@@ -3253,7 +3254,7 @@ stories:
     status: ready-for-dev
     owner: ""
     estimate_days: 1
-    blocker: "S20-03; Bahn W; nach S20-A1 (Kante zu simulationskern-044, Messung am Gerät abtrennen)"
+    blocker: "S20-03; Bahn W; S20-A1 erledigt am 2026-12-15, Mess-AC nach wirtschaft-029 verlegt"
   - id: "wirtschaft-018"
     name: "Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe"
     file: "production/epics/wirtschaft/story-018-stichtagssekunde-und-dispo-verlauf.md"
