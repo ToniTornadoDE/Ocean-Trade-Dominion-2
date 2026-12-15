@@ -1,12 +1,12 @@
 # Story 018: Gelieferte Ladung prüfen und überzählige Posten zurückgeben
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Das Schiff nimmt die gelieferten Posten in gelieferter Reihenfolge an, solange s
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-33** GIVEN K mit 40 TEU an Bord, nichts zu löschen, `frei` 80, WHEN `FN-Double` einen Posten von 90 TEU liefert, THEN gehen die 90 TEU im selben Schritt zurück, E steigt um 1, `ladung_teu` bleibt 40, die Liegezeit ist 1200 s. Bei 30 TEU gültig und 20 TEU mit Ausstieg 6 bleiben die 30 TEU an Bord, die 20 TEU gehen zurück, E steigt um 1, `ladung_teu` ist 70, die Liegezeit ist 1380 s. Für K leer an Hafen 2 auf L in Richtung `hin` mit je 20 TEU Ausstieg 3, 2 und 1 bleiben nur die 20 TEU mit Ausstieg 3 an Bord, 40 TEU gehen zurück, E steigt um 1.
-- [ ] **AC-34** GIVEN K mit 110 TEU an Bord, davon 60 TEU mit Ausstieg 2, und Regeldaten mit `kapazitaet` 100, WHEN geladen wird, THEN bleiben alle Posten an Bord und `frei` ist 0; wenn das Schiff an Hafen 2 die 60 TEU löscht, ist `frei` 50.
-- [ ] **AC-32 (Teil 1)** GIVEN das Szenario `SR`, WHEN nach jedem Ereignis die Posten summiert werden, THEN ist die Summe nie größer als `kapazitaet` (außer nach gesunkener `kapazitaet`), und jeder an `ladung_abgeben` übergebene Posten hat unveränderte Kennung, Menge und Ausstiegshafen.
+- [x] **AC-33** GIVEN K mit 40 TEU an Bord, nichts zu löschen, `frei` 80, WHEN `FN-Double` einen Posten von 90 TEU liefert, THEN gehen die 90 TEU im selben Schritt zurück, E steigt um 1, `ladung_teu` bleibt 40, die Liegezeit ist 1200 s. Bei 30 TEU gültig und 20 TEU mit Ausstieg 6 bleiben die 30 TEU an Bord, die 20 TEU gehen zurück, E steigt um 1, `ladung_teu` ist 70, die Liegezeit ist 1380 s. Für K leer an Hafen 2 auf L in Richtung `hin` mit je 20 TEU Ausstieg 3, 2 und 1 bleiben nur die 20 TEU mit Ausstieg 3 an Bord, 40 TEU gehen zurück, E steigt um 1.
+- [x] **AC-34** GIVEN K mit 110 TEU an Bord, davon 60 TEU mit Ausstieg 2, und Regeldaten mit `kapazitaet` 100, WHEN geladen wird, THEN bleiben alle Posten an Bord und `frei` ist 0; wenn das Schiff an Hafen 2 die 60 TEU löscht, ist `frei` 50.
+- [x] **AC-32 (Teil 1)** GIVEN das Szenario `SR`, WHEN nach jedem Ereignis die Posten summiert werden, THEN ist die Summe nie größer als `kapazitaet` (außer nach gesunkener `kapazitaet`), und jeder an `ladung_abgeben` übergebene Posten hat unveränderte Kennung, Menge und Ausstiegshafen.
 
 ---
 
@@ -58,6 +58,7 @@ Das Schiff nimmt die gelieferten Posten in gelieferter Reihenfolge an, solange s
 ## Files
 
 - `src/systeme/schiffe/schiffe_ladung.gd`
+- `src/systeme/schiffe/schiffe_kai.gd` (Aufruf der Prüfung, `_laden`)
 - `tests/integration/schiffe/schiffe_ladung_pruefen_test.gd`
 
 ---
@@ -74,7 +75,7 @@ Das Schiff nimmt die gelieferten Posten in gelieferter Reihenfolge an, solange s
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_ladung_pruefen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 6 Tests grün
 
 ---
 
@@ -83,3 +84,16 @@ Das Schiff nimmt die gelieferten Posten in gelieferter Reihenfolge an, solange s
 - Depends on: `story-005-datenmodell-schiff-posten-reise.md`, `story-017-kai-zugewiesen-loeschen-und-laden.md`; `production/epics/fracht/story-002-modulgeruest-und-api.md` (`FrachtApi`)
 - Unlocks: `story-022-senken-anwenden-und-linie-bedient.md`, `story-029-regeldaten-wirken-spaeter.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `fracht` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (AC-32 nur Teil 1 mit kleinem Fixture; das volle Szenario `SR` kommt mit Story 031)
+**Deviations**: None. Keine Änderung in Fracht nötig.
+**Test Evidence**: `tests/integration/schiffe/schiffe_ladung_pruefen_test.gd` (6 Tests: AC-33 dreifach, Annahme ohne Fehler, AC-34, AC-32 Teil 1). Erst rot gegen den Stand von HEAD, dann grün; Gesamtsuite 3006 Fälle, 0 Fehler, Exit 0.
+**Reviewed by**: self, no independent review (code-review-Phasen selbst gelesen und ausgeführt; kein Helfer-Agent verfügbar, Engine-Review NOT ASSESSED)
+
+## Calls beyond the design
+- Jeder gelieferte Posten wird einzeln geprüft (passt in den Rest von `frei`, Ausstieg gültig); ein später kleinerer Posten wird auch nach einem abgelehnten angenommen (`schiffe_ladung.gd`) · kept 2026-12-15
+- Fehlerart `schiffe_ladung_ueberzaehlig`, ein Aufruf je Anfrage mit Rückgabe, Schlüssel ist die Schiffsquelle (`schiffe_kai.gd`) · kept 2026-12-15
+- Fehlt die Liniensicht, ist kein Ausstiegshafen gültig und die ganze Lieferung geht zurück (`schiffe_kai.gd`) · kept 2026-12-15
+- Ein Posten mit Menge unter 1 gilt als ungültig und geht zurück · kept 2026-12-15

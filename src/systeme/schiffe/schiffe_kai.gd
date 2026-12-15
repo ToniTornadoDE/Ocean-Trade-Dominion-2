@@ -7,7 +7,7 @@
 ## `frei` 0), dann steht das Liegezeitende. Das Ende steht in `t_abfahrt`; das Ereignis `liegezeit_ende` leitet
 ## [method SchiffeSystem.geplante_ereignisse] daraus ab, die Behandlung folgt in Story 019. Im Rückruf
 ## `kai_zugewiesen` ruft diese Klasse kein `kai_anfragen` (ADR-0005 §8). Prüfung und Rückgabe überzähliger Posten
-## gehören zu Story 018.
+## gehören zu Story 018 ([SchiffeLadung]).
 class_name SchiffeKai
 extends RefCounted
 
@@ -15,6 +15,9 @@ extends RefCounted
 const FEHLER_ZUWEISUNG: StringName = &"schiffe_kai_zuweisung_fehlaufruf"
 ## Fehlerart: der Zähler der Wartezeit lehnt den Austritt eines Schiffs aus Wartet auf Kai ab.
 const FEHLER_WARTEZEIT_AUSTRITT: StringName = &"schiffe_wartezeit_austritt_abgelehnt"
+
+## Fehlerart: die Lieferung von `ladung_holen` enthielt Posten, die nicht passen oder nicht gültig sind (Story 018).
+const FEHLER_LADUNG_UEBERZAEHLIG: StringName = &"schiffe_ladung_ueberzaehlig"
 
 var _abschnitt: SchiffeAbschnitt
 var _welt: WeltLeser
@@ -65,14 +68,30 @@ func beginnen(sicht: LiniennetzLesesicht, s: Schiff, zeit: int) -> void:
 	s.posten = bleibend
 	if not aussteigend.is_empty():
 		_fracht.ladung_abgeben(s.hafen, aussteigend)
-	var geladen: int = 0
-	var frei: int = s.frei(kapazitaet)
-	if frei > 0:
-		var geliefert: Array[Posten] = _fracht.ladung_holen(s.hafen, s.linie, _abfahrtsrichtung(sicht, s), frei)
-		for p: Posten in geliefert:
-			s.posten.append(p)
-			geladen += p.menge_teu
+	var geladen: int = _laden(sicht, s, s.frei(kapazitaet))
 	s.t_abfahrt = zeit + SchiffeFormeln.liegezeit_s(_regeldaten.grund_s, _regeldaten.je_teu_s, geloescht, geladen)
+
+
+# Fragt `frei` TEU an und prüft die Lieferung (Story 018): angenommene Posten kommen an Bord, die übrigen gehen im
+# selben Schritt über `ladung_zurueck` zurück, mit einem Fehler je Anfrage mit Rückgabe. Gibt die geladenen TEU zurück.
+func _laden(sicht: LiniennetzLesesicht, s: Schiff, frei: int) -> int:
+	if frei <= 0:
+		return 0
+	var richtung: Linie.Richtung = _abfahrtsrichtung(sicht, s)
+	var geliefert: Array[Posten] = _fracht.ladung_holen(s.hafen, s.linie, richtung, frei)
+	var ls: LiniennetzLesesicht.LinienSicht = sicht.linie(s.linie) if sicht != null else null
+	var gueltig: Array[int] = []
+	if ls != null:
+		gueltig = SchiffeLadung.gueltige_haefen(ls.haefen, s.abschnitt, richtung == Linie.Richtung.HIN)
+	var ergebnis: SchiffeLadung.Ergebnis = SchiffeLadung.pruefen(geliefert, frei, gueltig)
+	var geladen: int = 0
+	for p: Posten in ergebnis.angenommen:
+		s.posten.append(p)
+		geladen += p.menge_teu
+	if not ergebnis.zurueck.is_empty():
+		_fracht.ladung_zurueck(s.hafen, ergebnis.zurueck)
+		_fehler.call(FEHLER_LADUNG_UEBERZAEHLIG, s.quelle)
+	return geladen
 
 
 # Richtung der nächsten Abfahrt: am letzten Hafen der Folge zurück, am ersten hin, sonst die des Schiffs.
