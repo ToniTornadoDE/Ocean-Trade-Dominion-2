@@ -1,12 +1,12 @@
 # Story 062: Log-Lesesicht mit Nutzdaten und Besuchsgrenze
 
 > **Epic**: Simulationskern
-> **Status**: In Review
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-15 (umgesetzt; Review und story-done offen)
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -88,4 +88,6 @@ Befund brennpunkte/011: Die Log-Lesesicht reicht für Brennpunkte Regel 11 nicht
 - Entscheidung: `LesesichtPort.besuch_log_beginn()` ist nicht abstrakt (Standard 0), damit bestehende Fakes (auch `tests/unit/brennpunkte/doubles/kern_double.gd`) nicht brechen. Brennpunkte/011 sollte im Double überschreiben.
 - Entscheidung: Die Ableitung beim fortgesetzten Besuch zählt nur Spielerkommandos; KI-Kommandos würden den Besuch fälschlich verlängern. Journal-Einträge, die nach dem Laden wiedergegeben werden, fließen nicht in die Ableitung ein (Grenze eher zu spät, nie fälschlich „bearbeitet“).
 - Entscheidung: Der Kern prüft beim Laden mit `Besuch.ist_oeffnen` (ändert nichts) gegen `UhrPort.jetzt_s()`; `oeffnen_feststellen` wird beim Laden weiterhin nicht gerufen.
-- Offen: `/code-review` und `/story-done` nicht förmlich gelaufen.
+- Review (2026-12-15, `/code-review` als Phasen, ohne Hilfsagent): keine Required Changes. Suggestions: (1) AC-7 hat keinen eigenen Test; belegt durch Gesamtsuite, Golden Run und Journal-Wiedergabe (Grenze liegt nicht im Zustand). (2) `Kern._besuch_log_beginn` und `LesesichtRegister._besuch_log_beginn` halten denselben Wert doppelt; einer reichte. (3) Die Standardantwort 0 in `LesesichtPort.besuch_log_beginn()` kann in einem Fake still falsch lesen; brennpunkte/011 muss im Double überschreiben. Engine-Review durch einen unabhängigen Spezialisten lief nicht (kein Hilfsagent); eigene Prüfung ohne Befund (typisiert, keine Post-Cutoff-API, kein Node/Time/OS/Engine im Kern).
+- Abweichung zur ADR (ADVISORY): ADR §7 spricht bei der Ableitung von „Einträgen“, der Kern zählt nur Spielerkommandos; `log_lesen` liefert weiterhin alle angenommenen Kommandos. Wirkung nur in Richtung „eher später“.
+- story-done: COMPLETE WITH NOTES, geschlossen 2026-12-15. Reviewed by: self, no independent review. Eigene Entscheidungen (oben) übernommen. `production/sprint-status.yaml` und EPIC.md nicht angefasst.

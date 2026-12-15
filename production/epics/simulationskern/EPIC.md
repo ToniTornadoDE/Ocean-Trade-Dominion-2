@@ -116,7 +116,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 059 | [Architektur-Scan ADR-0005 §8 über alle Fachsysteme](story-059-architektur-scan-paragraf-8-alle-systeme.md) | Logic | Complete | ADR-0005 |
 | 060 | [Fork-Kopie von Ereignisse mit FrachtApi verdrahten](story-060-fork-kopie-ereignisse-mit-frachtapi.md) | Integration | Complete | ADR-0005 |
 | 061 | [Gründung und Fork erfassen den ersten Fehlertyp](story-061-erster-fehlertyp-bei-gruendung-und-fork.md) | Logic | Complete | ADR-0005 |
-| 062 | [Log-Lesesicht mit Nutzdaten und Besuchsgrenze](story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md) | Logic | Ready | ADR-0005 |
+| 062 | [Log-Lesesicht mit Nutzdaten und Besuchsgrenze](story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md) | Logic | Complete | ADR-0005 |
 
 Alle 52 Stories haben die Schätzung S (bis 4 h; 052 oberer Rand). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
