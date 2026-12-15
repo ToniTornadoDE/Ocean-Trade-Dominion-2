@@ -3,20 +3,50 @@
     "laeufe": [
       {
         "e": "0",
-        "pruefsumme": "1189712182773864908",
-        "system_zaehler": {},
+        "pruefsumme": "2300200898415983591",
+        "system_zaehler": {
+          "engpass": "0",
+          "ereignisse": "0",
+          "fracht": "0",
+          "identitaet": "0",
+          "investitionen": "0",
+          "ki": "0",
+          "liniennetz": "0",
+          "schiffe": "0",
+          "wirtschaft": "0"
+        },
         "welt_seed": "1"
       },
       {
         "e": "0",
-        "pruefsumme": "1189712182773864908",
-        "system_zaehler": {},
+        "pruefsumme": "2539061654195117746",
+        "system_zaehler": {
+          "engpass": "0",
+          "ereignisse": "0",
+          "fracht": "0",
+          "identitaet": "0",
+          "investitionen": "0",
+          "ki": "0",
+          "liniennetz": "0",
+          "schiffe": "0",
+          "wirtschaft": "0"
+        },
         "welt_seed": "20261213"
       },
       {
         "e": "0",
-        "pruefsumme": "1189712182773864908",
-        "system_zaehler": {},
+        "pruefsumme": "599065849719620370",
+        "system_zaehler": {
+          "engpass": "0",
+          "ereignisse": "0",
+          "fracht": "0",
+          "identitaet": "0",
+          "investitionen": "0",
+          "ki": "0",
+          "liniennetz": "0",
+          "schiffe": "0",
+          "wirtschaft": "0"
+        },
         "welt_seed": "4294967295"
       }
     ],
@@ -52,6 +82,6 @@
     },
     "umgebung": "chrome"
   },
-  "versuch": "golden-chrome-1797360108",
-  "server_ts": "2026-12-15T19:41:48.289521"
+  "versuch": "golden-chrome-1797361422",
+  "server_ts": "2026-12-15T20:03:42.021251"
 }

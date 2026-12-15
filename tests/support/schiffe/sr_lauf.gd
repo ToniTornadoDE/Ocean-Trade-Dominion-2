@@ -99,8 +99,10 @@ static func laden(stand: Dictionary, fracht_: FrachtDouble, engpass_: EngpassDou
 	a.fracht = fracht_
 	a.engpass = engpass_
 	a._verdrahten()
-	assert(a.schiffe.abschnitt_lesen(AbschnittLeser.new(stand["schiffe"] as Array), a.schiffe.version()))
-	assert(a.netz.abschnitt_lesen(AbschnittLeser.new(stand["liniennetz"] as Array), a.netz.version()))
+	# Die Aufrufe stehen ausserhalb von `assert`: das Export-Release wertet `assert` nicht aus.
+	var schiffe_gelesen: bool = a.schiffe.abschnitt_lesen(AbschnittLeser.new(stand["schiffe"] as Array), a.schiffe.version())
+	var netz_gelesen: bool = a.netz.abschnitt_lesen(AbschnittLeser.new(stand["liniennetz"] as Array), a.netz.version())
+	assert(schiffe_gelesen and netz_gelesen)
 	a.zeit = stand["zeit"] as int
 	a.register.zeit = a.zeit
 	a.schiffe.nach_laden_ableiten(a.register)
@@ -173,7 +175,8 @@ func kommandos_planen(ab_s: int = 0) -> void:
 		e.nummer = _naechste_nummer
 		_kommandos[_naechste_nummer] = k
 		_naechste_nummer += 1
-		assert(schlange.planen(e, EreignisSchluessel.PHASE_KOMMANDO, e_schlange))
+		var geplant: bool = schlange.planen(e, EreignisSchluessel.PHASE_KOMMANDO, e_schlange)
+		assert(geplant)
 
 
 ## Reiht ein einzelnes Kommando in der Sekunde [param zeit_s] ein (für den Fork).
@@ -186,7 +189,8 @@ func kommando_einreihen(k: Kommando, zeit_s: int) -> void:
 	e.nummer = _naechste_nummer
 	_kommandos[_naechste_nummer] = k
 	_naechste_nummer += 1
-	assert(schlange.planen(e, EreignisSchluessel.PHASE_KOMMANDO, e_schlange))
+	var geplant: bool = schlange.planen(e, EreignisSchluessel.PHASE_KOMMANDO, e_schlange)
+	assert(geplant)
 
 
 ## Rechnet alle Ereignisse und Kommandos mit `zeit <= ende_s`. Live ruft den Lauf je Sekunde, Nachholen einmal.
@@ -305,4 +309,5 @@ func _nachplanen() -> void:
 	neu.sort_custom(func(x: Ereignis, y: Ereignis) -> bool:
 		return x.quelle > y.quelle if umgekehrt else x.quelle < y.quelle)
 	for e: Ereignis in neu:
-		assert(schlange.planen(e, phasen()[e.art] as int, e_schlange))
+		var geplant: bool = schlange.planen(e, phasen()[e.art] as int, e_schlange)
+		assert(geplant)

@@ -39,6 +39,18 @@ const PARAMETER_SPIELSTAND: String = "szene=spielstand"
 const GOLDEN_SZENE: String = "res://tests/web/golden_run_szene.tscn"
 ## Startparameter, der die Golden-Run-Szene wählt.
 const PARAMETER_GOLDEN: String = "szene=golden"
+## Szene der Messung fracht/029, erreichbar über `?szene=fracht30`.
+const FRACHT30_SZENE: String = "res://tests/web/fracht30_szene.tscn"
+## Startparameter, der die Fracht-Szene wählt.
+const PARAMETER_FRACHT30: String = "szene=fracht30"
+## Szene der `_process`-Takt-Messung (Host-Story 020), erreichbar über `?szene=takt`.
+const TAKT_SZENE: String = "res://tests/web/process_takt_szene.tscn"
+## Startparameter, der die Takt-Szene wählt.
+const PARAMETER_TAKT: String = "szene=takt"
+## Szene des Gerätebudgets für 7000 Ereignisse (Schiffe-Story 033), erreichbar über `?szene=budget`.
+const BUDGET_SZENE: String = "res://tests/web/geraetebudget_szene.tscn"
+## Startparameter, der die Budget-Szene wählt.
+const PARAMETER_BUDGET: String = "szene=budget"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -71,6 +83,12 @@ static func waehle_szene(suche: String) -> String:
 			return SPIELSTAND_SZENE
 		if teil == PARAMETER_GOLDEN:
 			return GOLDEN_SZENE
+		if teil == PARAMETER_FRACHT30:
+			return FRACHT30_SZENE
+		if teil == PARAMETER_TAKT:
+			return TAKT_SZENE
+		if teil == PARAMETER_BUDGET:
+			return BUDGET_SZENE
 	return ""
 
 

@@ -1,0 +1,116 @@
+{
+  "ergebnis": {
+    "laeufe": [
+      {
+        "bilder": 33,
+        "bilder_ok": true,
+        "ereignisse": 7000,
+        "groesstes_bild_ms": 21.9,
+        "keine_werte": false,
+        "langsame_bilder": 0,
+        "lauf": 1,
+        "rueckstand_ok": true,
+        "rueckstand_s": -1,
+        "wand_ms": 657.3,
+        "wand_ok": true
+      },
+      {
+        "bilder": 41,
+        "bilder_ok": true,
+        "ereignisse": 7000,
+        "groesstes_bild_ms": 21.7,
+        "keine_werte": false,
+        "langsame_bilder": 0,
+        "lauf": 2,
+        "rueckstand_ok": true,
+        "rueckstand_s": -1,
+        "wand_ms": 822.8,
+        "wand_ok": true
+      },
+      {
+        "bilder": 39,
+        "bilder_ok": true,
+        "ereignisse": 7000,
+        "groesstes_bild_ms": 25.2,
+        "keine_werte": false,
+        "langsame_bilder": 0,
+        "lauf": 3,
+        "rueckstand_ok": true,
+        "rueckstand_s": -1,
+        "wand_ms": 772.1,
+        "wand_ok": true
+      },
+      {
+        "bilder": 33,
+        "bilder_ok": true,
+        "ereignisse": 7000,
+        "groesstes_bild_ms": 21.5,
+        "keine_werte": false,
+        "langsame_bilder": 0,
+        "lauf": 4,
+        "rueckstand_ok": true,
+        "rueckstand_s": -1,
+        "wand_ms": 659.1,
+        "wand_ok": true
+      },
+      {
+        "bilder": 44,
+        "bilder_ok": true,
+        "ereignisse": 7000,
+        "groesstes_bild_ms": 23.6,
+        "keine_werte": false,
+        "langsame_bilder": 0,
+        "lauf": 5,
+        "rueckstand_ok": true,
+        "rueckstand_s": -1,
+        "wand_ms": 876.6,
+        "wand_ok": true
+      }
+    ],
+    "scheibe_us": 8667,
+    "sr": {
+      "anteil_schiffe_pm": 1000,
+      "ereignisse_gesamt": 283,
+      "ereignisse_pro_tag": [
+        61,
+        47,
+        45,
+        53,
+        28,
+        25,
+        24
+      ],
+      "ereignisse_pro_tag_mittel": 40.4,
+      "gdd_rechnung": {
+        "dauer_us": 516677,
+        "kosten_us": 266000,
+        "scheiben": 31
+      },
+      "je_art": {
+        "abfahrt": 94,
+        "ankunft": 94,
+        "liegezeit_ende": 95
+      },
+      "platzhalter": {
+        "anteil_schiffe_pm": 700,
+        "ereignisse_pro_tag": 26000
+      },
+      "schwellen_status": "Vorschlag, nicht entschieden",
+      "tage": 7
+    },
+    "umgebung": "chrome",
+    "zusammenfassung": {
+      "alle_ereignisse_gelaufen": true,
+      "keine_werte": false,
+      "laeufe": 5,
+      "langsame_bilder_max": 0,
+      "rueckstand_gemessen": false,
+      "schwellen_status": "Vorschlag, nicht entschieden",
+      "urteil": "innerhalb der Vorschlagsschwellen",
+      "wand_max_ms": 876.6,
+      "wand_median_ms": 772.1
+    }
+  },
+  "versuch": "budget-gesamt-chrome-1797361982",
+  "server_ts": "2026-12-15T20:13:08.282896"
+}

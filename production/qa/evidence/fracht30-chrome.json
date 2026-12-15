@@ -1,0 +1,58 @@
+{
+  "ergebnis": {
+    "arten": [
+      {
+        "anzahl": 31,
+        "art": "ereignis_planen",
+        "maximum_us": 600,
+        "mittel_us": -1,
+        "summe_us": 8600
+      },
+      {
+        "anzahl": 6865,
+        "art": "fracht_entsteht",
+        "maximum_us": 19000,
+        "mittel_us": 1109,
+        "summe_us": 7620100
+      },
+      {
+        "anzahl": 30,
+        "art": "nachfrage_wandel",
+        "maximum_us": 600,
+        "mittel_us": -1,
+        "summe_us": 8000
+      },
+      {
+        "anzahl": 29,
+        "art": "ereignis_beginn",
+        "maximum_us": 400,
+        "mittel_us": -1,
+        "summe_us": 4500
+      },
+      {
+        "anzahl": 28,
+        "art": "ereignis_ende",
+        "maximum_us": 500,
+        "mittel_us": -1,
+        "summe_us": 3300
+      }
+    ],
+    "durchgefallen": [
+      "fracht_entsteht"
+    ],
+    "e": 0,
+    "einreihen": {
+      "anzahl": 6983,
+      "maximum_us": 8300,
+      "summe_us": 619700
+    },
+    "sonde_vorhanden": true,
+    "startfehler": [],
+    "tage": 30,
+    "umgebung": "chrome",
+    "urteil": "DURCHGEFALLEN",
+    "welt_seed": 20261215
+  },
+  "versuch": "fracht30-chrome-1797361581",
+  "server_ts": "2026-12-15T20:06:21.532593"
+}

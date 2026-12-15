@@ -92,14 +92,17 @@ static func bauen(anzahl: int, besitzer_anz: int = 1, limit: int = 0, folgeplan:
 	if folgeplan:
 		a.lauf.folgeplan_setzen([a.haus.schluessel()])
 	for e: Ereignis in a.haus.geplante_ereignisse():
-		assert(a.lauf.ereignis_planen(e, phasen[e.art] as int))
+		# Die Aufrufe stehen ausserhalb von `assert`: das Export-Release wertet `assert` nicht aus.
+		var geplant: bool = a.lauf.ereignis_planen(e, phasen[e.art] as int)
+		assert(geplant)
 		if not folgeplan:
 			var ab: Ereignis = Ereignis.new()
 			ab.art = SchiffeSystem.EREIGNIS_ABFAHRT
 			ab.quelle = e.quelle
 			ab.nummer = e.nummer
 			ab.zeit = T
-			assert(a.lauf.ereignis_planen(ab, phasen[ab.art] as int))
+			var ab_geplant: bool = a.lauf.ereignis_planen(ab, phasen[ab.art] as int)
+			assert(ab_geplant)
 	return a
 
 

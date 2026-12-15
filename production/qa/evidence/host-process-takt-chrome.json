@@ -1,0 +1,116 @@
+{
+  "ergebnis": {
+    "deckel": 10,
+    "faelle": [
+      {
+        "bezug_median": 50.0,
+        "fall": "low_an_ohne_zeichnen_max0",
+        "low_processor_mode": true,
+        "max_fps": 0,
+        "proben": 12,
+        "rate_max": 50.1,
+        "rate_median": 50.0,
+        "rate_min": 49.9,
+        "raten": [
+          50.0,
+          50.0,
+          50.0,
+          49.9,
+          50.1,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "zeichnen": false
+      },
+      {
+        "bezug_median": 9.8,
+        "fall": "low_an_mit_zeichnen_max0",
+        "low_processor_mode": true,
+        "max_fps": 0,
+        "proben": 12,
+        "rate_max": 12.3,
+        "rate_median": 9.8,
+        "rate_min": 8.9,
+        "raten": [
+          9.5,
+          9.8,
+          11.0,
+          9.8,
+          11.5,
+          9.2,
+          8.9,
+          11.6,
+          12.3,
+          9.7,
+          9.5,
+          10.0
+        ],
+        "zeichnen": true
+      },
+      {
+        "bezug_median": 50.0,
+        "fall": "low_an_ohne_zeichnen_deckel",
+        "low_processor_mode": true,
+        "max_fps": 10,
+        "proben": 12,
+        "rate_max": 10.0,
+        "rate_median": 10.0,
+        "rate_min": 10.0,
+        "raten": [
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0
+        ],
+        "zeichnen": false
+      },
+      {
+        "bezug_median": 9.9,
+        "fall": "low_an_mit_zeichnen_deckel",
+        "low_processor_mode": true,
+        "max_fps": 10,
+        "proben": 12,
+        "rate_max": 10.7,
+        "rate_median": 9.9,
+        "rate_min": 8.4,
+        "raten": [
+          10.0,
+          9.0,
+          9.0,
+          8.4,
+          10.7,
+          9.6,
+          10.4,
+          10.3,
+          9.8,
+          9.8,
+          10.1,
+          10.0
+        ],
+        "zeichnen": true
+      }
+    ],
+    "umgebung": "chrome",
+    "urteile": {
+      "low_an_mit_zeichnen_deckel": "drosselt nicht",
+      "low_an_mit_zeichnen_max0": "voller Takt",
+      "low_an_ohne_zeichnen_deckel": "drosselt",
+      "low_an_ohne_zeichnen_max0": "voller Takt"
+    }
+  },
+  "versuch": "takt-chrome-1797361511",
+  "server_ts": "2026-12-15T20:05:11.080901"
+}
