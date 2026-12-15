@@ -1,12 +1,12 @@
 # Story 031: Standardszenario `SR` und Determinismus
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h, oberer Rand)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,10 +34,10 @@ Das Szenario `SR` besteht aus `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen und `FN
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-43 (headless)** GIVEN `SR`, WHEN es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, THEN sind der Zustandsschlüssel `schiffe`, Log und P bitgleich, und E ist 0.
-- [ ] **AC-44** GIVEN `SR`, WHEN es sekundenweise live, in einem Stück nachgeholt und mit Speichern und Laden am Ende von Tag 3 läuft, THEN ist P in allen drei Läufen gleich.
-- [ ] **AC-45 (Szenario)** GIVEN `SR`, WHEN der Zustand gelesen wird, THEN liegt er unter `schiffe`, Version 1, Schiffe aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen; wenn ein Fork `schiffszahl_setzen` ausführt, bleibt P des Hauptverlaufs unverändert.
-- [ ] GIVEN das Kommando-Log des Laufs, WHEN es gelesen wird, THEN steht die Kommandoart als Name `schiffszahl_setzen`, nie als Nummer.
+- [x] **AC-43 (headless)** GIVEN `SR`, WHEN es zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, THEN sind der Zustandsschlüssel `schiffe`, Log und P bitgleich, und E ist 0.
+- [x] **AC-44** GIVEN `SR`, WHEN es sekundenweise live, in einem Stück nachgeholt und mit Speichern und Laden am Ende von Tag 3 läuft, THEN ist P in allen drei Läufen gleich.
+- [x] **AC-45 (Szenario)** GIVEN `SR`, WHEN der Zustand gelesen wird, THEN liegt er unter `schiffe`, Version 1, Schiffe aufsteigend nach `quelle`, und das System hat 0 Zufallsziehungen; wenn ein Fork `schiffszahl_setzen` ausführt, bleibt P des Hauptverlaufs unverändert.
+- [x] GIVEN das Kommando-Log des Laufs, WHEN es gelesen wird, THEN steht die Kommandoart als Name `schiffszahl_setzen`, nie als Nummer.
 
 ---
 
@@ -60,6 +60,7 @@ Das Szenario `SR` besteht aus `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen und `FN
 
 - `tests/fixtures/schiffe/sr_szenario.gd`
 - `tests/integration/schiffe/schiffe_determinismus_test.gd`
+- `tests/support/schiffe/sr_lauf.gd` (Lauf-Helfer mit Szenario `SR`, Kommandofolge und Fabrikfunktionen; ersetzt die geplante `tests/fixtures/schiffe/sr_szenario.gd`)
 
 ---
 
@@ -75,7 +76,7 @@ Das Szenario `SR` besteht aus `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen und `FN
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_determinismus_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (6 Tests, Gesamtsuite 3081 Tests, Exit 0)
 
 ---
 
@@ -86,3 +87,18 @@ Das Szenario `SR` besteht aus `S1`, `W1`, `EG-Double` mit 1 Kai je Hafen und `FN
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `simulationskern` ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: Nachholen, Fork und `SZ` liefern die Kern-Stories 023, 026 und 012. Die Epic-Kante hielt die Story bis zum Abschluss aller Kern-Stories bis 043 gesperrt.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
 - Vermerk 2026-12-14 (technical-director): Die Epic-Kante ist auf die Stories eingeengt, die diese Story fachlich braucht. Grund: AC-44 speichert und lädt am Ende von Tag 3; das liefern Spielstand-Story 030 und 044. Die Epic-Kante hielt die Story bis zum Abschluss aller Stories des Ziel-Epics gesperrt.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (Web-Teil von AC-43 und iPhone-Lauf gehören dem Golden-Run des Hosts, nicht dieser Story)
+**Deviations**: ADVISORY: kein echter Kern. Der Lauf nutzt das echte Liniennetz, das echte `SchiffeSystem` und die echte `EreignisWarteschlange` mit Phasen aus den Regeldaten, aber einen eigenen Scheduler (`SrLauf`). Live, Nachholen, Speichern/Laden und Fork laufen über diesen Scheduler und die `kopieren()`-Kopien, nicht über `Kern.fork`, `Kern.laden_starten` oder das Kern-Journal. Die Prüfung am echten Kern bleibt offen (Standardszenario `SZ`, Spielstand-Stories). Die Fixture liegt unter `tests/support/schiffe/sr_lauf.gd` statt `tests/fixtures/schiffe/sr_szenario.gd`.
+**Test Evidence**: `tests/integration/schiffe/schiffe_determinismus_test.gd` (6 Tests grün; Gegenprobe mit falscher Erwartung scheiterte und ist entfernt)
+**Reviewed by**: self, no independent review (Engine-Helfer-Agent in dieser Umgebung nicht startbar)
+
+AC-Belege: AC-43 `test_ac43_umgekehrte_einfuegefolge_gibt_bitgleichen_abschnitt_log_und_p`; AC-44 `test_ac44_live_nachholen_und_laden_geben_dasselbe_p` (+ Gegenprobe); AC-45 `test_ac45_zustand_liegt_unter_schiffe_version_1_aufsteigend_ohne_zufall` und `test_ac45_fork_mit_schiffszahl_setzen_laesst_p_des_hauptverlaufs_unveraendert`; Log-AC `test_log_traegt_kommandoart_als_name_nie_als_nummer`.
+
+## Calls beyond the design
+- Die Doubles Fracht und Engpass bleiben beim Laden dieselben Objekte (sie gehören anderen Epics); im Fork bekommen sie frische Doubles. · kept 2026-12-15
+- Stufe 3 der Linien gilt als Index 3 der Taktstufen (`takt_s` 21600); `takt_setzen` auf Index 1. · kept 2026-12-15
+- Dedupe-Schlüssel der Ereignisse enthält die Zeit (`planungsnummer` bleibt über Reisen gleich). · kept 2026-12-15
+- Speicherpunkt "Ende von Tag 3" ist Sekunde `T + 4*86400 - 1`; Ende nach Tag 6 ist `T + 7*86400 - 1`. · kept 2026-12-15
