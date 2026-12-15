@@ -161,3 +161,19 @@ func test_lesen_aendert_zustand_nicht_und_eintrag_ist_kopie() -> void:
 	_fracht.lesesicht(T0)
 	assert_bool(_abschnitt() == vorher).is_true()
 	assert_int(_fracht.wegplan_rechnungen()).is_equal(rechnungen)
+
+
+# Story 031 AC-2: Die Sicht kopiert die Wegpläne tief; ein danach geänderter Plan lässt sie unverändert.
+func test_sicht_bleibt_nach_aenderung_des_wegplans_unveraendert() -> void:
+	var plan: Wegplan = Wegplan.new()
+	var eintrag: Wegplan.Eintrag = Wegplan.Eintrag.new()
+	eintrag.linie = L
+	eintrag.ausstieg = 3
+	plan._eintraege[Vector2i(2, 3)] = eintrag
+	var plaene: Dictionary[int, Wegplan] = {1: plan}
+	var sicht: FrachtLesesicht = FrachtLesesicht.aufbauen(FrachtZustand.new(), T0, plaene)
+	eintrag.linie = 77
+	plan._eintraege.clear()
+	plaene.clear()
+	assert_bool(sicht.weg_besteht(1, 2, 3)).is_true()
+	assert_int(sicht.erste_linie(1, 2, 3).linie).is_equal(L)

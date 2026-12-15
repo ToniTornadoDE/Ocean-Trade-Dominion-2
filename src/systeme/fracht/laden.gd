@@ -21,7 +21,7 @@ static func posten_kennung(quelle: int, zaehler: int) -> int:
 ## leer bei [param frei] unter 1. [param regeln] kommt von `lade_regeln` der Engpass-API; `null` heißt Standard.
 ## [param engpass] liefert `wert_ersatz` für `wertvoll` (Engpass Story 018); ohne ihn fällt `wertvoll` auf `aelteste` zurück.
 static func holen(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: int, linie: int,
-		richtung: Linie.Richtung, frei: int, regeln: LadeRegeln = null, engpass: EngpassApi = null) -> Array[Posten]:
+		richtung: LiniennetzApi.Richtung, frei: int, regeln: LadeRegeln = null, engpass: EngpassApi = null) -> Array[Posten]:
 	var posten: Array[Posten] = []
 	var r: LadeRegeln = regeln if regeln != null else LadeRegeln.new()
 	var grenze: int = frei if r.hoechstmenge_teu == LadeRegeln.KEINE else mini(frei, r.hoechstmenge_teu)
@@ -48,7 +48,7 @@ static func holen(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: i
 
 # Wartende Ladung am Hafen von Welt oder Besitzer, deren erste Etappe genau diese Linie und Richtung ist.
 static func _kandidaten(zustand: FrachtZustand, plan: Wegplan, besitzer: int, hafen: int, linie: int,
-		richtung: Linie.Richtung) -> Array[Ladung]:
+		richtung: LiniennetzApi.Richtung) -> Array[Ladung]:
 	var liste: Array[Ladung] = []
 	for l: Ladung in zustand.wartende():
 		if l.hafen != hafen or (l.besitzer != 0 and l.besitzer != besitzer):

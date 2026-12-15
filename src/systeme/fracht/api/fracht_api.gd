@@ -15,7 +15,7 @@ extends RefCounted
 
 ## Lädt am Hafen [param hafen] Ladung für [param linie] in [param richtung], höchstens
 ## [param frei] TEU (GDD Regel 9). Leer bei [param frei] 0 oder unbekannter Linie.
-@abstract func ladung_holen(hafen: int, linie: int, richtung: Linie.Richtung, frei: int) -> Array[Posten]
+@abstract func ladung_holen(hafen: int, linie: int, richtung: LiniennetzApi.Richtung, frei: int) -> Array[Posten]
 ## Gibt [param posten] am Hafen [param hafen] ab: am Ziel abgeliefert, sonst wartend (GDD Regel 10).
 @abstract func ladung_abgeben(hafen: int, posten: Array[Posten]) -> void
 ## Gibt [param posten] zurück an den Hafen [param hafen] (GDD Regel 11).

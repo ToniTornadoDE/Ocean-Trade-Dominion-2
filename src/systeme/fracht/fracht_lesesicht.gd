@@ -46,7 +46,7 @@ static func aufbauen(zustand: FrachtZustand, jetzt: int, plaene: Dictionary[int,
 		linien: Array[Vector2i] = []) -> FrachtLesesicht:
 	var sicht: FrachtLesesicht = FrachtLesesicht.new()
 	sicht.gueltig_ab_s = jetzt
-	sicht._plaene = plaene.duplicate()
+	sicht._plaene = _plaene_kopieren(plaene)
 	for l: Ladung in zustand.wartende():
 		sicht._gesamt[l.hafen] = sicht._gesamt.get(l.hafen, 0) + l.menge
 		if l.besitzer == 0:
@@ -139,13 +139,22 @@ func erste_linie_kennung(besitzer: int, hafen: int, ziel: int) -> int:
 
 ## Wartende TEU am [param hafen], deren Wegplan des Linienbesitzers [param linie] in [param richtung] nennt;
 ## 0, wenn keine.
-func linie_wartend(linie: int, richtung: Linie.Richtung, hafen: int) -> int:
+func linie_wartend(linie: int, richtung: LiniennetzApi.Richtung, hafen: int) -> int:
 	return _linie_teu.get(Vector3i(linie, richtung, hafen), 0)
 
 
 ## Besteht für [param besitzer] ein Weg von [param von] nach [param nach]?
 func weg_besteht(besitzer: int, von: int, nach: int) -> bool:
 	return erste_linie(besitzer, von, nach) != null
+
+
+# Tiefe Kopie der Wegpläne (ADR-0005 §3): spätere Änderungen an den Plänen erreichen die Sicht nicht.
+static func _plaene_kopieren(plaene: Dictionary[int, Wegplan]) -> Dictionary[int, Wegplan]:
+	var kopie: Dictionary[int, Wegplan] = {}
+	for besitzer: int in plaene:
+		var plan: Wegplan = plaene[besitzer]
+		kopie[besitzer] = plan.kopieren() if plan != null else null
+	return kopie
 
 
 static func _addieren(ziel: Dictionary[int, Dictionary], aussen: int, innen: int, menge: int) -> void:

@@ -24,7 +24,7 @@ class Eintrag:
 	## `quelle` der ersten Linie.
 	var linie: int = 0
 	## Richtung der ersten Linie.
-	var richtung: Linie.Richtung = Linie.Richtung.HIN
+	var richtung: LiniennetzApi.Richtung = LiniennetzApi.Richtung.HIN
 	## Hafen, an dem die erste Linie verlassen wird (das Ziel oder der Umstieghafen).
 	var ausstieg: int = 0
 	## Zahl der Linien des ganzen Weges.
@@ -49,7 +49,7 @@ class _Kante:
 	extends RefCounted
 
 	var linie: int = 0
-	var richtung: Linie.Richtung = Linie.Richtung.HIN
+	var richtung: LiniennetzApi.Richtung = LiniennetzApi.Richtung.HIN
 	var von: int = 0
 	var nach: int = 0
 	var sm: int = 0
@@ -83,6 +83,14 @@ func erste_linie(hafen: int, ziel: int) -> Eintrag:
 	return _eintraege[schluessel].kopieren()
 
 
+## Tiefe Kopie: eigene Einträge, ohne Bezug zu diesem Plan.
+func kopieren() -> Wegplan:
+	var k: Wegplan = Wegplan.new()
+	for schluessel: Vector2i in _eintraege:
+		k._eintraege[schluessel] = _eintraege[schluessel].kopieren()
+	return k
+
+
 ## Zahl der Paare (Hafen, Ziel), für die ein Weg besteht.
 func anzahl() -> int:
 	return _eintraege.size()
@@ -104,12 +112,12 @@ static func _kanten(linien: Array[LiniennetzLesesicht.LinienSicht], welt: WeltLe
 				if not welt.hat_distanz(h[j - 1], h[j]):
 					break
 				summe += welt.distanz(h[j - 1], h[j])
-				kanten.append(_kante(l.quelle, Linie.Richtung.HIN, h[i], h[j], summe))
-				kanten.append(_kante(l.quelle, Linie.Richtung.ZURUECK, h[j], h[i], summe))
+				kanten.append(_kante(l.quelle, LiniennetzApi.Richtung.HIN, h[i], h[j], summe))
+				kanten.append(_kante(l.quelle, LiniennetzApi.Richtung.ZURUECK, h[j], h[i], summe))
 	return kanten
 
 
-static func _kante(linie: int, richtung: Linie.Richtung, von: int, nach: int, sm: int) -> _Kante:
+static func _kante(linie: int, richtung: LiniennetzApi.Richtung, von: int, nach: int, sm: int) -> _Kante:
 	var k: _Kante = _Kante.new()
 	k.linie = linie
 	k.richtung = richtung

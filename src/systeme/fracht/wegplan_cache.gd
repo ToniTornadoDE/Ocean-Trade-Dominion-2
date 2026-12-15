@@ -63,7 +63,7 @@ func aktualisieren(sicht: LiniennetzLesesicht, bediente: Array[int]) -> Array[in
 	_schmutz = false
 	var je_besitzer: Dictionary[int, Array] = {}
 	for ls: LiniennetzLesesicht.LinienSicht in sicht.linien():
-		if ls.status != Linie.Status.AKTIV or not bediente.has(ls.quelle):
+		if ls.status != LiniennetzApi.Status.AKTIV or not bediente.has(ls.quelle):
 			continue
 		var liste: Array = je_besitzer.get(ls.besitzer, [])
 		liste.append(ls)

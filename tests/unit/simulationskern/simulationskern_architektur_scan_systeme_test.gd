@@ -20,7 +20,7 @@ const ERLAUBT: Dictionary = {
 	"brennpunkte": [],
 	"engpass": ["SchiffeApi", "WirtschaftApi"],
 	"ereignisse": ["FrachtApi"],
-	"fracht": ["EngpassApi", "WirtschaftApi", "LadeRegeln"],
+	"fracht": ["EngpassApi", "WirtschaftApi", "LadeRegeln", "LiniennetzApi"],
 	"liniennetz": ["FrachtApi", "SchiffeApi"],
 	"schiffe": ["LiniennetzApi", "FrachtApi", "EngpassApi", "UmlaufQuelle"],
 	"wirtschaft": [],
@@ -33,14 +33,8 @@ const AUSNAHMEN: Array[String] = [
 	"brennpunkte/brennpunkt_katalog.gd:SchiffeSystem",
 	"brennpunkte/brennpunkt_katalog.gd:Liniennetz",
 	"brennpunkte/brennpunkt_katalog.gd:Engpass",
-	# fracht/031: Linie-Enums über die Api. Die Posten-Zeilen derselben Dateien (`Posten` aus Schiffe)
-	# deckt der Story-Text nicht ausdrücklich; sie gehen bei der Verschiebung mit (offen, gemeldet).
-	"fracht/fracht.gd:Linie",
-	"fracht/fracht_lesesicht.gd:Linie",
-	"fracht/laden.gd:Linie",
-	"fracht/wegplan.gd:Linie",
-	"fracht/wegplan_cache.gd:Linie",
-	"fracht/api/fracht_api.gd:Linie",
+	# fracht/031 hat die Linie-Enums auf `LiniennetzApi` umgestellt. Offen: `Posten` (Klasse aus Schiffe, keine
+	# Api oder Lesesicht trägt sie); die Zeilen gehen mit einer Posten-Api (schiffe) weg.
 	"fracht/fracht.gd:Posten",
 	"fracht/laden.gd:Posten",
 	"fracht/api/fracht_api.gd:Posten",
