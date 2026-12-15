@@ -12,6 +12,13 @@
 class_name LiniennetzApi
 extends RefCounted
 
+## Status einer Linie (Liniennetz Story 029, ADR-0005 §8). Alias auf [enum Linie.Status]: gleiche
+## Werte. Andere Systeme nennen den Enum über die Api, nie über [Linie].
+const Status = Linie.Status
+## Fahrtrichtung einer Linie (Liniennetz Story 029, ADR-0005 §8). Alias auf [enum Linie.Richtung]:
+## gleiche Werte. Andere Systeme nennen den Enum über die Api, nie über [Linie].
+const Richtung = Linie.Richtung
+
 
 ## Ergebnis von [method abfahrt_reservieren]: Abfahrtszeit und Kennung der Abfahrt.
 class Reservierung:
