@@ -1,12 +1,12 @@
 # Story 011: „Bearbeitet“ aus dem Log des laufenden Besuchs
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: In Review (Code und Tests fertig, /code-review und /story-done nach SKILL.md ausstehend)
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-19** GIVEN Engpass(3) mit Kai-Katalog, ein Kai-Engpass an Hafen 5 und Takt(B), WHEN im Besuch `grundsatz_setzen(bei_stau, kurz_laden)` angenommen wird, THEN tragen beide Engpässe „Maßnahme gesetzt“, Takt(B) nicht. WHEN zusätzlich `takt_setzen(B, 2)` angenommen wird, THEN ist auch Takt(B) bearbeitet. Im nächsten Besuch sind alle drei wieder gemeldet, solange ihre Bedingung gilt. Bearbeitet steht nicht im Zustandsschlüssel. Eine angenommene `schiffszahl_setzen(B, 1)` bearbeitet Takt(B) ebenfalls.
-- [ ] **AC-20** GIVEN FB(2, B) und Takt(B) bieten beide `schiffszahl_setzen(B, 3)`, WHEN die Maßnahme an FB(2, B) angenommen wird, THEN sind beide bearbeitet, und am Takt(B) fehlt der Eintrag nach der neuen Lesung.
-- [ ] **AC-38** GIVEN ein gemeldeter Kai-Engpass an Hafen 2 und ein gemeldeter Frachtberg an Hafen 3, WHEN im selben Besuch `kai_kaufen(2, 2)` und `linie_kaufen([3, 4])` angenommen werden, THEN sind beide Bearbeitet. GIVEN stattdessen `kai_kaufen(4, 2)`, THEN bleiben beide Gemeldet. `schiff_kaufen` allein setzt nichts.
+- [x] **AC-19** GIVEN Engpass(3) mit Kai-Katalog, ein Kai-Engpass an Hafen 5 und Takt(B), WHEN im Besuch `grundsatz_setzen(bei_stau, kurz_laden)` angenommen wird, THEN tragen beide Engpässe „Maßnahme gesetzt“, Takt(B) nicht. WHEN zusätzlich `takt_setzen(B, 2)` angenommen wird, THEN ist auch Takt(B) bearbeitet. Im nächsten Besuch sind alle drei wieder gemeldet, solange ihre Bedingung gilt. Bearbeitet steht nicht im Zustandsschlüssel. Eine angenommene `schiffszahl_setzen(B, 1)` bearbeitet Takt(B) ebenfalls.
+- [x] **AC-20** GIVEN FB(2, B) und Takt(B) bieten beide `schiffszahl_setzen(B, 3)`, WHEN die Maßnahme an FB(2, B) angenommen wird, THEN sind beide bearbeitet, und am Takt(B) fehlt der Eintrag nach der neuen Lesung.
+- [x] **AC-38** GIVEN ein gemeldeter Kai-Engpass an Hafen 2 und ein gemeldeter Frachtberg an Hafen 3, WHEN im selben Besuch `kai_kaufen(2, 2)` und `linie_kaufen([3, 4])` angenommen werden, THEN sind beide Bearbeitet. GIVEN stattdessen `kai_kaufen(4, 2)`, THEN bleiben beide Gemeldet. `schiff_kaufen` allein setzt nichts.
 
 ---
 
@@ -59,6 +59,7 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 
 - `src/systeme/brennpunkte/brennpunkte_bearbeitet.gd`
 - `tests/unit/brennpunkte/brennpunkte_bearbeitet_test.gd`
+- `tests/unit/brennpunkte/doubles/kern_double.gd` (Nutzdaten im Log, `besuch_log_beginn`, KI-Einträge)
 
 ---
 
@@ -74,7 +75,7 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 **Required evidence**:
 - Logic: `tests/unit/brennpunkte/brennpunkte_bearbeitet_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/brennpunkte/brennpunkte_bearbeitet_test.gd`, 14 Testfälle, grün; Gesamtsuite Exit 0 (2026-12-15)
 
 ---
 
@@ -82,3 +83,13 @@ Ein Brennpunkt gilt im laufenden Besuch als bearbeitet, wenn in diesem Besuch ei
 
 - Depends on: `production/epics/simulationskern/story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md`, `production/epics/brennpunkte/story-010-annehmbarkeit-ueber-kommando-pruefen.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`, `production/epics/simulationskern/story-037-besuch-und-fenster.md`
 - Unlocks: `production/epics/brennpunkte/story-012-natuerlicher-stopp.md`, `production/epics/brennpunkte/story-015-hinweis-ohne-eigenen-nachweis.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-15
+**Criteria**: 3/3 erfüllt. AC-19: `test_ac19_*` (3 Tests); AC-20: `test_ac20_*`; AC-38: `test_ac38_*` (3 Tests). Dazu: KI-ID 0, Besuchsgrenze, ungefilterter Katalog, Umstieg, Seitenlesung.
+**Umsetzung**: `BrennpunkteBearbeitet.lesen(lesesicht)` liest seitenweise ab `besuch_log_beginn()` die Einträge mit Eingriffs-ID ≠ 0; `ist_bearbeitet(brennpunkt, massnahmen, sichten)` gleicht gegen Ziel-Linien und Fächer des ungefilterten Katalogs (nicht gegen `eintraege()`, das an Grenzen kürzt) und gegen den Hafen ab. Kein Zustand, kein Schlüssel.
+**Abweichungen**: keine. Hinweis: Investitionen hat noch keine Nutzdaten-Konstanten; `kai_kaufen` liest `hafen`, `linie_kaufen` liest `haefen` (wie `Ereignisstrom`). Beim Bau von Investitionen die Schlüssel abgleichen und die Konstanten in `BrennpunkteBearbeitet` auf die der Investitionen umstellen.
+**Offen**: Anbindung an die echte Lesesicht (`Kern.lesesicht_port()`) folgt mit der Liste in Story 012/015; kein Test gegen den echten Kern.

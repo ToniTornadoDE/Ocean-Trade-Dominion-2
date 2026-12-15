@@ -1,7 +1,7 @@
 ## `Kern-Double`: Double der Ports [LesesichtPort] und [KommandoPort] (kein Kern). Eine Klasse kann nicht
 ## von beiden erben; deshalb hält das Double zwei innere Unterklassen: [member lesesicht] und [member kommandos].
 ## Einstellbar: Zustand, Log des Besuchs, Besuchsgrenze (`oeffnen_seit`), Fensterzählung (Einträge mit
-## Eingriffs-ID im Log), Prüfungsausgang, Sicherungsantwort und -verzögerung (nur gespeichert; das Verhalten
+## Eingriffs-ID im Log), Log-Index des Besuchsbeginns (`besuch_log_beginn_setzen`), Prüfungsausgang, Sicherungsantwort und -verzögerung (nur gespeichert; das Verhalten
 ## gehört dem Presentation-Epic). `kommando_pruefen` vergibt nie eine ID und ändert kein Log.
 class_name BmKernDouble
 extends RefCounted
@@ -24,6 +24,7 @@ var _angenommen: bool = true
 var _grund: StringName = &""
 var _ausgang_je_art: Dictionary[StringName, StringName] = {}
 var _naechste_id: int = 1
+var _besuch_log_beginn: int = 0
 var _aufrufe: Dictionary[StringName, int] = {}
 
 
@@ -42,15 +43,37 @@ func besuchsgrenze_setzen(oeffnen_seit: int) -> void:
 
 
 ## Hängt einen angenommenen Spielereingriff mit neuer Eingriffs-ID ≠ 0 an das Log.
-func eingriff_anhaengen(art: StringName, besitzer: int, zeit: int) -> void:
+## Die [param nutzdaten] landen als tiefe Kopie im Eintrag (wie bei `LogEintrag.aus_kommando`).
+func eingriff_anhaengen(art: StringName, besitzer: int, zeit: int, nutzdaten: Dictionary = {}) -> void:
+	var e: LogEintrag = _eintrag(art, besitzer, zeit, nutzdaten)
+	e.eingriff_id = _naechste_id
+	_naechste_id += 1
+	_log.append(e)
+
+
+## Hängt ein angenommenes KI-Kommando (Eingriffs-ID 0) an das Log.
+func ki_kommando_anhaengen(art: StringName, besitzer: int, zeit: int, nutzdaten: Dictionary = {}) -> void:
+	_log.append(_eintrag(art, besitzer, zeit, nutzdaten))
+
+
+## Log-Index, an dem der laufende Besuch beginnt (Antwort von `besuch_log_beginn`). Standard 0.
+func besuch_log_beginn_setzen(index: int) -> void:
+	_besuch_log_beginn = index
+
+
+## Zahl der Einträge im Log.
+func log_groesse() -> int:
+	return _log.size()
+
+
+func _eintrag(art: StringName, besitzer: int, zeit: int, nutzdaten: Dictionary) -> LogEintrag:
 	var e: LogEintrag = LogEintrag.new()
 	e.log_index = _log.size()
 	e.zeit = zeit
 	e.art = art
 	e.besitzer = besitzer
-	e.eingriff_id = _naechste_id
-	_naechste_id += 1
-	_log.append(e)
+	e.nutzdaten = nutzdaten.duplicate(true)
+	return e
 
 
 ## Zahl der Log-Einträge mit Eingriffs-ID ≠ 0 (Fensterzählung).
@@ -79,7 +102,7 @@ func sicherung_setzen(antwort: StringName, verzoegerung_ms: int) -> void:
 	sicherungsverzoegerung_ms = verzoegerung_ms
 
 
-## Zahl der Aufrufe der Lesesicht-Methode [param name] (`snapshot`, `kern_status`, `log_lesen`).
+## Zahl der Aufrufe der Lesesicht-Methode [param name] (`snapshot`, `kern_status`, `log_lesen`, `besuch_log_beginn`).
 func lesesicht_aufrufe(name: StringName) -> int:
 	return _aufrufe.get(name, 0)
 
@@ -126,8 +149,13 @@ class Lesen extends LesesichtPort:
 			kopie.besitzer = e.besitzer
 			kopie.eingriff_id = e.eingriff_id
 			kopie.betrag = e.betrag
+			kopie.nutzdaten = e.nutzdaten.duplicate(true)
 			ergebnis.append(kopie)
 		return ergebnis
+
+	func besuch_log_beginn() -> int:
+		_kern()._zaehlen(&"besuch_log_beginn")
+		return _kern()._besuch_log_beginn
 
 
 ## Kommando-Port des Doubles.
