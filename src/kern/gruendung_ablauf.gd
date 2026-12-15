@@ -82,7 +82,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 	_welt_seed = gruendung.welt_seed
 	_alte_welt_verwerfen()
 	if _welt_besitz.is_valid() and _welt_fehler.is_valid():
-		gruendung.binden(_welt_besitz.call() as Besitz, _welt_fehler.call() as Fehlerzaehler)
+		gruendung.binden(_welt_besitz.call() as Besitz, _welt_fehler.call() as FehlerPort)
 	_startzustand_anlegen(gruendung)
 	gruendung.loesen()
 	if _einreihen.is_valid():
@@ -154,7 +154,7 @@ func kern_hilfen_setzen(vor_nachholen: Callable, kern_werte: Callable) -> void:
 
 
 ## Bindet die Quellen für [method Gruendung.stammobjekt_vergeben] (Story 056): [param besitz] ist
-## [code]func() -> Besitz[/code], [param fehler] ist [code]func() -> Fehlerzaehler[/code]; beide liefern die Teile
+## [code]func() -> Besitz[/code], [param fehler] ist [code]func() -> FehlerPort[/code]; beide liefern die Teile
 ## der neuen Welt und werden nach dem Verwerfen der alten Welt gerufen.
 func welt_bindung_setzen(besitz: Callable, fehler: Callable) -> void:
 	_welt_besitz = besitz

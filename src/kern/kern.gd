@@ -653,7 +653,7 @@ func welt_gruenden(gruendung: Gruendung) -> int:
 		# die Brücke braucht dafür eine Version.
 		_gruendung.kern_hilfen_setzen(_strom_bemessen, _gruendung_kern_werte)
 		_gruendung.einreihen_setzen(_plan_einreihen)
-		_gruendung.welt_bindung_setzen(besitz, _fehler_port.zaehler)
+		_gruendung.welt_bindung_setzen(besitz, fehler_port)
 		_gruendung.laden_ausgewertet(_lade_ergebnis)
 	return _gruendung.welt_gruenden(gruendung)
 
