@@ -1,7 +1,8 @@
 ## Startstelle der Fachsysteme (host/024, ADR-0003, ADR-0005): meldet eine fertige Liste von Systemen beim Kern an,
 ## ruft `Kern.starten` und danach den [Startweg]. Die Stelle baut keine Systeme und hält keinen Zustand; wer die
 ## Systeme baut (und aus welchen Regeldaten), entscheidet der Aufrufer.
-## Reihenfolge: [method Startweg.vor_start], Anmeldung, `Kern.starten`, [method Startweg.nach_start].
+## Reihenfolge: [method Startweg.vor_start], Anmeldung (dazu die [WirtschaftApi] der Wirtschaft, host/025),
+## `Kern.starten`, `Engpass.wirtschaft_setzen`, [method Startweg.nach_start].
 ## Scheitert ein Schritt, setzt die Stelle [member Host.Ergebnis.fehler] und ruft die späteren Schritte nicht.
 class_name HostStart
 extends RefCounted
@@ -22,13 +23,40 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	Startweg.vor_start(e.kern)
 	for system: Fachsystem in systeme:
 		e.kern.modul_registrieren(system)
+	_wirtschaft_anmelden(e.kern, systeme)
 	if not e.kern.starten():
 		_fehler_setzen(e, FEHLER_KERN_START, fehler_senke)
 		return false
+	_wirtschaft_an_engpass(e.kern, systeme)
 	if not Startweg.nach_start(e.kern, welt):
 		_fehler_setzen(e, FEHLER_STARTWEG, fehler_senke)
 		return false
 	return true
+
+
+# Meldet die WirtschaftApi der Wirtschaft in der Liste an, damit Fracht sie in `apis_verdrahten` holt (host/025 AC-1).
+# Ohne Wirtschaft in der Liste meldet die Stelle nichts an; `Kern.starten` lehnt die fehlende Stelle dann ab.
+static func _wirtschaft_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void:
+	var wirtschaft: Wirtschaft = _wirtschaft_suchen(systeme)
+	if wirtschaft != null:
+		kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", wirtschaft.api())
+
+
+# Setzt die WirtschaftApi an Engpass (host/025 AC-3); Engpass holt sie nicht selbst (Matrix, ADR-0005 §8).
+static func _wirtschaft_an_engpass(kern: Kern, systeme: Array[Fachsystem]) -> void:
+	var wirtschaft: Wirtschaft = _wirtschaft_suchen(systeme)
+	if wirtschaft == null:
+		return
+	for modul: Fachsystem in kern.module_in_ordnung():
+		if modul.schluessel() == &"engpass" and modul.has_method(&"wirtschaft_setzen"):
+			modul.call(&"wirtschaft_setzen", wirtschaft.api())
+
+
+static func _wirtschaft_suchen(systeme: Array[Fachsystem]) -> Wirtschaft:
+	for system: Fachsystem in systeme:
+		if system is Wirtschaft:
+			return system as Wirtschaft
+	return null
 
 
 static func _fehler_setzen(e: Host.Ergebnis, art: StringName, senke: Callable) -> void:

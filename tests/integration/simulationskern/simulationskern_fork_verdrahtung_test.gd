@@ -20,6 +20,7 @@ func _bauen(angebot_mit_fracht: bool) -> Aufbau:
 	a.fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	a.haus = Ereignisse.new(KernEinstellungen.new(), EreignisRegeln.new())
 	var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"engpass", &"EngpassApi"): EngpassDouble.new()}
+	angebot[ApiRegister.angebot_schluessel(&"wirtschaft", &"WirtschaftApi")] = WaDouble.new()
 	if angebot_mit_fracht:
 		angebot[ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi")] = a.fracht.api()
 	a.haus.apis_verdrahten(ApiRegister.new(&"ereignisse", angebot))

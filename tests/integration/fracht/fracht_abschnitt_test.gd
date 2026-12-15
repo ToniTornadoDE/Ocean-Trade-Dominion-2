@@ -22,6 +22,7 @@ func _bauen() -> Aufbau:
 		a.kern.modul_registrieren(system)
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", a.haus.api())
 	a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+	a.kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	assert_bool(a.kern.starten()).is_true()
 	return a
 

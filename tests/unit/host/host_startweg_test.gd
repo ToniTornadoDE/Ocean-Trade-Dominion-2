@@ -44,6 +44,7 @@ func _bauen(startweg: bool, mit_fracht: bool = false) -> Aufbau:
 		vorgaben[&"fracht"] = a.fracht
 		a.kern.api_anmelden(&"fracht", &"FrachtApi", a.fracht.api())
 		a.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+		a.kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	else:
 		a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtFake.new())
 	if startweg:

@@ -90,6 +90,7 @@ func zustand() -> FrachtZustand:
 ## auch an Fork-Kopien auf.
 func apis_verdrahten(register: ApiRegister) -> void:
 	_engpass = register.api(&"engpass", &"EngpassApi") as EngpassApi
+	_wirtschaft = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
 
 
 ## Test-Naht: setzt die [EngpassApi] ohne [ApiRegister]; `null` stellt den Standard wieder her.

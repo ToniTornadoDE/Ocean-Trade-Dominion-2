@@ -90,6 +90,7 @@ func test_ac3_produktive_systeme_starten_in_jeder_anmeldereihenfolge() -> void:
 		kern.api_anmelden(&"liniennetz", &"LiniennetzApi", liniennetz.api())
 		kern.api_anmelden(&"schiffe", &"SchiffeApi", schiffe.api())
 		kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+		kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 
 		assert_bool(kern.starten()).is_true()
 		assert_str(kern.startfehler()).is_empty()

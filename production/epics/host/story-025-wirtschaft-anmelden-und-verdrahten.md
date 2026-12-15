@@ -1,12 +1,12 @@
 # Story 025: Wirtschaft im Host anmelden und verdrahten
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-15 (angelegt durch producer, Planung Sprint 19; Befund aus Review oder Sprintende-Befunden von Sprint 18; Ausformulierung durch technical-director vor Beginn)
+> **Last Updated**: 2026-12-15 (AC-1 bis AC-3 umgesetzt; AC-4 offen, hängt am echten Start host/026)
 
 ## Context
 
@@ -22,10 +22,10 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** Der Host meldet Wirtschaft an der Startstelle (host/024) an.
-- [ ] **AC-2** Nach der Anmeldung holt `Fracht.apis_verdrahten` die `WirtschaftApi`; ein Test prüft, dass sie nicht null ist.
-- [ ] **AC-3** Der Host ruft `Engpass.wirtschaft_setzen` mit der `WirtschaftApi`; ein Test prüft den Aufruf.
-- [ ] **AC-4** Start mit den echten Regeldaten: E bleibt 0.
+- [x] **AC-1** Der Host meldet Wirtschaft an der Startstelle (host/024) an.
+- [x] **AC-2** Nach der Anmeldung holt `Fracht.apis_verdrahten` die `WirtschaftApi`; ein Test prüft, dass sie nicht null ist.
+- [x] **AC-3** Der Host ruft `Engpass.wirtschaft_setzen` mit der `WirtschaftApi`; ein Test prüft den Aufruf.
+- [ ] **AC-4** (offen: braucht den echten Start mit Modulhüllen und Regeldaten, host/026; Verschiebung braucht Entscheidung TD) Start mit den echten Regeldaten: E bleibt 0.
 
 ---
 
@@ -42,14 +42,22 @@
 ## Files
 
 - `src/host/**`
-- `tests/integration/host/`
+- `src/host/host_start.gd` (Wirtschaft anmelden, `Engpass.wirtschaft_setzen`)
+- `src/systeme/fracht/fracht.gd` (Sonderfreigabe: nur `apis_verdrahten`, eine Zeile `_wirtschaft = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi`)
+- `tests/integration/host/host_start_wirtschaft_test.gd` (neu)
+- `WaDouble` angemeldet in: `tests/integration/fracht/fracht_kern_anbindung_test.gd`, `fracht_abschnitt_test.gd`, `fracht_modul_registrierung_test.gd`, `fracht_regeldaten_phasen_test.gd`, `tests/integration/simulationskern/simulationskern_fork_verdrahtung_test.gd`, `tests/unit/host/host_startweg_test.gd`
 
 ## Test Evidence
 
 **Story Type**: Integration
-**Status**: [ ] offen
+**Status**: [~] `host_start_wirtschaft_test.gd` grün (3 Tests: AC-1, AC-2, AC-3, Gegenprobe); AC-4 offen
 
 ## Dependencies
 
 - Depends on: `production/epics/host/story-024-startstelle-anmelden-kern-starten-startweg.md`, `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md`, `production/epics/engpass/story-018-wert-ersatz.md`, `production/epics/fracht/story-017-wegplan-nach-laden-und-fork.md`, `production/epics/weltdaten/story-028-betriebskosten-tag-in-echten-weltdaten.md`
 - Unlocks: siehe Sprintplan `production/sprints/sprint-019.md`
+
+## Completion Notes (Teil, Stand 2026-12-15, Story bleibt In Progress)
+**Criteria**: AC-1 (`test_ac1_ac2_fracht_holt_die_wirtschaft_api`), AC-2 (derselbe, `is_same` zur Api der Wirtschaft), AC-3 (`test_ac3_host_setzt_die_wirtschaft_api_an_engpass`). AC-4 offen.
+**Eigene Entscheidungen**: `HostStart` meldet `Wirtschaft.api()` vor `Kern.starten` an (erste `Wirtschaft` der Liste) und ruft danach `wirtschaft_setzen` am Modul `engpass`. Tests, die echte Fracht starten, melden `WaDouble` an. Veraltete Doc-Kommentare an `Fracht.wirtschaft_setzen` und `Engpass.wirtschaft_setzen` ("Host meldet noch nicht an") nicht angefasst.
+**Reviewed by**: self, no independent review.

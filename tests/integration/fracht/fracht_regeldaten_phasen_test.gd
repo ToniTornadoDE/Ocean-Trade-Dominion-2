@@ -21,6 +21,7 @@ func _kern(regeln: Regeldaten, haus: Fracht) -> Kern:
 		kern.modul_registrieren(system)
 	kern.api_anmelden(&"fracht", &"FrachtApi", haus.api())
 	kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+	kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	return kern
 
 
