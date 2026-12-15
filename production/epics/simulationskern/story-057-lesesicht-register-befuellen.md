@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/gdd/simulationskern.md`
-**ADR Governing Implementation**: ADR-0005 §3 und §8 (Nachtrag 2026-12-14: optionaler Hook `lesesicht()`, ein Register je Verlauf und je Fork). **Freigabe durch den Nutzer offen.**
+**ADR Governing Implementation**: ADR-0005 §3 und §8 (Nachtrag 2026-12-14: optionaler Hook `lesesicht()`, ein Register je Verlauf und je Fork). **Vom Nutzer freigegeben am 2026-12-15, samt der Signatur `lesesicht(register)`.**
 **ADR Decision Summary**: Jedes Fachsystem liefert seine Lesesicht über einen optionalen Hook der Basisklasse `Fachsystem`; Standardrumpf null. Das Register eines Verlaufs fragt bei `sicht(schluessel)` das Modul dieses Verlaufs mit diesem Zustandsschlüssel und baut die Sicht zum Zeitpunkt des Aufrufs, ohne Zwischenspeicher. Jeder `KernFork` hat sein eigenes Register über seine eigenen Kopien. Die genaue Signatur legt diese Story fest.
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM (nur `RefCounted`, kein Engine-API nach dem Wissensstand)
 
@@ -133,7 +133,7 @@ Kein spielersichtbarer Effekt in dieser Story; kein Screenshot nötig.
 
 ## Dependencies
 
-- **Freigabe des ADR-0005-Nachtrags §3/§8 vom 2026-12-14 durch den Nutzer.** Bis dahin bleibt die Story Ready, wird aber nicht begonnen. Die Signatur `lesesicht(register)` weicht vom Vorschlag `lesesicht()` im Nachtrag ab; der Nutzer gibt beides zusammen frei.
+- Freigabe des ADR-0005-Nachtrags §3/§8 vom 2026-12-14: erteilt vom Nutzer am 2026-12-15, zusammen mit der Signatur `lesesicht(register)`.
 - Depends on: `production/epics/schiffe/story-030-lesesicht.md` für AC-11 und AC-12. AC-1 bis AC-10, AC-13 und AC-14 sind ohne schiffe/030 umsetzbar. Ist schiffe/030 beim Start nicht fertig, darf der producer AC-11 und AC-12 samt Schiffe-Hook in eine Folge-Story abspalten. Mit offenen ACs schließt diese Story nicht.
 - Baut auf: Simulationskern Story 008 (`ApiRegister`, `Kern.api_anmelden`), Story 050 (Fork), Story 051 (Gründung), Story 049 (Laden).
 - Blockiert: `production/epics/engpass/story-022-invariante-belegt.md` (AC-B1 und Invariante `belegt`) und die echte Wirkung von `schiffe/011` und `schiffe/012`.

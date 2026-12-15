@@ -1,7 +1,7 @@
 # Story 058: Folgeplan nach Kommandos und über Systemgrenzen einreihen
 
 > **Epic**: Simulationskern
-> **Status**: Blocked (Freigabe ADR-0005-Nachtrag offen)
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -21,9 +21,9 @@ Angelegt am 2026-12-14 nach dem Befund aus schiffe/015. Der Folgeplan aus Story 
 
 Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 
-**ADR Governing Implementation**: ADR-0005 §1 (Nachtrag 2026-12-14 „Folgeplan nach Kommandos und über Systemgrenzen“, Freigabe durch Nutzer offen; baut auf dem freigegebenen Nachtrag zum Folgeplan vom 2026-12-14 auf); ADR-0001 Entscheidung 1 (Terminkalender-Lauf) und Nachweis-Schritt 5
+**ADR Governing Implementation**: ADR-0005 §1 (Nachtrag 2026-12-14 „Folgeplan nach Kommandos und über Systemgrenzen“, vom Nutzer freigegeben am 2026-12-15; baut auf dem freigegebenen Nachtrag zum Folgeplan vom 2026-12-14 auf); ADR-0001 Entscheidung 1 (Terminkalender-Lauf) und Nachweis-Schritt 5
 **ADR Decision Summary**: Nach jedem Ereignis und jedem angewendeten Kommando fragt der Lauf `geplante_ereignisse()` aller angemeldeten Systeme in Systemordnung und reiht nach den Regeln aus Story 056 ein (Identität nicht in der Schlange, Schlüssel größer als der laufende). Das geschieht vor `abschluss_nach_aufruf` und vor dem Kommando-Haken.
-**ADR Version**: 2026-12-14 (ADR-0005, Nachtrag offen)
+**ADR Version**: 2026-12-14 (ADR-0005, Nachtrag freigegeben am 2026-12-15)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 **Engine Notes**: Keine Post-Cutoff-API; Ganzzahlen, vorhandener Identitätsindex der Warteschlange.
@@ -85,5 +85,5 @@ Die Lücke ist still: E steigt nicht, es fehlt nur ein Ereignis.
 
 ## Dependencies
 
-- Depends on: `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md` (Sonde für AC-8); Freigabe des Nachtrags zu ADR-0005 §1 „Folgeplan nach Kommandos und über Systemgrenzen“ vom 2026-12-14
+- Depends on: `production/epics/simulationskern/story-056-folgeplan-und-stammobjekt-bei-gruendung.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md` (Sonde für AC-8); Freigabe des Nachtrags zu ADR-0005 §1 „Folgeplan nach Kommandos und über Systemgrenzen“ vom 2026-12-14 (erteilt vom Nutzer am 2026-12-15)
 - Unlocks: `production/epics/schiffe/story-015-zuteilen-ueberfuehrung-und-wendehafen.md` (AC-14 über den echten Kern), `production/epics/schiffe/story-025-abfahrten-neu-takt-und-storno.md` (Plan nach `takt_setzen`)
