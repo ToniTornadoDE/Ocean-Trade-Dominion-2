@@ -1,12 +1,12 @@
 # Story 016: Integration: jede Maßnahme ein Kommando mit eigener ID, ohne Kosten
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze wird geprüft
 
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-6** GIVEN BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, WHEN `takt_setzen(B, 2)` als Kandidat eines Brennpunkts, `grundsatz_setzen(bei_stau, kurz_laden)` und `schiffszahl_setzen(A, 3)` ohne Brennpunkt angenommen werden, THEN gilt jedes als Maßnahme (Art, Besitzer 1, ID ≠ 0) mit genau einer eigenen Eingriffs-ID; die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und kein Logeintrag enthält mehr als ein Kommando.
-- [ ] **AC-24** GIVEN Live, WHEN in derselben Spielsekunde `takt_setzen(A, 2)` und `schiffszahl_setzen(C, 1)` gesendet werden, THEN werden beide angenommen, und `WA-Double` meldet keine Buchung. Unmittelbar danach wird `takt_setzen(A, 3)` angenommen (Rücknahme). Alle drei haben verschiedene IDs.
-- [ ] GIVEN gegenläufige Maßnahmen auf derselben Linie an zwei Brennpunkten, WHEN beide angenommen werden, THEN hat jede eine eigene ID, und die spätere setzt den Wert (Edge Case).
+- [x] **AC-6** GIVEN BM-1 mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze, WHEN `takt_setzen(B, 2)` als Kandidat eines Brennpunkts, `grundsatz_setzen(bei_stau, kurz_laden)` und `schiffszahl_setzen(A, 3)` ohne Brennpunkt angenommen werden, THEN gilt jedes als Maßnahme (Art, Besitzer 1, ID ≠ 0) mit genau einer eigenen Eingriffs-ID; die IDs sind drei aufeinanderfolgende Werte aus dem Kern-Zähler, und kein Logeintrag enthält mehr als ein Kommando.
+- [x] **AC-24** GIVEN Live, WHEN in derselben Spielsekunde `takt_setzen(A, 2)` und `schiffszahl_setzen(C, 1)` gesendet werden, THEN werden beide angenommen, und `WA-Double` meldet keine Buchung. Unmittelbar danach wird `takt_setzen(A, 3)` angenommen (Rücknahme). Alle drei haben verschiedene IDs.
+- [x] GIVEN gegenläufige Maßnahmen auf derselben Linie an zwei Brennpunkten, WHEN beide angenommen werden, THEN hat jede eine eigene ID, und die spätere setzt den Wert (Edge Case).
 
 ---
 
@@ -71,7 +71,7 @@ Mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze wird geprüft
 **Required evidence**:
 - Integration: `tests/integration/brennpunkte/brennpunkte_massnahme_id_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (4 Testfälle)
 
 ---
 
@@ -79,3 +79,19 @@ Mit echtem Kern, Liniennetz, Schiffe sowie Engpass und Grundsätze wird geprüft
 
 - Depends on: `production/epics/brennpunkte/story-013-kandidaten-und-neupruefung.md`, `production/epics/brennpunkte/story-014-sperre-ausserhalb-live.md`, `production/epics/brennpunkte/story-015-hinweis-ohne-eigenen-nachweis.md`, `production/epics/liniennetz/story-014-takt-setzen-wirkung.md`, `production/epics/engpass/story-016-grundsatz-setzen-wirkung.md`, `production/epics/schiffe/story-011-schiffszahl-setzen-pruefkette.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`
 - Unlocks: `production/epics/brennpunkte/story-018-integration-determinismus.md`
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing (none deferred)
+**Deviations**: None blocking. Advisory: Kandidat „aus der Lesesicht“ wird nicht gebaut; das Testgerüst sendet alle drei Wege gleich (Implementation Notes der Story). Engine-Helfer des /code-review lief nicht (kein Agent-Typ verfügbar); Eigenprüfung ohne Befund.
+**Test Evidence**: `tests/integration/brennpunkte/brennpunkte_massnahme_id_test.gd` (4 Tests grün; Gesamtsuite Exit 0)
+**Reviewed by**: self, no independent review
+
+- AC-6: `test_ac6_drei_massnahmen_dreier_wege_drei_aufeinanderfolgende_ids`, `test_ac6_ids_kommen_aus_dem_kern_zaehler_...`
+- AC-24: `test_ac24_gleiche_sekunde_zwei_massnahmen_ohne_buchung_und_ruecknahme_mit_neuer_id`
+- Edge Case gegenläufig: `test_gegenlaeufige_massnahmen_auf_derselben_linie_eigene_ids_spaetere_gilt`
+
+## Calls beyond the design
+- Keine Buchungs-Lesesicht der Wirtschaft im Aufbau: „keine Buchung“ heißt Konto im `BmWaDouble` unverändert und `betrag == 0` in jedem Logeintrag (`brennpunkte_massnahme_id_test.gd`) · kept 2026-12-15
+- Taktstufen sind Tabellenindizes 0 bis 3; die Tests nutzen 0, 2, 3 statt der GDD-Zahl „Stufe 2/3“ nur als Index (`brennpunkte_massnahme_id_test.gd`) · kept 2026-12-15
+- Linien A, B, C sind echte Linien über Häfen 1, 2, 3 (IDs `(1<<23)+1..3`), vier freie Schiffe des Spielers; kein BM-1-Netz, weil Liniennetz, Schiffe und Engpass echt sind · kept 2026-12-15
