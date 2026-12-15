@@ -1,12 +1,12 @@
 # Story 034: Integration: Fork mit `grundsatz_setzen` und `kai_kaufen`
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,7 +34,7 @@ Ein Fork kopiert den ganzen Schlüssel `engpass`. `EG` an Tag 12: Ein Fork führ
 
 *Aus `design/gdd/engpass-und-grundsaetze.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-32** GIVEN `EG` an Tag 12, WHEN ein Fork `grundsatz_setzen` und `kai_kaufen` ausführt und 5 Tage rechnet, THEN bleiben P, `engpass` und `kasse` des Hauptverlaufs unverändert, und der Fork startet mit bitgleicher Kopie.
+- [x] **AC-32** GIVEN `EG` an Tag 12, WHEN ein Fork `grundsatz_setzen` und `kai_kaufen` ausführt und 5 Tage rechnet, THEN bleiben P, `engpass` und `kasse` des Hauptverlaufs unverändert, und der Fork startet mit bitgleicher Kopie.
 
 ---
 
@@ -52,7 +52,7 @@ Ein Fork kopiert den ganzen Schlüssel `engpass`. `EG` an Tag 12: Ein Fork führ
 
 ## Files
 
-- `tests/integration/engpass/engpass_fork_test.gd`
+- `tests/integration/engpass/engpass_fork_test.gd` (neu, 3 Tests)
 
 ---
 
@@ -68,7 +68,7 @@ Ein Fork kopiert den ganzen Schlüssel `engpass`. `EG` an Tag 12: Ein Fork führ
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_fork_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -76,3 +76,13 @@ Ein Fork kopiert den ganzen Schlüssel `engpass`. `EG` an Tag 12: Ein Fork führ
 
 - Depends on: `production/epics/engpass/story-033-integration-speichern-laden-nachholen.md`, `production/epics/engpass/story-012-kais-setzen-wirkung.md`, `production/epics/engpass/story-016-grundsatz-setzen-wirkung.md`, `production/epics/simulationskern/story-026-fork-tiefe-kopie.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 1/1 passing (AC-32)
+**Deviations**: None. Der Kern fehlt wie in Stories 030 bis 033; der Fork besteht aus `kopieren()` von Fracht, Engpass und Schiffe, neu verdrahtet (eigenes Register, eigene ApiRegister, eigene Fehler-Ports, `nach_laden_ableiten` wie der Kern es am Fork aufruft). `kai_kaufen` ist die Teilwirkung `Engpass.kais_setzen`; `kasse` ist ein Zähler im Test (KASSE_START 50000, KAI_PREIS 1000) als Wirtschaft-Double.
+**Test Evidence**: `tests/integration/engpass/engpass_fork_test.gd` (bitgleiche Kopie; Hauptverlauf nach 5 Fork-Tagen unverändert; Hauptverlauf danach gleich dem Lauf ohne Fork). Falsifizierung: mit `f = a` statt Kopie schlug der Test fehl.
+**Reviewed by**: self, no independent review (Phasen von code-review und story-done selbst ausgeführt; kein Engine-Helfer gestartet)
+
+## Calls beyond the design
+- Fork wählt `bei_stau` = `voll_laden` und kauft an Hafen 3 einen Kai mehr; Kaufpreis und Start-Kasse sind Testwerte (`engpass_fork_test.gd`) · kept 2026-12-15 (Empfehlung)

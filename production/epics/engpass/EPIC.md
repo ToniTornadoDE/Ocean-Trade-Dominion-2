@@ -82,7 +82,7 @@ Keine.
 | 031 | Integration: Stabilität der Umsteige-Bremse über 60 Tage | Integration | Complete | ADR-0008, ADR-0005 |
 | 032 | Integration: bitgleiche Doppelläufe | Integration | Complete | ADR-0001, ADR-0008 |
 | 033 | Integration: live, Nachholen und Speichern/Laden | Integration | Complete | ADR-0002 |
-| 034 | Integration: Fork mit `grundsatz_setzen` und `kai_kaufen` | Integration | Ready | ADR-0001, ADR-0005 |
+| 034 | Integration: Fork mit `grundsatz_setzen` und `kai_kaufen` | Integration | Complete | ADR-0001, ADR-0005 |
 | 035 | Am Kai über `SchiffeLesesicht.am_kai()` statt Zahl 4 | Logic | Complete | ADR-0005 |
 
 ## Definition of Done
