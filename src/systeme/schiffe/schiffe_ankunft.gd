@@ -17,15 +17,19 @@ const FEHLER_ANKUNFT: StringName = &"schiffe_ankunft_fehlaufruf"
 var _abschnitt: SchiffeAbschnitt
 var _engpass: EngpassApi
 var _kai: SchiffeKai
+var _ende: SchiffeAusscheidenEnde
 var _fehler: Callable
 
 
 ## [param fehler] hat die Form `(art: StringName, schluessel: int) -> void` ([method Fachsystem.fehler_melden]).
 ## [param engpass] und [param kai] dürfen nicht null sein; [param kai] löscht und lädt bei `am_kai`.
-func _init(abschnitt: SchiffeAbschnitt, engpass: EngpassApi, kai: SchiffeKai, fehler: Callable) -> void:
+## [param ende] beendet das Ausscheiden (Story 024); ohne es bleibt ein ausscheidendes Schiff nach der Ankunft unverändert.
+func _init(abschnitt: SchiffeAbschnitt, engpass: EngpassApi, kai: SchiffeKai, fehler: Callable,
+		ende: SchiffeAusscheidenEnde = null) -> void:
 	_abschnitt = abschnitt
 	_engpass = engpass
 	_kai = kai
+	_ende = ende
 	_fehler = fehler
 
 
@@ -43,6 +47,9 @@ func behandeln(sicht: LiniennetzLesesicht, ereignis: Ereignis) -> void:
 		_fehler.call(FEHLER_ANKUNFT, ereignis.quelle)
 		return
 	var hafen: int = ls.haefen[index]
+	if s.ausscheidend and _ende != null:
+		_ende.beenden(s, hafen)
+		return
 	var antwort: EngpassApi.Antwort = _engpass.kai_anfragen(s.quelle, hafen)
 	s.hafen = hafen
 	s.abschnitt = index

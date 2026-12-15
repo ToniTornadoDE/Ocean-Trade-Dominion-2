@@ -22,14 +22,17 @@ var _welt: WeltLeser
 var _regeldaten: SchiffeRegeldaten
 var _engpass: EngpassApi
 var _liniennetz: LiniennetzApi
+var _ende: SchiffeAusscheidenEnde
 var _fehler: Callable
 var _zaehler: Fehlerzaehler
 
 
 ## [param fehler] hat die Form `(art: StringName, schluessel: int) -> void` ([method Fachsystem.fehler_melden]);
-## [param zaehler] fängt Fehler der Zeitformel. Die APIs dürfen nicht null sein.
+## [param zaehler] fängt Fehler der Zeitformel. Die APIs dürfen nicht null sein. [param ende] beendet das
+## Ausscheiden eines ausscheidenden Schiffs am Kai (Story 024); ohne es gibt es keinen Sonderweg.
 func _init(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRegeldaten, engpass: EngpassApi,
-		liniennetz: LiniennetzApi, fehler: Callable, zaehler: Fehlerzaehler) -> void:
+		liniennetz: LiniennetzApi, fehler: Callable, zaehler: Fehlerzaehler,
+		ende: SchiffeAusscheidenEnde = null) -> void:
 	_abschnitt = abschnitt
 	_welt = welt
 	_regeldaten = regeldaten
@@ -37,6 +40,7 @@ func _init(abschnitt: SchiffeAbschnitt, welt: WeltLeser, regeldaten: SchiffeRege
 	_liniennetz = liniennetz
 	_fehler = fehler
 	_zaehler = zaehler
+	_ende = ende
 
 
 ## Behandelt [param ereignis] (Art `liegezeit_ende`, `quelle` = Schiff, `nummer` = `planungsnummer`, `zeit` = Ende).
@@ -45,6 +49,10 @@ func behandeln(sicht: LiniennetzLesesicht, ereignis: Ereignis) -> void:
 	var s: Schiff = _abschnitt.schiff(ereignis.quelle)
 	if s == null or s.zustand != SchiffZustand.Wert.AM_KAI or ereignis.nummer != s.planungsnummer:
 		_fehler.call(FEHLER_LIEGEZEIT_ENDE, ereignis.quelle)
+		return
+	if s.ausscheidend and _ende != null:
+		_engpass.kai_freigeben(s.quelle, s.hafen)
+		_ende.beenden(s, s.hafen)
 		return
 	var ls: LiniennetzLesesicht.LinienSicht = sicht.linie(s.linie) if sicht != null else null
 	var anzahl: int = ls.haefen.size() if ls != null else 0

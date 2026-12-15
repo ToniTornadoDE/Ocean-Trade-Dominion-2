@@ -212,7 +212,7 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 			and _lesesichten != null:
 		var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
 		SchiffeLiegezeitEnde.new(_abschnitt, _welt, _regeldaten, _engpass, _liniennetz, fehler_melden,
-				zaehler).behandeln(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
+				zaehler, _ausscheiden_ende()).behandeln(_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
 		return
 	if ereignis.art == EREIGNIS_ABFAHRT and _liniennetz != null and _lesesichten != null:
 		var zaehler_a: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
@@ -223,8 +223,13 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 		fehler_melden(FEHLER_EREIGNIS, ereignis.quelle)
 		return
 	var kai: SchiffeKai = SchiffeKai.new(_abschnitt, _welt, _regeldaten, _fracht, fehler_melden)
-	SchiffeAnkunft.new(_abschnitt, _engpass, kai, fehler_melden).behandeln(
+	SchiffeAnkunft.new(_abschnitt, _engpass, kai, fehler_melden, _ausscheiden_ende()).behandeln(
 			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
+
+
+# Ende des Ausscheidens (Story 024); null, solange Fracht nicht verdrahtet ist.
+func _ausscheiden_ende() -> SchiffeAusscheidenEnde:
+	return SchiffeAusscheidenEnde.new(_fracht) if _fracht != null else null
 
 
 # Rückruf von Engpass (Story 017): löscht und lädt das Schiff, das den Kai erhalten hat. Ohne verdrahtete

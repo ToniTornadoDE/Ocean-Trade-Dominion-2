@@ -74,7 +74,7 @@ Keine.
 | 021 | Umlauf über die ganze Linie | Integration | Complete | ADR-0005 |
 | 022 | Senken anwenden: sofort unzugeteilt, `kai_verlassen`, Ladung zurück | Integration | Complete | ADR-0005 |
 | 023 | `ausscheidend` markieren und zurückholen | Integration | Complete | ADR-0005 |
-| 024 | Ausscheiden am Ende von Abschnitt oder Liegezeit | Integration | Ready | ADR-0005 |
+| 024 | Ausscheiden am Ende von Abschnitt oder Liegezeit | Integration | Complete | ADR-0005 |
 | 025 | Abfahrten neu planen bei Taktwechsel und Storno | Integration | Ready | ADR-0005 |
 | 026 | Auflösung einer Linie (`linie_aufgeloest`) | Integration | Ready | ADR-0005 |
 | 027 | Phasenreihenfolge und Kommandosekunde | Integration | Ready | ADR-0005, ADR-0001 |
