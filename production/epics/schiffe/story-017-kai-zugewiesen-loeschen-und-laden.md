@@ -1,12 +1,12 @@
 # Story 017: Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit
 
 > **Epic**: Schiffe und Reisen
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-15
 
 ## Context
 
@@ -34,9 +34,9 @@ Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen
 
 *Aus `design/gdd/schiffe-und-reisen.md`:*
 
-- [ ] **AC-25** GIVEN K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), WHEN es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, THEN kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`; `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`.
-- [ ] GIVEN ein Schiff in der Warteschlange, WHEN es den Kai über `kai_zugewiesen` erhält, THEN löscht und lädt es erst in diesem Augenblick (Zeile 10 des Zustandsübergangs), und am Wendehafen ist `richtung` die der nächsten Abfahrt.
-- [ ] GIVEN die Freigabe eines Kais mit zwei wartenden Schiffen, WHEN `kai_zugewiesen` das erste Schiff erreicht, THEN löst das Schiff im Rückruf kein `kai_anfragen` für dasselbe Paar (Besitzer, Hafen) aus, und die Tiefe des Aufrufbaums bleibt höchstens 4.
+- [x] **AC-25** GIVEN K in Richtung `hin` mit Posten 60 TEU (Ausstieg 2) und 40 TEU (Ausstieg 3), WHEN es an Zwischenhafen 2 den Kai in Sekunde t erhält und `FN-Double` 70 TEU liefert, THEN kommt in Sekunde t zuerst `ladung_abgeben` für 60 TEU, dann `ladung_holen(2, L, hin, 80)`; `ladung_teu` ist 110, `liegezeit_ende` t + 1980, und ein erst bei t + 100 eintreffender Posten führt zu keinem weiteren `ladung_holen`.
+- [x] GIVEN ein Schiff in der Warteschlange, WHEN es den Kai über `kai_zugewiesen` erhält, THEN löscht und lädt es erst in diesem Augenblick (Zeile 10 des Zustandsübergangs), und am Wendehafen ist `richtung` die der nächsten Abfahrt.
+- [x] GIVEN die Freigabe eines Kais mit zwei wartenden Schiffen, WHEN `kai_zugewiesen` das erste Schiff erreicht, THEN löst das Schiff im Rückruf kein `kai_anfragen` für dasselbe Paar (Besitzer, Hafen) aus, und die Tiefe des Aufrufbaums bleibt höchstens 4.
 
 ---
 
@@ -61,6 +61,8 @@ Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen
 
 - `src/systeme/schiffe/schiffe_kai.gd`
 - `src/systeme/schiffe/schiffe_system.gd` (Erweiterung)
+- `src/systeme/schiffe/schiffe_ankunft.gd` (Aufruf von `SchiffeKai.beginnen` bei `am_kai`, aus 016)
+- `src/systeme/schiffe/schiffe_zuteilung.gd` (Aufruf bei Zuteilung am Kai, aus 016)
 - `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd`
 
 ---
@@ -77,7 +79,7 @@ Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen
 **Required evidence**:
 - Integration: `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Vorhanden und grün (8 Tests)
 
 ---
 
@@ -87,3 +89,14 @@ Erhält ein Schiff den Kai (bei `am_kai` oder über den Rückruf `kai_zugewiesen
 - Unlocks: `story-018-ladung-pruefen-und-zurueckgeben.md`, `story-019-liegezeit-ende-und-abfahrt-reservieren.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `fracht` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `engpass` ist auf `production/epics/engpass/story-003-modulhuelle-api-und-anmeldung.md` eingeengt. Diese Story braucht nur die Schnittstelle `EngpassApi`; im Test spricht sie mit dem `EG-Double` aus Story 006. Das ganze Epic enthielt Stories, die selbst auf Stories dieses Epics warten (Engpass Story 004 auf Story 006, Engpass Story 025 auf Story 017), und schloss damit Zyklen über Epic-Grenzen.
+
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 3/3 passing, keine DEFERRED
+**Deviations**: None. Die Logik (`schiffe_kai.gd`, Verdrahtung, `liegezeit_ende` in `geplante_ereignisse`) steckte schon in 7b0b3c87 (schiffe/016); 017 ergänzt den Test der Tiefengrenze und die Files-Liste. `liegezeit_ende` behandelt schiffe/019.
+**Test Evidence**: `tests/integration/schiffe/schiffe_kai_zugewiesen_test.gd` (AC-25: `test_ac25_loescht_dann_laedt_und_plant_das_liegezeitende`; Story-AC 2: `test_wartendes_schiff_laedt_erst_bei_der_zuweisung`, `test_am_wendehafen_gilt_die_richtung_der_naechsten_abfahrt`; Story-AC 3: `test_rueckruf_loest_kein_weiteres_kai_anfragen_aus`, `test_rueckruf_haelt_die_tiefengrenze_von_vier_ein` mit gemessener Tiefe 3). Gesamtsuite: 2901 Tests, 0 Fehler, Exit 0.
+**Reviewed by**: self, no independent review (Engine-Helfer von /code-review nicht gestartet: kein Agent-Werkzeug; Engine-Review NOT ASSESSED)
+**Hinweis**: Der Test der Tiefengrenze war nicht rot startbar, weil die Logik schon committet ist.
+
+## Calls beyond the design
+- none beyond the design

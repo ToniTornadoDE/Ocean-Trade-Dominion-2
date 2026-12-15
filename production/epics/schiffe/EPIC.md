@@ -67,7 +67,7 @@ Keine.
 | 014 | Lesesicht `zuteilung_vorschau` | Logic | Complete | ADR-0005 |
 | 015 | Zuteilen: Überführung und Ankunft am Wendehafen | Integration | Complete | ADR-0005 |
 | 016 | Ereignis `ankunft` und Kai-Anfrage | Integration | Complete | ADR-0005 |
-| 017 | Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit | Integration | Ready | ADR-0005 |
+| 017 | Kai-Zuweisung, Löschen, Laden und Beginn der Liegezeit | Integration | Complete | ADR-0005 |
 | 018 | Gelieferte Ladung prüfen und überzählige Posten zurückgeben | Integration | Ready | ADR-0005, ADR-0004 |
 | 019 | Ereignis `liegezeit_ende`, Kai freigeben und Abfahrt reservieren | Integration | Ready | ADR-0005 |
 | 020 | Ereignis `abfahrt`, Reise und `planungsnummer` | Logic | Ready | ADR-0005 |

@@ -31,6 +31,39 @@ class Register extends LesesichtRegister:
 		return zeit
 
 
+## `EG-Double`, der die Tiefe des Aufrufbaums mitzählt: `kai_freigeben` ist Ebene 1, der Rückruf `kai_zugewiesen`
+## Ebene 2, jeder Aufruf des Rückrufs an Fracht oder Engpass Ebene 3.
+class TiefenEngpass extends EngpassDouble:
+	var tiefe: int = 0
+	var max_tiefe: int = 0
+
+	func kai_freigeben(schiff: int, hafen: int) -> void:
+		tiefe += 1
+		max_tiefe = maxi(max_tiefe, tiefe)
+		super.kai_freigeben(schiff, hafen)
+		tiefe -= 1
+
+	func kai_anfragen(schiff: int, hafen: int) -> Antwort:
+		max_tiefe = maxi(max_tiefe, tiefe + 2)
+		return super.kai_anfragen(schiff, hafen)
+
+
+## `FN-Double`, der die Ebene seiner Aufrufe im Baum des [TiefenEngpass] festhält.
+class TiefenFracht extends FrachtDouble:
+	var engpass: TiefenEngpass = null
+
+	func ladung_holen(hafen: int, linie: int, richtung: Linie.Richtung, frei: int) -> Array[Posten]:
+		_ebene()
+		return super.ladung_holen(hafen, linie, richtung, frei)
+
+	func ladung_abgeben(hafen: int, posten: Array[Posten]) -> void:
+		_ebene()
+		super.ladung_abgeben(hafen, posten)
+
+	func _ebene() -> void:
+		engpass.max_tiefe = maxi(engpass.max_tiefe, engpass.tiefe + 2)
+
+
 class Aufbau extends RefCounted:
 	var haus: SchiffeSystem
 	var register: Register = Register.new()
@@ -40,8 +73,14 @@ class Aufbau extends RefCounted:
 	var port: FehlerPort
 
 
-func _bauen() -> Aufbau:
+func _bauen(tiefe_messen: bool = false) -> Aufbau:
 	var a: Aufbau = Aufbau.new()
+	if tiefe_messen:
+		var eg: TiefenEngpass = TiefenEngpass.new()
+		var fn: TiefenFracht = TiefenFracht.new()
+		fn.engpass = eg
+		a.engpass = eg
+		a.fracht = fn
 	a.haus = SchiffeSystem.new(KernEinstellungen.new(), SchiffeFixture.regeldaten(), SchiffeFixture.welt_leser())
 	a.port = FehlerPort.new(a.e)
 	a.haus.fehler_port_setzen(a.port)
@@ -183,6 +222,26 @@ func test_rueckruf_loest_kein_weiteres_kai_anfragen_aus() -> void:
 	assert_int(s1.zustand).is_equal(SchiffZustand.Wert.AM_KAI)
 	assert_int(s2.zustand).is_equal(SchiffZustand.Wert.WARTET_AUF_KAI)
 	assert_int(a.e.wert).is_equal(0)
+
+
+# ADR-0005 §8: Tiefe des Aufrufbaums höchstens 4 (kai_freigeben, kai_zugewiesen, Fracht-Aufrufe), kein Wiedereintritt.
+func test_rueckruf_haelt_die_tiefengrenze_von_vier_ein() -> void:
+	var a: Aufbau = _bauen(true)
+	var eg: TiefenEngpass = a.engpass as TiefenEngpass
+	eg.kai_anfragen(5, 2)
+	var s1: Schiff = _faehrt(a, 1000)
+	var s2: Schiff = _faehrt(a, 1001)
+	a.haus.ereignis_behandeln(_ankunft(s1))
+	a.haus.ereignis_behandeln(_ankunft(s2))
+	eg.max_tiefe = 0
+	var anfragen: int = eg.anzahl(&"kai_anfragen")
+	a.register.zeit = T_ANKUNFT + 5
+	eg.kai_freigeben(5, 2)
+	assert_int(eg.max_tiefe).is_equal(3)
+	assert_int(eg.max_tiefe).is_less_equal(4)
+	assert_int(eg.anzahl(&"kai_anfragen")).is_equal(anfragen)
+	assert_int(a.fracht.anzahl(&"ladung_holen")).is_equal(1)
+	assert_int(eg.tiefe).is_equal(0)
 
 
 # AC-B1 (Austritt): lehnt der Zähler den Austritt ab (hier `n` 0), meldet Schiffe genau einmal die benannte Art mit
