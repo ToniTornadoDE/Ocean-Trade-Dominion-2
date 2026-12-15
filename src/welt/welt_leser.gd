@@ -98,6 +98,19 @@ func feld(art: StringName, id: int, feld_name: StringName) -> int:
 	return ((_felder[art] as Dictionary)[id] as Dictionary).get(feld_name, 0)
 
 
+## Betriebskosten je Tag der Schiffsklasse [param klasse] als Ganzzahl in Geld (Feld `betriebskosten_tag`,
+## Wirtschaft und Abrechnung legen den Wert fest). Eine unbekannte Klasse liefert 0 und meldet
+## `&"klasse_unbekannt"` mit der Klasse als Schlüssel an [param fehler] (Fehlerzähler E des Verlaufs);
+## ohne Port bleibt die Meldung aus, der Aufrufer prüft dann mit [method hat_kennung]. Es gibt keinen
+## stillen Standardwert: ein Aufrufer, der den Port übergibt, sieht jeden Fehlgriff.
+func betriebskosten_tag(klasse: int, fehler: FehlerPort = null) -> int:
+	if not hat_kennung(ART_KLASSE, klasse):
+		if fehler != null:
+			fehler.melden(&"klasse_unbekannt", klasse)
+		return 0
+	return feld(ART_KLASSE, klasse, &"betriebskosten_tag")
+
+
 func _kennungen_von(art: StringName) -> PackedInt64Array:
 	var liste: PackedInt64Array = _kennungen.get(art, PackedInt64Array())
 	return liste.duplicate()

@@ -48,7 +48,7 @@ func test_aenderung_der_paarliste_aendert_den_leser_nicht() -> void:
 
 # AC 2
 func test_leser_hat_keine_schreibende_methode() -> void:
-	var erlaubt: Array[String] = ["schluessel", "hat_kennung", "regionen", "haefen", "klassen", "distanz_paare", "distanz", "hat_distanz", "feld"]
+	var erlaubt: Array[String] = ["schluessel", "hat_kennung", "regionen", "haefen", "klassen", "distanz_paare", "distanz", "hat_distanz", "feld", "betriebskosten_tag"]
 	var skript: GDScript = load("res://src/welt/welt_leser.gd")
 	for m: Dictionary in skript.get_script_method_list():
 		var name: String = m["name"]
