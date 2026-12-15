@@ -7,7 +7,6 @@
 ## Klasse [Lauf] ausführt; verglichen wird über die Ausgabe.
 extends GdUnitTestSuite
 
-const REGELDATEN_PFAD: String = "res://assets/data/regeldaten/regeldaten.json"
 const SKRIPT_PFAD: String = "res://tests/integration/ereignisse/ereignisse_unabhaengigkeit_test.gd"
 const LAUFER_PFAD: String = "user://ereignisse_unabhaengigkeit_laufer.gd"
 const T0: int = 1794096000 - (1794096000 % 86400)
@@ -19,14 +18,6 @@ const PHASEN: Dictionary = {&"ereignis_planen": 3, &"ereignis_beginn": 4, &"erei
 		&"nachfrage_wandel": 5, &"fracht_entsteht": 10, &"ki_zug": 60}
 const STROM_IDS: Dictionary = {&"ereignis_planen": 40, &"ereignis_beginn": 41, &"ereignis_ende": 42}
 const LINIEN: Array[int] = [8388608, 8388609, 8388610]
-
-
-## Register, dessen Laufzeit die Spielzeit des Laufs ist.
-class ZeitRegister extends LesesichtRegister:
-	var spielzeit: Spielzeit
-
-	func laufzeit_s() -> int:
-		return spielzeit.sekunden()
 
 
 ## Hält die Folge (Sekunde, Art, Kennung) der drei Ereignisarten.
@@ -52,20 +43,16 @@ class Lauf extends RefCounted:
 	## [param eingriffe] wahr: drei Linien und aktive KI (Lauf B).
 	func rechnen(eingriffe: bool) -> void:
 		var zeit: Spielzeit = Spielzeit.new(T0)
-		var register: ZeitRegister = ZeitRegister.new()
+		var register: EreignisseAufbau.ZeitRegister = EreignisseAufbau.ZeitRegister.new()
 		register.spielzeit = zeit
 		var ziehen: Callable = func(quelle: int, art: int, index: int) -> int:
 			return Zufall.zufall_wert(WELT_SEED, quelle, art, index)
 		fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 		fracht.zufall_setzen(ziehen)
 		fracht.zufall_rein_setzen(ziehen)
-		var regionen: Dictionary[int, int] = {}
-		for h: int in FnWelt12.haefen():
-			regionen[h] = FnWelt12.region(h)
-		fracht.regionen_setzen(regionen)
+		fracht.regionen_setzen(EreignisseAufbau.regionen())
 		haus = SpyEreignisse.new(KernEinstellungen.new(), _regeln())
-		var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht.api()}
-		haus.apis_verdrahten(ApiRegister.new(&"ereignisse", angebot))
+		EreignisseAufbau.ereignisse_verdrahten(haus, fracht)
 		haus.haefen_setzen(FnWelt12.haefen())
 		haus.zufall_setzen(ziehen)
 		haus.zufall_rein_setzen(ziehen)
@@ -122,8 +109,7 @@ class Lauf extends RefCounted:
 		return s
 
 	func _regeln() -> EreignisRegeln:
-		var text: String = FileAccess.get_file_as_string(REGELDATEN_PFAD)
-		return RegeldatenLader.new().laden(text, "", "", "").ereignis_regeln
+		return EreignisseAufbau.regeln_befund().ereignis_regeln
 
 	## Ergebnis als eine Textzeile (für den Vergleich über Prozessgrenzen).
 	func zeile() -> String:

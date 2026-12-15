@@ -8,7 +8,6 @@
 ## "ereignis_planen aus" (Story 003) ist im Test der Fork, dessen Terminkalender den Termin der Planung nicht trägt.
 extends GdUnitTestSuite
 
-const REGELDATEN_PFAD: String = "res://assets/data/regeldaten/regeldaten.json"
 const T0: int = 1794096000 - (1794096000 % 86400)
 const TAG_S: int = 86400
 const WELT_SEED: int = 20261214
@@ -24,14 +23,6 @@ const VORLAUF_S: int = 176400
 const MESS_SCHRITT_S: int = 43200
 
 
-## Register, dessen Laufzeit die Spielzeit des Laufs ist.
-class ZeitRegister extends LesesichtRegister:
-	var spielzeit: Spielzeit
-
-	func laufzeit_s() -> int:
-		return spielzeit.sekunden()
-
-
 ## Der gemeinsame Zwischenstand eines Verlaufs: echte Systeme, Zufallszustand und Terminkalender.
 class Stand extends RefCounted:
 	var verlauf: KernFork.Verlauf = KernFork.Verlauf.new()
@@ -39,18 +30,17 @@ class Stand extends RefCounted:
 	var haus: Ereignisse
 	var ki: KiStub
 	var zufall: ZufallZustand = ZufallZustand.new()
-	var register: ZeitRegister = ZeitRegister.new()
+	var register: EreignisseAufbau.ZeitRegister = EreignisseAufbau.ZeitRegister.new()
 
 
 func _regeln() -> EreignisRegeln:
-	var befund: LadeBefund = RegeldatenLader.new().laden(FileAccess.get_file_as_string(REGELDATEN_PFAD), "", "", "")
+	var befund: LadeBefund = EreignisseAufbau.regeln_befund()
 	assert_bool(befund.ist_gueltig()).override_failure_message("Regeldaten laden: ungueltig").is_true()
 	return befund.ereignis_regeln
 
 
 func _verdrahten(fracht: Fracht, haus: Ereignisse) -> void:
-	haus.apis_verdrahten(ApiRegister.new(&"ereignisse",
-			{ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): fracht.api()}))
+	EreignisseAufbau.ereignisse_verdrahten(haus, fracht)
 
 
 # Hauptverlauf im Zwischenstand: Weltplan in T0 gegründet, KI-Züge täglich um 12:00, gerechnet bis [param bis_s].
@@ -74,10 +64,7 @@ func _stand(bis_s: int) -> Stand:
 	s.fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	s.fracht.zufall_setzen(ziehen)
 	s.fracht.zufall_rein_setzen(rein)
-	var regionen: Dictionary[int, int] = {}
-	for h: int in FnWelt12.haefen():
-		regionen[h] = FnWelt12.region(h)
-	s.fracht.regionen_setzen(regionen)
+	s.fracht.regionen_setzen(EreignisseAufbau.regionen())
 	s.haus = Ereignisse.new(KernEinstellungen.new(), _regeln())
 	_verdrahten(s.fracht, s.haus)
 	s.haus.haefen_setzen(FnWelt12.haefen())

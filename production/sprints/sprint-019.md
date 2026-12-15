@@ -81,7 +81,7 @@ Eine Bahn je Dateibereich; keine zwei Bahnen schreiben dieselbe Datei. Das Versc
 | S19-A5 | Brennpunkte-GDD klären (Befund brennpunkte/010): AC-8 (`takt_unveraendert` in der Lesesicht) gegen AC-17; Folge für Story 013 | general-purpose als game-designer | wie S19-A3 |
 | S19-A6 | ADR-Nachtrag zu `wert_ersatz` (§8) entwerfen, Vorlage für V4 | technical-director | `git status` in `docs/` |
 | S19-A7 | ADR-0005-§7-Nachtrag entwerfen: `LogEintrag.nutzdaten` (Kopie) und `KernStatus.besuch_log_beginn`; Kern-Double erweitern erst nach V2 | technical-director | `git status` in `docs/` |
-| S19-A8 | Helfer unter `tests/support/` für das doppelte Test-Setup | godot-gdscript-specialist (Bahn K) | S19-04 |
+| S19-A8 | [x] Helfer unter `tests/support/` für das doppelte Test-Setup (erledigt 2026-12-15: `ereignisse_aufbau.gd`, vier Ereignisse-Integrationstests umgestellt) | godot-gdscript-specialist (Bahn K) | S19-04 |
 | S19-A9 | `ereignisse/014` AC-17 mit echter KI wiederholen | qa-tester | Stories im Epic KI-Reederei (`/create-stories ki`); in Sprint 19 nicht möglich |
 | S19-A10 | `simulationskern/043`: Chrome-, Safari- und Referenzwerte nach `058` neu aufnehmen | qa-tester | S19-05, V5 |
 | S19-A11 | QA-Plan, Smoke-Check, `/team-qa sprint` | qa-lead | vor Sprintende |

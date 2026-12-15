@@ -7,7 +7,6 @@
 ## [Ereignisstrom] (dessen Einträge belegt Story 009, AC-21).
 extends GdUnitTestSuite
 
-const REGELDATEN_PFAD: String = "res://assets/data/regeldaten/regeldaten.json"
 const T0: int = 1794096000 - (1794096000 % 86400)
 const S: int = T0
 const Z_S: int = T0 + 86400
@@ -31,14 +30,6 @@ class SpyEreignisse extends Ereignisse:
 		folge.append("%s/%d/%d" % [ereignis.art, ereignis.nummer, ereignis.zeit])
 
 
-## Register, dessen Laufzeit die Spielzeit des Laufs ist.
-class ZeitRegister extends LesesichtRegister:
-	var spielzeit: Spielzeit
-
-	func laufzeit_s() -> int:
-		return spielzeit.sekunden()
-
-
 class Aufbau extends RefCounted:
 	var fracht: Fracht
 	var haus: SpyEreignisse
@@ -47,12 +38,12 @@ class Aufbau extends RefCounted:
 	var lauf: EreignisLauf
 	var stub: ZwStub = ZwStub.new()
 	var zeit: Spielzeit
-	var register: ZeitRegister
+	var register: EreignisseAufbau.ZeitRegister
 	var gesehen: Dictionary = {}
 
 
 func _regeln() -> EreignisRegeln:
-	var befund: LadeBefund = RegeldatenLader.new().laden(FileAccess.get_file_as_string(REGELDATEN_PFAD), "", "", "")
+	var befund: LadeBefund = EreignisseAufbau.regeln_befund()
 	assert_bool(befund.ist_gueltig()).override_failure_message("Regeldaten laden: ungueltig").is_true()
 	return befund.ereignis_regeln
 
@@ -61,18 +52,14 @@ func _regeln() -> EreignisRegeln:
 func _bauen(start_s: int) -> Aufbau:
 	var a: Aufbau = Aufbau.new()
 	a.zeit = Spielzeit.new(start_s)
-	a.register = ZeitRegister.new()
+	a.register = EreignisseAufbau.ZeitRegister.new()
 	a.register.spielzeit = a.zeit
 	a.fracht = Fracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	a.fracht.zufall_setzen(a.stub.zufall_wert)
 	a.fracht.zufall_rein_setzen(a.stub.zufall_wert)
-	var regionen: Dictionary[int, int] = {}
-	for h: int in FnWelt12.haefen():
-		regionen[h] = FnWelt12.region(h)
-	a.fracht.regionen_setzen(regionen)
+	a.fracht.regionen_setzen(EreignisseAufbau.regionen())
 	a.haus = SpyEreignisse.new(KernEinstellungen.new(), _regeln())
-	var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): a.fracht.api()}
-	a.haus.apis_verdrahten(ApiRegister.new(&"ereignisse", angebot))
+	EreignisseAufbau.ereignisse_verdrahten(a.haus, a.fracht)
 	a.haus.haefen_setzen(FnWelt12.haefen())
 	a.haus.zufall_setzen(a.stub.zufall_wert)
 	var systeme: Array[Fachsystem] = [a.fracht, a.haus]

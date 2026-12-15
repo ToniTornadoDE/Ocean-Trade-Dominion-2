@@ -49,14 +49,6 @@ class SpyEreignisse extends Ereignisse:
 			protokoll.ablauf.append("beginn")
 
 
-## Register, dessen Laufzeit die Spielzeit des Laufs ist.
-class ZeitRegister extends LesesichtRegister:
-	var spielzeit: Spielzeit
-
-	func laufzeit_s() -> int:
-		return spielzeit.sekunden()
-
-
 class Aufbau extends RefCounted:
 	var fracht: SpyFracht
 	var haus: SpyEreignisse
@@ -82,7 +74,7 @@ func _regeln(aendern: bool = false) -> EreignisRegeln:
 		e.erase("abdruck")
 		e["abdruck"] = Abdruck.rechnen(e)
 		text = JSON.stringify(roh)
-	var befund: LadeBefund = RegeldatenLader.new().laden(text, "", "", "")
+	var befund: LadeBefund = EreignisseAufbau.regeln_befund(text)
 	assert_bool(befund.ist_gueltig()).override_failure_message("Regeldaten laden: ungueltig").is_true()
 	return befund.ereignis_regeln
 
@@ -94,7 +86,7 @@ func _bauen(regeln: EreignisRegeln, haefen: Array[int], fracht_leer: bool) -> Au
 	a.schlange = EreignisWarteschlange.new()
 	a.stub = ZwStub.new()
 	var zeit: Spielzeit = Spielzeit.new(T0)
-	var register: ZeitRegister = ZeitRegister.new()
+	var register: EreignisseAufbau.ZeitRegister = EreignisseAufbau.ZeitRegister.new()
 	register.spielzeit = zeit
 	a.fracht = SpyFracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
 	a.fracht.protokoll = a.protokoll
@@ -106,15 +98,11 @@ func _bauen(regeln: EreignisRegeln, haefen: Array[int], fracht_leer: bool) -> Au
 			a.fracht.zustand().aufkommen_setzen(h, 100)
 			a.fracht.zustand().anziehung_setzen(h, 100)
 	else:
-		var regionen: Dictionary[int, int] = {}
-		for h: int in FnWelt12.haefen():
-			regionen[h] = FnWelt12.region(h)
-		a.fracht.regionen_setzen(regionen)
+		a.fracht.regionen_setzen(EreignisseAufbau.regionen())
 		a.fracht.startzustand_anlegen(Gruendung.new(), register)
 	a.haus = SpyEreignisse.new(KernEinstellungen.new(), regeln)
 	a.haus.protokoll = a.protokoll
-	var angebot: Dictionary = {ApiRegister.angebot_schluessel(&"fracht", &"FrachtApi"): a.fracht.api()}
-	a.haus.apis_verdrahten(ApiRegister.new(&"ereignisse", angebot))
+	EreignisseAufbau.ereignisse_verdrahten(a.haus, a.fracht)
 	a.haus.haefen_setzen(haefen)
 	a.haus.zufall_setzen(a.stub.zufall_wert)
 	a.haus.zustand().quelle = W
