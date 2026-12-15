@@ -4,10 +4,11 @@
 ## Instanzbasiert: Abschnitt, Welt, Regeldaten, [EngpassApi], [LiniennetzApi] und der Fehlerweg kommen von außen;
 ## Zufall und Uhr kommen nicht vor, die Zeit steht im Ereignis. Die Reihenfolge ist fest: zuerst `kai_freigeben`
 ## (das kann über den Rückruf `kai_zugewiesen` ein anderes Schiff laden), dann der Wechsel des Zustands. Am
-## Zwischenhafen legt das Schiff in derselben Sekunde ab (Fährt, ohne Reservierung). Am Wendehafen wechselt zuerst
-## die Richtung, dann folgt genau ein `abfahrt_reservieren` für die neue Richtung: bei `t_abfahrt` gleich der
-## Sekunde des Ereignisses ist das Schiff Fährt, sonst Wartet auf Abfahrt (auf Reede, kein Kai). Das Ereignis
-## `abfahrt` selbst und `abfahrt_erfolgt` gehören zu Story 020. Ein Fehlaufruf (unbekanntes Schiff, falscher
+## Zwischenhafen ist das Schiff danach Wartet auf Abfahrt mit `t_abfahrt` gleich der Sekunde des Ereignisses, ohne
+## Reservierung. Am Wendehafen wechselt zuerst die Richtung, dann folgt genau ein `abfahrt_reservieren` für die
+## neue Richtung; das Schiff ist Wartet auf Abfahrt (auf Reede, kein Kai) mit der reservierten Zeit. Abgelegt wird
+## immer über das Ereignis `abfahrt` in Phase 30 (Story 020, [SchiffeAbfahrt]), auch bei `t_abfahrt` gleich jetzt
+## (Entscheidung des Koordinators 2026-12-15, nach GDD Regel 11 und ADR-0005 §5). Ein Fehlaufruf (unbekanntes Schiff, falscher
 ## Zustand, veraltete Nummer, Hafen außerhalb der Folge, fehlende Distanz oder Geschwindigkeit) lässt das Schiff
 ## unverändert, gibt keinen Kai frei und meldet [constant FEHLER_LIEGEZEIT_ENDE].
 class_name SchiffeLiegezeitEnde
@@ -59,14 +60,12 @@ func behandeln(sicht: LiniennetzLesesicht, ereignis: Ereignis) -> void:
 		return
 	_engpass.kai_freigeben(s.quelle, s.hafen)
 	if not wende:
-		_ablegen(s, ereignis.zeit, reise_s)
+		s.zustand = SchiffZustand.Wert.WARTET_AUF_ABFAHRT
+		s.t_abfahrt = ereignis.zeit
 		return
 	s.richtung = richtung
 	var reservierung: LiniennetzApi.Reservierung = _liniennetz.abfahrt_reservieren(s.linie, richtung, ereignis.zeit)
 	s.t_abfahrt = reservierung.t_abfahrt
-	if reservierung.t_abfahrt <= ereignis.zeit:
-		_ablegen(s, ereignis.zeit, reise_s)
-		return
 	s.zustand = SchiffZustand.Wert.WARTET_AUF_ABFAHRT
 
 
@@ -85,12 +84,3 @@ func _reise_s(s: Schiff, ziel_hafen: int) -> int:
 	if geschw <= 0 or not _welt.hat_distanz(s.hafen, ziel_hafen):
 		return 0
 	return SchiffeFormeln.reise_s(_welt.distanz(s.hafen, ziel_hafen), geschw, _regeldaten.zeit_faktor_pm, _zaehler)
-
-
-# Legt in der Sekunde [param zeit] ab: Fährt auf dem Abschnitt; `ankunft` plant sich aus `t_ankunft` und dem Zähler.
-func _ablegen(s: Schiff, zeit: int, reise_s: int) -> void:
-	s.zustand = SchiffZustand.Wert.FAEHRT
-	s.t_start = zeit
-	s.t_ankunft = zeit + reise_s
-	s.t_abfahrt = Schiff.KEINE_ZEIT
-	s.reise_vergeben()

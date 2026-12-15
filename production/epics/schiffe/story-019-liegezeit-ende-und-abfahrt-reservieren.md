@@ -103,6 +103,7 @@ Am Ende der Liegezeit gibt das Schiff den Kai frei (`kai_freigeben`). Am Zwische
 **Reviewed by**: self, no independent review (Engine-Helfer nicht startbar in dieser Bahn)
 
 ## Calls beyond the design
-- Ablegen (Fährt) setzt hier schon `t_start`, `t_ankunft` (`reise_s` zum Nachbarhafen), zählt `reisezaehler` hoch und löscht `t_abfahrt`; die Ereignisse `abfahrt` und `abfahrt_erfolgt` bleiben Story 020 (`schiffe_liegezeit_ende.gd`) · kept 2026-12-15
+- (ersetzt am 2026-12-15, siehe letzter Vermerk) Ablegen (Fährt) setzte hier schon `t_start`, `t_ankunft` (`reise_s` zum Nachbarhafen), zählt `reisezaehler` hoch und löscht `t_abfahrt`; die Ereignisse `abfahrt` und `abfahrt_erfolgt` bleiben Story 020 (`schiffe_liegezeit_ende.gd`) · kept 2026-12-15
 - Fehlende Distanz oder Geschwindigkeit: Fehlaufruf `schiffe_liegezeit_ende_fehlaufruf`, Kai bleibt belegt, Schiff Am Kai (`schiffe_liegezeit_ende.gd`) · kept 2026-12-15
 - Neue Konstante `Schiff.KEINE_ZEIT` statt `Linie.KEINE` in der neuen Klasse (Scan fremder Klassen) · kept 2026-12-15
+- Vermerk 2026-12-15 (Entscheidung des Koordinators, nach GDD Regel 11, AC-23, AC-37 und ADR-0005): Nach `liegezeit_ende` ist das Schiff immer Wartet auf Abfahrt mit `t_abfahrt >= jetzt` (Zwischenhafen: jetzt, ohne Reservierung); das Ablegen läuft nur über `abfahrt` (Story 020). Das frühere „Fährt sofort“ entfällt; Zeilen 13 und 14 der Zustandstabelle sind angepasst (`schiffe_liegezeit_ende.gd`) · kept 2026-12-15

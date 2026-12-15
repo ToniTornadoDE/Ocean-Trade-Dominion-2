@@ -1,5 +1,5 @@
 ## Prüft `liegezeit_ende` (Schiffe und Reisen Story 019, GDD Regeln 9 und 11, AC-24, AC-35 Zeilen 13 bis 15):
-## Kai freigeben, am Zwischenhafen sofort Fährt, am Wendehafen Richtungswechsel und genau ein
+## Kai freigeben, am Zwischenhafen und Wendehafen Wartet auf Abfahrt (Ablegen über `abfahrt`), am Wendehafen Richtungswechsel und genau ein
 ## `abfahrt_reservieren`. Aufbau wie in Story 017: Linie L über die Häfen 1, 2, 3, `EG-Double` mit einem Kai je
 ## Hafen, ein Liniennetz-Fake mit einstellbarer Abfahrtszeit, echtes [SchiffeSystem]; der Kern ist nicht beteiligt.
 extends GdUnitTestSuite
@@ -32,6 +32,10 @@ class Register extends LesesichtRegister:
 class ReservierFake extends "res://tests/fixtures/schiffe/liniennetz_api_fake.gd":
 	var t_abfahrt: int = 0
 	var aufrufe: Array[Dictionary] = []
+	var erfolge: Array[int] = []
+
+	func abfahrt_erfolgt(_linie: int, _richtung: Linie.Richtung, t_jetzt: int) -> void:
+		erfolge.append(t_jetzt)
 
 	func abfahrt_reservieren(linie: int, richtung: Linie.Richtung, t_bereit: int) -> Reservierung:
 		aufrufe.append({"linie": linie, "richtung": richtung, "t_bereit": t_bereit})
@@ -111,44 +115,53 @@ func test_ac24_wendehafen_spaetere_abfahrt_wartet_ohne_kai() -> void:
 	assert_int(a.e.wert).is_equal(0)
 
 
-# Zeile 13: Zwischenhafen: `kai_freigeben`, in derselben Sekunde Fährt, ohne `abfahrt_reservieren`.
-func test_zwischenhafen_faehrt_sofort_ohne_reservierung() -> void:
+# Zeile 13: Zwischenhafen: `kai_freigeben`, Wartet auf Abfahrt mit `t_abfahrt` gleich jetzt, ohne `abfahrt_reservieren`;
+# Abgelegt wird erst über `abfahrt` in Phase 30 derselben Sekunde (Entscheidung 2026-12-15, GDD Regel 11, AC-23).
+func test_zwischenhafen_wartet_auf_abfahrt_in_derselben_sekunde() -> void:
 	var a: Aufbau = _bauen()
 	var s: Schiff = _am_kai(a, 1000, 2, 1, Linie.Richtung.HIN)
 	var reisezaehler: int = s.reisezaehler
 	a.haus.ereignis_behandeln(_ende(s))
-	assert_int(s.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
+	assert_int(s.zustand).is_equal(SchiffZustand.Wert.WARTET_AUF_ABFAHRT)
 	assert_int(a.engpass.anzahl(&"kai_freigeben")).is_equal(1)
 	assert_int(a.netz.aufrufe.size()).is_equal(0)
 	assert_int(s.richtung).is_equal(Linie.Richtung.HIN)
-	assert_int(s.t_start).is_equal(T_ENDE)
-	var reise: int = SchiffeFormeln.reise_s(SchiffeFixture.welt_leser().distanz(2, 3),
-			SchiffeFixture.welt_leser().feld(WeltLeser.ART_KLASSE, 1, &"geschwindigkeit"),
-			SchiffeFixture.regeldaten().zeit_faktor_pm, Fehlerzaehler.new())
-	assert_int(reise).is_greater(0)
-	assert_int(s.t_ankunft).is_equal(T_ENDE + reise)
-	assert_int(s.reisezaehler).is_equal(reisezaehler + 1)
+	assert_int(s.t_abfahrt).is_equal(T_ENDE)
+	assert_int(s.reisezaehler).is_equal(reisezaehler)
 	var liste: Array[Ereignis] = a.haus.geplante_ereignisse()
 	assert_int(liste.size()).is_equal(1)
-	assert_str(String(liste[0].art)).is_equal("ankunft")
-	assert_int(liste[0].zeit).is_equal(s.t_ankunft)
+	assert_str(String(liste[0].art)).is_equal("abfahrt")
+	assert_int(liste[0].zeit).is_equal(T_ENDE)
+	assert_int(liste[0].nummer).is_equal(s.planungsnummer)
+	assert_int(a.e.wert).is_equal(0)
+	# AC-23: das `abfahrt` derselben Sekunde legt ab; die Reise ist begonnen, `ankunft` ist geplant.
+	a.haus.ereignis_behandeln(liste[0])
+	assert_int(s.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
+	assert_int(s.t_start).is_equal(T_ENDE)
+	assert_int(s.reisezaehler).is_equal(reisezaehler + 1)
+	assert_str(String(a.haus.geplante_ereignisse()[0].art)).is_equal("ankunft")
 	assert_int(a.e.wert).is_equal(0)
 
 
 # Zeile 14: Wendehafen, `t_abfahrt` gleich der aktuellen Sekunde: Richtung gewechselt, Reservierung für die neue
-# Richtung, Fährt.
-func test_wendehafen_abfahrt_jetzt_faehrt_in_neuer_richtung() -> void:
+# Richtung, Wartet auf Abfahrt; `abfahrt` derselben Sekunde legt ab und ruft genau einmal `abfahrt_erfolgt`.
+func test_wendehafen_abfahrt_jetzt_wartet_und_legt_ueber_abfahrt_ab() -> void:
 	var a: Aufbau = _bauen()
 	var s: Schiff = _am_kai(a, 1000, 3, 2, Linie.Richtung.HIN)
 	a.haus.ereignis_behandeln(_ende(s))
-	assert_int(s.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
+	assert_int(s.zustand).is_equal(SchiffZustand.Wert.WARTET_AUF_ABFAHRT)
 	assert_int(s.richtung).is_equal(Linie.Richtung.ZURUECK)
+	assert_int(s.t_abfahrt).is_equal(T_ENDE)
 	assert_int(a.netz.aufrufe.size()).is_equal(1)
 	assert_int(a.netz.aufrufe[0]["richtung"] as int).is_equal(Linie.Richtung.ZURUECK)
 	assert_int(a.netz.aufrufe[0]["linie"] as int).is_equal(L)
 	assert_int(a.netz.aufrufe[0]["t_bereit"] as int).is_equal(T_ENDE)
+	assert_int(a.netz.erfolge.size()).is_equal(0)
+	a.haus.ereignis_behandeln(a.haus.geplante_ereignisse()[0])
+	assert_int(s.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
 	assert_int(s.t_start).is_equal(T_ENDE)
 	assert_int(s.t_ankunft).is_greater(T_ENDE)
+	assert_int(a.netz.erfolge.size()).is_equal(1)
 	assert_int(a.e.wert).is_equal(0)
 
 
@@ -175,12 +188,12 @@ func test_wendehafen_spaetere_abfahrt_belegt_keinen_kai() -> void:
 
 
 # Ein Schiff, das ganz oder teilweise leer ablegt, ändert nichts am Ablauf (Posten bleiben, wie sie sind).
-func test_leeres_schiff_legt_ab() -> void:
+func test_leeres_schiff_wartet_auf_abfahrt() -> void:
 	var a: Aufbau = _bauen()
 	var s: Schiff = _am_kai(a, 1000, 2, 1, Linie.Richtung.HIN)
 	s.posten = []
 	a.haus.ereignis_behandeln(_ende(s))
-	assert_int(s.zustand).is_equal(SchiffZustand.Wert.FAEHRT)
+	assert_int(s.zustand).is_equal(SchiffZustand.Wert.WARTET_AUF_ABFAHRT)
 	assert_int(a.e.wert).is_equal(0)
 
 

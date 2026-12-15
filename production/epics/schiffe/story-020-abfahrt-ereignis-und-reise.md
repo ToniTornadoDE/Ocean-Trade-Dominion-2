@@ -1,7 +1,7 @@
 # Story 020: Ereignis `abfahrt`, Reise und `planungsnummer`
 
 > **Epic**: Schiffe und Reisen
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -63,6 +63,9 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 - `src/systeme/schiffe/schiffe_system.gd` (`geplante_ereignisse` plant `abfahrt` für Wartet auf Abfahrt; `ereignis_behandeln` leitet `abfahrt` weiter)
 - `tests/unit/schiffe/schiffe_abfahrt_test.gd`
 - `tests/unit/schiffe/schiffe_abfahrt_test.gd.uid`
+- `src/systeme/schiffe/schiffe_liegezeit_ende.gd` (Entscheidung 2026-12-15: immer Wartet auf Abfahrt)
+- `tests/integration/schiffe/schiffe_liegezeit_ende_test.gd`
+- `production/epics/schiffe/story-019-liegezeit-ende-und-abfahrt-reservieren.md` (Vermerk)
 
 ---
 
@@ -88,9 +91,10 @@ Das Ereignis `abfahrt` legt das Schiff ab: Es beginnt eine Reise über den näch
 - Unlocks: `story-021-umlauf-durchlauf.md`, `story-025-abfahrten-neu-takt-und-storno.md`
 - Vermerk 2026-12-13 (technical-director): Die Abhängigkeit auf das ganze Epic `liniennetz` ist auf die Stories eingeengt, die diese Story wirklich braucht (API, Lesesicht, Meldung oder fertiges System laut Klammerangabe). Das ganze Epic enthielt Stories, die selbst wieder auf diese Story warten, und schloss damit einen Zyklus im Abhängigkeitsgraphen.
 
-## Completion Notes (Stand 2026-12-15, Status bleibt In Progress)
-**Criteria**: 4/4 mit Tests belegt (AC-27 `test_ac27_veraltete_nummer_tut_nichts`; AC-42 Teil 1 `test_ac42_erschoepfter_zaehler_ist_fehlaufruf`; AC-42 Teil 2 `test_ac42_zeitgrenze_genau_und_darueber`; Wendehafen/Zwischenhafen `test_ac24_ablegen_am_wendehafen_meldet_abfahrt_erfolgt`, `test_zwischenhafen_ruft_kein_abfahrt_erfolgt`; Plan `test_geplante_ereignisse_plant_abfahrt_fuer_wartende`). AC-24 zweiter Teil (T+22800, `t_ankunft` T+37800) belegt.
-**Offener Widerspruch (nicht gelöst, Entscheidung des Koordinators)**: Story 019 setzt bei `t_abfahrt == jetzt` und am Zwischenhafen direkt Fährt und plant kein `abfahrt`. GDD Regel 11 ("Jede Abfahrt läuft über das Ereignis `abfahrt` in Phase 30"), AC-23 (5 `abfahrt` bei 5 `liegezeit_ende`), AC-37 und ADR-0005 (Reservieren in Phase 20 führt zur Abfahrt in Phase 30 derselben Sekunde) verlangen das Ereignis auch dort. Folge: Beim sofortigen Ablegen am Wendehafen fehlt `abfahrt_erfolgt` (GDD Regel 12, AC-20, AC-26). Die Story-Notiz ("wurde es schon in 019 Fährt") deckt den Zustand, nicht die Planung.
+## Completion Notes
+**Completed**: 2026-12-15
+**Criteria**: 4/4 passing (AC-27 `test_ac27_veraltete_nummer_tut_nichts`; AC-42 Teil 1 `test_ac42_erschoepfter_zaehler_ist_fehlaufruf`; AC-42 Teil 2 `test_ac42_zeitgrenze_genau_und_darueber`; Wendehafen/Zwischenhafen `test_ac24_ablegen_am_wendehafen_meldet_abfahrt_erfolgt`, `test_zwischenhafen_ruft_kein_abfahrt_erfolgt`; Plan `test_geplante_ereignisse_plant_abfahrt_fuer_wartende`). AC-24 zweiter Teil (T+22800, `t_ankunft` T+37800) belegt. Das Ablegen bei `t_abfahrt == jetzt` und am Zwischenhafen läuft über `abfahrt` (`tests/integration/schiffe/schiffe_liegezeit_ende_test.gd`, Zeilen 13 und 14, AC-23 Kette `liegezeit_ende` dann `abfahrt`).
+**Deviations**: Vermerk 2026-12-15 (Entscheidung des Koordinators, nach GDD Regel 11, AC-23, AC-37 und ADR-0005): Story-Notiz „wurde es schon in Story 019 Fährt“ entfällt; 019 setzt immer Wartet auf Abfahrt, `abfahrt` legt ab und ruft `abfahrt_erfolgt` genau einmal (nur am Wendehafen). `schiffe_liegezeit_ende.gd` und sein Test mussten dafür geändert werden.
 **Test Evidence**: tests/unit/schiffe/schiffe_abfahrt_test.gd
 **Reviewed by**: self, no independent review (Engine-Helfer nicht startbar in dieser Bahn)
 
