@@ -21,6 +21,8 @@ var engpass_regeldaten: EngpassRegeldaten = null
 var fracht_regeln: FrachtRegeln = null
 var liniennetz_regeldaten: LiniennetzRegeldaten = null
 var wirtschaft_regeldaten: WirtschaftRegeldaten = null
+## Geprüfte Regeldaten von Reederei-Identität (Abschnitt `identitaet`, `spieler_heimathafen`); `null` wie die übrigen.
+var identitaet_regeldaten: IdentitaetRegeldaten = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

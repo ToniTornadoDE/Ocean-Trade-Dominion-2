@@ -20,6 +20,7 @@ const ERLAUBT: Dictionary = {
 	"brennpunkte": ["SchiffeApi", "LiniennetzApi", "EngpassApi"],
 	"engpass": ["SchiffeApi", "WirtschaftApi"],
 	"ereignisse": ["FrachtApi"],
+	"identitaet": [],
 	"fracht": ["EngpassApi", "WirtschaftApi", "LadeRegeln", "LiniennetzApi"],
 	"liniennetz": ["FrachtApi", "SchiffeApi"],
 	"schiffe": ["LiniennetzApi", "FrachtApi", "EngpassApi", "UmlaufQuelle"],

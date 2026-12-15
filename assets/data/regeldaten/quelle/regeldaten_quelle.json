@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "6",
+ "regeldaten_version": "7",
  "welt": {
   "regionen": [
    {
@@ -690,5 +690,8 @@
   "tilgung_pm": "300",
   "rahmen_pm": "500",
   "perioden_max": "14"
+ },
+ "identitaet": {
+  "spieler_heimathafen": "1"
  }
 }

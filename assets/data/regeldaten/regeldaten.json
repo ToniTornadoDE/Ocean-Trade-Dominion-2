@@ -242,6 +242,10 @@
 		"teu_je_punkt": "120",
 		"wachstum_pm": "50"
 	},
+	"identitaet": {
+		"abdruck": "6249bdc124b771d05e11fafe11538551b9477e93d3e98e05f69d94d06288562c",
+		"spieler_heimathafen": "1"
+	},
 	"liniennetz": {
 		"abdruck": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
 		"abstaende_fenster": "6",
@@ -255,7 +259,7 @@
 			"21600"
 		]
 	},
-	"regeldaten_version": "6",
+	"regeldaten_version": "7",
 	"schiffe": {
 		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
 		"anteil_schiffe_pm": "700",

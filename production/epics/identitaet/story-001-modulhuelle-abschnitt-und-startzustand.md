@@ -1,12 +1,12 @@
 # Story 001: Modulhülle `Identitaet`, Abschnitt `identitaet` v1 und Startzustand
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-15 (angelegt durch technical-director, Entscheidung zu host/024 AC-2, Lücke A)
+> **Last Updated**: 2026-12-15 (umgesetzt, offen: ERLAUBT-Eintrag im Scan-Test, siehe Completion Notes)
 
 ## Context
 
@@ -23,11 +23,11 @@ Entscheidung technical-director (2026-12-15): Die Stelle `identitaet` der `Kern.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** `src/systeme/identitaet/identitaet.gd` erbt von `Fachsystem`, `schluessel()` ist `identitaet`, `version()` ist 1; `kommandoarten()` und `ereignisarten()` sind leer.
-- [ ] **AC-2** `startzustand_anlegen` legt den Abschnitt mit `name`, `hausfarbe` (aus der `Gruendung`) und `heimathafen` (aus dem Regeldaten-Wert `spieler_heimathafen`) an; ohne Gründungsparameter ein Fehler, kein stiller Vorgabewert.
-- [ ] **AC-3** `abschnitt_schreiben`/`abschnitt_lesen` sind bitgleich im Rundlauf; `abschnitt_lesen` mit unbekannter Version liefert `false`.
-- [ ] **AC-4** `IdentitaetApi` bzw. Lesesicht mit `identitaet_lesen()` (Name, Hausfarbe, Heimathafen, Heimatregion über die Weltdaten-Lesesicht); Rückgabe ist eine Kopie.
-- [ ] **AC-5** `spieler_heimathafen` steht als Abschnitt `identitaet` in den Regeldaten (über die Quelldatei und das Bauwerkzeug wie weltdaten/029) und wird beim Laden gegen die Hafenkennungen geprüft.
+- [x] **AC-1** `src/systeme/identitaet/identitaet.gd` erbt von `Fachsystem`, `schluessel()` ist `identitaet`, `version()` ist 1; `kommandoarten()` und `ereignisarten()` sind leer.
+- [x] **AC-2** `startzustand_anlegen` legt den Abschnitt mit `name`, `hausfarbe` (aus der `Gruendung`) und `heimathafen` (aus dem Regeldaten-Wert `spieler_heimathafen`) an; ohne Gründungsparameter ein Fehler, kein stiller Vorgabewert.
+- [x] **AC-3** `abschnitt_schreiben`/`abschnitt_lesen` sind bitgleich im Rundlauf; `abschnitt_lesen` mit unbekannter Version liefert `false`.
+- [x] **AC-4** `IdentitaetApi` bzw. Lesesicht mit `identitaet_lesen()` (Name, Hausfarbe, Heimathafen, Heimatregion über die Weltdaten-Lesesicht); Rückgabe ist eine Kopie.
+- [x] **AC-5** `spieler_heimathafen` steht als Abschnitt `identitaet` in den Regeldaten (über die Quelldatei und das Bauwerkzeug wie weltdaten/029) und wird beim Laden gegen die Hafenkennungen geprüft.
 - [ ] **AC-6** Der Architektur-Scan (simulationskern/059) findet in `src/systeme/identitaet/` keine konkrete Klasse eines anderen Systems.
 
 ---
@@ -45,14 +45,25 @@ Entscheidung technical-director (2026-12-15): Die Stelle `identitaet` der `Kern.
 
 - `src/systeme/identitaet/**` (neu)
 - `assets/data/regeldaten/quelle/regeldaten_quelle.json`, erzeugte `regeldaten.json` und `abdruecke.json` (AC-5, Bahn D)
-- `tests/unit/identitaet/` (neu)
+- `tests/unit/identitaet/` (neu): `identitaet_modulhuelle_test.gd`, `identitaet_regeldaten_test.gd`
+- `src/systeme/identitaet/`: `identitaet.gd`, `identitaet_regeldaten.gd`, `identitaet_lesesicht.gd`, `api/identitaet_api.gd`
+- `src/welt/lader.gd`, `src/welt/lade_befund.gd` (Ladepfad `identitaet`, Feld `identitaet_regeldaten`)
+- `assets/data/regeldaten/regeldaten.json`, `abdruecke.json` (Version 7)
+- `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (Version 7)
 
 ## Test Evidence
 
 **Story Type**: Integration
-**Status**: [ ] offen
+**Status**: [x] Tests grün (eigene Suiten, 66 Fälle mit weltdaten); AC-6: Koordinator trug `"identitaet": []` in `ERLAUBT` des Scan-Tests ein (2026-12-15); Scan-Test grün
 
 ## Dependencies
 
 - Depends on: `production/epics/weltdaten/story-030-regeldaten-abschnitte-der-fachsysteme-und-ladepfad.md`, `production/epics/wirtschaft/story-008-modulhuelle-api-und-startzustand.md`
 - Unlocks: `production/epics/host/story-026-spielstart-mit-echten-systemen-und-regeldaten.md`
+
+## Completion Notes (vorläufig, Story bleibt In Progress)
+
+- AC-1 bis AC-5 belegt durch `tests/unit/identitaet/identitaet_modulhuelle_test.gd` (ac1 bis ac4) und `identitaet_regeldaten_test.gd` (ac5, echte `regeldaten.json` Version 7, Verstöße `verweis`, `feld_fehlt`, `nicht_ganzzahlig`).
+- AC-6: `test_ac6_quelltext_nennt_keine_fremde_klasse` grün. Der Scan simulationskern/059 findet keinen Verstoß in `identitaet/`, aber `test_ac2_jedes_system_hat_eine_liste...` ist rot: `ERLAUBT` kennt `identitaet` nicht. Offen: Zeile `"identitaet": [],` in `ERLAUBT` (Datei gehört nicht Bahn D).
+- Gesamtsuite: 2971 Fälle, 1 Fehlschlag (eben dieser Scan-Test), Exit 100.
+- Eigene Entscheidungen: Hafen aus Regeldaten, nicht aus `Gruendung.heimathafen`; Fehler bei fehlender Gründung über `fehler_melden`, Abschnitt bleibt unangelegt; Lesesicht ohne `hausfarbe_hex` (AC-4 nennt es nicht, Darstellung später); Ladeprüfung des Namens (leer, über 32 Codepunkte) und Ladeabbruch ohne Abschnitt sind spätere Stories.

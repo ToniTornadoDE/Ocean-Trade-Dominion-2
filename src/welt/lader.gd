@@ -79,6 +79,7 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.fracht_regeln = fach.get(FrachtRegeln.ABSCHNITT)
 	befund.liniennetz_regeldaten = fach.get(LiniennetzRegeldaten.ABSCHNITT)
 	befund.wirtschaft_regeldaten = fach.get(WirtschaftRegeldaten.ABSCHNITT)
+	befund.identitaet_regeldaten = fach.get(IdentitaetRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
 	return befund
 
@@ -137,6 +138,13 @@ func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
 		if not pw.ok():
 			return _fach_verstoss(WirtschaftRegeldaten.ABSCHNITT, pw.fehler, wirtschaft)
 		fertig[WirtschaftRegeldaten.ABSCHNITT] = pw.regeldaten
+	var identitaet: Dictionary = _abschnitt(b, IdentitaetRegeldaten.ABSCHNITT)
+	if not identitaet.is_empty():
+		var pi: IdentitaetRegeldaten.Pruefung = IdentitaetRegeldaten.aus_abschnitt(identitaet, haefen)
+		if not pi.ok():
+			return Verstoss.neu(_STUFE_INHALT, pi.art, IdentitaetRegeldaten.ABSCHNITT, pi.fehler[0],
+					String(pi.fehler[0]))
+		fertig[IdentitaetRegeldaten.ABSCHNITT] = pi.regeldaten
 	return null
 
 

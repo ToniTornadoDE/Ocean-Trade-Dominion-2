@@ -1,0 +1,160 @@
+## Modulhülle der Reederei-Identität (Story 001, GDD Regeln 6, 8, 9; ADR-0005 §1, §3, §6, §8).
+##
+## Sitzt in der Systemordnung an der Stelle `identitaet` (zuerst). Der Abschnitt gilt nur für Besitzer 1,
+## entsteht bei der Anlage der Welt und ändert sich danach nie: kein Kommando, kein Ereignis, kein Zufall.
+## Format v1, Feldreihenfolge: `name` (Text), `hausfarbe` (Text), `heimathafen` (Ganzzahl).
+## Namensprüfung, Normalisierung, Gründungsblatt und die Ladeprüfung des Namens sind spätere Stories.
+## Fehlaufrufe gehen über [method Fachsystem.fehler_melden]; die Hülle hat keinen eigenen Zähler.
+class_name Identitaet
+extends Fachsystem
+
+## Zustandsschlüssel in der Systemordnung.
+const SCHLUESSEL: StringName = &"identitaet"
+## Version des Abschnitts (endgültiges Format v1).
+const VERSION: int = 1
+## Fehlaufruf: Anlage ohne Gründung, ohne Namen oder ohne Hausfarbe.
+const FEHLER_GRUENDUNG: StringName = &"identitaet_gruendung_fehlt"
+## Fehlaufruf: Kommando an Identität; das System besitzt keines.
+const FEHLER_KOMMANDOART: StringName = &"identitaet_unbekannte_kommandoart"
+## Fehlaufruf: Ereignis an Identität; das System besitzt keines.
+const FEHLER_EREIGNISART: StringName = &"identitaet_unbekannte_ereignisart"
+## Grund der Ablehnung jedes Kommandos.
+const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
+
+## Name der Reederei, so wie eingegeben.
+var name: String = ""
+## Schlüssel der Hausfarbe.
+var hausfarbe: StringName = &""
+## Kennung des Heimathafens; 0 vor der Anlage.
+var heimathafen: int = 0
+
+var _regeldaten: IdentitaetRegeldaten
+var _weltdaten: WeltLeser
+var _angelegt: bool = false
+var _api: IdentitaetApi = null
+var _lesesichten: LesesichtRegister = null
+
+
+## [param regeldaten] sind die geprüften Regeldaten, [param weltdaten] der Leser der Weltdaten (Region des Hafens).
+func _init(regeldaten: IdentitaetRegeldaten, weltdaten: WeltLeser) -> void:
+	_regeldaten = regeldaten
+	_weltdaten = weltdaten
+
+
+## Das Objekt für die Rolle `IdentitaetApi`; dieselbe Instanz bei jedem Aufruf.
+func api() -> IdentitaetApi:
+	if _api == null:
+		_api = Zugang.new(self)
+	return _api
+
+
+## true, sobald Startzustand oder Laden den Abschnitt gesetzt haben.
+func ist_angelegt() -> bool:
+	return _angelegt
+
+
+func schluessel() -> StringName:
+	return SCHLUESSEL
+
+
+func version() -> int:
+	return VERSION
+
+
+## Format v1: `name`, `hausfarbe`, `heimathafen`.
+func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
+	schreiber.text(name)
+	schreiber.text(String(hausfarbe))
+	schreiber.ganzzahl(heimathafen)
+
+
+## Liest v1 auf einer Kopie; eine unbekannte Version, ein fehlendes oder überzähliges Feld liefert false.
+func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
+	if version_ != VERSION:
+		return false
+	var gelesener_name: String = leser.text()
+	var gelesene_farbe: String = leser.text()
+	var gelesener_hafen: int = leser.ganzzahl()
+	if not leser.ok() or not leser.am_ende():
+		return false
+	name = gelesener_name
+	hausfarbe = StringName(gelesene_farbe)
+	heimathafen = gelesener_hafen
+	_angelegt = true
+	return true
+
+
+func kopieren() -> Fachsystem:
+	var kopie: Identitaet = Identitaet.new(_regeldaten, _weltdaten)
+	kopie.name = name
+	kopie.hausfarbe = hausfarbe
+	kopie.heimathafen = heimathafen
+	kopie._angelegt = _angelegt
+	return kopie
+
+
+func ereignisarten() -> Array[StringName]:
+	return []
+
+
+func kommandoarten() -> Array[StringName]:
+	return []
+
+
+## Lehnt jedes Kommando ab; Identität besitzt keines.
+func kommando_pruefen(_kommando: Kommando) -> PruefErgebnis:
+	var ergebnis: PruefErgebnis = PruefErgebnis.new()
+	ergebnis.grund = GRUND_UNBEKANNTE_ART
+	ergebnis.angenommen = false
+	return ergebnis
+
+
+## Wirkt nie; ein Aufruf ist ein Fehlaufruf.
+func kommando_anwenden(kommando: Kommando) -> Wirkung:
+	fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
+	return Wirkung.new()
+
+
+## Wirkt nie; ein Aufruf ist ein Fehlaufruf.
+func ereignis_behandeln(ereignis: Ereignis) -> void:
+	fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
+
+
+## Legt den Abschnitt an: `name` und `hausfarbe` aus der [param gruendung], `heimathafen` aus dem Regeldaten-Wert
+## `spieler_heimathafen` (GDD Regel 6). Fehlt die Gründung, der Name oder die Hausfarbe, meldet das System
+## einen Fehlaufruf und legt nichts an: es gibt keinen stillen Vorgabewert.
+func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
+	if gruendung == null or gruendung.name.is_empty() or gruendung.hausfarbe == &"":
+		fehler_melden(FEHLER_GRUENDUNG, 1)
+		return
+	name = gruendung.name
+	hausfarbe = gruendung.hausfarbe
+	heimathafen = _regeldaten.spieler_heimathafen
+	_angelegt = true
+
+
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
+
+
+# Neue Kopie der Sicht; die Region kommt aus den Weltdaten (0, wenn der Hafen dort fehlt).
+func _lesesicht() -> IdentitaetLesesicht:
+	var sicht: IdentitaetLesesicht = IdentitaetLesesicht.new()
+	sicht.name = name
+	sicht.hausfarbe_schluessel = hausfarbe
+	sicht.heimathafen = heimathafen
+	sicht.heimatregion = _weltdaten.feld(WeltLeser.ART_HAFEN, heimathafen, &"region_id")
+	sicht.gueltig_ab_s = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	return sicht
+
+
+## Zugang für die Rolle `IdentitaetApi`.
+class Zugang extends IdentitaetApi:
+	var _huelle: Identitaet
+
+	func _init(huelle: Identitaet) -> void:
+		_huelle = huelle
+
+	func identitaet_lesen() -> IdentitaetLesesicht:
+		return _huelle._lesesicht()
