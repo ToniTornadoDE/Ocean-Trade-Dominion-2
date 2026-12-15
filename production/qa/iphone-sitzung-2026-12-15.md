@@ -1,8 +1,8 @@
-# iPhone-Sitzung: Golden-Run (simulationskern/043) und Heap-Messung (host/019)
+# iPhone-Sitzung: Golden-Run, Takt, Gerätebudget, Fracht, Sichtbarkeit
 
 Voraussetzung: iPhone und Rechner im selben WLAN (Rechner 192.168.1.109). Beim ersten Aufruf
 je Port warnt Safari vor dem Zertifikat (selbst signiert): "Details anzeigen", dann "Diese Website
-besuchen". Die beiden Server laufen schon.
+besuchen". Nur Port 8943 kommt durch die Firewall. Teil A (Abschnitte 1, 3, 4, 5) läuft auf einem Server, Teil B (Abschnitt 6) danach auf einem anderen; der Koordinator schaltet um. Gesamtdauer etwa 60 bis 75 Minuten.
 
 ## 1. Golden-Run (043, AC-49 und AC-50, Safari-Teil)
 
@@ -12,20 +12,14 @@ besuchen". Die beiden Server laufen schon.
 - Ablesen: Die Seite zeigt "Golden-Run fertig (safari)", breite_64, "murmur3 alle gleich", je Seed
   Summe und E, am Ende "Upload: OK <Dateiname>".
   - Gut: E ist 0 bei allen drei Seeds, murmur3 alle gleich: true, breite_64 9223372036854775807.
-  - Erwartete Summe (Headless-Referenz, alle drei Seeds): 1189712182773864908.
+  - Erwartete Summen (neue Headless-Referenz, Commit 40e039bd): Seed 1: 2300200898415983591, Seed 20261213: 2539061654195117746, Seed 4294967295: 599065849719620370. Alle neun System-Zähler 0.
   - "Upload: FEHLER" oder "KEINE ANTWORT": Anzeige abfotografieren.
 - Ergebnis auf dem Rechner: Ordner /tmp/claude-1000/s/404529434412/scratchpad/geraet/protokoll-golden/
   (Datei *-golden-safari-*.json). Headless-Referenz: .../geraet/headless.json
 
-## 2. Heap-Messung (019, AC-2)
+## 2. Heap-Messung (019)
 
-- URL: https://192.168.1.109:8945/
-- Tippen: nur die URL öffnen, dann 20 s warten. Das Spiel selbst bleibt leer oder zeigt den Host; das ist egal.
-- Dauer: Laden etwa 30 s plus 15 s bis zur Meldung, zusammen unter 1 Minute.
-- Ablesen: oben links grüne Schrift "Heap-Höchststand: N Byte (X MiB)" und "Upload: OK <Datei>".
-  - Gut: N größer 0 (zu erwarten sind einige zehn MiB).
-  - N gleich 0 oder keine Einblendung: Weg nicht tragfähig; Anzeige abfotografieren.
-- Ergebnis auf dem Rechner: .../geraet/protokoll-heap/ (Datei *-heap-*.json mit heap_bytes und user_agent).
+Erledigt am 2026-12-15 (69 730 304 Byte). Nicht wiederholen.
 
 ## 3. `_process`-Takt (host/020)
 
@@ -51,7 +45,6 @@ besuchen". Die beiden Server laufen schon.
 
 Beide Szenen liegen im Testbau-Export. `--root` für alle vier Seiten dieser Sitzung (Takt, Budget und Golden-Run):
 /tmp/claude-1000/s/404529434412/scratchpad/geraet2/ (Preset Testbau, Stand nach Commit 40e039bd). Der Golden-Run
-rechnet dort die neue Summe (Seed 1: 2300200898415983591); die Referenz oben in Abschnitt 1 gilt für den älteren Build.
 
 ## 5. Fracht-Messung (fracht/029)
 
@@ -63,5 +56,12 @@ rechnet dort die neue Summe (Seed 1: 2300200898415983591); die Referenz oben in 
   - Bei KEINE WERTE die Zeilen "Startfehler" und "Sonde" abfotografieren.
 - Ergebnis auf dem Rechner: Ordner `protokoll` des Servers.
 
-Server laufen mit PID 26303 (Golden-Run, Ports 8942/8943) und PID 26304 (Heap, Ports 8944/8945).
-Ist die Seite nicht erreichbar: Firewall des Rechners prüfen (nicht geändert).
+## 6. Sichtbarkeit und Stromsparmodus (host/022 und host/023), Teil B
+
+Erst nach Teil A; der Koordinator startet dafür den Server der Testseite aus `prototypes/host-visibilitychange-2026-12/` auf Port 8943.
+
+- URL: https://192.168.1.109:8943/
+- 022, mindestens 30 Wechsel: Fall wählen, "Neuer Wechsel" tippen, Seite verlassen, nach etwa 5 s zurückkehren. Je etwa 10 Wechsel für `tab_verlassen` (anderer Tab), `app_wechseln` (Home-Bildschirm) und `bildschirm_sperren` (Seitentaste).
+- 023: Seite sichtbar lassen, Bildschirm nicht sperren. Stromsparmodus aus, "30 s messen". Dann Stromsparmodus in den Einstellungen an, Auswahl auf "an", noch einmal mindestens 30 s messen.
+- Dauer: 30 bis 40 Minuten.
+- Ergebnis auf dem Rechner: `prototypes/host-visibilitychange-2026-12/ergebnisse/`.
