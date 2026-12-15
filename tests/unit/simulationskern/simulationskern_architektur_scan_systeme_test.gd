@@ -46,8 +46,6 @@ const AUSNAHMEN: Array[String] = [
 	"schiffe/schiffe_lesesicht.gd:Linie",
 	"schiffe/schiffe_zuteilung.gd:Linie",
 	"schiffe/schiffszahl_pruefung.gd:Linie",
-	# engpass/035 (Zahl 4 statt `SchiffeLesesicht.am_kai()`) ist kein Klassenbezug: der Scan sieht ihn
-	# nicht, also gibt es keinen Eintrag.
 ]
 
 var _regex_zeichenkette: RegEx

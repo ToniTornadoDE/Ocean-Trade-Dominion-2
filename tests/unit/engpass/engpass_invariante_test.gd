@@ -9,14 +9,23 @@ const HAFEN: int = 2
 ## Sicht der Schiffe mit festen Einträgen; ersetzt die Lesungen der echten Sicht (kein Abschnitt nötig).
 class SichtDouble extends SchiffeLesesicht:
 	var eintraege: Dictionary[int, SchiffeLesesicht.SchiffSicht] = {}
+	var kai: Dictionary[int, bool] = {}
 
 	func am_kai_setzen(quelle: int, hafen: int, am_kai: bool) -> void:
 		var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
 		s.quelle = quelle
 		s.besitzer = Kennungen.besitzer_von(quelle)
 		s.hafen = hafen
-		s.zustand = SchiffZustand.Wert.AM_KAI if am_kai else SchiffZustand.Wert.FAEHRT
+		# Der Zustandswert ist absichtlich nicht der des Enums: Engpass muss `am_kai()` fragen, nie eine Zahl.
+		s.zustand = SchiffZustand.Wert.FAEHRT
 		eintraege[quelle] = s
+		if am_kai:
+			kai[quelle] = true
+		else:
+			kai.erase(quelle)
+
+	func am_kai(schiff: int) -> bool:
+		return kai.has(schiff)
 
 	func schiffe() -> Array[SchiffeLesesicht.SchiffSicht]:
 		var r: Array[SchiffeLesesicht.SchiffSicht] = []
@@ -190,8 +199,3 @@ func test_freigabe_ohne_kai_in_der_sicht_ist_fehlaufruf() -> void:
 	alt.api().kai_freigeben(_quelle(1, 1), HAFEN)
 	assert_object(alt.zustand().paar(1, HAFEN)).is_null()
 	assert_int(_e.wert).is_equal(0)
-
-
-# Der Zahlenwert in Engpass bleibt gleich dem Enum von Schiffe (die Matrix verbietet dort den Klassennamen).
-func test_zustandswert_am_kai_gleicht_dem_enum() -> void:
-	assert_int(Engpass.ZUSTAND_AM_KAI).is_equal(int(SchiffZustand.Wert.AM_KAI))

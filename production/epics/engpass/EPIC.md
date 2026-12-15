@@ -83,6 +83,7 @@ Keine.
 | 032 | Integration: bitgleiche Doppelläufe | Integration | Ready | ADR-0001, ADR-0008 |
 | 033 | Integration: live, Nachholen und Speichern/Laden | Integration | Ready | ADR-0002 |
 | 034 | Integration: Fork mit `grundsatz_setzen` und `kai_kaufen` | Integration | Ready | ADR-0001, ADR-0005 |
+| 035 | Am Kai über `SchiffeLesesicht.am_kai()` statt Zahl 4 | Logic | Complete | ADR-0005 |
 
 ## Definition of Done
 

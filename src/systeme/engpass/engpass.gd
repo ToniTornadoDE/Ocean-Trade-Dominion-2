@@ -65,9 +65,6 @@ const FEHLER_KAIS_SETZEN_ABGELEHNT: StringName = &"engpass_kais_setzen_abgelehnt
 const FEHLER_EREIGNIS: StringName = &"engpass_ereignis_unerwartet"
 ## Name der Invariante `belegt` gegen die Schiffe Am Kai (Story 022; ADR-0005 §9).
 const INVARIANTE_BELEGT: StringName = &"engpass_belegt_gleich_schiffe_am_kai"
-## Zahlenwert von `SchiffZustand.Wert.AM_KAI`. Die Matrix (Story 024, AC-29) verbietet Engpass den Namen
-## der Schiffe-Klasse; ein Test (`engpass_invariante_test.gd`) hält den Wert gleich dem Enum.
-const ZUSTAND_AM_KAI: int = 4
 ## Schlüssel von Schiffe im Lesesicht-Register (ADR-0005 §3).
 const SCHIFFE_SICHT: StringName = &"schiffe"
 
@@ -445,7 +442,7 @@ func _liegt_am_kai(schiff: int, hafen: int) -> int:
 	if sicht == null:
 		return -1
 	var s: SchiffeLesesicht.SchiffSicht = sicht.schiff(schiff)
-	return 1 if s != null and int(s.zustand) == ZUSTAND_AM_KAI and s.hafen == hafen else 0
+	return 1 if s != null and sicht.am_kai(schiff) and s.hafen == hafen else 0
 
 
 ## Invariante `belegt` gleich der Zahl der Schiffe Am Kai je (Besitzer, Hafen) (Story 022; GDD Edge Case
@@ -469,7 +466,7 @@ func belegt_verstoesse(lesesichten: LesesichtRegister) -> Array[Vector2i]:
 		return verstoesse
 	var am_kai: Dictionary[int, int] = {}
 	for s: SchiffeLesesicht.SchiffSicht in sicht.schiffe():
-		if int(s.zustand) == ZUSTAND_AM_KAI:
+		if sicht.am_kai(s.quelle):
 			var k: int = s.besitzer * EngpassZustand.PAAR_FAKTOR + s.hafen
 			am_kai[k] = am_kai.get(k, 0) + 1
 	var schluessel: Dictionary[int, bool] = {}
