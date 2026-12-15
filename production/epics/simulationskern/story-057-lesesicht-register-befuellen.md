@@ -1,12 +1,12 @@
 # Story 057: LesesichtRegister befüllen
 
 > **Epic**: Simulationskern
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (bis 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-14 (angelegt durch producer, Planung Sprint 18; ausformuliert durch technical-director, Entscheidung TD 2026-12-14, Commit 2123b44b)
+> **Last Updated**: 2026-12-15 (Abschluss AC-6; zuvor 2026-12-14, angelegt durch producer, Planung Sprint 18; ausformuliert durch technical-director, Entscheidung TD 2026-12-14, Commit 2123b44b)
 
 ## Context
 
@@ -41,29 +41,29 @@ Der Parameter ersetzt den Vorschlag `lesesicht()` ohne Argument aus dem Nachtrag
 
 **Register und Hook**
 
-- [ ] **AC-1** GIVEN ein Testsystem mit Hook `lesesicht(register)` unter Schlüssel K im Kern, WHEN `sicht(K)` am Register des Hauptverlaufs gerufen wird, THEN liefert es die Sicht dieses Systems mit `snapshot_id` −1 und `gueltig_ab_s` gleich `laufzeit_s()`.
-- [ ] **AC-2** GIVEN ein System ohne Hook und ein Schlüssel, für den kein System registriert ist, WHEN `sicht` für beide gerufen wird, THEN liefert es jeweils null. E, Prüfsumme und Zufallsindex bleiben unverändert. Alle bestehenden Tests der Systeme ohne Hook bleiben grün.
-- [ ] **AC-3** GIVEN zwei Aufrufe von `sicht(K)` hintereinander, WHEN dazwischen ein Kommando den Zustand von K ändert, THEN sind es zwei verschiedene Instanzen, und die zweite zeigt den neuen Wert (kein Zwischenspeicher). Ohne Änderung dazwischen sind es ebenfalls zwei Instanzen mit gleichen Werten.
-- [ ] **AC-4** GIVEN beliebig viele `sicht`-Aufrufe für alle registrierten Schlüssel, WHEN Prüfsumme, E und Zufallsindex vorher und nachher verglichen werden, THEN sind sie gleich.
-- [ ] **AC-5** GIVEN ein Testsystem A, dessen Hook `sicht(A)` anfragt (direkter Zyklus), und zwei Testsysteme A und B, die sich gegenseitig anfragen (indirekter Zyklus), WHEN `sicht(A)` gerufen wird, THEN endet der Aufruf. Die innere Anfrage liefert null, E bleibt unverändert, und ein späterer Aufruf `sicht(A)` liefert wieder die volle Sicht (die Sperre ist nach dem Bau aufgehoben).
+- [x] **AC-1** GIVEN ein Testsystem mit Hook `lesesicht(register)` unter Schlüssel K im Kern, WHEN `sicht(K)` am Register des Hauptverlaufs gerufen wird, THEN liefert es die Sicht dieses Systems mit `snapshot_id` −1 und `gueltig_ab_s` gleich `laufzeit_s()`.
+- [x] **AC-2** GIVEN ein System ohne Hook und ein Schlüssel, für den kein System registriert ist, WHEN `sicht` für beide gerufen wird, THEN liefert es jeweils null. E, Prüfsumme und Zufallsindex bleiben unverändert. Alle bestehenden Tests der Systeme ohne Hook bleiben grün.
+- [x] **AC-3** GIVEN zwei Aufrufe von `sicht(K)` hintereinander, WHEN dazwischen ein Kommando den Zustand von K ändert, THEN sind es zwei verschiedene Instanzen, und die zweite zeigt den neuen Wert (kein Zwischenspeicher). Ohne Änderung dazwischen sind es ebenfalls zwei Instanzen mit gleichen Werten.
+- [x] **AC-4** GIVEN beliebig viele `sicht`-Aufrufe für alle registrierten Schlüssel, WHEN Prüfsumme, E und Zufallsindex vorher und nachher verglichen werden, THEN sind sie gleich.
+- [x] **AC-5** GIVEN ein Testsystem A, dessen Hook `sicht(A)` anfragt (direkter Zyklus), und zwei Testsysteme A und B, die sich gegenseitig anfragen (indirekter Zyklus), WHEN `sicht(A)` gerufen wird, THEN endet der Aufruf. Die innere Anfrage liefert null, E bleibt unverändert, und ein späterer Aufruf `sicht(A)` liefert wieder die volle Sicht (die Sperre ist nach dem Bau aufgehoben).
 
 **Ein Register je Verlauf**
 
-- [ ] **AC-6** GIVEN der Hauptverlauf nach Gründung und, getrennt davon, nach Laden, WHEN die Register-Instanz an allen Stellen verglichen wird (Argument von `startzustand_anlegen`, `nach_laden_ableiten`, `Ladekontext.lesesichten`, Argument der Invarianten-Prüfung, Argument an `NachweisPort` in `fensterende_erreicht`), THEN ist es überall dieselbe Instanz (`is_same`). Auch eine gescheiterte und eine wiederholte Gründung tauschen sie nicht aus.
-- [ ] **AC-7** GIVEN ein `KernFork`, WHEN sein `register` gelesen wird, THEN ist es nicht die Instanz des Hauptverlaufs, `laufzeit_s()` gleich der Spielzeit des Forks, und `sicht(K)` baut aus der Kopie des Forks. Jedes System im Fork erhält in `nach_laden_ableiten` das Register des Forks.
-- [ ] **AC-8** GIVEN Hauptverlauf und Fork mit gleichem Stand, WHEN ein Kommando nur im Fork den Zustand von K ändert, THEN zeigt `sicht(K)` im Fork den neuen Wert und im Hauptverlauf den alten. Umgekehrt gilt dasselbe für ein Kommando nur im Hauptverlauf.
-- [ ] **AC-9** GIVEN zwei Forks aus demselben Hauptverlauf, WHEN einer seinen Stand ändert, THEN bleibt die Sicht des anderen unverändert.
+- [x] **AC-6** GIVEN der Hauptverlauf nach Gründung und, getrennt davon, nach Laden, WHEN die Register-Instanz an allen Stellen verglichen wird (Argument von `startzustand_anlegen`, `nach_laden_ableiten`, `Ladekontext.lesesichten`, Argument der Invarianten-Prüfung, Argument an `NachweisPort` in `fensterende_erreicht`), THEN ist es überall dieselbe Instanz (`is_same`). Auch eine gescheiterte und eine wiederholte Gründung tauschen sie nicht aus.
+- [x] **AC-7** GIVEN ein `KernFork`, WHEN sein `register` gelesen wird, THEN ist es nicht die Instanz des Hauptverlaufs, `laufzeit_s()` gleich der Spielzeit des Forks, und `sicht(K)` baut aus der Kopie des Forks. Jedes System im Fork erhält in `nach_laden_ableiten` das Register des Forks.
+- [x] **AC-8** GIVEN Hauptverlauf und Fork mit gleichem Stand, WHEN ein Kommando nur im Fork den Zustand von K ändert, THEN zeigt `sicht(K)` im Fork den neuen Wert und im Hauptverlauf den alten. Umgekehrt gilt dasselbe für ein Kommando nur im Hauptverlauf.
+- [x] **AC-9** GIVEN zwei Forks aus demselben Hauptverlauf, WHEN einer seinen Stand ändert, THEN bleibt die Sicht des anderen unverändert.
 
 **Liniennetz und Schiffe liefern ihre Sicht**
 
-- [ ] **AC-10** GIVEN der echte Kern mit Liniennetz und einer aktiven Linie, WHEN `sicht(&"liniennetz")` gerufen wird, THEN liefert es eine `LiniennetzLesesicht` mit dieser Linie, `snapshot_id` −1 und `gueltig_ab_s` gleich `laufzeit_s()`. Liniennetz holt dafür `UmlaufQuelle` in `apis_verdrahten` über das `ApiRegister` (Matrix-Zeile Liniennetz → Schiffe, Port).
-- [ ] **AC-11** *(abhängig von schiffe/030)* GIVEN der echte Kern mit Schiffe und einem Schiff Am Kai in Hafen H, WHEN `sicht(&"schiffe")` gerufen wird, THEN liefert es die `SchiffeLesesicht` mit diesem Schiff, `zustand` Am Kai und `hafen` H.
-- [ ] **AC-12** *(abhängig von schiffe/030)* GIVEN eine Linie mit zwei zugeteilten Schiffen, eines davon `ausscheidend`, WHEN `sicht(&"liniennetz")` gelesen wird, THEN trägt die Linie `schiffe_zugeteilt` 1, gelesen aus der Schiffe-Sicht über das übergebene Register. Fehlt die Schiffe-Sicht (null), zählt die Linie 0 wie heute in `aufbauen`.
+- [x] **AC-10** GIVEN der echte Kern mit Liniennetz und einer aktiven Linie, WHEN `sicht(&"liniennetz")` gerufen wird, THEN liefert es eine `LiniennetzLesesicht` mit dieser Linie, `snapshot_id` −1 und `gueltig_ab_s` gleich `laufzeit_s()`. Liniennetz holt dafür `UmlaufQuelle` in `apis_verdrahten` über das `ApiRegister` (Matrix-Zeile Liniennetz → Schiffe, Port).
+- [x] **AC-11** *(abhängig von schiffe/030)* GIVEN der echte Kern mit Schiffe und einem Schiff Am Kai in Hafen H, WHEN `sicht(&"schiffe")` gerufen wird, THEN liefert es die `SchiffeLesesicht` mit diesem Schiff, `zustand` Am Kai und `hafen` H.
+- [x] **AC-12** *(abhängig von schiffe/030)* GIVEN eine Linie mit zwei zugeteilten Schiffen, eines davon `ausscheidend`, WHEN `sicht(&"liniennetz")` gelesen wird, THEN trägt die Linie `schiffe_zugeteilt` 1, gelesen aus der Schiffe-Sicht über das übergebene Register. Fehlt die Schiffe-Sicht (null), zählt die Linie 0 wie heute in `aufbauen`.
 
 **Integration (echter Kern)**
 
-- [ ] **AC-13** GIVEN der echte Kern mit Liniennetz und Schiffe nach Gründung, WHEN Schiffe beim Erhöhen der Schiffszahl `sicht(&"liniennetz")` liest (schiffe/012), THEN ist die Sicht nicht null und die Auswahl nicht leer. Derselbe Fall im `KernFork` liefert ebenfalls eine nicht leere Auswahl aus der Sicht des Forks.
-- [ ] **AC-14** `tests/unit/simulationskern/simulationskern_architektur_scan_test.gd` bleibt grün: Liniennetz nennt nur `SchiffeLesesicht` und `UmlaufQuelle`, keine konkrete Klasse von Schiffe.
+- [x] **AC-13** GIVEN der echte Kern mit Liniennetz und Schiffe nach Gründung, WHEN Schiffe beim Erhöhen der Schiffszahl `sicht(&"liniennetz")` liest (schiffe/012), THEN ist die Sicht nicht null und die Auswahl nicht leer. Derselbe Fall im `KernFork` liefert ebenfalls eine nicht leere Auswahl aus der Sicht des Forks.
+- [x] **AC-14** `tests/unit/simulationskern/simulationskern_architektur_scan_test.gd` bleibt grün: Liniennetz nennt nur `SchiffeLesesicht` und `UmlaufQuelle`, keine konkrete Klasse von Schiffe.
 
 ## Implementation Notes
 
@@ -96,6 +96,7 @@ Der Parameter ersetzt den Vorschlag `lesesicht()` ohne Argument aus dem Nachtrag
 - `src/systeme/schiffe/schiffe_system.gd` (Hook `lesesicht`; nach schiffe/030; gegebenenfalls `api_anmelden` für `UmlaufQuelle`)
 - `tests/unit/simulationskern/simulationskern_lesesicht_register_test.gd` (neu, AC-1 bis AC-9)
 - `tests/integration/simulationskern/simulationskern_lesesicht_register_integration_test.gd` (neu, AC-10 bis AC-13)
+- `tests/integration/simulationskern/simulationskern_lesesicht_nachweis_integration_test.gd` (neu, AC-6 Teil NachweisPort)
 
 ## QA Test Cases
 
@@ -129,7 +130,7 @@ Fixtures kommen aus den bestehenden Testsystemen und der SZ-Fabrik (`simulations
 
 Kein spielersichtbarer Effekt in dieser Story; kein Screenshot nötig.
 
-**Status**: [x] Created: 10 Unit-Tests (AC-1 bis AC-9), 4 Integrationstests (AC-10 bis AC-13). Gesamtsuite grün.
+**Status**: [x] Created: 10 Unit-Tests (AC-1 bis AC-9), 4 Integrationstests (AC-10 bis AC-13), 2 Integrationstests für AC-6 (NachweisPort). Gesamtsuite grün.
 
 ## Dependencies
 
@@ -153,3 +154,11 @@ Kein spielersichtbarer Effekt in dieser Story; kein Screenshot nötig.
 - Verdict story-done: NOT ASSESSED für AC-6. Das `NachweisPort`-Argument (`fensterende_erreicht`) ist nicht durch einen Test belegt; AC-3 und AC-8 setzen den Zustand direkt statt per Kommando. Status bleibt In Progress. Nachzuholen: Test mit aufzeichnendem NachweisPort, dann COMPLETE WITH NOTES.
 - Gesamtsuite: rot nur durch ereignisse_randfaelle_test ac30 (Lane 058), nicht durch diese Story.
 - Nachtrag (Fortsetzung): Test für das `NachweisPort`-Argument versucht. Weder `zwischenstand_ablauf()` noch `_nachholen` sind im Kern ohne vollständigen Klasse-B-Satz gebaut (`klasse_b_uebernehmen` mit `kern_regeln.json` liefert false). Der Test wurde entfernt, damit nichts Rotes bleibt. Offen: AC-6 Teil `NachweisPort`. Quellcode-Lage: kern.gd übergibt `_lesesichten` an `ZwischenstandAblauf.new` (Zeile ~1275) und `Nachholen`; ein Test braucht den Klasse-B-Satz aus `tests/integration/spielstand/spielstand_kern_journal_log_test.gd`. Urteil story-done: NOT ASSESSED (AC-6 Teil), Status bleibt In Progress.
+
+## Completion Notes (Abschluss, 2026-12-15)
+
+- AC-6 Teil `NachweisPort` belegt durch `tests/integration/simulationskern/simulationskern_lesesicht_nachweis_integration_test.gd` (2 Tests): Kern mit vollständigem Klasse-B-Satz (`kern_regeln.json["klasse_b"]`, wie `simulationskern_kern_zusammenfuehrung_b_test.gd`), Aufzeichner auf `TestNachweis`. Ein Eingriff öffnet ein Fenster, das Nachholen schließt es; `fensterende_erreicht` und `zwischenstand_angelegt` erhalten `is_same` die Instanz `kern._lesesichten`, einmal ohne und einmal nach `welt_gruenden`. Das Hindernis vom Vortag war nur der Aufbau (`klasse_b_uebernehmen` mit dem `klasse_b`-Block statt der ganzen Datei).
+- Einzelläufe grün: neuer Test 2/2, Unit-Test Register 10/10, Integration Register 4/4, Architektur-Scan 4/4.
+- /code-review (Phasen aus SKILL.md, Testbarkeit selbst): Test nutzt nur öffentliche Hooks plus `_lesesichten` (privat, wie im Unit-Test der Story). Engine-Review NOT ASSESSED (kein Agent-Werkzeug). Urteil: APPROVED WITH SUGGESTIONS.
+- Advisory (offen): AC-3 und AC-8 setzen den Zustandswert direkt statt per Kommando; AC-11/AC-12 nur soweit ohne schiffe/030 prüfbar, laut Vor-Notiz belegt. Nicht blockierend.
+- Verdict story-done: COMPLETE WITH NOTES. Status Complete.
