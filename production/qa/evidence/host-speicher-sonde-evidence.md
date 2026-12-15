@@ -1,6 +1,6 @@
 # Gerätebericht: Speicher-Sonde (Host-Story 019, AC-2)
 
-**Status**: OFFEN. Gerätelauf ausstehend (Geräteblock S18-G). Kein Messwert erhoben.
+**Status**: ERLEDIGT am 2026-12-15. Heap-Höchststand am iPhone größer 0; der Weg trägt.
 
 ## Zu messen
 
@@ -16,10 +16,10 @@
 
 | Feld | Wert |
 |---|---|
-| Gerät | offen |
-| Browser | offen |
-| Heap-Höchststand (Byte) | offen |
-| Urteil | offen |
+| Gerät | iPhone, iOS 18.7 laut User-Agent (Messung 2026-12-15, 19:47) |
+| Browser | Safari (Version/27.2 Mobile/15E148), HTTPS über 192.168.1.109:8943 |
+| Heap-Höchststand (Byte) | 69 730 304 (Rohdaten: `host-speicher-sonde-iphone.json`) |
+| Urteil | Weg tragfähig für den JS-Pfad `window.__lwHeapPeakBytes()`. Der Aufruf über `SpeicherSonde.messen()` und `JavaScriptBridge` ist am Gerät nicht eigens belegt. |
 
 ## Vorab belegt (kein Gerät)
 

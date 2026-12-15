@@ -30,7 +30,7 @@
 ## Acceptance Criteria
 
 - [x] `SpeicherSonde` hat die Implementierungen Desktop/Headless (`OS.get_static_memory_usage()`) und Web (WASM-Heap-Höchststand); die Wahl folgt einer injizierten Plattform-Quelle, beide Zweige sind unit-getestet.
-- [ ] Ein Messlauf im Messbau-Web-Build auf dem Gerät liefert einen Heap-Wert größer 0; der Wert, das Gerät und der Browser stehen in `production/qa/evidence/host-speicher-sonde-evidence.md`. Liefert der Weg nichts, ist das Ergebnis „Weg nicht tragfähig“ mit Begründung, nicht eine Null.
+- [x] Ein Messlauf im Messbau-Web-Build auf dem Gerät liefert einen Heap-Wert größer 0; der Wert, das Gerät und der Browser stehen in `production/qa/evidence/host-speicher-sonde-evidence.md`. Liefert der Weg nichts, ist das Ergebnis „Weg nicht tragfähig“ mit Begründung, nicht eine Null. (Belegt am 2026-12-15: iPhone Safari, 69 730 304 Byte.)
 - [x] Der Höchststand wird gegen `memory_ceiling_mb` verglichen; ein Wert darüber wird als Überschreitung gemeldet (Unit-Test mit festen Werten).
 - [x] Ist die Sonde nicht aktiv (Spieler-Preset), existiert keine Instanz.
 
