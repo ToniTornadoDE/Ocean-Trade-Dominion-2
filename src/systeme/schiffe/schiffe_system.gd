@@ -227,6 +227,14 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 			_lesesichten.sicht(&"liniennetz") as LiniennetzLesesicht, ereignis)
 
 
+# `takt_geaendert` von Liniennetz (Story 025): die Wartenden übernehmen die neuen Zeiten. Ohne verdrahtetes
+# Liniennetz oder Lesesicht geschieht nichts.
+func _takt_geaendert(linie: int) -> void:
+	if _liniennetz == null or _lesesichten == null:
+		return
+	SchiffeAbfahrtenNeu.new(_abschnitt, _liniennetz, fehler_melden).anwenden(linie, _lesesichten.laufzeit_s())
+
+
 # Ende des Ausscheidens (Story 024); null, solange Fracht nicht verdrahtet ist.
 func _ausscheiden_ende() -> SchiffeAusscheidenEnde:
 	return SchiffeAusscheidenEnde.new(_fracht) if _fracht != null else null
@@ -265,8 +273,8 @@ class Aufrufe:
 		_haus._kai_zugewiesen(schiff)
 
 
-	func takt_geaendert(_linie: int) -> void:
-		return
+	func takt_geaendert(linie: int) -> void:
+		_haus._takt_geaendert(linie)
 
 
 	func linie_aufgeloest(_linie: int) -> void:
