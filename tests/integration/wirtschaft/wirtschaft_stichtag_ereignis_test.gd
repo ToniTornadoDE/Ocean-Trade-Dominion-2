@@ -43,10 +43,10 @@ func _wirtschaft(start_s: int, schiffe_1: int = 1, schiffe_2: int = 2) -> Protok
 
 
 # Ereignislauf mit Wirtschaft; die Stichtage reiht der Test in der Reihenfolge `anlage` (Quellen) ein.
-func _lauf(w: Wirtschaft, start_s: int, anlage: Array[int] = []) -> EreignisLauf:
+func _lauf(w: Wirtschaft, start_s: int, anlage: Array[int] = [], max_je_sekunde: int = 100) -> EreignisLauf:
 	var systeme: Array[Fachsystem] = [w]
 	var lauf: EreignisLauf = EreignisLauf.new(EreignisWarteschlange.new(), Spielzeit.new(start_s),
-			Fehlerzaehler.new(), systeme, 100)
+			Fehlerzaehler.new(), systeme, max_je_sekunde)
 	lauf.phasen_setzen({Wirtschaft.EREIGNIS_STICHTAG: _phase_stichtag})
 	lauf.folgeplan_setzen([Wirtschaft.SCHLUESSEL])
 	var geplant: Array[Ereignis] = w.geplante_ereignisse()
@@ -156,14 +156,15 @@ func test_stichtag_ohne_konto_meldet_fehler_und_aendert_nichts() -> void:
 	assert_int(w.naechster_stichtag_s()).is_equal(T_W + 21_600)
 
 
-# Ein veraltetes `stichtag` (Zeit ungleich `stichtag_s` des Kontos) rechnet nichts und meldet nichts:
-# das GDD verlangt dafür keinen Fehler; der Termin des Kontos bleibt bestehen.
+# Ein veraltetes `stichtag` (Zeit vor `stichtag_s` des Kontos) rechnet nichts und meldet nichts:
+# das GDD verlangt dafür keinen Fehler; der Termin des Kontos bleibt bestehen. Ein späteres (vom Kern
+# verschobenes) `stichtag` rechnet dagegen, siehe die Tests zur Verschiebung.
 func test_stichtag_mit_veralteter_zeit_rechnet_nicht_und_bleibt_still() -> void:
 	var port: FehlerPort = FehlerPort.new()
 	var w: Wirtschaft = WirtschaftSzenario.wirtschaft_bauen(port, 1, T_W)
 	var k: Konto = w.konto(1)
 	var kasse_vorher: int = k.kasse
-	for zeit: int in [T_W + 21_600 - 1, T_W + 21_600 + 1, T_W]:
+	for zeit: int in [T_W + 21_600 - 1, T_W]:
 		var ereignis: Ereignis = Ereignis.new()
 		ereignis.art = Wirtschaft.EREIGNIS_STICHTAG
 		ereignis.quelle = k.quelle
@@ -186,3 +187,71 @@ func test_stichtag_mit_veralteter_zeit_rechnet_nicht_und_bleibt_still() -> void:
 	assert_int(k.zeile_suchen(41_531, HauptbuchZeile.Art.BETRIEB).betrag).is_greater(0)
 	assert_int(k.stichtag_s).is_equal(T_W + 64_800)
 	assert_int(k.hauptbuch.size()).is_equal(1)
+
+
+# Fehler: Der Kern verschiebt einen Stichtag wegen `ereignisse_je_sekunde_max` um eine Sekunde. Das
+# verschobene Ereignis (zeit = stichtag_s + 1) rechnet; das Konto verliert den Stichtag nicht.
+func test_verschobener_stichtag_rechnet_und_plant_den_naechsten() -> void:
+	var port: FehlerPort = FehlerPort.new()
+	var w: Wirtschaft = WirtschaftSzenario.wirtschaft_bauen(port, 1, T_W)
+	var k: Konto = w.konto(1)
+	var ereignis: Ereignis = Ereignis.new()
+	ereignis.art = Wirtschaft.EREIGNIS_STICHTAG
+	ereignis.quelle = k.quelle
+	ereignis.zeit = T_W + 21_600 + 1
+
+	w.ereignis_behandeln(ereignis)
+
+	assert_int(k.hauptbuch.size()).is_greater(0)
+	assert_int(k.stichtag_s).is_equal(T_W + 64_800)
+	assert_int(k.periode.beginn_s).is_equal(T_W + 21_601)
+	assert_int(k.periode.nummer).is_equal(41_532)
+	assert_int(port.wert()).is_equal(0)
+
+
+# Fehler im echten Lauf: Bei Grenze 1 läuft nur ein Stichtag in der Sekunde, der andere rückt auf +1.
+# Beide Konten rechnen genau einmal, jedes hat einen nächsten Stichtag, der Zeitschutz der Flotte
+# (Sekunde gleich Laufzeit) schlägt nicht an.
+func test_lauf_mit_grenze_1_rechnet_den_verschobenen_stichtag_und_plant_weiter() -> void:
+	var w: ProtokollWirtschaft = _wirtschaft(T_W)
+	var lauf: EreignisLauf = _lauf(w, T_W, [], 1)
+
+	assert_int(lauf.bis(T_W + 21_600)).is_equal(1)
+	assert_int(lauf.bis(T_W + 21_601)).is_equal(1)
+
+	for besitzer: int in [1, 2]:
+		var k: Konto = w.konto(besitzer)
+		assert_int(k.stichtag_s).is_equal(T_W + 64_800)
+		assert_int(k.zeile_suchen(41_531, HauptbuchZeile.Art.BETRIEB).betrag).is_greater(0)
+		assert_int(k.hauptbuch.size()).is_equal(1)
+	assert_int(w.konto(1).periode.beginn_s).is_equal(T_W + 21_600)
+	assert_int(w.konto(2).periode.beginn_s).is_equal(T_W + 21_601)
+	assert_int(w.geplante_ereignisse().size()).is_equal(2)
+	# Der nächste Stichtag beider Konten läuft wieder (keine Lücke).
+	assert_int(lauf.bis(T_W + 64_800 + 1)).is_greater(0)
+	assert_int(w.konto(1).stichtag_s).is_equal(T_W + 108_000)
+	assert_int(w.konto(2).stichtag_s).is_equal(T_W + 108_000)
+
+
+# Zeitschutz der Flotte (wirtschaft/027): Ohne Flotten-Quelle liest Wirtschaft die Lesesicht des Registers.
+# Beim verschobenen Stichtag steht die Laufzeit des Registers auf der verschobenen Sekunde; der Schutz
+# schlägt nicht an und meldet keinen Fehlaufruf.
+func test_verschobener_stichtag_loest_den_zeitschutz_der_flotte_nicht_aus() -> void:
+	var port: FehlerPort = FehlerPort.new()
+	var besitzer: Array[int] = [1]
+	var w: Wirtschaft = Wirtschaft.new(KernEinstellungen.new(), RegeldatenWa0.regeldaten(),
+			WeltdatenW1.new(), null, besitzer)
+	w.fehler_port_setzen(port)
+	var zeit: WirtschaftSzenario.ZeitRegister = WirtschaftSzenario.ZeitRegister.new()
+	zeit.sekunde = T_W
+	w.startzustand_anlegen(Gruendung.new(), zeit)
+	zeit.sekunde = T_W + 21_600 + 1
+	var ereignis: Ereignis = Ereignis.new()
+	ereignis.art = Wirtschaft.EREIGNIS_STICHTAG
+	ereignis.quelle = w.konto(1).quelle
+	ereignis.zeit = T_W + 21_600 + 1
+
+	w.ereignis_behandeln(ereignis)
+
+	assert_int(w.konto(1).stichtag_s).is_equal(T_W + 64_800)
+	assert_int(port.wert()).is_equal(0)
