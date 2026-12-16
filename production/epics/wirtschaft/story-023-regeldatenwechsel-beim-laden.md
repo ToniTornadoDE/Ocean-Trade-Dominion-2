@@ -1,12 +1,12 @@
 # Story 023: Neue Regeldaten-Version beim Laden
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-16
 
 ## Context
 
@@ -56,6 +56,7 @@ Die Story belegt, dass ein Spielstand mit einer neuen Regeldaten-Version geladen
 ## Files
 
 - `tests/integration/wirtschaft/wirtschaft_regeldatenwechsel_test.gd`
+- `tests/fixtures/wirtschaft/weltdaten_w2.gd` (neu: Weltdaten der neuen Version, K 6 000 000 und 864 000)
 
 ---
 
@@ -71,7 +72,7 @@ Die Story belegt, dass ein Spielstand mit einer neuen Regeldaten-Version geladen
 **Required evidence**:
 - Integration: `tests/integration/wirtschaft/wirtschaft_regeldatenwechsel_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 4 Tests grün (`wirtschaft_regeldatenwechsel_test.gd`)
 
 ---
 
@@ -79,3 +80,19 @@ Die Story belegt, dass ein Spielstand mit einer neuen Regeldaten-Version geladen
 
 - Depends on: `production/epics/wirtschaft/story-019-abschnitt-schreiben-und-lesen.md`, `production/epics/simulationskern/story-041-regeldaten-aenderung-beim-laden.md`, `production/epics/weltdaten/story-024-integration-regeldatenwechsel.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Abschluss 2026-12-16 (Koordinator)**: Unabhängiges Review durch `cavecrew-reviewer`: APPROVE, 0 blockierende Befunde; Hinweise behoben (Fall mit Zinsen und Tilgung, Schiffskauf mit Kaufmarke, ehrliche Benennung des nicht laufenden Speicherformat-Lesens, Kommentar zur Phase). Gesamtsuite 3284 Fälle, 0 Fehlschläge. Status Complete.
+
+**Stand**: In Review (2026-12-16). Datei: `wirtschaft_regeldatenwechsel_test.gd`, 6 Tests, 0 Orphans.
+
+- AC-33: `test_ac33_rahmen_folgt_sofort_dem_neuen_kaufpreis` (3 000 000 gegen 3 600 000 vorher), `test_ac33_kredit_aufnehmen_1_lautet_rahmen_ueberschritten_ohne_zwangstilgung`, `test_ac33_stichtag_rechnet_betrieb_mit_neuen_werten_und_laesst_kauf_und_schuld_stehen` (betrieb 216 000, kauf 7 200 000, schuld 3 600 000, kasse 2 584 000), `test_laden_uebernimmt_den_abschnitt_unveraendert_und_rechnet_nichts_neu`.
+- Implementation Note "Zinsen und Tilgung laufen weiter": `test_zinsen_und_tilgung_laufen_mit_dem_rahmen_unter_der_schuld_normal_weiter` (Erlös 1 064 000: Zinsen 36 000, Tilgung 254 400, schuld 3 345 600, kasse 3 357 600, Rahmen weiter unter der Schuld).
+- Kaufzeile als echter Schiffskauf: `test_schiffskauf_mit_kaufmarke_bleibt_beim_laden_stehen_und_ohne_verstoss` (Marke bleibt, `kaufmarken_verstoesse` leer, Betrieb 216 000). Die anderen Tests buchen die Zeile ohne Marke (Kaufart ungleich Schiff), weil AC-33 nur die Zeile nennt.
+- Mutationsprobe: mit den alten Werten in W2 scheitern Rahmen- und Stichtagstest.
+- Abweichung, ehrlich benannt: Der Stand kommt als `LadeStand` aus dem Test (wie Kern Story 041). Der Fake-Speicher hält nur einen Platzhalter-Platz, damit das Laden L1 erreicht; das Lesen und Dekodieren des Speicherformats läuft hier nicht. Der Rundlauf des Abschnitts liegt in `wirtschaft_abschnitt_test.gd` (Story 019).
+- Die Regeldaten der Version 2 werden im Test neu gebaut, weil `regeldaten_r2.json` keine Phase für `stichtag` trägt (50 setzt der Test).
+- ADVISORY: `_laden()` hat rund 40 Zeilen; nicht aufgeteilt.

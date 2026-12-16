@@ -3297,10 +3297,11 @@ stories:
     name: "Neue Regeldaten-Version beim Laden"
     file: "production/epics/wirtschaft/story-023-regeldatenwechsel-beim-laden.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-08; Bahn W; nach wirtschaft-019"
+    blocker: ""
+    completed: "2026-12-16"
   - id: "brennpunkte-018"
     name: "Integration: Determinismus über alle Befundarten, headless und Web"
     file: "production/epics/brennpunkte/story-018-integration-determinismus.md"
