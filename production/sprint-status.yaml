@@ -3324,7 +3324,8 @@ stories:
     name: "Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen"
     file: "production/epics/wirtschaft/story-027-integration-schiffe-kauf-und-betrieb.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-N2; Nachrücker; nach wirtschaft-017"
+    blocker: ""
+    completed: "2026-12-16"
