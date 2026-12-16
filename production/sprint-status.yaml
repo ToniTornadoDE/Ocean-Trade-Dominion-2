@@ -3288,10 +3288,11 @@ stories:
     name: "Fork und Kontrollverlauf"
     file: "production/epics/wirtschaft/story-022-fork-und-kontrollverlauf.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-07; Bahn W; nach wirtschaft-019"
+    blocker: ""
+    completed: "2026-12-16"
   - id: "wirtschaft-023"
     name: "Neue Regeldaten-Version beim Laden"
     file: "production/epics/wirtschaft/story-023-regeldatenwechsel-beim-laden.md"
