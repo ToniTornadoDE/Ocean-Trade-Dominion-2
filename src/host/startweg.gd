@@ -6,11 +6,12 @@
 class_name Startweg
 extends RefCounted
 
-## Systemschlüssel, deren `geplante_ereignisse` der Kern bei der Gründung einreiht.
-const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse", &"schiffe"]
+## Systemschlüssel, deren `geplante_ereignisse` der Kern bei der Gründung einreiht (Wirtschaft: die `stichtag` je Konto,
+## ADR-0005 §1; ohne die Anmeldung liefe im Spielstart nie ein Stichtag, simulationskern/066).
+const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse", &"schiffe", &"wirtschaft"]
 
 
-## Meldet die Ereignispläne von Fracht, Ereignisse und Schiffe (schiffe/015 AC-B1) beim Kern an (`ereignisplan_anmelden`). Vor `Kern.starten`
+## Meldet die Ereignispläne von Fracht, Ereignisse, Schiffe (schiffe/015 AC-B1) und Wirtschaft beim Kern an (`ereignisplan_anmelden`). Vor `Kern.starten`
 ## zu rufen; danach lehnt der Kern die Anmeldung als Startfehler ab. Mehrfaches Anmelden ist unschädlich.
 static func vor_start(kern: Kern) -> void:
 	if kern == null:
@@ -20,7 +21,8 @@ static func vor_start(kern: Kern) -> void:
 
 
 ## Übergibt nach `Kern.starten` die Weltdaten über `module_in_ordnung()`: jedem Modul mit `haefen_setzen` die
-## Häfen (aufsteigend), jedem Modul mit `regionen_setzen` die Region je Hafen (Feld `region_id`).
+## Häfen (aufsteigend), jedem Modul mit `regionen_setzen` die Region je Hafen (Feld `region_id`), jedem Modul mit
+## `welt_setzen` die [WeltLeser] selbst (Fracht rechnet den Wegplan aus den Distanzen; ohne sie bleibt er leer, 066 B2).
 ## Liefert falsch und ändert nichts, wenn [param kern] oder [param welt] fehlt oder der Kern nicht gestartet ist.
 static func nach_start(kern: Kern, welt: WeltLeser) -> bool:
 	if kern == null or welt == null:
@@ -38,4 +40,6 @@ static func nach_start(kern: Kern, welt: WeltLeser) -> bool:
 			modul.call(&"haefen_setzen", haefen)
 		if modul.has_method(&"regionen_setzen"):
 			modul.call(&"regionen_setzen", regionen)
+		if modul.has_method(&"welt_setzen"):
+			modul.call(&"welt_setzen", welt)
 	return true
