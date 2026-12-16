@@ -1,0 +1,62 @@
+{
+ "story": "brennpunkte/018",
+ "datum": "2026-12-16",
+ "build": "Testbau, ?szene=brennpunkte",
+ "headless_referenz": {
+  "listen": "f72d3ffecd72680014289b4dac3f0a948f9de5aaf07d00ec040c66240fabb66b",
+  "kataloge": "448bd20e5d43113e9a7f1c8974dbccc7a685a17de2bacdb7d73ea9b6e69cb5db",
+  "log": "7f2e05f53de3b54d361357f16888d839c2a9deb43657829169dfe1f0481e73c1",
+  "p": "fd3c843b7a3b015d84672de8d4f8b8ffa822970ea56ce7b9e247a58348146dfd",
+  "zustand": "0ca95a50fca4459676f3e9ad1054a418c95b6d9e05d64cbca6f06b93d8202c0b",
+  "teil_still_grenze": "198841078",
+  "ereignisse": 708,
+  "lesungen": 16693
+ },
+ "chrome": {
+  "normal": {
+   "abweichende_lesungen": 0,
+   "arten": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "e": 0,
+   "ereignisse": 708,
+   "kataloge": "448bd20e5d43113e9a7f1c8974dbccc7a685a17de2bacdb7d73ea9b6e69cb5db",
+   "lesungen": 16693,
+   "lesungen_mit_wirkung": 0,
+   "listen": "f72d3ffecd72680014289b4dac3f0a948f9de5aaf07d00ec040c66240fabb66b",
+   "log": "7f2e05f53de3b54d361357f16888d839c2a9deb43657829169dfe1f0481e73c1",
+   "p": "fd3c843b7a3b015d84672de8d4f8b8ffa822970ea56ce7b9e247a58348146dfd",
+   "teil_still_grenze": "198841078",
+   "umgebung": "chrome",
+   "zufallswerte": 0,
+   "zustand": "0ca95a50fca4459676f3e9ad1054a418c95b6d9e05d64cbca6f06b93d8202c0b"
+  },
+  "umgekehrt": {
+   "abweichende_lesungen": 0,
+   "arten": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "e": 0,
+   "ereignisse": 708,
+   "kataloge": "448bd20e5d43113e9a7f1c8974dbccc7a685a17de2bacdb7d73ea9b6e69cb5db",
+   "lesungen": 16693,
+   "lesungen_mit_wirkung": 0,
+   "listen": "f72d3ffecd72680014289b4dac3f0a948f9de5aaf07d00ec040c66240fabb66b",
+   "log": "7f2e05f53de3b54d361357f16888d839c2a9deb43657829169dfe1f0481e73c1",
+   "p": "fd3c843b7a3b015d84672de8d4f8b8ffa822970ea56ce7b9e247a58348146dfd",
+   "teil_still_grenze": "198841078",
+   "umgebung": "chrome",
+   "zufallswerte": 0,
+   "zustand": "0ca95a50fca4459676f3e9ad1054a418c95b6d9e05d64cbca6f06b93d8202c0b"
+  },
+  "urteil": "GLEICH",
+  "vergleich_headless": "alle Felder außer umgebung gleich"
+ },
+ "safari": "offen: kein Lauf in Safari (iPhone-Sitzung nicht angesetzt)"
+}

@@ -51,6 +51,10 @@ const PARAMETER_TAKT: String = "szene=takt"
 const BUDGET_SZENE: String = "res://tests/web/geraetebudget_szene.tscn"
 ## Startparameter, der die Budget-Szene wählt.
 const PARAMETER_BUDGET: String = "szene=budget"
+## Szene des Determinismus von Brennpunkte (Brennpunkte-Story 018), erreichbar über `?szene=brennpunkte`.
+const BRENNPUNKTE_SZENE: String = "res://tests/web/brennpunkte_szene.tscn"
+## Startparameter, der die Brennpunkte-Szene wählt.
+const PARAMETER_BRENNPUNKTE: String = "szene=brennpunkte"
 
 @onready var _anzeige: Label = %Anzeige
 
@@ -89,6 +93,8 @@ static func waehle_szene(suche: String) -> String:
 			return TAKT_SZENE
 		if teil == PARAMETER_BUDGET:
 			return BUDGET_SZENE
+		if teil == PARAMETER_BRENNPUNKTE:
+			return BRENNPUNKTE_SZENE
 	return ""
 
 

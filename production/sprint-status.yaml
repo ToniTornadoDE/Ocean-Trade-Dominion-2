@@ -3301,10 +3301,10 @@ stories:
     name: "Integration: Determinismus über alle Befundarten, headless und Web"
     file: "production/epics/brennpunkte/story-018-integration-determinismus.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "S20-09; Bahn B; nach brennpunkte-017; Safari-Teil von AC-23 nur in der optionalen Gerätesitzung S20-G"
+    blocker: "S20-09; headless und Chromium bestanden (2026-12-16); offen nur der Safari-Teil von AC-23 in der optionalen Gerätesitzung S20-G"
   - id: "wirtschaft-021"
     name: "Nachholen über 101 Tage: 202 Stichtage je Konto"
     file: "production/epics/wirtschaft/story-021-nachholen-101-tage.md"
