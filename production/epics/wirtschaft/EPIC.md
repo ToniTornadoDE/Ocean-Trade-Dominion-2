@@ -65,7 +65,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 014 | Stichtag, Schritte 1 bis 4: Betrieb, Saldo, Zinsen, Tilgung | Logic | Complete | ADR-0005 |
 | 015 | Stichtag, Schritte 5 und 6: Hauptbuch, Falten und neue Periode | Logic | Complete | ADR-0002, ADR-0005 |
 | 016 | Abgleich der Buchführung und Invarianten | Logic | Complete | ADR-0005, ADR-0002 |
-| 017 | Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage | Integration | Ready | ADR-0005, ADR-0001, ADR-0008 |
+| 017 | Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage | Integration | Complete | ADR-0005, ADR-0001, ADR-0008 |
 | 018 | Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe | Logic | Ready | ADR-0005 |
 | 019 | Abschnitt `wirtschaft` Version 1 schreiben, lesen und kopieren | Integration | Ready | ADR-0005, ADR-0002 |
 | 020 | Live gegen Nachholen und Determinismus | Logic | Ready | ADR-0001, ADR-0005 |

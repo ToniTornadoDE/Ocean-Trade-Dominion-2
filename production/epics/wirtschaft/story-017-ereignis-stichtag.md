@@ -1,12 +1,12 @@
 # Story 017: Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-16
 
 ## Context
 
@@ -62,8 +62,10 @@ Die Story baut `ereignis_behandeln(stichtag)`: Jedes Konto hat genau ein geplant
 ## Files
 
 - `src/systeme/wirtschaft/wirtschaft.gd` (Methode `ereignis_behandeln`, Planung)
+- `src/systeme/wirtschaft/konto.gd` (Feld `stichtag_s`)
 - `tests/integration/wirtschaft/wirtschaft_stichtag_ereignis_test.gd`
-- `production/qa/evidence/wirtschaft-stichtag-nachholen-evidence.md`
+- `tests/integration/wirtschaft/wirtschaft_modul_anmeldung_test.gd` (AC-8 erwartet zwei Termine, einen je Konto)
+- `production/qa/evidence/wirtschaft-stichtag-nachholen-evidence.md` (gehört seit 2026-12-15 zu `wirtschaft/029`, hier nicht erstellt)
 
 ---
 
@@ -79,7 +81,7 @@ Die Story baut `ereignis_behandeln(stichtag)`: Jedes Konto hat genau ein geplant
 **Required evidence**:
 - Integration: `tests/integration/wirtschaft/wirtschaft_stichtag_ereignis_test.gd`; der Messbericht `production/qa/evidence/wirtschaft-stichtag-nachholen-evidence.md` gehört zu `wirtschaft/029`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created (AC-20, AC-22, AC-23); der Messbericht gehört zu `wirtschaft/029`
 
 ---
 
@@ -88,3 +90,18 @@ Die Story baut `ereignis_behandeln(stichtag)`: Jedes Konto hat genau ein geplant
 - Depends on: `production/epics/wirtschaft/story-015-stichtag-hauptbuch-und-neue-periode.md`, `production/epics/simulationskern/story-016-ereignisschluessel-und-warteschlange.md`, `production/epics/simulationskern/story-017-terminkalender-und-sekundengrenze.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md`
 - Vermerk 2026-12-15 (Entscheidung technical-director S20-A1, Option 2 übernommen am 2026-12-15): Kante auf simulationskern/044 durch simulationskern/047 ersetzt. Grund: Die Sonde „Kosten je Ereignisart“ baut 047 (Complete); 044 ist eine Gerätemessung und liefert kein Werkzeug. Die Mess-AC ist nach wirtschaft/029 verlegt.
 - Unlocks: `production/epics/wirtschaft/story-029-messung-nachgeholter-stichtage-am-geraet.md`, `production/epics/wirtschaft/story-018-stichtagssekunde-und-dispo-verlauf.md`, `production/epics/wirtschaft/story-019-abschnitt-schreiben-und-lesen.md`, `production/epics/wirtschaft/story-020-nachholen-und-determinismus.md`
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-16, Complete. Die Ereignisart `stichtag` (ID 20, Phase 50) steht seit Regeldaten-Version 8 in `regeldaten.json`; der Test liest die Phase jetzt aus den echten Regeldaten statt aus einer lokalen Konstante.
+**Criteria**: AC-20, AC-22, AC-23 durch `tests/integration/wirtschaft/wirtschaft_stichtag_ereignis_test.gd` belegt (echter `EreignisLauf` mit Folgeplan); Gesamtsuite Exit 0.
+**Entscheidungen**: Der nächste Stichtag steht je Konto in `Konto.stichtag_s`; `Wirtschaft._stichtag_s` entfällt. `naechster_stichtag_s()` liefert den frühesten Termin. `geplante_ereignisse()` liefert je Konto ein Ereignis mit `quelle` des Kontos. Ein `stichtag` ohne Konto meldet `wirtschaft_stichtag_ohne_konto`.
+**Offene Punkte**:
+- Erledigt am 2026-12-16: `stichtag` in den Regeldaten (Version 8, Abdruck `ereignisse` neu, Weltdaten-Bestandstest auf Version 8 nachgezogen).
+- `abschnitt_lesen` stellt `stichtag_s` nicht wieder her (vorläufiges Format, Story 019).
+- Engine-Helfer und Review-Gates (Agent) liefen nicht; unabhängiges Review durch `cavecrew-reviewer`: APPROVE, 0 blockierende Befunde. Die Hinweise (Schutz gegen ein veraltetes Ereignis mit `ereignis.zeit != k.stichtag_s`, Prüfung der Fehlerart statt nur der Zahl, Startkapital in AC-23, Test für `kopieren()`) gehen an Story 018 bzw. 022.
+
+## Calls beyond the design
+- Feld `Konto.stichtag_s` statt eines Wirtschaft-weiten Termins; `naechster_stichtag_s()` = frühester Konto-Termin · 2026-12-15

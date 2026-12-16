@@ -43,9 +43,11 @@ func test_erster_stichtag_wird_als_ereignis_geplant() -> void:
 	w.startzustand_anlegen(Gruendung.new(), LesesichtRegister.new())
 
 	var geplant: Array[Ereignis] = w.geplante_ereignisse()
-	assert_int(geplant.size()).is_equal(1)
+	assert_int(geplant.size()).is_equal(2)
 	assert_int(geplant[0].zeit).is_equal(21_600)
 	assert_str(String(geplant[0].art)).is_equal("stichtag")
+	assert_int(geplant[0].quelle).is_equal(w.konto(1).quelle)
+	assert_int(geplant[1].quelle).is_equal(w.konto(2).quelle)
 
 
 func test_kommando_und_ereignisarten() -> void:

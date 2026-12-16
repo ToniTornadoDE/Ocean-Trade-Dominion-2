@@ -26,6 +26,8 @@ var hauptbuch: Array[HauptbuchZeile] = []
 var kaufmarken: Array[Kaufmarke] = []
 ## Summe seit Spielbeginn je Art.
 var summe: SummeSeitBeginn = SummeSeitBeginn.new()
+## Sekunde des geplanten Stichtags dieses Kontos; 0, solange keiner geplant ist.
+var stichtag_s: int = 0
 
 
 ## `quelle` des Kontos von `besitzer`; für Besitzer 0 und ungültige Besitzer
@@ -110,6 +112,7 @@ func kopie() -> Konto:
 	for m: Kaufmarke in kaufmarken:
 		k.kaufmarken.append(m.kopie())
 	k.summe = summe.kopie()
+	k.stichtag_s = stichtag_s
 	return k
 
 

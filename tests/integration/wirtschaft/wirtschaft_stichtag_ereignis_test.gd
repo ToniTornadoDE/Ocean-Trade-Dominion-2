@@ -1,0 +1,152 @@
+## Prüft das Ereignis `stichtag` von Wirtschaft im Ereignislauf (Story 017, GDD Regel 9;
+## AC-20, AC-22, AC-23). Der echte [EreignisLauf] reiht den Folgeplan ein und ordnet nach
+## Zeit, Phase und Quelle. Die Messung zu TR-wirtschaft-004 trägt `wirtschaft/029`.
+extends GdUnitTestSuite
+
+const T_W: int = WirtschaftSzenario.T_W
+## Phase von `stichtag` aus den ausgelieferten Regeldaten (ADR-0005 §5: 50); `before` füllt sie.
+var _phase_stichtag: int = -1
+
+
+## Wirtschaft, die die Quellen der behandelten Stichtage in Laufreihenfolge festhält.
+class ProtokollWirtschaft extends Wirtschaft:
+	var reihenfolge: Array[int] = []
+
+	func ereignis_behandeln(ereignis: Ereignis) -> void:
+		reihenfolge.append(ereignis.quelle)
+		super.ereignis_behandeln(ereignis)
+
+
+func before() -> void:
+	var befund: LadeBefund = EreignisseAufbau.regeln_befund()
+	assert_bool(befund.ist_gueltig()).is_true()
+	var phasen: Dictionary = befund.regeln.ereignisphasen()
+	assert_bool(phasen.has(Wirtschaft.EREIGNIS_STICHTAG)).is_true()
+	_phase_stichtag = phasen[Wirtschaft.EREIGNIS_STICHTAG]
+
+
+# Baut Wirtschaft für Besitzer 1 und 2 mit Flotten (1: 1 Schiff, 2: 2 Schiffe) zum Start `start_s`.
+func _wirtschaft(start_s: int, schiffe_1: int = 1, schiffe_2: int = 2) -> ProtokollWirtschaft:
+	var flotte: SrLesesichtDouble = SrLesesichtDouble.new()
+	if schiffe_1 > 0:
+		flotte.flotte_setzen(1, 1, schiffe_1)
+	if schiffe_2 > 0:
+		flotte.flotte_setzen(2, 1, schiffe_2)
+	var besitzer: Array[int] = [1, 2]
+	var w: ProtokollWirtschaft = ProtokollWirtschaft.new(KernEinstellungen.new(),
+			RegeldatenWa0.regeldaten(), WeltdatenW1.new(), flotte, besitzer)
+	w.fehler_port_setzen(FehlerPort.new())
+	var zeit: WirtschaftSzenario.ZeitRegister = WirtschaftSzenario.ZeitRegister.new()
+	zeit.sekunde = start_s
+	w.startzustand_anlegen(Gruendung.new(), zeit)
+	return w
+
+
+# Ereignislauf mit Wirtschaft; die Stichtage reiht der Test in der Reihenfolge `anlage` (Quellen) ein.
+func _lauf(w: Wirtschaft, start_s: int, anlage: Array[int] = []) -> EreignisLauf:
+	var systeme: Array[Fachsystem] = [w]
+	var lauf: EreignisLauf = EreignisLauf.new(EreignisWarteschlange.new(), Spielzeit.new(start_s),
+			Fehlerzaehler.new(), systeme, 100)
+	lauf.phasen_setzen({Wirtschaft.EREIGNIS_STICHTAG: _phase_stichtag})
+	lauf.folgeplan_setzen([Wirtschaft.SCHLUESSEL])
+	var geplant: Array[Ereignis] = w.geplante_ereignisse()
+	if not anlage.is_empty():
+		geplant.sort_custom(func(a: Ereignis, b: Ereignis) -> bool:
+			return anlage.find(a.quelle) < anlage.find(b.quelle))
+	for e: Ereignis in geplant:
+		lauf.ereignis_planen(e, _phase_stichtag)
+	return lauf
+
+
+# AC-20: Der Stichtag +64 800 läuft als Ereignis und rechnet alle sechs Schritte des GDD-Szenarios.
+func test_ac20_stichtag_ereignis_rechnet_alle_schritte_und_plant_den_naechsten() -> void:
+	var w: ProtokollWirtschaft = _wirtschaft(T_W + 21_600, 1, 0)
+	var k: Konto = w.konto(1)
+	var seams: WirtschaftSeams = WirtschaftSeams.new(true)
+	seams.kasse_setzen(k, 13_600_000)
+	seams.schuld_setzen(k, 3_600_000)
+	w.fracht_abgeliefert(1, 1, 3, 6)
+	w.fracht_abgeliefert(1, 1, 2, 152)
+	var marken: Array[Kaufmarke] = [Kaufmarke.neu(Wirtschaft.klassen_schluessel(1), T_W + 21_600)]
+	seams.kaufmarken_setzen(k, marken)
+	assert_int(w.naechster_stichtag_s()).is_equal(T_W + 64_800)
+	var lauf: EreignisLauf = _lauf(w, T_W + 21_600)
+
+	assert_int(lauf.bis(T_W + 64_799)).is_equal(0)
+	assert_int(k.kasse).is_equal(13_600_000)
+	assert_int(lauf.bis(T_W + 64_800)).is_equal(2)
+
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.ERLOES).betrag).is_equal(1_166_000)
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.ERLOES).teu).is_equal(158)
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.BETRIEB).betrag).is_equal(400_000)
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.ZINS).betrag).is_equal(36_000)
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.TILGUNG).betrag).is_equal(229_800)
+	assert_int(k.hauptbuch.size()).is_equal(4)
+	assert_int(k.kasse).is_equal(14_100_200)
+	assert_int(k.schuld).is_equal(3_370_200)
+	assert_int(k.periode.erloese).is_equal(0)
+	assert_int(k.periode.beginn_s).is_equal(T_W + 64_800)
+	assert_int(w.naechster_stichtag_s()).is_equal(T_W + 108_000)
+	# Je Konto (hier 2) genau ein Termin im Kalender: der nächste steht in der Warteschlange, keiner doppelt.
+	assert_int(w.geplante_ereignisse().size()).is_equal(2)
+	assert_int(lauf.bis(T_W + 107_999)).is_equal(0)
+	assert_int(lauf.bis(T_W + 108_000)).is_equal(2)
+	assert_int(k.periode.beginn_s).is_equal(T_W + 108_000)
+
+
+# AC-22: Die Anlagereihenfolge 1, 2 und 2, 1 ändert weder Laufreihenfolge noch Kontowerte.
+func test_ac22_stichtage_laufen_nach_aufsteigender_quelle_unabhaengig_von_der_anlage() -> void:
+	var q1: int = Kennungen.konto_quelle(1)
+	var q2: int = Kennungen.konto_quelle(2)
+	var stand: Array[Array] = []
+	for anlage: Array[int] in [[q1, q2] as Array[int], [q2, q1] as Array[int]]:
+		var w: ProtokollWirtschaft = _wirtschaft(T_W)
+		w.fracht_abgeliefert(1, 1, 3, 10)
+		w.fracht_abgeliefert(2, 1, 2, 30)
+		var lauf: EreignisLauf = _lauf(w, T_W, anlage)
+
+		assert_int(lauf.bis(T_W + 21_600)).is_equal(2)
+
+		assert_array(w.reihenfolge).is_equal([q1, q2])
+		var werte: Array = []
+		for besitzer: int in [1, 2]:
+			var k: Konto = w.konto(besitzer)
+			werte.append([k.kasse, k.schuld, k.periode.nummer, k.stichtag_s,
+					k.zeile_suchen(41_531, HauptbuchZeile.Art.ERLOES).betrag,
+					k.zeile_suchen(41_531, HauptbuchZeile.Art.BETRIEB).betrag])
+		stand.append(werte)
+	assert_array(stand[0]).is_equal(stand[1])
+	assert_bool((stand[0][0] as Array)[4] != (stand[0][1] as Array)[4]).is_true()
+
+
+# AC-23: Ein Konto, das bei +30 000 mit 1 K angelegt wird, bucht erst zum Stichtag +64 800.
+func test_ac23_spaet_angelegtes_konto_bucht_erst_zum_stichtag_und_nur_fuer_seine_zeit() -> void:
+	var w: ProtokollWirtschaft = _wirtschaft(T_W + 30_000, 1, 0)
+	var k: Konto = w.konto(1)
+	assert_int(k.stichtag_s).is_equal(T_W + 64_800)
+	var lauf: EreignisLauf = _lauf(w, T_W + 30_000)
+
+	assert_int(lauf.bis(T_W + 64_799)).is_equal(0)
+	assert_int(k.hauptbuch.size()).is_equal(0)
+	assert_int(lauf.bis(T_W + 64_800)).is_equal(2)
+
+	assert_int(k.zeile_suchen(41_532, HauptbuchZeile.Art.BETRIEB).betrag).is_equal(322_222)
+	assert_int(k.periode.nummer).is_equal(41_533)
+	assert_array(w.reihenfolge).is_equal([k.quelle, w.konto(2).quelle])
+	assert_int(w.konto(2).periode.nummer).is_equal(41_533)
+
+
+# Fehlaufrufe: ein `stichtag` ohne Konto meldet E und ändert nichts.
+func test_stichtag_ohne_konto_meldet_fehler_und_aendert_nichts() -> void:
+	var port: FehlerPort = FehlerPort.new()
+	var w: Wirtschaft = WirtschaftSzenario.wirtschaft_bauen(port, 0, T_W)
+	var ereignis: Ereignis = Ereignis.new()
+	ereignis.art = Wirtschaft.EREIGNIS_STICHTAG
+	ereignis.quelle = Kennungen.konto_quelle(2)
+	ereignis.zeit = T_W + 21_600
+
+	w.ereignis_behandeln(ereignis)
+
+	assert_int(port.wert()).is_equal(1)
+	assert_int(w.konto(1).hauptbuch.size()).is_equal(0)
+	assert_int(w.naechster_stichtag_s()).is_equal(T_W + 21_600)

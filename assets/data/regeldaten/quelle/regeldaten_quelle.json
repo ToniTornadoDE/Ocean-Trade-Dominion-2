@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "7",
+ "regeldaten_version": "8",
  "welt": {
   "regionen": [
    {
@@ -537,6 +537,7 @@
    {"name": "liegezeit_ende", "id": "10", "phase": "20"},
    {"name": "abfahrt", "id": "11", "phase": "30"},
    {"name": "ankunft", "id": "12", "phase": "40"},
+   {"name": "stichtag", "id": "20", "phase": "50"},
    {"name": "ereignis_planen", "id": "40", "phase": "3"},
    {"name": "ereignis_beginn", "id": "41", "phase": "4"},
    {"name": "ereignis_ende", "id": "42", "phase": "4"}

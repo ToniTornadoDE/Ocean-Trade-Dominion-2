@@ -58,6 +58,19 @@
 				"wirtschaft": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b"
 			},
 			"regeldaten_version": "7"
+		},
+		{
+			"abdruecke": {
+				"engpass": "f70f7370829d75987eca6d04a93303a67f2b298b8467c6c4396847c125520577",
+				"ereignisse": "a379c313f4c931bb9fc2e765b9e186ab380f13409dd87085138a60e6851b91f5",
+				"fracht": "0815f376483d89a9c6c80d689224996e2c36834b2bc13babd6b5d15394288eca",
+				"identitaet": "6249bdc124b771d05e11fafe11538551b9477e93d3e98e05f69d94d06288562c",
+				"liniennetz": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
+				"schiffe": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
+				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303",
+				"wirtschaft": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b"
+			},
+			"regeldaten_version": "8"
 		}
 	]
 }

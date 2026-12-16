@@ -53,6 +53,8 @@ const FEHLER_KAUF_UNGEDECKT: StringName = &"wirtschaft_kauf_ungedeckt"
 const FEHLER_ABLIEFERUNG: StringName = &"wirtschaft_ablieferung_ohne_konto"
 ## Fehlaufruf: `fracht_abgeliefert` für ein Paar ohne Distanz; der Erlös ist nur der Grundanteil.
 const FEHLER_STRECKE: StringName = &"wirtschaft_ablieferung_ohne_strecke"
+## Fehlaufruf: `stichtag` mit einer Quelle, die kein Konto hat.
+const FEHLER_STICHTAG_OHNE_KONTO: StringName = &"wirtschaft_stichtag_ohne_konto"
 ## Kaufart Schiff, der einzige Sonderfall; andere Arten legen Investitionen und Netzstile fest.
 const KAUF_ART_SCHIFF: int = 0
 
@@ -64,7 +66,6 @@ var _regeldaten: WirtschaftRegeldaten
 var _weltdaten: RefCounted
 var _flotte_quelle: RefCounted
 var _besitzer: Array[int]
-var _stichtag_s: int = 0
 var _api: WirtschaftApi = null
 var _lesesichten: LesesichtRegister = null
 
@@ -90,19 +91,27 @@ func konto(besitzer: int) -> Konto:
 	return null
 
 
-## Sekunde des nächsten geplanten Stichtags; 0, solange keiner geplant ist.
+## Sekunde des frühesten geplanten Stichtags aller Konten; 0, solange keiner geplant ist.
 func naechster_stichtag_s() -> int:
-	return _stichtag_s
+	var fruehester: int = 0
+	for k: Konto in konten:
+		if k.stichtag_s > 0 and (fruehester == 0 or k.stichtag_s < fruehester):
+			fruehester = k.stichtag_s
+	return fruehester
 
 
-## Die Ereignisse, die der Host nach dem Startzustand einreiht: der nächste `stichtag`.
+## Die Ereignisse, die der Kern einreiht (GDD Regel 9): je Konto genau ein `stichtag` mit dem Konto
+## als Quelle, in der Reihenfolge der Konten (aufsteigend nach Besitzer). Die Reihenfolge innerhalb
+## einer Sekunde ordnet die Warteschlange nach Phase und Quelle.
 func geplante_ereignisse() -> Array[Ereignis]:
 	var liste: Array[Ereignis] = []
-	if _stichtag_s > 0:
-		var ereignis: Ereignis = Ereignis.new()
-		ereignis.zeit = _stichtag_s
-		ereignis.art = EREIGNIS_STICHTAG
-		liste.append(ereignis)
+	for k: Konto in konten:
+		if k.stichtag_s > 0:
+			var ereignis: Ereignis = Ereignis.new()
+			ereignis.zeit = k.stichtag_s
+			ereignis.art = EREIGNIS_STICHTAG
+			ereignis.quelle = k.quelle
+			liste.append(ereignis)
 	return liste
 
 
@@ -194,7 +203,7 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	s.teu = k.periode.teu
 	s.betrieb_aufgelaufen = WirtschaftFormeln.betrieb_periode(_flotte_zu(besitzer, jetzt),
 			k.kaufmarken, k.periode.beginn_s, jetzt, _betriebskosten_tabelle(), FehlerPort.new())
-	s.naechster_stichtag_s = _stichtag_s
+	s.naechster_stichtag_s = k.stichtag_s
 	for z: HauptbuchZeile in k.hauptbuch:
 		s.hauptbuch.append(z.kopie())
 	s.summe = k.summe.kopie()
@@ -280,7 +289,7 @@ func _neue_periode_beginnen(k: Konto, t_e: int) -> void:
 	k.periode = Periode.neu(k.periode.nummer + 1, t_e)
 	k.kaufmarken.clear()
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
-	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t_e, zaehler)
+	k.stichtag_s = WirtschaftFormeln.naechster_stichtag(t_e, zaehler)
 
 
 ## Das Objekt für die Rolle `WirtschaftApi`; dieselbe Instanz bei jedem Aufruf.
@@ -332,7 +341,6 @@ func kopieren() -> Fachsystem:
 			_besitzer)
 	for k: Konto in konten:
 		kopie.konten.append(k.kopie())
-	kopie._stichtag_s = _stichtag_s
 	return kopie
 
 
@@ -386,10 +394,18 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return wirkung
 
 
-## Rumpf bis Story 017: der `stichtag` bewirkt noch nichts; jede andere Art ist ein Fehlaufruf.
+## Behandelt ein Ereignis. Der `stichtag` rechnet alle sechs Schritte für das Konto, dessen `quelle`
+## das Ereignis trägt, zur Sekunde des Ereignisses und plant den nächsten Stichtag des Kontos
+## (Story 017, GDD Regel 9). Ein `stichtag` ohne Konto und jede andere Art sind Fehlaufrufe.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if ereignis.art != EREIGNIS_STICHTAG:
 		fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
+		return
+	var k: Konto = _konto_zu_quelle(ereignis.quelle)
+	if k == null:
+		fehler_melden(FEHLER_STICHTAG_OHNE_KONTO, ereignis.quelle)
+		return
+	stichtag_rechnen(k, ereignis.zeit)
 
 
 ## Legt je Besitzer ab 1 ein Konto mit `startkapital` an und plant den ersten Stichtag nach der
@@ -406,7 +422,8 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 			if k != null:
 				konten.append(k)
 	var zaehler: Fehlerzaehler = _fehler_port.zaehler() if _fehler_port != null else Fehlerzaehler.new()
-	_stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
+	for k: Konto in konten:
+		k.stichtag_s = WirtschaftFormeln.naechster_stichtag(t, zaehler)
 
 
 ## Invariante „je Konto und Klasse höchstens so viele Kaufmarken wie Schiffe“ (Story 016; GDD Core
@@ -446,6 +463,14 @@ func kaufmarken_verstoesse(lesesichten: LesesichtRegister) -> Array[Vector2i]:
 ## Gründung und Fork, die Kopie eines Forks liest so die Zeit des Forks, nicht die des Originals.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
+
+
+## Das Konto mit der Kennung [param quelle]; null, wenn keines sie trägt.
+func _konto_zu_quelle(quelle: int) -> Konto:
+	for k: Konto in konten:
+		if k.quelle == quelle:
+			return k
+	return null
 
 
 ## Kreditrahmen von [param besitzer] aus der Flotte der Lesesicht und `kaufpreis` der Weltdaten;
