@@ -88,6 +88,7 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 - Unlocks: `story-044-messung-nachholen-und-scheibe.md`
 
 ## Completion Notes (Teilstand, Status bleibt In Progress)
+Überholt am 2026-12-15: Story ist Complete (siehe Abschluss).
 **Stand**: 2026-12-14
 **Headless belegt**: AC-49 (Sonde 2^62 + (2^62 − 1) = 9223372036854775807, MurmurHash3-Vektoren, Bereichsgrenzen) und der Headless-Teil von AC-50 (je Seed zwei frische Läufe mit gleicher Prüfsumme, E = 0, System-Zähler 0, Ergebnis-JSON mit Prüfsumme als Text, Form nach Schema).
 **Offen (AC-49 und AC-50)**: Chrome über Playwright gegen den Web-Build (Host-Epic, Preset `testbau`) und Safari am iPhone. Ergebnis-JSON beider Browser fehlen in `production/qa/evidence/`. Szene `tests/web/golden_run_szene.tscn` druckt die Zeile `GOLDEN_RUN_JSON`; der Ladeweg im Browser ist ungetestet.
@@ -97,6 +98,7 @@ Der Golden-Run beweist Bitgleichheit des Kerns auf Headless, Chrome und Safari a
 **Reviewed by**: self, no independent review
 
 ## Completion Notes (2026-12-15, Befund geprüft und behoben, Status bleibt In Progress)
+Überholt am 2026-12-15: Story ist Complete (siehe Abschluss).
 **Befund**: Alle drei Seeds lieferten 1189712182773864908 und `system_zaehler` war `{}`. Beides war ein Fehler und entwertet die Läufe vom 2026-12-15:
 1. `system_zaehler`: `GoldenRun.lauf` fragte `has_method(&"fehler_wert")`. Kein Fachsystem hat diese Methode, der Zähler heißt `fehlerzaehler()` (ADR-0005, ADR-0008 §4/§5). Die Prüfung „alle System-Zähler = 0" war leer. Behoben: je System `fehlerzaehler()`; das Ergebnis nennt jetzt alle 9 Stellen der Systemordnung.
 2. Seed: `welt_seed_setzen` erreichte den Kern, aber kein Testsystem zog Zufall, und der Seed steht bewusst nicht in der Prüfsumme (Eingabe, `Kern.abschnitte_schreiben`). Die Seeds waren ununterscheidbar; ein Seed-Fehler wäre nie aufgefallen. Behoben: das Testsystem `identitaet` im Lauf trägt am Ende `kern.zufall_ziehen(1, 1, 0)` als Zustandswert in seinem Abschnitt, damit hängt die Summe am Seed.

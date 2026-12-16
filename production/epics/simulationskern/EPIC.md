@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: 52 stories created (siehe Tabelle `## Stories`)
+> **Stories**: 62 stories created (62 Story-Dateien im Ordner, Stand 2026-12-16; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
 
 ## Overview
 
@@ -119,7 +119,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 061 | [Gründung und Fork erfassen den ersten Fehlertyp](story-061-erster-fehlertyp-bei-gruendung-und-fork.md) | Logic | Complete | ADR-0005 |
 | 062 | [Log-Lesesicht mit Nutzdaten und Besuchsgrenze](story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md) | Logic | Complete | ADR-0005 |
 
-Alle 52 Stories haben die Schätzung S (bis 4 h; 052 oberer Rand). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
+Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 
 ## Definition of Done
 
