@@ -1649,6 +1649,7 @@ func _auftraege_nach_laden_melden(fensterdaten: Variant) -> void:
 # Besuch und Fenster aus dem kleinen Eintrag (Story spielstand/030): zuletzt_aktiv, letzter Eingriff im Log, Zielzeit.
 # Das Fenster ist nach dem Neubau geschlossen; die Zielzeit wirkt erst, wenn der Fensterzustand im Platz steht.
 func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
+	_besuch_setzt_fort = false
 	var ergebnis: LadeErgebnis = _laden.ergebnis() if _laden != null else null
 	if ergebnis == null:
 		return
@@ -1662,6 +1663,25 @@ func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
 		_zuletzt_aktiv_geladen_s = ergebnis.zuletzt_aktiv
 	if _fenster != null:
 		_fenster.zielzeit_uebernehmen(ergebnis.zielzeit)
+	_laden_oeffnen_feststellen()
+
+
+# Ein Laden ist ein Weg des Öffnens (Story simulationskern/065, Besuch.oeffnen_feststellen): Liegt die Uhr mindestens
+# `besuch_pause_s` nach `zuletzt_aktiv`, beginnt ein neuer Besuch und `zuletzt_aktiv` wird geschrieben. Danach
+# wird `Fenster.oeffnen` mit der Zielzeit gerufen, nach zielzeit_uebernehmen und dem Neubau des Fensterzustands.
+# VORLÄUFIG ohne Wirkung auf das Fenster: Der Kern hält den Zustand des Fensters (t_z, fenster_max_s, letzter
+# Eingriff) nicht im Platz; nach dem Neubau ist es geschlossen, und `Fenster.oeffnen` kehrt dann ohne Schreiben der
+# Zielzeit zurück. Offen bis zur Entscheidung, wie der Fensterzustand den Platz erreicht. Die Besuchsgrenze setzt
+# danach _besuch_log_beginn_ableiten (das Log ist hier noch leer). Eine ungültige Uhr schreibt nichts; setzt
+# derselbe Besuch fort, geschieht nichts.
+func _laden_oeffnen_feststellen() -> void:
+	if _besuch == null or _besuch_setzt_fort:
+		return
+	var uhr_s: int = _uhr.jetzt_s()
+	if not Spielzeit.ist_gueltig(uhr_s) or not _besuch.oeffnen_feststellen(uhr_s):
+		return
+	if _fenster != null:
+		_fenster.oeffnen(_spielzeit.zielzeit(uhr_s))
 
 
 # Setzt die Besuchsgrenze und reicht sie an Register und Verlauf weiter (Forks lesen den Wert beim Erzeugen).

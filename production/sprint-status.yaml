@@ -3356,11 +3356,11 @@ stories:
     name: "Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster"
     file: "production/epics/simulationskern/story-065-laden-mit-oeffnen-stellt-besuch-fest.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
-    blocker: "S21-03, Bahn K"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-16"
   - id: "simulationskern-063"
     name: "Geplante Zeit eines verschobenen Eintrags festhalten (Spike)"
     file: "production/epics/simulationskern/story-063-geplante-zeit-verschobener-eintraege.md"
@@ -3387,4 +3387,14 @@ stories:
     owner: ""
     estimate_days: 1
     blocker: "S21-05, Bahn K; nach simulationskern-063"
+    completed: ""
+  # Nachrücker, angehängt 2026-12-16 nach TD-Einordnung (production/sprints/sprint-021-td-fensterzustand.md) und Nutzerfreigabe Variante A (Abschnitt fenster v2).
+  - id: "simulationskern-067"
+    name: "Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit"
+    file: "production/epics/simulationskern/story-067-laden-baut-nachweis-fenster-wieder-auf.md"
+    priority: nice-to-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "S21-07, Bahn K, Nachrücker; nach simulationskern-065 und simulationskern-064 (Bahn)"
     completed: ""

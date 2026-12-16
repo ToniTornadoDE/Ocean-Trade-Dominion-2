@@ -22,6 +22,7 @@ var _letzter_eingriff_s: int = -1
 # Festes Ende (Zielzeit eines Öffnens); -1, solange keines feststeht.
 var _t_ende: int = -1
 var _zielzeit_ids: Dictionary = {}
+var _oeffnen_aufrufe: int = 0
 var _frist: JournalFrist = null
 var _sofort_id: int = -1
 var _sofort_ergebnis: StringName = &""
@@ -65,6 +66,11 @@ func anlegen(t_z_s: int, max_s: int) -> void:
 	_t_ende = -1
 
 
+## Zahl der Aufrufe von [method oeffnen] seit dem Anlegen dieser Instanz, auch der wirkungslosen (Beobachtung).
+func oeffnen_aufrufe() -> int:
+	return _oeffnen_aufrufe
+
+
 ## true, solange das Fenster nicht durch einen neuen Eingriff geschlossen wurde.
 func ist_offen() -> bool:
 	return _offen
@@ -101,6 +107,7 @@ func eingriff_melden(zeit_s: int) -> void:
 ## [method NachweisPort.zielzeit_bestaetigt]. Davor ist das Öffnen ein Blick und das Fenster läuft
 ## weiter. Gibt true zurück, wenn das Fenster endet.
 func oeffnen(ziel_s: int) -> bool:
+	_oeffnen_aufrufe += 1
 	if not _offen or _t_ende >= 0:
 		return false
 	var ende: int = mini(ziel_s, grenze_s())
