@@ -3279,10 +3279,11 @@ stories:
     name: "Live gegen Nachholen und Determinismus"
     file: "production/epics/wirtschaft/story-020-nachholen-und-determinismus.md"
     priority: should-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-06; Bahn W; nach wirtschaft-018"
+    blocker: ""
+    completed: "2026-12-16"
   - id: "wirtschaft-022"
     name: "Fork und Kontrollverlauf"
     file: "production/epics/wirtschaft/story-022-fork-und-kontrollverlauf.md"

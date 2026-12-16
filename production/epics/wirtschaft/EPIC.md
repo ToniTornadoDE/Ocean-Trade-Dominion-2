@@ -68,7 +68,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 017 | Ereignis `stichtag`: Planung je Konto, Reihenfolge und Messung nachgeholter Stichtage | Integration | Complete | ADR-0005, ADR-0001, ADR-0008 |
 | 018 | Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe | Logic | Complete | ADR-0005 |
 | 019 | Abschnitt `wirtschaft` Version 1 schreiben, lesen und kopieren | Integration | Complete | ADR-0005, ADR-0002 |
-| 020 | Live gegen Nachholen und Determinismus | Logic | Ready | ADR-0001, ADR-0005 |
+| 020 | Live gegen Nachholen und Determinismus | Logic | Complete | ADR-0001, ADR-0005 |
 | 021 | Nachholen über 101 Tage: 202 Stichtage je Konto | Integration | Ready | ADR-0001 |
 | 022 | Fork und Kontrollverlauf | Logic | Ready | ADR-0001, ADR-0005 |
 | 023 | Neue Regeldaten-Version beim Laden | Integration | Ready | ADR-0002, ADR-0004 |
