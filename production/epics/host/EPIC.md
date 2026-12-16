@@ -67,7 +67,7 @@ Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(
 | 018 | MessbauSteuerung, Erzeugung und `zeichnen_erzwingen` | Integration | Ready | ADR-0003 |
 | 019 | Speicher-Sonde im Messbau | Integration | Complete | ADR-0003 |
 | 020 | Spike, `_process`-Takt und `Engine.max_fps` im Web | Integration | Complete | ADR-0003 |
-| 021 | Rückfallregel für `low_processor_usage_mode` (bedingt auf 020) | Logic | Ready | ADR-0003 |
+| 021 | Rückfallregel für `low_processor_usage_mode` (bedingt auf 020) | Logic | Complete (nicht nötig) | ADR-0003 |
 | 022 | Spike, `visibilitychange` vor dem Einfrieren in Safari | Integration | Complete | ADR-0003 |
 | 023 | Spike, 30-Hz-Takt im iOS-Stromsparmodus | Integration | Complete | ADR-0003 |
 | 024 | Startstelle: Systeme anmelden, `Kern.starten` und Startweg aufrufen | Integration | Complete | ADR-0003 |

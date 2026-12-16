@@ -1,12 +1,12 @@
 # Story 021: Rückfallregel für `low_processor_usage_mode`
 
 > **Epic**: Host
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: —
+> **Last Updated**: 2026-12-16
 
 ## Context
 
@@ -29,7 +29,7 @@
 
 ## Acceptance Criteria
 
-- [ ] Bedingte Umsetzung: Die Story wird nur gebaut, wenn der Bericht aus Story 020 „läuft nicht im vollen Takt“ sagt. Sagt er „läuft im vollen Takt“, schließt `/story-done` sie als „nicht nötig“ mit Verweis auf den Bericht.
+- [x] Bedingte Umsetzung: Die Story wird nur gebaut, wenn der Bericht aus Story 020 „läuft nicht im vollen Takt“ sagt. Sagt er „läuft im vollen Takt“, schließt `/story-done` sie als „nicht nötig“ mit Verweis auf den Bericht.
 - [ ] Bei offener Arbeit setzt der Host `OS.low_processor_usage_mode` auf `false`, bei Leerlauf wieder auf `true` (Fake-Betriebssystem, Aufruf-Protokoll).
 - [ ] Während der Modus aus ist, nutzt `HostScheiben` `render_us` für jedes Bild.
 - [ ] Der Zweig ist hinter einem Klasse-B-Schalter wählbar, damit die Messung beide Wege vergleichen kann.
@@ -77,3 +77,12 @@
 
 - Depends on: `production/epics/host/story-012-leerlaufmodus.md`, `production/epics/host/story-020-spike-process-takt-und-max-fps.md`
 - Unlocks: None
+
+## Completion Notes
+
+**Abschluss 2026-12-16: nicht nötig.** Die Bedingung aus dem ersten Kriterium greift: Die Rückfallregel wird nicht gebaut. Die übrigen drei Kriterien entfallen damit.
+
+- Grundlage ist der Fall ohne Zeichnen aus dem Bericht zu Story 020 (`production/qa/evidence/host-spike-process-takt-evidence.md`, `host-process-takt-chrome.json`): Mit `low_processor_usage_mode` läuft `_process` mit 50 /s wie der Bezug; der Modus drosselt den Takt nicht.
+- Das Urteil „voller Takt“ für den Fall mit Zeichnen (9,8 /s) ist nicht aussagekräftig, weil der Bezugswert dieses Falls ebenfalls 9,8 ist; die 9,8 /s sind Zeichenkosten im headless Chromium, die eine Rückfallregel nicht ändern würde.
+- Safari ist nach der Nutzerentscheidung vom 2026-12-15 angenommen, nicht gemessen. Zeigt Safari an Prüfpunkt A ohne Zeichnen keinen vollen Takt, wird diese Story wieder geöffnet.
+- Einordnung durch den technical-director (S20-A3): `production/sprints/sprint-020-td-befunde.md`.

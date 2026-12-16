@@ -2447,10 +2447,11 @@ stories:
     name: "Rückfallregel für low_processor_usage_mode"
     file: "production/epics/host/story-021-rueckfallregel-low-processor-mode.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S18-N5, Nachrücker; nach host-020 (Geräteblock)"
+    blocker: "geschlossen als nicht nötig (S20-A3)"
+    completed: "2026-12-16"
   - id: "host-022"
     name: "Spike, visibilitychange-Callback vor dem Einfrieren in Safari"
     file: "production/epics/host/story-022-spike-visibilitychange-safari.md"
