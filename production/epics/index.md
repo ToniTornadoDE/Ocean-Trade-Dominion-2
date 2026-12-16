@@ -7,14 +7,14 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 62 stories (60 Complete, 2 Ready) | Ready |
+| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 66 stories (60 Complete, 6 Ready) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (29 Complete, 1 In Progress) | Ready |
 | [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 47 stories (37 Complete, 2 In Progress, 8 Ready) | Ready |
-| [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 26 stories (25 Complete, 1 Ready) | Ready |
+| [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 27 stories (26 Complete, 1 Ready) | Ready |
 | [Liniennetz und Takt](liniennetz/EPIC.md) | Core | liniennetz | design/gdd/liniennetz-und-takt.md | 29 stories (28 Complete, 1 Ready) | Ready |
 | [Fracht und Nachfrage](fracht/EPIC.md) | Core | fracht | design/gdd/fracht-und-nachfrage.md | 31 stories (30 Complete, 1 In Progress) | Ready |
 | [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 36 stories (35 Complete, 1 Ready) | Ready |
-| [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 36 stories (36 Complete) | Ready |
+| [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 37 stories (36 Complete, 1 Ready) | Ready |
 | [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 29 stories (26 Complete, 3 Ready) | Ready |
 | [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | 16 stories (16 Complete) | Ready |
 | [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 20 stories (19 Complete, 1 In Progress) | Ready |

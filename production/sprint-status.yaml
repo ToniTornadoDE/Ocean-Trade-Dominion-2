@@ -12,7 +12,7 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Kopf oben: Sprint 20 (production/sprints/sprint-020.md); Kopf von Sprint 19 im Blockkommentar von Sprint 20; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
+# Kopf oben: Sprint 21 (production/sprints/sprint-021.md); Kopf von Sprint 20 im Blockkommentar von Sprint 21, Kopf von Sprint 19 im Blockkommentar von Sprint 20; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
 # unter stories stammen aus Sprint 1 bis 8. Dreiundachtzig davon stehen auf done.
 # spielstand-029 und spielstand-028 (Sprint 7) sowie weltdaten-011 (Sprint 8) warten
 # weiter nur auf den Gerätenachweis. simulationskern-028 (Sprint 8) wurde bei dieser
@@ -75,11 +75,11 @@
 #   goal: "Kern-Zusammenführung Besuch, Fenster und Zwischenstände in kern.gd (simulationskern-052) mit Rechensperre bei offener Frist und echter Wirkung für den Nachweis; danach Übernahme des Kern-Ladens im Spielstand (spielstand-030) und Nachprüfung der neuen Welt (spielstand-031); im Liniennetz die Prüfketten linie_anlegen, takt_setzen, linie_aufloesen und die Wirkung von linie_anlegen; schiffe_bedarf mit der echten Umlaufquelle aus Schiffe; Formel Betriebskosten; der Geräteblock S10-G kommt unverändert mit."
 #   start: "2027-05-03"
 #   end: "2027-05-16"
-sprint: 20
-goal: "Integrationen mit echten Systemen: Stabilität und Schwellenwechsel der Brennpunkte (brennpunkte-017) und Erlös aus der Ablieferung (wirtschaft-026); nach der Entscheidung des technical-director zur Kante wirtschaft-017 zu simulationskern-044 die Wirtschaft-Kette Stichtag, Dispo, Abschnitt, Nachholen, Fork und Regeldatenwechsel (wirtschaft-017 bis -023); Determinismus der Brennpunkte headless und in Chromium; host-021 nach dem Bericht zu host-020 schließen; keine Gerätestories, höchstens eine optionale Gerätesitzung S20-G am Sprintende."
-start: "2027-09-06"
-end: "2027-09-19"
-generated: "2026-12-13"
+sprint: 21
+goal: "Beweislücke vor Prüfpunkt A schließen: Determinismus durch den echten Kern über Live, Nachholen, Laden und Fork mit allen produktiven Systemen samt E2E-Kette bis zum Erlös (simulationskern-066), vorher Engpass holt die WirtschaftApi über das Register, auch im Fork (engpass-037); Laden mit Öffnen stellt den Besuch fest (simulationskern-065); dazu geplante Zeit verschobener Einträge und Diagnose folgeplan_verlegung_verworfen (simulationskern-063, -064), Messbau mit Klasse-B-Werten und Kostensonde (host-027); Epic Einstieg mit /create-epics und /create-stories; Control Manifest neu; keine Gerätestories, höchstens eine optionale Gerätesitzung S21-G am Sprintende."
+start: "2027-09-20"
+end: "2027-10-03"
+generated: "2026-12-16"
 updated: "2026-12-16"
 
 stories:
@@ -3310,7 +3310,7 @@ stories:
     status: in-progress
     owner: ""
     estimate_days: 1
-    blocker: "S20-09; headless und Chromium bestanden (2026-12-16); offen nur der Safari-Teil von AC-23 in der optionalen Gerätesitzung S20-G"
+    blocker: "S20-09, Übertrag nach Sprint 21; headless und Chromium bestanden (2026-12-16); offen nur der Safari-Teil von AC-23 in der optionalen Gerätesitzung S21-G"
   - id: "wirtschaft-021"
     name: "Nachholen über 101 Tage: 202 Stichtage je Konto"
     file: "production/epics/wirtschaft/story-021-nachholen-101-tage.md"
@@ -3329,3 +3329,62 @@ stories:
     estimate_days: 1
     blocker: ""
     completed: "2026-12-16"
+
+  # --- Sprint 21 (production/sprints/sprint-021.md), angehängt 2026-12-16 ---
+  # Grundlage: story_graph.py --frei am 2026-12-16 nach Commit 3a2956ea und nach dem Anlegen von engpass-037, simulationskern-063 bis -066 und host-027; 371 Stories, 7 Epic-Kanten, 0 Zyklen; 347 Complete, 19 Ready, 5 In Progress, 0 Blocked. estimate_days in Personenstunden (M 2 h, S 1 h).
+  # Kopf von Sprint 20 vor der Umstellung: sprint 20, start 2027-09-06, end 2027-09-19, goal Integrationen mit echten Systemen: Stabilität und Schwellenwechsel der Brennpunkte (brennpunkte-017) und Erlös aus der Ablieferung (wirtschaft-026); nach der Entscheidung des technical-director zur Kante wirtschaft-017 zu simulationskern-044 die Wirtschaft-Kette (wirtschaft-017 bis -023); Determinismus der Brennpunkte headless und in Chromium; host-021 schließen; keine Gerätestories, höchstens S20-G.
+  # Übertrag mit vorhandenem Eintrag: brennpunkte-018 (Block Sprint 20, Safari-Teil nur in S21-G). Gerätestories ohne Platz in der Kapazität (wirtschaft-029, schiffe-034, simulationskern-044, fracht-026, spielstand-028, -029, weltdaten-011), nur in der optionalen Gerätesitzung S21-G. Aufgaben S21-A1 bis S21-A5 ohne Eintrag.
+  - id: "engpass-037"
+    name: "Engpass holt `WirtschaftApi` über `apis_verdrahten`, auch im Fork"
+    file: "production/epics/engpass/story-037-wirtschaftapi-ueber-apis-verdrahten.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "S21-01, Bahn E"
+    completed: ""
+  - id: "simulationskern-066"
+    name: "Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork mit allen produktiven Systemen"
+    file: "production/epics/simulationskern/story-066-determinismus-durch-den-echten-kern.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "S21-02, Bahn E; nach engpass-037"
+    completed: ""
+  - id: "simulationskern-065"
+    name: "Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster"
+    file: "production/epics/simulationskern/story-065-laden-mit-oeffnen-stellt-besuch-fest.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: "S21-03, Bahn K"
+    completed: ""
+  - id: "simulationskern-063"
+    name: "Geplante Zeit eines verschobenen Eintrags festhalten (Spike)"
+    file: "production/epics/simulationskern/story-063-geplante-zeit-verschobener-eintraege.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: "S21-04, Bahn K; nach simulationskern-065 (Bahn)"
+    completed: ""
+  - id: "host-027"
+    name: "Messbau lädt Klasse-B-Werte und baut die Kostensonde"
+    file: "production/epics/host/story-027-messbau-klasse-b-werte-und-kostensonde.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: "S21-06, Bahn E; nach engpass-037 (Datei host_start.gd) und simulationskern-066 (Bahn)"
+    completed: ""
+  - id: "simulationskern-064"
+    name: "Kern-Diagnose `folgeplan_verlegung_verworfen`"
+    file: "production/epics/simulationskern/story-064-diagnose-folgeplan-verlegung-verworfen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: "S21-05, Bahn K; nach simulationskern-063"
+    completed: ""

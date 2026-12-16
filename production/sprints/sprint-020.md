@@ -156,3 +156,47 @@ Parallel ohne Abhängigkeit und ohne gemeinsame Dateien laufen nur die drei Bahn
 - [ ] Designdokumente bei Abweichungen nachgezogen (S20-A4)
 - [ ] Retained Screenshot in `production/qa/evidence/` für jede Story mit sichtbarer Änderung (geplant ist keine)
 - [ ] `story_graph.py` weiter 0 Zyklen
+
+## Abschluss (2026-12-16)
+
+**Sprintziel erreicht.** Brennpunkte bleiben mit den echten Systemen stabil und folgen dem Schwellenwechsel (`brennpunkte/017`). Eine Ablieferung durch Fracht, Schiffe und Liniennetz bucht den Erlös (`wirtschaft/026`). Nach V1 lief die Wirtschaft-Kette von `wirtschaft/017` bis `023` ganz durch, dazu die Nachrücker `wirtschaft/021` und `027`. Offen bleiben drei Punkte. Erstens ist `brennpunkte/018` In Progress: headless und Chromium bestanden, der Safari-Teil von AC-23 fehlt. Zweitens sind QA-Plan und `/team-qa sprint` nicht gelaufen. Drittens sind die GDD-Nachzüge (S20-A4) nicht gemacht.
+
+- **Bearbeitet und Complete:** **11 Story-Dateien**, gezählt aus dem Status der Story-Dateien zwischen `4bf8e8a0` und `3a2956ea`. Gesamtstand **347 von 365 Complete**, 13 Ready, 5 In Progress, 0 Blocked. Die 365. Datei ist `wirtschaft/029` (Gerätestory, angelegt mit V1).
+- **Geplant und Complete (8 von 9):** brennpunkte/017; wirtschaft/026, 017, 018, 019, 020, 022, 023. Nicht Complete: brennpunkte/018 (S20-09, Nice to Have).
+- **Nachrücker und Complete (2 von 2):** wirtschaft/021, 027.
+- **Übertrag, Complete (1):** host/021, als „nicht nötig“ geschlossen (`d3ab435e`). Grundlage ist der Fall ohne Zeichnen in Chromium nach S20-A3 (B24); Safari bleibt Annahme bis Prüfpunkt A.
+- **In Progress (1):** brennpunkte/018. Headless und Chromium bitgleich (`c22239e0`); offen nur der Safari-Teil von AC-23 in einer Gerätesitzung.
+- **Im Sprint angelegt (1):** wirtschaft/029 (Ready, Gerät): Messung zu TR-wirtschaft-004, abgetrennt aus `wirtschaft/017` (`60774faa`).
+- **Übertragen (Gerät, ohne Platz):** fracht/026, spielstand/028, 029, weltdaten/011 (In Progress); simulationskern/044, schiffe/034, wirtschaft/029 (Ready). Die optionale Gerätesitzung S20-G hatte keinen Termin (V3) und lief nicht.
+- **Blockiert:** 0.
+- **Fehlerfixes:** Brennpunkte melden Fracht-Ziele auch für Häfen ohne wartende Ladung (`786d35f8`). B1: Wirtschaft liest Flotte und Preise aus dem echten Schiffe und den Weltdaten (`0e83c474`). Ein vom Kern wegen `ereignisse_je_sekunde_max` verschobener Stichtag rechnet jetzt, statt das Konto ohne weiteren Stichtag zu lassen (`bd63a55e`, Befund des technical-director).
+- **Entscheidungen:** V1 erledigt (Kante zeigt auf `simulationskern/047`, Mess-AC in `wirtschaft/029`). host/022 und host/023 ohne Gerätemessung (Nutzer 2026-12-16, `ff93a2ad`). V2 und der zweite Nachtrag: beide ADR-0005-Nachträge vom Nutzer freigegeben und übernommen (`3a2956ea`; Entwurf `production/sprints/sprint-020-adr-entwuerfe.md`). V3 ohne Termin.
+- **Aufgaben:** erledigt S20-A1, S20-A2 und S20-A3 (`production/sprints/sprint-020-td-befunde.md`), S20-A5 nur im Doku-Teil (Index und Vorschlag `production/sprints/sprint-020-vorschlag-epic-einstieg.md`, `4b108400`; das Epic selbst ist nicht angelegt), S20-A6 (`4b108400`), S20-A7 (`production/sprints/sprint-020-adr-entwuerfe.md`). S20-A8 teilweise: Smoke-Check mit Suite 3312 Fälle grün und Web-Export Exit 0, das Spiel wurde nicht im Browser gestartet; ein Bericht `production/qa/smoke-2026-12-16.md` liegt nicht vor. QA-Plan und `/team-qa sprint` nicht gelaufen. Offen und nach Sprint 21 übertragen: S20-A4 (GDD-Nachzüge in `design/`, nicht angefasst wegen einer parallelen Session), S20-A8 (QA-Plan, `/team-qa`), Epic Einstieg anlegen (Rest von S20-A5).
+- **Suite:** zuletzt 3312 Fälle, 0 Fehlschläge (`bd63a55e`; Sprint 19: 3195).
+- **Graph:** `story_graph.py --frei` am 2026-12-16 bei `3a2956ea`: 365 Stories, 7 Epic-Kanten, 0 Zyklen. Unaufgelöst wie bisher: `host/018` → Epic Karte, `spielstand/037` → Epic Presentation. Frei sind nur noch brennpunkte/018 und Gerätestories.
+- **Commits:** 18, von `4bf8e8a0` (ausschließlich) bis `3a2956ea`.
+- **`sprint-status.yaml`:** geprüft, nichts nachgetragen. Alle genannten Stories stehen schon auf `done`: brennpunkte-017, wirtschaft-017 bis -023, -026, -027 und host-021 (Eintrag aus Sprint 19). brennpunkte-018 bleibt `in-progress`.
+- **Offen in der DoD:** QA-Plan und `/team-qa sprint`; GDD-Nachzüge (S20-A4). Erfüllt: Must Have, S20-A1, Suite 0 Fehler, 0 Zyklen.
+- **Geschwindigkeit:** 11 Story-Dateien (8 geplant, 2 Nachrücker, 1 Übertrag). Danach ist der Vorrat ohne Gerät leer; Sprint 21 lebt von neuen Stories aus den Befunden.
+
+### Sprintende-Befunde
+
+Quelle: Sammelliste ab der Gerätesitzung 2026-12-15 (Commit `a3cab55c`). Befunde, die schon in Sprint 19 eine Nummer hatten, behalten sie; neue zählen ab B26.
+
+| # | Befund | Stand 2026-12-16 | Empfänger |
+|---|--------|------------------|-----------|
+| B19 | `host/022` Teillauf: 2 von 3 Wechseln mit `visibilitychange_hidden`, 0 `pagehide`, iOS lädt verworfene Tabs neu. | durch Nutzerentscheidung ohne Messung geschlossen (2026-12-16) | keiner; Timer-Sicherung bleibt Pflicht |
+| B20 | `host/020`, `host/023`: Safari nicht gemessen; 30-Hz-Deckel bleibt Reserve. | host/023 ohne Messung geschlossen; host/020 Safari offen | Prüfpunkt A (host/020) |
+| B21 | `fracht_entsteht`: Chromium Maximum 19 000 µs über `c_max_us` 2000; Safari nur mit 1-ms-Auflösung. | eingeordnet als offenes Risiko (S20-A3), Profil fehlt | Backlog (Fracht-Story „Profil“, nach der Host-Messbau-Story) |
+| B22 | `schiffe/033`: `ereignisse_pro_tag` 40,4 gegen 26 000, `anteil_schiffe_pm` 1000 gegen 700. | entschieden (S20-A3): Schwellen bleiben vorläufig, endgültig mit `simulationskern/044` | Prüfpunkt A |
+| B23 | `fracht/029` AC-B2: Aufruf des Startwegs im Host fehlt. | offen, gleiche Ursache wie B2 | producer (Epic Einstieg) |
+| B24 | `host/020`: Messseite nennt 9,8 Hz mit Zeichnen „voller Takt“; der Fall mit Deckel trennt nichts. | entschieden (S20-A3): Urteil nicht belastbar, host/021 auf den Fall ohne Zeichnen geschlossen | nächste Gerätesitzung (Bezug je Fall ohne `low_processor_mode` messen) |
+| B25 | `simulationskern/043`: alte Abschnitte „bleibt In Progress“. | **erledigt** (S20-A6, als überholt gekennzeichnet) | keiner |
+| B26 | Commit `786d35f8`: Design-Zeile nennt `design/gdd/brennpunkte.md`, richtig ist `brennpunkte-und-massnahmen.md`. | kein Handlungsbedarf am Commit | producer (falls eine Story-Datei den Pfad trägt) |
+| B27 | `brennpunkte/018`: 1000 Lesungen nur nach jedem 50. Ereignis (Laufzeit); Engpass erst nach dem Lauf angelegt. | offen; AC-Abweichung, Safari offen | technical-director (Folge-AC „Engpass entsteht während des Laufs“ nach B28) |
+| B28 | Möglicher Fehler: Ein während des Laufs angelegter Stau lässt echte Schiffe `engpass_freigabe_ohne_kai` melden (E steigt, Häfen 3 und 4). | Verdacht, nicht reproduziert | Backlog (Story-Vorschlag Engpass, Vorrang mittel, `sprint-020-td-befunde.md` Teil 3) |
+| B29 | Brennpunkte: `takt_teile` des Adapters ist leer, Takt-Brennpunkt mit Schwere 0. | offen, derselbe Befund wie B10 | Backlog (Brennpunkte-Adapter im Host, nach Epic Einstieg) |
+| B30 | GDD Wirtschaft: Startsekunden-Regel fehlt (Ablieferung bei +0 zählt nicht, sonst AC-30 980 000 statt 840 000); aus `wirtschaft/020`. | offen | game-designer (GDD-Nachzug, Übertrag S20-A4) |
+| B31 | Wirtschaft Code gegen GDD: `fracht_abgeliefert` bucht die Erlöszeile sofort ins Hauptbuch; GDD „Periodennummer“ (Z. ~267) lässt Zeilen erst in Schritt 5 des Stichtags entstehen. AC-31 „41 719 bis 41 732“ gilt nur ohne Ablieferung nach dem letzten Stichtag; aus `wirtschaft/021`. | offen | game-designer und technical-director |
+| B32 | `wirtschaft/027`: Ein Stichtag aus der Vergangenheit meldet `wirtschaft_flotte_zeit` und rechnet Betrieb ohne Flotte. Test `HostSysteme.bauen` gegen den echten Kern fehlt. | eingeordnet: so lassen (`sprint-020-adr-entwuerfe.md`, Einordnung); Kern-Invariante als Vorschlag, Vorrang niedrig. Host-Test offen | technical-director (Invariante, Backlog); producer (Host-Test im Epic Einstieg) |
+| B1 | Wirtschaft: `flotte_quelle` null im Host, `kaufpreis` fehlt. | **erledigt** in `0e83c474` | keiner |
