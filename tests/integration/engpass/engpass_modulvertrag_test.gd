@@ -44,6 +44,7 @@ func _bauen(haus: Engpass, starten: bool = true, doppelt: bool = false) -> Aufba
 	a.haus = haus
 	a.kern = Kern.new(a.sz.uhr, a.sz.scheibe, a.sz.speicher, a.sz.regeln, null, KernEinstellungen.new())
 	a.kern.api_anmelden(&"schiffe", &"SchiffeApi", SchiffeDouble.new())
+	a.kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	var vorgaben: Dictionary = {&"engpass": haus, a.sz.termine.schluessel(): a.sz.termine}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):
 		a.kern.modul_registrieren(system)

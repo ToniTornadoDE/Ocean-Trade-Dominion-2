@@ -32,6 +32,7 @@ func before_test() -> void:
 	_kern.api_anmelden(&"schiffe", &"SchiffeApi", _schiffe.api())
 	_kern.api_anmelden(&"schiffe", &"UmlaufQuelle", _schiffe.umlauf_quelle())
 	_kern.api_anmelden(&"fracht", &"FrachtApi", FrachtDouble.new())
+	_kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	_kern.api_anmelden(&"engpass", &"EngpassApi", _engpass.api())
 	var vorgaben: Dictionary = {&"liniennetz": _netz, &"schiffe": _schiffe, &"engpass": _engpass}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):

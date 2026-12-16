@@ -1,8 +1,9 @@
 ## Prüft die Anmeldung und Verdrahtung der Wirtschaft an der Startstelle [HostStart] (host/025 AC-1 bis AC-3):
 ## Der Host meldet die [WirtschaftApi] vor `Kern.starten` an, Fracht holt sie in `apis_verdrahten`, und der Host
-## ruft nach dem Start `Engpass.wirtschaft_setzen` mit derselben Api. AC-4 (echte Regeldaten) liegt bei host/026.
+## holt Engpass dieselbe Api in `apis_verdrahten` (engpass/037; der Host ruft kein `wirtschaft_setzen`). AC-4 (echte Regeldaten) liegt bei host/026.
 extends GdUnitTestSuite
 
+const SchiffeDouble: GDScript = preload("res://tests/support/fakes/schiffe_api_double.gd")
 const PHASEN: Dictionary = {&"ereignis_planen": 3, &"ereignis_beginn": 4, &"ereignis_ende": 4,
 		&"nachfrage_wandel": 5, &"fracht_entsteht": 10}
 
@@ -13,14 +14,10 @@ class SichtFracht extends Fracht:
 		return _wirtschaft
 
 
-## Leerstub für Engpass, der die gesetzte [WirtschaftApi] festhält.
-class EngpassStub extends TestSystemBasis:
-	var wirtschaft: WirtschaftApi = null
-	var aufrufe: int = 0
-
-	func wirtschaft_setzen(w: WirtschaftApi) -> void:
-		wirtschaft = w
-		aufrufe += 1
+## Echter Engpass, der die geholte [WirtschaftApi] lesbar macht.
+class SichtEngpass extends Engpass:
+	func wirtschaft_lesen() -> WirtschaftApi:
+		return _wirtschaft
 
 
 class Aufbau extends RefCounted:
@@ -28,7 +25,7 @@ class Aufbau extends RefCounted:
 	var systeme: Array[Fachsystem] = []
 	var wirtschaft: Wirtschaft
 	var fracht: SichtFracht
-	var engpass: EngpassStub
+	var engpass: SichtEngpass
 
 
 func _welt() -> WeltLeser:
@@ -37,18 +34,19 @@ func _welt() -> WeltLeser:
 	return befund.regeln.welt
 
 
-# Baut Kern und Systemliste: echte Wirtschaft und Fracht, Engpass als Stub, der Rest als Leerstub.
+# Baut Kern und Systemliste: echte Wirtschaft und Fracht, Engpass echt, der Rest als Leerstub.
 func _bauen(welt: WeltLeser, mit_wirtschaft: bool = true) -> Aufbau:
 	var a: Aufbau = Aufbau.new()
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	a.e = Host.Ergebnis.new()
 	a.e.kern = Kern.new(sz.uhr, sz.scheibe, sz.speicher, Regeldaten.new(1, welt, PHASEN), null, KernEinstellungen.new())
-	a.e.kern.api_anmelden(&"engpass", &"EngpassApi", EngpassDouble.new())
+	a.e.kern.api_anmelden(&"schiffe", &"SchiffeApi", SchiffeDouble.new())
 	var besitzer: Array[int] = [1, 2]
 	a.wirtschaft = Wirtschaft.new(KernEinstellungen.new(), RegeldatenWa0.regeldaten(), WeltdatenW1.new(),
 			SrLesesichtDouble.new(), besitzer)
 	a.fracht = SichtFracht.new(KernEinstellungen.new(), RegeldatenR0.regeldaten())
-	a.engpass = EngpassStub.new(&"engpass")
+	var regeldaten: EngpassRegeldaten = EngpassRegeldaten.pruefen(7200, 600, 60, 1200, 6, 300, 120).regeldaten
+	a.engpass = SichtEngpass.new(KernEinstellungen.new(), regeldaten, WeltLeser.aus_abschnitt(WeltMini.daten()))
 	for schluessel: StringName in Kern.SYSTEMORDNUNG:
 		match schluessel:
 			&"wirtschaft":
@@ -77,17 +75,18 @@ func test_ac1_ac2_fracht_holt_die_wirtschaft_api() -> void:
 	assert_int(a.e.kern.fehler_wert()).is_equal(0)
 
 
-# AC-3: Der Host ruft `wirtschaft_setzen` an Engpass genau einmal, mit der Api der Wirtschaft.
-func test_ac3_host_setzt_die_wirtschaft_api_an_engpass() -> void:
+# AC-3 (engpass/037 AC-5): Nach dem Start hält Engpass die Api der Wirtschaft, ohne dass der Host sie setzt.
+func test_ac3_engpass_hat_nach_dem_start_die_wirtschaft_api() -> void:
 	var a: Aufbau = _bauen(_welt())
+	assert_object(a.engpass.wirtschaft_lesen()).is_null()
 	assert_bool(HostStart.starten(a.e, a.systeme, _welt(), _senke)).is_true()
-	assert_int(a.engpass.aufrufe).is_equal(1)
-	assert_object(a.engpass.wirtschaft).is_same(a.wirtschaft.api())
+	assert_object(a.engpass.wirtschaft_lesen()).is_not_null()
+	assert_object(a.engpass.wirtschaft_lesen()).is_same(a.wirtschaft.api())
 
 
 # Gegenprobe: Fehlt Wirtschaft in der Liste, meldet der Host nichts an; der Start scheitert an der fehlenden
 # Stelle, und Engpass bekommt keine Api.
-func test_ohne_wirtschaft_scheitert_der_start_ohne_wirtschaft_setzen() -> void:
+func test_ohne_wirtschaft_scheitert_der_start_und_engpass_bekommt_keine_api() -> void:
 	var a: Aufbau = _bauen(_welt(), false)
 	assert_bool(HostStart.starten(a.e, a.systeme, _welt(), _senke)).is_false()
-	assert_int(a.engpass.aufrufe).is_equal(0)
+	assert_object(a.engpass.wirtschaft_lesen()).is_null()

@@ -77,7 +77,8 @@ var _regeldaten: EngpassRegeldaten
 var _welt: WeltLeser
 var _api: EngpassApi
 var _schiffe: SchiffeApi = null
-## Wirtschaft für `wert_ersatz` (lesend); null, solange der Host sie nicht anschließt.
+## Wirtschaft für `wert_ersatz` (lesend); gesetzt im Hook `apis_verdrahten`. Null nur in Tests, die Engpass ohne
+## Register bauen; im Spielerbau lehnt der Kern den Start ohne sie ab.
 var _wirtschaft: WirtschaftApi = null
 ## Lesesichten des Verlaufs; liefert die Laufzeit für `anfrage_t` und `stau_seit` (Story 008).
 var _lesesichten: LesesichtRegister = null
@@ -103,15 +104,16 @@ func _init(einstellungen: KernEinstellungen, regeldaten: EngpassRegeldaten, welt
 	_api = Aufrufe.new(self)
 
 
-## Holt [SchiffeApi] für `kai_zugewiesen` (ADR-0005 §1, Nachtrag 2026-12-12). Der Kern ruft den
-## Hook auch an Fork-Kopien auf.
+## Holt [SchiffeApi] für `kai_zugewiesen` (ADR-0005 §1, Nachtrag 2026-12-12) und [WirtschaftApi] für `wert_ersatz`
+## (Nachtrag 2026-12-16, §8). Der Kern ruft den Hook auch an Fork-Kopien auf; `kopieren()` übernimmt die APIs nicht.
 func apis_verdrahten(register: ApiRegister) -> void:
 	_schiffe = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+	_wirtschaft = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
 
 
-## Setzt die [WirtschaftApi], aus der `wert_ersatz` `erloes_je_teu` liest (Story 018). Der Host meldet
-## Wirtschaft an und ruft diese Methode nach `Kern.starten` (`HostStart`, host/025); [method apis_verdrahten]
-## holt sie nicht. `null` heißt: `wert_ersatz` ist 0.
+## Test-Naht: setzt die [WirtschaftApi], aus der `wert_ersatz` `erloes_je_teu` liest, ohne [ApiRegister]; `null`
+## heißt: `wert_ersatz` ist 0. Erlaubt nach ADR-0005 Nachtrag 2026-12-16 (§1 „Keine Setzmethode des Hosts“, §8): eine Test-Naht
+## ohne Register, die nur Tests rufen. Im Spiel holt [method apis_verdrahten] sie, die der Host (`HostStart`) angemeldet hat.
 func wirtschaft_setzen(wirtschaft: WirtschaftApi) -> void:
 	_wirtschaft = wirtschaft
 

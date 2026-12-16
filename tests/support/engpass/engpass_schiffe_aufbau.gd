@@ -187,7 +187,10 @@ static func bauen(grundsatz: String = "kurz_laden", protokoll: bool = false,
 	var schiffe_api: SchiffeApi = a.schiffe.api()
 	if protokoll:
 		schiffe_api = SchiffeHuelle.new(schiffe_api, a.aufrufe)
-	var fuer_engpass: Dictionary = {ApiRegister.angebot_schluessel(&"schiffe", &"SchiffeApi"): schiffe_api}
+	var fuer_engpass: Dictionary = {
+		ApiRegister.angebot_schluessel(&"schiffe", &"SchiffeApi"): schiffe_api,
+		ApiRegister.angebot_schluessel(&"wirtschaft", &"WirtschaftApi"): WaDouble.new(),
+	}
 	a.register_engpass = ApiRegister.new(&"engpass", fuer_engpass)
 	a.engpass.apis_verdrahten(a.register_engpass)
 	a.fracht.api().linie_bedient(L, true)

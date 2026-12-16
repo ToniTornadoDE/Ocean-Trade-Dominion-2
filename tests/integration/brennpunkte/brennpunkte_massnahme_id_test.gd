@@ -40,6 +40,7 @@ func _bauen() -> Aufbau:
 	a.kern.api_anmelden(&"schiffe", &"SchiffeApi", a.schiffe.api())
 	a.kern.api_anmelden(&"schiffe", &"UmlaufQuelle", a.schiffe.umlauf_quelle())
 	a.kern.api_anmelden(&"fracht", &"FrachtApi", FrachtDouble.new())
+	a.kern.api_anmelden(&"wirtschaft", &"WirtschaftApi", WaDouble.new())
 	a.kern.api_anmelden(&"engpass", &"EngpassApi", a.engpass.api())
 	var vorgaben: Dictionary = {&"liniennetz": a.netz, &"schiffe": a.schiffe, &"engpass": a.engpass}
 	for system: Fachsystem in TestsystemeFabrik.testsysteme_alle(vorgaben):

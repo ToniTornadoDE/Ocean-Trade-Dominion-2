@@ -3338,11 +3338,11 @@ stories:
     name: "Engpass holt `WirtschaftApi` über `apis_verdrahten`, auch im Fork"
     file: "production/epics/engpass/story-037-wirtschaftapi-ueber-apis-verdrahten.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
-    blocker: "S21-01, Bahn E"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-16"
   - id: "simulationskern-066"
     name: "Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork mit allen produktiven Systemen"
     file: "production/epics/simulationskern/story-066-determinismus-durch-den-echten-kern.md"

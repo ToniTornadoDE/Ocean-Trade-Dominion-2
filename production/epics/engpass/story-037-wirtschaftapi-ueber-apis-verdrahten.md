@@ -1,12 +1,12 @@
 # Story 037: Engpass holt `WirtschaftApi` über `apis_verdrahten`, auch im Fork
 
 > **Epic**: Engpass und Grundsätze
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-16 (angelegt durch producer, Planung Sprint 21; Grundlage ADR-0005 Nachtrag 2026-12-16 zu §1 und §8)
+> **Last Updated**: 2026-12-16 (umgesetzt, In Review; angelegt durch producer, Planung Sprint 21; Grundlage ADR-0005 Nachtrag 2026-12-16 zu §1 und §8)
 
 ## Context
 
@@ -27,11 +27,11 @@ Befund S20-A7 (`production/sprints/sprint-020-adr-entwuerfe.md`, Nachtrag 1): En
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** `Engpass.apis_verdrahten(register)` holt die `WirtschaftApi` über `register.api(&"wirtschaft", &"WirtschaftApi")` (Zeile `engpass>wirtschaft>WirtschaftApi` in `src/kern/modul/api_register.gd`).
-- [ ] **AC-2** Im `KernFork` liefert `wert_ersatz(herkunft, ziel)` für dieselben Paare dieselben Werte wie im Hauptverlauf. Mit der Wahl `wertvoll` ergibt ein Ladevorgang im Fork dieselbe Ladereihenfolge wie im Hauptverlauf bei gleichem Zustand. Der Test ist vorher rot.
-- [ ] **AC-3** Fehlt das Angebot `WirtschaftApi`, lehnt der Kern den Start ab (Startfehler mit Grund, wie bei jeder fehlenden API der Matrix).
-- [ ] **AC-4** `src/host/host_start.gd` ruft kein `wirtschaft_setzen` mehr; `_wirtschaft_an_engpass` und sein Aufruf nach `Kern.starten` entfallen, der Doc-Kommentar der Klasse nennt den Schritt nicht mehr. `_wirtschaft_anmelden` bleibt. Bleibt `Engpass.wirtschaft_setzen` bestehen, ist es eine Test-Naht: Doc-Kommentar wie bei `Fracht.wirtschaft_setzen`, und außer der Definition gibt es in `src/` keinen Aufruf.
-- [ ] **AC-5** Der Test zu host/025 AC-3 (`tests/integration/host/host_start_wirtschaft_test.gd`) prüft statt des Setzaufrufs, dass Engpass nach dem Start eine Wirtschaft hat. Jeder Test, der Engpass im echten Kern startet, meldet eine `WirtschaftApi` an (zum Beispiel `WaDouble`). Prüfsumme des Hauptverlaufs unverändert, Gesamtsuite grün.
+- [x] **AC-1** `Engpass.apis_verdrahten(register)` holt die `WirtschaftApi` über `register.api(&"wirtschaft", &"WirtschaftApi")` (Zeile `engpass>wirtschaft>WirtschaftApi` in `src/kern/modul/api_register.gd`).
+- [x] **AC-2** Im `KernFork` liefert `wert_ersatz(herkunft, ziel)` für dieselben Paare dieselben Werte wie im Hauptverlauf. Mit der Wahl `wertvoll` ergibt ein Ladevorgang im Fork dieselbe Ladereihenfolge wie im Hauptverlauf bei gleichem Zustand. Der Test ist vorher rot.
+- [x] **AC-3** Fehlt das Angebot `WirtschaftApi`, lehnt der Kern den Start ab (Startfehler mit Grund, wie bei jeder fehlenden API der Matrix).
+- [x] **AC-4** `src/host/host_start.gd` ruft kein `wirtschaft_setzen` mehr; `_wirtschaft_an_engpass` und sein Aufruf nach `Kern.starten` entfallen, der Doc-Kommentar der Klasse nennt den Schritt nicht mehr. `_wirtschaft_anmelden` bleibt. Bleibt `Engpass.wirtschaft_setzen` bestehen, ist es eine Test-Naht: Doc-Kommentar wie bei `Fracht.wirtschaft_setzen`, und außer der Definition gibt es in `src/` keinen Aufruf.
+- [x] **AC-5** Der Test zu host/025 AC-3 (`tests/integration/host/host_start_wirtschaft_test.gd`) prüft statt des Setzaufrufs, dass Engpass nach dem Start eine Wirtschaft hat. Jeder Test, der Engpass im echten Kern startet, meldet eine `WirtschaftApi` an (zum Beispiel `WaDouble`). Prüfsumme des Hauptverlaufs unverändert, Gesamtsuite grün.
 
 ---
 
@@ -67,7 +67,7 @@ Befund S20-A7 (`production/sprints/sprint-020-adr-entwuerfe.md`, Nachtrag 1): En
 **Required evidence**:
 - Integration: `tests/integration/engpass/engpass_wirtschaft_verdrahtung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (5 Fälle)
 
 ---
 
@@ -81,3 +81,15 @@ Befund S20-A7 (`production/sprints/sprint-020-adr-entwuerfe.md`, Nachtrag 1): En
 
 - Depends on: `production/epics/engpass/story-018-wert-ersatz.md`, `production/epics/host/story-025-wirtschaft-anmelden-und-verdrahten.md` (beide Complete)
 - Unlocks: `production/epics/simulationskern/story-066-determinismus-durch-den-echten-kern.md`
+
+---
+
+## Completion Notes
+
+- Geändert: `src/systeme/engpass/engpass.gd` (`apis_verdrahten` holt `WirtschaftApi`; `wirtschaft_setzen` bleibt als Test-Naht mit Doc-Kommentar), `src/host/host_start.gd` (`_wirtschaft_an_engpass` samt Aufruf entfallen, Klassenkommentar bereinigt).
+- Neu: `tests/integration/engpass/engpass_wirtschaft_verdrahtung_test.gd`, `tests/support/fakes/schiffe_api_double.gd`. Nachgezogen: `host_start_wirtschaft_test.gd` (echter Engpass, prüft die geholte Api statt des Setzaufrufs), `brennpunkte_register_adapter_test.gd`, `brennpunkte_massnahme_id_test.gd`, `engpass_modulvertrag_test.gd`, `tests/support/engpass/engpass_schiffe_aufbau.gd` (melden `WaDouble` an).
+- Fork-Nachweis: Ohne die Zeile `_wirtschaft = register.api(...)` scheitern die Fälle AC-1 (Register und Kern) und `test_ac2_wertvoll_laedt_im_fork_wie_im_hauptverlauf` (der Runner bricht je Datei beim ersten Fehlschlag ab; die Fälle wurden einzeln abgeschaltet geprüft).
+- Entscheidung Offene Frage 1: Test-Naht behalten (wie `Fracht.wirtschaft_setzen`); Bestandstests mit `wirtschaft_setzen` unverändert. Frage 2: Zwischen `Kern.starten` und dem früheren Setzaufruf lief kein Ladeschritt; `Startweg.nach_start` setzt nur Häfen und Regionen. Nicht gesondert durch einen Lauf belegt.
+- Offen: Die Tests unter `tests/*/simulationskern/**` (Bahn K) wurden nicht angefasst; sie waren im Lauf grün.
+
+**Nachtrag nach dem Review (2026-12-16):** Das unabhängige Review fand, dass der Fork-Test mit einem `WaErloesDouble` nichts bewies, weil der Fork für ein Nicht-Fachsystem dieselbe Instanz bekommt. Der Test meldet jetzt eine echte `Wirtschaft` als Fachsystem an (Regeldaten WA0, Weltdaten W1) und prüft, dass der Fork-Engpass die `api()` der Fork-Wirtschaft hält und nicht die des Hauptverlaufs. Einen Wertunterschied nur im Fork gibt es nicht, weil der Erlös nicht vom Zustand abhängt; die Instanzprüfung ersetzt ihn. Die Fixture trennt die Reihenfolgen: ohne Wert P3, P1, mit Wert P2, P1. Mit entfernter Zeile `_wirtschaft = register.api(...)` waren alle 5 Fälle einzeln rot. Gesamtsuite 3326 Fälle, 0 Fehlschläge, Exit 0.
