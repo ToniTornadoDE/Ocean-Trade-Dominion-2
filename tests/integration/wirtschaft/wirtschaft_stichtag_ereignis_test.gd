@@ -134,6 +134,8 @@ func test_ac23_spaet_angelegtes_konto_bucht_erst_zum_stichtag_und_nur_fuer_seine
 	assert_int(k.periode.nummer).is_equal(41_533)
 	assert_array(w.reihenfolge).is_equal([k.quelle, w.konto(2).quelle])
 	assert_int(w.konto(2).periode.nummer).is_equal(41_533)
+	# Das Konto 1 startet mit dem Startkapital; Betrieb 322 222 mindert es, ein Erlös fehlt.
+	assert_int(k.kasse).is_equal(RegeldatenWa0.regeldaten().startkapital - 322_222)
 
 
 # Fehlaufrufe: ein `stichtag` ohne Konto meldet E und ändert nichts.
@@ -148,5 +150,39 @@ func test_stichtag_ohne_konto_meldet_fehler_und_aendert_nichts() -> void:
 	w.ereignis_behandeln(ereignis)
 
 	assert_int(port.wert()).is_equal(1)
+	assert_str(port.erste_art()).is_equal(Wirtschaft.FEHLER_STICHTAG_OHNE_KONTO)
+	assert_int(port.erster_schluessel()).is_equal(ereignis.quelle)
 	assert_int(w.konto(1).hauptbuch.size()).is_equal(0)
 	assert_int(w.naechster_stichtag_s()).is_equal(T_W + 21_600)
+
+
+# Ein veraltetes `stichtag` (Zeit ungleich `stichtag_s` des Kontos) rechnet nichts und meldet nichts:
+# das GDD verlangt dafür keinen Fehler; der Termin des Kontos bleibt bestehen.
+func test_stichtag_mit_veralteter_zeit_rechnet_nicht_und_bleibt_still() -> void:
+	var port: FehlerPort = FehlerPort.new()
+	var w: Wirtschaft = WirtschaftSzenario.wirtschaft_bauen(port, 1, T_W)
+	var k: Konto = w.konto(1)
+	var kasse_vorher: int = k.kasse
+	for zeit: int in [T_W + 21_600 - 1, T_W + 21_600 + 1, T_W]:
+		var ereignis: Ereignis = Ereignis.new()
+		ereignis.art = Wirtschaft.EREIGNIS_STICHTAG
+		ereignis.quelle = k.quelle
+		ereignis.zeit = zeit
+
+		w.ereignis_behandeln(ereignis)
+
+	assert_int(k.hauptbuch.size()).is_equal(0)
+	assert_int(k.kasse).is_equal(kasse_vorher)
+	assert_int(k.stichtag_s).is_equal(T_W + 21_600)
+	assert_int(k.periode.beginn_s).is_equal(T_W)
+	assert_int(port.wert()).is_equal(0)
+	# Das Ereignis zur richtigen Zeit rechnet danach genau einmal.
+	var richtig: Ereignis = Ereignis.new()
+	richtig.art = Wirtschaft.EREIGNIS_STICHTAG
+	richtig.quelle = k.quelle
+	richtig.zeit = T_W + 21_600
+	w.ereignis_behandeln(richtig)
+	w.ereignis_behandeln(richtig)
+	assert_int(k.zeile_suchen(41_531, HauptbuchZeile.Art.BETRIEB).betrag).is_greater(0)
+	assert_int(k.stichtag_s).is_equal(T_W + 64_800)
+	assert_int(k.hauptbuch.size()).is_equal(1)

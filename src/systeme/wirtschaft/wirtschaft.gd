@@ -396,7 +396,9 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 
 ## Behandelt ein Ereignis. Der `stichtag` rechnet alle sechs Schritte für das Konto, dessen `quelle`
 ## das Ereignis trägt, zur Sekunde des Ereignisses und plant den nächsten Stichtag des Kontos
-## (Story 017, GDD Regel 9). Ein `stichtag` ohne Konto und jede andere Art sind Fehlaufrufe.
+## (Story 017, GDD Regel 9). Ein `stichtag` ohne Konto und jede andere Art sind Fehlaufrufe. Ein
+## veraltetes `stichtag` (Zeit ungleich `stichtag_s` des Kontos) rechnet nichts und meldet nichts:
+## es würde dieselbe Periode doppelt abrechnen; das GDD verlangt dafür keine Meldung.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if ereignis.art != EREIGNIS_STICHTAG:
 		fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
@@ -404,6 +406,8 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	var k: Konto = _konto_zu_quelle(ereignis.quelle)
 	if k == null:
 		fehler_melden(FEHLER_STICHTAG_OHNE_KONTO, ereignis.quelle)
+		return
+	if ereignis.zeit != k.stichtag_s:
 		return
 	stichtag_rechnen(k, ereignis.zeit)
 

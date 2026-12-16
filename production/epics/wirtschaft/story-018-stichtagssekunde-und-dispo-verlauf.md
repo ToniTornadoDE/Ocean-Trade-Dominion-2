@@ -1,12 +1,12 @@
 # Story 018: Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-16
 
 ## Context
 
@@ -34,10 +34,10 @@ Die Story prüft die Randfälle des laufenden Stichtags: Eine Ablieferung in der
 
 *Aus `design/gdd/wirtschaft-und-abrechnung.md`:*
 
-- [ ] **AC-21** GIVEN 1 K, `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, eine Ablieferung (1, 1, 2, 10) in Phase 30 bei +21 600, einen Kauf eines K durch `IN-Double` bei +21 600 in Phase 255 und danach `kredit_aufnehmen(1 000 000)` in derselben Sekunde, WHEN die Sekunde +21 600 und der Stichtag +64 800 laufen, THEN hat Periode 41 531 `erloes` 70 000 und `betrieb` 200 000, aber keine `kauf`- und keine `kredit`-Zeile; nach dem Stichtag ist `kasse` 9 870 000 (`kauf_pruefen` sieht diesen Wert), danach 2 670 000 und nach dem Kredit 3 670 000; die Kaufmarke hat `t_m` = +21 600 = `t_s`; Periode 41 532 hat `betrieb` 800 000, `kauf` 7 200 000 und `kredit` 1 000 000.
-- [ ] **AC-25** GIVEN `kasse` 100 000, 1 K und keine Erlöse in der Periode +21 600 bis +64 800, WHEN der Stichtag läuft, THEN ist `kasse` −300 000, das Konto wechselt von „Gedeckt“ nach „Im Dispo“, `kauf_pruefen(1, 1)` antwortet `kasse_reicht_nicht`, und die Schiffe fahren weiter.
-- [ ] **AC-29** GIVEN per Seam bei +0 `kasse` 500 000, `schuld` 3 600 000 und 1 K, ohne Erlöse, WHEN die Stichtage +21 600 bis +194 400 laufen, THEN ist `kasse` nacheinander 300 000, −100 000, −500 000, −900 000 und −1 300 000; ab +64 800 ist das Konto „Im Dispo“; der Dispo wächst je volle Periode um genau 400 000; es entsteht keine `zins`- und keine `tilgung`-Zeile; `schuld` bleibt 3 600 000, und es gibt keinen Konkurs und keine Stilllegung.
-- [ ] **AC-32** GIVEN ein Konto ohne Schiffe, WHEN der Stichtag läuft und danach `kredit_aufnehmen(1)` kommt, THEN sind Betriebskosten, Flottenwert, Kreditrahmen und Zinsen 0, und die Antwort ist `rahmen_ueberschritten`.
+- [x] **AC-21** GIVEN 1 K, `SR-Lesesicht-Double` mit n_K = 2 ab dem Kauf, eine Ablieferung (1, 1, 2, 10) in Phase 30 bei +21 600, einen Kauf eines K durch `IN-Double` bei +21 600 in Phase 255 und danach `kredit_aufnehmen(1 000 000)` in derselben Sekunde, WHEN die Sekunde +21 600 und der Stichtag +64 800 laufen, THEN hat Periode 41 531 `erloes` 70 000 und `betrieb` 200 000, aber keine `kauf`- und keine `kredit`-Zeile; nach dem Stichtag ist `kasse` 9 870 000 (`kauf_pruefen` sieht diesen Wert), danach 2 670 000 und nach dem Kredit 3 670 000; die Kaufmarke hat `t_m` = +21 600 = `t_s`; Periode 41 532 hat `betrieb` 800 000, `kauf` 7 200 000 und `kredit` 1 000 000.
+- [x] **AC-25** GIVEN `kasse` 100 000, 1 K und keine Erlöse in der Periode +21 600 bis +64 800, WHEN der Stichtag läuft, THEN ist `kasse` −300 000, das Konto wechselt von „Gedeckt“ nach „Im Dispo“, `kauf_pruefen(1, 1)` antwortet `kasse_reicht_nicht`, und die Schiffe fahren weiter.
+- [x] **AC-29** GIVEN per Seam bei +0 `kasse` 500 000, `schuld` 3 600 000 und 1 K, ohne Erlöse, WHEN die Stichtage +21 600 bis +194 400 laufen, THEN ist `kasse` nacheinander 300 000, −100 000, −500 000, −900 000 und −1 300 000; ab +64 800 ist das Konto „Im Dispo“; der Dispo wächst je volle Periode um genau 400 000; es entsteht keine `zins`- und keine `tilgung`-Zeile; `schuld` bleibt 3 600 000, und es gibt keinen Konkurs und keine Stilllegung.
+- [x] **AC-32** GIVEN ein Konto ohne Schiffe, WHEN der Stichtag läuft und danach `kredit_aufnehmen(1)` kommt, THEN sind Betriebskosten, Flottenwert, Kreditrahmen und Zinsen 0, und die Antwort ist `rahmen_ueberschritten`.
 
 ---
 
@@ -60,8 +60,9 @@ Die Story prüft die Randfälle des laufenden Stichtags: Eine Ablieferung in der
 
 ## Files
 
-- `tests/unit/wirtschaft/wirtschaft_stichtag_randfaelle_test.gd`
-- `src/systeme/wirtschaft/wirtschaft.gd` (nur Korrekturen, falls ein Test sie fordert)
+- `tests/unit/wirtschaft/wirtschaft_stichtag_randfaelle_test.gd` (neu)
+- `src/systeme/wirtschaft/wirtschaft.gd` (Stichtag mit veralteter Zeit wird ignoriert)
+- `tests/integration/wirtschaft/wirtschaft_stichtag_ereignis_test.gd` (Review-Hinweise zu 017)
 
 ---
 
@@ -77,7 +78,7 @@ Die Story prüft die Randfälle des laufenden Stichtags: Eine Ablieferung in der
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_stichtag_randfaelle_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 4 Fälle grün
 
 ---
 
@@ -85,3 +86,13 @@ Die Story prüft die Randfälle des laufenden Stichtags: Eine Ablieferung in der
 
 - Depends on: `production/epics/wirtschaft/story-016-abgleich-buchfuehrung-und-invarianten.md`, `production/epics/wirtschaft/story-017-ereignis-stichtag.md`, `production/epics/wirtschaft/story-011-kredit-aufnehmen.md`
 - Unlocks: `production/epics/wirtschaft/story-020-nachholen-und-determinismus.md`
+
+---
+
+## Completion Notes
+
+- AC-21 läuft im echten `EreignisLauf` mit `FaDouble` (Phase 30), Wirtschaft (Phase 50) und `InDouble` (Phase 255); AC-25, AC-29, AC-32 rechnen über `stichtag_rechnen` mit Seams. Der Abgleich aus Story 016 (`Buchfuehrung.verstoesse`) läuft in AC-21 am Ende.
+- Für die vier ACs war keine Korrektur nötig: die Phasenordnung genügt.
+- Zusatz aus den Review-Hinweisen zu 017: `ereignis_behandeln` ignoriert ein `stichtag` mit `ereignis.zeit != k.stichtag_s` still. GDD und ADR-0005 verlangen dafür keine Meldung. Der Test `test_stichtag_mit_veralteter_zeit_rechnet_nicht_und_bleibt_still` schlug ohne die Korrektur fehl.
+- `wirtschaft_stichtag_ereignis_test.gd`: Der Test zu `wirtschaft_stichtag_ohne_konto` prüft `erste_art` und `erster_schluessel`; der AC-23-Test prüft das Startkapital.
+- „Flottenwert 0“ aus AC-32 hat in Wirtschaft keinen eigenen Wert; geprüft über Rahmen und aufgelaufenen Betrieb der Lesesicht.
