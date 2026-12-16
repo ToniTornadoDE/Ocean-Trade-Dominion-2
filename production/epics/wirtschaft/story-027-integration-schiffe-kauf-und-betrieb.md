@@ -1,12 +1,12 @@
 # Story 027: Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-16
 
 ## Context
 
@@ -56,7 +56,11 @@ Die Story ersetzt den `SR-Lesesicht-Double` durch das echte Schiffe und Reisen. 
 
 ## Files
 
-- `tests/integration/wirtschaft/wirtschaft_schiffe_betrieb_test.gd`
+- `tests/integration/wirtschaft/wirtschaft_schiffe_betrieb_test.gd` (AC-44, AC-45, Mutationsprobe Kauf ohne Anlage)
+- `tests/unit/wirtschaft/wirtschaft_echte_quellen_test.gd` (B1: 8 Fälle)
+- `tests/support/wirtschaft/wirtschaft_schiffe_aufbau.gd` (Aufbau mit echtem Schiffe, echtem WeltLeser, Register)
+- `src/systeme/wirtschaft/wirtschaft_weltsicht.gd` (neu, B1)
+- `src/systeme/wirtschaft/wirtschaft.gd` (B1: Flotte aus dem Register, Weltsicht)
 
 ---
 
@@ -72,7 +76,7 @@ Die Story ersetzt den `SR-Lesesicht-Double` durch das echte Schiffe und Reisen. 
 **Required evidence**:
 - Integration: `tests/integration/wirtschaft/wirtschaft_schiffe_betrieb_test.gd` OR playtest doc
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; Suite 3303 Fälle grün (2026-12-16)
 
 ---
 
@@ -80,3 +84,13 @@ Die Story ersetzt den `SR-Lesesicht-Double` durch das echte Schiffe und Reisen. 
 
 - Depends on: `production/epics/wirtschaft/story-010-kauf-pruefen-und-buchen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`, `production/epics/wirtschaft/story-017-ereignis-stichtag.md`, `production/epics/schiffe/story-010-schiff-anlegen.md`, `production/epics/schiffe/story-030-lesesicht.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Abschluss 2026-12-16 (Koordinator)**: Befund B1 aus Sprint 19 ist behoben: Wirtschaft wickelt einen `WeltLeser` in `WirtschaftWeltsicht` und liest die Flotte ohne übergebene Quelle aus der Lesesicht `schiffe`. Unabhängiges Review durch `cavecrew-reviewer` forderte Änderungen (Zeitbezug der Flotte). `EreignisLauf._eintrag_abarbeiten` setzt die Spielzeit vor jedem Ereignis auf die Ereigniszeit; ein Nachholen-Test mit echtem Schiffe und Käufen gleicht dem Live-Lauf. Neue Fehlerarten: `wirtschaft_flotte_zeit` (Stichtag zu anderer Sekunde als die Laufzeit, Betrieb ohne Flotte) und `wirtschaft_flotte_ohne_sicht` (Sicht `schiffe` ohne `flotte`). Offen: Ob der Kern je einen Stichtag aus der Vergangenheit abarbeitet, entscheidet der technical-director; ein Test über `HostSysteme.bauen` gehört ins Epic Einstieg. Gesamtsuite 3309 Fälle, 0 Fehlschläge. Status Complete.
+
+**B1 geklärt (2026-12-16).** Ursache: Wirtschaft erwartete eine duck-typed Quelle `flotte(besitzer, klasse, sekunde)` und Weltdaten mit `kaufpreis` und `klasse_bekannt`. Der Host übergibt `null` und einen `WeltLeser`; der kennt `kaufpreis` nur als `feld(...)`. Folge: Rahmen 0, Deckung und `kauf_buchen` (Klasse unbekannt) kaputt. Behoben in `src/systeme/wirtschaft/` ohne Änderung an Host, Schiffe oder Kern: bei `flotte_quelle == null` liest Wirtschaft die Lesesicht `schiffe` über das Register (`flotte(besitzer)`); ein `WeltLeser` wird in `WirtschaftWeltsicht` gewickelt. Eine übergebene Quelle hat weiter Vorrang (Bestandstests).
+**Verhalten geändert:** `kaufmarken_verstoesse` liefert ohne Quelle nicht mehr leer, sondern prüft gegen die Register-Flotte.
+**Offen:** `host_systeme.gd` bleibt unverändert (übergibt `null`, jetzt richtig). Ein Test gegen den echten Kern mit Host-Systemen fehlt (Epic Einstieg). AC-45 läuft ohne Kern: der Kauf ist ein Aufruf-Dreischritt im Test, E ist der Fehlerzähler des Ereignislaufs.

@@ -53,6 +53,12 @@ const FEHLER_KAUF_UNGEDECKT: StringName = &"wirtschaft_kauf_ungedeckt"
 const FEHLER_ABLIEFERUNG: StringName = &"wirtschaft_ablieferung_ohne_konto"
 ## Fehlaufruf: `fracht_abgeliefert` für ein Paar ohne Distanz; der Erlös ist nur der Grundanteil.
 const FEHLER_STRECKE: StringName = &"wirtschaft_ablieferung_ohne_strecke"
+## Fehlaufruf: Der Stichtag rechnet zu einer anderen Sekunde als die Laufzeit des Registers; die
+## Lesesicht
+## der Flotte gilt nur für die Laufzeit, der Betrieb entfällt statt mit falscher Flotte zu rechnen.
+const FEHLER_FLOTTE_ZEIT: StringName = &"wirtschaft_flotte_zeit"
+## Fehlaufruf: Die Lesesicht `schiffe` hat keine Methode `flotte` (ADR-0005 §8).
+const FEHLER_FLOTTE_SICHT: StringName = &"wirtschaft_flotte_ohne_sicht"
 ## Fehlaufruf: `stichtag` mit einer Quelle, die kein Konto hat.
 const FEHLER_STICHTAG_OHNE_KONTO: StringName = &"wirtschaft_stichtag_ohne_konto"
 ## Kaufart Schiff, der einzige Sonderfall; andere Arten legen Investitionen und Netzstile fest.
@@ -72,13 +78,19 @@ var _lesesichten: LesesichtRegister = null
 
 ## [param einstellungen] wird nur gelesen. [param regeldaten] sind die geprüften Regeldaten,
 ## [param weltdaten] die Weltdaten-API (`distanz`, `kaufpreis`, `betriebskosten_tag`) und
-## [param flotte_quelle] die Lesesicht-Quelle der Flotte. [param besitzer] sind die Besitzer
+## [param flotte_quelle] die Lesesicht-Quelle der Flotte (`flotte(besitzer, klasse, sekunde)`); bei
+## `null` liest Wirtschaft die Flotte aus der Lesesicht `schiffe` des Registers (ADR-0005 §8).
+## [param besitzer] sind die Besitzer
 ## der Gründung (ab 1); Besitzer 0 und doppelte Einträge ergeben kein Konto.
 func _init(einstellungen: KernEinstellungen, regeldaten: WirtschaftRegeldaten, weltdaten: RefCounted,
 		flotte_quelle: RefCounted, besitzer: Array[int]) -> void:
 	_einstellungen = einstellungen
 	_regeldaten = regeldaten
+	# Ein WeltLeser (so übergibt ihn der Host) kennt `kaufpreis` und `klasse_bekannt` nicht; die
+	# Sicht übersetzt.
 	_weltdaten = weltdaten
+	if weltdaten is WeltLeser:
+		_weltdaten = WirtschaftWeltsicht.new(weltdaten as WeltLeser)
 	_flotte_quelle = flotte_quelle
 	_besitzer = besitzer.duplicate()
 
@@ -201,7 +213,8 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	s.zustand = k.zustand()
 	s.erloese = k.periode.erloese
 	s.teu = k.periode.teu
-	s.betrieb_aufgelaufen = WirtschaftFormeln.betrieb_periode(_flotte_zu(besitzer, jetzt),
+	s.betrieb_aufgelaufen = WirtschaftFormeln.betrieb_periode(
+			_flotte_zu(besitzer, jetzt, _lesesichten),
 			k.kaufmarken, k.periode.beginn_s, jetzt, _betriebskosten_tabelle(), FehlerPort.new())
 	s.naechster_stichtag_s = k.stichtag_s
 	for z: HauptbuchZeile in k.hauptbuch:
@@ -230,7 +243,8 @@ func stichtag_rechnen(k: Konto, t_e: int) -> StichtagErgebnis:
 		return null
 	var senke: FehlerPort = _fehler_port if _fehler_port != null else FehlerPort.new()
 	var ergebnis: StichtagErgebnis = StichtagErgebnis.new()
-	ergebnis.betrieb = WirtschaftFormeln.betrieb_periode(_flotte_zu(k.besitzer, t_e), k.kaufmarken,
+	ergebnis.betrieb = WirtschaftFormeln.betrieb_periode(
+			_flotte_zu(k.besitzer, t_e, _lesesichten, true), k.kaufmarken,
 			k.periode.beginn_s, t_e, _betriebskosten_tabelle(), senke)
 	ergebnis.saldo = GeldRechnung.geld_subtrahieren(k.periode.erloese, ergebnis.betrieb, senke)
 	k.kasse = GeldRechnung.geld_addieren(k.kasse, ergebnis.saldo, senke)
@@ -538,14 +552,15 @@ func invarianten() -> Array[Invariante]:
 
 
 ## Paare (x = Besitzer, y = Klasse), deren Kaufmarken die Schiffe der Klasse zur Weltsekunde der
-## [param lesesichten] übersteigen, aufsteigend nach Besitzer und Klasse. Ohne Lesesicht-Quelle der
-## Flotte: leer (nichts zu prüfen). Ändert weder Konto noch Fehlerzähler.
+## [param lesesichten] übersteigen, aufsteigend nach Besitzer und Klasse. Ohne Flotte (weder Quelle
+## noch Schiffe im Register): jede Kaufmarke ist ein Verstoß. Ändert weder Konto noch Fehlerzähler.
 func kaufmarken_verstoesse(lesesichten: LesesichtRegister) -> Array[Vector2i]:
 	var verstoesse: Array[Vector2i] = []
-	if _flotte_quelle == null or lesesichten == null:
+	if lesesichten == null:
 		return verstoesse
 	for k: Konto in konten:
-		var flotte: Dictionary[StringName, int] = _flotte_zu(k.besitzer, lesesichten.laufzeit_s())
+		var flotte: Dictionary[StringName, int] = _flotte_zu(
+				k.besitzer, lesesichten.laufzeit_s(), lesesichten)
 		var marken: Dictionary[StringName, int] = {}
 		for m: Kaufmarke in k.kaufmarken:
 			marken[m.klasse] = marken.get(m.klasse, 0) + 1
@@ -576,14 +591,15 @@ func _konto_zu_quelle(quelle: int) -> Konto:
 ## Kreditrahmen von [param besitzer] aus der Flotte der Lesesicht und `kaufpreis` der Weltdaten;
 ## wirkungsfrei (eigene Senke statt des Fehlerzählers). 0 ohne Lesesicht-Quelle oder Weltdaten.
 func _kreditrahmen(besitzer: int) -> int:
-	if _flotte_quelle == null or _weltdaten == null or not _weltdaten.has_method(&"klassen") \
-			or not _weltdaten.has_method(&"kaufpreis") or not _flotte_quelle.has_method(&"flotte"):
+	if _weltdaten == null or not _weltdaten.has_method(&"klassen") \
+			or not _weltdaten.has_method(&"kaufpreis"):
 		return 0
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	var flotte: Dictionary[StringName, int] = {}
 	var preise: Dictionary[StringName, int] = {}
+	var lesesicht: Lesesicht = _schiffe_sicht(_lesesichten)
 	for klasse: int in _weltdaten.call(&"klassen"):
-		var n: int = _flotte_quelle.call(&"flotte", besitzer, klasse, jetzt)
+		var n: int = _flotte_n(lesesicht, besitzer, klasse, jetzt)
 		if n > 0:
 			flotte[StringName(str(klasse))] = n
 			preise[StringName(str(klasse))] = _weltdaten.call(&"kaufpreis", klasse)
@@ -593,17 +609,52 @@ func _kreditrahmen(besitzer: int) -> int:
 
 
 ## Flotte von [param besitzer] je Klassenschlüssel zur Sekunde [param sekunde]; Klassen ohne
-## Schiff fehlen. Leer ohne Quelle oder Weltdaten.
-func _flotte_zu(besitzer: int, sekunde: int) -> Dictionary[StringName, int]:
+## Schiff fehlen. Leer ohne Quelle oder Weltdaten. Ohne übergebene Quelle liest es die Lesesicht
+## `schiffe` aus [param register]; sie gilt nur für dessen Laufzeit. Weicht [param sekunde] davon
+## ab,
+## oder fehlt der Sicht `flotte`, ist die Flotte leer; mit [param melden] zählt das als Fehlaufruf.
+func _flotte_zu(besitzer: int, sekunde: int, register: LesesichtRegister,
+		melden: bool = false) -> Dictionary[StringName, int]:
 	var flotte: Dictionary[StringName, int] = {}
-	if _flotte_quelle == null or _weltdaten == null or not _weltdaten.has_method(&"klassen") \
-			or not _flotte_quelle.has_method(&"flotte"):
+	if _weltdaten == null or not _weltdaten.has_method(&"klassen"):
 		return flotte
+	var lesesicht: Lesesicht = null
+	if _flotte_quelle == null and register != null:
+		if sekunde != register.laufzeit_s():
+			if melden:
+				fehler_melden(FEHLER_FLOTTE_ZEIT, besitzer)
+			return flotte
+		lesesicht = _schiffe_sicht(register)
+		if lesesicht != null and not lesesicht.has_method(&"flotte"):
+			if melden:
+				fehler_melden(FEHLER_FLOTTE_SICHT, besitzer)
+			return flotte
 	for klasse: int in _weltdaten.call(&"klassen"):
-		var n: int = _flotte_quelle.call(&"flotte", besitzer, klasse, sekunde)
+		var n: int = _flotte_n(lesesicht, besitzer, klasse, sekunde)
 		if n > 0:
 			flotte[klassen_schluessel(klasse)] = n
 	return flotte
+
+
+## Lesesicht `schiffe` aus [param register]; null ohne Register, ohne Modul oder wenn eine Quelle
+## übergeben ist.
+func _schiffe_sicht(register: LesesichtRegister) -> Lesesicht:
+	if _flotte_quelle != null or register == null:
+		return null
+	return register.sicht(&"schiffe")
+
+
+## Zahl der Schiffe von [param besitzer] und [param klasse]: aus der übergebenen Quelle zur Sekunde
+## [param sekunde], sonst aus [param lesesicht] (Stand der Laufzeit); 0 ohne beides.
+func _flotte_n(lesesicht: Lesesicht, besitzer: int, klasse: int, sekunde: int) -> int:
+	if _flotte_quelle != null:
+		if not _flotte_quelle.has_method(&"flotte"):
+			return 0
+		return _flotte_quelle.call(&"flotte", besitzer, klasse, sekunde)
+	if lesesicht == null or not lesesicht.has_method(&"flotte"):
+		return 0
+	var je_klasse: Dictionary = lesesicht.call(&"flotte", besitzer)
+	return je_klasse.get(klassen_schluessel(klasse), 0)
 
 
 ## Betriebskosten je Tag nach Klassenschlüssel aus den Weltdaten; leer ohne Weltdaten.
