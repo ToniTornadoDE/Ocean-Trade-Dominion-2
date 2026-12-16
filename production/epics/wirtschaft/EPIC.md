@@ -69,7 +69,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 018 | Stichtagssekunde, Dispo-Übergänge und Verlauf ohne Schiffe | Logic | Complete | ADR-0005 |
 | 019 | Abschnitt `wirtschaft` Version 1 schreiben, lesen und kopieren | Integration | Complete | ADR-0005, ADR-0002 |
 | 020 | Live gegen Nachholen und Determinismus | Logic | Complete | ADR-0001, ADR-0005 |
-| 021 | Nachholen über 101 Tage: 202 Stichtage je Konto | Integration | Ready | ADR-0001 |
+| 021 | Nachholen über 101 Tage: 202 Stichtage je Konto | Integration | Complete | ADR-0001 |
 | 022 | Fork und Kontrollverlauf | Logic | Complete | ADR-0001, ADR-0005 |
 | 023 | Neue Regeldaten-Version beim Laden | Integration | Complete | ADR-0002, ADR-0004 |
 | 024 | Lesesicht je Konto | Logic | Complete | ADR-0005, ADR-0007 |

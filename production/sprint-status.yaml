@@ -3315,10 +3315,11 @@ stories:
     name: "Nachholen über 101 Tage: 202 Stichtage je Konto"
     file: "production/epics/wirtschaft/story-021-nachholen-101-tage.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-N1; Nachrücker; nach wirtschaft-020"
+    blocker: ""
+    completed: "2026-12-16"
   - id: "wirtschaft-027"
     name: "Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen"
     file: "production/epics/wirtschaft/story-027-integration-schiffe-kauf-und-betrieb.md"
