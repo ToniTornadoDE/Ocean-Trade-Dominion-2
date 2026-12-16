@@ -40,7 +40,7 @@ Wie Sprint 20: 16 h, 20 % Puffer, 12,8 h verfügbar. Geplant sind **6 Story-Date
 
 Eine Bahn je Dateibereich; keine zwei Bahnen schreiben dieselbe Datei.
 
-- **Bahn K** (Kern: `src/kern/**`, `tests/unit/simulationskern/**`, `tests/integration/simulationskern/**` außer der neuen Datei von S21-02): S21-03 → S21-04 → S21-05. Hart seriell: 063 und 064 schreiben `src/kern/ereignis_lauf.gd`, 065 schreibt `src/kern/kern.gd`; 064 hängt fachlich an 063.
+- **Bahn K** (Kern: `src/kern/**`, `tests/unit/simulationskern/**`, `tests/integration/simulationskern/**` außer der neuen Datei von S21-02): S21-03 → S21-04 → S21-05, danach der Nachrücker S21-07; für S21-07 gehören zusätzlich `src/spielstand/abschnitt_migration.gd` und die Bestandstests `tests/unit/spielstand/spielstand_platz_versionen_test.gd`, `tests/integration/spielstand/spielstand_ersetzen_scheitert_test.gd`, `tests/integration/spielstand/spielstand_abschnitt_kern_test.gd` zu Bahn K. Hart seriell: 063 und 064 schreiben `src/kern/ereignis_lauf.gd`, 065 schreibt `src/kern/kern.gd`; 064 hängt fachlich an 063.
 - **Bahn E** (Engpass und Host: `src/systeme/engpass/**`, `src/host/**`, `export_presets.cfg`, `tests/unit/engpass/**`, `tests/integration/engpass/**`, `tests/integration/host/**`, nur die neue Datei `tests/integration/simulationskern/simulationskern_determinismus_echter_kern_test.gd`, **`tests/support/**`**, dazu die Bestandstests, die `engpass/037` nachzieht: `tests/integration/wirtschaft/wirtschaft_fracht_erloes_test.gd`, `tests/integration/fracht/fracht_wegplan_integration_test.gd`): S21-01 → S21-02 → S21-06. Seriell: `engpass/037` und `host/027` schreiben beide `src/host/host_start.gd`; `simulationskern/066` hängt an `engpass/037`, weil der Test sonst noch über `wirtschaft_setzen` verdrahtet und bricht, sobald 037 landet. `tests/support/` gehört nur Bahn E.
 - **Bahn D** (Doku, keine Code-Bahn: `production/epics/einstieg/**`, `production/epics/index.md`, `docs/architecture/control-manifest.md`, `design/gdd/**`, `production/qa/**`): S21-A1 bis S21-A5. Vorher `git status`; schreibt eine andere Session dort, anhalten und melden.
 - **Gemeinsame Verwaltungsdateien:** `production/sprint-status.yaml` und die EPIC.md-Tabellen schreibt nur `/story-done`, eine Story nach der anderen; zwei Bahnen schließen nie gleichzeitig ab.
@@ -69,6 +69,12 @@ Eine Bahn je Dateibereich; keine zwei Bahnen schreiben dieselbe Datei.
 | ID | Task | Bahn | Owner | Est. | Dependencies | Acceptance Criteria |
 |----|------|------|-------|------|--------------|---------------------|
 | S21-05 | `simulationskern/064` Kern-Diagnose `folgeplan_verlegung_verworfen` | K | godot-gdscript-specialist | 1 h | S21-04 | AC-1 bis AC-4 der Story |
+
+### Nachrücker (2026-12-16, nach TD-Einordnung und Nutzerfreigabe Variante A „Abschnitt `fenster` v2“)
+
+| ID | Task | Bahn | Owner | Est. | Dependencies | Acceptance Criteria |
+|----|------|------|-------|------|--------------|---------------------|
+| S21-07 | `simulationskern/067` Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit (Befund B11, B11-F; `sprint-021-td-fensterzustand.md`) | K | godot-gdscript-specialist | 2 h | S21-03 (065), S21-05 (Bahn); ADR-0001/0002 Nachtrag 2026-12-16 | AC-1 bis AC-5 der Story; schreibt nicht in `tests/support/**` |
 
 ### Aufgaben (keine Story-Datei)
 
@@ -101,7 +107,7 @@ Nur wenn der Nutzer eine iPhone-Sitzung ansetzt, am Sprintende: `brennpunkte/018
 | 1 | S21-03 | S21-01 | S21-A4 (QA-Plan), S21-A2 |
 | 2 | S21-04 | S21-02 | S21-A1, S21-A3 |
 | 3 | S21-05 | S21-06 | S21-A5 |
-| 4 | — | — | S21-A4 (Smoke-Check, `/team-qa`); S21-G optional |
+| 4 | S21-07 (Nachrücker) | — | S21-A4 (Smoke-Check, `/team-qa`); S21-G optional |
 
 Parallel ohne gemeinsame Dateien laufen nur die drei Bahnen gegeneinander. Innerhalb jeder Bahn ist alles seriell.
 

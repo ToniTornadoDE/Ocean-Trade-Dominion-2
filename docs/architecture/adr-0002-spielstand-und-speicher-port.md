@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-16 — Nachtrag Abschnitt `fenster` Version 2 und Marke im Journal (§8, §9 Schritte 7 und 11; Befund B11 und B11-F, simulationskern/story-067; Variante A der Nutzerfrage, in `production/sprints/sprint-021-td-fensterzustand.md` §4 als Variante B2 geführt): Der Abschnitt `fenster` gehört dem Kern, zählt nicht zur Prüfsumme und trägt ab Version 2 `{kern: [t_z, max_s, letzter_eingriff_s, t_ende], nachweis: …}`; die Migration 1 → 2 packt den alten Wert nur ein. Unabhängig davon und immer geltend wertet Schritt 11 die Journal-Marke `zwischenstand_hier` aus, und `Fenster.oeffnen` folgt erst nach der Wiedergabe. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-16.
+
 2026-12-14 — Nachtrag Auftrags-ID unter 0 (Sprint 17 V3, Entscheidung TD 2026-12-14, Key Interfaces `SpeicherPort`): Liefert `platz_schreiben`, `journal_anhaengen` oder `welt_anlegen` eine ID unter 0, hat der Speicher den Auftrag nicht angenommen; der Kern behandelt das sofort wie die Antwort `gescheitert`, es folgt kein Signal. Die Produktions-Brücke `SpeicherBruecke` hat keinen `FehlerPort` (E steht in der Prüfsumme, Speicherausfall ist kein Simulationszustand) und protokolliert jeden solchen Pfad an eine Diagnose-Senke. Umsetzung: fracht/story-026 AC-B5 (Sprint 17, S17-01b). Status bleibt Accepted; **vom Nutzer freigegeben am 2026-12-14**.
 
 2026-12-14 — Nachtrag Welt-Seed und Zufallszustand im Abschnitt `kern` (§6; Abweichung des Codes, Commits d2efda98 und 08a6725c, simulationskern/story-054 Teile A und D): `KernAbschnitt.VERSION` ist 3; Welt-Seed nur in der Platz-Sicht, die Indexliste des Zufallszustands ab der Umsetzung von simulationskern/story-055 AC-B7 auch in der Prüfsummen-Sicht (Entscheidung TD 2026-12-14); beim Laden behält der Kern seine `KontrollVerwaltung` nur, wenn er genau den laufenden Stand neu lädt (simulationskern/story-055 AC-B6). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-14.
@@ -197,6 +199,13 @@ Für jeden Abschnitt prüft der Spielstand beim Laden die Fälle aus Spielstand 
 
 Die Regel „Scheitert ein einziger Abschnitt, scheitert der ganze Ladevorgang“ gilt unverändert. Ein fehlender Abschnitt mit vorgesehener Migration scheitert nicht, ein fehlender Abschnitt ohne sie scheitert.
 
+**Abschnitt `fenster`, Version 2 (Nachtrag vom 2026-12-16, vom Nutzer freigegeben am 2026-12-16; simulationskern/story-067, Befund B11).** Der Abschnitt `fenster` gehört dem Kern (`Kern.FENSTER_SCHLUESSEL`, `Kern.FENSTER_VERSION`) und zählt nicht zur Prüfsumme (nicht in `Pruefsumme.ZAEHLENDE_ABSCHNITTE`). Ab Version 2 ist er eine Tabelle mit zwei Text-Schlüsseln:
+
+- `kern`: die Liste `[t_z, fenster_max_s, letzter_eingriff_s, t_ende]`, alle Ganzzahlen, `t_ende` −1 ohne festes Ende; ohne offenes Fenster die leere Liste.
+- `nachweis`: die Fensterdaten des Nachweises als Wertbaum wie in Version 1 (ADR-0001 Entscheidung 3, Nachtrag 2026-12-16).
+
+Die Migration 1 → 2 (`AbschnittMigration._fenster`) legt `{kern: [], nachweis: <Wert der Version 1>}` an. Sie packt den alten Wert nur ein und leitet nichts ab. Das ist eine echte Kette nach diesem Abschnitt, keine Toleranz. Ein Platz der Version 1 lädt deshalb mit geschlossenem Fenster, wie vor diesem Nachtrag; fehlt der Abschnitt, gilt dasselbe. Eine Version über 2 ergibt „Bitte aktualisieren“. Weil der Abschnitt nicht zählt, ändert der Versionssprung keine Prüfsumme und keine Golden-Run-Referenz. Nicht gewählt wurde der Fensterzustand im Abschnitt `kern` (Version 3 → 4), weil dessen Versionswort in die Prüfsumme eingeht (§6).
+
 Kommandos im Journal und im Log tragen das Format ihres Builds. Die Kommandoart kodieren beide als Namen, nicht als Kommandoart-Nummer aus ADR-0005 Abschnitt 4; die Nummer gilt nur im Ereignisstrom, der nie gespeichert wird (2026-12-12, Befund K1). Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
 
 ### 9. Feste Ladereihenfolge
@@ -211,11 +220,11 @@ Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wi
 | 4 | Formatmigration des Kopfes und der Kodierung, vor allen Abschnitten. | Spielstand Edge Cases, AC-25 |
 | 5 | Abschnitte prüfen und migrieren, auf einer Kopie, mit `hat_kennung`. Ein Abschnitt scheitert, alles scheitert. Fehlende Abschnitte und zu neue Versionen regelt Abschnitt 8. | Spielstand Regel 12, Weltdaten Edge Cases, AC-25 Weltdaten |
 | 6 | Journal lesen: Einträge ab `journal_basis` auswählen, bei erster beschädigter Stelle abschneiden, an den Kern anhängen. Die Einträge **wirken hier noch nicht**. | Kern Regel 26, Spielstand Regel 11 |
-| 7 | Kern übernimmt den Zustand. Bei anderer Regeldaten-Version als im Platz: neue Warteschlangenschlüssel bei geänderten Phasen, Zwischenstände und offene Kontrollverläufe verwerfen (ADR-0006). | Kern Edge Cases „andere Regeldaten“ |
+| 7 | Kern übernimmt den Zustand. Bei anderer Regeldaten-Version als im Platz: neue Warteschlangenschlüssel bei geänderten Phasen, Zwischenstände und offene Kontrollverläufe verwerfen (ADR-0006). Den Fensterzustand baut der Kern aus dem Abschnitt `fenster` (Eintrag `kern`, §8) auf, danach ruft er `zuruecksetzen(fensterdaten)` (Nachtrag vom 2026-12-16, vom Nutzer freigegeben am 2026-12-16; simulationskern/story-067). | Kern Edge Cases „andere Regeldaten“; ADR-0001 Entscheidung 3 |
 | 8 | Abgeleitetes neu bauen: Fracht-Wegplan je Besitzer. | Fracht Edge Cases (FN:241), TR-fracht-006 |
 | 9 | Kai-Zuweisung bei gestiegenem `start_kais`, mit Rückruf `kai_zugewiesen` in Schiffe. Sie kommt nach dem Wegplan, weil ein Schiff am Kai über Fracht lädt und Fracht dafür den Wegplan braucht. | Engpass Edge Cases (EG:280), TR-engpass-009 |
 | 10 | Invarianten-Prüfung über Systemgrenzen (ADR-0005): Engpass `belegt` gegen Schiffe „Am Kai“, bediente Linien gegen `schiffe_zugeteilt`, Kaufmarken gegen Flotte. Die Folge eines Verstoßes legt ADR-0005 §9 fest: Laden gelingt, Fehlerzähler E steigt, Protokoll (Entscheidung des Nutzers 2026-12-12). | Engpass Edge Cases, Fracht Regel 15, Wirtschaft (WA:195) |
-| 11 | Kern geht nach Nachholen. Die Journal-Einträge aus Schritt 6 wirken jetzt an ihrem Log-Index und Zeitstempel. | Kern Regeln 11, 20 bis 22 |
+| 11 | Kern geht nach Nachholen. Die Journal-Einträge aus Schritt 6 wirken jetzt an ihrem Log-Index und Zeitstempel. Die Wiedergabe wertet die Marke `zwischenstand_hier` aus und legt Zwischenstand und Fenster unmittelbar vor dem markierten Eintrag an wie live, mit dem Wert der Marke; bei geänderter Regeldaten-Version entfällt die Neuanlage. Nach der Wiedergabe folgen `zielzeit_bestaetigt` mit `LadeErgebnis.zielzeit`, das Feststellen des Öffnens (`Besuch.oeffnen_feststellen`) und bei einem Öffnen `Fenster.oeffnen`; erst dann fragt der Kern die Grenze und holt nach. Diese Pflicht gilt unabhängig vom Format des Abschnitts `fenster` (Nachtrag vom 2026-12-16, vom Nutzer freigegeben am 2026-12-16; Befund B11-F, simulationskern/story-067). | Kern Regeln 11, 17, 20 bis 22; ADR-0001 Entscheidung 3 |
 
 **Die drei Abweichungen vom Auftrag:**
 
