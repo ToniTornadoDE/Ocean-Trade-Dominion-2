@@ -9,7 +9,7 @@ extends Fachsystem
 
 ## Zustandsschlüssel in der Systemordnung.
 const SCHLUESSEL: StringName = &"wirtschaft"
-## Version des Abschnitts (vorläufig, bis Story 019 das Format festlegt).
+## Version des Abschnitts `wirtschaft` (Format: [method abschnitt_schreiben]).
 const VERSION: int = 1
 ## Kommandoart: Kredit aufnehmen.
 const KOMMANDO_KREDIT_AUFNEHMEN: StringName = &"kredit_aufnehmen"
@@ -307,28 +307,74 @@ func version() -> int:
 	return VERSION
 
 
-## Vorläufiges Format bis Story 019: Anzahl der Konten, dann je Konto Besitzer, Kasse, Schuld.
+## Schreibt den Abschnitt `wirtschaft` Version 1 (Story 019, ADR-0005 §2). Alles sind Ganzzahlen
+## außer der Klasse einer Kaufmarke (Text). Nichts Abgeleitetes steht darin: Zustand (Gedeckt oder
+## Dispo), Kreditrahmen, Betrieb der laufenden Periode und der Terminkalender kommen beim Laden nicht
+## aus dem Abschnitt, sondern aus den Feldern oder vom Kern.
+##
+## `stichtag_s` steht im Abschnitt, obwohl ADR-0005 §2 Abgeleitetes ausschließt: Es ist Zustand, nicht
+## Ableitung. Es folgt aus dem Verlauf der Stichtage (Beginn der Periode und Regeldaten zur Zeit des
+## Stichtags) und lässt sich beim Laden nicht sicher neu rechnen; AC-38 verlangt es als Teil von P.
+##
+## Feste Feldreihenfolge:
+## 1. Anzahl der Konten n, aufsteigend nach `quelle` (damit nach Besitzer).
+## 2. Je Konto:
+##    a. `besitzer`, `kasse`, `schuld`, `stichtag_s` (Sekunde des nächsten Stichtags).
+##    b. Laufende Periode: `nummer`, `beginn_s`, `erloese`, `teu`, `kaeufe`, `kredite`, `tilgungen`.
+##    c. Kaufmarken: Anzahl, dann je Marke `klasse` (Text) und `kaufsekunde`, in Buchungsreihenfolge.
+##    d. Hauptbuch (höchstens `perioden_max` · 6 Zeilen): Anzahl, dann je Zeile `periodennummer`,
+##       `art`, `betrag`, `teu`, aufsteigend nach Periodennummer und Art.
+##    e. Summe seit Spielbeginn: sechs Beträge in Reihenfolge von [enum HauptbuchZeile.Art], dann `teu`.
 func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
-	schreiber.ganzzahl(konten.size())
-	for k: Konto in konten:
+	var sortiert: Array[Konto] = konten.duplicate()
+	sortiert.sort_custom(func(a: Konto, b: Konto) -> bool: return a.quelle < b.quelle)
+	schreiber.ganzzahl(sortiert.size())
+	for k: Konto in sortiert:
 		schreiber.ganzzahl(k.besitzer)
 		schreiber.ganzzahl(k.kasse)
 		schreiber.ganzzahl(k.schuld)
+		schreiber.ganzzahl(k.stichtag_s)
+		schreiber.ganzzahl(k.periode.nummer)
+		schreiber.ganzzahl(k.periode.beginn_s)
+		schreiber.ganzzahl(k.periode.erloese)
+		schreiber.ganzzahl(k.periode.teu)
+		schreiber.ganzzahl(k.periode.kaeufe)
+		schreiber.ganzzahl(k.periode.kredite)
+		schreiber.ganzzahl(k.periode.tilgungen)
+		schreiber.ganzzahl(k.kaufmarken.size())
+		for m: Kaufmarke in k.kaufmarken:
+			schreiber.text(String(m.klasse))
+			schreiber.ganzzahl(m.kaufsekunde)
+		var zeilen: Array[HauptbuchZeile] = k.hauptbuch.duplicate()
+		zeilen.sort_custom(func(a: HauptbuchZeile, b: HauptbuchZeile) -> bool:
+			return a.periodennummer < b.periodennummer \
+					or (a.periodennummer == b.periodennummer and a.art < b.art))
+		schreiber.ganzzahl(zeilen.size())
+		for z: HauptbuchZeile in zeilen:
+			schreiber.ganzzahl(z.periodennummer)
+			schreiber.ganzzahl(z.art)
+			schreiber.ganzzahl(z.betrag)
+			schreiber.ganzzahl(z.teu)
+		for art: int in HauptbuchZeile.ART_ANZAHL:
+			schreiber.ganzzahl(k.summe.betraege[art])
+		schreiber.ganzzahl(k.summe.teu)
 
 
+## Liest den Abschnitt in der Reihenfolge von [method abschnitt_schreiben]. Kennt nur Version 1:
+## jede andere Version liefert false, es gibt keine Migration (ADR-0002 §8, Story 019);
+## jede andere Version, ein unlesbarer, zu kurzer oder zu langer Abschnitt, ein Besitzer ohne Konto,
+## doppelte oder nicht aufsteigende Konten, eine ungültige Art, ein Betrag unter 1, eine negative TEU,
+## doppelte oder nicht aufsteigende Zeilen (Periodennummer, Art) liefern
+## false und lassen den Zustand unverändert. Rechnet nichts neu und plant keinen Stichtag.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
-	if version_ > VERSION:
+	if version_ != VERSION:
 		return false
 	var anzahl: int = leser.ganzzahl()
 	var gelesen: Array[Konto] = []
 	for i: int in maxi(anzahl, 0):
-		var besitzer: int = leser.ganzzahl()
-		var kasse: int = leser.ganzzahl()
-		var schuld: int = leser.ganzzahl()
-		var k: Konto = Konto.neu(besitzer, kasse, 0)
-		if k == null:
+		var k: Konto = _konto_lesen(leser)
+		if k == null or not leser.ok() or (not gelesen.is_empty() and k.quelle <= gelesen[-1].quelle):
 			return false
-		k.schuld = schuld
 		gelesen.append(k)
 	if anzahl < 0 or not leser.ok() or not leser.am_ende():
 		return false
@@ -336,6 +382,56 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	return true
 
 
+# Ein Konto in Feldreihenfolge; null bei Besitzer ohne Konto oder ungültigem Inhalt.
+func _konto_lesen(leser: AbschnittLeser) -> Konto:
+	var k: Konto = Konto.neu(leser.ganzzahl(), 0, 0)
+	if k == null:
+		return null
+	k.kasse = leser.ganzzahl()
+	k.schuld = leser.ganzzahl()
+	k.stichtag_s = leser.ganzzahl()
+	k.periode.nummer = leser.ganzzahl()
+	k.periode.beginn_s = leser.ganzzahl()
+	k.periode.erloese = leser.ganzzahl()
+	k.periode.teu = leser.ganzzahl()
+	k.periode.kaeufe = leser.ganzzahl()
+	k.periode.kredite = leser.ganzzahl()
+	k.periode.tilgungen = leser.ganzzahl()
+	var marken: int = leser.ganzzahl()
+	for i: int in maxi(marken, 0):
+		var klasse: String = leser.text()
+		var sekunde: int = leser.ganzzahl()
+		if not leser.ok():
+			return null
+		k.kaufmarken.append(Kaufmarke.neu(StringName(klasse), sekunde))
+	var zeilen: int = leser.ganzzahl()
+	for i: int in maxi(zeilen, 0):
+		var z: HauptbuchZeile = HauptbuchZeile.new()
+		z.konto_quelle = k.quelle
+		z.besitzer = k.besitzer
+		z.periodennummer = leser.ganzzahl()
+		z.art = leser.ganzzahl()
+		z.betrag = leser.ganzzahl()
+		z.teu = leser.ganzzahl()
+		if not leser.ok() or not HauptbuchZeile.art_gueltig(z.art) or z.betrag <= 0 or z.teu < 0:
+			return null
+		if not k.hauptbuch.is_empty():
+			var vorige: HauptbuchZeile = k.hauptbuch[-1]
+			if z.periodennummer < vorige.periodennummer \
+					or (z.periodennummer == vorige.periodennummer and z.art <= vorige.art):
+				return null
+		k.hauptbuch.append(z)
+	for art: int in HauptbuchZeile.ART_ANZAHL:
+		k.summe.betraege[art] = leser.ganzzahl()
+	k.summe.teu = leser.ganzzahl()
+	if marken < 0 or zeilen < 0:
+		return null
+	return k
+
+
+## Tiefe Kopie für den Fork (Story 019): eigene Konten mit eigenen Arrays, Periode, Zeilen,
+## Marken und Summe; geteilt werden nur die gelesenen Eingaben: Einstellungen, Regeldaten,
+## Weltdaten und Flotten-Quelle (`_einstellungen`, `_regeldaten`, `_weltdaten`, `_flotte_quelle`).
 func kopieren() -> Fachsystem:
 	var kopie: Wirtschaft = Wirtschaft.new(_einstellungen, _regeldaten, _weltdaten, _flotte_quelle,
 			_besitzer)
