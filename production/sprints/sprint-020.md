@@ -28,6 +28,7 @@ Zum fehlenden Punkt gibt es drei Wege: (1) Der technical-director lockert die Ka
 |----|-------|-----|
 | V1 | Kante `wirtschaft/017` → `simulationskern/044`: lockern, und die Messung zu TR-wirtschaft-004 („Messung zu TR-wirtschaft-004“ in `wirtschaft/017`) an Prüfpunkt A verlegen? Daran hängen `wirtschaft/017` bis `023` und `027`. | technical-director (S20-A1); fasst er die Story an, braucht es die Freigabe des Nutzers |
 | V1 erledigt | 2026-12-15: Die Kante war ein Zuordnungsfehler. Sie zeigt jetzt auf `simulationskern/047`, die Mess-AC liegt in der neuen Gerätestory `wirtschaft/029` (Option 2 des technical-director, nach Nutzervorgabe die Empfehlung übernommen). `wirtschaft/017` ist frei. | – |
+| host/022, host/023 | 2026-12-16: Der Nutzer verzichtet auf die echten Messungen am Gerät. Beide Stories bleiben auf der Annahme aus Sprint 19 geschlossen und fallen aus S20-G. | – |
 | V2 | Freigabe des ADR-Nachtrags zu `wert_ersatz` (§8), Entwurf S20-A7 (aus Sprint 19: V4, S19-A6). | Nutzer (nach Entwurf) |
 | V3 | Termin für eine optionale Gerätesitzung S20-G. Ohne Termin läuft sie nicht. | Nutzer |
 
@@ -98,7 +99,7 @@ Eine Bahn je Dateibereich; keine zwei Bahnen schreiben dieselbe Datei. Die drei 
 
 ### Gerätesitzung S20-G (optional, außerhalb der Kapazität, nur mit Termin V3)
 
-Nur wenn der Nutzer eine iPhone-Sitzung ansetzt, am Sprintende: `brennpunkte/018` AC-23 Safari; `simulationskern/044` (Messung Nachholen und Scheibe); `fracht/026` AC-B3; `spielstand/028`, `029`; `weltdaten/011`; dazu die echten Messungen für Prüfpunkt A, die Sprint 19 auf Annahme geschlossen hat (`host/020` Safari, `host/022`, `host/023`). Ohne Termin entfällt S20-G; keine Story des Sprints wartet darauf außer dem Safari-Teil von S20-09.
+Nur wenn der Nutzer eine iPhone-Sitzung ansetzt, am Sprintende: `brennpunkte/018` AC-23 Safari; `simulationskern/044` (Messung Nachholen und Scheibe); `fracht/026` AC-B3; `spielstand/028`, `029`; `weltdaten/011`; dazu die echte Messung `host/020` Safari für Prüfpunkt A. `host/022` und `host/023` brauchen keine Messung am Gerät mehr (Nutzerentscheidung vom 2026-12-16); ihre Annahme aus Sprint 19 gilt. Ohne Termin entfällt S20-G; keine Story des Sprints wartet darauf außer dem Safari-Teil von S20-09.
 
 ## Carryover from Previous Sprint
 
@@ -130,7 +131,7 @@ Parallel ohne Abhängigkeit und ohne gemeinsame Dateien laufen nur die drei Bahn
 | Der freie Vorrat ohne Gerät ist nach Sprint 20 leer. Offen bleiben dann nur Gerätestories und Stories hinter dem Epic Presentation. | hoch | hoch | S20-A2 und S20-A5 liefern Vorschläge für `/create-stories` (Einstieg, Kern-Befunde); Epics ohne Stories planen |
 | Integrationstests mit echten Systemen finden Fehler in Fracht, Schiffe oder Liniennetz | mittel | mittel | anhalten und melden; keine Bahn schreibt in fremde Systemordner |
 | `wirtschaft/027` scheitert an `flotte_quelle` null und fehlendem `kaufpreis` (B1) | hoch | mittel | als Nachrücker; vorher B1 klären oder Story-Vorschlag umsetzen |
-| Prüfpunkt A ruht auf Annahmen (host/020 Safari, host/022, host/023, Safari-Maximum `fracht/029`) | hoch | mittel | echte Messungen in der ersten iPhone-Sitzung; Timer-Sicherung bleibt Pflicht |
+| Prüfpunkt A ruht auf Annahmen (host/020 Safari, host/022, host/023, Safari-Maximum `fracht/029`) | hoch | mittel | echte Messungen in der ersten iPhone-Sitzung für host/020 und fracht/029; host/022 und host/023 bleiben nach Nutzerentscheidung vom 2026-12-16 ohne Messung; Timer-Sicherung bleibt Pflicht |
 | GDD- und ADR-Aufgaben kollidieren mit einer parallelen Session in `design/` und `docs/` | mittel | niedrig | `git status` vorher, anhalten und melden |
 
 ## Dependencies on External Factors
