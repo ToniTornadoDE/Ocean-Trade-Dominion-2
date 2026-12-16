@@ -163,6 +163,7 @@ static func ereignis_kopieren(ereignis: Ereignis) -> Ereignis:
 	kopie.quelle = ereignis.quelle
 	kopie.nummer = ereignis.nummer
 	kopie.werte = ereignis.werte.duplicate()
+	kopie.geplant_s = ereignis.geplant_s
 	return kopie
 
 

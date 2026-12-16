@@ -118,7 +118,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 060 | [Fork-Kopie von Ereignisse mit FrachtApi verdrahten](story-060-fork-kopie-ereignisse-mit-frachtapi.md) | Integration | Complete | ADR-0005 |
 | 061 | [Gründung und Fork erfassen den ersten Fehlertyp](story-061-erster-fehlertyp-bei-gruendung-und-fork.md) | Logic | Complete | ADR-0005 |
 | 062 | [Log-Lesesicht mit Nutzdaten und Besuchsgrenze](story-062-log-lesesicht-nutzdaten-und-besuchsgrenze.md) | Logic | Complete | ADR-0005 |
-| 063 | [Geplante Zeit eines verschobenen Eintrags festhalten (Spike)](story-063-geplante-zeit-verschobener-eintraege.md) | Logic | Ready | ADR-0005, ADR-0001 |
+| 063 | [Geplante Zeit eines verschobenen Eintrags festhalten (Spike)](story-063-geplante-zeit-verschobener-eintraege.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 064 | [Kern-Diagnose `folgeplan_verlegung_verworfen`](story-064-diagnose-folgeplan-verlegung-verworfen.md) | Logic | Ready (nach 063) | ADR-0005 |
 | 065 | [Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster](story-065-laden-mit-oeffnen-stellt-besuch-fest.md) | Logic | Complete | ADR-0001, ADR-0005 |
 | 066 | [Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork](story-066-determinismus-durch-den-echten-kern.md) | Integration | Ready | ADR-0001, ADR-0008, ADR-0005 |

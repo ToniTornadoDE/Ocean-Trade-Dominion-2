@@ -3365,11 +3365,11 @@ stories:
     name: "Geplante Zeit eines verschobenen Eintrags festhalten (Spike)"
     file: "production/epics/simulationskern/story-063-geplante-zeit-verschobener-eintraege.md"
     priority: should-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S21-04, Bahn K; nach simulationskern-065 (Bahn)"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-16"
   - id: "host-027"
     name: "Messbau lädt Klasse-B-Werte und baut die Kostensonde"
     file: "production/epics/host/story-027-messbau-klasse-b-werte-und-kostensonde.md"

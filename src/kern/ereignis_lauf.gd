@@ -307,6 +307,9 @@ func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 # Zeit steigt um 1, Phase, Quelle und Nummer bleiben. E steigt je Verschiebung um 1 (zusätzlich
 # zu dem, was die Warteschlange bei einem nicht planbaren Ziel selbst zählt).
 func _nach_naechster_sekunde_verschieben(ereignis: Ereignis, phase: int, sekunde: int) -> void:
+	# Die erste geplante Zeit bleibt über mehrere Verschiebungen erhalten (nur Beobachtung, nie gespeichert).
+	if ereignis.geplant_s == Ereignis.NICHT_VERSCHOBEN:
+		ereignis.geplant_s = ereignis.zeit
 	ereignis.zeit = sekunde + 1
 	if _schlange.planen(ereignis, phase, _fehler):
 		_fehler.erhoehen()

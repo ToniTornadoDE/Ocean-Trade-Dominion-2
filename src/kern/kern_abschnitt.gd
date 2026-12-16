@@ -157,6 +157,8 @@ static func _schlange_lesen(eintraege: Array, laufend: Array) -> EreignisWartesc
 		e.art = StringName(teil[2] as String)
 		e.quelle = teil[3]
 		e.nummer = teil[4]
+		# Die geplante Zeit steht nicht im Abschnitt: nach dem Laden unbekannt (Story simulationskern/063).
+		e.geplant_s = Ereignis.GEPLANT_UNBEKANNT
 		for w: Variant in teil[5] as Array:
 			if not w is int:
 				return null
