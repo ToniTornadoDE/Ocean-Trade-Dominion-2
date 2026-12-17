@@ -39,6 +39,9 @@ const FEHLER_NACHWEIS: StringName = &"nachweis_doppelt"
 const EREIGNISPLAN_FRACHT: StringName = &"fracht"
 ## Fehlerart: Die Klasse-B-Datei des Hosts ist ungültig.
 const FEHLER_HOST_WERTE: StringName = &"host_werte"
+## Fehlerart: Die Klasse-B-Datei des Kerns fehlt, ist ungültig oder der Kern lehnt sie ab (host/027).
+## Der Grund steht in [member Ergebnis.fehler_grund].
+const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -82,6 +85,11 @@ class Eingaben extends RefCounted:
 	## Text von `assets/data/host/host_werte.json` (Klasse B des Hosts). Gesetzt: Drosselwerte und Leerlauftakt
 	## daraus (ersetzt [member drossel_werte]) und der [HostTakt] entsteht. Leer: kein [HostTakt].
 	var host_werte_roh: String = ""
+	## Text von `assets/data/regeldaten/kern_klasse_b.json` ([method HostKlasseB.laden]). Gesetzt: Der Host gibt den
+	## Block vor dem ersten `zeit_pruefen()` an den Kern; im Messbau entsteht daraus die Kostensonde. Leer: Der Host
+	## übergibt nichts, es sei denn [member systeme_starten] ist gesetzt (echter Spielstart), dann ist es ein
+	## Startfehler [constant FEHLER_KERN_KLASSE_B] (Datei fehlt).
+	var kern_klasse_b_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
@@ -111,6 +119,8 @@ class Eingaben extends RefCounted:
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
 class Ergebnis extends RefCounted:
 	var fehler: StringName = &""
+	## Grund des Fehlers für den Entwickler; heute nur bei [constant FEHLER_KERN_KLASSE_B] gesetzt.
+	var fehler_grund: String = ""
 	## Meldung für den Spieler (nur bei [constant FEHLER_DATEN]).
 	var meldung: String = ""
 	## Erster Verstoß der Klasse A mit Art und Kennung für das Protokoll.
@@ -227,7 +237,13 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
 	var host_werte: HostWerte = HostWerte.aus_text(eingaben.host_werte_roh) if eingaben.host_werte_roh != "" else null
+	var klasse_b: HostKlasseB.Lesung = null
+	if eingaben.kern_klasse_b_roh != "" or eingaben.systeme_starten:
+		klasse_b = HostKlasseB.lesen(eingaben.kern_klasse_b_roh, messbau_tag)
 	var vorfehler: StringName = _vorpruefen(eingaben, tag.call(TAG_TESTBAU), messbau_tag, host_werte)
+	if vorfehler == &"" and klasse_b != null and not klasse_b.ok():
+		vorfehler = FEHLER_KERN_KLASSE_B
+		e.fehler_grund = klasse_b.grund
 	if vorfehler != &"":
 		_fehler_setzen(e, vorfehler)
 		return e
@@ -240,6 +256,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	e.kern = fabrik.call(e.uhr, e.scheiben, eingaben.speicher, e.befund.regeln,
 			e.darstellung.hausfarben(), e.einstellungen)
 	e.kern.ereignisplan_anmelden(EREIGNISPLAN_FRACHT)
+	if klasse_b != null and not _klasse_b_uebernehmen(e, klasse_b, messbau_tag):
+		return e
 	if messbau_tag and eingaben.karte_seams != null:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben, host_werte)
@@ -267,6 +285,25 @@ func _vorpruefen(eingaben: Eingaben, testbau_tag: bool, messbau_tag: bool, host_
 	if eingaben.host_werte_roh != "" and host_werte == null:
 		return FEHLER_HOST_WERTE
 	return &""
+
+
+## Gibt die Klasse-B-Werte an den Kern, vor `laden_starten`, Gründung und dem ersten `zeit_pruefen()` (host/027).
+## Im Messbau schaltet der Host danach die Messung des Einreihens ein; ohne Messbau gibt es keine Sonde.
+## Liefert `false` und setzt [constant FEHLER_KERN_KLASSE_B], wenn der Kern den Block ablehnt.
+func _klasse_b_uebernehmen(e: Ergebnis, l: HostKlasseB.Lesung, messbau: bool) -> bool:
+	if not e.kern.klasse_b_uebernehmen(l.block):
+		e.fehler_grund = "Kern lehnt den Block klasse_b ab: %s" % e.kern.startfehler()
+		_fehler_setzen(e, FEHLER_KERN_KLASSE_B)
+		return false
+	HostKlasseB.setter_anwenden(e.kern, l)
+	if messbau:
+		var sonde: EreignisKostenSonde = e.kern.kosten_sonde()
+		if sonde == null:
+			e.fehler_grund = "Messbau ohne Kostensonde"
+			_fehler_setzen(e, FEHLER_KERN_KLASSE_B)
+			return false
+		sonde.einreihen_messung_setzen(true)
+	return true
 
 
 ## Meldet [param nachweis] beim Kern an, genau einmal je Start. Ein zweiter Versuch ist ein

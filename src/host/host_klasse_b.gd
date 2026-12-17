@@ -1,0 +1,91 @@
+## Klasse-B-Datei des Kerns beim Start (host/027; ADR-0001 Nachtrag Klasse-B-Werte, ADR-0003 „Messbau an“,
+## ADR-0004 §2: Zahlen als Text). Der Host liest `assets/data/regeldaten/kern_klasse_b.json`, prüft sie und
+## gibt den Block `klasse_b` vor dem ersten `zeit_pruefen()` an den Kern ([method Kern.klasse_b_uebernehmen]).
+##
+## Die Kostensonde entsteht im Kern aus dem Paar `messschwelle_us` und `c_max_us`. Im Spieler-Lauf entfernt
+## [method lesen] das Paar aus dem Block: Der Kern baut dann keine Sonde, und es gibt keine Uhrlesung. Im Messbau
+## ist das Paar Pflicht, ein fehlender Wert ist ein Startfehler mit Grund.
+## Der Ladeweg liest nur Text; das Öffnen der Datei ist [method laden].
+class_name HostKlasseB
+extends RefCounted
+
+## Pfad der Klasse-B-Datei des Kerns.
+const PFAD: String = "res://assets/data/regeldaten/kern_klasse_b.json"
+## Werte der Kostensonde (nur im Messbau gebraucht).
+const SONDE_SCHLUESSEL: Array[StringName] = [&"messschwelle_us", &"c_max_us"]
+## Pflichtwerte mit eigenem Setter am Kern (`klasse_b_uebernehmen` liest sie nicht). Fehlt einer, scheitert der Start.
+const SCHLUESSEL_UHR_PLAUSIBEL: StringName = &"uhr_plausibel_s"
+const SCHLUESSEL_NACHHOL_SICHERUNG: StringName = &"nachhol_sicherung_s"
+
+
+## Ergebnis des Lesens: [member block] ist der Block für den Kern, [member grund] leer bei Erfolg.
+class Lesung extends RefCounted:
+	## Block `klasse_b` für `Kern.klasse_b_uebernehmen` (Werte als Text).
+	var block: Dictionary = {}
+	## Wert von `uhr_plausibel_s` in Sekunden; -1 nur bei einem Fehler (dann ist [member grund] gesetzt).
+	var uhr_plausibel_s: int = -1
+	## Wert von `nachhol_sicherung_s` in Sekunden; -1 nur bei einem Fehler (dann ist [member grund] gesetzt).
+	var nachhol_sicherung_s: int = -1
+	## Grund des Scheiterns für den Entwickler; leer, wenn die Datei brauchbar ist.
+	var grund: String = ""
+
+	func ok() -> bool:
+		return grund == ""
+
+
+## Liest [constant PFAD]; leerer Text, wenn die Datei fehlt.
+static func laden() -> String:
+	if not FileAccess.file_exists(PFAD):
+		return ""
+	return FileAccess.get_file_as_string(PFAD)
+
+
+## Baut die Lesung aus dem Text der Datei. [param messbau] verlangt das Paar der Sonde; ohne Messbau
+## fehlt es im Block, auch wenn die Datei es trägt. Leerer Text heißt: Datei fehlt.
+static func lesen(roh: String, messbau: bool) -> Lesung:
+	var l: Lesung = Lesung.new()
+	if roh == "":
+		l.grund = "Datei fehlt oder ist leer: %s" % PFAD
+		return l
+	var json: JSON = JSON.new()
+	if json.parse(roh) != OK:
+		l.grund = "kein gültiges JSON: %s" % json.get_error_message()
+		return l
+	var wurzel: Variant = json.data
+	if not (wurzel is Dictionary) or not ((wurzel as Dictionary).get("klasse_b") is Dictionary):
+		l.grund = "Block klasse_b fehlt"
+		return l
+	l.block = ((wurzel as Dictionary)["klasse_b"] as Dictionary).duplicate()
+	if messbau:
+		for name: StringName in SONDE_SCHLUESSEL:
+			if not l.block.has(String(name)):
+				l.grund = "Messbau braucht %s (Kostensonde)" % name
+				return l
+	else:
+		for name: StringName in SONDE_SCHLUESSEL:
+			l.block.erase(String(name))
+	l.uhr_plausibel_s = _optional(l, SCHLUESSEL_UHR_PLAUSIBEL)
+	l.nachhol_sicherung_s = _optional(l, SCHLUESSEL_NACHHOL_SICHERUNG)
+	return l
+
+
+## Wendet die Setter an, die `klasse_b_uebernehmen` nicht ersetzt: `uhr_plausibel_s` und `nachhol_sicherung_s`. Die Setter wirken wie `klasse_b_uebernehmen` vor `laden_starten`.
+static func setter_anwenden(kern: Kern, l: Lesung) -> void:
+	if l.uhr_plausibel_s >= 0:
+		kern.uhr_plausibel_setzen(l.uhr_plausibel_s)
+	if l.nachhol_sicherung_s >= 0:
+		kern.nachhol_sicherung_setzen(l.nachhol_sicherung_s)
+
+
+# Liest einen Pflichtwert; -1 und Grund, wenn er fehlt oder keine gültige Ganzzahl ist. Kein stiller Standard.
+static func _optional(l: Lesung, name: StringName) -> int:
+	if not l.block.has(String(name)):
+		if l.grund == "":
+			l.grund = "%s fehlt" % name
+		return -1
+	var g: GanzzahlErgebnis = Ganzzahl.lesen(l.block[String(name)])
+	if not g.ok or g.wert < 0:
+		if l.grund == "":
+			l.grund = "%s ist keine gültige Ganzzahl" % name
+		return -1
+	return g.wert

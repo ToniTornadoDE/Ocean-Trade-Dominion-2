@@ -1,8 +1,21 @@
 {
 	"version": 1,
-	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. Werte vorlaeufig, aus der Test-Fixture uebernommen, nicht am Referenzgeraet gemessen.",
+	"_doku": "Klasse B des Kerns (ADR-0004 §2, ADR-0008 §7): Kostenprobe der Ereignisse (ereignisse/011) und die Werte, die Kern.klasse_b_uebernehmen verlangt (host/027). Ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. Werte vorlaeufig, aus der Test-Fixture tests/fixtures/simulationskern/kern_regeln.json uebernommen, nicht am Referenzgeraet gemessen.",
 	"klasse_b": {
 		"messschwelle_us": "10000",
-		"c_max_us": "2000"
+		"c_max_us": "2000",
+		"live_rueckstand_max_s": "5",
+		"uhr_plausibel_s": "8640000",
+		"nachhol_sicherung_s": "30",
+		"journal_frist_ms": "2000",
+		"besuch_pause_s": "300",
+		"fenster_min_s": "21600",
+		"fenster_max_s": "172800",
+		"zuletzt_aktiv_takt_s": "60",
+		"eingriffe_nachweis_max": "3",
+		"investitionen_nachweis_max": "2",
+		"nachweis_vorlauf_us": "2000000",
+		"vorlauf_anteil": "50",
+		"kontroll_anteil_min": "25"
 	}
 }

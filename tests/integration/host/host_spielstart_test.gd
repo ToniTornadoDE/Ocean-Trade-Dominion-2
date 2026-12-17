@@ -47,6 +47,7 @@ func _eingaben(mit_systemen: bool = true) -> Host.Eingaben:
 	e.tag_quelle = func(_name: StringName) -> bool: return false
 	e.kern_fabrik = _kern_fabrik
 	e.systeme_starten = mit_systemen
+	e.kern_klasse_b_roh = HostKlasseB.laden()
 	return e
 
 
