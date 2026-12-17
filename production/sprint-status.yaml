@@ -3347,11 +3347,11 @@ stories:
     name: "Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork mit allen produktiven Systemen"
     file: "production/epics/simulationskern/story-066-determinismus-durch-den-echten-kern.md"
     priority: must-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
-    blocker: "S21-02, Bahn E; nach engpass-037"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-17"
   - id: "simulationskern-065"
     name: "Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster"
     file: "production/epics/simulationskern/story-065-laden-mit-oeffnen-stellt-besuch-fest.md"

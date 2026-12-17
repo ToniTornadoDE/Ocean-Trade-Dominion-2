@@ -121,7 +121,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 063 | [Geplante Zeit eines verschobenen Eintrags festhalten (Spike)](story-063-geplante-zeit-verschobener-eintraege.md) | Logic | Complete | ADR-0005, ADR-0001 |
 | 064 | [Kern-Diagnose `folgeplan_verlegung_verworfen`](story-064-diagnose-folgeplan-verlegung-verworfen.md) | Logic | Ready (nach 063) | ADR-0005 |
 | 065 | [Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster](story-065-laden-mit-oeffnen-stellt-besuch-fest.md) | Logic | Complete | ADR-0001, ADR-0005 |
-| 066 | [Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork](story-066-determinismus-durch-den-echten-kern.md) | Integration | Ready | ADR-0001, ADR-0008, ADR-0005 |
+| 066 | [Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork](story-066-determinismus-durch-den-echten-kern.md) | Integration | Complete | ADR-0001, ADR-0008, ADR-0005 |
 | 067 | [Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit](story-067-laden-baut-nachweis-fenster-wieder-auf.md) | Integration | Ready | ADR-0001, ADR-0002 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.

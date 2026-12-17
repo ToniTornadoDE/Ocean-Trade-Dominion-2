@@ -68,7 +68,8 @@ func gruenden() -> bool:
 
 
 ## Legt Linie [constant LINIE] über [constant HAEFEN] und ein Schiff am Heimathafen an, das der Linie zugeteilt wird
-## (Teilwirkungen von `linie_kaufen` und `schiff_kaufen`). Der Kern reiht die Termine des Schiffs nach dem
+## (Teilwirkungen von `linie_kaufen` und `schiff_kaufen`, direkt gerufen, weil es noch kein Kommando zum Kauf von
+## Linie oder Schiff gibt). Der Kern reiht die Termine des Schiffs nach dem
 ## nächsten Ereignis ein (Folgeplan).
 func bestuecken() -> void:
 	(system(&"liniennetz") as Liniennetz).zustand().setzen(Linie.new(LINIE, BESITZER, HAEFEN, 1))
@@ -112,20 +113,32 @@ func abarbeiten() -> int:
 	return n
 
 
-## Prüfsumme aller Abschnitte als Text; leer, wenn die Summe nicht bildbar ist.
+## Präfix des Werts, den [method summe] liefert, wenn die Summe nicht bildbar ist.
+const SUMME_UNGUELTIG: String = "NICHT_BILDBAR"
+static var _ungueltig_zaehler: int = 0
+
+
+## Prüfsumme aller Abschnitte als Text. Ist sie nicht bildbar, liefert die Methode einen Wert mit dem Präfix
+## [constant SUMME_UNGUELTIG] und einer laufenden Nummer: Zwei solche Werte sind nie gleich, ein Vergleich zweier
+## Summen kann also nicht durch zwei Fehlschläge grün werden.
 func summe() -> String:
 	var e: Pruefsumme.Ergebnis = Pruefsumme.ueber_abschnitte(kern.abschnitte_schreiben())
-	return e.als_text() if e.ok else ""
+	if e.ok and not e.als_text().is_empty():
+		return e.als_text()
+	_ungueltig_zaehler += 1
+	return "%s_%d" % [SUMME_UNGUELTIG, _ungueltig_zaehler]
 
 
+## Die Werte sind tief kopiert: [method AbschnittSchreiber.werte] teilt Listen mit dem laufenden System, ein Stand
+## darf nicht mitlaufen, wenn der Kern danach weiterrechnet.
 ## Der Stand, den ein Platz nach [method Kern.abschnitte_schreiben] hielte, als [LadeStand] (Schritt 6 bis 11 liest
 ## ihn): Abschnitte der Fachsysteme, Abschnitt `kern` mit Warteschlange, Besitz, Seed und Zufall. [param eintraege]
 ## sind die Journal-Einträge nach dem Platz.
 func stand_sichern(eintraege: Array[JournalWiedergabe.Eintrag] = []) -> LadeStand:
 	var stand: LadeStand = LadeStand.new()
-	for schreiber: AbschnittSchreiber in kern.abschnitte_schreiben():
+	for schreiber: AbschnittSchreiber in kern.abschnitte_schreiben(true):
 		if schreiber.schluessel == KernAbschnitt.SCHLUESSEL:
-			var ka: KernAbschnitt = KernAbschnitt.lesen(schreiber.werte())
+			var ka: KernAbschnitt = KernAbschnitt.lesen(schreiber.werte().duplicate(true))
 			stand.fehler_wert = ka.fehler_wert
 			stand.besitz = ka.besitz
 			stand.schlange = ka.schlange
@@ -136,7 +149,7 @@ func stand_sichern(eintraege: Array[JournalWiedergabe.Eintrag] = []) -> LadeStan
 				stand.log_beginn = ka.log_beginn
 		else:
 			stand.abschnitte[String(schreiber.schluessel)] = LadeStand.Abschnitt.new(schreiber.version,
-					schreiber.werte())
+					schreiber.werte().duplicate(true))
 	stand.kopf.spielzeit_s = kern.spielzeit_s()
 	stand.kopf.regeldaten_version = befund.regeln.version()
 	stand.kopf.journal_basis = stand.log_ende
