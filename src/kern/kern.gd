@@ -543,6 +543,15 @@ func fork(art: StringName, seed_ersatz: int) -> KernFork:
 	return KernFork.erzeugen(art, seed_ersatz, _verlauf)
 
 
+## Länge des Kommando-Logs des Hauptverlaufs (Prognose Formel `prognose_seed`, „Länge des Kommando-Logs beim
+## Start“; Eingabe von [method KernFork.prognose_seed]). Dieselbe Größe, die der Kern als Log-Ende misst.
+## 0 vor dem Start oder ohne gebaute Maschine. Ändert nichts und baut nichts.
+func log_laenge() -> int:
+	if not _gestartet or _log == null:
+		return 0
+	return _log.groesse()
+
+
 ## Die höchste Dauer einer Scheibe in Mikrosekunden aus Klasse B (`c_max_us`); 0 ohne Wert (Spielstand-Story 048).
 ## Mit einem Wert größer 0 übergibt der Kern den Platz am Ereignisrand dem Kodieren in Scheiben.
 func c_max_us() -> int:

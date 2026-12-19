@@ -164,10 +164,13 @@ func _kopie_des_angebots(verlauf: Verlauf, objekt: RefCounted) -> RefCounted:
 	return objekt
 
 
-## Ersatz-Seed der Prognose: reine Funktion von [param welt_seed] und [param prognose_nr], unter
-## [constant ART_PROGNOSE_SEED] mit Quelle 0. Kein Index-Zähler, kein E (GDD Regel 25).
-static func prognose_seed(welt_seed: int, prognose_nr: int) -> int:
-	return Zufall.zufall_wert(welt_seed, 0, ART_PROGNOSE_SEED, prognose_nr)
+## Ersatz-Seed der Prognose nach der zweistufigen GDD-Formel (Prognose Regel 4): reine Funktion von [param welt_seed],
+## der Startsekunde [param start_s] und der Log-Länge [param log_laenge] des Stands, unter [constant ART_PROGNOSE_SEED]
+## in zwei Stufen, weil `index` nur 32 Bit fasst: `s1 = zufall_wert(welt_seed, start_s >> 32, ART, start_s & 0xFFFFFFFF)`, dann
+## `zufall_wert(s1, 0, ART, log_laenge)`. Kein Index-Zähler, kein E, keine neue Hash-Konstante (GDD Regel 25).
+static func prognose_seed(welt_seed: int, start_s: int, log_laenge: int) -> int:
+	var s1: int = Zufall.zufall_wert(welt_seed, start_s >> 32, ART_PROGNOSE_SEED, start_s & 0xFFFFFFFF)
+	return Zufall.zufall_wert(s1, 0, ART_PROGNOSE_SEED, log_laenge)
 
 
 ## Seed, mit dem der Fork zieht: Ersatz-Seed, sonst Welt-Seed.

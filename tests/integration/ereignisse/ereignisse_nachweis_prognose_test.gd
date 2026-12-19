@@ -217,7 +217,7 @@ func test_ac26_prognose_zieht_nur_jenseits_des_horizonts() -> void:
 	assert_int(stand.verlauf.spielzeit.sekunden()).is_equal(sp - 1)
 	assert_bool(stand.verlauf.schlange.enthaelt(Ereignisse.EREIGNIS_PLANEN, z.quelle, z.k)).is_true()
 	var haupt_vorher: Dictionary = _tupel_je_kennung(stand.haus)
-	var prognose_seed: int = KernFork.prognose_seed(WELT_SEED, 1)
+	var prognose_seed: int = KernFork.prognose_seed(WELT_SEED, T0, 1)
 	assert_int(prognose_seed).is_not_equal(KernFork.KEIN_ERSATZ)
 	var mit: KernFork = _fork(stand.verlauf, &"prognose", prognose_seed)
 	var ohne: KernFork = _fork(_ohne_planen(stand), &"prognose", prognose_seed)

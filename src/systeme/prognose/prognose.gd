@@ -112,8 +112,8 @@ func anforderungen_verarbeiten(kern: Kern) -> void:
 	while not _warteschlange.is_empty() and verarbeitet < ANFORDERUNGEN_JE_BILD:
 		verarbeitet += 1
 		var a: Anforderung = _warteschlange[0]
-		var seed_wert: int = KernFork.prognose_seed(kern.welt_seed(), a.nummer)
 		var start_s: int = kern.spielzeit_s()
+		var seed_wert: int = KernFork.prognose_seed(kern.welt_seed(), start_s, kern.log_laenge())
 		var fork: KernFork = kern.fork(&"prognose", seed_wert)
 		if fork == null:
 			return

@@ -164,7 +164,7 @@ func test_fork_hat_eigene_lesesicht_und_register() -> void:
 
 
 func test_fork_ersatz_seed_ersetzt_welt_seed_in_allen_ziehungen_des_forks() -> void:
-	var ersatz: int = KernFork.prognose_seed(SEED, 1)
+	var ersatz: int = KernFork.prognose_seed(SEED, T, 1)
 	var fork: KernFork = KernFork.erzeugen(&"prognose", ersatz, _v)
 	var ohne: KernFork = KernFork.erzeugen(&"kontrolle", 0, _v)
 	assert_int(fork.ziehen(5, 9, 0)).is_equal(Zufall.zufall_wert(ersatz, 5, 9, 0))
@@ -179,11 +179,12 @@ func test_fork_ersatz_seed_ersetzt_welt_seed_in_allen_ziehungen_des_forks() -> v
 func test_prognose_seed_ist_reine_funktion_ohne_zaehler_und_fehler() -> void:
 	var e_vorher: int = _v.fehler.wert
 	var vorher: int = _summe_haupt()
-	var a: int = KernFork.prognose_seed(SEED, 4)
-	var b: int = KernFork.prognose_seed(SEED, 4)
+	var a: int = KernFork.prognose_seed(SEED, T, 4)
+	var b: int = KernFork.prognose_seed(SEED, T, 4)
 	assert_int(a).is_equal(b)
-	assert_int(a).is_equal(Zufall.zufall_wert(SEED, 0, KernFork.ART_PROGNOSE_SEED, 4))
-	assert_int(KernFork.prognose_seed(SEED, 5)).is_not_equal(a)
+	var s1: int = Zufall.zufall_wert(SEED, T >> 32, KernFork.ART_PROGNOSE_SEED, T & 0xFFFFFFFF)
+	assert_int(a).is_equal(Zufall.zufall_wert(s1, 0, KernFork.ART_PROGNOSE_SEED, 4))
+	assert_int(KernFork.prognose_seed(SEED, T, 5)).is_not_equal(a)
 	assert_int(_v.zufall.letzter_index(0, KernFork.ART_PROGNOSE_SEED)).is_equal(ZufallZustand.KEIN_INDEX)
 	assert_int(_v.fehler.wert).is_equal(e_vorher)
 	assert_int(_summe_haupt()).is_equal(vorher)

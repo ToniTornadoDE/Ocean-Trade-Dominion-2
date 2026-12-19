@@ -1,7 +1,7 @@
 # Story 003: prognose_seed nach der GDD-Formel
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
@@ -56,7 +56,7 @@ Der Kern hat heute `KernFork.prognose_seed(welt_seed, prognose_nr)` als einstufi
 - `src/kern/kern_fork.gd` (`prognose_seed`)
 - `src/systeme/prognose/formeln/prognose_seed.gd` (neu, falls die Formel im Modul liegt)
 - `tests/unit/prognose/prognose_seed_test.gd` (neu)
-- vorhandene Tests zu `KernFork.prognose_seed` unter `tests/unit/simulationskern/` (anpassen)
+- vorhandene Aufrufer von `KernFork.prognose_seed`: `tests/integration/simulationskern/simulationskern_fork_test.gd`, `tests/integration/ereignisse/ereignisse_nachweis_prognose_test.gd` (angepasst)
 
 ---
 
@@ -72,7 +72,7 @@ Der Kern hat heute `KernFork.prognose_seed(welt_seed, prognose_nr)` als einstufi
 **Required evidence**:
 - Logic: `tests/unit/prognose/prognose_seed_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (`tests/unit/prognose/prognose_seed_test.gd`, 7 Fälle). Gewählt ist die erste Option aus AC-1: `KernFork.prognose_seed(welt_seed, start_s, log_laenge)`; `Kern.log_laenge()` liefert den nächsten Log-Index. Ein absoluter Wert fehlt bis zum Testvektor (Prognose OQ-1).
 
 ---
 
@@ -81,3 +81,5 @@ Der Kern hat heute `KernFork.prognose_seed(welt_seed, prognose_nr)` als einstufi
 - Depends on: None
 - Wartet auf (ohne Story, nicht blockierend): Testvektor für `prognose_seed` (Prognose OQ-1, Nutzer und Simulationskern)
 - Unlocks: `production/epics/prognose/story-008-forks-anlegen.md`
+
+Abschluss (Koordinator, 2026-12-19): Unabhängiges Review APPROVE ohne BLOCKING. Nachgezogen durch den Koordinator: `Kern.log_laenge()` liefert jetzt `_log.groesse()` wie die GDD („Länge des Kommando-Logs beim Start“) und baut keine Maschine mehr; die leere Zeile `_seed()` im Test ist entfernt; der AC-1-Test sagt, dass er bis zum Testvektor (OQ-1) nur die Zusammensetzung prüft. Nachlauf: `prognose_seed_test` 7, `tests/integration/prognose` 11, `simulationskern_fork_test` 9, `ereignisse_nachweis_prognose_test` 2, alle grün. Offen: absoluter Testvektor (OQ-1); `log_laenge` bei 2^32 Einträgen praktisch unerreichbar. Status Complete.
