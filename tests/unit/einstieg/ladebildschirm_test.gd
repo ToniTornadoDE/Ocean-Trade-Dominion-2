@@ -35,11 +35,12 @@ func _zustand(bild: Ladebildschirm) -> Array:
 func test_werte_stehen_in_der_datei_und_entsprechen_gdd_und_ux() -> void:
 	var w: LadebildschirmWerte = _werte()
 	assert_object(w).is_not_null()
-	assert_str(w.text).is_equal("Linienwerk")
+	assert_str(w.text).is_equal("Ocean Trade Dominion")
 	assert_str(w.grund.to_html(false).to_upper()).is_equal("0C3440")
 	assert_str(w.schrift.to_html(false).to_upper()).is_equal("ECE4D4")
 	assert_int(w.schrift_groesse).is_equal(28)
 	assert_float(w.laufweite).is_equal_approx(0.15, 0.0001)
+	assert_int(w.rand_px).is_equal(16)
 
 
 func test_werte_lehnen_ungueltige_texte_ab() -> void:
@@ -54,13 +55,18 @@ func test_werte_lehnen_ungueltige_texte_ab() -> void:
 	assert_object(LadebildschirmWerte.aus_text(JSON.stringify(roh))).is_null()
 	roh["schrift_groesse"] = 28.5
 	assert_object(LadebildschirmWerte.aus_text(JSON.stringify(roh))).is_null()
+	roh = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
+	roh.erase("rand_px")
+	assert_object(LadebildschirmWerte.aus_text(JSON.stringify(roh))).is_null()
+	roh["rand_px"] = -1
+	assert_object(LadebildschirmWerte.aus_text(JSON.stringify(roh))).is_null()
 
 
 # AC-1: Schriftzug und Grund stehen aus den Daten, der Schriftzug ist mittig.
 func test_ac1_zeigt_grund_und_schriftzug_aus_den_daten() -> void:
 	var bild: Ladebildschirm = auto_free(_bild(auto_free(FakeSpeicherKlasse.new())))
 	var s: Label = bild.schriftzug()
-	assert_str(s.text).is_equal("Linienwerk")
+	assert_str(s.text).is_equal("Ocean Trade Dominion")
 	assert_int(s.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_CENTER)
 	assert_int(s.vertical_alignment).is_equal(VERTICAL_ALIGNMENT_CENTER)
 	assert_bool(s.get_theme_color(&"font_color").is_equal_approx(_werte().schrift)).is_true()
@@ -70,6 +76,18 @@ func test_ac1_zeigt_grund_und_schriftzug_aus_den_daten() -> void:
 	var f: FontVariation = s.get_theme_font(&"font") as FontVariation
 	assert_int(f.spacing_glyph).is_equal(4)
 	assert_int(_werte().abstand_px).is_equal(4)
+
+
+# Der lange Spielname bricht nach ganzen Wörtern um und hält den Seitenrand aus den Daten.
+func test_ac1_langer_name_bricht_um_und_haelt_den_rand() -> void:
+	# Arrange
+	var bild: Ladebildschirm = auto_free(_bild(auto_free(FakeSpeicherKlasse.new())))
+	# Act
+	var s: Label = bild.schriftzug()
+	# Assert
+	assert_int(s.autowrap_mode).is_equal(TextServer.AUTOWRAP_WORD_SMART)
+	assert_float(s.offset_left).is_equal(16.0)
+	assert_float(s.offset_right).is_equal(-16.0)
 
 
 # AC-1: kein Bedienelement, nichts nimmt Maus oder Fokus an.

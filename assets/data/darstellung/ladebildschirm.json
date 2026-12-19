@@ -1,8 +1,9 @@
 {
- "text": "Linienwerk",
+ "text": "Ocean Trade Dominion",
  "grund": "#0C3440",
  "schrift": "#ECE4D4",
  "schrift_groesse": 28,
  "schrift_halbfett": 0.5,
- "laufweite": 0.15
+ "laufweite": 0.15,
+ "rand_px": 16
 }

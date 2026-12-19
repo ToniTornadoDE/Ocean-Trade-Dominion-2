@@ -10,7 +10,7 @@
 ## - `block_st`: `ST` mit der Fake-Uhr `U` gleicht `platz_st.bin` byteweise, auch nach dem
 ##   Rundlauf durch IndexedDB.
 ## - `int64`: 2^62+1 kommt als Wert und Generation bitgleich zurück.
-## - `datenbank`: die Datenbank heißt `linienwerk_spielstand`, nicht `/userfs`, und ist da.
+## - `datenbank`: die Datenbank heißt `otd_spielstand`, nicht `/userfs`, und ist da.
 ## Die Störungen (Abbruch, Fehler) sitzen hier im Testskript als Umhüllung von
 ## `IDBObjectStore.put`, nicht in der Brücke. Erreichbar im Preset `testbau` über
 ## `?szene=spielstand`; Konsolenzeilen `SPIELSTAND_WEB: ...`.
@@ -19,7 +19,7 @@ extends Control
 ## 2^62 + 1.
 const ZAHL_2_62_PLUS_1: int = 4611686018427387905
 ## Name der Datenbank des Spielstands.
-const DB_NAME: String = "linienwerk_spielstand"
+const DB_NAME: String = "otd_spielstand"
 ## Name der Emscripten-Datenbank des Dateisystems, die der Spielstand nie benutzt.
 const DB_USERFS: String = "/userfs"
 ## Namen der Prüfungen in Reihenfolge der Konsolenausgabe.
@@ -288,7 +288,7 @@ static func _js_aufbau() -> String:
 			"else if(this.name==='plaetze'&&SW.modus==='fehler'){this.add(v,k);}return q;};")
 
 
-## JS: sammelt die Datenbanknamen und die Stores von `linienwerk_spielstand`.
+## JS: sammelt die Datenbanknamen und die Stores von `otd_spielstand`.
 static func _js_datenbank() -> String:
 	return ("SW.db_fertig=false;SW.db_namen='';SW.db_stores='';" +
 			"indexedDB.databases().then(function(l){SW.db_namen=l.map(function(d){return d.name;}).join('|');" +

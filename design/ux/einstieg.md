@@ -123,7 +123,7 @@ y=0    ┌───────────────────────�
 y=47   │ ╭──────────────────────────────────╮ │
        │ │ (!) Probe im Browser · …       › │ │  nur im Tab (S Regel 18), REF 47–79,
 y=79   │ ╰──────────────────────────────────╯ │  Tipp ohne Wirkung bis zur Welt
-y≈422  │          L I N I E N W E R K         │  Schriftzug mittig, Knochenweiß,
+y≈422  │         OCEAN TRADE DOMINION         │  Schriftzug mittig, Knochenweiß,
        │                                      │  gesperrt gesetzt
        │                                      │  kein Bedienelement, keine Bewegung
 y=844  └──────────────────────────────────────┘
@@ -139,14 +139,14 @@ y=0    ┌───────────────────────�
 y=47   │ ╭──────────────────────────────────╮ │
        │ │ (!) Probe im Browser · …       › │ │  Band ab dem Start (S Regel 18),
 y=79   │ ╰──────────────────────────────────╯ │  Tipp ohne Wirkung bis zur Welt
-       │          L I N I E N W E R K         │  Ladebildschirm bleibt dahinter
+       │         OCEAN TRADE DOMINION         │  Ladebildschirm bleibt dahinter
 y≈470  │╭────────────────────────────────────╮│  sheet_oben (Richtwert, Kopf misst)
-       ││ Linienwerk installieren             ││  Titelzeile 44, kein Griff
+       ││ Als App installieren                ││  Titelzeile 44, kein Griff
        ││ Dein Spielstand ist nur in der App  ││  Lesezeile, Rolle Feld
        ││ dauerhaft sicher.                   ││
        ││ (1) Tippe auf das Teilen-Symbol [⍐].││  Schritt 44, Ziffer im Kreis 24
        ││ (2) Wähle „Zum Home-Bildschirm“.    ││  Schritt 44
-       ││ (3) Öffne Linienwerk vom            ││  Schritt 44 (bricht um)
+       ││ (3) Öffne Ocean Trade Dominion vom  ││  Schritt 44 (bricht um)
        ││     Home-Bildschirm.                ││
        ││ Im Browser bleibt dein Stand        ││  Lesezeile, Rolle Nebentext,
        ││ womöglich nur einige Tage.          ││  Knochen-Zwei
@@ -162,7 +162,7 @@ y=844  └───────────────────────�
 
 ```text
 y≈420  ╭─────────────── ═══ ──────────────────╮  sheet_oben; Griff 12
-       │ ‹ Zurück  Linienwerk installieren    │  Titelzeile 44
+       │ ‹ Zurück  Als App installieren       │  Titelzeile 44
        │ Dein Spielstand ist nur in der App   │
        │ dauerhaft sicher.                    │
        │ Exportiere zuerst deinen Stand. In   │  Lesezeile Export-Hinweis
@@ -170,7 +170,7 @@ y≈420  ╭─────────────── ═══ ────
        │ importieren“ zurück.                 │
        │ (1) Tippe auf das Teilen-Symbol [⍐]. │
        │ (2) Wähle „Zum Home-Bildschirm“.     │
-       │ (3) Öffne Linienwerk vom Home-Bild.. │  bricht um, nie gekürzt
+       │ (3) Öffne Ocean Trade Dominion vom ..│  bricht um, nie gekürzt
 y=555,7│- - - - - - - - - - - - - - - - - - - │  daumen_oben
 y=746  │ ╭──────────────╮ ╭────────────────╮  │
        │ │  Schließen   │ │  Exportieren   │  │  Knopfzeile E6: sekundär links,
@@ -182,7 +182,7 @@ y=810  ╰───────────────────────�
 
 ```text
 y≈396  ╭─────────────── ═══ ──────────────────╮  sheet_oben (Richtwert, Kopf misst)
-       │ ‹ Zurück  Linienwerk installieren    │  Titelzeile 44
+       │ ‹ Zurück  Als App installieren       │  Titelzeile 44
        │ Dein Spielstand ist nur in der App   │  Lesezeile Sicherheit (Rolle Feld)
        │ dauerhaft sicher.                    │
        │ In diesem Fenster ist nichts         │  Lesezeile statt Export-Hinweis,
@@ -190,7 +190,7 @@ y≈396  ╭─────────────── ═══ ────
        │ mit einer neuen Welt.                │
        │ (1) Tippe auf das Teilen-Symbol [⍐]. │
        │ (2) Wähle „Zum Home-Bildschirm“.     │
-       │ (3) Öffne Linienwerk vom Home-Bild.. │
+       │ (3) Öffne Ocean Trade Dominion vom ..│
 y=555,7│- - - - - - - - - - - - - - - - - - - │  daumen_oben
 y=722  │     In diesem Fenster wird nichts …  │  Grund nach L3 (im Bild ganz, einzeilig), 24 dp, Rolle
 y=746  │ ╭──────────────╮ ╭────────────────╮  │  Nebentext Knochenweiß, rechtsbündig
@@ -334,13 +334,13 @@ y=0    ┌───────────────────────�
 y=47   │ ╭──────────────────────────────────╮ │
        │ │ (!) Probe im Browser · …       › │ │  nur im Tab; Tipp ohne Wirkung
 y=79   │ ╰──────────────────────────────────╯ │
-y≈422  │          L I N I E N W E R K         │  Ladebildschirm dahinter, unverändert
+y≈422  │         OCEAN TRADE DOMINION         │  Ladebildschirm dahinter, unverändert
 y=570  │╭────────────────────────────────────╮│  sheet_oben = H − safe_u − sheet_min
        ││ Laden gescheitert                   ││  Titelzeile 44, kein Griff, kein „‹ Zurück“
 y=614  ││ Bitte aktualisieren.                ││  Grund-Zeile 24, Knochenweiß, Feld halbfett
-y=638  ││ Dein Spielstand stammt aus einer    ││  Satz Rolle Feld, 2 Zeilen à 19,5
-       ││ neueren Version von Linienwerk. Er  ││
-       ││ bleibt unverändert.                 ││  (ASCII bricht enger als 358 dp)
+y=638  ││ Dein Spielstand stammt aus einer    ││  Satz Rolle Feld, 3 Zeilen à 19,5
+       ││ neueren Version von Ocean Trade     ││
+       ││ Dominion. Er bleibt unverändert.    ││  (ASCII bricht enger als 358 dp)
 y=677  ││                                     ││  Luft ≥ 8
 y=698  ││ Exportieren                       › ││  Eintrag E1, 48, Trennlinie oben
 y=746  ││ ╭───────────────╮ ╭───────────────╮ ││
@@ -356,7 +356,7 @@ L6 trägt den Eintrag „Rohexport ›“ statt „Exportieren ›“. L7 hat ke
 
 ```text
 y=0    ┌──────────────────────────────────────┐
-y≈422  │          L I N I E N W E R K         │  Ladebildschirm dahinter
+y≈422  │         OCEAN TRADE DOMINION         │  Ladebildschirm dahinter
 y=570  │╭────────────────────────────────────╮│  sheet_oben (sheet_min)
        ││ Stimmt das Datum?                   ││  Titelzeile 44, kein Griff
 y=614  ││ Uhr unplausibel.                    ││  Grund-Zeile 24
@@ -380,9 +380,10 @@ y=570  │╭──────────────────────�
        ││ Geräteuhr prüfen                    ││  Titelzeile 44
 y=614  ││ Ungültige Geräteuhr.                ││  Grund-Zeile 24 (nach „Nein“:
 y=638  ││ Dein Gerät meldet ein Datum, mit    ││  „Uhr unplausibel.“), Satz Rolle Feld
-       ││ dem Linienwerk nicht rechnen kann.  ││  3 Zeilen
+       ││ dem Ocean Trade Dominion nicht      ││  3 Zeilen
+       ││ rechnen kann.                       ││
        ││ Stell die Uhr richtig und öffne     ││
-       ││ Linienwerk neu.                     ││
+       ││ Ocean Trade Dominion neu.           ││
 y=810  │╰────────────────────────────────────╯│  kein Bedienelement
 ```
 
@@ -465,12 +466,12 @@ Gibt es „Abbrechen“ (alte Welt, „Laden gescheitert“; 18 UI Requirements)
 
 | Element | Ort | Form | Inhalt | Bedienbar | Muster |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| Ladebildschirm | Vollbild | Petrol-Grund `#0C3440`, Schriftzug Knochenweiß 28 dp halbfett, gesperrt | „Linienwerk“ | nein | neu: Vollbild-Zustand (`interaction-patterns.md`, Gaps) |
+| Ladebildschirm | Vollbild | Petrol-Grund `#0C3440`, Schriftzug Knochenweiß 28 dp halbfett, gesperrt | „Ocean Trade Dominion“ | nein | neu: Vollbild-Zustand (`interaction-patterns.md`, Gaps) |
 | Anleitung, Sheet | unten | Petrol-Hoch `#184C58`, Radius 12 oben; Variante Start ohne Griff | – | Variante Menü: Griff, „‹ Zurück“ | R1, R2 |
-| Titelzeile | Kopf | 44 dp, Rolle Titel | „Linienwerk installieren“ | „‹ Zurück“ nur Variante Menü | R2 |
+| Titelzeile | Kopf | 44 dp, Rolle Titel | „Als App installieren“ | „‹ Zurück“ nur Variante Menü | R2 |
 | Satz zur Sicherheit | Kopf | Lesezeile Rolle Feld, Knochenweiß | „Dein Spielstand ist nur in der App dauerhaft sicher.“ | nein | L1 |
 | Export-Hinweis (nur Menü, mit Speicher) | Kopf | Lesezeile Rolle Nebentext | „Exportiere zuerst deinen Stand. In der App holst du ihn mit „Spielstand importieren“ zurück.“ | nein | L1 |
-| Schrittzeile | Kopf | ≥ 44 dp; Ziffer 13 dp im Kreis 24 dp (Umriss 1,5 Knochen-Zwei), Text Rolle Feld; Teilen-Symbol als Umriss-Icon 16 dp im Text | iOS: „Tippe auf das Teilen-Symbol [⍐].“, „Wähle „Zum Home-Bildschirm“.“, „Öffne Linienwerk vom Home-Bildschirm.“ Sonst: „Öffne das Menü des Browsers.“, „Wähle „Zum Startbildschirm hinzufügen“.“, „Öffne Linienwerk vom Startbildschirm.“ | nein | L1 (nummeriert, neu) |
+| Schrittzeile | Kopf | ≥ 44 dp; Ziffer 13 dp im Kreis 24 dp (Umriss 1,5 Knochen-Zwei), Text Rolle Feld; Teilen-Symbol als Umriss-Icon 16 dp im Text | iOS: „Tippe auf das Teilen-Symbol [⍐].“, „Wähle „Zum Home-Bildschirm“.“, „Öffne Ocean Trade Dominion vom Home-Bildschirm.“ Sonst: „Öffne das Menü des Browsers.“, „Wähle „Zum Startbildschirm hinzufügen“.“, „Öffne Ocean Trade Dominion vom Startbildschirm.“ | nein | L1 (nummeriert, neu) |
 | Haltbarkeit | Kopf | Lesezeile Rolle Nebentext, Knochen-Zwei | „Im Browser bleibt dein Stand womöglich nur einige Tage.“ | nein | L1 |
 | „Im Browser probieren“ | Knopfzeile | Umriss-Knopf 48 dp, volle Breite, Radius 24, 1,5 dp Knochen-Zwei | „Im Browser probieren“ | ja | E6 (ein Knopf) |
 | „Schließen“, „Exportieren“ | Knopfzeile (Menü) | sekundär links, primär rechts (Knochenweiß-Fläche, Petrol-Text) | – | ja | E6 |
@@ -531,13 +532,13 @@ Beispielwerte der Startwelt: {Hafen} „Hamburg“, {Hafen A}–{Hafen B} „Ham
 
 | Nr | Titel | Grund-Zeile (Quelle) | Satz | Eintrag | Knopfzeile links / rechts |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-| L4 | Laden gescheitert | „Bitte aktualisieren.“ (Kern, S) | „Dein Spielstand stammt aus einer neueren Version von Linienwerk. Er bleibt unverändert.“ (Kern: „Spielstand ist neuer als der Build“) | „Exportieren ›“ | „Neue Welt“ / „Neu laden“ |
+| L4 | Laden gescheitert | „Bitte aktualisieren.“ (Kern, S) | „Dein Spielstand stammt aus einer neueren Version von Ocean Trade Dominion. Er bleibt unverändert.“ (Kern: „Spielstand ist neuer als der Build“) | „Exportieren ›“ | „Neue Welt“ / „Neu laden“ |
 | L5 | Laden gescheitert | „Migration gescheitert.“ (Kern, S) | „Dein Spielstand ließ sich nicht auf diese Version übertragen. Er bleibt unverändert.“ (Kern: „Fehlermeldung, Spielstand unverändert“) | „Exportieren ›“ | „Neue Welt“ / „Neu laden“ |
 | L6 | Laden gescheitert | „Beide Spielstandplätze ungültig.“ (Kern, S) | „Nichts wurde überschrieben. Der Rohexport sichert die Daten, wie sie sind.“ (erster Satz wörtlich Kern) | „Rohexport ›“ (S Regel 15; `spielstand.md` Zustand 3) | „Neue Welt“ / „Neu laden“ |
 | L7 | Laden gescheitert | „Spieldaten beschädigt.“ (Weltdaten) | „Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update.“ (wörtlich Weltdaten) | „Exportieren ›“ (Weltdaten: „Spielstand exportieren“) | – / „Neu laden“ volle Breite; kein „Neue Welt“ (19 Regel 2) |
 | L8 | Stimmt das Datum? | „Uhr unplausibel.“ (Kern, S) | Datumszeile „{Datum}, {Uhrzeit}“, dann „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ (Kern, Edge Cases Uhr) | – | „Nein“ / „Ja, stimmt“ (19 UI Requirements) |
-| L8 nach „Nein“ | Geräteuhr prüfen | „Uhr unplausibel.“ | „Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“ (Kern: „bei Nein rechnet er nicht und fragt beim nächsten Start erneut“) | – | keine (Spec-Entscheidung, EI-UX-OQ-15) |
-| L9 | Geräteuhr prüfen | „Ungültige Geräteuhr.“ (Kern, S) | „Dein Gerät meldet ein Datum, mit dem Linienwerk nicht rechnen kann. Stell die Uhr richtig und öffne Linienwerk neu.“ | – | keine (19: „bei ungültiger Uhr keine“) |
+| L8 nach „Nein“ | Geräteuhr prüfen | „Uhr unplausibel.“ | „Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht.“ (Kern: „bei Nein rechnet er nicht und fragt beim nächsten Start erneut“) | – | keine (Spec-Entscheidung, EI-UX-OQ-15) |
+| L9 | Geräteuhr prüfen | „Ungültige Geräteuhr.“ (Kern, S) | „Dein Gerät meldet ein Datum, mit dem Ocean Trade Dominion nicht rechnen kann. Stell die Uhr richtig und öffne Ocean Trade Dominion neu.“ | – | keine (19: „bei ungültiger Uhr keine“) |
 
 ### Information Hierarchy
 
@@ -764,9 +765,9 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Text der Textkarte | 256 dp | etwa 39 Zeichen je Zeile, 6 Zeilen | T2-2, 106 Zeichen (3 Zeilen; +40 % 148, 4 Zeilen); T2-1 Engpass mit „Rotterdam“ 103 Zeichen (3 Zeilen; +40 % 144, 4 Zeilen) |
 | Titel der Karte (fett) | 256 dp minus Anzeige 40 dp | etwa 28 Zeichen | „Wartende Fracht“, 15 |
 | Knopf halbe Breite | 120 dp minus Innenrand 24 | etwa 14 Zeichen je Zeile, 2 Zeilen (K9) | „Überspringen“, 12 |
-| Anleitungsschritt | 288 − 24 − 8 = 256 dp | 2 Zeilen à etwa 39 | „Öffne Linienwerk vom Home-Bildschirm.“, 37 |
+| Anleitungsschritt | 288 − 24 − 8 = 256 dp | 2 Zeilen à etwa 39 | „Öffne Ocean Trade Dominion vom Home-Bildschirm.“, 47 (2 Zeilen) |
 | „Im Browser probieren“ | 288 dp | einzeilig | 20 |
-| Titel „Linienwerk installieren“ (Rolle Titel 17 dp) | 288 dp minus „‹ Zurück“ in der Variante Menü, etwa 200 dp | etwa 27 Zeichen (Titel, etwa 7,4 dp je Zeichen) | 23 (einzeilig); +40 % 32: in der Variante Start einzeilig, in der Variante Menü zwei Zeilen, die Titelzeile wächst von 44 auf 64 dp, nie gekürzt (Spec-Entscheidung) |
+| Titel „Als App installieren“ (Rolle Titel 17 dp) | 288 dp minus „‹ Zurück“ in der Variante Menü, etwa 200 dp | etwa 27 Zeichen (Titel, etwa 7,4 dp je Zeichen) | 20 (einzeilig); +40 % 28: in der Variante Start einzeilig, in der Variante Menü zwei Zeilen, die Titelzeile wächst von 44 auf 64 dp, nie gekürzt (Spec-Entscheidung; Titel seit 2026-12-19 „Als App installieren“ statt Spielname, weil „Ocean Trade Dominion installieren“ mit 33 Zeichen die Zeile sprengt) |
 | Satz zur Sicherheit (Rolle Feld) | 288 dp | etwa 44 Zeichen je Zeile | „Dein Spielstand ist nur in der App dauerhaft sicher.“, 52 (2 Zeilen; +40 % 73, 2 Zeilen) |
 | Export-Hinweis (Rolle Nebentext, etwa 5,6 dp je Zeichen) | 288 dp | etwa 51 Zeichen je Zeile | 92 (2 Zeilen; +40 % 129, 3 Zeilen) |
 | Satz zum leeren Fenster (Nebentext, Menü ohne Speicher) | 288 dp | etwa 51 Zeichen je Zeile | 84 (2 Zeilen; +40 % 118, 3 Zeilen) |
@@ -776,7 +777,7 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 | Grund-Zeile (Rolle Feld halbfett) | 288 dp | etwa 42 Zeichen | „Beide Spielstandplätze ungültig.“, 32 (+40 % 45: 2 Zeilen, Grund-Zeile 24 → 43,5 dp) |
 | Satz der Meldung (Rolle Feld) | 288 dp | etwa 44 Zeichen je Zeile | L4, 87 (REF und SE 2 Zeilen, 320 × 568 3 Zeilen; +40 % 122: REF 3, 320 × 568 3 bis 4 Zeilen); Zeilen je Grund und Fixture in Layout Zones; `sheet_oben` rückt je Zeile über 240 dp Inhalt 19,5 dp nach oben (Layout Zones) |
 | Satz der Uhr-Rückfrage | 288 dp | etwa 44 Zeichen je Zeile | L9, 115; L8, 121 (3 Zeilen; +40 % 170, 4 Zeilen) |
-| Satz nach „Nein“ (Uhr-Rückfrage, `ei_uhr_*`) | 288 dp | etwa 44 Zeichen je Zeile | „Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“, 95 (REF und SE 2 Zeilen, 320 × 568 3 Zeilen; +40 % 133: REF 3, 320 × 568 4 Zeilen; Inhalt bleibt unter `sheet_min` 240) |
+| Satz nach „Nein“ (Uhr-Rückfrage, `ei_uhr_*`) | 288 dp | etwa 44 Zeichen je Zeile | „Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht.“, 95 (REF und SE 2 Zeilen, 320 × 568 3 Zeilen; +40 % 133: REF 3, 320 × 568 4 Zeilen; Inhalt bleibt unter `sheet_min` 240) |
 | Datumszeile (Rolle Titel fett) | 288 dp | etwa 39 Zeichen | „10. Dezember 2026, 14:32“, 24; Format nach Gebietsschema |
 | Knöpfe der Meldung, halbe Breite | 140 dp minus Innenrand 24 | etwa 17 Zeichen je Zeile, 2 Zeilen | „Ja, stimmt“, 10; „Neue Welt“, 9 |
 | Name in Schritt 1 | – | bis 24 Zeichen (`name_max`) | Schritt 1 mit 24 Zeichen: 3 Zeilen auf 320 |
@@ -790,8 +791,8 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
 
 Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FAKE_KARTE`, `FAKE_17`, `FAKE_BRENNPUNKTE`). UI-Prüfungen mit Playwright im Web-Build; Belege nach `production/qa/evidence/`.
 
-- [ ] **EI-UX-AC-1 (Ladebildschirm)** Mit `FAKE_SPIELSTAND`-Verzug 2 s zeigt der Bildschirm in der App nur Petrol-Grund `#0C3440` und „Linienwerk“ in Knochenweiß, 28 dp, mittig; im Tab steht zusätzlich nur das Band „Probe im Browser“ (EI-UX-AC-27); Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
-- [ ] **EI-UX-AC-2 (Anleitung, Start)** Im Tab mit leerem Speicher steht das Sheet mit dem Titel „Linienwerk installieren“, dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“, genau drei nummerierten Schritten, dem Satz „Im Browser bleibt dein Stand womöglich nur einige Tage.“ und genau einem Knopf „Im Browser probieren“ als Umriss, 48 dp hoch, Oberkante unter `daumen_oben`. Kein Griff; Ziehen am Kopf schließt nichts.
+- [ ] **EI-UX-AC-1 (Ladebildschirm)** Mit `FAKE_SPIELSTAND`-Verzug 2 s zeigt der Bildschirm in der App nur Petrol-Grund `#0C3440` und „Ocean Trade Dominion“ in Knochenweiß, 28 dp, mittig; im Tab steht zusätzlich nur das Band „Probe im Browser“ (EI-UX-AC-27); Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
+- [ ] **EI-UX-AC-2 (Anleitung, Start)** Im Tab mit leerem Speicher steht das Sheet mit dem Titel „Als App installieren“, dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“, genau drei nummerierten Schritten, dem Satz „Im Browser bleibt dein Stand womöglich nur einige Tage.“ und genau einem Knopf „Im Browser probieren“ als Umriss, 48 dp hoch, Oberkante unter `daumen_oben`. Kein Griff; Ziehen am Kopf schließt nichts.
 - [ ] **EI-UX-AC-3 (Anleitung, Menü)** Im Tab mit Speicher steht aus Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit „‹ Zurück“, dem Export-Hinweis über den Schritten und der Knopfzeile „Schließen“ links, „Exportieren“ rechts; „Im Browser probieren“ fehlt. „Exportieren“ öffnet das Export-Sheet.
 - [ ] **EI-UX-AC-4 (Gründungsblatt im Ablauf)** In der App mit leerem Speicher steht das Blatt mit dem Titel „Deine Reederei“, ohne „Abbrechen“ und mit der 44 dp hohen Zeile „Spielstand importieren“ unter „Reederei gründen“. Auf `EO_KLEIN` stehen die 7 Tupfen in zwei Reihen (4 + 3), jeder mit 48 × 48 dp Trefferfläche. Bei geschlossener Tastatur beginnt das Blatt bei 439 / 296 / 149 dp, die Tupfen bei 587 / 444 / 297 dp, also nicht über `daumen_oben` des Blatts (555,7 / 444 / 297); das Namensfeld liegt bei 483 / 340 / 193 dp darüber (Ausnahme nach E7).
 - [ ] **EI-UX-AC-5 (Lage der Textkarte)** In jedem Schritt von Teil 1 und in T2-1 endet die Textkarte 8 dp über der Leiste (730 / 587 / 488 dp) und ist B − 32 dp breit; ihre Knöpfe liegen bei 666–714 / 523–571 / 424–472 dp.
@@ -814,7 +815,7 @@ Fixtures wie in 17 und 19 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_SPIELSTAND`, `FA
 - [ ] **EI-UX-AC-22 (Texte Teil 2)** Mit `FAKE_BRENNPUNKTE` zeigt T2-1 je Art wörtlich den Text aus der Tabelle „T2-1 je Art“: Engpass Rotterdam „Dein erster Brennpunkt. Eine Ecke auf der Karte heißt: hier stockt etwas. In Rotterdam ist ein Engpass.“; Frachtberg Hamburg, Linie Nord „Dein erster Brennpunkt. Hier stockt etwas. In Hamburg türmt sich Fracht für Linie Nord.“; Linie Süd hinkt, unterbesetzt, fast leer mit den Texten der Tabelle. Nur der Engpass-Text enthält „Ecke“. T2-2 zeigt „Vor dem Bestätigen steht die Prognose: so wirkt die Maßnahme voraussichtlich. Wähle selbst, oder schließe.“
 - [ ] **EI-UX-AC-23 (Meldebildschirm)** Mit `FAKE_SPIELSTAND` L4, L5, L6 und L7, je im Tab und in der App, steht über dem Ladebildschirm ein Sheet ohne Griff mit dem Titel „Laden gescheitert“, der Grund-Zeile „Bitte aktualisieren.“, „Migration gescheitert.“, „Beide Spielstandplätze ungültig.“ bzw. „Spieldaten beschädigt.“ und dem Satz aus der Tabelle „Meldung und Uhr-Rückfrage je Grund“ wörtlich; bei L7 ergeben Grund-Zeile und Satz zusammen genau den Text aus Weltdaten AC-22. L4 bis L6 zeigen „Neue Welt“ links als Umriss und „Neu laden“ rechts; L7 nur „Neu laden“ in voller Breite. L6 zeigt den Eintrag „Rohexport ›“, die anderen „Exportieren ›“. Auf `EO_REF` liegen Eintrag und Knöpfe bei 698–746 und 746–794 dp, auf `EO_KLEIN` bei 456–504 und 504–552 dp, also unter `daumen_oben` (555,7 / 385,3). Ziehen am Kopf und die Systemgeste schließen nichts.
 - [ ] **EI-UX-AC-24 (Wege aus der Meldung)** In L4 öffnet „Exportieren ›“ das Export-Sheet als Ebene 2; „‹ Zurück“ führt zur Meldung, nie auf den leeren Ladebildschirm. In L6 öffnet „Rohexport ›“ das Export-Sheet im Zustand Rohexport. „Neue Welt“ öffnet das Gründungsblatt mit „Abbrechen“; „Abbrechen“ führt zur Meldung zurück, und beide Plätze bleiben bytegleich (18 AC-20). „Neu laden“ zeigt danach den Ladebildschirm und die Verteilung neu.
-- [ ] **EI-UX-AC-25 (Uhr-Rückfrage)** Mit `FAKE_SPIELSTAND` L8 und der Geräteuhr auf dem 10. Dezember 2026, 14:32 steht ein Sheet ohne Griff mit „Stimmt das Datum?“, „Uhr unplausibel.“, der Datumszeile „10. Dezember 2026, 14:32“, dem Satz „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ und den Knöpfen „Nein“ links, „Ja, stimmt“ rechts als Umriss mit Icon, ohne Zinnober; auf `EO_REF` bei 746–794 dp. „Ja, stimmt“ gibt Spielstand die Antwort Ja; „Nein“ gibt Nein, danach steht ohne Knöpfe „Geräteuhr prüfen“, „Uhr unplausibel.“ und „Stell die Uhr deines Geräts richtig und öffne Linienwerk neu. Bis dahin rechnet das Netz nicht.“; kein Tipp löst danach etwas aus. Mit L9 steht „Geräteuhr prüfen“, „Ungültige Geräteuhr.“, der Satz aus der Tabelle und kein Knopf.
+- [ ] **EI-UX-AC-25 (Uhr-Rückfrage)** Mit `FAKE_SPIELSTAND` L8 und der Geräteuhr auf dem 10. Dezember 2026, 14:32 steht ein Sheet ohne Griff mit „Stimmt das Datum?“, „Uhr unplausibel.“, der Datumszeile „10. Dezember 2026, 14:32“, dem Satz „Das zeigt die Uhr deines Geräts. Stimmt es, rechnet das Netz die ganze Zeit nach. Die Spielzeit kann danach nicht zurück.“ und den Knöpfen „Nein“ links, „Ja, stimmt“ rechts als Umriss mit Icon, ohne Zinnober; auf `EO_REF` bei 746–794 dp. „Ja, stimmt“ gibt Spielstand die Antwort Ja; „Nein“ gibt Nein, danach steht ohne Knöpfe „Geräteuhr prüfen“, „Uhr unplausibel.“ und „Stell die Uhr deines Geräts richtig und öffne Ocean Trade Dominion neu. Bis dahin rechnet das Netz nicht.“; kein Tipp löst danach etwas aus. Mit L9 steht „Geräteuhr prüfen“, „Ungültige Geräteuhr.“, der Satz aus der Tabelle und kein Knopf.
 - [ ] **EI-UX-AC-26 (Uhr-Rückfrage mitten im Besuch)** Wechselt der Kern während Schritt 2 oder bei offenem Sheet nach Laden mit Uhr-Rückfrage, deckt der Ladebildschirm Karte und Stapel, die Rückfrage aus EI-UX-AC-25 steht darüber, und `teil1_fertig` und `teil2_fertig` sind unverändert (19 AC-20).
 - [ ] **EI-UX-AC-27 (Band vor der Welt)** Im Tab (Chromium ohne `display-mode: standalone`) mit leerem Speicher steht das Band „Probe im Browser“ schon über dem Ladebildschirm (mit `FAKE_SPIELSTAND`-Verzug 2 s), über der Anleitung und über dem Gründungsblatt, auf `EO_REF` bei 47–79 dp; mit L4 und L8 auch über Meldebildschirm und Uhr-Rückfrage. Ein Tipp darauf öffnet in keinem dieser Bildschirme etwas, und das Bild bleibt pixelgleich. Nach der Gründung und dem Ende von Teil 1 öffnet derselbe Tipp das Menü Spielstand. In der App steht bei leerem Speicher vor der Gründung kein Band. Mit `FAKE_SPIELSTAND` L10 steht in App und Tab über dem Gründungsblatt das Band „Speichern nicht möglich“; ein Tipp darauf öffnet nichts, und das Bild bleibt pixelgleich; nach der Gründung und dem Ende von Teil 1 öffnet derselbe Tipp das Menü Spielstand ohne Speicher (`spielstand.md`, UR15). Scheitert das Schreiben der neuen Welt (19 AC-4), öffnet ein Tipp auf das Band „Speichern nicht möglich“ über dem Ladebildschirm nichts. Meldet `FAKE_SPIELSTAND` im Tab nach einem Export aus der Meldung L4 das Band „Exportiert, weiter in der App“, öffnet auch ein Tipp darauf nichts. Die Regel gilt für jedes Band, solange keine Welt angelegt oder geladen ist (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **EI-UX-AC-28 (Anleitung, Menü ohne Speicher)** Im Tab mit `FAKE_SPIELSTAND` L10 öffnet Menü Spielstand → „In die App umziehen“ die Anleitung als Ebene 2 mit dem Satz „In diesem Fenster ist nichts gesichert. In der App beginnst du mit einer neuen Welt.“ statt des Export-Hinweises; „Exportiere zuerst deinen Stand“ kommt nicht vor. „Exportieren“ steht mit 40 % rechts in der Knopfzeile, direkt darüber der Grund „In diesem Fenster wird nichts gesichert.“ in voller Deckkraft (`EO_REF` 722–746 dp); ein Tipp auf „Exportieren“ öffnet nichts. „Schließen“ und „‹ Zurück“ führen ins Menü.

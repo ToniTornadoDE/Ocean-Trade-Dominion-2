@@ -1,6 +1,6 @@
 ## Ladebildschirm des Einstiegs (einstieg/003; GDD Einstieg Regel 1; UX-Spec `einstieg.md`, Wireframe 1).
 ##
-## Vollbild in Petrol-Grund mit dem Schriftzug „Linienwerk“ in Knochenweiß, gesperrt gesetzt, Mittelpunkt in der
+## Vollbild in Petrol-Grund mit dem Schriftzug „Ocean Trade Dominion“ in Knochenweiß, gesperrt gesetzt, Mittelpunkt in der
 ## Bildmitte. Ohne Bewegung, ohne Bedienelement, ohne Eingabe: Er nimmt weder Maus noch Fokus an, damit die
 ## Hinweisbänder darüber stehen dürfen und kein Tipp auf ihn wirkt. Er liest nichts aus dem Kern (ADR-0007 §1); er
 ## wartet nur auf [signal SpeicherPort.geladen], das der Host weiterreicht ([method verdrahten]). Mit dem Ergebnis
@@ -40,6 +40,9 @@ func einrichten(werte: LadebildschirmWerte) -> void:
 	_schriftzug.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_schriftzug.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_schriftzug.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_schriftzug.offset_left = werte.rand_px
+	_schriftzug.offset_right = -werte.rand_px
+	_schriftzug.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var schrift: FontVariation = FontVariation.new()
 	schrift.base_font = ThemeDB.fallback_font
 	schrift.variation_embolden = werte.schrift_halbfett

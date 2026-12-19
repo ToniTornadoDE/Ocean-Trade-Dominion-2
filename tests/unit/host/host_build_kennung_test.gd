@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 
 const SKRIPT: String = "res://tools/build/build_kennung.sh"
 const MAX_BYTE: int = 32
-const SCHLUESSEL: String = "linienwerk/build_kennung"
+const SCHLUESSEL: String = "otd/build_kennung"
 
 
 ## Führt das Werkzeug aus und liefert Exit-Code und Ausgabe (stdout ohne Zeilenende).

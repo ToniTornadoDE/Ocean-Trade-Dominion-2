@@ -38,29 +38,29 @@ func test_ac11_rundweg_bytegleich() -> void:
 func test_ac27_dateiname_und_rohname() -> void:
 	# 2026-11-13 12:00:00 UTC
 	var uhr: FakeUhr = FakeUhr.new(1794571200)
-	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("linienwerk-2026-11-13.lws")
-	assert_str(SpielstandExport.dateiname(uhr, 0, true)).is_equal("linienwerk-roh-2026-11-13.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("otd-2026-11-13.otd")
+	assert_str(SpielstandExport.dateiname(uhr, 0, true)).is_equal("otd-roh-2026-11-13.otd")
 
 
 func test_ac27_versatz_verschiebt_das_datum() -> void:
 	# 2026-11-13 23:30:00 UTC: +2 h ergibt den 14., -5 h bleibt der 13.
 	var uhr: FakeUhr = FakeUhr.new(1794571200 + 41400)
-	assert_str(SpielstandExport.dateiname(uhr, 7200)).is_equal("linienwerk-2026-11-14.lws")
-	assert_str(SpielstandExport.dateiname(uhr, -18000)).is_equal("linienwerk-2026-11-13.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 7200)).is_equal("otd-2026-11-14.otd")
+	assert_str(SpielstandExport.dateiname(uhr, -18000)).is_equal("otd-2026-11-13.otd")
 	# 2026-11-13 01:00 UTC mit -2 h: der 12.
 	uhr.setzen(1794571200 - 39600)
-	assert_str(SpielstandExport.dateiname(uhr, -7200)).is_equal("linienwerk-2026-11-12.lws")
+	assert_str(SpielstandExport.dateiname(uhr, -7200)).is_equal("otd-2026-11-12.otd")
 
 
 func test_dateiname_schaltjahr_und_epoche() -> void:
 	var uhr: FakeUhr = FakeUhr.new(0)
-	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("linienwerk-1970-01-01.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("otd-1970-01-01.otd")
 	uhr.setzen(1709164800) # 2024-02-29
-	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("linienwerk-2024-02-29.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("otd-2024-02-29.otd")
 	uhr.setzen(1709251200) # 2024-03-01
-	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("linienwerk-2024-03-01.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("otd-2024-03-01.otd")
 	uhr.setzen(-1)
-	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("linienwerk-1969-12-31.lws")
+	assert_str(SpielstandExport.dateiname(uhr, 0)).is_equal("otd-1969-12-31.otd")
 
 
 func test_ac27_text_dekodiert_zur_selben_datei() -> void:

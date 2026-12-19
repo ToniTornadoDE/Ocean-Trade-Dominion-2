@@ -129,7 +129,7 @@ Werte auf den anderen Fixtures: iPhone SE 375 × 667 (20/0): Leiste 72 dp, `kf_o
 | Pille Kontor | Leiste Mitte | Umriss wie oben | „Kontor“ (`eo_leiste_kontor`) | ja | R3 Leiste |
 | Pille Nah/Welt | Leiste rechts | Umriss wie oben | „Nah“ in der Übersicht, „Welt“ in der Nahsicht (`eo_leiste_nah`, `eo_leiste_welt`) | ja | R3 Leiste |
 | Karte | Vollbild unter allem | GDD 15 | GDD 15 | ja (Treffer an 17) | – |
-| Querformat-Hinweis | Vollbild über allem | Petrol-Grund, Text mittig in Rolle Titel, Knochenweiß | „Linienwerk läuft im Hochformat. Bitte das Gerät drehen.“ (`eo_querformat`) | nein | – |
+| Querformat-Hinweis | Vollbild über allem | Petrol-Grund, Text mittig in Rolle Titel, Knochenweiß | „Ocean Trade Dominion läuft im Hochformat. Bitte das Gerät drehen.“ (`eo_querformat`) | nein | – |
 
 Die Leiste zeigt nie mehr als diese drei Pillen. Die Pillen sind gleich breit, außer im Edge Case von 17 (Text passt nicht in `pille_b`): Dann bekommt die Brennpunkte-Pille die Breite ihres Texts plus 2 · 12 dp Innenrand, und Kontor und Nah/Welt teilen sich den Rest, jede mindestens 44 dp. Im Mockup braucht „3 Brennpunkte“ in 13 dp 109 dp. Das passt auf der Referenz in 114 dp, auf 320 dp nicht (90,7). Die Messung hängt von der noch offenen Schriftfamilie ab.
 

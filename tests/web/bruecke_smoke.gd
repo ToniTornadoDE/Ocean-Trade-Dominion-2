@@ -3,7 +3,7 @@
 ## `JavaScriptBridge.eval`) und prüft in Chromium:
 ## - `laden`: Skript aus dem Export lesbar, `LWBruecke` danach vorhanden.
 ## - `keine_datenbank`: `open` wirft, und `open` scheitert mit VersionError: beides meldet `keine_datenbank`.
-## - `oeffnen`: Datenbank `linienwerk_spielstand` mit den Stores `klein`, `journal`, `plaetze`.
+## - `oeffnen`: Datenbank `otd_spielstand` mit den Stores `klein`, `journal`, `plaetze`.
 ## - `beanspruchen`: Generation +1, beide Wächterkopien, Marke `ersetzen_offen` lesen und löschen,
 ##   bei `ersetzen_marke` mit neuer Generation schreiben; Antwortbytes.
 ## - `bigint`: Generation 2^53+1 wird exakt erhöht, 2^63-1 und ein beschädigter Eintrag scheitern ohne Schreiben.
@@ -53,12 +53,12 @@ window.BS = { antw: {}, anzahl: {}, fertig: false, json: "", optionen: [], roh: 
   function puffer(text) { const p = new ArrayBuffer(8); new DataView(p).setBigInt64(0, BigInt(text), false); return p; }
   BS.loesche = function () {
     BS.fertig = false; LWBruecke.schliessen();
-    const r = indexedDB.deleteDatabase("linienwerk_spielstand");
+    const r = indexedDB.deleteDatabase("otd_spielstand");
     r.onsuccess = r.onerror = r.onblocked = function () { BS.fertig = true; };
   };
   BS.version2 = function () {
     BS.fertig = false;
-    const r = indexedDB.open("linienwerk_spielstand", 2);
+    const r = indexedDB.open("otd_spielstand", 2);
     r.onsuccess = function () { r.result.close(); BS.fertig = true; };
     r.onerror = function () { BS.fertig = true; };
   };

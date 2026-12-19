@@ -1,4 +1,4 @@
-# Player Journey Map: Linienwerk mit Hausflagge (Arbeitstitel)
+# Player Journey Map: Ocean Trade Dominion
 
 > **Status**: Approved (vom Nutzer am 2026-12-09 freigegeben; OQ-PJ-6 und OQ-PJ-7 am 2026-12-10 erledigt, OQ-PJ-1 bis OQ-PJ-5 und OQ-PJ-8 bleiben offen)
 > **Author**: ux-designer (Entwurf für den Nutzer; nicht von game-designer oder creative-director geprüft)

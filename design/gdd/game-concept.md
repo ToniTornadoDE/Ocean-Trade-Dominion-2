@@ -1,4 +1,4 @@
-# Game Concept: Linienwerk mit Hausflagge (Arbeitstitel)
+# Game Concept: Ocean Trade Dominion
 
 *Created: 2026-11-08*
 *Status: Draft (nach drei Konzept-Prototypen, Urteil PROCEED; siehe `prototypes/index.md`)*

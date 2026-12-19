@@ -10,7 +10,7 @@ class_name HostEingaenge
 extends RefCounted
 
 ## Einstellungsschlüssel der Kennung (gesetzt von tools/build/build_kennung.sh, Story 003).
-const KENNUNG_SCHLUESSEL: String = "linienwerk/build_kennung"
+const KENNUNG_SCHLUESSEL: String = "otd/build_kennung"
 ## Obergrenze der Kennung in Byte (UTF-8).
 const KENNUNG_MAX_BYTE: int = 32
 ## Plausibilitätsgrenze des JS-Werts in Minuten (24 Stunden); mehr gilt als Unsinn.

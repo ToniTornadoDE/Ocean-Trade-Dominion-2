@@ -14,7 +14,7 @@
 **Requirement**: `TR-einstieg-001`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Beim Öffnen zeigt der Einstieg den Ladebildschirm, bis der Spielstand ein Ergebnis aus Regel 2 meldet: Petrol-Grund mit dem Schriftzug „Linienwerk“, ohne Bewegung und ohne Bedienelement. host/026 AC-5 (Retained Screenshot des Spielstarts) entfiel, weil der Start nichts Sichtbares änderte und `Host.starten` keinen Produktionsaufrufer hatte; nach Story 001 ist er nachholbar.
+Beim Öffnen zeigt der Einstieg den Ladebildschirm, bis der Spielstand ein Ergebnis aus Regel 2 meldet: Petrol-Grund mit dem Schriftzug „Ocean Trade Dominion“, ohne Bewegung und ohne Bedienelement. host/026 AC-5 (Retained Screenshot des Spielstarts) entfiel, weil der Start nichts Sichtbares änderte und `Host.starten` keinen Produktionsaufrufer hatte; nach Story 001 ist er nachholbar.
 
 **ADR Governing Implementation**: ADR-0007 §1 (Darstellungszustand, Lesen über `LesesichtPort`); ADR-0003 §2 (`process_priority`, Darstellung nach der Kern-Scheibe)
 **ADR Decision Summary**: Die Darstellung hält nur Darstellungszustand und liest je Bild höchstens einen Snapshot. Der Ladebildschirm liest nichts aus dem Kern; er wartet nur auf das Ladeergebnis, das der Host weiterreicht.
@@ -27,7 +27,7 @@ Beim Öffnen zeigt der Einstieg den Ladebildschirm, bis der Spielstand ein Ergeb
 
 ## Acceptance Criteria
 
-- [x] **AC-1 Statisch (GDD AC-1).** Meldet ein Fake-Spielstand sein Ergebnis erst nach 2 s, steht beim Start der Ladebildschirm mit „Linienwerk“ ohne Bedienelement, und Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
+- [x] **AC-1 Statisch (GDD AC-1).** Meldet ein Fake-Spielstand sein Ergebnis erst nach 2 s, steht beim Start der Ladebildschirm mit „Ocean Trade Dominion“ ohne Bedienelement, und Screenshots nach 0,5 s und 1,5 s sind pixelgleich.
 - [x] **AC-2 Ende.** Sobald `geladen` kommt, endet der Ladebildschirm im selben oder nächsten Bild; der Platzhalter-Bildschirm aus Story 004 übernimmt. Hinweisbänder dürfen darüber stehen (EO Regel 21), der Ladebildschirm selbst hat keine.
 - [x] **AC-3 Beleg im Web-Build (host/026 AC-5).** Der Web-Export startet in Chromium über die Hauptszene; ein Retained Screenshot `einstieg-ladebildschirm.png` in `production/qa/evidence/` zeigt den Ladebildschirm, und die Konsole meldet keinen Startfehler.
 
@@ -98,3 +98,5 @@ Testzahlen: unit 7 Fälle, Integration 5 Fälle, alle grün; Nachbartests (einst
 - Unlocks: Story 004
 
 Abschluss (Koordinator, 2026-12-19): Web-Export in Chromium über die Hauptszene gestartet; Ladebildschirm bei verzögertem Spielstand nach 0,5 s und 1,5 s byte-identisch aufgenommen, Konsole ohne Startfehler. Architektur-Scan nimmt `src/anzeige/` als Darstellungsschicht aus (architecture.md Zeile 82). Status Complete.
+
+Nachtrag (Koordinator, 2026-12-19): Spielname jetzt „Ocean Trade Dominion“. Schriftzug bricht nach ganzen Wörtern um (Datenfeld `rand_px`); Screenshots neu aufgenommen, auch auf 320 × 568 (`einstieg-003-evidence.md`).

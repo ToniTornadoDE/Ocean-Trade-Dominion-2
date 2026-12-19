@@ -67,7 +67,7 @@ der Eintrag verloren.
 ## Prüftest Brücke B (Story 024)
 
 - `?szene=schluessel`: vier Prüfungen (`laden`, `reihenfolge`, `bigint`, `laenge`), je eine Zeile
-  `bruecke_schluessel`. Eigene Datenbank `linienwerk_bruecke_schluessel`. Konsole:
+  `bruecke_schluessel`. Eigene Datenbank `otd_bruecke_schluessel`. Konsole:
   `SCHLUESSEL_BRUECKE: START|PRUEFUNG|ENDE ...`.
 - Auswertung: `python3 -I tools/versuchsprotokoll-server/auswerten.py --protokoll "$PROTOKOLL" --fall schluessel`.
   Exit 0 nur, wenn iPhone und Chromium vorliegen und alle vier Prüfungen auf beiden bestehen.

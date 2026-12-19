@@ -107,7 +107,7 @@ Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergle
 ```
 │ ‹ Zurück  Exportieren        │
 │ Stand 06:12 · 3 Tage 4 h     │
-│ linienwerk-2026-12-08.lws    │
+│ otd-2026-12-08.otd    │
 ╞══════════════════════════════╡ daumen_oben
 │ Datei sichern / teilen     › │ Tipp: Download bzw. Teilen-Menü
 │ Als Text kopieren          › │ Tipp: Kopie, Unterzeile Zeichenzahl
@@ -154,7 +154,7 @@ Mockup: `design/ux/mockups/spielstand-block2.png`. Menü, Export, Import, Vergle
 | Text einfügen | 96 + 64 = 160 über der Tastatur | 0 | Oberkante der Tastatur − 160 | Tastatur ersetzt den Daumenbereich; Höhe meldet das System |
 
 - **Menü.** Kopf: Titel 44, aus dem Band zuerst der Grund des Bands (SP1), dann der Stand (letzte bestätigte Sicherung, Spielzeit, „App“ oder „Browser“). Bei „Nicht gesichert“ steht statt der Zeit „Nicht gesichert“ (S). Ohne Speicher steht keine Stand-Zeile; die Grund-Zeile genügt (Entscheidung des Nutzers 2026-12-09, SP-OQ-9). Einträge 48 dp in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; im Browser mit Messung 5 Einträge, sichtbar 4,96 (REF), 4,16 (SE), 3,47 (320); der Rest scrollt.
-- **Export (SL1 A).** Kopf: Stand und Dateiname `linienwerk-JJJJ-MM-TT.lws` (S). Zwei Einträge; ein Tipp löst Download oder Kopie direkt aus, weil Safari das nur aus einer Geste erlaubt (ADR-0002). Ohne gültigen Platz steht ein Eintrag „Rohexport“; die Datei heißt `linienwerk-roh-JJJJ-MM-TT.lws` (S Regel 15; Entscheidung des Nutzers 2026-12-09, SP-OQ-12).
+- **Export (SL1 A).** Kopf: Stand und Dateiname `otd-JJJJ-MM-TT.otd` (S). Zwei Einträge; ein Tipp löst Download oder Kopie direkt aus, weil Safari das nur aus einer Geste erlaubt (ADR-0002). Ohne gültigen Platz steht ein Eintrag „Rohexport“; die Datei heißt `otd-roh-JJJJ-MM-TT.otd` (S Regel 15; Entscheidung des Nutzers 2026-12-09, SP-OQ-12).
 - **Import.** Kopf: „Ein Stand ersetzt diese Welt erst nach Bestätigung.“ Zwei Einträge: „Datei wählen“ (Dateiauswahl von iOS), „Text einfügen“.
 - **Text einfügen (SL2 A, Muster E7).** Eigenes Sheet; seine Unterkante folgt der Oberkante der Tastatur. Textfeld 96 dp, Monospace 13 dp, darunter die Knopfzeile „Abbrechen“ / „Prüfen“. Einfügen über das System (Langdruck, „Einsetzen“). Auf 320 × 568 bleibt über dem Feld mindestens der Titel sichtbar; die Lesezeile scrollt.
 - **Vergleich (SL3 A).** Beide Stände als Lesezeilen im Kopf (L1): Spielzeit und Sicherungszeit (als Datum und Uhrzeit angezeigt). „älter“ trägt der Stand mit der früheren Sicherungszeit; die Sicherungszeit ist ein Feld im Platzkopf (Unix-Sekunden nach Geräteuhr; Entscheidung des Nutzers UR10, 2026-12-09; GDD-Nachzug SP-OQ-8). Die Spielzeit entscheidet nicht. Bei gleicher Sicherungszeit trägt kein Stand „älter“; eine Sicherungszeit 0 (Platz aus älterer Formatversion ohne das Feld) steht als „unbekannt“ (S Regeln 4 und 16; Entscheidung des Nutzers 2026-12-09, SP-OQ-8). Unter `daumen_oben` der Rettungs-Eintrag „Diese Welt zuerst exportieren“ (B2; öffnet Export, kehrt zum Vergleich zurück), darunter der Streifen (B1) mit dem Satz „Nicht rückgängig zu machen.“ und die Knopfzeile (E6).
@@ -213,7 +213,7 @@ Mockup: `design/ux/mockups/spielstand-block3.png` (Bilder 1 bis 5, SZ1, SZ2). En
 | 2 · Exportiert | Download oder Teilen-Menü angestoßen | Kerbe und „Gesichert als Datei“ in der Unterzeile; im Browser wechselt das Band auf „Exportiert, weiter in der App“ ohne Bewegung (S) |
 | Kopiert | „Als Text kopieren“ | Kerbe und „Kopiert · 1 336 Zeichen“ |
 | Export gescheitert | Download oder Kopie vom System abgelehnt | Satz als erste Kopfzeile, Einträge bleiben (Wortlaut offen, SP-OQ-2) |
-| 3 · Rohexport | kein gültiger Platz | ein Eintrag „Rohexport sichern / teilen“, Kopf nennt den Grund; Datei `linienwerk-roh-JJJJ-MM-TT.lws` (S Regel 15; Entscheidung des Nutzers 2026-12-09, SP-OQ-12) |
+| 3 · Rohexport | kein gültiger Platz | ein Eintrag „Rohexport sichern / teilen“, Kopf nennt den Grund; Datei `otd-roh-JJJJ-MM-TT.otd` (S Regel 15; Entscheidung des Nutzers 2026-12-09, SP-OQ-12) |
 
 **Import**
 
@@ -373,9 +373,9 @@ Grundlage: Stufe Standard, Touch-Zuschnitt (`design/accessibility-requirements.m
   - Streifentitel (17 dp fett): etwa 28 Zeichen; „Diese Welt ersetzen?“ (20) hält +40 %.
   - Knopf halber Breite: etwa 16 Zeichen; „Reederei gründen“ (16) ist deutsch schon am Rand. Längere Texte brechen nach K9 zweizeilig im 48-dp-Knopf um (`brennpunkt.md`, 17 AC-44).
   - Bandtext: etwa 34 Zeichen; „Exportiert, weiter in der App“ (29) hält +40 % nicht und endet dann mit „…“ (R4).
-  - Dateiname: `linienwerk-2026-12-08.lws` passt in die Lesezeile des Export-Kopfs (25 Zeichen, wie Mockup Block 4); `linienwerk-roh-2026-12-08.lws` hat 29.
+  - Dateiname: `otd-2026-12-08.otd` passt in die Lesezeile des Export-Kopfs (25 Zeichen, wie Mockup Block 4); `otd-roh-2026-12-08.otd` hat 29.
 - **Schreibweise.** S schreibt „Schon geladen“ und „schon geladen“, „Nicht gesichert“ und „nicht gesichert“; diese Spec nutzt die Großschreibung am Satzanfang (SP-OQ-3).
-- **Datum und Zeit** nach Gebietsschema; im Vergleich auf 320 × 568 ohne Jahr. Dateiname `linienwerk-JJJJ-MM-TT.lws` bleibt in jeder Sprache gleich (S).
+- **Datum und Zeit** nach Gebietsschema; im Vergleich auf 320 × 568 ohne Jahr. Dateiname `otd-JJJJ-MM-TT.otd` bleibt in jeder Sprache gleich (S).
 - **Zahlen.** „1 Tag“, „3 Tage“, „1 336 Zeichen“ brauchen Einzahl, Mehrzahl und Tausendertrennung.
 - **Band** einzeilig, gekürzt mit „…“ (`hauptbildschirm.md`); der volle Satz steht im Kopf des Menüs.
 
@@ -387,7 +387,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 
 - [ ] **SP-1 (Band)** Im Browser-Tab steht „Probe im Browser“; ein Tipp öffnet das Menü als Ebene 1 mit Grund-Zeile im Kopf. Dasselbe gilt für „Exportiert, weiter in der App“, „Nicht gesichert“, „Speicher voll“ und „Speichern nicht möglich“, also für alle fünf Bänder (SP1, 17 Regel 21). Im Zustand Einstieg wirkt der Tipp nicht. Solange keine Welt angelegt oder geladen ist (Ladebildschirm, Installationsanleitung beim Start, Gründungsblatt vor dem Gründen, auch nach L10, Meldebildschirm, Uhr-Rückfrage und Ladebildschirm in Zustand 5; Prüfung in `einstieg.md`, EI-UX-AC-27), wirkt der Tipp auf kein Band (Entscheidung des Nutzers 2026-12-10 (EI-UX-OQ-14)).
 - [ ] **SP-2 (Menü)** Im Tab mit `messung_aktiv` hat das Menü 5 Einträge in der Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt; in der App ohne Messung 3. Die Liste beginnt bei `daumen_oben` 555,7 (`EO_REF`) bzw. 385,3 (`EO_KLEIN`).
-- [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) ruft „Datei sichern / teilen“ `download_buffer` im selben Tipp mit `linienwerk-2026-12-08.lws`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
+- [ ] **SP-3 (Export)** Mit der Geräteuhr des Fixtures auf dem 2026-12-08 (lokale Zeit) ruft „Datei sichern / teilen“ `download_buffer` im selben Tipp mit `otd-2026-12-08.otd`; danach Kerbe und „Gesichert als Datei“. Im Tab wechselt das Band auf „Exportiert, weiter in der App“.
 - [ ] **SP-4 (Text)** „Als Text kopieren“ legt 1 336 Zeichen für einen Block von 1 000 Byte in die Zwischenablage (S AC-11).
 - [ ] **SP-5 (Rohexport)** Mit zwei ungültigen Plätzen bietet Export nur „Rohexport sichern / teilen“.
 - [ ] **SP-6 (Tastatur)** Im Menü Spielstand und seinen Sheets (Menü, Export, Import, Vergleich, Streifen) öffnet nur „Text einfügen“ die Tastatur. Ausgenommen ist das Gründungsblatt, das Neue Welt öffnet; sein Namensfeld gehört Reederei-Identität (17 Regel 13, AC-18). In „Text einfügen“ liegen Textfeld und Knopfzeile ganz über ihr auf allen drei Fixtures. „Prüfen“ ist ohne Text gesperrt.
@@ -420,7 +420,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 | SP-OQ-9 | Erledigt (Entscheidung des Nutzers 2026-12-09): Der GDD-Nachzug aus UR15 (ersetzt UR11) steht in S Edge Case „IndexedDB nicht verfügbar“ und UI Requirements (Export, Import und Neue Welt gesperrt mit Grund, Kopf nennt den Grund; Link „Spielstand importieren“ des Gründungsblatts gesperrt); S Regel 15 braucht keine neue Quelle, da der Export gesperrt ist. Ohne Speicher gibt es im Menü keine Stand-Zeile, die Grund-Zeile genügt; nachgezogen in S UI Requirements und AC-34. | – | – |
 | SP-OQ-10 | Was tut ein Eintragsname oder eine Unterzeile, die auf 320 × 568 nicht in eine Zeile passt (umbrechen und wachsen, kürzen oder kürzeres Wort)? Betrifft schon deutsch den Grund aus UR15 (40 Zeichen). | `ux-designer`, `localization-lead` | vor dem ersten UI-Spike |
 | SP-OQ-11 | Erledigt (Entscheidung des Nutzers 2026-12-09): Scheitert das Ersetzen nach dem ersten Platz oder scheitert die Journal-Transaktion, lädt das Spiel automatisch neu. Danach meldet es, dass Einträge fehlen und ein erneuter Import sie nachholt; den Text liefert später `writer` (SP-OQ-2). Nachgezogen in S Edge Cases und AC-32. | – | – |
-| SP-OQ-12 | Erledigt (Entscheidung des Nutzers 2026-12-09): Der Rohexport heißt `linienwerk-roh-JJJJ-MM-TT.lws` wie im Mockup Block 3; nachgezogen in S Regel 15 und AC-27. | – | – |
+| SP-OQ-12 | Erledigt (Entscheidung des Nutzers 2026-12-09): Der Rohexport heißt `otd-roh-JJJJ-MM-TT.otd` wie im Mockup Block 3; nachgezogen in S Regel 15 und AC-27. | – | – |
 
 **Mockup-Errata (2026-12-09), behoben im Mockup-Stand vom 2026-12-09.** Die Blöcke 1 bis 4 sind neu gezeichnet; wo ein Mockup weiter abweicht, gilt diese Spec.
 
@@ -430,7 +430,7 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 - **Ohne Speicher (UR15).** Block 3 zeigt das Menü mit gesperrtem Export, Import und Neue Welt, Grund „In diesem Fenster wird nichts gesichert.“, ohne Stand-Zeile.
 - **Block 4, Menü.** Reihenfolge Exportieren, Importieren, In die App umziehen, Messung teilen, Neue Welt.
 - **Icons (B1).** „Ersetzen“ und „Neue Welt“ sind Umriss mit Icon. Die Zeichen sind Platzhalter, weil keine Spec ein Icon festlegt.
-- **Block 4, Text.** Text einfügen nennt Feld 96 dp; der Dateiname `linienwerk-2026-12-08.lws` hat 25 Zeichen.
+- **Block 4, Text.** Text einfügen nennt Feld 96 dp; der Dateiname `otd-2026-12-08.otd` hat 25 Zeichen.
 - **Neue-Welt-Streifen.** Block 1 zeigt den Weg Gründungsblatt, dann Streifen mit „Diese Welt zuerst exportieren“; Block 3 zeigt den Streifen einzeln. SP-12 erwartet weiter den Beleg `sp-neue-welt.png` aus dem Build.
 
 **Bereits entschieden (Nutzer, 2026-12-08):**
@@ -456,6 +456,6 @@ Fixtures wie in 17 (`EO_REF`, `EO_SE`, `EO_KLEIN`, `FAKE_LS`, `FAKE_KERN`). Für
 - **SP-OQ-8, Sicherungszeit im Einzelnen.** Bei gleicher Sicherungszeit trägt kein Stand „älter“; ein Platz älterer Formatversion ohne das Feld erhält bei der Migration 0, angezeigt als „unbekannt“; das Ersetzen übernimmt die Sicherungszeit des Blocks, nicht die Geräteuhr; das Feld steht direkt nach der Spielzeit.
 - **SP-OQ-9, Stand-Zeile ohne Speicher.** Ohne Speicher gibt es im Menü keine Stand-Zeile, die Grund-Zeile genügt.
 - **SP-OQ-11, Ersetzen scheitert.** Das Spiel lädt automatisch neu und meldet danach, dass Einträge fehlen und ein erneuter Import sie nachholt; den Text liefert `writer`.
-- **SP-OQ-12, Rohexport.** Die Datei heißt `linienwerk-roh-JJJJ-MM-TT.lws`.
+- **SP-OQ-12, Rohexport.** Die Datei heißt `otd-roh-JJJJ-MM-TT.otd`.
 
 **Nachzüge aus 2026-12-08 erledigt** (SP-OQ-1, SP-OQ-4, SP-OQ-7); **Nachzüge aus 2026-12-09 erledigt** (SP-OQ-8, SP-OQ-9, SP-OQ-11, SP-OQ-12). **Noch offen:** SP-OQ-2, SP-OQ-3, SP-OQ-5, SP-OQ-6, SP-OQ-10.

@@ -113,11 +113,11 @@ Die Prüfung „Uhr unplausibel“ bleibt im Kern. Der Spielstand schreibt einen
 
 Plattformcode liegt nur in `src/spielstand/adapter/idb_adapter.gd` und im Brücken-Skript `src/spielstand/adapter/idb_bruecke.js`. Kein anderes Modul ruft `JavaScriptBridge` für den Spielstand.
 
-**Brücken-Skript (Nachtrag 2026-12-13).** `src/spielstand/adapter/idb_bruecke.js` legt einmalig `window.LWBruecke` an. Stand Spielstand-Story 025 bietet es `antwortAn(cb)` (setzt den Callback für alle Antworten), `oeffnen(auftragId)` (öffnet `linienwerk_spielstand` in Version 1, legt fehlende Stores an und meldet `ok` oder `keine_datenbank`; `onblocked` gilt nicht als Fehler, §17), `schliessen()` (schließt die Verbindung für das Wiederöffnen nach §17) und `beanspruchen(auftragId, ersetzenMarke)` (§4, §18). `schreiben`, `loeschen_bis` und `lesen_alle` folgen in Story 026 nach denselben Regeln. Das Skript enthält nur Übersetzung, keine Platzwahl, Migration oder Prüfsumme. Es wird nicht in die Seite eingebettet: Der Adapter liest es zur Laufzeit mit `FileAccess.get_file_as_string("res://src/spielstand/adapter/idb_bruecke.js")` und führt es einmal mit `JavaScriptBridge.eval` aus. Weil der Export-Filter `all_resources` nur Ressourcen ins Paket nimmt, tragen alle drei Web-Presets in `export_presets.cfg` `include_filter="src/*.js"` (Commit c3f6d4aa). Belege: `production/qa/evidence/spielstand-pruefbruecke-schluessel.md` (Laden aus `res://`, Chromium und iPhone iOS 27.2.1) und `production/qa/evidence/spielstand-bruecke-oeffnen.md` (Öffnen und Beanspruchen, Chromium).
+**Brücken-Skript (Nachtrag 2026-12-13).** `src/spielstand/adapter/idb_bruecke.js` legt einmalig `window.LWBruecke` an. Stand Spielstand-Story 025 bietet es `antwortAn(cb)` (setzt den Callback für alle Antworten), `oeffnen(auftragId)` (öffnet `otd_spielstand` in Version 1, legt fehlende Stores an und meldet `ok` oder `keine_datenbank`; `onblocked` gilt nicht als Fehler, §17), `schliessen()` (schließt die Verbindung für das Wiederöffnen nach §17) und `beanspruchen(auftragId, ersetzenMarke)` (§4, §18). `schreiben`, `loeschen_bis` und `lesen_alle` folgen in Story 026 nach denselben Regeln. Das Skript enthält nur Übersetzung, keine Platzwahl, Migration oder Prüfsumme. Es wird nicht in die Seite eingebettet: Der Adapter liest es zur Laufzeit mit `FileAccess.get_file_as_string("res://src/spielstand/adapter/idb_bruecke.js")` und führt es einmal mit `JavaScriptBridge.eval` aus. Weil der Export-Filter `all_resources` nur Ressourcen ins Paket nimmt, tragen alle drei Web-Presets in `export_presets.cfg` `include_filter="src/*.js"` (Commit c3f6d4aa). Belege: `production/qa/evidence/spielstand-pruefbruecke-schluessel.md` (Laden aus `res://`, Chromium und iPhone iOS 27.2.1) und `production/qa/evidence/spielstand-bruecke-oeffnen.md` (Öffnen und Beanspruchen, Chromium).
 
 ### 2. Eigene IndexedDB mit drei Stores
 
-Die Datenbank heißt `linienwerk_spielstand` und ist von Godots `/userfs` getrennt. Sie hat drei Object Stores:
+Die Datenbank heißt `otd_spielstand` und ist von Godots `/userfs` getrennt. Sie hat drei Object Stores:
 
 | Store | Inhalt | Schlüssel |
 |---|---|---|
@@ -335,7 +335,7 @@ Zu klären vor der Freigabe: bleibt `journal_ersetzen` als eigene Operation (dan
                               ├─ IdbAdapter ──JavaScriptBridge──▶ idb_bruecke.js
                               │      Callbacks als Mitglieder gehalten     │
                               │                                            ▼
-                              │                       IndexedDB "linienwerk_spielstand"
+                              │                       IndexedDB "otd_spielstand"
                               │                       ├─ klein   (Generation, zuletzt_aktiv, Zielzeit)
                               │                       ├─ journal (Wächter + Marke ersetzen_offen + Einträge, Binärschlüssel)
                               │                       └─ plaetze (Wächter + A + B)

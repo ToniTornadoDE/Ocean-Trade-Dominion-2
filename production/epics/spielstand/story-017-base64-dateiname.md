@@ -32,7 +32,7 @@
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
 - [x] **AC-11** GIVEN Blöcke mit n = 0, 1, 2, 3, 4 und 1000 Byte, WHEN sie als Base64 kodiert werden, THEN ist die Länge 0, 4, 4, 4, 8 beziehungsweise 1336 Zeichen, gleich `export_text_laenge`; die Ausgabe enthält keine Zeilenumbrüche, und n = 1000 endet auf „=“.
-- [x] **AC-27** (Dateiname) Die Datei heißt bei Fake-Datum 2026-11-13 (lokale Zeit) `linienwerk-2026-11-13.lws`, der Rohexport `linienwerk-roh-2026-11-13.lws`, und der Base64-Text dekodiert zur selben Datei.
+- [x] **AC-27** (Dateiname) Die Datei heißt bei Fake-Datum 2026-11-13 (lokale Zeit) `otd-2026-11-13.otd`, der Rohexport `otd-roh-2026-11-13.otd`, und der Base64-Text dekodiert zur selben Datei.
 
 ---
 

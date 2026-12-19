@@ -62,7 +62,7 @@ func test_szene_und_skript_sind_im_projekt() -> void:
 
 func test_skript_nennt_datenbank_und_drei_stores() -> void:
 	var s: String = _skript()
-	assert_str(s).contains('"linienwerk_spielstand"')
+	assert_str(s).contains('"otd_spielstand"')
 	for name: String in ["klein", "journal", "plaetze"]:
 		assert_str(s).contains('"%s"' % name)
 	assert_str(s).contains("keine_datenbank")

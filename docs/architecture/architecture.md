@@ -1,4 +1,4 @@
-# Linienwerk mit Hausflagge — Master Architecture
+# Ocean Trade Dominion — Master Architecture
 
 ## Document Status
 

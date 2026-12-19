@@ -1,10 +1,10 @@
 // Spike-Brücke für den Abbruchtest am iPhone (Spielstand-Story 001, ADR-0002).
 // Nur für den Testbau unter tests/web/; wird nicht ins Spiel übernommen.
-// Eigene IndexedDB "linienwerk_rollback_spike", nicht Godots /userfs.
+// Eigene IndexedDB "otd_rollback_spike", nicht Godots /userfs.
 // GDScript lädt dieses Skript aus res:// und wertet es einmal mit eval aus.
 (function () {
   if (window.RB) return;
-  const DB_NAME = "linienwerk_rollback_spike";
+  const DB_NAME = "otd_rollback_spike";
   const S = {
     bereit: false, fehler: "", durability: "", zaehler: null, zaehlerFertig: false,
     abgelegt: false, gelesen: false, neuBlock: null, fallAFertig: false, fallAAbbruch: false, fallAFehler: "", waechterVorher: null, marker: null, markerGelesen: false, markerGeschrieben: false, fallBFertig: false, fallBAbbruch: false, fallBFehler: "", t2Fertig: false, t2Dauer: -1, platzA: null, waechter: null, pTyp: "", pLaenge: -1, pBytes: null, pAbgelegt: false, pGelesen: false, pGelesenBytes: null, sBereit: false, sFehler: "", sAbgelegt: false, sGelesen: false, sKeysJson: "", bigJson: "", ok: {}, datei: {}
@@ -192,11 +192,11 @@
       t.onerror = t.onabort = function () { S.fehler = "Puffer lesen: " + (t.error || "abgebrochen"); S.pGelesen = true; };
     },
     // Prüftest Brücke B (Spielstand-Story 024, ADR-0002 §3 und Verification Required 3 bis 5):
-    // eigene Datenbank "linienwerk_bruecke_schluessel", Store "journal"; die Rollback-Datenbank bleibt unberührt.
+    // eigene Datenbank "otd_bruecke_schluessel", Store "journal"; die Rollback-Datenbank bleibt unberührt.
     // Öffnet die Datenbank und leert den Store; S.sBereit gilt erst nach oncomplete des Leerens.
     schluesselOeffnen: function () {
       S.sBereit = false; S.sFehler = "";
-      const o = indexedDB.open("linienwerk_bruecke_schluessel", 1);
+      const o = indexedDB.open("otd_bruecke_schluessel", 1);
       o.onupgradeneeded = function () { o.result.createObjectStore("journal"); };
       o.onerror = function () { S.sFehler = "Schlüssel-DB: " + o.error; S.sBereit = true; };
       o.onsuccess = function () {

@@ -66,7 +66,7 @@ func _aufbau() -> bool:
 		return _fehler("IndexedDB antwortet nicht")
 	if str(_js("RB.S.fehler")) != "":
 		return _fehler(str(_js("RB.S.fehler")))
-	_zeige("IndexedDB geöffnet: linienwerk_rollback_spike (nicht /userfs)")
+	_zeige("IndexedDB geöffnet: otd_rollback_spike (nicht /userfs)")
 
 	_js("RB.zaehlerErhoehen()")
 	if not await _warte("RB.S.zaehlerFertig") or _js("RB.S.zaehler") == null:

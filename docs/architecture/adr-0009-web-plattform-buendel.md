@@ -77,7 +77,7 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 
 - Alle Web-Presets (Spieler, Messbau, Testbau aus ADR-0003 §1) nutzen `html/custom_html_shell` mit einer Shell unter `web/shell.html`. Die Shell ist eine Kopie der Standard-Shell von 4.7.2 mit diesen Änderungen:
   - `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">` (`viewport-fit=cover` ist nötig, damit `env(safe-area-inset-*)` Werte über 0 liefert).
-  - Ein Inline-Skript `linienwerkPlattform` (IIFE, schützt sich gegen doppeltes Laden) mit allen Browser-Teilen dieser ADR. **Warum inline:** Gesten-Sperre (§3) und Zurück-Wächter (§5) sollen greifen, bevor die Engine startet. Laden und Kompilieren von `index.wasm` dauern Sekunden, und in dieser Zeit soll Safari weder zoomen noch zurückwischen. Ein Skript im `.pck` (Weg von `idb_bruecke.js`, ADR-0002) wäre offline zwar vorhanden, liefe aber erst nach dem Start der Engine über `JavaScriptBridge.eval`. Eine eigene Datei neben dem Export fehlte offline (ADR-0010). *(Begründung ergänzt in der Überarbeitung 2026-12-14; vorher stand nur der Offline-Cache als Grund da.)*
+  - Ein Inline-Skript `otdPlattform` (IIFE, schützt sich gegen doppeltes Laden) mit allen Browser-Teilen dieser ADR. **Warum inline:** Gesten-Sperre (§3) und Zurück-Wächter (§5) sollen greifen, bevor die Engine startet. Laden und Kompilieren von `index.wasm` dauern Sekunden, und in dieser Zeit soll Safari weder zoomen noch zurückwischen. Ein Skript im `.pck` (Weg von `idb_bruecke.js`, ADR-0002) wäre offline zwar vorhanden, liefe aber erst nach dem Start der Engine über `JavaScriptBridge.eval`. Eine eigene Datei neben dem Export fehlte offline (ADR-0010). *(Begründung ergänzt in der Überarbeitung 2026-12-14; vorher stand nur der Offline-Cache als Grund da.)*
   - Die Platzhalter der Standard-Shell bleiben erhalten, vor allem `$GODOT_HEAD_INCLUDE` (darüber fügt der Export Manifest-Link und `apple-touch-icon` ein) und `$GODOT_CONFIG` (trägt den Eintrag `serviceWorker`). Den Service Worker registriert `index.js` selbst nach dem Start der Engine (`installServiceWorker` nach `callMain`), nicht die Shell (ADR-0010). *(Korrigiert im Review 2026-12-14, godot-specialist; vorher hieß es, die Shell habe einen Platzhalter für die Service-Worker-Registrierung.)*
 - Beim Wechsel der Engine-Version wird die Shell gegen die neue Standard-Shell abgeglichen. Das ist eine Pflichtaufgabe jeder Engine-Aktualisierung.
 - *Verworfen:* nur `html/head_include`. Damit lässt sich das Viewport-Meta der Standard-Shell nicht ersetzen, nur ein zweites anhängen; welches Safari dann nimmt, ist ungeprüft.
@@ -125,13 +125,13 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 
 ### 8. Geräte-Speicher (TR-oberflaeche-013)
 
-- `localStorage` unter dem Schlüssel `linienwerk.geraet.v1`, Inhalt ein JSON-Objekt mit Version, z. B. `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`. `textgroesse` ist eine ganze Prozentzahl und steht nur da, wenn das Feld „Textgröße“ existiert (§11).
+- `localStorage` unter dem Schlüssel `otd.geraet.v1`, Inhalt ein JSON-Objekt mit Version, z. B. `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`. `textgroesse` ist eine ganze Prozentzahl und steht nur da, wenn das Feld „Textgröße“ existiert (§11).
 - **Ausnahme von Control-Manifest Z. 194 (Review K1).** Die Regel „Nie `localStorage` für Plätze, Journal oder kleine Einträge“ stammt aus ADR-0002 Alternative 2 und gilt für Spielstand-Daten. Ihre Gründe sind: kein atomarer Wächter, Größe und Dauerhaftigkeit unbelegt. Für Geräte-Einstellungen tragen diese Gründe nicht:
   1. Sie sind kein Spielstand. TR-oberflaeche-013 verlangt sie ausdrücklich getrennt vom Spielstand.
   2. Es gibt einen einzigen Eintrag, der als Ganzes ersetzt wird. Ein Wächter ist nicht nötig; zwei Fenster überschreiben sich höchstens die letzte Wahl.
   3. Verlust ist ein erlaubter Zustand: Fehlt der Eintrag, gilt die Vorgabe. Dauerhaftigkeit muss also nicht belegt sein.
   4. Der Eintrag ist kleiner als 200 Byte.
-  Die Ausnahme gilt nur für den Schlüssel `linienwerk.geraet.v1` und nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`. Für alles, was zum Spielstand gehört, gilt Z. 194 weiter. Beim Accepted braucht das Control-Manifest einen Nachtrag, sonst meldet jede Story-Prüfung einen Verstoß.
+  Die Ausnahme gilt nur für den Schlüssel `otd.geraet.v1` und nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`. Für alles, was zum Spielstand gehört, gilt Z. 194 weiter. Beim Accepted braucht das Control-Manifest einen Nachtrag, sonst meldet jede Story-Prüfung einen Verstoß.
 - `geraet_schreiben` gibt `false` zurück, wenn `setItem` eine Ausnahme wirft (Speicher voll, privater Modus, Speicher gesperrt). Die Oberfläche hält die Wahl dann im Arbeitsspeicher bis zum Neuladen und zeigt „Gilt nur bis zum Neuladen.“.
 - Fehlt ein Feld oder ist es ungültig, gilt seine Vorgabe: „System“ für `bewegung_reduzieren`, der Startwert nach EO Regel 25 für `textgroesse`.
 - Der Geräte-Speicher ist getrennt von `SpeicherPort` (ADR-0002): kein Platz, kein Journal, nicht im Export, nicht in der Welt-Datei; „Neue Welt“ und Import lassen ihn unberührt.
@@ -352,7 +352,7 @@ Nicht Accepted, bevor K1 bis K3 eingearbeitet und K5 entschieden ist. K4 ist ein
 
 Überarbeitung durch `technical-director` nach dem Review oben; Nutzervorgabe vom 2026-12-14: alle Empfehlungen übernehmen. Status bleibt **Proposed**.
 
-- **K1 (`localStorage` gegen Control-Manifest Z. 194):** §8 nennt die Regel und begründet die Ausnahme für `linienwerk.geraet.v1`. Der Nachtrag-Text fürs Manifest folgt beim Accepted; diese ADR ändert das Manifest nicht.
+- **K1 (`localStorage` gegen Control-Manifest Z. 194):** §8 nennt die Regel und begründet die Ausnahme für `otd.geraet.v1`. Der Nachtrag-Text fürs Manifest folgt beim Accepted; diese ADR ändert das Manifest nicht.
 - **K2 (§2 gegen Key Interfaces):** §2 listet jetzt dieselben Signale und Methoden wie „Key Interfaces“, einschließlich `rechteck`, `texteingabe_setzen`, `live_ansage` und `texteingabe_geaendert`.
 - **K3 (doppelte Ansage):** §10 legt einen Kanal je Build fest, gesteuert über das neue Feld `PlattformLage.ansage_ueber_host`. Der Typ heißt `AccessibilityServer.AccessibilityLiveMode`. P7 prüft beide Kanäle.
 - **K4 (Leertaste und Escape):** §10 sichert den Weg der Tasten im Web (Canvas-Fokus, `focus_canvas_on_start`, `canvas.focus()` nach dem HTML-Feld). Was die Tasten bewirken, bleibt bei ADR-0007. Neuer Prüfpunkt P10.

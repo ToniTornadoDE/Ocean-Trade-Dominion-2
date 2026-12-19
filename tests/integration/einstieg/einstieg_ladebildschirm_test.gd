@@ -64,7 +64,7 @@ func _hauptszene(ladebildschirm_roh: String = "<standard>", regeldaten_roh: Stri
 	return auto_free(host)
 
 
-# AC-1: Beim Start steht der Ladebildschirm mit „Linienwerk“, solange kein Ergebnis kam.
+# AC-1: Beim Start steht der Ladebildschirm mit „Ocean Trade Dominion“, solange kein Ergebnis kam.
 func test_ac1_ladebildschirm_steht_bis_zum_ergebnis_und_ist_ein_kind_des_hosts() -> void:
 	var host: Host = _hauptszene()
 	var bild: Ladebildschirm = host.start_ergebnis().ladebildschirm
@@ -73,7 +73,7 @@ func test_ac1_ladebildschirm_steht_bis_zum_ergebnis_und_ist_ein_kind_des_hosts()
 	assert_bool(_adapter.wartet()).is_true()
 	assert_int(_codes.size()).is_equal(0)
 	assert_bool(bild.visible).is_true()
-	assert_str(bild.schriftzug().text).is_equal("Linienwerk")
+	assert_str(bild.schriftzug().text).is_equal("Ocean Trade Dominion")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_bool(bild.visible).is_true()

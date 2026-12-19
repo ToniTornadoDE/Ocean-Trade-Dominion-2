@@ -15,14 +15,14 @@
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 **ADR Governing Implementation**: ADR-0002: Spielstand und Speicher-Port (§2, §4, §17, §18)
-**ADR Decision Summary**: Die Datenbank `linienwerk_spielstand` hat drei Stores. Das Beanspruchen ist die einzige Transaktion über alle drei Stores: es liest den Generationseintrag, erhöht um 1, schreibt Eintrag und beide Wächterkopien und liest und löscht die Marke `ersetzen_offen`.
+**ADR Decision Summary**: Die Datenbank `otd_spielstand` hat drei Stores. Das Beanspruchen ist die einzige Transaktion über alle drei Stores: es liest den Generationseintrag, erhöht um 1, schreibt Eintrag und beide Wächterkopien und liest und löscht die Marke `ersetzen_offen`.
 **ADR Version**: 2026-12-12
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Brücken-Skript in JavaScript; Weg und Ladeform aus Story 023 und 024.
 
 **Control Manifest Rules (Foundation)**:
-- Required: Eigene IndexedDB `linienwerk_spielstand` mit den Stores `klein`, `journal`, `plaetze`; alle Werte sind ArrayBuffer.
+- Required: Eigene IndexedDB `otd_spielstand` mit den Stores `klein`, `journal`, `plaetze`; alle Werte sind ArrayBuffer.
 - Required: Das Beanspruchen ist die einzige Transaktion über mehrere Stores; Vergleich und `put` stehen im `onsuccess` der Leseanfrage, ohne Rundweg nach GDScript.
 - Required: Plattformcode liegt nur in `idb_adapter.gd` und `idb_bruecke.js`.
 

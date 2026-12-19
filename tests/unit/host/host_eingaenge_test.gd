@@ -116,7 +116,7 @@ func test_kennung_standardquelle_liefert_text_hoechstens_32_byte() -> void:
 
 
 func test_kennung_schluessel_passt_zu_story_003() -> void:
-	assert_str(HostEingaenge.KENNUNG_SCHLUESSEL).is_equal("linienwerk/build_kennung")
+	assert_str(HostEingaenge.KENNUNG_SCHLUESSEL).is_equal("otd/build_kennung")
 
 
 # --- AC-4: Quellen injizierbar ---

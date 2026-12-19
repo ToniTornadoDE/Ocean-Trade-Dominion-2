@@ -39,7 +39,7 @@ func _ready() -> void:
 
 
 func _lauf() -> void:
-	JavaScriptBridge.eval("window.IA={fertig:false};var r=indexedDB.deleteDatabase('linienwerk_spielstand');" +
+	JavaScriptBridge.eval("window.IA={fertig:false};var r=indexedDB.deleteDatabase('otd_spielstand');" +
 			"r.onsuccess=r.onerror=r.onblocked=function(){IA.fertig=true;};", true)
 	await _warte_js("IA.fertig")
 	_adapter = IdbAdapter.new()

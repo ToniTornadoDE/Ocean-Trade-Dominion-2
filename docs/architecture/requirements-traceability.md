@@ -222,7 +222,7 @@ Status: 🟡 gedeckt durch ADR (seit 2026-12-11 Accepted) · 🟡 Vertrag = vom 
 | TR-spielstand-009 | spielstand | Migration je Abschnitt Schritt für Schritt; neuere Version oder unbekannter Schlüssel → „Bitte aktualisieren“;… | ADR-0002 | 🟡 |
 | TR-spielstand-010 | spielstand | Datenprüfsumme über ganzen Block, gleiche Rechnung wie Kern-`pruefsumme`, aber eigener Wert; deckt auch halb g… | ADR-0002 | 🟡 |
 | TR-spielstand-011 | spielstand | Log im Spielerbetrieb ab `log_beginn` gekürzt, `log_voll` für Golden-Run/CI; Log nicht in Simulations-Prüfsumm… | ADR-0002, ADR-0008 | 🟡 |
-| TR-spielstand-012 | spielstand | Export `LWEX` aus gespeicherten Bytes, als Datei `linienwerk-JJJJ-MM-TT.lws` und Base64-Text; Rohexport ohne g… | ADR-0002 | 🟡 |
+| TR-spielstand-012 | spielstand | Export `LWEX` aus gespeicherten Bytes, als Datei `otd-JJJJ-MM-TT.otd` und Base64-Text; Rohexport ohne g… | ADR-0002 | 🟡 |
 | TR-spielstand-013 | spielstand | Import: prüfen, auf Kopie laden, Vergleich, Ersetzen mit neuer Generation, zwei bestätigte Plätze, eine Journa…; Meldung „Einträge fehlen“ nach dem Neuladen | ADR-0002 §13, §18 (Marke `ersetzen_offen` im Store `journal`, 2026-12-11) | 🟡 |
 | TR-spielstand-014 | spielstand | Tab/App-Erkennung über `display-mode: standalone`, `persist` bis true in der App, Band „Probe im Browser“ im T… | ADR-0002 | 🟡 |
 | TR-spielstand-015 | spielstand | Kodieren eines Platzes läuft im Hauptthread am Ereignisrand; Dauer Messgröße; über `c_max_us` des Kerns → Kodi… | ADR-0002 | 🟡 |

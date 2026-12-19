@@ -36,7 +36,7 @@ godot-specialist (Agent, Entwurf); Nutzer entscheidet über Accepted
 
 ## Summary
 
-Der Web-Build von „Linienwerk mit Hausflagge“ läuft in einem einzigen Thread, und Rechnen, Zeichnen, Sichern und Eingabe teilen sich den Hauptthread. Diese ADR legt fest, dass ein einziger Host-Knoten die Hauptschleife besitzt, den knotenfreien Kern aus `_process` mit einem gemessenen Scheibenbudget treibt, Uhr, Sichtbarkeit, Drosselung und Akku erkennt und den Leerlauf über Render-on-Demand regelt, ohne die Rechenarbeit auszuhungern.
+Der Web-Build von „Ocean Trade Dominion“ läuft in einem einzigen Thread, und Rechnen, Zeichnen, Sichern und Eingabe teilen sich den Hauptthread. Diese ADR legt fest, dass ein einziger Host-Knoten die Hauptschleife besitzt, den knotenfreien Kern aus `_process` mit einem gemessenen Scheibenbudget treibt, Uhr, Sichtbarkeit, Drosselung und Akku erkennt und den Leerlauf über Render-on-Demand regelt, ohne die Rechenarbeit auszuhungern.
 
 ## Engine Compatibility
 

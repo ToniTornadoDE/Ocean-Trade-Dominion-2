@@ -8,7 +8,7 @@
 // [auftragId, ergebnis, datenBase64] (ADR-0002 §3). Der Callback gehört dem Adapter.
 (function () {
   if (window.LWBruecke) return;
-  const DB_NAME = "linienwerk_spielstand";
+  const DB_NAME = "otd_spielstand";
   const DB_VERSION = 1;
   const STORES = ["klein", "journal", "plaetze"];
   const INT64_MAX = 9223372036854775807n;

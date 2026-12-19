@@ -149,16 +149,16 @@ static func block_aus_text(text: String) -> PackedByteArray:
 	return Marshalls.base64_to_raw(text)
 
 
-## Dateiname des Exports: `linienwerk-JJJJ-MM-TT.lws`, beim Rohexport
-## `linienwerk-roh-JJJJ-MM-TT.lws` (Regel 15, AC-27). Das Datum ist die lokale Zeit:
+## Dateiname des Exports: `otd-JJJJ-MM-TT.otd`, beim Rohexport
+## `otd-roh-JJJJ-MM-TT.otd` (Regel 15, AC-27). Das Datum ist die lokale Zeit:
 ## Sekunden aus [param uhr] plus [param versatz_s] (Zeitzonenversatz, Osten positiv, vom Host
 ## beim Export übergeben). Kein Zugriff auf Systemzeit.
 static func dateiname(uhr: UhrPort, versatz_s: int, roh: bool = false) -> String:
 	var lokal_s: int = uhr.jetzt_s() + versatz_s
 	var anzahl_eintage: int = (lokal_s - posmod(lokal_s, SEKUNDEN_JE_EINTAG)) / SEKUNDEN_JE_EINTAG
 	var datum: Array[int] = _datum_aus_zaehlung(anzahl_eintage)
-	var vorsatz: String = "linienwerk-roh-" if roh else "linienwerk-"
-	return "%s%04d-%02d-%02d.lws" % [vorsatz, datum[0], datum[1], datum[2]]
+	var vorsatz: String = "otd-roh-" if roh else "otd-"
+	return "%s%04d-%02d-%02d.otd" % [vorsatz, datum[0], datum[1], datum[2]]
 
 
 ## Bürgerliches Datum [Jahr, Monat, Tag im Monat] aus der Zählung ganzer Eintage seit

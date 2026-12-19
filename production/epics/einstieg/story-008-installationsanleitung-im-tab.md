@@ -16,7 +16,7 @@
 **Requirement**: `TR-einstieg-003`, `TR-einstieg-004`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Im Tab bei leerem Speicher (L3) steht das Sheet „Linienwerk installieren“ mit dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“ und drei Schritten für iOS Safari; auf anderen Systemen ein allgemeiner Text. Genau ein Knopf „Im Browser probieren“ öffnet das Gründungsblatt im Tab; einen Install-Knopf gibt es nicht.
+Im Tab bei leerem Speicher (L3) steht das Sheet „Als App installieren“ mit dem Satz „Dein Spielstand ist nur in der App dauerhaft sicher.“ und drei Schritten für iOS Safari; auf anderen Systemen ein allgemeiner Text. Genau ein Knopf „Im Browser probieren“ öffnet das Gründungsblatt im Tab; einen Install-Knopf gibt es nicht.
 
 **ADR Governing Implementation**: ADR-0009 §6 (iOS- und App-Erkennung, Proposed); ADR-0010 Entscheidungen 1 und 2 (Manifest `display: standalone`, Proposed); ADR-0012 §2 (Header für das Manifest, Proposed); ADR-0007 §1
 **ADR Decision Summary**: Noch nicht entschieden. Nach Annahme: Der Host erkennt Tab gegen App und iOS gegen andere und reicht beides an die Darstellung; der Einstieg ruft `JavaScriptBridge` nie selbst.

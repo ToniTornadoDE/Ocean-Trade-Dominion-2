@@ -85,4 +85,4 @@
 **Reviewed by**: lead-programmer (Code-Review in dieser Sitzung; Engine-Helfer nicht gestartet, Engine-Prüfung durch den Reviewer selbst)
 
 ## Calls beyond the design
-- Kennung `<Hash7>-<JJJJMMTT>` (16 Byte) als Projekteinstellung `linienwerk/build_kennung`, gesetzt in einer Projektkopie · kept 2026-12-13
+- Kennung `<Hash7>-<JJJJMMTT>` (16 Byte) als Projekteinstellung `otd/build_kennung`, gesetzt in einer Projektkopie · kept 2026-12-13

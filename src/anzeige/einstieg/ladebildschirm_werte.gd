@@ -5,7 +5,7 @@
 class_name LadebildschirmWerte
 extends RefCounted
 
-## Schriftzug (GDD Regel 1: „Linienwerk“).
+## Schriftzug (GDD Regel 1: „Ocean Trade Dominion“).
 var text: String = ""
 ## Petrol-Grund (Art Bible: `#0C3440`).
 var grund: Color = Color.BLACK
@@ -21,6 +21,9 @@ var laufweite: float = 0.0
 ## Buchstabenabstand in ganzen Pixeln: [member laufweite] mal [member schrift_groesse], auf die nächste ganze Zahl
 ## gerundet, weil `FontVariation.spacing_glyph` nur ganze Pixel kennt (28 dp mal 0,15 ergibt 4,2, gesetzt werden 4).
 var abstand_px: int = 0
+## Seitenrand des Schriftzugs in dp; ist der Name breiter als das Bild minus zwei Ränder, bricht er nach ganzen
+## Wörtern um (UX `einstieg.md`, Bildschirmrand 16; nötig seit dem Spielnamen „Ocean Trade Dominion“, 2026-12-19).
+var rand_px: int = 0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. falsch getyptem Feld.
@@ -40,6 +43,9 @@ static func aus_text(roh: String) -> LadebildschirmWerte:
 	var groesse: Variant = d.get("schrift_groesse")
 	if not (groesse is float or groesse is int) or not is_equal_approx(float(groesse), roundf(float(groesse))):
 		return null
+	var rand: Variant = d.get("rand_px")
+	if not (rand is float or rand is int) or not is_equal_approx(float(rand), roundf(float(rand))) or float(rand) < 0.0:
+		return null
 	if not (Color.html_is_valid(d["grund"]) and Color.html_is_valid(d["schrift"])):
 		return null
 	w.text = d["text"]
@@ -51,4 +57,5 @@ static func aus_text(roh: String) -> LadebildschirmWerte:
 	if w.schrift_groesse <= 0 or w.schrift_halbfett < 0.0 or w.laufweite < 0.0:
 		return null
 	w.abstand_px = int(roundf(w.laufweite * float(w.schrift_groesse)))
+	w.rand_px = int(roundf(float(rand)))
 	return w

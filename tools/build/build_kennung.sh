@@ -2,7 +2,7 @@
 # Build-Kennung fuer den Web-Export (Host-Story 003, TR-messung-009).
 #
 # Die Kennung ist "<Git-Kurzhash, 7 Zeichen>-<UTC-Datum JJJJMMTT>" (16 Byte, Grenze 32).
-# Sie wird als Projekteinstellung `linienwerk/build_kennung` in den Export geschrieben und
+# Sie wird als Projekteinstellung `otd/build_kennung` in den Export geschrieben und
 # ist zur Laufzeit ueber ProjectSettings.get_setting() lesbar (Story 005 liest sie).
 # Der Export laeuft in einer Kopie des Projekts: project.godot im Repo bleibt unveraendert,
 # denn override.cfg wird nicht in den Export uebernommen (geprueft, siehe Evidence-Eintrag).
@@ -16,7 +16,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-schluessel="linienwerk/build_kennung"
+schluessel="otd/build_kennung"
 max_byte=32
 
 kennung() {
@@ -42,8 +42,8 @@ exportieren() {
     echo "Preset nicht in export_presets.cfg: $preset" >&2
     return 2
   fi
-  if grep -q '^\[linienwerk\]' "$root/project.godot"; then
-    echo "project.godot hat schon einen Abschnitt [linienwerk]; die Kennung wuerde doppelt." >&2
+  if grep -q '^\[otd\]' "$root/project.godot"; then
+    echo "project.godot hat schon einen Abschnitt [otd]; die Kennung wuerde doppelt." >&2
     return 2
   fi
   local godot="${GODOT:-$root/.godot-sdk/Godot_v4.7.2-stable_linux.x86_64}"
@@ -59,7 +59,7 @@ exportieren() {
     --exclude=./docs --exclude=./design --exclude=./production --exclude=./prototypes \
     --exclude=./reports --exclude=./studio-tests --exclude=./.playwright-mcp -cf - . \
     | tar -C "$work" -xf -
-  printf '\n[linienwerk]\n\nbuild_kennung="%s"\n' "$k" >> "$work/project.godot"
+  printf '\n[otd]\n\nbuild_kennung="%s"\n' "$k" >> "$work/project.godot"
   mkdir -p "$(dirname "$ziel")"
   ziel="$(cd "$(dirname "$ziel")" && pwd)/$(basename "$ziel")"
   (cd "$work" && "$godot" --headless --path . --import >/dev/null 2>&1 || true)

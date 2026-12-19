@@ -1,4 +1,4 @@
-# Systems Index: Linienwerk mit Hausflagge (Arbeitstitel)
+# Systems Index: Ocean Trade Dominion
 
 > **Status**: Approved (alle 20 MVP-Systeme Approved; Kopf nachgezogen 2026-11-22)
 > **Created**: 2026-11-08
@@ -9,7 +9,7 @@
 
 ## Overview
 
-Linienwerk ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme dienen einer Kernschleife: Das Netz läuft selbst über reale Stunden, beim Öffnen spielt ein Zeitraffer die Abwesenheit ab, der Spieler greift an höchstens drei Brennpunkten mit Maßnahmen ein, sieht eine Prognose und beim nächsten Besuch den Nachweis. Fast alles hängt am Simulationskern; die Trennung von Simulation und Darstellung ist die wichtigste technische Bedingung des Konzepts. Das MVP umfasst 20 Systeme, Vertical Slice und MVP sind ein Build.
+Ocean Trade Dominion ist eine asynchrone Reederei-Simulation fürs Smartphone. Die Systeme dienen einer Kernschleife: Das Netz läuft selbst über reale Stunden, beim Öffnen spielt ein Zeitraffer die Abwesenheit ab, der Spieler greift an höchstens drei Brennpunkten mit Maßnahmen ein, sieht eine Prognose und beim nächsten Besuch den Nachweis. Fast alles hängt am Simulationskern; die Trennung von Simulation und Darstellung ist die wichtigste technische Bedingung des Konzepts. Das MVP umfasst 20 Systeme, Vertical Slice und MVP sind ein Build.
 
 **Fundament und Kern.** Der Simulationskern liefert Uhr, Ereignisse, Determinismus, Nachholen und Kommando-Log; er muss headless laufen. Weltdaten halten Weltkarte, Regionen, Häfen, Distanzen und die Schiffsklassen-Daten. Liniennetz und Takt definieren Linien und Abstände, Fracht und Nachfrage erzeugen wartende Ladung, Schiffe und Reisen fahren über reale Stunden. Engpass und Grundsätze bremsen auf ein stabiles Niveau (Säule 4, Kurzer Besuch, volle Wirkung). Wirtschaft und Abrechnung rechnen an festen Zeitpunkten ab. Spielstand sichert das Ganze versioniert.
 

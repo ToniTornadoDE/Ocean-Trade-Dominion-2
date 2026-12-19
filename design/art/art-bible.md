@@ -1,4 +1,4 @@
-# Art Bible: Linienwerk mit Hausflagge (Arbeitstitel)
+# Art Bible: Ocean Trade Dominion
 
 > **Status**: Draft
 > **Owned By**: art-director

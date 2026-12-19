@@ -69,7 +69,7 @@ Spieler sehen im Spiel weder Zähler noch Quote. Nur der Menüpunkt „Messung t
 **Anzeige und Ausgabe**
 
 11. Das Spiel zeigt aus der Messung nichts an: keinen Tageszähler, keine Quote, keinen Prozentwert und keinen Hinweis auf Serien (Säule 4; Prognose Regel 9).
-12. **Messung teilen** steht im Menü Spielstand, sofern `messung_aktiv` true ist. Es baut aus `messung` einen Text im Format `LWME` Version 1 (JSON, Felder in UI Requirements). Er enthält nur Messdaten, keinen Simulationszustand und kein Log. Aktionen: „Als Text kopieren“ und „Datei teilen“ (`linienwerk-messung-JJJJ-MM-TT.json`). Der Text enthält nur Rohwerte, keine Quote.
+12. **Messung teilen** steht im Menü Spielstand, sofern `messung_aktiv` true ist. Es baut aus `messung` einen Text im Format `LWME` Version 1 (JSON, Felder in UI Requirements). Er enthält nur Messdaten, keinen Simulationszustand und kein Log. Aktionen: „Als Text kopieren“ und „Datei teilen“ (`otd-messung-JJJJ-MM-TT.json`). Der Text enthält nur Rohwerte, keine Quote.
 13. Im Spielstand-Export (`LWEX`) reist `messung` automatisch mit, weil der Abschnitt Teil des Platzes ist.
 
 ### States and Transitions
@@ -299,7 +299,7 @@ Die Bedienelemente liegen im unteren Drittel (Säule 2). Die Texte sind vorläuf
 | Ort | Inhalt | Aktionen |
 | ---- | ---- | ---- |
 | Menü Spielstand | Punkt „Messung teilen“, Untertitel „Für die Testauswertung“, zwischen Importieren und Neue Welt; nur bei `messung_aktiv` | öffnet das Sheet |
-| Sheet „Messung teilen“ | Satz „Für die Testauswertung. Enthält Besuchszeiten und Prognose-Vergleiche, keinen Spielstand.“, Vorschau der ersten Zeilen in Monospace | „Als Text kopieren“ (primär), „Datei teilen“ (`linienwerk-messung-JJJJ-MM-TT.json`), „Schließen“ |
+| Sheet „Messung teilen“ | Satz „Für die Testauswertung. Enthält Besuchszeiten und Prognose-Vergleiche, keinen Spielstand.“, Vorschau der ersten Zeilen in Monospace | „Als Text kopieren“ (primär), „Datei teilen“ (`otd-messung-JJJJ-MM-TT.json`), „Schließen“ |
 
 **Format `LWME` Version 1** (kompaktes JSON ohne Leerzeichen, UTF-8, ganze Zahlen, Felder in dieser Reihenfolge, Schlüssel nicht sortiert; Größe nach Formel `lwme_groesse`):
 
@@ -377,7 +377,7 @@ Das Sheet zeigt keine Zusammenfassung, keine Zahl außerhalb der Vorschau und ke
 ### UI: Web-Build hochkant 390 × 844, Playwright (`playwright@claude-plugins-official`), Screenshots in `production/qa/evidence/`
 
 - **AC-23** (Regel 11) **GIVEN** eine Welt mit 10 Besuchen und 20 Eingriffen, **WHEN** Karte, Rückkehr-Ansicht, Logbuch, Menü Spielstand und das Sheet „Messung teilen“ geöffnet werden, **THEN** zeigt kein Bildschirm einen Tageszähler, eine Quote, ein Prozentzeichen oder eine Serie, und in der Texttabelle enthält außer `menue.messung_teilen`, `menue.messung_teilen.untertitel`, `messung.sheet.titel`, `messung.sheet.satz`, `messung.kopieren`, `messung.datei_teilen` und `messung.kopiert` kein Schlüssel das Wort `messung`.
-- **AC-24** (Regel 12) **GIVEN** das Menü Spielstand, **WHEN** „Messung teilen“ und dann „Als Text kopieren“ getippt werden, **THEN** liegt in der Zwischenablage gültiges JSON mit `fmt` 1 und den Feldern aus den UI Requirements, ohne die Schlüssel `log` und `verwaltung` und ohne einen Zustandsabschnitt. „Datei teilen“ bietet `linienwerk-messung-JJJJ-MM-TT.json` an.
+- **AC-24** (Regel 12) **GIVEN** das Menü Spielstand, **WHEN** „Messung teilen“ und dann „Als Text kopieren“ getippt werden, **THEN** liegt in der Zwischenablage gültiges JSON mit `fmt` 1 und den Feldern aus den UI Requirements, ohne die Schlüssel `log` und `verwaltung` und ohne einen Zustandsabschnitt. „Datei teilen“ bietet `otd-messung-JJJJ-MM-TT.json` an.
 
 ### Messung auf dem Referenzgerät iPhone 18 Pro
 
