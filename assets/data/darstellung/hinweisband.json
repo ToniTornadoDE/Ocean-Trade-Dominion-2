@@ -1,0 +1,20 @@
+{
+ "baender": {
+  "probe_im_browser": "Probe im Browser"
+ },
+ "grund": "#184C58",
+ "kante": "#648084",
+ "kante_px": 1,
+ "druck_grund": "#0C3440",
+ "druck_kante": "#ECE4D4",
+ "druck_kante_px": 2,
+ "schrift": "#ECE4D4",
+ "schrift_groesse": 13,
+ "pfeil": "›",
+ "pille_hoehe": 32,
+ "treffer_hoehe": 44,
+ "rand": 16,
+ "radius": 16,
+ "oben": 47,
+ "hintergrund": "#0C3440"
+}

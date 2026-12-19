@@ -4,7 +4,7 @@
 ## Fragt über den [SpeicherAdapter]: läuft das Spiel als Home-Screen-App? Nur dann folgt
 ## [code]persist()[/code]; jeder Start fragt neu, bis die Antwort true ist, das merkt sich nichts über
 ## den Start hinaus. Im Tab bleibt das Band „Probe im Browser“ ([method band_probe_im_browser]),
-## ebenso ohne Browser-Speicher-API. Die Anzeige des Bands gehört Story 037.
+## ebenso ohne Browser-Speicher-API. Die Lesesicht dafür ist [SpielstandLesesicht] (Story 037); die Anzeige des Bands gehört dem Presentation-Epic.
 ## Alle Aufträge nutzen den einen [AuftragsZaehler] des Spielstands.
 class_name SpeicherUmgebung
 extends RefCounted
@@ -13,6 +13,14 @@ extends RefCounted
 var ist_app: bool = false
 ## [code]persist()[/code] lieferte true in diesem Start.
 var persist_gewaehrt: bool = false
+## Die Antwort auf die Frage nach der Anzeigeart ist da (gleich ob Tab, App oder gescheitert). Bis dahin ist
+## [member ist_app] nur der Anfangswert; das Band wartet darauf, damit es in der App nicht kurz aufblitzt (Story 037).
+var anzeigeart_bekannt: bool = false
+## [code]persist()[/code] wurde beantwortet (gewährt oder nicht). In der App nach [method pruefen] gesetzt.
+var persist_beantwortet: bool = false
+## Der Auftrag für [code]persist()[/code] ließ sich nicht anlegen (Auftragszähler erschöpft); [member persist_beantwortet]
+## ist dann true, [member persist_gewaehrt] false.
+var persist_fehler: bool = false
 ## [code]storage.estimate[/code] hat geantwortet.
 var schaetzung_vorhanden: bool = false
 ## Quota in Byte aus [code]storage.estimate[/code].
@@ -52,6 +60,9 @@ func frei_bytes() -> int:
 func _auftrag(art: StringName) -> void:
 	var id: int = _zaehler.naechste()
 	if id < 0:
+		if art == &"persist":
+			persist_fehler = true
+			persist_beantwortet = true
 		return
 	_erwartet[id] = art
 	match art:
@@ -70,10 +81,12 @@ func _on_fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray) -
 	_erwartet.erase(auftrag_id)
 	match art:
 		&"anzeigeart":
+			anzeigeart_bekannt = true
 			ist_app = ergebnis == &"ok" and daten.size() == 1 and daten[0] == 1
 			if ist_app:
 				_auftrag(&"persist")
 		&"persist":
+			persist_beantwortet = true
 			persist_gewaehrt = ergebnis == &"ok" and daten.size() == 1 and daten[0] == 1
 		&"schaetzung":
 			schaetzung_vorhanden = ergebnis == &"ok" and daten.size() == 16

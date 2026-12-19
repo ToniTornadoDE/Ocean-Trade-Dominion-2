@@ -126,3 +126,11 @@ func test_antwort_mit_drei_feldern_wird_gelesen() -> void:
 func test_antwort_mit_weniger_als_drei_feldern_wird_verworfen() -> void:
 	for felder: Array in [[], [7], [7, "ok"], [null, "ok", ""], ["x", "ok", ""]]:
 		assert_array(IdbAdapter.antwort_aus_feldern(felder)).is_empty()
+
+
+func test_anzeigeart_bleibt_unbekannt_bis_die_antwort_kam() -> void:
+	assert_bool(_umgebung.anzeigeart_bekannt).is_false()
+
+	_umgebung.pruefen()
+
+	assert_bool(_umgebung.anzeigeart_bekannt).is_true()
