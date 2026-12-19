@@ -98,7 +98,7 @@ func _lauf() -> void:
 	_adapter = IdbAdapter.new() if web else FakeAdapter.new()
 	var zaehler: AuftragsZaehler = AuftragsZaehler.new()
 	_umgebung = SpeicherUmgebung.new(_adapter, zaehler)
-	_sicht = SpielstandLesesicht.new(_umgebung)
+	_sicht = SpielstandLesesicht.new(_umgebung, Spielstand.new(), KernStatus.new())
 	var fehler: PackedStringArray = []
 	_zeile("Band-Beleg Spielstand (Story 037)")
 	if web:

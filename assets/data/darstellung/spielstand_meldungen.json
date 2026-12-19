@@ -1,0 +1,40 @@
+{
+ "grund_texte": {
+  "nicht_gesichert": "Nicht gesichert. Neues seit der letzten Sicherung fehlt noch.",
+  "speicher_voll": "Speicher voll. Neues wird nicht gesichert.",
+  "speichern_nicht_moeglich": "Speichern nicht möglich. Dieses Fenster sichert nichts.",
+  "ohne_speicher": "In diesem Fenster wird nichts gesichert."
+ },
+ "sperren": {
+  "sichern_haengt": {
+   "titel": "Sichern hängt",
+   "text": "Das Sichern antwortet nicht. Neues wird nicht mehr gespeichert. Exportiere die Welt und lade neu."
+  }
+ },
+ "sperre_aktionen": {
+  "exportieren": "Exportieren",
+  "neu_laden": "Neu laden"
+ },
+ "sheet": {
+  "titel": "Speichern nicht möglich",
+  "text": "In diesem Fenster lässt sich nichts sichern. Spiele weiter, aber beim Schließen geht der Fortschritt verloren.",
+  "knopf": "Verstanden"
+ },
+ "eintraege": {
+  "exportieren": "Exportieren",
+  "importieren": "Importieren",
+  "neue_welt": "Neue Welt",
+  "import_link": "Spielstand importieren"
+ },
+ "schrift": "#ECE4D4",
+ "grund": "#184C58",
+ "kante": "#648084",
+ "scrim": "#0C3440D9",
+ "hintergrund": "#0C3440",
+ "titel_groesse": 28,
+ "text_groesse": 15,
+ "knopf_hoehe": 48,
+ "rand": 16,
+ "radius": 16,
+ "gesperrt_deckkraft": 0.4
+}

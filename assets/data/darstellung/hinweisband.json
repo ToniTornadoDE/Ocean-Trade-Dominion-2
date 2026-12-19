@@ -1,6 +1,9 @@
 {
  "baender": {
-  "probe_im_browser": "Probe im Browser"
+  "probe_im_browser": "Probe im Browser",
+  "nicht_gesichert": "Nicht gesichert",
+  "speicher_voll": "Speicher voll · Exportieren",
+  "speichern_nicht_moeglich": "Speichern nicht möglich"
  },
  "grund": "#184C58",
  "kante": "#648084",

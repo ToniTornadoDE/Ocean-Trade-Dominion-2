@@ -32,7 +32,7 @@ var _sicht: SpielstandLesesicht
 func before_test() -> void:
 	_adapter = SteuerAdapter.new()
 	_umgebung = SpeicherUmgebung.new(_adapter, AuftragsZaehler.new())
-	_sicht = SpielstandLesesicht.new(_umgebung)
+	_sicht = SpielstandLesesicht.new(_umgebung, Spielstand.new(), KernStatus.new())
 
 
 # AC-39: ohne Emulation steht das Band

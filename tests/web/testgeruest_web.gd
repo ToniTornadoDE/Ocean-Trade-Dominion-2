@@ -43,6 +43,11 @@ const PARAMETER_SPIELSTAND_KERN: String = "szene=spielstand_kern"
 const SPIELSTAND_BAND_SZENE: String = "res://tests/web/spielstand_band_test.tscn"
 ## Startparameter, der die Band-Szene wählt.
 const PARAMETER_SPIELSTAND_BAND: String = "szene=spielstand_band"
+## Szene der Meldungen zur Sicherung (Spielstand-Story 038), erreichbar über
+## `?szene=spielstand_meldungen_sicherung&meldung=<Kennung>`.
+const SPIELSTAND_MELDUNGEN_SICHERUNG_SZENE: String = "res://tests/web/spielstand_meldungen_sicherung_test.tscn"
+## Startparameter, der die Szene der Meldungen zur Sicherung wählt.
+const PARAMETER_SPIELSTAND_MELDUNGEN_SICHERUNG: String = "szene=spielstand_meldungen_sicherung"
 ## Szene der Speicherbedarf-Messung (Spielstand-Story 042), erreichbar über `?szene=spielstand_speicher`.
 const SPIELSTAND_SPEICHER_SZENE: String = "res://tests/web/spielstand_web_speicher_test.tscn"
 ## Startparameter, der die Speicher-Messung wählt.
@@ -101,6 +106,8 @@ static func waehle_szene(suche: String) -> String:
 			return SPIELSTAND_KERN_SZENE
 		if teil == PARAMETER_SPIELSTAND_BAND:
 			return SPIELSTAND_BAND_SZENE
+		if teil == PARAMETER_SPIELSTAND_MELDUNGEN_SICHERUNG:
+			return SPIELSTAND_MELDUNGEN_SICHERUNG_SZENE
 		if teil == PARAMETER_SPIELSTAND_SPEICHER:
 			return SPIELSTAND_SPEICHER_SZENE
 		if teil == PARAMETER_GOLDEN:
