@@ -6,7 +6,7 @@
 > **Status**: Ready
 > **Stories**: 10 angelegt (story-001 bis story-010: 8 Ready, 2 Blocked); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
 > **Control Manifest**: Version 2026-12-16
-> **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008 (Accepted); ADR-0009, ADR-0010, ADR-0012 (Proposed, sperren TR-einstieg-003, -004, -010)
+> **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012 (Accepted; ADR-0009, -0010, -0012 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
 > **Requirements**: TR-einstieg-001 bis TR-einstieg-010 (`docs/architecture/tr-registry.yaml`, beim Anlegen der Stories frisch lesen)
 > **Angelegt**: 2026-12-16 durch producer (Aufgabe S21-A1, Vorschlag `production/sprints/sprint-020-vorschlag-epic-einstieg.md`; Befunde B2, B23, B32 und B10/B29)
@@ -30,9 +30,9 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | ADR-0005: Fachsystem-Modulvertrag | Einstieg ist Nicht-Sender (§7); Schreibweg in den eigenen Abschnitt; Register-Adapter lesen über das `LesesichtRegister` (§3, §8). Offene Frage 2: Leseweg der Klasse-B-Werte des Nachweises zum Einstieg. | HIGH |
 | ADR-0007: Darstellung, Lesesichten und Ereignisstrom | Darstellung liest je Bild einen Snapshot über `LesesichtPort`; Einstieg hält nie `KommandoPort`; zentrale `EingabeSperre` (§7). | HIGH |
 | ADR-0008: Test- und Messinfrastruktur | gdUnit4 headless, Fakes, Architektur-Scan, Golden-Run für Determinismus. | HIGH |
-| ADR-0009: Web-Plattform-Bündel (Proposed) | §6 iOS- und App-Erkennung, §11 Schriftskalierung bis 200 %. | HIGH |
-| ADR-0010: Offline-Start, Service Worker, PWA (Proposed) | Manifest mit `display: standalone`, kein Install-Knopf. | HIGH |
-| ADR-0012: Build und Auslieferung (Proposed) | §2 Header für das Manifest (mittelbar TR-einstieg-004). | HIGH |
+| ADR-0009: Web-Plattform-Bündel | §6 iOS- und App-Erkennung, §11 Schriftskalierung bis 200 %. | HIGH |
+| ADR-0010: Offline-Start, Service Worker, PWA | Manifest mit `display: standalone`, kein Install-Knopf. | HIGH |
+| ADR-0012: Build und Auslieferung | §2 Header für das Manifest (mittelbar TR-einstieg-004). | HIGH |
 
 ## GDD Requirements
 
@@ -40,16 +40,16 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 |-------|-------------|--------------|
 | TR-einstieg-001 | Ladebildschirm statisch bis zum Ladeergebnis, ohne Bewegung und Bedienelement; Ladezeit-Vorgabe fehlt (O12) | ADR-0002 (Constraints), ADR-0007 ✅ (Ladezeit-Vorgabe offen) |
 | TR-einstieg-002 | Verteilung auf genau einen Bildschirm nach L1 bis L10 und Tab oder App | ADR-0002 ✅ |
-| TR-einstieg-003 | Host erkennt Tab gegen App und iOS gegen andere | ❌ No ADR (ADR-0009 Proposed) |
-| TR-einstieg-004 | Anleitung ohne Install-Knopf, Manifest `display: standalone`, Umzug nur über Export und Import | ❌ No ADR (ADR-0010 Proposed; ADR-0012 Proposed) |
+| TR-einstieg-003 | Host erkennt Tab gegen App und iOS gegen andere | ADR-0009 ✅ |
+| TR-einstieg-004 | Anleitung ohne Install-Knopf, Manifest `display: standalone`, Umzug nur über Export und Import | ADR-0010, ADR-0012 ✅ |
 | TR-einstieg-005 | Speichern nicht möglich (L10): Sheet, Gründungsblatt, Welt nur im Arbeitsspeicher, Zustand Ohne Speicher | ADR-0002 §9 Schritt 2, §17 ✅ |
 | TR-einstieg-006 | Abschnitt `einstieg` außerhalb der Simulationsprüfsumme, in der Datenprüfsumme; fehlt er, gilt false, false | ADR-0002 §15, ADR-0005 §7 ✅ |
 | TR-einstieg-007 | Einstieg sendet keine Kommandos; Lauf mit und ohne Einstieg gleich | ADR-0005 §7, ADR-0007 §2 ✅ |
 | TR-einstieg-008 | Zentrale Eingabe-Sperre während eines Schritts | ADR-0007 §7 ✅ |
 | TR-einstieg-009 | Startbedingung Teil 2; Wartezeit aus `schliessen_halten_ms`, `schliessen_max_ms` des Nachweises | ❌ Untraced (ADR-0005 offene Frage 2: kein Leseweg der Klasse-B-Werte zur Darstellung) |
-| TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ❌ No ADR (ADR-0009 Proposed) |
+| TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ADR-0009 ✅ |
 
-**Untraced Requirements** (Standard-Tier, Presentation-Layer, daher ohne Warnung): TR-einstieg-003, -004, -010 (nur Proposed-ADRs), TR-einstieg-009 (keine ADR-Entscheidung).
+**Untraced Requirements** (Standard-Tier, Presentation-Layer, daher ohne Warnung): TR-einstieg-009 (keine ADR-Entscheidung). TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
 
 ## Stories
 
@@ -62,7 +62,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 005 | Speichern nicht möglich (L10) und Zustand Ohne Speicher | Integration | Complete | ADR-0002 |
 | 006 | Brennpunkte-Adapter im Host verdrahten | Integration | Complete | ADR-0005 |
 | 007 | Einstieg sendet keine Kommandos | Logic | Complete | ADR-0007 |
-| 008 | Installationsanleitung im Tab | UI | Blocked | ADR-0009 |
+| 008 | Installationsanleitung im Tab | UI | Ready | ADR-0009 |
 | 009 | Startbedingung von Teil 2 | Logic | Blocked | ADR-0005 |
 | 010 | Übernahme nach der Gründung | Integration | Complete | ADR-0002 |
 
