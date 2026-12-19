@@ -1,0 +1,77 @@
+# PROTOTYPE - NOT FOR PRODUCTION
+# Spike P6, Chromium 159 (Playwright), 390x844, DPR 2, 2026-12-19.
+# Builds: spike013-1 (HtmlFeld), spike013-2 (LineEdit). Nur SPIKE13-Zeilen; die Godot-Warnung
+# "Virtual keyboard not supported by this display server" (bei jeder Abfrage) ist ausgelassen.
+# Von den eingabe-Zeilen stehen nur die nach ß, ’ und dem Einfügen hier; die vollständigen
+# Codepoint-Listen zeigen U+00C4, U+00D6, U+00DC, U+00DF und U+2019 als einzelne Codepunkte.
+
+## HtmlFeld input (index.html?modus=html)
+SPIKE13 start ua=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 dpr=2 canvas=0,0,390x844 standalone=false
+SPIKE13 tastatur_hoehe=0 grund=start inner=390x844 vv=390x844 offsetTop=0 scale=1
+SPIKE13 godot_start modus=html typ=input web=true
+SPIKE13 virtual_keyboard_get_height=0
+SPIKE13 knopf_oeffnen modus=html
+SPIKE13 feld_fokus aktiv=INPUT
+SPIKE13 feld_offen typ=input autocapitalize=words autocorrect=off spellcheck=false aktiv=INPUT
+SPIKE13 tastatur_hoehe=0 grund=nach_oeffnen inner=390x844 vv=390x844 offsetTop=0 scale=1
+SPIKE13 eingabe typ=input wert="Ärger Öl Übung ß" len=16 codepoints=… inputType=insertText data="ß"
+SPIKE13 eingabe typ=input wert="Ärger Öl Übung ß’" len=17 codepoints=… inputType=insertText data="’"
+SPIKE13 einfuegen len=30
+SPIKE13 eingabe typ=input wert="Ärger Öl Übung ß’abcdefghijklmnopqrstuvwxyz1234" len=47 codepoints=… inputType=insertFromPaste data="abcdefghijklmnopqrstuvwxyz1234"
+SPIKE13 feld_blur im_dom=true
+SPIKE13 canvas_tipp art=maus pos=185,100 feld_im_dom=1
+SPIKE13 feld_blur_nach_200ms im_dom=true aktiv=CANVAS
+SPIKE13 canvas_tipp_nach_300ms feld_im_dom=1 aktiv=CANVAS
+SPIKE13 feld_fokus aktiv=INPUT
+SPIKE13 feld_blur im_dom=true
+SPIKE13 knopf_schliessen modus=html
+SPIKE13 feld_geschlossen wert="Ärger Öl Übung ß’abcdefghijklmnopqrstuvwxyz1234" aktiv=CANVAS
+SPIKE13 feld_blur_nach_200ms im_dom=false aktiv=CANVAS
+SPIKE13 taste n=1 keycode=32 phys=32 unicode=32 text="Space"
+SPIKE13 knopf_schliessen modus=html
+SPIKE13 taste n=2 keycode=4194305 phys=4194305 unicode=0 text="Escape"
+SPIKE13 taste n=3 keycode=65 phys=65 unicode=97 text="A"
+
+## HtmlFeld textarea (index.html?modus=html&typ=textarea)
+SPIKE13 start ua=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 dpr=2 canvas=0,0,390x844 standalone=false
+SPIKE13 tastatur_hoehe=0 grund=start inner=390x844 vv=390x844 offsetTop=0 scale=1
+SPIKE13 godot_start modus=html typ=textarea web=true
+SPIKE13 virtual_keyboard_get_height=0
+SPIKE13 knopf_oeffnen modus=html
+SPIKE13 feld_fokus aktiv=TEXTAREA
+SPIKE13 feld_offen typ=textarea autocapitalize=words autocorrect=off spellcheck=false aktiv=TEXTAREA
+SPIKE13 tastatur_hoehe=0 grund=nach_oeffnen inner=390x844 vv=390x844 offsetTop=0 scale=1
+SPIKE13 eingabe typ=textarea wert="Ärger Öl Übung ß" len=16 codepoints=… inputType=insertText data="ß"
+SPIKE13 eingabe typ=textarea wert="Ärger Öl Übung ß’" len=17 codepoints=… inputType=insertText data="’"
+SPIKE13 einfuegen len=30
+SPIKE13 eingabe typ=textarea wert="Ärger Öl Übung ß’abcdefghijklmnopqrstuvwxyz1234" len=47 codepoints=… inputType=insertFromPaste data="abcdefghijklmnopqrstuvwxyz1234"
+SPIKE13 feld_blur im_dom=true
+SPIKE13 canvas_tipp art=maus pos=185,100 feld_im_dom=1
+SPIKE13 feld_blur_nach_200ms im_dom=true aktiv=CANVAS
+SPIKE13 canvas_tipp_nach_300ms feld_im_dom=1 aktiv=CANVAS
+SPIKE13 feld_fokus aktiv=TEXTAREA
+SPIKE13 feld_blur im_dom=true
+SPIKE13 knopf_schliessen modus=html
+SPIKE13 feld_geschlossen wert="Ärger Öl Übung ß’abcdefghijklmnopqrstuvwxyz1234" aktiv=CANVAS
+SPIKE13 feld_blur_nach_200ms im_dom=false aktiv=CANVAS
+SPIKE13 taste n=1 keycode=32 phys=32 unicode=32 text="Space"
+SPIKE13 knopf_schliessen modus=html
+SPIKE13 taste n=2 keycode=4194305 phys=4194305 unicode=0 text="Escape"
+SPIKE13 taste n=3 keycode=65 phys=65 unicode=97 text="A"
+
+## LineEdit (index.html?modus=lineedit), getippt: "Ärger’"
+SPIKE13 start ua=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 dpr=2 canvas=0,0,390x844 standalone=false
+SPIKE13 tastatur_hoehe=0 grund=start inner=390x844 vv=390x844 offsetTop=0 scale=1
+SPIKE13 godot_start modus=lineedit typ=input web=true
+SPIKE13 virtual_keyboard_get_height=0
+SPIKE13 lineedit_fokus_an
+SPIKE13 taste n=1 keycode=82 phys=82 unicode=114 text="R"
+SPIKE13 lineedit_text wert="r" len=1 codepoints=U+0072
+SPIKE13 taste n=2 keycode=71 phys=71 unicode=103 text="G"
+SPIKE13 lineedit_text wert="rg" len=2 codepoints=U+0072 U+0067
+SPIKE13 taste n=3 keycode=69 phys=69 unicode=101 text="E"
+SPIKE13 lineedit_text wert="rge" len=3 codepoints=U+0072 U+0067 U+0065
+SPIKE13 taste n=4 keycode=82 phys=82 unicode=114 text="R"
+SPIKE13 lineedit_text wert="rger" len=4 codepoints=U+0072 U+0067 U+0065 U+0072
+SPIKE13 canvas_tipp art=maus pos=185,100 feld_im_dom=0
+SPIKE13 canvas_tipp_nach_300ms feld_im_dom=0 aktiv=CANVAS
