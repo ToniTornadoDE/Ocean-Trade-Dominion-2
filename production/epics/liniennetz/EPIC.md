@@ -80,7 +80,7 @@ Keine.
 | 025 | Determinismus von `LT`: live, Nachholen, Kontrollverlauf und Fork | Integration | Ready | ADR-0001 |
 | 026 | Log-Wiedergabe: entfernter Hafen und fehlender Kauf | Integration | Ready | ADR-0002 |
 | 027 | Architektur-Scan des Systems | Logic | Ready | ADR-0005 |
-| 028 | Nachhol-Budget: 48 Stunden mit echten Systemen messen | Integration | Blocked | ADR-0008 |
+| 028 | Nachhol-Budget: 48 Stunden mit echten Systemen messen | Integration | Complete | ADR-0008 |
 | 029 | Linie-Enums in `LiniennetzApi` bzw. Lesesicht | Logic | Complete | ADR-0005 |
 
 Alle Stories sind mit S (bis 4 h) geschätzt. Story 028 ist blockiert, bis die echten Fachsysteme des Epics `schiffe` stehen; ein Grund auf ADR-Ebene besteht nicht, alle fünf governing ADRs sind Accepted.

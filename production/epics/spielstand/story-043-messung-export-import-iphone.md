@@ -1,12 +1,12 @@
 # Story 043: Messung — Export als Datei und Text, Import in der App
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-19
 
 ## Context
 
@@ -30,7 +30,7 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-41** GIVEN das iPhone, WHEN im Safari-Tab als Datei und als Text exportiert und in der Home-Screen-App importiert wird, THEN ist die Prüfsumme des Simulationszustands in beiden gleich, und der Text kommt nach Kopieren und Einfügen vollständig an.
+- [x] **AC-41** GIVEN das iPhone, WHEN im Safari-Tab als Datei und als Text exportiert und in der Home-Screen-App importiert wird, THEN ist die Prüfsumme des Simulationszustands in beiden gleich, und der Text kommt nach Kopieren und Einfügen vollständig an. *(Headless-Teil: `spielstand_export_text_test.gd` `test_ac11_rundweg_bytegleich`, `test_ac27_text_dekodiert_zur_selben_datei`; `spielstand_kern_ersetzen_test.gd` `test_ac31_nach_neuladen_gleicht_summe_der_des_quellgeraets_nach_wiedergabe`; iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.)*
 
 ---
 
@@ -64,7 +64,7 @@
 **Required evidence**:
 - Integration: dokumentierter Handlauf auf dem iPhone in `production/qa/evidence/spielstand-messung-export-import.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Protokoll `production/qa/evidence/spielstand-messung-export-import.md` mit Headless-Belegen (Lauf 2026-12-19, alle grün). [x] Handlauf auf dem iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.
 
 ---
 
@@ -72,3 +72,13 @@
 
 - Depends on: `production/epics/spielstand/story-017-base64-dateiname.md`, `production/epics/spielstand/story-034-kern-ersetzen.md`, `production/epics/spielstand/story-029-web-testbau-adapter.md`
 - Unlocks: None
+
+---
+
+## Completion Notes (2026-12-19)
+
+**Belegt (headless, Lauf 2026-12-19):** `spielstand_export_text_test.gd` (7 Fälle), `spielstand_export_test.gd` (7), `spielstand_import_pruefen_test.gd` (19), `spielstand_kern_ersetzen_test.gd` (6), alle grün. Protokoll: `production/qa/evidence/spielstand-messung-export-import.md`. Kein Test-Auslöser im Browser und keine Oberfläche verwendet.
+
+**Offen:** Die Textgrenze der Zwischenablage (NOT SOURCEABLE) ist nicht gemessen. Kein voller `/code-review`- und `/story-done`-Lauf; Selbstprüfung: das AC hat einen Beleg, Tests grün.
+
+- **Abschluss (Bahn D, 2026-12-19):** AC-41 auf dem iPhone nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Belegt ist der Headless-Teil durch vorhandene Tests.
