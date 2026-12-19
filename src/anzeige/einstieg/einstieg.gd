@@ -52,6 +52,9 @@ var _wartet_auf_anzeigeart: bool = false
 ## Quelle von Tab oder App, `func() -> bool` (`true` in der App); der Host setzt sie aus der Anzeigeart des Spielstands.
 ## Gilt für das Ladeergebnis und überschreibt dann [member ist_app]. Ohne gültige Quelle bleibt [member ist_app].
 var ist_app_quelle: Callable = Callable()
+## Quelle von iOS gegen anderes System, `func() -> bool` (`true` auf iOS); der Host setzt sie (ADR-0009 §6). Steuert nur den
+## Text der Anleitung. Ohne gültige Quelle gilt "kein iOS".
+var ist_ios_quelle: Callable = Callable()
 ## `func() -> bool`: die Anzeigeart ist beantwortet. Ist sie es beim Ladeergebnis noch nicht, wartet der Einstieg mit der
 ## Verteilung auf [method anzeigeart_gemeldet] (kein stiller Tab). Ohne gültige Quelle gilt sie als bekannt.
 var anzeigeart_bekannt_quelle: Callable = Callable()
@@ -98,6 +101,11 @@ func auf_ladeergebnis(code: StringName) -> void:
 	_sheet_offen = w.bildschirm == Verteilung.Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH
 	_folge_bildschirm = w.folge_bildschirm
 	bildschirm_gewaehlt.emit(w)
+
+
+## `true` auf iOS (nach [member ist_ios_quelle]); ohne Quelle `false`. Wählt den Text der Installationsanleitung.
+func ist_ios() -> bool:
+	return ist_ios_quelle.is_valid() and (ist_ios_quelle.call() as bool)
 
 
 ## Meldet, dass die Anzeigeart (Tab oder App) beantwortet ist. Wartete ein Ladeergebnis darauf, wird es jetzt verteilt.

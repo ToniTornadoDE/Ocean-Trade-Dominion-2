@@ -78,12 +78,27 @@ const BRENNPUNKTE_SZENE: String = "res://tests/web/brennpunkte_szene.tscn"
 ## Startparameter, der die Brennpunkte-Szene wählt.
 const PARAMETER_BRENNPUNKTE: String = "szene=brennpunkte"
 
+## Szene der Installationsanleitung (Einstieg-Story 008), erreichbar über `?szene=einstieg_anleitung&ua=ios|allgemein`.
+const EINSTIEG_ANLEITUNG_SZENE: String = "res://tests/web/einstieg_anleitung_test.tscn"
+## Startparameter, der die Szene der Installationsanleitung wählt.
+const PARAMETER_EINSTIEG_ANLEITUNG: String = "szene=einstieg_anleitung"
+
+## Produktweg des Hosts im Testbau-Export (Einstieg-Story 008), erreichbar über `?szene=einstieg_produkt`: startet den echten
+## Host mit `produktions_eingaben`, ohne weiteren Parameter. Browser und User-Agent bestimmen Tab, App und iOS.
+const EINSTIEG_PRODUKT_SZENE: String = "res://src/host/host.tscn"
+## Startparameter, der den Produktweg des Hosts wählt.
+const PARAMETER_EINSTIEG_PRODUKT: String = "szene=einstieg_produkt"
+
+## Die Suche (`location.search`) beim Start der Seite; Testszenen lesen Parameter daraus, ohne selbst die Brücke zu rufen.
+static var startsuche: String = ""
+
 @onready var _anzeige: Label = %Anzeige
 
 
 func _ready() -> void:
 	_anzeige.text = MELDUNG
 	print(MELDUNG)
+	startsuche = _startparameter()
 	var ziel: String = waehle_szene(_startparameter())
 	if ziel != "":
 		get_tree().change_scene_to_file.call_deferred(ziel)
@@ -127,6 +142,19 @@ static func waehle_szene(suche: String) -> String:
 			return BUDGET_SZENE
 		if teil == PARAMETER_BRENNPUNKTE:
 			return BRENNPUNKTE_SZENE
+		if teil == PARAMETER_EINSTIEG_ANLEITUNG:
+			return EINSTIEG_ANLEITUNG_SZENE
+		if teil == PARAMETER_EINSTIEG_PRODUKT:
+			return EINSTIEG_PRODUKT_SZENE
+	return ""
+
+
+## Wert des Parameters [param name] in [param suche] (etwa `?szene=a&ua=ios`); "" wenn er fehlt. Der Name muss exakt passen.
+static func parameter(suche: String, name: String) -> String:
+	for teil: String in suche.trim_prefix("?").split("&", false):
+		var paar: PackedStringArray = teil.split("=", true, 1)
+		if paar[0] == name:
+			return paar[1] if paar.size() > 1 else ""
 	return ""
 
 

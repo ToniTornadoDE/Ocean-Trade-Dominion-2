@@ -28,9 +28,15 @@ const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
 const PFAD_SPIELSTAND_WERTE: String = "res://assets/data/spielstand/spielstand_werte.json"
 const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
+## Texte des Einstiegs (einstieg/005 und 008): Hinweisband und Installationsanleitung.
+const PFAD_EINSTIEG_TEXTE: String = "res://assets/data/darstellung/einstieg_texte.json"
+## Darstellungswerte der Installationsanleitung (einstieg/008).
+const PFAD_ANLEITUNG: String = "res://assets/data/darstellung/anleitung.json"
 ## Erste Auftrags-ID der Anzeigeart-Abfrage. Die Ladepipeline zählt ab 1 mit eigenem Zähler; die Abfrage läuft zugleich
 ## und darf ihre IDs nicht treffen, weil der Adapter nur über die ID zuordnet.
 const UMGEBUNG_ERSTE_AUFTRAG_ID: int = 1_000_000
+## Szene der Installationsanleitung (einstieg/008); der Host hängt sie an, wenn der Einstieg sie wählt.
+const ANLEITUNG_SZENE: PackedScene = preload("res://src/anzeige/einstieg/anleitung.tscn")
 ## Szene des Ladebildschirms (einstieg/003); der Host hängt sie beim echten Spielstart als Kind an.
 const LADEBILDSCHIRM_SZENE: PackedScene = preload("res://src/anzeige/einstieg/ladebildschirm.tscn")
 ## Fehlerart: Eine Pflichtdatei der Hauptszene fehlt ([member Ergebnis.fehler_grund]: "Datei fehlt: <pfad>").
@@ -62,6 +68,8 @@ const FEHLER_HOST_WERTE: StringName = &"host_werte"
 const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
 ## Fehlerart: Die Darstellungsdaten des Ladebildschirms sind ungültig (einstieg/003).
 const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
+## Fehlerart: Die Texte des Einstiegs oder die Werte der Installationsanleitung sind ungültig (einstieg/008).
+const FEHLER_ANLEITUNG: StringName = &"anleitung"
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -90,6 +98,8 @@ class Eingaben extends RefCounted:
 	var spielstand_fabrik: Callable = Callable()
 	## Quelle des Eigenabschnitts `einstieg`; `null` meldet nichts an.
 	var einstieg_quelle: EigenabschnittQuelle = null
+	## Quelle von iOS gegen anderes System für den Text der Anleitung, `func() -> bool` (einstieg/008); ohne Quelle gilt "kein iOS".
+	var ist_ios_quelle: Callable = Callable()
 	## Quelle des Eigenabschnitts `logbuch` (Zeitraffer, Rückkehr, Logbuch); nur im Web-Build angemeldet.
 	var logbuch_quelle: EigenabschnittQuelle = null
 	## Quelle des Eigenabschnitts `messung` (Test-Messung); `null` meldet nichts an.
@@ -115,6 +125,10 @@ class Eingaben extends RefCounted:
 	## Text von `assets/data/darstellung/ladebildschirm.json` (einstieg/003). Nur mit [member systeme_starten] gelesen:
 	## Dann hängt der Host den [Ladebildschirm] an; leer ist dort ein Startfehler [constant FEHLER_DATEI_FEHLT].
 	var ladebildschirm_roh: String = ""
+	## Text von `assets/data/darstellung/einstieg_texte.json` (einstieg/008). Nur mit [member systeme_starten] gelesen.
+	var einstieg_texte_roh: String = ""
+	## Text von `assets/data/darstellung/anleitung.json` (einstieg/008). Nur mit [member systeme_starten] gelesen.
+	var anleitung_werte_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
@@ -183,6 +197,8 @@ class Ergebnis extends RefCounted:
 	var startweg_nach_aufrufe: int = 0
 	## Einstieg des Produktionsstarts (einstieg/006 Zusatz); hängt am Ladebildschirm, `null` ohne `systeme_starten`.
 	var einstieg: Einstieg = null
+	## Installationsanleitung, solange sie steht (einstieg/008); sonst `null`.
+	var anleitung: Anleitung = null
 	## `func() -> bool`: die Anzeigeart ist beantwortet; `null` ohne Einstieg.
 	var anzeigeart_bekannt: Callable = Callable()
 	## Gründung der Brücke, gebunden an Adapter und Uhr des Starts; `null` ohne [member Eingaben.gruendung].
@@ -290,6 +306,8 @@ func produktions_eingaben() -> Eingaben:
 	e.hausfarben_roh = _datei_lesen(PFAD_HAUSFARBEN)
 	e.kern_klasse_b_roh = HostKlasseB.laden()
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
+	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
+	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
 	e.platz_frist_ms = _platz_frist_lesen()
@@ -298,6 +316,7 @@ func produktions_eingaben() -> Eingaben:
 	e.gruendung = HostGruendung.new(stand, e.platz_frist_ms)
 	e.speicher = SpeicherBruecke.new(stand, e.gruendung, _module_des_kerns)
 	e.einstieg_quelle = EinstiegFortschritt.new()
+	e.ist_ios_quelle = HostIos.erkennen
 	e.systeme_starten = true
 	return e
 
@@ -746,9 +765,19 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.fehler_grund = "Ungültige Datei: %s" % PFAD_LADEBILDSCHIRM
 		_fehler_setzen(e, FEHLER_LADEBILDSCHIRM)
 		return
+	var texte: EinstiegTexte = EinstiegTexte.aus_text(eingaben.einstieg_texte_roh)
+	if texte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % PFAD_EINSTIEG_TEXTE
+		_fehler_setzen(e, FEHLER_ANLEITUNG)
+		return
+	var anleitung_werte: AnleitungWerte = AnleitungWerte.aus_text(eingaben.anleitung_werte_roh)
+	if anleitung_werte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % PFAD_ANLEITUNG
+		_fehler_setzen(e, FEHLER_ANLEITUNG)
+		return
 	var bild: Ladebildschirm = LADEBILDSCHIRM_SZENE.instantiate() as Ladebildschirm
 	bild.einrichten(werte)
-	e.einstieg = Einstieg.new()
+	e.einstieg = Einstieg.new(texte)
 	# Ein Programmfehler des Einstiegs ist im Host nur sichtbar (Programmfehler-Merker, push_error), er bricht den Start nicht ab.
 	e.einstieg.assert_bei_fehler = false
 	# Tab oder App kommt aus der Anzeigeart des Spielstands (GDD Regel 18); bis zur Antwort wartet der Einstieg.
@@ -758,6 +787,8 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.einstieg.anzeigeart_bekannt_quelle = func() -> bool: return umgebung.anzeigeart_bekannt
 		e.anzeigeart_bekannt = func() -> bool: return umgebung.anzeigeart_bekannt
 		umgebung.pruefen()
+	e.einstieg.ist_ios_quelle = eingaben.ist_ios_quelle
+	_anleitung_verdrahten(e, texte, anleitung_werte)
 	if eingaben.einstieg_quelle is EinstiegFortschritt:
 		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
 	if e.gruendung != null:
@@ -768,6 +799,26 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		bild.verdrahten(eingaben.speicher.geladen)
 	add_child(bild)
 	e.ladebildschirm = bild
+
+
+# Zeigt die Installationsanleitung (einstieg/008), wenn der Einstieg sie wählt, und nimmt sie mit dem Wechsel des Bildschirms
+# wieder weg. Texte und Werte sind vorher geprüft ([method _ladebildschirm_anhaengen] bricht sonst den Start mit einem Fehler ab).
+# Beim Erscheinen steht einmal die Zeile `EINSTIEG: ANLEITUNG ios=ja|nein` im Protokoll (Beleg der Erkennung im Browserlauf).
+func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWerte) -> void:
+	e.einstieg.bildschirm_gewaehlt.connect(func(wahl: Verteilung.Wahl) -> void:
+		if wahl.bildschirm != Verteilung.Bildschirm.ANLEITUNG or e.anleitung != null:
+			return
+		var ios: bool = e.einstieg.ist_ios()
+		var a: Anleitung = ANLEITUNG_SZENE.instantiate() as Anleitung
+		a.einrichten(texte, werte, ios)
+		a.probieren_getippt.connect(e.einstieg.anleitung_verlassen)
+		add_child(a)
+		e.anleitung = a
+		print("EINSTIEG: ANLEITUNG ios=%s" % ("ja" if ios else "nein")))
+	e.einstieg.bildschirm_gewechselt.connect(func(bildschirm: Verteilung.Bildschirm) -> void:
+		if bildschirm != Verteilung.Bildschirm.ANLEITUNG and e.anleitung != null:
+			e.anleitung.queue_free()
+			e.anleitung = null)
 
 
 # Text der Datei; leer, wenn sie fehlt.

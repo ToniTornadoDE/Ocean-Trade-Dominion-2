@@ -1,3 +1,17 @@
 {
- "hinweisband_ohne_speicher": "Speichern nicht möglich"
+ "hinweisband_ohne_speicher": "Speichern nicht möglich",
+ "anleitung_titel": "Als App installieren",
+ "anleitung_sicherheit": "Dein Spielstand ist nur in der App dauerhaft sicher.",
+ "anleitung_schritte_ios": [
+  "Tippe auf das Teilen-Symbol.",
+  "Wähle „Zum Home-Bildschirm“.",
+  "Öffne Ocean Trade Dominion vom Home-Bildschirm."
+ ],
+ "anleitung_schritte_allgemein": [
+  "Öffne das Menü deines Browsers.",
+  "Wähle „Zum Startbildschirm hinzufügen“.",
+  "Öffne Ocean Trade Dominion vom Startbildschirm."
+ ],
+ "anleitung_haltbarkeit": "Im Browser bleibt dein Stand womöglich nur einige Tage.",
+ "anleitung_knopf": "Im Browser probieren"
 }

@@ -12,7 +12,9 @@ func _l10() -> Einstieg:
 
 
 func _texte() -> EinstiegTexte:
-	return EinstiegTexte.aus_text('{"hinweisband_ohne_speicher": "%s"}' % HINWEIS)
+	var t: EinstiegTexte = EinstiegTexte.laden()
+	t.hinweisband_ohne_speicher = HINWEIS
+	return t
 
 
 func test_l10_zeigt_zuerst_das_sheet_im_zustand_gruendung() -> void:
@@ -111,9 +113,13 @@ func test_sheet_schliessen_nach_kern_live_wechselt_nicht_zurueck_zum_blatt() -> 
 func test_texte_pruefen_fehlende_oder_leere_felder() -> void:
 	assert_object(EinstiegTexte.aus_text("")).is_null()
 	assert_object(EinstiegTexte.aus_text("{}")).is_null()
-	assert_object(EinstiegTexte.aus_text('{"hinweisband_ohne_speicher": ""}')).is_null()
-	assert_object(EinstiegTexte.aus_text('{"hinweisband_ohne_speicher": 3}')).is_null()
-	assert_str(EinstiegTexte.aus_text('{"hinweisband_ohne_speicher": "x"}').hinweisband_ohne_speicher).is_equal("x")
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EinstiegTexte.DATEI))
+	d["hinweisband_ohne_speicher"] = ""
+	assert_object(EinstiegTexte.aus_text(JSON.stringify(d))).is_null()
+	d["hinweisband_ohne_speicher"] = 3
+	assert_object(EinstiegTexte.aus_text(JSON.stringify(d))).is_null()
+	d["hinweisband_ohne_speicher"] = "x"
+	assert_str(EinstiegTexte.aus_text(JSON.stringify(d)).hinweisband_ohne_speicher).is_equal("x")
 
 
 func test_datei_traegt_den_hinweisband_text() -> void:

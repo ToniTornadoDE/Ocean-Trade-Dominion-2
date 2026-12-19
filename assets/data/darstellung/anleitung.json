@@ -1,0 +1,16 @@
+{
+ "grund": "#0C3440",
+ "sheet_grund": "#184C58",
+ "schrift": "#ECE4D4",
+ "schrift_leise": "#B3AEA2",
+ "rand": 16,
+ "radius": 12,
+ "knopf_hoehe": 48,
+ "kreis": 24,
+ "abstand": 12,
+ "schritt_abstand": 8,
+ "knopf_radius": 8,
+ "groesse_titel": 17,
+ "groesse_feld": 15,
+ "groesse_neben": 13
+}

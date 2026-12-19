@@ -102,3 +102,10 @@ func test_ladeergebnis_wartet_auf_die_anzeigeart_statt_still_tab() -> void:
 	e.anzeigeart_gemeldet()
 	assert_str(String(e.wahl().code)).is_equal("L2")
 	assert_int(e.bildschirm()).is_equal(Verteilung.Bildschirm.GRUENDUNGSBLATT)
+
+
+func test_ist_ios_folgt_der_quelle_und_ist_ohne_quelle_false() -> void:
+	var e: Einstieg = Einstieg.new()
+	assert_bool(e.ist_ios()).is_false()
+	e.ist_ios_quelle = func() -> bool: return true
+	assert_bool(e.ist_ios()).is_true()
