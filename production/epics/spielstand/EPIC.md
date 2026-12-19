@@ -77,7 +77,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 025 | Brücken-Skript: Öffnen, Beanspruchen, Wächter | Integration | Ready | ADR-0002 |
 | 026 | Brücken-Skript: Schreiben, Lesen, Löschen, Bestätigung | Integration | Ready | ADR-0002 |
 | 027 | `IdbAdapter`: GDScript-Übersetzung | Integration | Ready | ADR-0002 |
-| 028 | Tab/App-Erkennung, `persist()`, `storage.estimate` | Logic | Ready | ADR-0002 |
+| 028 | Tab/App-Erkennung, `persist()`, `storage.estimate` | Logic | Complete | ADR-0002 |
 | 029 | Web-Testbau gegen `IdbAdapter` (AC-38, Teil ohne Kern) | Integration | Complete | ADR-0002 |
 | 030 | Mit dem Kern: Laden bis zur Übernahme | Integration | Ready | ADR-0002 |
 | 031 | Mit dem Kern: neue Welt | Integration | Ready | ADR-0002 |

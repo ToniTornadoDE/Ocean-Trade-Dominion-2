@@ -1,12 +1,12 @@
 # Story 028: Tab/App-Erkennung, `persist()` und `storage.estimate`
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-13
+> **Last Updated**: 2026-12-19 (Chromium-Lauf der Brücke, Abschluss); 2026-12-13
 
 ## Context
 
@@ -31,9 +31,9 @@
 
 *Quelle: GDD Regel 18 und TR-spielstand-014; die sichtbaren Fälle prüft Story 037 (AC-39), den Speicherbedarf Story 042 (AC-43).*
 
-- [ ] Beim Start prüft der Spielstand über den Adapter, ob das Spiel als Home-Screen-App läuft (`display-mode: standalone`); im Fake gibt ein Schalter den Wert vor (GDD Regel 18, AC-39).
-- [ ] In der App fragt der Spielstand bei jedem Start `persist()` an, bis die Antwort true ist; im Safari-Tab bleibt das Band „Probe im Browser“ dauerhaft (GDD Regel 18; Anzeige in Story 037).
-- [ ] Der Adapter stellt `navigator.storage.estimate` für den Speicherbedarf bereit (TR-spielstand-014); fehlt die Browser-Speicher-API, gilt das Spiel als Tab und das Band bleibt (GDD Dependencies, Zeile Host: Browser-Speicher-API).
+- [x] Beim Start prüft der Spielstand über den Adapter, ob das Spiel als Home-Screen-App läuft (`display-mode: standalone`); im Fake gibt ein Schalter den Wert vor (GDD Regel 18, AC-39).
+- [x] In der App fragt der Spielstand bei jedem Start `persist()` an, bis die Antwort true ist; im Safari-Tab bleibt das Band „Probe im Browser“ dauerhaft (GDD Regel 18; Anzeige in Story 037).
+- [x] Der Adapter stellt `navigator.storage.estimate` für den Speicherbedarf bereit (TR-spielstand-014); fehlt die Browser-Speicher-API, gilt das Spiel als Tab und das Band bleibt (GDD Dependencies, Zeile Host: Browser-Speicher-API).
 
 ---
 
@@ -101,3 +101,5 @@
 **Offen**: Die JS-Seite (`anzeigeart`, `persist`, `schaetzen` in `idb_bruecke.js`) ist nur per Quelltest/`node --check`-frei geprüft, nicht im Chromium gelaufen; das deckt Story 037 (AC-39) und Story 042 (AC-43). Kein unabhängiger lead-programmer-Review gelaufen, nur Selbstprüfung (Reviewed by: self).
 
 **Unabhängiges Review (lead-programmer, 2026-12-13)**: APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt In Progress (JS nicht im Browser gelaufen). `node --check src/spielstand/adapter/idb_bruecke.js` bestanden. Behoben: `persist` und `schaetzen` meldeten nichts, wenn `navigator.storage.persist()`/`estimate()` synchron warfen oder `BigInt(...)` im `then` fehlschlug (Auftrag hing offen); jetzt try/catch mit `gescheitert` beziehungsweise `0`. Advisory: Eine verworfene kurze Antwort (`idb_adapter.gd` `_auf_antwort`) lässt den Auftrag offen, nur `push_error`; `SpeicherUmgebung` verwirft stumm, wenn `AuftragsZaehler.naechste()` negativ ist; ADR-0002 §2 (Brücken-Skript) nennt `anzeigeart`, `persist`, `schaetzen` noch nicht.
+
+Abschluss (Koordinator, 2026-12-19): Die JS-Seite der Brücke (`anzeigeart`, `persist`, `schaetzen`) lief im Web-Export in Chromium: Tab ergibt 0, emuliertes Standalone 1, ohne Speicher-API 0; `schaetzen` liefert genau die Werte von `navigator.storage.estimate()`; Konsole ohne Fehler (`production/qa/evidence/spielstand-028-bruecke-chromium.md`). Echter Home-Screen-Start und Safari am iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Status Complete.

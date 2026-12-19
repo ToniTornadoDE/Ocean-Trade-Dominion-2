@@ -781,11 +781,11 @@ stories:
     name: "Tab/App-Erkennung, persist() und storage.estimate"
     file: "production/epics/spielstand/story-028-tab-app-erkennung.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
     blocker: ""
-    completed: ""
+    completed: "2026-12-19"
   - id: "simulationskern-020"
     name: "Uhr-Plausibilität und Rückfrage"
     file: "production/epics/simulationskern/story-020-uhr-plausibilitaet-und-rueckfrage.md"
