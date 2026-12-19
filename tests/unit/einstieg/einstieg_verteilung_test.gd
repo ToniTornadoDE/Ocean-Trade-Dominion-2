@@ -196,9 +196,9 @@ func test_ac3_leerer_code_ist_programmfehler() -> void:
 	assert_array(a[3]).is_empty()
 
 
-# AC-3 (Regel 2): L2 im Tab und L3 in der App sind Programmfehler des Einstiegs: kein Bildschirm.
+# AC-3 (Regel 2): L3 in der App ist ein Programmfehler des Einstiegs: kein Bildschirm. (L2 im Tab ist "leer im Tab": L3.)
 func test_ac3_widerspruch_code_und_modus_ist_programmfehler() -> void:
-	for fall: Array in [[&"L2", false], [&"L3", true]]:
+	for fall: Array in [[&"L3", true]]:
 		var a: Array = _aufbau(fall[1])
 		var einstieg: Einstieg = a[0]
 		einstieg.assert_bei_fehler = false

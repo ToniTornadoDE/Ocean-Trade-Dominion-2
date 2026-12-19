@@ -25,6 +25,8 @@ enum Bildschirm {
 	UHR_RUECKFRAGE,
 	## Sheet „Speichern nicht möglich“ (L10), danach das Gründungsblatt.
 	SHEET_SPEICHERN_NICHT_MOEGLICH,
+	## Ladebildschirm (nach gescheitertem Schreiben der neuen Welt, einstieg/010; kein Ergebnis der Tabelle).
+	LADEBILDSCHIRM,
 }
 
 ## Zeilen aus GDD Einstieg Regel 2. `bildschirm` und `zustand` nach der Spalte „Bildschirm“ und „Zustand“;

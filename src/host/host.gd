@@ -28,6 +28,9 @@ const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
 const PFAD_SPIELSTAND_WERTE: String = "res://assets/data/spielstand/spielstand_werte.json"
 const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
+## Erste Auftrags-ID der Anzeigeart-Abfrage. Die Ladepipeline zählt ab 1 mit eigenem Zähler; die Abfrage läuft zugleich
+## und darf ihre IDs nicht treffen, weil der Adapter nur über die ID zuordnet.
+const UMGEBUNG_ERSTE_AUFTRAG_ID: int = 1_000_000
 ## Szene des Ladebildschirms (einstieg/003); der Host hängt sie beim echten Spielstart als Kind an.
 const LADEBILDSCHIRM_SZENE: PackedScene = preload("res://src/anzeige/einstieg/ladebildschirm.tscn")
 ## Fehlerart: Eine Pflichtdatei der Hauptszene fehlt ([member Ergebnis.fehler_grund]: "Datei fehlt: <pfad>").
@@ -180,6 +183,8 @@ class Ergebnis extends RefCounted:
 	var startweg_nach_aufrufe: int = 0
 	## Einstieg des Produktionsstarts (einstieg/006 Zusatz); hängt am Ladebildschirm, `null` ohne `systeme_starten`.
 	var einstieg: Einstieg = null
+	## `func() -> bool`: die Anzeigeart ist beantwortet; `null` ohne Einstieg.
+	var anzeigeart_bekannt: Callable = Callable()
 	## Gründung der Brücke, gebunden an Adapter und Uhr des Starts; `null` ohne [member Eingaben.gruendung].
 	var gruendung: HostGruendung = null
 	## Quellen-Adapter von Brennpunkte über dem Register des Hauptverlaufs (einstieg/006); `null` vor dem Start.
@@ -540,6 +545,7 @@ func _process(_delta: float) -> void:
 	# Platz für Story 016: Drossel-Fenster.
 	_luecke_und_fristen()
 	_kern_scheibe()
+	_einstieg_anzeigeart_melden()
 	_einstieg_live_melden()
 	_takt_anwenden()
 
@@ -583,6 +589,14 @@ func _platz_frist_lesen() -> int:
 	if daten is Dictionary and (daten as Dictionary).get("platz_frist_ms") is float:
 		return maxi(0, int((daten as Dictionary)["platz_frist_ms"]))
 	return 0
+
+
+## Meldet dem Einstieg, dass die Anzeigeart beantwortet ist (er verteilt ein wartendes Ladeergebnis dann); ohne Wartenden ohne Wirkung.
+func _einstieg_anzeigeart_melden() -> void:
+	if _start_ergebnis == null or _start_ergebnis.einstieg == null or not _start_ergebnis.anzeigeart_bekannt.is_valid():
+		return
+	if _start_ergebnis.anzeigeart_bekannt.call():
+		_start_ergebnis.einstieg.anzeigeart_gemeldet()
 
 
 ## Meldet dem Einstieg einmal, dass der Kern Live ist (einstieg/005; der Einstieg fragt den Kern nie selbst).
@@ -737,6 +751,17 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	e.einstieg = Einstieg.new()
 	# Ein Programmfehler des Einstiegs ist im Host nur sichtbar (Programmfehler-Merker, push_error), er bricht den Start nicht ab.
 	e.einstieg.assert_bei_fehler = false
+	# Tab oder App kommt aus der Anzeigeart des Spielstands (GDD Regel 18); bis zur Antwort wartet der Einstieg.
+	if e.adapter != null and e.spielstand != null:
+		var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(e.adapter, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
+		e.einstieg.ist_app_quelle = func() -> bool: return umgebung.ist_app
+		e.einstieg.anzeigeart_bekannt_quelle = func() -> bool: return umgebung.anzeigeart_bekannt
+		e.anzeigeart_bekannt = func() -> bool: return umgebung.anzeigeart_bekannt
+		umgebung.pruefen()
+	if eingaben.einstieg_quelle is EinstiegFortschritt:
+		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
+	if e.gruendung != null:
+		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void: e.einstieg.welt_angelegt(ergebnis))
 	e.einstieg.ladebildschirm_verdrahten(bild.beendet)
 	# Ohne Speicher (nur in Tests der Hauptszene) kommt nie ein Ergebnis; produktiv ist er immer gesetzt.
 	if eingaben.speicher != null:

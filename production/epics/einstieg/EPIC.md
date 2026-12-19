@@ -64,7 +64,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 007 | Einstieg sendet keine Kommandos | Logic | Complete | ADR-0007 |
 | 008 | Installationsanleitung im Tab | UI | Blocked | ADR-0009 |
 | 009 | Startbedingung von Teil 2 | Logic | Blocked | ADR-0005 |
-| 010 | Übernahme nach der Gründung | Integration | Ready | ADR-0002 |
+| 010 | Übernahme nach der Gründung | Integration | Complete | ADR-0002 |
 
 ## Definition of Done
 

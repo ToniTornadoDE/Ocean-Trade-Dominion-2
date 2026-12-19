@@ -9,6 +9,10 @@ extends RefCounted
 
 ## Zustand "Ohne Speicher" nach L10 (GDD States and Transitions).
 const ZUSTAND_OHNE_SPEICHER: StringName = &"ohne_speicher"
+## Zustand "Teil 1" (die Führung selbst ist nicht Teil von einstieg/010).
+const ZUSTAND_TEIL1: StringName = &"teil1"
+## Zustand "Bereit" (Entscheidungs-Oberfläche in Ruhe).
+const ZUSTAND_BEREIT: StringName = &"bereit"
 ## Zustand vor dem Ladeergebnis.
 const ZUSTAND_LADEN: StringName = &"laden"
 
@@ -18,6 +22,10 @@ signal bildschirm_gewaehlt(wahl: Verteilung.Wahl)
 signal bildschirm_gewechselt(bildschirm: Verteilung.Bildschirm)
 ## Der Zustand des Einstiegs hat gewechselt.
 signal zustand_gewechselt(zustand: StringName)
+## Nach der Gründung beginnt Teil 1 (`teil1_fertig` false); die spätere Führung hängt sich hier an. Je Start höchstens einmal.
+signal teil1_beginnt
+## Nach der Gründung ist die Entscheidungs-Oberfläche in Ruhe (`teil1_fertig` true). Je Start höchstens einmal.
+signal ruhe_erreicht
 
 ## `true` in der installierten App, `false` im Tab. Vor dem Ladeergebnis zu setzen.
 var ist_app: bool = false
@@ -32,6 +40,23 @@ var _zustand: StringName = ZUSTAND_LADEN
 var _sheet_offen: bool = false
 var _hinweisband: String = ""
 var _texte: EinstiegTexte = null
+var _folge_bildschirm: Verteilung.Bildschirm = Verteilung.Bildschirm.KEINER
+var _live: bool = false
+var _welt_ok: bool = false
+var _blatt_weg: bool = false
+var _uebernommen: bool = false
+var _welt_gescheitert: bool = false
+var _wartender_code: StringName = &""
+var _wartet_auf_anzeigeart: bool = false
+
+## Quelle von Tab oder App, `func() -> bool` (`true` in der App); der Host setzt sie aus der Anzeigeart des Spielstands.
+## Gilt für das Ladeergebnis und überschreibt dann [member ist_app]. Ohne gültige Quelle bleibt [member ist_app].
+var ist_app_quelle: Callable = Callable()
+## `func() -> bool`: die Anzeigeart ist beantwortet. Ist sie es beim Ladeergebnis noch nicht, wartet der Einstieg mit der
+## Verteilung auf [method anzeigeart_gemeldet] (kein stiller Tab). Ohne gültige Quelle gilt sie als bekannt.
+var anzeigeart_bekannt_quelle: Callable = Callable()
+## Eigenabschnitt mit `teil1_fertig`; der Host setzt ihn. Ohne ihn gilt `teil1_fertig` als false.
+var fortschritt: EinstiegFortschritt = null
 
 
 ## [param texte] sind die festen Texte; ohne Angabe liest der Einstieg `einstieg_texte.json`. Fehlen sie, meldet
@@ -52,6 +77,15 @@ func ladebildschirm_verdrahten(beendet: Signal) -> void:
 func auf_ladeergebnis(code: StringName) -> void:
 	if _wahl != null or _programmfehler:
 		return
+	if anzeigeart_bekannt_quelle.is_valid() and not (anzeigeart_bekannt_quelle.call() as bool):
+		_wartender_code = code
+		_wartet_auf_anzeigeart = true
+		return
+	if ist_app_quelle.is_valid():
+		ist_app = ist_app_quelle.call()
+	# Der Spielstand meldet "leer" als L2; im Tab ist es L3 (GDD Regel 2: L2 leer in der App, L3 leer im Tab).
+	if code == &"L2" and not ist_app:
+		code = &"L3"
 	var w: Verteilung.Wahl = Verteilung.waehlen(code, ist_app)
 	if w == null:
 		_programmfehler = true
@@ -62,7 +96,28 @@ func auf_ladeergebnis(code: StringName) -> void:
 	_bildschirm = w.bildschirm
 	_zustand = w.zustand
 	_sheet_offen = w.bildschirm == Verteilung.Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH
+	_folge_bildschirm = w.folge_bildschirm
 	bildschirm_gewaehlt.emit(w)
+
+
+## Meldet, dass die Anzeigeart (Tab oder App) beantwortet ist. Wartete ein Ladeergebnis darauf, wird es jetzt verteilt.
+func anzeigeart_gemeldet() -> void:
+	if not _wartet_auf_anzeigeart:
+		return
+	_wartet_auf_anzeigeart = false
+	auf_ladeergebnis(_wartender_code)
+
+
+## Verlässt die Installationsanleitung (L3, Tab) mit "Im Browser probieren": Zustand Gründung, Gründungsblatt.
+## Liefert `false`, wenn die Anleitung nicht steht.
+func anleitung_verlassen() -> bool:
+	if _zustand != &"anleitung":
+		return false
+	_zustand = &"gruendung"
+	_bildschirm = Verteilung.Bildschirm.GRUENDUNGSBLATT
+	zustand_gewechselt.emit(_zustand)
+	bildschirm_gewechselt.emit(_bildschirm)
+	return true
 
 
 ## `true`, sobald der Einstieg einen Bildschirm gewählt hat.
@@ -95,29 +150,55 @@ func hinweisband() -> String:
 	return _hinweisband
 
 
-## Schließt das Sheet "Speichern nicht möglich" (L10) und zeigt das Gründungsblatt. Liefert `false`, wenn kein Sheet offen ist.
-## Nach [method kern_ist_live] ist das Sheet nie offen ([method kern_ist_live] verlangt es geschlossen); der Aufruf ändert dann nichts.
+## Schließt das Sheet "Speichern nicht möglich" und zeigt den Folgebildschirm (L10: das Gründungsblatt; nach einem
+## gescheiterten Schreiben der neuen Welt: der Ladebildschirm mit Hinweisband). Liefert `false`, wenn kein Sheet offen ist.
+## Hat der Host Live schon bei offenem Sheet gemeldet ([method kern_ist_live]), gilt die Meldung jetzt (Reihenfolge-Regel).
 func sheet_schliessen() -> bool:
 	if not _sheet_offen or _wahl == null:
 		return false
 	_sheet_offen = false
-	_bildschirm = _wahl.folge_bildschirm
+	_bildschirm = _folge_bildschirm
+	if _zustand == ZUSTAND_OHNE_SPEICHER and _welt_gescheitert:
+		_hinweisband = _texte.hinweisband_ohne_speicher if _texte != null else ""
 	bildschirm_gewechselt.emit(_bildschirm)
+	_uebernehmen_pruefen()
 	return true
 
 
 ## Meldet, dass der Kern nach der Gründung in Live ist (der Host meldet es der Darstellung; der Einstieg fragt den Kern nie).
 ## Nach L10 und geschlossenem Sheet geht der Einstieg in "Ohne Speicher": Karte mit Hinweisband, bis zum Neuladen.
-## Liefert `true`, wenn der Zustand wechselte.
+## Nach "leer" (L2) übernimmt er, sobald auch die Welt bestätigt ([method welt_angelegt]) und das Blatt abgeglitten ist
+## ([method gruendung_blatt_abgeglitten]). Eine Meldung bei offenem Sheet bleibt vorgemerkt. Liefert `true`, wenn der Zustand wechselte.
 func kern_ist_live() -> bool:
-	if _wahl == null or _wahl.folge_zustand != ZUSTAND_OHNE_SPEICHER or _sheet_offen or _zustand == ZUSTAND_OHNE_SPEICHER:
-		return false
-	_zustand = ZUSTAND_OHNE_SPEICHER
-	_bildschirm = Verteilung.Bildschirm.KARTE
-	_hinweisband = _texte.hinweisband_ohne_speicher if _texte != null else ""
-	zustand_gewechselt.emit(_zustand)
-	bildschirm_gewechselt.emit(_bildschirm)
-	return true
+	_live = true
+	return _uebernehmen_pruefen()
+
+
+## Meldet das Ergebnis des Anlegens der neuen Welt (`welt_angelegt` von [SpielstandGruendung]): `ok` und `nicht_verfuegbar`
+## merken die Bestätigung (bei `nicht_verfuegbar` geht der Kern nach ADR-0002 §16 sofort nach Live); nach der Übernahme
+## ändert sich nichts mehr; `gescheitert` zeigt das Sheet "Speichern nicht möglich", danach den Ladebildschirm mit Hinweisband,
+## und kein Bedienelement öffnet das Gründungsblatt bis zum Neuladen. `woanders_geoeffnet` regelt der Spielstand (Sperre),
+## nicht der Einstieg.
+func welt_angelegt(ergebnis: StringName) -> void:
+	if _wahl == null or _uebernommen:
+		return
+	if ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar":
+		_welt_ok = true
+		_uebernehmen_pruefen()
+	elif ergebnis == &"gescheitert" and not _welt_gescheitert and _zustand != ZUSTAND_OHNE_SPEICHER:
+		_welt_gescheitert = true
+		_zustand = ZUSTAND_OHNE_SPEICHER
+		_sheet_offen = true
+		_folge_bildschirm = Verteilung.Bildschirm.LADEBILDSCHIRM
+		_bildschirm = Verteilung.Bildschirm.SHEET_SPEICHERN_NICHT_MOEGLICH
+		zustand_gewechselt.emit(_zustand)
+		bildschirm_gewechselt.emit(_bildschirm)
+
+
+## Meldet, dass das Gründungsblatt nach der Bestätigung abgeglitten ist (die Oberfläche von Reederei-Identität ruft es).
+func gruendung_blatt_abgeglitten() -> void:
+	_blatt_weg = true
+	_uebernehmen_pruefen()
 
 
 ## `true`, wenn ein Bedienelement das Gründungsblatt öffnen darf: nie ohne Ladeergebnis, nie bei offenem Sheet
@@ -133,4 +214,33 @@ func gruendungsblatt_oeffnen() -> bool:
 	_sheet_offen = false
 	_bildschirm = Verteilung.Bildschirm.GRUENDUNGSBLATT
 	bildschirm_gewechselt.emit(_bildschirm)
+	return true
+
+
+# Wechselt, sobald alle Bedingungen gelten; `true`, wenn der Zustand wechselte.
+func _uebernehmen_pruefen() -> bool:
+	if _wahl == null or not _live or _sheet_offen or _uebernommen or _welt_gescheitert:
+		return false
+	if _wahl.folge_zustand == ZUSTAND_OHNE_SPEICHER:
+		_uebernommen = true
+		_zustand = ZUSTAND_OHNE_SPEICHER
+		_bildschirm = Verteilung.Bildschirm.KARTE
+		_hinweisband = _texte.hinweisband_ohne_speicher if _texte != null else ""
+		zustand_gewechselt.emit(_zustand)
+		bildschirm_gewechselt.emit(_bildschirm)
+		return true
+	if _zustand != &"gruendung" or not _welt_ok or not _blatt_weg:
+		return false
+	_uebernommen = true
+	_bildschirm = Verteilung.Bildschirm.KARTE
+	if fortschritt != null and not fortschritt.teil1_fertig():
+		_zustand = ZUSTAND_TEIL1
+		zustand_gewechselt.emit(_zustand)
+		bildschirm_gewechselt.emit(_bildschirm)
+		teil1_beginnt.emit()
+	else:
+		_zustand = ZUSTAND_BEREIT
+		zustand_gewechselt.emit(_zustand)
+		bildschirm_gewechselt.emit(_bildschirm)
+		ruhe_erreicht.emit()
 	return true
