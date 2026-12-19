@@ -33,7 +33,7 @@ Dieses Epic baut unter `src/systeme/identitaet/` das Fachsystem, das bei der Anl
 | 003 | Hausfarben-Daten, Schlüsselliste `hausfarben` und `name_max` | Logic | Ready | ADR-0004 |
 | 004 | Lesesicht mit `hausfarbe_hex`, Rückfall Minze und entferntem Heimathafen | Logic | Ready | ADR-0004, ADR-0005, ADR-0001 |
 | 005 | Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf | Integration | Ready | ADR-0005, ADR-0001, ADR-0006, ADR-0008 |
-| 006 | Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen | Logic | Ready | ADR-0011 |
+| 006 | Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen | Logic | Complete | ADR-0011 |
 | 007 | Namensformeln `name_live`, `name_normalisiert`, `name_gueltig` | Logic | Ready | ADR-0011 |
 | 008 | Zustand des Gründungsblatts (headless) | Logic | Ready | ADR-0007, ADR-0011 |
 | 009 | Szene des Gründungsblatts: Layout, Tupfen, Bewegung | UI | Ready | ADR-0007, ADR-0009 |

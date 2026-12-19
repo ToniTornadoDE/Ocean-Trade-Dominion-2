@@ -1,12 +1,12 @@
 # Story 006: Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt durch `/create-stories identitaet`)
+> **Last Updated**: 2026-12-19 (dev-story: umgesetzt, In Review; angelegt durch `/create-stories identitaet`)
 
 ## Context
 
@@ -32,9 +32,9 @@ Godot 4.7.2 hat weder Normalisierung noch Casefolding (ADR-0011, geprüft headle
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Werkzeug und Datei.** `tools/unicode/tabellen_erzeugen.py` schreibt `assets/data/text/unicode_namen.json` mit Kopf `unicode_version` (von Python gemeldet), Codepunkten als Ganzzahlen und den Tabellen für Zerlegung, `ccc`, Zusammensetzung (auch mit Ergebnis außerhalb U+017F, etwa e + U+0323 → U+1EB9) und Casefolding; die Ladeprüfung weist fehlenden Kopf oder falsche Form ab.
-- [ ] **AC-2 Gleich mit Python (ADR-0011 T2).** `nfc`, `casefold` und `vergleichsform` stimmen mit einer erzeugten Referenzdatei unter `tests/unit/identitaet/` überein: jedes erlaubte Zeichen allein, jedes Paar Grundzeichen + Akzent, jede Folge Grundzeichen + zwei Akzente.
-- [ ] **AC-3 Validierungsfälle.** `laenge("e" + U+0301)` = 1; `vergleichsform("Straße")` = `vergleichsform("STRASSE")`; `vergleichsform("Nordlicht's")` = `vergleichsform("Nordlicht’s")`; `erlaubt` ist wahr für „ł“, U+0301, „’“ und falsch für „Ж“, 🚢, Zeilenumbruch und Tab.
+- [x] **AC-1 Werkzeug und Datei.** `tools/unicode/tabellen_erzeugen.py` schreibt `assets/data/text/unicode_namen.json` mit Kopf `unicode_version` (von Python gemeldet), Codepunkten als Ganzzahlen und den Tabellen für Zerlegung, `ccc`, Zusammensetzung (auch mit Ergebnis außerhalb U+017F, etwa e + U+0323 → U+1EB9) und Casefolding; die Ladeprüfung weist fehlenden Kopf oder falsche Form ab.
+- [x] **AC-2 Gleich mit Python (ADR-0011 T2).** `nfc`, `casefold` und `vergleichsform` stimmen mit einer erzeugten Referenzdatei unter `tests/unit/identitaet/` überein: jedes erlaubte Zeichen allein, jedes Paar Grundzeichen + Akzent, jede Folge Grundzeichen + zwei Akzente.
+- [x] **AC-3 Validierungsfälle.** `laenge("e" + U+0301)` = 1; `vergleichsform("Straße")` = `vergleichsform("STRASSE")`; `vergleichsform("Nordlicht's")` = `vergleichsform("Nordlicht’s")`; `erlaubt` ist wahr für „ł“, U+0301, „’“ und falsch für „Ж“, 🚢, Zeilenumbruch und Tab.
 
 ---
 
@@ -54,9 +54,9 @@ Godot 4.7.2 hat weder Normalisierung noch Casefolding (ADR-0011, geprüft headle
 
 ## Files
 
-- `tools/unicode/tabellen_erzeugen.py` (neu)
-- `assets/data/text/unicode_namen.json` (neu, erzeugt)
-- `src/systeme/identitaet/unicode_namen.gd` (neu)
+- `tools/unicode/tabellen_erzeugen.py` (neu; `--referenz` schreibt auch die Referenzdatei)
+- `assets/data/text/unicode_namen.json` (neu, erzeugt, 22,5 KB, Unicode 15.1.0 von Python 3.13.5)
+- `src/systeme/identitaet/unicode_namen.gd`, `src/systeme/identitaet/unicode_tabellen.gd` (neu; Tabellen und Klasse-A-Prüfung)
 - `tests/unit/identitaet/unicode_namen_test.gd` (neu), `tests/unit/identitaet/unicode_namen_referenz.json` (neu, erzeugt)
 
 ---
@@ -73,7 +73,7 @@ Godot 4.7.2 hat weder Normalisierung noch Casefolding (ADR-0011, geprüft headle
 **Required evidence**:
 - Logic: `tests/unit/identitaet/unicode_namen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 27 Tests grün (0,8 s); Rot-Proben: Sortierung nach `ccc` abgeschaltet 6 Failures, Apostroph-Faltung abgeschaltet 1 Failure, leerer Tabellen-Ersatz statt Fehler 5 Failures, danach grün
 
 ---
 
@@ -81,3 +81,18 @@ Godot 4.7.2 hat weder Normalisierung noch Casefolding (ADR-0011, geprüft headle
 
 - Depends on: `production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md`
 - Unlocks: Story 007
+
+---
+
+## Completion Notes
+
+- Modul `UnicodeNamen` (statische Funktionen `erlaubt`, `nfd`, `nfc`, `casefold`, `vergleichsform`, `laenge`) und `UnicodeTabellen` (unveränderliche Daten, `aus_text` prüft Kopf und Form als Klasse A, Fehler benennt den Schlüssel). Jede Funktion nimmt die Tabellen als letzten Parameter; ohne Angabe gilt `UnicodeNamen.standard_setzen(...)` oder beim ersten Gebrauch die Datei (`push_error` und leere Tabellen, wenn die Prüfung sie abweist).
+- AC-2: Die Referenzdatei (`tests/unit/identitaet/unicode_namen_referenz.json`, 3 MB) enthält je Fall die Ausgaben von `nfc`, `casefold` und `vergleichsform`; der Test erzeugt die Eingaben in derselben Reihenfolge. Umfang: jedes erlaubte Zeichen allein, jedes Paar Grundzeichen + Akzent (alle erlaubten Nicht-Akzente mal alle 112 Akzente), jede Folge Grundzeichen + zwei Akzente für die 52 ASCII-Buchstaben mit allen Akzenten, die an einer Zerlegung oder Zusammensetzung beteiligt sind. Bewusst nicht „alle Grundzeichen mal alle Akzente zum Quadrat“ (rund 5 Mio. Fälle).
+- Abweichung vom Story-Text: ADR-0011 nennt `assets/data/text/`, ADR-0004 §1 nennt `assets/data/texte/`; es gilt ADR-0011.
+- Zusatz: ẞ (U+1E9E) steht im Casefolding, obwohl es nicht zum Vorrat gehört (ADR-0011 §3).
+- Hinweis: `tests/unit/identitaet/identitaet_hausfarben_daten_test.gd` (identitaet/003, Bahn U) hatte beim Lauf einen Failure (`test_fehlende_oder_falsch_getypte_liste_wird_abgelehnt`); er gehört nicht zu dieser Story.
+- Review-Korrektur (2026-12-19): Kein stiller Rückfall. `UnicodeNamen` liest keine Datei mehr; `UnicodeNamen.laden(text)` liefert die `UnicodeTabellen.Pruefung` an den Aufrufer und setzt die Standardtabellen nur bei Erfolg. Der Start (Host oder Startprüfung, Story 007 hängt sich dort an) muss `laden` mit dem Text von `UnicodeNamen.PFAD_TABELLEN` rufen und bei `not ok()` mit einem Startfehler abbrechen (Klasse A, ADR-0004). Ohne gültige Tabellen: `push_error` und unbrauchbare Werte (`erlaubt` falsch, `laenge` -1, Text leer), nie ein leerer Vorrat.
+- Referenzdatei jetzt 329 KB: `einzeln` im Klartext, `paare` (alle 29232) und `folgen` (13 Grundzeichen mal 29 mal 29 Akzente) als FNV-1a-Werte; Testlaufzeit der Suite 0,8 s. Werkzeug bricht ab, wenn Python nicht Unicode 15.1.0 meldet.
+- ADR-0011 gegen den Code: `erlaubt`, `nfc`, `casefold`, `vergleichsform`, `laenge` wie in §1 (zusätzlich `nfd`); NFC nach §2 mit Zusammensetzungen außerhalb U+017F; Casefolding C und F nach §3 (Python `str.casefold`, ohne T-Regeln); Tabellen, Kopf, Ganzzahlen nach §4; §6 Apostrophfaltung vor dem Casefolding. Abweichungen: (1) ADR-0004-Lader hat einen eigenen Ergebnistyp (`UnicodeTabellen.Pruefung` mit Schlüsselnamen) statt `Verstoss`-Protokoll, weil die Datei nicht Teil des Regeldaten-Laders ist; (2) §5 (KI-Namen in `vergleichsform` beim Laden) bleibt Story 007; (3) die Folgen mit zwei Akzenten decken 13 Grundzeichen ab, nicht alle (ADR T2 nennt „jede Folge“; vollständig wären rund 5 Mio. Fälle).
+
+Abschluss (Koordinator, 2026-12-19): Unabhängiges Review CHANGES REQUESTED (stiller Rückfall auf leere Tabellen bei Ladefehler); behoben: `UnicodeNamen.laden` liefert das Prüfergebnis an den Aufrufer, ohne gültige Tabellen liefern alle Funktionen unbrauchbare Werte (`laenge` -1), Rot-Probe gesehen. Referenzdatei auf 329 KB verkleinert (FNV-1a für Paare und Folgen), Werkzeug bricht ohne Unicode 15.1.0 ab. Nachlauf: `unicode_namen_test.gd` 27 grün. Offen: Startfehler beim Laden der Tabellen im Host (Story 007), KI-Namen in `vergleichsform` (ADR-0011 §5, Story 007), T2-Referenz deckt bei zwei Akzenten 13 Grundzeichen statt aller ab. Status Complete.
