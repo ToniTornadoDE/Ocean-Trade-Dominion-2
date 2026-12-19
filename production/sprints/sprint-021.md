@@ -1,4 +1,6 @@
-# Sprint 21 — 2027-09-20 to 2027-10-03
+# Sprint 21 — 2026-12-16 to 2026-12-22
+
+> **Daten:** Ab Sprint 21 echte Kalenderdaten (Nutzerentscheidung 2026-12-19). Die Papierdaten waren 2027-09-20 bis 2027-10-03; sie entstanden, weil jeder Sprint zwei Wochen auf Sprint 1 (2026-12-14) addierte. Sprint 1 bis 20 behalten ihre Papierdaten; real liefen sie vom 2026-12-12 bis 2026-12-16. Folgesprints beginnen am Tag nach dem Ende des Vorgängers und dauern höchstens eine Woche.
 
 > **PR-SPRINT:** übersprungen, Lean mode (`review_mode: lean`).
 > **Milestone, Risk Register:** fehlen weiter (wie in Sprint 20). Kein Ordner `production/milestones/`: Planung allein nach dem Story-Vorrat. Risiken nur aus dem Sprintinhalt bewertet.

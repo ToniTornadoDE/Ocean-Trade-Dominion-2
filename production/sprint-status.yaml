@@ -77,10 +77,13 @@
 #   end: "2027-05-16"
 sprint: 21
 goal: "Beweislücke vor Prüfpunkt A schließen: Determinismus durch den echten Kern über Live, Nachholen, Laden und Fork mit allen produktiven Systemen samt E2E-Kette bis zum Erlös (simulationskern-066), vorher Engpass holt die WirtschaftApi über das Register, auch im Fork (engpass-037); Laden mit Öffnen stellt den Besuch fest (simulationskern-065); dazu geplante Zeit verschobener Einträge und Diagnose folgeplan_verlegung_verworfen (simulationskern-063, -064), Messbau mit Klasse-B-Werten und Kostensonde (host-027); Epic Einstieg mit /create-epics und /create-stories; Control Manifest neu; keine Gerätestories, höchstens eine optionale Gerätesitzung S21-G am Sprintende."
-start: "2027-09-20"
-end: "2027-10-03"
+# Echte Daten ab Sprint 21 (Nutzerentscheidung 2026-12-19). Sprint 1 bis 20 behalten ihre
+# Papierdaten (je zwei Wochen ab 2026-12-14); real liefen sie vom 2026-12-12 bis 2026-12-16.
+# Papierdaten von Sprint 21: 2027-09-20 bis 2027-10-03.
+start: "2026-12-16"
+end: "2026-12-22"
 generated: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-19"
 
 stories:
   - id: "simulationskern-005"
