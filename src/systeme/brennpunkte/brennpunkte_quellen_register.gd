@@ -77,9 +77,23 @@ func lage(linie: int) -> StringName:
 	return LAGEN[ls.lage] if ls.lage < LAGEN.size() else &""
 
 
-## Teile der Schwere „Linie aus dem Takt“: keine Lesesicht trägt sie bisher, daher leer.
-func takt_teile(_linie: int) -> Array[int]:
-	return []
+## Teile der Schwere „Linie aus dem Takt“: je Richtung `teil_mittel`, `teil_frueh` und `teil_still` aus den Taktdaten
+## der [LinienSicht] (Reihenfolge: Hin mittel, früh, still; Zurück mittel, früh, still). Leer für eine unbekannte Linie,
+## ohne Liniennetz-Sicht und bei unbekannter Stufe (`takt_s` fehlt). Die Formeln stehen in [BrennpunkteFormeln].
+func takt_teile(linie: int) -> Array[int]:
+	var ergebnis: Array[int] = []
+	var netz: LiniennetzLesesicht = _netz()
+	var ls: LiniennetzLesesicht.LinienSicht = null if netz == null else netz.linie(linie)
+	if ls == null or ls.takt_s == LiniennetzLesesicht.KEINE:
+		return ergebnis
+	# Wegwerfzähler: Die Divisoren sind positiv (`takt_s` > 0, Grenze > 0); der Zähler des Kerns bleibt unberührt.
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	var t_jetzt: int = netz.gueltig_ab_s
+	_richtung_teile(ergebnis, ls, ls.abstaende_summe_hin, ls.abstaende_anzahl_hin, ls.abstand_kleinster_hin,
+			ls.letzte_abfahrt_hin, t_jetzt, fehler)
+	_richtung_teile(ergebnis, ls, ls.abstaende_summe_zurueck, ls.abstaende_anzahl_zurueck, ls.abstand_kleinster_zurueck,
+			ls.letzte_abfahrt_zurueck, t_jetzt, fehler)
+	return ergebnis
 
 
 func bezugskapazitaet(linie: int) -> int:
@@ -130,6 +144,18 @@ func kai_wartende(linie: int, hafen: int) -> int:
 ## Namen der Lagen in der Reihenfolge von `LageUrteil.Lage` (IM_TAKT, HINKT, UNTERBESETZT, WIRD_GEMESSEN,
 ## OHNE_SCHIFFE).
 const LAGEN: Array[StringName] = [&"im_takt", &"hinkt", &"unterbesetzt", &"wird_gemessen", &"ohne_schiffe"]
+
+
+func _richtung_teile(ziel: Array[int], ls: LiniennetzLesesicht.LinienSicht, summe: int, anzahl: int,
+		kleinster: int, letzte_abfahrt: int, t_jetzt: int, fehler: Fehlerzaehler) -> void:
+	ziel.append(BrennpunkteFormeln.teil_mittel(summe, anzahl, ls.abstaende_fenster_n, ls.takt_s,
+			ls.lage_schwelle_pm, fehler))
+	# `teil_frueh` braucht nur das Minimum des Fensters; ein leeres Fenster (`KEINE`) ergibt eine leere Liste.
+	var minimum: Array[int] = []
+	if kleinster != LiniennetzLesesicht.KEINE:
+		minimum.append(kleinster)
+	ziel.append(BrennpunkteFormeln.teil_frueh(minimum, ls.takt_s, ls.lage_schwelle_pm, fehler))
+	ziel.append(BrennpunkteFormeln.teil_still(t_jetzt, letzte_abfahrt, ls.takt_s, fehler))
 
 
 func _netz() -> LiniennetzLesesicht:

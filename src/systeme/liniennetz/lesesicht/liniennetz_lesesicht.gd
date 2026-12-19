@@ -3,7 +3,8 @@
 ##
 ## Unveränderliche Sicht aus Werten: je Linie [LinienSicht] mit `quelle`, `besitzer`, `haefen`,
 ## `status`, `takt_h`, `abfahrten_je_tag`, `ist_abstand_h` je Richtung, `lage`, `lage_grund`,
-## `frei_ab` je Richtung, `schiffe_bedarf` und `schiffe_bedarf_je_stufe`; je Hafen die anlaufenden
+## `frei_ab` je Richtung, `schiffe_bedarf` und `schiffe_bedarf_je_stufe` sowie die Taktdaten für Brennpunkte (`takt_s`,
+## je Richtung Abstandsfenster, Summe, Anzahl, kleinster Abstand und letzte Abfahrt, dazu N und Schwelle); je Hafen die anlaufenden
 ## Linien. Die Sicht hält keine Referenz auf Zustandsobjekte: Beim Bau werden alle Werte berechnet
 ## und Listen kopiert, jeder Zugriff liefert eine neue Kopie. Der Bau liest nur und ruft nichts mit
 ## Wirkung: kein Schreiben in den Zustand, kein Fehlerzähler des Kerns, kein Zufallsindex. Die
@@ -48,6 +49,32 @@ class LinienSicht:
 	var schiffe_bedarf: int = KEINE
 	## Bedarf je Stufe in der Reihenfolge von `takt_stufen_s`; leer bei Fehler der Umlaufquelle.
 	var schiffe_bedarf_je_stufe: Array[int] = []
+	## Takt der Stufe in Sekunden, `KEINE` bei unbekannter Stufe (Story 030, B29).
+	var takt_s: int = KEINE
+	## `abstaende_fenster` (N) der Regeldaten: Länge des vollen Fensters.
+	var abstaende_fenster_n: int = 0
+	## `lage_schwelle_pm` der Regeldaten in Promille.
+	var lage_schwelle_pm: int = 0
+	## Fenster der gefahrenen Abstände `HIN` in Sekunden, älteste zuerst (Kopie).
+	var abstaende_hin: Array[int] = []
+	## Fenster der gefahrenen Abstände `ZURUECK` in Sekunden, älteste zuerst (Kopie).
+	var abstaende_zurueck: Array[int] = []
+	## Summe des Fensters `HIN` in Sekunden, 0 bei leerem Fenster.
+	var abstaende_summe_hin: int = 0
+	## Summe des Fensters `ZURUECK` in Sekunden, 0 bei leerem Fenster.
+	var abstaende_summe_zurueck: int = 0
+	## Zahl der Abstände im Fenster `HIN`.
+	var abstaende_anzahl_hin: int = 0
+	## Zahl der Abstände im Fenster `ZURUECK`.
+	var abstaende_anzahl_zurueck: int = 0
+	## Kleinster Abstand `HIN` in Sekunden, `KEINE` bei leerem Fenster.
+	var abstand_kleinster_hin: int = KEINE
+	## Kleinster Abstand `ZURUECK` in Sekunden, `KEINE` bei leerem Fenster.
+	var abstand_kleinster_zurueck: int = KEINE
+	## Spielzeit der letzten Abfahrt `HIN` in Sekunden, `KEINE` bis zur ersten.
+	var letzte_abfahrt_hin: int = KEINE
+	## Spielzeit der letzten Abfahrt `ZURUECK` in Sekunden, `KEINE` bis zur ersten.
+	var letzte_abfahrt_zurueck: int = KEINE
 
 
 	## Tiefe Kopie (die Listen sind neu).
@@ -67,6 +94,19 @@ class LinienSicht:
 		k.frei_ab_zurueck = frei_ab_zurueck
 		k.schiffe_bedarf = schiffe_bedarf
 		k.schiffe_bedarf_je_stufe = schiffe_bedarf_je_stufe.duplicate()
+		k.takt_s = takt_s
+		k.abstaende_fenster_n = abstaende_fenster_n
+		k.lage_schwelle_pm = lage_schwelle_pm
+		k.abstaende_hin = abstaende_hin.duplicate()
+		k.abstaende_zurueck = abstaende_zurueck.duplicate()
+		k.abstaende_summe_hin = abstaende_summe_hin
+		k.abstaende_summe_zurueck = abstaende_summe_zurueck
+		k.abstaende_anzahl_hin = abstaende_anzahl_hin
+		k.abstaende_anzahl_zurueck = abstaende_anzahl_zurueck
+		k.abstand_kleinster_hin = abstand_kleinster_hin
+		k.abstand_kleinster_zurueck = abstand_kleinster_zurueck
+		k.letzte_abfahrt_hin = letzte_abfahrt_hin
+		k.letzte_abfahrt_zurueck = letzte_abfahrt_zurueck
 		return k
 
 
@@ -156,9 +196,11 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 	ls.status = l.status
 	ls.ist_abstand_h_hin = _stunden(AbstandsFenster.ist_abstand_s(l.hin.abstaende, fehler), fehler)
 	ls.ist_abstand_h_zurueck = _stunden(AbstandsFenster.ist_abstand_s(l.zurueck.abstaende, fehler), fehler)
+	_taktdaten(ls, l, regeldaten)
 	var takt: Taktstufen.Ergebnis = stufen.takt_s(l.takt_stufe)
 	if not takt.ok:
 		return ls
+	ls.takt_s = takt.wert
 	ls.takt_h = _stunden(takt.wert, fehler)
 	ls.abfahrten_je_tag = stufen.abfahrten_je_tag(l.takt_stufe).wert
 	ls.frei_ab_hin = _frei_ab(l.hin.letzte_abfahrt, takt.wert, t_jetzt)
@@ -174,6 +216,26 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 		ls.schiffe_bedarf_je_stufe = bedarf.schiffe_bedarf_je_stufe(umlauf)
 		ls.schiffe_bedarf = SchiffeBedarf.bedarf(umlauf, takt.wert)
 	return ls
+
+
+# Taktdaten für die Takt-Teile der Brennpunkte (Story 030): je Richtung Fenster, Summe, Anzahl, kleinster Abstand und
+# letzte Abfahrt, dazu N und Schwelle der Regeldaten. Nur Kopien und Ganzzahlen.
+static func _taktdaten(ls: LinienSicht, l: Linie, regeldaten: LiniennetzRegeldaten) -> void:
+	ls.abstaende_fenster_n = regeldaten.abstaende_fenster()
+	ls.lage_schwelle_pm = regeldaten.lage_schwelle_pm()
+	ls.abstaende_hin = l.hin.abstaende.duplicate()
+	ls.abstaende_zurueck = l.zurueck.abstaende.duplicate()
+	ls.abstaende_anzahl_hin = ls.abstaende_hin.size()
+	ls.abstaende_anzahl_zurueck = ls.abstaende_zurueck.size()
+	for a: int in ls.abstaende_hin:
+		ls.abstaende_summe_hin += a
+		ls.abstand_kleinster_hin = a if ls.abstand_kleinster_hin == KEINE else mini(ls.abstand_kleinster_hin, a)
+	for a: int in ls.abstaende_zurueck:
+		ls.abstaende_summe_zurueck += a
+		ls.abstand_kleinster_zurueck = a if ls.abstand_kleinster_zurueck == KEINE \
+				else mini(ls.abstand_kleinster_zurueck, a)
+	ls.letzte_abfahrt_hin = l.hin.letzte_abfahrt
+	ls.letzte_abfahrt_zurueck = l.zurueck.letzte_abfahrt
 
 
 # `frei_ab = max(t_jetzt, letzte_abfahrt + takt_s)`; bei `KEINE` gilt `t_jetzt`.
