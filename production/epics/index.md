@@ -13,7 +13,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 27 stories (26 Complete, 1 Ready) | Ready |
 | [Liniennetz und Takt](liniennetz/EPIC.md) | Core | liniennetz | design/gdd/liniennetz-und-takt.md | 29 stories (28 Complete, 1 Ready) | Ready |
 | [Fracht und Nachfrage](fracht/EPIC.md) | Core | fracht | design/gdd/fracht-und-nachfrage.md | 31 stories (30 Complete, 1 In Progress) | Ready |
-| [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 36 stories (35 Complete, 1 Ready) | Ready |
+| [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 36 stories (36 Complete) | Ready |
 | [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 37 stories (37 Complete) | Ready |
 | [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 29 stories (29 Complete) | Ready |
 | [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | 16 stories (16 Complete) | Ready |
