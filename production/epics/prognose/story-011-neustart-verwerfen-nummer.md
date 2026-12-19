@@ -80,3 +80,8 @@ Es gibt höchstens einen sichtbaren Lauf. Eine neue Anforderung ersetzt ihn, Sch
 
 - Depends on: `production/epics/prognose/story-010-wartet-und-rueckfall.md`
 - Unlocks: `production/epics/prognose/story-013-abschluss-beim-bestaetigen.md`
+
+
+## Hinweis aus Story 008
+
+Schon umgesetzt: `lauf_anfordern` ersetzt eine noch wartende (unverarbeitete) Anforderung. Hier bleibt das Ersetzen eines laufenden Laufs (GDD Regel 2, ADR-0006 §2).

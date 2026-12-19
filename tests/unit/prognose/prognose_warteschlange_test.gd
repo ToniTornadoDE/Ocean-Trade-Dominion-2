@@ -16,7 +16,7 @@ func test_nummern_steigen_ab_eins() -> void:
 	assert_int(p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"oeffnen")).is_equal(1)
 	assert_int(p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"wahl")).is_equal(2)
 	assert_bool(p.anforderungen_offen()).is_true()
-	assert_int(p.forks_erzeugt()).is_equal(0)
+	assert_int(p.forks_angelegt()).is_equal(0)
 
 
 func test_verarbeiten_ohne_kern_aendert_nichts() -> void:

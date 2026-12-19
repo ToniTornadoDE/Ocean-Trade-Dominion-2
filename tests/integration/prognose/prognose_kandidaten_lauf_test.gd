@@ -1,6 +1,6 @@
 ## Prognose Story 007: AC-1 bis AC-4 gegen die echte Prognose und den echten Kern ([EchterKernAufbau]).
 ## Die Oberfläche (Oberflächen-Double) liefert geprüfte Kandidaten an `lauf_anfordern`; `anforderungen_verarbeiten(kern)`
-## legt die Forks an. Heute legt die Hülle einen Fork je Lauf an (die n + 1 Forks folgen mit Story 008).
+## legt die Forks an.
 extends GdUnitTestSuite
 
 const OBERFLAECHE: GDScript = preload("res://tests/fixtures/prognose/prognose_oberflaechen_double.gd")
@@ -97,11 +97,11 @@ func test_nach_dem_schiffskauf_startet_der_kauf_keinen_lauf_die_schiffszahl_eine
 	var zahl: Array[Kommando] = []
 	zahl.assign(anforderungen[1])
 	var nummer_kauf: int = _starten(&"nach_schiffskauf", kauf)
-	assert_int(_p.forks_erzeugt()).is_equal(0)
+	assert_int(_p.forks_angelegt()).is_equal(0)
 	assert_array(_p.laeufe()).is_empty()
 	var nummer_zahl: int = _starten(&"nach_schiffskauf", zahl)
 	assert_int(nummer_zahl).is_greater(nummer_kauf)
-	assert_int(_p.forks_erzeugt()).is_equal(1)
+	assert_int(_p.forks_angelegt()).is_equal(2)
 	assert_int(_p.laeufe()[0].kandidaten.size()).is_equal(1)
 
 
@@ -111,7 +111,7 @@ func test_kommandos_ohne_prognose_starten_keinen_lauf_und_keinen_fork() -> void:
 	for art: StringName in [&"schiff_kaufen", &"linie_kaufen", &"kai_kaufen", &"region_erschliessen", &"linie_aufloesen"]:
 		nummern.append(_starten(&"brennpunkt", [OBERFLAECHE.kommando(art)] as Array[Kommando]))
 	nummern.append(_starten(&"brennpunkt", [OBERFLAECHE.kommando(TAKT, KI)] as Array[Kommando]))
-	assert_int(_p.forks_erzeugt()).is_equal(0)
+	assert_int(_p.forks_angelegt()).is_equal(0)
 	assert_array(_p.laeufe()).is_empty()
 	assert_bool(_p.anforderungen_offen()).is_false()
 	# Die Nummer wird trotzdem vergeben, streng steigend (ADR-0006 §2).
@@ -120,4 +120,4 @@ func test_kommandos_ohne_prognose_starten_keinen_lauf_und_keinen_fork() -> void:
 
 func test_ohne_kandidaten_vergibt_die_prognose_eine_nummer_und_rechnet_nichts() -> void:
 	assert_int(_starten(&"brennpunkt", [] as Array[Kommando])).is_equal(1)
-	assert_int(_p.forks_erzeugt()).is_equal(0)
+	assert_int(_p.forks_angelegt()).is_equal(0)

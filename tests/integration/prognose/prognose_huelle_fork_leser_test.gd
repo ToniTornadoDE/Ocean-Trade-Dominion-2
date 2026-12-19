@@ -49,7 +49,7 @@ func test_lauf_anfordern_vergibt_nummern_ohne_fork_und_ohne_aenderung() -> void:
 	assert_int(p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"oeffnen")).is_equal(1)
 	assert_int(p.lauf_anfordern(&"linie", _kandidaten(), &"wahl")).is_equal(2)
 	assert_int(p.lauf_anfordern(&"grundsaetze", _kandidaten(), &"zurueck")).is_equal(3)
-	assert_int(p.forks_erzeugt()).is_equal(0)
+	assert_int(p.forks_angelegt()).is_equal(0)
 	assert_array(p.laeufe()).is_empty()
 	assert_str(_a.summe()).is_equal(summe)
 	assert_int(_a.kern.lesesicht_register().log_lesen(0, 1000).size()).is_equal(log_n)
@@ -57,28 +57,46 @@ func test_lauf_anfordern_vergibt_nummern_ohne_fork_und_ohne_aenderung() -> void:
 
 # AC-2: Jedes Bild verarbeitet eine Anforderung, in Aufrufreihenfolge und vor der Scheibe des Hauptverlaufs; Log und
 # Prüfsumme des Hauptverlaufs ändern sich durch die Prognose nicht (die Spielzeit rückt allein durch den Hauptverlauf).
-func test_drei_anforderungen_ergeben_drei_forks_ueber_drei_bilder_vor_der_hauptscheibe() -> void:
+func test_drei_anforderungen_ergeben_je_zwei_forks_ueber_drei_bilder_vor_der_hauptscheibe() -> void:
 	var p: Prognose = _prognose()
-	p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"oeffnen")
-	p.lauf_anfordern(&"linie", _kandidaten(), &"wahl")
-	p.lauf_anfordern(&"grundsaetze", _kandidaten(), &"zurueck")
 	_rueckstand_schaffen()
+	p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"oeffnen")
 	var vorher_s: int = _a.kern.spielzeit_s()
 	_a.kern.bild()
 	assert_int(_a.kern.spielzeit_s()).is_greater(vorher_s)
-	assert_int(p.forks_erzeugt()).is_equal(1)
+	# Ein Kandidat, also Basis-Fork und ein Kandidaten-Fork je Lauf (Story 008).
+	assert_int(p.forks_angelegt()).is_equal(2)
 	assert_int(p.laeufe()[0].start_s).is_equal(vorher_s)
+	_rueckstand_schaffen()
+	p.lauf_anfordern(&"linie", _kandidaten(), &"wahl")
 	_a.kern.bild()
-	assert_int(p.forks_erzeugt()).is_equal(2)
+	assert_int(p.forks_angelegt()).is_equal(4)
+	_rueckstand_schaffen()
+	p.lauf_anfordern(&"grundsaetze", _kandidaten(), &"zurueck")
 	_a.kern.bild()
-	assert_int(p.forks_erzeugt()).is_equal(3)
+	assert_int(p.forks_angelegt()).is_equal(6)
 	var nummern: Array[int] = []
 	var quellen: Array[StringName] = []
 	for lauf: Prognose.Lauf in p.laeufe():
 		nummern.append(lauf.nummer)
 		quellen.append(lauf.quelle)
+	# Der Kandidat dieses Tests hat keine Nutzdaten und fällt im Fork durch: je Lauf lebt nur der Basis-Fork.
 	assert_array(nummern).is_equal([1, 2, 3] as Array[int])
 	assert_array(quellen).is_equal([&"brennpunkt", &"linie", &"grundsaetze"] as Array[StringName])
+	assert_bool(p.anforderungen_offen()).is_false()
+
+
+# GDD Regel 2 (Vorstufe): Eine neue Anforderung ersetzt eine noch wartende; jede bekommt eine Nummer, nur die letzte läuft.
+func test_neue_anforderung_ersetzt_eine_wartende() -> void:
+	var p: Prognose = _prognose()
+	assert_int(p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"oeffnen")).is_equal(1)
+	assert_int(p.lauf_anfordern(&"linie", _kandidaten(), &"wahl")).is_equal(2)
+	assert_int(p.lauf_anfordern(&"grundsaetze", _kandidaten(), &"zurueck")).is_equal(3)
+	_rueckstand_schaffen()
+	_a.kern.bild()
+	assert_int(p.forks_angelegt()).is_equal(2)
+	assert_int(p.laeufe().size()).is_equal(1)
+	assert_int(p.laeufe()[0].nummer).is_equal(3)
 	assert_bool(p.anforderungen_offen()).is_false()
 
 
@@ -91,7 +109,7 @@ func test_hauptverlauf_gleicht_dem_ohne_anforderungen() -> void:
 	_prognose().lauf_anfordern(&"linie", _kandidaten(), &"wahl")
 	_a.live(30, 3)
 	b.live(30, 3)
-	assert_int(_prognose().forks_erzeugt()).is_equal(2)
+	assert_int(_prognose().forks_angelegt()).is_equal(2)
 	assert_str(_a.summe()).is_equal(b.summe())
 	assert_int(_a.kern.lesesicht_register().log_lesen(0, 1000).size()).is_equal(
 			b.kern.lesesicht_register().log_lesen(0, 1000).size())
@@ -110,10 +128,10 @@ func test_anforderung_im_nachholen_bleibt_und_wird_in_live_verarbeitet() -> void
 		_a.kern.bild()
 		n += 1
 	assert_str(String(_a.kern.zustand())).is_equal(String(KernZustand.LIVE))
-	assert_int(p.forks_erzeugt()).is_equal(0)
+	assert_int(p.forks_angelegt()).is_equal(0)
 	assert_bool(p.anforderungen_offen()).is_true()
 	assert_int(_a.abarbeiten()).is_less(1000000)
-	assert_int(p.forks_erzeugt()).is_equal(1)
+	assert_int(p.forks_angelegt()).is_equal(2)
 	assert_bool(_a.kern.arbeit_offen()).is_false()
 	assert_object(_a.kern.rechen_planer().prognose()).is_same(p.rechner())
 
@@ -125,7 +143,7 @@ func test_zweites_bild_erzeugt_keine_weiteren_forks() -> void:
 	_rueckstand_schaffen()
 	_a.kern.bild()
 	_a.kern.bild()
-	assert_int(p.forks_erzeugt()).is_equal(1)
+	assert_int(p.forks_angelegt()).is_equal(2)
 
 
 # AC-3: Der Fork liest seine eigenen Werte; das Register des Hauptverlaufs behält seine.
@@ -173,12 +191,31 @@ func test_fork_adapter_sind_ueber_dem_fork_register_verdrahtet() -> void:
 func test_hoechstens_vier_lauf_forks() -> void:
 	var p: Prognose = _prognose()
 	for i: int in 6:
+		_rueckstand_schaffen()
 		p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"wahl")
-	_rueckstand_schaffen()
-	for i: int in 6:
 		_a.kern.bild()
+	# Die Kandidaten dieses Tests haben keine Nutzdaten und werden im Fork abgelehnt: je Lauf lebt nur der Basis-Fork,
+	# 4 Läufe bleiben, der älteste weicht.
 	assert_int(p.laeufe().size()).is_equal(Prognose.LAUF_FORKS_MAX)
 	assert_int(p.laeufe()[0].nummer).is_equal(3)
+
+
+# Wie oben, aber mit angenommenen Kandidaten: Jeder Lauf hat Basis- und Kandidaten-Fork (2), also bleiben bei
+# höchstens 4 Lauf-Forks nur die zwei jüngsten Läufe.
+func test_hoechstens_vier_lauf_forks_mit_angenommenen_kandidaten() -> void:
+	var p: Prognose = _prognose()
+	for i: int in 6:
+		_rueckstand_schaffen()
+		var k: Kommando = Kommando.new()
+		k.art = Liniennetz.ART_TAKT_SETZEN
+		k.besitzer = SPIELER
+		k.nutzdaten[Liniennetz.NUTZ_LINIE] = EchterKernAufbau.LINIE
+		k.nutzdaten[Liniennetz.NUTZ_STUFE] = 2
+		p.lauf_anfordern(&"brennpunkt", [k] as Array[Kommando], &"wahl")
+		_a.kern.bild()
+	assert_int(p.laeufe().size()).is_equal(2)
+	assert_int(p.laeufe()[0].nummer).is_equal(5)
+	assert_int(p.laeufe()[1].nummer).is_equal(6)
 
 
 # lauf_verwerfen leert die Läufe und die Warteschlange und vergibt keine Nummer.
@@ -203,4 +240,4 @@ func test_fork_kosten_messen() -> void:
 	p.anforderungen_verarbeiten(_a.kern)
 	var us: int = Time.get_ticks_usec() - t0
 	print("FORK_KOSTEN_US ", us)
-	assert_int(p.forks_erzeugt()).is_equal(1)
+	assert_int(p.forks_angelegt()).is_equal(2)

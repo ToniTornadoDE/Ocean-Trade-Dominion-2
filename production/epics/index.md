@@ -20,7 +20,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 20 stories (20 Complete) | Ready |
 | [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | 1 story (1 Complete; Rest: /create-stories) | Ready |
 | [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | Not yet created | Ready |
-| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 21 stories (6 Complete, 14 Ready, 1 Blocked; Manifest 2026-12-16) | Ready |
+| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 21 stories (7 Complete, 13 Ready, 1 Blocked; Manifest 2026-12-16) | Ready |
 | [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 1 story (1 Complete; Rest: /create-stories) | Ready |
 | [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (3 Complete, 9 Ready, 2 Blocked; Manifest 2026-12-16) | Ready |
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | Not yet created | Ready |

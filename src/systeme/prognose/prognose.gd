@@ -3,14 +3,22 @@
 ## Die Prognose ist kein registriertes Fachsystem und hält keinen Simulationszustand und keinen Abschnitt. Sie schreibt
 ## nie in Log, Journal oder Ereignisstrom. [method lauf_anfordern] rechnet und forkt nie im Aufruf; [method
 ## anforderungen_verarbeiten] ruft der Kern zu Beginn von `bild()` vor der Scheibe des Hauptverlaufs.
-## Diese Story legt nur die Hülle an: ein Fork je Anforderung (die n + 1 Forks, den Kandidatenfilter und die Stufen
-## bauen die Stories 007 und 008; die Abschluss-Forks, höchstens 6 zugleich nach ADR-0006 §4, folgen mit Story 008).
-## Ein Fork kostet Zeit, das Fork-Budget kommt mit Story 012: Bis dahin verarbeitet [method anforderungen_verarbeiten]
-## je Bild höchstens [constant ANFORDERUNGEN_JE_BILD] Anforderung, der Rest bleibt in der Warteschlange. Je Fork entstehen die Brennpunkte-Adapter über der Fabrik des Hosts (AC-4).
+## Ein Lauf legt n + 1 Forks vom selben Stand an (Story 008, ADR-0006 §2): einen Basis-Fork ohne Kommando und je
+## Kandidat einen Kandidaten-Fork, in dem das Kandidatenkommando in der Startsekunde über die Kommando-Schnittstelle des
+## eigenen Forks wirkt. Alle Forks eines Laufs ziehen mit demselben [member Lauf.seed]. Höchstens
+## [constant LAUF_FORKS_MAX] Lauf-Forks leben zugleich (ADR-0006 §4). Die Abschluss-Forks (höchstens 6 zugleich) bauen
+## die Stories 013 und 014.
+## Alle n + 1 Forks eines Laufs entstehen im selben Bild aus demselben Stand (ADR-0006 §2, Zeitregel); sie lassen sich
+## nicht auf mehrere Bilder verteilen, ohne dass der Hauptverlauf dazwischen weiterrückt. Das Fork-Budget kommt mit
+## Story 012: Bis dahin verarbeitet [method anforderungen_verarbeiten] je Bild höchstens [constant ANFORDERUNGEN_JE_BILD]
+## Anforderung, der Rest bleibt in der Warteschlange. Je Fork entstehen die Brennpunkte-Adapter über der Fabrik des
+## Hosts (AC-4).
 class_name Prognose
 extends PrognosePort
 
-## Guardrail ADR-0006 §4: höchstens so viele Lauf-Forks zugleich; ein neuer verdrängt den ältesten.
+## Guardrail ADR-0006 §4: höchstens so viele Lauf-Forks zugleich (Basis-Fork und Kandidaten-Forks zusammen); ein neuer
+## Lauf verdrängt die ältesten. Daraus folgen höchstens `LAUF_FORKS_MAX - 1` Kandidaten je Lauf; sie müssen
+## `massnahmen_je_brennpunkt` (GDD Regel 2) einhalten, sonst wäre der Basis-Fork plus alle Kandidaten über der Grenze.
 const LAUF_FORKS_MAX: int = 4
 ## Anforderungen, die ein Bild verarbeitet (ADR-0006 §2, Zeitregel: Forks entstehen im Bild; Budget folgt mit Story 012).
 const ANFORDERUNGEN_JE_BILD: int = 1
@@ -31,13 +39,19 @@ class Anforderung extends RefCounted:
 	var anlass: StringName = &""
 
 
-## Ein verarbeiteter Lauf: der Fork, seine Adapter und die Daten der Anforderung.
+## Ein verarbeiteter Lauf: Basis-Fork, Kandidaten-Forks, Adapter und die Daten der Anforderung.
 class Lauf extends RefCounted:
 	var nummer: int = 0
 	var quelle: StringName = &""
 	var kandidaten: Array[Kommando] = []
 	var anlass: StringName = &""
+	## Der Basis-Fork: dieselbe Lage ohne Kandidatenkommando.
 	var fork: KernFork = null
+	## Je Kandidat (gleicher Index wie [member kandidaten]) sein Fork mit dem Kandidatenkommando in der Startsekunde.
+	## null, wenn der Fork das Kommando abgelehnt hat: Der Kandidat ist dann nicht prognostizierbar (GDD Edge Cases).
+	var kandidaten_forks: Array[KernFork] = []
+	## Die Adapter der Fabrik je Kandidaten-Fork (gleicher Index; null ohne Fork oder ohne Fabrik).
+	var kandidaten_brennpunkte: Array[RefCounted] = []
 	## Spielzeit des Hauptverlaufs, aus dem der Fork entstand.
 	var start_s: int = 0
 	## Ersatz-Seed des Forks ([method KernFork.prognose_seed]).
@@ -45,6 +59,10 @@ class Lauf extends RefCounted:
 	## Die Adapter der Fabrik des Hosts (im Produktionsstart ein `HostBrennpunkte.Adapter`); null ohne Fabrik. Reiner
 	## Verdrahtungsnachweis (AC-4): Die Prognose liest sie heute nicht, ein Leser folgt mit einer späteren Story.
 	var brennpunkte: RefCounted = null
+
+	## Ob der Fork Kandidat [param index] angenommen hat. Ein Index außerhalb ist nie prognostizierbar.
+	func ist_prognostizierbar(index: int) -> bool:
+		return index >= 0 and index < kandidaten_forks.size() and kandidaten_forks[index] != null
 
 
 ## Rechner der Prognose am [RechenPlaner]. Die Hülle rechnet nichts weiter; er hat nie Arbeit.
@@ -63,7 +81,7 @@ class HuelleRechner extends RechenPlaner.PrognoseRechner:
 var _naechste_nummer: int = 1
 var _warteschlange: Array[Anforderung] = []
 var _laeufe: Array[Lauf] = []
-var _forks_erzeugt: int = 0
+var _forks_angelegt: int = 0
 var _fork_fabrik: Callable
 var _rechner: HuelleRechner
 
@@ -82,8 +100,10 @@ func rechner() -> RechenPlaner.PrognoseRechner:
 
 ## Fordert einen Lauf an. Die Nummer wird immer vergeben (ADR-0006 §2). Zuerst filtert [PrognoseKandidaten] die
 ## gelieferten Kandidaten (ohne Prognose verwerfen, auf `massnahmen_je_brennpunkt` begrenzen); bleibt keiner übrig, gibt
-## es weder Anforderung noch Fork noch Lauf. Die Prognose prüft die Kandidaten nie selbst (GDD Regel 1).
+## es weder Anforderung noch Fork noch Lauf. Die neue Anforderung ersetzt eine noch wartende (GDD Regel 2). Die Prognose prüft die Kandidaten nie selbst (GDD Regel 1).
 func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: StringName) -> int:
+	assert(MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG + 1 <= LAUF_FORKS_MAX,
+			"massnahmen_je_brennpunkt + 1 Forks dürfen LAUF_FORKS_MAX (ADR-0006 §4) nicht übersteigen")
 	var nummer: int = _naechste_nummer
 	_naechste_nummer += 1
 	var rechnet: Array[Kommando] = PrognoseKandidaten.filtern(kandidaten, MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG)
@@ -94,6 +114,9 @@ func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: Str
 	a.quelle = quelle
 	a.kandidaten = rechnet
 	a.anlass = anlass
+	# GDD Regel 2, höchstens ein Lauf: Eine noch wartende Anforderung weicht der neuen. Laufende Läufe zu ersetzen
+	# ist Story 011.
+	_warteschlange.clear()
 	_warteschlange.append(a)
 	return a.nummer
 
@@ -124,24 +147,60 @@ func anforderungen_verarbeiten(kern: Kern) -> void:
 		var a: Anforderung = _warteschlange[0]
 		var start_s: int = kern.spielzeit_s()
 		var seed_wert: int = KernFork.prognose_seed(kern.welt_seed(), start_s, kern.log_laenge())
-		var fork: KernFork = kern.fork(&"prognose", seed_wert)
-		if fork == null:
+		var lauf: Lauf = _lauf_anlegen(kern, a, start_s, seed_wert)
+		if lauf == null:
 			return
 		_warteschlange.remove_at(0)
-		_forks_erzeugt += 1
-		var lauf: Lauf = Lauf.new()
-		lauf.nummer = a.nummer
-		lauf.quelle = a.quelle
-		lauf.kandidaten = a.kandidaten
-		lauf.anlass = a.anlass
-		lauf.fork = fork
-		lauf.start_s = start_s
-		lauf.seed = seed_wert
-		if _fork_fabrik.is_valid():
-			lauf.brennpunkte = _fork_fabrik.call(fork) as RefCounted
 		_laeufe.append(lauf)
-		while _laeufe.size() > LAUF_FORKS_MAX:
+		while _laeufe.size() > 1 and _lauf_forks() > LAUF_FORKS_MAX:
 			_laeufe.remove_at(0)
+
+
+## Legt den Basis-Fork und je Kandidat einen Kandidaten-Fork aus dem Stand von [param kern] an, alle mit
+## [param seed_wert]. Das Kandidatenkommando geht als Prognose-Kommando in die Kommando-Schnittstelle des eigenen Forks;
+## lehnt der Fork es ab, wird dessen Fork verworfen. null, wenn der Kern keinen Fork liefert.
+func _lauf_anlegen(kern: Kern, a: Anforderung, start_s: int, seed_wert: int) -> Lauf:
+	var basis: KernFork = _fork_anlegen(kern, seed_wert)
+	if basis == null:
+		return null
+	var lauf: Lauf = Lauf.new()
+	lauf.nummer = a.nummer
+	lauf.quelle = a.quelle
+	lauf.kandidaten = a.kandidaten
+	lauf.anlass = a.anlass
+	lauf.fork = basis
+	lauf.start_s = start_s
+	lauf.seed = seed_wert
+	if _fork_fabrik.is_valid():
+		lauf.brennpunkte = _fork_fabrik.call(basis) as RefCounted
+	for kandidat: Kommando in a.kandidaten:
+		var fork: KernFork = _fork_anlegen(kern, seed_wert)
+		if fork != null and not fork.kommandos.kommando_senden(kandidat).angenommen:
+			fork = null
+		lauf.kandidaten_forks.append(fork)
+		var adapter: RefCounted = null
+		if fork != null and _fork_fabrik.is_valid():
+			adapter = _fork_fabrik.call(fork) as RefCounted
+		lauf.kandidaten_brennpunkte.append(adapter)
+	return lauf
+
+
+func _fork_anlegen(kern: Kern, seed_wert: int) -> KernFork:
+	var fork: KernFork = kern.fork(&"prognose", seed_wert)
+	if fork != null:
+		_forks_angelegt += 1
+	return fork
+
+
+## Zahl der lebenden Lauf-Forks (Basis-Forks und angenommene Kandidaten-Forks).
+func _lauf_forks() -> int:
+	var summe: int = 0
+	for lauf: Lauf in _laeufe:
+		summe += 1
+		for fork: KernFork in lauf.kandidaten_forks:
+			if fork != null:
+				summe += 1
+	return summe
 
 
 ## Die Läufe, älteste zuerst.
@@ -150,8 +209,8 @@ func laeufe() -> Array[Lauf]:
 
 
 ## Zahl der Forks, die die Prognose seit ihrer Anlage erzeugt hat.
-func forks_erzeugt() -> int:
-	return _forks_erzeugt
+func forks_angelegt() -> int:
+	return _forks_angelegt
 
 
 ## Lesesicht der Wirtschaft von Besitzer 1 im Fork des Laufs, zum Stand des Forks (nur lesend), über das Register des
