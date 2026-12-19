@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/prognose.md
 > **Architecture Module**: `src/systeme/prognose/` (Feature-Fachsystem Prognose)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories prognose`
+> **Stories**: 21 stories (20 Ready, 1 Blocked), angelegt 2026-12-19 mit `/create-stories` (Review lean, Manifest 2026-12-16)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -56,6 +56,34 @@ Keine.
 - **Prognose OQ-11** (Frist „vor den Epics“): `audio-director` bestätigt, dass die Prognose keine Töne hat. Nicht als erledigt markiert.
 - **Prognose OQ-7** (Frist „vor den Stories“): Wirtschaft und Abrechnung liefert einen Testvektor für den anteiligen Betrieb einer Periode über einen Messpunkt (für AC-49) und nennt `wert_kumuliert` in der Lesesicht.
 - Die Freigabe des Nutzers vom 2026-12-14, die Feature-Epics vor der Presentation-Schicht anzulegen, gilt; die Punkte sperren das Epic nicht, gehören aber vor die betroffenen Stories.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Modulhülle, PrognosePort und Fork-Leser | Integration | Ready | ADR-0006, ADR-0005, ADR-0001 |
+| 002 | Stellschrauben der Klasse B und Ladeprüfung | Logic | Ready | ADR-0004 |
+| 003 | prognose_seed nach der GDD-Formel | Logic | Ready | ADR-0005, ADR-0001, ADR-0006 |
+| 004 | Formeln erl, be, delta und basis_m | Logic | Ready | ADR-0005, ADR-0001 |
+| 005 | Formel stufe | Logic | Ready | ADR-0005, ADR-0001 |
+| 006 | lohnt_ab und Lesesicht je Kandidat | Logic | Ready | ADR-0005, ADR-0006 |
+| 007 | Kandidaten annehmen und filtern | Logic | Ready | ADR-0006 |
+| 008 | Forks eines Laufs anlegen | Logic | Ready | ADR-0006, ADR-0005, ADR-0001 |
+| 009 | Lauf-Rechner reihum über die Messpunkte | Logic | Ready | ADR-0006 |
+| 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Ready | ADR-0006, ADR-0001 |
+| 011 | Neustart, Verwerfen und Anforderungsnummer | Logic | Ready | ADR-0006 |
+| 012 | Budget und Rangfolge im Planer | Logic | Ready | ADR-0006, ADR-0001 |
+| 013 | Abschluss beim Bestätigen | Integration | Ready | ADR-0006 |
+| 014 | Abschlüsse begrenzen und verwerfen | Logic | Ready | ADR-0006 |
+| 015 | Ablage – Inhalt, Überlauf und Größe | Logic | Ready | ADR-0006, ADR-0005 |
+| 016 | Ablage im Spielstand sichern und laden | Integration | Ready | ADR-0006, ADR-0002 |
+| 017 | Stehende Strichelung (strich_m) | Logic | Ready | ADR-0005, ADR-0006 |
+| 018 | Gleiche Forks und ungültiger Messpunkt | Logic | Ready | ADR-0006 |
+| 019 | Determinismus und keine Wirkung nach außen | Integration | Ready | ADR-0008, ADR-0006 |
+| 020 | Messwert im echten Fork | Integration | Blocked (Prognose OQ-7) | ADR-0005, ADR-0006 |
+| 021 | Messung an Prüfpunkt A | Integration | Ready | ADR-0003, ADR-0008, ADR-0006 |
+
+Nicht in diesem Epic: GDD AC-42 und AC-43 (UI, Prognose-Zeile) gehören zum Presentation-Epic der Entscheidungs-Oberfläche, AC-44 und der Darstellungsteil von AC-45 (Visual) zum Presentation-Epic Karte und Netzdarstellung; beide Epics sind noch nicht angelegt. Der offene Teil von einstieg/006 AC-1 (Fork-Verdrahtung über `HostBrennpunkte.fuer_fork`) liegt in Story 001.
 
 ## Definition of Done
 
