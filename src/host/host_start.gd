@@ -2,7 +2,8 @@
 ## ruft `Kern.starten` und danach den [Startweg]. Die Stelle baut keine Systeme und hält keinen Zustand; wer die
 ## Systeme baut (und aus welchen Regeldaten), entscheidet der Aufrufer.
 ## Reihenfolge: [method Startweg.vor_start], Anmeldung (dazu die [WirtschaftApi] der Wirtschaft, host/025),
-## `Kern.starten`, Brennpunkte-Adapter ([HostBrennpunkte], einstieg/006), [method Startweg.nach_start].
+## `Kern.starten`, Brennpunkte-Adapter ([HostBrennpunkte], einstieg/006), Prognose (Anmeldung am Kern und am Planer),
+## [method Startweg.nach_start].
 ## Engpass holt die [WirtschaftApi] selbst in `apis_verdrahten`.
 ## Scheitert ein Schritt, setzt die Stelle [member Host.Ergebnis.fehler] und ruft die späteren Schritte nicht.
 class_name HostStart
@@ -37,11 +38,25 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	if e.befund != null and not HostBrennpunkte.am_ergebnis_verdrahten(e):
 		_fehler_setzen(e, FEHLER_BRENNPUNKTE, fehler_senke)
 		return false
+	# Ohne Befund keine Regeldaten für die Fork-Adapter (wie bei den Brennpunkte-Adaptern oben: Tests bauen ihr Ergebnis
+	# ohne Befund); dann entsteht keine Prognose.
+	if e.befund != null:
+		_prognose_anmelden(e)
 	e.startweg_nach_aufrufe += 1
 	if not Startweg.nach_start(e.kern, welt):
 		_fehler_setzen(e, FEHLER_STARTWEG, fehler_senke)
 		return false
 	return true
+
+
+# Baut die Prognose (Prognose Story 001), meldet sie am Kern an und setzt ihren Rechner am Planer. Der Kern ruft den Host
+# nie: Die Fabrik für die Brennpunkte-Adapter eines Forks reicht der Host der Prognose ein (AC-4).
+static func _prognose_anmelden(e: Host.Ergebnis) -> void:
+	var befund: LadeBefund = e.befund
+	var fabrik: Callable = func(fork: KernFork) -> RefCounted: return HostBrennpunkte.fuer_fork(fork, befund)
+	var prognose: Prognose = Prognose.new(fabrik)
+	e.kern.prognose = prognose
+	e.kern.rechen_planer().prognose_setzen(prognose.rechner() as RechenPlaner.PrognoseRechner)
 
 
 # Meldet die WirtschaftApi der Wirtschaft in der Liste an, damit Fracht und Engpass sie in `apis_verdrahten` holen (host/025 AC-1, engpass/037).

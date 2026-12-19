@@ -25,7 +25,7 @@ class Spion extends TestNachweis:
 
 
 ## Zählende Prognose: hat Arbeit, verbraucht ihr Budget, merkt das Verwerfen.
-class Prognose extends RechenPlaner.PrognoseRechner:
+class PrognoseDouble extends RechenPlaner.PrognoseRechner:
 	var aufrufe: int = 0
 	var verworfen: int = 0
 
@@ -142,7 +142,7 @@ func test_acb2_bild_rechnet_das_nachholen_ueber_den_planer() -> void:
 
 # AC-B2: Rückfall nach Nachholen verwirft die Prognose.
 func test_acb2_rueckfall_nach_nachholen_ruft_prognose_verwerfen() -> void:
-	var prognose: Prognose = Prognose.new()
+	var prognose: PrognoseDouble = PrognoseDouble.new()
 	_kern.rechen_planer().prognose_setzen(prognose)
 	_kern.bild()
 	assert_int(prognose.aufrufe).is_equal(1)

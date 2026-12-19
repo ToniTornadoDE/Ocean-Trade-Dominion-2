@@ -61,7 +61,7 @@ Keine.
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | Modulhülle, PrognosePort und Fork-Leser | Integration | Ready | ADR-0006, ADR-0005, ADR-0001 |
+| 001 | Modulhülle, PrognosePort und Fork-Leser | Integration | Complete | ADR-0006, ADR-0005, ADR-0001 |
 | 002 | Stellschrauben der Klasse B und Ladeprüfung | Logic | Ready | ADR-0004 |
 | 003 | prognose_seed nach der GDD-Formel | Logic | Ready | ADR-0005, ADR-0001, ADR-0006 |
 | 004 | Formeln erl, be, delta und basis_m | Logic | Ready | ADR-0005, ADR-0001 |

@@ -19,7 +19,7 @@ class Spion extends TestNachweis:
 
 
 ## Prognose mit einstellbarer Arbeit.
-class Prognose extends RechenPlaner.PrognoseRechner:
+class PrognoseDouble extends RechenPlaner.PrognoseRechner:
 	var arbeit: bool = true
 
 	func hat_arbeit() -> bool:
@@ -127,7 +127,7 @@ func test_ac1_nachweis_vorlauf_im_nachholen_true() -> void:
 
 # AC-1: Laufende Prognose in Live.
 func test_ac1_laufende_prognose_true() -> void:
-	var prognose: Prognose = Prognose.new()
+	var prognose: PrognoseDouble = PrognoseDouble.new()
 	_kern.rechen_planer().prognose_setzen(prognose)
 	_beide_wege(true)
 	prognose.arbeit = false

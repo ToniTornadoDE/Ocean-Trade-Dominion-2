@@ -9,8 +9,8 @@
 ## [method uhr_ungueltig], [method ja_angeboten], [method scheiben_geplant], [method kommando_zeitstempel],
 ## [method rueckstand_max_setzen], [method zustandsmaschine], [method spielzeit_zustand].
 ## Sie sind das Zeitgerüst der Story 013; die Stories 019, 020 und 023 ersetzen oder bündeln sie
-## hinter Laden und Nachholen. Die Felder kommandos, prognose, lesesichten und ereignisstrom aus
-## ADR-0001 sind noch nicht angelegt; die Story, die sie anlegt, ist offen.
+## hinter Laden und Nachholen. Das Feld prognose aus ADR-0001 gibt es seit Prognose Story 001; die Felder kommandos, lesesichten und
+## ereignisstrom sind noch nicht angelegt; die Story, die sie anlegt, ist offen.
 ##
 ## Startfehler sind Programmfehler: [method starten] gibt false zurück und [method startfehler]
 ## nennt den ersten Grund. Der Kern stürzt nicht ab und ändert danach nichts mehr.
@@ -139,6 +139,10 @@ var _verwaltung_behalten: KontrollVerwaltung
 ## Schalter `log_voll` (GDD Regel 14): Im Golden-Run und in der CI bleibt das Log ab Start vollständig; ein Platz
 ## schreibt es dann ab dem ersten Eintrag, den der geladene Stand noch hat. Im Spielerbetrieb false.
 var log_voll: bool = false
+## Steuerweg der Entscheidungs-Oberfläche in die Prognose (ADR-0006 §2, Prognose Story 001). Der Host setzt ihn beim
+## Start; null heißt ohne Prognose. Der Kern ruft [method PrognosePort.anforderungen_verarbeiten] zu Beginn jedes
+## Bildes in Live vor der Scheibe des Hauptverlaufs.
+var prognose: PrognosePort = null
 # Log-Grenzen für den Abschnitt `kern` des nächsten Platzes (siehe _nachhol_sichern); 0 bei einer neuen Welt.
 var _platz_log_ende: int = 0
 var _platz_log_beginn: int = 0
@@ -579,6 +583,11 @@ func bild() -> void:
 	if zustand != KernZustand.LIVE and zustand != KernZustand.NACHHOLEN:
 		return
 	_maschine_bauen()
+	if prognose != null and zustand == KernZustand.LIVE:
+		# Nach einem Rückfall aus Nachholen hat der Planer den Rechner verworfen (prognose_verwerfen).
+		if _rechen_planer.prognose() == null:
+			_rechen_planer.prognose_setzen(prognose.rechner())
+		prognose.anforderungen_verarbeiten(self)
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
 
 
@@ -625,6 +634,9 @@ func _planer_verdrahten() -> void:
 	_rechen_planer = RechenPlaner.new(_scheiben, _kontroll_anteil_min)
 	_rechen_planer.live_setzen(HauptRechner.new(_haupt_hat_arbeit, _haupt_rechnen))
 	_rechen_planer.kodierer_setzen(KodierRechner.new(_speicher, _scheiben), _kodier_anteil)
+	# Der Planer ist neu; der Rechner der Prognose muss mit (der Host setzt ihn beim Start zusätzlich).
+	if prognose != null:
+		_rechen_planer.prognose_setzen(prognose.rechner())
 	_vorlauf = null
 	_kontrolle_rechner = null
 	if _verwaltung == null:
@@ -825,8 +837,12 @@ func _planer_hat_arbeit() -> bool:
 		return true
 	if _rechen_planer == null:
 		return false
-	var prognose: RechenPlaner.PrognoseRechner = _rechen_planer.prognose()
-	if prognose != null and prognose.hat_arbeit():
+	# Nur mit rechnender Uhr: bild() verarbeitet sonst nichts, und die Arbeit bliebe für immer offen. Dieser Zweig
+	# gilt nur in Live; in Nachholen meldet arbeit_offen() ohnehin Arbeit.
+	if prognose != null and _rechnet and prognose.anforderungen_offen():
+		return true
+	var rechner: RechenPlaner.PrognoseRechner = _rechen_planer.prognose()
+	if rechner != null and rechner.hat_arbeit():
 		return true
 	return _kontrolle_rechner != null and _kontrolle_rechner.hat_arbeit()
 

@@ -9,6 +9,8 @@ extends Fachsystem
 
 ## Zustandsschlüssel in der Systemordnung.
 const SCHLUESSEL: StringName = &"wirtschaft"
+## Besitzer des Spielers; ihn liefert der Register-Hook [method lesesicht].
+const SPIELER_BESITZER: int = 1
 ## Version des Abschnitts `wirtschaft` (Format: [method abschnitt_schreiben]).
 const VERSION: int = 1
 ## Kommandoart: Kredit aufnehmen.
@@ -311,6 +313,13 @@ func api() -> WirtschaftApi:
 	if _api == null:
 		_api = Zugang.new(self)
 	return _api
+
+
+## Hook des Registers (ADR-0005 §3 und §7): die Lesesicht des Spielers (Besitzer 1) zum Stand des Verlaufs, den das
+## Register vertritt; die Prognose liest sie im Fork. Liest nur und baut bei jedem Aufruf neu; null ohne Konto.
+## Die Sicht anderer Besitzer liefert weiter [method lesesicht_aufbauen].
+func lesesicht(_register: LesesichtRegister) -> Lesesicht:
+	return lesesicht_aufbauen(SPIELER_BESITZER)
 
 
 func schluessel() -> StringName:

@@ -41,8 +41,8 @@ static func am_ergebnis_verdrahten(e: Host.Ergebnis) -> bool:
 
 
 ## Adapter über dem eigenen Register von [param fork] (nur lesend, [LesesichtRegisterLesend]). `null` ohne Fork oder
-## Regeldaten. Ein Produktaufrufer fehlt noch: Heute entstehen Forks nur im Kern (Zwischenstand, Kontrolle); der erste
-## Fork, der Brennpunkte liest (Prognose), ruft diese Methode.
+## Regeldaten. Produktaufrufer ist die Fabrik, die [HostStart] der [Prognose] reicht: Jeder Lauf-Fork der Prognose
+## erhält seine Adapter über diese Methode (Prognose Story 001, AC-4).
 static func fuer_fork(fork: KernFork, befund: LadeBefund) -> Adapter:
 	if fork == null:
 		return null

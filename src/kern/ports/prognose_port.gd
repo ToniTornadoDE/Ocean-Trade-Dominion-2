@@ -17,3 +17,21 @@ extends RefCounted
 ## Verwirft den Lauf. [param anlass]: &"schliessen" oder &"ueberdeckt". Laufende
 ## Abschlüsse bleiben unberührt; vergibt keine Nummer.
 @abstract func lauf_verwerfen(anlass: StringName) -> void
+
+
+## Verarbeitet die eingereihten Anforderungen in Aufrufreihenfolge. Der Kern ruft das zu Beginn jedes Bildes in Live
+## vor der Scheibe des Hauptverlaufs; [param kern] ist der Kern, aus dessen Stand die Forks entstehen. Der Standard tut
+## nichts.
+func anforderungen_verarbeiten(_kern: Kern) -> void:
+	return
+
+
+## Wahr, solange Anforderungen auf das nächste Bild warten. Der Standard meldet keine.
+func anforderungen_offen() -> bool:
+	return false
+
+
+## Der Rechner der Prognose für den [RechenPlaner]; null ohne Rechner. Der Kern setzt ihn nach jedem Neubau des Planers
+## und nach einem Rückfall aus Nachholen (der Planer wirft ihn dort weg) erneut.
+func rechner() -> RechenPlaner.PrognoseRechner:
+	return null

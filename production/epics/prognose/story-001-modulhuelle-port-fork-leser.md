@@ -1,7 +1,7 @@
 # Story 001: Modulhülle, PrognosePort und Fork-Leser
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
@@ -81,7 +81,13 @@ Das Modul `src/systeme/prognose/` gibt es noch nicht. Der Kern hat den abstrakte
 **Required evidence**:
 - Integration: `tests/integration/prognose/prognose_huelle_fork_leser_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (`tests/integration/prognose/prognose_huelle_fork_leser_test.gd`, 11 Fälle; `tests/unit/prognose/prognose_warteschlange_test.gd`, 3 Fälle).
+
+**Umsetzungsvermerke (2026-12-19)**:
+- Der Port liegt in `src/kern/ports/prognose_port.gd`, nicht in `src/kern/prognose/` (ADR-0006 nennt den zweiten Pfad).
+- Leseweg AC-3: Die Wirtschaft meldet über den Register-Hook `lesesicht(register)` die Sicht des Spielers (Besitzer 1); die Prognose liest `LesesichtRegisterLesend.new(fork.register).sicht(&"wirtschaft")`. Das liegt innerhalb von ADR-0005 §7, ein ADR-Nachtrag ist nicht nötig.
+- AC-4 ist ein reiner Verdrahtungsnachweis: Die Prognose liest die Brennpunkte-Adapter im Fork heute nicht (ADR-0005 §7 nennt nur die Wirtschaft).
+- Je Bild wird höchstens eine Anforderung verarbeitet (`Prognose.ANFORDERUNGEN_JE_BILD`), bis Story 012 das Fork-Budget liefert. Gemessen: ein Fork kostet headless etwa 0,9 ms (Einzelmessung, `test_fork_kosten_messen`), `c_max_us` ist 2000.
 
 ---
 
@@ -89,3 +95,5 @@ Das Modul `src/systeme/prognose/` gibt es noch nicht. Der Kern hat den abstrakte
 
 - Depends on: `production/epics/einstieg/story-006-brennpunkte-adapter-im-host.md`
 - Unlocks: `production/epics/prognose/story-006-lohnt-ab-und-lesesicht.md`, `production/epics/prognose/story-007-kandidaten-filtern.md`
+
+Abschluss (Koordinator, 2026-12-19): Unabhängiges Review CHANGES REQUESTED mit zwei BLOCKING-Punkten, beide behoben: Die Prognose liest die Wirtschaft im Fork über `LesesichtRegisterLesend` und den neuen Register-Hook `Wirtschaft.lesesicht(register)` (Besitzer 1) statt per Duck-Typing; je Bild entsteht höchstens ein Fork (`ANFORDERUNGEN_JE_BILD` = 1). Dabei gefunden und behoben: Anforderungen gingen im Nachholen verloren. Rot-Proben gesehen. Läufe der Bahn: unit/integration prognose, integration host, unit/integration wirtschaft, Golden-Run grün; unit/simulationskern grün; zwei Suiten in integration/simulationskern rot mit Ursache im uncommitteten identitaet/002 (Host lädt die Unicode-Tabellen noch nicht, identitaet/007). Ein Fork kostet headless auf der Testwelt rund 923 µs (Einzelmessung). Offen für Story 012: Forkkosten auf der vollen Welt mit n+1 Forks; Journal nicht eigens geprüft. Status Complete.
