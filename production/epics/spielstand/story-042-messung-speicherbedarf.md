@@ -1,12 +1,12 @@
 # Story 042: Messung — Speicherbedarf mit `navigator.storage.estimate`
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: wird von /dev-story gesetzt
+> **Last Updated**: 2026-12-19
 
 ## Context
 
@@ -48,7 +48,7 @@
 
 ## Files
 
-- `tests/web/messung_speicherbedarf.gd`
+- `tests/web/messung_speicherbedarf.gd` (noch nicht angelegt; Browserlauf durch den Koordinator)
 - `production/qa/evidence/spielstand-messung-speicherbedarf.md`
 
 ---
@@ -65,7 +65,7 @@
 **Required evidence**:
 - Integration: Messprotokoll vom iPhone in `production/qa/evidence/spielstand-messung-speicherbedarf.md`.
 
-**Status**: [ ] Not yet created
+**Status**: [ ] Entwurf `production/qa/evidence/spielstand-messung-speicherbedarf.md` (Chromium-Grundwert, Messplan N = 1 000); Messung fehlt
 
 ---
 
@@ -73,3 +73,10 @@
 
 - Depends on: `production/epics/spielstand/story-028-tab-app-erkennung.md`, `production/epics/spielstand/story-031-kern-neue-welt.md`, `production/epics/spielstand/story-033-kern-journal-log.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+- **Stand (Bahn D, 2026-12-19):** AC-43 offen. `o_idb` und `o_eintrag` gibt es nur als Delta von `navigator.storage.estimate` im Browser; der FakeAdapter liefert eingestellte Werte. Vorhanden ist der Chromium-Desktop-Wert einer frischen Seite (Quota 10 737 565 696 Byte, belegt 147 456 Byte, aus `production/qa/evidence/spielstand-028-bruecke-chromium.md`); er ist kein Vorher-nachher-Wert. N ist auf 1 000 festgelegt; der Messablauf steht in der Evidence. iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.
+- `klein_bytes`: `SpeicherBruecke.klein_schreiben` liefert -1; im Produktionsweg schreibt heute nur die Gründung in `klein`.
