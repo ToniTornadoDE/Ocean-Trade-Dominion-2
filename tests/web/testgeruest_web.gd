@@ -39,6 +39,10 @@ const PARAMETER_SPIELSTAND: String = "szene=spielstand"
 const SPIELSTAND_KERN_SZENE: String = "res://tests/web/spielstand_web_kern_test.tscn"
 ## Startparameter, der die Szene mit Kern wählt.
 const PARAMETER_SPIELSTAND_KERN: String = "szene=spielstand_kern"
+## Szene der Speicherbedarf-Messung (Spielstand-Story 042), erreichbar über `?szene=spielstand_speicher`.
+const SPIELSTAND_SPEICHER_SZENE: String = "res://tests/web/spielstand_web_speicher_test.tscn"
+## Startparameter, der die Speicher-Messung wählt.
+const PARAMETER_SPIELSTAND_SPEICHER: String = "szene=spielstand_speicher"
 ## Szene des Golden-Runs (Simulationskern-Story 043), erreichbar über `?szene=golden`.
 const GOLDEN_SZENE: String = "res://tests/web/golden_run_szene.tscn"
 ## Startparameter, der die Golden-Run-Szene wählt.
@@ -91,6 +95,8 @@ static func waehle_szene(suche: String) -> String:
 			return SPIELSTAND_SZENE
 		if teil == PARAMETER_SPIELSTAND_KERN:
 			return SPIELSTAND_KERN_SZENE
+		if teil == PARAMETER_SPIELSTAND_SPEICHER:
+			return SPIELSTAND_SPEICHER_SZENE
 		if teil == PARAMETER_GOLDEN:
 			return GOLDEN_SZENE
 		if teil == PARAMETER_FRACHT30:

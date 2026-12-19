@@ -91,7 +91,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 039 | Meldungen zu Import und Sperre (Screenshots) | UI | Ready | ADR-0002 |
 | 040 | Messung: Platzschreiben und Kodierdauer | Integration | Complete | ADR-0002 |
 | 041 | Kodieren in Scheiben (bedingt) | Logic | Ready | ADR-0002 |
-| 042 | Messung: Speicherbedarf | Integration | In Progress | ADR-0002 |
+| 042 | Messung: Speicherbedarf | Integration | Complete | ADR-0002 |
 | 043 | Messung: Export und Import auf dem iPhone | Integration | Complete | ADR-0002 |
 
 ## Offene Punkte vor Stories

@@ -1,7 +1,7 @@
 # Story 042: Messung — Speicherbedarf mit `navigator.storage.estimate`
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
@@ -30,7 +30,7 @@
 
 *From GDD `design/gdd/spielstand.md`, scoped to this story:*
 
-- [ ] **AC-43** GIVEN `navigator.storage.estimate` vor und nach dem Anlegen einer Welt sowie nach N Journal-Einträgen, WHEN gemessen wird, THEN sind `o_idb`, `o_eintrag` und `klein_bytes` dokumentiert, und `speicher_bytes` ist gegen den gemessenen Zuwachs geprüft.
+- [x] **AC-43** GIVEN `navigator.storage.estimate` vor und nach dem Anlegen einer Welt sowie nach N Journal-Einträgen, WHEN gemessen wird, THEN sind `o_idb`, `o_eintrag` und `klein_bytes` dokumentiert, und `speicher_bytes` ist gegen den gemessenen Zuwachs geprüft.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ## Files
 
-- `tests/web/messung_speicherbedarf.gd` (noch nicht angelegt; Browserlauf durch den Koordinator)
+- `tests/web/spielstand_web_speicher_test.gd`, `.tscn`, `.uid` (Messszene) und `tests/web/testgeruest_web.gd` (Route `?szene=spielstand_speicher`)
 - `production/qa/evidence/spielstand-messung-speicherbedarf.md`
 
 ---
@@ -80,3 +80,5 @@
 
 - **Stand (Bahn D, 2026-12-19):** AC-43 offen. `o_idb` und `o_eintrag` gibt es nur als Delta von `navigator.storage.estimate` im Browser; der FakeAdapter liefert eingestellte Werte. Vorhanden ist der Chromium-Desktop-Wert einer frischen Seite (Quota 10 737 565 696 Byte, belegt 147 456 Byte, aus `production/qa/evidence/spielstand-028-bruecke-chromium.md`); er ist kein Vorher-nachher-Wert. N ist auf 1 000 festgelegt; der Messablauf steht in der Evidence. iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.
 - `klein_bytes`: `SpeicherBruecke.klein_schreiben` liefert -1; im Produktionsweg schreibt heute nur die Gründung in `klein`.
+
+Abschluss (Koordinator, 2026-12-19): Chromium-Messlauf mit `tests/web/spielstand_web_speicher_test.gd` (Route `?szene=spielstand_speicher`), Werte in `production/qa/evidence/spielstand-messung-speicherbedarf.md`: `o_eintrag` ≈ 107 Byte, `klein_bytes` 8 Byte, Zuwachs etwa 295 Byte je Journal-Eintrag, `speicher_bytes` gegen E2 − E0 geprüft. `o_idb` ist in Chromium wegen der groben Auflösung von `estimate` nicht bestimmbar (dokumentiert). iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Status Complete.
