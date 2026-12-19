@@ -4,9 +4,9 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories nachweis`
+> **Stories**: 1 angelegt (story-001 Ready, 2026-12-19 durch technical-director nach ADR-0013); weitere über `/create-stories nachweis` ab story-002
 > **Control Manifest**: Version 2026-12-12
-> **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008
+> **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
 > **Requirements covered by Accepted ADRs**: 17 / 17
 
@@ -26,6 +26,7 @@ Dieses Epic baut unter `src/systeme/nachweis/` das Fachsystem, das nach jedem Ei
 | ADR-0006: Prognose- und Nachweis-Pipeline (Kontrollverläufe) | Forks der Prognose, Kontrollverläufe des Nachweises, Aufträge, Verdrängung und Ablagen in den Verwaltungsdaten. Accepted mit Revisionsklausel „Messung an Prüfpunkt A“. Deckt TR-nachweis-002, -003, -004, -005, -006, -008, -009, -010, -012, -015, -016 und -017. | HIGH |
 | ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand | Lesesichten als einziger Leseweg der Darstellung, Inhalt des Ereignisstroms, Antwortbudgets. Deckt TR-nachweis-013. | HIGH |
 | ADR-0008: Test- und Messinfrastruktur | gdUnit4 headless, Fakes, Fließkomma-Scan, Test-Seams, Golden-Run und Sonden. Deckt TR-nachweis-011. | HIGH |
+| ADR-0013: Schließzeiten des Nachweises für die Darstellung | `schliessen_halten_ms` und `schliessen_max_ms` als eigene Klasse-B-Gruppe im Lader (Stufen 4 und 5, getrennter Rückfall), Wertobjekt `NachweisSchliesszeiten`, Übergabe durch den Host an Einstieg und Karte. Ergänzt TR-nachweis-014 und TR-nachweis-013. Accepted 2026-12-19. | LOW |
 
 ## GDD Requirements
 
@@ -58,6 +59,12 @@ Keine.
 ## Offene Punkte vor Stories
 
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host | Logic | Ready | ADR-0013, ADR-0004 |
 
 ## Definition of Done
 

@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) in Abschnitt 4, Abschnitt 5, Diagramm und Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben; die Ausnahmen und Erweiterungen stehen in den beiden neuen ADRs. Status bleibt Accepted.
+
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `hausfarben.json` nach `src/welt/hausfarben_leser.gd` (weltdaten/story-013), geprüft gegen Abschnitt 4 (Ausnahme Hausfarben) und Abschnitt 5 Stufe 6. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
 
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `weltkarte.json` nach `src/welt/darstellung.gd` (weltdaten/story-012), geprüft gegen Weltdaten GDD Regel 11, Formeln (Kartenlänge) und Edge Cases. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -205,6 +207,8 @@ Darstellungsdaten liest ein eigener Leser `Darstellung`. Er gehört nicht zu `Re
 
 Die Karte und alle anderen Darstellungsknoten lesen die Hausfarbe nur über `identitaet_lesen()`, nie aus der Farbtabelle.
 
+> **Nachtrag 2026-12-19 (Ausnahme, siehe ADR-0014):** Das Gründungsblatt liest die Hex-Werte seiner Tupfen aus `IdentitaetGruendungsdaten.hausfarbe_hex` (ADR-0014 Entscheidung 5). Außerhalb des Kerns gibt der Host den `HausfarbenLeser` zusätzlich an die statische Funktion `IdentitaetGruendungsdaten.bauen` des Moduls `identitaet`; einen anderen Empfänger gibt es nicht (ADR-0014 Entscheidungen 2 und 4).
+
 ### 5. Feste Prüfreihenfolge beim Laden
 
 Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und Kennung.
@@ -219,6 +223,8 @@ Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und
 | 6 | Darstellungsdaten. | Nie blockierend: leere Bogenliste, Paar in `darstellungsfehler`, Protokolleintrag (Weltdaten Edge Cases, AC-27). Ein Hausfarben-Eintrag, der nicht `#` und sechs Hex-Ziffern ist, wird verworfen und protokolliert; `hex` liefert dafür den leeren String. |
 
 Eine Klasse-B-Datei wird nur ganz angenommen oder ganz abgelehnt, nie feldweise. Das hält die Invarianten einfach: Entweder gilt ein geprüfter Satz aus der Datei, oder es gilt der geprüfte Satz der Vorgaben.
+
+> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 Entscheidung 2):** Die Gruppe Nachweis-Schließzeiten (`schliessen_halten_ms`, `schliessen_max_ms`) wird in Stufe 4 und 5 als eigene Gruppe geprüft; ein Fehler in der aktiven Datei lässt nur diese Gruppe auf die Vorgaben zurückfallen. Im Arbeitsstand fallen auch die Gruppen Brennpunkte, Identität und Prognose je Gruppe zurück (prognose/story-002, identitaet/story-003); dieser Abschnitt hält das bisher nicht fest.
 
 ### 6. Pflicht-Invarianten über Klasse A und B
 
@@ -300,6 +306,8 @@ Ein Deploy mit neuer `regeldaten_version` verwirft beim nächsten Laden Zwischen
                                        └─ HausfarbenLeser (nur Hex je Schlüssel) ─▶ Kern ─▶ nur `identitaet`
 ```
 
+> **Nachtrag 2026-12-19 zum Diagramm:** Zwei Wege kommen hinzu. „Stellschrauben (B, Nachweis-Schließzeiten) ─▶ `LadeBefund.nachweis_schliesszeiten` ─▶ Host ─▶ Einstieg, Karte“ (ADR-0013). „HausfarbenLeser ─▶ Host ─▶ `IdentitaetGruendungsdaten.bauen` ─▶ nur Gründungsblatt“ (ADR-0014). Key Interfaces: `LadeBefund` trägt zusätzlich `nachweis_schliesszeiten: NachweisSchliesszeiten` (ADR-0013 Key Interfaces).
+
 ### Key Interfaces
 
 ```gdscript
@@ -374,6 +382,8 @@ Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur de
 - Der Kern **darf** von den Darstellungsdaten nur den `HausfarbenLeser` halten, und nur das System `identitaet` **darf** ihn nutzen. Ein Hex-Wert **darf nie** in Zustand, Prüfsumme oder Zwischenstand gelangen.
 - Ein neuer Wert **muss** beim Anlegen nach der Kern-Definition als Klasse A oder B eingeordnet werden; die Einordnung steht im GDD des besitzenden Systems.
 - Eine Kennung **darf nie** wiederverwendet werden; das Werkzeug **muss** `kennungen.json` prüfen.
+
+> **Nachtrag 2026-12-19:** Zur Regel „nur das System `identitaet` **darf** ihn nutzen“ siehe ADR-0014 (der Host gibt den Leser zusätzlich an `IdentitaetGruendungsdaten.bauen`). Zur Regel „ganz angenommen oder ganz abgelehnt“ siehe ADR-0013 Entscheidung 2 (eigene Gruppe Nachweis-Schließzeiten mit getrenntem Rückfall).
 
 ## Alternatives Considered
 

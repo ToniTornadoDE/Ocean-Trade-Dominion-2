@@ -1676,9 +1676,9 @@ requirements:
 - id: TR-identitaet-007
   system: identitaet
   gdd: design/gdd/reederei-identitaet.md
-  requirement: "Gründung: Erst die Bestätigung beansprucht eine neue Generation und schreibt den Startzustand in beide Plätze. Ein Doppeltipp ist gesperrt, es entsteht genau eine Welt. Scheitert das Schreiben, gilt der Zustand „Schreiben gescheitert“ bis zum Neuladen."
+  requirement: "Gründung: Erst die Bestätigung beansprucht eine neue Generation und schreibt den Startzustand in beide Plätze. Ein Doppeltipp ist gesperrt, es entsteht genau eine Welt. Scheitert das Schreiben, gilt der Zustand „Schreiben gescheitert“ bis zum Neuladen. Die Daten des Gründungsblatts kommen über `IdentitaetGruendungsdaten` (ADR-0014)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-19"
   status: active
 
 - id: TR-identitaet-008
@@ -1764,9 +1764,9 @@ requirements:
 - id: TR-einstieg-009
   system: einstieg
   gdd: design/gdd/einstieg.md
-  requirement: "Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereigniszeitpunkten. Die Wartezeit liest Einstieg aus der Regeldatei des Nachweises (`schliessen_halten_ms`, `schliessen_max_ms`)."
+  requirement: "Teil 2 startet nach einer Bedingung über 17, 16, Nachweis, Kern Live und Brennpunkte, geprüft zu vier Ereigniszeitpunkten. Die Wartezeit liest Einstieg aus den Stellschrauben des Nachweises (`schliessen_halten_ms`, `schliessen_max_ms`) über `NachweisSchliesszeiten` (ADR-0013)."
   created: 2026-12-06
-  revised: ""
+  revised: "2026-12-19"
   status: active
 
 - id: TR-einstieg-010

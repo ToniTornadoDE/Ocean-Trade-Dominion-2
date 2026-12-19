@@ -1,14 +1,13 @@
 # Story 009: Startbedingung von Teil 2
 
 > **Epic**: Einstieg
-> **Status**: Blocked
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: L (mehrere Tage)
-> **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-16 (angelegt durch producer, S21-A1, `/create-stories einstieg`)
+> **Manifest Version**: 2026-12-19
+> **Last Updated**: 2026-12-19 (entsperrt durch technical-director nach Annahme von ADR-0013; angelegt 2026-12-16 durch producer, S21-A1, `/create-stories einstieg`)
 
-> **BLOCKED**: TR-einstieg-009 hat keine ADR-Entscheidung. ADR-0005 offene Frage 2: Einstieg soll `schliessen_halten_ms` und `schliessen_max_ms` (Klasse B des Nachweises) lesen, aber ADR-0004 gibt die Stellschrauben nur an Kern, Host und Spielstand, und ADR-0005 §7 erlaubt dem Einstieg nur Lesesichten und den Kern-Status. Erst eine Entscheidung von technical-director (`/architecture-decision`, Nachtrag zu ADR-0005 oder ADR-0007) gibt den Leseweg frei; `docs/architecture/architecture.md` nennt den Termin „vor `/create-epics` der Presentation-Schicht“.
 
 ## Context
 
@@ -16,11 +15,11 @@
 **Requirement**: `TR-einstieg-009`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` true, `teil2_fertig` false, 17 in Ruhe, kein Lauf von 16, Einstieg nicht in Teil 1, kein Nachweis in Bereit, Kern Live und ein unbearbeiteter Brennpunkt mit annehmbarer Maßnahme. Geprüft wird zu vier Ereigniszeitpunkten. Nach einem Nachweis wartet Teil 2 `einstieg_nachweis_warten_ms` (2 000 ms), bei reduzierter Bewegung nicht.
+Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` true, `teil2_fertig` false, 17 in Ruhe, kein Lauf von 16, Einstieg nicht in Teil 1, kein Nachweis in Bereit, Kern Live und ein unbearbeiteter Brennpunkt mit annehmbarer Maßnahme. Geprüft wird zu vier Ereigniszeitpunkten. Nach einem Nachweis wartet Teil 2 `einstieg_nachweis_warten_ms`, bei reduzierter Bewegung nicht. Die Wartezeit ist kein eigener Wert: Der Einstieg rechnet sie aus dem injizierten `NachweisSchliesszeiten` (ADR-0013 Entscheidung 5; Startwerte 400 + 1 600 = 2 000 ms).
 
-**ADR Governing Implementation**: ADR: N/A — keine Entscheidung zum Leseweg (ADR-0005 offene Frage 2). Mittelbar: ADR-0007 §2 (Kern-Status über `LesesichtPort.kern_status()`), ADR-0002 §15 (Fortschritt aus Story 002)
-**ADR Decision Summary**: Offen. Bekannt ist nur: Der Einstieg liest Kern-Status und Brennpunkt-Liste über `LesesichtPort`; den Leseweg der Klasse-B-Werte des Nachweises gibt es nicht.
-**ADR Version**: 2026-12-11 (ADR-0005, offene Frage 2; ADR-0007)
+**ADR Governing Implementation**: ADR-0013: Schließzeiten des Nachweises für die Darstellung (Entscheidungen 4 und 5, Key Interfaces, Implementation Guidelines); dazu ADR-0007 §2 (Kern-Status über `LesesichtPort.kern_status()`), ADR-0002 §15 (Fortschritt aus Story 002)
+**ADR Decision Summary**: `schliessen_halten_ms` und `schliessen_max_ms` bleiben Klasse B des Nachweises in den Stellschrauben. Der Lader baut daraus das unveränderliche Wertobjekt `NachweisSchliesszeiten`, und der Host übergibt es beim Aufbau an den Einstieg, nicht über den Kern und nicht über eine Lesesicht. Der Einstieg rechnet `warten_ms` = `halten_ms()` + `max_zwei_fenster_ms()`, bei reduzierter Bewegung 0; einen Datenschlüssel `einstieg_nachweis_warten_ms` gibt es nicht. Kern-Status und Brennpunkt-Liste liest der Einstieg weiter über `LesesichtPort`.
+**ADR Version**: 2026-12-19 (ADR-0013, Accepted 2026-12-19); 2026-12-11 (ADR-0007)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 **Engine Notes**: Reine Zustandslogik über Fakes (`FAKE_17`, `FAKE_BRENNPUNKTE`, `FAKE_SPIELSTAND`); headless.
@@ -30,7 +29,7 @@ Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` tru
 ## Acceptance Criteria
 
 - [ ] **AC-1 Bedingungen (GDD AC-9, erster Teil).** Gelten alle Bedingungen aus Regel 9, beginnt Teil 2; ist je eine davon einzeln falsch (`teil1_fertig` false, `teil2_fertig` true, 17 in Folge, Lauf, Einstieg in Teil 1, Nachweis in Bereit, Kern in Nachholen, kein Brennpunkt, Brennpunkt bearbeitet, keine annehmbare Maßnahme), beginnt er nicht.
-- [ ] **AC-2 Wartezeit (GDD AC-9, zweiter Teil).** Gelten alle Bedingungen außer „kein Nachweis in Bereit“ und wechselt der Nachweis nach Gesehen, beginnt Teil 2 nicht vor Ablauf von `einstieg_nachweis_warten_ms` und dann ohne neuen Eintritt in Ruhe; bei reduzierter Bewegung sofort.
+- [ ] **AC-2 Wartezeit (GDD AC-9, zweiter Teil; ADR-0013 V3, V4).** Gelten alle Bedingungen außer „kein Nachweis in Bereit“ und wechselt der Nachweis nach Gesehen, beginnt Teil 2 nicht vor Ablauf von `einstieg_nachweis_warten_ms` und dann ohne neuen Eintritt in Ruhe; bei reduzierter Bewegung sofort. Mit `NachweisSchliesszeiten(400, 1000, 1600)` ist `warten_ms(false)` 2 000 und `warten_ms(true)` 0; mit (500, 1000, 2000) ist `warten_ms(false)` 2 500. Der Test läuft gegen ein injiziertes Objekt aus einer Fixture- oder Factory-Funktion, ohne Host und ohne Datei, mit injizierter Zeitquelle.
 - [ ] **AC-3 Auswahl (GDD AC-10).** Meldet die Liste zwei Brennpunkte, der erste ohne annehmbare Maßnahme, zeigt T2-1 die Marke des zweiten. Meldet die Liste in Ruhe ohne Brennpunkt einen passenden, beginnt Teil 2 ohne Wechsel des Zustands von 17.
 
 ---
@@ -38,7 +37,14 @@ Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` tru
 ## Implementation Notes
 
 - 16 (Zeitraffer, Rückkehr, Logbuch) und 17 (Entscheidungs-Oberfläche) haben noch keine Epics; die Story arbeitet gegen Fakes ihrer Zustände. Die Schritte T2-1 und T2-2 (GDD AC-11) gehören nicht hierher.
-- `einstieg_nachweis_warten_ms` ist ein Tuning-Wert des Einstiegs und kommt aus den Daten, nicht aus dem Code.
+- `einstieg_nachweis_warten_ms` ist abgeleitet, kein Datenschlüssel und keine Konstante (ADR-0013 Entscheidung 5). `teil2_bedingung.gd` erhält `NachweisSchliesszeiten` per Injektion und rechnet `warten_ms(bewegung_reduziert)` nach der Formel; die genaue Signatur legt diese Story fest. „Reduzierte Bewegung“ wird getrennt übergeben (Geräte-Einstellung, ADR-0007 §8).
+- Die Wartezeit läuft in sichtbarer Zeit der Darstellung, nicht in Spielzeit; die Zeitquelle wird injiziert (Testing Standards, Determinismus).
+- Die Übergabe des Objekts durch den Host an `einstieg.gd` baut `production/epics/nachweis/story-001-schliesszeiten-klasse-b-und-lader.md`; diese Story reicht es von dort an `teil2_bedingung.gd` weiter.
+
+**Control Manifest Rules (Presentation)**:
+- Required: Die Darstellung erhält die Schließzeiten des Nachweises nur über `NachweisSchliesszeiten`, das der Host beim Aufbau übergibt; `warten_ms` = `halten_ms()` + `max_zwei_fenster_ms()`, bei reduzierter Bewegung 0 (ADR-0013).
+- Forbidden: Nie `stellschrauben.json` oder `vorgaben.json` selbst lesen; nie `2000` oder `1600` als Wartezeit im Code; `einstieg_nachweis_warten_ms` ist kein Datenschlüssel (ADR-0013).
+- Forbidden: Der Einstieg erhält nie eine Referenz auf `KommandoPort` (ADR-0007 §2).
 
 ---
 
@@ -52,6 +58,7 @@ Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` tru
 ## Files
 
 - `src/anzeige/einstieg/teil2_bedingung.gd` (neu)
+- `src/anzeige/einstieg/einstieg.gd` (reicht `NachweisSchliesszeiten` aus nachweis/001 an `teil2_bedingung.gd` weiter)
 - `tests/unit/einstieg/einstieg_teil2_bedingung_test.gd` (neu)
 
 ---
@@ -74,7 +81,6 @@ Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` tru
 
 ## Dependencies
 
-- Depends on: `production/epics/einstieg/story-002-eigenabschnitt-und-ladebeginn.md`, `production/epics/einstieg/story-006-brennpunkte-adapter-im-host.md`
-- Blockiert durch: Entscheidung zum Leseweg der Klasse-B-Werte des Nachweises (ADR-0005 offene Frage 2)
+- Depends on: `production/epics/einstieg/story-002-eigenabschnitt-und-ladebeginn.md`, `production/epics/einstieg/story-006-brennpunkte-adapter-im-host.md`, `production/epics/nachweis/story-001-schliesszeiten-klasse-b-und-lader.md`
 - Wartet auf (ohne Story): Zustände von Zeitraffer, Rückkehr, Logbuch (16) und Entscheidungs-Oberfläche (17); bis dahin Fakes
 - Unlocks: Schritte von Teil 2 (spätere Story)

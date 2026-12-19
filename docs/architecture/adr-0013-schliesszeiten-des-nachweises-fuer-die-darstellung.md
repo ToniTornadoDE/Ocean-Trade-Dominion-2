@@ -2,8 +2,12 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-19)
 
+> **Annahme:** Angenommen am 2026-12-19 auf ausdrückliche Bestätigung des Nutzers. Die Prüfschritte 5.5 und 5.6 von /architecture-decision liefen nicht und sind offen.
+>
+> **Stand des Laders bei der Annahme (2026-12-19):** Der getrennte Rückfall je Gruppe, den Entscheidung 2 verlangt, besteht im Arbeitsstand schon (`Lader._GRUPPEN`, `_gruppe_pruefen`; Gruppen Brennpunkte, Identität und Prognose, prognose/story-002 und identitaet/story-003). Die Sätze „Heute fällt `_klasse_b` bei einem Fehler die ganze aktive Datei auf die Vorgaben zurück“ (Entscheidung 2), „`_klasse_b` muss je Gruppe zurückfallen“ (Negative) und das erste Risiko beschreiben damit einen älteren Stand. Die Umsetzung fügt eine weitere Gruppe nach dem vorhandenen Muster hinzu (`production/epics/nachweis/story-001-schliesszeiten-klasse-b-und-lader.md`).
+>
 > **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein. Annahme über `/architecture-decision accept ADR-0013`.
 >
 > **Nicht gelaufene Prüfschritte des Skills `/architecture-decision`:** Schritt 5.5 (Engine-Spezialist) und Schritt 5.6 (TD-ADR als eigener Agent) liefen nicht, weil der Entwurf als Subagent ohne Agent-Werkzeug entstand. Die Entscheidung nutzt keine Engine-API nach dem Stichtag (nur `RefCounted`, `JSON.parse_string` und den vorhandenen `Ganzzahl`-Parser); das Risiko einer fehlenden Engine-Prüfung ist gering. Vor der Annahme kann `godot-specialist` die Key Interfaces prüfen.

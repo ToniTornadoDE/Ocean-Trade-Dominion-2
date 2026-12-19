@@ -4,9 +4,9 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: Ready
-> **Stories**: 10 angelegt (story-001 bis story-010: 8 Ready, 2 Blocked); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
+> **Stories**: 10 angelegt (story-001 bis story-010: 9 Complete, 1 Ready; Stand 2026-12-19); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
 > **Control Manifest**: Version 2026-12-16
-> **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012 (Accepted; ADR-0009, -0010, -0012 seit 2026-12-19)
+> **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
 > **Requirements**: TR-einstieg-001 bis TR-einstieg-010 (`docs/architecture/tr-registry.yaml`, beim Anlegen der Stories frisch lesen)
 > **Angelegt**: 2026-12-16 durch producer (Aufgabe S21-A1, Vorschlag `production/sprints/sprint-020-vorschlag-epic-einstieg.md`; Befunde B2, B23, B32 und B10/B29)
@@ -27,7 +27,8 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 |-----|------------------|-------------|
 | ADR-0002: Spielstand und Speicher-Port | `LadeErgebnis.code` L1 bis L10 über `geladen`; §15 `EigenabschnittQuelle` für `einstieg`; §17 L10 nach zweitem gescheitertem Beanspruchen, danach kein Schreiben bis zum Neuladen. | HIGH |
 | ADR-0003: Host, Hauptschleife und Web-Plattform | Der Host ist Wurzel der Hauptszene und einziger Ort für `OS`, `Time`, `JavaScriptBridge`; meldet vor `laden_starten` die Eigenabschnitt-Quellen und den Nachweis an; Gründung über `gruendung_bestaetigen`. | HIGH |
-| ADR-0005: Fachsystem-Modulvertrag | Einstieg ist Nicht-Sender (§7); Schreibweg in den eigenen Abschnitt; Register-Adapter lesen über das `LesesichtRegister` (§3, §8). Offene Frage 2: Leseweg der Klasse-B-Werte des Nachweises zum Einstieg. | HIGH |
+| ADR-0005: Fachsystem-Modulvertrag | Einstieg ist Nicht-Sender (§7); Schreibweg in den eigenen Abschnitt; Register-Adapter lesen über das `LesesichtRegister` (§3, §8). Offene Frage 2 (Leseweg der Klasse-B-Werte des Nachweises zum Einstieg) ist durch ADR-0013 entschieden. | HIGH |
+| ADR-0013: Schließzeiten des Nachweises für die Darstellung | Der Lader baut `NachweisSchliesszeiten` aus den Stellschrauben des Nachweises, der Host übergibt es beim Aufbau an den Einstieg; der Einstieg rechnet die Wartezeit daraus (`halten_ms` + `max_zwei_fenster_ms`, 0 bei reduzierter Bewegung). | LOW |
 | ADR-0007: Darstellung, Lesesichten und Ereignisstrom | Darstellung liest je Bild einen Snapshot über `LesesichtPort`; Einstieg hält nie `KommandoPort`; zentrale `EingabeSperre` (§7). | HIGH |
 | ADR-0008: Test- und Messinfrastruktur | gdUnit4 headless, Fakes, Architektur-Scan, Golden-Run für Determinismus. | HIGH |
 | ADR-0009: Web-Plattform-Bündel | §6 iOS- und App-Erkennung, §11 Schriftskalierung bis 200 %. | HIGH |
@@ -46,10 +47,10 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | TR-einstieg-006 | Abschnitt `einstieg` außerhalb der Simulationsprüfsumme, in der Datenprüfsumme; fehlt er, gilt false, false | ADR-0002 §15, ADR-0005 §7 ✅ |
 | TR-einstieg-007 | Einstieg sendet keine Kommandos; Lauf mit und ohne Einstieg gleich | ADR-0005 §7, ADR-0007 §2 ✅ |
 | TR-einstieg-008 | Zentrale Eingabe-Sperre während eines Schritts | ADR-0007 §7 ✅ |
-| TR-einstieg-009 | Startbedingung Teil 2; Wartezeit aus `schliessen_halten_ms`, `schliessen_max_ms` des Nachweises | ❌ Untraced (ADR-0005 offene Frage 2: kein Leseweg der Klasse-B-Werte zur Darstellung) |
+| TR-einstieg-009 | Startbedingung Teil 2; Wartezeit aus `schliessen_halten_ms`, `schliessen_max_ms` des Nachweises | ADR-0013 ✅ (seit 2026-12-19) |
 | TR-einstieg-010 | Text skaliert mit der Systemschrift bis 200 % | ADR-0009 ✅ |
 
-**Untraced Requirements** (Standard-Tier, Presentation-Layer, daher ohne Warnung): TR-einstieg-009 (keine ADR-Entscheidung). TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
+**Untraced Requirements**: keine. TR-einstieg-009 ist seit der Annahme von ADR-0013 am 2026-12-19 abgedeckt. TR-einstieg-003, -004, -010 sind seit der Annahme von ADR-0009, -0010, -0012 am 2026-12-19 abgedeckt.
 
 ## Stories
 
@@ -63,7 +64,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 006 | Brennpunkte-Adapter im Host verdrahten | Integration | Complete | ADR-0005 |
 | 007 | Einstieg sendet keine Kommandos | Logic | Complete | ADR-0007 |
 | 008 | Installationsanleitung im Tab | UI | Complete | ADR-0009 |
-| 009 | Startbedingung von Teil 2 | Logic | Blocked | ADR-0005 |
+| 009 | Startbedingung von Teil 2 | Logic | Ready (seit 2026-12-19; wartet auf nachweis/001) | ADR-0013, ADR-0007 |
 | 010 | Übernahme nach der Gründung | Integration | Complete | ADR-0002 |
 
 ## Definition of Done

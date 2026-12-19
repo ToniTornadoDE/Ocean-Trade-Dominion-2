@@ -2,13 +2,15 @@
 
 ## Status
 
-Proposed
+Accepted (2026-12-19)
 
+> **Annahme:** Angenommen am 2026-12-19 auf ausdrückliche Bestätigung des Nutzers. Die Prüfschritte 5.5 und 5.6 von /architecture-decision liefen nicht und sind offen.
+>
 > **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Kein anderer Agent und kein Skill allein. Annahme über `/architecture-decision accept ADR-0014`.
 >
 > **Nicht gelaufene Prüfschritte des Skills `/architecture-decision`:** Schritt 5.5 (Engine-Spezialist) und Schritt 5.6 (TD-ADR als eigener Agent) liefen nicht, weil der Entwurf als Subagent ohne Agent-Werkzeug entstand. Die Entscheidung nutzt keine Engine-API nach dem Stichtag (nur `RefCounted`, `PackedStringArray` und vorhandene Leser); das Risiko einer fehlenden Engine-Prüfung ist gering. Vor der Annahme kann `godot-specialist` die Key Interfaces prüfen.
 >
-> **Verhältnis zu ADR-0013 (Proposed):** geprüft wurde, ob ADR-0013 zu einem allgemeinen Muster „Host übergibt geprüfte Darstellungswerte“ erweitert werden kann. Verworfen (Alternative 1): Dieser Fall braucht eine Ausnahme von zwei Accepted-Regeln, ADR-0013 braucht keine. Beide ADRs nutzen dasselbe Muster, hängen aber nicht voneinander ab und können getrennt angenommen werden.
+> **Verhältnis zu ADR-0013 (beim Entwurf Proposed, seit 2026-12-19 Accepted):** geprüft wurde, ob ADR-0013 zu einem allgemeinen Muster „Host übergibt geprüfte Darstellungswerte“ erweitert werden kann. Verworfen (Alternative 1): Dieser Fall braucht eine Ausnahme von zwei Accepted-Regeln, ADR-0013 braucht keine. Beide ADRs nutzen dasselbe Muster, hängen aber nicht voneinander ab und können getrennt angenommen werden.
 
 ## Date
 
@@ -133,7 +135,7 @@ Die Regel aus ADR-0007 (Implementation Guidelines) und ADR-0004 §4 bleibt für 
 
 Die Ausnahme hängt am Blatt, nicht am Zustand „ohne Welt“ (Constraints). Sie ist keine zweite Quelle der Hausfarbe: Beide Wege gehen über denselben `HausfarbenLeser` und dieselbe Minze-Konstante des Moduls `identitaet`.
 
-**Architektonische Einordnung.** Der Fall folgt dem Muster, das ADR-0013 (Proposed) für Klasse-B-Werte des Nachweises vorschlägt: Der Host übergibt der Darstellung beim Aufbau ein schmales, unveränderliches Wertobjekt aus geprüften Daten, keinen Zustand. Anders als ADR-0013 mischt dieses Objekt Klasse A, Klasse B und Darstellungsdaten, und es braucht eine ausdrückliche Ausnahme von einer Accepted-Regel. Diese ADR gibt das Muster deshalb für ihren Fall selbst frei, unabhängig davon, ob ADR-0013 angenommen wird. Die Schichtregel in `architecture.md` („Presentation liest nur Lesesichten (Snapshots) und den Ereignisstrom“) meint den Spielzustand; die Palette des Blatts ist kein Zustand einer Welt, sondern eine Konstante der Sitzung.
+**Architektonische Einordnung.** Der Fall folgt dem Muster, das ADR-0013 (beim Entwurf Proposed, seit 2026-12-19 Accepted) für Klasse-B-Werte des Nachweises vorschlägt: Der Host übergibt der Darstellung beim Aufbau ein schmales, unveränderliches Wertobjekt aus geprüften Daten, keinen Zustand. Anders als ADR-0013 mischt dieses Objekt Klasse A, Klasse B und Darstellungsdaten, und es braucht eine ausdrückliche Ausnahme von einer Accepted-Regel. Diese ADR gibt das Muster deshalb für ihren Fall selbst frei, unabhängig davon, ob ADR-0013 angenommen wird. Die Schichtregel in `architecture.md` („Presentation liest nur Lesesichten (Snapshots) und den Ereignisstrom“) meint den Spielzustand; die Palette des Blatts ist kein Zustand einer Welt, sondern eine Konstante der Sitzung.
 
 ### Architecture Diagram
 
@@ -306,7 +308,7 @@ Die Entscheidung war richtig, wenn story-010 schließt ohne neue offene Frage zu
 - ADR-0004 §1, §4: Datenklassen, `HausfarbenLeser`, Rückfall Minze in `identitaet`; diese ADR fügt eine begrenzte Ausnahme hinzu.
 - ADR-0007, Implementation Guidelines: Hex nur über die Lesesicht; Gründung nur über `gruendung_bestaetigen`.
 - ADR-0011 Entscheidung 5: Vergleichsform der KI-Namen beim Laden.
-- ADR-0013 (Proposed): dasselbe Übergabemuster für Klasse-B-Werte des Nachweises; keine Abhängigkeit.
+- ADR-0013 (Accepted 2026-12-19): dasselbe Übergabemuster für Klasse-B-Werte des Nachweises; keine Abhängigkeit.
 - `design/gdd/reederei-identitaet.md` Regeln 2 bis 7, Formulas, Edge Cases, AC-1, AC-12, AC-15, AC-19.
 - `production/epics/identitaet/story-003`, `-004`, `-007`, `-008`, `-010`.
 

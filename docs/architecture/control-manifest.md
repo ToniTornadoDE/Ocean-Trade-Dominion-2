@@ -1,17 +1,17 @@
 # Control Manifest
 
 > **Engine**: Godot 4.7.2 (GDScript, Web-Export, `thread_support=false`, Renderer Compatibility)
-> **Last Updated**: 2026-12-16
-> **Manifest Version**: 2026-12-16
-> **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0011
-> **ADRs Not Covered**: ADR-0009, ADR-0010, ADR-0012 (alle Proposed; ihre Regeln gelten erst nach Accepted)
+> **Last Updated**: 2026-12-19
+> **Manifest Version**: 2026-12-19
+> **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0011, ADR-0013, ADR-0014
+> **ADRs Not Covered**: ADR-0009, ADR-0010, ADR-0012 (seit 2026-12-19 Accepted; ihre Regeln sind in diesem Manifest noch nicht übernommen, `/create-control-manifest update`)
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` ist das Datum, an dem dieses Manifest erzeugt wurde. Stories übernehmen es beim Schreiben, und `/story-readiness` vergleicht die Version einer Story mit dieser, um Stories zu finden, die gegen alte Regeln geschrieben sind. Es ist immer gleich `Last Updated`: dasselbe Datum für verschiedene Leser.
 
-Dieses Manifest ist eine Kurzreferenz für Programmierer. Es stammt aus den neun Accepted ADRs (samt ihren vom Nutzer freigegebenen Nachträgen bis 2026-12-16), aus `project.yaml`, aus `.claude/docs/technical-preferences.md` und aus der Engine-Referenz unter `docs/engine-reference/godot/`. Den Grund für eine Regel nennt ihre ADR. Angaben wie „vorläufig“, „Platzhalter“ oder „Vorschlag“ gehören zur Regel; ein so markierter Wert ist nicht endgültig.
+Dieses Manifest ist eine Kurzreferenz für Programmierer. Es stammt aus elf Accepted ADRs (ADR-0001 bis ADR-0008, ADR-0011, ADR-0013, ADR-0014, samt ihren Nachträgen bis 2026-12-19), aus `project.yaml`, aus `.claude/docs/technical-preferences.md` und aus der Engine-Referenz unter `docs/engine-reference/godot/`. Den Grund für eine Regel nennt ihre ADR. Angaben wie „vorläufig“, „Platzhalter“ oder „Vorschlag“ gehören zur Regel; ein so markierter Wert ist nicht endgültig.
 
-Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0008), Core (ADR-0005, ADR-0011), Feature (ADR-0006), Presentation (ADR-0007). Eine Regel, die mehrere Schichten betrifft, steht in jeder betroffenen Schicht.
+Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0008), Core (ADR-0005, ADR-0011), Feature (ADR-0006), Presentation (ADR-0007, ADR-0013, ADR-0014; der Erbauer aus ADR-0014 gehört zum Core-Modul `identitaet`, der Lader-Teil aus ADR-0013 zur Foundation). Eine Regel, die mehrere Schichten betrifft, steht in jeder betroffenen Schicht.
 
 ---
 
@@ -157,7 +157,7 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Export-Preset: `variant/thread_support=false`, `variant/extensions_support=false`, Renderer Compatibility.** Ein Build mit Threads braucht eine neue ADR. — Quelle: ADR-0003 §1, Implementation Guidelines
 - **Ein zweites Web-Export-Preset trägt das Feature-Tag `messbau`; im Spieler-Preset fehlt es.** — Quelle: ADR-0003 §1
 - **Auslieferung nur über HTTPS, auch für jeden Test am iPhone. Ein Web-Manifest mit `display: standalone` wird gebraucht.** — Quelle: ADR-0003 §1
-- **Ein einziger Knoten `Host` (`src/host/host.gd`) ist die Wurzel der Hauptszene und besitzt die Hauptschleife.** Er erzeugt Regeldaten, Spielstand-Adapter und Kern und injiziert `HostUhr` und `HostScheiben`; er übergibt dem Kern den `HausfarbenLeser` aus `Darstellung.hausfarben()`, nie den Leser `Darstellung`. — Quelle: ADR-0003 §2
+- **Ein einziger Knoten `Host` (`src/host/host.gd`) ist die Wurzel der Hauptszene und besitzt die Hauptschleife.** Er erzeugt Regeldaten, Spielstand-Adapter und Kern und injiziert `HostUhr` und `HostScheiben`; er übergibt dem Kern den `HausfarbenLeser` aus `Darstellung.hausfarben()`, nie den Leser `Darstellung`. Außerhalb des Kerns gibt er denselben Leser nur noch an `IdentitaetGruendungsdaten.bauen` (ADR-0014). — Quelle: ADR-0003 §2, ADR-0014 Entscheidungen 2 und 4
 - **Der Host ruft in `_process` genau einmal `Kern.bild()` auf und ist der einzige Knoten, der das tut.** Sein `process_priority` ist niedriger als der jedes Darstellungsknotens. — Quelle: ADR-0003 §2, Implementation Guidelines
 - **`HostUhr.jetzt_s()` liefert `int(floor(Time.get_unix_time_from_system()))`.** In Tests ersetzt dieselbe Fake-Uhr die `HostUhr` für Kern und Spielstand. — Quelle: ADR-0003 §3
 - **`HostScheiben.messen_us()` liefert `Time.get_ticks_usec()`; `budget_us()` rechnet die Kern-Formel minus angemeldete Bildkosten, nie unter `budget_min_us`.** `frame_us` ist der Median der letzten 30 Abstände; `render_us` (Platzhalter 6 000) für Bilder mit Zeichnen, `render_leer_us` (Platzhalter 1 000) ohne. — Quelle: ADR-0003 §4
@@ -181,8 +181,10 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Der Parser akkumuliert in int64 und prüft vor jedem Ziffernschritt auf Überlauf.** — Quelle: ADR-0004 §2, Implementation Guidelines
 - **Abdruck: SHA-256 über `HashingContext`, 64 Hex-Zeichen klein, je Abschnitt über die kanonische Kodierung aus `src/gemeinsam/wertbaum/` nach Normalisierung.** Lader und Bauwerkzeug nutzen denselben Parser, Kodierer und Abdruck-Code. — Quelle: ADR-0004 §3, §7, Implementation Guidelines
 - **Der Lader liefert ein unveränderliches `Regeldaten`-Objekt; Leser geben nur Ganzzahlen, `StringName` oder Kopien zurück.** Listen laufen aufsteigend nach Kennung, Distanzen nach (`hafen_a`, `hafen_b`). `Regeldaten.welt.hat_kennung(art, id)` dient Migrationen und Kommandoprüfungen. — Quelle: ADR-0004 §4, Implementation Guidelines
-- **Feste Prüfreihenfolge beim Laden (Stufen 1 bis 6); gemeldet wird der erste Verstoß.** Klasse A ungültig: kein `Regeldaten`-Objekt, Spiel startet nicht. Aktive Klasse-B-Datei ungültig: ganze Datei abgelehnt, Vorgaben gelten, Protokoll. Darstellungsdaten blockieren nie. — Quelle: ADR-0004 §5, Implementation Guidelines
-- **Eine Klasse-B-Datei wird ganz angenommen oder ganz abgelehnt, nie feldweise.** — Quelle: ADR-0004 §5, Implementation Guidelines
+- **Feste Prüfreihenfolge beim Laden (Stufen 1 bis 6); gemeldet wird der erste Verstoß.** Klasse A ungültig: kein `Regeldaten`-Objekt, Spiel startet nicht. Aktive Klasse-B-Datei ungültig: ganze Datei abgelehnt, Vorgaben gelten, Protokoll; die Gruppe Nachweis-Schließzeiten fällt dabei getrennt je Gruppe zurück (ADR-0013 §2). Darstellungsdaten blockieren nie. — Quelle: ADR-0004 §5, Implementation Guidelines, ADR-0013 Entscheidung 2
+- **Eine Klasse-B-Datei wird ganz angenommen oder ganz abgelehnt, nie feldweise; die Gruppe Nachweis-Schließzeiten wird je Gruppe angenommen oder abgelehnt (ADR-0013 §2).** — Quelle: ADR-0004 §5, Implementation Guidelines, ADR-0013 Entscheidung 2
+- **Schließzeiten des Nachweises (ADR-0013):** `schliessen_halten_ms` (Text, 250 bis 600) und `schliessen_max_ms` (Liste aus genau zwei Texten: [0] 700 bis 1 600 für ein Fenster, [1] 1 200 bis 2 400 für zwei Fenster, [1] ≥ [0]) stehen in `vorgaben.json` und `stellschrauben.json`. Der Lader prüft sie als eigene Gruppe mit `WeltSchema.NACHWEIS_SCHLIESSZEITEN` in Stufe 4 (Verstoß: Spiel startet nicht) und Stufe 5 (Protokoll, nur diese Gruppe fällt auf die Vorgaben zurück; andere Gruppen bleiben unberührt, und umgekehrt). — Quelle: ADR-0013 Entscheidungen 1 und 2
+- **Der Lader legt das Ergebnis als `LadeBefund.nachweis_schliesszeiten` ab: ein unveränderliches `NachweisSchliesszeiten` (`src/welt/nachweis_schliesszeiten.gd`) mit nur Gettern und Ganzzahlen, `null` nur bei `verstoss_a`. Der Host reicht es beim Aufbau an Einstieg und Karte, an nichts sonst.** — Quelle: ADR-0013 Entscheidungen 3 und 4, Key Interfaces
 - **Pflicht-Invarianten INV-1 bis INV-3 und die Querbedingungen aus ADR-0004 §6 prüft der Lader; für die neuen Klasse-B-Werte aus ADR-0001, ADR-0002, ADR-0003 und ADR-0007 prüft er die sicheren Bereiche der jeweiligen ADR.** — Quelle: ADR-0004 §6
 - **Der Lader bekommt die Dateiinhalte als Text; `FileAccess` ruft nur der Host.** — Quelle: ADR-0004 Key Interfaces
 - **Das Bauwerkzeug ist headless GDScript unter `tools/weltdaten/`, läuft vor dem Export in der CI und bricht bei jedem Verstoß ab; `tools/` ist vom Export ausgeschlossen.** Werkzeug-Konstanten liegen in `tools/weltdaten/werkzeug.json`. Das Werkzeug prüft `kennungen.json`; eine Kennung wird nie wiederverwendet. — Quelle: ADR-0004 §7, Implementation Guidelines
@@ -238,6 +240,8 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Klasse B nie in die Regeldaten-Datei legen** — jede Änderung verwürfe Zwischenstände und Nachweise — Quelle: ADR-0004 Alternative 4
 - **Leser geben nie einen Setter oder eine Referenz auf interne Container heraus** — Quelle: ADR-0004 §4, Implementation Guidelines
 - **Darstellungsdaten gehen nie in Abdruck, Version oder Prüfsumme ein; ein Hausfarben-Hex-Wert gelangt nie in Zustand, Prüfsumme oder Zwischenstand** — Quelle: ADR-0004 §4, Implementation Guidelines
+- **`NachweisSchliesszeiten` und `IdentitaetGruendungsdaten` gehen nie an Kern, Fachsysteme, Nachweis oder Spielstand, nie über den `LesesichtPort` oder einen Snapshot und nie in Zustand, Prüfsumme, Zwischenstand, Abdruck oder `regeldaten_version`** — Quelle: ADR-0013 Entscheidung 4, ADR-0014 Entscheidung 4, beide Implementation Guidelines
+- **`einstieg_nachweis_warten_ms` wird nie ein eigener Datenschlüssel** — sie ist abgeleitet (ADR-0013 Entscheidung 5) — Quelle: ADR-0013 Implementation Guidelines
 - **Eine Kennung wird nie wiederverwendet** — Quelle: ADR-0004 Implementation Guidelines
 - **`mock()` nie direkt auf eine `@abstract`-Port-Basisklasse** — Parse Error (geprüft 2026-12-07) — Quelle: ADR-0008 Implementation Guidelines
 - **Unit-Tests berühren nie Dateisystem, Netzwerk, Datenbank, `Time` oder `OS`; Testreihenfolge darf nicht zählen** — Quelle: ADR-0008 Implementation Guidelines
@@ -308,7 +312,8 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Innerhalb der Rechnung eines Verlaufs lesen Hooks und Kern-Aufrufer über das `LesesichtRegister` dieses Verlaufs (`sicht(schluessel)`, `laufzeit_s()`).** Jeder Verlauf hat genau ein Register; im `KernFork` immer dessen Register. Eine Lesesicht aus dem Register trägt `snapshot_id` = −1 und gilt nur bis zum Ende des Aufrufs. — Quelle: ADR-0005 §3, Key Interfaces, ADR-0001 Entscheidung 4
 - **Berechnete Lesesichten ohne Zustand sind reine Funktionen des Snapshots, ohne Wirkung auf Zähler, Zufallsindex oder Fehlerzähler.** — Quelle: ADR-0005 §3
 - **Leserechte je Leser folgen der Tabelle „Lesewege“ in ADR-0005 §7** (z. B. KI liest nur `heimatregion` aus `identitaet_lesen()`; Brennpunkte und Test-Messung lesen die Log-Lesesicht; der Spielstand liest Abschnitte über `abschnitt_schreiben`). — Quelle: ADR-0005 §7
-- **Nur `identitaet` hält den `HausfarbenLeser`; es erhält ihn vom Kern. Den Rückfall Minze `#40D0B0` hält `identitaet` als eigene Konstante.** — Quelle: ADR-0005 §7, ADR-0004 §4
+- **Nur `identitaet` hält den `HausfarbenLeser`; es erhält ihn vom Kern. Den Rückfall Minze `#40D0B0` hält `identitaet` als eigene Konstante.** Außerhalb des Kerns erhält ihn nur die statische Funktion `IdentitaetGruendungsdaten.bauen` desselben Moduls vom Host (ADR-0014). — Quelle: ADR-0005 §7, ADR-0004 §4, ADR-0014 Entscheidung 2
+- **`identitaet` stellt `IdentitaetGruendungsdaten` (`src/systeme/identitaet/identitaet_gruendungsdaten.gd`) mit der reinen, statischen Funktion `bauen(regeln, hausfarben, name_max, ki_vergleichsformen)` bereit.** Sie setzt für einen leeren Hex-Wert dieselbe Minze-Konstante ein wie die Lesesicht und leitet den Heimathafen-Namen mit derselben Funktion ab; das Objekt ist unveränderlich, gibt nur Kopien zurück und trägt keine Texte. Der Erbauer nennt nur Typen aus `src/welt/`, keine Klasse eines anderen Fachsystems. — Quelle: ADR-0014 Entscheidungen 1 bis 3, Key Interfaces
 
 **Kommandos und Kommandonummern**
 
@@ -378,7 +383,8 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Ereignisart-IDs und Phasen stehen nie im Code; nur Namen** — Quelle: ADR-0005 §5, Implementation Guidelines
 - **Eine Lesesicht aus dem `LesesichtRegister` wird nie zwischengespeichert; Lesesichten enthalten nie Referenzen auf Zustandsobjekte** — Quelle: ADR-0005 §3
 - **Kein Fachsystem meldet einen der reservierten Schlüssel `einstieg`, `logbuch`, `messung` an** — der Build scheitert — Quelle: ADR-0005 §7, ADR-0002 §15
-- **Kein anderes Fachsystem als `identitaet` hält den `HausfarbenLeser`** — Quelle: ADR-0005 §7, ADR-0004 §4
+- **Kein anderes Fachsystem als `identitaet` hält den `HausfarbenLeser`** (außerhalb des Kerns nur `IdentitaetGruendungsdaten.bauen`, ADR-0014) — Quelle: ADR-0005 §7, ADR-0004 §4, ADR-0014 Entscheidung 2
+- **Der Kern ruft `IdentitaetGruendungsdaten.bauen` nie, und kein `Identitaet`-Objekt hält das Ergebnis** — Quelle: ADR-0014 Entscheidung 2, Implementation Guidelines
 - **Nie eine KI nachträglich anlegen, wenn einer Welt das KI-Konto fehlt** — Quelle: ADR-0002 §8
 - **Keine Setzmethode des Hosts für fremde Fachsystem-APIs (etwa `wirtschaft_setzen`)** — Fork-Kopien erhielten die API nicht, und der Fork rechnet anders als der Hauptverlauf — Quelle: ADR-0005 §1, §8 (Nachtrag 2026-12-16)
 - **Einen eingereihten Eintrag nie über den Folgeplan verlegen; keine feste Nummer für einen Termin, dessen Zeit sich ändern kann** — der Kern verwirft den neuen Eintrag, der alte läuft zur alten Zeit — Quelle: ADR-0005 §1 (Nachträge 2026-12-14 und 2026-12-16)
@@ -460,7 +466,10 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Die EO liest den Kern-Status über `LesesichtPort.kern_status()`; Meldungen, die dem Spielstand gehören, über dessen Lesesicht.** — Quelle: ADR-0007 §2
 - **Die EO merkt sich die zuletzt von `PrognosePort.lauf_anfordern` erhaltene Anforderungsnummer; eine Prognose-Lesesicht mit gleicher oder größerer Nummer ist aktuell, eine kleinere wird nicht angezeigt.** — Quelle: ADR-0007 Implementation Guidelines, ADR-0006 §2
 - **Vor dem Bestätigen eines Eingriffs, der einen Auftrag verdrängen würde, zeigt die EO „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“** (im Sheet als unterste Lesezeile des Kopfs über `daumen_oben`, im Bestätigungsstreifen als Zeile seines Texts); der Hinweis sperrt nichts und kostet keinen Tipp. — Quelle: ADR-0001 Entscheidung 3, ADR-0006 §3
-- **Die Hausfarbe wird nur über `identitaet_lesen().hausfarbe_hex` gelesen; ist die Lesesicht leer, gilt Minze `#40D0B0`.** — Quelle: ADR-0007 Implementation Guidelines, ADR-0004 §4, ADR-0005 §7
+- **Die Hausfarbe wird nur über `identitaet_lesen().hausfarbe_hex` gelesen; ist die Lesesicht leer, gilt Minze `#40D0B0`.** **Ausnahme (Hex-Ausnahme, ADR-0014 §5):** Das Gründungsblatt liest die Hex-Werte seiner Tupfen in allen drei Fällen, in denen es öffnet (leerer Speicher, „neue Welt“ aus einer bestehenden Welt, „neue Welt“ nach gescheitertem Laden), aus `IdentitaetGruendungsdaten.hausfarbe_hex`. Jede andere Anzeige der Hausfarbe, auch die der eben gegründeten Reederei nach dem Abgleiten des Blatts, liest weiter nur `identitaet_lesen().hausfarbe_hex`. — Quelle: ADR-0007 Implementation Guidelines, ADR-0004 §4, ADR-0005 §7, ADR-0014 Entscheidung 5
+- **Das Gründungsblatt liest Hex-Werte, Schlüsselliste, Vorwahl (`vorwahl_schluessel()`), `name_max`, KI-Vergleichsformen und Heimathafen nur aus dem `IdentitaetGruendungsdaten`, das der Host beim Öffnen übergibt; Farbnamen und den Heimathafen-Namen löst es über Textschlüssel auf (`heimathafen_name_key()`, leer zeigt „—“). Es gibt `heimathafen()` unverändert an `Host.gruendung_bestaetigen`.** — Quelle: ADR-0014 Entscheidungen 1, 4, Implementation Guidelines
+- **Die Darstellung erhält die Schließzeiten des Nachweises nur über `NachweisSchliesszeiten`, das der Host beim Aufbau übergibt (Einstieg; Karte, sobald ihr Epic sie braucht).** Der Einstieg rechnet `warten_ms` = `halten_ms()` + `max_zwei_fenster_ms()` (Startwerte 400 + 1 600 = 2 000), bei reduzierter Bewegung 0; die Formel gehört dem Einstieg, nicht dem Wertobjekt. Die Wartezeit läuft in sichtbarer Zeit über eine injizierte Zeitquelle. — Quelle: ADR-0013 Entscheidungen 4 und 5, Implementation Guidelines
+- **Tests bauen `NachweisSchliesszeiten` und `IdentitaetGruendungsdaten` aus Fixtures oder Factory-Funktionen (`IdentitaetGruendungsdaten` über `bauen` aus `RI-Daten`); 400, 1 600, `#40D0B0`, `#B884F0` und 24 sind dort Grenzwerte der Akzeptanzkriterien.** — Quelle: ADR-0013 und ADR-0014 Implementation Guidelines
 - **Eine neue Welt wird nur über `Host.gruendung_bestaetigen` angestoßen, nur aus der Bestätigung im Gründungsblatt oder im Bestätigungsstreifen „Neue Welt“.** — Quelle: ADR-0007 Implementation Guidelines, ADR-0003 §2
 - **Zeitraffer über `EreignisstromPort`:** `abonnieren(zeitraffer_us)` mit `zeitraffer_us` = `lauf_ms` · 1000 (0 = Überspringen), je Bild `t_lauf_melden(t_lauf)`, Entnahme im Pull-Verfahren mit `entnehmen(max_n)` als `PackedInt64Array` mit 6 Werten je Eintrag; Tipp, Überspringen oder reduzierte Bewegung führen zu `abmelden()`. — Quelle: ADR-0007 §3, Implementation Guidelines, ADR-0001 Entscheidung 1
 - **Belegung der 6 Werte:** [0] Spielsekunde, [1] Art (Ereignisart-ID 0 bis 65 535 bzw. 65 536 + Kommandoart-Nummer), [2] `quelle`, [3] `besitzer`, [4] und [5] artabhängig nach der Tabelle in ADR-0007 §3. Im Strom stehen alle Ereignisse des Hauptverlaufs und von den Kommandos nur die KI-Kommandos `linie_kaufen` und `region_erschliessen`. Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1. — Quelle: ADR-0007 §3, Key Interfaces, ADR-0005 §4
@@ -484,6 +493,10 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Kein Darstellungsknoten liest in einem Bild aus mehr als einem Snapshot** — Quelle: ADR-0007 Implementation Guidelines
 - **Eine Prognose-Lesesicht mit kleinerer Anforderungsnummer wird nie angezeigt** — Quelle: ADR-0007 Implementation Guidelines
 - **Die Darstellung rechnet nie selbst Hausfarben-Schlüssel in Hex um und liest nie die Farbtabelle** — Quelle: ADR-0007 Implementation Guidelines, ADR-0004 §4
+- **Kein Darstellungsteil außer dem Gründungsblatt hält `IdentitaetGruendungsdaten`; die Darstellung hält nie `HausfarbenLeser`, `Darstellung` oder `LadeBefund` und setzt nie selbst Minze als Rückfall für einen Tupfen ein** — Quelle: ADR-0014 Implementation Guidelines, V5
+- **Das Gründungsblatt nimmt den Heimathafen nie aus einer Lesesicht der alten Welt; weder Blatt noch Erbauer rechnen eine Vergleichsform der KI-Namen** — Quelle: ADR-0014 Implementation Guidelines, ADR-0011 §5
+- **Die Darstellung lädt nie per `preload` oder `load` einen Pfad unter `src/systeme/`; sie nennt `IdentitaetGruendungsdaten` nur über den `class_name`** — Quelle: ADR-0014 Entscheidung 1
+- **Die Darstellung liest nie `stellschrauben.json` oder `vorgaben.json` selbst und führt `schliessen_halten_ms`, `schliessen_max_ms` oder die Wartezeit (`2000`, `1600`) nie als Konstante; `einstieg_nachweis_warten_ms` ist kein Datenschlüssel** — Quelle: ADR-0013 Implementation Guidelines, V5
 - **Abbrechen im Gründungsblatt ruft `gruendung_bestaetigen` nie auf** — Quelle: ADR-0007 Implementation Guidelines, ADR-0001 Entscheidung 7
 - **Die Karte startet nie je Bild oder beim Ziehen eine Platzwahl** — Quelle: ADR-0007 Implementation Guidelines
 - **Platzwahl nie am Stück mit Kern-Scheibe auf `budget_min_us`** — hält das Bildbudget nicht — Quelle: ADR-0007 Alternative 1
@@ -585,7 +598,7 @@ Diese APIs sind für Godot 4.7.2 veraltet oder umbenannt. Aufgenommen sind nur E
 - **Revisionsklausel ADR-0006 „Messung an Prüfpunkt A“ (Nutzer 2026-12-10):** Die Messungen D5-Rechenzeit und Prognose-Laufzeit (S2-b) können ADR-0006 erneut öffnen. — Quelle: ADR-0006 Status
 - **Klausel ADR-0002 „WebKit-Rollback-Test“ (Nutzer 2026-12-10):** Ob WebKit eine abgebrochene IndexedDB-Transaktion vollständig zurückrollt, ist NOT SOURCEABLE; der Nutzer nimmt das Risiko an. Absicherung sind Journal, zwei Plätze im Wechsel und Datenprüfsumme je Platz. Der Abbruchtest am iPhone bleibt geplant; scheitert er, wird ADR-0002 erneut geöffnet. — Quelle: ADR-0002 Status
 - **Bei einem Engine-Upgrade sind die ADRs mit Knowledge Risk HIGH neu zu prüfen.** — Quelle: ADR-0002, ADR-0004, ADR-0005, ADR-0008 Engine Compatibility (Note)
-- **Den Status einer ADR ändert nur der Nutzer oder `technical-director` auf seine ausdrückliche Bestätigung.** — Quelle: ADR-0001 bis ADR-0008 und ADR-0011 Status
+- **Den Status einer ADR ändert nur der Nutzer oder `technical-director` auf seine ausdrückliche Bestätigung.** — Quelle: ADR-0001 bis ADR-0008, ADR-0011, ADR-0013 und ADR-0014 Status
 - **Jeder Nachtrag zu einer Accepted ADR gilt erst mit der Freigabe des Nutzers; bis dahin gilt der freigegebene Wortlaut bzw. der Code als benannte Abweichung.** — Quelle: ADR-0001, ADR-0002, ADR-0005 (Nachträge 2026-12-13 bis 2026-12-16)
 
 #### Zu prüfen (Verification Required, keine gesicherten Fakten)

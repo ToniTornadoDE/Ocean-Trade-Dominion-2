@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/reederei-identitaet.md
 > **Architecture Module**: `src/systeme/identitaet/` (Fachsystem Reederei-Identität, Stelle `identitaet` der `Kern.SYSTEMORDNUNG`)
 > **Status**: Ready
-> **Stories**: 14 angelegt (story-001 Complete; story-002 bis 014 am 2026-12-19 über `/create-stories identitaet`: 11 Ready, 2 Blocked); Tabelle unter „Stories“
+> **Stories**: 14 angelegt (Stand 2026-12-19 nach den Statuszeilen der Story-Dateien: 3 Complete, 4 In Review, 6 Ready, 1 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -35,15 +35,17 @@ Dieses Epic baut unter `src/systeme/identitaet/` das Fachsystem, das bei der Anl
 | 005 | Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf | Integration | Ready | ADR-0005, ADR-0001, ADR-0006, ADR-0008 |
 | 006 | Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen | Logic | Complete | ADR-0011 |
 | 007 | Namensformeln `name_live`, `name_normalisiert`, `name_gueltig` | Logic | Ready | ADR-0011 |
-| 008 | Zustand des Gründungsblatts (headless) | Logic | Ready | ADR-0007, ADR-0011 |
+| 008 | Zustand des Gründungsblatts (headless) mit `IdentitaetGruendungsdaten` | Logic | Ready | ADR-0014, ADR-0007, ADR-0011 |
 | 009 | Szene des Gründungsblatts: Layout, Tupfen, Bewegung | UI | Ready | ADR-0007, ADR-0009 |
-| 010 | Gründungsblatt an Host und Einstieg anschließen (Platzhalter ablösen) | Integration | Blocked (Datenweg des Blatts vor der Welt ohne ADR) | ADR-0003, ADR-0001, ADR-0002, ADR-0007 |
+| 010 | Gründungsblatt an Host und Einstieg anschließen (Platzhalter ablösen) | Integration | Ready (seit 2026-12-19, ADR-0014 Accepted) | ADR-0014, ADR-0003, ADR-0001, ADR-0002, ADR-0007 |
 | 011 | Abbrechen und die Wege über „neue Welt“ | Integration | Ready | ADR-0007, ADR-0002, ADR-0001 |
 | 012 | Import übernimmt die Identität ohne Blatt | Integration | Ready | ADR-0002, ADR-0005 |
 | 013 | Spike P6: Texteingabe im Web-Build auf iPhone und Android | Integration | Complete | ADR-0009 |
 | 014 | Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur | UI | Blocked (`PlattformPort` ohne Story, Spike 013 offen) | ADR-0009, ADR-0011 |
 
 Hinweis 2026-12-19: Die Stories 002 bis 014 nutzen das Control Manifest in der Version 2026-12-16 (der Kopf oben nennt noch 2026-12-12). Sie stützen sich zusätzlich auf ADR-0001, ADR-0003, ADR-0006, ADR-0007, ADR-0009 und ADR-0011, die die Liste „Governing ADRs“ oben nicht nennt.
+
+Hinweis 2026-12-19 (technical-director): Nach der Annahme von ADR-0014 sind die Stories 008 und 010 auf die Manifest-Version 2026-12-19 gehoben. Story 008 legt `IdentitaetGruendungsdaten` mit `bauen` an, Story 010 verdrahtet es im Host. Die Tabelle oben führt bei 002, 003, 005 und 007 noch Ready, die Story-Dateien stehen auf In Review.
 
 ## Definition of Done
 

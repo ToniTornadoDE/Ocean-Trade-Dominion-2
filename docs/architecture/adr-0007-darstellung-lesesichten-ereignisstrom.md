@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) an Abschnitt 1 und an die Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben. Status bleibt Accepted.
+
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): `LesesichtPort` und `EreignisstromPort` als `@abstract` wie von ADR-0001 verlangt (Key Interfaces); veraltete Sätze zur Eigenabschnitt-Schnittstelle (Abschnitt 2, jetzt ADR-0002 §15) und zu den Kommandoart-Nummern (Abschnitt 3, jetzt ADR-0005 Abschnitt 4) ersetzt; Ablage von `rumpf_fps` als `rumpf_fps_milli` (Abschnitt 5, ADR-0004 Abschnitt 2). Status bleibt Accepted.
 
 2026-12-11 (Nachtrag 3) — Befunde R4, R6 und R7 aus dem Re-Review in `docs/architecture/architecture-review-2026-12-11.md` (Abschnitt „Nachtrag: Re-Review der Korrekturen“): Typ `Snapshot` in den Key Interfaces festgelegt (R7); Regel der Oberfläche zur Anforderungsnummer der Prognose in den Implementation Guidelines (R6, Gegenstück zu ADR-0006 §2); Messbau-Steuerung mit Pfad `src/host/messbau_steuerung.gd` in §5 (R4). Status bleibt Proposed.
@@ -90,6 +92,8 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Ein Snapshot ist unveränderlich und trägt eine streng steigende `snapshot_id: int`. Der Kern baut ihn nur neu, wenn sich der Zustand seit dem letzten Snapshot geändert hat (`snapshot_wenn_neu`, `architecture.md` Data Flow 1).
 - Lesesichten der Fachsysteme (ADR-0005) liefern Kopien oder Packed Arrays. Ein Schreiben in eine Rückgabe ändert den Zustand nicht (KN AC-12, Kern AC-33).
 - Die Darstellung darf Darstellungszustand halten (Kamera, Auswahl, offene Sheets, Lauf-Uhr), aber nie Spielzustand.
+
+> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 und ADR-0014):** Spielzustand liest die Darstellung weiter nur über Snapshots. Geprüfte, unveränderliche Wertobjekte der Konfiguration ohne Zustand übergibt der Host beim Aufbau: `NachweisSchliesszeiten` an Einstieg und Karte (ADR-0013 Entscheidung 4) und `IdentitaetGruendungsdaten` nur an das Gründungsblatt (ADR-0014 Entscheidung 4).
 
 ### 2. Schreiben nur über die Entscheidungs-Oberfläche
 
@@ -272,6 +276,8 @@ func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int
 - Ein Platzwahl-Schritt **muss** vorher mit `bildkosten_anmelden` angemeldet werden.
 - Eingabecode **darf nie** `event.device == 0` oder Touch-Index 0 annehmen.
 - Der Zeitraffer **muss** Ereignisse im Pull-Verfahren entnehmen und `t_lauf` in jedem Bild melden, solange er angemeldet ist.
+
+> **Nachtrag 2026-12-19:** Zur Regel über die Hausfarbe gilt eine Ausnahme, siehe ADR-0014 Entscheidung 5: Das Gründungsblatt liest die Hex-Werte seiner Tupfen aus `IdentitaetGruendungsdaten.hausfarbe_hex`; jede andere Anzeige der Hausfarbe liest weiter nur `identitaet_lesen().hausfarbe_hex`. Die Schließzeiten des Nachweises erhält die Darstellung nur über `NachweisSchliesszeiten` (ADR-0013 Implementation Guidelines).
 
 ## Alternatives Considered
 
