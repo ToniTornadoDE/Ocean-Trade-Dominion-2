@@ -77,7 +77,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 026 | Integration: Ablieferung durch Fracht, Schiffe und Liniennetz bucht Erlös | Integration | Complete | ADR-0005 |
 | 027 | Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen | Integration | Complete | ADR-0005 |
 | 028 | Geldrechnung meldet Sättigung über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
-| 029 | Messung nachgeholter Stichtage am Gerät (TR-wirtschaft-004), abgespalten aus 017 | Integration | Ready | ADR-0008, ADR-0001 |
+| 029 | Messung nachgeholter Stichtage am Gerät (TR-wirtschaft-004), abgespalten aus 017 | Integration | Complete | ADR-0008, ADR-0001 |
 
 Hinweise zu den Stories:
 
