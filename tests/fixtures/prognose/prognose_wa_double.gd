@@ -45,7 +45,7 @@ func wert_kumuliert(art: StringName, t: int) -> int:
 		return 0
 	var dt: int = t - _start_s
 	var erloes: int = Festkomma.rund_div(_erloes_tag * dt, SEKUNDEN_JE_TAG, _fehler)
-	if art == &"erloes":
+	if art == PrognoseWertQuelle.ART_ERLOES:
 		return erloes
 	return erloes - Festkomma.rund_div(_betrieb_tag * dt, SEKUNDEN_JE_TAG, _fehler)
 

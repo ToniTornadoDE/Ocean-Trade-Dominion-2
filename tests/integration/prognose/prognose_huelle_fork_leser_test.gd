@@ -20,6 +20,10 @@ func _prognose() -> Prognose:
 
 func _kandidaten() -> Array[Kommando]:
 	var k: Array[Kommando] = []
+	var kommando: Kommando = Kommando.new()
+	kommando.art = &"takt_setzen"
+	kommando.besitzer = 1
+	k.append(kommando)
 	return k
 
 

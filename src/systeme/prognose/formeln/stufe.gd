@@ -6,13 +6,16 @@ class_name PrognoseStufe
 extends RefCounted
 
 
-## Stufe von [param delta] bezogen auf [param basis_m] (mindestens 1) bei den Schwellen in Promille.
+## Stufe von [param delta] bezogen auf [param basis_m] bei den Schwellen in Promille. Vorbedingung: `basis_m` liegt in
+## 1 bis [constant PrognoseMessung.DECKEL] (so liefert es [method PrognoseMessung.basis_m]); außerhalb wird es dorthin
+## begrenzt, damit kein Produkt überläuft und die Schwellen nie bei 0 enden.
 ## Vorzeichen ist die Richtung, 0 heißt „kaum Wirkung“, 1 bis 3 ist die Stärke.
 static func stufe_idx(delta: int, basis_m: int, klein_pm: int, mittel_pm: int, gross_pm: int) -> int:
 	var d: int = mini(absi(clampi(delta, -PrognoseMessung.DECKEL, PrognoseMessung.DECKEL)), PrognoseMessung.DECKEL)
+	var basis: int = clampi(basis_m, 1, PrognoseMessung.DECKEL)
 	var skaliert: int = d * 1000
 	var ebene: int = 0
 	for pm: int in [klein_pm, mittel_pm, gross_pm]:
-		if skaliert >= pm * basis_m:
+		if skaliert >= pm * basis:
 			ebene += 1
 	return signi(delta) * ebene

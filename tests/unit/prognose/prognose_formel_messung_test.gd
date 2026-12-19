@@ -30,10 +30,11 @@ func test_be_basis_linear_liefert_werte_der_gdd_tabelle() -> void:
 		assert_int(PrognoseMessung.be(basis, START_S, P0.MESSPUNKTE_S[i])).is_equal(BETRIEBSERGEBNIS_BASIS[i])
 
 
+# Zusatz ohne AC.
 func test_erl_und_be_ziehen_den_wert_zum_start_ab() -> void:
 	var q: PrognoseWertQuelle = WA_DOUBLE.skript({
-		&"erloes": {START_S: 500, START_S + 3600: 1700},
-		&"betriebsergebnis": {START_S: -200, START_S + 3600: 100},
+		PrognoseWertQuelle.ART_ERLOES: {START_S: 500, START_S + 3600: 1700},
+		PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: -200, START_S + 3600: 100},
 	})
 	assert_int(PrognoseMessung.erl(q, START_S, 3600)).is_equal(1200)
 	assert_int(PrognoseMessung.be(q, START_S, 3600)).is_equal(300)
@@ -49,8 +50,8 @@ func test_delta_zweites_schiff_liefert_werte_der_gdd_tabelle() -> void:
 
 # AC-3 (GDD AC-17)
 func test_delta_ueber_dem_deckel_wird_geklemmt() -> void:
-	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: 0, START_S + 14400: 0}})
-	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {
+	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: 0, START_S + 14400: 0}})
+	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {
 		START_S: 0,
 		START_S + 3600: PrognoseMessung.DECKEL + 1,
 		START_S + 14400: -(PrognoseMessung.DECKEL + 1)}})
@@ -58,22 +59,54 @@ func test_delta_ueber_dem_deckel_wird_geklemmt() -> void:
 	assert_int(PrognoseMessung.delta(kandidat, basis, START_S, 14400)).is_equal(-9_000_000_000_000_000)
 
 
+# Zusatz ohne AC.
 func test_delta_mit_extremwerten_laeuft_nicht_ueber() -> void:
 	var gross: int = 9_223_372_036_854_775_807
-	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: -gross}})
-	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: gross}})
+	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: -gross}})
+	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: gross}})
 	assert_int(PrognoseMessung.delta(kandidat, basis, START_S, 3600)).is_equal(PrognoseMessung.DECKEL)
 	assert_int(PrognoseMessung.delta(basis, kandidat, START_S, 3600)).is_equal(-PrognoseMessung.DECKEL)
 
 
+# Zusatz ohne AC: Unter dem Deckel bleibt delta unverändert, in beide Richtungen.
 func test_delta_unter_dem_deckel_bleibt_unveraendert() -> void:
-	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: 5}})
-	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: PrognoseMessung.DECKEL + 5}})
-	assert_int(PrognoseMessung.delta(kandidat, basis, START_S, 3600)).is_equal(PrognoseMessung.DECKEL)
-	var knapp: PrognoseWertQuelle = WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: PrognoseMessung.DECKEL}})
-	assert_int(PrognoseMessung.delta(knapp, WA_DOUBLE.skript({&"betriebsergebnis": {START_S: 0, START_S + 3600: 0}}), START_S, 3600)).is_equal(PrognoseMessung.DECKEL)
+	var basis: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: 5}})
+	var kandidat: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: 12}})
+	assert_int(PrognoseMessung.delta(kandidat, basis, START_S, 3600)).is_equal(7)
+	assert_int(PrognoseMessung.delta(basis, kandidat, START_S, 3600)).is_equal(-7)
 
 
+# Zusatz ohne AC: Genau auf dem Deckel bleibt delta der Deckel; darüber wird er es.
+func test_delta_auf_und_ueber_dem_deckel_ist_der_deckel() -> void:
+	var null_basis: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: 0}})
+	var auf: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: PrognoseMessung.DECKEL}})
+	var ueber: PrognoseWertQuelle = WA_DOUBLE.skript({PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 0, START_S + 3600: PrognoseMessung.DECKEL + 5}})
+	assert_int(PrognoseMessung.delta(auf, null_basis, START_S, 3600)).is_equal(PrognoseMessung.DECKEL)
+	assert_int(PrognoseMessung.delta(ueber, null_basis, START_S, 3600)).is_equal(PrognoseMessung.DECKEL)
+
+
+# Zusatz ohne AC: Sättigung der Differenz in erl und be (int64-Grenzen) läuft nicht über.
+func test_erl_und_be_saettigen_die_differenz_an_den_int64_grenzen() -> void:
+	var gross: int = 9_223_372_036_854_775_807
+	var q: PrognoseWertQuelle = WA_DOUBLE.skript({
+		PrognoseWertQuelle.ART_ERLOES: {START_S: -5, START_S + 3600: gross},
+		PrognoseWertQuelle.ART_BETRIEBSERGEBNIS: {START_S: 5, START_S + 3600: -gross},
+	})
+	assert_int(PrognoseMessung.erl(q, START_S, 3600)).is_equal(gross)
+	assert_int(PrognoseMessung.be(q, START_S, 3600)).is_equal(-gross - 1)
+
+
+# Zusatz ohne AC: Der WA-Double meldet erzwungene Sättigung über `wert_gueltig`.
+func test_wa_double_saettigen_macht_wert_gueltig_falsch() -> void:
+	var q: PrognoseWertQuelle = _basis()
+	assert_bool(q.wert_gueltig(PrognoseWertQuelle.ART_ERLOES, START_S + 3600)).is_true()
+	q.call(&"saettigen", PrognoseWertQuelle.ART_ERLOES, START_S + 3600)
+	assert_bool(q.wert_gueltig(PrognoseWertQuelle.ART_ERLOES, START_S + 3600)).is_false()
+	assert_bool(q.wert_gueltig(PrognoseWertQuelle.ART_BETRIEBSERGEBNIS, START_S + 3600)).is_true()
+	assert_bool(q.wert_gueltig(PrognoseWertQuelle.ART_ERLOES, START_S + 14400)).is_true()
+
+
+# Zusatz ohne AC.
 func test_deckel_liegt_unter_2_hoch_53() -> void:
 	assert_int(PrognoseMessung.DECKEL).is_equal(9_000_000_000_000_000)
 	assert_bool(PrognoseMessung.DECKEL < (1 << 53)).is_true()
@@ -97,17 +130,18 @@ func test_basis_m_ist_nie_null_auch_mit_bk_min_1() -> void:
 	assert_int(fehler.wert).is_equal(0)
 
 
+# Zusatz ohne AC.
 func test_basis_m_klemmt_den_erloes_am_deckel() -> void:
 	assert_int(PrognoseMessung.basis_m(3600, PrognoseMessung.DECKEL + 1, P0.BK_MIN, Fehlerzaehler.new())) \
 			.is_equal(PrognoseMessung.DECKEL)
 
 
+# Zusatz ohne AC.
 func test_basis_m_negativer_erloes_zaehlt_nicht() -> void:
 	assert_int(PrognoseMessung.basis_m(3600, -5, P0.BK_MIN, Fehlerzaehler.new())).is_equal(33_333)
 
 
-func test_basis_m_mit_allen_messpunkten_der_gdd_tabelle() -> void:
-	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+# Zusatz ohne AC: An allen fünf Messpunkten der GDD übersteigt der Erlös den Betrieb eines Schiffs; basis_m ist der Erlös.
+func test_basis_m_mit_allen_messpunkten_der_gdd_tabelle_ist_der_erloes() -> void:
 	for i: int in P0.MESSPUNKTE_S.size():
-		var erwartet: int = maxi(ERLOES_BASIS[i], Festkomma.rund_div(P0.MESSPUNKTE_S[i] * P0.BK_MIN, 86_400, fehler))
-		assert_int(PrognoseMessung.basis_m(P0.MESSPUNKTE_S[i], ERLOES_BASIS[i], P0.BK_MIN, fehler)).is_equal(erwartet)
+		assert_int(PrognoseMessung.basis_m(P0.MESSPUNKTE_S[i], ERLOES_BASIS[i], P0.BK_MIN, Fehlerzaehler.new())).is_equal(ERLOES_BASIS[i])

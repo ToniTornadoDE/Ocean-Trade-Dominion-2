@@ -67,14 +67,21 @@ func test_stufe_delta_ueber_dem_deckel_wird_auf_den_deckel_begrenzt() -> void:
 
 
 func test_stufe_knapp_unter_gross_400_bleibt_bei_2() -> void:
-	# d·1000 = 400·basis − 1000 liegt unter der großen Schwelle, über der mittleren.
+	# d·1000 liegt mit 400·basis − 10^10 unter der großen Schwelle (400·basis) und über der mittleren.
 	assert_int(_stufe(399 * 1_000_000, 1_000_000_000, 400)).is_equal(2)
 	assert_int(_stufe(400 * 1_000_000, 1_000_000_000, 400)).is_equal(3)
 
 
 func test_stufe_ist_rein_gleiche_eingabe_gleiche_antwort() -> void:
-	var fehler: Fehlerzaehler = Fehlerzaehler.new()
 	var a: int = _stufe(500_000, 2_332_000)
 	var b: int = _stufe(500_000, 2_332_000)
 	assert_int(a).is_equal(b)
-	assert_int(fehler.wert).is_equal(0)
+
+
+# Zusatz ohne AC: basis_m außerhalb von 1 bis Deckel wird begrenzt (kein Überlauf, keine Schwelle 0).
+func test_stufe_basis_ausserhalb_des_bereichs_wird_begrenzt() -> void:
+	# Eine Basis unter 1 zählt als 1 (keine Schwelle 0).
+	assert_int(_stufe(1, 0)).is_equal(_stufe(1, 1))
+	assert_int(_stufe(1, -5)).is_equal(_stufe(1, 1))
+	# Eine Basis über dem Deckel zählt als Deckel: dieselbe Antwort wie bei basis_m = DECKEL.
+	assert_int(_stufe(DECKEL, DECKEL * 100, 400)).is_equal(_stufe(DECKEL, DECKEL, 400))

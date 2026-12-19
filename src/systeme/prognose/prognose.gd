@@ -16,6 +16,9 @@ const LAUF_FORKS_MAX: int = 4
 const ANFORDERUNGEN_JE_BILD: int = 1
 ## Besitzer, dessen Wirtschaft die Prognose liest (ADR-0005 §7: Besitzer 1).
 const BESITZER: int = 1
+## `massnahmen_je_brennpunkt` (GDD prognose.md, P0: 3), solange die Klasse-B-Einstellungen der Prognose nicht in der
+## Hülle verdrahtet sind (Story 002 liefert sie). Danach ersetzt der Wert aus den Einstellungen diese Konstante.
+const MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG: int = 3
 ## Zustandsschlüssel des Moduls Wirtschaft.
 const SCHLUESSEL_WIRTSCHAFT: StringName = &"wirtschaft"
 
@@ -77,12 +80,19 @@ func rechner() -> RechenPlaner.PrognoseRechner:
 	return _rechner
 
 
+## Fordert einen Lauf an. Die Nummer wird immer vergeben (ADR-0006 §2). Zuerst filtert [PrognoseKandidaten] die
+## gelieferten Kandidaten (ohne Prognose verwerfen, auf `massnahmen_je_brennpunkt` begrenzen); bleibt keiner übrig, gibt
+## es weder Anforderung noch Fork noch Lauf. Die Prognose prüft die Kandidaten nie selbst (GDD Regel 1).
 func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: StringName) -> int:
-	var a: Anforderung = Anforderung.new()
-	a.nummer = _naechste_nummer
+	var nummer: int = _naechste_nummer
 	_naechste_nummer += 1
+	var rechnet: Array[Kommando] = PrognoseKandidaten.filtern(kandidaten, MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG)
+	if rechnet.is_empty():
+		return nummer
+	var a: Anforderung = Anforderung.new()
+	a.nummer = nummer
 	a.quelle = quelle
-	a.kandidaten = kandidaten.duplicate()
+	a.kandidaten = rechnet
 	a.anlass = anlass
 	_warteschlange.append(a)
 	return a.nummer

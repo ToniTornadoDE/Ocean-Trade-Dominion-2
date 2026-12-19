@@ -67,7 +67,7 @@ Keine.
 | 004 | Formeln erl, be, delta und basis_m | Logic | Complete | ADR-0005, ADR-0001 |
 | 005 | Formel stufe | Logic | Complete | ADR-0005, ADR-0001 |
 | 006 | lohnt_ab und Lesesicht je Kandidat | Logic | Ready | ADR-0005, ADR-0006 |
-| 007 | Kandidaten annehmen und filtern | Logic | Ready | ADR-0006 |
+| 007 | Kandidaten annehmen und filtern | Logic | Complete | ADR-0006 |
 | 008 | Forks eines Laufs anlegen | Logic | Ready | ADR-0006, ADR-0005, ADR-0001 |
 | 009 | Lauf-Rechner reihum über die Messpunkte | Logic | Ready | ADR-0006 |
 | 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Ready | ADR-0006, ADR-0001 |

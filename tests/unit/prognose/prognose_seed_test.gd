@@ -62,7 +62,10 @@ func test_prognose_nutzt_start_s_und_log_laenge_des_stands() -> void:
 	assert_bool(a.gruenden()).is_true()
 	a.bestuecken()
 	var p: Prognose = a.kern.prognose as Prognose
-	var kandidaten: Array[Kommando] = []
+	var kommando: Kommando = Kommando.new()
+	kommando.art = &"takt_setzen"
+	kommando.besitzer = 1
+	var kandidaten: Array[Kommando] = [kommando]
 	p.lauf_anfordern(&"brennpunkt", kandidaten, &"oeffnen")
 	a.uhr.vorwaerts(3)
 	a.kern.zeit_pruefen()
