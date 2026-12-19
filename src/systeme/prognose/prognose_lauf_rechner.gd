@@ -36,10 +36,10 @@ func erstanzeige() -> bool:
 	return lauf != null and lauf.erreicht >= 1
 
 
-## Rückfall nach Nachholen: Die Läufe fallen weg, die Anforderungen bleiben für den nächsten Wechsel auf Live
-## (ADR-0006 §2, W-A).
+## Rückfall nach Nachholen: Die Forks fallen weg, der Lauf geht nach Wartet und startet beim nächsten Wechsel auf Live
+## neu (ADR-0006 §2, W-A; [method Prognose.rueckfall]). Danach hat der Rechner keine Arbeit mehr.
 func verwerfen() -> void:
-	_prognose.laeufe_verwerfen()
+	_prognose.rueckfall()
 
 
 ## Rechnet Scheiben, bis das Budget verbraucht ist oder die Arbeit endet. Gibt die verbrauchten Mikrosekunden zurück;

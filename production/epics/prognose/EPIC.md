@@ -70,7 +70,7 @@ Keine.
 | 007 | Kandidaten annehmen und filtern | Logic | Complete | ADR-0006 |
 | 008 | Forks eines Laufs anlegen | Logic | Complete | ADR-0006, ADR-0005, ADR-0001 |
 | 009 | Lauf-Rechner reihum über die Messpunkte | Logic | Complete | ADR-0006 |
-| 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Ready | ADR-0006, ADR-0001 |
+| 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Complete | ADR-0006, ADR-0001 |
 | 011 | Neustart, Verwerfen und Anforderungsnummer | Logic | Ready | ADR-0006 |
 | 012 | Budget und Rangfolge im Planer | Logic | Ready | ADR-0006, ADR-0001 |
 | 013 | Abschluss beim Bestätigen | Integration | Ready | ADR-0006 |

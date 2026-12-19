@@ -99,11 +99,11 @@ func prognose() -> PrognoseRechner:
 	return _prognose
 
 
-## Rückfall Live nach Nachholen: Die laufende Prognose wird verworfen.
+## Rückfall Live nach Nachholen: Die Forks der laufenden Prognose werden verworfen. Der Rechner bleibt gesetzt: Er
+## hat danach keine Arbeit mehr, startet aber beim nächsten Wechsel auf Live neu (Prognose Story 010, W-A).
 func prognose_verwerfen() -> void:
 	if _prognose != null:
 		_prognose.verwerfen()
-		_prognose = null
 
 
 ## Verteilt das Budget eines Durchlaufs. [param zustand] ist [constant KernZustand.LIVE] oder

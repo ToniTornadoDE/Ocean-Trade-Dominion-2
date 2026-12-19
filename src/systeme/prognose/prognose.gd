@@ -253,6 +253,25 @@ func laeufe_verwerfen() -> void:
 	_laeufe.clear()
 
 
+## Rückfall von Live nach Nachholen (Story 010, ADR-0006 §2 „Rückfall bei offener Oberfläche (W-A)“, GDD Regel 10): Alle
+## Läufe und ihre Forks fallen weg. War der jüngste Lauf noch der der letzten Anforderung (die Oberfläche ist offen, ihre
+## Kandidaten gelten), stellt die Prognose ihn als wartende Anforderung wieder ein: gleiche Kandidaten, gleiche
+## Anforderungsnummer, der Lauf steht auf Wartet und startet beim nächsten Wechsel auf Live vom dann aktuellen Stand neu.
+## Eine neuere wartende Anforderung geht vor; ein Lauf einer überholten oder unterdrückten Anforderung kehrt nicht zurück.
+## Wiederholte Aufrufe ohne Lauf ändern nichts.
+func rueckfall() -> void:
+	var lauf: Lauf = juengster_lauf()
+	_laeufe.clear()
+	if lauf == null or lauf.nummer != _letzte_nummer or not _warteschlange.is_empty():
+		return
+	var a: Anforderung = Anforderung.new()
+	a.nummer = lauf.nummer
+	a.quelle = lauf.quelle
+	a.kandidaten = lauf.kandidaten
+	a.anlass = lauf.anlass
+	_warteschlange.append(a)
+
+
 ## Legt für die ältesten Anforderungen, höchstens [constant ANFORDERUNGEN_JE_BILD], je einen Fork aus dem Stand von
 ## [param kern] an, in Aufrufreihenfolge. Ohne Kern oder ohne Fork des Kerns bleibt die Warteschlange unverändert.
 func anforderungen_verarbeiten(kern: Kern) -> void:

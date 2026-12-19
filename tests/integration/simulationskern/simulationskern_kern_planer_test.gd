@@ -140,7 +140,7 @@ func test_acb2_bild_rechnet_das_nachholen_ueber_den_planer() -> void:
 	assert_int(_kern.spielzeit_s()).is_greater(vorher)
 
 
-# AC-B2: Rückfall nach Nachholen verwirft die Prognose.
+# AC-B2: Rückfall nach Nachholen verwirft die Prognose; der Rechner bleibt gesetzt (Prognose Story 010).
 func test_acb2_rueckfall_nach_nachholen_ruft_prognose_verwerfen() -> void:
 	var prognose: PrognoseDouble = PrognoseDouble.new()
 	_kern.rechen_planer().prognose_setzen(prognose)
@@ -151,7 +151,7 @@ func test_acb2_rueckfall_nach_nachholen_ruft_prognose_verwerfen() -> void:
 	assert_str(String(_kern.zustand())).is_equal(String(KernZustand.NACHHOLEN))
 	_kern.bild()
 	assert_int(prognose.verworfen).is_equal(1)
-	assert_object(_kern.rechen_planer().prognose()).is_null()
+	assert_object(_kern.rechen_planer().prognose()).is_same(prognose)
 
 
 # AC-B2: Kontrolle rechnet bei sichtbarem Tab in Live; bei unsichtbarem Tab oder gedrosselt gibt es keinen Versuch.

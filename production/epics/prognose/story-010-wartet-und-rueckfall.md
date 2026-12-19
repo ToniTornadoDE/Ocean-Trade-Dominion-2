@@ -1,12 +1,12 @@
 # Story 010: Wartet außerhalb von Live und Rückfall nach Nachholen
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review)
 
 ## Context
 
@@ -30,9 +30,9 @@ Liefert eine Oberfläche Kandidaten außerhalb von Live, startet kein Fork; der 
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Nicht-Live (GDD AC-30).** Ist der Kern in Laden oder Nachholen und liefert eine Oberfläche Kandidaten, startet kein Lauf, der `Kern-Double` zählt 0 Forks, der Zustand ist Wartet, und die Lesesicht meldet den Zustand, zu dem die Oberfläche „wird gerechnet“ zeigt. Beim Wechsel auf Live startet der Lauf mit der Startsekunde dieses Wechsels. Liefert in Wartet eine andere Oberfläche Kandidaten, ersetzen sie die wartenden; Pausiert ändert in Wartet nichts.
-- [ ] **AC-2 Rückfall bei offener Oberfläche (GDD AC-28, Teil Rückfall).** Fällt der Kern bei einem Lauf mit 2 offenen Kandidaten wegen Rückstand von Live nach Nachholen zurück, sind alle Forks des Laufs verworfen, der Lauf steht auf Wartet, und beim Wechsel auf Live startet er mit den 2 Kandidaten vom neuen Stand (neue Startsekunde, gleiche Anforderungsnummer).
-- [ ] **AC-3 Planer behält die Prognose.** `RechenPlaner.durchlauf` verwirft außerhalb von Live die Forks der Prognose, gibt ihr aber kein Budget und entfernt den Rechner nicht so, dass der Neustart beim nächsten Live verloren geht. Bestehende Planer-Tests bleiben grün.
+- [x] **AC-1 Nicht-Live (GDD AC-30).** Ist der Kern in Laden oder Nachholen und liefert eine Oberfläche Kandidaten, startet kein Lauf, der `Kern-Double` zählt 0 Forks, der Zustand ist Wartet, und die Lesesicht meldet den Zustand, zu dem die Oberfläche „wird gerechnet“ zeigt. Beim Wechsel auf Live startet der Lauf mit der Startsekunde dieses Wechsels. Liefert in Wartet eine andere Oberfläche Kandidaten, ersetzen sie die wartenden; Pausiert ändert in Wartet nichts.
+- [x] **AC-2 Rückfall bei offener Oberfläche (GDD AC-28, Teil Rückfall).** Fällt der Kern bei einem Lauf mit 2 offenen Kandidaten wegen Rückstand von Live nach Nachholen zurück, sind alle Forks des Laufs verworfen, der Lauf steht auf Wartet, und beim Wechsel auf Live startet er mit den 2 Kandidaten vom neuen Stand (neue Startsekunde, gleiche Anforderungsnummer).
+- [x] **AC-3 Planer behält die Prognose.** `RechenPlaner.durchlauf` verwirft außerhalb von Live die Forks der Prognose, gibt ihr aber kein Budget und entfernt den Rechner nicht so, dass der Neustart beim nächsten Live verloren geht. Bestehende Planer-Tests bleiben grün; die zwei Prüfungen „Rechner ist nach dem Rückfall null“ werden auf „Rechner bleibt gesetzt“ umgestellt.
 
 ---
 
@@ -54,8 +54,8 @@ Liefert eine Oberfläche Kandidaten außerhalb von Live, startet kein Fork; der 
 
 - `src/systeme/prognose/prognose.gd`, `src/systeme/prognose/prognose_lauf.gd`
 - `src/kern/rechen_planer.gd` (Verwerfen außerhalb von Live)
-- `tests/unit/prognose/prognose_wartet_rueckfall_test.gd` (neu)
-- `tests/unit/simulationskern/` Planer-Tests (nur falls anzupassen)
+- `tests/integration/prognose/prognose_wartet_rueckfall_test.gd` (neu)
+- `tests/integration/simulationskern/simulationskern_kern_planer_test.gd`, `simulationskern_rangfolge_test.gd` (je eine Zeile: Rechner bleibt gesetzt)
 
 ---
 
@@ -69,9 +69,9 @@ Liefert eine Oberfläche Kandidaten außerhalb von Live, startet kein Fork; der 
 
 **Story Type**: Logic
 **Required evidence**:
-- Logic: `tests/unit/prognose/prognose_wartet_rueckfall_test.gd` — must exist and pass
+- Logic: `tests/integration/prognose/prognose_wartet_rueckfall_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/prognose/prognose_wartet_rueckfall_test.gd` besteht
 
 ---
 
@@ -79,3 +79,16 @@ Liefert eine Oberfläche Kandidaten außerhalb von Live, startet kein Fork; der 
 
 - Depends on: `production/epics/prognose/story-009-lauf-rechner-reihum.md`
 - Unlocks: `production/epics/prognose/story-011-neustart-verwerfen-nummer.md`
+
+---
+
+## Completion Notes
+
+- Umsetzung: `Prognose.rueckfall()` verwirft alle Läufe und stellt den jüngsten Lauf als wartende Anforderung wieder ein (gleiche Nummer, gleiche Kandidaten), wenn er noch zur letzten Anforderung gehört und keine neuere wartet. `PrognoseLaufRechner.verwerfen()` ruft sie. `RechenPlaner.prognose_verwerfen()` setzt den Rechner nicht mehr auf null.
+- Nicht-Live (AC-1) war schon durch `Kern.bild()` gegeben (Verarbeiten nur in Live); der Test belegt es. Laden ist durch `test_ac1_laden_startet_keinen_lauf_und_wartet` belegt.
+- Abweichung: AC-3 verlangt „Planer-Tests bleiben grün“ und zugleich, dass der Rechner bleibt. Zwei bestehende Zeilen prüften `prognose() == null` nach dem Rückfall; sie prüfen jetzt `is_same(...)`.
+- Offen: Abschlüsse („Abgelegt unvollständig“) und Pausiert gehören zu Story 014 und 011. `Kern.bild()` prüft `prognose() == null` weiterhin (harmlos, jetzt totes Sicherheitsnetz). Der Kommentar `src/kern/kern.gd` Z.596 („Planer hat den Rechner verworfen“) stimmt nicht mehr; die Datei trägt Änderungen einer anderen Bahn und blieb unberührt, der Koordinator korrigiert beim Commit.
+- `kommando_senden` arbeitet auf einer Kopie des Kommandos; `rueckfall()` braucht keine Kopien (Test `test_rueckfall_reiht_unveraenderte_kandidaten_ein`).
+- Der Test liegt unter `tests/integration/prognose/`, weil er einen echten Kern baut.
+
+Abschluss (Koordinator, 2026-12-19): Unabhängiges Review CHANGES REQUESTED, beide BLOCKING-Punkte behoben: Test liegt unter `tests/integration/prognose/`, AC-1 „Laden“ hat einen eigenen Test. ADVISORY erledigt: AC-3 präzisiert, `kommando_senden` arbeitet mit Kopien (belegt durch `test_rueckfall_reiht_unveraenderte_kandidaten_ein`). Der Kommentar in `src/kern/kern.gd` Z.596 wird mit identitaet/004 korrigiert, weil die Datei dort ebenfalls geändert ist. Nachlauf Koordinator: `prognose_wartet_rueckfall_test` (12), `simulationskern_kern_planer_test` (10), `simulationskern_rangfolge_test` (7), `prognose_lauf_reihum_test` (12) grün. Status Complete.

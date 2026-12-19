@@ -154,7 +154,7 @@ func test_rueckfall_nach_nachholen_verwirft_die_prognose() -> void:
 	_durchlaeufe(2)
 	_planer.durchlauf(KernZustand.NACHHOLEN, true)
 	assert_bool(_prognose.verworfen).is_true()
-	assert_object(_planer.prognose()).is_null()
+	assert_object(_planer.prognose()).is_same(_prognose)
 	var prognose_aufrufe: int = _prognose.aufrufe
 	var kontrolle_aufrufe: int = _kontrolle.aufrufe
 	_planer.durchlauf(KernZustand.NACHHOLEN, true)
