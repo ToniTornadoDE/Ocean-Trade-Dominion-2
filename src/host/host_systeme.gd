@@ -13,25 +13,27 @@ const KI_BESITZER: Array[int] = [2]
 
 
 ## Baut die Systeme in der Reihenfolge der Systemordnung aus [param befund]. Fehlt ein Regeldaten-Objekt
-## oder die Welt, lässt die Methode das betroffene System weg.
-static func bauen(befund: LadeBefund, einstellungen: KernEinstellungen) -> Array[Fachsystem]:
+## oder die Welt, lässt die Methode das betroffene System weg. [param unicode] sind die geprüften Unicode-Tabellen
+## der Namen; Identität misst damit die Länge beim Laden (identitaet/007, ADR-0011). Ohne Tabellen (`null`) lehnt
+## Identität jeden Abschnitt beim Laden ab.
+static func bauen(befund: LadeBefund, einstellungen: KernEinstellungen, unicode: UnicodeTabellen = null) -> Array[Fachsystem]:
 	var systeme: Array[Fachsystem] = []
 	if befund == null or befund.regeln == null:
 		return systeme
 	var welt: WeltLeser = befund.regeln.welt
 	for schluessel: StringName in Kern.SYSTEMORDNUNG:
-		var system: Fachsystem = _bauen(schluessel, befund, einstellungen, welt)
+		var system: Fachsystem = _bauen(schluessel, befund, einstellungen, welt, unicode)
 		if system != null:
 			systeme.append(system)
 	return systeme
 
 
 static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: KernEinstellungen,
-		welt: WeltLeser) -> Fachsystem:
+		welt: WeltLeser, unicode: UnicodeTabellen) -> Fachsystem:
 	match schluessel:
 		&"identitaet":
 			if befund.identitaet_regeldaten != null:
-				return Identitaet.new(befund.identitaet_regeldaten, welt)
+				return Identitaet.new(befund.identitaet_regeldaten, welt, unicode)
 		&"liniennetz":
 			if befund.liniennetz_regeldaten != null:
 				return Liniennetz.new(einstellungen, befund.liniennetz_regeldaten, welt)

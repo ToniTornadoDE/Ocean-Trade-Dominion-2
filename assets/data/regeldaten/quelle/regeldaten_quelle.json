@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "8",
+ "regeldaten_version": "9",
  "welt": {
   "regionen": [
    {
@@ -693,6 +693,7 @@
   "perioden_max": "14"
  },
  "identitaet": {
-  "spieler_heimathafen": "1"
+  "spieler_heimathafen": "1",
+  "hausfarben": ["minze", "blattgruen", "himmel", "kornblume", "violett", "orchidee", "rose"]
  }
 }

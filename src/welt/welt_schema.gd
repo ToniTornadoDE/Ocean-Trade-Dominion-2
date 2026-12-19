@@ -74,6 +74,41 @@ const BRENNPUNKTE_STELLSCHRAUBEN: Dictionary = {
 	&"leer_schwelle_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 100, MAX: 400},
 	&"leer_min_schiffe": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 2, MAX: 4},
 }
+## Schlüssel der Stellschrauben der Klasse B von Reederei-Identität (GDD Formel `name_live`, „Grenzen geprüft“):
+## `name_max` in Unicode-Codepunkten, 16 bis 32, Start 24. Eigene Gruppe der Klasse B mit eigenem Rückfall (Lader), in beiden Dateien.
+const IDENTITAET_STELLSCHRAUBEN: Dictionary = {
+	&"name_max": {ART: ART_ZAHL, EINHEIT: "Zeichen", SKALA: 1, MIN: 16, MAX: 32},
+}
+## Schlüssel der skalaren Stellschrauben der Klasse B der Prognose (GDD Tuning Knobs): Zahlen als Text. Die Liste
+## `messpunkte_s` und die Sprachschlüssel `messpunkte_lohnt` prüft der Lader gesondert. `horizont_s` hat keine feste
+## Spanne: Er gleicht `fenster_max_s` (Invariante unten). `stufe_*_pm` und `abschluesse_max` haben zusätzlich Querbedingungen.
+const PROGNOSE_STELLSCHRAUBEN: Dictionary = {
+	&"horizont_s": {ART: ART_ZAHL, EINHEIT: "s", SKALA: 1, MIN: 1},
+	&"stufe_klein_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 10, MAX: 50},
+	&"stufe_mittel_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 50, MAX: 150},
+	&"stufe_gross_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 120, MAX: 400},
+	&"ablage_max": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 128, MAX: 512},
+	&"abschluesse_max": {ART: ART_ZAHL, EINHEIT: "Anzahl", SKALA: 1, MIN: 1, MAX: 6},
+}
+## Liste der Messpunkte in Sekunden (Text je Zahl) und der Sprachschlüssel „lohnt …“ je Messpunkt, in der Klasse-B-Datei.
+const PROGNOSE_MESSPUNKTE: StringName = &"messpunkte_s"
+const PROGNOSE_MESSPUNKTE_LOHNT: StringName = &"messpunkte_lohnt"
+## Zahl der Messpunkte: 2 bis 5. Der erste Messpunkt ist mindestens 900 s.
+const MESSPUNKTE_MIN: int = 2
+const MESSPUNKTE_MAX: int = 5
+const MESSPUNKT_ERSTER_MIN_S: int = 900
+## Vorgaben der gelesenen Werte `fenster_max_s` und `eingriffe_nachweis_max` des Kerns (Klasse B, Simulationskern Tuning
+## Knobs), bis der Host sie dem Lader gibt.
+const FENSTER_MAX_S_VORGABE: int = 172800
+const EINGRIFFE_NACHWEIS_MAX_VORGABE: int = 3
+## Namen der Querbedingungen der Prognose im Protokoll.
+const INV_SCHWELLEN: StringName = &"schwellen_steigend"
+const INV_ABSCHLUESSE: StringName = &"abschluesse_max>=eingriffe_nachweis_max"
+const INV_MESSPUNKTE_ZAHL: StringName = &"messpunkte_zahl"
+const INV_MESSPUNKTE_STEIGEND: StringName = &"messpunkte_steigend"
+const INV_MESSPUNKT_ERSTER: StringName = &"messpunkt_erster"
+const INV_MESSPUNKT_LETZTER: StringName = &"messpunkt_letzter"
+const INV_HORIZONT_FENSTER: StringName = &"horizont_s=fenster_max_s"
 ## Invariante: `frachtberg_pm` ist höchstens so groß (Brennpunkte GDD Formulas `frachtberg_teu`, Ladeprüfung).
 const FRACHTBERG_PM_MAX: int = 2000
 ## Name der Invariante `brennpunkt_max` <= `engpass_max` im Protokoll.

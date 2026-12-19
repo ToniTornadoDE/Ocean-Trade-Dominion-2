@@ -33,6 +33,8 @@ Gemessen wird das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`we
 - [ ] **AC-1 Nur Betrieb (GDD AC-14).** Bei einem Kandidaten mit +1 Schiff, Kauf, Kreditaufnahme, Zins und Tilgung im Fork enthält `be` die Betriebskosten des zusätzlichen Schiffs, aber keinen Kaufpreis, keinen Kredit, keinen Zins und keine Tilgung.
 - [ ] **AC-2 Echter Fork (GDD AC-49).** Mit `PG-1` im echten Kern und echtem Wirtschaft und Abrechnung gilt an jedem Messpunkt m des Basis-Forks: `erl(Basis, m)` ist die Summe der Erlöse aller `fracht_abgeliefert` in den Sekunden start_s + 1 bis start_s + m, und `be(Basis, m)` ist `erl(Basis, m)` minus den anteiligen Betriebskosten nach `betrieb_periode` über dieselben Sekunden. Zwischen zwei Ablieferungen bleibt `erl` gleich.
 
+- [ ] **AC-3 Verdrahtung im Produktionsstart (aus Story 009).** Der Host ruft im Start `Prognose.einstellungen_setzen(PrognoseEinstellungen)`, `Prognose.bk_min_setzen(bk_min)` (kleinstes `betriebskosten_tag` der Weltdaten) und `Prognose.messung_verdrahten(quelle_fabrik, ScheibenPort.messen_us)`. Ohne diese Aufrufe startet kein Lauf (`lauf_anfordern` vergibt nur die Nummer, einmal `push_warning`); ein Test über den Produktionsstart prüft, dass `messung_bereit()` danach wahr ist.
+
 ---
 
 ## Implementation Notes

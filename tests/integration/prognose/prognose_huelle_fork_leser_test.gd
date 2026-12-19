@@ -2,6 +2,7 @@
 ## ([EchterKernAufbau]); Uhr, Scheibe und Speicher sind Fakes.
 extends GdUnitTestSuite
 
+const EINSTELLUNGEN: GDScript = preload("res://tests/fixtures/prognose/prognose_einstellungen_fixture.gd")
 const SPIELER: int = 1
 
 var _a: EchterKernAufbau
@@ -12,6 +13,7 @@ func before_test() -> void:
 	assert_array(_a.startfehler).is_empty()
 	assert_bool(_a.gruenden()).is_true()
 	_a.bestuecken()
+	EINSTELLUNGEN.verdrahten(_a.kern.prognose as Prognose)
 
 
 func _prognose() -> Prognose:

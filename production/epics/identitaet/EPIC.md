@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/reederei-identitaet.md
 > **Architecture Module**: `src/systeme/identitaet/` (Fachsystem Reederei-Identität, Stelle `identitaet` der `Kern.SYSTEMORDNUNG`)
 > **Status**: Ready
-> **Stories**: 14 angelegt (Stand 2026-12-19 nach den Statuszeilen der Story-Dateien: 3 Complete, 4 In Review, 6 Ready, 1 Blocked); Tabelle unter „Stories“
+> **Stories**: 14 angelegt (Stand 2026-12-19 nach den Statuszeilen der Story-Dateien: 7 Complete, 6 Ready, 1 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -29,12 +29,12 @@ Dieses Epic baut unter `src/systeme/identitaet/` das Fachsystem, das bei der Anl
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | Modulhülle `Identitaet`, Abschnitt `identitaet` v1 und Startzustand | Integration | Complete | ADR-0005, ADR-0002 |
-| 002 | Ladeprüfung des Abschnitts `identitaet` | Logic | Ready | ADR-0005, ADR-0002 |
-| 003 | Hausfarben-Daten, Schlüsselliste `hausfarben` und `name_max` | Logic | Ready | ADR-0004 |
+| 002 | Ladeprüfung des Abschnitts `identitaet` | Logic | Complete | ADR-0005, ADR-0002 |
+| 003 | Hausfarben-Daten, Schlüsselliste `hausfarben` und `name_max` | Logic | Complete | ADR-0004 |
 | 004 | Lesesicht mit `hausfarbe_hex`, Rückfall Minze und entferntem Heimathafen | Logic | Ready | ADR-0004, ADR-0005, ADR-0001 |
-| 005 | Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf | Integration | Ready | ADR-0005, ADR-0001, ADR-0006, ADR-0008 |
+| 005 | Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf | Integration | Complete | ADR-0005, ADR-0001, ADR-0006, ADR-0008 |
 | 006 | Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen | Logic | Complete | ADR-0011 |
-| 007 | Namensformeln `name_live`, `name_normalisiert`, `name_gueltig` | Logic | Ready | ADR-0011 |
+| 007 | Namensformeln `name_live`, `name_normalisiert`, `name_gueltig` | Logic | Complete | ADR-0011 |
 | 008 | Zustand des Gründungsblatts (headless) mit `IdentitaetGruendungsdaten` | Logic | Ready | ADR-0014, ADR-0007, ADR-0011 |
 | 009 | Szene des Gründungsblatts: Layout, Tupfen, Bewegung | UI | Ready | ADR-0007, ADR-0009 |
 | 010 | Gründungsblatt an Host und Einstieg anschließen (Platzhalter ablösen) | Integration | Ready (seit 2026-12-19, ADR-0014 Accepted) | ADR-0014, ADR-0003, ADR-0001, ADR-0002, ADR-0007 |

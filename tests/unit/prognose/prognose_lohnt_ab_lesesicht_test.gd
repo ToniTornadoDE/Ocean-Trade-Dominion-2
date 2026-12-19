@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 const MESSPUNKTE: Array[int] = [3600, 14400, 43200, 86400, 172800]
 const SCHLUESSEL: Array[StringName] = [&"lohnt_sofort", &"lohnt_bald", &"lohnt_ab_12h", &"lohnt_ab_24h", &"lohnt_ab_48h"]
 const ERLAUBTE_FELDER: Array[String] = ["erreicht", "stufe_idx", "lohnt_ab_da", "lohnt_ab_idx", "lohnt_ab_schluessel",
-		"vorlaeufig", "kandidat_idx"]
+		"vorlaeufig", "kandidat_idx", "keine_prognose"]
 
 
 func _ab(stufen: Array[int]) -> PrognoseLohntAb.Ergebnis:
@@ -156,3 +156,20 @@ func test_zu_wenige_sprachschluessel_passen_nicht_zu_den_messpunkten() -> void:
 	var kurz: Array[StringName] = [&"lohnt_sofort", &"lohnt_bald"]
 	assert_bool(PrognoseLesesicht.schluessel_passen(MESSPUNKTE, kurz)).is_false()
 	assert_bool(PrognoseLesesicht.schluessel_passen(MESSPUNKTE, SCHLUESSEL)).is_true()
+
+
+# Story 009: Ein im Fork abgelehnter Kandidat zeigt keine Prognose, hält die anderen nicht auf und trägt keine Stufe.
+func test_abgelehnter_kandidat_zeigt_keine_prognose_und_haelt_die_anderen_nicht_auf() -> void:
+	var stufen: Array[Array] = [[1, 1], [], [-1, -1]]
+	var keine: Array[bool] = [false, true, false]
+	var messpunkte: Array[int] = [3600, 14400, 43200]
+	var schluessel: Array[StringName] = [&"a", &"b", &"c"]
+	var sicht: PrognoseLesesicht = PrognoseLesesicht.aus_lauf(4, stufen, messpunkte, schluessel, 0, keine)
+	assert_str(String(sicht.zustand)).is_equal("reift")
+	assert_bool(sicht.kandidaten[1].keine_prognose).is_true()
+	assert_bool(sicht.kandidaten[1].erreicht).is_false()
+	assert_bool(sicht.kandidaten[0].keine_prognose).is_false()
+	assert_int(sicht.kandidaten[2].stufe_idx).is_equal(-1)
+	var alle: Array[bool] = [true, true, true]
+	var leer: Array[Array] = [[], [], []]
+	assert_str(String(PrognoseLesesicht.aus_lauf(5, leer, messpunkte, schluessel, 0, alle).zustand)).is_equal("fertig")

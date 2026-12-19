@@ -35,3 +35,10 @@ func anforderungen_offen() -> bool:
 ## und nach einem Rückfall aus Nachholen (der Planer wirft ihn dort weg) erneut.
 func rechner() -> RechenPlaner.PrognoseRechner:
 	return null
+
+
+## Die Lesesicht der Prognose zum aktuellen Stand (ADR-0006 §2, ADR-0005 §7 Zeile Prognose): je Kandidat Stufe und
+## „lohnt ab“, Zustand des Laufs und Anforderungsnummer. Die Prognose ist kein Fachsystem und steht nicht im
+## [LesesichtRegister]; die Darstellung liest sie über [method LesesichtPort.prognose_lesen]. Der Standard liefert keine Sicht.
+func lesesicht() -> Lesesicht:
+	return null

@@ -29,6 +29,9 @@ const BESITZER: int = 1
 const MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG: int = 3
 ## Zustandsschlüssel des Moduls Wirtschaft.
 const SCHLUESSEL_WIRTSCHAFT: StringName = &"wirtschaft"
+## `bk_min` aus dem GDD (prognose.md, Formel `basis_m`, Start 800 000), nur als Rückfall, solange der Host den Wert aus den
+## Weltdaten nicht über [method bk_min_setzen] liefert; [method lesesicht] und der Rechner warnen dann einmal.
+const BK_MIN_RUECKFALL: int = 800_000
 
 
 ## Eine eingereihte Anforderung.
@@ -59,23 +62,50 @@ class Lauf extends RefCounted:
 	## Die Adapter der Fabrik des Hosts (im Produktionsstart ein `HostBrennpunkte.Adapter`); null ohne Fabrik. Reiner
 	## Verdrahtungsnachweis (AC-4): Die Prognose liest sie heute nicht, ein Leser folgt mit einer späteren Story.
 	var brennpunkte: RefCounted = null
+	## Kopie der Messpunkte des Laufs in Sekunden ab Start; die Zahl der erreichbaren Stufen je Kandidat. Der Rechner und die
+	## Lesesicht lesen nur diese Kopie, nie die Einstellungen (ein Wechsel mitten im Lauf ändert ihn nicht).
+	var messpunkte_s: Array[int] = []
+	## Sprachschlüssel „lohnt …“ je Messpunkt (Kopie) und die Schwellen sowie `bk_min` der Messung bei Laufbeginn.
+	var lohnt_schluessel: Array[StringName] = []
+	var stufe_klein_pm: int = 0
+	var stufe_mittel_pm: int = 0
+	var stufe_gross_pm: int = 0
+	var bk_min: int = 0
+	## Wahr, wenn ein Fork stehenblieb (Halt, kein Fortschritt): Der Lauf rechnet nicht weiter, kein Endloslauf.
+	var fehlerhaft: bool = false
+	## Erreichte Messpunkte (0 bis [member messpunkte_s]).
+	var erreicht: int = 0
+	## Wert-Quelle des Basis-Forks und je Kandidat (gleicher Index wie [member kandidaten]; null bei Ablehnung); werden beim
+	## ersten Messen gebaut.
+	var basis_quelle: PrognoseWertQuelle = null
+	var kandidaten_quellen: Array[PrognoseWertQuelle] = []
+	## Je Kandidat die Stufen der erreichten Messpunkte (leer bei Ablehnung).
+	var stufen: Array[Array] = []
+	## Je Kandidat `delta` der erreichten Messpunkte (nur für den Abschluss und die Ablage; die Lesesicht trägt es nie).
+	var deltas: Array[Array] = []
+	## `erl(Basis)` der erreichten Messpunkte.
+	var erl_basis: Array[int] = []
+
+	## Der Basis-Fork und die angenommenen Kandidaten-Forks.
+	func aktive_forks() -> Array[KernFork]:
+		var forks: Array[KernFork] = [fork]
+		for f: KernFork in kandidaten_forks:
+			if f != null:
+				forks.append(f)
+		return forks
+
+	## Wahr, solange ein Messpunkt aussteht und mindestens ein Kandidat prognostizierbar ist.
+	func hat_arbeit() -> bool:
+		if fehlerhaft or erreicht >= messpunkte_s.size():
+			return false
+		for f: KernFork in kandidaten_forks:
+			if f != null:
+				return true
+		return false
 
 	## Ob der Fork Kandidat [param index] angenommen hat. Ein Index außerhalb ist nie prognostizierbar.
 	func ist_prognostizierbar(index: int) -> bool:
 		return index >= 0 and index < kandidaten_forks.size() and kandidaten_forks[index] != null
-
-
-## Rechner der Prognose am [RechenPlaner]. Die Hülle rechnet nichts weiter; er hat nie Arbeit.
-class HuelleRechner extends RechenPlaner.PrognoseRechner:
-	var _prognose: Prognose
-
-	func _init(prognose: Prognose) -> void:
-		_prognose = prognose
-
-	## Rückfall nach Nachholen: Die Läufe fallen weg, die Anforderungen bleiben für den nächsten Wechsel auf Live
-	## (ADR-0006 §2, W-A).
-	func verwerfen() -> void:
-		_prognose.laeufe_verwerfen()
 
 
 var _naechste_nummer: int = 1
@@ -83,14 +113,93 @@ var _warteschlange: Array[Anforderung] = []
 var _laeufe: Array[Lauf] = []
 var _forks_angelegt: int = 0
 var _fork_fabrik: Callable
-var _rechner: HuelleRechner
+var _rechner: PrognoseLaufRechner
+var _letzte_nummer: int = 0
+var _einstellungen: PrognoseEinstellungen = null
+var _bk_min: int = 0
+var _ohne_messung_gewarnt: bool = false
+var _bk_min_gewarnt: bool = false
+var _quelle_fabrik: Callable
+var _uhr_us: Callable
+## Spielsekunden je Rechenschritt eines Forks ([constant PrognoseLaufRechner.SCHEIBE_S]); Tests setzen kleine Werte.
+var scheibe_s: int = PrognoseLaufRechner.SCHEIBE_S
 
 
 ## [param fork_fabrik] (`func(fork: KernFork) -> RefCounted`) baut die Adapter eines Forks; der Host reicht sie ein,
 ## weil der Kern den Host nie ruft. Ungültig heißt: keine Adapter.
 func _init(fork_fabrik: Callable = Callable()) -> void:
 	_fork_fabrik = fork_fabrik
-	_rechner = HuelleRechner.new(self)
+	_rechner = PrognoseLaufRechner.new(self)
+
+
+## Setzt die Klasse-B-Einstellungen der Prognose (Story 002: Messpunkte mit Sprachschlüsseln, Schwellen). Der Host reicht
+## sie ein, die Prognose liest keine Datei. Gilt für Läufe, die danach entstehen. Streng steigende Messpunkte und
+## Schwellen prüft der Lader beim Laden; hier sichert ein `assert` sie als Programmfehler ab.
+func einstellungen_setzen(einstellungen: PrognoseEinstellungen) -> void:
+	assert(einstellungen != null, "Prognose: Einstellungen fehlen")
+	var m: Array[int] = einstellungen.messpunkte_s
+	assert(not m.is_empty() and m[0] > 0, "Prognose: Messpunkte müssen positiv sein")
+	for i: int in range(1, m.size()):
+		assert(m[i] > m[i - 1], "Prognose: Messpunkte müssen streng steigen")
+	assert(einstellungen.stufe_klein_pm < einstellungen.stufe_mittel_pm
+			and einstellungen.stufe_mittel_pm < einstellungen.stufe_gross_pm, "Prognose: Schwellen müssen streng steigen")
+	assert(PrognoseLesesicht.schluessel_passen(m, einstellungen.messpunkte_lohnt), "Weniger Sprachschlüssel als Messpunkte")
+	_einstellungen = einstellungen
+
+
+## Setzt `bk_min`, das kleinste `betriebskosten_tag` der Weltdaten (GDD, Formel `basis_m`); der Host liefert es. Gilt für
+## Läufe, die danach entstehen. Ohne Aufruf gilt [constant BK_MIN_RUECKFALL] mit einer Warnung.
+func bk_min_setzen(wert: int) -> void:
+	assert(wert >= 1, "Prognose: bk_min muss mindestens 1 sein")
+	_bk_min = wert
+
+
+## Verdrahtet die Messung des Lauf-Rechners: [param quelle_fabrik] (`func(fork: KernFork) -> PrognoseWertQuelle`) baut die
+## Wert-Quelle eines Forks (Story 020: die echte Lesesicht der Wirtschaft), [param uhr_us] (`func() -> int`) liefert die
+## Mikrosekunden für das Budget (im Host der Messer des ScheibenPorts, im Test eine Zählung). Ohne Quelle-Fabrik hat der
+## Rechner keine Arbeit.
+func messung_verdrahten(quelle_fabrik: Callable, uhr_us: Callable) -> void:
+	_quelle_fabrik = quelle_fabrik
+	_uhr_us = uhr_us
+
+
+## Wahr, wenn Einstellungen und Quelle-Fabrik verdrahtet sind: Nur dann startet ein Lauf.
+func messung_bereit() -> bool:
+	return _einstellungen != null and _quelle_fabrik.is_valid()
+
+
+func quelle_bauen(fork: KernFork) -> PrognoseWertQuelle:
+	return _quelle_fabrik.call(fork) as PrognoseWertQuelle
+
+
+## Mikrosekunden der Uhr der Prognose; 0 ohne Uhr (dann rechnet der Rechner den Lauf in einem Aufruf zu Ende).
+func uhr_us() -> int:
+	return int(_uhr_us.call()) if _uhr_us.is_valid() else 0
+
+
+## Der jüngste Lauf; null ohne Lauf.
+func juengster_lauf() -> Lauf:
+	return _laeufe.back() if not _laeufe.is_empty() else null
+
+
+## Lesesicht der Prognose ([method PrognosePort.lesesicht], gelesen über [method LesesichtPort.prognose_lesen]): der jüngste Lauf, sonst Wartet (eine
+## Anforderung wartet auf das nächste Bild), sonst Ruht mit der zuletzt vergebenen Nummer. Reine Funktion des Zustands.
+func lesesicht() -> Lesesicht:
+	if not _warteschlange.is_empty():
+		var a: Anforderung = _warteschlange.back()
+		return PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_WARTET, a.nummer, a.kandidaten.size())
+	var lauf: Lauf = juengster_lauf()
+	if lauf == null:
+		return PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_RUHT, _letzte_nummer)
+	if lauf.nummer < _letzte_nummer:
+		return PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_RUHT, _letzte_nummer)
+	if lauf.fehlerhaft:
+		return PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_RUHT, lauf.nummer, lauf.kandidaten.size())
+	var keine: Array[bool] = []
+	for f: KernFork in lauf.kandidaten_forks:
+		keine.append(f == null)
+	var stufen: Array[Array] = lauf.stufen.duplicate(true)
+	return PrognoseLesesicht.aus_lauf(lauf.nummer, stufen, lauf.messpunkte_s, lauf.lohnt_schluessel, 0, keine)
 
 
 ## Der Rechner für [method RechenPlaner.prognose_setzen].
@@ -106,6 +215,14 @@ func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: Str
 			"massnahmen_je_brennpunkt + 1 Forks dürfen LAUF_FORKS_MAX (ADR-0006 §4) nicht übersteigen")
 	var nummer: int = _naechste_nummer
 	_naechste_nummer += 1
+	_letzte_nummer = nummer
+	if not messung_bereit():
+		# Ohne Einstellungen und Wert-Quelle gibt es nichts zu messen: Der Lauf startet nicht, die Sicht bleibt Ruht
+		# (der GDD kennt nur fünf Zustände; „Rechnet“ ohne Aussicht auf Stufen wäre falsch). Story 020 verdrahtet es.
+		if not _ohne_messung_gewarnt:
+			_ohne_messung_gewarnt = true
+			push_warning("Prognose: Messung nicht verdrahtet (einstellungen_setzen, messung_verdrahten), kein Lauf")
+		return nummer
 	var rechnet: Array[Kommando] = PrognoseKandidaten.filtern(kandidaten, MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG)
 	if rechnet.is_empty():
 		return nummer
@@ -171,6 +288,12 @@ func _lauf_anlegen(kern: Kern, a: Anforderung, start_s: int, seed_wert: int) -> 
 	lauf.fork = basis
 	lauf.start_s = start_s
 	lauf.seed = seed_wert
+	lauf.messpunkte_s = _einstellungen.messpunkte_s
+	lauf.lohnt_schluessel = _einstellungen.messpunkte_lohnt
+	lauf.stufe_klein_pm = _einstellungen.stufe_klein_pm
+	lauf.stufe_mittel_pm = _einstellungen.stufe_mittel_pm
+	lauf.stufe_gross_pm = _einstellungen.stufe_gross_pm
+	lauf.bk_min = _bk_min_lesen()
 	if _fork_fabrik.is_valid():
 		lauf.brennpunkte = _fork_fabrik.call(basis) as RefCounted
 	for kandidat: Kommando in a.kandidaten:
@@ -182,7 +305,19 @@ func _lauf_anlegen(kern: Kern, a: Anforderung, start_s: int, seed_wert: int) -> 
 		if fork != null and _fork_fabrik.is_valid():
 			adapter = _fork_fabrik.call(fork) as RefCounted
 		lauf.kandidaten_brennpunkte.append(adapter)
+		lauf.stufen.append([] as Array)
+		lauf.deltas.append([] as Array)
 	return lauf
+
+
+# `bk_min` des Hosts; ohne Wert der benannte Rückfall aus dem GDD, mit einer Warnung (einmal).
+func _bk_min_lesen() -> int:
+	if _bk_min >= 1:
+		return _bk_min
+	if not _bk_min_gewarnt:
+		_bk_min_gewarnt = true
+		push_warning("Prognose: bk_min nicht gesetzt, es gilt der GDD-Rückfall %d" % BK_MIN_RUECKFALL)
+	return BK_MIN_RUECKFALL
 
 
 func _fork_anlegen(kern: Kern, seed_wert: int) -> KernFork:

@@ -18,6 +18,10 @@ const FEHLER_GRUENDUNG: StringName = &"identitaet_gruendung_fehlt"
 const FEHLER_KOMMANDOART: StringName = &"identitaet_unbekannte_kommandoart"
 ## Fehlaufruf: Ereignis an Identität; das System besitzt keines.
 const FEHLER_EREIGNISART: StringName = &"identitaet_unbekannte_ereignisart"
+## Längster Name, den das Laden annimmt, in Codepunkten nach NFC (GDD Edge Case „Laden und Versionen“, Formel
+## `laenge`, ADR-0011 Entscheidung 1). Das ist die Grenze der Ladeprüfung, nicht `name_max` der Eingabe: ein Platz
+## aus einem Build mit größerem `name_max` bleibt ladbar.
+const NAME_LAENGE_LADEN_MAX: int = 32
 ## Grund der Ablehnung jedes Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 
@@ -30,15 +34,19 @@ var heimathafen: int = 0
 
 var _regeldaten: IdentitaetRegeldaten
 var _weltdaten: WeltLeser
+var _tabellen: UnicodeTabellen = null
 var _angelegt: bool = false
 var _api: IdentitaetApi = null
 var _lesesichten: LesesichtRegister = null
 
 
-## [param regeldaten] sind die geprüften Regeldaten, [param weltdaten] der Leser der Weltdaten (Region des Hafens).
-func _init(regeldaten: IdentitaetRegeldaten, weltdaten: WeltLeser) -> void:
+## [param regeldaten] sind die geprüften Regeldaten, [param weltdaten] der Leser der Weltdaten (Region des Hafens),
+## [param tabellen] die Unicode-Tabellen für die Länge des Namens beim Laden. Ohne Tabellen (`null`) lehnt das Laden
+## jeden Abschnitt ab; es gibt keine Standardtabellen.
+func _init(regeldaten: IdentitaetRegeldaten, weltdaten: WeltLeser, tabellen: UnicodeTabellen = null) -> void:
 	_regeldaten = regeldaten
 	_weltdaten = weltdaten
+	_tabellen = tabellen
 
 
 ## Das Objekt für die Rolle `IdentitaetApi`; dieselbe Instanz bei jedem Aufruf.
@@ -68,7 +76,12 @@ func abschnitt_schreiben(schreiber: AbschnittSchreiber) -> void:
 	schreiber.ganzzahl(heimathafen)
 
 
-## Liest v1 auf einer Kopie; eine unbekannte Version, ein fehlendes oder überzähliges Feld liefert false.
+## Liest v1 auf einer Kopie; eine unbekannte Version, ein fehlendes oder überzähliges Feld, ein leerer Name
+## und ein Name über [constant NAME_LAENGE_LADEN_MAX] Codepunkten nach NFC ([method UnicodeNamen.laenge]) liefern
+## false (der Zustand bleibt unverändert). Eine Länge unter 0 heißt „keine Tabellen“ und lehnt ebenfalls ab.
+## Der Name bleibt wie gespeichert, auch zerlegt; es gibt keine stille Reparatur. Weitere Prüfungen gibt es beim
+## Laden nicht (GDD Zeile „Laden und Versionen“): Zeichen, Gleichheit mit KI-Namen, eine leere Hausfarbe und ein
+## unbekannter Heimathafen werden angenommen, damit Regeldaten-Updates keine bestehende Welt brechen.
 func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	if version_ != VERSION:
 		return false
@@ -76,6 +89,11 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	var gelesene_farbe: String = leser.text()
 	var gelesener_hafen: int = leser.ganzzahl()
 	if not leser.ok() or not leser.am_ende():
+		return false
+	if gelesener_name.is_empty():
+		return false
+	var laenge: int = UnicodeNamen.laenge(gelesener_name, _tabellen)
+	if laenge < 0 or laenge > NAME_LAENGE_LADEN_MAX:
 		return false
 	name = gelesener_name
 	hausfarbe = StringName(gelesene_farbe)
@@ -85,7 +103,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: Identitaet = Identitaet.new(_regeldaten, _weltdaten)
+	var kopie: Identitaet = Identitaet.new(_regeldaten, _weltdaten, _tabellen)
 	kopie.name = name
 	kopie.hausfarbe = hausfarbe
 	kopie.heimathafen = heimathafen

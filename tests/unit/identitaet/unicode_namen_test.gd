@@ -2,7 +2,7 @@
 ## AC-1: Lader prüft Kopf und Form der Tabellen. AC-2: gleich mit Python (T2) über die erzeugte Referenzdatei
 ## `unicode_namen_referenz.json` (Einzelzeichen als Text, Paare und Folgen als FNV-1a-Werte, siehe
 ## `tools/unicode/tabellen_erzeugen.py`). AC-3: Validierungsfälle. Dazu: kein stiller Rückfall ohne gültige Tabellen,
-## Standardpfad über [method UnicodeNamen.laden].
+## Pfad über [method UnicodeNamen.laden].
 extends GdUnitTestSuite
 
 const DATEI: String = "res://assets/data/text/unicode_namen.json"
@@ -16,13 +16,8 @@ var _t: UnicodeTabellen = null
 
 
 func before_test() -> void:
-	UnicodeNamen.standard_setzen(null)
 	_t = UnicodeTabellen.aus_text(FileAccess.get_file_as_string(DATEI)).tabellen
 	assert_object(_t).is_not_null()
-
-
-func after_test() -> void:
-	UnicodeNamen.standard_setzen(null)
 
 
 func _text(cps: Array) -> String:
@@ -262,21 +257,7 @@ func test_laenge_akzent_am_anfang_verbindet_sich_nicht() -> void:
 	assert_int(UnicodeNamen.laenge(_text([0x65, 0x301, 0x301]), _t)).is_equal(2)
 
 
-func test_standard_laden_setzt_die_standardtabellen_fuer_aufrufe_ohne_tabellen() -> void:
-	var p: UnicodeTabellen.Pruefung = UnicodeNamen.laden(FileAccess.get_file_as_string(UnicodeNamen.PFAD_TABELLEN))
-	assert_bool(p.ok()).is_true()
-	assert_int(UnicodeNamen.laenge("e" + String.chr(0x301))).is_equal(1)
-	assert_str(UnicodeNamen.vergleichsform("Straße")).is_equal("strasse")
-	assert_bool(UnicodeNamen.erlaubt(0x142)).is_true()
-
-
-func test_standard_setzen_mit_eigenen_tabellen_gilt_fuer_aufrufe_ohne_tabellen() -> void:
-	UnicodeNamen.standard_setzen(_t)
-	assert_int(UnicodeNamen.laenge("e" + String.chr(0x301))).is_equal(1)
-	UnicodeNamen.standard_setzen(null)
-
-
-func test_standard_laden_mit_abgewiesener_datei_meldet_fehler_und_setzt_nichts() -> void:
+func test_laden_mit_abgewiesener_datei_meldet_fehler_und_liefert_keine_tabellen() -> void:
 	var d: Dictionary = _daten()
 	d.erase("unicode_version")
 	var p: UnicodeTabellen.Pruefung = UnicodeNamen.laden(JSON.stringify(d))
@@ -285,20 +266,11 @@ func test_standard_laden_mit_abgewiesener_datei_meldet_fehler_und_setzt_nichts()
 	assert_object(p.tabellen).is_null()
 
 
-# Eine abgewiesene Datei lässt keine Standardtabelle zurück, auch keine alte: nie ein leerer Vorrat als Ersatz.
-func test_standard_laden_nach_gueltigem_laden_und_abgewiesener_datei_behaelt_die_gueltigen() -> void:
-	UnicodeNamen.laden(FileAccess.get_file_as_string(DATEI))
-	var kaputt: Dictionary = _daten()
-	kaputt["casefold"] = "kaputt"
-	assert_bool(UnicodeNamen.laden(JSON.stringify(kaputt)).ok()).is_false()
-	assert_str(UnicodeNamen.vergleichsform("Straße")).is_equal("strasse")
-
-
 # Ohne gültige Tabellen liefern die Funktionen Werte, die keine Namensprüfung besteht, statt mit leerem Vorrat zu laufen.
 func test_ohne_gueltige_tabellen_liefern_funktionen_unbrauchbare_werte() -> void:
-	assert_bool(UnicodeNamen.erlaubt(0x41)).is_false()
-	assert_int(UnicodeNamen.laenge("Nordlicht")).is_equal(-1)
-	assert_str(UnicodeNamen.vergleichsform("Nordlicht")).is_empty()
-	assert_str(UnicodeNamen.nfc("Nordlicht")).is_empty()
-	assert_str(UnicodeNamen.casefold("Nordlicht")).is_empty()
-	assert_str(UnicodeNamen.nfd("Nordlicht")).is_empty()
+	assert_bool(UnicodeNamen.erlaubt(0x41, null)).is_false()
+	assert_int(UnicodeNamen.laenge("Nordlicht", null)).is_equal(-1)
+	assert_str(UnicodeNamen.vergleichsform("Nordlicht", null)).is_empty()
+	assert_str(UnicodeNamen.nfc("Nordlicht", null)).is_empty()
+	assert_str(UnicodeNamen.casefold("Nordlicht", null)).is_empty()
+	assert_str(UnicodeNamen.nfd("Nordlicht", null)).is_empty()

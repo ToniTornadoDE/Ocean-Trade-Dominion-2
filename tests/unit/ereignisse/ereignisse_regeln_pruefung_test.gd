@@ -42,14 +42,19 @@ func _bundel(ev: Variant) -> String:
 	return JSON.stringify(b)
 
 
-func _laden(ev: Variant, vorgaben: String = "", aktiv: String = "") -> LadeBefund:
-	return RegeldatenLader.new().laden(_bundel(ev), vorgaben, aktiv, "")
+func _laden(ev: Variant, vorgaben: String = "", aktiv: String = "", fenster_max_s: int = 0) -> LadeBefund:
+	var lader: RegeldatenLader = RegeldatenLader.new()
+	if fenster_max_s > 0:
+		lader.fenster_max_s = fenster_max_s
+	return lader.laden(_bundel(ev), vorgaben, aktiv, "")
 
 
 func _bm0_mit(horizont: String) -> String:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BM0_PFAD)) as Dictionary
 	if horizont != "":
+		# Der letzte Messpunkt der Prognose gleicht `horizont_s` (GDD Prognose, Tuning Knobs).
 		d["horizont_s"] = horizont
+		(d["messpunkte_s"] as Array)[(d["messpunkte_s"] as Array).size() - 1] = horizont
 	return JSON.stringify(d)
 
 
@@ -115,25 +120,26 @@ func test_ac22_untere_grenze_folgt_der_vorgabe() -> void:
 	assert_bool(lader.laden(_bundel(_ev_r0()), "", "", "").ist_gueltig()).is_true()
 
 
-# Regel 6, Fall 1: Die Vorgaben der Klasse B verletzen INV-2 gegen vorlauf_s: Regeldaten ungültig (Stufe 4).
+# Regel 6, Fall 1: Die Vorgaben der Klasse B verletzen INV-2 gegen vorlauf_s: Regeldaten ungültig. Der Horizont kommt aus
+# den Vorgaben (Prognose Story 002), darum meldet schon die Prüfung 1 von Ereignisse (Stufe 2) den Verstoß.
 func test_vorgaben_mit_horizont_ab_vorlauf_sind_ladefehler() -> void:
-	var b: LadeBefund = _laden(_ev_r0(), _bm0_mit("176400"))
+	var b: LadeBefund = _laden(_ev_r0(), _bm0_mit("176400"), "", 176400)
 	assert_bool(b.ist_gueltig()).is_false()
-	assert_that(b.verstoss_a.art).is_equal(Verstoss.ART_INVARIANTE)
-	assert_that(b.verstoss_a.feld).is_equal(WeltSchema.INV_VORLAUF)
-	assert_int(b.verstoss_a.stufe).is_equal(4)
-	assert_str(b.verstoss_a.kennung).is_equal("vorlauf_s=176400 horizont_s=176400")
-	assert_bool(_laden(_ev_r0(), _bm0_mit("176399")).ist_gueltig()).is_true()
+	assert_int(_pruefnummer(b)).is_equal(1)
+	assert_that(b.verstoss_a.feld).is_equal(&"vorlauf_s")
+	assert_bool(_laden(_ev_r0(), _bm0_mit("176399"), "", 176399).ist_gueltig()).is_true()
 
 
-# Regel 6, Fall 2: Erst die aktive Datei verletzt INV-2: ganz abgelehnt, die Vorgaben gelten, ein Protokolleintrag.
+# Regel 6, Fall 2: Erst die aktive Datei verletzt INV-2: Die Gruppe Prognose wird abgelehnt, ihre Vorgaben gelten, ein
+# Protokolleintrag. Die übrigen Gruppen (Brennpunkte) bleiben aktiv (eigener Rückfall je Gruppe).
 func test_aktive_datei_mit_horizont_ab_vorlauf_wird_abgelehnt() -> void:
 	var aktiv: Dictionary = JSON.parse_string(_bm0_mit("176400")) as Dictionary
 	aktiv["brennpunkt_max"] = "2"
 	var b: LadeBefund = _laden(_ev_r0(), _bm0_mit("172800"), JSON.stringify(aktiv))
 	assert_bool(b.ist_gueltig()).is_true()
 	assert_object(b.ereignis_regeln).is_not_null()
-	assert_int(b.brennpunkte_regeln.brennpunkt_max).is_equal(3)
+	assert_int(b.prognose_einstellungen.horizont_s).is_equal(172800)
+	assert_int(b.brennpunkte_regeln.brennpunkt_max).is_equal(2)
 	assert_int(b.protokoll.size()).is_equal(1)
 	assert_int(b.protokoll[0].stufe).is_equal(5)
 	assert_that(b.protokoll[0].art).is_equal(Verstoss.ART_INVARIANTE)
@@ -143,7 +149,7 @@ func test_aktive_datei_mit_horizont_ab_vorlauf_wird_abgelehnt() -> void:
 
 # Ohne Abschnitt `ereignisse` gilt INV-2 nicht: derselbe horizont_s ist dann kein Verstoß.
 func test_horizont_ohne_abschnitt_ereignisse_ist_kein_verstoss() -> void:
-	var b: LadeBefund = _laden(null, _bm0_mit("999999"), _bm0_mit("999999"))
+	var b: LadeBefund = _laden(null, _bm0_mit("999999"), _bm0_mit("999999"), 999999)
 	assert_bool(b.ist_gueltig()).is_true()
 	assert_array(b.protokoll).is_empty()
 

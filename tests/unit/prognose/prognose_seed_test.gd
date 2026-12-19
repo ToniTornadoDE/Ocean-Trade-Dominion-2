@@ -2,6 +2,7 @@
 ## absichtlich: Der Testvektor aus dem Spike liegt noch nicht vor (Prognose OQ-1); es steht kein erfundener Wert im Test.
 extends GdUnitTestSuite
 
+const EINSTELLUNGEN: GDScript = preload("res://tests/fixtures/prognose/prognose_einstellungen_fixture.gd")
 const WELT_SEED: int = 123456789
 const START_S: int = 1794096000
 const LOG_LAENGE: int = 42
@@ -62,6 +63,7 @@ func test_prognose_nutzt_start_s_und_log_laenge_des_stands() -> void:
 	assert_bool(a.gruenden()).is_true()
 	a.bestuecken()
 	var p: Prognose = a.kern.prognose as Prognose
+	EINSTELLUNGEN.verdrahten(p)
 	var kommando: Kommando = Kommando.new()
 	kommando.art = &"takt_setzen"
 	kommando.besitzer = 1

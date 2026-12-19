@@ -70,6 +70,11 @@ const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
 const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
 ## Fehlerart: Die Texte des Einstiegs oder die Werte der Installationsanleitung sind ungültig (einstieg/008).
 const FEHLER_ANLEITUNG: StringName = &"anleitung"
+## Fehlerart: Die Unicode-Tabellen der Namen fehlen oder verletzen Klasse A (identitaet/007, ADR-0011, ADR-0004).
+## Die verletzten Schlüssel stehen in [member Ergebnis.fehler_grund].
+const FEHLER_UNICODE_TABELLEN: StringName = &"unicode_tabellen"
+## Pfad der Unicode-Tabellen der Namen.
+const PFAD_UNICODE_TABELLEN: String = UnicodeNamen.PFAD_TABELLEN
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -129,6 +134,9 @@ class Eingaben extends RefCounted:
 	var einstieg_texte_roh: String = ""
 	## Text von `assets/data/darstellung/anleitung.json` (einstieg/008). Nur mit [member systeme_starten] gelesen.
 	var anleitung_werte_roh: String = ""
+	## Text von `assets/data/text/unicode_namen.json` (identitaet/007). Nur mit [member systeme_starten] gelesen:
+	## Eine fehlende Datei (leerer Text) ist [constant FEHLER_DATEI_FEHLT], ungültiger Text [constant FEHLER_UNICODE_TABELLEN].
+	var unicode_tabellen_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
@@ -199,6 +207,9 @@ class Ergebnis extends RefCounted:
 	var einstieg: Einstieg = null
 	## Installationsanleitung, solange sie steht (einstieg/008); sonst `null`.
 	var anleitung: Anleitung = null
+	## Die geprüften Unicode-Tabellen der Namen (identitaet/007); `null` ohne `systeme_starten`. Der Host hält sie
+	## und gibt sie weiter: an Identität beim Bau der Systeme, später an das Gründungsblatt.
+	var unicode_tabellen: UnicodeTabellen = null
 	## `func() -> bool`: die Anzeigeart ist beantwortet; `null` ohne Einstieg.
 	var anzeigeart_bekannt: Callable = Callable()
 	## Gründung der Brücke, gebunden an Adapter und Uhr des Starts; `null` ohne [member Eingaben.gruendung].
@@ -308,6 +319,7 @@ func produktions_eingaben() -> Eingaben:
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
+	e.unicode_tabellen_roh = _datei_lesen(PFAD_UNICODE_TABELLEN)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
 	e.platz_frist_ms = _platz_frist_lesen()
@@ -359,7 +371,12 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_startmeldung = ""
 	_fehler_senke = eingaben.fehler_senke
 	_zufall_quelle = eingaben.zufall_quelle
-	e.befund = RegeldatenLader.new().laden(eingaben.regeldaten_roh, eingaben.vorgaben_roh,
+	var lader: RegeldatenLader = RegeldatenLader.new()
+	var bezug: Dictionary = HostKlasseB.prognose_bezug(eingaben.kern_klasse_b_roh)
+	if not bezug.is_empty():
+		lader.fenster_max_s = bezug[&"fenster_max_s"]
+		lader.eingriffe_nachweis_max = bezug[&"eingriffe_nachweis_max"]
+	e.befund = lader.laden(eingaben.regeldaten_roh, eingaben.vorgaben_roh,
 			eingaben.stellschrauben_roh, eingaben.darstellung_roh)
 	if not e.befund.ist_gueltig():
 		_fehler_setzen(e, FEHLER_DATEN)
@@ -375,6 +392,15 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	if eingaben.kern_klasse_b_roh != "" or eingaben.systeme_starten:
 		klasse_b = HostKlasseB.lesen(eingaben.kern_klasse_b_roh, messbau_tag)
 	var vorfehler: StringName = _vorpruefen(eingaben, tag.call(TAG_TESTBAU), messbau_tag, host_werte)
+	var unicode: UnicodeTabellen = null
+	if vorfehler == &"" and eingaben.systeme_starten:
+		var tabellen: UnicodeTabellen.Pruefung = UnicodeNamen.laden(eingaben.unicode_tabellen_roh)
+		if tabellen.ok():
+			unicode = tabellen.tabellen
+			e.unicode_tabellen = unicode
+		else:
+			vorfehler = FEHLER_UNICODE_TABELLEN
+			e.fehler_grund = "Unicode-Tabellen ungültig: %s" % [tabellen.fehler]
 	if vorfehler == &"" and klasse_b != null and not klasse_b.ok():
 		vorfehler = FEHLER_KERN_KLASSE_B
 		e.fehler_grund = klasse_b.grund
@@ -407,7 +433,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_lader_bauen(e, eingaben)
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
-		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen), e.befund.regeln.welt, eingaben.fehler_senke)
+		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode), e.befund.regeln.welt, eingaben.fehler_senke)
 	_takt_bauen(e, eingaben, host_werte)
 	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
@@ -752,6 +778,8 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 		return PFAD_DARSTELLUNG
 	if e.systeme_starten and e.ladebildschirm_roh == "":
 		return PFAD_LADEBILDSCHIRM
+	if e.systeme_starten and e.unicode_tabellen_roh == "":
+		return PFAD_UNICODE_TABELLEN
 	if e.systeme_starten and e.speicher is SpeicherBruecke and e.platz_frist_ms <= 0:
 		return PFAD_SPIELSTAND_WERTE
 	return ""

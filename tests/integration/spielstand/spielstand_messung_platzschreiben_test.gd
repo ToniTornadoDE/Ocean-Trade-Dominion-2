@@ -116,7 +116,7 @@ func _bauen() -> Lauf:
 	e.kern = l.kern
 	e.befund = befund
 	var senke: Callable = func(art: StringName) -> void: l.startfehler.append(art)
-	HostStart.starten(e, HostSysteme.bauen(befund, einstellungen), befund.regeln.welt, senke)
+	HostStart.starten(e, HostSysteme.bauen(befund, einstellungen, UnicodeFixture.tabellen()), befund.regeln.welt, senke)
 	assert_array(l.startfehler).is_empty()
 	var g: Gruendung = Gruendung.new()
 	g.name = "Nordsee Linie"

@@ -119,7 +119,7 @@ func test_start_ohne_liniennetz_regeldaten_meldet_fehler_brennpunkte() -> void:
 	e.befund.regeln = _a.befund.regeln
 	var einstellungen: KernEinstellungen = KernEinstellungen.new()
 	einstellungen.einfrieren()
-	var systeme: Array[Fachsystem] = HostSysteme.bauen(_a.befund, einstellungen)
+	var systeme: Array[Fachsystem] = HostSysteme.bauen(_a.befund, einstellungen, UnicodeFixture.tabellen())
 	assert_bool(HostStart.starten(e, systeme, _a.befund.regeln.welt, senke)).is_false()
 	assert_str(String(e.fehler)).is_equal(String(HostStart.FEHLER_BRENNPUNKTE))
 	assert_array(gemeldet).contains([HostStart.FEHLER_BRENNPUNKTE])

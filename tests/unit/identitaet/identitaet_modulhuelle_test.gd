@@ -10,13 +10,22 @@ const FREMDE_KLASSEN: Array[String] = ["Liniennetz", "Fracht", "Engpass", "Wirts
 
 func _regeldaten(hafen: int = 1) -> IdentitaetRegeldaten:
 	var haefen: Array[int] = [1, 2, 3]
-	var p: IdentitaetRegeldaten.Pruefung = IdentitaetRegeldaten.pruefen(hafen, haefen)
+	var p: IdentitaetRegeldaten.Pruefung = IdentitaetRegeldaten.pruefen(hafen, haefen, [&"minze"] as Array[StringName])
 	assert_bool(p.ok()).is_true()
 	return p.regeldaten
 
 
 func _haus(hafen: int = 1) -> Identitaet:
-	return Identitaet.new(_regeldaten(hafen), WeltLeser.aus_abschnitt(WeltMini.daten()))
+	return Identitaet.new(_regeldaten(hafen), WeltLeser.aus_abschnitt(WeltMini.daten()), _tabellen())
+
+
+# Die Unicode-Tabellen der Namenslänge (ADR-0011); Identität misst damit beim Laden.
+func _tabellen() -> UnicodeTabellen:
+	var p: UnicodeTabellen.Pruefung = UnicodeTabellen.aus_text(
+			FileAccess.get_file_as_string("res://assets/data/text/unicode_namen.json"))
+	assert_bool(p.ok()).is_true()
+	return p.tabellen
+
 
 
 func _gruendung(name: String = "Nordlicht", farbe: StringName = &"violett") -> Gruendung:

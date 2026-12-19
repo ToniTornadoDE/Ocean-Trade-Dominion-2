@@ -56,7 +56,7 @@ static func bauen(uhr_start_s: int = UHR_START_S) -> EchterKernAufbau:
 	e.befund = a.befund
 	a.ergebnis = e
 	var senke: Callable = func(art: StringName) -> void: a.startfehler.append(art)
-	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen), a.befund.regeln.welt, senke)
+	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen, UnicodeFixture.tabellen()), a.befund.regeln.welt, senke)
 	return a
 
 

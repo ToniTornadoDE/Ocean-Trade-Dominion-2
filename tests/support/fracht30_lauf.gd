@@ -86,7 +86,7 @@ func aufbauen() -> bool:
 	e.kern = kern
 	e.befund = befund
 	var senke: Callable = func(art: StringName) -> void: startfehler.append(art)
-	if not HostStart.starten(e, HostSysteme.bauen(befund, einstellungen), befund.regeln.welt, senke):
+	if not HostStart.starten(e, HostSysteme.bauen(befund, einstellungen, UnicodeFixture.tabellen()), befund.regeln.welt, senke):
 		return false
 	var g: Gruendung = Gruendung.new()
 	g.name = "Nordsee Linie"

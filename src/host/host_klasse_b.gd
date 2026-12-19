@@ -69,6 +69,25 @@ static func lesen(roh: String, messbau: bool) -> Lesung:
 	return l
 
 
+## Liest `fenster_max_s` und `eingriffe_nachweis_max` aus dem Text der Datei für die Ladeprüfung der Prognose (INV-3 und
+## `horizont_s` gleich `fenster_max_s`, Story prognose/002). Liefert `{}`, wenn der Text leer oder kein Block `klasse_b` ist
+## oder ein Wert fehlt oder keine Ganzzahl ist (die Lesung meldet das beim Start); sonst beide Namen mit Ganzzahlen.
+static func prognose_bezug(roh: String) -> Dictionary:
+	if roh == "":
+		return {}
+	var wurzel: Variant = JSON.parse_string(roh)
+	if not (wurzel is Dictionary) or not ((wurzel as Dictionary).get("klasse_b") is Dictionary):
+		return {}
+	var block: Dictionary = (wurzel as Dictionary)["klasse_b"] as Dictionary
+	var werte: Dictionary = {}
+	for name: StringName in [&"fenster_max_s", &"eingriffe_nachweis_max"]:
+		var g: GanzzahlErgebnis = Ganzzahl.lesen(block.get(String(name)))
+		if not g.ok:
+			return {}
+		werte[name] = g.wert
+	return werte
+
+
 ## Wendet die Setter an, die `klasse_b_uebernehmen` nicht ersetzt: `uhr_plausibel_s` und `nachhol_sicherung_s`. Die Setter wirken wie `klasse_b_uebernehmen` vor `laden_starten`.
 static func setter_anwenden(kern: Kern, l: Lesung) -> void:
 	if l.uhr_plausibel_s >= 0:

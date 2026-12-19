@@ -20,3 +20,10 @@ extends RefCounted
 ## ältere Ableitungen weiter gelten; die Standardantwort 0 heißt „kein Öffnen bekannt“.
 func besuch_log_beginn() -> int:
 	return 0
+
+
+## Lesesicht der Prognose für den Snapshot [param snapshot] (ADR-0006 §2, ADR-0005 §7 Zeile Prognose), mit dessen
+## `snapshot_id` und Spielzeit; null ohne Prognose. Nicht abstrakt wie [method besuch_log_beginn]. Das [LesesichtRegister]
+## liefert sie nicht: Die Prognose hat keinen Zustandsabschnitt, und KI und andere Systeme dürfen sie nicht lesen.
+func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
+	return null

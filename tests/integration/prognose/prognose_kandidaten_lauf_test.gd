@@ -3,6 +3,7 @@
 ## legt die Forks an.
 extends GdUnitTestSuite
 
+const EINSTELLUNGEN: GDScript = preload("res://tests/fixtures/prognose/prognose_einstellungen_fixture.gd")
 const OBERFLAECHE: GDScript = preload("res://tests/fixtures/prognose/prognose_oberflaechen_double.gd")
 
 const TAKT: StringName = &"takt_setzen"
@@ -22,6 +23,7 @@ func before_test() -> void:
 	assert_bool(_a.gruenden()).is_true()
 	_a.bestuecken()
 	_p = _a.kern.prognose as Prognose
+	EINSTELLUNGEN.verdrahten(_p)
 
 
 func _starten(quelle: StringName, geliefert: Array[Kommando]) -> int:

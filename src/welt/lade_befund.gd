@@ -24,6 +24,12 @@ var liniennetz_regeldaten: LiniennetzRegeldaten = null
 var wirtschaft_regeldaten: WirtschaftRegeldaten = null
 ## Geprüfte Regeldaten von Reederei-Identität (Abschnitt `identitaet`, `spieler_heimathafen`); `null` wie die übrigen.
 var identitaet_regeldaten: IdentitaetRegeldaten = null
+## Geltende Klasse-B-Werte von Reederei-Identität (`name_max`): die der aktiven Datei, sonst die der Vorgaben. `null`
+## wie [member brennpunkte_regeln].
+var identitaet_stellschrauben: IdentitaetStellschrauben = null
+## Geltende Klasse-B-Werte der Prognose (Story prognose/002): die der aktiven Datei, sonst die der Vorgaben. `null` wie
+## [member brennpunkte_regeln].
+var prognose_einstellungen: PrognoseEinstellungen = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

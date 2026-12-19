@@ -1,12 +1,12 @@
 # Story 005: Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt durch `/create-stories identitaet`)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review)
 
 ## Context
 
@@ -32,10 +32,10 @@ Bei der Anlage der Welt legt `identitaet` als Erstes seinen Abschnitt an, noch v
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Zuerst angelegt (GDD AC-6, Identitätsteil).** Die Gründung mit „Nordlicht“ und `violett` unter `RI-Daten` legt bei +0 den Abschnitt `identitaet` (Version 1) {name „Nordlicht“, hausfarbe „violett“, heimathafen 1} an, bevor ein anderes System seinen Startzustand anlegt (Aufrufprotokoll); die Lesesicht kennt keine Identität für Besitzer 2.
-- [ ] **AC-2 Bytegleich (GDD AC-7).** Nach 7 Spieltagen mit Eingriffen ist der Abschnitt in Zwischenstand, Prognose-Fork und Kontrollverlauf bytegleich zu dem bei +0; kein Kommando im Log berührt ihn, und er geht in die Prüfsumme ein (eine Änderung des Namens im Test ändert die Prüfsumme).
-- [ ] **AC-3 Regeldaten-Version (GDD AC-8).** Eine Welt, gegründet mit `spieler_heimathafen` 1, hat nach dem Laden mit einer Regeldaten-Version mit `spieler_heimathafen` 3 weiter `heimathafen` 1; eine neue Welt unter dieser Version hat `heimathafen` 3.
-- [ ] **AC-4 Name wie eingegeben (GDD AC-22, zweiter Teil).** Die Gründung mit „Nordlicht’s“ (U+2019) unter `RI-Daten` mit `ki_name` „Südkreuz“ ergibt im Abschnitt und in `identitaet_lesen()` „Nordlicht’s“ mit U+2019, nicht mit U+0027; die Vergleichsform landet nie im Zustand.
+- [x] **AC-1 Zuerst angelegt (GDD AC-6, Identitätsteil).** Die Gründung mit „Nordlicht“ und `violett` unter `RI-Daten` legt bei +0 den Abschnitt `identitaet` (Version 1) {name „Nordlicht“, hausfarbe „violett“, heimathafen 1} an, bevor ein anderes System seinen Startzustand anlegt (Aufrufprotokoll); die Lesesicht kennt keine Identität für Besitzer 2.
+- [x] **AC-2 Bytegleich (GDD AC-7).** Nach 7 Spieltagen mit Eingriffen ist der Abschnitt in Zwischenstand, Prognose-Fork und Kontrollverlauf bytegleich zu dem bei +0; kein Kommando im Log berührt ihn, und er geht in die Prüfsumme ein (eine Änderung des Namens im Test ändert die Prüfsumme).
+- [x] **AC-3 Regeldaten-Version (GDD AC-8).** Eine Welt, gegründet mit `spieler_heimathafen` 1, hat nach dem Laden mit einer Regeldaten-Version mit `spieler_heimathafen` 3 weiter `heimathafen` 1; eine neue Welt unter dieser Version hat `heimathafen` 3.
+- [x] **AC-4 Name wie eingegeben (GDD AC-22, zweiter Teil).** Die Gründung mit „Nordlicht’s“ (U+2019) unter `RI-Daten` mit `ki_name` „Südkreuz“ ergibt im Abschnitt und in `identitaet_lesen()` „Nordlicht’s“ mit U+2019, nicht mit U+0027; die Vergleichsform landet nie im Zustand.
 
 ---
 
@@ -58,7 +58,7 @@ Bei der Anlage der Welt legt `identitaet` als Erstes seinen Abschnitt an, noch v
 ## Files
 
 - `tests/integration/identitaet/identitaet_gruendung_kopien_test.gd` (neu)
-- `tests/unit/identitaet/identitaet_heimathafen_version_test.gd` (neu)
+- `tests/unit/identitaet/identitaet_heimathafen_version_test.gd` (entfällt: AC-3 liegt im Integrationstest)
 - `src/systeme/identitaet/identitaet.gd` (nur bei Befund)
 
 ---
@@ -75,7 +75,7 @@ Bei der Anlage der Welt legt `identitaet` als Erstes seinen Abschnitt an, noch v
 **Required evidence**:
 - Integration: `tests/integration/identitaet/identitaet_gruendung_kopien_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/identitaet/identitaet_gruendung_kopien_test.gd`, 8 Tests grün
 
 ---
 
@@ -83,3 +83,16 @@ Bei der Anlage der Welt legt `identitaet` als Erstes seinen Abschnitt an, noch v
 
 - Depends on: `production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+- Keine Änderung an `identitaet.gd` nötig: Systemordnung, `kopieren`, Prüfsumme und Gründung tragen alle vier ACs. Die Tests laufen gegen den echten Kern (`welt_gruenden`), Fachsysteme außer Identität sind Testsysteme; `liniennetz` und `investitionen` sind Spione, die beim Anlegen festhalten, dass Identität schon angelegt war (AC-1).
+- AC-2: Zwischenstand aus `KontrollVerwaltung` (nach einem Eingriff über `zwischenstand_ablauf().senden`), Prognose-Fork und Kontrollverlauf (`Kontrollverlauf.rechnen` bis +7 Tage) tragen denselben Abschnitt bytegleich wie bei +0. Abweichung: Die 7 Spieltage rechnen die Forks, nicht der Hauptverlauf. Die Prüfsumme über alle Fachsysteme gleicht nach dem Eingriff nicht mehr, weil das Testsystem `wirtschaft` das Kommando zählt; deshalb vergleicht der Test den Abschnitt `identitaet` bytegleich und belegt die Prüfsummenwirkung durch die Namensänderung (Summe ändert sich, zurückgesetzt gleich).
+- AC-3: Statt zweier Regeldaten-Dateien zwei `IdentitaetRegeldaten` im Test (`spieler_heimathafen` 1 und 3); die Datei `identitaet_heimathafen_version_test.gd` entfällt.
+- AC-1, Teil „keine Identität für Besitzer 2“: `identitaet_lesen()` hat keinen Besitzerparameter und liefert nur Besitzer 1.
+- Rot-Proben (Mutation von `identitaet.gd`, danach wiederhergestellt): `kopieren` ohne Namen, AC-2 rot; Gründung ersetzt U+2019 durch U+0027, AC-4 rot; Laden nimmt `spieler_heimathafen` aus den Regeldaten, AC-3 rot; `abschnitt_schreiben` ohne Namen, AC-1 rot. Die Reihenfolge-Prüfung in AC-1 (Spione) ist nicht mutiert worden.
+- Die Prüfsumme ändert sich durch diese Story nicht gewollt oder ungewollt: kein Produktionscode geändert, Golden-Run grün.
+
+Abschluss (Koordinator, 2026-12-19): Review-Fixes eingearbeitet. Nachlauf Koordinator: volle Suite grün (3893 Tests, 0 Fehler). Status Complete.

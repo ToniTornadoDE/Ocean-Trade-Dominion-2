@@ -1,12 +1,12 @@
 # Story 002: Ladeprüfung des Abschnitts `identitaet`
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt durch `/create-stories identitaet`)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review)
 
 ## Context
 
@@ -21,7 +21,7 @@ Ein geladener Platz ohne Abschnitt `identitaet` lässt das Laden scheitern; für
 **ADR Version**: 2026-12-11 (ADR-0005); 2026-12-16 (ADR-0002)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: `String.length()` zählt Codepunkte (UTF-32), keine Grapheme. Der gespeicherte Name ist schon NFC (Gründung über `name_normalisiert`), deshalb braucht die Ladeprüfung kein `UnicodeNamen`. Jede Überschreibung mit typisierter Rückgabe hat in allen Pfaden ein explizites `return` (4.7).
+**Engine Notes**: Die Länge zählt Codepunkte nach NFC (GDD Formel `laenge`, ADR-0011 Entscheidung 1) über `UnicodeNamen.laenge(name, tabellen)`; Import und Umzug können zerlegte Namen liefern, ein Rohtext-`String.length()` genügt nicht. Die Tabellen kommen per DI (dritter Parameter von `Identitaet._init`) oder aus den Standardtabellen. Jede Überschreibung mit typisierter Rückgabe hat in allen Pfaden ein explizites `return` (4.7).
 
 **Control Manifest Rules (Core)**:
 - Required: `abschnitt_lesen` läuft auf einer Kopie, migriert Version für Version und gibt bei Scheitern `false` zurück; ein scheiternder Abschnitt lässt das ganze Laden scheitern.
@@ -34,53 +34,18 @@ Ein geladener Platz ohne Abschnitt `identitaet` lässt das Laden scheitern; für
 
 *Aus GDD AC-11 und Edge Cases „Laden und Versionen“:*
 
-- [ ] **AC-1 Abschnitt fehlt.** Ein Platz im Fake-Speicher ohne Abschnitt `identitaet` endet beim Laden mit `MIGRATION_GESCHEITERT` (Schritt 5); `identitaet` meldet keinen vorgesehenen Startzustand für das Laden.
-- [ ] **AC-2 Name beschädigt.** `abschnitt_lesen` liefert `false` für einen leeren Namen und für einen Namen mit 33 Codepunkten; der Zustand des Systems bleibt unverändert, und das Laden scheitert.
-- [ ] **AC-3 Locker beim Laden.** Ein Name mit 30 Codepunkten (über `name_max` 24) lädt; ebenso ein Name, der einem `ki_name` gleicht. Die Lesesicht liefert ihn danach unverändert.
+- [x] **AC-1 Abschnitt fehlt.** Ein Platz im Fake-Speicher ohne Abschnitt `identitaet` endet beim Laden mit `MIGRATION_GESCHEITERT` (Schritt 5); `identitaet` meldet keinen vorgesehenen Startzustand für das Laden.
+- [x] **AC-2 Name beschädigt.** `abschnitt_lesen` liefert `false` für einen leeren Namen und für einen Namen mit 33 Codepunkten; der Zustand des Systems bleibt unverändert, und das Laden scheitert.
+- [x] **AC-3 Locker beim Laden.** Ein Name mit 30 Codepunkten (über `name_max` 24) lädt; ebenso ein Name, der einem `ki_name` gleicht. Die Lesesicht liefert ihn danach unverändert.
 
 ---
 
 ## Implementation Notes
 
-- Prüfung in `Identitaet.abschnitt_lesen` nach dem Lesen der drei Felder, vor dem Übernehmen: `name.is_empty()` oder `name.length() > 32` liefert `false`. Die 32 ist die Obergrenze der Spanne von `name_max` (GDD Formulas), keine Stellschraube; als benannte Konstante im System führen.
-- Für AC-1 prüfen, dass der allgemeine Weg in `src/spielstand/abschnitt_migration.gd` (`startzustand_vorgesehen`) für `identitaet` `false` liefert; ein eigener Code ist nur nötig, wenn das nicht schon so ist.
-- Keine Migration für `identitaet` (Entscheidung des Nutzers laut GDD).
+- Prüfung in `Identitaet.abschnitt_lesen` nach dem Lesen der drei Felder, vor dem Übernehmen: leerer Name oder Länge über `NAME_LAENGE_LADEN_MAX` (32) liefert `false`, der Zustand bleibt. Die Länge ist `UnicodeNamen.laenge(name, tabellen)`, also Codepunkte nach NFC; eine Länge unter 0 (keine Tabellen) lehnt ab. Der Name bleibt wie gespeichert (zerlegt bleibt zerlegt).
+- Review-Fix: vorher `String.length()` auf dem Rohtext. Test: 32 mal „a“+U+0308 lädt unverändert, 33 mal scheitert. Rot-Probe: zurück auf `String.length()` gestellt, der 32-Fall schlug fehl; wiederhergestellt grün.
+- Neue Tests nach Review: Pipeline mit gültigem Abschnitt (Status GEWAEHLT, Lesesicht-Name), Typen (StringName, int), Determinismus, Version 0 und 2, fehlende, überzählige und falsch getypte Felder, Anker `NAME_LAENGE_LADEN_MAX == 32`, leere Hausfarbe und unbekannter Heimathafen werden angenommen (GDD „Laden und Versionen“, im Kommentar von `abschnitt_lesen` festgehalten), ohne Tabellen lehnt das Laden ab. Pipeline-Tests liegen jetzt in `tests/integration/identitaet/`.
+- AC-1 brauchte keine Änderung am Spielstand: `startzustand_vorgesehen` liefert standardmäßig `false`, `HostLaden.ModulAbschnitt` überschreibt es nicht; Platz ohne `identitaet` endet mit `MIGRATION_GESCHEITERT`, Schlüssel `identitaet`.
+- OFFEN (Host): `HostSysteme.bauen` baut `Identitaet` ohne Tabellen, und der Host ruft `UnicodeNamen.laden` noch nicht auf. Ohne Standardtabellen lehnt das Laden jeden Abschnitt ab. Folge heute: `simulationskern_laden_fenster_echt_test` und `simulationskern_determinismus_echter_kern_test` sind rot (mit der alten `length()`-Prüfung grün). Behebung gehört in den Host (Tabellen laden, an `Identitaet.new` geben oder `UnicodeNamen.standard_setzen`), nicht in dieses System.
 
----
-
-## Out of Scope
-
-- Story 003: Ladeprüfung von `hausfarben` und `name_max` in den Daten.
-- Story 005: Heimathafen über Regeldaten-Versionen (GDD AC-8).
-
----
-
-## Files
-
-- `src/systeme/identitaet/identitaet.gd` (Prüfung in `abschnitt_lesen`)
-- `tests/unit/identitaet/identitaet_ladepruefung_test.gd` (neu)
-
-Hinweis: Das GDD nennt `tests/unit/reederei_identitaet/`; der Code nutzt seit story-001 `tests/unit/identitaet/`. Dieser Pfad gilt.
-
----
-
-## QA Test Cases
-
-*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
-
----
-
-## Test Evidence
-
-**Story Type**: Logic
-**Required evidence**:
-- Logic: `tests/unit/identitaet/identitaet_ladepruefung_test.gd` — must exist and pass
-
-**Status**: [ ] Not yet created
-
----
-
-## Dependencies
-
-- Depends on: `production/epics/identitaet/story-001-modulhuelle-abschnitt-und-startzustand.md`
-- Unlocks: None
+Abschluss (Koordinator, 2026-12-19): Review-Fixes eingearbeitet; gemeinsam mit identitaet/003, 005, 007 und prognose/002 und 009 geschlossen. Nachlauf Koordinator: volle Suite über den Arbeitsbaum grün (3893 Tests, 0 Fehler). Status Complete.

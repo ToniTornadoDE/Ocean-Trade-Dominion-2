@@ -40,6 +40,15 @@ func hex(schluessel: StringName) -> String:
 	return _hex.get(schluessel, "")
 
 
+## Gleicht die Schlüsselliste `hausfarben` der Regeldaten (Klasse A, Abschnitt `identitaet`) mit den Einträgen ab: Zu jedem
+## Schlüssel ohne lesbaren Hex-Wert erhält [param protokoll] einen Eintrag der Stufe 6 (`Darstellung.ART_FEHLT`,
+## Feld `hausfarben`, Kennung = Schlüssel). Nie blockierend; der Rückfall Minze greift im System `identitaet`.
+func abgleichen(schluessel: Array[StringName], protokoll: Array[Verstoss]) -> void:
+	for k: StringName in schluessel:
+		if hex(k) == "":
+			protokoll.append(Verstoss.neu(_STUFE, Darstellung.ART_FEHLT, _ABSCHNITT, _FELD, String(k)))
+
+
 static func _ist_hex(text: String) -> bool:
 	if text.length() != _LAENGE or text[0] != "#":
 		return false

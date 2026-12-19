@@ -2,6 +2,7 @@
 ## Prognose und den echten Kern ([EchterKernAufbau]). Die Oberfläche (Oberflächen-Double) liefert geprüfte Kandidaten.
 extends GdUnitTestSuite
 
+const EINSTELLUNGEN: GDScript = preload("res://tests/fixtures/prognose/prognose_einstellungen_fixture.gd")
 const OBERFLAECHE: GDScript = preload("res://tests/fixtures/prognose/prognose_oberflaechen_double.gd")
 
 const SPIELER: int = 1
@@ -18,6 +19,7 @@ func before_test() -> void:
 	assert_bool(_a.gruenden()).is_true()
 	_a.bestuecken()
 	_p = _a.kern.prognose as Prognose
+	EINSTELLUNGEN.verdrahten(_p)
 
 
 # Ein Taktwechsel auf [param linie] mit [param stufe]; der Fork nimmt ihn an, wenn die Linie dort besteht.

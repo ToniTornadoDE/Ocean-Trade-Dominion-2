@@ -2,10 +2,10 @@
 ## (Status C und F, ohne türkische Regeln), beschränkt auf den Vorrat der Namen. Reines Modul: nur statische
 ## Funktionen, keine Knoten, keine Plattform-APIs, kein Dateizugriff. Nie `TextServer.string_to_lower`
 ## (Kleinschreibung, kein Casefolding).
-## Die Tabellen kommen aus [UnicodeTabellen]. Jede Funktion nimmt sie als letzten Parameter; ohne Angabe gilt die
-## Standardtabelle, die der Start mit [method laden] setzt. Der Aufrufer von [method laden] bekommt die Prüfung zurück
-## und bricht den Start bei einem Fehler ab (Klasse A, ADR-0004). Es gibt nie einen leeren Vorrat als Ersatz: Ohne
-## gültige Tabellen meldet jede Funktion `push_error` und liefert einen Wert, den keine Namensprüfung besteht
+## Die Tabellen kommen aus [UnicodeTabellen] und sind der letzte Parameter jeder Funktion; es gibt keinen globalen
+## Zustand und keine Standardtabelle. Der Aufrufer von [method laden] bekommt die Prüfung zurück, hält die Tabellen
+## selbst und bricht den Start bei einem Fehler ab (Klasse A, ADR-0004). Es gibt nie einen leeren Vorrat als Ersatz:
+## Mit `null` meldet jede Funktion `push_error` und liefert einen Wert, den keine Namensprüfung besteht
 ## (`erlaubt` falsch, `laenge` -1, Text-Funktionen leer).
 class_name UnicodeNamen
 extends RefCounted
@@ -15,26 +15,15 @@ const PFAD_TABELLEN: String = "res://assets/data/text/unicode_namen.json"
 const APOSTROPH: int = 0x27
 const APOSTROPH_TYPOGRAFISCH: int = 0x2019
 
-static var _standard: UnicodeTabellen = null
-
-
-## Prüft [param text] ([constant PFAD_TABELLEN]) und setzt bei Erfolg die Standardtabellen. Bei einem Fehler bleiben
-## sie unverändert (vorher `null`, wenn nie ein Aufruf glückte); die Prüfung nennt die verletzten Schlüssel.
+## Prüft [param text] ([constant PFAD_TABELLEN]); die Prüfung nennt die verletzten Schlüssel und trägt bei Erfolg die
+## Tabellen. Der Aufrufer hält sie und gibt sie weiter.
 static func laden(text: String) -> UnicodeTabellen.Pruefung:
-	var p: UnicodeTabellen.Pruefung = UnicodeTabellen.aus_text(text)
-	if p.ok():
-		_standard = p.tabellen
-	return p
-
-
-## Setzt die Standardtabellen von Hand (Tests, Host); `null` löscht sie.
-static func standard_setzen(tabellen: UnicodeTabellen) -> void:
-	_standard = tabellen
+	return UnicodeTabellen.aus_text(text)
 
 
 ## Ist [param cp] im Vorrat der Namen erlaubt? Buchstaben aus U+0000 bis U+017F, Ziffern, Leerzeichen, `. - & ' ’`
 ## und kombinierende Akzente U+0300 bis U+036F (GDD Reederei-Identität, Formel `erlaubt`).
-static func erlaubt(cp: int, tabellen: UnicodeTabellen = null) -> bool:
+static func erlaubt(cp: int, tabellen: UnicodeTabellen) -> bool:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	if t == null:
 		return false
@@ -47,27 +36,27 @@ static func erlaubt(cp: int, tabellen: UnicodeTabellen = null) -> bool:
 
 
 ## Kanonische Zerlegung (NFD) mit stabil nach `ccc` sortierten kombinierenden Zeichen.
-static func nfd(text: String, tabellen: UnicodeTabellen = null) -> String:
+static func nfd(text: String, tabellen: UnicodeTabellen) -> String:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	return "" if t == null else _als_text(_zerlegt(text, t))
 
 
 ## Normalform C nach UAX #15: zerlegen, sortieren, kanonisch zusammensetzen.
-static func nfc(text: String, tabellen: UnicodeTabellen = null) -> String:
+static func nfc(text: String, tabellen: UnicodeTabellen) -> String:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	return "" if t == null else _als_text(_zusammengesetzt(_zerlegt(text, t), t))
 
 
 ## Volles Casefolding (Status C und F) je Codepunkt, ohne Normalisierung. Die Tabelle deckt den Vorrat der Namen ab
 ## und jedes Zeichen, das daraus nach NFC entstehen kann (ADR-0011 §3); jedes andere Zeichen bleibt unverändert.
-static func casefold(text: String, tabellen: UnicodeTabellen = null) -> String:
+static func casefold(text: String, tabellen: UnicodeTabellen) -> String:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	return "" if t == null else _als_text(_gefaltet(_codepunkte(text), t))
 
 
 ## Vergleichsform eines Namens: U+2019 wird zu U+0027, dann `nfc(casefold(nfd(text)))` (ADR-0011 §1 und §6).
 ## Gespeichert und angezeigt wird der Name unverändert; nur der Vergleich nutzt diese Form.
-static func vergleichsform(text: String, tabellen: UnicodeTabellen = null) -> String:
+static func vergleichsform(text: String, tabellen: UnicodeTabellen) -> String:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	if t == null:
 		return ""
@@ -79,17 +68,16 @@ static func vergleichsform(text: String, tabellen: UnicodeTabellen = null) -> St
 
 
 ## Länge eines Namens: Anzahl der Codepunkte von `nfc(text)`.
-static func laenge(text: String, tabellen: UnicodeTabellen = null) -> int:
+static func laenge(text: String, tabellen: UnicodeTabellen) -> int:
 	var t: UnicodeTabellen = _tabellen(tabellen)
 	return -1 if t == null else _zusammengesetzt(_zerlegt(text, t), t).size()
 
 
-# Die angegebenen Tabellen oder die Standardtabellen; `null` (mit `push_error`), wenn es keine gültigen gibt.
+# Die angegebenen Tabellen; bei `null` ein `push_error` und `null` zurück.
 static func _tabellen(angegeben: UnicodeTabellen) -> UnicodeTabellen:
-	var t: UnicodeTabellen = angegeben if angegeben != null else _standard
-	if t == null:
-		push_error("UnicodeNamen: keine gültigen Tabellen geladen; der Start muss UnicodeNamen.laden prüfen.")
-	return t
+	if angegeben == null:
+		push_error("UnicodeNamen: keine gültigen Tabellen übergeben; der Start muss UnicodeNamen.laden prüfen.")
+	return angegeben
 
 
 static func _codepunkte(text: String) -> PackedInt32Array:

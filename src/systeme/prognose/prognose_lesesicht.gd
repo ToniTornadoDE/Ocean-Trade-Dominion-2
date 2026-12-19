@@ -51,7 +51,13 @@ class Kandidat extends RefCounted:
 	var _lohnt_ab_da: bool = false
 	var _lohnt_ab_idx: int = -1
 	var _lohnt_ab_schluessel: StringName = &""
+	## Wahr, wenn der Fork den Kandidaten abgelehnt hat: „keine Prognose“, ohne Stufe und ohne „lohnt ab“.
+	var keine_prognose: bool:
+		get:
+			return _keine_prognose
+
 	var _vorlaeufig: bool = false
+	var _keine_prognose: bool = false
 
 
 ## Zustand des Laufs (eine der fünf Konstanten `ZUSTAND_*`).
@@ -97,19 +103,27 @@ static func schluessel_passen(messpunkte_s: Array[int], lohnt_schluessel: Array[
 ## [param lohnt_schluessel] (gleiche Reihenfolge, mindestens so viele Einträge, siehe [method schluessel_passen]) sind die
 ## Einstellungen der Prognose. Zustand: `rechnet` ohne erreichten Messpunkt, `reift` bis zum Horizont, `fertig` am Horizont.
 ## Fehlt zu einem Messpunkt der Schlüssel (Programmfehler), bleibt der Schlüssel leer.
+## [param keine_prognose]: je Kandidat wahr, wenn der Fork ihn abgelehnt hat (GDD Edge Cases); solche Kandidaten bleiben
+## ohne Stufe, zählen nicht für den Zustand und halten die anderen nicht auf. Ist keiner übrig, ist der Lauf fertig.
 static func aus_lauf(nummer: int, stufen_je_kandidat: Array[Array], messpunkte_s: Array[int],
-		lohnt_schluessel: Array[StringName], gueltig_ab_s_: int = 0) -> PrognoseLesesicht:
+		lohnt_schluessel: Array[StringName], gueltig_ab_s_: int = 0,
+		keine_prognose: Array[bool] = []) -> PrognoseLesesicht:
 	assert(schluessel_passen(messpunkte_s, lohnt_schluessel), "Weniger Sprachschlüssel als Messpunkte")
 	if stufen_je_kandidat.is_empty():
 		return leer(ZUSTAND_RUHT, nummer, 0, gueltig_ab_s_)
 	var r: int = messpunkte_s.size()
 	for i: int in stufen_je_kandidat.size():
-		r = mini(r, (stufen_je_kandidat[i] as Array).size())
+		if not _ohne_prognose(keine_prognose, i):
+			r = mini(r, (stufen_je_kandidat[i] as Array).size())
 	var zustand_: StringName = ZUSTAND_RECHNET if r == 0 else (ZUSTAND_FERTIG if r >= messpunkte_s.size() else ZUSTAND_REIFT)
 	var s: PrognoseLesesicht = leer(zustand_, nummer, stufen_je_kandidat.size(), gueltig_ab_s_)
+	for i: int in stufen_je_kandidat.size():
+		s._kandidaten[i]._keine_prognose = _ohne_prognose(keine_prognose, i)
 	if r == 0:
 		return s
 	for i: int in stufen_je_kandidat.size():
+		if _ohne_prognose(keine_prognose, i):
+			continue
 		var stufen: Array[int] = []
 		stufen.assign((stufen_je_kandidat[i] as Array).slice(0, r))
 		var k: Kandidat = s._kandidaten[i]
@@ -122,3 +136,7 @@ static func aus_lauf(nummer: int, stufen_je_kandidat: Array[Array], messpunkte_s
 		if ab.da and ab.messpunkt_idx < lohnt_schluessel.size():
 			k._lohnt_ab_schluessel = lohnt_schluessel[ab.messpunkt_idx]
 	return s
+
+
+static func _ohne_prognose(keine_prognose: Array[bool], index: int) -> bool:
+	return index < keine_prognose.size() and keine_prognose[index]

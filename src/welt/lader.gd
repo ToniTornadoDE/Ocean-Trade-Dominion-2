@@ -15,6 +15,8 @@ const _STUFE_STELLSCHRAUBEN: int = 5
 const _VORGABEN: StringName = &"vorgaben"
 const _STELLSCHRAUBEN: StringName = &"stellschrauben"
 const _WELT: StringName = &"welt"
+## Gruppen der Klasse B in der Reihenfolge der Prüfung; je Gruppe ein eigener Rückfall.
+const _GRUPPEN: Array[StringName] = [&"brennpunkte", &"identitaet", &"prognose"]
 const _VERSION_FELD: String = "regeldaten_version"
 ## Listenschlüssel des Abschnitts `welt` und Schema-Eintrag je Liste, in der Reihenfolge der Datei.
 const _WELT_LISTEN: Array = [
@@ -34,8 +36,17 @@ var engpass_max: int = EngpassRegeldaten.ENGPASS_MAX
 ## Vorgabe von `horizont_s` der Prognose in Sekunden; Bezug der Prüfung 1 von Ereignisse (INV-2, Stufe 3).
 var horizont_vorgabe_s: int = WeltSchema.HORIZONT_S_VORGABE
 
-# `vorlauf_s` des geprüften Abschnitts `ereignisse`; 0, wenn das Bündel ihn nicht trägt.
+## Gelesene Werte des Kerns (Klasse B, Simulationskern Tuning Knobs) für die Prüfung der Prognose: `horizont_s` gleicht
+## `fenster_max_s` (GDD Prognose, Tuning Knobs), `abschluesse_max` ist mindestens `eingriffe_nachweis_max` (INV-3). Der
+## Host setzt beide vor [method laden] aus `kern_klasse_b.json`; die Vorgaben hier gelten nur für Aufrufer ohne diese Datei
+## (Tests).
+var fenster_max_s: int = WeltSchema.FENSTER_MAX_S_VORGABE
+var eingriffe_nachweis_max: int = WeltSchema.EINGRIFFE_NACHWEIS_MAX_VORGABE
+
+# `vorlauf_s` des geprüften Abschnitts `ereignisse`; nur gültig, wenn [member _ereignisse_vorhanden] gesetzt ist.
 var _vorlauf_s: int = 0
+# Das Bündel trägt den Abschnitt `ereignisse`; nur dann gilt INV-2.
+var _ereignisse_vorhanden: bool = false
 
 
 ## Lädt die Regeldaten aus dem Text von `regeldaten.json` und prüft die Klasse B von Brennpunkte und
@@ -44,10 +55,13 @@ var _vorlauf_s: int = 0
 ## der Stufe 4 und die Regeldaten sind ungültig. Verletzt nur die aktive Datei eine, bleibt sie ungelesen: Die
 ## Vorgaben gelten, `protokoll` erhält einen Eintrag der Stufe 5, und der Start gelingt. Die Darstellung (Stufe 6) liest
 ## `Darstellung.aus_text` außerhalb des Laders; `_darstellung_roh` bleibt ungenutzt.
+## [param hausfarben_roh] ist der Text von `hausfarben.json` (Story identitaet/003); ist er nicht leer, gleicht der Lader die
+## Schlüsselliste `hausfarben` damit ab (Stufe 6, nie blockierend, Einträge in `protokoll`).
 func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: String,
-		_darstellung_roh: String) -> LadeBefund:
+		_darstellung_roh: String, hausfarben_roh: String = "") -> LadeBefund:
 	var befund: LadeBefund = LadeBefund.new()
 	_vorlauf_s = 0
+	_ereignisse_vorhanden = false
 	var buendel: Variant = JSON.parse_string(regeldaten_roh)
 	if typeof(buendel) != TYPE_DICTIONARY:
 		befund.verstoss_a = Verstoss.neu(_STUFE_ABDRUCK, Verstoss.ART_FORMAT)
@@ -56,7 +70,11 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.verstoss_a = _stufe_1(b)
 	if befund.verstoss_a != null:
 		return befund
-	befund.verstoss_a = _stufe_2(b, befund.protokoll)
+	var horizont: Variant = _horizont_aus_vorgaben(vorgaben_roh)
+	if horizont is Verstoss:
+		befund.verstoss_a = horizont as Verstoss
+		return befund
+	befund.verstoss_a = _stufe_2(b, befund.protokoll, horizont as int)
 	if befund.verstoss_a != null:
 		return befund
 	var fach: Dictionary = {}
@@ -68,6 +86,7 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	if b.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
 		var gelesen: Dictionary = EreignisRegelnPruefung.lesen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 		_vorlauf_s = (gelesen["kopf"] as Dictionary)[&"vorlauf_s"]
+		_ereignisse_vorhanden = true
 		ereignisse = EreignisRegeln.new(gelesen)
 		phasen = EreignisRegelnPruefung.phasen(b[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary)
 	if vorgaben_roh != "" or stellschrauben_roh != "":
@@ -83,6 +102,9 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.wirtschaft_regeldaten = fach.get(WirtschaftRegeldaten.ABSCHNITT)
 	befund.identitaet_regeldaten = fach.get(IdentitaetRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
+	if hausfarben_roh != "" and befund.identitaet_regeldaten != null:
+		var hausfarben: HausfarbenLeser = HausfarbenLeser.aus_text(hausfarben_roh, befund.protokoll)
+		hausfarben.abgleichen(befund.identitaet_regeldaten.hausfarben, befund.protokoll)
 	return befund
 
 
@@ -173,34 +195,64 @@ func _fach_verstoss(name: StringName, fehler: Array[StringName], abschnitt: Dict
 	return Verstoss.neu(_STUFE_INHALT, art, name, feld, ",".join(alle))
 
 
-# Stufen 4 und 5 für Brennpunkte und Maßnahmen. Setzt `verstoss_a` (Vorgaben) oder `protokoll` (aktive Datei).
+# Stufen 4 und 5 für die Klasse B. Drei Gruppen mit je eigenem Rückfall (ADR-0004 Abschnitt 5, Muster ADR-0013
+# Entscheidung 2): Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose. Verletzt eine Gruppe der Vorgaben
+# eine Bedingung, ist das ein Verstoß der Stufe 4 (`verstoss_a`). Verletzt eine Gruppe der aktiven Datei eine, gelten für
+# diese Gruppe die Vorgaben und `protokoll` erhält einen Eintrag der Stufe 5; die anderen Gruppen bleiben aktiv. Ist die
+# aktive Datei kein lesbares Objekt, gelten für alle Gruppen die Vorgaben.
 func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: String) -> void:
-	var vorgaben: Dictionary = {}
-	var v: Verstoss = _brennpunkte_pruefen(vorgaben_roh, _STUFE_VORGABEN, _VORGABEN, vorgaben)
-	if v != null:
-		befund.verstoss_a = v
+	var vorgaben_daten: Variant = _klasse_b_lesen(vorgaben_roh, _STUFE_VORGABEN, _VORGABEN)
+	if vorgaben_daten is Verstoss:
+		befund.verstoss_a = vorgaben_daten as Verstoss
 		return
-	var aktiv: Dictionary = {}
+	var vorgaben: Array[Dictionary] = []
+	for gruppe: StringName in _GRUPPEN:
+		var werte: Dictionary = {}
+		var v: Verstoss = _gruppe_pruefen(vorgaben_daten as Dictionary, gruppe, _STUFE_VORGABEN, _VORGABEN, werte)
+		if v != null:
+			befund.verstoss_a = v
+			return
+		vorgaben.append(werte)
+	var aktiv: Array[Dictionary] = vorgaben.duplicate()
 	if stellschrauben_roh != "":
-		var a: Verstoss = _brennpunkte_pruefen(stellschrauben_roh, _STUFE_STELLSCHRAUBEN, _STELLSCHRAUBEN, aktiv)
-		if a != null:
-			befund.protokoll.append(a)
-			aktiv = vorgaben
-	else:
-		aktiv = vorgaben
+		var aktiv_daten: Variant = _klasse_b_lesen(stellschrauben_roh, _STUFE_STELLSCHRAUBEN, _STELLSCHRAUBEN)
+		if aktiv_daten is Verstoss:
+			befund.protokoll.append(aktiv_daten as Verstoss)
+		else:
+			for i: int in _GRUPPEN.size():
+				var werte: Dictionary = {}
+				var a: Verstoss = _gruppe_pruefen(aktiv_daten as Dictionary, _GRUPPEN[i], _STUFE_STELLSCHRAUBEN,
+						_STELLSCHRAUBEN, werte)
+				if a != null:
+					befund.protokoll.append(a)
+				else:
+					aktiv[i] = werte
+	var b: Dictionary = aktiv[0]
 	befund.brennpunkte_regeln = BrennpunkteRegeln.new(
-		aktiv["brennpunkt_max"], aktiv["massnahmen_je_brennpunkt"], aktiv["frachtberg_pm"],
-		aktiv["leer_schwelle_pm"], aktiv["leer_min_schiffe"])
+		b["brennpunkt_max"], b["massnahmen_je_brennpunkt"], b["frachtberg_pm"], b["leer_schwelle_pm"], b["leer_min_schiffe"])
+	befund.identitaet_stellschrauben = IdentitaetStellschrauben.new((aktiv[1] as Dictionary)["name_max"])
+	befund.prognose_einstellungen = PrognoseEinstellungen.aus_werten(aktiv[2])
 
 
-# Prüft einen Text der Klasse B: Format, Felder, Grammatik, Bereiche, dann die Invarianten gegen Klasse A.
-# Bei Erfolg liefert die Funktion null und füllt `werte` mit Name -> int. Sonst den ersten Verstoß.
-func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte: Dictionary) -> Verstoss:
+# Liest den Text einer Klasse-B-Datei: das Objekt als Dictionary, sonst ein Verstoß der Art `format`.
+func _klasse_b_lesen(roh: String, stufe: int, abschnitt: StringName) -> Variant:
 	var daten: Variant = JSON.parse_string(roh)
 	if typeof(daten) != TYPE_DICTIONARY:
 		return Verstoss.neu(stufe, Verstoss.ART_FORMAT, abschnitt)
-	var d: Dictionary = daten as Dictionary
+	return daten
+
+
+# Prüft eine Gruppe: Felder, Grammatik, Bereiche, dann die Querbedingungen. Bei Erfolg liefert die Funktion null und füllt
+# `werte` mit Name -> Wert (Ganzzahl; bei der Prognose auch die Listen). Sonst den ersten Verstoß.
+func _gruppe_pruefen(d: Dictionary, gruppe: StringName, stufe: int, abschnitt: StringName, werte: Dictionary) -> Verstoss:
 	var felder: Dictionary = WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN
+	if gruppe == &"identitaet":
+		felder = WeltSchema.IDENTITAET_STELLSCHRAUBEN
+	elif gruppe == &"prognose":
+		felder = WeltSchema.PROGNOSE_STELLSCHRAUBEN
+		for liste: StringName in [WeltSchema.PROGNOSE_MESSPUNKTE, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT]:
+			if not d.has(String(liste)):
+				return Verstoss.neu(stufe, Verstoss.ART_FELD_FEHLT, abschnitt, liste)
 	for name: StringName in felder.keys():
 		if not d.has(String(name)):
 			return Verstoss.neu(stufe, Verstoss.ART_FELD_FEHLT, abschnitt, name)
@@ -209,10 +261,14 @@ func _brennpunkte_pruefen(roh: String, stufe: int, abschnitt: StringName, werte:
 		if not z.ok:
 			return Verstoss.neu(stufe, _grammatik_art(z), abschnitt, name)
 		werte[name] = z.wert
-	var v: Verstoss = _stellschrauben_bereiche_pruefen(werte, stufe, abschnitt)
+	var v: Verstoss = _stellschrauben_bereiche_pruefen(werte, felder, stufe, abschnitt)
 	if v != null:
 		return v
-	return _invarianten_pruefen(d, werte, stufe, abschnitt)
+	if gruppe == &"brennpunkte":
+		return _invarianten_pruefen(werte, stufe, abschnitt)
+	if gruppe == &"prognose":
+		return _prognose_pruefen(d, werte, stufe, abschnitt)
+	return null
 
 
 # Art des Verstoßes für eine misslungene Ganzzahl: Überlauf aus int64 ist `bereich`, sonst `nicht_ganzzahlig`.
@@ -220,9 +276,9 @@ func _grammatik_art(z: GanzzahlErgebnis) -> StringName:
 	return Verstoss.ART_BEREICH if z.art == &"bereich" else Verstoss.ART_NICHT_GANZZAHLIG
 
 
-# Bereiche je Feld nach `WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN`; `werte` ist vollständig gelesen.
-func _stellschrauben_bereiche_pruefen(werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
-	var felder: Dictionary = WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN
+# Bereiche je Feld nach [param felder] (`WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN` oder `IDENTITAET_STELLSCHRAUBEN`);
+# `werte` ist vollständig gelesen.
+func _stellschrauben_bereiche_pruefen(werte: Dictionary, felder: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
 	for name: StringName in felder.keys():
 		var def: Dictionary = felder[name] as Dictionary
 		var wert: int = werte[name]
@@ -233,22 +289,73 @@ func _stellschrauben_bereiche_pruefen(werte: Dictionary, stufe: int, abschnitt: 
 	return null
 
 
-# Querbedingungen: `brennpunkt_max` <= `engpass_max`, `frachtberg_pm` <= 2000, dann INV-2 von Ereignisse.
-func _invarianten_pruefen(d: Dictionary, werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
+# Querbedingungen von Brennpunkte: `brennpunkt_max` <= `engpass_max`, `frachtberg_pm` <= 2000.
+func _invarianten_pruefen(werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
 	if (werte[&"brennpunkt_max"] as int) > engpass_max:
 		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_BRENNPUNKT_MAX,
 				"brennpunkt_max=%d engpass_max=%d" % [werte[&"brennpunkt_max"], engpass_max])
 	if (werte[&"frachtberg_pm"] as int) > WeltSchema.FRACHTBERG_PM_MAX:
 		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_FRACHTBERG_PM,
 				"frachtberg_pm=%d" % [werte[&"frachtberg_pm"]])
-	# INV-2: `horizont_s` ist optional in der Klasse-B-Datei; `vorlauf_s` von Ereignisse muss größer sein.
-	if _vorlauf_s > 0 and d.has("horizont_s"):
-		var h: GanzzahlErgebnis = Ganzzahl.lesen(d["horizont_s"])
-		if not h.ok:
-			return Verstoss.neu(stufe, _grammatik_art(h), abschnitt, &"horizont_s")
-		if _vorlauf_s <= h.wert:
-			return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_VORLAUF,
-					"vorlauf_s=%d horizont_s=%d" % [_vorlauf_s, h.wert])
+	return null
+
+
+# Listen und Querbedingungen der Prognose (GDD Tuning Knobs, „Prüfung beim Laden“): INV-2 (`vorlauf_s` > `horizont_s`), die
+# Messpunkte (2 bis 5, streng steigend, erster mindestens 900 s, letzter gleich `horizont_s`), `horizont_s` gleich
+# `fenster_max_s`, je Messpunkt ein Sprachschlüssel, die Schwellen streng steigend, INV-3 (`abschluesse_max` mindestens
+# `eingriffe_nachweis_max`). Die Skalare sind schon gelesen und im Bereich.
+func _prognose_pruefen(d: Dictionary, werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
+	var punkte_roh: Variant = d[String(WeltSchema.PROGNOSE_MESSPUNKTE)]
+	var punkte: Array[int] = []
+	if not (punkte_roh is Array):
+		return Verstoss.neu(stufe, Verstoss.ART_NICHT_GANZZAHLIG, abschnitt, WeltSchema.PROGNOSE_MESSPUNKTE)
+	for roh: Variant in punkte_roh as Array:
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(roh)
+		if not z.ok:
+			return Verstoss.neu(stufe, _grammatik_art(z), abschnitt, WeltSchema.PROGNOSE_MESSPUNKTE)
+		punkte.append(z.wert)
+	var lohnt_roh: Variant = d[String(WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT)]
+	if not (lohnt_roh is Array):
+		return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT)
+	var lohnt: Array[StringName] = []
+	for roh: Variant in lohnt_roh as Array:
+		if not (roh is String) or (roh as String).is_empty():
+			return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT)
+		lohnt.append(StringName(roh as String))
+	var horizont: int = werte[&"horizont_s"]
+	if _ereignisse_vorhanden and _vorlauf_s <= horizont:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_VORLAUF,
+				"vorlauf_s=%d horizont_s=%d" % [_vorlauf_s, horizont])
+	if punkte.size() < WeltSchema.MESSPUNKTE_MIN or punkte.size() > WeltSchema.MESSPUNKTE_MAX:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_MESSPUNKTE_ZAHL,
+				"messpunkte=%d" % punkte.size())
+	for i: int in range(1, punkte.size()):
+		if punkte[i] <= punkte[i - 1]:
+			return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_MESSPUNKTE_STEIGEND,
+					"messpunkt_%d=%d messpunkt_%d=%d" % [i, punkte[i - 1], i + 1, punkte[i]])
+	if punkte[0] < WeltSchema.MESSPUNKT_ERSTER_MIN_S:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_MESSPUNKT_ERSTER,
+				"messpunkt_1=%d" % punkte[0])
+	if punkte[punkte.size() - 1] != horizont:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_MESSPUNKT_LETZTER,
+				"messpunkt_letzter=%d horizont_s=%d" % [punkte[punkte.size() - 1], horizont])
+	if horizont != fenster_max_s:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_HORIZONT_FENSTER,
+				"horizont_s=%d fenster_max_s=%d" % [horizont, fenster_max_s])
+	if lohnt.size() != punkte.size():
+		return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT,
+				"schluessel=%d messpunkte=%d" % [lohnt.size(), punkte.size()])
+	var klein: int = werte[&"stufe_klein_pm"]
+	var mittel: int = werte[&"stufe_mittel_pm"]
+	var gross: int = werte[&"stufe_gross_pm"]
+	if not (klein < mittel and mittel < gross):
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_SCHWELLEN,
+				"stufe_klein_pm=%d stufe_mittel_pm=%d stufe_gross_pm=%d" % [klein, mittel, gross])
+	if (werte[&"abschluesse_max"] as int) < eingriffe_nachweis_max:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_ABSCHLUESSE,
+				"abschluesse_max=%d eingriffe_nachweis_max=%d" % [werte[&"abschluesse_max"], eingriffe_nachweis_max])
+	werte[WeltSchema.PROGNOSE_MESSPUNKTE] = punkte
+	werte[WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT] = lohnt
 	return null
 
 
@@ -272,8 +379,25 @@ func _stufe_1(buendel: Dictionary) -> Verstoss:
 	return null
 
 
+# `horizont_s` der Vorgaben der Klasse B (Prognose) als int, Bezug von INV-2 gegen `vorlauf_s`. Sind Vorgaben gegeben, aber
+# `horizont_s` fehlt oder ist unlesbar, ist das ein Ladefehler der Stufe 4 (`Verstoss`), kein stiller Rückfall. Ohne
+# Vorgaben (Klasse B ungelesen) gilt [member horizont_vorgabe_s].
+func _horizont_aus_vorgaben(vorgaben_roh: String) -> Variant:
+	if vorgaben_roh == "":
+		return horizont_vorgabe_s
+	var daten: Variant = JSON.parse_string(vorgaben_roh)
+	if not (daten is Dictionary):
+		return Verstoss.neu(_STUFE_VORGABEN, Verstoss.ART_FORMAT, _VORGABEN)
+	if not (daten as Dictionary).has("horizont_s"):
+		return Verstoss.neu(_STUFE_VORGABEN, Verstoss.ART_FELD_FEHLT, _VORGABEN, &"horizont_s")
+	var h: GanzzahlErgebnis = Ganzzahl.lesen((daten as Dictionary)["horizont_s"])
+	if not h.ok:
+		return Verstoss.neu(_STUFE_VORGABEN, _grammatik_art(h), _VORGABEN, &"horizont_s")
+	return h.wert
+
+
 # Stufe 2: Inhalt. Erweiterungspunkt: weitere Abschnitte kommen mit den Stories ihrer Systeme.
-func _stufe_2(buendel: Dictionary, protokoll: Array[Verstoss]) -> Verstoss:
+func _stufe_2(buendel: Dictionary, protokoll: Array[Verstoss], horizont_s: int) -> Verstoss:
 	var version: GanzzahlErgebnis = Ganzzahl.lesen(buendel.get(_VERSION_FELD))
 	if not buendel.has(_VERSION_FELD):
 		return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, &"", StringName(_VERSION_FELD))
@@ -285,7 +409,7 @@ func _stufe_2(buendel: Dictionary, protokoll: Array[Verstoss]) -> Verstoss:
 	if v == null and buendel.get(String(EreignisRegelnPruefung.ABSCHNITT)) is Dictionary:
 		var haefen: Array = (buendel[_WELT] as Dictionary)["haefen"] as Array
 		v = EreignisRegelnPruefung.pruefen(buendel[String(EreignisRegelnPruefung.ABSCHNITT)] as Dictionary,
-				horizont_vorgabe_s, haefen.size(), protokoll)
+				horizont_s, haefen.size(), protokoll)
 	return v
 
 

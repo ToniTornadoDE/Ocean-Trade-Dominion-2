@@ -39,6 +39,7 @@ func _eingaben(klasse_b_roh: String, systeme: bool = false) -> Host.Eingaben:
 	e.fehler_senke = func(_art: StringName) -> void: pass
 	e.kern_klasse_b_roh = klasse_b_roh
 	e.systeme_starten = systeme
+	e.unicode_tabellen_roh = FileAccess.get_file_as_string(UnicodeNamen.PFAD_TABELLEN)
 	return e
 
 

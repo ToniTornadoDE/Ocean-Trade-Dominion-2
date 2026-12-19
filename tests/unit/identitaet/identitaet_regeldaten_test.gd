@@ -57,8 +57,8 @@ func test_fehlender_oder_unlesbarer_wert_ist_ein_verstoss() -> void:
 
 func test_pruefen_gegen_hafenliste() -> void:
 	var haefen: Array[int] = [1, 5]
-	assert_bool(IdentitaetRegeldaten.pruefen(5, haefen).ok()).is_true()
-	var p: IdentitaetRegeldaten.Pruefung = IdentitaetRegeldaten.pruefen(2, haefen)
+	assert_bool(IdentitaetRegeldaten.pruefen(5, haefen, [&"minze"] as Array[StringName]).ok()).is_true()
+	var p: IdentitaetRegeldaten.Pruefung = IdentitaetRegeldaten.pruefen(2, haefen, [&"minze"] as Array[StringName])
 	assert_bool(p.ok()).is_false()
 	assert_array(p.fehler).is_equal([&"spieler_heimathafen"])
 	assert_object(p.regeldaten).is_null()

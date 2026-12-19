@@ -36,3 +36,14 @@ func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
 ## Log-Index des ersten Eintrags des laufenden Besuchs.
 func besuch_log_beginn() -> int:
 	return _register.besuch_log_beginn()
+
+
+## Die Lesesicht der Prognose, gestempelt mit Snapshot-ID und Spielzeit von [param snapshot]; null ohne Prognose.
+func prognose_lesen(snapshot: Snapshot) -> Lesesicht:
+	if _kern.prognose == null:
+		return null
+	var sicht: Lesesicht = _kern.prognose.lesesicht()
+	if sicht != null:
+		sicht.snapshot_id = snapshot.snapshot_id
+		sicht.gueltig_ab_s = snapshot.spielzeit_s
+	return sicht

@@ -70,7 +70,7 @@ func _bauen(mess: bool) -> Lauf:
 	e.kern = l.kern
 	e.befund = l.befund
 	var senke: Callable = func(art: StringName) -> void: l.startfehler.append(art)
-	HostStart.starten(e, HostSysteme.bauen(l.befund, einstellungen), l.befund.regeln.welt, senke)
+	HostStart.starten(e, HostSysteme.bauen(l.befund, einstellungen, UnicodeFixture.tabellen()), l.befund.regeln.welt, senke)
 	var g: Gruendung = Gruendung.new()
 	g.name = "Nordsee Linie"
 	g.hausfarbe = &"blau"
