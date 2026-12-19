@@ -1,12 +1,12 @@
 # Story 027: Messbau lädt Klasse-B-Werte und baut die Kostensonde
 
 > **Epic**: Host
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-17 (AC-1 und AC-2 umgesetzt, AC-3 offen; zuvor 2026-12-16 angelegt durch producer, Planung Sprint 21; Befunde B18 und B8, Einordnung S20-A3)
+> **Last Updated**: 2026-12-19 (Abschluss nach Chromium-Lauf des Messbau-Exports); 2026-12-19 (Messszene und Messbau-Start gebaut, AC-3 wartet auf den Chromium-Lauf; zuvor 2026-12-17 AC-1 und AC-2 umgesetzt; zuvor 2026-12-16 angelegt durch producer, Planung Sprint 21; Befunde B18 und B8, Einordnung S20-A3)
 
 ## Context
 
@@ -31,7 +31,7 @@ Befund B18 (`production/sprints/sprint-020-td-befunde.md`): Der Host lädt `asse
 
 - [x] **AC-1** Der Host liest `kern_klasse_b.json` beim Start und übergibt die Werte über die vorgesehenen Setter vor dem ersten `zeit_pruefen()`. Fehlt die Datei, scheitert der Start mit Grund.
 - [x] **AC-2** Im Messbau erzeugt der Host die `EreignisKostenSonde` und schaltet `einreihen_messung_setzen(true)`. Im Spieler-Preset gibt es weder Sonde noch Uhrlesung.
-- [ ] **AC-3** Die Messszenen laufen aus dem Messbau-Export (ohne `tests/*`), belegt durch einen Chromium-Lauf über das Playwright-Plugin `playwright@claude-plugins-official` mit Nachweis in `production/qa/evidence/`.
+- [x] **AC-3** Die Messszenen laufen aus dem Messbau-Export (ohne `tests/*`), belegt durch einen Chromium-Lauf über das Playwright-Plugin `playwright@claude-plugins-official` mit Nachweis in `production/qa/evidence/`.
 
 ---
 
@@ -54,7 +54,8 @@ Befund B18 (`production/sprints/sprint-020-td-befunde.md`): Der Host lädt `asse
 ## Files
 
 - `src/host/host_start.gd`, `src/host/messbau_steuerung.gd`, `src/host/messbau/` (neu, Messszenen), `export_presets.cfg` (Messbau-Preset)
-- `tests/integration/host/host_klasse_b_test.gd` (neu), `tests/integration/host/host_messbau_steuerung_test.gd`
+- `tests/integration/host/host_klasse_b_test.gd` (neu), `tests/integration/host/host_messbau_steuerung_test.gd`, `tests/integration/host/host_messbau_szene_test.gd` (neu)
+- Neu (2026-12-19): `src/host/messbau/messbau_start.gd/.tscn`, `src/host/messbau/messbau_klasse_b_szene.gd/.tscn`, `project.godot` (`run/main_scene.messbau`)
 - Nachweis: `production/qa/evidence/host-messbau-klasse-b-evidence.md`
 
 ---
@@ -66,7 +67,7 @@ Befund B18 (`production/sprints/sprint-020-td-befunde.md`): Der Host lädt `asse
 - Integration: `tests/integration/host/host_klasse_b_test.gd` — must exist and pass
 - Chromium-Lauf aus dem Messbau-Export: `production/qa/evidence/host-messbau-klasse-b-evidence.md`
 
-**Status**: Integrationstest `tests/integration/host/host_klasse_b_test.gd` vorhanden und grün; Chromium-Nachweis noch nicht erstellt (AC-3 offen)
+**Status**: Integrationstests `tests/integration/host/host_klasse_b_test.gd` und `host_messbau_szene_test.gd` grün; Chromium-Nachweis `production/qa/evidence/host-messbau-klasse-b-evidence.md` (AC-3, `"urteil":"OK"`)
 
 ---
 
@@ -108,3 +109,13 @@ Befund B18 (`production/sprints/sprint-020-td-befunde.md`): Der Host lädt `asse
 - **Quelle `messschwelle_us` = 10000**: Weder GDD noch ADR nennen den Wert. Er stammt aus der Test-Fixture `kern_regeln.json` (Story simulationskern/047) und ist vorläufig, nicht am Referenzgerät gemessen.
 - **Leerer Text**: Er scheitert nur bei `systeme_starten == true`. Den Produktivaufrufer, der `kern_klasse_b_roh` mit `HostKlasseB.laden()` setzt, liefert einstieg/001.
 - Spieler-Lauf ohne Uhrlesung: Ohne Sonde (`kosten_sonde()` ist null) gibt es keinen Aufruf, der die Uhr liest; im Messbau liefert `einreihen_beginnen()` einen Startwert (Gegenprobe im selben Test).
+
+### Messszene und Messbau-Start (2026-12-19, dev-story Bahn E)
+
+- **Neu** `src/host/messbau/`: `messbau_start.tscn` ist im Messbau die Hauptszene (`run/main_scene.messbau` in `project.godot`, wie `run/main_scene.testbau`). Ohne Parameter wechselt sie in `host.tscn` (Spiel wie im Spieler, nur mit Tag `messbau`); `?szene=klasse_b` wechselt in `messbau_klasse_b_szene.tscn`. Die Szene startet den Host, prüft Klasse-B-Datei, Sonde, `einreihen_messung`, Tag und Fehlen von `tests/*` und druckt `MESSBAU_KLASSE_B {json}` mit `urteil` `OK` oder `FEHLER`.
+- **Export-Preset**: `export_presets.cfg` unverändert. Messbau und Spieler schließen `tests/*` aus; `export_filter="all_resources"` nimmt die `.json` mit (Beleg: Spieler-Export lief laut einstieg/001 ohne Startfehler). Die Messszenen liegen unter `src/`, also im Export.
+- **Entscheidung**: `project.godot` wurde angefasst (eine Zeile), damit der Messbau eine Messszene wählen kann, ohne `host.gd` zu ändern. `host.gd` unverändert.
+- Test: `host_messbau_szene_test.gd` (8 Fälle, grün).
+- **AC-3 offen**: Export `Messbau`, Chromium, Konsolenzeile `MESSBAU_KLASSE_B` mit `"urteil":"OK"` unter `/index.html?szene=klasse_b` (Koordinator).
+
+Abschluss (Koordinator, 2026-12-19): Messbau-Export in Chromium: `?szene=klasse_b` meldet `MESSBAU_KLASSE_B` mit `"urteil":"OK"` und allen Werten wie erwartet; ohne Parameter startet das Spiel ohne Fehler; im Spieler-Export wirkt `?szene=klasse_b` nicht (`host-messbau-klasse-b-evidence.md`). Unabhängiges Review: APPROVED WITH SUGGESTIONS. Übernommen: Die Berichtszeile nennt jetzt `fehler_grund` (Test `test_bericht_nennt_den_grund_eines_startfehlers`, ohne den Fix rot gesehen). Geprüft: `einreihen_beginnen()` liest nur die Uhr und ändert keinen Zustand. Folgepunkte: Spieler-Preset schließt `src/host/messbau/*` und `addons/gdUnit4/*` nicht aus (erreichbar sind die Messszenen dort nicht, Feature-Tag). Safari am iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Status Complete.
