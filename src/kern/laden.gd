@@ -127,11 +127,17 @@ func gekuerzt_bis() -> int:
 
 ## Schreibt einen Platz. [param log_ende] ist der erste Log-Index, den der Platz nicht mehr enthält:
 ## Einträge darunter sind in den Zustand eingearbeitet. Der Platz darf nur am Ereignisrand und ohne
-## offenen Journal-Eintrag geschrieben werden; das sichert der Aufrufer zu.
-func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int) -> void:
+## offenen Journal-Eintrag geschrieben werden; das sichert der Aufrufer zu. Mit [param c_max_us] größer 0 (Klasse B)
+## kodiert der Speicher in Scheiben ([method SpeicherPort.platz_schreiben_in_scheiben], Story spielstand/048);
+## sonst in einem Zug.
+func platz_sichern(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int, c_max_us: int = 0) -> void:
 	_vorab.clear()
 	_im_aufruf = true
-	var id: int = _speicher.platz_schreiben(abschnitte, kopf)
+	var id: int
+	if c_max_us > 0:
+		id = _speicher.platz_schreiben_in_scheiben(abschnitte, kopf, c_max_us, log_ende)
+	else:
+		id = _speicher.platz_schreiben(abschnitte, kopf)
 	_im_aufruf = false
 	if id < 0:
 		# Der Speicher nahm den Auftrag nicht an (fracht/026 AC-B5): wie `gescheitert`, nichts bleibt offen.

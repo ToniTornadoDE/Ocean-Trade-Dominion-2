@@ -236,7 +236,9 @@ Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wi
 
 Der Kern verlangt das Schreiben eines Platzes nur am Ereignisrand und nur ohne offenen Journal-Eintrag (Spielstand Regel 8). Der Spielstand kodiert den Platz dort im Hauptthread und misst die Dauer mit der Wanduhr aus `ScheibenPort.messen_us()`. Die Dauer ist eine offene Messung (Spielstand AC-42, Open Questions).
 
-Liegt das gemessene Maximum über `c_max_us` (2000 µs, Kern Tuning), gilt dieser Ausweichweg: Am Ereignisrand wird eine Zustandskopie angelegt, wie beim Fork (Spike 2: 442 KB in 0,561 ms). Die Kopie wird dann in Scheiben aus dem Restbudget kodiert, nach Live und vor Prognose. Der Kern rechnet derweil weiter. Der Platz trägt die Spielzeit der Kopie. Eine zweite Platztransaktion beginnt erst, wenn diese bestätigt oder gescheitert ist.
+Liegt das gemessene Maximum über `c_max_us` (2000 µs, Kern Tuning), gilt dieser Ausweichweg: Am Ereignisrand wird eine Zustandskopie angelegt, wie beim Fork (Spike 2: 442 KB in 0,561 ms). Die Kopie wird dann in Scheiben aus dem Restbudget kodiert, nach Live und vor Prognose. Der Kern rechnet derweil weiter. Der Platz trägt die Spielzeit der Kopie. Eine zweite Platztransaktion beginnt erst, wenn diese bestätigt oder gescheitert ist. Der Kern behält dafür den Anteil `kodier_anteil` (Klasse B, vorläufig 25 %) des Durchlaufbudgets zurück; je Scheibe gilt `c_max_us`.
+
+**Ausnahme Verstecken:** Beim Verstecken des Tabs laufen keine Bilder mehr. Der Kern verwirft dort ein offenes Kodieren und schreibt den aktuellen Stand in einem Zug, auch über `c_max_us` (Messwert des Zugs: Story spielstand/040); ein abgebrochener letzter Platz wiegt schwerer als ein langes Ereignis beim Verstecken (Entscheidung des Nutzers, Story 048).
 
 ### 11. Journal-Obergrenze (Vorschlag, braucht GDD-Änderung)
 

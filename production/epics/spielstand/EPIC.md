@@ -93,7 +93,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 041 | Kodieren in Scheiben (bedingt) | Logic | Complete | ADR-0002 |
 | 042 | Messung: Speicherbedarf | Integration | Complete | ADR-0002 |
 | 043 | Messung: Export und Import auf dem iPhone | Integration | Complete | ADR-0002 |
-| 048 | Kern wählt das Kodieren in Scheiben | Integration | Ready | ADR-0002 |
+| 048 | Kern wählt das Kodieren in Scheiben | Integration | Complete | ADR-0002 |
 
 ## Offene Punkte vor Stories
 

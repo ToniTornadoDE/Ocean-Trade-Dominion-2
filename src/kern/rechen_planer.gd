@@ -48,6 +48,8 @@ var _live: Rechner
 var _prognose: PrognoseRechner
 var _kontrolle: Rechner
 var _vorlauf: Rechner
+var _kodierer: Rechner
+var _kodier_anteil: int = 0
 var _vorlauf_anteil: int = 0
 
 
@@ -66,6 +68,16 @@ func live_setzen(rechner: Rechner) -> void:
 ## Setzt den Prognoserechner. Eine neue Prognose beginnt vor ihrer ersten Anzeige.
 func prognose_setzen(rechner: PrognoseRechner) -> void:
 	_prognose = rechner
+
+
+## Setzt den Rechner des Kodierens in Scheiben (Spielstand-Story 048). [param anteil_prozent] ist `kodier_anteil` (1 bis
+## 100): Solange der Rechner Arbeit hat, behält der Planer diesen Anteil des Durchlaufbudgets für ihn zurück. Der
+## Hauptverlauf rechnet mit dem Rest; der Kodierer erhält nach ihm höchstens seinen Anteil, den Rest erhält die Prognose.
+## So verhungert das Kodieren nicht, wenn der Hauptverlauf das ganze Budget braucht, und es verhungert auch die Prognose
+## nicht. Je Scheibe gilt weiter `c_max_us` (der Kodierer deckelt selbst).
+func kodierer_setzen(rechner: Rechner, anteil_prozent: int) -> void:
+	_kodierer = rechner
+	_kodier_anteil = clampi(anteil_prozent, 0, 100)
 
 
 ## Setzt den einen Kontrollrechner.
@@ -104,8 +116,12 @@ func durchlauf(zustand: StringName, sichtbar: bool) -> void:
 	if zustand != KernZustand.LIVE and _vorlauf != null and _vorlauf_anteil > 0 \
 			and not _scheibe.gedrosselt() and _vorlauf.hat_arbeit():
 		rest -= _verbrauch(_vorlauf, mini(rest, (rest * _vorlauf_anteil) / 100))
+	var kodiert: bool = _kodierer != null and _kodier_anteil > 0 and _kodierer.hat_arbeit()
+	var kodier_budget: int = mini(rest, (rest * _kodier_anteil) / 100) if kodiert else 0
 	if _live != null and _live.hat_arbeit():
-		rest -= _verbrauch(_live, rest)
+		rest -= _verbrauch(_live, rest - kodier_budget)
+	if kodiert:
+		rest -= _verbrauch(_kodierer, mini(kodier_budget, rest))
 	if zustand != KernZustand.LIVE:
 		prognose_verwerfen()
 		return

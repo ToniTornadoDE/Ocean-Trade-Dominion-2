@@ -90,6 +90,34 @@ func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 	return schreiber.schreiben(_zuletzt_gebaut, kopf)
 
 
+## Schreibt einen Platz mit dem Kodieren in Scheiben ([method PlatzSchreiber.schreiben_in_scheiben], Story 048); -1, wenn
+## nichts beginnt oder kein Schreiber da ist. Die Scheiben laufen über [method kodieren_scheibe].
+func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, log_ende: int) -> int:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	if schreiber == null:
+		return _abgelehnt(&"platz_schreiben_in_scheiben")
+	_zuletzt_gebaut = _bauen(abschnitte)
+	return schreiber.schreiben_in_scheiben(_zuletzt_gebaut, kopf, c_max_us, log_ende)
+
+
+## true, solange ein Platz in Scheiben kodiert wird.
+func kodieren_offen() -> bool:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	return schreiber != null and schreiber.kodiert()
+
+
+## Verwirft ein laufendes Kodieren ([method PlatzSchreiber.kodieren_verwerfen]); true, wenn eines verworfen wurde.
+func kodieren_verwerfen() -> bool:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	return schreiber != null and schreiber.kodieren_verwerfen()
+
+
+## Eine Scheibe des Kodierens aus [param budget_us]; true, wenn das Kodieren damit endete.
+func kodieren_scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	return schreiber != null and schreiber.scheibe(scheiben, budget_us)
+
+
 ## Hängt einen Journal-Eintrag an; -1 ohne [Journal].
 func journal_anhaengen(log_index: int, kommando: Kommando) -> int:
 	var journal: Journal = _spielstand.journal()

@@ -49,6 +49,8 @@ var _t_start_ms: int = 0
 var _gescheitert: bool = false
 ## Der Kodierer eines Platzes in Scheiben (Story 041); null, wenn keiner läuft.
 var _kodierer: PlatzKodierer = null
+## Die größte Scheibe des zuletzt beendeten Kodierens in Mikrosekunden (Story 048, zur Prüfung von `c_max_us`).
+var _groesste_scheibe_us: int = 0
 
 
 ## [param adapter] ist der rohe Speicher, [param uhr] liefert die Sicherungszeit,
@@ -177,6 +179,24 @@ func schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: in
 	return id
 
 
+## Verwirft ein laufendes Kodieren, damit der Aufrufer den aktuellen Stand sofort in einem Zug schreiben kann (Kern beim
+## Verstecken, Story 048). Das Kodieren hat noch nichts an den Adapter gegeben, es bleibt also nichts offen. Tut nichts
+## und liefert false, wenn keines läuft oder wenn ein neuer Platz ohnehin nicht beginnen dürfte ([member gesperrt] oder
+## [member eintrag_offen]); dann läuft das Kodieren weiter. Liefert true, wenn es verworfen wurde.
+func kodieren_verwerfen() -> bool:
+	if _kodierer == null or gesperrt or eintrag_offen:
+		return false
+	_kodierer = null
+	_offene_id = -1
+	_offener_platz = -1
+	return true
+
+
+## Die größte Scheibe des zuletzt beendeten Kodierens in Mikrosekunden; 0, solange keines endete.
+func groesste_scheibe_us() -> int:
+	return _groesste_scheibe_us
+
+
 ## Eine Scheibe des Kodierens aus dem Restbudget [param budget_us] (Kern: `c_max_us`), nach Live und vor Prognose.
 ## Ist der Block fertig, geht er an den Adapter; scheitert das Kodieren, meldet [signal geschrieben] &"gescheitert" und
 ## „nicht gesichert“ gilt. Tut nichts, wenn kein Platz in Arbeit ist. Liefert true, wenn das Kodieren damit endete.
@@ -186,6 +206,7 @@ func scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
 	if not _kodierer.schritt(scheiben, budget_us):
 		return false
 	var ergebnis: PlatzFormat.Ergebnis = _kodierer.ergebnis()
+	_groesste_scheibe_us = _kodierer.groesste_scheibe_us()
 	_kodierer = null
 	var id: int = _offene_id
 	if not ergebnis.ok:

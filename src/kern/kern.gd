@@ -44,6 +44,7 @@ const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 ## verbindet damit das Ersetzen (Story spielstand/046, AC-4); der Kern kennt den Spielstand nicht.
 signal journal_frist_abgelaufen
 
+
 var _einstellungen: KernEinstellungen
 # Diagnosen des Testbaus zu verworfenen Folgeplan-Verlegungen (Story 064); im Spieler- und Messbau stets leer.
 # Lebensdauer: bis zum nächsten Bau der Maschine (Start, Gründung, Laden); höchstens EreignisLauf.DIAGNOSE_MAX
@@ -161,6 +162,10 @@ var _verlauf: KernFork.Verlauf = null
 # Ereignisstrom (Regel 24) und Kostensonde (Messbau); null ohne die zugehörigen Klasse-B-Werte.
 var _strom: Ereignisstrom = null
 var _sonde: EreignisKostenSonde = null
+# Höchste Dauer einer Scheibe in Mikrosekunden (Klasse B `c_max_us`); 0 ohne Wert: dann kodiert der Speicher in einem Zug.
+var _c_max_us: int = 0
+# Anteil des Durchlaufbudgets in Prozent, den das Kodieren in Scheiben behält (Klasse B `kodier_anteil`).
+var _kodier_anteil: int = KODIER_ANTEIL_STANDARD
 var _puffer_max: int = 0
 var _ereignisse_pro_tag: int = 0
 var _ereignisart_ids: Dictionary = {}
@@ -171,7 +176,10 @@ const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
 ## Klasse-B-Name des größten Rückstands in Live (Sekunden); darüber geht der Kern nach Nachholen.
 const NAME_RUECKSTAND: StringName = &"live_rueckstand_max_s"
 ## Klasse-B-Namen der Rechenplanung; fehlt ein Name, gilt 0 (Vorlauf aus, keine Reserve).
-const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min"]
+const NAMEN_PLANUNG: Array[StringName] = [&"nachweis_vorlauf_us", &"vorlauf_anteil", &"kontroll_anteil_min",
+		&"kodier_anteil"]
+## Standard für `kodier_anteil` (Prozent), wenn der Name in den Klasse-B-Werten fehlt (Spielstand-Story 048).
+const KODIER_ANTEIL_STANDARD: int = 25
 ## Standard für `kontroll_anteil_min` (Prozent), wenn der Name in den Klasse-B-Werten fehlt
 ## (GDD: 25 %, Story 054, AC-B19).
 const KONTROLL_ANTEIL_MIN_STANDARD: int = 25
@@ -312,11 +320,13 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	var planung: Dictionary = {}
 	for name: StringName in NAMEN_PLANUNG:
 		if not klasse_b.has(String(name)) and not klasse_b.has(name):
-			planung[name] = KONTROLL_ANTEIL_MIN_STANDARD if name == &"kontroll_anteil_min" else 0
+			planung[name] = _planung_standard(name)
 			continue
 		var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
 		if not gelesen.ok or gelesen.wert < 0 or (name != &"nachweis_vorlauf_us" and gelesen.wert > 100):
 			return _fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+		if name == &"kodier_anteil" and gelesen.wert < 1:
+			return _fehler_merken("klasse_b_uebernehmen: kodier_anteil muss zwischen 1 und 100 liegen")
 		planung[name] = gelesen.wert
 	for name: StringName in [&"journal_frist_ms", &"besuch_pause_s", &"fenster_min_s", &"fenster_max_s",
 			&"zuletzt_aktiv_takt_s"]:
@@ -339,11 +349,21 @@ func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	_vorlauf_us = planung[&"nachweis_vorlauf_us"]
 	_vorlauf_anteil = planung[&"vorlauf_anteil"]
 	_kontroll_anteil_min = planung[&"kontroll_anteil_min"]
+	_kodier_anteil = planung[&"kodier_anteil"]
 	_kontroll_planer = KontrollPlaner.aus_klasse_b(klasse_b)
 	_strom_und_sonde_anwenden(strom_sonde)
 	if _rechen_planer != null:
 		_planer_verdrahten()
 	return true
+
+
+# Standardwert eines fehlenden Planungswerts.
+func _planung_standard(name: StringName) -> int:
+	if name == &"kontroll_anteil_min":
+		return KONTROLL_ANTEIL_MIN_STANDARD
+	if name == &"kodier_anteil":
+		return KODIER_ANTEIL_STANDARD
+	return 0
 
 
 # Liest `live_rueckstand_max_s` aus dem Block (Story 055 AC-B3), ohne etwas zu ändern. Fehlt er, gilt der bisherige
@@ -384,6 +404,7 @@ func _strom_und_sonde_anwenden(werte: Dictionary) -> void:
 	_puffer_max = int(werte.get(&"puffer_max", 0))
 	_ereignisse_pro_tag = int(werte.get(&"ereignisse_pro_tag", 0))
 	_sonde = null
+	_c_max_us = int(werte.get(&"c_max_us", 0))
 	if werte.has(&"messschwelle_us") and werte.has(&"c_max_us"):
 		_sonde = EreignisKostenSonde.new(_einstellungen, _scheiben, werte[&"messschwelle_us"], werte[&"c_max_us"])
 	_strom_bauen()
@@ -518,6 +539,12 @@ func fork(art: StringName, seed_ersatz: int) -> KernFork:
 	return KernFork.erzeugen(art, seed_ersatz, _verlauf)
 
 
+## Die höchste Dauer einer Scheibe in Mikrosekunden aus Klasse B (`c_max_us`); 0 ohne Wert (Spielstand-Story 048).
+## Mit einem Wert größer 0 übergibt der Kern den Platz am Ereignisrand dem Kodieren in Scheiben.
+func c_max_us() -> int:
+	return _c_max_us
+
+
 ## Der [KontrollPlaner] aus den Klasse-B-Werten; null vor [method klasse_b_uebernehmen]. Hat er die Datei
 ## abgelehnt, gelten die Vorgaben und der Host liest [method KontrollPlaner.protokoll].
 func kontroll_planer() -> KontrollPlaner:
@@ -597,6 +624,7 @@ func _haupt_rechnen(budget_us: int) -> int:
 func _planer_verdrahten() -> void:
 	_rechen_planer = RechenPlaner.new(_scheiben, _kontroll_anteil_min)
 	_rechen_planer.live_setzen(HauptRechner.new(_haupt_hat_arbeit, _haupt_rechnen))
+	_rechen_planer.kodierer_setzen(KodierRechner.new(_speicher, _scheiben), _kodier_anteil)
 	_vorlauf = null
 	_kontrolle_rechner = null
 	if _verwaltung == null:
@@ -789,8 +817,10 @@ func _live_rueckstand() -> bool:
 	return _haupt_hat_arbeit()
 
 
-# Arbeit der Nebenrechner: Nachweis-Vorlauf, Prognose und Kontrollverlauf des Planers.
+# Arbeit der Nebenrechner: Kodieren in Scheiben, Nachweis-Vorlauf, Prognose und Kontrollverlauf des Planers.
 func _planer_hat_arbeit() -> bool:
+	if _speicher.kodieren_offen():
+		return true
 	if _vorlauf != null and _vorlauf.hat_arbeit():
 		return true
 	if _rechen_planer == null:
@@ -1145,6 +1175,7 @@ func _uhr_lesen() -> void:
 # Bestätigung; bleibt sie aus, schreibt der Kern nach dem Zeigen am ersten Ereignisrand (Regel 7).
 func _sichern() -> void:
 	_nachsichern = true
+	_kodieren_verwerfen()
 	_nachhol_sichern(_spielzeit.sekunden())
 	var uhr_s: int = _uhr.jetzt_s()
 	if Spielzeit.ist_gueltig(uhr_s):
@@ -1430,7 +1461,18 @@ func _auf_platz_beantwortet(ok: bool) -> void:
 func _nachholen_ende_sichern(war_laufend: bool) -> void:
 	if not war_laufend or _nachholen.laeuft() or _nachhol_sicherung_s < 1 or _frist_sperrt():
 		return
+	# Läuft noch ein Platz (auch in Scheiben), nimmt der Speicher keinen zweiten an; kein Fehlversuch (wie _nachhol_haken).
+	if _speicher.schreibt():
+		return
 	_nachhol_sichern(_spielzeit.sekunden())
+
+
+# Beim Verstecken laufen keine Bilder mehr. Ein offenes Kodieren in Scheiben wird verworfen, und der aktuelle Stand geht in
+# einem Zug hinaus (Ausnahme von `c_max_us`, ADR-0002 §10): Ein abgebrochener letzter Platz wiegt schwerer als ein langes
+# Ereignis beim Verstecken. Blockiert ein offener Journal-Eintrag oder eine Sperre das Schreiben, bleibt das Kodieren
+# offen und läuft nach dem Zeigen weiter; ein neuer Platz würde ohnehin abgelehnt.
+func _kodieren_verwerfen() -> void:
+	_speicher.kodieren_verwerfen()
 
 
 # Sicherungs-Haken am Ereignisrand: schreibt einen Platz über den Ablauf [Laden], damit das Journal
@@ -1462,7 +1504,8 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	var abschnitte: Dictionary = _abschnitte_werte()
 	abschnitte[String(LOG_SCHLUESSEL)] = _log_abschnitt(log_beginn, log_ende)
 	_fenster_abschnitt_anhaengen(abschnitte)
-	_laden_holen().platz_sichern(abschnitte, kopf, log_ende)
+	# Nur bei sichtbarem Tab in Scheiben: Ein versteckter Tab bekommt keine Bilder mehr, dort bleibt der Weg in einem Zug.
+	_laden_holen().platz_sichern(abschnitte, kopf, log_ende, _c_max_us if _tab_sichtbar else 0)
 
 
 # Der Abschnitt `fenster` des Platzes, Version 2 (Story 067): `kern` ist der Fensterzustand des Kerns (leer ohne

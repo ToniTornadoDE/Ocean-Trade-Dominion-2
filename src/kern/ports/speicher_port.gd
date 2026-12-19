@@ -20,6 +20,8 @@ signal geladen(ergebnis: LadeErgebnis)
 ## &"woanders_geoeffnet" oder &"nicht_verfuegbar".
 signal welt_angelegt(auftrag_id: int, ergebnis: StringName)
 
+var _scheibenweg_gemeldet: bool = false
+
 
 ## Beansprucht die nächste Generation und lädt (Schritte 2 bis 6 der Ladereihenfolge).
 ## Das Ergebnis kommt über [signal geladen].
@@ -28,6 +30,35 @@ signal welt_angelegt(auftrag_id: int, ergebnis: StringName)
 ## Schreibt einen Platz; der Spielstand wählt A oder B nach Regel 8.
 ## Liefert die Auftrags-ID.
 @abstract func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int
+
+## Schreibt einen Platz mit dem Kodieren in Scheiben (ADR-0002 §10, Story spielstand/048): Der Port nimmt die Abschnitte
+## am Aufruf (dem Ereignisrand) tief in Besitz, kodiert danach in Scheiben von höchstens [param c_max_us] und liefert die
+## Auftrags-ID oder -1, wenn nichts beginnt. [param log_ende] ist der erste Log-Index, den der Platz nicht mehr enthält.
+## Das Ergebnis kommt wie bei [method platz_schreiben] über [signal geschrieben]. Der Standard schreibt in einem Zug
+## (Rückfall für Fakes und Ports ohne Scheibenweg) und warnt einmal je Port.
+func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, _log_ende: int) -> int:
+	if c_max_us > 0 and not _scheibenweg_gemeldet:
+		_scheibenweg_gemeldet = true
+		push_warning("SpeicherPort: kein Scheibenweg, schreibt in einem Zug (c_max_us %d wird nicht eingehalten)" % c_max_us)
+	return platz_schreiben(abschnitte, kopf)
+
+
+## Ist ein Platz in Scheiben in Arbeit? Der Standard sagt nein.
+func kodieren_offen() -> bool:
+	return false
+
+
+## Verwirft ein laufendes Kodieren, damit der Kern den aktuellen Stand in einem Zug schreiben kann (beim Verstecken).
+## Liefert true, wenn eines verworfen wurde. Der Standard tut nichts.
+func kodieren_verwerfen() -> bool:
+	return false
+
+
+## Eine Scheibe des Kodierens aus [param budget_us], nach Live und vor der Prognose. Liefert true, wenn das Kodieren
+## damit endete. Der Standard tut nichts.
+func kodieren_scheibe(_scheiben: ScheibenPort, _budget_us: int) -> bool:
+	return false
+
 
 ## Hängt einen Journal-Eintrag an; Wächterprüfung in derselben Transaktion.
 ## Liefert die Auftrags-ID.
