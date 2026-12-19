@@ -26,6 +26,7 @@ const PFAD_STELLSCHRAUBEN: String = "res://assets/data/stellschrauben/stellschra
 const PFAD_DARSTELLUNG: String = "res://assets/data/darstellung/weltkarte.json"
 const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
+const PFAD_SPIELSTAND_WERTE: String = "res://assets/data/spielstand/spielstand_werte.json"
 const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
 ## Szene des Ladebildschirms (einstieg/003); der Host hängt sie beim echten Spielstart als Kind an.
 const LADEBILDSCHIRM_SZENE: PackedScene = preload("res://src/anzeige/einstieg/ladebildschirm.tscn")
@@ -136,6 +137,11 @@ class Eingaben extends RefCounted:
 	## `Kern.starten`; ältere Tests der Verdrahtung brauchen das. Einzige Stelle in `src/`, die es auf `true` setzt:
 	## [method produktions_eingaben] (einstieg/001), gerufen von [method _ready] beim Laden der Hauptszene.
 	var systeme_starten: bool = false
+	## Gründung der Brücke aus [method produktions_eingaben]; der Start bindet Adapter und Uhr (einstieg/006 Zusatz).
+	var gruendung: HostGruendung = null
+	## `platz_frist_ms` des Spielstands aus `spielstand_werte.json`; 0 heißt: nicht gelesen. Mit `systeme_starten` ist
+	## 0 ein Startfehler [constant FEHLER_DATEI_FEHLT] (kein Ersatzwert).
+	var platz_frist_ms: int = 0
 
 
 ## Ergebnis von [method Host.starten]. `fehler` ist leer, wenn der Start gelang.
@@ -172,6 +178,14 @@ class Ergebnis extends RefCounted:
 	## Wie oft [HostStart] [method Startweg.vor_start] und [method Startweg.nach_start] rief (Diagnose, ohne Wirkung).
 	var startweg_vor_aufrufe: int = 0
 	var startweg_nach_aufrufe: int = 0
+	## Einstieg des Produktionsstarts (einstieg/006 Zusatz); hängt am Ladebildschirm, `null` ohne `systeme_starten`.
+	var einstieg: Einstieg = null
+	## Gründung der Brücke, gebunden an Adapter und Uhr des Starts; `null` ohne [member Eingaben.gruendung].
+	var gruendung: HostGruendung = null
+	## Quellen-Adapter von Brennpunkte über dem Register des Hauptverlaufs (einstieg/006); `null` vor dem Start.
+	var brennpunkte_quellen: BrennpunkteQuellenRegister = null
+	## Katalog-Adapter von Brennpunkte über dem Register des Hauptverlaufs (einstieg/006); `null` vor dem Start.
+	var brennpunkt_sichten: BrennpunktKatalogSichtenRegister = null
 	## Meldungen des Laders, die den Start nicht blockieren (dieselbe Liste wie in `befund`).
 	var protokoll: Array[Verstoss] = []
 	## Drosselung, falls [member Eingaben.drossel_werte] gesetzt war; sonst `null`.
@@ -220,6 +234,7 @@ var _zufall_quelle: Callable = Callable()
 ## Vorgemerkte Gründung; `null`, wenn keine ansteht. Der nächste [method _process] gibt sie an den Kern.
 var _gruendung_vorgemerkt: Gruendung = null
 var _gruendung_offen: bool = false
+var _live_gemeldet: bool = false
 var _zeit: HostSichtbareZeit = null
 var _spielstand: Spielstand = null
 var _akku: HostAkku = null
@@ -272,9 +287,11 @@ func produktions_eingaben() -> Eingaben:
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
+	e.platz_frist_ms = _platz_frist_lesen()
 	var stand: Spielstand = Spielstand.new()
 	e.spielstand_fabrik = func() -> Spielstand: return stand
-	e.speicher = SpeicherBruecke.new(stand, null, _module_des_kerns)
+	e.gruendung = HostGruendung.new(stand, e.platz_frist_ms)
+	e.speicher = SpeicherBruecke.new(stand, e.gruendung, _module_des_kerns)
 	e.einstieg_quelle = EinstiegFortschritt.new()
 	e.systeme_starten = true
 	return e
@@ -359,6 +376,9 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.adapter = eingaben.adapter_fabrik.call()
 	else:
 		e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
+	if eingaben.gruendung != null:
+		eingaben.gruendung.binden(e.adapter, e.uhr)
+		e.gruendung = eingaben.gruendung
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	_lader_bauen(e, eingaben)
 	verdrahten(e.kern, e.scheiben)
@@ -520,6 +540,7 @@ func _process(_delta: float) -> void:
 	# Platz für Story 016: Drossel-Fenster.
 	_luecke_und_fristen()
 	_kern_scheibe()
+	_einstieg_live_melden()
 	_takt_anwenden()
 
 
@@ -535,6 +556,8 @@ func _luecke_und_fristen() -> void:
 	var ms: int = _zeit.stand_ms()
 	if _spielstand != null:
 		_spielstand.sichtbare_zeit_setzen(ms)
+	if _start_ergebnis != null and _start_ergebnis.gruendung != null:
+		_start_ergebnis.gruendung.sichtbare_zeit_setzen(ms)
 	_kern.sichtbare_zeit_setzen(ms)
 
 
@@ -551,6 +574,25 @@ func _gruendung_ausfuehren() -> void:
 	_gruendung_vorgemerkt = null
 	g.welt_seed = _seed_ziehen()
 	_gruendung_offen = _kern.welt_gruenden(g) >= 0
+
+
+# `platz_frist_ms` aus der Klasse-B-Datei des Spielstands; 0, wenn Datei oder Schlüssel fehlen oder der Wert keine
+# positive Ganzzahl ist (`_fehlende_pflichtdatei` macht daraus einen Startfehler).
+func _platz_frist_lesen() -> int:
+	var daten: Variant = JSON.parse_string(_datei_lesen(PFAD_SPIELSTAND_WERTE))
+	if daten is Dictionary and (daten as Dictionary).get("platz_frist_ms") is float:
+		return maxi(0, int((daten as Dictionary)["platz_frist_ms"]))
+	return 0
+
+
+## Meldet dem Einstieg einmal, dass der Kern Live ist (einstieg/005; der Einstieg fragt den Kern nie selbst).
+func _einstieg_live_melden() -> void:
+	if _live_gemeldet or _start_ergebnis == null or _start_ergebnis.einstieg == null:
+		return
+	if _kern.zustand() != KernZustand.LIVE:
+		return
+	_live_gemeldet = true
+	_start_ergebnis.einstieg.kern_ist_live()
 
 
 ## Liest 4 Byte der Zufallsquelle als Zahl ohne Vorzeichen (Big-Endian), 0 bis 2^32 - 1.
@@ -677,6 +719,8 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 		return PFAD_DARSTELLUNG
 	if e.systeme_starten and e.ladebildschirm_roh == "":
 		return PFAD_LADEBILDSCHIRM
+	if e.systeme_starten and e.speicher is SpeicherBruecke and e.platz_frist_ms <= 0:
+		return PFAD_SPIELSTAND_WERTE
 	return ""
 
 
@@ -690,6 +734,10 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		return
 	var bild: Ladebildschirm = LADEBILDSCHIRM_SZENE.instantiate() as Ladebildschirm
 	bild.einrichten(werte)
+	e.einstieg = Einstieg.new()
+	# Ein Programmfehler des Einstiegs ist im Host nur sichtbar (Programmfehler-Merker, push_error), er bricht den Start nicht ab.
+	e.einstieg.assert_bei_fehler = false
+	e.einstieg.ladebildschirm_verdrahten(bild.beendet)
 	# Ohne Speicher (nur in Tests der Hauptszene) kommt nie ein Ergebnis; produktiv ist er immer gesetzt.
 	if eingaben.speicher != null:
 		bild.verdrahten(eingaben.speicher.geladen)

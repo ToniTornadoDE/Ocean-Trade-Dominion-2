@@ -24,6 +24,8 @@ var kern: Kern = null
 var uhr: FakeUhr = null
 var speicher: FakeSpeicher = null
 var befund: LadeBefund = null
+## Ergebnis des Starts wie im Host (Adapter und Zähler des Startwegs); `null` vor [method bauen].
+var ergebnis: Host.Ergebnis = null
 ## Fehlerarten, die der Start meldete (leer bei gutem Start).
 var startfehler: Array[StringName] = []
 
@@ -52,6 +54,7 @@ static func bauen(uhr_start_s: int = UHR_START_S) -> EchterKernAufbau:
 	var e: Host.Ergebnis = Host.Ergebnis.new()
 	e.kern = a.kern
 	e.befund = a.befund
+	a.ergebnis = e
 	var senke: Callable = func(art: StringName) -> void: a.startfehler.append(art)
 	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen), a.befund.regeln.welt, senke)
 	return a

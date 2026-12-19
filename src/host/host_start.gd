@@ -2,7 +2,8 @@
 ## ruft `Kern.starten` und danach den [Startweg]. Die Stelle baut keine Systeme und hält keinen Zustand; wer die
 ## Systeme baut (und aus welchen Regeldaten), entscheidet der Aufrufer.
 ## Reihenfolge: [method Startweg.vor_start], Anmeldung (dazu die [WirtschaftApi] der Wirtschaft, host/025),
-## `Kern.starten`, [method Startweg.nach_start]. Engpass holt die [WirtschaftApi] selbst in `apis_verdrahten`.
+## `Kern.starten`, Brennpunkte-Adapter ([HostBrennpunkte], einstieg/006), [method Startweg.nach_start].
+## Engpass holt die [WirtschaftApi] selbst in `apis_verdrahten`.
 ## Scheitert ein Schritt, setzt die Stelle [member Host.Ergebnis.fehler] und ruft die späteren Schritte nicht.
 class_name HostStart
 extends RefCounted
@@ -11,6 +12,8 @@ extends RefCounted
 const FEHLER_KERN_START: StringName = &"kern_start"
 ## Fehlerart: Der Startweg nach dem Kernstart konnte nicht laufen (Weltdaten fehlen).
 const FEHLER_STARTWEG: StringName = &"startweg"
+## Fehlerart: Die Adapter von Brennpunkte konnten nicht gebaut werden (Weltdaten oder Liniennetz-Regeldaten fehlen).
+const FEHLER_BRENNPUNKTE: StringName = &"brennpunkte"
 
 
 ## Startet den Kern von [param e] mit [param systeme] und übergibt [param welt] über den Startweg.
@@ -28,6 +31,11 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	_apis_anmelden(e.kern, systeme)
 	if not e.kern.starten():
 		_fehler_setzen(e, FEHLER_KERN_START, fehler_senke)
+		return false
+	# Ohne Befund im Ergebnis gibt es keine Regeldaten für die Adapter: host_start_test und host_start_wirtschaft_test
+	# bauen ihr Ergebnis ohne Befund. Der Host setzt ihn immer; ein Fehler wäre dort ein Rückschritt der Tests.
+	if e.befund != null and not HostBrennpunkte.am_ergebnis_verdrahten(e):
+		_fehler_setzen(e, FEHLER_BRENNPUNKTE, fehler_senke)
 		return false
 	e.startweg_nach_aufrufe += 1
 	if not Startweg.nach_start(e.kern, welt):

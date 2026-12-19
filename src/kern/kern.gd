@@ -1748,6 +1748,13 @@ func lesesicht_port() -> LesesichtPort:
 	return KernLesesichtPort.new(self, _lesesichten)
 
 
+## Schreibgeschützte Sicht auf das [LesesichtRegister] des Hauptverlaufs ([LesesichtRegisterLesend]). Der Host baut
+## darüber die Adapter von Brennpunkte (einstieg/006); das volle Register mit seinen Schreibmethoden gibt der Kern
+## nicht heraus. Jeder Aufruf liefert eine neue Fassade auf denselben Verlauf.
+func lesesicht_register() -> LesesichtRegister:
+	return LesesichtRegisterLesend.new(_lesesichten)
+
+
 ## Nächste Snapshot-ID für den [LesesichtPort]; streng steigend je Kern.
 func snapshot_id_vergeben() -> int:
 	var id: int = _naechste_snapshot_id
