@@ -2,7 +2,9 @@
 
 ## Status
 
-Proposed
+Accepted
+
+> **Accepted am 2026-12-19 durch den Nutzer** (ausdrückliche Bestätigung im Chat, „Ja, alle drei“ für ADR-0009, ADR-0010 und ADR-0012). Die unten genannten Prüfschritte 5.5 und 5.6 liefen vor der Annahme nicht und bleiben als Folgearbeit offen.
 
 > **Wer den Status ändern darf:** der Nutzer, oder `technical-director` auf ausdrückliche Bestätigung des Nutzers. Entwurf durch `technical-director` nach Entscheidung des Nutzers vom 2026-12-14.
 >
