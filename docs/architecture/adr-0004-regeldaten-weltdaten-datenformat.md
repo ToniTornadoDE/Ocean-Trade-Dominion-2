@@ -20,6 +20,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-19 — Nachtrag zu Abschnitt 5 und Implementation Guidelines: Klasse-B-Dateien werden je Gruppe angenommen oder abgelehnt, so wie der Lader es umsetzt; Invarianten nur innerhalb einer Gruppe oder gegen Klasse A. Status bleibt Accepted; Nachtrag und die Verweise auf ADR-0013/0014 in ADR-0004, ADR-0005 und ADR-0007 vom Nutzer freigegeben am 2026-12-19.
+
 2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) in Abschnitt 4, Abschnitt 5, Diagramm und Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben; die Ausnahmen und Erweiterungen stehen in den beiden neuen ADRs. Status bleibt Accepted.
 
 2026-12-13 — Nachtrag zu Abschnitt 1 (Dateitabelle): Format von `hausfarben.json` nach `src/welt/hausfarben_leser.gd` (weltdaten/story-013), geprüft gegen Abschnitt 4 (Ausnahme Hausfarben) und Abschnitt 5 Stufe 6. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-13.
@@ -224,7 +226,14 @@ Der Lader meldet jeweils den ersten Verstoß mit Stufe, Art, Abschnitt, Feld und
 
 Eine Klasse-B-Datei wird nur ganz angenommen oder ganz abgelehnt, nie feldweise. Das hält die Invarianten einfach: Entweder gilt ein geprüfter Satz aus der Datei, oder es gilt der geprüfte Satz der Vorgaben.
 
-> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 Entscheidung 2):** Die Gruppe Nachweis-Schließzeiten (`schliessen_halten_ms`, `schliessen_max_ms`) wird in Stufe 4 und 5 als eigene Gruppe geprüft; ein Fehler in der aktiven Datei lässt nur diese Gruppe auf die Vorgaben zurückfallen. Im Arbeitsstand fallen auch die Gruppen Brennpunkte, Identität und Prognose je Gruppe zurück (prognose/story-002, identitaet/story-003); dieser Abschnitt hält das bisher nicht fest.
+> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 Entscheidung 2):** Die Gruppe Nachweis-Schließzeiten (`schliessen_halten_ms`, `schliessen_max_ms`) wird in Stufe 4 und 5 als eigene Gruppe geprüft; ein Fehler in der aktiven Datei lässt nur diese Gruppe auf die Vorgaben zurückfallen.
+>
+> **Nachtrag 2026-12-19 (Rückfall je Gruppe, vom Nutzer freigegeben am 2026-12-19):** Die Regel „ganz angenommen oder ganz abgelehnt“ gilt je **Gruppe** der Klasse B, nicht je Datei. Gruppen sind heute, in der Reihenfolge der Prüfung: Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose und Nachweis-Schließzeiten (ADR-0013). So setzt es `src/welt/lader.gd` um (prognose/story-002, identitaet/story-003).
+>
+> - **Stufe 4:** Verletzt eine Gruppe der Vorgabe-Datei eine Bedingung, ist das wie bisher ein Verstoß wie Stufe 1 (`verstoss_a`).
+> - **Stufe 5:** Verletzt eine Gruppe der aktiven Datei eine Bedingung, gelten für diese Gruppe die Vorgaben, und `protokoll` erhält einen Eintrag der Stufe 5. Die anderen Gruppen bleiben aktiv. Ist die aktive Datei kein lesbares Objekt, gelten für alle Gruppen die Vorgaben.
+> - **Invarianten:** Eine Invariante darf nur Felder derselben Gruppe, Felder der Klasse A oder Werte verbinden, die der Host dem Lader vor der Prüfung setzt (heute `fenster_max_s` und `eingriffe_nachweis_max` aus `kern_klasse_b.json`). Eine Invariante über zwei Gruppen ist verboten, weil ein Rückfall nur einer Gruppe sie sonst brechen könnte. Eine neue Gruppe braucht eine Story, die sie im Lader anlegt.
+> - Die Zeile „Bei Verstoß“ der Stufe 5 in der Tabelle und der Satz darüber gelten mit dieser Lesart: „Klasse-B-Datei“ heißt dort „Gruppe der Klasse-B-Datei“.
 
 ### 6. Pflicht-Invarianten über Klasse A und B
 
@@ -376,7 +385,7 @@ Der Lader bekommt die Dateiinhalte als Text übergeben. `FileAccess` ruft nur de
 - Leser **dürfen nie** einen Setter oder eine Referenz auf interne Container herausgeben.
 - Durchläufe **müssen** aufsteigend nach Kennung beziehungsweise nach (`hafen_a`, `hafen_b`) laufen. `Dictionary`-Iteration über Regeldaten ist im Kern verboten.
 - Die Prüfreihenfolge aus Abschnitt 5 **muss** genau eingehalten werden; gemeldet wird der erste Verstoß.
-- Eine Klasse-B-Datei **muss** ganz angenommen oder ganz abgelehnt werden.
+- Eine Klasse-B-Datei **muss** ganz angenommen oder ganz abgelehnt werden. (Nachtrag 2026-12-19: je Gruppe der Klasse B, siehe Abschnitt 5.)
 - Lader und Bauwerkzeug **müssen** denselben Parser, Kodierer und Abdruck-Code nutzen.
 - Darstellungsdaten **dürfen nie** in Abdruck, Version oder Prüfsumme eingehen.
 - Der Kern **darf** von den Darstellungsdaten nur den `HausfarbenLeser` halten, und nur das System `identitaet` **darf** ihn nutzen. Ein Hex-Wert **darf nie** in Zustand, Prüfsumme oder Zwischenstand gelangen.
