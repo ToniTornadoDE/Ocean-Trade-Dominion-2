@@ -47,6 +47,8 @@ var _offene_nummer: int = 0
 var _t_sichtbar_ms: int = 0
 var _t_start_ms: int = 0
 var _gescheitert: bool = false
+## Der Kodierer eines Platzes in Scheiben (Story 041); null, wenn keiner läuft.
+var _kodierer: PlatzKodierer = null
 
 
 ## [param adapter] ist der rohe Speicher, [param uhr] liefert die Sicherungszeit,
@@ -137,6 +139,70 @@ func schreiben(abschnitte: Dictionary, kopf: PlatzKopf, log_ende: int = -1) -> i
 	_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, PLATZNAMEN[platz].to_utf8_buffer(),
 			gebaut.bytes, _generation)
 	return id
+
+
+## Ist ein Platz in Scheiben in Arbeit ([method schreiben_in_scheiben])? Dann gilt auch [method schreibt].
+func kodiert() -> bool:
+	return _kodierer != null
+
+
+## Beginnt ein Platzschreiben mit dem Kodieren in Scheiben (ADR-0002 §10, Story 041): wie [method schreiben], aber der
+## Platz wird nicht in einem Zug kodiert. [param abschnitte] wird am Aufruf (dem Ereignisrand) tief kopiert; die Zeit des
+## Platzes ist die der Kopie. Die Arbeit läuft über [method scheibe]. Eine zweite Platztransaktion beginnt erst, wenn
+## diese bestätigt oder gescheitert ist (auch [method schreiben] liefert bis dahin -1). Die Frist
+## ([method nicht_gesichert]) zählt ab diesem Aufruf. [param c_max_us] (Kern, Klasse B) deckelt jede Scheibe. Der Snapshot
+## und [param log_ende] stammen beide vom Ereignisrand dieses Aufrufs; ein Journal-Eintrag, der sich danach öffnet,
+## liegt hinter `log_ende` und bleibt nach Regel 9 im Store. Liefert die Auftrags-ID oder -1, wenn nichts beginnt.
+func schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, log_ende: int = -1) -> int:
+	if gesperrt or schreibt() or eintrag_offen:
+		return -1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
+	var platz: int = SicherungRegeln.platz_waehlen(_nummern)
+	var nummer: int = SicherungRegeln.naechste_nummer(_nummern)
+	var k: PlatzFormat.Kopf = PlatzFormat.Kopf.new()
+	k.schema_version = kopf.schema_version
+	k.regeldaten_version = kopf.regeldaten_version
+	k.generation = _generation
+	k.journal_basis = kopf.journal_basis
+	k.sicherungsnummer = nummer
+	k.spielzeit = kopf.spielzeit_s
+	_kodierer = PlatzKodierer.new(k, abschnitte, _uhr, c_max_us)
+	_offene_id = id
+	_offener_platz = platz
+	_offene_nummer = nummer
+	_offenes_log_ende = log_ende
+	_t_start_ms = _t_sichtbar_ms
+	return id
+
+
+## Eine Scheibe des Kodierens aus dem Restbudget [param budget_us] (Kern: `c_max_us`), nach Live und vor Prognose.
+## Ist der Block fertig, geht er an den Adapter; scheitert das Kodieren, meldet [signal geschrieben] &"gescheitert" und
+## „nicht gesichert“ gilt. Tut nichts, wenn kein Platz in Arbeit ist. Liefert true, wenn das Kodieren damit endete.
+func scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
+	if _kodierer == null:
+		return false
+	if not _kodierer.schritt(scheiben, budget_us):
+		return false
+	var ergebnis: PlatzFormat.Ergebnis = _kodierer.ergebnis()
+	_kodierer = null
+	var id: int = _offene_id
+	if not ergebnis.ok:
+		_offene_id = -1
+		_offener_platz = -1
+		_gescheitert = true
+		geschrieben.emit(id, &"gescheitert")
+		return true
+	if gesperrt:
+		_offene_id = -1
+		_offener_platz = -1
+		_gescheitert = true
+		geschrieben.emit(id, &"gescheitert")
+		return true
+	_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, PLATZNAMEN[_offener_platz].to_utf8_buffer(),
+			ergebnis.bytes, _generation)
+	return true
 
 
 func _on_fertig(auftrag_id: int, ergebnis: StringName, _daten: PackedByteArray) -> void:

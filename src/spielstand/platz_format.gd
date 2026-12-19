@@ -115,12 +115,37 @@ static func bauen(kopf: Kopf, abschnitte: Dictionary, uhr: UhrPort) -> Ergebnis:
 			return ergebnis
 		_haenge_abschnitt(rumpf, s, abschnitt.version, kodiert.bytes)
 
-	var block: PackedByteArray = _kopf_bytes(kopf, sicherungszeit_aus(uhr.jetzt_s()), KOPF_BYTES + rumpf.size(), schluessel.size())
-	block.append_array(rumpf)
+	var block: PackedByteArray = block_ohne_pruefsumme(kopf, sicherungszeit_aus(uhr.jetzt_s()), rumpf, schluessel.size())
 	block.encode_s64(OFFSET_PRUEFSUMME, DatenPruefsumme.fuer_platz(block))
 	ergebnis.ok = true
 	ergebnis.bytes = block
 	return ergebnis
+
+
+## Der Abschnittsrahmen bis vor den Inhalt (Schlüssel, Version, Länge des Inhalts). Der [PlatzKodierer] setzt den Block
+## daraus in Teilstücken zusammen; mit dem Inhalt dahinter ist das Ergebnis byteweise das von [method bauen].
+static func abschnitt_rahmen(schluessel: String, version: int, inhalt_laenge: int) -> PackedByteArray:
+	var ziel: PackedByteArray = PackedByteArray()
+	var utf8: PackedByteArray = schluessel.to_utf8_buffer()
+	ziel.append(_TYP_TEXT)
+	_haenge_int64(ziel, utf8.size())
+	ziel.append_array(utf8)
+	_haenge_int64(ziel, version)
+	_haenge_int64(ziel, inhalt_laenge)
+	return ziel
+
+
+## Der Kopf des Blocks (Kennung und elf int64-Felder), die Datenprüfsumme steht als 0.
+static func kopf_bytes(kopf: Kopf, sicherungszeit: int, laenge: int, anzahl: int) -> PackedByteArray:
+	return _kopf_bytes(kopf, sicherungszeit, laenge, anzahl)
+
+
+## Baut den Block aus Kopf und Rumpf, die Datenprüfsumme steht als 0. [param anzahl] ist die Zahl der Abschnitte.
+## Die Prüfsumme setzt der Aufrufer ein ([method bauen] tut es in einem Zug).
+static func block_ohne_pruefsumme(kopf: Kopf, sicherungszeit: int, rumpf: PackedByteArray, anzahl: int) -> PackedByteArray:
+	var block: PackedByteArray = _kopf_bytes(kopf, sicherungszeit, KOPF_BYTES + rumpf.size(), anzahl)
+	block.append_array(rumpf)
+	return block
 
 
 static func _haenge_int64(ziel: PackedByteArray, wert: int) -> void:
@@ -131,12 +156,7 @@ static func _haenge_int64(ziel: PackedByteArray, wert: int) -> void:
 
 ## Hängt einen Abschnittsrahmen an: Schlüssel als Text-Wert, Version, Länge, Inhalt.
 static func _haenge_abschnitt(ziel: PackedByteArray, schluessel: String, version: int, inhalt: PackedByteArray) -> void:
-	var utf8: PackedByteArray = schluessel.to_utf8_buffer()
-	ziel.append(_TYP_TEXT)
-	_haenge_int64(ziel, utf8.size())
-	ziel.append_array(utf8)
-	_haenge_int64(ziel, version)
-	_haenge_int64(ziel, inhalt.size())
+	ziel.append_array(abschnitt_rahmen(schluessel, version, inhalt.size()))
 	ziel.append_array(inhalt)
 
 
