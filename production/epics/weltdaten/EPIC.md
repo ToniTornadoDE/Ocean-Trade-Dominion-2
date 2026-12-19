@@ -55,7 +55,7 @@ Keine.
 | 008 | Lader Stufe 1 und Anfang Stufe 2 (Abdruck, leer, Felder, Zahlen) | Logic | Ready | ADR-0004 |
 | 009 | Lader Stufe 2, Bereiche, Kennungen und Verweise | Logic | Ready | ADR-0004 |
 | 010 | Lader Stufe 2, Tabellen und feste Prüfreihenfolge | Logic | Ready | ADR-0004 |
-| 011 | Messung des Startbudgets der Regeldaten-Prüfung | Logic | Ready | ADR-0004 |
+| 011 | Messung des Startbudgets der Regeldaten-Prüfung | Logic | Complete | ADR-0004 |
 | 012 | Darstellung-Leser und nicht blockierender Fehlerpfad | Logic | Ready | ADR-0004 |
 | 013 | HausfarbenLeser (schmale Teilsicht für den Kern) | Logic | Ready | ADR-0004 |
 | 014 | Bauwerkzeug, Kartenlänge und Startwert einer Distanz | Logic | Ready | ADR-0004 |

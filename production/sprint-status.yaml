@@ -887,11 +887,11 @@ stories:
     name: "[iPhone] Lader-Startbudget, Messung (Übertrag aus Sprint 7)"
     file: "production/epics/weltdaten/story-011-lader-startbudget-messung.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 0.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-19"
 
   # --- Sprint 9 (production/sprints/sprint-009.md), angehängt 2026-12-13 ---
   # Fünf der sechs Ready-Stories, die story_graph.py --frei am 2026-12-13 nach Commit

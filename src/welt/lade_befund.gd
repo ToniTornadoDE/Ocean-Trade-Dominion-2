@@ -1,6 +1,7 @@
 ## Ergebnis von `RegeldatenLader.laden` (ADR-0004 Key Interfaces).
 ## Bei einem Verstoß in Klasse A ist `regeln` null und `verstoss_a` gesetzt.
-## Stellschrauben und Darstellung kommen mit den Stories der Stufen 4 bis 6 hinzu.
+## Die Stellschrauben der Stufen 4 und 5 stehen in `brennpunkte_regeln`; die Darstellung (Stufe 6) gehört
+## nicht zum Befund, sie liest `Darstellung.aus_text`.
 class_name LadeBefund
 extends RefCounted
 

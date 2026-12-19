@@ -1,8 +1,10 @@
 ## Lader der Regeldaten (ADR-0004 Abschnitt 5). Nimmt Dateiinhalte als Text, kein Dateizugriff.
-## Dieser Stand: Stufe 1 (Abdruck je Abschnitt) und Stufe 2 im Abschnitt `welt` bis `distanz_tabelle`
+## Dieser Stand: Stufe 1 (Abdruck je Abschnitt), Stufe 2 im Abschnitt `welt` bis `distanz_tabelle`
 ## (`tabelle_leer`, `feld_fehlt`, `nicht_ganzzahlig`, `bereich`, `kennung`, `verweis`,
-## `region_ohne_hafen`, `distanz_tabelle`). Stufe 2 meldet den ersten Verstoß in der Reihenfolge der
-## Weltdaten Regel 13. Die Dateireihenfolge ist bedeutungslos: `WeltLeser` sortiert beim Bau.
+## `region_ohne_hafen`, `distanz_tabelle`) und die Klasse B von Brennpunkte und Maßnahmen (Stufen 4 und 5).
+## Stufe 2 meldet den ersten Verstoß in der Reihenfolge der Weltdaten Regel 13. Die Darstellung (Stufe 6)
+## liest `Darstellung.aus_text` außerhalb des Laders. Die Dateireihenfolge ist bedeutungslos: `WeltLeser`
+## sortiert beim Bau.
 class_name RegeldatenLader
 extends RefCounted
 
@@ -40,8 +42,8 @@ var _vorlauf_s: int = 0
 ## Maßnahmen (Stufen 4 und 5, ADR-0004 Abschnitt 5). Sind Vorgaben und Stellschrauben beide leer, bleibt die
 ## Klasse B ungelesen (`brennpunkte_regeln` null). Verletzen die Vorgaben eine Bedingung, ist das ein Verstoß
 ## der Stufe 4 und die Regeldaten sind ungültig. Verletzt nur die aktive Datei eine, bleibt sie ungelesen: Die
-## Vorgaben gelten, `protokoll` erhält einen Eintrag der Stufe 5, und der Start gelingt. Darstellung prüfen
-## spätere Stories (Stufe 6).
+## Vorgaben gelten, `protokoll` erhält einen Eintrag der Stufe 5, und der Start gelingt. Die Darstellung (Stufe 6) liest
+## `Darstellung.aus_text` außerhalb des Laders; `_darstellung_roh` bleibt ungenutzt.
 func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: String,
 		_darstellung_roh: String) -> LadeBefund:
 	var befund: LadeBefund = LadeBefund.new()
