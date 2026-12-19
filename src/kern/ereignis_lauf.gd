@@ -29,6 +29,9 @@ const SCHRITT_NICHTS: int = -1
 const SCHRITT_VERSCHOBEN: int = 0
 ## Ergebnis von [method schritt]: ein Ereignis oder Kommando lief.
 const SCHRITT_GELAUFEN: int = 1
+## Obergrenze der Diagnosemeldungen `folgeplan_verlegung_verworfen` je Lauf (Story 064). Danach schweigt der Lauf,
+## damit Speicher und Meldeliste im Testbau nicht ohne Grenze wachsen.
+const DIAGNOSE_MAX: int = 256
 
 var _schlange: EreignisWarteschlange
 var _spielzeit: Spielzeit
@@ -57,6 +60,13 @@ var _journal_pruefung: Callable = Callable()
 var _folgeplan: Array[StringName] = []
 var _phasen: Dictionary = {}
 var _phase_fehlt: Callable = Callable()
+# Diagnose des Testbaus (Story 064); ungültig im Spieler- und Messbau.
+var _verlegung_diagnose: Callable = Callable()
+# Schon gemeldete Verlegungen (Identität und Plan-Zeit), damit ein stehender Eintrag nur einmal gemeldet wird.
+# Wächst höchstens bis [constant DIAGNOSE_MAX]; lebt so lang wie dieser Lauf.
+var _verlegung_gemeldet: Dictionary = {}
+# Wahr im Lauf eines Forks (Story 064): Die Meldung trägt dann den Zusatz `fork`.
+var _ist_fork: bool = false
 
 
 ## [param systeme] in Systemordnung (für den Hook nach jedem Aufruf); [param max_je_sekunde]
@@ -107,6 +117,20 @@ func strom_setzen(strom: Ereignisstrom) -> void:
 ## in einem Fork liest der Lauf die Uhr nie. Die Sonde ändert keinen Zustand.
 func sonde_setzen(sonde: EreignisKostenSonde) -> void:
 	_sonde = sonde
+
+
+## Hängt die Diagnose `folgeplan_verlegung_verworfen` an (Story 064, ADR-0005 §1 Nachtrag 2026-12-16): Nur der Testbau
+## setzt sie. Der Rückruf wird gerufen, wenn ein Folgeplan-Eintrag eine Identität trägt,
+## die schon in der Schlange steht, und seine Zeit von der geplanten Zeit des eingereihten Eintrags abweicht (der
+## Kern verwirft ihn, die neue Zeit geht verloren). Eine Verschiebung durch die Höchstzahl je Sekunde zählt nicht
+## als Abweichung; Einträge mit unbekannter geplanter Zeit (aus dem Zustand geladen) bleiben außen vor. Die Diagnose
+## ändert weder E noch Schlange noch Prüfsumme. Ohne gültigen Rückruf gibt es keinen Vergleich.
+## Der Rückruf hat die Form `diagnose(art: StringName, quelle: int, fork: bool)`. Jede Verlegung (Identität und
+## Zeit des Plan-Eintrags) wird je Lauf nur einmal gemeldet, höchstens [constant DIAGNOSE_MAX] Meldungen. Ein
+## [method duplizieren]ter Lauf (Fork) erbt den Rückruf und meldet mit `fork` gleich wahr; sein Meldungsgedächtnis
+## beginnt leer.
+func verlegung_diagnose_setzen(diagnose: Callable) -> void:
+	_verlegung_diagnose = diagnose
 
 
 ## Hängt den Haken an, den der Lauf nach der Wirkung jedes gelaufenen Kommandos ruft (Story 052, ADR-0001
@@ -260,6 +284,8 @@ func _system_einreihen(system: Fachsystem, laufend: EreignisSchluessel) -> void:
 		# Das laufende Ereignis (b) steht nicht mehr in der Schlange; sein Schlüssel ist nicht größer als der
 		# laufende (c). Ein späterer Eintrag derselben Identität ist der Folgetermin (Fracht, nummer 0).
 		if _schlange.enthaelt(geplant.art, geplant.quelle, geplant.nummer):
+			if _verlegung_diagnose.is_valid():
+				_verlegung_pruefen(geplant)
 			continue
 		if not _phasen.has(geplant.art):
 			if _phase_fehlt.is_valid():
@@ -273,6 +299,21 @@ func _system_einreihen(system: Fachsystem, laufend: EreignisSchluessel) -> void:
 		if schluessel != null and laufend != null and EreignisSchluessel.vergleichen(schluessel, laufend) <= 0:
 			continue
 		_schlange.planen(geplant, phase, _fehler)
+
+
+# Testbau (Story 064): Meldet einen Folgeplan-Eintrag, der verworfen wird, obwohl seine Zeit von der geplanten Zeit
+# des eingereihten Eintrags abweicht. Liest nur; ändert weder E noch Schlange.
+func _verlegung_pruefen(geplant: Ereignis) -> void:
+	var eingereiht: Ereignis = _schlange.eintrag_zur_identitaet(geplant.art, geplant.quelle, geplant.nummer)
+	if eingereiht == null or not eingereiht.geplante_zeit_bekannt():
+		return
+	if geplant.zeit == eingereiht.geplante_zeit():
+		return
+	var kennung: String = "%s/%d/%d/%d" % [geplant.art, geplant.quelle, geplant.nummer, geplant.zeit]
+	if _verlegung_gemeldet.has(kennung) or _verlegung_gemeldet.size() >= DIAGNOSE_MAX:
+		return
+	_verlegung_gemeldet[kennung] = true
+	_verlegung_diagnose.call(geplant.art, geplant.quelle, _ist_fork)
 
 
 # Führt ein Kommando aus und gibt dessen Wirkung zurück; ohne Kommando null (E steigt um 1). Ein verworfenes
@@ -337,4 +378,6 @@ func duplizieren(schlange: EreignisWarteschlange, spielzeit: Spielzeit, fehler: 
 	kopie._zaehl_anzahl = _zaehl_anzahl
 	kopie._folgeplan = _folgeplan.duplicate()
 	kopie._phasen = _phasen.duplicate()
+	kopie._verlegung_diagnose = _verlegung_diagnose
+	kopie._ist_fork = true
 	return kopie

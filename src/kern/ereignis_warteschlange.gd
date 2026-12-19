@@ -52,6 +52,20 @@ func enthaelt(art: StringName, quelle: int, nummer: int) -> bool:
 	return je_art.has((quelle << 32) + nummer)
 
 
+## Der wartende Eintrag mit der Identität `(art, quelle, nummer)` selbst (keine Kopie), sonst `null`. Nur für die
+## Diagnose des Testbaus (Story 064): ein Durchlauf statt eines Index, denn der Index zählt nur und müsste bei
+## doppelter Identität die Reihenfolge der Treffer pflegen; die Suche läuft nur im Testbau, nie auf einem Spielpfad.
+## Tragen mehrere Einträge die Identität, liefert sie den ersten Treffer in Schlüsselordnung.
+## Der Aufrufer darf den Eintrag nicht ändern.
+func eintrag_zur_identitaet(art: StringName, quelle: int, nummer: int) -> Ereignis:
+	if not enthaelt(art, quelle, nummer):
+		return null
+	for ereignis: Ereignis in _ereignisse:
+		if ereignis.art == art and ereignis.quelle == quelle and ereignis.nummer == nummer:
+			return ereignis
+	return null
+
+
 ## Die Einträge in Schlüsselordnung als Kopien (Phase steckt im Schlüssel); für den Abschnitt `kern`.
 func eintraege_kopieren() -> Array[Ereignis]:
 	var kopie: Array[Ereignis] = []

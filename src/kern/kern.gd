@@ -44,6 +44,10 @@ const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 signal journal_frist_abgelaufen
 
 var _einstellungen: KernEinstellungen
+# Diagnosen des Testbaus zu verworfenen Folgeplan-Verlegungen (Story 064); im Spieler- und Messbau stets leer.
+# Lebensdauer: bis zum nächsten Bau der Maschine (Start, Gründung, Laden); höchstens EreignisLauf.DIAGNOSE_MAX
+# Einträge je Lauf (Hauptverlauf, jeder Fork), also nie unbegrenzt.
+var _folgeplan_diagnosen: Array[String] = []
 var _uhr: UhrPort
 var _scheiben: ScheibenPort
 var _speicher: SpeicherPort
@@ -440,6 +444,13 @@ func _zufall_binden() -> void:
 		if system.has_method(&"zufall_setzen") and system.has_method(&"zufall_rein_setzen"):
 			system.call(&"zufall_setzen", zufall_ziehen)
 			system.call(&"zufall_rein_setzen", zufall_rein)
+
+
+# Diagnose des Testbaus (Story 064): merkt einen verworfenen Verlegungsversuch; ändert weder E noch Zustand.
+func _verlegung_diagnose_melden(art: StringName, quelle: int, fork: bool) -> void:
+	if _folgeplan_diagnosen.size() >= EreignisLauf.DIAGNOSE_MAX:
+		return
+	_folgeplan_diagnosen.append("folgeplan_verlegung_verworfen art=%s quelle=%d%s" % [art, quelle, " fork" if fork else ""])
 
 
 # Meldet eine Art ohne Phase in den Regeldaten (Folgeplan, Story 056).
@@ -955,6 +966,16 @@ func nachweis_anmelden(port: NachweisPort) -> void:
 	_nachweis = port
 
 
+## Diagnosen `folgeplan_verlegung_verworfen` des Testbaus, je Meldung ein Text mit Art und Quelle (Story 064).
+## Leer im Spieler- und Messbau. Kein Teil von E, Prüfsumme oder Spielstand. Die Liste leert sich, wenn der Kern die
+## Maschine neu baut (Start, Gründung, Laden), und ist je Lauf auf [constant EreignisLauf.DIAGNOSE_MAX] begrenzt.
+## Meldungen aus einem Fork tragen den Zusatz `fork`. Hauptverlauf und Forks teilen sich dieselbe Liste und damit
+## dasselbe Cap von [constant EreignisLauf.DIAGNOSE_MAX]; ein Fork kann es für den Hauptverlauf aufbrauchen.
+## Liefert eine Kopie.
+func folgeplan_diagnosen() -> Array[String]:
+	return _folgeplan_diagnosen.duplicate()
+
+
 ## Die eingefrorenen Bauschalter; dieselbe Instanz, die Fachsysteme nur lesen.
 func einstellungen() -> KernEinstellungen:
 	return _einstellungen
@@ -1213,6 +1234,7 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	if _nachholen != null and not neu:
 		return
 	_journal_loesen()
+	_folgeplan_diagnosen.clear()
 	_schlange = schlange if schlange != null else EreignisWarteschlange.new()
 	_besitz = besitz if besitz != null else Besitz.new()
 	_log = KommandoLog.new()
@@ -1225,6 +1247,8 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	_lauf.sonde_setzen(_sonde)
 	_lauf.folgeplan_setzen(_plan_schluessel)
 	_lauf.phasen_setzen(_regeln.ereignisphasen() if _regeln != null else {}, _phase_fehlt_melden)
+	if _einstellungen.testbau:
+		_lauf.verlegung_diagnose_setzen(_verlegung_diagnose_melden)
 	_verlauf = _verlauf_bauen()
 	_journal_verdrahten()
 	_nachholen = Nachholen.new(_lauf, _spielzeit, _scheiben, _zustand, _einstellungen,

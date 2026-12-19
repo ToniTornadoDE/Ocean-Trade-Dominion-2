@@ -3383,11 +3383,11 @@ stories:
     name: "Kern-Diagnose `folgeplan_verlegung_verworfen`"
     file: "production/epics/simulationskern/story-064-diagnose-folgeplan-verlegung-verworfen.md"
     priority: nice-to-have
-    status: backlog
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S21-05, Bahn K; nach simulationskern-063"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-19"
   # Nachrücker, angehängt 2026-12-16 nach TD-Einordnung (production/sprints/sprint-021-td-fensterzustand.md) und Nutzerfreigabe Variante A (Abschnitt fenster v2).
   - id: "simulationskern-067"
     name: "Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit"
