@@ -9,6 +9,8 @@ const SEEDS_DATEI: String = "golden_seeds.json"
 const VEKTOREN_DATEI: String = "murmur3_vektoren.json"
 ## Zielzeit des Laufs in Sekunden: hinter dem letzten Termin von SZ (86 500).
 const ZIEL_S: int = 90000
+## Obergrenze der Einträge, die [method lauf] aus dem Log liest.
+const LOG_MAX: int = 100000
 
 
 ## Die drei festen Welt-Seeds aus der Fixture.
@@ -42,8 +44,10 @@ static func sonden() -> Dictionary:
 	}
 
 
-## Ein Lauf von SZ mit festem Log ohne UI bis [constant ZIEL_S]; Zahlen als Text.
-static func lauf(welt_seed: int) -> Dictionary:
+## Ein Lauf von SZ mit festem Log ohne UI bis [param ziel_s] (Standard [constant ZIEL_S]); Zahlen als Text.
+## Das Ergebnis trägt unter `kommando_log` die angenommenen Kommandos des Kern-Logs als Textzeilen (nur für Vergleiche
+## im Headless-Test; [method ergebnis] nimmt den Schlüssel nicht ins JSON).
+static func lauf(welt_seed: int, ziel_s: int = ZIEL_S) -> Dictionary:
 	var sz: SzFabrik.SzAufbau = SzFabrik.sz_bauen()
 	# Eigener Kern: das Log von SZ braucht die Kommandoart test_kommando_b (System wirtschaft).
 	sz.kern = Kern.new(sz.uhr, sz.scheibe, sz.speicher, sz.regeln, null, KernEinstellungen.new())
@@ -67,7 +71,7 @@ static func lauf(welt_seed: int) -> Dictionary:
 		var r: PruefErgebnis = sz.kern.kommando_dienst().kommando_senden(kommando)
 		if r.angenommen:
 			angenommen += 1
-	_vorruecken(sz, ZIEL_S)
+	_vorruecken(sz, ziel_s)
 	# Eine Ziehung am Ende des Laufs aus dem Zufall des Kerns: Der Wert haengt vom Welt-Seed ab und
 	# geht ueber den Abschnitt von `identitaet` in die Pruefsumme.
 	seed_zeuge.zustandswert = sz.kern.zufall_ziehen(1, 1, 0)
@@ -83,6 +87,7 @@ static func lauf(welt_seed: int) -> Dictionary:
 		"system_zaehler": zaehler,
 		"spielzeit_s": sz.kern.spielzeit_s(),
 		"angenommen": angenommen,
+		"kommando_log": _log_zeilen(sz.kern),
 	}
 
 
@@ -93,8 +98,18 @@ static func ergebnis(umgebung: StringName) -> Dictionary:
 		var eintrag: Dictionary = lauf(welt_seed)
 		eintrag.erase("spielzeit_s")
 		eintrag.erase("angenommen")
+		eintrag.erase("kommando_log")
 		laeufe.append(eintrag)
 	return {"umgebung": str(umgebung), "sonden": sonden(), "laeufe": laeufe}
+
+
+## Das Kommando-Log des Kerns als Textzeilen: Index, Zeit, Art, Besitzer, Eingriffs-ID, Betrag, Nutzdaten.
+static func _log_zeilen(kern: Kern) -> Array[String]:
+	var zeilen: Array[String] = []
+	for e: LogEintrag in kern.lesesicht_port().log_lesen(0, LOG_MAX):
+		zeilen.append("%d|%d|%s|%d|%d|%d|%s" % [e.log_index, e.zeit, e.art, e.besitzer, e.eingriff_id, e.betrag,
+				var_to_str(e.nutzdaten)])
+	return zeilen
 
 
 static func _vorruecken(sz: SzFabrik.SzAufbau, ziel_s: int) -> void:

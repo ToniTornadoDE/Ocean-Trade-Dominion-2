@@ -61,7 +61,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 004 | Verteilung L1 bis L10 nach Tab oder App | Logic | Complete | ADR-0002 |
 | 005 | Speichern nicht möglich (L10) und Zustand Ohne Speicher | Integration | Ready | ADR-0002 |
 | 006 | Brennpunkte-Adapter im Host verdrahten | Integration | Ready | ADR-0005 |
-| 007 | Einstieg sendet keine Kommandos | Logic | Ready | ADR-0007 |
+| 007 | Einstieg sendet keine Kommandos | Logic | Complete | ADR-0007 |
 | 008 | Installationsanleitung im Tab | UI | Blocked | ADR-0009 |
 | 009 | Startbedingung von Teil 2 | Logic | Blocked | ADR-0005 |
 | 010 | Übernahme nach der Gründung | Integration | Ready | ADR-0002 |

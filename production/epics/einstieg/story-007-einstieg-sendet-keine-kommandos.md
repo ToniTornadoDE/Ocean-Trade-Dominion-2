@@ -1,7 +1,7 @@
 # Story 007: Einstieg sendet keine Kommandos
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -27,8 +27,8 @@ Der Einstieg gibt keine Kommandos und liest nur Lesesichten. Ein Lauf mit Einsti
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Scan.** Ein Architektur-Scan über `src/anzeige/einstieg/` findet keine Nennung von `KommandoPort`, `kommando_senden`, `LesesichtRegister`, `JavaScriptBridge` und keinen Zugriff auf Spielstand-Adapter oder Kern-Interna; ein absichtlich eingefügter Verstoß in einer Testkopie lässt den Scan scheitern.
-- [ ] **AC-2 Gleicher Lauf.** Zwei headless Läufe derselben Welt mit gleichem Seed über 48 Spielstunden, einer mit Einstieg-Szene (Verteilung auf L1) und einer ohne, enden mit gleicher Prüfsumme des Simulationszustands und gleichem Kommando-Log.
+- [x] **AC-1 Scan.** Ein Architektur-Scan über `src/anzeige/einstieg/` findet keine Nennung von `KommandoPort`, `kommando_senden`, `LesesichtRegister`, `JavaScriptBridge` und keinen Zugriff auf Spielstand-Adapter oder Kern-Interna; ein absichtlich eingefügter Verstoß in einer Testkopie lässt den Scan scheitern.
+- [x] **AC-2 Gleicher Lauf.** Zwei headless Läufe derselben Welt mit gleichem Seed über 48 Spielstunden, einer mit Einstieg-Szene (Verteilung auf L1) und einer ohne, enden mit gleicher Prüfsumme des Simulationszustands und gleichem Kommando-Log.
 
 ---
 
@@ -59,7 +59,7 @@ Der Einstieg gibt keine Kommandos und liest nur Lesesichten. Ein Lauf mit Einsti
 - Logic: `tests/unit/einstieg/einstieg_architektur_scan_test.gd` — must exist and pass
 - `tests/integration/einstieg/einstieg_determinismus_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (6 Scan-Tests, 2 Determinismus-Tests)
 
 ---
 
@@ -73,3 +73,15 @@ Der Einstieg gibt keine Kommandos und liest nur Lesesichten. Ein Lauf mit Einsti
 
 - Depends on: `production/epics/einstieg/story-004-verteilung-l1-bis-l10.md`
 - Unlocks: keine
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-19, In Review.**
+- AC-1: `tests/unit/einstieg/einstieg_architektur_scan_test.gd` scannt `src/anzeige/einstieg/` (ohne Kommentare und Zeichenketten) auf `KommandoPort`, `kommando_senden`, `kommando_dienst`, `LesesichtRegister`, `JavaScriptBridge`, Adapter-Klassen, `Spielstand`, `Kern`, `Fachsystem` und Ladepfade nach `src/kern`, `src/spielstand`, `src/host`, `src/systeme`. Keine Verstöße im echten Code. Gegenprobe je Muster auf Textkopien; zusätzlich einmal rot gesehen, indem der Scan kurz auf `src/host` zeigte.
+- AC-2: `tests/integration/einstieg/einstieg_determinismus_test.gd` vergleicht `GoldenRun.lauf` ohne und mit lebendem Einstieg (Ladebildschirm in der Szene, L1) für alle drei Seeds über das ganze Ergebnis.
+- **Nachzug 2026-12-19 (Freigabe Koordinator):** `GoldenRun.lauf(welt_seed, ziel_s = ZIEL_S)` hat einen optionalen Zielzeit-Parameter und liefert das Kommando-Log unter `kommando_log` (Textzeilen aus `lesesicht_port().log_lesen`); `GoldenRun.ergebnis` nimmt den Schlüssel nicht ins JSON. Der Determinismus-Test läuft alle drei Seeds über 48 Spielstunden und vergleicht das ganze Ergebnis samt Log. Laufzeit des Tests: etwa 6 s einschließlich Engine-Start, also kein Grund für einen Seed-Sonderweg.
+- Der Lauf von `GoldenRun` baut den Kern selbst; der Einstieg hängt an keinem Kern. Der Vergleich beweist damit nur, dass der Einstieg im selben Prozess nichts verändert; die Wirkung eines Einstiegs, der Kommandos sendet, würde der Scan fangen.
+
+Abschluss (Koordinator, 2026-12-19): Review durch den Koordinator (reine Teststory, kein Produktcode): Scan auf `src/anzeige/einstieg/` mit Gegenprobe je Muster, Determinismus über 48 Spielstunden für alle drei Seeds mit Vergleich des Kommando-Logs; `GoldenRun.lauf` rückwärtskompatibel um `ziel_s` und `kommando_log` erweitert, Golden-Tests (9 und 5 Fälle) grün. Nachlauf: Scan 6, Determinismus 2 Fälle grün. Status Complete.
