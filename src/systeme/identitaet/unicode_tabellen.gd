@@ -1,5 +1,5 @@
 ## Unveränderliche Tabellen des Namensvergleichs (ADR-0011 §4), gelesen aus `assets/data/text/unicode_namen.json`, das
-## `tools/unicode/tabellen_erzeugen.py` erzeugt. Alle Zahlen sind Codepunkte als Ganzzahlen. [method aus_text] prüft
+## `tools/unicode/tabellen_erzeugen.py` erzeugt. Alle Zahlen sind Codepunkte als Ganzzahlen, in der Datei als Zahl-Text ("97"), gelesen mit [method Ganzzahl.lesen] wie die Weltdaten (ADR-0004 §2, kein Fließkomma). [method aus_text] prüft
 ## Kopf und Form als Klasse A (ADR-0004); bei einem Fehler gibt es keine Tabellen.
 class_name UnicodeTabellen
 extends RefCounted
@@ -72,12 +72,13 @@ static func aus_text(text: String) -> Pruefung:
 	return p
 
 
-# Wahr, wenn [param wert] eine ganze Zahl von 0 bis CODEPUNKT_MAX ist (JSON liefert Zahlen als float).
-static func _codepunkt(wert: Variant) -> bool:
-	if not (wert is float or wert is int):
-		return false
-	var z: float = float(wert)
-	return z == floorf(z) and z >= 0.0 and z <= float(CODEPUNKT_MAX)
+# Der Codepunkt aus dem Zahl-Text [param wert] (0 bis CODEPUNKT_MAX); -1, wenn [param wert] keine Ganzzahl nach der
+# Grammatik der Weltdaten ist oder außerhalb liegt.
+static func _codepunkt(wert: Variant) -> int:
+	var g: GanzzahlErgebnis = Ganzzahl.lesen(wert)
+	if not g.ok or g.wert < 0 or g.wert > CODEPUNKT_MAX:
+		return -1
+	return g.wert
 
 
 static func _bereiche_lesen(roh: Variant, t: UnicodeTabellen) -> bool:
@@ -88,11 +89,13 @@ static func _bereiche_lesen(roh: Variant, t: UnicodeTabellen) -> bool:
 		if not eintrag is Array or (eintrag as Array).size() != 2:
 			return false
 		var e: Array = eintrag as Array
-		if not _codepunkt(e[0]) or not _codepunkt(e[1]) or int(e[0]) > int(e[1]) or int(e[0]) <= letzte:
+		var von: int = _codepunkt(e[0])
+		var bis: int = _codepunkt(e[1])
+		if von < 0 or bis < 0 or von > bis or von <= letzte:
 			return false
-		t.erlaubt_von.append(int(e[0]))
-		t.erlaubt_bis.append(int(e[1]))
-		letzte = int(e[1])
+		t.erlaubt_von.append(von)
+		t.erlaubt_bis.append(bis)
+		letzte = bis
 	return true
 
 
@@ -101,19 +104,18 @@ static func _liste_lesen(roh: Variant, ziel: Dictionary[int, PackedInt32Array]) 
 	if not roh is Array:
 		return false
 	for eintrag: Variant in roh as Array:
-		if not eintrag is Array or (eintrag as Array).size() != 2 or not _codepunkt((eintrag as Array)[0]):
+		if not eintrag is Array or (eintrag as Array).size() != 2:
 			return false
+		var schluessel: int = _codepunkt((eintrag as Array)[0])
 		var folge: Variant = (eintrag as Array)[1]
-		if not folge is Array or (folge as Array).is_empty():
+		if schluessel < 0 or not folge is Array or (folge as Array).is_empty() or ziel.has(schluessel):
 			return false
 		var cps: PackedInt32Array = PackedInt32Array()
 		for cp: Variant in folge as Array:
-			if not _codepunkt(cp):
+			var wert: int = _codepunkt(cp)
+			if wert < 0:
 				return false
-			cps.append(int(cp))
-		var schluessel: int = int((eintrag as Array)[0])
-		if ziel.has(schluessel):
-			return false
+			cps.append(wert)
 		ziel[schluessel] = cps
 	return true
 
@@ -125,9 +127,11 @@ static func _ccc_lesen(roh: Variant, t: UnicodeTabellen) -> bool:
 		if not eintrag is Array or (eintrag as Array).size() != 2:
 			return false
 		var e: Array = eintrag as Array
-		if not _codepunkt(e[0]) or not _codepunkt(e[1]) or int(e[1]) < 1 or int(e[1]) > 254 or t.ccc.has(int(e[0])):
+		var cp: int = _codepunkt(e[0])
+		var klasse: int = _codepunkt(e[1])
+		if cp < 0 or klasse < 1 or klasse > 254 or t.ccc.has(cp):
 			return false
-		t.ccc[int(e[0])] = int(e[1])
+		t.ccc[cp] = klasse
 	return true
 
 
@@ -138,10 +142,13 @@ static func _paare_lesen(roh: Variant, t: UnicodeTabellen) -> bool:
 		if not eintrag is Array or (eintrag as Array).size() != 3:
 			return false
 		var e: Array = eintrag as Array
-		if not _codepunkt(e[0]) or not _codepunkt(e[1]) or not _codepunkt(e[2]):
+		var erstes: int = _codepunkt(e[0])
+		var zweites: int = _codepunkt(e[1])
+		var ergebnis: int = _codepunkt(e[2])
+		if erstes < 0 or zweites < 0 or ergebnis < 0:
 			return false
-		var schluessel: int = (int(e[0]) << PAAR_SHIFT) | int(e[1])
+		var schluessel: int = (erstes << PAAR_SHIFT) | zweites
 		if t.zusammensetzung.has(schluessel):
 			return false
-		t.zusammensetzung[schluessel] = int(e[2])
+		t.zusammensetzung[schluessel] = ergebnis
 	return true

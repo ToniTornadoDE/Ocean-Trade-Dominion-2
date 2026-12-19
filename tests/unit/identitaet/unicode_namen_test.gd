@@ -78,10 +78,10 @@ func test_tabellen_falsche_form_wird_abgewiesen() -> void:
 
 func test_tabellen_ungueltiger_codepunkt_wird_abgewiesen() -> void:
 	var d: Dictionary = _daten()
-	(d["zerlegung"] as Array)[0] = [0.5, [65]]
+	(d["zerlegung"] as Array)[0] = ["0.5", ["65"]]
 	assert_bool(UnicodeTabellen.aus_text(JSON.stringify(d)).ok()).is_false()
 	var d2: Dictionary = _daten()
-	(d2["casefold"] as Array)[0] = [65, [0x110000]]
+	(d2["casefold"] as Array)[0] = ["65", ["1114112"]]
 	assert_bool(UnicodeTabellen.aus_text(JSON.stringify(d2)).ok()).is_false()
 
 

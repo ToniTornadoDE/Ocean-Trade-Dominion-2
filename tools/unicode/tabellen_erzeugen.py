@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt die Unicode-Tabellen des Namensvergleichs (ADR-0011, Entscheidung 4).
 
-Schreibt assets/data/text/unicode_namen.json (alle Zahlen sind Codepunkte als Ganzzahlen) und mit --referenz die
+Schreibt assets/data/text/unicode_namen.json (alle Zahlen sind Codepunkte als Zahl-Text) und mit --referenz die
 Referenzdatei tests/unit/identitaet/unicode_namen_referenz.json, gegen die der Test (ADR-0011 T2) vergleicht.
 Aufruf vom Repo-Wurzelordner: python3 tools/unicode/tabellen_erzeugen.py [--referenz]
 Der Kopf `unicode_version` ist die Version, die Python meldet (unicodedata.unidata_version). Das Werkzeug bricht ab,
@@ -144,6 +144,17 @@ def referenz(daten):
             "einzeln": einzeln, "paare": paare, "folgen": folgen}
 
 
+def als_text(wert):
+    """Alle Ganzzahlen der Tabellen als Zahl-Text ("97"): Der Lader liest sie wie die Weltdaten ohne Fließkomma."""
+    if isinstance(wert, bool):
+        return wert
+    if isinstance(wert, int):
+        return str(wert)
+    if isinstance(wert, list):
+        return [als_text(w) for w in wert]
+    return wert
+
+
 def schreiben(pfad, inhalt):
     pfad.parent.mkdir(parents=True, exist_ok=True)
     pfad.write_text(json.dumps(inhalt, separators=(",", ":"), ensure_ascii=True) + "\n", encoding="utf-8")
@@ -154,7 +165,7 @@ def main():
     if ud.unidata_version != UNICODE_ERWARTET:
         sys.exit("Abbruch: Python meldet Unicode %s, erwartet ist %s." % (ud.unidata_version, UNICODE_ERWARTET))
     daten = tabellen()
-    schreiben(AUSGABE, daten)
+    schreiben(AUSGABE, {k: (v if k == "unicode_version" else als_text(v)) for k, v in daten.items()})
     if "--referenz" in sys.argv:
         schreiben(REFERENZ, referenz(daten))
 
