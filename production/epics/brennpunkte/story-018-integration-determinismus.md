@@ -1,12 +1,12 @@
 # Story 018: Integration: Determinismus über alle Befundarten, headless und Web
 
 > **Epic**: Brennpunkte und Maßnahmen
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-16
+> **Last Updated**: 2026-12-19
 
 ## Context
 
@@ -35,7 +35,7 @@
 *Aus `design/gdd/brennpunkte-und-massnahmen.md`, auf diese Story zugeschnitten:*
 
 - [x] **AC-23 (headless)** GIVEN BM-1 mit allen Befundarten über echte Systeme, 10 Tage, WHEN der Lauf zweimal headless läuft, einmal mit umgekehrter Einfügefolge gleichzeitiger Ereignisse, und nach jedem Ereignis 1000 Lesungen stattfinden, THEN sind Listen, Kataloge, Log und P bitgleich. Brennpunkte zieht 0 Zufallswerte, plant 0 Ereignisse und schreibt keinen Zustandsschlüssel. E ist 0.
-- [ ] **AC-23 (Web)** GIVEN derselbe Lauf im Web-Build, WHEN er in Chromium und Safari läuft, THEN sind die Ergebnisse gleich dem Headless-Lauf; dazu der Grenzfall `teil_still` mit `t_jetzt` 2^33 − 1 aus AC-4.
+- [x] **AC-23 (Web)** GIVEN derselbe Lauf im Web-Build, WHEN er in Chromium und Safari läuft, THEN sind die Ergebnisse gleich dem Headless-Lauf; dazu der Grenzfall `teil_still` mit `t_jetzt` 2^33 − 1 aus AC-4. *(Chromium belegt in `production/qa/evidence/brennpunkte-determinismus-web.json` vom 2026-12-16: Lauf normal und mit umgekehrter Einfügefolge gleich `headless_referenz` in Listen, Katalogen, Log, P, Zustand und `teil_still_grenze` 198841078; 708 Ereignisse, 16 693 Lesungen, 0 Zufallswerte, E 0, Urteil GLEICH. Safari: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Die JSON nennt Safari weiter als offen; der Safari-Teil beruht auf der Nutzerannahme, nicht auf der JSON.)*
 - [x] GIVEN der Fließkomma- und Architektur-Scan, WHEN er über `src/systeme/brennpunkte/` läuft, THEN findet er kein Fließkomma, keinen Zufall, keine Zeitabfrage und keine Nennung konkreter Klassen anderer Systeme.
 
 ---
@@ -56,7 +56,7 @@
 ## Files
 
 - `tests/integration/brennpunkte/brennpunkte_determinismus_test.gd`
-- `production/qa/evidence/brennpunkte-determinismus-web.json` (offen: der Koordinator legt es nach dem Chromium- und Safari-Lauf an)
+- `production/qa/evidence/brennpunkte-determinismus-web.json` (vorhanden, Stand 2026-12-16: Chromium-Lauf normal und umgekehrt; der Eintrag `safari` steht dort als offen, siehe AC-23 (Web))
 - `tests/support/brennpunkte/bm_determinismus_lauf.gd`
 - `tests/web/brennpunkte_szene.gd`, `tests/web/brennpunkte_szene.tscn`, Eintrag `?szene=brennpunkte` in `tests/web/testgeruest_web.gd`
 
@@ -74,7 +74,7 @@
 **Required evidence**:
 - Integration: `tests/integration/brennpunkte/brennpunkte_determinismus_test.gd` — must exist and pass; Web-Vergleich als JSON in `production/qa/evidence/`
 
-**Status**: [x] Headless-Test vorhanden und grün; [ ] Web-JSON `production/qa/evidence/brennpunkte-determinismus-web.json` offen (Chromium, Safari)
+**Status**: [x] Headless-Test vorhanden und grün; [x] Web-JSON `production/qa/evidence/brennpunkte-determinismus-web.json` vorhanden (Chromium normal und umgekehrt gleich `headless_referenz`); Safari nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen
 
 ---
 
@@ -85,10 +85,11 @@
 
 ---
 
-## Completion Notes (Zwischenstand, Story bleibt In Progress)
+## Completion Notes
 
 - AC-23 (headless): `tests/integration/brennpunkte/brennpunkte_determinismus_test.gd::test_ac23_umgekehrte_einfuegefolge_gibt_gleiche_listen_kataloge_log_und_p` und `::test_ac23_brennpunkte_zieht_keinen_zufall_plant_nichts_schreibt_nichts_und_e_ist_0`.
 - AC-4 Grenze `teil_still` (headless): `::test_ac4_teil_still_grenze_2_hoch_33_ohne_ueberlauf`.
 - Scan: `::test_scan_quelltext_ohne_verbotene_token`, `::test_scan_keine_konkreten_klassen_anderer_systeme`, `::test_scan_gegenprobe_loest_jede_regel_aus`.
-- Offen: AC-23 (Web) in Chromium und Safari, Szene `?szene=brennpunkte`; Web-JSON in `production/qa/evidence/`.
+- AC-23 (Web), Szene `?szene=brennpunkte`: Chromium belegt durch `production/qa/evidence/brennpunkte-determinismus-web.json` (2026-12-16, normal und umgekehrt gleich `headless_referenz`). Safari: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.
 - Eigene Entscheidungen: (1) 1000 Lesungen nach jedem 50. Ereignis, nach den übrigen eine Lesung (705 Ereignisse in 10 Tagen, 1000 je Ereignis dauert über 10 Minuten je Lauf). (2) Der Engpass wird erst nach dem letzten Ereignis angelegt und mit 1000 Lesungen gelesen; ein angelegter Stau während des Laufs löst `engpass_freigabe_ohne_kai` bei den echten Schiffen aus (E = 1); ein natürlicher Stau entstand in 10 Tagen nicht. (3) Das Liniennetz ist ein eigenes mit Stillstand auf Linie Z, nicht das des Kerns; ein Kern fehlt in diesem Aufbau.
+- **Abschluss (Koordinator, 2026-12-19):** Status Complete. AC-23 (Web) ist in Chromium durch die Web-JSON belegt; Safari wurde nicht gemessen und vom Nutzer am 2026-12-15 als erfolgreich angenommen. Zahlenabweichung: Die Eigene Entscheidung (1) nennt 705 Ereignisse in 10 Tagen; die JSON als Beleg nennt 708 Ereignisse (`headless_referenz` und beide Chromium-Läufe). Die JSON selbst ist unverändert und führt Safari weiter als offen.

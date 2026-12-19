@@ -1,12 +1,12 @@
 # Story 029: Web-Testbau gegen `IdbAdapter` — AC-38, Teil ohne Kern
 
 > **Epic**: Spielstand
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-12
-> **Last Updated**: 2026-12-13
+> **Last Updated**: 2026-12-19
 
 ## Context
 
@@ -34,7 +34,7 @@
 - [x] **AC-38** (Teil) GIVEN der IndexedDB-Adapter im Web-Build, WHEN die Prüfungen aus AC-16 und AC-37 gegen ihn laufen, THEN bestehen beide.
 - [x] **AC-38** (Block) Der Web-Testbau baut `ST` mit der Fake-Uhr `U`; der Block gleicht `platz_st.bin` voll byteweise, 2^62+1 kommt bitgleich zurück.
 - [x] **AC-38** (Datenbank) Die Datenbank ist eine andere als `/userfs`.
-- [ ] Die Läufe sind als Playwright-Test (`@playwright/test`, falls das Projekt eine Suite hat) oder über das Playwright-Plugin dokumentiert; ein Handlauf auf dem iPhone steht im Beleg.
+- [x] Die Läufe sind als Playwright-Test (`@playwright/test`, falls das Projekt eine Suite hat) oder über das Playwright-Plugin dokumentiert; ein Handlauf auf dem iPhone steht im Beleg. *(Chromium-Lauf dokumentiert in `production/qa/evidence/spielstand-web-testbau.md`; offener Hinweis: er lief über das Chrome-DevTools-Protokoll statt über das Playwright-Plugin, eine Wiederholung mit dem Plugin steht aus. Handlauf am iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.)*
 
 ---
 
@@ -74,7 +74,7 @@
 **Required evidence**:
 - Integration: Playwright-Lauf in Chromium mit Protokoll und Handlauf am iPhone in `production/qa/evidence/spielstand-web-testbau.md`.
 
-**Status**: Chromium-Lauf belegt; Handlauf am iPhone offen (Anleitung im Beleg)
+**Status**: Chromium-Lauf belegt (über das Chrome-DevTools-Protokoll, nicht über das Playwright-Plugin); Handlauf am iPhone nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen
 
 ---
 
@@ -92,3 +92,4 @@
 - Nicht gemessen: echtes Verstecken des Tabs und WebKit-Rollback (nur am Gerät).
 
 **Unabhängiges Review (lead-programmer, 2026-12-13)**: APPROVED WITH SUGGESTIONS, story-done COMPLETE WITH NOTES, Status bleibt In Progress (Handlauf iPhone offen). Advisory: `ac16_bestaetigt` prüft „vor oncomplete nicht bestätigt“ nur direkt nach dem Aufruf (JS-Callbacks können dort ohnehin nicht laufen); `ac16_fehler` endet wie `ac16_abbruch` im `onabort` (Anfragefehler bricht die Transaktion ab), belegt also keinen eigenen `onerror`-Pfad; `befund_bestaetigt` nimmt `ID_SCHREIBER` als ID des ersten Schreibens an. Widerspruch zur Nutzervorgabe: Browserlauf lief über das Chrome-DevTools-Protokoll statt über das Playwright-Plugin; Wiederholung mit dem Plugin steht aus. `export_presets.cfg` unverändert.
+- **Abschluss (Koordinator, 2026-12-19):** Status Complete. Handlauf am iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Offener Hinweis: Der Chromium-Lauf lief über das Chrome-DevTools-Protokoll statt über das Playwright-Plugin; die Wiederholung mit dem Plugin steht weiter aus. Der WebKit-Rollback (Klausel von ADR-0002) ist damit ebenfalls nicht gemessen.

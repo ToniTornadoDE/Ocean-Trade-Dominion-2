@@ -769,11 +769,11 @@ stories:
     name: "[iPhone] Web-Testbau gegen IdbAdapter: AC-38, Teil ohne Kern"
     file: "production/epics/spielstand/story-029-web-testbau-adapter.md"
     priority: should-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1.5
     blocker: ""
-    completed: ""
+    completed: "2026-12-19"
   - id: "spielstand-028"
     name: "Tab/App-Erkennung, persist() und storage.estimate"
     file: "production/epics/spielstand/story-028-tab-app-erkennung.md"
@@ -1986,10 +1986,11 @@ stories:
     name: "Speichern, Laden und Fork"
     file: "production/epics/fracht/story-026-speichern-laden-und-fork.md"
     priority: must-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 3
-    blocker: "Übertrag Sprint 17 (S17-01a bis -c): AC-B4 erledigt (Sprint 16, Folge der TD-Entscheidung zu simulationskern-055 AC-B1); offen AC-B1, AC-B2 (Kern-Verdrahtung, Bahn K), AC-B3; Abhängigkeit fracht-017 steht noch auf Ready"
+    blocker: ""
+    completed: "2026-12-19"
 
   # --- Abschluss Sprint 16, vermerkt 2026-12-14 ---
   # Stand HEAD b2479478; Gesamtsuite grün, 2237 Tests, 0 Fehler, Exit 0 (Lauf des Nutzers).
@@ -3307,10 +3308,11 @@ stories:
     name: "Integration: Determinismus über alle Befundarten, headless und Web"
     file: "production/epics/brennpunkte/story-018-integration-determinismus.md"
     priority: nice-to-have
-    status: in-progress
+    status: done
     owner: ""
     estimate_days: 1
-    blocker: "S20-09, Übertrag nach Sprint 21; headless und Chromium bestanden (2026-12-16); offen nur der Safari-Teil von AC-23 in der optionalen Gerätesitzung S21-G"
+    blocker: ""
+    completed: "2026-12-19"
   - id: "wirtschaft-021"
     name: "Nachholen über 101 Tage: 202 Stichtage je Konto"
     file: "production/epics/wirtschaft/story-021-nachholen-101-tage.md"

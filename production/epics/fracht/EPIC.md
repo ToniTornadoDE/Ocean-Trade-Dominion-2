@@ -75,7 +75,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 023 | Lesesicht: Wegplan, Linien und Wegprüfung | Logic | Complete | ADR-0005 |
 | 024 | Statische Prüfung: Ganzzahl, `ab_div` und Ordnung | Logic | Complete | ADR-0008, ADR-0001 |
 | 025 | Determinismus und Nachholen | Integration | Ready | ADR-0001, ADR-0008 |
-| 026 | Speichern, Laden und Fork | Integration | Ready | ADR-0002, ADR-0001 |
+| 026 | Speichern, Laden und Fork | Integration | Complete | ADR-0002, ADR-0001 |
 | 027 | Integration mit Schiffe: Laden, Teilen und Rückgabe | Integration | Complete | ADR-0005, ADR-0008 |
 | 028 | Integration: Umladen, Konkurrenz und Audio-Stille | Integration | Complete | ADR-0005, ADR-0008 |
 | 029 | Integration: Wegplan mit Liniennetz und Schiffe | Integration | Complete | ADR-0005 |

@@ -1,6 +1,6 @@
 # Beleg: Web-Testbau des Spielstands gegen den IdbAdapter (Spielstand-Story 029)
 
-Stand: 2026-12-13. **Chromium-Lauf bestanden. Handlauf am iPhone steht aus** (Gerät nötig, Story bleibt In Progress).
+Stand: 2026-12-13, ergänzt 2026-12-19. **Chromium-Lauf bestanden** (über das Chrome-DevTools-Protokoll, nicht über das Playwright-Plugin). **Handlauf am iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen** (Story Complete).
 
 ## Aufbau
 
