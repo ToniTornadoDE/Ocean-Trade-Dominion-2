@@ -66,7 +66,7 @@ Keine.
 | 003 | prognose_seed nach der GDD-Formel | Logic | Complete | ADR-0005, ADR-0001, ADR-0006 |
 | 004 | Formeln erl, be, delta und basis_m | Logic | Complete | ADR-0005, ADR-0001 |
 | 005 | Formel stufe | Logic | Complete | ADR-0005, ADR-0001 |
-| 006 | lohnt_ab und Lesesicht je Kandidat | Logic | Ready | ADR-0005, ADR-0006 |
+| 006 | lohnt_ab und Lesesicht je Kandidat | Logic | Complete | ADR-0005, ADR-0006 |
 | 007 | Kandidaten annehmen und filtern | Logic | Complete | ADR-0006 |
 | 008 | Forks eines Laufs anlegen | Logic | Ready | ADR-0006, ADR-0005, ADR-0001 |
 | 009 | Lauf-Rechner reihum über die Messpunkte | Logic | Ready | ADR-0006 |

@@ -1,7 +1,7 @@
 # Story 006: lohnt_ab und Lesesicht je Kandidat
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Logic: `tests/unit/prognose/prognose_lohnt_ab_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (`tests/unit/prognose/prognose_lohnt_ab_lesesicht_test.gd`). `PrognoseLohntAb.rechnen(stufen, messpunkte_s)` und `PrognoseLesesicht.aus_lauf(...)` bzw. `leer(...)`. Die Verdrahtung über das LesesichtRegister (Hook `lesesicht(register)`, Test über `LesesichtRegisterLesend`) ist AC-4 von Story 009.
 
 ---
 
@@ -79,3 +79,5 @@
 
 - Depends on: `production/epics/prognose/story-001-modulhuelle-port-fork-leser.md`, `production/epics/prognose/story-005-formel-stufe.md`
 - Unlocks: `production/epics/prognose/story-009-lauf-rechner-reihum.md`, `production/epics/prognose/story-015-ablage-inhalt-ueberlauf.md`
+
+Abschluss (Koordinator, 2026-12-19): Unabhängiges Review CHANGES REQUESTED (Verdrahtung der Lesesicht nirgends beauftragt). Behoben: Story 009 trägt jetzt AC-4 für die Verdrahtung über das LesesichtRegister. ADVISORY-Punkte umgesetzt: `leer()` mit Kandidaten für Wartet, Zustand per assert, `gueltig_ab_s` als Parameter, Felder nur über Getter und Kopien (Rot-Probe gesehen), Prüfung zu kurzer Schlüssellisten, Testnamen. Dabei gefunden: `aus_lauf` ohne Kandidaten lieferte `fertig`, jetzt `ruht`. Nachlauf Koordinator: `prognose_lohnt_ab_lesesicht_test` 16 grün; in `tests/unit/prognose` ist nur der neue, noch rote Test von Story 008 (in Arbeit) nicht grün. Status Complete.

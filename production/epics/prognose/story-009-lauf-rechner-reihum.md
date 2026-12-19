@@ -34,6 +34,7 @@ Die Forks rechnen reihum Messpunkt für Messpunkt (3 600 / 14 400 / 43 200 / 86 
 - [ ] **AC-1 Reihum (GDD AC-19).** Bei 4 Forks mit verschiedener Rechenlast hat nach jeder Scheibe kein Fork Messpunkt j + 1 erreicht, solange ein anderer Fork Messpunkt j noch nicht erreicht hat. Alle Forks enden bei `horizont_s` = 172 800.
 - [ ] **AC-2 Messkonvention (GDD AC-15).** Fällt ein Stichtag genau in die Sekunde start_s + 3 600, ist er an Messpunkt 1 h bereits eingerechnet; die Messung liest erst nach allen Ereignissen dieser Sekunde.
 - [ ] **AC-3 Zustände.** Der Lauf steht nach dem Anlegen der Forks auf Rechnet, am ersten Messpunkt auf Reift (erste Stufe sichtbar, `erstanzeige()` des Rechners wahr) und nach dem letzten Messpunkt auf Fertig. Je Messpunkt hält er `delta`, `erl(Basis)` und `stufe_idx` je Kandidat fest; die Lesesicht aus Story 006 zeigt sie.
+- [ ] **AC-4 Lesesicht über das Register (aus Story 006).** Die Prognose liefert `PrognoseLesesicht.aus_lauf(...)` bzw. `leer(...)` über das LesesichtRegister des Verlaufs (Hook `lesesicht(register)`), mit gesetztem Zustand und gesetzter Anforderungsnummer; Test über `LesesichtRegisterLesend`.
 
 ---
 
