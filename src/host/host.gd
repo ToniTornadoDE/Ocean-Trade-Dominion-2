@@ -65,6 +65,8 @@ class Eingaben extends RefCounted:
 	var hausfarben_roh: String = ""
 	## Klasse-B-Werte des Scheibenbudgets. Eine Quelle in `LadeBefund` gibt es noch nicht (offen).
 	var scheiben_werte: HostScheiben.Werte = null
+	## Baut den Speicher-Adapter (`func() -> SpeicherAdapter`); ungültig heißt [IdbAdapter] im Web-Build, sonst [FakeAdapter].
+	var adapter_fabrik: Callable = Callable()
 	## Speicher für den Kern; der Spielstand-Adapter folgt in Story 010.
 	var speicher: SpeicherPort = null
 	## Zeitquelle der [HostUhr] in Sekunden (float); ungültig heißt Systemzeit.
@@ -170,6 +172,8 @@ class Ergebnis extends RefCounted:
 	var nachweis_angemeldet: bool = false
 	## `laden_starten` lief für diesen Start.
 	var laden_gestartet: bool = false
+	## Ladeweg über die [SpeicherBruecke] (einstieg/002); `null`, wenn der Speicher keine Brücke ist.
+	var lader: HostLaden = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
@@ -232,13 +236,16 @@ func _ready() -> void:
 		_fehler_setzen(_start_ergebnis, FEHLER_DATEI_FEHLT)
 		return
 	_start_ergebnis = starten(eingaben)
+	if eingaben.systeme_starten:
+		var stand_quelle: Callable = _start_ergebnis.lader.stand_quelle() if _start_ergebnis.lader != null else Callable()
+		laden_beginnen(_start_ergebnis, stand_quelle)
 
 
 ## Baut die Eingaben des echten Spielstarts aus den Dateien unter `res://assets/data/`: Regeldaten, Vorgaben,
 ## Stellschrauben, Darstellung, Hausfarben, Scheibenwerte und die Klasse-B-Datei des Kerns ([method HostKlasseB.laden]).
 ## Setzt [member Eingaben.systeme_starten] auf `true`; kein anderer Produktionscode tut das. Fehlt eine Datei, bleibt
 ## der Text leer und [method starten] meldet den Fehler (fehlende Hausfarben sind nur ein Protokolleintrag).
-## Der Speicher ist die [SpeicherBruecke] über dem Spielstand des Starts; Laden und Gründung verdrahtet Story 002.
+## Der Speicher ist die [SpeicherBruecke] über dem Spielstand des Starts; das Laden verdrahtet einstieg/002 ([HostLaden]); die Gründung der neuen Welt folgt in einer späteren Story.
 ## `host_werte_roh` ist gesetzt, damit der [HostTakt] im Spiel läuft (ADR-0003 §5); Tests ersetzen
 ## [member Eingaben.max_fps_schnittstelle], damit `Engine.max_fps` unberührt bleibt.
 func produktions_eingaben() -> Eingaben:
@@ -254,6 +261,7 @@ func produktions_eingaben() -> Eingaben:
 	var stand: Spielstand = Spielstand.new()
 	e.spielstand_fabrik = func() -> Spielstand: return stand
 	e.speicher = SpeicherBruecke.new(stand, null, _module_des_kerns)
+	e.einstieg_quelle = EinstiegFortschritt.new()
 	e.systeme_starten = true
 	return e
 
@@ -333,8 +341,12 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben, host_werte)
 	e.spielstand = eingaben.spielstand_fabrik.call() if eingaben.spielstand_fabrik.is_valid() else Spielstand.new()
-	e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
+	if eingaben.adapter_fabrik.is_valid():
+		e.adapter = eingaben.adapter_fabrik.call()
+	else:
+		e.adapter = IdbAdapter.new() if tag.call(TAG_WEB) else FakeAdapter.new()
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
+	_lader_bauen(e, eingaben)
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
 		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen), e.befund.regeln.welt, eingaben.fehler_senke)
@@ -611,6 +623,17 @@ func _fristen_bauen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte, web:
 		e.akku = HostAkku.new(e.drosselung.akku_setzen, e.drosselung.akku_fehlt)
 		_akku = e.akku
 		e.akku.anmelden(web)
+
+
+## Bindet den Ladeweg an die [SpeicherBruecke], wenn der Speicher eine ist (einstieg/002). Die Quellen stehen dann
+## schon beim Spielstand ([method _anmelden]); der Lader reicht sie an die Pipeline.
+func _lader_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
+	if not eingaben.systeme_starten or not eingaben.speicher is SpeicherBruecke:
+		return
+	var quellen: Dictionary = {}
+	if eingaben.einstieg_quelle != null:
+		quellen[eingaben.einstieg_quelle.schluessel()] = eingaben.einstieg_quelle
+	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen)
 
 
 ## Meldet die Quellen und den Nachweis vor dem Laden an. Anmeldefehler des Spielstands lassen den Start scheitern.

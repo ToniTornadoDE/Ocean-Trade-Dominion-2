@@ -11,8 +11,9 @@
 ## Die Brücke hat keinen FehlerPort: Ohne Schreiber, Journal oder Gründung liefern die Wege -1 und melden an die Senke ([method senke_setzen]).
 ## Der Kern erkennt das am Rückgabewert.
 ##
-## Nicht Teil dieser Brücke (offen): [method laden_starten] (die Lade-Pipeline wird vom Host verdrahtet) und
-## [method klein_schreiben] (der kleine Store hat im Spielstand noch keinen Schreiber); beide melden nichts.
+## [method laden_starten] ruft den Lader, den der Host mit [method lader_setzen] anbindet ([HostLaden], einstieg/002);
+## ohne Lader meldet es nichts. Nicht Teil dieser Brücke (offen): [method klein_schreiben] (der kleine Store hat im
+## Spielstand noch keinen Schreiber).
 class_name SpeicherBruecke
 extends SpeicherPort
 
@@ -24,6 +25,8 @@ var _generation: int
 var _zuletzt_gebaut: Dictionary = {}
 ## Diagnose-Senke `func(weg: StringName) -> void`; Standard `push_warning`. Kein FehlerPort (E steht in der Prüfsumme).
 var _senke: Callable = Callable()
+## Lader `func(regeln: Regeldaten) -> void`, den der Host anbindet; ungültig heißt: [method laden_starten] tut nichts.
+var _lader: Callable = Callable()
 
 
 ## [param module] ([code]func() -> Array[Fachsystem][/code]) liefert die Module des Kerns beim Schreiben, denn sie
@@ -53,9 +56,15 @@ func zuletzt_gebaut() -> Dictionary:
 	return _zuletzt_gebaut
 
 
-## Noch nicht verdrahtet (siehe Kopfkommentar).
-func laden_starten(_regeln: Regeldaten) -> void:
-	pass
+## Bindet den Lader (`func(regeln: Regeldaten) -> void`), der [signal SpeicherPort.geladen] meldet.
+func lader_setzen(lader: Callable) -> void:
+	_lader = lader
+
+
+## Ruft den angebundenen Lader; ohne Lader geschieht nichts (siehe Kopfkommentar).
+func laden_starten(regeln: Regeldaten) -> void:
+	if _lader.is_valid():
+		_lader.call(regeln)
 
 
 ## Setzt die Diagnose-Senke für jeden -1-Pfad (`func(weg: StringName) -> void`); ungültig heißt `push_warning`.
