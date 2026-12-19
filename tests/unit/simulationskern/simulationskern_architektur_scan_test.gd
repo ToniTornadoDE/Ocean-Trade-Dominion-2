@@ -8,8 +8,10 @@ extends GdUnitTestSuite
 
 const WURZEL: String = "res://src"
 const VERLETZUNG: String = "res://tests/fixtures/simulationskern/scan_verletzung.gd.txt"
-## Ausgenommen: Host (liest die Wanduhr) und die Adapter des Spielstands (Browser-Brücke).
-const AUSGENOMMEN: Array[String] = ["host", "spielstand/adapter"]
+## Ausgenommen: Host (liest die Wanduhr), die Adapter des Spielstands (Browser-Brücke) und die
+## Darstellung `src/anzeige/` (Presentation-Schicht mit `Control` und Fließkomma, architecture.md
+## Schichtentabelle; sie liest nur Lesesichten und schreibt keinen Simulationszustand).
+const AUSGENOMMEN: Array[String] = ["host", "spielstand/adapter", "anzeige"]
 const REGELN: Dictionary = {
 	"wanduhr": "(?<![\\w.])(Time|OS|Engine|JavaScriptBridge)\\b",
 	"zufall": "(?<!\\w)(randi|randf|randi_range|randf_range|randomize|rand_from_seed|shuffle|pick_random)\\s*\\(|\\bRandomNumberGenerator\\b",

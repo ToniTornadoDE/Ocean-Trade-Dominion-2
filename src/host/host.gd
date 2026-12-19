@@ -26,6 +26,9 @@ const PFAD_STELLSCHRAUBEN: String = "res://assets/data/stellschrauben/stellschra
 const PFAD_DARSTELLUNG: String = "res://assets/data/darstellung/weltkarte.json"
 const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
+const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
+## Szene des Ladebildschirms (einstieg/003); der Host hängt sie beim echten Spielstart als Kind an.
+const LADEBILDSCHIRM_SZENE: PackedScene = preload("res://src/anzeige/einstieg/ladebildschirm.tscn")
 ## Fehlerart: Eine Pflichtdatei der Hauptszene fehlt ([member Ergebnis.fehler_grund]: "Datei fehlt: <pfad>").
 ## Das ist ein Ladefehler des Builds, kein Verstoß der Regeldaten; die Meldung "Spieldaten beschädigt" bleibt aus.
 const FEHLER_DATEI_FEHLT: StringName = &"datei_fehlt"
@@ -53,6 +56,8 @@ const FEHLER_HOST_WERTE: StringName = &"host_werte"
 ## Fehlerart: Die Klasse-B-Datei des Kerns fehlt, ist ungültig oder der Kern lehnt sie ab (host/027).
 ## Der Grund steht in [member Ergebnis.fehler_grund].
 const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
+## Fehlerart: Die Darstellungsdaten des Ladebildschirms sind ungültig (einstieg/003).
+const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
 
 
 ## Quellen der Verdrahtung. Alles Außenwelt kommt als Text oder Callable herein, damit der Test es ersetzt.
@@ -103,6 +108,9 @@ class Eingaben extends RefCounted:
 	## übergibt nichts, es sei denn [member systeme_starten] ist gesetzt (echter Spielstart), dann ist es ein
 	## Startfehler [constant FEHLER_KERN_KLASSE_B] (Datei fehlt).
 	var kern_klasse_b_roh: String = ""
+	## Text von `assets/data/darstellung/ladebildschirm.json` (einstieg/003). Nur mit [member systeme_starten] gelesen:
+	## Dann hängt der Host den [Ladebildschirm] an; leer ist dort ein Startfehler [constant FEHLER_DATEI_FEHLT].
+	var ladebildschirm_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
@@ -174,6 +182,9 @@ class Ergebnis extends RefCounted:
 	var laden_gestartet: bool = false
 	## Ladeweg über die [SpeicherBruecke] (einstieg/002); `null`, wenn der Speicher keine Brücke ist.
 	var lader: HostLaden = null
+	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
+	## dem Ladeergebnis selbst frei.
+	var ladebildschirm: Ladebildschirm = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
@@ -237,6 +248,8 @@ func _ready() -> void:
 		return
 	_start_ergebnis = starten(eingaben)
 	if eingaben.systeme_starten:
+		if _start_ergebnis.fehler == &"":
+			_ladebildschirm_anhaengen(_start_ergebnis, eingaben)
 		var stand_quelle: Callable = _start_ergebnis.lader.stand_quelle() if _start_ergebnis.lader != null else Callable()
 		laden_beginnen(_start_ergebnis, stand_quelle)
 
@@ -256,6 +269,7 @@ func produktions_eingaben() -> Eingaben:
 	e.darstellung_roh = _datei_lesen(PFAD_DARSTELLUNG)
 	e.hausfarben_roh = _datei_lesen(PFAD_HAUSFARBEN)
 	e.kern_klasse_b_roh = HostKlasseB.laden()
+	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
 	var stand: Spielstand = Spielstand.new()
@@ -661,7 +675,26 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 		return PFAD_STELLSCHRAUBEN
 	if e.darstellung_roh == "":
 		return PFAD_DARSTELLUNG
+	if e.systeme_starten and e.ladebildschirm_roh == "":
+		return PFAD_LADEBILDSCHIRM
 	return ""
+
+
+# Hängt den Ladebildschirm vor dem Ladebeginn an (einstieg/003): Das Ergebnis kann noch im Aufruf von
+# `laden_beginnen` kommen. Ungültige Darstellungsdaten sind ein Startfehler (kein Ladebeginn).
+func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
+	var werte: LadebildschirmWerte = LadebildschirmWerte.aus_text(eingaben.ladebildschirm_roh)
+	if werte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % PFAD_LADEBILDSCHIRM
+		_fehler_setzen(e, FEHLER_LADEBILDSCHIRM)
+		return
+	var bild: Ladebildschirm = LADEBILDSCHIRM_SZENE.instantiate() as Ladebildschirm
+	bild.einrichten(werte)
+	# Ohne Speicher (nur in Tests der Hauptszene) kommt nie ein Ergebnis; produktiv ist er immer gesetzt.
+	if eingaben.speicher != null:
+		bild.verdrahten(eingaben.speicher.geladen)
+	add_child(bild)
+	e.ladebildschirm = bild
 
 
 # Text der Datei; leer, wenn sie fehlt.

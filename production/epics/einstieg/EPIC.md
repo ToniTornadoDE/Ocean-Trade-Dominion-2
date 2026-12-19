@@ -57,7 +57,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 |---|-------|------|--------|-----|
 | 001 | Hauptszene startet die Fachsysteme | Integration | Complete | ADR-0003 |
 | 002 | Eigener Abschnitt `einstieg` und Ladebeginn im Produktionsstart | Integration | Complete | ADR-0002 |
-| 003 | Ladebildschirm bis zum Ladeergebnis | UI | Ready | ADR-0007 |
+| 003 | Ladebildschirm bis zum Ladeergebnis | UI | Complete | ADR-0007 |
 | 004 | Verteilung L1 bis L10 nach Tab oder App | Logic | Ready | ADR-0002 |
 | 005 | Speichern nicht möglich (L10) und Zustand Ohne Speicher | Integration | Ready | ADR-0002 |
 | 006 | Brennpunkte-Adapter im Host verdrahten | Integration | Ready | ADR-0005 |
