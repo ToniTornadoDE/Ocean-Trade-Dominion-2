@@ -35,3 +35,23 @@ func test_der_testbau_nimmt_die_meldungsdatei_mit() -> void:
 	var preset: String = FileAccess.get_file_as_string("res://export_presets.cfg")
 
 	assert_bool(preset.contains("assets/data/darstellung/spielstand_meldungen.json")).is_true()
+
+
+func test_die_szene_der_import_meldungen_ist_ueber_den_startparameter_erreichbar() -> void:
+	var pfad: String = "res://tests/web/spielstand_meldungen_import_test.tscn"
+
+	assert_str(WebEinstieg.waehle_szene("?szene=spielstand_meldungen_import&meldung=vergleich")).is_equal(pfad)
+	assert_bool(ResourceLoader.exists(pfad)).is_true()
+
+
+func test_die_texte_der_import_meldungen_sind_festgeschrieben() -> void:
+	var w: SpielstandMeldungenWerte = SpielstandMeldungenWerte.aus_text(
+			FileAccess.get_file_as_string("res://assets/data/darstellung/spielstand_meldungen.json"))
+
+	assert_str(w.grund_text(&"datei_beschaedigt")).is_equal("Datei beschädigt.")
+	assert_str(w.grund_text(&"bitte_aktualisieren")).is_equal("Bitte aktualisieren.")
+	assert_str(w.grund_text(&"schon_geladen")).is_equal("Schon geladen. Dieser Stand ist schon da.")
+	assert_str(w.sperre_titel(&"woanders_geoeffnet")).is_equal("Woanders geöffnet")
+	assert_str(w.eintraege_fehlen_titel).is_equal("Einträge fehlen")
+	assert_str(w.vergleich_text(&"zuerst_exportieren")).is_equal("Diese Welt zuerst exportieren")
+	assert_str(w.vergleich_text(&"streifen_unumkehrbar")).is_equal("Nicht rückgängig zu machen.")

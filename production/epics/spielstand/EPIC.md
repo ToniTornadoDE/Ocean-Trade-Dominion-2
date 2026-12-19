@@ -88,7 +88,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 036 | Web-Testbau mit Kern: AC-21 und AC-44 gegen `IdbAdapter` | Integration | Complete | ADR-0002 |
 | 037 | Band „Probe im Browser“ und `persist()` | UI | Complete | ADR-0002 |
 | 038 | Meldungen zur Sicherung (Screenshots) | UI | Complete | ADR-0002 |
-| 039 | Meldungen zu Import und Sperre (Screenshots) | UI | Ready | ADR-0002 |
+| 039 | Meldungen zu Import und Sperre (Screenshots) | UI | Complete | ADR-0002 |
 | 040 | Messung: Platzschreiben und Kodierdauer | Integration | Complete | ADR-0002 |
 | 041 | Kodieren in Scheiben (bedingt) | Logic | Complete | ADR-0002 |
 | 042 | Messung: Speicherbedarf | Integration | Complete | ADR-0002 |

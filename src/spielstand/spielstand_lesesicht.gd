@@ -3,8 +3,8 @@
 ## Die Darstellung liest hier, welches Hinweisband der Spielstand meldet, und nie den Adapter oder die
 ## Browser-Brücke. Bänder und Sperre der Sicherung (Story 037, 038): „Speichern nicht möglich“, „Speicher voll“,
 ## „Nicht gesichert“ und „Probe im Browser“ in dieser Rangfolge (GDD UI Requirements, Meldungen), dazu die Sperre
-## „Sichern hängt“ über der Karte, der Grund des Menüs und die gesperrten Einträge ohne Speicher. Die übrigen
-## Meldungen (Story 039) kommen mit ihrer Story dazu. Die Sicht hält Referenzen auf [SpeicherUmgebung],
+## „Sichern hängt“ über der Karte, der Grund des Menüs und die gesperrten Einträge ohne Speicher. Die Meldungen
+## zu Import und Sperre (Story 039) stehen weiter unten. Die Sicht hält Referenzen auf [SpeicherUmgebung],
 ## [Spielstand] und [KernStatus] und schreibt nie; [method Spielstand.status] und [method PlatzSchreiber.nicht_gesichert]
 ## sind reine Abfragen (geprüft in Story 038). Alle drei sind Pflicht: Eine Sicht ohne Spielstand würde ohne Speicher
 ## einen Download und offene Einträge melden (AC-34).
@@ -25,6 +25,8 @@ const BAND_KEINS: StringName = &""
 const GRUND_OHNE_SPEICHER: StringName = &"ohne_speicher"
 ## Sperre über der Karte: die Bestätigung eines Schreibens blieb aus (Kern, Grund `sichern_haengt`).
 const SPERRE_SICHERN_HAENGT: StringName = &"sichern_haengt"
+## Sperre über der Karte: ein anderes Fenster hält die Datenbank (Story 039, Spielstand-Status Gesperrt).
+const SPERRE_WOANDERS_GEOEFFNET: StringName = &"woanders_geoeffnet"
 ## Keine Sperre.
 const SPERRE_KEINE: StringName = &""
 ## Aktionen der Sperre über der Karte in der Reihenfolge der GDD-Tabelle Meldungen („Neu laden; Exportieren“). Die
@@ -90,9 +92,11 @@ func tipp_wirkt(welt_da: bool) -> bool:
 	return welt_da and band() != BAND_KEINS
 
 
-## Kennung der Sperre über der Karte oder [constant SPERRE_KEINE]. Heute nur „Sichern hängt“ (Story 038); „Woanders
-## geöffnet“ folgt mit Story 039.
+## Kennung der Sperre über der Karte oder [constant SPERRE_KEINE]. „Woanders geöffnet“ (Story 039, Status Gesperrt)
+## hat Vorrang vor „Sichern hängt“ (Story 038, Kern-Grund).
 func sperre() -> StringName:
+	if _status() == SpeicherStatus.Wert.GESPERRT:
+		return SPERRE_WOANDERS_GEOEFFNET
 	if _kern_status.grund == SPERRE_SICHERN_HAENGT:
 		return SPERRE_SICHERN_HAENGT
 	return SPERRE_KEINE
@@ -148,3 +152,96 @@ func download_moeglich() -> bool:
 
 func _status() -> SpeicherStatus.Wert:
 	return _spielstand.status()
+
+
+## Eine Zeile des Vergleichs im Kopf des Import-Sheets (UX SL3 A): Spielzeit und Sicherungszeit eines Stands.
+class VergleichsZeile:
+	extends RefCounted
+	## [constant STAND_DIESE_WELT] oder [constant STAND_IMPORT].
+	var stand: StringName = &""
+	## Spielzeit des Stands in Sekunden.
+	var spielzeit_s: int = 0
+	## Sicherungszeit in Unix-Sekunden; 0 heißt „unbekannt“.
+	var sicherungszeit: int = 0
+	## Trägt dieser Stand die frühere Sicherungszeit? Bei gleicher Zeit trägt keiner „älter“.
+	var aelter: bool = false
+
+	## Ist die Sicherungszeit bekannt (nicht 0)?
+	func sicherung_bekannt() -> bool:
+		return sicherungszeit != 0
+
+
+## Kennung der Vergleichszeile des lokalen Stands.
+const STAND_DIESE_WELT: StringName = &"diese_welt"
+## Kennung der Vergleichszeile des Importstands.
+const STAND_IMPORT: StringName = &"import"
+
+
+## Kennung der Grund-Zeile im Kopf des Import-Sheets zu [param pruefung], oder leer. „Datei beschädigt“ gilt auch für
+## Rohexport und gescheiterte Migration (Entscheidung Story 039). Es ist keine eigene Meldung (GDD Meldungen).
+func import_meldung(pruefung: ImportPruefung) -> StringName:
+	if pruefung == null:
+		return &""
+	match pruefung.grund:
+		ImportPruefung.Grund.BITTE_AKTUALISIEREN:
+			return &"bitte_aktualisieren"
+		ImportPruefung.Grund.DATEI_BESCHAEDIGT, ImportPruefung.Grund.ROHEXPORT, \
+				ImportPruefung.Grund.MIGRATION_GESCHEITERT:
+			return &"datei_beschaedigt"
+		ImportPruefung.Grund.SCHON_GELADEN:
+			return &"schon_geladen"
+		ImportPruefung.Grund.OK:
+			return &""
+	# Unerreichbar, solange alle Gründe oben stehen; ein neuer Grund scheitert sichtbar statt still.
+	push_error("Unbekannter Importgrund %d" % pruefung.grund)
+	return &"datei_beschaedigt"
+
+
+## Bleibt das Import-Sheet nach dieser Prüfung offen, weil die Meldung nur als Grund-Zeile erscheint?
+func import_sheet_bleibt_offen(pruefung: ImportPruefung) -> bool:
+	return import_meldung(pruefung) != &""
+
+
+## Steht der Vergleich beider Stände? Nur bei bestandener Prüfung mit lokalem Stand (nicht bei „Schon geladen“).
+func vergleich_zeigen(pruefung: ImportPruefung) -> bool:
+	return pruefung != null and pruefung.export_zuerst_anbieten()
+
+
+## Die zwei Zeilen des Vergleichs (diese Welt, Import); leer ohne Vergleich.
+func vergleichszeilen(pruefung: ImportPruefung) -> Array[VergleichsZeile]:
+	var zeilen: Array[VergleichsZeile] = []
+	if not vergleich_zeigen(pruefung):
+		return zeilen
+	# „Älter“ nur bei zwei bekannten Sicherungszeiten: GDD Regel 16 zeigt eine Zeit 0 nur als „unbekannt“. Der Fall
+	# „bekannt gegen unbekannt“ ist im GDD nicht geregelt, bis dahin gilt diese konservative Regel (Story 039).
+	var beide_bekannt: bool = pruefung.lokal_sicherungszeit != 0 and pruefung.import_sicherungszeit != 0
+	var lokal: VergleichsZeile = VergleichsZeile.new()
+	lokal.stand = STAND_DIESE_WELT
+	lokal.spielzeit_s = pruefung.lokal_spielzeit
+	lokal.sicherungszeit = pruefung.lokal_sicherungszeit
+	lokal.aelter = pruefung.lokal_aelter and beide_bekannt
+	var import_: VergleichsZeile = VergleichsZeile.new()
+	import_.stand = STAND_IMPORT
+	import_.spielzeit_s = pruefung.import_spielzeit
+	import_.sicherungszeit = pruefung.import_sicherungszeit
+	import_.aelter = pruefung.import_aelter and beide_bekannt
+	zeilen.append(lokal)
+	zeilen.append(import_)
+	return zeilen
+
+
+## Steht unter dem Vergleich der Eintrag „Diese Welt zuerst exportieren“?
+func export_zuerst_anbieten(pruefung: ImportPruefung) -> bool:
+	return vergleich_zeigen(pruefung)
+
+
+## Darf „Ersetzen“ wirken? Nicht bei „Schon geladen“, bei Fehlern und ohne Prüfung.
+func ersetzen_erlaubt(pruefung: ImportPruefung) -> bool:
+	return pruefung != null and pruefung.ersetzen_erlaubt()
+
+
+## Erscheint nach dem Neuladen das Sheet „Einträge fehlen“ über der Karte (AC-32)? Nur wenn das Ladeergebnis es
+## meldet; [method Spielstand.lade_ergebnis_bauen] setzt [member LadeErgebnis.eintraege_fehlen] nur bei L1 (gewählter
+## Platz, Marke `ersetzen_offen` mit der Generation des Platzes, ADR-0002 §18).
+func sheet_eintraege_fehlen(lade_ergebnis: LadeErgebnis) -> bool:
+	return lade_ergebnis != null and lade_ergebnis.eintraege_fehlen

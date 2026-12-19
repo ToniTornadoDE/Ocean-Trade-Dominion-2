@@ -3,17 +3,50 @@
   "nicht_gesichert": "Nicht gesichert. Neues seit der letzten Sicherung fehlt noch.",
   "speicher_voll": "Speicher voll. Neues wird nicht gesichert.",
   "speichern_nicht_moeglich": "Speichern nicht möglich. Dieses Fenster sichert nichts.",
-  "ohne_speicher": "In diesem Fenster wird nichts gesichert."
+  "ohne_speicher": "In diesem Fenster wird nichts gesichert.",
+  "datei_beschaedigt": "Datei beschädigt.",
+  "bitte_aktualisieren": "Bitte aktualisieren.",
+  "schon_geladen": "Schon geladen. Dieser Stand ist schon da."
  },
  "sperren": {
   "sichern_haengt": {
    "titel": "Sichern hängt",
    "text": "Das Sichern antwortet nicht. Neues wird nicht mehr gespeichert. Exportiere die Welt und lade neu."
+  },
+  "woanders_geoeffnet": {
+   "titel": "Woanders geöffnet",
+   "text": "Das Spiel ist in einem anderen Fenster geöffnet. Hier wird nichts mehr gesichert. Lade neu, um hier weiterzuspielen."
   }
  },
  "sperre_aktionen": {
   "exportieren": "Exportieren",
   "neu_laden": "Neu laden"
+ },
+ "eintraege_fehlen": {
+  "titel": "Einträge fehlen",
+  "text": "Beim Ersetzen sind nicht alle Einträge des Imports angekommen. Importiere dieselbe Datei noch einmal, dann werden sie nachgeholt.",
+  "knopf": "Verstanden"
+ },
+ "vergleich": {
+  "diese_welt": "Diese Welt",
+  "import": "Import",
+  "aelter": "älter",
+  "unbekannt": "unbekannt",
+  "zuerst_exportieren": "Diese Welt zuerst exportieren",
+  "streifen_frage": "Diese Welt ersetzen?",
+  "streifen_folge": "Danach lädt das Spiel neu.",
+  "streifen_unumkehrbar": "Nicht rückgängig zu machen.",
+  "abbrechen": "Abbrechen",
+  "ersetzen": "Ersetzen",
+  "einheit_tage": "Tage",
+  "einheit_stunden": "h",
+  "import_titel": "Importieren",
+  "import_hinweis": "Ein Stand ersetzt diese Welt erst nach Bestätigung.",
+  "import_datei": "Datei wählen",
+  "import_text": "Text einfügen",
+  "einheit_tag": "Tag",
+  "trenner": " · ",
+  "pfeil": " ›"
  },
  "sheet": {
   "titel": "Speichern nicht möglich",
