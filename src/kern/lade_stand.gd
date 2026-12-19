@@ -57,3 +57,6 @@ var zufall: ZufallZustand = null
 ## [method NachweisPort.zuruecksetzen], bei geänderter gibt er null weiter. Der Spielstand füllt das Feld
 ## ([code]Spielstand.lade_stand_bauen[/code]).
 var fensterdaten: Variant = null
+## Fensterzustand des Kerns aus dem Abschnitt `fenster` (Version 2, Eintrag `kern`): `[t_z, max_s,
+## letzter_eingriff_s, t_ende]`, leer ohne offenes Fenster (siehe [method Fenster.zustand_lesen]).
+var fenster_kern: Array = []

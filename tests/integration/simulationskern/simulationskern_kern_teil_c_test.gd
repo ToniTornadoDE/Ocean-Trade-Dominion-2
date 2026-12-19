@@ -190,7 +190,7 @@ func test_kern_schreibt_fensterdaten_in_den_platz() -> void:
 	kern.sichtbarkeit_setzen(false)
 	assert_bool(_port.platz.has(String(Kern.FENSTER_SCHLUESSEL))).is_true()
 	assert_dict(_port.platz[String(Kern.FENSTER_SCHLUESSEL)] as Dictionary).is_equal(
-			{"auftraege": [[T_KOMMANDO, EINGRIFF]]})
+			{"kern": [], "nachweis": {"auftraege": [[T_KOMMANDO, EINGRIFF]]}})
 	_port.platz = {}
 	_nachweis.daten = null
 	kern.sichtbarkeit_setzen(true)
@@ -238,9 +238,11 @@ class _ModulAbschnitt extends AbschnittMigration.Fachabschnitt:
 # stehenden Auftrag als `zwischenstand_fehlt`.
 func test_fensterdaten_laufen_durch_die_migration_und_melden_den_auftrag_nicht_ermittelt() -> void:
 	var daten: Dictionary = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
-	var e: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION, daten))
+	var e: LadePipeline.Ergebnis = _migrieren(
+			PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION, {"kern": [], "nachweis": daten}))
 	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
-	assert_dict(e.migration.abschnitte[Kern.FENSTER_SCHLUESSEL] as Dictionary).is_equal(daten)
+	assert_dict(e.migration.abschnitte[Kern.FENSTER_SCHLUESSEL] as Dictionary).is_equal(
+			{"kern": [], "nachweis": daten})
 	var stand: LadeStand = Spielstand.new().lade_stand_bauen(e)
 	assert_dict(stand.fensterdaten as Dictionary).is_equal(daten)
 	var geladen: LadeStand = _stand(2)
@@ -250,9 +252,20 @@ func test_fensterdaten_laufen_durch_die_migration_und_melden_den_auftrag_nicht_e
 			[{"t_z": T_KOMMANDO, "ohne_eingriff": EINGRIFF, "grund": &"zwischenstand_fehlt"}])
 
 
+# Story 067 AC-5: Die Migration 1 -> 2 packt den alten Wert nur ein (kern leer, keine Ableitung).
+func test_fenster_migration_1_nach_2_packt_den_alten_wert_nur_ein() -> void:
+	var daten: Dictionary = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
+	var e: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(1, daten))
+	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
+	assert_dict(e.migration.abschnitte[Kern.FENSTER_SCHLUESSEL] as Dictionary).is_equal(
+			{"kern": [], "nachweis": daten})
+
+
 # AC-B5: neuere Version heißt Aktualisieren; ein Abschnitt ohne Dictionary scheitert.
 func test_fenster_migration_lehnt_neuere_version_und_falsche_form_ab() -> void:
 	var neuer: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION + 1, {"a": 1}))
 	assert_int(neuer.status).is_equal(LadePipeline.Status.BITTE_AKTUALISIEREN)
+	var ohne_kern: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION, {"a": 1}))
+	assert_int(ohne_kern.status).is_equal(LadePipeline.Status.MIGRATION_GESCHEITERT)
 	var falsch: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION, [1]))
 	assert_int(falsch.status).is_equal(LadePipeline.Status.MIGRATION_GESCHEITERT)

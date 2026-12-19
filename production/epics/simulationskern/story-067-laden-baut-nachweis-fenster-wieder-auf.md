@@ -1,12 +1,12 @@
 # Story 067: Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-16 (angelegt durch technical-director nach Nutzerfreigabe Variante A „Abschnitt `fenster` v2“; Befund B11 und B11-F, Einordnung `production/sprints/sprint-021-td-fensterzustand.md`)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review; angelegt 2026-12-16 angelegt durch technical-director nach Nutzerfreigabe Variante A „Abschnitt `fenster` v2“; Befund B11 und B11-F, Einordnung `production/sprints/sprint-021-td-fensterzustand.md`)
 
 ## Context
 
@@ -74,7 +74,38 @@ Grenzfall, ausdrücklich ausgenommen: Ein Fenster mit verdrängtem Zwischenstand
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_laden_fenster_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt und grün: `tests/integration/simulationskern/simulationskern_laden_fenster_test.gd` (11 Tests) und `simulationskern_laden_fenster_echt_test.gd` (1 Test, echte Fachsysteme), je 0 Fehler
+
+---
+
+## Completion Notes (2026-12-19)
+
+**Umsetzung.** `Kern.FENSTER_VERSION` = 2. `Fenster.zustand_lesen()` / `zustand_setzen()` tragen `[t_z, max_s, letzter_eingriff_s, t_ende]`. `_fenster_abschnitt_anhaengen` schreibt `{kern, nachweis}`. `LadeStand.fenster_kern` ist neu; `Spielstand.lade_stand_bauen` teilt den Abschnitt (`kern` -> `fenster_kern`, `nachweis` -> `fensterdaten`). Migration 1 -> 2 packt nur ein. Schritt 7 baut das Fenster aus `fenster_kern` auf (nicht bei geänderten Regeldaten). Schritt 11 ruft `ZwischenstandAblauf.wiedergeben` (neuer Parameter `loeschen_ab`); danach `_laden_nach_wiedergabe`: `zielzeit_uebernehmen`, `Besuch.oeffnen_feststellen`, `Fenster.oeffnen`. `_laden_oeffnen_feststellen` läuft nicht mehr in Schritt 7; der Kommentar „VORLÄUFIG“ entfällt.
+
+**Offene Frage „wo wird die Marke ausgewertet“ (Entscheidung).** Empfehlung (a): in `ZwischenstandAblauf.wiedergeben`, gerufen aus `Kern._nachholen_beginnen` (Schritt 11), nicht erst im Nachholen. Grund: ADR-0002 §9 Schritt 11 verlangt Zwischenstand und Fenster „unmittelbar vor dem markierten Eintrag“ und `Fenster.oeffnen` „nach der Wiedergabe“, „erst dann“ Grenze und Nachholen. Der Fork des Zwischenstands braucht den Zustand an `t_z`; deshalb läuft `wiedergeben` den Lauf bis zum Zeitstempel der Marke (wie live). (b) Form (a) wird nicht verpasst: Das Fenster steht ab Schritt 7, `Fenster.oeffnen` kommt vor jeder Grenzfrage, und `Nachholen` liest `fenster_grenze_s` (festes Ende, sonst `t_z + max_s`). Keine Abweichung vom ADR-Wortlaut.
+
+**Bei geänderten Regeldaten** bleibt das Fenster aus dem Platz geschlossen und `RegelWechsel.journal_anwenden` gilt unverändert (Neuanlage entfällt, Story 041; Nachweis ist zurückgesetzt).
+
+**Test „geschlossen, kein zweites Öffnen“ (065, `simulationskern_laden_oeffnen_test.gd`).** Bleibt unverändert grün, weil dort kein Fensterzustand im Stand steht (Fenster geschlossen, ein Aufruf von `oeffnen`). Das neue Verhalten belegt `simulationskern_laden_fenster_test.gd` (AC-3). Bestandstests angepasst auf Version 2: `simulationskern_kern_teil_c_test.gd`, `simulationskern_kern_zusammenfuehrung_d_test.gd`.
+
+**Beleg je AC.** AC-1: `test_ac1_platz_traegt_fensterzustand...`, `test_ac1_geschlossenes_fenster...`. AC-2: `test_ac2_journal_marke...`, `test_ac2_journal_eingriff_eines_spaeteren_besuchs...`. AC-3: `test_ac3_oeffnen_beendet...`, `test_ac3_setzt_derselbe_besuch_fort...`. AC-4: `test_ac4_zweiter_kaltstart...`. AC-5: `test_ac5_pruefsumme...`, Migration in `teil_c` (`test_fenster_migration_1_nach_2...`, Version 3 = Bitte aktualisieren, Version 2 ohne `kern` scheitert).
+
+**Review-Nachbesserung (2026-12-19).**
+- BLOCKING behoben: `ZwischenstandAblauf.wiedergeben` beendet ein offenes Fenster (auch eines aus dem Platz) vor einer Marke an dessen Grenze wie `rechnen_bis` (Form a, Log-Index -1). Test erst rot (`fensterenden` war `[[t, 0]]`), dann grün: `test_ac2_fenster_aus_dem_platz_endet_an_der_grenze_vor_einer_spaeteren_marke`.
+- Reihenfolge-Assertion im AC-3-Test ist jetzt eindeutig (`ereignisse == [zielzeit]`, keine Grenzfrage beim Laden).
+- Ein unlesbarer Eintrag `kern` ist Ladegrund `fenster_unlesbar` (`Fenster.zustand_gueltig`, geprüft in `_stand_pruefen`, vor jeder Änderung); getestet mit vier kaputten Formen.
+- Platz-Roundtrip (`PlatzFormat.bauen`, Adapter, Pipeline, `lade_stand_bauen`, Laden): Der Decoder liefert ganze Zahlen (`TYPE_INT`); keine Normalisierung nötig. Test `test_ac1_platz_roundtrip_...`.
+- Fork mit echten Systemen: `simulationskern_laden_fenster_echt_test.gd` (EchterKernAufbau) belegt den Journal-Weg: Zwischenstand, Fenster und Prüfsumme nach Laden gleich dem Live-Eingriff. Der Platz-Weg (Fenster aus dem Platz) läuft nur mit den Testsystemen; der Fork kommt dort nicht vor, weil das Fenster ohne Fork aufgebaut wird.
+
+**Weitere Änderungen mit Quelle.**
+- Fixture `tests/fixtures/simulationskern/kern_regeln.json`: `nachweis_vorlauf_us` 2000 -> 2000000 (GDD simulationskern.md um Z. 498, ADR-0001; Produktionswert `assets/data/regeldaten/kern_klasse_b.json`). Kein Test schrieb den alten Wert fest.
+- Außerhalb von `src/kern`: `src/spielstand/abschnitt_migration.gd` (Migration 1 -> 2, `_fenster`) und `src/spielstand/spielstand.gd` (`lade_stand_bauen` teilt den Abschnitt in `fenster_kern` und `fensterdaten`).
+
+**Abweichungen und offene Punkte.**
+- Story 028 „Fall 2“ über `Kern.laden_starten` nicht zusätzlich belegt (offen).
+- Gesamtsuite nicht gelaufen (Koordinator). Verzeichnisläufe tests/{integration,unit}/simulationskern und tests/{unit,integration}/spielstand: keine Fehler.
+- Kein /code-review und kein /story-done ausgeführt (Rundenlimit); Status daher In Review.
+
 
 ---
 
@@ -88,3 +119,5 @@ Grenzfall, ausdrücklich ausgenommen: Ein Fenster mit verdrängtem Zwischenstand
 
 - Depends on: `production/epics/simulationskern/story-065-laden-mit-oeffnen-stellt-besuch-fest.md` (In Review, AC-2 umformuliert am 2026-12-16; Wirkung hier), ADR-Nachträge ADR-0001 und ADR-0002 vom 2026-12-16 (freigegeben)
 - Unlocks: keine
+
+- **Abschluss (Koordinator, 2026-12-19):** Unabhängiges Review mit einem BLOCKING (Fenstergrenze vor späterer Journal-Marke), behoben und mit rot-grün-Test belegt. Gesamtsuite 3413 Testfälle grün, Exit-Code 0.

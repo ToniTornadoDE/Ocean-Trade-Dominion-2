@@ -66,6 +66,44 @@ func anlegen(t_z_s: int, max_s: int) -> void:
 	_t_ende = -1
 
 
+## Der Fensterzustand für den Platz (Abschnitt `fenster` Version 2, Eintrag `kern`): `[t_z, max_s,
+## letzter_eingriff_s, t_ende]`; ohne offenes Fenster leer.
+func zustand_lesen() -> Array:
+	if not _offen:
+		return []
+	return [_t_z, _max_s, _letzter_eingriff_s, _t_ende]
+
+
+## true, wenn [param werte] ein lesbarer Eintrag `kern` ist: leer oder vier ganze Zahlen mit `t_z` und `max_s`
+## ab 0. Der Kern prüft das vor dem Laden, damit ein beschädigter Eintrag nichts halb verändert.
+static func zustand_gueltig(werte: Array) -> bool:
+	if werte.is_empty():
+		return true
+	if werte.size() != 4:
+		return false
+	for wert: Variant in werte:
+		if typeof(wert) != TYPE_INT:
+			return false
+	return (werte[0] as int) >= 0 and (werte[1] as int) >= 0
+
+
+## Baut das Fenster aus dem Eintrag `kern` des Platzes ([method zustand_lesen]) wieder auf. Ein leerer Eintrag
+## lässt das Fenster geschlossen. Gibt false zurück, wenn der Eintrag weder leer ist noch vier ganze Zahlen mit
+## `t_z` und `max_s` ab 0 trägt; das Fenster bleibt dann unverändert.
+func zustand_setzen(werte: Array) -> bool:
+	if not zustand_gueltig(werte):
+		return false
+	if werte.is_empty():
+		_offen = false
+		return true
+	_offen = true
+	_t_z = werte[0] as int
+	_max_s = werte[1] as int
+	_letzter_eingriff_s = werte[2] as int
+	_t_ende = werte[3] as int
+	return true
+
+
 ## Zahl der Aufrufe von [method oeffnen] seit dem Anlegen dieser Instanz, auch der wirkungslosen (Beobachtung).
 func oeffnen_aufrufe() -> int:
 	return _oeffnen_aufrufe

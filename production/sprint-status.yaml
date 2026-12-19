@@ -3393,8 +3393,8 @@ stories:
     name: "Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit"
     file: "production/epics/simulationskern/story-067-laden-baut-nachweis-fenster-wieder-auf.md"
     priority: nice-to-have
-    status: ready-for-dev
+    status: done
     owner: ""
     estimate_days: 2
-    blocker: "S21-07, Bahn K, Nachrücker; nach simulationskern-065 und simulationskern-064 (Bahn)"
-    completed: ""
+    blocker: ""
+    completed: "2026-12-19"

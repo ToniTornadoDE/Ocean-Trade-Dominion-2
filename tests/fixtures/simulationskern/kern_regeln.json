@@ -18,7 +18,7 @@
 		"zuletzt_aktiv_takt_s": "60",
 		"eingriffe_nachweis_max": "3",
 		"investitionen_nachweis_max": "2",
-		"nachweis_vorlauf_us": "2000",
+		"nachweis_vorlauf_us": "2000000",
 		"vorlauf_anteil": "50",
 		"kontroll_anteil_min": "25"
 	}

@@ -157,8 +157,11 @@ func grenze_fragen() -> int:
 ## neu an, unmittelbar bevor er wirkt (Ereignisse und frühere Kommandos der Sekunde sind gelaufen).
 ## Das Fenster beginnt mit dem Wert der Marke, nie mit dem aktuellen Klasse-B-Wert. Danach geht jeder Eintrag
 ## wie in [method JournalWiedergabe.anwenden] ins Log und in die Warteschlange. Gibt die Zahl der
-## angewendeten Einträge zurück; wie dort bricht eine Lücke oder ein nicht planbares Kommando ab.
-func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int) -> int:
+## angewendeten Einträge zurück; wie dort bricht eine Lücke oder ein nicht planbares Kommando ab. Ein
+## beschädigter Eintrag beendet die Auswahl; [param loeschen_ab] erhält dann seinen Log-Index (wie in
+## [method JournalWiedergabe.anwenden]).
+func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, journal_basis: int,
+		loeschen_ab: Callable = Callable()) -> int:
 	var stopp: Array[int] = []
 	var angewendet: int = 0
 	for eintrag: JournalWiedergabe.Eintrag in JournalWiedergabe.auswaehlen(eintraege, log_ende, journal_basis, stopp):
@@ -167,16 +170,24 @@ func wiedergeben(eintraege: Array[JournalWiedergabe.Eintrag], log_ende: int, jou
 		var eingriff: bool = kommando.besitzer == KommandoDienst.BESITZER_SPIELER \
 				and kommando.eingriff_id != Kennungen.KEIN_EINGRIFF and not kommando.verworfen
 		if kommando.nutzdaten.has(NUTZ_MARKE):
+			# Wie live in [method rechnen_bis]: Liegt die Grenze eines offenen Fensters (auch eines aus dem Platz)
+			# vor der Marke, endet es dort (Form a, Log-Index -1) und nicht erst an der Marke.
+			var grenze: int = fenster_grenze_s()
+			if grenze >= 0 and grenze <= kommando.zeitstempel:
+				_verlauf.lauf.bis(grenze)
+				fenster_beenden(grenze)
 			_verlauf.lauf.bis(kommando.zeitstempel)
 			_zwischenstand_anlegen(kommando.zeitstempel, eintrag.log_index, int(kommando.nutzdaten[NUTZ_MARKE]))
 		if eingriff:
 			_besuch.eingriff_merken(kommando.zeitstempel)
 			_fenster.eingriff_melden(kommando.zeitstempel)
 		if not _dienst.kommando_wiedergeben(kommando, eintrag.log_index):
-			break
+			return angewendet
 		if not _verlauf.lauf.kommando_einreihen(KommandoLog.kopiere_kommando(kommando), eintrag.log_index):
-			break
+			return angewendet
 		angewendet += 1
+	if stopp[0] >= 0 and loeschen_ab.is_valid():
+		loeschen_ab.call(stopp[0])
 	return angewendet
 
 

@@ -34,8 +34,9 @@ const LOG_VERSION: int = 2
 ## Schlüssel, unter dem der Platz die Fensterdaten des Nachweises trägt (Wertbaum, siehe
 ## [method NachweisPort.fensterdaten_lesen]); [method Spielstand.lade_stand_bauen] liest ihn.
 const FENSTER_SCHLUESSEL: StringName = &"fenster"
-## Version des Platz-Abschnitts `fenster` (Story 055 AC-B5): ein Wertbaum-Dictionary des Nachweises.
-const FENSTER_VERSION: int = 1
+## Version des Platz-Abschnitts `fenster`: ab 2 (Story 067) `{kern: [t_z, max_s, letzter_eingriff_s, t_ende],
+## nachweis: <Fensterdaten des Nachweises>}`; Version 1 war nur der Wertbaum des Nachweises (Story 055 AC-B5).
+const FENSTER_VERSION: int = 2
 ## Grund in [member KernStatus.grund], wenn ein anderer Tab eine höhere Generation hält (Story 031).
 const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 
@@ -1464,14 +1465,18 @@ func _nachhol_sichern(zeit_s: int) -> void:
 	_laden_holen().platz_sichern(abschnitte, kopf, log_ende)
 
 
-# Der Abschnitt `fenster` des Platzes (Story 055 AC-B5): die Fensterdaten des Nachweises, soweit er welche liefert.
-# Ohne Nachweis oder ohne Daten (null) fehlt der Abschnitt; ein Platz ohne ihn lädt wie bisher.
+# Der Abschnitt `fenster` des Platzes, Version 2 (Story 067): `kern` ist der Fensterzustand des Kerns (leer ohne
+# offenes Fenster), `nachweis` die opaken Fensterdaten des Nachweises (leere Liste, wenn er keine liefert). Der
+# Abschnitt fehlt nur, wenn weder ein offenes Fenster noch Fensterdaten vorliegen; ein Platz ohne ihn lädt wie bisher.
 func _fenster_abschnitt_anhaengen(abschnitte: Dictionary) -> void:
-	if _nachweis == null:
+	var daten: Variant = _nachweis.fensterdaten_lesen() if _nachweis != null else null
+	var zustand: Array = _fenster.zustand_lesen() if _fenster != null else []
+	if not daten is Dictionary and zustand.is_empty():
 		return
-	var daten: Variant = _nachweis.fensterdaten_lesen()
-	if daten is Dictionary:
-		abschnitte[String(FENSTER_SCHLUESSEL)] = (daten as Dictionary).duplicate(true)
+	abschnitte[String(FENSTER_SCHLUESSEL)] = {
+		"kern": zustand,
+		"nachweis": (daten as Dictionary).duplicate(true) if daten is Dictionary else [],
+	}
 
 
 # Der Abschnitt `log` des Platzes: die Kommandos von [param beginn] bis [param ende] (ausschließlich) als Wertbaum.
@@ -1685,6 +1690,18 @@ func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
 		_besuch.laden(ergebnis.zuletzt_aktiv, letzter_eingriff_s)
 		_besuch_setzt_fort = not _besuch.ist_oeffnen(_uhr.jetzt_s())
 		_zuletzt_aktiv_geladen_s = ergebnis.zuletzt_aktiv
+	# Das Fenster baut der Kern in Schritt 7 aus dem Platz auf; bei geänderten Regeldaten bleibt es geschlossen
+	# (Nachweis zurückgesetzt, Story 041). Zielzeit und Öffnen folgen erst nach der Wiedergabe (Schritt 11).
+	if _fenster != null and not _regeln_gewechselt:
+		_fenster.zustand_setzen(stand.fenster_kern)
+
+
+# Schritt 11, nach der Wiedergabe des Journals (Story 067, ADR-0001 Entscheidung 3): die bestätigte Zielzeit an das
+# offene Fenster, dann das Feststellen des Öffnens. Erst danach fragt der Kern die Grenze und holt nach.
+func _laden_nach_wiedergabe() -> void:
+	var ergebnis: LadeErgebnis = _laden.ergebnis() if _laden != null else null
+	if ergebnis == null:
+		return
 	if _fenster != null:
 		_fenster.zielzeit_uebernehmen(ergebnis.zielzeit)
 	_laden_oeffnen_feststellen()
@@ -1692,12 +1709,10 @@ func _laden_zeiten_uebernehmen(stand: LadeStand) -> void:
 
 # Ein Laden ist ein Weg des Öffnens (Story simulationskern/065, Besuch.oeffnen_feststellen): Liegt die Uhr mindestens
 # `besuch_pause_s` nach `zuletzt_aktiv`, beginnt ein neuer Besuch und `zuletzt_aktiv` wird geschrieben. Danach
-# wird `Fenster.oeffnen` mit der Zielzeit gerufen, nach zielzeit_uebernehmen und dem Neubau des Fensterzustands.
-# VORLÄUFIG ohne Wirkung auf das Fenster: Der Kern hält den Zustand des Fensters (t_z, fenster_max_s, letzter
-# Eingriff) nicht im Platz; nach dem Neubau ist es geschlossen, und `Fenster.oeffnen` kehrt dann ohne Schreiben der
-# Zielzeit zurück. Offen bis zur Entscheidung, wie der Fensterzustand den Platz erreicht. Die Besuchsgrenze setzt
-# danach _besuch_log_beginn_ableiten (das Log ist hier noch leer). Eine ungültige Uhr schreibt nichts; setzt
-# derselbe Besuch fort, geschieht nichts.
+# wird `Fenster.oeffnen` mit der Zielzeit gerufen, nach der Wiedergabe, `zielzeit_uebernehmen` und dem Aufbau des
+# Fensters aus dem Platz (Story 067): Ein offenes Fenster endet an der Zielzeit. Die Besuchsgrenze setzt
+# _besuch_log_beginn_ableiten schon in Schritt 7. Eine ungültige Uhr schreibt nichts; setzt derselbe Besuch fort,
+# geschieht nichts.
 func _laden_oeffnen_feststellen() -> void:
 	if _besuch == null or _besuch_setzt_fort:
 		return
@@ -1756,6 +1771,8 @@ func _stand_pruefen(stand: LadeStand) -> StringName:
 	var zeit: int = stand.kopf.spielzeit_s
 	if not Spielzeit.ist_gueltig(zeit) or zeit < _spielzeit.sekunden():
 		return &"spielzeit_ungueltig"
+	if not Fenster.zustand_gueltig(stand.fenster_kern):
+		return &"fenster_unlesbar"
 	for modul: Fachsystem in _geordnet:
 		var schluessel: String = String(modul.schluessel())
 		if not stand.abschnitte.has(schluessel):
@@ -1782,9 +1799,14 @@ func _nachholen_beginnen() -> void:
 		if _regeln_gewechselt:
 			RegelWechsel.journal_anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
 					_dienst, _lauf, _log, _geordnet, _nachweis, _stand.loeschen_ab, _fenster_t_z_offen())
+		elif _zwischenstand != null:
+			# Wertet die Marke `zwischenstand_hier` aus wie live (Story 067, B11-F); fragt die Grenze nicht.
+			_zwischenstand.wiedergeben(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
+					_stand.loeschen_ab)
 		else:
 			JournalWiedergabe.anwenden(_stand.eintraege, _stand.log_ende, _stand.kopf.journal_basis,
 					_dienst, _lauf, _stand.loeschen_ab)
+		_laden_nach_wiedergabe()
 	_nachholen_gestartet = true
 	_scheiben_geplant = -1
 	_strom_bemessen()

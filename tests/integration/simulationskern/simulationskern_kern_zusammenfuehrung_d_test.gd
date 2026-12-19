@@ -219,7 +219,7 @@ func test_ac_b15_spielstand_fuellt_fensterdaten_im_lade_stand() -> void:
 	var ergebnis: LadePipeline.Ergebnis = LadePipeline.Ergebnis.new()
 	ergebnis.platz = LadePipeline.GelesenerPlatz.new()
 	ergebnis.migration = AbschnittMigration.Ergebnis.new()
-	ergebnis.migration.abschnitte = {Kern.FENSTER_SCHLUESSEL: {"auftraege": [[3, 4]]}}
+	ergebnis.migration.abschnitte = {Kern.FENSTER_SCHLUESSEL: {"kern": [], "nachweis": {"auftraege": [[3, 4]]}}}
 	var stand: LadeStand = Spielstand.new().lade_stand_bauen(ergebnis)
 	assert_dict(stand.fensterdaten as Dictionary).is_equal({"auftraege": [[3, 4]]})
 	ergebnis.migration.abschnitte = {}
