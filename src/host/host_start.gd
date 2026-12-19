@@ -21,6 +21,7 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	if e == null or e.kern == null or e.fehler != &"":
 		return false
 	Startweg.vor_start(e.kern)
+	e.startweg_vor_aufrufe += 1
 	for system: Fachsystem in systeme:
 		e.kern.modul_registrieren(system)
 	_wirtschaft_anmelden(e.kern, systeme)
@@ -28,6 +29,7 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	if not e.kern.starten():
 		_fehler_setzen(e, FEHLER_KERN_START, fehler_senke)
 		return false
+	e.startweg_nach_aufrufe += 1
 	if not Startweg.nach_start(e.kern, welt):
 		_fehler_setzen(e, FEHLER_STARTWEG, fehler_senke)
 		return false

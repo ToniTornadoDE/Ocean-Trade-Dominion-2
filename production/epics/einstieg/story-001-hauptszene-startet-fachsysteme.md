@@ -1,12 +1,12 @@
 # Story 001: Hauptszene startet die Fachsysteme
 
 > **Epic**: Einstieg
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-16 (angelegt durch producer, S21-A1, `/create-stories einstieg`; Befunde B2, B23, B32)
+> **Last Updated**: 2026-12-17 (dev-story: Umsetzung, Blocker scheiben_werte.json; angelegt durch producer, S21-A1, `/create-stories einstieg`; Befunde B2, B23, B32)
 
 ## Context
 
@@ -27,10 +27,10 @@ Heute setzt kein Produktionscode `Host.Eingaben.systeme_starten` (`src/host/host
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Produktionsaufrufer.** Beim Laden der Hauptszene (`run/main_scene`) baut der Host die `Host.Eingaben` mit den Regeldaten-, Vorgaben-, Stellschrauben-, Darstellungs- und Hausfarben-Texten aus den Dateien unter `res://assets/data/`, setzt `systeme_starten = true` und ruft `Host.starten` genau einmal. Kein Code unter `src/` außer dieser Stelle setzt `systeme_starten`; der Doc-Kommentar in `host.gd` nennt die neue Stelle.
-- [ ] **AC-2 Start über die Hauptszene (B2, B23).** Ein Integrationstest instanziiert `src/host/host.tscn` headless (FakeAdapter, Fake-Uhr) und belegt: Jede Stelle der `Kern.SYSTEMORDNUNG` ist angemeldet, `Kern.starten` lief, `Startweg.vor_start` und `nach_start` liefen je genau einmal, und E bleibt nach mindestens 10 Scheiben 0.
-- [ ] **AC-3 Echter Kern (B32).** Ein Test ruft `HostSysteme.bauen` mit dem `LadeBefund` der echten Regeldaten und startet damit einen echten `Kern` (keinen Fake): `Kern.starten` nimmt alle Systeme an, und nach dem Start meldet kein System ein Ereignis vor der Laufzeit (insbesondere kein `wirtschaft_flotte_zeit`).
-- [ ] **AC-4 Startfehler.** Sind die Regeldaten beschädigt (Klasse-A-Verstoß), baut die Hauptszene keine Systeme, ruft weder `Kern.starten` noch den Startweg, und `Host.startmeldung` trägt den Wortlaut „Spieldaten beschädigt“; der Speicher bleibt unberührt.
+- [x] **AC-1 Produktionsaufrufer.** Beim Laden der Hauptszene (`run/main_scene`) baut der Host die `Host.Eingaben` mit den Regeldaten-, Vorgaben-, Stellschrauben-, Darstellungs- und Hausfarben-Texten aus den Dateien unter `res://assets/data/`, setzt `systeme_starten = true` und ruft `Host.starten` genau einmal. Kein Code unter `src/` außer dieser Stelle setzt `systeme_starten`; der Doc-Kommentar in `host.gd` nennt die neue Stelle.
+- [x] **AC-2 Start über die Hauptszene (B2, B23).** Ein Integrationstest instanziiert `src/host/host.tscn` headless (FakeAdapter, Fake-Uhr) und belegt: Jede Stelle der `Kern.SYSTEMORDNUNG` ist angemeldet, `Kern.starten` lief, `Startweg.vor_start` und `nach_start` liefen je genau einmal, und E bleibt nach mindestens 10 Scheiben 0.
+- [x] **AC-3 Echter Kern (B32).** Ein Test ruft `HostSysteme.bauen` mit dem `LadeBefund` der echten Regeldaten und startet damit einen echten `Kern` (keinen Fake): `Kern.starten` nimmt alle Systeme an, und nach dem Start meldet kein System ein Ereignis vor der Laufzeit (insbesondere kein `wirtschaft_flotte_zeit`).
+- [x] **AC-4 Startfehler.** Sind die Regeldaten beschädigt (Klasse-A-Verstoß), baut die Hauptszene keine Systeme, ruft weder `Kern.starten` noch den Startweg, und `Host.startmeldung` trägt den Wortlaut „Spieldaten beschädigt“; der Speicher bleibt unberührt.
 
 ---
 
@@ -56,6 +56,7 @@ Heute setzt kein Produktionscode `Host.Eingaben.systeme_starten` (`src/host/host
 
 - `src/host/host.gd` (`_ready`, Bau der `Eingaben` aus Dateien, Doc-Kommentar zu `systeme_starten`)
 - `tests/integration/einstieg/einstieg_produktionsstart_test.gd` (neu)
+- `src/host/host_scheiben.gd` (`Werte.laden`, `Werte.aus_text`)
 
 ---
 
@@ -65,7 +66,7 @@ Heute setzt kein Produktionscode `Host.Eingaben.systeme_starten` (`src/host/host
 **Required evidence**:
 - Integration: `tests/integration/einstieg/einstieg_produktionsstart_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Test vorhanden und grün (11 Fälle); Screenshot-Nachweis `production/qa/evidence/einstieg-001-hauptszene-evidence.md`
 
 ---
 
@@ -80,3 +81,23 @@ Heute setzt kein Produktionscode `Host.Eingaben.systeme_starten` (`src/host/host
 - Depends on: `production/epics/host/story-026-spielstart-mit-echten-systemen-und-regeldaten.md` (Complete)
 - Wartet in Sprint 21 auf: host/027 und engpass/037 (gleiche Bahn E, `src/host/**`), keine fachliche Abhängigkeit
 - Unlocks: Stories 002, 003, 006
+
+---
+
+## Completion Notes (dev-story, 2026-12-17)
+
+- `Host._ready` ruft `produktions_eingaben()` (setzt als einzige Stelle in `src/` `systeme_starten = true`), den Haken `eingaben_anpassen` (nur Tests) und genau einmal `starten`. Ein von Hand verdrahteter Host (`_kern != null`) und ein zweites `_ready` starten nicht. Ergebnis: `start_ergebnis()`.
+- Speicher im Spiel: `SpeicherBruecke` über dem Spielstand des Starts (ohne Gründung). Laden und Gründung verdrahtet Story 002.
+- `host_werte_roh` bleibt leer (sonst setzt `HostTakt` `Engine.max_fps`); offen für den Einstieg.
+- **Behoben (Freigabe Koordinator):** `assets/data/host/scheiben_werte.json` angelegt, Block `klasse_b` wie die Fixture. Abgleich per Grep: `frame_us` 16667, `render_us` 6000, `render_leer_us` 1000 (ADR-0003 §4), `reserve_us` 2000, `budget_min_us` 2000, `budget_max_us` 10000 (GDD simulationskern, Tuning Knobs, Platzhalter). Keine Abweichung. Offen: Werte sind Spike-Platzhalter.
+- Export-Presets (`export_presets.cfg`, nur gelesen): Web-Presets 1 und 2 nutzen `export_filter="all_resources"` ohne Ausschluss von `assets/*`; Preset 3 (Testbau) ebenfalls `all_resources`, sein `include_filter` nennt nur `assets/data/regeldaten/*.json`. JSON-Dateien sind in Godot 4 importierte Ressourcen und gehen bei `all_resources` mit. Aus der Konfiguration gelesen, nicht per Export geprüft: ein echter Web-Export mit Blick in die PCK bleibt offen.
+- `assets/data/darstellung/hausfarben.json` fehlt; leerer Text ist erlaubt (Protokoll Stufe 6).
+- Nachweis AC-2 `nach_start`: Fracht-Wegplan hält die Welt des Befunds; `vor_start`: Plan `ereignisse` genau einmal angemeldet.
+- Screenshot-Nachweis (Koordinator, 2026-12-19): Chromium, Spieler-Export, graue Hauptszene ohne Startfehler in der Konsole; `production/qa/evidence/einstieg-001-hauptszene-evidence.md`. Gesamtsuite 3383 Testfälle grün, Exit-Code 0.
+- **Review-Nacharbeit (2026-12-17):**
+  - `host_werte_roh` (`assets/data/host/host_werte.json`) geht jetzt in `produktions_eingaben()`; der `HostTakt` läuft im Spiel (ADR-0003 §5). Tests setzen `max_fps_schnittstelle` auf die Fake-Klasse und stellen `Engine.max_fps` im `after_test` zurück.
+  - Fehlt Regeldaten, Vorgaben, Stellschrauben oder Darstellung, scheitert der Start mit `Host.FEHLER_DATEI_FEHLT` und `fehler_grund` „Datei fehlt: <pfad>“, ohne `Kern` und ohne die Meldung „Spieldaten beschädigt“.
+  - `Ergebnis.startweg_vor_aufrufe` und `startweg_nach_aufrufe` (Diagnose, ohne Wirkung) belegen `vor_start` und `nach_start` je genau einmal.
+  - Der Test zu „genau einmal“ ruft `host._ready()` direkt ein zweites Mal.
+  - Der Defekt `welt` -> `weltx` ist belegt: Fehlerart `daten_beschaedigt`, `verstoss` gesetzt.
+  - Export (Koordinator geprüft): Der Spieler-Export (PCK) enthält alle JSON-Dateien unter `assets/data`. Kein Befund.

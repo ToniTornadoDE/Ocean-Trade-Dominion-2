@@ -55,7 +55,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | Hauptszene startet die Fachsysteme | Integration | Ready | ADR-0003 |
+| 001 | Hauptszene startet die Fachsysteme | Integration | Complete | ADR-0003 |
 | 002 | Eigener Abschnitt `einstieg` und Ladebeginn im Produktionsstart | Integration | Ready | ADR-0002 |
 | 003 | Ladebildschirm bis zum Ladeergebnis | UI | Ready | ADR-0007 |
 | 004 | Verteilung L1 bis L10 nach Tab oder App | Logic | Ready | ADR-0002 |

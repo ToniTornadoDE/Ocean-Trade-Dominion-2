@@ -19,6 +19,17 @@ extends Node
 ## Priorität des Hosts. Darstellungsknoten behalten die Standardpriorität 0 oder höher.
 const HOST_PRIORITAET: int = -1000
 
+## Pfade der Regeldaten-Texte, die [method produktions_eingaben] liest (ADR-0003 §2: Dateizugriff nur im Host).
+const PFAD_REGELDATEN: String = "res://assets/data/regeldaten/regeldaten.json"
+const PFAD_VORGABEN: String = "res://assets/data/stellschrauben/vorgaben.json"
+const PFAD_STELLSCHRAUBEN: String = "res://assets/data/stellschrauben/stellschrauben.json"
+const PFAD_DARSTELLUNG: String = "res://assets/data/darstellung/weltkarte.json"
+const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
+const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
+## Fehlerart: Eine Pflichtdatei der Hauptszene fehlt ([member Ergebnis.fehler_grund]: "Datei fehlt: <pfad>").
+## Das ist ein Ladefehler des Builds, kein Verstoß der Regeldaten; die Meldung "Spieldaten beschädigt" bleibt aus.
+const FEHLER_DATEI_FEHLT: StringName = &"datei_fehlt"
+
 ## Wörtliche Meldung bei einem Verstoß der Klasse A (Weltdaten GDD, ADR-0004 Abschnitt 5).
 const MELDUNG_DATEN_BESCHAEDIGT: String = "Spieldaten beschädigt. Dein Spielstand ist unberührt. Hilft neu laden nicht, behebt es ein Update."
 ## Fehlerart: Regeldaten mit Verstoß in Klasse A.
@@ -111,8 +122,9 @@ class Eingaben extends RefCounted:
 	## `func() -> int` in ms für den Zähler sichtbarer Zeit; ungültig heißt `Time.get_ticks_msec`.
 	var sichtbar_uhr_ms: Callable = Callable()
 	## `true`: Der Host baut die Fachsysteme aus dem [LadeBefund] ([HostSysteme]) und startet sie über
-	## [HostStart] (host/026), das ist der echte Spielstart. `false` (Vorgabe, bis der Einstieg es setzt):
-	## Der Host ruft weder Systeme noch `Kern.starten`; ältere Tests der Verdrahtung brauchen das.
+	## [HostStart] (host/026), das ist der echte Spielstart. `false` (Vorgabe): Der Host ruft weder Systeme noch
+	## `Kern.starten`; ältere Tests der Verdrahtung brauchen das. Einzige Stelle in `src/`, die es auf `true` setzt:
+	## [method produktions_eingaben] (einstieg/001), gerufen von [method _ready] beim Laden der Hauptszene.
 	var systeme_starten: bool = false
 
 
@@ -147,6 +159,9 @@ class Ergebnis extends RefCounted:
 	var brennpunkte_regeln: BrennpunkteRegeln = null
 	## Regeln von Ereignisse (dieselbe Instanz wie in `befund`); `null`, wenn der Abschnitt fehlt.
 	var ereignis_regeln: EreignisRegeln = null
+	## Wie oft [HostStart] [method Startweg.vor_start] und [method Startweg.nach_start] rief (Diagnose, ohne Wirkung).
+	var startweg_vor_aufrufe: int = 0
+	var startweg_nach_aufrufe: int = 0
 	## Meldungen des Laders, die den Start nicht blockieren (dieselbe Liste wie in `befund`).
 	var protokoll: Array[Verstoss] = []
 	## Drosselung, falls [member Eingaben.drossel_werte] gesetzt war; sonst `null`.
@@ -167,7 +182,15 @@ class Ergebnis extends RefCounted:
 	var sichtbare_zeit: HostSichtbareZeit = null
 
 
+## Haken für Tests der Hauptszene: `func(eingaben: Eingaben) -> void`. [method _ready] ruft ihn nach dem Bau der
+## Produktions-Eingaben und vor [method starten]; so ersetzt ein Test Uhr, Speicher und Kern-Fabrik, ohne `_ready`
+## zu umgehen. Der Haken muss vor `add_child` gesetzt sein. Produktionscode setzt ihn nicht.
+var eingaben_anpassen: Callable = Callable()
+
 var _kern: Kern
+## Ergebnis des Starts aus [method _ready]; `null` vor dem Start und wenn der Host von Hand verdrahtet wurde.
+var _start_ergebnis: Ergebnis = null
+var _ready_gelaufen: bool = false
 var _startmeldung: String = ""
 var _scheiben: HostScheiben
 ## Zeitstempel der vorigen Iteration in Mikrosekunden; -1 bis zur ersten Iteration.
@@ -190,6 +213,54 @@ var _akku: HostAkku = null
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
 func _init() -> void:
 	process_priority = HOST_PRIORITAET
+
+
+## Startet beim Laden der Hauptszene genau einmal: baut [method produktions_eingaben] und ruft [method starten]
+## (einstieg/001, AC-1). Ein Host, der schon von Hand verdrahtet ist ([method verdrahten]), startet nicht noch einmal;
+## ein zweites `_ready` nach erneutem Einhängen auch nicht. Das Ergebnis liefert [method start_ergebnis].
+func _ready() -> void:
+	if _ready_gelaufen or _kern != null:
+		return
+	_ready_gelaufen = true
+	var eingaben: Eingaben = produktions_eingaben()
+	if eingaben_anpassen.is_valid():
+		eingaben_anpassen.call(eingaben)
+	var fehlt: String = _fehlende_pflichtdatei(eingaben)
+	if fehlt != "":
+		_start_ergebnis = Ergebnis.new()
+		_start_ergebnis.fehler_grund = "Datei fehlt: %s" % fehlt
+		_fehler_setzen(_start_ergebnis, FEHLER_DATEI_FEHLT)
+		return
+	_start_ergebnis = starten(eingaben)
+
+
+## Baut die Eingaben des echten Spielstarts aus den Dateien unter `res://assets/data/`: Regeldaten, Vorgaben,
+## Stellschrauben, Darstellung, Hausfarben, Scheibenwerte und die Klasse-B-Datei des Kerns ([method HostKlasseB.laden]).
+## Setzt [member Eingaben.systeme_starten] auf `true`; kein anderer Produktionscode tut das. Fehlt eine Datei, bleibt
+## der Text leer und [method starten] meldet den Fehler (fehlende Hausfarben sind nur ein Protokolleintrag).
+## Der Speicher ist die [SpeicherBruecke] über dem Spielstand des Starts; Laden und Gründung verdrahtet Story 002.
+## `host_werte_roh` ist gesetzt, damit der [HostTakt] im Spiel läuft (ADR-0003 §5); Tests ersetzen
+## [member Eingaben.max_fps_schnittstelle], damit `Engine.max_fps` unberührt bleibt.
+func produktions_eingaben() -> Eingaben:
+	var e: Eingaben = Eingaben.new()
+	e.regeldaten_roh = _datei_lesen(PFAD_REGELDATEN)
+	e.vorgaben_roh = _datei_lesen(PFAD_VORGABEN)
+	e.stellschrauben_roh = _datei_lesen(PFAD_STELLSCHRAUBEN)
+	e.darstellung_roh = _datei_lesen(PFAD_DARSTELLUNG)
+	e.hausfarben_roh = _datei_lesen(PFAD_HAUSFARBEN)
+	e.kern_klasse_b_roh = HostKlasseB.laden()
+	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
+	e.scheiben_werte = HostScheiben.Werte.laden()
+	var stand: Spielstand = Spielstand.new()
+	e.spielstand_fabrik = func() -> Spielstand: return stand
+	e.speicher = SpeicherBruecke.new(stand, null, _module_des_kerns)
+	e.systeme_starten = true
+	return e
+
+
+## Ergebnis des Starts aus [method _ready]; `null`, solange `_ready` nicht lief.
+func start_ergebnis() -> Ergebnis:
+	return _start_ergebnis
 
 
 ## Übergibt Kern und Scheiben. [param kern] und [param scheiben] dürfen nicht `null` sein; die
@@ -555,6 +626,33 @@ func _anmelden(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 		nachweis_anmelden(e, eingaben.nachweis)
 	if not e.spielstand.anmeldefehler().is_empty():
 		_fehler_setzen(e, FEHLER_ANMELDUNG)
+
+
+# Pfad der ersten fehlenden Pflichtdatei (Regeldaten, Vorgaben, Stellschrauben, Darstellung); leer, wenn alle da sind.
+func _fehlende_pflichtdatei(e: Eingaben) -> String:
+	if e.regeldaten_roh == "":
+		return PFAD_REGELDATEN
+	if e.vorgaben_roh == "":
+		return PFAD_VORGABEN
+	if e.stellschrauben_roh == "":
+		return PFAD_STELLSCHRAUBEN
+	if e.darstellung_roh == "":
+		return PFAD_DARSTELLUNG
+	return ""
+
+
+# Text der Datei; leer, wenn sie fehlt.
+func _datei_lesen(pfad: String) -> String:
+	if not FileAccess.file_exists(pfad):
+		return ""
+	return FileAccess.get_file_as_string(pfad)
+
+
+# Module des Kerns für die SpeicherBruecke; sie stehen erst nach `Kern.starten` fest.
+func _module_des_kerns() -> Array[Fachsystem]:
+	if _kern == null:
+		return []
+	return _kern.module_in_ordnung()
 
 
 func _protokoll_warnen(v: Verstoss) -> void:

@@ -1,0 +1,12 @@
+{
+	"version": 1,
+	"_doku": "Klasse B des Hosts, Scheibenbudget (ADR-0003 §4, GDD simulationskern Tuning Knobs): ausserhalb der Regeldaten-Version, aendert weder Zustand noch Pruefsumme. Zahlen als Text. Alle Werte vorlaeufig (Spike), nicht gemessen.",
+	"klasse_b": {
+		"frame_us": "16667",
+		"render_us": "6000",
+		"render_leer_us": "1000",
+		"reserve_us": "2000",
+		"budget_min_us": "2000",
+		"budget_max_us": "10000"
+	}
+}

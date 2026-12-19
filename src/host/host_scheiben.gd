@@ -45,6 +45,35 @@ class Werte extends RefCounted:
 	const SCHLUESSEL: Array[StringName] = [&"frame_us", &"render_us", &"render_leer_us", &"reserve_us", &"budget_min_us", &"budget_max_us"]
 
 
+	## Pfad der Klasse-B-Datei des Scheibenbudgets (Block `klasse_b`, Zahlen als Text, ADR-0004 §2).
+	const PFAD: String = "res://assets/data/host/scheiben_werte.json"
+
+
+	## Liest [constant PFAD]; `null`, wenn die Datei fehlt oder ungültig ist. Der Host meldet das als Startfehler.
+	static func laden() -> Werte:
+		if not FileAccess.file_exists(PFAD):
+			return null
+		return aus_text(FileAccess.get_file_as_string(PFAD))
+
+
+	## Baut die Werte aus dem Text der Datei; `null` bei ungültigem JSON, fehlendem Block `klasse_b` oder
+	## ungültigem Wert (siehe [method aus_dictionary]). Ganzzahlen stehen als Text und gehen über [Ganzzahl].
+	static func aus_text(roh: String) -> Werte:
+		var json: JSON = JSON.new()
+		if json.parse(roh) != OK or not (json.data is Dictionary):
+			return null
+		var block: Variant = (json.data as Dictionary).get("klasse_b")
+		if not (block is Dictionary):
+			return null
+		var d: Dictionary = {}
+		for schluessel: StringName in SCHLUESSEL:
+			var g: GanzzahlErgebnis = Ganzzahl.lesen((block as Dictionary).get(String(schluessel)))
+			if not g.ok:
+				return null
+			d[schluessel] = g.wert
+		return aus_dictionary(d)
+
+
 	## Baut die Werte aus [param d] (Schlüssel als [StringName] auf Ganzzahl, geprüft vom Lader).
 	## Liefert `null`, wenn ein Feld fehlt, keine Ganzzahl ist, negativ ist, `reserve_us`
 	## unter [constant HostScheiben.RESERVE_MIN_US] liegt oder `budget_min_us` über `budget_max_us`.
