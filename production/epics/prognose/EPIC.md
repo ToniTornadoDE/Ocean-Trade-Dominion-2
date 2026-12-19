@@ -64,8 +64,8 @@ Keine.
 | 001 | Modulhülle, PrognosePort und Fork-Leser | Integration | Complete | ADR-0006, ADR-0005, ADR-0001 |
 | 002 | Stellschrauben der Klasse B und Ladeprüfung | Logic | Ready | ADR-0004 |
 | 003 | prognose_seed nach der GDD-Formel | Logic | Ready | ADR-0005, ADR-0001, ADR-0006 |
-| 004 | Formeln erl, be, delta und basis_m | Logic | Ready | ADR-0005, ADR-0001 |
-| 005 | Formel stufe | Logic | Ready | ADR-0005, ADR-0001 |
+| 004 | Formeln erl, be, delta und basis_m | Logic | Complete | ADR-0005, ADR-0001 |
+| 005 | Formel stufe | Logic | Complete | ADR-0005, ADR-0001 |
 | 006 | lohnt_ab und Lesesicht je Kandidat | Logic | Ready | ADR-0005, ADR-0006 |
 | 007 | Kandidaten annehmen und filtern | Logic | Ready | ADR-0006 |
 | 008 | Forks eines Laufs anlegen | Logic | Ready | ADR-0006, ADR-0005, ADR-0001 |
