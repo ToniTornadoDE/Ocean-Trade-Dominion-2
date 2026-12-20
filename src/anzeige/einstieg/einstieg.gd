@@ -48,6 +48,7 @@ var _uebernommen: bool = false
 var _welt_gescheitert: bool = false
 var _wartender_code: StringName = &""
 var _wartet_auf_anzeigeart: bool = false
+var _teil2_bedingung: Teil2Bedingung = null
 
 ## Quelle von Tab oder App, `func() -> bool` (`true` in der App); der Host setzt sie aus der Anzeigeart des Spielstands.
 ## Gilt für das Ladeergebnis und überschreibt dann [member ist_app]. Ohne gültige Quelle bleibt [member ist_app].
@@ -226,6 +227,19 @@ func gruendungsblatt_oeffnen() -> bool:
 	_bildschirm = Verteilung.Bildschirm.GRUENDUNGSBLATT
 	bildschirm_gewechselt.emit(_bildschirm)
 	return true
+
+
+## Baut die Startbedingung von Teil 2 (einstieg/009) mit [member fortschritt], [member nachweis_schliesszeiten] und dem
+## Zustand dieses Einstiegs (Bereit). Der Einstieg hält die Instanz und baut sie nur einmal; weitere Aufrufe liefern
+## dieselbe (die [param quellen] des ersten Aufrufs gelten). Liefert `null` mit Fehlermeldung, wenn eins von beiden fehlt.
+func teil2_bedingung_bauen(quellen: Teil2Quellen) -> Teil2Bedingung:
+	if _teil2_bedingung != null:
+		return _teil2_bedingung
+	if fortschritt == null or nachweis_schliesszeiten == null:
+		push_error("Einstieg: Teil 2 braucht fortschritt und nachweis_schliesszeiten.")
+		return null
+	_teil2_bedingung = Teil2Bedingung.new(fortschritt, nachweis_schliesszeiten, quellen, func() -> bool: return _zustand == ZUSTAND_BEREIT)
+	return _teil2_bedingung
 
 
 # Wechselt, sobald alle Bedingungen gelten; `true`, wenn der Zustand wechselte.

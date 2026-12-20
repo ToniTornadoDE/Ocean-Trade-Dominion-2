@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/einstieg.md
 > **Architecture Module**: `src/anzeige/einstieg/` (Ablaufsteuerung beim Start, `docs/architecture/architecture.md` Tabelle der Module); dazu der Produktionsaufrufer des Spielstarts in `src/host/host.gd` (ADR-0003 §2)
 > **Status**: Ready
-> **Stories**: 10 angelegt (story-001 bis story-010: 9 Complete, 1 Ready; Stand 2026-12-19); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
+> **Stories**: 10 angelegt (story-001 bis story-010: 10 Complete; Stand 2026-12-20); weitere über `/create-stories einstieg`, sobald die Epics Karte und Netzdarstellung, Entscheidungs-Oberfläche sowie Zeitraffer, Rückkehr, Logbuch Stories haben
 > **Control Manifest**: Version 2026-12-16
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0012, ADR-0013 (Accepted; ADR-0009, -0010, -0012, -0013 seit 2026-12-19)
 > **Engine Risk**: HIGH (ADR-0003 und ADR-0007 Knowledge Risk HIGH; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -64,7 +64,7 @@ Technisch ist der Einstieg auch die Stelle, an der das ausgelieferte Spiel den e
 | 006 | Brennpunkte-Adapter im Host verdrahten | Integration | Complete | ADR-0005 |
 | 007 | Einstieg sendet keine Kommandos | Logic | Complete | ADR-0007 |
 | 008 | Installationsanleitung im Tab | UI | Complete | ADR-0009 |
-| 009 | Startbedingung von Teil 2 | Logic | Ready (seit 2026-12-19; wartet auf nachweis/001) | ADR-0013, ADR-0007 |
+| 009 | Startbedingung von Teil 2 | Logic | Complete | ADR-0013, ADR-0007 |
 | 010 | Übernahme nach der Gründung | Integration | Complete | ADR-0002 |
 
 ## Definition of Done
