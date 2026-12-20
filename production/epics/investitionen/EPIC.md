@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/investitionen-und-netzstile.md
 > **Architecture Module**: `src/systeme/investitionen/` (Feature-Fachsystem Investitionen)
 > **Status**: Ready
-> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-015 Complete (2026-12-20); story-016 und story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
+> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-016 Complete (2026-12-20); story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -80,7 +80,7 @@ Keine.
 | 013 | Ablehnungsgründe aller Kaufkommandos mit echten Teilprüfungen und Dispo | Logic | Complete | ADR-0005 |
 | 014 | Integration mit echtem Wirtschaft und Abrechnung und echtem Schiffe und Reisen | Integration | Complete | ADR-0005 |
 | 015 | Integration mit echtem Liniennetz und Takt und echtem Engpass und Grundsätze | Integration | Complete | ADR-0005 |
-| 016 | Kontrollverlauf ohne Kauf und abgelehnte Käufe im Kontrollverlauf | Integration | Ready | ADR-0001, ADR-0006, ADR-0005 |
+| 016 | Kontrollverlauf ohne Kauf und abgelehnte Käufe im Kontrollverlauf | Integration | Complete | ADR-0001, ADR-0006, ADR-0005 |
 | 017 | Determinismus: Live, Nachholen, Speichern und Laden; Stilmaß ohne Wirkung | Integration | Ready | ADR-0008, ADR-0002, ADR-0001 |
 
 Zuordnung der GDD-Kriterien: AC-1, AC-2, AC-5 → 003; AC-3, AC-4, AC-35 → 002; AC-7, AC-9, AC-21 → 005; AC-22, AC-23 → 006; AC-13 (Regionsteil), AC-17, AC-19, AC-25 → 007; AC-8, AC-11 → 008; AC-20 → 009; AC-18, AC-26 → 010; AC-6, AC-14, AC-15, AC-16 (Kern-Teil) → 011; AC-10 (erster Teil), AC-12 → 012; AC-13 (Dispo-Teil), AC-27 → 013 (die Zeilen mit `preis_abweichend` zusätzlich in 008 und 009); AC-28, AC-30 → 014; AC-29, AC-31 → 015; AC-32, AC-33 → 016; AC-24, AC-34 → 017. Außerhalb dieses Epics: AC-10 zweiter Teil (KI-Reederei AC-39) und die Herkunft des KI-Heimathafens aus den KI-Regeldaten (KI-Reederei AC-4) im KI-Epic; AC-36, AC-37 und der Hinweistext aus AC-16 im noch nicht angelegten Presentation-Epic der Entscheidungs-Oberfläche.

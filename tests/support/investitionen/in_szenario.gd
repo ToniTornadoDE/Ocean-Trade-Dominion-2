@@ -34,12 +34,13 @@ const ART_SCHIFF_KAUFEN: StringName = &"schiff_kaufen"
 const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
 const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
 const ART_REGION_ERSCHLIESSEN: StringName = &"region_erschliessen"
-## Nutzdaten-Schlüssel: `hafen` und `klasse` sind seit Story 005 festgelegt, die übrigen vorläufig.
-const NUTZ_REGION: StringName = &"region"
-const NUTZ_HAEFEN: StringName = &"haefen"
-const NUTZ_STUFE: StringName = &"stufe"
+## Nutzdaten-Schlüssel: die der Hülle ([Investitionen], String). Die Kaufnutzdaten baut `spieler_kommandos` mit den Fabriken der
+## Hülle: `linie_kaufen` braucht `stammobjekte_neu`, sonst scheitert die Anwendung (E, kein Abbuchen).
+const NUTZ_REGION: String = Investitionen.NUTZ_REGION
+const NUTZ_HAEFEN: String = Investitionen.NUTZ_HAEFEN
+const NUTZ_STUFE: String = Investitionen.NUTZ_STUFE
 const NUTZ_HAFEN: String = InvestitionenKauf.NUTZ_HAFEN
-const NUTZ_ZAHL: StringName = &"zahl"
+const NUTZ_ZAHL: String = Investitionen.NUTZ_ZAHL
 const NUTZ_KLASSE: String = InvestitionenKauf.NUTZ_KLASSE
 ## Preise des Szenarios `IN` (Regeldaten `IN-Welt`): `linie_preis` und `kai_preis`; der Kaufpreis steht in den Nutzdaten
 ## ([constant Investitionen.NUTZ_KAUFPREIS]), sonst lehnt die Prüfung die Kommandos ab.
@@ -114,9 +115,9 @@ static func spieler_kommandos() -> Array[Kommando]:
 	return [
 		kommando(T_W + 3600, SPIELER, ART_REGION_ERSCHLIESSEN, {NUTZ_REGION: 2}),
 		kommando(T_W + 7200, SPIELER, ART_LINIE_KAUFEN,
-				{NUTZ_HAEFEN: haefen, NUTZ_STUFE: 0, NUTZ_KAUFPREIS: PREIS_LINIE}),
+				Investitionen.linie_nutzdaten(haefen, 0, PREIS_LINIE)),
 		kommando(T_W + 10_800, SPIELER, ART_KAI_KAUFEN,
-				{NUTZ_HAFEN: 3, NUTZ_ZAHL: 2, NUTZ_KAUFPREIS: PREIS_KAI}),
+				Investitionen.kai_nutzdaten(3, 2, PREIS_KAI)),
 		kommando(tag_beginn(2), SPIELER, ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(1, KLASSE_K)),
 	]
 
