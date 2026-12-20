@@ -16,7 +16,7 @@ const OFFEN: int = PrognoseStrichM.FENSTER_OFFEN
 
 
 # Nachweis-Ersatz: feste t_i und t_ende je Eingriffs-ID, Spielzeit einstellbar.
-class NachweisFenster extends PrognoseStrichQuelle:
+class StrichFensterDouble extends PrognoseStrichQuelle:
 	var jetzt_s: int = 0
 	var fenster: Dictionary = {}
 
@@ -39,7 +39,7 @@ class NachweisFenster extends PrognoseStrichQuelle:
 		return (fenster[eingriffs_id] as Array)[1] as int
 
 
-func _prognose(fenster: NachweisFenster) -> Prognose:
+func _prognose(fenster: StrichFensterDouble) -> Prognose:
 	var p: Prognose = Prognose.new()
 	EINSTELLUNGEN.verdrahten(p, MESSPUNKTE_S.duplicate())
 	p.strich_quelle_verdrahten(fenster)
@@ -122,7 +122,7 @@ func test_formel_zaehlt_nach_dem_fensterende_nur_bis_zu_dessen_ende() -> void:
 # --- AC-1 (GDD AC-51) ------------------------------------------------------------------------------------------------
 
 func test_ac1_strich_folgt_der_spielzeit_seit_der_annahme() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_vollstaendig(p, 5)
@@ -137,7 +137,7 @@ func test_ac1_strich_folgt_der_spielzeit_seit_der_annahme() -> void:
 
 
 func test_ac1_nach_dem_fensterende_bleibt_die_stufe_sp() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I, T_I + 36000)
 	var p: Prognose = _prognose(f)
 	_vollstaendig(p, 5)
@@ -148,7 +148,7 @@ func test_ac1_nach_dem_fensterende_bleibt_die_stufe_sp() -> void:
 
 
 func test_ac1_annahme_kurz_vor_dem_fensterende_zeigt_erst_danach_den_ersten_messpunkt() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I, T_I + 1800)
 	var p: Prognose = _prognose(f)
 	var a: PrognoseAbschluss = _laufend(p, 5, 0)
@@ -166,7 +166,7 @@ func test_ac1_annahme_kurz_vor_dem_fensterende_zeigt_erst_danach_den_ersten_mess
 
 
 func test_stufe_null_meldet_keinen_strich() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	var null_stufen: Array[int] = [0, 0, 0, 0, 0]
@@ -176,7 +176,7 @@ func test_stufe_null_meldet_keinen_strich() -> void:
 
 
 func test_strich_laeuft_schon_waehrend_der_abschluss_rechnet() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	var a: PrognoseAbschluss = _laufend(p, 5, 2)
@@ -187,7 +187,7 @@ func test_strich_laeuft_schon_waehrend_der_abschluss_rechnet() -> void:
 
 
 func test_mehrere_striche_aufsteigend_nach_eingriffs_id() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	var p: Prognose = _prognose(f)
 	for id: int in [9, 5, 7]:
 		f.setzen(id, T_I)
@@ -202,7 +202,7 @@ func test_mehrere_striche_aufsteigend_nach_eingriffs_id() -> void:
 # --- AC-2 (GDD AC-48) ------------------------------------------------------------------------------------------------
 
 func test_ac2_pausiert_beendet_unvollstaendig_und_die_strichelung_entfaellt_auch_nach_dem_laden() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	var a: PrognoseAbschluss = _laufend(p, 5, 1)
@@ -230,7 +230,7 @@ func test_ac2_pausiert_beendet_unvollstaendig_und_die_strichelung_entfaellt_auch
 
 
 func test_geladener_vollstaendiger_eintrag_meldet_den_strich() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_vollstaendig(p, 5)
@@ -243,7 +243,7 @@ func test_geladener_vollstaendiger_eintrag_meldet_den_strich() -> void:
 
 
 func test_rueckfall_beendet_unvollstaendig_ohne_strich() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_laufend(p, 5, 2)
@@ -256,7 +256,7 @@ func test_rueckfall_beendet_unvollstaendig_ohne_strich() -> void:
 # --- AC-3 (GDD AC-33, AC-34, AC-50, Strichteile) ---------------------------------------------------------------------
 
 func test_ac3_eintrag_ohne_eigenen_nachweis_meldet_keinen_strich() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	assert_bool(PrognoseAbschluss.eintrag_aus_lauf(p.ablage(), _lauf(2), 0, 5, 0, false)).is_true()
@@ -267,7 +267,7 @@ func test_ac3_eintrag_ohne_eigenen_nachweis_meldet_keinen_strich() -> void:
 
 
 func test_ac3_bei_r_null_bestaetigt_kommt_der_strich_erst_mit_messpunkt_1h() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_laufend(p, 5, 0)
@@ -279,7 +279,7 @@ func test_ac3_bei_r_null_bestaetigt_kommt_der_strich_erst_mit_messpunkt_1h() -> 
 
 
 func test_ac3_ueberlauf_von_abschluesse_max_beendet_ohne_strich() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	var p: Prognose = _prognose(f)
 	assert_int(P0.ABSCHLUESSE_MAX).is_equal(3)
 	for id: int in [5, 7, 9, 11]:
@@ -296,7 +296,7 @@ func test_ac3_ueberlauf_von_abschluesse_max_beendet_ohne_strich() -> void:
 
 func test_ac4_ohne_ton_in_lauf_nachreifen_und_bestaetigen() -> void:
 	var audio: RefCounted = AUDIO.new()
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	var karte: RefCounted = KARTE.new()
@@ -322,7 +322,7 @@ func test_ac4_ohne_ton_in_lauf_nachreifen_und_bestaetigen() -> void:
 # --- Reine Funktion --------------------------------------------------------------------------------------------------
 
 func test_lesen_aendert_weder_ablage_noch_abschluss() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	var a: PrognoseAbschluss = _laufend(p, 5, 3)
@@ -346,7 +346,7 @@ func test_ohne_verdrahtete_quelle_steht_nie_ein_strich() -> void:
 
 
 func test_strich_am_spaetesten_messpunkt_ist_die_gespeicherte_stufe_auch_wenn_bk_min_wechselt() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_laufend(p, 5, 3)
@@ -366,7 +366,7 @@ func test_strich_klasse_traegt_nur_eingriffs_id_stufe_und_messpunkt() -> void:
 
 
 func test_lesen_warnt_nicht_und_setzt_kein_bk_min_flag() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = Prognose.new()
 	p.einstellungen_setzen(EINSTELLUNGEN.einstellungen(MESSPUNKTE_S.duplicate()))
@@ -378,7 +378,7 @@ func test_lesen_warnt_nicht_und_setzt_kein_bk_min_flag() -> void:
 
 
 func test_neugerechnete_stufe_jedes_messpunkts_gleicht_der_stufe_des_laufs() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = _prognose(f)
 	_vollstaendig(p, 5)
@@ -388,7 +388,7 @@ func test_neugerechnete_stufe_jedes_messpunkts_gleicht_der_stufe_des_laufs() -> 
 
 
 func test_ohne_bk_min_entfaellt_der_strich_fuer_fruehere_messpunkte_ohne_rueckfall() -> void:
-	var f: NachweisFenster = NachweisFenster.new()
+	var f: StrichFensterDouble = StrichFensterDouble.new()
 	f.setzen(5, T_I)
 	var p: Prognose = Prognose.new()
 	p.einstellungen_setzen(EINSTELLUNGEN.einstellungen(MESSPUNKTE_S.duplicate()))
