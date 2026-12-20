@@ -596,9 +596,10 @@ func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) 
 	_freigabe_pruefen(fenster)
 
 
-## Erklärt das Fenster [param t_z] für endgültig ohne Hauptwert (verdrängt, Zwischenstand fehlt, Regeldaten gewechselt), damit
-## die Freigabe nicht auf ein Ende wartet, das nie kommt. Verdrahtet ist nur der Fall „Regeldaten geändert“ nach dem Laden (über [method kontrolle_nicht_ermittelt], Story 028); der
-## [NachweisPort] kennt diesen Aufruf nicht, den allgemeinen Fall (Stories 018 und 026) setzen Host oder Kern. Gibt frei, wenn
+## Erklärt das Fenster [param t_z] für endgültig ohne Hauptwert (Regeldaten gewechselt), damit die Freigabe nicht auf ein Ende
+## wartet, das nie kommt. Verdrahtet ist nur der Fall „Regeldaten geändert“ nach dem Laden (über [method kontrolle_nicht_ermittelt],
+## Story 028); der [NachweisPort] kennt diesen Aufruf nicht. Die Verdrängung (Zwischenstand fehlt) braucht ihn nicht: Das Fenster
+## des ältesten Zwischenstands ist dann durch den nächsten Eingriff schon geschlossen und gesichert (Story 026). Gibt frei, wenn
 ## alle Aufträge erledigt sind.
 func haupt_entfaellt(t_z: int) -> void:
 	var fenster: NachweisFenster = fenster_zu(t_z)
