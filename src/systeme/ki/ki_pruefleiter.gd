@@ -3,7 +3,7 @@
 ## Der Zug geht die Stufen in Reihenfolge durch. Greift eine Stufe, baut sie ihr Kommando, ruft bei Käufen
 ## [method InvestitionenLesesicht.kauf_vorpruefen] und dann [method KommandoPort.kommando_pruefen]. Besteht beides,
 ## liefert [method laufen] das Kommando (Besitzer der KI, Eingriffs-ID 0) und der Zug endet; sonst geht er weiter.
-## Diese Story füllt S7 (Region); S1 bis S6 und S8 sind leer und greifen nie. Die Leiter sendet nichts selbst.
+## Gefüllt sind S1 (Zuteilen), S4 (Schiff) und S7 (Region); S2, S3, S5, S6 und S8 sind leer und greifen nie. Die Leiter sendet nichts selbst.
 ## Nutzdaten nach Vertrag von Investitionen als Wörterbuch (ADR-0005 §8: keine Klasse eines anderen Systems).
 class_name KiPruefleiter
 extends RefCounted
@@ -11,6 +11,16 @@ extends RefCounted
 ## Kommandoart `region_erschliessen` und Nutzdatenschlüssel der Region (Vertrag von Investitionen und Netzstile).
 const ART_REGION_ERSCHLIESSEN: StringName = &"region_erschliessen"
 const NUTZ_REGION: String = "region"
+## Kommandoart `schiffszahl_setzen` und ihre Nutzdatenschlüssel (Vertrag von Schiffe und Reisen).
+const ART_SCHIFFSZAHL_SETZEN: StringName = &"schiffszahl_setzen"
+const NUTZ_LINIE: String = "linie"
+const NUTZ_SOLL: String = "soll"
+## Kommandoart `schiff_kaufen`, Nutzdatenschlüssel und die Anforderung eines neuen Stammobjekts (Vertrag von Investitionen
+## und Kern: genau eines, sonst vergibt der Kern keine `quelle`).
+const ART_SCHIFF_KAUFEN: StringName = &"schiff_kaufen"
+const NUTZ_HAFEN: String = "hafen"
+const NUTZ_KLASSE: String = "klasse"
+const NUTZ_STAMM_NEU: String = "stammobjekte_neu"
 ## Aufrufnamen für den Beobachter.
 const AUFRUF_KAUF_VORPRUEFEN: StringName = &"kauf_vorpruefen"
 const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
@@ -48,8 +58,15 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 	_vorpruefungen = 0
 	if _welt == null or _regeldaten == null:
 		return null
-	# S1 bis S6: leer (story-007, -008, -010).
-	var k: Kommando = _s7_region(lage, zeit)
+	var k: Kommando = _s1_zuteilen(lage, zeit)
+	if k != null:
+		return k
+	# S2, S3: leer (story-010).
+	k = _s4_schiff(lage, zeit)
+	if k != null:
+		return k
+	# S5, S6: leer (story-008, -010).
+	k = _s7_region(lage, zeit)
 	if k != null:
 		return k
 	# S8: leer (story-009).
@@ -131,6 +148,97 @@ func s7_region(lage: KiLage) -> int:
 	return beste
 
 
+## Unzugeteilte Schiffe der KI (ohne ausscheidende).
+func frei(lage: KiLage) -> int:
+	var n: int = 0
+	for s: KiLage.SchiffLage in lage.schiffe:
+		if s.linie == KiLage.KEINE_LINIE and not s.ausscheidend:
+			n += 1
+	return n
+
+
+## Linie mit dem größten Fehlbestand, bei Gleichstand die kleinere `quelle`; null, wenn keine Linie einen hat.
+func fehlbestand_linie(lage: KiLage) -> KiLage.LinieLage:
+	var beste: KiLage.LinieLage = null
+	var bester_fehl: int = 0
+	for l: KiLage.LinieLage in lage.linien:
+		var f: int = KiFormeln.fehlbestand(l.schiffe_bedarf, l.schiffe_zugeteilt)
+		if f > bester_fehl or (f == bester_fehl and f > 0 and l.quelle < beste.quelle):
+			beste = l
+			bester_fehl = f
+	return beste
+
+
+## `laenge_sm(L)`: Summe der Distanzen der Abschnitte der Hafenfolge; -1, wenn die Linie weniger als zwei Häfen hat
+## oder ein Abschnitt keine Distanz.
+func laenge_sm(linie: KiLage.LinieLage) -> int:
+	if linie.haefen.size() < 2:
+		return -1
+	var summe: int = 0
+	for i: int in range(1, linie.haefen.size()):
+		var a: int = linie.haefen[i - 1]
+		var b: int = linie.haefen[i]
+		if not _welt.hat_distanz(a, b):
+			return -1
+		summe += _welt.distanz(a, b)
+	return summe
+
+
+# S1: freie Schiffe und eine Linie mit Fehlbestand; `schiffszahl_setzen(linie, ki_soll)`. Kein Kauf, keine Vorprüfung.
+func _s1_zuteilen(lage: KiLage, zeit: int) -> Kommando:
+	var frei_zahl: int = frei(lage)
+	if frei_zahl <= 0:
+		return null
+	var linie: KiLage.LinieLage = fehlbestand_linie(lage)
+	if linie == null:
+		return null
+	var fehl: int = KiFormeln.fehlbestand(linie.schiffe_bedarf, linie.schiffe_zugeteilt)
+	var k: Kommando = _kommando(lage, zeit, ART_SCHIFFSZAHL_SETZEN, {
+		NUTZ_LINIE: linie.quelle, NUTZ_SOLL: KiFormeln.ki_soll(linie.schiffe_zugeteilt, frei_zahl, fehl)})
+	if _port == null:
+		return null
+	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
+	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	return k if e != null and e.angenommen else null
+
+
+# S4: Fehlbestand und kein Schiff frei; `schiff_kaufen(erster Hafen, Klasse)`, wenn `kasse` ≥ Kaufpreis + `ki_reserve`.
+func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
+	if frei(lage) > 0:
+		return null
+	var linie: KiLage.LinieLage = fehlbestand_linie(lage)
+	if linie == null or linie.haefen.is_empty():
+		return null
+	var laenge: int = laenge_sm(linie)
+	if laenge < 0:
+		return null
+	var klasse: int = KiFormeln.ki_klasse(laenge, _regeldaten.hochsee_sm())
+	if not lage.preis_schiff.has(klasse):
+		return null
+	var k: Kommando = _kommando(lage, zeit, ART_SCHIFF_KAUFEN, {
+		NUTZ_HAFEN: linie.haefen[0], NUTZ_KLASSE: klasse, NUTZ_STAMM_NEU: 1})
+	var reserve_wert: int = reserve(lage)
+	if reserve_wert == RESERVE_UNGUELTIG:
+		return null
+	if not lage.hat_konto:
+		return null
+	if lage.kasse < lage.preis_schiff[klasse] + reserve_wert:
+		if erster_kassenmangel == null:
+			erster_kassenmangel = k
+		return null
+	return k if _angenommen(k) else null
+
+
+func _kommando(lage: KiLage, zeit: int, art: StringName, nutzdaten: Dictionary) -> Kommando:
+	var k: Kommando = Kommando.new()
+	k.zeitstempel = zeit
+	k.besitzer = lage.besitzer
+	k.art = art
+	k.nutzdaten = nutzdaten
+	k.eingriff_id = 0
+	return k
+
+
 func _s7_region(lage: KiLage, zeit: int) -> Kommando:
 	if lage.preis_naechste_region == InvestitionenLesesicht.KEIN_PREIS:
 		return null
@@ -146,7 +254,9 @@ func _s7_region(lage: KiLage, zeit: int) -> Kommando:
 	var reserve_wert: int = reserve(lage)
 	if reserve_wert == RESERVE_UNGUELTIG:
 		return null
-	if not lage.hat_konto or lage.kasse < lage.preis_naechste_region + reserve_wert:
+	if not lage.hat_konto:
+		return null
+	if lage.kasse < lage.preis_naechste_region + reserve_wert:
 		if erster_kassenmangel == null:
 			erster_kassenmangel = k
 		return null

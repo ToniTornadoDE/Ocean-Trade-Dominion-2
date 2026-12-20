@@ -1,6 +1,26 @@
-## Formeln der KI-Reederei (Story ki/006, GDD Formulas „Reserve“). Nur Ganzzahlen, reine Funktionen.
+## Formeln der KI-Reederei (Story ki/006 und ki/007, GDD Formulas „Reserve“, „Fehlbestand und Soll“, „Schiffsklasse“).
+## Nur Ganzzahlen, reine Funktionen.
 class_name KiFormeln
 extends RefCounted
+
+## Kennungen der beiden Schiffsklassen in den Weltdaten (Küstenfrachter K, Hochseefrachter H).
+const KLASSE_KUESTENFRACHTER: int = 1
+const KLASSE_HOCHSEEFRACHTER: int = 2
+
+
+## `fehlbestand(L) = max(0, schiffe_bedarf(L) − schiffe_zugeteilt(L))`: nie negativ.
+static func fehlbestand(schiffe_bedarf: int, schiffe_zugeteilt: int) -> int:
+	return maxi(0, schiffe_bedarf - schiffe_zugeteilt)
+
+
+## `ki_soll(L) = schiffe_zugeteilt(L) + min(frei, fehlbestand(L))`: das Soll von `schiffszahl_setzen` in S1.
+static func ki_soll(schiffe_zugeteilt: int, frei: int, fehlbestand_: int) -> int:
+	return schiffe_zugeteilt + mini(frei, fehlbestand_)
+
+
+## `ki_klasse(L)`: Hochseefrachter, wenn `laenge_sm` mindestens `ki_hochsee_sm` beträgt, sonst Küstenfrachter.
+static func ki_klasse(laenge_sm: int, ki_hochsee_sm: int) -> int:
+	return KLASSE_HOCHSEEFRACHTER if laenge_sm >= ki_hochsee_sm else KLASSE_KUESTENFRACHTER
 
 
 ## `ki_reserve = ki_reserve_tage · Σ_c n_c · betriebskosten_tag_c` mit der Flotte vor dem Kauf.
