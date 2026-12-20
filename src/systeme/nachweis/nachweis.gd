@@ -286,6 +286,41 @@ func fenster_fertigstellen(t_z: int, eingaben: NachweisFertigstellen.FertigEinga
 	return true
 
 
+## Die Rücknahme in einem fertigen Fenster (Story 017, GDD Edge Cases): die Eingriffs-ID des früheren Eingriffs, den der Eingriff
+## [param eingriff_id] zurücknimmt, sonst [constant Kennungen.KEIN_EINGRIFF]. Gilt nur für Einträge mit Platz im fertigen Fenster
+## ([method NachweisSatz.ist_ruecknahme]); gibt es mehrere Kandidaten, zählt der zuletzt angenommene. Es zählen nur benachbarte Paare: In einer Kette
+## A→B→A→B nimmt jeder Eingriff den unmittelbar vorigen zurück, nicht den davor. Die Antwort wird jedes
+## Mal aus den Einträgen abgeleitet, nichts davon steht in den Fensterdaten und keine Zahl ändert sich.
+func ruecknahme_von(eingriff_id: int) -> int:
+	var spaeter: NachweisEintrag = eintrag_finden(eingriff_id)
+	if spaeter == null or not _ruecknahme_moeglich(spaeter):
+		return Kennungen.KEIN_EINGRIFF
+	for index: int in range(_eintraege.size() - 1, -1, -1):
+		var frueher: NachweisEintrag = _eintraege[index]
+		if frueher.t_z == spaeter.t_z and frueher.platz and NachweisSatz.ist_ruecknahme(frueher, spaeter):
+			return frueher.eingriff_id
+	return Kennungen.KEIN_EINGRIFF
+
+
+## Die Eingriffs-ID des ersten späteren Eingriffs, dessen [method ruecknahme_von] [param eingriff_id] ist, sonst
+## [constant Kennungen.KEIN_EINGRIFF]. Der Satz des früheren Eingriffs nutzt „galt nur …“, mit `t_i` der Rücknahme minus `t_i`
+## des früheren als Dauer.
+func zurueckgenommen_durch(eingriff_id: int) -> int:
+	for e: NachweisEintrag in _eintraege:
+		if ruecknahme_von(e.eingriff_id) == eingriff_id and eingriff_id != Kennungen.KEIN_EINGRIFF:
+			return e.eingriff_id
+	return Kennungen.KEIN_EINGRIFF
+
+
+## Wahr, wenn im fertigen Fenster [param t_z] mindestens ein Eingriff einen anderen zurücknimmt: Dann nutzt der Rest den Satz
+## der Rücknahme (`NachweisSatz.ruecknahme_rest`) und behält die Zeile „zusammen“.
+func fenster_hat_ruecknahme(t_z: int) -> bool:
+	for e: NachweisEintrag in _eintraege:
+		if e.t_z == t_z and ruecknahme_von(e.eingriff_id) != Kennungen.KEIN_EINGRIFF:
+			return true
+	return false
+
+
 ## Die Einträge in Annahmereihenfolge (Kopie der Liste, die Einträge selbst sind geteilt).
 func eintraege() -> Array[NachweisEintrag]:
 	return _eintraege.duplicate()
@@ -742,6 +777,14 @@ func _wert_ungueltig_setzen(fenster: NachweisFenster) -> void:
 			eintrag.vergleich = 9
 			eintrag.hat_prognose = false
 			eintrag.fuer_trefferquote = false
+
+
+# Wahr, wenn [param eintrag] einen Platz hat und sein Fenster fertig ist.
+func _ruecknahme_moeglich(eintrag: NachweisEintrag) -> bool:
+	if not eintrag.platz:
+		return false
+	var fenster: NachweisFenster = fenster_zu(eintrag.t_z)
+	return fenster != null and fenster.fertig
 
 
 func _ist_leer() -> bool:

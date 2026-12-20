@@ -32,6 +32,9 @@ const _PFLICHT: Array[String] = [
 	"nachweis.was_kai_kaufen", "nachweis.was_linie_aufloesen",
 	"nachweis.warum_teu_mehr", "nachweis.warum_teu_weniger", "nachweis.warum_wartezeit_kuerzer",
 	"nachweis.warum_wartezeit_laenger", "nachweis.warum_wartend_weniger", "nachweis.warum_wartend_mehr",
+	"nachweis.ruecknahme_erster", "nachweis.ruecknahme_zweiter", "nachweis.ruecknahme_zweiter_ohne_warum", "nachweis.ruecknahme_rest",
+	"nachweis.ruecknahme_teu_mehr", "nachweis.ruecknahme_teu_weniger", "nachweis.ruecknahme_wartezeit_kuerzer",
+	"nachweis.ruecknahme_wartezeit_laenger", "nachweis.ruecknahme_wartend_weniger", "nachweis.ruecknahme_wartend_mehr",
 	"nachweis.rest_satz", "nachweis.rest_dabei", "nachweis.zusammen_zeile",
 	"nachweis.stufe_plus", "nachweis.stufe_minus", "nachweis.stufe_klein", "nachweis.stufe_mittel", "nachweis.stufe_gross",
 	"nachweis.stufe_pille", "nachweis.stufe_kaum",
@@ -170,6 +173,47 @@ func rest_satz(ursache: int, wert: int) -> String:
 	if warum_text.is_empty():
 		return fest
 	return fest + " " + _fuellen("nachweis.rest_dabei", {"warum": warum_text})
+
+
+## Rücknahme (GDD Edge Cases): [param spaeter] setzt dasselbe Ziel und denselben Parameter (Art `takt_setzen`,
+## `schiffszahl_setzen` oder `grundsatz_setzen`) auf den Wert vor [param frueher] zurück. Ein Eingriff ist später, wenn sein `t_i`
+## größer ist oder bei gleichem `t_i` sein `log_index`. Rein lesend; ändert keinen Eintrag und keine Zahl.
+static func ist_ruecknahme(frueher: NachweisEintrag, spaeter: NachweisEintrag) -> bool:
+	var art: StringName = frueher.kommando_art
+	if art != ART_TAKT and art != ART_SCHIFFSZAHL and art != ART_GRUNDSATZ:
+		return false
+	if spaeter.kommando_art != art or spaeter.ziel != frueher.ziel:
+		return false
+	var spaeter_dran: bool = spaeter.t_i > frueher.t_i or (spaeter.t_i == frueher.t_i and spaeter.log_index > frueher.log_index)
+	return spaeter_dran and spaeter.neuer_wert == frueher.alter_wert
+
+
+## Satz des früher zurückgenommenen Eingriffs: „{Was}: galt nur {Dauer}, dann zurückgenommen.“ [param dauer_s] ist `t_2 − t_1`.
+func ruecknahme_erster(was_text: String, dauer_s: int) -> String:
+	return _fuellen("nachweis.ruecknahme_erster", {"was": was_text, "dauer": dauer(dauer_s)})
+
+
+## Satz der Rücknahme: „{Was}, Rücknahme. Ohne sie {Warum im Konjunktiv}.“ Die Richtung folgt dem Vorzeichen von [param wert]
+## (Erklärwert der Rücknahme) und ist gegenüber [method warum] umgekehrt. Bei [param ursache] 0 oder [param wert] 0 (keine
+## Richtung, kein Konjunktiv) nur „{Was}, Rücknahme.“
+func ruecknahme_zweiter(was_text: String, ursache: int, wert: int) -> String:
+	var n: int = absi(wert)
+	var warum_text: String = ""
+	match ursache if wert != 0 else 0:
+		NachweisErklaerwert.URSACHE_TEU:
+			warum_text = _fuellen("nachweis.ruecknahme_teu_mehr" if wert < 0 else "nachweis.ruecknahme_teu_weniger", {"n": str(n)})
+		NachweisErklaerwert.URSACHE_WARTEZEIT:
+			warum_text = _fuellen("nachweis.ruecknahme_wartezeit_laenger" if wert < 0 else "nachweis.ruecknahme_wartezeit_kuerzer", {"dauer": dauer(n)})
+		NachweisErklaerwert.URSACHE_WARTEND:
+			warum_text = _fuellen("nachweis.ruecknahme_wartend_mehr" if wert < 0 else "nachweis.ruecknahme_wartend_weniger", {"n": str(n)})
+	if warum_text.is_empty():
+		return _fuellen("nachweis.ruecknahme_zweiter_ohne_warum", {"was": was_text})
+	return _fuellen("nachweis.ruecknahme_zweiter", {"was": was_text, "warum": warum_text})
+
+
+## Satz der Rest-Karte bei einer Rücknahme: „Die Rücknahme hob den ersten Eingriff auf.“
+func ruecknahme_rest() -> String:
+	return _text("nachweis.ruecknahme_rest")
 
 
 ## Stufen-Wort einer Pille: „Plus · mittel“, „Minus · klein“, „kaum Wirkung“ bei [param stufe_idx] 0 (−3 bis +3).
