@@ -112,6 +112,10 @@ func _auf_eingeglitten() -> void:
 
 
 func _auf_tupfen(schluessel: StringName) -> void:
+	# Headless zeichnet nichts: `frame_post_draw` käme nie, und der Lambda-Anschluss am RenderingServer-Singleton bliebe
+	# beim Beenden hängen (Absturz in "Run dispose test resources", Signal 11).
+	if DisplayServer.get_name() == "headless":
+		return
 	var start: int = Time.get_ticks_usec()
 	RenderingServer.frame_post_draw.connect(func() -> void:
 		print(PRAEFIX + "TUPFEN %s bis_bild_ms=%.1f" % [schluessel, (Time.get_ticks_usec() - start) / 1000.0]),
