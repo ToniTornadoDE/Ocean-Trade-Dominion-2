@@ -68,7 +68,9 @@ func _bis_erreicht(r: int) -> Prognose.Lauf:
 		_a.kern.bild()
 		lauf = _p().juengster_lauf()
 		n += 1
-	assert_object(lauf).is_not_null()
+	# Kein `assert_object(lauf)`: Die Prüfung hielte den Lauf und mit ihm alle Forks, und der `WeakRef`-Nachweis der Freigabe
+	# (AC-1) täuschte ein Leck vor.
+	assert_bool(lauf != null).is_true()
 	return lauf
 
 
@@ -85,10 +87,14 @@ func test_ac1_angenommener_kandidat_rechnet_als_abschluss_bis_zum_horizont() -> 
 	var lauf: Prognose.Lauf = _bis_erreicht(1)
 	var bis_dahin: int = lauf.erreicht
 	var delta_vorher: Array = lauf.deltas[1].duplicate()
-	# Freigabe: Der Lauf hielt alle 4 Forks (Basis und 3 Kandidaten). Nach der Annahme hält die Prognose keinen Lauf mehr,
-	# und nur der Abschluss hält noch 2 Forks. Ein `weakref` auf die Forks zeigt das nicht: Ein [KernFork] bleibt wegen eines
-	# Referenzzyklus im Kern auch ohne Halter am Leben (Befund im Bericht zu Story 013).
+	# Freigabe (Story 022): Der Lauf hielt alle 4 Forks (Basis und 3 Kandidaten). Nach der Annahme hält nur der Abschluss noch
+	# 2 Forks (Basis und Kandidat 2); die Forks der Kandidaten 1 und 3 sind frei, belegt per `WeakRef`. Der Test hält keinen
+	# Fork selbst (kein `assert_object(fork)` vor dem Check).
 	assert_int(lauf.aktive_forks().size()).is_equal(4)
+	var frei: Array[WeakRef] = [weakref(lauf.kandidaten_forks[0]), weakref(lauf.kandidaten_forks[2])]
+	var behalten: Array[WeakRef] = [weakref(lauf.fork), weakref(lauf.kandidaten_forks[1])]
+	for r: WeakRef in frei + behalten:
+		assert_bool(r.get_ref() != null).is_true()
 	lauf = null
 	var ergebnis: PruefErgebnis = _bestaetigen(1)
 	assert_bool(ergebnis.angenommen).is_true()
@@ -98,6 +104,10 @@ func test_ac1_angenommener_kandidat_rechnet_als_abschluss_bis_zum_horizont() -> 
 	assert_array(p.abschluss_ids()).contains_exactly([id])
 	assert_int(p.abschluss_forks()).is_equal(2)
 	assert_array(p.laeufe()).is_empty()
+	for r: WeakRef in frei:
+		assert_bool(r.get_ref() == null).is_true()
+	for r: WeakRef in behalten:
+		assert_bool(r.get_ref() != null).is_true()
 	assert_str(String(p.abschluss(id).zustand())).is_equal(String(PrognoseAbschluss.LAEUFT))
 	var eintrag: PrognoseAblage.Eintrag = p.ablage().eintrag(id)
 	assert_object(eintrag).is_not_null()
@@ -118,6 +128,8 @@ func test_ac1_angenommener_kandidat_rechnet_als_abschluss_bis_zum_horizont() -> 
 	assert_object(p.abschluss(id)).is_null()
 	assert_array(p.abschluss_ids()).is_empty()
 	assert_int(p.abschluss_forks()).is_equal(0)
+	for r: WeakRef in behalten:
+		assert_bool(r.get_ref() == null).is_true()
 	eintrag = p.ablage().eintrag(id)
 	assert_int(eintrag.erreicht).is_equal(5)
 	assert_bool(eintrag.vollstaendig).is_true()

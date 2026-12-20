@@ -1,12 +1,12 @@
 # Story 022: Die Forks eines Laufs werden nach `lauf_verwerfen` und nach dem Abschluss frei
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt aus dem Befund zu simulationskern/068 AC-2)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -30,11 +30,11 @@ Befund aus simulationskern/068 AC-2 (2026-12-20): Nach dem Fix in `kern_fork.gd`
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 `lauf_verwerfen` gibt frei.** GIVEN ein Lauf mit 4 Forks, einmal ohne Messung und einmal nach einer Messung (`erreicht >= 1`), WHEN `lauf_verwerfen` gerufen wird und der Test alle eigenen Verweise löst, THEN liefern `WeakRef`s auf alle 4 Forks und auf den `Lauf` `null`.
-- [ ] **AC-2 Annahme und Abschluss (aus simulationskern/068 AC-2).** GIVEN zwei Kandidaten mit je 2 Forks, WHEN ein Kandidat angenommen wird, THEN sind die Forks des anderen Kandidaten frei; nach dem Ende des Abschlusses sind auch die Forks des angenommenen Kandidaten frei.
-- [ ] **AC-3 Umstellung des Abschluss-Tests.** `tests/integration/prognose/prognose_abschluss_test.gd` belegt AC-1 von prognose/013 („Forks freigegeben“) mit `WeakRef` statt über die Prognose-Sicht.
-- [ ] **AC-4 Halter benannt.** Die Completion Notes nennen den Halter (oder die Halter) mit Datei und Zeile, und der Zyklus in `prognose_lauf_rechner.gd:16` ist aufgelöst oder als nicht ursächlich belegt.
-- [ ] **AC-5 Verhalten gleich.** Ergebnisse und Determinismus der Prognose bleiben gleich: Die Suiten `tests/unit/prognose` und `tests/integration/prognose` sind grün, mit Ausnahme der vor dieser Story schon roten Fälle, die die Completion Notes einzeln nennen.
+- [x] **AC-1 `lauf_verwerfen` gibt frei.** GIVEN ein Lauf mit 4 Forks, einmal ohne Messung und einmal nach einer Messung (`erreicht >= 1`), WHEN `lauf_verwerfen` gerufen wird und der Test alle eigenen Verweise löst, THEN liefern `WeakRef`s auf alle 4 Forks und auf den `Lauf` `null`.
+- [x] **AC-2 Annahme und Abschluss (aus simulationskern/068 AC-2).** GIVEN zwei Kandidaten mit je 2 Forks, WHEN ein Kandidat angenommen wird, THEN sind die Forks des anderen Kandidaten frei; nach dem Ende des Abschlusses sind auch die Forks des angenommenen Kandidaten frei.
+- [x] **AC-3 Umstellung des Abschluss-Tests.** `tests/integration/prognose/prognose_abschluss_test.gd` belegt AC-1 von prognose/013 („Forks freigegeben“) mit `WeakRef` statt über die Prognose-Sicht.
+- [x] **AC-4 Halter benannt.** Die Completion Notes nennen den Halter (oder die Halter) mit Datei und Zeile, und der Zyklus in `prognose_lauf_rechner.gd:16` ist aufgelöst oder als nicht ursächlich belegt.
+- [x] **AC-5 Verhalten gleich.** Ergebnisse und Determinismus der Prognose bleiben gleich: Die Suiten `tests/unit/prognose` und `tests/integration/prognose` sind grün, mit Ausnahme der vor dieser Story schon roten Fälle, die die Completion Notes einzeln nennen.
 
 ---
 
@@ -59,6 +59,7 @@ Befund aus simulationskern/068 AC-2 (2026-12-20): Nach dem Fix in `kern_fork.gd`
 - Wert-Quellen `PrognoseWertQuelle`, `PrognoseWirtschaftQuelle` in `src/systeme/prognose/`
 - `tests/integration/prognose/prognose_fork_freigabe_test.gd` (neu)
 - `tests/integration/prognose/prognose_abschluss_test.gd` (AC-1 auf `WeakRef` umgestellt)
+- `src/systeme/prognose/prognose_lauf_rechner.gd` (schwacher Rückverweis auf die Prognose)
 
 ---
 
@@ -74,7 +75,7 @@ Befund aus simulationskern/068 AC-2 (2026-12-20): Nach dem Fix in `kern_fork.gd`
 **Required evidence**:
 - Integration: `tests/integration/prognose/prognose_fork_freigabe_test.gd` und der umgestellte `prognose_abschluss_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (`prognose_fork_freigabe_test.gd` 4 Fälle, `prognose_abschluss_test.gd` 13 Fälle)
 
 ---
 
@@ -82,3 +83,20 @@ Befund aus simulationskern/068 AC-2 (2026-12-20): Nach dem Fix in `kern_fork.gd`
 
 - Depends on: `production/epics/prognose/story-020-messwert-im-echten-fork.md`, `production/epics/simulationskern/story-068-kernfork-ohne-referenzzyklus.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Halter der Forks: keiner in `src/` belegt.** Mit dem Produktionsaufbau (`EchterKernAufbau`: Fork-Fabrik mit Brennpunkte-Adaptern, `PrognoseWirtschaftQuelle`) und mit der Fixture-Quelle werden `Lauf` und alle 4 Forks nach `lauf_verwerfen` frei (ohne Messung und mit `erreicht >= 1`). Nach der Annahme leben nur die 2 Forks des Abschlusses, nach dessen Ende keiner. Belegt ist: In `prognose_abschluss_test.gd` hielt `assert_object(lauf)` im Helfer `_bis_erreicht` den Lauf samt Forks; mit diesem Helfer waren die neuen `WeakRef`-Prüfungen rot (4 Fehlschläge), ohne ihn grün. Ob der Befund aus simulationskern/068 vollständig darauf beruht, ist nicht belegt (seine Sonden liegen nicht vor); sicher ist nur: Am heutigen Stand (nach 6d4cf5f5 und faedf66c) hält die Prognose die Forks nicht.
+
+**Rot-Nachweis:** Die Fork-Tests (AC-1, AC-2) sind auch mit dem alten `prognose_lauf_rechner.gd` (`git show HEAD:...`) grün, weil der Zyklus Prognose -> Rechner -> Prognose nur die Prognose hält, nie Forks. Rot am alten Rechner ist nur `test_ac4_prognose_ist_nach_dem_loesen_des_kerns_frei`. Rot mit dem alten Helfer (`assert_object`) ist `prognose_abschluss_test.gd` AC-1 (4 Fehlschläge).
+
+**Echter Zyklus (AC-4):** Halter der Prognose ist `Kern.prognose` (`src/kern/kern.gd:145`, vom Host gesetzt) und der Zyklus Prognose -> `_rechner` -> `_prognose` (alt: `prognose_lauf_rechner.gd:16`); er hielt die Prognose (samt Ablage und Abschlüssen) nach dem Lösen des Kerns am Leben, nicht die Forks. Fix: Der Rechner hält die Prognose per `WeakRef` (`_prognose_ref`, `_prognose()`); bei verlorener Prognose hat er keine Arbeit und warnt einmal per `push_warning`.
+
+**Fabriken im Produktionsstart (`src/host/host_start.gd`):** `_fork_fabrik` ist das Lambda in Zeile 56 (`func(fork: KernFork) -> RefCounted: return HostBrennpunkte.fuer_fork(fork, befund)`); `quelle_fabrik` ist das Lambda in Zeile 80 (`PrognoseWirtschaftQuelle.new(fork)`); die Uhr ist `e.scheiben.messen_us` (Methoden-Callable, hält nur die Objekt-ID). Beide Lambdas stehen in statischen Funktionen ohne `self`; das erste fängt nur `befund` (`LadeBefund`) ein, das zweite nichts. Sie fangen weder Kern noch Prognose ein.
+
+**reihum-Test:** `prognose_lauf_reihum_test.gd` war vor dieser Story rot und ist jetzt grün; die Ursache des Wechsels liegt nicht in dieser Story, sondern bei prognose/020 (Commit faedf66c), die ihn geheilt hat.
+
+**Tests:** neu `prognose_fork_freigabe_test.gd` (4 Fälle; Vorher-Prüfungen, dass die Refs leben, vor jedem Lösen, nur über `get_ref()`); `prognose_abschluss_test.gd` AC-1 mit `WeakRef` (AC-3). Suiten `tests/unit/prognose`, `tests/integration/prognose` und Architektur-Scan ohne Fehlschlag.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Vorher-Checks der WeakRef-Tests, Rot-Nachweis, Story-Text, Warnung bei verlorener Prognose, Fabriken im Produktionsstart); behoben. Suiten vom Koordinator: unit/prognose 154, integration/prognose 103 Fälle, Architektur-Scan grün. Änderung nur in src/systeme/prognose, volle Suite daher nicht erneut.

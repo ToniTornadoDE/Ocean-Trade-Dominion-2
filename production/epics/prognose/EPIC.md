@@ -82,7 +82,7 @@ Keine.
 | 019 | Determinismus und keine Wirkung nach außen | Integration | Ready | ADR-0008, ADR-0006 |
 | 020 | Messwert im echten Fork | Integration | Complete | ADR-0005, ADR-0006 |
 | 021 | Messung an Prüfpunkt A | Integration | Ready | ADR-0003, ADR-0008, ADR-0006 |
-| 022 | Die Forks eines Laufs werden nach `lauf_verwerfen` und nach dem Abschluss frei | Integration | Ready | ADR-0006, ADR-0005 |
+| 022 | Die Forks eines Laufs werden nach `lauf_verwerfen` und nach dem Abschluss frei | Integration | Complete | ADR-0006, ADR-0005 |
 
 Nicht in diesem Epic: GDD AC-42 und AC-43 (UI, Prognose-Zeile) gehören zum Presentation-Epic der Entscheidungs-Oberfläche, AC-44 und der Darstellungsteil von AC-45 (Visual) zum Presentation-Epic Karte und Netzdarstellung; beide Epics sind noch nicht angelegt. Der offene Teil von einstieg/006 AC-1 (Fork-Verdrahtung über `HostBrennpunkte.fuer_fork`) liegt in Story 001.
 

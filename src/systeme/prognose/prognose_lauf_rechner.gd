@@ -13,7 +13,10 @@ extends RechenPlaner.PrognoseRechner
 ## legt ihn nicht fest; er bleibt offen als datengetriebener Wert, gemessen mit Story 021.
 const SCHEIBE_S: int = 60
 
-var _prognose: Prognose
+# Schwacher Rückverweis: Die Prognose hält den Rechner; ein starker Verweis zurück wäre ein RefCounted-Zyklus, der die
+# Prognose (samt Ablage und Abschlüssen) nie freigäbe (Story 022).
+var _prognose_ref: WeakRef
+var _verloren_gewarnt: bool = false
 # Nur für die Division in `basis_m` (der Nenner ist nie 0); gemeldet wird daraus nichts.
 var _fehler: Fehlerzaehler = Fehlerzaehler.new()
 ## Zahl der Schritte ohne Fortschritt ([member Prognose.Lauf.fehlerhaft]). Kein Fehlerzähler des Kerns: Die Prognose hat
@@ -22,40 +25,60 @@ var stillstaende: int = 0
 
 
 func _init(prognose: Prognose) -> void:
-	_prognose = prognose
+	_prognose_ref = weakref(prognose)
 
 
 func hat_arbeit() -> bool:
-	var lauf: Prognose.Lauf = _prognose.juengster_lauf()
-	return lauf != null and _prognose.messung_bereit() and lauf.hat_arbeit()
+	var prognose: Prognose = _prognose()
+	if prognose == null:
+		return false
+	var lauf: Prognose.Lauf = prognose.juengster_lauf()
+	return lauf != null and prognose.messung_bereit() and lauf.hat_arbeit()
 
 
 ## Wahr ab dem ersten erreichten Messpunkt des jüngsten Laufs (Zustand Reift, GDD Regel 11).
 func erstanzeige() -> bool:
-	var lauf: Prognose.Lauf = _prognose.juengster_lauf()
+	var prognose: Prognose = _prognose()
+	if prognose == null:
+		return false
+	var lauf: Prognose.Lauf = prognose.juengster_lauf()
 	return lauf != null and lauf.erreicht >= 1
 
 
 ## Rückfall nach Nachholen: Die Forks fallen weg, der Lauf geht nach Wartet und startet beim nächsten Wechsel auf Live
 ## neu (ADR-0006 §2, W-A; [method Prognose.rueckfall]). Danach hat der Rechner keine Arbeit mehr.
 func verwerfen() -> void:
-	_prognose.rueckfall()
+	var prognose: Prognose = _prognose()
+	if prognose != null:
+		prognose.rueckfall()
 
 
 ## Rechnet Scheiben, bis das Budget verbraucht ist oder die Arbeit endet. Gibt die verbrauchten Mikrosekunden zurück;
 ## das Budget wird höchstens um eine Scheibe überschritten.
 func rechnen(budget_us: int) -> int:
-	var anfang_us: int = _prognose.uhr_us()
+	var prognose: Prognose = _prognose()
+	if prognose == null:
+		return 0
+	var anfang_us: int = prognose.uhr_us()
 	var verbraucht_us: int = 0
 	while hat_arbeit() and verbraucht_us < budget_us:
-		_schritt(_prognose.juengster_lauf())
-		verbraucht_us = maxi(0, _prognose.uhr_us() - anfang_us)
+		_schritt(prognose, prognose.juengster_lauf())
+		verbraucht_us = maxi(0, prognose.uhr_us() - anfang_us)
 	return verbraucht_us
+
+
+# Die Prognose, solange sie lebt; sonst null.
+func _prognose() -> Prognose:
+	var prognose: Prognose = _prognose_ref.get_ref() as Prognose
+	if prognose == null and not _verloren_gewarnt:
+		_verloren_gewarnt = true
+		push_warning("PrognoseLaufRechner: Die Prognose ist freigegeben, der Rechner hat keine Arbeit")
+	return prognose
 
 
 # Rechnet den Fork, der am weitesten zurückliegt, höchstens eine Scheibe, nie über den nächsten Messpunkt. Stehen alle
 # Forks am Messpunkt, wird gemessen.
-func _schritt(lauf: Prognose.Lauf) -> void:
+func _schritt(prognose: Prognose, lauf: Prognose.Lauf) -> void:
 	var ziel_s: int = lauf.start_s + lauf.messpunkte_s[lauf.erreicht]
 	var zurueck: KernFork = null
 	for fork: KernFork in lauf.aktive_forks():
@@ -65,7 +88,7 @@ func _schritt(lauf: Prognose.Lauf) -> void:
 		_messen(lauf)
 		return
 	var vorher_s: int = zurueck.spielzeit_s()
-	zurueck.bis(mini(ziel_s, vorher_s + _prognose.scheibe_s))
+	zurueck.bis(mini(ziel_s, vorher_s + prognose.scheibe_s))
 	if zurueck.spielzeit_s() <= vorher_s:
 		# Kein Fortschritt (zum Beispiel am Halt): Der Lauf endet fehlerhaft, statt ewig zu laufen.
 		lauf.fehlerhaft = true
