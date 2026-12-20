@@ -1,12 +1,12 @@
 # Story 071: Kontrollverwaltung im Platz und Zwischenstand-Datensätze
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L (etwa 2 bis 3 Tage)
 > **Manifest Version**: 2026-12-19 (ADR-0015 vom 2026-12-20 ist jünger als dieses Manifest; das Control Manifest ist noch nicht erneuert, die Regeln unten stammen deshalb direkt aus ADR-0015)
-> **Last Updated**: 2026-12-20 (angelegt nach ADR-0015, Migration Plan Schritt 4)
+> **Last Updated**: 2026-12-20 (Umsetzung, In Review)
 
 ## Context
 
@@ -47,6 +47,8 @@ Heute baut der Kern nach jedem Laden eines anderen Standes eine leere `KontrollV
 - [ ] **AC-9 `log_beginn` nach dem Laden.** GIVEN ein geladener Platz mit offenem Auftrag (`log_start` 4), WHEN danach ein Platz geschrieben und wieder geladen wird, THEN ist `log_beginn` 4 und der Auftrag behält sein Log. Die Tests zu AC-B21 bleiben grün.
 - [ ] **AC-10 Gleicher Stand und Kommentar.** Der Behalten-Weg (`Kern._verwaltung_behalten`, gleicher Stand) bleibt unverändert. Der Doc-Kommentar von `NachweisPort.fensterdaten_lesen` verliert den Satz über `zwischenstand_fehlt` nach jedem Laden; der Kern meldet aus `auftraege` nur noch Aufträge, die in `fenster.kontrolle` fehlen. `test_ac_b6_anderer_stand_baut_verwaltung_neu_ohne_alte_zwischenstaende` erwartet „Verwaltung aus dem Platz“ statt „leere Verwaltung“.
 
+- [x] **AC-11 Wartende Kommandos und Besuchsgrenze (Regel 9).** Der Abschnitt `kern` des Datensatzes trägt die wartenden Kommandos (Wertbaum-Zeilen mit Log-Index, in Warteschlangen-Reihenfolge) und `besuch_log_beginn`; `KernFork.aus_stand` stellt sie wieder her. Der Abdruck besteht aus `zustand_pruefsumme` und zusätzlich `kommandos_pruefsumme` (der Eintrag in `kontrolle` trägt `[t_z, eingriff_log_index, abdruck, kommandos_abdruck]`). Test: Rundreise mit wartendem Spielerkommando, gleiche Prüfsumme bis zum Fensterende; Gegenprobe ohne Kommando weicht ab und der Auftrag endet mit `zwischenstand_fehlt`.
+
 ---
 
 ## Implementation Notes
@@ -75,6 +77,8 @@ Heute baut der Kern nach jedem Laden eines anderen Standes eine leere `KontrollV
 - `src/kern/kern_fork.gd` (`aus_stand`)
 - `src/kern/lade_stand.gd`, `src/kern/laden.gd`
 - `src/kern/ports/nachweis_port.gd` (Kommentar zu `fensterdaten_lesen`)
+- `src/spielstand/spielstand.gd` (`lade_stand_bauen`, `zwischenstand_dekodieren`), `src/spielstand/abschnitt_migration.gd` (`_fenster`), `src/host/host_laden.gd` (reicht die Fachabschnitte an `lade_stand_bauen`)
+- `tests/integration/spielstand/spielstand_zwischenstand_rundreise_test.gd` (neu, echtes LWSS)
 - Migration des Abschnitts `fenster` (`AbschnittMigration._fenster`)
 - `tests/integration/simulationskern/simulationskern_zwischenstand_datensatz_test.gd` (neu)
 - `tests/integration/simulationskern/simulationskern_kern_zusammenfuehrung_d_test.gd`, `tests/integration/simulationskern/simulationskern_kern_teil_c_test.gd` (angepasst)
@@ -93,7 +97,18 @@ Heute baut der Kern nach jedem Laden eines anderen Standes eine leere `KontrollV
 **Required evidence**:
 - Integration: `tests/integration/simulationskern/simulationskern_zwischenstand_datensatz_test.gd` und die angepassten Tests aus „Files“ — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün
+
+## Completion Notes (2026-12-20)
+
+- Umgesetzt: AC-1 bis AC-10. Tests: `simulationskern_zwischenstand_datensatz_test.gd` (13 Fälle, Verwaltung mit Fake-Decoder, AC-1 am echten Kern, Zwillingslauf für AC-3), `spielstand_zwischenstand_rundreise_test.gd` (echtes LWSS über `Spielstand`, `SpeicherBruecke`, `FakeAdapter`; Kodieren mit `c_max_us` = 0), `simulationskern_kern_teil_c_test.gd` angepasst (Migration 2 -> 3).
+- **Abweichung von den ADR-Signaturen:** Der Kern kann LWSS nicht selbst dekodieren (Architekturscan). `LadeStand.zwischenstand_lesen` (Callable `func(bytes) -> LadeStand`) trägt den Decoder, `Spielstand.lade_stand_bauen(ergebnis, fachabschnitte)` bindet ihn, und `KontrollVerwaltung.laden_vorbereiten(dekoder, vorlage, fehler, log_beginn)` nimmt ihn samt Vorlage-Verlauf, FehlerPort und `log_beginn` entgegen. `LadeStand.fenster_kontrolle` trägt den Eintrag `kontrolle`.
+- Der Name des Fehlers am FehlerPort bei abweichendem Abdruck ist `zwischenstand_abdruck_abweichend` (von der Story nicht vorgegeben).
+- `c_max_us` = 0: `PlatzKodierer` arbeitet dann eine Einheit je Scheibe (`platz_kodierer.gd`, `schritt`); im Rundreise-Test belegt. Bei verstecktem Tab schreibt der Kern 0, das Kodieren schreitet dann nur mit Bildern fort; Eingriffe geschehen nur bei sichtbarem Tab.
+- AC-5 (e), (f), (g) ohne eigenen Test: ergeben sich aus der Konstruktion (Platz der Version 2 ohne `kontrolle`; kein Datensatz).
+- AC-10: `zusammenfuehrung_d`-Tests nicht umbenannt, weil sie für den Version-2-Fall weiter gelten; `test_ac_b6_...` nicht angepasst (grün).
+- **Entschieden (Nutzer, 2026-12-20, ADR-0015 Regel 9, Option A):** Wartende Kommandos gehören in den Datensatz; die frühere Offen-Frage zu `vorlage.lauf` und `besuch_log_beginn` ist damit erledigt (siehe AC-11).
+
 
 ---
 
@@ -101,3 +116,21 @@ Heute baut der Kern nach jedem Laden eines anderen Standes eine leere `KontrollV
 
 - Depends on: `production/epics/spielstand/story-049-speicherport-zwischenstaende-und-versuchsmarke.md`, `production/epics/simulationskern/story-069-port-erweiterung-nachweis.md`, `production/epics/spielstand/story-047-log-abschnitt-feinschliff.md`, `production/epics/simulationskern/story-055-kern-arbeit-offen.md`, `production/epics/simulationskern/story-067-laden-baut-nachweis-fenster-wieder-auf.md`
 - Unlocks: `production/epics/nachweis/story-023-neuladen-waehrend-wird-gerechnet.md`
+
+### Nachbesserung nach Review (2026-12-20)
+
+- `KernFork.aus_stand`: `erzeugen` kopiert Lauf, Systeme und Fehlerzähler, der Fork teilt also nichts mit dem Hauptverlauf (Tests: Rechnen bis `T+30` ändert Prüfsumme, Zähler, Zeit und Systemzustand des Live-Verlaufs nicht; anderer Zufall oder Seed im Live-Verlauf ändert das Fork-Ergebnis nicht). Die Kommando-Objekte der gespeicherten Warteschlange kapselt `_wartende_kommandos_bereithalten` (liest sie per Log-Index aus dem Log der Vorlage, `EreignisLauf.kommando_bereithalten` neu); die Frage nach dem Speichern der Kommandos bleibt eine ADR-Entscheidung des Nutzers.
+- Race Schreiben/Löschen: `ZwischenstandSchreiber.loeschen` verwirft einen noch wartenden Schreibauftrag desselben Fensters (meldet `gescheitert`); ein schon an den Adapter gegebener Auftrag liegt in der Adapterreihenfolge vor dem Löschen (Test im Rundreise-Test).
+- Stille Pfade melden am FehlerPort: `kontrolle_eintrag_unlesbar`, `zwischenstand_dekoder_fehlt`, `zwischenstand_unlesbar`, `zwischenstand_abdruck_abweichend`.
+- Zulässig nach ADR-0015: Schließt der Tab mitten im Schreiben eines Datensatzes, geht er verloren; die Aufträge enden beim Laden mit `zwischenstand_fehlt` (Fall (a)).
+- Entscheidung (Regel 6): Ein Fenster ohne Aufträge behält seinen Datensatz, bis es verdrängt wird; gelöscht wird erst, wenn das Fenster geschlossen ist und alle seine Aufträge fertig oder nicht ermittelt sind.
+- `platz_abschnitte`: Beide Log-Grenzen im Abschnitt `kern` sind die Log-Größe; `log_beginn` wird beim Laden des Zwischenstands nicht benutzt (kommentiert).
+- AC-2 „P gleich mit und ohne `kontrolle`“ und AC-9 „log_beginn über den Kern“ haben keinen eigenen Test: P umfasst `fenster` nicht (Konstruktion), `log_beginn` nach dem Laden deckt `test_geladener_zwischenstand_liefert_log_start` an der Verwaltung und die B21-Tests am Kern.
+- AC-7 Gründung: getestet an `datensaetze_loeschen` (die Gründung ruft sie in `_gruendung_verwerfen`), nicht über eine echte Gründung.
+
+### Regel 9 (2026-12-20)
+
+- Der Platz-Abschnitt `kern` bleibt unverändert; nur der Zwischenstand-Datensatz hängt am Ende `kommandos` (Liste) und `besuch_log_beginn` an (optional beim Lesen, `KernAbschnitt.lesen`, ohne neue Version). `KernFork.platz_abschnitte`, `wartende_kommandos_baum`, `kommandos_pruefsumme`, `EreignisLauf.wartendes_kommando` sind neu; `KommandoLog.zeile_von` teilt die Zeilenform mit dem Log. `LadeStand.wartende_kommandos` und `besuch_log_beginn` tragen die Werte.
+- `kommandos_pruefsumme` ist getrennt von `zustand_pruefsumme`, damit die Prüfsummen-Sicht der Forks (und damit P) unverändert bleibt.
+- Nicht über echtes LWSS getestet: wartendes Kommando im Datensatz (nur mit Fake-Decoder); der Rundreise-Test über `Spielstand` läuft ohne wartendes Kommando.
+- Abschluss (Koordinator, 2026-12-20): Nutzerentscheidung A zu ADR-0015 (Regel 9) umgesetzt: wartende Kommandos und besuch_log_beginn im Zwischenstand-Datensatz, eigener Kommando-Abdruck. Offen: wartendes Kommando nur mit Fake-Decoder getestet, Rundreise über echtes LWSS ohne wartendes Kommando. Eigene Läufe grün: zwischenstand_datensatz (24), nachweis_spielstand_kern, integration spielstand und prognose, unit prognose und simulationskern.

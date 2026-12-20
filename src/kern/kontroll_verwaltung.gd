@@ -33,8 +33,15 @@ class Zwischenstand extends RefCounted:
 	var t_z: int = 0
 	## Log-Index des ersten Eingriffs des Besuchs.
 	var eingriff_log_index: int = 0
-	## Der eingefrorene Fork; nur [method KernFork.als_verlauf] und Lesen.
+	## Der eingefrorene Fork; nur [method KernFork.als_verlauf] und Lesen. Null, solange ein geladener Datensatz
+	## nicht dekodiert ist (ADR-0015 Lücke 4, Regel 4).
 	var fork: KernFork
+	## [method KernFork.zustand_pruefsumme] beim Anlegen; ein geladener Fork muss denselben Wert liefern.
+	var abdruck: int = 0
+	## [method KernFork.kommandos_pruefsumme] beim Anlegen (wartende Kommandos, ADR-0015 Regel 9).
+	var kommandos_abdruck: int = 0
+	## Der geladene Datensatz (Bytes), bis er dekodiert ist; leer bei einem im Lauf angelegten Zwischenstand.
+	var bytes: PackedByteArray = PackedByteArray()
 
 
 ## Höchste Zahl gehaltener Zwischenstände (Regeldaten [code]zwischenstand_max[/code]).
@@ -58,6 +65,13 @@ var _auftraege: Array[KontrollAuftrag] = []
 # Nicht im Platz: Eine neu gebaute Verwaltung hält auch keine Zwischenstände, ein dort abgelegter Auftrag endet sofort
 # mit GRUND_ZWISCHENSTAND_FEHLT und braucht keinen Halt. Ein Eintrag lebt nur so lang wie der Zwischenstand seines Fensters.
 var _fensterenden: Dictionary = {}
+# Geladene Zwischenstände: Decoder (Bytes -> LadeStand), Vorlage für KernFork.aus_stand, Fehler-Port, log_beginn des Platzes.
+var _dekoder: Callable = Callable()
+var _vorlage: KernFork.Verlauf = null
+var _fehler: FehlerPort = null
+var _log_beginn: int = 0
+# Fenster (t_z), deren Datensatz schon gelöscht ist: Vector t_z -> true.
+var _datensatz_geloescht: Dictionary = {}
 
 
 ## [param zwischenstand_max_] und [param kontroll_versuche_max_] sind die Klasse-A-Werte (mindestens 1).
@@ -82,6 +96,14 @@ func zwischenstand_anlegen(fork: KernFork, eingriff_log_index: int) -> int:
 	z.t_z = fork.spielzeit_s()
 	z.eingriff_log_index = eingriff_log_index
 	z.fork = fork
+	z.abdruck = fork.zustand_pruefsumme()
+	z.kommandos_abdruck = fork.kommandos_pruefsumme()
+	_datensatz_geloescht.erase(z.t_z)
+	# Regel 5: Ein neu angelegter Zwischenstand (Wiedergabe) ersetzt einen geladenen gleichen Fensters.
+	for i: int in _zwischenstaende.size():
+		if _zwischenstaende[i].t_z == z.t_z:
+			_zwischenstaende[i] = z
+			return -1
 	_zwischenstaende.append(z)
 	if _zwischenstaende.size() > zwischenstand_max:
 		return verdraengen()
@@ -97,6 +119,7 @@ func verdraengen() -> int:
 	var aeltester: Zwischenstand = _zwischenstaende.pop_front()
 	if _zwischenstand(aeltester.t_z) == null:
 		_fensterenden.erase(aeltester.t_z)
+	_datensatz_loeschen(aeltester.t_z)
 	for auftrag: KontrollAuftrag in _auftraege:
 		if auftrag.t_z == aeltester.t_z and auftrag.status == STATUS_OFFEN:
 			_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
@@ -169,6 +192,8 @@ func versuch_starten(t_z: int, eingriff_id: int, haupt_log: KommandoLog) -> Kont
 	if auftrag == null or auftrag.status != STATUS_OFFEN or auftrag.halt == null:
 		return null
 	var z: Zwischenstand = _zwischenstand(t_z)
+	if z != null and z.fork == null and not _dekodieren(z):
+		return null
 	if z == null:
 		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
 		return null
@@ -226,6 +251,7 @@ func versuch_beendet(t_z: int, eingriff_id: int) -> void:
 	var auftrag: KontrollAuftrag = auftrag_finden(t_z, eingriff_id)
 	if auftrag != null and auftrag.status == STATUS_OFFEN:
 		auftrag.status = STATUS_FERTIG
+		_fenster_pruefen(t_z)
 
 
 ## Setzt den Halt der offenen Aufträge des Fensters [param t_z], die noch keinen haben (Story 054 AC-B11,
@@ -277,15 +303,183 @@ func log_starts() -> Array[int]:
 
 
 ## Abdruck der Zwischenstände: je Zwischenstand [code]t_z[/code], Log-Index und
-## [method KernFork.zustand_pruefsumme]. Hängt von nichts ab, was die Verwaltung aus einer
+## [method KernFork.zustand_pruefsumme] (die wartenden Kommandos prüft zusätzlich [member Zwischenstand.kommandos_abdruck]). Hängt von nichts ab, was die Verwaltung aus einer
 ## Klasse-B-Datei bekäme; eine geänderte Klasse-B-Datei ändert ihn nicht (GDD AC-48).
 func abdruck() -> Array[int]:
 	var werte: Array[int] = []
 	for z: Zwischenstand in _zwischenstaende:
 		werte.append(z.t_z)
 		werte.append(z.eingriff_log_index)
-		werte.append(z.fork.zustand_pruefsumme())
+		werte.append(z.abdruck)
 	return werte
+
+
+## Schreibt den Eintrag `kontrolle` des Abschnitts `fenster` (Version 3, ADR-0015 Lücke 4, Regel 2) als Wertbaum:
+## `zwischenstaende` je [code][t_z, eingriff_log_index, abdruck][/code], `auftraege` je
+## [code][t_z, eingriff_id, versuche, status, halt_t_s, halt_vor_log_index][/code] (-1 ohne Halt) und `fensterenden`
+## je [code][t_z, t_s, vor_log_index][/code]. Ändert nichts. Ein Auftrag mit unbestätigter Marke zählt den Versuch noch nicht.
+func verwaltung_lesen() -> Dictionary:
+	var zwischen: Array = []
+	for z: Zwischenstand in _zwischenstaende:
+		zwischen.append([z.t_z, z.eingriff_log_index, z.abdruck, z.kommandos_abdruck])
+	var auftraege: Array = []
+	for a: KontrollAuftrag in _auftraege:
+		auftraege.append([a.t_z, a.eingriff_id, a.versuche, String(a.status),
+				a.halt.t_s if a.halt != null else -1, a.halt.vor_log_index if a.halt != null else -1])
+	var enden: Array = []
+	for t_z: Variant in _fensterenden:
+		var ende: HaltMarke = _fensterenden[t_z] as HaltMarke
+		enden.append([t_z, ende.t_s, ende.vor_log_index])
+	return {"zwischenstaende": zwischen, "auftraege": auftraege, "fensterenden": enden}
+
+
+## Bindet, was ein geladener Zwischenstand zum Dekodieren braucht: [param dekoder] (`func(bytes: PackedByteArray) ->
+## LadeStand`, null bei unlesbarem Datensatz), die [param vorlage] für [method KernFork.aus_stand], den
+## [param fehler]-Port und [param log_beginn] des geladenen Platzes. Vor [method verwaltung_laden] zu rufen.
+func laden_vorbereiten(dekoder: Callable, vorlage: KernFork.Verlauf, fehler: FehlerPort, log_beginn: int) -> void:
+	_dekoder = dekoder
+	_vorlage = vorlage
+	_fehler = fehler
+	_log_beginn = log_beginn
+
+
+## Baut Aufträge, Halte und Zuordnungen aus [param wert] ([method verwaltung_lesen]). Zwischenstände bleiben bis zur
+## Fälligkeit als Bytes aus [param zwischenstaende] (t_z -> PackedByteArray). Ein Zwischenstand ohne Datensatz oder mit
+## [code]log_beginn[/code] über seinem Log-Index (Regel 4) wird nicht gehalten; seine offenen Aufträge enden mit
+## [constant GRUND_ZWISCHENSTAND_FEHLT]. [member KontrollAuftrag.versuche] ist das Maximum aus Platz und
+## [param versuch_marke] ([code][t_z, eingriff_id, versuche][/code]), wenn die Marke denselben Auftrag nennt.
+## Ein unlesbarer Wert lädt nichts. Zuvor muss der Nachweis zurückgesetzt sein.
+func verwaltung_laden(wert: Dictionary, zwischenstaende: Dictionary, versuch_marke: Array[int]) -> void:
+	_zwischenstaende.clear()
+	_auftraege.clear()
+	_fensterenden.clear()
+	_datensatz_geloescht.clear()
+	for eintrag: Variant in wert.get("zwischenstaende", []) as Array:
+		if not _ganzzahlen(eintrag, 4):
+			_melden(&"kontrolle_eintrag_unlesbar", 0)
+			continue
+		var e: Array = eintrag
+		if not zwischenstaende.get(e[0]) is PackedByteArray or _log_beginn > (e[1] as int):
+			continue
+		var z: Zwischenstand = Zwischenstand.new()
+		z.t_z = e[0]
+		z.eingriff_log_index = e[1]
+		z.abdruck = e[2]
+		z.kommandos_abdruck = e[3]
+		z.bytes = zwischenstaende[e[0]]
+		_zwischenstaende.append(z)
+	for eintrag: Variant in wert.get("fensterenden", []) as Array:
+		if not _ganzzahlen(eintrag, 3):
+			_melden(&"kontrolle_eintrag_unlesbar", 0)
+			continue
+		var ende: HaltMarke = HaltMarke.new()
+		ende.t_s = (eintrag as Array)[1]
+		ende.vor_log_index = (eintrag as Array)[2]
+		_fensterenden[(eintrag as Array)[0]] = ende
+	for eintrag: Variant in wert.get("auftraege", []) as Array:
+		if not eintrag is Array or (eintrag as Array).size() != 6 or not (eintrag as Array)[3] is String:
+			_melden(&"kontrolle_eintrag_unlesbar", 0)
+			continue
+		var e: Array = eintrag
+		if not (e[0] is int and e[1] is int and e[2] is int and e[4] is int and e[5] is int):
+			_melden(&"kontrolle_eintrag_unlesbar", 0)
+			continue
+		var a: KontrollAuftrag = KontrollAuftrag.new()
+		a.t_z = e[0]
+		a.eingriff_id = e[1]
+		a.versuche = e[2]
+		a.status = StringName(e[3] as String)
+		if (e[4] as int) >= 0:
+			a.halt = HaltMarke.new()
+			a.halt.t_s = e[4]
+			a.halt.vor_log_index = e[5]
+		if versuch_marke.size() == 3 and versuch_marke[0] == a.t_z and versuch_marke[1] == a.eingriff_id:
+			a.versuche = maxi(a.versuche, versuch_marke[2])
+		_auftraege.append(a)
+		if a.status == STATUS_OFFEN and _zwischenstand(a.t_z) == null:
+			_nicht_ermittelt(a, GRUND_ZWISCHENSTAND_FEHLT)
+	for t_z: Variant in zwischenstaende:
+		if _zwischenstand(t_z as int) == null:
+			_datensatz_loeschen(t_z as int)
+
+
+## Meldet [method NachweisPort.kontrolle_gestartet] für jeden offenen Auftrag mit [member KontrollAuftrag.versuche] über
+## 0 (ADR-0015 Lücke 4, Regel 8); der Kern ruft es nach [method verwaltung_laden]. Aufträge ohne Versuch melden nichts.
+func gestartet_nach_laden_melden() -> void:
+	if _nachweis == null:
+		return
+	for a: KontrollAuftrag in offene_in_reihenfolge():
+		if a.versuche > 0:
+			_nachweis.kontrolle_gestartet(a.t_z, a.eingriff_id, a.versuche)
+
+
+## Löscht alle gehaltenen und geladenen Datensätze (Gründung einer neuen Welt, Regeldaten geändert). Aufträge und
+## Zwischenstände im Speicher bleiben unberührt.
+func datensaetze_loeschen() -> void:
+	for z: Zwischenstand in _zwischenstaende:
+		_datensatz_loeschen(z.t_z)
+
+
+func _ganzzahlen(eintrag: Variant, anzahl: int) -> bool:
+	if not eintrag is Array or (eintrag as Array).size() != anzahl:
+		return false
+	for v: Variant in eintrag as Array:
+		if not v is int:
+			return false
+	return true
+
+
+# Dekodiert den geladenen Datensatz und prüft seinen Abdruck. Bei Misserfolg ist der Zwischenstand verworfen, sein
+# Datensatz gelöscht und jeder offene Auftrag seines Fensters "nicht ermittelt"; eine Abweichung zählt am FehlerPort.
+func _dekodieren(z: Zwischenstand) -> bool:
+	if not _dekoder.is_valid() or _vorlage == null:
+		_melden(&"zwischenstand_dekoder_fehlt", z.t_z)
+	var stand: LadeStand = _dekoder.call(z.bytes) as LadeStand if _dekoder.is_valid() else null
+	if stand == null and _dekoder.is_valid():
+		_melden(&"zwischenstand_unlesbar", z.t_z)
+	var fork: KernFork = KernFork.aus_stand(stand, _vorlage) if stand != null and _vorlage != null else null
+	if stand != null and fork == null:
+		_melden(&"zwischenstand_unlesbar", z.t_z)
+	if fork != null and fork.zustand_pruefsumme() == z.abdruck and fork.kommandos_pruefsumme() == z.kommandos_abdruck:
+		z.fork = fork
+		z.bytes = PackedByteArray()
+		return true
+	if fork != null:
+		_melden(&"zwischenstand_abdruck_abweichend", z.t_z)
+	_zwischenstaende.erase(z)
+	_datensatz_loeschen(z.t_z)
+	for a: KontrollAuftrag in _auftraege:
+		if a.t_z == z.t_z and a.status == STATUS_OFFEN:
+			_nicht_ermittelt(a, GRUND_ZWISCHENSTAND_FEHLT)
+	return false
+
+
+# Zählt einen Fehlaufruf am FehlerPort (Art und Schlüssel); ohne FehlerPort geschieht nichts.
+func _melden(art: StringName, schluessel: int) -> void:
+	if _fehler != null:
+		_fehler.melden(art, schluessel)
+
+
+func _datensatz_loeschen(t_z: int) -> void:
+	if _speicher == null or _datensatz_geloescht.has(t_z):
+		return
+	_datensatz_geloescht[t_z] = true
+	_speicher.zwischenstand_loeschen(t_z)
+
+
+# Regel 6: Ist das Fenster geschlossen und jeder seiner Aufträge fertig oder "nicht ermittelt", braucht es den Datensatz nicht mehr.
+func _fenster_pruefen(t_z: int) -> void:
+	if not _fensterenden.has(t_z):
+		return
+	var hat_auftrag: bool = false
+	for a: KontrollAuftrag in _auftraege:
+		if a.t_z != t_z:
+			continue
+		if a.status == STATUS_OFFEN:
+			return
+		hat_auftrag = true
+	if hat_auftrag:
+		_datensatz_loeschen(t_z)
 
 
 func _zwischenstand(t_z: int) -> Zwischenstand:
@@ -333,6 +527,7 @@ func _nicht_ermittelt(auftrag: KontrollAuftrag, grund: StringName) -> void:
 	_marken_bestaetigt.erase(schluessel)
 	if _nachweis != null:
 		_nachweis.kontrolle_nicht_ermittelt(auftrag.t_z, auftrag.eingriff_id, grund)
+	_fenster_pruefen(auftrag.t_z)
 
 
 # Rechenfolge: t_z aufsteigend, Eingriffs-ID 0 zuletzt, sonst aufsteigend.

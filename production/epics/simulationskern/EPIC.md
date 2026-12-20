@@ -126,7 +126,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 068 | [Ein `KernFork` wird freigegeben, sobald niemand ihn mehr hält](story-068-kernfork-ohne-referenzzyklus.md) | Logic | Complete | ADR-0006, ADR-0005 |
 | 069 | [Port-Erweiterung Nachweis: `sichten`, `kontrolle_gestartet`, `besuch_begonnen` und `Wirkung.alter_wert`](story-069-port-erweiterung-nachweis.md) | Logic | Complete | ADR-0015, ADR-0001, ADR-0005 |
 | 070 | [Die Fachsysteme setzen `Wirkung.alter_wert`, und kein Eingriff bucht Erlös](story-070-alter-wert-in-den-fachsystemen.md) | Integration | Complete | ADR-0015, ADR-0005 |
-| 071 | [Kontrollverwaltung im Platz und Zwischenstand-Datensätze](story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md) | Integration | Ready | ADR-0015, ADR-0002, ADR-0001 |
+| 071 | [Kontrollverwaltung im Platz und Zwischenstand-Datensätze](story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md) | Integration | Complete | ADR-0015, ADR-0002, ADR-0001 |
 | 072 | [Ein Kontrollversuch zählt erst mit bestätigter Marke](story-072-versuch-bestaetigt-zaehlen.md) | Logic | Complete | ADR-0015, ADR-0006, ADR-0001 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.

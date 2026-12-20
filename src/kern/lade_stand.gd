@@ -65,3 +65,13 @@ var fenster_kern: Array = []
 var zwischenstaende: Dictionary = {}
 ## Marke des zuletzt begonnenen Versuchs aus klein: [t_z, eingriff_id, versuche], leer ohne Marke.
 var kontroll_versuch: Array[int] = []
+## Wartende Kommandos eines Zwischenstand-Datensatzes aus dem Abschnitt `kern` (Wertbaum-Zeilen, ADR-0015 Regel 9).
+var wartende_kommandos: Array = []
+## `besuch_log_beginn` eines Zwischenstand-Datensatzes aus dem Abschnitt `kern`; -1 heißt: nicht gesetzt.
+var besuch_log_beginn: int = -1
+## Eintrag `kontrolle` des Abschnitts `fenster` (Version 3): Zwischenstände, Aufträge und Fensterenden der
+## [KontrollVerwaltung] als Wertbaum (siehe [method KontrollVerwaltung.verwaltung_lesen]); leer bei einem Platz der Version 2.
+var fenster_kontrolle: Dictionary = {}
+## [code]func(bytes: PackedByteArray) -> LadeStand[/code]: dekodiert einen Zwischenstand-Datensatz aus [member zwischenstaende]
+## (null, wenn er nicht lesbar ist). Der Spielstand bindet ihn; der Kern kennt das Platzformat nicht. Darf leer sein.
+var zwischenstand_lesen: Callable = Callable()

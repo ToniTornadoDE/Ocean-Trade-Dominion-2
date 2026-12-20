@@ -249,7 +249,8 @@ func lade_ergebnis_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeErgebnis:
 ## Regeldaten-Version und `journal_basis`. Der Abschnitt `log` füllt `log`, `log_beginn` und `log_ende`
 ## ([LogAbschnittLeser], Story 046); Journal-Einträge liest [JournalLeser]. Ohne Platz oder ohne Migration:
 ## leerer Stand.
-func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
+func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis,
+		fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []) -> LadeStand:
 	var stand: LadeStand = LadeStand.new()
 	if ergebnis.platz == null:
 		return stand
@@ -269,6 +270,11 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 		var nachweis_daten: Variant = (fenster as Dictionary).get("nachweis")
 		if nachweis_daten is Dictionary:
 			stand.fensterdaten = _tief_kopieren(nachweis_daten)
+		var kontrolle: Variant = (fenster as Dictionary).get("kontrolle")
+		if kontrolle is Dictionary:
+			stand.fenster_kontrolle = (kontrolle as Dictionary).duplicate(true)
+	if not fachabschnitte.is_empty():
+		stand.zwischenstand_lesen = zwischenstand_dekodieren.bind(fachabschnitte)
 	stand.zwischenstaende = ergebnis.zwischenstaende.duplicate()
 	stand.kontroll_versuch = ergebnis.kontroll_versuch.duplicate()
 	for schluessel: Variant in ergebnis.versionen.keys():
@@ -279,6 +285,26 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 		stand.abschnitte[String(schluessel)] = LadeStand.Abschnitt.new(
 				ergebnis.versionen[schluessel] as int, werte)
 	return stand
+
+
+## Dekodiert einen Zwischenstand-Datensatz ([param bytes], Platzformat) in einen [LadeStand] (ADR-0015 Lücke 4, Regel 4):
+## Prüfen ([method LadePipeline.platz_pruefen]), Abschnitte zerlegen und migrieren ([method AbschnittMigration.ausfuehren]),
+## dann dieselbe Füllung wie [method lade_stand_bauen]. Gibt null zurück, wenn der Datensatz nicht lesbar ist. Der Kern
+## ruft ihn über [member LadeStand.zwischenstand_lesen] (`.bind(fachabschnitte)` gesetzt von [method lade_stand_bauen]).
+func zwischenstand_dekodieren(bytes: PackedByteArray,
+		fachabschnitte: Array[AbschnittMigration.Fachabschnitt]) -> LadeStand:
+	var platz: LadePipeline.GelesenerPlatz = LadePipeline.platz_pruefen(&"zwischenstand", bytes)
+	if platz == null:
+		return null
+	var migration: AbschnittMigration.Ergebnis = AbschnittMigration.ausfuehren(platz, fachabschnitte, _quellen)
+	if migration.status != AbschnittMigration.Status.OK:
+		return null
+	var ergebnis: LadePipeline.Ergebnis = LadePipeline.Ergebnis.new()
+	ergebnis.platz = platz
+	ergebnis.migration = migration
+	for fach: AbschnittMigration.Fachabschnitt in fachabschnitte:
+		ergebnis.versionen[fach.schluessel()] = fach.version()
+	return lade_stand_bauen(ergebnis)
 
 
 # Füllt `fehler_wert`, `besitz`, `schlange`, `welt_seed` und `zufall` aus dem Abschnitt `kern`. Fehlt er (älterer Platz), bleiben die
@@ -298,6 +324,8 @@ func _kern_uebernehmen(ergebnis: LadePipeline.Ergebnis, stand: LadeStand) -> voi
 	stand.schlange = kern.schlange
 	stand.welt_seed = kern.welt_seed
 	stand.zufall = kern.zufall
+	stand.wartende_kommandos = kern.kommandos
+	stand.besuch_log_beginn = kern.besuch_log_beginn
 
 
 ## Prüft die Schlüssel, die Fachsysteme anmelden (Build-Prüfung, Spielstand AC-13).

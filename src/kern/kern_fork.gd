@@ -172,6 +172,105 @@ func _kopie_des_angebots(verlauf: Verlauf, objekt: RefCounted) -> RefCounted:
 	return objekt
 
 
+## Baut einen eingefrorenen Fork aus einem dekodierten Zwischenstand (ADR-0015 Lücke 4, Regel 4). Zustand, Zufall,
+## Besitz, Warteschlange und Fehlerzähler stammen aus [param stand], nie aus dem laufenden Kern; [param vorlage] liefert
+## nur Systemarten, Lauf-Einstellungen und Angebot. Das Log besteht aus Platzhaltern bis [member LadeStand.log_ende].
+## Gibt null zurück, wenn ein Abschnitt fehlt oder nicht lesbar ist.
+static func aus_stand(stand: LadeStand, vorlage: Verlauf) -> KernFork:
+	if stand == null or vorlage == null or stand.besitz == null or stand.schlange == null \
+			or stand.zufall == null or stand.fehler_wert < 0:
+		return null
+	var teile: Verlauf = Verlauf.new()
+	for system: Fachsystem in vorlage.systeme:
+		var abschnitt: LadeStand.Abschnitt = stand.abschnitte.get(String(system.schluessel())) as LadeStand.Abschnitt
+		if abschnitt == null:
+			return null
+		var kopie: Fachsystem = system.kopieren()
+		if not kopie.abschnitt_lesen(AbschnittLeser.new(abschnitt.werte.duplicate(true)), abschnitt.version):
+			return null
+		teile.systeme.append(kopie)
+	teile.schlange = stand.schlange
+	teile.spielzeit = Spielzeit.new(stand.kopf.spielzeit_s)
+	teile.fehler = Fehlerzaehler.new()
+	teile.fehler.wert = stand.fehler_wert
+	teile.besitz = stand.besitz
+	teile.log = KommandoLog.new()
+	for _i: int in stand.log_ende:
+		teile.log.anhaengen(Kommando.platzhalter_neu())
+	teile.besuch_log_beginn = stand.besuch_log_beginn if stand.besuch_log_beginn >= 0 \
+			else mini(vorlage.besuch_log_beginn, stand.log_ende)
+	teile.zufall = stand.zufall
+	teile.welt_seed = stand.welt_seed if stand.welt_seed >= 0 else vorlage.welt_seed
+	teile.lauf = vorlage.lauf
+	teile.angebot = vorlage.angebot
+	# [method erzeugen] kopiert Lauf, Systeme und Fehlerzähler; der Fork teilt nichts mit dem Hauptverlauf. Die Kommandos
+	# des Laufs stammen nicht aus der Vorlage, sondern gehören zu den Schlüsseln der gespeicherten Warteschlange.
+	var fork: KernFork = erzeugen(&"zwischenstand", KEIN_ERSATZ, teile)
+	fork._lauf.kommandos_leeren()
+	fork._wartende_kommandos_bereithalten(stand.schlange, stand.wartende_kommandos)
+	return fork
+
+
+# Stellt die wartenden Kommandos aus dem Datensatz wieder her (ADR-0015 Regel 9): [param zeilen] sind Wertbaum-Zeilen mit
+# dem Log-Index unter "index"; jede gehört zu einem Kommando-Eintrag der Warteschlange. Eine unlesbare Zeile bleibt weg;
+# [method kommandos_pruefsumme] weicht dann vom gespeicherten Wert ab.
+func _wartende_kommandos_bereithalten(_schlange: EreignisWarteschlange, zeilen: Array) -> void:
+	for zeile: Variant in zeilen:
+		var kommando: Kommando = JournalWiedergabe.kommando_lesen(zeile)
+		if kommando == null or not (zeile as Dictionary).get("index") is int:
+			continue
+		_lauf.kommando_bereithalten(kommando, (zeile as Dictionary)["index"] as int)
+
+
+## Die wartenden Kommandos dieses Forks als Wertbaum-Zeilen (Kommando-Einträge der Warteschlange mit Kommando, in der
+## Reihenfolge der Warteschlange; ADR-0015 Regel 9).
+func wartende_kommandos_baum() -> Array:
+	var zeilen: Array = []
+	var phasen: PackedInt64Array = _schlange.phasen()
+	var eintraege: Array[Ereignis] = _schlange.eintraege_kopieren()
+	for i: int in eintraege.size():
+		if phasen[i] != EreignisSchluessel.PHASE_KOMMANDO:
+			continue
+		var kommando: Kommando = _lauf.wartendes_kommando(eintraege[i].nummer)
+		if kommando != null:
+			zeilen.append(KommandoLog.zeile_von(kommando, eintraege[i].nummer))
+	return zeilen
+
+
+## Prüfsumme über die wartenden Kommandos ([method wartende_kommandos_baum]); -1, wenn das Kodieren scheitert. Sie
+## ergänzt [method zustand_pruefsumme], die wartende Kommandos nicht enthält: Zusammen bilden beide den Abdruck eines
+## Zwischenstands (ADR-0015 Regel 9).
+func kommandos_pruefsumme() -> int:
+	var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+	schreiber.liste(wartende_kommandos_baum())
+	var kodiert: WertbaumKodierer.Ergebnis = schreiber.kodieren()
+	if not kodiert.ok:
+		return -1
+	return Pruefsumme.ueber_woerter(Pruefsumme.woerter_aus_bytes(kodiert.bytes))
+
+
+## Der Zustand dieses Forks als Abschnitte im Platzformat (ADR-0015 Lücke 4, Regel 1): Schlüssel (Text) auf Werte, für
+## [method SpeicherPort.zwischenstand_schreiben_in_scheiben]. Enthält `kern` (Fehlerzähler, Besitz, Warteschlange,
+## Log-Grenzen auf die Log-Größe, Welt-Seed, Zufall) und die Abschnitte der Fachsysteme; keine Eigenabschnitte, kein
+## `fenster`, kein `log`. Ändert nichts. Die Log-Grenzen im Abschnitt `kern` sind beide die Log-Größe (das Log eines
+## Zwischenstands besteht nur aus Platzhaltern); `log_beginn` wird beim Laden des Zwischenstands nicht benutzt.
+func platz_abschnitte() -> Dictionary:
+	var abschnitte: Dictionary = {}
+	var kern: AbschnittSchreiber = AbschnittSchreiber.new()
+	kern.schluessel = KernAbschnitt.SCHLUESSEL
+	kern.version = KernAbschnitt.VERSION
+	KernAbschnitt.schreiben(kern, _fehler.wert, _besitz, _schlange, _log.groesse(), _log.groesse(),
+			_welt_seed, _zufall, wartende_kommandos_baum(), register.besuch_log_beginn())
+	abschnitte[String(kern.schluessel)] = kern.werte()
+	for system: Fachsystem in _systeme:
+		var schreiber: AbschnittSchreiber = AbschnittSchreiber.new()
+		schreiber.schluessel = system.schluessel()
+		schreiber.version = system.version()
+		system.abschnitt_schreiben(schreiber)
+		abschnitte[String(schreiber.schluessel)] = schreiber.werte()
+	return abschnitte
+
+
 ## Ersatz-Seed der Prognose nach der zweistufigen GDD-Formel (Prognose Regel 4): reine Funktion von [param welt_seed],
 ## der Startsekunde [param start_s] und der Log-Länge [param log_laenge] des Stands, unter [constant ART_PROGNOSE_SEED]
 ## in zwei Stufen, weil `index` nur 32 Bit fasst: `s1 = zufall_wert(welt_seed, start_s >> 32, ART, start_s & 0xFFFFFFFF)`, dann

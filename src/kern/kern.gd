@@ -36,7 +36,9 @@ const LOG_VERSION: int = 2
 const FENSTER_SCHLUESSEL: StringName = &"fenster"
 ## Version des Platz-Abschnitts `fenster`: ab 2 (Story 067) `{kern: [t_z, max_s, letzter_eingriff_s, t_ende],
 ## nachweis: <Fensterdaten des Nachweises>}`; Version 1 war nur der Wertbaum des Nachweises (Story 055 AC-B5).
-const FENSTER_VERSION: int = 2
+## Ab 3 (Story simulationskern/071, ADR-0015 Lücke 4) kommt `kontrolle` dazu: die Verwaltung der Kontrollaufträge
+## ([method KontrollVerwaltung.verwaltung_lesen]); sie geht nicht in die Prüfsumme P ein.
+const FENSTER_VERSION: int = 3
 ## Grund in [member KernStatus.grund], wenn ein anderer Tab eine höhere Generation hält (Story 031).
 const GRUND_WOANDERS: StringName = &"woanders_geoeffnet"
 
@@ -1389,10 +1391,22 @@ func _besuch_verdrahten() -> void:
 			_fenster, _fenster_max_s)
 	_zwischenstand.frist_anbinden(_journal_frist)
 	_zwischenstand.planer_anbinden(_kontroll_planer)
+	_zwischenstand.datensatz_schreiber_anbinden(_zwischenstand_schreiben)
 	# Prognose Story 011: Das Bestätigen eines Kandidaten erreicht die Prognose über den Port (die Quelle liest `prognose`
 	# bei jeder Meldung, der Host setzt das Feld auch nach dem Bau). Methoden-Callable statt Lambda: Ein Lambda mit `self`
 	# hielte den Kern stark und bildete mit `_zwischenstand` einen Zyklus; die Methoden-Callable trägt nur die Objekt-ID.
 	_zwischenstand.prognose_anbinden(_prognose_port)
+
+
+# Schreibt den Datensatz eines neuen Zwischenstands einmal (ADR-0015 Lücke 4, Regel 1). Das Eingriffs-Kommando wartet
+# nicht auf die Bestätigung; scheitert das Schreiben, fehlt der Datensatz beim Laden und gilt `zwischenstand_fehlt`.
+func _zwischenstand_schreiben(t_z: int, fork: KernFork) -> void:
+	if _speicher == null:
+		return
+	var kopf: PlatzKopf = PlatzKopf.new()
+	kopf.spielzeit_s = t_z
+	kopf.regeldaten_version = _regeln.version() if _regeln != null else 0
+	_speicher.zwischenstand_schreiben_in_scheiben(t_z, fork.platz_abschnitte(), kopf, _c_max_us if _tab_sichtbar else 0)
 
 
 # true, solange ein Schreiben auf Bestätigung wartet oder „Sichern hängt“ gilt: dann rechnet der Kern nicht.
@@ -1435,6 +1449,9 @@ func _journal_loesen() -> void:
 # Verwerfen der alten Welt bei der Gründung: Warteschlange, Kommandos des Laufs, Log, Besitz, Fehlerzähler und
 # Spielzeit gehen auf Anfang. Der Zufall startet neu: Seed der neuen Welt, kein letzter Index (Story 054, AC-B13).
 func _gruendung_verwerfen(start_s: int) -> void:
+	# Regel 6: Die Datensätze der alten Welt gehen mit ihr.
+	if _verwaltung != null:
+		_verwaltung.datensaetze_loeschen()
 	# Vor dem Neubau, weil der Verlauf Seed und Zufall festhält.
 	welt_seed_setzen(_gruendung.welt_seed())
 	_zufall = ZufallZustand.new()
@@ -1568,11 +1585,17 @@ func _nachhol_sichern(zeit_s: int) -> void:
 func _fenster_abschnitt_anhaengen(abschnitte: Dictionary) -> void:
 	var daten: Variant = _nachweis.fensterdaten_lesen() if _nachweis != null else null
 	var zustand: Array = _fenster.zustand_lesen() if _fenster != null else []
-	if not daten is Dictionary and zustand.is_empty():
+	var kontrolle: Dictionary = _verwaltung.verwaltung_lesen() if _verwaltung != null \
+			else {"zwischenstaende": [], "auftraege": [], "fensterenden": []}
+	var kontrolle_leer: bool = true
+	for liste: Variant in kontrolle.values():
+		kontrolle_leer = kontrolle_leer and (liste as Array).is_empty()
+	if not daten is Dictionary and zustand.is_empty() and kontrolle_leer:
 		return
 	abschnitte[String(FENSTER_SCHLUESSEL)] = {
 		"kern": zustand,
 		"nachweis": (daten as Dictionary).duplicate(true) if daten is Dictionary else [],
+		"kontrolle": kontrolle,
 	}
 
 
@@ -1701,10 +1724,27 @@ func _nachweis_nach_laden(stand: LadeStand, gewechselt: bool, alte_verwaltung: K
 		behalten: bool) -> void:
 	if gewechselt:
 		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis, stand.fensterdaten)
-	elif _nachweis != null:
-		if stand.fensterdaten != null or not behalten:
-			_nachweis.zuruecksetzen(stand.fensterdaten)
+		# Regel 6: Die Datensätze gehören zu den alten Regeldaten; der Grund bleibt `regeldaten_geaendert`.
+		if _speicher != null:
+			for t_z: Variant in stand.zwischenstaende:
+				_speicher.zwischenstand_loeschen(t_z as int)
+		return
+	if _nachweis != null and (stand.fensterdaten != null or not behalten):
+		_nachweis.zuruecksetzen(stand.fensterdaten)
+	if not behalten:
+		_verwaltung_aus_stand(stand)
+	if _nachweis != null:
 		_auftraege_nach_laden_melden(stand.fensterdaten)
+
+
+# Baut die Verwaltung aus dem Platz (ADR-0015 Lücke 4, Regeln 4 und 8): nach dem Zurücksetzen des Nachweises, damit
+# `kontrolle_gestartet` den Zustand "Wird gerechnet" wieder setzt.
+func _verwaltung_aus_stand(stand: LadeStand) -> void:
+	if _verwaltung == null:
+		return
+	_verwaltung.laden_vorbereiten(stand.zwischenstand_lesen, _verlauf, _fehler_port, stand.log_beginn)
+	_verwaltung.verwaltung_laden(stand.fenster_kontrolle, stand.zwischenstaende, stand.kontroll_versuch)
+	_verwaltung.gestartet_nach_laden_melden()
 
 
 # Schritt 8 bis 10: ableiten, nach_laden der Module, Invarianten.
@@ -1756,7 +1796,8 @@ func _invarianten_nach_laden_pruefen() -> void:
 # Nach dem Laden mit unveränderten Regeldaten bleibt die Verwaltung bestehen (siehe _verwaltung_behalten):
 # Zwischenstände, offene Aufträge und ihr Log gehen nicht verloren (Story 054, AC-B21). Ein Auftrag, der nur in
 # den Fensterdaten des Nachweises steht (Schlüssel `auftraege`, Liste von [t_z, eingriff_id], siehe NachweisPort),
-# hat in der Verwaltung keinen Zwischenstand und endet darum mit `zwischenstand_fehlt` (AC-B15).
+# hat in der Verwaltung keinen Zwischenstand und endet darum mit `zwischenstand_fehlt` (AC-B15). Seit Version 3 des
+# Abschnitts `fenster` steht die Verwaltung im Platz (`kontrolle`): Gemeldet wird nur, was dort fehlt (Platz der Version 2).
 func _auftraege_nach_laden_melden(fensterdaten: Variant) -> void:
 	if not fensterdaten is Dictionary or not (fensterdaten as Dictionary).get("auftraege") is Array:
 		return

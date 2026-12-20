@@ -124,6 +124,16 @@ func scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
 func loeschen(t_z: int) -> int:
 	if _gesperrt():
 		return -1
+	# Serialisierung: Ein Zwischenstand, der noch auf das Kodieren wartet, würde den Datensatz nach dem Löschen anlegen.
+	# Er wird verworfen und als &"gescheitert" gemeldet; ein schon an den Adapter gegebener Auftrag liegt vor dem Löschen.
+	var verworfen: Array[_Auftrag] = []
+	for auftrag: _Auftrag in _warteschlange:
+		if auftrag.t_z == t_z:
+			verworfen.append(auftrag)
+	for auftrag: _Auftrag in verworfen:
+		_warteschlange.erase(auftrag)
+	for auftrag: _Auftrag in verworfen:
+		geschrieben.emit(auftrag.id, &"gescheitert")
 	var id: int = _zaehler.naechste()
 	if id < 0:
 		return -1

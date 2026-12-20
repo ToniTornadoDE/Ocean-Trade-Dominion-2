@@ -189,8 +189,11 @@ func test_kern_schreibt_fensterdaten_in_den_platz() -> void:
 	_nachweis.daten = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
 	kern.sichtbarkeit_setzen(false)
 	assert_bool(_port.platz.has(String(Kern.FENSTER_SCHLUESSEL))).is_true()
-	assert_dict(_port.platz[String(Kern.FENSTER_SCHLUESSEL)] as Dictionary).is_equal(
-			{"kern": [], "nachweis": {"auftraege": [[T_KOMMANDO, EINGRIFF]]}})
+	var fenster: Dictionary = _port.platz[String(Kern.FENSTER_SCHLUESSEL)] as Dictionary
+	assert_array(fenster["kern"] as Array).is_empty()
+	assert_dict(fenster["nachweis"] as Dictionary).is_equal({"auftraege": [[T_KOMMANDO, EINGRIFF]]})
+	assert_array((fenster["kontrolle"] as Dictionary).keys()).contains_exactly_in_any_order(
+			["zwischenstaende", "auftraege", "fensterenden"])
 	_port.platz = {}
 	_nachweis.daten = null
 	kern.sichtbarkeit_setzen(true)
@@ -234,15 +237,14 @@ class _ModulAbschnitt extends AbschnittMigration.Fachabschnitt:
 		return wert
 
 
-# AC-B5: Sichern, dann Laden: Der Schlüssel läuft bis `migration`, in den LadeStand, und der Kern meldet den nur dort
-# stehenden Auftrag als `zwischenstand_fehlt`.
-func test_fensterdaten_laufen_durch_die_migration_und_melden_den_auftrag_nicht_ermittelt() -> void:
+# AC-B5 (Platz der Version 2, simulationskern/071 AC-2): Der Schlüssel läuft bis `migration` (2 -> 3: `kontrolle` leer),
+# in den LadeStand, und der Kern meldet den nur dort stehenden Auftrag als `zwischenstand_fehlt`.
+func test_fensterdaten_version_2_laufen_durch_die_migration_und_melden_den_auftrag_nicht_ermittelt() -> void:
 	var daten: Dictionary = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
-	var e: LadePipeline.Ergebnis = _migrieren(
-			PlatzFormat.Abschnitt.new(Kern.FENSTER_VERSION, {"kern": [], "nachweis": daten}))
+	var e: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(2, {"kern": [], "nachweis": daten}))
 	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
 	assert_dict(e.migration.abschnitte[Kern.FENSTER_SCHLUESSEL] as Dictionary).is_equal(
-			{"kern": [], "nachweis": daten})
+			{"kern": [], "nachweis": daten, "kontrolle": {}})
 	var stand: LadeStand = Spielstand.new().lade_stand_bauen(e)
 	assert_dict(stand.fensterdaten as Dictionary).is_equal(daten)
 	var geladen: LadeStand = _stand(2)
@@ -258,7 +260,15 @@ func test_fenster_migration_1_nach_2_packt_den_alten_wert_nur_ein() -> void:
 	var e: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(1, daten))
 	assert_int(e.status).is_equal(LadePipeline.Status.GEWAEHLT)
 	assert_dict(e.migration.abschnitte[Kern.FENSTER_SCHLUESSEL] as Dictionary).is_equal(
-			{"kern": [], "nachweis": daten})
+			{"kern": [], "nachweis": daten, "kontrolle": {}})
+
+
+# simulationskern/071: Ab Version 3 ist `kontrolle` ein Dictionary; fehlt es oder hat es die falsche Form, scheitert die Migration.
+func test_fenster_version_3_ohne_kontrolle_scheitert_die_migration() -> void:
+	var ohne: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(3, {"kern": [], "nachweis": {}}))
+	assert_int(ohne.status).is_equal(LadePipeline.Status.MIGRATION_GESCHEITERT)
+	var falsch: LadePipeline.Ergebnis = _migrieren(PlatzFormat.Abschnitt.new(3, {"kern": [], "nachweis": {}, "kontrolle": [1]}))
+	assert_int(falsch.status).is_equal(LadePipeline.Status.MIGRATION_GESCHEITERT)
 
 
 # AC-B5: neuere Version heißt Aktualisieren; ein Abschnitt ohne Dictionary scheitert.

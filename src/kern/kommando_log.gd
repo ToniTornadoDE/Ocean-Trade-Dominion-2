@@ -114,21 +114,27 @@ func ab(beginn: int, ende: int) -> Array:
 			if liste.is_empty():
 				continue
 			break
-		var zeile: Dictionary = {
-			"index": i,
-			"zeitstempel": kommando.zeitstempel,
-			"art": String(kommando.art),
-			"besitzer": kommando.besitzer,
-			"eingriff_id": kommando.eingriff_id,
-			"nutzdaten": _als_text(kommando.nutzdaten),
-		}
-		# Nur gesetzt, wenn abweichend: Logs ohne Journal-Kommando unter geänderten Regeldaten bleiben unverändert.
-		if kommando.quelle != 0:
-			zeile["quelle"] = kommando.quelle
-		if kommando.verworfen:
-			zeile["verworfen"] = true
-		liste.append(zeile)
+		liste.append(zeile_von(kommando, i))
 	return liste
+
+
+## Die Wertbaum-Zeile eines Kommandos mit dem Log-Index [param index] (Form wie in [method ab]; auch für wartende
+## Kommandos im Zwischenstand-Datensatz, ADR-0015 Regel 9).
+static func zeile_von(kommando: Kommando, index: int) -> Dictionary:
+	var zeile: Dictionary = {
+		"index": index,
+		"zeitstempel": kommando.zeitstempel,
+		"art": String(kommando.art),
+		"besitzer": kommando.besitzer,
+		"eingriff_id": kommando.eingriff_id,
+		"nutzdaten": _als_text(kommando.nutzdaten),
+	}
+	# Nur gesetzt, wenn abweichend: Logs ohne Journal-Kommando unter geänderten Regeldaten bleiben unverändert.
+	if kommando.quelle != 0:
+		zeile["quelle"] = kommando.quelle
+	if kommando.verworfen:
+		zeile["verworfen"] = true
+	return zeile
 
 
 ## Tiefe Kopie eines Kommandos.

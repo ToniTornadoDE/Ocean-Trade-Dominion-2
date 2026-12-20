@@ -34,6 +34,7 @@ var _bruecke: WeakRef
 var _pipeline: LadePipeline = null
 var _module: Callable
 var _quellen: Dictionary
+var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
 var _pipeline_ergebnis: LadePipeline.Ergebnis = null
 ## Wie oft die Pipeline für diesen Start lief (Diagnose).
 var laden_aufrufe: int = 0
@@ -70,7 +71,7 @@ func pipeline_ergebnis() -> LadePipeline.Ergebnis:
 func stand() -> LadeStand:
 	if _pipeline_ergebnis == null:
 		return LadeStand.new()
-	return _spielstand.lade_stand_bauen(_pipeline_ergebnis)
+	return _spielstand.lade_stand_bauen(_pipeline_ergebnis, _fachabschnitte)
 
 
 ## Läuft die Pipeline (Schritte 1 bis 5) und meldet das Ergebnis über die Brücke.
@@ -84,6 +85,7 @@ func laden_starten(_regeln: Regeldaten) -> void:
 		var module: Array[Fachsystem] = _module.call()
 		for modul: Fachsystem in module:
 			fachabschnitte.append(ModulAbschnitt.new(modul))
+	_fachabschnitte = fachabschnitte
 	pipeline.abschnitte_setzen(fachabschnitte, _quellen)
 	pipeline.fertig.connect(_auf_fertig)
 	pipeline.starten()

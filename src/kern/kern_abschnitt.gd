@@ -37,6 +37,10 @@ var log_beginn: int = -1
 var welt_seed: int = -1
 ## Zufallszustand des Platzes; null, wenn der Abschnitt ihn nicht trägt (Version 1 und 2).
 var zufall: ZufallZustand = null
+## Wartende Kommandos eines Zwischenstand-Datensatzes (Wertbaum-Zeilen, ADR-0015 Regel 9); leer bei einem Platz.
+var kommandos: Array = []
+## `besuch_log_beginn` eines Zwischenstand-Datensatzes; -1 bei einem Platz.
+var besuch_log_beginn: int = -1
 
 
 ## Schreibt E, Besitz und Warteschlange in [param schreiber]; mit [param log_ende_] >= 0 folgen die
@@ -45,7 +49,8 @@ var zufall: ZufallZustand = null
 ## (Prüfsummen-Sicht) steht dort die Indexliste ohne Seed, wenn der Zufall schon gezogen hat.
 static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besitz,
 		schlange_: EreignisWarteschlange, log_ende_: int = -1, log_beginn_: int = -1,
-		welt_seed_: int = -1, zufall_: ZufallZustand = null) -> void:
+		welt_seed_: int = -1, zufall_: ZufallZustand = null, kommandos_: Array = [],
+		besuch_log_beginn_: int = -1) -> void:
 	schreiber.ganzzahl(fehler)
 	var teil: AbschnittSchreiber = AbschnittSchreiber.new()
 	besitz_.abschnitt_schreiben(teil)
@@ -66,6 +71,10 @@ static func schreiben(schreiber: AbschnittSchreiber, fehler: int, besitz_: Besit
 	if log_ende_ >= 0:
 		schreiber.ganzzahl(log_ende_)
 		schreiber.ganzzahl(log_beginn_)
+		# Nur ein Zwischenstand-Datensatz (ADR-0015 Regel 9): wartende Kommandos und Besuchsgrenze folgen am Ende.
+		if besuch_log_beginn_ >= 0:
+			schreiber.liste(kommandos_)
+			schreiber.ganzzahl(besuch_log_beginn_)
 
 
 ## `log_beginn` nach GDD Regel 14 an einer einzigen Stelle ([method Journal.log_beginn] ruft sie). Ohne
@@ -105,6 +114,9 @@ static func lesen(werte: Array) -> KernAbschnitt:
 		ergebnis.log_beginn = leser.ganzzahl()
 		if ergebnis.log_beginn < 0 or ergebnis.log_beginn > ergebnis.log_ende:
 			return null
+		if leser.ok() and not leser.am_ende():
+			ergebnis.kommandos = leser.liste()
+			ergebnis.besuch_log_beginn = leser.ganzzahl()
 	if not leser.ok() or not leser.am_ende() or ergebnis.fehler_wert < 0:
 		return null
 	ergebnis.besitz = _besitz_lesen(besitz_werte)

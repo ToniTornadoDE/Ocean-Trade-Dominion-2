@@ -184,7 +184,8 @@ static func _log(abschnitt: _Abschnitt) -> _Lauf:
 	return lauf
 
 
-## `fenster`: Version 2 (Story simulationskern/067) trägt `{kern: [t_z, max_s, letzter_eingriff_s, t_ende],
+## `fenster`: Version 3 (Story simulationskern/071) ergänzt `kontrolle` (Verwaltung der Kontrollaufträge, ADR-0015); die
+## Migration 2 -> 3 setzt es leer. Version 2 (Story simulationskern/067) trägt `{kern: [t_z, max_s, letzter_eingriff_s, t_ende],
 ## nachweis: <Fensterdaten>}`. Die Migration 1 -> 2 packt den Wertbaum der Version 1 nur ein (`kern` leer, keine
 ## Ableitung aus Log oder `klein`). Eine neuere Version heißt Aktualisieren; ein Abschnitt unter Version 1 oder
 ## ohne Dictionary scheitert, ebenso eine Version 2 ohne Liste `kern`.
@@ -195,11 +196,16 @@ static func _fenster(abschnitt: _Abschnitt) -> _Lauf:
 	elif abschnitt.version < 1 or not abschnitt.wert is Dictionary:
 		lauf.status = Status.MIGRATION_GESCHEITERT
 	elif abschnitt.version == 1:
-		lauf.wert = {"kern": [], "nachweis": _kopie(abschnitt.wert)}
+		lauf.wert = {"kern": [], "nachweis": _kopie(abschnitt.wert), "kontrolle": {}}
 	elif not (abschnitt.wert as Dictionary).get("kern") is Array:
+		lauf.status = Status.MIGRATION_GESCHEITERT
+	elif abschnitt.version >= 3 and not (abschnitt.wert as Dictionary).get("kontrolle") is Dictionary:
 		lauf.status = Status.MIGRATION_GESCHEITERT
 	else:
 		lauf.wert = _kopie(abschnitt.wert)
+		# Migration 2 -> 3: Ein älterer Platz trägt keine Verwaltung; `kontrolle` bleibt leer.
+		if abschnitt.version < 3:
+			(lauf.wert as Dictionary)["kontrolle"] = {}
 	return lauf
 
 

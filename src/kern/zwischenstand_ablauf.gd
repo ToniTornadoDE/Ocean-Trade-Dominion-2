@@ -32,6 +32,8 @@ var _max_s: int
 var _letzte_grenze_s: int = -1
 var _frist: JournalFrist = null
 var _planer: KontrollPlaner = null
+# `func(t_z: int, fork: KernFork) -> void`: schreibt den Datensatz des neuen Zwischenstands (ADR-0015 Regel 1).
+var _datensatz_schreiber: Callable = Callable()
 # Eingriffe je Fenster (t_z) in Log-Reihenfolge: "ids" (Array[int]) und "arten" (Array[StringName]).
 var _eingriffe: Dictionary = {}
 # Aufträge des Verlaufs ohne alle Eingriffe (ID 0), die auf den zweiten Platz des Fensters warten.
@@ -68,6 +70,12 @@ func frist_anbinden(frist: JournalFrist) -> void:
 ## Fenster zwei Plätze belegt. Ohne Planer legt der Ablauf jeden Auftrag ab.
 func planer_anbinden(planer: KontrollPlaner) -> void:
 	_planer = planer
+
+
+## Bindet das Schreiben des Zwischenstand-Datensatzes (ADR-0015 Lücke 4, Regel 1): [param schreiber]
+## (`func(t_z: int, fork: KernFork) -> void`) läuft genau einmal je angelegtem Zwischenstand, ohne auf die Bestätigung zu warten.
+func datensatz_schreiber_anbinden(schreiber: Callable) -> void:
+	_datensatz_schreiber = schreiber
 
 
 ## Das offene Fenster.
@@ -259,6 +267,8 @@ func _zwischenstand_anlegen(t: int, log_index: int, max_s: int) -> void:
 		_verwaltung.halte_setzen(t_z_alt, ende, -1 if fest else log_index)
 	var fork: KernFork = KernFork.erzeugen(&"zwischenstand", KernFork.KEIN_ERSATZ, _verlauf)
 	_verwaltung.zwischenstand_anlegen(fork, log_index)
+	if _datensatz_schreiber.is_valid():
+		_datensatz_schreiber.call(t, fork)
 	if _nachweis != null:
 		_nachweis.zwischenstand_angelegt(t, log_index, _sichten)
 	_fenster.anlegen(t, max_s)

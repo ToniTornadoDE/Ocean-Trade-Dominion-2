@@ -183,6 +183,17 @@ func kommando_einreihen(kommando: Kommando, log_index: int, journal: bool = fals
 	return true
 
 
+## Das Kommando, das für den Eintrag mit der Nummer [param log_index] noch wartet; null ohne.
+func wartendes_kommando(log_index: int) -> Kommando:
+	return _kommandos.get(log_index) as Kommando
+
+
+## Legt das Kommando für den schon geplanten Eintrag mit der Nummer [param log_index] bereit, ohne ihn erneut einzureihen
+## (Fork aus einem geladenen Zwischenstand: die Warteschlange stammt aus dem Datensatz, ADR-0015 Lücke 4).
+func kommando_bereithalten(kommando: Kommando, log_index: int) -> void:
+	_kommandos[log_index] = kommando
+
+
 ## Sekunde, auf die sich [method ereignisse_in_sekunde] bezieht; −1 vor dem ersten Lauf.
 func sekunde_zaehler() -> int:
 	return _zaehl_sekunde

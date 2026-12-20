@@ -155,7 +155,7 @@ func test_ac_b21_formel_an_einer_stelle() -> void:
 
 # AC-B15: Die Verwaltung bleibt beim Laden mit gleichen Regeldaten bestehen; gemeldet wird nur der Auftrag, der
 # allein in den Fensterdaten des Nachweises steht.
-func test_ac_b15_laden_meldet_nur_auftraege_aus_den_fensterdaten_nicht_ermittelt() -> void:
+func test_ac_b15_platz_version_2_laden_meldet_nur_auftraege_aus_den_fensterdaten_nicht_ermittelt() -> void:
 	_log_wie_stand()
 	_auftrag_anlegen(0)
 	var verwaltung: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
@@ -171,7 +171,7 @@ func test_ac_b15_laden_meldet_nur_auftraege_aus_den_fensterdaten_nicht_ermittelt
 
 
 # AC-B15: Fensterdaten ohne Aufträge melden nichts; ein Auftrag der Verwaltung wird nicht verworfen.
-func test_ac_b15_fensterdaten_ohne_auftraege_melden_nichts() -> void:
+func test_ac_b15_platz_version_2_fensterdaten_ohne_auftraege_melden_nichts() -> void:
 	_log_wie_stand()
 	_auftrag_anlegen(0)
 	var stand: LadeStand = _stand()
@@ -182,7 +182,7 @@ func test_ac_b15_fensterdaten_ohne_auftraege_melden_nichts() -> void:
 
 
 # AC-B15: ein unlesbarer Eintrag zählt als Fehler und bricht das Laden nicht ab.
-func test_ac_b15_unlesbarer_auftrag_in_den_fensterdaten_zaehlt_als_fehler() -> void:
+func test_ac_b15_platz_version_2_unlesbarer_auftrag_in_den_fensterdaten_zaehlt_als_fehler() -> void:
 	var stand: LadeStand = _stand()
 	stand.fensterdaten = {"auftraege": [[T_KOMMANDO], [40, 6]]}
 	_laden(stand)
@@ -215,7 +215,7 @@ func test_ac_b21_auftrag_nach_dem_laden_haelt_sein_log_fest() -> void:
 
 
 # Spielstand: Fensterdaten und Platz-Version 3 laufen in den LadeStand.
-func test_ac_b15_spielstand_fuellt_fensterdaten_im_lade_stand() -> void:
+func test_ac_b15_platz_version_2_spielstand_fuellt_fensterdaten_im_lade_stand() -> void:
 	var ergebnis: LadePipeline.Ergebnis = LadePipeline.Ergebnis.new()
 	ergebnis.platz = LadePipeline.GelesenerPlatz.new()
 	ergebnis.migration = AbschnittMigration.Ergebnis.new()
@@ -236,15 +236,17 @@ func test_ac_b6_derselbe_stand_behaelt_verwaltung_und_auftrag() -> void:
 	assert_int(verwaltung.offene_in_reihenfolge().size()).is_equal(1)
 
 
-# AC-B6: Ein anderer Stand derselben Welt (hier: Log-Ende abweichend) baut die Verwaltung neu; kein alter
-# Zwischenstand bleibt, kein log_start zeigt über das geladene Log-Ende, der Nachweis erhält zuruecksetzen.
-func test_ac_b6_anderer_stand_baut_verwaltung_neu_ohne_alte_zwischenstaende() -> void:
+# AC-B6 (simulationskern/071): Ein anderer Stand derselben Welt (hier: Log-Ende abweichend) baut die Verwaltung aus dem
+# Platz (`fenster.kontrolle`); kein alter Zwischenstand bleibt (ohne Datensatz fehlt er, auch bei einem Import), kein
+# log_start zeigt über das geladene Log-Ende, der Nachweis erhält zuruecksetzen und die Aufträge enden einmal.
+func test_ac_b6_anderer_stand_baut_verwaltung_aus_dem_platz_ohne_alte_zwischenstaende() -> void:
 	_log_wie_stand()
 	_auftrag_anlegen(0)
 	var verwaltung: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
 	assert_int(verwaltung.zwischenstand_anzahl()).is_greater(0)
 	var stand: LadeStand = _stand()
 	stand.fensterdaten = {"auftraege": [[T_KOMMANDO, EINGRIFF]]}
+	stand.fenster_kontrolle = verwaltung.verwaltung_lesen()
 	stand.log_beginn = 1
 	stand.log_ende = 3
 	stand.log = [_kommando(1), _kommando(2)]
@@ -252,9 +254,24 @@ func test_ac_b6_anderer_stand_baut_verwaltung_neu_ohne_alte_zwischenstaende() ->
 	var neu: KontrollVerwaltung = _sz.kern.kontroll_verwaltung()
 	assert_object(neu).is_not_same(verwaltung)
 	assert_int(neu.zwischenstand_anzahl()).is_equal(0)
+	assert_object(neu.auftrag_finden(T_KOMMANDO, EINGRIFF)).is_not_null()
+	assert_str(String(neu.auftrag_finden(T_KOMMANDO, EINGRIFF).status)).is_equal("nicht_ermittelt")
 	for start: int in neu.log_starts():
 		assert_int(start).is_less_equal(stand.log_ende)
 	assert_array(_nachweis.zuruecksetzungen).is_equal([stand.fensterdaten])
 	assert_array(_nachweis.nicht_ermittelt_aufrufe).is_equal([
 		{"t_z": T_KOMMANDO, "ohne_eingriff": EINGRIFF, "grund": &"zwischenstand_fehlt"},
 	])
+
+
+# AC-7 (071): Beim Laden mit anderer `regeldaten_version` löscht der Kern die Datensätze; der Grund bleibt
+# `regeldaten_geaendert` (kein `zwischenstand_fehlt` für die Aufträge der alten Regeldaten).
+func test_ac7_laden_mit_anderer_regeldaten_version_loescht_die_datensaetze() -> void:
+	var kopf: PlatzKopf = PlatzKopf.new()
+	_sz.speicher.zwischenstand_schreiben_in_scheiben(T_KOMMANDO, {"x": [1]}, kopf, 0)
+	assert_bool(_sz.speicher.hat_zwischenstand(T_KOMMANDO)).is_true()
+	var stand: LadeStand = _stand()
+	stand.kopf.regeldaten_version = 99
+	stand.zwischenstaende = {T_KOMMANDO: _sz.speicher.zwischenstand_bytes(T_KOMMANDO)}
+	_laden(stand)
+	assert_bool(_sz.speicher.hat_zwischenstand(T_KOMMANDO)).is_false()

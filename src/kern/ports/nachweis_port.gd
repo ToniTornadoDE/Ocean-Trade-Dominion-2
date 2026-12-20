@@ -55,6 +55,7 @@ extends RefCounted
 ## Liefert die Fensterdaten als Wertbaum; ändert nichts. Festes Format für den Kern (Story 054, AC-B15):
 ## ein Dictionary; der Schlüssel `auftraege` ist eine Liste von Paaren [code][t_z, eingriff_id][/code] der
 ## Aufträge, die der Nachweis noch offen führt. Weitere Schlüssel gehören dem Nachweis; der Kern liest nur
-## `auftraege`. Nach dem Laden endet jeder dieser Aufträge mit [method kontrolle_nicht_ermittelt]
-## (`zwischenstand_fehlt`), weil kein Zwischenstand den Neustart überlebt.
+## `auftraege`. Seit ADR-0015 Lücke 4 steht die Verwaltung im Platz (`fenster.kontrolle`); der Kern meldet
+## aus `auftraege` nur noch Aufträge, die dort fehlen (Platz der Version 2), mit [method kontrolle_nicht_ermittelt]
+## (`zwischenstand_fehlt`).
 @abstract func fensterdaten_lesen() -> Variant
