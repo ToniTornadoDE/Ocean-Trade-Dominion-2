@@ -1,12 +1,12 @@
 # Story 008: Fensterlebenslauf und Sichern des Hauptwerts
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -76,7 +76,7 @@ Der Kern bestimmt Zwischenstand, Fensterende und Zielzeit; der Nachweis hält je
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_fenster_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_fenster_test.gd` — 17 Fälle grün (Rot-Lauf vorher: Parse-Fehler, `NachweisFenster` unbekannt)
 
 ---
 
@@ -84,3 +84,30 @@ Der Kern bestimmt Zwischenstand, Fensterende und Zielzeit; der Nachweis hält je
 
 - Depends on: `production/epics/nachweis/story-005-messwerte-lesen.md`, `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`
 - Unlocks: `production/epics/nachweis/story-009-halt-nicht-ermittelt-und-freigabe.md`
+
+---
+
+## Completion Notes
+
+**Umgesetzt** (nicht committet, wartet auf Review): `src/systeme/nachweis/nachweis_fenster.gd` (neu), `src/systeme/nachweis/nachweis.gd`, `tests/unit/nachweis/nachweis_fenster_test.gd` (neu).
+
+**AC-Belege** (alle in `nachweis_fenster_test.gd`):
+- AC-1: `test_zwischenstand_ohne_annahme_oeffnet_kein_fenster`, `test_annahme_oeffnet_fenster_mit_werten_am_zwischenstand`, `test_annahme_mit_anderem_log_index_oeffnet_kein_fenster`, `test_zwei_eingriffe_im_selben_besuch_oeffnen_ein_fenster`.
+- AC-2: `test_form_a_sichert_den_hauptwert_bei_t_ende`, `test_form_b_sichert_bei_t_und_setzt_das_ende`, `test_zweiter_aufruf_und_andere_werte_aendern_den_hauptwert_nicht`, `test_aufruf_ohne_offenes_fenster_ist_wirkungslos`, `test_form_a_mit_fremdem_t_ende_sichert_nicht`, `test_ohne_sichten_wird_ungueltig_gesichert_und_nie_geschaetzt`.
+- AC-3: `test_zielzeit_setzt_t_ende_nur_einmal`, `test_zielzeit_nach_dem_sichern_aendert_nichts`, `test_alter_wert_mit_t_ziel_kleiner_gleich_t_z_trifft_kein_spaeter_geoeffnetes_fenster`.
+- AC-4: `test_grenze_aus_t_z_plus_festgeschriebenem_max`, `test_grenze_ist_das_kleinste_t_ende_und_entfaellt_nach_dem_sichern`, `test_ohne_quelle_fuer_fenster_max_gibt_es_keine_implizite_grenze`; dazu `test_zuruecksetzen_leert_die_fenster`.
+
+**Entscheidungen:**
+- `fenster_max_s` kommt über `Nachweis.fenster_max_quelle_setzen(Callable)` (`func() -> int`), gelesen und im Fenster festgeschrieben bei `zwischenstand_angelegt`. Ohne Quelle gibt es keine implizite Grenze.
+- „Festes `t_ende`“ (`ende_fest()`: Zielzeit, Form (b) oder Sichern) ist getrennt von der Grenze `t_z + max_s`; sonst griffe `zielzeit_bestaetigt` nie.
+- Der Zwischenstand liest die Messwerte sofort (`Messwerte`-Objekt, keine Sicht) und wartet als „ausstehend“; erst die Annahme mit demselben Log-Index öffnet das Fenster. Ein neuer Zwischenstand ersetzt einen ausstehenden.
+- Form (b) sichert das älteste ungesicherte Fenster eines früheren Log-Index und misst bei `t`; Form (a) das ungesicherte Fenster, dessen Grenze `t_ende` ist.
+- Ohne Register wird ein ungültiger Hauptwert gesichert (nie geschätzt).
+
+**Offen / Verdrahtung:** Der Host muss `fenster_max_quelle_setzen` binden (Klasse-B-Wert `fenster_max_s`). Die Fenster werden nicht in `fensterdaten_lesen` gesichert; nach dem Laden sind sie leer (Persistenz und Sichern im Nachholen: Story 027, Kern-AC-70). Klemmt der Kern eine Zielzeit über `t_z + max`? Der Nachweis klemmt nicht. Für mehrere passende Fenster trifft `zielzeit_bestaetigt` das erste (im Kern ist höchstens eines offen).
+
+**Nachbesserung nach Review (2026-12-20):**
+- BLOCKING behoben: `NachweisFenster.sichern` setzt `ende_s` immer auf die Messsekunde; Form (b) vor einer bestätigten Zielzeit lässt Hauptwert-Sekunde und Ende nicht mehr auseinanderfallen (`test_form_b_vor_der_zielzeit_setzt_das_ende_auf_die_messsekunde`; nicht gegen den alten Stand rot gelaufen, nur aus dem Code abgeleitet).
+- Zielzeit hinter `t_z + max_s` wird auf diese Grenze geklemmt (`test_zielzeit_hinter_der_grenze_wird_geklemmt`). Mehrere passende Fenster: Annahme „Kern hält höchstens eins“ im Doc-Kommentar, Test `test_zielzeit_trifft_bei_mehreren_passenden_fenstern_das_aelteste`.
+- Liefert die Quelle von `fenster_max_s` keine Ganzzahl ≥ 0, meldet der Nachweis `nachweis_fenster_max_ungueltig` über den FehlerPort und legt kein Fenster an (Test dazu). Jetzt 21 Fälle grün.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Form (b) setzte das Fensterende nicht, wenn eine Zielzeit fest war); behoben, dazu Klemmen der Zielzeit auf die Grenze, Fehler bei ungültigem fenster_max_s und Test für mehrere passende Fenster. Eigene Läufe grün: unit und integration nachweis, unit simulationskern. Folgearbeit: Host-Verdrahtung (Story 015), Persistenz der Fenster (Story 027).

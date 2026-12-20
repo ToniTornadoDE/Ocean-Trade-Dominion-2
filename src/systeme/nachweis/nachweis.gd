@@ -13,6 +13,14 @@ const SCHLUESSEL_AUFTRAEGE: StringName = &"auftraege"
 ## Rückgabe von [method naechste_grenze_s], wenn kein Fenster offen ist.
 const KEINE_GRENZE: int = -1
 
+## Fehlerart beim FehlerPort, wenn beim Fertigstellen keine drei Stufen-Schwellen vorliegen.
+const ART_SCHWELLEN_FEHLEN: StringName = &"nachweis_schwellen_fehlen"
+## Fehlerart beim FehlerPort, wenn die Quelle von `fenster_max_s` keine Ganzzahl ≥ 0 liefert (es entsteht kein Fenster).
+const ART_FENSTER_MAX_UNGUELTIG: StringName = &"nachweis_fenster_max_ungueltig"
+## Schlüssel in der Antwort der Ablage-Quelle: `delta` und `erl(Basis)` je erreichtem Messpunkt (je eine `Array[int]`).
+const ABLAGE_DELTA: String = "delta"
+const ABLAGE_ERL_BASIS: String = "erl_basis"
+
 ## Kommandoarten (Namen; der Scan verbietet fremde Klassen, ADR-0005 §8).
 const ART_TAKT_SETZEN: StringName = &"takt_setzen"
 const ART_SCHIFFSZAHL_SETZEN: StringName = &"schiffszahl_setzen"
@@ -44,6 +52,8 @@ var _planer: KontrollPlaner
 var _planer_quelle: Callable = Callable()
 ## Wahr, sobald die Warnung „ohne Planer“ ausgegeben wurde (einmal je Nachweis).
 var _warnung_planer: bool = false
+## Wahr, sobald die Warnung „ohne FehlerPort“ ausgegeben wurde (einmal je Nachweis).
+var _warnung_fehler: bool = false
 ## Wahr, wenn der Konstruktor einen Planer erhielt.
 var _planer_gegeben: bool = false
 ## `takt_stufen_s` der Liniennetz-Regeldaten (Index 0 der längste Takt), um die Stufe in Sekunden zu lesen.
@@ -55,6 +65,19 @@ var _stellschrauben: NachweisStellschrauben = null
 ## Liefert die Stufen-Schwellen in Promille (`func() -> Array[int]`: klein, mittel, groß) frisch je Aufruf. Die Prognose besitzt die
 ## Werte; der Host bindet die Quelle und reicht Zahlen durch (keine Klasse eines anderen Systems, keine Kopie im Nachweis).
 var _schwellen_quelle: Callable = Callable()
+## Liefert `fenster_max_s` (`func() -> int`, Klasse B des Kerns) beim Anlegen eines Zwischenstands; der Wert wird im Fenster festgeschrieben.
+var _fenster_max_quelle: Callable = Callable()
+## Der Zwischenstand, dessen Annahme das Fenster noch öffnen muss (Story 008); null ohne einen solchen.
+var _ausstehend: NachweisFenster = null
+## Geöffnete Fenster in Öffnungsreihenfolge.
+var _fenster: Array[NachweisFenster] = []
+## Liefert die Prognose-Ablage je Eingriffs-ID (`func(eingriff_id: int) -> Dictionary`): leer ohne Eintrag, sonst `delta` und
+## `erl_basis` je erreichtem Messpunkt. Der Nachweis liest sie nur beim Fertigstellen und hält keine Kopie (ADR-0005 §7).
+var _ablage_quelle: Callable = Callable()
+## Meldestelle für Fehlaufrufe (der Host bindet den Port des Hauptverlaufs).
+var _fehler: FehlerPort = FehlerPort.new()
+## Wahr, sobald der Host eine Meldestelle gebunden hat; sonst warnt das erste Fertigstellen einmal.
+var _fehler_gebunden: bool = false
 ## Alle Einträge in Annahmereihenfolge.
 var _eintraege: Array[NachweisEintrag] = []
 ## `t_z` des Fensters, dessen Zwischenstand zuletzt angelegt wurde; -1 vor dem ersten.
@@ -122,6 +145,60 @@ func schwellen_lesen() -> Array[int]:
 	return ergebnis
 
 
+## Bindet die Quelle der Prognose-Ablage: [param quelle] ist `func(eingriff_id: int) -> Dictionary` (leer ohne Eintrag, sonst
+## `delta` und `erl_basis`, je `Array[int]` über die erreichten Messpunkte). Der Host reicht einen schmalen Lese-Zugang durch.
+func ablage_quelle_setzen(quelle: Callable) -> void:
+	_ablage_quelle = quelle
+
+
+## Bindet die Meldestelle für Fehlaufrufe ([FehlerPort] des Hauptverlaufs). Der Host muss sie binden; ohne Aufruf zählt ein eigener
+## Port, den niemand liest, und das erste Fertigstellen gibt dazu eine Warnung aus.
+func fehler_setzen(fehler: FehlerPort) -> void:
+	_fehler = fehler
+	_fehler_gebunden = fehler != null
+
+
+## Stellt den Eintrag fertig (Story 012, GDD Regel 6): liest die Prognose-Ablage der Eingriffs-ID erst jetzt, wählt den
+## Messpunkt zur [param laenge_s] aus [param messpunkte_s] (Regeldaten der Prognose), rechnet `sp` und `se` mit den
+## Schwellen von jetzt und schreibt `sp`, `se`, `ergebnis`, `basis` und `vergleich` fest. Nachweis-Ergebnis [param ergebnis]
+## und kumulierte Erlöse der Kontrolle am Fensterende [param erl_kontrolle_ende] liefert der Aufrufer (Stories 009 und 015);
+## [param bk_min] ist das kleinste `betriebskosten_tag`. Investitionen sind immer „ohne Prognose“ und lesen die Ablage nicht.
+## Ist der Eingriff unbekannt, schon fertig oder sind die drei Schwellen nicht streng aufsteigend in 0 bis 1000
+## (Fehler [constant ART_SCHWELLEN_FEHLEN] über den [FehlerPort]), ändert der Aufruf nichts. Die Festwerte (`fertig`, `sp`,
+## `se`, `ergebnis`, `basis`, `vergleich`, `abstand`, `fuer_trefferquote`) stehen im [NachweisEintrag] und teilen dessen Persistenz
+## (Stories 022 und 027). Die Gültigkeit von `erl_ti` prüft Story 014, nicht diese Methode.
+func eintrag_fertigstellen(eingriff_id: int, laenge_s: int, ergebnis: int, erl_kontrolle_ende: int,
+		messpunkte_s: Array[int], bk_min: int) -> void:
+	var eintrag: NachweisEintrag = eintrag_finden(eingriff_id)
+	if eintrag == null or eintrag.fertig:
+		return
+	if not _fehler_gebunden and not _warnung_fehler:
+		_warnung_fehler = true
+		push_warning("Nachweis: kein FehlerPort gebunden; Fehlaufrufe werden nicht beim Host gezählt")
+	var pm: Array[int] = schwellen_lesen()
+	if pm.size() != 3 or pm[0] < 0 or pm[0] >= pm[1] or pm[1] >= pm[2] or pm[2] > 1000:
+		_fehler.melden(ART_SCHWELLEN_FEHLEN, eingriff_id)
+		return
+	var basis: int = NachweisBasis.basis(laenge_s, erl_kontrolle_ende - eintrag.erl_ti, bk_min, _fehler)
+	var se: int = NachweisStufe.stufe_idx(ergebnis, basis, pm[0], pm[1], pm[2])
+	var ablage: Dictionary = _ablage_lesen(eintrag)
+	var delta: Array[int] = _int_liste(ablage.get(ABLAGE_DELTA, []))
+	var erl_basis: Array[int] = _int_liste(ablage.get(ABLAGE_ERL_BASIS, []))
+	var idx: int = NachweisVergleich.messpunkt_index(laenge_s, mini(delta.size(), erl_basis.size()), messpunkte_s)
+	eintrag.hat_prognose = idx >= 0
+	eintrag.sp = 0
+	eintrag.abstand = 0
+	if idx >= 0:
+		eintrag.sp = NachweisVergleich.sp(delta[idx], erl_basis[idx], messpunkte_s[idx], bk_min, pm[0], pm[1], pm[2], _fehler)
+		eintrag.abstand = NachweisVergleich.abstand(eintrag.sp, se)
+	eintrag.se = se
+	eintrag.ergebnis = ergebnis
+	eintrag.basis = basis
+	eintrag.vergleich = NachweisVergleich.vergleich(eintrag.sp, se, eintrag.hat_prognose)
+	eintrag.fuer_trefferquote = eintrag.hat_prognose
+	eintrag.fertig = true
+
+
 ## Die Einträge in Annahmereihenfolge (Kopie der Liste, die Einträge selbst sind geteilt).
 func eintraege() -> Array[NachweisEintrag]:
 	return _eintraege.duplicate()
@@ -135,24 +212,84 @@ func eintrag_finden(eingriff_id: int) -> NachweisEintrag:
 	return null
 
 
-## Ohne offenes Fenster -1 (Story 008 liefert das Fensterende).
+## Bindet die Quelle von `fenster_max_s`: [param quelle] ist `func() -> int` (der Host reicht den Klasse-B-Wert des Kerns durch).
+## Der Nachweis liest ihn beim Anlegen des Zwischenstands und schreibt ihn im Fenster fest. Ohne Quelle gibt es keine
+## implizite Grenze `t_z + fenster_max_s`.
+func fenster_max_quelle_setzen(quelle: Callable) -> void:
+	_fenster_max_quelle = quelle
+
+
+## Das Fenster mit diesem `t_z`; null, wenn keines geöffnet wurde.
+func fenster_zu(t_z: int) -> NachweisFenster:
+	for f: NachweisFenster in _fenster:
+		if f.t_z == t_z:
+			return f
+	return null
+
+
+## Zahl der geöffneten Fenster.
+func fenster_anzahl() -> int:
+	return _fenster.size()
+
+
+## Das kleinste feststehende `t_ende` eines geöffneten Fensters ohne gesicherten Hauptwert (festes Ende aus Zielzeit oder
+## Form (b), sonst `t_z` + festgeschriebenes `fenster_max_s`); [constant KEINE_GRENZE] ohne ein solches Fenster.
 func naechste_grenze_s() -> int:
-	return KEINE_GRENZE
+	var kleinste: int = KEINE_GRENZE
+	for f: NachweisFenster in _fenster:
+		if f.ist_gesichert():
+			continue
+		var g: int = f.grenze_s()
+		if g != NachweisFenster.KEINE_GRENZE and (kleinste == KEINE_GRENZE or g < kleinste):
+			kleinste = g
+	return kleinste
 
 
-## Story 008.
-func fensterende_erreicht(_t_ende: int, _vor_log_index: int, _sichten: LesesichtRegister) -> void:
-	return
+## Sichert den Hauptwert genau einmal. Form (a) ([param vor_log_index] = -1): das ungesicherte Fenster, dessen Grenze
+## [param t_ende] ist, wird bei `t_ende` gemessen. Form (b): das älteste ungesicherte Fenster, das ein früherer Eingriff
+## als [param vor_log_index] geöffnet hat, wird bei `t_ende` (der Sekunde des Besuchs) gemessen und endet dort.
+## Ohne passendes Fenster oder bei gesichertem Hauptwert ohne Wirkung. Ohne [param sichten] gilt der Wert als ungültig.
+func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtRegister) -> void:
+	var ziel: NachweisFenster = null
+	for f: NachweisFenster in _fenster:
+		if f.ist_gesichert():
+			continue
+		if vor_log_index < 0:
+			if f.grenze_s() == t_ende:
+				ziel = f
+				break
+		elif f.log_index < vor_log_index and f.t_z <= t_ende:
+			ziel = f
+			break
+	if ziel != null:
+		ziel.sichern(_messen(sichten, t_ende))
 
 
-## Story 008.
-func zielzeit_bestaetigt(_t_ziel: int) -> void:
-	return
+## Setzt `t_ende` des offenen Fensters mit `t_z` < [param t_ziel] und ohne festes Ende (das erste, wenn mehrere gelten).
+## Gesicherte Fenster, Fenster mit festem Ende und Fenster mit `t_z` ≥ `t_ziel` bleiben unberührt. Eine Zielzeit hinter
+## `t_z + max_s` wird auf diese Grenze geklemmt (das Fenster endet nie später). Annahme: Der Kern hält höchstens ein
+## offenes Fenster ohne festes Ende; gälten mehrere, träfe es das erste (älteste).
+func zielzeit_bestaetigt(t_ziel: int) -> void:
+	for f: NachweisFenster in _fenster:
+		if not f.ist_gesichert() and not f.ende_fest() and f.t_z < t_ziel:
+			f.ende_setzen(t_ziel if f.max_s < 0 else mini(t_ziel, f.t_z + f.max_s))
+			return
 
 
-## Merkt `t_z` als Fenster der folgenden Eingriffe (Story 006); der Rest folgt in Story 008.
-func zwischenstand_angelegt(t_z: int, _eingriff_log_index: int, _sichten: LesesichtRegister) -> void:
+## Liest die Werte am Zwischenstand einmal und hält sie für das Fenster, das die Annahme des Eingriffs mit
+## [param eingriff_log_index] öffnet (Story 008). Ohne folgende Annahme öffnet er kein Fenster; ein neuer Zwischenstand
+## ersetzt einen noch nicht geöffneten. `fenster_max_s` wird hier aus der Quelle gelesen und festgeschrieben.
+func zwischenstand_angelegt(t_z: int, eingriff_log_index: int, sichten: LesesichtRegister) -> void:
 	_t_z_aktuell = t_z
+	var max_s: int = -1
+	if _fenster_max_quelle.is_valid():
+		var roh: Variant = _fenster_max_quelle.call()
+		if typeof(roh) != TYPE_INT or (roh as int) < 0:
+			_fehler.melden(ART_FENSTER_MAX_UNGUELTIG, t_z)
+			_ausstehend = null
+			return
+		max_s = roh as int
+	_ausstehend = NachweisFenster.new(t_z, eingriff_log_index, max_s, _messen(sichten, t_z))
 
 
 ## Legt für einen Eingriff (Besitzer Spieler, Eingriffs-ID ≠ 0) einen [NachweisEintrag] an und gibt die neuen
@@ -167,6 +304,7 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	if kommando == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER or kommando.eingriff_id == Kennungen.KEIN_EINGRIFF \
 			or kommando.platzhalter or kommando.verworfen or eintrag_finden(kommando.eingriff_id) != null:
 		return auftraege
+	_fenster_oeffnen(log_index)
 	if _t_z_aktuell < 0:
 		push_warning("Nachweis: Eingriff %d ohne vorherigen Zwischenstand; t_z ist unbekannt (-1)" % kommando.eingriff_id)
 	var plan: FensterPlan = _plaene.get(_t_z_aktuell, null)
@@ -258,7 +396,53 @@ func _leeren() -> void:
 	_fensterdaten = {SCHLUESSEL_AUFTRAEGE: []}
 	_eintraege.clear()
 	_plaene.clear()
+	_fenster.clear()
+	_ausstehend = null
 	_t_z_aktuell = -1
+
+
+# Liest die Ablage der Eingriffs-ID; Investitionen (Linien- und Kaikauf, Auflösen) haben keine Prognose und lesen nichts.
+func _ablage_lesen(eintrag: NachweisEintrag) -> Dictionary:
+	if not _ablage_quelle.is_valid() or _ist_investition(eintrag.kommando_art):
+		return {}
+	var roh: Variant = _ablage_quelle.call(eintrag.eingriff_id)
+	return roh as Dictionary if roh is Dictionary else {}
+
+
+# Liste aus Ganzzahlen; jede andere Form (kein Array, ein Element kein int) gilt als leer.
+func _int_liste(roh: Variant) -> Array[int]:
+	var liste: Array[int] = []
+	if not roh is Array:
+		return liste
+	for wert: Variant in (roh as Array):
+		if typeof(wert) != TYPE_INT:
+			return [] as Array[int]
+		liste.append(wert as int)
+	return liste
+
+
+func _ist_investition(art: StringName) -> bool:
+	return art == ART_LINIE_KAUFEN or art == ART_KAI_KAUFEN or art == ART_LINIE_AUFLOESEN
+
+
+# Öffnet das ausstehende Fenster, wenn die Annahme den Log-Index des Zwischenstands trägt und für `t_z` keines besteht.
+func _fenster_oeffnen(log_index: int) -> void:
+	if _ausstehend == null or _ausstehend.log_index != log_index:
+		return
+	if fenster_zu(_ausstehend.t_z) == null:
+		_fenster.append(_ausstehend)
+	_ausstehend = null
+
+
+# Liest die fünf Werte zur Sekunde; ohne Register sind sie ungültig (der Nachweis schätzt nie).
+func _messen(sichten: LesesichtRegister, t_s: int) -> Messwerte:
+	if sichten == null:
+		var leer: Messwerte = Messwerte.new()
+		leer.t_s = t_s
+		leer.gueltig = false
+		leer.teu_gueltig = false
+		return leer
+	return NachweisMessung.messwerte_lesen(sichten, t_s)
 
 
 # Der Planer des Kerns, sonst der übergebene, sonst die Vorgaben (mit einer Warnung, weil der Kern dann andere Grenzen
