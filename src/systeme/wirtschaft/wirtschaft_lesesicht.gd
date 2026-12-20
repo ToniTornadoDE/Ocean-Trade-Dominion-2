@@ -6,8 +6,21 @@
 ## Laufzeit und der Regeldaten; der Bau schreibt nichts und meldet nichts an den Fehlerzähler des
 ## Kerns. Eine Sicht gilt nur für den Zeitpunkt `gueltig_ab_s`; der Aufrufer legt sie nicht ab.
 ## Die Kassenänderung seit der Besuchsgrenze bildet der Zeitraffer aus `kasse`.
+##
+## Story 030: [method wert_kumuliert] und [method wert_gueltig] lesen die kumulierten Flüsse
+## `erloes`, `teu`, `betrieb` und `betriebsergebnis` zu einer ausdrücklich übergebenen Sekunde
+## (ADR-0006 §3); `t` darf nicht vor `gueltig_ab_s` liegen (Flotte und Marken gelten ab dem Bau). Rein: ändert nichts und meldet nichts an den Fehlerzähler eines Verlaufs.
 class_name WirtschaftLesesicht
 extends Lesesicht
+
+## Fluss Erlöse (Rohzahl Geld).
+const ART_ERLOES: StringName = &"erloes"
+## Fluss abgelieferte TEU.
+const ART_TEU: StringName = &"teu"
+## Fluss Betriebskosten (Rohzahl Geld).
+const ART_BETRIEB: StringName = &"betrieb"
+## Betriebsergebnis: `wert_kumuliert(erloes) − wert_kumuliert(betrieb)`.
+const ART_BETRIEBSERGEBNIS: StringName = &"betriebsergebnis"
 
 ## Besitzer des Kontos.
 var besitzer: int = 0
@@ -33,8 +46,98 @@ var hauptbuch: Array[HauptbuchZeile] = []
 var summe: SummeSeitBeginn = SummeSeitBeginn.new()
 ## Je Schiffsklasse: deckt die Kasse den `kaufpreis`? Schlüssel ist die Klassenkennung.
 var deckung: Dictionary[int, bool] = {}
+## Nummer der laufenden Periode; ihre Zeilen im Hauptbuch zählen als laufende Erlöse, nicht doppelt.
+var periode_nummer: int = 0
+## Beginn `t_s` der laufenden Periode.
+var periode_beginn_s: int = 0
+## Flotte je Klassenschlüssel zur Laufzeit (Kopie), Grundlage von `betrieb_periode`.
+var flotte: Dictionary[StringName, int] = {}
+## Kaufmarken der laufenden Periode (Kopien).
+var kaufmarken: Array[Kaufmarke] = []
+## Betriebskosten je Tag und Klassenschlüssel (Kopie der Weltdaten).
+var betriebskosten_tag: Dictionary[StringName, int] = {}
 
 
 ## Ob die Kasse den `kaufpreis` der Klasse deckt; false für eine unbekannte Klasse und im Dispo.
 func deckt(klasse: int) -> bool:
 	return deckung.get(klasse, false)
+
+
+## Kumulierter Wert des Flusses [param art] (`erloes`, `teu`, `betrieb`, `betriebsergebnis`) zur
+## Sekunde [param t]: `S + Σ Z + L` mit `S` der Summe seit Beginn, `Z` den gehaltenen Zeilen
+## abgeschlossener Perioden und `L` dem Wert der laufenden Periode; `L_betrieb` ist
+## `betrieb_periode` mit Periodenende [param t]. Bei Summenüberlauf sättigt der Wert bei 2^63 − 1.
+## Unbekannte Art und `t` außerhalb des berechenbaren Bereichs (siehe [method wert_gueltig]) liefern 0 (dann ist
+## [method wert_gueltig] falsch). Kauf, Kredit, Zins und Tilgung gehen nicht ein.
+func wert_kumuliert(art: StringName, t: int) -> int:
+	return _wert(art, t).wert
+
+
+## Ob [method wert_kumuliert] für [param art] und [param t] ein belastbarer Wert ist. Falsch bei
+## gesättigtem Summanden (2^63 − 1) oder gesättigter Summe, bei unbekannter Art und bei [param t]
+## außerhalb von `max(gueltig_ab_s, periode_beginn_s)` bis `naechster_stichtag_s` (nur die laufende
+## Periode ist gehalten, Flotte und Marken gelten ab dem Bauzeitpunkt `gueltig_ab_s` und lassen sich
+## davor nicht rekonstruieren; ohne geplanten Stichtag gilt keine obere Grenze). Der Leser baut die
+## Sicht je Messpunkt bei dessen Sekunde und bildet Differenzen aus zwei Lesungen. `betriebsergebnis` prüft `erloes` und
+## `betrieb`; ein gesättigter Summand von `teu` ändert beide nicht.
+func wert_gueltig(art: StringName, t: int) -> bool:
+	return _wert(art, t).gueltig
+
+
+## Ergebnis einer Flussrechnung.
+class _Wert extends RefCounted:
+	var wert: int = 0
+	var gueltig: bool = true
+
+
+func _wert(art: StringName, t: int) -> _Wert:
+	var r: _Wert = _Wert.new()
+	if t < gueltig_ab_s or t < periode_beginn_s or (naechster_stichtag_s > 0 and t > naechster_stichtag_s):
+		r.gueltig = false
+		return r
+	match art:
+		ART_ERLOES, ART_TEU, ART_BETRIEB:
+			return _fluss(art, t)
+		ART_BETRIEBSERGEBNIS:
+			var e: _Wert = _fluss(ART_ERLOES, t)
+			var b: _Wert = _fluss(ART_BETRIEB, t)
+			# Beide Flüsse liegen in 0..2^63−1; die Differenz läuft nicht über.
+			r.wert = e.wert - b.wert
+			r.gueltig = e.gueltig and b.gueltig
+			return r
+	r.gueltig = false
+	return r
+
+
+## `S + Σ Z + L` des Flusses [param fluss]. Summiert mit eigener Senke, damit ein Überlauf nur das
+## Ergebnis ungültig macht und nie in den Fehlerzähler eines Verlaufs gelangt.
+func _fluss(fluss: StringName, t: int) -> _Wert:
+	var r: _Wert = _Wert.new()
+	var senke: FehlerPort = FehlerPort.new()
+	var art: int = HauptbuchZeile.Art.BETRIEB if fluss == ART_BETRIEB else HauptbuchZeile.Art.ERLOES
+	var summanden: Array[int] = []
+	if fluss == ART_TEU:
+		summanden.append(summe.teu)
+	else:
+		summanden.append(summe.betraege[art])
+	for z: HauptbuchZeile in hauptbuch:
+		if z.art == art and z.periodennummer != periode_nummer:
+			summanden.append(z.teu if fluss == ART_TEU else z.betrag)
+	match fluss:
+		ART_ERLOES:
+			summanden.append(erloese)
+		ART_TEU:
+			summanden.append(teu)
+		_:
+			var betrieb_senke: FehlerPort = FehlerPort.new()
+			summanden.append(WirtschaftFormeln.betrieb_periode(flotte, kaufmarken,
+					periode_beginn_s, t, betriebskosten_tag, betrieb_senke))
+			if betrieb_senke.wert() > 0:
+				r.gueltig = false
+	for s: int in summanden:
+		if s >= GeldRechnung.GRENZE:
+			r.gueltig = false
+		r.wert = GeldRechnung.geld_addieren(r.wert, s, senke)
+	if senke.wert() > 0:
+		r.gueltig = false
+	return r

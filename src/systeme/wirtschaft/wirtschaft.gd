@@ -205,6 +205,8 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	if k == null:
 		return null
 	var jetzt: int = _lesesichten.laufzeit_s() if _lesesichten != null else 0
+	var tabelle: Dictionary[StringName, int] = _betriebskosten_tabelle()
+	var flotte_jetzt: Dictionary[StringName, int] = _flotte_zu(besitzer, jetzt, _lesesichten)
 	var s: WirtschaftLesesicht = WirtschaftLesesicht.new()
 	s.snapshot_id = -1
 	s.gueltig_ab_s = jetzt
@@ -216,9 +218,14 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	s.erloese = k.periode.erloese
 	s.teu = k.periode.teu
 	s.betrieb_aufgelaufen = WirtschaftFormeln.betrieb_periode(
-			_flotte_zu(besitzer, jetzt, _lesesichten),
-			k.kaufmarken, k.periode.beginn_s, jetzt, _betriebskosten_tabelle(), FehlerPort.new())
+			flotte_jetzt, k.kaufmarken, k.periode.beginn_s, jetzt, tabelle, FehlerPort.new())
 	s.naechster_stichtag_s = k.stichtag_s
+	s.periode_nummer = k.periode.nummer
+	s.periode_beginn_s = k.periode.beginn_s
+	s.flotte = flotte_jetzt.duplicate()
+	for m: Kaufmarke in k.kaufmarken:
+		s.kaufmarken.append(m.kopie())
+	s.betriebskosten_tag = tabelle.duplicate()
 	for z: HauptbuchZeile in k.hauptbuch:
 		s.hauptbuch.append(z.kopie())
 	s.summe = k.summe.kopie()

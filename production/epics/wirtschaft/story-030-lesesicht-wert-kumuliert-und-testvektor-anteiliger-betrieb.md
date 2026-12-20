@@ -1,12 +1,12 @@
 # Story 030: Lesesicht `wert_kumuliert` und `wert_gueltig` mit Testvektor für den anteiligen Betrieb
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt nach Entscheidung des Nutzers vom 2026-12-20, Option A zu Prognose OQ-7)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review; angelegt nach Entscheidung des Nutzers vom 2026-12-20, Option A zu Prognose OQ-7)
 
 ## Context
 
@@ -34,13 +34,13 @@ Die Lesesicht `WirtschaftLesesicht` (Story 024) trägt heute Werte und die Metho
 
 *Aus `design/gdd/nachweis.md` (Formeln `wert_kumuliert`, `wert_gueltig`), `design/gdd/wirtschaft-und-abrechnung.md` (Formel `betrieb_periode`) und `design/gdd/prognose.md` (Open Questions 7, AC-49):*
 
-- [ ] **AC-1 Formel.** GIVEN ein Konto mit `S`, gehaltenen Hauptbuch-Zeilen `Z` und laufender Periode, WHEN `wert_kumuliert(&"erloes", t)` beziehungsweise `wert_kumuliert(&"betriebsergebnis", t)` gelesen wird, THEN gilt `wert_kumuliert(erloes, t) = S_erloes + Σ Z_erloes,p + L_erloes` und `wert_kumuliert(betriebsergebnis, t) = wert_kumuliert(erloes, t) − wert_kumuliert(betrieb, t)` mit `L_betrieb(t)` = `betrieb_periode` mit Periodenende t. Die Werte aus Nachweis AC-1 (t = 28 800, laufende Erlöse 1 575 000: Betrieb 266 667, BE 1 308 333) und AC-2 (500 000 + 300 000 + 200 000 + 1 575 000 = 2 575 000; 14 gehaltene Zeilen gehen alle ein) werden erreicht. Kauf, Kredit, Zins und Tilgung im Hauptbuch ändern keinen der beiden Werte (Nachweis AC-3).
-- [ ] **AC-2 Testvektor anteiliger Betrieb, ein Schiff.** GIVEN `PG-1`-Lage für Wirtschaft (Besitzer 1, Konto im Startzustand bei t = 0, ein Küstenfrachter ohne Kaufmarke, `betriebskosten_tag` 800 000, keine Ablieferung), WHEN `wert_kumuliert(betrieb)` an start_s und start_s + m gelesen wird, THEN gelten die Werte der Tabellen V1 und V2 unten, und der Betriebsanteil von `be` ist die Differenz der beiden kumulierten Werte, nicht `rund_div(m · 800 000, 86 400)`. Ausschlaggebend ist V1 bei m = 3 600: Differenz 33 334, linear gerechnet 33 333.
-- [ ] **AC-3 Testvektor zweites Schiff (für Prognose/020 AC-1).** GIVEN dieselbe Lage und in Sekunde 10 000 ein `kauf_buchen` für einen zweiten Küstenfrachter (Kaufmarke t_m = 10 000), WHEN `wert_kumuliert(betrieb)` gelesen wird, THEN gelten die Werte der Tabelle V3, und der Kaufpreis 7 200 000 geht in keinen der beiden Werte ein.
-- [ ] **AC-4 Stichtag ohne Sprung.** GIVEN der Stichtag in Sekunde 21 600, WHEN `wert_kumuliert(betrieb)` bei 21 599, bei 21 600 vor und nach der Stichtagsbuchung und bei 21 601 gelesen wird, THEN sind die Werte 199 991, 200 000, 200 000 und 200 009 (Nachweis AC-51: in t_s gleich, Schritt je Sekunde bei einem K höchstens 10). Dasselbe gilt für `wert_kumuliert(erloes)`: Die Erlöse der laufenden Periode wandern in die Zeile `erloes`, und der Wert bleibt gleich.
-- [ ] **AC-5 Erlöse nur je Ablieferung.** GIVEN zwei `fracht_abgeliefert` in den Sekunden a < b, WHEN `wert_kumuliert(erloes, t)` für a ≤ t < b gelesen wird, THEN bleibt der Wert gleich, und bei b steigt er genau um den gebuchten Erlös der zweiten Ablieferung (Prognose AC-49, Wirtschaft Regel 5).
-- [ ] **AC-6 Gültigkeit.** GIVEN ein Summand des gelesenen Werts steht auf 2^63 − 1 (für `erloes`: `S_erloes`, eine Zeile `Z_erloes,p` oder `L_erloes`; für `betriebsergebnis` zusätzlich `S_betrieb`, eine Zeile `Z_betrieb,p` oder `L_betrieb(t)`), WHEN `wert_gueltig(art, t)` gelesen wird, THEN ist es falsch; ohne gesättigten Summanden ist es wahr. Ein gesättigter Summand von `teu` ändert `wert_gueltig` für beide Arten nicht (Nachweis Formel `wert_gueltig`: geprüft werden nur `erloes` und `betrieb`).
-- [ ] **AC-7 Lesen ohne Wirkung.** GIVEN eine Lesesicht, WHEN `wert_kumuliert` und `wert_gueltig` zweimal mit derselben Sekunde gelesen werden, THEN sind beide Ergebnisse gleich (Nachweis AC-5), und P und der Fehlerzähler E sind vor und nach dem Lesen gleich, auch wenn ein Summand gesättigt ist.
+- [x] **AC-1 Formel.** GIVEN ein Konto mit `S`, gehaltenen Hauptbuch-Zeilen `Z` und laufender Periode, WHEN `wert_kumuliert(&"erloes", t)` beziehungsweise `wert_kumuliert(&"betriebsergebnis", t)` gelesen wird, THEN gilt `wert_kumuliert(erloes, t) = S_erloes + Σ Z_erloes,p + L_erloes` und `wert_kumuliert(betriebsergebnis, t) = wert_kumuliert(erloes, t) − wert_kumuliert(betrieb, t)` mit `L_betrieb(t)` = `betrieb_periode` mit Periodenende t. Die Werte aus Nachweis AC-1 (t = 28 800, laufende Erlöse 1 575 000: Betrieb 266 667, BE 1 308 333) und AC-2 (500 000 + 300 000 + 200 000 + 1 575 000 = 2 575 000; 14 gehaltene Zeilen gehen alle ein) werden erreicht. Kauf, Kredit, Zins und Tilgung im Hauptbuch ändern keinen der beiden Werte (Nachweis AC-3).
+- [x] **AC-2 Testvektor anteiliger Betrieb, ein Schiff.** GIVEN `PG-1`-Lage für Wirtschaft (Besitzer 1, Konto im Startzustand bei t = 0, ein Küstenfrachter ohne Kaufmarke, `betriebskosten_tag` 800 000, keine Ablieferung), WHEN `wert_kumuliert(betrieb)` an start_s und start_s + m gelesen wird, THEN gelten die Werte der Tabellen V1 und V2 unten, und der Betriebsanteil von `be` ist die Differenz der beiden kumulierten Werte, nicht `rund_div(m · 800 000, 86 400)`. Ausschlaggebend ist V1 bei m = 3 600: Differenz 33 334, linear gerechnet 33 333.
+- [x] **AC-3 Testvektor zweites Schiff (für Prognose/020 AC-1).** GIVEN dieselbe Lage und in Sekunde 10 000 ein `kauf_buchen` für einen zweiten Küstenfrachter (Kaufmarke t_m = 10 000), WHEN `wert_kumuliert(betrieb)` gelesen wird, THEN gelten die Werte der Tabelle V3, und der Kaufpreis 7 200 000 geht in keinen der beiden Werte ein.
+- [x] **AC-4 Stichtag ohne Sprung.** GIVEN der Stichtag in Sekunde 21 600, WHEN `wert_kumuliert(betrieb)` bei 21 599, bei 21 600 vor und nach der Stichtagsbuchung und bei 21 601 gelesen wird, THEN sind die Werte 199 991, 200 000, 200 000 und 200 009 (Nachweis AC-51: in t_s gleich, Schritt je Sekunde bei einem K höchstens 10). Dasselbe gilt für `wert_kumuliert(erloes)`: Die Erlöse der laufenden Periode wandern in die Zeile `erloes`, und der Wert bleibt gleich.
+- [x] **AC-5 Erlöse nur je Ablieferung.** GIVEN zwei `fracht_abgeliefert` in den Sekunden a < b, WHEN `wert_kumuliert(erloes, t)` für a ≤ t < b gelesen wird, THEN bleibt der Wert gleich, und bei b steigt er genau um den gebuchten Erlös der zweiten Ablieferung (Prognose AC-49, Wirtschaft Regel 5).
+- [x] **AC-6 Gültigkeit.** GIVEN ein Summand des gelesenen Werts steht auf 2^63 − 1 (für `erloes`: `S_erloes`, eine Zeile `Z_erloes,p` oder `L_erloes`; für `betriebsergebnis` zusätzlich `S_betrieb`, eine Zeile `Z_betrieb,p` oder `L_betrieb(t)`), WHEN `wert_gueltig(art, t)` gelesen wird, THEN ist es falsch; ohne gesättigten Summanden ist es wahr. Ein gesättigter Summand von `teu` ändert `wert_gueltig` für beide Arten nicht (Nachweis Formel `wert_gueltig`: geprüft werden nur `erloes` und `betrieb`).
+- [x] **AC-7 Lesen ohne Wirkung.** GIVEN eine Lesesicht, WHEN `wert_kumuliert` und `wert_gueltig` zweimal mit derselben Sekunde gelesen werden, THEN sind beide Ergebnisse gleich (Nachweis AC-5), und P und der Fehlerzähler E sind vor und nach dem Lesen gleich, auch wenn ein Summand gesättigt ist.
 
 ### Testvektor (Herleitung)
 
@@ -97,10 +97,17 @@ Probe für m = 3 600: 3 601 · 250 / 27 = 33 342,59, gerundet 33 343; 1 · 250 /
 
 ## Offene Punkte
 
-- **OP-1 Überlauf der Summe ohne gesättigten Summanden.** Die Summanden `S_v`, `Z_v,p` und `L_v` können einzeln unter 2^63 − 1 liegen, ihre Summe aber über int64 hinausgehen. Die Nachweis-Formel `wert_gueltig` nennt nur gesättigte Summanden. Ob die Summe dann sättigt und `wert_gueltig` falsch wird, regelt kein GDD. Eigentümer: Nachweis mit Wirtschaft und Abrechnung. Bis zur Klärung prüft diese Story den Fall nicht; ein Überlauf darf aber nie still umlaufen.
-- **OP-2 Bereich von t.** Die Lesesicht hält nur die laufende Periode. Berechenbar ist `wert_kumuliert` daher für t vom Beginn der laufenden Periode bis einschließlich der Sekunde des nächsten Stichtags. Was außerhalb dieses Bereichs gilt, regelt kein GDD. Prognose und Nachweis lesen nur die Sekunde des aktuellen Stands. Diese Story setzt den Bereich als Vorbedingung voraus und legt keinen Rückgabewert für t außerhalb fest.
-- **OP-3 `teu` und `betrieb` nach außen.** Der Nachweis braucht in `messwerte_lesen` auch `wert_kumuliert(teu, t)` und `wert_kumuliert(betrieb, t)`. Diese Story verlangt nach außen nur `erloes` und `betriebsergebnis`. Ob die beiden weiteren Arten hier schon öffentlich werden oder in der Nachweis-Story, die `messwerte_lesen` baut, entscheidet der Koordinator. Die interne Funktion rechnet sie ohnehin.
+- **OP-1 Überlauf der Summe ohne gesättigten Summanden.** Offen im GDD (Eigentümer: Nachweis mit Wirtschaft und Abrechnung). *Eigene Entscheidung dieser Umsetzung (sichere Seite):* Die Summe sättigt bei 2^63 − 1 (kein stiller Umlauf) und `wert_gueltig` wird falsch. Ein Test belegt es. Meldung an den Fehlerzähler des Verlaufs: keine.
+- **OP-2 Bereich von t.** Offen im GDD. *Eigene Entscheidung dieser Umsetzung, ergänzt durch den Koordinator (Review 2026-12-20):* Berechenbar ist t von `max(gueltig_ab_s, periode_beginn_s)` bis einschließlich `naechster_stichtag_s` (ohne geplanten Stichtag keine obere Grenze). Flotte und Kaufmarken sind zum Bauzeitpunkt eingefroren und lassen sich davor nicht rekonstruieren. Außerhalb liefert `wert_kumuliert` 0 und `wert_gueltig` falsch; gleiches gilt für eine unbekannte Art. Prognose und Nachweis bauen die Sicht je Messpunkt bei dessen Sekunde und bilden Differenzen aus zwei Lesungen.
+- **OP-3 `teu` und `betrieb` nach außen.** *Entscheidung des Koordinators (2026-12-20):* `teu` und `betrieb` sind ebenfalls über die Lesesicht lesbar (Arten `&"teu"`, `&"betrieb"`), über dieselbe interne Funktion je Fluss, damit der Nachweis (`messwerte_lesen`) keine zweite Änderung braucht. `wert_gueltig(&"teu", t)` prüft nur die Summanden von `teu`.
 - **OP-4 Prognose-GDD.** Die Zeile 7 der Open Questions in `design/gdd/prognose.md` steht noch offen; mit dieser Story ist ihr Inhalt geliefert. Den Nachzug im GDD macht der Eigentümer des GDD.
+
+---
+
+## Folgearbeit (Story 004, `wirtschaft_formeln.gd`)
+
+- `betrieb_periode` nullt bei `sekunden < 0` oder mehr Marken als Schiffen die ganze Klasse und meldet. Über die Lesesicht ist das nach der Regel `t >= gueltig_ab_s` nicht mehr erreichbar.
+- `sekunden * betriebskosten_tag` ist nicht gegen int64-Überlauf gesichert (nur die Summe sättigt). Mit realen Weltdaten unkritisch.
 
 ---
 
@@ -118,6 +125,8 @@ Probe für m = 3 600: 3 601 · 250 / 27 = 33 342,59, gerundet 33 343; 1 · 250 /
 - `src/systeme/wirtschaft/wirtschaft.gd` (falls die Lesesicht für den Bau die Summen, Zeilen und Flotte zusätzlich braucht)
 - `tests/unit/wirtschaft/wirtschaft_lesesicht_wert_kumuliert_test.gd` (neu)
 
+Geändert: `wirtschaft_lesesicht.gd` (Konstanten `ART_*`, Felder `periode_nummer`, `periode_beginn_s`, `flotte`, `kaufmarken`, `betriebskosten_tag`, `wert_kumuliert`, `wert_gueltig`), `wirtschaft.gd` (`lesesicht_aufbauen` füllt die neuen Felder).
+
 ---
 
 ## QA Test Cases
@@ -132,7 +141,7 @@ Probe für m = 3 600: 3 601 · 250 / 27 = 33 342,59, gerundet 33 343; 1 · 250 /
 **Required evidence**:
 - Logic: `tests/unit/wirtschaft/wirtschaft_lesesicht_wert_kumuliert_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, 21 Tests grün
 
 ---
 
@@ -140,3 +149,4 @@ Probe für m = 3 600: 3 601 · 250 / 27 = 33 342,59, gerundet 33 343; 1 · 250 /
 
 - Depends on: `production/epics/wirtschaft/story-004-formel-betriebskosten.md`, `production/epics/wirtschaft/story-024-lesesicht-je-konto.md`, `production/epics/wirtschaft/story-028-geldrechnung-meldet-ueber-kern.md`
 - Unlocks: `production/epics/prognose/story-020-messwert-im-echten-fork.md`; die spätere Nachweis-Story mit `messwerte_lesen` nutzt dieselbe Funktion
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Lesung für t vor dem Bauzeitpunkt mit eingefrorener Flotte gültig gemeldet); behoben: t < gueltig_ab_s ist ungültig, Leser bauen je Messpunkt eine Sicht. Dazu Stichtagstest und Kopientest. Volle Suite vor dem Commit grün: 4100 Fälle, 0 Fehler, 0 Failures.
