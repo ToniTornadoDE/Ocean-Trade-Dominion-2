@@ -251,6 +251,8 @@ class Ergebnis extends RefCounted:
 	var drosselung: Drosselung = null
 	## Der Nachweis wurde angemeldet.
 	var nachweis_angemeldet: bool = false
+	## `fenster_max_s` aus Klasse B des Kerns in Sekunden; -1 ohne gelesenen Wert (dann bindet der Host keine Quelle).
+	var fenster_max_s: int = -1
 	## `laden_starten` lief für diesen Start.
 	var laden_gestartet: bool = false
 	## Ladeweg über die [SpeicherBruecke] (einstieg/002); `null`, wenn der Speicher keine Brücke ist.
@@ -551,6 +553,7 @@ func _klasse_b_uebernehmen(e: Ergebnis, l: HostKlasseB.Lesung, messbau: bool) ->
 		_fehler_setzen(e, FEHLER_KERN_KLASSE_B)
 		return false
 	HostKlasseB.setter_anwenden(e.kern, l)
+	_kontroll_grenzen_binden(e, l)
 	if messbau:
 		var sonde: EreignisKostenSonde = e.kern.kosten_sonde()
 		if sonde == null:
@@ -559,6 +562,17 @@ func _klasse_b_uebernehmen(e: Ergebnis, l: HostKlasseB.Lesung, messbau: bool) ->
 			return false
 		sonde.einreihen_messung_setzen(true)
 	return true
+
+
+# Gibt `zwischenstand_max` und `kontroll_versuche_max` (ADR-0006) aus dem Block `klasse_b` an den Kern und merkt sich
+# `fenster_max_s` für die Quelle des Nachweises. Fehlt ein Wert oder ist er keine Ganzzahl, bleibt der Kern bei seinem Standard.
+func _kontroll_grenzen_binden(e: Ergebnis, l: HostKlasseB.Lesung) -> void:
+	var zwischen: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("zwischenstand_max"))
+	var versuche: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("kontroll_versuche_max"))
+	if zwischen.ok and versuche.ok:
+		e.kern.kontroll_grenzen_setzen(zwischen.wert, versuche.wert)
+	var fenster: GanzzahlErgebnis = Ganzzahl.lesen(l.block.get("fenster_max_s"))
+	e.fenster_max_s = fenster.wert if fenster.ok else -1
 
 
 ## Meldet [param nachweis] beim Kern an, genau einmal je Start. Ein zweiter Versuch ist ein
@@ -594,7 +608,14 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	if e.befund != null:
 		echt.stellschrauben_setzen(e.befund.nachweis_stellschrauben)
 	echt.schwellen_quelle_setzen(Callable(self, &"_nachweis_schwellen_lesen").bind(e))
+	if e.fenster_max_s >= 0:
+		echt.fenster_max_quelle_setzen(Callable(self, &"_nachweis_fenster_max_lesen").bind(e))
 	echt.skala_geld_quelle_setzen(Callable(self, &"_nachweis_skala_geld_lesen").bind(e))
+
+
+# `fenster_max_s` aus Klasse B des Kerns (GDD Nachweis Tuning Knobs: gelesen, nicht besessen).
+func _nachweis_fenster_max_lesen(e: Ergebnis) -> int:
+	return e.fenster_max_s
 
 
 # `skala_geld` aus den Regeldaten der Wirtschaft des Befunds (GDD Nachweis Tuning Knobs: gelesen, nicht besessen); 0, wenn sie fehlen.
