@@ -70,6 +70,8 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 			if befund.liniennetz_regeldaten != null and befund.investitionen_regeldaten != null:
 				ki.linienregeln_setzen(befund.liniennetz_regeldaten.linien_max(),
 						befund.investitionen_regeldaten.start_takt_stufe())
+			if befund.investitionen_regeldaten != null:
+				ki.kaisregel_setzen(befund.investitionen_regeldaten.kais_max())
 			return ki
 		&"ereignisse":
 			if befund.ereignis_regeln != null:

@@ -3,7 +3,7 @@
 ## Der Zug geht die Stufen in Reihenfolge durch. Greift eine Stufe, baut sie ihr Kommando, ruft bei Käufen
 ## [method InvestitionenLesesicht.kauf_vorpruefen] und dann [method KommandoPort.kommando_pruefen]. Besteht beides,
 ## liefert [method laufen] das Kommando (Besitzer der KI, Eingriffs-ID 0) und der Zug endet; sonst geht er weiter.
-## Gefüllt sind S1 (Zuteilen), S4 (Schiff), S6 (Linie), S7 (Region) und S8 (Kredit); S2, S3 und S5 sind leer und greifen nie. Die Leiter sendet nichts selbst.
+## Gefüllt sind S1 bis S8: S1 (Zuteilen), S2 (Grundsatz), S3 (Kai), S4 (Schiff), S5 (Takt), S6 (Linie), S7 (Region), S8 (Kredit). Die Leiter sendet nichts selbst.
 ## Nutzdaten nach Vertrag von Investitionen als Wörterbuch (ADR-0005 §8: keine Klasse eines anderen Systems).
 class_name KiPruefleiter
 extends RefCounted
@@ -30,6 +30,26 @@ const NUTZ_KAUFPREIS: String = "kaufpreis"
 ## Kommandoart `kredit_aufnehmen` und ihr Nutzdatenschlüssel (Vertrag der Wirtschaft): der Betrag in der kleinsten Einheit.
 const ART_KREDIT_AUFNEHMEN: StringName = &"kredit_aufnehmen"
 const NUTZ_BETRAG: String = "betrag"
+## Kommandoart `takt_setzen` und ihre Nutzdatenschlüssel `linie`, `stufe` (Vertrag des Liniennetzes).
+const ART_TAKT_SETZEN: StringName = &"takt_setzen"
+## Kommandoart `kai_kaufen`; Schlüssel `hafen`, `zahl` (neue absolute Kaizahl), `kaufpreis` (Vertrag von Investitionen).
+const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
+const NUTZ_ZAHL: String = "zahl"
+## Kommandoart `grundsatz_setzen` und Schlüssel `fach`, `wahl` (Vertrag von Engpass und Grundsätze).
+const ART_GRUNDSATZ_SETZEN: StringName = &"grundsatz_setzen"
+const NUTZ_FACH: String = "fach"
+const NUTZ_WAHL: String = "wahl"
+## Fächer und Wahlen der Grundsätze.
+const FACH_BEI_STAU: StringName = &"bei_stau"
+const FACH_BEIM_LADEN: StringName = &"beim_laden"
+const WAHL_VOLL_LADEN: StringName = &"voll_laden"
+const WAHL_KURZ_LADEN: StringName = &"kurz_laden"
+const WAHL_AELTESTE: StringName = &"aelteste"
+const WAHL_DIREKT: StringName = &"direkt"
+## Fehlaufruf: Kapazität der Bezugsklasse einer Linie fehlt in den Weltdaten (S5).
+const FEHLER_KAPAZITAET: StringName = &"ki_kapazitaet_fehlt"
+## Fehlaufruf: Zu einem Hafen der Engpassliste fehlt die Kaizahl im Lagebild (S2, S3).
+const FEHLER_KAIS: StringName = &"ki_kais_fehlen"
 ## Aufrufnamen für den Beobachter.
 const AUFRUF_KAUF_VORPRUEFEN: StringName = &"kauf_vorpruefen"
 const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
@@ -54,6 +74,8 @@ var kassenmangel_bedarf: int = 0
 ## Investitionen); der Host reicht beide über [method linienregeln_setzen] herein. 0 als `linien_max`: S6 greift nie.
 var linien_max: int = 0
 var start_takt_stufe: int = 0
+## `kais_max` (Investitionen und Netzstile, Regel 13); der Host reicht ihn über [method kaisregel_setzen] herein. 0: S3 greift nie.
+var kais_max: int = 0
 
 var _welt: WeltLeser
 var _regeldaten: KiRegeldaten
@@ -82,11 +104,18 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 	var k: Kommando = _s1_zuteilen(lage, zeit)
 	if k != null:
 		return k
-	# S2, S3: leer (story-010).
+	k = _s2_grundsatz(lage, zeit)
+	if k != null:
+		return k
+	k = _s3_kai(lage, zeit)
+	if k != null:
+		return k
 	k = _s4_schiff(lage, zeit)
 	if k != null:
 		return k
-	# S5: leer (story-010).
+	k = _s5_takt(lage, zeit)
+	if k != null:
+		return k
 	k = _s6_linie(lage, zeit)
 	if k != null:
 		return k
@@ -102,6 +131,11 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 func linienregeln_setzen(linien_max_: int, start_takt_stufe_: int) -> void:
 	linien_max = linien_max_
 	start_takt_stufe = start_takt_stufe_
+
+
+## Setzt `kais_max` (Regeldaten von Investitionen, vom Host als Zahl gereicht).
+func kaisregel_setzen(kais_max_: int) -> void:
+	kais_max = kais_max_
 
 
 ## `ki_reserve` der Flotte vor dem Kauf; [constant RESERVE_UNGUELTIG], wenn eine Klasse unlesbar ist (Meldung über [member fehler]).
@@ -233,6 +267,140 @@ func _s1_zuteilen(lage: KiLage, zeit: int) -> Kommando:
 	return k if e != null and e.angenommen else null
 
 
+# S2: Grundsätze nach Regel 7. Höchstens ein Fach je Zug, Bei Stau vor Beim Laden; Am Kai bleibt `zuerst_da` (nie angefasst).
+# Kein Kauf, keine Vorprüfung.
+func _s2_grundsatz(lage: KiLage, zeit: int) -> Kommando:
+	if _port == null:
+		return null
+	var wahl_stau: StringName = _wahl_bei_stau(lage, zeit)
+	var fach: StringName = FACH_BEI_STAU
+	var wahl: StringName = wahl_stau
+	if wahl == &"":
+		wahl = _wahl_beim_laden(lage, zeit)
+		fach = FACH_BEIM_LADEN
+	if wahl == &"":
+		return null
+	var k: Kommando = _kommando(lage, zeit, ART_GRUNDSATZ_SETZEN, {NUTZ_FACH: fach, NUTZ_WAHL: wahl})
+	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
+	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	return k if e != null and e.angenommen else null
+
+
+# Zielwahl Bei Stau oder leer, wenn das Fach bleibt: `kurz_laden` bei einem Kai-Engpass, den S3 nicht lösen kann; zurück auf
+# `voll_laden`, wenn kein Engpass mit Grund Kai mehr steht und die Ruhezeit seit der letzten Änderung vorbei ist.
+func _wahl_bei_stau(lage: KiLage, zeit: int) -> StringName:
+	if _kai_engpass_unloesbar(lage):
+		return WAHL_KURZ_LADEN if lage.grundsatz_bei_stau != WAHL_KURZ_LADEN else &""
+	if lage.grundsatz_bei_stau != WAHL_VOLL_LADEN and not _hat_grund(lage, KiLage.GRUND_KAI) \
+			and KiFormeln.ruhe_vorbei(zeit, lage.seit_bei_stau, _regeldaten.ruhe_s()):
+		return WAHL_VOLL_LADEN
+	return &""
+
+
+# Zielwahl Beim Laden: `direkt` bei einem Engpass mit Grund Umstieg; zurück auf `aelteste` nach der Ruhezeit ohne Ursache.
+func _wahl_beim_laden(lage: KiLage, zeit: int) -> StringName:
+	if _hat_grund(lage, KiLage.GRUND_UMSTIEG):
+		return WAHL_DIREKT if lage.grundsatz_beim_laden != WAHL_DIREKT else &""
+	if lage.grundsatz_beim_laden != WAHL_AELTESTE \
+			and KiFormeln.ruhe_vorbei(zeit, lage.seit_beim_laden, _regeldaten.ruhe_s()):
+		return WAHL_AELTESTE
+	return &""
+
+
+func _hat_grund(lage: KiLage, grund: int) -> bool:
+	for e: KiLage.EngpassLage in lage.engpaesse:
+		if e.gruende.has(grund):
+			return true
+	return false
+
+
+# Ob die KI einen Kai-Engpass hat, den S3 nicht lösen kann: `kais_max` erreicht oder die Kasse zu klein (kein Konto: nein).
+func _kai_engpass_unloesbar(lage: KiLage) -> bool:
+	if kais_max <= 0:
+		return false
+	var ziel: KiLage.EngpassLage = _s3_ziel(lage, false)
+	for e: KiLage.EngpassLage in lage.engpaesse:
+		if e.gruende.has(KiLage.GRUND_KAI) and lage.kais.has(e.hafen) and lage.kais[e.hafen] >= kais_max:
+			return true
+	if ziel == null or not lage.hat_konto or lage.preis_kai == KiLage.KEIN_PREIS:
+		return false
+	var reserve_wert: int = reserve(lage)
+	if reserve_wert == RESERVE_UNGUELTIG:
+		return false
+	return lage.kasse < lage.preis_kai + reserve_wert
+
+
+# Schwerster Engpass mit Grund Kai und `kais < kais_max`, bei gleicher Schwere die kleinere Hafenkennung; null, wenn keiner.
+# Eine fehlende Kaizahl meldet nur S3 ([param melden]), damit der Fehlaufruf je Zug einmal fällt.
+func _s3_ziel(lage: KiLage, melden: bool) -> KiLage.EngpassLage:
+	if kais_max <= 0:
+		return null
+	var bester: KiLage.EngpassLage = null
+	for e: KiLage.EngpassLage in lage.engpaesse:
+		if not e.gruende.has(KiLage.GRUND_KAI):
+			continue
+		if not lage.kais.has(e.hafen):
+			if melden and fehler.is_valid():
+				fehler.call(FEHLER_KAIS, e.hafen)
+			continue
+		if lage.kais[e.hafen] >= kais_max:
+			continue
+		if bester == null or e.schwere_pm > bester.schwere_pm or (e.schwere_pm == bester.schwere_pm and e.hafen < bester.hafen):
+			bester = e
+	return bester
+
+
+# S3: `kai_kaufen(hafen, kais + 1)` beim schwersten lösbaren Kai-Engpass, wenn `kasse` ≥ `kai_preis` + `ki_reserve`.
+func _s3_kai(lage: KiLage, zeit: int) -> Kommando:
+	var ziel: KiLage.EngpassLage = _s3_ziel(lage, true)
+	if ziel == null or lage.preis_kai == KiLage.KEIN_PREIS:
+		return null
+	var k: Kommando = _kommando(lage, zeit, ART_KAI_KAUFEN, {
+		NUTZ_HAFEN: ziel.hafen, NUTZ_ZAHL: (lage.kais[ziel.hafen] as int) + 1, NUTZ_KAUFPREIS: lage.preis_kai})
+	var reserve_wert: int = reserve(lage)
+	if reserve_wert == RESERVE_UNGUELTIG:
+		return null
+	if not lage.hat_konto:
+		return null
+	if lage.kasse < lage.preis_kai + reserve_wert:
+		_kassenmangel_merken(k, lage.preis_kai + reserve_wert)
+		return null
+	return k if _angenommen(k) else null
+
+
+# S5: Linie in der Lage `im_takt` mit mindestens `ki_last_teu` wartenden TEU in einer Richtung und einer dichteren Stufe:
+# `takt_setzen(linie, stufe + 1)`; die meisten TEU gewinnen, dann die kleinere `quelle`. Kein Kauf, keine Vorprüfung.
+func _s5_takt(lage: KiLage, zeit: int) -> Kommando:
+	if _port == null:
+		return null
+	var beste: KiLage.LinieLage = null
+	var beste_teu: int = 0
+	for l: KiLage.LinieLage in lage.linien:
+		if l.lage != KiLage.LAGE_IM_TAKT or l.takt_stufe < 0 or l.takt_stufe + 1 >= l.stufenzahl:
+			continue
+		var laenge: int = laenge_sm(l)
+		if laenge < 0:
+			continue
+		var klasse: int = KiFormeln.ki_klasse(laenge, _regeldaten.hochsee_sm())
+		var kapazitaet: int = _welt.feld(WeltLeser.ART_KLASSE, klasse, &"kapazitaet")
+		if kapazitaet <= 0:
+			if fehler.is_valid():
+				fehler.call(FEHLER_KAPAZITAET, klasse)
+			continue
+		var teu: int = maxi(l.wartend_hin, l.wartend_zurueck)
+		if teu < KiFormeln.ki_last_teu(kapazitaet, _regeldaten.last_pm()):
+			continue
+		if beste == null or teu > beste_teu or (teu == beste_teu and l.quelle < beste.quelle):
+			beste = l
+			beste_teu = teu
+	if beste == null:
+		return null
+	var k: Kommando = _kommando(lage, zeit, ART_TAKT_SETZEN, {NUTZ_LINIE: beste.quelle, NUTZ_STUFE: beste.takt_stufe + 1})
+	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
+	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	return k if e != null and e.angenommen else null
+
+
 # S4: Fehlbestand und kein Schiff frei; `schiff_kaufen(erster Hafen, Klasse)`, wenn `kasse` ≥ Kaufpreis + `ki_reserve`.
 func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
 	if frei(lage) > 0:
@@ -244,7 +412,7 @@ func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
 	if laenge < 0:
 		return null
 	var klasse: int = KiFormeln.ki_klasse(laenge, _regeldaten.hochsee_sm())
-	if not lage.preis_schiff.has(klasse):
+	if not lage.preis_schiff.has(klasse) or lage.preis_schiff[klasse] == KiLage.KEIN_PREIS:
 		if fehler.is_valid():
 			fehler.call(FEHLER_PREIS, klasse)
 		return null
@@ -271,8 +439,10 @@ func _s6_linie(lage: KiLage, zeit: int) -> Kommando:
 	if ziel == 0:
 		return null
 	_s6_hatte_ziel = true
+	if lage.preis_linie == KiLage.KEIN_PREIS:
+		return null
 	var klasse: int = KiFormeln.ki_klasse(_welt.distanz(hub_hafen, ziel), _regeldaten.hochsee_sm())
-	if not lage.preis_schiff.has(klasse):
+	if not lage.preis_schiff.has(klasse) or lage.preis_schiff[klasse] == KiLage.KEIN_PREIS:
 		if fehler.is_valid():
 			fehler.call(FEHLER_PREIS, klasse)
 		return null

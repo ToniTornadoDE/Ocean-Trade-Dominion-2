@@ -51,6 +51,10 @@ class LinienSicht:
 	var schiffe_bedarf_je_stufe: Array[int] = []
 	## Takt der Stufe in Sekunden, `KEINE` bei unbekannter Stufe (Story 030, B29).
 	var takt_s: int = KEINE
+	## Index der Taktstufe in `takt_stufen_s` (0 = längster Takt), `KEINE` bei unbekannter Stufe (KI-Reederei Story 010).
+	var takt_stufe: int = KEINE
+	## Zahl der Taktstufen der Regeldaten; 0 bei unbekannter Stufe (KI-Reederei Story 010).
+	var stufenzahl: int = 0
 	## `abstaende_fenster` (N) der Regeldaten: Länge des vollen Fensters.
 	var abstaende_fenster_n: int = 0
 	## `lage_schwelle_pm` der Regeldaten in Promille.
@@ -95,6 +99,8 @@ class LinienSicht:
 		k.schiffe_bedarf = schiffe_bedarf
 		k.schiffe_bedarf_je_stufe = schiffe_bedarf_je_stufe.duplicate()
 		k.takt_s = takt_s
+		k.takt_stufe = takt_stufe
+		k.stufenzahl = stufenzahl
 		k.abstaende_fenster_n = abstaende_fenster_n
 		k.lage_schwelle_pm = lage_schwelle_pm
 		k.abstaende_hin = abstaende_hin.duplicate()
@@ -201,6 +207,8 @@ static func _linie_bauen(l: Linie, regeldaten: LiniennetzRegeldaten, stufen: Tak
 	if not takt.ok:
 		return ls
 	ls.takt_s = takt.wert
+	ls.takt_stufe = l.takt_stufe
+	ls.stufenzahl = stufen.stufenzahl()
 	ls.takt_h = _stunden(takt.wert, fehler)
 	ls.abfahrten_je_tag = stufen.abfahrten_je_tag(l.takt_stufe).wert
 	ls.frei_ab_hin = _frei_ab(l.hin.letzte_abfahrt, takt.wert, t_jetzt)

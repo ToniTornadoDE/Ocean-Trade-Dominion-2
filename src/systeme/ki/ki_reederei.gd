@@ -52,6 +52,8 @@ var _welt: WeltLeser
 # `linien_max` (Liniennetz) und `start_takt_stufe` (Investitionen) für S6; vom Host über [method linienregeln_setzen] gereicht.
 var _linien_max: int = 0
 var _start_takt_stufe: int = 0
+# `kais_max` (Investitionen) für S2 und S3; vom Host über [method kaisregel_setzen] gereicht.
+var _kais_max: int = 0
 # Kommando-Schnittstelle des Verlaufs (Hauptverlauf: `kommando_port_setzen`, Fork: `fork_verdrahten`); null: kein Senden.
 var _kommandos: KommandoPort
 # Hauptverlauf: liefert den jeweils gültigen Port `() -> KommandoPort` (der Kern baut seinen Dienst bei Gründung und
@@ -72,6 +74,11 @@ func _init(ki_besitzer: Array[int], regeldaten: KiRegeldaten = null, welt: WeltL
 func linienregeln_setzen(linien_max: int, start_takt_stufe: int) -> void:
 	_linien_max = linien_max
 	_start_takt_stufe = start_takt_stufe
+
+
+## Nimmt `kais_max` (Regeldaten von Investitionen) als Zahl für S2 und S3; ohne ihn greift S3 nie. Wird in jede Kopie übernommen.
+func kaisregel_setzen(kais_max: int) -> void:
+	_kais_max = kais_max
 
 
 ## Verdrahtet den Hauptverlauf mit seinem [KommandoPort] (der Host ruft es nach dem Bau des Kerns); ohne Port sendet die
@@ -155,6 +162,7 @@ func kopieren() -> Fachsystem:
 	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten, _welt)
 	kopie._naechster_zug = _naechster_zug.duplicate()
 	kopie.linienregeln_setzen(_linien_max, _start_takt_stufe)
+	kopie.kaisregel_setzen(_kais_max)
 	# Die Kopie dient dem Fork (der `fork_verdrahten` ruft) oder der Ladeprüfung und wird nie Hauptverlauf: Sie erbt keinen
 	# Port, sonst sendete eine unverdrahtete Kopie in den Hauptverlauf.
 	for b: int in _seit:
@@ -223,7 +231,10 @@ func geplante_ereignisse() -> Array[Ereignis]:
 func lage_bauen(besitzer_: int) -> KiLage:
 	if _lesesichten == null:
 		return KiLage.new()
-	return KiLage.bauen(_lesesichten, besitzer_, lese_beobachter)
+	var lage: KiLage = KiLage.bauen(_lesesichten, besitzer_, lese_beobachter)
+	lage.seit_beim_laden = grundsatz_seit(besitzer_, FACH_BEIM_LADEN)
+	lage.seit_bei_stau = grundsatz_seit(besitzer_, FACH_BEI_STAU)
+	return lage
 
 
 ## Merkt das Register des Verlaufs (auch nach Laden und Fork); es ist kein Zustand.
@@ -241,12 +252,25 @@ func _zug_senden(b: int, lage: KiLage, zeit: int) -> void:
 	var leiter: KiPruefleiter = KiPruefleiter.new(_welt, _regeldaten, _lesesichten, port)
 	leiter.fehler = fehler_melden
 	leiter.linienregeln_setzen(_linien_max, _start_takt_stufe)
+	leiter.kaisregel_setzen(_kais_max)
 	if aufruf_beobachter.is_valid():
 		leiter.beobachter = func(name: StringName, argumente: Array) -> void: aufruf_beobachter.call(b, name, argumente)
 	var k: Kommando = leiter.laufen(lage, zeit)
 	if k != null:
 		# Eine Ablehnung hier bleibt ohne Wirkung und ohne Fehlerzähler (GDD Regel 10, Investitionen Regel 3).
-		port.kommando_senden(k)
+		var e: PruefErgebnis = port.kommando_senden(k)
+		if e != null and e.angenommen and k.art == KiPruefleiter.ART_GRUNDSATZ_SETZEN:
+			_grundsatz_seit_setzen(b, k.nutzdaten.get(KiPruefleiter.NUTZ_FACH) as StringName, zeit)
+
+
+# Schreibt `grundsatz_seit` des Fachs in der Wirkung des Zugs (Zeitpunkt des Zugs); Am Kai hat kein Fach im Abschnitt.
+func _grundsatz_seit_setzen(b: int, fach: StringName, zeit: int) -> void:
+	if not _seit.has(b):
+		return
+	if fach == KiPruefleiter.FACH_BEIM_LADEN:
+		(_seit[b] as Array)[FACH_BEIM_LADEN] = zeit
+	elif fach == KiPruefleiter.FACH_BEI_STAU:
+		(_seit[b] as Array)[FACH_BEI_STAU] = zeit
 
 
 # Besitzer mit Eintrag, dessen Kontoquelle [param quelle] ist; 0, wenn keiner.

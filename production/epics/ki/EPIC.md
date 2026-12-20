@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/ki-reederei.md
 > **Architecture Module**: `src/systeme/ki/` (Feature-Fachsystem KI-Reederei)
 > **Status**: Ready
-> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 9 Complete (001-009), 9 Ready (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
+> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 10 Complete (001-010), 8 Ready (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -64,7 +64,7 @@ Keine.
 | 007 | [S1 Zuteilen, S4 Schiff und Schiffsklasse](story-007-s1-zuteilen-s4-schiff-und-klasse.md) | Logic | Complete | ADR-0001, ADR-0005 |
 | 008 | [S6 Linienwahl: Hub, offene Ladung und Kaufschwelle](story-008-s6-linienwahl-hub-und-kaufschwelle.md) | Logic | Complete | ADR-0001, ADR-0005 |
 | 009 | [S8 Kreditlücke und Kauf ohne Rückfall](story-009-s8-kreditluecke.md) | Logic | Complete | ADR-0001, ADR-0005 |
-| 010 | [S5 Takt, S2 Grundsätze, S3 Kai und Ruhezeit](story-010-s5-takt-s2-grundsaetze-s3-kai.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 010 | [S5 Takt, S2 Grundsätze, S3 Kai und Ruhezeit](story-010-s5-takt-s2-grundsaetze-s3-kai.md) | Logic | Complete | ADR-0001, ADR-0005 |
 | 011 | [Konto: Dispo, Stichtagssekunde und wiederholte Prüfung](story-011-konto-dispo-stichtag-und-wiederholte-pruefung.md) | Logic | Ready | ADR-0001, ADR-0005 |
 | 012 | [Grenzen, abgelehnte Prüfungen und „Was die KI nie tut“](story-012-grenzen-ablehnungen-und-regel-8.md) | Logic | Ready | ADR-0001, ADR-0005 |
 | 013 | [Kommandoweg ohne Journal, Log-Reihenfolge und Eingriffs-ID 0](story-013-kommandoweg-ohne-journal-und-log-reihenfolge.md) | Integration | Ready | ADR-0001, ADR-0005 |

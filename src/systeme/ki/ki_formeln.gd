@@ -53,3 +53,14 @@ static func frei_rahmen(kreditrahmen: int, schuld: int) -> int:
 ## S8 greift bei `kasse ≥ 0` und `0 < kredit_luecke ≤ frei_rahmen`; Teilkredite gibt es nicht.
 static func kredit_greift(kasse: int, luecke: int, frei_rahmen_: int) -> bool:
 	return kasse >= 0 and luecke > 0 and luecke <= frei_rahmen_
+
+
+## `ki_last_teu(L) = rund_div(kapazitaet_bezug(L) · ki_last_pm, 1000)` (S5): Schwelle wartender TEU je Richtung für einen
+## dichteren Takt. [param kapazitaet_bezug] ist die Kapazität der Bezugsklasse der Linie.
+static func ki_last_teu(kapazitaet_bezug: int, last_pm: int) -> int:
+	return Festkomma.rund_div(kapazitaet_bezug * last_pm, 1000, Fehlerzaehler.new())
+
+
+## Ruhezeit (GDD „Ruhezeit der Grundsätze“): wahr, wenn seit der letzten Änderung mindestens [param ruhe_s] Sekunden vergangen sind.
+static func ruhe_vorbei(zeit: int, seit: int, ruhe_s: int) -> bool:
+	return zeit - seit >= ruhe_s

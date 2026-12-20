@@ -29,6 +29,12 @@ const RICHTUNG_ZURUECK: int = 1
 const KEINE_LINIE: int = 0
 ## Ganzzahlwert des Kontozustands „im Dispo“ (`Konto.Zustand.IM_DISPO`); die KI nennt die Klasse eines anderen Systems nicht.
 const ZUSTAND_DISPO: int = 1
+## „Kein Preis“ (Preis unbekannt): Die Stufen kaufen dann nicht. Gleich dem Wert, den Investitionen für „kein Preis“ meldet.
+const KEIN_PREIS: int = -1
+## Ganzzahlwert der Lage `im_takt` (`LageUrteil.Lage.IM_TAKT`) und der Engpassgründe (`EngpassBesitzerSicht.Grund`).
+const LAGE_IM_TAKT: int = 0
+const GRUND_KAI: int = 0
+const GRUND_UMSTIEG: int = 1
 
 
 ## Eine eigene Linie.
@@ -44,6 +50,9 @@ class LinieLage:
 	## Eigene wartende TEU nach Wegplan, über alle Häfen der Linie.
 	var wartend_hin: int = 0
 	var wartend_zurueck: int = 0
+	## Index der Taktstufe (0 = längster Takt) und Zahl der Stufen; -1 und 0, wenn die Sicht sie nicht kennt.
+	var takt_stufe: int = -1
+	var stufenzahl: int = 0
 
 
 ## Ein eigenes Schiff.
@@ -80,6 +89,9 @@ var welt_ladung: Dictionary[int, Dictionary] = {}
 var grundsatz_am_kai: StringName = &""
 var grundsatz_beim_laden: StringName = &""
 var grundsatz_bei_stau: StringName = &""
+## Weltsekunde der letzten Änderung der Fächer Beim Laden und Bei Stau (`grundsatz_seit`, eigener Zustand der KI).
+var seit_beim_laden: int = 0
+var seit_bei_stau: int = 0
 ## Eigene Engpassliste (schwerste zuerst) und Gesamtzahl.
 var engpaesse: Array[EngpassLage] = []
 var engpass_gesamt: int = 0
@@ -97,8 +109,8 @@ var zustand_dispo: bool = false
 ## Erschlossene Regionen, Preise (Investitionen).
 var regionen: Array[int] = []
 var preis_schiff: Dictionary[int, int] = {}
-var preis_linie: int = 0
-var preis_kai: int = 0
+var preis_linie: int = KEIN_PREIS
+var preis_kai: int = KEIN_PREIS
 var preis_naechste_region: int = 0
 ## Erschlossene Häfen unter den Häfen des Bildes (Hafen -> true).
 var erschlossen: Dictionary[int, bool] = {}
@@ -156,6 +168,8 @@ func _linien_lesen(register: LesesichtRegister, b: Callable, haefen: Dictionary[
 		n.takt_s = ls.takt_s
 		n.lage = ls.lage
 		n.schiffe_bedarf = ls.schiffe_bedarf
+		n.takt_stufe = ls.takt_stufe
+		n.stufenzahl = ls.stufenzahl
 		linien.append(n)
 		for h: int in n.haefen:
 			haefen[h] = true

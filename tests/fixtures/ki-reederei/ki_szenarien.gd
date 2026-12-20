@@ -22,6 +22,11 @@ const SEAM_KASSE: StringName = &"kasse_setzen"
 const SEAM_LADUNG: StringName = &"ladung_anlegen"
 ## Seam: entfernt alle Welt-Ladung (Besitzer 0) an den Häfen `haefen` (Array[int]).
 const SEAM_LADUNG_ENTFERNEN: StringName = &"ladung_entfernen"
+## Seam: erzwingt einen Kai-Engpass von `besitzer` an `hafen`: ein wartendes Schiff in der Warteschlange mit `stau_seit` gleich
+## Sekunde des Seams minus `stau_dauer_s` (der Engpass steht sofort) (Engpass-Zustand, so wie ihn ein Stau erzeugt); optional `kais` setzt die Kaizahl des Paars.
+const SEAM_ENGPASS_KAI: StringName = &"engpass_kai_erzwingen"
+## Seam: nimmt den erzwungenen Kai-Engpass von `besitzer` an `hafen` zurück (Eintrag des Paars entfällt).
+const SEAM_ENGPASS_ENTFERNEN: StringName = &"engpass_entfernen"
 const DATEN: String = "res://assets/data/"
 
 
@@ -176,6 +181,21 @@ static func _seam_anwenden(l: Lauf, seam: Dictionary) -> bool:
 		if konto == null:
 			return false
 		return WirtschaftSeams.new(true).kasse_setzen(konto, seam["betrag"] as int)
+	if seam["art"] == SEAM_ENGPASS_KAI or seam["art"] == SEAM_ENGPASS_ENTFERNEN:
+		var engpass: Engpass = l.a.system(&"engpass") as Engpass
+		if engpass == null:
+			return false
+		if seam["art"] == SEAM_ENGPASS_ENTFERNEN:
+			engpass.zustand().paar_entfernen(seam["besitzer"] as int, seam["hafen"] as int)
+			return true
+		var paar: EngpassZustand.EngpassPaar = EngpassZustand.EngpassPaar.new()
+		paar.warteschlange.append(EngpassZustand.EngpassAnfrage.neu(1001, 1, l.a.kern.spielzeit_s()))
+		# Kai-Grund besteht ab `stau_alter_s >= stau_dauer_s`: der Stau beginnt `stau_dauer_s` vor dem Seam.
+		paar.stau_seit = l.a.kern.spielzeit_s() - KiWeltKlasse.STAU_DAUER_S
+		if seam.has("kais"):
+			paar.kais = seam["kais"] as int
+		engpass.zustand().paar_setzen(seam["besitzer"] as int, seam["hafen"] as int, paar)
+		return true
 	var fracht: Fracht = l.a.system(&"fracht") as Fracht
 	if seam["art"] == SEAM_LADUNG_ENTFERNEN:
 		var z: FrachtZustand = fracht.zustand()
