@@ -150,6 +150,14 @@ func test_ac38_zwei_eingriffe_ergeben_drei_verlaeufe_in_rechenfolge() -> void:
 		_verwaltung.versuch_beendet(auftrag.t_z, auftrag.eingriff_id)
 	# Assert
 	assert_int(_nachweis.halt_aufrufe.size()).is_equal(3)
+	# Story 069 AC-3: je Versuch genau ein kontrolle_gestartet mit Zählerstand 1, vor dem Halt desselben Verlaufs.
+	assert_array(_nachweis.gestartet_aufrufe).is_equal([
+		{"t_z": T, "ohne_eingriff": id1, "versuch": 1},
+		{"t_z": T, "ohne_eingriff": id2, "versuch": 1},
+		{"t_z": T, "ohne_eingriff": Kennungen.KEIN_EINGRIFF, "versuch": 1}])
+	assert_array(_nachweis.reihenfolge).is_equal([
+		&"kontrolle_gestartet", &"kontrolle_am_halt", &"kontrolle_gestartet", &"kontrolle_am_halt",
+		&"kontrolle_gestartet", &"kontrolle_am_halt"])
 	assert_int(_nachweis.halt_aufrufe[0].ohne_eingriff).is_equal(id1)
 	assert_int(_nachweis.halt_aufrufe[1].ohne_eingriff).is_equal(id2)
 	assert_int(_nachweis.halt_aufrufe[2].ohne_eingriff).is_equal(Kennungen.KEIN_EINGRIFF)
@@ -218,6 +226,10 @@ func test_ac37_abbruch_in_jedem_versuch_nicht_ermittelt_und_kein_weiterer_versuc
 	assert_int(auftrag.versuche).is_equal(_max_v)
 	assert_int(_nachweis.nicht_ermittelt_aufrufe.size()).is_equal(1)
 	assert_array(_verwaltung.abdruck()).has_size(3)
+	# Story 069 AC-3: Zählerstand 1 bis _max_v je Versuch; der abgelehnte letzte Aufruf meldet nichts.
+	assert_int(_nachweis.gestartet_aufrufe.size()).is_equal(_max_v)
+	for i: int in _max_v:
+		assert_dict(_nachweis.gestartet_aufrufe[i]).is_equal({"t_z": T, "ohne_eingriff": 1, "versuch": i + 1})
 
 
 # AC-37: fehlender Zwischenstand; ein Auftrag ohne Halt startet nicht und zählt keinen Versuch.
@@ -237,6 +249,8 @@ func test_ac37_fehlender_zwischenstand_nicht_ermittelt_und_auftrag_ohne_halt_zae
 	assert_object(_verwaltung.versuch_starten(T, 1, _v.log)).is_null()
 	assert_int(offen.versuche).is_equal(0)
 	assert_str(offen.status).is_equal(KontrollVerwaltung.STATUS_OFFEN)
+	# Story 069 AC-3: Ohne gezählten Versuch kein kontrolle_gestartet.
+	assert_array(_nachweis.gestartet_aufrufe).is_empty()
 
 
 # Ein Versuch rechnet auf einer Kopie: der Zwischenstand bleibt danach unverändert.

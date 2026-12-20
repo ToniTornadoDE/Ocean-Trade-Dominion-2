@@ -10,7 +10,7 @@ class Spaet extends TestNachweis:
 	var t_z: int = 0
 	var eingriff_id: int = 0
 
-	func kommando_angenommen(_kommando: Kommando, _log_index: int, _zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, _log_index: int, _zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		var liste: Array[KontrollAuftrag] = []
 		if eingriff_id != 0:
 			var auftrag: KontrollAuftrag = KontrollAuftrag.new()

@@ -1,12 +1,12 @@
 # Story 069: Port-Erweiterung Nachweis: `sichten`, `kontrolle_gestartet`, `besuch_begonnen` und `Wirkung.alter_wert`
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19 (ADR-0015 vom 2026-12-20 ist jünger als dieses Manifest; das Control Manifest ist noch nicht erneuert, die Regeln unten stammen deshalb direkt aus ADR-0015)
-> **Last Updated**: 2026-12-20 (angelegt nach ADR-0015, Migration Plan Schritt 1)
+> **Last Updated**: 2026-12-20 (angelegt nach ADR-0015, Migration Plan Schritt 1); umgesetzt 2026-12-20, In Review
 
 ## Context
 
@@ -71,6 +71,10 @@ ADR-0015 schließt die Lücken 1 bis 3 der Schnittstelle zwischen Kern und Nachw
 - `tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd` (erweitert)
 - `tests/integration/simulationskern/simulationskern_kern_besuch_fenster_test.gd` (erweitert um `besuch_begonnen`)
 - `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd` (erweitert um `kontrolle_gestartet`)
+- `tests/integration/simulationskern/simulationskern_laden_fenster_test.gd` (Ladeweg von `besuch_begonnen`)
+- `tests/integration/simulationskern/simulationskern_kern_planer_test.gd` (Drosselung ohne `kontrolle_gestartet`; Signatur)
+- Nur Signatur von `kommando_angenommen` angepasst (Unterklassen von `TestNachweis`): `tests/integration/simulationskern/simulationskern_arbeit_offen_test.gd`, `simulationskern_kern_b3_test.gd`, `simulationskern_kern_zusammenfuehrung_b_test.gd`, `tests/support/fenster_aufbau.gd`
+- Doubles gesamt: 11 Dateien (die sechs aus AC-5 plus `simulationskern_kern_besuch_fenster_test.gd`, `simulationskern_kern_planer_test.gd`, `simulationskern_arbeit_offen_test.gd`, `simulationskern_kern_b3_test.gd`, `simulationskern_kern_zusammenfuehrung_b_test.gd`, `tests/support/fenster_aufbau.gd`)
 
 ---
 
@@ -86,7 +90,7 @@ ADR-0015 schließt die Lücken 1 bis 3 der Schnittstelle zwischen Kern und Nachw
 **Required evidence**:
 - Logic: `tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd` und die erweiterten Integrationstests aus „Files“ — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; Suiten unit/integration simulationskern und host grün
 
 ---
 
@@ -94,3 +98,16 @@ ADR-0015 schließt die Lücken 1 bis 3 der Schnittstelle zwischen Kern und Nachw
 
 - Depends on: None
 - Unlocks: `production/epics/simulationskern/story-070-alter-wert-in-den-fachsystemen.md`, `production/epics/simulationskern/story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md`, `production/epics/simulationskern/story-072-versuch-bestaetigt-zaehlen.md`, `production/epics/nachweis/story-007-alter-wert-und-erl-ti.md`, `production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md`, `production/epics/nachweis/story-019-gesehen-und-im-logbuch.md`
+
+---
+
+## Completion Notes
+
+**Umgesetzt 2026-12-20, Status In Review (story-done offen, der Koordinator schließt).**
+- Produktionscode wie in ADR-0015: `Wirkung.alter_wert`; `NachweisPort` mit `sichten` an `kommando_angenommen`, neu `kontrolle_gestartet` und `besuch_begonnen` (beide `@abstract`); Aufrufe in `ZwischenstandAblauf._angenommen_melden`, `KontrollVerwaltung.versuch_starten` (nach dem Zählen, vor dem Fork), `Kern._oeffnen_pruefen` und `Kern._laden_oeffnen_feststellen` (vor `Fenster.oeffnen`).
+- AC-Belege: AC-1 und AC-4 (live) und AC-6 in `simulationskern_kern_besuch_fenster_test.gd`; AC-4 (Laden, ein Neuladen im selben Besuch ruft nichts) in `simulationskern_laden_fenster_test.gd`; AC-3 in `simulationskern_zwischenstaende_versuche_test.gd` und, für die Drosselung, `simulationskern_kern_planer_test.gd`; AC-2 und AC-5 in `simulationskern_ports_hinaus_test.gd`.
+- AC-6 vergleicht Prüfsumme und Fehlerzähler zwischen protokollierendem und stillem Double, mit einem Kontrollversuch samt Halt im Lauf.
+- `TestNachweis` hat neue Felder `gestartet_aufrufe`, `besuch_aufrufe`, `reihenfolge`.
+- Abweichung von der Story: Betroffen sind 11 Double-Dateien, nicht 6 (Unterklassen von `TestNachweis`).
+- Nicht committet.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Tests für Drosselung, Ladeweg und Neuladen von besuch_begonnen, Kontrollverlauf im Prüfsummenvergleich); behoben. Volle Suite vom Koordinator (suite-8): 4249 Fälle, 0 Fehler, 0 Failures, Exit 0.

@@ -154,6 +154,8 @@ func versuch_starten(t_z: int, eingriff_id: int, haupt_log: KommandoLog) -> Kont
 		_nicht_ermittelt(auftrag, GRUND_VERSUCHE_ERSCHOEPFT)
 		return null
 	auftrag.versuche += 1
+	if _nachweis != null:
+		_nachweis.kontrolle_gestartet(t_z, eingriff_id, auftrag.versuche)
 	var fork: KernFork = KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, z.fork.als_verlauf())
 	return Kontrollverlauf.new(fork, haupt_log, eingriff_id, _nachweis)
 

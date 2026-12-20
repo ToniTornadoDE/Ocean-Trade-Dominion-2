@@ -9,7 +9,7 @@ const ABWESENHEIT_S: int = 3600
 
 ## Nachweis-Spion: ein Auftrag je Eingriff.
 class Spion extends TestNachweis:
-	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		var liste: Array[KontrollAuftrag] = []
 		var auftrag: KontrollAuftrag = KontrollAuftrag.new()
 		auftrag.t_z = zeit

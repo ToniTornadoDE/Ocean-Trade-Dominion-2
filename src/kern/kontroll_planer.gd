@@ -125,6 +125,8 @@ func plaene(ids: Array[int], arten: Array[StringName]) -> Array[int]:
 
 ## Rechnet alle geplanten Verläufe nacheinander bis [param halt], je auf einer frischen Kopie von
 ## [param zwischenstand], und gibt sie in Planreihenfolge zurück. Der Zwischenstand bleibt unberührt.
+## Meldet nichts über [method NachweisPort.kontrolle_gestartet]: Der Aufruf gehört zu einem gezählten Versuch
+## ([method KontrollVerwaltung.versuch_starten]), nicht zum Zurückstellen oder Planen (ADR-0015 Lücke 2).
 func verlaeufe_rechnen(zwischenstand: KernFork, haupt_log: KommandoLog, halt: HaltMarke,
 		ids: Array[int], arten: Array[StringName], nachweis: NachweisPort) -> Array[Kontrollverlauf]:
 	var verlaeufe: Array[Kontrollverlauf] = []

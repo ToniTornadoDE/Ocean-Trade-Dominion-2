@@ -15,7 +15,7 @@ class Spion extends TestNachweis:
 	var fensterenden: Array[int] = []
 	var halt_spielzeiten: Array[int] = []
 
-	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		var auftrag: KontrollAuftrag = KontrollAuftrag.new()
 		auftrag.t_z = zeit
 		auftrag.eingriff_id = log_index + 1

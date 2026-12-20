@@ -9,7 +9,7 @@ const BETRAG: int = 77
 class Spion extends TestNachweis:
 	var _fenster: Dictionary = {}
 
-	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		var liste: Array[KontrollAuftrag] = []
 		var auftrag: KontrollAuftrag = KontrollAuftrag.new()
 		auftrag.t_z = zeit
@@ -165,13 +165,19 @@ func test_acb2_kontrolle_ruht_bei_unsichtbarem_tab_und_gedrosselt_ohne_versuch()
 	_sz.scheibe.gedrosselt_setzen(true)
 	_kern.bild()
 	assert_int(auftrag.versuche).is_equal(0)
+	# Story 069 AC-3: Zurückstellen wegen Drosselung meldet kein kontrolle_gestartet.
+	assert_array(_spion.gestartet_aufrufe).is_empty()
 	_sz.scheibe.gedrosselt_setzen(false)
 	_kern._tab_sichtbar = false
 	_kern.bild()
 	assert_int(auftrag.versuche).is_equal(0)
+	assert_array(_spion.gestartet_aufrufe).is_empty()
 	_kern._tab_sichtbar = true
 	_kern.bild()
 	assert_int(auftrag.versuche).is_equal(1)
+	assert_array(_spion.gestartet_aufrufe).is_equal(
+			[{"t_z": auftrag.t_z, "ohne_eingriff": auftrag.eingriff_id, "versuch": 1}])
+	assert_int(_spion.reihenfolge.find(&"kontrolle_gestartet")).is_less(_spion.reihenfolge.find(&"kontrolle_am_halt"))
 	assert_bool(_spion.halt_aufrufe.size() > 0).is_true()
 
 

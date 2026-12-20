@@ -20,17 +20,46 @@ class SpurSpeicher extends FakeSpeicher:
 ## Nachweis-Spion: hält jede Annahme samt Wirkung fest und gibt einen Kontrollauftrag zurück.
 class Spion extends TestNachweis:
 	var angenommen: Array[Dictionary] = []
+	var sichten_angenommen: Array[LesesichtRegister] = []
+	var kern: Kern = null
+	var oeffnen_bei_besuch: int = -1
+
+	func besuch_begonnen(spielzeit_s: int) -> void:
+		if kern != null:
+			oeffnen_bei_besuch = kern.fenster().oeffnen_aufrufe()
+		super.besuch_begonnen(spielzeit_s)
+
 	var zielzeiten: Array[int] = []
 
 	func zielzeit_bestaetigt(t_ziel: int) -> void:
 		zielzeiten.append(t_ziel)
+		reihenfolge.append(&"zielzeit_bestaetigt")
 
-	func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung, sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
+		sichten_angenommen.append(sichten)
 		angenommen.append({&"kommando": kommando, &"log_index": log_index, &"zeit": zeit, &"wirkung": wirkung})
 		var auftrag: KontrollAuftrag = KontrollAuftrag.new()
 		auftrag.t_z = zeit
 		auftrag.eingriff_id = log_index + 1
 		return [auftrag]
+
+
+## Double mit einem Kontrollauftrag je Eingriff; protokolliert über [TestNachweis].
+class AuftragNachweis extends TestNachweis:
+	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
+		var auftrag: KontrollAuftrag = KontrollAuftrag.new()
+		auftrag.t_z = zeit
+		auftrag.eingriff_id = log_index + 1
+		return [auftrag]
+
+
+## Double ohne Protokoll: die drei Aufrufe von Story 069 tun nichts.
+class StillerNachweis extends AuftragNachweis:
+	func kontrolle_gestartet(_t_z: int, _ohne_eingriff: int, _versuch: int) -> void:
+		return
+
+	func besuch_begonnen(_spielzeit_s: int) -> void:
+		return
 
 
 var _sz: SzFabrik.SzAufbau
@@ -54,6 +83,7 @@ func _bauen(mit_klasse_b: bool, mit_nachweis: bool = true) -> Array:
 	aufbau.kern = Kern.new(aufbau.uhr, aufbau.scheibe, aufbau.speicher, aufbau.regeln, null, KernEinstellungen.new())
 	var spion: Spion = Spion.new() if mit_nachweis else null
 	if spion != null:
+		spion.kern = aufbau.kern
 		aufbau.kern.nachweis_anmelden(spion)
 	if mit_klasse_b:
 		var daten: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
@@ -227,3 +257,58 @@ func test_ac6_nachweis_und_fenster_aendern_den_hauptverlauf_nicht() -> void:
 			Pruefsumme.ueber_abschnitte(k_ohne.abschnitte_schreiben()).als_text())
 	assert_int(k_mit.kontroll_verwaltung().offene_in_reihenfolge().size()).is_equal(1)
 	assert_int(k_ohne.kontroll_verwaltung().offene_in_reihenfolge().size()).is_equal(0)
+
+
+# Story 069 AC-1: Live und Wiedergabe reichen das Register des Hauptverlaufs durch.
+func test_story069_ac1_kommando_angenommen_erhaelt_das_register_des_hauptverlaufs_live_und_in_der_wiedergabe() -> void:
+	var ablauf: ZwischenstandAblauf = _kern.zwischenstand_ablauf()
+	assert_bool(ablauf.senden(_eingriff(), _sz.uhr.jetzt_s()).angenommen).is_true()
+	var lauf: EreignisLauf = _kern._lauf
+	var k: Kommando = _eingriff()
+	k.zeitstempel = _kern.spielzeit_s()
+	assert_bool(lauf.kommando_einreihen(k, 5)).is_true()
+	lauf.bis(k.zeitstempel)
+
+	assert_int(_spion.sichten_angenommen.size()).is_equal(2)
+	assert_object(ablauf._sichten).is_not_null()
+	assert_object(_spion.sichten_angenommen[0]).is_same(ablauf._sichten)
+	assert_object(_spion.sichten_angenommen[1]).is_same(ablauf._sichten)
+
+
+# Story 069 AC-4: Das Öffnen aus Pausiert meldet genau einen Besuch, vor der Zielzeit-Meldung des Fensters.
+func test_story069_ac4_oeffnen_meldet_besuch_begonnen_vor_der_fenstermeldung() -> void:
+	_fenster_oeffnen()
+
+	assert_array(_spion.besuch_aufrufe).is_equal([_kern.spielzeit_s()])
+	assert_array(_spion.reihenfolge).is_equal([&"besuch_begonnen", &"zielzeit_bestaetigt"])
+	assert_int(_spion.oeffnen_bei_besuch).is_equal(0)
+
+
+# Story 069 AC-6: Protokollierendes und stilles Double ergeben dieselbe Prüfsumme und dieselben Fehlerzähler.
+func test_story069_ac6_protokoll_des_doubles_aendert_pruefsumme_und_fehlerzaehler_nicht() -> void:
+	var laeufe: Array[Kern] = []
+	for still: bool in [false, true]:
+		var aufbau: SzFabrik.SzAufbau = (_bauen(true, false)[0] as SzFabrik.SzAufbau)
+		var nachweis: TestNachweis = StillerNachweis.new() if still else AuftragNachweis.new()
+		aufbau.kern.nachweis_anmelden(nachweis)
+		assert_bool(aufbau.kern.zwischenstand_ablauf().senden(_eingriff(), aufbau.uhr.jetzt_s()).angenommen).is_true()
+		# Ein Kontrollversuch mit Halt im Lauf, damit kontrolle_gestartet mitläuft.
+		var auftrag: KontrollAuftrag = aufbau.kern.kontroll_verwaltung().offene_in_reihenfolge()[0]
+		auftrag.halt = HaltMarke.new()
+		auftrag.halt.t_s = aufbau.kern.spielzeit_s()
+		auftrag.halt.vor_log_index = -1
+		aufbau.kern.rechen_planer().prognose_setzen(null)
+		aufbau.kern.bild()
+		assert_int(auftrag.versuche).is_equal(1)
+		aufbau.kern.sichtbarkeit_setzen(false)
+		aufbau.uhr.vorwaerts(500)
+		aufbau.kern.sichtbarkeit_setzen(true)
+		aufbau.kern.auf_zielzeit_vorruecken()
+		laeufe.append(aufbau.kern)
+		if not still:
+			assert_array(nachweis.besuch_aufrufe).is_not_empty()
+			assert_array(nachweis.gestartet_aufrufe).has_size(1)
+
+	assert_str(Pruefsumme.ueber_abschnitte(laeufe[0].abschnitte_schreiben()).als_text()).is_equal(
+			Pruefsumme.ueber_abschnitte(laeufe[1].abschnitte_schreiben()).als_text())
+	assert_int(laeufe[0].fehler_wert()).is_equal(laeufe[1].fehler_wert())

@@ -67,7 +67,7 @@ class Aufzeichnung extends TestNachweis:
 		aufrufe.append("zwischenstand:%d:%d" % [t_z, eingriff_log_index])
 		werte.append(_wert())
 
-	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, log_index: int, zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		aufrufe.append("kommando:%d:%d" % [log_index, zeit])
 		return []
 

@@ -1405,6 +1405,8 @@ func _oeffnen_pruefen() -> void:
 	if _besuch == null or not _besuch.oeffnen_feststellen(_uhr_s):
 		return
 	_besuch_log_beginn_setzen(_log.groesse())
+	if _nachweis != null:
+		_nachweis.besuch_begonnen(spielzeit_s())
 	_fenster.oeffnen(zielzeit_s())
 
 
@@ -1808,6 +1810,8 @@ func _laden_oeffnen_feststellen() -> void:
 	var uhr_s: int = _uhr.jetzt_s()
 	if not Spielzeit.ist_gueltig(uhr_s) or not _besuch.oeffnen_feststellen(uhr_s):
 		return
+	if _nachweis != null:
+		_nachweis.besuch_begonnen(_spielzeit.sekunden())
 	if _fenster != null:
 		_fenster.oeffnen(_spielzeit.zielzeit(uhr_s))
 

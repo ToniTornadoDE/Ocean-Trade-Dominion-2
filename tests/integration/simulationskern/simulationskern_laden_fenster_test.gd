@@ -34,6 +34,11 @@ class Spion extends TestNachweis:
 	var grenze_fragen: int = 0
 	var t_ende_bei_erster_frage: int = -2
 	var kern: Kern = null
+	var oeffnen_bei_besuch: int = -1
+
+	func besuch_begonnen(spielzeit_s: int) -> void:
+		oeffnen_bei_besuch = kern.fenster().oeffnen_aufrufe()
+		super.besuch_begonnen(spielzeit_s)
 
 	func naechste_grenze_s() -> int:
 		grenze_fragen += 1
@@ -45,6 +50,7 @@ class Spion extends TestNachweis:
 	func zielzeit_bestaetigt(t_ziel: int) -> void:
 		zielzeiten.append(t_ziel)
 		ereignisse.append(&"zielzeit")
+		reihenfolge.append(&"zielzeit_bestaetigt")
 
 	func zwischenstand_angelegt(t_z: int, _index: int, _sichten: LesesichtRegister) -> void:
 		angelegt.append(t_z)
@@ -246,6 +252,11 @@ func test_ac3_oeffnen_beendet_das_fenster_an_der_zielzeit_vor_der_ersten_grenzfr
 	# Folge am Spion: erst die bestätigte Zielzeit; eine Frage nach der Grenze kommt nie davor.
 	assert_array(b.spion.ereignisse).is_equal([&"zielzeit"])
 	assert_int(b.spion.grenze_fragen).is_equal(0)
+	# Story 069 AC-4: genau ein besuch_begonnen mit der Spielzeit beim Feststellen, vor der Zielzeit-Meldung.
+	assert_array(b.spion.besuch_aufrufe).is_equal([b.kern.spielzeit_s()])
+	assert_array(b.spion.reihenfolge).is_equal([&"besuch_begonnen", &"zielzeit_bestaetigt"])
+	assert_int(b.spion.oeffnen_bei_besuch).is_equal(0)
+	assert_int(b.kern.fenster().oeffnen_aufrufe()).is_equal(1)
 
 
 func test_ac3_setzt_derselbe_besuch_fort_geschieht_nichts() -> void:
@@ -255,6 +266,8 @@ func test_ac3_setzt_derselbe_besuch_fort_geschieht_nichts() -> void:
 	var b: Aufbau = _kaltstart(live, _stand(live, platz_kern), 10, 12345)
 
 	assert_int(b.kern.fenster().oeffnen_aufrufe()).is_equal(0)
+	# Story 069 AC-4: Ein Neuladen im selben Besuch meldet keinen neuen Besuch.
+	assert_array(b.spion.besuch_aufrufe).is_empty()
 	# Die bestätigte Zielzeit aus dem kleinen Eintrag gilt, ein neues Öffnen schreibt aber nichts.
 	assert_array(b.spion.zielzeiten).is_equal([12345])
 	assert_int(b.kern.fenster().t_ende()).is_equal(12345)

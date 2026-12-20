@@ -80,10 +80,16 @@ class FakeNachweis extends NachweisPort:
 	func zwischenstand_angelegt(_t_z: int, _eingriff_log_index: int, _sichten: LesesichtRegister) -> void:
 		aufrufe.append(&"zwischenstand_angelegt")
 
-	func kommando_angenommen(_kommando: Kommando, _log_index: int, _zeit: int, _wirkung: Wirkung) -> Array[KontrollAuftrag]:
+	func kommando_angenommen(_kommando: Kommando, _log_index: int, _zeit: int, _wirkung: Wirkung, _sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 		var liste: Array[KontrollAuftrag] = []
 		liste.append(KontrollAuftrag.new())
 		return liste
+
+	func kontrolle_gestartet(_t_z: int, _ohne_eingriff: int, _versuch: int) -> void:
+		aufrufe.append(&"kontrolle_gestartet")
+
+	func besuch_begonnen(_spielzeit_s: int) -> void:
+		aufrufe.append(&"besuch_begonnen")
 
 	func kontrolle_am_halt(_t_z: int, _ohne_eingriff: int, _t_ende: int, _sichten: LesesichtRegister) -> void:
 		aufrufe.append(&"kontrolle_am_halt")
@@ -247,7 +253,7 @@ func test_ereignisstrom_fake_liefert_sechs_werte_je_eintrag() -> void:
 
 # --- AC-3: NachweisPort, KontrollAuftrag ---
 
-func test_nachweis_port_traegt_alle_neun_methoden_mit_adr_signaturen() -> void:
+func test_nachweis_port_traegt_alle_elf_methoden_mit_adr_signaturen() -> void:
 	var fehler: Array[String] = []
 	fehler.append_array(_signatur_fehler(NachweisPort, &"naechste_grenze_s", [], TYPE_INT))
 	fehler.append_array(_signatur_fehler(NachweisPort, &"fensterende_erreicht",
@@ -256,7 +262,11 @@ func test_nachweis_port_traegt_alle_neun_methoden_mit_adr_signaturen() -> void:
 	fehler.append_array(_signatur_fehler(NachweisPort, &"zwischenstand_angelegt",
 		[["t_z", TYPE_INT], ["eingriff_log_index", TYPE_INT], ["sichten", TYPE_OBJECT]], TYPE_NIL))
 	fehler.append_array(_signatur_fehler(NachweisPort, &"kommando_angenommen",
-		[["kommando", TYPE_OBJECT], ["log_index", TYPE_INT], ["zeit", TYPE_INT], ["wirkung", TYPE_OBJECT]], TYPE_ARRAY))
+		[["kommando", TYPE_OBJECT], ["log_index", TYPE_INT], ["zeit", TYPE_INT], ["wirkung", TYPE_OBJECT],
+		["sichten", TYPE_OBJECT]], TYPE_ARRAY))
+	fehler.append_array(_signatur_fehler(NachweisPort, &"kontrolle_gestartet",
+		[["t_z", TYPE_INT], ["ohne_eingriff", TYPE_INT], ["versuch", TYPE_INT]], TYPE_NIL))
+	fehler.append_array(_signatur_fehler(NachweisPort, &"besuch_begonnen", [["spielzeit_s", TYPE_INT]], TYPE_NIL))
 	fehler.append_array(_signatur_fehler(NachweisPort, &"kontrolle_am_halt",
 		[["t_z", TYPE_INT], ["ohne_eingriff", TYPE_INT], ["t_ende", TYPE_INT], ["sichten", TYPE_OBJECT]], TYPE_NIL))
 	fehler.append_array(_signatur_fehler(NachweisPort, &"kontrolle_nicht_ermittelt",
@@ -267,14 +277,20 @@ func test_nachweis_port_traegt_alle_neun_methoden_mit_adr_signaturen() -> void:
 	assert_array(fehler).is_empty()
 
 
-func test_nachweis_port_hat_genau_neun_abstrakte_methoden() -> void:
+func test_kommando_angenommen_nimmt_das_lesesichtregister_als_fuenften_parameter() -> void:
+	var m: Dictionary = _methode(NachweisPort, &"kommando_angenommen")
+
+	assert_str(((m["args"] as Array)[4] as Dictionary)["class_name"]).is_equal("LesesichtRegister")
+
+
+func test_nachweis_port_hat_genau_elf_abstrakte_methoden() -> void:
 	var skript: Script = NachweisPort
 	var zaehler: int = 0
 	for m: Dictionary in skript.get_script_method_list():
 		if not String(m["name"]).begins_with("@") and m["name"] != &"_init":
 			zaehler += 1
 
-	assert_int(zaehler).is_equal(9)
+	assert_int(zaehler).is_equal(11)
 
 
 func test_nachweis_fake_nimmt_aufrufe_ueber_die_basisklasse_an() -> void:
@@ -284,7 +300,7 @@ func test_nachweis_fake_nimmt_aufrufe_ueber_die_basisklasse_an() -> void:
 	port.zuruecksetzen(null)
 	port.zielzeit_bestaetigt(10)
 	port.fensterende_erreicht(10, -1, sichten)
-	var auftraege: Array[KontrollAuftrag] = port.kommando_angenommen(Kommando.new(), 1, 5, Wirkung.new())
+	var auftraege: Array[KontrollAuftrag] = port.kommando_angenommen(Kommando.new(), 1, 5, Wirkung.new(), sichten)
 
 	assert_int(port.naechste_grenze_s()).is_equal(-1)
 	assert_int(auftraege.size()).is_equal(1)
@@ -382,3 +398,12 @@ func test_wirkung_ereignis_und_gruendung_tragen_ihre_felder() -> void:
 	assert_str(g.name).is_equal("Nordsee")
 	assert_int(g.welt_seed).is_equal(4294967295)
 	assert_int(_eigenschaften(Gruendung)["hausfarbe"]["type"]).is_equal(TYPE_STRING_NAME)
+
+
+# --- Story 069 AC-2: Wirkung.alter_wert ---
+
+func test_wirkung_alter_wert_hat_standard_null() -> void:
+	var wirkung: Wirkung = Wirkung.new()
+
+	assert_int(wirkung.alter_wert).is_equal(0)
+	assert_int(wirkung.betrag).is_equal(0)

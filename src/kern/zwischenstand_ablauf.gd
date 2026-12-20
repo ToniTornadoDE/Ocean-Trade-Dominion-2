@@ -125,13 +125,13 @@ func _prognose_melden(kommando: Kommando) -> void:
 
 
 # Schritt 5: Haken des Laufs nach der Wirkung eines Kommandos. Meldet Spielerkommandos dem Nachweis (Kopie,
-# Log-Index, Zeit, Wirkung) und legt die zurückgegebenen Aufträge in die Verwaltung.
+# Log-Index, Zeit, Wirkung, Register des Hauptverlaufs) und legt die zurückgegebenen Aufträge in die Verwaltung.
 func _angenommen_melden(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> void:
 	_prognose_melden(kommando)
 	if _nachweis == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
 		return
 	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(
-			KommandoLog.kopiere_kommando(kommando), log_index, zeit, wirkung)
+			KommandoLog.kopiere_kommando(kommando), log_index, zeit, wirkung, _sichten)
 	_auftraege_ablegen(kommando, auftraege)
 
 
