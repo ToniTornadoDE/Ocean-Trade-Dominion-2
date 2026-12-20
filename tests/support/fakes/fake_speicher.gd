@@ -129,6 +129,20 @@ func ausliefern(anzahl: int = -1) -> int:
 	return geliefert
 
 
+## Liefert angehaltene Aufträge im Modus VERSPAETET mit einem Fehler aus: Sie wirken nicht und melden
+## [param ergebnis] (zum Beispiel &"gescheitert"). Sonst wie [method ausliefern]; liefert die Zahl der ausgelieferten.
+func ausliefern_mit_fehler(ergebnis: StringName, anzahl: int = -1) -> int:
+	var geliefert: int = 0
+	while not _offen.is_empty() and (anzahl < 0 or geliefert < anzahl):
+		var auftrag: Dictionary = _offen.pop_front()
+		var aufruf: Aufruf = auftrag[&"aufruf"]
+		if aufruf == Aufruf.PLATZ or aufruf == Aufruf.ANLEGEN:
+			_haengende_platzauftraege -= 1
+		_melden(aufruf, auftrag[&"id"], ergebnis)
+		geliefert += 1
+	return geliefert
+
+
 ## Liefert die Zahl der noch nicht ausgelieferten Aufträge im Modus VERSPAETET.
 func offene_auftraege() -> int:
 	return _offen.size()

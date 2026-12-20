@@ -73,6 +73,10 @@ func rechnen(budget_us: int) -> int:
 			break
 		var anfang_us: int = _scheibe.messen_us()
 		var verlauf: Kontrollverlauf = _verwaltung.versuch_starten(auftrag.t_z, auftrag.eingriff_id, _haupt_log)
+		if verlauf == null and auftrag.status == KontrollVerwaltung.STATUS_OFFEN:
+			# Marke ausstehend oder Schreiben gescheitert (ADR-0015 Lücke 4): im nächsten Bild erneut.
+			summe += maxi(0, _scheibe.messen_us() - anfang_us)
+			break
 		if verlauf != null:
 			if verlauf.rechnen(auftrag.halt):
 				_verwaltung.versuch_beendet(auftrag.t_z, auftrag.eingriff_id)

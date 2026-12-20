@@ -1,12 +1,12 @@
 # Story 072: Ein Kontrollversuch zählt erst mit bestätigter Marke
 
 > **Epic**: Simulationskern
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19 (ADR-0015 vom 2026-12-20 ist jünger als dieses Manifest; das Control Manifest ist noch nicht erneuert, die Regeln unten stammen deshalb direkt aus ADR-0015)
-> **Last Updated**: 2026-12-20 (angelegt nach ADR-0015, Migration Plan Schritt 4)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -36,7 +36,7 @@ Ein nur im Speicher gezählter Versuch kommt nie auf die Platte, wenn der Kontro
 - [ ] **AC-2 Gescheitertes Schreiben zählt nicht.** GIVEN der Fake-Speicher meldet für die Marke einen Fehler, THEN startet in diesem Bild kein Versuch, `versuche` steht wieder auf dem Wert davor, und kein `kontrolle_gestartet` kommt. Im nächsten Bild versucht die Verwaltung es mit demselben Zählerstand erneut.
 - [ ] **AC-3 Ohne `SpeicherPort` wie heute.** Mit `speicher` = `null` startet der Versuch sofort; `tests/integration/simulationskern/simulationskern_zwischenstaende_versuche_test.gd` bleibt unverändert grün, und Kern AC-37 gilt weiter.
 - [ ] **AC-4 Folge der Marken.** GIVEN ein Kontrollverlauf, der vor seinem Ende dreimal abgebrochen und neu gestartet wird, THEN schreibt die Verwaltung die Marken mit `versuche` 1, 2 und 3, und nach dem dritten Abbruch startet kein vierter Versuch (`kontroll_versuche_max` = 3).
-- [ ] **AC-5 Drosselung.** Werden die Kontrollverläufe wegen Drosselung zurückgestellt, schreibt die Verwaltung keine Marke, zählt keinen Versuch und meldet nichts.
+- [ ] **AC-5 Drosselung.** (Die Sperre liegt im `RechenPlaner`, der den Vorlauf bei Drosselung nicht ruft; die Verwaltung prüft Drosselung bewusst nicht.) Werden die Kontrollverläufe wegen Drosselung zurückgestellt, schreibt die Verwaltung keine Marke, zählt keinen Versuch und meldet nichts.
 - [ ] **AC-6 Verdrahtung im Kern.** Der Kern baut die `KontrollVerwaltung` mit seinem `SpeicherPort`, sobald einer angebunden ist; ein Integrationstest mit echtem Kern und Fake-Speicher zeigt nach einem Eingriff und dem Fensterende genau eine Marke in `klein`.
 
 ---
@@ -60,6 +60,8 @@ Ein nur im Speicher gezählter Versuch kommt nie auf die Platte, wenn der Kontro
 
 - `src/kern/kontroll_verwaltung.gd` (`_init`, `versuch_starten`)
 - `src/kern/kern.gd` (Verwaltung mit `SpeicherPort` bauen)
+- `tests/support/fakes/fake_speicher.gd` (`ausliefern_mit_fehler`, nur ergänzt)
+- `src/kern/nachweis_vorlauf.gd` (bricht den Lauf bei ausstehender Marke ab, statt zu kreisen; nicht in der ursprünglichen Liste)
 - `tests/integration/simulationskern/simulationskern_versuch_marke_test.gd` (neu)
 
 ---
@@ -76,7 +78,7 @@ Ein nur im Speicher gezählter Versuch kommt nie auf die Platte, wenn der Kontro
 **Required evidence**:
 - Logic: `tests/integration/simulationskern/simulationskern_versuch_marke_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 14 Fälle grün
 
 ---
 
@@ -84,3 +86,15 @@ Ein nur im Speicher gezählter Versuch kommt nie auf die Platte, wenn der Kontro
 
 - Depends on: `production/epics/simulationskern/story-069-port-erweiterung-nachweis.md`, `production/epics/spielstand/story-049-speicherport-zwischenstaende-und-versuchsmarke.md`
 - Unlocks: `production/epics/nachweis/story-023-neuladen-waehrend-wird-gerechnet.md`
+
+---
+
+## Completion Notes
+
+- Umsetzung: `KontrollVerwaltung._init(..., speicher = null)`; `versuch_starten` schreibt die Marke mit `versuche + 1`, zählt erst bei `ok` (sofort im Schreibaufruf oder über das Signal `geschrieben`), meldet dann `kontrolle_gestartet` und gibt den Verlauf zurück. Ausstehende Marke: `null`, `marke_ausstehend()` fragt sie ab; `versuche` bleibt bis zur Bestätigung unverändert, so landet eine unbestätigte Marke nie in `fenster.kontrolle`.
+- Entscheidung: Rückgabe `null` bei ausstehender Marke; `NachweisVorlauf.rechnen` bricht dann ab (sonst Endlosschleife, der Auftrag bleibt offen). Der nächste Lauf versucht es erneut.
+- Entscheidung: `kontrolle_gestartet` kommt beim Aushändigen des Verlaufs (nach der Bestätigung, vor der Rechnung). Stürzt der Tab dazwischen, holt Regel 8 (Story 071) den Aufruf nach dem Laden nach.
+- Test: `tests/integration/simulationskern/simulationskern_versuch_marke_test.gd` (AC-1 bis AC-6, plus Vorlauf-Fall).
+- Review-Nachbesserung: Neuladen mit behaltener Verwaltung ruft `ausstehende_marken_verwerfen()` (in `Kern._besuch_verdrahten`); eine verwaiste Marke wird mit demselben Zählerstand neu geschrieben (idempotent, `versuche` war nie erhöht). Bestätigte, schon gezählte Versuche bleiben. Ersetzte Verwaltungen rufen `trennen()` (Teardown in `kern.gd`). Ob der Speicher nach dem Laden noch auf alte Schreibvorgänge antwortet, habe ich in `src/spielstand` nicht untersucht; der Fix ist davon unabhängig.
+- Bekannte Grenze: Eine Marke ohne Antwort blockiert ihren Auftrag (und wegen Reihenfolge im Vorlauf die späteren) bis zum nächsten Neuladen oder zur nächsten Generation. Keine Frist, da keine einfache deterministische Frist bestimmt ist.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (verwaiste Marke nach Neuladen, verzögertes Scheitern, trennen(), Reihenfolge-Belege, Drosselung im Planer dokumentiert); behoben. Volle Suite (suite-10): 4388 Fälle, 1 Fehler in nachweis_modulhuelle_test durch den halbfertigen Stand der Parallelbahn nachweis/006, Nachlauf grün. Grenze: Eine Marke ohne Antwort blockiert bis zur nächsten Besuchsgeneration.

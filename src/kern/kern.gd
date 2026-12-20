@@ -1378,7 +1378,10 @@ func _verlauf_bauen() -> KernFork.Verlauf:
 # Hauptverlaufs legt Story 050 an; ein Zwischenstand-Fork zieht nicht.
 func _besuch_verdrahten() -> void:
 	_verwaltung = _verwaltung_behalten if _verwaltung_behalten != null \
-			else KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis)
+			else KontrollVerwaltung.new(_zwischenstand_max, _kontroll_versuche_max, _nachweis, _speicher)
+	# Der Speicher verwirft laufende Schreibvorgänge beim Laden: Eine Marke ohne Antwort schreibt der nächste
+	# Versuch mit demselben Zählerstand neu (ADR-0015 Lücke 4, Regel 3).
+	_verwaltung.ausstehende_marken_verwerfen()
 	_besuch = Besuch.new(_speicher, _besuch_pause_s, _takt_s)
 	_fenster = Fenster.new(_speicher, _nachweis, _fenster_min_s)
 	_fenster.frist_anbinden(_journal_frist)
@@ -1422,6 +1425,9 @@ func _journal_loesen() -> void:
 		_eigene_frist = null
 	_besuch = null
 	_fenster = null
+	# Eine ersetzte Verwaltung hört nicht weiter auf den Speicher; die behaltene bleibt angebunden.
+	if _verwaltung != null and _verwaltung != _verwaltung_behalten:
+		_verwaltung.trennen()
 	_verwaltung = null
 	_zwischenstand = null
 

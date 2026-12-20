@@ -43,6 +43,15 @@ var zwischenstand_max: int
 var kontroll_versuche_max: int
 
 var _nachweis: NachweisPort
+var _speicher: SpeicherPort
+# Marken, deren Schreiben der Speicher noch nicht beantwortet hat: Vector2i(t_z, eingriff_id) -> Auftrags-ID.
+# Der Versuch ist dann noch nicht gezählt ([member KontrollAuftrag.versuche] bleibt) und steht nicht im Platz.
+var _marken_ausstehend: Dictionary = {}
+# Bestätigte, gezählte Versuche, die noch keinen Kontrollverlauf erhielten: Vector2i(t_z, eingriff_id) -> true.
+var _marken_bestaetigt: Dictionary = {}
+# Letzte Rückmeldung des Speichers; ein Speicher darf schon innerhalb des Schreibaufrufs antworten.
+var _letzte_id: int = -1
+var _letztes_ergebnis: StringName = &""
 var _zwischenstaende: Array[Zwischenstand] = []
 var _auftraege: Array[KontrollAuftrag] = []
 # Ende je Fenster (t_z -> HaltMarke), sobald es geschlossen ist; spät abgelegte Aufträge erhalten daraus ihren Halt.
@@ -52,11 +61,16 @@ var _fensterenden: Dictionary = {}
 
 
 ## [param zwischenstand_max_] und [param kontroll_versuche_max_] sind die Klasse-A-Werte (mindestens 1).
-## [param nachweis] darf null sein (Tests ohne Nachweis).
-func _init(zwischenstand_max_: int, kontroll_versuche_max_: int, nachweis: NachweisPort) -> void:
+## [param nachweis] darf null sein (Tests ohne Nachweis). [param speicher] darf null sein (Tests): dann startet ein
+## Versuch ohne bestätigte Marke (ADR-0015 Lücke 4, Regel 3); sonst rechnet er erst nach der Bestätigung der Marke.
+func _init(zwischenstand_max_: int, kontroll_versuche_max_: int, nachweis: NachweisPort,
+		speicher: SpeicherPort = null) -> void:
 	zwischenstand_max = maxi(1, zwischenstand_max_)
 	kontroll_versuche_max = maxi(1, kontroll_versuche_max_)
 	_nachweis = nachweis
+	_speicher = speicher
+	if _speicher != null:
+		_speicher.geschrieben.connect(_auf_geschrieben)
 
 
 ## Legt einen Zwischenstand an. Hält die Verwaltung dann mehr als [member zwischenstand_max], fällt
@@ -142,6 +156,14 @@ func offene_in_reihenfolge() -> Array[KontrollAuftrag]:
 ## offen), sein Zwischenstand fehlt ([constant GRUND_ZWISCHENSTAND_FEHLT]) oder die Versuche
 ## erschöpft sind ([constant GRUND_VERSUCHE_ERSCHOEPFT]); die beiden letzten Fälle melden dem Nachweis.
 ## [param haupt_log] ist das Log des Hauptverlaufs.
+##
+## Mit angebundenem [SpeicherPort] zählt der Versuch erst, wenn die Marke
+## [method SpeicherPort.kontroll_versuch_schreiben] in [code]klein[/code] bestätigt ist (ADR-0015 Lücke 4, Regel 3):
+## Der Aufruf schreibt die Marke mit dem neuen Zählerstand und gibt null zurück, solange die Bestätigung aussteht
+## ([method marke_ausstehend]). Scheitert das Schreiben, bleibt [member KontrollAuftrag.versuche] unverändert und
+## kein Versuch startet; der nächste Aufruf versucht es mit demselben Zählerstand erneut. Nach der Bestätigung
+## meldet der Aufruf [method NachweisPort.kontrolle_gestartet] und gibt den Verlauf zurück. Antwortet der Speicher
+## schon innerhalb des Schreibaufrufs, startet der Versuch im selben Aufruf.
 func versuch_starten(t_z: int, eingriff_id: int, haupt_log: KommandoLog) -> Kontrollverlauf:
 	var auftrag: KontrollAuftrag = auftrag_finden(t_z, eingriff_id)
 	if auftrag == null or auftrag.status != STATUS_OFFEN or auftrag.halt == null:
@@ -150,14 +172,42 @@ func versuch_starten(t_z: int, eingriff_id: int, haupt_log: KommandoLog) -> Kont
 	if z == null:
 		_nicht_ermittelt(auftrag, GRUND_ZWISCHENSTAND_FEHLT)
 		return null
-	if auftrag.versuche >= kontroll_versuche_max:
-		_nicht_ermittelt(auftrag, GRUND_VERSUCHE_ERSCHOEPFT)
-		return null
-	auftrag.versuche += 1
+	var schluessel: Vector2i = Vector2i(t_z, eingriff_id)
+	if not _marken_bestaetigt.has(schluessel):
+		if _marken_ausstehend.has(schluessel):
+			return null
+		if auftrag.versuche >= kontroll_versuche_max:
+			_nicht_ermittelt(auftrag, GRUND_VERSUCHE_ERSCHOEPFT)
+			return null
+		if _speicher == null:
+			auftrag.versuche += 1
+		elif not _marke_schreiben(auftrag, schluessel):
+			return null
+	_marken_bestaetigt.erase(schluessel)
 	if _nachweis != null:
 		_nachweis.kontrolle_gestartet(t_z, eingriff_id, auftrag.versuche)
 	var fork: KernFork = KernFork.erzeugen(&"kontrolle", KernFork.KEIN_ERSATZ, z.fork.als_verlauf())
 	return Kontrollverlauf.new(fork, haupt_log, eingriff_id, _nachweis)
+
+
+## Verwirft Marken ohne Antwort (Neuladen: der Speicher beantwortet laufende Schreibvorgänge nicht mehr). Der Zähler
+## ist nie erhöht worden; der nächste [method versuch_starten] schreibt die Marke mit demselben Zählerstand neu.
+## Bereits bestätigte, gezählte Versuche bleiben.
+func ausstehende_marken_verwerfen() -> void:
+	_marken_ausstehend.clear()
+
+
+## Löst die Verwaltung vom [SpeicherPort] (der Kern ersetzt sie). Danach bestätigt keine Antwort mehr eine Marke.
+func trennen() -> void:
+	if _speicher != null and _speicher.geschrieben.is_connected(_auf_geschrieben):
+		_speicher.geschrieben.disconnect(_auf_geschrieben)
+	_marken_ausstehend.clear()
+
+
+## Wahr, solange die Marke des Versuchs für den Auftrag geschrieben, aber nicht bestätigt ist. Eine solche Marke
+## gehört nicht in [code]fenster.kontrolle[/code]: [member KontrollAuftrag.versuche] zählt sie noch nicht.
+func marke_ausstehend(t_z: int, eingriff_id: int) -> bool:
+	return _marken_ausstehend.has(Vector2i(t_z, eingriff_id))
 
 
 ## Meldet den Abbruch des laufenden Versuchs (geschlossener Tab, Absturz). Der Auftrag bleibt offen
@@ -245,8 +295,42 @@ func _zwischenstand(t_z: int) -> Zwischenstand:
 	return null
 
 
+# Schreibt die Marke mit dem nächsten Zählerstand. Gibt true zurück, wenn der Speicher sie schon innerhalb des
+# Aufrufs bestätigt hat und der Versuch gezählt ist; sonst false (Bestätigung ausstehend oder Schreiben gescheitert).
+func _marke_schreiben(auftrag: KontrollAuftrag, schluessel: Vector2i) -> bool:
+	_letzte_id = -1
+	var id: int = _speicher.kontroll_versuch_schreiben(auftrag.t_z, auftrag.eingriff_id, auftrag.versuche + 1)
+	if id < 0:
+		return false
+	if _letzte_id != id:
+		_marken_ausstehend[schluessel] = id
+		return false
+	if _letztes_ergebnis != &"ok":
+		return false
+	auftrag.versuche += 1
+	return true
+
+
+# Rückmeldung des Speichers: Bei "ok" zählt der Versuch und darf starten; sonst bleibt der Zähler, wie er war.
+func _auf_geschrieben(auftrag_id: int, ergebnis: StringName) -> void:
+	_letzte_id = auftrag_id
+	_letztes_ergebnis = ergebnis
+	for schluessel: Vector2i in _marken_ausstehend:
+		if _marken_ausstehend[schluessel] != auftrag_id:
+			continue
+		_marken_ausstehend.erase(schluessel)
+		var auftrag: KontrollAuftrag = auftrag_finden(schluessel.x, schluessel.y)
+		if ergebnis == &"ok" and auftrag != null and auftrag.status == STATUS_OFFEN:
+			auftrag.versuche += 1
+			_marken_bestaetigt[schluessel] = true
+		return
+
+
 func _nicht_ermittelt(auftrag: KontrollAuftrag, grund: StringName) -> void:
 	auftrag.status = STATUS_NICHT_ERMITTELT
+	var schluessel: Vector2i = Vector2i(auftrag.t_z, auftrag.eingriff_id)
+	_marken_ausstehend.erase(schluessel)
+	_marken_bestaetigt.erase(schluessel)
 	if _nachweis != null:
 		_nachweis.kontrolle_nicht_ermittelt(auftrag.t_z, auftrag.eingriff_id, grund)
 
