@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (AC-2 Teil 2 umgesetzt; Blocker neu geprüft)
 
 ## Context
 
@@ -33,8 +33,8 @@ Mit echtem Kern und echter Wirtschaft muss `ergebnis_BE` genau der Hauptbuchdiff
 
 *Aus `design/gdd/nachweis.md` (AC-50, AC-51, AC-58), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Hauptbuchdifferenz (GDD AC-50).** GIVEN NW-1 mit echtem Kern und echter Wirtschaft und E1 `schiffszahl_setzen(A, 3)`, WHEN das Fenster nach 28 800 s endet und der Kontrollverlauf fertig ist, THEN ist `ergebnis_BE` gleich (Erlöse − Betrieb) aus dem Hauptbuch des Hauptverlaufs minus demselben aus dem Kontrollverlauf über dasselbe Fenster.
-- [ ] **AC-2 Stichtag (GDD AC-51).** GIVEN ein Stichtag in Sekunde t_s, WHEN `betriebskosten` über den Nachweis bei t_s − 1, t_s vor und nach der Stichtagsbuchung und t_s + 1 gelesen wird, THEN sind die Werte in t_s gleich, und der Abstand zweier aufeinanderfolgender Sekunden ist bei einem K höchstens 10. Dieselbe Maßnahme 1 s vor und 1 s nach dem Stichtag liefert bei gleicher Fensterlänge und unveränderter Lage dasselbe `ergebnis_BE`.
+- [x] **AC-1 Hauptbuchdifferenz (GDD AC-50).** GIVEN NW-1 mit echtem Kern und echter Wirtschaft und E1 `schiffszahl_setzen(A, 3)`, WHEN das Fenster nach 28 800 s endet und der Kontrollverlauf fertig ist, THEN ist `ergebnis_BE` gleich (Erlöse − Betrieb) aus dem Hauptbuch des Hauptverlaufs minus demselben aus dem Kontrollverlauf über dasselbe Fenster.
+- [x] **AC-2 Stichtag (GDD AC-51).** GIVEN ein Stichtag in Sekunde t_s, WHEN `betriebskosten` über den Nachweis bei t_s − 1, t_s vor und nach der Stichtagsbuchung und t_s + 1 gelesen wird, THEN sind die Werte in t_s gleich, und der Abstand zweier aufeinanderfolgender Sekunden ist bei einem K höchstens 10. Dieselbe Maßnahme 1 s vor und 1 s nach dem Stichtag liefert bei gleicher Fensterlänge und unveränderter Lage dasselbe `ergebnis_BE`.
 - [ ] **AC-3 KI-Reaktion (GDD AC-58).** GIVEN E1 und eine KI-Reederei, die im Kontrollverlauf anders handelt (Kern AC-35), und kein Erklärwert erreicht `ursache_min_pm`, WHEN das Fenster fertig wird, THEN ist `ursache` = 0, und der Satz nennt nur das Was.
 
 ---
@@ -70,7 +70,7 @@ Mit echtem Kern und echter Wirtschaft muss `ergebnis_BE` genau der Hauptbuchdiff
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_messung_echt_test.gd` — must exist and pass
 
-**Status**: [x] Test angelegt; AC-1 grün nach der Fork-Korrektur (Koordinator, 2026-12-20), AC-2 Teil 1 grün, AC-2 Teil 2 und AC-3 offen
+**Status**: [x] Test angelegt (3 Tests grün); AC-1, AC-2 Teil 1 und Teil 2 grün; AC-3 offen (wartet auf ki/015)
 
 ---
 
@@ -96,3 +96,11 @@ Mit echtem Kern und echter Wirtschaft muss `ergebnis_BE` genau der Hauptbuchdiff
 
 - Befund A behoben: `KernFork.als_verlauf()` gab das Angebot nicht weiter, ein Fork aus einem Zwischenstand-Fork blieb auf die APIs der Geschwister-Kopien verdrahtet; der Kontrollverlauf buchte den Erlös dadurch in das Konto des Zwischenstand-Forks. Korrektur in `src/kern/kern_fork.gd` (`_angebot`), AC-1 ist grün.
 - Offen und Grund für Blocked: AC-2 Teil 2 (Maßnahme 1 s vor und nach dem Stichtag) und AC-3 (KI-Reaktion, die KI hat noch keine Zuglogik). Befund B (Host bindet `fenster_max_quelle_setzen` nicht) bleibt für den Host bzw. nachweis/026.
+
+### Nachprüfung, 2026-12-20
+
+- **AC-2 Teil 2 umgesetzt:** `test_ac2_massnahme_vor_und_nach_dem_stichtag_misst_gleich` setzt denselben Eingriff in Sekunde Stichtag − 1 und Stichtag + 1 und vergleicht `ergebnis` der fertigen Einträge: beide +40 000, gleich der Hauptbuchdifferenz (Gegenprobe mit zweitem Kern ohne Eingriff, nur in der Probe).
+- **Abweichung Aufbau:** Mit `schiffszahl_setzen` auf 3 und dem 8-Stunden-Fenster misst der Aufbau überall 0 (Haupt und Kontrolle buchen im Fenster nur Betrieb; die Hauptbuchdifferenz ist ebenfalls 0). Ein Test 0 gleich 0 bewiese nichts. Darum mindert der Eingriff auf ein Schiff (`SOLL`), und AC-2 Teil 2 nutzt ein Fenster von einem Tag (`FENSTER_STICHTAG_S` 86 400, die GDD verlangt nur gleiche Länge in beiden Läufen). Beide Tests prüfen nun ausdrücklich ein Ergebnis ungleich 0.
+- **AC-1 nachgeschärft:** lief bisher mit Soll 3 und war damit nur 0 gleich 0 grün; jetzt Soll 1 (Ergebnis +210 000, gleich der Hauptbuchdifferenz).
+- **Befund B erledigt:** `src/host/host.gd` bindet `fenster_max_quelle_setzen` (`_nachweis_fenster_max_lesen`).
+- **Blocked bleibt:** nur noch AC-3. Die KI hat inzwischen Zuglogik (ki/001 bis 009 Complete), die KI im Kontrollverlauf ist aber ki/015 (Ready). Danach AC-3 umsetzen; der Satz-Teil hängt weiter an Story 016.
