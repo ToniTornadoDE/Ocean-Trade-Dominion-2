@@ -27,6 +27,8 @@ const KEINE_GRENZE: int = -1
 ## Rückgabe von [method eintrag_zustand] ohne Eintrag.
 const ZUSTAND_UNBEKANNT: int = -1
 
+## Fehlerart: `skala_geld` fehlt beim Bau der Lesesicht (einmal gemeldet).
+const ART_SKALA_GELD_FEHLT: StringName = &"nachweis_skala_geld_fehlt"
 ## Fehlerart beim FehlerPort, wenn beim Fertigstellen keine drei Stufen-Schwellen vorliegen.
 const ART_SCHWELLEN_FEHLEN: StringName = &"nachweis_schwellen_fehlen"
 ## Fehlerart beim FehlerPort, wenn die Quelle von `fenster_max_s` keine Ganzzahl ≥ 0 liefert (es entsteht kein Fenster).
@@ -98,6 +100,10 @@ var _fenster: Array[NachweisFenster] = []
 var _ablage_quelle: Callable = Callable()
 ## Meldestelle für Fehlaufrufe (der Host bindet den Port des Hauptverlaufs).
 var _fehler: FehlerPort = FehlerPort.new()
+## Quelle von `skala_geld` (`func() -> int`); ungültig, solange der Host sie nicht bindet.
+var _skala_geld_quelle: Callable = Callable()
+## Wahr, sobald das Fehlen von `skala_geld` gemeldet wurde.
+var _skala_gemeldet: bool = false
 ## Wahr, sobald der Host eine Meldestelle gebunden hat; sonst warnt das erste Fertigstellen einmal.
 var _fehler_gebunden: bool = false
 ## Liefert die Eingaben zum Fertigstellen (`func() -> NachweisFertigstellen.FertigEingaben`); ist sie gebunden, rechnet jede Freigabe
@@ -324,6 +330,41 @@ func fenster_hat_ruecknahme(t_z: int) -> bool:
 ## Die Einträge in Annahmereihenfolge (Kopie der Liste, die Einträge selbst sind geteilt).
 func eintraege() -> Array[NachweisEintrag]:
 	return _eintraege.duplicate()
+
+
+## Bindet die Quelle von `skala_geld` ([param quelle] ist `func() -> int`; der Host reicht den Wert aus den Regeldaten der Wirtschaft durch,
+## GDD Tuning Knobs: gelesen, nicht besessen).
+func skala_geld_quelle_setzen(quelle: Callable) -> void:
+	_skala_geld_quelle = quelle
+
+
+## `skala_geld` frisch aus der Quelle; 0 ohne gültige Quelle oder bei einem Wert unter 1. Der Nachweis rät nie einen Wert.
+func skala_geld_lesen() -> int:
+	if not _skala_geld_quelle.is_valid():
+		return 0
+	var wert: Variant = _skala_geld_quelle.call()
+	return wert as int if typeof(wert) == TYPE_INT and (wert as int) > 0 else 0
+
+
+## `t_z` aller gehaltenen Fenster, das kleinste zuerst; auch ein Fenster ohne Eintrag (etwa zwischen Zwischenstand und erstem Eingriff).
+func fenster_beginne() -> Array[int]:
+	var beginne: Array[int] = []
+	for f: NachweisFenster in _fenster:
+		beginne.append(f.t_z)
+	beginne.sort()
+	return beginne
+
+
+## Die Lesesicht des Nachweises (Story 020): Fenster und Zeilen als Kopien, ohne Rechnung und ohne Wirkung. `snapshot_id` und
+## Spielzeit stempelt der Zugang am [LesesichtPort]. Fehlt `skala_geld` (keine Quelle oder ungültig), trägt die Sicht 0 und der
+## [FehlerPort] hört einmal [constant ART_SKALA_GELD_FEHLT]; die Beträge sind dann nicht in Geld umzurechnen.
+func lesesicht() -> Lesesicht:
+	var sicht: NachweisLesesicht = NachweisLesesicht.bauen(self)
+	sicht.skala_geld = skala_geld_lesen()
+	if sicht.skala_geld == 0 and not _skala_gemeldet:
+		_skala_gemeldet = true
+		_fehler.melden(ART_SKALA_GELD_FEHLT, 0)
+	return sicht
 
 
 ## Der Eintrag zur Eingriffs-ID, null wenn keiner besteht.

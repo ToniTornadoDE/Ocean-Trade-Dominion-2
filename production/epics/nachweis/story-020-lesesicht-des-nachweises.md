@@ -1,12 +1,12 @@
 # Story 020: Lesesicht des Nachweises im Snapshot
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst; umgesetzt, In Review)
 
 ## Context
 
@@ -33,11 +33,11 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 
 *Aus `design/gdd/nachweis.md` (TR-nachweis-012, AC-33, AC-44, AC-47, UI Requirements), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Inhalt und Reihenfolge.** Die Lesesicht liefert die gehaltenen Fenster nach Beginn (älteres zuerst) mit Beginn und Länge, je Fenster die Einträge in Log-Reihenfolge mit Zustand, Stufe, Satz (bzw. Bausteinen), Betrag, Vergleich, Bahn und Kerbe, „aufgelöst“, „Einmalig gezahlt“ und Grund bei „nicht ermittelt“, und den Rest-Eintrag immer zuletzt. Ein Fenster, das noch rechnet, erscheint nur mit Beginn und Zustand.
-- [ ] **AC-2 Atomar und ohne Rechnung (GDD AC-33; TR-nachweis-012).** Vor der Freigabe eines Fensters zeigt die Lesesicht für keinen Eingriff Stufe, Betrag oder Satz; nach der Freigabe alle im selben Snapshot. Nach dem Laden eines Spielstands liegen fertige Fenster ohne neue Rechnung vor.
-- [ ] **AC-3 Test-Messung (GDD AC-44; Interactions).** Je Eingriff liefert die Lesesicht `sp`, `se`, `vergleich` und `abstand`; ein Eingriff mit `vergleich` = 9 ist als „nicht für die Trefferquote“ markiert und trägt kein `abstand`.
-- [ ] **AC-4 Zugang und keine Wirkung.** `KernLesesichtPort` liefert die Lesesicht des Nachweises gestempelt mit Snapshot-ID und Spielzeit, ohne angemeldeten Nachweis `null`. Zweimaliges Lesen liefert gleiche Werte, und Prüfsumme und Fehlerzähler bleiben gleich. Die Lesesicht meldet für einen Eintrag ohne Bahn (Kaikauf, aufgelöste Linie aus GDD AC-47) keine Kerbe.
-- [ ] **AC-5 Kerbe nur auf Gesehen (ADR-0015 Lücke 3; GDD Regel 13).** Die Lesesicht meldet die Kerbe eines Eintrags mit Bahn nur im Zustand Gesehen; auf Bereit und Im Logbuch meldet sie keine Kerbe.
+- [x] **AC-1 Inhalt und Reihenfolge.** Die Lesesicht liefert die gehaltenen Fenster nach Beginn (älteres zuerst) mit Beginn und Länge, je Fenster die Einträge in Log-Reihenfolge mit Zustand, Stufe, Satz (bzw. Bausteinen), Betrag, Vergleich, Bahn und Kerbe, „aufgelöst“, „Einmalig gezahlt“ und Grund bei „nicht ermittelt“, und den Rest-Eintrag immer zuletzt. Ein Fenster, das noch rechnet, erscheint nur mit Beginn und Zustand.
+- [x] **AC-2 Atomar und ohne Rechnung (GDD AC-33; TR-nachweis-012).** Vor der Freigabe eines Fensters zeigt die Lesesicht für keinen Eingriff Stufe, Betrag oder Satz; nach der Freigabe alle im selben Snapshot. Nach dem Laden eines Spielstands liegen fertige Fenster ohne neue Rechnung vor.
+- [x] **AC-3 Test-Messung (GDD AC-44; Interactions).** Je Eingriff liefert die Lesesicht `sp`, `se`, `vergleich` und `abstand`; ein Eingriff mit `vergleich` = 9 ist als „nicht für die Trefferquote“ markiert und trägt kein `abstand`.
+- [x] **AC-4 Zugang und keine Wirkung.** `KernLesesichtPort` liefert die Lesesicht des Nachweises gestempelt mit Snapshot-ID und Spielzeit, ohne angemeldeten Nachweis `null`. Zweimaliges Lesen liefert gleiche Werte, und Prüfsumme und Fehlerzähler bleiben gleich. Die Lesesicht meldet für einen Eintrag ohne Bahn (Kaikauf, aufgelöste Linie aus GDD AC-47) keine Kerbe.
+- [x] **AC-5 Kerbe nur auf Gesehen (ADR-0015 Lücke 3; GDD Regel 13).** Die Lesesicht meldet die Kerbe eines Eintrags mit Bahn nur im Zustand Gesehen; auf Bereit und Im Logbuch meldet sie keine Kerbe.
 
 ---
 
@@ -61,6 +61,8 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 
 - `src/systeme/nachweis/nachweis_lesesicht.gd` (neu)
 - `src/kern/kern_lesesicht_port.gd`, `src/kern/ports/lesesicht_port.gd`
+- `src/systeme/nachweis/nachweis.gd` (`lesesicht()`, `skala_geld_quelle_setzen`, `fenster_beginne`)
+- `src/host/host.gd` (Bindung von `skala_geld`)
 - `tests/integration/nachweis/nachweis_lesesicht_test.gd` (neu)
 
 ---
@@ -77,7 +79,7 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/nachweis/nachweis_lesesicht_test.gd` (8 Tests, grün)
 
 ---
 
@@ -85,3 +87,18 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 
 - Depends on: `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md`, `production/epics/nachweis/story-019-gesehen-und-im-logbuch.md`
 - Unlocks: `production/epics/nachweis/story-021-lesesicht-verdraengt-bei-naechstem-eingriff.md`, `production/epics/nachweis/story-026-integration-neuer-besuch-und-verdraengung.md`
+
+---
+
+## Completion Notes
+
+- `NachweisLesesicht.bauen(nachweis)`: Fenster nach `t_z`, Zeilen als Kopien, Rest zuletzt, `zusammen` getrennt. Ergebnisse liegen nur bei `freigegeben` und `fertig` frei; sonst nur Beginn und Zustand. `satz` bleibt leer (Story 016); Bausteine sind `art`, `ziel`, `alter_wert`, `neuer_wert`, `ursache`, `beitraege`.
+- `skala_geld` ist kein Literal mehr: `Nachweis.skala_geld_quelle_setzen(Callable)`; der Host (`src/host/host.gd`, `_nachweis_skala_geld_lesen`) liest den Wert aus `befund.wirtschaft_regeldaten`. Fehlt die Quelle oder der Wert, trägt die Sicht 0 und der FehlerPort hört einmal `nachweis_skala_geld_fehlt`. Der Test liest den Wert aus der Regeldatendatei.
+- „Aufgelöst“ = ein `linie_aufloesen` mit gleichem Ziel im selben Fenster, unabhängig von der Reihenfolge (GDD AC-47); dann keine Bahn und keine Kerbe. Die Zeile von `linie_aufloesen` selbst gilt als aufgelöst und hat keine Bahn (die Linie besteht nicht mehr).
+- AC-36: Getestet sind alle fünf Gründe (drei Kerngründe über `kontrolle_nicht_ermittelt`, `wert_ungueltig`, `grenze_erreicht`). Der „verdrängte Auftrag“ erreicht den Nachweis als dieselbe Meldung `zwischenstand_fehlt`; die Verdrängung selbst erzeugt der Kern (nicht in dieser Story).
+- Fenster ohne Eintrag: Der Zwischenstand allein öffnet kein Fenster (es entsteht mit dem ersten Eingriff). Nach dem Laden kann eines ohne Einträge vorkommen; `Nachweis.fenster_beginne()` zählt alle Fenster auf, die Sicht zeigt sie mit Beginn und Zustand.
+- Lesend geprüft: `fenster_zu`, `ruecknahme_von`, `eintraege` (Kopie der Liste), `fenster_beginne` und `skala_geld_lesen` ändern nichts.
+- Zugang: `LesesichtPort.nachweis_lesen` (Standard null) und `KernLesesichtPort.nachweis_lesen`. Weil `kern.gd` gesperrt war (Bahn 071), liest der Port `_nachweis` per `Object.get(&"_nachweis")` und ruft `lesesicht` per Duck-Typing. SCHULD (auch als Kommentar im Code): Sauberer Nachtrag nach 071: `Kern.nachweis_angemeldet() -> NachweisPort` bzw. `NachweisPort.lesesicht()` (Standard null), dann entfällt die Reflexion.
+- Offen: Host und Darstellung müssen `nachweis_lesen` noch aufrufen (Presentation-Epics).
+- Fremde Rotfälle (nicht aus dieser Story): `zz_probe2_test`, `nachweis_regeldaten_geaendert_test`, `nachweis_eingriffe_echt_test`, `simulationskern_regeldaten_aenderung_test`, `wirkung_alter_wert_test`.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: skala_geld kommt über eine Quelle aus den Regeldaten der Wirtschaft (Host bindet sie, Fehler über den FehlerPort), Test liest den Wert aus der Datendatei, aufgelöst unabhängig von der Reihenfolge, alle fünf Gründe getestet, Reinheit der Lesezugriffe geprüft. Schuld: KernLesesichtPort liest den Nachweis per Reflexion; Getter nachweis_angemeldet() in kern.gd nach simulationskern/071. Offen: Ladefall eines Fensters ohne Einträge ohne eigenen Test; Host und Darstellung rufen nachweis_lesen noch nicht auf. Eigene Läufe grün: nachweis_lesesicht_test (15), unit nachweis, unit simulationskern, integration host.

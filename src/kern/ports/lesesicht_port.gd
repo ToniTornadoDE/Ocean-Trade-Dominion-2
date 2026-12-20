@@ -27,3 +27,10 @@ func besuch_log_beginn() -> int:
 ## liefert sie nicht: Die Prognose hat keinen Zustandsabschnitt, und KI und andere Systeme dürfen sie nicht lesen.
 func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
 	return null
+
+
+## Lesesicht des Nachweises für den Snapshot [param snapshot] (ADR-0005 §7 Zeilen Karte, Zeitraffer/Logbuch, Test-Messung), mit
+## dessen `snapshot_id` und Spielzeit; null ohne angemeldeten Nachweis. Nicht abstrakt wie [method prognose_lesen]. Lesen ändert
+## weder Prüfsumme noch Fehlerzähler.
+func nachweis_lesen(_snapshot: Snapshot) -> Lesesicht:
+	return null

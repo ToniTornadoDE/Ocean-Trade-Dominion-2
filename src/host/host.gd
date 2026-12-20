@@ -594,6 +594,14 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	if e.befund != null:
 		echt.stellschrauben_setzen(e.befund.nachweis_stellschrauben)
 	echt.schwellen_quelle_setzen(Callable(self, &"_nachweis_schwellen_lesen").bind(e))
+	echt.skala_geld_quelle_setzen(Callable(self, &"_nachweis_skala_geld_lesen").bind(e))
+
+
+# `skala_geld` aus den Regeldaten der Wirtschaft des Befunds (GDD Nachweis Tuning Knobs: gelesen, nicht besessen); 0, wenn sie fehlen.
+func _nachweis_skala_geld_lesen(e: Ergebnis) -> int:
+	if e.befund == null or e.befund.wirtschaft_regeldaten == null:
+		return 0
+	return e.befund.wirtschaft_regeldaten.skala_geld
 
 
 # Stufen-Schwellen (klein, mittel, groß) in Promille aus den Einstellungen der Prognose des Befunds; leer, wenn sie fehlen.

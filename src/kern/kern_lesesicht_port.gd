@@ -47,3 +47,18 @@ func prognose_lesen(snapshot: Snapshot) -> Lesesicht:
 		sicht.snapshot_id = snapshot.snapshot_id
 		sicht.gueltig_ab_s = snapshot.spielzeit_s
 	return sicht
+
+
+## Die Lesesicht des Nachweises, gestempelt mit Snapshot-ID und Spielzeit von [param snapshot]; null ohne angemeldeten Nachweis.
+## Der Kern hält den Nachweis nur als Port; die Sicht kommt über den Hook `lesesicht`, den der Nachweis anbietet.
+## SCHULD: Die Reflexion auf das private Feld `_nachweis` entfällt, sobald `kern.gd` einen Getter `nachweis_angemeldet()` hat (nach
+## Abschluss von simulationskern/071); `kern.gd` war bei dieser Story gesperrt.
+func nachweis_lesen(snapshot: Snapshot) -> Lesesicht:
+	var port: Variant = _kern.get(&"_nachweis")
+	if port == null or not (port as Object).has_method(&"lesesicht"):
+		return null
+	var sicht: Lesesicht = (port as Object).call(&"lesesicht") as Lesesicht
+	if sicht != null:
+		sicht.snapshot_id = snapshot.snapshot_id
+		sicht.gueltig_ab_s = snapshot.spielzeit_s
+	return sicht
