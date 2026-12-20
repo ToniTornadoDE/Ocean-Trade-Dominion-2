@@ -1,7 +1,7 @@
 # Story 006: Prüfleiter-Gerüst, S7 Region und Reserve
 
 > **Epic**: KI-Reederei
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L (1 bis 2 Tage)
@@ -34,9 +34,9 @@ Der Zug geht S1 bis S8 durch; greift eine Stufe, baut sie ihr Kommando, ruft bei
 
 *Aus `design/gdd/ki-reederei.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-8** (Z.480) GIVEN `KI-Welt` ohne Ladung, WHEN der Zug +3600 läuft, THEN gibt er `region_erschliessen(4)`; S1 bis S6 greifen nicht; Bedingung 6 000 000 + 1 600 000 ≤ 10 000 000; das Aufrufprotokoll zeigt genau 1 `kauf_vorpruefen` und 1 `kommando_pruefen`; am Sekundenende ist `kasse` 4 000 000. Region 1 (150 sm) wird als Heimatregion von Besitzer 1 übergangen; Region 5 verliert den Gleichstand bei 220 sm durch die größere Kennung.
-- [ ] **AC-9** (Z.481) GIVEN `KI-Welt` ohne Ladung und einen Seam, der die `kasse` von Besitzer 2 bei +100 auf 200 000 000 setzt, WHEN die Züge +3600 bis +21 600 laufen, THEN geben sie nacheinander `region_erschliessen` für 4, 5, 2, 6 und 1 zu 6 000 000, 10 800 000, 19 440 000, 34 992 000 und 62 985 600; bei +18 000 ist `kasse` 65 782 400; der Zug +21 600 gibt kein Kommando.
-- [ ] **AC-49** (Z.531) GIVEN `KI-Welt` ohne Ladung und ein Double der Lesesicht `identitaet_lesen()`, das für Besitzer 1 `heimatregion` leer liefert, WHEN der Zug +3600 läuft, THEN gibt er `region_erschliessen(1)` (150 sm, nicht mehr übergangen); am Sekundenende ist `kasse` 4 000 000; das Leseprotokoll zeigt für Besitzer 1 nur den Zugriff auf `heimatregion`.
+- [x] **AC-8** (Z.480) GIVEN `KI-Welt` ohne Ladung, WHEN der Zug +3600 läuft, THEN gibt er `region_erschliessen(4)`; S1 bis S6 greifen nicht; Bedingung 6 000 000 + 1 600 000 ≤ 10 000 000; das Aufrufprotokoll zeigt genau 1 `kauf_vorpruefen` und 1 `kommando_pruefen`; am Sekundenende ist `kasse` 4 000 000. Region 1 (150 sm) wird als Heimatregion von Besitzer 1 übergangen; Region 5 verliert den Gleichstand bei 220 sm durch die größere Kennung.
+- [x] **AC-9** (Z.481) GIVEN `KI-Welt` ohne Ladung und einen Seam, der die `kasse` von Besitzer 2 bei +100 auf 200 000 000 setzt, WHEN die Züge +3600 bis +21 600 laufen, THEN geben sie nacheinander `region_erschliessen` für 4, 5, 2, 6 und 1 zu 6 000 000, 10 800 000, 19 440 000, 34 992 000 und 62 985 600; bei +18 000 ist `kasse` 65 782 400; der Zug +21 600 gibt kein Kommando.
+- [x] **AC-49** (Z.531) GIVEN `KI-Welt` ohne Ladung und ein Double der Lesesicht `identitaet_lesen()`, das für Besitzer 1 `heimatregion` leer liefert, WHEN der Zug +3600 läuft, THEN gibt er `region_erschliessen(1)` (150 sm, nicht mehr übergangen); am Sekundenende ist `kasse` 4 000 000; das Leseprotokoll zeigt für Besitzer 1 nur den Zugriff auf `heimatregion`.
 
 ---
 
@@ -75,7 +75,7 @@ Der Zug geht S1 bis S8 durch; greift eine Stufe, baut sie ihr Kommando, ruft bei
 **Required evidence**:
 - Logic: `tests/unit/ki/ki_s7_region_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ki/ki_s7_region_test.gd` (11 Fälle), dazu `tests/integration/ki/ki_s7_region_kern_test.gd` (3 Fälle: Kassenstände am Sekundenende brauchen den echten Kern)
 
 ---
 
@@ -83,3 +83,15 @@ Der Zug geht S1 bis S8 durch; greift eine Stufe, baut sie ihr Kommando, ruft bei
 
 - Depends on: `production/epics/ki/story-005-lesezugriffe-und-lagebild.md`, `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/investitionen/story-012-ki-kaeufe-und-kaufzeitpunkt.md`
 - Unlocks: `production/epics/ki/story-007-s1-zuteilen-s4-schiff-und-klasse.md`
+
+---
+
+## Completion Notes
+
+- Neu: `ki_pruefleiter.gd` (Leiter, nur S7 gefüllt; `erster_kassenmangel` für S8 in story-009), `ki_formeln.gd` (`ki_reserve`). `KiReederei` bekommt `welt: WeltLeser` als dritten Konstruktorparameter, `kommando_port_setzen(port)` und `fork_verdrahten(port)`; der Zug sendet höchstens ein Kommando (ID 0, ohne Journal). Test-Seam `aufruf_beobachter`.
+- Nutzdaten von `region_erschliessen` als Wörterbuch `{"region": n}` mit eigenen Konstanten (kein Klassenbezug, Scan grün).
+- Fremde Datei: `src/host/host_systeme.gd`, eine Zeile (`welt` an `KiReederei.new`), zwingend für die Weltdaten.
+- Offen: Der Hauptverlauf bekommt den `KommandoPort` noch nicht vom Host (`kommando_port_setzen` muss nach dem Bau des Kerns gerufen werden; Kern/Host sind fremde Bahnen). Ohne Aufruf sendet die KI im echten Spiel nichts. Die Integrationstests rufen es selbst.
+- AC-49 im Kern: Register-Wrapper ersetzt nur die Sicht `identitaet` (Heimatregion 0).
+- Das Lagebild brauchte nichts Neues; Hub/Distanz/Betriebskosten kommen aus den Weltdaten.
+- Abschluss (Koordinator, 2026-12-20): Review (cavecrew-reviewer): 0 blocker, 2 major, 7 minor; majors (fail-open Vorprüfung, Fork-Test) und 6 minor behoben, Fund 'Sendeergebnis zählen' bewusst nicht umgesetzt (GDD Regel 10: ohne Wirkung, ohne Fehlerzähler). Host bindet die KI über eine Port-Quelle (kern.kommando_dienst), damit Gründung und Laden den neuen Dienst nutzen; Ladefall ohne eigenen Test. Eigene Läufe grün: unit/integration ki, integration host, einstieg, spielstand, prognose, nachweis, investitionen, ereignisse, simulationskern, unit simulationskern.

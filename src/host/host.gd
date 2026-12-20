@@ -524,11 +524,24 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
 		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode, e.darstellung.hausfarben()), e.befund.regeln.welt, eingaben.fehler_senke)
+		_ki_port_binden(e)
 	_takt_bauen(e, eingaben, host_werte)
 	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
 	e.sichtbarkeit.anmelden(tag.call(TAG_WEB))
 	return e
+
+
+# KI Story 006: Die KI-Reederei sendet im Hauptverlauf über den Kommando-Port des Kerns (ADR-0005 §7). Der Kern baut
+# seinen Dienst bei Gründung und Laden neu; die KI holt den Port darum je Zug über die Methode des Kerns (ein
+# Methoden-Callable hält nur die Objekt-ID, kein Zyklus). Ohne System `ki` geschieht nichts.
+func _ki_port_binden(e: Ergebnis) -> void:
+	if e.kern == null:
+		return
+	for system: Fachsystem in e.kern.module_in_ordnung():
+		var ki: KiReederei = system as KiReederei
+		if ki != null:
+			ki.kommando_port_quelle_setzen(e.kern.kommando_dienst)
 
 
 ## Prüft Tags, Scheibenwerte und Host-Werte vor dem Bau; liefert die Fehlerart oder `&""`.

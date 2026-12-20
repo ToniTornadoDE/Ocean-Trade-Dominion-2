@@ -45,13 +45,41 @@ var _lesesichten: LesesichtRegister
 var lese_beobachter: Callable = Callable()
 ## Test-Seam, kein Zustand: bekommt das Lagebild jedes Zugs (Besitzer, [KiLage]) am Zuganfang.
 var lage_beobachter: Callable = Callable()
+## Test-Seam, kein Zustand: hört `kauf_vorpruefen` und `kommando_pruefen` jedes Zugs `(besitzer, name, argumente)`.
+var aufruf_beobachter: Callable = Callable()
+# Weltdaten (Konstruktor-Abhängigkeit, ADR-0005 §1); null: die Leiter greift nie.
+var _welt: WeltLeser
+# Kommando-Schnittstelle des Verlaufs (Hauptverlauf: `kommando_port_setzen`, Fork: `fork_verdrahten`); null: kein Senden.
+var _kommandos: KommandoPort
+# Hauptverlauf: liefert den jeweils gültigen Port `() -> KommandoPort` (der Kern baut seinen Dienst bei Gründung und
+# Laden neu); gilt nur, solange `_kommandos` null ist.
+var _port_quelle: Callable = Callable()
 
 
 ## [param ki_besitzer] sind die KI-Besitzer der Gründung (MVP: [2]); Besitzer 0 und Doppelte ergeben keinen
 ## Eintrag. [param regeldaten] liefert `ki_takt_s`; ohne sie plant die Hülle keinen Zug.
-func _init(ki_besitzer: Array[int], regeldaten: KiRegeldaten = null) -> void:
+func _init(ki_besitzer: Array[int], regeldaten: KiRegeldaten = null, welt: WeltLeser = null) -> void:
 	_ki_besitzer = ki_besitzer.duplicate()
 	_regeldaten = regeldaten
+	_welt = welt
+
+
+## Verdrahtet den Hauptverlauf mit seinem [KommandoPort] (der Host ruft es nach dem Bau des Kerns); ohne Port sendet die
+## KI nichts.
+func kommando_port_setzen(port: KommandoPort) -> void:
+	_kommandos = port
+
+
+## Verdrahtet den Hauptverlauf mit einer Quelle `() -> KommandoPort`, die bei jedem Zug den gültigen Port liefert
+## (der Kern ersetzt seinen Dienst bei Gründung und Laden). Der Host übergibt `kern.kommando_dienst`.
+func kommando_port_quelle_setzen(quelle: Callable) -> void:
+	_port_quelle = quelle
+
+
+## Der Fork sendet über den Port des Forks, nie über den des Originals.
+func fork_verdrahten(port: KommandoPort) -> void:
+	_kommandos = port
+	_port_quelle = Callable()
 
 
 func schluessel() -> StringName:
@@ -114,8 +142,10 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten)
+	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten, _welt)
 	kopie._naechster_zug = _naechster_zug.duplicate()
+	# Die Kopie dient dem Fork (der `fork_verdrahten` ruft) oder der Ladeprüfung und wird nie Hauptverlauf: Sie erbt keinen
+	# Port, sonst sendete eine unverdrahtete Kopie in den Hauptverlauf.
 	for b: int in _seit:
 		kopie._seit[b] = (_seit[b] as Array).duplicate()
 	return kopie
@@ -158,6 +188,7 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 		var lage: KiLage = lage_bauen(b)
 		if lage_beobachter.is_valid():
 			lage_beobachter.call(b, lage)
+		_zug_senden(b, lage, ereignis.zeit)
 	if _regeldaten != null:
 		_naechster_zug[b] = KiTakt.naechster_zug(ereignis.zeit, _regeldaten.takt_s())
 
@@ -187,6 +218,23 @@ func lage_bauen(besitzer_: int) -> KiLage:
 ## Merkt das Register des Verlaufs (auch nach Laden und Fork); es ist kein Zustand.
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
+
+
+# Läuft die Prüfleiter und sendet das angenommene Kommando (höchstens eines, Eingriffs-ID 0, ohne Journal).
+func _zug_senden(b: int, lage: KiLage, zeit: int) -> void:
+	var port: KommandoPort = _kommandos
+	if port == null and _port_quelle.is_valid():
+		port = _port_quelle.call() as KommandoPort
+	if _regeldaten == null or _welt == null or port == null:
+		return
+	var leiter: KiPruefleiter = KiPruefleiter.new(_welt, _regeldaten, _lesesichten, port)
+	leiter.fehler = fehler_melden
+	if aufruf_beobachter.is_valid():
+		leiter.beobachter = func(name: StringName, argumente: Array) -> void: aufruf_beobachter.call(b, name, argumente)
+	var k: Kommando = leiter.laufen(lage, zeit)
+	if k != null:
+		# Eine Ablehnung hier bleibt ohne Wirkung und ohne Fehlerzähler (GDD Regel 10, Investitionen Regel 3).
+		port.kommando_senden(k)
 
 
 # Besitzer mit Eintrag, dessen Kontoquelle [param quelle] ist; 0, wenn keiner.
