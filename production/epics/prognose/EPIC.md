@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/prognose.md
 > **Architecture Module**: `src/systeme/prognose/` (Feature-Fachsystem Prognose)
 > **Status**: Ready
-> **Stories**: 22 stories (18 Complete, 4 Ready; Stand 2026-12-20), angelegt 2026-12-19 mit `/create-stories` (Review lean, Manifest 2026-12-16); 022 am 2026-12-20 aus dem Befund zu simulationskern/068 AC-2
+> **Stories**: 22 stories (19 Complete, 3 Ready; Stand 2026-12-20), angelegt 2026-12-19 mit `/create-stories` (Review lean, Manifest 2026-12-16); 022 am 2026-12-20 aus dem Befund zu simulationskern/068 AC-2
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -74,7 +74,7 @@ Keine.
 | 011 | Neustart, Verwerfen und Anforderungsnummer | Logic | Complete | ADR-0006 |
 | 012 | Budget und Rangfolge im Planer | Logic | Complete | ADR-0006, ADR-0001 |
 | 013 | Abschluss beim Bestätigen | Integration | Complete | ADR-0006 |
-| 014 | Abschlüsse begrenzen und verwerfen | Logic | Ready | ADR-0006 |
+| 014 | Abschlüsse begrenzen und verwerfen | Logic | Complete | ADR-0006 |
 | 015 | Ablage – Inhalt, Überlauf und Größe | Logic | Complete | ADR-0006, ADR-0005 |
 | 016 | Ablage im Spielstand sichern und laden | Integration | Complete | ADR-0006, ADR-0002 |
 | 017 | Stehende Strichelung (strich_m) | Logic | Ready | ADR-0005, ADR-0006 |

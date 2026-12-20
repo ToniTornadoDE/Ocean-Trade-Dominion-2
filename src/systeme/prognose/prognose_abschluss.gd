@@ -78,6 +78,11 @@ static func aus_lauf(prognose: Prognose, lauf: Prognose.Lauf, index: int, eingri
 	return a
 
 
+## Wahr, wenn der Abschluss zu [param prognose] gehört und noch an ihr hängt (nach dem Ende gilt das nicht mehr).
+func gehoert_zu(prognose: Prognose) -> bool:
+	return _prognose != null and _prognose == prognose
+
+
 ## Der Zustand: [constant LAEUFT], [constant ABGELEGT_VOLLSTAENDIG] oder [constant ABGELEGT_UNVOLLSTAENDIG].
 func zustand() -> StringName:
 	return _zustand

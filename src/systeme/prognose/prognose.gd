@@ -7,8 +7,8 @@
 ## Kandidat einen Kandidaten-Fork, in dem das Kandidatenkommando in der Startsekunde über die Kommando-Schnittstelle des
 ## eigenen Forks wirkt. Alle Forks eines Laufs ziehen mit demselben [member Lauf.seed]. Höchstens
 ## [constant LAUF_FORKS_MAX] Lauf-Forks leben zugleich (ADR-0006 §4). Beim Bestätigen (Story 013) übernimmt ein
-## [PrognoseAbschluss] den Basis-Fork und den Kandidaten-Fork der angenommenen Maßnahme; die Grenze von höchstens 6
-## Abschluss-Forks setzt Story 014 durch. Der Planer sieht die Prognose als [PrognoseRechnerVerbund] (Abschlüsse vor dem Lauf).
+## [PrognoseAbschluss] den Basis-Fork und den Kandidaten-Fork der angenommenen Maßnahme; die Grenze `abschluesse_max` setzt
+## [method abschluss_aufnehmen] durch (Story 014). Der Planer sieht die Prognose als [PrognoseRechnerVerbund] (Abschlüsse vor dem Lauf).
 ## Alle n + 1 Forks eines Laufs entstehen im selben Bild aus demselben Stand (ADR-0006 §2, Zeitregel); sie lassen sich
 ## nicht auf mehrere Bilder verteilen, ohne dass der Hauptverlauf dazwischen weiterrückt. Das Fork-Budget kommt mit
 ## Story 012: Bis dahin verarbeitet [method anforderungen_verarbeiten] je Bild höchstens [constant ANFORDERUNGEN_JE_BILD]
@@ -404,9 +404,42 @@ func _abschluss_bilden(lauf: Lauf, index: int, kommando: Kommando) -> void:
 	if not eigen:
 		return
 	var neu: PrognoseAbschluss = PrognoseAbschluss.aus_lauf(self, lauf, index, kommando.eingriff_id)
-	if neu.hat_arbeit():
-		_abschluesse[neu.eingriffs_id] = neu
-		_verbund.abschluss_setzen(neu.eingriffs_id, neu)
+	abschluss_aufnehmen(neu)
+
+
+## Nimmt den laufenden Abschluss [param neu] in den Verbund auf (Story 014, GDD Regel 12). Vorbedingungen: Die Einstellungen
+## sind gesetzt ([method einstellungen_setzen]), [param neu] gehört zu dieser Prognose ([method PrognoseAbschluss.gehoert_zu]),
+## seine Eingriffs-ID ist größer als 0 und noch keinem laufenden Abschluss vergeben; sonst meldet die Prognose den Fehler und
+## nimmt den Abschluss nicht auf (ein eigener, laufender Abschluss endet dann unvollständig, damit seine Forks frei werden).
+## Laufen schon `abschluesse_max` Abschlüsse, endet zuerst der älteste (kleinste Eingriffs-ID) als „Abgelegt unvollständig“
+## und gibt seine Forks frei; seine Messpunkte bleiben in der Ablage. Ein Abschluss, der nicht läuft, wird nicht aufgenommen
+## und verdrängt keinen.
+func abschluss_aufnehmen(neu: PrognoseAbschluss) -> void:
+	if neu == null or not neu.hat_arbeit():
+		return
+	var fehler: String = ""
+	if _einstellungen == null:
+		fehler = "Einstellungen fehlen"
+	elif not neu.gehoert_zu(self):
+		fehler = "Abschluss einer anderen Prognose"
+	elif neu.eingriffs_id <= 0:
+		fehler = "Eingriffs-ID %d ungültig" % neu.eingriffs_id
+	elif _abschluesse.has(neu.eingriffs_id):
+		fehler = "Eingriffs-ID %d läuft schon" % neu.eingriffs_id
+	if not fehler.is_empty():
+		push_error("Prognose.abschluss_aufnehmen: %s, Abschluss nicht aufgenommen" % fehler)
+		if neu.gehoert_zu(self):
+			neu.verwerfen()
+		return
+	var grenze: int = _einstellungen.abschluesse_max
+	while _abschluesse.size() >= grenze and not _abschluesse.is_empty():
+		var aeltester: PrognoseAbschluss = _abschluesse[abschluss_ids()[0]] as PrognoseAbschluss
+		var vorher: int = _abschluesse.size()
+		aeltester.verwerfen()
+		if _abschluesse.size() >= vorher:
+			break
+	_abschluesse[neu.eingriffs_id] = neu
+	_verbund.abschluss_setzen(neu.eingriffs_id, neu)
 
 
 # Nummer des selbst gestarteten Laufs (wartend, sonst der jüngste Lauf), dessen Kandidatenliste gleich [param liste] ist;
