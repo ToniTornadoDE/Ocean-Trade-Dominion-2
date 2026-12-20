@@ -42,6 +42,8 @@ var zusammen: NachweisEintrag = null
 var zustand: int = NachweisZustand.Wert.OFFEN
 ## Alle Zustände, die das Fenster durchlaufen hat, in Reihenfolge (beginnt mit Offen); belegt, dass keiner ausgelassen wurde.
 var zustandsfolge: Array[int] = [NachweisZustand.Wert.OFFEN]
+## Wahr, sobald `kontrolle_gestartet` für das Fenster eintraf (ADR-0015 Lücke 2, Story 022); es wird mit den Fensterdaten gesichert.
+var gestartet: bool = false
 
 
 ## Legt das Fenster an; [param p_zwischen] sind die am Zwischenstand gelesenen Werte.
@@ -161,3 +163,144 @@ func wert_gueltig() -> bool:
 		if wert != null and not wert.gueltig:
 			return false
 	return true
+
+
+## Bits der Wahrheitswerte im Kopf des Fensters in [method zu_wertbaum].
+const BIT_HAUPT_ENTFALLEN: int = 1
+const BIT_FREIGEGEBEN: int = 2
+const BIT_FERTIG: int = 4
+const BIT_GESTARTET: int = 8
+## Zahl der Felder eines Messwerte-Textes und Bits seiner Wahrheitswerte.
+const MESS_FELDER: int = 7
+const MESS_GUELTIG: int = 1
+const MESS_TEU_GUELTIG: int = 2
+const MESS_ZUR_SEKUNDE: int = 4
+
+
+## Das Fenster als Wertbaum für die Fensterdaten (Story 022): `[kopf, zwischen, haupt, kontrollwerte, rest, zusammen]`, nur Texte
+## und Listen von Texten. Der Kopf trägt `t_z,log_index,max_s,ende_s,bits,zustand;auftraege;gruende`; die Zustandsfolge ist aus dem
+## Zustand ableitbar (jeder Übergang durchläuft alle Zwischenzustände). Fehlende Werte sind leere Texte. Keine Wahrheitswerte und
+## keine Fließkommazahlen, weil der Wertbaum des Spielstands sie nicht kennt.
+func zu_wertbaum() -> Array:
+	var bits: int = 0
+	bits |= BIT_HAUPT_ENTFALLEN if haupt_entfallen else 0
+	bits |= BIT_FREIGEGEBEN if freigegeben else 0
+	bits |= BIT_FERTIG if fertig else 0
+	bits |= BIT_GESTARTET if gestartet else 0
+	var ids: PackedStringArray = []
+	for id: int in auftraege:
+		ids.append(str(id))
+	var gruende: PackedStringArray = []
+	for id: int in kontrollgruende:
+		gruende.append("%d:%s" % [id, String(kontrollgruende[id])])
+	var kopf: String = "%d,%d,%d,%d,%d,%d;%s;%s" % [t_z, log_index, max_s, ende_s, bits, zustand, ",".join(ids), ",".join(gruende)]
+	var werte: Array = []
+	# `wert_ablegen` legt nie null ab (der Nachweis liest immer Messwerte), darum kennt das Format kein null je Kontrollwert.
+	for id: int in kontrollwerte:
+		werte.append("%d,%s" % [id, messwerte_text(kontrollwerte[id])])
+	return [kopf, messwerte_text(zwischen), messwerte_text(haupt), werte,
+			rest.zu_text() if rest != null else "", zusammen.zu_text() if zusammen != null else ""]
+
+
+## Liest einen Wertbaum aus [method zu_wertbaum]; null bei jeder Abweichung in Form oder Zahlen.
+static func aus_wertbaum(roh: Variant) -> NachweisFenster:
+	if not roh is Array or (roh as Array).size() != 6:
+		return null
+	var liste: Array = roh as Array
+	for index: int in [0, 1, 2, 4, 5]:
+		if not liste[index] is String:
+			return null
+	if not liste[3] is Array:
+		return null
+	var teile: PackedStringArray = (liste[0] as String).split(";")
+	if teile.size() != 3:
+		return null
+	var kopf: PackedStringArray = teile[0].split(",")
+	for feld: String in kopf:
+		if not feld.is_valid_int():
+			return null
+	if kopf.size() != 6 or kopf[5].to_int() < 0 or kopf[5].to_int() > NachweisZustand.LETZTER:
+		return null
+	var zwischen_neu: Messwerte = null
+	if not (liste[1] as String).is_empty():
+		zwischen_neu = messwerte_aus_text(liste[1] as String)
+		if zwischen_neu == null:
+			return null
+	var f: NachweisFenster = NachweisFenster.new(kopf[0].to_int(), kopf[1].to_int(), kopf[2].to_int(), zwischen_neu)
+	f.ende_s = kopf[3].to_int()
+	var bits: int = kopf[4].to_int()
+	f.haupt_entfallen = bits & BIT_HAUPT_ENTFALLEN != 0
+	f.freigegeben = bits & BIT_FREIGEGEBEN != 0
+	f.fertig = bits & BIT_FERTIG != 0
+	f.gestartet = bits & BIT_GESTARTET != 0
+	f.zustand = kopf[5].to_int()
+	f.zustandsfolge = []
+	for z: int in range(0, f.zustand + 1):
+		f.zustandsfolge.append(z)
+	if not (liste[2] as String).is_empty():
+		f.haupt = messwerte_aus_text(liste[2] as String)
+		if f.haupt == null:
+			return null
+	if not teile[1].is_empty():
+		for feld: String in teile[1].split(","):
+			if not feld.is_valid_int():
+				return null
+			f.auftraege.append(feld.to_int())
+	if not teile[2].is_empty():
+		for paar: String in teile[2].split(","):
+			var halb: PackedStringArray = paar.split(":")
+			if halb.size() != 2 or not halb[0].is_valid_int():
+				return null
+			f.kontrollgruende[halb[0].to_int()] = StringName(halb[1])
+	for eintrag: Variant in liste[3] as Array:
+		if not eintrag is String:
+			return null
+		var stuecke: PackedStringArray = (eintrag as String).split(",", true, 1)
+		if stuecke.size() != 2 or not stuecke[0].is_valid_int():
+			return null
+		var wert: Messwerte = messwerte_aus_text(stuecke[1])
+		if wert == null:
+			return null
+		f.kontrollwerte[stuecke[0].to_int()] = wert
+	if not (liste[4] as String).is_empty():
+		f.rest = NachweisEintrag.aus_text(liste[4] as String)
+		if f.rest == null:
+			return null
+	if not (liste[5] as String).is_empty():
+		f.zusammen = NachweisEintrag.aus_text(liste[5] as String)
+		if f.zusammen == null:
+			return null
+	return f
+
+
+## Messwerte als Text `t_s,erloes,teu,betrieb,wartezeit,wartend,bits`; leer bei null.
+static func messwerte_text(m: Messwerte) -> String:
+	if m == null:
+		return ""
+	var bits: int = 0
+	bits |= MESS_GUELTIG if m.gueltig else 0
+	bits |= MESS_TEU_GUELTIG if m.teu_gueltig else 0
+	bits |= MESS_ZUR_SEKUNDE if m.wartezeit_zur_sekunde else 0
+	return "%d,%d,%d,%d,%d,%d,%d" % [m.t_s, m.erloes, m.teu_abgeliefert, m.betriebskosten, m.wartezeit_kai_s, m.fracht_wartend_teu, bits]
+
+
+## Liest einen Text aus [method messwerte_text]; null bei falscher Form.
+static func messwerte_aus_text(text: String) -> Messwerte:
+	var teile: PackedStringArray = text.split(",")
+	if teile.size() != MESS_FELDER:
+		return null
+	for feld: String in teile:
+		if not feld.is_valid_int():
+			return null
+	var m: Messwerte = Messwerte.new()
+	m.t_s = teile[0].to_int()
+	m.erloes = teile[1].to_int()
+	m.teu_abgeliefert = teile[2].to_int()
+	m.betriebskosten = teile[3].to_int()
+	m.wartezeit_kai_s = teile[4].to_int()
+	m.fracht_wartend_teu = teile[5].to_int()
+	var bits: int = teile[6].to_int()
+	m.gueltig = bits & MESS_GUELTIG != 0
+	m.teu_gueltig = bits & MESS_TEU_GUELTIG != 0
+	m.wartezeit_zur_sekunde = bits & MESS_ZUR_SEKUNDE != 0
+	return m

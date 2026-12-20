@@ -82,3 +82,75 @@ var beitraege: Array[int] = []
 ## Zahl der Eingriffe mit Kontrollverlauf im Fenster (Plätze), gesetzt beim Fertigstellen des Fensters (Story 015, GDD AC-41):
 ## Bei k = 1 gibt es keinen Rest, und die Wirkung eines Eingriffs ohne Platz bleibt unbenannt. 0, solange nicht gesetzt.
 var k: int = 0
+
+
+## Zahl der Felder vor den Beiträgen in [method zu_text].
+const TEXT_FELDER: int = 20
+## Bit der Wahrheitswerte in [method zu_text]: [member platz], [member erl_ti_gueltig], [member fertig], [member hat_prognose],
+## [member fuer_trefferquote].
+const BIT_PLATZ: int = 1
+const BIT_ERL_TI_GUELTIG: int = 2
+const BIT_FERTIG: int = 4
+const BIT_HAT_PROGNOSE: int = 8
+const BIT_TREFFERQUOTE: int = 16
+
+
+## Der Eintrag als ein Text aus Ganzzahlen und zwei Namen, getrennt durch Kommas (Story 022): Der Wertbaum des Spielstands kennt
+## weder Wahrheitswerte noch Fließkomma, und je Fenster stehen nur 1 536 Byte zur Verfügung. Wahrheitswerte stehen als Bits in
+## einem Feld; die Beiträge folgen am Ende. Namen enthalten nie ein Komma.
+func zu_text() -> String:
+	var bits: int = 0
+	bits |= BIT_PLATZ if platz else 0
+	bits |= BIT_ERL_TI_GUELTIG if erl_ti_gueltig else 0
+	bits |= BIT_FERTIG if fertig else 0
+	bits |= BIT_HAT_PROGNOSE if hat_prognose else 0
+	bits |= BIT_TREFFERQUOTE if fuer_trefferquote else 0
+	var teile: PackedStringArray = [
+		str(eingriff_id), String(kommando_art), str(ziel), str(alter_wert), str(neuer_wert), str(betrag), str(t_i),
+		str(log_index), str(t_z), str(bits), String(grund), str(erl_ti), str(sp), str(se), str(ergebnis), str(basis),
+		str(vergleich), str(abstand), str(ursache), str(k),
+	]
+	for beitrag: int in beitraege:
+		teile.append(str(beitrag))
+	return ",".join(teile)
+
+
+## Liest einen Text aus [method zu_text]; null bei jeder Abweichung (falsche Zahl der Felder, keine Ganzzahl).
+static func aus_text(text: String) -> NachweisEintrag:
+	var teile: PackedStringArray = text.split(",")
+	if teile.size() < TEXT_FELDER:
+		return null
+	for index: int in teile.size():
+		if index != 1 and index != 10 and not teile[index].is_valid_int():
+			return null
+	var e: NachweisEintrag = NachweisEintrag.new()
+	e.eingriff_id = teile[0].to_int()
+	e.kommando_art = StringName(teile[1])
+	e.ziel = teile[2].to_int()
+	e.alter_wert = teile[3].to_int()
+	e.neuer_wert = teile[4].to_int()
+	e.betrag = teile[5].to_int()
+	e.t_i = teile[6].to_int()
+	e.log_index = teile[7].to_int()
+	e.t_z = teile[8].to_int()
+	var bits: int = teile[9].to_int()
+	e.platz = bits & BIT_PLATZ != 0
+	e.erl_ti_gueltig = bits & BIT_ERL_TI_GUELTIG != 0
+	e.fertig = bits & BIT_FERTIG != 0
+	e.hat_prognose = bits & BIT_HAT_PROGNOSE != 0
+	e.fuer_trefferquote = bits & BIT_TREFFERQUOTE != 0
+	e.grund = StringName(teile[10])
+	if e.grund != GRUND_KEIN and not GRUENDE.has(e.grund):
+		return null
+	e.erl_ti = teile[11].to_int()
+	e.sp = teile[12].to_int()
+	e.se = teile[13].to_int()
+	e.ergebnis = teile[14].to_int()
+	e.basis = teile[15].to_int()
+	e.vergleich = teile[16].to_int()
+	e.abstand = teile[17].to_int()
+	e.ursache = teile[18].to_int()
+	e.k = teile[19].to_int()
+	for index: int in range(TEXT_FELDER, teile.size()):
+		e.beitraege.append(teile[index].to_int())
+	return e

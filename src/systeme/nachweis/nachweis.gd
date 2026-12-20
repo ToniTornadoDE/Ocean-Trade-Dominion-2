@@ -10,6 +10,17 @@ extends NachweisPort
 
 ## Schlüssel der Liste offener Aufträge in den Fensterdaten (Port-Doku, simulationskern/054 AC-B15).
 const SCHLUESSEL_AUFTRAEGE: StringName = &"auftraege"
+## Schlüssel der Version des Nachweis-Teils der Fensterdaten (Story 022); fehlt er, gilt das alte Format mit nur `auftraege`.
+const SCHLUESSEL_VERSION: StringName = &"version"
+## Schlüssel der Fenster, aller Einträge und von `t_z` des letzten Zwischenstands (Story 022).
+const SCHLUESSEL_FENSTER: StringName = &"fenster"
+const SCHLUESSEL_EINTRAEGE: StringName = &"eintraege"
+const SCHLUESSEL_T_Z_AKTUELL: StringName = &"t_z_aktuell"
+## Version des Nachweis-Teils der Fensterdaten. 1: Fenster als Texte (siehe [method NachweisFenster.zu_wertbaum]), Einträge als
+## Texte (siehe [method NachweisEintrag.zu_text]).
+const FENSTERDATEN_VERSION: int = 1
+## Fehlerart beim FehlerPort, wenn ein Teil der Fensterdaten beim Laden nicht lesbar ist (er entfällt, der Rest bleibt).
+const ART_FENSTERDATEN_UNLESBAR: StringName = &"nachweis_fensterdaten_unlesbar"
 ## Rückgabe von [method naechste_grenze_s], wenn kein Fenster offen ist.
 const KEINE_GRENZE: int = -1
 
@@ -422,12 +433,16 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 
 
 ## Der Kern meldet den ersten gezählten Versuch eines Kontrollverlaufs (ADR-0015 Lücke 2a): Das Fenster [param t_z] rückt mit allen
-## Einträgen auf Wird gerechnet vor, aber erst ab Wartet (vorher, vor dem gesicherten Hauptwert, ignoriert der Nachweis den Aufruf).
-## Spätere Aufrufe (weitere Aufträge, neue Versuche), ein schon weiter gerücktes oder ein
-## unbekanntes Fenster ändern nichts; die Drosselung meldet nichts und lässt den Zustand daher stehen.
+## Einträgen auf Wird gerechnet vor, aber erst ab Wartet (vorher, vor dem gesicherten Hauptwert, rückt der Zustand nicht vor).
+## `gestartet` (Story 022, wird mit den Fensterdaten gesichert) setzt jeder Aufruf für ein bekanntes Fenster, auch vor Wartet.
+## Spätere Aufrufe (weitere Aufträge, neue Versuche) und ein schon weiter gerücktes Fenster ändern den Zustand nicht, ein
+## unbekanntes Fenster ändert nichts; die Drosselung meldet nichts und lässt den Zustand daher stehen.
 func kontrolle_gestartet(t_z: int, _ohne_eingriff: int, _versuch: int) -> void:
 	var fenster: NachweisFenster = fenster_zu(t_z)
-	if fenster != null and fenster.zustand >= NachweisZustand.Wert.WARTET:
+	if fenster == null:
+		return
+	fenster.gestartet = true
+	if fenster.zustand >= NachweisZustand.Wert.WARTET:
 		fenster.zustand_anheben(NachweisZustand.Wert.WIRD_GERECHNET)
 
 
@@ -544,29 +559,76 @@ func kontrollgrund(t_z: int, ohne_eingriff: int) -> StringName:
 
 ## Setzt die Fensterdaten nach dem Laden oder leert sie nach der Gründung ([param fensterdaten] = null). Ein Wert, der
 ## kein Wertbaum im Format von [method fensterdaten_lesen] ist, leert ebenfalls; unbrauchbare Paare in `auftraege` entfallen.
+## Fenster und Einträge kommen aus `fenster` und `eintraege` (Version 1); ein nicht lesbarer Teil entfällt und wird über den
+## [FehlerPort] gemeldet ([constant ART_FENSTERDATEN_UNLESBAR]). Ohne Version gilt das alte Format. Die Kontingentpläne werden
+## aus den Einträgen neu gebaut.
 func zuruecksetzen(fensterdaten: Variant) -> void:
 	_leeren()
 	if not fensterdaten is Dictionary:
 		return
 	var roh: Dictionary = fensterdaten as Dictionary
-	var kopie: Dictionary = roh.duplicate(true)
 	var auftraege: Array = []
-	var liste: Variant = kopie.get(SCHLUESSEL_AUFTRAEGE, null)
+	var liste: Variant = roh.get(SCHLUESSEL_AUFTRAEGE, null)
 	if liste is Array:
 		for paar: Variant in (liste as Array):
 			if _ist_paar(paar):
 				auftraege.append([(paar as Array)[0], (paar as Array)[1]])
-	kopie[SCHLUESSEL_AUFTRAEGE] = auftraege
-	_fensterdaten = kopie
+	# Unbekannte Schlüssel des alten Formats bleiben erhalten; die Schlüssel dieses Nachweises werden beim Lesen neu gebaut.
+	_fensterdaten = roh.duplicate(true)
+	for eigen: StringName in [SCHLUESSEL_VERSION, SCHLUESSEL_FENSTER, SCHLUESSEL_EINTRAEGE, SCHLUESSEL_T_Z_AKTUELL]:
+		_fensterdaten.erase(eigen)
+	_fensterdaten[SCHLUESSEL_AUFTRAEGE] = auftraege
+	if not roh.has(SCHLUESSEL_VERSION):
+		return
+	if typeof(roh[SCHLUESSEL_VERSION]) != TYPE_INT or (roh[SCHLUESSEL_VERSION] as int) != FENSTERDATEN_VERSION:
+		_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
+		return
+	var fenster_liste: Variant = roh.get(SCHLUESSEL_FENSTER, [])
+	if fenster_liste is Array:
+		for eintrag: Variant in (fenster_liste as Array):
+			var f: NachweisFenster = NachweisFenster.aus_wertbaum(eintrag)
+			if f == null or fenster_zu(f.t_z) != null or not _fenster_bekannt(f):
+				_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
+				continue
+			_fenster.append(f)
+	else:
+		_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
+	var eintrag_liste: Variant = roh.get(SCHLUESSEL_EINTRAEGE, [])
+	if eintrag_liste is Array:
+		for text: Variant in (eintrag_liste as Array):
+			var e: NachweisEintrag = NachweisEintrag.aus_text(text as String) if text is String else null
+			if e == null or eintrag_finden(e.eingriff_id) != null or not _kommandoart_bekannt(e.kommando_art):
+				_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
+				continue
+			_eintraege.append(e)
+			_plan_fortschreiben(e.t_z, e.eingriff_id, e.kommando_art)
+	else:
+		_fehler.melden(ART_FENSTERDATEN_UNLESBAR, -1)
+	var aktuell: Variant = roh.get(SCHLUESSEL_T_Z_AKTUELL, -1)
+	_t_z_aktuell = aktuell as int if typeof(aktuell) == TYPE_INT else -1
 
 
-## Liefert eine Kopie der Fensterdaten; ändert nichts. Solange kein Auftrag und kein weiterer Schlüssel vorliegt, liefert
+## Liefert eine Kopie der Fensterdaten; ändert nichts. Solange kein Auftrag, kein Fenster und kein Eintrag vorliegt, liefert
 ## sie `null` („keine Fensterdaten“): Der Kern schreibt den Platz-Abschnitt `fenster` nur bei einem Dictionary und
-## lässt ihn sonst weg (`Kern._fenster_abschnitt_anhaengen`).
+## lässt ihn sonst weg (`Kern._fenster_abschnitt_anhaengen`). Mit Fenstern oder Einträgen kommen `version`, `t_z_aktuell`,
+## `fenster`, `eintraege` dazu (Story 022; ein noch nicht geöffneter Zwischenstand wird nicht gesichert); alle Zahlen sind Ganzzahlen, der Rest Texte und Listen.
 func fensterdaten_lesen() -> Variant:
 	if _ist_leer():
 		return null
-	return _fensterdaten.duplicate(true)
+	var daten: Dictionary = _fensterdaten.duplicate(true)
+	if _fenster.is_empty() and _eintraege.is_empty():
+		return daten
+	var fenster_liste: Array = []
+	for f: NachweisFenster in _fenster:
+		fenster_liste.append(f.zu_wertbaum())
+	var eintrag_liste: Array = []
+	for e: NachweisEintrag in _eintraege:
+		eintrag_liste.append(e.zu_text())
+	daten[SCHLUESSEL_VERSION] = FENSTERDATEN_VERSION
+	daten[SCHLUESSEL_T_Z_AKTUELL] = _t_z_aktuell
+	daten[SCHLUESSEL_FENSTER] = fenster_liste
+	daten[SCHLUESSEL_EINTRAEGE] = eintrag_liste
+	return daten
 
 
 # Führt den Auftrag als offen: in der Liste der Fensterdaten (bis Wert oder Grund vorliegt) und im Fenster, sofern eines besteht.
@@ -683,7 +745,8 @@ func _wert_ungueltig_setzen(fenster: NachweisFenster) -> void:
 
 
 func _ist_leer() -> bool:
-	return _fensterdaten.size() == 1 and (_fensterdaten[SCHLUESSEL_AUFTRAEGE] as Array).is_empty()
+	return _fensterdaten.size() == 1 and (_fensterdaten[SCHLUESSEL_AUFTRAEGE] as Array).is_empty() and _fenster.is_empty() \
+			and _eintraege.is_empty()
 
 
 func _leeren() -> void:
@@ -693,6 +756,41 @@ func _leeren() -> void:
 	_fenster.clear()
 	_ausstehend = null
 	_t_z_aktuell = -1
+
+
+# Wahr, wenn die Kommandoart eine der Eingriffsarten oder eine der Zeilen „rest“ und „zusammen“ ist.
+func _kommandoart_bekannt(art: StringName) -> bool:
+	return [ART_TAKT_SETZEN, ART_SCHIFFSZAHL_SETZEN, ART_GRUNDSATZ_SETZEN, ART_LINIE_KAUFEN, ART_KAI_KAUFEN, ART_LINIE_AUFLOESEN,
+			NachweisFertigstellen.ART_REST, NachweisFertigstellen.ART_ZUSAMMEN].has(art)
+
+
+# Wahr, wenn die Gründe des Fensters und die Namen von Rest und „zusammen“ bekannt sind.
+func _fenster_bekannt(f: NachweisFenster) -> bool:
+	for grund: StringName in f.kontrollgruende.values():
+		if not NachweisEintrag.GRUENDE.has(grund):
+			return false
+	if f.rest != null and not (f.rest.kommando_art == NachweisFertigstellen.ART_REST and _grund_bekannt(f.rest.grund)):
+		return false
+	return f.zusammen == null or (f.zusammen.kommando_art == NachweisFertigstellen.ART_ZUSAMMEN and _grund_bekannt(f.zusammen.grund))
+
+
+func _grund_bekannt(grund: StringName) -> bool:
+	return grund == NachweisEintrag.GRUND_KEIN or NachweisEintrag.GRUENDE.has(grund)
+
+
+# Schreibt den Plan des Fensters [param t_z] um einen Eingriff fort (beim Annehmen und beim Laden); wahr, wenn der Auftrag ohne alle
+# gerade neu zu melden ist.
+func _plan_fortschreiben(t_z: int, eingriff_id: int, art: StringName) -> bool:
+	var plan: FensterPlan = _plaene.get(t_z, null)
+	if plan == null:
+		plan = FensterPlan.new()
+		_plaene[t_z] = plan
+	plan.ids.append(eingriff_id)
+	plan.arten.append(art)
+	if plan.ohne_alle_gemeldet or not _aktueller_planer().plaene(plan.ids, plan.arten).has(Kennungen.KEIN_EINGRIFF):
+		return false
+	plan.ohne_alle_gemeldet = true
+	return true
 
 
 # Liest die Ablage der Eingriffs-ID; Investitionen (Linien- und Kaikauf, Auflösen) haben keine Prognose und lesen nichts.

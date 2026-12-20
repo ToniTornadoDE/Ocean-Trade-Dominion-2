@@ -226,7 +226,8 @@ func test_offene_auftraege_stehen_in_den_fensterdaten_bis_wert_oder_grund_vorlie
 	offen = _nachweis.fensterdaten_lesen()["auftraege"] as Array
 	assert_array(offen).contains_exactly([[T_Z, OHNE_ALLE]])
 	_halt(OHNE_ALLE)
-	assert_that(_nachweis.fensterdaten_lesen()).is_null()
+	assert_array((_nachweis.fensterdaten_lesen() as Dictionary)["auftraege"] as Array).is_empty()
+	assert_int(((_nachweis.fensterdaten_lesen() as Dictionary)["fenster"] as Array).size()).is_equal(1)
 
 
 func test_unbekannter_auftrag_nach_dem_laden_bricht_nicht_und_verschwindet_aus_der_liste() -> void:
@@ -281,7 +282,8 @@ func test_auftrag_nach_der_freigabe_wird_gemeldet_und_nicht_gefuehrt() -> void:
 	_nachweis.kommando_angenommen(k, 5, T_Z + 9, Wirkung.new(), null)
 	assert_int(_fehler.wert()).is_greater_equal(1)
 	assert_str(_fehler.erste_art()).is_equal(Nachweis.ART_AUFTRAG_NACH_FREIGABE)
-	assert_that(_nachweis.fensterdaten_lesen()).is_null()
+	assert_array((_nachweis.fensterdaten_lesen() as Dictionary)["auftraege"] as Array).is_empty()
+	assert_int(((_nachweis.fensterdaten_lesen() as Dictionary)["fenster"] as Array).size()).is_equal(1)
 	assert_bool(_nachweis.fenster_zu(T_Z).auftraege.has(E2)).is_false()
 
 

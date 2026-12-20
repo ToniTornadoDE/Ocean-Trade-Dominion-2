@@ -126,8 +126,14 @@ func test_ac2_verwerfen_ist_vollstaendig_plaene_und_offene_paare_leer() -> void:
 	_nachweis.fenster_begrenzen()
 	assert_bool(_nachweis._plaene.has(10_000)).is_false()
 	assert_bool(_nachweis._plaene.has(20_000)).is_true()
-	var rest: Variant = _nachweis.fensterdaten_lesen()
-	assert_bool(rest == null).is_true()
+	var rest: Dictionary = _nachweis.fensterdaten_lesen() as Dictionary
+	assert_array(rest["auftraege"] as Array).is_empty()
+	var kopfe: Array[String] = []
+	for f: Variant in rest["fenster"] as Array:
+		kopfe.append(((f as Array)[0] as String).get_slice(",", 0))
+	assert_int(kopfe.size()).is_equal(FENSTER_MAX)
+	assert_bool(kopfe.has("10000")).is_false()
+	assert_bool(kopfe.has("20000")).is_true()
 
 
 func test_ac2_offene_paare_des_verworfenen_fensters_entfallen() -> void:
