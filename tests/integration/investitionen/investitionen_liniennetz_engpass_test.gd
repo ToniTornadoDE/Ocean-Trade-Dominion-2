@@ -9,7 +9,7 @@
 ## Die Wirkung `kai_zugewiesen` auf echte Schiffe deckt Engpass Story 028 ab.
 ##
 ## Abdeckung von [method EngpassApi.kais_setzen_zuwachs] (zusätzliche Anforderung): Der Test liest den Zuwachs über die echte Api
-## in [method test_kais_setzen_zuwachs_der_echten_api_ist_ziel_minus_aktuell]; ein eigener Unit-Test in tests/unit/engpass fehlt.
+## in [method test_kais_setzen_zuwachs_der_echten_api_ist_ziel_minus_aktuell]; der Unit-Test steht in tests/unit/engpass/engpass_kais_setzen_zuwachs_test.gd.
 extends GdUnitTestSuite
 
 const SPIELER: int = 1

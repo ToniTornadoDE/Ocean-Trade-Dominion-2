@@ -25,8 +25,9 @@ var auftraege: Array[int] = []
 var kontrollwerte: Dictionary[int, Messwerte] = {}
 ## Endgültiger Grund „nicht ermittelt“ je Eingriffs-ID des Auftrags; der erste Grund bleibt.
 var kontrollgruende: Dictionary[int, StringName] = {}
-## Wahr, wenn das Fenster endgültig ohne Hauptwert bleibt (verdrängt, Zwischenstand fehlt, Regeldaten gewechselt); gesetzt über
-## [method Nachweis.haupt_entfaellt]. Nur dann darf die Freigabe ohne gesicherten Hauptwert kommen.
+## Wahr, wenn das Fenster endgültig ohne Hauptwert bleibt (Regeldaten gewechselt, Story 028); gesetzt über
+## [method Nachweis.haupt_entfaellt]. Nur dann darf die Freigabe ohne gesicherten Hauptwert kommen. Die Verdrängung setzt es nicht:
+## Das verdrängte Fenster ist durch den nächsten Eingriff schon geschlossen und gesichert (Story 026).
 var haupt_entfallen: bool = false
 ## Wahr, sobald alle Aufträge fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse sichtbar sind.
 var freigegeben: bool = false
