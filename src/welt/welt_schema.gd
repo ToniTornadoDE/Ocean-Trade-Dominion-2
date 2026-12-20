@@ -120,6 +120,15 @@ const NACHWEIS_MAX_EIN_FENSTER: Dictionary = {MIN: 700, MAX: 1600}
 const NACHWEIS_MAX_ZWEI_FENSTER: Dictionary = {MIN: 1200, MAX: 2400}
 ## Name der Querbedingung `schliessen_max_ms[1]` >= `schliessen_max_ms[0]` im Protokoll.
 const INV_SCHLIESSEN_MAX: StringName = &"schliessen_max_zwei>=ein"
+## Klasse-B-Werte des Nachweises ohne die Schließzeiten (Story nachweis/004, GDD Nachweis Tuning Knobs, „Sichere Spanne“):
+## `ursache_min_pm` 100 bis 500, `gew_wz_pm` und `gew_wt_pm` 0 bis 2000, `nachweis_fenster_max` 7 bis 60 (Anzahl gehaltener Fenster). Eigene Gruppe
+## (`nachweis_stellschrauben`) neben den Schließzeiten, mit eigenem Rückfall. Die Stufen-Schwellen gehören der Prognose.
+const NACHWEIS_STELLSCHRAUBEN: Dictionary = {
+	&"ursache_min_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 100, MAX: 500},
+	&"gew_wz_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 0, MAX: 2000},
+	&"gew_wt_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 0, MAX: 2000},
+	&"nachweis_fenster_max": {ART: ART_ZAHL, EINHEIT: "Fenster", SKALA: 1, MIN: 7, MAX: 60},
+}
 ## Invariante: `frachtberg_pm` ist höchstens so groß (Brennpunkte GDD Formulas `frachtberg_teu`, Ladeprüfung).
 const FRACHTBERG_PM_MAX: int = 2000
 ## Name der Invariante `brennpunkt_max` <= `engpass_max` im Protokoll.

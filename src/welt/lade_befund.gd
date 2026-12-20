@@ -33,6 +33,9 @@ var prognose_einstellungen: PrognoseEinstellungen = null
 ## Geltende Schließzeiten des Nachweises für die Darstellung (Story nachweis/001, ADR-0013): die der aktiven Datei, sonst die der
 ## Vorgaben. Nur der Host reicht sie an Einstieg und Karte. `null` wie [member brennpunkte_regeln].
 var nachweis_schliesszeiten: NachweisSchliesszeiten = null
+## Geltende übrige Klasse-B-Werte des Nachweises (Story nachweis/004): die der aktiven Datei, sonst die der Vorgaben. Der Host
+## reicht sie mit den Schwellen der Prognose an den Nachweis. `null` wie [member brennpunkte_regeln].
+var nachweis_stellschrauben: NachweisStellschrauben = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

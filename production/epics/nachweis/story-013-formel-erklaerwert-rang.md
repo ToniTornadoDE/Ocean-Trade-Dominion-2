@@ -81,3 +81,5 @@ Der Satz nennt das Warum: den Erklärwert mit der größten Bedeutung, sofern er
 
 - Depends on: `production/epics/nachweis/story-004-stellschrauben-klasse-b.md`, `production/epics/nachweis/story-010-formeln-fenster-delta-und-basis.md`
 - Unlocks: `production/epics/nachweis/story-014-wert-gueltig.md`, `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`
+
+- Hinweis (nachweis/004): `Nachweis.stellschrauben()` und `schwellen_lesen()` werden in dieser Story zum ersten Mal genutzt; bis dahin gibt es nur die Übergabe und ihre Tests.

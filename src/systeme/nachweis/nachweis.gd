@@ -50,6 +50,11 @@ var _planer_gegeben: bool = false
 var _takt_stufen_s: Array[int]
 ## Fach (StringName) auf die Wahlliste des Fachs; Reihenfolge der Schlüssel und Listen = Code (Engpass: Index der Wahl).
 var _grundsatz_wahlen: Dictionary
+## Übrige Klasse-B-Werte des Nachweises (Story nachweis/004); `null`, bis der Host sie setzt.
+var _stellschrauben: NachweisStellschrauben = null
+## Liefert die Stufen-Schwellen in Promille (`func() -> Array[int]`: klein, mittel, groß) frisch je Aufruf. Die Prognose besitzt die
+## Werte; der Host bindet die Quelle und reicht Zahlen durch (keine Klasse eines anderen Systems, keine Kopie im Nachweis).
+var _schwellen_quelle: Callable = Callable()
 ## Alle Einträge in Annahmereihenfolge.
 var _eintraege: Array[NachweisEintrag] = []
 ## `t_z` des Fensters, dessen Zwischenstand zuletzt angelegt wurde; -1 vor dem ersten.
@@ -90,6 +95,31 @@ func planer_quelle_setzen(quelle: Callable) -> void:
 func zieltabellen_setzen(takt_stufen_s: Array[int], grundsatz_wahlen: Dictionary) -> void:
 	_takt_stufen_s = takt_stufen_s.duplicate()
 	_grundsatz_wahlen = grundsatz_wahlen.duplicate(true)
+
+
+## Übernimmt die übrigen Klasse-B-Werte des Nachweises. Der Host ruft das beim Aufbau. Die Schließzeiten der Darstellung
+## bekommt der Nachweis nie (ADR-0013).
+func stellschrauben_setzen(stellschrauben: NachweisStellschrauben) -> void:
+	_stellschrauben = stellschrauben
+
+
+## Die übrigen Klasse-B-Werte des Nachweises; `null`, solange der Host sie nicht gesetzt hat.
+func stellschrauben() -> NachweisStellschrauben:
+	return _stellschrauben
+
+
+## Bindet die Quelle der Stufen-Schwellen: [param quelle] ist `func() -> Array[int]` (klein, mittel, groß in Promille). Der Host
+## bindet eine Methode, die die Werte je Aufruf aus den Einstellungen der Prognose liest.
+func schwellen_quelle_setzen(quelle: Callable) -> void:
+	_schwellen_quelle = quelle
+
+
+## Die Stufen-Schwellen (klein, mittel, groß) in Promille, frisch aus der Quelle; leer ohne gültige Quelle.
+func schwellen_lesen() -> Array[int]:
+	var ergebnis: Array[int] = []
+	if _schwellen_quelle.is_valid():
+		ergebnis.assign(_schwellen_quelle.call() as Array)
+	return ergebnis
 
 
 ## Die Einträge in Annahmereihenfolge (Kopie der Liste, die Einträge selbst sind geteilt).

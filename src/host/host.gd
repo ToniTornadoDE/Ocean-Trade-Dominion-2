@@ -571,6 +571,21 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	for fach: StringName in [&"am_kai", &"beim_laden", &"bei_stau"]:
 		wahlen[fach] = EngpassZustand.wahlen_des_fachs(fach)
 	echt.zieltabellen_setzen(stufen, wahlen)
+	# Nachweis Story 004: übrige Klasse-B-Werte; die Schwellen der Prognose liest eine Host-Methode je Aufruf (nie die Schließzeiten, ADR-0013).
+	if e.befund != null:
+		echt.stellschrauben_setzen(e.befund.nachweis_stellschrauben)
+	echt.schwellen_quelle_setzen(Callable(self, &"_nachweis_schwellen_lesen").bind(e))
+
+
+# Stufen-Schwellen (klein, mittel, groß) in Promille aus den Einstellungen der Prognose des Befunds; leer, wenn sie fehlen.
+func _nachweis_schwellen_lesen(e: Ergebnis) -> Array[int]:
+	var schwellen: Array[int] = []
+	if e.befund == null or e.befund.prognose_einstellungen == null:
+		push_error("Host: Prognose-Einstellungen fehlen, der Nachweis erhält keine Stufen-Schwellen.")
+		return schwellen
+	var p: PrognoseEinstellungen = e.befund.prognose_einstellungen
+	schwellen.assign([p.stufe_klein_pm, p.stufe_mittel_pm, p.stufe_gross_pm])
+	return schwellen
 
 
 ## Ruft `Kern.laden_starten` höchstens einmal je Start und nur, wenn der Start gelang (keine Anmeldefehler,

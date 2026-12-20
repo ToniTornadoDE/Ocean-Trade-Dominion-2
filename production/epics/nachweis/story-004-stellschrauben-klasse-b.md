@@ -1,7 +1,7 @@
 # Story 004: Stellschrauben des Nachweises als Klasse B und Übergabe an den Nachweis
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation (Lader, `src/welt/`) mit Host-Verdrahtung; Werte im Besitz des Feature-Systems Nachweis
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -83,7 +83,7 @@ Story 001 hat die Schließzeiten des Nachweises als eigene Gruppe in den Lader g
 - Logic: `tests/unit/weltdaten/weltdaten_lader_nachweis_stellschrauben_test.gd` — must exist and pass
 - Integration (AC-3, AC-4): `tests/integration/nachweis/nachweis_stellschrauben_daten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (unit 10 Fälle, integration 6 Fälle)
 
 ---
 
@@ -91,3 +91,16 @@ Story 001 hat die Schließzeiten des Nachweises als eigene Gruppe in den Lader g
 
 - Depends on: `production/epics/nachweis/story-001-schliesszeiten-klasse-b-und-lader.md`, `production/epics/prognose/story-002-stellschrauben-klasse-b.md`, `production/epics/nachweis/story-003-modulhuelle-port-und-anmeldung.md`
 - Unlocks: `production/epics/nachweis/story-013-formel-erklaerwert-rang.md`, `production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md`
+
+## Completion Notes
+
+- Neue Gruppe `nachweis_stellschrauben` (Lader `_GRUPPEN`, `WeltSchema.NACHWEIS_STELLSCHRAUBEN`), Wertobjekt `NachweisStellschrauben` (`src/welt/`), `LadeBefund.nachweis_stellschrauben`.
+- `nachweis_fenster_max` ist laut GDD eine Anzahl Fenster (7 bis 60), keine Tage.
+- Übergabe: `Nachweis.stellschrauben_setzen(NachweisStellschrauben)` und `schwellen_quelle_setzen(Callable)`; die Quelle ist die Host-Methode `_nachweis_schwellen_lesen` (per `bind(e)`), die die Schwellen je Aufruf frisch aus `PrognoseEinstellungen` liest. Der Nachweis speichert keine Schwellenwerte und nennt keine Prognose-Klasse. Fehlen die Einstellungen, meldet der Host `push_error`.
+- Fixtures nachgezogen: `stellschrauben_bm0.json`, `prognose_einstellungen_test.gd`, `identitaet_hausfarben_daten_test.gd`, `weltdaten_lader_nachweis_schliesszeiten_test.gd`.
+- Offen: kein Review und kein story-done durch diese Bahn.
+- Fehlende `stellschrauben.json`: schon durch `Host._fehlende_pflichtdatei` als Startfehler gemeldet; kein neuer Lader-Eintrag nötig.
+- AC-4: Der Abdruck wird nur aus Regeldaten-Abschnitten gerechnet; die Klasse-B-Dateien sind nicht Teil des Bündels. Der Test zeigt gleiche Version und gleiche Abdrücke bei geänderter `stellschrauben.json`.
+- Folgearbeit/Frage: AC-59 zweiter Satz (Zwischenstand bleibt bei geänderter Klasse-B-Datei erhalten) ist als Ende-zu-Ende-Fall nicht getestet; das gehört zu Story 028 oder dem Zwischenstand. GDD Z. 567 führt die vier Werte unter „Regeldaten“, obwohl sie Klasse B sind: Einordnung klären (GDD-Eigner).
+- Story 013: Die Accessoren `Nachweis.stellschrauben()` und `schwellen_lesen()` werden dort zum ersten Mal genutzt.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Kopie der Prognose-Schwellen im Nachweis, Scan übersah sie, AC-4-Abdrucktest ohne Wirkung); behoben über schwellen_quelle_setzen und geschärfte Tests. Eigene Läufe grün: unit/integration weltdaten, nachweis, host, unit simulationskern (beide Architektur-Scans), unit prognose, identitaet, brennpunkte, integration brennpunkte. Folgearbeit: AC-59 zweiter Satz (Zwischenstand bei geänderter Klasse B), GDD nachweis.md Z. 567 Einordnung Regeldaten gegen Klasse B.

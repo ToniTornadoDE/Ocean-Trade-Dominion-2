@@ -16,12 +16,13 @@ const _VORGABEN: StringName = &"vorgaben"
 const _STELLSCHRAUBEN: StringName = &"stellschrauben"
 const _WELT: StringName = &"welt"
 ## Gruppen der Klasse B in der Reihenfolge der Prüfung; je Gruppe ein eigener Rückfall.
-const _GRUPPEN: Array[StringName] = [&"brennpunkte", &"identitaet", &"prognose", &"nachweis"]
+const _GRUPPEN: Array[StringName] = [&"brennpunkte", &"identitaet", &"prognose", &"nachweis", &"nachweis_stellschrauben"]
 ## Stelle der Gruppe in [constant _GRUPPEN] und in den Werte-Listen von `_klasse_b`.
 const _G_BRENNPUNKTE: int = 0
 const _G_IDENTITAET: int = 1
 const _G_PROGNOSE: int = 2
 const _G_NACHWEIS: int = 3
+const _G_NACHWEIS_STELL: int = 4
 const _VERSION_FELD: String = "regeldaten_version"
 ## Listenschlüssel des Abschnitts `welt` und Schema-Eintrag je Liste, in der Reihenfolge der Datei.
 const _WELT_LISTEN: Array = [
@@ -201,7 +202,8 @@ func _fach_verstoss(name: StringName, fehler: Array[StringName], abschnitt: Dict
 
 
 # Stufen 4 und 5 für die Klasse B. Vier Gruppen mit je eigenem Rückfall (ADR-0004 Abschnitt 5, Muster ADR-0013
-# Entscheidung 2): Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose, Schließzeiten des Nachweises. Verletzt eine Gruppe der Vorgaben
+# Entscheidung 2): Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose, Schließzeiten des Nachweises, übrige
+# Stellschrauben des Nachweises (Story nachweis/004). Verletzt eine Gruppe der Vorgaben
 # eine Bedingung, ist das ein Verstoß der Stufe 4 (`verstoss_a`). Verletzt eine Gruppe der aktiven Datei eine, gelten für
 # diese Gruppe die Vorgaben und `protokoll` erhält einen Eintrag der Stufe 5; die anderen Gruppen bleiben aktiv. Ist die
 # aktive Datei kein lesbares Objekt, gelten für alle Gruppen die Vorgaben.
@@ -240,6 +242,9 @@ func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: Str
 	var n: Dictionary = aktiv[_G_NACHWEIS]
 	befund.nachweis_schliesszeiten = NachweisSchliesszeiten.new(n[&"schliessen_halten_ms"],
 			n[&"schliessen_max_ein_ms"], n[&"schliessen_max_zwei_ms"])
+	var ns: Dictionary = aktiv[_G_NACHWEIS_STELL]
+	befund.nachweis_stellschrauben = NachweisStellschrauben.new(ns[&"ursache_min_pm"], ns[&"gew_wz_pm"],
+			ns[&"gew_wt_pm"], ns[&"nachweis_fenster_max"])
 
 
 # Liest den Text einer Klasse-B-Datei: das Objekt als Dictionary, sonst ein Verstoß der Art `format`.
@@ -260,6 +265,8 @@ func _gruppe_pruefen(d: Dictionary, gruppe: StringName, stufe: int, abschnitt: S
 		felder = WeltSchema.NACHWEIS_SCHLIESSZEITEN
 		if not d.has(String(WeltSchema.NACHWEIS_SCHLIESSEN_MAX)):
 			return Verstoss.neu(stufe, Verstoss.ART_FELD_FEHLT, abschnitt, WeltSchema.NACHWEIS_SCHLIESSEN_MAX)
+	elif gruppe == &"nachweis_stellschrauben":
+		felder = WeltSchema.NACHWEIS_STELLSCHRAUBEN
 	elif gruppe == &"prognose":
 		felder = WeltSchema.PROGNOSE_STELLSCHRAUBEN
 		for liste: StringName in [WeltSchema.PROGNOSE_MESSPUNKTE, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT]:
