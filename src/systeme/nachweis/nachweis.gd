@@ -158,9 +158,11 @@ func zwischenstand_angelegt(t_z: int, _eingriff_log_index: int, _sichten: Lesesi
 ## Legt für einen Eingriff (Besitzer Spieler, Eingriffs-ID ≠ 0) einen [NachweisEintrag] an und gibt die neuen
 ## Kontrollaufträge zurück: einen für den Eingriff, wenn er einen Platz hat, und genau einmal je Fenster den Auftrag ohne
 ## alle (Eingriffs-ID 0), sobald zwei Eingriffe einen Platz haben. Alles andere (ID 0, KI, Platzhalter, bekannte ID)
-## liefert eine leere Liste ohne Eintrag. Betrag aus [member Wirkung.betrag]; kein Lesen der [param sichten].
+## liefert eine leere Liste ohne Eintrag. Betrag aus [member Wirkung.betrag], alter Wert
+## aus [member Wirkung.alter_wert] (Story 007). `erl_ti` liest der Nachweis je Aufruf aus [param sichten] zur Sekunde [param zeit]
+## und hält die Sicht nie darüber hinaus (ADR-0005 §3); ohne Register oder bei ungültiger Messung ist `erl_ti_gueltig` falsch.
 func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung,
-		_sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
+		sichten: LesesichtRegister) -> Array[KontrollAuftrag]:
 	var auftraege: Array[KontrollAuftrag] = []
 	if kommando == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER or kommando.eingriff_id == Kennungen.KEIN_EINGRIFF \
 			or kommando.platzhalter or kommando.verworfen or eintrag_finden(kommando.eingriff_id) != null:
@@ -180,6 +182,8 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	eintrag.ziel = _ziel(kommando)
 	eintrag.neuer_wert = _neuer_wert(kommando)
 	eintrag.betrag = wirkung.betrag if wirkung != null else 0
+	eintrag.alter_wert = wirkung.alter_wert if wirkung != null else 0
+	_erloes_lesen(eintrag, sichten, zeit)
 	eintrag.t_i = zeit
 	eintrag.log_index = log_index
 	eintrag.t_z = _t_z_aktuell
@@ -268,6 +272,17 @@ func _aktueller_planer() -> KontrollPlaner:
 		_warnung_planer = true
 		push_warning("Nachweis: kein Planer des Kerns gebunden; es gelten die Vorgaben der Kontingente")
 	return _planer
+
+
+# Liest `erl_ti` über die Messfunktion (Besitzer 1, Sekunde der Annahme); schätzt nie. Die Gültigkeit der Messung ist hier
+# streng: Sie verlangt auch eine Schiffe-Sicht zur Sekunde und gültigen Betrieb, damit nie ein halb belastbarer Wert gilt.
+func _erloes_lesen(eintrag: NachweisEintrag, sichten: LesesichtRegister, zeit: int) -> void:
+	if sichten == null:
+		return
+	var messwerte: Messwerte = NachweisMessung.messwerte_lesen(sichten, zeit)
+	eintrag.erl_ti_gueltig = messwerte.gueltig
+	if messwerte.gueltig:
+		eintrag.erl_ti = messwerte.erloes
 
 
 # Der Kern besitzt Versuche und Status; der Nachweis füllt nur die fachlichen Felder (ADR-0006 §3).

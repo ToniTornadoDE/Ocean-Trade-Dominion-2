@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 9 Complete (001 bis 006, 010, 011, 013), 20 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
+> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 10 Complete (001 bis 007, 010, 011, 013), 19 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -70,7 +70,7 @@ Keine.
 | 004 | Stellschrauben des Nachweises als Klasse B und Übergabe an den Nachweis | Logic | Complete | ADR-0004, ADR-0013 |
 | 005 | Messwerte eines Verlaufs mit `messwerte_lesen` | Logic | Complete | ADR-0006, ADR-0005 |
 | 006 | Eintrag bei Annahme eines Eingriffs und Kontrollaufträge | Logic | Complete | ADR-0006, ADR-0005, ADR-0001 |
-| 007 | Alter Wert und `erl_ti` im Eintrag | Logic | Ready | ADR-0015, ADR-0006, ADR-0001 |
+| 007 | Alter Wert und `erl_ti` im Eintrag | Logic | Complete | ADR-0015, ADR-0006, ADR-0001 |
 | 008 | Fensterlebenslauf und Sichern des Hauptwerts | Logic | Ready | ADR-0006, ADR-0001, ADR-0002 |
 | 009 | Werte am Halt, „nicht ermittelt“ vom Kern und Freigabe je Fenster | Logic | Ready | ADR-0006, ADR-0001 |
 | 010 | Formeln `fenster_delta`, Ergebnis und Rest je Messwert und `basis` | Logic | Complete | ADR-0001, ADR-0006, ADR-0008 |

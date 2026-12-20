@@ -1,7 +1,7 @@
 # Story 007: Alter Wert und `erl_ti` im Eintrag
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -33,9 +33,9 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 
 *Aus `design/gdd/nachweis.md` (AC-31, AC-73), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Alter Wert (GDD AC-31).** GIVEN ein angenommenes `takt_setzen(A, 24 h → 12 h)`, WHEN der Eintrag angelegt wird, THEN enthält er den alten Wert 24 h, und der zurückgegebene `KontrollAuftrag` trägt ihn in `alter_wert`. Dasselbe gilt für `schiffszahl_setzen` und `grundsatz_setzen`.
-- [ ] **AC-2 `erl_ti` des ersten Eingriffs.** GIVEN E1 ist der erste Eingriff eines Besuchs in Sekunde `t_z`, WHEN der Eintrag angelegt wird, THEN ist `erl_ti` gleich `erloes` aus den Messwerten am Zwischenstand.
-- [ ] **AC-3 `erl_ti` eines späteren Eingriffs (GDD AC-73).** GIVEN ein Fenster ab `t_z` = 0 und E2 bei `t_2` = 7 200 mit Erlösen seit `t_z` von 400 000, WHEN der Eintrag von E2 angelegt wird, THEN ist `erl_t2` − Erlöse bei `t_z` = 400 000, gelesen in der Sekunde 7 200 vor oder unabhängig von der Wirkung von E2.
+- [x] **AC-1 Alter Wert (GDD AC-31).** GIVEN ein angenommenes `takt_setzen(A, 24 h → 12 h)`, WHEN der Eintrag angelegt wird, THEN enthält er den alten Wert 24 h, und der zurückgegebene `KontrollAuftrag` trägt ihn in `alter_wert`. Dasselbe gilt für `schiffszahl_setzen` und `grundsatz_setzen`.
+- [x] **AC-2 `erl_ti` des ersten Eingriffs.** GIVEN E1 ist der erste Eingriff eines Besuchs in Sekunde `t_z`, WHEN der Eintrag angelegt wird, THEN ist `erl_ti` gleich `erloes` aus den Messwerten am Zwischenstand.
+- [x] **AC-3 `erl_ti` eines späteren Eingriffs (GDD AC-73).** GIVEN ein Fenster ab `t_z` = 0 und E2 bei `t_2` = 7 200 mit Erlösen seit `t_z` von 400 000, WHEN der Eintrag von E2 angelegt wird, THEN ist `erl_t2` − Erlöse bei `t_z` = 400 000, gelesen in der Sekunde 7 200 vor oder unabhängig von der Wirkung von E2.
 
 ---
 
@@ -73,7 +73,7 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_eintrag_alt_und_erloes_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_eintrag_alt_und_erloes_test.gd` angelegt, 8 Fälle grün (2026-12-20)
 
 ---
 
@@ -81,3 +81,25 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 
 - Depends on: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`, `production/epics/simulationskern/story-069-port-erweiterung-nachweis.md`, `production/epics/simulationskern/story-070-alter-wert-in-den-fachsystemen.md`
 - Unlocks: `production/epics/nachweis/story-016-satz-was-warum-und-zusaetze.md`, `production/epics/nachweis/story-017-ruecknahme.md`
+
+---
+
+## Completion Notes
+
+**Umgesetzt (2026-12-20, In Review):**
+- `NachweisEintrag`: neue Felder `erl_ti` und `erl_ti_gueltig`; `alter_wert` jetzt aus `Wirkung.alter_wert`.
+- `Nachweis.kommando_angenommen`: übernimmt `alter_wert` aus der Wirkung (der `KontrollAuftrag` trägt ihn über `_auftrag`); liest `erl_ti` je Aufruf über `NachweisMessung.messwerte_lesen(sichten, zeit)` (Option 1a, nach der Wirkung, keine Sicht gehalten).
+- Tests: AC-1 (takt, schiffszahl, grundsatz, Auftrag), AC-2 (erster Eingriff), AC-3 (Differenz E2 − E1 = 400 000 bei `t_2` = 7 200), dazu Fälle ohne Register, gesättigter Erlös, Kauf.
+
+**Entscheidungen / Abweichungen:**
+- `erl_ti_gueltig` ist falsch, wenn `messwerte_lesen` `gueltig` falsch liefert. Das ist streng: es schließt auch ungültigen Betrieb und fehlende oder zeitfremde Schiffe-Sicht ein, obwohl `erl_ti` nur Erlös braucht. Grund: `NachweisMessung` bietet keine Einzelgültigkeit für Erlös, und die Wirtschaftssicht direkt zu lesen verletzt den Scan (keine Klasse eines anderen Systems). Lockerung braucht eine Erlös-Gültigkeit in `Messwerte`/`NachweisMessung`.
+- Ungültig: `erl_ti` = 0, nie geschätzt. Ob die Formel `basis` (Story 010) bei `erl_ti_gueltig` falsch „nicht ermittelt“ meldet, ist dort zu regeln.
+- Die Rückfalloption 1c (Aufruf vor der Wirkung) ist nicht gebaut; der Testbau-Test aus simulationskern/070 wurde hier nicht geprüft.
+- Test und Umsetzung entstanden zusammen; der Rot-Lauf vorab fehlt.
+- Echter Kern: `sichten` am Aufruf muss zur Sekunde `zeit` gebaut sein (Schiffe-Sicht), sonst `erl_ti_gueltig` falsch; mit echtem Kern nicht geprüft (Integration folgt mit den Sätzen, Stories 016/017).
+
+**Nachtrag nach Review (2026-12-20):**
+- Grundsatz-Test nutzt jetzt den alten Code 1 (nicht 0); der Test auf gesättigten Erlös prüft zusätzlich `erl_ti == 0`.
+- Neue Tests halten die bewusst strenge Abweichung vom GDD fest: „nur `betrieb` gesättigt“ und „Schiffe-Sicht fehlt“ ergeben `erl_ti_gueltig` = false. Folgearbeit außerhalb dieser Story: ein Feld für die Erlös-Gültigkeit in `src/kern/nachweis/messwerte.gd` und `nachweis_messung.gd`.
+- `_takt_stufen_s` (Nachweis) und `_taktstufen` (Liniennetz): Gemeinsame Regeldatei nicht belegt. Nichts in `src/` ruft `Nachweis.zieltabellen_setzen` oder die Konstruktor-Tabellen mit Liniennetz-Daten (Host-Anbindung fehlt noch); Liniennetz liest `takt_stufen_s` aus `liniennetz_regeldaten.gd`. Gleichheitstest daher nicht möglich; Folgearbeit: bei der Host-Anbindung einen Integrationstest auf Gleichheit.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review APPROVE mit ADVISORY; Tests geschärft (Grundsatz-Code ungleich 0, erl_ti 0 bei Sättigung, strenges Verhalten bei fehlender Schiffe-Sicht und gesättigtem betrieb festgehalten). Eigene Läufe grün: unit und integration nachweis, unit simulationskern. Folgearbeit: Erlös-Gültigkeit in Messwerte/NachweisMessung, Gleichheitstest der Taktstufen bei der Host-Anbindung.
