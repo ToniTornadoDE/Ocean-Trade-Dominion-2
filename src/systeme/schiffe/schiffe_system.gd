@@ -84,6 +84,11 @@ func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister)
 	_lesesichten = lesesichten
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: der Abschnitt ist wieder leer (keine Schiffe).
+func startzustand_verwerfen() -> void:
+	_abschnitt = SchiffeAbschnitt.new()
+
+
 ## Merkt das Register (nach Laden, Gründung und Fork).
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
@@ -309,3 +314,7 @@ class Aufrufe:
 	func schiff_anlegen(quelle: int, besitzer: int, hafen: int, klasse: int) -> void:
 		if not SchiffAnlegen.anlegen(_haus._abschnitt, _haus._welt, quelle, besitzer, hafen, klasse):
 			_haus.fehler_melden(SchiffeSystem.FEHLER_ANLEGEN, quelle)
+
+
+	func startzuteilung_setzen(besitzer: int, linie: int, soll: int) -> void:
+		_haus.schiffszahl_teilwirkung(besitzer, linie, soll)

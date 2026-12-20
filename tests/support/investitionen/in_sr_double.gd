@@ -36,3 +36,7 @@ func schiff_anlegen_pruefen(besitzer: int, hafen: int, klasse: int) -> PruefErge
 
 func schiff_anlegen(quelle: int, besitzer: int, hafen: int, klasse: int) -> void:
 	protokoll.eintragen(&"schiff_anlegen", [quelle, besitzer, hafen, klasse])
+
+
+func startzuteilung_setzen(besitzer: int, linie: int, soll: int) -> void:
+	protokoll.eintragen(&"startzuteilung_setzen", [besitzer, linie, soll])

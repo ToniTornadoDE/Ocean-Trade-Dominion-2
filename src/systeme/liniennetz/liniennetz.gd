@@ -203,6 +203,11 @@ func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister
 	_abschnitt = LiniennetzAbschnitt.new(_regeldaten, _welt)
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: der Abschnitt ist wieder leer (keine Linien).
+func startzustand_verwerfen() -> void:
+	_abschnitt = LiniennetzAbschnitt.new(_regeldaten, _welt)
+
+
 # Erster Verstoß der Kette der Kommandoart, sonst `&""`. Wirkungsfrei.
 func _grund(kommando: Kommando) -> StringName:
 	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)

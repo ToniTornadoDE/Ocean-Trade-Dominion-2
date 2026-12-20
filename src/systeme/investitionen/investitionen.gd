@@ -25,6 +25,12 @@ const FEHLER_KAUF_ANWENDEN: StringName = &"investitionen_kauf_anwenden"
 const FEHLER_KAUF_PROGRAMM: StringName = &"investitionen_kauf_programmfehler"
 ## Fehlaufruf: Ein Kauf trifft die Hülle vor [method apis_verdrahten] (Programmfehler des Aufbaus).
 const FEHLER_NICHT_VERDRAHTET: StringName = &"investitionen_nicht_verdrahtet"
+## Fehlaufruf: Der Startzustand eines Besitzers scheitert (Heimathafen ohne Region, `quelle` nicht vergeben).
+const FEHLER_STARTZUSTAND: StringName = &"investitionen_startzustand"
+## Schiffsklasse des Startschiffs: 1 ist der Küstenfrachter (GDD Regel 15, Weltdaten `klasse`).
+const KLASSE_KUESTENFRACHTER: int = 1
+## Heimathafen von Besitzer 1, wenn Reederei-Identität keinen liefert (GDD Edge Cases, Regel 15).
+const HEIMATHAFEN_RUECKFALL: int = 1
 ## Besitzer des Spielers: nur sein gescheiterter Kauf zählt in E (GDD Regel 3).
 const BESITZER_SPIELER: int = 1
 ## Grund der Ablehnung jedes unbekannten Kommandos.
@@ -40,6 +46,11 @@ var _regeldaten: InvestitionenRegeldaten = null
 var _welt: WeltLeser = null
 # Kaufrahmen; null bis [method apis_verdrahten].
 var _kauf: InvestitionenKauf = null
+# Heimathafen je KI-Besitzer (Besitzer -> Hafen); Besitzer 1 liest der Startzustand aus Reederei-Identität.
+var _heimathaefen: Dictionary = {}
+# Liniennetz und Schiffe für den Startzustand; null bis [method apis_verdrahten] (oder ohne Anmeldung durch den Host).
+var _liniennetz: LiniennetzApi = null
+var _schiffe: SchiffeApi = null
 # Besitzer (aufsteigend) auf seine aufsteigend sortierte Regionsliste (Array[int]).
 var _regionen: Dictionary = {}
 
@@ -47,10 +58,14 @@ var _regionen: Dictionary = {}
 ## [param besitzer] sind die Besitzer der Gründung (ab 1); Besitzer 0 und doppelte Einträge ergeben keine Liste.
 ## [param regeldaten] sind die geprüften Regeldaten des Abschnitts `investitionen` (ADR-0005 §1, Konstruktor-Abhängigkeit).
 ## [param welt] ist das Weltdaten-Lesesicht für `kaufpreis` der Schiffsklassen (ADR-0005 §1, Konstruktor-Abhängigkeit).
-func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null, welt: WeltLeser = null) -> void:
+## [param heimathaefen] ordnet KI-Besitzern ihren Heimathafen zu (Besitzer -> Hafen, Ganzzahlen); ein Besitzer ohne Eintrag
+## (und nicht Besitzer 1) bekommt im Startzustand nur eine leere Regionsliste.
+func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null, welt: WeltLeser = null,
+		heimathaefen: Dictionary = {}) -> void:
 	_besitzer_der_gruendung = besitzer.duplicate()
 	_regeldaten = regeldaten
 	_welt = welt
+	_heimathaefen = heimathaefen.duplicate()
 
 
 ## Die Regeldaten des Systems; `null`, wenn keine übergeben wurden.
@@ -123,7 +138,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung, _regeldaten, _welt)
+	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung, _regeldaten, _welt, _heimathaefen)
 	for b: int in _regionen:
 		kopie._regionen[b] = (_regionen[b] as Array).duplicate()
 	return kopie
@@ -139,6 +154,8 @@ func ereignisarten() -> Array[StringName]:
 func apis_verdrahten(register: ApiRegister) -> void:
 	var wirtschaft: WirtschaftApi = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
 	var schiffe: SchiffeApi = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+	_liniennetz = register.api_wenn_angemeldet(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
+	_schiffe = schiffe
 	if wirtschaft == null or schiffe == null:
 		push_warning("Investitionen: WirtschaftApi oder SchiffeApi fehlt im Register: %s" % register.fehler())
 		return
@@ -190,11 +207,80 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
 
 
-## Legt je Besitzer der Gründung eine leere Regionsliste an. Die Heimatregion (GDD Regel 15) folgt mit der Story
-## zum Startbesitz.
-func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister) -> void:
+## Legt den Startzustand nach GDD Regel 15 an, in Bereich 1, ohne Kosten und ohne Kommando-Log. Besitzer in aufsteigender
+## Reihenfolge, je Besitzer: Heimatregion erschlossen, Linie Heimathafen zum nächsten Hafen der Region auf
+## `start_takt_stufe` (`quelle` aus [method Gruendung.stammobjekt_vergeben]), Küstenfrachter am Heimathafen (nächste
+## `quelle`), Zuteilung mit der Teilwirkung `schiffszahl_setzen(linie, 1)`. Hat die Region nur einen Hafen, entstehen
+## Schiff und Linie nicht zugeteilt: das Schiff bleibt unzugeteilt, es gibt keine Linie. Ohne Regeldaten, Weltdaten oder
+## verdrahtete APIs (Tests der Hülle) bleibt es bei leeren Regionslisten.
+func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
 	_regionen.clear()
+	var aufbau: bool = _regeldaten != null and _welt != null and _liniennetz != null and _schiffe != null \
+			and gruendung != null and lesesichten != null
+	if not aufbau and _regeldaten != null and _welt != null and _liniennetz == null:
+		push_warning("Investitionen: ohne LiniennetzApi gibt es keinen Startzustand nach Regel 15 (nur leere Regionslisten)")
+	var geordnet: Array[int] = []
 	for b: int in _besitzer_der_gruendung:
-		if b >= 1 and not _regionen.has(b):
-			var leer: Array[int] = []
-			_regionen[b] = leer
+		if b >= 1 and not geordnet.has(b):
+			geordnet.append(b)
+	geordnet.sort()
+	for b: int in geordnet:
+		var leer: Array[int] = []
+		_regionen[b] = leer
+		var hafen: int = _heimathafen_von(b, lesesichten) if aufbau else 0
+		if hafen >= 1:
+			_besitzer_anlegen(gruendung, lesesichten, b, hafen)
+
+
+## Verwirft den Startzustand einer gescheiterten Gründung: alle Regionslisten sind leer (kein Besitzer, kein Eintrag).
+func startzustand_verwerfen() -> void:
+	_regionen.clear()
+
+
+# Heimathafen von [param b]: Besitzer 1 aus der Lesesicht von Reederei-Identität (Rückfall Hafen 1), die KI aus der Tabelle
+# des Konstruktors; 0, wenn der Besitzer keinen hat.
+func _heimathafen_von(b: int, lesesichten: LesesichtRegister) -> int:
+	if b == BESITZER_SPIELER:
+		var sicht: IdentitaetLesesicht = lesesichten.sicht(&"identitaet") as IdentitaetLesesicht
+		return sicht.heimathafen if sicht != null and sicht.heimathafen >= 1 else HEIMATHAFEN_RUECKFALL
+	var eintrag: Variant = _heimathaefen.get(b, 0)
+	return eintrag as int if typeof(eintrag) == TYPE_INT else 0
+
+
+# Regel 15 für einen Besitzer.
+func _besitzer_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister, b: int, hafen: int) -> void:
+	var region: int = _welt.feld(WeltLeser.ART_HAFEN, hafen, &"region_id")
+	if region < 1:
+		fehler_melden(FEHLER_STARTZUSTAND, b)
+		return
+	var liste: Array[int] = [region]
+	_regionen[b] = liste
+	var ziel: int = _naechster_hafen(hafen, region)
+	var linie: int = Kennungen.KEINE_QUELLE
+	if ziel >= 1:
+		linie = gruendung.stammobjekt_vergeben(b, Kennungen.BEREICH_ANDERE)
+		if linie == Kennungen.KEINE_QUELLE:
+			return
+		var haefen: Array[int] = [hafen, ziel]
+		_liniennetz.linie_anlegen(linie, b, haefen, _regeldaten.start_takt_stufe(), lesesichten.laufzeit_s())
+	var schiff: int = gruendung.stammobjekt_vergeben(b, Kennungen.BEREICH_ANDERE)
+	if schiff == Kennungen.KEINE_QUELLE:
+		return
+	_schiffe.schiff_anlegen(schiff, b, hafen, KLASSE_KUESTENFRACHTER)
+	if linie != Kennungen.KEINE_QUELLE:
+		_schiffe.startzuteilung_setzen(b, linie, 1)
+
+
+# Nächster anderer Hafen der Region nach Distanz, bei Gleichstand die kleinere Kennung; 0, wenn es keinen gibt.
+func _naechster_hafen(hafen: int, region: int) -> int:
+	var bester: int = 0
+	var beste_distanz: int = 0
+	for kandidat: int in _welt.haefen():
+		if kandidat == hafen or _welt.feld(WeltLeser.ART_HAFEN, kandidat, &"region_id") != region \
+				or not _welt.hat_distanz(hafen, kandidat):
+			continue
+		var d: int = _welt.distanz(hafen, kandidat)
+		if bester == 0 or d < beste_distanz or (d == beste_distanz and kandidat < bester):
+			bester = kandidat
+			beste_distanz = d
+	return bester

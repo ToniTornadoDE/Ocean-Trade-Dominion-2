@@ -35,8 +35,9 @@ func test_b1_nach_einem_stichtag_sind_kasse_und_naechster_stichtag_verschoben() 
 	a.live(erster - a.uhr.jetzt_s() - 1, 60)
 	assert_int(a.uhr.jetzt_s()).is_equal(erster - 1)
 	assert_int(wirtschaft.naechster_stichtag_s()).is_equal(erster)
+	# Zwei K: das von `bestuecken` und das Startschiff von Besitzer 1 (Investitionen Regel 15, Story investitionen/006).
 	var flotte: Dictionary[StringName, int] = {
-		Wirtschaft.klassen_schluessel(EchterKernAufbau.KLASSE_K): 1}
+		Wirtschaft.klassen_schluessel(EchterKernAufbau.KLASSE_K): 2}
 	assert_int(wirtschaft.lesesicht_aufbauen(EchterKernAufbau.BESITZER).betrieb_aufgelaufen).is_greater(0)
 	var kasse_vorher: int = konto.kasse
 	var erloese: int = konto.periode.erloese

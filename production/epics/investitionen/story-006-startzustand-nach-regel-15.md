@@ -1,12 +1,12 @@
 # Story 006: Startzustand nach Regel 15: Heimatregion, Startlinie, Startschiff, Zuteilung
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (4 bis 8 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,8 +34,8 @@ Story 001 hat den Startzustand als leere Regionsliste je Besitzer angelegt. Dies
 
 *Aus `design/gdd/investitionen-und-netzstile.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-22** GIVEN `IN-Welt` und `IN0`, WHEN eine neue Welt bei +0 entsteht, THEN hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 (Heimathafen 5, im Test injiziert) hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
-- [ ] **AC-23** GIVEN `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, WHEN der Startzustand von Besitzer 1 entsteht, THEN ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1, und E ist 0.
+- [~] **AC-22** (Teil „Liefert Reederei-Identität keinen Heimathafen, gilt Hafen 1“ und die Quelle des Heimathafens von Besitzer 1 aus `identitaet_lesen()`: offen, wartet auf den ADR-0005-Nachtrag zur Matrixzeile Investitionen → Identität; bis dahin gilt der Rückfall Hafen 1, der Spion-Test belegt den Lesepfad) GIVEN `IN-Welt` und `IN0`, WHEN eine neue Welt bei +0 entsteht, THEN hat Besitzer 1 Region 1 erschlossen, die Linie [1, 2] auf Stufe 0 (86 400 s) mit `quelle` 12 582 912 und danach genau einen K an Hafen 1 mit `quelle` 12 582 913, der ihr zugeteilt ist, und `kasse` 10 000 000 ohne Kaufzeile. Besitzer 2 (Heimathafen 5, im Test injiziert) hat Region 3, die Linie [5, 6] und einen K an Hafen 5. Keine Eingriffs-ID ist verbraucht, E ist 0, das Stilmaß ist 0 und „zu klein“. Liefert Reederei-Identität keinen Heimathafen, gilt für Besitzer 1 Hafen 1.
+- [x] **AC-23** GIVEN `IN-Gleich`, `IN-Gleich-90` beziehungsweise `IN-Solo`, WHEN der Startzustand von Besitzer 1 entsteht, THEN ist die Startlinie [1, 2], [1, 3] beziehungsweise nicht vorhanden. Im letzten Fall liegt der K unzugeteilt an Hafen 1, und E ist 0.
 
 ---
 
@@ -80,7 +80,7 @@ Story 001 hat den Startzustand als leere Regionsliste je Besitzer angelegt. Dies
 **Required evidence**:
 - Integration: `tests/integration/investitionen/investitionen_startzustand_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/integration/investitionen/investitionen_startzustand_test.gd` (9 Fälle), `investitionen_startzustand_host_test.gd` (echte Systeme)
 
 ---
 
@@ -88,3 +88,18 @@ Story 001 hat den Startzustand als leere Regionsliste je Besitzer angelegt. Dies
 
 - Depends on: `production/epics/investitionen/story-002-regeldaten-investitionen-laden-und-pruefen.md`, `production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md`, `production/epics/investitionen/story-004-doubles-fixtures-und-aufrufprotokoll.md`, `production/epics/identitaet/story-004-lesesicht-hausfarbe-hex-und-heimathafen-text.md`, `production/epics/liniennetz/story-007-linie-anlegen-wirkung.md`, `production/epics/schiffe/story-010-schiff-anlegen.md`, `production/epics/schiffe/story-015-zuteilen-ueberfuehrung-und-wendehafen.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`
 - Unlocks: `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/investitionen/story-008-linie-kaufen.md`, `production/epics/investitionen/story-010-lesesicht-und-kauf-vorpruefen.md`
+
+---
+
+## Completion Notes
+
+- `Investitionen.startzustand_anlegen` baut Regel 15 je Besitzer aufsteigend; `startzustand_verwerfen` leert die Regionen. Ohne Regeldaten, Weltdaten oder verdrahtete APIs bleibt es bei leeren Listen (Tests der Hülle).
+- `SchiffeApi.startzuteilung_setzen(besitzer, linie, soll)` ist bewusst NICHT `@abstract` (sieben Doubles anderer Epics würden sonst nicht laden); `SchiffeSystem.Aufrufe` leitet an `schiffszahl_teilwirkung`.
+- Konstruktor `Investitionen._init(..., heimathaefen)`; `HostSysteme.KI_HEIMATHAEFEN = {2: 5}` als Konstante, bis die KI-Regeldaten `ki_heimathaefen` liefern.
+- Heimathafen Besitzer 1: `lesesichten.sicht(&"identitaet") as IdentitaetLesesicht`, Rückfall 1. OFFEN: `Identitaet` hat keinen `lesesicht`-Hook und die Matrix kennt `investitionen>identitaet` nicht; in Produktion greift daher immer der Rückfall 1 (= `spieler_heimathafen` im MVP). Patch: `Identitaet.lesesicht(_register)` gibt `_lesesicht()` zurück.
+- Angepasst: `host_startweg_produktion_test.gd` (Flotte 2 K wegen Startschiff), Scan-Ausnahmeliste (`LiniennetzApi` für investitionen).
+- Review-Nachbesserung: `SchiffeSystem` und `Liniennetz` überschreiben `startzustand_verwerfen` (Abschnitt auf Anfangszustand). Nicht abgedeckt: Engpass und Fracht (Kai-Zuteilung, Wegplan) haben keinen eigenen Verwerf-Hook für den Startzustand; Hinweis an deren Verantwortliche.
+- `KI_HEIMATHAEFEN` bleibt Konstante mit TODO: die Regeldaten haben keinen KI-Abschnitt und keinen Lader; das wäre ein eigener Lader samt Prüfung (KI-Epic). Ersatzhafen nur bei Kollision, im MVP nie.
+- AC-22 Stilmaß: nur über `InvestitionenFormeln.hub_pm` (0, „zu klein“) geprüft; die Lesesicht folgt mit Story 010.
+- `startzuteilung_setzen` heißt so statt `schiffszahl_setzen` (Matrix), um die Kommandoart nicht zu überladen; der Basis-Stub meldet `push_error`.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: startzustand_verwerfen in SchiffeSystem und Liniennetz mit Test, AC-22 um Kasse, Eingriffszähler, Stilmaß und Host-Werte ergänzt, push_error im Basis-Stub, push_warning ohne LiniennetzApi. Offen: Heimathafen von Besitzer 1 aus identitaet_lesen() wartet auf den ADR-0005-Nachtrag zur Matrixzeile Investitionen → Identität (Entscheidung beim Nutzer; bis dahin Rückfall Hafen 1, im MVP korrekt). KI_HEIMATHAEFEN bleibt Host-Konstante bis zum KI-Abschnitt der Regeldaten (KI-Epic). Engpass und Fracht haben keinen eigenen Verwerf-Hook. Eigene Läufe grün: unit und integration investitionen, schiffe, liniennetz, unit simulationskern, integration host, integration identitaet.
