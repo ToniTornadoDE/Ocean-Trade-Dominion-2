@@ -1,5 +1,5 @@
 ## Web-Testszene des Gründungsblatts (Reederei-Identität Story 009, AC-1 bis AC-3). Route im Preset `Testbau`:
-## `?szene=gruendungsblatt` (Parameter: `fall=abbrechen` für das Blatt mit „Abbrechen“, `bewegung=reduziert`,
+## `?szene=gruendungsblatt` (Parameter: `fall=bestehende_welt` (auch `abbrechen`) oder `fall=laden_gescheitert` für das Blatt mit „Abbrechen“, `bewegung=reduziert`,
 ## `plattform=web` für die echte Texteingabe über `WebPlattform`, Story 014).
 ## Die Szene baut Daten, Hausfarben und Unicode-Tabellen aus den echten Dateien (das Blatt selbst baut nichts), stellt
 ## eine neutrale Fläche als Platzhalter für die Karte und die Abdeckung (Petrol 82 %) hinter das Blatt und öffnet es.
@@ -35,8 +35,11 @@ var _f0: int = 0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var suche: String = WebGeruest.startsuche
-	if WebGeruest.parameter(suche, "fall") == "abbrechen":
+	var fall_parameter: String = WebGeruest.parameter(suche, "fall")
+	if fall_parameter == "abbrechen" or fall_parameter == "bestehende_welt":
 		fall = GruendungsblattZustand.Fall.BESTEHENDE_WELT
+	elif fall_parameter == "laden_gescheitert":
+		fall = GruendungsblattZustand.Fall.LADEN_GESCHEITERT
 	if WebGeruest.parameter(suche, "bewegung") == "reduziert":
 		bewegung_reduziert = true
 	if plattform == null and WebGeruest.parameter(suche, "plattform") == "web" and OS.has_feature("web"):

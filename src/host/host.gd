@@ -292,6 +292,7 @@ var _fehler_senke: Callable = Callable()
 var _zufall_quelle: Callable = Callable()
 ## Vorgemerkte Gründung; `null`, wenn keine ansteht. Der nächste [method _process] gibt sie an den Kern.
 var _gruendung_vorgemerkt: Gruendung = null
+var _bestaetigungs_aufrufe: int = 0
 var _gruendung_offen: bool = false
 ## Der angemeldete Nachweis für die Quittung der Karte (ADR-0015 Lücke 3c); `null` ohne Anmeldung.
 var _nachweis_quittung: Object = null  # Duck-Typing bis nachweis/019, nicht über den NachweisPort (ADR-0015)
@@ -664,13 +665,24 @@ func sichtbarkeit_melden(sichtbar: bool) -> void:
 		_zeit.wechsel_melden()
 
 
+## Zahl der Aufrufe von [method gruendung_bestaetigen] (auch der abgelehnten); Tests prüfen damit, dass Abbrechen nie einen ruft.
+func bestaetigungs_aufrufe() -> int:
+	return _bestaetigungs_aufrufe
+
+
 ## Merkt die Gründung der Bestätigung im Gründungsblatt vor (ADR-0003, Key Interfaces). Der Host erzeugt
 ## den Welt-Seed und ruft zu Beginn des nächsten [method _process], vor [method Kern.bild],
 ## [method Kern.welt_gruenden]. Liefert `false`, wenn schon eine Gründung vorgemerkt oder offen ist,
 ## und vor [method verdrahten]; dann ändert sich nichts. Der Fehlerweg ist nur der Rückgabewert.
 ## Nur die Bestätigung ruft das; Abbrechen ruft es nie.
 func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int) -> bool:
+	_bestaetigungs_aufrufe += 1
 	if _kern == null or _gruendung_vorgemerkt != null or _gruendung_offen:
+		return false
+	# Ersetzt die neue Welt eine bestehende oder war das Laden gescheitert, beansprucht erst die Bestätigung im Streifen „Neue Welt“
+	# (GDD Reederei-Identität Regel 7). Den Streifen baut eine spätere Story; bis dahin gibt es in diesen Fällen keine Gründung.
+	if _start_ergebnis != null and _start_ergebnis.einstieg != null and not _start_ergebnis.einstieg.gruenden_erlaubt():
+		push_warning("Host: Gründung ohne Bestätigung im Streifen \"Neue Welt\" abgelehnt.")
 		return false
 	var g: Gruendung = Gruendung.new()
 	g.name = name
@@ -1091,7 +1103,7 @@ func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
 		push_error("Host: Das Gründungsblatt hat keine Daten.")
 		return
 	var zustand: GruendungsblattZustand = GruendungsblattZustand.new(e.gruendungsdaten, texte, e.unicode_tabellen,
-			GruendungsblattZustand.Fall.LEER)
+			e.einstieg.gruendungsfall())
 	var port: PlattformPort = _plattform if not (_plattform is DesktopPlattform) else null
 	var abdeckung: ColorRect = ColorRect.new()
 	abdeckung.name = "GruendungsblattAbdeckung"
@@ -1104,6 +1116,8 @@ func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
 	blatt.einrichten(zustand, texte, port)
 	blatt.gruenden_getippt.connect(func(p: GruendungsblattZustand.Parameter) -> void:
 		gruendung_bestaetigen(p.name, p.hausfarbe, p.heimathafen))
+	# Abbrechen ruft nie einen Dienst: der Einstieg stellt den Zustand davor wieder her (identitaet/011).
+	blatt.abbrechen_getippt.connect(e.einstieg.gruendung_abbrechen)
 	blatt.abgeglitten.connect(e.einstieg.gruendung_blatt_abgeglitten)
 	add_child(abdeckung)
 	add_child(blatt)

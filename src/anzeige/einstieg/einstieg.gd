@@ -49,6 +49,12 @@ var _welt_gescheitert: bool = false
 var _wartender_code: StringName = &""
 var _wartet_auf_anzeigeart: bool = false
 var _teil2_bedingung: Teil2Bedingung = null
+var _gruendungsfall: GruendungsblattZustand.Fall = GruendungsblattZustand.Fall.LEER
+var _rueck_bildschirm: Verteilung.Bildschirm = Verteilung.Bildschirm.KEINER
+var _rueck_zustand: StringName = &""
+var _rueck_uebernommen: bool = false
+var _rueck_blatt_weg: bool = false
+var _streifen_bestaetigt: bool = false
 
 ## Quelle von Tab oder App, `func() -> bool` (`true` in der App); der Host setzt sie aus der Anzeigeart des Spielstands.
 ## Gilt für das Ladeergebnis und überschreibt dann [member ist_app]. Ohne gültige Quelle bleibt [member ist_app].
@@ -199,6 +205,7 @@ func welt_angelegt(ergebnis: StringName) -> void:
 		_uebernehmen_pruefen()
 	elif ergebnis == &"gescheitert" and not _welt_gescheitert and _zustand != ZUSTAND_OHNE_SPEICHER:
 		_welt_gescheitert = true
+		_gruendungsfall = GruendungsblattZustand.Fall.LEER
 		_zustand = ZUSTAND_OHNE_SPEICHER
 		_sheet_offen = true
 		_folge_bildschirm = Verteilung.Bildschirm.LADEBILDSCHIRM
@@ -224,7 +231,76 @@ func gruendungsblatt_oeffnen() -> bool:
 	if not darf_gruendungsblatt_oeffnen():
 		return false
 	_sheet_offen = false
+	if _bildschirm != Verteilung.Bildschirm.GRUENDUNGSBLATT:
+		# Dieser Weg kennt keinen Abbrechen-Fall: ein übrig gebliebener Fall gäbe einen Knopf ohne Rückweg.
+		_gruendungsfall = GruendungsblattZustand.Fall.LEER
 	_bildschirm = Verteilung.Bildschirm.GRUENDUNGSBLATT
+	bildschirm_gewechselt.emit(_bildschirm)
+	return true
+
+
+## Der Fall, in dem das Gründungsblatt gerade öffnet oder steht (GDD Reederei-Identität Regel 2): `LEER` nach „leer“ (L2) und
+## in jedem Zustand ohne Blatt, `LADEN_GESCHEITERT` nach [method neue_welt_waehlen], `BESTEHENDE_WELT` nach
+## [method neue_welt_bei_bestehender_welt]. Der Host liest ihn beim Bau des Blatts; er ist beim Wechsel des Bildschirms schon gesetzt.
+func gruendungsfall() -> GruendungsblattZustand.Fall:
+	return _gruendungsfall
+
+
+## Der Spieler wählt in der Meldung des Spielstands (L4 bis L6) „neue Welt“: Zustand Gründung, das Blatt öffnet mit „Abbrechen“
+## ([constant GruendungsblattZustand.Fall.LADEN_GESCHEITERT]). Nichts wird geschrieben und kein Dienst gerufen. Liefert `false` und
+## ändert nichts, wenn keine Meldung mit dem Knopf „neue Welt“ steht (L7, Uhr-Rückfrage und jeder andere Bildschirm), bei offenem Sheet
+## und nach einem gescheiterten Schreiben.
+func neue_welt_waehlen() -> bool:
+	if _wahl == null or _sheet_offen or _welt_gescheitert or _uebernommen or _bildschirm != Verteilung.Bildschirm.MELDUNG \
+			or not _wahl.hat_knopf(&"neue_welt"):
+		return false
+	_gruendung_beginnen(GruendungsblattZustand.Fall.LADEN_GESCHEITERT)
+	return true
+
+
+## „Neue Welt“ bei gültiger Welt (GDD Reederei-Identität Regel 2, zweiter Fall): Zustand Gründung, das Blatt öffnet vor jeder
+## Bestätigung mit „Abbrechen“ ([constant GruendungsblattZustand.Fall.BESTEHENDE_WELT]). Das Menü, das den Aufruf auslöst, gehört
+## der Entscheidungs-Oberfläche. Liefert `false` und ändert nichts, wenn nicht die Karte mit einer Welt (Bereit oder Teil 1) steht.
+func neue_welt_bei_bestehender_welt() -> bool:
+	if _wahl == null or _sheet_offen or _welt_gescheitert or _bildschirm != Verteilung.Bildschirm.KARTE \
+			or (_zustand != ZUSTAND_BEREIT and _zustand != ZUSTAND_TEIL1):
+		return false
+	_gruendung_beginnen(GruendungsblattZustand.Fall.BESTEHENDE_WELT)
+	return true
+
+
+## Der Bestätigungsstreifen „Neue Welt“ von Spielstand (GDD Reederei-Identität Regel 7; UX-Spec `spielstand.md`, SP4) ist bestätigt.
+## Den Streifen baut eine spätere Story (Spielstand, Entscheidungs-Oberfläche); sie ruft das hier nach „Bestätigen“. Wirkt nur,
+## solange das Blatt in einem Fall mit Abbrechen steht ([method neue_welt_waehlen], [method neue_welt_bei_bestehender_welt]).
+## Liefert `false` und ändert nichts sonst.
+func neue_welt_streifen_bestaetigt() -> bool:
+	if _gruendungsfall == GruendungsblattZustand.Fall.LEER or _bildschirm != Verteilung.Bildschirm.GRUENDUNGSBLATT or _zustand != &"gruendung":
+		return false
+	_streifen_bestaetigt = true
+	return true
+
+
+## `true`, wenn „Reederei gründen“ die neue Generation beanspruchen darf: bei leerem Speicher (Fall `LEER`, die Bestätigung
+## ist der Tipp selbst) immer, in den Fällen mit Abbrechen nur nach [method neue_welt_streifen_bestaetigt], weil die neue Welt
+## dann eine bestehende ersetzt oder das Laden gescheitert war. Der Host fragt es vor `gruendung_bestaetigen`.
+func gruenden_erlaubt() -> bool:
+	return _gruendungsfall == GruendungsblattZustand.Fall.LEER or _streifen_bestaetigt
+
+
+## „Abbrechen“ auf dem Gründungsblatt (GDD Reederei-Identität Regel 7): der Zustand vor „neue Welt“ gilt wieder (Meldung mit
+## ihren Knöpfen oder die Karte mit der alten Welt). Der Einstieg ruft keinen Dienst; Plätze und Generation bleiben unberührt.
+## Liefert `false` und ändert nichts im Fall „leer“ (kein Abbrechen), nach der Bestätigung der Welt und nach einem gescheiterten Schreiben.
+func gruendung_abbrechen() -> bool:
+	if _gruendungsfall == GruendungsblattZustand.Fall.LEER or _bildschirm != Verteilung.Bildschirm.GRUENDUNGSBLATT \
+			or _zustand != &"gruendung" or _welt_ok or _welt_gescheitert or _uebernommen:
+		return false
+	_gruendungsfall = GruendungsblattZustand.Fall.LEER
+	_zustand = _rueck_zustand
+	_bildschirm = _rueck_bildschirm
+	_uebernommen = _rueck_uebernommen
+	_blatt_weg = _rueck_blatt_weg
+	_streifen_bestaetigt = false
+	zustand_gewechselt.emit(_zustand)
 	bildschirm_gewechselt.emit(_bildschirm)
 	return true
 
@@ -242,6 +318,24 @@ func teil2_bedingung_bauen(quellen: Teil2Quellen) -> Teil2Bedingung:
 	return _teil2_bedingung
 
 
+# Wechselt in die Gründung mit dem Fall; Fall und Rückweg stehen vor den Signalen, damit der Host das Blatt richtig baut.
+func _gruendung_beginnen(fall: GruendungsblattZustand.Fall) -> void:
+	_gruendungsfall = fall
+	_rueck_zustand = _zustand
+	_rueck_bildschirm = _bildschirm
+	# Die Übernahme einer früheren Gründung gilt nicht für die neue; Abbrechen stellt sie wieder her.
+	_rueck_uebernommen = _uebernommen
+	_rueck_blatt_weg = _blatt_weg
+	_streifen_bestaetigt = false
+	_uebernommen = false
+	_welt_ok = false
+	_blatt_weg = false
+	_zustand = &"gruendung"
+	_bildschirm = Verteilung.Bildschirm.GRUENDUNGSBLATT
+	zustand_gewechselt.emit(_zustand)
+	bildschirm_gewechselt.emit(_bildschirm)
+
+
 # Wechselt, sobald alle Bedingungen gelten; `true`, wenn der Zustand wechselte.
 func _uebernehmen_pruefen() -> bool:
 	if _wahl == null or not _live or _sheet_offen or _uebernommen or _welt_gescheitert:
@@ -251,6 +345,7 @@ func _uebernehmen_pruefen() -> bool:
 		if _bildschirm == Verteilung.Bildschirm.GRUENDUNGSBLATT and not _blatt_weg:
 			return false
 		_uebernommen = true
+		_gruendungsfall = GruendungsblattZustand.Fall.LEER
 		_zustand = ZUSTAND_OHNE_SPEICHER
 		_bildschirm = Verteilung.Bildschirm.KARTE
 		_hinweisband = _texte.hinweisband_ohne_speicher if _texte != null else ""
@@ -260,6 +355,7 @@ func _uebernehmen_pruefen() -> bool:
 	if _zustand != &"gruendung" or not _welt_ok or not _blatt_weg:
 		return false
 	_uebernommen = true
+	_gruendungsfall = GruendungsblattZustand.Fall.LEER
 	_bildschirm = Verteilung.Bildschirm.KARTE
 	if fortschritt != null and not fortschritt.teil1_fertig():
 		_zustand = ZUSTAND_TEIL1
