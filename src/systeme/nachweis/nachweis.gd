@@ -13,6 +13,9 @@ const SCHLUESSEL_AUFTRAEGE: StringName = &"auftraege"
 ## Rückgabe von [method naechste_grenze_s], wenn kein Fenster offen ist.
 const KEINE_GRENZE: int = -1
 
+## Rückgabe von [method eintrag_zustand] ohne Eintrag.
+const ZUSTAND_UNBEKANNT: int = -1
+
 ## Fehlerart beim FehlerPort, wenn beim Fertigstellen keine drei Stufen-Schwellen vorliegen.
 const ART_SCHWELLEN_FEHLEN: StringName = &"nachweis_schwellen_fehlen"
 ## Fehlerart beim FehlerPort, wenn die Quelle von `fenster_max_s` keine Ganzzahl ≥ 0 liefert (es entsteht kein Fenster).
@@ -267,6 +270,7 @@ func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtReg
 			break
 	if ziel != null:
 		ziel.sichern(_messen(sichten, t_ende))
+		ziel.zustand_anheben(NachweisZustand.Wert.WARTET)
 		_freigabe_pruefen(ziel)
 
 
@@ -348,9 +352,24 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	return auftraege
 
 
-## Story 010 ff.
-func kontrolle_gestartet(_t_z: int, _ohne_eingriff: int, _versuch: int) -> void:
-	return
+## Der Kern meldet den ersten gezählten Versuch eines Kontrollverlaufs (ADR-0015 Lücke 2a): Das Fenster [param t_z] rückt mit allen
+## Einträgen auf Wird gerechnet vor, aber erst ab Wartet (vorher, vor dem gesicherten Hauptwert, ignoriert der Nachweis den Aufruf).
+## Spätere Aufrufe (weitere Aufträge, neue Versuche), ein schon weiter gerücktes oder ein
+## unbekanntes Fenster ändern nichts; die Drosselung meldet nichts und lässt den Zustand daher stehen.
+func kontrolle_gestartet(t_z: int, _ohne_eingriff: int, _versuch: int) -> void:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster != null and fenster.zustand >= NachweisZustand.Wert.WARTET:
+		fenster.zustand_anheben(NachweisZustand.Wert.WIRD_GERECHNET)
+
+
+## Der Zustand des Eintrags zur Eingriffs-ID ([enum NachweisZustand.Wert]): der Zustand seines Fensters, Offen solange noch kein
+## Fenster geöffnet ist; [constant ZUSTAND_UNBEKANNT] ohne Eintrag (auch nach dem Verwerfen, dann ist der Eintrag entfallen).
+func eintrag_zustand(eingriff_id: int) -> int:
+	var eintrag: NachweisEintrag = eintrag_finden(eingriff_id)
+	if eintrag == null:
+		return ZUSTAND_UNBEKANNT
+	var fenster: NachweisFenster = fenster_zu(eintrag.t_z)
+	return fenster.zustand if fenster != null else NachweisZustand.Wert.OFFEN
 
 
 ## Story 018 (Einträge auf Gesehen werden Im Logbuch).
@@ -399,6 +418,7 @@ func haupt_entfaellt(t_z: int) -> void:
 	if fenster == null or fenster.ist_gesichert():
 		return
 	fenster.haupt_entfallen = true
+	fenster.zustand_anheben(NachweisZustand.Wert.WARTET)
 	_freigabe_pruefen(fenster)
 
 
@@ -492,6 +512,7 @@ func _freigabe_pruefen(fenster: NachweisFenster) -> void:
 	if fenster == null or fenster.freigegeben or not fenster.alle_auftraege_erledigt() or not fenster.ende_erreicht():
 		return
 	fenster.freigegeben = true
+	fenster.zustand_anheben(NachweisZustand.Wert.BEREIT)
 	for eintrag: NachweisEintrag in _eintraege:
 		if eintrag.t_z == fenster.t_z and fenster.kontrollgruende.has(eintrag.eingriff_id):
 			eintrag.grund = fenster.kontrollgruende[eintrag.eingriff_id]
@@ -504,6 +525,41 @@ func _freigabe_pruefen(fenster: NachweisFenster) -> void:
 			eintrag.fuer_trefferquote = false
 	if not fenster.wert_gueltig():
 		_wert_ungueltig_setzen(fenster)
+	fenster_begrenzen()
+
+
+## Story 018 (GDD Zeile 79, Regel 15, Edge Case „mehr als nachweis_fenster_max Fenster“): Gehalten werden höchstens `fenster_max()`
+## Fenster, gleich welchen Zustands. Sind es mehr, entfällt das älteste Fenster (kleinstes `t_z`) im Zustand Im Logbuch mit allen
+## Einträgen; es steht vorher auf Verworfen. Ein Fenster in einem früheren Zustand (Bereit, Gesehen, ...) wird nie verworfen: Das
+## Limit darf dann vorübergehend überschritten werden, bis Story 019 es auf Im Logbuch setzt und diese Methode wieder läuft.
+## Die Test-Messung (Epic Test-Messung) muss ihre Werte vorher übernommen haben. Ohne Stellschrauben gilt keine Grenze (nur Tests).
+func fenster_begrenzen() -> void:
+	if _stellschrauben == null:
+		return
+	while _fenster.size() > _stellschrauben.fenster_max():
+		var aeltestes: NachweisFenster = null
+		for f: NachweisFenster in _fenster:
+			if f.zustand == NachweisZustand.Wert.IM_LOGBUCH and (aeltestes == null or f.t_z < aeltestes.t_z):
+				aeltestes = f
+		if aeltestes == null:
+			return
+		_fenster_verwerfen(aeltestes)
+
+
+# Setzt das Fenster auf Verworfen und entfernt es mit seinen Einträgen, Plänen und offenen Paaren der Fensterdaten.
+func _fenster_verwerfen(fenster: NachweisFenster) -> void:
+	fenster.zustand_anheben(NachweisZustand.Wert.VERWORFEN)
+	_fenster.erase(fenster)
+	_plaene.erase(fenster.t_z)
+	var behalten: Array[NachweisEintrag] = []
+	for eintrag: NachweisEintrag in _eintraege:
+		if eintrag.t_z != fenster.t_z:
+			behalten.append(eintrag)
+	_eintraege = behalten
+	var offen: Array = _fensterdaten[SCHLUESSEL_AUFTRAEGE] as Array
+	for i: int in range(offen.size() - 1, -1, -1):
+		if (offen[i] as Array)[0] == fenster.t_z:
+			offen.remove_at(i)
 
 
 # Story 014: Ist eine Messung des Fensters ungültig, lauten alle Einträge des Fensters ohne früheren Grund „nicht ermittelt“ mit

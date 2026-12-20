@@ -30,6 +30,12 @@ var kontrollgruende: Dictionary[int, StringName] = {}
 var haupt_entfallen: bool = false
 ## Wahr, sobald alle Aufträge fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse sichtbar sind.
 var freigegeben: bool = false
+## Zustand aller Einträge des Fensters (Story 018, [enum NachweisZustand.Wert]). Invariante: Alle Einträge eines Fensters teilen
+## ihn, weil jeder Übergang das ganze Fenster trifft (ADR-0015 Lücke 2a: `kontrolle_gestartet` meldet je Fenster). Doku-Abweichung zu
+## TR-nachweis-006 („Zustandsautomat je Eintrag“): Der Automat läuft je Fenster, der Eintrag liest ihn nur. Er läuft nur vorwärts.
+var zustand: int = NachweisZustand.Wert.OFFEN
+## Alle Zustände, die das Fenster durchlaufen hat, in Reihenfolge (beginnt mit Offen); belegt, dass keiner ausgelassen wurde.
+var zustandsfolge: Array[int] = [NachweisZustand.Wert.OFFEN]
 
 
 ## Legt das Fenster an; [param p_zwischen] sind die am Zwischenstand gelesenen Werte.
@@ -38,6 +44,18 @@ func _init(p_t_z: int, p_log_index: int, p_max_s: int, p_zwischen: Messwerte) ->
 	log_index = p_log_index
 	max_s = p_max_s
 	zwischen = p_zwischen
+
+
+## Rückt den Zustand bis [param ziel] vor, Schritt für Schritt: Jeder Zwischenzustand wird durchlaufen und steht in
+## [member zustandsfolge]. Ein Ziel auf oder vor dem aktuellen Zustand ändert nichts (kein Rücksprung). Liefert wahr bei Wirkung.
+func zustand_anheben(ziel: int) -> bool:
+	var bis: int = NachweisZustand.vorruecken_bis(zustand, ziel)
+	if bis == zustand:
+		return false
+	while zustand < bis:
+		zustand = NachweisZustand.naechster(zustand)
+		zustandsfolge.append(zustand)
+	return true
 
 
 ## Wahr, wenn ein festes Ende feststeht (aus Zielzeit oder Form (b)); `t_z + max_s` gilt nicht als fest.
