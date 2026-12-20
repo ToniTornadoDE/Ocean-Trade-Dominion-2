@@ -1700,7 +1700,7 @@ func _zustand_uebernehmen(stand: LadeStand) -> void:
 func _nachweis_nach_laden(stand: LadeStand, gewechselt: bool, alte_verwaltung: KontrollVerwaltung,
 		behalten: bool) -> void:
 	if gewechselt:
-		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis)
+		RegelWechsel.auftraege_verwerfen(alte_verwaltung, _nachweis, stand.fensterdaten)
 	elif _nachweis != null:
 		if stand.fensterdaten != null or not behalten:
 			_nachweis.zuruecksetzen(stand.fensterdaten)

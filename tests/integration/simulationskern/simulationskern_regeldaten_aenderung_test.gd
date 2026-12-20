@@ -206,12 +206,14 @@ func test_gleiche_regeldaten_geben_die_fensterdaten_an_den_nachweis() -> void:
 	assert_array(_nachweis.zuruecksetzungen).is_equal([{"t_z": 30}])
 
 
-# AC-B5 (b): geänderte Version setzt mit null zurück, auch wenn Fensterdaten im Stand stehen.
-func test_geaenderte_regeldaten_setzen_den_nachweis_mit_null_zurueck() -> void:
+# AC-B5 (b), geändert durch nachweis/028 (2026-12-20): Auch eine geänderte Version gibt die Fensterdaten weiter.
+# Freigegebene Fenster behalten ihre Ergebnisse, offene Aufträge meldet der Kern danach als „nicht ermittelt“
+# (ADR-0006: nach dem Laden `zuruecksetzen(fensterdaten)`; Nachweis Regel 12).
+func test_geaenderte_regeldaten_geben_die_fensterdaten_an_den_nachweis() -> void:
 	var stand: LadeStand = _stand(1)
 	stand.fensterdaten = {"t_z": 30}
 	_laden(stand)
-	assert_array(_nachweis.zuruecksetzungen).is_equal([null])
+	assert_array(_nachweis.zuruecksetzungen).is_equal([{"t_z": 30}])
 
 
 # AC-B5 (c): ein verworfenes Kommando nennt das t_z seines Fensters (erster Eingriff), nicht den Zeitstempel.

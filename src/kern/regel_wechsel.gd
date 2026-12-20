@@ -34,13 +34,16 @@ static func schlange_neu(alt: EreignisWarteschlange, phasen: Dictionary) -> Erei
 
 
 ## Beendet jeden offenen Auftrag aus [param verwaltung] als "nicht ermittelt" mit [constant GRUND].
-## Zuerst setzt der Kern die Fensterdaten des Nachweises zurück ([method NachweisPort.zuruecksetzen] mit null),
+## Zuerst setzt der Kern die Fensterdaten des Nachweises auf den geladenen Stand [param fensterdaten]
+## ([method NachweisPort.zuruecksetzen]; null bei einem Platz ohne Fensterdaten), damit Einträge und freigegebene
+## Fenster bleiben (GDD nachweis AC-59, Story nachweis/028),
 ## danach meldet er je Auftrag in Rechenfolge [method NachweisPort.kontrolle_nicht_ermittelt]. Zwischenstände
 ## bestehen nach dem Laden nicht mehr, weil der Kern seine Teile neu baut. [param verwaltung] und [param nachweis]
 ## dürfen null sein. Gibt die Zahl der verworfenen Aufträge zurück.
-static func auftraege_verwerfen(verwaltung: KontrollVerwaltung, nachweis: NachweisPort) -> int:
+static func auftraege_verwerfen(verwaltung: KontrollVerwaltung, nachweis: NachweisPort,
+		fensterdaten: Variant = null) -> int:
 	if nachweis != null:
-		nachweis.zuruecksetzen(null)
+		nachweis.zuruecksetzen(fensterdaten)
 	if verwaltung == null:
 		return 0
 	var anzahl: int = 0

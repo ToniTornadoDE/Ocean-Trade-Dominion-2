@@ -134,3 +134,7 @@
 - Fremder Test angepasst: `spielstand_abschnitt_kern_test.gd` `_stand_aus` setzt jetzt `regeldaten_version`; vorher lag die Version unter der des Kerns und löste mit Phasen aus Regeldaten ein Neuschlüsseln aus.
 - `TestNachweis.zuruecksetzungen` und `SzFabrik._regeldaten_in` (Phasen an `Regeldaten`) ergänzt.
 
+
+### Nachtrag Koordinator, 2026-12-20 (nachweis/028)
+
+AC-B5 (b) ist geändert: Auch bei geänderten Regeldaten gibt der Kern die geladenen Fensterdaten an den Nachweis (`zuruecksetzen(fensterdaten)`, wie ADR-0006 es nach dem Laden vorsieht), danach meldet er die offenen Aufträge als „nicht ermittelt“. Mit `null` gingen freigegebene Fenster und der Eintrag des verworfenen Auftrags verloren. Test: `test_geaenderte_regeldaten_geben_die_fensterdaten_an_den_nachweis`.
