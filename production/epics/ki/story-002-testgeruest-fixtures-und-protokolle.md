@@ -1,7 +1,7 @@
 # Story 002: Testgerüst: Fixture `KI-Welt`, Regeldaten `KI0`, `KI-Double`, Protokolle und Szenarien
 
 > **Epic**: KI-Reederei
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
@@ -34,9 +34,9 @@ Alle späteren Stories dieses Epics prüfen gegen dieselbe Welt, dieselben Regel
 
 *Aus den Testvoraussetzungen (Z.439–451), ohne eigene GDD-AC-Nummer:*
 
-- [ ] **TV-1** Fixture `KI-Welt` unter `tests/fixtures/ki-reederei/`: 6 Regionen, Häfen 1 bis 12 (Region r hat 2r − 1 und 2r), Distanzen genau nach Z.441 (d(5, 6) 100, d(1, 2) 65, d(5, 1) 150 … d(5, 12) 1000, sonst 300); Regeldaten `KI0` (Z.442) und `IN0` mit `rahmen_pm` 500 und den Weltdaten aus Z.443; ein Test liest jeden dieser Werte zurück.
-- [ ] **TV-2** `KI-Double` gibt zu vorgegebenen Sekunden Kommandos als Besitzer 2 neben der echten KI; Aufrufprotokoll (`kommando_pruefen`, `kauf_vorpruefen` je Zug), Leseprotokoll (jeder Lesesicht-Zugriff der KI mit Besitzer-Parameter) und Zufallsprotokoll (jeder `zufall_wert` mit Quelle und Ereignisart) zeichnen auf; je ein Test zeigt, dass ein bekannter Aufruf genau einmal erscheint.
-- [ ] **TV-3** Szenarien `KI-Kette` (Z.450: `region_erschliessen(4)` bei +100, `takt_setzen(20 971 520, 2)` bei +200, Seam bei +300 mit `kasse` 30 000 000 und Welt-Ladung 70 TEU 7 → 5 und 50 TEU 5 → 7) und `KI-Lauf` (8 Tage, fester `welt_seed`, ohne Kommandos von Besitzer 1) sind als Fabrikfunktionen abrufbar; zwei Aufbauten mit gleichen Parametern ergeben dieselbe Prüfsumme P.
+- [x] **TV-1** Fixture `KI-Welt` unter `tests/fixtures/ki-reederei/`: 6 Regionen, Häfen 1 bis 12 (Region r hat 2r − 1 und 2r), Distanzen genau nach Z.441 (d(5, 6) 100, d(1, 2) 65, d(5, 1) 150 … d(5, 12) 1000, sonst 300); Regeldaten `KI0` (Z.442) und `IN0` mit `rahmen_pm` 500 und den Weltdaten aus Z.443; ein Test liest jeden dieser Werte zurück.
+- [x] **TV-2** `KI-Double` gibt zu vorgegebenen Sekunden Kommandos als Besitzer 2 neben der echten KI; Aufrufprotokoll (`kommando_pruefen`, `kauf_vorpruefen` je Zug), Leseprotokoll (jeder Lesesicht-Zugriff der KI mit Besitzer-Parameter) und Zufallsprotokoll (jeder `zufall_wert` mit Quelle und Ereignisart) zeichnen auf; je ein Test zeigt, dass ein bekannter Aufruf genau einmal erscheint.
+- [x] **TV-3** Szenarien `KI-Kette` (Z.450: `region_erschliessen(4)` bei +100, `takt_setzen(20 971 520, 2)` bei +200, Seam bei +300 mit `kasse` 30 000 000 und Welt-Ladung 70 TEU 7 → 5 und 50 TEU 5 → 7) und `KI-Lauf` (8 Tage, fester `welt_seed`, ohne Kommandos von Besitzer 1) sind als Fabrikfunktionen abrufbar; zwei Aufbauten mit gleichen Parametern ergeben dieselbe Prüfsumme P.
 
 ---
 
@@ -76,7 +76,7 @@ Alle späteren Stories dieses Epics prüfen gegen dieselbe Welt, dieselben Regel
 **Required evidence**:
 - Logic: `tests/unit/ki/ki_testgeruest_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün: `tests/unit/ki/ki_testgeruest_test.gd` (9 Fälle), `tests/integration/ki/ki_testgeruest_kern_test.gd` (5 Fälle)
 
 ---
 
@@ -84,3 +84,13 @@ Alle späteren Stories dieses Epics prüfen gegen dieselbe Welt, dieselben Regel
 
 - Depends on: `production/epics/ki/story-001-modulhuelle-abschnitt-und-startzustand.md`, `production/epics/investitionen/story-004-doubles-fixtures-und-aufrufprotokoll.md`, `production/epics/fracht/story-005-testgeruest-fixtures-und-doubles.md`, `production/epics/engpass/story-004-testgeruest-fixtures-und-doubles.md`, `production/epics/liniennetz/story-024-sr-double-und-szenario-lt.md`
 - Unlocks: alle Stories 003 bis 018 dieses Epics
+
+---
+
+## Completion Notes
+
+- Belege: TV-1 `test_tv1_*` (Unit: Konstanten; Integration: Datei lädt gültig, 66 Distanzen und Häfen/Regionen aus der Datei gegen `KiWelt`, KI0/IN0-Werte aus der Datei). TV-2 `test_tv2_*` (Aufruf-, Lese-, Zufallsprotokoll, KI-Double je Zugriff genau einmal). TV-3 `test_tv3_*` (Form beider Szenarien; Integration: zweimal gleiche Prüfsumme P für `KI-Kette` 400 s und `KI-Lauf` 1 Tag).
+- Abweichungen: `KiDouble` ist ein Treiber ohne Fachsystem (belegt nicht die Stelle `ki`; Kommandos über den KommandoDienst). Rücklesen und P-Vergleich liegen in `tests/integration/ki/ki_testgeruest_kern_test.gd` (Dateizugriff, echter Kern). Fixture bleibt unter `tests/fixtures/ki-reederei/` (Story gegen ADR-0005 §14).
+- `regeldaten_ki0.json`: Basis `regeldaten_in_welt.json` (gleich `IN0` bis auf `welt`), Distanzen und Abschnitt `ki` ergänzt, Abdrücke neu gerechnet. Der Abschnitt `ki` (Form von `ki_heimathaefen` als Liste von {besitzer, hafen}) ist eine eigene Festlegung; der Lader liest ihn noch nicht.
+- Offen: voller 8-Tage-Lauf von `KI-Lauf` nur 1 Tag geprüft; Zufallsprotokoll hat keine Einhängestelle in der Zuglogik (ab Story 004); Konto von Besitzer 2 für `kasse_setzen` im Kern ist bestätigt (Seam gelang).
+- Abschluss (Koordinator, 2026-12-20): ohne unabhängiges Review (Limit des Nutzers, Story nur Testgerüst). Fixture-Pfad tests/fixtures/ki-reederei/ wie in der Story (ADR-0005 §14 nennt tests/fixtures/ki/). Form von ki_heimathaefen in regeldaten_ki0.json ist vorläufig, ki/003 bestätigt sie. KI-Lauf nur über 1 Tag auf gleiche Prüfsumme geprüft. Eigene Läufe grün: tests/unit/ki, tests/integration/ki.

@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/ki-reederei.md
 > **Architecture Module**: `src/systeme/ki/` (Feature-Fachsystem KI-Reederei)
 > **Status**: Ready
-> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 1 Complete, 17 Ready (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
+> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 2 Complete (001, 002), 16 Ready (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -56,7 +56,7 @@ Keine.
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Modulhülle `KiReederei`, Abschnitt `ki` v1 und Startzustand](story-001-modulhuelle-abschnitt-und-startzustand.md) | Integration | Complete | ADR-0002, ADR-0005 |
-| 002 | [Testgerüst: Fixture `KI-Welt`, Regeldaten `KI0`, `KI-Double`, Protokolle und Szenarien](story-002-testgeruest-fixtures-und-protokolle.md) | Logic | Ready | ADR-0005, ADR-0008 |
+| 002 | [Testgerüst: Fixture `KI-Welt`, Regeldaten `KI0`, `KI-Double`, Protokolle und Szenarien](story-002-testgeruest-fixtures-und-protokolle.md) | Logic | Complete | ADR-0005, ADR-0008 |
 | 003 | [Regeldaten-Abschnitt `ki`: Laden, Ladeprüfung und Heimathafen aus den Daten](story-003-regeldaten-ki-ladepruefung-und-heimathafen.md) | Logic | Ready | ADR-0004, ADR-0005, ADR-0011 |
 | 004 | [Ereignis `ki_zug`: erster Zug, Takt, Phase 60 und Reihenfolge mehrerer KI](story-004-ereignis-ki-zug-und-takt.md) | Logic | Ready | ADR-0001, ADR-0005 |
 | 005 | [Lesezugriffe und Lagebild des Zugs](story-005-lesezugriffe-und-lagebild.md) | Logic | Ready | ADR-0005, ADR-0008 |
