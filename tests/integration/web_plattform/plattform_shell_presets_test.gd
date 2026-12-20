@@ -1,0 +1,113 @@
+## Web-Plattform Story 002: eigene HTML-Shell `web/shell.html` und `html/custom_html_shell` in allen Web-Presets
+## (ADR-0009 §1, ADR-0003 §1; AC-1 bis AC-3). Liest `export_presets.cfg` und die Shell als Text. Der Browser-Teil (AC-4)
+## läuft über das Playwright-Plugin und liegt in `production/qa/evidence/web-plattform-002-evidence.md`.
+extends GdUnitTestSuite
+
+const PRESETS_PFAD: String = "res://export_presets.cfg"
+const SHELL_PFAD: String = "res://web/shell.html"
+const SHELL_ERWARTET: String = "res://web/shell.html"
+const VIEWPORT_META: String = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">'
+const PLATZHALTER: PackedStringArray = [
+	"$GODOT_PROJECT_NAME", "$GODOT_SPLASH_COLOR", "$GODOT_HEAD_INCLUDE", "$GODOT_SPLASH_CLASSES", "$GODOT_SPLASH",
+	"$GODOT_URL", "$GODOT_CONFIG", "$GODOT_THREADS_ENABLED",
+]
+const PRESET_NAMEN: PackedStringArray = ["Spieler", "Messbau", "Testbau"]
+const SKRIPT_GRENZE_BYTES: int = 10 * 1024
+
+
+func _shell() -> String:
+	return FileAccess.get_file_as_string(SHELL_PFAD)
+
+
+## Der Inhalt des Inline-Skripts `otdPlattform`, vom Marker bis zum schließenden Skript-Tag.
+func _plattform_skript() -> String:
+	var shell: String = _shell()
+	var anfang: int = shell.find("<script id=\"otd-plattform\">")
+	assert_int(anfang).is_greater_equal(0)
+	var ende: int = shell.find("</script>", anfang)
+	assert_int(ende).is_greater(anfang)
+	return shell.substr(anfang, ende - anfang)
+
+
+func _web_presets() -> Array[Dictionary]:
+	var cfg: ConfigFile = ConfigFile.new()
+	assert_int(cfg.load(PRESETS_PFAD)).is_equal(OK)
+	var ergebnis: Array[Dictionary] = []
+	for abschnitt: String in cfg.get_sections():
+		if abschnitt.ends_with(".options") or cfg.get_value(abschnitt, "platform", "") != "Web":
+			continue
+		ergebnis.append({
+			"name": cfg.get_value(abschnitt, "name", ""),
+			"optionen": cfg.get_value(abschnitt + ".options", "html/custom_html_shell", "<fehlt>"),
+			"tastatur": cfg.get_value(abschnitt + ".options", "html/experimental_virtual_keyboard", "<fehlt>"),
+		})
+	return ergebnis
+
+
+func test_shell_datei_existiert() -> void:
+	assert_bool(FileAccess.file_exists(SHELL_PFAD)).is_true()
+
+
+func test_viewport_meta_genau_einmal_und_wortgleich() -> void:
+	var shell: String = _shell()
+	assert_int(shell.count(VIEWPORT_META)).is_equal(1)
+	assert_int(shell.count('name="viewport"')).is_equal(1)
+
+
+func test_alle_platzhalter_der_standard_shell_bleiben() -> void:
+	var shell: String = _shell()
+	for platzhalter: String in PLATZHALTER:
+		assert_bool(shell.contains(platzhalter)).override_failure_message("Platzhalter fehlt: " + platzhalter).is_true()
+
+
+func test_kopf_kommentar_nennt_quellversion_und_abgleich() -> void:
+	var shell: String = _shell()
+	var kopf: String = shell.substr(0, shell.find("<html"))
+	assert_bool(kopf.contains("4.7.2")).is_true()
+	assert_bool(kopf.contains("godot.html")).is_true()
+	assert_bool(kopf.to_lower().contains("abgleich")).is_true()
+
+
+func test_plattform_skript_schuetzt_gegen_doppeltes_laden() -> void:
+	var skript: String = _plattform_skript()
+	assert_bool(skript.contains("(function")).is_true()
+	assert_bool(skript.contains("if (window.otdPlattform)")).is_true()
+	assert_bool(skript.find("if (window.otdPlattform)") < skript.find("window.otdPlattform =")).is_true()
+	assert_int(skript.count("window.otdPlattform =")).is_equal(1)
+
+
+func test_plattform_skript_laeuft_vor_dem_start_der_engine() -> void:
+	var shell: String = _shell()
+	var skript_pos: int = shell.find("<script id=\"otd-plattform\">")
+	assert_int(skript_pos).is_greater_equal(0)
+	assert_bool(skript_pos < shell.find("$GODOT_URL")).is_true()
+	assert_bool(skript_pos < shell.find("engine.startGame")).is_true()
+
+
+func test_plattform_skript_bietet_callback_anmeldung_und_bleibt_klein() -> void:
+	var skript: String = _plattform_skript()
+	assert_bool(skript.contains("rueckrufSetzen")).is_true()
+	assert_bool(skript.contains("melden")).is_true()
+	assert_int(skript.to_utf8_buffer().size()).is_less(SKRIPT_GRENZE_BYTES)
+
+
+func test_plattform_skript_enthaelt_keine_browser_teile_spaeterer_stories() -> void:
+	var skript: String = _plattform_skript()
+	for verboten: String in ["visualViewport", "addEventListener", "gesturestart", "popstate", "createElement", "matchMedia"]:
+		assert_bool(skript.contains(verboten)).override_failure_message("Gehört nicht in Story 002: " + verboten).is_false()
+
+
+func test_alle_drei_web_presets_nutzen_die_eigene_shell() -> void:
+	var presets: Array[Dictionary] = _web_presets()
+	assert_int(presets.size()).is_equal(3)
+	var namen: PackedStringArray = PackedStringArray()
+	for preset: Dictionary in presets:
+		namen.append(preset["name"])
+		assert_str(preset["optionen"]).is_equal(SHELL_ERWARTET)
+	for erwartet: String in PRESET_NAMEN:
+		assert_bool(namen.has(erwartet)).is_true()
+
+
+func test_virtuelle_tastatur_bleibt_in_allen_web_presets_aus() -> void:
+	for preset: Dictionary in _web_presets():
+		assert_bool(preset["tastatur"] == false).override_failure_message("Preset " + str(preset["name"])).is_true()

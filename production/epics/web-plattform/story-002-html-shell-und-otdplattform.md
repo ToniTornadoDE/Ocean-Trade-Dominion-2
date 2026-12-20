@@ -1,12 +1,12 @@
 # Story 002: Eigene HTML-Shell `web/shell.html` mit Gerüst `otdPlattform` in allen Web-Presets
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag, mit Export und Browser-Lauf)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt durch technical-director nach dem Format von `/create-stories`)
+> **Last Updated**: 2026-12-20 (Umsetzung AC-1 bis AC-3 durch Dev-Bahn H; AC-4 Browser-Lauf durch den Koordinator)
 
 ## Context
 
@@ -32,10 +32,10 @@ Die Web-Presets nutzen heute die Standard-Shell von Godot (`html/custom_html_she
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Shell.** `web/shell.html` ist eine Kopie der Standard-Shell `godot.html` aus den Exportvorlagen 4.7.2 (`web_nothreads_release.zip`). Abweichungen gibt es nur an zwei Stellen. Das Viewport-Meta lautet genau `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">`. Dazu kommt das Inline-Skript `otdPlattform`. Alle Platzhalter der Standard-Shell bleiben erhalten, ausdrücklich `$GODOT_HEAD_INCLUDE` und `$GODOT_CONFIG`. Ein Kommentar am Kopf nennt die Quellversion 4.7.2 und den Pflichtabgleich bei jeder Engine-Aktualisierung.
-- [ ] **AC-2 Gerüst `otdPlattform`.** Das Inline-Skript ist eine IIFE und kehrt sofort zurück, wenn `window.otdPlattform` schon besteht. Es legt `window.otdPlattform` einmal an und läuft vor dem Start der Engine. Es bietet einen Weg, einen Callback aus GDScript anzumelden, über den spätere Teile Rohwerte in CSS-Pixeln melden. Es enthält noch keinen Browser-Teil aus §3 bis §12. Das Skript bleibt unter 10 KB.
-- [ ] **AC-3 Presets.** Alle drei Web-Presets in `export_presets.cfg` (Spieler, Messbau, Testbau) tragen `html/custom_html_shell="res://web/shell.html"`. `html/experimental_virtual_keyboard=false` bleibt in allen dreien unverändert. Ein Integrationstest liest `export_presets.cfg` und `web/shell.html` und prüft Pfad, Tastatur-Option, Viewport-Meta, beide Platzhalter und den Schutz gegen doppeltes Laden.
-- [ ] **AC-4 Browser-Lauf.** Der Web-Build (Testbau-Preset) startet im Chromium (Playwright-Plugin, 390×844) mit der neuen Shell wie vorher. Im Browser gilt: Das Viewport-Meta enthält `viewport-fit=cover`, `window.otdPlattform` ist genau einmal angelegt, und die Konsole zeigt keinen neuen Fehler gegenüber dem Lauf mit der Standard-Shell. Screenshot und Konsolenauszug liegen in `production/qa/evidence/`.
+- [x] **AC-1 Shell.** `web/shell.html` ist eine Kopie der Standard-Shell `godot.html` aus den Exportvorlagen 4.7.2 (`web_nothreads_release.zip`). Abweichungen gibt es nur an zwei Stellen. Das Viewport-Meta lautet genau `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">`. Dazu kommt das Inline-Skript `otdPlattform`. Alle Platzhalter der Standard-Shell bleiben erhalten, ausdrücklich `$GODOT_HEAD_INCLUDE` und `$GODOT_CONFIG`. Ein Kommentar am Kopf nennt die Quellversion 4.7.2 und den Pflichtabgleich bei jeder Engine-Aktualisierung.
+- [x] **AC-2 Gerüst `otdPlattform`.** Das Inline-Skript ist eine IIFE und kehrt sofort zurück, wenn `window.otdPlattform` schon besteht. Es legt `window.otdPlattform` einmal an und läuft vor dem Start der Engine. Es bietet einen Weg, einen Callback aus GDScript anzumelden, über den spätere Teile Rohwerte in CSS-Pixeln melden. Es enthält noch keinen Browser-Teil aus §3 bis §12. Das Skript bleibt unter 10 KB.
+- [x] **AC-3 Presets.** Alle drei Web-Presets in `export_presets.cfg` (Spieler, Messbau, Testbau) tragen `html/custom_html_shell="res://web/shell.html"`. `html/experimental_virtual_keyboard=false` bleibt in allen dreien unverändert. Ein Integrationstest liest `export_presets.cfg` und `web/shell.html` und prüft Pfad, Tastatur-Option, Viewport-Meta, beide Platzhalter und den Schutz gegen doppeltes Laden.
+- [x] **AC-4 Browser-Lauf.** Der Web-Build (Testbau-Preset) startet im Chromium (Playwright-Plugin, 390×844) mit der neuen Shell wie vorher. Im Browser gilt: Das Viewport-Meta enthält `viewport-fit=cover`, `window.otdPlattform` ist genau einmal angelegt, und die Konsole zeigt keinen neuen Fehler gegenüber dem Lauf mit der Standard-Shell. Screenshot und Konsolenauszug liegen in `production/qa/evidence/`.
 
 ---
 
@@ -79,7 +79,7 @@ Die Web-Presets nutzen heute die Standard-Shell von Godot (`html/custom_html_she
 - Integration: `tests/integration/web_plattform/plattform_shell_presets_test.gd` — muss existieren und grün sein
 - Browser-Lauf: Screenshot und Konsolenauszug in `production/qa/evidence/web-plattform-002-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Integrationstest grün (10 Fälle); [x] Browser-Lauf AC-4 im Chromium durch den Koordinator (siehe Evidenz-Datei)
 
 ---
 
@@ -87,3 +87,13 @@ Die Web-Presets nutzen heute die Standard-Shell von Godot (`html/custom_html_she
 
 - Depends on: None
 - Unlocks: `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`, `production/epics/web-plattform/story-004-schriftfaktor.md`
+
+---
+
+## Completion Notes
+
+- Umgesetzt: `web/shell.html` (Kopie von `godot.html` 4.7.2, diff nur Kopfkommentar, Viewport-Meta, Inline-Skript), `export_presets.cfg` (3 Presets), `tests/integration/web_plattform/plattform_shell_presets_test.gd` (10 Fälle, grün).
+- Skript `otdPlattform` steht nach `$GODOT_HEAD_INCLUDE` im Kopf, vor `$GODOT_URL` und `engine.startGame`. API: `rueckrufSetzen(funktion)`, `melden(art, werte)` (ruft den Rückruf mit einem Array `[art, werte]`).
+- Export Testbau mit der neuen Shell läuft durch; `index.html` enthält das Skript genau einmal.
+- AC-4: Die Dev-Bahn hatte kein Playwright-Plugin; den Browser-Lauf hat der Koordinator am 2026-12-20 im Chromium ausgeführt (Evidenz: `production/qa/evidence/web-plattform-002-evidence.md`, Screenshot `web-plattform-002-chromium.png`, Konsolenauszug `web-plattform-002-konsole.txt`). Kein neuer Konsolenfehler gegenüber der Standard-Shell.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED nur wegen widersprüchlicher Angaben zu AC-4 in Evidenz und Story; bereinigt, Konsolenauszug abgelegt. Code ohne Befund (Diff gegen die Standard-Shell 4.7.2: nur Kopfkommentar, Viewport-Meta, Skript). Integrationstest 10/10 grün.

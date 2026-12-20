@@ -1,0 +1,4 @@
+[     651ms] [LOG] Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org @ http://127.0.0.1:8761/index.js:452
+[     908ms] [LOG] OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL @ http://127.0.0.1:8761/index.js:452
+[    1076ms] [LOG] Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support. @ http://127.0.0.1:8761/index.js:452
+[    1152ms] [LOG] Testgerüst bereit @ http://127.0.0.1:8761/index.js:452
