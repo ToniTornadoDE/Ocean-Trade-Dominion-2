@@ -4,7 +4,7 @@
 > **GDD**: keines; Anforderungen aus `design/gdd/simulationskern.md` (Uhr, Scheibenbudget, Sichtbarkeit) und ADR-0003
 > **Architecture Module**: `src/host/` (Host)
 > **Status**: Ready
-> **Stories**: 28 stories (27 Complete, 1 Ready; Stand 2026-12-20, 028 nach ADR-0015 angelegt; siehe Tabelle „Stories“ unten)
+> **Stories**: 28 stories (28 Complete; Stand 2026-12-20, 028 nach ADR-0015 angelegt; siehe Tabelle „Stories“ unten)
 
 ## Overview
 
@@ -74,7 +74,7 @@ Erledigte Klarstellung: Beim Verstecken ruft der Host `Kern.sichtbarkeit_setzen(
 | 025 | Wirtschaft im Host anmelden und verdrahten | Integration | Complete | ADR-0005 |
 | 026 | Spielstart mit echten Systemen und echten Regeldaten | Integration | Complete | ADR-0003, ADR-0005 |
 | 027 | Messbau lädt Klasse-B-Werte und baut die Kostensonde | Integration | Complete | ADR-0003, ADR-0001, ADR-0008 |
-| 028 | Host leitet `nachweis_folge_begonnen` weiter und bindet `gesehen` an den Einstieg | Integration | Ready | ADR-0015, ADR-0007 |
+| 028 | Host leitet `nachweis_folge_begonnen` weiter und bindet `gesehen` an den Einstieg | Integration | Complete | ADR-0015, ADR-0007 |
 
 ## Definition of Done
 

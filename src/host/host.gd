@@ -277,6 +277,10 @@ var _zufall_quelle: Callable = Callable()
 ## Vorgemerkte Gründung; `null`, wenn keine ansteht. Der nächste [method _process] gibt sie an den Kern.
 var _gruendung_vorgemerkt: Gruendung = null
 var _gruendung_offen: bool = false
+## Der angemeldete Nachweis für die Quittung der Karte (ADR-0015 Lücke 3c); `null` ohne Anmeldung.
+var _nachweis_quittung: Object = null  # Duck-Typing bis nachweis/019, nicht über den NachweisPort (ADR-0015)
+## Startbedingung von Teil 2, an die der Host `gesehen` des Nachweises bindet (einstieg/009); `null` bis zum Setzen.
+var _teil2_bedingung: Teil2Bedingung = null
 var _live_gemeldet: bool = false
 var _zeit: HostSichtbareZeit = null
 var _spielstand: Spielstand = null
@@ -547,6 +551,7 @@ func nachweis_anmelden(e: Ergebnis, nachweis: NachweisPort) -> bool:
 		return false
 	e.nachweis_angemeldet = true
 	e.kern.nachweis_anmelden(nachweis)
+	nachweis_quittung_binden(nachweis)
 	return true
 
 
@@ -622,6 +627,44 @@ func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int
 	g.heimathafen = heimathafen
 	_gruendung_vorgemerkt = g
 	return true
+
+
+## Meldet: Die Karte hat Schritt 0 der Schließ-Folge für das Fenster [param t_z] begonnen, auch wenn die Folge ohne
+## Animation endet (ADR-0015 Lücke 3c, ADR-0007 §2). Der Host ruft im selben Aufruf `folge_begonnen(t_z)` am Nachweis.
+## Ohne angemeldeten Nachweis, oder wenn dieser `folge_begonnen` noch nicht hat, passiert nichts und es wird kein Fehler
+## gezählt. Wirkt nur auf Verwaltungsdaten des Nachweises, nie auf Kernzustand oder Prüfsumme.
+func nachweis_folge_begonnen(t_z: int) -> void:
+	if _nachweis_quittung == null or not is_instance_valid(_nachweis_quittung):
+		return
+	if _nachweis_quittung.has_method(&"folge_begonnen"):
+		_nachweis_quittung.call(&"folge_begonnen", t_z)
+
+
+## Merkt [param nachweis] für [method nachweis_folge_begonnen] und bindet sein Signal `gesehen(t_z)` an
+## [method Teil2Bedingung.nachweis_gesehen] der gesetzten Bedingung. Hat der Nachweis das Signal noch nicht (nachweis/019),
+## bleibt es bei der Merkung. Ein früher gemerkter Nachweis wird gelöst. [method nachweis_anmelden] ruft das nach der Anmeldung.
+## Der Parameter ist ein [Object], nicht der [NachweisPort]: Der Host hält den Nachweis nicht über den Port (ADR-0015).
+## nachweis/019 tippt auf [Nachweis], entfernt `has_method`/`has_signal` und ergänzt einen Vertragstest gegen das echte [Nachweis].
+func nachweis_quittung_binden(nachweis: Object) -> void:
+	if _nachweis_quittung != null and is_instance_valid(_nachweis_quittung) \
+			and _nachweis_quittung.has_signal(&"gesehen"):
+		var alt: Callable = Callable(self, &"_on_nachweis_gesehen")
+		if _nachweis_quittung.is_connected(&"gesehen", alt):
+			_nachweis_quittung.disconnect(&"gesehen", alt)
+	_nachweis_quittung = nachweis
+	if nachweis != null and nachweis.has_signal(&"gesehen"):
+		nachweis.connect(&"gesehen", _on_nachweis_gesehen)
+
+
+## Setzt die Startbedingung von Teil 2, die `gesehen` des Nachweises erhält. Die Reihenfolge zu
+## [method nachweis_quittung_binden] ist gleich: Die Bedingung wird erst beim Senden gelesen.
+func teil2_bedingung_setzen(bedingung: Teil2Bedingung) -> void:
+	_teil2_bedingung = bedingung
+
+
+func _on_nachweis_gesehen(_t_z: int) -> void:
+	if _teil2_bedingung != null:
+		_teil2_bedingung.nachweis_gesehen()
 
 
 ## Nimmt einen Wechsel der Sichtbarkeit von [HostSichtbarkeit] an: ruft sofort im Callback
