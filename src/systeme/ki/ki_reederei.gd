@@ -1,9 +1,11 @@
 ## Modulhülle der KI-Reederei (Story 001, GDD Regel 11; ADR-0005 §1, §2, §6; ADR-0002 §8).
 ##
 ## Sitzt in der Systemordnung an der Stelle `ki`. Der Zustand ist je KI-Besitzer der Zeitpunkt der letzten
-## Änderung der Fächer Beim Laden und Bei Stau (`grundsatz_seit`), Start 0. Das Ereignis `ki_zug`, die
-## Zuglogik und die Lesezugriffe sind spätere Stories; die Hülle meldet darum weder Kommando- noch
-## Ereignisarten an.
+## Änderung der Fächer Beim Laden und Bei Stau (`grundsatz_seit`), Start 0. Das Ereignis `ki_zug` (Story 004)
+## plant je KI-Besitzer genau einen Zug mit der `quelle` seines Kontos: den ersten auf der nächsten vollen Stunde
+## nach der Anlage, jeden weiteren `ki_takt_s` nach dem laufenden. Der Zug gibt noch kein Kommando (Ruhe); die
+## Prüfleiter und die Lesezugriffe sind spätere Stories. Der nächste Zug steht nicht im Abschnitt: ihn hält der
+## Terminkalender des Kerns; die Hülle merkt ihn nur flüchtig für `geplante_ereignisse`.
 ## Format v1, Feldreihenfolge: Anzahl der Besitzer, dann je Besitzer (aufsteigend): Besitzer,
 ## `grundsatz_seit` Beim Laden, `grundsatz_seit` Bei Stau (beide Weltsekunden, mindestens 0).
 ## Fehlaufrufe gehen über [method Fachsystem.fehler_melden]; die Hülle hat keinen eigenen Zähler.
@@ -22,6 +24,10 @@ const FACH_BEI_STAU: int = 1
 const FEHLER_KOMMANDOART: StringName = &"ki_unbekannte_kommandoart"
 ## Fehlaufruf: Ereignis an die KI; die Hülle besitzt noch keines.
 const FEHLER_EREIGNISART: StringName = &"ki_unbekannte_ereignisart"
+## Ereignisart des Zugs (ID 30, Phase 60 in den Regeldaten).
+const EREIGNIS_ZUG: StringName = &"ki_zug"
+## Fehlaufruf: ein `ki_zug` mit einer `quelle`, die keinem KI-Besitzer gehört.
+const FEHLER_ZUG_OHNE_BESITZER: StringName = &"ki_zug_ohne_besitzer"
 ## Grund der Ablehnung jedes Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 
@@ -29,12 +35,17 @@ const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 var _ki_besitzer: Array[int]
 # Besitzer auf [Beim Laden, Bei Stau] (Array[int] der Länge 2).
 var _seit: Dictionary = {}
+# Regeldaten des Abschnitts `ki`; null: kein Zug wird geplant.
+var _regeldaten: KiRegeldaten
+# Flüchtig, nicht im Abschnitt: Besitzer auf die Sekunde seines nächsten Zugs (Terminkalender-Spiegel).
+var _naechster_zug: Dictionary = {}
 
 
 ## [param ki_besitzer] sind die KI-Besitzer der Gründung (MVP: [2]); Besitzer 0 und Doppelte ergeben keinen
-## Eintrag.
-func _init(ki_besitzer: Array[int]) -> void:
+## Eintrag. [param regeldaten] liefert `ki_takt_s`; ohne sie plant die Hülle keinen Zug.
+func _init(ki_besitzer: Array[int], regeldaten: KiRegeldaten = null) -> void:
 	_ki_besitzer = ki_besitzer.duplicate()
+	_regeldaten = regeldaten
 
 
 func schluessel() -> StringName:
@@ -92,18 +103,20 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	if anzahl < 0 or not leser.ok() or not leser.am_ende():
 		return false
 	_seit = gelesen
+	_naechster_zug.clear()
 	return true
 
 
 func kopieren() -> Fachsystem:
-	var kopie: KiReederei = KiReederei.new(_ki_besitzer)
+	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten)
+	kopie._naechster_zug = _naechster_zug.duplicate()
 	for b: int in _seit:
 		kopie._seit[b] = (_seit[b] as Array).duplicate()
 	return kopie
 
 
 func ereignisarten() -> Array[StringName]:
-	return []
+	return [EREIGNIS_ZUG]
 
 
 func kommandoarten() -> Array[StringName]:
@@ -124,14 +137,50 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	return Wirkung.new()
 
 
-## Wirkt nie; ein Aufruf ist ein Fehlaufruf.
+## Behandelt einen `ki_zug`: plant den nächsten Zug [code]ereignis.zeit + ki_takt_s[/code] (mit dem jetzt gültigen
+## Takt) für den Besitzer, dessen Kontoquelle das Ereignis trägt. Der Zug gibt hier kein Kommando (Ruhe). Eine
+## andere Art oder eine fremde `quelle` ist ein Fehlaufruf.
 func ereignis_behandeln(ereignis: Ereignis) -> void:
-	fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
+	if ereignis.art != EREIGNIS_ZUG:
+		fehler_melden(FEHLER_EREIGNISART, ereignis.nummer)
+		return
+	var b: int = _besitzer_zu_quelle(ereignis.quelle)
+	if b == 0:
+		fehler_melden(FEHLER_ZUG_OHNE_BESITZER, ereignis.quelle)
+		return
+	if _regeldaten != null:
+		_naechster_zug[b] = KiTakt.naechster_zug(ereignis.zeit, _regeldaten.takt_s())
 
 
-## Legt je KI-Besitzer `grundsatz_seit` mit 0 für beide Fächer an (GDD Regel 11).
-func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister) -> void:
+## Die Ereignisse, die der Kern einreiht: je KI-Besitzer genau ein `ki_zug` mit der Kontoquelle, aufsteigend nach
+## Besitzer. Leer ohne Regeldaten oder vor dem Startzustand.
+func geplante_ereignisse() -> Array[Ereignis]:
+	var liste: Array[Ereignis] = []
+	for b: int in besitzer():
+		if _naechster_zug.has(b):
+			var ereignis: Ereignis = Ereignis.new()
+			ereignis.zeit = _naechster_zug[b] as int
+			ereignis.art = EREIGNIS_ZUG
+			ereignis.quelle = Kennungen.konto_quelle(b)
+			liste.append(ereignis)
+	return liste
+
+
+# Besitzer mit Eintrag, dessen Kontoquelle [param quelle] ist; 0, wenn keiner.
+func _besitzer_zu_quelle(quelle: int) -> int:
+	for b: int in _seit:
+		if Kennungen.konto_quelle(b) == quelle:
+			return b
+	return 0
+
+
+## Legt je KI-Besitzer `grundsatz_seit` mit 0 für beide Fächer an (GDD Regel 11) und plant den ersten Zug auf der
+## nächsten vollen Stunde nach der Laufzeit der Anlage (Regel 3), sofern Regeldaten da sind.
+func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
 	_seit.clear()
+	_naechster_zug.clear()
 	for b: int in _ki_besitzer:
 		if b >= 1 and not _seit.has(b):
 			_seit[b] = [0, 0]
+			if _regeldaten != null:
+				_naechster_zug[b] = KiTakt.erster_zug(lesesichten.laufzeit_s())

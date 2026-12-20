@@ -6,7 +6,7 @@
 		"umstieg_grenze_teu": "600"
 	},
 	"ereignisse": {
-		"abdruck": "a379c313f4c931bb9fc2e765b9e186ab380f13409dd87085138a60e6851b91f5",
+		"abdruck": "0531b6d8b4cc94d353680e283841a4e88fcba531fae0f9da0dd934956f029cc9",
 		"anlaesse": [
 			{
 				"d_max": "259200",
@@ -112,6 +112,11 @@
 				"id": "20",
 				"name": "stichtag",
 				"phase": "50"
+			},
+			{
+				"id": "30",
+				"name": "ki_zug",
+				"phase": "60"
 			},
 			{
 				"id": "40",

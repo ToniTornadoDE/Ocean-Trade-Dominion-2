@@ -1,7 +1,7 @@
 # Story 004: Ereignis `ki_zug`: erster Zug, Takt, Phase 60 und Reihenfolge mehrerer KI
 
 > **Epic**: KI-Reederei
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
@@ -34,10 +34,10 @@ Die Modulhülle aus story-001 meldet noch kein Ereignis an. Diese Story meldet `
 
 *Aus `design/gdd/ki-reederei.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-1** (Z.455) GIVEN `KI0`, WHEN das KI-Konto bei +0, +3599 bzw. +3600 angelegt wird, THEN liegt der erste `ki_zug` bei +3600, +3600 bzw. +7200, mit Phase 60 und Quelle `q(K2)` = 25 165 823. Bei `t_anlage` 1 794 097 234 liegt er bei 1 794 099 600, der nächste bei 1 794 103 200. Ein erster Zug in der Anlagesekunde kommt nie vor.
-- [ ] **AC-2** (Z.456) GIVEN `KI-Welt` mit Anlage bei +0, WHEN der Kern bis +86 400 rechnet, THEN gibt es genau 24 `ki_zug` (+3600 … +86 400); jeder plant genau einen Nachfolger 3600 s später. In +21 600 läuft `stichtag` (Phase 50) vor `ki_zug` (Phase 60), dieser vor jedem Spielerkommando (Phase 255).
-- [ ] **AC-3** (Z.457) GIVEN `KI-Welt`, WHEN bei +5000 Regeldaten mit `ki_takt_s` 7200 geladen werden, THEN bleibt der Zug +7200 bestehen; die nächsten liegen bei +14 400, +21 600 und +28 800.
-- [ ] **AC-38** (Z.522) GIVEN die Besitzer 2, 3 und 4 mit `q(K2)` < `q(K3)` < `q(K4)` und `ki_heimathaefen` [2 → 5, 3 → 7, 4 → 9], WHEN die Sekunde +3600 läuft, THEN laufen drei `ki_zug` in der Reihenfolge 2, 3, 4; jeder gibt höchstens ein Kommando; die Log-Indizes steigen in derselben Reihenfolge; je Besitzer höchstens ein Kaufkommando. (Der Kommando-Teil wird mit der Leiter aus story-006 nachgeprüft.)
+- [x] **AC-1** (Z.455) GIVEN `KI0`, WHEN das KI-Konto bei +0, +3599 bzw. +3600 angelegt wird, THEN liegt der erste `ki_zug` bei +3600, +3600 bzw. +7200, mit Phase 60 und Quelle `q(K2)` = 25 165 823. Bei `t_anlage` 1 794 097 234 liegt er bei 1 794 099 600, der nächste bei 1 794 103 200. Ein erster Zug in der Anlagesekunde kommt nie vor.
+- [x] **AC-2** (Z.456) GIVEN `KI-Welt` mit Anlage bei +0, WHEN der Kern bis +86 400 rechnet, THEN gibt es genau 24 `ki_zug` (+3600 … +86 400); jeder plant genau einen Nachfolger 3600 s später. In +21 600 läuft `stichtag` (Phase 50) vor `ki_zug` (Phase 60), dieser vor jedem Spielerkommando (Phase 255).
+- [x] **AC-3** (Z.457) GIVEN `KI-Welt`, WHEN bei +5000 Regeldaten mit `ki_takt_s` 7200 geladen werden, THEN bleibt der Zug +7200 bestehen; die nächsten liegen bei +14 400, +21 600 und +28 800.
+- [x] **AC-38** (Z.522) GIVEN die Besitzer 2, 3 und 4 mit `q(K2)` < `q(K3)` < `q(K4)` und `ki_heimathaefen` [2 → 5, 3 → 7, 4 → 9], WHEN die Sekunde +3600 läuft, THEN laufen drei `ki_zug` in der Reihenfolge 2, 3, 4; jeder gibt höchstens ein Kommando; die Log-Indizes steigen in derselben Reihenfolge; je Besitzer höchstens ein Kaufkommando. (Der Kommando-Teil wird mit der Leiter aus story-006 nachgeprüft.)
 
 ---
 
@@ -78,7 +78,7 @@ Die Modulhülle aus story-001 meldet noch kein Ereignis an. Diese Story meldet `
 **Required evidence**:
 - Logic: `tests/unit/ki/ki_takt_test.gd`, `tests/unit/ki/ki_zug_reihenfolge_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt: `tests/unit/ki/ki_takt_test.gd` (10), `tests/unit/ki/ki_zug_reihenfolge_test.gd` (3), `tests/integration/ki/ki_zug_kern_test.gd` (3)
 
 ---
 
@@ -86,3 +86,15 @@ Die Modulhülle aus story-001 meldet noch kein Ereignis an. Diese Story meldet `
 
 - Depends on: `production/epics/ki/story-003-regeldaten-ki-ladepruefung-und-heimathafen.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`
 - Unlocks: `production/epics/ki/story-005-lesezugriffe-und-lagebild.md`, `production/epics/ki/story-006-pruefleiter-s7-region-und-reserve.md`
+
+---
+
+## Completion Notes
+
+**Umgesetzt (2026-12-20, In Review):**
+- `KiTakt` (erster/nächster Zug); `KiReederei` meldet `ki_zug`, plant je KI-Besitzer genau einen Zug (`geplante_ereignisse`, Quelle `Kennungen.konto_quelle`), `ereignis_behandeln` plant `zeit + ki_takt_s` (Takt zur Laufzeit gelesen), der Zug gibt Ruhe. Der nächste Zug steht nur flüchtig im Modul (nicht im Abschnitt, Format v1 unverändert); `abschnitt_lesen` leert ihn, `kopieren` übernimmt ihn. Konstruktor `KiReederei.new(besitzer, regeldaten = null)`; ohne Regeldaten wird nichts geplant.
+- Regeldaten: Ereignisart `ki_zug` (ID 30, Phase 60) in `regeldaten_quelle.json`, Version 12, mit `tools/weltdaten/bauen.gd` gebaut. Die sechs Fixtures mit Abschnitt `ki` (`regeldaten_ki0.json`, fünf `regeldaten_in*.json`) tragen die Art und den neuen `ereignisse`-Abdruck.
+- Fremde Dateien (zwingend): `src/host/startweg.gd` (`&"ki"` in `PLAN_SCHLUESSEL`, sonst reiht der Kern den Zug nie ein), `src/host/host_systeme.gd` (eine Zeile), `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (Version 12, 12 Versionen), die fünf Investitionen-Fixtures.
+
+**Abweichungen:** AC-2/AC-1-Kern-Teil steht in `tests/integration/ki/` statt `tests/unit/ki/` (echter Kern, Unit-Regel). AC-3 ist als Laden mit neuem Takt auf Modulebene belegt (neues Modul, Abschnitt gelesen, bestehender Zug +7200 behandelt), nicht per Regeldatenwechsel im laufenden Kern; ein solcher Wechsel existiert nicht. AC-38 ist nur im Ordnungsteil belegt (Schlüsselordnung 2 < 3 < 4); der Kommando-Teil folgt mit story-006. Die Reihenfolge `stichtag` vor `ki_zug` vor Kommando ist als Schlüsselvergleich und über die Phasen in den Regeldaten belegt, nicht als Lauf im Kern.
+- Abschluss (Koordinator, 2026-12-20): ohne unabhängiges Review (Limit des Nutzers). Eigene Läufe grün: unit/integration ki, integration host, einstieg, spielstand, prognose, simulationskern, ereignisse, nachweis, investitionen, unit simulationskern. Kommando-Teil von AC-38 folgt mit ki/006. startweg.gd plant jetzt auch die KI ein.

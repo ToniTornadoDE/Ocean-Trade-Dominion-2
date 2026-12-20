@@ -65,7 +65,7 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 					ersatz = befund.ki_regeldaten.heimathafen_ersatz()
 				return Investitionen.new(BESITZER, befund.investitionen_regeldaten, welt, heimat, ersatz)
 		&"ki":
-			return KiReederei.new(KI_BESITZER)
+			return KiReederei.new(KI_BESITZER, befund.ki_regeldaten)
 		&"ereignisse":
 			if befund.ereignis_regeln != null:
 				return Ereignisse.new(einstellungen, befund.ereignis_regeln)

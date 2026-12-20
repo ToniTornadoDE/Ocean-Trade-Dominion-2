@@ -113,6 +113,21 @@
 				"wirtschaft": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b"
 			},
 			"regeldaten_version": "11"
+		},
+		{
+			"abdruecke": {
+				"engpass": "f70f7370829d75987eca6d04a93303a67f2b298b8467c6c4396847c125520577",
+				"ereignisse": "0531b6d8b4cc94d353680e283841a4e88fcba531fae0f9da0dd934956f029cc9",
+				"fracht": "0815f376483d89a9c6c80d689224996e2c36834b2bc13babd6b5d15394288eca",
+				"identitaet": "8201cd1a8251c98f6cee92ebb65b1be25dec5c8437ffc15236ef8c0973e4765b",
+				"investitionen": "0e329e947cb773fc68f75f181be82354335efc574c8eedc0d26c97ae3df12a1b",
+				"ki": "83b23b6d78206f751a74dc07ee5743b6db399edf7e6459301f2b8e22fb36fa5c",
+				"liniennetz": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
+				"schiffe": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
+				"welt": "e70f992dd46328a8d1bcb643529e573bea821974e3c5b4e66a5d012a3f50d303",
+				"wirtschaft": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b"
+			},
+			"regeldaten_version": "12"
 		}
 	]
 }

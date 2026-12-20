@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "11",
+ "regeldaten_version": "12",
  "welt": {
   "regionen": [
    {
@@ -538,6 +538,7 @@
    {"name": "abfahrt", "id": "11", "phase": "30"},
    {"name": "ankunft", "id": "12", "phase": "40"},
    {"name": "stichtag", "id": "20", "phase": "50"},
+   {"name": "ki_zug", "id": "30", "phase": "60"},
    {"name": "ereignis_planen", "id": "40", "phase": "3"},
    {"name": "ereignis_beginn", "id": "41", "phase": "4"},
    {"name": "ereignis_ende", "id": "42", "phase": "4"}

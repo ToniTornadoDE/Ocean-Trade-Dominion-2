@@ -8,7 +8,7 @@ extends RefCounted
 
 ## Systemschlüssel, deren `geplante_ereignisse` der Kern bei der Gründung einreiht (Wirtschaft: die `stichtag` je Konto,
 ## ADR-0005 §1; ohne die Anmeldung liefe im Spielstart nie ein Stichtag, simulationskern/066).
-const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse", &"schiffe", &"wirtschaft"]
+const PLAN_SCHLUESSEL: Array[StringName] = [&"fracht", &"ereignisse", &"schiffe", &"wirtschaft", &"ki"]
 
 
 ## Meldet die Ereignispläne von Fracht, Ereignisse, Schiffe (schiffe/015 AC-B1) und Wirtschaft beim Kern an (`ereignisplan_anmelden`). Vor `Kern.starten`
