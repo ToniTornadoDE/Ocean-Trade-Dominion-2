@@ -3,7 +3,7 @@
 ## Der Zug geht die Stufen in Reihenfolge durch. Greift eine Stufe, baut sie ihr Kommando, ruft bei Käufen
 ## [method InvestitionenLesesicht.kauf_vorpruefen] und dann [method KommandoPort.kommando_pruefen]. Besteht beides,
 ## liefert [method laufen] das Kommando (Besitzer der KI, Eingriffs-ID 0) und der Zug endet; sonst geht er weiter.
-## Gefüllt sind S1 bis S8: S1 (Zuteilen), S2 (Grundsatz), S3 (Kai), S4 (Schiff), S5 (Takt), S6 (Linie), S7 (Region), S8 (Kredit). Die Leiter sendet nichts selbst.
+## Im Dispo (`kasse` < 0 oder Zustand Im Dispo) greifen nur S1, S2 und S5. Gefüllt sind S1 bis S8: S1 (Zuteilen), S2 (Grundsatz), S3 (Kai), S4 (Schiff), S5 (Takt), S6 (Linie), S7 (Region), S8 (Kredit). Die Leiter sendet nichts selbst.
 ## Nutzdaten nach Vertrag von Investitionen als Wörterbuch (ADR-0005 §8: keine Klasse eines anderen Systems).
 class_name KiPruefleiter
 extends RefCounted
@@ -107,6 +107,9 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 	k = _s2_grundsatz(lage, zeit)
 	if k != null:
 		return k
+	# Im Dispo greifen nur S1, S2 und S5; Kauf (S3, S4, S6, S7) und Kredit (S8) sind gesperrt (GDD Regel 10).
+	if lage.im_dispo:
+		return _s5_takt(lage, zeit)
 	k = _s3_kai(lage, zeit)
 	if k != null:
 		return k
