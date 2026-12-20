@@ -611,6 +611,47 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	if e.fenster_max_s >= 0:
 		echt.fenster_max_quelle_setzen(Callable(self, &"_nachweis_fenster_max_lesen").bind(e))
 	echt.skala_geld_quelle_setzen(Callable(self, &"_nachweis_skala_geld_lesen").bind(e))
+	# Nachweis Story 030: Ohne diese beiden Quellen rechnet der Nachweis im Spiel kein Fenster fertig und liest keine Prognose.
+	echt.fertig_quelle_setzen(Callable(self, &"_nachweis_fertig_eingaben_lesen").bind(e))
+	echt.ablage_quelle_setzen(Callable(self, &"_nachweis_ablage_lesen").bind(e))
+
+
+# Eingaben zum Fertigstellen eines Fensters (Nachweis Story 015 und 030), je Freigabe frisch gelesen: `messpunkte_s` aus den
+# Prognose-Einstellungen, `erloes_grund` aus den Regeldaten der Wirtschaft, je Klasse die eigenen Schiffe und `betriebskosten_tag`
+# aus der Lesesicht der Wirtschaft des Hauptverlaufs (Besitzer 1, ADR-0005 §7) und `bk_min` als kleinstes `betriebskosten_tag`.
+# Klassen stehen in sortierter Schlüsselreihenfolge. Ohne Lesesicht (vor der Gründung) bleiben die Listen leer und `bk_min` 0.
+func _nachweis_fertig_eingaben_lesen(e: Ergebnis) -> NachweisFertigstellen.FertigEingaben:
+	var f: NachweisFertigstellen.FertigEingaben = NachweisFertigstellen.FertigEingaben.new()
+	if e.befund != null and e.befund.prognose_einstellungen != null:
+		f.messpunkte_s = e.befund.prognose_einstellungen.messpunkte_s
+	if e.befund != null and e.befund.wirtschaft_regeldaten != null:
+		f.erloes_grund = e.befund.wirtschaft_regeldaten.erloes_grund
+	if e.kern == null:
+		return f
+	var sicht: WirtschaftLesesicht = e.kern.lesesicht_register().sicht(&"wirtschaft") as WirtschaftLesesicht
+	if sicht == null:
+		return f
+	var klassen: Array[StringName] = []
+	klassen.assign(sicht.betriebskosten_tag.keys())
+	klassen.sort_custom(func(x: StringName, y: StringName) -> bool: return Ganzzahl.lesen(String(x)).wert < Ganzzahl.lesen(String(y)).wert)
+	for klasse: StringName in klassen:
+		var kosten: int = sicht.betriebskosten_tag[klasse]
+		f.n_je_klasse.append(sicht.flotte.get(klasse, 0))
+		f.kosten_tag_je_klasse.append(kosten)
+		f.bk_min = kosten if f.kosten_tag_je_klasse.size() == 1 else mini(f.bk_min, kosten)
+	return f
+
+
+# Prognose-Ablage je Eingriffs-ID für den Nachweis (Story 012 und 030): `delta` und `erl_basis` des Eintrags, bei jedem Aufruf
+# frisch aus der Ablage der Prognose am Kern gelesen (keine Kopie im Nachweis, ADR-0005 §7); leer ohne Prognose oder Eintrag.
+func _nachweis_ablage_lesen(eingriff_id: int, e: Ergebnis) -> Dictionary:
+	if e.kern == null or not e.kern.prognose is Prognose:
+		return {}
+	var ablage: PrognoseAblage = (e.kern.prognose as Prognose).ablage()
+	if ablage == null or not ablage.hat(eingriff_id):
+		return {}
+	var eintrag: PrognoseAblage.Eintrag = ablage.eintrag(eingriff_id)
+	return {Nachweis.ABLAGE_DELTA: eintrag.delta, Nachweis.ABLAGE_ERL_BASIS: eintrag.erl_basis}
 
 
 # `fenster_max_s` aus Klasse B des Kerns (GDD Nachweis Tuning Knobs: gelesen, nicht besessen).
