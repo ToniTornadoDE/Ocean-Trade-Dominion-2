@@ -538,7 +538,18 @@ func _lauf_anlegen(kern: Kern, a: Anforderung, start_s: int, seed_wert: int) -> 
 		lauf.kandidaten_brennpunkte.append(adapter)
 		lauf.stufen.append([] as Array)
 		lauf.deltas.append([] as Array)
+	_quellen_bauen(lauf)
 	return lauf
+
+
+# Baut die Wert-Quellen aller Forks des Laufs, solange sie in der Startsekunde stehen (nach dem Senden der Kandidaten-
+# Kommandos, die erst im ersten `bis` wirken): Eine Quelle liest die Startsekunde nur im Konstruktor (Story 020).
+func _quellen_bauen(lauf: Lauf) -> void:
+	if not _quelle_fabrik.is_valid():
+		return
+	lauf.basis_quelle = quelle_bauen(lauf.fork)
+	for fork: KernFork in lauf.kandidaten_forks:
+		lauf.kandidaten_quellen.append(quelle_bauen(fork) if fork != null else null)
 
 
 # `bk_min` des Hosts; ohne Wert der benannte Rückfall aus dem GDD, mit einer Warnung (einmal).

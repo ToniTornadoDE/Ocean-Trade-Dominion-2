@@ -5,7 +5,7 @@
 ## Er rechnet in Scheiben von [constant SCHEIBE_S] Spielsekunden und endet damit an einem Sekundenrand (einem
 ## Ereignisrand). Das Budget misst er mit der Uhr der Prognose ([method Prognose.messung_verdrahten], im Test eine
 ## Zählung); die Verteilung des Budgets zwischen Lauf, Abschlüssen und Kontrollverläufen ist Story 012.
-## Ohne Wert-Quelle hat er keine Arbeit: Die echte Lesesicht der Wirtschaft hängt Story 020 an.
+## Ohne Quelle-Fabrik hat er keine Arbeit (die Quellen entstehen beim Anlegen des Laufs); im Host liefert sie [PrognoseWirtschaftQuelle] (Story 020).
 class_name PrognoseLaufRechner
 extends RechenPlaner.PrognoseRechner
 
@@ -75,11 +75,6 @@ func _schritt(lauf: Prognose.Lauf) -> void:
 # Misst am erreichten Messpunkt (alle Forks stehen in der Messsekunde, nach allen ihren Ereignissen).
 func _messen(lauf: Prognose.Lauf) -> void:
 	var m: int = lauf.messpunkte_s[lauf.erreicht]
-	if lauf.basis_quelle == null:
-		lauf.basis_quelle = _prognose.quelle_bauen(lauf.fork)
-		for i: int in lauf.kandidaten_forks.size():
-			var fork: KernFork = lauf.kandidaten_forks[i]
-			lauf.kandidaten_quellen.append(_prognose.quelle_bauen(fork) if fork != null else null)
 	var erl_basis: int = PrognoseMessung.erl(lauf.basis_quelle, lauf.start_s, m)
 	var bezug: int = PrognoseMessung.basis_m(m, erl_basis, lauf.bk_min, _fehler)
 	lauf.erl_basis.append(erl_basis)
@@ -91,3 +86,4 @@ func _messen(lauf: Prognose.Lauf) -> void:
 		lauf.stufen[i].append(PrognoseStufe.stufe_idx(delta, bezug, lauf.stufe_klein_pm,
 				lauf.stufe_mittel_pm, lauf.stufe_gross_pm))
 	lauf.erreicht += 1
+

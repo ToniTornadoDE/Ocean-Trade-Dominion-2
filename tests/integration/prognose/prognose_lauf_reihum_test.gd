@@ -20,10 +20,15 @@ class Rate extends PrognoseWertQuelle:
 	var erloes_je_s: int = 0
 	var betrieb_je_s: int = 0
 	var probe: Callable
+	## Liefert beim Lesen den Betrieb je Sekunde des Forks; die Quelle entsteht schon beim Anlegen des Laufs, wenn die
+	## Kandidaten-Forks noch nicht in `Lauf.kandidaten_forks` stehen.
+	var betrieb_quelle: Callable
 
 	func wert_kumuliert(art: StringName, t: int) -> int:
 		if probe.is_valid():
 			probe.call(art, t, fork)
+		if betrieb_quelle.is_valid():
+			betrieb_je_s = betrieb_quelle.call(fork)
 		if art == PrognoseWertQuelle.ART_ERLOES:
 			return erloes_je_s * t
 		return (erloes_je_s - betrieb_je_s) * t
@@ -71,11 +76,16 @@ func _quelle(fork: KernFork) -> PrognoseWertQuelle:
 	q.erloes_je_s = 1000
 	q.betrieb_je_s = 1000
 	q.probe = _probe
+	q.betrieb_quelle = _betrieb_je_s
+	return q
+
+
+func _betrieb_je_s(fork: KernFork) -> int:
 	if _lauf != null:
 		for i: int in _lauf.kandidaten_forks.size():
 			if _lauf.kandidaten_forks[i] == fork:
-				q.betrieb_je_s = 1000 - _raten[i]
-	return q
+				return 1000 - _raten[i]
+	return 1000
 
 
 func _messen_us() -> int:
@@ -199,8 +209,10 @@ func test_abgelehnter_kandidat_hat_keine_stufe_und_haelt_die_anderen_nicht_auf()
 	assert_array(lauf.stufen[1]).is_empty()
 
 
-# Ohne verdrahtete Messung (Story 020 verdrahtet sie im Host) startet kein Lauf: Nummer ja, Fork nein, Sicht Ruht.
+# Ohne verdrahtete Messung startet kein Lauf: Nummer ja, Fork nein, Sicht Ruht. Der Produktionsstart verdrahtet sie
+# (Story 020), der Test löst sie wieder.
 func test_ohne_messung_startet_kein_lauf_und_die_sicht_bleibt_ruht() -> void:
+	_p.messung_verdrahten(Callable(), Callable())
 	var nummer: int = _p.lauf_anfordern(&"linie", _drei(), &"oeffnen")
 	_p.anforderungen_verarbeiten(_a.kern)
 	assert_int(nummer).is_equal(1)

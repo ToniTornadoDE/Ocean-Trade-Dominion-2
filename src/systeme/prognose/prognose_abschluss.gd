@@ -140,10 +140,11 @@ func _schritt() -> void:
 # Misst am erreichten Messpunkt und hängt ihn an den Eintrag der Ablage; nach dem letzten Messpunkt endet der Abschluss.
 func _messen() -> void:
 	var m: int = _messpunkte_s[_erreicht]
-	if _basis_quelle == null:
-		_basis_quelle = _prognose.quelle_bauen(_basis)
-	if _kandidat_quelle == null:
-		_kandidat_quelle = _prognose.quelle_bauen(_kandidat)
+	# Die Quellen baut der Lauf in der Startsekunde (Prognose._lauf_anlegen); jetzt stünden die Forks schon darüber und die
+	# Quelle läse den Startwert nie. Fehlt eine, endet der Abschluss unvollständig, statt falsch zu messen.
+	if _basis_quelle == null or _kandidat_quelle == null:
+		_enden(ABGELEGT_UNVOLLSTAENDIG)
+		return
 	var erl_basis: int = PrognoseMessung.erl(_basis_quelle, _start_s, m)
 	var bezug: int = PrognoseMessung.basis_m(m, erl_basis, _bk_min, _fehler)
 	var delta: int = PrognoseMessung.delta(_kandidat_quelle, _basis_quelle, _start_s, m)

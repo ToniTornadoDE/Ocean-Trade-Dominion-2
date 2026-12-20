@@ -41,7 +41,7 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 	# Ohne Befund keine Regeldaten für die Fork-Adapter (wie bei den Brennpunkte-Adaptern oben: Tests bauen ihr Ergebnis
 	# ohne Befund); dann entsteht keine Prognose.
 	if e.befund != null:
-		_prognose_anmelden(e)
+		_prognose_anmelden(e, welt)
 	e.startweg_nach_aufrufe += 1
 	if not Startweg.nach_start(e.kern, welt):
 		_fehler_setzen(e, FEHLER_STARTWEG, fehler_senke)
@@ -51,12 +51,35 @@ static func starten(e: Host.Ergebnis, systeme: Array[Fachsystem], welt: WeltLese
 
 # Baut die Prognose (Prognose Story 001), meldet sie am Kern an und setzt ihren Rechner am Planer. Der Kern ruft den Host
 # nie: Die Fabrik für die Brennpunkte-Adapter eines Forks reicht der Host der Prognose ein (AC-4).
-static func _prognose_anmelden(e: Host.Ergebnis) -> void:
+static func _prognose_anmelden(e: Host.Ergebnis, welt: WeltLeser) -> void:
 	var befund: LadeBefund = e.befund
 	var fabrik: Callable = func(fork: KernFork) -> RefCounted: return HostBrennpunkte.fuer_fork(fork, befund)
 	var prognose: Prognose = Prognose.new(fabrik)
 	e.kern.prognose = prognose
 	e.kern.rechen_planer().prognose_setzen(prognose.rechner() as RechenPlaner.PrognoseRechner)
+	_prognose_verdrahten(e, prognose, welt)
+
+
+# Verdrahtet die Messung (Prognose Story 020, AC-3): Einstellungen der Klasse B, `bk_min` (kleinstes `betriebskosten_tag`
+# der Weltdaten) und die Quelle über die Lesesicht der Wirtschaft im Fork; als Uhr dient der Messer der Scheiben, sofern
+# der Host sie hat (der Produktionsstart legt `HostScheiben` immer an). Ein Eintrag mit `betriebskosten_tag` unter 1 zählt für
+# `bk_min` nicht: `Prognose.bk_min_setzen` verlangt mindestens 1 (der Bezug `basis_m` rechnet nie mit 0); die Lader der
+# Weltdaten lassen solche Kosten ohnehin nicht zu. Ohne Einstellungen im Befund bleibt die Prognose unverdrahtet und startet keinen Lauf.
+static func _prognose_verdrahten(e: Host.Ergebnis, prognose: Prognose, welt: WeltLeser) -> void:
+	if e.befund.prognose_einstellungen == null:
+		return
+	prognose.einstellungen_setzen(e.befund.prognose_einstellungen)
+	var bk_min: int = 0
+	if welt != null:
+		for klasse: int in welt.klassen():
+			var kosten: int = welt.betriebskosten_tag(klasse)
+			if kosten >= 1 and (bk_min == 0 or kosten < bk_min):
+				bk_min = kosten
+	if bk_min >= 1:
+		prognose.bk_min_setzen(bk_min)
+	var fabrik: Callable = func(fork: KernFork) -> PrognoseWertQuelle: return PrognoseWirtschaftQuelle.new(fork)
+	var uhr: Callable = e.scheiben.messen_us if e.scheiben != null else Callable()
+	prognose.messung_verdrahten(fabrik, uhr)
 
 
 # Meldet die WirtschaftApi der Wirtschaft in der Liste an, damit Fracht und Engpass sie in `apis_verdrahten` holen (host/025 AC-1, engpass/037).
