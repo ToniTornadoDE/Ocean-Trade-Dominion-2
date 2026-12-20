@@ -150,3 +150,49 @@ func test_ac33_in_ki_region_2_steht_vor_dem_spielerkauf_und_beide_wirken() -> vo
 	assert_int(_kasse(l, KI)).is_equal(4_000_000)
 	assert_int(_kasse(l, SPIELER)).is_equal(Szenarien.KASSE_SPIELER_IN - 6_000_000)
 	assert_int((l.a.system(&"ki") as KiReederei).fehlerzaehler()).is_equal(0)
+
+
+# AC-32 (Zustand Laden): Vor der Gründung und im Laden läuft kein ki_zug und es entsteht kein Log-Eintrag; nach der Gründung
+# und nach dem Laden eines Standes zieht die KI wieder (Gegenlauf).
+func test_ac32_laden_ohne_zug_und_ohne_log_danach_zieht_die_ki() -> void:
+	var s: Szenarien.Szenario = Szenarien.ki_kette()
+	var l: Szenarien.Lauf = Szenarien.aufbauen(s, false)
+	assert_array(l.a.startfehler).is_empty()
+	var zuege: Array[int] = []
+	var zaehlen: Callable = func(b: int, _lage: KiLage) -> void: zuege.append(b)
+	(l.a.system(&"ki") as KiReederei).lage_beobachter = zaehlen
+	assert_str(String(l.a.kern.zustand())).is_equal("laden")
+	# Die Uhr läuft drei Stunden, ohne dass die Zeit geprüft wird; Bilder allein führen nicht aus Laden heraus.
+	l.a.uhr.vorwaerts(3 * 3600)
+	l.a.abarbeiten()
+	assert_str(String(l.a.kern.zustand())).is_equal("laden")
+	assert_int(zuege.size()).is_equal(0)
+	assert_int(l.a.kern.log_laenge()).is_equal(0)
+	assert_int(l.a.kern.fehler_wert()).is_equal(0)
+	# Gegenlauf Gründung: danach läuft der Zug der KI.
+	assert_bool(l.a.gruenden()).is_true()
+	l.a.abarbeiten()
+	l.s0 = l.a.kern.spielzeit_s()
+	var stand: LadeStand = l.a.stand_sichern()
+	var uhr_s: int = l.a.uhr.jetzt_s()
+	Szenarien.laufen(l, s, 2 * 3600)
+	assert_int(zuege.size()).is_equal(2)
+	assert_int(zuege[0]).is_equal(KI)
+	# Gegenlauf Laden: ein neuer Kern steht im Laden, bis der Stand übernommen ist; erst danach zieht die KI.
+	var zuege2: Array[int] = []
+	var l2: Szenarien.Lauf = Szenarien.aus_stand_laden(s, stand, uhr_s, l.s0)
+	assert_array(l2.a.startfehler).is_empty()
+	(l2.a.system(&"ki") as KiReederei).lage_beobachter = func(b: int, _lage: KiLage) -> void: zuege2.append(b)
+	# Der geladene Kern hat den Stand übernommen und noch keinen Zug gezogen; die Uhr liegt zwei Tage vor dem Stand.
+	assert_str(String(l2.a.kern.lade_grund())).is_empty()
+	assert_int(zuege2.size()).is_equal(0)
+	assert_int(l2.a.kern.log_laenge()).is_equal(0)
+	assert_int(l2.a.kern.spielzeit_s() - l.s0).is_equal(0)
+	l2.a.uhr.vorwaerts(2 * 86_400)
+	l2.a.kern.zeit_pruefen()
+	l2.a.abarbeiten()
+	assert_str(String(l2.a.kern.zustand())).is_equal("live")
+	assert_int(l2.a.kern.spielzeit_s() - l.s0).is_equal(2 * 86_400)
+	# Das Nachholen der zwei Tage hat 48 Züge gezogen (Gegenlauf zum Laden ohne Zug).
+	assert_int(zuege2.size()).is_equal(48)
+	assert_int(l2.a.kern.fehler_wert()).is_equal(0)

@@ -150,7 +150,9 @@ static func in_szenario() -> Szenario:
 
 ## Baut den echten Kern mit den Regeldaten des Szenarios, gründet die Welt (Heimathafen 1, `welt_seed`) und setzt bei
 ## `aufkommen` >= 0 das Aufkommen jedes Hafens auf diesen Wert (Seam des Testbaus). Liest Dateien: nur aus Integrationstests.
-static func aufbauen(s: Szenario) -> Lauf:
+## Mit [param gruenden] `false` bleibt die Welt ungegründet (Zustand Laden, Weg für [method aus_stand_laden]); `s0` bleibt 0.
+## [param uhr_start_s] ist die Startzeit der Fake-Uhr.
+static func aufbauen(s: Szenario, gruenden: bool = true, uhr_start_s: int = KiWeltKlasse.T_W) -> Lauf:
 	var l: Lauf = Lauf.new()
 	var a: EchterKernAufbau = EchterKernAufbau.new()
 	a.befund = RegeldatenLader.new().laden(FileAccess.get_file_as_string(s.regeldaten_pfad),
@@ -163,7 +165,7 @@ static func aufbauen(s: Szenario) -> Lauf:
 		return l
 	var einstellungen: KernEinstellungen = KernEinstellungen.new()
 	einstellungen.einfrieren()
-	a.uhr = FakeUhr.new(KiWeltKlasse.T_W)
+	a.uhr = FakeUhr.new(uhr_start_s)
 	a.speicher = FakeSpeicher.new()
 	a.kern = Kern.new(a.uhr, FakeScheibe.new(), a.speicher, a.befund.regeln, null, einstellungen)
 	a.kern.ereignisse_je_sekunde_setzen(EchterKernAufbau.EREIGNISSE_JE_SEKUNDE)
@@ -179,6 +181,14 @@ static func aufbauen(s: Szenario) -> Lauf:
 	a.ergebnis = e
 	var senke: Callable = func(art: StringName) -> void: a.startfehler.append(art)
 	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen, UnicodeFixture.tabellen()), a.befund.regeln.welt, senke)
+	# Wie `Host._ki_port_binden`: die KI holt den Port je Zug vom Kern (der baut seinen Dienst bei Gründung und Laden neu).
+	var ki_system: KiReederei = a.system(&"ki") as KiReederei
+	if ki_system != null:
+		ki_system.kommando_port_quelle_setzen(a.kern.kommando_dienst)
+	if not gruenden:
+		l.a = a
+		l.ki = s.ki_double()
+		return l
 	var g: Gruendung = Gruendung.new()
 	g.name = "Nordsee Linie"
 	g.hausfarbe = &"blau"
@@ -194,6 +204,22 @@ static func aufbauen(s: Szenario) -> Lauf:
 	l.a = a
 	l.s0 = a.kern.spielzeit_s()
 	l.ki = s.ki_double()
+	return l
+
+
+## Neuer Kern (Tab-Schließen und Wiederöffnen) mit den Regeldaten des Szenarios, der den [param stand] eines früheren Laufs
+## lädt, ohne die Welt zu gründen. Die Fake-Uhr startet auf [param uhr_s]; liegt sie hinter der Spielzeit des Standes, steht
+## der Kern danach im Nachholen, bis [method EchterKernAufbau.abarbeiten] ihn auf Live führt (der Aufruf hier arbeitet nur
+## das Laden ab). [param s0] ist der Beginn des Szenarios im alten Lauf. Liest Dateien: nur aus Integrationstests.
+static func aus_stand_laden(s: Szenario, stand: LadeStand, uhr_s: int, s0: int) -> Lauf:
+	var l: Lauf = aufbauen(s, false, uhr_s)
+	if not l.a.startfehler.is_empty():
+		return l
+	# Der Speicher hält einen Platz, damit der Ladeablauf bis zur Übernahme kommt (Inhalt liest der Kern über den Stand).
+	Laden.new(l.a.speicher).platz_sichern({"x": [1]}, PlatzKopf.new(), 0)
+	if not l.a.kern.laden_starten(func() -> LadeStand: return stand):
+		l.a.startfehler.append(&"laden_starten")
+	l.s0 = s0
 	return l
 
 
