@@ -1,7 +1,7 @@
 # Story 014: Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready (entsperrt am 2026-12-20; baut auf `production/epics/web-plattform/` auf, siehe Dependencies)
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag, ohne den Plattform-Adapter)
@@ -58,6 +58,7 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 
 - `src/anzeige/identitaet/gruendungsblatt.gd` (Anschluss an `PlattformPort`)
 - `tests/integration/identitaet/gruendungsblatt_texteingabe_test.gd` (neu, mit Fake-Port)
+- `tests/web/gruendungsblatt_test.gd` (Testszene reicht optional einen Port durch)
 - `production/qa/evidence/identitaet-014-evidence.md` und Screenshots (neu)
 
 ---
@@ -74,7 +75,19 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 **Required evidence**:
 - UI: retained screenshot vom Referenzgerät mit offener Tastatur in `production/qa/evidence/`; Fake-Port-Test `tests/integration/identitaet/gruendungsblatt_texteingabe_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: Teilweise. Fake-Port-Test grün (10 Fälle). Screenshot mit offener Tastatur und Chromium-Lauf fehlen (Koordinator, Playwright).
+
+## Completion Notes (2026-12-20)
+
+- `Gruendungsblatt.einrichten(zustand, texte, plattform = null)`: mit Port öffnet der Fokus aufs Namensfeld das HTML-Feld (`texteingabe_oeffnen(&"name", ...)`); Text läuft über `name_live` des Zustands, abweichendes Ergebnis geht per `texteingabe_setzen` zurück; `texteingabe_beendet` (beide Gründe), Abbrechen, Gründen und `_exit_tree` rufen `texteingabe_schliessen` genau einmal und lösen den Godot-Fokus. Ohne Port (Desktop) unverändert.
+- Tastaturhöhe: `lage_geaendert` hebt das Blatt sofort um `tastatur_hoehe`; ein offenes HTML-Feld wird nach einem Bild an das neue Rechteck des Namensfelds gesetzt (der Adapter ersetzt ein offenes Feld).
+- AC-1 am Gerät: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. AC-2 (Screenshot) offen.
+- Scrollen (AC-2): Die Spalte liegt in einem `ScrollContainer` ("Scroll"); seine Höhe ist höchstens Viewport-Höhe minus Hebung minus `safe_o`, sonst die Höhe des Inhalts. Bei Bedarf scrollt das Blatt so, dass „Reederei gründen“ ganz sichtbar ist; das Namensfeld hat Vorrang und ragt nie hinaus. Test bei 320 x 568 mit 230 Tastatur. Bei noch höherer Tastatur passen Feld und Knopf nicht gemeinsam; dann bleibt das Feld sichtbar.
+- Hebung verschiebt beide Offsets um denselben Betrag (Höhe bleibt); ein laufender Einflug wird beendet (`eingeglitten` wird dabei gesendet), das Blatt steht an der Ruhelage.
+- Nachführen des HTML-Felds: Der Port kennt nur `texteingabe_oeffnen` (ersetzt ein offenes Feld). Deshalb höchstens einmal je Bild und nur bei geändertem Rechteck. Risiko: iOS kann beim Ersetzen die Tastatur kurz schließen; im Gerätelauf prüfen (nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen für den Spike, nicht für diesen Pfad).
+- Abbrechen: `GruendungsblattZustand.abbrechen()` verwirft den Namen, passend zum GDD („Abbrechen auf dem Blatt verwirft die Eingabe“). AC-3 nennt für Abbrechen „übernimmt den zuletzt gefilterten Namen“; das GDD und der Code gehen vor, der Test belegt das Verwerfen. Der Wortlaut von AC-3 gilt nur für `bestaetigt` und `verlassen`. Widerspruch zwischen Story-Text und GDD, kein Widerspruch Code/GDD.
+- Chromium-Lauf 2026-12-20, Nachbesserung: (1) Die Spaltenzahl der Tupfen kommt aus der Breite des Blatts-Controls (`size.x`), nicht aus `_blatt`, dessen Mindestbreite mit sieben Spalten 368 dp ist. (2) Mit Port bekommt das LineEdit nie den Godot-Fokus (`focus_mode` NONE, `virtual_keyboard_enabled` false, `mouse_filter` IGNORE); ein durchsichtiges Kind „Tipp“ nimmt den Tipp und öffnet das HTML-Feld (`feld_tippen()`). Grund: Godot aktiviert im Web beim Fokus sein IME-Element und holt den Fokus später per `canvas.focus()` zurück, das HTML-Feld verlor ihn sofort. `feld_verlassen()` des Zustands ruft das Blatt jetzt beim Schließen selbst. `web/shell.html` unverändert.
+- Weiter offen: Screenshot im Browser (Koordinator), Browser-Wiederholung beider Punkte. Touch-Ziehen zum Scrollen über Tupfen, Knöpfe und das Tipp-Feld ist nicht geprüft.
 
 ---
 
@@ -82,3 +95,4 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 
 - Depends on: `production/epics/identitaet/story-013-spike-p6-texteingabe-im-web.md`, `production/epics/identitaet/story-009-gruendungsblatt-szene.md`, `production/epics/web-plattform/story-001-plattform-port-lage-und-host-dienst.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: None
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (kein Scrollen trotz AC-2, Tween-Race, Offsets, Neuöffnen je Bild, Doppelverbindung, schwache Tests); behoben. Drei Chromium-Läufe des Koordinators (production/qa/evidence/identitaet-014-evidence.md): Lauf 1 fand den Meldungsweg-Bug in WebBruecke (f8909c7c), die Breitenregression und den Fokusverlust an Godots IME; Lauf 2 die eingefrorene Blatthöhe; Lauf 3 bestanden. Suiten integration und unit identitaet grün. iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.

@@ -3,7 +3,10 @@
 ## trägt keine eigene Regel: Eingaben gehen an den Zustand, danach liest die Szene alles zurück. Texte kommen aus
 ## [GruendungsblattTexte], Hex-Werte der Tupfen aus dem Zustand. Die Szene baut weder Daten noch Tabellen und ruft weder
 ## Kern noch Browser-Brücke; die Gründung verlässt sie nur als [signal gruenden_getippt] mit den Parametern des Zustands.
-## Die Bildschirmtastatur ist nicht Teil dieser Szene (Story 014); auf dem Desktop läuft die Eingabe über das Feld.
+## Die Bildschirmtastatur kommt über den [PlattformPort] (Story 014, ADR-0009 §9): Mit einem Port öffnet ein Tipp aufs
+## Namensfeld das HTML-Feld des Plattform-Skripts, jede Änderung geht durch `name_live` des Zustands und das Ergebnis
+## zurück ins Feld; bei offener Tastatur rückt das Blatt um `PlattformLage.tastatur_hoehe` nach oben. Ohne Port (Desktop)
+## läuft die Eingabe über das Feld der Szene.
 ##
 ## Werte und Maße (dp = Pixel der Zeichenfläche) stehen als Konstanten hier, mit Quelle:
 ## UX-Spec `einstieg.md`, Layout Zones und Component Inventory; GDD `reederei-identitaet.md`, Visual/Audio Requirements.
@@ -85,6 +88,16 @@ var _abbrechen: Button = null
 var _gegruendet: bool = false
 var _tween: Tween = null
 var _messung: Dictionary = {}
+var _plattform: PlattformPort = null
+var _scroll: ScrollContainer = null
+var _spalte: VBoxContainer = null
+# Aktuelle Hebung des Blatts durch die Tastatur in Bildeinheiten.
+var _hub: float = 0.0
+# Rechteck des Namensfelds beim letzten `texteingabe_oeffnen`, und ob eine Nachführung für das nächste Bild ansteht.
+var _offenes_rechteck: Rect2 = Rect2()
+var _nachfuehren_geplant: bool = false
+# Wahr, solange das HTML-Feld offen ist; genau ein `texteingabe_schliessen` je Öffnen.
+var _eingabe_offen: bool = false
 
 
 ## Ein Tupfen als Kreis mit Petrol-Rand, bei Wahl mit Ringen und Häkchen. Zeichnet nur, was ihm gesagt wird; die Wahl
@@ -139,10 +152,15 @@ class Tupfen extends Control:
 			queue_redraw()
 
 
-## Baut das Blatt aus [param zustand] und [param texte]. Einmal rufen; danach [method oeffnen].
-func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte) -> void:
+## Baut das Blatt aus [param zustand] und [param texte]. Einmal rufen; danach [method oeffnen]. Mit [param plattform]
+## läuft das Namensfeld über das HTML-Feld und die Tastaturhöhe der Plattform (Story 014); `null` heißt Desktop.
+func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte, plattform: PlattformPort = null) -> void:
+	if _blatt != null:
+		push_error("Gruendungsblatt.einrichten: das Blatt ist schon eingerichtet")
+		return
 	_zustand = zustand
 	_texte = texte
+	_plattform = plattform
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_blatt = PanelContainer.new()
@@ -160,9 +178,17 @@ func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte) ->
 	_blatt.add_theme_stylebox_override(&"panel", stil)
 	_blatt.modulate.a = 0.0
 	add_child(_blatt)
+	# Das Blatt scrollt, wenn es mit Tastatur nicht in den freien Platz passt (AC-2); sonst gleicht es der Spalte.
+	_scroll = ScrollContainer.new()
+	_scroll.name = "Scroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_blatt.add_child(_scroll)
 	var spalte: VBoxContainer = VBoxContainer.new()
 	spalte.add_theme_constant_override(&"separation", 0)
-	_blatt.add_child(spalte)
+	spalte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(spalte)
+	_spalte = spalte
 	var titel: Label = _label(texte.text(GruendungsblattTexte.TITEL), SCHRIFT_TITEL, "Titel")
 	titel.custom_minimum_size.y = H_TITEL
 	titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -190,8 +216,58 @@ func einrichten(zustand: GruendungsblattZustand, texte: GruendungsblattTexte) ->
 	platz.name = "LinkPlatz"
 	spalte.add_child(platz)
 	resized.connect(_spalten_waehlen)
+	resized.connect(_scroll_anpassen)
 	_blatt.resized.connect(_spalten_waehlen)
+	spalte.minimum_size_changed.connect(_scroll_anpassen)
+	if _plattform != null:
+		_feld_fuer_html_feld()
+		_plattform.texteingabe_geaendert.connect(_auf_plattform_text)
+		_plattform.texteingabe_beendet.connect(_auf_plattform_beendet)
+		_plattform.lage_geaendert.connect(_auf_plattform_lage)
+		_blatt_heben(_plattform.lage().tastatur_hoehe)
+		_scroll_anpassen()
 	_aktualisieren()
+
+
+# Mit Port nimmt das HTML-Feld die Eingabe; das LineEdit bekommt nie den Godot-Fokus. Sonst aktiviert Godot im Web sein
+# eigenes IME-Element (stiehlt den Fokus) und holt ihn später mit `canvas.focus()` zurück, und das HTML-Feld verlöre ihn
+# sofort. Ein durchsichtiges Tipp-Feld über dem LineEdit öffnet das HTML-Feld.
+func _feld_fuer_html_feld() -> void:
+	_feld.virtual_keyboard_enabled = false
+	_feld.focus_mode = Control.FOCUS_NONE
+	_feld.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tipp: Control = Control.new()
+	tipp.name = "Tipp"
+	tipp.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tipp.mouse_filter = Control.MOUSE_FILTER_STOP
+	tipp.gui_input.connect(_auf_feld_tipp)
+	_feld.add_child(tipp)
+
+
+# Berührungen kommen als nachgebildete Maus (ADR-0007 §7); nur Maus und nachgebildete Maus zählen.
+func _auf_feld_tipp(event: InputEvent) -> void:
+	var maus: InputEventMouseButton = event as InputEventMouseButton
+	if maus != null and maus.pressed and maus.button_index == MOUSE_BUTTON_LEFT \
+			and (maus.device == InputEvent.DEVICE_ID_MOUSE or maus.device == InputEvent.DEVICE_ID_EMULATION):
+		feld_tippen()
+
+
+## Ein Tipp aufs Namensfeld: Mit Port öffnet er das HTML-Feld; ohne Port fokussiert er das Feld der Szene.
+func feld_tippen() -> void:
+	if _plattform == null:
+		_feld.grab_focus()
+		return
+	_zustand.feld_angetippt()
+	_eingabe_oeffnen()
+
+
+func _exit_tree() -> void:
+	if _plattform == null:
+		return
+	_eingabe_schliessen()
+	_plattform.texteingabe_geaendert.disconnect(_auf_plattform_text)
+	_plattform.texteingabe_beendet.disconnect(_auf_plattform_beendet)
+	_plattform.lage_geaendert.disconnect(_auf_plattform_lage)
 
 
 ## Lässt das Blatt in 200 ms von unten hereingleiten (ease-out); bei [member bewegung_reduziert] sofort.
@@ -208,7 +284,9 @@ func oeffnen() -> void:
 	_tween = create_tween()
 	_tween.tween_property(_blatt, "position:y", ziel, DAUER_HEREIN).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_messen(&"herein", DAUER_HEREIN)
-	_tween.finished.connect(func() -> void: eingeglitten.emit())
+	_tween.finished.connect(func() -> void:
+		_ruhelage()
+		eingeglitten.emit())
 
 
 ## Gleitet das Blatt in 250 ms ab; [param abdeckung] blendet im selben Zug aus (ohne Konfetti, ohne Pulsieren). Bei
@@ -248,6 +326,7 @@ func gruenden_tippen() -> void:
 	var p: GruendungsblattZustand.Parameter = _zustand.gruenden()
 	if p == null:
 		return
+	_eingabe_schliessen()
 	_gegruendet = true
 	_aktualisieren()
 	gruenden_getippt.emit(p)
@@ -255,12 +334,13 @@ func gruenden_tippen() -> void:
 
 ## Ein Tipp auf „Abbrechen“.
 func abbrechen_tippen() -> void:
+	_eingabe_schliessen()
 	if _zustand.abbrechen():
 		_aktualisieren()
 		abbrechen_getippt.emit()
 
 
-## Lage der Teile im Koordinatensystem des Blatts (für Tests und Belege): `blatt`, `knopf`, `feld` als [Rect2],
+## Lage der Teile im Koordinatensystem des Blatts (für Tests und Belege): `blatt`, `knopf`, `feld`, `zaehler` als [Rect2],
 ## `tupfen` als [Array] von [Rect2] (Trefferflächen) und `spalten` (Spalten des Rasters).
 func lage() -> Dictionary:
 	var ursprung: Vector2 = global_position
@@ -271,6 +351,7 @@ func lage() -> Dictionary:
 		"blatt": Rect2(_blatt.global_position - ursprung, _blatt.size),
 		"knopf": Rect2(_knopf.global_position - ursprung, _knopf.size),
 		"feld": Rect2(_feld.global_position - ursprung, _feld.size),
+		"zaehler": Rect2(_zaehler.global_position - ursprung, _zaehler.size),
 		"tupfen": treffer,
 		"spalten": _raster.columns,
 	}
@@ -442,10 +523,138 @@ func _abstand(hoehe: int) -> Control:
 func _spalten_waehlen() -> void:
 	if _raster == null:
 		return
-	var innen: float = _blatt.size.x - 2.0 * RAND
+	# Die Breite des Blatts kommt aus der Fläche, nicht aus `_blatt`: Dessen Mindestbreite folgt aus der Spalte, und mit
+	# sieben Spalten wäre sie 368 dp; das Blatt bliebe dann breiter als das Fenster.
+	var innen: float = size.x - 2.0 * RAND
 	var n: int = _tupfen.size()
 	var breit: int = TUPFEN_ANZAHL_SPALTEN_BREIT
 	_raster.columns = breit if n * TUPFEN_TREFFER <= innen else TUPFEN_ANZAHL_SPALTEN_SCHMAL
+
+
+# Öffnet das HTML-Feld über dem Namensfeld (nur mit Port, nur einmal je Fokus, nicht nach der Gründung).
+func _eingabe_oeffnen() -> void:
+	if _plattform == null or _eingabe_offen or _gegruendet:
+		return
+	_eingabe_offen = true
+	_offenes_rechteck = _feld.get_global_rect()
+	_plattform.texteingabe_oeffnen(&"name", _zustand.feld_text(), _offenes_rechteck)
+
+
+# Schließt das HTML-Feld genau einmal, nimmt dem Namensfeld und allen Knöpfen den Godot-Fokus (sonst löst `Space` den
+# zuletzt fokussierten Knopf erneut aus, Spike 013) und lässt den zuletzt gefilterten Namen im Zustand stehen.
+func _eingabe_schliessen() -> void:
+	if _plattform == null or not _eingabe_offen:
+		return
+	_eingabe_offen = false
+	_plattform.texteingabe_schliessen()
+	_fokus_loesen()
+	# Ohne Godot-Fokus meldet das LineEdit das Verlassen nicht; der Zustand zeigt den Hinweis erst danach.
+	_zustand.feld_verlassen()
+	_aktualisieren()
+
+
+func _fokus_loesen() -> void:
+	if _feld != null and _feld.has_focus():
+		_feld.release_focus()
+	for k: Button in [_knopf, _abbrechen]:
+		if k != null and k.has_focus():
+			k.release_focus()
+
+
+# Text des HTML-Felds -> `name_live` des Zustands; weicht das Ergebnis ab, geht es ins HTML-Feld zurück.
+func _auf_plattform_text(text: String) -> void:
+	if not _eingabe_offen:
+		return
+	_auf_feld_geaendert(text)
+	var gefiltert: String = _zustand.feld_text()
+	if gefiltert != text:
+		_plattform.texteingabe_setzen(gefiltert)
+
+
+# Return und Fokusverlust des HTML-Felds schließen es; Gründen löst `bestaetigt` nicht aus (Story 014, Notes).
+func _auf_plattform_beendet(_grund: StringName) -> void:
+	_eingabe_schliessen()
+
+
+# Die Tastatur ändert die Höhe: Blatt sofort heben, das offene HTML-Feld nach dem Layout nachführen.
+func _auf_plattform_lage(lage: PlattformLage) -> void:
+	_blatt_heben(lage.tastatur_hoehe)
+	_scroll_anpassen()
+	if _eingabe_offen and is_inside_tree():
+		_feld_nachfuehren()
+
+
+# Der Port kennt keine Verschiebung, nur `texteingabe_oeffnen` (ein offenes Feld wird ersetzt; ADR-0009 bleibt unverändert).
+# Deshalb höchstens einmal je Bild und nur bei geändertem Rechteck. Risiko: Auf iOS kann das Ersetzen die Tastatur
+# kurz schließen; das prüft der Gerätelauf.
+func _feld_nachfuehren() -> void:
+	if _nachfuehren_geplant:
+		return
+	_nachfuehren_geplant = true
+	# Das Layout rechnet erst im nächsten Bild; vorher stünde das Rechteck noch an der alten Stelle.
+	await get_tree().process_frame
+	if not is_instance_valid(self):
+		return
+	_nachfuehren_geplant = false
+	_scroll_zeigen()
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not _eingabe_offen:
+		return
+	var rect: Rect2 = _feld.get_global_rect()
+	if rect != _offenes_rechteck:
+		_offenes_rechteck = rect
+		_plattform.texteingabe_oeffnen(&"name", _zustand.feld_text(), rect)
+
+
+# Hebt die Unterkante des Blatts auf [param hoehe]: beide Offsets um denselben Betrag, die Höhe bleibt. Ein laufender
+# Einflug wird beendet, weil sein Ziel nicht mehr stimmt; das Blatt steht dann an seiner Ruhelage.
+func _blatt_heben(hoehe: float) -> void:
+	if _blatt == null:
+		return
+	var h: float = maxf(hoehe, 0.0)
+	if _tween != null and _tween.is_valid() and _tween.is_running() and not _gegruendet:
+		_tween.kill()
+		_blatt.offset_top = -h
+		_blatt.offset_bottom = -h
+		_blatt.modulate.a = 1.0
+		eingeglitten.emit()
+	else:
+		_blatt.offset_bottom += _hub - h
+		_blatt.offset_top = _blatt.offset_bottom
+	_hub = h
+
+
+# `position:y` des Einflug-Tweens schreibt beide Offsets mit der damaligen Höhe (Top = Bottom minus Höhe) und friert so die
+# Höhe ein; das Blatt könnte danach nie mehr schrumpfen. Die Ruhelage hat gleiche Offsets: die Höhe folgt dem Inhalt.
+func _ruhelage() -> void:
+	if _blatt != null and not _gegruendet:
+		_blatt.offset_top = _blatt.offset_bottom
+
+
+# Höhe des Scrollbereichs: Inhalt der Spalte, höchstens der freie Platz über der Tastatur (unter dem oberen Rand).
+func _scroll_anpassen() -> void:
+	if _scroll == null:
+		return
+	var inhalt: float = _spalte.get_combined_minimum_size().y
+	var hoehe: float = inhalt
+	if size.y > 0.0:
+		var oben: float = _plattform.lage().safe_o if _plattform != null else 0.0
+		hoehe = minf(inhalt, maxf(size.y - _hub - oben, float(H_KNOPF)))
+	if not is_equal_approx(_scroll.custom_minimum_size.y, hoehe):
+		_scroll.custom_minimum_size.y = hoehe
+	if _hub > 0.0:
+		_scroll_zeigen.call_deferred()
+
+
+# Scrollt so, dass „Reederei gründen“ ganz sichtbar ist, das Namensfeld aber nie hinausragt (es hat Vorrang).
+func _scroll_zeigen() -> void:
+	if _scroll == null or _spalte == null or _hub <= 0.0:
+		return
+	var sicht: float = _scroll.size.y
+	var feld_oben: float = _feld.global_position.y - _spalte.global_position.y
+	var knopf_unten: float = _knopf.global_position.y + _knopf.size.y - _spalte.global_position.y
+	var ziel: float = maxf(knopf_unten - sicht, 0.0)
+	_scroll.scroll_vertical = int(ceilf(minf(ziel, feld_oben)))
 
 
 # Namensfeld -> Zustand: Anhängen und Löschen am Ende laufen einzeln, alles andere (Einfügen, Ersetzen) über Leeren

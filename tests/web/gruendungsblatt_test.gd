@@ -1,5 +1,6 @@
 ## Web-Testszene des Gründungsblatts (Reederei-Identität Story 009, AC-1 bis AC-3). Route im Preset `Testbau`:
-## `?szene=gruendungsblatt` (Parameter: `fall=abbrechen` für das Blatt mit „Abbrechen“, `bewegung=reduziert`).
+## `?szene=gruendungsblatt` (Parameter: `fall=abbrechen` für das Blatt mit „Abbrechen“, `bewegung=reduziert`,
+## `plattform=web` für die echte Texteingabe über `WebPlattform`, Story 014).
 ## Die Szene baut Daten, Hausfarben und Unicode-Tabellen aus den echten Dateien (das Blatt selbst baut nichts), stellt
 ## eine neutrale Fläche als Platzhalter für die Karte und die Abdeckung (Petrol 82 %) hinter das Blatt und öffnet es.
 ## Konsolenzeilen (Frame-Protokoll, `ms` = Engine-Ticks, `frame` = Prozessbild):
@@ -21,6 +22,8 @@ const NAME_MAX: int = 24
 var fall: GruendungsblattZustand.Fall = GruendungsblattZustand.Fall.LEER
 ## Reduzierte Bewegung; vor `add_child` setzbar (Tests).
 var bewegung_reduziert: bool = false
+## Port der Texteingabe (Story 014); vor `add_child` setzbar, `null` heißt Desktop.
+var plattform: PlattformPort = null
 
 var _blatt: Gruendungsblatt = null
 var _zustand: GruendungsblattZustand = null
@@ -36,6 +39,15 @@ func _ready() -> void:
 		fall = GruendungsblattZustand.Fall.BESTEHENDE_WELT
 	if WebGeruest.parameter(suche, "bewegung") == "reduziert":
 		bewegung_reduziert = true
+	if plattform == null and WebGeruest.parameter(suche, "plattform") == "web" and OS.has_feature("web"):
+		var bruecke: WebBruecke = WebBruecke.new()
+		if bruecke.verfuegbar():
+			plattform = WebPlattform.new(bruecke, _sichtbare_breite)
+		print(PRAEFIX + "PLATTFORM " + ("web" if plattform != null else "fehlt"))
+	if plattform != null:
+		plattform.lage_geaendert.connect(_auf_lage_protokoll)
+		plattform.texteingabe_geaendert.connect(_auf_text_protokoll)
+		plattform.texteingabe_beendet.connect(_auf_beendet_protokoll)
 	_zustand = _zustand_bauen()
 	var texte: GruendungsblattTexte = GruendungsblattTexte.laden()
 	if _zustand == null or texte == null:
@@ -53,7 +65,7 @@ func _ready() -> void:
 	add_child(_abdeckung)
 	_blatt = load("res://src/anzeige/identitaet/gruendungsblatt.tscn").instantiate() as Gruendungsblatt
 	_blatt.bewegung_reduziert = bewegung_reduziert
-	_blatt.einrichten(_zustand, texte)
+	_blatt.einrichten(_zustand, texte, plattform)
 	_blatt.tupfen_gewaehlt.connect(_auf_tupfen)
 	_blatt.gruenden_getippt.connect(_auf_gruenden)
 	_blatt.eingeglitten.connect(_auf_eingeglitten)
@@ -143,3 +155,27 @@ func _messung_ausgeben(name: String) -> void:
 		return
 	print(PRAEFIX + "%s ms=%d soll_ms=%d frames=%d wenige_bilder=%s" % [name, m["ms"], m["soll_ms"], m["frames"],
 			"ja" if m["wenige_bilder"] else "nein"])
+
+
+func _sichtbare_breite() -> float:
+	return get_viewport().get_visible_rect().size.x
+
+
+func _auf_lage_protokoll(l: PlattformLage) -> void:
+	print(PRAEFIX + "PLATTFORM_LAGE tastatur=%s" % l.tastatur_hoehe)
+	call_deferred("_lage_melden_spaet")
+
+
+func _lage_melden_spaet() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var l: Dictionary = _blatt.lage()
+	print(PRAEFIX + "LAGE_NACH viewport=%s blatt=%s knopf=%s spalten=%d" % [get_viewport_rect().size, l["blatt"], l["knopf"], l["spalten"]])
+
+
+func _auf_text_protokoll(text: String) -> void:
+	print(PRAEFIX + "TEXT " + text)
+
+
+func _auf_beendet_protokoll(grund: StringName) -> void:
+	print(PRAEFIX + "BEENDET " + String(grund))

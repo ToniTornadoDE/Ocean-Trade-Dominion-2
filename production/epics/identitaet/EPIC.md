@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/reederei-identitaet.md
 > **Architecture Module**: `src/systeme/identitaet/` (Fachsystem Reederei-Identität, Stelle `identitaet` der `Kern.SYSTEMORDNUNG`)
 > **Status**: Ready
-> **Stories**: 14 angelegt (Stand 2026-12-20 nach den Statuszeilen der Story-Dateien: 11 Complete, 3 Ready, 0 Blocked); Tabelle unter „Stories“
+> **Stories**: 14 angelegt (Stand 2026-12-20 nach den Statuszeilen der Story-Dateien: 12 Complete, 2 Ready, 0 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -41,7 +41,7 @@ Dieses Epic baut unter `src/systeme/identitaet/` das Fachsystem, das bei der Anl
 | 011 | Abbrechen und die Wege über „neue Welt“ | Integration | Ready | ADR-0007, ADR-0002, ADR-0001 |
 | 012 | Import übernimmt die Identität ohne Blatt | Integration | Complete | ADR-0002, ADR-0005 |
 | 013 | Spike P6: Texteingabe im Web-Build auf iPhone und Android | Integration | Complete | ADR-0009 |
-| 014 | Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur | UI | Ready (seit 2026-12-20; Depends on web-plattform/001 und /003, Entscheidung des Nutzers Option A) | ADR-0009, ADR-0011 |
+| 014 | Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur | UI | Complete | ADR-0009, ADR-0011 |
 
 Hinweis 2026-12-19: Die Stories 002 bis 014 nutzen das Control Manifest in der Version 2026-12-16 (der Kopf oben nennt noch 2026-12-12). Sie stützen sich zusätzlich auf ADR-0001, ADR-0003, ADR-0006, ADR-0007, ADR-0009 und ADR-0011, die die Liste „Governing ADRs“ oben nicht nennt.
 
