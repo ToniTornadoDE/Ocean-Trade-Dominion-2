@@ -161,7 +161,51 @@ func _lauf() -> void:
 	_wert_f("o_eintrag", o_eintrag)
 	_wert_f("speicher_bytes_formel", formel)
 	_wert("zuwachs_E2_minus_E0", (e2[1] as int) - (e0[1] as int))
+	await _datensatz_phase(AdapterFormat.bytes_zu_int(g[1] as PackedByteArray))
 	_ende("")
+
+
+## Story spielstand/049 (AC-7): schreibt, lädt und löscht einen Zwischenstand-Datensatz und eine Versuchsmarke über den
+## echten [IdbAdapter]. Läuft nach der Messung, damit E0 bis E2 unberührt bleiben. Zeilen `zwischenstand_*=1` heißen bestanden.
+func _datensatz_phase(generation: int) -> void:
+	var schluessel: PackedByteArray = ZwischenstandSchreiber.schluessel_fuer(7200).to_utf8_buffer()
+	var marke_schluessel: PackedByteArray = ZwischenstandSchreiber.SCHLUESSEL_MARKE.to_utf8_buffer()
+	var inhalt: PackedByteArray = PackedByteArray([1, 2, 3, 4, 5, 6, 7, 8])
+	var marke: PackedByteArray = AdapterFormat.int_zu_bytes(7200)
+	marke.append_array(AdapterFormat.int_zu_bytes(11))
+	marke.append_array(AdapterFormat.int_zu_bytes(2))
+	var w1: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.schreiben(id, AdapterFormat.STORE_PLAETZE, schluessel, inhalt, generation))
+	var w2: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.schreiben(id, AdapterFormat.STORE_KLEIN, marke_schluessel, marke, generation))
+	var plaetze: AdapterFormat.LesenAntwort = await _lesen(AdapterFormat.STORE_PLAETZE)
+	var klein: AdapterFormat.LesenAntwort = await _lesen(AdapterFormat.STORE_KLEIN)
+	var gelesen: bool = w1[0] == "ok" and w2[0] == "ok" and plaetze != null and klein != null \
+			and plaetze.texte.get(ZwischenstandSchreiber.schluessel_fuer(7200)) == inhalt \
+			and klein.texte.get(ZwischenstandSchreiber.SCHLUESSEL_MARKE) == marke
+	_wert("zwischenstand_schreiben_laden", 1 if gelesen else 0)
+	var l1: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.loeschen(id, AdapterFormat.STORE_PLAETZE, schluessel, generation))
+	var l2: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.loeschen(id, AdapterFormat.STORE_PLAETZE, schluessel, generation))
+	var danach: AdapterFormat.LesenAntwort = await _lesen(AdapterFormat.STORE_PLAETZE)
+	var geloescht: bool = l1[0] == "ok" and l2[0] == "ok" and danach != null \
+			and not danach.texte.has(ZwischenstandSchreiber.schluessel_fuer(7200))
+	_wert("zwischenstand_loeschen", 1 if geloescht else 0)
+	var fremd: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.loeschen(id, AdapterFormat.STORE_PLAETZE, schluessel, generation - 1))
+	_wert("zwischenstand_waechter", 1 if fremd[0] == "woanders_geoeffnet" else 0)
+	# Marke wieder entfernen, damit der Speicher der Szene sauber bleibt.
+	var marke_weg: Array = await _auftrag_warten(func(id: int) -> void:
+		_adapter.loeschen(id, AdapterFormat.STORE_KLEIN, marke_schluessel, generation))
+	var klein_danach: AdapterFormat.LesenAntwort = await _lesen(AdapterFormat.STORE_KLEIN)
+	var marke_entfernt: bool = marke_weg[0] == "ok" and klein_danach != null \
+			and not klein_danach.texte.has(ZwischenstandSchreiber.SCHLUESSEL_MARKE)
+	_wert("zwischenstand_marke_entfernt", 1 if marke_entfernt else 0)
+	if not marke_entfernt:
+		_probleme.append("Versuchsmarke ließ sich nicht entfernen")
+	if not (gelesen and geloescht and fremd[0] == "woanders_geoeffnet"):
+		_probleme.append("Zwischenstand-Datensatz (AC-7) nicht bestanden")
 
 
 # --- Messen ----------------------------------------------------------------------------------

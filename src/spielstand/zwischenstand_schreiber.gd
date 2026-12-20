@@ -1,0 +1,169 @@
+## Schreibt Zwischenstand-Datensätze und die Versuchsmarke des Kerns (ADR-0015 Lücke 4a, Regeln 1, 3 und 4; Story
+## spielstand/049).
+##
+## Ein Zwischenstand liegt als eigener Datensatz im Platzformat unter dem Text-Schlüssel `zwischenstand/<t_z>` im Store
+## `plaetze` (ADR-0002 §2, §7). Er wird einmal geschrieben, in Scheiben kodiert wie ein Platz ([PlatzKodierer], §10) und
+## mit Wächterprüfung in derselben Transaktion abgelegt (§4). Er beeinflusst die Platzwahl A/B nicht: Die Ladepipeline wählt
+## nur unter den Namen `A` und `B`. Die Marke des laufenden Versuchs ist ein Satz mit drei Werten (je 8 Byte Big Endian) unter
+## `kontroll_versuch` im Store `klein`, in einer Transaktion.
+##
+## Mehrere Zwischenstände können nacheinander auf das Kodieren warten; die Scheiben laufen in der Reihenfolge des Aufrufs. Die
+## Auftrags-IDs kommen vom gemeinsamen [AuftragsZaehler]; [signal geschrieben] meldet nur eigene Aufträge.
+class_name ZwischenstandSchreiber
+extends RefCounted
+
+## Ein Auftrag dieses Schreibers ist beendet: &"ok", &"gescheitert", &"speicher_voll" oder &"woanders_geoeffnet".
+signal geschrieben(auftrag_id: int, ergebnis: StringName)
+
+## Schlüssel-Vorsatz eines Datensatzes im Store `plaetze`.
+const VORSATZ: String = "zwischenstand/"
+## Text-Schlüssel der Versuchsmarke im Store `klein`.
+const SCHLUESSEL_MARKE: String = "kontroll_versuch"
+
+
+## Ein Zwischenstand, der auf das Kodieren wartet oder kodiert wird.
+class _Auftrag:
+	extends RefCounted
+	var id: int = 0
+	var t_z: int = 0
+	var kodierer: PlatzKodierer = null
+
+
+var _adapter: SpeicherAdapter
+var _uhr: UhrPort
+var _generation: int
+var _zaehler: AuftragsZaehler
+var _platz_schreiber: PlatzSchreiber
+var _warteschlange: Array[_Auftrag] = []
+var _offene: Dictionary = {}
+
+
+## [param platz_schreiber] liefert nur den Zustand [member PlatzSchreiber.gesperrt]; bei gesperrtem Spielstand beginnt nichts.
+## [param zaehler] ist der Zähler des [Spielstand]; er darf nicht null sein, damit IDs nicht kollidieren.
+func _init(adapter: SpeicherAdapter, uhr: UhrPort, generation: int, zaehler: AuftragsZaehler,
+		platz_schreiber: PlatzSchreiber = null) -> void:
+	_adapter = adapter
+	_uhr = uhr
+	_generation = generation
+	_zaehler = zaehler
+	_platz_schreiber = platz_schreiber
+	_adapter.fertig.connect(_on_fertig)
+
+
+## Löst die Verbindung zum Adapter, wenn ein neuer Schreiber diesen ersetzt (kein doppeltes Melden).
+func trennen() -> void:
+	if _adapter.fertig.is_connected(_on_fertig):
+		_adapter.fertig.disconnect(_on_fertig)
+
+
+## Der Text-Schlüssel des Datensatzes für [param t_z].
+static func schluessel_fuer(t_z: int) -> String:
+	return "%s%d" % [VORSATZ, t_z]
+
+
+## Gehört [param schluessel] zu einem Zwischenstand-Datensatz? Dann liefert [param t_z] sein Fenster (sonst -1).
+static func t_z_aus_schluessel(schluessel: String) -> int:
+	if not schluessel.begins_with(VORSATZ):
+		return -1
+	var rest: String = schluessel.substr(VORSATZ.length())
+	if not rest.is_valid_int():
+		return -1
+	return rest.to_int()
+
+
+## Beginnt einen Zwischenstand-Datensatz. [param abschnitte] ([PlatzFormat.Abschnitt]e) wird hier tief kopiert (Ereignisrand),
+## das Kodieren läuft in Scheiben über [method scheibe]. Liefert die Auftrags-ID oder -1, wenn nichts beginnt (gesperrt oder
+## keine ID mehr). Scheitert das Kodieren, meldet [signal geschrieben] &"gescheitert".
+func schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int:
+	if t_z < 0 or _gesperrt():
+		return -1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
+	var k: PlatzFormat.Kopf = PlatzFormat.Kopf.new()
+	k.schema_version = kopf.schema_version
+	k.regeldaten_version = kopf.regeldaten_version
+	k.generation = _generation
+	k.journal_basis = kopf.journal_basis
+	k.sicherungsnummer = 0
+	k.spielzeit = kopf.spielzeit_s
+	var auftrag: _Auftrag = _Auftrag.new()
+	auftrag.id = id
+	auftrag.t_z = t_z
+	auftrag.kodierer = PlatzKodierer.new(k, abschnitte, _uhr, c_max_us)
+	_warteschlange.append(auftrag)
+	return id
+
+
+## Wartet ein Zwischenstand auf das Kodieren?
+func kodiert() -> bool:
+	return not _warteschlange.is_empty()
+
+
+## Eine Scheibe des Kodierens aus [param budget_us] für den ältesten wartenden Zwischenstand. Ist der Block fertig, geht er an
+## den Adapter. Liefert true, wenn das Kodieren dieses Zwischenstands damit endete; ohne Auftrag false.
+func scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
+	if _warteschlange.is_empty():
+		return false
+	var auftrag: _Auftrag = _warteschlange[0]
+	if not auftrag.kodierer.schritt(scheiben, budget_us):
+		return false
+	_warteschlange.pop_front()
+	var ergebnis: PlatzFormat.Ergebnis = auftrag.kodierer.ergebnis()
+	if not ergebnis.ok or _gesperrt():
+		geschrieben.emit(auftrag.id, &"gescheitert")
+		return true
+	_offene[auftrag.id] = true
+	_adapter.schreiben(auftrag.id, AdapterFormat.STORE_PLAETZE, schluessel_fuer(auftrag.t_z).to_utf8_buffer(),
+			ergebnis.bytes, _generation)
+	return true
+
+
+## Löscht den Datensatz für [param t_z] in einer Transaktion mit Wächterprüfung; ohne Datensatz ist das Ergebnis &"ok" und nichts
+## ändert sich. Liefert die Auftrags-ID oder -1.
+func loeschen(t_z: int) -> int:
+	if _gesperrt():
+		return -1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
+	_offene[id] = true
+	_adapter.loeschen(id, AdapterFormat.STORE_PLAETZE, schluessel_fuer(t_z).to_utf8_buffer(), _generation)
+	return id
+
+
+## Schreibt die Marke `[t_z, eingriff_id, versuche]` als ein Satz mit drei Werten nach `klein`; eine zweite Marke ersetzt die
+## erste. Liefert die Auftrags-ID oder -1.
+func marke_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
+	if t_z < 0 or _gesperrt():
+		return -1
+	var id: int = _zaehler.naechste()
+	if id < 0:
+		return -1
+	var wert: PackedByteArray = AdapterFormat.int_zu_bytes(t_z)
+	wert.append_array(AdapterFormat.int_zu_bytes(eingriff_id))
+	wert.append_array(AdapterFormat.int_zu_bytes(versuche))
+	_offene[id] = true
+	_adapter.schreiben(id, AdapterFormat.STORE_KLEIN, SCHLUESSEL_MARKE.to_utf8_buffer(), wert, _generation)
+	return id
+
+
+## Liest die Marke aus 24 Byte; leer, wenn die Länge nicht stimmt.
+static func marke_lesen(wert: PackedByteArray) -> Array[int]:
+	var aus: Array[int] = []
+	if wert.size() != 24:
+		return aus
+	for i: int in 3:
+		aus.append(AdapterFormat.bytes_zu_int(wert, 8 * i))
+	return aus
+
+
+func _gesperrt() -> bool:
+	return _platz_schreiber != null and _platz_schreiber.gesperrt
+
+
+func _on_fertig(auftrag_id: int, ergebnis: StringName, _daten: PackedByteArray) -> void:
+	if not _offene.has(auftrag_id):
+		return
+	_offene.erase(auftrag_id)
+	geschrieben.emit(auftrag_id, ergebnis)

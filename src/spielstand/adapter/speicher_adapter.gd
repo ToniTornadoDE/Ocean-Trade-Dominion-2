@@ -45,6 +45,13 @@ signal fertig(auftrag_id: int, ergebnis: StringName, daten: PackedByteArray)
 		daten: PackedByteArray, generation: int) -> void
 
 
+## (ADR-0015, Story spielstand/049) Löscht den Schlüssel [param schluessel] im Store [param store] in einer
+## Transaktion; Wächterprüfung wie bei [method schreiben]. Ohne den Schlüssel gelingt der Auftrag ohne Wirkung
+## (&"ok"). Ergebnis nur über [signal fertig], ohne Daten. Journal-Einträge (16-Byte-Schlüssel) löscht der Weg nicht.
+@abstract func loeschen(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
+		generation: int) -> void
+
+
 ## Entfernt Journal-Einträge bis einschließlich [param schluessel_bis]. Text-Schlüssel
 ## bleiben unberührt (Architektur-Review E10).
 @abstract func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,

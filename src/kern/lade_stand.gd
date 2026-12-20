@@ -60,3 +60,8 @@ var fensterdaten: Variant = null
 ## Fensterzustand des Kerns aus dem Abschnitt `fenster` (Version 2, Eintrag `kern`): `[t_z, max_s,
 ## letzter_eingriff_s, t_ende]`, leer ohne offenes Fenster (siehe [method Fenster.zustand_lesen]).
 var fenster_kern: Array = []
+## Zwischenstand-Datensätze des geladenen Standes: t_z -> PackedByteArray (Datenprüfsumme geprüft, ADR-0015 Regel 4).
+## Ein Datensatz mit falscher Prüfsumme fehlt.
+var zwischenstaende: Dictionary = {}
+## Marke des zuletzt begonnenen Versuchs aus klein: [t_z, eingriff_id, versuche], leer ohne Marke.
+var kontroll_versuch: Array[int] = []

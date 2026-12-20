@@ -23,6 +23,7 @@ var _module: Callable
 var _eigene: Dictionary
 var _generation: int
 var _zuletzt_gebaut: Dictionary = {}
+var _zwischenstand: ZwischenstandSchreiber = null
 ## Diagnose-Senke `func(weg: StringName) -> void`; Standard `push_warning`. Kein FehlerPort (E steht in der Prüfsumme).
 var _senke: Callable = Callable()
 ## Lader `func(regeln: Regeldaten) -> void`, den der Host anbindet; ungültig heißt: [method laden_starten] tut nichts.
@@ -52,6 +53,16 @@ func _init(spielstand: Spielstand, gruendung: SpielstandGruendung, module: Calla
 			geschrieben.emit(id, ergebnis))
 	if gruendung != null:
 		gruendung.welt_angelegt.connect(_auf_welt_angelegt)
+	_zwischenstand_anbinden()
+
+
+# Verbindet den Zwischenstand-Schreiber des Spielstands (falls schon gebaut) mit dem Signal des Ports; einmal je Schreiber.
+func _zwischenstand_anbinden() -> void:
+	var z: ZwischenstandSchreiber = _spielstand.zwischenstand_schreiber()
+	if z == null or z == _zwischenstand:
+		return
+	_zwischenstand = z
+	z.geschrieben.connect(func(id: int, ergebnis: StringName) -> void: geschrieben.emit(id, ergebnis))
 
 
 ## Die zuletzt gebauten [PlatzFormat.Abschnitt]e (Schlüssel auf Abschnitt), zur Prüfung.
@@ -109,10 +120,42 @@ func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_
 	return schreiber.schreiben_in_scheiben(_zuletzt_gebaut, kopf, c_max_us, log_ende)
 
 
-## true, solange ein Platz in Scheiben kodiert wird.
+## Schreibt einen Zwischenstand-Datensatz über den [ZwischenstandSchreiber] (ADR-0015); -1, wenn nichts beginnt oder kein
+## Schreiber da ist. Die Scheiben laufen über [method kodieren_scheibe].
+func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int:
+	_zwischenstand_anbinden()
+	if _zwischenstand == null:
+		return _abgelehnt(&"zwischenstand_schreiben_in_scheiben")
+	var id: int = _zwischenstand.schreiben_in_scheiben(t_z, _bauen(abschnitte), kopf, c_max_us)
+	return id if id >= 0 else _abgelehnt(&"zwischenstand_schreiben_in_scheiben")
+
+
+## Löscht den Datensatz `zwischenstand/<t_z>`; -1 ohne Schreiber oder bei gesperrtem Spielstand.
+func zwischenstand_loeschen(t_z: int) -> int:
+	_zwischenstand_anbinden()
+	if _zwischenstand == null:
+		return _abgelehnt(&"zwischenstand_loeschen")
+	var id: int = _zwischenstand.loeschen(t_z)
+	return id if id >= 0 else _abgelehnt(&"zwischenstand_loeschen")
+
+
+## Schreibt die Versuchsmarke nach `klein`; -1 ohne Schreiber oder bei gesperrtem Spielstand.
+func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
+	_zwischenstand_anbinden()
+	if _zwischenstand == null:
+		return _abgelehnt(&"kontroll_versuch_schreiben")
+	var id: int = _zwischenstand.marke_schreiben(t_z, eingriff_id, versuche)
+	return id if id >= 0 else _abgelehnt(&"kontroll_versuch_schreiben")
+
+
+## true, solange ein Platz oder ein Zwischenstand in Scheiben kodiert wird. Die Kern-Aufrufer (`Kern._planer_hat_arbeit`,
+## `KodierRechner.hat_arbeit`) fragen nur nach Arbeit; ein wartender Zwischenstand blockiert den Platz-Pfad nicht, denn
+## der [PlatzSchreiber] prüft seinen eigenen Zustand. Ohne diese Erweiterung bekäme er nie eine Scheibe.
 func kodieren_offen() -> bool:
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
-	return schreiber != null and schreiber.kodiert()
+	if schreiber != null and schreiber.kodiert():
+		return true
+	return _zwischenstand != null and _zwischenstand.kodiert()
 
 
 ## Verwirft ein laufendes Kodieren ([method PlatzSchreiber.kodieren_verwerfen]); true, wenn eines verworfen wurde.
@@ -124,7 +167,9 @@ func kodieren_verwerfen() -> bool:
 ## Eine Scheibe des Kodierens aus [param budget_us]; true, wenn das Kodieren damit endete.
 func kodieren_scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
-	return schreiber != null and schreiber.scheibe(scheiben, budget_us)
+	if schreiber != null and schreiber.kodiert():
+		return schreiber.scheibe(scheiben, budget_us)
+	return _zwischenstand != null and _zwischenstand.scheibe(scheiben, budget_us)
 
 
 ## Hängt einen Journal-Eintrag an; -1 ohne [Journal].

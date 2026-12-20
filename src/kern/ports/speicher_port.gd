@@ -43,6 +43,29 @@ func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_
 	return platz_schreiben(abschnitte, kopf)
 
 
+## Schreibt einen Zwischenstand einmal als eigenen Datensatz unter `zwischenstand/<t_z>` im Store `plaetze` (ADR-0015
+## Lücke 4a), mit Wächterprüfung in derselben Transaktion (ADR-0002 §4). [param abschnitte] und [param kopf] wie bei
+## [method platz_schreiben], ohne Eigenabschnitte. Das Kodieren läuft in Scheiben von höchstens [param c_max_us] wie bei
+## [method platz_schreiben_in_scheiben]. Die Plätze A und B bleiben unberührt. Liefert die Auftrags-ID oder -1, wenn nichts
+## beginnt; das Ergebnis kommt über [signal geschrieben]. Der Standard hat keine Wirkung und liefert -1.
+func zwischenstand_schreiben_in_scheiben(_t_z: int, _abschnitte: Dictionary, _kopf: PlatzKopf, _c_max_us: int) -> int:
+	return -1
+
+
+## Löscht den Datensatz `zwischenstand/<t_z>`; ohne Datensatz bleibt der Speicher unverändert und das Ergebnis ist &"ok".
+## Liefert die Auftrags-ID oder -1; das Ergebnis kommt über [signal geschrieben]. Der Standard hat keine Wirkung und
+## liefert -1.
+func zwischenstand_loeschen(_t_z: int) -> int:
+	return -1
+
+
+## Schreibt die Marke des laufenden Versuchs `[t_z, eingriff_id, versuche]` als ein Satz mit drei Werten in einer
+## Transaktion nach `klein`; eine zweite Marke ersetzt die erste (ADR-0015 Regel 3). Liefert die Auftrags-ID oder -1; das
+## Ergebnis kommt über [signal geschrieben]. Der Standard hat keine Wirkung und liefert -1.
+func kontroll_versuch_schreiben(_t_z: int, _eingriff_id: int, _versuche: int) -> int:
+	return -1
+
+
 ## Ist ein Platz in Scheiben in Arbeit? Der Standard sagt nein.
 func kodieren_offen() -> bool:
 	return false

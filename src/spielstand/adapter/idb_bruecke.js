@@ -249,6 +249,17 @@
         os.put(alsPuffer(daten), schluesselAus(store, schluessel));
       });
     },
+    // Löscht einen Schlüssel (ADR-0015, Zwischenstand-Datensatz im Store plaetze) mit Wächterprüfung in derselben
+    // Transaktion. Ohne den Schlüssel gelingt der Auftrag ohne Wirkung. Journal-Einträge (16 Byte) löscht der Weg nicht.
+    loeschen: function (auftragId, store, schluesselBase64, generationBase64) {
+      let schluessel;
+      try { schluessel = ausBase64(schluesselBase64); }
+      catch (e) { S.fehler = String(e); melde(auftragId, "gescheitert"); return; }
+      if (store === "journal" && schluessel.length === JOURNAL_SCHLUESSEL_LAENGE) { melde(auftragId, "gescheitert"); return; }
+      mitWaechter(auftragId, store, generationBase64, function (os) {
+        os.delete(schluesselAus(store, schluessel));
+      });
+    },
     // Löscht im Store journal alle Einträge bis einschließlich schluesselBis (16 Byte, §2, Regel 9).
     // Der Bereich beginnt beim leeren ArrayBuffer, dem kleinsten binären Schlüssel; die
     // Text-Schlüssel waechter und ersetzen_offen liegen davor und bleiben. Andere Stores und

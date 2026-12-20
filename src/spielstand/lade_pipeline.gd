@@ -54,6 +54,10 @@ const _F_SICHERUNGSZEIT: int = 7
 const _F_LAENGE: int = 8
 const _F_PRUEFSUMME: int = 9
 
+## Höchste Zahl gelesener Zwischenstand-Datensätze (ADR-0015, Regeldaten `zwischenstand_max`); gilt, bis der Aufrufer
+## [method zwischenstand_max_setzen] ruft. Behalten werden die jüngsten (größtes `t_z`).
+const ZWISCHENSTAND_MAX_VORSCHLAG: int = 2
+
 ## Ursache von L10 fürs Protokoll (ADR-0002 §17): die Datenbank ließ sich nicht öffnen.
 const URSACHE_KEINE_DATENBANK: StringName = &"keine_datenbank"
 ## Ursache von L10 fürs Protokoll: das Beanspruchen scheiterte auch im zweiten Versuch.
@@ -115,6 +119,11 @@ class Ergebnis:
 	## Build-Version je Fachabschnitt (Schlüssel als StringName); die migrierten Werte tragen diese Version.
 	## Gesetzt mit [member migration].
 	var versionen: Dictionary = {}
+	## Zwischenstand-Datensätze aus `plaetze` (ADR-0015): t_z auf den Block ([PackedByteArray]). Gelesen in derselben
+	## Lesetransaktion wie die Plätze; ein Datensatz mit falscher Datenprüfsumme fehlt.
+	var zwischenstaende: Dictionary = {}
+	## Versuchsmarke aus `klein` als `[t_z, eingriff_id, versuche]`; leer ohne gültige Marke.
+	var kontroll_versuch: Array[int] = []
 
 
 	## Fehlen Einträge (ADR-0002 §18)? Wahr nur, wenn ein Platz gewählt wurde, die Marke
@@ -137,6 +146,7 @@ var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
 var _quellen: Dictionary = {}
 var _schritt5: bool = false
 var _wiederholt: bool = false
+var _zwischenstand_max: int = ZWISCHENSTAND_MAX_VORSCHLAG
 
 
 ## [param adapter] ist der rohe Speicher, [param pruefer] der Port zu Schritt 1,
@@ -155,6 +165,11 @@ func abschnitte_setzen(fachabschnitte: Array[AbschnittMigration.Fachabschnitt], 
 	_fachabschnitte = fachabschnitte
 	_quellen = quellen
 	_schritt5 = true
+
+
+## Setzt die Obergrenze der gelesenen Zwischenstand-Datensätze (Regeldaten `zwischenstand_max`, mindestens 1). Vor [method starten].
+func zwischenstand_max_setzen(wert: int) -> void:
+	_zwischenstand_max = maxi(1, wert)
 
 
 ## Startet das Laden; ein zweiter Aufruf tut nichts. Das Ergebnis kommt über [signal fertig].
@@ -273,6 +288,9 @@ func _on_fertig(auftrag_id: int, ergebnis_wert: StringName, daten: PackedByteArr
 				return
 			_ergebnis.zuletzt_aktiv = _klein_wert(klein, SCHLUESSEL_ZULETZT_AKTIV)
 			_ergebnis.zielzeit = _klein_wert(klein, SCHLUESSEL_ZIELZEIT)
+			if klein.texte.has(ZwischenstandSchreiber.SCHLUESSEL_MARKE):
+				_ergebnis.kontroll_versuch = ZwischenstandSchreiber.marke_lesen(
+						klein.texte[ZwischenstandSchreiber.SCHLUESSEL_MARKE])
 			_platz_auswerten()
 
 
@@ -303,6 +321,7 @@ func _klein_wert(klein: AdapterFormat.LesenAntwort, schluessel: String) -> int:
 
 func _platz_auswerten() -> void:
 	var texte: Dictionary = _plaetze_antwort.texte
+	_zwischenstaende_lesen(texte)
 	var a_da: bool = texte.has(PLATZ_A)
 	var b_da: bool = texte.has(PLATZ_B)
 	# Ein Platz neuerer Formatversion: nichts wählen, nichts ändern (Edge Case Formatversion).
@@ -330,6 +349,23 @@ func _platz_auswerten() -> void:
 		_ende(Status.BESCHAEDIGT)
 	else:
 		_ende(Status.LEER)
+
+
+# Sammelt die Datensätze `zwischenstand/<t_z>` (höchstens [member _zwischenstand_max], die jüngsten) mit gültiger Datenprüfsumme; sie ändern die Platzwahl nicht.
+func _zwischenstaende_lesen(texte: Dictionary) -> void:
+	for name: Variant in texte.keys():
+		var t_z: int = ZwischenstandSchreiber.t_z_aus_schluessel(String(name))
+		if t_z < 0:
+			continue
+		var gelesen: GelesenerPlatz = platz_pruefen(StringName(name), texte[name])
+		if gelesen != null:
+			_ergebnis.zwischenstaende[t_z] = gelesen.bytes
+	# Über der Grenze bleiben die jüngsten; ältere Datensätze wären im Kern ohnehin verdrängt (ADR-0015 Regel 7).
+	if _ergebnis.zwischenstaende.size() > _zwischenstand_max:
+		var zeiten: Array = _ergebnis.zwischenstaende.keys()
+		zeiten.sort()
+		for i: int in zeiten.size() - _zwischenstand_max:
+			_ergebnis.zwischenstaende.erase(zeiten[i])
 
 
 func _ende(status: Status) -> void:

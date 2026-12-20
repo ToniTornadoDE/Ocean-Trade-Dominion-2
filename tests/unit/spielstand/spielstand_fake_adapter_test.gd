@@ -40,7 +40,7 @@ func test_adapter_ist_ref_counted_und_ein_speicher_adapter() -> void:
 	assert_bool(_adapter.is_class("Node")).is_false()
 
 
-func test_schnittstelle_hat_signal_fertig_und_die_zehn_funktionen() -> void:
+func test_schnittstelle_hat_signal_fertig_und_die_elf_funktionen() -> void:
 	# Arrange
 	var basis: Script = (_adapter.get_script() as Script).get_base_script()
 	var signale: Array[String] = []
@@ -52,9 +52,9 @@ func test_schnittstelle_hat_signal_fertig_und_die_zehn_funktionen() -> void:
 
 	# Assert
 	assert_array(signale).is_equal(["fertig"])
-	for name: String in ["oeffnen", "schliessen", "beanspruchen", "schreiben", "loeschen_bis", "journal_ersetzen", "lesen_alle", "anzeigeart_abfragen", "persist_anfragen", "speicher_schaetzen"]:
+	for name: String in ["oeffnen", "schliessen", "beanspruchen", "schreiben", "loeschen", "loeschen_bis", "journal_ersetzen", "lesen_alle", "anzeigeart_abfragen", "persist_anfragen", "speicher_schaetzen"]:
 		assert_array(funktionen).contains([name])
-	assert_int(funktionen.size()).is_equal(10)
+	assert_int(funktionen.size()).is_equal(11)
 
 
 func test_fertig_meldet_id_ergebnis_und_daten_im_aufruf() -> void:

@@ -73,6 +73,16 @@ func schreiben(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
 			nach_base64(daten), nach_base64(AdapterFormat.int_zu_bytes(generation)))
 
 
+## Reicht das Löschen eines Schlüssels an die Brücke weiter (ADR-0015); Schlüssel und Generation als Base64.
+func loeschen(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
+		generation: int) -> void:
+	if _bruecke == null:
+		_scheitern(auftrag_id)
+		return
+	_bruecke.call("loeschen", auftrag_id, String(store), nach_base64(schluessel),
+			nach_base64(AdapterFormat.int_zu_bytes(generation)))
+
+
 ## Reicht ein Löschen bis einschließlich [param schluessel_bis] an die Brücke weiter.
 func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,
 		generation: int) -> void:

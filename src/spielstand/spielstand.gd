@@ -16,6 +16,7 @@ var _quellen: Dictionary = {}  # StringName -> EigenabschnittQuelle
 var _reihenfolge: Array[StringName] = []
 var _anmeldefehler: PackedStringArray = PackedStringArray()
 var _schreiber: PlatzSchreiber = null
+var _zwischenstand_schreiber: ZwischenstandSchreiber = null
 var _sichtbare_zeit_ms: int = 0
 var _zaehler: AuftragsZaehler = AuftragsZaehler.new()
 var _journal: Journal = null
@@ -65,6 +66,9 @@ func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_m
 			1, _zaehler)
 	_schreiber.sichtbare_zeit_setzen(_sichtbare_zeit_ms)
 	_schreiber.geschrieben.connect(_on_platz_geschrieben)
+	if _zwischenstand_schreiber != null:
+		_zwischenstand_schreiber.trennen()
+	_zwischenstand_schreiber = ZwischenstandSchreiber.new(adapter, uhr, generation, _zaehler, _schreiber)
 	_sperre_anwenden()
 	return _schreiber
 
@@ -72,6 +76,11 @@ func platz_schreiber_bauen(adapter: SpeicherAdapter, uhr: UhrPort, platz_frist_m
 ## Der Platzschreiber; null, bevor [method platz_schreiber_bauen] lief.
 func platz_schreiber() -> PlatzSchreiber:
 	return _schreiber
+
+
+## Der Schreiber der Zwischenstand-Datensätze und der Versuchsmarke (ADR-0015); null, bevor [method platz_schreiber_bauen] lief.
+func zwischenstand_schreiber() -> ZwischenstandSchreiber:
+	return _zwischenstand_schreiber
 
 
 ## Der Zähler der Auftrags-IDs; er lebt so lang wie der Spielstand (Story 013).
@@ -260,6 +269,8 @@ func lade_stand_bauen(ergebnis: LadePipeline.Ergebnis) -> LadeStand:
 		var nachweis_daten: Variant = (fenster as Dictionary).get("nachweis")
 		if nachweis_daten is Dictionary:
 			stand.fensterdaten = _tief_kopieren(nachweis_daten)
+	stand.zwischenstaende = ergebnis.zwischenstaende.duplicate()
+	stand.kontroll_versuch = ergebnis.kontroll_versuch.duplicate()
 	for schluessel: Variant in ergebnis.versionen.keys():
 		if not ergebnis.migration.abschnitte.has(schluessel):
 			continue

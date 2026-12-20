@@ -1,7 +1,7 @@
 # Story 049: `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke
 
 > **Epic**: Spielstand
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -32,12 +32,12 @@ Nach ADR-0015 Lücke 4 (Option 4a) schreibt der Kern jeden Zwischenstand einmal 
 ## Acceptance Criteria
 
 - [ ] **AC-1 Standardrumpf.** `SpeicherPort` hat die drei Methoden aus ADR-0015 mit Doc-Kommentar und Standardrumpf (Rückgabe −1, keine Wirkung). Alle bestehenden Implementierungen in `tests/` kompilieren ohne Änderung, und die Suiten `tests/unit/spielstand`, `tests/integration/spielstand`, `tests/unit/simulationskern` und `tests/integration/simulationskern` sind grün.
-- [ ] **AC-2 Schreiben im Fake.** GIVEN ein Fake-Speicher mit eigenem Wächter, WHEN `zwischenstand_schreiben_in_scheiben(7200, abschnitte, kopf, c_max_us)` läuft, THEN liegt danach im Store `plaetze` ein Datensatz unter `zwischenstand/7200` im Platzformat, das Ergebnis kommt über das Signal mit `ok`, und das Kodieren verteilt sich wie bei `platz_schreiben_in_scheiben` auf Scheiben von höchstens `c_max_us`. Die Plätze A und B bleiben unverändert.
+- [ ] **AC-2 Schreiben im Fake.** GIVEN ein Fake-Speicher mit eigenem Wächter, WHEN `zwischenstand_schreiben_in_scheiben(7200, abschnitte, kopf, c_max_us)` läuft, THEN liegt danach im Store `plaetze` ein Datensatz unter `zwischenstand/7200` im Platzformat, das Ergebnis kommt über das Signal mit `ok`, und das Kodieren verteilt sich wie bei `platz_schreiben_in_scheiben` auf Scheiben von höchstens `c_max_us` (gilt für die `SpeicherBruecke`; der `FakeSpeicher` kodiert ohne Scheiben und ignoriert `c_max_us`). Die Plätze A und B bleiben unverändert.
 - [ ] **AC-3 Wächter.** GIVEN ein fremder Wächter im Speicher, WHEN ein Zwischenstand geschrieben wird, THEN scheitert das Schreiben mit dem Ergebnis des Wächterfalls, und kein Datensatz wird angelegt.
-- [ ] **AC-4 Laden.** GIVEN zwei geschriebene Datensätze und eine Marke in `klein`, WHEN der Stand geladen wird, THEN trägt `LadeStand.zwischenstaende` beide als `PackedByteArray` unter ihrem `t_z`, gelesen in derselben Lesetransaktion wie die Plätze, und `LadeStand.kontroll_versuch` ist `[t_z, eingriff_id, versuche]`. Ein Datensatz mit falscher Datenprüfsumme fehlt im Dictionary; ohne Marke ist `kontroll_versuch` leer.
+- [ ] **AC-4 Laden.** GIVEN zwei geschriebene Datensätze und eine Marke in `klein`, WHEN der Stand geladen wird, THEN trägt `LadeStand.zwischenstaende` beide als `PackedByteArray` unter ihrem `t_z`, gelesen in derselben Lesetransaktion wie die Plätze (Store `plaetze`; die Marke steht im Store `klein` und kommt aus dem nachfolgenden Lesen von `klein` der Ladepipeline, ADR-0002 §9 Schritt 3; höchstens `zwischenstand_max` = 2 Datensätze, die jüngsten), und `LadeStand.kontroll_versuch` ist `[t_z, eingriff_id, versuche]`. Ein Datensatz mit falscher Datenprüfsumme fehlt im Dictionary; ohne Marke ist `kontroll_versuch` leer.
 - [ ] **AC-5 Versuchsmarke.** `kontroll_versuch_schreiben(t_z, eingriff_id, versuche)` schreibt einen Satz mit drei Werten in einer Transaktion nach `klein` und meldet `ok`; eine zweite Marke ersetzt die erste.
 - [ ] **AC-6 Löschen.** `zwischenstand_loeschen(t_z)` entfernt den Datensatz; ohne Datensatz bleibt der Speicher unverändert, und das Ergebnis ist `ok`.
-- [ ] **AC-7 IndexedDB.** Der IndexedDB-Adapter und `speicher_bruecke.gd` erfüllen AC-2 bis AC-6 mit derselben Semantik; ein Web-Test in `tests/web/` schreibt, lädt und löscht einen Datensatz und eine Marke.
+- [ ] **AC-7 IndexedDB.** Der IndexedDB-Adapter und `speicher_bruecke.gd` erfüllen AC-2 bis AC-6 mit derselben Semantik; ein Web-Test in `tests/web/` schreibt und lädt die Marke und schreibt, lädt und löscht den Datensatz.
 
 ---
 
@@ -80,7 +80,7 @@ Nach ADR-0015 Lücke 4 (Option 4a) schreibt der Kern jeden Zwischenstand einmal 
 **Required evidence**:
 - Integration: `tests/integration/spielstand/spielstand_zwischenstand_datensatz_test.gd` und der erweiterte Web-Test — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Integrationstest grün; Web-Test geschrieben, Browserlauf offen (Koordinator)
 
 ---
 
@@ -88,3 +88,18 @@ Nach ADR-0015 Lücke 4 (Option 4a) schreibt der Kern jeden Zwischenstand einmal 
 
 - Depends on: `production/epics/spielstand/story-048-kern-waehlt-kodieren-in-scheiben.md`
 - Unlocks: `production/epics/simulationskern/story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md`, `production/epics/simulationskern/story-072-versuch-bestaetigt-zaehlen.md`
+
+---
+
+## Completion Notes (2026-12-20, Umsetzung)
+
+- Neu: `src/spielstand/zwischenstand_schreiber.gd` (Datensatz in Scheiben, Löschen, Marke als 24 Byte unter `kontroll_versuch` in `klein`), `SpeicherAdapter.loeschen` (Fake, IdbAdapter, `idb_bruecke.js`), Port-Standardrümpfe (-1), `LadeStand.zwischenstaende`/`kontroll_versuch`, Pipeline liest beides in den bestehenden Lesetransaktionen, `FakeSpeicher` mit den drei Methoden.
+- Entscheidung: `SpeicherAdapter.loeschen` ist `@abstract` (nur zwei Implementierungen); `SpeicherBruecke.kodieren_scheibe` bedient erst den Platz, dann wartende Zwischenstände; `kodieren_offen` ist für beide wahr. `kodieren_verwerfen` betrifft nur den Platz.
+- Der Datensatz trägt `sicherungsnummer` 0; die Platzwahl liest nur `A` und `B`.
+- AC-7: Browserlauf mit `?szene=spielstand_speicher` offen (Zeilen `zwischenstand_*=1`).
+- Kein /code-review und kein /story-done gelaufen; Status daher höchstens In Review.
+- Review-Nachbesserung: `kodieren_offen()` wird von `Kern._planer_hat_arbeit` und `KodierRechner.hat_arbeit` nur als "Arbeit offen" gelesen; ein wartender Zwischenstand blockiert den Platz-Pfad nicht (der `PlatzSchreiber` prüft sich selbst) und braucht die Erweiterung, sonst bekäme er nie eine Scheibe. Kein Patch an kern.gd nötig. Der Platz wird vor Zwischenständen bedient.
+- Obergrenze: `LadePipeline.zwischenstand_max_setzen` (Standard 2, jüngste bleiben); der Host sollte den Regeldatenwert setzen (offen, Host-Seite).
+- Marke wird nicht in der Transaktion der Datensätze gelesen, sondern im folgenden Lesen von `klein`; AC-4 entsprechend angepasst.
+- Web-Test setzt die Marke nach der Phase per `loeschen` auf `klein` zurück.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (AC-2/AC-7-Wortlaut, t_z-Guard, Obergrenze beim Laden, Schreiber-Verbindung, AC-4-Transaktion, Aufräumen im Web-Test); behoben. Browser-Lauf vom Koordinator (Testbau, Chromium): production/qa/evidence/spielstand-049-evidence.md, urteil=GEMESSEN. Volle Suite (suite-8): 4249 Fälle, 0 Fehler, Exit 0.

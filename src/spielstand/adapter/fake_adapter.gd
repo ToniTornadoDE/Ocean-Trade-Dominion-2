@@ -28,6 +28,7 @@ const STORE_ALLE: StringName = &"alle"
 const ART_BEANSPRUCHEN: StringName = &"beanspruchen"
 const ART_SCHREIBEN: StringName = &"schreiben"
 const ART_LOESCHEN_BIS: StringName = &"loeschen_bis"
+const ART_LOESCHEN: StringName = &"loeschen"
 const ART_LESEN_ALLE: StringName = &"lesen_alle"
 const ART_JOURNAL_ERSETZEN: StringName = &"journal_ersetzen"
 
@@ -284,6 +285,15 @@ func schreiben(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
 	_einreihen(tx)
 
 
+## Löscht einen Schlüssel in einem Store; Wächterprüfung wie bei [method schreiben]. Ohne den Schlüssel ohne Wirkung.
+func loeschen(auftrag_id: int, store: StringName, schluessel: PackedByteArray,
+		generation: int) -> void:
+	var tx: Transaktion = _neue_transaktion(auftrag_id, ART_LOESCHEN, store, false)
+	tx.schluessel = schluessel
+	tx.generation = generation
+	_einreihen(tx)
+
+
 ## Entfernt Journal-Einträge bis einschließlich [param schluessel_bis]; Text-Schlüssel
 ## bleiben. Andere Stores als journal melden [constant GESCHEITERT].
 func loeschen_bis(auftrag_id: int, store: StringName, schluessel_bis: PackedByteArray,
@@ -449,6 +459,15 @@ func _anwenden(tx: Transaktion, halb: bool) -> StringName:
 			_ablegen(tx.store, tx.schluessel, wert)
 			tx.eintrag.geschrieben = true
 			return GESCHEITERT if halb else OK
+		ART_LOESCHEN:
+			if not _stores.has(tx.store):
+				return GESCHEITERT
+			if tx.generation < _waechter(tx.store):
+				return WOANDERS_GEOEFFNET
+			if hat_schluessel(tx.store, tx.schluessel):
+				_entfernen(tx.store, tx.schluessel)
+				tx.eintrag.geschrieben = true
+			return OK
 		ART_LOESCHEN_BIS:
 			if tx.store != AdapterFormat.STORE_JOURNAL:
 				return GESCHEITERT

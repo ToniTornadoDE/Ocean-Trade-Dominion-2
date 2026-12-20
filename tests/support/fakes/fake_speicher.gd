@@ -18,7 +18,7 @@ class_name FakeSpeicher
 extends SpeicherPort
 
 ## Aufrufart, für die ein Modus gilt.
-enum Aufruf { LADEN, PLATZ, JOURNAL, KUERZEN, KLEIN, ANLEGEN }
+enum Aufruf { LADEN, PLATZ, JOURNAL, KUERZEN, KLEIN, ANLEGEN, ZWISCHENSTAND, ZWISCHENSTAND_LOESCHEN, MARKE }
 
 ## Verhalten eines Aufrufs.
 enum Modus {
@@ -58,6 +58,10 @@ class Geteilt extends RefCounted:
 	## Nach (log_index, generation) sortiert; je Eintrag {log_index, generation, bytes, summe, kommando}.
 	var journal: Array[Dictionary] = []
 	var klein: Dictionary = {}
+	## Zwischenstand-Datensätze (ADR-0015): t_z -> {bytes, summe}.
+	var zwischenstaende: Dictionary = {}
+	## Versuchsmarke [t_z, eingriff_id, versuche]; leer ohne Marke.
+	var marke: Array[int] = []
 
 
 var _g: Geteilt = Geteilt.new()
@@ -203,6 +207,28 @@ func klein_wert(schluessel: StringName, fehlt: int = -1) -> int:
 	return _g.klein.get(schluessel, fehlt)
 
 
+## Anzahl der abgelegten Zwischenstand-Datensätze.
+func zwischenstand_anzahl() -> int:
+	return _g.zwischenstaende.size()
+
+
+## Liegt ein Datensatz für [param t_z] vor?
+func hat_zwischenstand(t_z: int) -> bool:
+	return _g.zwischenstaende.has(t_z)
+
+
+## Die Bytes des Datensatzes für [param t_z]; leer, wenn keiner da ist.
+func zwischenstand_bytes(t_z: int) -> PackedByteArray:
+	if not _g.zwischenstaende.has(t_z):
+		return PackedByteArray()
+	return (_g.zwischenstaende[t_z] as Dictionary)[&"bytes"]
+
+
+## Die Versuchsmarke [t_z, eingriff_id, versuche]; leer ohne Marke.
+func kontroll_marke() -> Array[int]:
+	return _g.marke.duplicate()
+
+
 # --- SpeicherPort ---
 
 ## Beansprucht die nächsthöhere Generation, wählt den Platz und kürzt das Journal
@@ -268,6 +294,38 @@ func klein_schreiben(schluessel: StringName, wert: int) -> int:
 		if _woanders():
 			return &"woanders_geoeffnet"
 		_g.klein[schluessel] = wert
+		return &"ok")
+
+
+## Legt den Zwischenstand-Datensatz für [param t_z] ab (ersetzt einen gleichnamigen); die Plätze bleiben unberührt. Das
+## Kodieren in Scheiben gibt es hier nicht: [param c_max_us] wird ignoriert.
+func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, _c_max_us: int) -> int:
+	var daten: PackedByteArray = var_to_bytes([abschnitte, _kopf_werte(kopf)])
+	return _auftrag(Aufruf.ZWISCHENSTAND, func(beschaedigen: bool) -> StringName:
+		if _woanders():
+			return &"woanders_geoeffnet"
+		var satz: Dictionary = {&"bytes": daten.duplicate(), &"summe": hash(daten)}
+		if beschaedigen:
+			_kippen(satz)
+		_g.zwischenstaende[t_z] = satz
+		return &"ok")
+
+
+## Entfernt den Datensatz für [param t_z]; ohne Datensatz ist das Ergebnis &"ok".
+func zwischenstand_loeschen(t_z: int) -> int:
+	return _auftrag(Aufruf.ZWISCHENSTAND_LOESCHEN, func(_beschaedigen: bool) -> StringName:
+		if _woanders():
+			return &"woanders_geoeffnet"
+		_g.zwischenstaende.erase(t_z)
+		return &"ok")
+
+
+## Setzt die Versuchsmarke; eine zweite ersetzt die erste.
+func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int:
+	return _auftrag(Aufruf.MARKE, func(_beschaedigen: bool) -> StringName:
+		if _woanders():
+			return &"woanders_geoeffnet"
+		_g.marke = [t_z, eingriff_id, versuche]
 		return &"ok")
 
 
@@ -337,8 +395,8 @@ func _auftrag(aufruf: Aufruf, anwenden: Callable) -> int:
 		Modus.SPEICHER_VOLL:
 			_melden(aufruf, id, &"gescheitert" if aufruf == Aufruf.ANLEGEN else &"speicher_voll")
 		Modus.BESCHAEDIGEN:
-			assert(aufruf != Aufruf.KUERZEN and aufruf != Aufruf.KLEIN,
-				"BESCHAEDIGEN gilt nur für PLATZ, JOURNAL und ANLEGEN")
+			assert(aufruf in [Aufruf.PLATZ, Aufruf.JOURNAL, Aufruf.ANLEGEN, Aufruf.ZWISCHENSTAND],
+				"BESCHAEDIGEN gilt nur für PLATZ, JOURNAL, ANLEGEN und ZWISCHENSTAND")
 			_melden(aufruf, id, anwenden.call(true))
 		_:
 			_melden(aufruf, id, anwenden.call(false))
