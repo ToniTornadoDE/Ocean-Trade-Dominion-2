@@ -552,7 +552,25 @@ func nachweis_anmelden(e: Ergebnis, nachweis: NachweisPort) -> bool:
 	e.nachweis_angemeldet = true
 	e.kern.nachweis_anmelden(nachweis)
 	nachweis_quittung_binden(nachweis)
+	_nachweis_zieltabellen_binden(e, nachweis)
 	return true
+
+
+# Nachweis Story 006: Der Nachweis zählt die Plätze mit dem Planer des Kerns (Klasse B; Methoden-Callable, die nur die
+# Objekt-ID hält, kein Zyklus Kern -> Nachweis -> Kern) und übersetzt Taktstufe und Grundsatz in Zahlen.
+func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
+	var echt: Nachweis = nachweis as Nachweis
+	if echt == null:
+		return
+	echt.planer_quelle_setzen(e.kern.kontroll_planer)
+	var stufen: Array[int] = []
+	if e.befund != null and e.befund.liniennetz_regeldaten != null:
+		stufen = e.befund.liniennetz_regeldaten.takt_stufen_s()
+	var wahlen: Dictionary = {}
+	# Reihenfolge = Fach-Code (Engpass: am_kai 0, beim_laden 1, bei_stau 2).
+	for fach: StringName in [&"am_kai", &"beim_laden", &"bei_stau"]:
+		wahlen[fach] = EngpassZustand.wahlen_des_fachs(fach)
+	echt.zieltabellen_setzen(stufen, wahlen)
 
 
 ## Ruft `Kern.laden_starten` höchstens einmal je Start und nur, wenn der Start gelang (keine Anmeldefehler,

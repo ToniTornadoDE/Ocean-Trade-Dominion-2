@@ -1,7 +1,7 @@
 # Story 006: Eintrag bei Annahme eines Eingriffs und Kontrollaufträge
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -54,6 +54,8 @@ Nimmt der Kern ein Spielerkommando an, ruft er nach der Wirkung `kommando_angeno
 - Story 007: alter Wert und `erl_ti` im Eintrag.
 - Story 009: Ergebnis „nicht ermittelt“ mit den Gründen des Kerns.
 - Kern AC-39: Wirkung der Grenze im Kern.
+- Persistenz der Einträge und der Kontingentzähler je Fenster (heute nur im Speicher, `zuruecksetzen` leert sie): Story 008 (Fensterlebenslauf) bzw. 007 klären; bis dahin Folgearbeit.
+- Verdrahtung im Host (`Nachweis.planer_quelle_setzen`, `zieltabellen_setzen` in `Host.nachweis_anmelden`): erledigt in `Host._nachweis_zieltabellen_binden`.
 
 ---
 
@@ -62,6 +64,9 @@ Nimmt der Kern ein Spielerkommando an, ruft er nach der Wirkung `kommando_angeno
 - `src/systeme/nachweis/nachweis.gd`
 - `src/systeme/nachweis/nachweis_eintrag.gd` (neu)
 - `tests/unit/nachweis/nachweis_eintrag_test.gd` (neu)
+- `tests/integration/nachweis/nachweis_kontingente_kern_test.gd` (neu)
+- `src/host/host.gd` (`nachweis_anmelden` bindet Planer und Zieltabellen)
+- `tests/integration/host/host_nachweis_kontingente_test.gd` (neu)
 
 ---
 
@@ -77,7 +82,7 @@ Nimmt der Kern ein Spielerkommando an, ruft er nach der Wirkung `kommando_angeno
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_eintrag_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_eintrag_test.gd`, 15 Fälle grün
 
 ---
 
@@ -85,3 +90,15 @@ Nimmt der Kern ein Spielerkommando an, ruft er nach der Wirkung `kommando_angeno
 
 - Depends on: `production/epics/nachweis/story-002-testgeruest-nw1-und-doubles.md`, `production/epics/nachweis/story-003-modulhuelle-port-und-anmeldung.md`, `production/epics/simulationskern/story-035-kontingente-ergebnis-und-rest.md`
 - Unlocks: `production/epics/nachweis/story-007-alter-wert-und-erl-ti.md`, `production/epics/nachweis/story-008-fensterlebenslauf-und-hauptwert.md`
+
+---
+
+## Completion Notes
+
+- Nutzdaten-Schlüssel: `linie_kaufen` liest das Ziel aus `neue_quellen[0]` (vom Kern vorgemerkt, `kommando_dienst.gd`). `hafen` und `zahl` von `kai_kaufen` sind VORLÄUFIG (GDD nennt nur „Hafen, Zahl, Kaufpreis“); mit investitionen/009 abgleichen. Die Tests schreiben für `kai_kaufen` keinen Schlüssel fest.
+- Planer: `Nachweis.planer_quelle_setzen` liest den Planer des Kerns je Aufruf; Test `nachweis_kontingente_kern_test` vergleicht die Plätze im Eintrag mit den Aufträgen, die der Kern ablegt (Grenzen 2/1 statt 3/2). Ohne gebundenen Planer: einmalig `push_warning`, es gelten die Vorgaben.
+- Auftrag ohne alle: nur `t_z` und ID 0 (ADR-0001: ID 0 = Verlauf ohne alle; keine Art, kein Ziel, kein Wert, kein Betrag).
+- `t_z` unbekannt (-1) bei einer Meldung: `push_warning`, der Eintrag entsteht trotzdem (das GDD nennt keinen Verwurf).
+- Frage: `ZwischenstandAblauf` leert `_eingriffe` und `_ohne_alle` nie (auch nicht für abgelaufene Fenster); nicht geändert, zur Klärung beim Kern.
+- Frage: `KontrollVerwaltung.auftrag_ablegen` hängt nur an und führt (t_z, eingriff_id) nicht zusammen (ADR-0001 „Zusammenführen“). Nach dem Laden kann eine erneute Meldung derselben ID einen zweiten Auftrag anlegen, wenn die Aufträge aus dem Platz zurückkehren; der Nachweis dedupliziert nur seine eigenen Einträge. Folgearbeit.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (linie_kaufen las den nicht geschriebenen Schlüssel quelle, Host baute den Nachweis ohne Kern-Planer, stille Vorgaben, Persistenz-Scope, Auftrag ohne alle, t_z = -1); behoben: neue_quellen aus KommandoDienst, Host bindet planer_quelle_setzen und zieltabellen_setzen, Integrationstests gegen die Kern-Aufträge und über den Produktionsstart. Volle Suite (suite-11): 4392 Fälle, einziger Fehler im Scan von nachweis/010, behoben in 6282feed. Folgearbeit: kai_kaufen-Schlüssel mit investitionen/009 abgleichen; Persistenz der Einträge (Story 008); Kern führt gleiche Aufträge nach dem Laden nicht zusammen; ZwischenstandAblauf leert _eingriffe/_ohne_alle nie.
