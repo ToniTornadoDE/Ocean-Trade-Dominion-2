@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/wirtschaft-und-abrechnung.md
 > **Architecture Module**: `src/systeme/wirtschaft/` (Core-Fachsystem Wirtschaft)
 > **Status**: Ready
-> **Stories**: 28 stories (siehe Abschnitt „Stories“)
+> **Stories**: 30 stories (siehe Abschnitt „Stories“)
 
 ## Overview
 
@@ -78,6 +78,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 027 | Integration: Betriebskosten und Kauf mit echtem Schiffe und Reisen | Integration | Complete | ADR-0005 |
 | 028 | Geldrechnung meldet Sättigung über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 | 029 | Messung nachgeholter Stichtage am Gerät (TR-wirtschaft-004), abgespalten aus 017 | Integration | Complete | ADR-0008, ADR-0001 |
+| 030 | Lesesicht `wert_kumuliert` und `wert_gueltig` mit Testvektor für den anteiligen Betrieb (Prognose OQ-7, entsperrt Prognose/020) | Logic | Ready | ADR-0005, ADR-0006 |
 
 Hinweise zu den Stories:
 

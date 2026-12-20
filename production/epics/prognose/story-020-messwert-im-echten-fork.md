@@ -1,12 +1,12 @@
 # Story 020: Messwert im echten Fork
 
 > **Epic**: Prognose
-> **Status**: Blocked — BLOCKED: Prognose OQ-7 offen (`wert_kumuliert` fehlt in der Wirtschaft-Lesesicht, Testvektor für den anteiligen Betrieb fehlt; Eigentümer Wirtschaft und Abrechnung)
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (entsperrt durch Wirtschaft/030; angelegt 2026-12-19 mit /create-stories, Review lean)
 
 ## Context
 
@@ -39,7 +39,8 @@ Gemessen wird das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`we
 
 ## Implementation Notes
 
-- Entsperren: Wirtschaft und Abrechnung nennt `wert_kumuliert(erloes|betriebsergebnis, t)` und `wert_gueltig` in der Lesesicht und liefert den Testvektor für den anteiligen Betrieb (OQ-7). Die Erweiterung der Lesesicht gehört dem Wirtschaft-Epic oder einer eigenen Folgestory dort, nicht dieser Story.
+- Entsperrt durch Entscheidung des Nutzers am 2026-12-20 (Option A): Folgestory im Epic Wirtschaft, `production/epics/wirtschaft/story-030-lesesicht-wert-kumuliert-und-testvektor-anteiliger-betrieb.md`. Sie liefert `wert_kumuliert(art, t)` und `wert_gueltig(art, t)` in der `WirtschaftLesesicht` mit denselben Signaturen wie `PrognoseWertQuelle` und den Testvektor für den anteiligen Betrieb (Tabellen V1 bis V3). Der Betriebsanteil von `be` in AC-2 ist die Differenz zweier kumulierter Werte, nicht `rund_div(m · betriebskosten_tag, 86 400)`; bei start_s = 1 und m = 3 600 sind das 33 334 statt 33 333. V3 (zweiter Küstenfrachter) dient AC-1.
+- Ursprünglicher Sperrgrund: Wirtschaft und Abrechnung nennt `wert_kumuliert(erloes|betriebsergebnis, t)` und `wert_gueltig` in der Lesesicht und liefert den Testvektor für den anteiligen Betrieb (OQ-7). Die Erweiterung der Lesesicht gehört dem Wirtschaft-Epic oder einer eigenen Folgestory dort, nicht dieser Story.
 - Den Nachweis betrifft derselbe Leseweg (`messwerte_lesen`); eine gemeinsame Funktion vermeidet doppelte Arbeit.
 - Fixture `PG-1` unter `tests/fixtures/prognose/`: 1 Spieler-Linie mit 1 Küstenfrachter, 65 sm, Füllung 50 %.
 
@@ -77,6 +78,5 @@ Gemessen wird das Betriebsergebnis aus der Lesesicht von Wirtschaft im Fork (`we
 
 ## Dependencies
 
-- Depends on: `production/epics/prognose/story-009-lauf-rechner-reihum.md`
-- Wartet auf (ohne Story, blockierend): Prognose OQ-7, `wert_kumuliert` und `wert_gueltig` in der Wirtschaft-Lesesicht
+- Depends on: `production/epics/prognose/story-009-lauf-rechner-reihum.md`, `production/epics/wirtschaft/story-030-lesesicht-wert-kumuliert-und-testvektor-anteiliger-betrieb.md`
 - Unlocks: None

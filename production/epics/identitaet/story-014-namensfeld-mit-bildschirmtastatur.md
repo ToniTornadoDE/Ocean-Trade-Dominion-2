@@ -1,12 +1,12 @@
 # Story 014: Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur
 
 > **Epic**: Reederei-Identität
-> **Status**: Blocked — BLOCKED: fehlende Vorarbeit, kein ADR-Grund. `PlattformPort`, `PlattformLage` und der Adapter `WebPlattform` mit eigener HTML-Shell (ADR-0009 §1, §2, §9) haben weder Epic noch Story. Dazu muss der Spike aus Story 013 laufen (TR-identitaet-005 verlangt ihn vor dem Bau).
+> **Status**: Ready (entsperrt am 2026-12-20; baut auf `production/epics/web-plattform/` auf, siehe Dependencies)
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag, ohne den Plattform-Adapter)
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt durch `/create-stories identitaet`)
+> **Last Updated**: 2026-12-20 (entsperrt durch technical-director nach Anlage des Epics Web-Plattform); angelegt 2026-12-19 durch `/create-stories identitaet`
 
 ## Context
 
@@ -21,7 +21,7 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 **ADR Version**: 2026-12-14 (ADR-0009); 2026-12-14 (ADR-0011)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
-**Engine Notes**: Verhalten im Browser ungeprüft bis zum Spike; Urteil aus Story 013 übernehmen.
+**Engine Notes**: Urteil des Spikes aus Story 013 (Complete): HTML-Feld bleibt Hauptweg, ADR-0009 §9 unverändert (Chromium-Lauf 2026-12-19; Gerätelauf am iPhone nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen).
 
 **Control Manifest Rules (Presentation)**:
 - Required: Browser-Wissen nur über den Port des Hosts; die Darstellung liest `PlattformLage`.
@@ -39,15 +39,17 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 
 ## Implementation Notes
 
-- **Eigene Entscheidung beim Anlegen (2026-12-19, zur Prüfung; keine Rückfrage des Skills, nicht vom Nutzer bestätigt):** Status Blocked statt „Ready mit Wartet auf“, weil ohne `PlattformPort` nichts davon gebaut werden kann; der Grund ist fehlende Vorarbeit, kein Proposed-ADR.
+- *(Überholt am 2026-12-20, siehe die Zeile „Entsperrt durch Entscheidung des Nutzers“ unten.)* **Eigene Entscheidung beim Anlegen (2026-12-19, zur Prüfung; keine Rückfrage des Skills, nicht vom Nutzer bestätigt):** Status Blocked statt „Ready mit Wartet auf“, weil ohne `PlattformPort` nichts davon gebaut werden kann; der Grund ist fehlende Vorarbeit, kein Proposed-ADR.
 - `texteingabe_oeffnen(&"name", vorgabe, rechteck)` mit dem Rechteck des Felds aus Story 009; Rückschreiben über `texteingabe_setzen`.
 - Auf dem Desktop bleibt die Eingabe der Szene aus Story 009.
+- Folgerungen aus dem Spike 013 für das Blatt: Ein Tipp aufs Canvas schließt das HTML-Feld nicht, das Blatt steuert Schließen und Übernehmen selbst. Nach dem Schließen den Godot-Fokus von Knöpfen nehmen, sonst löst `Space` den zuletzt fokussierten Knopf erneut aus.
+- Entsperrt durch Entscheidung des Nutzers am 2026-12-20 (Option A): neues Epic Web-Plattform. Der Fake-Port-Test kann gegen `FestePlattform` (web-plattform/001) gebaut werden; AC-1 und AC-2 am Gerät brauchen zusätzlich `WebPlattform` (web-plattform/003).
 
 ---
 
 ## Out of Scope
 
-- `PlattformPort`/`WebPlattform` selbst (ADR-0009 §1, §2): gehört in ein eigenes Epic Web-Plattform-Bündel, das noch nicht angelegt ist.
+- `PlattformPort`/`WebPlattform` selbst (ADR-0009 §1, §2, §9): gehört in das Epic Web-Plattform (`production/epics/web-plattform/`), Stories 001 bis 003.
 
 ---
 
@@ -77,6 +79,5 @@ Auf iPhone und Android öffnet ein Tipp aufs Namensfeld die Tastatur mit Großsc
 
 ## Dependencies
 
-- Depends on: `production/epics/identitaet/story-013-spike-p6-texteingabe-im-web.md`, `production/epics/identitaet/story-009-gruendungsblatt-szene.md`
-- Wartet auf (ohne Story, blockierend): `PlattformPort` und `WebPlattform` nach ADR-0009 §1, §2, §9
+- Depends on: `production/epics/identitaet/story-013-spike-p6-texteingabe-im-web.md`, `production/epics/identitaet/story-009-gruendungsblatt-szene.md`, `production/epics/web-plattform/story-001-plattform-port-lage-und-host-dienst.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: None

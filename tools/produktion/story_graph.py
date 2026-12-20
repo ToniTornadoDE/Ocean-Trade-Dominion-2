@@ -19,8 +19,8 @@ for e in epics:
         m = re.search(r'^- Depends on:(.*)$', txt, re.M)
         deps_line[sid] = (p, m.group(1) if m else '')
 alias = {e.lower(): e for e in epics}
-story_re = re.compile(r'(?:production/epics/([a-z]+)/)?story-(\d{3})')
-epic_re = re.compile(r'Epic\s+`?(?:production/epics/)?([A-Za-z]+)')
+story_re = re.compile(r'(?:production/epics/([a-z-]+)/)?story-(\d{3})')
+epic_re = re.compile(r'Epic\s+`?(?:production/epics/)?([A-Za-z-]+)')
 edges, epic_edges, unresolved = {}, {}, []
 for sid, (p, line) in deps_line.items():
     e0 = sid.split('/')[0]
