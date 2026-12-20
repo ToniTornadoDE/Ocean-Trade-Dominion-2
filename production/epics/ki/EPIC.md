@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/ki-reederei.md
 > **Architecture Module**: `src/systeme/ki/` (Feature-Fachsystem KI-Reederei)
 > **Status**: Ready
-> **Stories**: 1 angelegt (story-001, Modulhülle, technical-director 2026-12-15): story-001 Complete (2026-12-15); Rest über `/create-stories ki`
+> **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 1 Complete, 15 Ready, 2 Blocked (005, 008: Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -50,6 +50,36 @@ Keine.
 ## Offene Punkte vor Stories
 
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Modulhülle `KiReederei`, Abschnitt `ki` v1 und Startzustand](story-001-modulhuelle-abschnitt-und-startzustand.md) | Integration | Complete | ADR-0002, ADR-0005 |
+| 002 | [Testgerüst: Fixture `KI-Welt`, Regeldaten `KI0`, `KI-Double`, Protokolle und Szenarien](story-002-testgeruest-fixtures-und-protokolle.md) | Logic | Ready | ADR-0005, ADR-0008 |
+| 003 | [Regeldaten-Abschnitt `ki`: Laden, Ladeprüfung und Heimathafen aus den Daten](story-003-regeldaten-ki-ladepruefung-und-heimathafen.md) | Logic | Ready | ADR-0004, ADR-0005, ADR-0011 |
+| 004 | [Ereignis `ki_zug`: erster Zug, Takt, Phase 60 und Reihenfolge mehrerer KI](story-004-ereignis-ki-zug-und-takt.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 005 | [Lesezugriffe und Lagebild des Zugs](story-005-lesezugriffe-und-lagebild.md) | Logic | Blocked | ADR-0005, ADR-0008 |
+| 006 | [Prüfleiter-Gerüst, S7 Region und Reserve](story-006-pruefleiter-s7-region-und-reserve.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 007 | [S1 Zuteilen, S4 Schiff und Schiffsklasse](story-007-s1-zuteilen-s4-schiff-und-klasse.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 008 | [S6 Linienwahl: Hub, offene Ladung und Kaufschwelle](story-008-s6-linienwahl-hub-und-kaufschwelle.md) | Logic | Blocked | ADR-0001, ADR-0005 |
+| 009 | [S8 Kreditlücke und Kauf ohne Rückfall](story-009-s8-kreditluecke.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 010 | [S5 Takt, S2 Grundsätze, S3 Kai und Ruhezeit](story-010-s5-takt-s2-grundsaetze-s3-kai.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 011 | [Konto: Dispo, Stichtagssekunde und wiederholte Prüfung](story-011-konto-dispo-stichtag-und-wiederholte-pruefung.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 012 | [Grenzen, abgelehnte Prüfungen und „Was die KI nie tut“](story-012-grenzen-ablehnungen-und-regel-8.md) | Logic | Ready | ADR-0001, ADR-0005 |
+| 013 | [Kommandoweg ohne Journal, Log-Reihenfolge und Eingriffs-ID 0](story-013-kommandoweg-ohne-journal-und-log-reihenfolge.md) | Integration | Ready | ADR-0001, ADR-0005 |
+| 014 | [Determinismus: zweimal gleich, Live gleich Nachholen](story-014-determinismus-live-und-nachholen.md) | Integration | Ready | ADR-0001, ADR-0005, ADR-0008 |
+| 015 | [KI im Prognose-Fork und im Kontrollverlauf](story-015-fork-und-kontrollverlauf.md) | Integration | Ready | ADR-0001, ADR-0005 |
+| 016 | [KI-Käufe im Ereignisstrom für das Logbuch](story-016-ereignisstrom-fuer-das-logbuch.md) | Integration | Ready | ADR-0007 |
+| 017 | [Speichern, Laden und Migration des Abschnitts `ki`](story-017-migration-abschnitt-ki.md) | Logic | Ready | ADR-0002 |
+| 018 | [Rechenbudget: Aufrufgrenzen je Zug und Messung von `ki_zug_us`](story-018-budget-ki-zug-us-und-aufrufgrenzen.md) | Integration | Ready | ADR-0005, ADR-0008 |
+
+Zuordnung der 49 GDD-Kriterien: jedes Kriterium AC-1 bis AC-45 und AC-49 steht in genau einer Story (AC-43 als (a) bis (c)). Story-002 (TV-1 bis TV-3), story-005 (L-1) und story-016 (E-1 bis E-3) haben zusätzlich Kriterien ohne GDD-Nummer; sie stammen aus den Testvoraussetzungen, Regel 11 und ADR-0007 §3.
+
+**An Presentation verwiesen (Darstellung, keine Story in diesem Epic):**
+
+- AC-46 (Visual, KI-Linie `#9C9888`, 2 dp, gedämpfte Rümpfe) und AC-47 (UI, Infokarte „Südkreuz“ ohne Buttons): Presentation-Epic Karte und Netzdarstellung (noch nicht angelegt).
+- AC-48 (UI, Logbuch-Zeilen „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“): Presentation-Epic Zeitraffer, Rückkehr, Logbuch (noch nicht angelegt); die Strom-Einträge dafür prüft story-016.
 
 ## Definition of Done
 
