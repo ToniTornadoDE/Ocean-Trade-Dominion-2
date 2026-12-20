@@ -30,7 +30,12 @@ func before_test() -> void:
 	_fehler = FehlerPort.new()
 	_nachweis = Nachweis.new(KontrollPlaner.new())
 	_nachweis.fehler_setzen(_fehler)
-	_nachweis.zwischenstand_angelegt(T_Z, 0, null)
+	# Story 014: Ein Zwischenstand ohne Sichten ist ungültig und machte jedes Fenster „Wert ungültig“; der Test liest ihn gültig.
+	var zwischen_sichten: Array[Fachsystem] = [
+		NwSichtSystem.new(Wirtschaft.SCHLUESSEL, _wa.ansicht(Nw1.VERLAUF_HAUPT)),
+		NwSichtSystem.new(SchiffeSystem.SCHLUESSEL, _sr),
+	]
+	_nachweis.zwischenstand_angelegt(T_Z, 0, LesesichtRegister.new(Spielzeit.new(T_Z), zwischen_sichten))
 
 
 func _register(erloes: int) -> LesesichtRegister:

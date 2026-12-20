@@ -2,7 +2,7 @@
 ## TR-nachweis-011). Reine Ganzzahl-Funktionen ohne Zustand; Divisionen nur über [method Festkomma.rund_div].
 ## Der Nachweis liest `n_c`, `betriebskosten_tag`, `erloes_grund`, Gewichte und `ursache_min_pm` selbst und reicht
 ## sie als Parameter herein (Verdrahtung mit den Stellschrauben: offen, Story 015). Die Betriebskosten sind keine
-## Ursache. Ungültige Erklärwerte setzt Story 014 auf `c_v` = 0, nicht diese Formel.
+## Ursache. Ungültige Erklärwerte setzt [method beitraege_gueltig] (Story 014) auf `c_v` = 0, nicht [method beitraege].
 class_name NachweisErklaerwert
 extends RefCounted
 
@@ -69,3 +69,20 @@ static func ursache(beitraege_cv: Array[int], ergebnis: int, stufe_idx: int, urs
 			bester = i + 1
 			bester_betrag = betrag
 	return bester
+
+
+## Gültigkeit je Erklärwert in der Reihenfolge von [method beitraege] (Story 014): nur `teu` kann ungültig sein
+## ([param teu_gueltig], aus [member Messwerte.teu_gueltig] von Haupt- und Kontrollwert); Wartezeit und wartende TEU sättigen
+## nach GDD nicht.
+static func gueltig_je_erklaerwert(teu_gueltig: bool) -> Array[bool]:
+	return [teu_gueltig, true, true]
+
+
+## Setzt `c_v` jedes ungültigen Erklärwerts auf 0 (Story 014, GDD Formel `wert_gueltig`); die übrigen bleiben unverändert.
+## [param gueltig_je_wert] hat dieselbe Reihenfolge wie [param beitraege_cv]; fehlt ein Eintrag, gilt der Erklärwert als gültig.
+static func beitraege_gueltig(beitraege_cv: Array[int], gueltig_je_wert: Array[bool]) -> Array[int]:
+	var ergebnis: Array[int] = []
+	for i: int in range(beitraege_cv.size()):
+		var gueltig: bool = gueltig_je_wert[i] if i < gueltig_je_wert.size() else true
+		ergebnis.append(beitraege_cv[i] if gueltig else 0)
+	return ergebnis

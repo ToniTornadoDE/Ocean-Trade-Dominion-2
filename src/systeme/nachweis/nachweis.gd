@@ -402,6 +402,13 @@ func haupt_entfaellt(t_z: int) -> void:
 	_freigabe_pruefen(fenster)
 
 
+## Formel `wert_gueltig` (Story 014) für das Fenster [param t_z]: falsch, wenn eine Messung des Fensters ungültig ist (die Rest-Karte
+## und „zusammen“ lauten dann ebenfalls „nicht ermittelt“, Story 015). Ein unbekanntes Fenster gilt als ungültig (nie schätzen).
+func fenster_wert_gueltig(t_z: int) -> bool:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	return fenster != null and fenster.wert_gueltig()
+
+
 ## Wahr, wenn alle Aufträge des Fensters fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse freiliegen.
 func fenster_freigegeben(t_z: int) -> bool:
 	var fenster: NachweisFenster = fenster_zu(t_z)
@@ -488,6 +495,23 @@ func _freigabe_pruefen(fenster: NachweisFenster) -> void:
 	for eintrag: NachweisEintrag in _eintraege:
 		if eintrag.t_z == fenster.t_z and fenster.kontrollgruende.has(eintrag.eingriff_id):
 			eintrag.grund = fenster.kontrollgruende[eintrag.eingriff_id]
+			eintrag.sp = 0
+			eintrag.se = 0
+			eintrag.abstand = 0
+			eintrag.ergebnis = 0
+			eintrag.vergleich = 9
+			eintrag.hat_prognose = false
+			eintrag.fuer_trefferquote = false
+	if not fenster.wert_gueltig():
+		_wert_ungueltig_setzen(fenster)
+
+
+# Story 014: Ist eine Messung des Fensters ungültig, lauten alle Einträge des Fensters ohne früheren Grund „nicht ermittelt“ mit
+# Grund „Wert ungültig“ und ohne Werte. Ein Grund, der schon feststeht (Grenze erreicht, Kerngrund), bleibt der erste.
+func _wert_ungueltig_setzen(fenster: NachweisFenster) -> void:
+	for eintrag: NachweisEintrag in _eintraege:
+		if eintrag.t_z == fenster.t_z and eintrag.grund == NachweisEintrag.GRUND_KEIN:
+			eintrag.grund = NachweisEintrag.GRUND_WERT_UNGUELTIG
 			eintrag.sp = 0
 			eintrag.se = 0
 			eintrag.abstand = 0

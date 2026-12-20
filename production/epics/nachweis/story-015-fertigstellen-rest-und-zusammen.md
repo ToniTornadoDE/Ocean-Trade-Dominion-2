@@ -48,6 +48,8 @@ Sobald ein Fenster freigegeben ist (Story 009), rechnet der Nachweis einmal alle
 
 ---
 
+- Übernommen aus Story 014 (2026-12-20): Die Ergebnisrechnung ruft `NachweisErklaerwert.gueltig_je_erklaerwert` und `beitraege_gueltig` auf, sodass ein ungültiges `teu` c_teu am Eintrag auf 0 setzt; ein Test belegt GDD AC-28 am Eintrag von E1. Außerdem prüfen, ob `erl_ti_gueltig` in die Gültigkeit eingeht.
+
 ## Out of Scope
 
 - Stories 016 und 017: Sätze und Bausteine.

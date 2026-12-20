@@ -121,3 +121,19 @@ func alle_auftraege_erledigt() -> bool:
 ## Wahr, wenn das Fenster am Ende ist: Hauptwert gesichert oder endgültig ohne Hauptwert.
 func ende_erreicht() -> bool:
 	return ist_gesichert() or haupt_entfallen
+
+
+## Formel `wert_gueltig` (GDD nachweis.md, Regel 12, Story 014): falsch, wenn eine Messung des Fensters ungültig ist, also der
+## Zwischenstand (`t_z`), der gesicherte Hauptwert oder der Wert am Halt irgendeines Verlaufs (`t_ende`). Jede Messung trägt
+## ihre Gültigkeit ([member Messwerte.gueltig]: gesättigter Summand von `erloes` oder `betrieb`); die Gültigkeit von `teu` zählt
+## nicht ([member Messwerte.teu_gueltig]). Fehlende Messungen (kein Hauptwert, kein Wert am Halt) zählen nicht; der Nachweis
+## schätzt nie.
+func wert_gueltig() -> bool:
+	if zwischen != null and not zwischen.gueltig:
+		return false
+	if haupt != null and not haupt.gueltig:
+		return false
+	for wert: Messwerte in kontrollwerte.values():
+		if wert != null and not wert.gueltig:
+			return false
+	return true
