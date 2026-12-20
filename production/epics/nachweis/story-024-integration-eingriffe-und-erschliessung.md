@@ -1,12 +1,12 @@
 # Story 024: Integration: Einträge nur für Eingriffe, Erschließung ohne Nachweis
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Blocked (AC-1 und AC-2 teilweise; fehlende Kommandoarten, siehe Completion Notes)
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (Teilumsetzung, Blocker vermerkt)
 
 ## Context
 
@@ -69,11 +69,21 @@ Die Logic-Tests von Story 006 laufen mit dem `Kern-Double`. Diese Story prüft d
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_eingriffe_echt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise: `tests/integration/nachweis/nachweis_eingriffe_echt_test.gd` existiert und ist grün (4 Fälle)
 
 ---
 
 ## Dependencies
 
-- Depends on: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`, `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`
+- Depends on: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`, `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/investitionen/story-008-linie-kaufen.md`, `production/epics/investitionen/story-009-kai-kaufen.md`, `production/epics/investitionen/story-011-kommandoregistrierung-und-eingriffs-ids.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Blocker**: `region_erschliessen`, `kai_kaufen` und `linie_kaufen` sind noch keine Kommandoart eines Systems (Investitionen besitzt nur `schiff_kaufen`; Stories investitionen/007, 008, 009, 011). Der Kern lehnt sie mit `kommandoart_unbekannt` ab. AC-1 (mit `kai_kaufen`) und AC-2 sind daher nicht erfüllbar. Die Story nennt diese Abhängigkeiten nicht. Nachgebaute Arten wurden bewusst nicht verwendet.
+
+**Belegt (echter Kern, echter Nachweis)**: `schiff_kaufen` ohne Eingriffs-ID hat keinen Eintrag und keinen Auftrag; `takt_setzen` mit ID hat genau einen Eintrag und einen Auftrag; ein KI-`schiffszahl_setzen` hat keinen Eintrag. Ein Test belegt die Lücke der drei fehlenden Arten und wird rot, sobald eine ankommt.
+
+**Hinweis**: Der Test setzt `NUTZ_EINGRIFF` selbst; welche Art eine ID anfordert, legt der Sender fest (kein Produktionscode dafür in src/host oder src/anzeige).
