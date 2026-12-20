@@ -252,7 +252,7 @@ func test_stehender_fork_beendet_den_lauf_fehlerhaft() -> void:
 	rechner.rechnen(1_000_000_000)
 	assert_bool(lauf.fehlerhaft).is_true()
 	assert_bool(rechner.hat_arbeit()).is_false()
-	assert_int((rechner as PrognoseLaufRechner).stillstaende).is_equal(1)
+	assert_int(_p.lauf_rechner().stillstaende).is_equal(1)
 	assert_int(lauf.erreicht).is_less(3)
 	assert_str(String(_sicht().zustand)).is_equal(String(PrognoseLesesicht.ZUSTAND_RUHT))
 

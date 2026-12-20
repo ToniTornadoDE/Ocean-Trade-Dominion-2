@@ -6,8 +6,9 @@
 ## Ein Lauf legt n + 1 Forks vom selben Stand an (Story 008, ADR-0006 §2): einen Basis-Fork ohne Kommando und je
 ## Kandidat einen Kandidaten-Fork, in dem das Kandidatenkommando in der Startsekunde über die Kommando-Schnittstelle des
 ## eigenen Forks wirkt. Alle Forks eines Laufs ziehen mit demselben [member Lauf.seed]. Höchstens
-## [constant LAUF_FORKS_MAX] Lauf-Forks leben zugleich (ADR-0006 §4). Die Abschluss-Forks (höchstens 6 zugleich) bauen
-## die Stories 013 und 014.
+## [constant LAUF_FORKS_MAX] Lauf-Forks leben zugleich (ADR-0006 §4). Beim Bestätigen (Story 013) übernimmt ein
+## [PrognoseAbschluss] den Basis-Fork und den Kandidaten-Fork der angenommenen Maßnahme; die Grenze von höchstens 6
+## Abschluss-Forks setzt Story 014 durch. Der Planer sieht die Prognose als [PrognoseRechnerVerbund] (Abschlüsse vor dem Lauf).
 ## Alle n + 1 Forks eines Laufs entstehen im selben Bild aus demselben Stand (ADR-0006 §2, Zeitregel); sie lassen sich
 ## nicht auf mehrere Bilder verteilen, ohne dass der Hauptverlauf dazwischen weiterrückt. Das Fork-Budget kommt mit
 ## Story 012: Bis dahin verarbeitet [method anforderungen_verarbeiten] je Bild höchstens [constant ANFORDERUNGEN_JE_BILD]
@@ -122,6 +123,15 @@ var _laeufe: Array[Lauf] = []
 var _forks_angelegt: int = 0
 var _fork_fabrik: Callable
 var _rechner: PrognoseLaufRechner
+var _verbund: PrognoseRechnerVerbund
+## Die laufenden Abschlüsse je Eingriffs-ID (Story 013).
+var _abschluesse: Dictionary = {}
+var _ablage: PrognoseAblage = null
+## `func(kommando: Kommando) -> bool`: Hat die angenommene Maßnahme einen eigenen Nachweis? Ungültig heißt: nein.
+var _nachweis_quelle: Callable
+## Kommandoart (StringName) auf Nummer für die Ablage; fehlt die Art, gilt 0.
+var _art_nummern: Dictionary = {}
+var _art_gewarnt: Dictionary = {}
 var _letzte_nummer: int = 0
 var _einstellungen: PrognoseEinstellungen = null
 var _bk_min: int = 0
@@ -138,6 +148,7 @@ var scheibe_s: int = PrognoseLaufRechner.SCHEIBE_S
 func _init(fork_fabrik: Callable = Callable()) -> void:
 	_fork_fabrik = fork_fabrik
 	_rechner = PrognoseLaufRechner.new(self)
+	_verbund = PrognoseRechnerVerbund.new(_rechner)
 
 
 ## Setzt die Klasse-B-Einstellungen der Prognose (Story 002: Messpunkte mit Sprachschlüsseln, Schwellen). Der Host reicht
@@ -153,6 +164,54 @@ func einstellungen_setzen(einstellungen: PrognoseEinstellungen) -> void:
 			and einstellungen.stufe_mittel_pm < einstellungen.stufe_gross_pm, "Prognose: Schwellen müssen streng steigen")
 	assert(PrognoseLesesicht.schluessel_passen(m, einstellungen.messpunkte_lohnt), "Weniger Sprachschlüssel als Messpunkte")
 	_einstellungen = einstellungen
+	if _ablage == null:
+		_ablage = PrognoseAblage.new(einstellungen.ablage_max)
+
+
+## Verdrahtet den Nachweis (Story 013): [param eigener_nachweis] (`func(kommando: Kommando) -> bool`) sagt zur Annahme, ob die
+## Maßnahme einen eigenen Nachweis hat (Brennpunkte und Maßnahmen; bis zum Nachweis-Epic liefert der Host oder der Test die
+## Antwort), [param art_nummern] bildet die Kommandoart auf ihre Nummer in der Ablage ab (Klasse-A-Tabelle). Ohne Aufruf
+## gilt „kein eigener Nachweis“, also kein Abschluss.
+func nachweis_verdrahten(eigener_nachweis: Callable, art_nummern: Dictionary = {}) -> void:
+	_nachweis_quelle = eigener_nachweis
+	_art_nummern = art_nummern.duplicate()
+
+
+## Die Ablage der Prognose (im Speicher); null, bevor [method einstellungen_setzen] lief.
+func ablage() -> PrognoseAblage:
+	return _ablage
+
+
+## Ersetzt die Ablage durch [param neu] (Story 016: der Host reicht die aus dem Spielstand geladene Ablage ein). Laufende
+## Abschlüsse schreiben danach in die neue Ablage; ihre Einträge stehen dort nur, wenn [param neu] sie enthält.
+func ablage_ersetzen(neu: PrognoseAblage) -> void:
+	assert(neu != null, "Prognose: Ablage fehlt")
+	_ablage = neu
+
+
+## Der Abschluss zur Eingriffs-ID [param eingriffs_id]; null, wenn keiner läuft.
+func abschluss(eingriffs_id: int) -> PrognoseAbschluss:
+	return _abschluesse.get(eingriffs_id) as PrognoseAbschluss
+
+
+## Die Eingriffs-IDs der laufenden Abschlüsse, aufsteigend.
+func abschluss_ids() -> Array[int]:
+	return _verbund.abschluss_ids()
+
+
+## Zahl der Forks der laufenden Abschlüsse (Guardrail ADR-0006 §4: höchstens 6, Story 014).
+func abschluss_forks() -> int:
+	var summe: int = 0
+	for a: PrognoseAbschluss in _abschluesse.values():
+		summe += a.forks()
+	return summe
+
+
+## Meldung eines Abschlusses, dass er endete (vollständig oder unvollständig): Er verlässt den Verbund.
+func abschluss_beendet(abschluss_: PrognoseAbschluss) -> void:
+	if _abschluesse.get(abschluss_.eingriffs_id) == abschluss_:
+		_abschluesse.erase(abschluss_.eingriffs_id)
+		_verbund.abschluss_entfernen(abschluss_.eingriffs_id)
 
 
 ## Setzt `bk_min`, das kleinste `betriebskosten_tag` der Weltdaten (GDD, Formel `basis_m`); der Host liefert es. Gilt für
@@ -210,8 +269,13 @@ func lesesicht() -> Lesesicht:
 	return PrognoseLesesicht.aus_lauf(lauf.nummer, stufen, lauf.messpunkte_s, lauf.lohnt_schluessel, 0, keine)
 
 
-## Der Rechner für [method RechenPlaner.prognose_setzen].
+## Der Rechner für [method RechenPlaner.prognose_setzen]: der Verbund aus den Abschlüssen und dem sichtbaren Lauf.
 func rechner() -> RechenPlaner.PrognoseRechner:
+	return _verbund
+
+
+## Der Rechner des sichtbaren Laufs allein.
+func lauf_rechner() -> PrognoseLaufRechner:
 	return _rechner
 
 
@@ -259,8 +323,11 @@ func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: Str
 ## Kandidaten in `nutzdaten`, etwa Ziel und neuer Wert), fällt der Lauf weg, und sind noch Kandidaten offen, vergibt die
 ## Prognose die nächste Nummer und reiht den neuen Lauf mit den offenen Kandidaten ein (Start im nächsten Bild, mit dem
 ## Stand dann). Ist keiner offen, geht der Lauf nach Ruht, ohne neue Nummer. Trifft es keinen, ändert sich nichts. Die
-## Prognose schreibt dabei nichts in Log, Journal oder Ereignisstrom. Den Abschluss für den angenommenen Kandidaten baut
-## Story 013.
+## Prognose schreibt dabei nichts in Log, Journal oder Ereignisstrom. Zuvor übernimmt sie die Forks des angenommenen
+## Kandidaten (Story 013, Regel 12): Hat die Maßnahme Eingriffs-ID und eigenen Nachweis ([method nachweis_verdrahten]),
+## rechnen sein Kandidaten-Fork und der Basis-Fork als [PrognoseAbschluss] weiter; ohne eigenen Nachweis entsteht nur der
+## unvollständige Ablage-Eintrag mit den bis dahin erreichten Messpunkten. Ein Kandidat ohne Fork, ein wartender Lauf und
+## ein Kommando ohne Eingriffs-ID ergeben weder Abschluss noch Eintrag.
 func kommando_angenommen(kommando: Kommando) -> void:
 	if kommando == null or kommando.besitzer != BESITZER or not messung_bereit():
 		return
@@ -283,6 +350,8 @@ func kommando_angenommen(kommando: Kommando) -> void:
 		return
 	var offen: Array[Kommando] = aktuell.duplicate()
 	offen.remove_at(treffer)
+	if _warteschlange.is_empty() and lauf != null and lauf.nummer == _letzte_nummer:
+		_abschluss_bilden(lauf, treffer, kommando)
 	_warteschlange.clear()
 	_laeufe.clear()
 	if offen.is_empty():
@@ -298,10 +367,46 @@ func kommando_angenommen(kommando: Kommando) -> void:
 	_warteschlange.append(a)
 
 
-## Der Kern ist nach Pausiert gegangen (ADR-0006 §2 „Verwerfen“): Alle Läufe und ihre Forks fallen weg. Eine wartende
-## Anforderung bleibt (in Wartet ändert Pausiert nichts); Abschlüsse enden mit Story 014.
+## Der Kern ist nach Pausiert gegangen (ADR-0006 §2 „Verwerfen“): Alle Läufe und ihre Forks fallen weg, und jeder laufende
+## Abschluss endet als „Abgelegt unvollständig“ (seine Messpunkte bleiben in der Ablage). Eine wartende Anforderung bleibt
+## (in Wartet ändert Pausiert nichts).
 func pausiert() -> void:
 	_laeufe.clear()
+	_abschluesse_beenden()
+
+
+# Nummer der Kommandoart für die Ablage. Eine Art ohne Nummer in der Tabelle ist ein Verdrahtungsfehler des Hosts: Der
+# Eintrag entsteht trotzdem mit Nummer 0, und die Prognose warnt einmal je Art.
+func _art_nummer(art: StringName) -> int:
+	if _art_nummern.has(art):
+		return int(_art_nummern[art])
+	if not _art_gewarnt.has(art):
+		_art_gewarnt[art] = true
+		push_warning("Prognose: Kommandoart %s ohne Nummer in der Ablage-Tabelle, Eintrag mit Nummer 0" % art)
+	return 0
+
+
+# Beendet alle laufenden Abschlüsse als „Abgelegt unvollständig“.
+func _abschluesse_beenden() -> void:
+	for a: PrognoseAbschluss in _abschluesse.values():
+		a.verwerfen()
+
+
+# Übernimmt die Forks des angenommenen Kandidaten [param index] aus [param lauf] (Regel 12). Der Lauf fällt danach weg; die
+# übrigen Forks gibt der Aufrufer frei, indem er [member _laeufe] leert.
+func _abschluss_bilden(lauf: Lauf, index: int, kommando: Kommando) -> void:
+	if kommando.eingriff_id <= 0 or _ablage == null or not lauf.ist_prognostizierbar(index):
+		return
+	var eigen: bool = _nachweis_quelle.is_valid() and bool(_nachweis_quelle.call(kommando))
+	var art_nummer: int = _art_nummer(kommando.art)
+	if not PrognoseAbschluss.eintrag_aus_lauf(_ablage, lauf, index, kommando.eingriff_id, art_nummer, eigen):
+		return
+	if not eigen:
+		return
+	var neu: PrognoseAbschluss = PrognoseAbschluss.aus_lauf(self, lauf, index, kommando.eingriff_id)
+	if neu.hat_arbeit():
+		_abschluesse[neu.eingriffs_id] = neu
+		_verbund.abschluss_setzen(neu.eingriffs_id, neu)
 
 
 # Nummer des selbst gestarteten Laufs (wartend, sonst der jüngste Lauf), dessen Kandidatenliste gleich [param liste] ist;
@@ -356,7 +461,7 @@ func laeufe_verwerfen() -> void:
 
 
 ## Rückfall von Live nach Nachholen (Story 010, ADR-0006 §2 „Rückfall bei offener Oberfläche (W-A)“, GDD Regel 10): Alle
-## Läufe und ihre Forks fallen weg. War der jüngste Lauf noch der der letzten Anforderung (die Oberfläche ist offen, ihre
+## Läufe und ihre Forks fallen weg. Jeder laufende Abschluss endet als „Abgelegt unvollständig“. War der jüngste Lauf noch der der letzten Anforderung (die Oberfläche ist offen, ihre
 ## Kandidaten gelten), stellt die Prognose ihn als wartende Anforderung wieder ein: gleiche Kandidaten, gleiche
 ## Anforderungsnummer, der Lauf steht auf Wartet und startet beim nächsten Wechsel auf Live vom dann aktuellen Stand neu.
 ## Eine neuere wartende Anforderung geht vor; ein Lauf einer überholten oder unterdrückten Anforderung kehrt nicht zurück.
@@ -364,6 +469,7 @@ func laeufe_verwerfen() -> void:
 func rueckfall() -> void:
 	var lauf: Lauf = juengster_lauf()
 	_laeufe.clear()
+	_abschluesse_beenden()
 	if lauf == null or lauf.nummer != _letzte_nummer or not _warteschlange.is_empty():
 		return
 	var a: Anforderung = Anforderung.new()

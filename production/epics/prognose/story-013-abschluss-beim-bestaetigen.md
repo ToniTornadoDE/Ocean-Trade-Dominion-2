@@ -1,12 +1,12 @@
 # Story 013: Abschluss beim Bestätigen
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -58,6 +58,7 @@ Nimmt der Kern einen bestätigten Kandidaten an und hat die Maßnahme einen eige
 - `src/systeme/prognose/prognose.gd`
 - `tests/integration/prognose/prognose_abschluss_test.gd` (neu)
 - `tests/unit/prognose/prognose_abschluss_regeln_test.gd` (neu)
+- `tests/integration/prognose/prognose_lauf_reihum_test.gd` (eine Zeile: `lauf_rechner()` statt Cast von `rechner()`)
 
 ---
 
@@ -73,7 +74,7 @@ Nimmt der Kern einen bestätigten Kandidaten an und hat die Maßnahme einen eige
 **Required evidence**:
 - Integration: `tests/integration/prognose/prognose_abschluss_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün: `tests/integration/prognose/prognose_abschluss_test.gd` (7 Fälle), `tests/unit/prognose/prognose_abschluss_regeln_test.gd` (6 Fälle)
 
 ---
 
@@ -82,3 +83,15 @@ Nimmt der Kern einen bestätigten Kandidaten an und hat die Maßnahme einen eige
 - Depends on: `production/epics/prognose/story-011-neustart-verwerfen-nummer.md`
 - Wartet auf (ohne Story, nicht blockierend): Flag „eigener Nachweis“ aus dem Nachweis-Epic (bis dahin `BM-Double`)
 - Unlocks: `production/epics/prognose/story-014-abschluesse-begrenzen-verwerfen.md`, `production/epics/prognose/story-019-determinismus-keine-wirkung.md`
+
+---
+
+## Completion Notes
+
+- `Prognose.rechner()` liefert jetzt den `PrognoseRechnerVerbund` (Story 012 verdrahtet); der Lauf-Rechner allein über `lauf_rechner()`.
+- `PrognoseAbschluss` rechnet Basis- und Kandidaten-Fork weiter, hängt Messpunkte an den Ablage-Eintrag; Ende vollständig/unvollständig, meldet sich ab.
+- Das Flag „eigener Nachweis“ kommt über `Prognose.nachweis_verdrahten(Callable, art_nummern)`; ohne Verdrahtung gilt „kein eigener Nachweis“ (kein Abschluss). Der Host verdrahtet es noch nicht (wartet auf Nachweis-Epic / BM).
+- `pausiert()` und `rueckfall()` beenden laufende Abschlüsse unvollständig (Eintrag bleibt). `abschluesse_max` und Überlauf: Story 014.
+- Die Ablage lebt im Speicher von `Prognose` (`ablage()`), angelegt in `einstellungen_setzen`; Spielstand-Anbindung ist Story 016.
+- Eingriffs-ID 9 aus GDD AC-31 ist ein Beispiel; der Test nutzt die ID des Kerns.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Fork-Freigabe nicht belegt, Zyklus Abschluss↔Prognose, stille Art-Nummer 0, triviale Unit-Tests); behoben bis auf die echte Speicherfreigabe der Forks: KernFork wird nie freigegeben (Kern-Befund), Folgestory simulationskern/068. Volle Suite vor dem Commit: 4150 Fälle, 1 Failure (Architektur-Scan: floor in prognose_ablage_quelle.gd), vom Koordinator behoben; Scan und Ablage-Tests danach grün.
