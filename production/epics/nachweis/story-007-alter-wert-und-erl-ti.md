@@ -1,12 +1,12 @@
 # Story 007: Alter Wert und `erl_ti` im Eintrag
 
 > **Epic**: Nachweis
-> **Status**: Blocked — BLOCKED: `NachweisPort.kommando_angenommen(kommando, log_index, zeit, wirkung)` liefert weder den Wert vor der Wirkung noch ein `LesesichtRegister`; GDD Regel 6 verlangt im Eintrag den alten Wert und `erl_ti`. Für weitere Eingriffe eines Besuchs gibt es keinen Port-Aufruf vor der Wirkung. Entscheidung durch technical-director nötig (Nachtrag zu ADR-0001 Key Interfaces oder ADR-0006 §3 über `/architecture-decision`)
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Logic
-> **Estimate**: S (bis 4 h, nach der Entscheidung)
+> **Estimate**: S (bis 4 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
 
 ## Context
 
@@ -14,11 +14,11 @@
 **Requirement**: `TR-nachweis-001` (Eintrag mit „alt/neu“ und `erl_ti`)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
-Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {neu}“ und die Erkennung der Rücknahme) und die kumulierten Erlöse des Spielers in der Sekunde der Annahme (`erl_ti`, für die Basis je Eingriff). Die Port-Schnittstelle liefert beides nicht: `Wirkung` trägt nur `betrag`, `Kommando.nutzdaten` nur den neuen Wert, und `kommando_angenommen` kommt nach der Wirkung ohne Register. Für den ersten Eingriff eines Besuchs lässt sich `erl_ti` aus dem Zwischenstand lesen (`zwischenstand_angelegt` liegt in derselben Sekunde vor der Wirkung), für spätere Eingriffe nicht.
+Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {neu}“ und die Erkennung der Rücknahme) und die kumulierten Erlöse des Spielers in der Sekunde der Annahme (`erl_ti`, für die Basis je Eingriff). Bis 2026-12-20 lieferte die Port-Schnittstelle beides nicht. ADR-0015 (Lücke 1, Option 1a) legt den Weg fest: Das besitzende Fachsystem trägt den alten Wert in `Wirkung.alter_wert` ein (simulationskern/070), und `kommando_angenommen` erhält das `LesesichtRegister` des Hauptverlaufs als `sichten` (simulationskern/069); der Nachweis liest `erl_ti` daraus nach der Wirkung. Das ist zulässig, weil kein Eingriff in seiner eigenen Wirkung Erlös bucht (Invariante mit Testbau-Test in simulationskern/070).
 
-**ADR Governing Implementation**: ADR-0006: Prognose- und Nachweis-Pipeline (§3 „Auftrag“: alter und neuer Wert je Auftrag); ADR-0001: Simulationskern (Key Interfaces `NachweisPort`, Entscheidung 3 Reihenfolge)
-**ADR Decision Summary**: Je Auftrag werden alter und neuer Wert gespeichert. Der Kern ruft `kommando_angenommen` nach der Wirkung jedes angenommenen Spielerkommandos; nur vor dem ersten Eingriff eines Besuchs kommen `fensterende_erreicht` und `zwischenstand_angelegt` mit dem Register des Hauptverlaufs. Woher der Nachweis den alten Wert und `erl_ti` späterer Eingriffe nimmt, legt keine ADR fest.
-**ADR Version**: 2026-12-11 (ADR-0006); 2026-12-13 (ADR-0001)
+**ADR Governing Implementation**: ADR-0015: Schnittstellen des Nachweises (Lücke 1 = 1a); ADR-0006: Prognose- und Nachweis-Pipeline (§3 „Auftrag“: alter und neuer Wert je Auftrag); ADR-0001: Simulationskern (Key Interfaces `NachweisPort`, Entscheidung 3 Reihenfolge)
+**ADR Decision Summary**: Je Auftrag werden alter und neuer Wert gespeichert. Der Kern ruft `kommando_angenommen` nach der Wirkung jedes angenommenen Spielerkommandos; nur vor dem ersten Eingriff eines Besuchs kommen `fensterende_erreicht` und `zwischenstand_angelegt` mit dem Register des Hauptverlaufs. Seit ADR-0015 kommt der alte Wert aus `Wirkung.alter_wert` und `erl_ti` aus dem Register `sichten` an `kommando_angenommen`, für jeden Eingriff eines Besuchs.
+**ADR Version**: 2026-12-20 (ADR-0015); 2026-12-11 (ADR-0006); 2026-12-20 (ADR-0001, Nachtrag nach ADR-0015)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Keine Engine-API nach dem Stichtag.
@@ -41,7 +41,8 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 
 ## Implementation Notes
 
-- Kandidaten für die Entscheidung (nicht festgelegt, nur zur Vorlage): (a) der Kern übergibt das Register des Hauptverlaufs auch an `kommando_angenommen`; (b) die Prüfung des Kommandos legt den alten Wert in `Kommando.nutzdaten` ab; (c) ein zusätzlicher Port-Aufruf vor der Wirkung. Jede Variante ändert ADR-0001 Key Interfaces oder den Kommandovertrag aus ADR-0005 §4.
+- Entschieden mit ADR-0015, Option 1a: Der alte Wert kommt aus `Wirkung.alter_wert`, gesetzt vom besitzenden Fachsystem vor der Wirkung (simulationskern/070); `erl_ti` liest der Nachweis aus dem Register `sichten`, das `kommando_angenommen` seit simulationskern/069 erhält. Die Lesesicht aus dem Register wird nie über den Aufruf hinaus gehalten (ADR-0005 §3).
+- Rückfall nur für `erl_ti`: Schlägt der Testbau-Test „kein Eingriff bucht Erlös“ in simulationskern/070 für eine Eingriffsart fehl, gilt für `erl_ti` Option 1c (Aufruf vor der Wirkung); der alte Wert bleibt bei 1a.
 - Die Formel `basis` (Story 010) nimmt `erl_ti` als Eingabe und hängt nicht von dieser Story ab; die Sätze (Stories 016, 017) und die Integration mit echtem Kern brauchen sie.
 
 ---
@@ -56,7 +57,6 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 ## Files
 
 - `src/systeme/nachweis/nachweis.gd`, `src/systeme/nachweis/nachweis_eintrag.gd`
-- je nach Entscheidung `src/kern/ports/nachweis_port.gd` und `src/kern/zwischenstand_ablauf.gd`
 - `tests/unit/nachweis/nachweis_eintrag_alt_und_erloes_test.gd` (neu)
 
 ---
@@ -79,5 +79,5 @@ Der Eintrag braucht den alten Wert des Ziels (für den Satz „von {alt} auf {ne
 
 ## Dependencies
 
-- Depends on: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`
+- Depends on: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`, `production/epics/simulationskern/story-069-port-erweiterung-nachweis.md`, `production/epics/simulationskern/story-070-alter-wert-in-den-fachsystemen.md`
 - Unlocks: `production/epics/nachweis/story-016-satz-was-warum-und-zusaetze.md`, `production/epics/nachweis/story-017-ruecknahme.md`

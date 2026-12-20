@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/spielstand.md
 > **Architecture Module**: `src/spielstand/` (Spielstand)
 > **Status**: Ready
-> **Stories**: 43 Stories, siehe Tabelle „Stories“ unten (Stand 2026-12-12)
+> **Stories**: 49 Stories (48 Complete, 1 Ready), siehe Tabelle „Stories“ unten (Stand 2026-12-20; 049 nach ADR-0015 angelegt)
 
 ## Overview
 
@@ -94,6 +94,7 @@ Alle Stories ab 004 warten auf das Ergebnis „bestanden“ von Story 003 (WebKi
 | 042 | Messung: Speicherbedarf | Integration | Complete | ADR-0002 |
 | 043 | Messung: Export und Import auf dem iPhone | Integration | Complete | ADR-0002 |
 | 048 | Kern wählt das Kodieren in Scheiben | Integration | Complete | ADR-0002 |
+| 049 | `SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke | Integration | Ready | ADR-0015, ADR-0002 |
 
 ## Offene Punkte vor Stories
 

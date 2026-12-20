@@ -20,7 +20,7 @@ Befund aus prognose/013 (Bahn E3, 2026-12-20): Ein frischer `kern.fork()` ohne w
 ## Acceptance Criteria
 
 - [x] AC-1: Ein Fork aus `kern.fork()` ist nach dem Lösen aller äußeren Verweise frei (`WeakRef.get_ref() == null`); Test mit echtem Kern.
-- [ ] AC-2 (verschoben in eine Prognose-Story: Halter in `Prognose.Lauf`/Adapter/Wert-Quellen, siehe Completion Notes): Nach Annahme eines Kandidaten sind die Forks der übrigen Kandidaten frei, nach dem Ende des Abschlusses auch dessen Forks (prognose/013 AC-1 per `WeakRef` belegt).
+- [ ] AC-2 (verschoben nach `production/epics/prognose/story-022-forks-eines-laufs-freigeben.md`: Halter in `Prognose.Lauf`/Adapter/Wert-Quellen, siehe Completion Notes): Nach Annahme eines Kandidaten sind die Forks der übrigen Kandidaten frei, nach dem Ende des Abschlusses auch dessen Forks (prognose/013 AC-1 per `WeakRef` belegt).
 - [x] AC-3: Verhalten und Determinismus der Forks bleiben gleich (bestehende Fork- und Prognose-Suiten grün).
 
 ## Implementation Notes

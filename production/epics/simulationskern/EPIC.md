@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/simulationskern.md
 > **Architecture Module**: `src/kern/` (Simulationskern) und `src/gemeinsam/wertbaum/` (gemeinsamer Wertbaum-Kodierer)
 > **Status**: Ready
-> **Stories**: 62 stories created (62 Story-Dateien im Ordner, Stand 2026-12-16; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
+> **Stories**: 72 stories created (72 Story-Dateien im Ordner, Stand 2026-12-20: 68 Complete, 4 Ready; 069 bis 072 am 2026-12-20 nach ADR-0015 angelegt; die Tabelle `## Stories` führt 053 bis 056 noch nicht, und ihre Statusspalte ist älter als die Story-Dateien)
 
 ## Overview
 
@@ -124,6 +124,10 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 066 | [Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork](story-066-determinismus-durch-den-echten-kern.md) | Integration | Complete | ADR-0001, ADR-0008, ADR-0005 |
 | 067 | [Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit](story-067-laden-baut-nachweis-fenster-wieder-auf.md) | Integration | Complete | ADR-0001, ADR-0002 |
 | 068 | [Ein `KernFork` wird freigegeben, sobald niemand ihn mehr hält](story-068-kernfork-ohne-referenzzyklus.md) | Logic | Complete | ADR-0006, ADR-0005 |
+| 069 | [Port-Erweiterung Nachweis: `sichten`, `kontrolle_gestartet`, `besuch_begonnen` und `Wirkung.alter_wert`](story-069-port-erweiterung-nachweis.md) | Logic | Ready | ADR-0015, ADR-0001, ADR-0005 |
+| 070 | [Die Fachsysteme setzen `Wirkung.alter_wert`, und kein Eingriff bucht Erlös](story-070-alter-wert-in-den-fachsystemen.md) | Integration | Ready | ADR-0015, ADR-0005 |
+| 071 | [Kontrollverwaltung im Platz und Zwischenstand-Datensätze](story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md) | Integration | Ready | ADR-0015, ADR-0002, ADR-0001 |
+| 072 | [Ein Kontrollversuch zählt erst mit bestätigter Marke](story-072-versuch-bestaetigt-zaehlen.md) | Logic | Ready | ADR-0015, ADR-0006, ADR-0001 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 

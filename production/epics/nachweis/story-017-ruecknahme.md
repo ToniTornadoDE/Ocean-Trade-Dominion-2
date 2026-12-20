@@ -1,12 +1,12 @@
 # Story 017: Rücknahme erkennen und ihre Satzbausteine
 
 > **Epic**: Nachweis
-> **Status**: Blocked — BLOCKED: hängt an `production/epics/nachweis/story-007-alter-wert-und-erl-ti.md`; die Rücknahme ist nur über den alten Wert beider Eingriffe erkennbar
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
 
 ## Context
 
@@ -40,7 +40,7 @@ Setzt ein späterer Eingriff dasselbe Ziel und denselben Parameter auf den Wert 
 
 ## Implementation Notes
 
-- Die Erkennung braucht den alten Wert beider Eingriffe (Story 007, blockiert).
+- Die Erkennung braucht den alten Wert beider Eingriffe aus Story 007. Story 007 ist seit ADR-0015 (2026-12-20) nicht mehr blockiert; die Abhängigkeit läuft über 007 und dort über simulationskern/069 und 070.
 - {Dauer} ist `t_2 − t_1` im Dauerformat (unter 1 h Minuten abgerundet).
 - Die Zahlen von AC-39 (+10 000, −200 000, Rest +190 000, „zusammen“ 0) prüft Story 015.
 

@@ -1,12 +1,12 @@
 # Story 016: Satz mit Was und Warum, Gründe und Zusätze
 
 > **Epic**: Nachweis
-> **Status**: Blocked — BLOCKED: hängt an `production/epics/nachweis/story-007-alter-wert-und-erl-ti.md`; jedes „Was“ einer Maßnahme („von {alt} auf {neu}“) und jeder Satz „{Was}: {Grund}“ braucht den alten Wert. Ohne ihn sind nur Investitions-Sätze und Zusätze prüfbar
+> **Status**: Ready
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
 
 ## Context
 
@@ -42,7 +42,7 @@ Der Satz lautet „{Was}: {Warum}.“ bzw. „{Was}.“ ohne Ursache; „nicht e
 
 ## Implementation Notes
 
-- Der Satz braucht den alten Wert (Story 007, blockiert). Bis dahin sind nur die Bausteine ohne „von {alt}“ prüfbar.
+- Der Satz braucht den alten Wert aus Story 007. Story 007 ist seit ADR-0015 (2026-12-20) nicht mehr blockiert; die Abhängigkeit läuft über 007 und dort über simulationskern/069 und 070.
 - Den Umlauf liest der Nachweis zum Fensterende über das Liniennetz (`umlauf_s`, liniennetz/022); im Fenster aufgelöste Linien brauchen den Wert zur Auflösung, also hält der Nachweis ihn beim Sichern bzw. aus der Lesesicht „Aufgelöst“.
 - Geld: Rohzahl / `skala_geld`, zwei Nachkommastellen, Dezimalkomma, schmales Leerzeichen, „+“ oder U+2212; Dauer: unter 1 h Minuten abgerundet, sonst ganze Stunden gerundet.
 - Ob der Nachweis fertige Sätze oder Bausteine mit Werten in die Lesesicht legt, entscheidet `/dev-story` zusammen mit Story 020; die Texte bleiben in jedem Fall in der Datendatei.

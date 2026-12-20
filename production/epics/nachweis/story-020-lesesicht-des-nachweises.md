@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
 
 ## Context
 
@@ -16,7 +16,7 @@
 
 Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über seine Lesesicht im Snapshot. Vorbild ist die Prognose: `KernLesesichtPort.prognose_lesen(snapshot)` holt `prognose.lesesicht()` und stempelt sie. Diese Story baut die Lesesicht des Nachweises und den Zugang über den `LesesichtPort`.
 
-**ADR Governing Implementation**: ADR-0005: Fachsystem-Modulvertrag (§3 Lesesichten, §7 Zeilen Karte, Zeitraffer/Logbuch, Test-Messung); ADR-0007: Darstellung (Lesesichten als einziger Leseweg, Snapshot je Bild); ADR-0006: Prognose- und Nachweis-Pipeline (Diagramm: Ergebnisse je Fenster → Nachweis-Lesesicht)
+**ADR Governing Implementation**: ADR-0015: Schnittstellen des Nachweises (Lücke 3: Kerbe nur auf Gesehen); ADR-0005: Fachsystem-Modulvertrag (§3 Lesesichten, §7 Zeilen Karte, Zeitraffer/Logbuch, Test-Messung); ADR-0007: Darstellung (Lesesichten als einziger Leseweg, Snapshot je Bild); ADR-0006: Prognose- und Nachweis-Pipeline (Diagramm: Ergebnisse je Fenster → Nachweis-Lesesicht)
 **ADR Decision Summary**: Die Darstellung liest Spielzustand nur über Snapshots und Lesesichten; Lesesichten enthalten nur Werte oder tiefe Kopien, und Lesen ändert nichts. Die Test-Messung liest die Nachweis-Lesesicht und schreibt nichts.
 **ADR Version**: 2026-12-11 (ADR-0005); 2026-12-11 (ADR-0007); 2026-12-11 (ADR-0006)
 
@@ -37,13 +37,14 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 - [ ] **AC-2 Atomar und ohne Rechnung (GDD AC-33; TR-nachweis-012).** Vor der Freigabe eines Fensters zeigt die Lesesicht für keinen Eingriff Stufe, Betrag oder Satz; nach der Freigabe alle im selben Snapshot. Nach dem Laden eines Spielstands liegen fertige Fenster ohne neue Rechnung vor.
 - [ ] **AC-3 Test-Messung (GDD AC-44; Interactions).** Je Eingriff liefert die Lesesicht `sp`, `se`, `vergleich` und `abstand`; ein Eingriff mit `vergleich` = 9 ist als „nicht für die Trefferquote“ markiert und trägt kein `abstand`.
 - [ ] **AC-4 Zugang und keine Wirkung.** `KernLesesichtPort` liefert die Lesesicht des Nachweises gestempelt mit Snapshot-ID und Spielzeit, ohne angemeldeten Nachweis `null`. Zweimaliges Lesen liefert gleiche Werte, und Prüfsumme und Fehlerzähler bleiben gleich. Die Lesesicht meldet für einen Eintrag ohne Bahn (Kaikauf, aufgelöste Linie aus GDD AC-47) keine Kerbe.
+- [ ] **AC-5 Kerbe nur auf Gesehen (ADR-0015 Lücke 3; GDD Regel 13).** Die Lesesicht meldet die Kerbe eines Eintrags mit Bahn nur im Zustand Gesehen; auf Bereit und Im Logbuch meldet sie keine Kerbe.
 
 ---
 
 ## Implementation Notes
 
 - Vorbild: `src/kern/kern_lesesicht_port.gd` (`prognose_lesen`), `src/systeme/prognose/prognose_lesesicht.gd`. Der Zugang am `LesesichtPort` ändert Dateien des Kerns (wie bei der Prognose); `/story-readiness` prüft, ob das in dieser Story oder in einer Folgestory des Epics Simulationskern geschieht.
-- Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien (Regel 13); das hängt an Story 019. Bis dahin meldet die Lesesicht die Kerbe ab Bereit.
+- Die Kerbe bleibt bis zum Ende des Besuchs, in dem der Nachweis zuerst erschien (Regel 13). Nach ADR-0015 meldet die Lesesicht sie nur auf Gesehen (AC-5); den Zustand Gesehen liefert Story 019, deshalb hängt diese Story an 019.
 - Die Felder für Satz und Bausteine füllt Story 016 (blockiert über Story 007); die Lesesicht führt sie von Anfang an, damit diese Story nicht auf 016 wartet.
 - Die Lesesicht enthält keine Zahlen, die die Darstellung umrechnen müsste, außer dem Betrag als Rohzahl mit `skala_geld`.
 
@@ -82,5 +83,5 @@ Karte, Rückkehr-Ansicht, Logbuch und Test-Messung lesen den Nachweis nur über 
 
 ## Dependencies
 
-- Depends on: `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md`
+- Depends on: `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md`, `production/epics/nachweis/story-019-gesehen-und-im-logbuch.md`
 - Unlocks: `production/epics/nachweis/story-021-lesesicht-verdraengt-bei-naechstem-eingriff.md`, `production/epics/nachweis/story-026-integration-neuer-besuch-und-verdraengung.md`

@@ -59,7 +59,7 @@ Teil 2 beginnt nur, wenn alle Bedingungen aus Regel 9 gelten: `teil1_fertig` tru
 
 - `src/anzeige/einstieg/teil2_bedingung.gd` (neu)
 - Entscheidung (Review 2026-12-20): Ein zweiter Wechsel nach Gesehen während der laufenden Wartezeit startet sie nicht neu; die erste gilt. Der Einstieg hält die `Teil2Bedingung` und baut sie nur einmal.
-- Folgearbeit (nicht in dieser Story): Verdrahtung der Prüfzeitpunkte (`ruhe_betreten`, `brennpunktliste_geaendert`, `teil1_beendet`, `tick`, `nachweis_gesehen`) in der Darstellung und der Host-Adapter für `Teil2Quellen`.
+- Folgearbeit (nicht in dieser Story): Verdrahtung der Prüfzeitpunkte (`ruhe_betreten`, `brennpunktliste_geaendert`, `teil1_beendet`, `tick`) in der Darstellung und der Host-Adapter für `Teil2Quellen`. Aufrufer von `nachweis_gesehen` ist nach ADR-0015 (Lücke 3, 2026-12-20) der Host: Er bindet das Signal `gesehen(t_z)` des Nachweises an `Teil2Bedingung.nachweis_gesehen()` (`production/epics/host/story-028-nachweis-quittung-weiterleiten.md`), nicht die Darstellung.
 - `src/anzeige/einstieg/einstieg.gd` (reicht `NachweisSchliesszeiten` aus nachweis/001 an `teil2_bedingung.gd` weiter)
 - `src/anzeige/einstieg/teil2_quellen.gd` (neu; lesende Naht zu 16, 17, Brennpunkten, Kern-Status und Zeit)
 - `tests/unit/einstieg/einstieg_teil2_bedingung_test.gd` (neu)
