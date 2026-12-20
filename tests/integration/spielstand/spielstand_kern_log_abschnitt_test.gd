@@ -239,6 +239,32 @@ func test_ac1_log_abschnitt_rundlauf_voll() -> void:
 	assert_str(String(d.kern.zustand())).is_not_equal("laden")
 
 
+# Ein verworfenes Kommando im Log (simulationskern/054 AC-B14) hält den Platz nicht auf: Die Zeile trägt die Marke als
+# Ganzzahl 1, weil der Wertbaum keinen Wahrheitswert kennt. Der neue Platz entsteht, und die Marke kommt beim Laden zurück.
+func test_verworfenes_kommando_im_log_wird_gesichert_und_geladen() -> void:
+	var a: Lauf = _lauf_bauen()
+	_ablauf_bis_platz(a)
+	assert_int(_platz_schreiben(a)).is_greater(0)
+	var stand: LadeStand = a.spielstand.lade_stand_bauen(_pipeline(a))
+	for i: int in range(0, 2):
+		stand.log.append(KommandoLog.kopiere_kommando(a.kommandos[i]))
+	stand.log[0].verworfen = true
+	stand.log_beginn = 0
+	stand.log_ende = 2
+	var c: Lauf = _laden_aus(a, stand)
+	assert_str(c.kern.lade_grund()).is_equal(&"")
+	assert_that(KommandoLog.zeile_von(stand.log[0], 0)["verworfen"]).is_equal(1)
+	c.kern.log_voll = true
+	c.kern.sichtbarkeit_setzen(false)
+
+	var geladen: LadeStand = _stand_aus_platz(c)
+
+	assert_int(geladen.log_ende).is_equal(2)
+	assert_int(geladen.log.size()).is_equal(2)
+	assert_bool(geladen.log[0].verworfen).is_true()
+	assert_bool(geladen.log[1].verworfen).is_false()
+
+
 # AC-1: gekürztes Log (log_beginn > 0) lädt; eine falsche Länge lehnt der Kern ab
 func test_ac1_gekuerztes_log_laedt_und_falsche_laenge_wird_abgelehnt() -> void:
 	var c: Lauf = _gesicherter_lauf(1)

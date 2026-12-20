@@ -102,7 +102,9 @@ static func kommando_lesen(baum: Variant) -> Kommando:
 	# Optional (nur Log-Einträge, Story 054 AC-B14, AC-B16); ein anderer Typ gilt als nicht vorhanden.
 	if typeof(tabelle.get("quelle", null)) == TYPE_INT:
 		kommando.quelle = tabelle["quelle"]
-	kommando.verworfen = tabelle.get("verworfen", false) == true
+	# Die Marke steht als Ganzzahl 1 ([method KommandoLog.zeile_von]); jeder andere Wert gilt als nicht verworfen.
+	var verworfen: Variant = tabelle.get("verworfen", 0)
+	kommando.verworfen = typeof(verworfen) == TYPE_INT and verworfen == 1
 	return kommando
 
 

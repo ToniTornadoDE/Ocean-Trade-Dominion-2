@@ -99,7 +99,8 @@ func zaehler_laden(naechster: int) -> bool:
 ## Die Kommandoart steht als Text unter "art", nie als Nummer (Befund K1); die Zeit steht unter
 ## "zeitstempel", wie im Journal. Nutzdaten werden tief kopiert; Namen darin werden zu Text.
 ## Platzhalter ([member Kommando.platzhalter]) fehlen; die übrigen behalten ihren Log-Index. Die Schlüssel "quelle"
-## und "verworfen" stehen nur bei Kommandos, die davon abweichen ([member Kommando.quelle], [member Kommando.verworfen]).
+## und "verworfen" stehen nur bei Kommandos, die davon abweichen ([member Kommando.quelle], [member Kommando.verworfen]);
+## "verworfen" ist dann die Ganzzahl 1.
 func als_wertbaum() -> Array:
 	return ab(0, _eintraege.size())
 
@@ -132,8 +133,9 @@ static func zeile_von(kommando: Kommando, index: int) -> Dictionary:
 	# Nur gesetzt, wenn abweichend: Logs ohne Journal-Kommando unter geänderten Regeldaten bleiben unverändert.
 	if kommando.quelle != 0:
 		zeile["quelle"] = kommando.quelle
+	# Der Wertbaum kennt keinen Wahrheitswert: Die Marke steht als Ganzzahl 1 (ein `true` ließe das Kodieren scheitern).
 	if kommando.verworfen:
-		zeile["verworfen"] = true
+		zeile["verworfen"] = 1
 	return zeile
 
 
