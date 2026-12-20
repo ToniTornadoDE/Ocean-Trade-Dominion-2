@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/fracht-und-nachfrage.md
 > **Architecture Module**: `src/systeme/fracht/` (Core-Fachsystem Fracht)
 > **Status**: Ready
-> **Stories**: 30 stories (siehe Abschnitt „Stories“)
+> **Stories**: 32 stories (siehe Abschnitt „Stories“; story-032 Ready, angelegt 2026-12-20 für die KI-Reederei)
 
 ## Overview
 
@@ -81,6 +81,7 @@ Abdeckung: 10 von 11 Anforderungen dieses Epics sind durch Accepted-ADRs voll ge
 | 029 | Integration: Wegplan mit Liniennetz und Schiffe | Integration | Complete | ADR-0005 |
 | 030 | Fracht meldet Fehlaufrufe über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 | 031 | Fracht ohne fremde Klassen, tiefe Kopie in der Lesesicht, Zählung E | Logic | Complete | ADR-0005 |
+| 032 | Lesesicht: Welt-Ladung je Hafen und Ziel (für die KI) | Logic | Ready | ADR-0005 |
 
 Hinweise zu den Stories:
 
