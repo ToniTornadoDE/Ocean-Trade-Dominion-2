@@ -1,7 +1,7 @@
 # Story 005: Lesezugriffe und Lagebild des Zugs
 
 > **Epic**: KI-Reederei
-> **Status**: Blocked — BLOCKED: Fracht hat keine Lesemethode „Welt-Ladung je Hafen und Ziel“ (Besitzer 0 an a mit Ziel b); `FrachtLesesicht.wartend_je_ziel` zählt alle Besitzer, `wartend_welt` hat kein Ziel. Braucht eine Story im Epic Fracht und Nachfrage. Lösung angelegt: `production/epics/fracht/story-032-lesesicht-welt-ladung-je-hafen-und-ziel.md`.
+> **Status**: Ready (Blocker fracht/032 am 2026-12-20 Complete: `FrachtLesesicht.wartend_welt_je_ziel` und `wartend_welt_nach`)
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)

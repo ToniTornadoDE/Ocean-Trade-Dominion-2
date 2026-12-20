@@ -1,7 +1,8 @@
 ## Lesesicht von Fracht und Nachfrage: Mengen, Ablieferungen und Wegplan-Teile (Fracht Story 022 und 023, GDD
 ## Regel 14, AC-41, TR-fracht-009, ADR-0005 §3 und §7).
 ##
-## Zeigt je Hafen die wartenden TEU: gesamt, als Welt-Ladung (Besitzer 0), je Besitzer und je Ziel. Dazu die
+## Zeigt je Hafen die wartenden TEU: gesamt, als Welt-Ladung (Besitzer 0), je Besitzer, je Ziel und die Welt-Ladung
+## je Ziel (Story 032). Dazu die
 ## abgelieferten TEU gesamt je Besitzer und die heute abgelieferten je Besitzer und Zielhafen. Fahrende Ladung
 ## (`hafen` 0) zählt nicht als wartend.
 ##
@@ -29,6 +30,8 @@ var _welt: Dictionary[int, int] = {}
 var _je_besitzer: Dictionary[int, Dictionary] = {}
 # Hafen -> (Ziel -> TEU), alle Besitzer zusammen.
 var _je_ziel: Dictionary[int, Dictionary] = {}
+# Hafen -> (Ziel -> TEU), nur Welt-Ladung (Besitzer 0); Story 032.
+var _welt_je_ziel: Dictionary[int, Dictionary] = {}
 # Besitzer -> TEU gesamt abgeliefert.
 var _abgeliefert: Dictionary[int, int] = {}
 # Besitzer -> (Zielhafen -> TEU heute).
@@ -51,6 +54,7 @@ static func aufbauen(zustand: FrachtZustand, jetzt: int, plaene: Dictionary[int,
 		sicht._gesamt[l.hafen] = sicht._gesamt.get(l.hafen, 0) + l.menge
 		if l.besitzer == 0:
 			sicht._welt[l.hafen] = sicht._welt.get(l.hafen, 0) + l.menge
+			_addieren(sicht._welt_je_ziel, l.hafen, l.ziel, l.menge)
 		_addieren(sicht._je_besitzer, l.hafen, l.besitzer, l.menge)
 		_addieren(sicht._je_ziel, l.hafen, l.ziel, l.menge)
 	for b: int in zustand.abgeliefert_besitzer():
@@ -105,6 +109,18 @@ func wartend_je_besitzer(hafen: int) -> Dictionary[int, int]:
 ## Wartende TEU am Hafen je Zielhafen, als Kopie.
 func wartend_je_ziel(hafen: int) -> Dictionary[int, int]:
 	return _kopie(_je_ziel, hafen)
+
+
+## Wartende Welt-Ladung (Besitzer 0) am Hafen je Zielhafen, als Kopie (Story 032). Umzuladende Ladung zählt unter
+## ihrem Endziel. Die Werte summieren sich zu [method wartend_welt].
+func wartend_welt_je_ziel(hafen: int) -> Dictionary[int, int]:
+	return _kopie(_welt_je_ziel, hafen)
+
+
+## Wartende Welt-Ladung (Besitzer 0) an [param hafen] mit Ziel [param ziel] in TEU; 0, wenn keine (Story 032;
+## `welt_wartend(a, b)` der KI-Reederei).
+func wartend_welt_nach(hafen: int, ziel: int) -> int:
+	return _wert(_welt_je_ziel, hafen, ziel)
 
 
 ## Abgelieferte TEU des Besitzers gesamt; 0, wenn keine.

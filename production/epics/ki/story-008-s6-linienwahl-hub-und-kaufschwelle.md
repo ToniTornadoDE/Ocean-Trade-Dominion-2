@@ -1,7 +1,7 @@
 # Story 008: S6 Linienwahl: Hub, offene Ladung und Kaufschwelle
 
 > **Epic**: KI-Reederei
-> **Status**: Blocked — BLOCKED: `offen(z)` braucht Welt-Ladung je Hafen und Ziel (Besitzer 0); Fracht hat dafür keine Lesemethode (siehe story-005). Braucht eine Story im Epic Fracht und Nachfrage. Lösung angelegt: `production/epics/fracht/story-032-lesesicht-welt-ladung-je-hafen-und-ziel.md`.
+> **Status**: Ready (Blocker fracht/032 am 2026-12-20 Complete: `FrachtLesesicht.wartend_welt_je_ziel` und `wartend_welt_nach`)
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L (1 bis 2 Tage)
