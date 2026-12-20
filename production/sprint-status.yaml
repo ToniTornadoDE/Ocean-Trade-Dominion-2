@@ -12,7 +12,7 @@
 # estimate_days führt in diesem Projekt Personenstunden (siehe Capacity in
 # production/sprints/sprint-001.md und production/estimates/mvp-estimate-2026-11-21.md).
 
-# Kopf oben: Sprint 21 (production/sprints/sprint-021.md); Kopf von Sprint 20 im Blockkommentar von Sprint 21, Kopf von Sprint 19 im Blockkommentar von Sprint 20; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
+# Kopf oben: Sprint 23 (production/sprints/sprint-023.md); Kopf von Sprint 21 und Sprint 22 im Blockkommentar von Sprint 22; Kopf von Sprint 20 im Blockkommentar von Sprint 21, Kopf von Sprint 19 im Blockkommentar von Sprint 20; die Blöcke je Sprint stehen am Ende. Die Köpfe von Sprint 1 bis 11 stehen hier als Kommentar, die ab Sprint 12 in den Blockkommentaren. Davor Sprint 10 (production/sprints/sprint-010.md) und Sprint 9 (production/sprints/sprint-009.md). Die ersten siebenundachtzig Einträge
 # unter stories stammen aus Sprint 1 bis 8. Dreiundachtzig davon stehen auf done.
 # spielstand-029 und spielstand-028 (Sprint 7) sowie weltdaten-011 (Sprint 8) warten
 # weiter nur auf den Gerätenachweis. simulationskern-028 (Sprint 8) wurde bei dieser
@@ -75,15 +75,15 @@
 #   goal: "Kern-Zusammenführung Besuch, Fenster und Zwischenstände in kern.gd (simulationskern-052) mit Rechensperre bei offener Frist und echter Wirkung für den Nachweis; danach Übernahme des Kern-Ladens im Spielstand (spielstand-030) und Nachprüfung der neuen Welt (spielstand-031); im Liniennetz die Prüfketten linie_anlegen, takt_setzen, linie_aufloesen und die Wirkung von linie_anlegen; schiffe_bedarf mit der echten Umlaufquelle aus Schiffe; Formel Betriebskosten; der Geräteblock S10-G kommt unverändert mit."
 #   start: "2027-05-03"
 #   end: "2027-05-16"
-sprint: 21
-goal: "Beweislücke vor Prüfpunkt A schließen: Determinismus durch den echten Kern über Live, Nachholen, Laden und Fork mit allen produktiven Systemen samt E2E-Kette bis zum Erlös (simulationskern-066), vorher Engpass holt die WirtschaftApi über das Register, auch im Fork (engpass-037); Laden mit Öffnen stellt den Besuch fest (simulationskern-065); dazu geplante Zeit verschobener Einträge und Diagnose folgeplan_verlegung_verworfen (simulationskern-063, -064), Messbau mit Klasse-B-Werten und Kostensonde (host-027); Epic Einstieg mit /create-epics und /create-stories; Control Manifest neu; keine Gerätestories, höchstens eine optionale Gerätesitzung S21-G am Sprintende."
-# Echte Daten ab Sprint 21 (Nutzerentscheidung 2026-12-19). Sprint 1 bis 20 behalten ihre
-# Papierdaten (je zwei Wochen ab 2026-12-14); real liefen sie vom 2026-12-12 bis 2026-12-16.
-# Papierdaten von Sprint 21: 2027-09-20 bis 2027-10-03.
-start: "2026-12-16"
-end: "2026-12-22"
-generated: "2026-12-16"
-updated: "2026-12-19"
+sprint: 23
+goal: "Nachweis-Schnittstellen aus ADR-0015 in Kern und Spielstand (simulationskern-069 bis -072, spielstand-049) und Nachweis vom Testgerüst über Modulhülle, Eintrag, Fensterlebenslauf und Zustandsautomat bis zu Gesehen und Im Logbuch (nachweis-002 bis -009, -018, -019, mit host-028); im Host nacheinander Gründungsblatt (identitaet-010) und Regeldaten der Investitionen (investitionen-002); keine Gerätemessung."
+# Echte Daten, Sprint höchstens eine Woche (Nutzerentscheidung 2026-12-19). Sprint 22 lief real
+# vom 2026-12-19 bis 2026-12-20 (Plandaten 2026-12-23 bis 2026-12-29); Sprint 23 beginnt am
+# 2026-12-21 nach Nutzervorgabe vom 2026-12-20.
+start: "2026-12-21"
+end: "2026-12-27"
+generated: "2026-12-20"
+updated: "2026-12-20"
 
 stories:
   - id: "simulationskern-005"
@@ -3403,3 +3403,633 @@ stories:
     estimate_days: 2
     blocker: ""
     completed: "2026-12-19"
+
+  # --- Sprint 22 (production/sprints/sprint-022.md), nachgetragen 2026-12-20 beim Abschluss ---
+  # Sprint 22 hatte keinen eigenen Kopf in dieser Datei; die Einträge folgen hier gesammelt. Zählung aus den Story-Dateien (Status Complete, Commit zwischen f84fba42 und d008f77b).
+  # Kopf von Sprint 21 vor der Umstellung: sprint: 21 goal: "Beweislücke vor Prüfpunkt A schließen: Determinismus durch den echten Kern über Live, Nachholen, Laden und Fork mit allen produktiven Systemen samt E2E-Kette bis zum Erlös (simulationskern-066), vorher Engpass holt die WirtschaftApi über das Register, auch im Fork (engpass-037); Laden mit Öffnen stellt den Besuch fest (simulationskern-065); dazu geplante Zeit verschobener Einträge und Diagnose folgeplan_verlegung_verworfen (simulationskern-063, -064), Messbau mit Klasse-B-Werten und Kostensonde (host-027); Epic Einstieg mit /create-epics und /create-stories; Control Manifest neu; keine Gerätestories, höchstens eine optionale Gerätesitzung S21-G am Sprintende." start: "2026-12-16" end: "2026-12-22" generated: "2026-12-16" updated: "2026-12-19"
+  # Kopf von Sprint 22: sprint 22, start 2026-12-19, end 2026-12-20 (real; Plandaten 2026-12-23 bis 2026-12-29), goal Fundament für Gründungsblatt und Prognose: Identität mit Ladeprüfung, Hausfarben, Unicode-Namen und Namensformeln (identitaet-002 bis -008), Modulhülle der Prognose mit Fork-Leser und reine Formeln (prognose-001 bis -005). Abgeschlossen 2026-12-20: 10 von 10 geplanten Stories und 23 Nachrücker, zusammen 33 Stories; kein Story-Übertrag.
+  - id: "identitaet-002"
+    name: "Ladeprüfung des Abschnitts `identitaet`"
+    file: "production/epics/identitaet/story-002-ladepruefung-des-abschnitts.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "identitaet-006"
+    name: "Modul `UnicodeNamen` mit NFC, Casefolding und erzeugten Tabellen"
+    file: "production/epics/identitaet/story-006-unicode-namen-modul-und-tabellen.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "identitaet-003"
+    name: "Hausfarben-Daten, Schlüsselliste `hausfarben` und `name_max`"
+    file: "production/epics/identitaet/story-003-hausfarben-daten-und-name-max.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-001"
+    name: "Modulhülle, PrognosePort und Fork-Leser"
+    file: "production/epics/prognose/story-001-modulhuelle-port-fork-leser.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "identitaet-005"
+    name: "Abschnitt zuerst, in der Prüfsumme und bytegleich in Zwischenstand, Fork und Kontrollverlauf"
+    file: "production/epics/identitaet/story-005-gruendung-pruefsumme-und-bytegleiche-kopien.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "identitaet-004"
+    name: "Lesesicht mit `hausfarbe_hex`, Rückfall Minze und entferntem Heimathafen"
+    file: "production/epics/identitaet/story-004-lesesicht-hausfarbe-hex-und-heimathafen-text.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "identitaet-007"
+    name: "Namensformeln `name_live`, `name_normalisiert`, `name_gueltig`"
+    file: "production/epics/identitaet/story-007-namensformeln.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-003"
+    name: "prognose_seed nach der GDD-Formel"
+    file: "production/epics/prognose/story-003-prognose-seed.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-004"
+    name: "Formeln erl, be, delta und basis_m"
+    file: "production/epics/prognose/story-004-formeln-erl-be-delta-basis.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-002"
+    name: "Stellschrauben der Klasse B und Ladeprüfung"
+    file: "production/epics/prognose/story-002-stellschrauben-klasse-b.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  # Nachrücker in Sprint 22 (nicht im Plan, nachgezogen, sobald frei)
+  - id: "identitaet-008"
+    name: "Zustand des Gründungsblatts (headless): Feld, Zähler, Hinweis, Tupfen, Knopf"
+    file: "production/epics/identitaet/story-008-gruendungsblatt-zustand.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "identitaet-009"
+    name: "Szene des Gründungsblatts: Layout, Tupfen, Bewegung"
+    file: "production/epics/identitaet/story-009-gruendungsblatt-szene.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "identitaet-012"
+    name: "Import übernimmt die Identität ohne Blatt"
+    file: "production/epics/identitaet/story-012-import-uebernimmt-identitaet.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "identitaet-013"
+    name: "Spike P6: Texteingabe im Web-Build auf iPhone und Android"
+    file: "production/epics/identitaet/story-013-spike-p6-texteingabe-im-web.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-005"
+    name: "Formel stufe"
+    file: "production/epics/prognose/story-005-formel-stufe.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-006"
+    name: "lohnt_ab und Lesesicht je Kandidat"
+    file: "production/epics/prognose/story-006-lohnt-ab-und-lesesicht.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-007"
+    name: "Kandidaten annehmen und filtern"
+    file: "production/epics/prognose/story-007-kandidaten-filtern.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-008"
+    name: "Forks eines Laufs anlegen"
+    file: "production/epics/prognose/story-008-forks-anlegen.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-009"
+    name: "Lauf-Rechner reihum über die Messpunkte"
+    file: "production/epics/prognose/story-009-lauf-rechner-reihum.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-010"
+    name: "Wartet außerhalb von Live und Rückfall nach Nachholen"
+    file: "production/epics/prognose/story-010-wartet-und-rueckfall.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-19"
+  - id: "prognose-011"
+    name: "Neustart, Verwerfen und Anforderungsnummer"
+    file: "production/epics/prognose/story-011-neustart-verwerfen-nummer.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "prognose-012"
+    name: "Budget und Rangfolge im Planer"
+    file: "production/epics/prognose/story-012-budget-im-planer.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "prognose-013"
+    name: "Abschluss beim Bestätigen"
+    file: "production/epics/prognose/story-013-abschluss-beim-bestaetigen.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "prognose-015"
+    name: "Ablage – Inhalt, Überlauf und Größe"
+    file: "production/epics/prognose/story-015-ablage-inhalt-ueberlauf.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "prognose-016"
+    name: "Ablage im Spielstand sichern und laden"
+    file: "production/epics/prognose/story-016-ablage-im-spielstand.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "prognose-020"
+    name: "Messwert im echten Fork"
+    file: "production/epics/prognose/story-020-messwert-im-echten-fork.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "einstieg-009"
+    name: "Startbedingung von Teil 2"
+    file: "production/epics/einstieg/story-009-startbedingung-teil-2.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 4
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "nachweis-001"
+    name: "Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host"
+    file: "production/epics/nachweis/story-001-schliesszeiten-klasse-b-und-lader.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "simulationskern-068"
+    name: "Ein `KernFork` wird freigegeben, sobald niemand ihn mehr hält"
+    file: "production/epics/simulationskern/story-068-kernfork-ohne-referenzzyklus.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "web-plattform-001"
+    name: "`PlattformPort`, `PlattformLage`, Desktop-Variante, `FestePlattform` und `Host.plattform()`"
+    file: "production/epics/web-plattform/story-001-plattform-port-lage-und-host-dienst.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "web-plattform-002"
+    name: "Eigene HTML-Shell `web/shell.html` mit Gerüst `otdPlattform` in allen Web-Presets"
+    file: "production/epics/web-plattform/story-002-html-shell-und-otdplattform.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "web-plattform-003"
+    name: "`WebPlattform` mit Texteingabe und Tastaturhöhe"
+    file: "production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 4
+    blocker: ""
+    completed: "2026-12-20"
+  - id: "wirtschaft-030"
+    name: "Lesesicht `wert_kumuliert` und `wert_gueltig` mit Testvektor für den anteiligen Betrieb"
+    file: "production/epics/wirtschaft/story-030-lesesicht-wert-kumuliert-und-testvektor-anteiliger-betrieb.md"
+    priority: nice-to-have
+    status: done
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: "2026-12-20"
+
+  # --- Sprint 23 (production/sprints/sprint-023.md), angehängt 2026-12-20 ---
+  # Grundlage: story_graph.py --frei am 2026-12-20 nach Commit d008f77b; 476 Stories, 7 Epic-Kanten, 0 Zyklen; 416 Complete, 60 Ready. estimate_days in Personenstunden (S 1 h, M 2 h, L 4 h). Status in-progress bei den vier am 2026-12-20 begonnenen Stories (Story-Dateien führen noch Ready). Bahn je Eintrag als Kommentar.
+  - id: "simulationskern-069"   # Bahn K
+    name: "Port-Erweiterung Nachweis: `sichten`, `kontrolle_gestartet`, `besuch_begonnen` und `Wirkung.alter_wert`"
+    file: "production/epics/simulationskern/story-069-port-erweiterung-nachweis.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "spielstand-049"   # Bahn S
+    name: "`SpeicherPort` mit Zwischenstand-Datensätzen und Versuchsmarke"
+    file: "production/epics/spielstand/story-049-speicherport-zwischenstaende-und-versuchsmarke.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-070"   # Bahn K
+    name: "Die Fachsysteme setzen `Wirkung.alter_wert`, und kein Eingriff bucht Erlös"
+    file: "production/epics/simulationskern/story-070-alter-wert-in-den-fachsystemen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-072"   # Bahn K
+    name: "Ein Kontrollversuch zählt erst mit bestätigter Marke"
+    file: "production/epics/simulationskern/story-072-versuch-bestaetigt-zaehlen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "simulationskern-071"   # Bahn K
+    name: "Kontrollverwaltung im Platz und Zwischenstand-Datensätze"
+    file: "production/epics/simulationskern/story-071-verwaltung-im-platz-und-zwischenstand-datensaetze.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 4
+    blocker: ""
+    completed: ""
+  - id: "nachweis-003"   # Bahn H
+    name: "Modulhülle des Nachweises, `NachweisPort` und Anmeldung durch den Host"
+    file: "production/epics/nachweis/story-003-modulhuelle-port-und-anmeldung.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "host-028"   # Bahn H
+    name: "Host leitet `nachweis_folge_begonnen` weiter und bindet `gesehen` an den Einstieg"
+    file: "production/epics/host/story-028-nachweis-quittung-weiterleiten.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "identitaet-010"   # Bahn H
+    name: "Gründungsblatt an Host und Einstieg anschließen (Platzhalter ablösen)"
+    file: "production/epics/identitaet/story-010-gruendungsblatt-an-host-und-einstieg.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "investitionen-002"   # Bahn H
+    name: "Regeldaten-Abschnitt `investitionen` laden und prüfen"
+    file: "production/epics/investitionen/story-002-regeldaten-investitionen-laden-und-pruefen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-002"   # Bahn N
+    name: "Testgerüst NW-1 und Doubles des Nachweises"
+    file: "production/epics/nachweis/story-002-testgeruest-nw1-und-doubles.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-005"   # Bahn N
+    name: "Messwerte eines Verlaufs mit `messwerte_lesen`"
+    file: "production/epics/nachweis/story-005-messwerte-lesen.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-006"   # Bahn N
+    name: "Eintrag bei Annahme eines Eingriffs und Kontrollaufträge"
+    file: "production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-008"   # Bahn N
+    name: "Fensterlebenslauf und Sichern des Hauptwerts"
+    file: "production/epics/nachweis/story-008-fensterlebenslauf-und-hauptwert.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-009"   # Bahn N
+    name: "Werte am Halt, „nicht ermittelt“ vom Kern und Freigabe je Fenster"
+    file: "production/epics/nachweis/story-009-halt-nicht-ermittelt-und-freigabe.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-004"   # Bahn N
+    name: "Stellschrauben des Nachweises als Klasse B und Übergabe an den Nachweis"
+    file: "production/epics/nachweis/story-004-stellschrauben-klasse-b.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-018"   # Bahn N
+    name: "Zustandsautomat bis Bereit und Halten von `nachweis_fenster_max` Fenstern"
+    file: "production/epics/nachweis/story-018-zustandsautomat-und-fenster-halten.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-019"   # Bahn N
+    name: "Zustände Gesehen und Im Logbuch"
+    file: "production/epics/nachweis/story-019-gesehen-und-im-logbuch.md"
+    priority: must-have
+    status: ready-for-dev
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "prognose-022"   # Bahn P
+    name: "Die Forks eines Laufs werden nach `lauf_verwerfen` und nach dem Abschluss frei"
+    file: "production/epics/prognose/story-022-forks-eines-laufs-freigeben.md"
+    priority: should-have
+    status: in-progress
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "web-plattform-004"   # Bahn W
+    name: "Schriftfaktor `schrift_faktor_pm` und `schrift_system_lesbar`"
+    file: "production/epics/web-plattform/story-004-schriftfaktor.md"
+    priority: should-have
+    status: in-progress
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "nachweis-007"   # Bahn N
+    name: "Alter Wert und `erl_ti` im Eintrag"
+    file: "production/epics/nachweis/story-007-alter-wert-und-erl-ti.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "nachweis-010"   # Bahn F
+    name: "Formeln `fenster_delta`, Ergebnis und Rest je Messwert und `basis`"
+    file: "production/epics/nachweis/story-010-formeln-fenster-delta-und-basis.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-013"   # Bahn F
+    name: "Formel `erklaerwert_rang`"
+    file: "production/epics/nachweis/story-013-formel-erklaerwert-rang.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-011"   # Bahn F
+    name: "Formeln `stufe` und `vergleich` und Wahl des Messpunkts für `sp`"
+    file: "production/epics/nachweis/story-011-formeln-stufe-vergleich-und-messpunkt.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-014"   # Bahn F
+    name: "`wert_gueltig` und Grund „Wert ungültig“"
+    file: "production/epics/nachweis/story-014-wert-gueltig.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "prognose-014"   # Bahn P
+    name: "Abschlüsse begrenzen und verwerfen"
+    file: "production/epics/prognose/story-014-abschluesse-begrenzen-verwerfen.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "prognose-019"   # Bahn P
+    name: "Determinismus und keine Wirkung nach außen"
+    file: "production/epics/prognose/story-019-determinismus-keine-wirkung.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "identitaet-014"   # Bahn W
+    name: "Namensfeld mit Bildschirmtastatur und Blatt über der Tastatur"
+    file: "production/epics/identitaet/story-014-namensfeld-mit-bildschirmtastatur.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "identitaet-011"   # Bahn H
+    name: "Abbrechen und die Wege über „neue Welt“"
+    file: "production/epics/identitaet/story-011-abbrechen-und-neue-welt-wege.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "investitionen-003"   # Bahn I
+    name: "Formeln `kaufpreis_von`, `region_preis` und Stilmaß `hub_pm`"
+    file: "production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "investitionen-004"   # Bahn I
+    name: "Ziel-Doubles, Aufrufprotokoll und Fixtures für Investitionen"
+    file: "production/epics/investitionen/story-004-doubles-fixtures-und-aufrufprotokoll.md"
+    priority: should-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "prognose-017"   # Bahn P
+    name: "Stehende Strichelung (strich_m)"
+    file: "production/epics/prognose/story-017-stehende-strichelung.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "prognose-018"   # Bahn P
+    name: "Gleiche Forks und ungültiger Messpunkt"
+    file: "production/epics/prognose/story-018-gleiche-forks-ungueltiger-messpunkt.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 1
+    blocker: ""
+    completed: ""
+  - id: "nachweis-012"   # Bahn F
+    name: "Prognose-Ablage beim Fertigstellen lesen, „ohne Prognose“ und Festschreiben"
+    file: "production/epics/nachweis/story-012-prognose-ablage-beim-fertigstellen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "nachweis-015"   # Bahn N
+    name: "Fertigstellen eines Fensters: Ergebnisse, Rest-Karte und „zusammen“"
+    file: "production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "investitionen-006"   # Bahn I
+    name: "Startzustand nach Regel 15: Heimatregion, Startlinie, Startschiff, Zuteilung"
+    file: "production/epics/investitionen/story-006-startzustand-nach-regel-15.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 2
+    blocker: ""
+    completed: ""
+  - id: "investitionen-005"   # Bahn I
+    name: "Kommando `schiff_kaufen` und der gemeinsame Kaufrahmen"
+    file: "production/epics/investitionen/story-005-schiff-kaufen-und-kaufrahmen.md"
+    priority: nice-to-have
+    status: backlog
+    owner: ""
+    estimate_days: 4
+    blocker: ""
+    completed: ""
