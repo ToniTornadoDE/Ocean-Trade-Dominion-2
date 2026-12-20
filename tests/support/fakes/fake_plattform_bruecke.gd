@@ -1,0 +1,73 @@
+## Fake der [PlattformBruecke] für headless Tests (ADR-0008 §3).
+##
+## Merkt sich die Aufrufe in Reihenfolge und speist Meldungen des Skripts ein. Auf Wunsch spielt er bei `feld_schliessen`
+## und bei `feld_oeffnen` synchron ein `blur` des alten Felds zurück, wie Chromium es beim Entfernen eines fokussierten
+## Felds tut.
+class_name FakePlattformBruecke
+extends PlattformBruecke
+
+## Aufruf von `feld_oeffnen`.
+const OEFFNEN: StringName = &"oeffnen"
+## Aufruf von `feld_setzen`.
+const SETZEN: StringName = &"setzen"
+## Aufruf von `feld_schliessen`.
+const SCHLIESSEN: StringName = &"schliessen"
+
+## Was `verfuegbar()` liefert.
+var verfuegbar_wert: bool = true
+## Die Fensterbreite in CSS-Pixeln.
+var fensterbreite: float = 390.0
+## Wenn gesetzt, sendet der Fake beim Schließen oder Ersetzen ein `verlassen` des alten Felds.
+var blur_beim_entfernen: bool = false
+
+var _ziel: Callable = Callable()
+var _aufrufe: Array[Dictionary] = []
+var _aktuelles_feld: int = -1
+
+
+func verfuegbar() -> bool:
+	return verfuegbar_wert
+
+
+func rueckruf_anmelden(ziel: Callable) -> void:
+	_ziel = ziel
+
+
+func feld_oeffnen(feld: int, art: StringName, vorgabe: String, rechteck_css: Rect2) -> void:
+	_aufrufe.append({&"name": OEFFNEN, &"feld": feld, &"art": art, &"vorgabe": vorgabe, &"rechteck": rechteck_css})
+	var alt: int = _aktuelles_feld
+	_aktuelles_feld = feld
+	if blur_beim_entfernen and alt >= 0:
+		einspeisen(&"beendet", &"verlassen", alt)
+
+
+func feld_setzen(text: String) -> void:
+	_aufrufe.append({&"name": SETZEN, &"text": text})
+
+
+func feld_schliessen() -> void:
+	_aufrufe.append({&"name": SCHLIESSEN})
+	var alt: int = _aktuelles_feld
+	_aktuelles_feld = -1
+	if blur_beim_entfernen and alt >= 0:
+		einspeisen(&"beendet", &"verlassen", alt)
+
+
+func fenster_breite_css() -> float:
+	return fensterbreite
+
+
+## Speist eine Meldung des Skripts ein; [param feld] ist standardmäßig das zuletzt geöffnete Feld.
+func einspeisen(art: StringName, wert: Variant, feld: int = -2) -> void:
+	if _ziel.is_valid():
+		_ziel.call(art, wert, _aktuelles_feld if feld == -2 else feld)
+
+
+## Alle Aufrufe in Reihenfolge (Kopie).
+func aufrufe() -> Array[Dictionary]:
+	return _aufrufe.duplicate()
+
+
+## Die Nummer des zuletzt geöffneten Felds, -1 nach dem Schließen.
+func aktuelles_feld() -> int:
+	return _aktuelles_feld

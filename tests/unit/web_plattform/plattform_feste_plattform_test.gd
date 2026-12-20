@@ -14,6 +14,7 @@ func _lauschen(p: PlattformPort) -> void:
 	p.lage_geaendert.connect(func(l: PlattformLage) -> void: _ereignisse.append(l))
 	p.zurueck_geste.connect(func() -> void: _ereignisse.append("zurueck"))
 	p.texteingabe_geaendert.connect(func(t: String) -> void: _ereignisse.append(t))
+	p.texteingabe_beendet.connect(func(g: StringName) -> void: _ereignisse.append(g))
 
 
 func test_ist_konkrete_unterklasse_des_ports() -> void:
@@ -79,3 +80,12 @@ func test_geraet_speicher_und_verweigerung() -> void:
 	p.geraet_schreiben_erlauben(false)
 	assert_bool(p.geraet_schreiben("k", "x")).is_false()
 	assert_str(p.geraet_lesen("k")).is_equal("w")
+
+
+func test_beendet_einspeisen_sendet_den_grund_genau_einmal() -> void:
+	var p: PlattformPort = FestePlattformKlasse.new()
+	_lauschen(p)
+	p.beendet_einspeisen(&"bestaetigt")
+	assert_array(_ereignisse).is_equal([&"bestaetigt"])
+	p.beendet_einspeisen(&"verlassen")
+	assert_array(_ereignisse).is_equal([&"bestaetigt", &"verlassen"])

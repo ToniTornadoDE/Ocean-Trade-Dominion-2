@@ -1,12 +1,12 @@
 # Story 003: `WebPlattform` mit Texteingabe und Tastaturhöhe
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: L (mehrere Tage: Adapter, Skript-Teil, Host-Anschluss, Browser-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (Nachtrag ADR-0009 vom 2026-12-20 eingearbeitet: Signal `texteingabe_beendet`, AC-5, Files; am selben Tag angelegt durch technical-director nach dem Format von `/create-stories`)
+> **Last Updated**: 2026-12-20 (Umsetzung bis auf Chromium- und Gerätelauf, In Review; davor: Nachtrag ADR-0009 vom 2026-12-20 eingearbeitet: Signal `texteingabe_beendet`, AC-5, Files; am selben Tag angelegt durch technical-director nach dem Format von `/create-stories`)
 
 ## Context
 
@@ -71,7 +71,11 @@ Diese Story baut den Adapter `WebPlattform`, der den Port im Web-Build implement
 - `tests/support/fakes/` (Fake der Brücke, neu, mit eigenem Test)
 - `tests/unit/web_plattform/plattform_web_umrechnung_test.gd` (neu)
 - `tests/integration/web_plattform/plattform_web_texteingabe_test.gd` (neu, mit Fake der Brücke)
-- `production/qa/evidence/web-plattform-003-evidence.md` mit Screenshots und Konsolenauszug (neu)
+- `production/qa/evidence/web-plattform-003-evidence.md` mit Screenshots und Konsolenauszug (vom Koordinator angelegt, mit `web-plattform-003-feld.png`, `-nach-enter.png`, `-textarea.png`)
+- `src/host/plattform_bruecke.gd` (abstrakte Naht zum Skript, neu) und `src/host/web_bruecke.gd` (echte Brücke über `JavaScriptBridge`, neu)
+- `tests/support/fakes/fake_plattform_bruecke.gd` (neu) und `tests/unit/web_plattform/plattform_fake_bruecke_test.gd` (neu)
+- `tests/integration/web_plattform/plattform_host_web_test.gd` (Wahl des Adapters, neu); `tests/integration/web_plattform/plattform_shell_presets_test.gd` (Verbotsliste der Story 002 gekürzt, Prüfungen der Texteingabe ergänzt)
+- `tests/unit/web_plattform/plattform_desktop_test.gd` (Desktop sendet `texteingabe_beendet` nie)
 
 ---
 
@@ -89,7 +93,15 @@ Diese Story baut den Adapter `WebPlattform`, der den Port im Web-Build implement
 - Integration: `tests/integration/web_plattform/plattform_web_texteingabe_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin) und Gerätelauf iPhone: `production/qa/evidence/web-plattform-003-evidence.md` mit Screenshots
 
-**Status**: [ ] Not yet created
+**Status**: Unit und Integration grün; Chromium-Lauf und Gerätelauf offen (keine Evidence-Datei)
+
+## Completion Notes (Umsetzung, 2026-12-20)
+
+- Naht: `PlattformBruecke` (abstrakt) mit `WebBruecke` und `FakePlattformBruecke`. Das Skript meldet `[art, wert, feld]`; die Regeln aus AC-5 (ein Ende je Feld, nichts beim Entfernen, Feldnummer gegen späte Meldungen) sitzen in `WebPlattform`, nicht im Skript.
+- `Host.plattform_fuer(tag, bruecke)` wählt den Adapter; `plattform()` und `starten` nutzen es, damit die Instanz im Web-Build von Anfang an `WebPlattform` ist. Neues Feld `Eingaben.web_bruecke` für Tests.
+- Review-Nachbesserung (2026-12-20): Adapter hält den Rückruf der Brücke nur schwach (kein Zyklus, WeakRef-Test); sichtbare Breite 0 ergibt `push_warning` und kein Feld; die Umrechnung nutzt die Canvas-Breite (`getBoundingClientRect().width`); das Skript meldet JSON-Text, `WebBruecke.meldung_lesen` parst ihn (headless getestet); `Host.plattform()` und `starten` nutzen Tag-Quelle und `web_bruecke` der Eingaben, die Vorgabe vor dem Start wird bei abweichender Art ersetzt.
+- Festlegung: Jedes Enter im `<input>` sendet ein `bestaetigt` (kein Entprellen).
+- Offen: AC-2 (Chromium), AC-4 (Gerät: nicht gemessen), Browserteile von AC-5, Evidence-Datei.
 
 ---
 
@@ -97,3 +109,4 @@ Diese Story baut den Adapter `WebPlattform`, der den Port im Web-Build implement
 
 - Depends on: `production/epics/web-plattform/story-001-plattform-port-lage-und-host-dienst.md`, `production/epics/web-plattform/story-002-html-shell-und-otdplattform.md`
 - Unlocks: `production/epics/web-plattform/story-004-schriftfaktor.md`, `production/epics/identitaet/story-014-namensfeld-mit-bildschirmtastatur.md`
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review APPROVE mit ADVISORY (Zyklus Adapter↔Brücke, Breite 0, Canvas-Breite, Meldung als JSON-Text, Tag-Quelle im Host); behoben. Chromium-Läufe des Koordinators (export-p3, export-p4) in production/qa/evidence/web-plattform-003-*; Gerätelauf iPhone (AC-4) nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Suiten vom Koordinator: web_plattform unit 39, integration 48, host unit 188, integration 109 Fälle grün.

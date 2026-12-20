@@ -74,6 +74,12 @@ func eingabe_einspeisen(text: String) -> void:
 	texteingabe_geaendert.emit(text)
 
 
+## Speist das Ende der Texteingabe ein (sendet [signal texteingabe_beendet] genau einmal); [param grund] ist
+## `&"bestaetigt"` oder `&"verlassen"`.
+func beendet_einspeisen(grund: StringName) -> void:
+	texteingabe_beendet.emit(grund)
+
+
 ## Speist die Zurück-Geste ein (sendet [signal zurueck_geste]).
 func zurueck_einspeisen() -> void:
 	zurueck_geste.emit()

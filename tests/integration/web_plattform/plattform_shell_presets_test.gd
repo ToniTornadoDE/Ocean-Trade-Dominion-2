@@ -91,10 +91,24 @@ func test_plattform_skript_bietet_callback_anmeldung_und_bleibt_klein() -> void:
 	assert_int(skript.to_utf8_buffer().size()).is_less(SKRIPT_GRENZE_BYTES)
 
 
-func test_plattform_skript_enthaelt_keine_browser_teile_spaeterer_stories() -> void:
+func test_plattform_skript_enthaelt_keine_browser_teile_anderer_stories() -> void:
 	var skript: String = _plattform_skript()
-	for verboten: String in ["visualViewport", "addEventListener", "gesturestart", "popstate", "createElement", "matchMedia"]:
+	for verboten: String in ["gesturestart", "popstate", "matchMedia"]:
 		assert_bool(skript.contains(verboten)).override_failure_message("Gehört nicht in Story 002: " + verboten).is_false()
+
+
+func test_plattform_skript_traegt_die_texteingabe_aus_adr_0009_9() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["autocapitalize', 'words'", "autocorrect', 'off'", "spellcheck', 'false'", "font-size:16px",
+			"isComposing", "canvas').focus()", "visualViewport", "window.innerHeight - vv.height - vv.offsetTop",
+			"'resize'", "'scroll'", "JSON.stringify", "getBoundingClientRect().width", "feldOeffnen", "feldSetzen", "feldSchliessen"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+
+
+func test_plattform_skript_entfernt_das_feld_nur_in_entfernen() -> void:
+	var skript: String = _plattform_skript()
+	assert_int(skript.count(".remove()")).is_equal(1)
+	assert_bool(skript.contains("f.aktiv = false;\n\t\tf.el.remove()")).is_true()
 
 
 func test_alle_drei_web_presets_nutzen_die_eigene_shell() -> void:

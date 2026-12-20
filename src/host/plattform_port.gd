@@ -13,6 +13,10 @@ signal lage_geaendert(lage: PlattformLage)
 signal zurueck_geste()
 ## Der Text im geöffneten Eingabefeld hat sich geändert.
 signal texteingabe_geaendert(text: String)
+## Der Spieler hat die Texteingabe beendet (ADR-0009 §9, Nachtrag 2026-12-20). [param grund] ist `&"bestaetigt"` (Enter
+## bzw. Return im einzeiligen Feld) oder `&"verlassen"` (das Feld hat den Fokus verloren). Der Port entfernt das Feld
+## dabei nicht; ob und wann es verschwindet, entscheidet die Oberfläche über [method texteingabe_schliessen].
+signal texteingabe_beendet(grund: StringName)
 
 
 ## Die aktuelle Lage.

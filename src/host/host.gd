@@ -108,9 +108,11 @@ class Eingaben extends RefCounted:
 	var einstieg_quelle: EigenabschnittQuelle = null
 	## Quelle von iOS gegen anderes System für den Text der Anleitung, `func() -> bool` (einstieg/008); ohne Quelle gilt "kein iOS".
 	var ist_ios_quelle: Callable = Callable()
-	## Port zur Plattform (ADR-0009 §2). `null` heißt [DesktopPlattform]; die Wahl von `WebPlattform` im Web-Build folgt
-	## in web-plattform/003. [method starten] setzt bei `null` eine [DesktopPlattform] ein.
+	## Port zur Plattform (ADR-0009 §2). `null` heißt: [method starten] wählt über [method plattform_fuer], im Web-Build
+	## eine [WebPlattform], sonst eine [DesktopPlattform].
 	var plattform: PlattformPort = null
+	## Brücke zum Skript `otdPlattform` für die Wahl von [WebPlattform]; `null` heißt [WebBruecke]. Tests setzen einen Fake.
+	var web_bruecke: PlattformBruecke = null
 	## Quelle des Eigenabschnitts `logbuch` (Zeitraffer, Rückkehr, Logbuch); nur im Web-Build angemeldet.
 	var logbuch_quelle: EigenabschnittQuelle = null
 	## Quelle des Eigenabschnitts `messung` (Test-Messung); `null` meldet nichts an.
@@ -280,6 +282,8 @@ var _zeit: HostSichtbareZeit = null
 var _spielstand: Spielstand = null
 var _akku: HostAkku = null
 var _plattform: PlattformPort = null
+# `true`, solange [member _plattform] nur die Vorgabe des Dienstes ist und kein Port von außen kam.
+var _plattform_vorgabe: bool = false
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -373,13 +377,35 @@ func scheibe_uhr_setzen(uhr: Callable) -> void:
 
 
 ## Der Plattform-Dienst der Darstellung (ADR-0009 §2): dieselbe Instanz für die ganze Laufzeit. Nach [method starten]
-## ist es [member Eingaben.plattform], bei `null` dort eine [DesktopPlattform]. Vor dem Start liefert der Dienst eine
-## [DesktopPlattform], die [method starten] bei `null` übernimmt. Bekommt [method starten] danach einen anderen Port,
-## scheitert der Start mit [constant FEHLER_PLATTFORM]; die Instanz wird nie ersetzt.
+## ist es [member Eingaben.plattform], bei `null` dort das Ergebnis von [method plattform_fuer]. Vor dem Start wählt der
+## Dienst nach dem Feature-Tag `web` des Editors bzw. Exports; [method starten] übernimmt diese Instanz bei `null`.
+## Bekommt [method starten] danach einen anderen Port, scheitert der Start mit [constant FEHLER_PLATTFORM]; die Instanz
+## wird nie ersetzt; einzige Ausnahme ist die Vorgabe vor dem Start, die [method starten] bei `null` durch die Wahl
+## aus [member Eingaben.tag_quelle] und [member Eingaben.web_bruecke] ersetzt, wenn deren Art abweicht.
 func plattform() -> PlattformPort:
 	if _plattform == null:
-		_plattform = DesktopPlattform.new()
+		_plattform = plattform_fuer(_feature_tag)
+		_plattform_vorgabe = true
 	return _plattform
+
+
+## Wählt den Port für [param tag]: im Web-Build ([constant TAG_WEB]) eine [WebPlattform] über [param bruecke] (bei `null`
+## eine [WebBruecke]), sonst eine [DesktopPlattform]. Ist das Skript `otdPlattform` nicht erreichbar, bleibt es mit einer
+## Warnung bei der [DesktopPlattform]. Speichert nichts.
+func plattform_fuer(tag: Callable, bruecke: PlattformBruecke = null) -> PlattformPort:
+	if not tag.call(TAG_WEB):
+		return DesktopPlattform.new()
+	var b: PlattformBruecke = bruecke if bruecke != null else WebBruecke.new()
+	if not b.verfuegbar():
+		push_warning("Host: Skript otdPlattform nicht erreichbar, neutrale Plattform")
+		return DesktopPlattform.new()
+	return WebPlattform.new(b, _sichtbare_breite_godot)
+
+
+# Sichtbare Breite des Bildes in Godot-Einheiten (ADR-0009 §2); 0 ohne Viewport.
+func _sichtbare_breite_godot() -> float:
+	var v: Viewport = get_viewport() if is_inside_tree() else null
+	return v.get_visible_rect().size.x if v != null else 0.0
 
 
 ## Baut Regeldaten, Uhr, Scheiben, Einstellungen, Kern und Spielstand in der Reihenfolge von ADR-0003 §2
@@ -391,11 +417,21 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_startmeldung = ""
 	_fehler_senke = eingaben.fehler_senke
 	if eingaben.plattform == null:
-		eingaben.plattform = plattform()
+		var wahl: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
+		if _plattform == null or _plattform_vorgabe:
+			# Der Dienst war nur die Vorgabe vor dem Start (kein Port von außen): Die Tag-Quelle und die Brücke der
+			# Eingaben entscheiden, damit ein vorab gerufener Dienst keinen injizierten Fake verwirft.
+			var gewaehlt: PlattformPort = plattform_fuer(wahl, eingaben.web_bruecke)
+			if _plattform == null or gewaehlt.get_script() != _plattform.get_script():
+				_plattform = gewaehlt
+			_plattform_vorgabe = true
+		eingaben.plattform = _plattform
 	elif _plattform != null and _plattform != eingaben.plattform:
 		# Die Instanz von plattform() wechselt nie: ein anderer Port nach einem Dienstaufruf oder einem Start scheitert.
 		_fehler_setzen(e, FEHLER_PLATTFORM)
 		return e
+	else:
+		_plattform_vorgabe = false
 	_plattform = eingaben.plattform
 	_zufall_quelle = eingaben.zufall_quelle
 	var lader: RegeldatenLader = RegeldatenLader.new()

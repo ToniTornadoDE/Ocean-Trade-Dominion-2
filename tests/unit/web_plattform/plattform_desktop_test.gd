@@ -12,6 +12,7 @@ func _lauschen(p: PlattformPort) -> void:
 	p.lage_geaendert.connect(func(_l: PlattformLage) -> void: _signale.append("lage"))
 	p.zurueck_geste.connect(func() -> void: _signale.append("zurueck"))
 	p.texteingabe_geaendert.connect(func(_t: String) -> void: _signale.append("text"))
+	p.texteingabe_beendet.connect(func(_g: StringName) -> void: _signale.append("beendet"))
 
 
 func test_ist_ein_plattform_port() -> void:

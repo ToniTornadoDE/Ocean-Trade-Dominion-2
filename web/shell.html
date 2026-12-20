@@ -99,24 +99,92 @@ body {
 		</style>
 		$GODOT_HEAD_INCLUDE
 		<script id="otd-plattform">
-/* otdPlattform (ADR-0009 §1): Gerüst. Läuft vor dem Start der Engine. Die Browser-Teile folgen in späteren Stories. */
+/* otdPlattform (ADR-0009 §1, §9): Texteingabe über ein echtes HTML-Feld und Tastaturhöhe. Läuft vor dem Start der
+   Engine. Jede Meldung geht über api.melden (Rückruf von GDScript mit einem JSON-Text von [art, wert, feld]). Das Skript entscheidet
+   nicht über das Ende der Eingabe: Enter und blur werden nur gemeldet, das Feld entfernt allein feldSchliessen. */
 (function () {
 	if (window.otdPlattform) {
 		return;
 	}
 	let rueckruf = null;
-	window.otdPlattform = {
+	let aktuell = null;
+	const api = {
 		/** Meldet GDScript einen Rückruf an (`JavaScriptBridge.create_callback`, ein Parameter vom Typ Array). */
 		rueckrufSetzen: function (funktion) {
 			rueckruf = typeof funktion === 'function' ? funktion : null;
 		},
-		/** Meldet einen Rohwert in CSS-Pixeln an den Rückruf; ohne Rückruf geschieht nichts. */
-		melden: function (art, werte) {
+		/** Meldet einen Wert an den Rückruf; ohne Rückruf geschieht nichts. `feld` ist -1 ohne Feldbezug. */
+		melden: function (art, wert, feld) {
 			if (rueckruf) {
-				rueckruf([art, werte]);
+				rueckruf([JSON.stringify([art, wert, feld === undefined ? -1 : feld])]);
 			}
 		},
+		/** Breite des Canvas in CSS-Pixeln (Bezug der Umrechnung nach Godot-Einheiten). */
+		fensterBreite: function () {
+			return document.getElementById('canvas').getBoundingClientRect().width;
+		},
+		/** Legt das Feld `feld` an (`import_text` ist ein textarea, sonst ein input); x, y, b, h in CSS-Pixeln am Canvas. */
+		feldOeffnen: function (feld, art, vorgabe, x, y, b, h) {
+			entfernen();
+			const mehrzeilig = art === 'import_text';
+			const el = document.createElement(mehrzeilig ? 'textarea' : 'input');
+			if (!mehrzeilig) {
+				el.type = 'text';
+				el.setAttribute('autocapitalize', 'words');
+				el.setAttribute('autocorrect', 'off');
+				el.setAttribute('spellcheck', 'false');
+				el.setAttribute('autocomplete', 'off');
+			}
+			el.value = vorgabe;
+			const r = document.getElementById('canvas').getBoundingClientRect();
+			el.style.cssText = 'position:fixed;z-index:10;box-sizing:border-box;font-size:16px;left:' + (r.left + x) +
+				'px;top:' + (r.top + y) + 'px;width:' + b + 'px;height:' + h + 'px;';
+			const f = { el: el, id: feld, aktiv: true };
+			el.addEventListener('input', function () {
+				if (f.aktiv) { api.melden('text', el.value, f.id); }
+			});
+			el.addEventListener('keydown', function (e) {
+				if (f.aktiv && !mehrzeilig && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+					api.melden('beendet', 'bestaetigt', f.id);
+				}
+			});
+			el.addEventListener('focus', function () {
+				if (f.aktiv) { api.melden('fokus', '', f.id); }
+			});
+			el.addEventListener('blur', function () {
+				if (f.aktiv) { api.melden('beendet', 'verlassen', f.id); }
+			});
+			aktuell = f;
+			document.body.appendChild(el);
+			el.focus();
+		},
+		/** Schreibt `text` ins offene Feld; das löst kein input-Ereignis aus. */
+		feldSetzen: function (text) {
+			if (aktuell) { aktuell.el.value = text; }
+		},
+		/** Entfernt das offene Feld und ruft canvas.focus(); ohne offenes Feld ohne Wirkung. */
+		feldSchliessen: function () {
+			if (entfernen()) { document.getElementById('canvas').focus(); }
+		},
 	};
+	// Das Feld gilt vor dem Entfernen als inaktiv, damit das blur des Browsers beim Entfernen nichts meldet.
+	function entfernen() {
+		if (!aktuell) { return false; }
+		const f = aktuell;
+		aktuell = null;
+		f.aktiv = false;
+		f.el.remove();
+		return true;
+	}
+	function tastaturMelden() {
+		const vv = window.visualViewport;
+		if (vv) { api.melden('tastatur', window.innerHeight - vv.height - vv.offsetTop, -1); }
+	}
+	if (window.visualViewport) {
+		window.visualViewport.addEventListener('resize', tastaturMelden);
+		window.visualViewport.addEventListener('scroll', tastaturMelden);
+	}
+	window.otdPlattform = api;
 }());
 		</script>
 	</head>
