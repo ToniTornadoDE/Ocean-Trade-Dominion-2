@@ -50,6 +50,12 @@ var deckung: Dictionary[int, bool] = {}
 var kassen: Dictionary[int, int] = {}
 ## Je Konto die Deckung je Schiffsklasse (Besitzer -> Klasse -> gedeckt), gerechnet über `kauf_pruefen` des Kontos.
 var deckung_je_besitzer: Dictionary[int, Dictionary] = {}
+## Kreditrahmen je Konto (Besitzer -> Rahmen), aus der Flotte des jeweiligen Besitzers zur Laufzeit (Story 031).
+var rahmen_je_besitzer: Dictionary[int, int] = {}
+## Offene Schuld je Konto (Besitzer -> Schuld) (Story 031).
+var schuld_je_besitzer: Dictionary[int, int] = {}
+## Zustand je Konto (Besitzer -> [enum Konto.Zustand]) (Story 031).
+var zustand_je_besitzer: Dictionary[int, Konto.Zustand] = {}
 ## Nummer der laufenden Periode; ihre Zeilen im Hauptbuch zählen als laufende Erlöse, nicht doppelt.
 var periode_nummer: int = 0
 ## Beginn `t_s` der laufenden Periode.
@@ -75,6 +81,21 @@ func hat_konto(besitzer_: int) -> bool:
 ## Kasse des Kontos [param besitzer_]; 0 ohne Konto (siehe [method hat_konto]).
 func kasse_von(besitzer_: int) -> int:
 	return kassen.get(besitzer_, 0)
+
+
+## Kreditrahmen des Kontos [param besitzer_]; 0 ohne Konto (siehe [method hat_konto]).
+func rahmen_von(besitzer_: int) -> int:
+	return rahmen_je_besitzer.get(besitzer_, 0)
+
+
+## Offene Schuld des Kontos [param besitzer_]; 0 ohne Konto (siehe [method hat_konto]).
+func schuld_von(besitzer_: int) -> int:
+	return schuld_je_besitzer.get(besitzer_, 0)
+
+
+## Zustand des Kontos [param besitzer_]; `GEDECKT` ohne Konto (siehe [method hat_konto]).
+func zustand_von(besitzer_: int) -> Konto.Zustand:
+	return zustand_je_besitzer.get(besitzer_, Konto.Zustand.GEDECKT)
 
 
 ## Ob die Kasse von [param besitzer_] den `kaufpreis` der Klasse deckt; false für eine unbekannte Klasse, ohne Konto und im Dispo.

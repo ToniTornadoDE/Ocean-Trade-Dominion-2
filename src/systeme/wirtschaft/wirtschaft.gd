@@ -237,6 +237,9 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	# Alle Konten (GDD Regel 13: Die KI-Reederei hat dieselbe Lesesicht); die Deckung rechnet `kauf_pruefen`.
 	for andere: Konto in konten:
 		s.kassen[andere.besitzer] = andere.kasse
+		s.rahmen_je_besitzer[andere.besitzer] = _kreditrahmen(andere.besitzer)
+		s.schuld_je_besitzer[andere.besitzer] = andere.schuld
+		s.zustand_je_besitzer[andere.besitzer] = andere.zustand()
 		var je_klasse: Dictionary = {}
 		for klasse: int in klassen:
 			je_klasse[klasse] = kauf_pruefen(andere.besitzer, _weltdaten.call(&"kaufpreis", klasse)) == GRUND_OK

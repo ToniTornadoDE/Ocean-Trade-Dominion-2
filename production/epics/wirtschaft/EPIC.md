@@ -79,7 +79,7 @@ Abdeckung: 8 von 9 Anforderungen dieses Epics sind durch Accepted-ADRs voll gede
 | 028 | Geldrechnung meldet Sättigung über `Kern.fehler_melden` | Logic | Ready | ADR-0005 |
 | 029 | Messung nachgeholter Stichtage am Gerät (TR-wirtschaft-004), abgespalten aus 017 | Integration | Complete | ADR-0008, ADR-0001 |
 | 030 | Lesesicht `wert_kumuliert` und `wert_gueltig` mit Testvektor für den anteiligen Betrieb (Prognose OQ-7, entsperrt Prognose/020) | Logic | Complete | ADR-0005, ADR-0006 |
-| 031 | [Lesesicht Rahmen, Schuld und Zustand je Besitzer](story-031-lesesicht-rahmen-schuld-zustand-je-besitzer.md) (Befund ki/005, Voraussetzung ki/009) | Logic | Ready | ADR-0005 |
+| 031 | [Lesesicht Rahmen, Schuld und Zustand je Besitzer](story-031-lesesicht-rahmen-schuld-zustand-je-besitzer.md) (Befund ki/005, Voraussetzung ki/009) | Logic | Complete | ADR-0005 |
 
 Hinweise zu den Stories:
 

@@ -1,7 +1,7 @@
 # Story 031: Lesesicht Rahmen, Schuld und Zustand je Besitzer
 
 > **Epic**: Wirtschaft und Abrechnung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Core
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -31,9 +31,9 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Werte je Besitzer.** GIVEN Konten für Besitzer 1 und 2 mit verschiedenen `schuld`, Flotten (also verschiedenem `rahmen`) und Kassen (Besitzer 2 im Dispo), WHEN `rahmen_von(b)`, `schuld_von(b)` und `zustand_von(b)` für b = 1 und 2 gelesen werden, THEN liefern sie dieselben Werte wie das Konto selbst (`Konto`-Rahmen aus dem Flottenwert zur Laufzeit, `schuld`, `zustand()`); für b = 1 gleichen sie den Feldern `rahmen`, `schuld` und `zustand`.
-- [ ] **AC-2 Ohne Konto.** GIVEN kein Konto für Besitzer 3, WHEN die drei Methoden für 3 gelesen werden, THEN liefern sie 0, 0 und `GEDECKT`, wie `kasse_von` ohne Konto 0 liefert; `hat_konto(3)` bleibt falsch.
-- [ ] **AC-3 Rein.** GIVEN eine gebaute Sicht, WHEN die Methoden mehrfach gelesen werden und eine Kopie verändert wird, THEN ändern sich weder das Konto noch P noch E, und zwei Lesungen sind gleich.
+- [x] **AC-1 Werte je Besitzer.** GIVEN Konten für Besitzer 1 und 2 mit verschiedenen `schuld`, Flotten (also verschiedenem `rahmen`) und Kassen (Besitzer 2 im Dispo), WHEN `rahmen_von(b)`, `schuld_von(b)` und `zustand_von(b)` für b = 1 und 2 gelesen werden, THEN liefern sie dieselben Werte wie das Konto selbst (`Konto`-Rahmen aus dem Flottenwert zur Laufzeit, `schuld`, `zustand()`); für b = 1 gleichen sie den Feldern `rahmen`, `schuld` und `zustand`.
+- [x] **AC-2 Ohne Konto.** GIVEN kein Konto für Besitzer 3, WHEN die drei Methoden für 3 gelesen werden, THEN liefern sie 0, 0 und `GEDECKT`, wie `kasse_von` ohne Konto 0 liefert; `hat_konto(3)` bleibt falsch.
+- [x] **AC-3 Rein.** GIVEN eine gebaute Sicht, WHEN die Methoden mehrfach gelesen werden und eine Kopie verändert wird, THEN ändern sich weder das Konto noch P noch E, und zwei Lesungen sind gleich.
 
 ## Implementation Notes
 
@@ -56,3 +56,10 @@ Logic: `tests/unit/wirtschaft/wirtschaft_lesesicht_je_besitzer_test.gd` muss gr�
 ## QA Test Cases
 
 *N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+## Completion Notes
+
+- `WirtschaftLesesicht`: neue Dictionaries `rahmen_je_besitzer`, `schuld_je_besitzer`, `zustand_je_besitzer` und Methoden `rahmen_von`, `schuld_von`, `zustand_von` (0, 0, GEDECKT ohne Konto). Bau in `Wirtschaft.lesesicht_aufbauen` neben `kassen`; Rahmen über `_kreditrahmen(besitzer)` (Flotte zur Laufzeit).
+- Belege: AC-1 `test_werte_je_besitzer_gleichen_dem_konto`, AC-2 `test_ohne_konto_liefern_die_methoden_null_und_gedeckt`, AC-3 `test_lesen_ist_rein_und_wiederholbar` in `tests/unit/wirtschaft/wirtschaft_lesesicht_je_besitzer_test.gd` (3 Fälle; zuerst rot, dann grün).
+- Eigene Dateien: `src/systeme/wirtschaft/wirtschaft_lesesicht.gd`, `src/systeme/wirtschaft/wirtschaft.gd`.
+- Abschluss (Koordinator, 2026-12-20): ohne unabhängiges Review (Limit des Nutzers). Eigene Läufe grün: unit und integration wirtschaft.
