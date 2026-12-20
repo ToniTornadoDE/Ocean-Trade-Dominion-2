@@ -1,4 +1,4 @@
-## Formeln der KI-Reederei (Story ki/006 bis ki/008, GDD Formulas „Reserve“, „Fehlbestand und Soll“, „Schiffsklasse“, „Offene Ladung“).
+## Formeln der KI-Reederei (Story ki/006 bis ki/009, GDD Formulas „Reserve“, „Fehlbestand und Soll“, „Schiffsklasse“, „Offene Ladung“, „Kreditlücke“).
 ## Nur Ganzzahlen, reine Funktionen.
 class_name KiFormeln
 extends RefCounted
@@ -38,3 +38,18 @@ static func ki_reserve(reserve_tage: int, flotte: Dictionary, betriebskosten_tag
 ## `ki_schwelle_teu` beträgt.
 static func offen(zum_hub: int, vom_hub: int) -> int:
 	return zum_hub + vom_hub
+
+
+## `kredit_luecke = preis_k + ki_reserve − kasse` (S8): was zum Kauf an Kasse fehlt. [param bedarf] ist `preis_k + ki_reserve`.
+static func kredit_luecke(bedarf: int, kasse: int) -> int:
+	return bedarf - kasse
+
+
+## `frei_rahmen = max(0, kreditrahmen − schuld)` (S8): der noch offene Teil des Kreditrahmens.
+static func frei_rahmen(kreditrahmen: int, schuld: int) -> int:
+	return maxi(0, kreditrahmen - schuld)
+
+
+## S8 greift bei `kasse ≥ 0` und `0 < kredit_luecke ≤ frei_rahmen`; Teilkredite gibt es nicht.
+static func kredit_greift(kasse: int, luecke: int, frei_rahmen_: int) -> bool:
+	return kasse >= 0 and luecke > 0 and luecke <= frei_rahmen_

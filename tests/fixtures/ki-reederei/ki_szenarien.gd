@@ -20,6 +20,8 @@ const ART_REGION: StringName = &"region_erschliessen"
 const ART_TAKT: StringName = &"takt_setzen"
 const SEAM_KASSE: StringName = &"kasse_setzen"
 const SEAM_LADUNG: StringName = &"ladung_anlegen"
+## Seam: entfernt alle Welt-Ladung (Besitzer 0) an den Häfen `haefen` (Array[int]).
+const SEAM_LADUNG_ENTFERNEN: StringName = &"ladung_entfernen"
 const DATEN: String = "res://assets/data/"
 
 
@@ -175,6 +177,16 @@ static func _seam_anwenden(l: Lauf, seam: Dictionary) -> bool:
 			return false
 		return WirtschaftSeams.new(true).kasse_setzen(konto, seam["betrag"] as int)
 	var fracht: Fracht = l.a.system(&"fracht") as Fracht
+	if seam["art"] == SEAM_LADUNG_ENTFERNEN:
+		var z: FrachtZustand = fracht.zustand()
+		var weg: Array[Ladung] = []
+		for i: int in z.ladungen_anzahl():
+			var ladung: Ladung = z.ladung_an(i)
+			if ladung.besitzer == 0 and (seam["haefen"] as Array).has(ladung.hafen):
+				weg.append(ladung)
+		for ladung: Ladung in weg:
+			z.ladung_entfernen(ladung.kennung_quelle, ladung.kennung_zaehler)
+		return true
 	fracht.zustand().ladung_anlegen(seam["herkunft"] as int, seam["ziel"] as int, seam["menge"] as int, seam.get("besitzer", 0) as int,
 			seam["hafen"] as int, l.a.kern.spielzeit_s())
 	return true

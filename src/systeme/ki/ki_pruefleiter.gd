@@ -3,7 +3,7 @@
 ## Der Zug geht die Stufen in Reihenfolge durch. Greift eine Stufe, baut sie ihr Kommando, ruft bei Käufen
 ## [method InvestitionenLesesicht.kauf_vorpruefen] und dann [method KommandoPort.kommando_pruefen]. Besteht beides,
 ## liefert [method laufen] das Kommando (Besitzer der KI, Eingriffs-ID 0) und der Zug endet; sonst geht er weiter.
-## Gefüllt sind S1 (Zuteilen), S4 (Schiff), S6 (Linie) und S7 (Region); S2, S3, S5 und S8 sind leer und greifen nie. Die Leiter sendet nichts selbst.
+## Gefüllt sind S1 (Zuteilen), S4 (Schiff), S6 (Linie), S7 (Region) und S8 (Kredit); S2, S3 und S5 sind leer und greifen nie. Die Leiter sendet nichts selbst.
 ## Nutzdaten nach Vertrag von Investitionen als Wörterbuch (ADR-0005 §8: keine Klasse eines anderen Systems).
 class_name KiPruefleiter
 extends RefCounted
@@ -27,6 +27,9 @@ const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
 const NUTZ_HAEFEN: String = "haefen"
 const NUTZ_STUFE: String = "stufe"
 const NUTZ_KAUFPREIS: String = "kaufpreis"
+## Kommandoart `kredit_aufnehmen` und ihr Nutzdatenschlüssel (Vertrag der Wirtschaft): der Betrag in der kleinsten Einheit.
+const ART_KREDIT_AUFNEHMEN: StringName = &"kredit_aufnehmen"
+const NUTZ_BETRAG: String = "betrag"
 ## Aufrufnamen für den Beobachter.
 const AUFRUF_KAUF_VORPRUEFEN: StringName = &"kauf_vorpruefen"
 const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
@@ -45,6 +48,8 @@ var beobachter: Callable = Callable()
 var fehler: Callable = Callable()
 ## Der erste Kauf des Zugs, dessen Bedingung bis auf Kasse plus Reserve wahr war (für S8, story-009); sonst null.
 var erster_kassenmangel: Kommando = null
+## `preis_k + ki_reserve` des Kaufs in [member erster_kassenmangel] (Bedarf an Kasse); sonst 0.
+var kassenmangel_bedarf: int = 0
 ## Höchstzahl eigener Linien (`linien_max` des Liniennetzes) und Taktstufe einer neuen Linie (`start_takt_stufe` von
 ## Investitionen); der Host reicht beide über [method linienregeln_setzen] herein. 0 als `linien_max`: S6 greift nie.
 var linien_max: int = 0
@@ -69,6 +74,7 @@ func _init(welt: WeltLeser, regeldaten: KiRegeldaten, register: LesesichtRegiste
 ## Geht die Stufen durch und liefert das angenommene Kommando; null heißt Ruhe. [param zeit] ist der Zeitstempel.
 func laufen(lage: KiLage, zeit: int) -> Kommando:
 	erster_kassenmangel = null
+	kassenmangel_bedarf = 0
 	_vorpruefungen = 0
 	_s6_hatte_ziel = false
 	if _welt == null or _regeldaten == null:
@@ -89,8 +95,7 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 		k = _s7_region(lage, zeit)
 		if k != null:
 			return k
-	# S8: leer (story-009).
-	return null
+	return _s8_kredit(lage, zeit)
 
 
 ## Setzt `linien_max` und die Taktstufe einer neuen Linie (Regeldaten anderer Systeme, vom Host als Zahlen gereicht).
@@ -251,8 +256,7 @@ func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
 	if not lage.hat_konto:
 		return null
 	if lage.kasse < lage.preis_schiff[klasse] + reserve_wert:
-		if erster_kassenmangel == null:
-			erster_kassenmangel = k
+		_kassenmangel_merken(k, lage.preis_schiff[klasse] + reserve_wert)
 		return null
 	return k if _angenommen(k) else null
 
@@ -281,8 +285,7 @@ func _s6_linie(lage: KiLage, zeit: int) -> Kommando:
 	if not lage.hat_konto:
 		return null
 	if lage.kasse < lage.preis_linie + lage.preis_schiff[klasse] + reserve_wert:
-		if erster_kassenmangel == null:
-			erster_kassenmangel = k
+		_kassenmangel_merken(k, lage.preis_linie + lage.preis_schiff[klasse] + reserve_wert)
 		return null
 	return k if _angenommen(k) else null
 
@@ -350,10 +353,30 @@ func _s7_region(lage: KiLage, zeit: int) -> Kommando:
 	if not lage.hat_konto:
 		return null
 	if lage.kasse < lage.preis_naechste_region + reserve_wert:
-		if erster_kassenmangel == null:
-			erster_kassenmangel = k
+		_kassenmangel_merken(k, lage.preis_naechste_region + reserve_wert)
 		return null
 	return k if _angenommen(k) else null
+
+
+# Merkt den ersten Kauf, der nur an Kasse plus Reserve scheiterte, samt Bedarf `preis_k + ki_reserve` (für S8).
+func _kassenmangel_merken(k: Kommando, bedarf: int) -> void:
+	if erster_kassenmangel == null:
+		erster_kassenmangel = k
+		kassenmangel_bedarf = bedarf
+
+
+# S8: `kredit_aufnehmen(lücke)` für den ersten Kauf mit Kassenmangel, wenn das Konto gedeckt ist und der freie Rahmen die
+# ganze Lücke deckt. Kein Teilkredit, kein Tilgen; der Kauf selbst kommt im nächsten Zug. Keine Vorprüfung (kein Kauf).
+func _s8_kredit(lage: KiLage, zeit: int) -> Kommando:
+	if erster_kassenmangel == null or not lage.hat_konto or lage.im_dispo or _port == null:
+		return null
+	var luecke: int = KiFormeln.kredit_luecke(kassenmangel_bedarf, lage.kasse)
+	if not KiFormeln.kredit_greift(lage.kasse, luecke, KiFormeln.frei_rahmen(lage.kreditrahmen, lage.schuld)):
+		return null
+	var k: Kommando = _kommando(lage, zeit, ART_KREDIT_AUFNEHMEN, {NUTZ_BETRAG: luecke})
+	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
+	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	return k if e != null and e.angenommen else null
 
 
 # Käufe: `kauf_vorpruefen`, dann `kommando_pruefen`; beides muss bestehen.

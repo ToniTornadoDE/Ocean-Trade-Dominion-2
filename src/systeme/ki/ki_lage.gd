@@ -27,6 +27,8 @@ const RICHTUNG_HIN: int = 0
 const RICHTUNG_ZURUECK: int = 1
 ## Schiff ohne Linie (Zustand unzugeteilt).
 const KEINE_LINIE: int = 0
+## Ganzzahlwert des Kontozustands „im Dispo“ (`Konto.Zustand.IM_DISPO`); die KI nennt die Klasse eines anderen Systems nicht.
+const ZUSTAND_DISPO: int = 1
 
 
 ## Eine eigene Linie.
@@ -87,6 +89,11 @@ var kais: Dictionary[int, int] = {}
 var hat_konto: bool = false
 var kasse: int = 0
 var im_dispo: bool = false
+## Kreditrahmen und offene Schuld des eigenen Kontos (für S8); 0 ohne Konto.
+var kreditrahmen: int = 0
+var schuld: int = 0
+## Ob die Sicht den Zustand des eigenen Kontos als „im Dispo“ meldet (für S8).
+var zustand_dispo: bool = false
 ## Erschlossene Regionen, Preise (Investitionen).
 var regionen: Array[int] = []
 var preis_schiff: Dictionary[int, int] = {}
@@ -228,7 +235,13 @@ func _wirtschaft_lesen(register: LesesichtRegister, b: Callable) -> void:
 	_melden(b, SICHT_WIRTSCHAFT, &"kasse_von", besitzer, [besitzer])
 	hat_konto = sicht.hat_konto(besitzer)
 	kasse = sicht.kasse_von(besitzer)
-	im_dispo = hat_konto and kasse < 0
+	_melden(b, SICHT_WIRTSCHAFT, &"rahmen_von", besitzer, [besitzer])
+	kreditrahmen = sicht.rahmen_von(besitzer)
+	_melden(b, SICHT_WIRTSCHAFT, &"schuld_von", besitzer, [besitzer])
+	schuld = sicht.schuld_von(besitzer)
+	_melden(b, SICHT_WIRTSCHAFT, &"zustand_von", besitzer, [besitzer])
+	zustand_dispo = hat_konto and int(sicht.zustand_von(besitzer)) == ZUSTAND_DISPO
+	im_dispo = hat_konto and (kasse < 0 or zustand_dispo)
 
 
 func _investitionen_lesen(register: LesesichtRegister, b: Callable, haefen: Dictionary[int, bool]) -> void:
