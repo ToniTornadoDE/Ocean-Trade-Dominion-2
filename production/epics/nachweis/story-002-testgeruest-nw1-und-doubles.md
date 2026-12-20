@@ -1,12 +1,12 @@
 # Story 002: Testgerüst NW-1 und Doubles des Nachweises
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
-> **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -57,8 +57,8 @@ Fast alle Logic-ACs des GDD laufen gegen das Netz NW-1 und gegen sechs Doubles. 
 
 ## Files
 
-- `tests/fixtures/nachweis/` (neu: NW-1 und Testwerte)
-- `tests/support/nachweis/` (neu: Doubles und Aufbauhilfe)
+- `tests/fixtures/nachweis/nw1.gd` (neu: NW-1 und Testwerte)
+- `tests/support/nachweis/` (neu: `nw_wa_double.gd`, `nw_fn_double.gd`, `nw_sr_double.gd`, `nw_lt_double.gd`, `nw_pg_double.gd`, `nw_kern_double.gd`, `nw_sicht_system.gd`, `nw_aufbau.gd`)
 - `tests/integration/nachweis/nachweis_testgeruest_test.gd` (neu)
 
 ---
@@ -75,7 +75,7 @@ Fast alle Logic-ACs des GDD laufen gegen das Netz NW-1 und gegen sechs Doubles. 
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_testgeruest_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 19 Fälle grün (gdUnit4 headless, 2026-12-20)
 
 ---
 
@@ -83,3 +83,16 @@ Fast alle Logic-ACs des GDD laufen gegen das Netz NW-1 und gegen sechs Doubles. 
 
 - Depends on: None
 - Unlocks: `production/epics/nachweis/story-005-messwerte-lesen.md`, `production/epics/nachweis/story-010-formeln-fenster-delta-und-basis.md` und die übrigen Logic-Stories des Epics
+
+---
+
+## Completion Notes
+
+- AC-1: `test_ac1_*` (3 Fälle). AC-2: `test_ac2_*` (2). AC-3: `test_ac3_*` (8). AC-4: `test_ac4_*` (2).
+- Alle Doubles tragen keinen `class_name` (Parallelbahnen, globaler Klassen-Cache) und werden per `preload` geladen.
+- `WA-Double` leitet von `WirtschaftLesesicht` ab und überschreibt `wert_kumuliert` und `wert_gueltig`.
+- `Kern-Double` ruft den `NachweisPort` (Rolle des Kerns). Für „Besuchsende“ gibt es keine Port-Methode; das Double protokolliert nur.
+- `SR-Double.wartezeit_kai_s(besitzer)` folgt dem Code von `SchiffeLesesicht` (ADR-0006 schreibt `wartezeit_kai_s(1, t)`).
+- Wert von Klasse H (1 600 000) und der Hafen der Region R sind Festlegungen der Fixture; das GDD nennt nur „höher als K“. Umlauf von Linie B ist 0 („nicht festgelegt“).
+- `PG-Double` ist keine Lesesicht und steht nicht im Register (Laufzeitweg offen, Story 012).
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Sollwerte in die Fixture, Zeitfenster im WA-Double, reines Lesen, kontrolle_gestartet und besuch_begonnen im Kern-Double, Abweichungen der Doubles dokumentiert); behoben. Lauf vom Koordinator: nachweis_testgeruest_test 19 Fälle grün. Nur Testcode, volle Suite folgt mit dem nächsten Kern-Commit.
