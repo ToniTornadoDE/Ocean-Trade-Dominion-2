@@ -73,6 +73,9 @@ const FEHLER_ANLEITUNG: StringName = &"anleitung"
 ## Fehlerart: Die Unicode-Tabellen der Namen fehlen oder verletzen Klasse A (identitaet/007, ADR-0011, ADR-0004).
 ## Die verletzten Schlüssel stehen in [member Ergebnis.fehler_grund].
 const FEHLER_UNICODE_TABELLEN: StringName = &"unicode_tabellen"
+## Startfehler: [method starten] bekam einen anderen [PlattformPort], obwohl [method plattform] schon einen geliefert hat.
+## Der Dienst liefert während der ganzen Laufzeit dieselbe Instanz (ADR-0009 §2).
+const FEHLER_PLATTFORM: StringName = &"plattform_wechsel"
 ## Pfad der Unicode-Tabellen der Namen.
 const PFAD_UNICODE_TABELLEN: String = UnicodeNamen.PFAD_TABELLEN
 
@@ -105,6 +108,9 @@ class Eingaben extends RefCounted:
 	var einstieg_quelle: EigenabschnittQuelle = null
 	## Quelle von iOS gegen anderes System für den Text der Anleitung, `func() -> bool` (einstieg/008); ohne Quelle gilt "kein iOS".
 	var ist_ios_quelle: Callable = Callable()
+	## Port zur Plattform (ADR-0009 §2). `null` heißt [DesktopPlattform]; die Wahl von `WebPlattform` im Web-Build folgt
+	## in web-plattform/003. [method starten] setzt bei `null` eine [DesktopPlattform] ein.
+	var plattform: PlattformPort = null
 	## Quelle des Eigenabschnitts `logbuch` (Zeitraffer, Rückkehr, Logbuch); nur im Web-Build angemeldet.
 	var logbuch_quelle: EigenabschnittQuelle = null
 	## Quelle des Eigenabschnitts `messung` (Test-Messung); `null` meldet nichts an.
@@ -270,6 +276,7 @@ var _live_gemeldet: bool = false
 var _zeit: HostSichtbareZeit = null
 var _spielstand: Spielstand = null
 var _akku: HostAkku = null
+var _plattform: PlattformPort = null
 
 
 ## Setzt [member Node.process_priority] auf [constant HOST_PRIORITAET].
@@ -362,6 +369,16 @@ func scheibe_uhr_setzen(uhr: Callable) -> void:
 	_scheibe_uhr = uhr
 
 
+## Der Plattform-Dienst der Darstellung (ADR-0009 §2): dieselbe Instanz für die ganze Laufzeit. Nach [method starten]
+## ist es [member Eingaben.plattform], bei `null` dort eine [DesktopPlattform]. Vor dem Start liefert der Dienst eine
+## [DesktopPlattform], die [method starten] bei `null` übernimmt. Bekommt [method starten] danach einen anderen Port,
+## scheitert der Start mit [constant FEHLER_PLATTFORM]; die Instanz wird nie ersetzt.
+func plattform() -> PlattformPort:
+	if _plattform == null:
+		_plattform = DesktopPlattform.new()
+	return _plattform
+
+
 ## Baut Regeldaten, Uhr, Scheiben, Einstellungen, Kern und Spielstand in der Reihenfolge von ADR-0003 §2
 ## und verdrahtet sie. Verletzen die Regeldaten Klasse A, entsteht kein Kern, kein Spielstand und der
 ## Speicher bleibt unberührt; [method startmeldung] nennt dann den Wortlaut. Melden die Tags `testbau` und
@@ -370,6 +387,13 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	var e: Ergebnis = Ergebnis.new()
 	_startmeldung = ""
 	_fehler_senke = eingaben.fehler_senke
+	if eingaben.plattform == null:
+		eingaben.plattform = plattform()
+	elif _plattform != null and _plattform != eingaben.plattform:
+		# Die Instanz von plattform() wechselt nie: ein anderer Port nach einem Dienstaufruf oder einem Start scheitert.
+		_fehler_setzen(e, FEHLER_PLATTFORM)
+		return e
+	_plattform = eingaben.plattform
 	_zufall_quelle = eingaben.zufall_quelle
 	var lader: RegeldatenLader = RegeldatenLader.new()
 	var bezug: Dictionary = HostKlasseB.prognose_bezug(eingaben.kern_klasse_b_roh)

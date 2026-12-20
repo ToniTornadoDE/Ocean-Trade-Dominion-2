@@ -4,7 +4,7 @@
 > **GDD**: kein eigenes GDD. Abnehmende GDDs: `design/gdd/reederei-identitaet.md` (Namensfeld, AC-17, OQ-1), `design/gdd/entscheidungs-oberflaeche.md` (EO Regel 13, AC-18, Regel 25), `design/gdd/einstieg.md` (Schrift bis 200 %)
 > **Architecture Module**: `src/host/` (Port `PlattformPort`, Wertobjekt `PlattformLage`, Adapter `WebPlattform`, Desktop-Variante) und `web/shell.html` (eigene HTML-Shell mit dem Inline-Skript `otdPlattform`)
 > **Status**: Ready
-> **Stories**: 4 angelegt (Stand 2026-12-20: 1 Complete, 3 Ready); Tabelle unter „Stories“
+> **Stories**: 4 angelegt (Stand 2026-12-20: 2 Complete, 2 Ready); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-19
 > **Governing ADRs**: ADR-0009, ADR-0003, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (ADR-0009: Web-Export und Browser-Verhalten nach dem Wissensstand des Modells; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -45,7 +45,7 @@ Die Registry führt kein System `plattform`. Das Epic deckt deshalb keine eigene
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | `PlattformPort`, `PlattformLage`, Desktop-Variante, `FestePlattform` und `Host.plattform()` | Integration | Ready | ADR-0009, ADR-0003, ADR-0008 |
+| 001 | `PlattformPort`, `PlattformLage`, Desktop-Variante, `FestePlattform` und `Host.plattform()` | Integration | Complete | ADR-0009, ADR-0003, ADR-0008 |
 | 002 | Eigene HTML-Shell `web/shell.html` mit Gerüst `otdPlattform` in allen Web-Presets | Integration | Complete | ADR-0009, ADR-0003 |
 | 003 | `WebPlattform` mit Texteingabe und Tastaturhöhe | Integration | Ready | ADR-0009, ADR-0003, ADR-0008 |
 | 004 | Schriftfaktor `schrift_faktor_pm` und `schrift_system_lesbar` | Logic | Ready | ADR-0009 |

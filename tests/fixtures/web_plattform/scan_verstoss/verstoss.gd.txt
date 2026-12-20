@@ -1,0 +1,2 @@
+# Fixture des Architektur-Scans (kein Skript): enthält absichtlich den verbotenen Bezeichner.
+var x = JavaScriptBridge.eval("1")

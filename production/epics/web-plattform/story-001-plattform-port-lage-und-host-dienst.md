@@ -1,12 +1,12 @@
 # Story 001: `PlattformPort`, `PlattformLage`, Desktop-Variante, `FestePlattform` und `Host.plattform()`
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt durch technical-director nach dem Format von `/create-stories`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -84,7 +84,7 @@ Diese Story legt die Schnittstelle an, über die jedes Browser-Wissen in das Spi
 - Unit: `tests/unit/web_plattform/plattform_lage_test.gd`, `plattform_desktop_test.gd`, `plattform_feste_plattform_test.gd` — müssen existieren und grün sein
 - Integration: `tests/integration/web_plattform/plattform_host_dienst_test.gd` — muss existieren und grün sein
 
-**Status**: [ ] Not yet created
+**Status**: [x] Angelegt und grün (Einzelläufe der vier Testdateien und der Suiten host und einstieg; Fälle: Lage 9, Desktop 5, Fake 7, Host-Dienst 9)
 
 ---
 
@@ -92,3 +92,13 @@ Diese Story legt die Schnittstelle an, über die jedes Browser-Wissen in das Spi
 
 - Depends on: None
 - Unlocks: `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`, `production/epics/identitaet/story-014-namensfeld-mit-bildschirmtastatur.md`
+
+---
+
+## Completion Notes
+
+- `PlattformLage`: `_init(werte: Dictionary = {})`, Getter-Properties ohne öffentlichen Setter über ein privates, nie herausgegebenes Dictionary (unveränderlich per Konvention; Godot hat für RefCounted keinen echten Schreibschutz), `mit(aenderungen)` liefert ein neues Objekt, `gleich(andere)`. Längen als `float`; `schrift_faktor_pm` wird auf 1000 bis 2000 begrenzt, negative Tastaturhöhe wird 0, NaN und INF werden zu 0.
+- `Host.plattform()` liefert vor `starten` eine `DesktopPlattform`; `starten` übernimmt sie bei `Eingaben.plattform == null`. Ein anderer Port nach einem Dienstaufruf oder einem früheren Start scheitert mit `Host.FEHLER_PLATTFORM`; die Instanz wechselt nie (Entscheidung: Ablehnen statt null/Warnung, weil `plattform()` so nie null liefert).
+- **Lücke (ADR-0009 §9 / Key Interfaces):** Der Port hat kein Signal für Bestätigen (Return) oder blur des HTML-Felds. identitaet/014 AC-3 (Schließen bei Bestätigung) braucht eines. Nicht erfunden; Entscheidung zur ADR-Ergänzung offen.
+- AC-4 Architektur-Scan: keine Datei unter `src/anzeige/` nennt `JavaScriptBridge`.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Unveränderlichkeit nur behauptet, NaN/INF, Instanzwechsel von Host.plattform(), wirkungslose Scan-Gegenprobe); behoben. Signal für Bestätigen/Verlassen fehlt in ADR-0009, Nachtrag zur Freigabe beim Nutzer. Volle Suite vor dem Commit grün: 4100 Fälle, 0 Fehler, 0 Failures.
