@@ -3,7 +3,7 @@
 ## Der Zug geht die Stufen in Reihenfolge durch. Greift eine Stufe, baut sie ihr Kommando, ruft bei Käufen
 ## [method InvestitionenLesesicht.kauf_vorpruefen] und dann [method KommandoPort.kommando_pruefen]. Besteht beides,
 ## liefert [method laufen] das Kommando (Besitzer der KI, Eingriffs-ID 0) und der Zug endet; sonst geht er weiter.
-## Gefüllt sind S1 (Zuteilen), S4 (Schiff) und S7 (Region); S2, S3, S5, S6 und S8 sind leer und greifen nie. Die Leiter sendet nichts selbst.
+## Gefüllt sind S1 (Zuteilen), S4 (Schiff), S6 (Linie) und S7 (Region); S2, S3, S5 und S8 sind leer und greifen nie. Die Leiter sendet nichts selbst.
 ## Nutzdaten nach Vertrag von Investitionen als Wörterbuch (ADR-0005 §8: keine Klasse eines anderen Systems).
 class_name KiPruefleiter
 extends RefCounted
@@ -21,6 +21,12 @@ const ART_SCHIFF_KAUFEN: StringName = &"schiff_kaufen"
 const NUTZ_HAFEN: String = "hafen"
 const NUTZ_KLASSE: String = "klasse"
 const NUTZ_STAMM_NEU: String = "stammobjekte_neu"
+## Kommandoart `linie_kaufen` und ihre Nutzdatenschlüssel (Vertrag von Investitionen): Hafenfolge, Taktstufe und der
+## Kaufpreis der Linie, den der Sender kennt; dazu [constant NUTZ_STAMM_NEU].
+const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
+const NUTZ_HAEFEN: String = "haefen"
+const NUTZ_STUFE: String = "stufe"
+const NUTZ_KAUFPREIS: String = "kaufpreis"
 ## Aufrufnamen für den Beobachter.
 const AUFRUF_KAUF_VORPRUEFEN: StringName = &"kauf_vorpruefen"
 const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
@@ -28,6 +34,8 @@ const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
 const VORPRUEFEN_MAX: int = 4
 ## Fehlaufruf: Schiffsklasse der eigenen Flotte unlesbar oder nicht in den Weltdaten.
 const FEHLER_KLASSE: StringName = &"ki_schiffsklasse_ungueltig"
+## Fehlaufruf: Zu der Klasse, die S4 oder S6 wählt, gibt es keinen Schiffspreis im Lagebild.
+const FEHLER_PREIS: StringName = &"ki_schiffspreis_fehlt"
 ## `reserve` meldet [constant RESERVE_UNGUELTIG], wenn eine Klasse der Flotte nicht lesbar ist.
 const RESERVE_UNGUELTIG: int = -1
 
@@ -37,12 +45,18 @@ var beobachter: Callable = Callable()
 var fehler: Callable = Callable()
 ## Der erste Kauf des Zugs, dessen Bedingung bis auf Kasse plus Reserve wahr war (für S8, story-009); sonst null.
 var erster_kassenmangel: Kommando = null
+## Höchstzahl eigener Linien (`linien_max` des Liniennetzes) und Taktstufe einer neuen Linie (`start_takt_stufe` von
+## Investitionen); der Host reicht beide über [method linienregeln_setzen] herein. 0 als `linien_max`: S6 greift nie.
+var linien_max: int = 0
+var start_takt_stufe: int = 0
 
 var _welt: WeltLeser
 var _regeldaten: KiRegeldaten
 var _register: LesesichtRegister
 var _port: KommandoPort
 var _vorpruefungen: int = 0
+# Wahr, wenn S6 in diesem Zug ein Ziel fand (auch ohne Kauf): dann greift S7 nicht (GDD Regel 6, kein Rückfall).
+var _s6_hatte_ziel: bool = false
 
 
 func _init(welt: WeltLeser, regeldaten: KiRegeldaten, register: LesesichtRegister, port: KommandoPort) -> void:
@@ -56,6 +70,7 @@ func _init(welt: WeltLeser, regeldaten: KiRegeldaten, register: LesesichtRegiste
 func laufen(lage: KiLage, zeit: int) -> Kommando:
 	erster_kassenmangel = null
 	_vorpruefungen = 0
+	_s6_hatte_ziel = false
 	if _welt == null or _regeldaten == null:
 		return null
 	var k: Kommando = _s1_zuteilen(lage, zeit)
@@ -65,12 +80,23 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 	k = _s4_schiff(lage, zeit)
 	if k != null:
 		return k
-	# S5, S6: leer (story-008, -010).
-	k = _s7_region(lage, zeit)
+	# S5: leer (story-010).
+	k = _s6_linie(lage, zeit)
 	if k != null:
 		return k
+	# Hatte S6 ein Ziel, das nicht gekauft wurde, folgt S8 und nicht S7.
+	if not _s6_hatte_ziel:
+		k = _s7_region(lage, zeit)
+		if k != null:
+			return k
 	# S8: leer (story-009).
 	return null
+
+
+## Setzt `linien_max` und die Taktstufe einer neuen Linie (Regeldaten anderer Systeme, vom Host als Zahlen gereicht).
+func linienregeln_setzen(linien_max_: int, start_takt_stufe_: int) -> void:
+	linien_max = linien_max_
+	start_takt_stufe = start_takt_stufe_
 
 
 ## `ki_reserve` der Flotte vor dem Kauf; [constant RESERVE_UNGUELTIG], wenn eine Klasse unlesbar ist (Meldung über [member fehler]).
@@ -214,6 +240,8 @@ func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
 		return null
 	var klasse: int = KiFormeln.ki_klasse(laenge, _regeldaten.hochsee_sm())
 	if not lage.preis_schiff.has(klasse):
+		if fehler.is_valid():
+			fehler.call(FEHLER_PREIS, klasse)
 		return null
 	var k: Kommando = _kommando(lage, zeit, ART_SCHIFF_KAUFEN, {
 		NUTZ_HAFEN: linie.haefen[0], NUTZ_KLASSE: klasse, NUTZ_STAMM_NEU: 1})
@@ -227,6 +255,71 @@ func _s4_schiff(lage: KiLage, zeit: int) -> Kommando:
 			erster_kassenmangel = k
 		return null
 	return k if _angenommen(k) else null
+
+
+# S6: bestes Ziel nach Regel 6; `linie_kaufen([Hub, Ziel], start_takt_stufe)`, wenn `kasse` ≥ `linie_preis` + `kaufpreis` der
+# Klasse + `ki_reserve`. Fällt nie auf ein schlechteres Ziel zurück.
+func _s6_linie(lage: KiLage, zeit: int) -> Kommando:
+	if lage.linien.size() >= linien_max:
+		return null
+	var hub_hafen: int = hub(lage)
+	var ziel: int = s6_ziel(lage, hub_hafen)
+	if ziel == 0:
+		return null
+	_s6_hatte_ziel = true
+	var klasse: int = KiFormeln.ki_klasse(_welt.distanz(hub_hafen, ziel), _regeldaten.hochsee_sm())
+	if not lage.preis_schiff.has(klasse):
+		if fehler.is_valid():
+			fehler.call(FEHLER_PREIS, klasse)
+		return null
+	var haefen: Array[int] = [hub_hafen, ziel]
+	var k: Kommando = _kommando(lage, zeit, ART_LINIE_KAUFEN, {
+		NUTZ_HAEFEN: haefen, NUTZ_STUFE: start_takt_stufe, NUTZ_KAUFPREIS: lage.preis_linie, NUTZ_STAMM_NEU: 1})
+	var reserve_wert: int = reserve(lage)
+	if reserve_wert == RESERVE_UNGUELTIG:
+		return null
+	if not lage.hat_konto:
+		return null
+	if lage.kasse < lage.preis_linie + lage.preis_schiff[klasse] + reserve_wert:
+		if erster_kassenmangel == null:
+			erster_kassenmangel = k
+		return null
+	return k if _angenommen(k) else null
+
+
+## Ziel von S6 für [param hub_hafen]: größtes `offen`, dann die kürzere Distanz, dann die kleinere Kennung; 0, wenn keines
+## infrage kommt (Hafen in erschlossener Region, ohne eigene Linie [Hub, Ziel] in einer Richtung, `offen` ≥ `ki_schwelle_teu`).
+func s6_ziel(lage: KiLage, hub_hafen: int) -> int:
+	var bestes: int = 0
+	var bestes_offen: int = 0
+	var beste_distanz: int = 0
+	for z: int in _welt.haefen():
+		if z == hub_hafen or not _welt.hat_distanz(hub_hafen, z):
+			continue
+		if not lage.regionen.has(_welt.feld(WeltLeser.ART_HAFEN, z, &"region_id")):
+			continue
+		if _hat_linie(lage, hub_hafen, z):
+			continue
+		var offen: int = KiFormeln.offen(lage.welt_wartend(z, hub_hafen), lage.welt_wartend(hub_hafen, z))
+		if offen < _regeldaten.schwelle_teu():
+			continue
+		var d: int = _welt.distanz(hub_hafen, z)
+		var besser: bool = bestes == 0 or offen > bestes_offen
+		if not besser and offen == bestes_offen:
+			besser = d < beste_distanz or (d == beste_distanz and z < bestes)
+		if besser:
+			bestes = z
+			bestes_offen = offen
+			beste_distanz = d
+	return bestes
+
+
+# Ob die KI eine Linie genau mit den Häfen [a, b] oder [b, a] hat.
+func _hat_linie(lage: KiLage, a: int, b: int) -> bool:
+	for l: KiLage.LinieLage in lage.linien:
+		if l.haefen.size() == 2 and ((l.haefen[0] == a and l.haefen[1] == b) or (l.haefen[0] == b and l.haefen[1] == a)):
+			return true
+	return false
 
 
 func _kommando(lage: KiLage, zeit: int, art: StringName, nutzdaten: Dictionary) -> Kommando:

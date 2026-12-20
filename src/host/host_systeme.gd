@@ -65,7 +65,12 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 					ersatz = befund.ki_regeldaten.heimathafen_ersatz()
 				return Investitionen.new(BESITZER, befund.investitionen_regeldaten, welt, heimat, ersatz)
 		&"ki":
-			return KiReederei.new(KI_BESITZER, befund.ki_regeldaten, welt)
+			var ki: KiReederei = KiReederei.new(KI_BESITZER, befund.ki_regeldaten, welt)
+			# `linien_max` gehört dem Liniennetz, `start_takt_stufe` Investitionen; der Host reicht beide für S6 weiter (ki/008).
+			if befund.liniennetz_regeldaten != null and befund.investitionen_regeldaten != null:
+				ki.linienregeln_setzen(befund.liniennetz_regeldaten.linien_max(),
+						befund.investitionen_regeldaten.start_takt_stufe())
+			return ki
 		&"ereignisse":
 			if befund.ereignis_regeln != null:
 				return Ereignisse.new(einstellungen, befund.ereignis_regeln)

@@ -1,4 +1,4 @@
-## Formeln der KI-Reederei (Story ki/006 und ki/007, GDD Formulas „Reserve“, „Fehlbestand und Soll“, „Schiffsklasse“).
+## Formeln der KI-Reederei (Story ki/006 bis ki/008, GDD Formulas „Reserve“, „Fehlbestand und Soll“, „Schiffsklasse“, „Offene Ladung“).
 ## Nur Ganzzahlen, reine Funktionen.
 class_name KiFormeln
 extends RefCounted
@@ -31,3 +31,10 @@ static func ki_reserve(reserve_tage: int, flotte: Dictionary, betriebskosten_tag
 	for klasse: int in flotte:
 		summe += (flotte[klasse] as int) * (betriebskosten_tag.get(klasse, 0) as int)
 	return reserve_tage * summe
+
+
+## `offen(z) = welt_wartend(z, hub) + welt_wartend(hub, z)`: unabgeholte Welt-Ladung des Hafenpaars (S6). [param zum_hub]
+## wartet an z mit Ziel Hub, [param vom_hub] am Hub mit Ziel z. Ein Ziel kommt infrage, wenn `offen(z)` mindestens
+## `ki_schwelle_teu` beträgt.
+static func offen(zum_hub: int, vom_hub: int) -> int:
+	return zum_hub + vom_hub

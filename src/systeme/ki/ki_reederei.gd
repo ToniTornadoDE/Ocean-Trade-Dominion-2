@@ -49,6 +49,9 @@ var lage_beobachter: Callable = Callable()
 var aufruf_beobachter: Callable = Callable()
 # Weltdaten (Konstruktor-Abhängigkeit, ADR-0005 §1); null: die Leiter greift nie.
 var _welt: WeltLeser
+# `linien_max` (Liniennetz) und `start_takt_stufe` (Investitionen) für S6; vom Host über [method linienregeln_setzen] gereicht.
+var _linien_max: int = 0
+var _start_takt_stufe: int = 0
 # Kommando-Schnittstelle des Verlaufs (Hauptverlauf: `kommando_port_setzen`, Fork: `fork_verdrahten`); null: kein Senden.
 var _kommandos: KommandoPort
 # Hauptverlauf: liefert den jeweils gültigen Port `() -> KommandoPort` (der Kern baut seinen Dienst bei Gründung und
@@ -62,6 +65,13 @@ func _init(ki_besitzer: Array[int], regeldaten: KiRegeldaten = null, welt: WeltL
 	_ki_besitzer = ki_besitzer.duplicate()
 	_regeldaten = regeldaten
 	_welt = welt
+
+
+## Nimmt `linien_max` und die Taktstufe einer neuen Linie (Regeldaten anderer Systeme) als Zahlen für S6; ohne sie kauft die KI
+## keine Linie. Wird in jede Kopie übernommen.
+func linienregeln_setzen(linien_max: int, start_takt_stufe: int) -> void:
+	_linien_max = linien_max
+	_start_takt_stufe = start_takt_stufe
 
 
 ## Verdrahtet den Hauptverlauf mit seinem [KommandoPort] (der Host ruft es nach dem Bau des Kerns); ohne Port sendet die
@@ -144,6 +154,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 func kopieren() -> Fachsystem:
 	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten, _welt)
 	kopie._naechster_zug = _naechster_zug.duplicate()
+	kopie.linienregeln_setzen(_linien_max, _start_takt_stufe)
 	# Die Kopie dient dem Fork (der `fork_verdrahten` ruft) oder der Ladeprüfung und wird nie Hauptverlauf: Sie erbt keinen
 	# Port, sonst sendete eine unverdrahtete Kopie in den Hauptverlauf.
 	for b: int in _seit:
@@ -229,6 +240,7 @@ func _zug_senden(b: int, lage: KiLage, zeit: int) -> void:
 		return
 	var leiter: KiPruefleiter = KiPruefleiter.new(_welt, _regeldaten, _lesesichten, port)
 	leiter.fehler = fehler_melden
+	leiter.linienregeln_setzen(_linien_max, _start_takt_stufe)
 	if aufruf_beobachter.is_valid():
 		leiter.beobachter = func(name: StringName, argumente: Array) -> void: aufruf_beobachter.call(b, name, argumente)
 	var k: Kommando = leiter.laufen(lage, zeit)

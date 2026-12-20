@@ -175,6 +175,6 @@ static func _seam_anwenden(l: Lauf, seam: Dictionary) -> bool:
 			return false
 		return WirtschaftSeams.new(true).kasse_setzen(konto, seam["betrag"] as int)
 	var fracht: Fracht = l.a.system(&"fracht") as Fracht
-	fracht.zustand().ladung_anlegen(seam["herkunft"] as int, seam["ziel"] as int, seam["menge"] as int, 0,
+	fracht.zustand().ladung_anlegen(seam["herkunft"] as int, seam["ziel"] as int, seam["menge"] as int, seam.get("besitzer", 0) as int,
 			seam["hafen"] as int, l.a.kern.spielzeit_s())
 	return true
