@@ -1,12 +1,12 @@
 # Story 012: KI-Käufe am Sekundenende und Kaufzeitpunkt ohne Kaufenster
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,8 +34,8 @@ Gekauft wird jederzeit, solange der Kern ein Spielerkommando annimmt; für die K
 
 *Aus `design/gdd/investitionen-und-netzstile.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-10** (erster Teil) GIVEN Besitzer 2 mit `kasse` 10 000 000, WHEN das `KI-Double` fehlerhaft zwei `schiff_kaufen(5, K)` in der Sekunde +3600 gibt, THEN werden beide nach der Prüfung angenommen. Am Ende der Sekunde wirkt nur der erste: 1 neues Schiff, `kasse` 2 800 000. Der zweite bleibt ohne Wirkung, E bleibt unverändert (KI-Kommando), und `kasse` wird nie negativ.
-- [ ] **AC-12** GIVEN `kasse` 7 300 000 bei +0 und 1 K, WHEN der Spieler `schiff_kaufen(1, K)` in +21 599 beziehungsweise in der Stichtagssekunde +21 600 gibt, THEN wird er in +21 599 angenommen. In +21 600 lautet die Ablehnung `kasse_reicht_nicht`, weil der Stichtag zuerst `betrieb` 200 000 bucht und `kasse` 7 100 000 ist. Je in einem eigenen Lauf ab +0: In +1 wird `schiff_kaufen(1, K)` angenommen. In +43 200 ist `kasse` 7 100 000, also reicht sie nicht für K; `kai_kaufen(2, 2)` für 3 000 000 wird dort angenommen, danach ist `kasse` 4 100 000. Es gibt kein Kaufenster. GIVEN der Kern in Nachholen beziehungsweise Pausiert, THEN lehnt er Spielerkäufe mit seinem Grund ohne Vormerkung ab, und das `KI-Double` kauft in Nachholen.
+- [x] **AC-10** (erster Teil) GIVEN Besitzer 2 mit `kasse` 10 000 000, WHEN das `KI-Double` fehlerhaft zwei `schiff_kaufen(5, K)` in der Sekunde +3600 gibt, THEN werden beide nach der Prüfung angenommen. Am Ende der Sekunde wirkt nur der erste: 1 neues Schiff, `kasse` 2 800 000. Der zweite bleibt ohne Wirkung, E bleibt unverändert (KI-Kommando), und `kasse` wird nie negativ.
+- [x] **AC-12** GIVEN `kasse` 7 300 000 bei +0 und 1 K, WHEN der Spieler `schiff_kaufen(1, K)` in +21 599 beziehungsweise in der Stichtagssekunde +21 600 gibt, THEN wird er in +21 599 angenommen. In +21 600 lautet die Ablehnung `kasse_reicht_nicht`, weil der Stichtag zuerst `betrieb` 200 000 bucht und `kasse` 7 100 000 ist. Je in einem eigenen Lauf ab +0: In +1 wird `schiff_kaufen(1, K)` angenommen. In +43 200 ist `kasse` 7 100 000, also reicht sie nicht für K; `kai_kaufen(2, 2)` für 3 000 000 wird dort angenommen, danach ist `kasse` 4 100 000. Es gibt kein Kaufenster. GIVEN der Kern in Nachholen beziehungsweise Pausiert, THEN lehnt er Spielerkäufe mit seinem Grund ohne Vormerkung ab, und das `KI-Double` kauft in Nachholen.
 
 ---
 
@@ -58,7 +58,7 @@ Gekauft wird jederzeit, solange der Kern ein Spielerkommando annimmt; für die K
 
 ## Files
 
-- `tests/unit/investitionen/investitionen_kaufzeitpunkt_test.gd` (neu)
+- `tests/integration/investitionen/investitionen_kaufzeitpunkt_test.gd` (neu; Koordinator 2026-12-20: Integration statt Unit, weil echte Systeme und Regeldaten-Datei)
 
 ---
 
@@ -72,9 +72,9 @@ Gekauft wird jederzeit, solange der Kern ein Spielerkommando annimmt; für die K
 
 **Story Type**: Logic
 **Required evidence**:
-- Logic: `tests/unit/investitionen/investitionen_kaufzeitpunkt_test.gd` — must exist and pass
+- Logic: `tests/integration/investitionen/investitionen_kaufzeitpunkt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, Integrationstest grün
 
 ---
 
@@ -82,3 +82,14 @@ Gekauft wird jederzeit, solange der Kern ein Spielerkommando annimmt; für die K
 
 - Depends on: `production/epics/investitionen/story-005-schiff-kaufen-und-kaufrahmen.md`, `production/epics/investitionen/story-009-kai-kaufen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`, `production/epics/wirtschaft/story-018-stichtagssekunde-und-dispo-verlauf.md`, `production/epics/simulationskern/story-011-testsysteme-und-ki-stub.md`
 - Unlocks: `production/epics/investitionen/story-017-determinismus-live-nachholen-laden.md`
+
+---
+
+## Completion Notes
+
+- Test: `tests/integration/investitionen/investitionen_kaufzeitpunkt_test.gd`. Echte Produktionssysteme aus `HostSysteme`, echter `KommandoDienst` mit `KernZustand`, echter `EreignisLauf`; kein voller `Kern` (der Dienst prüft Zustand selbst). Kassen-Ausgangswert 7 300 000 über `WirtschaftSeams`.
+- AC-10 (erster Teil): `test_ac10_ki_gibt_zwei_kaeufe_in_einer_sekunde_nur_der_erste_wirkt`, `test_ac10_kasse_bleibt_in_den_folgesekunden_unveraendert_und_nie_negativ`.
+- AC-12: `test_ac12_plus_21599_...`, `test_ac12_plus_1_...`, `test_ac12_plus_43200_...`, `test_ac12_es_gibt_kein_kaufenster_...`, `test_ac12_nachholen_und_pausiert_...`, `test_ac12_ki_kauft_in_nachholen`.
+- Review 2026-12-20: Test nach tests/integration verschoben, Rückkehr nach Live (`zeigen()`, `uhr_erreicht()`) geprüft, KI-Pausiert-Zweig entfernt, Läufe aufgeteilt.
+- Keine Befunde im Produktcode.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: Test liegt unter tests/integration (echte Systeme und Regeldaten-Datei), Rückkehr nach Live geprüft, erzwungener Pausiert-Zweig der KI gestrichen, Kaufmarken in allen Läufen geprüft, Herleitungen kommentiert, Läufe getrennt. Offen: Obergrenze ein Kauf je Sekunde der echten KI (KI AC-39). Eigener Lauf grün: investitionen_kaufzeitpunkt_test (11 Fälle).
