@@ -12,6 +12,7 @@ const VORGABEN: Dictionary = {
 	"horizont_s": "172800", "messpunkte_s": ["3600", "14400", "43200", "86400", "172800"],
 	"messpunkte_lohnt": SCHLUESSEL,
 	"stufe_klein_pm": "20", "stufe_mittel_pm": "80", "stufe_gross_pm": "200", "ablage_max": "256", "abschluesse_max": "3",
+	"schliessen_halten_ms": "400", "schliessen_max_ms": ["1000", "1600"],
 }
 
 

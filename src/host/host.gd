@@ -433,7 +433,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_lader_bauen(e, eingaben)
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
-		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode), e.befund.regeln.welt, eingaben.fehler_senke)
+		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode, e.darstellung.hausfarben()), e.befund.regeln.welt, eingaben.fehler_senke)
 	_takt_bauen(e, eingaben, host_werte)
 	_fristen_bauen(e, eingaben, host_werte, tag.call(TAG_WEB))
 	e.sichtbarkeit = HostSichtbarkeit.new(sichtbarkeit_gewechselt, eingaben.sichtbarkeit_log)
@@ -815,6 +815,7 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.einstieg.anzeigeart_bekannt_quelle = func() -> bool: return umgebung.anzeigeart_bekannt
 		e.anzeigeart_bekannt = func() -> bool: return umgebung.anzeigeart_bekannt
 		umgebung.pruefen()
+	e.einstieg.nachweis_schliesszeiten = e.befund.nachweis_schliesszeiten
 	e.einstieg.ist_ios_quelle = eingaben.ist_ios_quelle
 	_anleitung_verdrahten(e, texte, anleitung_werte)
 	if eingaben.einstieg_quelle is EinstiegFortschritt:

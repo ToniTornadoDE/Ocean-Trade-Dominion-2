@@ -16,7 +16,12 @@ const _VORGABEN: StringName = &"vorgaben"
 const _STELLSCHRAUBEN: StringName = &"stellschrauben"
 const _WELT: StringName = &"welt"
 ## Gruppen der Klasse B in der Reihenfolge der Prüfung; je Gruppe ein eigener Rückfall.
-const _GRUPPEN: Array[StringName] = [&"brennpunkte", &"identitaet", &"prognose"]
+const _GRUPPEN: Array[StringName] = [&"brennpunkte", &"identitaet", &"prognose", &"nachweis"]
+## Stelle der Gruppe in [constant _GRUPPEN] und in den Werte-Listen von `_klasse_b`.
+const _G_BRENNPUNKTE: int = 0
+const _G_IDENTITAET: int = 1
+const _G_PROGNOSE: int = 2
+const _G_NACHWEIS: int = 3
 const _VERSION_FELD: String = "regeldaten_version"
 ## Listenschlüssel des Abschnitts `welt` und Schema-Eintrag je Liste, in der Reihenfolge der Datei.
 const _WELT_LISTEN: Array = [
@@ -195,8 +200,8 @@ func _fach_verstoss(name: StringName, fehler: Array[StringName], abschnitt: Dict
 	return Verstoss.neu(_STUFE_INHALT, art, name, feld, ",".join(alle))
 
 
-# Stufen 4 und 5 für die Klasse B. Drei Gruppen mit je eigenem Rückfall (ADR-0004 Abschnitt 5, Muster ADR-0013
-# Entscheidung 2): Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose. Verletzt eine Gruppe der Vorgaben
+# Stufen 4 und 5 für die Klasse B. Vier Gruppen mit je eigenem Rückfall (ADR-0004 Abschnitt 5, Muster ADR-0013
+# Entscheidung 2): Brennpunkte und Maßnahmen, Reederei-Identität (`name_max`), Prognose, Schließzeiten des Nachweises. Verletzt eine Gruppe der Vorgaben
 # eine Bedingung, ist das ein Verstoß der Stufe 4 (`verstoss_a`). Verletzt eine Gruppe der aktiven Datei eine, gelten für
 # diese Gruppe die Vorgaben und `protokoll` erhält einen Eintrag der Stufe 5; die anderen Gruppen bleiben aktiv. Ist die
 # aktive Datei kein lesbares Objekt, gelten für alle Gruppen die Vorgaben.
@@ -227,11 +232,14 @@ func _klasse_b(befund: LadeBefund, vorgaben_roh: String, stellschrauben_roh: Str
 					befund.protokoll.append(a)
 				else:
 					aktiv[i] = werte
-	var b: Dictionary = aktiv[0]
+	var b: Dictionary = aktiv[_G_BRENNPUNKTE]
 	befund.brennpunkte_regeln = BrennpunkteRegeln.new(
 		b["brennpunkt_max"], b["massnahmen_je_brennpunkt"], b["frachtberg_pm"], b["leer_schwelle_pm"], b["leer_min_schiffe"])
-	befund.identitaet_stellschrauben = IdentitaetStellschrauben.new((aktiv[1] as Dictionary)["name_max"])
-	befund.prognose_einstellungen = PrognoseEinstellungen.aus_werten(aktiv[2])
+	befund.identitaet_stellschrauben = IdentitaetStellschrauben.new((aktiv[_G_IDENTITAET] as Dictionary)["name_max"])
+	befund.prognose_einstellungen = PrognoseEinstellungen.aus_werten(aktiv[_G_PROGNOSE])
+	var n: Dictionary = aktiv[_G_NACHWEIS]
+	befund.nachweis_schliesszeiten = NachweisSchliesszeiten.new(n[&"schliessen_halten_ms"],
+			n[&"schliessen_max_ein_ms"], n[&"schliessen_max_zwei_ms"])
 
 
 # Liest den Text einer Klasse-B-Datei: das Objekt als Dictionary, sonst ein Verstoß der Art `format`.
@@ -248,6 +256,10 @@ func _gruppe_pruefen(d: Dictionary, gruppe: StringName, stufe: int, abschnitt: S
 	var felder: Dictionary = WeltSchema.BRENNPUNKTE_STELLSCHRAUBEN
 	if gruppe == &"identitaet":
 		felder = WeltSchema.IDENTITAET_STELLSCHRAUBEN
+	elif gruppe == &"nachweis":
+		felder = WeltSchema.NACHWEIS_SCHLIESSZEITEN
+		if not d.has(String(WeltSchema.NACHWEIS_SCHLIESSEN_MAX)):
+			return Verstoss.neu(stufe, Verstoss.ART_FELD_FEHLT, abschnitt, WeltSchema.NACHWEIS_SCHLIESSEN_MAX)
 	elif gruppe == &"prognose":
 		felder = WeltSchema.PROGNOSE_STELLSCHRAUBEN
 		for liste: StringName in [WeltSchema.PROGNOSE_MESSPUNKTE, WeltSchema.PROGNOSE_MESSPUNKTE_LOHNT]:
@@ -268,6 +280,8 @@ func _gruppe_pruefen(d: Dictionary, gruppe: StringName, stufe: int, abschnitt: S
 		return _invarianten_pruefen(werte, stufe, abschnitt)
 	if gruppe == &"prognose":
 		return _prognose_pruefen(d, werte, stufe, abschnitt)
+	if gruppe == &"nachweis":
+		return _nachweis_pruefen(d, werte, stufe, abschnitt)
 	return null
 
 
@@ -297,6 +311,32 @@ func _invarianten_pruefen(werte: Dictionary, stufe: int, abschnitt: StringName) 
 	if (werte[&"frachtberg_pm"] as int) > WeltSchema.FRACHTBERG_PM_MAX:
 		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_FRACHTBERG_PM,
 				"frachtberg_pm=%d" % [werte[&"frachtberg_pm"]])
+	return null
+
+
+# Liste `schliessen_max_ms` des Nachweises (ADR-0013 Entscheidung 2): genau zwei Texte, je einzeln durch `Ganzzahl.lesen`,
+# Index 0 (ein Fenster) und Index 1 (zwei Fenster) in ihren Bereichen, dann Index 1 >= Index 0. Schreibt `schliessen_max_ein_ms`
+# und `schliessen_max_zwei_ms` in `werte`.
+func _nachweis_pruefen(d: Dictionary, werte: Dictionary, stufe: int, abschnitt: StringName) -> Verstoss:
+	var feld: StringName = WeltSchema.NACHWEIS_SCHLIESSEN_MAX
+	var roh: Variant = d[String(feld)]
+	if not (roh is Array) or (roh as Array).size() != 2:
+		return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, feld)
+	var zeiten: Array[int] = []
+	for eintrag: Variant in roh as Array:
+		var z: GanzzahlErgebnis = Ganzzahl.lesen(eintrag)
+		if not z.ok:
+			return Verstoss.neu(stufe, _grammatik_art(z), abschnitt, feld)
+		zeiten.append(z.wert)
+	var bereiche: Array[Dictionary] = [WeltSchema.NACHWEIS_MAX_EIN_FENSTER, WeltSchema.NACHWEIS_MAX_ZWEI_FENSTER]
+	for i: int in 2:
+		if zeiten[i] < (bereiche[i][WeltSchema.MIN] as int) or zeiten[i] > (bereiche[i][WeltSchema.MAX] as int):
+			return Verstoss.neu(stufe, Verstoss.ART_BEREICH, abschnitt, feld, "%s[%d]=%d" % [feld, i, zeiten[i]])
+	if zeiten[1] < zeiten[0]:
+		return Verstoss.neu(stufe, Verstoss.ART_INVARIANTE, abschnitt, WeltSchema.INV_SCHLIESSEN_MAX,
+				"schliessen_max_ms[0]=%d schliessen_max_ms[1]=%d" % [zeiten[0], zeiten[1]])
+	werte[&"schliessen_max_ein_ms"] = zeiten[0]
+	werte[&"schliessen_max_zwei_ms"] = zeiten[1]
 	return null
 
 

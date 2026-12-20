@@ -22,6 +22,9 @@ const FEHLER_EREIGNISART: StringName = &"identitaet_unbekannte_ereignisart"
 ## `laenge`, ADR-0011 Entscheidung 1). Das ist die Grenze der Ladeprüfung, nicht `name_max` der Eingabe: ein Platz
 ## aus einem Build mit größerem `name_max` bleibt ladbar.
 const NAME_LAENGE_LADEN_MAX: int = 32
+## Rückfall der Hausfarbe, wenn Schlüssel, Eintrag oder Datei fehlen (ADR-0004 §4, GDD Regel 10: Minze). Er gehört
+## diesem System; der Hex-Wert entsteht nur beim Lesen und geht nie in Zustand, Prüfsumme oder Zwischenstand ein.
+const HAUSFARBE_RUECKFALL_HEX: String = "#40D0B0"
 ## Grund der Ablehnung jedes Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 
@@ -38,15 +41,21 @@ var _tabellen: UnicodeTabellen = null
 var _angelegt: bool = false
 var _api: IdentitaetApi = null
 var _lesesichten: LesesichtRegister = null
+var _hausfarben: HausfarbenLeser = null
 
 
 ## [param regeldaten] sind die geprüften Regeldaten, [param weltdaten] der Leser der Weltdaten (Region des Hafens),
 ## [param tabellen] die Unicode-Tabellen für die Länge des Namens beim Laden. Ohne Tabellen (`null`) lehnt das Laden
-## jeden Abschnitt ab; es gibt keine Standardtabellen.
-func _init(regeldaten: IdentitaetRegeldaten, weltdaten: WeltLeser, tabellen: UnicodeTabellen = null) -> void:
+## jeden Abschnitt ab; es gibt keine Standardtabellen. [param hausfarben] ist der Leser der Hex-Werte (ADR-0004 §4);
+## im Spielstart baut ihn [HostSysteme] aus den Darstellungsdaten (ADR-0005 §1: Host-Objekte sind
+## Konstruktor-Abhängigkeiten); kein anderes Fachsystem erhält ihn. [method kopieren] teilt die Referenz.
+## Ohne Leser gilt der Rückfall Minze.
+func _init(regeldaten: IdentitaetRegeldaten, weltdaten: WeltLeser, tabellen: UnicodeTabellen = null,
+		hausfarben: HausfarbenLeser = null) -> void:
 	_regeldaten = regeldaten
 	_weltdaten = weltdaten
 	_tabellen = tabellen
+	_hausfarben = hausfarben
 
 
 ## Das Objekt für die Rolle `IdentitaetApi`; dieselbe Instanz bei jedem Aufruf.
@@ -54,6 +63,11 @@ func api() -> IdentitaetApi:
 	if _api == null:
 		_api = Zugang.new(self)
 	return _api
+
+
+## Der Leser der Hausfarben, den diese Hülle hält; null, solange sie keinen erhalten hat.
+func hausfarben_leser() -> HausfarbenLeser:
+	return _hausfarben
 
 
 ## true, sobald Startzustand oder Laden den Abschnitt gesetzt haben.
@@ -103,7 +117,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: Identitaet = Identitaet.new(_regeldaten, _weltdaten, _tabellen)
+	var kopie: Identitaet = Identitaet.new(_regeldaten, _weltdaten, _tabellen, _hausfarben)
 	kopie.name = name
 	kopie.hausfarbe = hausfarbe
 	kopie.heimathafen = heimathafen
@@ -162,9 +176,16 @@ func _lesesicht() -> IdentitaetLesesicht:
 	sicht.name = name
 	sicht.hausfarbe_schluessel = hausfarbe
 	sicht.heimathafen = heimathafen
+	sicht.hausfarbe_hex = _hex_lesen()
 	sicht.heimatregion = _weltdaten.feld(WeltLeser.ART_HAFEN, heimathafen, &"region_id")
 	sicht.gueltig_ab_s = _lesesichten.laufzeit_s() if _lesesichten != null else 0
 	return sicht
+
+
+# Hex-Wert zum Schlüssel; Rückfall Minze bei fehlendem Leser, Schlüssel oder Eintrag. Nur hier entsteht der Wert.
+func _hex_lesen() -> String:
+	var hex: String = _hausfarben.hex(hausfarbe) if _hausfarben != null else ""
+	return hex if not hex.is_empty() else HAUSFARBE_RUECKFALL_HEX
 
 
 ## Zugang für die Rolle `IdentitaetApi`.

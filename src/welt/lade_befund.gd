@@ -30,6 +30,9 @@ var identitaet_stellschrauben: IdentitaetStellschrauben = null
 ## Geltende Klasse-B-Werte der Prognose (Story prognose/002): die der aktiven Datei, sonst die der Vorgaben. `null` wie
 ## [member brennpunkte_regeln].
 var prognose_einstellungen: PrognoseEinstellungen = null
+## Geltende Schließzeiten des Nachweises für die Darstellung (Story nachweis/001, ADR-0013): die der aktiven Datei, sonst die der
+## Vorgaben. Nur der Host reicht sie an Einstieg und Karte. `null` wie [member brennpunkte_regeln].
+var nachweis_schliesszeiten: NachweisSchliesszeiten = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

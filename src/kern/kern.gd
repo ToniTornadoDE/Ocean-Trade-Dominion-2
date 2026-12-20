@@ -593,7 +593,7 @@ func bild() -> void:
 		return
 	_maschine_bauen()
 	if prognose != null and zustand == KernZustand.LIVE:
-		# Nach einem Rückfall aus Nachholen hat der Planer den Rechner verworfen (prognose_verwerfen).
+		# Sicherheitsnetz für Erstaufbau und Neuverdrahtung: Der Planer hat dann noch keinen Rechner der Prognose.
 		if _rechen_planer.prognose() == null:
 			_rechen_planer.prognose_setzen(prognose.rechner())
 		prognose.anforderungen_verarbeiten(self)

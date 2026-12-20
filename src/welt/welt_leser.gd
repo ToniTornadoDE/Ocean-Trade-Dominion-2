@@ -27,6 +27,8 @@ const _LISTEN: Dictionary = {
 var _kennungen: Dictionary = {}
 # Art -> Kennung -> Feldname (StringName) -> Ganzzahl.
 var _felder: Dictionary = {}
+# Art -> Kennung -> Textschlüssel (StringName) aus `name_key`; fehlt das Feld, gibt es keinen Eintrag.
+var _textschluessel: Dictionary = {}
 # Aufsteigend sortierte Distanzpaare.
 var _paare: Array[Vector2i] = []
 # Vector2i(hafen_a, hafen_b) -> distanz.
@@ -98,6 +100,12 @@ func feld(art: StringName, id: int, feld_name: StringName) -> int:
 	return ((_felder[art] as Dictionary)[id] as Dictionary).get(feld_name, 0)
 
 
+## Textschlüssel `name_key` des Eintrags `id` der Art `art` (Weltdaten Regel 7), etwa `hafen.hamburg`; leer für
+## unbekannte Art, Kennung oder fehlendes Feld. Der Text selbst steht in der Texttabelle, nicht hier.
+func text_schluessel(art: StringName, id: int) -> StringName:
+	return (_textschluessel.get(art, {}) as Dictionary).get(id, &"")
+
+
 ## Betriebskosten je Tag der Schiffsklasse [param klasse] als Ganzzahl in Geld (Feld `betriebskosten_tag`,
 ## Wirtschaft und Abrechnung legen den Wert fest). Eine unbekannte Klasse liefert 0 und meldet
 ## `&"klasse_unbekannt"` mit der Klasse als Schlüssel an [param fehler] (Fehlerzähler E des Verlaufs);
@@ -118,6 +126,7 @@ func _kennungen_von(art: StringName) -> PackedInt64Array:
 
 func _eintraege_lesen(art: StringName, liste: Array) -> void:
 	var je_id: Dictionary = {}
+	var je_schluessel: Dictionary = {}
 	for roh: Variant in liste:
 		var eintrag: Dictionary = roh as Dictionary
 		var felder: Dictionary = {}
@@ -125,7 +134,11 @@ func _eintraege_lesen(art: StringName, liste: Array) -> void:
 			var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(eintrag[name])
 			if gelesen.ok:
 				felder[StringName(String(name))] = gelesen.wert
-		je_id[_zahl(eintrag.get("id"))] = felder
+		var kennung: int = _zahl(eintrag.get("id"))
+		je_id[kennung] = felder
+		var schluessel: Variant = eintrag.get("name_key")
+		if schluessel is String and not (schluessel as String).is_empty():
+			je_schluessel[kennung] = StringName(schluessel as String)
 	var ids: Array = je_id.keys()
 	ids.sort()
 	var packed: PackedInt64Array = PackedInt64Array()
@@ -133,6 +146,7 @@ func _eintraege_lesen(art: StringName, liste: Array) -> void:
 		packed.append(id)
 	_kennungen[art] = packed
 	_felder[art] = je_id
+	_textschluessel[art] = je_schluessel
 
 
 func _distanzen_lesen(liste: Array) -> void:

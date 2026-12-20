@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: 1 angelegt (story-001 Ready, 2026-12-19 durch technical-director nach ADR-0013); weitere über `/create-stories nachweis` ab story-002
+> **Stories**: 1 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013); weitere über `/create-stories nachweis` ab story-002
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -64,7 +64,7 @@ Keine.
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host | Logic | Ready | ADR-0013, ADR-0004 |
+| 001 | Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host | Logic | Complete | ADR-0013, ADR-0004 |
 
 ## Definition of Done
 

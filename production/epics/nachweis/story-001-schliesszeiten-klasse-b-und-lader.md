@@ -1,12 +1,12 @@
 # Story 001: Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation (Lader, `src/welt/`) mit Host-Verdrahtung; Werte im Besitz des Feature-Systems Nachweis
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-19 (angelegt durch technical-director nach Annahme von ADR-0013, Migration Plan Schritt 1 und 3)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review; angelegt durch technical-director nach Annahme von ADR-0013, Migration Plan Schritt 1 und 3)
 
 ## Context
 
@@ -75,7 +75,7 @@ Der getrennte Rückfall je Gruppe besteht im Arbeitsstand schon (`Lader._GRUPPEN
 - `src/welt/lader.gd`, `src/welt/welt_schema.gd`, `src/welt/lade_befund.gd`
 - `src/host/host.gd` (Übergabe an den Einstieg beim Aufbau)
 - `src/anzeige/einstieg/einstieg.gd` (Eingang beim Aufbau)
-- `tests/unit/weltdaten/weltdaten_lader_nachweis_schliesszeiten_test.gd` (neu)
+- `tests/unit/weltdaten/weltdaten_lader_nachweis_schliesszeiten_test.gd` (neu), `tests/integration/weltdaten/weltdaten_nachweis_schliesszeiten_daten_test.gd` (neu)
 - `tests/integration/host/host_nachweis_schliesszeiten_test.gd` (neu)
 - Nachzug der Fixtures und Tests mit eigenen Klasse-B-Texten: `tests/fixtures/brennpunkte/stellschrauben_bm0.json`, `tests/integration/host/host_klasse_b_test.gd`, `tests/integration/host/host_spielstart_test.gd`, `tests/integration/prognose/prognose_einstellungen_daten_test.gd`, `tests/integration/identitaet/identitaet_hausfarben_daten_integration_test.gd`, `tests/unit/brennpunkte/brennpunkte_regeln_test.gd`, `tests/unit/ereignisse/ereignisse_regeln_pruefung_test.gd` und weitere Treffer von `grep -rl "vorgaben.json\|stellschrauben_bm0" tests`
 
@@ -94,7 +94,7 @@ Der getrennte Rückfall je Gruppe besteht im Arbeitsstand schon (`Lader._GRUPPEN
 - Logic: `tests/unit/weltdaten/weltdaten_lader_nachweis_schliesszeiten_test.gd` — must exist and pass
 - Integration (AC-5): `tests/integration/host/host_nachweis_schliesszeiten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created: `tests/unit/weltdaten/weltdaten_lader_nachweis_schliesszeiten_test.gd` (16 Tests, ohne Datei-I/O), `tests/integration/weltdaten/weltdaten_nachweis_schliesszeiten_daten_test.gd` (4 Tests: echte Dateien AC-1, Scans AC-6), `tests/integration/host/host_nachweis_schliesszeiten_test.gd` (1 Test)
 
 ---
 
@@ -102,3 +102,15 @@ Der getrennte Rückfall je Gruppe besteht im Arbeitsstand schon (`Lader._GRUPPEN
 
 - Depends on: `production/epics/prognose/story-002-stellschrauben-klasse-b.md`, `production/epics/identitaet/story-003-hausfarben-daten-und-name-max.md`
 - Unlocks: `production/epics/einstieg/story-009-startbedingung-teil-2.md`; Schließ-Folge der Karte (noch ohne Story)
+
+---
+
+## Completion Notes (Umsetzung, Stand In Review)
+
+- Umgesetzt: neue Gruppe `&"nachweis"` in `Lader._GRUPPEN` (`_nachweis_pruefen` für die Liste), `WeltSchema.NACHWEIS_SCHLIESSZEITEN` samt Listenbereichen und `INV_SCHLIESSEN_MAX`, `NachweisSchliesszeiten`, `LadeBefund.nachweis_schliesszeiten`, `Einstieg.nachweis_schliesszeiten` (Host setzt es beim Bau des Einstiegs), Daten in beiden Dateien und in `stellschrauben_bm0.json`.
+- Art der Verstöße: Anzahl falsch oder keine Liste: `bereich`; Eintrag keine Ganzzahl: `nicht_ganzzahlig`; Eintrag außerhalb: `bereich`; Index 1 < Index 0: `invariante` mit Name `schliessen_max_zwei>=ein`. Index 1 = Index 0 ist gültig.
+- Kein weiterer Fixture-Nachzug nötig: Die übrigen Tests lesen die echten Dateien oder prognose-eigene Texte.
+- Nachzug der Fixtures: `tests/fixtures/brennpunkte/stellschrauben_bm0.json`, `tests/unit/identitaet/identitaet_hausfarben_daten_test.gd`, `tests/unit/prognose/prognose_einstellungen_test.gd` (eigene Klasse-B-Texte).
+- Suite nach der Umsetzung: 3898 Fälle; die zwei eigenen Rotstände (siehe Nachzug) sind behoben, offen bleiben zwei fremde (parallele Bahnen: `weltdaten_leser_test`, `prognose_wartet_rueckfall_test`).
+- Review-Nachzug: Datei-I/O und Scans in die Integrationsdatei verschoben (Scans auch auf `.tscn`, `.tres`, `.cfg`; Kommentarzeilen zählen beim Dateinamen-Scan nicht); `Lader._klasse_b` nutzt benannte Gruppen-Indizes `_G_*`.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Datei-I/O im Unit-Test, Scans nur über .gd); behoben durch Integrationsdatei, Scans über .tscn/.tres/.cfg und benannte Gruppen-Indizes. Volle Suite vor dem Commit grün: 3962 Fälle, 0 Fehler, 0 Failures.

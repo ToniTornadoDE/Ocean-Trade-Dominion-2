@@ -58,6 +58,9 @@ var ist_ios_quelle: Callable = Callable()
 ## `func() -> bool`: die Anzeigeart ist beantwortet. Ist sie es beim Ladeergebnis noch nicht, wartet der Einstieg mit der
 ## Verteilung auf [method anzeigeart_gemeldet] (kein stiller Tab). Ohne gültige Quelle gilt sie als bekannt.
 var anzeigeart_bekannt_quelle: Callable = Callable()
+## Schließzeiten des Nachweises aus dem Lader (ADR-0013 Entscheidung 4, Story nachweis/001); der Host reicht sie beim Aufbau.
+## Die Wartezeit und die Startbedingung von Teil 2 rechnet einstieg/009 daraus. Der Einstieg verändert das Objekt nie.
+var nachweis_schliesszeiten: NachweisSchliesszeiten = null
 ## Eigenabschnitt mit `teil1_fertig`; der Host setzt ihn. Ohne ihn gilt `teil1_fertig` als false.
 var fortschritt: EinstiegFortschritt = null
 

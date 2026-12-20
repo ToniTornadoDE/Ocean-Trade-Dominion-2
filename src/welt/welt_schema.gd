@@ -109,6 +109,17 @@ const INV_MESSPUNKTE_STEIGEND: StringName = &"messpunkte_steigend"
 const INV_MESSPUNKT_ERSTER: StringName = &"messpunkt_erster"
 const INV_MESSPUNKT_LETZTER: StringName = &"messpunkt_letzter"
 const INV_HORIZONT_FENSTER: StringName = &"horizont_s=fenster_max_s"
+## Klasse-B-Werte der Schließzeiten des Nachweises (ADR-0013 Entscheidung 1, GDD Nachweis Tuning Knobs): `schliessen_halten_ms` als
+## Skalar (250 bis 600 ms) und die Liste `schliessen_max_ms` aus genau zwei Texten. Eigene Gruppe der Klasse B mit eigenem Rückfall.
+const NACHWEIS_SCHLIESSZEITEN: Dictionary = {
+	&"schliessen_halten_ms": {ART: ART_ZAHL, EINHEIT: "ms", SKALA: 1, MIN: 250, MAX: 600},
+}
+## Liste der Höchstzeiten: Index 0 gilt für ein Fenster (700 bis 1 600 ms), Index 1 für zwei Fenster (1 200 bis 2 400 ms).
+const NACHWEIS_SCHLIESSEN_MAX: StringName = &"schliessen_max_ms"
+const NACHWEIS_MAX_EIN_FENSTER: Dictionary = {MIN: 700, MAX: 1600}
+const NACHWEIS_MAX_ZWEI_FENSTER: Dictionary = {MIN: 1200, MAX: 2400}
+## Name der Querbedingung `schliessen_max_ms[1]` >= `schliessen_max_ms[0]` im Protokoll.
+const INV_SCHLIESSEN_MAX: StringName = &"schliessen_max_zwei>=ein"
 ## Invariante: `frachtberg_pm` ist höchstens so groß (Brennpunkte GDD Formulas `frachtberg_teu`, Ladeprüfung).
 const FRACHTBERG_PM_MAX: int = 2000
 ## Name der Invariante `brennpunkt_max` <= `engpass_max` im Protokoll.
