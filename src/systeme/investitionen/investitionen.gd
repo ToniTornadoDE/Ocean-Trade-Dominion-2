@@ -87,6 +87,8 @@ var _welt: WeltLeser = null
 var _kauf: InvestitionenKauf = null
 # Heimathafen je KI-Besitzer (Besitzer -> Hafen); Besitzer 1 liest der Startzustand aus Reederei-Identität.
 var _heimathaefen: Dictionary = {}
+# Ersatzhafen der KI (ki/003, GDD ki-reederei Regel 2): gilt, wenn ihr Heimathafen in der Region des Spielers liegt; 0 ohne.
+var _ersatzhafen: int = 0
 # Reederei-Identität (Rolle `IdentitaetApi`, ADR-0005 §8, Nachtrag 2026-12-20): nur `identitaet_lesen().heimathafen`
 # im Startzustand; null, solange der Host keine angemeldet hat (Tests der Hülle).
 var _identitaet: IdentitaetApi = null
@@ -101,13 +103,15 @@ var _regionen: Dictionary = {}
 ## [param regeldaten] sind die geprüften Regeldaten des Abschnitts `investitionen` (ADR-0005 §1, Konstruktor-Abhängigkeit).
 ## [param welt] ist das Weltdaten-Lesesicht für `kaufpreis` der Schiffsklassen (ADR-0005 §1, Konstruktor-Abhängigkeit).
 ## [param heimathaefen] ordnet KI-Besitzern ihren Heimathafen zu (Besitzer -> Hafen, Ganzzahlen); ein Besitzer ohne Eintrag
-## (und nicht Besitzer 1) bekommt im Startzustand nur eine leere Regionsliste.
+## (und nicht Besitzer 1) bekommt im Startzustand nur eine leere Regionsliste. [param ersatzhafen] ersetzt den Heimathafen
+## eines KI-Besitzers, wenn dieser in der Region des Heimathafens von Besitzer 1 liegt (0: kein Ersatz).
 func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null, welt: WeltLeser = null,
-		heimathaefen: Dictionary = {}) -> void:
+		heimathaefen: Dictionary = {}, ersatzhafen: int = 0) -> void:
 	_besitzer_der_gruendung = besitzer.duplicate()
 	_regeldaten = regeldaten
 	_welt = welt
 	_heimathaefen = heimathaefen.duplicate()
+	_ersatzhafen = ersatzhafen
 
 
 ## Die Regeldaten des Systems; `null`, wenn keine übergeben wurden.
@@ -348,7 +352,14 @@ func _heimathafen_von(b: int, lesesichten: LesesichtRegister) -> int:
 				else lesesichten.sicht(&"identitaet") as IdentitaetLesesicht
 		return sicht.heimathafen if sicht != null and sicht.heimathafen >= 1 else HEIMATHAFEN_RUECKFALL
 	var eintrag: Variant = _heimathaefen.get(b, 0)
-	return eintrag as int if typeof(eintrag) == TYPE_INT else 0
+	if typeof(eintrag) != TYPE_INT:
+		return 0
+	if _ersatzhafen >= 1 and eintrag as int >= 1:
+		var spieler: int = _heimathafen_von(BESITZER_SPIELER, lesesichten)
+		if _welt.feld(WeltLeser.ART_HAFEN, eintrag as int, &"region_id") \
+				== _welt.feld(WeltLeser.ART_HAFEN, spieler, &"region_id"):
+			return _ersatzhafen
+	return eintrag as int
 
 
 # Regel 15 für einen Besitzer.

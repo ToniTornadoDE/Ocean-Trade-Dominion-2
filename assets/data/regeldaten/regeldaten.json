@@ -273,6 +273,22 @@
 		"stil_min_haefen": "4",
 		"stil_min_linien": "4"
 	},
+	"ki": {
+		"abdruck": "83b23b6d78206f751a74dc07ee5743b6db399edf7e6459301f2b8e22fb36fa5c",
+		"ki_heimathaefen": [
+			{
+				"besitzer": "2",
+				"hafen": "5"
+			}
+		],
+		"ki_heimathafen_ersatz": "1",
+		"ki_hochsee_sm": "400",
+		"ki_last_pm": "1500",
+		"ki_reserve_tage": "2",
+		"ki_ruhe_s": "86400",
+		"ki_schwelle_teu": "120",
+		"ki_takt_s": "3600"
+	},
 	"liniennetz": {
 		"abdruck": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
 		"abstaende_fenster": "6",
@@ -286,7 +302,7 @@
 			"21600"
 		]
 	},
-	"regeldaten_version": "10",
+	"regeldaten_version": "11",
 	"schiffe": {
 		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
 		"anteil_schiffe_pm": "700",

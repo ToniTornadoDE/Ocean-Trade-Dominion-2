@@ -12,13 +12,6 @@ const BESITZER: Array[int] = [1, 2]
 const KI_BESITZER: Array[int] = [2]
 
 
-## Heimathafen je KI-Besitzer für den Startzustand (GDD ki-reederei Regel 2: Besitzer 2 Santos, 5). Die Regeldaten
-## `ki_heimathaefen` gibt es noch nicht (kein Abschnitt `ki` in den Regeldaten, kein Lader); bis dahin steht der Wert hier.
-## TODO KI-Epic (KI-Reederei Regel 2): aus den Regeldaten lesen; dort gehören auch `ki_heimathafen_ersatz` und die
-## Kollisionsprüfung mit `spieler_heimathafen` hin. Der Ersatzhafen gilt nur bei Kollision; sie tritt im MVP nicht auf.
-const KI_HEIMATHAEFEN: Dictionary = {2: 5}
-
-
 ## Baut die Systeme in der Reihenfolge der Systemordnung aus [param befund]. Fehlt ein Regeldaten-Objekt
 ## oder die Welt, lässt die Methode das betroffene System weg. [param unicode] sind die geprüften Unicode-Tabellen
 ## der Namen; Identität misst damit die Länge beim Laden (identitaet/007, ADR-0011). Ohne Tabellen (`null`) lehnt
@@ -64,7 +57,13 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 				return Wirtschaft.new(einstellungen, befund.wirtschaft_regeldaten, welt, null, BESITZER)
 		&"investitionen":
 			if befund.investitionen_regeldaten != null:
-				return Investitionen.new(BESITZER, befund.investitionen_regeldaten, welt, KI_HEIMATHAEFEN)
+				# Heimathäfen und Ersatzhafen der KI kommen aus dem Abschnitt `ki` (ki/003); fehlt er, gibt es keine KI-Startlinie.
+				var heimat: Dictionary = {}
+				var ersatz: int = 0
+				if befund.ki_regeldaten != null:
+					heimat = befund.ki_regeldaten.heimathaefen()
+					ersatz = befund.ki_regeldaten.heimathafen_ersatz()
+				return Investitionen.new(BESITZER, befund.investitionen_regeldaten, welt, heimat, ersatz)
 		&"ki":
 			return KiReederei.new(KI_BESITZER)
 		&"ereignisse":

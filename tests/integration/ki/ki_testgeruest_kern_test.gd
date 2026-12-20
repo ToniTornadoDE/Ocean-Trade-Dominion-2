@@ -34,6 +34,10 @@ func test_tv1_ki0_und_in0_werte_aus_der_datei() -> void:
 	var b: Dictionary = _baum()
 	var ki: Dictionary = b["ki"] as Dictionary
 	for schluessel: String in KiWelt.KI0:
+		# `ki_name` ist Klasse B und steht nicht im Klasse-A-Abschnitt `ki` (ki/003, offener Punkt der Story).
+		if schluessel == "ki_name":
+			assert_bool(ki.has(schluessel)).is_false()
+			continue
 		var soll: Variant = KiWelt.KI0[schluessel]
 		if soll is int:
 			assert_int(int(ki[schluessel])).is_equal(soll)

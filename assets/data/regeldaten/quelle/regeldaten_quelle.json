@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "10",
+ "regeldaten_version": "11",
  "welt": {
   "regionen": [
    {
@@ -707,5 +707,15 @@
   "stil_direkt_max_pm": "400",
   "stil_hub_min_pm": "650",
   "kais_max": "4"
+ },
+ "ki": {
+  "ki_takt_s": "3600",
+  "ki_reserve_tage": "2",
+  "ki_hochsee_sm": "400",
+  "ki_schwelle_teu": "120",
+  "ki_last_pm": "1500",
+  "ki_ruhe_s": "86400",
+  "ki_heimathaefen": [{"besitzer": "2", "hafen": "5"}],
+  "ki_heimathafen_ersatz": "1"
  }
 }

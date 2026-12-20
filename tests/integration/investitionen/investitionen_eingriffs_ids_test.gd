@@ -18,8 +18,8 @@ const KLASSE_K: int = 1
 const PREIS_SCHIFF_K: int = 7_200_000
 const HEIMATHAFEN: int = EchterKernAufbau.HEIMATHAFEN
 ## Hafen 3 liegt in Region 2 (Weltdaten).
-const KI_HEIMATHAFEN: int = HostSysteme.KI_HEIMATHAEFEN[2]
 const HAFEN_REGION_2: int = 3
+const REGELDATEN_PFAD: String = "res://assets/data/regeldaten/regeldaten.json"
 const REGION_2: int = 2
 const REGION_3: int = 3
 ## Ausgangskasse des Falls: Kaufsumme von AC-14 plus 7 000 000 Rest (AC-14: 30 000 000 vor, 7 000 000 nach den Käufen).
@@ -31,6 +31,12 @@ const VERBOTENE_ARTEN: Array[StringName] = [&"schiff_anlegen", &"linie_anlegen",
 
 var _a: EchterKernAufbau
 var _nachweis: Nachweis
+
+
+## Heimathafen der KI (Besitzer 2) aus dem Abschnitt `ki` der Regeldaten des MVP (ki/003).
+func _ki_heimathafen() -> int:
+	var befund: LadeBefund = RegeldatenLader.new().laden(FileAccess.get_file_as_string(REGELDATEN_PFAD), "", "", "")
+	return befund.ki_regeldaten.heimathaefen()[KI] as int
 
 
 func before_test() -> void:
@@ -203,7 +209,7 @@ func test_ac6_ki_kauf_wird_angenommen_und_steht_mit_der_kaufart_im_log() -> void
 	var k: Kommando = Kommando.new()
 	k.art = &"schiff_kaufen"
 	k.besitzer = KI
-	k.nutzdaten = InvestitionenKauf.schiff_nutzdaten(KI_HEIMATHAFEN, KLASSE_K)
+	k.nutzdaten = InvestitionenKauf.schiff_nutzdaten(_ki_heimathafen(), KLASSE_K)
 	var kasse_vorher: int = _wirtschaft().konto(KI).kasse
 	var e: PruefErgebnis = _angenommen(_a.kern.kommando_dienst().kommando_senden(k))
 	# Das Kommando wirkt in Phase 255 der Sekunde; die Uhr läuft eine Sekunde weiter.

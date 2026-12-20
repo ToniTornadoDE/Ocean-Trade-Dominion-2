@@ -108,6 +108,7 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.wirtschaft_regeldaten = fach.get(WirtschaftRegeldaten.ABSCHNITT)
 	befund.identitaet_regeldaten = fach.get(IdentitaetRegeldaten.ABSCHNITT)
 	befund.investitionen_regeldaten = fach.get(InvestitionenRegeldaten.ABSCHNITT)
+	befund.ki_regeldaten = fach.get(KiRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
 	if hausfarben_roh != "" and befund.identitaet_regeldaten != null:
 		var hausfarben: HausfarbenLeser = HausfarbenLeser.aus_text(hausfarben_roh, befund.protokoll)
@@ -196,6 +197,25 @@ func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
 		if not pv.ok():
 			return _fach_verstoss(InvestitionenRegeldaten.ABSCHNITT, pv.fehler, investitionen)
 		fertig[InvestitionenRegeldaten.ABSCHNITT] = pv.regeldaten
+	# KI-Reederei (Story ki/003) nach Fracht und Engpass: `deckel_teu`, größte `kapazitaet` und `stau_dauer_s` für die
+	# Kreuzprüfungen, Region je Hafen aus der Welt. `ki_name` ist Klasse B und wird hier nicht gelesen.
+	var ki: Dictionary = _abschnitt(b, KiRegeldaten.ABSCHNITT)
+	if not ki.is_empty():
+		var eg: EngpassRegeldaten = fertig.get(EngpassRegeldaten.ABSCHNITT)
+		if fracht.is_empty() or eg == null:
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, KiRegeldaten.ABSCHNITT,
+					FrachtRegeln.ABSCHNITT if fracht.is_empty() else EngpassRegeldaten.ABSCHNITT)
+		var deckel: GanzzahlErgebnis = Ganzzahl.lesen(fracht.get("deckel_teu"))
+		assert(deckel.ok, "deckel_teu der Fracht ist nach der Prüfung lesbar")
+		var region_je_hafen: Dictionary = {}
+		for roh: Variant in welt["haefen"] as Array:
+			var eintrag: Dictionary = roh as Dictionary
+			region_je_hafen[Ganzzahl.lesen(eintrag["id"]).wert] = Ganzzahl.lesen(eintrag["region_id"]).wert
+		var pk: KiRegeldaten.Pruefung = KiRegeldaten.aus_abschnitt(ki, deckel.wert, kap_max, eg.stau_dauer_s,
+				region_je_hafen)
+		if not pk.ok():
+			return _fach_verstoss(KiRegeldaten.ABSCHNITT, pk.fehler, ki)
+		fertig[KiRegeldaten.ABSCHNITT] = pk.regeldaten
 	return null
 
 
