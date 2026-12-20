@@ -15,6 +15,8 @@ const TAG_S: int = 86_400
 ## Fester Weltseed beider Szenarien.
 const WELT_SEED: int = 20_261_220
 const LINIE_KI: int = 20_971_520
+## `quelle` der Startlinie von Besitzer 1 (Besitzer 1 Gründung, Linie [1, 2]).
+const LINIE_SPIELER: int = 12_582_912
 const KASSE_KI: int = 30_000_000
 const ART_REGION: StringName = &"region_erschliessen"
 const ART_TAKT: StringName = &"takt_setzen"
@@ -108,6 +110,31 @@ static func ki_kette() -> Szenario:
 		{"offset": 300, "art": SEAM_KASSE, "besitzer": KiWeltKlasse.KI, "betrag": KASSE_KI},
 		{"offset": 300, "art": SEAM_LADUNG, "herkunft": 7, "ziel": 5, "menge": 70, "hafen": 7},
 		{"offset": 300, "art": SEAM_LADUNG, "herkunft": 5, "ziel": 7, "menge": 50, "hafen": 5},
+	]
+	return s
+
+
+## Fixture `KV-1` (GDD AC-35, vorläufig): `KI-Welt` mit `aufkommen` 0, Region 4 über den Zug +3600, Seam `kasse` 20 000 000 und
+## Welt-Ladung 140 TEU an 7 mit Ziel 5 bei +3700, Eingriff X (`takt_setzen` der Startlinie von Besitzer 1, ID 1) bei +4000.
+## Abweichung vom GDD (meldet der Bericht): Das Laden von 40 TEU durch ein Schiff von Besitzer 1 ist hier der Seam bei +5000,
+## der die Welt-Ladung an 7 auf 100 TEU setzt; er läuft nur im Hauptverlauf (ein Kontrollverlauf rechnet ab dem Zwischenstand
+## bei +4000 und kennt keine Seams). Der Seam steht für die Wirkung von X im Hauptverlauf.
+static func kv_1() -> Szenario:
+	var s: Szenario = Szenario.new()
+	s.name = &"KV-1"
+	s.regeldaten_pfad = KiWeltKlasse.PFAD_KI0
+	s.welt_seed = WELT_SEED
+	s.aufkommen = 0
+	s.dauer_s = 7300
+	s.besitzer = [KiWeltKlasse.SPIELER, KiWeltKlasse.KI] as Array[int]
+	s.seams = [
+		{"offset": 3700, "art": SEAM_KASSE, "besitzer": KiWeltKlasse.KI, "betrag": 20_000_000},
+		{"offset": 3700, "art": SEAM_LADUNG, "herkunft": 7, "ziel": 5, "menge": 140, "hafen": 7},
+		{"offset": 5000, "art": SEAM_LADUNG_ENTFERNEN, "haefen": [7]},
+		{"offset": 5000, "art": SEAM_LADUNG, "herkunft": 7, "ziel": 5, "menge": 100, "hafen": 7},
+	]
+	s.spieler_kommandos = [
+		_kommando(4000, ART_TAKT, eingriff_nutzdaten({Liniennetz.NUTZ_LINIE: LINIE_SPIELER, Liniennetz.NUTZ_STUFE: 2})),
 	]
 	return s
 
