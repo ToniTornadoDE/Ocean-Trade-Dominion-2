@@ -11,6 +11,8 @@ const ART_TEU: StringName = &"teu"
 const ART_BETRIEBSKOSTEN: StringName = &"betriebskosten"
 const ART_WARTEZEIT_KAI_S: StringName = &"wartezeit_kai_s"
 const ART_FRACHT_WARTEND_TEU: StringName = &"fracht_wartend_teu"
+## Fehlerart beim FehlerPort für eine unbekannte Messwertart.
+const ART_UNBEKANNTE_MESSWERTART: StringName = &"nachweis_unbekannte_messwertart"
 ## Alle Arten in fester Reihenfolge.
 const ARTEN: Array[StringName] = [
 	ART_BETRIEBSERGEBNIS, ART_TEU, ART_BETRIEBSKOSTEN, ART_WARTEZEIT_KAI_S, ART_FRACHT_WARTEND_TEU,
@@ -20,7 +22,7 @@ const ARTEN: Array[StringName] = [
 ## `fenster_delta(art, X)` eines Verlaufs: Flusswerte als `ende − zwischen`, `betriebsergebnis` als Differenz der
 ## Fensterdeltas von Erlös und Betrieb, `fracht_wartend_teu` als Bestand am Fensterende (der Wert am Zwischenstand
 ## geht nicht ein). Eine unbekannte [param art] gibt 0 und zählt einen Fehler in [param fehler].
-static func fenster_delta(art: StringName, zwischen: Messwerte, ende: Messwerte, fehler: Fehlerzaehler) -> int:
+static func fenster_delta(art: StringName, zwischen: Messwerte, ende: Messwerte, fehler: FehlerPort) -> int:
 	match art:
 		ART_BETRIEBSERGEBNIS:
 			return (ende.erloes - zwischen.erloes) - (ende.betriebskosten - zwischen.betriebskosten)
@@ -32,7 +34,7 @@ static func fenster_delta(art: StringName, zwischen: Messwerte, ende: Messwerte,
 			return ende.wartezeit_kai_s - zwischen.wartezeit_kai_s
 		ART_FRACHT_WARTEND_TEU:
 			return ende.fracht_wartend_teu
-	fehler.erhoehen()
+	fehler.melden(ART_UNBEKANNTE_MESSWERTART, 0)
 	return 0
 
 

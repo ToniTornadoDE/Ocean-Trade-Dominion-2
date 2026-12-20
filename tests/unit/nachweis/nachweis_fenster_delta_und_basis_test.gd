@@ -8,11 +8,11 @@ const BK_MIN: int = 800_000
 const FENSTER_S: int = 28_800
 const FENSTER_MAX_S: int = 172_800
 
-var _fehler: Fehlerzaehler
+var _fehler: FehlerPort
 
 
 func before_test() -> void:
-	_fehler = Fehlerzaehler.new()
+	_fehler = FehlerPort.new()
 
 
 func _werte(erloes: int, teu: int, betrieb: int, wartezeit: int, wartend: int) -> Messwerte:
@@ -104,14 +104,14 @@ func test_rest_bei_einem_eingriff_ist_null() -> void:
 func test_unbekannte_art_gibt_null_und_zaehlt_fehler() -> void:
 	var z: Messwerte = _werte(1, 1, 1, 1, 1)
 	assert_int(_delta(&"gibt_es_nicht", z, z)).is_equal(0)
-	assert_int(_fehler.wert).is_equal(1)
+	assert_int(_fehler.wert()).is_equal(1)
 
 
 func test_bekannte_arten_zaehlen_keinen_fehler() -> void:
 	var z: Messwerte = _werte(1, 1, 1, 1, 1)
 	for art: StringName in NachweisErgebnis.ARTEN:
 		_delta(art, z, z)
-	assert_int(_fehler.wert).is_equal(0)
+	assert_int(_fehler.wert()).is_equal(0)
 
 
 # AC-3 (GDD AC-11)
@@ -127,7 +127,7 @@ func test_basis_tabelle_gibt_boden_und_basis() -> void:
 	for f: Array in faelle:
 		assert_int(NachweisBasis.basis_boden(f[0], f[2], _fehler)).is_equal(f[3])
 		assert_int(NachweisBasis.basis(f[0], f[1], f[2], _fehler)).is_equal(f[4])
-	assert_int(_fehler.wert).is_equal(0)
+	assert_int(_fehler.wert()).is_equal(0)
 
 
 func test_fixture_bk_min_gibt_basis_1575000() -> void:
@@ -157,20 +157,20 @@ func test_eingriff_e2_ab_t2_gibt_laenge_21600_und_basis_1000000() -> void:
 	assert_int(NachweisBasis.basis(laenge, erloese, BK_MIN, _fehler)).is_equal(1_000_000)
 	# Rest und "zusammen" rechnen mit der ganzen Fensterlänge.
 	assert_int(NachweisBasis.laenge_rest(0, FENSTER_S, FENSTER_MAX_S, _fehler)).is_equal(28_800)
-	assert_int(_fehler.wert).is_equal(0)
+	assert_int(_fehler.wert()).is_equal(0)
 
 
 func test_eingriff_nach_fensterende_zaehlt_fehler_und_klemmt_auf_null() -> void:
 	assert_int(NachweisBasis.laenge_eingriff(FENSTER_S, FENSTER_S + 1, FENSTER_MAX_S, _fehler)).is_equal(0)
-	assert_int(_fehler.wert).is_equal(1)
+	assert_int(_fehler.wert()).is_equal(1)
 
 
 func test_laenge_ueber_fenster_max_zaehlt_fehler_und_klemmt() -> void:
 	assert_int(NachweisBasis.laenge_rest(0, FENSTER_MAX_S + 1, FENSTER_MAX_S, _fehler)).is_equal(FENSTER_MAX_S)
-	assert_int(_fehler.wert).is_equal(1)
+	assert_int(_fehler.wert()).is_equal(1)
 
 
 func test_laenge_an_den_grenzen_zaehlt_keinen_fehler() -> void:
 	assert_int(NachweisBasis.laenge_rest(0, FENSTER_MAX_S, FENSTER_MAX_S, _fehler)).is_equal(FENSTER_MAX_S)
 	assert_int(NachweisBasis.laenge_eingriff(FENSTER_S, FENSTER_S, FENSTER_MAX_S, _fehler)).is_equal(0)
-	assert_int(_fehler.wert).is_equal(0)
+	assert_int(_fehler.wert()).is_equal(0)
