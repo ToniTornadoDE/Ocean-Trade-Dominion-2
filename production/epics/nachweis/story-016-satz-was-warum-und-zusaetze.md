@@ -1,12 +1,12 @@
 # Story 016: Satz mit Was und Warum, Gründe und Zusätze
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean; am selben Tag nach ADR-0015 angepasst)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review; angelegt mit /create-stories, nach ADR-0015 angepasst)
 
 ## Context
 
@@ -33,10 +33,10 @@ Der Satz lautet „{Was}: {Warum}.“ bzw. „{Was}.“ ohne Ursache; „nicht e
 
 *Aus `design/gdd/nachweis.md` (AC-34, AC-42, AC-46, AC-47), auf diese Story zugeschnitten (vorläufig: UX-Spezifikation):*
 
-- [ ] **AC-1 Was und Warum (GDD AC-34).** GIVEN E1 aus GDD AC-19, THEN lautet der Satz „Takt A von 24 h auf 12 h: 120 TEU mehr abgeliefert.“ GIVEN `ursache` = 0, THEN nennt er nur das Was. Die Gründe „nicht ermittelt“ lauten wie in der Tabelle der UI Requirements, mit den Zahlen aus Story 004 bzw. den Kontingenten und `kontroll_versuche_max`.
-- [ ] **AC-2 Kurzes Fenster (GDD AC-42).** GIVEN E1 auf Linie A (Umlauf 43 200 s) und ein Fenster von 10 800 s, THEN gilt die Stufe, und der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (3 h von 12 h); spätere Wirkung fehlt.“ Bei 43 200 s und bei `grundsatz_setzen` fehlt der Hinweis. X ist `t_ende − t_i`; Minuten abgerundet, Stunden mit `rund_div` gerundet.
-- [ ] **AC-3 Investition (GDD AC-46).** GIVEN E1 `linie_kaufen` über 2 000 000 auf eine neue Linie ohne Schiffe, THEN enthält BE den Preis nicht, die Stufe ist 0, `vergleich` = 9, und der Satz ergänzt „noch kein Schiff zugeteilt“; unter dem Betrag steht „Einmalig gezahlt: 20 000,00 Geld“ (Betrag aus dem Eintrag, Story 006).
-- [ ] **AC-4 Linie aufgelöst (GDD AC-47).** GIVEN E1 `takt_setzen(A, …)` und A ist im selben Fenster aufgelöst, THEN hat E1 Stufe und Betrag, der Eintrag meldet keine Bahn und keine Kerbe und trägt den Zusatz „aufgelöst“. Bei einer im Fenster aufgelösten Linie gilt der Umlauf zum Zeitpunkt der Auflösung.
+- [x] **AC-1 Was und Warum (GDD AC-34).** GIVEN E1 aus GDD AC-19, THEN lautet der Satz „Takt A von 24 h auf 12 h: 120 TEU mehr abgeliefert.“ GIVEN `ursache` = 0, THEN nennt er nur das Was. Die Gründe „nicht ermittelt“ lauten wie in der Tabelle der UI Requirements, mit den Zahlen aus Story 004 bzw. den Kontingenten und `kontroll_versuche_max`.
+- [x] **AC-2 Kurzes Fenster (GDD AC-42).** GIVEN E1 auf Linie A (Umlauf 43 200 s) und ein Fenster von 10 800 s, THEN gilt die Stufe, und der Satz ergänzt „Das Fenster war kürzer als ein Umlauf (3 h von 12 h); spätere Wirkung fehlt.“ Bei 43 200 s und bei `grundsatz_setzen` fehlt der Hinweis. X ist `t_ende − t_i`; Minuten abgerundet, Stunden mit `rund_div` gerundet.
+- [x] **AC-3 Investition (GDD AC-46).** GIVEN E1 `linie_kaufen` über 2 000 000 auf eine neue Linie ohne Schiffe, THEN enthält BE den Preis nicht, die Stufe ist 0, `vergleich` = 9, und der Satz ergänzt „noch kein Schiff zugeteilt“; unter dem Betrag steht „Einmalig gezahlt: 20 000,00 Geld“ (Betrag aus dem Eintrag, Story 006).
+- [x] **AC-4 Linie aufgelöst (GDD AC-47).** GIVEN E1 `takt_setzen(A, …)` und A ist im selben Fenster aufgelöst, THEN hat E1 Stufe und Betrag, der Eintrag meldet keine Bahn und keine Kerbe und trägt den Zusatz „aufgelöst“. Bei einer im Fenster aufgelösten Linie gilt der Umlauf zum Zeitpunkt der Auflösung.
 
 ---
 
@@ -76,7 +76,7 @@ Der Satz lautet „{Was}: {Warum}.“ bzw. „{Was}.“ ohne Ursache; „nicht e
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_satz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_satz_test.gd` (46 Fälle, grün)
 
 ---
 
@@ -84,3 +84,13 @@ Der Satz lautet „{Was}: {Warum}.“ bzw. „{Was}.“ ohne Ursache; „nicht e
 
 - Depends on: `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/nachweis/story-007-alter-wert-und-erl-ti.md`, `production/epics/liniennetz/story-022-lesesicht-je-linie.md`
 - Unlocks: `production/epics/nachweis/story-017-ruecknahme.md`, `production/epics/nachweis/story-020-lesesicht-des-nachweises.md`
+
+---
+
+## Completion Notes
+
+- `NachweisSatz` ist ein zustandsloser Formatierer: Der Aufrufer reicht Eintrag, Namen (Linie, Hafen, Grundsatz), Umlauf in Sekunden, Kontingente und `skala_geld`. Texte kommen als JSON-Zeichenkette (`aus_text`/`pruefen`, Muster `GruendungsblattTexte`), kein Datei-I/O. Er legt keine Sätze in die Lesesicht; Entscheidung „Sätze oder Bausteine“ bleibt für Story 020 (die Methoden liefern beides).
+- Belege: AC-1 `test_ac1_*`, `test_grund_*`, `test_nicht_ermittelt_satz_*`; AC-2 `test_ac2_*`; AC-3 `test_ac3_*` (Eintrag-Zusatz, Betrag aus dem Eintrag); AC-4 `test_ac4_aufgeloest`. Der Bezug von Stufe/Betrag/Bahn bei aufgelösten Linien (Teil von GDD AC-47) liegt in nachweis.gd und gehört zu Story 018/020.
+- Eigene Entscheidungen: Schmales Leerzeichen = U+202F (in der JSON). TEU ohne Tausendertrenner (GDD nennt ihn nur für Geld). Die Richtung von Warum 2/3 folgt dem Vorzeichen des Erklärwerts `ergebnis_v`; der Aufrufer reicht ihn. „Investition“ beim Grund „Grenze erreicht“ = `KontrollPlaner.INVESTITIONSARTEN`. Stufenwort und „zusammen“-Zeile sind enthalten, Vergleichswörter und Rücknahme-Bausteine nicht (Story 017 bzw. Lesesicht).
+- Offen: Der Host lädt `nachweis_texte.json` noch nicht (analog `PFAD_EINSTIEG_TEXTE` in host.gd); die Datei auf Gleichheit mit dem Test-Text zu prüfen, braucht einen Integrationstest mit Datei-I/O.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Platzhalter in eingesetzten Namen wurden erneut ersetzt); behoben mit einem Durchlauf über die Vorlage und Test. Richtung von Warum folgt Δ, nach erklaerwert_rang belegt. Integrationstest gleicht nachweis_texte.json mit der gemeinsamen Fixture ab. Offen: Der Host lädt die Texte noch nicht (Story 020 oder Host). Eigene Läufe grün: nachweis_satz_test, nachweis_texte_datei_test, unit nachweis, unit simulationskern.
