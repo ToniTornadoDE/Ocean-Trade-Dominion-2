@@ -1,7 +1,7 @@
 # Story 010: Formeln `fenster_delta`, Ergebnis und Rest je Messwert und `basis`
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -75,7 +75,7 @@ Aus den Messwerten an `t_z` und `t_ende` rechnet der Nachweis je Messwert die Fe
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_fenster_delta_und_basis_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Test liegt vor, 11 Fälle grün
 
 ---
 
@@ -83,3 +83,21 @@ Aus den Messwerten an `t_z` und `t_ende` rechnet der Nachweis je Messwert die Fe
 
 - Depends on: `production/epics/nachweis/story-002-testgeruest-nw1-und-doubles.md`, `production/epics/nachweis/story-005-messwerte-lesen.md`, `production/epics/simulationskern/story-035-kontingente-ergebnis-und-rest.md`
 - Unlocks: `production/epics/nachweis/story-011-formeln-stufe-vergleich-und-messpunkt.md`, `production/epics/nachweis/story-013-formel-erklaerwert-rang.md`
+
+---
+
+## Completion Notes
+
+- Umgesetzt am 2026-12-20: `NachweisErgebnis` (`fenster_delta(art, zwischen, ende)`, `ergebnis`, `ergebnisse`, `rest` als Durchreichung an `KontrollPlaner`) und `NachweisBasis` (`basis_boden`, `basis`, `laenge_eingriff`, `laenge_rest`, `erloese_fenster_eingriff`). Test: 11 Fälle grün; Architektur-Scan grün.
+- `erl_ti` und `erloes_kontrolle_ende` sind kumulierte Eingaben; die Herkunft von `erl_ti` klärt Story 007. `bk_min` übergibt der Aufrufer (Weg über die Regeldaten ist offen, Tests nutzen `Nw1.bk_min()`).
+- `src/systeme/prognose/formeln/messung.gd` nicht angefasst (in `git status` als geändert, fremde Bahn).
+
+### Nacharbeit nach Review (2026-12-20)
+
+- `fenster_delta` und `laenge_eingriff`/`laenge_rest` nehmen einen `Fehlerzaehler`: unbekannte Art und Länge außerhalb von 0 bis `fenster_max_s` zählen einen Fehler (Länge wird geklemmt). Tests dafür ergänzt.
+- Rest-Erwartung je Art mit handgerechneten Literalen (BE −50, TEU −10, Betriebskosten −50, Wartezeit −100, wartend 0).
+- `KontrollPlaner.rest` gibt bei weniger als zwei Ergebnissen 0 (geprüft, Kern AC-29 passt; Test `test_rest_bei_einem_eingriff_ist_null`).
+- Widerspruch im GDD: `deckel` steht in der Formeltabelle `basis` als Konstante, in der AC-Regeldatenliste als Regeldatum. `NachweisBasis.DECKEL` bleibt Konstante.
+- Folgearbeit: `NachweisBasis.basis`/`basis_boden` doppeln `PrognoseMessung.basis_m`; nicht umgebaut.
+- Läufe: tests/unit/nachweis 15, tests/integration/nachweis 19, Architektur-, Wirtschafts- und Fracht-Ganzzahl-Scan grün.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (unbekannte Art still 0, Rest-Erwartung BE falsch und nicht geprüft, Längen ohne Prüfung, AC-4-Zahlen, Testnamen); behoben. Einzellauf des Koordinators: 15 Fälle grün; Scans grün laut Bahn. Folgearbeit: gemeinsame Quelle für basis/basis_boden mit PrognoseMessung; DECKEL Konstante vs. AC-Regeldatenliste im GDD; Weg von bk_min über Host zum Nachweis.
