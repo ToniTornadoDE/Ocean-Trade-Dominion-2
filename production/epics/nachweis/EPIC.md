@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 16 Complete (001 bis 015, 018), 13 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
+> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 17 Complete (001 bis 015, 018, 019), 12 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -82,7 +82,7 @@ Keine.
 | 016 | Satz mit Was und Warum, Gründe und Zusätze | Logic | Ready | ADR-0007, ADR-0005 |
 | 017 | Rücknahme erkennen und ihre Satzbausteine | Logic | Ready | ADR-0007, ADR-0001 |
 | 018 | Zustandsautomat bis Bereit und Halten von `nachweis_fenster_max` Fenstern | Logic | Complete | ADR-0015, ADR-0006, ADR-0005 |
-| 019 | Zustände Gesehen und Im Logbuch | Integration | Ready | ADR-0015, ADR-0006, ADR-0007, ADR-0005 |
+| 019 | Zustände Gesehen und Im Logbuch | Integration | Complete | ADR-0015, ADR-0006, ADR-0007, ADR-0005 |
 | 020 | Lesesicht des Nachweises im Snapshot | Integration | Ready | ADR-0015, ADR-0005, ADR-0007, ADR-0006 |
 | 021 | Lesesicht `verdraengt_bei_naechstem_eingriff` und Hinweistext | Integration | Ready | ADR-0006, ADR-0001, ADR-0007 |
 | 022 | Fensterdaten des Nachweises im Spielstand | Integration | Ready | ADR-0015, ADR-0002, ADR-0006, ADR-0001 |

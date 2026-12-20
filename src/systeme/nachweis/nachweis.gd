@@ -50,6 +50,10 @@ const NUTZ_ZAHL: String = "zahl"
 ## Code eines Grundsatz-Fachs oder einer Wahl, die in den übergebenen Listen fehlt.
 const CODE_UNBEKANNT: int = -1
 
+## Das Fenster [param t_z] ist von Bereit auf Gesehen gewechselt (genau einmal je Wechsel); der Host bindet es an
+## `Teil2Bedingung.nachweis_gesehen` (host/028).
+signal gesehen(t_z: int)
+
 ## Die Fensterdaten als Wertbaum; `auftraege` ist eine Liste von Paaren `[t_z, eingriff_id]`.
 var _fensterdaten: Dictionary = {}
 ## Gleiche Kontingentgrenzen wie der Kern ([KontrollPlaner]); der Nachweis zählt die Plätze nie anders.
@@ -437,9 +441,29 @@ func eintrag_zustand(eingriff_id: int) -> int:
 	return fenster.zustand if fenster != null else NachweisZustand.Wert.OFFEN
 
 
-## Story 018 (Einträge auf Gesehen werden Im Logbuch).
+## Der Kern meldet ein festgestelltes Öffnen (ADR-0015 Lücke 3a, Story 019): Alle Fenster auf Gesehen rücken mit ihren Einträgen auf
+## Im Logbuch. Fenster in anderen Zuständen (auch Bereit) bleiben. Danach läuft [method fenster_begrenzen] erneut, weil erst Im
+## Logbuch ein Fenster verworfen werden darf. Ein Laden ohne Öffnen ruft das nicht.
 func besuch_begonnen(_spielzeit_s: int) -> void:
-	return
+	var gewechselt: bool = false
+	for fenster: NachweisFenster in _fenster:
+		if fenster.zustand == NachweisZustand.Wert.GESEHEN:
+			gewechselt = fenster.zustand_anheben(NachweisZustand.Wert.IM_LOGBUCH) or gewechselt
+	if gewechselt:
+		fenster_begrenzen()
+
+
+## Die Karte quittiert den Beginn der Schließ-Folge (ADR-0015 Lücke 3c, Story 019; der Host leitet `nachweis_folge_begonnen(t_z)`
+## weiter): Das Fenster [param t_z] rückt mit allen Einträgen von Bereit auf Gesehen und meldet [signal gesehen] genau einmal. Wahr
+## bei Wirkung. Ein unbekanntes Fenster, ein Fenster in einem anderen Zustand als Bereit und eine zweite Meldung ändern nichts und
+## melden nichts.
+func folge_begonnen(t_z: int) -> bool:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster == null or fenster.zustand != NachweisZustand.Wert.BEREIT:
+		return false
+	fenster.zustand_anheben(NachweisZustand.Wert.GESEHEN)
+	gesehen.emit(t_z)
+	return true
 
 
 ## Legt den Wert am Halt ab (Story 009): liest `messwerte_lesen(sichten, t_ende)` für den Verlauf ohne den Eingriff
