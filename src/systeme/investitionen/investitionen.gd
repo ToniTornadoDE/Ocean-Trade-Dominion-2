@@ -2,7 +2,7 @@
 ##
 ## Sitzt in der Systemordnung an der Stelle `investitionen`. Der Zustand ist je Besitzer die aufsteigend
 ## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Die
-## Lesesicht ist eine spätere Story. Die Hülle besitzt `schiff_kaufen` (Story 005), `region_erschliessen` (Story 007,
+## Lesesicht (Story 010, [InvestitionenLesesicht]) liest den Zustand nur. Die Hülle besitzt `schiff_kaufen` (Story 005), `region_erschliessen` (Story 007,
 ## Ziel ist der eigene Zustand) und `linie_kaufen` (Story 008, Ziel ist Liniennetz) und verkettet Prüfung und Wirkung über
 ## den [InvestitionenKauf]-Rahmen; `kai_kaufen` (Story 009, Ziel ist Engpass). Den Startbesitz legt Story 006 an. Ereignisarten
 ## hat sie keine.
@@ -70,6 +70,8 @@ const GRUND_REGION_UNBEKANNT: StringName = &"region_unbekannt"
 const GRUND_REGION_ERSCHLOSSEN: StringName = &"region_erschlossen"
 ## Grund: Ohne Regeldaten gibt es keinen Regionspreis (Programmfehler des Aufbaus).
 const GRUND_REGELDATEN_FEHLEN: StringName = &"regeldaten_fehlen"
+## Fehlaufruf: Der Bau der Lesesicht findet die Lesesicht der Wirtschaft oder des Liniennetzes nicht im Register (Programmfehler des Aufbaus).
+const FEHLER_LESESICHT_FEHLT: StringName = &"investitionen_lesesicht_fehlt"
 ## Grund der Ablehnung jedes unbekannten Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 ## Grund der Ablehnung, solange [method apis_verdrahten] nicht lief (Programmfehler des Aufbaus).
@@ -562,3 +564,53 @@ class KaiKaufen:
 
 	func _zuwachs(kommando: Kommando) -> int:
 		return _engpass.kais_setzen_zuwachs(kommando.besitzer, _hafen(kommando), _zahl(kommando))
+
+
+## Lesesicht von Investitionen (Story 010, ADR-0005 §3): je Besitzer mit Regionsliste Regionen, `erschlossen(hafen)`, Preise,
+## Deckung der Kasse und Stilmaß; dazu `kauf_vorpruefen`. Die Kasse liest die Sicht aus der Lesesicht der Wirtschaft des
+## [param register], die Hafenfolgen der aktiven Linien aus der Lesesicht des Liniennetzes; fehlt eine, ist nichts gedeckt
+## oder das Stilmaß „zu klein“. Liest nur, baut bei jedem Aufruf neu und zählt keinen Fehler. Null ohne Regeldaten oder Weltdaten.
+func lesesicht(register: LesesichtRegister) -> Lesesicht:
+	if _regeldaten == null or _welt == null:
+		return null
+	var wirtschaft: WirtschaftLesesicht = register.sicht(&"wirtschaft") as WirtschaftLesesicht if register != null else null
+	var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht if register != null else null
+	if wirtschaft == null or netz == null:
+		fehler_melden(FEHLER_LESESICHT_FEHLT, 0)
+	var sicht: InvestitionenLesesicht = InvestitionenLesesicht.new()
+	sicht.gueltig_ab_s = register.laufzeit_s() if register != null else 0
+	sicht.haefen_eintragen(_welt.haefen())
+	for b: int in besitzer():
+		sicht.besitzer_eintragen(_besitzer_sicht(b, wirtschaft, netz))
+	return sicht
+
+
+# Sicht eines Besitzers aus Zustand, Regeldaten, Weltdaten und den fremden Lesesichten (nur lesend).
+func _besitzer_sicht(b: int, wirtschaft: WirtschaftLesesicht, netz: LiniennetzLesesicht) -> InvestitionenLesesicht.BesitzerSicht:
+	var s: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	s.besitzer = b
+	s.regionen = regionen(b)
+	for hafen: int in _welt.haefen():
+		if erschlossen(b, hafen):
+			s._erschlossene_haefen[hafen] = true
+	for klasse: int in _welt.klassen():
+		s.preis_schiff[klasse] = InvestitionenFormeln.kaufpreis_schiff(_welt.feld(WeltLeser.ART_KLASSE, klasse, &"kaufpreis"))
+	s.preis_linie = InvestitionenFormeln.kaufpreis_linie(_regeldaten)
+	s.preis_kai = InvestitionenFormeln.kaufpreis_kai(_regeldaten, 0, 1)
+	s.preis_naechste_region = naechster_regionspreis(b)
+	if wirtschaft != null and wirtschaft.hat_konto(b):
+		s.kasse_bekannt = true
+		s.kasse = wirtschaft.kasse_von(b)
+		for klasse: int in s.preis_schiff:
+			s.gedeckt_schiff[klasse] = wirtschaft.deckt_von(b, klasse)
+		s.gedeckt_linie = wirtschaft.deckt_betrag(b, s.preis_linie)
+		s.gedeckt_kai = wirtschaft.deckt_betrag(b, s.preis_kai)
+		s.gedeckt_region = wirtschaft.deckt_betrag(b, s.preis_naechste_region)
+	var folgen: Array[PackedInt32Array] = []
+	if netz != null:
+		for linie: LiniennetzLesesicht.LinienSicht in netz.linien():
+			if linie.besitzer == b and linie.status == LiniennetzApi.Status.AKTIV:
+				folgen.append(PackedInt32Array(linie.haefen))
+	s.hub_pm = InvestitionenFormeln.hub_pm(_regeldaten, folgen)
+	s.stil_etikett = InvestitionenFormeln.stil_etikett(_regeldaten, s.hub_pm)
+	return s

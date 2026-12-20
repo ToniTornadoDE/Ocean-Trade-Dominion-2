@@ -229,9 +229,18 @@ func lesesicht_aufbauen(besitzer: int) -> WirtschaftLesesicht:
 	for z: HauptbuchZeile in k.hauptbuch:
 		s.hauptbuch.append(z.kopie())
 	s.summe = k.summe.kopie()
+	var klassen: Array = []
 	if _weltdaten != null and _weltdaten.has_method(&"klassen"):
-		for klasse: int in _weltdaten.call(&"klassen"):
-			s.deckung[klasse] = kauf_pruefen(besitzer, _weltdaten.call(&"kaufpreis", klasse)) == GRUND_OK
+		klassen = _weltdaten.call(&"klassen")
+	for klasse: int in klassen:
+		s.deckung[klasse] = kauf_pruefen(besitzer, _weltdaten.call(&"kaufpreis", klasse)) == GRUND_OK
+	# Alle Konten (GDD Regel 13: Die KI-Reederei hat dieselbe Lesesicht); die Deckung rechnet `kauf_pruefen`.
+	for andere: Konto in konten:
+		s.kassen[andere.besitzer] = andere.kasse
+		var je_klasse: Dictionary = {}
+		for klasse: int in klassen:
+			je_klasse[klasse] = kauf_pruefen(andere.besitzer, _weltdaten.call(&"kaufpreis", klasse)) == GRUND_OK
+		s.deckung_je_besitzer[andere.besitzer] = je_klasse
 	return s
 
 

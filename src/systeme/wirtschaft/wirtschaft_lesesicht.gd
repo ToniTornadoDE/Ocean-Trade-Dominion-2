@@ -46,6 +46,10 @@ var hauptbuch: Array[HauptbuchZeile] = []
 var summe: SummeSeitBeginn = SummeSeitBeginn.new()
 ## Je Schiffsklasse: deckt die Kasse den `kaufpreis`? Schlüssel ist die Klassenkennung.
 var deckung: Dictionary[int, bool] = {}
+## Kasse aller Konten (Besitzer -> Kasse), auch der anderen Besitzer (GDD Regel 13: Die KI-Reederei hat dieselbe Lesesicht).
+var kassen: Dictionary[int, int] = {}
+## Je Konto die Deckung je Schiffsklasse (Besitzer -> Klasse -> gedeckt), gerechnet über `kauf_pruefen` des Kontos.
+var deckung_je_besitzer: Dictionary[int, Dictionary] = {}
 ## Nummer der laufenden Periode; ihre Zeilen im Hauptbuch zählen als laufende Erlöse, nicht doppelt.
 var periode_nummer: int = 0
 ## Beginn `t_s` der laufenden Periode.
@@ -61,6 +65,27 @@ var betriebskosten_tag: Dictionary[StringName, int] = {}
 ## Ob die Kasse den `kaufpreis` der Klasse deckt; false für eine unbekannte Klasse und im Dispo.
 func deckt(klasse: int) -> bool:
 	return deckung.get(klasse, false)
+
+
+## Ob die Sicht ein Konto für [param besitzer_] trägt.
+func hat_konto(besitzer_: int) -> bool:
+	return kassen.has(besitzer_)
+
+
+## Kasse des Kontos [param besitzer_]; 0 ohne Konto (siehe [method hat_konto]).
+func kasse_von(besitzer_: int) -> int:
+	return kassen.get(besitzer_, 0)
+
+
+## Ob die Kasse von [param besitzer_] den `kaufpreis` der Klasse deckt; false für eine unbekannte Klasse, ohne Konto und im Dispo.
+func deckt_von(besitzer_: int, klasse: int) -> bool:
+	return (deckung_je_besitzer.get(besitzer_, {}) as Dictionary).get(klasse, false)
+
+
+## Ob die Kasse von [param besitzer_] [param betrag] deckt; wie `kauf_pruefen` (Betrag über 0 und Kasse mindestens so hoch),
+## false ohne Konto.
+func deckt_betrag(besitzer_: int, betrag: int) -> bool:
+	return betrag > 0 and kassen.has(besitzer_) and kassen[besitzer_] >= betrag
 
 
 ## Kumulierter Wert des Flusses [param art] (`erloes`, `teu`, `betrieb`, `betriebsergebnis`) zur

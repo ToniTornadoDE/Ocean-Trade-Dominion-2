@@ -1,12 +1,12 @@
 # Story 010: Lesesicht `investitionen` und Vorprüfung `kauf_vorpruefen`
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Lesesicht je Besitzer zeigt erschlossene Regionen, `erschlossen(hafen)`, die
 
 *Aus `design/gdd/investitionen-und-netzstile.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-18** GIVEN Region 2 nicht erschlossen und `kasse` 10 000 000, WHEN `kommando_pruefen(linie_kaufen([1, 3], 0))` läuft, THEN ist die Antwort `ok`; die Kommandoprüfung kennt „erschlossen“ nicht. WHEN `kauf_vorpruefen` für `linie_kaufen([1, 3], 0)`, `linie_kaufen([1, 2, 3], 0)`, `schiff_kaufen(3, K)` und `kai_kaufen(3, 2)` läuft, THEN lautet die Antwort jeweils `hafen_nicht_erschlossen`, kein Kommando erreicht den Kern, Log und Zähler bleiben unverändert. Für `linie_kaufen([1, 2], 0)` und für `linie_kaufen([1, 99], 0)` lautet sie `ok`; das zweite scheitert danach im Kommando an `hafen_unbekannt`.
-- [ ] **AC-26** GIVEN den Startzustand und `kasse` 10 000 000, WHEN die Lesesicht von Besitzer 1 gelesen wird, THEN zeigt sie Regionen [1]; `erschlossen(1)` und `erschlossen(2)` wahr, `erschlossen(3)` falsch; Preise K 7 200 000, H 24 000 000, Linie 2 000 000, ein zusätzlicher Kai 3 000 000 je Hafen, nächste Region 6 000 000; gedeckt K ja, H nein, Linie ja, Kai ja, Region ja; Stilmaß 0, „zu klein“. Bei `kasse` 2 999 999 ist nur die Linie gedeckt. Sind alle Regionen erschlossen, zeigt „nächste Region“ „keine“. 1000 Lesungen lassen P, E und Log unverändert.
+- [x] **AC-18** GIVEN Region 2 nicht erschlossen und `kasse` 10 000 000, WHEN `kommando_pruefen(linie_kaufen([1, 3], 0))` läuft, THEN ist die Antwort `ok`; die Kommandoprüfung kennt „erschlossen“ nicht. WHEN `kauf_vorpruefen` für `linie_kaufen([1, 3], 0)`, `linie_kaufen([1, 2, 3], 0)`, `schiff_kaufen(3, K)` und `kai_kaufen(3, 2)` läuft, THEN lautet die Antwort jeweils `hafen_nicht_erschlossen`, kein Kommando erreicht den Kern, Log und Zähler bleiben unverändert. Für `linie_kaufen([1, 2], 0)` und für `linie_kaufen([1, 99], 0)` lautet sie `ok`; das zweite scheitert danach im Kommando an `hafen_unbekannt`.
+- [x] **AC-26** GIVEN den Startzustand und `kasse` 10 000 000, WHEN die Lesesicht von Besitzer 1 gelesen wird, THEN zeigt sie Regionen [1]; `erschlossen(1)` und `erschlossen(2)` wahr, `erschlossen(3)` falsch; Preise K 7 200 000, H 24 000 000, Linie 2 000 000, ein zusätzlicher Kai 3 000 000 je Hafen, nächste Region 6 000 000; gedeckt K ja, H nein, Linie ja, Kai ja, Region ja; Stilmaß 0, „zu klein“. Bei `kasse` 2 999 999 ist nur die Linie gedeckt. Sind alle Regionen erschlossen, zeigt „nächste Region“ „keine“. 1000 Lesungen lassen P, E und Log unverändert.
 
 ---
 
@@ -62,6 +62,8 @@ Die Lesesicht je Besitzer zeigt erschlossene Regionen, `erschlossen(hafen)`, die
 - `src/systeme/investitionen/investitionen_lesesicht.gd` (neu)
 - `src/systeme/investitionen/investitionen.gd` (Lesesicht-Hook)
 - `tests/unit/investitionen/investitionen_lesesicht_test.gd` (neu)
+- `tests/integration/investitionen/investitionen_lesesicht_echt_test.gd` (neu, echte Systeme)
+- `src/systeme/wirtschaft/wirtschaft.gd`, `src/systeme/wirtschaft/wirtschaft_lesesicht.gd` (Review: Kasse und Deckung je Konto in der Wirtschafts-Lesesicht)
 
 ---
 
@@ -77,7 +79,7 @@ Die Lesesicht je Besitzer zeigt erschlossene Regionen, `erschlossen(hafen)`, die
 **Required evidence**:
 - Logic: `tests/unit/investitionen/investitionen_lesesicht_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/investitionen/investitionen_lesesicht_test.gd` (22 Fälle, grün) und `tests/integration/investitionen/investitionen_lesesicht_echt_test.gd` (3 Fälle, echte Systeme, grün)
 
 ---
 
@@ -85,3 +87,13 @@ Die Lesesicht je Besitzer zeigt erschlossene Regionen, `erschlossen(hafen)`, die
 
 - Depends on: `production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md`, `production/epics/investitionen/story-006-startzustand-nach-regel-15.md`, `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/investitionen/story-008-linie-kaufen.md`, `production/epics/simulationskern/story-057-lesesicht-register-befuellen.md`, `production/epics/liniennetz/story-022-lesesicht-je-linie.md`
 - Unlocks: `production/epics/investitionen/story-013-ablehnungsgruende-und-dispo.md`, `production/epics/investitionen/story-015-integration-liniennetz-und-engpass.md`, `production/epics/investitionen/story-017-determinismus-live-nachholen-laden.md`
+
+---
+
+## Completion Notes
+
+- Hook `Investitionen.lesesicht(register)` baut `InvestitionenLesesicht` (Sicht je Besitzer, `BesitzerSicht`); Kasse aus der Wirtschafts-Lesesicht (trägt nur Besitzer 1), Stilmaß aus der Liniennetz-Lesesicht (aktive eigene Linien). `kauf_vorpruefen(besitzer, kommando)` ist Methode der Sicht; der `LesesichtPort` bleibt unverändert.
+- Review-Änderung: Die Wirtschafts-Lesesicht trägt jetzt `kassen` und `deckung_je_besitzer` für alle Konten (`hat_konto`, `kasse_von`, `deckt_von`, `deckt_betrag`); bestehende Leser von Besitzer 1 (`kasse`, `deckung`, `deckt`) bleiben unverändert. Die KI hat damit Deckung. Fehlt Wirtschafts- oder Liniennetz-Sicht im Register, meldet der Bau `investitionen_lesesicht_fehlt` über den FehlerPort.
+- AC-18 „scheitert danach an `hafen_unbekannt`“ mit echtem Engpass: `test_unbekannter_hafen_vorpruefung_ok_und_kommando_lehnt_ab` (Integration).
+- Tests: AC-18 und AC-26 in `investitionen_lesesicht_test.gd`; kein Test mit echtem Kern (Integration über Kern-Register offen, Story 015/017).
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: Die Wirtschafts-Lesesicht liefert Kasse und Deckung für jeden Besitzer (GDD Wirtschaft Regel 13), Investitionen übernimmt die Deckung der Wirtschaft statt selbst zu rechnen, fehlende Sichten melden investitionen_lesesicht_fehlt, AC-18 mit echtem Engpass belegt (hafen_unbekannt). Offen: Integration mit echtem Kern (Stories 015 und 017). Eigene Läufe grün: unit investitionen, investitionen_lesesicht_echt_test, unit und integration wirtschaft, unit simulationskern.
