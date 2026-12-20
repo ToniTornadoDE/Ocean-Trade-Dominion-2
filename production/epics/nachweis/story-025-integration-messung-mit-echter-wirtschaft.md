@@ -1,7 +1,7 @@
 # Story 025: Integration: Messung mit echter Wirtschaft, Stichtag und KI-Reaktion
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Blocked
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -70,7 +70,7 @@ Mit echtem Kern und echter Wirtschaft muss `ergebnis_BE` genau der Hauptbuchdiff
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_messung_echt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Test angelegt; AC-1 grün nach der Fork-Korrektur (Koordinator, 2026-12-20), AC-2 Teil 1 grün, AC-2 Teil 2 und AC-3 offen
 
 ---
 
@@ -78,3 +78,21 @@ Mit echtem Kern und echter Wirtschaft muss `ergebnis_BE` genau der Hauptbuchdiff
 
 - Depends on: `production/epics/nachweis/story-009-halt-nicht-ermittelt-und-freigabe.md`, `production/epics/nachweis/story-013-formel-erklaerwert-rang.md`, `production/epics/nachweis/story-016-satz-was-warum-und-zusaetze.md`, `production/epics/wirtschaft/story-030-lesesicht-wert-kumuliert-und-testvektor-anteiliger-betrieb.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Stand 2026-12-20: Blocked.** Datei: `tests/integration/nachweis/nachweis_messung_echt_test.gd` (2 Tests: AC-2 grün, AC-1 rot).
+
+- **AC-1 rot (Befund A, Kontrollverlauf):** Mit echtem Kern und Wirtschaft (fünf Schiffe, `schiffszahl_setzen` auf 3, `fenster_max_s` 28 800) misst der Nachweis im Kontrollverlauf über das Fenster keinen Erlös (Erlös am Halt = Erlös am Zwischenstand = 1 327 500), im Hauptverlauf +232 500. Ein zweiter, bitgleicher Kern ohne Eingriff bucht im selben Fenster ebenfalls +232 500 (unabhängige Gegenprobe über das Hauptbuch). `ergebnis_BE` ist daher 232 500 statt der Hauptbuchdifferenz 0. Das Betriebskostenfenster stimmt (je 1 600 000). Gleiches Bild bei `takt_setzen` Stufe 2. Ursache nicht eingegrenzt (Fork rechnet Erlöse nicht mit, oder der Aufbau mit direkt angelegten Schiffen fehlt im Fork); Kandidaten: `src/kern/kern_fork.gd`, `src/kern/kontroll_verwaltung.gd` (`versuch_starten`).
+- **Befund B (Host):** `Host._nachweis_zieltabellen_binden` (`src/host/host.gd`, um Zeile 580 bis 597) bindet `Nachweis.fenster_max_quelle_setzen` nie. Ohne Quelle ist `max_s` -1, `NachweisFenster.grenze_s()` liefert `KEINE_GRENZE`, und `fensterende_erreicht` Form (a) findet das Fenster nicht: der Hauptwert wird nie gesichert (Fenster bleibt `OFFEN`). Patch-Vorschlag: Kern-Zugriff auf `fenster_max_s` ergänzen und `echt.fenster_max_quelle_setzen(e.kern.fenster_max_s)` setzen. Der Test bindet die Quelle selbst.
+- **Befund C (Kern):** Live schließt kein Fenster an der Grenze; nur das Nachholen (`Nachholen.scheibe_rechnen`) und `rechnen_bis` tun es, und nur wenn die Zielzeit hinter der Grenze liegt (`grenze_s < _ziel_s`). Der Test rechnet darum wie nach einer Abwesenheit bis Grenze und dann 1 s weiter.
+- **AC-2 grün (Teil 1):** Betriebskosten über `NachweisMessung.messwerte_lesen` in t_s − 1, t_s, t_s + 1: Schritte liegen in 0..Obergrenze (Flotte × Tageskosten / 86 400, aufgerundet; Spieler hat im Aufbau 2 Schiffe, 19 je Sekunde) und unterscheiden sich um höchstens 1. Der Test liest nur den Wert, nicht `gueltig` (bekannte Abweichung: ohne Schiffe-Sicht zur Sekunde ist `gueltig` falsch, hier unberührt). Stichtag „vor und nach der Buchung“ getrennt nicht prüfbar (Buchung im selben Schritt).
+- **AC-2 offen (Teil 2):** Gleiches `ergebnis_BE` bei Maßnahme 1 s vor und nach dem Stichtag nicht umgesetzt (wegen AC-1-Befund sinnlos).
+- **AC-3 offen:** Die KI-Reederei hat keine Zuglogik (`KiReederei` lehnt jedes Kommando ab), eine Reaktion im Kontrollverlauf lässt sich nicht herstellen. Zudem liefert der Eintrag wegen Befund A `ursache` 1; Satz-Prüfung nicht umgesetzt. Blocker: KI-Epic, Befund A.
+
+### Koordinator, 2026-12-20
+
+- Befund A behoben: `KernFork.als_verlauf()` gab das Angebot nicht weiter, ein Fork aus einem Zwischenstand-Fork blieb auf die APIs der Geschwister-Kopien verdrahtet; der Kontrollverlauf buchte den Erlös dadurch in das Konto des Zwischenstand-Forks. Korrektur in `src/kern/kern_fork.gd` (`_angebot`), AC-1 ist grün.
+- Offen und Grund für Blocked: AC-2 Teil 2 (Maßnahme 1 s vor und nach dem Stichtag) und AC-3 (KI-Reaktion, die KI hat noch keine Zuglogik). Befund B (Host bindet `fenster_max_quelle_setzen` nicht) bleibt für den Host bzw. nachweis/026.

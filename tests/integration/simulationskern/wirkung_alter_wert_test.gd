@@ -109,11 +109,15 @@ func test_ac4_linie_aufloesen_traegt_null() -> void:
 # 007 `region_erschliessen`, 008 `linie_kaufen`, 009 `kai_kaufen`, 011 Kommandoregistrierung). Der Test hält nur den
 # Ist-Stand fest und bricht, sobald eine Kaufart registriert ist; dann muss er je Art `alter_wert` = 0 prüfen
 # (Ersatz in der Story, die die Kaufart anlegt). Er belegt AC-4 für Käufe nicht.
-func test_ac4_platzhalter_investitionen_hat_noch_keine_kaufkommandos() -> void:
+# Kaufarten tragen alter_wert = 0; das belegen die Unit-Tests je Kaufart (investitionen_*_test.gd). Eine neue Art
+# muss hier eingetragen werden, damit ihr Test auf alter_wert = 0 nicht vergessen wird.
+func test_ac4_investitionen_kennt_nur_kaufarten_mit_belegtem_alten_wert() -> void:
 	var a: EchterKernAufbau = _start()
 	var inv: Investitionen = a.system(&"investitionen") as Investitionen
-	assert_array(inv.kommandoarten()).override_failure_message(
-			"Kaufart registriert: alter_wert = 0 je Art prüfen (Story simulationskern/070 AC-4)").is_empty()
+	var belegt: Array[StringName] = [&"schiff_kaufen", &"linie_kaufen", &"region_erschliessen"]
+	for art: StringName in inv.kommandoarten():
+		assert_bool(belegt.has(art)).override_failure_message(
+				"Kaufart %s ohne Beleg für alter_wert = 0 (Story simulationskern/070 AC-4)" % art).is_true()
 
 
 # AC-5: Ereignisse derselben Linie vorher (Schiff fährt, Abfahrten) ändern nichts am Wert vor der Wirkung.

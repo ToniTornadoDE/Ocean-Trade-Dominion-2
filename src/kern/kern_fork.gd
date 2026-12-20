@@ -99,6 +99,8 @@ var _zufall: ZufallZustand
 var _welt_seed: int = 0
 var _seed_ersatz: int = KEIN_ERSATZ
 var _halt: HaltMarke = null
+# Angebot dieses Forks mit den APIs seiner Kopien; ein Fork aus [method als_verlauf] verdrahtet seine Kopien daraus.
+var _angebot: Dictionary = {}
 
 
 ## Erzeugt den Fork aus [param verlauf]. [param seed_ersatz] [constant KEIN_ERSATZ] (0) heißt, der
@@ -152,6 +154,7 @@ func _apis_verdrahten(verlauf: Verlauf) -> void:
 	var angebot: Dictionary = {}
 	for schluessel: Variant in verlauf.angebot:
 		angebot[schluessel] = _kopie_des_angebots(verlauf, verlauf.angebot[schluessel] as RefCounted)
+	_angebot = angebot
 	for i: int in _systeme.size():
 		var register: ApiRegister = ApiRegister.new(_systeme[i].schluessel(), angebot)
 		_systeme[i].apis_verdrahten(register)
@@ -300,6 +303,7 @@ func als_verlauf() -> Verlauf:
 	verlauf.besuch_log_beginn = register.besuch_log_beginn()
 	verlauf.zufall = _zufall
 	verlauf.welt_seed = _welt_seed
+	verlauf.angebot = _angebot
 	return verlauf
 
 
