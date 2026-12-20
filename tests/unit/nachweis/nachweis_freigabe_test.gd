@@ -245,15 +245,43 @@ func test_ein_fenster_ohne_auftraege_ist_nicht_freigegeben() -> void:
 
 func test_freigabe_wartet_bei_fruehem_nicht_ermittelt_auf_das_fensterende() -> void:
 	_annehmen(2, false)
-	_nachweis.kontrolle_nicht_ermittelt(T_Z, E1, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
-	_nachweis.kontrolle_nicht_ermittelt(T_Z, E2, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
-	_nachweis.kontrolle_nicht_ermittelt(T_Z, OHNE_ALLE, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, E1, NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, E2, NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, OHNE_ALLE, NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT)
 	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_false()
 	assert_str(_nachweis.eintrag_finden(E1).grund).is_equal(&"")
 	_nachweis.zielzeit_bestaetigt(T_ENDE)
 	_nachweis.fensterende_erreicht(T_ENDE, -1, _register(ERLOES_ENDE))
 	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_true()
+	assert_str(_nachweis.eintrag_finden(E1).grund).is_equal(NachweisEintrag.GRUND_ZWISCHENSTAND_FEHLT)
+
+
+## Story 028: Bei geänderten Regeldaten liefert der Kern nie einen Hauptwert; die Freigabe kommt ohne Warten auf das Fensterende.
+func test_regeldaten_geaendert_gibt_das_fenster_ohne_hauptwert_frei() -> void:
+	_annehmen(2, false)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, E1, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_false()
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, E2, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, OHNE_ALLE, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_true()
+	assert_bool(_nachweis.fenster_zu(T_Z).haupt_entfallen).is_true()
 	assert_str(_nachweis.eintrag_finden(E1).grund).is_equal(NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	assert_str(_nachweis.eintrag_finden(E2).grund).is_equal(NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+
+
+## Story 028, Review: Ein Fenster ohne Hauptwert sichert später keinen mehr, weder über das Fensterende noch über die Zielzeit.
+func test_fensterende_nach_entfallenem_hauptwert_sichert_keinen_hauptwert() -> void:
+	_annehmen(1, false)
+	_nachweis.kontrolle_nicht_ermittelt(T_Z, E1, NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_true()
+	_nachweis.zielzeit_bestaetigt(T_ENDE)
+	_nachweis.fensterende_erreicht(T_ENDE, -1, _register(ERLOES_ENDE))
+	_nachweis.fensterende_erreicht(T_ENDE, 1, _register(ERLOES_ENDE))
+	assert_bool(_nachweis.fenster_zu(T_Z).ist_gesichert()).is_false()
+	assert_bool(_nachweis.fenster_zu(T_Z).ende_fest()).is_false()
+	assert_bool(_nachweis.fenster_freigegeben(T_Z)).is_true()
+	assert_str(_nachweis.eintrag_finden(E1).grund).is_equal(NachweisEintrag.GRUND_REGELDATEN_GEAENDERT)
+	assert_int(_nachweis.eintrag_finden(E1).ergebnis).is_equal(0)
 
 
 func test_haupt_entfaellt_gibt_ein_endgueltig_hauptwertloses_fenster_frei() -> void:

@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 22 Complete (001 bis 020, 022, 024), 7 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
+> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 23 Complete (001 bis 020, 022, 024, 028), 6 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -91,7 +91,7 @@ Keine.
 | 025 | Integration: Messung mit echter Wirtschaft, Stichtag und KI-Reaktion | Integration | Ready | ADR-0006, ADR-0001 |
 | 026 | Integration: Neuer Besuch während „Wird gerechnet“ und Verdrängung | Integration | Ready | ADR-0006, ADR-0001 |
 | 027 | Integration: Neun Tage Abwesenheit und Nachweis-Vorlauf | Integration | Ready | ADR-0003, ADR-0006, ADR-0001 |
-| 028 | Integration: Regeldaten geändert ergibt „Regeln geändert“ | Integration | Ready | ADR-0006, ADR-0002, ADR-0004 |
+| 028 | Integration: Regeldaten geändert ergibt „Regeln geändert“ | Integration | Complete | ADR-0006, ADR-0002, ADR-0004 |
 | 029 | Determinismus und Architektur-Scan des Nachweises | Logic | Ready | ADR-0008, ADR-0005 |
 
 Die UI-Kriterien des GDD (AC-61 bis AC-72, dazu AC-74 zur Schließ-Folge und AC-69 zum Audio-Spion an der Liste) und TR-nachweis-013 gehören den Presentation-Epics Karte und Netzdarstellung sowie Zeitraffer, Rückkehr, Logbuch; für beide gibt es noch kein Epic, und das GDD verlangt vorher `/ux-design` für Rückkehr-Ansicht und Logbuch (UX-Flag). Die Kern-Kriterien, die das GDD nur nennt (Kern AC-17, 29, 35 bis 39, 63, 70, 72), prüft das Epic Simulationskern.

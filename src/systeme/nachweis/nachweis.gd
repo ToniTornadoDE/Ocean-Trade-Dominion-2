@@ -411,11 +411,11 @@ func naechste_grenze_s() -> int:
 ## Sichert den Hauptwert genau einmal. Form (a) ([param vor_log_index] = -1): das ungesicherte Fenster, dessen Grenze
 ## [param t_ende] ist, wird bei `t_ende` gemessen. Form (b): das älteste ungesicherte Fenster, das ein früherer Eingriff
 ## als [param vor_log_index] geöffnet hat, wird bei `t_ende` (der Sekunde des Besuchs) gemessen und endet dort.
-## Ohne passendes Fenster oder bei gesichertem Hauptwert ohne Wirkung. Ohne [param sichten] gilt der Wert als ungültig.
+## Ohne passendes Fenster, bei gesichertem Hauptwert oder bei entfallenem Hauptwert ([method haupt_entfaellt]) ohne Wirkung. Ohne [param sichten] gilt der Wert als ungültig.
 func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtRegister) -> void:
 	var ziel: NachweisFenster = null
 	for f: NachweisFenster in _fenster:
-		if f.ist_gesichert():
+		if f.ende_erreicht():
 			continue
 		if vor_log_index < 0:
 			if f.grenze_s() == t_ende:
@@ -431,12 +431,12 @@ func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtReg
 
 
 ## Setzt `t_ende` des offenen Fensters mit `t_z` < [param t_ziel] und ohne festes Ende (das erste, wenn mehrere gelten).
-## Gesicherte Fenster, Fenster mit festem Ende und Fenster mit `t_z` ≥ `t_ziel` bleiben unberührt. Eine Zielzeit hinter
+## Gesicherte Fenster, Fenster ohne Hauptwert, Fenster mit festem Ende und Fenster mit `t_z` ≥ `t_ziel` bleiben unberührt. Eine Zielzeit hinter
 ## `t_z + max_s` wird auf diese Grenze geklemmt (das Fenster endet nie später). Annahme: Der Kern hält höchstens ein
 ## offenes Fenster ohne festes Ende; gälten mehrere, träfe es das erste (älteste).
 func zielzeit_bestaetigt(t_ziel: int) -> void:
 	for f: NachweisFenster in _fenster:
-		if not f.ist_gesichert() and not f.ende_fest() and f.t_z < t_ziel:
+		if not f.ende_erreicht() and not f.ende_fest() and f.t_z < t_ziel:
 			f.ende_setzen(t_ziel if f.max_s < 0 else mini(t_ziel, f.t_z + f.max_s))
 			return
 
@@ -577,6 +577,8 @@ func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: Leses
 ## [FehlerPort]) und wird nicht abgelegt. Ein Auftrag mit Wert oder Grund behält ihn (der erste Grund bleibt). Der Grund steht
 ## am Eintrag, sobald das Fenster freigegeben ist (Regel 7); fertige Aufträge behalten ihr Ergebnis. Der Kern kann
 ## `nicht_ermittelt` vor dem Fensterende melden (Verdrängung, Regeldaten-Wechsel, Laden); die Freigabe wartet dann auf das Ende.
+## Beim Grund `regeldaten_geaendert` entfällt der Hauptwert des Fensters ([method haupt_entfaellt]): Der Kern baut sein Fenster beim
+## Laden mit Regelwechsel geschlossen neu auf und liefert für das Fenster keinen Hauptwert mehr.
 ## Ein unbekanntes Fenster streicht den Auftrag nur aus der Liste der Fensterdaten, ohne Fehler.
 func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) -> void:
 	if not NachweisEintrag.GRUENDE_KERN.has(grund):
@@ -586,12 +588,17 @@ func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) 
 	if fenster != null:
 		fenster.grund_ablegen(ohne_eingriff, grund)
 	_auftrag_erledigt(t_z, ohne_eingriff)
+	# Laden mit Regelwechsel (Story 028, GDD Regel 12, AC-59): Der Kern baut sein Fenster geschlossen neu auf (`_besuch_verdrahten`,
+	# `_laden_zeiten_uebernehmen`), auch beim Einspielen des Journals; es kommt kein Hauptwert mehr. Das Fenster endet ohne Hauptwert.
+	if grund == NachweisEintrag.GRUND_REGELDATEN_GEAENDERT:
+		haupt_entfaellt(t_z)
+		return
 	_freigabe_pruefen(fenster)
 
 
 ## Erklärt das Fenster [param t_z] für endgültig ohne Hauptwert (verdrängt, Zwischenstand fehlt, Regeldaten gewechselt), damit
-## die Freigabe nicht auf ein Ende wartet, das nie kommt. VERDRAHTUNG OFFEN: Der [NachweisPort] kennt diesen Aufruf nicht; Host
-## oder Kern (Stories 018 und 026) müssen ihn setzen, wo sie ein Fenster endgültig ohne Hauptwert verwerfen. Gibt frei, wenn
+## die Freigabe nicht auf ein Ende wartet, das nie kommt. Verdrahtet ist nur der Fall „Regeldaten geändert“ nach dem Laden (über [method kontrolle_nicht_ermittelt], Story 028); der
+## [NachweisPort] kennt diesen Aufruf nicht, den allgemeinen Fall (Stories 018 und 026) setzen Host oder Kern. Gibt frei, wenn
 ## alle Aufträge erledigt sind.
 func haupt_entfaellt(t_z: int) -> void:
 	var fenster: NachweisFenster = fenster_zu(t_z)
