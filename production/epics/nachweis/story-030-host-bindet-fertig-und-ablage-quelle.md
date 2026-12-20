@@ -92,4 +92,4 @@ Der Nachweis rechnet ein freigegebenes Fenster nur dann selbst fertig, wenn eine
 
 **Abweichung**: Die Fertig-Quelle liest die Flotte zum Zeitpunkt der Freigabe, das GDD verlangt den Stand am Fensterende. Beide fallen zusammen, wenn die Kontrollen vor dem Fensterende fertig sind; sonst kann ein Kauf zwischen Fensterende und Freigabe `n_c` und damit nur den Beitrag `c_wt` verschieben. Kein ADR-Nachtrag nötig; eine genaue Lösung bräuchte einen Wert, den der Nachweis am Fensterende festhält.
 
-**Befunde (Folgearbeit)**: Der Host bindet weder `Nachweis.fehler_setzen` (Warnung „kein FehlerPort gebunden“ beim ersten Fertigstellen) noch `Prognose.bk_min_setzen`.
+**Befunde (Folgearbeit)**: `Nachweis.fehler_setzen` bindet Story 031. `Prognose.bk_min_setzen` war schon gebunden (`HostStart._prognose_verdrahten`, prognose/020).

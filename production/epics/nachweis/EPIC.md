@@ -94,6 +94,7 @@ Keine.
 | 028 | Integration: Regeldaten geändert ergibt „Regeln geändert“ | Integration | Complete | ADR-0006, ADR-0002, ADR-0004 |
 | 029 | Determinismus und Architektur-Scan des Nachweises | Logic | Complete | ADR-0008, ADR-0005 |
 | 030 | Host bindet Fertig-Quelle und Prognose-Ablage des Nachweises | Integration | Complete | ADR-0005, ADR-0006 |
+| 031 | Host bindet den FehlerPort des Nachweises | Integration | Complete | ADR-0005, ADR-0003 |
 
 Die UI-Kriterien des GDD (AC-61 bis AC-72, dazu AC-74 zur Schließ-Folge und AC-69 zum Audio-Spion an der Liste) und TR-nachweis-013 gehören den Presentation-Epics Karte und Netzdarstellung sowie Zeitraffer, Rückkehr, Logbuch; für beide gibt es noch kein Epic, und das GDD verlangt vorher `/ux-design` für Rückkehr-Ansicht und Logbuch (UX-Flag). Die Kern-Kriterien, die das GDD nur nennt (Kern AC-17, 29, 35 bis 39, 63, 70, 72), prüft das Epic Simulationskern.
 

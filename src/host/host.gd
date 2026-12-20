@@ -614,6 +614,8 @@ func _nachweis_zieltabellen_binden(e: Ergebnis, nachweis: NachweisPort) -> void:
 	# Nachweis Story 030: Ohne diese beiden Quellen rechnet der Nachweis im Spiel kein Fenster fertig und liest keine Prognose.
 	echt.fertig_quelle_setzen(Callable(self, &"_nachweis_fertig_eingaben_lesen").bind(e))
 	echt.ablage_quelle_setzen(Callable(self, &"_nachweis_ablage_lesen").bind(e))
+	# Nachweis Story 031: Fehlaufrufe des Nachweises zählen am FehlerPort des Hauptverlaufs, nicht in einem eigenen Port.
+	echt.fehler_setzen(e.kern.fehler_port())
 
 
 # Eingaben zum Fertigstellen eines Fensters (Nachweis Story 015 und 030), je Freigabe frisch gelesen: `messpunkte_s` aus den

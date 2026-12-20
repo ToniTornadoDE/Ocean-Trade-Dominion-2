@@ -163,3 +163,31 @@ func test_fenster_mit_eingriff_wird_am_fensterende_fertig() -> void:
 	assert_bool(eintrag.fertig).is_true()
 	assert_str(String(eintrag.grund)).is_empty()
 	assert_int(eintrag.basis).is_greater_equal(1)
+
+
+# Nachweis Story 031 AC-1: Der Host bindet den FehlerPort des Hauptverlaufs an den Nachweis.
+func test_fehlerport_des_nachweises_ist_der_des_kerns() -> void:
+	var e: Host.Ergebnis = _start().start_ergebnis()
+
+	assert_bool(_nachweis.get(&"_fehler_gebunden")).is_true()
+	assert_object(_nachweis.get(&"_fehler")).is_same(e.kern.fehler_port())
+
+
+# Nachweis Story 031 AC-2: Ein Fehlaufruf des Nachweises (Schwellen fehlen beim Fertigstellen) zählt beim Kern.
+func test_fehlaufruf_des_nachweises_zaehlt_beim_kern() -> void:
+	var e: Host.Ergebnis = _start().start_ergebnis()
+	_nachweis.zwischenstand_angelegt(100, 1, null)
+	var k: Kommando = Kommando.new()
+	k.art = &"takt_setzen"
+	k.besitzer = SPIELER
+	k.eingriff_id = 1
+	k.nutzdaten = {"linie": 1, "stufe": 0}
+	_nachweis.kommando_angenommen(k, 1, 100, Wirkung.new(), null)
+	assert_object(_nachweis.eintrag_finden(1)).is_not_null()
+	_nachweis.schwellen_quelle_setzen(func() -> Array[int]: return [] as Array[int])
+	var vorher: int = e.kern.fehler_wert()
+
+	_nachweis.eintrag_fertigstellen(1, SCHRITT_S, 0, 0, [] as Array[int], 1)
+
+	assert_int(e.kern.fehler_wert()).is_greater(vorher)
+	assert_bool(_nachweis.eintrag_finden(1).fertig).is_false()
