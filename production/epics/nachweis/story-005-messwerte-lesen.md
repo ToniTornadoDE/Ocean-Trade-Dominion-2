@@ -1,12 +1,12 @@
 # Story 005: Messwerte eines Verlaufs mit `messwerte_lesen`
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean); 2026-12-20 umgesetzt, In Review
 
 ## Context
 
@@ -62,6 +62,7 @@ Der Nachweis misst Haupt- und Kontrollverlauf mit derselben Funktion. Sie liest 
 - `src/kern/nachweis/messwerte.gd` (neu)
 - `src/systeme/nachweis/nachweis_messung.gd` (neu, `messwerte_lesen`)
 - `tests/unit/nachweis/nachweis_messwerte_test.gd` (neu)
+- `tests/support/nachweis/nw_echtform.gd` (neu, Doubles in der Form von `SchiffeLesesicht` und `FrachtLesesicht`)
 
 ---
 
@@ -77,7 +78,7 @@ Der Nachweis misst Haupt- und Kontrollverlauf mit derselben Funktion. Sie liest 
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_messwerte_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_messwerte_test.gd`, 15 Fälle grün (2026-12-20)
 
 ---
 
@@ -85,3 +86,15 @@ Der Nachweis misst Haupt- und Kontrollverlauf mit derselben Funktion. Sie liest 
 
 - Depends on: `production/epics/wirtschaft/story-030-lesesicht-wert-kumuliert-und-testvektor-anteiliger-betrieb.md`, `production/epics/nachweis/story-002-testgeruest-nw1-und-doubles.md`
 - Unlocks: `production/epics/nachweis/story-008-fensterlebenslauf-und-hauptwert.md`, `production/epics/nachweis/story-010-formeln-fenster-delta-und-basis.md`
+
+---
+
+## Completion Notes
+
+- `NachweisMessung.messwerte_lesen(sichten, t_s)` (statisch, `class_name NachweisMessung`) und `Messwerte` (Kern). Zustandsschlüssel als eigene Namenskonstanten, weil der Architektur-Scan fremde Systemklassen verbietet.
+- **Fracht (GDD Regel 3 und Variablentabelle `fenster_delta` legen „auf den eigenen Linien“ fest):** `fracht_wartend_teu` = Summe von `FrachtLesesicht.linie_wartend(linie, richtung, hafen)` über die Linien des Besitzers 1 (aus `LiniennetzLesesicht.linien()`), beide Richtungen und alle `haefen()` der Fracht-Sicht. Ladung an Häfen ohne eigene Linie und auf Linien von Besitzer 2 zählt nicht; Welt-Ladung auf einer eigenen Linie zählt.
+- **Schiffe:** `SchiffeLesesicht.wartezeit_kai_s(besitzer)` nimmt keine Sekunde an und liest zur Laufzeit der Sicht. Liest sie nicht bei `t_s` (`gueltig_ab_s != t_s`) oder fehlt die Sicht, ist `wartezeit_zur_sekunde` falsch und `gueltig` falsch (der Nachweis schätzt nie). Das weicht von der GDD-Formel `wert_gueltig` ab, die nur Sättigung von `erloes` und `betrieb` prüft; Story 008 muss das beachten (Lesen bei Laufzeit = Messsekunde sicherstellen). Folgearbeit: `wartezeit_kai_s(besitzer, t)` mit Sekunde in der Schiffe-Lesesicht. Eine solche Story gibt es im Epic Schiffe nicht (Story 009 liefert die Formel `wartezeit_kai_s(b, t)` im Zähler, Story 030 nennt `wartezeit_kai_s(t)`, die Sicht hat sie nicht); keine Story angelegt.
+- Fehlt die Fracht- oder Liniennetz-Sicht, bleibt der Bestand 0 und `gueltig` unberührt (GDD prüft nur `erloes` und `betrieb`).
+- `Messwerte.teu_gueltig` trägt die Gültigkeit von `teu` getrennt (AC-4).
+- Tests nutzen für AC-1 die echte `WirtschaftLesesicht` (Betrieb 266 667 aus der Formel). `tests/support/nachweis/nw_echtform.gd` bildet Schiffe, Fracht und Liniennetz in der Form der echten Sichten; `nw1.gd` nur um Konstanten ergänzt.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Fracht auf den eigenen Linien laut GDD Regel 3, Wartezeit nur zur Messsekunde gültig, Betriebsformel gegen die echte Wirtschaftssicht, Besitzer-2-Fall, Fixture-Konstanten); behoben. Läufe vom Koordinator: unit/nachweis 18, integration/nachweis 31 Fälle, Scan Systeme 6 Fälle grün. Folgearbeit: SchiffeLesesicht.wartezeit_kai_s mit Sekunde (keine Story im Epic Schiffe).

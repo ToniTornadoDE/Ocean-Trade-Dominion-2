@@ -159,3 +159,24 @@ static func linien_von(besitzer: int) -> Array[int]:
 ## Ob die Region für den Besitzer erschlossen ist; Region R für Besitzer 1 nicht.
 static func erschlossen(besitzer: int, region: int) -> bool:
 	return not (besitzer == BESITZER_SPIELER and region == REGION_R)
+
+
+## Ergänzung für nachweis/005 (Messwerte lesen), nur Testwerte ohne GDD-Bezug außer AC-4 (Besitzer 2).
+## Erlöse von Besitzer 2 im selben Verlauf (GDD AC-4).
+const BEISPIEL_ERLOES_KI: int = 900_000
+## Wartezeit von Besitzer 2 in Schiffssekunden.
+const BEISPIEL_WARTEZEIT_KI_S: int = 99_999
+## Wartende TEU von Besitzer 2 beziehungsweise Welt-Ladung auf einer fremden Linie.
+const BEISPIEL_WARTEND_KI: int = 55
+## Linie von Besitzer 2 (keine Linie des Spielers).
+const LINIE_KI: int = 3
+## Hafen ohne Linie des Spielers.
+const HAFEN_OHNE_LINIE: int = 9
+## Eine Sekunde mitten in einer Periode (4 h).
+const SEKUNDE_MITTE_PERIODE_S: int = 14_400
+## Runde Testwerte für Summanden.
+const TESTWERT_KLEIN: int = 5
+const TESTWERT_GROSS: int = 1_000
+## Betriebskosten je Tag und Sekunden je Tag für die Betriebsformel (800 000 · 28 800 / 86 400).
+const SEKUNDEN_JE_TAG: int = 86_400
+
