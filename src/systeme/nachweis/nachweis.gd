@@ -85,6 +85,9 @@ var _ablage_quelle: Callable = Callable()
 var _fehler: FehlerPort = FehlerPort.new()
 ## Wahr, sobald der Host eine Meldestelle gebunden hat; sonst warnt das erste Fertigstellen einmal.
 var _fehler_gebunden: bool = false
+## Liefert die Eingaben zum Fertigstellen (`func() -> NachweisFertigstellen.FertigEingaben`); ist sie gebunden, rechnet jede Freigabe
+## das Fenster sofort fertig (Story 015). Ohne Quelle ruft der Host [method fenster_fertigstellen] selbst.
+var _fertig_quelle: Callable = Callable()
 ## Alle Einträge in Annahmereihenfolge.
 var _eintraege: Array[NachweisEintrag] = []
 ## `t_z` des Fensters, dessen Zwischenstand zuletzt angelegt wurde; -1 vor dem ersten.
@@ -204,6 +207,68 @@ func eintrag_fertigstellen(eingriff_id: int, laenge_s: int, ergebnis: int, erl_k
 	eintrag.vergleich = NachweisVergleich.vergleich(eintrag.sp, se, eintrag.hat_prognose)
 	eintrag.fuer_trefferquote = eintrag.hat_prognose
 	eintrag.fertig = true
+
+
+## Bindet die Quelle der Eingaben zum Fertigstellen ([param quelle] ist `func() -> NachweisFertigstellen.FertigEingaben`).
+func fertig_quelle_setzen(quelle: Callable) -> void:
+	_fertig_quelle = quelle
+
+
+## Rechnet das freigegebene Fenster [param t_z] einmal fertig (Story 015, GDD Regeln 7, 11 und 12): je Eingriff mit Platz
+## `ergebnis`, `basis`, `se`, `sp`, `vergleich`, `abstand` und `ursache`, bei k ≥ 2 die Zeilen Rest und „zusammen“, danach stehen
+## die Werte fest. Ein Eintrag mit `erl_ti_gueltig` falsch lautet „nicht ermittelt (Wert ungültig)“, weil seine `basis` sonst
+## geschätzt wäre. Wahr bei Wirkung; falsch, wenn das Fenster fehlt, nicht freigegeben, schon fertig oder ohne Hauptwert ist oder
+## Schwellen oder Stellschrauben fehlen (Fehler über den [FehlerPort]).
+func fenster_fertigstellen(t_z: int, eingaben: NachweisFertigstellen.FertigEingaben) -> bool:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster == null or eingaben == null or not fenster.freigegeben or fenster.fertig or fenster.haupt == null:
+		return false
+	var pm: Array[int] = schwellen_lesen()
+	if not NachweisFertigstellen.pm_gueltig(pm):
+		_fehler.melden(ART_SCHWELLEN_FEHLEN, t_z)
+		return false
+	if _stellschrauben == null:
+		_fehler.melden(NachweisFertigstellen.ART_STELLSCHRAUBEN_FEHLEN, t_z)
+		return false
+	var plaetze: Array[NachweisEintrag] = []
+	for eintrag: NachweisEintrag in _eintraege:
+		if eintrag.t_z == t_z and eintrag.platz:
+			plaetze.append(eintrag)
+	for eintrag: NachweisEintrag in _eintraege:
+		if eintrag.t_z == t_z:
+			eintrag.k = plaetze.size()
+	var einzelne: Array[Dictionary] = []
+	var teu_alle: bool = true
+	var platz_grund: StringName = NachweisEintrag.GRUND_KEIN
+	for eintrag: NachweisEintrag in plaetze:
+		var wert: Messwerte = fenster.kontrollwerte.get(eintrag.eingriff_id, null)
+		if wert == null:
+			var grund_platz: StringName = fenster.kontrollgruende.get(eintrag.eingriff_id, NachweisEintrag.GRUND_KEIN)
+			if grund_platz == NachweisEintrag.GRUND_KEIN:
+				# Dateninkonsistenz: Die Freigabe verlangt Wert oder Grund je Auftrag; der Eintrag lautet „nicht ermittelt“.
+				_fehler.melden(NachweisFertigstellen.ART_AUFTRAG_OHNE_WERT, eintrag.eingriff_id)
+				grund_platz = NachweisEintrag.GRUND_WERT_UNGUELTIG
+				if eintrag.grund == NachweisEintrag.GRUND_KEIN:
+					NachweisFertigstellen.nicht_ermittelt(eintrag, grund_platz)
+			if platz_grund == NachweisEintrag.GRUND_KEIN:
+				platz_grund = grund_platz
+			continue
+		var erg: Dictionary[StringName, int] = NachweisFertigstellen.ergebnisse_je_art(fenster.zwischen, fenster.haupt, wert, _fehler)
+		einzelne.append(erg)
+		teu_alle = teu_alle and wert.teu_gueltig
+		if eintrag.grund == NachweisEintrag.GRUND_KEIN:
+			_eintrag_rechnen(fenster, eintrag, wert, erg, eingaben)
+	if plaetze.size() >= 2:
+		var grund_zusammen: StringName = fenster.kontrollgruende.get(Kennungen.KEIN_EINGRIFF, NachweisEintrag.GRUND_KEIN)
+		if grund_zusammen == NachweisEintrag.GRUND_KEIN and not fenster.kontrollwerte.has(Kennungen.KEIN_EINGRIFF):
+			_fehler.melden(NachweisFertigstellen.ART_AUFTRAG_OHNE_WERT, Kennungen.KEIN_EINGRIFF)
+			grund_zusammen = NachweisEintrag.GRUND_WERT_UNGUELTIG
+		if grund_zusammen == NachweisEintrag.GRUND_KEIN and not fenster.wert_gueltig():
+			grund_zusammen = NachweisEintrag.GRUND_WERT_UNGUELTIG
+		var grund_rest: StringName = grund_zusammen if grund_zusammen != NachweisEintrag.GRUND_KEIN else platz_grund
+		NachweisFertigstellen.rest_rechnen(fenster, einzelne, teu_alle, grund_zusammen, grund_rest, eingaben, pm, _stellschrauben, _fehler)
+	fenster.fertig = true
+	return true
 
 
 ## Die Einträge in Annahmereihenfolge (Kopie der Liste, die Einträge selbst sind geteilt).
@@ -525,6 +590,8 @@ func _freigabe_pruefen(fenster: NachweisFenster) -> void:
 			eintrag.fuer_trefferquote = false
 	if not fenster.wert_gueltig():
 		_wert_ungueltig_setzen(fenster)
+	if _fertig_quelle.is_valid():
+		fenster_fertigstellen(fenster.t_z, _fertig_quelle.call() as NachweisFertigstellen.FertigEingaben)
 	fenster_begrenzen()
 
 
@@ -544,6 +611,20 @@ func fenster_begrenzen() -> void:
 		if aeltestes == null:
 			return
 		_fenster_verwerfen(aeltestes)
+
+
+# Rechnet einen Eintrag mit Platz und Wert fertig (Story 015): Festwerte über [method eintrag_fertigstellen], dazu Beiträge und Ursache.
+func _eintrag_rechnen(fenster: NachweisFenster, eintrag: NachweisEintrag, wert: Messwerte, erg: Dictionary[StringName, int],
+		eingaben: NachweisFertigstellen.FertigEingaben) -> void:
+	if not eintrag.erl_ti_gueltig:
+		NachweisFertigstellen.nicht_ermittelt(eintrag, NachweisEintrag.GRUND_WERT_UNGUELTIG)
+		return
+	var laenge: int = NachweisBasis.laenge_eingriff(fenster.haupt.t_s, eintrag.t_i, NachweisFertigstellen.laenge_max(fenster, fenster.haupt), _fehler)
+	var be: int = erg[NachweisErgebnis.ART_BETRIEBSERGEBNIS]
+	eintrag_fertigstellen(eintrag.eingriff_id, laenge, be, wert.erloes, eingaben.messpunkte_s, eingaben.bk_min)
+	var teu_gueltig: bool = fenster.zwischen.teu_gueltig and fenster.haupt.teu_gueltig and wert.teu_gueltig
+	eintrag.beitraege = NachweisFertigstellen.beitraege(fenster.zwischen, fenster.haupt, wert, erg, teu_gueltig, eingaben, _stellschrauben, _fehler)
+	eintrag.ursache = NachweisErklaerwert.ursache(eintrag.beitraege, be, eintrag.se, _stellschrauben.ursache_min_pm())
 
 
 # Setzt das Fenster auf Verworfen und entfernt es mit seinen Einträgen, Plänen und offenen Paaren der Fensterdaten.

@@ -30,6 +30,12 @@ var kontrollgruende: Dictionary[int, StringName] = {}
 var haupt_entfallen: bool = false
 ## Wahr, sobald alle Aufträge fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse sichtbar sind.
 var freigegeben: bool = false
+## Wahr, sobald die Ergebnisse gerechnet und festgeschrieben sind (Story 015); ein zweites Fertigstellen ändert nichts.
+var fertig: bool = false
+## Rest-Zeile „Zusammenspiel/Markt“ (nur bei k ≥ 2, sonst null); `grund` ≠ leer heißt „nicht ermittelt“.
+var rest: NachweisEintrag = null
+## Zeile „zusammen“ (`wert_haupt − wert_ohne_alle`, nur bei k ≥ 2, sonst null).
+var zusammen: NachweisEintrag = null
 ## Zustand aller Einträge des Fensters (Story 018, [enum NachweisZustand.Wert]). Invariante: Alle Einträge eines Fensters teilen
 ## ihn, weil jeder Übergang das ganze Fenster trifft (ADR-0015 Lücke 2a: `kontrolle_gestartet` meldet je Fenster). Doku-Abweichung zu
 ## TR-nachweis-006 („Zustandsautomat je Eintrag“): Der Automat läuft je Fenster, der Eintrag liest ihn nur. Er läuft nur vorwärts.

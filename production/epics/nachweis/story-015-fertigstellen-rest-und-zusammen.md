@@ -1,12 +1,12 @@
 # Story 015: Fertigstellen eines Fensters: Ergebnisse, Rest-Karte und „zusammen“
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -33,10 +33,10 @@ Sobald ein Fenster freigegeben ist (Story 009), rechnet der Nachweis einmal alle
 
 *Aus `design/gdd/nachweis.md` (AC-35, AC-39, AC-41, AC-43), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Rest-Karte (GDD AC-35).** GIVEN zwei Eingriffe mit Kontrollverlauf und Rest-Ebene 0, WHEN das Fenster fertig ist, THEN gibt es einen Rest-Eintrag mit Stufe 0, Betrag und der Zeile „zusammen“ hinter den Eingriffen. GIVEN genau ein Eingriff mit Kontrollverlauf, THEN gibt es weder Rest noch „zusammen“.
-- [ ] **AC-2 Zahlen mit Rest und „zusammen“ (GDD AC-39, Zahlenteil).** GIVEN E1 und E2 mit BE im Fenster Haupt 1 000 000, Kontrolle_1 990 000, Kontrolle_2 1 200 000, OhneAlle 1 000 000, THEN ist `ergebnis` E1 = +10 000, E2 = −200 000, Rest = +190 000 und „zusammen“ = 0 mit Stufe 0; beide Eingriffe behalten ihren eigenen Eintrag.
-- [ ] **AC-3 k = 1 an der Grenze (GDD AC-41).** GIVEN `eingriffe_nachweis_max` = 1 und zwei Maßnahmen, THEN gibt es keinen Rest, E2 lautet „nicht ermittelt (Grenze erreicht)“, und der Eintrag von E2 trägt die Angabe k = 1, damit der Satz sagen kann, dass seine Wirkung unbenannt bleibt.
-- [ ] **AC-4 Ergebnis 0 und Festschreiben (GDD AC-43).** GIVEN `ergebnis` = 0, THEN ist die Stufe 0, `ursache` = 0. Nach dem Fertigstellen ändern spätere Aufrufe (zweites Fertigstellen, geänderte Schwellen, neue Messwerte) keinen der festgeschriebenen Werte `sp`, `stufe_idx`, `ergebnis`, `basis`, `vergleich` und `ursache`.
+- [x] **AC-1 Rest-Karte (GDD AC-35).** GIVEN zwei Eingriffe mit Kontrollverlauf und Rest-Ebene 0, WHEN das Fenster fertig ist, THEN gibt es einen Rest-Eintrag mit Stufe 0, Betrag und der Zeile „zusammen“ hinter den Eingriffen. GIVEN genau ein Eingriff mit Kontrollverlauf, THEN gibt es weder Rest noch „zusammen“.
+- [x] **AC-2 Zahlen mit Rest und „zusammen“ (GDD AC-39, Zahlenteil).** GIVEN E1 und E2 mit BE im Fenster Haupt 1 000 000, Kontrolle_1 990 000, Kontrolle_2 1 200 000, OhneAlle 1 000 000, THEN ist `ergebnis` E1 = +10 000, E2 = −200 000, Rest = +190 000 und „zusammen“ = 0 mit Stufe 0; beide Eingriffe behalten ihren eigenen Eintrag.
+- [x] **AC-3 k = 1 an der Grenze (GDD AC-41).** GIVEN `eingriffe_nachweis_max` = 1 und zwei Maßnahmen, THEN gibt es keinen Rest, E2 lautet „nicht ermittelt (Grenze erreicht)“, und der Eintrag von E2 trägt die Angabe k = 1, damit der Satz sagen kann, dass seine Wirkung unbenannt bleibt.
+- [x] **AC-4 Ergebnis 0 und Festschreiben (GDD AC-43).** GIVEN `ergebnis` = 0, THEN ist die Stufe 0, `ursache` = 0. Nach dem Fertigstellen ändern spätere Aufrufe (zweites Fertigstellen, geänderte Schwellen, neue Messwerte) keinen der festgeschriebenen Werte `sp`, `stufe_idx`, `ergebnis`, `basis`, `vergleich` und `ursache`.
 
 ---
 
@@ -62,6 +62,7 @@ Sobald ein Fenster freigegeben ist (Story 009), rechnet der Nachweis einmal alle
 - `src/systeme/nachweis/nachweis_fenster.gd`
 - `src/systeme/nachweis/nachweis_fertigstellen.gd` (neu)
 - `tests/unit/nachweis/nachweis_fertigstellen_test.gd` (neu)
+- `src/systeme/nachweis/nachweis.gd` (`fenster_fertigstellen`, `fertig_quelle_setzen`), `nachweis_eintrag.gd` (`ursache`, `beitraege`, `k`)
 
 ---
 
@@ -77,7 +78,7 @@ Sobald ein Fenster freigegeben ist (Story 009), rechnet der Nachweis einmal alle
 **Required evidence**:
 - Logic: `tests/unit/nachweis/nachweis_fertigstellen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/nachweis/nachweis_fertigstellen_test.gd` (20 Fälle, grün); tests/unit/nachweis, tests/integration/nachweis, tests/unit/simulationskern und tests/unit/prognose grün.
 
 ---
 
@@ -85,3 +86,16 @@ Sobald ein Fenster freigegeben ist (Story 009), rechnet der Nachweis einmal alle
 
 - Depends on: `production/epics/nachweis/story-009-halt-nicht-ermittelt-und-freigabe.md`, `production/epics/nachweis/story-012-prognose-ablage-beim-fertigstellen.md`, `production/epics/nachweis/story-013-formel-erklaerwert-rang.md`, `production/epics/nachweis/story-014-wert-gueltig.md`
 - Unlocks: `production/epics/nachweis/story-016-satz-was-warum-und-zusaetze.md`, `production/epics/nachweis/story-020-lesesicht-des-nachweises.md`
+
+---
+
+## Completion Notes
+
+- AC-1: `test_zwei_eingriffe_geben_rest_und_zusammen`, `test_ein_eingriff_hat_weder_rest_noch_zusammen`. AC-2: `test_zahlen_mit_ruecknahme`. AC-3: `test_k_gleich_eins_an_der_grenze`. AC-4: `test_ergebnis_null_...`, `test_festwerte_aendern_sich_nicht_mehr`. GDD AC-28: `test_ungueltiges_teu_setzt_nur_c_teu_auf_null`.
+- Neu: `Nachweis.fenster_fertigstellen(t_z, eingaben)`; mit `fertig_quelle_setzen` rechnet jede Freigabe sofort. Rest und „zusammen“ liegen in `NachweisFenster.rest` und `.zusammen` (NachweisEintrag mit `kommando_art` rest/zusammen).
+- Entscheidung: `erl_ti_gueltig` falsch macht den Eintrag „nicht ermittelt (Wert ungültig)“ (sonst wäre `basis` geschätzt). Das ist strenger als die GDD-Formel `wert_gueltig` (nur t_z und t_ende); GDD-Klärung offen.
+- KONFLIKT GDD AC-28 (Entscheidung des Koordinators nötig): Die Formel `erklaerwert_rang` bildet `m = rund_div(erl_H + erl_X, teu_H + teu_X)` mit X = dem verglichenen Verlauf (bei E1 Kontrolle_1). Ist `teu` in Kontrolle_1 ungültig, fehlt eine Quelle von `m`. Umgesetzt: Rückfall `m = erloes_grund`. Damit bleibt `c_wz` unverändert (hängt nicht von `m` ab), `c_wt` aber ändert sich, sobald `erloes_grund` vom wahren `m` abweicht (Test: erloes_grund 7 000 gibt c_wt −14 000 statt −10 500). AC-28 („übrige Erklärwerte unverändert“) ist für `c_wt` nur mit einer der Lesarten erfüllbar: m aus dem gesättigten Wert rechnen (verfälscht, geschätzt) oder m aus nur dem Hauptverlauf bilden (weicht von der Formel ab). Das GDD ist unverändert.
+- Entscheidung: Fehlt ein Platz-Verlauf ohne Wert, lauten Rest und „zusammen“ „nicht ermittelt“ mit dessen Grund (Summe wäre unvollständig); Vorrang hat der Grund von OhneAlle.
+- Offen (Strenge): Die Regel zu `erl_ti_gueltig` ist strenger als die GDD-Formel `wert_gueltig`.
+- Offen: Host-Verdrahtung der Eingaben (`FertigEingaben`: Messpunkte, bk_min, erloes_grund, n_je_klasse/kosten_tag je Klasse) und von `haupt_entfaellt` (Fenster ohne Hauptwert werden nicht fertiggestellt); Persistenz (Stories 022/027).
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (AC-28-Test nur zufällig grün, neuer Bezeichner in nachweis.gd); behoben: pm_gueltig in nachweis_fertigstellen.gd, zusammen nur von OhneAlle abhängig, Dateninkonsistenz über FehlerPort, Tests erweitert (20 Fälle). GDD-Konflikt AC-28 für c_wt: Die Formel erklaerwert_rang bildet m aus Haupt und Kontrolle_X, ein ungültiges teu_X führt nach der Formel auf erloes_grund, c_wt ändert sich damit; umgesetzt ist die Formel, c_teu = 0 und c_wz unverändert sind belegt. Ein GDD-Nachtrag zu AC-28 ist offen (Entscheidung beim Nutzer). Eigene Läufe grün: unit und integration nachweis, unit simulationskern, unit prognose.

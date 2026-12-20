@@ -74,3 +74,11 @@ var vergleich: int = 9
 var abstand: int = 0
 ## Wahr, wenn der Eintrag für die Trefferquote zählt (nur mit Prognose).
 var fuer_trefferquote: bool = false
+## Dominanter Erklärwert (`ursache`, 0 bis 3: 0 keine, 1 teu, 2 wartezeit, 3 wartend), beim Fertigstellen festgeschrieben (Story 015).
+var ursache: int = 0
+## Beiträge `c_v` der drei Erklärwerte in der Reihenfolge teu, wartezeit, wartend; ein ungültiger Erklärwert steht auf 0 (GDD AC-28).
+## Leer, solange der Eintrag nicht fertig ist.
+var beitraege: Array[int] = []
+## Zahl der Eingriffe mit Kontrollverlauf im Fenster (Plätze), gesetzt beim Fertigstellen des Fensters (Story 015, GDD AC-41):
+## Bei k = 1 gibt es keinen Rest, und die Wirkung eines Eingriffs ohne Platz bleibt unbenannt. 0, solange nicht gesetzt.
+var k: int = 0
