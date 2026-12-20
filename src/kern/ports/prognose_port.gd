@@ -26,6 +26,19 @@ func anforderungen_verarbeiten(_kern: Kern) -> void:
 	return
 
 
+## Der Kern meldet, dass er [param kommando] angenommen hat (ADR-0006 §2 „Bestätigen“, ADR-0005 §7). Die Prognose gleicht
+## es gegen die Kandidaten des Laufs ab und startet bei offenen Kandidaten den neuen Lauf selbst. Schreibt nie in Log,
+## Journal oder Ereignisstrom. Der Standard tut nichts.
+func kommando_angenommen(_kommando: Kommando) -> void:
+	return
+
+
+## Der Kern ist nach Pausiert gegangen: Alle Läufe und ihre Forks fallen weg (ADR-0006 §2 „Verwerfen“). Der Standard tut
+## nichts.
+func pausiert() -> void:
+	return
+
+
 ## Wahr, solange Anforderungen auf das nächste Bild warten. Der Standard meldet keine.
 func anforderungen_offen() -> bool:
 	return false

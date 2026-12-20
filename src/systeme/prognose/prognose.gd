@@ -16,9 +16,9 @@
 class_name Prognose
 extends PrognosePort
 
-## Guardrail ADR-0006 §4: höchstens so viele Lauf-Forks zugleich (Basis-Fork und Kandidaten-Forks zusammen); ein neuer
-## Lauf verdrängt die ältesten. Daraus folgen höchstens `LAUF_FORKS_MAX - 1` Kandidaten je Lauf; sie müssen
-## `massnahmen_je_brennpunkt` (GDD Regel 2) einhalten, sonst wäre der Basis-Fork plus alle Kandidaten über der Grenze.
+## Guardrail ADR-0006 §4: höchstens so viele Lauf-Forks zugleich (Basis-Fork und Kandidaten-Forks zusammen). Nach GDD Regel 2
+## gibt es höchstens einen Lauf (jede Anforderung ersetzt den vorigen), die Grenze begrenzt also die Kandidaten je Lauf auf
+## `LAUF_FORKS_MAX - 1`; `massnahmen_je_brennpunkt` hält sie ein, sonst wäre der Basis-Fork plus alle Kandidaten darüber.
 const LAUF_FORKS_MAX: int = 4
 ## Anforderungen, die ein Bild verarbeitet (ADR-0006 §2, Zeitregel: Forks entstehen im Bild; Budget folgt mit Story 012).
 const ANFORDERUNGEN_JE_BILD: int = 1
@@ -32,6 +32,10 @@ const SCHLUESSEL_WIRTSCHAFT: StringName = &"wirtschaft"
 ## `bk_min` aus dem GDD (prognose.md, Formel `basis_m`, Start 800 000), nur als Rückfall, solange der Host den Wert aus den
 ## Weltdaten nicht über [method bk_min_setzen] liefert; [method lesesicht] und der Rechner warnen dann einmal.
 const BK_MIN_RUECKFALL: int = 800_000
+## Anlass „Katalog neu lesen“ (Entscheidungs-Oberfläche Regel 15): Nur er kann der Sonderfall „doppelter Neustart“ sein.
+const ANLASS_KATALOG_NEU: StringName = &"katalog_neu"
+## Anlass des Laufs, den die Prognose nach dem Bestätigen selbst startet (kein Anlass einer Oberfläche).
+const ANLASS_BESTAETIGT: StringName = &"bestaetigt"
 
 
 ## Eine eingereihte Anforderung.
@@ -40,6 +44,8 @@ class Anforderung extends RefCounted:
 	var quelle: StringName = &""
 	var kandidaten: Array[Kommando] = []
 	var anlass: StringName = &""
+	## Wahr, wenn die Prognose den Lauf nach dem Bestätigen selbst gestartet hat (Sonderfall „doppelter Neustart“).
+	var selbst_gestartet: bool = false
 
 
 ## Ein verarbeiteter Lauf: Basis-Fork, Kandidaten-Forks, Adapter und die Daten der Anforderung.
@@ -48,6 +54,8 @@ class Lauf extends RefCounted:
 	var quelle: StringName = &""
 	var kandidaten: Array[Kommando] = []
 	var anlass: StringName = &""
+	## Wahr, wenn die Prognose den Lauf nach dem Bestätigen selbst gestartet hat.
+	var selbst_gestartet: bool = false
 	## Der Basis-Fork: dieselbe Lage ohne Kandidatenkommando.
 	var fork: KernFork = null
 	## Je Kandidat (gleicher Index wie [member kandidaten]) sein Fork mit dem Kandidatenkommando in der Startsekunde.
@@ -207,15 +215,27 @@ func rechner() -> RechenPlaner.PrognoseRechner:
 	return _rechner
 
 
-## Fordert einen Lauf an. Die Nummer wird immer vergeben (ADR-0006 §2). Zuerst filtert [PrognoseKandidaten] die
-## gelieferten Kandidaten (ohne Prognose verwerfen, auf `massnahmen_je_brennpunkt` begrenzen); bleibt keiner übrig, gibt
-## es weder Anforderung noch Fork noch Lauf. Die neue Anforderung ersetzt eine noch wartende (GDD Regel 2). Die Prognose prüft die Kandidaten nie selbst (GDD Regel 1).
+## Fordert einen Lauf an. Zuerst filtert [PrognoseKandidaten] die gelieferten Kandidaten (ohne Prognose verwerfen, auf
+## `massnahmen_je_brennpunkt` begrenzen). Sonderfall „doppelter Neustart“ (ADR-0006 §2): Ein [constant ANLASS_KATALOG_NEU]
+## mit derselben gefilterten Liste wie der Lauf, den die Prognose nach dem Bestätigen selbst gestartet hat (laufend oder
+## wartend), vergibt keine Nummer, reiht nichts ein und gibt dessen Nummer zurück. Sonst wird die Nummer immer vergeben
+## (ADR-0006 §2). Bleibt nach dem Filtern kein Kandidat übrig, gibt es weder Anforderung noch Fork noch Lauf. Jede
+## Anforderung ersetzt den laufenden und den wartenden Lauf samt Forks (GDD Regel 2: höchstens ein Lauf); die Oberfläche
+## zeigt dann eine andere Lage, der alte Lauf wäre veraltet. Die Prognose prüft die Kandidaten nie selbst (GDD Regel 1).
 func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: StringName) -> int:
 	assert(MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG + 1 <= LAUF_FORKS_MAX,
 			"massnahmen_je_brennpunkt + 1 Forks dürfen LAUF_FORKS_MAX (ADR-0006 §4) nicht übersteigen")
+	var rechnet: Array[Kommando] = PrognoseKandidaten.filtern(kandidaten, MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG)
+	if anlass == ANLASS_KATALOG_NEU and not rechnet.is_empty():
+		var selbst: int = _selbst_gestartete_nummer(rechnet)
+		if selbst > 0:
+			return selbst
 	var nummer: int = _naechste_nummer
 	_naechste_nummer += 1
 	_letzte_nummer = nummer
+	# Jede Anforderung ersetzt den laufenden und den wartenden Lauf (GDD Regel 2), auch ohne verdrahtete Messung.
+	_warteschlange.clear()
+	_laeufe.clear()
 	if not messung_bereit():
 		# Ohne Einstellungen und Wert-Quelle gibt es nichts zu messen: Der Lauf startet nicht, die Sicht bleibt Ruht
 		# (der GDD kennt nur fünf Zustände; „Rechnet“ ohne Aussicht auf Stufen wäre falsch). Story 020 verdrahtet es.
@@ -223,7 +243,6 @@ func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: Str
 			_ohne_messung_gewarnt = true
 			push_warning("Prognose: Messung nicht verdrahtet (einstellungen_setzen, messung_verdrahten), kein Lauf")
 		return nummer
-	var rechnet: Array[Kommando] = PrognoseKandidaten.filtern(kandidaten, MASSNAHMEN_JE_BRENNPUNKT_VORLAEUFIG)
 	if rechnet.is_empty():
 		return nummer
 	var a: Anforderung = Anforderung.new()
@@ -231,11 +250,94 @@ func lauf_anfordern(quelle: StringName, kandidaten: Array[Kommando], anlass: Str
 	a.quelle = quelle
 	a.kandidaten = rechnet
 	a.anlass = anlass
-	# GDD Regel 2, höchstens ein Lauf: Eine noch wartende Anforderung weicht der neuen. Laufende Läufe zu ersetzen
-	# ist Story 011.
-	_warteschlange.clear()
 	_warteschlange.append(a)
 	return a.nummer
+
+
+## Meldung des Kerns, dass er [param kommando] angenommen hat (ADR-0006 §2 „Bestätigen“; Aufruf nach der Wirkung, vom Kern
+## aus dem Haken des Laufs). Trifft das Kommando einen Kandidaten des aktuellen Laufs (Art, Besitzer 1 und alle Werte des
+## Kandidaten in `nutzdaten`, etwa Ziel und neuer Wert), fällt der Lauf weg, und sind noch Kandidaten offen, vergibt die
+## Prognose die nächste Nummer und reiht den neuen Lauf mit den offenen Kandidaten ein (Start im nächsten Bild, mit dem
+## Stand dann). Ist keiner offen, geht der Lauf nach Ruht, ohne neue Nummer. Trifft es keinen, ändert sich nichts. Die
+## Prognose schreibt dabei nichts in Log, Journal oder Ereignisstrom. Den Abschluss für den angenommenen Kandidaten baut
+## Story 013.
+func kommando_angenommen(kommando: Kommando) -> void:
+	if kommando == null or kommando.besitzer != BESITZER or not messung_bereit():
+		return
+	var aktuell: Array[Kommando] = []
+	var quelle: StringName = &""
+	var lauf: Lauf = juengster_lauf()
+	if not _warteschlange.is_empty():
+		var wartend: Anforderung = _warteschlange.back()
+		aktuell = wartend.kandidaten
+		quelle = wartend.quelle
+	elif lauf != null and lauf.nummer == _letzte_nummer:
+		aktuell = lauf.kandidaten
+		quelle = lauf.quelle
+	var treffer: int = -1
+	for i: int in aktuell.size():
+		if _trifft(aktuell[i], kommando):
+			treffer = i
+			break
+	if treffer < 0:
+		return
+	var offen: Array[Kommando] = aktuell.duplicate()
+	offen.remove_at(treffer)
+	_warteschlange.clear()
+	_laeufe.clear()
+	if offen.is_empty():
+		return
+	var a: Anforderung = Anforderung.new()
+	a.nummer = _naechste_nummer
+	_naechste_nummer += 1
+	_letzte_nummer = a.nummer
+	a.quelle = quelle
+	a.kandidaten = offen
+	a.anlass = ANLASS_BESTAETIGT
+	a.selbst_gestartet = true
+	_warteschlange.append(a)
+
+
+## Der Kern ist nach Pausiert gegangen (ADR-0006 §2 „Verwerfen“): Alle Läufe und ihre Forks fallen weg. Eine wartende
+## Anforderung bleibt (in Wartet ändert Pausiert nichts); Abschlüsse enden mit Story 014.
+func pausiert() -> void:
+	_laeufe.clear()
+
+
+# Nummer des selbst gestarteten Laufs (wartend, sonst der jüngste Lauf), dessen Kandidatenliste gleich [param liste] ist;
+# 0 ohne Treffer.
+func _selbst_gestartete_nummer(liste: Array[Kommando]) -> int:
+	if not _warteschlange.is_empty():
+		var a: Anforderung = _warteschlange.back()
+		if a.selbst_gestartet and _listen_gleich(a.kandidaten, liste):
+			return a.nummer
+		return 0
+	var lauf: Lauf = juengster_lauf()
+	if lauf != null and lauf.nummer == _letzte_nummer and lauf.selbst_gestartet \
+			and _listen_gleich(lauf.kandidaten, liste):
+		return lauf.nummer
+	return 0
+
+
+# Gleiche Kommandos in gleicher Reihenfolge: Art, Besitzer und `nutzdaten` (nach Wert, nicht nach Objekt).
+static func _listen_gleich(a: Array[Kommando], b: Array[Kommando]) -> bool:
+	if a.size() != b.size():
+		return false
+	for i: int in a.size():
+		if a[i].art != b[i].art or a[i].besitzer != b[i].besitzer or a[i].nutzdaten != b[i].nutzdaten:
+			return false
+	return true
+
+
+# Trifft das angenommene Kommando den Kandidaten? Gleiche Art und Besitzer, und jeder Wert des Kandidaten steht gleich im
+# angenommenen Kommando (der Kern ergänzt dessen `nutzdaten` um eigene Schlüssel).
+static func _trifft(kandidat: Kommando, angenommen: Kommando) -> bool:
+	if kandidat.art != angenommen.art or kandidat.besitzer != angenommen.besitzer:
+		return false
+	for schluessel: Variant in kandidat.nutzdaten:
+		if not angenommen.nutzdaten.has(schluessel) or angenommen.nutzdaten[schluessel] != kandidat.nutzdaten[schluessel]:
+			return false
+	return true
 
 
 ## Verwirft Warteschlange und Läufe; die Nummer des Zählers bleibt unberührt.
@@ -269,6 +371,7 @@ func rueckfall() -> void:
 	a.quelle = lauf.quelle
 	a.kandidaten = lauf.kandidaten
 	a.anlass = lauf.anlass
+	a.selbst_gestartet = lauf.selbst_gestartet
 	_warteschlange.append(a)
 
 
@@ -288,6 +391,8 @@ func anforderungen_verarbeiten(kern: Kern) -> void:
 			return
 		_warteschlange.remove_at(0)
 		_laeufe.append(lauf)
+		# Sicherheitsnetz für ADR-0006 §4: Mit höchstens einem Lauf (Regel 2) greift die Schleife nie; sie hielte die Obergrenze
+		# von LAUF_FORKS_MAX Lauf-Forks auch dann, wenn mehrere Läufe nebeneinander stünden.
 		while _laeufe.size() > 1 and _lauf_forks() > LAUF_FORKS_MAX:
 			_laeufe.remove_at(0)
 
@@ -304,6 +409,7 @@ func _lauf_anlegen(kern: Kern, a: Anforderung, start_s: int, seed_wert: int) -> 
 	lauf.quelle = a.quelle
 	lauf.kandidaten = a.kandidaten
 	lauf.anlass = a.anlass
+	lauf.selbst_gestartet = a.selbst_gestartet
 	lauf.fork = basis
 	lauf.start_s = start_s
 	lauf.seed = seed_wert

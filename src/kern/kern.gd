@@ -295,6 +295,7 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 		return
 	if not sichtbar:
 		if _zustand.verstecken():
+			_prognose_pausiert()
 			_sichern()
 		return
 	if _zustand.zustand() != KernZustand.PAUSIERT:
@@ -590,6 +591,9 @@ func bild() -> void:
 		return
 	var zustand: StringName = _zustand.zustand()
 	if zustand != KernZustand.LIVE and zustand != KernZustand.NACHHOLEN:
+		# Auffangnetz für Wege nach Pausiert, die keinen eigenen Aufruf haben (zum Beispiel „Sichern hängt“ der Frist).
+		if zustand == KernZustand.PAUSIERT:
+			_prognose_pausiert()
 		return
 	_maschine_bauen()
 	if prognose != null and zustand == KernZustand.LIVE:
@@ -598,6 +602,17 @@ func bild() -> void:
 			_rechen_planer.prognose_setzen(prognose.rechner())
 		prognose.anforderungen_verarbeiten(self)
 	_rechen_planer.durchlauf(zustand, _tab_sichtbar)
+
+
+# Der Port der Prognose für die Meldungen des [ZwischenstandAblauf]; null ohne Prognose.
+func _prognose_port() -> PrognosePort:
+	return prognose
+
+
+# Meldet der Prognose, dass der Kern pausiert: Alle ihre Forks fallen weg (ADR-0006 §2 „Verwerfen“). Wiederholt rufbar.
+func _prognose_pausiert() -> void:
+	if prognose != null:
+		prognose.pausiert()
 
 
 ## Zahl der Ereignisse, die die letzte [method bild]-Scheibe gerechnet hat (host/012 AC-B1). Ein Bild ohne
@@ -755,6 +770,7 @@ func woanders_geoeffnet() -> bool:
 # In Laden ohne Wirkung auf den Zustand: dort schreibt der Kern nichts; der Grund meldet das Laden (L11).
 func _auf_woanders() -> void:
 	if _zustand.sichern_haengt():
+		_prognose_pausiert()
 		_status.grund = GRUND_WOANDERS
 
 
@@ -768,6 +784,7 @@ func _woanders_sperren() -> bool:
 	if _zustand.zustand() == KernZustand.LADEN:
 		_zustand.geladen()
 	if _zustand.sichern_haengt():
+		_prognose_pausiert()
 		_status.grund = GRUND_WOANDERS
 	return true
 
@@ -1369,6 +1386,10 @@ func _besuch_verdrahten() -> void:
 			_fenster, _fenster_max_s)
 	_zwischenstand.frist_anbinden(_journal_frist)
 	_zwischenstand.planer_anbinden(_kontroll_planer)
+	# Prognose Story 011: Das Bestätigen eines Kandidaten erreicht die Prognose über den Port (die Quelle liest `prognose`
+	# bei jeder Meldung, der Host setzt das Feld auch nach dem Bau). Methoden-Callable statt Lambda: Ein Lambda mit `self`
+	# hielte den Kern stark und bildete mit `_zwischenstand` einen Zyklus; die Methoden-Callable trägt nur die Objekt-ID.
+	_zwischenstand.prognose_anbinden(_prognose_port)
 
 
 # true, solange ein Schreiben auf Bestätigung wartet oder „Sichern hängt“ gilt: dann rechnet der Kern nicht.

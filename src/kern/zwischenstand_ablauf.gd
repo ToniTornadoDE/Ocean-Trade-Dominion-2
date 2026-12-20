@@ -27,6 +27,7 @@ var _nachweis: NachweisPort
 var _sichten: LesesichtRegister
 var _besuch: Besuch
 var _fenster: Fenster
+var _prognose_quelle: Callable
 var _max_s: int
 var _letzte_grenze_s: int = -1
 var _frist: JournalFrist = null
@@ -107,9 +108,26 @@ func senden(kommando: Kommando, uhr_s: int) -> PruefErgebnis:
 	return ergebnis
 
 
+## Bindet die Prognose (Prognose Story 011): [param quelle] (`func() -> PrognosePort`) liefert den Port des Kerns zum
+## Zeitpunkt der Meldung, null heißt ohne Prognose. Der Ablauf meldet ihr jedes Spielerkommando, das gewirkt hat
+## ([method PrognosePort.kommando_angenommen]); der Kern ruft den Host nie, die Prognose liegt hinter dem Port.
+func prognose_anbinden(quelle: Callable) -> void:
+	_prognose_quelle = quelle
+
+
+# Meldet der Prognose ein angenommenes Spielerkommando (ADR-0006 §2 „Bestätigen“); mit Kopie, damit sie nichts verändert.
+func _prognose_melden(kommando: Kommando) -> void:
+	if not _prognose_quelle.is_valid() or kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
+		return
+	var port: PrognosePort = _prognose_quelle.call() as PrognosePort
+	if port != null:
+		port.kommando_angenommen(KommandoLog.kopiere_kommando(kommando))
+
+
 # Schritt 5: Haken des Laufs nach der Wirkung eines Kommandos. Meldet Spielerkommandos dem Nachweis (Kopie,
 # Log-Index, Zeit, Wirkung) und legt die zurückgegebenen Aufträge in die Verwaltung.
 func _angenommen_melden(kommando: Kommando, log_index: int, zeit: int, wirkung: Wirkung) -> void:
+	_prognose_melden(kommando)
 	if _nachweis == null or kommando.besitzer != KommandoDienst.BESITZER_SPIELER:
 		return
 	var auftraege: Array[KontrollAuftrag] = _nachweis.kommando_angenommen(

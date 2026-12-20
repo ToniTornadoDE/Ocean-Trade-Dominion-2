@@ -77,14 +77,10 @@ func test_drei_anforderungen_ergeben_je_zwei_forks_ueber_drei_bilder_vor_der_hau
 	p.lauf_anfordern(&"grundsaetze", _kandidaten(), &"zurueck")
 	_a.kern.bild()
 	assert_int(p.forks_angelegt()).is_equal(6)
-	var nummern: Array[int] = []
-	var quellen: Array[StringName] = []
-	for lauf: Prognose.Lauf in p.laeufe():
-		nummern.append(lauf.nummer)
-		quellen.append(lauf.quelle)
-	# Der Kandidat dieses Tests hat keine Nutzdaten und fällt im Fork durch: je Lauf lebt nur der Basis-Fork.
-	assert_array(nummern).is_equal([1, 2, 3] as Array[int])
-	assert_array(quellen).is_equal([&"brennpunkt", &"linie", &"grundsaetze"] as Array[StringName])
+	# Höchstens ein Lauf (GDD Regel 2, Story 011): Jede Anforderung ersetzt den Lauf der vorigen; es bleibt der letzte.
+	assert_int(p.laeufe().size()).is_equal(1)
+	assert_int(p.laeufe()[0].nummer).is_equal(3)
+	assert_str(String(p.laeufe()[0].quelle)).is_equal("grundsaetze")
 	assert_bool(p.anforderungen_offen()).is_false()
 
 
@@ -190,21 +186,19 @@ func test_fork_adapter_sind_ueber_dem_fork_register_verdrahtet() -> void:
 
 
 # Guardrail ADR-0006 §4: höchstens 4 Lauf-Forks zugleich; der älteste weicht.
-func test_hoechstens_vier_lauf_forks() -> void:
+func test_wiederholte_anforderungen_lassen_hoechstens_einen_lauf_mit_hoechstens_vier_forks() -> void:
 	var p: Prognose = _prognose()
 	for i: int in 6:
 		_rueckstand_schaffen()
 		p.lauf_anfordern(&"brennpunkt", _kandidaten(), &"wahl")
 		_a.kern.bild()
-	# Die Kandidaten dieses Tests haben keine Nutzdaten und werden im Fork abgelehnt: je Lauf lebt nur der Basis-Fork,
-	# 4 Läufe bleiben, der älteste weicht.
-	assert_int(p.laeufe().size()).is_equal(Prognose.LAUF_FORKS_MAX)
-	assert_int(p.laeufe()[0].nummer).is_equal(3)
+	# Höchstens ein Lauf (Story 011): Jede Anforderung ersetzt den vorigen, die Grenze von 4 Forks bleibt unterschritten.
+	assert_int(p.laeufe().size()).is_equal(1)
+	assert_int(p.laeufe()[0].nummer).is_equal(6)
 
 
-# Wie oben, aber mit angenommenen Kandidaten: Jeder Lauf hat Basis- und Kandidaten-Fork (2), also bleiben bei
-# höchstens 4 Lauf-Forks nur die zwei jüngsten Läufe.
-func test_hoechstens_vier_lauf_forks_mit_angenommenen_kandidaten() -> void:
+# Wie oben, aber mit angenommenen Kandidaten: Der Lauf hat Basis- und Kandidaten-Fork (2) und ist der einzige.
+func test_ein_lauf_mit_angenommenen_kandidaten_haelt_die_fork_obergrenze() -> void:
 	var p: Prognose = _prognose()
 	for i: int in 6:
 		_rueckstand_schaffen()
@@ -215,9 +209,27 @@ func test_hoechstens_vier_lauf_forks_mit_angenommenen_kandidaten() -> void:
 		k.nutzdaten[Liniennetz.NUTZ_STUFE] = 2
 		p.lauf_anfordern(&"brennpunkt", [k] as Array[Kommando], &"wahl")
 		_a.kern.bild()
-	assert_int(p.laeufe().size()).is_equal(2)
-	assert_int(p.laeufe()[0].nummer).is_equal(5)
-	assert_int(p.laeufe()[1].nummer).is_equal(6)
+	assert_int(p.laeufe().size()).is_equal(1)
+	assert_int(p.laeufe()[0].nummer).is_equal(6)
+
+
+# Guardrail ADR-0006 §4 direkt: Mehr Kandidaten als `massnahmen_je_brennpunkt` ergeben höchstens `LAUF_FORKS_MAX` Forks.
+func test_mehr_kandidaten_als_erlaubt_bleiben_unter_der_fork_obergrenze() -> void:
+	var p: Prognose = _prognose()
+	var k: Array[Kommando] = []
+	for stufe: int in [0, 1, 2, 3, 4, 5]:
+		var kommando: Kommando = Kommando.new()
+		kommando.art = Liniennetz.ART_TAKT_SETZEN
+		kommando.besitzer = SPIELER
+		kommando.nutzdaten[Liniennetz.NUTZ_LINIE] = EchterKernAufbau.LINIE
+		kommando.nutzdaten[Liniennetz.NUTZ_STUFE] = stufe
+		k.append(kommando)
+	_rueckstand_schaffen()
+	p.lauf_anfordern(&"brennpunkt", k, &"oeffnen")
+	_a.kern.bild()
+	assert_int(p.laeufe().size()).is_equal(1)
+	assert_int(p.laeufe()[0].kandidaten.size()).is_equal(Prognose.LAUF_FORKS_MAX - 1)
+	assert_int(p.laeufe()[0].aktive_forks().size()).is_less_equal(Prognose.LAUF_FORKS_MAX)
 
 
 # lauf_verwerfen leert die Läufe und die Warteschlange und vergibt keine Nummer.

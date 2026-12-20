@@ -1,12 +1,12 @@
 # Story 011: Neustart, Verwerfen und Anforderungsnummer
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-19 (umgesetzt, In Review)
 
 ## Context
 
@@ -55,8 +55,11 @@ Es gibt höchstens einen sichtbaren Lauf. Eine neue Anforderung ersetzt ihn, Sch
 ## Files
 
 - `src/systeme/prognose/prognose.gd`
-- `src/kern/kern.gd` (Meldung der Annahme an die Prognose, falls noch kein Weg besteht)
-- `tests/unit/prognose/prognose_neustart_nummer_test.gd` (neu)
+- `src/kern/ports/prognose_port.gd` (neu: `kommando_angenommen`, `pausiert`), `src/kern/zwischenstand_ablauf.gd` (`prognose_anbinden`, Meldung nach der Wirkung)
+- `src/kern/kern.gd` (Anschluss: `prognose_anbinden` beim Bau des Ablaufs, `_prognose_pausiert()`)
+- `tests/unit/prognose/prognose_neustart_nummer_test.gd` (neu, ohne Kern)
+- `tests/integration/prognose/prognose_neustart_kern_test.gd` (neu, echter Kern)
+- `tests/integration/prognose/prognose_huelle_fork_leser_test.gd` (drei Tests auf „höchstens ein Lauf“ umgestellt, ein Test zur Fork-Obergrenze neu)
 
 ---
 
@@ -70,9 +73,9 @@ Es gibt höchstens einen sichtbaren Lauf. Eine neue Anforderung ersetzt ihn, Sch
 
 **Story Type**: Logic
 **Required evidence**:
-- Logic: `tests/unit/prognose/prognose_neustart_nummer_test.gd` — must exist and pass
+- Logic: `tests/unit/prognose/prognose_neustart_nummer_test.gd` und `tests/integration/prognose/prognose_neustart_kern_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] beide Dateien bestehen
 
 ---
 
@@ -85,3 +88,17 @@ Es gibt höchstens einen sichtbaren Lauf. Eine neue Anforderung ersetzt ihn, Sch
 ## Hinweis aus Story 008
 
 Schon umgesetzt: `lauf_anfordern` ersetzt eine noch wartende (unverarbeitete) Anforderung. Hier bleibt das Ersetzen eines laufenden Laufs (GDD Regel 2, ADR-0006 §2).
+
+---
+
+## Completion Notes
+
+- Prognose: `lauf_anfordern` filtert zuerst, unterdrückt `&"katalog_neu"` mit gleicher gefilterter Liste wie der selbst gestartete Lauf (gibt dessen Nummer zurück) und ersetzt sonst Lauf und wartende Anforderung. `kommando_angenommen(kommando)` gleicht gegen die Kandidaten ab (Art, Besitzer 1, alle `nutzdaten` des Kandidaten gleich), vergibt die nächste Nummer und reiht die offenen Kandidaten ein; ohne offene Kandidaten Ruht ohne neue Nummer. `pausiert()` verwirft die Läufe (eine wartende Anforderung bleibt).
+- Anschluss: `ZwischenstandAblauf.prognose_anbinden(Callable)` meldet jedes gewirkte Spielerkommando (im Haken nach der Wirkung) per Kopie an `PrognosePort.kommando_angenommen`.
+- Kern-Anschluss: `Kern` bindet `prognose_anbinden` beim Bau des Ablaufs und ruft `prognose.pausiert()` in `sichtbarkeit_setzen` (nach `verstecken()`), in `_auf_woanders`, `_woanders_sperren` und als Auffangnetz in `bild()` bei Zustand Pausiert (deckt „Sichern hängt“ der Frist). Der Test für Pausiert läuft über `sichtbarkeit_setzen(false)`.
+- Story 013 baut den Abschluss aus den Forks des Laufs; `kommando_angenommen` verwirft den Lauf heute sofort. Story 013 muss die Forks vorher übernehmen.
+- Lauf ersetzen: Auch eine Anforderung ohne Kandidaten nach dem Filtern verwirft Lauf und wartende Anforderung (die Oberfläche zeigt eine andere Lage).
+- Verdrängung älterer Läufe: Durch GDD Regel 2 (höchstens ein Lauf) entfällt sie. Die Schleife in `anforderungen_verarbeiten` bleibt als Sicherheitsnetz für die Obergrenze `LAUF_FORKS_MAX` (ADR-0006 §4); die Obergrenze belegt `test_mehr_kandidaten_als_erlaubt_bleiben_unter_der_fork_obergrenze`.
+- Review-Behebungen: Die Quelle des Kerns ist eine Methoden-Callable statt eines Lambdas (kein Zyklus Kern, Zwischenstand; `test_freigegebener_kern_bleibt_nicht_ueber_den_zwischenstand_am_leben` schlägt mit dem Lambda fehl). Die Anforderung räumt alte Läufe auch ohne verdrahtete Messung (`test_anforderung_ohne_verdrahtete_messung_raeumt_den_alten_lauf`). Das Auffangnetz in `bild()` belegt `test_pausiert_ueber_sichern_haengt_verwirft_die_laeufe_im_naechsten_bild`.
+- Entscheidungen des Koordinators: Pausiert bei `_auf_woanders` und `_woanders_sperren` mit `sichern_haengt` bleibt. `&"katalog_neu"` wird auch bei einem fertigen selbst gestarteten Lauf mit gleicher Liste unterdrückt (ADR-0006 §2, Ausnahme). `PrognosePort.kommando_angenommen` ist eine Benachrichtigung; das Routing des Kommandos bleibt beim `KommandoPort`.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review APPROVE mit ADVISORY-Befunden (RefCounted-Zyklus über das Lambda, Räumen vor der Messungsprüfung, Auffangnetz ohne Test, Obergrenze nicht mehr belegt); alle behoben. Volle Suite vor dem Commit grün: 4100 Fälle, 0 Fehler, 0 Failures.
