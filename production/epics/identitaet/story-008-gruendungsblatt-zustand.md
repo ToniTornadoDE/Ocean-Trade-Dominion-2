@@ -98,15 +98,15 @@ Bisher steht für das Gründungsblatt im Einstieg nur ein Platzhalter (`Verteilu
 
 ## Completion Notes (2026-12-20, In Review)
 
-- `bauen(regeldaten: IdentitaetRegeldaten, welt: WeltLeser, hausfarben, name_max, ki_vergleichsformen)`: weicht von der ADR-0014-Signatur (`regeln: Regeldaten`) ab, weil `Regeldaten.abschnitt(&"identitaet")` heute `null` liefert; Schlüsselliste und Hafen stehen in `IdentitaetRegeldaten`.
+- `bauen(regeldaten: IdentitaetRegeldaten, welt: WeltLeser, hausfarben, name_max, ki_vergleichsformen)`: wich von der ADR-0014-Signatur (`regeln: Regeldaten`) ab, weil `Regeldaten.abschnitt(&"identitaet")` heute `null` liefert; Schlüsselliste und Hafen stehen in `IdentitaetRegeldaten`. ADR-0014 nachgezogen am 2026-12-20 (Nachtrag, vom Nutzer freigegeben, Option A); die Signatur ist jetzt die der ADR.
 - Texte: flache Tabelle `gruendungsblatt_texte.json` (Textschlüssel -> Text, inkl. Farbnamen und `hafen.hamburg`), da es noch keine allgemeine Texttabelle gibt.
 - Der Zustand erhält zusätzlich `UnicodeTabellen` (Host lädt sie, Story 010).
 - Der erste Hinweis erscheint nach `feld_angetippt()` und `feld_verlassen()` ohne Eingabe (GDD Regel 4, AC-1).
 - Offen: Rückkehr aus dem Bestätigungsstreifen (Eingaben bleiben, `_gegruendet` zurücksetzen) gehört zu Story 010/011.
-- ADR-0014 Key Interfaces und Herkunftstabelle werden nachgezogen (Freigabe offen); Code bleibt bei der Signatur mit `IdentitaetRegeldaten` und `WeltLeser`.
+- ADR-0014 Key Interfaces, §2, Herkunftstabelle (§3) und Diagramm nachgezogen am 2026-12-20 (Nachtrag, vom Nutzer freigegeben am 2026-12-20, Option A); Code bleibt bei der Signatur mit `IdentitaetRegeldaten` und `WeltLeser`.
 - V5 als Scan-Test: `tests/integration/identitaet/gruendungsblatt_architektur_scan_test.gd`.
 - Bekannte Ausnahme: `gruendungsblatt_zustand_test.gd` und `identitaet_gruendungsdaten_test.gd` nutzen `UnicodeFixture` (Datei-I/O), wie schon `identitaet_lesesicht_test.gd` und `namensregeln_test.gd`.
 - `GruendungsblattTexte.pruefen(roh)` nennt den Grund (`kein_json`, `kein_text`, `fehlt:<schluessel>`) für den Befund in Story 010.
 - Die Schlüssel `identitaet.titel`, `platzhalter` und `endgueltig` nutzt erst Story 009; die Textwerte im Zustand-Test sind Kopien, die Bindung an die Datei folgt in Story 009.
 - Review: CHANGES REQUESTED behoben, erneute Prüfung durch den Koordinator.
-- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (AC-1 Fokuswechsel, Signatur abweichend von ADR-0014); behoben bzw. ADR-0014-Nachtrag zur Freigabe beim Nutzer; dazu V5-Scan, Fehlgrund der Textprüfung. Volle Suite vor dem Commit grün: 4100 Fälle, 0 Fehler, 0 Failures.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (AC-1 Fokuswechsel, Signatur abweichend von ADR-0014); behoben bzw. ADR-0014-Nachtrag zur Freigabe beim Nutzer (nachgezogen am 2026-12-20); dazu V5-Scan, Fehlgrund der Textprüfung. Volle Suite vor dem Commit grün: 4100 Fälle, 0 Fehler, 0 Failures.

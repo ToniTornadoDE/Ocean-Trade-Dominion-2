@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-19 (angelegt durch `/create-stories identitaet`; am selben Tag durch technical-director nach Annahme von ADR-0014 entsperrt)
+> **Last Updated**: 2026-12-20 (Nachtrag ADR-0014 vom 2026-12-20 eingearbeitet: Host übergibt `IdentitaetRegeldaten` und `WeltLeser` aus dem `LadeBefund`); 2026-12-19 (angelegt durch `/create-stories identitaet`; am selben Tag durch technical-director nach Annahme von ADR-0014 entsperrt)
 
 ## Context
 
@@ -22,8 +22,8 @@ Die Gegenstücke existieren schon und warten auf das Blatt:
 - Platzhalter für das Blatt in einstieg/005 (AC-1, AC-2), einstieg/008 (AC-1) und einstieg/010 (AC-3, „Wartet auf“). Diese Stories werden hier nicht geändert; ihre Platzhalter werden durch die echte Szene ersetzt.
 
 **ADR Governing Implementation**: ADR-0014 (Entscheidungen 4 und 5: Host baut `IdentitaetGruendungsdaten` einmal nach dem Laden und übergibt es beim Öffnen an das Blatt; Hex-Ausnahme); ADR-0003 §2 und Key Interfaces (Gründung über `gruendung_bestaetigen`, Seed im Host); ADR-0001 Entscheidung 7 (Ablauf der Gründung im Kern); ADR-0002 §16 (`welt_anlegen`, `welt_angelegt` mit `ok`, `nicht_verfuegbar`, `gescheitert`, `woanders_geoeffnet`); ADR-0007 Implementation Guidelines
-**ADR Decision Summary**: Der Host ruft nach erfolgreichem Laden der Regeldaten einmal `IdentitaetGruendungsdaten.bauen` aus `LadeBefund` (Regeln, `darstellung.hausfarben()`, `name_max` aus den Stellschrauben von Identität, KI-Vergleichsformen, solange `ki_name` fehlt eine leere Liste), hält das Objekt bis zum Neuladen und übergibt es beim Öffnen des Gründungsblatts an dieses und an nichts sonst; bei `verstoss_a` wird es nicht gebaut. Das Blatt gibt `heimathafen()` unverändert an `gruendung_bestaetigen`. Die Bestätigung ruft `Host.gruendung_bestaetigen`; der Host erzeugt den Seed und ruft im nächsten `_process` `Kern.welt_gruenden`. Der Kern bleibt bis `welt_angelegt` in Laden. Bei `gescheitert` verwirft er den Startzustand und bleibt bis zum Neuladen in Laden mit leeren Lesesichten; Identität steht dann in „Schreiben gescheitert“.
-**ADR Version**: 2026-12-19 (ADR-0014, Accepted 2026-12-19); 2026-12-14 (ADR-0003); 2026-12-13 (ADR-0001); 2026-12-16 (ADR-0002); 2026-12-11 (ADR-0007)
+**ADR Decision Summary**: Der Host ruft nach erfolgreichem Laden der Regeldaten einmal `IdentitaetGruendungsdaten.bauen` aus `LadeBefund` (`identitaet_regeldaten` als `IdentitaetRegeldaten`, `regeln.welt` als `WeltLeser`, Nachtrag 2026-12-20; dazu `darstellung.hausfarben()`, `name_max` aus den Stellschrauben von Identität, KI-Vergleichsformen, solange `ki_name` fehlt eine leere Liste), hält das Objekt bis zum Neuladen und übergibt es beim Öffnen des Gründungsblatts an dieses und an nichts sonst; bei `verstoss_a` wird es nicht gebaut. Das Blatt gibt `heimathafen()` unverändert an `gruendung_bestaetigen`. Die Bestätigung ruft `Host.gruendung_bestaetigen`; der Host erzeugt den Seed und ruft im nächsten `_process` `Kern.welt_gruenden`. Der Kern bleibt bis `welt_angelegt` in Laden. Bei `gescheitert` verwirft er den Startzustand und bleibt bis zum Neuladen in Laden mit leeren Lesesichten; Identität steht dann in „Schreiben gescheitert“.
+**ADR Version**: 2026-12-20 (ADR-0014, Accepted 2026-12-19, Nachtrag Signatur von `bauen` 2026-12-20); 2026-12-14 (ADR-0003); 2026-12-13 (ADR-0001); 2026-12-16 (ADR-0002); 2026-12-11 (ADR-0007)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Headless mit Fake-Adapter (verzögerte Bestätigungen) und Fake-Uhr des Hosts, wie in `tests/integration/einstieg/einstieg_gruendung_uebernahme_test.gd`.
@@ -49,7 +49,7 @@ Die Gegenstücke existieren schon und warten auf das Blatt:
 
 ## Implementation Notes
 
-- **Entschieden durch ADR-0014 (Accepted 2026-12-19):** Der frühere Blocker (kein Datenweg des Blatts vor der Welt) ist aufgehoben. Das Wertobjekt `IdentitaetGruendungsdaten` mit `bauen` legt Story 008 an; diese Story verdrahtet es im Host. `name_max` kommt aus `LadeBefund.identitaet_stellschrauben` (Story 003); die KI-Vergleichsformen sind eine leere Liste, bis das Epic KI-Reederei `ki_name` liefert (ADR-0014 Entscheidung 3).
+- **Entschieden durch ADR-0014 (Accepted 2026-12-19):** Der frühere Blocker (kein Datenweg des Blatts vor der Welt) ist aufgehoben. Das Wertobjekt `IdentitaetGruendungsdaten` mit `bauen` legt Story 008 an; diese Story verdrahtet es im Host. Nach dem Nachtrag zu ADR-0014 vom 2026-12-20 (vom Nutzer freigegeben, Option A) ruft der Host `IdentitaetGruendungsdaten.bauen(befund.identitaet_regeldaten, befund.regeln.welt, darstellung.hausfarben(), name_max, PackedStringArray())`; ein `Regeldaten`-Objekt übergibt er nicht, weil `Regeldaten.abschnitt(&"identitaet")` `null` liefert. `name_max` kommt aus `LadeBefund.identitaet_stellschrauben` (Story 003); die KI-Vergleichsformen sind eine leere Liste, bis das Epic KI-Reederei `ki_name` liefert (ADR-0014 Entscheidung 3).
 - Den Fall „neue Welt“ (Story 011) bedient dasselbe Objekt; diese Story deckt den leeren Speicher.
 - Bei L10 (`nicht_verfuegbar`) gilt die Gründung ohne Platzbestätigung (States, „Gründung“): Abgleiten ebenfalls nach `welt_angelegt`.
 - `woanders_geoeffnet` regelt der Spielstand (Sperre), nicht das Blatt.

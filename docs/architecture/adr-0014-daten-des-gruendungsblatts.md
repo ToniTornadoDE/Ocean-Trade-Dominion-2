@@ -18,6 +18,12 @@ Accepted (2026-12-19)
 
 ## Last Verified
 
+2026-12-20 — für den Nachtrag gelesen: `src/systeme/identitaet/identitaet_gruendungsdaten.gd` (Signatur von `bauen`), `src/welt/regeldaten.gd` (Z. 41: `abschnitt` liefert außer für `welt` immer `null`; Eigenschaft `welt`), `src/welt/lade_befund.gd` (`identitaet_regeldaten`, `identitaet_stellschrauben`), `src/host/host.gd` (Bau von `Darstellung`).
+
+## Last Updated
+
+2026-12-20 — Nachtrag Signatur von `bauen` und Herkunft der Eingaben (§2, §3, Diagramm, Key Interfaces; Anlass: Review von identitaet/story-008). Die Signatur folgt dem Code: `bauen(regeldaten: IdentitaetRegeldaten, welt: WeltLeser, hausfarben: HausfarbenLeser, name_max: int, ki_vergleichsformen: PackedStringArray)`. Grund: `Regeldaten.abschnitt(&"identitaet")` liefert `null` (`src/welt/regeldaten.gd`, Z. 41), denn Schlüsselliste der Hausfarben und `spieler_heimathafen` liegen seit identitaet/story-003 im geprüften Wertobjekt `IdentitaetRegeldaten` im `LadeBefund` (`LadeBefund.identitaet_regeldaten`); den `name_key` des Hafens liefert der `WeltLeser` aus `LadeBefund.regeln.welt`. Inhaltlich ändert sich nichts: Die Daten kommen weiter aus dem geprüften Lader, und keine Entscheidung dieser ADR wird umgeschrieben. Betroffene Stories: identitaet/story-008 (Code schon so, Vermerk nachgezogen), identitaet/story-010 (Host übergibt `IdentitaetRegeldaten` und `WeltLeser` aus dem `LadeBefund`). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-20 (Option A).
+
 2026-12-19 — gelesen: ADR-0004 §1 (Dateitabelle, Format von `hausfarben.json`), §4 („Ausnahme Hausfarben“, letzter Satz), Diagramm, Key Interfaces und Implementation Guidelines; ADR-0007 Status, Key Interfaces („Darstellung → Host“) und Implementation Guidelines; ADR-0011 Entscheidungen 5 und 6; ADR-0013 vollständig; `design/gdd/reederei-identitaet.md` Core Rules 1 bis 7, Formulas (`name_max`, `ki_namen`), Edge Cases (Heimathafen, Apostroph), Dependencies, Visual/Audio (Tupfen), AC-Fixture `RI-Daten`, AC-1, AC-4, AC-8, AC-12, AC-15, AC-22; `production/epics/identitaet/story-003`, `-004`, `-007`, `-008`, `-010`; `docs/architecture/control-manifest.md` Zeilen 60, 92, 160, 311, 381, 463, 464, 487; `src/host/host.gd` (Dateipfade, `Darstellung.aus_text`, `LadeBefund`); `tests/unit/einstieg/einstieg_architektur_scan_test.gd` (verbotene Ladepfade) und `tests/unit/simulationskern/simulationskern_architektur_scan_systeme_test.gd` (fremde Klassen je Fachsystem).
 
 ## Decision Makers
@@ -100,7 +106,7 @@ Die Klasse liegt im Modul `identitaet` (`src/systeme/identitaet/`), wie die Lese
 
 ### 2. Gebaut wird es von einer reinen Funktion des Moduls `identitaet`
 
-`IdentitaetGruendungsdaten.bauen(...)` ist statisch, ohne Zustand und ohne Kern. Eingaben sind die Regeldaten (Schlüsselliste und `spieler_heimathafen` aus dem Abschnitt `identitaet`, `name_key` aus `WeltLeser`), der `HausfarbenLeser`, `name_max` und die KI-Vergleichsformen. Für jeden Schlüssel ruft die Funktion `HausfarbenLeser.hex`; liefert er `""`, setzt sie die Minze-Konstante des Moduls ein, dieselbe, die die Lesesicht nutzt (Story 004). Den Namen des Heimathafens leitet sie mit derselben Funktion ab wie die Lesesicht (Story 004, Vorschlag „reine Funktion neben der Lesesicht“).
+`IdentitaetGruendungsdaten.bauen(...)` ist statisch, ohne Zustand und ohne Kern. Eingaben sind die geprüften Regeldaten von Identität als `IdentitaetRegeldaten` (Schlüsselliste und `spieler_heimathafen`), der `WeltLeser` (`name_key` des Hafens), der `HausfarbenLeser`, `name_max` und die KI-Vergleichsformen. Für jeden Schlüssel ruft die Funktion `HausfarbenLeser.hex`; liefert er `""`, setzt sie die Minze-Konstante des Moduls ein, dieselbe, die die Lesesicht nutzt (Story 004). Den Namen des Heimathafens leitet sie mit derselben Funktion ab wie die Lesesicht (Story 004, Vorschlag „reine Funktion neben der Lesesicht“). *(Nachtrag 2026-12-20: Die Eingaben sind `IdentitaetRegeldaten` und `WeltLeser` statt eines `Regeldaten`-Objekts, weil `Regeldaten.abschnitt(&"identitaet")` `null` liefert; inhaltlich gleich, siehe Last Updated.)*
 
 Damit bleibt jede Regel zur Hausfarbe an einer Stelle: Schlüsselliste, Umrechnung in Hex und Rückfall gehören dem Modul `identitaet`, wie ADR-0004 §4 es verlangt. Die Darstellung erhält fertige Hex-Strings und rechnet nie selbst um; die Regel „darf nie selbst Schlüssel in Hex umrechnen“ gilt für sie weiter wörtlich.
 
@@ -110,8 +116,8 @@ Die Funktion ist kein Teil des Fachsystem-Vertrags (ADR-0005): Der Kern ruft sie
 
 | Eingabe | Herkunft | Klasse |
 |---|---|---|
-| Schlüsselliste `hausfarben`, `spieler_heimathafen` | `LadeBefund.regeln`, Abschnitt `identitaet` (identitaet/003, AC-2) | A |
-| `name_key` des Heimathafens | `LadeBefund.regeln.welt` | A |
+| Schlüsselliste `hausfarben`, `spieler_heimathafen` | `LadeBefund.identitaet_regeldaten` (`IdentitaetRegeldaten`, Felder `hausfarben` und `spieler_heimathafen`; identitaet/003, AC-2; Nachtrag 2026-12-20) | A |
+| `name_key` des Heimathafens | `WeltLeser` aus `LadeBefund.regeln.welt` (Nachtrag 2026-12-20) | A |
 | Hex-Werte | `LadeBefund.darstellung.hausfarben()` (`HausfarbenLeser`) | Darstellung |
 | `name_max` | dort, wo identitaet/003 ihn ablegt (Start: Stellschrauben) | B (laut identitaet/003) |
 | KI-Vergleichsformen | Datenweg des Epics KI-Reederei; der Lader bringt `ki_name` einmal in `vergleichsform` und weist Daten außerhalb NFC ab (ADR-0011 Entscheidung 5) | B |
@@ -143,7 +149,8 @@ Die Ausnahme hängt am Blatt, nicht am Zustand „ohne Welt“ (Constraints). Si
  regeldaten.json ─┐  stellschrauben ─┐  hausfarben.json ─┐   (Host liest die Texte)
                   ▼                  ▼                   ▼
                               src/welt/lader.gd ──▶ LadeBefund
-                                                     ├─ regeln  (A: identitaet.hausfarben, spieler_heimathafen; welt.name_key)
+                                                     ├─ identitaet_regeldaten (A: IdentitaetRegeldaten.hausfarben, .spieler_heimathafen)
+                                                     ├─ regeln.welt (A: WeltLeser, name_key des Hafens)
                                                      ├─ stellschrauben (B: name_max; ki_name in Vergleichsform, sobald vorhanden)
                                                      └─ darstellung.hausfarben() ──▶ HausfarbenLeser ──▶ Kern ──▶ nur identitaet (unverändert)
                                                               │
@@ -176,8 +183,9 @@ class_name IdentitaetGruendungsdaten extends RefCounted
 
 ## Baut das Objekt aus geprüften Daten. Rein, ohne Kern und ohne Datei-I/O.
 ## [param ki_vergleichsformen] ist schon in Vergleichsform (ADR-0011 Entscheidung 5); leer zulässig.
-static func bauen(regeln: Regeldaten, hausfarben: HausfarbenLeser, name_max: int,
-		ki_vergleichsformen: PackedStringArray) -> IdentitaetGruendungsdaten
+## Nachtrag 2026-12-20: regeldaten = LadeBefund.identitaet_regeldaten, welt = LadeBefund.regeln.welt.
+static func bauen(regeldaten: IdentitaetRegeldaten, welt: WeltLeser, hausfarben: HausfarbenLeser,
+		name_max: int, ki_vergleichsformen: PackedStringArray) -> IdentitaetGruendungsdaten
 
 ## Schlüsselliste `hausfarben` in Reihenfolge der Tupfen (Kopie).
 func hausfarben_schluessel() -> Array[StringName]

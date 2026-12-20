@@ -18,6 +18,10 @@ Accepted
 
 2026-12-14 — Überarbeitung nach dem Review (godot-specialist) und nach der Nutzerentscheidung zur Textgröße (EO Regel 25, AC-43); EO Regel 13, AC-18, Reederei-Identität (Namensfeld, AC-17, OQ-1), `tr-registry.yaml` und Control-Manifest Z. 194 gelesen. Zuvor am selben Tag Entwurf: APIs im installierten Godot 4.7.2 headless geprüft (siehe Engine Compatibility); das Verhalten im Browser ist nicht geprüft.
 
+## Last Updated
+
+2026-12-20 — Nachtrag Ende der Texteingabe (§2, §9, Key Interfaces; Anlass: identitaet/story-014 AC-3, das Namensfeld schließt auf Return, und ohne ein Signal des Skripts hatte das Gründungsblatt keinen Weg, Bestätigung oder Verlassen des HTML-Felds zu erfahren). `PlattformPort` erhält das Signal `texteingabe_beendet(grund: StringName)` mit `&"bestaetigt"` (Enter bzw. Return im `<input>`, nicht im `<textarea>`) und `&"verlassen"` (`blur`, zum Beispiel iOS „Fertig“ oder ein Tipp daneben). Das Skript entfernt das HTML-Feld dabei nicht selbst; das Blatt ruft `texteingabe_schliessen`. Der Fake `FestePlattform` erhält `beendet_einspeisen(grund: StringName)`. Umsetzung: web-plattform/story-003 (Port, Skript, Adapter, Fake), identitaet/story-014 (Anschluss des Blatts). Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-20 (Option A).
+
 ## Decision Makers
 
 technical-director (Agent, Entwurf); Nutzer entscheidet über Accepted
@@ -87,9 +91,9 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 ### 2. Ein Port, ein Adapter, ein Fake
 
 - `PlattformPort` (`@abstract`, `src/host/plattform_port.gd`) liefert eine unveränderliche `PlattformLage`. Die verbindliche Fassung steht in „Key Interfaces“; diese Liste ist gleich (Review K2):
-  - Signale: `lage_geaendert(lage: PlattformLage)`, `zurueck_geste()`, `texteingabe_geaendert(text: String)`.
+  - Signale: `lage_geaendert(lage: PlattformLage)`, `zurueck_geste()`, `texteingabe_geaendert(text: String)`, `texteingabe_beendet(grund: StringName)` (Nachtrag 2026-12-20, §9).
   - Methoden: `lage() -> PlattformLage`, `geraet_lesen(schluessel) -> String`, `geraet_schreiben(schluessel, wert) -> bool`, `texteingabe_oeffnen(art, vorgabe, rechteck: Rect2)`, `texteingabe_setzen(text)`, `texteingabe_schliessen()`, `live_ansage(text)`.
-- `WebPlattform` (`src/host/web_plattform.gd`) implementiert den Port im Web-Build. `FestePlattform` (in `tests/`) liefert feste Werte für headless Tests, Golden-Run und Editor. Auf Nicht-Web-Plattformen nutzt der Host eine Desktop-Variante mit Safe Area 0, kein iOS, `reduzierte_bewegung_system = false`, Schriftfaktor 1000 ‰, `schrift_system_lesbar = false` und `ansage_ueber_host = false`.
+- `WebPlattform` (`src/host/web_plattform.gd`) implementiert den Port im Web-Build. `FestePlattform` (in `tests/`) liefert feste Werte für headless Tests, Golden-Run und Editor; Texteingabe und Ende der Texteingabe speist ein Test über `eingabe_einspeisen(text)` und `beendet_einspeisen(grund: StringName)` ein (Nachtrag 2026-12-20). Auf Nicht-Web-Plattformen nutzt der Host eine Desktop-Variante mit Safe Area 0, kein iOS, `reduzierte_bewegung_system = false`, Schriftfaktor 1000 ‰, `schrift_system_lesbar = false` und `ansage_ueber_host = false`.
 - `PlattformLage` enthält: `safe_o`, `safe_u`, `safe_l`, `safe_r` (Godot-Bildeinheiten), `tastatur_hoehe` (Godot-Bildeinheiten), `querformat` (bool), `ist_ios` (bool), `ist_app` (bool, Home-Screen-App), `reduzierte_bewegung_system` (bool), `schrift_faktor_pm` (int, 1000 bis 2000), `schrift_system_lesbar` (bool, §11), `ansage_ueber_host` (bool, §10).
 - Die Darstellung erreicht die Lage nur über einen Host-Dienst `Host.plattform()`, wie die anderen Dienste aus ADR-0003 (Key Interfaces). Kein Darstellungsknoten ruft `JavaScriptBridge`.
 - **Weg der Werte:** Das Skript hält die Rohwerte in CSS-Pixeln und ruft bei jeder Änderung einen gehaltenen Callback. `WebPlattform` rechnet in Godot-Einheiten um: `godot = css × sichtbare_breite_godot / fenster_breite_css` (gleichwertig zur früheren Fassung mit `devicePixelRatio`, weil das Canvas bei `canvas_resize_policy=2` CSS-Größe × `devicePixelRatio` hat; Review-Hinweis). Die Formel ist bei `canvas_resize_policy=2` und Stretch-Modus `canvas_items` am Gerät zu bestätigen (P2).
@@ -146,6 +150,11 @@ TR-karte-005, TR-karte-009, TR-karte-011, TR-oberflaeche-007, TR-oberflaeche-008
 - Für beide legt das Skript auf `texteingabe_oeffnen` ein echtes HTML-Feld (`<input>` bzw. `<textarea>`) über das Canvas, an die Stelle, die die Oberfläche angibt. Das liefert die native iOS-Tastatur mit Umlauten, automatischem `’`, Diktat und Einfügen. Das Namensfeld trägt `autocapitalize="words"`, `autocorrect="off"` und `spellcheck="false"` (Reederei-Identität: Großschreibung am Wortanfang, ohne Autokorrektur).
 - Bei `texteingabe_schliessen` entfernt das Skript das Feld und ruft `canvas.focus()`, damit Tasten wieder bei Godot ankommen (§10, Tasten). Godots eigenes IME-Element ruft beim `blur` ebenfalls `canvas.focus()`. Ob ein Tipp aufs Canvas das HTML-Feld dadurch ungewollt schließt, prüft P6.
 - Jede `input`-Änderung geht als Text an GDScript. Die Identität wendet `name_live` an (ADR-0011) und schreibt das Ergebnis zurück ins Feld. „Import als Text“ übernimmt den Text ohne Filter.
+- **Ende der Texteingabe (Nachtrag 2026-12-20, vom Nutzer freigegeben am 2026-12-20, Option A; Anlass identitaet/story-014 AC-3).** Das Skript meldet, wenn der Spieler die Eingabe beendet, über das Signal `texteingabe_beendet(grund: StringName)` des Ports:
+  - `&"bestaetigt"`: Enter bzw. Return im `<input>` (Namensfeld). Im `<textarea>` („Import als Text“) erzeugt Enter eine neue Zeile und meldet nichts.
+  - `&"verlassen"`: Das Feld verliert den Fokus (`blur`), zum Beispiel durch „Fertig“ auf der iOS-Tastatur oder einen Tipp daneben; das gilt für beide Arten.
+  - Das Skript entfernt das HTML-Feld in keinem der beiden Fälle selbst. Ob und wann es geschlossen wird, entscheidet die Oberfläche; sie ruft dafür `texteingabe_schliessen`.
+  - Der Fake `FestePlattform` speist das Signal mit `beendet_einspeisen(grund: StringName)` ein.
 - `tastatur_hoehe` kommt aus `window.innerHeight − visualViewport.height − visualViewport.offsetTop` bei `visualViewport.resize`. Das Blatt rückt darüber, „Reederei gründen“ bleibt sichtbar.
 - **Kandidat für den Gerätelauf:** `LineEdit` mit `experimental_virtual_keyboard=true` und `DisplayServer.virtual_keyboard_get_height()`. Das GDD nennt das HTML-Feld als Rückweg; diese ADR macht es zum Hauptweg, weil es auf iOS weniger ungeprüfte Teile hat. Ändert der Spike dieses Urteil, wird die ADR vor Accepted angepasst.
 
@@ -185,6 +194,9 @@ class_name PlattformPort extends RefCounted
 signal lage_geaendert(lage: PlattformLage)
 signal zurueck_geste()
 signal texteingabe_geaendert(text: String)
+# Nachtrag 2026-12-20 (§9): grund ist &"bestaetigt" (Enter im <input>) oder &"verlassen" (blur);
+# das Skript entfernt das Feld nicht selbst, die Oberfläche ruft texteingabe_schliessen().
+signal texteingabe_beendet(grund: StringName)
 @abstract func lage() -> PlattformLage
 @abstract func geraet_lesen(schluessel: String) -> String          # "" wenn fehlt
 @abstract func geraet_schreiben(schluessel: String, wert: String) -> bool
