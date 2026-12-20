@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/investitionen-und-netzstile.md
 > **Architecture Module**: `src/systeme/investitionen/` (Feature-Fachsystem Investitionen)
 > **Status**: Ready
-> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-010, story-012 und story-014 Complete (2026-12-20); story-011, story-013 und story-015 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
+> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-012 und story-014 Complete (2026-12-20); story-013 und story-015 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -75,7 +75,7 @@ Keine.
 | 008 | Kommando `linie_kaufen` mit Kaufpreis in den Nutzdaten | Logic | Complete | ADR-0005, ADR-0001, ADR-0002 |
 | 009 | Kommando `kai_kaufen` mit Zielzahl, Kaufpreis und ohne Rückbau | Logic | Complete | ADR-0005 |
 | 010 | Lesesicht `investitionen` und Vorprüfung `kauf_vorpruefen` | Logic | Complete | ADR-0005 |
-| 011 | Kommandoregistrierung, Eingriffs-IDs und Kontingent `investitionen_nachweis_max` | Integration | Ready | ADR-0001, ADR-0005, ADR-0006 |
+| 011 | Kommandoregistrierung, Eingriffs-IDs und Kontingent `investitionen_nachweis_max` | Integration | Complete | ADR-0001, ADR-0005, ADR-0006 |
 | 012 | KI-Käufe am Sekundenende und Kaufzeitpunkt ohne Kaufenster | Logic | Complete | ADR-0005, ADR-0001 |
 | 013 | Ablehnungsgründe aller Kaufkommandos mit echten Teilprüfungen und Dispo | Logic | Ready | ADR-0005 |
 | 014 | Integration mit echtem Wirtschaft und Abrechnung und echtem Schiffe und Reisen | Integration | Complete | ADR-0005 |

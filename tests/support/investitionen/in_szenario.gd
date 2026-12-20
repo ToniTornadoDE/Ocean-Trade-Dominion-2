@@ -41,6 +41,12 @@ const NUTZ_STUFE: StringName = &"stufe"
 const NUTZ_HAFEN: String = InvestitionenKauf.NUTZ_HAFEN
 const NUTZ_ZAHL: StringName = &"zahl"
 const NUTZ_KLASSE: String = InvestitionenKauf.NUTZ_KLASSE
+## Preise des Szenarios `IN` (Regeldaten `IN-Welt`): `linie_preis` und `kai_preis`; der Kaufpreis steht in den Nutzdaten
+## ([constant Investitionen.NUTZ_KAUFPREIS]), sonst lehnt die Prüfung die Kommandos ab.
+const NUTZ_KAUFPREIS: String = Investitionen.NUTZ_KAUFPREIS
+## Aus der Fixture `IN-Welt` gelesen (2 000 000 und 3 000 000).
+static var PREIS_LINIE: int = _preis("linie_preis")
+static var PREIS_KAI: int = _preis("kai_preis")
 ## Pfade der Regeldaten-Bündel (Fixtures).
 const PFAD_IN0: String = "res://tests/fixtures/investitionen-und-netzstile/regeldaten_in0.json"
 const PFAD_IN_WELT: String = "res://tests/fixtures/investitionen-und-netzstile/regeldaten_in_welt.json"
@@ -107,8 +113,10 @@ static func spieler_kommandos() -> Array[Kommando]:
 	var haefen: Array[int] = [1, 3]
 	return [
 		kommando(T_W + 3600, SPIELER, ART_REGION_ERSCHLIESSEN, {NUTZ_REGION: 2}),
-		kommando(T_W + 7200, SPIELER, ART_LINIE_KAUFEN, {NUTZ_HAEFEN: haefen, NUTZ_STUFE: 0}),
-		kommando(T_W + 10_800, SPIELER, ART_KAI_KAUFEN, {NUTZ_HAFEN: 3, NUTZ_ZAHL: 2}),
+		kommando(T_W + 7200, SPIELER, ART_LINIE_KAUFEN,
+				{NUTZ_HAEFEN: haefen, NUTZ_STUFE: 0, NUTZ_KAUFPREIS: PREIS_LINIE}),
+		kommando(T_W + 10_800, SPIELER, ART_KAI_KAUFEN,
+				{NUTZ_HAFEN: 3, NUTZ_ZAHL: 2, NUTZ_KAUFPREIS: PREIS_KAI}),
 		kommando(tag_beginn(2), SPIELER, ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(1, KLASSE_K)),
 	]
 
@@ -139,3 +147,8 @@ static func szenario_in() -> Dictionary:
 ## Regeldaten-Bündel als Text; für [method RegeldatenLader.laden].
 static func buendel_text(pfad: String) -> String:
 	return FileAccess.get_file_as_string(pfad)
+
+
+static func _preis(schluessel: String) -> int:
+	var baum: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PFAD_IN_WELT)) as Dictionary
+	return int((baum["investitionen"] as Dictionary)[schluessel])
