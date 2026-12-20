@@ -1,12 +1,12 @@
 # Story 012: Budget und Rangfolge im Planer
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, wartet auf unabhängiges Review)
 
 ## Context
 
@@ -55,7 +55,7 @@ Die Prognose rechnet nur in Live im Budget, das der Kern ihr zuteilt. Die Rangfo
 
 ## Files
 
-- `src/systeme/prognose/prognose_rechner.gd`
+- `src/systeme/prognose/prognose_rechner_verbund.gd` (neu; statt `prognose_rechner.gd`, siehe Completion Notes)
 - `src/systeme/prognose/formeln/lauf_rechenzeit.gd` (neu)
 - `src/kern/rechen_planer.gd` (nur falls die Erstanzeige-Regel ohne sichtbaren Lauf dort fehlt)
 - `tests/unit/prognose/prognose_budget_test.gd` (neu)
@@ -74,7 +74,7 @@ Die Prognose rechnet nur in Live im Budget, das der Kern ihr zuteilt. Die Rangfo
 **Required evidence**:
 - Logic: `tests/unit/prognose/prognose_budget_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/prognose/prognose_budget_test.gd` angelegt, 19 Tests grün
 
 ---
 
@@ -82,3 +82,19 @@ Die Prognose rechnet nur in Live im Budget, das der Kern ihr zuteilt. Die Rangfo
 
 - Depends on: `production/epics/prognose/story-009-lauf-rechner-reihum.md`
 - Unlocks: `production/epics/prognose/story-019-determinismus-keine-wirkung.md`, `production/epics/prognose/story-021-messung-pruefpunkt-a.md`
+
+---
+
+## Completion Notes
+
+- **Umsetzung**: `PrognoseRechnerVerbund` füllt den einen Prognose-Platz des `RechenPlaner`: Abschlüsse nach Eingriffs-ID aufsteigend (`abschluss_setzen/-entfernen`), dann der sichtbare Lauf; nicht verbrauchtes Budget geht weiter. `erstanzeige()` ist wahr, wenn der Lauf angezeigt hat oder der Lauf keine Arbeit hat und Abschlüsse laufen; sonst falsch (je Lauf, weil der Lauf-Rechner `erreicht >= 1` des jüngsten Laufs meldet). `verwerfen()` trifft Lauf und Abschlüsse. `PrognoseLaufRechenzeit` (`lauf_us`, `bilder`, `lauf_wand_us`) rechnet die Formel mit `Festkomma.rund_div`.
+- **Planer unverändert**: `RechenPlaner` erfüllt AC-2 und AC-3 schon (Reserve ab `erstanzeige()`, Kodier-Rückbehalt); die Erstanzeige-Regel ohne sichtbaren Lauf liegt im Verbund, `src/kern/rechen_planer.gd` blieb unberührt.
+- **Abweichung Dateiname**: Ein globales `class_name PrognoseRechner` scheitert („hides a global script class“), weil `RechenPlaner.PrognoseRechner` existiert. Datei und Klasse heißen daher `prognose_rechner_verbund.gd` / `PrognoseRechnerVerbund`.
+- **Abweichung Formel**: Die Story verweist auf `Planung.prognose_rechenzeit`; die schneidet ab. Die GDD-Werte (1 665 964 µs) ergeben sich nur mit `rund_div`, deshalb rechnet `PrognoseLaufRechenzeit` selbst.
+- **Nicht verdrahtet**: `Prognose.rechner()` (prognose.gd, Bahn E) gibt weiter den `PrognoseLaufRechner` zurück; der Verbund wird erst mit Story 013 (Abschlüsse) in `Prognose` und dem Kern gesetzt. Es gibt noch keine echten Abschluss-Rechner; getestet sind Doubles.
+- **c_max_us**: Der Test prüft den Vertrag an Doubles mit Ereignisrand. Dass `PrognoseLaufRechner` (Scheibe 60 Spielsekunden) `c_max_us` einhält, misst Story 021.
+- Rot-Proben: ohne `_ids.sort()` und ohne die Nur-Abschlüsse-Regel in `erstanzeige()` je ein Test rot.
+- **Folgearbeit (Review)**: `PrognoseLaufRechner.SCHEIBE_S = 60` bleibt vorläufig; Story 012 legt ihn nicht fest. Er soll ein datengetriebener Wert werden, die Messung liefert Story 021.
+- **Offener Punkt (Review)**: `clampi(rechner.rechnen(budget), 0, budget)` (Verbund und `RechenPlaner._verbrauch`) begrenzt den gemeldeten Verbrauch; ein Überlauf über `c_max_us` ist am Planer daher nicht beobachtbar. Der Beleg kommt mit Story 021.
+- **Review-Nachtrag**: Der Verbund iteriert über `_ids.duplicate()`, damit Abschlüsse sich während `rechnen()` entfernen können (Story 013). Verwaiste `prognose_rechner.gd.uid` gelöscht.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review APPROVE mit vier ADVISORY-Befunden; behoben bzw. als Folgearbeit vermerkt. prognose_budget_test 19/19 grün; tests/unit/prognose und tests/integration/prognose grün; volle Suite davor 3962 Fälle, 0 Fehler, 0 Failures.

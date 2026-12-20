@@ -72,15 +72,15 @@ Keine.
 | 009 | Lauf-Rechner reihum über die Messpunkte | Logic | Complete | ADR-0006 |
 | 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Complete | ADR-0006, ADR-0001 |
 | 011 | Neustart, Verwerfen und Anforderungsnummer | Logic | Ready | ADR-0006 |
-| 012 | Budget und Rangfolge im Planer | Logic | Ready | ADR-0006, ADR-0001 |
+| 012 | Budget und Rangfolge im Planer | Logic | Complete | ADR-0006, ADR-0001 |
 | 013 | Abschluss beim Bestätigen | Integration | Ready | ADR-0006 |
 | 014 | Abschlüsse begrenzen und verwerfen | Logic | Ready | ADR-0006 |
-| 015 | Ablage – Inhalt, Überlauf und Größe | Logic | Ready | ADR-0006, ADR-0005 |
+| 015 | Ablage – Inhalt, Überlauf und Größe | Logic | Complete | ADR-0006, ADR-0005 |
 | 016 | Ablage im Spielstand sichern und laden | Integration | Ready | ADR-0006, ADR-0002 |
 | 017 | Stehende Strichelung (strich_m) | Logic | Ready | ADR-0005, ADR-0006 |
 | 018 | Gleiche Forks und ungültiger Messpunkt | Logic | Ready | ADR-0006 |
 | 019 | Determinismus und keine Wirkung nach außen | Integration | Ready | ADR-0008, ADR-0006 |
-| 020 | Messwert im echten Fork | Integration | Blocked (Prognose OQ-7) | ADR-0005, ADR-0006 |
+| 020 | Messwert im echten Fork | Integration | Ready | ADR-0005, ADR-0006 |
 | 021 | Messung an Prüfpunkt A | Integration | Ready | ADR-0003, ADR-0008, ADR-0006 |
 
 Nicht in diesem Epic: GDD AC-42 und AC-43 (UI, Prognose-Zeile) gehören zum Presentation-Epic der Entscheidungs-Oberfläche, AC-44 und der Darstellungsteil von AC-45 (Visual) zum Presentation-Epic Karte und Netzdarstellung; beide Epics sind noch nicht angelegt. Der offene Teil von einstieg/006 AC-1 (Fork-Verdrahtung über `HostBrennpunkte.fuer_fork`) liegt in Story 001.

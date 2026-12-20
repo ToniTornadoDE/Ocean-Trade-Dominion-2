@@ -9,8 +9,8 @@
 class_name PrognoseLaufRechner
 extends RechenPlaner.PrognoseRechner
 
-## Spielsekunden, die ein Fork je Schritt höchstens rechnet (Vorgabe von [member Prognose.scheibe_s]). Vorläufig, bis
-## Story 012 das Budget je Scheibe festlegt.
+## Spielsekunden, die ein Fork je Schritt höchstens rechnet (Vorgabe von [member Prognose.scheibe_s]). Vorläufig: Story 012
+## legt ihn nicht fest; er bleibt offen als datengetriebener Wert, gemessen mit Story 021.
 const SCHEIBE_S: int = 60
 
 var _prognose: Prognose
