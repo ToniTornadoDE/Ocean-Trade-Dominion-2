@@ -82,7 +82,7 @@ Die neun KI-Werte stehen heute nirgends in den Regeldaten; `HostSysteme.KI_HEIMA
 
 ## Open Points
 
-- **AC-7 Zählung:** Der Text nennt „neun `KI0`-Schlüssel“ und „die acht Zahlenwerte und `ki_heimathaefen` sind Klasse A, `ki_name` ist Klasse B“. Das ergibt zehn Schlüssel. `KI0` (Z.442) hat neun: sieben Zahlenwerte (`ki_takt_s`, `ki_reserve_tage`, `ki_hochsee_sm`, `ki_schwelle_teu`, `ki_last_pm`, `ki_ruhe_s`, `ki_heimathafen_ersatz`), `ki_heimathaefen`, `ki_name`. Die Story prüft die neun Schlüssel aus `KI0`; die Zahl „acht“ ist an `game-designer` zu melden.
+- **AC-7 Zählung:** Der Text nennt „neun `KI0`-Schlüssel“ und „die acht Zahlenwerte und `ki_heimathaefen` sind Klasse A, `ki_name` ist Klasse B“. Das ergibt zehn Schlüssel. `KI0` (Z.442) hat neun: sieben Zahlenwerte (`ki_takt_s`, `ki_reserve_tage`, `ki_hochsee_sm`, `ki_schwelle_teu`, `ki_last_pm`, `ki_ruhe_s`, `ki_heimathafen_ersatz`), `ki_heimathaefen`, `ki_name`. Die Story prüft die neun Schlüssel aus `KI0`; die Zahl „acht“ ist im GDD berichtigt (Anpassung 2026-12-20, vom Nutzer freigegeben): jetzt „sieben Zahlenwerte“.
 - **ADR-0011** ist für `ki_name` maßgeblich, steht aber nicht in den Governing ADRs des Epics (Accepted, 2026-12-14).
 
 ---

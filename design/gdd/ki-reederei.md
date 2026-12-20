@@ -448,7 +448,7 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 - **Seams:** `kasse_setzen(besitzer, betrag, phase)` (Wirtschaft); `ladung_anlegen(herkunft, ziel, menge, 0, hafen, warten_seit)` und `ladung_entfernen` (Fracht); `engpass_erzwingen(besitzer, hafen, grund, von, bis)` und `kais_setzen` (Engpass); **neu, vorläufig:** `wartend_setzen(linie, richtung, teu)` für eigene Ladung nach Wegplan (Open Question 3); ein **Zufallsprotokoll** (jeder Aufruf von `zufall_wert` mit Quelle und Ereignisart); ein **Aufrufprotokoll** für `kommando_pruefen` und `kauf_vorpruefen` je Zug; ein **Leseprotokoll** jedes Lesesicht-Zugriffs der KI mit Besitzer-Parameter.
 - **Doubles:** `KI-Double` gibt Kommandos als Besitzer 2 zu vorgegebenen Sekunden, nur zum Aufbau von Zuständen, neben der echten KI. `SR-Double` aus Investitionen und Netzstile.
 - **Szenarien:** **`KI-Kette`**: `KI-Welt`, `aufkommen` 0; `KI-Double` gibt bei +100 `region_erschliessen(4)` und bei +200 `takt_setzen(20 971 520, 2)`; bei +300 setzt ein Seam die `kasse` von Besitzer 2 auf 30 000 000 und legt Welt-Ladung an: 70 TEU an 7 mit Ziel 5 und 50 TEU an 5 mit Ziel 7. **`KI-Lauf`**: `KI-Welt` mit den Startwerten von Fracht und Nachfrage, festem `welt_seed`, 8 Tage ohne Kommandos von Besitzer 1. **`IN`**: wie in Investitionen und Netzstile, aber mit echter KI; der Kauf des `KI-Double` an Tag 3 entfällt.
-- **Ablage:** Logic in `tests/unit/ki-reederei/`, Integration in `tests/integration/ki-reederei/`. Visual- und UI-Nachweise sind Screenshots in `production/qa/evidence/`, aufgenommen mit `playwright@claude-plugins-official` im Web-Build bei 390 × 844 im Hochformat.
+- **Ablage:** Logic in `tests/unit/ki/`, Integration in `tests/integration/ki/` (Anpassung 2026-12-20, vom Nutzer freigegeben: Pfade an ADR-0005 §14 angeglichen; Fixtures liegen in `tests/fixtures/ki-reederei/`). Visual- und UI-Nachweise sind Screenshots in `production/qa/evidence/`, aufgenommen mit `playwright@claude-plugins-official` im Web-Build bei 390 × 844 im Hochformat.
 
 **Zeitpunkt des Zugs (Regel 3, `ki_naechster_zug`)**
 
@@ -473,7 +473,7 @@ Die KI ist ein ruhiger Nachbar, kein drängender Gegner.
 | `ki_heimathaefen` | [2 → 5] | ein Hafen in `IN-Solo` (Region mit nur einem Hafen) |
 | `ki_heimathafen_ersatz` | 1 | 6 (dieselbe Region wie `ki_heimathafen`) |
 
-- **AC-7** (Config) **GIVEN** die Regeldaten-Datei des MVP, **WHEN** der Smoke-Check sie lädt, **THEN** enthält sie die neun `KI0`-Schlüssel mit den Startwerten; die acht Zahlenwerte und `ki_heimathaefen` sind Klasse A, `ki_name` ist Klasse B. `ki_zug_us` steht nicht in den Regeldaten, es ist eine Messgröße der Klasse B.
+- **AC-7** (Config) **GIVEN** die Regeldaten-Datei des MVP, **WHEN** der Smoke-Check sie lädt, **THEN** enthält sie die neun `KI0`-Schlüssel mit den Startwerten; die sieben Zahlenwerte und `ki_heimathaefen` sind Klasse A, `ki_name` ist Klasse B (Anpassung 2026-12-20, vom Nutzer freigegeben: Zählung „acht“ auf „sieben“ Zahlenwerte berichtigt, zusammen neun Schlüssel). `ki_zug_us` steht nicht in den Regeldaten, es ist eine Messgröße der Klasse B.
 
 **Prüfleiter S1 bis S8 (Regeln 5 bis 7) und Formeln**
 
