@@ -27,6 +27,10 @@ const SEAM_LADUNG_ENTFERNEN: StringName = &"ladung_entfernen"
 const SEAM_ENGPASS_KAI: StringName = &"engpass_kai_erzwingen"
 ## Seam: nimmt den erzwungenen Kai-Engpass von `besitzer` an `hafen` zurück (Eintrag des Paars entfällt).
 const SEAM_ENGPASS_ENTFERNEN: StringName = &"engpass_entfernen"
+## Seam: setzt den Laufnummernzähler von `besitzer` im Bereich 1 auf `LAUFNUMMER_MAX` (alle vergebbaren Laufnummern sind
+## vergeben, nur die Konto-`quelle` bleibt; der Bereich ist erschöpft, ADR-0005 §6, simulationskern/034).
+const SEAM_LAUFNUMMERN_ERSCHOEPFEN: StringName = &"laufnummern_erschoepfen"
+const PFAD_FLOTTE_1: String = "res://tests/fixtures/ki-reederei/regeldaten_ki0_flotte1.json"
 const DATEN: String = "res://assets/data/"
 
 
@@ -181,6 +185,8 @@ static func _seam_anwenden(l: Lauf, seam: Dictionary) -> bool:
 		if konto == null:
 			return false
 		return WirtschaftSeams.new(true).kasse_setzen(konto, seam["betrag"] as int)
+	if seam["art"] == SEAM_LAUFNUMMERN_ERSCHOEPFEN:
+		return l.a.kern.besitz().zaehler_laden(seam["besitzer"] as int, Kennungen.BEREICH_ANDERE, Kennungen.LAUFNUMMER_MAX)
 	if seam["art"] == SEAM_ENGPASS_KAI or seam["art"] == SEAM_ENGPASS_ENTFERNEN:
 		var engpass: Engpass = l.a.system(&"engpass") as Engpass
 		if engpass == null:
