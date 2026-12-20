@@ -124,3 +124,29 @@ func test_summe_saettigt_und_zaehlt() -> void:
 	s.addieren(HauptbuchZeile.Art.KAUF, 1, 0, senke)
 	assert_int(s.betraege[HauptbuchZeile.Art.KAUF]).is_equal(GeldRechnung.GRENZE)
 	assert_int(senke.wert()).is_equal(1)
+
+
+# Hauptbuch in kanonischer Reihenfolge (Periodennummer, dann Art aufsteigend), unabhängig von der Buchungsreihenfolge:
+# so gleicht der Speicher nach dem Buchen dem nach dem Laden (Investitionen Story 017).
+func test_buchen_haelt_das_hauptbuch_nach_periode_und_art_geordnet() -> void:
+	var k: Konto = _konto()
+	var senke: FehlerPort = FehlerPort.new()
+	k.periode.nummer = 5
+	k.buchen(HauptbuchZeile.Art.KAUF, 10, 0, senke)
+	k.buchen(HauptbuchZeile.Art.ERLOES, 20, 1, senke)
+	k.buchen(HauptbuchZeile.Art.BETRIEB, 30, 0, senke)
+	k.periode.nummer = 6
+	k.buchen(HauptbuchZeile.Art.TILGUNG, 40, 0, senke)
+	k.buchen(HauptbuchZeile.Art.ZINS, 50, 0, senke)
+	var ist: Array[String] = []
+	for z: HauptbuchZeile in k.hauptbuch:
+		ist.append("%d:%d" % [z.periodennummer, z.art])
+	var erwartet: Array[String] = [
+		"5:%d" % HauptbuchZeile.Art.ERLOES, "5:%d" % HauptbuchZeile.Art.BETRIEB, "5:%d" % HauptbuchZeile.Art.KAUF,
+		"6:%d" % HauptbuchZeile.Art.ZINS, "6:%d" % HauptbuchZeile.Art.TILGUNG]
+	assert_array(ist).is_equal(erwartet)
+	# Eine weitere Buchung in eine bestehende Zeile ändert die Reihenfolge nicht.
+	k.periode.nummer = 5
+	k.buchen(HauptbuchZeile.Art.ERLOES, 5, 0, senke)
+	assert_int(k.hauptbuch.size()).is_equal(5)
+	assert_int(k.hauptbuch[0].betrag).is_equal(25)

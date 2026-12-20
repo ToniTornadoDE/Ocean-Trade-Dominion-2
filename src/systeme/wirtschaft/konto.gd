@@ -70,13 +70,26 @@ func buchen(art: int, betrag: int, teu_zugang: int, senke: FehlerPort) -> bool:
 		zeile.besitzer = besitzer
 		zeile.periodennummer = periode.nummer
 		zeile.art = art
-		hauptbuch.append(zeile)
+		_zeile_einfuegen(zeile)
 	zeile.betrag = GeldRechnung.geld_addieren(zeile.betrag, betrag, senke)
 	var teu_summand: int = teu_zugang if art == HauptbuchZeile.Art.ERLOES and teu_zugang > 0 else 0
 	if teu_summand > 0:
 		zeile.teu = GeldRechnung.geld_addieren(zeile.teu, teu_summand, senke)
 	_zaehler_erhoehen(art, betrag, teu_summand, senke)
 	return true
+
+
+# Fügt [param zeile] in der kanonischen Reihenfolge ein (Periodennummer, dann Art aufsteigend), der Reihenfolge, in der
+# der Abschnitt schreibt und das Laden sie verlangt; so gleichen sich Live-Lauf und geladener Stand im Speicher.
+func _zeile_einfuegen(zeile: HauptbuchZeile) -> void:
+	var stelle: int = hauptbuch.size()
+	while stelle > 0:
+		var davor: HauptbuchZeile = hauptbuch[stelle - 1]
+		if davor.periodennummer < zeile.periodennummer \
+				or (davor.periodennummer == zeile.periodennummer and davor.art < zeile.art):
+			break
+		stelle -= 1
+	hauptbuch.insert(stelle, zeile)
 
 
 ## Wendet `betrag` der `art` auf die Kasse an: `erloes` und `kredit` erhöhen sie,
