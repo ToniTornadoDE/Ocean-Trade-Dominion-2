@@ -170,12 +170,27 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 		if kommando.besitzer == BESITZER_SPIELER:
 			fehler_melden(FEHLER_ANWENDEN, linie)
 		return Wirkung.new()
+	var wirkung: Wirkung = Wirkung.new()
 	if kommando.art == ART_TAKT_SETZEN:
-		_takt_wirkung.anwenden(zustand(), _schiffe, linie, kommando.besitzer,
+		# Alter Wert vor der Änderung, nur aus dem eigenen Zustand (ADR-0015 Lücke 1, Option 1a).
+		var alt: int = _takt_s_der_linie(linie)
+		var grund: StringName = _takt_wirkung.anwenden(zustand(), _schiffe, linie, kommando.besitzer,
 				_nutz_ganzzahl(kommando, NUTZ_STUFE, -1), kommando.zeitstempel)
+		if grund == &"":
+			wirkung.alter_wert = alt
 	else:
+		# `linie_aufloesen`: der Satz „Linie {Linie} aufgelöst“ führt kein {alt}; alter_wert bleibt 0.
 		_aufloesen_wirkung.anwenden(zustand(), _schiffe, _fracht, linie, kommando.besitzer)
-	return Wirkung.new()
+	return wirkung
+
+
+## Takt der Linie [param linie] in Sekunden aus ihrer Stufe; 0, wenn die Linie oder die Stufe fehlt.
+func _takt_s_der_linie(linie: int) -> int:
+	var l: Linie = zustand().linie(linie)
+	if l == null:
+		return 0
+	var takt: Taktstufen.Ergebnis = _taktstufen.takt_s(l.takt_stufe)
+	return takt.wert if takt.ok else 0
 
 
 ## Das System hat keine Ereignisarten; jedes Ereignis ist ein Fehlaufruf.

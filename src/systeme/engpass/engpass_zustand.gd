@@ -18,7 +18,9 @@ const BESITZER_MAX: int = 255
 ## Marke für „kein Wert“: `stau_seit` ohne Stau und `kais` ohne Abweichung von `start_kais`.
 const KEINE: int = -1
 
-## Wahlen Am Kai (Regel 7). Die erste ist der Standard.
+## Wahlen Am Kai (Regel 7). Die erste ist der Standard. Der Index einer Wahl in ihrer Liste ist der Grundsatz-Code in
+## `Wirkung.alter_wert` (Story simulationskern/070) und im Nachweis-Eintrag: nur am Ende anhängen, nie umsortieren,
+## nie entfernen (ein Test hält die Reihenfolge fest).
 const AM_KAI_WAHLEN: Array[StringName] = [&"zuerst_da", &"dichter_takt", &"wenig_arbeit"]
 ## Wahlen Beim Laden. Die erste ist der Standard.
 const BEIM_LADEN_WAHLEN: Array[StringName] = [&"aelteste", &"direkt", &"wertvoll"]

@@ -803,6 +803,10 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	var g: EngpassZustand.EngpassGrundsaetze = EngpassZustand.EngpassGrundsaetze.new()
 	if _zustand.grundsatz_besitzer().has(kommando.besitzer):
 		g = _zustand.grundsaetze(kommando.besitzer).kopieren()
+	# Alter Wert vor der Änderung, nur aus dem eigenen Zustand (ADR-0015 Lücke 1, Option 1a): `g` ist hier noch die
+	# Kopie der alten Wahlen. Der Code ist der Index der Wahl in der Wahlliste ihres Fachs (Standard = 0).
+	var wirkung: Wirkung = Wirkung.new()
+	wirkung.alter_wert = _wahl_code(fach, g)
 	match fach:
 		&"am_kai":
 			g.am_kai = wahl
@@ -813,7 +817,19 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	_zustand.grundsaetze_setzen(kommando.besitzer, g)
 	if _ist_standard(g):
 		_zustand.grundsaetze_entfernen(kommando.besitzer)
-	return Wirkung.new()
+	return wirkung
+
+
+## Code der Wahl von [param fach] in [param g]: ihr Index in der Wahlliste des Fachs, der Standard ist 0.
+## Eine unbekannte Wahl liefert 0.
+func _wahl_code(fach: StringName, g: EngpassZustand.EngpassGrundsaetze) -> int:
+	var wahl: StringName = g.bei_stau
+	match fach:
+		&"am_kai":
+			wahl = g.am_kai
+		&"beim_laden":
+			wahl = g.beim_laden
+	return maxi(EngpassZustand.wahlen_des_fachs(fach).find(wahl), 0)
 
 
 ## Lade-Regeln für Fracht (Story 017; GDD Regel 10 bis 12). Lesend und wirkungsfrei: legt keinen Eintrag an,

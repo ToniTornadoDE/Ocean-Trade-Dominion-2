@@ -162,9 +162,13 @@ func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	if not kommando_pruefen(kommando).angenommen:
 		fehler_melden(FEHLER_ANWENDEN, kommando.besitzer)
 		return Wirkung.new()
-	schiffszahl_teilwirkung(kommando.besitzer, _nutz_ganzzahl(kommando, NUTZ_LINIE, 0),
-			_nutz_ganzzahl(kommando, NUTZ_SOLL, -1))
-	return Wirkung.new()
+	var wirkung: Wirkung = Wirkung.new()
+	var linie: int = _nutz_ganzzahl(kommando, NUTZ_LINIE, 0)
+	# Alter Wert vor der Änderung, nur aus dem eigenen Zustand (ADR-0015 Lücke 1, Option 1a): Zahl der
+	# zugeteilten Schiffe der Linie.
+	wirkung.alter_wert = SchiffszahlPruefung.zugeteilt(_abschnitt, linie)
+	schiffszahl_teilwirkung(kommando.besitzer, linie, _nutz_ganzzahl(kommando, NUTZ_SOLL, -1))
+	return wirkung
 
 
 ## Teilwirkung des Zuteilens ohne Kommando (auch für den Startzustand, Investitionen und Netzstile Regel 15):

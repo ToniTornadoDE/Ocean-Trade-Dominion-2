@@ -119,7 +119,8 @@ func kommando_pruefen(_kommando: Kommando) -> PruefErgebnis:
 	return ergebnis
 
 
-## Wirkt nie; ein Aufruf ist ein Fehlaufruf.
+## Wirkt nie; ein Aufruf ist ein Fehlaufruf. [member Wirkung.alter_wert] bleibt 0: Käufe tragen laut Nachweis (UI
+## Requirements) keinen Platzhalter {alt}; die Kaufkommandos selbst folgen mit ihren Stories und lassen ihn ebenfalls 0.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
 	fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
 	return Wirkung.new()
