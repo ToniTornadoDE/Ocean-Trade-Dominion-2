@@ -19,6 +19,17 @@ var zwischen: Messwerte = null
 var haupt: Messwerte = null
 ## Festes Ende (Zielzeit, Form (b) oder gesichert); -1, solange keines feststeht.
 var ende_s: int = -1
+## Eingriffs-IDs der Kontrollaufträge des Fensters (0 = Verlauf ohne alle), in Annahmereihenfolge (Story 009).
+var auftraege: Array[int] = []
+## Werte am Halt je Eingriffs-ID des Auftrags; der erste Wert bleibt.
+var kontrollwerte: Dictionary[int, Messwerte] = {}
+## Endgültiger Grund „nicht ermittelt“ je Eingriffs-ID des Auftrags; der erste Grund bleibt.
+var kontrollgruende: Dictionary[int, StringName] = {}
+## Wahr, wenn das Fenster endgültig ohne Hauptwert bleibt (verdrängt, Zwischenstand fehlt, Regeldaten gewechselt); gesetzt über
+## [method Nachweis.haupt_entfaellt]. Nur dann darf die Freigabe ohne gesicherten Hauptwert kommen.
+var haupt_entfallen: bool = false
+## Wahr, sobald alle Aufträge fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse sichtbar sind.
+var freigegeben: bool = false
 
 
 ## Legt das Fenster an; [param p_zwischen] sind die am Zwischenstand gelesenen Werte.
@@ -64,3 +75,49 @@ func sichern(werte: Messwerte) -> bool:
 	haupt = werte
 	ende_s = werte.t_s
 	return true
+
+
+## Nimmt einen Kontrollauftrag ([param ohne_eingriff]: Eingriffs-ID, 0 für den Verlauf ohne alle) in die Liste auf; eine
+## bekannte ID oder ein schon freigegebenes Fenster ändert nichts. Liefert wahr bei Wirkung.
+func auftrag_aufnehmen(ohne_eingriff: int) -> bool:
+	if freigegeben or auftraege.has(ohne_eingriff):
+		return false
+	auftraege.append(ohne_eingriff)
+	return true
+
+
+## Wahr, wenn der Auftrag zum Fenster gehört und noch weder Wert noch Grund hat.
+func auftrag_offen(ohne_eingriff: int) -> bool:
+	return auftraege.has(ohne_eingriff) and not kontrollwerte.has(ohne_eingriff) and not kontrollgruende.has(ohne_eingriff)
+
+
+## Legt den Wert am Halt ab, genau einmal je Auftrag. Wahr bei Wirkung; falsch bei unbekanntem, schon fertigem oder
+## endgültig „nicht ermittelt“ lautendem Auftrag.
+func wert_ablegen(ohne_eingriff: int, werte: Messwerte) -> bool:
+	if not auftrag_offen(ohne_eingriff):
+		return false
+	kontrollwerte[ohne_eingriff] = werte
+	return true
+
+
+## Legt den endgültigen Grund ab, genau einmal je Auftrag. Wahr bei Wirkung; die Prüfung des Grundes liegt beim Aufrufer.
+func grund_ablegen(ohne_eingriff: int, grund: StringName) -> bool:
+	if not auftrag_offen(ohne_eingriff):
+		return false
+	kontrollgruende[ohne_eingriff] = grund
+	return true
+
+
+## Wahr, wenn das Fenster mindestens einen Auftrag hat und jeder einen Wert oder einen Grund trägt.
+func alle_auftraege_erledigt() -> bool:
+	if auftraege.is_empty():
+		return false
+	for id: int in auftraege:
+		if auftrag_offen(id):
+			return false
+	return true
+
+
+## Wahr, wenn das Fenster am Ende ist: Hauptwert gesichert oder endgültig ohne Hauptwert.
+func ende_erreicht() -> bool:
+	return ist_gesichert() or haupt_entfallen

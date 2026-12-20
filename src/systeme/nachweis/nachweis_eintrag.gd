@@ -7,6 +7,20 @@ extends RefCounted
 
 ## Grund „Grenze erreicht“: Der Eingriff hat in seinem Kontingent (Maßnahmen oder Investitionen) keinen Platz.
 const GRUND_GRENZE_ERREICHT: StringName = &"grenze_erreicht"
+## Grund „Zwischenstand fehlt“ (Story 009): Der Zwischenstand fehlt oder wurde verdrängt; kommt vom Kern.
+const GRUND_ZWISCHENSTAND_FEHLT: StringName = &"zwischenstand_fehlt"
+## Grund „Versuche erschöpft“ (Story 009): `kontroll_versuche_max` Versuche brachen ab; kommt vom Kern.
+const GRUND_VERSUCHE_ERSCHOEPFT: StringName = &"versuche_erschoepft"
+## Grund „Regeldaten geändert“ (Story 009): Die Regeldaten wechselten vor dem Halt; kommt vom Kern.
+const GRUND_REGELDATEN_GEAENDERT: StringName = &"regeldaten_geaendert"
+## Grund „Wert ungültig“: Die Messung ist ungültig (Story 014 setzt ihn; er entsteht im Nachweis, nie im Kern).
+const GRUND_WERT_UNGUELTIG: StringName = &"wert_ungueltig"
+## Die fünf Gründe für „nicht ermittelt“ (GDD Regel 12).
+const GRUENDE: Array[StringName] = [
+	GRUND_GRENZE_ERREICHT, GRUND_ZWISCHENSTAND_FEHLT, GRUND_VERSUCHE_ERSCHOEPFT, GRUND_REGELDATEN_GEAENDERT, GRUND_WERT_UNGUELTIG,
+]
+## Die drei Gründe, die der Kern über `kontrolle_nicht_ermittelt` melden darf.
+const GRUENDE_KERN: Array[StringName] = [GRUND_ZWISCHENSTAND_FEHLT, GRUND_VERSUCHE_ERSCHOEPFT, GRUND_REGELDATEN_GEAENDERT]
 ## Kein Grund: Der Eingriff hat einen Platz und damit einen Kontrollverlauf.
 const GRUND_KEIN: StringName = &""
 
@@ -32,7 +46,7 @@ var log_index: int = 0
 var t_z: int = -1
 ## Wahr, wenn der Eingriff einen Platz im Kontingent seiner Art hat (also einen Kontrollverlauf).
 var platz: bool = true
-## [constant GRUND_KEIN] oder [constant GRUND_GRENZE_ERREICHT].
+## [constant GRUND_KEIN] oder einer der Gründe in [constant GRUENDE]; bei Gründen des Kerns erst mit der Freigabe des Fensters.
 var grund: StringName = GRUND_KEIN
 ## Kumulierte Erlöse des Spielers in der Sekunde [member t_i] (`erl_ti`, GDD Regel 6), gelesen aus dem Register des
 ## Hauptverlaufs nach der Wirkung (Story 007; kein Eingriff bucht in seiner eigenen Wirkung Erlös). Rohzahl Geld.

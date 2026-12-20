@@ -17,6 +17,10 @@ const KEINE_GRENZE: int = -1
 const ART_SCHWELLEN_FEHLEN: StringName = &"nachweis_schwellen_fehlen"
 ## Fehlerart beim FehlerPort, wenn die Quelle von `fenster_max_s` keine Ganzzahl ≥ 0 liefert (es entsteht kein Fenster).
 const ART_FENSTER_MAX_UNGUELTIG: StringName = &"nachweis_fenster_max_ungueltig"
+## Fehlerart beim FehlerPort, wenn der Kern einen Grund meldet, den er nicht melden darf (Programmfehler; nichts wird abgelegt).
+const ART_GRUND_UNBEKANNT: StringName = &"nachweis_grund_unbekannt"
+## Fehlerart beim FehlerPort, wenn ein neuer Kontrollauftrag in einem schon freigegebenen Fenster entsteht (er wird nicht geführt).
+const ART_AUFTRAG_NACH_FREIGABE: StringName = &"nachweis_auftrag_nach_freigabe"
 ## Schlüssel in der Antwort der Ablage-Quelle: `delta` und `erl(Basis)` je erreichtem Messpunkt (je eine `Array[int]`).
 const ABLAGE_DELTA: String = "delta"
 const ABLAGE_ERL_BASIS: String = "erl_basis"
@@ -263,6 +267,7 @@ func fensterende_erreicht(t_ende: int, vor_log_index: int, sichten: LesesichtReg
 			break
 	if ziel != null:
 		ziel.sichern(_messen(sichten, t_ende))
+		_freigabe_pruefen(ziel)
 
 
 ## Setzt `t_ende` des offenen Fensters mit `t_z` < [param t_ziel] und ohne festes Ende (das erste, wenn mehrere gelten).
@@ -330,6 +335,7 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 	_eintraege.append(eintrag)
 	if eintrag.platz:
 		auftraege.append(_auftrag(eintrag))
+		_auftrag_fuehren(eintrag.t_z, eintrag.eingriff_id)
 	if not plan.ohne_alle_gemeldet and plaetze.has(Kennungen.KEIN_EINGRIFF):
 		plan.ohne_alle_gemeldet = true
 		# Der Verlauf ohne alle trägt nur Fenster und ID 0: Er lässt alle Eingriffe weg, hat also keine Art, kein Ziel, keinen
@@ -338,6 +344,7 @@ func kommando_angenommen(kommando: Kommando, log_index: int, zeit: int, wirkung:
 		ohne_alle.t_z = _t_z_aktuell
 		ohne_alle.eingriff_id = Kennungen.KEIN_EINGRIFF
 		auftraege.append(ohne_alle)
+		_auftrag_fuehren(_t_z_aktuell, Kennungen.KEIN_EINGRIFF)
 	return auftraege
 
 
@@ -351,14 +358,72 @@ func besuch_begonnen(_spielzeit_s: int) -> void:
 	return
 
 
-## Story 010 ff.
-func kontrolle_am_halt(_t_z: int, _ohne_eingriff: int, _t_ende: int, _sichten: LesesichtRegister) -> void:
-	return
+## Legt den Wert am Halt ab (Story 009): liest `messwerte_lesen(sichten, t_ende)` für den Verlauf ohne den Eingriff
+## [param ohne_eingriff] (0: Verlauf ohne alle) und hält ihn im Fenster [param t_z]. Der Auftrag zählt dann als fertig; ein
+## zweiter Aufruf für denselben Verlauf, ein Auftrag mit Grund und ein unbekannter Auftrag (etwa nach dem Laden) ändern
+## nichts. Ohne [param sichten] ist der Wert ungültig (der Nachweis schätzt nie). Sind alle Aufträge des Fensters erledigt
+## und ist das Fenster am Ende ([method NachweisFenster.ende_erreicht]), gibt es die Ergebnisse gemeinsam frei (Regel 7).
+## Ein Halt für ein Fenster, das der Nachweis nicht kennt (etwa nach dem Laden, solange die Einträge nicht persistent sind),
+## streicht den Auftrag nur aus der Liste der Fensterdaten; er legt nichts ab und meldet keinen Fehler.
+func kontrolle_am_halt(t_z: int, ohne_eingriff: int, t_ende: int, sichten: LesesichtRegister) -> void:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster != null and fenster.auftrag_offen(ohne_eingriff):
+		fenster.wert_ablegen(ohne_eingriff, _messen(sichten, t_ende))
+	_auftrag_erledigt(t_z, ohne_eingriff)
+	_freigabe_pruefen(fenster)
 
 
-## Story 010 ff.
-func kontrolle_nicht_ermittelt(_t_z: int, _ohne_eingriff: int, _grund: StringName) -> void:
-	return
+## Meldet, dass ein Auftrag endgültig ohne Wert endet (Story 009). [param grund] ist einer der drei Gründe des Kerns
+## ([constant NachweisEintrag.GRUENDE_KERN]); jeder andere ist ein Programmfehler ([constant ART_GRUND_UNBEKANNT] über den
+## [FehlerPort]) und wird nicht abgelegt. Ein Auftrag mit Wert oder Grund behält ihn (der erste Grund bleibt). Der Grund steht
+## am Eintrag, sobald das Fenster freigegeben ist (Regel 7); fertige Aufträge behalten ihr Ergebnis. Der Kern kann
+## `nicht_ermittelt` vor dem Fensterende melden (Verdrängung, Regeldaten-Wechsel, Laden); die Freigabe wartet dann auf das Ende.
+## Ein unbekanntes Fenster streicht den Auftrag nur aus der Liste der Fensterdaten, ohne Fehler.
+func kontrolle_nicht_ermittelt(t_z: int, ohne_eingriff: int, grund: StringName) -> void:
+	if not NachweisEintrag.GRUENDE_KERN.has(grund):
+		_fehler.melden(ART_GRUND_UNBEKANNT, ohne_eingriff)
+		return
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster != null:
+		fenster.grund_ablegen(ohne_eingriff, grund)
+	_auftrag_erledigt(t_z, ohne_eingriff)
+	_freigabe_pruefen(fenster)
+
+
+## Erklärt das Fenster [param t_z] für endgültig ohne Hauptwert (verdrängt, Zwischenstand fehlt, Regeldaten gewechselt), damit
+## die Freigabe nicht auf ein Ende wartet, das nie kommt. VERDRAHTUNG OFFEN: Der [NachweisPort] kennt diesen Aufruf nicht; Host
+## oder Kern (Stories 018 und 026) müssen ihn setzen, wo sie ein Fenster endgültig ohne Hauptwert verwerfen. Gibt frei, wenn
+## alle Aufträge erledigt sind.
+func haupt_entfaellt(t_z: int) -> void:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster == null or fenster.ist_gesichert():
+		return
+	fenster.haupt_entfallen = true
+	_freigabe_pruefen(fenster)
+
+
+## Wahr, wenn alle Aufträge des Fensters fertig oder endgültig „nicht ermittelt“ sind und die Ergebnisse freiliegen.
+func fenster_freigegeben(t_z: int) -> bool:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	return fenster != null and fenster.freigegeben
+
+
+## Der Wert am Halt des Verlaufs ohne [param ohne_eingriff] im Fenster [param t_z]; null, solange das Fenster nicht
+## freigegeben ist, oder wenn der Auftrag keinen Wert hat. Teilergebnisse gibt es nicht.
+func kontrollwert(t_z: int, ohne_eingriff: int) -> Messwerte:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster == null or not fenster.freigegeben:
+		return null
+	return fenster.kontrollwerte.get(ohne_eingriff, null)
+
+
+## Der endgültige Grund „nicht ermittelt“ des Auftrags; [constant NachweisEintrag.GRUND_KEIN], solange das Fenster nicht
+## freigegeben ist oder der Auftrag einen Wert hat.
+func kontrollgrund(t_z: int, ohne_eingriff: int) -> StringName:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster == null or not fenster.freigegeben:
+		return NachweisEintrag.GRUND_KEIN
+	return fenster.kontrollgruende.get(ohne_eingriff, NachweisEintrag.GRUND_KEIN)
 
 
 ## Setzt die Fensterdaten nach dem Laden oder leert sie nach der Gründung ([param fensterdaten] = null). Ein Wert, der
@@ -386,6 +451,50 @@ func fensterdaten_lesen() -> Variant:
 	if _ist_leer():
 		return null
 	return _fensterdaten.duplicate(true)
+
+
+# Führt den Auftrag als offen: in der Liste der Fensterdaten (bis Wert oder Grund vorliegt) und im Fenster, sofern eines besteht.
+func _auftrag_fuehren(t_z: int, ohne_eingriff: int) -> void:
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster != null and fenster.freigegeben:
+		_fehler.melden(ART_AUFTRAG_NACH_FREIGABE, ohne_eingriff)
+		return
+	var offen: Array = _fensterdaten[SCHLUESSEL_AUFTRAEGE] as Array
+	if not offen.has([t_z, ohne_eingriff]):
+		offen.append([t_z, ohne_eingriff])
+	if fenster != null:
+		fenster.auftrag_aufnehmen(ohne_eingriff)
+
+
+# Streicht den Auftrag aus der Liste der Fensterdaten, sobald ein Wert oder Grund vorliegt (auch ohne bekanntes Fenster).
+func _auftrag_erledigt(t_z: int, ohne_eingriff: int) -> void:
+	var offen: Array = _fensterdaten[SCHLUESSEL_AUFTRAEGE] as Array
+	var fenster: NachweisFenster = fenster_zu(t_z)
+	if fenster != null and fenster.auftrag_offen(ohne_eingriff):
+		return
+	offen.erase([t_z, ohne_eingriff])
+
+
+# Gibt das Fenster frei, sobald alle Aufträge erledigt sind UND das Fenster am Ende ist (Hauptwert gesichert oder endgültig
+# entfallen). Beleg: Der Kern kann `kontrolle_nicht_ermittelt` vor dem Fensterende melden: `KontrollVerwaltung.verdraengen`
+# (src/kern/kontroll_verwaltung.gd:113), `RegelWechsel.auftraege_verwerfen` (src/kern/regel_wechsel.gd:41) und
+# `Kern._auftraege_nach_laden_melden` (src/kern/kern.gd:1801) kennen kein Fensterende. Ohne diese Bedingung stünden dann
+# Ergebnisse, bevor der Hauptwert feststeht. Die Gründe wandern im selben Schritt an die Einträge (Regel 7); deren Stufenwerte
+# bleiben leer.
+func _freigabe_pruefen(fenster: NachweisFenster) -> void:
+	if fenster == null or fenster.freigegeben or not fenster.alle_auftraege_erledigt() or not fenster.ende_erreicht():
+		return
+	fenster.freigegeben = true
+	for eintrag: NachweisEintrag in _eintraege:
+		if eintrag.t_z == fenster.t_z and fenster.kontrollgruende.has(eintrag.eingriff_id):
+			eintrag.grund = fenster.kontrollgruende[eintrag.eingriff_id]
+			eintrag.sp = 0
+			eintrag.se = 0
+			eintrag.abstand = 0
+			eintrag.ergebnis = 0
+			eintrag.vergleich = 9
+			eintrag.hat_prognose = false
+			eintrag.fuer_trefferquote = false
 
 
 func _ist_leer() -> bool:
