@@ -1,0 +1,764 @@
+{
+	"engpass": {
+		"abdruck": "f70f7370829d75987eca6d04a93303a67f2b298b8467c6c4396847c125520577",
+		"kurz_teu": "60",
+		"stau_dauer_s": "21600",
+		"umstieg_grenze_teu": "600"
+	},
+	"ereignisse": {
+		"abdruck": "a379c313f4c931bb9fc2e765b9e186ab380f13409dd87085138a60e6851b91f5",
+		"anlaesse": [
+			{
+				"d_max": "259200",
+				"d_min": "129600",
+				"d_schritt": "21600",
+				"f_max": "1700",
+				"f_min": "1300",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.ernte",
+				"richtung": "schub",
+				"schluessel": "ernte"
+			},
+			{
+				"d_max": "302400",
+				"d_min": "172800",
+				"d_schritt": "21600",
+				"f_max": "1400",
+				"f_min": "1200",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.handelsabkommen",
+				"richtung": "schub",
+				"schluessel": "handelsabkommen"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "1800",
+				"f_min": "1400",
+				"f_schritt": "50",
+				"gewicht": "25",
+				"name_key": "ereignis.anlass.hafenmesse",
+				"richtung": "schub",
+				"schluessel": "hafenmesse"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "700",
+				"f_min": "500",
+				"f_schritt": "50",
+				"gewicht": "25",
+				"name_key": "ereignis.anlass.hafenstreik",
+				"richtung": "flaute",
+				"schluessel": "hafenstreik"
+			},
+			{
+				"d_max": "216000",
+				"d_min": "86400",
+				"d_schritt": "21600",
+				"f_max": "800",
+				"f_min": "500",
+				"f_schritt": "50",
+				"gewicht": "20",
+				"name_key": "ereignis.anlass.sturmsaison",
+				"richtung": "flaute",
+				"schluessel": "sturmsaison"
+			},
+			{
+				"d_max": "259200",
+				"d_min": "129600",
+				"d_schritt": "21600",
+				"f_max": "850",
+				"f_min": "650",
+				"f_schritt": "50",
+				"gewicht": "10",
+				"name_key": "ereignis.anlass.zollstreit",
+				"richtung": "flaute",
+				"schluessel": "zollstreit"
+			}
+		],
+		"ereignis_takt_s": "86400",
+		"ereignisarten": [
+			{
+				"id": "1",
+				"name": "nachfrage_wandel",
+				"phase": "5"
+			},
+			{
+				"id": "2",
+				"name": "fracht_entsteht",
+				"phase": "10"
+			},
+			{
+				"id": "10",
+				"name": "liegezeit_ende",
+				"phase": "20"
+			},
+			{
+				"id": "11",
+				"name": "abfahrt",
+				"phase": "30"
+			},
+			{
+				"id": "12",
+				"name": "ankunft",
+				"phase": "40"
+			},
+			{
+				"id": "20",
+				"name": "stichtag",
+				"phase": "50"
+			},
+			{
+				"id": "40",
+				"name": "ereignis_planen",
+				"phase": "3"
+			},
+			{
+				"id": "41",
+				"name": "ereignis_beginn",
+				"phase": "4"
+			},
+			{
+				"id": "42",
+				"name": "ereignis_ende",
+				"phase": "4"
+			}
+		],
+		"nachlauf_s": "259200",
+		"streu_pm": "500",
+		"vorlauf_s": "176400"
+	},
+	"fracht": {
+		"T_max_s": "172800",
+		"T_min_s": "1800",
+		"abdruck": "0815f376483d89a9c6c80d689224996e2c36834b2bc13babd6b5d15394288eca",
+		"anz_min": "25",
+		"deckel_teu": "600",
+		"menge_max": "60",
+		"menge_min": "10",
+		"paare": [
+			{
+				"a": "2",
+				"amp": "15",
+				"b": "7",
+				"periode": "24"
+			},
+			{
+				"a": "1",
+				"amp": "15",
+				"b": "12",
+				"periode": "26"
+			},
+			{
+				"a": "3",
+				"amp": "20",
+				"b": "6",
+				"periode": "28"
+			},
+			{
+				"a": "4",
+				"amp": "20",
+				"b": "8",
+				"periode": "30"
+			},
+			{
+				"a": "9",
+				"amp": "25",
+				"b": "5",
+				"periode": "32"
+			},
+			{
+				"a": "10",
+				"amp": "25",
+				"b": "11",
+				"periode": "34"
+			}
+		],
+		"region_faktor": "4",
+		"schritt": "10",
+		"startwerte": {
+			"1": {
+				"aufkommen": "480",
+				"aufkommen_max": "960",
+				"basis": "100"
+			},
+			"10": {
+				"aufkommen": "700",
+				"aufkommen_max": "1400",
+				"basis": "140"
+			},
+			"11": {
+				"aufkommen": "260",
+				"aufkommen_max": "520",
+				"basis": "70"
+			},
+			"12": {
+				"aufkommen": "160",
+				"aufkommen_max": "320",
+				"basis": "40"
+			},
+			"2": {
+				"aufkommen": "620",
+				"aufkommen_max": "1240",
+				"basis": "120"
+			},
+			"3": {
+				"aufkommen": "460",
+				"aufkommen_max": "920",
+				"basis": "110"
+			},
+			"4": {
+				"aufkommen": "280",
+				"aufkommen_max": "560",
+				"basis": "70"
+			},
+			"5": {
+				"aufkommen": "320",
+				"aufkommen_max": "640",
+				"basis": "70"
+			},
+			"6": {
+				"aufkommen": "200",
+				"aufkommen_max": "400",
+				"basis": "50"
+			},
+			"7": {
+				"aufkommen": "140",
+				"aufkommen_max": "280",
+				"basis": "40"
+			},
+			"8": {
+				"aufkommen": "240",
+				"aufkommen_max": "480",
+				"basis": "60"
+			},
+			"9": {
+				"aufkommen": "640",
+				"aufkommen_max": "1280",
+				"basis": "130"
+			}
+		},
+		"streu_pm": "500",
+		"teu_je_punkt": "120",
+		"wachstum_pm": "50"
+	},
+	"identitaet": {
+		"abdruck": "8201cd1a8251c98f6cee92ebb65b1be25dec5c8437ffc15236ef8c0973e4765b",
+		"hausfarben": [
+			"minze",
+			"blattgruen",
+			"himmel",
+			"kornblume",
+			"violett",
+			"orchidee",
+			"rose"
+		],
+		"spieler_heimathafen": "1"
+	},
+	"investitionen": {
+		"abdruck": "0e329e947cb773fc68f75f181be82354335efc574c8eedc0d26c97ae3df12a1b",
+		"kai_preis": "3000000",
+		"kais_max": "4",
+		"linie_preis": "2000000",
+		"region_basis": "6000000",
+		"region_faktor_pm": "1800",
+		"start_takt_stufe": "0",
+		"stil_direkt_max_pm": "400",
+		"stil_hub_min_pm": "650",
+		"stil_min_haefen": "4",
+		"stil_min_linien": "4"
+	},
+	"liniennetz": {
+		"abdruck": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
+		"abstaende_fenster": "6",
+		"haefen_je_linie_max": "4",
+		"lage_schwelle_pm": "250",
+		"linien_max": "12",
+		"takt_stufen_s": [
+			"86400",
+			"43200",
+			"28800",
+			"21600"
+		]
+	},
+	"regeldaten_version": "10",
+	"schiffe": {
+		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
+		"anteil_schiffe_pm": "700",
+		"flotte_max": "150",
+		"fuell_plan_pm": "500",
+		"grund_s": "1200",
+		"je_teu_s": "6",
+		"zeit_faktor_pm": "500"
+	},
+	"welt": {
+		"abdruck": "18c317dc21a2604c3b1d1d4174bb50f8f257f0f97ca73a7e56f79e324fdae68b",
+		"distanzen": [
+			{
+				"distanz": "65",
+				"hafen_a": "1",
+				"hafen_b": "2"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "3"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "4"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "5"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "6"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "1",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "3"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "4"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "5"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "6"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "2",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "4"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "5"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "6"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "3",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "5"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "6"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "4",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "6"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "5",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "7"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "6",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "7",
+				"hafen_b": "8"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "7",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "7",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "7",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "7",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "8",
+				"hafen_b": "9"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "8",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "8",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "8",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "9",
+				"hafen_b": "10"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "9",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "9",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "10",
+				"hafen_b": "11"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "10",
+				"hafen_b": "12"
+			},
+			{
+				"distanz": "100",
+				"hafen_a": "11",
+				"hafen_b": "12"
+			}
+		],
+		"haefen": [
+			{
+				"id": "1",
+				"name_key": "hafen.in_1",
+				"region_id": "1",
+				"start_kais": "1"
+			},
+			{
+				"id": "2",
+				"name_key": "hafen.in_2",
+				"region_id": "1",
+				"start_kais": "1"
+			},
+			{
+				"id": "3",
+				"name_key": "hafen.in_3",
+				"region_id": "2",
+				"start_kais": "1"
+			},
+			{
+				"id": "4",
+				"name_key": "hafen.in_4",
+				"region_id": "2",
+				"start_kais": "1"
+			},
+			{
+				"id": "5",
+				"name_key": "hafen.in_5",
+				"region_id": "3",
+				"start_kais": "1"
+			},
+			{
+				"id": "6",
+				"name_key": "hafen.in_6",
+				"region_id": "3",
+				"start_kais": "1"
+			},
+			{
+				"id": "7",
+				"name_key": "hafen.in_7",
+				"region_id": "4",
+				"start_kais": "1"
+			},
+			{
+				"id": "8",
+				"name_key": "hafen.in_8",
+				"region_id": "4",
+				"start_kais": "1"
+			},
+			{
+				"id": "9",
+				"name_key": "hafen.in_9",
+				"region_id": "5",
+				"start_kais": "1"
+			},
+			{
+				"id": "10",
+				"name_key": "hafen.in_10",
+				"region_id": "5",
+				"start_kais": "1"
+			},
+			{
+				"id": "11",
+				"name_key": "hafen.in_11",
+				"region_id": "6",
+				"start_kais": "1"
+			},
+			{
+				"id": "12",
+				"name_key": "hafen.in_12",
+				"region_id": "6",
+				"start_kais": "1"
+			}
+		],
+		"regionen": [
+			{
+				"id": "1",
+				"name_key": "region.in_1"
+			},
+			{
+				"id": "2",
+				"name_key": "region.in_2"
+			},
+			{
+				"id": "3",
+				"name_key": "region.in_3"
+			},
+			{
+				"id": "4",
+				"name_key": "region.in_4"
+			},
+			{
+				"id": "5",
+				"name_key": "region.in_5"
+			},
+			{
+				"id": "6",
+				"name_key": "region.in_6"
+			}
+		],
+		"schiffsklassen": [
+			{
+				"betriebskosten_tag": "800000",
+				"geschwindigkeit": "1200",
+				"id": "1",
+				"kapazitaet": "120",
+				"kaufpreis": "7200000",
+				"name_key": "klasse.kuestenfrachter"
+			},
+			{
+				"betriebskosten_tag": "2600000",
+				"geschwindigkeit": "1800",
+				"id": "2",
+				"kapazitaet": "300",
+				"kaufpreis": "24000000",
+				"name_key": "klasse.hochseefrachter"
+			}
+		]
+	},
+	"wirtschaft": {
+		"abdruck": "65e24fbf17e156f3ec44c53dab4485514518d752f720be0ca705cfd74effd33b",
+		"erloes_grund": "2000",
+		"erloes_je_sm": "50",
+		"perioden_max": "14",
+		"rahmen_pm": "500",
+		"skala_geld": "100",
+		"startkapital": "10000000",
+		"tilgung_pm": "300",
+		"zins_bp": "100",
+		"zinsdeckel_pm": "150"
+	}
+}
