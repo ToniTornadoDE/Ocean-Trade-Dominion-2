@@ -2,6 +2,7 @@
 ## erreichten Messpunkt, „lohnt ab“, der Zustand des Laufs und die Anforderungsnummer des Laufs. Sie trägt nie Betrag, Zahl
 ## (`delta`) oder Prozent. „Lohnt ab“ kommt als Index des Messpunkts und als Sprachschlüssel, nie als Text; die Wortformen
 ## baut die Entscheidungs-Oberfläche (GDD AC-43). Eine reine Funktion der Stufen: ohne Wirkung auf Zähler, Zufall und Fehler.
+## Dazu die stehenden Strichelungen (Story 017, [member striche]): nur Eingriffs-ID, Stufe und Messpunkt, nie ein Betrag.
 ## Unveränderlich nach dem Bau: Felder sind nur lesbar, [member kandidaten] gibt eine Kopie heraus.
 ## `snapshot_id` bleibt −1 (Sicht aus dem Register); `gueltig_ab_s` setzt der Aufrufer (das Register überschreibt es beim Lesen).
 class_name PrognoseLesesicht
@@ -60,6 +61,35 @@ class Kandidat extends RefCounted:
 	var _keine_prognose: bool = false
 
 
+## Eine stehende Strichelung der Karte (GDD Regel 14): Stufe der Maßnahme an `strich_m`. Nur lesbar. Stufe 0 („kaum Wirkung“)
+## erscheint nie; ohne Strich fehlt der Eintrag, und die Karte lässt die Strichelung entfallen.
+class Strich extends RefCounted:
+	## Eingriffs-ID der bestätigten Maßnahme.
+	var eingriffs_id: int:
+		get:
+			return _eingriffs_id
+	## Stufe am Messpunkt `strich_m`, −3 bis −1 oder +1 bis +3.
+	var stufe_idx: int:
+		get:
+			return _stufe_idx
+	## 0-basierter Index des Messpunkts `strich_m`.
+	var messpunkt_idx: int:
+		get:
+			return _messpunkt_idx
+
+	var _eingriffs_id: int = 0
+	var _stufe_idx: int = 0
+	var _messpunkt_idx: int = 0
+
+	## Baut einen Strich.
+	static func neu(eingriffs_id_: int, stufe_idx_: int, messpunkt_idx_: int) -> Strich:
+		var s: Strich = Strich.new()
+		s._eingriffs_id = eingriffs_id_
+		s._stufe_idx = stufe_idx_
+		s._messpunkt_idx = messpunkt_idx_
+		return s
+
+
 ## Zustand des Laufs (eine der fünf Konstanten `ZUSTAND_*`).
 var zustand: StringName:
 	get:
@@ -73,9 +103,16 @@ var kandidaten: Array[Kandidat]:
 	get:
 		return _kandidaten.duplicate()
 
+## Die stehenden Strichelungen der bestätigten Maßnahmen, aufsteigend nach Eingriffs-ID (Kopie der Liste; die Einträge sind
+## nur lesbar). Ein Eintrag, der in der Sicht fehlt, hat keine Strichelung: Die Karte lässt sie ohne Übergang entfallen.
+var striche: Array[Strich]:
+	get:
+		return _striche.duplicate()
+
 var _zustand: StringName = ZUSTAND_RUHT
 var _anforderungsnummer: int = 0
 var _kandidaten: Array[Kandidat] = []
+var _striche: Array[Strich] = []
 
 
 ## Sicht für Ruht oder Wartet: kein Messpunkt erreicht, [param kandidaten_anzahl] Kandidaten mit `erreicht` falsch.
@@ -91,6 +128,21 @@ static func leer(zustand_: StringName, anforderungsnummer_: int, kandidaten_anza
 		k._kandidat_idx = i
 		s._kandidaten.append(k)
 	return s
+
+
+## Der Strich der Maßnahme [param eingriffs_id]; `null`, wenn keine Strichelung steht.
+func strich(eingriffs_id: int) -> Strich:
+	for s: Strich in _striche:
+		if s._eingriffs_id == eingriffs_id:
+			return s
+	return null
+
+
+## Setzt die Strichelungen in die eben gebaute Sicht [param sicht] (nur beim Bau; danach ist die Sicht unveränderlich) und gibt
+## sie zurück. [param striche_] sind nach Eingriffs-ID aufsteigend geordnet.
+static func mit_strichen(sicht: PrognoseLesesicht, striche_: Array[Strich]) -> PrognoseLesesicht:
+	sicht._striche = striche_.duplicate()
+	return sicht
 
 
 ## Wahr, wenn zu jedem Messpunkt ein Sprachschlüssel gehört (mindestens so viele Schlüssel wie Messpunkte).

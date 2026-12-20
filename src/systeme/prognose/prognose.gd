@@ -138,6 +138,7 @@ var _bk_min: int = 0
 var _ohne_messung_gewarnt: bool = false
 var _bk_min_gewarnt: bool = false
 var _quelle_fabrik: Callable
+var _strich_quelle: PrognoseStrichQuelle = null
 var _uhr_us: Callable
 ## Spielsekunden je Rechenschritt eines Forks ([constant PrognoseLaufRechner.SCHEIBE_S]); Tests setzen kleine Werte.
 var scheibe_s: int = PrognoseLaufRechner.SCHEIBE_S
@@ -250,8 +251,13 @@ func juengster_lauf() -> Lauf:
 
 
 ## Lesesicht der Prognose ([method PrognosePort.lesesicht], gelesen über [method LesesichtPort.prognose_lesen]): der jüngste Lauf, sonst Wartet (eine
-## Anforderung wartet auf das nächste Bild), sonst Ruht mit der zuletzt vergebenen Nummer. Reine Funktion des Zustands.
+## Anforderung wartet auf das nächste Bild), sonst Ruht mit der zuletzt vergebenen Nummer; dazu die stehenden Strichelungen
+## ([method strich_quelle_verdrahten]). Reine Funktion des Zustands.
 func lesesicht() -> Lesesicht:
+	return PrognoseLesesicht.mit_strichen(_lesesicht_ohne_striche(), _striche())
+
+
+func _lesesicht_ohne_striche() -> PrognoseLesesicht:
 	if not _warteschlange.is_empty():
 		var a: Anforderung = _warteschlange.back()
 		return PrognoseLesesicht.leer(PrognoseLesesicht.ZUSTAND_WARTET, a.nummer, a.kandidaten.size())
@@ -267,6 +273,57 @@ func lesesicht() -> Lesesicht:
 		keine.append(f == null)
 	var stufen: Array[Array] = lauf.stufen.duplicate(true)
 	return PrognoseLesesicht.aus_lauf(lauf.nummer, stufen, lauf.messpunkte_s, lauf.lohnt_schluessel, 0, keine)
+
+
+## Verdrahtet die Eingabe der stehenden Strichelung (Story 017): Spielzeit, Annahmezeit `t_i` und Fensterende `t_ende` je
+## Maßnahme, bis zum Nachweis-Epic vom Host oder vom Test geliefert. Ohne Aufruf steht nie ein Strich. Die Prognose hält die
+## Quelle stark: Hält die Quelle (der spätere Nachweis) selbst die Prognose oder den Kern, entsteht ein RefCounted-Zyklus; im
+## Nachweis-Epic prüfen.
+func strich_quelle_verdrahten(quelle: PrognoseStrichQuelle) -> void:
+	_strich_quelle = quelle
+
+
+# Die stehenden Strichelungen (GDD Regel 14, Formel `strich_m`), aufsteigend nach Eingriffs-ID. Eine Maßnahme hat einen Strich,
+# wenn ihr Eintrag einen eigenen Nachweis hat, ihr Abschluss läuft oder vollständig endete (nach „Abgelegt unvollständig“ und
+# nach dem Laden eines solchen Eintrags entfällt er) und `strich_m` einen Messpunkt mit Stufe ungleich 0 trifft. Die Stufe
+# folgt aus `delta` und `erl(Basis)` des Eintrags, damit sie auch nach dem Laden stimmt. Reine Funktion: ändert weder Ablage
+# noch Zähler (eigener Fehlerzähler).
+func _striche() -> Array[PrognoseLesesicht.Strich]:
+	var liste: Array[PrognoseLesesicht.Strich] = []
+	if _strich_quelle == null or _ablage == null or _einstellungen == null:
+		return liste
+	var ids: Array[int] = _strich_quelle.eingriffs_ids().duplicate()
+	ids.sort()
+	var t_s: int = _strich_quelle.spielzeit_s()
+	var m_s: Array[int] = _einstellungen.messpunkte_s
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	# Lesepfad ohne Warnung und ohne Flag und ohne GDD-Rückfall: `bk_min` nur lesen. Ist es noch nicht gesetzt (Zeitfenster nach
+	# dem Laden, vor `bk_min_setzen`), steht für frühere Messpunkte kein Strich; der späteste trägt die gespeicherte Stufe.
+	var bk_min: int = _bk_min
+	for id: int in ids:
+		var e: PrognoseAblage.Eintrag = _ablage.eintrag(id)
+		if e == null or not e.eigener_nachweis:
+			continue
+		if not (e.vollstaendig or _abschluesse.has(id)):
+			continue
+		var j: int = PrognoseStrichM.messpunkt_idx(m_s, e.erreicht, t_s, _strich_quelle.annahme_s(id),
+				_strich_quelle.fensterende_s(id))
+		if j == PrognoseStrichM.KEIN_STRICH:
+			continue
+		# Der späteste Messpunkt trägt die gespeicherte Stufe des Eintrags (nie neu gerechnet). Frühere Messpunkte kennt die
+		# Ablage nur als `delta` und `erl(Basis)`; ihre Stufe folgt aus den Schwellen und `bk_min`. Beide sind je Welt konstant (der Host setzt sie einmal in
+		# host_start._prognose_verdrahten); die Stufe stimmt dann mit der des Laufs überein. Ein Versionswechsel der Regeldaten
+		# zwischen Speichern und Laden kann sie verschieben. Ohne `bk_min` entfällt der Strich.
+		var stufe: int = e.stufe_idx
+		if j < e.erreicht - 1:
+			if bk_min < 1:
+				continue
+			var bezug: int = PrognoseMessung.basis_m(m_s[j], e.erl_basis[j], bk_min, fehler)
+			stufe = PrognoseStufe.stufe_idx(e.delta[j], bezug, _einstellungen.stufe_klein_pm, _einstellungen.stufe_mittel_pm,
+					_einstellungen.stufe_gross_pm)
+		if stufe != 0:
+			liste.append(PrognoseLesesicht.Strich.neu(id, stufe, j))
+	return liste
 
 
 ## Der Rechner für [method RechenPlaner.prognose_setzen]: der Verbund aus den Abschlüssen und dem sichtbaren Lauf.

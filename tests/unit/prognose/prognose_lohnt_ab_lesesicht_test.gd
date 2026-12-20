@@ -79,7 +79,7 @@ func test_kandidat_und_sicht_tragen_keinen_betrag_keine_zahl_kein_prozent() -> v
 	for p: Dictionary in sicht.kandidaten[0].get_property_list():
 		if (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and not String(p["name"]).begins_with("_"):
 			assert_bool(ERLAUBTE_FELDER.has(String(p["name"]))).is_true()
-	var sicht_felder: Array[String] = ["zustand", "anforderungsnummer", "kandidaten", "snapshot_id", "gueltig_ab_s"]
+	var sicht_felder: Array[String] = ["zustand", "anforderungsnummer", "kandidaten", "striche", "snapshot_id", "gueltig_ab_s"]
 	for p: Dictionary in sicht.get_property_list():
 		if (int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0 and not String(p["name"]).begins_with("_"):
 			assert_bool(sicht_felder.has(String(p["name"]))).is_true()
