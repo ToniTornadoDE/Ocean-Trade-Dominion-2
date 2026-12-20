@@ -1,7 +1,7 @@
 # Story 029: Determinismus und Architektur-Scan des Nachweises
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -70,7 +70,7 @@ Zum Schluss prüft ein Test, dass dasselbe Fenster mit denselben Eingaben wortgl
 - Logic: `tests/unit/nachweis/nachweis_determinismus_test.gd` — must exist and pass
 - Integration (AC-2, AC-3): `tests/integration/nachweis/nachweis_architektur_scan_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Beide Dateien angelegt und grün (Determinismus 6, Scan 6)
 
 ---
 
@@ -78,3 +78,18 @@ Zum Schluss prüft ein Test, dass dasselbe Fenster mit denselben Eingaben wortgl
 
 - Depends on: `production/epics/nachweis/story-015-fertigstellen-rest-und-zusammen.md`, `production/epics/nachweis/story-016-satz-was-warum-und-zusaetze.md`, `production/epics/nachweis/story-020-lesesicht-des-nachweises.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+**Dateien**: `tests/unit/nachweis/nachweis_determinismus_test.gd` (6 Fälle, grün), `tests/integration/nachweis/nachweis_architektur_scan_test.gd` (6 Fälle, grün).
+
+**ACs**
+- AC-1: `test_zwei_frische_nachweise_geben_wortgleiche_eintraege`, `test_ein_eingriff_ist_wortgleich`, `test_lesesicht_ist_wortgleich`, dazu Lesen ohne Wirkung und zweites Fertigstellen wirkungslos.
+- AC-2, AC-3: `test_quelltext_ohne_verbotene_muster` (grün), Gegenprobe und Abdeckungstests grün.
+
+**Befund (behoben mit 2a9bb859)**: `src/systeme/nachweis/nachweis_satz.gd:105` (`betrag / skala`) und `:338` (`rest /= _GRUPPE`) teilen ohne `rund_div`/`ab_div`. Patch: Zeile 105 `Festkomma.ab_div(betrag, skala, _fehler)`, Zeile 338 `rest = Festkomma.ab_div(rest, _GRUPPE, _fehler)` (Operanden nicht negativ, Ergebnis gleich). Datei gehört einer anderen Bahn (021).
+
+**Review-Nachbesserung (CHANGES REQUESTED)**: `*Api` im Scan nicht mehr erlaubt (der Nachweis nutzt keine); Packed-Float-Arrays, Methodenform und Float-Familie, Datei-Zugriffe, `load(`, `randomize` und `/=` verboten; mehrzeilige Zeichenketten laufen über Zeilen mit; Gegenprobe erweitert; Determinismus mit frischen Doubles je Lauf und Nicht-leer-Prüfung; `KERN_WERTE` mit ADR-Belegen; `%` auf Ganzzahlen ausdrücklich erlaubt.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: nur Lesesichten fremder Systeme erlaubt (keine Api, wie der Systemscan), Packed-Float- und Vektor-Arrays, Float-Funktionen und Methodenform, Datei- und Zufallszugriffe verboten, mehrzeilige Zeichenketten, frische Doubles je Lauf, nicht leere Einträge, Belege für KERN_WERTE. Befund aus dem Scan (zwei freie Divisionen in nachweis_satz.gd) mit 2a9bb859 behoben. Eigene Läufe grün: nachweis_architektur_scan_test, nachweis_determinismus_test.
