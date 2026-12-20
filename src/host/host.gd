@@ -343,6 +343,7 @@ func produktions_eingaben() -> Eingaben:
 	e.speicher = SpeicherBruecke.new(stand, e.gruendung, _module_des_kerns)
 	e.einstieg_quelle = EinstiegFortschritt.new()
 	e.ist_ios_quelle = HostIos.erkennen
+	e.nachweis = Nachweis.new()
 	e.systeme_starten = true
 	return e
 

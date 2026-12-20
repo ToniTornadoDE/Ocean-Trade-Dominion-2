@@ -25,6 +25,7 @@ const ERLAUBT: Dictionary = {
 	"ki": [],
 	"fracht": ["EngpassApi", "WirtschaftApi", "LadeRegeln", "LiniennetzApi"],
 	"liniennetz": ["FrachtApi", "SchiffeApi"],
+	"nachweis": [],
 	"prognose": [],
 	"schiffe": ["LiniennetzApi", "FrachtApi", "EngpassApi", "UmlaufQuelle"],
 	"wirtschaft": [],

@@ -1,12 +1,12 @@
 # Story 003: Modulhülle des Nachweises, `NachweisPort` und Anmeldung durch den Host
 
 > **Epic**: Nachweis
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,9 +34,9 @@ Der Kern ruft den Nachweis nur über `NachweisPort` (`src/kern/ports/nachweis_po
 
 *Aus ADR-0006 §3 und `design/gdd/nachweis.md` (Regel 6), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Hülle.** `Nachweis` (`src/systeme/nachweis/nachweis.gd`) erbt von `NachweisPort` und setzt alle zehn Methoden um. Ohne Fenster liefert `naechste_grenze_s()` −1, `fensterdaten_lesen()` ein Dictionary mit dem Schlüssel `auftraege` und leerer Liste, und `kommando_angenommen` liefert eine leere Liste. Der Nachweis erbt nicht von `Fachsystem` und registriert keinen Abschnitt.
+- [ ] **AC-1 Hülle.** `Nachweis` (`src/systeme/nachweis/nachweis.gd`) erbt von `NachweisPort` und setzt alle elf Methoden um. Ohne Fenster und ohne Aufträge liefert `naechste_grenze_s()` −1, `fensterdaten_lesen()` `null` („keine Fensterdaten“; der Kern schreibt den Platz-Abschnitt `fenster` nur bei einem Dictionary), und `kommando_angenommen` liefert eine leere Liste. Der Nachweis erbt nicht von `Fachsystem` und registriert keinen Abschnitt.
 - [ ] **AC-2 Anmeldung.** Im Produktionsstart erzeugt der Host einen `Nachweis` und meldet ihn mit `Kern.nachweis_anmelden` an, bevor das Laden startet. Ein Integrationstest prüft die Reihenfolge Anmeldung vor `laden_starten` und dass eine zweite Anmeldung den Start scheitern lässt (`Host.FEHLER_NACHWEIS`).
-- [ ] **AC-3 Fensterdaten im Rundlauf.** GIVEN ein Nachweis mit Fensterdaten, WHEN `zuruecksetzen(fensterdaten_lesen())` auf einem neuen Nachweis läuft, THEN liefert dessen `fensterdaten_lesen()` denselben Wertbaum. `zuruecksetzen(null)` leert alle Fensterdaten. `fensterdaten_lesen()` ändert nichts. Die Liste `auftraege` enthält nur Paare `[t_z, eingriff_id]` der Aufträge, die der Nachweis noch offen führt (Format aus der Port-Doku, simulationskern/054 AC-B15).
+- [ ] **AC-3 Fensterdaten im Rundlauf.** GIVEN ein Nachweis mit Fensterdaten, WHEN `zuruecksetzen(fensterdaten_lesen())` auf einem neuen Nachweis läuft, THEN liefert dessen `fensterdaten_lesen()` denselben Wertbaum (Dictionary mit `auftraege`, sobald ein Auftrag offen ist). `zuruecksetzen(null)` leert alle Fensterdaten. `fensterdaten_lesen()` ändert nichts. Die Liste `auftraege` enthält nur Paare `[t_z, eingriff_id]` der Aufträge, die der Nachweis noch offen führt (Format aus der Port-Doku, simulationskern/054 AC-B15).
 - [ ] **AC-4 Keine Kommandos.** Ein Architektur-Scan findet in `src/systeme/nachweis/` keinen Bezug auf `KommandoPort`, `kommando_senden` oder `kommando_pruefen` und keinen Schreibzugriff auf Zustandsabschnitte.
 
 ---
@@ -77,7 +77,7 @@ Der Kern ruft den Nachweis nur über `NachweisPort` (`src/kern/ports/nachweis_po
 **Required evidence**:
 - Integration: `tests/integration/nachweis/nachweis_modulhuelle_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, 11 Fälle grün (2026-12-20)
 
 ---
 
@@ -85,3 +85,15 @@ Der Kern ruft den Nachweis nur über `NachweisPort` (`src/kern/ports/nachweis_po
 
 - Depends on: `production/epics/simulationskern/story-054-kern-zusammenfuehrung-rest.md`, `production/epics/host/story-010-host-anmeldungen-vor-dem-laden.md`
 - Unlocks: `production/epics/nachweis/story-006-eintrag-und-kontrollauftraege.md`, `production/epics/nachweis/story-008-fensterlebenslauf-und-hauptwert.md`
+
+---
+
+## Completion Notes
+
+- Umgesetzt: `src/systeme/nachweis/nachweis.gd` (alle zehn Port-Methoden samt `kontrolle_gestartet`, `besuch_begonnen`, `kommando_angenommen(..., wirkung, sichten)`), `Host.produktions_eingaben` setzt `e.nachweis = Nachweis.new()`; `_anmelden` meldet vor `laden_starten` an. Test: `tests/integration/nachweis/nachweis_modulhuelle_test.gd`.
+- Entscheidung: `zuruecksetzen` übernimmt eine tiefe Kopie, verwirft Paare in `auftraege`, die nicht `[int, int]` sind, und leert bei Nicht-Dictionary. Weitere Schlüssel bleiben erhalten.
+- Review-Änderung: `fensterdaten_lesen()` liefert `null`, solange kein Auftrag und kein weiterer Schlüssel vorliegt, sonst schriebe der Kern (`_fenster_abschnitt_anhaengen`) in jeden Platz einen leeren Abschnitt `fenster`. Der Port-Vertrag verlangt nur "ein Dictionary" fürs Format; Test-Doubles liefern ebenfalls null.
+- `_ist_paar` verlangt TYPE_INT: Der Platz kodiert Zahlen binär (`PlatzKodierer`, TYPE_INT), kein JSON; der Kern prüft beim Laden selbst `is int` (`_auftraege_nach_laden_melden`). Die Ganzzahlen bleiben also Ganzzahlen.
+- AC-4-Scan ist ein Rauchtest (Textsuche), kein vollständiger Architekturbeweis.
+- Review und story-done: noch offen (Koordinator).
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (leerer Fenster-Abschnitt in jedem Platz; fensterdaten_lesen liefert jetzt null ohne Daten; AC-Wortlaut; Scan-Eintrag nachweis; Umbenennung der inneren Testklasse Nachweis); behoben. Volle Suite (suite-9): 4306 Fälle, 0 Fehler, Exit 0.

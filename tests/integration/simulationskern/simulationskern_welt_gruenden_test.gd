@@ -22,7 +22,7 @@ class Rekorder extends TestSystemBasis:
 		ablauf.append("ableiten:%s" % _schluessel)
 
 
-class Nachweis extends NachweisPort:
+class ProtokollNachweis extends NachweisPort:
 	var zuruecksetzungen: Array = []
 
 	func naechste_grenze_s() -> int:
@@ -65,7 +65,7 @@ class Aufbau extends RefCounted:
 	var spielzeit: Spielzeit = Spielzeit.new(5)
 	var uhr: FakeUhr = FakeUhr.new(T)
 	var speicher: FakeSpeicher = FakeSpeicher.new()
-	var nachweis: Nachweis = Nachweis.new()
+	var nachweis: ProtokollNachweis = ProtokollNachweis.new()
 	var log: KommandoLog = KommandoLog.new()
 	var verworfen: Array[int] = []
 	var nachholen: Nachholen
