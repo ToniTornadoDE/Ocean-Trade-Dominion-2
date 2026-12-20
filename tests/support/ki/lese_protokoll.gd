@@ -40,5 +40,6 @@ func sichten() -> Array[StringName]:
 	for z: Zugriff in zugriffe:
 		if not liste.has(z.sicht):
 			liste.append(z.sicht)
-	liste.sort()
+	# StringName-Sortierung ist nicht nach Text geordnet: nach dem Text sortieren.
+	liste.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return liste

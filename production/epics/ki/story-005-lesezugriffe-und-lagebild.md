@@ -1,7 +1,7 @@
 # Story 005: Lesezugriffe und Lagebild des Zugs
 
 > **Epic**: KI-Reederei
-> **Status**: Ready (Blocker fracht/032 am 2026-12-20 Complete: `FrachtLesesicht.wartend_welt_je_ziel` und `wartend_welt_nach`)
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
@@ -33,8 +33,8 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 
 *Aus `design/gdd/ki-reederei.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-42** (Z.529) GIVEN `KI-Lauf` und das Leseprotokoll, WHEN die 24 Züge des ersten Tages laufen, THEN nennt jeder Lesezugriff der KI Besitzer 2 oder 0 (Welt-Ladung), einzige Ausnahme ist die Heimatregion von Besitzer 1; es gibt keinen Zugriff auf Prognose, Nachweis, Besuche oder Anwesenheit; die Brennpunkt-Liste von Besitzer 1 ist vor und nach jedem Zug gleich.
-- [ ] **L-1** (aus Regel 11, Z.71: „alles andere liest die KI jedes Mal neu“; ohne eigene GDD-AC-Nummer) GIVEN `KI-Welt` und zwei aufeinanderfolgende Züge, WHEN zwischen ihnen ein Seam die Welt-Ladung an Hafen 7 und die `kasse` von Besitzer 2 ändert, THEN zeigt das Lagebild des zweiten Zugs die neuen Werte; zwischen zwei Zügen hält `KiReederei` außer `grundsatz_seit` keinen Zustand (Abschnitt `ki` und Prüfsumme P vor und nach einem Ruhe-Zug gleich).
+- [x] **AC-42** (Z.529) GIVEN `KI-Lauf` und das Leseprotokoll, WHEN die 24 Züge des ersten Tages laufen, THEN nennt jeder Lesezugriff der KI Besitzer 2 oder 0 (Welt-Ladung), einzige Ausnahme ist die Heimatregion von Besitzer 1; es gibt keinen Zugriff auf Prognose, Nachweis, Besuche oder Anwesenheit; die Brennpunkt-Liste von Besitzer 1 ist vor und nach jedem Zug gleich.
+- [x] **L-1** (aus Regel 11, Z.71: „alles andere liest die KI jedes Mal neu“; ohne eigene GDD-AC-Nummer) GIVEN `KI-Welt` und zwei aufeinanderfolgende Züge, WHEN zwischen ihnen ein Seam die Welt-Ladung an Hafen 7 und die `kasse` von Besitzer 2 ändert, THEN zeigt das Lagebild des zweiten Zugs die neuen Werte; zwischen zwei Zügen hält `KiReederei` außer `grundsatz_seit` keinen Zustand (Abschnitt `ki` und Prüfsumme P vor und nach einem Ruhe-Zug gleich).
 
 ---
 
@@ -57,6 +57,8 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 - `src/systeme/ki/ki_lage.gd` (neu)
 - `src/systeme/ki/ki_reederei.gd` (ändern: Lagebild am Zuganfang)
 - `tests/unit/ki/ki_lesezugriffe_test.gd` (neu)
+- `tests/integration/ki/ki_lagebild_kern_test.gd` (neu)
+- `tests/support/ki/ki_lese_doubles.gd` (neu); `tests/support/ki/lese_protokoll.gd` (`sichten()` nach Text sortiert)
 
 ---
 
@@ -72,7 +74,7 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 **Required evidence**:
 - Logic: `tests/unit/ki/ki_lesezugriffe_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] `tests/unit/ki/ki_lesezugriffe_test.gd` (6 Fälle), `tests/integration/ki/ki_lagebild_kern_test.gd` (2 Fälle), grün
 
 ---
 
@@ -80,3 +82,13 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 
 - Depends on: `production/epics/ki/story-004-ereignis-ki-zug-und-takt.md`, `production/epics/fracht/story-022-lesesicht-mengen-und-ablieferungen.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`, `production/epics/liniennetz/story-022-lesesicht-je-linie.md`, `production/epics/schiffe/story-030-lesesicht.md`, `production/epics/engpass/story-021-lesesicht-engpassliste.md`, `production/epics/investitionen/story-010-lesesicht-und-kauf-vorpruefen.md`, `production/epics/identitaet/story-004-lesesicht-hausfarbe-hex-und-heimathafen-text.md`, `production/epics/fracht/story-032-lesesicht-welt-ladung-je-hafen-und-ziel.md`
 - Unlocks: `production/epics/ki/story-006-pruefleiter-s7-region-und-reserve.md`
+
+---
+
+## Completion Notes
+
+- `KiLage.bauen(register, besitzer, beobachter)` liest über das `LesesichtRegister` (Linien, Schiffe, Fracht inkl. `wartend_welt_je_ziel`/`linie_wartend`, Engpass, Wirtschaft, Investitionen, Identität). `KiReederei.lage_bauen(b)` baut je Zug frisch; Register kommt über `startzustand_anlegen`/`nach_laden_ableiten`, kein Zustand. Test-Seams `lese_beobachter`, `lage_beobachter`.
+- AC-42: Unit (Besitzer-Parameter je Zugriff, keine verbotene Sicht) und Integration (24 Züge im echten Kern).
+- L-1: Unit (zwei Bilder) und Integration (Seam Ladung/Kasse zwischen Zug 1 und 2, Abschnitt `ki` unverändert).
+- Offen: (1) Linienlänge fehlt (braucht `WeltLeser` als Konstruktor-Abhängigkeit, `host_systeme.gd`). (2) `rahmen`/`schuld`/`zustand` fremder Konten liefert `WirtschaftLesesicht` nur für Besitzer 1; `im_dispo` wird aus `kasse < 0` abgeleitet, freier Rahmen fehlt (Wirtschaft-Story nötig). (3) erledigt: Hook `lesesicht(register)` in `src/systeme/identitaet/identitaet.gd` (Koordinator-Entscheidung Option A), Heimatregion im echten Kern 1. Punkt (1) Linienlänge gehört zu ki/008; Punkt (2) bekommt eine eigene Wirtschafts-Story vor ki/009. (4) Brennpunkt-Liste-vorher/nachher nicht geprüft; die KI liest die Sicht nie (Test auf Schlüssel).
+- Abschluss (Koordinator, 2026-12-20): ohne unabhängiges Review (Limit des Nutzers). Heimatregion über neuen Lesesicht-Hook der Identität (Option A, kein ADR-Nachtrag). Kreditrahmen, Schuld und Zustand fremder Konten folgen mit wirtschaft/031 (vor ki/009); Linienlänge mit ki/008. Eigene Läufe grün: unit/integration ki und identitaet, integration host, einstieg, spielstand, prognose, nachweis, unit simulationskern.

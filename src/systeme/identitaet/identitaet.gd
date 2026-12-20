@@ -180,6 +180,12 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
 
 
+## Hook [method Fachsystem.lesesicht] (ADR-0005 §3, §7): die Lesesicht der Identität zum Stand des Verlaufs, als neue
+## Kopie. So liest die KI-Reederei über das [LesesichtRegister] nur `heimatregion` von Besitzer 1 (Story ki/005).
+func lesesicht(_register: LesesichtRegister) -> Lesesicht:
+	return _lesesicht()
+
+
 # Neue Kopie der Sicht; die Region kommt aus den Weltdaten (0, wenn der Hafen dort fehlt).
 func _lesesicht() -> IdentitaetLesesicht:
 	var sicht: IdentitaetLesesicht = IdentitaetLesesicht.new()

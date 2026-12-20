@@ -39,6 +39,12 @@ var _seit: Dictionary = {}
 var _regeldaten: KiRegeldaten
 # Flüchtig, nicht im Abschnitt: Besitzer auf die Sekunde seines nächsten Zugs (Terminkalender-Spiegel).
 var _naechster_zug: Dictionary = {}
+# Register des Verlaufs (Hook-Verweis, kein Zustand); null vor Gründung und Laden.
+var _lesesichten: LesesichtRegister
+## Test-Seam, kein Zustand: hört jeden Lesezugriff des Lagebilds `(sicht, methode, besitzer, argumente)`.
+var lese_beobachter: Callable = Callable()
+## Test-Seam, kein Zustand: bekommt das Lagebild jedes Zugs (Besitzer, [KiLage]) am Zuganfang.
+var lage_beobachter: Callable = Callable()
 
 
 ## [param ki_besitzer] sind die KI-Besitzer der Gründung (MVP: [2]); Besitzer 0 und Doppelte ergeben keinen
@@ -148,6 +154,10 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	if b == 0:
 		fehler_melden(FEHLER_ZUG_OHNE_BESITZER, ereignis.quelle)
 		return
+	if _lesesichten != null:
+		var lage: KiLage = lage_bauen(b)
+		if lage_beobachter.is_valid():
+			lage_beobachter.call(b, lage)
 	if _regeldaten != null:
 		_naechster_zug[b] = KiTakt.naechster_zug(ereignis.zeit, _regeldaten.takt_s())
 
@@ -166,6 +176,19 @@ func geplante_ereignisse() -> Array[Ereignis]:
 	return liste
 
 
+## Baut das Lagebild von [param besitzer_] frisch aus den Lesesichten des Verlaufs; leer ohne Register. Die KI
+## hält es nicht ab (Regel 11).
+func lage_bauen(besitzer_: int) -> KiLage:
+	if _lesesichten == null:
+		return KiLage.new()
+	return KiLage.bauen(_lesesichten, besitzer_, lese_beobachter)
+
+
+## Merkt das Register des Verlaufs (auch nach Laden und Fork); es ist kein Zustand.
+func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
+
+
 # Besitzer mit Eintrag, dessen Kontoquelle [param quelle] ist; 0, wenn keiner.
 func _besitzer_zu_quelle(quelle: int) -> int:
 	for b: int in _seit:
@@ -177,6 +200,7 @@ func _besitzer_zu_quelle(quelle: int) -> int:
 ## Legt je KI-Besitzer `grundsatz_seit` mit 0 für beide Fächer an (GDD Regel 11) und plant den ersten Zug auf der
 ## nächsten vollen Stunde nach der Laufzeit der Anlage (Regel 3), sofern Regeldaten da sind.
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:
+	_lesesichten = lesesichten
 	_seit.clear()
 	_naechster_zug.clear()
 	for b: int in _ki_besitzer:

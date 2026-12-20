@@ -15,13 +15,13 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Fracht und Nachfrage](fracht/EPIC.md) | Core | fracht | design/gdd/fracht-und-nachfrage.md | 32 stories (32 Complete) | Ready |
 | [Schiffe und Reisen](schiffe/EPIC.md) | Core | schiffe | design/gdd/schiffe-und-reisen.md | 36 stories (36 Complete) | Ready |
 | [Engpass und Grundsätze](engpass/EPIC.md) | Core | engpass | design/gdd/engpass-und-grundsaetze.md | 37 stories (37 Complete) | Ready |
-| [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 30 stories (30 Complete) | Ready |
+| [Wirtschaft und Abrechnung](wirtschaft/EPIC.md) | Core | wirtschaft | design/gdd/wirtschaft-und-abrechnung.md | 31 stories (30 Complete, 1 Ready) | Ready |
 | [Ereignisse (klein)](ereignisse/EPIC.md) | Feature | ereignisse | design/gdd/ereignisse.md | 16 stories (16 Complete) | Ready |
 | [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 20 stories (20 Complete) | Ready |
 | [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | 17 stories (17 Complete, 0 Ready; Manifest 2026-12-19) | Ready |
 | [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | 31 stories (29 Complete, 1 Ready, 1 Blocked; Manifest 2026-12-19) | Ready |
 | [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 22 stories (21 Complete, 1 Ready; Manifest 2026-12-16) | Ready |
-| [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 18 stories (4 Complete, 14 Ready; Manifest 2026-12-20) | Ready |
+| [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 18 stories (5 Complete, 13 Ready; Manifest 2026-12-20) | Ready |
 | [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (14 Complete; Manifest 2026-12-16, Stories 008 und 010 2026-12-19) | Complete |
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | Not yet created | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 10 stories (10 Complete; Manifest 2026-12-16, Story 009 2026-12-19) | Ready |

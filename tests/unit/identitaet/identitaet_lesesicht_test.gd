@@ -163,3 +163,13 @@ func test_ac4_konstruktor_nimmt_den_leser() -> void:
 func test_text_hafen_fehlt_tabelle_hat_den_schluessel() -> void:
 	var texte: Dictionary = {"hafen.mini_1": "Hamburg"}
 	assert_str(IdentitaetHeimathafen.text(1, _welt_ohne_hafen_1(), texte)).is_equal("—")
+
+
+func test_register_hook_liefert_die_lesesicht_als_kopie() -> void:
+	var haus: Identitaet = _angelegt()
+	var a: IdentitaetLesesicht = haus.lesesicht(LesesichtRegister.new()) as IdentitaetLesesicht
+	assert_object(a).is_not_null()
+	assert_str(a.name).is_equal("Nordlicht")
+	assert_int(a.heimathafen).is_equal(haus.api().identitaet_lesen().heimathafen)
+	a.name = "geändert"
+	assert_str((haus.lesesicht(LesesichtRegister.new()) as IdentitaetLesesicht).name).is_equal("Nordlicht")
