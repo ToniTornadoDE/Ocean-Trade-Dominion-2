@@ -123,7 +123,7 @@ Erledigte Klarstellung: Den Platz und `zuletzt_aktiv` schreibt nur der Kern übe
 | 065 | [Ein Laden mit Öffnen stellt den Besuch fest und öffnet das Fenster](story-065-laden-mit-oeffnen-stellt-besuch-fest.md) | Logic | Complete | ADR-0001, ADR-0005 |
 | 066 | [Determinismus durch den echten Kern: Live, Nachholen, Laden und Fork](story-066-determinismus-durch-den-echten-kern.md) | Integration | Complete | ADR-0001, ADR-0008, ADR-0005 |
 | 067 | [Laden baut das Nachweis-Fenster wieder auf, und ein Öffnen beendet es an der Zielzeit](story-067-laden-baut-nachweis-fenster-wieder-auf.md) | Integration | Complete | ADR-0001, ADR-0002 |
-| 068 | [Ein `KernFork` wird freigegeben, sobald niemand ihn mehr hält](story-068-kernfork-ohne-referenzzyklus.md) | Logic | Ready | ADR-0006, ADR-0005 |
+| 068 | [Ein `KernFork` wird freigegeben, sobald niemand ihn mehr hält](story-068-kernfork-ohne-referenzzyklus.md) | Logic | Complete | ADR-0006, ADR-0005 |
 
 Von den 62 Stories haben 60 die Schätzung S (bis 4 h; 052 oberer Rand), die Stories 057 und 062 haben die Schätzung M (etwa 1 Tag). Die Stories 043 bis 045 enthalten Handzeit am iPhone, die in der Schätzung nicht steckt.
 

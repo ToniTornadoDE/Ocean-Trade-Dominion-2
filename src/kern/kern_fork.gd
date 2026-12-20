@@ -41,21 +41,26 @@ class Verlauf extends RefCounted:
 	var angebot: Dictionary = {}
 
 
-## Lesesicht des Forks; liest dessen aktuellen Stand, ändert nichts.
+## Lesesicht des Forks; liest dessen aktuellen Stand, ändert nichts. Sie hält die Teile des Forks, nicht den Fork
+## selbst: So bildet sie mit [member KernFork.lesesichten] keinen Referenzzyklus (Story simulationskern/068).
 class ForkLesesicht extends LesesichtPort:
-	var _fork: KernFork
+	var _spielzeit: Spielzeit
+	var _log: KommandoLog
+	var _register: LesesichtRegister
 	var _naechste_id: int = 1
 
-	## Bindet die Sicht an den lesenden [param fork].
-	func _init(fork: KernFork) -> void:
-		_fork = fork
+	## Bindet die Sicht an [param spielzeit], [param log] und [param register] des Forks.
+	func _init(spielzeit: Spielzeit, log: KommandoLog, register: LesesichtRegister) -> void:
+		_spielzeit = spielzeit
+		_log = log
+		_register = register
 
 	## Neuer Snapshot mit fortlaufender ID und der Spielzeit des Forks.
 	func snapshot() -> Snapshot:
 		var s: Snapshot = Snapshot.new()
 		s.snapshot_id = _naechste_id
 		_naechste_id += 1
-		s.spielzeit_s = _fork._spielzeit.sekunden()
+		s.spielzeit_s = _spielzeit.sekunden()
 		return s
 
 	## Status des Forks: immer [code]live[/code].
@@ -66,11 +71,11 @@ class ForkLesesicht extends LesesichtPort:
 
 	## Höchstens [param max_n] Einträge des Fork-Logs ab [param ab_index].
 	func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
-		return _fork._log.lesen(ab_index, max_n)
+		return _log.lesen(ab_index, max_n)
 
 	## Der Wert des Hauptverlaufs beim Erzeugen des Forks.
 	func besuch_log_beginn() -> int:
-		return _fork.register.besuch_log_beginn()
+		return _register.besuch_log_beginn()
 
 
 ## Art des Forks, zum Beispiel &"prognose" oder &"kontrolle".
@@ -123,7 +128,7 @@ static func erzeugen(fork_art: StringName, seed_ersatz: int, verlauf: Verlauf) -
 	fork._lauf.journal_pruefung_setzen(RegelWechsel.fork_pruefung(fork._systeme, fork._log))
 	fork.kommandos = KommandoDienst.new(fork._systeme, fork._lauf, fork._spielzeit, fork._besitz,
 			fork._log, fork._fehler)
-	fork.lesesichten = ForkLesesicht.new(fork)
+	fork.lesesichten = ForkLesesicht.new(fork._spielzeit, fork._log, fork.register)
 	for system: Fachsystem in fork._systeme:
 		system.fork_verdrahten(fork.kommandos)
 	fork._apis_verdrahten(verlauf)
