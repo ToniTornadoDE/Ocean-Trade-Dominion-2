@@ -85,5 +85,5 @@ S6 baut den Stern um den Hub: Ziel ist ein Hafen in einer erschlossenen Region o
 
 ## Dependencies
 
-- Depends on: `production/epics/ki/story-007-s1-zuteilen-s4-schiff-und-klasse.md`, `production/epics/investitionen/story-008-linie-kaufen.md`; Fracht-Ergänzung „Welt-Ladung je Hafen und Ziel“ (noch ohne Story)
+- Depends on: `production/epics/ki/story-007-s1-zuteilen-s4-schiff-und-klasse.md`, `production/epics/investitionen/story-008-linie-kaufen.md`, `production/epics/fracht/story-032-lesesicht-welt-ladung-je-hafen-und-ziel.md`
 - Unlocks: `production/epics/ki/story-009-s8-kreditluecke.md`

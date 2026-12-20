@@ -42,7 +42,7 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 
 - Neue Klasse `KiLage` (reiner Wertträger), gebaut am Zuganfang aus dem `LesesichtRegister`; die Stufen lesen nur `KiLage`.
 - Eigene wartende TEU je Linie und Richtung: `FrachtLesesicht.linie_wartend(linie, richtung, hafen)` gibt es.
-- **Offener Punkt Welt-Ladung je Hafenpaar:** `offen(z)` braucht Welt-Ladung (Besitzer 0) an a mit Ziel b. `FrachtLesesicht` bietet `wartend_je_ziel(hafen)` nur über alle Besitzer und `wartend_welt(hafen)` nur ohne Ziel. AC-11 verlangt, dass Ladung von Besitzer 1 nicht zählt. Nötig ist eine Lesemethode „Welt-Ladung je Hafen und Ziel“ in Fracht (Epic Fracht und Nachfrage, nicht in `src/systeme/ki/`); bis dahin ist diese Story und story-008 auf diese Ergänzung angewiesen.
+- **Offener Punkt Welt-Ladung je Hafenpaar:** `offen(z)` braucht Welt-Ladung (Besitzer 0) an a mit Ziel b. `FrachtLesesicht` bietet `wartend_je_ziel(hafen)` nur über alle Besitzer und `wartend_welt(hafen)` nur ohne Ziel. AC-11 verlangt, dass Ladung von Besitzer 1 nicht zählt. Die Lesemethode liefert fracht/032 (Complete 2026-12-20): `FrachtLesesicht.wartend_welt_je_ziel(hafen)` und `wartend_welt_nach(hafen, ziel)`, Umladung unter dem Endziel; das Lagebild liest `offen(z)` daraus.
 
 ---
 
@@ -78,5 +78,5 @@ Der Zug liest jedes Mal neu und hält nichts außer `grundsatz_seit`. Diese Stor
 
 ## Dependencies
 
-- Depends on: `production/epics/ki/story-004-ereignis-ki-zug-und-takt.md`, `production/epics/fracht/story-022-lesesicht-mengen-und-ablieferungen.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`, `production/epics/liniennetz/story-022-lesesicht-je-linie.md`, `production/epics/schiffe/story-030-lesesicht.md`, `production/epics/engpass/story-021-lesesicht-engpassliste.md`, `production/epics/investitionen/story-010-lesesicht-und-kauf-vorpruefen.md`, `production/epics/identitaet/story-004-lesesicht-hausfarbe-hex-und-heimathafen-text.md`; Fracht-Ergänzung „Welt-Ladung je Hafen und Ziel“ (noch ohne Story)
+- Depends on: `production/epics/ki/story-004-ereignis-ki-zug-und-takt.md`, `production/epics/fracht/story-022-lesesicht-mengen-und-ablieferungen.md`, `production/epics/fracht/story-023-lesesicht-wegplan-und-linien.md`, `production/epics/liniennetz/story-022-lesesicht-je-linie.md`, `production/epics/schiffe/story-030-lesesicht.md`, `production/epics/engpass/story-021-lesesicht-engpassliste.md`, `production/epics/investitionen/story-010-lesesicht-und-kauf-vorpruefen.md`, `production/epics/identitaet/story-004-lesesicht-hausfarbe-hex-und-heimathafen-text.md`, `production/epics/fracht/story-032-lesesicht-welt-ladung-je-hafen-und-ziel.md`
 - Unlocks: `production/epics/ki/story-006-pruefleiter-s7-region-und-reserve.md`
