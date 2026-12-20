@@ -21,7 +21,7 @@ func test_ac1_schluessel_version_und_leere_arten() -> void:
 	assert_bool(huelle is Fachsystem).is_true()
 	assert_str(String(huelle.schluessel())).is_equal("investitionen")
 	assert_int(huelle.version()).is_equal(1)
-	assert_array(huelle.kommandoarten()).is_equal([&"schiff_kaufen"])
+	assert_array(huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"region_erschliessen"])
 	assert_array(huelle.ereignisarten()).is_empty()
 	assert_bool(Kern.SYSTEMORDNUNG.has(huelle.schluessel())).is_true()
 

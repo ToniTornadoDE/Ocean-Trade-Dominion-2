@@ -1,7 +1,7 @@
 # Story 007: Kommando `region_erschliessen` und Erschließung im Zustand
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
@@ -79,7 +79,7 @@
 **Required evidence**:
 - Logic: `tests/unit/investitionen/investitionen_region_erschliessen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, passing (`tests/unit/investitionen/investitionen_region_erschliessen_test.gd`)
 
 ---
 
@@ -87,3 +87,16 @@
 
 - Depends on: `production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md`, `production/epics/investitionen/story-005-schiff-kaufen-und-kaufrahmen.md`, `production/epics/investitionen/story-006-startzustand-nach-regel-15.md`, `production/epics/wirtschaft/story-010-kauf-pruefen-und-buchen.md`
 - Unlocks: `production/epics/investitionen/story-010-lesesicht-und-kauf-vorpruefen.md`, `production/epics/investitionen/story-011-kommandoregistrierung-und-eingriffs-ids.md`
+
+---
+
+## Completion Notes
+
+- Umgesetzt in `src/systeme/investitionen/investitionen.gd`: innere Kaufart `RegionErschliessen`, `kommandoarten()` meldet `region_erschliessen`, neue Lesemethoden `bekannte_regionen_zahl`, `naechster_regionspreis`, `erschlossen(besitzer, hafen)`.
+- Kaufart-Nummer `region` = 3 (`Investitionen.KAUFART_REGION`; Reihenfolge schiff 0, linie 1, kai 2, region 3) ist eine eigene Festlegung; Wirtschaft kennt nur `schiff` = 0 als Sonderfall.
+- Zusätzlich angepasst: `investitionen_schiff_kaufen_test.gd` (erwartete Kommandoarten), `nachweis_eingriffe_echt_test.gd` (Wächter nur noch kai/linie), neu `nachweis_erschliessung_echt_test.gd` (GDD AC-57, Teil Region).
+- ACs: AC-17, AC-13 (Regionsteil), AC-19, AC-25 durch `investitionen_region_erschliessen_test.gd` belegt.
+- Folgearbeit für investitionen/008 bzw. nachweis/024: GDD AC-57 verlangt im selben Fenster zusätzlich `linie_kaufen` mit eigenem Eintrag und ohne Rest bei k = 1; das ist erst mit 008 möglich.
+- Festlegung im Code: Kaufart-Nummern `kauf_buchen` schiff 0, linie 1, kai 2, region 3 (`Investitionen.KAUFART_REGION`; linie und kai sind noch nicht im Code). In Story 011 bzw. einem ADR-Nachtrag verankern.
+- `RegionErschliessen` bekommt Weltdaten und drei Callables der Hülle als Parameter und greift nicht auf private Felder zu.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Nachweis-Test als AC-57 statt Teil Region benannt, Rücknahme-Test nur über Namen); behoben, RegionErschliessen ohne Zugriff auf private Felder der Hülle. Offen: AC-57 Teil linie_kaufen mit investitionen/008 bzw. nachweis/024; Kaufart-Nummern in Story 011 oder ADR-Nachtrag verankern. Eigene Läufe grün: unit und integration investitionen, unit simulationskern, integration host, nachweis_erschliessung_echt_test, nachweis_eingriffe_echt_test.

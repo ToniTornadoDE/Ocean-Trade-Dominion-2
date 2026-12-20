@@ -101,9 +101,9 @@ func test_ac1_ein_eingriff_legt_eintrag_und_auftrag_an() -> void:
 
 # Blocker: Die Arten fehlen als Kommandoart (Investitionen Stories 007, 008, 009, 011). Der Test belegt die Lücke und
 # schlägt fehl, sobald eine Art ankommt; dann gehört der Fall in AC-1 und AC-2.
-func test_ac1_ac2_blocker_region_erschliessen_kai_kaufen_und_linie_kaufen_sind_noch_unbekannt() -> void:
-	for art: StringName in [&"region_erschliessen", &"kai_kaufen", &"linie_kaufen"]:
-		var e: PruefErgebnis = _senden(art, {}, art != &"region_erschliessen")
+func test_ac1_blocker_kai_kaufen_und_linie_kaufen_sind_noch_unbekannt() -> void:
+	for art: StringName in [&"kai_kaufen", &"linie_kaufen"]:
+		var e: PruefErgebnis = _senden(art, {}, true)
 		assert_bool(e.angenommen).is_false()
 		assert_str(String(e.grund)).is_equal(String(KommandoDienst.GRUND_ART_UNBEKANNT))
 	assert_int(_nachweis.eintraege().size()).is_equal(0)

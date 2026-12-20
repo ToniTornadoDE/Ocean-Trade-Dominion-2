@@ -36,7 +36,7 @@ func _kauf(hafen: int, klasse: int, besitzer: int = 1, mit_quelle: bool = true) 
 # --- Hülle ---
 
 func test_huelle_meldet_schiff_kaufen_an_und_lehnt_fremde_art_ab() -> void:
-	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen"])
+	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"region_erschliessen"])
 	var fremd: Kommando = Szenario.kommando(1, 1, &"linie_kaufen", {})
 	assert_str(String(_huelle.kommando_pruefen(fremd).grund)).is_equal("unbekannte_art")
 

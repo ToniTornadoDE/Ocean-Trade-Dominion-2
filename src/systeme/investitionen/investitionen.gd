@@ -3,8 +3,9 @@
 ## Sitzt in der Systemordnung an der Stelle `investitionen`. Der Zustand ist je Besitzer die aufsteigend
 ## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Kaufkommandos,
 ## Startbesitz (Heimatregion, Linie, Schiff) und Lesesicht sind spätere Stories. Ab Story 005 besitzt die Hülle
-## `schiff_kaufen` und verkettet Prüfung und Wirkung über den [InvestitionenKauf]-Rahmen; die übrigen Kaufkommandos
-## folgen mit den Stories 007 bis 009. Ereignisarten hat sie keine.
+## `schiff_kaufen`, ab Story 007 auch `region_erschliessen` (Ziel ist der eigene Zustand) und verkettet Prüfung und
+## Wirkung über den [InvestitionenKauf]-Rahmen; die übrigen Kaufkommandos folgen mit den Stories 008 und 009. Ereignisarten
+## hat sie keine.
 ## Format v1, Feldreihenfolge: Anzahl der Besitzer, dann je Besitzer (aufsteigend): Besitzer, Anzahl der
 ## Regionen, die Regionskennungen (aufsteigend, ohne Doppelte).
 ## Fehlaufrufe gehen über [method Fachsystem.fehler_melden]; die Hülle hat keinen eigenen Zähler.
@@ -33,6 +34,18 @@ const KLASSE_KUESTENFRACHTER: int = 1
 const HEIMATHAFEN_RUECKFALL: int = 1
 ## Besitzer des Spielers: nur sein gescheiterter Kauf zählt in E (GDD Regel 3).
 const BESITZER_SPIELER: int = 1
+## Kommandoart `region_erschliessen` (GDD Kommandotabelle, Eingriffs-ID 0, keine `quelle`).
+const ART_REGION_ERSCHLIESSEN: StringName = &"region_erschliessen"
+## Nutzdaten-Schlüssel: Region (Ganzzahl) von `region_erschliessen`.
+const NUTZ_REGION: String = "region"
+## Kaufart `region` im Argument `art` von `kauf_buchen` (GDD Regel 3; Reihenfolge schiff 0, linie 1, kai 2, region 3).
+const KAUFART_REGION: int = 3
+## Grund: Die Region steht nicht in den Weltdaten.
+const GRUND_REGION_UNBEKANNT: StringName = &"region_unbekannt"
+## Grund: Der Besitzer hat die Region schon erschlossen.
+const GRUND_REGION_ERSCHLOSSEN: StringName = &"region_erschlossen"
+## Grund: Ohne Regeldaten gibt es keinen Regionspreis (Programmfehler des Aufbaus).
+const GRUND_REGELDATEN_FEHLEN: StringName = &"regeldaten_fehlen"
 ## Grund der Ablehnung jedes unbekannten Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 ## Grund der Ablehnung, solange [method apis_verdrahten] nicht lief (Programmfehler des Aufbaus).
@@ -95,6 +108,39 @@ func regionen(besitzer_: int) -> Array[int]:
 	var ergebnis: Array[int] = []
 	ergebnis.assign(_regionen.get(besitzer_, []))
 	return ergebnis
+
+
+## Zahl der erschlossenen Regionen von [param besitzer], die in den aktuellen Weltdaten bekannt sind (`n` der Formel
+## `region_preis`). Eine entfernte Kennung bleibt im Zustand, zählt hier aber nicht; ohne Weltdaten zählt keine. Der Wert
+## kann 0 sein; der Preis rechnet dann mit n = 1 ([method InvestitionenFormeln.region_preis]).
+func bekannte_regionen_zahl(besitzer_: int) -> int:
+	if _welt == null:
+		return 0
+	var zahl: int = 0
+	for region: int in regionen(besitzer_):
+		if _welt.hat_kennung(WeltLeser.ART_REGION, region):
+			zahl += 1
+	return zahl
+
+
+## Preis der nächsten Region von [param besitzer]; [constant InvestitionenFormeln.PREIS_UNGUELTIG], wenn alle Regionen
+## der Weltdaten erschlossen sind, es keine Regeldaten oder Weltdaten gibt (GDD Regel 19: „keine“).
+func naechster_regionspreis(besitzer_: int) -> int:
+	if _regeldaten == null or _welt == null:
+		return InvestitionenFormeln.PREIS_UNGUELTIG
+	var n: int = bekannte_regionen_zahl(besitzer_)
+	if n >= _welt.regionen().size():
+		return InvestitionenFormeln.PREIS_UNGUELTIG
+	return InvestitionenFormeln.kaufpreis_region(_regeldaten, n)
+
+
+## Ob [param hafen] in einer erschlossenen Region von [param besitzer] liegt. Ein unbekannter Hafen oder eine entfernte
+## Region ergibt false; die Vorprüfung von Story 010 baut darauf auf.
+func erschlossen(besitzer_: int, hafen: int) -> bool:
+	if _welt == null or not _welt.hat_kennung(WeltLeser.ART_HAFEN, hafen):
+		return false
+	var region: int = _welt.feld(WeltLeser.ART_HAFEN, hafen, &"region_id")
+	return _welt.hat_kennung(WeltLeser.ART_REGION, region) and regionen(besitzer_).has(region)
 
 
 ## Format v1: siehe Kopf der Datei.
@@ -161,13 +207,14 @@ func apis_verdrahten(register: ApiRegister) -> void:
 		return
 	if _welt == null:
 		push_warning("Investitionen: ohne Weltdaten gibt es keinen Schiffspreis; jeder Schiffskauf lautet klasse_unbekannt")
-	var arten: Array[InvestitionenKauf.Kaufart] = [InvestitionenKauf.SchiffKaufen.new(schiffe, _welt)]
+	var arten: Array[InvestitionenKauf.Kaufart] = [InvestitionenKauf.SchiffKaufen.new(schiffe, _welt),
+			RegionErschliessen.new(_welt, regionen, naechster_regionspreis, _region_eintragen)]
 	_kauf = InvestitionenKauf.new(wirtschaft, arten)
 
 
-## Genau `schiff_kaufen`; die übrigen Kaufkommandos folgen mit den Stories 007 bis 009.
+## `schiff_kaufen` und `region_erschliessen`; die übrigen Kaufkommandos folgen mit den Stories 008 und 009.
 func kommandoarten() -> Array[StringName]:
-	return [InvestitionenKauf.ART_SCHIFF_KAUFEN]
+	return [InvestitionenKauf.ART_SCHIFF_KAUFEN, ART_REGION_ERSCHLIESSEN]
 
 
 ## Prüft [param kommando] wirkungsfrei mit der Kette des Kaufrahmens: eigene Nutzdaten, Zielsystem, Kasse; der erste
@@ -237,6 +284,16 @@ func startzustand_verwerfen() -> void:
 	_regionen.clear()
 
 
+# Trägt [param region] sortiert und ohne Doppelte in die Liste von [param besitzer_] ein; legt die Liste an, wenn nötig.
+func _region_eintragen(besitzer_: int, region: int) -> void:
+	var liste: Array[int] = regionen(besitzer_)
+	if liste.has(region):
+		return
+	liste.append(region)
+	liste.sort()
+	_regionen[besitzer_] = liste
+
+
 # Heimathafen von [param b]: Besitzer 1 aus der Lesesicht von Reederei-Identität (Rückfall Hafen 1), die KI aus der Tabelle
 # des Konstruktors; 0, wenn der Besitzer keinen hat.
 func _heimathafen_von(b: int, lesesichten: LesesichtRegister) -> int:
@@ -284,3 +341,58 @@ func _naechster_hafen(hafen: int, region: int) -> int:
 			bester = kandidat
 			beste_distanz = d
 	return bester
+
+
+## `region_erschliessen(region)`: Prüfung `region_unbekannt`, dann `region_erschlossen`, dann der Regionspreis mit `n` der
+## bekannten erschlossenen Regionen und `kauf_pruefen` im Rahmen. Wirkung: `kauf_buchen(region)`, danach trägt die Teilwirkung
+## die Region sortiert in die Liste des Besitzers ein. Eingriffs-ID 0, keine `quelle`. Es gibt kein Gegenstück.
+class RegionErschliessen:
+	extends InvestitionenKauf.Kaufart
+
+	var _welt: WeltLeser
+	# (besitzer: int) -> Array[int]
+	var _regionen_lesen: Callable
+	# (besitzer: int) -> int
+	var _preis_lesen: Callable
+	# (besitzer: int, region: int) -> void
+	var _eintragen: Callable
+
+	## [param welt] liefert die bekannten Regionen (null: jede Region ist unbekannt). [param regionen_lesen] gibt die
+	## erschlossenen Regionen eines Besitzers, [param preis_lesen] den Preis seiner nächsten Region, [param eintragen]
+	## trägt eine Region für einen Besitzer ein; alle drei gehören der Hülle.
+	func _init(welt: WeltLeser, regionen_lesen: Callable, preis_lesen: Callable, eintragen: Callable) -> void:
+		_welt = welt
+		_regionen_lesen = regionen_lesen
+		_preis_lesen = preis_lesen
+		_eintragen = eintragen
+
+	func kommandoart() -> StringName:
+		return ART_REGION_ERSCHLIESSEN
+
+	func nutzdaten_grund(kommando: Kommando) -> StringName:
+		if typeof(kommando.nutzdaten.get(NUTZ_REGION)) != TYPE_INT:
+			return InvestitionenKauf.GRUND_NUTZDATEN
+		return &""
+
+	func ziel_grund(kommando: Kommando) -> StringName:
+		var region: int = _region(kommando)
+		if _welt == null or not _welt.hat_kennung(WeltLeser.ART_REGION, region):
+			return GRUND_REGION_UNBEKANNT
+		if (_regionen_lesen.call(kommando.besitzer) as Array[int]).has(region):
+			return GRUND_REGION_ERSCHLOSSEN
+		return &""
+
+	func preis(kommando: Kommando) -> int:
+		return _preis_lesen.call(kommando.besitzer) as int
+
+	func preis_grund() -> StringName:
+		return GRUND_REGELDATEN_FEHLEN
+
+	func kaufart() -> int:
+		return KAUFART_REGION
+
+	func teilwirkung(kommando: Kommando, _quelle: int) -> void:
+		_eintragen.call(kommando.besitzer, _region(kommando))
+
+	func _region(kommando: Kommando) -> int:
+		return kommando.nutzdaten.get(NUTZ_REGION, 0) as int
