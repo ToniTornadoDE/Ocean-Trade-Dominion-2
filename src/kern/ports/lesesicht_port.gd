@@ -34,3 +34,11 @@ func prognose_lesen(_snapshot: Snapshot) -> Lesesicht:
 ## weder Prüfsumme noch Fehlerzähler.
 func nachweis_lesen(_snapshot: Snapshot) -> Lesesicht:
 	return null
+
+
+## Lesesicht `verdraengt_bei_naechstem_eingriff` (ADR-0006 §3 „Verdrängung (S2-a)“, TR-nachweis-017): `t_z` des Fensters, dessen
+## offene Kontrollaufträge der nächste Eingriff verdrängen würde; -1, wenn nichts verdrängt würde (weniger als
+## `zwischenstand_max` Zwischenstände oder das älteste Fenster ohne offenen Auftrag). Nicht abstrakt wie [method nachweis_lesen];
+## Lesen ändert weder Prüfsumme noch Fehlerzähler.
+func verdraengt_bei_naechstem_eingriff() -> int:
+	return -1

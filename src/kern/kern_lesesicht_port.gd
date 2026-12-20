@@ -61,4 +61,19 @@ func nachweis_lesen(snapshot: Snapshot) -> Lesesicht:
 	if sicht != null:
 		sicht.snapshot_id = snapshot.snapshot_id
 		sicht.gueltig_ab_s = snapshot.spielzeit_s
+		# Die Meldung gehört in dieselbe Sicht (ADR-0007: Lesesichten als einziger Leseweg); der Kern kennt die Sicht des
+		# Nachweises nicht und reicht den Wert über deren Setzer, wenn sie ihn anbietet.
+		if sicht.has_method(&"verdraengung_setzen"):
+			sicht.call(&"verdraengung_setzen", verdraengt_bei_naechstem_eingriff())
+		else:
+			push_error("KernLesesichtPort.nachweis_lesen: die Sicht hat keinen Setzer verdraengung_setzen")
 	return sicht
+
+
+## `t_z` des Fensters, das der nächste Eingriff verdrängen würde, sonst -1 ([method LesesichtPort.verdraengt_bei_naechstem_eingriff]).
+## Liest die [KontrollVerwaltung] des Kerns; -1 ohne sie (vor dem Start).
+func verdraengt_bei_naechstem_eingriff() -> int:
+	var verwaltung: KontrollVerwaltung = _kern.kontroll_verwaltung()
+	if verwaltung == null:
+		return -1
+	return verwaltung.verdraengt_bei_naechstem_eingriff()

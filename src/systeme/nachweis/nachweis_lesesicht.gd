@@ -15,11 +15,45 @@ extends Lesesicht
 ## Kennung der Zeile „Rest“ in [member Zeile.art].
 const ART_REST: StringName = &"rest"
 
+## Wert von [member verdraengt_beginn_s], wenn nichts verdrängt würde.
+const KEIN_FENSTER: int = -1
+
 ## Skala der Geldwerte der Beträge (Rohzahl je Geldeinheit), aus den Regeldaten der Wirtschaft; setzt [method Nachweis.lesesicht].
 ## 0 heißt: unbekannt, die Beträge sind nicht in Geld umzurechnen.
 var skala_geld: int = 0
 ## Die gehaltenen Fenster nach Beginn, das ältere zuerst.
 var fenster: Array[FensterSicht] = []
+## Beginn (`t_z`) des Fensters, dessen offene Aufträge der nächste Eingriff verdrängen würde (Story 021, GDD AC-77);
+## [constant KEIN_FENSTER], wenn nichts verdrängt würde. Setzt der Zugang am [LesesichtPort] über [method verdraengung_setzen].
+var verdraengt_beginn_s: int = KEIN_FENSTER
+
+
+## Wahr, wenn der nächste Eingriff ein Fenster verdrängen würde.
+func meldet_verdraengung() -> bool:
+	return verdraengt_beginn_s != KEIN_FENSTER
+
+
+## Setzt die Meldung aus dem Kern; jeder Wert unter 0 heißt [constant KEIN_FENSTER]. Nur der Zugang am [LesesichtPort] ruft sie.
+func verdraengung_setzen(beginn_s: int) -> void:
+	verdraengt_beginn_s = beginn_s if beginn_s >= 0 else KEIN_FENSTER
+
+
+## Der Hinweis „Damit bleibt der Nachweis ab {Wochentag} {Uhrzeit} ohne Ergebnis.“ (GDD Sonderbaustein „Hinweis vor dem
+## Bestätigen“). [param zeit_text] liefert zum Beginn des Fensters (`Callable(int) -> String`) Wochentag und Uhrzeit; die
+## Spieluhr der Darstellung gibt es noch nicht, der Aufrufer reicht sie. Leer ohne Meldung, ohne [param satz] oder ohne
+## gültige [param zeit_text]. Fehlt die Uhr oder liefert sie einen leeren Text, bleibt der Hinweis leer (kein halber Satz) und
+## [code]push_error[/code] meldet das Fehlen. Rechnet nichts und sperrt nichts.
+func hinweis(satz: NachweisSatz, zeit_text: Callable) -> String:
+	if not meldet_verdraengung() or satz == null:
+		return ""
+	if not zeit_text.is_valid():
+		push_error("NachweisLesesicht.hinweis: keine Uhr für Wochentag und Uhrzeit")
+		return ""
+	var zeit: String = zeit_text.call(verdraengt_beginn_s) as String
+	if zeit.is_empty():
+		push_error("NachweisLesesicht.hinweis: die Uhr lieferte keinen Text für den Beginn %d" % verdraengt_beginn_s)
+		return ""
+	return satz.hinweis_verdraengt(zeit)
 
 
 ## Ein Fenster in der Liste.

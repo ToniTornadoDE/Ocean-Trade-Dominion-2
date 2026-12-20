@@ -60,5 +60,6 @@ const TABELLE_JSON: String = """{
  "nachweis.geld_dezimal": ",",
  "nachweis.geld_tausender": "\u202f",
  "nachweis.dauer_min": "{n} min",
- "nachweis.dauer_h": "{n} h"
+ "nachweis.dauer_h": "{n} h",
+ "nachweis.hinweis_verdraengt": "Damit bleibt der Nachweis ab {zeit} ohne Ergebnis."
 }"""

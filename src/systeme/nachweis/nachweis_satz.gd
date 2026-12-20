@@ -44,7 +44,7 @@ const _PFLICHT: Array[String] = [
 	"nachweis.zusatz_kurzes_fenster", "nachweis.zusatz_fenster_hoechst", "nachweis.zusatz_aufgeloest",
 	"nachweis.zusatz_ohne_schiff", "nachweis.einmalig_gezahlt", "nachweis.betrag_in_dauer",
 	"nachweis.geld", "nachweis.geld_plus", "nachweis.geld_minus", "nachweis.geld_dezimal", "nachweis.geld_tausender",
-	"nachweis.dauer_min", "nachweis.dauer_h",
+	"nachweis.dauer_min", "nachweis.dauer_h", "nachweis.hinweis_verdraengt",
 ]
 
 var _texte: Dictionary[String, String] = {}
@@ -102,7 +102,7 @@ func geld(roh: int, skala: int, mit_vorzeichen: bool) -> String:
 	if skala <= 0:
 		return ""
 	var betrag: int = absi(maxi(roh, -Festkomma.GRENZE))
-	var ganz: int = betrag / skala
+	var ganz: int = Festkomma.ab_div(betrag, skala, _fehler)
 	var cent: int = Festkomma.rund_div((betrag - ganz * skala) * _CENT_JE_GELD, skala, _fehler)
 	if cent >= _CENT_JE_GELD:
 		ganz += 1
@@ -297,6 +297,12 @@ func einmalig_gezahlt(eintrag: NachweisEintrag, skala: int) -> String:
 	return _fuellen("nachweis.einmalig_gezahlt", {"geld": geld(eintrag.betrag, skala, false)})
 
 
+## Hinweis vor dem Bestätigen (GDD Sonderbaustein „Hinweis vor dem Bestätigen“, Story 021): „Damit bleibt der Nachweis ab
+## {zeit} ohne Ergebnis.“ [param zeit_text] ist Wochentag und Uhrzeit des Fensterbeginns, wie die Darstellung sie schreibt.
+func hinweis_verdraengt(zeit_text: String) -> String:
+	return _fuellen("nachweis.hinweis_verdraengt", {"zeit": zeit_text})
+
+
 func _text(schluessel: String) -> String:
 	return _texte.get(schluessel, "")
 
@@ -329,6 +335,6 @@ func _gruppiert(n: int) -> String:
 	var gruppen: Array[String] = []
 	while rest >= _GRUPPE:
 		gruppen.push_front("%03d" % (rest % _GRUPPE))
-		rest /= _GRUPPE
+		rest = Festkomma.ab_div(rest, _GRUPPE, _fehler)
 	gruppen.push_front(str(rest))
 	return _text("nachweis.geld_tausender").join(gruppen)
