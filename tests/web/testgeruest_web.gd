@@ -83,6 +83,11 @@ const EINSTIEG_ANLEITUNG_SZENE: String = "res://tests/web/einstieg_anleitung_tes
 ## Startparameter, der die Szene der Installationsanleitung wählt.
 const PARAMETER_EINSTIEG_ANLEITUNG: String = "szene=einstieg_anleitung"
 
+## Szene des Gründungsblatts (Identität-Story 009), erreichbar über `?szene=gruendungsblatt[&fall=abbrechen][&bewegung=reduziert]`.
+const GRUENDUNGSBLATT_SZENE: String = "res://tests/web/gruendungsblatt_test.tscn"
+## Startparameter, der die Szene des Gründungsblatts wählt.
+const PARAMETER_GRUENDUNGSBLATT: String = "szene=gruendungsblatt"
+
 ## Produktweg des Hosts im Testbau-Export (Einstieg-Story 008), erreichbar über `?szene=einstieg_produkt`: startet den echten
 ## Host mit `produktions_eingaben`, ohne weiteren Parameter. Browser und User-Agent bestimmen Tab, App und iOS.
 const EINSTIEG_PRODUKT_SZENE: String = "res://src/host/host.tscn"
@@ -144,6 +149,8 @@ static func waehle_szene(suche: String) -> String:
 			return BRENNPUNKTE_SZENE
 		if teil == PARAMETER_EINSTIEG_ANLEITUNG:
 			return EINSTIEG_ANLEITUNG_SZENE
+		if teil == PARAMETER_GRUENDUNGSBLATT:
+			return GRUENDUNGSBLATT_SZENE
 		if teil == PARAMETER_EINSTIEG_PRODUKT:
 			return EINSTIEG_PRODUKT_SZENE
 	return ""

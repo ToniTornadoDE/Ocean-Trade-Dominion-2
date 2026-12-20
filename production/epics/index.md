@@ -7,7 +7,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 
 | Epic | Layer | System | GDD | Stories | Status |
 |------|-------|--------|-----|---------|--------|
-| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 67 stories (67 Complete) | Ready |
+| [Simulationskern](simulationskern/EPIC.md) | Foundation | simulationskern | design/gdd/simulationskern.md | 68 stories (67 Complete, 1 Ready) | Ready |
 | [Weltdaten](weltdaten/EPIC.md) | Foundation | weltdaten | design/gdd/weltdaten.md | 30 stories (30 Complete) | Ready |
 | [Spielstand](spielstand/EPIC.md) | Foundation | spielstand | design/gdd/spielstand.md | 48 stories (48 Complete) | Ready |
 | [Host](host/EPIC.md) | Foundation | host | keines; Anforderungen aus design/gdd/simulationskern.md und ADR-0003 | 27 stories (27 Complete) | Ready |
@@ -20,9 +20,9 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Brennpunkte und Maßnahmen](brennpunkte/EPIC.md) | Feature | brennpunkte | design/gdd/brennpunkte-und-massnahmen.md | 20 stories (20 Complete) | Ready |
 | [Investitionen und Netzstile](investitionen/EPIC.md) | Feature | investitionen | design/gdd/investitionen-und-netzstile.md | 17 stories (1 Complete, 16 Ready; Manifest 2026-12-19) | Ready |
 | [Nachweis](nachweis/EPIC.md) | Feature | nachweis | design/gdd/nachweis.md | 29 stories (1 Complete, 22 Ready, 6 Blocked; Manifest 2026-12-19) | Ready |
-| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 21 stories (13 Complete, 8 Ready; Manifest 2026-12-16) | Ready |
+| [Prognose](prognose/EPIC.md) | Feature | prognose | design/gdd/prognose.md | 21 stories (15 Complete, 6 Ready; Manifest 2026-12-16) | Ready |
 | [KI-Reederei](ki/EPIC.md) | Feature | ki | design/gdd/ki-reederei.md | 1 story (1 Complete; Rest: /create-stories) | Ready |
-| [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (10 Complete, 4 Ready; Manifest 2026-12-16, Stories 008 und 010 2026-12-19) | Ready |
+| [Reederei-Identität](identitaet/EPIC.md) | Core | identitaet | design/gdd/reederei-identitaet.md | 14 stories (11 Complete, 3 Ready; Manifest 2026-12-16, Stories 008 und 010 2026-12-19) | Ready |
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | Not yet created | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 10 stories (10 Complete; Manifest 2026-12-16, Story 009 2026-12-19) | Ready |
 | [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 4 stories (2 Complete, 2 Ready; Manifest 2026-12-19, angelegt 2026-12-20) | Ready |

@@ -13,6 +13,7 @@ const TEXTE: Dictionary = {
 	"identitaet.hinweis_ohne_buchstabe": "Der Name braucht mindestens einen Buchstaben oder eine Ziffer.",
 	"identitaet.hinweis_gleich_ki": "So heißt schon eine andere Reederei.",
 	"identitaet.hausfarbe_zeile": "Hausfarbe: {farbe}",
+	"identitaet.heimathafen_zeile": "Heimathafen: {hafen}",
 	"identitaet.kein_hafen": "—",
 	"identitaet.endgueltig": "Endgültig.",
 	"identitaet.knopf_gruenden": "Reederei gründen",

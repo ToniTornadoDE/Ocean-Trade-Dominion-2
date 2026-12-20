@@ -14,6 +14,7 @@ const HINWEIS_LEER: StringName = &"identitaet.hinweis_leer"
 const HINWEIS_OHNE_BUCHSTABE: StringName = &"identitaet.hinweis_ohne_buchstabe"
 const HINWEIS_GLEICH_KI: StringName = &"identitaet.hinweis_gleich_ki"
 const HAUSFARBE_ZEILE: StringName = &"identitaet.hausfarbe_zeile"
+const HEIMATHAFEN_ZEILE: StringName = &"identitaet.heimathafen_zeile"
 const KEIN_HAFEN: StringName = &"identitaet.kein_hafen"
 const ENDGUELTIG: StringName = &"identitaet.endgueltig"
 const KNOPF_GRUENDEN: StringName = &"identitaet.knopf_gruenden"
@@ -24,7 +25,7 @@ const FARBE_VORSATZ: String = "identitaet.farbe."
 
 const _PFLICHT: Array[StringName] = [
 	TITEL, PLATZHALTER, ZAEHLER, HINWEIS_LEER, HINWEIS_OHNE_BUCHSTABE, HINWEIS_GLEICH_KI, HAUSFARBE_ZEILE,
-	KEIN_HAFEN, ENDGUELTIG, KNOPF_GRUENDEN, KNOPF_WIRD_GEGRUENDET, KNOPF_ABBRECHEN,
+	HEIMATHAFEN_ZEILE, KEIN_HAFEN, ENDGUELTIG, KNOPF_GRUENDEN, KNOPF_WIRD_GEGRUENDET, KNOPF_ABBRECHEN,
 ]
 
 var _texte: Dictionary = {}

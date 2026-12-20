@@ -1,7 +1,7 @@
 # Story 009: Szene des Gründungsblatts: Layout, Tupfen, Bewegung
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
@@ -56,7 +56,7 @@ Die Szene zeigt den Zustand aus Story 008: Knochenweiß-Blatt mit Petrol-Text ü
 ## Files
 
 - `src/anzeige/identitaet/gruendungsblatt.tscn`, `src/anzeige/identitaet/gruendungsblatt.gd` (neu)
-- `tests/web/gruendungsblatt_test.tscn`, `tests/web/gruendungsblatt_test.gd` (neu)
+- `tests/web/gruendungsblatt_test.tscn`, `tests/web/gruendungsblatt_test.gd` (neu); `tests/web/testgeruest_web.gd` (Route `?szene=gruendungsblatt`); `assets/data/darstellung/gruendungsblatt_texte.json`, `src/anzeige/identitaet/gruendungsblatt_texte.gd` (Schlüssel `identitaet.heimathafen_zeile`, Pflicht)
 - `tests/integration/identitaet/gruendungsblatt_szene_test.gd` (neu, headless: Knoten, Texte, Tupfenzahl)
 - `production/qa/evidence/identitaet-009-evidence.md` und Screenshots (neu)
 
@@ -82,3 +82,19 @@ Die Szene zeigt den Zustand aus Story 008: Knochenweiß-Blatt mit Petrol-Text ü
 
 - Depends on: `production/epics/identitaet/story-008-gruendungsblatt-zustand.md`
 - Unlocks: Story 010, Story 014
+
+---
+
+## Completion Notes (Dev-Bahn I2, 2026-12-20)
+
+- Fertig: Szene, Web-Testszene (Route `?szene=gruendungsblatt[&fall=abbrechen][&bewegung=reduziert]` in `tests/web/testgeruest_web.gd`), headless-Test der Geometrie. AC-1 bis AC-3 offen: Screenshots und Frame-Protokoll braucht der Browserlauf (Koordinator), siehe `production/qa/evidence/identitaet-009-evidence.md`.
+- Eingabe der Tupfen: nachgebildete Maus (ADR-0007 §7), nicht `InputEventScreenTouch` (Widerspruch zum Control Manifest).
+- Offen: Heimathafen-Zeile zeigt nur den Hafennamen, es fehlt der Textschlüssel `identitaet.heimathafen_zeile`; Farben und Maße stehen als Konstanten im Skript (Werte-Datei analog `anleitung.json` folgt); Führungsring um Hamburg und Karte gehören der Karte; Testbau-Include-Filter ohne die drei Darstellungs-JSON (im Export gefunden).
+
+### Abweichungen (Review-Fix, 2026-12-20)
+
+- **Eingabe:** Tupfen nehmen nachgebildete Maus (`event.device` gleich `DEVICE_ID_MOUSE` oder `DEVICE_ID_EMULATION`) und `ui_accept`, nicht `InputEventScreenTouch`. ADR-0007 §7 gilt vor dem Control Manifest: Controls erhalten Berührungen über die nachgebildete Maus; ScreenTouch dazu würde doppelt zählen. Dass Godot die Maus nur aus dem ersten Finger nachbildet (weitere Finger bei gehaltenem ersten nicht), ist Wissen aus dem Engine-Quelltext und hier nicht geprüft: am Gerät zu bestätigen.
+- **Safe Area:** Die Szene kennt kein `safe_u` (0). Der Host liefert es später (Story 010). Lagen der UX-Spec auf REF gelten mit `safe_u` 34; die Tests leiten die Soll-Lagen aus den Maßkonstanten der Szene ab.
+- **Knopfzeile mit Abbrechen:** „Reederei gründen“ erhält doppelte Breite gegenüber „Abbrechen“ (Streckung 2 : 1; auf 320 dp 93 und 187 statt 140 und 140), weil der Text sonst abgeschnitten wurde. Die UX-Spec nennt dort halbe Breiten nur für andere Sheets; Abweichung vom hälftigen Muster.
+- **Messung des Gleitens:** am Tween (Start bei Tween-Start, Ende bei `finished`, mit Bildzahl; `wenige_bilder=ja` bei höchstens 3 Bildern). Die 147 ms bei 320 mit 2 Bildern kommen von sehr wenigen Bildern im Lauf: Der Tween rechnet mit Bild-Delta, bei 2 Bildern sagt die Wanduhr nichts über 200 ms. Ursache am Gerät offen.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Heimathafen-Zeile, abgeschnittener Knopf bei 320, Eingleit-Messung, Log fall, Gerätefilter); behoben. Browser-Lauf des Koordinators (Chromium headless, export-i3) mit Screenshots in production/qa/evidence/; Eingleiten am Gerät nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen. Volle Suite vor dem Commit: 4150 Fälle, 1 Failure (Architektur-Scan: floor in prognose_ablage_quelle.gd), vom Koordinator behoben; Scan und Ablage-Tests danach grün.
