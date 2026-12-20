@@ -11,6 +11,24 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 - **Build System**: SCons (engine), Godot Export Templates
 - **Asset Pipeline**: Godot Import System + custom resource pipeline
 
+## Public Open Source (MIT)
+
+This repository is published on GitHub as a public open-source project under the
+MIT license (`LICENSE`). Everything committed must stay publishable that way.
+
+- **No personal data in the repo or its history.** The author is "Toni Tornado"
+  (`ToniTornadoDE@users.noreply.github.com`) in commits, copyright lines and docs.
+  Never commit a real name, private email, hostname, home network detail, device
+  identifier, account data or anything else personal. Personal material stays
+  local only: gitignored or outside the repo.
+- **Third-party material only if free of charge and MIT-compatible:** MIT, BSD,
+  ISC, Zlib, Apache-2.0, CC0, CC-BY, OFL (fonts). Never GPL, LGPL, AGPL,
+  CC-BY-SA, NC, ND, "personal/non-commercial use only", paid licenses, or
+  anything without a clear license. When unsure, do not add it and ask.
+- **Record provenance:** every new third-party file or dependency keeps its
+  license text and gets an entry (source, license) in `THIRD_PARTY_NOTICES.md`.
+- Check both rules before every commit; pass them on to subagents and sessions.
+
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
 > dedicated sub-specialists. Use the set matching your engine.
 
