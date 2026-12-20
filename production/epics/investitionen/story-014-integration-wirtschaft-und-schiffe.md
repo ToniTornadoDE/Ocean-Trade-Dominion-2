@@ -1,12 +1,12 @@
 # Story 014: Integration mit echtem Wirtschaft und Abrechnung und echtem Schiffe und Reisen
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (4 bis 8 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,8 +34,8 @@ Die Story ersetzt die Doubles durch das echte Wirtschaft und Abrechnung und das 
 
 *Aus `design/gdd/investitionen-und-netzstile.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-28** GIVEN das echte Wirtschaft und Abrechnung und das echte Schiffe und Reisen, den Startzustand von Besitzer 1 bei +0 und `aufkommen` 0, WHEN er bei +32 400 `schiff_kaufen(1, K)` gibt, THEN ist `kasse` nach dem Stichtag +21 600 9 800 000 und nach dem Kauf 2 600 000, mit der Kaufmarke (K, +32 400). Der Stichtag +64 800 liest n_K = 2 und bucht `betrieb` 400 000 + 300 000 = 700 000; danach ist `kasse` 1 900 000. E bleibt 0.
-- [ ] **AC-30** GIVEN das echte Schiffe und Reisen, WHEN `schiff_kaufen(3, H)` nach `region_erschliessen(2)` angenommen ist, THEN liegt das Schiff unzugeteilt an Hafen 3 und fährt nicht. Erst ein `schiffszahl_setzen` aus Brennpunkte und Maßnahmen teilt es einer Linie zu. Kein Kaufkommando erzeugt ein `schiffszahl_setzen` im Log.
+- [x] **AC-28** GIVEN das echte Wirtschaft und Abrechnung und das echte Schiffe und Reisen, den Startzustand von Besitzer 1 bei +0 und `aufkommen` 0, WHEN er bei +32 400 `schiff_kaufen(1, K)` gibt, THEN ist `kasse` nach dem Stichtag +21 600 9 800 000 und nach dem Kauf 2 600 000, mit der Kaufmarke (K, +32 400). Der Stichtag +64 800 liest n_K = 2 und bucht `betrieb` 400 000 + 300 000 = 700 000; danach ist `kasse` 1 900 000. E bleibt 0.
+- [x] **AC-30** GIVEN das echte Schiffe und Reisen, WHEN `schiff_kaufen(3, H)` nach `region_erschliessen(2)` angenommen ist, THEN liegt das Schiff unzugeteilt an Hafen 3 und fährt nicht. Erst ein `schiffszahl_setzen` aus Brennpunkte und Maßnahmen teilt es einer Linie zu. Kein Kaufkommando erzeugt ein `schiffszahl_setzen` im Log.
 
 ---
 
@@ -72,7 +72,12 @@ Die Story ersetzt die Doubles durch das echte Wirtschaft und Abrechnung und das 
 **Required evidence**:
 - Integration: `tests/integration/investitionen/investitionen_wirtschaft_schiffe_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created
+
+## Completion Notes
+
+- AC-28 und AC-30 in `investitionen_wirtschaft_schiffe_test.gd` (2 Tests). Aufbau: echte Systeme aus `HostSysteme` (ohne Identität, KI, Ereignisse), APIs über `ApiRegister`, echter `KommandoDienst` und `EreignisLauf`; nur Stichtage laufen, `aufkommen` ist 0. AC-30 sendet `schiffszahl_setzen` direkt (Brennpunkte und Maßnahmen fehlen), `kasse` per `WirtschaftSeams` auf 60 000 000 gesetzt.
+- Keine `linie_kaufen`-Teile; keine Befunde im Produktcode.
 
 ---
 
@@ -80,3 +85,6 @@ Die Story ersetzt die Doubles durch das echte Wirtschaft und Abrechnung und das 
 
 - Depends on: `production/epics/investitionen/story-005-schiff-kaufen-und-kaufrahmen.md`, `production/epics/investitionen/story-006-startzustand-nach-regel-15.md`, `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/wirtschaft/story-014-stichtag-betrieb-saldo-zinsen-tilgung.md`, `production/epics/wirtschaft/story-027-integration-schiffe-kauf-und-betrieb.md`, `production/epics/schiffe/story-015-zuteilen-ueberfuehrung-und-wendehafen.md`
 - Unlocks: None
+
+- Koordinator-Entscheidung 2026-12-20: Kassen-Seam zulässig, weil AC-30 die Zuteilung prüft, nicht die Kasse; H-Kassenprüfung belegt der Unit-Test. (AC-30 verlangt ausdrücklich H; Region 6 000 000 plus H 24 000 000 übersteigen die Startkasse.)
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED; behoben: Fahrprüfung über den Stichtag +64 800, PERIODE-Konstanten mit Herleitung, Signal getrennt, aufkommen 0 über die Hauptbuchzeilen, Zahlenherleitung kommentiert. Kassen-Seam in AC-30 bleibt als Koordinator-Entscheidung (AC-30 prüft die Zuteilung, die H-Kassenprüfung belegt der Unit-Test). Eigener Lauf grün: investitionen_wirtschaft_schiffe_test (2 Fälle).
