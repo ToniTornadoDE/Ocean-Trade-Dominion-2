@@ -260,6 +260,19 @@
 		],
 		"spieler_heimathafen": "1"
 	},
+	"investitionen": {
+		"abdruck": "0e329e947cb773fc68f75f181be82354335efc574c8eedc0d26c97ae3df12a1b",
+		"kai_preis": "3000000",
+		"kais_max": "4",
+		"linie_preis": "2000000",
+		"region_basis": "6000000",
+		"region_faktor_pm": "1800",
+		"start_takt_stufe": "0",
+		"stil_direkt_max_pm": "400",
+		"stil_hub_min_pm": "650",
+		"stil_min_haefen": "4",
+		"stil_min_linien": "4"
+	},
 	"liniennetz": {
 		"abdruck": "0e5fa1ccb2ad8e33896251b9ce07b0570838ceec4b26eb2c5eb67fc06ff7761e",
 		"abstaende_fenster": "6",
@@ -273,7 +286,7 @@
 			"21600"
 		]
 	},
-	"regeldaten_version": "9",
+	"regeldaten_version": "10",
 	"schiffe": {
 		"abdruck": "682c54bc661540189cdaf2a6a6979afe12168bc37c94c5cea5eddefbab16cc93",
 		"anteil_schiffe_pm": "700",

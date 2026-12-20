@@ -23,13 +23,22 @@ const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 
 # Besitzer der Gründung, wie übergeben (Besitzer 0 und Doppelte ergeben keine Liste).
 var _besitzer_der_gruendung: Array[int]
+# Geprüfte Regeldaten (Story 002); null, wenn der Host keine übergibt (Tests der Hülle).
+var _regeldaten: InvestitionenRegeldaten = null
 # Besitzer (aufsteigend) auf seine aufsteigend sortierte Regionsliste (Array[int]).
 var _regionen: Dictionary = {}
 
 
 ## [param besitzer] sind die Besitzer der Gründung (ab 1); Besitzer 0 und doppelte Einträge ergeben keine Liste.
-func _init(besitzer: Array[int]) -> void:
+## [param regeldaten] sind die geprüften Regeldaten des Abschnitts `investitionen` (ADR-0005 §1, Konstruktor-Abhängigkeit).
+func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null) -> void:
 	_besitzer_der_gruendung = besitzer.duplicate()
+	_regeldaten = regeldaten
+
+
+## Die Regeldaten des Systems; `null`, wenn keine übergeben wurden.
+func regeldaten() -> InvestitionenRegeldaten:
+	return _regeldaten
 
 
 func schluessel() -> StringName:
@@ -97,7 +106,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung)
+	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung, _regeldaten)
 	for b: int in _regionen:
 		kopie._regionen[b] = (_regionen[b] as Array).duplicate()
 	return kopie

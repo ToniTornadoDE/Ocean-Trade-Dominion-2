@@ -1,5 +1,5 @@
 {
- "regeldaten_version": "9",
+ "regeldaten_version": "10",
  "welt": {
   "regionen": [
    {
@@ -695,5 +695,17 @@
  "identitaet": {
   "spieler_heimathafen": "1",
   "hausfarben": ["minze", "blattgruen", "himmel", "kornblume", "violett", "orchidee", "rose"]
+ },
+ "investitionen": {
+  "linie_preis": "2000000",
+  "kai_preis": "3000000",
+  "region_basis": "6000000",
+  "region_faktor_pm": "1800",
+  "start_takt_stufe": "0",
+  "stil_min_linien": "4",
+  "stil_min_haefen": "4",
+  "stil_direkt_max_pm": "400",
+  "stil_hub_min_pm": "650",
+  "kais_max": "4"
  }
 }

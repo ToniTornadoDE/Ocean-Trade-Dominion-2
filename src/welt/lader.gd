@@ -107,6 +107,7 @@ func laden(regeldaten_roh: String, vorgaben_roh: String, stellschrauben_roh: Str
 	befund.liniennetz_regeldaten = fach.get(LiniennetzRegeldaten.ABSCHNITT)
 	befund.wirtschaft_regeldaten = fach.get(WirtschaftRegeldaten.ABSCHNITT)
 	befund.identitaet_regeldaten = fach.get(IdentitaetRegeldaten.ABSCHNITT)
+	befund.investitionen_regeldaten = fach.get(InvestitionenRegeldaten.ABSCHNITT)
 	befund.regeln = Regeldaten.new(version.wert, WeltLeser.aus_abschnitt(b[_WELT] as Dictionary), phasen)
 	if hausfarben_roh != "" and befund.identitaet_regeldaten != null:
 		var hausfarben: HausfarbenLeser = HausfarbenLeser.aus_text(hausfarben_roh, befund.protokoll)
@@ -175,6 +176,26 @@ func _fachsysteme(b: Dictionary, fertig: Dictionary) -> Verstoss:
 			return Verstoss.neu(_STUFE_INHALT, pi.art, IdentitaetRegeldaten.ABSCHNITT, pi.fehler[0],
 					String(pi.fehler[0]))
 		fertig[IdentitaetRegeldaten.ABSCHNITT] = pi.regeldaten
+	# Investitionen nach Liniennetz (Story investitionen/002): Taktstufen und `linien_max` kommen von dort, Regionenzahl und
+	# `start_kais` je Hafen aus der Welt. Wie bei den übrigen Fachsystem-Abschnitten ist ein fehlender Abschnitt hier kein
+	# Verstoß (ADR-0004 §5 macht keinen Abschnitt außer `welt` zur Pflicht); `Kern.starten` lehnt den Start ohne System ab.
+	var investitionen: Dictionary = _abschnitt(b, InvestitionenRegeldaten.ABSCHNITT)
+	if not investitionen.is_empty():
+		var ln: LiniennetzRegeldaten = fertig.get(LiniennetzRegeldaten.ABSCHNITT)
+		if ln == null:
+			return Verstoss.neu(_STUFE_INHALT, Verstoss.ART_FELD_FEHLT, InvestitionenRegeldaten.ABSCHNITT,
+					LiniennetzRegeldaten.ABSCHNITT)
+		var start_kais: Array[int] = []
+		# Die Welt ist hier schon in Stufe 2 geprüft: `start_kais` ist je Hafen eine gültige Ganzzahl.
+		for roh: Variant in welt["haefen"] as Array:
+			var gk: GanzzahlErgebnis = Ganzzahl.lesen((roh as Dictionary)["start_kais"])
+			assert(gk.ok, "start_kais der Welt ist nach Stufe 2 lesbar")
+			start_kais.append(gk.wert)
+		var pv: InvestitionenRegeldaten.Pruefung = InvestitionenRegeldaten.aus_abschnitt(investitionen,
+				(welt["regionen"] as Array).size(), start_kais, ln.takt_stufen_s().size(), ln.linien_max())
+		if not pv.ok():
+			return _fach_verstoss(InvestitionenRegeldaten.ABSCHNITT, pv.fehler, investitionen)
+		fertig[InvestitionenRegeldaten.ABSCHNITT] = pv.regeldaten
 	return null
 
 

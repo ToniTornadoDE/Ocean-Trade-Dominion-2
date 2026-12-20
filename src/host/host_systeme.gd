@@ -44,7 +44,11 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 				return SchiffeSystem.new(einstellungen, befund.schiffe_regeldaten, welt)
 		&"engpass":
 			if befund.engpass_regeldaten != null:
-				return Engpass.new(einstellungen, befund.engpass_regeldaten, welt)
+				var engpass: Engpass = Engpass.new(einstellungen, befund.engpass_regeldaten, welt)
+				# `kais_max` gehört Investitionen und Netzstile (GDD Regel 13); der Host reicht es weiter (engpass/011).
+				if befund.investitionen_regeldaten != null:
+					engpass.kais_max_setzen(befund.investitionen_regeldaten.kais_max())
+				return engpass
 		&"fracht":
 			if befund.fracht_regeln != null:
 				return Fracht.new(einstellungen, befund.fracht_regeln)
@@ -52,7 +56,8 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 			if befund.wirtschaft_regeldaten != null:
 				return Wirtschaft.new(einstellungen, befund.wirtschaft_regeldaten, welt, null, BESITZER)
 		&"investitionen":
-			return Investitionen.new(BESITZER)
+			if befund.investitionen_regeldaten != null:
+				return Investitionen.new(BESITZER, befund.investitionen_regeldaten)
 		&"ki":
 			return KiReederei.new(KI_BESITZER)
 		&"ereignisse":

@@ -1,12 +1,12 @@
 # Story 002: Regeldaten-Abschnitt `investitionen` laden und prüfen
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M (4 bis 8 h)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -65,10 +65,13 @@ Die Story legt die Regeldaten von Investitionen und Netzstile als eigenen Abschn
 - `src/systeme/investitionen/investitionen_regeldaten.gd` (neu)
 - `src/welt/lader.gd` (Ladepfad um `investitionen` ergänzen)
 - `src/welt/lade_befund.gd` (typisiertes Objekt am Befund)
-- `src/host/host.gd` (Regeldaten an `Investitionen`, `kais_max` an Engpass)
+- `src/host/host_systeme.gd` (Regeldaten an `Investitionen`, `kais_max` an Engpass; `host.gd` blieb unberührt)
 - `assets/data/regeldaten/quelle/regeldaten_quelle.json`, erzeugt: `assets/data/regeldaten/regeldaten.json`, `assets/data/regeldaten/abdruecke.json`
 - `tests/fixtures/investitionen-und-netzstile/regeldaten_in0.json` (neu, Regeldaten `IN0`; Story 004 verwendet sie wieder)
 - `tests/unit/investitionen/investitionen_regeldaten_test.gd` (neu)
+- `tests/integration/investitionen/investitionen_regeldaten_laden_test.gd` (neu: Ladepfad, AC-3, AC-4, AC-35, Host-Aufbau)
+- `src/host/host_systeme.gd` (Regeldaten an Investitionen, `kais_max_setzen` an Engpass), `src/systeme/investitionen/investitionen.gd` (optionaler Konstruktor-Parameter `regeldaten`)
+- `tests/integration/weltdaten/weltdaten_mvp_bestand_test.gd` (Version 10, 10 Einträge in `abdruecke.json`)
 
 ---
 
@@ -84,7 +87,10 @@ Die Story legt die Regeldaten von Investitionen und Netzstile als eigenen Abschn
 **Required evidence**:
 - Logic: `tests/unit/investitionen/investitionen_regeldaten_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün
+- `tests/unit/investitionen/investitionen_regeldaten_test.gd` (19 Fälle, Rot-Lauf: Parse-Fehler ohne Klasse)
+- `tests/integration/investitionen/investitionen_regeldaten_laden_test.gd` (15 Fälle, Rot-Lauf: fehlende Eigenschaft am Befund)
+- Grün: tests/unit/{investitionen,weltdaten,host,simulationskern,wirtschaft}, tests/integration/{investitionen,weltdaten,host,simulationskern,spielstand}
 
 ---
 
@@ -92,3 +98,17 @@ Die Story legt die Regeldaten von Investitionen und Netzstile als eigenen Abschn
 
 - Depends on: `production/epics/investitionen/story-001-modulhuelle-abschnitt-und-startzustand.md`, `production/epics/weltdaten/story-030-regeldaten-abschnitte-der-fachsysteme-und-ladepfad.md`, `production/epics/engpass/story-011-kais-setzen-pruefkette.md`
 - Unlocks: `production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md`, `production/epics/investitionen/story-006-startzustand-nach-regel-15.md`, `production/epics/investitionen/story-009-kai-kaufen.md`
+
+---
+
+## Completion Notes
+
+- Regeldaten-Version 9 auf 10, Abschnitt `investitionen` in der Quelle; `regeldaten.json` und `abdruecke.json` mit `tools/weltdaten/bauen.gd` erzeugt. Fixture `regeldaten_in0.json` ist eine Kopie des gebauten Bündels (Test prüft, dass der Abschnitt dem Bestand gleicht).
+- Verstoßnamen der Kreuzprüfungen: `kreuz.region_preis`, `kreuz.region_rundung`, `kreuz.kai_preis`, `kreuz.start_kais` (Art `bereich`). Der Lader liest `investitionen` nach `liniennetz`; fehlt `liniennetz`, ist das ein Verstoß `feld_fehlt`.
+- Host: `HostSysteme` reicht die Regeldaten an `Investitionen` (optionaler Konstruktor-Parameter, damit Tests der Hülle unverändert laufen) und `kais_max` über `kais_max_setzen` an Engpass. Die Aussage in der Story, `host.gd` zu ändern, wurde durch `host_systeme.gd` erfüllt; `host.gd` blieb unberührt.
+- Review: Der Abschnitt `investitionen` bleibt im Bündel optional wie `schiffe`, `engpass` und die übrigen (ADR-0004 §5 nennt außer `welt` keinen Pflichtabschnitt; Bündel nur mit `welt` laden in vielen Tests). Der Host baut `Investitionen` nur mit Regeldaten, sonst bleibt die Stelle leer und `Kern.starten` lehnt ab.
+- Review: AC-35 "Bauabbruch" bleibt eine offene Entscheidung (das Bauwerkzeug führt die Lader-Stufen nicht aus).
+- Widerspruch AC-4: `start_kais` 5 an Hafen 3 wird schon vom Weltdaten-Schema (Maximum 4) in Stufe 2 abgelehnt, nicht von der Kreuzprüfung. Die Kreuzprüfung ist mit `kais_max` 3 und `start_kais` 4 belegt.
+- Offen AC-35: "Ein Verstoß bricht den Bau ab". Das Bauwerkzeug führt die Lader-Stufen 1 bis 5 nicht aus (README); der Bruch kommt nur über den Test auf die ausgelieferten Daten.
+- Fremd: tests/unit/prognose/prognose_strichelung_test.gd bricht wegen der uncommitteten Klasse `NachweisFenster` (nachweis/008) mit Namenskonflikt, nicht durch diese Story.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (fehlender Abschnitt wurde still übergangen, Host baute Investitionen mit null); behoben: Abschnitt bleibt nach ADR-0004 §5 optional wie die übrigen Fachabschnitte, der Host baut Investitionen nur mit Regeldaten, start_kais-Kreuzprüfung nur bei gültigem kais_max, Test für kais_max im Engpass. Volle Suite grün (4643 Fälle, 0 Fehler). Offen: AC-35 Bauabbruch im Bauwerkzeug (eigene Entscheidung).

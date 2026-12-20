@@ -24,6 +24,9 @@ var liniennetz_regeldaten: LiniennetzRegeldaten = null
 var wirtschaft_regeldaten: WirtschaftRegeldaten = null
 ## Geprüfte Regeldaten von Reederei-Identität (Abschnitt `identitaet`, `spieler_heimathafen`); `null` wie die übrigen.
 var identitaet_regeldaten: IdentitaetRegeldaten = null
+## Geprüfte Regeldaten von Investitionen und Netzstile (Abschnitt `investitionen`, Story investitionen/002); `null` wie die
+## übrigen. Der Host reicht sie an das System und `kais_max` an Engpass.
+var investitionen_regeldaten: InvestitionenRegeldaten = null
 ## Geltende Klasse-B-Werte von Reederei-Identität (`name_max`): die der aktiven Datei, sonst die der Vorgaben. `null`
 ## wie [member brennpunkte_regeln].
 var identitaet_stellschrauben: IdentitaetStellschrauben = null

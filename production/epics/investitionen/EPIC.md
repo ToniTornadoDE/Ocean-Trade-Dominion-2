@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/investitionen-und-netzstile.md
 > **Architecture Module**: `src/systeme/investitionen/` (Feature-Fachsystem Investitionen)
 > **Status**: Ready
-> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
+> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 Complete (2026-12-20); story-003 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -66,7 +66,7 @@ Keine.
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | Modulhülle `Investitionen`, Abschnitt `investitionen` v1 und leerer Startzustand | Integration | Complete | ADR-0005 |
-| 002 | Regeldaten-Abschnitt `investitionen` laden und prüfen | Logic | Ready | ADR-0004, ADR-0005 |
+| 002 | Regeldaten-Abschnitt `investitionen` laden und prüfen | Logic | Complete | ADR-0004, ADR-0005 |
 | 003 | Formeln `kaufpreis_von`, `region_preis` und Stilmaß `hub_pm` | Logic | Ready | ADR-0005, ADR-0001 |
 | 004 | Ziel-Doubles, Aufrufprotokoll und Fixtures für Investitionen | Logic | Ready | ADR-0008, ADR-0005 |
 | 005 | Kommando `schiff_kaufen` und der gemeinsame Kaufrahmen | Logic | Ready | ADR-0005 |
