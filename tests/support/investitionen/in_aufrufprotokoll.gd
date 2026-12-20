@@ -12,6 +12,16 @@ class Aufruf:
 	## Argumente in der Reihenfolge der Signatur.
 	var argumente: Array = []
 
+## Fachaufrufe, die Investitionen nach ADR-0005 §8 tätigen darf (Matrix `investitionen>wirtschaft`, `>schiffe`,
+## `>liniennetz`, `>engpass`): nur diese Namen der Doubles. Aufrufe des Kerns an das `LT-Double` als besitzendes System
+## (`linie_aufloesen*`) gehören nicht dazu.
+const ERLAUBT_INVESTITIONEN: Array[StringName] = [
+	&"kauf_pruefen", &"kauf_buchen",
+	&"schiff_anlegen_pruefen", &"schiff_anlegen",
+	&"linie_anlegen_pruefen", &"linie_anlegen",
+	&"kais_setzen_pruefen", &"kais_setzen",
+]
+
 ## Alle Aufrufe in der Reihenfolge des Auftretens.
 var aufrufe: Array[Aufruf] = []
 
@@ -29,6 +39,16 @@ func namen() -> Array[StringName]:
 	var liste: Array[StringName] = []
 	for a: Aufruf in aufrufe:
 		liste.append(a.name)
+	return liste
+
+
+## Die Namen aller Aufrufe, die nicht in [param erlaubt] stehen (Vorgabe: [constant ERLAUBT_INVESTITIONEN]); leer heißt
+## alle Fachaufrufe liegen innerhalb der Matrix von ADR-0005 §8.
+func unerlaubte(erlaubt: Array[StringName] = ERLAUBT_INVESTITIONEN) -> Array[StringName]:
+	var liste: Array[StringName] = []
+	for a: Aufruf in aufrufe:
+		if not erlaubt.has(a.name):
+			liste.append(a.name)
 	return liste
 
 

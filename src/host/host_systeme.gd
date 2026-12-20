@@ -57,7 +57,7 @@ static func _bauen(schluessel: StringName, befund: LadeBefund, einstellungen: Ke
 				return Wirtschaft.new(einstellungen, befund.wirtschaft_regeldaten, welt, null, BESITZER)
 		&"investitionen":
 			if befund.investitionen_regeldaten != null:
-				return Investitionen.new(BESITZER, befund.investitionen_regeldaten)
+				return Investitionen.new(BESITZER, befund.investitionen_regeldaten, welt)
 		&"ki":
 			return KiReederei.new(KI_BESITZER)
 		&"ereignisse":

@@ -2,8 +2,9 @@
 ##
 ## Sitzt in der Systemordnung an der Stelle `investitionen`. Der Zustand ist je Besitzer die aufsteigend
 ## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Kaufkommandos,
-## Startbesitz (Heimatregion, Linie, Schiff) und Lesesicht sind spätere Stories; die Hülle meldet darum
-## weder Kommando- noch Ereignisarten an.
+## Startbesitz (Heimatregion, Linie, Schiff) und Lesesicht sind spätere Stories. Ab Story 005 besitzt die Hülle
+## `schiff_kaufen` und verkettet Prüfung und Wirkung über den [InvestitionenKauf]-Rahmen; die übrigen Kaufkommandos
+## folgen mit den Stories 007 bis 009. Ereignisarten hat sie keine.
 ## Format v1, Feldreihenfolge: Anzahl der Besitzer, dann je Besitzer (aufsteigend): Besitzer, Anzahl der
 ## Regionen, die Regionskennungen (aufsteigend, ohne Doppelte).
 ## Fehlaufrufe gehen über [method Fachsystem.fehler_melden]; die Hülle hat keinen eigenen Zähler.
@@ -18,22 +19,38 @@ const VERSION: int = 1
 const FEHLER_KOMMANDOART: StringName = &"investitionen_unbekannte_kommandoart"
 ## Fehlaufruf: Ereignis an Investitionen; die Hülle besitzt noch keines.
 const FEHLER_EREIGNISART: StringName = &"investitionen_unbekannte_ereignisart"
-## Grund der Ablehnung jedes Kommandos.
+## Fehlaufruf: Ein Spielerkauf scheitert in der wiederholten Prüfung der Wirkung (GDD Regel 3).
+const FEHLER_KAUF_ANWENDEN: StringName = &"investitionen_kauf_anwenden"
+## Fehlaufruf: Ein Spielerkauf scheitert an einem Programmfehler (fehlende `quelle`, Buchung trotz Prüfung abgelehnt).
+const FEHLER_KAUF_PROGRAMM: StringName = &"investitionen_kauf_programmfehler"
+## Fehlaufruf: Ein Kauf trifft die Hülle vor [method apis_verdrahten] (Programmfehler des Aufbaus).
+const FEHLER_NICHT_VERDRAHTET: StringName = &"investitionen_nicht_verdrahtet"
+## Besitzer des Spielers: nur sein gescheiterter Kauf zählt in E (GDD Regel 3).
+const BESITZER_SPIELER: int = 1
+## Grund der Ablehnung jedes unbekannten Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
+## Grund der Ablehnung, solange [method apis_verdrahten] nicht lief (Programmfehler des Aufbaus).
+const GRUND_NICHT_VERDRAHTET: StringName = &"nicht_verdrahtet"
 
 # Besitzer der Gründung, wie übergeben (Besitzer 0 und Doppelte ergeben keine Liste).
 var _besitzer_der_gruendung: Array[int]
 # Geprüfte Regeldaten (Story 002); null, wenn der Host keine übergibt (Tests der Hülle).
 var _regeldaten: InvestitionenRegeldaten = null
+# Weltdaten-Lesesicht (Schiffspreise je Klasse); null, wenn der Host keine übergibt (Tests der Hülle).
+var _welt: WeltLeser = null
+# Kaufrahmen; null bis [method apis_verdrahten].
+var _kauf: InvestitionenKauf = null
 # Besitzer (aufsteigend) auf seine aufsteigend sortierte Regionsliste (Array[int]).
 var _regionen: Dictionary = {}
 
 
 ## [param besitzer] sind die Besitzer der Gründung (ab 1); Besitzer 0 und doppelte Einträge ergeben keine Liste.
 ## [param regeldaten] sind die geprüften Regeldaten des Abschnitts `investitionen` (ADR-0005 §1, Konstruktor-Abhängigkeit).
-func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null) -> void:
+## [param welt] ist das Weltdaten-Lesesicht für `kaufpreis` der Schiffsklassen (ADR-0005 §1, Konstruktor-Abhängigkeit).
+func _init(besitzer: Array[int], regeldaten: InvestitionenRegeldaten = null, welt: WeltLeser = null) -> void:
 	_besitzer_der_gruendung = besitzer.duplicate()
 	_regeldaten = regeldaten
+	_welt = welt
 
 
 ## Die Regeldaten des Systems; `null`, wenn keine übergeben wurden.
@@ -106,7 +123,7 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 
 
 func kopieren() -> Fachsystem:
-	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung, _regeldaten)
+	var kopie: Investitionen = Investitionen.new(_besitzer_der_gruendung, _regeldaten, _welt)
 	for b: int in _regionen:
 		kopie._regionen[b] = (_regionen[b] as Array).duplicate()
 	return kopie
@@ -116,23 +133,56 @@ func ereignisarten() -> Array[StringName]:
 	return []
 
 
+## Holt die [WirtschaftApi] und die [SchiffeApi] (ADR-0005 §8, Matrix `investitionen>wirtschaft` und
+## `investitionen>schiffe`) und baut den Kaufrahmen. Der Kern ruft den Hook auch an Fork-Kopien auf. Liefert das Register
+## eine der APIs nicht, bleibt der Rahmen aus; der Kern lässt den Start dann scheitern.
+func apis_verdrahten(register: ApiRegister) -> void:
+	var wirtschaft: WirtschaftApi = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
+	var schiffe: SchiffeApi = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
+	if wirtschaft == null or schiffe == null:
+		push_warning("Investitionen: WirtschaftApi oder SchiffeApi fehlt im Register: %s" % register.fehler())
+		return
+	if _welt == null:
+		push_warning("Investitionen: ohne Weltdaten gibt es keinen Schiffspreis; jeder Schiffskauf lautet klasse_unbekannt")
+	var arten: Array[InvestitionenKauf.Kaufart] = [InvestitionenKauf.SchiffKaufen.new(schiffe, _welt)]
+	_kauf = InvestitionenKauf.new(wirtschaft, arten)
+
+
+## Genau `schiff_kaufen`; die übrigen Kaufkommandos folgen mit den Stories 007 bis 009.
 func kommandoarten() -> Array[StringName]:
-	return []
+	return [InvestitionenKauf.ART_SCHIFF_KAUFEN]
 
 
-## Lehnt jedes Kommando ab; die Hülle besitzt noch keines.
-func kommando_pruefen(_kommando: Kommando) -> PruefErgebnis:
+## Prüft [param kommando] wirkungsfrei mit der Kette des Kaufrahmens: eigene Nutzdaten, Zielsystem, Kasse; der erste
+## Grund gilt (GDD Regel 2). Eine fremde Art lehnt es mit [constant GRUND_UNBEKANNTE_ART] ab.
+func kommando_pruefen(kommando: Kommando) -> PruefErgebnis:
 	var ergebnis: PruefErgebnis = PruefErgebnis.new()
-	ergebnis.grund = GRUND_UNBEKANNTE_ART
-	ergebnis.angenommen = false
+	if not kommandoarten().has(kommando.art):
+		ergebnis.grund = GRUND_UNBEKANNTE_ART
+	elif _kauf == null:
+		ergebnis.grund = GRUND_NICHT_VERDRAHTET
+	else:
+		ergebnis.grund = _kauf.pruefen(kommando)
+	ergebnis.angenommen = ergebnis.grund == &""
 	return ergebnis
 
 
-## Wirkt nie; ein Aufruf ist ein Fehlaufruf. [member Wirkung.alter_wert] bleibt 0: Käufe tragen laut Nachweis (UI
-## Requirements) keinen Platzhalter {alt}; die Kaufkommandos selbst folgen mit ihren Stories und lassen ihn ebenfalls 0.
+## Wiederholt die Prüfung, bucht und wirkt (GDD Regel 3). Scheitert sie, bleibt der Zustand; E steigt nur bei einem
+## Spielerkommando ([constant BESITZER_SPIELER]), bei der KI bleibt es ein stiller Verlust, auch bei einem Programmfehler
+## (fehlende `quelle`, Buchung trotz Prüfung abgelehnt). Ein Kommando vor der Verdrahtung meldet für jeden Besitzer
+## [constant FEHLER_NICHT_VERDRAHTET]; eine fremde Art [constant FEHLER_KOMMANDOART]. [member Wirkung.alter_wert] bleibt 0:
+## Käufe tragen laut Nachweis (UI Requirements) keinen Platzhalter {alt}.
 func kommando_anwenden(kommando: Kommando) -> Wirkung:
-	fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
-	return Wirkung.new()
+	if not kommandoarten().has(kommando.art):
+		fehler_melden(FEHLER_KOMMANDOART, kommando.besitzer)
+		return Wirkung.new()
+	if _kauf == null:
+		fehler_melden(FEHLER_NICHT_VERDRAHTET, kommando.besitzer)
+		return Wirkung.new()
+	var ergebnis: InvestitionenKauf.Ergebnis = _kauf.anwenden(kommando)
+	if ergebnis.grund != &"" and kommando.besitzer == BESITZER_SPIELER:
+		fehler_melden(FEHLER_KAUF_PROGRAMM if ergebnis.programmfehler else FEHLER_KAUF_ANWENDEN, kommando.besitzer)
+	return ergebnis.wirkung
 
 
 ## Wirkt nie; ein Aufruf ist ein Fehlaufruf.

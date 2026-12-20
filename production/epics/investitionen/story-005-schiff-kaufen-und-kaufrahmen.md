@@ -1,12 +1,12 @@
 # Story 005: Kommando `schiff_kaufen` und der gemeinsame Kaufrahmen
 
 > **Epic**: Investitionen und Netzstile
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: L (mehrere Tage)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt mit `/create-stories investitionen`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -34,9 +34,9 @@ Das erste Kaufkommando baut zugleich den Rahmen, den die anderen drei übernehme
 
 *Aus `design/gdd/investitionen-und-netzstile.md`, auf diese Story zugeschnitten:*
 
-- [ ] **AC-7** GIVEN `kasse` 10 000 000 und das `SR-Double` mit Grund `ok`, WHEN `kommando_pruefen(schiff_kaufen(1, K))` läuft, THEN steht im Aufrufprotokoll erst die Ziel-Prüfung, dann `kauf_pruefen(1, 7 200 000)`, die Antwort ist `ok`, und Log, P, E und die Zähler für `quelle` und Eingriffs-ID bleiben unverändert. GIVEN das `SR-Double` mit `flotte_max` und `kasse` 0, THEN lautet die Antwort `flotte_max`, und `kauf_pruefen` wird nicht gerufen.
-- [ ] **AC-9** GIVEN `kasse` 10 000 000 und eine verzögerte Journal-Bestätigung, WHEN der Spieler `schiff_kaufen(1, K)` gibt, der Seam während der Verzögerung `kasse` auf 7 199 999 setzt und danach bestätigt, THEN steht das Kommando im Log, aber `kauf_buchen` und die Teilwirkung werden nicht gerufen. Es gibt keine Kaufzeile und kein neues Schiff, `kasse` bleibt 7 199 999, E steigt um 1 (Spielerkommando).
-- [ ] **AC-21** GIVEN `kasse` 24 000 000, WHEN `schiff_kaufen(1, H)` angenommen ist, THEN liegt ein H unzugeteilt (Linie 0) an Hafen 1, seine `quelle` liegt in Bereich 0, die Kaufzeile ist 24 000 000, die Kaufmarke ist (H, Kaufsekunde), `kasse` ist 0. Das Kommando ruft weder `schiffszahl_setzen` noch eine Zuteilung.
+- [x] **AC-7** GIVEN `kasse` 10 000 000 und das `SR-Double` mit Grund `ok`, WHEN `kommando_pruefen(schiff_kaufen(1, K))` läuft, THEN steht im Aufrufprotokoll erst die Ziel-Prüfung, dann `kauf_pruefen(1, 7 200 000)`, die Antwort ist `ok`, und Log, P, E und die Zähler für `quelle` und Eingriffs-ID bleiben unverändert. GIVEN das `SR-Double` mit `flotte_max` und `kasse` 0, THEN lautet die Antwort `flotte_max`, und `kauf_pruefen` wird nicht gerufen.
+- [x] **AC-9** GIVEN `kasse` 10 000 000 und eine verzögerte Journal-Bestätigung, WHEN der Spieler `schiff_kaufen(1, K)` gibt, der Seam während der Verzögerung `kasse` auf 7 199 999 setzt und danach bestätigt, THEN steht das Kommando im Log, aber `kauf_buchen` und die Teilwirkung werden nicht gerufen. Es gibt keine Kaufzeile und kein neues Schiff, `kasse` bleibt 7 199 999, E steigt um 1 (Spielerkommando).
+- [x] **AC-21** GIVEN `kasse` 24 000 000, WHEN `schiff_kaufen(1, H)` angenommen ist, THEN liegt ein H unzugeteilt (Linie 0) an Hafen 1, seine `quelle` liegt in Bereich 0, die Kaufzeile ist 24 000 000, die Kaufmarke ist (H, Kaufsekunde), `kasse` ist 0. Das Kommando ruft weder `schiffszahl_setzen` noch eine Zuteilung.
 
 ---
 
@@ -66,6 +66,9 @@ Das erste Kaufkommando baut zugleich den Rahmen, den die anderen drei übernehme
 - `src/systeme/investitionen/investitionen.gd` (Kommandoart, Prüfung, Anwendung, `apis_verdrahten`)
 - `src/systeme/investitionen/investitionen_kauf.gd` (neu, gemeinsamer Kaufrahmen)
 - `tests/unit/investitionen/investitionen_schiff_kaufen_test.gd` (neu)
+- `tests/integration/investitionen/investitionen_schiff_kaufen_journal_test.gd` (neu)
+- `tests/support/investitionen/in_szenario.gd`, `in_aufrufprotokoll.gd` (Nutzdaten-Schlüssel, `verdrahten`, `unerlaubte`)
+- `tests/unit/simulationskern/simulationskern_architektur_scan_systeme_test.gd` (ERLAUBT investitionen: WirtschaftApi, SchiffeApi)
 - `tests/unit/investitionen/investitionen_modulhuelle_test.gd` (erwartete Liste von `kommandoarten()` um `schiff_kaufen` erweitern; story-001 AC-1 erwartete eine leere Liste)
 
 ---
@@ -82,7 +85,9 @@ Das erste Kaufkommando baut zugleich den Rahmen, den die anderen drei übernehme
 **Required evidence**:
 - Logic: `tests/unit/investitionen/investitionen_schiff_kaufen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt und grün
+- `tests/unit/investitionen/investitionen_schiff_kaufen_test.gd` (AC-7, AC-21, Prüfkette je Grund und zwei Verstöße, Wirkung, Programmfehler)
+- `tests/integration/investitionen/investitionen_schiff_kaufen_journal_test.gd` (AC-9 mit echtem Dienst und verzögertem Journal, `quelle` in Bereich 0)
 
 ---
 
@@ -90,3 +95,19 @@ Das erste Kaufkommando baut zugleich den Rahmen, den die anderen drei übernehme
 
 - Depends on: `production/epics/investitionen/story-003-formeln-kaufpreis-regionspreis-und-stilmass.md`, `production/epics/investitionen/story-004-doubles-fixtures-und-aufrufprotokoll.md`, `production/epics/wirtschaft/story-010-kauf-pruefen-und-buchen.md`, `production/epics/schiffe/story-010-schiff-anlegen.md`, `production/epics/simulationskern/story-015-besitzer-quelle-und-eingriffs-id.md`, `production/epics/simulationskern/story-018-kommando-log-und-annahme.md`
 - Unlocks: `production/epics/investitionen/story-007-region-erschliessen.md`, `production/epics/investitionen/story-008-linie-kaufen.md`, `production/epics/investitionen/story-009-kai-kaufen.md`, `production/epics/investitionen/story-012-ki-kaeufe-und-kaufzeitpunkt.md`
+
+---
+
+## Completion Notes
+
+- Nutzdaten `schiff_kaufen`: `hafen`, `klasse` (Ganzzahlen) und `stammobjekte_neu: 1` (Absender fordert die `quelle` an; Helfer `InvestitionenKauf.schiff_nutzdaten`). Der Kern fügt `neue_quellen` hinzu.
+- Rahmen `InvestitionenKauf` mit Einhängepunkt `Kaufart`; `SchiffKaufen` ist die erste Art. Stories 007 bis 009 ergänzen eigene `Kaufart`-Klassen und tragen sie in `Investitionen.apis_verdrahten` ein.
+- Eigene Gründe (GDD nennt keine): `nutzdaten_ungueltig`, `nicht_verdrahtet`; Programmfehler `quelle_fehlt`, `buchung_scheitert` zählen für jeden Besitzer in E.
+- `Investitionen._init` hat einen dritten Parameter `welt: WeltLeser = null` (Schiffspreis `kaufpreis`). `src/host/host_systeme.gd` übergibt `welt` (Review-Nachbesserung); Beleg `tests/integration/investitionen/investitionen_schiff_kaufen_host_test.gd`.
+- `KAUFART_SCHIFF = 0` ist eine Kopie von `Wirtschaft.KAUF_ART_SCHIFF` (Scan verbietet die Klasse im System); der Integrationstest `test_kaufart_schiff_gleicht_der_wirtschaft` hält beide gleich.
+- Fachaufruf-Prüfung nach ADR-0005 §8: `AufrufProtokoll.unerlaubte()`.
+- Review-Nachbesserung: Programmfehler (`quelle_fehlt`, `buchung_scheitert`) zählen in E nur bei Besitzer 1 (GDD Regel 3). Im Fork zählt `fehler_melden` nicht im Hauptverlauf: `KernFork` setzt für jede Kopie den Port des Forks (`kern_fork.gd:119`), E des Forks ist ein eigener Zähler.
+- `nicht_verdrahtet`: Prüfung meldet den Grund, Anwendung `investitionen_nicht_verdrahtet` (für jeden Besitzer); eine fremde Art lautet in beiden `unbekannte_art` bzw. `investitionen_unbekannte_kommandoart`. `apis_verdrahten` warnt (`push_warning`) bei fehlender API oder fehlender Welt.
+- Erschließung des Hafens prüft nur die Vorprüfung `kauf_vorpruefen` nach GDD Regel 11 (eigene Story), nicht `kommando_pruefen`.
+- AC-21: Das Schiff trägt keine Linie (`schiff_anlegen` hat kein Linienargument, keine Zuteilung im Protokoll). Die Kaufmarke (H, Kaufsekunde) belegt Story 014.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Host übergab keine Weltdaten, Programmfehler zählten auch bei der KI); behoben: HostSysteme übergibt welt mit Host-Test, E nur bei Besitzer 1, nicht_verdrahtet angeglichen, Preis-Pfad, AC-7 über den echten Dienst, Vergleichstest KAUFART_SCHIFF. Eigene Läufe grün: unit und integration investitionen, unit simulationskern, unit und integration host. Offen: Kaufmarke (Story 014), Fork-Zähler nicht per Test.

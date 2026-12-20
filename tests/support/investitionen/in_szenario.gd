@@ -4,9 +4,9 @@
 ## Szenario `IN`: Regeldaten `IN-Welt` mit `IN0`, Besitzer 1 und 2, `aufkommen` 0, 7 Tage; Kaufkommandos von Besitzer 1
 ## bei +3600 `region_erschliessen(2)`, +7200 `linie_kaufen([1, 3], 0)`, +10 800 `kai_kaufen(3, 2)` und an Tag 2
 ## `schiff_kaufen(1, K)`; das `KI-Double` gibt an Tag 3 `region_erschliessen(1)`. "Tag n" ist der Beginn des n-ten
-## Tages, also +(n-1)·86 400 (Annahme der Story, GDD nennt keine Sekunde). Die Nutzdaten-Schlüssel der Kaufkommandos
-## legt Story 005 fest; die hier gewählten (`region`, `haefen`, `stufe`, `hafen`, `zahl`, `klasse`) sind vorläufig und
-## stehen an einer Stelle ([constant NUTZ_REGION] und folgende).
+## Tages, also +(n-1)·86 400 (Annahme der Story, GDD nennt keine Sekunde). Die Nutzdaten-Schlüssel von `schiff_kaufen`
+## (`hafen`, `klasse`, dazu `stammobjekte_neu` für die `quelle`) legt Story 005 fest ([InvestitionenKauf]); die übrigen
+## (`region`, `haefen`, `stufe`, `zahl`) sind vorläufig, bis die Stories 007 bis 009 sie festlegen.
 extends RefCounted
 
 const AufrufprotokollKlasse := preload("res://tests/support/investitionen/in_aufrufprotokoll.gd")
@@ -34,13 +34,13 @@ const ART_SCHIFF_KAUFEN: StringName = &"schiff_kaufen"
 const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
 const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
 const ART_REGION_ERSCHLIESSEN: StringName = &"region_erschliessen"
-## Vorläufige Nutzdaten-Schlüssel (Story 005 legt sie fest).
+## Nutzdaten-Schlüssel: `hafen` und `klasse` sind seit Story 005 festgelegt, die übrigen vorläufig.
 const NUTZ_REGION: StringName = &"region"
 const NUTZ_HAEFEN: StringName = &"haefen"
 const NUTZ_STUFE: StringName = &"stufe"
-const NUTZ_HAFEN: StringName = &"hafen"
+const NUTZ_HAFEN: String = InvestitionenKauf.NUTZ_HAFEN
 const NUTZ_ZAHL: StringName = &"zahl"
-const NUTZ_KLASSE: StringName = &"klasse"
+const NUTZ_KLASSE: String = InvestitionenKauf.NUTZ_KLASSE
 ## Pfade der Regeldaten-Bündel (Fixtures).
 const PFAD_IN0: String = "res://tests/fixtures/investitionen-und-netzstile/regeldaten_in0.json"
 const PFAD_IN_WELT: String = "res://tests/fixtures/investitionen-und-netzstile/regeldaten_in_welt.json"
@@ -66,6 +66,10 @@ class Geruest:
 			ApiRegister.angebot_schluessel(&"liniennetz", &"LiniennetzApi"): liniennetz.api,
 			ApiRegister.angebot_schluessel(&"engpass", &"EngpassApi"): engpass,
 		}
+
+	## Verdrahtet [param system] über [method register] wie der Kern in `apis_verdrahten` (Matrix ADR-0005 §8).
+	func verdrahten(system: Fachsystem) -> void:
+		system.apis_verdrahten(register())
 
 	## Register wie das, das der Kern [param aufrufer] gibt (Investitionen in `apis_verdrahten`).
 	func register(aufrufer: StringName = &"investitionen") -> ApiRegister:
@@ -105,7 +109,7 @@ static func spieler_kommandos() -> Array[Kommando]:
 		kommando(T_W + 3600, SPIELER, ART_REGION_ERSCHLIESSEN, {NUTZ_REGION: 2}),
 		kommando(T_W + 7200, SPIELER, ART_LINIE_KAUFEN, {NUTZ_HAEFEN: haefen, NUTZ_STUFE: 0}),
 		kommando(T_W + 10_800, SPIELER, ART_KAI_KAUFEN, {NUTZ_HAFEN: 3, NUTZ_ZAHL: 2}),
-		kommando(tag_beginn(2), SPIELER, ART_SCHIFF_KAUFEN, {NUTZ_HAFEN: 1, NUTZ_KLASSE: KLASSE_K}),
+		kommando(tag_beginn(2), SPIELER, ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(1, KLASSE_K)),
 	]
 
 
