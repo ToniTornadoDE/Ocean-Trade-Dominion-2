@@ -1,6 +1,7 @@
 ## Adapter des [PlattformPort] im Web-Build (ADR-0009 §2, §9; web-plattform/003).
 ##
-## Deckt die Texteingabe über ein echtes HTML-Feld und die Tastaturhöhe aus `visualViewport` ab. Die übrigen Felder der
+## Deckt die Texteingabe über ein echtes HTML-Feld, die Tastaturhöhe aus `visualViewport` und den Schriftfaktor
+## (web-plattform/004, ADR-0009 §11) ab. Die übrigen Felder der
 ## Lage und die übrigen Methoden liefern die neutralen Werte der [DesktopPlattform]. Alle Browser-Zugriffe gehen über
 ## eine [PlattformBruecke]. Die Regeln für das Ende der Eingabe (ein Ende je Feld, nichts beim Entfernen durch die
 ## Oberfläche) gelten hier und nicht im Skript, damit sie ohne Browser prüfbar sind. Kein `Node`.
@@ -21,6 +22,13 @@ const MELDUNG_BEENDET: StringName = &"beendet"
 const MELDUNG_FOKUS: StringName = &"fokus"
 ## Meldung des Skripts: Tastaturhöhe in CSS-Pixeln.
 const MELDUNG_TASTATUR: StringName = &"tastatur"
+## Meldung des Skripts: gemessene Größe von `-apple-system-body`. Wert: `{"px": Zahl, "unterstuetzt": bool}`.
+const MELDUNG_SCHRIFT: StringName = &"schrift"
+## Schalter: `true`, sobald der Gerätelauf P8 den Messweg bestätigt und ein Nachtrag zu ADR-0009 §11 die Systemschrift auf
+## iOS freigegeben hat. Solange `false`, ist `schrift_system_lesbar` überall falsch und `schrift_faktor_pm` 1000.
+const SCHRIFT_P8_BESTAETIGT: bool = false
+## iOS-Grundgröße „Body“ in CSS-Pixeln (ADR-0009 §11).
+const SCHRIFT_BASIS_PX: float = 17.0
 
 var _bruecke: PlattformBruecke
 var _breite_quelle: Callable
@@ -28,14 +36,31 @@ var _lage: PlattformLage = PlattformLage.new()
 var _offen: bool = false
 var _feld: int = 0
 var _beendet: bool = false
+var _ios_quelle: Callable
+var _p8_bestaetigt: bool
 
 
 ## [param bruecke] ist die Naht zum Skript; [param breite_quelle] liefert die sichtbare Breite des Bildes in
-## Godot-Einheiten (`func() -> float`, ADR-0005 §1).
-func _init(bruecke: PlattformBruecke, breite_quelle: Callable) -> void:
+## Godot-Einheiten (`func() -> float`, ADR-0005 §1). [param ios_quelle] (`func() -> bool`) sagt, ob das Gerät iOS ist;
+## ohne Angabe gilt [method HostIos.erkennen] (einstieg/008). [param p8_bestaetigt] ersetzt in Tests den Schalter
+## [constant SCHRIFT_P8_BESTAETIGT].
+func _init(bruecke: PlattformBruecke, breite_quelle: Callable, ios_quelle: Callable = Callable(),
+		p8_bestaetigt: bool = SCHRIFT_P8_BESTAETIGT) -> void:
 	_bruecke = bruecke
 	_breite_quelle = breite_quelle
+	_ios_quelle = ios_quelle if ios_quelle.is_valid() else HostIos.erkennen
+	_p8_bestaetigt = p8_bestaetigt
 	_bruecke.rueckruf_anmelden(_schwacher_rueckruf(weakref(self)))
+
+
+## Schriftfaktor in Promille aus der gemessenen Größe [param groesse_px] in CSS-Pixeln:
+## `clamp(round(groesse_px / 17 × 1000), 1000, 2000)`. Nicht endliche oder nicht positive Werte ergeben 1000.
+static func schrift_faktor_aus_px(groesse_px: float) -> int:
+	if not is_finite(groesse_px) or groesse_px <= 0.0:
+		return PlattformLage.SCHRIFT_FAKTOR_MIN_PM
+	var roh: float = clampf(groesse_px / SCHRIFT_BASIS_PX * 1000.0, float(PlattformLage.SCHRIFT_FAKTOR_MIN_PM),
+			float(PlattformLage.SCHRIFT_FAKTOR_MAX_PM))
+	return roundi(roh)
 
 
 ## Rechnet [param css] in Godot-Einheiten um: `css × sichtbare_breite_godot / fenster_breite_css`. Negative Werte, NaN
@@ -55,7 +80,8 @@ static func rechteck_in_css(rechteck: Rect2, sichtbare_breite_godot: float, fens
 	return Rect2(rechteck.position * faktor, rechteck.size * faktor)
 
 
-## Die aktuelle Lage; nur `tastatur_hoehe` weicht von den neutralen Werten ab.
+## Die aktuelle Lage; nur `tastatur_hoehe`, `schrift_faktor_pm` und `schrift_system_lesbar` weichen von den neutralen
+## Werten ab, die beiden Schriftfelder nur bei bestätigtem P8 auf iOS.
 func lage() -> PlattformLage:
 	return _lage
 
@@ -134,6 +160,8 @@ func _auf_meldung(art: StringName, wert: Variant, feld: int) -> void:
 	match art:
 		MELDUNG_TASTATUR:
 			_tastatur_melden(wert)
+		MELDUNG_SCHRIFT:
+			_schrift_melden(wert)
 		MELDUNG_TEXT:
 			if _feld_gilt(feld) and wert is String:
 				texteingabe_geaendert.emit(wert)
@@ -162,4 +190,21 @@ func _tastatur_melden(roh_css: Variant) -> void:
 	if is_equal_approx(hoehe, _lage.tastatur_hoehe):
 		return
 	_lage = _lage.mit({&"tastatur_hoehe": hoehe})
+	lage_geaendert.emit(_lage)
+
+
+# Schriftfaktor (ADR-0009 §11): Ohne bestätigtes P8, außerhalb von iOS oder ohne `CSS.supports` bleibt die Lage neutral
+# (1000 ‰, nicht lesbar), unabhängig vom Messwert.
+func _schrift_melden(wert: Variant) -> void:
+	var lesbar: bool = false
+	var faktor: int = PlattformLage.SCHRIFT_FAKTOR_MIN_PM
+	if _p8_bestaetigt and wert is Dictionary and _ios_quelle.is_valid() and bool(_ios_quelle.call()):
+		var roh: Dictionary = wert
+		var px: Variant = roh.get("px", 0.0)
+		if roh.get("unterstuetzt", false) == true and (px is int or px is float):
+			lesbar = true
+			faktor = schrift_faktor_aus_px(float(px))
+	if faktor == _lage.schrift_faktor_pm and lesbar == _lage.schrift_system_lesbar:
+		return
+	_lage = _lage.mit({&"schrift_faktor_pm": faktor, &"schrift_system_lesbar": lesbar})
 	lage_geaendert.emit(_lage)

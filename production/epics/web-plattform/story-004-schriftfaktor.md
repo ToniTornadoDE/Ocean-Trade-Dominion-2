@@ -1,12 +1,12 @@
 # Story 004: Schriftfaktor `schrift_faktor_pm` und `schrift_system_lesbar`
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (wenige Stunden)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (angelegt durch technical-director nach dem Format von `/create-stories`)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review; Browser-Lauf des Koordinators offen)
 
 ## Context
 
@@ -18,7 +18,7 @@ ADR-0009 §11 weist dem Adapter nur den Rohwert zu. Das Skript misst mit einem E
 
 **ADR Governing Implementation**: ADR-0009 §11, §2 (Feld `schrift_faktor_pm`, `schrift_system_lesbar`)
 **ADR Decision Summary**: `schrift_faktor_pm = clamp(round(groesse_px / 17 × 1000), 1000, 2000)`; 17 px ist die iOS-Grundgröße „Body“. `schrift_system_lesbar = true` nur auf iOS, nur wenn `CSS.supports('font', '-apple-system-body')` gilt, und erst nachdem P8 den Messweg bestätigt hat (Nachtrag). Ist der Wert falsch, liefert der Adapter `schrift_faktor_pm = 1000`. Abrunden auf eine Stufe, die Grenze 200 % und das Feld „Textgröße“ gehören der Darstellung, nicht dem Adapter.
-**ADR Version**: 2026-12-14 (ADR-0009)
+**ADR Version**: 2026-12-20 (ADR-0009, Nachtrag §11 Schriftfaktor im Adapter)
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Ob sich die berechnete Größe von `-apple-system-body` in Safari mit der iOS-Textgröße ändert, ist nicht geprüft (ADR-0009 P8). Kein Godot-API mit Wissensrisiko; die Formel ist reine Ganzzahl-Logik.
@@ -74,7 +74,7 @@ ADR-0009 §11 weist dem Adapter nur den Rohwert zu. Das Skript misst mit einem E
 - Logic: `tests/unit/web_plattform/plattform_schriftfaktor_test.gd` — muss existieren und grün sein
 - Textprüfung der Shell (AC-3): Erweiterung von `tests/integration/web_plattform/plattform_shell_presets_test.gd`; Konsolenzeile mit der gemessenen Größe in `production/qa/evidence/web-plattform-003-evidence.md` oder einer eigenen Evidence-Datei
 
-**Status**: [ ] Not yet created
+**Status**: [x] Unit-Test und Textprüfung grün; Chromium-Lauf durch den Koordinator: `production/qa/evidence/web-plattform-004-evidence.md`, `production/qa/evidence/web-plattform-004-shell.png`
 
 ---
 
@@ -82,3 +82,15 @@ ADR-0009 §11 weist dem Adapter nur den Rohwert zu. Das Skript misst mit einem E
 
 - Depends on: `production/epics/web-plattform/story-002-html-shell-und-otdplattform.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: None
+
+---
+
+## Completion Notes
+
+- `WebPlattform`: statische Funktion `schrift_faktor_aus_px`, Konstante `SCHRIFT_P8_BESTAETIGT = false` (ADR-0009 §11, P8), Meldung `&"schrift"` mit Wert `{"px", "unterstuetzt"}`. Neue optionale Konstruktorparameter `ios_quelle` (Vorgabe `HostIos.erkennen`) und `p8_bestaetigt`; `Host.plattform_fuer` bleibt unverändert.
+- Skript: `schriftMelden()` misst ein unsichtbares Element mit `font:-apple-system-body`, meldet beim Anmelden des Rückrufs und bei `resize`.
+- Tests: `tests/unit/web_plattform/plattform_schriftfaktor_test.gd` (13 Fälle), Textprüfung in `plattform_shell_presets_test.gd` (+1 Fall).
+- Evidence AC-3: `production/qa/evidence/web-plattform-004-evidence.md` und `web-plattform-004-shell.png` (Chromium-Lauf des Koordinators).
+- Review-Nachbesserung: Klammer als Float vor `roundi`; `resize` per `requestAnimationFrame` gedrosselt, Meldung nur bei geändertem Wert; Messelement in `try/finally` entfernt.
+- Offener Widerspruch (beim Koordinator): ADR-0009 §11 sagt "das Skript bildet die Formel", der Adapter rechnet sie (so die Story). iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Klammern vor Runden, resize gedrosselt und nur bei Änderung, try/finally, Testwerte abseits der ,5-Grenze, Desktop- und Fake-Test); behoben. BLOCKING-Widerspruch zu ADR-0009 §11 (Skript bildet die Formel) durch Nachtrag 2026-12-20 aufgelöst: Formel und Lesbarkeit im Adapter, vom Nutzer freigegeben (Option A). Chromium-Lauf des Koordinators: production/qa/evidence/web-plattform-004-evidence.md. Suiten unit/integration web_plattform grün. iPhone: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen; SCHRIFT_P8_BESTAETIGT bleibt false bis P8.

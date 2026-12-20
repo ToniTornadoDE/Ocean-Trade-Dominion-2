@@ -91,6 +91,18 @@ func test_plattform_skript_bietet_callback_anmeldung_und_bleibt_klein() -> void:
 	assert_int(skript.to_utf8_buffer().size()).is_less(SKRIPT_GRENZE_BYTES)
 
 
+## web-plattform/004 AC-3: unsichtbares Messelement mit `-apple-system-body` und `CSS.supports`, Meldung `schrift`.
+func test_plattform_skript_misst_die_systemschrift() -> void:
+	var skript: String = _plattform_skript()
+	assert_bool(skript.contains("font:-apple-system-body")).is_true()
+	assert_bool(skript.contains("visibility:hidden")).is_true()
+	assert_bool(skript.contains("CSS.supports('font', '-apple-system-body')")).is_true()
+	assert_bool(skript.contains("api.melden('schrift'")).is_true()
+	assert_bool(skript.contains("getComputedStyle")).is_true()
+	assert_bool(skript.contains("requestAnimationFrame")).is_true()
+	assert_bool(skript.contains("finally")).is_true()
+
+
 func test_plattform_skript_enthaelt_keine_browser_teile_anderer_stories() -> void:
 	var skript: String = _plattform_skript()
 	for verboten: String in ["gesturestart", "popstate", "matchMedia"]:

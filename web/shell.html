@@ -112,6 +112,7 @@ body {
 		/** Meldet GDScript einen Rückruf an (`JavaScriptBridge.create_callback`, ein Parameter vom Typ Array). */
 		rueckrufSetzen: function (funktion) {
 			rueckruf = typeof funktion === 'function' ? funktion : null;
+			schriftMelden(true);
 		},
 		/** Meldet einen Wert an den Rückruf; ohne Rückruf geschieht nichts. `feld` ist -1 ohne Feldbezug. */
 		melden: function (art, wert, feld) {
@@ -176,6 +177,33 @@ body {
 		f.el.remove();
 		return true;
 	}
+	// ADR-0009 §11: Größe eines unsichtbaren Elements mit `font: -apple-system-body` in CSS-Pixeln; ob sie der iOS-Textgröße
+	// folgt, entscheidet der Adapter (nach P8), nicht das Skript.
+	let schriftLetzte = null;
+	let schriftWartet = false;
+	function schriftMelden(erzwingen) {
+		const unterstuetzt = !!(window.CSS && CSS.supports && CSS.supports('font', '-apple-system-body'));
+		let px = 0;
+		const host = document.body || document.documentElement;
+		const m = document.createElement('span');
+		try {
+			m.setAttribute('aria-hidden', 'true');
+			m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;font:-apple-system-body;';
+			m.textContent = 'M';
+			host.appendChild(m);
+			px = parseFloat(window.getComputedStyle(m).fontSize) || 0;
+		} finally {
+			if (m.parentNode) { host.removeChild(m); }
+		}
+		if (erzwingen !== true && schriftLetzte && schriftLetzte.px === px && schriftLetzte.unterstuetzt === unterstuetzt) { return; }
+		schriftLetzte = { px: px, unterstuetzt: unterstuetzt };
+		api.melden('schrift', schriftLetzte, -1);
+	}
+	window.addEventListener('resize', function () {
+		if (schriftWartet) { return; }
+		schriftWartet = true;
+		window.requestAnimationFrame(function () { schriftWartet = false; schriftMelden(false); });
+	});
 	function tastaturMelden() {
 		const vv = window.visualViewport;
 		if (vv) { api.melden('tastatur', window.innerHeight - vv.height - vv.offsetTop, -1); }
