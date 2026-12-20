@@ -82,6 +82,9 @@ class Lauf extends RefCounted:
 	var bk_min: int = 0
 	## Wahr, wenn ein Fork stehenblieb (Halt, kein Fortschritt): Der Lauf rechnet nicht weiter, kein Endloslauf.
 	var fehlerhaft: bool = false
+	## Wahr, wenn ein Wert am nächsten Messpunkt ungültig war (gesättigte Summe, GDD Edge Case): Der Lauf misst dort und danach
+	## nicht mehr, `erreicht` zählt nur die gültigen Messpunkte, der Ablage-Eintrag trägt „ungültig“ und „unvollständig“.
+	var ungueltig: bool = false
 	## Erreichte Messpunkte (0 bis [member messpunkte_s]).
 	var erreicht: int = 0
 	## Wert-Quelle des Basis-Forks und je Kandidat (gleicher Index wie [member kandidaten]; null bei Ablehnung); werden beim
@@ -105,7 +108,7 @@ class Lauf extends RefCounted:
 
 	## Wahr, solange ein Messpunkt aussteht und mindestens ein Kandidat prognostizierbar ist.
 	func hat_arbeit() -> bool:
-		if fehlerhaft or erreicht >= messpunkte_s.size():
+		if fehlerhaft or ungueltig or erreicht >= messpunkte_s.size():
 			return false
 		for f: KernFork in kandidaten_forks:
 			if f != null:

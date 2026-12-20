@@ -25,6 +25,17 @@ static func be(quelle: PrognoseWertQuelle, start_s: int, m: int) -> int:
 			quelle.wert_kumuliert(PrognoseWertQuelle.ART_BETRIEBSERGEBNIS, start_s))
 
 
+## Ist der Messpunkt [param m] gültig (GDD Edge Case „Wert an einem Messpunkt ungültig“)? Falsch, sobald `wert_gueltig` einer
+## Art (`erloes`, `betriebsergebnis`) in der Messsekunde `start_s + m` für Basis oder Kandidat falsch meldet (gesättigter
+## Summand). Kumulierte Summen fallen nie: Ist ein Messpunkt ungültig, sind es alle späteren auch. Der Rechner schätzt nie einen Wert.
+static func messpunkt_gueltig(kandidat: PrognoseWertQuelle, basis: PrognoseWertQuelle, start_s: int, m: int) -> bool:
+	for quelle: PrognoseWertQuelle in [basis, kandidat]:
+		for art: StringName in [PrognoseWertQuelle.ART_ERLOES, PrognoseWertQuelle.ART_BETRIEBSERGEBNIS]:
+			if not quelle.wert_gueltig(art, start_s + m):
+				return false
+	return true
+
+
 ## Wirkung des Kandidaten am Messpunkt: `clamp(be(k, m) − be(Basis, m), −DECKEL, +DECKEL)`, ohne Überlauf.
 static func delta(kandidat: PrognoseWertQuelle, basis: PrognoseWertQuelle, start_s: int, m: int) -> int:
 	return clampi(_differenz(be(kandidat, start_s, m), be(basis, start_s, m)), -DECKEL, DECKEL)

@@ -49,6 +49,8 @@ static func eintrag_aus_lauf(ablage: PrognoseAblage, lauf: Prognose.Lauf, index:
 		var lohnt: PrognoseLohntAb.Ergebnis = PrognoseLohntAb.rechnen(stufen, lauf.messpunkte_s)
 		ablage.messpunkt_anfuegen(eingriffs_id_, lauf.deltas[index][j] as int, lauf.erl_basis[j],
 				lauf.stufen[index][j] as int, lohnt.messpunkt_idx)
+	if lauf.ungueltig:
+		ablage.ungueltig_setzen(eingriffs_id_, true)
 	return true
 
 
@@ -73,7 +75,10 @@ static func aus_lauf(prognose: Prognose, lauf: Prognose.Lauf, index: int, eingri
 	a._erreicht = lauf.erreicht
 	for j: int in lauf.erreicht:
 		a._stufen.append(lauf.stufen[index][j] as int)
-	if a._erreicht >= a._messpunkte_s.size():
+	if lauf.ungueltig:
+		# Der Lauf stand an einem ungültigen Messpunkt: Der Abschluss misst dort nicht weiter (Eintrag trägt „ungültig“).
+		a._enden(ABGELEGT_UNVOLLSTAENDIG)
+	elif a._erreicht >= a._messpunkte_s.size():
 		a._enden(ABGELEGT_VOLLSTAENDIG)
 	return a
 
@@ -148,6 +153,12 @@ func _messen() -> void:
 	# Die Quellen baut der Lauf in der Startsekunde (Prognose._lauf_anlegen); jetzt stünden die Forks schon darüber und die
 	# Quelle läse den Startwert nie. Fehlt eine, endet der Abschluss unvollständig, statt falsch zu messen.
 	if _basis_quelle == null or _kandidat_quelle == null:
+		_enden(ABGELEGT_UNVOLLSTAENDIG)
+		return
+	# Ungültiger Wert (gesättigte Summe): Dieser und alle späteren Messpunkte gelten als nicht erreicht; der Eintrag trägt
+	# „ungültig“ und endet „Abgelegt unvollständig“ (die Stufe bleibt die des letzten gültigen Messpunkts).
+	if not PrognoseMessung.messpunkt_gueltig(_kandidat_quelle, _basis_quelle, _start_s, m):
+		_prognose.ablage().ungueltig_setzen(eingriffs_id, true)
 		_enden(ABGELEGT_UNVOLLSTAENDIG)
 		return
 	var erl_basis: int = PrognoseMessung.erl(_basis_quelle, _start_s, m)

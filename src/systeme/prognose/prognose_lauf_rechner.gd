@@ -100,6 +100,12 @@ func _messen(lauf: Prognose.Lauf) -> void:
 	var m: int = lauf.messpunkte_s[lauf.erreicht]
 	var erl_basis: int = PrognoseMessung.erl(lauf.basis_quelle, lauf.start_s, m)
 	var bezug: int = PrognoseMessung.basis_m(m, erl_basis, lauf.bk_min, _fehler)
+	# Ungültiger Wert bei Basis oder einem Kandidaten: Dieser und alle späteren Messpunkte gelten als nicht erreicht.
+	for i: int in lauf.kandidaten_forks.size():
+		if lauf.kandidaten_forks[i] != null \
+				and not PrognoseMessung.messpunkt_gueltig(lauf.kandidaten_quellen[i], lauf.basis_quelle, lauf.start_s, m):
+			lauf.ungueltig = true
+			return
 	lauf.erl_basis.append(erl_basis)
 	for i: int in lauf.kandidaten_forks.size():
 		if lauf.kandidaten_forks[i] == null:
