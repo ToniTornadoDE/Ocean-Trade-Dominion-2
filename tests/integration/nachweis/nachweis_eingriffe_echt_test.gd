@@ -16,6 +16,8 @@ const KI_LINIE: int = 2
 const KI_HAEFEN: Array[int] = [5, 6]
 ## Region 2 (Weltdaten: Häfen 3 und 4) für `region_erschliessen`.
 const REGION: int = 2
+## Kasse des Spielers: reicht für Schiff, Region und Kai, die nun wirklich buchen (Preise aus den Regeldaten).
+const KASSE: int = 60_000_000
 
 var _a: EchterKernAufbau
 var _nachweis: Nachweis
@@ -28,6 +30,8 @@ func before_test() -> void:
 	_a.kern.nachweis_anmelden(_nachweis)
 	_nachweis.planer_quelle_setzen(_a.kern.kontroll_planer)
 	assert_bool(_a.gruenden()).is_true()
+	var wirtschaft: Wirtschaft = _a.system(&"wirtschaft") as Wirtschaft
+	assert_bool(WirtschaftSeams.new(true).kasse_setzen(wirtschaft.konto(SPIELER), KASSE)).is_true()
 	_a.bestuecken()
 	_a.abarbeiten()
 
@@ -65,7 +69,7 @@ func _kai_nutzdaten() -> Dictionary:
 
 func test_ac1_nur_eingriffe_bekommen_einen_eintrag() -> void:
 	var kauf: PruefErgebnis = _angenommen(_senden(&"schiff_kaufen",
-			{"hafen": EchterKernAufbau.HEIMATHAFEN, "klasse": KLASSE}, false))
+			InvestitionenKauf.schiff_nutzdaten(EchterKernAufbau.HEIMATHAFEN, KLASSE), false))
 	var region: PruefErgebnis = _angenommen(_senden(&"region_erschliessen", {"region": REGION}, false))
 	var kai: PruefErgebnis = _angenommen(_senden(&"kai_kaufen", _kai_nutzdaten(), true))
 	assert_int((_a.system(&"engpass") as Engpass).kais_von(SPIELER, EchterKernAufbau.HEIMATHAFEN)).is_equal(2)
@@ -103,7 +107,7 @@ func test_ac1_nur_eingriffe_bekommen_einen_eintrag() -> void:
 
 
 func test_ac1_schiff_kaufen_mit_eingriffs_id_null_hat_keinen_eintrag_und_keinen_auftrag() -> void:
-	_angenommen(_senden(&"schiff_kaufen", {"hafen": EchterKernAufbau.HEIMATHAFEN, "klasse": KLASSE}, false))
+	_angenommen(_senden(&"schiff_kaufen", InvestitionenKauf.schiff_nutzdaten(EchterKernAufbau.HEIMATHAFEN, KLASSE), false))
 	assert_int(_a.kern.log_laenge()).is_equal(1)
 	assert_int(_nachweis.eintraege().size()).is_equal(0)
 	assert_int(_a.kern.kontroll_verwaltung().offene_in_reihenfolge().size()).is_equal(0)

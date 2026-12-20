@@ -95,6 +95,20 @@ func test_pruefkette_je_grund_ein_fall() -> void:
 		assert_int(_g.protokoll.anzahl(&"kauf_buchen")).is_equal(0)
 
 
+func test_ohne_quellenanforderung_lehnt_die_pruefung_ab() -> void:
+	# Ohne "stammobjekte_neu" legt der Kern keine `quelle` vor; ein angenommenes Kommando würde in der Wirkung scheitern.
+	for wert: Variant in [null, 0, 2, -1, "1", true]:
+		var nutz: Dictionary = InvestitionenKauf.schiff_nutzdaten(1, K)
+		if wert == null:
+			nutz.erase(InvestitionenKauf.NUTZ_STAMM_NEU)
+		else:
+			nutz[InvestitionenKauf.NUTZ_STAMM_NEU] = wert
+		var e: PruefErgebnis = _huelle.kommando_pruefen(Szenario.kommando(Szenario.T_W, 1, &"schiff_kaufen", nutz))
+		assert_bool(e.angenommen).is_false()
+		assert_str(String(e.grund)).is_equal("nutzdaten_ungueltig")
+		assert_int(_g.protokoll.anzahl(&"kauf_pruefen")).is_equal(0)
+
+
 func test_pruefkette_zwei_verstoesse_der_erste_gilt() -> void:
 	# Hafen unbekannt und Kasse 0: die Ziel-Prüfung kommt vor der Kasse.
 	_g.schiffe.pruefgrund = &"hafen_unbekannt"

@@ -7,6 +7,9 @@ extends GdUnitTestSuite
 const SPIELER: int = 1
 ## Weit über jeder Frachtberg-Schwelle (Schwelle = Kapazität der Bezugsklasse mal `frachtberg_pm`).
 const WARTEND_TEU: int = 100000
+## Startlinie der Gründung: je Besitzer legt sie das Startschiff an (GDD investitionen Regel 15, Story investitionen/006,
+## Kennung im Bereich "andere"). Sie läuft über die Häfen 1 und 2 (GDD AC-23, `IN-Gleich`).
+const START_LINIE: int = SPIELER * 8388608 + 4194304
 
 
 var _a: EchterKernAufbau
@@ -24,9 +27,9 @@ func test_start_haelt_beide_adapter_ueber_dem_register_des_hauptverlaufs() -> vo
 	var e: Host.Ergebnis = _a.ergebnis
 	assert_object(e.brennpunkte_quellen).is_not_null()
 	assert_object(e.brennpunkt_sichten).is_not_null()
-	assert_array(e.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE])
+	assert_array(e.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, START_LINIE])
 	assert_array(e.brennpunkte_quellen.haefen_der_linie(EchterKernAufbau.LINIE)).is_equal(EchterKernAufbau.HAEFEN)
-	assert_array(e.brennpunkt_sichten.linien_am_hafen(2)).is_equal([EchterKernAufbau.LINIE])
+	assert_array(e.brennpunkt_sichten.linien_am_hafen(2)).is_equal([EchterKernAufbau.LINIE, START_LINIE])
 	assert_array(e.brennpunkt_sichten.takt_stufen_s()).is_equal(_a.befund.liniennetz_regeldaten.takt_stufen_s())
 
 
@@ -34,7 +37,7 @@ func test_start_haelt_beide_adapter_ueber_dem_register_des_hauptverlaufs() -> vo
 func test_adapter_lesen_bei_jedem_aufruf_den_aktuellen_stand() -> void:
 	var haefen: Array[int] = [2, 3]
 	(_a.system(&"liniennetz") as Liniennetz).zustand().setzen(Linie.new(7, SPIELER, haefen, 1))
-	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7])
+	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7, START_LINIE])
 	assert_array(_a.ergebnis.brennpunkt_sichten.linien_am_hafen(3)).is_equal([EchterKernAufbau.LINIE, 7])
 
 
@@ -44,11 +47,11 @@ func test_fork_erhaelt_adapter_ueber_dem_eigenen_register() -> void:
 	assert_object(fork).is_not_null()
 	var im_fork: HostBrennpunkte.Adapter = HostBrennpunkte.fuer_fork(fork, _a.befund)
 	assert_object(im_fork).is_not_null()
-	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE])
+	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, START_LINIE])
 	var haefen: Array[int] = [2, 3]
 	(_a.system(&"liniennetz") as Liniennetz).zustand().setzen(Linie.new(7, SPIELER, haefen, 1))
-	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7])
-	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE])
+	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7, START_LINIE])
+	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, START_LINIE])
 	assert_array(im_fork.sichten.linien_am_hafen(3)).is_equal([EchterKernAufbau.LINIE])
 
 

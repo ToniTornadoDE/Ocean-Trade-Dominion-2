@@ -171,6 +171,10 @@ func pruefen(kommando: Kommando) -> StringName:
 	var grund: StringName = kaufart.nutzdaten_grund(kommando)
 	if grund != &"":
 		return grund
+	# Ein Kauf mit Stammobjekt muss genau eines anfordern, sonst legt der Kern keine `quelle` vor und die Wirkung scheitert
+	# nach der Annahme (ADR-0001, ADR-0005 §4: die Prüfung entscheidet alles).
+	if kaufart.braucht_quelle() and not _stamm_neu_genau_eines(kommando):
+		return GRUND_NUTZDATEN
 	grund = kaufart.ziel_grund(kommando)
 	if grund != &"":
 		return grund
@@ -205,6 +209,12 @@ func anwenden(kommando: Kommando) -> Ergebnis:
 	kaufart.teilwirkung(kommando, quelle)
 	ergebnis.wirkung.betrag = preis
 	return ergebnis
+
+
+# true, wenn die Nutzdaten als Ganzzahl genau ein neues Stammobjekt anfordern.
+func _stamm_neu_genau_eines(kommando: Kommando) -> bool:
+	var wert: Variant = kommando.nutzdaten.get(NUTZ_STAMM_NEU)
+	return typeof(wert) == TYPE_INT and (wert as int) == 1
 
 
 # Erste vorgemerkte `quelle` der Nutzdaten; 0, wenn keine gültige dort steht.

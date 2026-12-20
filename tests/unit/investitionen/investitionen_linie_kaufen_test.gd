@@ -119,6 +119,26 @@ func test_pruefkette_je_grund_ein_fall() -> void:
 		assert_array(_abschnitt(_huelle)).is_equal(vorher)
 
 
+func test_ohne_quellenanforderung_lehnt_die_pruefung_ab_statt_in_der_wirkung_zu_scheitern() -> void:
+	# Befund aus investitionen/016: ohne "stammobjekte_neu" legt der Kern keine `quelle` vor; die Prüfung muss das ablehnen
+	# (ADR-0001, ADR-0005 §4: ein angenommenes Kommando scheitert in der Anwendung nicht).
+	var falsche: Array = [null, 0, 2, -1, "1", true]
+	for wert: Variant in falsche:
+		var nutz: Dictionary = Investitionen.linie_nutzdaten([1, 3], 0, PREIS)
+		if wert == null:
+			nutz.erase(InvestitionenKauf.NUTZ_STAMM_NEU)
+		else:
+			nutz[InvestitionenKauf.NUTZ_STAMM_NEU] = wert
+		var k: Kommando = Szenario.kommando(Szenario.T_W + 7200, 1, &"linie_kaufen", nutz)
+		var vorher: Array = _abschnitt(_huelle)
+		var e: PruefErgebnis = _huelle.kommando_pruefen(k)
+		assert_bool(e.angenommen).is_false()
+		assert_str(String(e.grund)).is_equal("nutzdaten_ungueltig")
+		assert_int(_g.protokoll.anzahl(&"kauf_pruefen")).is_equal(0)
+		assert_int(_g.protokoll.anzahl(&"kauf_buchen")).is_equal(0)
+		assert_array(_abschnitt(_huelle)).is_equal(vorher)
+
+
 func test_zwei_verstoesse_liniennetz_vor_preis_vor_kasse() -> void:
 	# Ziel-Grund und falscher Preis: der Grund von Liniennetz gilt, kauf_pruefen läuft nicht.
 	_g.liniennetz.pruefgrund = &"linie_doppelt"
