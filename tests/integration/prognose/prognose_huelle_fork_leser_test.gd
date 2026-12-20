@@ -174,15 +174,17 @@ func test_fork_adapter_sind_ueber_dem_fork_register_verdrahtet() -> void:
 	var lauf: Prognose.Lauf = p.laeufe()[0]
 	var im_fork: HostBrennpunkte.Adapter = lauf.brennpunkte as HostBrennpunkte.Adapter
 	assert_object(im_fork).is_not_null()
-	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE])
+	# Die Gründung legt je Besitzer die Startlinie an (GDD investitionen Regel 15, Story investitionen/006, Kennung im Bereich "andere").
+	var start_linie: int = SPIELER * 8388608 + 4194304
+	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, start_linie])
 	var netz_fork: Liniennetz = null
 	for s: Fachsystem in lauf.fork.systeme():
 		if s is Liniennetz:
 			netz_fork = s as Liniennetz
 	var haefen: Array[int] = [2, 3]
 	netz_fork.zustand().setzen(Linie.new(7, SPIELER, haefen, 1))
-	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7])
-	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE])
+	assert_array(im_fork.quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, 7, start_linie])
+	assert_array(_a.ergebnis.brennpunkte_quellen.linien_von(SPIELER)).is_equal([EchterKernAufbau.LINIE, start_linie])
 
 
 # Guardrail ADR-0006 §4: höchstens 4 Lauf-Forks zugleich; der älteste weicht.

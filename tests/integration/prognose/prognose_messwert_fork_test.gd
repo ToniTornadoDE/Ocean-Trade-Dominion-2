@@ -8,9 +8,12 @@ const EINSTELLUNGEN: GDScript = preload("res://tests/fixtures/prognose/prognose_
 const SPIELER: int = 1
 const BETRIEB_TAG: int = 800_000
 const TAG_S: int = 86_400
+## Schiffe im Basis-Fork: das Startschiff der Gründung nach GDD investitionen Regel 15 (Küstenfrachter an Heimathafen, eigene
+## Startlinie, Story investitionen/006) und das Schiff von [method EchterKernAufbau.bestuecken]. Beide laufen ab Periodenbeginn.
+const BASIS_SCHIFFE: int = 2
 const KAUFPREIS: int = 7_200_000
-## Messpunkte in Sekunden ab Start (der Stichtag liegt bei +27 990): vor der ersten Ablieferung (+57 530), zwischen den Ablieferungen (+57 530, +69 320) und nach der zweiten.
-const MESSPUNKTE: Array[int] = [3600, 40000, 57000, 58000, 60000, 69000, 70000]
+## Messpunkte in Sekunden ab Start (der Stichtag liegt bei +27 990): vor der ersten Ablieferung (+58 730), zwischen den Ablieferungen (+58 730, +70 520) und nach der zweiten. Mit dem Startzustand nach Regel 15 (Startschiff und Startlinie je Besitzer, investitionen/006) liefern die Schiffe anders ab als mit dem Schiff der Fixture allein; die Punkte sind darauf verschoben.
+const MESSPUNKTE: Array[int] = [3600, 40000, 58000, 59000, 60000, 70000, 71000]
 
 var _a: EchterKernAufbau
 var _uhr: int = 0
@@ -74,7 +77,7 @@ func _betrieb(schiffs_sekunden: int) -> int:
 # Kumulierter Betrieb zur Sekunde t: erste Periode ab p0 bis zum Stichtag s1, danach die zweite ab s1. `extra_s` ist die
 # Kaufsekunde eines zweiten Schiffs (0: keins).
 func _betrieb_bis(t: int, p0: int, s1: int, extra_s: int) -> int:
-	var n: int = 2 if extra_s > 0 else 1
+	var n: int = BASIS_SCHIFFE + (1 if extra_s > 0 else 0)
 	var erste: int = mini(t, s1)
 	var summe: int = _betrieb(n * (erste - p0) - ((extra_s - p0) if extra_s > 0 else 0))
 	if t > s1:
@@ -242,7 +245,7 @@ func test_produktionsstart_mit_scheiben_nimmt_deren_messer_als_uhr() -> void:
 # Quellen entstehen beim Anlegen des Laufs, nicht erst am Messpunkt. Die Kandidaten-Kommandos wirken erst im ersten `bis`.
 func test_quellen_stehen_beim_anlegen_des_laufs_und_der_abschluss_misst_gegen_das_orakel() -> void:
 	var p: Prognose = _a.kern.prognose as Prognose
-	EINSTELLUNGEN.verdrahten(p, [3600, 58000] as Array[int], _fabrik, _messen_us)
+	EINSTELLUNGEN.verdrahten(p, [3600, 59000] as Array[int], _fabrik, _messen_us)
 	var takt: Kommando = Kommando.new()
 	takt.art = Liniennetz.ART_TAKT_SETZEN
 	takt.besitzer = SPIELER
@@ -270,10 +273,10 @@ func test_quellen_stehen_beim_anlegen_des_laufs_und_der_abschluss_misst_gegen_da
 		if s is Fracht:
 			spion.echt = _wirtschaft(orakel).api()
 			(s as Fracht).wirtschaft_setzen(spion)
-	orakel.bis(lauf.start_s + 58000)
+	orakel.bis(lauf.start_s + 59000)
 	var erwartet: int = 0
 	for a: Vector2i in spion.abgeliefert:
-		if a.x > lauf.start_s and a.x <= lauf.start_s + 58000:
+		if a.x > lauf.start_s and a.x <= lauf.start_s + 59000:
 			erwartet += a.y
 	assert_int(erwartet).is_greater(0)
 	# Bestätigen vor dem ersten Schritt des Laufs: Der Abschluss rechnet beide Messpunkte selbst und liest die Startsekunde
