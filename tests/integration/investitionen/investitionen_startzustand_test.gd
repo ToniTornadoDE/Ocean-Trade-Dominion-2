@@ -10,6 +10,8 @@ const LINIE_1: int = 12_582_912
 const SCHIFF_1: int = 12_582_913
 ## Solo-Fall: das Startschiff bekommt die erste `quelle` des Bereichs, weil keine Linie davor entsteht.
 const ERSTE_QUELLE: int = 12_582_912
+## Heimathafen der echten Gründung im Nachtrag-Test (ADR-0005 §8, 2026-12-20); liegt nicht in Region 1.
+const HEIMATHAFEN_NICHT_1: int = 3
 
 
 class Aufbau:
@@ -167,3 +169,77 @@ func test_gescheiterte_gruendung_verwirft_schiffe_und_liniennetz_wieder() -> voi
 		sys.startzustand_verwerfen()
 	assert_int(liniennetz.zustand().linien().size()).is_equal(leer_linien)
 	assert_int(schiffe.zustand().schiffe().size()).is_equal(leer_schiffe)
+
+
+## Reederei-Identität für den Aufbau: meldet einen festen Heimathafen über `identitaet_lesen()` (ADR-0005 §8,
+## Nachtrag 2026-12-20).
+class IdentitaetFest:
+	extends IdentitaetApi
+	var hafen: int = 0
+	var aufrufe: int = 0
+
+	func _init(hafen_: int) -> void:
+		hafen = hafen_
+
+	func identitaet_lesen() -> IdentitaetLesesicht:
+		aufrufe += 1
+		var sicht: IdentitaetLesesicht = IdentitaetLesesicht.new()
+		sicht.heimathafen = hafen
+		return sicht
+
+
+# Aufbau ohne Lesesicht `identitaet`; der Heimathafen kommt nur über die IdentitaetApi im ApiRegister.
+func _aufbau_mit_api(identitaet: IdentitaetApi) -> Aufbau:
+	var a: Aufbau = _aufbau(Szenario.PFAD_IN_WELT, {2: 5}, 0, false)
+	var angebot: Dictionary = a.geruest.angebot()
+	angebot[ApiRegister.angebot_schluessel(&"identitaet", &"IdentitaetApi")] = identitaet
+	var register: ApiRegister = ApiRegister.new(&"investitionen", angebot)
+	a.huelle.apis_verdrahten(register)
+	assert_str(register.fehler()).is_empty()
+	return a
+
+
+func test_nachtrag_heimathafen_kommt_ueber_identitaet_lesen() -> void:
+	var identitaet: IdentitaetFest = IdentitaetFest.new(3)
+	var a: Aufbau = _aufbau_mit_api(identitaet)
+	a.huelle.startzustand_anlegen(a.gruendung, a.register)
+	# Heimatregion 2 erschlossen, Startlinie [3, 4], Startschiff an Hafen 3; die Prüfung sieht Region 2 als erschlossen.
+	assert_array(a.huelle.regionen(1)).is_equal([2])
+	assert_array(a.geruest.protokoll.argumente_von(&"linie_anlegen", 0).slice(1, 4)).is_equal([1, [3, 4], 0])
+	assert_array(a.geruest.protokoll.argumente_von(&"schiff_anlegen", 0).slice(1, 3)).is_equal([1, 3])
+	assert_bool(a.huelle.erschlossen(1, 3)).is_true()
+	assert_bool(a.huelle.erschlossen(1, 1)).is_false()
+	assert_int(identitaet.aufrufe).is_greater(0)
+	assert_int(a.zaehler.wert).is_equal(0)
+
+
+func test_nachtrag_identitaet_ohne_heimathafen_gilt_hafen_1() -> void:
+	var a: Aufbau = _aufbau_mit_api(IdentitaetFest.new(0))
+	a.huelle.startzustand_anlegen(a.gruendung, a.register)
+	assert_array(a.huelle.regionen(1)).is_equal([1])
+	assert_array(a.geruest.protokoll.argumente_von(&"schiff_anlegen", 0).slice(1, 3)).is_equal([1, 1])
+
+
+func test_nachtrag_host_verdrahtet_identitaet_lesen_im_echten_kern() -> void:
+	var e: EchterKernAufbau = EchterKernAufbau.bauen()
+	var huelle: Investitionen = e.system(&"investitionen") as Investitionen
+	var haus: Identitaet = e.system(&"identitaet") as Identitaet
+	assert_object(huelle).is_not_null()
+	assert_object(haus).is_not_null()
+	assert_object(huelle.get(&"_identitaet")).is_same(haus.api())
+	# Regeldaten-Wert `spieler_heimathafen` 3 (nicht 1; Reederei-Identität Regel 6): die Heimatregion liegt dort.
+	var regeldaten: IdentitaetRegeldaten = haus.get(&"_regeldaten") as IdentitaetRegeldaten
+	regeldaten.set(&"_spieler_heimathafen", HEIMATHAFEN_NICHT_1)
+	assert_int(regeldaten.spieler_heimathafen).is_equal(HEIMATHAFEN_NICHT_1)
+	var g: Gruendung = Gruendung.new()
+	g.name = "Nordsee Linie"
+	g.hausfarbe = &"blau"
+	g.heimathafen = HEIMATHAFEN_NICHT_1
+	g.welt_seed = EchterKernAufbau.WELT_SEED
+	assert_int(e.kern.welt_gruenden(g)).is_greater_equal(0)
+	var sicht: IdentitaetLesesicht = haus.api().identitaet_lesen()
+	assert_int(sicht.heimathafen).is_equal(HEIMATHAFEN_NICHT_1)
+	assert_int(sicht.heimatregion).is_not_equal(1)
+	assert_array(huelle.regionen(1)).is_equal([sicht.heimatregion])
+	assert_bool(huelle.erschlossen(1, HEIMATHAFEN_NICHT_1)).is_true()
+	assert_bool(huelle.erschlossen(1, 1)).is_false()

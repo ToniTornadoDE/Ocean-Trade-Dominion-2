@@ -91,7 +91,7 @@ static func _wirtschaft_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void
 
 
 # Meldet die APIs der Fachsysteme an, die andere in `apis_verdrahten` holen (ADR-0005 §8, Matrix): Liniennetz,
-# Schiffe, Engpass und Fracht. Stubs und andere Klassen melden nichts an.
+# Schiffe, Engpass, Fracht und Reederei-Identität (Nachtrag 2026-12-20). Stubs und andere Klassen melden nichts an.
 static func _apis_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void:
 	for system: Fachsystem in systeme:
 		if system is Liniennetz:
@@ -103,6 +103,8 @@ static func _apis_anmelden(kern: Kern, systeme: Array[Fachsystem]) -> void:
 			kern.api_anmelden(&"engpass", &"EngpassApi", (system as Engpass).api())
 		elif system is Fracht:
 			kern.api_anmelden(&"fracht", &"FrachtApi", (system as Fracht).api())
+		elif system is Identitaet:
+			kern.api_anmelden(&"identitaet", &"IdentitaetApi", (system as Identitaet).api())
 
 
 static func _wirtschaft_suchen(systeme: Array[Fachsystem]) -> Wirtschaft:

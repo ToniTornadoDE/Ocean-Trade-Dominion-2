@@ -30,7 +30,7 @@ const FEHLER_NICHT_VERDRAHTET: StringName = &"investitionen_nicht_verdrahtet"
 const FEHLER_STARTZUSTAND: StringName = &"investitionen_startzustand"
 ## Schiffsklasse des Startschiffs: 1 ist der Küstenfrachter (GDD Regel 15, Weltdaten `klasse`).
 const KLASSE_KUESTENFRACHTER: int = 1
-## Heimathafen von Besitzer 1, wenn Reederei-Identität keinen liefert (GDD Edge Cases, Regel 15).
+## Heimathafen von Besitzer 1, wenn Reederei-Identität keinen liefert (GDD Edge Cases, Regel 15, AC-22).
 const HEIMATHAFEN_RUECKFALL: int = 1
 ## Besitzer des Spielers: nur sein gescheiterter Kauf zählt in E (GDD Regel 3).
 const BESITZER_SPIELER: int = 1
@@ -87,6 +87,9 @@ var _welt: WeltLeser = null
 var _kauf: InvestitionenKauf = null
 # Heimathafen je KI-Besitzer (Besitzer -> Hafen); Besitzer 1 liest der Startzustand aus Reederei-Identität.
 var _heimathaefen: Dictionary = {}
+# Reederei-Identität (Rolle `IdentitaetApi`, ADR-0005 §8, Nachtrag 2026-12-20): nur `identitaet_lesen().heimathafen`
+# im Startzustand; null, solange der Host keine angemeldet hat (Tests der Hülle).
+var _identitaet: IdentitaetApi = null
 # Liniennetz und Schiffe für den Startzustand; null bis [method apis_verdrahten] (oder ohne Anmeldung durch den Host).
 var _liniennetz: LiniennetzApi = null
 var _schiffe: SchiffeApi = null
@@ -230,6 +233,7 @@ func apis_verdrahten(register: ApiRegister) -> void:
 	_liniennetz = register.api(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
 	var engpass: EngpassApi = register.api(&"engpass", &"EngpassApi") as EngpassApi
 	_schiffe = schiffe
+	_identitaet = register.api_wenn_angemeldet(&"identitaet", &"IdentitaetApi") as IdentitaetApi
 	if wirtschaft == null or schiffe == null or _liniennetz == null or engpass == null:
 		push_warning("Investitionen: WirtschaftApi, SchiffeApi, LiniennetzApi oder EngpassApi fehlt im Register: %s" % register.fehler())
 		return
@@ -335,11 +339,13 @@ func _region_eintragen(besitzer_: int, region: int) -> void:
 	_regionen[besitzer_] = liste
 
 
-# Heimathafen von [param b]: Besitzer 1 aus der Lesesicht von Reederei-Identität (Rückfall Hafen 1), die KI aus der Tabelle
-# des Konstruktors; 0, wenn der Besitzer keinen hat.
+# Heimathafen von [param b]: Besitzer 1 aus Reederei-Identität über `identitaet_lesen()` (ADR-0005 §8, Nachtrag
+# 2026-12-20), sonst aus deren Lesesicht im Register, Rückfall Hafen 1 (GDD AC-22); die KI aus der Tabelle des
+# Konstruktors; 0, wenn der Besitzer keinen hat. Investitionen schreibt die Identität nie.
 func _heimathafen_von(b: int, lesesichten: LesesichtRegister) -> int:
 	if b == BESITZER_SPIELER:
-		var sicht: IdentitaetLesesicht = lesesichten.sicht(&"identitaet") as IdentitaetLesesicht
+		var sicht: IdentitaetLesesicht = _identitaet.identitaet_lesen() if _identitaet != null \
+				else lesesichten.sicht(&"identitaet") as IdentitaetLesesicht
 		return sicht.heimathafen if sicht != null and sicht.heimathafen >= 1 else HEIMATHAFEN_RUECKFALL
 	var eintrag: Variant = _heimathaefen.get(b, 0)
 	return eintrag as int if typeof(eintrag) == TYPE_INT else 0
