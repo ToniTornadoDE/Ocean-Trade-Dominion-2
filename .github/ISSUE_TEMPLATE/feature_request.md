@@ -1,40 +1,28 @@
 ---
-name: Feature Request
-about: Suggest a new agent, skill, hook, or improvement
-title: "[Feature] "
+name: Idea or Feedback
+about: Suggest something for the game or share how it plays
+title: "[Idea] "
 labels: enhancement
 assignees: ''
 ---
 
 ## Summary
 
-A brief description of what you'd like added or changed.
+What you would like to see or change, in one or two sentences.
 
-## Type
+## Motivation
 
-- [ ] New agent
-- [ ] New skill (slash command)
-- [ ] New hook
-- [ ] New rule
-- [ ] New template
-- [ ] Improvement to existing component
-- [ ] Other:
+What problem does it solve, or what would it make better for the player?
 
-## Problem / Motivation
+## Proposal
 
-What problem does this solve? What workflow does it improve?
+How you imagine it working. Sketches and screenshots are welcome.
 
-## Proposed Solution
+## Related Design
 
-How do you think this should work? Include details like:
-- For agents: what domain, what tier, what tools
-- For skills: what the workflow looks like, what it outputs
-- For hooks: what event triggers it, what it validates
-
-## Alternatives Considered
-
-Any other approaches you've thought about.
+If you know it: which part of the game it touches (routes, cargo, ships,
+economy, hot spots, AI shipping company, ...) or which document in `design/gdd/`.
 
 ## Additional Context
 
-Examples, references, or screenshots that help explain the request.
+Examples from other games, references, anything else.
