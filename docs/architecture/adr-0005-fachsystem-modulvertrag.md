@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-20 — Nachtrag ADR-0015 (Lücke 1): `Wirkung.alter_wert`, vom besitzenden System vor der Änderung gesetzt (§4, Key Interfaces); `kommando_angenommen` des `NachweisPort` mit Register des Hauptverlaufs (§7, Zeile Nachweis). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+
 2026-12-19 — Offene Frage 2 als entschieden durch ADR-0013 vermerkt; Verweis zur Lesewege-Tabelle in Abschnitt 7 angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben. Status bleibt Accepted.
 
 2026-12-16 — Nachtrag zu §1 und §8, Zugang Engpass → Wirtschaft (S20-A7, Befund aus engpass/018 und host/025). **vom Nutzer freigegeben am 2026-12-16.** (1) Befund: Engpass erhält die `WirtschaftApi` für `wert_ersatz` nicht über `apis_verdrahten`, sondern nach `Kern.starten` über die Setzmethode `wirtschaft_setzen` des Hosts. Fork-Kopien erhalten sie gar nicht; dort ist `wert_ersatz` immer 0, und die Wahl `wertvoll` ordnet im Fork anders als im Hauptverlauf. (2) Entscheidung: Engpass holt die `WirtschaftApi` wie jede andere fremde API im Hook `apis_verdrahten(register)` über das `ApiRegister` (Zeile Engpass → Wirtschaft der Matrix). Das gilt für den Hauptverlauf und für jede Fork-Kopie. Eine Setzmethode des Hosts für fremde Fachsystem-APIs gibt es nicht; eine Test-Naht ohne Register ist erlaubt, wird aber nur von Tests gerufen. (3) Im Spielerbau ist eine fehlende `WirtschaftApi` ein Startfehler wie jede andere fehlende API der Matrix; der Rückfall „`wert_ersatz` ist 0“ gilt nur in Tests, die Engpass ohne Wirtschaft bauen. (4) Die Matrix und die Begründung zu `wert_ersatz` bleiben inhaltlich unverändert. Herkunft: `production/sprints/sprint-020-adr-entwuerfe.md`, Nachtrag 1. Status bleibt Accepted.
@@ -164,6 +166,8 @@ Berechnete Lesesichten ohne Zustand (Brennpunkte, Prognose-Stufen, Engpass-Liste
 
 ### 4. Kommandoarten, wirkungsfreie Prüfung, feste Ablehnungsreihenfolge
 
+> **Nachtrag 2026-12-20 (ADR-0015, Lücke 1):** `kommando_anwenden` liefert in `Wirkung` neben `betrag` den Wert `alter_wert`: den Wert des Ziels unmittelbar vor der Wirkung, gesetzt vom besitzenden System, ohne etwas außerhalb des eigenen Zustands zu lesen (Vorgabe 0). Kein Eingriff darf in seiner eigenen Wirkung Erlös buchen; ein Testbau-Test prüft das je Eingriffsart. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+
 Jede Kommandoart gehört genau einem besitzenden System. Das System meldet sie über `kommandoarten()` an; der Kern bildet daraus eine Zuordnung Art zu System und lässt doppelte Arten beim Start scheitern. Die Arten laut GDDs:
 
 | Kommandoart | Besitzendes System | Eingriffs-ID |
@@ -255,6 +259,8 @@ Der Kern nimmt Spielerkommandos nur im Zustand Live an (Kern Regel 13). Ein Fork
 **Lesewege.** Alle Leser erhalten Lesesichten über den `LesesichtPort` des Kerns oder, für die Kern-Statusmeldung, über denselben Port.
 
 > **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 und ADR-0014):** Zusätzlich zu den Zeilen der Tabelle erhalten Einstieg und Karte `NachweisSchliesszeiten` als Eingabe des Hosts (ADR-0013 Entscheidung 4), und das Gründungsblatt (Identität, UI) erhält `IdentitaetGruendungsdaten` als Eingabe des Hosts (ADR-0014 Entscheidung 4). Beides ist Konfiguration ohne Zustand, kein Leseweg über den `LesesichtPort`.
+
+> **Nachtrag 2026-12-20 (ADR-0015):** In der Zeile Nachweis gilt `kommando_angenommen(kommando, log_index, zeit, wirkung, sichten)` mit dem Register des Hauptverlaufs; dazu kommen die Port-Aufrufe `kontrolle_gestartet` und `besuch_begonnen`. Die Karte erreicht den Nachweis nur über die Quittung `Host.nachweis_folge_begonnen` (ADR-0007, Nachtrag 2026-12-20). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 | Leser | Darf lesen | Darf nicht lesen |
 |---|---|---|
@@ -413,7 +419,7 @@ class_name Fachsystem extends RefCounted
 @abstract func kommandoarten() -> Array[StringName]
 ## Wirkungsfreie Prüfung; gibt Annahme oder den ersten Grund in Tabellenreihenfolge zurück.
 @abstract func kommando_pruefen(kommando: Kommando) -> PruefErgebnis
-## Wiederholt die Prüfung, wendet das Kommando an und liefert die Wirkung (gezahlter Betrag).
+## Wiederholt die Prüfung, wendet das Kommando an und liefert die Wirkung (gezahlter Betrag; ab 2026-12-20 auch alter_wert, ADR-0015).
 @abstract func kommando_anwenden(kommando: Kommando) -> Wirkung
 ## Behandelt ein Ereignis der eigenen Ereignisarten.
 @abstract func ereignis_behandeln(ereignis: Ereignis) -> void

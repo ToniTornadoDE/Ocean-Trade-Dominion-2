@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-20 — Nachtrag ADR-0015 (Lücke 3, Option 3c): Quittung `nachweis_folge_begonnen(t_z)` der Karte an den Host als einzige, abgeschlossene Ausnahme vom Grundsatz „Die Darstellung schreibt nie“ (§2, Key Interfaces). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+
 2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) an Abschnitt 1 und an die Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben. Status bleibt Accepted.
 
 2026-12-12, Bereinigung nach dem Control Manifest (Wortlaut, ohne Änderung einer Entscheidung): `LesesichtPort` und `EreignisstromPort` als `@abstract` wie von ADR-0001 verlangt (Key Interfaces); veraltete Sätze zur Eigenabschnitt-Schnittstelle (Abschnitt 2, jetzt ADR-0002 §15) und zu den Kommandoart-Nummern (Abschnitt 3, jetzt ADR-0005 Abschnitt 4) ersetzt; Ablage von `rumpf_fps` als `rumpf_fps_milli` (Abschnitt 5, ADR-0004 Abschnitt 2). Status bleibt Accepted.
@@ -103,6 +105,8 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 - Den Kern-Status (Laden, Nachholen, Live, Pausiert und Gründe wie „Sichern hängt“ oder „woanders geöffnet“) liest EO über `LesesichtPort.kern_status()`, nicht über den Spielstand. Meldungen, die dem Spielstand gehören (etwa „nicht gesichert“ als Band), liest EO weiter über die Lesesicht des Spielstands. Das ist eine **Folge-Änderung Kern Z.458**.
 - Karte, Zeitraffer, Identität (UI) und Einstieg erhalten keine Referenz auf `KommandoPort`. Ein Architektur-Scan prüft das (KN AC-12).
 - `KommandoPort` ist der einzige Schreibweg in den Simulationszustand. Die Spielstand-Abschnitte `einstieg`, `logbuch` und `messung` sind Darstellung, kein Simulationszustand; sie liegen außerhalb der Prüfsumme des Simulationszustands und in der Datenprüfsumme (TR-einstieg-006, TR-zeitraffer-007, TR-messung-003, TR-messung-004). Wer, wann und wohin beim Schreibweg der Darstellung in diese Abschnitte beschreibt ADR-0005 Abschnitt 7; die Schnittstelle zum Spielstand ist `EigenabschnittQuelle` nach ADR-0002 §15. Diese ADR regelt ihn nicht (Architektur-Review 2026-12-07, V3).
+
+> **Nachtrag 2026-12-20 (ADR-0015, Lücke 3):** Neben dem `KommandoPort` der EO gibt es genau eine weitere Meldung der Darstellung mit Wirkung außerhalb der Darstellung: Die Karte meldet den Beginn der Schließ-Folge (Schritt 0, auch ohne Animation) mit `Host.nachweis_folge_begonnen(t_z)`; der Host gibt sie im selben Bild an den Nachweis weiter, der Bereit auf Gesehen setzt. Die Meldung berührt weder Kernzustand noch Prüfsumme, nur Verwaltungsdaten des Nachweises, und ist idempotent. Die Liste ist abgeschlossen; die Karte hält keine Referenz auf den Nachweis (Architektur-Scan). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 ### 3. Zeitraffer über `EreignisstromPort` mit Gegendruck
 
@@ -261,6 +265,9 @@ func zeichnen_angekuendigt(ja: bool) -> void
 # Gründungsblatt bzw. Bestätigungsstreifen „Neue Welt“ nach der Bestätigung (ADR-0003 §2, ADR-0001 Entscheidung 7);
 # merkt die Gründung für den Beginn des nächsten _process vor; false, wenn schon eine vorgemerkt ist oder läuft
 func gruendung_bestaetigen(name: String, hausfarbe: StringName, heimathafen: int) -> bool
+# Nachtrag 2026-12-20 (ADR-0015, Lücke 3): Karte hat Schritt 0 der Schließ-Folge für Fenster t_z begonnen;
+# der Host gibt das an den Nachweis weiter. Keine Wirkung auf Kernzustand oder Prüfsumme.
+func nachweis_folge_begonnen(t_z: int) -> void
 ```
 
 ### Implementation Guidelines

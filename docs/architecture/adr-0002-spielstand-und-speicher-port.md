@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Verified
 
+2026-12-20 — Nachtrag ADR-0015 (Lücke 4, Option 4a): Zwischenstand-Datensätze `zwischenstand/<t_z>` im Store `plaetze`, Marke `kontroll_versuch` in `klein`, Abschnitt `fenster` Version 3 mit Eintrag `kontrolle`, Ergänzungen an `SpeicherPort` und `LadeStand` (§8, §9, Key Interfaces). Der Nachtrag „Kontrollverwaltung beim Laden“ (TD 2026-12-14) ist für Aufträge mit gesichertem Zwischenstand durch ADR-0015 ersetzt. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+
 2026-12-16 — Nachtrag Abschnitt `fenster` Version 2 und Marke im Journal (§8, §9 Schritte 7 und 11; Befund B11 und B11-F, simulationskern/story-067; Variante A der Nutzerfrage, in `production/sprints/sprint-021-td-fensterzustand.md` §4 als Variante B2 geführt): Der Abschnitt `fenster` gehört dem Kern, zählt nicht zur Prüfsumme und trägt ab Version 2 `{kern: [t_z, max_s, letzter_eingriff_s, t_ende], nachweis: …}`; die Migration 1 → 2 packt den alten Wert nur ein. Unabhängig davon und immer geltend wertet Schritt 11 die Journal-Marke `zwischenstand_hier` aus, und `Fenster.oeffnen` folgt erst nach der Wiedergabe. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-16.
 
 2026-12-14 — Nachtrag Auftrags-ID unter 0 (Sprint 17 V3, Entscheidung TD 2026-12-14, Key Interfaces `SpeicherPort`): Liefert `platz_schreiben`, `journal_anhaengen` oder `welt_anlegen` eine ID unter 0, hat der Speicher den Auftrag nicht angenommen; der Kern behandelt das sofort wie die Antwort `gescheitert`, es folgt kein Signal. Die Produktions-Brücke `SpeicherBruecke` hat keinen `FehlerPort` (E steht in der Prüfsumme, Speicherausfall ist kein Simulationszustand) und protokolliert jeden solchen Pfad an eine Diagnose-Senke. Umsetzung: fracht/story-026 AC-B5 (Sprint 17, S17-01b). Status bleibt Accepted; **vom Nutzer freigegeben am 2026-12-14**.
@@ -170,6 +172,7 @@ Es gelten Kern Regel 26 und Spielstand Regeln 7 bis 10 ohne Änderung:
 - **Version 3.** `KernAbschnitt.VERSION` ist 3 (vorher 2). Version 3 bündelt zwei Änderungen: die Zufalls-Liste (d2efda98, AC-B13) und eine Prüfsumme, die nicht mehr an `log_beginn` und `log_ende` hängt (08a6725c, AC-B17). Weil das Versionswort in die Prüfsumme eingeht, ändert der Sprung die Prüfsumme jedes Abschnitts `kern`; Golden-Run- und Prüfsummen-Referenzen sind mit diesem Stand neu zu erzeugen.
 - **Ältere Plätze.** Für `kern` gibt es keinen Migrationsschritt 2 → 3 nach §8. Ein Abschnitt der Version 1 oder 2 wird toleriert: Fehlt die Liste, gilt `welt_seed` −1 und `zufall` null; der Kern behält dann seinen aktuellen Seed und startet einen neuen `ZufallZustand` (`kern.gd`, `_auf_laden_bereit`). Das weicht von §8 ab, der eine Migrationskette verlangt. Es ist tragbar, solange Plätze älterer Versionen nur aus Builds ohne Zufall im Kern stammen; vor dem ersten Release, das Plätze von Spielern trägt, ersetzt ein Migrationsschritt 2 → 3 den toleranten Leser.
 - **Kontrollverwaltung beim Laden (08a6725c, Bezug §9 Schritt 7; eingeschränkt durch Entscheidung TD 2026-12-14, simulationskern/story-055 AC-B6).** Der Kern behält seine `KontrollVerwaltung` (`Kern._verwaltung_behalten`) nur, wenn er genau den Stand neu lädt, auf dem er läuft: gleiche `regeldaten_version`, gleiche Spielzeit, gleiches `log_ende` und gleiche Prüfsumme wie der laufende Zustand. Nur dann sind ihre Zwischenstände Forks derselben Zeitlinie und ihre `log_starts` Indizes desselben Logs. Sonst baut er eine neue, leere Verwaltung, ruft `zuruecksetzen(fensterdaten)` auch mit `null` und meldet die Aufträge der alten Verwaltung nicht einzeln, weil sie zur alten Zeitlinie gehören. Aufträge, die nur in den Fensterdaten des Nachweises stehen und in der Verwaltung keinen Zwischenstand haben, meldet der Kern als `kontrolle_nicht_ermittelt` mit `&"zwischenstand_fehlt"` (AC-B15). Bei geänderter Version gilt §9 Schritt 7 unverändert: neue, leere Verwaltung, `zuruecksetzen` und `&"regeldaten_geaendert"` je verworfenem Auftrag.
+  - **Ersetzt durch ADR-0015 (Nachtrag 2026-12-20):** „Sonst baut er eine neue, leere Verwaltung“ und die Meldung `zwischenstand_fehlt` für Aufträge aus den Fensterdaten gelten nicht mehr allgemein. Der Kern baut die neue Verwaltung aus `fenster.kontrolle` und den Zwischenstand-Datensätzen; `zwischenstand_fehlt` gilt nur bei fehlendem, beschädigtem oder abweichendem Datensatz, bei `log_beginn` über dem `eingriff_log_index`, bei verdrängten Zwischenständen und bei Plätzen der Version 2. Das Behalten der laufenden Verwaltung beim Neuladen desselben Standes bleibt. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 - **Überholter Wortlaut.** Der Code-Kommentar „Der Kern hält keinen eigenen Zufallszustand (Story spielstand/030)“ ist in `src/kern/kern_abschnitt.gd` schon ersetzt; Stories, die ihn zitieren, sind mit der Freigabe dieses Nachtrags überholt.
 - **Offen (übertragen nach simulationskern/story-055 AC-B2).** Der erste Platz einer neuen Welt trägt den Abschnitt `kern` mit Seed und Zufall noch nicht (`GruendungAblauf.kern_hilfen_setzen`, Haken `kern_werte`, ungebunden; §16). Bis dahin zieht ein Laden direkt nach der Gründung einen neuen Zufall statt denselben wie der ununterbrochene Lauf. Lade- und Spielstand-Weg (`Kern._auf_laden_bereit`, `Spielstand._kern_uebernehmen`) haben noch keinen eigenen Test.
 
@@ -187,6 +190,8 @@ Das Format folgt Spielstand Regeln 4 bis 6:
 Der Kodierer für den Wertbaum liegt in `src/gemeinsam/wertbaum/`, weil auch der Abdruck der Regeldaten ihn nutzt (ADR-0004). Er hängt von keinem anderen Modul ab. Dieser Pfad ist eine Ergänzung der Tabelle „Module Ownership“ in `architecture.md`.
 
 ### 8. Versionierte Abschnitte und Migration
+
+> **Nachtrag 2026-12-20 (ADR-0015):** Der Abschnitt `fenster` hat ab Version 3 zusätzlich den Kern-eigenen Eintrag `kontrolle` (Zwischenstände, Aufträge mit Versuchszähler, Status und Halt, Fensterenden); die Migration 2 → 3 legt ihn leer an. Zwischenstände selbst stehen nicht im Platz, sondern je in einem eigenen, einmal geschriebenen Datensatz im Platzformat ohne Eigenabschnitte. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 Jedes Fachsystem meldet seinen Abschnitt mit Schlüssel, Version und einer Kette von Migrationen `n → n+1` an (Vertrag in ADR-0005). Die Formatversion des Kopfes migriert der Spielstand selbst und vor allen Abschnitten. Migrationen laufen auf einer Kopie des dekodierten Wertbaums. Beide Plätze bleiben bytegleich, bis die erste Sicherung nach dem Laden den älteren überschreibt (Spielstand Regel 13). Eine Migration, die Kennungen der Weltdaten hält, prüft sie über `hat_kennung` aus ADR-0004.
 
@@ -209,6 +214,8 @@ Die Migration 1 → 2 (`AbschnittMigration._fenster`) legt `{kern: [], nachweis:
 Kommandos im Journal und im Log tragen das Format ihres Builds. Die Kommandoart kodieren beide als Namen, nicht als Kommandoart-Nummer aus ADR-0005 Abschnitt 4; die Nummer gilt nur im Ereignisstrom, der nie gespeichert wird (2026-12-12, Befund K1). Ändert ein Build das Format einer Kommandoart, liefert das besitzende System eine Kommando-Migration; den Vertrag dafür legt ADR-0005 fest.
 
 ### 9. Feste Ladereihenfolge
+
+> **Nachtrag 2026-12-20 (ADR-0015):** In Schritt 3 bis 6 liest der Spielstand zusätzlich die Datensätze `zwischenstand/<t_z>` (Datenprüfsumme geprüft) und die Marke `kontroll_versuch` aus `klein` in den `LadeStand`. In Schritt 7 baut der Kern die Kontrollverwaltung aus `fenster.kontrolle`; dekodiert wird ein Zwischenstand erst, wenn ein Auftrag seines Fensters fällig ist. In Schritt 11 hat ein durch die Wiedergabe neu angelegter Zwischenstand Vorrang vor einem gleichnamigen Datensatz. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 Der Auftrag nannte die Reihenfolge Regeldaten-Lader → Platzwahl → Journal-Wiedergabe → Migrationen → Wegplan → Kai-Zuweisung → Invarianten. Die Prüfung gegen die GDDs ergibt drei Abweichungen; diese ADR legt deshalb die folgende, GDD-konforme Reihenfolge fest:
 
@@ -375,6 +382,12 @@ signal geladen(ergebnis: LadeErgebnis)   # Ergebnisse L1 bis L10 aus Einstieg Re
 ## −1, wenn schon eine Gründung läuft oder eine gescheitert ist (bis zum Neuladen).
 @abstract func welt_anlegen(abschnitte: Dictionary, kopf: PlatzKopf) -> int          # Auftrags-ID oder −1
 signal welt_angelegt(auftrag_id: int, ergebnis: StringName)   # &"ok", &"gescheitert", &"woanders_geoeffnet", &"nicht_verfuegbar"
+
+## Nachtrag 2026-12-20 (ADR-0015, Lücke 4): Ergänzungen an SpeicherPort und LadeStand; Wortlaut in ADR-0015 Key Interfaces.
+# func zwischenstand_schreiben_in_scheiben(t_z: int, abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int) -> int
+# func zwischenstand_loeschen(t_z: int) -> int                                    # Standardrumpf ohne Wirkung
+# func kontroll_versuch_schreiben(t_z: int, eingriff_id: int, versuche: int) -> int   # Standardrumpf ohne Wirkung
+# LadeStand: var zwischenstaende: Dictionary (t_z -> PackedByteArray), var kontroll_versuch: Array[int]
 
 # src/kern/ports/lade_ergebnis.gd — vom Kern definiert, vom Spielstand gefüllt
 class_name LadeErgebnis extends RefCounted
