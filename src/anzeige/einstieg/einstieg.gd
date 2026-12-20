@@ -247,6 +247,9 @@ func _uebernehmen_pruefen() -> bool:
 	if _wahl == null or not _live or _sheet_offen or _uebernommen or _welt_gescheitert:
 		return false
 	if _wahl.folge_zustand == ZUSTAND_OHNE_SPEICHER:
+		# Steht das Gründungsblatt (nach dem Sheet), wechselt der Einstieg erst nach seinem Abgleiten.
+		if _bildschirm == Verteilung.Bildschirm.GRUENDUNGSBLATT and not _blatt_weg:
+			return false
 		_uebernommen = true
 		_zustand = ZUSTAND_OHNE_SPEICHER
 		_bildschirm = Verteilung.Bildschirm.KARTE

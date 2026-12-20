@@ -1,12 +1,12 @@
 # Story 010: Gründungsblatt an Host und Einstieg anschließen (Platzhalter ablösen)
 
 > **Epic**: Reederei-Identität
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
 > **Manifest Version**: 2026-12-19
-> **Last Updated**: 2026-12-20 (Nachtrag ADR-0014 vom 2026-12-20 eingearbeitet: Host übergibt `IdentitaetRegeldaten` und `WeltLeser` aus dem `LadeBefund`); 2026-12-19 (angelegt durch `/create-stories identitaet`; am selben Tag durch technical-director nach Annahme von ADR-0014 entsperrt)
+> **Last Updated**: 2026-12-20 (Review-Änderungen eingearbeitet, In Review); 2026-12-20 (Nachtrag ADR-0014 vom 2026-12-20 eingearbeitet: Host übergibt `IdentitaetRegeldaten` und `WeltLeser` aus dem `LadeBefund`); 2026-12-19 (angelegt durch `/create-stories identitaet`; am selben Tag durch technical-director nach Annahme von ADR-0014 entsperrt)
 
 ## Context
 
@@ -84,7 +84,7 @@ Die Gegenstücke existieren schon und warten auf das Blatt:
 **Required evidence**:
 - Integration: `tests/integration/identitaet/gruendungsblatt_gruendung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created — `tests/integration/identitaet/gruendungsblatt_gruendung_test.gd` (20 Fälle, alle grün; `test_ac4_nach_verstanden_ist_die_lesesicht_leer` war rot wegen des Kern-Widerspruchs und ist beim Lauf nach dem Review grün, vermutlich durch die Kern-Bahn). Grün: `tests/unit/identitaet`, `tests/integration/host`, `tests/unit/host`, `tests/integration/einstieg`, `tests/unit/einstieg`, `tests/unit/simulationskern`. Screenshot und Browserlauf (L2, L3, L10): offen, Koordinator.
 
 ---
 
@@ -92,3 +92,34 @@ Die Gegenstücke existieren schon und warten auf das Blatt:
 
 - Depends on: `production/epics/identitaet/story-009-gruendungsblatt-szene.md`, `production/epics/identitaet/story-008-gruendungsblatt-zustand.md`, `production/epics/einstieg/story-010-uebernahme-nach-gruendung.md`, `production/epics/einstieg/story-005-speichern-nicht-moeglich-ohne-speicher.md`
 - Unlocks: Story 011; Ablösung der Platzhalter in den Stories 005, 008 und 010 des Einstiegs
+
+---
+
+## Completion Notes
+
+**Umgesetzt (2026-12-20):**
+- `src/host/host.gd`: Eingaben `gruendungsblatt_texte_roh` (Startfehler `FEHLER_DATEI_FEHLT` bzw. `FEHLER_GRUENDUNGSBLATT`); `Ergebnis.gruendungsdaten`, `gruendungsblatt`, `gruendungsblatt_abdeckung`. `IdentitaetGruendungsdaten.bauen` läuft einmal nach dem Laden (bei `verstoss_a` und ohne Identitätsdaten `null`, KI-Vergleichsformen leer). Das Blatt öffnet bei `bildschirm_gewaehlt` oder `bildschirm_gewechselt` mit `GRUENDUNGSBLATT` (L2, L3 nach Anleitung, L10 nach Sheet), Fall `LEER`. `gruenden_getippt` ruft `gruendung_bestaetigen`. Nach `welt_angelegt` `ok` oder `nicht_verfuegbar` gleitet es ab und meldet `gruendung_blatt_abgeglitten()`. Jeder andere Bildschirm entfernt es. Die Abdeckung hat `mouse_filter` STOP (modal, durch einen Test belegt). Den Plattform-Port reicht der Host nur weiter, wenn er kein `DesktopPlattform` ist.
+- `gruendungsblatt.gd` blieb unverändert.
+
+**Widerspruch 1 (Kern):** ADR-0001, ADR-0002 und ADR-0014 verlangen bei `gescheitert` leere Lesesichten. `GruendungAblauf._beenden` setzt dort nur die Sperre, der Startzustand der Fachsysteme bleibt, und `identitaet_lesen().name` liefert den Namen. Der rote Test bleibt, bis eine eigene Bahn `src/kern/gruendung_ablauf.gd` behebt. Betrifft den Teil „nach Verstanden ist die Lesesicht leer“ von AC-4.
+
+**Widerspruch 2 (Generation):** „Die Generation steigt um 1“ in AC-2 meint die im Adapter beanspruchte Generation (Transaktion `beanspruchen`, Marke). `SpeicherBruecke.generation()` bleibt über die Sitzung konstant. Der Test zählt deshalb die `beanspruchen`-Einträge im Protokoll des Fake-Adapters (Differenz 1 bei zwei Tipps).
+
+**Folgearbeit:**
+- Die Platzhalter in einstieg/005 (AC-1, AC-2), einstieg/008 (AC-1) und einstieg/010 (AC-3) bleiben. Sie gehören nicht zu dieser Story.
+- Browserlauf und Screenshot in `production/qa/evidence/` (L2, L3, L10), durch den Koordinator.
+- KI-Vergleichsformen sind leer, bis `ki_name` existiert (ADR-0014 Entscheidung 3).
+- Story 011 deckt die Fälle „neue Welt“ und Abbrechen ab.
+
+**Review-Änderungen (2026-12-20):**
+1. Ablehnung durch den Kern: `Kern.welt_gruenden` liefert -1 erreichbar bei `not _gestartet`, `welt_seed < 0` (kern.gd:726-731; vom Host nie, der Seed ist 32 Bit ohne Vorzeichen), und im Ablauf bei `_offen or _gesperrt` (gruendung_ablauf.gd:77-79; gesperrt nach `gescheitert` oder L11). Der Host meldet die Ablehnung jetzt als `welt_angelegt(&"gescheitert")` an den Einstieg: Sheet „Speichern nicht möglich“, Blatt entfernt, kein Bedienelement öffnet es wieder. Test: `test_ablehnung_des_kerns_folgt_dem_weg_gescheitert`.
+2. Fehlen Gründungsdaten oder Unicode-Tabellen, ist das jetzt ein Startfehler `FEHLER_GRUENDUNGSBLATT` (kein stummes Stehenbleiben).
+3. `einstieg.gd`: Im Fall L10 wechselt der Einstieg bei Live erst nach `gruendung_blatt_abgeglitten`, wenn das Blatt steht. Test: `test_l10_wechselt_erst_nach_dem_abgleiten`. Folge: Drei Tests anderer Stories mussten das Abgleiten des Blatts ergänzen, weil jetzt das echte Blatt steht: `tests/unit/einstieg/einstieg_ohne_speicher_test.gd` (Aufruf `gruendung_blatt_abgeglitten()` nach `sheet_schliessen()`), `tests/integration/einstieg/einstieg_gruendung_uebernahme_test.gd` (ebenso), `tests/integration/host/host_gruendung_produktion_test.gd` (wartet auf den Wechsel nach KARTE). Das ist kein Eingriff in deren Inhalt, nur die Reihenfolge der Platzhalter-Ablösung.
+4. Scan in `gruendungsblatt_gruendung_test.gd` (`test_ac5_scan_anzeige`): kein `HausfarbenLeser` und `LadeBefund` in `src/anzeige/`, kein `preload` oder `load` aus `src/systeme/` dort, kein `#40D0B0` oder `minze` in `src/anzeige/identitaet/`; dazu der bestehende Scan auf `IdentitaetGruendungsdaten`.
+5. Spy: `test_ac2_argumente_der_bestaetigung` liest die vorgemerkte `Gruendung` des Hosts (Name normalisiert, Schlüssel, Heimathafen).
+6. Reihenfolge Abdeckung vor Blatt: `test_abdeckung_liegt_vor_dem_blatt`.
+7. Neue Tests: fehlende Pflichtdatei, ungültige Texte, `verstoss_a` ohne Daten und Blatt, Hex der Tupfen aus `IdentitaetGruendungsdaten`.
+8. Folgearbeit: Startfehler nach `starten` lassen den Bildschirm leer. Das ist das bestehende Muster des Hosts (kein Fehlerbildschirm); eine eigene Story sollte einen Fehlerbildschirm bauen.
+9. `Gruendungsblatt._blatt_heben` sendet `eingeglitten`, wenn es den laufenden Einflug beendet. Das bleibt: Nach `kill()` feuert `finished` des Tweens nie, das Blatt steht aber an seiner Ruhelage; ohne das Signal fehlte Hörern die Meldung „steht“. Keine Codeänderung.
+10. Geprüft: `gruendungsblatt_zustand.gd` liest Hex nur über `_daten.hausfarbe_hex` (`tupfen_hex`), speichert nirgends einen Hex-Wert und rechnet nie Schlüssel in Hex um; `gruendungsblatt.gd:458` färbt den Tupfen mit diesem Wert.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Ablehnung des Kerns ließ das Blatt in „Wird gegründet“ hängen, stummer Pfad ohne Daten, L10 ohne Abgleiten, vier fehlende Scan-Prüfungen, Testlücken); behoben. Kern-Fehler gegen ADR-0001 Entscheidung 7 (Startzustand nach gescheitert sichtbar) mit Hook Fachsystem.startzustand_verwerfen behoben, zunächst für Identität. Browserlauf Produktweg L2/L3/Gründung bestanden (production/qa/evidence/identitaet-010-evidence.md). Suiten identitaet, host, einstieg, simulationskern grün. Folgearbeit: startzustand_verwerfen für die übrigen Fachsysteme, Schiffe und Engpass leeren ihren Zustand in startzustand_anlegen nicht, Hook in ADR-0005 nachtragen, Spielstand wird nach Neuladen nicht weiter gesichert (platz_schreiben -1), Platzhalter einstieg/005, 008, 010, Fehlerbildschirm nach Startfehlern.

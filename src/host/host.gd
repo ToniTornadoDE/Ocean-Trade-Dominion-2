@@ -76,6 +76,12 @@ const FEHLER_UNICODE_TABELLEN: StringName = &"unicode_tabellen"
 ## Startfehler: [method starten] bekam einen anderen [PlattformPort], obwohl [method plattform] schon einen geliefert hat.
 ## Der Dienst liefert während der ganzen Laufzeit dieselbe Instanz (ADR-0009 §2).
 const FEHLER_PLATTFORM: StringName = &"plattform_wechsel"
+## Fehlerart: Die Texte des Gründungsblatts sind ungültig (identitaet/010).
+const FEHLER_GRUENDUNGSBLATT: StringName = &"gruendungsblatt"
+## Szene des Gründungsblatts (identitaet/009); der Host hängt sie im Produktweg an, sobald der Einstieg sie wählt.
+const GRUENDUNGSBLATT_SZENE: PackedScene = preload("res://src/anzeige/identitaet/gruendungsblatt.tscn")
+## Deckkraft der Abdeckung hinter dem Gründungsblatt (UX-Spec Gründungsblatt, Petrol 82 %).
+const ABDECKUNG_ALPHA: float = 0.82
 ## Pfad der Unicode-Tabellen der Namen.
 const PFAD_UNICODE_TABELLEN: String = UnicodeNamen.PFAD_TABELLEN
 
@@ -148,6 +154,9 @@ class Eingaben extends RefCounted:
 	## Text von `assets/data/text/unicode_namen.json` (identitaet/007). Nur mit [member systeme_starten] gelesen:
 	## Eine fehlende Datei (leerer Text) ist [constant FEHLER_DATEI_FEHLT], ungültiger Text [constant FEHLER_UNICODE_TABELLEN].
 	var unicode_tabellen_roh: String = ""
+	## Text von `assets/data/darstellung/gruendungsblatt_texte.json` (identitaet/010). Nur mit [member systeme_starten]
+	## gelesen: leer ist ein Startfehler [constant FEHLER_DATEI_FEHLT], ungültig [constant FEHLER_GRUENDUNGSBLATT].
+	var gruendungsblatt_texte_roh: String = ""
 	## Ersatz für `Engine.max_fps` im Test; `null` heißt die echte Engine.
 	var max_fps_schnittstelle: HostTakt.MaxFps = null
 	## `func() -> int`: Ereignisse der letzten Kern-Scheibe; ungültig heißt `Kern.ereignisse_letzte_scheibe`,
@@ -221,6 +230,13 @@ class Ergebnis extends RefCounted:
 	## Die geprüften Unicode-Tabellen der Namen (identitaet/007); `null` ohne `systeme_starten`. Der Host hält sie
 	## und gibt sie weiter: an Identität beim Bau der Systeme, später an das Gründungsblatt.
 	var unicode_tabellen: UnicodeTabellen = null
+	## Daten des Gründungsblatts (ADR-0014): einmal nach dem Laden der Regeldaten gebaut, `null` bei `verstoss_a` oder
+	## ohne Regeldaten der Identität. Der Host übergibt sie nur an das Gründungsblatt.
+	var gruendungsdaten: IdentitaetGruendungsdaten = null
+	## Gründungsblatt, solange es steht (identitaet/010); sonst `null`.
+	var gruendungsblatt: Gruendungsblatt = null
+	## Abdeckung hinter dem Gründungsblatt, solange es steht; sonst `null`.
+	var gruendungsblatt_abdeckung: ColorRect = null
 	## `func() -> bool`: die Anzeigeart ist beantwortet; `null` ohne Einstieg.
 	var anzeigeart_bekannt: Callable = Callable()
 	## Gründung der Brücke, gebunden an Adapter und Uhr des Starts; `null` ohne [member Eingaben.gruendung].
@@ -338,6 +354,7 @@ func produktions_eingaben() -> Eingaben:
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
 	e.unicode_tabellen_roh = _datei_lesen(PFAD_UNICODE_TABELLEN)
+	e.gruendungsblatt_texte_roh = _datei_lesen(GruendungsblattTexte.DATEI)
 	e.host_werte_roh = _datei_lesen(PFAD_HOST_WERTE)
 	e.scheiben_werte = HostScheiben.Werte.laden()
 	e.platz_frist_ms = _platz_frist_lesen()
@@ -453,6 +470,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		_startmeldung = e.meldung
 		return e
 	e.darstellung = Darstellung.aus_text(eingaben.darstellung_roh, e.befund.regeln.welt, eingaben.hausfarben_roh)
+	_gruendungsdaten_bauen(e)
 	var tag: Callable = eingaben.tag_quelle if eingaben.tag_quelle.is_valid() else _feature_tag
 	var messbau_tag: bool = tag.call(TAG_MESSBAU)
 	var host_werte: HostWerte = HostWerte.aus_text(eingaben.host_werte_roh) if eingaben.host_werte_roh != "" else null
@@ -765,7 +783,15 @@ func _gruendung_ausfuehren() -> void:
 	var g: Gruendung = _gruendung_vorgemerkt
 	_gruendung_vorgemerkt = null
 	g.welt_seed = _seed_ziehen()
-	_gruendung_offen = _kern.welt_gruenden(g) >= 0
+	var auftrag: int = _kern.welt_gruenden(g)
+	_gruendung_offen = auftrag >= 0
+	if auftrag < 0:
+		# Der Kern lehnt ab (nicht gestartet, Gründung läuft schon, gesperrt nach `gescheitert` oder `woanders_geoeffnet`).
+		# Das Blatt darf nicht in „Wird gegründet …“ hängen bleiben: Der Weg ist „gescheitert“ (Sheet „Speichern nicht
+		# möglich“, Blatt weg, kein Bedienelement öffnet es wieder).
+		push_warning("Host: Der Kern hat die Gründung abgelehnt.")
+		if _start_ergebnis != null and _start_ergebnis.einstieg != null:
+			_start_ergebnis.einstieg.welt_angelegt(&"gescheitert")
 
 
 # `platz_frist_ms` aus der Klasse-B-Datei des Spielstands; 0, wenn Datei oder Schlüssel fehlen oder der Wert keine
@@ -947,6 +973,8 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 		return PFAD_LADEBILDSCHIRM
 	if e.systeme_starten and e.unicode_tabellen_roh == "":
 		return PFAD_UNICODE_TABELLEN
+	if e.systeme_starten and e.gruendungsblatt_texte_roh == "":
+		return GruendungsblattTexte.DATEI
 	if e.systeme_starten and e.speicher is SpeicherBruecke and e.platz_frist_ms <= 0:
 		return PFAD_SPIELSTAND_WERTE
 	return ""
@@ -970,6 +998,16 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.fehler_grund = "Ungültige Datei: %s" % PFAD_ANLEITUNG
 		_fehler_setzen(e, FEHLER_ANLEITUNG)
 		return
+	var gruendungsblatt_texte: GruendungsblattTexte = GruendungsblattTexte.aus_text(eingaben.gruendungsblatt_texte_roh)
+	if gruendungsblatt_texte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % GruendungsblattTexte.DATEI
+		_fehler_setzen(e, FEHLER_GRUENDUNGSBLATT)
+		return
+	if e.gruendungsdaten == null or e.unicode_tabellen == null:
+		# Ohne Daten bliebe der Einstieg stumm auf dem Gründungsblatt stehen: Startfehler statt leerem Bildschirm.
+		e.fehler_grund = "Gründungsdaten fehlen (Regeldaten der Identität oder Unicode-Tabellen)"
+		_fehler_setzen(e, FEHLER_GRUENDUNGSBLATT)
+		return
 	var bild: Ladebildschirm = LADEBILDSCHIRM_SZENE.instantiate() as Ladebildschirm
 	bild.einrichten(werte)
 	e.einstieg = Einstieg.new(texte)
@@ -989,6 +1027,7 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
 	if e.gruendung != null:
 		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void: e.einstieg.welt_angelegt(ergebnis))
+	_gruendungsblatt_verdrahten(e, gruendungsblatt_texte)
 	e.einstieg.ladebildschirm_verdrahten(bild.beendet)
 	# Ohne Speicher (nur in Tests der Hauptszene) kommt nie ein Ergebnis; produktiv ist er immer gesetzt.
 	if eingaben.speicher != null:
@@ -1015,6 +1054,71 @@ func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWe
 		if bildschirm != Verteilung.Bildschirm.ANLEITUNG and e.anleitung != null:
 			e.anleitung.queue_free()
 			e.anleitung = null)
+
+
+# Baut die Daten des Gründungsblatts einmal nach dem Laden der Regeldaten (ADR-0014 Entscheidung 4, Nachtrag 2026-12-20).
+# KI-Vergleichsformen: leere Liste, solange `ki_name` fehlt. Ohne Regeldaten oder Stellschrauben der Identität bleibt es `null`.
+func _gruendungsdaten_bauen(e: Ergebnis) -> void:
+	var b: LadeBefund = e.befund
+	if b == null or not b.ist_gueltig() or b.identitaet_regeldaten == null or b.identitaet_stellschrauben == null:
+		return
+	e.gruendungsdaten = IdentitaetGruendungsdaten.bauen(b.identitaet_regeldaten, b.regeln.welt,
+			e.darstellung.hausfarben(), b.identitaet_stellschrauben.name_max, PackedStringArray())
+
+
+# Zeigt das Gründungsblatt (identitaet/010), wenn der Einstieg es wählt, und nimmt es mit dem Wechsel des Bildschirms weg.
+# Die Bestätigung geht nur über [method gruendung_bestaetigen]; nach `welt_angelegt` `ok` oder `nicht_verfuegbar` gleitet das
+# Blatt ab und meldet es dem Einstieg. Das Blatt erhält nur [member Ergebnis.gruendungsdaten].
+func _gruendungsblatt_verdrahten(e: Ergebnis, texte: GruendungsblattTexte) -> void:
+	e.einstieg.bildschirm_gewaehlt.connect(func(wahl: Verteilung.Wahl) -> void:
+		if wahl.bildschirm == Verteilung.Bildschirm.GRUENDUNGSBLATT:
+			_gruendungsblatt_zeigen(e, texte))
+	e.einstieg.bildschirm_gewechselt.connect(func(bildschirm: Verteilung.Bildschirm) -> void:
+		if bildschirm == Verteilung.Bildschirm.GRUENDUNGSBLATT:
+			_gruendungsblatt_zeigen(e, texte)
+		else:
+			_gruendungsblatt_entfernen(e))
+	if e.gruendung != null:
+		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void:
+			if e.gruendungsblatt != null and (ergebnis == &"ok" or ergebnis == &"nicht_verfuegbar"):
+				e.gruendungsblatt.abgleiten(e.gruendungsblatt_abdeckung))
+
+
+func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
+	if e.gruendungsblatt != null:
+		return
+	if e.gruendungsdaten == null or e.unicode_tabellen == null:
+		push_error("Host: Das Gründungsblatt hat keine Daten.")
+		return
+	var zustand: GruendungsblattZustand = GruendungsblattZustand.new(e.gruendungsdaten, texte, e.unicode_tabellen,
+			GruendungsblattZustand.Fall.LEER)
+	var port: PlattformPort = _plattform if not (_plattform is DesktopPlattform) else null
+	var abdeckung: ColorRect = ColorRect.new()
+	abdeckung.name = "GruendungsblattAbdeckung"
+	abdeckung.color = Color(Gruendungsblatt.PETROL, ABDECKUNG_ALPHA)
+	abdeckung.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Das Blatt ist modal: Die Abdeckung fängt Eingaben ab, damit nichts darunter reagiert.
+	abdeckung.mouse_filter = Control.MOUSE_FILTER_STOP
+	var blatt: Gruendungsblatt = GRUENDUNGSBLATT_SZENE.instantiate() as Gruendungsblatt
+	blatt.bewegung_reduziert = _plattform != null and _plattform.lage().reduzierte_bewegung_system
+	blatt.einrichten(zustand, texte, port)
+	blatt.gruenden_getippt.connect(func(p: GruendungsblattZustand.Parameter) -> void:
+		gruendung_bestaetigen(p.name, p.hausfarbe, p.heimathafen))
+	blatt.abgeglitten.connect(e.einstieg.gruendung_blatt_abgeglitten)
+	add_child(abdeckung)
+	add_child(blatt)
+	e.gruendungsblatt_abdeckung = abdeckung
+	e.gruendungsblatt = blatt
+	blatt.oeffnen()
+
+
+func _gruendungsblatt_entfernen(e: Ergebnis) -> void:
+	if e.gruendungsblatt == null:
+		return
+	e.gruendungsblatt.queue_free()
+	e.gruendungsblatt_abdeckung.queue_free()
+	e.gruendungsblatt = null
+	e.gruendungsblatt_abdeckung = null
 
 
 # Text der Datei; leer, wenn sie fehlt.

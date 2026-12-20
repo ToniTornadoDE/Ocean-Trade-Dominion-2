@@ -226,5 +226,8 @@ func _beenden(ergebnis: StringName) -> void:
 		_nachholen.starten(_spielzeit.sekunden())
 	else:
 		_gesperrt = true
+		# Kein halber Startzustand hinter den Lesesichten (ADR-0001 Entscheidung 7).
+		for system: Fachsystem in _systeme:
+			system.startzustand_verwerfen()
 		_status.grund = GRUND_WOANDERS if ergebnis == &"woanders_geoeffnet" else GRUND_GESCHEITERT
 	abgeschlossen.emit(ergebnis)

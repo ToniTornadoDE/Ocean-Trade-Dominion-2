@@ -46,6 +46,13 @@ func startzustand_anlegen(_gruendung: Gruendung, _lesesichten: LesesichtRegister
 	return
 
 
+## Hook: Verwirft den Startzustand einer Gründung, die gescheitert ist (ADR-0001 Entscheidung 7: Der Kern
+## verwirft den neuen Startzustand, die Lesesichten bleiben bis zum Neuladen leer). Der Kern ruft ihn für jedes
+## System, wenn die Gründung nicht mit `ok` oder `nicht_verfuegbar` endet. Standard: tut nichts.
+func startzustand_verwerfen() -> void:
+	return
+
+
 ## Hook: Abgeleitetes neu aufbauen, nach Laden, Gründung und Fork, in Systemordnung.
 func nach_laden_ableiten(_lesesichten: LesesichtRegister) -> void:
 	return

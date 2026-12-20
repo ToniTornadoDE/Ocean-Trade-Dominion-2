@@ -50,6 +50,8 @@ func test_kern_live_vor_dem_blatt_aendert_nichts() -> void:
 func test_kern_live_nach_dem_blatt_geht_in_ohne_speicher_mit_karte_und_band() -> void:
 	var e: Einstieg = _l10()
 	e.sheet_schliessen()
+	# Das Blatt steht nach dem Sheet; der Einstieg wechselt erst nach seinem Abgleiten (identitaet/010).
+	e.gruendung_blatt_abgeglitten()
 	var zustaende: Array[StringName] = []
 	e.zustand_gewechselt.connect(func(z: StringName) -> void: zustaende.append(z))
 	assert_bool(e.kern_ist_live()).is_true()
@@ -63,6 +65,8 @@ func test_kern_live_nach_dem_blatt_geht_in_ohne_speicher_mit_karte_und_band() ->
 func test_ohne_speicher_sperrt_gruendungsblatt_api() -> void:
 	var e: Einstieg = _l10()
 	e.sheet_schliessen()
+	# Das Blatt steht nach dem Sheet; der Einstieg wechselt erst nach seinem Abgleiten (identitaet/010).
+	e.gruendung_blatt_abgeglitten()
 	e.kern_ist_live()
 	var gemeldet: Array[int] = []
 	e.bildschirm_gewechselt.connect(func(b: Verteilung.Bildschirm) -> void: gemeldet.append(b))
@@ -75,6 +79,8 @@ func test_ohne_speicher_sperrt_gruendungsblatt_api() -> void:
 func test_neues_einstieg_objekt_setzt_den_zustand_zurueck() -> void:
 	var e: Einstieg = _l10()
 	e.sheet_schliessen()
+	# Das Blatt steht nach dem Sheet; der Einstieg wechselt erst nach seinem Abgleiten (identitaet/010).
+	e.gruendung_blatt_abgeglitten()
 	e.kern_ist_live()
 	var neu: Einstieg = Einstieg.new()
 	assert_str(String(neu.zustand())).is_equal("laden")
@@ -105,6 +111,8 @@ func test_gruendungsblatt_oeffnen_bei_offenem_sheet_liefert_false_und_das_sheet_
 func test_sheet_schliessen_nach_kern_live_wechselt_nicht_zurueck_zum_blatt() -> void:
 	var e: Einstieg = _l10()
 	e.sheet_schliessen()
+	# Das Blatt steht nach dem Sheet; der Einstieg wechselt erst nach seinem Abgleiten (identitaet/010).
+	e.gruendung_blatt_abgeglitten()
 	e.kern_ist_live()
 	assert_bool(e.sheet_schliessen()).is_false()
 	assert_int(e.bildschirm()).is_equal(Verteilung.Bildschirm.KARTE)

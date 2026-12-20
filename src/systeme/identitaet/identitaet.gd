@@ -168,6 +168,14 @@ func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) 
 	_angelegt = true
 
 
+## Verwirft den Startzustand einer gescheiterten Gründung: Name, Hausfarbe und Heimathafen sind leer.
+func startzustand_verwerfen() -> void:
+	name = ""
+	hausfarbe = &""
+	heimathafen = 0
+	_angelegt = false
+
+
 func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 	_lesesichten = lesesichten
 

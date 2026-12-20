@@ -166,6 +166,8 @@ func test_live_bei_offenem_sheet_gilt_nach_dem_schliessen() -> void:
 	einstieg.auf_ladeergebnis(&"L10")
 	assert_bool(einstieg.kern_ist_live()).is_false()
 	assert_bool(einstieg.sheet_schliessen()).is_true()
+	# Das Blatt steht nach dem Sheet; der Einstieg wechselt erst nach seinem Abgleiten (identitaet/010).
+	einstieg.gruendung_blatt_abgeglitten()
 	assert_str(String(einstieg.zustand())).is_equal("ohne_speicher")
 	assert_int(einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.KARTE)
 

@@ -63,7 +63,11 @@ func test_gruendung_ohne_speicher_fuehrt_den_kern_nach_live_und_den_einstieg_nac
 	e.einstieg.sheet_schliessen()
 	await _gruenden(host)
 	assert_str(String(e.kern.zustand())).is_equal("live")
-	await get_tree().process_frame
+	# Das echte Blatt gleitet erst ab (identitaet/010); der Einstieg wechselt danach.
+	for _i: int in 200:
+		if e.einstieg.bildschirm() == Verteilung.Bildschirm.KARTE:
+			break
+		await get_tree().process_frame
 	assert_str(String(e.einstieg.zustand())).is_equal("ohne_speicher")
 	assert_int(e.einstieg.bildschirm()).is_equal(Verteilung.Bildschirm.KARTE)
 	assert_int(_adapter.schreibvorgaenge()).is_equal(0)
