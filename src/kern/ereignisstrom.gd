@@ -179,8 +179,9 @@ func ereignis_aufnehmen(ereignis: Ereignis) -> bool:
 
 
 ## Nimmt ein gelaufenes Kommando auf, wenn es ein KI-Kommando aus [constant KOMMANDOS_IM_STROM]
-## ist. Wert 1 ist 65 536 + Kommandoart-Nummer. Wert 2 ist die [code]quelle[/code] aus den Nutzdaten
-## (0 ohne), Wert 3 der Besitzer des Kommandos, Wert 4 der erste und Wert 5 der zweite Wert aus
+## ist. Wert 1 ist 65 536 + Kommandoart-Nummer. Wert 2 ist die erste neue [code]quelle[/code] unter
+## [constant KommandoDienst.NUTZ_NEUE_QUELLEN] (die Linie von [code]linie_kaufen[/code]), sonst eine [code]quelle[/code]
+## aus den Nutzdaten, sonst 0. Wert 3 der Besitzer des Kommandos, Wert 4 der erste und Wert 5 der zweite Wert aus
 ## den Nutzdaten [code]haefen[/code] (bei [code]region_erschliessen[/code] Wert 4 = [code]region[/code]).
 ## Gibt true zurück, wenn ein Eintrag entstand.
 func kommando_aufnehmen(kommando: Kommando) -> bool:
@@ -195,8 +196,12 @@ func kommando_aufnehmen(kommando: Kommando) -> bool:
 	if not hafen_liste.is_empty():
 		wert4 = int(hafen_liste[0])
 		wert5 = int(hafen_liste[1]) if hafen_liste.size() > 1 else 0
+	var quelle: int = int(kommando.nutzdaten.get(&"quelle", 0))
+	var neue: Variant = kommando.nutzdaten.get(KommandoDienst.NUTZ_NEUE_QUELLEN, [])
+	if neue is Array and not (neue as Array).is_empty():
+		quelle = int((neue as Array)[0])
 	return _anhaengen(kommando.zeitstempel, KOMMANDO_VERSATZ + (_kommandoart_nummern[kommando.art] as int),
-			int(kommando.nutzdaten.get(&"quelle", 0)), kommando.besitzer, wert4, wert5)
+			quelle, kommando.besitzer, wert4, wert5)
 
 
 func _bemessen_kapazitaet() -> int:
