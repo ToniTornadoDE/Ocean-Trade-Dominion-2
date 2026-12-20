@@ -30,6 +30,11 @@ const SEAM_ENGPASS_ENTFERNEN: StringName = &"engpass_entfernen"
 ## Seam: setzt den Laufnummernzähler von `besitzer` im Bereich 1 auf `LAUFNUMMER_MAX` (alle vergebbaren Laufnummern sind
 ## vergeben, nur die Konto-`quelle` bleibt; der Bereich ist erschöpft, ADR-0005 §6, simulationskern/034).
 const SEAM_LAUFNUMMERN_ERSCHOEPFEN: StringName = &"laufnummern_erschoepfen"
+## Pfad der Regeldaten `IN-Welt` mit dem Abschnitt `ki` (Investitionen-Fixture, Preise Linie 2 000 000, Kai 3 000 000).
+const PFAD_IN_WELT: String = "res://tests/fixtures/investitionen-und-netzstile/regeldaten_in_welt.json"
+const KASSE_SPIELER_IN: int = 40_000_000
+const PREIS_LINIE_IN: int = 2_000_000
+const PREIS_KAI_IN: int = 3_000_000
 const PFAD_FLOTTE_1: String = "res://tests/fixtures/ki-reederei/regeldaten_ki0_flotte1.json"
 const DATEN: String = "res://assets/data/"
 
@@ -47,8 +52,12 @@ class Szenario:
 	var ki_kommandos: Array[Dictionary] = []
 	## Seam-Schritte: Einträge {offset, art, ...}.
 	var seams: Array[Dictionary] = []
-	## Kommandos von Besitzer 1 (immer leer in diesen Szenarien).
+	## Kommandos von Besitzer 1: Einträge {offset, art, nutzdaten}; `laufen` sendet sie über den Weg des Hosts
+	## (Zwischenstand-Ablauf) in der Sekunde des Offsets, nachdem der Kern diese Sekunde gerechnet hat (Rückstand 0, Live).
 	var spieler_kommandos: Array[Dictionary] = []
+	## Optional: `func(a: EchterKernAufbau) -> void`, ruft `aufbauen` nach dem Bau des Kerns und vor der Gründung der Welt
+	## (etwa für `nachweis_anmelden`, das vor der Gründung stehen muss, weil die Gründung die Maschine neu baut).
+	var vor_gruendung: Callable = Callable()
 
 	## Das KI-Double mit den Kommandos des Szenarios.
 	func ki_double() -> KiDoubleKlasse:
@@ -66,10 +75,20 @@ class Lauf:
 	var ki: KiDoubleKlasse = null
 	var seams_erledigt: int = 0
 	var seam_ok: Array[bool] = []
+	var spieler_erledigt: int = 0
+	## Ergebnisse der gesendeten Spielerkommandos in Reihenfolge.
+	var spieler_ergebnisse: Array[PruefErgebnis] = []
 
 
 static func _kommando(offset: int, art: StringName, nutzdaten: Dictionary) -> Dictionary:
 	return {"offset": offset, "art": art, "nutzdaten": nutzdaten}
+
+
+## Nutzdaten mit angeforderter Eingriffs-ID (Spielerkommando).
+static func eingriff_nutzdaten(nutzdaten: Dictionary) -> Dictionary:
+	var d: Dictionary = nutzdaten.duplicate(true)
+	d[KommandoDienst.NUTZ_EINGRIFF] = true
+	return d
 
 
 ## `KI-Kette`: siehe Kopf der Datei.
@@ -105,6 +124,30 @@ static func ki_lauf() -> Szenario:
 	return s
 
 
+## `IN`: Regeldaten `IN-Welt`, `aufkommen` 0, 7 Tage; Besitzer 1 kauft bei +3600 `region_erschliessen(2)`, bei +7200
+## `linie_kaufen([1, 3], 0)`, bei +10 800 `kai_kaufen(3, 2)` und an Tag 2 (+86 400) `schiff_kaufen(1, K)`. Statt des Kaufs des
+## `KI-Double` an Tag 3 spielt die echte KI mit (kein Double-Kommando).
+static func in_szenario() -> Szenario:
+	var s: Szenario = Szenario.new()
+	s.name = &"IN"
+	s.regeldaten_pfad = PFAD_IN_WELT
+	s.welt_seed = WELT_SEED
+	s.aufkommen = 0
+	s.dauer_s = 7 * TAG_S
+	s.besitzer = [KiWeltKlasse.SPIELER, KiWeltKlasse.KI] as Array[int]
+	var haefen: Array[int] = [1, 3]
+	# Abweichung vom GDD (meldet der Bericht): Die Kasse von Besitzer 1 (10 000 000) trägt die vier Käufe von `IN` nicht
+	# (6 + 2 + 3 + 7,2 Mio.). Ein Seam setzt sie bei +100 auf 40 000 000; die Kasse der KI bleibt unberührt.
+	s.seams = [{"offset": 100, "art": SEAM_KASSE, "besitzer": KiWeltKlasse.SPIELER, "betrag": KASSE_SPIELER_IN}]
+	s.spieler_kommandos = [
+		_kommando(3600, ART_REGION, {Investitionen.NUTZ_REGION: 2}),
+		_kommando(7200, &"linie_kaufen", eingriff_nutzdaten(Investitionen.linie_nutzdaten(haefen, 0, PREIS_LINIE_IN))),
+		_kommando(10_800, &"kai_kaufen", eingriff_nutzdaten(Investitionen.kai_nutzdaten(3, 2, PREIS_KAI_IN))),
+		_kommando(TAG_S, &"schiff_kaufen", InvestitionenKauf.schiff_nutzdaten(1, 1)),
+	]
+	return s
+
+
 ## Baut den echten Kern mit den Regeldaten des Szenarios, gründet die Welt (Heimathafen 1, `welt_seed`) und setzt bei
 ## `aufkommen` >= 0 das Aufkommen jedes Hafens auf diesen Wert (Seam des Testbaus). Liest Dateien: nur aus Integrationstests.
 static func aufbauen(s: Szenario) -> Lauf:
@@ -128,6 +171,8 @@ static func aufbauen(s: Szenario) -> Lauf:
 		a.startfehler.append(&"klasse_b")
 		l.a = a
 		return l
+	if s.vor_gruendung.is_valid():
+		s.vor_gruendung.call(a)
 	var e: Host.Ergebnis = Host.Ergebnis.new()
 	e.kern = a.kern
 	e.befund = a.befund
@@ -162,6 +207,10 @@ static func laufen(l: Lauf, s: Szenario, bis_s: int) -> void:
 		var n: int = l.ki.naechster_offset()
 		if n >= 0 and n > jetzt:
 			ziel = mini(ziel, n)
+		if l.spieler_erledigt < s.spieler_kommandos.size():
+			var po: int = (s.spieler_kommandos[l.spieler_erledigt] as Dictionary)["offset"] as int
+			if po > jetzt:
+				ziel = mini(ziel, po)
 		for i: int in range(l.seams_erledigt, s.seams.size()):
 			var so: int = (s.seams[i] as Dictionary)["offset"] as int
 			if so > jetzt:
@@ -170,6 +219,13 @@ static func laufen(l: Lauf, s: Szenario, bis_s: int) -> void:
 		l.a.uhr.vorwaerts(ziel - jetzt)
 		l.a.kern.zeit_pruefen()
 		l.a.abarbeiten()
+		# Spielerkommandos nach dem Rechnen der Sekunde: der Rückstand ist 0 (Live nimmt nur sie an), der Zug der KI
+		# dieser Sekunde (Phase 60) steht schon im Log.
+		while l.spieler_erledigt < s.spieler_kommandos.size() \
+				and ((s.spieler_kommandos[l.spieler_erledigt] as Dictionary)["offset"] as int) <= ziel:
+			var v: Dictionary = s.spieler_kommandos[l.spieler_erledigt]
+			l.spieler_ergebnisse.append(spieler_senden(l, v["art"] as StringName, v["nutzdaten"] as Dictionary))
+			l.spieler_erledigt += 1
 		var offset: int = l.a.kern.spielzeit_s() - l.s0
 		l.ki.senden_faellige(offset, l.a.kern.spielzeit_s(), l.a.kern.kommando_dienst())
 		l.a.abarbeiten()
@@ -216,3 +272,14 @@ static func _seam_anwenden(l: Lauf, seam: Dictionary) -> bool:
 	fracht.zustand().ladung_anlegen(seam["herkunft"] as int, seam["ziel"] as int, seam["menge"] as int, seam.get("besitzer", 0) as int,
 			seam["hafen"] as int, l.a.kern.spielzeit_s())
 	return true
+
+
+## Sendet ein Kommando von Besitzer 1 über den Weg des Hosts (Zwischenstand-Ablauf) und arbeitet ab.
+static func spieler_senden(l: Lauf, art: StringName, nutzdaten: Dictionary) -> PruefErgebnis:
+	var k: Kommando = Kommando.new()
+	k.art = art
+	k.besitzer = KiWeltKlasse.SPIELER
+	k.nutzdaten = nutzdaten.duplicate(true)
+	var e: PruefErgebnis = l.a.kern.zwischenstand_ablauf().senden(k, l.a.uhr.jetzt_s())
+	l.a.abarbeiten()
+	return e
