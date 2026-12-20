@@ -86,10 +86,17 @@ static func meldung_lesen(text: String) -> Array:
 	return [StringName(felder[0]), wert, int(feld) if feld is int or feld is float else -1]
 
 
-# Rückruf des Skripts: genau ein Parameter args: Array; args[0] ist der JSON-Text der Meldung.
+# Rückruf des Skripts: genau ein Parameter args: Array. Das Skript ruft `rueckruf([json])`; `JavaScriptBridge` reicht
+# das JS-Array als [JavaScriptObject] durch (wie beim IdbAdapter), dessen Element 0 der JSON-Text der Meldung ist. Ein
+# direkt übergebener String wird ebenso angenommen.
 func _auf_meldung(args: Array) -> void:
-	if args.is_empty() or not args[0] is String or not _ziel.is_valid():
+	if args.is_empty() or not _ziel.is_valid():
 		return
-	var gelesen: Array = meldung_lesen(args[0])
+	var text: Variant = args[0]
+	if text is JavaScriptObject:
+		text = (text as JavaScriptObject).get("0")
+	if not text is String:
+		return
+	var gelesen: Array = meldung_lesen(text)
 	if not gelesen.is_empty():
 		_ziel.call(gelesen[0], gelesen[1], gelesen[2])
