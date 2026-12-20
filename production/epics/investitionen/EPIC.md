@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/investitionen-und-netzstile.md
 > **Architecture Module**: `src/systeme/investitionen/` (Feature-Fachsystem Investitionen)
 > **Status**: Ready
-> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-007 Complete (2026-12-20); story-008 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
+> **Stories**: 17 angelegt: story-001 Complete (Modulhülle, technical-director 2026-12-15); story-002 bis story-008 Complete (2026-12-20); story-009 bis story-017 Ready (`/create-stories investitionen`, 2026-12-20, Manifest 2026-12-19). AC-36 und AC-37 (UI) bleiben beim Presentation-Epic der Entscheidungs-Oberfläche.
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -72,7 +72,7 @@ Keine.
 | 005 | Kommando `schiff_kaufen` und der gemeinsame Kaufrahmen | Logic | Complete | ADR-0005 |
 | 006 | Startzustand nach Regel 15: Heimatregion, Startlinie, Startschiff, Zuteilung | Integration | Complete | ADR-0005, ADR-0001 |
 | 007 | Kommando `region_erschliessen` und Erschließung im Zustand | Logic | Complete | ADR-0005, ADR-0002 |
-| 008 | Kommando `linie_kaufen` mit Kaufpreis in den Nutzdaten | Logic | Ready | ADR-0005, ADR-0001, ADR-0002 |
+| 008 | Kommando `linie_kaufen` mit Kaufpreis in den Nutzdaten | Logic | Complete | ADR-0005, ADR-0001, ADR-0002 |
 | 009 | Kommando `kai_kaufen` mit Zielzahl, Kaufpreis und ohne Rückbau | Logic | Ready | ADR-0005 |
 | 010 | Lesesicht `investitionen` und Vorprüfung `kauf_vorpruefen` | Logic | Ready | ADR-0005 |
 | 011 | Kommandoregistrierung, Eingriffs-IDs und Kontingent `investitionen_nachweis_max` | Integration | Ready | ADR-0001, ADR-0005, ADR-0006 |

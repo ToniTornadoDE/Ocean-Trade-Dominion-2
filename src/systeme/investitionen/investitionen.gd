@@ -1,10 +1,10 @@
 ## Modulhülle von Investitionen und Netzstile (Story 001, GDD Regeln 15 und 18; ADR-0005 §1, §2, §6).
 ##
 ## Sitzt in der Systemordnung an der Stelle `investitionen`. Der Zustand ist je Besitzer die aufsteigend
-## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Kaufkommandos,
-## Startbesitz (Heimatregion, Linie, Schiff) und Lesesicht sind spätere Stories. Ab Story 005 besitzt die Hülle
-## `schiff_kaufen`, ab Story 007 auch `region_erschliessen` (Ziel ist der eigene Zustand) und verkettet Prüfung und
-## Wirkung über den [InvestitionenKauf]-Rahmen; die übrigen Kaufkommandos folgen mit den Stories 008 und 009. Ereignisarten
+## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Die
+## Lesesicht ist eine spätere Story. Die Hülle besitzt `schiff_kaufen` (Story 005), `region_erschliessen` (Story 007,
+## Ziel ist der eigene Zustand) und `linie_kaufen` (Story 008, Ziel ist Liniennetz) und verkettet Prüfung und Wirkung über
+## den [InvestitionenKauf]-Rahmen; `kai_kaufen` folgt mit Story 009. Den Startbesitz legt Story 006 an. Ereignisarten
 ## hat sie keine.
 ## Format v1, Feldreihenfolge: Anzahl der Besitzer, dann je Besitzer (aufsteigend): Besitzer, Anzahl der
 ## Regionen, die Regionskennungen (aufsteigend, ohne Doppelte).
@@ -40,6 +40,18 @@ const ART_REGION_ERSCHLIESSEN: StringName = &"region_erschliessen"
 const NUTZ_REGION: String = "region"
 ## Kaufart `region` im Argument `art` von `kauf_buchen` (GDD Regel 3; Reihenfolge schiff 0, linie 1, kai 2, region 3).
 const KAUFART_REGION: int = 3
+## Kommandoart `linie_kaufen` (GDD Kommandotabelle; Eingriffs-ID über `eingriff_anfordern`, eine `quelle`).
+const ART_LINIE_KAUFEN: StringName = &"linie_kaufen"
+## Nutzdaten-Schlüssel: Hafenfolge (Liste von Ganzzahlen) von `linie_kaufen`.
+const NUTZ_HAEFEN: String = "haefen"
+## Nutzdaten-Schlüssel: Taktstufe (Ganzzahl) von `linie_kaufen`.
+const NUTZ_STUFE: String = "stufe"
+## Nutzdaten-Schlüssel: Kaufpreis (Ganzzahl) von `linie_kaufen`; der Preis, den der Nachweis ablegt (ADR-0005 §4).
+const NUTZ_KAUFPREIS: String = "kaufpreis"
+## Kaufart `linie` im Argument `art` von `kauf_buchen` (Reihenfolge schiff 0, linie 1, kai 2, region 3).
+const KAUFART_LINIE: int = 1
+## Grund: Der Kaufpreis in den Nutzdaten weicht von `kaufpreis_von(linie)` ab (GDD Kommandotabelle).
+const GRUND_PREIS_ABWEICHEND: StringName = &"preis_abweichend"
 ## Grund: Die Region steht nicht in den Weltdaten.
 const GRUND_REGION_UNBEKANNT: StringName = &"region_unbekannt"
 ## Grund: Der Besitzer hat die Region schon erschlossen.
@@ -194,27 +206,37 @@ func ereignisarten() -> Array[StringName]:
 	return []
 
 
-## Holt die [WirtschaftApi] und die [SchiffeApi] (ADR-0005 §8, Matrix `investitionen>wirtschaft` und
-## `investitionen>schiffe`) und baut den Kaufrahmen. Der Kern ruft den Hook auch an Fork-Kopien auf. Liefert das Register
-## eine der APIs nicht, bleibt der Rahmen aus; der Kern lässt den Start dann scheitern.
+## Holt die [WirtschaftApi], die [SchiffeApi] und die [LiniennetzApi] (ADR-0005 §8, Matrix `investitionen>wirtschaft`,
+## `investitionen>schiffe` und `investitionen>liniennetz`) und baut den Kaufrahmen. Der Kern ruft den Hook auch an
+## Fork-Kopien auf. Liefert das Register eine der APIs nicht, bleibt der Rahmen aus; der Kern lässt den Start dann
+## scheitern (ADR-0005 §1, Nachtrag 2026-12-16).
 func apis_verdrahten(register: ApiRegister) -> void:
 	var wirtschaft: WirtschaftApi = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
 	var schiffe: SchiffeApi = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
-	_liniennetz = register.api_wenn_angemeldet(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
+	_liniennetz = register.api(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
 	_schiffe = schiffe
-	if wirtschaft == null or schiffe == null:
-		push_warning("Investitionen: WirtschaftApi oder SchiffeApi fehlt im Register: %s" % register.fehler())
+	if wirtschaft == null or schiffe == null or _liniennetz == null:
+		push_warning("Investitionen: WirtschaftApi, SchiffeApi oder LiniennetzApi fehlt im Register: %s" % register.fehler())
 		return
 	if _welt == null:
 		push_warning("Investitionen: ohne Weltdaten gibt es keinen Schiffspreis; jeder Schiffskauf lautet klasse_unbekannt")
 	var arten: Array[InvestitionenKauf.Kaufart] = [InvestitionenKauf.SchiffKaufen.new(schiffe, _welt),
+			LinieKaufen.new(_liniennetz, _regeldaten),
 			RegionErschliessen.new(_welt, regionen, naechster_regionspreis, _region_eintragen)]
 	_kauf = InvestitionenKauf.new(wirtschaft, arten)
 
 
-## `schiff_kaufen` und `region_erschliessen`; die übrigen Kaufkommandos folgen mit den Stories 008 und 009.
+## `schiff_kaufen`, `linie_kaufen` und `region_erschliessen`; `kai_kaufen` folgt mit Story 009.
 func kommandoarten() -> Array[StringName]:
-	return [InvestitionenKauf.ART_SCHIFF_KAUFEN, ART_REGION_ERSCHLIESSEN]
+	return [InvestitionenKauf.ART_SCHIFF_KAUFEN, ART_LINIE_KAUFEN, ART_REGION_ERSCHLIESSEN]
+
+
+## Nutzdaten eines `linie_kaufen` samt der Anforderung einer `quelle` (ein neues Stammobjekt). Die Eingriffs-ID fordert der
+## Sender zusätzlich über [constant KommandoDienst.NUTZ_EINGRIFF] an (nur Spielerkommandos). [param kaufpreis] ist der Preis,
+## den der Sender dem Spieler gezeigt hat; er steht in den Nutzdaten, damit das Journal nie einen anderen bucht.
+static func linie_nutzdaten(haefen: Array, stufe: int, kaufpreis: int) -> Dictionary:
+	return {NUTZ_HAEFEN: haefen.duplicate(), NUTZ_STUFE: stufe, NUTZ_KAUFPREIS: kaufpreis,
+			InvestitionenKauf.NUTZ_STAMM_NEU: 1}
 
 
 ## Prüft [param kommando] wirkungsfrei mit der Kette des Kaufrahmens: eigene Nutzdaten, Zielsystem, Kasse; der erste
@@ -264,8 +286,6 @@ func startzustand_anlegen(gruendung: Gruendung, lesesichten: LesesichtRegister) 
 	_regionen.clear()
 	var aufbau: bool = _regeldaten != null and _welt != null and _liniennetz != null and _schiffe != null \
 			and gruendung != null and lesesichten != null
-	if not aufbau and _regeldaten != null and _welt != null and _liniennetz == null:
-		push_warning("Investitionen: ohne LiniennetzApi gibt es keinen Startzustand nach Regel 15 (nur leere Regionslisten)")
 	var geordnet: Array[int] = []
 	for b: int in _besitzer_der_gruendung:
 		if b >= 1 and not geordnet.has(b):
@@ -396,3 +416,68 @@ class RegionErschliessen:
 
 	func _region(kommando: Kommando) -> int:
 		return kommando.nutzdaten.get(NUTZ_REGION, 0) as int
+
+
+## `linie_kaufen(haefen, stufe, kaufpreis)`: Teilprüfung `linie_anlegen_pruefen` von Liniennetz mit deren Gründen, dann
+## `preis_abweichend` (Kaufpreis der Nutzdaten ungleich `kaufpreis_von(linie)`), dann `kauf_pruefen` im Rahmen. Wirkung:
+## `kauf_buchen(linie)` mit dem Preis aus den Nutzdaten, danach die Teilwirkung `linie_anlegen` mit der vorgemerkten `quelle`
+## und der Sekunde des Kommandos. „Erschlossen“ prüft das Kommando nicht (GDD Regel 11). Die Eingriffs-ID speichert die
+## Kaufart nicht; sie steht nur im Kommando.
+class LinieKaufen:
+	extends InvestitionenKauf.Kaufart
+
+	var _liniennetz: LiniennetzApi
+	var _regeldaten: InvestitionenRegeldaten
+
+	## [param liniennetz] ist die Schnittstelle von Liniennetz und Takt, [param regeldaten] liefert `linie_preis`
+	## (null: kein Preis, jede Linie lautet `preis_abweichend`).
+	func _init(liniennetz: LiniennetzApi, regeldaten: InvestitionenRegeldaten) -> void:
+		_liniennetz = liniennetz
+		_regeldaten = regeldaten
+
+	func kommandoart() -> StringName:
+		return ART_LINIE_KAUFEN
+
+	func nutzdaten_grund(kommando: Kommando) -> StringName:
+		var folge: Variant = kommando.nutzdaten.get(NUTZ_HAEFEN)
+		if not (folge is Array):
+			return InvestitionenKauf.GRUND_NUTZDATEN
+		for hafen: Variant in folge as Array:
+			if typeof(hafen) != TYPE_INT:
+				return InvestitionenKauf.GRUND_NUTZDATEN
+		if typeof(kommando.nutzdaten.get(NUTZ_STUFE)) != TYPE_INT \
+				or typeof(kommando.nutzdaten.get(NUTZ_KAUFPREIS)) != TYPE_INT:
+			return InvestitionenKauf.GRUND_NUTZDATEN
+		return &""
+
+	func ziel_grund(kommando: Kommando) -> StringName:
+		var ergebnis: PruefErgebnis = _liniennetz.linie_anlegen_pruefen(kommando.besitzer, _haefen(kommando), _stufe(kommando))
+		return &"" if ergebnis.angenommen else ergebnis.grund
+
+	func preis(kommando: Kommando) -> int:
+		if _regeldaten == null:
+			return InvestitionenFormeln.PREIS_UNGUELTIG
+		var soll: int = InvestitionenFormeln.kaufpreis_linie(_regeldaten)
+		if kommando.nutzdaten.get(NUTZ_KAUFPREIS, 0) as int != soll:
+			return InvestitionenFormeln.PREIS_UNGUELTIG
+		return soll
+
+	func preis_grund() -> StringName:
+		return GRUND_REGELDATEN_FEHLEN if _regeldaten == null else GRUND_PREIS_ABWEICHEND
+
+	func kaufart() -> int:
+		return KAUFART_LINIE
+
+	func braucht_quelle() -> bool:
+		return true
+
+	func teilwirkung(kommando: Kommando, quelle: int) -> void:
+		_liniennetz.linie_anlegen(quelle, kommando.besitzer, _haefen(kommando), _stufe(kommando), kommando.zeitstempel)
+
+	func _haefen(kommando: Kommando) -> Array[int]:
+		var liste: Array[int] = []
+		liste.assign(kommando.nutzdaten.get(NUTZ_HAEFEN, []) as Array)
+		return liste
+
+	func _stufe(kommando: Kommando) -> int:
+		return kommando.nutzdaten.get(NUTZ_STUFE, 0) as int

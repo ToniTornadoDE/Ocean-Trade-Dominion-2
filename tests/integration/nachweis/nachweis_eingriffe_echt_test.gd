@@ -3,9 +3,8 @@
 ## und Speicher sind Fakes. Der echte [Nachweis] hängt vor der ersten Maschine am Kern, wie es der Host tut.
 ##
 ## Geprüft ist der Teil, den die Produktion heute trägt: `schiff_kaufen` (ID 0), `takt_setzen` (ID ≠ 0) und ein
-## KI-Kommando. Die Arten `region_erschliessen`, `kai_kaufen` und `linie_kaufen` hat noch kein System als
-## Kommandoart (Investitionen Stories 007, 008, 009 und 011); die letzten Tests belegen, dass der Kern sie heute
-## als unbekannt ablehnt. Sobald die Arten da sind, fehlen AC-1 (kai_kaufen) und AC-2 (Erschließung) noch.
+## KI-Kommando. Die Art `kai_kaufen` hat noch kein System als Kommandoart (Investitionen Stories 009 und 011);
+## der letzte Test belegt, dass der Kern sie heute als unbekannt ablehnt. Sobald sie da ist, fehlt AC-1 (kai_kaufen) noch.
 extends GdUnitTestSuite
 
 const SPIELER: int = 1
@@ -99,10 +98,10 @@ func test_ac1_ein_eingriff_legt_eintrag_und_auftrag_an() -> void:
 	assert_int(offen[0].eingriff_id).is_equal(takt.eingriff_id)
 
 
-# Blocker: Die Arten fehlen als Kommandoart (Investitionen Stories 007, 008, 009, 011). Der Test belegt die Lücke und
-# schlägt fehl, sobald eine Art ankommt; dann gehört der Fall in AC-1 und AC-2.
-func test_ac1_blocker_kai_kaufen_und_linie_kaufen_sind_noch_unbekannt() -> void:
-	for art: StringName in [&"kai_kaufen", &"linie_kaufen"]:
+# Blocker: `kai_kaufen` fehlt als Kommandoart (Investitionen Stories 009, 011). Der Test belegt die Lücke und
+# schlägt fehl, sobald die Art ankommt; dann gehört der Fall in AC-1.
+func test_ac1_blocker_kai_kaufen_ist_noch_unbekannt() -> void:
+	for art: StringName in [&"kai_kaufen"]:
 		var e: PruefErgebnis = _senden(art, {}, true)
 		assert_bool(e.angenommen).is_false()
 		assert_str(String(e.grund)).is_equal(String(KommandoDienst.GRUND_ART_UNBEKANNT))

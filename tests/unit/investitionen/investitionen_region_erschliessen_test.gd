@@ -68,7 +68,7 @@ func _grund(region: Variant, besitzer: int = 1) -> String:
 # --- Hülle ---
 
 func test_kommandoarten_melden_region_erschliessen_an() -> void:
-	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"region_erschliessen"])
+	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"linie_kaufen", &"region_erschliessen"])
 
 
 # --- AC-17 ---
@@ -110,6 +110,7 @@ func test_ac17_kein_kommando_nimmt_eine_erschliessung_zurueck() -> void:
 	# Gültige Nutzdaten je Kommandoart: keine Anwendung senkt die Zahl der Erschließungen.
 	var nutzdaten: Dictionary = {
 		&"schiff_kaufen": InvestitionenKauf.schiff_nutzdaten(1, Szenario.KLASSE_K),
+		&"linie_kaufen": Investitionen.linie_nutzdaten([1, 2], 0, 2_000_000),
 		&"region_erschliessen": {Szenario.NUTZ_REGION: 3},
 	}
 	for art: StringName in _huelle.kommandoarten():

@@ -36,8 +36,8 @@ func _kauf(hafen: int, klasse: int, besitzer: int = 1, mit_quelle: bool = true) 
 # --- Hülle ---
 
 func test_huelle_meldet_schiff_kaufen_an_und_lehnt_fremde_art_ab() -> void:
-	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"region_erschliessen"])
-	var fremd: Kommando = Szenario.kommando(1, 1, &"linie_kaufen", {})
+	assert_array(_huelle.kommandoarten()).is_equal([&"schiff_kaufen", &"linie_kaufen", &"region_erschliessen"])
+	var fremd: Kommando = Szenario.kommando(1, 1, &"kai_kaufen", {})
 	assert_str(String(_huelle.kommando_pruefen(fremd).grund)).is_equal("unbekannte_art")
 
 
@@ -184,6 +184,7 @@ func test_buchung_scheitert_zaehlt_nur_beim_spieler() -> void:
 	var register: ApiRegister = ApiRegister.new(&"investitionen", {
 		ApiRegister.angebot_schluessel(&"wirtschaft", &"WirtschaftApi"): bruch,
 		ApiRegister.angebot_schluessel(&"schiffe", &"SchiffeApi"): _g.schiffe,
+		ApiRegister.angebot_schluessel(&"liniennetz", &"LiniennetzApi"): _g.liniennetz.api,
 	})
 	huelle.apis_verdrahten(register)
 	huelle.kommando_anwenden(_kauf(1, K, 2))
