@@ -25,6 +25,8 @@ const NAME_LAENGE_LADEN_MAX: int = 32
 ## Rückfall der Hausfarbe, wenn Schlüssel, Eintrag oder Datei fehlen (ADR-0004 §4, GDD Regel 10: Minze). Er gehört
 ## diesem System; der Hex-Wert entsteht nur beim Lesen und geht nie in Zustand, Prüfsumme oder Zwischenstand ein.
 const HAUSFARBE_RUECKFALL_HEX: String = "#40D0B0"
+## Schlüssel der Hausfarbe Minze: der Rückfall und die Vorwahl des Gründungsblatts (GDD Regel 2; ADR-0014 Entscheidung 1).
+const HAUSFARBE_RUECKFALL_SCHLUESSEL: StringName = &"minze"
 ## Grund der Ablehnung jedes Kommandos.
 const GRUND_UNBEKANNTE_ART: StringName = &"unbekannte_art"
 
