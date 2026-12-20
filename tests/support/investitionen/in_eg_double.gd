@@ -22,6 +22,12 @@ func kais_von(hafen: int) -> int:
 	return kais.get(hafen, 1)
 
 
+## Zuwachs `zahl − aktuell` für `kai_kaufen` (Story 009): [method kais_von] des Hafens, unabhängig vom Besitzer.
+func kais_setzen_zuwachs(besitzer: int, hafen: int, zahl: int) -> int:
+	protokoll.eintragen(&"kais_setzen_zuwachs", [besitzer, hafen, zahl])
+	return zahl - kais_von(hafen)
+
+
 func kai_anfragen(_schiff: int, _hafen: int) -> Antwort:
 	return Antwort.AM_KAI
 

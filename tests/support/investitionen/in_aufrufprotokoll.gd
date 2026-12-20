@@ -19,7 +19,7 @@ const ERLAUBT_INVESTITIONEN: Array[StringName] = [
 	&"kauf_pruefen", &"kauf_buchen",
 	&"schiff_anlegen_pruefen", &"schiff_anlegen", &"startzuteilung_setzen",
 	&"linie_anlegen_pruefen", &"linie_anlegen",
-	&"kais_setzen_pruefen", &"kais_setzen",
+	&"kais_setzen_pruefen", &"kais_setzen_zuwachs", &"kais_setzen",
 ]
 
 ## Alle Aufrufe in der Reihenfolge des Auftretens.

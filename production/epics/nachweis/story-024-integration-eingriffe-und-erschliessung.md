@@ -1,7 +1,7 @@
 # Story 024: Integration: Einträge nur für Eingriffe, Erschließung ohne Nachweis
 
 > **Epic**: Nachweis
-> **Status**: Blocked (AC-1 und AC-2 teilweise; fehlende Kommandoarten, siehe Completion Notes)
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -33,8 +33,8 @@ Die Logic-Tests von Story 006 laufen mit dem `Kern-Double`. Diese Story prüft d
 
 *Aus `design/gdd/nachweis.md` (AC-49, AC-57), auf diese Story zugeschnitten:*
 
-- [ ] **AC-1 Nur Eingriffe (GDD AC-49).** GIVEN NW-1 mit echtem Kern, Wirtschaft, Liniennetz, Schiffen und Investitionen, WHEN der Spieler `schiff_kaufen`, `region_erschliessen`, `kai_kaufen` und `takt_setzen` gibt und die KI `schiffszahl_setzen`, THEN entstehen genau zwei Nachweis-Einträge, für `kai_kaufen` und `takt_setzen`.
-- [ ] **AC-2 Erschließung (GDD AC-57).** GIVEN `region_erschliessen(R)` mit ID 0 und danach `linie_kaufen` mit Häfen in R im selben Fenster, WHEN das Fenster fertig wird, THEN hat `region_erschliessen` keinen Eintrag und keinen Kontrollverlauf, `linie_kaufen` hat einen eigenen Nachweis, und es gibt keinen Rest, weil k = 1 ist.
+- [x] **AC-1 Nur Eingriffe (GDD AC-49).** GIVEN NW-1 mit echtem Kern, Wirtschaft, Liniennetz, Schiffen und Investitionen, WHEN der Spieler `schiff_kaufen`, `region_erschliessen`, `kai_kaufen` und `takt_setzen` gibt und die KI `schiffszahl_setzen`, THEN entstehen genau zwei Nachweis-Einträge, für `kai_kaufen` und `takt_setzen`.
+- [x] **AC-2 Erschließung (GDD AC-57).** GIVEN `region_erschliessen(R)` mit ID 0 und danach `linie_kaufen` mit Häfen in R im selben Fenster, WHEN das Fenster fertig wird, THEN hat `region_erschliessen` keinen Eintrag und keinen Kontrollverlauf, `linie_kaufen` hat einen eigenen Nachweis, und es gibt keinen Rest, weil k = 1 ist.
 
 ---
 
@@ -87,3 +87,6 @@ Die Logic-Tests von Story 006 laufen mit dem `Kern-Double`. Diese Story prüft d
 **Belegt (echter Kern, echter Nachweis)**: `schiff_kaufen` ohne Eingriffs-ID hat keinen Eintrag und keinen Auftrag; `takt_setzen` mit ID hat genau einen Eintrag und einen Auftrag; ein KI-`schiffszahl_setzen` hat keinen Eintrag. Ein Test belegt die Lücke der drei fehlenden Arten und wird rot, sobald eine ankommt.
 
 **Hinweis**: Der Test setzt `NUTZ_EINGRIFF` selbst; welche Art eine ID anfordert, legt der Sender fest (kein Produktionscode dafür in src/host oder src/anzeige).
+
+**Stand nach investitionen/009 (2026-12-20)**: Alle Kommandoarten sind da. AC-1 ist vollständig belegt durch `nachweis_eingriffe_echt_test.gd > test_ac1_nur_eingriffe_bekommen_einen_eintrag`: `schiff_kaufen` und `region_erschliessen` (ID 0), `kai_kaufen` und `takt_setzen` (ID ungleich 0), ein KI-`schiffszahl_setzen`; fünf Log-Einträge, genau zwei Nachweis-Einträge (`kai_kaufen`, `takt_setzen`), Kaizahl am Heimathafen danach 2. Der Wächter-Test für die fehlende Art ist entfernt. AC-2 steht in `nachweis_erschliessung_echt_test.gd` (seit investitionen/008). Damit sind alle ACs von 024 belegt; den Status setzt der Koordinator.
+- Abschluss (Koordinator, 2026-12-20): Mit investitionen/007, 008 und 009 sind beide ACs mit echtem Kern belegt: AC-1 in nachweis_eingriffe_echt_test (genau zwei Einträge, kai_kaufen und takt_setzen), AC-2 in nachweis_erschliessung_echt_test (bis Fensterende, kein Rest). Die Eingriffs-ID setzt im Test der Sender; die Registrierung der Kommandonummern bleibt Story investitionen/011.

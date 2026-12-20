@@ -4,7 +4,7 @@
 ## sortierte Liste der erschlossenen Regionen (GDD Regel 18); die Hülle legt sie leer an. Die
 ## Lesesicht ist eine spätere Story. Die Hülle besitzt `schiff_kaufen` (Story 005), `region_erschliessen` (Story 007,
 ## Ziel ist der eigene Zustand) und `linie_kaufen` (Story 008, Ziel ist Liniennetz) und verkettet Prüfung und Wirkung über
-## den [InvestitionenKauf]-Rahmen; `kai_kaufen` folgt mit Story 009. Den Startbesitz legt Story 006 an. Ereignisarten
+## den [InvestitionenKauf]-Rahmen; `kai_kaufen` (Story 009, Ziel ist Engpass). Den Startbesitz legt Story 006 an. Ereignisarten
 ## hat sie keine.
 ## Format v1, Feldreihenfolge: Anzahl der Besitzer, dann je Besitzer (aufsteigend): Besitzer, Anzahl der
 ## Regionen, die Regionskennungen (aufsteigend, ohne Doppelte).
@@ -50,6 +50,18 @@ const NUTZ_STUFE: String = "stufe"
 const NUTZ_KAUFPREIS: String = "kaufpreis"
 ## Kaufart `linie` im Argument `art` von `kauf_buchen` (Reihenfolge schiff 0, linie 1, kai 2, region 3).
 const KAUFART_LINIE: int = 1
+## Kommandoart `kai_kaufen` (GDD Kommandotabelle; Eingriffs-ID über den Sender, keine `quelle`).
+const ART_KAI_KAUFEN: StringName = &"kai_kaufen"
+## Nutzdaten-Schlüssel: Hafen (Ganzzahl) von `kai_kaufen`; derselbe Schlüssel wie bei `schiff_kaufen`.
+const NUTZ_HAFEN: String = InvestitionenKauf.NUTZ_HAFEN
+## Nutzdaten-Schlüssel: neue absolute Kaizahl (Ganzzahl) von `kai_kaufen`.
+const NUTZ_ZAHL: String = "zahl"
+## Kaufart `kai` im Argument `art` von `kauf_buchen` (Reihenfolge schiff 0, linie 1, kai 2, region 3).
+const KAUFART_KAI: int = 2
+## Grund: Die Zielzahl liegt nicht über der aktuellen Kaizahl (Kais werden nie zurückgebaut, GDD Regel 7).
+const GRUND_KEIN_RUECKBAU: StringName = &"kein_rueckbau"
+## Grund von Engpass: Der Hafen steht nicht in den Weltdaten; geht `kein_rueckbau` voran.
+const GRUND_HAFEN_UNBEKANNT: StringName = &"hafen_unbekannt"
 ## Grund: Der Kaufpreis in den Nutzdaten weicht von `kaufpreis_von(linie)` ab (GDD Kommandotabelle).
 const GRUND_PREIS_ABWEICHEND: StringName = &"preis_abweichend"
 ## Grund: Die Region steht nicht in den Weltdaten.
@@ -214,21 +226,22 @@ func apis_verdrahten(register: ApiRegister) -> void:
 	var wirtschaft: WirtschaftApi = register.api(&"wirtschaft", &"WirtschaftApi") as WirtschaftApi
 	var schiffe: SchiffeApi = register.api(&"schiffe", &"SchiffeApi") as SchiffeApi
 	_liniennetz = register.api(&"liniennetz", &"LiniennetzApi") as LiniennetzApi
+	var engpass: EngpassApi = register.api(&"engpass", &"EngpassApi") as EngpassApi
 	_schiffe = schiffe
-	if wirtschaft == null or schiffe == null or _liniennetz == null:
-		push_warning("Investitionen: WirtschaftApi, SchiffeApi oder LiniennetzApi fehlt im Register: %s" % register.fehler())
+	if wirtschaft == null or schiffe == null or _liniennetz == null or engpass == null:
+		push_warning("Investitionen: WirtschaftApi, SchiffeApi, LiniennetzApi oder EngpassApi fehlt im Register: %s" % register.fehler())
 		return
 	if _welt == null:
 		push_warning("Investitionen: ohne Weltdaten gibt es keinen Schiffspreis; jeder Schiffskauf lautet klasse_unbekannt")
 	var arten: Array[InvestitionenKauf.Kaufart] = [InvestitionenKauf.SchiffKaufen.new(schiffe, _welt),
-			LinieKaufen.new(_liniennetz, _regeldaten),
+			LinieKaufen.new(_liniennetz, _regeldaten), KaiKaufen.new(engpass, _regeldaten),
 			RegionErschliessen.new(_welt, regionen, naechster_regionspreis, _region_eintragen)]
 	_kauf = InvestitionenKauf.new(wirtschaft, arten)
 
 
-## `schiff_kaufen`, `linie_kaufen` und `region_erschliessen`; `kai_kaufen` folgt mit Story 009.
+## `schiff_kaufen`, `linie_kaufen`, `region_erschliessen` und `kai_kaufen`.
 func kommandoarten() -> Array[StringName]:
-	return [InvestitionenKauf.ART_SCHIFF_KAUFEN, ART_LINIE_KAUFEN, ART_REGION_ERSCHLIESSEN]
+	return [InvestitionenKauf.ART_SCHIFF_KAUFEN, ART_LINIE_KAUFEN, ART_REGION_ERSCHLIESSEN, ART_KAI_KAUFEN]
 
 
 ## Nutzdaten eines `linie_kaufen` samt der Anforderung einer `quelle` (ein neues Stammobjekt). Die Eingriffs-ID fordert der
@@ -237,6 +250,12 @@ func kommandoarten() -> Array[StringName]:
 static func linie_nutzdaten(haefen: Array, stufe: int, kaufpreis: int) -> Dictionary:
 	return {NUTZ_HAEFEN: haefen.duplicate(), NUTZ_STUFE: stufe, NUTZ_KAUFPREIS: kaufpreis,
 			InvestitionenKauf.NUTZ_STAMM_NEU: 1}
+
+
+## Nutzdaten eines `kai_kaufen`: Hafen, neue absolute Kaizahl und der Kaufpreis, den der Sender dem Spieler gezeigt hat. Es gibt
+## keine Anforderung einer `quelle` (kein Stammobjekt); die Eingriffs-ID fordert der Sender über [constant KommandoDienst.NUTZ_EINGRIFF].
+static func kai_nutzdaten(hafen: int, zahl: int, kaufpreis: int) -> Dictionary:
+	return {NUTZ_HAFEN: hafen, NUTZ_ZAHL: zahl, NUTZ_KAUFPREIS: kaufpreis}
 
 
 ## Prüft [param kommando] wirkungsfrei mit der Kette des Kaufrahmens: eigene Nutzdaten, Zielsystem, Kasse; der erste
@@ -458,7 +477,7 @@ class LinieKaufen:
 		if _regeldaten == null:
 			return InvestitionenFormeln.PREIS_UNGUELTIG
 		var soll: int = InvestitionenFormeln.kaufpreis_linie(_regeldaten)
-		if kommando.nutzdaten.get(NUTZ_KAUFPREIS, 0) as int != soll:
+		if (kommando.nutzdaten.get(NUTZ_KAUFPREIS, 0) as int) != soll:
 			return InvestitionenFormeln.PREIS_UNGUELTIG
 		return soll
 
@@ -481,3 +500,65 @@ class LinieKaufen:
 
 	func _stufe(kommando: Kommando) -> int:
 		return kommando.nutzdaten.get(NUTZ_STUFE, 0) as int
+
+
+## `kai_kaufen(hafen, zahl, kaufpreis)`: `zahl` ist die neue absolute Kaizahl. Prüfreihenfolge: `hafen_unbekannt` von Engpass,
+## `kein_rueckbau` (Zahl nicht über der aktuellen), die übrigen Gründe von `kais_setzen_pruefen` (`kais_ungueltig`;
+## `kais_unveraendert` bleibt durch `kein_rueckbau` verdeckt), `preis_abweichend` (Kaufpreis ungleich `kai_preis · (zahl − aktuell)`),
+## dann `kauf_pruefen` im Rahmen. Wirkung: `kauf_buchen(kai)`, danach `kais_setzen`. Keine `quelle`; die Kaizahl liest das System
+## über [method EngpassApi.kais_setzen_zuwachs] (Teil der Teilprüfung von `kais_setzen`, Matrixzeile `investitionen>engpass`).
+class KaiKaufen:
+	extends InvestitionenKauf.Kaufart
+
+	var _engpass: EngpassApi
+	var _regeldaten: InvestitionenRegeldaten
+
+	## [param engpass] ist die Schnittstelle von Engpass und Grundsätze, [param regeldaten] liefert `kai_preis`
+	## (null: kein Preis, jedes Kommando lautet `regeldaten_fehlen`).
+	func _init(engpass: EngpassApi, regeldaten: InvestitionenRegeldaten) -> void:
+		_engpass = engpass
+		_regeldaten = regeldaten
+
+	func kommandoart() -> StringName:
+		return ART_KAI_KAUFEN
+
+	func nutzdaten_grund(kommando: Kommando) -> StringName:
+		for schluessel: String in [NUTZ_HAFEN, NUTZ_ZAHL, NUTZ_KAUFPREIS]:
+			if typeof(kommando.nutzdaten.get(schluessel)) != TYPE_INT:
+				return InvestitionenKauf.GRUND_NUTZDATEN
+		return &""
+
+	func ziel_grund(kommando: Kommando) -> StringName:
+		var ergebnis: PruefErgebnis = _engpass.kais_setzen_pruefen(kommando.besitzer, _hafen(kommando), _zahl(kommando))
+		if not ergebnis.angenommen and ergebnis.grund == GRUND_HAFEN_UNBEKANNT:
+			return ergebnis.grund
+		if _zuwachs(kommando) <= 0:
+			return GRUND_KEIN_RUECKBAU
+		return &"" if ergebnis.angenommen else ergebnis.grund
+
+	func preis(kommando: Kommando) -> int:
+		if _regeldaten == null:
+			return InvestitionenFormeln.PREIS_UNGUELTIG
+		var soll: int = InvestitionenFormeln.kaufpreis_kai(_regeldaten, 0, _zuwachs(kommando))
+		var genannt: int = kommando.nutzdaten.get(NUTZ_KAUFPREIS, 0) as int
+		if soll == InvestitionenFormeln.PREIS_UNGUELTIG or genannt != soll:
+			return InvestitionenFormeln.PREIS_UNGUELTIG
+		return soll
+
+	func preis_grund() -> StringName:
+		return GRUND_REGELDATEN_FEHLEN if _regeldaten == null else GRUND_PREIS_ABWEICHEND
+
+	func kaufart() -> int:
+		return KAUFART_KAI
+
+	func teilwirkung(kommando: Kommando, _quelle: int) -> void:
+		_engpass.kais_setzen(kommando.besitzer, _hafen(kommando), _zahl(kommando))
+
+	func _hafen(kommando: Kommando) -> int:
+		return kommando.nutzdaten.get(NUTZ_HAFEN, 0) as int
+
+	func _zahl(kommando: Kommando) -> int:
+		return kommando.nutzdaten.get(NUTZ_ZAHL, 0) as int
+
+	func _zuwachs(kommando: Kommando) -> int:
+		return _engpass.kais_setzen_zuwachs(kommando.besitzer, _hafen(kommando), _zahl(kommando))

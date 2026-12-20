@@ -902,6 +902,10 @@ class Aufrufe:
 		_haus.kais_setzen(besitzer, hafen, zahl)
 
 
+	func kais_setzen_zuwachs(besitzer: int, hafen: int, zahl: int) -> int:
+		return zahl - _haus.kais_von(besitzer, hafen)
+
+
 	func lade_regeln(besitzer: int, hafen: int) -> LadeRegeln:
 		return _haus.lade_regeln(besitzer, hafen)
 

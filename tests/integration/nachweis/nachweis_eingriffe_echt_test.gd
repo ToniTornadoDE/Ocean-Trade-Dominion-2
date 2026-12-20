@@ -2,9 +2,9 @@
 ## TR-nachweis-001). Kern, Wirtschaft, Liniennetz, Schiffe und Investitionen sind echt ([EchterKernAufbau]); Uhr, Scheibe
 ## und Speicher sind Fakes. Der echte [Nachweis] hängt vor der ersten Maschine am Kern, wie es der Host tut.
 ##
-## Geprüft ist der Teil, den die Produktion heute trägt: `schiff_kaufen` (ID 0), `takt_setzen` (ID ≠ 0) und ein
-## KI-Kommando. Die Art `kai_kaufen` hat noch kein System als Kommandoart (Investitionen Stories 009 und 011);
-## der letzte Test belegt, dass der Kern sie heute als unbekannt ablehnt. Sobald sie da ist, fehlt AC-1 (kai_kaufen) noch.
+## Geprüft ist AC-1 vollständig: `schiff_kaufen` (ID 0), `region_erschliessen` (ID 0), `kai_kaufen` (ID ≠ 0), `takt_setzen`
+## (ID ≠ 0) und ein KI-Kommando; genau `kai_kaufen` und `takt_setzen` bekommen einen Eintrag. AC-2 steht in
+## `nachweis_erschliessung_echt_test.gd`.
 extends GdUnitTestSuite
 
 const SPIELER: int = 1
@@ -14,6 +14,8 @@ const KLASSE: int = 1
 const STUFE: int = 2
 const KI_LINIE: int = 2
 const KI_HAEFEN: Array[int] = [5, 6]
+## Region 2 (Weltdaten: Häfen 3 und 4) für `region_erschliessen`.
+const REGION: int = 2
 
 var _a: EchterKernAufbau
 var _nachweis: Nachweis
@@ -53,9 +55,20 @@ func _angenommen(e: PruefErgebnis) -> PruefErgebnis:
 	return e
 
 
+func _kai_nutzdaten() -> Dictionary:
+	var inv: Investitionen = _a.system(&"investitionen") as Investitionen
+	var engpass: Engpass = _a.system(&"engpass") as Engpass
+	var hafen: int = EchterKernAufbau.HEIMATHAFEN
+	var zahl: int = engpass.kais_von(SPIELER, hafen) + 1
+	return Investitionen.kai_nutzdaten(hafen, zahl, inv.regeldaten().kai_preis())
+
+
 func test_ac1_nur_eingriffe_bekommen_einen_eintrag() -> void:
 	var kauf: PruefErgebnis = _angenommen(_senden(&"schiff_kaufen",
 			{"hafen": EchterKernAufbau.HEIMATHAFEN, "klasse": KLASSE}, false))
+	var region: PruefErgebnis = _angenommen(_senden(&"region_erschliessen", {"region": REGION}, false))
+	var kai: PruefErgebnis = _angenommen(_senden(&"kai_kaufen", _kai_nutzdaten(), true))
+	assert_int((_a.system(&"engpass") as Engpass).kais_von(SPIELER, EchterKernAufbau.HEIMATHAFEN)).is_equal(2)
 	var takt: PruefErgebnis = _angenommen(_senden(Liniennetz.ART_TAKT_SETZEN,
 			{Liniennetz.NUTZ_LINIE: EchterKernAufbau.LINIE, Liniennetz.NUTZ_STUFE: STUFE}, true))
 	# KI: schiffszahl_setzen auf eigener Linie, ohne Zwischenstand und ohne Nachweis.
@@ -71,14 +84,21 @@ func test_ac1_nur_eingriffe_bekommen_einen_eintrag() -> void:
 	assert_str(String(ki_e.grund)).is_equal("")
 	assert_bool(ki_e.angenommen).is_true()
 	assert_int(kauf.eingriff_id).is_equal(Kennungen.KEIN_EINGRIFF)
+	assert_int(region.eingriff_id).is_equal(Kennungen.KEIN_EINGRIFF)
 	assert_int(ki_e.eingriff_id).is_equal(Kennungen.KEIN_EINGRIFF)
+	assert_int(kai.eingriff_id).is_not_equal(Kennungen.KEIN_EINGRIFF)
 	assert_int(takt.eingriff_id).is_not_equal(Kennungen.KEIN_EINGRIFF)
-	# Alle drei Kommandos liegen im Log; genau der Eingriff hat einen Eintrag.
-	assert_int(_a.kern.log_laenge()).is_equal(3)
+	# Alle fünf Kommandos liegen im Log; genau die zwei Eingriffe haben einen Eintrag.
+	assert_int(_a.kern.log_laenge()).is_equal(5)
 	var eintraege: Array[NachweisEintrag] = _nachweis.eintraege()
-	assert_int(eintraege.size()).is_equal(1)
-	assert_int(eintraege[0].eingriff_id).is_equal(takt.eingriff_id)
-	assert_str(String(eintraege[0].kommando_art)).is_equal(String(Liniennetz.ART_TAKT_SETZEN))
+	assert_int(eintraege.size()).is_equal(2)
+	# `kai_kaufen` zählt im Planer als Investition (Kontingent `investitionen_nachweis_max`), `takt_setzen` als Maßnahme.
+	assert_bool(KontrollPlaner.ist_investition(&"kai_kaufen")).is_true()
+	assert_bool(KontrollPlaner.ist_investition(Liniennetz.ART_TAKT_SETZEN)).is_false()
+	assert_int(eintraege[0].eingriff_id).is_equal(kai.eingriff_id)
+	assert_str(String(eintraege[0].kommando_art)).is_equal("kai_kaufen")
+	assert_int(eintraege[1].eingriff_id).is_equal(takt.eingriff_id)
+	assert_str(String(eintraege[1].kommando_art)).is_equal(String(Liniennetz.ART_TAKT_SETZEN))
 	assert_object(_nachweis.eintrag_finden(Kennungen.KEIN_EINGRIFF)).is_null()
 
 
@@ -96,13 +116,3 @@ func test_ac1_ein_eingriff_legt_eintrag_und_auftrag_an() -> void:
 	var offen: Array[KontrollAuftrag] = _a.kern.kontroll_verwaltung().offene_in_reihenfolge()
 	assert_int(offen.size()).is_equal(1)
 	assert_int(offen[0].eingriff_id).is_equal(takt.eingriff_id)
-
-
-# Blocker: `kai_kaufen` fehlt als Kommandoart (Investitionen Stories 009, 011). Der Test belegt die Lücke und
-# schlägt fehl, sobald die Art ankommt; dann gehört der Fall in AC-1.
-func test_ac1_blocker_kai_kaufen_ist_noch_unbekannt() -> void:
-	for art: StringName in [&"kai_kaufen"]:
-		var e: PruefErgebnis = _senden(art, {}, true)
-		assert_bool(e.angenommen).is_false()
-		assert_str(String(e.grund)).is_equal(String(KommandoDienst.GRUND_ART_UNBEKANNT))
-	assert_int(_nachweis.eintraege().size()).is_equal(0)

@@ -114,7 +114,7 @@ func test_ac4_linie_aufloesen_traegt_null() -> void:
 func test_ac4_investitionen_kennt_nur_kaufarten_mit_belegtem_alten_wert() -> void:
 	var a: EchterKernAufbau = _start()
 	var inv: Investitionen = a.system(&"investitionen") as Investitionen
-	var belegt: Array[StringName] = [&"schiff_kaufen", &"linie_kaufen", &"region_erschliessen"]
+	var belegt: Array[StringName] = [&"schiff_kaufen", &"linie_kaufen", &"region_erschliessen", &"kai_kaufen"]
 	for art: StringName in inv.kommandoarten():
 		assert_bool(belegt.has(art)).override_failure_message(
 				"Kaufart %s ohne Beleg für alter_wert = 0 (Story simulationskern/070 AC-4)" % art).is_true()
