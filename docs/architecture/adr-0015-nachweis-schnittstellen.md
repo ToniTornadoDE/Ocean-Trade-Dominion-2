@@ -228,6 +228,7 @@ signal gesehen(t_z: int)
 6. **Löschen.** Der Kern löscht einen Datensatz, sobald sein Zwischenstand verdrängt ist oder alle Aufträge seines Fensters fertig oder endgültig „nicht ermittelt“ sind, bei der Gründung einer neuen Welt und beim Laden mit anderer `regeldaten_version` (dort weiter `regeldaten_geaendert`).
 7. **Unverändert.** Ein verdrängter Zwischenstand wird nie neu angelegt; seine Aufträge enden mit `zwischenstand_fehlt` (simulationskern/067 „Grenzfall“). Export und Import (LWEX, ADR-0002 §13) tragen keine Zwischenstände; nach einem Import enden offene Aufträge mit `zwischenstand_fehlt`. Der Behalten-Weg (`Kern._verwaltung_behalten`, gleicher Stand) bleibt als Abkürzung bestehen.
 8. **„Wird gerechnet“ nach dem Laden.** Der Nachweis führt den Fensterzustand in seinen Fensterdaten; mit Regel 4 bleibt der Auftrag offen, und der Zustand bleibt „Wird gerechnet“ (GDD AC-53 erster Teil). Weil die Fensterdaten des Nachweises erst mit dem nächsten Platz auf die Platte kommen, die Versuchsmarke aber sofort in `klein` steht, ruft der Kern nach `verwaltung_laden` für jeden offenen Auftrag mit `versuche` > 0 erneut `kontrolle_gestartet(t_z, eingriff_id, versuche)`; der Aufruf ist idempotent. So steht ein Eintrag auch dann auf „Wird gerechnet“, wenn der Tab vor dem nächsten Platz geschlossen wurde. Beim nächsten Versuch kommt `kontrolle_gestartet` mit `versuch` + 1 (Lücke 2).
+9. **Wartende Kommandos (Nachtrag 2026-12-20, Entscheidung des Nutzers: „A“).** Der Zwischenstand-Datensatz trägt im Abschnitt `kern` zusätzlich die Kommandos, die zum Zeitpunkt des Zwischenstands in der Warteschlange stehen und noch nicht gewirkt haben (heute `EreignisLauf._kommandos`), vollständig mit Art, Besitzer, Eingriffs-ID, Nutzdaten und Log-Index, in der Reihenfolge der Warteschlange. `KernFork.aus_stand` stellt sie wieder her, sodass der Fork aus dem Datensatz dieselben Kommandos am selben Sekundenende wirken lässt wie der eingefrorene Fork vor dem Speichern. Die Kommandos zählen in `abdruck` (`KernFork.zustand_pruefsumme()` deckt sie ab, oder sie werden zusätzlich gespeichert und verglichen, solange die Prüfsummen-Sicht sie nicht enthält). Ebenso wird `besuch_log_beginn` des Forks gespeichert, statt ihn beim Laden aus `min(vorlage, log_ende)` zu schätzen. Verworfen wurde B (der Fork verwirft wartende Kommandos): Dann wiche der Kontrollverlauf nach einem Neuladen vom Verlauf ohne Neuladen ab, ohne dass `abdruck` es bemerkt, und TR-nachweis-006 („Wird gerechnet“ übersteht Neuladen) wäre nur mit falschem Ergebnis erfüllt.
 
 **Schnittstelle**
 
@@ -461,6 +462,8 @@ Die Tabellen je Lücke oben nennen Vor- und Nachteile aller Optionen. Verworfen 
 ## Entscheidung des Nutzers
 
 Am 2026-12-20: „Ja, 4a und 3c“. Lücke 1 = 1a, Lücke 2 = 2a, Lücke 3 = 3a und 3c, Lücke 4 = 4a.
+
+Am 2026-12-20 (Nachtrag): „A“ zu den wartenden Kommandos im Zwischenstand-Datensatz (Regel 9 zu 4a).
 
 ## Related
 

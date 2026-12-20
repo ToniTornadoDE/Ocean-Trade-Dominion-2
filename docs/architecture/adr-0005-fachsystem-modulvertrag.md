@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-20 — Nachtrag zu §8: Investitionen → Reederei-Identität (`identitaet_lesen()`, nur `spieler_heimathafen`), damit der Heimathafen des Spielers nicht mehr fest Hafen 1 ist. **vom Nutzer freigegeben am 2026-12-20.**
+
 2026-12-20 — Nachtrag ADR-0015 (Lücke 1): `Wirkung.alter_wert`, vom besitzenden System vor der Änderung gesetzt (§4, Key Interfaces); `kommando_angenommen` des `NachweisPort` mit Register des Hauptverlaufs (§7, Zeile Nachweis). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 2026-12-19 — Offene Frage 2 als entschieden durch ADR-0013 vermerkt; Verweis zur Lesewege-Tabelle in Abschnitt 7 angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben. Status bleibt Accepted.
@@ -312,6 +314,7 @@ Jedes System bietet seine aufrufbare Schnittstelle als abstrakte API-Klasse an (
 | Investitionen → Liniennetz | Teilprüfung und -wirkung `linie_anlegen`, `linie_aufloesen` | Wirkung | Liniennetz Dependencies |
 | Investitionen → Schiffe | Teilprüfung und -wirkung `schiff_anlegen`; im Startzustand (`startzustand_anlegen`) zusätzlich die Teilwirkung `schiffszahl_setzen(linie, 1)` ohne Kommando-Log (Nachtrag 2026-12-12) | Wirkung | Schiffe Dependencies; Investitionen Regel 15 (Story schiffe/015) |
 | Investitionen → Engpass | Teilprüfung und -wirkung `kais_setzen` | Wirkung | Engpass Regel 6 |
+| Investitionen → Reederei-Identität | `identitaet_lesen()`, nur `spieler_heimathafen` (Heimathafen von Besitzer 1), gelesen im Startzustand (`startzustand_anlegen`) und in der Prüfung, wo die Heimatregion gebraucht wird; schreibt nie (Nachtrag 2026-12-20, vom Nutzer freigegeben am 2026-12-20) | Lesen | Investitionen Regel 15 und Dependencies (Reederei-Identität, weich) |
 | Engpass → Wirtschaft | `erloes_je_teu(herkunft, ziel)` | lesend, reine Funktion | Wirtschaft Dependencies |
 | Wirtschaft → Schiffe | Flotte je Klasse (Lesesicht) | lesend | Wirtschaft Z.55 (Betriebskosten) |
 | Liniennetz → Schiffe | `schiffe_zugeteilt` (Lesesicht) | lesend | Liniennetz Dependencies |
