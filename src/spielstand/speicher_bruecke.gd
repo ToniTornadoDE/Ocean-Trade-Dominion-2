@@ -27,6 +27,9 @@ var _zuletzt_gebaut: Dictionary = {}
 var _senke: Callable = Callable()
 ## Lader `func(regeln: Regeldaten) -> void`, den der Host anbindet; ungültig heißt: [method laden_starten] tut nichts.
 var _lader: Callable = Callable()
+## Liefert die Einträge der Verwaltungsdaten `func() -> Dictionary` (Schlüssel auf `{"version", "inhalt"}`, z. B. `prognose`);
+## ungültig heißt: kein Abschnitt `verwaltung` aus dieser Quelle (Prognose Story 016, ADR-0002 §8).
+var _verwaltung_quelle: Callable = Callable()
 
 
 ## [param module] ([code]func() -> Array[Fachsystem][/code]) liefert die Module des Kerns beim Schreiben, denn sie
@@ -59,6 +62,12 @@ func zuletzt_gebaut() -> Dictionary:
 ## Bindet den Lader (`func(regeln: Regeldaten) -> void`), der [signal SpeicherPort.geladen] meldet.
 func lader_setzen(lader: Callable) -> void:
 	_lader = lader
+
+
+## Bindet die Quelle der Verwaltungsdaten (`func() -> Dictionary`, Einträge wie `prognose` mit Version und Inhalt). Beim Bauen
+## jedes Platzes steht sie als Abschnitt `verwaltung` darin; Einträge, die der Kern schon liefert, bleiben unberührt.
+func verwaltung_quelle_setzen(quelle: Callable) -> void:
+	_verwaltung_quelle = quelle
 
 
 ## Ruft den angebundenen Lader; ohne Lader geschieht nichts (siehe Kopfkommentar).
@@ -163,7 +172,20 @@ func _bauen(abschnitte: Dictionary) -> Dictionary:
 	var module: Array[Fachsystem] = []
 	if _module.is_valid():
 		module = _module.call()
-	return PlatzVersionen.platz_bauen(abschnitte, module, _eigene)
+	var eingabe: Dictionary = abschnitte
+	if _verwaltung_quelle.is_valid():
+		eingabe = abschnitte.duplicate()
+		var tabelle: Dictionary = {}
+		for k: Variant in ["verwaltung", &"verwaltung"]:
+			if eingabe.get(k) is Dictionary:
+				tabelle = (eingabe[k] as Dictionary).duplicate(true)
+				eingabe.erase(k)
+		var eintraege: Dictionary = _verwaltung_quelle.call()
+		for k: Variant in eintraege.keys():
+			if not tabelle.has(k):
+				tabelle[k] = eintraege[k]
+		eingabe["verwaltung"] = tabelle
+	return PlatzVersionen.platz_bauen(eingabe, module, _eigene)
 
 
 func _auf_welt_angelegt(auftrag_id: int, ergebnis: StringName) -> void:

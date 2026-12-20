@@ -115,6 +115,9 @@ class Eingaben extends RefCounted:
 	var logbuch_quelle: EigenabschnittQuelle = null
 	## Quelle des Eigenabschnitts `messung` (Test-Messung); `null` meldet nichts an.
 	var messung_quelle: EigenabschnittQuelle = null
+	## Quelle der Prognose-Ablage (Eintrag `prognose` in `verwaltung`, prognose/016); `null` lädt und sichert keine Ablage.
+	## Sie geht nur an den Ladeweg, nicht an `eigenabschnitt_anmelden`.
+	var prognose_quelle: EigenabschnittQuelle = null
 	## Der Nachweis; der Host meldet ihn vor dem Laden genau einmal beim Kern an. `null` meldet nichts an.
 	var nachweis: NachweisPort = null
 	## `func(v: Verstoss) -> void` für das Entwicklerprotokoll des Laders (Stufe 5/6, Prüfung 7);
@@ -454,6 +457,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		eingaben.gruendung.binden(e.adapter, e.uhr)
 		e.gruendung = eingaben.gruendung
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
+	_prognose_quelle_bauen(e, eingaben)
 	_lader_bauen(e, eingaben)
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
@@ -772,7 +776,33 @@ func _lader_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
 	var quellen: Dictionary = {}
 	if eingaben.einstieg_quelle != null:
 		quellen[eingaben.einstieg_quelle.schluessel()] = eingaben.einstieg_quelle
+	if eingaben.prognose_quelle != null:
+		quellen[eingaben.prognose_quelle.schluessel()] = eingaben.prognose_quelle
 	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen)
+
+
+## Baut die Quelle der Prognose-Ablage (prognose/016), wenn die Eingaben keine mitbringen und die Systeme starten: Sie
+## kennt `ablage_max` aus den Klasse-B-Einstellungen, liest beim Sichern die lebende Ablage der Prognose am Kern und reicht
+## beim Laden die neue Ablage zurück (`Prognose.ablage_ersetzen`). Beide Wege halten das Ergebnis nur schwach, damit Ergebnis,
+## Lader und Quelle keinen Zyklus bilden; die Prognose hält die Quelle nie. Die Brücke schreibt den Eintrag als `verwaltung.prognose`.
+func _prognose_quelle_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
+	if eingaben.prognose_quelle == null and eingaben.systeme_starten and e.befund != null \
+			and e.befund.prognose_einstellungen != null:
+		var ref: WeakRef = weakref(e)
+		var ersetzer: Callable = func(neu: PrognoseAblage) -> void:
+			var ergebnis: Ergebnis = ref.get_ref() as Ergebnis
+			if ergebnis != null and ergebnis.kern != null and ergebnis.kern.prognose is Prognose:
+				(ergebnis.kern.prognose as Prognose).ablage_ersetzen(neu)
+		var lieferant: Callable = func() -> PrognoseAblage:
+			var ergebnis: Ergebnis = ref.get_ref() as Ergebnis
+			if ergebnis != null and ergebnis.kern != null and ergebnis.kern.prognose is Prognose:
+				return (ergebnis.kern.prognose as Prognose).ablage()
+			return null
+		eingaben.prognose_quelle = PrognoseAblageQuelle.new(e.befund.prognose_einstellungen.ablage_max, ersetzer, lieferant)
+	var quelle: PrognoseAblageQuelle = eingaben.prognose_quelle as PrognoseAblageQuelle
+	if quelle != null and eingaben.speicher is SpeicherBruecke:
+		(eingaben.speicher as SpeicherBruecke).verwaltung_quelle_setzen(
+				func() -> Dictionary: return {"prognose": quelle.verwaltungs_eintrag()})
 
 
 ## Meldet die Quellen und den Nachweis vor dem Laden an. Anmeldefehler des Spielstands lassen den Start scheitern.

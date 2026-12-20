@@ -73,10 +73,10 @@ Keine.
 | 010 | Wartet außerhalb von Live und Rückfall nach Nachholen | Logic | Complete | ADR-0006, ADR-0001 |
 | 011 | Neustart, Verwerfen und Anforderungsnummer | Logic | Complete | ADR-0006 |
 | 012 | Budget und Rangfolge im Planer | Logic | Complete | ADR-0006, ADR-0001 |
-| 013 | Abschluss beim Bestätigen | Integration | Ready | ADR-0006 |
+| 013 | Abschluss beim Bestätigen | Integration | Complete | ADR-0006 |
 | 014 | Abschlüsse begrenzen und verwerfen | Logic | Ready | ADR-0006 |
 | 015 | Ablage – Inhalt, Überlauf und Größe | Logic | Complete | ADR-0006, ADR-0005 |
-| 016 | Ablage im Spielstand sichern und laden | Integration | Ready | ADR-0006, ADR-0002 |
+| 016 | Ablage im Spielstand sichern und laden | Integration | Complete | ADR-0006, ADR-0002 |
 | 017 | Stehende Strichelung (strich_m) | Logic | Ready | ADR-0005, ADR-0006 |
 | 018 | Gleiche Forks und ungültiger Messpunkt | Logic | Ready | ADR-0006 |
 | 019 | Determinismus und keine Wirkung nach außen | Integration | Ready | ADR-0008, ADR-0006 |

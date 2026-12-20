@@ -129,10 +129,10 @@ class Eintrag extends RefCounted:
 	## Wahr, wenn alle Zahlen des Eintrags betragsmäßig unter [constant PrognoseAblage.JSON_GRENZE] liegen.
 	func json_sicher() -> bool:
 		for v: int in _delta:
-			if absi(v) >= JSON_GRENZE:
+			if v <= -JSON_GRENZE or v >= JSON_GRENZE:
 				return false
 		for v: int in _erl_basis:
-			if absi(v) >= JSON_GRENZE:
+			if v <= -JSON_GRENZE or v >= JSON_GRENZE:
 				return false
 		return true
 
@@ -211,7 +211,7 @@ func messpunkt_anfuegen(eingriffs_id: int, delta: int, erl_basis: int, stufe_idx
 	# GDD `lohnt_ab`: j* < r, also 0-basierter Index unter der Zahl der Messpunkte nach dem Anfügen.
 	if stufe_idx < STUFE_MIN or stufe_idx > STUFE_MAX or lohnt_ab_idx < -1 or lohnt_ab_idx > e._delta.size():
 		return false
-	if absi(delta) >= JSON_GRENZE or absi(erl_basis) >= JSON_GRENZE:
+	if delta <= -JSON_GRENZE or delta >= JSON_GRENZE or erl_basis <= -JSON_GRENZE or erl_basis >= JSON_GRENZE:
 		return false
 	e._delta.append(delta)
 	e._erl_basis.append(erl_basis)
@@ -235,6 +235,15 @@ func ungueltig_setzen(eingriffs_id: int, ungueltig: bool) -> bool:
 	if e == null:
 		return false
 	e._ungueltig = ungueltig
+	return true
+
+
+## Entfernt den Eintrag zu [param eingriffs_id] (Rückbau eines halb angelegten Eintrags beim Laden). Falsch bei unbekannter ID.
+func entfernen(eingriffs_id: int) -> bool:
+	var i: int = _index_von(eingriffs_id)
+	if i < 0:
+		return false
+	_eintraege.remove_at(i)
 	return true
 
 

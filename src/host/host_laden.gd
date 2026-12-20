@@ -96,14 +96,26 @@ func _auf_fertig(ergebnis: LadePipeline.Ergebnis) -> void:
 	if le.code == &"L1" and ergebnis.migration != null:
 		var werte: Dictionary = {}
 		for schluessel: Variant in _quellen.keys():
-			if ergebnis.migration.abschnitte.has(schluessel):
+			if schluessel != AbschnittMigration.SCHLUESSEL_PROGNOSE and ergebnis.migration.abschnitte.has(schluessel):
 				werte[schluessel] = ergebnis.migration.abschnitte[schluessel]
 		_spielstand.eigenabschnitte_uebernehmen(werte)
+		_prognose_uebernehmen(ergebnis)
 	var bruecke: SpeicherBruecke = _bruecke.get_ref() as SpeicherBruecke
 	if bruecke != null:
 		bruecke.geladen.emit(le)
 	# Nicht mitten im eigenen Signal freigeben.
 	_pipeline_freigeben.call_deferred()
+
+
+## Die Ablage der Prognose liegt migriert in `verwaltung` (nicht als eigener Abschnitt) und gehört nicht zu den drei
+## Eigenabschnitten des Spielstands; die Quelle erhält den Wert deshalb hier, nur bei L1, vor dem Signal.
+func _prognose_uebernehmen(ergebnis: LadePipeline.Ergebnis) -> void:
+	if not _quellen.has(AbschnittMigration.SCHLUESSEL_PROGNOSE):
+		return
+	var quelle: EigenabschnittQuelle = _quellen[AbschnittMigration.SCHLUESSEL_PROGNOSE]
+	var verwaltung: Variant = ergebnis.migration.abschnitte.get(AbschnittMigration.SCHLUESSEL_VERWALTUNG)
+	var inhalt: Variant = PrognoseAblageQuelle.inhalt_aus_verwaltung(verwaltung)
+	quelle.laden(inhalt if inhalt != null else quelle.leer())
 
 
 func _pipeline_freigeben() -> void:
