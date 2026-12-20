@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/nachweis.md
 > **Architecture Module**: `src/systeme/nachweis/` (Feature-Fachsystem Nachweis)
 > **Status**: Ready
-> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 1 Complete, 28 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
+> **Stories**: 29 angelegt (story-001 Complete, 2026-12-19 durch technical-director nach ADR-0013; story-002 bis story-029 am 2026-12-20 mit `/create-stories nachweis`, Review lean). Stand 2026-12-20 nach ADR-0015: 2 Complete (001, 002), 27 Ready, 0 Blocked; 007, 016, 017, 018, 019 und 023 sind entblockt, ihre Abhängigkeiten auf die neuen Stories simulationskern/069 bis 072, spielstand/049 und host/028 stehen in den Story-Dateien
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0013
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -65,7 +65,7 @@ Keine.
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | Schließzeiten des Nachweises als Klasse-B-Gruppe im Lader, Wertobjekt und Übergabe durch den Host | Logic | Complete | ADR-0013, ADR-0004 |
-| 002 | Testgerüst NW-1 und Doubles des Nachweises | Integration | Ready | ADR-0008, ADR-0005 |
+| 002 | Testgerüst NW-1 und Doubles des Nachweises | Integration | Complete | ADR-0008, ADR-0005 |
 | 003 | Modulhülle des Nachweises, `NachweisPort` und Anmeldung durch den Host | Integration | Ready | ADR-0006, ADR-0001, ADR-0005 |
 | 004 | Stellschrauben des Nachweises als Klasse B und Übergabe an den Nachweis | Logic | Ready | ADR-0004, ADR-0013 |
 | 005 | Messwerte eines Verlaufs mit `messwerte_lesen` | Logic | Ready | ADR-0006, ADR-0005 |

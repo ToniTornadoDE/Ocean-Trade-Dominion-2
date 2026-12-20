@@ -1,12 +1,12 @@
 # Story 019: Determinismus und keine Wirkung nach außen
 
 > **Epic**: Prognose
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-16
-> **Last Updated**: 2026-12-19 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-20 (umgesetzt, In Review)
 
 ## Context
 
@@ -68,7 +68,7 @@ Gleicher Stand ergibt dieselbe Prognose; ein neuer Lauf nach dem Wiederöffnen h
 **Required evidence**:
 - Integration: `tests/integration/prognose/prognose_determinismus_test.gd` und `tests/integration/prognose/prognose_keine_wirkung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt, grün (determinismus 4 Fälle, keine_wirkung 3 Fälle)
 
 ---
 
@@ -76,3 +76,15 @@ Gleicher Stand ergibt dieselbe Prognose; ein neuer Lauf nach dem Wiederöffnen h
 
 - Depends on: `production/epics/prognose/story-012-budget-im-planer.md`, `production/epics/prognose/story-013-abschluss-beim-bestaetigen.md`
 - Unlocks: `production/epics/prognose/story-021-messung-pruefpunkt-a.md`
+
+---
+
+## Completion Notes
+
+- AC-1: `test_gleicher_stand_ergibt_bitgleiche_messpunkte` (zwei Kerne, 3 Kandidaten, 5 Messpunkte, nicht leer: Schiffsverkauf wirkt auf delta und stufe_idx), `test_lauf_traegt_den_seed_der_zweistufigen_formel` (unabhängig neu gerechnet) und `test_seed_haengt_von_log_laenge_und_beiden_haelften_der_startsekunde_ab` (GDD AC-9).
+- AC-2: `test_wiederoeffnen_nach_einer_sekunde_ergibt_neue_startsekunde_und_anderen_seed`, Gegenprobe `test_wiederoeffnen_in_derselben_sekunde_behaelt_den_seed`.
+- AC-3: `test_zwei_abschluesse_mit_fork_fehler_aendern_den_hauptverlauf_nicht` (Log-Inhalt, Journal, Ereignisstrom, ID-Zähler des Besitzes, E, P, Spielzeit; Snapshot vor dem Fork-Fehler, Vergleich gegen einen zweiten Kern ohne Prognose-Aufruf), dazu Kontrolle `test_vergleich_erkennt_eine_aenderung_des_hauptverlaufs` und der Lauf ohne Abschluss.
+- Entscheidung: Fork-Fehler per `fehler_port().melden` an den Forks (Test-Seam). Der Ereignisstrom fehlt im `EchterKernAufbau` (kein `puffer_max`); der Test übernimmt Klasse B erneut mit Puffer, ohne tests/support zu ändern.
+- Review-Nachbesserung: Snapshot vor dem Melden, Zwillingskern ohne Prognose, Log-Inhalt, ID-Zähler (Eingriff und Laufnummern je Bereich; `snapshot_id_vergeben` bleibt ungerufen, weil es zählt). Ein eigener Zähler für Kommandos oder Ereignisse außerhalb von P und Log-Index ist nicht bekannt.
+- Keine Befunde zu src/.
+- Abschluss (Koordinator, 2026-12-20): Unabhängiges Review CHANGES REQUESTED (Vorher-Stand zu spät, Vergleich mit einem Zwillingskern ohne Prognose, Log-Inhalt, ID-Zähler, unabhängiger Seed-Beleg); behoben. Läufe vom Koordinator: prognose_keine_wirkung_test 3, prognose_determinismus_test 5 Fälle grün. Nur Testcode.
