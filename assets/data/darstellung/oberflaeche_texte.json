@@ -36,6 +36,7 @@
 		"eo_inv_region_titel": "{region} erschließen?",
 		"eo_inv_schiff_titel": "Schiff kaufen?",
 		"eo_inv_preis": "Preis {preis}",
+		"eo_inv_preis_kasse": "Preis {preis} · Kasse danach {danach}",
 		"eo_inv_kai_zahl": "Danach {n} Kais.",
 		"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar."
 	}

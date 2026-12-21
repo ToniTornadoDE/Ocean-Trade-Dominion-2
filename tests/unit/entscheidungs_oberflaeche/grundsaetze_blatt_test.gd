@@ -272,3 +272,59 @@ func test_grundsaetze_blatt_voller_kopf_passt_auf_ref() -> void:
 	var s: Sheet = _blatt.sheet_zu(60.0)
 	var oben: float = s.oberkante(m, Fx.REF, Fx.kf_oben(Fx.REF))
 	assert_float(oben + m.griff_h + m.kopf_h(s.kopf_zeilen())).is_less_equal(s.daumen_oben(m, Fx.REF) + 0.001)
+
+
+# Regression Story 015 (Bild eg-grundsaetze-blatt-web.png, 390 px): eine Kopfzeile bricht auf zwei Zeilen um ------------
+
+## Lesezeilenhöhe aus [constant BLATT_JSON] (`lesezeile_h`).
+const LESEZEILE_H: float = 18.0
+
+
+func test_grundsaetze_blatt_kopfzeile_mit_zwei_zeilen_ist_doppelt_hoch() -> void:
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	var n: int = _blatt.kopf_zeilen().size()
+	var zeilen: PackedInt32Array = PackedInt32Array()
+	zeilen.resize(n)
+	zeilen.fill(1)
+	zeilen[n - 1] = 2
+	var s: Sheet = _blatt.sheet_zu(60.0, zeilen)
+	assert_int(s.kopf_lesezeilen.size()).is_equal(n)
+	assert_float(s.kopf_lesezeilen[n - 1]).is_equal_approx(2.0 * LESEZEILE_H, 0.001)
+	assert_float(s.kopf_lesezeilen[0]).is_equal_approx(LESEZEILE_H, 0.001)
+
+
+func test_grundsaetze_blatt_reiter_unter_umgebrochener_kopfzeile() -> void:
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	var m: OberflaecheMasse = Fx.masse()
+	var n: int = _blatt.kopf_zeilen().size()
+	var zeilen: PackedInt32Array = PackedInt32Array()
+	zeilen.resize(n)
+	zeilen.fill(1)
+	zeilen[n - 1] = 2
+	var s: Sheet = _blatt.sheet_zu(60.0, zeilen)
+	for bild: Dictionary in [Fx.REF, Fx.SE, Fx.KLEIN]:
+		var oben: float = s.oberkante(m, bild, Fx.kf_oben(bild))
+		# Unabhängig gerechnet: Titel plus (n + 1) Lesezeilen, höchstens daumen_oben (Kopf scrollt in sich).
+		var kopf_unten: float = minf(oben + m.griff_h + m.titel_h + float(n + 1) * LESEZEILE_H, s.daumen_oben(m, bild))
+		for r: Rect2 in _blatt.reiter_flaechen(m, bild, 60.0, zeilen):
+			assert_float(r.position.y).is_greater_equal(kopf_unten - 0.001)
+
+
+func test_grundsaetze_blatt_ohne_zeilenzahlen_eine_zeile_je_kopfzeile() -> void:
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	var s: Sheet = _blatt.sheet_zu(60.0, PackedInt32Array([0]))
+	for h: float in s.kopf_lesezeilen:
+		assert_float(h).is_equal_approx(LESEZEILE_H, 0.001)
+
+
+func test_grundsaetze_blatt_umbruch_zeilen_misst_langen_text_mehrzeilig() -> void:
+	var texte: PackedStringArray = PackedStringArray(["A", "Feste Regeln: Umsteige-Bremse und Alterssicherung gelten immer."])
+	var z: PackedInt32Array = GrundsaetzeBlatt.umbruch_zeilen(texte, ThemeDB.fallback_font, 14, 120.0)
+	assert_int(z.size()).is_equal(2)
+	assert_int(z[0]).is_equal(1)
+	assert_int(z[1]).is_greater(1)
+
+
+func test_grundsaetze_blatt_umbruch_zeilen_ohne_schrift_je_eine_zeile() -> void:
+	var z: PackedInt32Array = GrundsaetzeBlatt.umbruch_zeilen(PackedStringArray(["x", "y"]), null, 14, 120.0)
+	assert_array(Array(z)).is_equal([1, 1])

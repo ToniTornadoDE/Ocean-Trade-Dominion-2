@@ -33,6 +33,13 @@ extends Control
 const TREFFER_KERBE: StringName = &"kerbe"
 ## Treffer-Art der Karte: Brennpunkt.
 const TREFFER_BRENNPUNKT: StringName = &"brennpunkt"
+## Ort eines Brennpunkt-Treffers, zweite Kennung der Meldung `brennpunkt` (Karte sendet [kennung, ort]): ein Hafen.
+## Die Karte führt (Stand 2026-12-22) keine eigene Konstante dafür; der Wert folgt ihrem Meldeformat.
+const BRENNPUNKT_ORT_HAFEN: int = 0
+## Ort eines Brennpunkt-Treffers: eine Linie (siehe [constant BRENNPUNKT_ORT_HAFEN]).
+const BRENNPUNKT_ORT_LINIE: int = 1
+## Ort unbekannt (Meldung mit nur einer Kennung): erst Hafen, dann Linie.
+const BRENNPUNKT_ORT_OFFEN: int = -1
 ## Treffer-Art der Karte: Hafen.
 const TREFFER_HAFEN: StringName = &"hafen"
 ## Treffer-Art der Karte: eigene Linie (auch ein Rumpf der Linie).
@@ -1171,7 +1178,8 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var s: Snapshot = _snapshot if _snapshot != null else (_lesesicht.snapshot() if _lesesicht != null else null)
 	if s == null:
 		return
-	var bp: Brennpunkt = _brennpunkt_zu(kennung, s)
+	var ort: int = int(oben.kennungen[1]) if oben.kennungen.size() > 1 else BRENNPUNKT_ORT_OFFEN
+	var bp: Brennpunkt = _brennpunkt_zu(kennung, s, ort)
 	_bp_getippt = null
 	if bp == null:
 		return
@@ -1194,20 +1202,28 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	k.aktualisieren(s)
 
 
-# Abbildung Treffer-Kennung → [Brennpunkt]. Die Karte meldet bei `brennpunkt` die Kennung eines Hafens oder einer Linie
-# (Karte, Doc zu `TREFFER_BRENNPUNKT`); die Liste trägt je Ort mehrere Arten. Kam der Tipp aus der Brennpunktliste,
-# gilt genau der getippte Eintrag, solange sein Ziel zur Kennung passt. Sonst gilt der erste Eintrag der Liste (höchster
-# Rang, Brennpunkte Regel 7) mit diesem Hafen, danach der erste ohne Hafen mit dieser Linie. `null`, wenn keiner passt.
-func _brennpunkt_zu(kennung: int, s: Snapshot) -> Brennpunkt:
-	if _bp_getippt != null and (_bp_getippt.hafen if _bp_getippt.hafen != 0 else _bp_getippt.linie) == kennung:
-		return _bp_getippt
+# Abbildung Treffer-Kennung → [Brennpunkt]. Die Karte meldet bei `brennpunkt` `kennungen` = [kennung, ort] mit `ort`
+# [constant BRENNPUNKT_ORT_HAFEN] oder [constant BRENNPUNKT_ORT_LINIE]; ältere Meldungen tragen nur die Kennung
+# ([param ort] = [constant BRENNPUNKT_ORT_OFFEN]). Die Liste trägt je Ort mehrere Arten. Kam der Tipp aus der
+# Brennpunktliste, gilt genau der getippte Eintrag, solange sein Ziel zu Kennung und Ort passt. Sonst gilt der erste
+# Eintrag der Liste (höchster Rang, Brennpunkte Regel 7) mit diesem Hafen, danach der erste ohne Hafen mit dieser
+# Linie; mit bekanntem Ort nur die passende der beiden Suchen. `null`, wenn keiner passt.
+func _brennpunkt_zu(kennung: int, s: Snapshot, ort: int = BRENNPUNKT_ORT_OFFEN) -> Brennpunkt:
+	var hafen_ok: bool = ort != BRENNPUNKT_ORT_LINIE
+	var linie_ok: bool = ort != BRENNPUNKT_ORT_HAFEN
+	if _bp_getippt != null:
+		var am_hafen: bool = _bp_getippt.hafen != 0
+		if (_bp_getippt.hafen if am_hafen else _bp_getippt.linie) == kennung and (hafen_ok if am_hafen else linie_ok):
+			return _bp_getippt
 	var liste: BrennpunktListe = _liste_quelle.call(s)
 	if liste == null:
 		return null
-	for bp: Brennpunkt in liste.eintraege:
-		if bp.hafen != 0 and bp.hafen == kennung:
-			return bp
-	for bp: Brennpunkt in liste.eintraege:
-		if bp.hafen == 0 and bp.linie == kennung:
-			return bp
+	if hafen_ok:
+		for bp: Brennpunkt in liste.eintraege:
+			if bp.hafen != 0 and bp.hafen == kennung:
+				return bp
+	if linie_ok:
+		for bp: Brennpunkt in liste.eintraege:
+			if bp.hafen == 0 and bp.linie == kennung:
+				return bp
 	return null

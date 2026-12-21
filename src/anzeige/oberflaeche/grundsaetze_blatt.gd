@@ -363,11 +363,16 @@ func ist_systemgrund(grund: StringName) -> bool:
 
 ## Ein [Sheet] mit der Geometrie dieses Blatts (Ebene 2, je Zeile aus [method kopf_zeilen] eine Lesezeile, drei Reiter,
 ## Felder des größten Reiters, Knopfzeile) für Feldhöhe [param zeile_h] (60 oder 80, Prognose-Zeile). Nach einer
-## Annahme neu holen: „Gilt ab …“ kommt als Lesezeile dazu.
-func sheet_zu(zeile_h: float) -> Sheet:
+## Annahme neu holen: „Gilt ab …“ kommt als Lesezeile dazu. [param zeilen_je_kopfzeile] trägt je Kopfzeile die Zahl der
+## Bildschirmzeilen nach dem Umbruch (vom Zeichenknoten gemessen, [method umbruch_zeilen]); die Lesezeile ist dann
+## `lesezeile_h × n` hoch. Fehlt ein Eintrag oder ist er kleiner als 1, gilt eine Zeile.
+func sheet_zu(zeile_h: float, zeilen_je_kopfzeile: PackedInt32Array = PackedInt32Array()) -> Sheet:
 	var s: Sheet = Sheet.new(&"grundsaetze")
+	var i: int = 0
 	for _zeile: String in kopf_zeilen():
-		s.kopf_lesezeilen.append(_werte.lesezeile_h)
+		var n: int = zeilen_je_kopfzeile[i] if i < zeilen_je_kopfzeile.size() else 1
+		s.kopf_lesezeilen.append(_werte.lesezeile_h * float(maxi(n, 1)))
+		i += 1
 	s.ebene_2 = true
 	s.reiter = _werte.faecher.size()
 	s.reiter_h = _werte.reiter_h
@@ -382,8 +387,10 @@ func sheet_zu(zeile_h: float) -> Sheet:
 ## Flächen der drei Reiter im Bild [param bild] bei Feldhöhe [param zeile_h]: eine Zeile direkt über den Feldern des
 ## größten Reiters, unter `daumen_oben` (Regel 1, R B). Deckungsgleich mit den Reitern aus
 ## [method Sheet.bedienelemente], seit [method Sheet.liste_min] die Reiterzeile als Mindestplatz führt.
-func reiter_flaechen(masse: OberflaecheMasse, bild: Dictionary, zeile_h: float) -> Array[Rect2]:
-	var s: Sheet = sheet_zu(zeile_h)
+## [param zeilen_je_kopfzeile] wie bei [method sheet_zu].
+func reiter_flaechen(masse: OberflaecheMasse, bild: Dictionary, zeile_h: float,
+		zeilen_je_kopfzeile: PackedInt32Array = PackedInt32Array()) -> Array[Rect2]:
+	var s: Sheet = sheet_zu(zeile_h, zeilen_je_kopfzeile)
 	var unten: float = s.bedien_oben(masse, bild)
 	var innen_b: float = float(bild["b"]) - 2.0 * masse.rand_ui
 	var n: int = _werte.faecher.size()
@@ -391,6 +398,22 @@ func reiter_flaechen(masse: OberflaecheMasse, bild: Dictionary, zeile_h: float) 
 	var aus: Array[Rect2] = []
 	for i: int in n:
 		aus.append(Rect2(masse.rand_ui + float(i) * (b + masse.luecke), unten - _werte.reiter_h, b, _werte.reiter_h))
+	return aus
+
+
+## Zahl der Bildschirmzeilen je Text aus [param texte] nach dem Umbruch in Schrift [param schrift] der Größe
+## [param groesse] (px) bei Breite [param breite] (px); für [method sheet_zu]. Reine Textmessung über
+## [method Font.get_multiline_string_size], keine Fachwerte. Ohne Schrift, bei Breite ≤ 0 oder leerem Text eine Zeile.
+static func umbruch_zeilen(texte: PackedStringArray, schrift: Font, groesse: int, breite: float) -> PackedInt32Array:
+	var aus: PackedInt32Array = PackedInt32Array()
+	for t: String in texte:
+		var n: int = 1
+		if schrift != null and breite > 0.0 and not t.is_empty():
+			var zeile_px: float = schrift.get_height(groesse)
+			var hoehe: float = schrift.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, breite, groesse).y
+			if zeile_px > 0.0:
+				n = maxi(roundi(hoehe / zeile_px), 1)
+		aus.append(n)
 	return aus
 
 

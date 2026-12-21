@@ -346,6 +346,7 @@ const STREIFEN_TEXTE: Dictionary = {
 	&"eo_inv_kai_titel": "Kai in {hafen}", &"eo_inv_preis": "Preis {preis}", &"eo_inv_kai_zahl": "Danach {n} Kais",
 	&"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar.", &"eo_inv_region_titel": "Region {region}",
 	&"eo_inv_schiff_titel": "Schiff kaufen", &"eo_inv_kaufen": "Kaufen", &"eo_inv_abbrechen": "Abbrechen",
+	&"eo_inv_preis_kasse": "Preis {preis} · Kasse {kasse} · danach {danach}",
 }
 const PREIS: int = 1234
 const KLASSE: int = 1
@@ -400,3 +401,63 @@ func test_host_oberflaeche_leser_kauf_streifen_schiff_preis_der_klasse() -> void
 func test_host_oberflaeche_leser_kauf_streifen_fremde_art_liefert_null() -> void:
 	var k: Kommando = _kauf(&"takt_setzen", {})
 	assert_object(HostOberflaeche._kauf_streifen(k, _befund.regeln.welt, _streifen_texte, null)).is_null()
+
+
+## Kasse des Spielers in den Streifen-Tests (Boundary: Kasse danach = KASSE − PREIS steht im Satz).
+const KASSE: int = 5000
+
+
+func _wirtschaft_mit_kasse(kasse: int) -> WirtschaftLesesicht:
+	var w: WirtschaftLesesicht = WirtschaftLesesicht.new()
+	w.kassen[SPIELER] = kasse
+	return w
+
+
+func test_host_oberflaeche_leser_kauf_streifen_kai_mit_kasse_und_kasse_danach() -> void:
+	var welt: WeltLeser = _befund.regeln.welt
+	var k: Kommando = _kauf(Investitionen.ART_KAI_KAUFEN,
+			{Investitionen.NUTZ_HAFEN: HAFEN_A, Investitionen.NUTZ_KAUFPREIS: PREIS, Investitionen.NUTZ_ZAHL: KAIS + 1})
+	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null,
+			_wirtschaft_mit_kasse(KASSE), SPIELER)
+	assert_str(st.zeilen[1]).is_equal("Preis %d · Kasse %d · danach %d" % [PREIS, KASSE, KASSE - PREIS])
+	assert_int(st.zeilen.size()).is_equal(4)
+
+
+func test_host_oberflaeche_leser_kauf_streifen_schiff_und_region_mit_kasse_danach() -> void:
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_schiff[KLASSE] = PREIS
+	sicht.preis_naechste_region = PREIS
+	var w: WirtschaftLesesicht = _wirtschaft_mit_kasse(KASSE)
+	var welt: WeltLeser = _befund.regeln.welt
+	var schiff: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), welt, _streifen_texte,
+			sicht, w, SPIELER)
+	var region: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
+			_kauf(Investitionen.ART_REGION_ERSCHLIESSEN, {Investitionen.NUTZ_REGION: welt.regionen()[0]}), welt,
+			_streifen_texte, sicht, w, SPIELER)
+	var erwartet: String = "Preis %d · Kasse %d · danach %d" % [PREIS, KASSE, KASSE - PREIS]
+	assert_str(schiff.zeilen[1]).is_equal(erwartet)
+	assert_str(region.zeilen[1]).is_equal(erwartet)
+
+
+func test_host_oberflaeche_leser_kauf_streifen_kasse_danach_darf_negativ_sein() -> void:
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_schiff[KLASSE] = PREIS
+	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), _befund.regeln.welt,
+			_streifen_texte, sicht, _wirtschaft_mit_kasse(0), SPIELER)
+	assert_str(st.zeilen[1]).is_equal("Preis %d · Kasse 0 · danach %d" % [PREIS, -PREIS])
+
+
+func test_host_oberflaeche_leser_kauf_streifen_ohne_konto_nur_preis() -> void:
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_schiff[KLASSE] = PREIS
+	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), _befund.regeln.welt,
+			_streifen_texte, sicht, _wirtschaft_mit_kasse(KASSE), SPIELER + 1)
+	assert_array(Array(st.zeilen)).is_equal(["Schiff kaufen", "Preis %d" % PREIS])
+
+
+func test_host_oberflaeche_leser_kauf_streifen_texte_datei_hat_kasse_danach() -> void:
+	var t: Variant = HostOberflaeche.texte_aus(FileAccess.get_file_as_string(HostOberflaeche.PFAD_TEXTE))
+	assert_bool(t is Dictionary and (t as Dictionary).has("eo_inv_preis_kasse")).is_true()

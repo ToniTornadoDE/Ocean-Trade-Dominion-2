@@ -520,7 +520,8 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht
 		return ls.besitzer_sicht(besitzer) if ls != null else null
 	q.streifen_zu = func(kommando: Kommando) -> Bestaetigungsstreifen:
-		return _kauf_streifen(kommando, welt, texte, investitionen.call())
+		return _kauf_streifen(kommando, welt, texte, investitionen.call(),
+				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer)
 	q.schiffszahl_zu = func(kauf: Kommando) -> Dictionary:
 		return _schiffszahl_zaehler(kauf, register, besitzer)
 	var haefen_max: int = lb.liniennetz_regeldaten.haefen_je_linie_max() if lb.liniennetz_regeldaten != null \
@@ -534,12 +535,22 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 
 
 # Bestätigungsstreifen zum Kauf [param kommando] (UX-Spec `investieren.md`, Komponente Bestätigungsstreifen): Titel,
-# Preis, bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. `null` für fremde Kommandoarten.
+# Preis, bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. Trägt [param wirtschaft] ein Konto für
+# [param besitzer], steht statt „Preis …“ die Zeile „Preis … · Kasse danach …“ (`eo_inv_preis_kasse`, Platzhalter
+# `preis`, `kasse`, `danach`; Wireframe Streifen). `null` für fremde Kommandoarten.
 static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
-		sicht: InvestitionenLesesicht.BesitzerSicht) -> Bestaetigungsstreifen:
+		sicht: InvestitionenLesesicht.BesitzerSicht, wirtschaft: WirtschaftLesesicht = null,
+		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Bestaetigungsstreifen:
 	var t: Callable = func(schluessel: StringName, werte: Dictionary = {}) -> String:
 		var roh: String = String(texte.call(schluessel)) if texte.is_valid() else String(schluessel)
 		return roh.format(werte)
+	var mit_kasse: bool = wirtschaft != null and wirtschaft.hat_konto(besitzer)
+	var kasse: int = wirtschaft.kasse_von(besitzer) if mit_kasse else 0
+	# Preiszeile; mit Konto zusätzlich die Kasse und die Kasse nach dem Kauf (Anzeige, kein Buchungswert).
+	var preis_zeile: Callable = func(preis: int) -> String:
+		if mit_kasse:
+			return t.call(&"eo_inv_preis_kasse", {"preis": preis, "kasse": kasse, "danach": kasse - preis})
+		return t.call(&"eo_inv_preis", {"preis": preis})
 	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
 	st.art = kommando.art
 	st.ausfuehren_text = t.call(EoInvestierenBlattKnoten.T_KAUFEN)
@@ -549,20 +560,20 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 		Investitionen.ART_KAI_KAUFEN:
 			var hafen: int = kommando.nutzdaten.get(Investitionen.NUTZ_HAFEN, 0)
 			z.append(t.call(&"eo_inv_kai_titel", {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN, hafen)}))
-			z.append(t.call(&"eo_inv_preis", {"preis": kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0)}))
+			z.append(preis_zeile.call(int(kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0))))
 			z.append(t.call(&"eo_inv_kai_zahl", {"n": kommando.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)}))
 			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
 		Investitionen.ART_REGION_ERSCHLIESSEN:
 			var region: int = kommando.nutzdaten.get(Investitionen.NUTZ_REGION, 0)
 			z.append(t.call(&"eo_inv_region_titel", {"region": _name(welt, texte, WeltLeser.ART_REGION, region)}))
 			if sicht != null and sicht.preis_naechste_region != InvestitionenLesesicht.KEIN_PREIS:
-				z.append(t.call(&"eo_inv_preis", {"preis": sicht.preis_naechste_region}))
+				z.append(preis_zeile.call(sicht.preis_naechste_region))
 			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
 		InvestitionenKauf.ART_SCHIFF_KAUFEN:
 			z.append(t.call(&"eo_inv_schiff_titel"))
 			var klasse: int = kommando.nutzdaten.get(InvestitionenKauf.NUTZ_KLASSE, 0)
 			if sicht != null and sicht.preis_schiff.has(klasse):
-				z.append(t.call(&"eo_inv_preis", {"preis": sicht.preis_schiff[klasse]}))
+				z.append(preis_zeile.call(int(sicht.preis_schiff[klasse])))
 		_:
 			return null
 	st.zeilen = z

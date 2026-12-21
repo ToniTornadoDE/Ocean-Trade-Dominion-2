@@ -142,3 +142,35 @@ func test_brennpunkt_sheet_schliessen_verwirft_den_lauf() -> void:
 	assert_bool(sheet.offen()).is_false()
 	assert_object(_o.brennpunkt_sheet()).is_null()
 	assert_int(_prognose.verworfen.size()).is_greater(0)
+
+
+# Meldung [kennung, ort] der Karte (Hafen-Kennung gleich einer Linien-Kennung) ------------------------------------------
+
+func _takt_auf_linie_gleich_hafen_id() -> void:
+	_liste.eintraege.append(Brennpunkt.neu(Brennpunkt.Art.TAKT, 0, HAFEN_ID, 1000, []))
+
+
+func test_brennpunkt_sheet_treffer_mit_ort_linie_nimmt_linie_trotz_gleicher_hafen_kennung() -> void:
+	_takt_auf_linie_gleich_hafen_id()
+	_karte.melden_mehrere(Oberflaeche.TREFFER_BRENNPUNKT, PackedInt64Array([HAFEN_ID, Oberflaeche.BRENNPUNKT_ORT_LINIE]))
+	assert_int(_o.brennpunkt_sheet().brennpunkt().art).is_equal(Brennpunkt.Art.TAKT)
+	assert_int(_o.brennpunkt_sheet().brennpunkt().linie).is_equal(HAFEN_ID)
+
+
+func test_brennpunkt_sheet_treffer_mit_ort_hafen_nimmt_hafen() -> void:
+	_takt_auf_linie_gleich_hafen_id()
+	_karte.melden_mehrere(Oberflaeche.TREFFER_BRENNPUNKT, PackedInt64Array([HAFEN_ID, Oberflaeche.BRENNPUNKT_ORT_HAFEN]))
+	assert_int(_o.brennpunkt_sheet().brennpunkt().art).is_equal(Brennpunkt.Art.FRACHTBERG)
+
+
+func test_brennpunkt_sheet_treffer_ohne_ort_erst_hafen_dann_linie() -> void:
+	_takt_auf_linie_gleich_hafen_id()
+	_karte.melden(Oberflaeche.TREFFER_BRENNPUNKT, HAFEN_ID)
+	assert_int(_o.brennpunkt_sheet().brennpunkt().art).is_equal(Brennpunkt.Art.FRACHTBERG)
+
+
+func test_brennpunkt_sheet_treffer_mit_ort_hafen_findet_keine_linie() -> void:
+	_karte.melden_mehrere(Oberflaeche.TREFFER_BRENNPUNKT,
+			PackedInt64Array([LINIE_OHNE_HAFEN, Oberflaeche.BRENNPUNKT_ORT_HAFEN]))
+	assert_str(_o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKT)
+	assert_object(_o.brennpunkt_sheet()).is_null()
