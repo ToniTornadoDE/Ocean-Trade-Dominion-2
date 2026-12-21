@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/test-messung.md
 > **Architecture Module**: `src/systeme/messung/` (Feature-Fachsystem Test-Messung)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories messung`
+> **Stories**: 14 stories (12 Ready, 2 Blocked) — siehe Abschnitt Stories
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -56,6 +56,27 @@ Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Spe
 ## Offene Punkte vor Stories
 
 - Das GDD hat keine offene Frage mit einer Frist vor Epics oder vor Stories. Der Rest-Blocker B1 aus dem Re-Review vom 2026-11-17 ist laut Status-Zeile behoben.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Abschnitt `messung` v1 und `MessungQuelle`](story-001-abschnitt-messung-v1-und-quelle.md) | Logic | Ready | ADR-0002, ADR-0005 |
+| 002 | [Klasse-B-Schalter und Zustand Aus](story-002-klasse-b-schalter-und-aus-zustand.md) | Logic | Ready | ADR-0004 |
+| 003 | [Besuchssatz und Teststart](story-003-besuchssatz-und-teststart.md) | Logic | Ready | ADR-0003, ADR-0005, ADR-0002 |
+| 004 | [Build-Liste und Listengrenzen](story-004-build-liste-und-listengrenzen.md) | Logic | Ready | ADR-0002, ADR-0004 |
+| 005 | [Eingriffssätze bei Bereit](story-005-eingriffssaetze-bei-bereit.md) | Logic | Ready | ADR-0007, ADR-0005 |
+| 006 | [Status 3 bei Kauf im Fenster](story-006-status-3-kauf-im-fenster.md) | Logic | Ready | ADR-0007, ADR-0005 |
+| 007 | [Besuchsauslöser im Host und Sicherung](story-007-besuchsausloeser-und-sicherung.md) | Integration | Ready | ADR-0005, ADR-0002, ADR-0003 |
+| 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | Ready | ADR-0002, ADR-0005, ADR-0007 |
+| 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Ready | ADR-0005, ADR-0008, ADR-0007 |
+| 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Ready | ADR-0004, ADR-0002 |
+| 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | Blocked (TR-messung-007: Zwischenablage und Teilen-API ohne ADR) | ADR-0007, ADR-0008, ADR-0002 |
+| 012 | [Auswertungswerkzeug: Testtag und Rückkehr-Tage](story-012-auswertung-rueckkehr-tage.md) | Logic | Ready | ADR-0008, ADR-0004 |
+| 013 | [Auswertungswerkzeug: Trefferquote und Runden je Build](story-013-auswertung-trefferquote-und-runden.md) | Logic | Ready | ADR-0008, ADR-0004 |
+| 014 | [Budget auf dem Referenzgerät](story-014-budget-auf-dem-referenzgeraet.md) | Integration | Blocked (TR-messung-008: Budget ohne ADR) | ADR-0008 |
+
+TR-messung-009 (Versionskennung im Export) ist schon mit `production/epics/host/story-003-build-kennung-im-export.md` umgesetzt (Complete); TR-messung-002 liefert `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`. Testpfade folgen dem Modul-Kürzel: `tests/unit/messung/` und `tests/integration/messung/` (das GDD nennt `test-messung/`).
 
 ## Definition of Done
 
