@@ -1,12 +1,12 @@
 # Story 023: Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-22 (Einhängen Teil A–F)
 
 ## Context
 
@@ -83,3 +83,28 @@ Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennp
 
 - Depends on: `production/epics/entscheidung/story-002-formeln-leiste-und-daumenbereich.md`, `production/epics/entscheidung/story-003-formeln-sheet-lage-und-zuziehen.md`, `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md`, `production/epics/web-plattform/story-009-querformat.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None
+
+---
+
+## Stand 2026-12-22 (Einhängen, vor den Belegen)
+
+Die Oberfläche hängt im Host (`src/host/host_oberflaeche.gd`, wenige Zeilen in `host.gd`). Teile:
+
+| Teil | Commit | Inhalt |
+|---|---|---|
+| Host-Anschluss | e6a1007f | Oberfläche im Host, Abrechnungsbogen, Kontor |
+| A | 7f4590c7 | Kontor-Zweig mit Inhalt, Textdatei `oberflaeche_texte.json`, Safe Area, Regeldaten Kredit/Grundsätze |
+| B | f3c366e1 | Linien-, Schiffs-, Hafen-Panel, Infokarte, Brennpunktliste mit echter Quelle, `Karte.leiste_h_setzen` |
+| C | 86904c84 | Brennpunkt-Sheet mit Prognose-Feldern, Texte `bm_*` |
+| D | e118ffca | Leser je Snapshot für Linie, Schiff, Hafen, fremde Linie; Schiffs-Gründe |
+| E | 7ca36318 | Investieren-Blatt mit Hafenwahl, Engpass-Felder, Maus-Filter (Root `IGNORE`) |
+| F | ee8bd777, 3450a803 | Leser-Tests mit Fake-Register; Liste, Hafenwahl und Kauf-Streifen des Investieren-Blatts |
+
+Eigene Läufe: EO + Host + Web-Plattform 779 grün (nach 3450a803).
+
+Offen:
+- **Blockiert (fremdes Epic):** Kein Produktionscode ruft `Spielstand.journal_bauen`; nach der Gründung lehnt der Kern Spielerkommandos mit `nicht_gesichert` ab. Fehlerbehebung in eigener Session; der Ende-zu-Ende-Test „Kai kaufen“ wartet darauf.
+- Belege dieser Story (`eo-ruhe.png`, `eo-brennpunkt.png`, `eo-querformat.png`, `eo-klein.png`, AC-44): brauchen einen Web-Build mit Startwelt und Host.
+- Linienname und Lage als Wortlaut, Schiffsklasse, KI-Name: keine Lesesicht liefert sie.
+- Vorläufige Wortlaute ohne GDD-/UX-Quelle: `eo_inv_weiter`, `eo_inv_kai_titel`, `eo_inv_region_titel`, `eo_inv_schiff_titel`, `eo_inv_preis`, `eo_inv_kai_zahl`; `bm_art_0` „Engpass“, `bm_art_2` „Linie aus dem Takt“ (Artnamen aus Regel 5).
+- Eigene Entscheidungen (Empfehlung übernommen, Auftrag des Koordinators): Karten-Treffer am Ort mehrerer Brennpunkte nimmt den ranghöchsten, Hafen vor Linie; `frei` = unzugeteilte plus ausscheidende Schiffe der Linie; Obergrenze des Schiffszählers = zugeteilt + frei + 1; „hohl“ = Hafen mit `kais_max` Kais; nächste Region = erste nicht erschlossene in Weltdaten-Reihenfolge.
