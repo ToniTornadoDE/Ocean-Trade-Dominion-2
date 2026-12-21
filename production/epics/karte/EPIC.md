@@ -72,7 +72,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 007 | [Gesten: erster Finger, Tipp gegen Ziehen, kein Nachlauf](story-007-gesten-erster-finger.md) | Logic | Done with Notes | ADR-0007 |
 | 008 | [Treffer: genau ein Ziel je Tipp nach Vorrang](story-008-treffer.md) | Logic | Done with Notes | ADR-0007 |
 | 009 | [Bildrate und Render-on-Demand, versteckter Tab, reduzierte Bewegung](story-009-bildrate-und-render-on-demand.md) | Logic | Done with Notes | ADR-0007, ADR-0003, ADR-0009 |
-| 010 | [Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß](story-010-nahsicht-welt-und-bildmass.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 010 | [Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß](story-010-nahsicht-welt-und-bildmass.md) | Integration | Done | ADR-0007, ADR-0009 |
 | 011 | [Fokus mit Auto-Versatz über Sheet und Rückkehr-Halbblatt](story-011-auto-versatz-sheet-und-halbblatt.md) | Integration | Ready | ADR-0007 |
 | 012 | [Abdeckung für Hafenauswahl, Hafenwahl und Linienfilter](story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md) | Integration | Ready | ADR-0007 |
 | 013 | [Einstieg: Element-Rechtecke, Führungsring und Ruf „Welt“ von System 19](story-013-einstieg-rechtecke-und-fuehrungsring.md) | Integration | Ready | ADR-0007 |

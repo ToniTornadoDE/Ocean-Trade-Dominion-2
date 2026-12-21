@@ -46,6 +46,17 @@ static func nah_versatz(v: Vector2, kf: Rect2, s_n: float) -> Vector2:
 			_klemmen(v.y, kf.position.y, kf.end.y, REFERENZ.y * s_n))
 
 
+## Versatz der Nahsicht mit der Referenzlage [param mitte] in der Mitte der Kartenfläche [param kf] bei Maßstab
+## [param s_n], danach mit [method nah_versatz] geklemmt (Regel 5, Formel `nah_versatz`, Output Range; Story 010).
+static func nah_versatz_mitte(mitte: Vector2, kf: Rect2, s_n: float) -> Vector2:
+	return nah_versatz(kf.get_center() - mitte * s_n, kf, s_n)
+
+
+## Referenzlage, die bei Versatz [param v] und Maßstab [param s_n] in der Mitte der Kartenfläche [param kf] liegt.
+static func mitte_aus_versatz(v: Vector2, kf: Rect2, s_n: float) -> Vector2:
+	return (kf.get_center() - v) / s_n if s_n > 0.0 else REFERENZ * 0.5
+
+
 ## `auto_versatz`: senkrechte Verschiebung `dy` des Fokus-Rechtecks [param r_oben] bis [param r_unten] über die Sheet-Oberkante
 ## [param sheet_oben] mit Abstand [param fokus_luft]. Passt es nicht unter `kf_oben` ([param kf_oben]), steht seine Oberkante
 ## dort. Liegt die Sheet-Oberkante unter `kf_oben + 44`, gilt „passt nicht“.

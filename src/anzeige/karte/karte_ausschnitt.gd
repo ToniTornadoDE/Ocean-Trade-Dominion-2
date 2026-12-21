@@ -2,8 +2,8 @@
 ## Regeln 4, 5 und 14; States and Transitions „Ausschnitt“; Story karte/007, Grundlage für Story 010).
 ##
 ## Reiner Darstellungszustand. Story 007 braucht davon: ob die Nahsicht steht (nur dort wird gezogen), den Versatz, dem der
-## Finger 1:1 folgt, und „ein Tipp während eines Übergangs springt ans Ende“. Die Rufe `nah`/`welt`, die Mitte beim
-## Einschalten und die Neuberechnung beim Bildmaß verdrahtet Story 010.
+## Finger 1:1 folgt, und „ein Tipp während eines Übergangs springt ans Ende“. Story 010 ergänzt die Mitte der Nahsicht im
+## Referenzraum: Sie bleibt bei geändertem Bildmaß, Ziehen verschiebt sie. Die Rufe `nah`/`welt` wertet [Karte] aus.
 class_name KarteAusschnitt
 extends RefCounted
 
@@ -11,6 +11,8 @@ extends RefCounted
 var nah: bool = false
 ## Bildlage der Referenz-Ecke (0, 0) in der Nahsicht in dp (Formel `nah_versatz`).
 var versatz_nah: Vector2 = Vector2.ZERO
+## Referenzlage in der Mitte der Kartenfläche in der Nahsicht (Regel 5; Story 010).
+var mitte: Vector2 = KarteFormeln.REFERENZ * 0.5
 
 var _dauer_ms: int = 0
 var _vergangen_ms: int = 0
@@ -43,3 +45,9 @@ func anteil() -> float:
 ## Springt ans Ende des laufenden Wechsels: Es steht sofort das Endbild (Edge Cases „Eingabe“, AC-22).
 func ans_ende() -> void:
 	_vergangen_ms = _dauer_ms
+
+
+## Fortschritt mit ease-out (kubisch) für die Lage im Wechsel.
+func anteil_weich() -> float:
+	var a: float = anteil()
+	return 1.0 - pow(1.0 - a, 3.0)

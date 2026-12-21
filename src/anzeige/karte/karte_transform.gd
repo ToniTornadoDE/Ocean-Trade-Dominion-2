@@ -45,6 +45,14 @@ func bild_aus_uebersicht(p_ue: Vector2) -> Vector2:
 	return Vector2(streifen_b + p_ue.x * stauchung_x, p_ue.y)
 
 
+## Referenzlage des Bildpunkts [param p] in dp (Umkehrung von [method nach_bild]); Maßstab 0 liefert den Versatz-Ursprung.
+func nach_referenz(p: Vector2) -> Vector2:
+	var x_ue: float = (p.x - streifen_b) / stauchung_x if stauchung_x != 0.0 else p.x
+	if massstab == 0.0:
+		return Vector2.ZERO
+	return (Vector2(x_ue, p.y) - versatz) / massstab
+
+
 ## Alle Punkte von [param punkte] nach [method nach_bild]; neue Liste.
 func punkte_nach_bild(punkte: PackedVector2Array) -> PackedVector2Array:
 	var aus: PackedVector2Array = PackedVector2Array()

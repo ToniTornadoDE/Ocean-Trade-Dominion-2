@@ -108,6 +108,16 @@ var _namen_vorher: Dictionary[int, Vector2] = {}
 var _brennpunkte_quelle: Callable = Callable()
 var _kerben_quelle: Callable = Callable()
 var _wechsel_start_ms: int = -1
+# Ausschnitt (Story 010): zuletzt angetippte Referenzlage dieses Besuchs (`null`: keine), Lage zu Beginn eines Wechsels,
+# Grundlage des letzten Bildes ohne Auto-Versatz, Kartenfläche und Maßstab des letzten Bildes (Bildmaß-Änderung), Versatz
+# der Nahsicht aus der Mitte neu zu rechnen, und Platzwahl-Wechsel ohne Gleiten (nach Bildmaß-Änderung).
+var _letzter_tipp_ref: Variant = null
+var _wechsel_von: KarteTransform = null
+var _basis_letzte: KarteTransform = null
+var _flaeche_letzte: Rect2 = Rect2()
+var _massstab_letzter: float = 0.0
+var _nah_mitte_offen: bool = false
+var _ohne_gleiten: bool = false
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -132,7 +142,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_ausschnitt = KarteAusschnitt.new()
 	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
 	_eingabe.tipp.connect(_tipp)
-	_eingabe.versatz_geaendert.connect(func(_v: Vector2) -> void: queue_redraw())
+	_eingabe.versatz_geaendert.connect(_versatz_gezogen)
 
 
 ## Setzt den Leseweg zu den Weltdaten der Darstellung (Hafenlagen, Bögen, Namensseite, Namen, Spieler-Kennung). Ohne ihn
@@ -194,6 +204,10 @@ func _process(delta: float) -> void:
 	if _bild != null and (delta_ms >= _werte.pause_ms or b.snapshot.spielzeit_s < _bild.snapshot.spielzeit_s):
 		# Rückkehr nach einer Pause (versteckter Tab: die Schleife stand) oder Sprung zurück: Schlussbild ohne Übergang.
 		_uebergaenge_beenden()
+	elif _ausschnitt != null and _ausschnitt_lief:
+		# Ein Wechsel rückt erst ab dem Bild nach seinem Beginn vor (Story 010).
+		_ausschnitt.fortschreiten(int(delta_ms))
+	b.transform = _transform_lesen(b)
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
@@ -325,7 +339,21 @@ func _tipp(bildpunkt: Vector2) -> void:
 	if _bild == null:
 		return
 	var erg: KarteTreffer.Ergebnis = treffer_bewerten(bildpunkt)
+	_letzten_tipp_merken(erg, bildpunkt)
 	treffer.emit(erg.art, erg.kennungen, bildpunkt)
+
+
+# Mitte der nächsten Nahsicht (Regel 5): ein Hafen (auch Brennpunkt am Hafen) mit seiner Lage, ein Linienpunkt mit der
+# Referenzlage des Tipps; „leer“ ändert nichts.
+func _letzten_tipp_merken(erg: KarteTreffer.Ergebnis, bildpunkt: Vector2) -> void:
+	if erg.art == TREFFER_LEER or erg.kennungen.is_empty():
+		return
+	var hafen: bool = erg.art == TREFFER_HAFEN or (erg.art == TREFFER_BRENNPUNKT and erg.kennungen.size() > 1
+			and erg.kennungen[1] == BRENNPUNKT_ORT_HAFEN)
+	if hafen and _weltdaten != null and _weltdaten.hafen_lage(erg.kennungen[0]) != null:
+		_letzter_tipp_ref = _weltdaten.hafen_lage(erg.kennungen[0]) as Vector2
+	elif _bild.transform != null:
+		_letzter_tipp_ref = _bild.transform.nach_referenz(bildpunkt)
 
 
 ## Setzt die Quelle der Brennpunkte `func(snapshot: Snapshot) -> Dictionary` mit den Schlüsseln `haefen` und `linien`
@@ -399,14 +427,56 @@ func bewegung_reduziert_setzen(an: bool) -> void:
 	queue_redraw()
 
 
-## Ruf von 17: Nahsicht einschalten (Story 010).
+## Ruf von 17: Nahsicht einschalten (Regel 5; Story 010). Mitte ist die zuletzt angetippte Lage dieses Besuchs (Hafen
+## oder Linienpunkt), sonst die Mitte der Welt, danach geklemmt. Wechsel in `ausschnitt_ms`, bei reduzierter Bewegung
+## sofort. Meldet [signal ausschnitt_zustand]. Steht die Nahsicht schon, ohne Wirkung.
 func nah() -> void:
-	pass
+	if _ausschnitt == null or _ausschnitt.nah:
+		return
+	_wechsel_von = _basis_letzte
+	_ausschnitt.mitte = _letzter_tipp_ref as Vector2 if _letzter_tipp_ref != null else KarteFormeln.REFERENZ * 0.5
+	if _bild != null and _bild.kartenflaeche.has_area():
+		_ausschnitt.versatz_nah = KarteFormeln.nah_versatz_mitte(_ausschnitt.mitte, _bild.kartenflaeche, _nah_massstab())
+	else:
+		_nah_mitte_offen = true
+	_wechsel_beginnen(true)
 
 
-## Ruf von 17: zurück zur Übersicht (Story 010).
+## Ruf von 17 oder 19: zurück zur Übersicht (Regel 5; States „Ausschnitt“, Nachzug N9; Story 010). Wechsel in
+## `ausschnitt_ms`, bei reduzierter Bewegung sofort. Meldet [signal ausschnitt_zustand]. Steht die Übersicht schon, ohne Wirkung.
 func welt() -> void:
-	pass
+	if _ausschnitt == null or not _ausschnitt.nah:
+		return
+	_wechsel_von = _basis_letzte
+	_wechsel_beginnen(false)
+
+
+func _wechsel_beginnen(ziel_nah: bool) -> void:
+	var reduziert: bool = _bewegung_reduziert(_bild.lage if _bild != null else null)
+	_ausschnitt.wechsel_beginnen(ziel_nah, 0 if reduziert else int(_werte.ausschnitt_ms))
+	_ausschnitt_lief = false
+	ausschnitt_zustand.emit(ziel_nah, _ausschnitt.versatz_nah)
+	queue_redraw()
+
+
+# Ziehen in der Nahsicht verschiebt auch die Mitte, die bei geändertem Bildmaß bleibt (Edge Case „Bildmaß ändert sich“).
+func _versatz_gezogen(v: Vector2) -> void:
+	if _bild != null and _bild.kartenflaeche.has_area():
+		_ausschnitt.mitte = KarteFormeln.mitte_aus_versatz(v, _bild.kartenflaeche, _nah_massstab())
+	queue_redraw()
+
+
+# Ein Besuch beginnt (Öffnen der Rückkehr-Ansicht: Ruf „Lauf“ oder Meldung „Ende“ von 16): Übersicht ohne Übergang, der
+# letzte Tipp gilt nicht mehr (Regel 4 und 5; Story 010).
+func _besuch_beginnen() -> void:
+	_letzter_tipp_ref = null
+	if _ausschnitt == null:
+		return
+	var war_nah: bool = _ausschnitt.nah
+	_ausschnitt.wechsel_beginnen(false, 0)
+	if war_nah:
+		ausschnitt_zustand.emit(false, _ausschnitt.versatz_nah)
+	queue_redraw()
 
 
 ## Ruf von 17: Fokus auf [param elemente] (Story 011). `fokus([])` beendet den Fokus.
@@ -459,9 +529,11 @@ func sheet_oberkante(_dp: float) -> void:
 	pass
 
 
-## Ruf von 16: Zeitraffer läuft ([param an]) oder nicht (Story 013).
-func lauf(_an: bool) -> void:
-	pass
+## Ruf von 16: Zeitraffer läuft ([param an]) oder nicht (Story 014). Der Beginn eines Laufs beginnt einen Besuch in der
+## Übersicht (Story 010).
+func lauf(an: bool) -> void:
+	if an:
+		_besuch_beginnen()
 
 
 ## Meldung von 16: gezeigte Zeit des Laufs (Story 013).
@@ -469,9 +541,10 @@ func t_lauf(_t_lauf: int) -> void:
 	pass
 
 
-## Meldung von 16: Ende des Laufs (Story 013).
+## Meldung von 16: Ende des Laufs, nach dem Lauf, nach dem Aufholen oder ohne Lauf (Story 014/015). Das Öffnen der
+## Rückkehr-Ansicht beginnt einen Besuch in der Übersicht (Story 010).
 func ende() -> void:
-	pass
+	_besuch_beginnen()
 
 
 ## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Story 011).
@@ -484,8 +557,8 @@ func einstieg(_auftrag: Dictionary) -> void:
 	pass
 
 
-# Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm. Ohne Zeichenliste: die baut [method _process], sobald kein
-# Lauf das alte Bild hält.
+# Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm. Ohne Transformation und Zeichenliste: die baut
+# [method _process] nach dem Fortschritt der Übergänge, sobald kein Lauf das alte Bild hält.
 func _bild_vorlesen() -> KarteBild:
 	var b: KarteBild = KarteBild.new()
 	b.snapshot = _lesesicht.snapshot()
@@ -494,7 +567,6 @@ func _bild_vorlesen() -> KarteBild:
 	b.bewegung_reduziert = _bewegung_reduziert(b.lage)
 	b.hausfarbe = _hausfarbe_lesen(b.snapshot)
 	b.ebenen_anlegen()
-	b.transform = _transform_lesen(b)
 	return b
 
 
@@ -531,7 +603,9 @@ func _platzwahl_fortsetzen(b: KarteBild) -> bool:
 func _platzwahl_tauschen(neu: Platzwahl, b: KarteBild) -> void:
 	_namen_vorher.clear()
 	_wechsel_start_ms = -1
-	if _platzwahl != null and not b.bewegung_reduziert:
+	var gleiten: bool = not _ohne_gleiten
+	_ohne_gleiten = false
+	if _platzwahl != null and not b.bewegung_reduziert and gleiten:
 		for h: int in _platzwahl.ergebnisse:
 			var alt: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[h]
 			var jetzt: PlatzwahlHafen.Ergebnis = neu.ergebnisse.get(h)
@@ -565,9 +639,11 @@ func name_versatz(hafen: int) -> Variant:
 	return ziel
 
 
-# Transformation Referenz → Bild der Übersicht (Story 003): Kartenfläche aus Bildgröße, Safe Area der Lage, `leiste_h` und den
-# gesperrten Rändern (bei stehendem Hinweisband `rand_oben_band`), Maßstab `massstab_ue`, Welt mittig. Ohne Bildgröße
-# (Karte nicht im Baum): Maßstab 1, kein Versatz. Nahsicht und Auto-Versatz wenden die Stories 010 und 011 an.
+# Transformation Referenz → Bild (Story 003, 010): Kartenfläche aus Bildgröße, Safe Area der Lage, `leiste_h` und den
+# gesperrten Rändern (bei stehendem Hinweisband `rand_oben_band`), Maßstab `massstab_ue`, Welt mittig; in der Nahsicht
+# `nah_faktor · massstab_ue` mit dem Versatz der Nahsicht; im Wechsel dazwischen (ease-out). Ändert sich die Kartenfläche
+# oder der Maßstab, endet ein Wechsel ohne Übergang und die Nahsicht behält ihre Mitte (Edge Case „Bildmaß ändert sich“).
+# Ohne Bildgröße (Karte nicht im Baum): Maßstab 1, kein Versatz. `b.massstab` bleibt `massstab_ue`.
 func _transform_lesen(b: KarteBild) -> KarteTransform:
 	var safe_o: float = b.lage.safe_o if b.lage != null else 0.0
 	var safe_u: float = b.lage.safe_u if b.lage != null else 0.0
@@ -577,7 +653,34 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 		b.massstab = 1.0
 		return KarteTransform.new()
 	b.massstab = KarteFormeln.massstab_ue(b.kartenflaeche)
-	return KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
+	var s_n: float = _werte.nah_faktor * b.massstab
+	if _massstab_letzter > 0.0 and (b.kartenflaeche != _flaeche_letzte or not is_equal_approx(b.massstab, _massstab_letzter)):
+		_bildmass_geaendert()
+	_flaeche_letzte = b.kartenflaeche
+	_massstab_letzter = b.massstab
+	var ue: KarteTransform = KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
+	if _ausschnitt == null:
+		_basis_letzte = ue
+		return ue
+	if _nah_mitte_offen:
+		_ausschnitt.versatz_nah = KarteFormeln.nah_versatz_mitte(_ausschnitt.mitte, b.kartenflaeche, s_n)
+		_nah_mitte_offen = false
+	var ziel: KarteTransform = KarteTransform.neu(s_n, _ausschnitt.versatz_nah) if _ausschnitt.nah else ue
+	var basis: KarteTransform = ziel
+	if _ausschnitt.laeuft() and _wechsel_von != null:
+		var a: float = _ausschnitt.anteil_weich()
+		basis = KarteTransform.neu(lerpf(_wechsel_von.massstab, ziel.massstab, a), _wechsel_von.versatz.lerp(ziel.versatz, a))
+	_basis_letzte = basis
+	return basis
+
+
+# Bildmaß, Safe Area, Leiste oder Hinweisband haben die Kartenfläche geändert: kein Übergang, Versatz der Nahsicht aus der
+# Mitte neu, Platzwahl-Wechsel ohne Gleiten (TR-karte-009, AC-21).
+func _bildmass_geaendert() -> void:
+	if _ausschnitt != null:
+		_ausschnitt.ans_ende()
+		_nah_mitte_offen = true
+	_ohne_gleiten = true
 
 
 # Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen: das Meer über dem ganzen Bild (Ebene 1), und mit

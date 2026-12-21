@@ -9,7 +9,8 @@ extends RefCounted
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms"]
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
+		"ausschnitt_ms"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -89,6 +90,8 @@ var welle_fps: float = 0.0
 var rumpf_fps_milli: float = 0.0
 ## Ab dieser Bilddauer in ms gilt ein Bild als Rückkehr nach einer Pause (Schleife stand): Schlussbild ohne Übergang.
 var pause_ms: float = 0.0
+## Dauer des Wechsels zwischen Übersicht und Nahsicht in ms (Regel 5, 250 ms; Story 010).
+var ausschnitt_ms: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

@@ -1,12 +1,12 @@
 # Story 010: Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22 (umgesetzt, `/dev-story`; `/story-done`)
 
 ## Context
 
@@ -31,8 +31,8 @@ System 17 ruft „Nah“ oder „Welt“; die Karte besitzt Zustand, Mitte und V
 
 ## Acceptance Criteria
 
-- [ ] **AC-17** (Regel 5) **GIVEN** `KN_REF`, **WHEN** Hamburg angetippt und dann „Nah“ gerufen wird, **THEN** liegt Hamburg nach der Klemmung in der Mitte der Kartenfläche. Ohne Tipp in diesem Besuch liegt die Mitte der Welt dort. Jeder neue Besuch beginnt in der Übersicht.
-- [ ] **AC-21** **GIVEN** die Nahsicht mit Mitte Hamburg, **WHEN** sich die Bildhöhe von 844 auf 700 dp ändert, **THEN** ist `massstab_ue` neu gerechnet, die Platzwahl ist einmal gelaufen, Hamburg bleibt in der Mitte (nach Klemmung), und es gibt keinen Übergang.
+- [x] **AC-17** (Regel 5) **GIVEN** `KN_REF`, **WHEN** Hamburg angetippt und dann „Nah“ gerufen wird, **THEN** liegt Hamburg nach der Klemmung in der Mitte der Kartenfläche. Ohne Tipp in diesem Besuch liegt die Mitte der Welt dort. Jeder neue Besuch beginnt in der Übersicht.
+- [x] **AC-21** **GIVEN** die Nahsicht mit Mitte Hamburg, **WHEN** sich die Bildhöhe von 844 auf 700 dp ändert, **THEN** ist `massstab_ue` neu gerechnet, die Platzwahl ist einmal gelaufen, Hamburg bleibt in der Mitte (nach Klemmung), und es gibt keinen Übergang.
 
 ---
 
@@ -72,7 +72,7 @@ System 17 ruft „Nah“ oder „Welt“; die Karte besitzt Zustand, Mitte und V
 **Story Type**: Integration
 **Required evidence**: `tests/integration/karte/karte_ausschnitt_test.gd` mit `FAKE_17` und `FestePlattform`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -80,3 +80,35 @@ System 17 ruft „Nah“ oder „Welt“; die Karte besitzt Zustand, Mitte und V
 
 - Depends on: `production/epics/karte/story-006-platzwahl-in-schritten.md`, `production/epics/karte/story-007-gesten-erster-finger.md`
 - Unlocks: `production/epics/karte/story-011-auto-versatz-sheet-und-halbblatt.md`, `production/epics/karte/story-013-einstieg-rechtecke-und-fuehrungsring.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 2/2 in `tests/integration/karte/karte_ausschnitt_test.gd` (mit `FestePlattform`, `KN_REF`;
+die Rufe kommen wie von `FAKE_17` direkt an die Karte). AC-17: `test_ac17_nah_nach_tipp_auf_hamburg_steht_hamburg_in_der_mitte_nach_klemmung`,
+`test_ac17_ohne_tipp_liegt_die_mitte_der_welt_in_der_mitte`, `test_ac17_jeder_besuch_beginnt_in_der_uebersicht_ohne_letzten_tipp`;
+dazu `test_tipp_auf_linienpunkt_ist_die_mitte`, `test_wechsel_dauert_250_ms_und_welt_kehrt_zurueck`,
+`test_reduzierte_bewegung_zeigt_sofort_das_schlussbild`. AC-21:
+`test_ac21_bildhoehe_844_auf_700_rechnet_neu_ohne_uebergang_und_haelt_die_mitte`,
+`test_ziehen_verschiebt_die_mitte_die_beim_bildmass_bleibt`.
+**Tests**: Karte-Suiten (unit + integration) 133 Tests, Exit 0.
+**Test Evidence**: Integrationstest oben. Web-Screenshot der Nahsicht wird mit Story 013 gesammelt nachgereicht
+(`production/qa/evidence/karte-010-013/`).
+**Deviations**:
+- ADVISORY: Datei `karte_ausschnitt.gd` gab es schon (Story 007); sie bekommt die Mitte der Nahsicht im Referenzraum. Nah, Welt,
+  Mitte und Bildmaß wertet `Karte` aus (`nah`, `welt`, `_transform_lesen`).
+- ADVISORY: „Besuch beginnt“ hat keinen eigenen Ruf. Annahme: `lauf(true)` und `ende()` von 16 beginnen einen Besuch
+  (Übersicht ohne Übergang, letzter Tipp vergessen). Ohne Lauf kommt nur `ende()`.
+- ADVISORY: Bildmaß-Änderung erkennt die Karte an geänderter Kartenfläche oder geändertem `massstab_ue` (Bildgröße, Safe Area,
+  `leiste_h`, Hinweisband). Dann endet ein Wechsel sofort, der Versatz der Nahsicht kommt aus der gehaltenen Mitte, und die
+  Namen gleiten nach dem neuen Platzwahl-Lauf nicht. Der Lauf selbst geht wie immer über Schritte (Regel 11).
+- ADVISORY: Wechsel mit ease-out (kubisch); die Kurve legt das GDD nicht fest. Er rückt erst ab dem Bild nach dem Ruf vor.
+- ADVISORY: Querformat-Hinweis gehört 17; die Karte rechnet dieselbe Formel.
+**Reviewed by**: lean (Gates übersprungen)
+
+## Calls beyond the design
+- `ausschnitt_ms` 250 in `karte.json` · kept 2026-12-22
+- Neue öffentliche Helfer: `KarteFormeln.nah_versatz_mitte`, `KarteFormeln.mitte_aus_versatz`, `KarteTransform.nach_referenz`,
+  `KarteAusschnitt.mitte`, `KarteAusschnitt.anteil_weich` · kept 2026-12-22

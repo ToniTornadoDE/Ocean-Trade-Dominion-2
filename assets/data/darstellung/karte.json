@@ -36,5 +36,6 @@
  "r_linie": 22,
  "welle_fps": 10,
  "rumpf_fps_milli": 1000,
- "pause_ms": 1000
+ "pause_ms": 1000,
+ "ausschnitt_ms": 250
 }
