@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-21 — Folge-Änderung aus dem Nachtrag zu ADR-0013 Entscheidung 4: Die Entscheidungs-Oberfläche erhält `NachweisSchliesszeiten` als Eingabe des Hosts (§7, Nachtrag 2026-12-19). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“).
+
 2026-12-21 — Folge-Änderung aus ADR-0007 §3a (Logbuch-Zusammenfassungen): optionaler, rein lesender Hook `logbuch_werte(ereignis)` an der Basisklasse (§7, Key Interfaces); Wirtschaft und Abrechnung implementiert ihn für `stichtag`. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
 
 2026-12-20 — Nachtrag zu §8: Investitionen → Reederei-Identität (`identitaet_lesen()`, nur `spieler_heimathafen`), damit der Heimathafen des Spielers nicht mehr fest Hafen 1 ist. **vom Nutzer freigegeben am 2026-12-20.**
@@ -262,7 +264,7 @@ Der Kern nimmt Spielerkommandos nur im Zustand Live an (Kern Regel 13). Ein Fork
 
 **Lesewege.** Alle Leser erhalten Lesesichten über den `LesesichtPort` des Kerns oder, für die Kern-Statusmeldung, über denselben Port.
 
-> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 und ADR-0014):** Zusätzlich zu den Zeilen der Tabelle erhalten Einstieg und Karte `NachweisSchliesszeiten` als Eingabe des Hosts (ADR-0013 Entscheidung 4), und das Gründungsblatt (Identität, UI) erhält `IdentitaetGruendungsdaten` als Eingabe des Hosts (ADR-0014 Entscheidung 4). Beides ist Konfiguration ohne Zustand, kein Leseweg über den `LesesichtPort`.
+> **Nachtrag 2026-12-19 (Erweiterung, siehe ADR-0013 und ADR-0014):** Zusätzlich zu den Zeilen der Tabelle erhalten Einstieg und Karte `NachweisSchliesszeiten` als Eingabe des Hosts (ADR-0013 Entscheidung 4; seit dem Nachtrag 2026-12-21 auch die Entscheidungs-Oberfläche), und das Gründungsblatt (Identität, UI) erhält `IdentitaetGruendungsdaten` als Eingabe des Hosts (ADR-0014 Entscheidung 4). Beides ist Konfiguration ohne Zustand, kein Leseweg über den `LesesichtPort`.
 
 > **Nachtrag 2026-12-20 (ADR-0015):** In der Zeile Nachweis gilt `kommando_angenommen(kommando, log_index, zeit, wirkung, sichten)` mit dem Register des Hauptverlaufs; dazu kommen die Port-Aufrufe `kontrolle_gestartet` und `besuch_begonnen`. Die Karte erreicht den Nachweis nur über die Quittung `Host.nachweis_folge_begonnen` (ADR-0007, Nachtrag 2026-12-20). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 

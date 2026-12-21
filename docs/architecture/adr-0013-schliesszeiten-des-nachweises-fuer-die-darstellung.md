@@ -16,6 +16,10 @@ Accepted (2026-12-19)
 
 2026-12-19
 
+## Last Updated
+
+2026-12-21 — Nachtrag zu Entscheidung 4: Die Entscheidungs-Oberfläche wird dritte Empfängerin von `NachweisSchliesszeiten` (EO Regel 18, AC-22; EO-Story 010). Anlass: Wird ein Nachweis bei offenem Halbblatt Bereit, läuft seine Folge erst nach dem Schließen des Halbblatts, und Karte AC-43 gibt dafür weder 16 noch 17 eine Meldung; die EO hat ohne die Werte nichts, worauf sie warten kann. Kein GDD ändert sich. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“).
+
 ## Last Verified
 
 2026-12-19 — gelesen: ADR-0004 §1, §4, Diagramm und Key Interfaces; ADR-0005 §3, §7 und offene Frage 2; ADR-0007 Abschnitte 1, 2 und 8, Key Interfaces (Seam der Karte, „Darstellung → Host“) und Implementation Guidelines; `architecture.md` Schichtregel „Presentation liest nur Lesesichten (Snapshots) und den Ereignisstrom“; `control-manifest.md` Presentation Layer Rules (Ausschnitt); `design/gdd/einstieg.md` Regel 9, Edge Cases, AC-9; `design/gdd/nachweis.md` Tuning Knobs und Visual/Audio („Schließen der Striche“); `design/gdd/karte-und-netzdarstellung.md` Zustände (Rückkehr-Einsetzen, Nachweis-Folge); `design/registry/entities.yaml` (drei Werte); `src/welt/lader.gd` (`_klasse_b`), `src/welt/welt_schema.gd` (`BRENNPUNKTE_STELLSCHRAUBEN`), `src/welt/lade_befund.gd`, `src/host/host.gd` (Lesen der Stellschrauben), `assets/data/stellschrauben/*.json`.
@@ -112,6 +116,7 @@ Der Host liest die Stellschrauben-Dateien schon (`host.gd`) und reicht sie als W
 
 - an den **Einstieg** (Regel 9, „Schließen abwarten“, und der Prüfzeitpunkt „Ende von Teil 1“),
 - an die **Karte** (Schließ-Folge in „Rückkehr-Einsetzen“ und „Nachweis-Folge“), sobald deren Epic sie braucht,
+- an die **Entscheidungs-Oberfläche** (Nachtrag 2026-12-21; EO Regel 18 und AC-22, Halbblatt-Satz): Sie wartet ab dem Wechsel eines Nachweises nach Gesehen mit derselben Formel wie Einstieg Regel 9 (`halten_ms()` + `max_zwei_fenster_ms()`, bei reduzierter Bewegung 0), weil EO Regel 18 dieselben Datenwerte verlangt. Die Formel gehört der EO, nicht dem Wertobjekt. Der Host übergibt das Objekt beim Aufbau wie an den Einstieg (`einstieg.gd`, Aufbau). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“).
 - an **Zeitraffer, Rückkehr, Logbuch** nur, wenn eine ihrer Stories einen der Werte braucht (Nachweis, Tuning Knobs, Spalte „Zu hoch“: Halbblatt). Diese ADR schafft dafür keinen zweiten Weg; es ist dasselbe Objekt.
 
 Der Kern, die Fachsysteme, der Nachweis und der Spielstand erhalten das Objekt nicht. Es geht nicht über den `LesesichtPort`, nicht über einen Snapshot und nicht in Zustand, Prüfsumme, Zwischenstand, Abdruck oder `regeldaten_version`.
@@ -256,6 +261,7 @@ Die genaue Signatur des Einstiegs legt story-009 fest; verbindlich ist nur, dass
 | `nachweis.md` | Tuning Knobs: beide Werte Klasse B, Besitzer Nachweis, sichere Spannen | Entscheidung 1 (bleiben Klasse B), Entscheidung 2 (Bereiche aus den Spannen) |
 | `nachweis.md` | Visual/Audio, „Schließen der Striche“: Halten, Obergrenze ab Schritt 2 für ein und zwei Fenster, Schlussbild ab dem dritten Fenster | Index 0 und 1 von `schliessen_max_ms`; Karte erhält dasselbe Objekt |
 | `karte-und-netzdarstellung.md` | Zustände „Rückkehr-Einsetzen“ und „Nachweis-Folge“ | Entscheidung 4 (Karte als Empfänger) |
+| `entscheidungs-oberflaeche.md` | Regel 18 (dieselben Datenwerte wie Einstieg Regel 9), AC-22 Halbblatt-Satz (Nachtrag 2026-12-21) | Entscheidung 4 (EO als dritte Empfängerin) |
 
 GDD sync: drei GDDs geprüft (`einstieg.md`, `nachweis.md`, `karte-und-netzdarstellung.md`); keine Umbenennung. Die Schlüssel heißen wie in GDD und Registry. Nur der Wortlaut „aus der Regeldatei von Nachweis“ in Einstieg Regel 9 ist ungenau (die Werte stehen in den Stellschrauben, nicht in `regeldaten.json`); das ist eine Klarstellung, keine Änderung der Regel, und steht unter „Folge-Änderungen“.
 
