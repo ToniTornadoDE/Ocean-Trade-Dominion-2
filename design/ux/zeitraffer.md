@@ -1,6 +1,6 @@
 # UX Spec: Zeitraffer, Rückkehr, Logbuch
 
-> **Status**: In Review (Entwurf vollständig, 2026-12-21; Freigabe durch den Nutzer und `/ux-review` offen)
+> **Status**: Approved (freigegeben vom Nutzer am 2026-12-21; `/ux-review` nicht gelaufen)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus). Der Nutzer hat am 2026-12-21 angewiesen, ohne Rückfrage weiterzuarbeiten. Alle Entscheidungen dieser Spec sind deshalb Empfehlungen des Entwurfs und als solche markiert (ZR-UX-E1 bis E8). Die Freigabe bleibt beim Nutzer.
 > **Last Updated**: 2026-12-21
 > **Journey Phase(s)**: Beginn jedes Besuchs; Schlüsselerlebnis „erster Zeitraffer“ in Phase 2 „Orientierung“ (`design/player-journey.md`, Key experience; Tabelle der kritischen Momente)
