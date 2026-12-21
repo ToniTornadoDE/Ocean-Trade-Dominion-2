@@ -18,7 +18,7 @@ Abrechnungs-, Ereignis- und KI-Zeilen entstehen aus den Logbuch-Zusammenfassunge
 
 **ADR Governing Implementation**: ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand (§3, §3a Punkte 6, 8, 9); ADR-0002: Spielstand (§15, `EigenabschnittQuelle`); ADR-0001: Simulationskern (Regel 21, Scheiben enden nur zwischen Ereignissen)
 **ADR Decision Summary**: Die Zeilen des Logbuchs kommen nur aus `zusammenfassungen_lesen(ab_folge, max_n)`, nie aus dem Strom (Ausnahme „Beendet“ ohne `ereignis_ende` aus der Lesesicht von Ereignisse). Lesen löscht nichts; der Zeitraffer merkt sich die nächste Folgenummer selbst. Vor jeder Abgabe des Abschnitts `logbuch` übernimmt er alle offenen Einträge. Der Ring ist nicht Zustand und nicht Prüfsumme; nach dem Laden entstehen die Einträge ab der Spielzeit des Platzes beim Nachholen neu. Deshalb ergeben Zuschauen und Überspringen ein byte-gleiches `logbuch` (ZR AC-13).
-**ADR Version**: ADR-0007 2026-12-21; ADR-0002 2026-12-20; ADR-0001 2026-12-21
+**ADR Version**: ADR-0007 2026-12-11 (inkl. Nachtrag 2026-12-21); ADR-0002 2026-12-20; ADR-0001 2026-12-13 (inkl. Nachtrag 2026-12-21)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 **Engine Notes**: GDScript ohne post-cutoff API; Lesen je Scheibe klein halten.

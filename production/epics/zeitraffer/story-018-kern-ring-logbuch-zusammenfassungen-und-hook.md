@@ -20,7 +20,7 @@ Abgespalten aus Story 010 am 2026-12-21, weil Kern und Wirtschaft geteilter Code
 
 **ADR Governing Implementation**: ADR-0007: Darstellung: Lesesichten, Ereignisstrom, Render-on-Demand (§3a, Key Interfaces `LesesichtPort`); ADR-0005: Fachsystem-Modulvertrag (§7 Nachtrag, Hook `logbuch_werte`); ADR-0001: Simulationskern (Entscheidung 4 Nachtrag: ein Fork hat keinen Ring)
 **ADR Decision Summary**: Ring im Hauptverlauf mit `zusammenfassungen_max` Einträgen (Klasse B, Start 256) zu je 6 Ganzzahlen wie im Strom; bei `stichtag` trägt Wert 4 den Saldo der Periode. Inhalt nur `stichtag` (Besitzer 1), `ereignis_planen`, `ereignis_beginn`, `ereignis_ende`, KI `linie_kaufen` und `region_erschliessen`. Lesen über `zusammenfassungen_lesen(ab_folge, max_n)`, `zusammenfassungen_ende()`, `zusammenfassungen_verworfen()`; Lesen löscht nichts. Nicht Zustand, nicht Prüfsumme, nicht gespeichert; Gründung leert den Ring. Fork: leer und 0.
-**ADR Version**: ADR-0007 2026-12-21; ADR-0005 2026-12-21; ADR-0001 2026-12-21
+**ADR Version**: ADR-0007 2026-12-11 (inkl. Nachtrag 2026-12-21); ADR-0005 2026-12-11 (inkl. Nachtrag 2026-12-21); ADR-0001 2026-12-13 (inkl. Nachtrag 2026-12-21)
 
 **Engine**: Godot 4.7.2 | **Risk**: MEDIUM
 **Engine Notes**: Reines GDScript ohne post-cutoff API außer `@abstract` (4.5) an `LesesichtPort`, das der Kern schon nutzt. Kosten etwa 9 Einträge je Spieltag; im Budget des Kerns halten.
