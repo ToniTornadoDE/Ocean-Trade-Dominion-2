@@ -1,12 +1,12 @@
 # Story 006: Systemgeste Zurück über den Verlaufs-Wächter
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag: Skript-Teil, Adapter, Tests, Chromium-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (umgesetzt test-first, Commit e06d27e0; Belege `production/qa/evidence/web-plattform-006-evidence.md`)
 
 ## Context
 
@@ -32,9 +32,9 @@
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Wächter im Skript.** `otdPlattform` legt beim ersten `pointerdown` oder `keydown` des Nutzers genau einen Wächter-Eintrag mit `history.pushState` an, vorher keinen. Bei jedem `popstate` legt es sofort einen neuen Wächter an und meldet die Geste an den gehaltenen Callback; ist noch kein Wächter angelegt, meldet es nichts. Das Skript ruft nie `location.assign`, `location.replace`, `location.reload` oder `history.back`.
-- [ ] **AC-2 Signal im Adapter.** `WebPlattform` sendet je gemeldeter Geste genau ein `zurueck_geste`. Die `DesktopPlattform` sendet es nie. Headless geprüft mit `FakePlattformBruecke`; der vorhandene Test von `FestePlattform.zurueck_einspeisen` bleibt grün.
-- [ ] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) gilt nach einem Tipp aufs Canvas: Zurück im Browser (`page.goBack()` bzw. Alt+Links) sendet genau ein `zurueck_geste` (Konsolenauszug), die URL bleibt gleich, die Seite lädt nicht neu (gleicher Zähler im Spiel vor und nach), und ein zweites Zurück sendet wieder genau eines. Vor dem ersten Tipp bleibt Zurück ohne Signal.
+- [x] **AC-1 Wächter im Skript.** `otdPlattform` legt beim ersten `pointerdown` oder `keydown` des Nutzers genau einen Wächter-Eintrag mit `history.pushState` an, vorher keinen. Bei jedem `popstate` legt es sofort einen neuen Wächter an und meldet die Geste an den gehaltenen Callback; ist noch kein Wächter angelegt, meldet es nichts. Das Skript ruft nie `location.assign`, `location.replace`, `location.reload` oder `history.back`.
+- [x] **AC-2 Signal im Adapter.** `WebPlattform` sendet je gemeldeter Geste genau ein `zurueck_geste`. Die `DesktopPlattform` sendet es nie. Headless geprüft mit `FakePlattformBruecke`; der vorhandene Test von `FestePlattform.zurueck_einspeisen` bleibt grün.
+- [x] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) gilt nach einem Tipp aufs Canvas: Zurück im Browser (`page.goBack()` bzw. Alt+Links) sendet genau ein `zurueck_geste` (Konsolenauszug), die URL bleibt gleich, die Seite lädt nicht neu (gleicher Zähler im Spiel vor und nach), und ein zweites Zurück sendet wieder genau eines. Vor dem ersten Tipp bleibt Zurück ohne Signal.
 - [ ] **AC-4 Gerät.** Am iPhone im Safari-Tab fängt der Wächter das Zurück-Wischen vom linken Rand in 10 von 10 Versuchen, ohne die Seite zu verlassen (P4); in der Home-Screen-App gibt es keine Geste und keinen Fehler. Diesen Lauf macht der Nutzer; ist er nicht gemessen, steht das in der Evidence als „nicht gemessen“ und gilt nicht als erfüllt.
 
 ---
@@ -78,7 +78,7 @@
 - Integration: `tests/integration/web_plattform/plattform_web_zurueck_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin) und Gerätelauf iPhone: `production/qa/evidence/web-plattform-006-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (`plattform_web_zurueck_test.gd`); Chromium-Lauf in der Evidence; Gerätelauf nicht gemessen
 
 ---
 
@@ -86,3 +86,12 @@
 
 - Depends on: `production/epics/web-plattform/story-002-html-shell-und-otdplattform.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der EO-Stories zur Zurück-Geste (EO AC-30, AC-47)
+
+---
+
+## Completion Notes (2026-12-21)
+
+- Wächter mit `history.state` `{otd: "waechter"}`, angelegt beim ersten `pointerdown` oder `keydown` (Capture-Phase), danach werden beide Listener entfernt.
+- Meldung `zurueck` ohne Feldbezug; vor dem Anmelden des Rückrufs verwirft `melden` sie.
+- Offen bzw. Abweichung: AC-4: Gerätelauf iPhone (P4) nicht gemessen, darum offen. In AC-3 ist Alt+Links im headless Chromium ohne Wirkung; belegt mit `page.goBack()`.
+- Tests: `tests/unit/web_plattform` 62 und `tests/integration/web_plattform` 78 Fälle grün bis auf `plattform_host_dienst_test.gd::test_scan_keine_datei_unter_anzeige_nennt_javascriptbridge`; der Scan findet das Wort `JavaScriptBridge` in Kommentaren von `src/anzeige/oberflaeche/oberflaeche.gd` und `oberflaeche_masse.gd` (EO-Session, nicht Teil dieser Story).

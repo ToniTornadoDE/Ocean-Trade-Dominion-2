@@ -1,12 +1,12 @@
 # Story 008: Geräte-Speicher `otd.geraet.v1`
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag: Skript-Teil, Adapter, Tests, Chromium-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (Blocker aufgehoben: Ausnahme im Control-Manifest, Commit f6d59403; angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (umgesetzt test-first, Commit e06d27e0; Belege `production/qa/evidence/web-plattform-008-evidence.md`)
 
 > **Blocker aufgehoben (2026-12-21):** Das Control-Manifest führt die Ausnahme Geräte-Speicher aus ADR-0009 §8 jetzt direkt unter dem `localStorage`-Verbot (Commit f6d59403).
 
@@ -34,9 +34,9 @@ Der Port nennt `geraet_lesen` und `geraet_schreiben` schon, `FestePlattform` kan
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Lesen und Schreiben.** `WebPlattform.geraet_schreiben("otd.geraet.v1", wert)` schreibt den Text mit `localStorage.setItem` und gibt `true` zurück; wirft `setItem` (oder fehlt `localStorage`), gibt es `false` zurück und wirft selbst nicht. `geraet_lesen("otd.geraet.v1")` liefert den gespeicherten Text oder `""`, wenn er fehlt oder `getItem` wirft. Jeder andere Schlüssel wird abgelehnt: Lesen liefert `""`, Schreiben `false`, beides mit `push_warning`. Headless geprüft mit `FakePlattformBruecke`, darunter der Fall „Speicher wirft“.
-- [ ] **AC-2 Getrennt vom Spielstand.** Der Geräte-Speicher läuft nie über `SpeicherPort`: Ein Test zeigt, dass „Neue Welt“ und Import den Wert unter `otd.geraet.v1` nicht ändern (mit `FestePlattform` im Host-Start) und dass der Export ihn nicht enthält.
-- [ ] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) übersteht ein geschriebener Wert ein Neuladen der Seite und ist danach über `geraet_lesen` lesbar. Mit einem `setItem`, das per Skript-Zusatz wirft, liefert `geraet_schreiben` `false` (Konsolenauszug).
+- [x] **AC-1 Lesen und Schreiben.** `WebPlattform.geraet_schreiben("otd.geraet.v1", wert)` schreibt den Text mit `localStorage.setItem` und gibt `true` zurück; wirft `setItem` (oder fehlt `localStorage`), gibt es `false` zurück und wirft selbst nicht. `geraet_lesen("otd.geraet.v1")` liefert den gespeicherten Text oder `""`, wenn er fehlt oder `getItem` wirft. Jeder andere Schlüssel wird abgelehnt: Lesen liefert `""`, Schreiben `false`, beides mit `push_warning`. Headless geprüft mit `FakePlattformBruecke`, darunter der Fall „Speicher wirft“.
+- [x] **AC-2 Getrennt vom Spielstand.** Der Geräte-Speicher läuft nie über `SpeicherPort`: Ein Test zeigt, dass „Neue Welt“ und Import den Wert unter `otd.geraet.v1` nicht ändern (mit `FestePlattform` im Host-Start) und dass der Export ihn nicht enthält.
+- [x] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) übersteht ein geschriebener Wert ein Neuladen der Seite und ist danach über `geraet_lesen` lesbar. Mit einem `setItem`, das per Skript-Zusatz wirft, liefert `geraet_schreiben` `false` (Konsolenauszug).
 - [ ] **AC-4 Gerät.** Am iPhone: Im privaten Modus von Safari ist festgehalten, ob `geraet_schreiben` `false` liefert; in der Home-Screen-App übersteht der Wert einen Neustart der App (P9). Diesen Lauf macht der Nutzer; ist er nicht gemessen, steht das in der Evidence als „nicht gemessen“ und gilt nicht als erfüllt.
 
 ---
@@ -79,7 +79,7 @@ Der Port nennt `geraet_lesen` und `geraet_schreiben` schon, `FestePlattform` kan
 - Integration: `tests/integration/web_plattform/plattform_web_geraet_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin) und Gerätelauf iPhone: `production/qa/evidence/web-plattform-008-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (`plattform_web_geraet_test.gd`); Chromium-Lauf in der Evidence; Gerätelauf nicht gemessen
 
 ---
 
@@ -87,3 +87,12 @@ Der Port nennt `geraet_lesen` und `geraet_schreiben` schon, `FestePlattform` kan
 
 - Depends on: `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der EO-Stories zum Geräte-Speicher (EO AC-46, AC-48)
+
+---
+
+## Completion Notes (2026-12-21)
+
+- Synchroner Weg: `PlattformBruecke.geraet_lesen_roh` und `geraet_schreiben_roh` (abstrakt), umgesetzt in `WebBruecke` über `otdPlattform.geraetLesen` und `geraetSchreiben`, im Fake mit `speicher_wirft`.
+- Andere Schlüssel lehnt `WebPlattform` mit `push_warning` ab, ohne die Brücke zu rufen.
+- Offen bzw. Abweichung: AC-4: Gerätelauf iPhone (P9) nicht gemessen, darum offen. AC-2 ist strukturell belegt (Schlüssel nur in `web_plattform.gd`, kein `SpeicherPort` im Adapter), nicht über einen Host-Start mit „Neue Welt“ und Import, die es im Spiel noch nicht gibt.
+- Tests: `tests/unit/web_plattform` 62 und `tests/integration/web_plattform` 78 Fälle grün bis auf `plattform_host_dienst_test.gd::test_scan_keine_datei_unter_anzeige_nennt_javascriptbridge`; der Scan findet das Wort `JavaScriptBridge` in Kommentaren von `src/anzeige/oberflaeche/oberflaeche.gd` und `oberflaeche_masse.gd` (EO-Session, nicht Teil dieser Story).

@@ -1,12 +1,12 @@
 # Story 007: Systemwert der reduzierten Bewegung
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: S (einige Stunden: Skript-Teil, Adapter, Tests, Chromium-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (umgesetzt test-first, Commit e06d27e0; Belege `production/qa/evidence/web-plattform-007-evidence.md`)
 
 ## Context
 
@@ -32,8 +32,8 @@ Die Lage trägt `reduzierte_bewegung_system` schon (Story 001), `WebPlattform` l
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Skript und Adapter.** `otdPlattform` meldet den Wert von `matchMedia('(prefers-reduced-motion: reduce)').matches` beim Start und bei jedem `change` an den gehaltenen Callback. `WebPlattform` übernimmt ihn in `reduzierte_bewegung_system` und sendet `lage_geaendert` genau einmal je geändertem Wert, bei gleichem Wert nicht; die übrigen Felder bleiben unverändert. Fehlt `matchMedia`, bleibt der Wert `false`. Headless geprüft mit `FakePlattformBruecke`.
-- [ ] **AC-2 Browser.** Im Chromium-Lauf (Playwright-Plugin) mit `emulateMedia({reducedMotion: 'reduce'})` vor dem Start ist der Wert `true`; ein Umschalten auf `'no-preference'` während des Laufs sendet genau ein `lage_geaendert` mit `false` (Konsolenauszug).
+- [x] **AC-1 Skript und Adapter.** `otdPlattform` meldet den Wert von `matchMedia('(prefers-reduced-motion: reduce)').matches` beim Start und bei jedem `change` an den gehaltenen Callback. `WebPlattform` übernimmt ihn in `reduzierte_bewegung_system` und sendet `lage_geaendert` genau einmal je geändertem Wert, bei gleichem Wert nicht; die übrigen Felder bleiben unverändert. Fehlt `matchMedia`, bleibt der Wert `false`. Headless geprüft mit `FakePlattformBruecke`.
+- [x] **AC-2 Browser.** Im Chromium-Lauf (Playwright-Plugin) mit `emulateMedia({reducedMotion: 'reduce'})` vor dem Start ist der Wert `true`; ein Umschalten auf `'no-preference'` während des Laufs sendet genau ein `lage_geaendert` mit `false` (Konsolenauszug).
 - [ ] **AC-3 Gerät.** Am iPhone schaltet „Bewegung reduzieren“ in den Einstellungen bei laufendem Spiel den angezeigten Wert ohne Neuladen um (P5); die Anzeige schreibt zum Vergleich `DisplayServer.accessibility_should_reduce_animation()` mit. Diesen Lauf macht der Nutzer; ist er nicht gemessen, steht das in der Evidence als „nicht gemessen“ und gilt nicht als erfüllt.
 
 ---
@@ -74,7 +74,7 @@ Die Lage trägt `reduzierte_bewegung_system` schon (Story 001), `WebPlattform` l
 - Integration: `tests/integration/web_plattform/plattform_web_bewegung_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin) und Gerätelauf iPhone: `production/qa/evidence/web-plattform-007-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (`plattform_web_bewegung_test.gd`); Chromium-Lauf in der Evidence; Gerätelauf nicht gemessen
 
 ---
 
@@ -82,3 +82,11 @@ Die Lage trägt `reduzierte_bewegung_system` schon (Story 001), `WebPlattform` l
 
 - Depends on: `production/epics/web-plattform/story-002-html-shell-und-otdplattform.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der EO-Stories zu „Bewegung reduzieren“ (EO Regel 24)
+
+---
+
+## Completion Notes (2026-12-21)
+
+- Meldung `bewegung` (bool) beim Anmelden des Rückrufs und bei jedem `change`; ein Wert ohne bool wird verworfen.
+- Offen bzw. Abweichung: AC-3: Gerätelauf iPhone (P5) nicht gemessen, darum offen.
+- Tests: `tests/unit/web_plattform` 62 und `tests/integration/web_plattform` 78 Fälle grün bis auf `plattform_host_dienst_test.gd::test_scan_keine_datei_unter_anzeige_nennt_javascriptbridge`; der Scan findet das Wort `JavaScriptBridge` in Kommentaren von `src/anzeige/oberflaeche/oberflaeche.gd` und `oberflaeche_masse.gd` (EO-Session, nicht Teil dieser Story).

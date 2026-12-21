@@ -1,12 +1,12 @@
 # Story 005: Safe Area in der `PlattformLage`
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag: Skript-Teil, Adapter, Tests, Chromium-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (umgesetzt test-first, Commit e06d27e0; Belege `production/qa/evidence/web-plattform-005-evidence.md`)
 
 ## Context
 
@@ -32,8 +32,8 @@ Die Lage trägt die Felder `safe_o`, `safe_u`, `safe_l` und `safe_r` schon (Stor
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Messen im Skript.** `otdPlattform` in `web/shell.html` legt ein unsichtbares Messelement mit dem `padding` aus `env(safe-area-inset-*)` an und meldet die vier Werte in CSS-Pixeln an den gehaltenen Callback: einmal beim Start und danach bei `resize`, `orientationchange` und `visualViewport.resize`, aber nur bei geändertem Wert. Es gibt kein Abfragen je Bild.
-- [ ] **AC-2 Lage im Adapter.** `WebPlattform` rechnet die vier Werte mit `godot_aus_css` in Godot-Einheiten um, setzt negative Werte auf 0, baut eine neue `PlattformLage` mit `safe_o`, `safe_u`, `safe_l` und `safe_r` und sendet `lage_geaendert` genau einmal je geänderter Meldung, bei gleichem Wert nicht. Die übrigen Felder der Lage bleiben unverändert. Headless geprüft mit `FakePlattformBruecke`.
+- [x] **AC-1 Messen im Skript.** `otdPlattform` in `web/shell.html` legt ein unsichtbares Messelement mit dem `padding` aus `env(safe-area-inset-*)` an und meldet die vier Werte in CSS-Pixeln an den gehaltenen Callback: einmal beim Start und danach bei `resize`, `orientationchange` und `visualViewport.resize`, aber nur bei geändertem Wert. Es gibt kein Abfragen je Bild.
+- [x] **AC-2 Lage im Adapter.** `WebPlattform` rechnet die vier Werte mit `godot_aus_css` in Godot-Einheiten um, setzt negative Werte auf 0, baut eine neue `PlattformLage` mit `safe_o`, `safe_u`, `safe_l` und `safe_r` und sendet `lage_geaendert` genau einmal je geänderter Meldung, bei gleichem Wert nicht. Die übrigen Felder der Lage bleiben unverändert. Headless geprüft mit `FakePlattformBruecke`.
 - [ ] **AC-3 Browser und Gerät.** Im Chromium-Lauf (Playwright-Plugin, 390×844) kommt die Meldung beim Start an und liefert vier Werte ≥ 0 (in Chromium am Desktop 0). Am iPhone (Safari-Tab und Home-Screen-App, über HTTPS) zeigt eine Anzeige der vier Werte `safe_o` und `safe_u` über 0 im Hochformat, und nach dem Drehen ändern sich die Werte (P2, P3). Diesen Lauf macht der Nutzer; ist er nicht gemessen, steht das in der Evidence als „nicht gemessen“ und gilt nicht als erfüllt.
 
 ---
@@ -76,7 +76,7 @@ Die Lage trägt die Felder `safe_o`, `safe_u`, `safe_l` und `safe_r` schon (Stor
 - Integration: `tests/integration/web_plattform/plattform_web_safe_area_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin) und Gerätelauf iPhone: `production/qa/evidence/web-plattform-005-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (`plattform_web_safe_area_test.gd`); Chromium-Lauf in der Evidence; Gerätelauf nicht gemessen
 
 ---
 
@@ -84,3 +84,12 @@ Die Lage trägt die Felder `safe_o`, `safe_u`, `safe_l` und `safe_r` schon (Stor
 
 - Depends on: `production/epics/web-plattform/story-002-html-shell-und-otdplattform.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der Oberfläche und der Karte, die `safe_o` und `safe_u` brauchen
+
+---
+
+## Completion Notes (2026-12-21)
+
+- Meldung `safe` mit `{"o","r","u","l"}` in CSS-Pixeln; `WebPlattform._safe_melden` rechnet mit `godot_aus_css` um, ungültige Werte ergeben 0.
+- Das Messelement bleibt im DOM (einmal angelegt), damit `getComputedStyle` bei jedem Ereignis billig ist.
+- Offen bzw. Abweichung: AC-3: Chromium-Teil erfüllt (Startmeldung, keine Meldung ohne Änderung); Gerätelauf iPhone (P2, P3) nicht gemessen, darum offen.
+- Tests: `tests/unit/web_plattform` 62 und `tests/integration/web_plattform` 78 Fälle grün bis auf `plattform_host_dienst_test.gd::test_scan_keine_datei_unter_anzeige_nennt_javascriptbridge`; der Scan findet das Wort `JavaScriptBridge` in Kommentaren von `src/anzeige/oberflaeche/oberflaeche.gd` und `oberflaeche_masse.gd` (EO-Session, nicht Teil dieser Story).

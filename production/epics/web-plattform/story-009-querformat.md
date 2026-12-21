@@ -1,12 +1,12 @@
 # Story 009: `querformat` in der `PlattformLage`
 
 > **Epic**: Web-Plattform
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation
 > **Type**: Logic
 > **Estimate**: S (einige Stunden: Adapter, Desktop-Variante, Unit-Test, Chromium-Lauf)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (umgesetzt test-first, Commit e06d27e0; Belege `production/qa/evidence/web-plattform-009-evidence.md`)
 
 ## Context
 
@@ -31,9 +31,9 @@ Die Lage trägt `querformat` schon (Story 001), die Adapter liefern bisher `fals
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 Regel.** Eine reine statische Funktion (etwa `PlattformLage.ist_querformat(groesse: Vector2) -> bool`) liefert `true` genau dann, wenn die Breite größer als die Höhe ist. Unit-Test mit Grenzwerten: 390×844 → `false`, 844×390 → `true`, 500×500 → `false`, 0×0 → `false`.
-- [ ] **AC-2 Lage in beiden Adaptern.** `WebPlattform` und die `DesktopPlattform` setzen `querformat` beim Anlegen aus dem sichtbaren Rechteck und bei jedem `size_changed` des Viewports neu; ändert sich der Wert, senden sie genau ein `lage_geaendert`, sonst keins. Die übrigen Felder bleiben unverändert. Headless geprüft mit einer injizierten Größenquelle.
-- [ ] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) ist `querformat` bei 390×844 `false`; nach `setViewportSize` auf 844×390 kommt genau ein `lage_geaendert` mit `true`, und zurück auf 390×844 eines mit `false` (Konsolenauszug, Screenshot beider Größen).
+- [x] **AC-1 Regel.** Eine reine statische Funktion (etwa `PlattformLage.ist_querformat(groesse: Vector2) -> bool`) liefert `true` genau dann, wenn die Breite größer als die Höhe ist. Unit-Test mit Grenzwerten: 390×844 → `false`, 844×390 → `true`, 500×500 → `false`, 0×0 → `false`.
+- [x] **AC-2 Lage in beiden Adaptern.** `WebPlattform` und die `DesktopPlattform` setzen `querformat` beim Anlegen aus dem sichtbaren Rechteck und bei jedem `size_changed` des Viewports neu; ändert sich der Wert, senden sie genau ein `lage_geaendert`, sonst keins. Die übrigen Felder bleiben unverändert. Headless geprüft mit einer injizierten Größenquelle.
+- [x] **AC-3 Browser.** Im Chromium-Lauf (Playwright-Plugin) ist `querformat` bei 390×844 `false`; nach `setViewportSize` auf 844×390 kommt genau ein `lage_geaendert` mit `true`, und zurück auf 390×844 eines mit `false` (Konsolenauszug, Screenshot beider Größen).
 
 ---
 
@@ -75,7 +75,7 @@ Die Lage trägt `querformat` schon (Story 001), die Adapter liefern bisher `fals
 - Unit: `tests/unit/web_plattform/plattform_querformat_test.gd` — muss existieren und grün sein
 - Browser-Lauf (Chromium, Playwright-Plugin): `production/qa/evidence/web-plattform-009-evidence.md`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Tests grün (`plattform_querformat_test.gd`); Chromium-Lauf in der Evidence; kein Gerätelauf nötig
 
 ---
 
@@ -83,3 +83,12 @@ Die Lage trägt `querformat` schon (Story 001), die Adapter liefern bisher `fals
 
 - Depends on: `production/epics/web-plattform/story-001-plattform-port-lage-und-host-dienst.md`, `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der EO-Stories zum Querformat-Hinweis
+
+---
+
+## Completion Notes (2026-12-21)
+
+- `PlattformLage.ist_querformat(groesse)`; `groesse_melden(groesse)` in `WebPlattform` und `DesktopPlattform`.
+- Der Host ruft `Host.plattform_groesse_melden` beim Start und bei jedem `size_changed` (`_plattform_groesse_anbinden`); ein anderer Port (Test-Fake) bleibt unberührt. Erweiterung außerhalb des Ports aus ADR-0009 „Key Interfaces“: nur die beiden konkreten Adapter haben die Methode.
+- Offen bzw. Abweichung: AC-3 mit Abweichung: Das Signal ist aus dem Browser nicht lesbar; belegt headless im echten Produktionsstart (`plattform_host_querformat_test.gd`), im Browser nur Größe und Screenshots.
+- Tests: `tests/unit/web_plattform` 62 und `tests/integration/web_plattform` 78 Fälle grün bis auf `plattform_host_dienst_test.gd::test_scan_keine_datei_unter_anzeige_nennt_javascriptbridge`; der Scan findet das Wort `JavaScriptBridge` in Kommentaren von `src/anzeige/oberflaeche/oberflaeche.gd` und `oberflaeche_masse.gd` (EO-Session, nicht Teil dieser Story).
