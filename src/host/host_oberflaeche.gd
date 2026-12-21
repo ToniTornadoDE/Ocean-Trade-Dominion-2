@@ -164,8 +164,11 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	eingerichtet = true
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
 			_zeile_werte)
-	# Leser für Schiffs-Panel, Hafen-Panel und Infokarte fehlen noch (Story 023 Teil B, offen).
-	oberflaeche.karte_zweig_quellen_setzen(liste, linien_leser(register, _befund), Callable(), Callable(), Callable())
+	oberflaeche.karte_zweig_quellen_setzen(liste,
+			linien_leser(register, _befund, texte, _schiffs_texte, besitzer),
+			schiff_leser(register, _befund, texte),
+			hafen_leser(register, _befund, texte, besitzer),
+			fremde_linie_leser(register, _befund, texte))
 	var je_bp: int = 0
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
@@ -180,6 +183,8 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		return ls != null and ls.kasse_von(besitzer) < 0
 	oberflaeche.kontor_werte_setzen(_bogen_werte, _grundsaetze_werte, _kredit_werte, _gruende, _darstellung_werte,
 			_darstellung_werte.feld_h)
+	if _schiffs_texte != null:
+		oberflaeche.grund_quelle_voranstellen(schiffs_gruende_quelle(_schiffs_texte))
 	# `kasse_neu_ab` liegt bei 16 (Besuchsgrenze) und kommt noch nicht hierher: der Saldo im Bogen entfällt.
 	oberflaeche.kontor_quellen_setzen(wirtschaft, besitzer, hausfarbe, Callable(), _regeln)
 	oberflaeche.folge_quellen_setzen(Callable(), Callable(), dispo, Callable())
@@ -263,22 +268,179 @@ static func brennpunkt_liste_quelle(register: LesesichtRegister, befund: Object,
 		return BrennpunkteLesesicht.liste_lesen(besitzer, a.quellen, regeln, fehler)
 
 
-## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten`: Schiffszahl und Bedarf aus den
-## Katalog-Sichten von Brennpunkte (Liniennetz/Schiffe). Name, Lage, Takt, wartende TEU, Schiffsliste, freie Schiffe
-## und `flotte_max` fehlen noch (bleiben leer/0). Ungültig ohne Register oder Befund.
-static func linien_leser(register: LesesichtRegister, befund: Object) -> Callable:
+## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten` (Story 023 Teil D). Liest bei
+## jedem Aufruf neu aus [param register]: Schiffszahl und Bedarf aus den Katalog-Sichten von Brennpunkte; Takt soll/ist
+## aus `liniennetz`; Schiffsliste und freie Schiffe des [param besitzer] (unzugeteilte eigene plus ausscheidende dieser
+## Linie, wie [method SchiffsPanel.ablehnung_text] sie meint) aus `schiffe`; wartende TEU je Richtung und Hafen aus
+## `fracht`; `flotte_max` aus den Regeldaten von Schiffe und Reisen. Mit [param schiffs_texte] kommen die Sätze zu
+## `zu_wenig_schiffe` und `flotte_max` und die Richtungswörter dazu; [param texte] (`func(schluessel) -> String`)
+## löst Hafennamen auf. Name, Lage als Wortlaut und Vorschau gibt keine Sicht her: sie bleiben leer. Ungültig ohne
+## Register oder Befund.
+static func linien_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
+		schiffs_texte: SchiffsPanel.Texte = null, besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
 	if register == null or not (befund is LadeBefund):
 		return Callable()
-	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, befund as LadeBefund)
+	var lb: LadeBefund = befund as LadeBefund
+	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, lb)
 	if a == null:
 		return Callable()
 	var sichten: BrennpunktKatalogSichtenRegister = a.sichten
+	var welt: WeltLeser = lb.regeln.welt
+	var flotte_max: int = lb.schiffe_regeldaten.flotte_max if lb.schiffe_regeldaten != null else 0
 	return func(_snapshot: Snapshot, linie: int) -> LinienPanel.Daten:
 		var d: LinienPanel.Daten = LinienPanel.Daten.new()
 		d.linie_id = linie
 		d.aktuell = sichten.schiffe_zugeteilt(linie)
 		d.bedarf = sichten.schiffe_bedarf(linie)
+		d.flotte_max = flotte_max
+		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+		var ls: LiniennetzLesesicht.LinienSicht = netz.linie(linie) if netz != null else null
+		if ls != null:
+			d.takt_soll_h = maxi(ls.takt_h, 0)
+			var ist: int = ls.ist_abstand_h_hin if ls.ist_abstand_h_hin != LiniennetzLesesicht.KEINE \
+					else ls.ist_abstand_h_zurueck
+			d.takt_ist_h = maxi(ist, 0)
+		var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+		if schiffe != null:
+			for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+				if s.besitzer != besitzer:
+					continue
+				if s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT or (s.linie == linie and s.ausscheidend):
+					d.frei += 1
+				if s.linie == linie and s.zustand != SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
+					var e: LinienPanel.SchiffEintrag = LinienPanel.SchiffEintrag.new()
+					e.id = s.quelle
+					if schiffs_texte != null:
+						e.text = SchiffsPanel.ladung_text(schiffs_texte, _schiff_daten(s, schiffe, welt, texte))
+					d.schiffe.append(e)
+		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
+		if fracht != null and ls != null:
+			for r: int in [Linie.Richtung.HIN, Linie.Richtung.ZURUECK]:
+				for h: int in ls.haefen:
+					var teu: int = fracht.linie_wartend(linie, r, h)
+					if teu <= 0:
+						continue
+					var w: LinienPanel.Richtung = LinienPanel.Richtung.new()
+					w.hafen = _name(welt, texte, WeltLeser.ART_HAFEN, h)
+					w.teu = teu
+					if schiffs_texte != null:
+						w.richtung = schiffs_texte.f("hin" if r == Linie.Richtung.HIN else "zurueck")
+					d.wartend.append(w)
+		if schiffs_texte != null:
+			d.text_zu_wenig = SchiffsPanel.ablehnung_text(schiffs_texte, SchiffsPanel.GRUND_ZU_WENIG, d.frei)
+			d.text_flotte_max = SchiffsPanel.ablehnung_text(schiffs_texte, &"flotte_max")
 		return d
+
+
+## Leser des Schiffs-Panels `func(snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten` aus der Sicht `schiffe`
+## (Zustand, Linie, Reede- und Zielhafen, Restzeit bis zur Ankunft, Ladung, Richtung, Überführung). Klassenname,
+## Kapazität und Linienname gibt keine Sicht her: sie bleiben leer bzw. 0. Ungültig ohne Register oder Befund.
+static func schiff_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable()) -> Callable:
+	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
+		return Callable()
+	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
+	return func(_snapshot: Snapshot, schiff: int) -> SchiffsPanel.Daten:
+		var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+		var s: SchiffeLesesicht.SchiffSicht = schiffe.schiff(schiff) if schiffe != null else null
+		if s == null:
+			var leer: SchiffsPanel.Daten = SchiffsPanel.Daten.new()
+			leer.schiff_id = schiff
+			return leer
+		return _schiff_daten(s, schiffe, welt, texte)
+
+
+## Panel-Werte eines Schiffs aus [param s]; die Restzeit ist `t_ankunft − gueltig_ab_s` der Sicht [param schiffe].
+static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLesesicht, welt: WeltLeser,
+		texte: Callable) -> SchiffsPanel.Daten:
+	var d: SchiffsPanel.Daten = SchiffsPanel.Daten.new()
+	d.schiff_id = s.quelle
+	d.ladung_teu = s.ladung_teu
+	var unzugeteilt: bool = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT
+	if unzugeteilt:
+		d.zustand = SchiffsPanel.Zustand.UNZUGETEILT
+	elif s.ausscheidend:
+		d.zustand = SchiffsPanel.Zustand.AUSSCHEIDEND
+	else:
+		d.zustand = SchiffsPanel.Zustand.FAEHRT
+	d.linie_id = SchiffsPanel.LINIE_KEINE if unzugeteilt else s.linie
+	d.ueberfuehrung = s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG
+	if unzugeteilt or s.ausscheidend:
+		d.reede_hafen = _name(welt, texte, WeltLeser.ART_HAFEN, s.hafen)
+	if not unzugeteilt and s.ziel_hafen > 0:
+		d.ziel_hafen = _name(welt, texte, WeltLeser.ART_HAFEN, s.ziel_hafen)
+	if s.t_ankunft != Linie.KEINE and s.t_ankunft >= schiffe.gueltig_ab_s:
+		d.t_ankunft_s = s.t_ankunft - schiffe.gueltig_ab_s
+	if not unzugeteilt:
+		d.richtung = SchiffsPanel.RICHTUNG_HIN if s.richtung == Linie.Richtung.HIN else SchiffsPanel.RICHTUNG_ZURUECK
+	return d
+
+
+## Leser des Hafen-Panels `func(snapshot: Snapshot, hafen: int) -> HafenPanel.Daten`: Name aus den Weltdaten, wartende
+## TEU (gesamt, Welt, eigene des [param besitzer]) und heute abgelieferte eigene TEU aus `fracht`, „eigene Linie“ aus
+## `liniennetz`. Die Engpass-Felder (Gründe, Kais, Kai-Last, Warteschlange, Stau, Umsteiger), `wartend_fremd` und die
+## Ziele bleiben leer (noch kein Leser). Ungültig ohne Register oder Befund.
+static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
+		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
+	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
+		return Callable()
+	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
+	return func(_snapshot: Snapshot, hafen: int) -> HafenPanel.Daten:
+		var d: HafenPanel.Daten = HafenPanel.Daten.new()
+		d.hafen = _name(welt, texte, WeltLeser.ART_HAFEN, hafen)
+		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
+		if fracht != null:
+			d.jetzt = fracht.gueltig_ab_s
+			d.wartend_gesamt = fracht.wartend_gesamt(hafen)
+			d.wartend_welt = fracht.wartend_welt(hafen)
+			d.wartend_eigen = fracht.wartend_besitzer(hafen, besitzer)
+			d.abgeliefert_heute = fracht.abgeliefert_heute(besitzer, hafen)
+		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+		if netz != null:
+			for l: int in netz.linien_je_hafen(hafen):
+				var ls: LiniennetzLesesicht.LinienSicht = netz.linie(l)
+				if ls != null and ls.besitzer == besitzer:
+					d.eigene_linie = true
+		return d
+
+
+## Leser der Infokarte `func(snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten`: Hafennamen und Takt aus
+## `liniennetz`, Schiffszahl aus `schiffe`. Der Name der Reederei (`ki_name`) hat noch keine Sicht und bleibt leer.
+## Ungültig ohne Register oder Befund.
+static func fremde_linie_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable()) -> Callable:
+	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
+		return Callable()
+	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
+	return func(_snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten:
+		var d: InfokarteFremdeLinie.Daten = InfokarteFremdeLinie.Daten.new()
+		d.linie_id = linie
+		var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+		var ls: LiniennetzLesesicht.LinienSicht = netz.linie(linie) if netz != null else null
+		if ls != null:
+			d.takt_h = maxi(ls.takt_h, 0)
+			for h: int in ls.haefen:
+				d.haefen.append(_name(welt, texte, WeltLeser.ART_HAFEN, h))
+		var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+		if schiffe != null:
+			d.schiffe = schiffe.schiffe_zugeteilt(linie)
+		return d
+
+
+## Gründe-Quelle `func(grund: StringName) -> String` mit den Sätzen von Schiffe und Reisen
+## ([method SchiffsPanel.ablehnung_text]); leer für fremde Gründe und für `zu_wenig_schiffe` (der Satz braucht die Zahl
+## freier Schiffe, die nur der Linien-Leser kennt). Für [method Oberflaeche.grund_quelle_voranstellen].
+static func schiffs_gruende_quelle(schiffs_texte: SchiffsPanel.Texte) -> Callable:
+	return func(grund: StringName) -> String:
+		if grund == SchiffsPanel.GRUND_ZU_WENIG:
+			return ""
+		return SchiffsPanel.ablehnung_text(schiffs_texte, grund)
+
+
+# Name des Eintrags [param id] der Art [param art]: Textschlüssel der Weltdaten über [param texte]; leer ohne beides.
+static func _name(welt: WeltLeser, texte: Callable, art: StringName, id: int) -> String:
+	if welt == null or not texte.is_valid():
+		return ""
+	var schluessel: StringName = welt.text_schluessel(art, id)
+	return "" if schluessel == &"" else String(texte.call(schluessel))
 
 
 ## Kandidaten des Brennpunkt-Sheets `func(brennpunkt: Brennpunkt) -> Array[Kommando]` über

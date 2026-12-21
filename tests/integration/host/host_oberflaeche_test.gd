@@ -143,3 +143,52 @@ func test_host_oberflaeche_brennpunkt_sheet_eingehaengt() -> void:
 
 func test_host_oberflaeche_kandidaten_quelle_ohne_befund_ist_ungueltig() -> void:
 	assert_bool(HostOberflaeche.kandidaten_quelle(null, null, null).is_valid()).is_false()
+
+
+func test_host_oberflaeche_leser_liefern_daten_der_startwelt() -> void:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	var linie: LinienPanel.Daten = o._linie_leser.call(null, 1)
+	assert_int(linie.linie_id).is_equal(1)
+	assert_int(linie.flotte_max).is_greater(0)
+	assert_str(linie.text_flotte_max).is_not_empty()
+	assert_str(linie.text_zu_wenig).is_not_empty()
+	# Die Startwelt hat vor der Gründung noch keine Linien und Schiffe: diese Teile prüfen nur, was sie hergibt.
+	for e: LinienPanel.SchiffEintrag in linie.schiffe:
+		var schiff: SchiffsPanel.Daten = o._schiff_leser.call(null, e.id)
+		assert_int(schiff.linie_id).is_equal(1)
+		assert_int(schiff.zustand).is_not_equal(SchiffsPanel.Zustand.UNZUGETEILT)
+	var hafen: HafenPanel.Daten = o._hafen_leser.call(null, 1)
+	assert_str(hafen.hafen).is_not_empty()
+	var fremd: InfokarteFremdeLinie.Daten = o._fremde_leser.call(null, 1)
+	assert_int(fremd.linie_id).is_equal(1)
+	host.queue_free()
+
+
+func test_host_oberflaeche_schiffs_gruende_vor_der_gruende_quelle() -> void:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	var t: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(FileAccess.get_file_as_string(SchiffsPanel.Texte.DATEI))
+	assert_str(o._grund_satz(&"flotte_max")).is_equal(SchiffsPanel.ablehnung_text(t, &"flotte_max"))
+	assert_str(o._grund_satz(&"linie_aufgeloest")).is_equal(SchiffsPanel.ablehnung_text(t, &"linie_aufgeloest"))
+	assert_str(o._grund_satz(&"ein_fremder_grund")).is_not_empty()
+	host.queue_free()
+
+
+func test_host_oberflaeche_schiffs_gruende_quelle_reicht_fremde_gruende_durch() -> void:
+	var t: SchiffsPanel.Texte = SchiffsPanel.Texte.aus_text(FileAccess.get_file_as_string(SchiffsPanel.Texte.DATEI))
+	var q: Callable = HostOberflaeche.schiffs_gruende_quelle(t)
+	assert_str(q.call(&"flotte_max")).is_not_empty()
+	assert_str(q.call(SchiffsPanel.GRUND_ZU_WENIG)).is_empty()
+	assert_str(q.call(&"kasse_reicht_nicht")).is_empty()
+
+
+func test_host_oberflaeche_leser_ohne_befund_sind_ungueltig() -> void:
+	assert_bool(HostOberflaeche.schiff_leser(null, null).is_valid()).is_false()
+	assert_bool(HostOberflaeche.hafen_leser(null, null).is_valid()).is_false()
+	assert_bool(HostOberflaeche.fremde_linie_leser(null, null).is_valid()).is_false()
+	assert_bool(HostOberflaeche.linien_leser(null, null).is_valid()).is_false()

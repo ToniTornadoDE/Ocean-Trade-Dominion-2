@@ -482,6 +482,16 @@ func grund_texte_setzen(quelle: Callable) -> void:
 	_grund_text = quelle
 
 
+## Schaltet [param vorne] (`func(grund: StringName) -> String`) vor die bestehende Gründe-Quelle (Story 023 Teil D):
+## liefert sie einen leeren Satz, fragt die Oberfläche die bisherige Quelle bzw. den Textschlüssel. Nach
+## [method kontor_werte_setzen] zu rufen, damit die Kredit-Gründe dahinter bleiben.
+func grund_quelle_voranstellen(vorne: Callable) -> void:
+	var hinten: Callable = _grund_text if _grund_text.is_valid() else _grund_fallback
+	_grund_text = func(grund: StringName) -> String:
+		var satz: String = vorne.call(grund)
+		return satz if not satz.is_empty() else String(hinten.call(grund))
+
+
 ## Öffnet den Bestätigungsstreifen [param st] im obersten Sheet mit dessen Kommandoweg (Regel 7, Story 009): Höhenwechsel
 ## melden die Oberkante (Regel 20), die Folge nach der Annahme wendet [method Bestaetigungsstreifen.folge_anwenden] an.
 func streifen_oeffnen(st: Bestaetigungsstreifen) -> void:
