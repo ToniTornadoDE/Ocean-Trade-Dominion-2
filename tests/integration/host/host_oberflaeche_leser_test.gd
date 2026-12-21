@@ -1,0 +1,295 @@
+## EO Story 023 Teil F: Die Host-Leser der Oberfläche ([method HostOberflaeche.linien_leser],
+## [method HostOberflaeche.schiff_leser], [method HostOberflaeche.hafen_leser],
+## [method HostOberflaeche.fremde_linie_leser], [method HostOberflaeche.investieren_quellen]) lesen echte Werte aus
+## einem Register mit nicht-leeren Sichten. Das Register ist ein Fake; die Regeldaten (Welt, Flotte, Engpass, Kaipreis)
+## kommen aus den echten Regeldaten-Dateien, weil der Leser sie aus dem [LadeBefund] nimmt.
+extends GdUnitTestSuite
+
+const REGELDATEN_PFAD: String = "res://assets/data/regeldaten/regeldaten.json"
+const VORGABEN_PFAD: String = "res://assets/data/regeldaten/brennpunkte_vorgaben.json"
+const AKTIV_PFAD: String = "res://assets/data/regeldaten/brennpunkte_stellschrauben.json"
+
+const SPIELER: int = KommandoDienst.BESITZER_SPIELER
+const FREMD: int = 2
+const LINIE: int = 1
+const FREMDE_LINIE: int = 7
+const HAFEN_A: int = 1
+const HAFEN_B: int = 2
+const TAKT_SOLL_H: int = 24
+const TAKT_IST_H: int = 26
+const BEDARF: int = 3
+const JETZT_S: int = 10_000
+const WARTEND_GESAMT: int = 50
+const WARTEND_WELT: int = 10
+const WARTEND_EIGEN: int = 15
+const LINIE_WARTEND_HIN_A: int = 12
+const KAIS: int = 2
+const STAU_SEIT_S: int = 9_000
+
+
+## Register, das je Schlüssel eine vorbereitete Sicht liefert.
+class FakeRegister:
+	extends LesesichtRegister
+	var sichten: Dictionary = {}
+
+	func sicht(schluessel: StringName) -> Lesesicht:
+		return sichten.get(schluessel) as Lesesicht
+
+
+## Schiffe-Sicht mit einer festen Liste.
+class FakeSchiffe:
+	extends SchiffeLesesicht
+	var liste: Array[SchiffeLesesicht.SchiffSicht] = []
+
+	func schiffe() -> Array[SchiffeLesesicht.SchiffSicht]:
+		return liste.duplicate()
+
+	func schiff(quelle: int) -> SchiffeLesesicht.SchiffSicht:
+		for s: SchiffeLesesicht.SchiffSicht in liste:
+			if s.quelle == quelle:
+				return s
+		return null
+
+	func schiffe_zugeteilt(linie: int) -> int:
+		var n: int = 0
+		for s: SchiffeLesesicht.SchiffSicht in liste:
+			if s.linie == linie and s.zustand != SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
+				n += 1
+		return n
+
+
+## Engpass-Sicht mit fester Paar- und Besitzersicht.
+class FakeEngpass:
+	extends EngpassRegisterLesesicht
+	var paar: EngpassPaarSicht = null
+	var besitzer: EngpassBesitzerSicht = null
+
+	func _init() -> void:
+		super(null)
+
+	func paar_sicht(_besitzer: int, hafen: int) -> EngpassPaarSicht:
+		return paar if hafen == HAFEN_A else null
+
+	func besitzer_sicht(_besitzer: int) -> EngpassBesitzerSicht:
+		return besitzer
+
+
+var _befund: LadeBefund
+var _register: FakeRegister
+var _texte: Callable = func(schluessel: StringName) -> String: return "T:" + String(schluessel)
+
+
+func before_test() -> void:
+	_befund = RegeldatenLader.new().laden(FileAccess.get_file_as_string(REGELDATEN_PFAD),
+			FileAccess.get_file_as_string(VORGABEN_PFAD), FileAccess.get_file_as_string(AKTIV_PFAD), "")
+	_register = FakeRegister.new()
+	_register.sichten[&"liniennetz"] = _netz()
+	_register.sichten[&"schiffe"] = _schiffe()
+	_register.sichten[&"fracht"] = _fracht()
+	_register.sichten[&"engpass"] = _engpass()
+	_register.sichten[&"investitionen"] = _investitionen()
+
+
+func _linie_sicht(quelle: int, besitzer: int) -> LiniennetzLesesicht.LinienSicht:
+	var ls: LiniennetzLesesicht.LinienSicht = LiniennetzLesesicht.LinienSicht.new()
+	ls.quelle = quelle
+	ls.besitzer = besitzer
+	ls.haefen = [HAFEN_A, HAFEN_B]
+	ls.takt_h = TAKT_SOLL_H
+	ls.ist_abstand_h_hin = TAKT_IST_H
+	ls.schiffe_bedarf = BEDARF
+	return ls
+
+
+func _netz() -> LiniennetzLesesicht:
+	var n: LiniennetzLesesicht = LiniennetzLesesicht.new()
+	n._linien[LINIE] = _linie_sicht(LINIE, SPIELER)
+	n._linien[FREMDE_LINIE] = _linie_sicht(FREMDE_LINIE, FREMD)
+	n._je_hafen[HAFEN_A] = [LINIE, FREMDE_LINIE]
+	n._je_hafen[HAFEN_B] = [LINIE, FREMDE_LINIE]
+	return n
+
+
+func _schiff(quelle: int, besitzer: int, linie: int, zustand: int) -> SchiffeLesesicht.SchiffSicht:
+	var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+	s.quelle = quelle
+	s.besitzer = besitzer
+	s.linie = linie
+	s.zustand = zustand
+	s.hafen = HAFEN_A
+	s.ziel_hafen = HAFEN_B
+	return s
+
+
+func _schiffe() -> FakeSchiffe:
+	var f: FakeSchiffe = FakeSchiffe.new()
+	f.gueltig_ab_s = JETZT_S
+	f.liste.append(_schiff(101, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_FAEHRT))
+	f.liste.append(_schiff(102, SPIELER, LINIE, SchiffeLesesicht.ZUSTAND_FAEHRT))
+	f.liste.append(_schiff(103, SPIELER, 0, SchiffeLesesicht.ZUSTAND_UNZUGETEILT))
+	f.liste.append(_schiff(201, FREMD, FREMDE_LINIE, SchiffeLesesicht.ZUSTAND_FAEHRT))
+	f.liste[0].t_ankunft = JETZT_S + 600
+	return f
+
+
+func _fracht() -> FrachtLesesicht:
+	var f: FrachtLesesicht = FrachtLesesicht.new()
+	f.gueltig_ab_s = JETZT_S
+	f._gesamt[HAFEN_A] = WARTEND_GESAMT
+	f._welt[HAFEN_A] = WARTEND_WELT
+	var je: Dictionary[int, int] = {SPIELER: WARTEND_EIGEN}
+	f._je_besitzer[HAFEN_A] = je
+	f._linie_teu[Vector3i(LINIE, Linie.Richtung.HIN, HAFEN_A)] = LINIE_WARTEND_HIN_A
+	return f
+
+
+func _engpass() -> FakeEngpass:
+	var e: FakeEngpass = FakeEngpass.new()
+	var p: EngpassPaarSicht = EngpassPaarSicht.new()
+	p.kais = KAIS
+	p.belegt = KAIS
+	p.stau_seit = STAU_SEIT_S
+	p.warteschlange = [101, 201]
+	p.vorgehend = [201]
+	p.lage = EngpassPaarSicht.Lage.KAI_ENGPASS
+	p.bremse = EngpassPaarSicht.Bremse.GEBREMST
+	e.paar = p
+	var b: EngpassBesitzerSicht = EngpassBesitzerSicht.new()
+	var eintrag: EngpassBesitzerSicht.Eintrag = EngpassBesitzerSicht.Eintrag.new()
+	eintrag.hafen = HAFEN_A
+	eintrag.gruende = [EngpassBesitzerSicht.Grund.UMSTIEG, EngpassBesitzerSicht.Grund.KAI]
+	b.engpaesse.append(eintrag)
+	e.besitzer = b
+	return e
+
+
+func _investitionen() -> InvestitionenLesesicht:
+	var ls: InvestitionenLesesicht = InvestitionenLesesicht.new()
+	ls.haefen_eintragen(PackedInt64Array([HAFEN_A, HAFEN_B]))
+	var b: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	b.besitzer = SPIELER
+	b._erschlossene_haefen[HAFEN_A] = true
+	ls.besitzer_eintragen(b)
+	return ls
+
+
+func test_host_oberflaeche_leser_befund_ist_gueltig() -> void:
+	assert_bool(_befund.ist_gueltig()).is_true()
+
+
+func test_host_oberflaeche_leser_linie_takt_schiffe_und_freie() -> void:
+	var leser: Callable = HostOberflaeche.linien_leser(_register, _befund, _texte)
+	var d: LinienPanel.Daten = leser.call(null, LINIE)
+	assert_int(d.linie_id).is_equal(LINIE)
+	assert_int(d.takt_soll_h).is_equal(TAKT_SOLL_H)
+	assert_int(d.takt_ist_h).is_equal(TAKT_IST_H)
+	assert_int(d.aktuell).is_equal(2)
+	assert_int(d.bedarf).is_equal(BEDARF)
+	assert_int(d.schiffe.size()).is_equal(2)
+	assert_int(d.schiffe[0].id).is_equal(101)
+	assert_int(d.schiffe[1].id).is_equal(102)
+	assert_int(d.frei).is_equal(1)
+	assert_int(d.flotte_max).is_greater(0)
+
+
+func test_host_oberflaeche_leser_linie_wartende_teu_je_richtung() -> void:
+	var d: LinienPanel.Daten = HostOberflaeche.linien_leser(_register, _befund, _texte).call(null, LINIE)
+	assert_int(d.wartend.size()).is_equal(1)
+	assert_int(d.wartend[0].teu).is_equal(LINIE_WARTEND_HIN_A)
+	assert_str(d.wartend[0].hafen).is_equal("T:hafen.hamburg")
+
+
+func test_host_oberflaeche_leser_schiff_restzeit_und_ziel() -> void:
+	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(_register, _befund, _texte).call(null, 101)
+	assert_int(d.schiff_id).is_equal(101)
+	assert_int(d.linie_id).is_equal(LINIE)
+	assert_int(d.zustand).is_equal(SchiffsPanel.Zustand.FAEHRT)
+	assert_int(d.t_ankunft_s).is_equal(600)
+	assert_str(d.ziel_hafen).is_equal("T:hafen.rotterdam")
+
+
+func test_host_oberflaeche_leser_schiff_unzugeteilt_liegt_auf_reede() -> void:
+	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(_register, _befund, _texte).call(null, 103)
+	assert_int(d.zustand).is_equal(SchiffsPanel.Zustand.UNZUGETEILT)
+	assert_int(d.linie_id).is_equal(SchiffsPanel.LINIE_KEINE)
+	assert_str(d.reede_hafen).is_equal("T:hafen.hamburg")
+
+
+func test_host_oberflaeche_leser_schiff_unbekannt_ist_leer() -> void:
+	var d: SchiffsPanel.Daten = HostOberflaeche.schiff_leser(_register, _befund, _texte).call(null, 999)
+	assert_int(d.schiff_id).is_equal(999)
+	assert_int(d.ladung_teu).is_equal(0)
+
+
+func test_host_oberflaeche_leser_hafen_fracht_und_wartend_fremd() -> void:
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_str(d.hafen).is_equal("T:hafen.hamburg")
+	assert_int(d.jetzt).is_equal(JETZT_S)
+	assert_int(d.wartend_gesamt).is_equal(WARTEND_GESAMT)
+	assert_int(d.wartend_welt).is_equal(WARTEND_WELT)
+	assert_int(d.wartend_eigen).is_equal(WARTEND_EIGEN)
+	assert_int(d.wartend_fremd).is_equal(WARTEND_GESAMT - WARTEND_WELT - WARTEND_EIGEN)
+	assert_bool(d.eigene_linie).is_true()
+
+
+func test_host_oberflaeche_leser_hafen_engpass_stau_und_warteschlange() -> void:
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_int(d.kais).is_equal(KAIS)
+	assert_int(d.belegt).is_equal(KAIS)
+	assert_bool(d.stau).is_true()
+	assert_int(d.stau_seit).is_equal(STAU_SEIT_S)
+	assert_int(d.warteschlange.size()).is_equal(2)
+	assert_bool(d.warteschlange[0].vorgehend).is_false()
+	assert_bool(d.warteschlange[1].vorgehend).is_true()
+	assert_int(d.stau_dauer_s).is_greater(0)
+
+
+func test_host_oberflaeche_leser_hafen_gruende_in_reihenfolge_der_engpassliste() -> void:
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_array(d.gruende).is_equal([HafenPanel.Grund.UMSTIEG, HafenPanel.Grund.KAI])
+
+
+func test_host_oberflaeche_leser_hafen_gruende_ohne_liste_aus_lage_kai_zuerst() -> void:
+	(_register.sichten[&"engpass"] as FakeEngpass).besitzer = EngpassBesitzerSicht.new()
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_array(d.gruende).is_equal([HafenPanel.Grund.KAI, HafenPanel.Grund.UMSTIEG])
+
+
+func test_host_oberflaeche_leser_hafen_wartend_fremd_nie_negativ() -> void:
+	(_register.sichten[&"fracht"] as FrachtLesesicht)._gesamt[HAFEN_A] = WARTEND_WELT
+	var d: HafenPanel.Daten = HostOberflaeche.hafen_leser(_register, _befund, _texte).call(null, HAFEN_A)
+	assert_int(d.wartend_fremd).is_equal(0)
+
+
+func test_host_oberflaeche_leser_fremde_linie_haefen_takt_schiffe() -> void:
+	var d: InfokarteFremdeLinie.Daten = HostOberflaeche.fremde_linie_leser(_register, _befund, _texte).call(null,
+			FREMDE_LINIE)
+	assert_int(d.linie_id).is_equal(FREMDE_LINIE)
+	assert_int(d.takt_h).is_equal(TAKT_SOLL_H)
+	assert_int(d.schiffe).is_equal(1)
+	assert_array(d.haefen).is_equal(["T:hafen.hamburg", "T:hafen.rotterdam"])
+
+
+func test_host_oberflaeche_leser_investieren_vorpruefung() -> void:
+	var q: InvestierenBlatt.Quellen = HostOberflaeche.investieren_quellen(_register, _befund, _texte)
+	assert_str(String(q.vorpruefen.call(q.kai_kommando.call(HAFEN_A)))).is_equal(String(InvestitionenLesesicht.GRUND_OK))
+	assert_str(String(q.vorpruefen.call(q.kai_kommando.call(HAFEN_B)))) \
+			.is_equal(String(InvestitionenLesesicht.GRUND_HAFEN_NICHT_ERSCHLOSSEN))
+
+
+func test_host_oberflaeche_leser_investieren_kai_kommando_kaizahl_plus_eins() -> void:
+	var q: InvestierenBlatt.Quellen = HostOberflaeche.investieren_quellen(_register, _befund, _texte)
+	var k: Kommando = q.kai_kommando.call(HAFEN_A)
+	assert_str(String(k.art)).is_equal(String(Investitionen.ART_KAI_KAUFEN))
+	assert_int(k.besitzer).is_equal(SPIELER)
+	assert_int(k.nutzdaten[Investitionen.NUTZ_HAFEN]).is_equal(HAFEN_A)
+	assert_int(k.nutzdaten[Investitionen.NUTZ_ZAHL]).is_equal(KAIS + 1)
+	assert_int(k.nutzdaten[Investitionen.NUTZ_KAUFPREIS]).is_equal(_befund.investitionen_regeldaten.kai_preis())
+
+
+func test_host_oberflaeche_leser_investieren_region_und_gruende() -> void:
+	var q: InvestierenBlatt.Quellen = HostOberflaeche.investieren_quellen(_register, _befund, _texte)
+	var k: Kommando = q.region_kommando.call(1)
+	assert_str(String(k.art)).is_equal(String(Investitionen.ART_REGION_ERSCHLIESSEN))
+	assert_array(Array(q.region_haefen.call(1))).is_equal([HAFEN_A, HAFEN_B])
+	assert_str(q.grund_text.call(&"kasse_reicht_nicht")).is_equal("T:kasse_reicht_nicht")
