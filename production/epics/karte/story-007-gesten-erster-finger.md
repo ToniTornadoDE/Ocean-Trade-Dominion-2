@@ -90,12 +90,14 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 
 **Completed**: 2026-12-22
 **Verdict**: COMPLETE WITH NOTES. ACs 3/3 in `tests/unit/karte/karte_gesten_test.gd` (12 Tests). AC-11: `test_ac11_tipp_unter_12_dp_und_500_ms` (Touch-ID −160538692; nur 11 dp bei 499 ms ist ein Tipp), `test_ac11_zurueckgekehrter_finger_tippt_nicht`, `test_ac11_uebersicht_ziehen_aendert_nichts`, `test_ac11_nahsicht_folgt_1_zu_1`, `test_ac11_zweiter_finger_aendert_nichts`. AC-22: `test_ac22_tipp_im_wechsel_springt_ans_ende` (nach 100 von 250 ms: beim Tipp läuft kein Wechsel mehr, Nahsicht steht). AC-39: `test_ac39_kein_schwung_und_kein_verzug` (Versatz im selben Ereignis = Startversatz + Fingerweg, nach dem Loslassen unverändert). Dazu gesperrte Ränder samt Grenze (`test_grenze_gehoert_dem_rand`), Hinweisband an der echten Karte (`test_karte_sperrt_oben_nach_hinweisband`), Klemmung am Weltrand, Langdruck/Doppeltipp und verworfene nachgebildete Maus samt Abbruch.
-**Tests**: Karte-Suiten (unit + integration) 78 Tests, Exit 0. Volllauf `tools/ci/run-tests.sh` im Hintergrund gestartet (gilt für 004, 005 und 007), Ergebnis offen.
+**Tests**: Karte-Suiten (unit + integration) 78 Tests, Exit 0. Volllauf `tools/ci/run-tests.sh` (gilt für 004, 005 und 007): Abbruch mit Exit 105 durch Parse Error in einer fremden Suite, siehe Deviations.
 **Test Evidence**: `tests/unit/karte/karte_gesten_test.gd`. Run-and-observe: N/A (Logic); die Nahsicht zeichnet erst Story 010, Gesten am Gerät belegen Story 023/024.
 **Deviations**:
 - ADVISORY: Nahsicht und Wechsel gibt es als Zustand (`KarteAusschnitt`), aber `nah()`/`welt()` bleiben Stubs bis Story 010, und das Bild nutzt den Versatz der Nahsicht noch nicht. Die Tests setzen den Zustand direkt.
 - ADVISORY: Ein Tipp geht an `Karte._tipp(bildpunkt)` (leer); Bewertung und `treffer` baut Story 008, „Tipp im Lauf“ Story 014.
 - ADVISORY: ADR-0007 Verification Required 4 (ob Web-Touch `DEVICE_ID_EMULATION` trägt) bleibt offen; die Karte verwirft jedes Maus-Ereignis, also auch nachgebildete.
+- ADVISORY: `src/anzeige/karte/karte.tscn` setzt seit Story 001 `mouse_filter = 2` (IGNORE). Im echten Spiel erreicht so keine Berührung `Karte._gui_input`; die Tests rufen `verarbeiten`/`_gui_input` direkt. Das Routing gegen die Controls der EO (STOP/PASS auf der Karte oder Weitergabe durch den Host) entscheidet die Verdrahtung mit Story 008/010 bzw. die EO-Session; die Szene bleibt hier unverändert.
+- Der Volllauf nach dieser Story brach mit Exit 105 ab: Parse Error in der fremden Suite `tests/integration/messung/messung_rueckwirkung_test.gd:97` (Variable `p` doppelt). Kein Bezug zur Karte; die Karte-Suiten sind grün.
 - Die Ergänzung der Implementation Notes zu `Karte.hinweisband_steht` lag uncommittet von einer anderen Session vor und ist mit diesem Commit übernommen.
 **Reviewed by**: lean (Gates übersprungen)
 
