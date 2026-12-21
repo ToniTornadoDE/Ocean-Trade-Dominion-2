@@ -127,8 +127,10 @@ func _kasten(r: Rect2, text: String, betont: bool, rahmen: bool) -> void:
 
 func _text(t: String, pos: Vector2, groesse: int) -> float:
 	var l: Label = _label(t, pos, groesse, KNOCHENWEISS)
-	l.size = Vector2(390 - 2 * pos.x, 0)
+	# Erst umbrechen, dann die Breite festlegen: sonst wächst das Label auf die volle Textbreite.
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(390 - 2 * pos.x, 0)
+	l.size = Vector2(390 - 2 * pos.x, 0)
 	return l.get_combined_minimum_size().y
 
 

@@ -25,3 +25,8 @@ Prüfsummen: `stamp-web.txt` je Ordner (`.claude/scripts/review-receipts.sh hash
 - Schematische Belegszenen, nicht die eingehängte Oberfläche im Host. Aufnahmen von `eo-ruhe`, `eo-brennpunkt`, `eo-querformat`, `eo-klein` (Story 023) fehlen; dafür braucht der Web-Build eine Startwelt mit Host.
 - Die Szenen sind länger als 844 px: Das Hafen-Panel `eg` ist unten abgeschnitten (Canvas, keine Seitenaufnahme möglich).
 - Kein Gerätelauf.
+
+## Nachtrag 2026-12-22 (nach den Fixes)
+
+- `story-016-hafen-panel/fn-hafen-panel.png` neu aufgenommen nach 7ca36318: Die Aufteilungszeile steht jetzt einzeilig („eigen 120 · Welt 240 · fremd 50“), der Balken ist sichtbar. `eg-…`, `fn-hafen-fuss-vor/-nach` zeigen noch den alten Stand und werden mit dem nächsten Web-Build ersetzt.
+- `story-015-grundsaetze-blatt/eg-grundsaetze-blatt-web.png` neu aufgenommen nach 43b23716 und dem Umbruch-Fix der Belegszene: Die Reiter liegen tiefer, die Kopfzeilen laufen nicht mehr rechts aus dem Bild. **Rest:** „Feste Regeln: …“ bricht bei 390 px auf zwei Zeilen um, die Geometrie reserviert aber eine Lesezeile je logischer Kopfzeile (18 dp); die zweite Zeile berührt die Reiter noch. Offen: Zeilenzahl nach Umbruch in `GrundsaetzeBlatt.sheet_zu` einrechnen.
