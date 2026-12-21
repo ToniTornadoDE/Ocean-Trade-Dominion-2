@@ -28,6 +28,8 @@ const PFAD_HAUSFARBEN: String = "res://assets/data/darstellung/hausfarben.json"
 const PFAD_HOST_WERTE: String = "res://assets/data/host/host_werte.json"
 const PFAD_SPIELSTAND_WERTE: String = "res://assets/data/spielstand/spielstand_werte.json"
 const PFAD_LADEBILDSCHIRM: String = "res://assets/data/darstellung/ladebildschirm.json"
+## Darstellungswerte der Karte (karte/001).
+const PFAD_KARTE: String = "res://assets/data/darstellung/karte.json"
 ## Texte des Einstiegs (einstieg/005 und 008): Hinweisband und Installationsanleitung.
 const PFAD_EINSTIEG_TEXTE: String = "res://assets/data/darstellung/einstieg_texte.json"
 ## Darstellungswerte der Installationsanleitung (einstieg/008).
@@ -37,6 +39,8 @@ const PFAD_ANLEITUNG: String = "res://assets/data/darstellung/anleitung.json"
 const UMGEBUNG_ERSTE_AUFTRAG_ID: int = 1_000_000
 ## Szene der Installationsanleitung (einstieg/008); der Host hängt sie an, wenn der Einstieg sie wählt.
 const ANLEITUNG_SZENE: PackedScene = preload("res://src/anzeige/einstieg/anleitung.tscn")
+## Szene der Karte (karte/001); der Host hängt sie beim echten Spielstart vor dem Ladebildschirm an.
+const KARTE_SZENE: PackedScene = preload("res://src/anzeige/karte/karte.tscn")
 ## Szene des Ladebildschirms (einstieg/003); der Host hängt sie beim echten Spielstart als Kind an.
 const LADEBILDSCHIRM_SZENE: PackedScene = preload("res://src/anzeige/einstieg/ladebildschirm.tscn")
 ## Fehlerart: Eine Pflichtdatei der Hauptszene fehlt ([member Ergebnis.fehler_grund]: "Datei fehlt: <pfad>").
@@ -68,6 +72,8 @@ const FEHLER_HOST_WERTE: StringName = &"host_werte"
 const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
 ## Fehlerart: Die Darstellungsdaten des Ladebildschirms sind ungültig (einstieg/003).
 const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
+## Fehlerart: Die Darstellungswerte der Karte sind ungültig (karte/001).
+const FEHLER_KARTE: StringName = &"karte"
 ## Fehlerart: Die Texte des Einstiegs oder die Werte der Installationsanleitung sind ungültig (einstieg/008).
 const FEHLER_ANLEITUNG: StringName = &"anleitung"
 ## Fehlerart: Die Unicode-Tabellen der Namen fehlen oder verletzen Klasse A (identitaet/007, ADR-0011, ADR-0004).
@@ -133,9 +139,12 @@ class Eingaben extends RefCounted:
 	var protokoll_senke: Callable = Callable()
 	## Klasse-B-Werte der Drosselung. `null` lässt die Drosselung aus (Datei unter `assets/data/` fehlt noch).
 	var drossel_werte: Drosselung.Werte = null
-	## Seam-Objekt der Karte (`KarteSeams`) für die [MessbauSteuerung]; `null` heißt: keine Steuerung,
-	## auch bei gesetztem Tag `messbau` (das Epic Karte liefert die Klasse noch nicht).
+	## Seam-Objekt der Karte (`KarteSeams`) für die [MessbauSteuerung] und die Karte; `null` heißt: keine Steuerung,
+	## auch bei gesetztem Tag `messbau`. [method produktions_eingaben] setzt ein [KarteSeams]; [method starten] setzt
+	## dessen Schalter `messbau` aus dem Feature-Tag.
 	var karte_seams: RefCounted = null
+	## Text von `assets/data/darstellung/karte.json` (karte/001). Nur mit [member systeme_starten] gelesen.
+	var karte_werte_roh: String = ""
 	## Text von `assets/data/host/host_werte.json` (Klasse B des Hosts). Gesetzt: Drosselwerte und Leerlauftakt
 	## daraus (ersetzt [member drossel_werte]) und der [HostTakt] entsteht. Leer: kein [HostTakt].
 	var host_werte_roh: String = ""
@@ -257,6 +266,8 @@ class Ergebnis extends RefCounted:
 	var laden_gestartet: bool = false
 	## Ladeweg über die [SpeicherBruecke] (einstieg/002); `null`, wenn der Speicher keine Brücke ist.
 	var lader: HostLaden = null
+	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
+	var karte: Karte = null
 	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
 	## dem Ladeergebnis selbst frei.
 	var ladebildschirm: Ladebildschirm = null
@@ -333,6 +344,8 @@ func _ready() -> void:
 	_start_ergebnis = starten(eingaben)
 	if eingaben.systeme_starten:
 		if _start_ergebnis.fehler == &"":
+			_karte_anhaengen(_start_ergebnis, eingaben)
+		if _start_ergebnis.fehler == &"":
 			_ladebildschirm_anhaengen(_start_ergebnis, eingaben)
 		var stand_quelle: Callable = _start_ergebnis.lader.stand_quelle() if _start_ergebnis.lader != null else Callable()
 		laden_beginnen(_start_ergebnis, stand_quelle)
@@ -354,6 +367,8 @@ func produktions_eingaben() -> Eingaben:
 	e.hausfarben_roh = _datei_lesen(PFAD_HAUSFARBEN)
 	e.kern_klasse_b_roh = HostKlasseB.laden()
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
+	e.karte_werte_roh = _datei_lesen(PFAD_KARTE)
+	e.karte_seams = KarteSeams.new()
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
 	e.unicode_tabellen_roh = _datei_lesen(PFAD_UNICODE_TABELLEN)
@@ -532,6 +547,8 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	e.kern.ereignisplan_anmelden(EREIGNISPLAN_FRACHT)
 	if klasse_b != null and not _klasse_b_uebernehmen(e, klasse_b, messbau_tag):
 		return e
+	if eingaben.karte_seams is KarteSeams:
+		(eingaben.karte_seams as KarteSeams).messbau = messbau_tag
 	if messbau_tag and eingaben.karte_seams != null:
 		e.messbau_steuerung = MessbauSteuerung.new(eingaben.karte_seams)
 	_befunde_verteilen(e, eingaben, host_werte)
@@ -1100,6 +1117,30 @@ func _fehlende_pflichtdatei(e: Eingaben) -> String:
 	if e.systeme_starten and e.speicher is SpeicherBruecke and e.platz_frist_ms <= 0:
 		return PFAD_SPIELSTAND_WERTE
 	return ""
+
+
+# Hängt die Karte vor dem Ladebildschirm an (karte/001), damit dieser und das Gründungsblatt über ihr stehen. Die Karte
+# erhält nur lesende Eingaben: den Lesesicht-Port des Kerns, die jeweils aktuelle Lage, die Schließzeiten des Nachweises, die
+# Seams und die schmale Host-Schnittstelle. Die Quelle von „Bewegung reduzieren“ baut noch niemand (EO Regel 24): ungültig
+# heißt der Systemwert der Lage. Ungültige Darstellungswerte sind ein Startfehler.
+func _karte_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
+	var werte: KarteWerte = KarteWerte.aus_text(eingaben.karte_werte_roh)
+	if werte == null:
+		e.fehler_grund = "Ungültige Datei: %s" % PFAD_KARTE
+		_fehler_setzen(e, FEHLER_KARTE)
+		return
+	var seams: KarteSeams = eingaben.karte_seams as KarteSeams
+	if seams == null:
+		seams = KarteSeams.new()
+	var host_port: KarteHostPort = KarteHostPort.new()
+	host_port.nachweis_folge_begonnen_ziel = nachweis_folge_begonnen
+	host_port.zeichnen_angekuendigt_ziel = zeichnen_angekuendigt
+	host_port.bildkosten_anmelden_ziel = bildkosten_anmelden
+	var lage_quelle: Callable = func() -> PlattformLage: return _plattform.lage() if _plattform != null else null
+	var karte: Karte = KARTE_SZENE.instantiate() as Karte
+	karte.einrichten(e.kern.lesesicht_port(), lage_quelle, e.befund.nachweis_schliesszeiten, Callable(), seams, host_port, werte)
+	add_child(karte)
+	e.karte = karte
 
 
 # Hängt den Ladebildschirm vor dem Ladebeginn an (einstieg/003): Das Ergebnis kann noch im Aufruf von

@@ -1,0 +1,209 @@
+## Darstellungsknoten der Karte (Karte und Netzdarstellung, Story karte/001; ADR-0007 §1 und §2).
+##
+## Der Host hängt die Karte im Produktionsstart ein und übergibt ihr über [method einrichten] nur lesende Eingaben:
+## den [LesesichtPort], die Lage der Plattform, die [NachweisSchliesszeiten], die Quelle von „Bewegung reduzieren“, die
+## [KarteSeams], die schmale Schnittstelle [KarteHostPort] und die [KarteWerte]. Die Karte hält nie einen `KommandoPort`, nie
+## einen `PrognosePort`, nie den Nachweis und nie das `LesesichtRegister` (Architektur-Scan der Story).
+##
+## Lesen: Der Host läuft zuerst ([constant Host.HOST_PRIORITAET], die Karte hat die Standardpriorität 0). In jedem
+## [method _process] holt die Karte genau einmal [method LesesichtPort.snapshot] und baut daraus ein [KarteBild]; in diesem
+## Bild liest sie nur daraus. Die Karte hält nur Darstellungszustand und schreibt nie in den Simulationszustand.
+##
+## Rufe von EO (17), Zeitraffer (16) und Einstieg (19) sind hier als Methoden angelegt, Meldungen nach außen als Signale
+## (TR-karte-008). Die Rümpfe sind leer; die Wirkung kommt in den Stories 010 bis 015, die Parameter legt die Story der
+## jeweiligen Wirkung endgültig fest.
+class_name Karte
+extends Control
+
+## Schlüssel der Lesesicht der Reederei-Identität im Snapshot (ADR-0005 §3).
+const SICHT_IDENTITAET: StringName = &"identitaet"
+
+## Arten des Treffers (Karte Regel 15, Vorrang von oben nach unten). `kerbe`: Kerbe des Nachweises; `brennpunkt`: Hafen oder
+## Linie mit Brennpunkt; `hafen`; `eigene_linie`; `fremde_linie`; `leer`: nichts getroffen (System 17 schließt Panel oder Fokus).
+const TREFFER_KERBE: StringName = &"kerbe"
+const TREFFER_BRENNPUNKT: StringName = &"brennpunkt"
+const TREFFER_HAFEN: StringName = &"hafen"
+const TREFFER_EIGENE_LINIE: StringName = &"eigene_linie"
+const TREFFER_FREMDE_LINIE: StringName = &"fremde_linie"
+const TREFFER_LEER: StringName = &"leer"
+
+## Ein Tipp wurde einem Ziel zugeordnet (Story 007): [param art] ist eine der Konstanten `TREFFER_*`. [param kennungen] ist bei
+## `leer` leer, bei `kerbe` enthält sie alle getroffenen Einträge (Regel 15), sonst genau ein Element. [param bildpunkt] in dp.
+@warning_ignore("unused_signal")
+signal treffer(art: StringName, kennungen: PackedInt64Array, bildpunkt: Vector2)
+## Zustand des Ausschnitts hat sich geändert: Nahsicht an oder aus und Versatz in dp (Story 010).
+@warning_ignore("unused_signal")
+signal ausschnitt_zustand(nah: bool, versatz: Vector2)
+## Rechtecke der Elemente in Bildschirm-dp, auch für Rumpf und Frachtpunkte (Story 016 und folgende).
+@warning_ignore("unused_signal")
+signal element_rechtecke(rechtecke: Dictionary)
+## Ein Tipp fiel in einen laufenden Zeitraffer (Story 014).
+@warning_ignore("unused_signal")
+signal tipp_im_lauf()
+## Die Einsetz-Folge ist zu Ende (Story 015).
+@warning_ignore("unused_signal")
+signal einsetz_folge_beendet()
+
+var _lesesicht: LesesichtPort = null
+var _lage_quelle: Callable = Callable()
+var _bewegung_quelle: Callable = Callable()
+var _hausfarbe_quelle: Callable = Callable()
+# Wert aus [method bewegung_reduziert_setzen]; `null` bis zum ersten Ruf.
+var _bewegung_gesetzt: Variant = null
+var _schliesszeiten: NachweisSchliesszeiten = null
+var _seams: KarteSeams = null
+var _host: KarteHostPort = null
+var _werte: KarteWerte = null
+var _bild: KarteBild = null
+
+
+## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
+## [param lage_quelle] ist `func() -> PlattformLage` und liefert die jeweils aktuelle Lage (sie wird bei jeder Änderung ersetzt).
+## [param bewegung_quelle] ist `func() -> bool` mit dem wirksamen Wert „Bewegung reduzieren“ (EO Regel 24); ungültig heißt
+## der Systemwert aus der Lage, bis eine echte Quelle existiert.
+## [param hausfarbe_quelle] ist `func(snapshot: Snapshot) -> String` mit `identitaet_lesen().hausfarbe_hex` zu diesem Snapshot.
+## Offen: `Snapshot.sicht(schluessel)` fehlt im Kern (eigene Kern-Story); bis dahin liefert der Host keine Quelle, und es gilt der
+## Rückfall Minze. Ohne Quelle liest die Karte `snapshot.sicht` selbst, sobald der Snapshot sie bietet.
+func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten: NachweisSchliesszeiten,
+		bewegung_quelle: Callable, seams: KarteSeams, host: KarteHostPort, werte: KarteWerte,
+		hausfarbe_quelle: Callable = Callable()) -> void:
+	assert(lesesicht != null and werte != null, "Karte braucht LesesichtPort und KarteWerte")
+	_lesesicht = lesesicht
+	_lage_quelle = lage_quelle
+	_schliesszeiten = schliesszeiten
+	_bewegung_quelle = bewegung_quelle
+	_seams = seams
+	_host = host
+	_werte = werte
+	_hausfarbe_quelle = hausfarbe_quelle
+
+
+func _process(_delta: float) -> void:
+	if _lesesicht == null:
+		return
+	_bild = _bild_lesen()
+
+
+## Das Bild, das der letzte [method _process] gelesen hat; `null` vor dem ersten Bild.
+func bild() -> KarteBild:
+	return _bild
+
+
+## Schließzeiten des Nachweises, vom Host übergeben (ADR-0013); die Schließ-Folge der Karte rechnet damit (Story 015).
+func schliesszeiten() -> NachweisSchliesszeiten:
+	return _schliesszeiten
+
+
+## Seam für Messungen am Gerät; `null` ohne Übergabe.
+func seams() -> KarteSeams:
+	return _seams
+
+
+## Schnittstelle zum Host; `null` ohne Übergabe.
+func host_port() -> KarteHostPort:
+	return _host
+
+
+## Ruf von EO oder Host (später aus `GeraeteEinstellungen.bewegung_geaendert`, EO-Story 023): der wirksame Wert „Bewegung
+## reduzieren“. Nach dem ersten Ruf gilt immer der zuletzt gesetzte Wert; vorher die injizierte Quelle, sonst der Systemwert der Lage.
+func bewegung_reduziert_setzen(an: bool) -> void:
+	_bewegung_gesetzt = an
+
+
+## Ruf von 17: Nahsicht einschalten (Story 010).
+func nah() -> void:
+	pass
+
+
+## Ruf von 17: zurück zur Übersicht (Story 010).
+func welt() -> void:
+	pass
+
+
+## Ruf von 17: Fokus auf [param elemente] (Story 011). `fokus([])` beendet den Fokus.
+func fokus(_elemente: Array) -> void:
+	pass
+
+
+## Ruf von 17: Linienfilter für [param linie] (Story 012). `linienfilter(-1)` beendet den Filter.
+func linienfilter(_linie: int) -> void:
+	pass
+
+
+## Ruf von 17: Hafenauswahl für [param hafen] (Story 012). `hafenauswahl(-1)` beendet die Auswahl.
+func hafenauswahl(_hafen: int) -> void:
+	pass
+
+
+## Ruf von 17: Hafenwahl für die Hafenfolge [param haefen] (Story 012). `hafenwahl(PackedInt64Array())` beendet die Wahl.
+func hafenwahl(_haefen: PackedInt64Array) -> void:
+	pass
+
+
+## Meldung von 17: Ein Hinweisband steht ([param steht] `true`) oder nicht. Die Wirkung (`rand_oben_band`) baut Story 003.
+func hinweisband_steht(_steht: bool) -> void:
+	pass
+
+
+## Meldung von 17: Oberkante des Sheets in dp (Story 011).
+func sheet_oberkante(_dp: float) -> void:
+	pass
+
+
+## Ruf von 16: Zeitraffer läuft ([param an]) oder nicht (Story 013).
+func lauf(_an: bool) -> void:
+	pass
+
+
+## Meldung von 16: gezeigte Zeit des Laufs (Story 013).
+func t_lauf(_t_lauf: int) -> void:
+	pass
+
+
+## Meldung von 16: Ende des Laufs (Story 013).
+func ende() -> void:
+	pass
+
+
+## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Story 011).
+func halbblatt_oberkante(_dp: float) -> void:
+	pass
+
+
+## Ruf von 19: Abdeckung und Führungsring für ein Element, [param auftrag] beschreibt es (Story 016).
+func einstieg(_auftrag: Dictionary) -> void:
+	pass
+
+
+# Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm.
+func _bild_lesen() -> KarteBild:
+	var b: KarteBild = KarteBild.new()
+	b.snapshot = _lesesicht.snapshot()
+	b.snapshot_id = b.snapshot.snapshot_id
+	b.lage = _lage_quelle.call() as PlattformLage if _lage_quelle.is_valid() else null
+	b.bewegung_reduziert = _bewegung_reduziert(b.lage)
+	b.hausfarbe = _hausfarbe_lesen(b.snapshot)
+	b.ebenen_anlegen()
+	return b
+
+
+# Hausfarbe nur über `identitaet_lesen().hausfarbe_hex` der Lesesicht des Snapshots; ohne Sicht oder mit leerem oder
+# ungültigem Wert gilt der Rückfall Minze aus den Darstellungswerten (ADR-0007 Implementation Guidelines).
+func _hausfarbe_lesen(snapshot: Snapshot) -> Color:
+	if _hausfarbe_quelle.is_valid():
+		var hex: String = _hausfarbe_quelle.call(snapshot) as String
+		return Color.html(hex) if Color.html_is_valid(hex) else _werte.hausfarbe_rueckfall
+	if snapshot.has_method(&"sicht"):
+		var sicht: IdentitaetLesesicht = snapshot.call(&"sicht", SICHT_IDENTITAET) as IdentitaetLesesicht
+		if sicht != null and Color.html_is_valid(sicht.hausfarbe_hex):
+			return Color.html(sicht.hausfarbe_hex)
+	return _werte.hausfarbe_rueckfall
+
+
+# Wirksamer Wert „Bewegung reduzieren“: der gesetzte Wert, sonst die injizierte Quelle, sonst der Systemwert der Lage.
+func _bewegung_reduziert(lage: PlattformLage) -> bool:
+	if _bewegung_gesetzt != null:
+		return _bewegung_gesetzt as bool
+	if _bewegung_quelle.is_valid():
+		return _bewegung_quelle.call() as bool
+	return lage != null and lage.reduzierte_bewegung_system
