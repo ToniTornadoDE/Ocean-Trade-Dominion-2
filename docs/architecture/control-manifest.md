@@ -1,15 +1,15 @@
 # Control Manifest
 
 > **Engine**: Godot 4.7.2 (GDScript, Web-Export, `thread_support=false`, Renderer Compatibility)
-> **Last Updated**: 2026-12-20
-> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21
+> **Manifest Version**: 2026-12-21
 > **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0011, ADR-0013, ADR-0014, ADR-0015
 > **ADRs Not Covered**: ADR-0009 (nur der Nachtrag 2026-12-20 „Ende der Texteingabe“ ist übernommen), ADR-0010, ADR-0012 (seit 2026-12-19 Accepted; ihre übrigen Regeln sind in diesem Manifest noch nicht übernommen, `/create-control-manifest update`)
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` ist das Datum, an dem dieses Manifest erzeugt wurde. Stories übernehmen es beim Schreiben, und `/story-readiness` vergleicht die Version einer Story mit dieser, um Stories zu finden, die gegen alte Regeln geschrieben sind. Es ist immer gleich `Last Updated`: dasselbe Datum für verschiedene Leser.
 
-Dieses Manifest ist eine Kurzreferenz für Programmierer. Es stammt aus zwölf Accepted ADRs (ADR-0001 bis ADR-0008, ADR-0011, ADR-0013, ADR-0014, ADR-0015, samt ihren Nachträgen bis 2026-12-20), aus dem Nachtrag 2026-12-20 zu ADR-0009 (Ende der Texteingabe), aus `project.yaml`, aus `.claude/docs/technical-preferences.md` und aus der Engine-Referenz unter `docs/engine-reference/godot/`. Den Grund für eine Regel nennt ihre ADR. Angaben wie „vorläufig“, „Platzhalter“ oder „Vorschlag“ gehören zur Regel; ein so markierter Wert ist nicht endgültig.
+Dieses Manifest ist eine Kurzreferenz für Programmierer. Es stammt aus zwölf Accepted ADRs (ADR-0001 bis ADR-0008, ADR-0011, ADR-0013, ADR-0014, ADR-0015, samt ihren Nachträgen bis 2026-12-21), aus dem Nachtrag 2026-12-20 zu ADR-0009 (Ende der Texteingabe), aus `project.yaml`, aus `.claude/docs/technical-preferences.md` und aus der Engine-Referenz unter `docs/engine-reference/godot/`. Den Grund für eine Regel nennt ihre ADR. Angaben wie „vorläufig“, „Platzhalter“ oder „Vorschlag“ gehören zur Regel; ein so markierter Wert ist nicht endgültig.
 
 Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0008), Core (ADR-0005, ADR-0011, ADR-0015; ADR-0015 berührt auch Foundation, Feature und Presentation, ihre Regeln stehen in allen vier Schichten), Feature (ADR-0006), Presentation (ADR-0007, ADR-0013, ADR-0014; der Erbauer aus ADR-0014 gehört zum Core-Modul `identitaet`, der Lader-Teil aus ADR-0013 zur Foundation). Eine Regel, die mehrere Schichten betrifft, steht in jeder betroffenen Schicht.
 
@@ -217,6 +217,11 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Jeder Fehlerfall-Test für einen Fake-Speicher-Modus enthält zusätzlich die Gegenprobe ohne Fehler; eine Regressionsprüfung scheitert zuerst gegen den ungefixten Code.** — Quelle: ADR-0008 Implementation Guidelines
 - **Browser-, UI- und E2E-Prüfungen laufen über das Plugin `playwright@claude-plugins-official`; eine `@playwright/test`-Suite wird erst angelegt, wenn ein Web-Build vorliegt.** — Quelle: ADR-0008 §9, Implementation Guidelines
 
+**Kern: Logbuch-Zusammenfassungen (Nachtrag 2026-12-21)**
+
+- **Der Hauptverlauf führt den Ring `LogbuchZusammenfassungen` (`src/kern/logbuch_zusammenfassungen.gd`, Kapazität `zusammenfassungen_max`, Klasse B, Start 256), ein `KernFork` nicht.** Gefüllt wird er in `ereignis_lauf.gd` an derselben Stelle wie der Ereignisstrom, aber unabhängig von Abonnement und Puffer, auch headless und im Golden-Run. Inhalt: `stichtag` von Besitzer 1, `ereignis_planen`, `ereignis_beginn`, `ereignis_ende`, die KI-Kommandos `linie_kaufen` und `region_erschliessen`. Voll: der älteste Eintrag fällt, `verworfen` steigt. Bei einer Gründung leert der Kern den Ring; die Folgenummer beginnt bei 0. Die `LesesichtPort`-Instanz eines Forks liefert leer und 0. — Quelle: ADR-0007 §3a, ADR-0001 Entscheidung 4 (Nachtrag 2026-12-21)
+- **Der Ring gehört nicht zum Simulationszustand: nie in die Prüfsumme, nie in den Platz, nie in eine Fork-Kopie.** Nach dem Laden entsteht er beim Nachholen neu. — Quelle: ADR-0007 §3a Punkt 8, Implementation Guidelines
+
 **Plattform: Ende der Texteingabe (nur Nachtrag ADR-0009)**
 
 - **`PlattformPort` hat das Signal `texteingabe_beendet(grund: StringName)`: `&"bestaetigt"` bei Enter bzw. Return im `<input>` (im `<textarea>` erzeugt Enter eine neue Zeile und meldet nichts), `&"verlassen"` bei `blur` (zum Beispiel iOS „Fertig“ oder ein Tipp daneben), für beide Feldarten.** Das Skript entfernt das HTML-Feld in keinem der beiden Fälle selbst; die Oberfläche ruft dafür `texteingabe_schliessen`. Der Fake `FestePlattform` speist das Signal mit `beendet_einspeisen(grund: StringName)` ein, Text weiter mit `eingabe_einspeisen(text)`. — Quelle: ADR-0009 §2, §9, Key Interfaces (Nachtrag 2026-12-20)
@@ -392,6 +397,10 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **`@abstract` steht als Annotation in eigener Zeile vor `class_name`; abstrakte Methoden haben keinen Rumpf. Jede Überschreibung mit typisierter Rückgabe hat in allen Pfaden ein explizites `return`.** — Quelle: ADR-0005 Implementation Guidelines, `current-best-practices.md` (GDScript 4.5+ und 4.7)
 - **Jede öffentliche Methode hat einen Doc-Kommentar; keine Methode länger als 40 Zeilen, Zyklomatik höchstens 10.** — Quelle: ADR-0005 Implementation Guidelines
 
+**Logbuch-Zusammenfassungen (Nachtrag 2026-12-21)**
+
+- **Optionaler Hook `logbuch_werte(ereignis: Ereignis) -> PackedInt64Array` an der Basisklasse `Fachsystem`, Standard leer.** Der Kern ruft ihn nur im Hauptverlauf, nach dem Lauf eines Ereignisses der Arten `stichtag` (nur Besitzer 1), `ereignis_planen`, `ereignis_beginn`, `ereignis_ende`, und nur beim besitzenden System. Er liest nur und wirkt nie auf Zustand oder Prüfsumme. Wirtschaft und Abrechnung liefert für `stichtag` `[saldo, 0]` aus der eben abgeschlossenen Periode. — Quelle: ADR-0005 §7, Key Interfaces (Nachtrag 2026-12-21), ADR-0007 §3a Punkt 5
+
 ### Forbidden Approaches
 
 - **Nie Godot-Signale, `call_deferred`, Autoloads oder einen Ereignisbus im Kern und in den Fachsystemen** — Verbindungsreihenfolge und Zeitpunkt gefährden die Bitgleichheit — Quelle: ADR-0005 §8, Alternative 1, Implementation Guidelines
@@ -510,7 +519,8 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Ende der Texteingabe:** Eine Oberfläche mit HTML-Feld (Namensfeld im Gründungsblatt) hört auf `PlattformPort.texteingabe_beendet(grund)` mit `&"bestaetigt"` (Enter/Return im `<input>`) oder `&"verlassen"` (`blur`) und entscheidet selbst, ob und wann sie das Feld mit `texteingabe_schliessen` schließt; das Skript entfernt es nie. Tests speisen das Signal mit `FestePlattform.beendet_einspeisen(grund)` ein. — Quelle: ADR-0009 §9, Key Interfaces (Nachtrag 2026-12-20)
 - **Zeitraffer über `EreignisstromPort`:** `abonnieren(zeitraffer_us)` mit `zeitraffer_us` = `lauf_ms` · 1000 (0 = Überspringen), je Bild `t_lauf_melden(t_lauf)`, Entnahme im Pull-Verfahren mit `entnehmen(max_n)` als `PackedInt64Array` mit 6 Werten je Eintrag; Tipp, Überspringen oder reduzierte Bewegung führen zu `abmelden()`. — Quelle: ADR-0007 §3, Implementation Guidelines, ADR-0001 Entscheidung 1
 - **Belegung der 6 Werte:** [0] Spielsekunde, [1] Art (Ereignisart-ID 0 bis 65 535 bzw. 65 536 + Kommandoart-Nummer), [2] `quelle`, [3] `besitzer`, [4] und [5] artabhängig nach der Tabelle in ADR-0007 §3. Im Strom stehen alle Ereignisse des Hauptverlaufs und von den Kommandos nur die KI-Kommandos `linie_kaufen` und `region_erschliessen`. Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1. — Quelle: ADR-0007 §3, Key Interfaces, ADR-0005 §4
-- **Logbuch-Zeilen kommen aus den Zusammenfassungen des Kerns, nicht aus dem Strom und unabhängig vom Puffer.** — Quelle: ADR-0007 §3
+- **Logbuch-Zeilen kommen aus den Zusammenfassungen des Kerns, nicht aus dem Strom und unabhängig vom Puffer.** Der Zeitraffer bildet sie nur aus `LesesichtPort.zusammenfassungen_lesen(ab_folge, max_n)` (6 Werte je Eintrag; bei `stichtag` Wert 4 = Saldo der Periode) und merkt sich die nächste Folgenummer selbst; `zusammenfassungen_ende()` und `zusammenfassungen_verworfen()` liefern Ende und Verlust. Einzige Ausnahme: „Beendet“ ohne `ereignis_ende` aus der Lesesicht von Ereignisse (klein). — Quelle: ADR-0007 §3, §3a, Key Interfaces, Implementation Guidelines (Nachtrag 2026-12-21)
+- **Vor jeder Abgabe des Abschnitts `logbuch` (`EigenabschnittQuelle`) übernimmt der Zeitraffer alle offenen Zusammenfassungen.** Sonst entstehen nach dem Laden doppelte Zeilen. — Quelle: ADR-0007 §3a Punkt 9, ADR-0002 §15
 - **Die Test-Messung liest Käufe über `LesesichtPort.log_lesen(ab_index, max_n)` und sendet nichts.** Der `LesesichtPort` des Hauptverlaufs bietet zusätzlich `besuch_log_beginn()` mit derselben Bedeutung wie im `LesesichtRegister`. — Quelle: ADR-0007 §4, ADR-0005 §7 (Nachtrag 2026-12-15)
 - **Render-on-Demand der Karte:** `queue_redraw()` nur bei neuer `snapshot_id` mit sichtbarer Änderung, laufendem Übergang, ziehendem Finger oder fälligem Bewegungstakt nach `bildrate` (`welle_fps`, sonst `rumpf_fps`, sonst 0). Der Bewegungstakt ist ein ganzzahliger Abstand in Millisekunden, gezählt mit `delta`; `rumpf_fps` liest die Karte als `rumpf_fps_milli` (Tausendstel, Startwert 1000, Bereich 200 bis 2 000), Abstand `1 000 000 / rumpf_fps_milli`. Zwischen Snapshots interpoliert die Karte nur fahrende Rümpfe. — Quelle: ADR-0007 §5
 - **Die Karte meldet im Bild N mit `Host.zeichnen_angekuendigt(true)`, wenn sie in Bild N+1 zeichnen wird.** — Quelle: ADR-0007 §5, ADR-0003 §4
