@@ -34,10 +34,9 @@ const TREFFER_KERBE: StringName = &"kerbe"
 ## Treffer-Art der Karte: Brennpunkt.
 const TREFFER_BRENNPUNKT: StringName = &"brennpunkt"
 ## Ort eines Brennpunkt-Treffers, zweite Kennung der Meldung `brennpunkt` (Karte sendet [kennung, ort]): ein Hafen.
-## Die Karte führt (Stand 2026-12-22) keine eigene Konstante dafür; der Wert folgt ihrem Meldeformat.
-const BRENNPUNKT_ORT_HAFEN: int = 0
-## Ort eines Brennpunkt-Treffers: eine Linie (siehe [constant BRENNPUNKT_ORT_HAFEN]).
-const BRENNPUNKT_ORT_LINIE: int = 1
+const BRENNPUNKT_ORT_HAFEN: int = Karte.BRENNPUNKT_ORT_HAFEN
+## Ort eines Brennpunkt-Treffers: eine Linie.
+const BRENNPUNKT_ORT_LINIE: int = Karte.BRENNPUNKT_ORT_LINIE
 ## Ort unbekannt (Meldung mit nur einer Kennung): erst Hafen, dann Linie.
 const BRENNPUNKT_ORT_OFFEN: int = -1
 ## Treffer-Art der Karte: Hafen.
