@@ -1,7 +1,7 @@
 # Story 008: Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -58,9 +58,10 @@
 
 ## Files
 
-- `src/anzeige/zeitraffer/besuchsgrenze.gd` (neu)
-- `src/anzeige/zeitraffer/logbuch_quelle.gd` (geändert)
-- `tests/unit/zeitraffer/besuchsgrenze_test.gd` (neu)
+- `src/anzeige/zeitraffer/besuchsgrenze.gd`
+- `src/anzeige/zeitraffer/logbuch_quelle.gd (Signal vor_abgabe)`
+- `tests/unit/zeitraffer/besuchsgrenze_test.gd`
+- `tests/unit/zeitraffer/doubles/bg_wirtschaft_double.gd`
 
 ---
 
@@ -76,7 +77,7 @@
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/besuchsgrenze_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -84,3 +85,21 @@
 
 - Depends on: `production/epics/zeitraffer/story-004-besuchsbeginn-und-zustaende.md`, `production/epics/zeitraffer/story-007-abschnitt-logbuch-als-eigenabschnitt.md`
 - Unlocks: `production/epics/zeitraffer/story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 1/1 passing (AC-38)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/besuchsgrenze_test.gd (25 Fälle, grün); Zeitraffer-Suiten 121 Fälle grün
+**Run result**: N/A — Besuchsgrenze ohne eigenen Bildschirm; die Grenze zeigt das Halbblatt (Story 014)
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Die Kasse von Besitzer 1 kommt über ein injiziertes Callable func(snapshot) -> Lesesicht, weil LesesichtPort keinen Weg zur WirtschaftLesesicht hat (Lücke an den Koordinator gemeldet; die Karte nutzt dafür ein noch fehlendes Snapshot.sicht) · kept 2026-12-21
+- Öffnen = Wechsel RUHE nach LAUF, AUFHOLEN oder EINSETZEN über zustand_geaendert; Rückkehr-Ansicht = Eintritt in RUECKKEHR, ohne Halbblatt über rueckkehr_ansicht_erschienen() (einmal je Besuch) · kept 2026-12-21
+- Beim Öffnen setzt die Grenze das Kennzeichen verworfen zurück (GDD: „seit dem letzten Besuch“); die Haltung beim Besuchsbeginn muss danach laufen · kept 2026-12-21
+- Sichern in RUECKKEHR, bei wartendem Öffnen oder ohne Snapshot bleibt still · kept 2026-12-21
+- Signal vor_abgabe() an LogbuchQuelle (additiv), das auch Story 010 für die Übernahme vor dem Sichern nutzen kann · kept 2026-12-21
+- Kasse nicht lesbar: gesehen_bis_s rückt vor, kasse_gesehen bleibt, push_warning · kept 2026-12-21
+- kasse_neu_ab() liefert null bei fehlendem Wert, dazu kasse_neu_ab_fehlt() · kept 2026-12-21
+- BESITZER_SPIELER = 1 als Regelkonstante (GDD schreibt Besitzer 1 fest) · kept 2026-12-21
