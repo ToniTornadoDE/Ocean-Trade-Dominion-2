@@ -93,6 +93,13 @@ func test_hafen_panel_ac65_ziele_absteigend_vier_zeilen_und_rest() -> void:
 	assert_str(_text(p, "ZielRest")).is_equal("2 weitere Ziele: 60 TEU")
 
 
+func test_hafen_panel_ac65_rest_einzahl_bei_einem_weiteren_ziel() -> void:
+	var d: HafenPanel.Daten = Lagen.ac65()
+	d.ziele.pop_back()
+	var p: HafenPanel = _panel(d)
+	assert_str(_text(p, "ZielRest")).is_equal("1 weiteres Ziel: 20 TEU")
+
+
 func test_hafen_panel_ac65_zeichen_gefuellt_mit_weg_umriss_ohne_weg() -> void:
 	var p: HafenPanel = _panel(Lagen.ac65())
 	assert_bool(p.get_node("Ziel0/Zeichen").gefuellt()).is_true()

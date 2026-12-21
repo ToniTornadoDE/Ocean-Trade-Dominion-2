@@ -102,7 +102,7 @@ func test_kredit_ac49_zeigt_zins_deckel_tilgung_und_nur_primaerknopf() -> void:
 	var s := _sheet(KreditSheet.Modus.KREDIT, _lage(10_000_000, 0, 3_600_000))
 	var texte := _alle_texte(s)
 	assert_bool(texte.has("Zins: 1 % der Schuld je Abrechnung")).is_true()
-	assert_bool(texte.has("Höchstens 15 % der Erlöse einer Abrechnung")).is_true()
+	assert_bool(texte.has("Zinsen höchstens 15 % der Erlöse je Abrechnung")).is_true()
 	assert_bool(texte.has("Tilgung: 30 % des Überschusses je Abrechnung")).is_true()
 	assert_int(s.find_children("*", "Button", true, false).size()).is_equal(5)
 	assert_str(s.primaerknopf().text).is_equal("Kredit aufnehmen")

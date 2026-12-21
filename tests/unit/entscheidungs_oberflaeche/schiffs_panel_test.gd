@@ -4,7 +4,7 @@
 extends GdUnitTestSuite
 
 ## Kopie von `assets/data/darstellung/schiffs_panel.json` (kein Datei-I/O im Unit-Test).
-const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klasse}", "faehrt": "Fährt auf Linie {linie}", "frei": "Frei auf Reede in Hafen {hafen}", "ausscheidend": "Scheidet aus der Linie {linie} aus", "danach_frei": "Danach frei auf Reede in Hafen {hafen}", "ladung_zurueck": "Ladung geht bei Ankunft zurück an den Hafen.", "ziel": "Ziel {hafen}", "ankunft": "Ankunft in {h} h", "ankunft_kurz": "Ankunft in unter 1 h", "ladung": "{teu} von {kap} TEU", "leer": "leer", "hin": "hin", "zurueck": "zurück", "aufteilung": "{name}: {wert}", "zur_linie": "Zur Linie", "vorschau_dazu": "{n} Schiffe kommen dazu. Erstes am Wendehafen in etwa {h} h.", "vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.", "vorschau_dazu_ohne": "{n} Schiffe kommen dazu.", "vorschau_weg": "{n} Schiffe scheiden aus.", "zu_wenig_schiffe": "Nur {n} freie Schiffe.", "zu_wenig_schiffe_eins": "Nur 1 freies Schiff.", "soll_unveraendert": "Diese Schiffszahl gilt schon.", "flotte_max": "Mehr Schiffe gehen nicht.", "linie_weg": "Diese Linie gibt es nicht mehr.", "geht_nicht": "Das geht gerade nicht."}, "infokarte": {"titel": "{name}", "trenner": " – ", "takt": "Takt {h} h", "schiffe": "{n} Schiffe", "satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."}}'''
+const SP_JSON: String = '''{"masse": {"knopf_h": 48}, "texte": {"titel": "{klasse}", "faehrt": "Fährt auf Linie {linie}", "frei": "Frei auf Reede in Hafen {hafen}", "ausscheidend": "Scheidet aus der Linie {linie} aus", "danach_frei": "Danach frei auf Reede in Hafen {hafen}", "ladung_zurueck": "Ladung geht bei Ankunft zurück an den Hafen.", "ziel": "Ziel {hafen}", "ankunft": "Ankunft in {h} h", "ankunft_kurz": "Ankunft in unter 1 h", "ladung": "{teu} von {kap} TEU", "leer": "leer", "hin": "hin", "zurueck": "zurück", "aufteilung": "{name}: {wert}", "zur_linie": "Zur Linie", "vorschau_dazu": "{n} Schiffe kommen dazu. Erstes am Wendehafen in etwa {h} h.", "vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.", "vorschau_dazu_ohne": "{n} Schiffe kommen dazu.", "vorschau_weg": "{n} Schiffe scheiden aus.", "vorschau_dazu_eins": "1 Schiff kommt dazu. Es ist in etwa {h} h am Wendehafen.", "vorschau_dazu_kurz_eins": "1 Schiff kommt dazu. Es ist in unter 1 h am Wendehafen.", "vorschau_dazu_ohne_eins": "1 Schiff kommt dazu.", "vorschau_weg_eins": "1 Schiff scheidet aus.", "zu_wenig_schiffe": "Nur {n} freie Schiffe.", "zu_wenig_schiffe_eins": "Nur 1 freies Schiff.", "soll_unveraendert": "Diese Schiffszahl gilt schon.", "flotte_max": "Mehr Schiffe gehen nicht.", "linie_weg": "Diese Linie gibt es nicht mehr.", "geht_nicht": "Das geht gerade nicht."}, "infokarte": {"titel": "{name}", "trenner": " – ", "takt": "Takt {h} h", "schiffe": "{n} Schiffe", "schiffe_eins": "1 Schiff", "satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."}}'''
 const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 const LP: Dictionary = {
@@ -12,7 +12,7 @@ const LP: Dictionary = {
 	"texte": {"titel_lage": "{linie} · {lage}", "takt": "Soll {soll} h, Ist {ist} h",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
 		"aufloesen": "Linie auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
 }
 ## Zinnober der Hausfarben (darf bei Ablehnungen nirgends erscheinen).
 const ZINNOBER: Color = Color("#E2532D")
@@ -159,6 +159,16 @@ func test_schiffs_panel_ac57_vorschau_dazu_2_in_6h_und_senken_um_2() -> void:
 	assert_str(SchiffsPanel.vorschau_text(t, 0, SchiffsPanel.ANKUNFT_KEINE)).is_empty()
 
 
+func test_schiffs_panel_ac57_vorschau_einzahl_bei_einem_schiff() -> void:
+	var t: SchiffsPanel.Texte = _texte()
+	assert_str(SchiffsPanel.vorschau_text(t, 1, SECHS_H_S)).is_equal(
+			"1 Schiff kommt dazu. Es ist in etwa 6 h am Wendehafen.")
+	assert_str(SchiffsPanel.vorschau_text(t, 1, SECHS_H_S / 6 - 1)).is_equal(
+			"1 Schiff kommt dazu. Es ist in unter 1 h am Wendehafen.")
+	assert_str(SchiffsPanel.vorschau_text(t, 1, SchiffsPanel.ANKUNFT_KEINE)).is_equal("1 Schiff kommt dazu.")
+	assert_str(SchiffsPanel.vorschau_text(t, -1, SchiffsPanel.ANKUNFT_KEINE)).is_equal("1 Schiff scheidet aus.")
+
+
 func test_schiffs_panel_ac57_zur_linie_meldet_linie_und_misst_mindestens_44dp() -> void:
 	var p: SchiffsPanel = _panel(_schiff(SchiffsPanel.Zustand.FAEHRT))
 	var b: Button = p.get_node("ZurLinie") as Button
@@ -234,12 +244,12 @@ func _linie() -> LinienPanel.Daten:
 
 # --- KI-Reederei AC-47 ---
 
-func _infokarte() -> InfokarteFremdeLinie:
+func _infokarte(schiffe: int = 3) -> InfokarteFremdeLinie:
 	var d: InfokarteFremdeLinie.Daten = InfokarteFremdeLinie.Daten.new()
 	d.ki_name = "Südkreuz"
 	d.haefen = PackedStringArray(["Santos", "Dakar"])
 	d.takt_h = 12
-	d.schiffe = 3
+	d.schiffe = schiffe
 	var k: InfokarteFremdeLinie = auto_free(InfokarteFremdeLinie.new(_werte(),
 			InfokarteFremdeLinie.Texte.aus_text(SP_JSON)))
 	k.zeigen(d)
@@ -254,6 +264,10 @@ func test_infokarte_ac47_zeigt_name_hafenfolge_takt_schiffe_und_satz() -> void:
 	assert_str(_text(k, "Schiffe")).is_equal("3 Schiffe")
 	assert_str(_text(k, "Satz")).is_equal(
 			"Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt.")
+
+
+func test_infokarte_ac47_einzahl_bei_einem_schiff() -> void:
+	assert_str(_text(_infokarte(1), "Schiffe")).is_equal("1 Schiff")
 
 
 func test_infokarte_ac47_traegt_keinen_knopf_und_nimmt_keinen_fokus() -> void:

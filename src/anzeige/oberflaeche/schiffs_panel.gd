@@ -92,7 +92,8 @@ class Texte extends RefCounted:
 	## Pflichtschlüssel unter `texte`.
 	const SCHLUESSEL: Array[String] = ["titel", "faehrt", "frei", "ausscheidend", "danach_frei", "ladung_zurueck",
 			"ziel", "ankunft", "ankunft_kurz", "ladung", "leer", "hin", "zurueck", "aufteilung", "zur_linie",
-			"vorschau_dazu", "vorschau_dazu_kurz", "vorschau_dazu_ohne", "vorschau_weg", "zu_wenig_schiffe",
+			"vorschau_dazu", "vorschau_dazu_kurz", "vorschau_dazu_ohne", "vorschau_weg", "vorschau_dazu_eins",
+			"vorschau_dazu_kurz_eins", "vorschau_dazu_ohne_eins", "vorschau_weg_eins", "zu_wenig_schiffe",
 			"zu_wenig_schiffe_eins", "soll_unveraendert", "flotte_max", "linie_weg", "geht_nicht"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
@@ -236,17 +237,24 @@ static func aufteilung_zeilen(texte: Texte, aufteilung: Array[AufteilungZeile]) 
 
 
 ## Vorschau-Satz zu `zuteilung_vorschau(linie, soll)`: [param aenderung] Schiffe mehr (> 0) oder weniger (< 0),
-## [param ankunft_s] früheste Ankunft am Wendehafen oder [constant ANKUNFT_KEINE]. Leer bei 0 Schiffen.
+## [param ankunft_s] früheste Ankunft am Wendehafen oder [constant ANKUNFT_KEINE]. Leer bei 0 Schiffen. Bei genau
+## einem Schiff gilt der Schlüssel mit Endung `_eins` (Einzahl, UX panels.md „Zahlen“).
 static func vorschau_text(texte: Texte, aenderung: int, ankunft_s: int) -> String:
 	if aenderung < 0:
-		return texte.f("vorschau_weg", {"n": -aenderung})
+		return texte.f(_zahl("vorschau_weg", -aenderung), {"n": -aenderung})
 	if aenderung == 0:
 		return ""
 	if ankunft_s == ANKUNFT_KEINE:
-		return texte.f("vorschau_dazu_ohne", {"n": aenderung})
+		return texte.f(_zahl("vorschau_dazu_ohne", aenderung), {"n": aenderung})
 	if ankunft_s < SEKUNDEN_JE_STUNDE:
-		return texte.f("vorschau_dazu_kurz", {"n": aenderung})
-	return texte.f("vorschau_dazu", {"n": aenderung, "h": HafenPanel.rund_div(ankunft_s, SEKUNDEN_JE_STUNDE)})
+		return texte.f(_zahl("vorschau_dazu_kurz", aenderung), {"n": aenderung})
+	return texte.f(_zahl("vorschau_dazu", aenderung),
+			{"n": aenderung, "h": HafenPanel.rund_div(ankunft_s, SEKUNDEN_JE_STUNDE)})
+
+
+## Schlüssel in Einzahl (`_eins`) bei [param n] gleich 1, sonst [param schluessel].
+static func _zahl(schluessel: String, n: int) -> String:
+	return schluessel + "_eins" if n == 1 else schluessel
 
 
 ## Satz zu einem Ablehnungsgrund von Schiffe und Reisen (UI Requirements „Ablehnungstexte“); [param freie]: unzugeteilte

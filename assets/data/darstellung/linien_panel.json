@@ -11,6 +11,7 @@
 		"auf_bedarf": "Auf Bedarf",
 		"bedarf": "Bedarf {n}",
 		"anzeige": "{aktuell} Schiffe",
+		"anzeige_eins": "1 Schiff",
 		"anzeige_wahl": "{aktuell} → {ziel} Schiffe",
 		"setzen": "Schiffszahl setzen"
 	}

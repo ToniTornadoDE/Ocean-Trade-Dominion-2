@@ -107,7 +107,7 @@ class Texte extends RefCounted:
 	const SCHLUESSEL: Array[String] = ["titel_zusatz", "grund_kai", "grund_umstieg", "gruende_beide", "kais",
 			"kai_last", "ruhig", "warten_eins", "warten_viele", "schiff", "vorgehend", "stau", "stau_kurz",
 			"umsteiger", "umsteiger_gebremst", "gesamt", "teil_eigen", "teil_welt", "teil_fremd", "ziel", "ueber",
-			"kein_weg", "rest", "fuss"]
+			"kein_weg", "rest", "rest_eins", "fuss"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
 
@@ -248,7 +248,8 @@ func _fracht(d: Daten) -> void:
 		var rest_teu: int = 0
 		for i: int in range(ZIELE_MAX, geordnet.size()):
 			rest_teu += geordnet[i].teu
-		_lese("ZielRest", _texte.f("rest", {"n": geordnet.size() - ZIELE_MAX, "teu": teu_runden(rest_teu)}))
+		var rest_n: int = geordnet.size() - ZIELE_MAX
+		_lese("ZielRest", _texte.f("rest_eins" if rest_n == 1 else "rest", {"n": rest_n, "teu": teu_runden(rest_teu)}))
 
 
 func _ziel_zeile(i: int, z: Ziel) -> void:

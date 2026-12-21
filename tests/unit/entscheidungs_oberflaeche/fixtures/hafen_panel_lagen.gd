@@ -37,6 +37,7 @@ const TEXTE: Dictionary = {
 	"ueber": "über {linie}",
 	"kein_weg": "kein Weg",
 	"rest": "{n} weitere Ziele: {teu} TEU",
+	"rest_eins": "1 weiteres Ziel: {teu} TEU",
 	"fuss": "Heute abgeliefert: {teu} TEU",
 }
 

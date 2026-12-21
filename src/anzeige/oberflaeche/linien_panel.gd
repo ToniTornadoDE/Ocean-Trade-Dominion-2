@@ -89,7 +89,7 @@ class Texte extends RefCounted:
 	const DATEI: String = "res://assets/data/darstellung/linien_panel.json"
 	## Pflichtschlüssel unter `texte`.
 	const SCHLUESSEL: Array[String] = ["titel_lage", "takt", "wartend", "schiffe_kopf", "aufloesen", "minus", "plus",
-			"auf_bedarf", "bedarf", "anzeige", "anzeige_wahl", "setzen"]
+			"auf_bedarf", "bedarf", "anzeige", "anzeige_eins", "anzeige_wahl", "setzen"]
 	## Pflichtschlüssel unter `masse` (dp).
 	const MASSE: Array[String] = ["tipp_min", "bedarf_breite", "eintrag_h", "knopf_h"]
 	## Texte je Schlüssel.
@@ -352,7 +352,7 @@ func _feld(d: Daten) -> void:
 	feld.add_child(zeile)
 	var seite: Vector2 = Vector2(_texte.tipp_min, _texte.tipp_min)
 	_knopf(zeile, "Minus", _texte.f("minus"), seite, minus_gesperrt()).pressed.connect(minus)
-	var anzeige: String = _texte.f("anzeige", {"aktuell": d.aktuell})
+	var anzeige: String = _texte.f("anzeige_eins" if d.aktuell == 1 else "anzeige", {"aktuell": d.aktuell})
 	if gewaehlt():
 		anzeige = _texte.f("anzeige_wahl", {"aktuell": d.aktuell, "ziel": ziel()})
 	elif d.bedarf != d.aktuell:

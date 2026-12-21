@@ -32,7 +32,7 @@ class Texte extends RefCounted:
 	## Pfad der Wertedatei.
 	const DATEI: String = "res://assets/data/darstellung/schiffs_panel.json"
 	## Pflichtschlüssel unter `infokarte`.
-	const SCHLUESSEL: Array[String] = ["titel", "trenner", "takt", "schiffe", "satz"]
+	const SCHLUESSEL: Array[String] = ["titel", "trenner", "takt", "schiffe", "schiffe_eins", "satz"]
 	## Texte je Schlüssel.
 	var t: Dictionary[String, String] = {}
 
@@ -91,7 +91,7 @@ func zeigen(d: Daten) -> void:
 	_label("Titel", _texte.f("titel", {"name": d.ki_name}), _werte.groesse_satz, _werte.schrift)
 	_label("Haefen", _texte.t["trenner"].join(d.haefen), _werte.groesse_satz, _werte.schrift)
 	_label("Takt", _texte.f("takt", {"h": d.takt_h}), _werte.groesse_satz, _werte.schrift)
-	_label("Schiffe", _texte.f("schiffe", {"n": d.schiffe}), _werte.groesse_satz, _werte.schrift)
+	_label("Schiffe", _texte.f("schiffe_eins" if d.schiffe == 1 else "schiffe", {"n": d.schiffe}), _werte.groesse_satz, _werte.schrift)
 	_label("Satz", _texte.f("satz"), _werte.groesse_klein, _werte.schrift_leise)
 
 

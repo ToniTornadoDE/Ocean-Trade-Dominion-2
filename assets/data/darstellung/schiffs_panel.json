@@ -20,6 +20,10 @@
 		"vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.",
 		"vorschau_dazu_ohne": "{n} Schiffe kommen dazu.",
 		"vorschau_weg": "{n} Schiffe scheiden aus.",
+		"vorschau_dazu_eins": "1 Schiff kommt dazu. Es ist in etwa {h} h am Wendehafen.",
+		"vorschau_dazu_kurz_eins": "1 Schiff kommt dazu. Es ist in unter 1 h am Wendehafen.",
+		"vorschau_dazu_ohne_eins": "1 Schiff kommt dazu.",
+		"vorschau_weg_eins": "1 Schiff scheidet aus.",
 		"zu_wenig_schiffe": "Nur {n} freie Schiffe.",
 		"zu_wenig_schiffe_eins": "Nur 1 freies Schiff.",
 		"soll_unveraendert": "Diese Schiffszahl gilt schon.",
@@ -32,6 +36,7 @@
 		"trenner": " – ",
 		"takt": "Takt {h} h",
 		"schiffe": "{n} Schiffe",
+		"schiffe_eins": "1 Schiff",
 		"satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."
 	}
 }

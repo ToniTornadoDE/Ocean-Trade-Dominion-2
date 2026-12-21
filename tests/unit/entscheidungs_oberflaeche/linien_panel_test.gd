@@ -12,7 +12,7 @@ const PANEL: Dictionary = {
 	"texte": {"titel_lage": "{linie} · {lage}", "takt": "Soll {soll} h, Ist {ist} h",
 		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
 		"aufloesen": "Linie auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
-		"anzeige": "{aktuell} Schiffe", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
+		"anzeige": "{aktuell} Schiffe", "anzeige_eins": "1 Schiff", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
 }
 ## Tippfläche Mindestmaß (Schiffe AC-55), dp.
 const TIPP_MIN_DP: float = 44.0
@@ -140,6 +140,11 @@ func test_linien_panel_ac55_plus_minus_bedarf_setzen_messen_mindestens_44_dp() -
 
 
 # --- Schiffe AC-58 ---
+
+func test_linien_panel_ac58_anzeige_einzahl_bei_einem_schiff() -> void:
+	var p: LinienPanel = _panel(_daten(1, 2, 1))
+	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("1 Schiff")
+
 
 func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
 	var p: LinienPanel = _panel()
