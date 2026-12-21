@@ -28,7 +28,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Karte und Netzdarstellung](karte/EPIC.md) | Presentation | karte | design/gdd/karte-und-netzdarstellung.md | 26 stories (26 Ready; Manifest 2026-12-20) | Ready |
 | [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 18 stories (7 Complete, 1 In Progress, 10 Ready) | Ready |
 | [Entscheidungs-Oberfläche](entscheidung/EPIC.md) | Presentation | oberflaeche | design/gdd/entscheidungs-oberflaeche.md | 30 stories (30 Ready; Manifest 2026-12-21) | Ready |
-| [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 4 stories (4 Complete; Manifest 2026-12-19, angelegt 2026-12-20) | Ready |
+| [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 9 stories (4 Complete, 4 Ready, 1 Blocked; Manifest 2026-12-21, 005 bis 009 angelegt 2026-12-21) | Ready |
 
 **Zählweise (2026-12-16).** Die Spalte Stories zählt die Story-Dateien je Epic-Ordner und deren eigene Statuszeile, weil die Tabellen `## Stories` in mehreren EPIC.md-Dateien hinter den Story-Dateien zurückliegen (zum Beispiel führt die Tabelle im Simulationskern 58 Zeilen mit 8 Complete, im Ordner liegen 62 Dateien mit 60 Complete). Die Spalte Status übernimmt die Statuszeile im Kopf jeder EPIC.md; dort steht überall noch Ready, auch bei Epics, deren Stories alle Complete sind. Über alle Epics sind es 365 Story-Dateien, davon 344 Complete, 5 In Progress und 16 Ready.
 

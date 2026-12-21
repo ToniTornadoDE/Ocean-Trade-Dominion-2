@@ -4,7 +4,7 @@
 > **GDD**: kein eigenes GDD. Abnehmende GDDs: `design/gdd/reederei-identitaet.md` (Namensfeld, AC-17, OQ-1), `design/gdd/entscheidungs-oberflaeche.md` (EO Regel 13, AC-18, Regel 25), `design/gdd/einstieg.md` (Schrift bis 200 %)
 > **Architecture Module**: `src/host/` (Port `PlattformPort`, Wertobjekt `PlattformLage`, Adapter `WebPlattform`, Desktop-Variante) und `web/shell.html` (eigene HTML-Shell mit dem Inline-Skript `otdPlattform`)
 > **Status**: Ready
-> **Stories**: 4 angelegt (Stand 2026-12-20: 4 Complete); Tabelle unter „Stories“
+> **Stories**: 9 angelegt (Stand 2026-12-21: 4 Complete, 4 Ready, 1 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-19
 > **Governing ADRs**: ADR-0009, ADR-0003, ADR-0007, ADR-0008
 > **Engine Risk**: HIGH (ADR-0009: Web-Export und Browser-Verhalten nach dem Wissensstand des Modells; Godot 4.7.2 laut `docs/engine-reference/godot/VERSION.md`)
@@ -17,7 +17,7 @@ Dieses Epic baut den Plattform-Teil aus ADR-0009, den das Namensfeld des Gründu
 
 Den fachlichen Kern des Epics bilden die Texteingabe und die Tastaturhöhe (§9): `texteingabe_oeffnen` legt ein echtes HTML-Feld über das Canvas, `texteingabe_geaendert` meldet jede Änderung als Text, `texteingabe_setzen` schreibt den gefilterten Namen zurück, `texteingabe_beendet(grund)` meldet Return im `<input>` (`&"bestaetigt"`) oder den Fokusverlust des Felds (`&"verlassen"`), ohne das Feld zu entfernen (Nachtrag zu ADR-0009 vom 2026-12-20), und `texteingabe_schliessen` entfernt das Feld und gibt den Fokus an das Canvas zurück. `PlattformLage.tastatur_hoehe` kommt aus `visualViewport`. `html/experimental_virtual_keyboard=false` bleibt. Der Spike aus identitaet/013 (Complete, `prototypes/texteingabe-web-2026-12/ergebnisse/p6-ergebnis.md`) bestätigt das HTML-Feld als Hauptweg; der Gerätelauf am iPhone ist nicht gemessen, sondern vom Nutzer am 2026-12-15 als erfolgreich angenommen. Dazu kommt der Rohwert der Schriftskalierung (§11), den die ADR ausdrücklich dem Adapter zuweist.
 
-Nicht in diesem Epic: Gesten-Sperre (§3), Safe Area (§4), Systemgeste Zurück (§5), iOS- und App-Erkennung über den Port (§6), reduzierte Bewegung (§7), Geräte-Speicher (§8), AccessKit und Live-Ansage (§10) und Querformat (§12). Der Port nennt diese Methoden und Felder zwar schon, weil die Schnittstelle aus „Key Interfaces“ verbindlich ist, aber die Adapter liefern für sie vorerst die neutralen Desktop-Werte. Für diese Abschnitte gibt es noch keine Story. Das Feld „Textgröße“ der Oberfläche (EO Regel 25) und die Anwendung des Faktors im Theme gehören der Darstellung, nicht diesem Epic.
+Seit 2026-12-21 gehören auch Safe Area (§4, Story 005), Systemgeste Zurück (§5, Story 006), reduzierte Bewegung (§7, Story 007), Geräte-Speicher (§8, Story 008) und Querformat (§12, Story 009) zum Epic; daran hängen die Web-Belege mehrerer EO-Stories. Nicht in diesem Epic: Gesten-Sperre (§3), iOS- und App-Erkennung über den Port (§6) sowie AccessKit und Live-Ansage (§10). Der Port nennt diese Methoden und Felder zwar schon, weil die Schnittstelle aus „Key Interfaces“ verbindlich ist, aber die Adapter liefern für sie vorerst die neutralen Desktop-Werte. Für diese drei Abschnitte gibt es noch keine Story. Das Feld „Textgröße“ der Oberfläche (EO Regel 25) und die Anwendung des Faktors im Theme gehören der Darstellung, nicht diesem Epic.
 
 ## Governing ADRs
 
@@ -49,6 +49,11 @@ Die Registry führt kein System `plattform`. Das Epic deckt deshalb keine eigene
 | 002 | Eigene HTML-Shell `web/shell.html` mit Gerüst `otdPlattform` in allen Web-Presets | Integration | Complete | ADR-0009, ADR-0003 |
 | 003 | `WebPlattform` mit Texteingabe und Tastaturhöhe | Integration | Complete | ADR-0009, ADR-0003, ADR-0008 |
 | 004 | Schriftfaktor `schrift_faktor_pm` und `schrift_system_lesbar` | Logic | Complete | ADR-0009 |
+| 005 | [Safe Area in der `PlattformLage`](story-005-safe-area.md) | Integration | Ready | ADR-0009, ADR-0003, ADR-0008 |
+| 006 | [Systemgeste Zurück über den Verlaufs-Wächter](story-006-systemgeste-zurueck.md) | Integration | Ready | ADR-0009, ADR-0003, ADR-0008 |
+| 007 | [Systemwert der reduzierten Bewegung](story-007-reduzierte-bewegung.md) | Integration | Ready | ADR-0009, ADR-0007, ADR-0008 |
+| 008 | [Geräte-Speicher `otd.geraet.v1`](story-008-geraete-speicher.md) | Integration | Blocked (Control-Manifest-Nachtrag zu ADR-0009 §8 fehlt) | ADR-0009, ADR-0002, ADR-0008 |
+| 009 | [`querformat` in der `PlattformLage`](story-009-querformat.md) | Logic | Ready | ADR-0009, ADR-0008 |
 
 QL-STORY-READY und PR-EPIC übersprungen (Lean-Modus).
 
