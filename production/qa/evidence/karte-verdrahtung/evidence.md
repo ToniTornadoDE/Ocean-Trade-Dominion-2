@@ -9,6 +9,7 @@ Gründungsblatt mit Name „Nordlicht“, Hausfarbe Minze, „Reederei gründen�
 |---|---|
 | `startwelt-gruendungsblatt.png` | Karte unter dem Gründungsblatt: Hafenkerne (Knochen-Zwei, 10 dp) und Namen nach der Platzwahl aus den Weltdaten. |
 | `startwelt-nach-gruendung.png` | Nach der Gründung: alle 12 Häfen der Startwelt, eigene Linie Hamburg–Rotterdam in Hausfarbe Minze (Ebene 4), fremde Linie der KI-Reederei Santos–Buenos Aires in Fremd 1 (Ebene 3), stehende Rümpfe an Hamburg und Santos (Ebene 7), Leiste der EO darunter. |
+| `startwelt-endstand-006-009.png` | Gleicher Weg mit dem Endstand nach den Stories 006, 008 und 009 (Platzwahl in Schritten, Treffer, Render-on-Demand): Namen erscheinen nach dem Lauf, Routen und Rümpfe wie oben; Konsole ohne Fehler der Karte. |
 
 Befunde:
 

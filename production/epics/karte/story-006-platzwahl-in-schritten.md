@@ -100,8 +100,9 @@ Snapshot und Platzwahl von vorher). AC-38 `test_ac38_name_gleitet_in_150_ms_in_d
 `test_ac38_reduzierte_bewegung_steht_im_naechsten_bild_dort`; dazu `test_klasse_b_wert_kommt_aus_den_stellschrauben`.
 **Tests**: Karte-Suiten (unit + integration) 93 Tests, Exit 0; dazu Host-Start, Produktionsstart und Nachweis-Stellschrauben
 23 Tests, Exit 0.
-**Test Evidence**: Testdatei oben. Run-and-observe: Namen nach der Platzwahl im echten Spiel siehe
-`production/qa/evidence/karte-verdrahtung/` (Verdrahtung). Das Gleiten selbst ist nicht im Bild belegt.
+**Test Evidence**: Testdatei oben. Run-and-observe: Namen nach dem Lauf in Schritten im echten Spiel (Web-Testbau, Endstand
+nach 006/008/009): `production/qa/evidence/karte-verdrahtung/startwelt-endstand-006-009.png`. Das Gleiten selbst ist nicht im
+Bild belegt.
 **Deviations**:
 - ADVISORY: Der Kartenknoten fasst den Lauf in `Karte._platzwahl_fortsetzen`, der Schrittkern ist `PlatzwahlLauf`
   (`src/anzeige/karte/platzwahl_lauf.gd`). Im ersten Bild ohne alte Platzwahl zeichnet die Karte den neuen Snapshot ohne
