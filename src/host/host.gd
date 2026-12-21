@@ -601,10 +601,12 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 # Methoden-Callable hält nur die Objekt-ID, kein Zyklus). Ohne System `ki` geschieht nichts.
 ## Die Zustandsschlüssel, deren Lesesichten jeder Snapshot der Darstellung trägt ([method Snapshot.sicht],
 ## simulationskern/073): die Vereinigung der Listen aller Verbraucher, ohne Doppel. Zeitraffer: `wirtschaft`
-## ([constant Besuchsgrenze.SICHT_WIRTSCHAFT]); Karte: `identitaet` (bis `Karte.benoetigte_sichten` committet ist).
+## ([constant Besuchsgrenze.SICHT_WIRTSCHAFT]); Karte: [method Karte.benoetigte_sichten].
 static func sichten_der_darstellung() -> Array[StringName]:
 	var liste: Array[StringName] = []
-	for schluessel: StringName in [&"identitaet", Besuchsgrenze.SICHT_WIRTSCHAFT]:
+	var alle: Array[StringName] = Karte.benoetigte_sichten()
+	alle.append(Besuchsgrenze.SICHT_WIRTSCHAFT)
+	for schluessel: StringName in alle:
 		if not liste.has(schluessel):
 			liste.append(schluessel)
 	return liste

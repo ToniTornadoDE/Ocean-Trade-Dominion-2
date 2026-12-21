@@ -60,6 +60,10 @@ func test_web_anmeldung_meldet_logbuch_beim_spielstand_an() -> void:
 # simulationskern/073: Der Host meldet die Sichten der Darstellung einmal zentral an; Snapshots tragen dann `wirtschaft`.
 func test_sichten_der_darstellung_vereinigen_karte_und_zeitraffer_ohne_doppel() -> void:
 	var liste: Array[StringName] = Host.sichten_der_darstellung()
-	assert_bool(liste.has(&"identitaet")).is_true()
+	for schluessel: StringName in Karte.benoetigte_sichten():
+		assert_bool(liste.has(schluessel)).is_true()
 	assert_bool(liste.has(&"wirtschaft")).is_true()
-	assert_int(liste.size()).is_equal(2)
+	var ohne_doppel: Dictionary = {}
+	for schluessel: StringName in liste:
+		ohne_doppel[schluessel] = true
+	assert_int(ohne_doppel.size()).is_equal(liste.size())
