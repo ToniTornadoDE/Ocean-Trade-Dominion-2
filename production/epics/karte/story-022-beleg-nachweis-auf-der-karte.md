@@ -16,7 +16,7 @@
 
 Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil von EO (Liste, Ergebniskarte, Sheet) oder System 16 (Rückkehr-Ansicht); diese Story belegt die Karte und schließt erst, wenn die Gegenstücke stehen.
 
-**Offener Abgleich (vor `/story-readiness` klären):** Nachweis AC-72 verlangt eine Kerbe als Tipp-Ziel mit 22-dp-Fläche, die über einem Rumpf gewinnt. KN Regel 15 und die Formel `treffer` kennen kein Ziel „Kerbe“ (Ränge Brennpunkt, Hafen, eigene Linie, fremde Linie). Ohne Nachzug im KN-GDD (Rang und Radius der Kerbe) ist AC-72 nicht umsetzbar. Das ist ein GDD-Abgleich, keine ADR-Frage; Status bleibt Ready nach den Regeln von `/create-stories`.
+**Abgleich erledigt (2026-12-21):** KN Regel 15 und die Formel `treffer` kennen jetzt das Ziel Kerbe (Rang 0, Radius `r_hafen`, im Hafenkreis gewinnt der Hafen, mehrere Kerben in einer Meldung; KN AC-45, Entscheidung des Nutzers). Die Treffer-Logik baut Story 008; diese Story belegt AC-72 am Bild mit Sheet.
 
 **ADR Governing Implementation**: ADR-0007: Darstellung (§1, §7)
 **ADR Decision Summary**: Treffer liest aus dem Snapshot des Bildes; die Karte meldet nur das Ziel, das Sheet öffnet 17.
@@ -43,7 +43,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 
 ## Implementation Notes
 
-- Karten-Anteile: Bogen mit Kerbe am Heimathafen (AC-65), Strichelung gegen Linie mit Kerbe in Graustufen (AC-70), Schlussbild nach der Folge aus Story 015 (AC-71), Treffer auf die Kerbe (AC-72, nach Klärung).
+- Karten-Anteile: Bogen mit Kerbe am Heimathafen (AC-65), Strichelung gegen Linie mit Kerbe in Graustufen (AC-70), Schlussbild nach der Folge aus Story 015 (AC-71), Treffer auf die Kerbe öffnet das Sheet (AC-72; Logik in Story 008).
 - Liste, Ergebniskarte und Sheet gehören EO; die Rückkehr-Ansicht gehört System 16.
 
 ---
@@ -57,7 +57,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 
 ## Files
 
-- `src/anzeige/karte/ebene_bahnen.gd`, `src/anzeige/karte/treffer.gd` (nach Klärung von AC-72)
+- `src/anzeige/karte/ebene_bahnen.gd`, `src/anzeige/karte/treffer.gd` (aus Story 008, nur lesen)
 - `production/qa/evidence/nw-grundsatz-bogen.png`, `nw-graustufen.png`, `nw-drei-sekunden.png`, `nw-kerbe-treffer.png` (neu)
 - `production/qa/evidence/karte-022-evidence.md` (neu)
 
@@ -81,5 +81,5 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 ## Dependencies
 
 - Depends on: `production/epics/karte/story-021-beleg-bahnen-prognose-und-nachweis.md`, `production/epics/karte/story-008-treffer.md`
-- Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Nachzug KN Regel 15 für AC-72
+- Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Story 008 (Ziel Kerbe, KN AC-45)
 - Unlocks: None
