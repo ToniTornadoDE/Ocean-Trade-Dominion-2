@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: 24 angelegt (2026-12-21, `/create-stories karte`; 24 Ready, 0 Blocked); Tabelle unter „Stories“
+> **Stories**: 26 angelegt (2026-12-21, `/create-stories karte`; 26 Ready, 0 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -87,8 +87,10 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | Ready | ADR-0007 |
 | 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008, ADR-0003 |
 | 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | Ready | ADR-0009 |
+| 025 | [Beleg Engpass-Marke: Gründe, Auswahl der drei und fremder Stau](story-025-beleg-engpass-marke.md) | Visual/Feel | Ready | ADR-0007, ADR-0005 |
+| 026 | [Beleg Engpass-Marke: Einsetzen nach dem Zeitraffer, Abstände und Farbsehen](story-026-beleg-engpass-einsetzen-und-abstaende.md) | Visual/Feel | Ready | ADR-0007, ADR-0009 |
 
-**Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-44 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
+**Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-44 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Engpass und Grundsätze AC-33 bis AC-38 (Stories 025, 026). Übernommene ausgelagerte TRs: TR-schiffe-008 (Story 023), TR-nachweis-013 (Story 015). Die ausgelagerten Tipp-Antwort-TRs TR-fracht-011, TR-schiffe-012, TR-liniennetz-012, TR-engpass-010 und TR-wirtschaft-010 betreffen Panels und Blätter und gehören der Entscheidungs-Oberfläche. Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, Engpass AC-39 bis AC-43, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
 
 **Offene Punkte aus dem Zuschnitt.**
 - Nachweis AC-72 (Kerbe als Tipp-Ziel, 22 dp, gewinnt über einem Rumpf) widerspricht KN Regel 15 und der Formel `treffer`, die kein Ziel „Kerbe“ kennen. Vor `/story-readiness` von Story 022 einen Nachzug im KN-GDD klären.

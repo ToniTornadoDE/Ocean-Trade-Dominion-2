@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/gdd/karte-und-netzdarstellung.md` (States „Rückkehr-Einsetzen“ und „Nachweis-Folge (im Besuch)“; AC-42, AC-43); übertragen aus `design/gdd/nachweis.md` AC-74 (Nachweis-Epic, „UI-Kriterien gehören den Presentation-Epics“)
-**Requirement**: `TR-karte-008` (Ruf-Eingang Ende von 16; Ausgang „Ende der Einsetz-Folge“)
+**Requirement**: `TR-karte-008` (Ruf-Eingang Ende von 16; Ausgang „Ende der Einsetz-Folge“); übernommen `TR-nachweis-013` (Rendering-Budget der Schließ-Folge, vom Nachweis-Epic an die Presentation-Epics gegeben; das Zeitraffer-Epic führt sie nicht)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Nach „Ende“ von 16 setzen Marken und Frachtpunkte ein (200 ms), danach schließt der Nachweis nach seiner Folge (Nachweis, Visual/Audio). Wird ein Nachweis während eines Besuchs Bereit, läuft seine Folge, sobald die Karte frei ist. Zu Beginn jeder Schließ-Folge meldet die Karte `Host.nachweis_folge_begonnen(t_z)`.

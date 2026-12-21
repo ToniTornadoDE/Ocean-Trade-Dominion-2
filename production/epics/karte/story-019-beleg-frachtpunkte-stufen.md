@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/gdd/karte-und-netzdarstellung.md` (Regel 10, Ebene 10; Interactions „Fracht und Nachfrage“: `teu_je_punkt` ist Stellschraube der Karte); übertragen aus `design/gdd/fracht-und-nachfrage.md` AC-57 bis AC-60 (Fracht-Epic: „brauchen ein Presentation-Epic“)
-**Requirement**: `TR-karte-001` (Lesesicht Fracht); TR-fracht-011 liegt laut Fracht-Epic ohne Story und wird hier nicht übernommen (eigene TR-Einträge fehlen)
+**Requirement**: `TR-karte-001` (Lesesicht Fracht); TR-fracht-011 (Panel ≤ 100 ms nach dem Tipp) gehört der Entscheidungs-Oberfläche, nicht der Karte
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Die Karte zeichnet wartende Ladung je Hafen als Punkte plus Zahl (`teu_je_punkt` 120). Diese Story belegt Stufen, Umriss für Ladung ohne Weg, Zählung ohne Besitzfarbe und das Ausweichen bei Platzmangel.

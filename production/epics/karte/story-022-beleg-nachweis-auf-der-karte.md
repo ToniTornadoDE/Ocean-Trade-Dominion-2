@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/gdd/karte-und-netzdarstellung.md` (Ebene 6; Regel 15 Treffer; KN OQ-2 Drei-Sekunden-Blick); übertragen aus `design/gdd/nachweis.md` AC-65, AC-70, AC-71, AC-72 (Nachweis-Epic: UI-Kriterien an die Presentation-Epics Karte sowie Zeitraffer, Rückkehr, Logbuch)
-**Requirement**: `TR-karte-001`, `TR-karte-008` (Treffer); TR-nachweis-013 bleibt beim Zeitraffer-Epic
+**Requirement**: `TR-karte-001`, `TR-karte-008` (Treffer); `TR-nachweis-013` liegt in Story 015 (AC-71: Nachweislinie spätestens 3 000 ms nach Ende des Zeitraffers)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil von EO (Liste, Ergebniskarte, Sheet) oder System 16 (Rückkehr-Ansicht); diese Story belegt die Karte und schließt erst, wenn die Gegenstücke stehen.
@@ -51,7 +51,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 ## Out of Scope
 
 - Entscheidungs-Oberfläche: Liste und Ergebniskarten des Nachweises
-- Zeitraffer-Epic: Rückkehr-Ansicht, TR-nachweis-013
+- Zeitraffer-Epic: Rückkehr-Ansicht
 
 ---
 

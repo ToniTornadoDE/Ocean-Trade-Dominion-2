@@ -11,7 +11,7 @@
 ## Context
 
 **GDD**: `design/gdd/karte-und-netzdarstellung.md` (Regeln 11, 16; „Leistung und Gerät“; KN OQ-1; AC-33, AC-34); übertragen aus `design/gdd/schiffe-und-reisen.md` AC-62 (Schiffe-Epic, TR-schiffe-008 an das Presentation-Epic)
-**Requirement**: `TR-karte-003`, `TR-karte-006`, `TR-karte-007`
+**Requirement**: `TR-karte-003`, `TR-karte-006`, `TR-karte-007`; übernommen `TR-schiffe-008` (Render-Budget, vom Schiffe-Epic ausgelagert)
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
 
 Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf und beim Ziehen, Treffer-Meldung im selben Bild wie das Ende des Tipps, Platzwahl-Schritte mit eingespeistem Messgerät, und Schiffe AC-62 mit erzwungenem Zeichnen über `KarteSeams.zeichnen_erzwingen` im Messbau. Dazu der Messwert eines Platzwahl-Laufs (KN OQ-1, Prüfpunkt A).
