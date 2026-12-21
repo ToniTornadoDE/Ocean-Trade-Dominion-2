@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/entscheidungs-oberflaeche.md
 > **Architecture Module**: `src/anzeige/oberflaeche/` (Presentation, Bildschirm Oberfläche; System-ID in `docs/architecture/tr-registry.yaml`: `oberflaeche`)
 > **Status**: Ready
-> **Stories**: 27 stories (27 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 28 stories (28 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0005, ADR-0006, ADR-0007, ADR-0009; dazu ADR-0003 und ADR-0008
 > **Engine Risk**: HIGH (ADR-0005, ADR-0006, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`; Eingabe mit doppeltem Fokus seit 4.6)
@@ -106,10 +106,11 @@ None.
 | 025 | [Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile](story-025-beleg-brennpunkte-und-prognose.md) | UI | Ready | ADR-0007, ADR-0006 |
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
 | 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
+| 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | Ready | ADR-0007, ADR-0006 |
 
-**Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
+**Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 
-**Nicht übernommen.** Nachweis AC-63 bis AC-69 (Liste und Ergebniskarten des Nachweises): Regel 8 dieses GDD kennt keine Nachweis-Oberfläche; laut Nachweis-Epic gehören sie Karte und Zeitraffer, Rückkehr, Logbuch. Die Story-Datei karte/story-022 nennt dafür die Entscheidungs-Oberfläche; das ist zwischen den beiden Epics zu klären.
+**Nicht übernommen.** Nachweis AC-63, AC-63b, AC-64, AC-67, AC-68 und AC-69 (Optik der Ergebniskarten in „der Liste“): Das Nachweis-Epic gibt sie an Karte und Zeitraffer, Rückkehr, Logbuch, karte/story-022 an die Entscheidungs-Oberfläche. Seit dem Nachzug vom 2026-12-21 öffnet die EO auf den Treffer Kerbe ein Sheet mit Ergebniskarten (Story 028), die Liste selbst steht in Rückkehr-Ansicht und Logbuch. Wer die Kartenoptik abnimmt, ist zwischen den drei Presentation-Epics zu klären; bis dahin hat keines sie.
 
 **Offene Punkte aus dem Zuschnitt.**
 - Story 010 (AC-22, Nachweis-Teil) braucht „Halten plus Obergrenze des Schließens“. ADR-0013 nennt als Empfänger von `NachweisSchliesszeiten` nur Einstieg und Karte. Vor `/story-readiness` von Story 010 die EO als Empfänger nachtragen oder auf die Meldung „Ende der Einsetz-Folge“ der Karte umstellen.
