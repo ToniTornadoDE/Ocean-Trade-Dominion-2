@@ -1,12 +1,12 @@
 # Story 003: Besuchssatz und Teststart
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 338b1c50)
 
 ## Context
 
@@ -77,7 +77,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_besuchssatz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -85,3 +85,10 @@
 
 - Depends on: `production/epics/messung/story-001-abschnitt-messung-v1-und-quelle.md`, `production/epics/messung/story-002-klasse-b-schalter-und-aus-zustand.md`
 - Unlocks: `production/epics/messung/story-004-build-liste-und-listengrenzen.md`, `production/epics/messung/story-007-besuchsausloeser-und-sicherung.md`
+
+## Completion Notes (2026-12-22)
+
+- `MessungBesuche.status_pruefen(KernStatus)`: Öffnen = neuer Wert `oeffnen_seit` ungleich −1 (Muster des Zeitraffers); der Kern hat kein Öffnen-Signal.
+- `person` kommt aus einer Host-Quelle (Callable), nicht aus dem Zufall des Kerns; Offset `null` gilt als 0.
+- Tests mit echtem Kern brauchen Bilder vor der Pause, damit `zuletzt_aktiv` bestätigt ist.
+- Tests: `tests/unit/messung/messung_besuchssatz_test.gd` 9 Fälle grün.

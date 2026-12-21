@@ -1,12 +1,12 @@
 # Story 005: Eingriffssätze bei Bereit
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 99628e82)
 
 ## Context
 
@@ -76,7 +76,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_eingriffssatz_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -84,3 +84,10 @@
 
 - Depends on: `production/epics/messung/story-001-abschnitt-messung-v1-und-quelle.md`, `production/epics/messung/story-004-build-liste-und-listengrenzen.md`
 - Unlocks: `production/epics/messung/story-006-status-3-kauf-im-fenster.md`, `production/epics/messung/story-008-welt-import-absturz-alter-stand.md`, `production/epics/messung/story-009-rueckwirkungsfreiheit.md`
+
+## Completion Notes (2026-12-22)
+
+- Abfrageweg statt Signal: `MessungEingriffe.lesesicht_pruefen(NachweisLesesicht)` liest Fenster mit `ergebnisse_da` in Bereit, Gesehen oder Im Logbuch; IDs ≤ `letzte_id`, ID 0 und die Zeile Rest werden übersprungen.
+- Annahme: Fenster werden der Reihe nach fertig. Ein älteres Fenster, das nach einem jüngeren Bereit wird, würde übersprungen.
+- Architektur-Scan: `NachweisZustand` ist für `messung` erlaubt (Eintrag mit Story 009).
+- Tests: `tests/unit/messung/messung_eingriffssatz_test.gd` 9 Fälle grün.

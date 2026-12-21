@@ -1,12 +1,12 @@
 # Story 008: Neue Welt, Import, Absturz und alter Stand
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (Teil Quelle, Commit 14a1b237)
 
 ## Context
 
@@ -81,3 +81,8 @@
 
 - Depends on: `production/epics/messung/story-005-eingriffssaetze-bei-bereit.md`, `production/epics/messung/story-007-besuchsausloeser-und-sicherung.md`
 - Unlocks: None
+
+## Completion Notes (2026-12-22)
+
+- Teil Quelle umgesetzt: `neue_welt_wert` hängt einen Weltwechsel an (Wanduhr über `wanduhr_setzen`), setzt `letzte_id` 0, Zustand Aus bytegleich. Tests `tests/unit/messung/messung_weltwechsel_test.gd` 6 Fälle grün (AC-18 Teil Quelle, AC-20, AC-21 über die Lesesicht).
+- Offen: AC-19 als Rundlauf Export, Import, Ersetzen; AC-18 Live-Satz an Position 20 mit der Host-Verdrahtung; Integrationsdatei `tests/integration/messung/messung_welt_und_import_test.gd`.

@@ -1,12 +1,12 @@
 # Story 001: Abschnitt `messung` v1 und `MessungQuelle`
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 983800c3)
 
 ## Context
 
@@ -78,7 +78,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_abschnitt_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -86,3 +86,11 @@
 
 - Depends on: None
 - Unlocks: `production/epics/messung/story-002-klasse-b-schalter-und-aus-zustand.md`, `production/epics/messung/story-003-besuchssatz-und-teststart.md`, `production/epics/messung/story-010-lwme-text-bauen.md`
+
+## Completion Notes (2026-12-22)
+
+- Gepackter Byte-Block (Little Endian, kein bool, kein float) statt Wertbaum-Felder: Kopf 40 B fest, Kopf höchstens 760 B, Block höchstens genau 14 072 B (AC-13).
+- Gemessen wird `wert.size()` des Blocks; der Wertbaum-Rahmen (9 B) zählt nicht mit, wie beim Logbuch-Abschnitt.
+- Migration: Es gibt keine Version unter v1; der Weg „kleinere Version“ ist nur über die Ladepipeline mit Version 0 → MIGRATION_GESCHEITERT belegt.
+- Innere Klassen heißen `BesuchsSatz` und `EingriffsSatz` (die globale Klasse `Besuch` aus `src/kern/` kollidiert sonst).
+- Tests: `tests/unit/messung/messung_abschnitt_test.gd` 14 Fälle grün.

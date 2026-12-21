@@ -1,12 +1,12 @@
 # Story 006: Status 3 bei Kauf im Fenster
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 379cb647)
 
 ## Context
 
@@ -70,7 +70,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_status_kauf_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -78,3 +78,9 @@
 
 - Depends on: `production/epics/messung/story-005-eingriffssaetze-bei-bereit.md`
 - Unlocks: `production/epics/messung/story-013-auswertung-trefferquote-und-runden.md`
+
+## Completion Notes (2026-12-22)
+
+- Log nur über `log_lesen`: Startindex per Verdopplung und Halbierung über die Spielzeit, danach Blöcke zu 64 Einträgen.
+- Kauf zählt bei gleichem Besitzer, nach dem Eingriff in Log-Reihenfolge und vor dem Fensterende.
+- Tests: `tests/unit/messung/messung_status_kauf_test.gd` 7 Fälle grün.

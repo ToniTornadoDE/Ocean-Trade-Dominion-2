@@ -1,12 +1,12 @@
 # Story 004: Build-Liste und Listengrenzen
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 8bf550f0)
 
 ## Context
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_grenzen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -80,3 +80,9 @@
 
 - Depends on: `production/epics/messung/story-003-besuchssatz-und-teststart.md`
 - Unlocks: `production/epics/messung/story-005-eingriffssaetze-bei-bereit.md`, `production/epics/messung/story-010-lwme-text-bauen.md`
+
+## Completion Notes (2026-12-22)
+
+- `builds_verworfen` zählt je verworfenem Satz, nicht je unterschiedlicher Kennung.
+- Kennungen werden an einer UTF-8-Zeichengrenze auf 32 B gekürzt.
+- Tests: `tests/unit/messung/messung_grenzen_test.gd` 8 Fälle grün.

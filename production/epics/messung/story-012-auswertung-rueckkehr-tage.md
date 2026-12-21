@@ -1,12 +1,12 @@
 # Story 012: Auswertungswerkzeug: Testtag und Rückkehr-Tage
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 20372f5d)
 
 ## Context
 
@@ -72,7 +72,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_auswertung_rueckkehr_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -80,3 +80,9 @@
 
 - Depends on: `production/epics/messung/story-010-lwme-text-bauen.md` (Format der Fixtures)
 - Unlocks: `production/epics/messung/story-013-auswertung-trefferquote-und-runden.md`
+
+## Completion Notes (2026-12-22)
+
+- Werkzeug `tools/test-messung/lwme_auswertung.gd` (vom Export ausgeschlossen) mit eigenem Ganzzahl-JSON-Leser; Kommandozeile `tools/test-messung/auswerten.gd`.
+- Gleiche Person: Vereinigung der Testtage ab dem früheren Start.
+- Fixtures unter `tests/fixtures/messung/`. Tests: `tests/unit/messung/messung_auswertung_rueckkehr_test.gd` 11 Fälle grün.

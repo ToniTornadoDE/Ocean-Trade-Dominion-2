@@ -1,12 +1,12 @@
 # Story 009: Rückwirkungsfreiheit und Architektur-Scan
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 05181b36)
 
 ## Context
 
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Integration: `tests/integration/messung/messung_rueckwirkung_test.gd`
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -79,3 +79,10 @@
 
 - Depends on: `production/epics/messung/story-005-eingriffssaetze-bei-bereit.md`, `production/epics/messung/story-007-besuchsausloeser-und-sicherung.md`
 - Unlocks: None
+
+## Completion Notes (2026-12-22)
+
+- AC-1: `tests/integration/messung/messung_rueckwirkung_test.gd`, echter Kern mit echtem Nachweis (Fertig-Quelle und `fenster_max_s` 28 800 wie `nachweis_messung_echt_test`). Zwei Läufe, 3 Besuche mit je 2 Eingriffen bis zu jedem Fensterende; Lauf „an“ übernimmt alle 6 Eingriffe. Prüfsumme je Fensterende, Log und Journal gleich. Gegenprobe: eine zusätzliche Uhrsekunde im Lauf „an“ macht den Test rot.
+- Die Messung ist im Test von Hand verdrahtet (Kern-Status, Nachweis-Lesesicht, `log_lesen`); die Host-Verdrahtung folgt mit Story 007.
+- AC-2: `tests/unit/messung/messung_architektur_scan_test.gd` (3 Fälle mit Gegenprobe); `log_lesen` zählt als Lesen.
+- System-Scan `simulationskern_architektur_scan_systeme_test.gd`: Eintrag `messung` mit `NachweisZustand` (Zustandswerte der Nachweis-Lesesicht). Der Scan war von 99628e82 (Story 005) bis 05181b36 rot.

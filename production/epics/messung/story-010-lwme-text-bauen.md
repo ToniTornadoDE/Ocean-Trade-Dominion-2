@@ -1,12 +1,12 @@
 # Story 010: `LWME`-Text bauen
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 691ef677)
 
 ## Context
 
@@ -71,7 +71,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_lwme_text_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -79,3 +79,9 @@
 
 - Depends on: `production/epics/messung/story-001-abschnitt-messung-v1-und-quelle.md`, `production/epics/messung/story-004-build-liste-und-listengrenzen.md`
 - Unlocks: `production/epics/messung/story-011-menue-und-sheet-messung-teilen.md`, `production/epics/messung/story-012-auswertung-rueckkehr-tage.md`, `production/epics/messung/story-014-budget-auf-dem-referenzgeraet.md`
+
+## Completion Notes (2026-12-22)
+
+- `LwmeText.bauen` schreibt die Zahlen selbst als Ganzzahl-Text; JSON-Zahlen der Engine bleiben außen vor.
+- Grenzfall genau 37 612 B, Beispiel der Formel genau 5 381 B; Dateiname nach dem lokalen Tag (`LwmeText.dateiname`).
+- Tests: `tests/unit/messung/messung_lwme_text_test.gd` 8 Fälle grün.

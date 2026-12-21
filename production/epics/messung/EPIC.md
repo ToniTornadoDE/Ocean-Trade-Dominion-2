@@ -61,19 +61,19 @@ Bei `workflow: standard` sind das für Feature-Anforderungen Hinweise, keine Spe
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Abschnitt `messung` v1 und `MessungQuelle`](story-001-abschnitt-messung-v1-und-quelle.md) | Logic | Ready | ADR-0002, ADR-0005 |
-| 002 | [Klasse-B-Schalter und Zustand Aus](story-002-klasse-b-schalter-und-aus-zustand.md) | Logic | Ready | ADR-0004 |
-| 003 | [Besuchssatz und Teststart](story-003-besuchssatz-und-teststart.md) | Logic | Ready | ADR-0003, ADR-0005, ADR-0002 |
-| 004 | [Build-Liste und Listengrenzen](story-004-build-liste-und-listengrenzen.md) | Logic | Ready | ADR-0002, ADR-0004 |
-| 005 | [Eingriffssätze bei Bereit](story-005-eingriffssaetze-bei-bereit.md) | Logic | Ready | ADR-0007, ADR-0005 |
-| 006 | [Status 3 bei Kauf im Fenster](story-006-status-3-kauf-im-fenster.md) | Logic | Ready | ADR-0007, ADR-0005 |
-| 007 | [Besuchsauslöser im Host und Sicherung](story-007-besuchsausloeser-und-sicherung.md) | Integration | Ready | ADR-0005, ADR-0002, ADR-0003 |
-| 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | Ready | ADR-0002, ADR-0005, ADR-0007 |
-| 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Ready | ADR-0005, ADR-0008, ADR-0007 |
-| 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Ready | ADR-0004, ADR-0002 |
+| 001 | [Abschnitt `messung` v1 und `MessungQuelle`](story-001-abschnitt-messung-v1-und-quelle.md) | Logic | Complete | ADR-0002, ADR-0005 |
+| 002 | [Klasse-B-Schalter und Zustand Aus](story-002-klasse-b-schalter-und-aus-zustand.md) | Logic | Complete | ADR-0004 |
+| 003 | [Besuchssatz und Teststart](story-003-besuchssatz-und-teststart.md) | Logic | Complete | ADR-0003, ADR-0005, ADR-0002 |
+| 004 | [Build-Liste und Listengrenzen](story-004-build-liste-und-listengrenzen.md) | Logic | Complete | ADR-0002, ADR-0004 |
+| 005 | [Eingriffssätze bei Bereit](story-005-eingriffssaetze-bei-bereit.md) | Logic | Complete | ADR-0007, ADR-0005 |
+| 006 | [Status 3 bei Kauf im Fenster](story-006-status-3-kauf-im-fenster.md) | Logic | Complete | ADR-0007, ADR-0005 |
+| 007 | [Besuchsauslöser im Host und Sicherung](story-007-besuchsausloeser-und-sicherung.md) | Integration | In Progress | ADR-0005, ADR-0002, ADR-0003 |
+| 008 | [Neue Welt, Import, Absturz und alter Stand](story-008-welt-import-absturz-alter-stand.md) | Integration | In Progress | ADR-0002, ADR-0005, ADR-0007 |
+| 009 | [Rückwirkungsfreiheit und Architektur-Scan](story-009-rueckwirkungsfreiheit.md) | Integration | Complete | ADR-0005, ADR-0008, ADR-0007 |
+| 010 | [`LWME`-Text bauen](story-010-lwme-text-bauen.md) | Logic | Complete | ADR-0004, ADR-0002 |
 | 011 | [Menüpunkt und Sheet „Messung teilen“](story-011-menue-und-sheet-messung-teilen.md) | UI | Blocked (TR-messung-007: Zwischenablage und Teilen-API ohne ADR) | ADR-0007, ADR-0008, ADR-0002 |
-| 012 | [Auswertungswerkzeug: Testtag und Rückkehr-Tage](story-012-auswertung-rueckkehr-tage.md) | Logic | Ready | ADR-0008, ADR-0004 |
-| 013 | [Auswertungswerkzeug: Trefferquote und Runden je Build](story-013-auswertung-trefferquote-und-runden.md) | Logic | Ready | ADR-0008, ADR-0004 |
+| 012 | [Auswertungswerkzeug: Testtag und Rückkehr-Tage](story-012-auswertung-rueckkehr-tage.md) | Logic | Complete | ADR-0008, ADR-0004 |
+| 013 | [Auswertungswerkzeug: Trefferquote und Runden je Build](story-013-auswertung-trefferquote-und-runden.md) | Logic | Complete | ADR-0008, ADR-0004 |
 | 014 | [Budget auf dem Referenzgerät](story-014-budget-auf-dem-referenzgeraet.md) | Integration | Blocked (TR-messung-008: Budget ohne ADR) | ADR-0008 |
 
 TR-messung-009 (Versionskennung im Export) ist schon mit `production/epics/host/story-003-build-kennung-im-export.md` umgesetzt (Complete); TR-messung-002 liefert `production/epics/host/story-005-host-eingaenge-zeitzone-build-kennung.md`. Testpfade folgen dem Modul-Kürzel: `tests/unit/messung/` und `tests/integration/messung/` (das GDD nennt `test-messung/`).

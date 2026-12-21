@@ -1,12 +1,12 @@
 # Story 007: Besuchsauslöser im Host und Sicherung vor dem Sicherungspunkt
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (Host-Baustein, Commit f2d65ce5)
 
 ## Context
 
@@ -82,3 +82,8 @@
 
 - Depends on: `production/epics/messung/story-003-besuchssatz-und-teststart.md`
 - Unlocks: `production/epics/messung/story-008-welt-import-absturz-alter-stand.md`, `production/epics/messung/story-009-rueckwirkungsfreiheit.md`
+
+## Completion Notes (2026-12-22)
+
+- Baustein `src/host/host_messung.gd` (`HostMessung`): Öffnen, Live nach neuer Welt, geladener Import; höchstens ein Satz je Laden oder Weltstart. Test `tests/unit/messung/messung_host_ausloeser_test.gd` 7 Fälle grün.
+- Offen: Aufrufe in `src/host/host.gd` (Quelle bauen, Wanduhr, Ladeweg, Bild-Haken, `welt_angelegt`), AC-26 und AC-27 im Integrationstest.

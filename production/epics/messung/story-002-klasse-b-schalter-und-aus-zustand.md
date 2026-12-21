@@ -1,12 +1,12 @@
 # Story 002: Klasse-B-Schalter und Zustand Aus
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 73e0df97)
 
 ## Context
 
@@ -75,7 +75,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_klasse_b_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -83,3 +83,11 @@
 
 - Depends on: `production/epics/messung/story-001-abschnitt-messung-v1-und-quelle.md`
 - Unlocks: `production/epics/messung/story-003-besuchssatz-und-teststart.md`, `production/epics/messung/story-004-build-liste-und-listengrenzen.md`
+
+## Completion Notes (2026-12-22)
+
+- Neue Klasse-B-Gruppe `messung` im Lader (`src/welt/lader.gd`), Werte als Text; `MessungEinstellungen.aus_werten`, Feld `LadeBefund.messung_einstellungen`.
+- Fehler in den Vorgaben → Stufe 4; Fehler in der aktiven Datei → Rückfall nur dieser Gruppe auf die Vorgaben.
+- Lader-Tests, die Klasse B von Hand bauen, haben die neuen Felder bekommen (identitaet, prognose, weltdaten, Fixture `stellschrauben_bm0.json`).
+- AC-3 (Aus bytegleich) mit Gegenprobe: ohne die Aus-Prüfung in `MessungQuelle.aendern` wird der Test rot.
+- Tests: `tests/unit/messung/messung_klasse_b_test.gd` 11 Fälle grün; weltdaten 148, brennpunkte 130 grün.

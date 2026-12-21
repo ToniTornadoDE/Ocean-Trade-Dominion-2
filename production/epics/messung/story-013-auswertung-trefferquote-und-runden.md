@@ -1,12 +1,12 @@
 # Story 013: Auswertungswerkzeug: Trefferquote und Runden je Build
 
 > **Epic**: Test-Messung
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: —
+> **Last Updated**: 2026-12-22 (umgesetzt test-first, Commit 20372f5d)
 
 ## Context
 
@@ -69,7 +69,7 @@
 **Required evidence**:
 - Logic: `tests/unit/messung/messung_auswertung_quote_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing
 
 ---
 
@@ -77,3 +77,8 @@
 
 - Depends on: `production/epics/messung/story-012-auswertung-rueckkehr-tage.md`, `production/epics/messung/story-006-status-3-kauf-im-fenster.md`
 - Unlocks: None
+
+## Completion Notes (2026-12-22)
+
+- Quote nur über Status 0; Status 3 getrennt (`mit_kauf_n`, `mit_kauf_treffer_n`); „keine Daten“ ohne Zahl.
+- Tests: `tests/unit/messung/messung_auswertung_quote_test.gd` 7 Fälle grün.
