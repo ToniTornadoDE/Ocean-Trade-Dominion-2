@@ -1,12 +1,12 @@
 # Story 001: Kartenknoten im Host, liest nur Snapshots
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done with Notes
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -35,10 +35,10 @@ Die Story legt das Gerüst der Karte unter `src/anzeige/karte/` an: einen Darste
 
 *From GDD `design/gdd/karte-und-netzdarstellung.md`, scoped to this story:*
 
-- [ ] **AC-12** (Regel 1) **GIVEN** `KN_M` mit Prüfsumme P des Simulationszustands, **WHEN** die Karte 1000 Bilder zeichnet und 50 Tipps, 10 Wechsel Nah und Welt und 10 Fokus-Rufe erhält, **THEN** ist das Kommando-Log leer und P unverändert.
-- [ ] **AC-13** (Regel 2) **GIVEN** zwei Fake-Snapshots mit den Kennungen 7 und 8, **WHEN** ein Bild gezeichnet wird, während Snapshot 8 eintrifft, **THEN** tragen alle Ebenen des Bildes dieselbe Kennung.
-- [ ] **AC-20** **GIVEN** keine Hausfarbe in der Lesesicht, **WHEN** gezeichnet wird, **THEN** stehen eigene Routen, Ringe und Marken in `#40D0B0`.
-- [ ] **Einhängen** (ADR-0003, ADR-0007 §1, ADR-0013): Der Host hängt die Karte im Produktionsstart ein und übergibt `LesesichtPort`, `PlattformLage`, `NachweisSchliesszeiten`, die Quelle des wirksamen Werts „Bewegung reduzieren“ und `KarteSeams` mit `messbau`. Der Architektur-Scan findet unter `src/anzeige/karte/` keine Referenz auf `KommandoPort`, `PrognosePort`, den Nachweis oder `LesesichtRegister`.
+- [x] **AC-12** (Regel 1) **GIVEN** `KN_M` mit Prüfsumme P des Simulationszustands, **WHEN** die Karte 1000 Bilder zeichnet und 50 Tipps, 10 Wechsel Nah und Welt und 10 Fokus-Rufe erhält, **THEN** ist das Kommando-Log leer und P unverändert.
+- [x] **AC-13** (Regel 2) **GIVEN** zwei Fake-Snapshots mit den Kennungen 7 und 8, **WHEN** ein Bild gezeichnet wird, während Snapshot 8 eintrifft, **THEN** tragen alle Ebenen des Bildes dieselbe Kennung.
+- [x] **AC-20** **GIVEN** keine Hausfarbe in der Lesesicht, **WHEN** gezeichnet wird, **THEN** stehen eigene Routen, Ringe und Marken in `#40D0B0`.
+- [x] **Einhängen** (ADR-0003, ADR-0007 §1, ADR-0013): Der Host hängt die Karte im Produktionsstart ein und übergibt `LesesichtPort`, `PlattformLage`, `NachweisSchliesszeiten`, die Quelle des wirksamen Werts „Bewegung reduzieren“ und `KarteSeams` mit `messbau`. Der Architektur-Scan findet unter `src/anzeige/karte/` keine Referenz auf `KommandoPort`, `PrognosePort`, den Nachweis oder `LesesichtRegister`.
 
 ---
 
@@ -65,10 +65,11 @@ Die Story legt das Gerüst der Karte unter `src/anzeige/karte/` an: einen Darste
 
 ## Files
 
-- `src/anzeige/karte/karte.gd`, `src/anzeige/karte/karte.tscn`, `src/anzeige/karte/karte_seams.gd` (neu)
-- `src/host/host.gd` (Einhängen, Übergabe der Eingaben)
-- `tests/unit/karte/karte_snapshot_test.gd`, `tests/integration/karte/karte_nur_lesen_test.gd` (neu)
-- `tests/fixtures/karte/` (Fixtures `KN_REF`, `KN_M`, `KN_S1`, Fake-Lesesichten) (neu)
+- `src/anzeige/karte/karte.gd`, `karte.tscn`, `karte_seams.gd`, `karte_bild.gd`, `karte_host_port.gd`, `karte_werte.gd` (neu)
+- `assets/data/darstellung/karte.json` (neu)
+- `src/host/host.gd` (Einhängen, `_karte_anhaengen`, `Eingaben.karte_werte_roh`, `Ergebnis.karte`)
+- `tests/unit/karte/karte_snapshot_test.gd`, `tests/integration/karte/karte_nur_lesen_test.gd`, `tests/support/karte/karte_fakes.gd` (neu)
+- Fixtures `KN_REF`, `KN_M`, `KN_S1` als JSON: zurückgestellt auf die Stories, die sie brauchen (hier genügen der Kern SZ und Fake-Ports).
 
 ---
 
@@ -83,7 +84,7 @@ Die Story legt das Gerüst der Karte unter `src/anzeige/karte/` an: einen Darste
 **Story Type**: Integration
 **Required evidence**: `tests/integration/karte/karte_nur_lesen_test.gd` (AC-12, Scan) und `tests/unit/karte/karte_snapshot_test.gd` (AC-13, AC-20), grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -91,3 +92,14 @@ Die Story legt das Gerüst der Karte unter `src/anzeige/karte/` an: einen Darste
 
 - Depends on: None (Host, `LesesichtPort`, `NachweisSchliesszeiten` und `PlattformLage` bestehen)
 - Unlocks: alle übrigen Stories dieses Epics
+
+---
+
+## Completion Notes
+
+**Verdict**: COMPLETE WITH NOTES (2026-12-21). ACs 4/4 durch Tests gedeckt (AC-12 `karte_nur_lesen_test::test_karte_aendert_den_simulationszustand_nicht`, AC-13 `karte_snapshot_test::test_alle_ebenen_eines_bildes_tragen_dieselbe_kennung`, AC-20 `test_ohne_lesesicht_gilt_minze` u. a., Einhängen/Scan `test_host_haengt_die_karte_im_produktionsstart_ein`, `test_karte_haelt_keine_verbotene_referenz` mit Gegenprobe).
+**Commits**: 4296b83d, ae6bf8eb (Stub `hafenwahl` mit `form`/`hohl`).
+**Tests**: Karte-Suiten plus `host_messbau_steuerung_test` grün (33 Tests, Exit 0). Der Volllauf `tools/ci/run-tests.sh` (665 Suiten, ein Test dauert 12 min) war bei Abschluss noch nicht fertig; bis dahin kein Fehlschlag (190 Suiten, kein FAILED). Vollständiges Ergebnis: offen, nachzutragen.
+**Run result**: N/A — die Karte zeichnet noch nichts (Zeichnen folgt Story 002); es gibt nichts Sichtbares zu belegen.
+**Own calls**: (1) Ruf-Parameter der Stubs provisorisch (`fokus([])`, `linienfilter(-1)`, `hafenauswahl(-1)`, `hafenwahl(PackedInt64Array(), form, hohl)` beenden den jeweiligen Zustand); Signal `treffer(art, kennungen: PackedInt64Array, bildpunkt)` mit Konstanten `TREFFER_*`. (2) `KarteBild` mit 14 leeren Ebenen als Gerüst; Inhalt Story 002. (3) Zusätzliche Eingänge `hinweisband_steht(bool)`, `bewegung_reduziert_setzen(bool)` (Vorrang: gesetzter Wert, injizierte Quelle, Systemwert der Lage). (4) Minze-Rückfall in `assets/data/darstellung/karte.json`; ungültige Datei ist Startfehler `karte`. (5) Karte hat `mouse_filter` IGNORE bis zur Eingabe-Story.
+**Offene Punkte**: `Snapshot.sicht(schluessel)` fehlt im Kern (eigene Kern-Story der Zeitraffer-Session): bis dahin liest die Karte die Hausfarbe über eine injizierbare Quelle (`einrichten(..., hausfarbe_quelle)`) beziehungsweise `snapshot.sicht` per `has_method`; der Host übergibt keine Quelle, im Spiel gilt Minze. Die Quelle für „Bewegung reduzieren“ (EO Regel 24) liefert noch niemand: Host übergibt keine, es gilt `PlattformLage`. Der Eintrag im Architektur-Scan der Hausfarbe im Spiel ist damit erst mit der Kern-Story wirksam.
