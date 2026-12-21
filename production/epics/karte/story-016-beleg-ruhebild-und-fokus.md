@@ -1,0 +1,83 @@
+# Story 016: Beleg Ruhebild, Graustufen, Fokus und KI-Linie
+
+> **Epic**: Karte und Netzdarstellung
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: Visual/Feel
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+
+## Context
+
+**GDD**: `design/gdd/karte-und-netzdarstellung.md` (Visual/Audio Requirements; Regeln 12 und 13; AC-28, AC-29); übertragen aus `design/gdd/ki-reederei.md` AC-46 (KI-Epic, „An dieses Epic verwiesen“) und `design/gdd/brennpunkte-und-massnahmen.md` AC-35 (Brennpunkte-Epic, Übertrag „Karte im Fokus“)
+**Requirement**: `TR-karte-001` (Darstellung der gelesenen Lesesichten); Visual-Kriterien ohne eigene TR
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die erste Bildprüfung der Karte im Web-Build: Ruhebild mit Freihaltezone und Rändern, Graustufen-Unterscheidbarkeit, weiche Freistellung im Fokus, die KI-Linie in Fremd 1 und das Brennpunkt-Bild in Ruhe und Fokus.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§1, §5)
+**ADR Decision Summary**: Jedes Bild kommt aus einem Snapshot; Farben der Hausfarbe nur über `identitaet_lesen().hausfarbe_hex`.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Compatibility-Renderer im Web; 2D-Linien ohne Antialiasing-Saum (4.7) — Strichbreiten im Screenshot nachmessen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Hausfarbe nur aus der Lesesicht, leer `#40D0B0`.
+- Forbidden: Farbtabelle der Hausfarben selbst lesen.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-28** `kn-ruhe.png` und `kn-ruhe-grau.png` **GIVEN** `KN_M` in Ruhe, **WHEN** aufgenommen, **THEN** liegt in der Übersicht kein Kartenelement in der Freihaltezone und kein Hafen in den 20-dp-Rändern seitlich oder im 24-dp-Rand unter der Safe Area; in Graustufen sind Route, fremde Linie, Prognose, Nachweis und Engpass-Marke unterscheidbar.
+- [ ] **AC-29** `kn-fokus.png` **GIVEN** Fokus auf Rotterdam, **WHEN** aufgenommen, **THEN** sind Land und Küste nicht abgedeckt, der Rand der Freistellung ist weich (16 dp), und es gibt keine Kreiskante in der Landfläche.
+- [ ] **KI-Reederei AC-46** (Visual) **GIVEN** den Web-Build mit dem Zustand nach AC-15 (KI-Linien [5, 6] und [5, 7]) und einer Linie von Besitzer 1, **WHEN** die Karte bei 390 × 844 gezeigt wird, **THEN** hat der Mittelpixel jeder KI-Linie `#9C9888` und die KI-Linie ist 2 dp breit, die eigene Route 3 bis 5 dp (Karte und Netzdarstellung, Regel 8, Ebenen 3 und 4; Open Question 6); die KI-Rümpfe haben die gedämpfte Knochenweiß-Stufe; an KI-Linien gibt es kein Zinnober, kein Messing und keine Nachweis-Kerbe. Nachweis: `production/qa/evidence/ki-reederei-fremd1-[datum].png` mit Freigabe der Lead-Rolle.
+- [ ] **Brennpunkte AC-35** (Visual) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt: Im Ruhebetrieb zeigt die Karte kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke. Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei. Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A. Bei reduzierter Bewegung erscheint nur das Schlussbild.
+
+---
+
+## Implementation Notes
+
+- Aufnahmen im Web-Build über das Playwright-Plugin bei 390 × 844 mit Safe Area 47/34 (`FestePlattform` oder Viewport-Emulation); der iPhone-Lauf ist laut GDD Referenz, vorhandene Belege dieses Projekts nehmen Chromium plus Gerätelauf beim Nutzer.
+- Graustufen per Bildumrechnung des Screenshots, nicht per eigenem Modus der Karte.
+- Sign-off `art-director` (Lead-Rolle) in der Evidence-Datei.
+- AC-46 und Brennpunkte AC-35 nennen eigene Dateinamen; sie bleiben so.
+
+---
+
+## Out of Scope
+
+- Story 017: Nahsicht, kleine Geräte, Stufe-1-Dichte
+- Story 021: Bahnen im Einzelnen (Prognose AC-44)
+
+---
+
+## Files
+
+- `production/qa/evidence/kn-ruhe.png`, `kn-ruhe-grau.png`, `kn-fokus.png`, `ki-reederei-fremd1-[datum].png`, `bm-karte-ruhe.png`, `bm-karte-fokus.png` (neu)
+- `production/qa/evidence/karte-016-evidence.md` (neu, mit Sign-off)
+- Szenen-Fixture für den Web-Build unter `tests/web/karte/` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Visual/Feel
+**Required evidence**: die Screenshots oben in `production/qa/evidence/` + Sign-off in `production/qa/evidence/karte-016-evidence.md`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/karte/story-011-auto-versatz-sheet-und-halbblatt.md`, `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`
+- Unlocks: None

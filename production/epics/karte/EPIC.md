@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/karte-und-netzdarstellung.md
 > **Architecture Module**: `src/anzeige/karte/` (Presentation, Bildschirm Karte)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories karte`
+> **Stories**: 24 angelegt (2026-12-21, `/create-stories karte`; 24 Ready, 0 Blocked); Tabelle unter „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0003, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0013
 > **Engine Risk**: HIGH (ADR-0003, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -59,10 +59,48 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 
 - **KI-Reederei AC-46** (Visual: KI-Linie `#9C9888`, 2 dp, gedämpfte Rümpfe) und **AC-47** (UI: Infokarte „Südkreuz“ ohne Buttons), aus `production/epics/ki/EPIC.md`. `/create-stories karte` ordnet sie Stories zu; AC-46 braucht als Visual/Feel einen Lead-Sign-off.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Kartenknoten im Host, liest nur Snapshots](story-001-kartenknoten-liest-nur-snapshots.md) | Integration | Ready | ADR-0007, ADR-0008, ADR-0003, ADR-0013 |
+| 002 | [Zeichenliste mit fester Ebenenfolge, nur Positionen skalieren](story-002-zeichenliste-und-ebenenfolge.md) | Logic | Ready | N/A (TR-karte-012 ohne ADR) |
+| 003 | [Formeln Maßstab, Nahsicht-Versatz, Auto-Versatz und Ringüberlappung](story-003-massstab-versatz-ringe.md) | Logic | Ready | ADR-0009, ADR-0007 |
+| 004 | [Rumpfort auf der Bogenlänge, fremde und KI-Linien, Heckwelle ohne Wirkung](story-004-rumpfort-fremde-linien-heckwelle.md) | Logic | Ready | ADR-0007 |
+| 005 | [Platzwahl je Hafen: Sektoren, Bahnenband und Dichte-Stufe](story-005-platzwahl-sektoren-und-dichte.md) | Logic | Ready | ADR-0007 |
+| 006 | [Platzwahl nur bei geänderter Geometrie, in Schritten mit Anmeldung beim Host](story-006-platzwahl-in-schritten.md) | Integration | Ready | ADR-0007, ADR-0003 |
+| 007 | [Gesten: erster Finger, Tipp gegen Ziehen, kein Nachlauf](story-007-gesten-erster-finger.md) | Logic | Ready | ADR-0007 |
+| 008 | [Treffer: genau ein Ziel je Tipp nach Vorrang](story-008-treffer.md) | Logic | Ready | ADR-0007 |
+| 009 | [Bildrate und Render-on-Demand, versteckter Tab, reduzierte Bewegung](story-009-bildrate-und-render-on-demand.md) | Logic | Ready | ADR-0007, ADR-0003, ADR-0009 |
+| 010 | [Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß](story-010-nahsicht-welt-und-bildmass.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 011 | [Fokus mit Auto-Versatz über Sheet und Rückkehr-Halbblatt](story-011-auto-versatz-sheet-und-halbblatt.md) | Integration | Ready | ADR-0007 |
+| 012 | [Abdeckung für Hafenauswahl, Hafenwahl und Linienfilter](story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md) | Integration | Ready | ADR-0007 |
+| 013 | [Einstieg: Element-Rechtecke, Führungsring und Ruf „Welt“ von System 19](story-013-einstieg-rechtecke-und-fuehrungsring.md) | Integration | Ready | ADR-0007 |
+| 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Ready | ADR-0007 |
+| 015 | [Rückkehr-Einsetzen und Nachweis-Folge im Besuch](story-015-rueckkehr-einsetzen-und-nachweis-folge.md) | Integration | Ready | ADR-0013, ADR-0007 |
+| 016 | [Beleg Ruhebild, Graustufen, Fokus und KI-Linie](story-016-beleg-ruhebild-und-fokus.md) | Visual/Feel | Ready | ADR-0007 |
+| 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | Ready | ADR-0007 |
+| 018 | [Beleg Rümpfe je Zustand, Dichte-Stufen und Heckwelle](story-018-beleg-ruempfe-und-heckwelle.md) | Visual/Feel | Ready | ADR-0007 |
+| 019 | [Beleg Frachtpunkte: Stufen, Umriss, Besitz und Platzmangel](story-019-beleg-frachtpunkte-stufen.md) | Visual/Feel | Ready | ADR-0007, ADR-0005 |
+| 020 | [Beleg Frachtpunkte: Linienfilter, Schwinden, reduzierte Bewegung und Zeitraffer](story-020-beleg-frachtpunkte-filter-und-schwinden.md) | Visual/Feel | Ready | ADR-0007, ADR-0009 |
+| 021 | [Beleg Bahnen: Prognose-Strichelung und Nachweislinie](story-021-beleg-bahnen-prognose-und-nachweis.md) | Visual/Feel | Ready | ADR-0007 |
+| 022 | [Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe](story-022-beleg-nachweis-auf-der-karte.md) | UI | Ready | ADR-0007 |
+| 023 | [Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe](story-023-leistung-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008, ADR-0003 |
+| 024 | [Gesten-Sperre im Safari-Tab und Akku der Heckwelle](story-024-gesten-sperre-und-akku-am-geraet.md) | Integration | Ready | ADR-0009 |
+
+**Übertragene Kriterien (2026-12-21).** Neben KN AC-1 bis AC-44 und KI-Reederei AC-46/AC-47 nehmen die Stories die Karten-Anteile auf, die andere Epics an dieses Epic abgegeben haben: Schiffe und Reisen AC-49 bis AC-53 und AC-62 (Stories 004, 018, 023), Fracht und Nachfrage AC-57 bis AC-64 (Stories 019, 020), Prognose AC-44 und AC-45 (Story 021), Brennpunkte und Maßnahmen AC-35 (Story 016), Nachweis AC-61, AC-62, AC-65, AC-70 bis AC-72 und AC-74 (Stories 015, 021, 022). Panel-, Listen- und Sheet-Kriterien dieser Epics (zum Beispiel Fracht AC-65 bis AC-68, Schiffe AC-54 bis AC-58, KI AC-47 ohne den Treffer) gehören der Entscheidungs-Oberfläche.
+
+**Offene Punkte aus dem Zuschnitt.**
+- Nachweis AC-72 (Kerbe als Tipp-Ziel, 22 dp, gewinnt über einem Rumpf) widerspricht KN Regel 15 und der Formel `treffer`, die kein Ziel „Kerbe“ kennen. Vor `/story-readiness` von Story 022 einen Nachzug im KN-GDD klären.
+- KI AC-47, Fracht AC-63 (Rückkehr-Ansicht) und Nachweis AC-65, AC-70, AC-71 schließen erst mit den Gegenstücken in den Epics Entscheidungs-Oberfläche und Zeitraffer, Rückkehr, Logbuch.
+- Den wirksamen Wert „Bewegung reduzieren“ (EO Regel 24) liefert noch niemand; Story 001 sieht eine injizierte Quelle vor, bis dahin gilt `PlattformLage.reduzierte_bewegung_system`.
+
+QL-STORY-READY übersprungen (Lean-Modus).
+
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
-- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-44) verified, dazu KI-Reederei AC-46 und AC-47
+- Every acceptance criterion of design/gdd/karte-und-netzdarstellung.md (AC-1 bis AC-44) verified, dazu KI-Reederei AC-46 und AC-47, dazu die übertragenen Kriterien unter „Stories“
 - Logic and Integration stories have passing tests in `tests/unit/karte/` and `tests/integration/karte/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel)

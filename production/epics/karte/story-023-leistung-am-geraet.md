@@ -1,0 +1,81 @@
+# Story 023: Leistung am Gerät: Bildrate, Treffer im selben Bild, Platzwahl-Schritte, 150 Rümpfe
+
+> **Epic**: Karte und Netzdarstellung
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: Integration
+> **Estimate**: L
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+
+## Context
+
+**GDD**: `design/gdd/karte-und-netzdarstellung.md` (Regeln 11, 16; „Leistung und Gerät“; KN OQ-1; AC-33, AC-34); übertragen aus `design/gdd/schiffe-und-reisen.md` AC-62 (Schiffe-Epic, TR-schiffe-008 an das Presentation-Epic)
+**Requirement**: `TR-karte-003`, `TR-karte-006`, `TR-karte-007`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf und beim Ziehen, Treffer-Meldung im selben Bild wie das Ende des Tipps, Platzwahl-Schritte mit eingespeistem Messgerät, und Schiffe AC-62 mit erzwungenem Zeichnen über `KarteSeams.zeichnen_erzwingen` im Messbau. Dazu der Messwert eines Platzwahl-Laufs (KN OQ-1, Prüfpunkt A).
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§5 Render-on-Demand, Seam `zeichnen_erzwingen`; §6 Platzwahl); ADR-0008: Test- und Messinfrastruktur (§7 Messbau, Sonden); ADR-0003 (Scheibenbudget)
+**ADR Decision Summary**: AC-62 misst die Zeichen-Fähigkeit bei erzwungenem Zeichnen über `KarteSeams.zeichnen_erzwingen` nur im Messbau, kein simuliertes Ziehen. Messwerte als JSON in `production/qa/evidence/`.
+**ADR Version**: 2026-12-11 (ADR-0007); 2026-12-07 (ADR-0008); 2026-12-14 (ADR-0003)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Verification Required aus ADR-0007: Dauer der Platzwahl am Referenzgerät, echter `render_us`, Bilder über 16,6 ms beim Bestätigen einer neuen Linie.
+
+**Control Manifest Rules (this layer)**:
+- Required: `zeichnen_erzwingen` nur im Messbau; Platzwahl höchstens `platzwahl_bild_us` je Bild.
+- Forbidden: Für AC-62 kein simuliertes Ziehen.
+- Guardrail: Schiffe AC-62 mindestens 3 564 Bilder in 60 s mit 150 eigenen fahrenden Rümpfen mit Heckwelle; Antwort auf Tippen ≤ 100 ms.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-33** **GIVEN** `KN_S1` mit fahrenden eigenen Rümpfen, **WHEN** 60 s Leerlauf gemessen werden, **THEN** liegt die Bildrate bei 10 ± 1; ohne fahrende eigene Rümpfe bei höchstens 1; beim Ziehen in der Nahsicht bei mindestens 55 FPS.
+- [ ] **AC-34** **GIVEN** `KN_S1`, **WHEN** 20 Mal getippt wird, **THEN** liegt die Treffer-Meldung an `FAKE_17` jedes Mal im selben Bild wie das Ende des Tipps; jeder Platzwahl-Schritt endet nach dem Hafen, mit dem `platzwahl_bild_us` erreicht ist, gemessen mit einem eingespeisten Messgerät statt der Wanduhr. Die Summe eines Laufs von höchstens 16 ms ist ein Messwert am Referenzgerät beim Bau der Karte (vorläufig, Open Questions OQ-1) und kein Teil dieses Tests.
+- [ ] **Schiffe AC-62** (Visual, Messung am Gerät; Schwellen Vorschlag) **GIVEN** das iPhone 18 Pro, Safari, 150 eigene fahrende Rümpfe, **WHEN** dieselbe Szene je 5-mal nach einem Warmlauf 60 s lang mit und ohne Heckwelle läuft, einmal im Ruhezustand und einmal mit laufender Prognose bei vollem `scheiben_budget_us`, **THEN** gilt je Bedingung mit Heckwelle: mindestens 3564 Bilder in 60 s, höchstens 36 Intervalle bei 33 ms oder mehr, höchstens 36 Bilder weniger als ohne Heckwelle, und die Draw-Calls je Bild steigen um höchstens 1. JSON je Lauf in `production/qa/evidence/`.
+
+---
+
+## Implementation Notes
+
+- AC-34 erster und zweiter Teil laufen headless als Integrationstest (Bildzähler, eingespeistes Messgerät); AC-33 und Schiffe AC-62 sind Gerätemessungen nach der Messliste (ADR-0008 §7).
+- Messwert eines Platzwahl-Laufs am Gerät in die Evidence-Datei (KN OQ-1); über 150 ms Darstellungsverzug entscheidet der Nutzer über eine einfachere Platzwahl (Tuning Knobs).
+- Gerätelauf führt der Nutzer aus; bis dahin Chromium-Werte als Teilbeleg kennzeichnen.
+
+---
+
+## Out of Scope
+
+- Story 024: Browser-Sperren und Akku
+
+---
+
+## Files
+
+- `tests/integration/karte/karte_treffer_bild_test.gd` (neu, AC-34)
+- `production/qa/evidence/karte-leistung-[datum].json`, `schiffe-ac62-[datum].json` (neu)
+- `production/qa/evidence/karte-023-evidence.md` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**: `tests/integration/karte/karte_treffer_bild_test.gd` grün; Messwerte als JSON und Protokoll in `production/qa/evidence/karte-023-evidence.md`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/karte/story-006-platzwahl-in-schritten.md`, `production/epics/karte/story-009-bildrate-und-render-on-demand.md`, `production/epics/karte/story-008-treffer.md`, `production/epics/karte/story-018-beleg-ruempfe-und-heckwelle.md`
+- Unlocks: None

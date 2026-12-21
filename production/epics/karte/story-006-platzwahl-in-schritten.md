@@ -1,0 +1,87 @@
+# Story 006: Platzwahl nur bei geänderter Geometrie, in Schritten mit Anmeldung beim Host
+
+> **Epic**: Karte und Netzdarstellung
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: Integration
+> **Estimate**: L
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+
+## Context
+
+**GDD**: `design/gdd/karte-und-netzdarstellung.md` (Regel 11; Übergangstabelle „Platzwahl-Wechsel 150 ms“; AC-14, AC-38, AC-44)
+**Requirement**: `TR-karte-006`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Karte startet einen Platzwahl-Lauf nur bei geänderter Geometrie (Linie angelegt oder aufgelöst, Takt geändert, Wechsel Übersicht/Nahsicht, Öffnen der Rückkehr-Ansicht). Ein Lauf verteilt sich über Bilder: je Bild ganze Häfen bis `platzwahl_bild_us`, jeder Schritt im Bild davor beim Host angemeldet. Bis zum Ende zeichnet die Karte den alten Snapshot mit der alten Platzwahl, dann beide neuen zugleich; Namen gleiten in 150 ms in ihren neuen Sektor.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§6 Platzwahl gegen Rechenscheibe); ADR-0003: Host, Hauptschleife und Web-Plattform (Scheibenbudget, `budget_min_us`)
+**ADR Decision Summary**: Ein Lauf geht in Schritten über mehrere Bilder; im Bild davor meldet die Karte `Host.bildkosten_anmelden(platzwahl_bild_us)`, und der Host kürzt die Kern-Scheibe um denselben Betrag, nie unter `budget_min_us`. Ein neuer Snapshot mit geänderter Geometrie startet den Lauf neu.
+**ADR Version**: 2026-12-11 (ADR-0007); 2026-12-14 (ADR-0003)
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Zeitmessung über ein eingespeistes Messgerät (Test) bzw. `Time.get_ticks_usec()` (Spiel); Dauer im Web offen (KN OQ-1).
+
+**Control Manifest Rules (this layer)**:
+- Required: Jeder Schritt im Bild davor mit `Host.bildkosten_anmelden(platzwahl_bild_us)`; fest Hafen-Reihenfolge, nie einen Hafen teilen; bis zum Ende alter Snapshot samt alter Platzwahl.
+- Forbidden: Platzwahl je Bild oder beim Ziehen; Platzwahl am Stück mit Kern-Scheibe auf `budget_min_us`.
+- Guardrail: höchstens `platzwahl_bild_us` (Platzhalter 4 000 µs) je Bild; rund 5 Bilder hinter dem Snapshot der EO.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-14** (Regel 11) **GIVEN** `KN_M` in der Nahsicht mit Zähler der Platzwahl-Läufe, **WHEN** 60 s gezogen wird und 100 Snapshots ohne geänderte Geometrie eintreffen, **THEN** zählt er 0; eine angelegte Linie ergibt 1, ein Wechsel auf Welt 1.
+- [ ] **AC-44** (Regel 11, Platzwahl in Schritten) **GIVEN** `KN_M` und ein eingespeistes Messgerät, das je Hafen feste Kosten meldet, **WHEN** die Platzwahl einmal am Stück und einmal mit `platzwahl_bild_us` = 1 000 läuft, **THEN** ist das Ergebnis beider Läufe gleich (Sektor, Dichte-Stufe und Umbruch je Element). Während des Laufs in Schritten zeichnet jedes Bild alle Elemente aus dem alten Snapshot mit der alten Platzwahl, und vor jedem Schritt liegt genau eine Anmeldung beim Host-Double.
+- [ ] **AC-38** (Platzwahl-Wechsel) **GIVEN** `KN_M` mit dem Namen Rotterdam in Sektor 2, **WHEN** ein neuer Snapshot eine Route durch Sektor 2 legt, **THEN** gleitet der Name in 150 ms in seinen neuen Sektor; bei reduzierter Bewegung steht er im nächsten Bild dort.
+
+---
+
+## Implementation Notes
+
+*Derived from ADR-0007 §6 Implementation Guidelines:*
+
+- Geometrie-Schlüssel je Snapshot (Linien, Häfen der Linien, Takt, Ausschnitt-Art, Bildmaß); nur ein geänderter Schlüssel startet einen Lauf im nächsten Bild.
+- Je Bild: Häfen in der festen Reihenfolge eines Laufs am Stück, bis die Summe der gemessenen Kosten `platzwahl_bild_us` erreicht; der Hafen, mit dem die Grenze erreicht ist, wird fertig gerechnet (GDD AC-34).
+- `platzwahl_bild_us` ist Klasse B (ADR-0004 §6) in `assets/data/stellschrauben/stellschrauben.json`; die Karte erhält den Wert vom Host, sie liest die Datei nicht selbst.
+- Das Messgerät ist eingespeist (Dependency Injection), damit Tests ohne Wanduhr laufen.
+- Übergang 150 ms nur für Elemente, deren Sektor wechselt; reduzierte Bewegung: Schlussbild.
+
+---
+
+## Out of Scope
+
+- Story 005: Rechnung je Hafen
+- Story 023: Messung eines Laufs am Referenzgerät (≤ 16 ms, KN OQ-1) und AC-34
+
+---
+
+## Files
+
+- `src/anzeige/karte/platzwahl_lauf.gd` (neu), `src/anzeige/karte/karte.gd`
+- `src/host/host.gd` (Übergabe `platzwahl_bild_us` an die Karte)
+- `assets/data/stellschrauben/stellschrauben.json` (Schlüssel `platzwahl_bild_us`, falls noch nicht vorhanden)
+- `tests/integration/karte/karte_platzwahl_lauf_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**: `tests/integration/karte/karte_platzwahl_lauf_test.gd` mit Host-Double, grün.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`
+- Unlocks: `production/epics/karte/story-010-nahsicht-welt-und-bildmass.md`, `production/epics/karte/story-023-leistung-am-geraet.md`

@@ -1,0 +1,85 @@
+# Story 022: Beleg Nachweis auf der Karte: Grundsatz-Bogen, Graustufen, Drei-Sekunden-Blick, Kerbe
+
+> **Epic**: Karte und Netzdarstellung
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+
+## Context
+
+**GDD**: `design/gdd/karte-und-netzdarstellung.md` (Ebene 6; Regel 15 Treffer; KN OQ-2 Drei-Sekunden-Blick); übertragen aus `design/gdd/nachweis.md` AC-65, AC-70, AC-71, AC-72 (Nachweis-Epic: UI-Kriterien an die Presentation-Epics Karte sowie Zeitraffer, Rückkehr, Logbuch)
+**Requirement**: `TR-karte-001`, `TR-karte-008` (Treffer); TR-nachweis-013 bleibt beim Zeitraffer-Epic
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil von EO (Liste, Ergebniskarte, Sheet) oder System 16 (Rückkehr-Ansicht); diese Story belegt die Karte und schließt erst, wenn die Gegenstücke stehen.
+
+**Offener Abgleich (vor `/story-readiness` klären):** Nachweis AC-72 verlangt eine Kerbe als Tipp-Ziel mit 22-dp-Fläche, die über einem Rumpf gewinnt. KN Regel 15 und die Formel `treffer` kennen kein Ziel „Kerbe“ (Ränge Brennpunkt, Hafen, eigene Linie, fremde Linie). Ohne Nachzug im KN-GDD (Rang und Radius der Kerbe) ist AC-72 nicht umsetzbar. Das ist ein GDD-Abgleich, keine ADR-Frage; Status bleibt Ready nach den Regeln von `/create-stories`.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§1, §7)
+**ADR Decision Summary**: Treffer liest aus dem Snapshot des Bildes; die Karte meldet nur das Ziel, das Sheet öffnet 17.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Web-Build; Graustufen per Bildumrechnung.
+
+**Control Manifest Rules (this layer)**:
+- Forbidden: Referenz auf den Nachweis oder `KommandoPort`.
+
+---
+
+## Acceptance Criteria
+
+*Übertragen aus `design/gdd/nachweis.md`, Wortlaut unverändert:*
+
+- [ ] **Nachweis AC-65** (UI, Regeln 13 und 14) **GIVEN** ein `grundsatz_setzen` aus dem Grundsätze-Blatt und ein `kai_kaufen` über 3 000 000 (`kai_preis`), **WHEN** Karte und Liste nach dem Nachweis geöffnet werden, **THEN** zeigt die Karte um den Heimathafen einen knochenweißen Bogen mit Kerbe, der Kaikauf hat keine Bahn, und die Kaikauf-Karte zeigt unter dem Betrag klein „Einmalig gezahlt: 30 000,00 Geld“.
+- [ ] **Nachweis AC-70** (UI, Graustufen) **GIVEN** eine Liste mit je einer Karte Plus, Minus, „kaum Wirkung“, Rest und „nicht ermittelt“ sowie eine Karte mit Strichelung und Nachweislinie, **WHEN** Screenshots in Graustufen umgerechnet werden, **THEN** unterscheiden sich alle fünf Karten über Text und Form (gefüllt, Umriss, gestrichelter Rand, Wort), und Strichelung und Nachweislinie über gestrichelt gegen durchgezogen mit V-Kerbe.
+- [ ] **Nachweis AC-71** (UI, Drei-Sekunden-Blick) **GIVEN** ein Spielstand mit einem bereiten Fenster, **WHEN** die App geöffnet wird und ein Screenshot 3 000 ms nach Ende des Zeitraffers entsteht, **THEN** zeigt er die Nachweislinie mit Kerbe im Schlussbild und den Eintrag des Fensters in der Rückkehr-Ansicht.
+- [ ] **Nachweis AC-72** (UI, Trefferfläche) **GIVEN** eine Kerbe auf der Karte, **WHEN** Tipps 21 dp und 23 dp neben die Mitte der Kerbe gesetzt werden, auch über einem Rumpf, **THEN** öffnet der erste das Sheet mit der Ergebniskarte und der zweite nicht; über dem Rumpf gewinnt die Kerbe.
+
+---
+
+## Implementation Notes
+
+- Karten-Anteile: Bogen mit Kerbe am Heimathafen (AC-65), Strichelung gegen Linie mit Kerbe in Graustufen (AC-70), Schlussbild nach der Folge aus Story 015 (AC-71), Treffer auf die Kerbe (AC-72, nach Klärung).
+- Liste, Ergebniskarte und Sheet gehören EO; die Rückkehr-Ansicht gehört System 16.
+
+---
+
+## Out of Scope
+
+- Entscheidungs-Oberfläche: Liste und Ergebniskarten des Nachweises
+- Zeitraffer-Epic: Rückkehr-Ansicht, TR-nachweis-013
+
+---
+
+## Files
+
+- `src/anzeige/karte/ebene_bahnen.gd`, `src/anzeige/karte/treffer.gd` (nach Klärung von AC-72)
+- `production/qa/evidence/nw-grundsatz-bogen.png`, `nw-graustufen.png`, `nw-drei-sekunden.png`, `nw-kerbe-treffer.png` (neu)
+- `production/qa/evidence/karte-022-evidence.md` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**: ein Retained Screenshot je Fall in `production/qa/evidence/`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/karte/story-021-beleg-bahnen-prognose-und-nachweis.md`, `production/epics/karte/story-008-treffer.md`
+- Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Nachzug KN Regel 15 für AC-72
+- Unlocks: None
