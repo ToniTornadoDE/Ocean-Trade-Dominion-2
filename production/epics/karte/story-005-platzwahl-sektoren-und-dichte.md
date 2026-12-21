@@ -1,12 +1,12 @@
 # Story 005: Platzwahl je Hafen: Sektoren, Bahnenband und Dichte-Stufe
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done with Notes
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: L
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -31,9 +31,9 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 
 ## Acceptance Criteria
 
-- [ ] **AC-4** (`platz_kosten`) **GIVEN** Rotterdam mit Routen in den Sektoren 0, 1, 3, 4, 10, Landsektoren 2, 5, 6, Name `land` und einem Engpass, **WHEN** die Platzwahl läuft, **THEN** steht die Marke in Sektor 7 und der Name in Sektor 2. Kollidiert die Marke in allen Sektoren, rückt sie zuerst auf der Winkelhalbierenden von Sektor 7 nach außen, dann in den nächstgrößeren routenfreien Sektor; erst wenn beides scheitert, steht sie im Sektor mit den wenigsten Kollisionen. Ohne Engpass steht der Name ebenfalls in Sektor 2. Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt.
-- [ ] **AC-5** (`dichte_stufe`) **GIVEN** einen Hafen, dessen Korridor eine fremde Route berührt, **WHEN** die Platzwahl läuft, **THEN** ist die Stufe 2. Wird die Route entfernt und ist der Korridor nur ohne `dichte_puffer` frei, bleibt Stufe 2; ist er mit Puffer frei, ist die Stufe beim nächsten Lauf 1. Ankünfte und Abfahrten ohne Platzwahl ändern die Stufe nie. Ohne Platz für Reihe und Reede ist die Stufe 3.
-- [ ] **AC-16** (Regel 10, Bahnenband) **GIVEN** Rotterdam mit Engpass, **WHEN** die Platzwahl ohne Prognose und mit 3 bestätigten und 1 gewählten Bahn läuft, **THEN** stehen Marke, Frachtpunkte und Name beide Male im selben Sektor.
+- [x] **AC-4** (`platz_kosten`) **GIVEN** Rotterdam mit Routen in den Sektoren 0, 1, 3, 4, 10, Landsektoren 2, 5, 6, Name `land` und einem Engpass, **WHEN** die Platzwahl läuft, **THEN** steht die Marke in Sektor 7 und der Name in Sektor 2. Kollidiert die Marke in allen Sektoren, rückt sie zuerst auf der Winkelhalbierenden von Sektor 7 nach außen, dann in den nächstgrößeren routenfreien Sektor; erst wenn beides scheitert, steht sie im Sektor mit den wenigsten Kollisionen. Ohne Engpass steht der Name ebenfalls in Sektor 2. Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt.
+- [x] **AC-5** (`dichte_stufe`) **GIVEN** einen Hafen, dessen Korridor eine fremde Route berührt, **WHEN** die Platzwahl läuft, **THEN** ist die Stufe 2. Wird die Route entfernt und ist der Korridor nur ohne `dichte_puffer` frei, bleibt Stufe 2; ist er mit Puffer frei, ist die Stufe beim nächsten Lauf 1. Ankünfte und Abfahrten ohne Platzwahl ändern die Stufe nie. Ohne Platz für Reihe und Reede ist die Stufe 3.
+- [x] **AC-16** (Regel 10, Bahnenband) **GIVEN** Rotterdam mit Engpass, **WHEN** die Platzwahl ohne Prognose und mit 3 bestätigten und 1 gewählten Bahn läuft, **THEN** stehen Marke, Frachtpunkte und Name beide Male im selben Sektor.
 
 ---
 
@@ -59,6 +59,7 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 ## Files
 
 - `src/anzeige/karte/platzwahl.gd`, `src/anzeige/karte/platzwahl_hafen.gd` (neu)
+- `assets/data/darstellung/karte.json`, `src/anzeige/karte/karte_werte.gd` (ergänzt um `bahnenband`, `vorzug_r`, `dichte_puffer`, `platz_rand`, `platz_luft`, `platz_abstand`, `marke_mass`, `fracht_b`, `fracht_klein_b`, `zeile_h`, `korridor_start`, `korridor_achse`, `korridor_b`)
 - `tests/unit/karte/karte_platzwahl_test.gd` (neu)
 
 ---
@@ -74,7 +75,7 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 **Story Type**: Logic
 **Required evidence**: `tests/unit/karte/karte_platzwahl_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -82,3 +83,27 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 
 - Depends on: `production/epics/karte/story-003-massstab-versatz-ringe.md`
 - Unlocks: `production/epics/karte/story-006-platzwahl-in-schritten.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 3/3 in `tests/unit/karte/karte_platzwahl_test.gd` (15 Tests). AC-4: `test_ac4_marke_in_sektor_7_und_name_in_sektor_2`, `test_ac4_ohne_engpass_name_in_sektor_2`, Rückfall der Marke `test_ac4_rueckfall_marke_rueckt_in_sektor_7_nach_aussen`, `test_ac4_rueckfall_naechstgroesserer_sektor`, `test_ac4_rueckfall_wenigste_kollisionen`, Name `test_ac4_name_wird_umgebrochen_dann_gekuerzt` (mit Protokoll der gekürzten Namen), dazu `test_groesste_freie_mitte`, `test_sektor_zaehlt_im_uhrzeigersinn_ab_rechts`. AC-5: `test_ac5_dichte_stufe_mit_hysterese`, `test_ac5_marke_im_korridor_gibt_stufe_2`, `test_ac5_ohne_platz_fuer_reihe_und_reede_stufe_3`, `test_ac5_stufe_bleibt_ohne_geaenderte_geometrie`. AC-16: `test_ac16_bahnenband_haelt_die_sektoren`. Dazu Ringstapel (`test_ringstapel_ueberlappen_beide_einzeln`) und „gleich einem Lauf am Stück“ (`test_lauf_am_stueck_gleich_hafen_fuer_hafen`).
+**Tests**: Karte-Suiten (unit + integration) 66 Tests, Exit 0.
+**Test Evidence**: `tests/unit/karte/karte_platzwahl_test.gd`. Run-and-observe: N/A (Logic); sichtbar mit Story 017.
+**Deviations**:
+- ADVISORY: Modell auf Sektorebene statt voller Geometrie der Art Bible. Routen belegen ihren Sektor; Bahnenband und Korridor jeder eigenen Route zählen als je ein festes Element in deren Sektor. Kandidaten sind achsparallele Rechtecke auf der Winkelhalbierenden im Abstand `platz_abstand`; Hindernisse anderer Häfen kommen als Rechtecke. Die Sektorergebnisse der GDD-Beispiele gelten so direkt. Die Feinlage im Sektor prüft der Beleg (Story 017).
+- ADVISORY: AC-5 „Ankünfte und Abfahrten ändern die Stufe nie“ gilt durch den Aufbau. Die Stufe entsteht nur in `PlatzwahlHafen.rechnen` und hat keinen Eingang aus Ankünften. Wann der Lauf startet, legt Story 006 fest.
+- ADVISORY: AC-16 gilt durch den Aufbau, weil das Bahnenband immer belegt ist. `Eingabe.bahnen` ist ohne Wirkung; der Test vergleicht 0 und 4 Bahnen.
+- ADVISORY: Noch nicht in die Karte verdrahtet (Auslöser, Schritte und Eingabe aus dem Snapshot: Story 006; Lagen aus Weltdaten fehlen wie in Story 004).
+**Reviewed by**: lean (Gates übersprungen)
+
+## Calls beyond the design
+- Name im Sektor der Frachtpunkte steht außen hinter ihnen (Art Bible: Kern, Ringe, Frachtpunkte, dann Name); sonst nähmen die zuerst wählenden Frachtpunkte dem Namen in AC-4 den Sektor 2 · kept 2026-12-22
+- Rückfall der Marke: nach außen in Schritten von `marke_mass`, höchstens 6; „nächstgrößerer Sektor“ = Mitte der nächstgrößeren routenfreien Folge, bei gleicher Länge die mit dem kleineren Anfang · kept 2026-12-22
+- Umbruch halbiert die Breite und verdoppelt die Höhe; Kürzung nutzt `name_kurz_breite` der Eingabe · kept 2026-12-22
+- Frachtpunkte ohne Platz: Form „1 Punkt plus Zahl“ (`fracht_klein_b`), Sektor dann neu gewählt · kept 2026-12-22
+- Stufe 3: weder kurzer Korridor (1 Rumpf plus Ziffer, im Bildrand) noch Reede ohne Kollision; Stufe 2: Korridor (31 dp ab Kern, Achse 9 dp neben der Route, Breite `korridor_b` 8) näher als halbe Breite an fremder Route, Marke oder Bahnenband einer anderen eigenen Route; Hysterese `min(stufe_vorher, Stufe mit Puffer)` · kept 2026-12-22
+- `rumpf_l_max` 22 und `rumpf_luft` 2 als Konstanten (GDD „constant“), Platzhalter `platz_abstand` 30, `marke_mass` 16, `fracht_b` 36, `fracht_klein_b` 16, `zeile_h` 12, `korridor_b` 8, `platz_luft` 4 in `karte.json` · kept 2026-12-22
+- Ringstapel-Überlappung je Paar, wenn bei mindestens einem der beiden eine eigene Linie wendet · kept 2026-12-22

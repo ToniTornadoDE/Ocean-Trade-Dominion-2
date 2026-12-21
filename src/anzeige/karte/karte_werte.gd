@@ -1,4 +1,4 @@
-## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 004; ADR-0004 §4). Der Host liest
+## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 005; ADR-0004 §4). Der Host liest
 ## `assets/data/darstellung/karte.json` und reicht den Text weiter; diese Klasse prüft ihn. Fehlt ein Feld oder ist es
 ## ungültig, bleibt [method aus_text] bei `null`, und es gibt keinen stillen Ersatzwert. Spätere Stories der Karte ergänzen
 ## hier ihre Darstellungswerte.
@@ -7,11 +7,13 @@ extends RefCounted
 
 ## Zahlenfelder, die größer als 0 sein müssen (Tuning Knobs der Karte).
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
-		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms"]
+		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
+		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
+		"zeile_h", "korridor_start", "korridor_b"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
-const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft"]
+const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
 ## Hausfarbe, wenn die Lesesicht der Reederei-Identität fehlt oder leer ist (Minze, Reederei-Identität Edge Cases).
 var hausfarbe_rueckfall: Color = Color.BLACK
@@ -43,6 +45,30 @@ var rumpf_strich: float = 0.0
 var heckwelle_l: float = 0.0
 ## Periode der Heckwelle in ms (Schiffe AC-53: Phase `quelle mod 1600`).
 var heckwelle_ms: float = 0.0
+## Breite des Bahnenbands neben jeder eigenen Route in dp (Regel 10, Startwert 14).
+var bahnenband: float = 0.0
+## Abstand des Sektormittelpunkts für den Vorzug des Namens in dp (Formel `platz_kosten`, Startwert 24).
+var vorzug_r: float = 0.0
+## Zusatzabstand für den Abstieg der Dichte-Stufe in dp (Formel `dichte_stufe`, Startwert 6).
+var dichte_puffer: float = 0.0
+## Mindestabstand zum Bildrand in dp; der Rand zählt als ein Element (Formel `platz_kosten`, 12).
+var platz_rand: float = 0.0
+## Mindestabstand zwischen Elementen in dp (Art Bible „Beschriftung und Freiraum“, 4).
+var platz_luft: float = 0.0
+## Abstand der Kandidaten vom Hafenkern auf der Winkelhalbierenden in dp (außerhalb des Ringstapels).
+var platz_abstand: float = 0.0
+## Kantenlänge der Engpass-Marke in dp (Platzhalter bis Story 025).
+var marke_mass: float = 0.0
+## Breite der Frachtpunkte mit 5 Punkten plus Zahl und mit 1 Punkt plus Zahl in dp.
+var fracht_b: float = 0.0
+var fracht_klein_b: float = 0.0
+## Zeilenhöhe der Beschriftung in dp.
+var zeile_h: float = 0.0
+## Beginn des Korridors der Abfahrtsreihe ab dem Hafenkern (Kai-Bereich, 31 dp), Abstand seiner Mittelachse zur Route
+## (9 dp) und seine Breite in dp (Formel `dichte_stufe`).
+var korridor_start: float = 0.0
+var korridor_achse: float = 0.0
+var korridor_b: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

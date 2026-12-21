@@ -1,0 +1,227 @@
+## Karte Story 005: Platzwahl je Hafen nach `platz_kosten` (AC-4), Dichte-Stufe mit Hysterese (AC-5), Bahnenband (AC-16),
+## Ringstapel-Überlappung und feste Reihenfolge eines Laufs.
+extends GdUnitTestSuite
+
+## Rotterdam im Bild (Fixture, Bild-dp) im Bild 390 × 844.
+const ORT: Vector2 = Vector2(200, 400)
+const BILD: Rect2 = Rect2(0, 0, 390, 844)
+## GDD Example: Routen in den Sektoren 0, 1, 3, 4, 10; Land in 2, 5, 6.
+const ROUTEN: Array[int] = [0, 1, 3, 4, 10]
+const LAND: Array[int] = [2, 5, 6]
+
+var _w: KarteWerte = null
+
+
+func before_test() -> void:
+	_w = KarteFakes.werte()
+
+
+func _keil(s: int) -> PackedVector2Array:
+	var a0: float = deg_to_rad(30.0 * s)
+	return PackedVector2Array([ORT, ORT + Vector2.from_angle(a0) * 60.0, ORT + PlatzwahlHafen.mitte(s) * 60.0,
+			ORT + Vector2.from_angle(a0 + deg_to_rad(30.0)) * 60.0])
+
+
+func _rotterdam(engpass: bool) -> PlatzwahlHafen.Eingabe:
+	var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+	e.kennung = 3
+	e.ort = ORT
+	e.rand = BILD
+	for s: int in ROUTEN:
+		e.eigene_routen.append(PlatzwahlHafen.mitte(s))
+	for s: int in LAND:
+		e.land.append(_keil(s))
+	e.namen_seite = PlatzwahlHafen.SEITE_LAND
+	e.engpass = engpass
+	return e
+
+
+# Hindernisse (4 × 4 dp) auf der Winkelhalbierenden von Sektor [param s] von [param von] bis [param bis] dp.
+func _sperren(e: PlatzwahlHafen.Eingabe, s: int, von: float, bis: float) -> void:
+	var r: float = von
+	while r <= bis:
+		e.hindernisse.append(Rect2(ORT + PlatzwahlHafen.mitte(s) * r - Vector2(2, 2), Vector2(4, 4)))
+		r += 4.0
+
+
+func test_sektor_zaehlt_im_uhrzeigersinn_ab_rechts() -> void:
+	assert_int(PlatzwahlHafen.sektor(Vector2(1, 0.01))).is_equal(0)
+	assert_int(PlatzwahlHafen.sektor(Vector2(0, 1))).is_equal(3)
+	assert_int(PlatzwahlHafen.sektor(Vector2(-1, 0.01))).is_equal(5)
+	assert_int(PlatzwahlHafen.sektor(Vector2(-0.01, -1))).is_equal(8)
+	assert_float(PlatzwahlHafen.platz_kosten(0, 5, 2)).is_equal_approx(50.02, 0.0001)
+
+
+# AC-4: Marke in Sektor 7 (Mitte der größten routenfreien Folge 5 bis 9), Name in Sektor 2 (Land, Kosten 0,02).
+func test_ac4_marke_in_sektor_7_und_name_in_sektor_2() -> void:
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(_rotterdam(true), _w)
+	assert_int(erg.marke_sektor).is_equal(7)
+	assert_str(String(erg.marke_rueckfall)).is_empty()
+	assert_int(erg.name_sektor).is_equal(2)
+	assert_str(String(erg.name_form)).is_equal("voll")
+	assert_int(erg.reede_sektor).is_not_equal(7)
+	assert_int(erg.reede_sektor).is_greater_equal(0)
+
+
+# AC-4: Ohne Engpass steht der Name ebenfalls in Sektor 2.
+func test_ac4_ohne_engpass_name_in_sektor_2() -> void:
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(_rotterdam(false), _w)
+	assert_int(erg.marke_sektor).is_equal(-1)
+	assert_int(erg.name_sektor).is_equal(2)
+
+
+# Vorzug der Marke: größte routenfreie Folge, bei gerader Länge die kleinere Mitte.
+func test_groesste_freie_mitte() -> void:
+	var belegt: Array[bool] = []
+	for s: int in 12:
+		belegt.append(ROUTEN.has(s))
+	assert_int(PlatzwahlHafen.groesste_freie_mitte(belegt)).is_equal(7)
+	belegt[9] = true
+	assert_int(PlatzwahlHafen.groesste_freie_mitte(belegt)).is_equal(6)
+	var alle: Array[bool] = []
+	alle.resize(12)
+	alle.fill(true)
+	assert_int(PlatzwahlHafen.groesste_freie_mitte(alle)).is_equal(-1)
+
+
+# AC-4 Rückfall 1: Kollidiert die Marke in allen Sektoren, rückt sie auf der Winkelhalbierenden von Sektor 7 nach außen.
+func test_ac4_rueckfall_marke_rueckt_in_sektor_7_nach_aussen() -> void:
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	for s: int in [2, 5, 6, 7, 8, 9, 11]:
+		_sperren(e, s, _w.platz_abstand, _w.platz_abstand)
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_int(erg.marke_sektor).is_equal(7)
+	assert_str(String(erg.marke_rueckfall)).is_equal("aussen")
+	assert_float(erg.marke_abstand).is_greater(_w.platz_abstand)
+
+
+# AC-4 Rückfall 2: Scheitert das Rücken in Sektor 7, nimmt sie den nächstgrößeren routenfreien Sektor (Folge {2}).
+func test_ac4_rueckfall_naechstgroesserer_sektor() -> void:
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	for s: int in [2, 5, 6, 8, 9, 11]:
+		_sperren(e, s, _w.platz_abstand, _w.platz_abstand)
+	_sperren(e, 7, _w.platz_abstand, 200.0)
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_int(erg.marke_sektor).is_equal(2)
+	assert_str(String(erg.marke_rueckfall)).is_equal("naechster")
+
+
+# AC-4 Rückfall 3: Scheitert beides, steht die Marke im Sektor mit den wenigsten Kollisionen und entfällt nie.
+func test_ac4_rueckfall_wenigste_kollisionen() -> void:
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	for s: int in [5, 6, 8, 9]:
+		_sperren(e, s, _w.platz_abstand, _w.platz_abstand)
+	for s: int in [2, 7, 11]:
+		_sperren(e, s, _w.platz_abstand, 200.0)
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_str(String(erg.marke_rueckfall)).is_equal("wenigste")
+	assert_float(erg.marke_abstand).is_equal(_w.platz_abstand)
+	# Sektor 5: nur sein eigenes Hindernis; die Sektoren mit Strahl, Route oder zwei Hindernissen haben mehr.
+	assert_int(erg.marke_sektor).is_equal(5)
+
+
+# AC-4: Sind alle 12 Sektoren für den Namen kollidierend, wird er umgebrochen und erst dann gekürzt (protokolliert).
+func test_ac4_name_wird_umgebrochen_dann_gekuerzt() -> void:
+	var e: PlatzwahlHafen.Eingabe = _rotterdam(false)
+	e.name_breite = 400.0
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_str(String(erg.name_form)).is_equal("umbruch")
+	e.name_breite = 800.0
+	var haefen: Array[PlatzwahlHafen.Eingabe] = [e]
+	var lauf: Platzwahl = Platzwahl.lauf(haefen, _w)
+	assert_str(String(lauf.ergebnisse[3].name_form)).is_equal("gekuerzt")
+	assert_array(Array(lauf.gekuerzt)).is_equal([3])
+
+
+func _korridor_hafen(fremde_y: float, vorher: int) -> PlatzwahlHafen.Eingabe:
+	var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+	e.kennung = 9
+	e.ort = ORT
+	e.rand = BILD
+	e.eigene_routen.append(Vector2.RIGHT)
+	e.stufe_vorher = vorher
+	if not is_nan(fremde_y):
+		# Korridor: Mittelachse y = 409 von x 231 bis 301, halbe Breite 4.
+		e.fremde_strecken.append(PackedVector2Array([Vector2(225, fremde_y), Vector2(310, fremde_y)]))
+	return e
+
+
+# AC-5: Korridor berührt eine fremde Route → Stufe 2. Ohne die Route, frei nur ohne Puffer → Stufe 2 bleibt; mit Puffer
+# frei → Stufe 1 beim nächsten Lauf.
+func test_ac5_dichte_stufe_mit_hysterese() -> void:
+	var korridor_y: float = ORT.y + _w.korridor_achse
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, 0), _w).stufe).is_equal(2)
+	var knapp: float = korridor_y + _w.korridor_b * 0.5 + _w.dichte_puffer * 0.5
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(knapp, 0), _w).stufe).is_equal(1)
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(knapp, 2), _w).stufe).is_equal(2)
+	var weit: float = korridor_y + _w.korridor_b * 0.5 + _w.dichte_puffer + 2.0
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(weit, 2), _w).stufe).is_equal(1)
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(NAN, 2), _w).stufe).is_equal(1)
+
+
+# AC-5: Die Engpass-Marke im Korridor gibt ebenfalls Stufe 2.
+func test_ac5_marke_im_korridor_gibt_stufe_2() -> void:
+	var e: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+	var marke: Rect2 = Rect2(Vector2(260, 405), Vector2(8, 8))
+	assert_int(PlatzwahlHafen.dichte_stufe(e, _w, marke, true)).is_equal(2)
+
+
+# AC-5: Ohne Platz für Reihe und Reede ist die Stufe 3.
+func test_ac5_ohne_platz_fuer_reihe_und_reede_stufe_3() -> void:
+	var e: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+	e.rand = Rect2(ORT - Vector2(20, 20), Vector2(40, 40))
+	var erg: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+	assert_int(erg.reede_sektor).is_equal(-1)
+	assert_int(erg.stufe).is_equal(3)
+
+
+# AC-5: Die Stufe entsteht nur im Lauf; mit gleicher Geometrie und der eigenen Stufe als Eingabe bleibt sie gleich.
+func test_ac5_stufe_bleibt_ohne_geaenderte_geometrie() -> void:
+	var korridor_y: float = ORT.y + _w.korridor_achse
+	var erste: int = PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, 0), _w).stufe
+	assert_int(PlatzwahlHafen.rechnen(_korridor_hafen(korridor_y, erste), _w).stufe).is_equal(erste)
+
+
+# AC-16: Ohne Prognose und mit 3 bestätigten und 1 gewählten Bahn stehen Marke, Frachtpunkte und Name im selben Sektor.
+func test_ac16_bahnenband_haelt_die_sektoren() -> void:
+	var ohne: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	var mit: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	mit.bahnen = 4
+	var a: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(ohne, _w)
+	var b: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(mit, _w)
+	assert_int(b.marke_sektor).is_equal(a.marke_sektor)
+	assert_int(b.fracht_sektor).is_equal(a.fracht_sektor)
+	assert_int(b.name_sektor).is_equal(a.name_sektor)
+	# Frachtpunkte wählen immer einen Sektor, nie den einer Route.
+	assert_bool(ROUTEN.has(a.fracht_sektor)).is_false()
+
+
+# Ringstapel (Formel aus Story 003): Überlappen sie, zeigen beide Häfen einen Ring und die Ziffer.
+func test_ringstapel_ueberlappen_beide_einzeln() -> void:
+	var a: PlatzwahlHafen.Eingabe = _rotterdam(false)
+	var b: PlatzwahlHafen.Eingabe = _korridor_hafen(NAN, 0)
+	b.ort = ORT + Vector2(0, 39)
+	a.wendet_eigene_linie = true
+	var haefen: Array[PlatzwahlHafen.Eingabe] = [b, a]
+	var lauf: Platzwahl = Platzwahl.lauf(haefen, _w)
+	assert_bool(lauf.ergebnisse[3].ring_einzeln).is_true()
+	assert_bool(lauf.ergebnisse[9].ring_einzeln).is_true()
+	b.ort = ORT + Vector2(0, 41)
+	lauf = Platzwahl.lauf(haefen, _w)
+	assert_bool(lauf.ergebnisse[3].ring_einzeln).is_false()
+
+
+# ADR-0007 §6: feste Reihenfolge nach Kennung; Hafen für Hafen gerechnet gleicht dem Lauf am Stück.
+func test_lauf_am_stueck_gleich_hafen_fuer_hafen() -> void:
+	var a: PlatzwahlHafen.Eingabe = _rotterdam(true)
+	var b: PlatzwahlHafen.Eingabe = _korridor_hafen(ORT.y + 9.0, 0)
+	b.ort = Vector2(100, 700)
+	var haefen: Array[PlatzwahlHafen.Eingabe] = [b, a]
+	var folge: Array[PlatzwahlHafen.Eingabe] = Platzwahl.reihenfolge(haefen)
+	assert_int(folge[0].kennung).is_equal(3)
+	var lauf: Platzwahl = Platzwahl.lauf(haefen, _w)
+	for e: PlatzwahlHafen.Eingabe in folge:
+		var einzeln: PlatzwahlHafen.Ergebnis = PlatzwahlHafen.rechnen(e, _w)
+		var ganz: PlatzwahlHafen.Ergebnis = lauf.ergebnisse[e.kennung]
+		assert_array([einzeln.marke_sektor, einzeln.fracht_sektor, einzeln.name_sektor, einzeln.reede_sektor, einzeln.stufe]) \
+				.is_equal([ganz.marke_sektor, ganz.fracht_sektor, ganz.name_sektor, ganz.reede_sektor, ganz.stufe])

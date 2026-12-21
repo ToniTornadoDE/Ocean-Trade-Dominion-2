@@ -13,5 +13,18 @@
  "rumpf_l": 16,
  "rumpf_strich": 4,
  "heckwelle_l": 10,
- "heckwelle_ms": 1600
+ "heckwelle_ms": 1600,
+ "bahnenband": 14,
+ "vorzug_r": 24,
+ "dichte_puffer": 6,
+ "platz_rand": 12,
+ "platz_luft": 4,
+ "platz_abstand": 30,
+ "marke_mass": 16,
+ "fracht_b": 36,
+ "fracht_klein_b": 16,
+ "zeile_h": 12,
+ "korridor_start": 31,
+ "korridor_achse": 9,
+ "korridor_b": 8
 }
