@@ -129,6 +129,17 @@ const NACHWEIS_STELLSCHRAUBEN: Dictionary = {
 	&"gew_wt_pm": {ART: ART_ZAHL, EINHEIT: "Promille", SKALA: 1, MIN: 0, MAX: 2000},
 	&"nachweis_fenster_max": {ART: ART_ZAHL, EINHEIT: "Fenster", SKALA: 1, MIN: 7, MAX: 60},
 }
+## Klasse-B-Werte der Test-Messung (GDD `test-messung.md`, Regel 2 und Tuning Knobs, „Sichere Spanne“): `messung_aktiv` als
+## 0 oder 1, `besuche_max` und `eingriffe_max` 128 bis 2048, `builds_max` und `weltwechsel_max` 4 bis 64, `test_tage` 2 bis
+## 60. Eigene Gruppe (`messung`) mit eigenem Rückfall.
+const MESSUNG_STELLSCHRAUBEN: Dictionary = {
+	&"messung_aktiv": {ART: ART_ZAHL, EINHEIT: "Schalter", SKALA: 1, MIN: 0, MAX: 1},
+	&"besuche_max": {ART: ART_ZAHL, EINHEIT: "Sätze", SKALA: 1, MIN: 128, MAX: 2048},
+	&"eingriffe_max": {ART: ART_ZAHL, EINHEIT: "Sätze", SKALA: 1, MIN: 128, MAX: 2048},
+	&"builds_max": {ART: ART_ZAHL, EINHEIT: "Builds", SKALA: 1, MIN: 4, MAX: 64},
+	&"weltwechsel_max": {ART: ART_ZAHL, EINHEIT: "Wechsel", SKALA: 1, MIN: 4, MAX: 64},
+	&"test_tage": {ART: ART_ZAHL, EINHEIT: "Tage", SKALA: 1, MIN: 2, MAX: 60},
+}
 ## Invariante: `frachtberg_pm` ist höchstens so groß (Brennpunkte GDD Formulas `frachtberg_teu`, Ladeprüfung).
 const FRACHTBERG_PM_MAX: int = 2000
 ## Name der Invariante `brennpunkt_max` <= `engpass_max` im Protokoll.

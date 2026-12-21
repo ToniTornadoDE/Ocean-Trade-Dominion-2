@@ -41,6 +41,9 @@ var nachweis_schliesszeiten: NachweisSchliesszeiten = null
 ## Geltende übrige Klasse-B-Werte des Nachweises (Story nachweis/004): die der aktiven Datei, sonst die der Vorgaben. Der Host
 ## reicht sie mit den Schwellen der Prognose an den Nachweis. `null` wie [member brennpunkte_regeln].
 var nachweis_stellschrauben: NachweisStellschrauben = null
+## Geltende Klasse-B-Werte der Test-Messung (Story messung/002): die der aktiven Datei, sonst die der Vorgaben. `null` wie
+## [member brennpunkte_regeln].
+var messung_einstellungen: MessungEinstellungen = null
 ## Meldungen, die den Start nicht blockieren (Stufen 5 und 6).
 var protokoll: Array[Verstoss] = []
 

@@ -15,6 +15,7 @@ const GUELTIG: Dictionary = {
 	"stufe_gross_pm": "200", "ablage_max": "256", "abschluesse_max": "3",
 	"schliessen_halten_ms": "400", "schliessen_max_ms": ["1000", "1600"],
 	"ursache_min_pm": "200", "gew_wz_pm": "1000", "gew_wt_pm": "500", "nachweis_fenster_max": "21",
+	"messung_aktiv": "1", "besuche_max": "512", "eingriffe_max": "512", "builds_max": "16", "weltwechsel_max": "16", "test_tage": "14",
 }
 
 
