@@ -74,5 +74,5 @@ Messungen im Web-Build auf dem iPhone 18 Pro (Safari-Tab und Home-Screen-App): S
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-013-kredit-ablehnung-sicherung-stichtag.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-016-hafen-panel.md`, `production/epics/entscheidung/story-017-linien-panel.md`
+- Depends on: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-013-kredit-ablehnung-sicherung-stichtag.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-016-hafen-panel.md`, `production/epics/entscheidung/story-017-linien-panel.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md`, `production/epics/web-plattform/story-009-querformat.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None

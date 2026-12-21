@@ -1,12 +1,12 @@
 # Story 001: Leiste, Kartentreffer und Eingabesperre
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -34,9 +34,9 @@ Erste Story des Epics: Sie legt den Oberflächen-Knoten unter `src/anzeige/oberf
 
 *From GDD `design/gdd/entscheidungs-oberflaeche.md`, scoped to this story:*
 
-- [ ] **AC-9** (Regel 2) **GIVEN** `FAKE_LS` mit 3 gemeldeten Brennpunkten, davon 1 mit gesetzter Maßnahme, **WHEN** die Leiste gezeichnet wird, **THEN** steht links „2 Brennpunkte“ als Knochenweiß-Fläche, in der Mitte „Kontor“, rechts „Nah“. Mit 0 offenen steht „Brennpunkte“ als Umriss. Nach einem Tipp auf „Nah“ erhält `FAKE_KARTE` den Ruf Nah, und der Knopf zeigt „Welt“.
-- [ ] **AC-21** (Regel 17) **GIVEN** `FAKE_KARTE`, **WHEN** nacheinander Brennpunkt Rotterdam, Hafen Hamburg, eigene Linie Nord, fremde Linie und leer gemeldet werden, **THEN** öffnen Brennpunkt-Sheet (Ruf Fokus), Hafen-Panel (Ruf Hafenauswahl), Linien-Panel (Ruf Linienfilter), Infokarte ohne Knöpfe (kein Ruf), und zuletzt schließt der Stapel. Kein Treffer öffnet das Schiffs-Panel.
-- [ ] **AC-42** (Zustand Einstieg, Cross-Review W15) **GIVEN** `FAKE_19` meldet einen stehenden Schritt, **WHEN** auf Leiste, Hinweisband und ein offenes Sheet getippt wird, **THEN** öffnet 17 nichts, sendet kein Kommando und meldet keinen Treffer an `FAKE_KARTE`; ein Ruf „Hervorheben“ von `FAKE_19` wirkt, und der Querformat-Hinweis erscheint beim Drehen über allem.
+- [x] **AC-9** (Regel 2) **GIVEN** `FAKE_LS` mit 3 gemeldeten Brennpunkten, davon 1 mit gesetzter Maßnahme, **WHEN** die Leiste gezeichnet wird, **THEN** steht links „2 Brennpunkte“ als Knochenweiß-Fläche, in der Mitte „Kontor“, rechts „Nah“. Mit 0 offenen steht „Brennpunkte“ als Umriss. Nach einem Tipp auf „Nah“ erhält `FAKE_KARTE` den Ruf Nah, und der Knopf zeigt „Welt“.
+- [x] **AC-21** (Regel 17) **GIVEN** `FAKE_KARTE`, **WHEN** nacheinander Brennpunkt Rotterdam, Hafen Hamburg, eigene Linie Nord, fremde Linie und leer gemeldet werden, **THEN** öffnen Brennpunkt-Sheet (Ruf Fokus), Hafen-Panel (Ruf Hafenauswahl), Linien-Panel (Ruf Linienfilter), Infokarte ohne Knöpfe (kein Ruf), und zuletzt schließt der Stapel. Kein Treffer öffnet das Schiffs-Panel.
+- [x] **AC-42** (Zustand Einstieg, Cross-Review W15) **GIVEN** `FAKE_19` meldet einen stehenden Schritt, **WHEN** auf Leiste, Hinweisband und ein offenes Sheet getippt wird, **THEN** öffnet 17 nichts, sendet kein Kommando und meldet keinen Treffer an `FAKE_KARTE`; ein Ruf „Hervorheben“ von `FAKE_19` wirkt, und der Querformat-Hinweis erscheint beim Drehen über allem.
 
 ---
 
@@ -62,10 +62,17 @@ Erste Story des Epics: Sie legt den Oberflächen-Knoten unter `src/anzeige/oberf
 
 ## Files
 
-- `src/anzeige/oberflaeche/oberflaeche.gd`, `src/anzeige/oberflaeche/oberflaeche.tscn` (neu)
-- `src/anzeige/oberflaeche/leiste.gd` (neu), `src/anzeige/oberflaeche/eingabe_sperre.gd` (neu)
-- `tests/integration/entscheidungs_oberflaeche/leiste_treffer_sperre_test.gd` (neu)
-- `tests/unit/entscheidungs_oberflaeche/fakes/` (neu: `FAKE_LS`, `FAKE_KERN`, `FAKE_KARTE`, `FAKE_19`)
+- `src/anzeige/oberflaeche/oberflaeche.gd`
+- `src/anzeige/oberflaeche/oberflaeche.tscn`
+- `src/anzeige/oberflaeche/leiste.gd`
+- `src/anzeige/oberflaeche/eingabe_sperre.gd`
+- `tests/integration/entscheidungs_oberflaeche/leiste_treffer_sperre_test.gd`
+- `tests/unit/entscheidungs_oberflaeche/eo_eingabe_sperre_test.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_ls.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_kern.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_karte.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_19.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_prognose.gd`
 
 ---
 
@@ -80,7 +87,7 @@ Erste Story des Epics: Sie legt den Oberflächen-Knoten unter `src/anzeige/oberf
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/leiste_treffer_sperre_test.gd`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (2026-12-21)
 
 ---
 
@@ -88,3 +95,21 @@ Erste Story des Epics: Sie legt den Oberflächen-Knoten unter `src/anzeige/oberf
 
 - Depends on: None (Einstieg-Epic Complete; `FAKE_19` statt echtem Einstieg)
 - Unlocks: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md`
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 (AC-9, AC-21, AC-42) plus Manifest-Regel ein Snapshot je Bild und ADR-0008-Scan
+**Deviations**: ADVISORY: Host-Bindung fehlt (Oberfläche einhängen, `einrichten`, Brennpunkte-Quelle mit „Maßnahme gesetzt“, Textquelle); `eo_`-Texte fehlen noch in den Daten; kein Theme mit Knochenweiß (nur Theme-Varianten `EoPillePrimaer`/`EoPilleUmriss`). Review-Befund: `primaerknoepfe_gesperrt()` hat noch keinen Verbraucher in der Leiste (Journal-Sperre wirkt erst mit Story 005/009). `mouse_behavior_recursive`/`focus_behavior_recursive` stehen nicht in `docs/engine-reference/godot/` (per ClassDB in 4.7.2 geprüft).
+**Test Evidence**: `tests/integration/entscheidungs_oberflaeche/leiste_treffer_sperre_test.gd` und `tests/unit/entscheidungs_oberflaeche/eo_eingabe_sperre_test.gd`, grün im EO-Gesamtlauf 2026-12-21 (73 Tests, Exit 0)
+**Reviewed by**: Code-Review durch Reviewer-Agent (cavecrew-reviewer) 2026-12-21
+
+## Calls beyond the design
+- Treffer-Arten `kerbe`, `brennpunkt`, `hafen`, `eigene_linie`, `fremde_linie`, `leer`; Signal `treffer(art, kennungen: PackedInt64Array, bildpunkt)` mit der Karte-Session abgestimmt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Namen der Oberflächen als Konstanten in `oberflaeche.gd` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Brennpunkte-Quelle `func(snapshot) -> Array[bool]`, Zählung „offen“ in der EO · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Textquelle als `Callable` statt `tr()`; Schlüssel `eo_leiste_brennpunkte_n`, `eo_leiste_brennpunkte`, `eo_leiste_kontor`, `eo_leiste_nah`, `eo_leiste_welt` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Nah/Welt schaltet intern um, Rückfall auf Nah bei Besuchsbeginn nicht umgesetzt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Sperrvorrang Querformat > Einstieg > Journal > Lauf; Journal sperrt nur Primärknöpfe · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Ruf von 19 „Brennpunkt-Sheet öffnen“ wirkt trotz Sperre und ruft die Karte nicht · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Fünftes Fake `fake_prognose.gd` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

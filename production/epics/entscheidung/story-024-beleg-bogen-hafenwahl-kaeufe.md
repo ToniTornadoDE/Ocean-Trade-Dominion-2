@@ -76,5 +76,5 @@ Visuelle Belege des Abrechnungsbogens (Sign-off `art-director`), der Hafenwahl u
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-011-hafenwahl-linie-anlegen-schiffskauf.md`, `production/epics/entscheidung/story-014-abrechnungsbogen-und-kontor.md`; anderes Epic: `production/epics/karte/story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md`
+- Depends on: `production/epics/entscheidung/story-011-hafenwahl-linie-anlegen-schiffskauf.md`, `production/epics/entscheidung/story-014-abrechnungsbogen-und-kontor.md`; anderes Epic: `production/epics/karte/story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None

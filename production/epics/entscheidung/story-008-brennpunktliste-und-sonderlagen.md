@@ -1,7 +1,7 @@
 # Story 008: Brennpunktliste und Sonderlagen im Brennpunkt-Sheet
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -32,10 +32,10 @@ Die Brennpunktliste übernimmt eine neue Liste nur beim Öffnen, beim Schließen
 
 ## Acceptance Criteria
 
-- [ ] **AC-27** **GIVEN** offenes Sheet von `BM_R`, **WHEN** `FAKE_LS` den Brennpunkt entfernt, **THEN** steht „Hier klemmt nichts mehr.“, alle Felder, der Verweis und der Primärknopf sind gesperrt, der Lauf ist verworfen, und `FAKE_KARTE` erhält kein Ende des Fokus, bis der Spieler schließt.
-- [ ] **AC-43** **GIVEN** die offene Brennpunktliste, **WHEN** `FAKE_LS` einen neuen Brennpunkt meldet, **THEN** bleibt die Liste unverändert, bis sie neu geöffnet, ein Sheet geschlossen oder eine Maßnahme angenommen wird; danach steht er in der Reihenfolge von Brennpunkte und Maßnahmen (K8).
-- [ ] **Brennpunkte AC-34** (UI) **GIVEN** die Liste ist offen, **WHEN** per Test-Hook ein neuer Brennpunkt entsteht, **THEN** ändert sich die angezeigte Liste nicht. Sie aktualisiert sich erst beim Schließen eines Sheets, beim erneuten Öffnen oder nach einer angenommenen Maßnahme (`bm-liste-aktualisiert.png`).
-- [ ] **Brennpunkte AC-36** (UI) **GIVEN** das `Kern-Double` sichert mit 50 ms beziehungsweise 300 ms, und das `Prognose-Double` antwortet nach 200 ms, **WHEN** eine Maßnahme gewählt und bestätigt wird, **THEN** zeigt der Eintrag ab 150 ms „wird gerechnet“ ohne Spinner. „Wird gesichert“ erscheint bei 50 ms nie und bei 300 ms ab `sichern_verzug_ms` (100 ms). Der Knopf ist ab dem Tipp gesperrt. Nach der Annahme ist das Sheet offen, das Feld trägt „Maßnahme gesetzt“, und die Wahl ist aufgehoben. **GIVEN** das `Kern-Double` lehnt mit einem Grund ab, **THEN** steht der Grund als Satz am Eintrag, die Wahl bleibt, und kein Element bewegt sich (K1–K3; Entscheidungs-Oberfläche AC-16).
+- [x] **AC-27** **GIVEN** offenes Sheet von `BM_R`, **WHEN** `FAKE_LS` den Brennpunkt entfernt, **THEN** steht „Hier klemmt nichts mehr.“, alle Felder, der Verweis und der Primärknopf sind gesperrt, der Lauf ist verworfen, und `FAKE_KARTE` erhält kein Ende des Fokus, bis der Spieler schließt.
+- [x] **AC-43** **GIVEN** die offene Brennpunktliste, **WHEN** `FAKE_LS` einen neuen Brennpunkt meldet, **THEN** bleibt die Liste unverändert, bis sie neu geöffnet, ein Sheet geschlossen oder eine Maßnahme angenommen wird; danach steht er in der Reihenfolge von Brennpunkte und Maßnahmen (K8).
+- [x] **Brennpunkte AC-34** (UI) **GIVEN** die Liste ist offen, **WHEN** per Test-Hook ein neuer Brennpunkt entsteht, **THEN** ändert sich die angezeigte Liste nicht. Sie aktualisiert sich erst beim Schließen eines Sheets, beim erneuten Öffnen oder nach einer angenommenen Maßnahme (`bm-liste-aktualisiert.png`).
+- [x] **Brennpunkte AC-36** (UI) **GIVEN** das `Kern-Double` sichert mit 50 ms beziehungsweise 300 ms, und das `Prognose-Double` antwortet nach 200 ms, **WHEN** eine Maßnahme gewählt und bestätigt wird, **THEN** zeigt der Eintrag ab 150 ms „wird gerechnet“ ohne Spinner. „Wird gesichert“ erscheint bei 50 ms nie und bei 300 ms ab `sichern_verzug_ms` (100 ms). Der Knopf ist ab dem Tipp gesperrt. Nach der Annahme ist das Sheet offen, das Feld trägt „Maßnahme gesetzt“, und die Wahl ist aufgehoben. **GIVEN** das `Kern-Double` lehnt mit einem Grund ab, **THEN** steht der Grund als Satz am Eintrag, die Wahl bleibt, und kein Element bewegt sich (K1–K3; Entscheidungs-Oberfläche AC-16).
 
 ---
 
@@ -80,3 +80,20 @@ Die Brennpunktliste übernimmt eine neue Liste nur beim Öffnen, beim Schließen
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`
 - Unlocks: `production/epics/entscheidung/story-023-beleg-ruhe-sheet-klein-querformat.md`, `production/epics/entscheidung/story-025-beleg-brennpunkte-und-prognose.md`
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: AC-27, AC-43, Brennpunkte AC-34 und AC-36, TR-oberflaeche-002 mit Tests
+**Deviations**: ADVISORY: Nicht in `oberflaeche.gd` eingehängt (Quelle `BrennpunktListe` als neuer Parameter in `einrichten`; Einhängen mit Story 023). `KommandoWeg.snapshot(id)` ohne neuen Katalog (Nachzug Story 006). Erstes Bild ≤ 100 ms (TR-brennpunkte-009) misst Story 026.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/brennpunktliste_sheet_test.gd`, 16 Tests grün (2026-12-21)
+**Reviewed by**: self (Orchestrator), Bericht und Testlauf geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- Klassenname `EoBrennpunktliste` (Abgrenzung zu `BrennpunktListe` im System) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Gleicher Brennpunkt = gleiche Art, Hafen, Linie · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Unter „und N weitere“ gerutscht gilt als verschwunden (Designer-Bestätigung offen) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Platzhalter `{n}` in `bm_weitere`; Texteintrag `bm_*` fehlt (Story 023) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Sonderlage verwirft den Lauf mit `schliessen` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Zeitbasis „wird gerechnet“ nach Annahme = Tipp auf Bestätigen · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Verweise auch während des Journal-Wartens gesperrt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

@@ -1,0 +1,9 @@
+{
+	"saetze": {
+		"rahmen_ueberschritten": "Der Kreditrahmen reicht dafür nicht.",
+		"kasse_reicht_nicht": "Die Kasse reicht dafür nicht.",
+		"keine_schuld": "Es ist kein Kredit offen.",
+		"schuld_kleiner": "Der Betrag ist größer als der offene Kredit.",
+		"betrag_ungueltig": "Der Betrag muss größer als null sein."
+	}
+}

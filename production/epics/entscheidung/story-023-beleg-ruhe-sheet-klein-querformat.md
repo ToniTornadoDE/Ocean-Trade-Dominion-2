@@ -81,5 +81,5 @@ Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennp
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-002-formeln-leiste-und-daumenbereich.md`, `production/epics/entscheidung/story-003-formeln-sheet-lage-und-zuziehen.md`, `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md`
+- Depends on: `production/epics/entscheidung/story-002-formeln-leiste-und-daumenbereich.md`, `production/epics/entscheidung/story-003-formeln-sheet-lage-und-zuziehen.md`, `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md`, `production/epics/web-plattform/story-009-querformat.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None

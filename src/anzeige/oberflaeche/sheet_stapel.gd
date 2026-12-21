@@ -1,0 +1,97 @@
+## Sheet-Stapel der Entscheidungs-Oberfläche mit höchstens zwei Ebenen (EO Story 004; GDD Regeln 5, 6, 20;
+## ADR-0007 §1; TR-oberflaeche-006).
+##
+## Reiner Darstellungszustand. Jede Operation liefert die neue Oberkante: `sheet_oben` des obersten [Sheet] oder die
+## Bildhöhe H, wenn der Stapel leer ist (Regel 6). Melden an die Karte ist Sache von [Oberflaeche].
+class_name SheetStapel
+extends RefCounted
+
+var _masse: OberflaecheMasse
+var _bild: Dictionary
+var _kf_oben: float
+var _ebenen: Array[Sheet] = []
+
+
+## Neuer leerer Stapel; [param bild] hat `b`, `h`, `safe_o`, `safe_u`; [param kf_oben] ist die Oberkante der
+## Kartenfläche.
+func _init(masse: OberflaecheMasse, bild: Dictionary, kf_oben: float) -> void:
+	_masse = masse
+	_bild = bild
+	_kf_oben = kf_oben
+
+
+## Setzt Bild und Kartenoberkante neu (Drehen, Hinweisband) und liefert die Oberkante.
+func bild_setzen(bild: Dictionary, kf_oben: float) -> float:
+	_bild = bild
+	_kf_oben = kf_oben
+	return oberkante()
+
+
+## Öffnet [param sheet] als Ebene 1 und ersetzt den ganzen Stapel (Leiste, Kartentreffer, Folge; Regel 5).
+func oeffnen(sheet: Sheet) -> float:
+	sheet.ebene_2 = false
+	_ebenen = [sheet]
+	return oberkante()
+
+
+## Öffnet [param sheet] als Ebene 2 aus der obersten Ebene. Ist schon Ebene 2 offen, rückt der Stapel nach: die
+## bisherige Ebene 2 wird Ebene 1, die alte Ebene 1 schließt (Regel 5). Bei leerem Stapel wirkt es wie [method oeffnen].
+func aufsetzen(sheet: Sheet) -> float:
+	if _ebenen.is_empty():
+		return oeffnen(sheet)
+	if _ebenen.size() >= 2:
+		var neu_unten: Sheet = _ebenen[1]
+		neu_unten.ebene_2 = false
+		_ebenen = [neu_unten]
+	sheet.ebene_2 = true
+	_ebenen.append(sheet)
+	return oberkante()
+
+
+## „‹ Zurück“: schließt Ebene 2 und zeigt die Oberfläche, aus der sie geöffnet wurde. Ohne Ebene 2 bleibt der Stapel.
+func zurueck() -> float:
+	if _ebenen.size() >= 2:
+		_ebenen.pop_back()
+	return oberkante()
+
+
+## Schließt den ganzen Stapel; liefert H.
+func schliessen() -> float:
+	_ebenen.clear()
+	return oberkante()
+
+
+## Ersetzt die oberste Ebene durch [param sheet] auf derselben Ebene (etwa „Nach dem Schiffskauf“, Regel 8).
+func ersetzen(sheet: Sheet) -> float:
+	if _ebenen.is_empty():
+		return oeffnen(sheet)
+	sheet.ebene_2 = _ebenen.size() >= 2
+	_ebenen[_ebenen.size() - 1] = sheet
+	return oberkante()
+
+
+## `sheet_oben` des obersten Sheets; H bei leerem Stapel.
+func oberkante() -> float:
+	if _ebenen.is_empty():
+		return float(_bild["h"])
+	return _ebenen.back().oberkante(_masse, _bild, _kf_oben)
+
+
+## Das oberste Sheet; `null` bei leerem Stapel.
+func oben() -> Sheet:
+	return null if _ebenen.is_empty() else _ebenen.back()
+
+
+## Die Ebenen von unten (Ebene 1) nach oben.
+func ebenen() -> Array[Sheet]:
+	return _ebenen.duplicate()
+
+
+## Anzahl offener Ebenen (0 bis 2).
+func tiefe() -> int:
+	return _ebenen.size()
+
+
+## Ob der Stapel leer ist.
+func leer() -> bool:
+	return _ebenen.is_empty()

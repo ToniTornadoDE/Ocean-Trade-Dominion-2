@@ -1,7 +1,7 @@
 # Story 006: Kern nicht Live, neuer Besuch und Gründe der Fachsysteme
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S
@@ -32,14 +32,16 @@ Die Oberfläche liest `kern_status()`. Außerhalb von Live sind alle Primärknö
 
 ## Acceptance Criteria
 
-- [ ] **AC-17** (Regel 12) **GIVEN** eine Wahl im Linien-Panel und `FAKE_KERN` schaltet auf nicht Live, **WHEN** das Sheet gezeichnet wird, **THEN** trägt der Primärknopf „Netz holt auf“ und ist gesperrt; die Wahl bleibt, und die Prognose-Zeile zeigt „wird gerechnet“ (BP-OQ-11 b). Schaltet er zurück auf Live, ist der Knopf nach der erneuten Prüfung frei. Solange der Kern nicht Live ist, bleiben im Menü Spielstand „Neue Welt“ und „Ersetzen“ beim Import bedienbar (SZ2).
-- [ ] **AC-28** **GIVEN** eine Wahl im Brennpunkt-Sheet, **WHEN** ein neuer Besuch beginnt, **THEN** ist der Stapel geschlossen, `FAKE_KERN` hat kein Kommando erhalten, und nach dem Lauf öffnet die Folge ohne Wahl.
-- [ ] **Brennpunkte AC-26** (Anzeige-Teil) **GIVEN** der Kern ist in Nachholen, Pausiert beziehungsweise Zeitraffer, **WHEN** die Liste und ein Sheet gelesen werden, **THEN** sind beide lesbar, und „Maßnahme bestätigen“ ist mit dem Grund „Netz holt auf“ gesperrt. Kein Kommando erreicht den Kern.
-- [ ] **Brennpunkte AC-8** (Anzeige-Teil) **GIVEN** `SR-Double` lehnt mit `zu_wenig_schiffe` und `LT-Double` mit `takt_unveraendert` ab, **WHEN** die Maßnahmen bestätigt werden, **THEN** zeigt das Sheet genau diese Gründe ohne eigenen Zusatzgrund.
+- [x] **AC-17** (Regel 12) **GIVEN** eine Wahl im Linien-Panel und `FAKE_KERN` schaltet auf nicht Live, **WHEN** das Sheet gezeichnet wird, **THEN** trägt der Primärknopf „Netz holt auf“ und ist gesperrt; die Wahl bleibt, und die Prognose-Zeile zeigt „wird gerechnet“ (BP-OQ-11 b). Schaltet er zurück auf Live, ist der Knopf nach der erneuten Prüfung frei. Solange der Kern nicht Live ist, bleiben im Menü Spielstand „Neue Welt“ und „Ersetzen“ beim Import bedienbar (SZ2).
+- [x] **AC-28** **GIVEN** eine Wahl im Brennpunkt-Sheet, **WHEN** ein neuer Besuch beginnt, **THEN** ist der Stapel geschlossen, `FAKE_KERN` hat kein Kommando erhalten, und nach dem Lauf öffnet die Folge ohne Wahl.
+- [x] **Brennpunkte AC-26** (Anzeige-Teil) **GIVEN** der Kern ist in Nachholen, Pausiert beziehungsweise Zeitraffer, **WHEN** die Liste und ein Sheet gelesen werden, **THEN** sind beide lesbar, und „Maßnahme bestätigen“ ist mit dem Grund „Netz holt auf“ gesperrt. Kein Kommando erreicht den Kern.
+- [x] **Brennpunkte AC-8** (Anzeige-Teil) **GIVEN** `SR-Double` lehnt mit `zu_wenig_schiffe` und `LT-Double` mit `takt_unveraendert` ab, **WHEN** die Maßnahmen bestätigt werden, **THEN** zeigt das Sheet genau diese Gründe ohne eigenen Zusatzgrund.
 
 ---
 
 ## Implementation Notes
+
+- Nachzug aus Story 005 (2026-12-21): `KommandoWeg` je Sheet in `oberflaeche.gd` einhängen (Einhängepunkte in `kommando_weg.gd`), und während des Wartens Griff und Kartentreffer über `KommandoWeg.nimmt_eingabe()` sperren (Regel 11 „keine Eingabe“; `EingabeSperre` JOURNAL sperrt nur Primärknöpfe).
 
 - Zustandswechsel des Kerns lösen erneutes `kommando_pruefen` aus (über `KommandoWeg` aus Story 005).
 - „Neuer Besuch“ erkennt die Oberfläche am Beginn des Laufs (Meldung von 16, Story 010); Stapel schließen, Wahl verwerfen.
@@ -80,3 +82,20 @@ Die Oberfläche liest `kern_status()`. Außerhalb von Live sind alle Primärknö
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`
 - Unlocks: None
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: AC-17, AC-28, Brennpunkte AC-8 und AC-26 mit Tests; dazu Nachzug 005 (Regel 11), Einhängen des Streifens 009 (Regel 5, Regel 20, Z1) und `KommandoWeg.snapshot(id, kandidaten)`
+**Deviations**: ADVISORY: Host ruft `neuer_besuch()` noch nicht (Story 010). „Neue Welt“/„Ersetzen“ nur über freie Sperre und FREI-Knopf geprüft, Menü nicht aufgebaut. Beim Zeitraffer kein „Netz holt auf“-Text, Sperre über LAUF. Ein zusätzliches `oberflaeche_gewechselt` beim Abbruch eines Streifens im Schließen (harmlos).
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/nicht_live_und_besuch_test.gd`, 23 Fälle grün; EO-Gesamtlauf 233 grün (2026-12-21)
+**Reviewed by**: self (Orchestrator), Bericht und Testlauf geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- `GRUND_NICHT_LIVE` = `KernZustand.GRUND_NICHT_LIVE`, Satz über `bm_nicht_live`; kein neuer Pflichtschlüssel · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Andere Ablehnungsgründe als Textschlüssel, bis der Host `grund_texte_setzen` ruft · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `senden()` lehnt außerhalb von Live selbst ab, ohne Port · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Tippen und Wählen bleiben außerhalb von Live möglich · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `neuer_besuch()` wirkt auch unter Sperre und beim Warten · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Weg je Sheet erst beim ersten Abruf angelegt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `snapshot(id, kandidaten)`: Wahl folgt gleichem Kommando (Besitzer, Art, Nutzdaten) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

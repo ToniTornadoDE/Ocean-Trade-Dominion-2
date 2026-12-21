@@ -76,5 +76,5 @@ Retained Screenshots der Brennpunkt-Oberflächen im Web-Build: Liste, Sheet mit 
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-017-linien-panel.md`
+- Depends on: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-017-linien-panel.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-005-safe-area.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: None

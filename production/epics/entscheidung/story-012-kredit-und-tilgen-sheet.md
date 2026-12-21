@@ -1,7 +1,7 @@
 # Story 012: Kredit- und Tilgen-Sheet mit Stufen-Chips, keine Tastatur
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -79,3 +79,10 @@ Beträge wählt der Spieler nur über vier Stufen-Chips. Kredit- und Tilgen-Shee
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-009-bestaetigungsstreifen-und-folgen.md`
 - Unlocks: `production/epics/entscheidung/story-013-kredit-ablehnung-sicherung-stichtag.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/stufen_chips.gd`, `kredit_sheet.gd`, `assets/data/darstellung/kredit_sheet.json`, `tests/unit/entscheidungs_oberflaeche/kredit_tilgen_sheet_test.gd` (13 Tests grün); EO-Gesamtlauf 262 grün.
+- **Offen, blockiert:** Screenshots `eo-kredit.png`, `eo-tilgen.png` (Rendern hängt, siehe Story 016).
+- Offen: Einhängen der Arten `KREDIT`/`TILGEN` in `oberflaeche.gd`; Wortlaute brauchen Freigabe ux-designer; Stufen rechnet die Oberfläche selbst (besser: Lesesicht-Funktion im Epic Wirtschaft).
+- Eigene Entscheidungen: freier Rahmen `max(0, rahmen − schuld)`; jede Stufe ein Kandidat des `KommandoWeg` (gesperrter Chip = abgelehntes Feld, deckt KZ2); Maße aus `darstellung.json`, `chip_luecke` 8; Stufen-Feld als ein Sheet-Feld.

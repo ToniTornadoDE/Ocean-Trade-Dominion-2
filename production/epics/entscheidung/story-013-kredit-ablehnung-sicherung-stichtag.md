@@ -1,7 +1,7 @@
 # Story 013: Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -78,3 +78,11 @@ Die Sonderlagen der Kredit-Sheets: Ablehnungstexte von Wirtschaft am Sheet, Anze
 
 - Depends on: `production/epics/entscheidung/story-012-kredit-und-tilgen-sheet.md`
 - Unlocks: None
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/kredit_sheet_sonderlagen.gd` (Unterklasse `KreditSheetSonderlagen extends KreditSheet`, weil `kredit_sheet.gd` während paralleler Arbeit gesperrt war), `assets/data/darstellung/kredit_gruende.json`, `tests/unit/entscheidungs_oberflaeche/kredit_sonderlagen_test.gd` (11 Tests grün); EO-Gesamtlauf 284 grün.
+- **Offen, blockiert:** Screenshots `eo-kredit-ablehnung-[grund].png`, `eo-kredit-wird-gesichert.png` (Rendern hängt, siehe Story 016).
+- **Technische Schuld:** Die Unterklasse greift auf private Felder der Basis zu (`_lage`, `_kandidaten`, `_chips`, `_weg`, `_modus`, `_werte`, `_zeigen()`) und auf die Kinder-Reihenfolge von `_aufbauen`. Vor dem Einhängen in `kredit_sheet.gd` zusammenführen.
+- Offen: Einhängen (`KreditSheetSonderlagen` statt `KreditSheet`, `lage_melden` je Snapshot, Gründe-Quelle über `grund_texte_setzen`); Sätze gehören eigentlich Wirtschaft (`kredit_gruende.json` als Übergang).
+- Eigene Entscheidungen: Satz am Primärknopf über `knopf_text()`; Kasse nicht im Sheet, Tests prüfen Lage und Betrag; nicht mehr angebotene Stufe wird verworfen.

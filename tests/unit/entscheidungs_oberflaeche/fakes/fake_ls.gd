@@ -1,0 +1,67 @@
+## `FAKE_LS` (GDD Entscheidungs-Oberfläche, Acceptance Criteria, Fixtures): Fake-Lesesichten je Fachsystem, die Tests direkt
+## setzen; kein Simulationskern. Jeder Aufruf von [method snapshot] liefert einen neuen [EoFakeLs.FakeSnapshot] mit streng
+## steigender Kennung, in den der aktuelle Stand der gesetzten Sichten kopiert wird. Spätere Stories ergänzen hier weitere
+## Sichten (Linien, Häfen, Konto, Prognose …) nach demselben Muster: Feld am Fake, Kopie im Snapshot, statische Lesefunktion.
+class_name EoFakeLs
+extends LesesichtPort
+
+## Unveränderlicher Stand eines Bildes mit den Sichten zum Zeitpunkt von [method EoFakeLs.snapshot].
+class FakeSnapshot extends Snapshot:
+	## Je gemeldetem Brennpunkt: Maßnahme gesetzt.
+	var brennpunkte_gesetzt: Array[bool] = []
+
+## Je gemeldetem Brennpunkt der Lesesicht von Brennpunkte und Maßnahmen, ob seine Maßnahme gesetzt ist.
+var brennpunkte_gesetzt: Array[bool] = []
+## Liefert [method kern_status]; ohne `FAKE_KERN` gilt Live.
+var kern: EoFakeKern = null
+## Zahl der Aufrufe von [method snapshot].
+var aufrufe: int = 0
+
+
+## Quelle der Brennpunkte für [method Oberflaeche.einrichten]: liest nur aus [param snapshot].
+static func brennpunkte_lesen(snapshot: Snapshot) -> Array[bool]:
+	return (snapshot as FakeSnapshot).brennpunkte_gesetzt.duplicate()
+
+
+func snapshot() -> Snapshot:
+	aufrufe += 1
+	var s: FakeSnapshot = FakeSnapshot.new()
+	s.snapshot_id = aufrufe
+	s.brennpunkte_gesetzt = brennpunkte_gesetzt.duplicate()
+	return s
+
+
+func kern_status() -> KernStatus:
+	if kern != null:
+		return kern.kern_status()
+	var status: KernStatus = KernStatus.new()
+	status.zustand = KernZustand.LIVE
+	return status
+
+
+func log_lesen(_ab_index: int, _max_n: int) -> Array[LogEintrag]:
+	return []
+
+
+## Logbuch-Zusammenfassungen (ADR-0007 §3a): die EO liest sie nicht; das Double liefert leer.
+func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+	return PackedInt64Array()
+
+
+## Ende der Zusammenfassungen; die EO liest es nicht.
+func zusammenfassungen_ende() -> int:
+	return 0
+
+
+## Verworfene Zusammenfassungen; die EO liest sie nicht.
+func zusammenfassungen_verworfen() -> int:
+	return 0
+
+
+## Antwort auf [method verdraengt_bei_naechstem_eingriff]: Beginn `t_z` des verdrängten Fensters in Spielsekunden, -1 ohne
+## (ergänzt von EO Story 009, TR-nachweis-017).
+var verdraengt_s: int = -1
+
+
+func verdraengt_bei_naechstem_eingriff() -> int:
+	return verdraengt_s

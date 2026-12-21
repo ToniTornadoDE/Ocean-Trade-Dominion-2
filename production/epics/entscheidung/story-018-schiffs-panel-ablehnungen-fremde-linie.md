@@ -1,7 +1,7 @@
 # Story 018: Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -79,3 +79,11 @@ Das Schiffs-Panel (Ebene 2, keine Kommandos, nur „Zur Linie“), die Ablehnung
 
 - Depends on: `production/epics/entscheidung/story-017-linien-panel.md`
 - Unlocks: `production/epics/karte/story-016-beleg-ruhebild-und-fokus.md` (KI AC-47, Teil Infokarte)
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/schiffs_panel.gd`, `infokarte_fremde_linie.gd`, `assets/data/darstellung/schiffs_panel.json`, `tests/unit/entscheidungs_oberflaeche/schiffs_panel_test.gd` (14 Tests grün); EO-Gesamtlauf 298 grün.
+- **Offen, blockiert:** Screenshots `sr-ablehnung-[grund].png`, `sr-schiffs-panel-[fall].png`, `ki-reederei-infokarte-[datum].png` (Rendern hängt, siehe Story 016); Playwright-Zählung der Rolle `button` (KI AC-47) mit karte/016.
+- Offen: Einhängen (Schiffs-Panel als Ebene 2 aus Linien-Panel und Hafen-Panel; Infokarte bei Treffer `fremde_linie`; Gründe-Quelle über `grund_texte_setzen`); Leser auf Schiffe/Reisen, KI-Reederei, Liniennetz; Schiffsliste im Hafen-Panel braucht ein Signal (Story 016); Knochenweiß am „Setzen“-Knopf kommt nur aus dem Theme.
+- AC-56 „Karte/P unverändert“ auf Unit-Ebene schwach (Panel kennt die Karte nicht); Beleg über Screenshots.
+- Eigene Entscheidungen: „Ankunft in unter 1 h“; zwei Vorschau-Fälle ergänzt; `ANKUNFT_KEINE = -1` lokal; Trenner „ – “; Infokarte „Takt {h} h“/„{n} Schiffe“; unzugeteiltes Schiff ohne Ladungszeile.

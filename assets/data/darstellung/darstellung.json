@@ -1,0 +1,24 @@
+{
+ "textgroesse_stufen": [100, 115, 130, 150, 175, 200],
+ "feld_h": 80,
+ "feldname_h": 18,
+ "segment_h": 44,
+ "chip_h": 52,
+ "chip_luecke": 4,
+ "lesezeile_h": 18,
+ "schrift_feld": 15,
+ "schrift_nebentext": 13,
+ "schrift": "#ECE4D4",
+ "kante": "#648084",
+ "gewaehlt_grund": "#ECE4D4",
+ "gewaehlt_schrift": "#0C3440",
+ "texte": {
+  "bewegung": "Bewegung reduzieren",
+  "textgroesse": "Textgröße",
+  "system": "System",
+  "an": "An",
+  "aus": "Aus",
+  "nur_geraet": "Gilt nur auf diesem Gerät.",
+  "nur_bis_neuladen": "Gilt nur bis zum Neuladen."
+ }
+}

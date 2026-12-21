@@ -1,0 +1,44 @@
+{
+ "reiter_h": 56,
+ "reiter": [
+  {"fach": "am_kai", "name": "Am Kai", "wahlen": ["zuerst_da", "dichter_takt", "wenig_arbeit"]},
+  {"fach": "beim_laden", "name": "Beim Laden", "wahlen": ["aelteste", "direkt", "wertvoll"]},
+  {"fach": "bei_stau", "name": "Bei Stau", "wahlen": ["voll_laden", "kurz_laden"]}
+ ],
+ "texte": {
+  "eg_titel": "Grundsätze der Reederei",
+  "eg_gilt_jetzt": "gilt jetzt",
+  "eg_gilt_ab": "Gilt ab der nächsten Zuweisung.",
+  "eg_feste_regeln": "Feste Regeln: Umsteige-Bremse und Alterssicherung gelten immer.",
+  "eg_knopf": "Grundsatz setzen"
+ },
+ "wahl_namen": {
+  "zuerst_da": "Wer zuerst kommt",
+  "dichter_takt": "Dichter Takt zuerst",
+  "wenig_arbeit": "Wenig Arbeit zuerst",
+  "aelteste": "Älteste zuerst",
+  "direkt": "Direkte Fracht zuerst",
+  "wertvoll": "Wertvolle Fracht zuerst",
+  "voll_laden": "Voll laden",
+  "kurz_laden": "Kurz laden"
+ },
+ "wahl_folgen": {
+  "zuerst_da": "Schiffe gehen in der Reihenfolge ihrer Ankunft an den Kai.",
+  "dichter_takt": "Linien mit kürzerem Takt gehen vor. Andere Linien warten länger.",
+  "wenig_arbeit": "Schiffe mit wenig Ladung zum Löschen gehen vor. Volle warten länger.",
+  "aelteste": "Die Fracht, die am längsten wartet, fährt zuerst.",
+  "direkt": "Fracht ohne Umstieg fährt vor Umsteigern.",
+  "wertvoll": "Fracht mit weitem Ziel fährt zuerst.",
+  "voll_laden": "Schiffe laden immer bis zur vollen Kapazität.",
+  "kurz_laden": "Warten weitere Schiffe, lädt ein Schiff höchstens {n} TEU und macht schneller Platz."
+ },
+ "ablehnungen": {
+  "fach_unbekannt": "Diese Einstellung gibt es nicht.",
+  "wahl_unbekannt": "Diese Einstellung gibt es nicht.",
+  "wahl_unveraendert": "Dieser Grundsatz gilt schon.",
+  "hafen_unbekannt": "Diesen Hafen gibt es nicht.",
+  "kais_ungueltig": "Ein Hafen hat 1 bis {n} Kais.",
+  "kais_unveraendert": "Der Hafen hat schon {n} Kais.",
+  "kais_unveraendert_1": "Der Hafen hat schon 1 Kai."
+ }
+}

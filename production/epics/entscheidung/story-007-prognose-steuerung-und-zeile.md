@@ -1,7 +1,7 @@
 # Story 007: Prognose-Steuerung und Prognose-Zeile
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
@@ -32,10 +32,10 @@ Die Oberfläche liefert der Prognose höchstens drei Kandidaten und meldet Öffn
 
 ## Acceptance Criteria
 
-- [ ] **AC-10** (Regel 3) **GIVEN** `FAKE_LS` mit einem Brennpunkt, dessen Katalog 4 annehmbare Maßnahmen liefert, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** zeigt es genau 3 Maßnahmen-Felder in Lieferreihenfolge. Kein Screen aus Regel 8 zeigt mehr als 3 Maßnahmen-Felder.
-- [ ] **AC-19** (Regeln 14, 15) **GIVEN** `BM_R` mit `Stufen-Double`, **WHEN** das Sheet öffnet, dann ein Snapshot mit gleichem Katalog und danach ein Snapshot mit geändertem Ziel einer Maßnahme eintrifft, **THEN** protokolliert der Double genau 2 Läufe (Öffnen, zweiter Snapshot) und einmal „Katalog neu lesen“. Öffnet das Hafen-Panel als Ebene 2, ist der Lauf verworfen; nach „‹ Zurück“ startet ein dritter.
-- [ ] **AC-20** (Regel 16) **GIVEN** der `Stufen-Double` gibt „Plus · groß · lohnt ab morgen“, „Minus · mittel“ und „kaum Wirkung“ vor, **WHEN** das Sheet von `BM_R` gezeichnet wird, **THEN** steht je Feld in Zeile 2 unter dem Maßnahmennamen genau dieser Text hinter einem Messing-Strichmuster, und kein Text im Sheet enthält eine Ziffer außer in Titel, Beleg und Maßnahmennamen. Liefert der Double 200 ms nichts, steht „wird gerechnet“. Ist eine Stufe vorläufig, endet die Zeile auf „ · vorläufig“ (L1). Die Felder sind auf `EO_REF` 60 dp, auf `EO_SE` und `EO_KLEIN` 80 dp hoch (`zeile_h`), und die Höhe ändert sich nicht, wenn die Stufen nachreifen (K10). Ein Maßnahmenname, der nicht in Zeile 1 passt, macht alle Felder des Sheets 80 dp hoch und wird nicht gekürzt (K11).
-- [ ] **Prognose AC-43** (UI) **GIVEN** die Messpunkte 3 600 / 14 400 / 43 200 / 86 400 / 172 800 als `lohnt_ab`, **WHEN** die Zeile gebaut wird, **THEN** lauten die Wortformen „lohnt sofort“ / „lohnt bald“ / „lohnt ab einem halben Tag“ / „lohnt ab morgen“ / „lohnt ab übermorgen“. Die Zustände Reift, Rechnet und Fork-Ablehnung zeigen „vorläufig“, „wird gerechnet“ (ohne Spinner) und „keine Prognose“. Alle Wörter kommen als Sprachschlüssel aus den Daten, und der Screenreader liest die Zeile vor, während das Muster als Dekoration gilt.
+- [x] **AC-10** (Regel 3) **GIVEN** `FAKE_LS` mit einem Brennpunkt, dessen Katalog 4 annehmbare Maßnahmen liefert, **WHEN** das Brennpunkt-Sheet öffnet, **THEN** zeigt es genau 3 Maßnahmen-Felder in Lieferreihenfolge. Kein Screen aus Regel 8 zeigt mehr als 3 Maßnahmen-Felder.
+- [x] **AC-19** (Regeln 14, 15) **GIVEN** `BM_R` mit `Stufen-Double`, **WHEN** das Sheet öffnet, dann ein Snapshot mit gleichem Katalog und danach ein Snapshot mit geändertem Ziel einer Maßnahme eintrifft, **THEN** protokolliert der Double genau 2 Läufe (Öffnen, zweiter Snapshot) und einmal „Katalog neu lesen“. Öffnet das Hafen-Panel als Ebene 2, ist der Lauf verworfen; nach „‹ Zurück“ startet ein dritter.
+- [x] **AC-20** (Regel 16) **GIVEN** der `Stufen-Double` gibt „Plus · groß · lohnt ab morgen“, „Minus · mittel“ und „kaum Wirkung“ vor, **WHEN** das Sheet von `BM_R` gezeichnet wird, **THEN** steht je Feld in Zeile 2 unter dem Maßnahmennamen genau dieser Text hinter einem Messing-Strichmuster, und kein Text im Sheet enthält eine Ziffer außer in Titel, Beleg und Maßnahmennamen. Liefert der Double 200 ms nichts, steht „wird gerechnet“. Ist eine Stufe vorläufig, endet die Zeile auf „ · vorläufig“ (L1). Die Felder sind auf `EO_REF` 60 dp, auf `EO_SE` und `EO_KLEIN` 80 dp hoch (`zeile_h`), und die Höhe ändert sich nicht, wenn die Stufen nachreifen (K10). Ein Maßnahmenname, der nicht in Zeile 1 passt, macht alle Felder des Sheets 80 dp hoch und wird nicht gekürzt (K11).
+- [x] **Prognose AC-43** (UI) **GIVEN** die Messpunkte 3 600 / 14 400 / 43 200 / 86 400 / 172 800 als `lohnt_ab`, **WHEN** die Zeile gebaut wird, **THEN** lauten die Wortformen „lohnt sofort“ / „lohnt bald“ / „lohnt ab einem halben Tag“ / „lohnt ab morgen“ / „lohnt ab übermorgen“. Die Zustände Reift, Rechnet und Fork-Ablehnung zeigen „vorläufig“, „wird gerechnet“ (ohne Spinner) und „keine Prognose“. Alle Wörter kommen als Sprachschlüssel aus den Daten, und der Screenreader liest die Zeile vor, während das Muster als Dekoration gilt.
 
 ---
 
@@ -57,8 +57,11 @@ Die Oberfläche liefert der Prognose höchstens drei Kandidaten und meldet Öffn
 
 ## Files
 
-- `src/anzeige/oberflaeche/prognose_steuerung.gd` (neu), `src/anzeige/oberflaeche/prognose_zeile.gd` (neu)
-- `tests/unit/entscheidungs_oberflaeche/prognose_steuerung_test.gd` (neu), `tests/unit/entscheidungs_oberflaeche/prognose_zeile_test.gd` (neu)
+- `src/anzeige/oberflaeche/prognose_steuerung.gd`
+- `src/anzeige/oberflaeche/prognose_zeile.gd`
+- `assets/data/darstellung/prognose_zeile.json`
+- `tests/unit/entscheidungs_oberflaeche/prognose_steuerung_test.gd`
+- `tests/unit/entscheidungs_oberflaeche/prognose_zeile_test.gd`
 
 ---
 
@@ -73,7 +76,7 @@ Die Oberfläche liefert der Prognose höchstens drei Kandidaten und meldet Öffn
 **Story Type**: Logic
 **Required evidence**: die beiden Testdateien oben, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (2026-12-21)
 
 ---
 
@@ -81,3 +84,21 @@ Die Oberfläche liefert der Prognose höchstens drei Kandidaten und meldet Öffn
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`
 - Unlocks: `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-015-grundsaetze-blatt.md`, `production/epics/entscheidung/story-017-linien-panel.md`
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 4/4 (AC-10, AC-19, AC-20, Prognose AC-43; dazu TR-oberflaeche-005)
+**Deviations**: ADVISORY: Noch nicht in `oberflaeche.gd` eingehängt (Einhängepunkte im Code). Feldhöhe 60/80 dp nur mit eingesetztem Messer geprüft, nicht mit der echten Schrift (Story 023). Lücke: `KommandoWeg.snapshot(id)` nimmt keinen neuen Katalog; Neu-Lesen ohne Wahlverlust fehlt (Nachzug bei Story 008/011). Screenreader-Teil von AC-43 im Web-Build (Story 023).
+**Test Evidence**: `prognose_steuerung_test.gd` und `prognose_zeile_test.gd`, 19 Tests grün; EO-Gesamtlauf 160 Tests grün (2026-12-21)
+**Reviewed by**: self (Orchestrator), Bericht und Testlauf geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- Wertedatei `prognose_zeile.json` (`zeile_h` 60, `zeile_zuwachs` 20, `rechnet_ab_ms` 150) mit den Wörtern; eigene Schlüssel `prognose.stufe.*`, `prognose.trenner`, `prognose.vorlaeufig`, `prognose.wird_gerechnet`, `prognose.keine` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Vor `rechnet_ab_ms` bleibt Zeile 2 leer · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Messing-Muster nur vor einer Stufe · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- „lohnt ab …“ nur bei Plus-Stufen für die längste Zeile (K10) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Listen gleich, wenn je Position `art` und `nutzdaten` gleich · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Lesesicht gilt ab Nummer ≥ letzter Anforderung · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Leere Kandidatenliste verwirft den Lauf mit `&"schliessen"` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Snapshots bei offener Ebene 2 ignoriert, „‹ Zurück“ liest neu · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

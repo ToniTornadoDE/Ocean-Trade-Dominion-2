@@ -1,0 +1,142 @@
+## Story 016 Hafen-Panel: Engpass AC-41, Fracht AC-65, AC-66 (Texte und Knoten; Screenshots in der Belegszene
+## `tests/web/hafen_panel_szene.gd`).
+extends GdUnitTestSuite
+
+const Lagen: GDScript = preload("res://tests/unit/entscheidungs_oberflaeche/fixtures/hafen_panel_lagen.gd")
+
+
+func _panel(d: HafenPanel.Daten) -> HafenPanel:
+	var p: HafenPanel = auto_free(HafenPanel.new(Lagen.werte(), Lagen.texte()))
+	p.zeigen(d)
+	return p
+
+
+func _text(p: HafenPanel, pfad: String) -> String:
+	var l: Label = p.get_node_or_null(pfad) as Label
+	return l.text if l != null else "<fehlt: %s>" % pfad
+
+
+# --- Engpass AC-41 ---
+
+func test_hafen_panel_ac41_lage_ac25_zeigt_kai_abschnitt() -> void:
+	var p: HafenPanel = _panel(Lagen.ac25())
+	assert_str(_text(p, "Titel")).is_equal("Hafen 3 · Kai und Umstieg")
+	assert_str(_text(p, "KaiZeile")).is_equal("Kais: 1, belegt 1")
+	assert_str(_text(p, "LastZeile")).is_equal("Kai-Last 18 %")
+	assert_str(_text(p, "WartenZeile")).is_equal("Warten auf Kai: 2 Schiffe")
+	assert_str(_text(p, "Schiff0")).is_equal("Feeder · Linie Z · wartet seit mindestens 6 h, geht vor")
+	assert_str(_text(p, "Schiff1")).is_equal("Feeder · Linie Y")
+	assert_str(_text(p, "StauZeile")).is_equal("Stau seit 9 h")
+	assert_str(_text(p, "UmsteigerZeile")).is_equal("Umsteiger gebremst: 780 von 600 TEU")
+
+
+func test_hafen_panel_ac41_kais_noetig_gleich_kais_ruhig_zeile_entfaellt() -> void:
+	var p: HafenPanel = _panel(Lagen.ac25())
+	assert_object(p.get_node_or_null("RuhigZeile")).is_null()
+
+
+func test_hafen_panel_ac41_1067_promille_zeigt_107_prozent_und_zwei_kais() -> void:
+	var d: HafenPanel.Daten = Lagen.ac25()
+	d.kai_last_pm = 1067
+	d.kais_noetig = 2
+	var p: HafenPanel = _panel(d)
+	assert_str(_text(p, "LastZeile")).is_equal("Kai-Last 107 %")
+	assert_str(_text(p, "RuhigZeile")).is_equal("Für ruhigen Betrieb: 2 Kais")
+
+
+func test_hafen_panel_ac41_stau_3599_s_zeigt_unter_1_h() -> void:
+	var d: HafenPanel.Daten = Lagen.ac25()
+	d.jetzt = d.stau_seit + 3599
+	assert_str(_text(_panel(d), "StauZeile")).is_equal("Stau seit unter 1 h")
+
+
+func test_hafen_panel_ac41_stau_5400_s_rundet_auf_2_h() -> void:
+	var d: HafenPanel.Daten = Lagen.ac25()
+	d.jetzt = d.stau_seit + 5400
+	assert_str(_text(_panel(d), "StauZeile")).is_equal("Stau seit 2 h")
+
+
+func test_hafen_panel_ac41_ohne_eigene_linie_und_ohne_stau_entfallen_zeilen() -> void:
+	var d: HafenPanel.Daten = Lagen.ac25()
+	d.eigene_linie = false
+	d.stau = false
+	d.gruende = []
+	d.warteschlange = []
+	d.bremse_greift = false
+	d.wartend_b = 240
+	var p: HafenPanel = _panel(d)
+	assert_object(p.get_node_or_null("LastZeile")).is_null()
+	assert_object(p.get_node_or_null("StauZeile")).is_null()
+	assert_object(p.get_node_or_null("WartenZeile")).is_null()
+	assert_str(_text(p, "Titel")).is_equal("Hafen 3")
+	assert_str(_text(p, "UmsteigerZeile")).is_equal("Eigene Umsteiger hier: 240 von 600 TEU")
+
+
+# --- Fracht AC-65 ---
+
+func test_hafen_panel_ac65_kopf_zeigt_410_und_teile_120_240_50() -> void:
+	var p: HafenPanel = _panel(Lagen.ac65())
+	assert_str(_text(p, "Gesamt")).is_equal("Wartend 410 TEU")
+	assert_object(p.get_node_or_null("Balken")).is_not_null()
+	assert_str(_text(p, "Teile/Eigen")).is_equal("eigen 120")
+	assert_str(_text(p, "Teile/Welt")).is_equal("Welt 240")
+	assert_str(_text(p, "Teile/Fremd")).is_equal("fremd 50")
+
+
+func test_hafen_panel_ac65_ziele_absteigend_vier_zeilen_und_rest() -> void:
+	var p: HafenPanel = _panel(Lagen.ac65())
+	assert_str(_text(p, "Ziel0/Text")).is_equal("Hafen 1: 120 TEU · über L1")
+	assert_str(_text(p, "Ziel1/Text")).is_equal("Hafen 4: 100 TEU · kein Weg")
+	assert_str(_text(p, "Ziel2/Text")).is_equal("Hafen 6: 70 TEU · über L3")
+	assert_str(_text(p, "Ziel3/Text")).is_equal("Hafen 8: 70 TEU · über L1")
+	assert_object(p.get_node_or_null("Ziel4")).is_null()
+	assert_str(_text(p, "ZielRest")).is_equal("2 weitere Ziele: 60 TEU")
+
+
+func test_hafen_panel_ac65_zeichen_gefuellt_mit_weg_umriss_ohne_weg() -> void:
+	var p: HafenPanel = _panel(Lagen.ac65())
+	assert_bool(p.get_node("Ziel0/Zeichen").gefuellt()).is_true()
+	assert_bool(p.get_node("Ziel1/Zeichen").gefuellt()).is_false()
+
+
+func test_hafen_panel_ac65_rundung_auf_10_halbe_auf() -> void:
+	assert_int(HafenPanel.teu_runden(725)).is_equal(730)
+	assert_int(HafenPanel.teu_runden(405)).is_equal(410)
+	assert_int(HafenPanel.teu_runden(124)).is_equal(120)
+	assert_int(HafenPanel.teu_runden(45)).is_equal(50)
+
+
+# --- Fracht AC-66 ---
+
+func test_hafen_panel_ac66_fuss_vor_mitternacht_zeigt_30() -> void:
+	assert_str(_text(_panel(Lagen.ac66(false)), "Fuss")).is_equal("Heute abgeliefert: 30 TEU")
+
+
+func test_hafen_panel_ac66_fuss_nach_mitternacht_zeigt_120() -> void:
+	assert_str(_text(_panel(Lagen.ac66(true)), "Fuss")).is_equal("Heute abgeliefert: 120 TEU")
+
+
+# --- Lesen über den Leser, ein Snapshot je Bild ---
+
+func test_hafen_panel_aktualisieren_liest_je_snapshot_id_einmal() -> void:
+	var gelesen: Array[int] = [0]
+	var leser: Callable = func(_s: Snapshot) -> HafenPanel.Daten:
+		gelesen[0] += 1
+		return Lagen.ac66(gelesen[0] > 1)
+	var p: HafenPanel = auto_free(HafenPanel.new(Lagen.werte(), Lagen.texte(), leser))
+	var s1: Snapshot = Snapshot.new()
+	s1.snapshot_id = 1
+	p.aktualisieren(s1)
+	p.aktualisieren(s1)
+	assert_int(gelesen[0]).is_equal(1)
+	var s2: Snapshot = Snapshot.new()
+	s2.snapshot_id = 2
+	p.aktualisieren(s2)
+	assert_int(gelesen[0]).is_equal(2)
+	assert_str(_text(p, "Fuss")).is_equal("Heute abgeliefert: 120 TEU")
+
+
+func test_hafen_panel_texte_fehlender_schluessel_liefert_null() -> void:
+	var d: Dictionary = Lagen.TEXTE.duplicate()
+	d.erase("fuss")
+	assert_object(HafenPanel.Texte.aus_dict(d)).is_null()

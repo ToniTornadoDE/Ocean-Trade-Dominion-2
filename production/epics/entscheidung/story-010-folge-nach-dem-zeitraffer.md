@@ -1,7 +1,7 @@
 # Story 010: Folge nach dem Zeitraffer, Logbuch-Eintrag und Dispo-Band
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
@@ -80,5 +80,11 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md` (Abfangen der Systemgeste für AC-47); anderes Epic: `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md` (bis dahin `FAKE_16`)
+- Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md` (Abfangen der Systemgeste für AC-47); anderes Epic: `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md` (bis dahin `FAKE_16`); Web-Belege (anderes Epic): `production/epics/web-plattform/story-006-systemgeste-zurueck.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: `production/epics/entscheidung/story-014-abrechnungsbogen-und-kontor.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/folge.gd` (`FolgeNachZeitraffer`, innere Aufzählung `NachweisStand`; Namen wegen Konflikt mit `Bestaetigungsstreifen.Folge` und der globalen Klasse `Nachweis`), Änderungen in `oberflaeche.gd`; Tests `tests/integration/entscheidungs_oberflaeche/folge_nach_zeitraffer_test.gd` (13 grün), Fake `fakes/fake_16.gd`, Fabrik `fixtures/eo_schliesszeiten_fixture.gd`. EO-Gesamtlauf 311 grün.
+- Offen: Signal „Ende der Rückkehr“ aus zeitraffer/015 (bis dahin `EoFake16`); Host-Anschluss (`nachweis_schliesszeiten_setzen`, `folge_quellen_setzen`, `zeitraffer_verbinden`, `lauf_beginnt`) samt Host-Integrationstest, mit Story 023; Web-Beleg AC-47 über web-plattform/006; Inhalt des Bogens mit Knopf „Weiter“ → `folge_weiter()` in Story 014; echte Lesequellen für Stichtag, Kasse unter null, Nachweis-Zustand; Dispo-Band nur als Abfrage, nicht als Kopfzeile.
+- Eigene Entscheidungen: Kartentreffer während des Wartens kürzt nur ab; Nachweis verschwindet → sofort weiter; fehlende Schließzeiten → Fehler und Wartezeit 0; Folge endet, wenn ihr Sheet Ebene 1 verlässt; `lauf_beginnt()` ruft `neuer_besuch()`.

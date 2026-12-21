@@ -1,7 +1,7 @@
 # Story 017: Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -80,3 +80,11 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`, `production/epics/entscheidung/story-016-hafen-panel.md`
 - Unlocks: `production/epics/entscheidung/story-018-schiffs-panel-ablehnungen-fremde-linie.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/linien_panel.gd`, `assets/data/darstellung/linien_panel.json`, `tests/unit/entscheidungs_oberflaeche/linien_panel_test.gd` (16 Tests grün); EO-Gesamtlauf 262 grün.
+- **Offen, blockiert:** Screenshots `sr-schiff-ansehen.png`, `sr-tippflaechen.png`, `fn-linien-panel.png` (Rendern auf DISPLAY :10.0 hängt; Belegszene fehlt noch).
+- Offen: Einhängen bei Art `LINIE` in `oberflaeche.gd`; Leser auf Liniennetz/Schiffe/Fracht; Wortlaute brauchen Freigabe ux-designer.
+- Nicht gebaut (keine AC dieser Story, Empfehlung: Folge-Story statt Ausweitung): Takt-Chips mit `takt_setzen` (Wireframe `panels.md`), N18-Warnung und wartende Schiffe der Linie (GDD Regel 8).
+- Eigene Entscheidungen: Ablehnungssätze fertig aus `Daten`; `flotte_max` vor `zu_wenig_schiffe`; „Auf Bedarf“ nur bei Bedarf = aktuell gesperrt; Zähler richtet sich nur bei Änderung von aktuell/Grenze neu ein; TEU auf 10 gerundet; gesperrt mit 40 %.

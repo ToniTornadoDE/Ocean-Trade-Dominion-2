@@ -1,0 +1,73 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/oberflaeche.gd" id="1_oberflaeche"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/leiste.gd" id="2_leiste"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/eingabe_sperre.gd" id="3_sperre"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/querformat_hinweis.gd" id="4_querformat"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/hinweisband.gd" id="5_hinweisband"]
+[ext_resource type="Script" path="res://src/anzeige/oberflaeche/menue_spielstand.gd" id="6_menue"]
+
+[node name="Oberflaeche" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_oberflaeche")
+
+[node name="Hinweisband" type="Button" parent="."]
+visible = false
+layout_mode = 1
+script = ExtResource("5_hinweisband")
+
+[node name="Leiste" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("2_leiste")
+
+[node name="Brennpunkte" type="Button" parent="Leiste"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Kontor" type="Button" parent="Leiste"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Ausschnitt" type="Button" parent="Leiste"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Sheet" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="MenueSpielstand" type="VBoxContainer" parent="Sheet"]
+visible = false
+layout_mode = 2
+script = ExtResource("6_menue")
+
+[node name="QuerformatEbene" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("4_querformat")
+
+[node name="EingabeSperre" type="Node" parent="."]
+script = ExtResource("3_sperre")

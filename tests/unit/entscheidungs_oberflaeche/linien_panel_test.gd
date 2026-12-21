@@ -1,0 +1,249 @@
+## Story 017 Linien-Panel: Schiffe AC-54, AC-55, AC-58 und Fracht AC-67 (Regeln des Zählers, Knoten, Tippflächen;
+## Screenshots `sr-schiff-ansehen.png`, `sr-tippflaechen.png`, `fn-linien-panel.png` sind getrennter Beleg).
+extends GdUnitTestSuite
+
+const SZENE: String = "res://src/anzeige/oberflaeche/oberflaeche.tscn"
+## Werte wie `assets/data/darstellung/kommando_weg.json` (kein Datei-I/O im Unit-Test).
+const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
+	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
+## Kopie von `assets/data/darstellung/linien_panel.json`.
+const PANEL: Dictionary = {
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
+	"texte": {"titel_lage": "{linie} · {lage}", "takt": "Soll {soll} h, Ist {ist} h",
+		"wartend": "{richtung}: {teu} TEU an {hafen}", "schiffe_kopf": "Schiffe dieser Linie",
+		"aufloesen": "Linie auflösen", "minus": "−", "plus": "+", "auf_bedarf": "Auf Bedarf", "bedarf": "Bedarf {n}",
+		"anzeige": "{aktuell} Schiffe", "anzeige_wahl": "{aktuell} → {ziel} Schiffe", "setzen": "Schiffszahl setzen"},
+}
+## Tippfläche Mindestmaß (Schiffe AC-55), dp.
+const TIPP_MIN_DP: float = 44.0
+const LINIE_NORD: int = 3
+const BESITZER: int = 1
+const FLOTTE_MAX: int = 150
+const SNAPSHOT: int = 11
+const ZU_WENIG: String = "Nur 2 freie Schiffe."
+const FLOTTE_VOLL: String = "Mehr Schiffe gehen nicht."
+const EO_REF_BILD: Vector2i = Vector2i(390, 844)
+
+var _kern: EoFakeKern
+var _prognose: EoFakePrognose
+
+
+func before_test() -> void:
+	_kern = EoFakeKern.new()
+	_prognose = EoFakePrognose.new()
+
+
+## Lage von AC-58: 4 Schiffe, 2 frei, Bedarf 7; Fracht AC-67: hin 70, rueck 20 an Hafen 2.
+func _daten(aktuell: int = 4, frei: int = 2, bedarf: int = 7) -> LinienPanel.Daten:
+	var d: LinienPanel.Daten = LinienPanel.Daten.new()
+	d.linie_id = LINIE_NORD
+	d.linie = "Linie Nord"
+	d.lage = "hinkt"
+	d.takt_soll_h = 6
+	d.takt_ist_h = 12
+	d.aktuell = aktuell
+	d.frei = frei
+	d.bedarf = bedarf
+	d.flotte_max = FLOTTE_MAX
+	d.text_zu_wenig = ZU_WENIG
+	d.text_flotte_max = FLOTTE_VOLL
+	d.vorschau = "Takt hält wieder."
+	for paar: Array in [["hin", 70], ["rueck", 20]]:
+		var r: LinienPanel.Richtung = LinienPanel.Richtung.new()
+		r.richtung = paar[0]
+		r.hafen = "Hafen 2"
+		r.teu = paar[1]
+		d.wartend.append(r)
+	for i: int in 2:
+		var s: LinienPanel.SchiffEintrag = LinienPanel.SchiffEintrag.new()
+		s.id = 20 + i
+		s.text = "Feeder %d · hin, 180 TEU" % i
+		d.schiffe.append(s)
+	return d
+
+
+func _panel(d: LinienPanel.Daten = _daten()) -> LinienPanel:
+	var weg: KommandoWeg = KommandoWeg.new(_kern, KommandoWeg.Werte.aus_text(WEG_JSON), null,
+			func(g: StringName) -> String: return String(g))
+	var steuerung: PrognoseSteuerung = PrognoseSteuerung.new(_prognose, 3)
+	var p: LinienPanel = auto_free(LinienPanel.new(_werte(), LinienPanel.Texte.aus_dict(PANEL), weg, steuerung,
+			BESITZER))
+	p.zeit_quelle_setzen(func() -> int: return 0)
+	p.oeffnen(SNAPSHOT, d)
+	return p
+
+
+func _werte() -> ErgebniskarteWerte:
+	return ErgebniskarteWerte.aus_text(JSON.stringify({"grund": "#184C58", "schrift": "#ECE4D4",
+			"schrift_leise": "#C8C0B0", "schrift_auf_pille": "#0C3440", "radius": 12, "rand": 16, "abstand": 8,
+			"spalt": 8, "pille_umriss": 2, "pille_innen": 10, "pille_hoehe": 24, "pille_klein_hoehe": 20,
+			"pille_breite": 128, "groesse_satz": 16, "groesse_pille": 14, "groesse_klein": 13, "rest_strich": 1.5,
+			"rest_an": 3, "rest_aus": 3}))
+
+
+func _text(p: LinienPanel, pfad: String) -> String:
+	var n: Node = p.get_node_or_null(pfad)
+	if n is Label:
+		return (n as Label).text
+	if n is Button:
+		return (n as Button).text
+	return "<fehlt: %s>" % pfad
+
+
+# --- Schiffe AC-54 ---
+
+func test_linien_panel_ac54_treffer_eigene_linie_oeffnet_linien_panel_kein_schiffs_panel() -> void:
+	var ls: EoFakeLs = EoFakeLs.new()
+	ls.kern = _kern
+	var karte: EoFakeKarte = auto_free(EoFakeKarte.new())
+	var bild: SubViewport = auto_free(SubViewport.new())
+	bild.size = EO_REF_BILD
+	add_child(bild)
+	var o: Oberflaeche = load(SZENE).instantiate() as Oberflaeche
+	bild.add_child(o)
+	o.einrichten(ls, _kern, _prognose, karte, func(s: StringName) -> String: return String(s),
+			EoFakeLs.brennpunkte_lesen, null, null, null, null, KommandoWeg.Werte.aus_text(WEG_JSON))
+	o._process(0.0)
+	karte.melden(Oberflaeche.TREFFER_EIGENE_LINIE, LINIE_NORD)
+	assert_int(o.stapel().ebenen().size()).is_equal(1)
+	assert_str(String(o.stapel().oben().art)).is_equal(String(Oberflaeche.LINIE))
+
+
+func test_linien_panel_ac54_schiff_der_liste_meldet_schiffs_id() -> void:
+	var p: LinienPanel = _panel()
+	var ids: Array[int] = []
+	p.schiff_gewaehlt.connect(func(id: int) -> void: ids.append(id))
+	assert_str(_text(p, "SchiffeKopf")).is_equal("Schiffe dieser Linie")
+	(p.get_node("Schiff1") as Button).pressed.emit()
+	assert_array(ids).contains_exactly([21])
+
+
+func test_linien_panel_ac54_linie_aufloesen_ist_letzter_listeneintrag_und_meldet_linie() -> void:
+	var p: LinienPanel = _panel()
+	var linien: Array[int] = []
+	p.aufloesen_gewaehlt.connect(func(id: int) -> void: linien.append(id))
+	assert_int(p.get_node("Aufloesen").get_index()).is_equal(p.get_node("Schiff1").get_index() + 1)
+	(p.get_node("Aufloesen") as Button).pressed.emit()
+	assert_array(linien).contains_exactly([LINIE_NORD])
+	assert_array(_kern.gesendet).is_empty()
+
+
+# --- Schiffe AC-55 ---
+
+func test_linien_panel_ac55_plus_minus_bedarf_setzen_messen_mindestens_44_dp() -> void:
+	var p: LinienPanel = _panel()
+	for pfad: String in ["Feld/Zaehler/Minus", "Feld/Zaehler/Plus", "Feld/Zaehler/Bedarf", "Setzen"]:
+		var b: Button = p.get_node(pfad) as Button
+		assert_float(b.get_combined_minimum_size().y).is_greater_equal(TIPP_MIN_DP)
+		if pfad != "Setzen":
+			assert_float(b.get_combined_minimum_size().x).is_greater_equal(TIPP_MIN_DP)
+
+
+# --- Schiffe AC-58 ---
+
+func test_linien_panel_ac58_plus_waehlt_ziel_5_ohne_kommando() -> void:
+	var p: LinienPanel = _panel()
+	assert_bool(p.plus()).is_true()
+	assert_int(p.ziel()).is_equal(5)
+	assert_bool(p.gewaehlt()).is_true()
+	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_equal("4 → 5 Schiffe")
+	assert_array(_kern.gesendet).is_empty()
+
+
+func test_linien_panel_ac58_ziel_zurueck_auf_aktuell_hebt_wahl_auf() -> void:
+	var p: LinienPanel = _panel()
+	p.plus()
+	p.minus()
+	assert_int(p.ziel()).is_equal(4)
+	assert_bool(p.gewaehlt()).is_false()
+	assert_bool((p.get_node("Setzen") as Button).disabled).is_true()
+
+
+func test_linien_panel_ac58_plus_sperrt_bei_aktuell_plus_frei_mit_zu_wenig_schiffe() -> void:
+	var p: LinienPanel = _panel()
+	p.plus()
+	p.plus()
+	assert_bool(p.plus()).is_false()
+	assert_int(p.ziel()).is_equal(6)
+	assert_bool(p.plus_gesperrt()).is_true()
+	assert_bool((p.get_node("Feld/Zaehler/Plus") as Button).disabled).is_true()
+	assert_str(_text(p, "Feld/Grund")).is_equal(ZU_WENIG)
+
+
+func test_linien_panel_ac58_minus_sperrt_bei_0() -> void:
+	var p: LinienPanel = _panel()
+	for i: int in 4:
+		assert_bool(p.minus()).is_true()
+	assert_bool(p.minus()).is_false()
+	assert_int(p.ziel()).is_equal(0)
+	assert_bool(p.minus_gesperrt()).is_true()
+
+
+func test_linien_panel_ac58_plus_sperrt_bei_flotte_max_150_mit_eigenem_grund() -> void:
+	var p: LinienPanel = _panel(_daten(149, 5, 149))
+	assert_bool(p.plus()).is_true()
+	assert_bool(p.plus()).is_false()
+	assert_int(p.ziel()).is_equal(FLOTTE_MAX)
+	assert_str(p.grund_text()).is_equal(FLOTTE_VOLL)
+
+
+func test_linien_panel_ac58_auf_bedarf_4_2_7_setzt_ziel_6_mit_zu_wenig_schiffe() -> void:
+	var p: LinienPanel = _panel()
+	assert_bool(p.auf_bedarf()).is_true()
+	assert_int(p.ziel()).is_equal(6)
+	assert_str(_text(p, "Feld/Grund")).is_equal(ZU_WENIG)
+	assert_array(_kern.gesendet).is_empty()
+
+
+func test_linien_panel_ac58_auf_bedarf_gesperrt_bei_bedarf_gleich_aktuell() -> void:
+	var p: LinienPanel = _panel(_daten(4, 2, 4))
+	assert_bool(p.auf_bedarf_gesperrt()).is_true()
+	assert_bool(p.auf_bedarf()).is_false()
+	assert_bool((p.get_node("Feld/Zaehler/Bedarf") as Button).disabled).is_true()
+
+
+func test_linien_panel_ac58_jede_wahl_ist_genau_ein_prognose_kandidat() -> void:
+	var p: LinienPanel = _panel()
+	p.plus()
+	var letzte: Array = _prognose.anforderungen.back()
+	var kandidaten: Array = letzte[1]
+	assert_int(kandidaten.size()).is_equal(1)
+	assert_dict((kandidaten[0] as Kommando).nutzdaten).is_equal(
+			{SchiffeApi.NUTZ_LINIE: LINIE_NORD, SchiffeApi.NUTZ_SOLL: 5})
+
+
+func test_linien_panel_ac58_erst_setzen_sendet_schiffszahl_setzen() -> void:
+	var p: LinienPanel = _panel()
+	p.plus()
+	p.plus()
+	assert_array(_kern.gesendet).is_empty()
+	var e: PruefErgebnis = p.setzen(0)
+	assert_bool(e.angenommen).is_true()
+	assert_int(_kern.gesendet.size()).is_equal(1)
+	assert_str(String(_kern.gesendet[0].art)).is_equal(String(SchiffeApi.ART_SCHIFFSZAHL_SETZEN))
+	assert_int(int(_kern.gesendet[0].nutzdaten[SchiffeApi.NUTZ_SOLL])).is_equal(6)
+
+
+func test_linien_panel_ac58_nach_bestaetigung_neue_zahl_erst_mit_neuem_snapshot() -> void:
+	var p: LinienPanel = _panel()
+	p.plus()
+	p.setzen(0)
+	assert_str(_text(p, "Feld/Zaehler/Anzeige")).is_not_equal("5 Schiffe")
+	p.daten_setzen(SNAPSHOT + 1, _daten(5, 1, 7))
+	assert_int(p.ziel()).is_equal(5)
+	assert_bool(p.gewaehlt()).is_false()
+
+
+# --- Fracht AC-67 ---
+
+func test_linien_panel_ac67_nennt_wartende_teu_je_richtung() -> void:
+	var p: LinienPanel = _panel()
+	assert_str(_text(p, "Wartend0")).is_equal("hin: 70 TEU an Hafen 2")
+	assert_str(_text(p, "Wartend1")).is_equal("rueck: 20 TEU an Hafen 2")
+
+
+func test_linien_panel_wertedatei_ist_vollstaendig() -> void:
+	assert_object(LinienPanel.Texte.aus_dict(PANEL)).is_not_null()
+	var kaputt: Dictionary = PANEL.duplicate(true)
+	kaputt["texte"].erase("setzen")
+	assert_object(LinienPanel.Texte.aus_dict(kaputt)).is_null()

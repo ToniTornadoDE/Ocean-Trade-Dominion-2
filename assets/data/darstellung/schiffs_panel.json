@@ -1,0 +1,37 @@
+{
+	"masse": {"knopf_h": 48},
+	"texte": {
+		"titel": "{klasse}",
+		"faehrt": "Fährt auf Linie {linie}",
+		"frei": "Frei auf Reede in Hafen {hafen}",
+		"ausscheidend": "Scheidet aus der Linie {linie} aus",
+		"danach_frei": "Danach frei auf Reede in Hafen {hafen}",
+		"ladung_zurueck": "Ladung geht bei Ankunft zurück an den Hafen.",
+		"ziel": "Ziel {hafen}",
+		"ankunft": "Ankunft in {h} h",
+		"ankunft_kurz": "Ankunft in unter 1 h",
+		"ladung": "{teu} von {kap} TEU",
+		"leer": "leer",
+		"hin": "hin",
+		"zurueck": "zurück",
+		"aufteilung": "{name}: {wert}",
+		"zur_linie": "Zur Linie",
+		"vorschau_dazu": "{n} Schiffe kommen dazu. Erstes am Wendehafen in etwa {h} h.",
+		"vorschau_dazu_kurz": "{n} Schiffe kommen dazu. Erstes am Wendehafen in unter 1 h.",
+		"vorschau_dazu_ohne": "{n} Schiffe kommen dazu.",
+		"vorschau_weg": "{n} Schiffe scheiden aus.",
+		"zu_wenig_schiffe": "Nur {n} freie Schiffe.",
+		"zu_wenig_schiffe_eins": "Nur 1 freies Schiff.",
+		"soll_unveraendert": "Diese Schiffszahl gilt schon.",
+		"flotte_max": "Mehr Schiffe gehen nicht.",
+		"linie_weg": "Diese Linie gibt es nicht mehr.",
+		"geht_nicht": "Das geht gerade nicht."
+	},
+	"infokarte": {
+		"titel": "{name}",
+		"trenner": " – ",
+		"takt": "Takt {h} h",
+		"schiffe": "{n} Schiffe",
+		"satz": "Fremde Linie. Keine Maßnahmen, keine Prognose. Welt-Ladung lädt, wer zuerst kommt."
+	}
+}

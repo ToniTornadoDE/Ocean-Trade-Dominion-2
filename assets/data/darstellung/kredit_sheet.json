@@ -1,0 +1,22 @@
+{
+	"stufen_prozent": [25, 50, 75, 100],
+	"geld_skala": 100,
+	"feld_h": 80,
+	"feldname_h": 18,
+	"chip_h": 52,
+	"chip_luecke": 8,
+	"lesezeile_h": 18,
+	"tausender_trenner": " ",
+	"texte": {
+		"titel_kredit": "Kredit",
+		"titel_tilgen": "Tilgen",
+		"rahmen": "Freier Rahmen: {betrag}",
+		"schuld": "Offene Schuld: {betrag}",
+		"zins": "Zins: {prozent} % der Schuld je Abrechnung",
+		"deckel": "Höchstens {prozent} % der Erlöse einer Abrechnung",
+		"tilgung": "Tilgung: {prozent} % des Überschusses je Abrechnung",
+		"betrag": "Betrag",
+		"knopf_kredit": "Kredit aufnehmen",
+		"knopf_tilgen": "Tilgen"
+	}
+}

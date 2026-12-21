@@ -1,12 +1,12 @@
 # Story 019: Querformat-Hinweis und Systemgeste Zurück
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -54,8 +54,10 @@ Liegt das Gerät quer, deckt die Oberfläche das ganze Bild mit dem Hinweis ab u
 
 ## Files
 
-- `src/anzeige/oberflaeche/querformat_hinweis.gd` (neu), `src/anzeige/oberflaeche/oberflaeche.gd`
-- `tests/integration/entscheidungs_oberflaeche/querformat_systemgeste_test.gd` (neu)
+- `src/anzeige/oberflaeche/querformat_hinweis.gd`
+- `src/anzeige/oberflaeche/oberflaeche.gd`
+- `src/anzeige/oberflaeche/oberflaeche.tscn`
+- `tests/integration/entscheidungs_oberflaeche/querformat_systemgeste_test.gd`
 
 ---
 
@@ -76,5 +78,12 @@ Liegt das Gerät quer, deckt die Oberfläche das ganze Bild mit dem Hinweis ab u
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`
+- Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`; Web-Belege (anderes Epic): `production/epics/web-plattform/story-006-systemgeste-zurueck.md` (bis dahin headless gegen `FestePlattform`)
 - Unlocks: `production/epics/entscheidung/story-010-folge-nach-dem-zeitraffer.md` (AC-47), `production/epics/entscheidung/story-023-beleg-ruhe-sheet-klein-querformat.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Headless umgesetzt: AC-26 und AC-30 über `FestePlattform`, 7 Tests in `querformat_systemgeste_test.gd` grün (Exit 0); Scan „kein `JavaScriptBridge`“ grün.
+- **Offen, blockiert:** Web-Teil von AC-30 (TR-oberflaeche-008). `PlattformPort.zurueck_geste` wird im Web nie gesendet (`src/host/web_plattform.gd`, `web_bruecke.gd`; kein `popstate`/`pushState`). ADR-0009 §5 hat im Web-Plattform-Epic noch keine Story (EPIC.md Z. 20). An den Koordinator gemeldet 2026-12-21. Playwright-Beleg erst danach.
+- Offen: Theme-Varianten `QuerformatGrund` (#0C3440) und `QuerformatText` (#ECE4D4) fehlen im Projekt-Theme (Story 023); Schlüssel `eo_querformat_hinweis` in die Sprachdatei; Host ruft `oberflaeche.plattform_verbinden(host.plattform(), texte)`.
+- Eigene Entscheidungen: voller Text aus GDD Regel 23; Geste wirkt nicht bei gesperrter Eingabe; „dieselbe Wahl“ als Identität des Sheet-Objekts; neue Methode `plattform_verbinden` statt weiterem Parameter in `einrichten`.

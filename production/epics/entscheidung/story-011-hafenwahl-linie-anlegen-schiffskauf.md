@@ -1,7 +1,7 @@
 # Story 011: Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
@@ -32,9 +32,9 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 
 ## Acceptance Criteria
 
-- [ ] **AC-23** (Regel 19) **GIVEN** Linie anlegen mit wählbaren Häfen Hamburg, Rotterdam, New York, Dakar und nicht erschlossenem Savannah, **WHEN** Hamburg, New York, Savannah, Dakar, Rotterdam und noch einmal New York gemeldet werden, **THEN** erhält `FAKE_KARTE` Hafenwahl-Rufe mit den Folgen [Hamburg], [Hamburg, New York], unverändert mit Satz „Dieser Hafen ist noch nicht erschlossen.“, [Hamburg, New York, Dakar], [Hamburg, New York, Dakar, Rotterdam], [Hamburg, Dakar, Rotterdam]; „Weiter: Takt wählen“ ist ab 2 Häfen frei. Ein fünfter wählbarer Hafen bei 4 gewählten lässt die Auswahl unverändert und ergibt „Eine Linie braucht 2 bis 4 Häfen.“ (IV13). **GIVEN** Kontor → Investieren → Kai kaufen, Hamburg mit 4 Kais, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, ein Hafen“ mit Hamburg hohl; ein Treffer Rotterdam wählt Rotterdam, ein Treffer Dakar ersetzt die Wahl, ein Treffer Hamburg ändert nichts, und „Weiter“ öffnet den Bestätigungsstreifen für Dakar (IV10). **GIVEN** „Direkte Linie planen“ aus `BM_R`, **WHEN** `FAKE_KARTE` „Brennpunkt Rotterdam (Hafen)“ meldet, **THEN** wird Rotterdam herausgenommen und beim nächsten solchen Treffer wieder angehängt; ein Treffer „leer“ oder „Brennpunkt an Linie“ ändert nichts und schließt nichts. **GIVEN** Investieren mit „Nächste Region: Westafrika“, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, nur zeigen“ mit den Häfen der Region, und jeder Treffer bleibt ohne Wirkung, bis „Abbrechen“ oder „Kaufen“.
-- [ ] **AC-33** (Investitionen, Verweis) **GIVEN** `BM_R` und `kai_kaufen` annehmbar, **WHEN** „Kai bauen ›“ getippt wird, **THEN** öffnet das Investieren-Blatt als Ebene 2 mit dem Kai-Eintrag für Rotterdam und offenem Bestätigungsstreifen; nach „Kaufen“ und Annahme steht der Brennpunkt weiter in der Liste.
-- [ ] **AC-34** (Investitionen UI-4) **GIVEN** ein angenommenes `schiff_kaufen`, **WHEN** die Antwort kommt, **THEN** ersetzt „Nach dem Schiffskauf“ die Ebene 2, bietet `schiffszahl_setzen` mit Prognose-Zeile an, und „Später“ schließt ohne Kommando.
+- [x] **AC-23** (Regel 19) **GIVEN** Linie anlegen mit wählbaren Häfen Hamburg, Rotterdam, New York, Dakar und nicht erschlossenem Savannah, **WHEN** Hamburg, New York, Savannah, Dakar, Rotterdam und noch einmal New York gemeldet werden, **THEN** erhält `FAKE_KARTE` Hafenwahl-Rufe mit den Folgen [Hamburg], [Hamburg, New York], unverändert mit Satz „Dieser Hafen ist noch nicht erschlossen.“, [Hamburg, New York, Dakar], [Hamburg, New York, Dakar, Rotterdam], [Hamburg, Dakar, Rotterdam]; „Weiter: Takt wählen“ ist ab 2 Häfen frei. Ein fünfter wählbarer Hafen bei 4 gewählten lässt die Auswahl unverändert und ergibt „Eine Linie braucht 2 bis 4 Häfen.“ (IV13). **GIVEN** Kontor → Investieren → Kai kaufen, Hamburg mit 4 Kais, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, ein Hafen“ mit Hamburg hohl; ein Treffer Rotterdam wählt Rotterdam, ein Treffer Dakar ersetzt die Wahl, ein Treffer Hamburg ändert nichts, und „Weiter“ öffnet den Bestätigungsstreifen für Dakar (IV10). **GIVEN** „Direkte Linie planen“ aus `BM_R`, **WHEN** `FAKE_KARTE` „Brennpunkt Rotterdam (Hafen)“ meldet, **THEN** wird Rotterdam herausgenommen und beim nächsten solchen Treffer wieder angehängt; ein Treffer „leer“ oder „Brennpunkt an Linie“ ändert nichts und schließt nichts. **GIVEN** Investieren mit „Nächste Region: Westafrika“, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, nur zeigen“ mit den Häfen der Region, und jeder Treffer bleibt ohne Wirkung, bis „Abbrechen“ oder „Kaufen“.
+- [x] **AC-33** (Investitionen, Verweis) **GIVEN** `BM_R` und `kai_kaufen` annehmbar, **WHEN** „Kai bauen ›“ getippt wird, **THEN** öffnet das Investieren-Blatt als Ebene 2 mit dem Kai-Eintrag für Rotterdam und offenem Bestätigungsstreifen; nach „Kaufen“ und Annahme steht der Brennpunkt weiter in der Liste.
+- [x] **AC-34** (Investitionen UI-4) **GIVEN** ein angenommenes `schiff_kaufen`, **WHEN** die Antwort kommt, **THEN** ersetzt „Nach dem Schiffskauf“ die Ebene 2, bietet `schiffszahl_setzen` mit Prognose-Zeile an, und „Später“ schließt ohne Kommando.
 
 ---
 
@@ -81,3 +81,19 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 
 - Depends on: `production/epics/entscheidung/story-009-bestaetigungsstreifen-und-folgen.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`
 - Unlocks: `production/epics/entscheidung/story-024-beleg-bogen-hafenwahl-kaeufe.md`
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: AC-23, AC-33, AC-34 mit Integrationstest
+**Deviations**: ADVISORY: `Karte.hafenwahl(haefen)` kennt keine Form („ein Hafen“, „nur zeigen“) und keine Hohl-Liste; Notlösung `Hafenwahl.karten_ruf_zu`, Erweiterung bei der Karte-Session angefragt (karte/012). Einhängen in `oberflaeche.gd` offen (`_auf_treffer`-Zweig, `nimmt_treffer()`, öffentliches `ebene_ersetzen`), Quellen vom Host (Story 023). Schritt „Takt wählen“ und `linie_kaufen` nicht gebaut (Folgearbeit, GDD Regel 19). Sheet-Höhe 240 dp und Screenshot `eo-hafenwahl.png` in Story 024.
+**Test Evidence**: `tests/integration/entscheidungs_oberflaeche/hafenwahl_und_kauf_test.gd`, 11 Fälle grün; EO-Gesamtlauf 273 grün (2026-12-21)
+**Reviewed by**: self (Orchestrator), Bericht und Testlauf geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- Jeder gewertete Hafentreffer ruft die Karte erneut, auch bei gleicher Folge · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Bei „ein Hafen“ kein Ruf für nicht wählbaren Hafen · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- „Später“ schließt nur Ebene 2 · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Wechsel zu „Nach dem Schiffskauf“ über `Bestaetigungsstreifen.beendet` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Grenzen 2–4 Häfen als Parameter aus Regeldaten; hohl/wählbar kommt fertig herein · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Test setzt `BesitzerSicht._erschlossene_haefen` direkt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

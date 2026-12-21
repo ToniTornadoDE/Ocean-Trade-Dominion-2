@@ -1,12 +1,12 @@
 # Story 005: Prüfen, Wählen, Senden und Warten auf das Journal
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -32,10 +32,10 @@ Der Kommandoweg der Oberfläche: Jedes Feld wird vor dem Zeigen mit `kommando_pr
 
 ## Acceptance Criteria
 
-- [ ] **AC-14** (Regel 9) **GIVEN** `FAKE_KERN` lehnt `takt_setzen(Süd, 43 200)` mit `takt_unveraendert` ab, **WHEN** das Sheet von `BM_R` öffnet, **THEN** ist das Feld gedimmt und trägt „Dieser Takt gilt schon.“; es erscheint kein Dialog, und die Prognose erhält nur 2 Kandidaten.
-- [ ] **AC-15** (Regel 10) **GIVEN** das Sheet von `BM_R`, **WHEN** „Kurz laden“ einmal, dann noch einmal getippt wird, **THEN** ist es nach dem ersten Tipp gewählt (Umriss 3 dp Knochenweiß, keine Füllung) und der Primärknopf frei, nach dem zweiten nicht mehr gewählt und der Knopf gesperrt. `FAKE_KERN` hat kein Kommando erhalten. **GIVEN** ein Linien-Panel mit 4 Schiffen, **WHEN** + und danach − getippt wird, **THEN** besteht nach + eine Wahl mit Ziel 5, nach − ist das Ziel wieder 4 und die Wahl aufgehoben (P8).
-- [ ] **AC-16** (Regel 11) **GIVEN** `FAKE_KERN` mit 300 ms Verzögerung und Antwort „angenommen“, **WHEN** „Kurz laden“ gewählt und bestätigt wird, **THEN** zeigt der Knopf bis 100 ms den Druckzustand und von 100 bis 300 ms „Wird gesichert“; bei 50 ms Verzögerung erscheint der Text nie. In der ganzen Wartezeit ändern Tipps auf Felder, Griff und Karte nichts; danach trägt der Eintrag „Maßnahme gesetzt“, das Sheet ist offen, und der `Stufen-Double` protokolliert einen neuen Lauf mit 2 Kandidaten. Mit Antwort `nicht_gesichert` steht der Text des Kerns am Knopf, und die Wahl bleibt.
-- [ ] **Brennpunkte AC-27** (Logic) **GIVEN** das `Kern-Double` sichert mit 300 ms Verzögerung, **WHEN** zweimal getippt wird, **THEN** geht genau ein Kommando hinaus. Ein per Test-Hook eingeschleustes zweites Kommando wird mit `wartet_auf_sicherung` abgelehnt. **GIVEN** die Antwort `nicht_gesichert`, **THEN** bekommt die Maßnahme keine ID, wirkt nicht, und das Sheet bleibt mit derselben Wahl offen und zeigt den Text des Kerns am Knopf (Volltext: `design/gdd/brennpunkte-und-massnahmen.md` AC-27).
+- [x] **AC-14** (Regel 9) **GIVEN** `FAKE_KERN` lehnt `takt_setzen(Süd, 43 200)` mit `takt_unveraendert` ab, **WHEN** das Sheet von `BM_R` öffnet, **THEN** ist das Feld gedimmt und trägt „Dieser Takt gilt schon.“; es erscheint kein Dialog, und die Prognose erhält nur 2 Kandidaten.
+- [x] **AC-15** (Regel 10) **GIVEN** das Sheet von `BM_R`, **WHEN** „Kurz laden“ einmal, dann noch einmal getippt wird, **THEN** ist es nach dem ersten Tipp gewählt (Umriss 3 dp Knochenweiß, keine Füllung) und der Primärknopf frei, nach dem zweiten nicht mehr gewählt und der Knopf gesperrt. `FAKE_KERN` hat kein Kommando erhalten. **GIVEN** ein Linien-Panel mit 4 Schiffen, **WHEN** + und danach − getippt wird, **THEN** besteht nach + eine Wahl mit Ziel 5, nach − ist das Ziel wieder 4 und die Wahl aufgehoben (P8).
+- [x] **AC-16** (Regel 11) **GIVEN** `FAKE_KERN` mit 300 ms Verzögerung und Antwort „angenommen“, **WHEN** „Kurz laden“ gewählt und bestätigt wird, **THEN** zeigt der Knopf bis 100 ms den Druckzustand und von 100 bis 300 ms „Wird gesichert“; bei 50 ms Verzögerung erscheint der Text nie. In der ganzen Wartezeit ändern Tipps auf Felder, Griff und Karte nichts; danach trägt der Eintrag „Maßnahme gesetzt“, das Sheet ist offen, und der `Stufen-Double` protokolliert einen neuen Lauf mit 2 Kandidaten. Mit Antwort `nicht_gesichert` steht der Text des Kerns am Knopf, und die Wahl bleibt.
+- [x] **Brennpunkte AC-27** (Logic) **GIVEN** das `Kern-Double` sichert mit 300 ms Verzögerung, **WHEN** zweimal getippt wird, **THEN** geht genau ein Kommando hinaus. Ein per Test-Hook eingeschleustes zweites Kommando wird mit `wartet_auf_sicherung` abgelehnt. **GIVEN** die Antwort `nicht_gesichert`, **THEN** bekommt die Maßnahme keine ID, wirkt nicht, und das Sheet bleibt mit derselben Wahl offen und zeigt den Text des Kerns am Knopf (Volltext: `design/gdd/brennpunkte-und-massnahmen.md` AC-27).
 
 ---
 
@@ -58,8 +58,11 @@ Der Kommandoweg der Oberfläche: Jedes Feld wird vor dem Zeigen mit `kommando_pr
 
 ## Files
 
-- `src/anzeige/oberflaeche/kommando_weg.gd` (neu)
-- `tests/unit/entscheidungs_oberflaeche/kommando_weg_test.gd` (neu)
+- `src/anzeige/oberflaeche/kommando_weg.gd`
+- `assets/data/darstellung/kommando_weg.json`
+- `tests/unit/entscheidungs_oberflaeche/kommando_weg_test.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_kern_journal.gd`
+- `tests/unit/entscheidungs_oberflaeche/fakes/fake_stufen.gd`
 
 ---
 
@@ -74,7 +77,7 @@ Der Kommandoweg der Oberfläche: Jedes Feld wird vor dem Zeigen mit `kommando_pr
 **Story Type**: Logic
 **Required evidence**: `tests/unit/entscheidungs_oberflaeche/kommando_weg_test.gd`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (2026-12-21)
 
 ---
 
@@ -82,3 +85,20 @@ Der Kommandoweg der Oberfläche: Jedes Feld wird vor dem Zeigen mit `kommando_pr
 
 - Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`
 - Unlocks: Stories 006, 007, 008, 009, 012, 015, 017 dieses Epics
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 4/4 (AC-14, AC-15, AC-16, Brennpunkte AC-27; dazu TR-oberflaeche-002)
+**Deviations**: ADVISORY: Noch nicht in `oberflaeche.gd`/Sheets eingehängt (Einhängepunkte im Code-Kommentar). Regel 11 „keine Eingabe“ während des Wartens: Griff und Karte müssen `KommandoWeg.nimmt_eingabe()` abfragen, weil `EingabeSperre` JOURNAL nur die Primärknöpfe sperrt (Nachzug in Story 006).
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/kommando_weg_test.gd`, 18 Tests grün (2026-12-21, Exit 0); Gegenprobe Schwelle `>=`→`>` schlägt fehl
+**Reviewed by**: self (Orchestrator), Bericht und Testlauf geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- Feldwahl und Zählerziel schließen sich aus (Regel 10, `tippen`/`zaehler_tippen`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Gesperrt gewordenes gewähltes Feld verliert die Wahl (`_pruefen`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Neuer Snapshot während des Wartens wird erst nach der Journal-Antwort geprüft · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Zweites Kommando lehnt schon der Weg mit `KommandoDienst.GRUND_WARTET` ab · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Ablehnungstext des Kerns steht bis zur nächsten Wahländerung am Knopf · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `offene_kandidaten()` ohne gesperrte und gesetzte Felder · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `kommando_weg.json`: `sichern_verzug_ms` 100, Bereich 50 bis 300, Texte `eo_sichern`, `eo_gesetzt` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

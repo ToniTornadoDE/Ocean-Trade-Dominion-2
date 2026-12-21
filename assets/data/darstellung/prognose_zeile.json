@@ -1,0 +1,23 @@
+{
+	"_doku": "Prognose-Zeile der Entscheidungs-Oberflaeche (EO Story 007; GDD entscheidungs-oberflaeche.md Regel 16, prognose.md Regel 9 und AC-43). zeile_h: Feldhoehe in dp, wenn Name und laengste Prognose-Zeile passen; zeile_zuwachs: eine Zeile mehr (K10, K11); rechnet_ab_ms: ab dann steht vor dem ersten Messpunkt 'wird gerechnet'. Texte nach Sprachschluessel; die Schluessel prognose.lohnt.* nennt messpunkte_lohnt in stellschrauben.json.",
+	"zeile_h": 60,
+	"zeile_zuwachs": 20,
+	"rechnet_ab_ms": 150,
+	"texte": {
+		"prognose.stufe.plus": "Plus",
+		"prognose.stufe.minus": "Minus",
+		"prognose.stufe.klein": "klein",
+		"prognose.stufe.mittel": "mittel",
+		"prognose.stufe.gross": "groß",
+		"prognose.stufe.kaum": "kaum Wirkung",
+		"prognose.trenner": " · ",
+		"prognose.vorlaeufig": "vorläufig",
+		"prognose.wird_gerechnet": "wird gerechnet",
+		"prognose.keine": "keine Prognose",
+		"prognose.lohnt.sofort": "lohnt sofort",
+		"prognose.lohnt.bald": "lohnt bald",
+		"prognose.lohnt.halber_tag": "lohnt ab einem halben Tag",
+		"prognose.lohnt.morgen": "lohnt ab morgen",
+		"prognose.lohnt.uebermorgen": "lohnt ab übermorgen"
+	}
+}

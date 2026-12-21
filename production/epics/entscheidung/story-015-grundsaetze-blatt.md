@@ -1,7 +1,7 @@
 # Story 015: Grundsätze-Blatt
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -81,3 +81,10 @@ Das Blatt „Grundsätze der Reederei“ mit drei Reitern und acht Wahlen. Eine 
 
 - Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`
 - Unlocks: None
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/grundsaetze_blatt.gd`, `assets/data/darstellung/grundsaetze_blatt.json`, `tests/unit/entscheidungs_oberflaeche/grundsaetze_blatt_test.gd` (14 Tests grün), Fake `fakes/fake_kern_grundsatz.gd`, Belegszene `tests/web/grundsaetze_blatt_szene.gd/.tscn` (noch nie gelaufen). EO-Gesamtlauf 233 grün.
+- **Offen, blockiert:** Screenshots `eg-*.png` (Rendern auf DISPLAY :10.0 hängt, siehe Story 016); Messung `eg-wahl-antwortzeit.json` mit Story 026.
+- Offen: `Sheet.liste_min()` rechnet die Reiterzeile nicht ein (bei 3 Feldern mit Knopfzeile schneidet `bedienelemente()` die Reiter weg); Übergang mit eigener `GrundsaetzeBlatt.reiter_flaechen`. Vorschlag: `liste_min()` liefert bei `reiter > 0` mindestens `reiter_h` (Nachzug in `sheet.gd`). Einhängen in `oberflaeche.gd` (Kontor, „Kurz laden einstellen“). `PrognoseSteuerung` braucht ein „abwählen“ (GDD EO Regel 14).
+- Eigene Entscheidungen: Wortlaut Hinweis feste Regeln; Kopf-Reihenfolge; Ende von „Gilt ab …“; „gilt jetzt“ bis neuer Snapshot; Ablehnungsort (Tabelle in Zeile 2, Kern am Knopf); Reiter und Wahlen in der Wertedatei, eigene Konstanten `grundsatz_setzen`/`fach`/`wahl`; Reiterwechsel verwirft über `ueberdecken()`+`zurueck([])`.

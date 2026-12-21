@@ -1,0 +1,338 @@
+## Hafen-Panel (Entscheidungs-Oberfläche Story 016; GDD Regel 8, Zeile „Hafen-Panel“; Engpass und Grundsätze, UI
+## Requirements „Kai ansehen“ und AC-41; Fracht und Nachfrage, UI Requirements „Hafen-Panel“ und AC-65, AC-66; UX-Spec
+## `panels.md`, Wireframe „Hafen-Panel“). Titel und Lesezeilen des Panels: Titel mit Engpass-Zusatz, Abschnitt Kai,
+## Kopf der wartenden Fracht mit Balken in drei Stufen, Ziele und Fuß.
+##
+## Das Panel liest nur über einen injizierten Leser `Callable(snapshot: Snapshot) -> HafenPanel.Daten`, der die Werte
+## aus den Lesesichten von Engpass und Fracht in [Daten] überträgt; ein Snapshot je Bild ([method aktualisieren]). Es
+## rechnet keine Fachwerte: Schwellen, Bremse, Alterssicherung, Reihenfolge der Gründe, Gesamtmenge, Aufteilung und die
+## Tagesgrenze der abgelieferten TEU kommen fertig aus [Daten]. Das Panel formatiert und rundet nur nach den UI
+## Requirements der Fachsysteme (`rund_div`, Mengen auf 10 TEU) und ordnet die Ziele für die Anzeige.
+## Wortlaute kommen aus [Texte] (Datei `assets/data/darstellung/hafen_panel.json`), Farben und Größen aus
+## [ErgebniskarteWerte]. Keine Animation, kein `_process`, kein Ton.
+##
+## Knotennamen für Oberfläche und Tests: `Titel`, `KaiZeile`, `LastZeile`, `RuhigZeile`, `WartenZeile`, `Schiff0` …
+## `SchiffN`, `StauZeile`, `UmsteigerZeile`, `Gesamt`, `Balken`, `Teile` mit `Eigen`, `Welt`, `Fremd`, `Ziel0` …
+## `Ziel3` (je mit `Zeichen` und `Text`), `ZielRest`, `Fuss`. Entfällt eine Zeile, fehlt ihr Knoten.
+class_name HafenPanel
+extends VBoxContainer
+
+## Grund eines Engpasses (Engpass und Grundsätze, UI Requirements „Engpass, Gründe“).
+enum Grund {
+	## Kai-Engpass.
+	KAI,
+	## Umstieg-Engpass.
+	UMSTIEG,
+}
+
+## Höchstzahl der Zielzeilen vor der Restzeile (Fracht und Nachfrage, UI Requirements „Hafen-Panel, Ziele“).
+const ZIELE_MAX: int = 4
+## Teiler der Kai-Last von Promille auf Prozent (Engpass UI Requirements: `rund_div(kai_last_pm, 10)`).
+const PROMILLE_JE_PROZENT: int = 10
+## Sekunden je Stunde für Stau- und Alterssicherungsdauer (Engpass UI Requirements: `rund_div(…, 3600)`).
+const SEKUNDEN_JE_STUNDE: int = 3600
+## Rundungsschritt aller Mengen in TEU (Fracht UI Requirements: `rund_div(x, 10) · 10`).
+const TEU_SCHRITT: int = 10
+
+
+## Ein wartendes Schiff der Warteschlange in aktueller Reihenfolge (Engpass `warteschlange`, `vorgehend`).
+class WarteSchiff extends RefCounted:
+	## Klasse des Schiffs als Anzeigetext (Wortlaut von Schiffe und Reisen).
+	var klasse: String = ""
+	## Linie des Schiffs als Anzeigetext.
+	var linie: String = ""
+	## Alterssicherung greift: das Schiff geht vor (Engpass `vorgehend`).
+	var vorgehend: bool = false
+
+
+## Ein Ziel der wartenden Fracht (Fracht `wartend_je_ziel`, erste Linie aus dem Wegplan).
+class Ziel extends RefCounted:
+	## Name des Zielhafens.
+	var name: String = ""
+	## Wartende TEU nach diesem Ziel, ungerundet.
+	var teu: int = 0
+	## Name der ersten Linie des Wegs; leer heißt „kein Weg“ im eigenen Netz.
+	var linie: String = ""
+
+
+## Werte eines Bildes aus den Lesesichten. Alle Fachwerte stehen hier fertig; das Panel leitet keine ab.
+class Daten extends RefCounted:
+	## Name des Hafens für den Titel.
+	var hafen: String = ""
+	## Engpass-Gründe, der schwerere zuerst; leer heißt kein Engpass, kein Titelzusatz.
+	var gruende: Array[Grund] = []
+	## Zahl der Kais.
+	var kais: int = 0
+	## Belegte Kais.
+	var belegt: int = 0
+	## Mindestens eine eigene Linie läuft den Hafen an; sonst entfällt die Zeile Kai-Last.
+	var eigene_linie: bool = false
+	## Kai-Last in Promille.
+	var kai_last_pm: int = 0
+	## Nötige Kais für ruhigen Betrieb; ≤ [member kais] lässt die Zeile entfallen.
+	var kais_noetig: int = 0
+	## Warteschlange am Kai in aktueller Reihenfolge.
+	var warteschlange: Array[WarteSchiff] = []
+	## Dauer der Alterssicherung in Sekunden (Regelwert `stau_dauer_s` von Engpass).
+	var stau_dauer_s: int = 0
+	## Es besteht ein Stau; sonst entfällt die Zeile „Stau seit“.
+	var stau: bool = false
+	## Beginn des Staus in Weltsekunden.
+	var stau_seit: int = 0
+	## Weltzeit des Snapshots in Sekunden.
+	var jetzt: int = 0
+	## Wartende eigene Umsteiger am Hafen in TEU; 0 lässt die Zeile entfallen.
+	var wartend_b: int = 0
+	## Grenze der Umsteiger in TEU.
+	var grenze_b: int = 0
+	## Die Bremse greift (ab der Grenze).
+	var bremse_greift: bool = false
+	## Wartende TEU gesamt (Fracht `wartend_gesamt`).
+	var wartend_gesamt: int = 0
+	## Wartende TEU des Spielers.
+	var wartend_eigen: int = 0
+	## Wartende Welt-Ladung in TEU.
+	var wartend_welt: int = 0
+	## Wartende TEU fremder Besitzer.
+	var wartend_fremd: int = 0
+	## Ziele der wartenden Fracht in beliebiger Reihenfolge.
+	var ziele: Array[Ziel] = []
+	## Heute (ab 00:00 Weltzeit) abgelieferte eigene TEU (Fracht `abgeliefert_heute`).
+	var abgeliefert_heute: int = 0
+
+
+## Wortlaute der Fachsysteme Engpass und Fracht für das Panel. Platzhalter in geschweiften Klammern.
+class Texte extends RefCounted:
+	## Pflichtschlüssel der Wertedatei.
+	const SCHLUESSEL: Array[String] = ["titel_zusatz", "grund_kai", "grund_umstieg", "gruende_beide", "kais",
+			"kai_last", "ruhig", "warten_eins", "warten_viele", "schiff", "vorgehend", "stau", "stau_kurz",
+			"umsteiger", "umsteiger_gebremst", "gesamt", "teil_eigen", "teil_welt", "teil_fremd", "ziel", "ueber",
+			"kein_weg", "rest", "fuss"]
+	## Texte je Schlüssel.
+	var t: Dictionary[String, String] = {}
+
+	## Liest die Texte aus JSON; `null` bei fehlendem Schlüssel oder ungültigem Inhalt.
+	static func aus_text(roh: String) -> Texte:
+		var daten: Variant = JSON.parse_string(roh)
+		if not daten is Dictionary:
+			return null
+		return aus_dict(daten as Dictionary)
+
+	## Liest die Texte aus einem Dictionary; `null` bei fehlendem oder nicht-textlichem Schlüssel.
+	static func aus_dict(d: Dictionary) -> Texte:
+		var texte: Texte = Texte.new()
+		for s: String in SCHLUESSEL:
+			if not d.get(s) is String:
+				return null
+			texte.t[s] = d[s]
+		return texte
+
+	## Setzt die Werte in den Text des Schlüssels [param s] ein.
+	func f(s: String, werte: Dictionary = {}) -> String:
+		return t[s].format(werte)
+
+
+var _werte: ErgebniskarteWerte
+var _texte: Texte
+var _leser: Callable
+var _snapshot_id: int = -1
+
+
+## [param werte]: Farben und Größen; [param texte]: Wortlaute; [param leser]: `Callable(Snapshot) -> Daten`.
+func _init(werte: ErgebniskarteWerte, texte: Texte, leser: Callable = Callable()) -> void:
+	_werte = werte
+	_texte = texte
+	_leser = leser
+	name = "HafenPanel"
+	add_theme_constant_override(&"separation", werte.spalt)
+
+
+## Liest das Bild [param snapshot] über den Leser und zeigt es; bei unveränderter Snapshot-ID nichts.
+func aktualisieren(snapshot: Snapshot) -> void:
+	if snapshot == null or snapshot.snapshot_id == _snapshot_id or not _leser.is_valid():
+		return
+	_snapshot_id = snapshot.snapshot_id
+	zeigen(_leser.call(snapshot) as Daten)
+
+
+## Baut Titel und Lesezeilen aus [param d] neu auf.
+func zeigen(d: Daten) -> void:
+	for kind: Node in get_children():
+		remove_child(kind)
+		kind.queue_free()
+	_zeile("Titel", _titel(d), _werte.groesse_satz, _werte.schrift)
+	_kai(d)
+	_fracht(d)
+	_zeile("Fuss", _texte.f("fuss", {"teu": teu_runden(d.abgeliefert_heute)}), _werte.groesse_klein,
+			_werte.schrift_leise)
+
+
+## `rund_div` für nicht negative Werte: dividiert und rundet Halbe auf (Formel rund_div, Simulationskern).
+static func rund_div(p: int, d: int) -> int:
+	return (p + d / 2) / d
+
+
+## Menge in TEU auf 10 gerundet (Fracht UI Requirements: `rund_div(x, 10) · 10`).
+static func teu_runden(teu: int) -> int:
+	return rund_div(teu, TEU_SCHRITT) * TEU_SCHRITT
+
+
+## Ziele für die Anzeige: nach Menge absteigend, bei gleicher Menge in Lesereihenfolge.
+static func ziele_ordnen(ziele: Array[Ziel]) -> Array[Ziel]:
+	var index: Array[int] = []
+	for i: int in ziele.size():
+		index.append(i)
+	index.sort_custom(func(a: int, b: int) -> bool:
+		return ziele[a].teu > ziele[b].teu or (ziele[a].teu == ziele[b].teu and a < b))
+	var r: Array[Ziel] = []
+	for i: int in index:
+		r.append(ziele[i])
+	return r
+
+
+func _titel(d: Daten) -> String:
+	if d.gruende.is_empty():
+		return d.hafen
+	var namen: Array[String] = []
+	for g: Grund in d.gruende:
+		namen.append(_texte.f("grund_kai" if g == Grund.KAI else "grund_umstieg"))
+	var zusatz: String = namen[0]
+	if namen.size() > 1:
+		zusatz = _texte.f("gruende_beide", {"erster": namen[0], "zweiter": namen[1]})
+	return _texte.f("titel_zusatz", {"hafen": d.hafen, "zusatz": zusatz})
+
+
+func _kai(d: Daten) -> void:
+	_lese("KaiZeile", _texte.f("kais", {"kais": d.kais, "belegt": d.belegt}))
+	if d.eigene_linie:
+		_lese("LastZeile", _texte.f("kai_last", {"prozent": rund_div(d.kai_last_pm, PROMILLE_JE_PROZENT)}))
+	if d.kais_noetig > d.kais:
+		_lese("RuhigZeile", _texte.f("ruhig", {"kais": d.kais_noetig}))
+	if not d.warteschlange.is_empty():
+		var n: int = d.warteschlange.size()
+		_lese("WartenZeile", _texte.f("warten_eins" if n == 1 else "warten_viele", {"n": n}))
+		for i: int in n:
+			var s: WarteSchiff = d.warteschlange[i]
+			var text: String = _texte.f("schiff", {"klasse": s.klasse, "linie": s.linie})
+			if s.vorgehend:
+				text += _texte.f("vorgehend", {"stunden": rund_div(d.stau_dauer_s, SEKUNDEN_JE_STUNDE)})
+			_zeile("Schiff%d" % i, text, _werte.groesse_klein, _werte.schrift_leise)
+	if d.stau:
+		var dauer_s: int = d.jetzt - d.stau_seit
+		if dauer_s < SEKUNDEN_JE_STUNDE:
+			_lese("StauZeile", _texte.f("stau_kurz"))
+		else:
+			_lese("StauZeile", _texte.f("stau", {"stunden": rund_div(dauer_s, SEKUNDEN_JE_STUNDE)}))
+	if d.wartend_b > 0:
+		_lese("UmsteigerZeile", _texte.f("umsteiger_gebremst" if d.bremse_greift else "umsteiger",
+				{"teu": d.wartend_b, "grenze": d.grenze_b}))
+
+
+func _fracht(d: Daten) -> void:
+	_lese("Gesamt", _texte.f("gesamt", {"teu": teu_runden(d.wartend_gesamt)}))
+	var balken: _Balken = _Balken.new(_werte, [d.wartend_eigen, d.wartend_welt, d.wartend_fremd])
+	balken.name = "Balken"
+	add_child(balken)
+	var teile: HBoxContainer = HBoxContainer.new()
+	teile.name = "Teile"
+	teile.add_theme_constant_override(&"separation", _werte.rand)
+	add_child(teile)
+	for paar: Array in [["Eigen", "teil_eigen", d.wartend_eigen], ["Welt", "teil_welt", d.wartend_welt],
+			["Fremd", "teil_fremd", d.wartend_fremd]]:
+		teile.add_child(_label(paar[0], _texte.f(paar[1], {"teu": teu_runden(paar[2])}), _werte.groesse_klein,
+				_werte.schrift_leise))
+	var geordnet: Array[Ziel] = ziele_ordnen(d.ziele)
+	for i: int in mini(geordnet.size(), ZIELE_MAX):
+		_ziel_zeile(i, geordnet[i])
+	if geordnet.size() > ZIELE_MAX:
+		var rest_teu: int = 0
+		for i: int in range(ZIELE_MAX, geordnet.size()):
+			rest_teu += geordnet[i].teu
+		_lese("ZielRest", _texte.f("rest", {"n": geordnet.size() - ZIELE_MAX, "teu": teu_runden(rest_teu)}))
+
+
+func _ziel_zeile(i: int, z: Ziel) -> void:
+	var zeile: HBoxContainer = HBoxContainer.new()
+	zeile.name = "Ziel%d" % i
+	zeile.add_theme_constant_override(&"separation", _werte.abstand)
+	add_child(zeile)
+	var zeichen: _Zeichen = _Zeichen.new(_werte, not z.linie.is_empty())
+	zeichen.name = "Zeichen"
+	zeile.add_child(zeichen)
+	var weg: String = _texte.f("kein_weg") if z.linie.is_empty() else _texte.f("ueber", {"linie": z.linie})
+	zeile.add_child(_label("Text", _texte.f("ziel", {"ziel": z.name, "teu": teu_runden(z.teu), "weg": weg}),
+			_werte.groesse_satz, _werte.schrift))
+
+
+func _lese(knoten: String, text: String) -> void:
+	_zeile(knoten, text, _werte.groesse_satz, _werte.schrift)
+
+
+func _zeile(knoten: String, text: String, groesse: int, farbe: Color) -> void:
+	add_child(_label(knoten, text, groesse, farbe))
+
+
+func _label(knoten: String, text: String, groesse: int, farbe: Color) -> Label:
+	var l: Label = Label.new()
+	l.name = knoten
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override(&"font_size", groesse)
+	l.add_theme_color_override(&"font_color", farbe)
+	return l
+
+
+## Balken in drei Stufen: eigen gefüllt in Schrift, Welt in leiser Schrift, fremd als Umriss.
+class _Balken extends Control:
+	var _w: ErgebniskarteWerte
+	var _teile: Array
+
+	func _init(w: ErgebniskarteWerte, teile: Array) -> void:
+		_w = w
+		_teile = teile
+		custom_minimum_size = Vector2(0, w.pille_klein_hoehe)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	func _draw() -> void:
+		var summe: int = 0
+		for t: int in _teile:
+			summe += t
+		if summe <= 0:
+			return
+		var x: float = 0.0
+		for i: int in _teile.size():
+			var breite: float = size.x * float(_teile[i]) / float(summe)
+			var r: Rect2 = Rect2(x, 0, breite, size.y)
+			match i:
+				0:
+					draw_rect(r, _w.schrift)
+				1:
+					draw_rect(r, _w.schrift_leise)
+				_:
+					var innen: Rect2 = r.grow(-_w.pille_umriss / 2.0)
+					draw_rect(innen, _w.schrift_leise, false, _w.pille_umriss)
+			x += breite
+
+
+## Zeichen eines Ziels wie auf der Karte: gefüllter Punkt mit Weg, Umriss-Punkt ohne Weg.
+class _Zeichen extends Control:
+	var _w: ErgebniskarteWerte
+	var _gefuellt: bool
+
+	func _init(w: ErgebniskarteWerte, gefuellt: bool) -> void:
+		_w = w
+		_gefuellt = gefuellt
+		custom_minimum_size = Vector2(w.groesse_satz, w.groesse_satz)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	## Gefüllt oder Umriss, für Tests.
+	func gefuellt() -> bool:
+		return _gefuellt
+
+	func _draw() -> void:
+		var mitte: Vector2 = size / 2.0
+		var radius: float = minf(size.x, size.y) / 2.0 - _w.pille_umriss
+		if _gefuellt:
+			draw_circle(mitte, radius, _w.schrift_leise)
+		else:
+			draw_circle(mitte, radius, _w.schrift_leise, false, _w.pille_umriss)

@@ -1,12 +1,12 @@
 # Story 016: Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -80,3 +80,10 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 
 - Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`
 - Unlocks: `production/epics/entscheidung/story-017-linien-panel.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/hafen_panel.gd` (`HafenPanel`, innere Klasse `WarteSchiff` wegen Namenskonflikt), `assets/data/darstellung/hafen_panel.json`, `tests/unit/entscheidungs_oberflaeche/hafen_panel_test.gd` (14 Tests grün) mit Fixture `fixtures/hafen_panel_lagen.gd`; Belegszene `tests/web/hafen_panel_szene.gd/.tscn` (`--satz=eg|fn|fuss_vor|fuss_nach`).
+- **Offen, blockiert:** vier Screenshots unter `production/qa/evidence/story-016-hafen-panel/`. Rendern mit `DISPLAY=:10.0 … --rendering-driver opengl3` hängt am 2026-12-21 nach dem Laden (Exit 124), auch mit der Referenzszene `ergebniskarten_szene.tscn`, die vorher ging; kein Xvfb vorhanden. Umgebung, kein Code-Fehler.
+- Offen: echter Leser-Adapter auf `EngpassPaarSicht`/`FrachtLesesicht`; Einhängen bei Treffer Hafen und „Hafen ansehen“ (Story 023).
+- Eigene Entscheidungen: Wortlaute Restzeile, Kopf, Fuß; Tagesgrenze kommt aus `abgeliefert_heute`; Umsteigerzeile nur bei `wartend_b > 0`; Singular „1 Schiff“; stabile Sortierung; lokales `rund_div`; Farben aus `ErgebniskarteWerte`. Nicht umgesetzt (keine AC dieser Story): Ereigniszeile, Linien je Hafen, Schiffsliste, Verweise.

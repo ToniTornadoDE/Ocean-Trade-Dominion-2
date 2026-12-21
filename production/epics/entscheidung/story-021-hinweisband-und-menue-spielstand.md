@@ -1,12 +1,12 @@
 # Story 021: Hinweisband und Menü Spielstand
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -77,3 +77,13 @@ Das Hinweisband oben zeigt den Grund mit dem höchsten Vorrang aus den Bändern 
 
 - Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`
 - Unlocks: None
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Bauteile `src/anzeige/oberflaeche/hinweisband.gd` und `menue_spielstand.gd` mit `tests/integration/entscheidungs_oberflaeche/hinweisband_menue_test.gd`, 9 Tests grün.
+- Eingehängt 2026-12-21: `oberflaeche.gd`/`.tscn` (Band am Knoten `Hinweisband`, `MenueSpielstand` unter `Sheet`, `einrichten` mit optionaler `SpielstandLesesicht`, `HinweisbandWerte`, `SpielstandMeldungenWerte`; `spielstand_aus_kontor()`; Signale `spielstand_eintrag_gewaehlt`, `spielstand_bestaetigung_gewuenscht`; `hinweisband_steht` nur bei Änderung). Test `tests/integration/entscheidungs_oberflaeche/hinweisband_eingehaengt_test.gd` (6 Tests); EO-Gesamtlauf 141 Tests grün.
+- Offen: Screenshot `eo-hinweisband.png`; Host-Aufruf von `einrichten` mit den drei Werten (Story 023).
+- `welt_da` (Regel 21) kommt aus `kern_status().zustand != &"laden"` über die Lesesicht (ADR-0007 §2), ohne neue Schnittstelle (Entscheidung 2026-12-21, Weg vom Koordinator vorgegeben).
+- „Band steht“ an die Karte (für `rand_oben_band`): vorgeschlagen als Ruf `Karte.hinweisband_steht(steht: bool)`, den die EO bei jeder Änderung und einmal beim Aufbau ruft; von der Karte-Session bestätigt (2026-12-21; in Karte-Story 003 eingetragen, Stub in `karte.gd` mit Karte-Story 001).
+- Datenquelle Spielstand unvollständig (nicht blockierend für AC-31): Menüpunkte „Messung teilen“, „In die App umziehen“, fünftes Band „Exportiert, weiter in der App“, Stand-Zeile im Kopf.
+- Eigene Entscheidungen: Lage aus `safe_o` statt `HinweisbandWerte.oben`; Pillenbreite folgt dem Text, Wechsel ohne Tween; Trefferfläche so breit wie die Pille; „Neue Welt“ meldet `bestaetigung_gewuenscht`.

@@ -1,0 +1,9 @@
+{
+ "sichern_verzug_ms": 100,
+ "sichern_verzug_min_ms": 50,
+ "sichern_verzug_max_ms": 300,
+ "texte": {
+  "eo_sichern": "Wird gesichert",
+  "eo_gesetzt": "Maßnahme gesetzt"
+ }
+}

@@ -6,7 +6,7 @@
 ## Der Host liest `assets/data/darstellung/oberflaeche.json` und reicht den Text an [method aus_text]; diese Klasse prüft
 ## ihn. Fehlt ein Feld oder ist es ungültig, bleibt [method aus_text] bei `null`; es gibt keinen stillen Ersatzwert.
 ## Bildmaß und Safe Area (`safe_o`, `safe_u` aus der `PlattformLage`, ADR-0009 §4) sowie `kf_oben` (Karte: `safe_o` plus
-## `rand_oben` beziehungsweise `rand_oben_band`) sind Eingaben der Funktionen; die Darstellung ruft `JavaScriptBridge`
+## `rand_oben` beziehungsweise `rand_oben_band`) sind Eingaben der Funktionen; die Darstellung ruft die Browser-Brücke
 ## nie selbst.
 ##
 ## Schema (alle Werte Zahlen in dp, sofern nicht anders genannt, jeder größer 0):

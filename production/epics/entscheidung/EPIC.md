@@ -79,27 +79,27 @@ None.
 
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
-| 001 | [Leiste, Kartentreffer und Eingabesperre](story-001-leiste-treffer-und-eingabesperre.md) | Integration | Ready | ADR-0007, ADR-0005, ADR-0008 |
+| 001 | [Leiste, Kartentreffer und Eingabesperre](story-001-leiste-treffer-und-eingabesperre.md) | Integration | Complete | ADR-0007, ADR-0005, ADR-0008 |
 | 002 | [Formeln Leiste und Daumenbereich](story-002-formeln-leiste-und-daumenbereich.md) | Logic | Complete | ADR-0009, ADR-0007 |
 | 003 | [Formeln Sheet-Lage, Abrechnungsbogen und Zuziehen](story-003-formeln-sheet-lage-und-zuziehen.md) | Logic | Complete | ADR-0007 |
-| 004 | [Sheet-Stapel, Schließen und Oberkante an die Karte](story-004-stapel-schliessen-oberkante.md) | Logic | Ready | ADR-0007 |
-| 005 | [Prüfen, Wählen, Senden und Warten auf das Journal](story-005-pruefen-waehlen-senden-warten.md) | Logic | Ready | ADR-0007, ADR-0005 |
-| 006 | [Kern nicht Live, neuer Besuch und Gründe der Fachsysteme](story-006-nicht-live-neuer-besuch-gruende.md) | Logic | Ready | ADR-0007 |
-| 007 | [Prognose-Steuerung und Prognose-Zeile](story-007-prognose-steuerung-und-zeile.md) | Logic | Ready | ADR-0006 |
-| 008 | [Brennpunktliste und Sonderlagen im Brennpunkt-Sheet](story-008-brennpunktliste-und-sonderlagen.md) | Logic | Ready | ADR-0007, ADR-0006 |
-| 009 | [Bestätigungsstreifen, Nachweis-Hinweis und Folgen nach der Annahme](story-009-bestaetigungsstreifen-und-folgen.md) | Logic | Ready | ADR-0007, ADR-0006 |
-| 010 | [Folge nach dem Zeitraffer, Logbuch-Eintrag und Dispo-Band](story-010-folge-nach-dem-zeitraffer.md) | Integration | Ready | ADR-0007, ADR-0009 |
-| 011 | [Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf](story-011-hafenwahl-linie-anlegen-schiffskauf.md) | Integration | Ready | ADR-0007, ADR-0009 |
-| 012 | [Kredit- und Tilgen-Sheet mit Stufen-Chips, keine Tastatur](story-012-kredit-und-tilgen-sheet.md) | UI | Ready | ADR-0009, ADR-0007 |
-| 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | Ready | ADR-0007 |
+| 004 | [Sheet-Stapel, Schließen und Oberkante an die Karte](story-004-stapel-schliessen-oberkante.md) | Logic | Complete | ADR-0007 |
+| 005 | [Prüfen, Wählen, Senden und Warten auf das Journal](story-005-pruefen-waehlen-senden-warten.md) | Logic | Complete | ADR-0007, ADR-0005 |
+| 006 | [Kern nicht Live, neuer Besuch und Gründe der Fachsysteme](story-006-nicht-live-neuer-besuch-gruende.md) | Logic | Complete | ADR-0007 |
+| 007 | [Prognose-Steuerung und Prognose-Zeile](story-007-prognose-steuerung-und-zeile.md) | Logic | Complete | ADR-0006 |
+| 008 | [Brennpunktliste und Sonderlagen im Brennpunkt-Sheet](story-008-brennpunktliste-und-sonderlagen.md) | Logic | Complete | ADR-0007, ADR-0006 |
+| 009 | [Bestätigungsstreifen, Nachweis-Hinweis und Folgen nach der Annahme](story-009-bestaetigungsstreifen-und-folgen.md) | Logic | Complete | ADR-0007, ADR-0006 |
+| 010 | [Folge nach dem Zeitraffer, Logbuch-Eintrag und Dispo-Band](story-010-folge-nach-dem-zeitraffer.md) | Integration | In Review | ADR-0007, ADR-0009 |
+| 011 | [Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf](story-011-hafenwahl-linie-anlegen-schiffskauf.md) | Integration | Complete | ADR-0007, ADR-0009 |
+| 012 | [Kredit- und Tilgen-Sheet mit Stufen-Chips, keine Tastatur](story-012-kredit-und-tilgen-sheet.md) | UI | In Review | ADR-0009, ADR-0007 |
+| 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | In Review | ADR-0007 |
 | 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | Ready | ADR-0007 |
-| 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | Ready | ADR-0007 |
-| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | Ready | ADR-0007, ADR-0005 |
-| 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | Ready | ADR-0007 |
-| 018 | [Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie](story-018-schiffs-panel-ablehnungen-fremde-linie.md) | UI | Ready | ADR-0007 |
-| 019 | [Querformat-Hinweis und Systemgeste Zurück](story-019-querformat-und-systemgeste.md) | Integration | Ready | ADR-0009 |
-| 020 | [Darstellung: Bewegung reduzieren und Textgröße im Geräte-Speicher](story-020-darstellung-bewegung-und-textgroesse.md) | Integration | Ready | ADR-0009, ADR-0007 |
-| 021 | [Hinweisband und Menü Spielstand](story-021-hinweisband-und-menue-spielstand.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | In Review | ADR-0007 |
+| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | In Review | ADR-0007, ADR-0005 |
+| 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | In Review | ADR-0007 |
+| 018 | [Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie](story-018-schiffs-panel-ablehnungen-fremde-linie.md) | UI | In Review | ADR-0007 |
+| 019 | [Querformat-Hinweis und Systemgeste Zurück](story-019-querformat-und-systemgeste.md) | Integration | In Review | ADR-0009 |
+| 020 | [Darstellung: Bewegung reduzieren und Textgröße im Geräte-Speicher](story-020-darstellung-bewegung-und-textgroesse.md) | Integration | In Review | ADR-0009, ADR-0007 |
+| 021 | [Hinweisband und Menü Spielstand](story-021-hinweisband-und-menue-spielstand.md) | Integration | In Review | ADR-0007, ADR-0009 |
 | 022 | [Brennpunkt-Sheet mit echter Karte: Fokus über der Oberkante](story-022-sheet-mit-echter-karte.md) | Integration | Ready | ADR-0007 |
 | 023 | [Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat](story-023-beleg-ruhe-sheet-klein-querformat.md) | UI | Ready | ADR-0007, ADR-0009 |
 | 024 | [Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe](story-024-beleg-bogen-hafenwahl-kaeufe.md) | Visual/Feel | Ready | ADR-0007 |

@@ -1,0 +1,682 @@
+## Darstellungsknoten der Entscheidungs-Oberfläche, System 17 (EO Story 001; GDD Regeln 2, 17, Zustand Einstieg;
+## ADR-0007 §1, §2, §7; TR-oberflaeche-001, TR-oberflaeche-012).
+##
+## Der Host übergibt über [method einrichten] den [LesesichtPort], den [KommandoPort], den [PrognosePort], die [Karte], die
+## Textquelle und die Quelle der Brennpunkte. Nur dieser Knoten hält `KommandoPort` und `PrognosePort` (ADR-0007 §2). In jedem
+## [method _process] holt er genau einmal [method LesesichtPort.snapshot] und liest in diesem Bild nur daraus.
+##
+## Er hält nur Darstellungszustand: offene Oberfläche, Hervorhebung, Ziel des Nah/Welt-Knopfs. Kartentreffer verteilt er
+## nach Regel 17; [EingabeSperre] regelt, wann Tipps und Treffer nichts bewirken. Offene Sheets hält der [SheetStapel]
+## (Story 004, Regeln 5, 6, 20): jede Änderung meldet `sheet_oben` an die Karte, Schließen beendet Fokus, Linienfilter,
+## Hafenauswahl oder Hafenwahl. Die Sheets sind Hüllen; ihren Inhalt bauen die Stories 008 bis 018.
+##
+## Oben steht das [Hinweisband] (Story 021, Regel 21); es liest die [SpielstandLesesicht] einmal je Bild. Jede Änderung,
+## ob es steht, meldet die Oberfläche an die Karte ([method Karte.hinweisband_steht]). Ein Tipp aufs Band öffnet das
+## [MenueSpielstand] als Ebene 1, [method spielstand_aus_kontor] als Ebene 2; seine Wahl reicht die Oberfläche über
+## [signal spielstand_eintrag_gewaehlt] und [signal spielstand_bestaetigung_gewuenscht] nach außen.
+##
+## Jedes Sheet im Stapel hat einen [KommandoWeg] ([method kommando_weg]; Story 005, Einhängen Story 006). Die Oberfläche
+## reicht ihm je Bild Snapshot-ID, Kernzustand aus [method LesesichtPort.kern_status] und Zeit herein (Regel 12: außerhalb
+## von Live sind alle Primärknöpfe gesperrt mit „Netz holt auf“, nach der Rückkehr prüft der Weg neu). Solange ein Weg auf
+## das Journal wartet, wirken Griff, „‹ Zurück“, Systemgeste und Kartentreffer nicht (Regel 11). Ein neuer Besuch
+## ([method neuer_besuch]) schließt den Stapel und verwirft jede Wahl ohne Kommando. Den Bestätigungsstreifen (Story 009)
+## öffnet [method streifen_oeffnen]; Griff, Treffer und „‹ Zurück“ brechen ihn ohne Kauf ab (Regel 5).
+##
+## Die [FolgeNachZeitraffer] (Story 010, Regel 18): [method lauf_beginnt] verdeckt Leiste und Sheets bis
+## [method ende_der_rueckkehr] (Signal `ende_der_rueckkehr` von 16 über [method zeitraffer_verbinden]); dann wartet sie
+## einen Nachweis ab (Schließzeiten vom Host über [method nachweis_schliesszeiten_setzen]) und öffnet Abrechnungsbogen
+## und Brennpunktliste. Das Dispo-Band ([method dispo_band_steht], Regel 22) steht nur im Kopf von Kontor und Bogen.
+class_name Oberflaeche
+extends Control
+
+## Treffer-Art der Karte: Kerbe des Nachweises (Karte Regel 15).
+const TREFFER_KERBE: StringName = &"kerbe"
+## Treffer-Art der Karte: Brennpunkt.
+const TREFFER_BRENNPUNKT: StringName = &"brennpunkt"
+## Treffer-Art der Karte: Hafen.
+const TREFFER_HAFEN: StringName = &"hafen"
+## Treffer-Art der Karte: eigene Linie (auch ein Rumpf der Linie).
+const TREFFER_EIGENE_LINIE: StringName = &"eigene_linie"
+## Treffer-Art der Karte: fremde Linie.
+const TREFFER_FREMDE_LINIE: StringName = &"fremde_linie"
+## Treffer-Art der Karte: leer.
+const TREFFER_LEER: StringName = &"leer"
+
+## Oberfläche: Sheet mit den Ergebniskarten des Nachweises.
+const ERGEBNISKARTEN: StringName = &"ergebniskarten"
+## Oberfläche: Brennpunkt-Sheet.
+const BRENNPUNKT: StringName = &"brennpunkt"
+## Oberfläche: Hafen-Panel.
+const HAFEN: StringName = &"hafen"
+## Oberfläche: Linien-Panel.
+const LINIE: StringName = &"linie"
+## Oberfläche: Infokarte der fremden Linie (ohne Knöpfe).
+const INFOKARTE_FREMDE_LINIE: StringName = &"infokarte_fremde_linie"
+## Oberfläche: Brennpunktliste.
+const BRENNPUNKTLISTE: StringName = &"brennpunktliste"
+## Oberfläche: Kontor.
+const KONTOR: StringName = &"kontor"
+## Oberfläche: Schiffs-Panel (nur Ebene 2).
+const SCHIFF: StringName = &"schiff"
+## Oberfläche: Abrechnungsbogen.
+const ABRECHNUNGSBOGEN: StringName = &"abrechnungsbogen"
+## Oberfläche: Kredit-Sheet.
+const KREDIT: StringName = &"kredit"
+## Oberfläche: Tilgen-Sheet.
+const TILGEN: StringName = &"tilgen"
+## Oberfläche: Darstellung.
+const DARSTELLUNG: StringName = &"darstellung"
+## Oberfläche: Grundsätze-Blatt.
+const GRUNDSAETZE: StringName = &"grundsaetze"
+## Oberfläche: Investieren-Blatt.
+const INVESTIEREN: StringName = &"investieren"
+## Oberfläche: Nach dem Schiffskauf.
+const NACH_SCHIFFSKAUF: StringName = &"nach_schiffskauf"
+## Oberfläche: Menü Spielstand.
+const SPIELSTAND: StringName = &"spielstand"
+## Keine Oberfläche offen (Zustand Ruhe).
+const KEINE: StringName = &""
+
+## Ziel von „Hervorheben“: die Leiste.
+const HERVORHEBEN_LEISTE: StringName = &"leiste"
+## Ziel von „Hervorheben“: das Hinweisband.
+const HERVORHEBEN_HINWEISBAND: StringName = &"hinweisband"
+## Ziel von „Hervorheben“: die Prognose-Zeile im Brennpunkt-Sheet.
+const HERVORHEBEN_PROGNOSE_ZEILE: StringName = &"prognose_zeile"
+
+## Die offene Oberfläche hat gewechselt; [param art] ist [constant KEINE], wenn der Stapel geschlossen ist.
+signal oberflaeche_gewechselt(art: StringName, kennung: int)
+## Ein Ruf „Hervorheben“ hat das Ziel gesetzt; [constant KEINE] hebt es auf.
+signal hervorhebung_gewechselt(ziel: StringName)
+## Im Menü Spielstand wurde ein Eintrag gewählt, der ohne Rückfrage wirkt (Export, Import; Ablauf: Epic Spielstand).
+signal spielstand_eintrag_gewaehlt(eintrag: StringName)
+## Im Menü Spielstand wurde ein Eintrag gewählt, vor dem der Bestätigungsstreifen steht (Neue Welt; Regel 7, Story 009).
+signal spielstand_bestaetigung_gewuenscht(eintrag: StringName)
+
+@onready var _leiste: Leiste = $Leiste
+@onready var _hinweisband: Hinweisband = $Hinweisband
+@onready var _sheet: Control = $Sheet
+@onready var _menue: MenueSpielstand = $Sheet/MenueSpielstand
+@onready var _querformat: QuerformatHinweis = $QuerformatEbene
+@onready var _sperre: EingabeSperre = $EingabeSperre
+
+var _lesesicht: LesesichtPort = null
+var _kommandos: KommandoPort = null
+var _prognose: PrognosePort = null
+var _karte: Karte = null
+var _brennpunkte_quelle: Callable = Callable()
+var _snapshot: Snapshot = null
+var _stapel: SheetStapel = null
+var _masse: OberflaecheMasse = null
+# Karten-Ruf der Ebene 1, den das Schließen des Stapels beendet (Regel 6); KEINE ohne.
+var _karten_ruf: StringName = KEINE
+var _hervorgehoben: StringName = KEINE
+var _plattform: PlattformPort = null
+# Zuletzt an die Karte gemeldet: steht das Hinweisband?
+var _band_steht: bool = false
+# Hat [method einrichten] Lesesicht und Werte des Bands bekommen? Sonst bleibt das Band aus.
+var _band_eingerichtet: bool = false
+# Kommandoweg je Sheet im Stapel (Story 006).
+var _wege: Dictionary[Sheet, KommandoWeg] = {}
+var _weg_werte: KommandoWeg.Werte = null
+var _texte: Callable = Callable()
+var _grund_text: Callable = Callable()
+var _zeit_ms: Callable = Time.get_ticks_msec
+var _kern_zustand: StringName = KernZustand.LIVE
+var _folge: FolgeNachZeitraffer = FolgeNachZeitraffer.new()
+# Ebene-1-Sheet des laufenden Folge-Schritts; verlässt es den Stapel, endet die Folge (Regel 18).
+var _folge_sheet: Sheet = null
+var _zeitraffer: Object = null
+var _im_lauf: bool = false
+var _nachweis_quelle: Callable = Callable()
+var _stichtag_quelle: Callable = Callable()
+var _dispo_quelle: Callable = Callable()
+var _bewegung_reduziert: Callable = Callable()
+
+
+func _ready() -> void:
+	_sperre.bereich_anmelden(_leiste)
+	_sperre.bereich_anmelden(_hinweisband)
+	_sperre.bereich_anmelden(_sheet)
+	_leiste.brennpunkte_getippt.connect(func() -> void: _oeffnen(Sheet.new(BRENNPUNKTLISTE)))
+	_leiste.kontor_getippt.connect(func() -> void: _oeffnen(Sheet.new(KONTOR)))
+	_leiste.ausschnitt_getippt.connect(_ausschnitt_rufen)
+	_hinweisband.menue_gewuenscht.connect(_auf_band_tipp)
+	_menue.eintrag_gewaehlt.connect(func(e: StringName) -> void: spielstand_eintrag_gewaehlt.emit(e))
+	_menue.bestaetigung_gewuenscht.connect(func(e: StringName) -> void: spielstand_bestaetigung_gewuenscht.emit(e))
+
+
+## Übergibt die Eingaben des Hosts; vor dem ersten Bild, nach dem Einhängen in den Baum.
+## [param texte] ist `func(schluessel: StringName) -> String` und löst Sprachschlüssel auf.
+## [param brennpunkte_quelle] ist `func(snapshot: Snapshot) -> Array[bool]`: je gemeldetem Brennpunkt der Lesesicht von
+## Brennpunkte und Maßnahmen in diesem Snapshot, ob seine Maßnahme gesetzt ist.
+## [param masse] sind die Maße der Oberfläche (Datei `oberflaeche.json`); `null` legt eine leere Instanz an, bis der Host
+## sie übergibt. Das Bild setzt [method bild_setzen]; ohne Aufruf gilt die Größe des Viewports ohne Safe Area.
+## [param spielstand] ist die Lesesicht des Spielstands, [param band_werte] die Werte des Hinweisbands (Datei
+## `hinweisband.json`), [param meldungen_werte] die Werte des Menüs Spielstand (Datei `spielstand_meldungen.json`).
+## Fehlt [param spielstand] oder [param band_werte], bleibt das Band aus und die Karte bekommt keinen Ruf dazu.
+## [param weg_werte] sind die Werte der Kommandowege (Datei `kommando_weg.json`); `null` liest die Datei beim ersten Weg.
+func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: PrognosePort, karte: Karte,
+		texte: Callable, brennpunkte_quelle: Callable, masse: OberflaecheMasse = null,
+		spielstand: SpielstandLesesicht = null, band_werte: HinweisbandWerte = null,
+		meldungen_werte: SpielstandMeldungenWerte = null, weg_werte: KommandoWeg.Werte = null) -> void:
+	_texte = texte
+	_weg_werte = weg_werte
+	_masse = masse if masse != null else OberflaecheMasse.new()
+	var groesse: Vector2 = get_viewport_rect().size
+	_stapel = SheetStapel.new(_masse, {"b": groesse.x, "h": groesse.y, "safe_o": 0.0, "safe_u": 0.0}, 0.0)
+	_lesesicht = lesesicht
+	_kommandos = kommandos
+	_prognose = prognose
+	_karte = karte
+	_brennpunkte_quelle = brennpunkte_quelle
+	_karte.treffer.connect(_auf_treffer)
+	_leiste.texte_setzen(texte)
+	if spielstand != null and band_werte != null:
+		_hinweisband.einrichten(spielstand, band_werte)
+		_hinweisband.bild_setzen({"b": groesse.x, "h": groesse.y, "safe_o": 0.0, "safe_u": 0.0})
+		_band_eingerichtet = true
+		_band_steht = _hinweisband.steht()
+		_karte.hinweisband_steht(_band_steht)
+	if spielstand != null and meldungen_werte != null:
+		_menue.einrichten(spielstand, meldungen_werte)
+
+
+func _process(_delta: float) -> void:
+	if _lesesicht == null:
+		return
+	_snapshot = _lesesicht.snapshot()
+	var status: KernStatus = _lesesicht.kern_status()
+	_kern_zustand = status.zustand
+	var jetzt: int = _zeit_ms.call()
+	for weg: KommandoWeg in _wege.values():
+		# Erst der Snapshot (außerhalb von Live zurückgestellt), dann der Zustand: so prüft die Rückkehr zu Live genau einmal.
+		weg.snapshot(_snapshot.snapshot_id)
+		weg.kern_zustand_setzen(_kern_zustand)
+		weg.aktualisieren(jetzt)
+	var offen: int = 0
+	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
+		if not gesetzt:
+			offen += 1
+	_leiste.offene_setzen(offen)
+	if _folge.schritt() == FolgeNachZeitraffer.Schritt.NACHWEIS:
+		var reduziert: bool = _bewegung_reduziert.is_valid() and _bewegung_reduziert.call()
+		_folge_oeffnen(_folge.aktualisieren(_nachweis(), jetzt, reduziert, _stichtag(), offen))
+	if not _band_eingerichtet:
+		return
+	_hinweisband.aktualisieren(status.zustand != KernZustand.LADEN)
+	if _hinweisband.steht() != _band_steht:
+		_band_steht = _hinweisband.steht()
+		_karte.hinweisband_steht(_band_steht)
+
+
+## Setzt das Bild ([param bild] mit `b`, `h`, `safe_o`, `safe_u` in dp) und die Oberkante der Kartenfläche
+## [param kf_oben]; meldet die Oberkante neu, wenn ein Sheet offen ist (Regel 20).
+func bild_setzen(bild: Dictionary, kf_oben: float) -> void:
+	_hinweisband.bild_setzen(bild)
+	var oben: float = _stapel.bild_setzen(bild, kf_oben)
+	if not _stapel.leer():
+		_karte.sheet_oberkante(oben)
+
+
+## Ruf von 19: Ein Schritt des Einstiegs steht ([param steht]) oder endet. Solange er steht, nimmt die EO keine eigene
+## Eingabe an (Zustand Einstieg); Rufe von 19 wirken weiter.
+func einstieg_schritt(steht: bool) -> void:
+	_sperre.setzen(EingabeSperre.Grund.EINSTIEG, steht)
+
+
+## Ruf von 19: hebt [param ziel] hervor ([constant HERVORHEBEN_LEISTE], [constant HERVORHEBEN_HINWEISBAND],
+## [constant HERVORHEBEN_PROGNOSE_ZEILE]); [constant KEINE] hebt die Hervorhebung auf. Wirkt auch bei gesperrter Eingabe.
+func hervorheben(ziel: StringName) -> void:
+	_hervorgehoben = ziel
+	hervorhebung_gewechselt.emit(ziel)
+
+
+## Ruf von 19: öffnet das Brennpunkt-Sheet für [param kennung] und ersetzt den Stapel. Wirkt auch bei gesperrter Eingabe.
+func brennpunkt_sheet_oeffnen(kennung: int) -> void:
+	_oeffnen(Sheet.new(BRENNPUNKT, PackedInt64Array([kennung])))
+
+
+## Das Gerät liegt quer ([param quer]) oder wieder hoch. Die Querformat-Ebene ([QuerformatHinweis], Regel 23) liegt
+## über allem und sperrt jede Eingabe, vor der Sperre des Einstiegs. Offene Oberflächen und Wahlen bleiben erhalten.
+func querformat_setzen(quer: bool) -> void:
+	_sperre.setzen(EingabeSperre.Grund.QUERFORMAT, quer)
+	_querformat.visible = quer
+
+
+## Verbindet die Oberfläche mit dem Port der Plattform (ADR-0009 §5, §12; EO Story 019); der Host ruft das einmal nach
+## [method einrichten] mit `Host.plattform()` auf. [param texte] ist `func(schluessel: StringName) -> String` wie in
+## [method einrichten] und löst den Wortlaut des Querformat-Hinweises auf. Ab dann folgt die Querformat-Ebene
+## `PlattformLage.querformat` (sofort und bei jeder [signal PlattformPort.lage_geaendert]) und die Systemgeste Zurück
+## wirkt über [method systemgeste_zurueck]. Die Darstellung ruft die Browser-Brücke nie selbst.
+func plattform_verbinden(plattform: PlattformPort, texte: Callable) -> void:
+	if _plattform != null:
+		_plattform.lage_geaendert.disconnect(_auf_lage)
+		_plattform.zurueck_geste.disconnect(systemgeste_zurueck)
+	_plattform = plattform
+	_querformat.text_setzen(texte.call(QuerformatHinweis.TEXT_SCHLUESSEL))
+	_plattform.lage_geaendert.connect(_auf_lage)
+	_plattform.zurueck_geste.connect(systemgeste_zurueck)
+	_auf_lage(_plattform.lage())
+
+
+## Systemgeste Zurück (Edge Cases; AC-30; TR-oberflaeche-008): in Ebene 2 wie „‹ Zurück“, in Ebene 1 wie Schließen, in
+## Ruhe ohne Wirkung. Bei gesperrter Eingabe (Querformat, Einstieg, Lauf) wirkt sie nicht, weil diese Zustände jede
+## Eingabe an 17 ausschließen. Im Abrechnungsbogen der Folge wirkt sie über [method schliessen] wie „Weiter“ (AC-47).
+func systemgeste_zurueck() -> void:
+	if _sperre.alles_gesperrt() or _stapel == null or _stapel.leer() or not eingabe_frei():
+		return
+	if _stapel.tiefe() >= 2:
+		zurueck()
+	else:
+		schliessen()
+
+
+## Kontor-Eintrag „Spielstand“: setzt das Menü Spielstand als Ebene 2 auf, ohne Grund-Zeile im Kopf (Regel 21).
+## Bei gesperrter Eingabe oder ohne offene Ebene wirkungslos.
+func spielstand_aus_kontor() -> void:
+	ebene_aufsetzen(MenueSpielstand.sheet())
+	if offene_oberflaeche() == SPIELSTAND:
+		_menue.aufbauen(false)
+
+
+## Öffnet [param sheet] als Ebene 2 aus der obersten Ebene (etwa „Hafen ansehen“, Eintrag der Liste, Verweis); ist
+## schon Ebene 2 offen, rückt der Stapel nach (Regel 5). Bei gesperrter Eingabe wirkungslos.
+func ebene_aufsetzen(sheet: Sheet) -> void:
+	if _sperre.alles_gesperrt() or _stapel.leer() or not eingabe_frei():
+		return
+	_unterablauf_beenden(_stapel.oben())
+	_melden(_stapel.aufsetzen(sheet))
+
+
+## Tipp auf „‹ Zurück“: beendet einen Unterablauf der Ebene 2 ohne Kauf und zeigt die Ebene darunter (Regel 5).
+func zurueck() -> void:
+	if _sperre.alles_gesperrt() or _stapel.tiefe() < 2 or not eingabe_frei():
+		return
+	_unterablauf_beenden(_stapel.oben())
+	_melden(_stapel.zurueck())
+
+
+## Schließt den ganzen Stapel (Griff, „leer“): beendet den Karten-Ruf der Ebene 1 und meldet H (Regel 6). Wirkt nicht,
+## solange ein Kommandoweg auf das Journal wartet (Regel 11). Liegt der Abrechnungsbogen der Folge allein oben, wirkt
+## Schließen wie „Weiter“ (Regel 18, KZ4); jeden anderen Schritt der Folge beendet es.
+func schliessen() -> void:
+	if not eingabe_frei():
+		return
+	if _folge.schritt() == FolgeNachZeitraffer.Schritt.BOGEN and _stapel.tiefe() == 1 and is_same(_stapel.oben(), _folge_sheet):
+		folge_weiter()
+		return
+	_stapel_schliessen()
+
+
+## Beginn eines neuen Besuchs (Edge Case „neuer Besuch“, AC-28; Ruf beim Beginn des Laufs, Story 010): verwirft jede Wahl
+## und schließt den Stapel, ohne ein Kommando zu senden; wirkt auch während einer Sperre oder des Wartens.
+func neuer_besuch() -> void:
+	for weg: KommandoWeg in _wege.values():
+		weg.verwerfen()
+	_folge_beenden()
+	if _stapel != null:
+		_stapel_schliessen()
+
+
+## Übergibt die Schließzeiten des Nachweises (ADR-0013 Entscheidung 4, Nachtrag 2026-12-21: EO als dritte Empfängerin);
+## der Host ruft das beim Aufbau wie beim Einstieg. Die Oberfläche verändert das Objekt nie.
+func nachweis_schliesszeiten_setzen(schliesszeiten: NachweisSchliesszeiten) -> void:
+	_folge.schliesszeiten_setzen(schliesszeiten)
+
+
+## Setzt die Lesequellen der Folge und des Dispo-Bands, alle mit dem Snapshot des Bildes:
+## [param nachweis] `func(snapshot: Snapshot) -> FolgeNachZeitraffer.NachweisStand` (Zustand des Nachweises in der Lesesicht),
+## [param stichtag] `func(snapshot: Snapshot) -> bool` (seit `neu_ab_s` lag ein Stichtag; Lesung von 16, Regel 18a),
+## [param dispo] `func(snapshot: Snapshot) -> bool` (Kasse unter null, Lesesicht von Wirtschaft),
+## [param bewegung_reduziert] `func() -> bool` (Gerät oder Feld „Bewegung reduzieren“). Ungültige Quellen gelten als
+## „kein Nachweis“, „kein Stichtag“, „kein Dispo“, „nicht reduziert“.
+func folge_quellen_setzen(nachweis: Callable, stichtag: Callable, dispo: Callable, bewegung_reduziert: Callable) -> void:
+	_nachweis_quelle = nachweis
+	_stichtag_quelle = stichtag
+	_dispo_quelle = dispo
+	_bewegung_reduziert = bewegung_reduziert
+
+
+## Verbindet die Oberfläche mit 16 ([param zeitraffer]): Sein Signal `ende_der_rueckkehr` startet die Folge, der
+## Kontor-Eintrag „Logbuch“ ruft seine Methode `logbuch_oeffnen()`. 16 ruft keine Oberfläche der EO selbst.
+func zeitraffer_verbinden(zeitraffer: Object) -> void:
+	if _zeitraffer != null and _zeitraffer.is_connected(&"ende_der_rueckkehr", ende_der_rueckkehr):
+		_zeitraffer.disconnect(&"ende_der_rueckkehr", ende_der_rueckkehr)
+	_zeitraffer = zeitraffer
+	if _zeitraffer != null and _zeitraffer.has_signal(&"ende_der_rueckkehr"):
+		_zeitraffer.connect(&"ende_der_rueckkehr", ende_der_rueckkehr)
+
+
+## Ruf von 16 beim Beginn des Laufs (Zustand Lauf): neuer Besuch, dann Leiste und Sheets verdeckt und jede Eingabe an 17
+## gesperrt (Vorrang Lauf), bis [method ende_der_rueckkehr] kommt.
+func lauf_beginnt() -> void:
+	neuer_besuch()
+	_im_lauf = true
+	_sperre.setzen(EingabeSperre.Grund.LAUF, true)
+	_leiste.visible = false
+
+
+## „Ende der Rückkehr“ von 16 (Regel 18): hebt die Sperre des Laufs auf, zeigt die Leiste und beginnt die Folge.
+func ende_der_rueckkehr() -> void:
+	_im_lauf = false
+	_sperre.setzen(EingabeSperre.Grund.LAUF, false)
+	_leiste.visible = _stapel == null or _stapel.leer()
+	if _lesesicht != null and _snapshot == null:
+		_snapshot = _lesesicht.snapshot()
+	_folge_oeffnen(_folge.ende_der_rueckkehr(_nachweis(), _stichtag(), _offene()))
+
+
+## „Weiter“ im Abrechnungsbogen der Folge (Knopfzeile, Story 014); auch Griff und Systemgeste (KZ4): öffnet die
+## Brennpunktliste, wenn Brennpunkte offen sind, sonst Ruhe. Außerhalb des Bogens der Folge ohne Wirkung.
+func folge_weiter() -> void:
+	if _folge.schritt() != FolgeNachZeitraffer.Schritt.BOGEN or not eingabe_frei():
+		return
+	var art: StringName = _folge.weiter(_offene())
+	if art == KEINE:
+		_folge_sheet = null
+		_stapel_schliessen()
+	else:
+		_folge_oeffnen(art)
+
+
+## Kontor-Eintrag „Logbuch“ (KO9): ersetzt den Stapel, der Stapel schließt, und 16 öffnet sein Blatt über
+## `logbuch_oeffnen()`. Bei gesperrter Eingabe oder wartendem Kommandoweg ohne Wirkung.
+func kontor_logbuch() -> void:
+	if _sperre.alles_gesperrt() or not eingabe_frei() or _stapel == null:
+		return
+	_stapel_schliessen()
+	if _zeitraffer != null and _zeitraffer.has_method(&"logbuch_oeffnen"):
+		_zeitraffer.call(&"logbuch_oeffnen")
+
+
+## Die Folge nach dem Zeitraffer (Darstellungszustand).
+func folge() -> FolgeNachZeitraffer:
+	return _folge
+
+
+## Wahr, wenn das Dispo-Band steht (Regel 22): nur im Kopf der obersten Oberfläche Kontor oder Abrechnungsbogen und nur
+## bei Kasse unter null; in Ruhe nie, also nie über der Karte.
+func dispo_band_steht() -> bool:
+	var art: StringName = offene_oberflaeche()
+	if art != KONTOR and art != ABRECHNUNGSBOGEN:
+		return false
+	return _dispo_quelle.is_valid() and _snapshot != null and _dispo_quelle.call(_snapshot)
+
+
+## Der [KommandoWeg] von [param sheet], solange es im Stapel liegt (angelegt beim ersten Abruf); sonst `null`.
+func kommando_weg(sheet: Sheet) -> KommandoWeg:
+	if sheet == null or _stapel == null or not _stapel.ebenen().has(sheet):
+		return null
+	if not _wege.has(sheet):
+		if _weg_werte == null:
+			_weg_werte = KommandoWeg.Werte.aus_text(FileAccess.get_file_as_string(KommandoWeg.Werte.DATEI))
+		var weg: KommandoWeg = KommandoWeg.new(_kommandos, _weg_werte, _sperre, _grund_satz)
+		weg.kern_zustand_setzen(_kern_zustand)
+		_wege[sheet] = weg
+	return _wege[sheet]
+
+
+## Wahr, wenn kein Kommandoweg auf das Journal wartet; sonst wirken Griff, Zurück und Kartentreffer nicht (Regel 11).
+func eingabe_frei() -> bool:
+	for weg: KommandoWeg in _wege.values():
+		if not weg.nimmt_eingabe():
+			return false
+	return true
+
+
+## Setzt die Zeitquelle `func() -> int` in ms für Druckzustand und „Wird gesichert“ (Tests injizieren eine feste Uhr).
+func zeit_quelle_setzen(quelle: Callable) -> void:
+	_zeit_ms = quelle
+
+
+## Setzt die Quelle der Ablehnungssätze `func(grund: StringName) -> String` (Satz des besitzenden Systems je Grund). Ohne
+## Aufruf löst die Textquelle aus [method einrichten] den Grund als Schlüssel auf, `nicht_live` als „Netz holt auf“.
+func grund_texte_setzen(quelle: Callable) -> void:
+	_grund_text = quelle
+
+
+## Öffnet den Bestätigungsstreifen [param st] im obersten Sheet mit dessen Kommandoweg (Regel 7, Story 009): Höhenwechsel
+## melden die Oberkante (Regel 20), die Folge nach der Annahme wendet [method Bestaetigungsstreifen.folge_anwenden] an.
+func streifen_oeffnen(st: Bestaetigungsstreifen) -> void:
+	if _stapel == null or _stapel.leer():
+		return
+	var oben: Sheet = _stapel.oben()
+	st.hoehe_gemeldet = func() -> void: _melden(_stapel.oberkante())
+	st.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
+		Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
+	st.oeffnen(oben, kommando_weg(oben))
+
+
+func _stapel_schliessen() -> void:
+	if _stapel.leer():
+		return
+	for s: Sheet in _stapel.ebenen():
+		_unterablauf_beenden(s)
+	match _karten_ruf:
+		BRENNPUNKT:
+			_karte.fokus([])
+		HAFEN:
+			_karte.hafenauswahl(-1)
+		LINIE:
+			_karte.linienfilter(-1)
+	_karten_ruf = KEINE
+	_melden(_stapel.schliessen())
+
+
+## Beginnt im obersten Sheet den Unterablauf [param art] (etwa [constant Sheet.UNTERABLAUF_HAFENWAHL]); keine Ebene.
+## Die Rufe der Hafenwahl selbst kommen aus Story 011.
+func unterablauf_beginnen(art: StringName) -> void:
+	if not _stapel.leer():
+		_stapel.oben().unterablauf = art
+
+
+## „Abbrechen“ im Unterablauf: zeigt das Sheet wie vorher, ohne Kommando (Regel 5).
+func abbrechen() -> void:
+	if not _stapel.leer():
+		_unterablauf_beenden(_stapel.oben())
+
+
+## Die oberste, sichtbare Oberfläche; [constant KEINE] im Zustand Ruhe.
+func offene_oberflaeche() -> StringName:
+	return KEINE if _stapel == null or _stapel.leer() else _stapel.oben().art
+
+
+## Kennung des Elements, für das die oberste Oberfläche gilt; -1 ohne.
+func offene_kennung() -> int:
+	return -1 if _stapel == null or _stapel.leer() else _stapel.oben().kennung()
+
+
+## Alle Kennungen der obersten Oberfläche (beim Sheet der Ergebniskarten die Log-Positionen aller getroffenen Kerben);
+## leer ohne offene Oberfläche.
+func offene_kennungen() -> PackedInt64Array:
+	return PackedInt64Array() if _stapel == null or _stapel.leer() else _stapel.oben().kennungen
+
+
+## Der Sheet-Stapel (Darstellungszustand).
+func stapel() -> SheetStapel:
+	return _stapel
+
+
+## Das Ziel der letzten Hervorhebung; [constant KEINE] ohne.
+func hervorgehoben() -> StringName:
+	return _hervorgehoben
+
+
+## Der Snapshot des letzten Bildes; `null` vor dem ersten Bild.
+func snapshot() -> Snapshot:
+	return _snapshot
+
+
+## Die Leiste.
+func leiste() -> Leiste:
+	return _leiste
+
+
+## Das Hinweisband oben (Regel 21).
+func hinweisband() -> Hinweisband:
+	return _hinweisband
+
+
+## Inhalt des Sheets für [constant SPIELSTAND]; sichtbar nur, wenn das Menü oben liegt.
+func menue_spielstand() -> MenueSpielstand:
+	return _menue
+
+
+## Hülle des Sheets (Inhalt je Oberfläche: spätere Stories).
+func sheet() -> Control:
+	return _sheet
+
+
+## Die Querformat-Ebene (Inhalt: Story 019).
+func querformat_ebene() -> QuerformatHinweis:
+	return _querformat
+
+
+## Der zentrale Knoten der Eingabesperren.
+func eingabe_sperre() -> EingabeSperre:
+	return _sperre
+
+
+# Regel 17: je Treffer eine Oberfläche als Ebene 1 (ersetzt den Stapel, Regel 5) und höchstens ein Ruf an die Karte;
+# „leer“ schließt den Stapel (Regel 6), außer in der Hafenwahl (Regel 19). Kein Treffer öffnet das Schiffs-Panel. Bei
+# gesperrter Eingabe bewirkt ein Treffer nichts.
+func _auf_treffer(art: StringName, kennungen: PackedInt64Array, _bildpunkt: Vector2) -> void:
+	if _sperre.alles_gesperrt() or not eingabe_frei():
+		return
+	if _folge.schritt() == FolgeNachZeitraffer.Schritt.NACHWEIS:
+		# Regel 18: ein Tipp auf die Karte zeigt das Schlussbild (Karte) und kürzt die Wartezeit ab; er öffnet nichts sonst.
+		_folge_oeffnen(_folge.abkuerzen(_stichtag(), _offene()))
+		return
+	var oben: Sheet = _stapel.oben()
+	if oben != null and oben.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
+		return
+	if art == TREFFER_LEER:
+		schliessen()
+		return
+	if kennungen.is_empty():
+		return
+	var kennung: int = kennungen[0]
+	match art:
+		TREFFER_KERBE:
+			# Karte Regel 15: mehrere Kerben im Radius kommen in einer Meldung; das Sheet zeigt alle.
+			_oeffnen(Sheet.new(ERGEBNISKARTEN, kennungen))
+		TREFFER_BRENNPUNKT:
+			_oeffnen(Sheet.new(BRENNPUNKT, kennungen), BRENNPUNKT)
+			_karte.fokus([kennung])
+		TREFFER_HAFEN:
+			_oeffnen(Sheet.new(HAFEN, kennungen), HAFEN)
+			_karte.hafenauswahl(kennung)
+		TREFFER_EIGENE_LINIE:
+			_oeffnen(Sheet.new(LINIE, kennungen), LINIE)
+			_karte.linienfilter(kennung)
+		TREFFER_FREMDE_LINIE:
+			_oeffnen(Sheet.new(INFOKARTE_FREMDE_LINIE, kennungen))
+
+
+# Tipp aufs stehende Band (das Band prüft schon, ob eine Welt da ist): Menü Spielstand als Ebene 1 (Regel 21).
+func _auf_band_tipp(_grund: StringName) -> void:
+	if _sperre.alles_gesperrt() or _stapel == null:
+		return
+	_oeffnen(MenueSpielstand.sheet())
+	_menue.aufbauen(true)
+
+
+func _ausschnitt_rufen(nah: bool) -> void:
+	if nah:
+		_karte.nah()
+	else:
+		_karte.welt()
+
+
+# Ersetzt den Stapel durch [param sheet] als Ebene 1; [param karten_ruf] ist der Ruf, den das Schließen beendet.
+func _oeffnen(sheet: Sheet, karten_ruf: StringName = KEINE) -> void:
+	for s: Sheet in _stapel.ebenen():
+		_unterablauf_beenden(s)
+	_karten_ruf = karten_ruf
+	_melden(_stapel.oeffnen(sheet))
+
+
+# Beendet den Unterablauf von [param sheet]; das Ende der Hafenwahl geht als leere Folge an die Karte, ein offener
+# Bestätigungsstreifen bricht ohne Kauf ab (Regel 5).
+func _unterablauf_beenden(sheet: Sheet) -> void:
+	if sheet == null or sheet.unterablauf == Sheet.UNTERABLAUF_KEINER:
+		return
+	if sheet.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
+		_karte.hafenwahl(PackedInt64Array())
+	elif sheet.unterablauf == Sheet.UNTERABLAUF_BESTAETIGUNG and sheet.streifen != null:
+		sheet.streifen.abbrechen()
+	sheet.unterablauf = Sheet.UNTERABLAUF_KEINER
+
+
+# Meldet die Oberkante an die Karte (Regel 20), stellt Sheet und Leiste (Regel 2) und sendet den Wechsel.
+func _melden(oberkante: float) -> void:
+	_wege_aufraeumen()
+	var offen: bool = not _stapel.leer()
+	if _folge_sheet != null and (not offen or not is_same(_stapel.ebenen()[0], _folge_sheet)):
+		# Der Schritt der Folge hat Ebene 1 verlassen (Schließen, Treffer, Leiste): die Folge endet (Regel 18).
+		_folge_beenden()
+	_sheet.visible = offen
+	_menue.visible = offene_oberflaeche() == SPIELSTAND
+	_leiste.visible = not offen and not _im_lauf
+	_karte.sheet_oberkante(oberkante)
+	oberflaeche_gewechselt.emit(offene_oberflaeche(), offene_kennung())
+
+
+func _auf_lage(lage: PlattformLage) -> void:
+	if lage.querformat != _querformat.visible:
+		querformat_setzen(lage.querformat)
+
+
+# Löst die Kommandowege der Sheets, die den Stapel verlassen haben.
+func _wege_aufraeumen() -> void:
+	var ebenen: Array = _stapel.ebenen()
+	for sheet: Sheet in _wege.keys():
+		if not ebenen.has(sheet):
+			_wege[sheet].loesen()
+			_wege.erase(sheet)
+
+
+# Satz zum Ablehnungsgrund [param grund]: eigene Quelle oder Textschlüssel; `nicht_live` ist „Netz holt auf“ (Regel 12).
+func _grund_satz(grund: StringName) -> String:
+	if _grund_text.is_valid():
+		return _grund_text.call(grund)
+	if grund == KommandoWeg.GRUND_NICHT_LIVE:
+		return _texte.call(BrennpunkteLesesicht.SPERRE_NICHT_LIVE)
+	return _texte.call(grund)
+
+
+# Öffnet den Schritt [param art] der Folge als Ebene 1; [constant KEINE] öffnet nichts.
+func _folge_oeffnen(art: StringName) -> void:
+	if art == KEINE or _stapel == null:
+		return
+	var sheet: Sheet = Sheet.new(art)
+	_folge_sheet = null
+	_oeffnen(sheet)
+	_folge_sheet = sheet
+
+
+func _folge_beenden() -> void:
+	_folge_sheet = null
+	_folge.beenden()
+
+
+func _nachweis() -> FolgeNachZeitraffer.NachweisStand:
+	if not _nachweis_quelle.is_valid() or _snapshot == null:
+		return FolgeNachZeitraffer.NachweisStand.KEINER
+	return _nachweis_quelle.call(_snapshot)
+
+
+func _stichtag() -> bool:
+	return _stichtag_quelle.is_valid() and _snapshot != null and _stichtag_quelle.call(_snapshot)
+
+
+# Zahl der offenen Brennpunkte im letzten Snapshot (wie die Leiste, Regel 2).
+func _offene() -> int:
+	if not _brennpunkte_quelle.is_valid() or _snapshot == null:
+		return 0
+	var offen: int = 0
+	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
+		if not gesetzt:
+			offen += 1
+	return offen

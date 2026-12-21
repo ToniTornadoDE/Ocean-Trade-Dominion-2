@@ -1,0 +1,17 @@
+{
+	"masse": {"tipp_min": 48, "bedarf_breite": 84, "eintrag_h": 60, "knopf_h": 48},
+	"texte": {
+		"titel_lage": "{linie} · {lage}",
+		"takt": "Soll {soll} h, Ist {ist} h",
+		"wartend": "{richtung}: {teu} TEU an {hafen}",
+		"schiffe_kopf": "Schiffe dieser Linie",
+		"aufloesen": "Linie auflösen",
+		"minus": "−",
+		"plus": "+",
+		"auf_bedarf": "Auf Bedarf",
+		"bedarf": "Bedarf {n}",
+		"anzeige": "{aktuell} Schiffe",
+		"anzeige_wahl": "{aktuell} → {ziel} Schiffe",
+		"setzen": "Schiffszahl setzen"
+	}
+}
