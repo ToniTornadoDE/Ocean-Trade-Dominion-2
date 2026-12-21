@@ -1,11 +1,11 @@
 # Story 001: Regeldaten, Laufdauer und `zeitraffer_us`
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
-> **Manifest Version**: 2026-12-20
+> **Manifest Version**: 2026-12-21
 > **Last Updated**: 2026-12-21
 
 ## Context
@@ -62,9 +62,9 @@ Erste Story des Epics. Sie legt die Regeldatei des Zeitraffers mit Ladeprüfung 
 
 ## Files
 
-- `src/anzeige/zeitraffer/zeitraffer_regeln.gd` (neu: Regeldatei laden und prüfen, F1, F6)
-- Regeldatei des Zeitraffers unter `assets/data/darstellung/` (neu; Name legt `/dev-story` fest)
-- `tests/unit/zeitraffer/zeitraffer_regeln_test.gd` (neu)
+- `src/anzeige/zeitraffer/zeitraffer_regeln.gd`
+- `assets/data/darstellung/zeitraffer_regeln.json`
+- `tests/unit/zeitraffer/zeitraffer_regeln_test.gd`
 
 ---
 
@@ -80,7 +80,7 @@ Erste Story des Epics. Sie legt die Regeldatei des Zeitraffers mit Ladeprüfung 
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/zeitraffer_regeln_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -88,3 +88,17 @@ Erste Story des Epics. Sie legt die Regeldatei des Zeitraffers mit Ladeprüfung 
 
 - Depends on: None
 - Unlocks: `production/epics/zeitraffer/story-002-gezeigte-zeit-halt-und-warte-hinweis.md`, `production/epics/zeitraffer/story-003-zeitstriche-und-zeichendichte.md`, `production/epics/zeitraffer/story-004-besuchsbeginn-und-zustaende.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (AC-3, AC-4, AC-10)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/zeitraffer_regeln_test.gd (9 Fälle, grün)
+**Run result**: N/A — reine Rechnung und Ladeprüfung ohne Bildschirmanteil; sichtbar erst mit Story 011
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Regeldatei heißt assets/data/darstellung/zeitraffer_regeln.json (Story ließ den Namen offen) · kept 2026-12-21
+- Bereichsgrenzen der GDD-Tuning-Knobs stehen als Konstante BEREICHE im Code, die Werte selbst in der Regeldatei · kept 2026-12-21
+- besuch_pause_s kommt als Parameter von aus_text (Kern-Wert, nicht selbst gelesen) · kept 2026-12-21
+- lauf_ms liefert 0 für kein Lauf; hat_lauf() als eigene Abfrage · kept 2026-12-21

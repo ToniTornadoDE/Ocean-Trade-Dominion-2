@@ -1,0 +1,11 @@
+{
+	"lauf_min_s": 1800,
+	"lauf_min_ms": 2000,
+	"lauf_max_ms": 5000,
+	"lauf_voll_s": 43200,
+	"punkt_abstand_dp": 4,
+	"logbuch_alter_s": 604800,
+	"logbuch_zeilen_max": 128,
+	"blatt_hoehe_max": 45,
+	"warte_hinweis_ms": 600
+}
