@@ -55,3 +55,21 @@ func test_blur_beim_entfernen_meldet_das_alte_feld() -> void:
 func test_einspeisen_ohne_rueckruf_tut_nichts() -> void:
 	FakePlattformBruecke.new().einspeisen(&"text", "x")
 	assert_array(_gemeldet).is_empty()
+
+
+## web-plattform/008: Der Fake hält den Geräte-Speicher als Wörterbuch und kann ein werfendes `setItem` nachstellen.
+func test_geraete_speicher_liest_was_er_schrieb() -> void:
+	var b: FakePlattformBruecke = FakePlattformBruecke.new()
+	assert_str(b.geraet_lesen_roh("otd.geraet.v1")).is_equal("")
+	assert_bool(b.geraet_schreiben_roh("otd.geraet.v1", "{\"v\":1}")).is_true()
+	assert_str(b.geraet_lesen_roh("otd.geraet.v1")).is_equal("{\"v\":1}")
+
+
+func test_geraete_speicher_wirft_auf_wunsch_und_behaelt_den_alten_wert() -> void:
+	var b: FakePlattformBruecke = FakePlattformBruecke.new()
+	b.geraet_schreiben_roh("otd.geraet.v1", "alt")
+	b.speicher_wirft = true
+	assert_bool(b.geraet_schreiben_roh("otd.geraet.v1", "neu")).is_false()
+	assert_str(b.geraet_lesen_roh("otd.geraet.v1")).is_equal("")
+	b.speicher_wirft = false
+	assert_str(b.geraet_lesen_roh("otd.geraet.v1")).is_equal("alt")

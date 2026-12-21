@@ -99,7 +99,8 @@ body {
 		</style>
 		$GODOT_HEAD_INCLUDE
 		<script id="otd-plattform">
-/* otdPlattform (ADR-0009 §1, §9): Texteingabe über ein echtes HTML-Feld und Tastaturhöhe. Läuft vor dem Start der
+/* otdPlattform (ADR-0009 §1, §4, §5, §7, §9): Texteingabe über ein echtes HTML-Feld, Tastaturhöhe, Safe Area,
+   reduzierte Bewegung, Zurück-Wächter und Geräte-Speicher. Läuft vor dem Start der
    Engine. Jede Meldung geht über api.melden (Rückruf von GDScript mit einem JSON-Text von [art, wert, feld]). Das Skript entscheidet
    nicht über das Ende der Eingabe: Enter und blur werden nur gemeldet, das Feld entfernt allein feldSchliessen. */
 (function () {
@@ -113,6 +114,8 @@ body {
 		rueckrufSetzen: function (funktion) {
 			rueckruf = typeof funktion === 'function' ? funktion : null;
 			schriftMelden(true);
+			safeMelden(true);
+			bewegungMelden();
 		},
 		/** Meldet einen Wert an den Rückruf; ohne Rückruf geschieht nichts. `feld` ist -1 ohne Feldbezug. */
 		melden: function (art, wert, feld) {
@@ -163,6 +166,24 @@ body {
 		feldSetzen: function (text) {
 			if (aktuell) { aktuell.el.value = text; }
 		},
+		/** Geräte-Speicher (ADR-0009 §8): Text unter `schluessel` oder '' (fehlt oder getItem wirft). */
+		geraetLesen: function (schluessel) {
+			try {
+				const v = window.localStorage.getItem(schluessel);
+				return v === null ? '' : v;
+			} catch (e) {
+				return '';
+			}
+		},
+		/** Geräte-Speicher: schreibt `wert`; false, wenn setItem wirft (voll, privater Modus, gesperrt). */
+		geraetSchreiben: function (schluessel, wert) {
+			try {
+				window.localStorage.setItem(schluessel, wert);
+				return true;
+			} catch (e) {
+				return false;
+			}
+		},
 		/** Entfernt das offene Feld und ruft canvas.focus(); ohne offenes Feld ohne Wirkung. */
 		feldSchliessen: function () {
 			if (entfernen()) { document.getElementById('canvas').focus(); }
@@ -212,6 +233,62 @@ body {
 		window.visualViewport.addEventListener('resize', tastaturMelden);
 		window.visualViewport.addEventListener('scroll', tastaturMelden);
 	}
+	// ADR-0009 §4: Safe Area über ein unsichtbares Messelement mit env(safe-area-inset-*), in CSS-Pixeln; gemeldet beim
+	// Anmelden des Rückrufs und danach nur bei Änderung. Ohne viewport-fit=cover blieben die Werte 0.
+	let safeEl = null;
+	let safeLetzte = null;
+	function safeMelden(erzwingen) {
+		const host = document.body || document.documentElement;
+		if (!safeEl) {
+			safeEl = document.createElement('div');
+			safeEl.setAttribute('aria-hidden', 'true');
+			safeEl.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+				'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);';
+		}
+		if (!safeEl.parentNode) { host.appendChild(safeEl); }
+		const st = window.getComputedStyle(safeEl);
+		const w = {
+			o: parseFloat(st.paddingTop) || 0, r: parseFloat(st.paddingRight) || 0,
+			u: parseFloat(st.paddingBottom) || 0, l: parseFloat(st.paddingLeft) || 0,
+		};
+		if (erzwingen !== true && safeLetzte && safeLetzte.o === w.o && safeLetzte.r === w.r && safeLetzte.u === w.u &&
+			safeLetzte.l === w.l) { return; }
+		safeLetzte = w;
+		api.melden('safe', w, -1);
+	}
+	window.addEventListener('resize', safeMelden);
+	window.addEventListener('orientationchange', safeMelden);
+	if (window.visualViewport) { window.visualViewport.addEventListener('resize', safeMelden); }
+	// ADR-0009 §7: Systemwert prefers-reduced-motion; gemeldet beim Anmelden des Rückrufs und bei jedem change. Ohne
+	// matchMedia gibt es keine Meldung (der Adapter behält false).
+	const bewegungAbfrage = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+	function bewegungMelden() {
+		if (bewegungAbfrage) { api.melden('bewegung', bewegungAbfrage.matches, -1); }
+	}
+	if (bewegungAbfrage && bewegungAbfrage.addEventListener) {
+		bewegungAbfrage.addEventListener('change', bewegungMelden);
+	}
+	// ADR-0009 §5: Der Wächter-Eintrag entsteht erst nach der ersten Nutzeraktion (Browser dürfen Einträge ohne Aktion
+	// beim Zurückgehen überspringen). Jedes popstate legt sofort einen neuen Wächter an und meldet die Geste. Die Seite
+	// wird nie verlassen und nie neu geladen.
+	let waechter = false;
+	function waechterAnlegen() {
+		history.pushState({ otd: 'waechter' }, '');
+	}
+	function ersteAktion() {
+		if (waechter) { return; }
+		waechter = true;
+		window.removeEventListener('pointerdown', ersteAktion, true);
+		window.removeEventListener('keydown', ersteAktion, true);
+		waechterAnlegen();
+	}
+	window.addEventListener('pointerdown', ersteAktion, true);
+	window.addEventListener('keydown', ersteAktion, true);
+	window.addEventListener('popstate', function () {
+		if (!waechter) { return; }
+		waechterAnlegen();
+		api.melden('zurueck', true, -1);
+	});
 	window.otdPlattform = api;
 }());
 		</script>

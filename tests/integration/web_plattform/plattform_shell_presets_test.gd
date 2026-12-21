@@ -105,7 +105,7 @@ func test_plattform_skript_misst_die_systemschrift() -> void:
 
 func test_plattform_skript_enthaelt_keine_browser_teile_anderer_stories() -> void:
 	var skript: String = _plattform_skript()
-	for verboten: String in ["gesturestart", "popstate", "matchMedia"]:
+	for verboten: String in ["gesturestart"]:
 		assert_bool(skript.contains(verboten)).override_failure_message("Gehört nicht in Story 002: " + verboten).is_false()
 
 
@@ -137,3 +137,41 @@ func test_alle_drei_web_presets_nutzen_die_eigene_shell() -> void:
 func test_virtuelle_tastatur_bleibt_in_allen_web_presets_aus() -> void:
 	for preset: Dictionary in _web_presets():
 		assert_bool(preset["tastatur"] == false).override_failure_message("Preset " + str(preset["name"])).is_true()
+
+
+## web-plattform/006 AC-1: Wächter erst nach der ersten Nutzeraktion, bei `popstate` neuer Wächter und Meldung `zurueck`;
+## das Skript lädt nie neu und verlässt die Seite nie.
+func test_plattform_skript_faengt_die_zurueck_geste_mit_einem_waechter() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["history.pushState", "'popstate'", "'pointerdown'", "'keydown', ersteAktion",
+			"api.melden('zurueck'"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+	for verboten: String in ["location.assign", "location.replace", "location.reload", "history.back", "location.href ="]:
+		assert_bool(skript.contains(verboten)).override_failure_message("Verboten im Skript: " + verboten).is_false()
+
+
+## web-plattform/005 AC-1: Messelement mit `env(safe-area-inset-*)`, Meldung `safe` beim Start und bei `resize`,
+## `orientationchange` und `visualViewport.resize`, nur bei Änderung.
+func test_plattform_skript_misst_die_safe_area() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["env(safe-area-inset-top)", "env(safe-area-inset-right)", "env(safe-area-inset-bottom)",
+			"env(safe-area-inset-left)", "'orientationchange'", "api.melden('safe'", "safeMelden(true)",
+			"addEventListener('resize', safeMelden"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+
+
+## web-plattform/007 AC-1: `prefers-reduced-motion` beim Anmelden des Rückrufs und bei jedem `change`; ohne `matchMedia`
+## keine Meldung.
+func test_plattform_skript_liest_die_reduzierte_bewegung() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["matchMedia('(prefers-reduced-motion: reduce)')", "api.melden('bewegung'", "bewegungMelden();",
+			"'change', bewegungMelden", "window.matchMedia ?"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()
+
+
+## web-plattform/008 AC-1: synchrones Lesen und Schreiben über `localStorage`, Ausnahmen werden gefangen.
+func test_plattform_skript_liest_und_schreibt_den_geraete_speicher() -> void:
+	var skript: String = _plattform_skript()
+	for noetig: String in ["geraetLesen: function", "geraetSchreiben: function", "localStorage.getItem(",
+			"localStorage.setItem(", "catch (e)"]:
+		assert_bool(skript.contains(noetig)).override_failure_message("Fehlt im Skript: " + noetig).is_true()

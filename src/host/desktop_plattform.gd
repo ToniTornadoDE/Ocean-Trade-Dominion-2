@@ -1,7 +1,8 @@
 ## Neutrale Plattform für Editor und Nicht-Web-Builds (ADR-0009 §2).
 ##
 ## Safe Area 0, keine Tastatur, kein iOS, keine App, keine reduzierte Bewegung, Schriftfaktor 1000, Systemschrift
-## nicht lesbar, keine Ansage über den Host, Hochformat. Die Lage ist eine feste Instanz. Geräte-Speicher liefert
+## nicht lesbar, keine Ansage über den Host, Hochformat. Die Lage bleibt dieselbe Instanz, bis [method groesse_melden]
+## das Querformat umschaltet (web-plattform/009). Geräte-Speicher liefert
 ## nichts und speichert nichts; Texteingabe und Ansage wirken nicht und senden keine Signale.
 class_name DesktopPlattform
 extends PlattformPort
@@ -9,7 +10,7 @@ extends PlattformPort
 var _lage: PlattformLage = PlattformLage.new()
 
 
-## Die feste Lage; immer dieselbe Instanz.
+## Die Lage; dieselbe Instanz, solange sich `querformat` nicht ändert.
 func lage() -> PlattformLage:
 	return _lage
 
@@ -42,3 +43,14 @@ func texteingabe_schliessen() -> void:
 ## Ohne Wirkung (`ansage_ueber_host` ist falsch).
 func live_ansage(_text: String) -> void:
 	pass
+
+
+## Übernimmt die sichtbare Größe des Bildes [param groesse] (Godot-Einheiten, aus `get_visible_rect().size`) als
+## `querformat` in die Lage (ADR-0009 §12; web-plattform/009). Sendet [signal lage_geaendert] genau dann, wenn sich
+## `querformat` ändert. Der Host ruft das beim Start und bei jedem `size_changed` des Viewports.
+func groesse_melden(groesse: Vector2) -> void:
+	var quer: bool = PlattformLage.ist_querformat(groesse)
+	if quer == _lage.querformat:
+		return
+	_lage = _lage.mit({&"querformat": quer})
+	lage_geaendert.emit(_lage)

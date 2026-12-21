@@ -411,7 +411,31 @@ func plattform() -> PlattformPort:
 	if _plattform == null:
 		_plattform = plattform_fuer(_feature_tag)
 		_plattform_vorgabe = true
+		_plattform_groesse_anbinden()
 	return _plattform
+
+
+## Meldet [param port] die sichtbare Größe [param groesse] für `querformat` (ADR-0009 §12; web-plattform/009). Nur
+## [WebPlattform] und [DesktopPlattform] nehmen sie an; ein anderer Port (etwa ein Test-Fake) bleibt unberührt.
+static func plattform_groesse_melden(port: PlattformPort, groesse: Vector2) -> void:
+	if port is WebPlattform:
+		(port as WebPlattform).groesse_melden(groesse)
+	elif port is DesktopPlattform:
+		(port as DesktopPlattform).groesse_melden(groesse)
+
+
+# Hängt `size_changed` des Viewports an die Plattform (einmal) und meldet die aktuelle Größe; ohne Baum ohne Wirkung.
+func _plattform_groesse_anbinden() -> void:
+	if not is_inside_tree() or _plattform == null:
+		return
+	var v: Viewport = get_viewport()
+	if not v.size_changed.is_connected(_auf_viewport_groesse):
+		v.size_changed.connect(_auf_viewport_groesse)
+	_auf_viewport_groesse()
+
+
+func _auf_viewport_groesse() -> void:
+	plattform_groesse_melden(_plattform, get_viewport().get_visible_rect().size)
 
 
 ## Wählt den Port für [param tag]: im Web-Build ([constant TAG_WEB]) eine [WebPlattform] über [param bruecke] (bei `null`
@@ -458,6 +482,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	else:
 		_plattform_vorgabe = false
 	_plattform = eingaben.plattform
+	_plattform_groesse_anbinden()
 	_zufall_quelle = eingaben.zufall_quelle
 	var lader: RegeldatenLader = RegeldatenLader.new()
 	var bezug: Dictionary = HostKlasseB.prognose_bezug(eingaben.kern_klasse_b_roh)

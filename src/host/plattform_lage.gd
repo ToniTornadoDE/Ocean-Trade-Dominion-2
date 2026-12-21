@@ -90,6 +90,12 @@ func mit(aenderungen: Dictionary) -> PlattformLage:
 	return PlattformLage.new(werte)
 
 
+## Querformat-Regel (ADR-0009 §12): `true` genau dann, wenn die sichtbare Breite größer als die Höhe ist. Die Größe kommt
+## aus `get_viewport().get_visible_rect().size`; ein Quadrat und eine leere Größe sind Hochformat.
+static func ist_querformat(groesse: Vector2) -> bool:
+	return groesse.x > groesse.y
+
+
 ## Gleiche Felder wie [param andere]; `null` ist nie gleich.
 func gleich(andere: PlattformLage) -> bool:
 	if andere == null:

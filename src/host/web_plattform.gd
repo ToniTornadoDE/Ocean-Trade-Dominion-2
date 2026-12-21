@@ -1,7 +1,9 @@
 ## Adapter des [PlattformPort] im Web-Build (ADR-0009 §2, §9; web-plattform/003).
 ##
-## Deckt die Texteingabe über ein echtes HTML-Feld, die Tastaturhöhe aus `visualViewport` und den Schriftfaktor
-## (web-plattform/004, ADR-0009 §11) ab. Die übrigen Felder der
+## Deckt die Texteingabe über ein echtes HTML-Feld, die Tastaturhöhe aus `visualViewport`, den Schriftfaktor
+## (web-plattform/004, ADR-0009 §11), die Systemgeste Zurück (web-plattform/006, ADR-0009 §5) und die Safe Area
+## (web-plattform/005, ADR-0009 §4), das Querformat (web-plattform/009, §12) und den Systemwert der reduzierten Bewegung
+## (web-plattform/007, §7) sowie den Geräte-Speicher (web-plattform/008, §8) ab. Die übrigen Felder der
 ## Lage und die übrigen Methoden liefern die neutralen Werte der [DesktopPlattform]. Alle Browser-Zugriffe gehen über
 ## eine [PlattformBruecke]. Die Regeln für das Ende der Eingabe (ein Ende je Feld, nichts beim Entfernen durch die
 ## Oberfläche) gelten hier und nicht im Skript, damit sie ohne Browser prüfbar sind. Kein `Node`.
@@ -24,6 +26,14 @@ const MELDUNG_FOKUS: StringName = &"fokus"
 const MELDUNG_TASTATUR: StringName = &"tastatur"
 ## Meldung des Skripts: gemessene Größe von `-apple-system-body`. Wert: `{"px": Zahl, "unterstuetzt": bool}`.
 const MELDUNG_SCHRIFT: StringName = &"schrift"
+## Meldung des Skripts: Zurück-Geste über den Verlaufs-Wächter (`popstate`, ADR-0009 §5). Ohne Feldbezug.
+const MELDUNG_ZURUECK: StringName = &"zurueck"
+## Meldung des Skripts: Safe Area in CSS-Pixeln. Wert: `{"o": Zahl, "r": Zahl, "u": Zahl, "l": Zahl}` (ADR-0009 §4).
+const MELDUNG_SAFE: StringName = &"safe"
+## Meldung des Skripts: `prefers-reduced-motion: reduce` als bool (ADR-0009 §7).
+const MELDUNG_BEWEGUNG: StringName = &"bewegung"
+## Einziger Schlüssel des Geräte-Speichers in `localStorage` (ADR-0009 §8; Ausnahme im Control-Manifest).
+const GERAET_SCHLUESSEL: String = "otd.geraet.v1"
 ## Schalter: `true`, sobald der Gerätelauf P8 den Messweg bestätigt und ein Nachtrag zu ADR-0009 §11 die Systemschrift auf
 ## iOS freigegeben hat. Solange `false`, ist `schrift_system_lesbar` überall falsch und `schrift_faktor_pm` 1000.
 const SCHRIFT_P8_BESTAETIGT: bool = false
@@ -80,20 +90,28 @@ static func rechteck_in_css(rechteck: Rect2, sichtbare_breite_godot: float, fens
 	return Rect2(rechteck.position * faktor, rechteck.size * faktor)
 
 
-## Die aktuelle Lage; nur `tastatur_hoehe`, `schrift_faktor_pm` und `schrift_system_lesbar` weichen von den neutralen
-## Werten ab, die beiden Schriftfelder nur bei bestätigtem P8 auf iOS.
+## Die aktuelle Lage; nur Safe Area, `querformat`, `reduzierte_bewegung_system`, `tastatur_hoehe`, `schrift_faktor_pm` und `schrift_system_lesbar` weichen von den
+## neutralen Werten ab, die beiden Schriftfelder nur bei bestätigtem P8 auf iOS.
 func lage() -> PlattformLage:
 	return _lage
 
 
-## Liefert `""`; der Geräte-Speicher folgt mit ADR-0009 §8.
-func geraet_lesen(_schluessel: String) -> String:
-	return ""
+## Liest den Geräte-Speicher (ADR-0009 §8, web-plattform/008): den Text unter [constant GERAET_SCHLUESSEL] oder `""`,
+## wenn er fehlt oder der Speicher wirft. Jeder andere Schlüssel liefert `""` mit Warnung, ohne den Speicher zu lesen.
+func geraet_lesen(schluessel: String) -> String:
+	if not _geraet_schluessel_gilt(schluessel):
+		return ""
+	return _bruecke.geraet_lesen_roh(schluessel)
 
 
-## Speichert nichts und liefert `false`; der Geräte-Speicher folgt mit ADR-0009 §8.
-func geraet_schreiben(_schluessel: String, _wert: String) -> bool:
-	return false
+## Schreibt [param wert] unverändert in den Geräte-Speicher; `false`, wenn `setItem` wirft (Speicher voll, privater
+## Modus, gesperrt). Der Adapter prüft das JSON nicht; Vorgaben und Gültigkeit liegen bei der Oberfläche. Jeder andere
+## Schlüssel als [constant GERAET_SCHLUESSEL] liefert `false` mit Warnung, ohne zu schreiben (Ausnahme im
+## Control-Manifest gilt nur für diesen Schlüssel).
+func geraet_schreiben(schluessel: String, wert: String) -> bool:
+	if not _geraet_schluessel_gilt(schluessel):
+		return false
+	return _bruecke.geraet_schreiben_roh(schluessel, wert)
 
 
 ## Legt das Feld an (siehe [method PlattformBruecke.feld_oeffnen]). Ein offenes Feld wird ersetzt und meldet kein Ende.
@@ -125,6 +143,17 @@ func texteingabe_schliessen() -> void:
 	_bruecke.feld_schliessen()
 
 
+## Übernimmt die sichtbare Größe des Bildes [param groesse] (Godot-Einheiten, aus `get_visible_rect().size`) als
+## `querformat` in die Lage (ADR-0009 §12; web-plattform/009). Sendet [signal lage_geaendert] genau dann, wenn sich
+## `querformat` ändert. Der Host ruft das beim Start und bei jedem `size_changed` des Viewports.
+func groesse_melden(groesse: Vector2) -> void:
+	var quer: bool = PlattformLage.ist_querformat(groesse)
+	if quer == _lage.querformat:
+		return
+	_lage = _lage.mit({&"querformat": quer})
+	lage_geaendert.emit(_lage)
+
+
 ## Ohne Wirkung; die Ansage über den Host folgt mit ADR-0009 §10.
 func live_ansage(_text: String) -> void:
 	pass
@@ -137,6 +166,13 @@ static func _schwacher_rueckruf(ziel: WeakRef) -> Callable:
 		var p: Object = ziel.get_ref()
 		if p != null:
 			p._auf_meldung(art, wert, feld)
+
+
+static func _geraet_schluessel_gilt(schluessel: String) -> bool:
+	if schluessel == GERAET_SCHLUESSEL:
+		return true
+	push_warning("WebPlattform: Geräte-Speicher nur unter %s, nicht unter %s" % [GERAET_SCHLUESSEL, schluessel])
+	return false
 
 
 static func _umrechenbar(sichtbare_breite_godot: float, fenster_breite_css: float) -> bool:
@@ -158,8 +194,16 @@ func _feld_gilt(feld: int) -> bool:
 # Rückruf der Brücke; Meldungen eines ersetzten oder geschlossenen Felds fallen weg.
 func _auf_meldung(art: StringName, wert: Variant, feld: int) -> void:
 	match art:
+		MELDUNG_ZURUECK:
+			zurueck_geste.emit()
 		MELDUNG_TASTATUR:
 			_tastatur_melden(wert)
+		MELDUNG_SAFE:
+			_safe_melden(wert)
+		MELDUNG_BEWEGUNG:
+			if wert is bool and wert != _lage.reduzierte_bewegung_system:
+				_lage = _lage.mit({&"reduzierte_bewegung_system": wert})
+				lage_geaendert.emit(_lage)
 		MELDUNG_SCHRIFT:
 			_schrift_melden(wert)
 		MELDUNG_TEXT:
@@ -190,6 +234,24 @@ func _tastatur_melden(roh_css: Variant) -> void:
 	if is_equal_approx(hoehe, _lage.tastatur_hoehe):
 		return
 	_lage = _lage.mit({&"tastatur_hoehe": hoehe})
+	lage_geaendert.emit(_lage)
+
+
+# Safe Area (ADR-0009 §4): vier Werte in Godot-Einheiten; ein fehlender, negativer oder nicht endlicher Wert ergibt 0.
+func _safe_melden(wert: Variant) -> void:
+	if not wert is Dictionary:
+		return
+	var roh: Dictionary = wert
+	var sichtbar: float = _sichtbare_breite()
+	var canvas: float = _bruecke.fenster_breite_css()
+	var neu: Dictionary = {}
+	for paar: Array in [["o", &"safe_o"], ["r", &"safe_r"], ["u", &"safe_u"], ["l", &"safe_l"]]:
+		var v: Variant = roh.get(paar[0], 0.0)
+		neu[paar[1]] = godot_aus_css(float(v), sichtbar, canvas) if v is int or v is float else 0.0
+	if is_equal_approx(neu[&"safe_o"], _lage.safe_o) and is_equal_approx(neu[&"safe_r"], _lage.safe_r) \
+			and is_equal_approx(neu[&"safe_u"], _lage.safe_u) and is_equal_approx(neu[&"safe_l"], _lage.safe_l):
+		return
+	_lage = _lage.mit(neu)
 	lage_geaendert.emit(_lage)
 
 

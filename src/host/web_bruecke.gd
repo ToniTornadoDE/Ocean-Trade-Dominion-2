@@ -61,6 +61,23 @@ func fenster_breite_css() -> float:
 	return float(breite) if breite is int or breite is float else 0.0
 
 
+## Siehe [method PlattformBruecke.geraet_lesen_roh]; `""` ohne Skript.
+func geraet_lesen_roh(schluessel: String) -> String:
+	var skript: JavaScriptObject = _skript_holen()
+	if skript == null:
+		return ""
+	var wert: Variant = skript.call("geraetLesen", schluessel)
+	return wert if wert is String else ""
+
+
+## Siehe [method PlattformBruecke.geraet_schreiben_roh]; `false` ohne Skript.
+func geraet_schreiben_roh(schluessel: String, wert: String) -> bool:
+	var skript: JavaScriptObject = _skript_holen()
+	if skript == null:
+		return false
+	return skript.call("geraetSchreiben", schluessel, wert) == true
+
+
 func _skript_holen() -> JavaScriptObject:
 	if _skript != null:
 		return _skript

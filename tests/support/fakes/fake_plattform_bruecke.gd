@@ -20,7 +20,12 @@ var fensterbreite: float = 390.0
 ## Wenn gesetzt, sendet der Fake beim Schließen oder Ersetzen ein `verlassen` des alten Felds.
 var blur_beim_entfernen: bool = false
 
+## Wenn gesetzt, verhält sich der Geräte-Speicher wie ein werfendes `localStorage`: Lesen liefert `""`, Schreiben `false`
+## und ändert nichts (privater Modus, Speicher voll oder gesperrt).
+var speicher_wirft: bool = false
+
 var _ziel: Callable = Callable()
+var _speicher: Dictionary = {}
 var _aufrufe: Array[Dictionary] = []
 var _aktuelles_feld: int = -1
 
@@ -55,6 +60,17 @@ func feld_schliessen() -> void:
 
 func fenster_breite_css() -> float:
 	return fensterbreite
+
+
+func geraet_lesen_roh(schluessel: String) -> String:
+	return "" if speicher_wirft else str(_speicher.get(schluessel, ""))
+
+
+func geraet_schreiben_roh(schluessel: String, wert: String) -> bool:
+	if speicher_wirft:
+		return false
+	_speicher[schluessel] = wert
+	return true
 
 
 ## Speist eine Meldung des Skripts ein; [param feld] ist standardmäßig das zuletzt geöffnete Feld.
