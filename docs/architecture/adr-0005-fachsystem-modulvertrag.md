@@ -18,6 +18,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-21 — Folge-Änderung aus ADR-0007 §3a (Logbuch-Zusammenfassungen): optionaler, rein lesender Hook `logbuch_werte(ereignis)` an der Basisklasse (§7, Key Interfaces); Wirtschaft und Abrechnung implementiert ihn für `stichtag`. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
+
 2026-12-20 — Nachtrag zu §8: Investitionen → Reederei-Identität (`identitaet_lesen()`, nur `spieler_heimathafen`), damit der Heimathafen des Spielers nicht mehr fest Hafen 1 ist. **vom Nutzer freigegeben am 2026-12-20.**
 
 2026-12-20 — Nachtrag ADR-0015 (Lücke 1): `Wirkung.alter_wert`, vom besitzenden System vor der Änderung gesetzt (§4, Key Interfaces); `kommando_angenommen` des `NachweisPort` mit Register des Hauptverlaufs (§7, Zeile Nachweis). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
@@ -291,6 +293,8 @@ Die **Log-Lesesicht** ist neu gegenüber der Master-Architektur-Fassung nur im N
 - **Laden und neue Welt.** Fehlt `einstieg` beim Laden, legt Einstieg ihn mit false und false an (Einstieg Regel 12). Fehlt `logbuch`, beginnt das Logbuch leer (Zeitraffer, Edge Cases). Eine höhere Version von `messung` als im Build lässt das Laden scheitern; bei kleinerer Version laufen die Migrationen der Test-Messung (Test-Messung, Edge Cases). Bei einer neuen Welt übernimmt der Spielstand `messung` und `einstieg` in den ersten Platz (Spielstand Regel 1). Für `logbuch` legt ADR-0002 §15 fest, dass Zeitraffer bei einer neuen Welt den leeren Wert liefert (`neue_welt_wert()`); die GDD-Folge-Änderung dazu ist in ADR-0002 gemeldet.
 - **Headless.** `logbuch` gibt es headless und im Golden-Run nicht (Zeitraffer Regel 18).
 
+> **Nachtrag 2026-12-21 (ADR-0007 §3a):** Die „Zusammenfassungen“ in der Zeile „Zeitraffer, Rückkehr, Logbuch“ der Tabelle oben sind der Ring `LogbuchZusammenfassungen` des Hauptverlaufs. Damit der Eintrag für `stichtag` den Saldo der Periode trägt, hat die Basisklasse den optionalen Hook `logbuch_werte(ereignis) -> PackedInt64Array` (Key Interfaces). Der Kern ruft ihn nur im Hauptverlauf, nur nach dem Lauf eines Ereignisses der Arten aus ADR-0007 §3a Punkt 3 und nur beim besitzenden System. Der Hook liest nur, ändert keinen Zustand und geht nicht in die Prüfsumme ein. Standard ist ein leeres Array; dann bleiben Wert 4 und 5 wie im Strom. Wirtschaft und Abrechnung liefert für `stichtag` `[saldo, 0]` aus der eben abgeschlossenen Periode. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
+
 Zwei Punkte weichen von Wortlauten ab und stehen in der Liste „Widersprüche“ weiter unten: Test-Messung ist **kein** Sender (anders als in `architecture.md`, Abschnitt „Kommando-Sender“, Zeile „Test-Messung und Testgerüst“), und Brennpunkte **sendet** nicht, sondern erzeugt Kandidaten (anders als Kern Z.106, „gibt an den Kern: Maßnahmen als Kommandos“, wenn man „gibt“ als Senden liest).
 
 ### 8. Synchrone Fachaufrufe zwischen Core-Systemen im selben Ereignis
@@ -437,6 +441,10 @@ func nach_laden_ableiten(lesesichten: LesesichtRegister) -> void:
 ## Hook: nach jedem abgeschlossenen Ereignis oder Kommando (Fracht: Wegplan genau einmal).
 func abschluss_nach_aufruf() -> void:
 	return
+## Hook (Nachtrag 2026-12-21, ADR-0007 §3a): Werte 4 und 5 des Logbuch-Eintrags zu einem eben gelaufenen Ereignis.
+## Nur Hauptverlauf, nur lesend, ohne Wirkung auf Zustand und Prüfsumme. Leer: Werte wie im Ereignisstrom.
+func logbuch_werte(ereignis: Ereignis) -> PackedInt64Array:
+	return PackedInt64Array()
 ## Invarianten, die über Systemgrenzen gelten; nur Lesesichten lesen.
 func invarianten() -> Array[Invariante]:
 	return []

@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-21 — Folge-Änderung aus ADR-0007 §3a: Der Hauptverlauf führt den Ring `LogbuchZusammenfassungen`, ein `KernFork` nicht (Entscheidung 4, Nachtrag). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
+
 2026-12-20 — Nachtrag ADR-0015 (Schnittstellen des Nachweises): `NachweisPort` mit geänderter Signatur `kommando_angenommen(…, sichten)` und den neuen Methoden `kontrolle_gestartet` und `besuch_begonnen` (Key Interfaces); Abschnitt `fenster` Version 3 mit Eintrag `kontrolle`, persistierte Zwischenstände und bestätigt gezählte Versuche (Entscheidung 3, „Fensterzustand im Platz“); Klarstellung zur Drosselung (Entscheidung 3); `KernFork.aus_stand` (Entscheidung 4). Der Satz aus dem Nachtrag 2026-12-16 zu Aufträgen ohne Zwischenstand nach dem Laden gilt nur noch für verdrängte Zwischenstände und Plätze der Version 2. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 2026-12-16 — Nachtrag Fensterzustand im Platz (Entscheidung 3, neuer Absatz nach „Fensterdaten und Neuladen“, präzisiert „Bestätigte Zielzeit“; Befund B11 und B11-F, TD-Einordnung `production/sprints/sprint-021-td-fensterzustand.md`; Variante A der Nutzerfrage, dort §4 als Variante B2 geführt): Der Kern sichert `t_z`, `fenster_max_s`, den letzten Eingriff und `t_ende` des offenen Fensters im eigenen Abschnitt `fenster` (Version 2, ADR-0002 §8), getrennt von den Fensterdaten des Nachweises, und baut das Fenster beim Laden daraus auf. Unabhängig davon wertet die Wiedergabe in Schritt 11 (ADR-0002 §9) die Journal-Marke `zwischenstand_hier` aus; `zielzeit_bestaetigt`, das Feststellen des Öffnens und `Fenster.oeffnen` folgen erst nach der Wiedergabe. Umsetzung: simulationskern/story-067. Status bleibt Accepted; vom Nutzer freigegeben am 2026-12-16.
@@ -307,6 +309,8 @@ Die gültige Zahl liefert Prüfpunkt A (Messliste).
 - Die Zustandskopie wird als **Konzept-Bedingung 11** aufgenommen (Entscheidung des Nutzers vom 2026-11-23; Folge-Änderung `game-concept.md`): „Der Kernzustand ist vollständig und billig kopierbar, ohne Engine-Objekte; Kopie und Original rechnen bitgleich weiter.“
 
 > **Nachtrag 2026-12-20 (ADR-0015, Lücke 4):** `KernFork.aus_stand(stand, vorlage)` baut einen eingefrorenen Fork aus einem geladenen Zwischenstand-Datensatz. Den Zufallszustand nimmt dieser Fork nur aus dem Datensatz, nie aus dem laufenden Kern; vor der ersten Nutzung vergleicht der Kern `zustand_pruefsumme()` mit dem gespeicherten Abdruck (bis simulationskern/055 AC-B7 zusätzlich die Zufallsliste). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
+
+> **Nachtrag 2026-12-21 (ADR-0007 §3a):** Der Hauptverlauf führt zusätzlich den Ring `LogbuchZusammenfassungen` (Kapazität `zusammenfassungen_max`, Kern-Regeldaten Klasse B, Start 256). Ein `KernFork` führt keinen und schreibt so wenig hinein wie in den Ereignisstrom; seine `LesesichtPort`-Instanz liefert für die Zusammenfassungen ein leeres Array und 0. Der Ring gehört nicht zum Zustand, wird nicht kopiert, nicht gespeichert und geht nicht in die Prüfsumme ein; bei einer Gründung leert ihn der Kern. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
 
 ### Entscheidung 5: Kausal-Tag-Listen entfallen im MVP
 

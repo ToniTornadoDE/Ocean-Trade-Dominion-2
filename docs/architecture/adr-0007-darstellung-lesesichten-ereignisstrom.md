@@ -16,6 +16,8 @@ Accepted (2026-12-11)
 
 ## Last Updated
 
+2026-12-21 — Nachtrag §3a „Logbuch-Zusammenfassungen des Kerns“: Ring `LogbuchZusammenfassungen` im Hauptverlauf (nicht im Fork), Inhalt, Format mit Saldo bei `stichtag`, drei Lesemethoden an `LesesichtPort` (Key Interfaces), Obergrenze `zusammenfassungen_max` 256, nicht Zustand und nicht Prüfsumme, Übernahme vor jedem Sichern (Implementation Guidelines). Folge-Änderungen ADR-0005 §7 (Hook `logbuch_werte`) und ADR-0001 Entscheidung 4. Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-21 („A“, Saldo über den Hook).
+
 2026-12-20 — Nachtrag ADR-0015 (Lücke 3, Option 3c): Quittung `nachweis_folge_begonnen(t_z)` der Karte an den Host als einzige, abgeschlossene Ausnahme vom Grundsatz „Die Darstellung schreibt nie“ (§2, Key Interfaces). Status bleibt Accepted; Nachtrag vom Nutzer freigegeben am 2026-12-20 („Ja, 4a und 3c“).
 
 2026-12-19 — Verweise auf ADR-0013 und ADR-0014 (beide Accepted am 2026-12-19) an Abschnitt 1 und an die Implementation Guidelines angehängt. Die Entscheidungen dieser ADR sind nicht umgeschrieben. Status bleibt Accepted.
@@ -153,6 +155,29 @@ Es gibt keinen Produktionscode. `architecture.md` legt die Ports und die vollst�
 
   Phase und Nummer stehen nicht im Eintrag, weil der Strom schon geordnet ist. Weil jedes Konto einen eigenen Stichtag hat, stehen je Stichtag ein Eintrag je Konto im Strom (Spieler und jede KI). Der Zeitraffer zeichnet nur Einträge mit Wert 3 = 1 als Stichtags-Marke bzw. Ankunftspunkt (ZR Regel 6, „eigene“). Die Kommandoart-Nummern legt ADR-0005 Abschnitt 4 fest (Tabelle „Kommandoart-Nummern“, fest seit Accepted); im Strom steht 65 536 + Nummer, also `linie_kaufen` als 65 576 und `region_erschliessen` als 65 579.
 
+### 3a. Logbuch-Zusammenfassungen des Kerns (Nachtrag 2026-12-21)
+
+Anlass: §3 und ADR-0005 §7 nannten „Zusammenfassungen“, legten aber weder Inhalt noch Ort im Kern noch Lesemethode fest. Zeitraffer/010 (TR-zeitraffer-008, ZR AC-13, Simulationskern AC-31 Teil AC-B1) war deshalb blockiert.
+
+1. **Ort.** Der Hauptverlauf führt einen Ring `LogbuchZusammenfassungen` (geplant `src/kern/logbuch_zusammenfassungen.gd`). Ein `KernFork` hat keinen; Forks schreiben nie hinein (Kern Regel 25, ADR-0001 Entscheidung 4).
+2. **Füllung.** Der Kern füllt den Ring an derselben Stelle, an der er Einträge in den Ereignisstrom gibt (`ereignis_lauf.gd`, nach dem Lauf eines Ereignisses bzw. Kommandos), aber **unabhängig davon, ob ein Abnehmer angemeldet ist, und unabhängig vom Puffer des Stroms**. Deshalb ergeben Zuschauen und Überspringen dieselben Zeilen (ZR Regel 18, AC-13).
+3. **Inhalt.** Nur diese Arten (ZR Regel 17):
+   - `stichtag`, nur das Konto des Spielers (Besitzer 1);
+   - `ereignis_planen`, `ereignis_beginn`, `ereignis_ende`;
+   - die KI-Kommandos `linie_kaufen` und `region_erschliessen` (Besitzer 2 bis 4).
+
+   Kein Kredit, keine Spielerkommandos, keine Ankünfte.
+4. **Format.** 6 Ganzzahlen je Eintrag mit derselben Belegung wie im Strom (§3, Tabelle der 6 Werte), mit einer Abweichung: Bei `stichtag` trägt Wert 4 den **Saldo der Periode** (Geld roh), Wert 5 bleibt 0.
+5. **Saldo (Entscheidung des Nutzers vom 2026-12-21, Wahl A).** Den Saldo kennt nur Wirtschaft und Abrechnung. Der Kern fragt nach dem Lauf eines Ereignisses einer der Arten aus Punkt 3 den optionalen Hook `logbuch_werte(ereignis) -> PackedInt64Array` des besitzenden Fachsystems ab (ADR-0005 §7 und Key Interfaces). Liefert der Hook ein leeres Array, bleiben Wert 4 und 5 wie im Strom. Wirtschaft liefert für `stichtag` `[saldo, 0]` aus der eben abgeschlossenen Periode. Der Hook liest nur und wirkt nicht auf Zustand oder Prüfsumme.
+6. **Lesen.** Drei neue Methoden an `LesesichtPort` (Key Interfaces): `zusammenfassungen_lesen(ab_folge, max_n)`, `zusammenfassungen_ende()` und `zusammenfassungen_verworfen()`. Lesen löscht nichts; der Zeitraffer merkt sich die nächste Folgenummer selbst.
+7. **Obergrenze.** Ring mit `zusammenfassungen_max` Einträgen (Klasse B, Kern-Regeldaten, Start 256 = 2 · `logbuch_zeilen_max`, rund 12 KB). Ist er voll, fällt der älteste Eintrag, und der Zähler `verworfen` steigt. Der Zeitraffer setzt dann das Kennzeichen „verworfen“ (ZR F7, Edge Cases).
+8. **Nicht Zustand.** Der Ring gehört nicht zum Simulationszustand und nicht zur Prüfsumme und wird nicht gespeichert. Nach dem Laden entstehen die Einträge ab der Spielzeit des Platzes beim Nachholen neu, denn das Nachholen ist deterministisch.
+9. **Keine Doppelten nach dem Laden.** Der Zeitraffer übernimmt vor jedem Sichern alle offenen Zusammenfassungen in `logbuch`, also in `EigenabschnittQuelle` vor der Abgabe des Abschnitts (ADR-0002 §15). Dann enthält der gesicherte Platz genau die Zeilen bis zu seiner Spielzeit, und das Nachholen erzeugt nur spätere.
+10. **Neue Welt.** Bei einer Gründung leert der Kern den Ring, und die Folgenummer beginnt bei 0 (wie `logbuch`, ADR-0002 §15).
+11. **Headless.** Der Kern sammelt auch headless und im Golden-Run, damit Simulationskern AC-31 und AC-B1 dort prüfbar sind; dort liest nur niemand. Die Kosten liegen bei etwa 9 Einträgen je Spieltag.
+
+**Verworfene Alternative (B).** Der Kern legt bei `stichtag` keinen Saldo ab, und der Zeitraffer liest ihn aus einer Periodenhistorie in der Lesesicht von Wirtschaft. Das braucht eine Historie über 7 Tage (14 Perioden) im Wirtschaftszustand und ändert damit die Prüfsumme. Der Nutzer hat am 2026-12-21 A gewählt.
+
 ### 4. Log-Lesesicht für die Test-Messung
 
 - Die Test-Messung liest Käufe mit Spielzeit über `LesesichtPort.log_lesen(ab_index, max_n)`, eine Lesesicht mit Kopien der Log-Einträge (`architecture.md` Data Flow 7). Sie sendet nichts.
@@ -241,6 +266,13 @@ class_name LesesichtPort extends RefCounted
 @abstract func snapshot() -> Snapshot                        # unveränderlich, snapshot_id streng steigend
 @abstract func kern_status() -> KernStatus                   # zustand, grund, arbeit_offen, oeffnen_seit, fortschritt
 @abstract func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]   # Kopien, nur Lesen
+# Nachtrag 2026-12-21 (§3a): Logbuch-Zusammenfassungen; nur der Hauptverlauf führt sie, ein Fork liefert leer und 0.
+## Kopien der Zusammenfassungen ab Folgenummer ab_folge, höchstens max_n Einträge zu 6 Werten (§3a Punkt 4).
+@abstract func zusammenfassungen_lesen(ab_folge: int, max_n: int) -> PackedInt64Array
+## Folgenummer hinter dem neuesten Eintrag; streng steigend je Hauptverlauf, nach einer Gründung ab 0.
+@abstract func zusammenfassungen_ende() -> int
+## Zahl der Einträge, die der Ring überschrieben hat, bevor sie gelesen wurden.
+@abstract func zusammenfassungen_verworfen() -> int
 
 @abstract
 class_name EreignisstromPort extends RefCounted
@@ -283,6 +315,9 @@ func nachweis_folge_begonnen(t_z: int) -> void
 - Ein Platzwahl-Schritt **muss** vorher mit `bildkosten_anmelden` angemeldet werden.
 - Eingabecode **darf nie** `event.device == 0` oder Touch-Index 0 annehmen.
 - Der Zeitraffer **muss** Ereignisse im Pull-Verfahren entnehmen und `t_lauf` in jedem Bild melden, solange er angemeldet ist.
+- Der Zeitraffer **muss** Logbuch-Zeilen nur aus `zusammenfassungen_lesen` bilden, nie aus dem Strom; Ausnahme bleibt „Beendet“ ohne `ereignis_ende` aus der Lesesicht von Ereignisse (klein) (§3a, Nachtrag 2026-12-21).
+- Der Zeitraffer **muss** vor jeder Abgabe des Abschnitts `logbuch` alle offenen Zusammenfassungen übernehmen (§3a Punkt 9).
+- Der Kern **darf nie** den Ring `LogbuchZusammenfassungen` in die Prüfsumme oder in den Platz schreiben (§3a Punkt 8).
 
 > **Nachtrag 2026-12-19:** Zur Regel über die Hausfarbe gilt eine Ausnahme, siehe ADR-0014 Entscheidung 5: Das Gründungsblatt liest die Hex-Werte seiner Tupfen aus `IdentitaetGruendungsdaten.hausfarbe_hex`; jede andere Anzeige der Hausfarbe liest weiter nur `identitaet_lesen().hausfarbe_hex`. Die Schließzeiten des Nachweises erhält die Darstellung nur über `NachweisSchliesszeiten` (ADR-0013 Implementation Guidelines).
 
