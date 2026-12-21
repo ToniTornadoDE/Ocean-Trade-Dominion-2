@@ -60,6 +60,9 @@ class Szenario:
 	## Optional: `func(a: EchterKernAufbau) -> void`, ruft `aufbauen` nach dem Bau des Kerns und vor der Gründung der Welt
 	## (etwa für `nachweis_anmelden`, das vor der Gründung stehen muss, weil die Gründung die Maschine neu baut).
 	var vor_gruendung: Callable = Callable()
+	## `true`: Die KI-Hülle bekommt die leere Besitzerliste der Gründung; die Welt wird ohne KI geführt (ki/017, AC-43 c). Wirtschaft und
+	## Investitionen halten Besitzer 2 weiter (ihre Besitzerliste baut der Host fest); ein Spielstand ohne Konto 2 entsteht erst beim Speichern.
+	var ohne_ki_konto: bool = false
 
 	## Das KI-Double mit den Kommandos des Szenarios.
 	func ki_double() -> KiDoubleKlasse:
@@ -207,7 +210,12 @@ static func aufbauen(s: Szenario, gruenden: bool = true, uhr_start_s: int = KiWe
 	e.befund = a.befund
 	a.ergebnis = e
 	var senke: Callable = func(art: StringName) -> void: a.startfehler.append(art)
-	HostStart.starten(e, HostSysteme.bauen(a.befund, einstellungen, UnicodeFixture.tabellen()), a.befund.regeln.welt, senke)
+	var systeme: Array[Fachsystem] = HostSysteme.bauen(a.befund, einstellungen, UnicodeFixture.tabellen())
+	if s.ohne_ki_konto:
+		for i: int in systeme.size():
+			if systeme[i] is KiReederei:
+				systeme[i] = KiReederei.new([] as Array[int], a.befund.ki_regeldaten, a.befund.regeln.welt)
+	HostStart.starten(e, systeme, a.befund.regeln.welt, senke)
 	# Wie `Host._ki_port_binden`: die KI holt den Port je Zug vom Kern (der baut seinen Dienst bei Gründung und Laden neu).
 	var ki_system: KiReederei = a.system(&"ki") as KiReederei
 	if ki_system != null:

@@ -158,6 +158,28 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	return true
 
 
+## Ob die Migration einen fehlenden Abschnitt `ki` mit dem Startzustand anlegen darf (ADR-0002 §8, GDD Regel 11):
+## für jede gespeicherte Schema-Version ja.
+func startzustand_vorgesehen(_schema_version: int) -> bool:
+	return true
+
+
+## Der Abschnitt `ki` v1 im Startzustand als Werteliste (Format wie [method abschnitt_schreiben]): je KI-Besitzer
+## aufsteigend `grundsatz_seit` 0 für beide Fächer. [param konto_besitzer] (`Array[int]`) sind die Besitzer mit Konto in
+## der Welt; wer dort fehlt, bekommt keinen Eintrag, eine KI wird nie nachträglich angelegt. `null` heißt: nicht geprüft,
+## alle Besitzer der Gründung. Ändert keinen Zustand.
+func startzustand_werte(konto_besitzer: Variant = null) -> Array:
+	var geordnet: Array[int] = []
+	for b: int in _ki_besitzer:
+		if b >= 1 and not geordnet.has(b) and (konto_besitzer == null or (konto_besitzer as Array).has(b)):
+			geordnet.append(b)
+	geordnet.sort()
+	var werte: Array = [geordnet.size()]
+	for b: int in geordnet:
+		werte.append_array([b, 0, 0])
+	return werte
+
+
 func kopieren() -> Fachsystem:
 	var kopie: KiReederei = KiReederei.new(_ki_besitzer, _regeldaten, _welt)
 	kopie._naechster_zug = _naechster_zug.duplicate()

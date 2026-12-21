@@ -10,9 +10,12 @@ extends RefCounted
 ## führen heute keine Migrationen, ihre Version ist 1 bis zur ersten Änderung).
 class ModulAbschnitt extends AbschnittMigration.Fachabschnitt:
 	var _modul: Fachsystem
+	var _alle: Array[Fachsystem]
 
-	func _init(modul: Fachsystem) -> void:
+	## [param alle] sind die Module des Kerns; die Startzustand-Migration der KI liest daraus das Konto.
+	func _init(modul: Fachsystem, alle: Array[Fachsystem] = []) -> void:
 		_modul = modul
+		_alle = alle
 
 	## Schlüssel des Fachsystems.
 	func schluessel() -> StringName:
@@ -25,6 +28,36 @@ class ModulAbschnitt extends AbschnittMigration.Fachabschnitt:
 	## Identität: Die Systeme führen heute keine Migrationen.
 	func migrieren(_von_version: int, wert: Variant) -> Variant:
 		return wert
+
+	## Nur die KI-Reederei sieht für einen fehlenden Abschnitt eine Migration vor (ADR-0002 §8); alle anderen Systeme
+	## scheitern ohne ihren Abschnitt.
+	func startzustand_vorgesehen(schema_version: int) -> bool:
+		var ki: KiReederei = _modul as KiReederei
+		return ki != null and ki.startzustand_vorgesehen(schema_version)
+
+	## Gilt für die KI nicht: Ihr Startzustand hängt am Abschnitt `wirtschaft`, es gilt nur [method startzustand_mit].
+	func startzustand() -> Variant:
+		return null
+
+	## Startzustand der KI: nur Besitzer, deren Konto der migrierte Abschnitt `wirtschaft` hält. Fehlt dieser Abschnitt, ist
+	## er unlesbar oder gibt es kein Wirtschaftsmodul, liefert die Methode `null` (die Migration scheitert); nur ein
+	## fehlendes Konto ergibt "kein Eintrag".
+	func startzustand_mit(abschnitte: Dictionary) -> Variant:
+		var ki: KiReederei = _modul as KiReederei
+		if ki == null:
+			return null
+		var wirtschaft: Wirtschaft = null
+		for modul: Fachsystem in _alle:
+			if modul is Wirtschaft:
+				wirtschaft = modul as Wirtschaft
+		var wert: Variant = abschnitte.get(Wirtschaft.SCHLUESSEL)
+		if wirtschaft == null or not wert is Array:
+			return null
+		var besitzer: Variant = Wirtschaft.besitzer_aus_abschnitt(wert as Array, wirtschaft.version())
+		if besitzer == null:
+			return null
+		return ki.startzustand_werte(besitzer)
+
 
 var _spielstand: Spielstand
 var _adapter: SpeicherAdapter
@@ -84,7 +117,7 @@ func laden_starten(_regeln: Regeldaten) -> void:
 	if _module.is_valid():
 		var module: Array[Fachsystem] = _module.call()
 		for modul: Fachsystem in module:
-			fachabschnitte.append(ModulAbschnitt.new(modul))
+			fachabschnitte.append(ModulAbschnitt.new(modul, module))
 	_fachabschnitte = fachabschnitte
 	pipeline.abschnitte_setzen(fachabschnitte, _quellen)
 	pipeline.fertig.connect(_auf_fertig)

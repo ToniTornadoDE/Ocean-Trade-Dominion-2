@@ -424,8 +424,31 @@ func abschnitt_lesen(leser: AbschnittLeser, version_: int) -> bool:
 	return true
 
 
-# Ein Konto in Feldreihenfolge; null bei Besitzer ohne Konto oder ungültigem Inhalt.
-func _konto_lesen(leser: AbschnittLeser) -> Konto:
+## Besitzer der Konten eines Abschnitts `wirtschaft` ([param werte] im Format von [method abschnitt_schreiben], Version
+## [param version_]), aufsteigend; ändert nichts und braucht kein System. `null`, wenn der Abschnitt nicht lesbar ist
+## (andere Version, zu kurz oder zu lang, ungültiges Konto, Konten nicht aufsteigend) - wie [method abschnitt_lesen].
+## Die Migration der KI fragt damit, ob die Welt ein KI-Konto hält (ADR-0002 §8).
+static func besitzer_aus_abschnitt(werte: Array, version_: int = VERSION) -> Variant:
+	if version_ != VERSION:
+		return null
+	var leser: AbschnittLeser = AbschnittLeser.new(werte.duplicate(true))
+	var anzahl: int = leser.ganzzahl()
+	var besitzer_liste: Array[int] = []
+	var letzte_quelle: int = -1
+	for i: int in maxi(anzahl, 0):
+		var k: Konto = _konto_lesen(leser)
+		if k == null or not leser.ok() or (i > 0 and k.quelle <= letzte_quelle):
+			return null
+		letzte_quelle = k.quelle
+		besitzer_liste.append(k.besitzer)
+	if anzahl < 0 or not leser.ok() or not leser.am_ende():
+		return null
+	besitzer_liste.sort()
+	return besitzer_liste
+
+
+# Ein Konto in Feldreihenfolge; null bei Besitzer ohne Konto oder ungültigem Inhalt. Hält keinen Zustand.
+static func _konto_lesen(leser: AbschnittLeser) -> Konto:
 	var k: Konto = Konto.neu(leser.ganzzahl(), 0, 0)
 	if k == null:
 		return null

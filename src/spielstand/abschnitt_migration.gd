@@ -59,6 +59,11 @@ class Fachabschnitt:
 	func startzustand() -> Variant:
 		return null
 
+	## Wie [method startzustand], sieht aber die schon migrierten Abschnitte der anderen Systeme
+	## ([param abschnitte]: Schlüssel auf Wertbaum). Standard: [method startzustand]. `null` heißt: kein Startzustand möglich, die Migration scheitert. Ändert nichts.
+	func startzustand_mit(_abschnitte: Dictionary) -> Variant:
+		return startzustand()
+
 
 ## Ergebnis von Schritt 5.
 class Ergebnis:
@@ -132,7 +137,10 @@ static func ausfuehren(platz: LadePipeline.GelesenerPlatz,
 			continue
 		if not system.startzustand_vorgesehen(platz.schema_version):
 			return _scheitern(ergebnis, Status.MIGRATION_GESCHEITERT, system.schluessel())
-		neu[system.schluessel()] = system.startzustand()
+		var start: Variant = system.startzustand_mit(neu.duplicate())
+		if start == null:
+			return _scheitern(ergebnis, Status.MIGRATION_GESCHEITERT, system.schluessel())
+		neu[system.schluessel()] = start
 	for schluessel: StringName in quellen.keys():
 		if schluessel == SCHLUESSEL_PROGNOSE or neu.has(schluessel):
 			continue
