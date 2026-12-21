@@ -1,0 +1,165 @@
+## Logstreifen im Lauf mit Warte-Pille und Aufholen-Decke (Zeitraffer-Story 011; GDD `zeitraffer-rueckkehr-logbuch.md`,
+## Regeln 3, 5, 6 und 7, Visual/Audio Requirements, Edge Case „Bildmaß ändert sich“; UX-Spec `design/ux/zeitraffer.md`;
+## ADR-0007 §1, §3: Render-on-Demand).
+##
+## Füllt das ganze Bild, zeichnet aber nur den Streifen (x 0 bis [constant ZeitrafferRegeln.STREIFEN_B]), das Etikett,
+## die Pillen und die Decke; die Karte darunter gehört dem Epic Karte. Gezeichnet wird nur nach einer Änderung
+## (`queue_redraw()` in den Settern und bei Größenänderung), nie dauernd; einzige Animation ist die 150-ms-Blende von
+## Warte-Pille und Decke. Eingaben nimmt der Knoten nicht an (Story 012). Die Zeichen rechnet [LogstreifenZeichen].
+class_name Logstreifen
+extends Control
+
+## Reduzierte Bewegung: Blenden dauern 0 ms (UX-Spec, Transitions).
+var reduzierte_bewegung: bool = false
+
+var _werte: ZeitrafferBildWerte
+var _punkt_abstand_dp: int = 0
+var _zeichen: LogstreifenZeichen = LogstreifenZeichen.new()
+var _fehler: Fehlerzaehler = Fehlerzaehler.new()
+var _schrift_fett: FontVariation
+var _blende: Dictionary = {LogstreifenZeichen.KANAL_PILLE: 0.0, LogstreifenZeichen.KANAL_DECKE: 0.0}
+var _tweens: Dictionary = {}
+
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_schrift_fett = FontVariation.new()
+	_schrift_fett.base_font = ThemeDB.fallback_font
+	_schrift_fett.variation_embolden = 0.8
+
+
+## Setzt die Darstellungswerte [param werte] und den F4-Abstand [param punkt_abstand_dp]
+## ([member ZeitrafferRegeln.punkt_abstand_dp]).
+func einrichten(werte: ZeitrafferBildWerte, punkt_abstand_dp: int) -> void:
+	_werte = werte
+	_punkt_abstand_dp = punkt_abstand_dp
+	queue_redraw()
+
+
+## Beginnt einen Lauf ab [param t0] über [param abw_s] s mit den Zeichen-Zeiten (s Weltzeit): [param ankuenfte]
+## aufsteigend, Ereignisse als [param beginne] und [param enden] (offen: `t0 + abw_s`), [param stichtage].
+## Zustand Lauf, Läufer auf `t0`.
+func lauf_setzen(t0: int, abw_s: int, ankuenfte: PackedInt64Array, beginne: PackedInt64Array,
+		enden: PackedInt64Array, stichtage: PackedInt64Array) -> void:
+	_zeichen.t0 = t0
+	_zeichen.abw_s = abw_s
+	_zeichen.t_lauf = t0
+	_zeichen.ankuenfte = ankuenfte
+	_zeichen.klammer_beginne = beginne
+	_zeichen.klammer_enden = enden
+	_zeichen.stichtage = stichtage
+	_zeichen.hinweis = false
+	_zeichen.bild = LogstreifenZeichen.Bild.LAUF
+	_blenden(LogstreifenZeichen.KANAL_PILLE, 0.0, 0)
+	_blenden(LogstreifenZeichen.KANAL_DECKE, 0.0, 0)
+	queue_redraw()
+
+
+## Stand je Bild: [param t_lauf], [param wartet] und [param hinweis]. Zeichnet nur neu, wenn sich etwas ändert.
+func stand_setzen(t_lauf: int, wartet: bool, hinweis: bool) -> void:
+	var bild: LogstreifenZeichen.Bild = LogstreifenZeichen.Bild.WARTEN if wartet else LogstreifenZeichen.Bild.LAUF
+	if _zeichen.t_lauf == t_lauf and _zeichen.bild == bild and _zeichen.hinweis == hinweis:
+		return
+	if hinweis != _zeichen.hinweis:
+		_blenden(LogstreifenZeichen.KANAL_PILLE, 1.0 if hinweis else 0.0, _werte.pille_ein_ms if hinweis else 0)
+	_zeichen.t_lauf = t_lauf
+	_zeichen.bild = bild
+	_zeichen.hinweis = hinweis
+	queue_redraw()
+
+
+## Stand je Bild aus der Lauf-Uhr [param uhr] (Story 002).
+func stand_von(uhr: LaufUhr) -> void:
+	stand_setzen(uhr.t_lauf(), uhr.wartet(), uhr.hinweis_sichtbar())
+
+
+## Zustand Aufholen mit den beiden Weltzeiten der Pille: [param gerechnet_s] und [param ziel_s]. Kein Streifen.
+func aufholen_setzen(gerechnet_s: int, ziel_s: int) -> void:
+	if _zeichen.bild == LogstreifenZeichen.Bild.AUFHOLEN and _zeichen.gerechnet_s == gerechnet_s \
+			and _zeichen.ziel_s == ziel_s:
+		return
+	if _zeichen.bild != LogstreifenZeichen.Bild.AUFHOLEN:
+		_blenden(LogstreifenZeichen.KANAL_DECKE, 1.0, _werte.decke_ein_ms)
+	_zeichen.bild = LogstreifenZeichen.Bild.AUFHOLEN
+	_zeichen.gerechnet_s = gerechnet_s
+	_zeichen.ziel_s = ziel_s
+	queue_redraw()
+
+
+## Zustand Aufholen mit den Pillen-Zeiten aus [param abnehmer] (Story 005).
+func aufholen_von(abnehmer: ZeitrafferAbnehmer) -> void:
+	aufholen_setzen(abnehmer.pille_gerechnet_s(), abnehmer.pille_zielzeit_s())
+
+
+## Nichts zeichnen (Ruhe). Das Hinausfahren baut Story 013.
+func aus() -> void:
+	_zeichen.bild = LogstreifenZeichen.Bild.AUS
+	queue_redraw()
+
+
+## Aktueller Bildzustand.
+func bild() -> LogstreifenZeichen.Bild:
+	return _zeichen.bild
+
+
+## Zeichen-Befehle für die aktuelle Größe; leer ohne [method einrichten].
+func zeichen() -> Array[Dictionary]:
+	if _werte == null:
+		return []
+	return _zeichen.rechnen(_werte, _punkt_abstand_dp, int(size.x), int(size.y), _fehler)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		queue_redraw()
+
+
+func _draw() -> void:
+	# Achsparallele Striche als draw_rect, nicht draw_line (4.7: 2D-Linien ohne Antialiasing-Saum).
+	for b: Dictionary in zeichen():
+		var deck: float = _blende.get(b.kanal, 1.0)
+		if deck <= 0.0:
+			continue
+		var farbe: Color = b.farbe
+		farbe.a *= deck
+		match b.art:
+			LogstreifenZeichen.ART_RECHTECK:
+				draw_rect(b.rect, farbe)
+			LogstreifenZeichen.ART_KREIS:
+				draw_circle(b.mitte, b.radius, farbe, true, -1.0, true)
+			LogstreifenZeichen.ART_TEXT:
+				var pos: Vector2 = b.pos + Vector2(0, _schrift_fett.get_ascent(b.groesse))
+				draw_string(_schrift_fett, pos, b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.groesse, farbe)
+			LogstreifenZeichen.ART_PILLE:
+				_pille_zeichnen(b, farbe, deck)
+
+
+func _pille_zeichnen(b: Dictionary, farbe: Color, deck: float) -> void:
+	var groesse: int = b.groesse
+	var breite: float = _schrift_fett.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x + 2 * b.innen
+	var x: float = b.anker_x - breite / 2.0 if b.mittig else b.anker_x
+	var hoehe: float = b.hoehe
+	var r: float = hoehe / 2.0
+	var y: float = b.y
+	draw_rect(Rect2(x + r, y, breite - 2 * r, hoehe), farbe)
+	draw_circle(Vector2(x + r, y + r), r, farbe, true, -1.0, true)
+	draw_circle(Vector2(x + breite - r, y + r), r, farbe, true, -1.0, true)
+	var schrift: Color = b.schrift
+	schrift.a *= deck
+	var grund: float = y + (hoehe - _schrift_fett.get_height(groesse)) / 2.0 + _schrift_fett.get_ascent(groesse)
+	draw_string(_schrift_fett, Vector2(x + b.innen, grund), b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse, schrift)
+
+
+func _blenden(kanal: StringName, ziel: float, dauer_ms: int) -> void:
+	var alt: Tween = _tweens.get(kanal)
+	if alt != null and alt.is_valid():
+		alt.kill()
+	if reduzierte_bewegung or dauer_ms <= 0 or not is_inside_tree():
+		_blende[kanal] = ziel
+		queue_redraw()
+		return
+	var tween: Tween = create_tween()
+	tween.tween_method(func(a: float) -> void:
+		_blende[kanal] = a
+		queue_redraw(), _blende[kanal], ziel, dauer_ms / 1000.0)
+	_tweens[kanal] = tween

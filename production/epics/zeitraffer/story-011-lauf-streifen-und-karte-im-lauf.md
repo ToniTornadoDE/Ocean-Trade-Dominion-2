@@ -1,7 +1,7 @@
 # Story 011: Logstreifen und Karte im Lauf
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L (mehrere Tage)
