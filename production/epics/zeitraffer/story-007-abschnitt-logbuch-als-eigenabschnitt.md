@@ -1,7 +1,7 @@
 # Story 007: Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: In Progress
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -61,9 +61,10 @@ Der einzige eigene Zustand des Systems ist der Spielstand-Abschnitt `logbuch`: h
 
 ## Files
 
-- `src/anzeige/zeitraffer/logbuch_quelle.gd` (neu)
-- `src/host/host.gd` (geändert: echte Quelle in `Eingaben.logbuch_quelle`)
-- `tests/integration/zeitraffer/logbuch_quelle_test.gd` (neu)
+- `src/anzeige/zeitraffer/logbuch_quelle.gd`
+- `src/host/host.gd (produktions_eingaben setzt LogbuchQuelle; _lader_bauen nimmt logbuch nur im Web-Build)`
+- `tests/integration/zeitraffer/logbuch_quelle_test.gd`
+- `tests/integration/host/host_logbuch_quelle_test.gd`
 
 ---
 
@@ -79,7 +80,7 @@ Der einzige eigene Zustand des Systems ist der Spielstand-Abschnitt `logbuch`: h
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/logbuch_quelle_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -87,3 +88,16 @@ Der einzige eigene Zustand des Systems ist der Spielstand-Abschnitt `logbuch`: h
 
 - Depends on: None (Spielstand-Epic mit `EigenabschnittQuelle` ist Complete)
 - Unlocks: `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`, `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (L-1, L-2, L-3)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/integration/zeitraffer/logbuch_quelle_test.gd (8 Fälle), tests/integration/host/host_logbuch_quelle_test.gd (5 Fälle), grün; Gegenprobe: ohne web-Bedingung im Lader schlägt der headless-Fall fehl
+**Run result**: Host, Host-Unit und Zeitraffer: 460 Fälle, 1 Fehlschlag fremd (host_nachweis_quittung_test.gd:226 meldet die unversionierte EO-Datei src/anzeige/oberflaeche/folge.gd)
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- L-3 erst nach dem host.gd-Commit der Karte (4296b83d) eingetragen, um die laufende Arbeit dort nicht zu überschreiben · kept 2026-12-21
+- _lader_bauen bekommt den Parameter web wie _anmelden, damit Anmeldung und Ladequelle denselben Bau-Schalter haben · kept 2026-12-21
+- Host-Test ruft _lader_bauen und _anmelden direkt und liest HostLaden._quellen und Spielstand._quellen (private Felder, nur im Test) · kept 2026-12-21

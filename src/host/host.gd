@@ -381,6 +381,7 @@ func produktions_eingaben() -> Eingaben:
 	e.gruendung = HostGruendung.new(stand, e.platz_frist_ms)
 	e.speicher = SpeicherBruecke.new(stand, e.gruendung, _module_des_kerns)
 	e.einstieg_quelle = EinstiegFortschritt.new()
+	e.logbuch_quelle = LogbuchQuelle.new()
 	e.ist_ios_quelle = HostIos.erkennen
 	e.nachweis = Nachweis.new()
 	e.systeme_starten = true
@@ -562,7 +563,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 		e.gruendung = eingaben.gruendung
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	_prognose_quelle_bauen(e, eingaben)
-	_lader_bauen(e, eingaben)
+	_lader_bauen(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
 	if eingaben.systeme_starten:
 		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode, e.darstellung.hausfarben()), e.befund.regeln.welt, eingaben.fehler_senke)
@@ -1047,13 +1048,17 @@ func _fristen_bauen(e: Ergebnis, eingaben: Eingaben, host_werte: HostWerte, web:
 
 
 ## Bindet den Ladeweg an die [SpeicherBruecke], wenn der Speicher eine ist (einstieg/002). Die Quellen stehen dann
-## schon beim Spielstand ([method _anmelden]); der Lader reicht sie an die Pipeline.
-func _lader_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
+## schon beim Spielstand ([method _anmelden]); der Lader reicht sie an die Pipeline. Die Quelle für `logbuch` nur bei
+## [param web] wie in [method _anmelden] (Zeitraffer-Story 007, ADR-0002 §15), damit ein Platz ohne den Abschnitt
+## im Web-Build leer lädt.
+func _lader_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 	if not eingaben.systeme_starten or not eingaben.speicher is SpeicherBruecke:
 		return
 	var quellen: Dictionary = {}
 	if eingaben.einstieg_quelle != null:
 		quellen[eingaben.einstieg_quelle.schluessel()] = eingaben.einstieg_quelle
+	if web and eingaben.logbuch_quelle != null:
+		quellen[eingaben.logbuch_quelle.schluessel()] = eingaben.logbuch_quelle
 	if eingaben.prognose_quelle != null:
 		quellen[eingaben.prognose_quelle.schluessel()] = eingaben.prognose_quelle
 	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen)
