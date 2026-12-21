@@ -155,6 +155,19 @@ var _grundsaetze_fuer: Sheet = null
 var _grundsaetze_snapshot: int = -1
 # Oberkante der Kartenfläche für [method bild_setzen] aus der Plattformlage.
 var _kf_oben: float = 0.0
+# Karte-Zweig (Story 023 Teil B): Werte und Leser; Leser sind `func(snapshot: Snapshot, kennung: int) -> Daten`.
+var _ek_werte: ErgebniskarteWerte = null
+var _linien_texte: LinienPanel.Texte = null
+var _schiffs_texte: SchiffsPanel.Texte = null
+var _hafen_texte: HafenPanel.Texte = null
+var _info_texte: InfokarteFremdeLinie.Texte = null
+var _zeile_werte: PrognoseZeile.Werte = null
+var _liste_quelle: Callable = Callable()
+var _linie_leser: Callable = Callable()
+var _schiff_leser: Callable = Callable()
+var _hafen_leser: Callable = Callable()
+var _fremde_leser: Callable = Callable()
+var _bp_liste: EoBrennpunktliste = null
 
 
 func _ready() -> void:
@@ -194,6 +207,9 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_karte = karte
 	_brennpunkte_quelle = brennpunkte_quelle
 	_karte.treffer.connect(_auf_treffer)
+	if masse != null:
+		# Karte Story 003: die Karte braucht die Leistenhöhe (Wert bei System 17); sie ändert sich zur Laufzeit nicht.
+		_karte.leiste_h_setzen(_masse.leiste_h)
 	_leiste.texte_setzen(texte)
 	if spielstand != null and band_werte != null:
 		_hinweisband.einrichten(spielstand, band_werte)
@@ -218,6 +234,8 @@ func _process(_delta: float) -> void:
 		weg.kern_zustand_setzen(_kern_zustand)
 		weg.aktualisieren(jetzt)
 	_kontor_zweig_aktualisieren(jetzt)
+	if _inhalt_knoten != null and _inhalt_knoten.has_method(&"aktualisieren") and not (_inhalt_knoten is KreditSheet):
+		_inhalt_knoten.call(&"aktualisieren", _snapshot)
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -835,7 +853,12 @@ func _inhalt_abgleichen() -> void:
 		_inhalt_knoten = null
 	_inhalt_fuer = oben
 	_kredit_snapshot = -1
+	if _bp_liste != null and (oben == null or oben.art != BRENNPUNKTLISTE):
+		_bp_liste.schliessen()
+		_bp_liste = null
 	if oben == null:
+		return
+	if _karte_zweig_inhalt(oben):
 		return
 	var ls: WirtschaftLesesicht = _wirtschaft()
 	match oben.art:
@@ -916,3 +939,120 @@ func _weg_werte_holen() -> KommandoWeg.Werte:
 	if _weg_werte == null:
 		_weg_werte = KommandoWeg.Werte.aus_text(FileAccess.get_file_as_string(KommandoWeg.Werte.DATEI))
 	return _weg_werte
+
+
+## Übergibt die Werte des Karte-Zweigs (Story 023 Teil B): [param ergebnis] Farben und Größen
+## (`ergebniskarte.json`), Wortlaute von Linien-Panel ([param linien], `linien_panel.json`), Schiffs-Panel und
+## Infokarte ([param schiffs], [param info], `schiffs_panel.json`), Hafen-Panel ([param hafen], `hafen_panel.json`)
+## und die Werte der Prognose-Zeile ([param zeile], `prognose_zeile.json`). `null` lässt das jeweilige Sheet leer.
+func karte_zweig_werte_setzen(ergebnis: ErgebniskarteWerte, linien: LinienPanel.Texte, schiffs: SchiffsPanel.Texte,
+		hafen: HafenPanel.Texte, info: InfokarteFremdeLinie.Texte, zeile: PrognoseZeile.Werte) -> void:
+	_ek_werte = ergebnis
+	_linien_texte = linien
+	_schiffs_texte = schiffs
+	_hafen_texte = hafen
+	_info_texte = info
+	_zeile_werte = zeile
+
+
+## Übergibt die Leser des Karte-Zweigs: [param liste] `func(snapshot: Snapshot) -> BrennpunktListe` (Liste des
+## Spielers aus der Lesesicht von Brennpunkte und Maßnahmen); [param linie], [param schiff], [param hafen] und
+## [param fremde_linie] sind `func(snapshot: Snapshot, kennung: int) -> Daten` des jeweiligen Panels
+## ([LinienPanel.Daten], [SchiffsPanel.Daten], [HafenPanel.Daten], [InfokarteFremdeLinie.Daten]). Ungültig: das
+## Panel erscheint ohne Leser und bleibt leer.
+func karte_zweig_quellen_setzen(liste: Callable, linie: Callable, schiff: Callable, hafen: Callable,
+		fremde_linie: Callable) -> void:
+	_liste_quelle = liste
+	_linie_leser = linie
+	_schiff_leser = schiff
+	_hafen_leser = hafen
+	_fremde_leser = fremde_linie
+
+
+## Die offene Brennpunktliste (Logik, Story 008); `null`, wenn sie nicht oben liegt.
+func brennpunktliste() -> EoBrennpunktliste:
+	return _bp_liste
+
+
+# Baut den Inhaltsknoten der Sheets aus Karte und Leiste (Story 023 Teil B); `true`, wenn [param oben] dazugehört.
+func _karte_zweig_inhalt(oben: Sheet) -> bool:
+	var kennung: int = oben.kennungen[0] if not oben.kennungen.is_empty() else 0
+	var knoten: Control = null
+	match oben.art:
+		BRENNPUNKTLISTE:
+			if _liste_quelle.is_valid():
+				_bp_liste = EoBrennpunktliste.new(_liste_quelle, _texte)
+				var kasten := VBoxContainer.new()
+				kasten.name = "Brennpunktliste"
+				_bp_liste.uebernommen.connect(_bp_liste_zeichnen.bind(kasten))
+				_sheet.add_child(kasten)
+				_inhalt_knoten = kasten
+				var s: Snapshot = _snapshot if _snapshot != null else _lesesicht.snapshot()
+				_bp_liste.oeffnen(s)
+				_bp_liste_zeichnen(kasten)
+			return true
+		LINIE:
+			if _ek_werte != null and _linien_texte != null:
+				var lp := LinienPanel.new(_ek_werte, _linien_texte, kommando_weg(oben), null, _besitzer,
+						_gebunden(_linie_leser, kennung))
+				lp.schiff_gewaehlt.connect(func(id: int) -> void:
+					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
+				knoten = lp
+		SCHIFF:
+			if _ek_werte != null and _schiffs_texte != null:
+				var sp := SchiffsPanel.new(_ek_werte, _schiffs_texte, _gebunden(_schiff_leser, kennung))
+				sp.zur_linie.connect(func(linie_id: int) -> void:
+					_oeffnen(Sheet.new(LINIE, PackedInt64Array([linie_id])), LINIE)
+					_karte.linienfilter(linie_id))
+				knoten = sp
+		HAFEN:
+			if _ek_werte != null and _hafen_texte != null:
+				knoten = HafenPanel.new(_ek_werte, _hafen_texte, _gebunden(_hafen_leser, kennung))
+		INFOKARTE_FREMDE_LINIE:
+			if _ek_werte != null and _info_texte != null:
+				knoten = InfokarteFremdeLinie.new(_ek_werte, _info_texte, _gebunden(_fremde_leser, kennung))
+		_:
+			return false
+	if knoten != null:
+		_sheet.add_child(knoten)
+		_inhalt_knoten = knoten
+		var s: Snapshot = _snapshot if _snapshot != null else (_lesesicht.snapshot() if _lesesicht != null else null)
+		knoten.call(&"aktualisieren", s)
+	return true
+
+
+# Bindet [param kennung] an einen Leser `func(snapshot, kennung) -> Daten`; ungültig bleibt ungültig.
+func _gebunden(leser: Callable, kennung: int) -> Callable:
+	if not leser.is_valid():
+		return Callable()
+	return func(s: Snapshot) -> Object: return leser.call(s, kennung)
+
+
+# Zeichnet die übernommene Kopie der Brennpunktliste als Zeilen (ein Label je Eintrag, „und N weitere“ oder die
+# Leerzeile); die Reihenfolge kommt unverändert aus der Liste.
+func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
+	if _bp_liste == null or not is_instance_valid(kasten):
+		return
+	for kind: Node in kasten.get_children():
+		kasten.remove_child(kind)
+		kind.queue_free()
+	if _bp_liste.leer():
+		var l := Label.new()
+		l.name = "Leer"
+		l.text = _bp_liste.leer_text()
+		kasten.add_child(l)
+		return
+	var i: int = 0
+	for bp: Brennpunkt in _bp_liste.eintraege():
+		var b := Button.new()
+		b.name = "Eintrag%d" % i
+		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
+		var ziel: int = bp.hafen if bp.hafen != 0 else bp.linie
+		b.pressed.connect(func() -> void: brennpunkt_sheet_oeffnen(ziel))
+		kasten.add_child(b)
+		i += 1
+	if _bp_liste.weitere() > 0:
+		var w := Label.new()
+		w.name = "Weitere"
+		w.text = _bp_liste.weitere_text()
+		kasten.add_child(w)

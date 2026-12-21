@@ -22,6 +22,8 @@ const RUF_HAFENWAHL: StringName = &"hafenwahl"
 const RUF_SHEET_OBERKANTE: StringName = &"sheet_oberkante"
 ## Ruf Hinweisband steht (EO Story 021, Karte Story 003).
 const RUF_HINWEISBAND_STEHT: StringName = &"hinweisband_steht"
+## Name des Rufs `leiste_h_setzen` (Karte Story 003).
+const RUF_LEISTE_H: StringName = &"leiste_h_setzen"
 
 ## Protokoll der Rufe in Reihenfolge: `[name: StringName, wert: Variant]`.
 var rufe: Array[Array] = []
@@ -79,3 +81,8 @@ func sheet_oberkante(dp: float) -> void:
 ## Protokolliert, ob das Hinweisband steht (Karte nutzt dann `rand_oben_band`).
 func hinweisband_steht(steht: bool) -> void:
 	rufe.append([RUF_HINWEISBAND_STEHT, steht])
+
+
+## Höhe der Leiste in dp (Karte Story 003); protokolliert als [constant RUF_LEISTE_H].
+func leiste_h_setzen(dp: float) -> void:
+	rufe.append([RUF_LEISTE_H, dp])

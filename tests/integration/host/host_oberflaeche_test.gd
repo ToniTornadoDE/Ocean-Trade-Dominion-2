@@ -102,3 +102,28 @@ func test_host_oberflaeche_regeln_aus_befund_liest_die_regeldaten() -> void:
 	var befund := LadeBefund.new()
 	assert_dict(HostOberflaeche.regeln_aus_befund(null)).is_empty()
 	assert_dict(HostOberflaeche.regeln_aus_befund(befund)).is_empty()
+
+
+func test_host_oberflaeche_aus_roh_prueft_die_panel_wertedateien() -> void:
+	for pfad: String in [HostOberflaeche.PFAD_ERGEBNISKARTE, HostOberflaeche.PFAD_LINIEN_PANEL,
+			HostOberflaeche.PFAD_SCHIFFS_PANEL, HostOberflaeche.PFAD_HAFEN_PANEL, HostOberflaeche.PFAD_PROGNOSE_ZEILE]:
+		var roh: Dictionary = HostOberflaeche.dateien_lesen()
+		roh[pfad] = "{}"
+		assert_str(HostOberflaeche.aus_roh(roh).fehler_pfad).is_equal(pfad)
+
+
+func test_host_oberflaeche_karte_zweig_eingehaengt() -> void:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	var karte: Karte = host.start_ergebnis().karte
+	karte.treffer.emit(Oberflaeche.TREFFER_EIGENE_LINIE, PackedInt64Array([1]), Vector2.ZERO)
+	assert_str(o.offene_oberflaeche()).is_equal(Oberflaeche.LINIE)
+	assert_object(o.inhalt_knoten()).is_instanceof(LinienPanel)
+	karte.treffer.emit(Oberflaeche.TREFFER_HAFEN, PackedInt64Array([1]), Vector2.ZERO)
+	assert_object(o.inhalt_knoten()).is_instanceof(HafenPanel)
+	o.leiste().brennpunkte_getippt.emit()
+	assert_str(o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKTLISTE)
+	assert_object(o.brennpunktliste()).is_not_null()
+	host.queue_free()

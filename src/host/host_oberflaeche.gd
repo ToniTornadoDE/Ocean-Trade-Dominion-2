@@ -31,9 +31,20 @@ const PFAD_GRUNDSAETZE: String = GrundsaetzeBlatt.Werte.DATEI
 const PFAD_KREDIT: String = KreditSheet.Werte.DATEI
 ## Ablehnungssätze von Wirtschaft ([KreditSheet.Gruende]).
 const PFAD_GRUENDE: String = KreditSheet.Gruende.DATEI
+## Farben und Größen der Panels und der Ergebniskarte ([ErgebniskarteWerte]).
+const PFAD_ERGEBNISKARTE: String = "res://assets/data/darstellung/ergebniskarte.json"
+## Wortlaute des Linien-Panels ([LinienPanel.Texte]).
+const PFAD_LINIEN_PANEL: String = LinienPanel.Texte.DATEI
+## Wortlaute des Schiffs-Panels und der Infokarte ([SchiffsPanel.Texte], [InfokarteFremdeLinie.Texte]).
+const PFAD_SCHIFFS_PANEL: String = SchiffsPanel.Texte.DATEI
+## Wortlaute des Hafen-Panels ([HafenPanel.Texte]).
+const PFAD_HAFEN_PANEL: String = "res://assets/data/darstellung/hafen_panel.json"
+## Werte der Prognose-Zeile ([PrognoseZeile.Werte]).
+const PFAD_PROGNOSE_ZEILE: String = PrognoseZeile.Werte.DATEI
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
-		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE]
+		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
+		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE]
 
 # Texte der Oberfläche für [method schluessel_als_text]; gesetzt von [method einrichten] (der Host übergibt die statische
 # Methode als Textquelle).
@@ -59,6 +70,13 @@ var _grundsaetze_werte: GrundsaetzeBlatt.Werte = null
 var _kredit_werte: KreditSheet.Werte = null
 var _gruende: KreditSheet.Gruende = null
 var _regeln: Dictionary = {}
+var _ek_werte: ErgebniskarteWerte = null
+var _linien_texte: LinienPanel.Texte = null
+var _schiffs_texte: SchiffsPanel.Texte = null
+var _info_texte: InfokarteFremdeLinie.Texte = null
+var _hafen_texte: HafenPanel.Texte = null
+var _zeile_werte: PrognoseZeile.Werte = null
+var _befund: Object = null
 
 
 ## Liest die Texte aller Wertedateien der Oberfläche, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -84,12 +102,22 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	a._grundsaetze_werte = GrundsaetzeBlatt.Werte.aus_text(String(roh.get(PFAD_GRUNDSAETZE, "")))
 	a._kredit_werte = KreditSheet.Werte.aus_text(String(roh.get(PFAD_KREDIT, "")))
 	a._gruende = KreditSheet.Gruende.aus_text(String(roh.get(PFAD_GRUENDE, "")))
+	a._ek_werte = ErgebniskarteWerte.aus_text(String(roh.get(PFAD_ERGEBNISKARTE, "")))
+	a._linien_texte = LinienPanel.Texte.aus_text(String(roh.get(PFAD_LINIEN_PANEL, "")))
+	a._schiffs_texte = SchiffsPanel.Texte.aus_text(String(roh.get(PFAD_SCHIFFS_PANEL, "")))
+	a._info_texte = InfokarteFremdeLinie.Texte.aus_text(String(roh.get(PFAD_SCHIFFS_PANEL, "")))
+	a._hafen_texte = HafenPanel.Texte.aus_text(String(roh.get(PFAD_HAFEN_PANEL, "")))
+	a._zeile_werte = PrognoseZeile.Werte.aus_text(String(roh.get(PFAD_PROGNOSE_ZEILE, "")))
 	var werte: Array[Object] = [a._masse, a._weg_werte, a._band_werte, a._meldungen_werte, a._darstellung_werte]
 	var gueltig: Array[bool] = []
 	for w: Object in werte:
 		gueltig.append(w != null)
 	gueltig.append(texte is Dictionary)
-	for w: Object in [a._bogen_werte, a._grundsaetze_werte, a._kredit_werte, a._gruende]:
+	for w: Object in [a._bogen_werte, a._grundsaetze_werte, a._kredit_werte, a._gruende, a._ek_werte,
+			a._linien_texte]:
+		gueltig.append(w != null)
+	gueltig.append(a._schiffs_texte != null and a._info_texte != null)
+	for w: Object in [a._hafen_texte, a._zeile_werte]:
 		gueltig.append(w != null)
 	for i: int in gueltig.size():
 		if not gueltig[i]:
@@ -121,14 +149,23 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var sicht: SpielstandLesesicht = null
 	if umgebung != null and spielstand != null:
 		sicht = SpielstandLesesicht.new(umgebung, spielstand, kern.kern_status())
-	var brennpunkte: Callable = func(_snapshot: Snapshot) -> Array[bool]:
-		var leer: Array[bool] = []
-		return leer
+	var register: LesesichtRegister = kern.lesesicht_register()
+	var besitzer: int = KommandoDienst.BESITZER_SPIELER
+	var liste: Callable = brennpunkt_liste_quelle(register, _befund, besitzer)
+	var brennpunkte: Callable = func(snapshot: Snapshot) -> Array[bool]:
+		# „Bearbeitet“ (Brennpunkte Story 011, Besuchslog) kommt noch nicht hierher: jeder gemeldete gilt als offen.
+		var offen: Array[bool] = []
+		if liste.is_valid():
+			for _bp: Brennpunkt in (liste.call(snapshot) as BrennpunktListe).eintraege:
+				offen.append(false)
+		return offen
 	oberflaeche.einrichten(kern.lesesicht_port(), kern.kommando_dienst(), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
 	eingerichtet = true
-	var register: LesesichtRegister = kern.lesesicht_register()
-	var besitzer: int = KommandoDienst.BESITZER_SPIELER
+	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
+			_zeile_werte)
+	# Leser für Schiffs-Panel, Hafen-Panel und Infokarte fehlen noch (Story 023 Teil B, offen).
+	oberflaeche.karte_zweig_quellen_setzen(liste, linien_leser(register, _befund), Callable(), Callable(), Callable())
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
 	var hausfarbe: Callable = func() -> String:
@@ -158,6 +195,11 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 ## `kais_max` als ganze Zahlen); vor [method einrichten] zu rufen. Ohne Aufruf gelten sie als 0.
 func regeln_setzen(regeln: Dictionary) -> void:
 	_regeln = regeln.duplicate()
+
+
+## Übergibt den Lade-Befund [param befund] (für die Brennpunkte-Adapter); vor [method einrichten] zu rufen.
+func befund_setzen(befund: Object) -> void:
+	_befund = befund
 
 
 ## Regeldaten für Kredit und Grundsätze aus dem Befund [param befund] (`wirtschaft_regeldaten`, `engpass_regeldaten`,
@@ -199,3 +241,37 @@ static func texte_aus(roh: String) -> Variant:
 			return null
 		texte[String(k)] = v
 	return texte
+
+
+## Quelle der Brennpunktliste `func(snapshot: Snapshot) -> BrennpunktListe` über den Brennpunkte-Adaptern des
+## Hauptverlaufs ([method HostBrennpunkte.bauen]) und den Regeln aus [param befund]; ungültig ohne Register, Befund
+## oder Regeln. Die Adapter lesen bei jedem Aufruf neu aus [param register].
+static func brennpunkt_liste_quelle(register: LesesichtRegister, befund: Object, besitzer: int) -> Callable:
+	if register == null or not (befund is LadeBefund):
+		return Callable()
+	var lb: LadeBefund = befund as LadeBefund
+	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, lb)
+	if a == null or lb.brennpunkte_regeln == null:
+		return Callable()
+	var regeln: BrennpunkteRegeln = lb.brennpunkte_regeln
+	var fehler: Fehlerzaehler = Fehlerzaehler.new()
+	return func(_snapshot: Snapshot) -> BrennpunktListe:
+		return BrennpunkteLesesicht.liste_lesen(besitzer, a.quellen, regeln, fehler)
+
+
+## Leser des Linien-Panels `func(snapshot: Snapshot, linie: int) -> LinienPanel.Daten`: Schiffszahl und Bedarf aus den
+## Katalog-Sichten von Brennpunkte (Liniennetz/Schiffe). Name, Lage, Takt, wartende TEU, Schiffsliste, freie Schiffe
+## und `flotte_max` fehlen noch (bleiben leer/0). Ungültig ohne Register oder Befund.
+static func linien_leser(register: LesesichtRegister, befund: Object) -> Callable:
+	if register == null or not (befund is LadeBefund):
+		return Callable()
+	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, befund as LadeBefund)
+	if a == null:
+		return Callable()
+	var sichten: BrennpunktKatalogSichtenRegister = a.sichten
+	return func(_snapshot: Snapshot, linie: int) -> LinienPanel.Daten:
+		var d: LinienPanel.Daten = LinienPanel.Daten.new()
+		d.linie_id = linie
+		d.aktuell = sichten.schiffe_zugeteilt(linie)
+		d.bedarf = sichten.schiffe_bedarf(linie)
+		return d
