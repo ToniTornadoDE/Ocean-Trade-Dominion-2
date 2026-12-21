@@ -75,3 +75,30 @@ func test_host_oberflaeche_aus_roh_meldet_ungueltige_datei() -> void:
 	assert_str(HostOberflaeche.aus_roh(roh).fehler_pfad).is_empty()
 	roh[HostOberflaeche.PFAD_DARSTELLUNG] = "kein json"
 	assert_str(HostOberflaeche.aus_roh(roh).fehler_pfad).is_equal(HostOberflaeche.PFAD_DARSTELLUNG)
+
+
+func test_host_oberflaeche_texte_und_kontor_zweig_eingehaengt() -> void:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	assert_str(HostOberflaeche.schluessel_als_text(&"eo_leiste_kontor")).is_equal("Kontor")
+	assert_str(HostOberflaeche.schluessel_als_text(&"unbekannt")).is_equal("unbekannt")
+	o.leiste().kontor_getippt.emit()
+	assert_str(o.offene_oberflaeche()).is_equal(Oberflaeche.KONTOR)
+	# Inhalt nur, solange der Kern eine Lesesicht von Wirtschaft hat; vor Ende des Ladens bleibt die leere Hülle.
+	var ls: WirtschaftLesesicht = host.start_ergebnis().kern.lesesicht_register().sicht(&"wirtschaft") as WirtschaftLesesicht
+	assert_bool((o.inhalt_knoten() is Kontor) == (ls != null)).is_true()
+	host.queue_free()
+
+
+func test_host_oberflaeche_ungueltige_textdatei_ist_startfehler() -> void:
+	var roh: Dictionary = HostOberflaeche.dateien_lesen()
+	roh[HostOberflaeche.PFAD_TEXTE] = "{\"texte\": {\"eo_leiste_kontor\": 3}}"
+	assert_str(HostOberflaeche.aus_roh(roh).fehler_pfad).is_equal(HostOberflaeche.PFAD_TEXTE)
+
+
+func test_host_oberflaeche_regeln_aus_befund_liest_die_regeldaten() -> void:
+	var befund := LadeBefund.new()
+	assert_dict(HostOberflaeche.regeln_aus_befund(null)).is_empty()
+	assert_dict(HostOberflaeche.regeln_aus_befund(befund)).is_empty()

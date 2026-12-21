@@ -358,6 +358,7 @@ func _ready() -> void:
 		if _start_ergebnis.fehler == &"":
 			_ladebildschirm_anhaengen(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"" and _start_ergebnis.oberflaeche != null:
+			_start_ergebnis.oberflaeche.regeln_setzen(HostOberflaeche.regeln_aus_befund(_start_ergebnis.befund))
 			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
 					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
 					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)

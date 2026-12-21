@@ -92,6 +92,8 @@ signal hervorhebung_gewechselt(ziel: StringName)
 signal spielstand_eintrag_gewaehlt(eintrag: StringName)
 ## Im Menü Spielstand wurde ein Eintrag gewählt, vor dem der Bestätigungsstreifen steht (Neue Welt; Regel 7, Story 009).
 signal spielstand_bestaetigung_gewuenscht(eintrag: StringName)
+## Kontor-Eintrag „Einstieg wiederholen“ wurde getippt (Einstieg Regel 13); der Host leitet an 19 weiter.
+signal einstieg_wiederholen_gewuenscht
 
 @onready var _leiste: Leiste = $Leiste
 @onready var _hinweisband: Hinweisband = $Hinweisband
@@ -132,6 +134,27 @@ var _nachweis_quelle: Callable = Callable()
 var _stichtag_quelle: Callable = Callable()
 var _dispo_quelle: Callable = Callable()
 var _bewegung_reduziert: Callable = Callable()
+# Kontor-Zweig (Story 023 Teil A): Werte und Quellen; ohne Wirtschafts-Quelle gilt das alte Verhalten (leere Hüllen).
+var _bogen_werte: Abrechnungsbogen.Werte = null
+var _grundsaetze_werte: GrundsaetzeBlatt.Werte = null
+var _grundsaetze_zeile_h: float = 0.0
+var _kredit_werte: KreditSheet.Werte = null
+var _darstellung_werte: DarstellungSheet.Werte = null
+var _wirtschaft_quelle: Callable = Callable()
+var _hausfarbe_quelle: Callable = Callable()
+var _kasse_neu_ab_quelle: Callable = Callable()
+var _besitzer: int = 0
+var _regeln: Dictionary = {}
+var _geraete: GeraeteEinstellungen = null
+# Inhaltsknoten des obersten Sheets und das Sheet, für das er gebaut ist.
+var _inhalt_knoten: Control = null
+var _inhalt_fuer: Sheet = null
+var _kredit_snapshot: int = -1
+var _grundsaetze: GrundsaetzeBlatt = null
+var _grundsaetze_fuer: Sheet = null
+var _grundsaetze_snapshot: int = -1
+# Oberkante der Kartenfläche für [method bild_setzen] aus der Plattformlage.
+var _kf_oben: float = 0.0
 
 
 func _ready() -> void:
@@ -139,7 +162,7 @@ func _ready() -> void:
 	_sperre.bereich_anmelden(_hinweisband)
 	_sperre.bereich_anmelden(_sheet)
 	_leiste.brennpunkte_getippt.connect(func() -> void: _oeffnen(Sheet.new(BRENNPUNKTLISTE)))
-	_leiste.kontor_getippt.connect(func() -> void: _oeffnen(Sheet.new(KONTOR)))
+	_leiste.kontor_getippt.connect(_kontor_oeffnen)
 	_leiste.ausschnitt_getippt.connect(_ausschnitt_rufen)
 	_hinweisband.menue_gewuenscht.connect(_auf_band_tipp)
 	_menue.eintrag_gewaehlt.connect(func(e: StringName) -> void: spielstand_eintrag_gewaehlt.emit(e))
@@ -194,6 +217,7 @@ func _process(_delta: float) -> void:
 		weg.snapshot(_snapshot.snapshot_id)
 		weg.kern_zustand_setzen(_kern_zustand)
 		weg.aktualisieren(jetzt)
+	_kontor_zweig_aktualisieren(jetzt)
 	var offen: int = 0
 	for gesetzt: bool in _brennpunkte_quelle.call(_snapshot):
 		if not gesetzt:
@@ -409,9 +433,7 @@ func kommando_weg(sheet: Sheet) -> KommandoWeg:
 	if sheet == null or _stapel == null or not _stapel.ebenen().has(sheet):
 		return null
 	if not _wege.has(sheet):
-		if _weg_werte == null:
-			_weg_werte = KommandoWeg.Werte.aus_text(FileAccess.get_file_as_string(KommandoWeg.Werte.DATEI))
-		var weg: KommandoWeg = KommandoWeg.new(_kommandos, _weg_werte, _sperre, _grund_satz)
+		var weg: KommandoWeg = KommandoWeg.new(_kommandos, _weg_werte_holen(), _sperre, _grund_satz)
 		weg.kern_zustand_setzen(_kern_zustand)
 		_wege[sheet] = weg
 	return _wege[sheet]
@@ -620,12 +642,16 @@ func _melden(oberkante: float) -> void:
 	_menue.visible = offene_oberflaeche() == SPIELSTAND
 	_leiste.visible = not offen and not _im_lauf
 	_karte.sheet_oberkante(oberkante)
+	_inhalt_abgleichen()
 	oberflaeche_gewechselt.emit(offene_oberflaeche(), offene_kennung())
 
 
 func _auf_lage(lage: PlattformLage) -> void:
 	if lage.querformat != _querformat.visible:
 		querformat_setzen(lage.querformat)
+	if _stapel != null:
+		var groesse: Vector2 = get_viewport_rect().size
+		bild_setzen({"b": groesse.x, "h": groesse.y, "safe_o": lage.safe_o, "safe_u": lage.safe_u}, _kf_oben)
 
 
 # Löst die Kommandowege der Sheets, die den Stapel verlassen haben.
@@ -641,6 +667,11 @@ func _wege_aufraeumen() -> void:
 func _grund_satz(grund: StringName) -> String:
 	if _grund_text.is_valid():
 		return _grund_text.call(grund)
+	return _grund_fallback(grund)
+
+
+# Satz ohne eigene Quelle: Textschlüssel; `nicht_live` ist „Netz holt auf“.
+func _grund_fallback(grund: StringName) -> String:
 	if grund == KommandoWeg.GRUND_NICHT_LIVE:
 		return _texte.call(BrennpunkteLesesicht.SPERRE_NICHT_LIVE)
 	return _texte.call(grund)
@@ -651,6 +682,11 @@ func _folge_oeffnen(art: StringName) -> void:
 	if art == KEINE or _stapel == null:
 		return
 	var sheet: Sheet = Sheet.new(art)
+	if art == ABRECHNUNGSBOGEN:
+		# Echter Bogen mit Knopfzeile „Weiter“ (Story 014); genau diese Hülle ist der Schritt der Folge.
+		var bogen: Sheet = _bogen_huelle(true)
+		if bogen != null:
+			sheet = bogen
 	_folge_sheet = null
 	_oeffnen(sheet)
 	_folge_sheet = sheet
@@ -680,3 +716,203 @@ func _offene() -> int:
 		if not gesetzt:
 			offen += 1
 	return offen
+
+
+## Übergibt die Werte des Kontor-Zweigs (Story 023 Teil A): [param bogen] (`abrechnungsbogen.json`, auch Wortlaute des
+## Kontors), [param grundsaetze] (`grundsaetze_blatt.json`), [param kredit] (`kredit_sheet.json`), [param gruende]
+## (`kredit_gruende.json`; verkettet als Gründe-Quelle, solange [method grund_texte_setzen] keine eigene gesetzt hat),
+## [param darstellung] (`darstellung.json`), [param grundsaetze_zeile_h] Feldhöhe des Grundsätze-Blatts. `null` lässt
+## den jeweiligen Eintrag bei der leeren Hülle.
+func kontor_werte_setzen(bogen: Abrechnungsbogen.Werte, grundsaetze: GrundsaetzeBlatt.Werte, kredit: KreditSheet.Werte,
+		gruende: KreditSheet.Gruende, darstellung: DarstellungSheet.Werte, grundsaetze_zeile_h: float) -> void:
+	_bogen_werte = bogen
+	_grundsaetze_werte = grundsaetze
+	_kredit_werte = kredit
+	_darstellung_werte = darstellung
+	_grundsaetze_zeile_h = grundsaetze_zeile_h
+	if gruende != null and not _grund_text.is_valid():
+		_grund_text = gruende.quelle(_grund_fallback)
+
+
+## Übergibt die Quellen des Kontor-Zweigs: [param wirtschaft] `func(snapshot: Snapshot) -> WirtschaftLesesicht` (Lesesicht
+## von Wirtschaft; `null` ohne), [param besitzer] des Spielers, [param hausfarbe] `func() -> String` (Hex aus
+## `identitaet_lesen()`), [param kasse_neu_ab] `func() -> Variant` (Kasse an `neu_ab_s` oder `null`; ungültig: Saldo
+## entfällt), [param regeln] Regeldaten `zins_bp`, `zinsdeckel_pm`, `tilgung_pm`, `kurz_teu`, `kais_max` (fehlend: 0).
+func kontor_quellen_setzen(wirtschaft: Callable, besitzer: int, hausfarbe: Callable, kasse_neu_ab: Callable,
+		regeln: Dictionary) -> void:
+	_wirtschaft_quelle = wirtschaft
+	_besitzer = besitzer
+	_hausfarbe_quelle = hausfarbe
+	_kasse_neu_ab_quelle = kasse_neu_ab
+	_regeln = regeln.duplicate()
+
+
+## Übergibt die Geräte-Einstellungen der Sitzung (Story 020; der Host legt genau eine an) für das Darstellung-Sheet.
+func geraete_setzen(geraete: GeraeteEinstellungen) -> void:
+	_geraete = geraete
+
+
+## Inhaltsknoten des obersten Sheets (Kontor, Abrechnungsbogen, Darstellung, Kredit/Tilgen); `null` ohne.
+func inhalt_knoten() -> Control:
+	return _inhalt_knoten
+
+
+## Das offene Grundsätze-Blatt (Logik, ohne eigenen Knoten); `null`, wenn es nicht oben liegt.
+func grundsaetze_blatt() -> GrundsaetzeBlatt:
+	return _grundsaetze
+
+
+# Leiste „Kontor“: das Kontor als Ebene 1, mit Inhalt aus der Lesesicht von Wirtschaft, wenn eine Quelle gesetzt ist.
+func _kontor_oeffnen() -> void:
+	var ls: WirtschaftLesesicht = _wirtschaft()
+	if ls == null or _bogen_werte == null:
+		_oeffnen(Sheet.new(KONTOR))
+		return
+	_oeffnen(Kontor.huelle(Kontor.inhalt(ls, _besitzer, _bogen_werte), _bogen_werte))
+
+
+# Wahl im Kontor: setzt das Ziel mit eigener Hülle als Ebene 2 auf; die übrigen Wege führt [method Kontor.an_oberflaeche].
+func _kontor_eintrag(eintrag: StringName) -> void:
+	var ls: WirtschaftLesesicht = _wirtschaft()
+	match eintrag:
+		Kontor.EINTRAG_ABRECHNUNG:
+			Kontor.an_oberflaeche(self, eintrag, _bogen_huelle(false))
+			return
+		Kontor.EINTRAG_EINSTIEG:
+			einstieg_wiederholen_gewuenscht.emit()
+			return
+		Kontor.EINTRAG_DARSTELLUNG:
+			if _geraete != null and _darstellung_werte != null:
+				ebene_aufsetzen(DarstellungSheet.sheet(_geraete, _darstellung_werte))
+				return
+		Kontor.EINTRAG_KREDIT, Kontor.EINTRAG_TILGEN:
+			if ls != null and _kredit_werte != null:
+				var modus: KreditSheet.Modus = KreditSheet.Modus.KREDIT if eintrag == Kontor.EINTRAG_KREDIT else KreditSheet.Modus.TILGEN
+				ebene_aufsetzen(KreditSheet.huelle(modus, _kredit_lage(ls), _kredit_werte))
+				return
+		Kontor.EINTRAG_GRUNDSAETZE:
+			if _grundsaetze_werte != null and _grundsaetze_zeile_h > 0.0:
+				_grundsaetze_oeffnen()
+				return
+	Kontor.an_oberflaeche(self, eintrag)
+
+
+func _grundsaetze_oeffnen() -> void:
+	var blatt := GrundsaetzeBlatt.new(_kommandos, _weg_werte_holen(), _grundsaetze_werte, _sperre, null,
+			int(_regeln.get("kurz_teu", 0)), int(_regeln.get("kais_max", 0)), _grund_satz, _besitzer)
+	var huelle: Sheet = blatt.sheet_zu(_grundsaetze_zeile_h)
+	ebene_aufsetzen(huelle)
+	if _stapel.leer() or not is_same(_stapel.oben(), huelle):
+		return
+	_grundsaetze = blatt
+	_grundsaetze_fuer = huelle
+	_grundsaetze_snapshot = _aktuelle_snapshot_id()
+	# Geltende Wahlen aus der Lesesicht von Engpass und Grundsätze: noch keine Quelle (Story 023, offen).
+	blatt.oeffnen(_grundsaetze_snapshot, {})
+
+
+# Hülle des Abrechnungsbogens ([param in_folge] mit „Weiter“); `null` ohne Wirtschafts-Quelle oder Werte.
+func _bogen_huelle(in_folge: bool) -> Sheet:
+	var ls: WirtschaftLesesicht = _wirtschaft()
+	if ls == null or _bogen_werte == null:
+		return null
+	return Abrechnungsbogen.huelle(Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte), in_folge,
+			_bogen_werte)
+
+
+# Baut den Inhaltsknoten neu, wenn das oberste Sheet wechselt; das Grundsätze-Blatt schließt, sobald es nicht oben liegt.
+func _inhalt_abgleichen() -> void:
+	var oben: Sheet = null if _stapel.leer() else _stapel.oben()
+	if _grundsaetze != null and not is_same(oben, _grundsaetze_fuer):
+		_grundsaetze.schliessen()
+		_grundsaetze = null
+		_grundsaetze_fuer = null
+	if is_same(oben, _inhalt_fuer):
+		return
+	if _inhalt_knoten != null:
+		_sheet.remove_child(_inhalt_knoten)
+		_inhalt_knoten.queue_free()
+		_inhalt_knoten = null
+	_inhalt_fuer = oben
+	_kredit_snapshot = -1
+	if oben == null:
+		return
+	var ls: WirtschaftLesesicht = _wirtschaft()
+	match oben.art:
+		KONTOR:
+			if ls != null and _bogen_werte != null:
+				var k := Kontor.new()
+				_sheet.add_child(k)
+				k.einrichten(Kontor.inhalt(ls, _besitzer, _bogen_werte), _bogen_werte)
+				k.eintrag_getippt.connect(_kontor_eintrag)
+				_inhalt_knoten = k
+		ABRECHNUNGSBOGEN:
+			if ls != null and _bogen_werte != null:
+				var b := Abrechnungsbogen.new()
+				_sheet.add_child(b)
+				var farbe: String = _hausfarbe_quelle.call() if _hausfarbe_quelle.is_valid() else ""
+				b.einrichten(Abrechnungsbogen.inhalt(ls, _besitzer, _kasse_neu_ab(), _bogen_werte), _bogen_werte,
+						oben.mit_knopfzeile, farbe, folge_weiter)
+				_inhalt_knoten = b
+		DARSTELLUNG:
+			if _geraete != null and _darstellung_werte != null:
+				var d := DarstellungSheet.new()
+				_sheet.add_child(d)
+				d.einrichten(_geraete, _darstellung_werte)
+				d.aufbauen()
+				_inhalt_knoten = d
+		KREDIT, TILGEN:
+			if ls != null and _kredit_werte != null:
+				var ks := KreditSheet.new()
+				_sheet.add_child(ks)
+				var modus: KreditSheet.Modus = KreditSheet.Modus.KREDIT if oben.art == KREDIT else KreditSheet.Modus.TILGEN
+				_kredit_snapshot = _aktuelle_snapshot_id()
+				ks.einrichten(modus, _kredit_lage(ls), _kredit_werte, kommando_weg(oben), _kredit_snapshot, _besitzer,
+						_zeit_ms)
+				ks.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
+					Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
+				_inhalt_knoten = ks
+
+
+# Je neuem Snapshot: Kredit/Tilgen bekommt die neue Lage (Story 013), das Grundsätze-Blatt prüft neu.
+func _kontor_zweig_aktualisieren(jetzt: int) -> void:
+	if _inhalt_knoten is KreditSheet and _snapshot.snapshot_id != _kredit_snapshot:
+		var ls: WirtschaftLesesicht = _wirtschaft()
+		if ls != null:
+			_kredit_snapshot = _snapshot.snapshot_id
+			(_inhalt_knoten as KreditSheet).lage_melden(_kredit_lage(ls), _kredit_snapshot)
+	if _grundsaetze != null:
+		if _snapshot.snapshot_id != _grundsaetze_snapshot:
+			_grundsaetze_snapshot = _snapshot.snapshot_id
+			_grundsaetze.snapshot(_grundsaetze_snapshot, {})
+		_grundsaetze.aktualisieren(jetzt)
+
+
+func _kredit_lage(ls: WirtschaftLesesicht) -> KreditSheet.Lage:
+	return KreditSheet.Lage.aus_lesesicht(ls, int(_regeln.get("zins_bp", 0)), int(_regeln.get("zinsdeckel_pm", 0)),
+			int(_regeln.get("tilgung_pm", 0)))
+
+
+func _wirtschaft() -> WirtschaftLesesicht:
+	if not _wirtschaft_quelle.is_valid():
+		return null
+	var s: Snapshot = _snapshot
+	if s == null and _lesesicht != null:
+		s = _lesesicht.snapshot()
+	return _wirtschaft_quelle.call(s) as WirtschaftLesesicht
+
+
+func _kasse_neu_ab() -> Variant:
+	return _kasse_neu_ab_quelle.call() if _kasse_neu_ab_quelle.is_valid() else null
+
+
+func _aktuelle_snapshot_id() -> int:
+	if _snapshot != null:
+		return _snapshot.snapshot_id
+	return _lesesicht.snapshot().snapshot_id if _lesesicht != null else 0
+
+
+func _weg_werte_holen() -> KommandoWeg.Werte:
+	if _weg_werte == null:
+		_weg_werte = KommandoWeg.Werte.aus_text(FileAccess.get_file_as_string(KommandoWeg.Werte.DATEI))
+	return _weg_werte
