@@ -1,7 +1,7 @@
 # Story 006: Sichtbarkeit im Lauf und Rückkehr einmal je Besuch
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -59,8 +59,10 @@ Wird der Tab im Lauf kurz versteckt, ruhen Lauf-Uhr und Rechnen (Kern Pausiert),
 
 ## Files
 
-- `src/anzeige/zeitraffer/zeitraffer_zustand.gd` (geändert)
-- `tests/integration/zeitraffer/zeitraffer_sichtbarkeit_test.gd` (neu)
+- `src/anzeige/zeitraffer/zeitraffer_zustand.gd`
+- `src/anzeige/zeitraffer/zeitraffer_abnehmer.gd`
+- `src/anzeige/zeitraffer/lauf_uhr.gd`
+- `tests/integration/zeitraffer/zeitraffer_sichtbarkeit_test.gd`
 
 ---
 
@@ -76,7 +78,7 @@ Wird der Tab im Lauf kurz versteckt, ruhen Lauf-Uhr und Rechnen (Kern Pausiert),
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/zeitraffer_sichtbarkeit_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -84,3 +86,17 @@ Wird der Tab im Lauf kurz versteckt, ruhen Lauf-Uhr und Rechnen (Kern Pausiert),
 
 - Depends on: `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`, `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`
 - Unlocks: None
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 2/2 passing (AC-22, AC-28 Logik; Darstellung von AC-28 bei Story 014)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/integration/zeitraffer/zeitraffer_sichtbarkeit_test.gd (4 Fälle, grün, echter Kern); Zeitraffer-Suiten 125 Fälle grün
+**Run result**: N/A — Sichtbarkeitslogik ohne eigenen Bildschirm; Kopf und VERLAUF zeigt Story 014
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- t0 = letztes gemeldetes t_lauf nur, wenn ein Öffnen LAUF oder WARTEN abbricht und ein t_lauf gemeldet wurde; sonst Snapshot-Spielzeit (zeitraffer_zustand.gd _oeffnen_auswerten) · kept 2026-12-21
+- Kern in Pausiert: Lauf-Uhr ruht über LaufUhr.ruhen(), der Warte-Hinweis zählt die Pause nicht (lauf_uhr.gd, zeitraffer_abnehmer.gd) · kept 2026-12-21
+- Offen, Folgearbeit: Im Web laufen im versteckten Tab keine Bilder; das erste Bild danach zählt die versteckte Zeit als Bildzeit. KernStatus braucht dafür einen Pausen-Zähler oder der Host ein Signal (Edge Case „kurz versteckt im Lauf“, kein Kriterium) · kept 2026-12-21
+- Offen, an Game-Design: Der GDD-Edge-Case nimmt „zuletzt gerechneter Stand = t_lauf“ an; der Kern rechnet aber eine Scheibe bis zum nächsten Ereignis über t_lauf hinaus, die Einträge dazwischen fallen beim Abmelden weg · kept 2026-12-21

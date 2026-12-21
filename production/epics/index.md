@@ -26,7 +26,7 @@ Die Epics sind gegen das Control Manifest in der Version 2026-12-12 (`docs/archi
 | [Test-Messung](messung/EPIC.md) | Feature | messung | design/gdd/test-messung.md | 14 stories | Ready |
 | [Einstieg](einstieg/EPIC.md) | Presentation | einstieg | design/gdd/einstieg.md | 10 stories (10 Complete; Manifest 2026-12-16, Story 009 2026-12-19) | Ready |
 | [Karte und Netzdarstellung](karte/EPIC.md) | Presentation | karte | design/gdd/karte-und-netzdarstellung.md | 26 stories (26 Ready; Manifest 2026-12-20) | Ready |
-| [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 18 stories (7 Complete, 1 In Progress, 10 Ready) | Ready |
+| [Zeitraffer, Rückkehr, Logbuch](zeitraffer/EPIC.md) | Presentation | zeitraffer | design/gdd/zeitraffer-rueckkehr-logbuch.md | 18 stories (8 Complete, 1 In Progress, 9 Ready) | Ready |
 | [Entscheidungs-Oberfläche](entscheidung/EPIC.md) | Presentation | oberflaeche | design/gdd/entscheidungs-oberflaeche.md | 30 stories (30 Ready; Manifest 2026-12-21) | Ready |
 | [Web-Plattform](web-plattform/EPIC.md) | Foundation | web-plattform | keines; Anforderungen aus ADR-0009 | 9 stories (4 Complete, 5 Ready; Manifest 2026-12-21, 005 bis 009 angelegt 2026-12-21) | Ready |
 

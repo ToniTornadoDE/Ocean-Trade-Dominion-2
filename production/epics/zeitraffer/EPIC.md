@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 18 stories (7 Complete, 1 In Progress, 10 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 18 stories (8 Complete, 1 In Progress, 9 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -71,7 +71,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 003 | [Zeitstriche, Zeichendichte und Ereignis-Spuren](story-003-zeitstriche-und-zeichendichte.md) | Logic | Complete | N/A (TR-zeitraffer-004 untraced); ADR-0007 §3 |
 | 004 | [Besuchsbeginn und Zustandsmaschine](story-004-besuchsbeginn-und-zustaende.md) | Logic | Complete | ADR-0007 |
 | 005 | [Abnehmer am Ereignisstrom, Rechengrenze und Tipp](story-005-abnehmer-am-ereignisstrom-und-tipp.md) | Integration | Complete | ADR-0007 |
-| 006 | [Sichtbarkeit im Lauf und Rückkehr einmal je Besuch](story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md) | Integration | Ready | ADR-0003, ADR-0007 |
+| 006 | [Sichtbarkeit im Lauf und Rückkehr einmal je Besuch](story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md) | Integration | Complete | ADR-0003, ADR-0007 |
 | 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | In Progress (L-3 wartet auf host.gd) | ADR-0002, ADR-0005 |
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Complete | ADR-0002, ADR-0005 |
 | 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Complete | ADR-0007, ADR-0002 |

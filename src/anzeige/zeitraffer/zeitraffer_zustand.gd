@@ -44,6 +44,8 @@ const KEIN_OEFFNEN: int = -1
 const KERN_LIVE: StringName = &"live"
 ## Kern-Zustand Laden ([member KernStatus.zustand]).
 const KERN_LADEN: StringName = &"laden"
+## Kern-Zustand Pausiert ([member KernStatus.zustand]): Tab versteckt (ADR-0003 §6, Zeitraffer-Story 006).
+const KERN_PAUSIERT: StringName = &"pausiert"
 
 ## Ereignis: die Scheibe zu `t_lauf` fehlt (Story 002).
 const E_SCHEIBE_FEHLT: StringName = &"scheibe_fehlt"
@@ -118,6 +120,10 @@ var _bewegung_reduziert: bool = false
 var _zuletzt_gesehen: int = KEIN_OEFFNEN
 # Ein Öffnen, das noch nicht ausgewertet ist, weil der Kern in Laden steht.
 var _oeffnen_offen: bool = false
+# Zuletzt gemeldetes `t_lauf` des laufenden Laufs ([method lauf_stand_melden]); -1, solange in diesem Lauf keins kam.
+var _lauf_t_s: int = -1
+# `t0` für ein Öffnen, das einen Lauf abbricht (letztes `t_lauf`); -1 sonst (Zeitraffer-Story 006).
+var _t0_abbruch: int = -1
 
 
 ## [param lesesicht] liefert den Kern-Status, [param uhr] die Wanduhr, [param regeln] `lauf_min_s` (Story 001).
@@ -130,6 +136,19 @@ func _init(lesesicht: LesesichtPort, uhr: UhrPort, regeln: ZeitrafferRegeln) -> 
 ## Der aktuelle Darstellungszustand.
 func zustand() -> Zustand:
 	return _zustand
+
+
+## true, solange der Kern Pausiert meldet (Tab versteckt; GDD Edge Case „Tab im Lauf versteckt“, Zeitraffer-Story 006).
+## Dann ruht die Lauf-Uhr. Die Maschine erfährt Pause und neues „Öffnen“ nur über [method LesesichtPort.kern_status].
+func kern_pausiert() -> bool:
+	return _lesesicht.kern_status().zustand == KERN_PAUSIERT
+
+
+## Meldet je Bild im Lauf das gezeigte [param t_lauf_s] (vom Abnehmer, nach der Lauf-Uhr). Bricht ein neues „Öffnen“
+## den Lauf ab, beginnt der neue Lauf bei diesem Wert (GDD Edge Case „Tab im Lauf versteckt, nach `besuch_pause_s`“:
+## `t0` = letztes `t_lauf`), nicht bei der Spielzeit des Snapshots, die der Kern über die Grenze hinaus gerechnet hat.
+func lauf_stand_melden(t_lauf_s: int) -> void:
+	_lauf_t_s = t_lauf_s
 
 
 ## Ob gerade ein Öffnen auf das Ende von Laden wartet (Edge Case „Kern bleibt in Laden“).
@@ -148,6 +167,9 @@ func bild(snapshot: Snapshot) -> void:
 	if seit != KEIN_OEFFNEN and seit != _zuletzt_gesehen:
 		_zuletzt_gesehen = seit
 		_oeffnen_offen = true
+		var im_lauf: bool = _zustand == Zustand.LAUF or _zustand == Zustand.WARTEN
+		# Ohne gemeldetes `t_lauf` (kein Abnehmer) bleibt `t0` die Spielzeit des Snapshots.
+		_t0_abbruch = _lauf_t_s if im_lauf else -1
 		aus_rueckkehr = false
 		# Lauf, Halbblatt und Logbuch schließen ohne Übergang und ohne „Ende der Rückkehr“.
 		_wechseln(Zustand.RUHE)
@@ -195,9 +217,13 @@ func ereignis(name: StringName) -> bool:
 # `abw_s` ≤ 0 (Uhr vor der Spielzeit) liegt immer unter `lauf_min_s`.
 func _oeffnen_auswerten(spielzeit_s: int, kern_zustand: StringName) -> void:
 	var uhr_s: int = _uhr.jetzt_s()
-	geladen_s = spielzeit_s
-	abw_s = uhr_s - spielzeit_s
-	zielzeit_s = maxi(spielzeit_s, uhr_s)
+	# Bricht das Öffnen einen Lauf ab, gilt `t0` = letztes `t_lauf` (Zeitraffer-Story 006, AC-28).
+	var t0: int = _t0_abbruch if _t0_abbruch >= 0 else spielzeit_s
+	_t0_abbruch = -1
+	geladen_s = t0
+	abw_s = uhr_s - t0
+	zielzeit_s = maxi(t0, uhr_s)
+	_lauf_t_s = -1
 	if _regeln.hat_lauf(abw_s) and not _bewegung_reduziert:
 		_wechseln(Zustand.LAUF)
 	elif kern_zustand == KERN_LIVE:

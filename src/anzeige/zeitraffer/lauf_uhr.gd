@@ -86,6 +86,17 @@ func bild() -> void:
 	_hinweis = jetzt - _halt_beginn_ms >= _regeln.warte_hinweis_ms
 
 
+## Bild im Kern-Zustand Pausiert (Tab versteckt, ADR-0003 §6; Zeitraffer-Story 006): die Lauf-Uhr ruht. `e_ms`,
+## `t_lauf`, Warten und Hinweis bleiben; der Uhrstand gilt als Beginn der nächsten Bildzeit, damit die Pause nicht
+## nachgezählt wird. Ein laufender Halt verschiebt seinen Beginn um die Pause, der Warte-Hinweis zählt sie nicht mit.
+## Liest `t_fertig` nicht.
+func ruhen() -> void:
+	var jetzt: int = _jetzt_ms()
+	if _wartet:
+		_halt_beginn_ms += maxi(0, jetzt - _letzt_ms)
+	_letzt_ms = jetzt
+
+
 ## Stand der Lauf-Uhr in ms, von 0 bis `lauf_ms`.
 func e_ms() -> int:
 	return _e_ms

@@ -64,7 +64,12 @@ func bild(snapshot: Snapshot) -> PackedInt64Array:
 	_zustand.bild(snapshot)
 	if not _angemeldet:
 		return PackedInt64Array()
-	_uhr.bild()
+	# Kern Pausiert (Tab versteckt, Zeitraffer-Story 006): die Lauf-Uhr ruht, `t_lauf` wird unverändert weiter gemeldet.
+	if _zustand.kern_pausiert():
+		_uhr.ruhen()
+	else:
+		_uhr.bild()
+	_zustand.lauf_stand_melden(_uhr.t_lauf())
 	_strom.t_lauf_melden(_uhr.t_ungekappt())
 	_rest.append_array(_strom.entnehmen(_regeln.strom_max_n))
 	return _faellige_nehmen(_uhr.t_lauf())
