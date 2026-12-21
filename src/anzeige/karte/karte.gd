@@ -90,6 +90,10 @@ var _messgeraet: Callable = Callable()
 var _zeit_ms_quelle: Callable = Callable()
 # Platzwahl-Wechsel (AC-38): Platz je Hafen vor dem Wechsel (Versatz in dp vom Kern) und Beginn in ms; -1 ohne Wechsel.
 var _namen_vorher: Dictionary[int, Vector2] = {}
+# Quellen der Treffer (Story 008): `func(snapshot) -> Dictionary` mit `haefen`/`linien` (PackedInt64Array) und
+# `func(snapshot) -> Array[KarteTreffer.Kerbe]`; ungültig heißt: keine.
+var _brennpunkte_quelle: Callable = Callable()
+var _kerben_quelle: Callable = Callable()
 var _wechsel_start_ms: int = -1
 
 
@@ -223,10 +227,51 @@ func zeit_quelle_setzen(quelle: Callable) -> void:
 		_eingabe.zeit_quelle_setzen(quelle)
 
 
-# Ein Tipp der Karte an [param _bildpunkt]; ein laufender Wechsel steht schon am Ende. Bewertung und Meldung `treffer`
-# baut Story 008, „Tipp im Lauf“ Story 014.
-func _tipp(_bildpunkt: Vector2) -> void:
-	pass
+# Ein Tipp der Karte an [param bildpunkt]; ein laufender Wechsel steht schon am Ende. Gemeldet wird genau ein Ziel aus dem
+# Bild, in dem der Tipp endet (Story 008); „Tipp im Lauf“ baut Story 014.
+func _tipp(bildpunkt: Vector2) -> void:
+	if _bild == null:
+		return
+	var erg: KarteTreffer.Ergebnis = treffer_bewerten(bildpunkt)
+	treffer.emit(erg.art, erg.kennungen, bildpunkt)
+
+
+## Setzt die Quelle der Brennpunkte `func(snapshot: Snapshot) -> Dictionary` mit den Schlüsseln `haefen` und `linien`
+## (je `PackedInt64Array`, nur für den Spieler). Ohne Quelle hat kein Ziel einen Brennpunkt (Story 008).
+func brennpunkte_quelle_setzen(quelle: Callable) -> void:
+	_brennpunkte_quelle = quelle
+
+
+## Setzt die Quelle der Kerben `func(snapshot: Snapshot) -> Array[KarteTreffer.Kerbe]` (Mitte im Referenzraum, Kennung =
+## Log-Position des Eintrags). Ohne Quelle oder ohne Kerbe im Snapshot gibt es kein Ziel Kerbe (Story 008, AC-45).
+func kerben_quelle_setzen(quelle: Callable) -> void:
+	_kerben_quelle = quelle
+
+
+## Bewertet einen Tipp an [param bildpunkt] (dp) gegen das letzte Bild, ohne zu melden; Art `leer` vor dem ersten Bild.
+func treffer_bewerten(bildpunkt: Vector2) -> KarteTreffer.Ergebnis:
+	if _bild == null or _bild.zeichenliste == null:
+		return KarteTreffer.Ergebnis.new()
+	var bp_haefen: PackedInt64Array = PackedInt64Array()
+	var bp_linien: PackedInt64Array = PackedInt64Array()
+	if _brennpunkte_quelle.is_valid():
+		var d: Dictionary = _brennpunkte_quelle.call(_bild.snapshot) as Dictionary
+		bp_haefen = PackedInt64Array(d.get("haefen", PackedInt64Array()))
+		bp_linien = PackedInt64Array(d.get("linien", PackedInt64Array()))
+	var kerben: Array[KarteTreffer.Kerbe] = []
+	if _kerben_quelle.is_valid():
+		kerben.assign(_kerben_quelle.call(_bild.snapshot) as Array)
+	var schiffe: SchiffeLesesicht = _sicht(_bild.snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
+	# Ein Rumpf trifft seine Linie; unzugeteilt oder in Überführung hat er keine (Regel 15).
+	var linie_je_schiff: Dictionary[int, int] = {}
+	if schiffe != null:
+		for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+			var ohne: bool = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT or s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG
+			linie_je_schiff[s.quelle] = 0 if ohne else s.linie
+	var schiff_linie: Callable = func(schiff: int) -> int: return linie_je_schiff.get(schiff, 0)
+	var ziele: KarteTreffer.Ziele = KarteTreffer.ziele_aus(_bild.zeichenliste, schiff_linie, bp_haefen, bp_linien, kerben,
+			_bild.transform)
+	return KarteTreffer.bewerten(bildpunkt, ziele, _werte)
 
 
 # Maßstab der Nahsicht `nah_faktor · massstab_ue` des letzten Bildes.

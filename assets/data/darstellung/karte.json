@@ -31,5 +31,7 @@
  "tipp_dauer": 500,
  "hafen_d": 10,
  "knochen_2": "#C8C0B0",
- "platzwahl_wechsel_ms": 150
+ "platzwahl_wechsel_ms": 150,
+ "r_hafen": 22,
+ "r_linie": 22
 }

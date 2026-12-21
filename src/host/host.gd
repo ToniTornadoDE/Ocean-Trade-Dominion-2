@@ -1213,6 +1213,20 @@ func _karte_quellen_setzen(karte: Karte, e: Ergebnis) -> void:
 	var register: LesesichtRegister = e.kern.lesesicht_register()
 	karte.sicht_quelle_setzen(func(_snapshot: Snapshot, schluessel: StringName) -> Lesesicht:
 		return register.sicht(schluessel))
+	# Brennpunkte des Spielers für die Treffer (Karte Story 008): Häfen und Linien mit Brennpunkt je Snapshot.
+	var liste: Callable = HostOberflaeche.brennpunkt_liste_quelle(register, e.befund, KommandoDienst.BESITZER_SPIELER)
+	if liste.is_valid():
+		karte.brennpunkte_quelle_setzen(func(snapshot: Snapshot) -> Dictionary:
+			var haefen: PackedInt64Array = PackedInt64Array()
+			var linien: PackedInt64Array = PackedInt64Array()
+			var bl: BrennpunktListe = liste.call(snapshot) as BrennpunktListe
+			if bl != null:
+				for bp: Brennpunkt in bl.eintraege:
+					if bp.hafen != 0:
+						haefen.append(bp.hafen)
+					elif bp.linie != 0:
+						linien.append(bp.linie)
+			return {"haefen": haefen, "linien": linien})
 	if e.darstellung == null or e.befund == null or e.befund.regeln == null:
 		return
 	var d: Darstellung = e.darstellung

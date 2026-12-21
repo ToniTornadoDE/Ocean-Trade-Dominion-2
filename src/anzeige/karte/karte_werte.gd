@@ -9,7 +9,7 @@ extends RefCounted
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms"]
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -79,6 +79,10 @@ var hafen_d: float = 0.0
 var knochen_2: Color = Color.BLACK
 ## Dauer des Platzwahl-Wechsels der Namen in ms (Übergangstabelle „Platzwahl-Wechsel 150 ms“, Story 006).
 var platzwahl_wechsel_ms: float = 0.0
+## Trefferradius von Hafen, Marke und Kerbe in dp (Formel `treffer`, Story 008).
+var r_hafen: float = 0.0
+## Trefferradius einer Linie in dp (Formel `treffer`).
+var r_linie: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
