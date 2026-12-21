@@ -5,7 +5,7 @@
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
-> **Manifest Version**: 2026-12-20
+> **Manifest Version**: 2026-12-21
 > **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
 
 ## Context
@@ -41,7 +41,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 ## Implementation Notes
 
 - Treffer-Tabelle aus Story 001 um die Zeile Kerbe erweitern (höchster Vorrang kommt von der Karte; die EO verteilt nur).
-- Aussehen der Ergebniskarten (Pille, Stufenwort, Zusatz, Betrag) folgt Nachweis Regeln 8 bis 12. Die Abnahme der Kartenoptik (Nachweis AC-63, AC-63b, AC-64, AC-67, AC-68, AC-69) ist zwischen den Epics noch nicht zugeordnet; siehe EPIC.md, „Nicht übernommen“.
+- Das Sheet nutzt das Bauteil Ergebniskarte aus Story 029. Die Kartenoptik (Nachweis AC-63, AC-63b, AC-64, AC-67, AC-68, AC-69) belegen die Stories 029 und 030.
 - Der Trefferteil von AC-72 (Radius, Vorrang) gehört karte/story-008; diese Story prüft das Öffnen.
 
 ---
@@ -77,5 +77,5 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 
 ## Dependencies
 
-- Depends on: `production/epics/entscheidung/story-001-leiste-treffer-und-eingabesperre.md`, `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`; anderes Epic: `production/epics/karte/story-008-treffer.md`
+- Depends on: `production/epics/entscheidung/story-001-leiste-treffer-und-eingabesperre.md`, `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-029-ergebniskarte-inhalt-und-pille.md`; anderes Epic: `production/epics/karte/story-008-treffer.md`
 - Unlocks: `production/epics/karte/story-022-beleg-nachweis-auf-der-karte.md` (AC-72, Teil Sheet)

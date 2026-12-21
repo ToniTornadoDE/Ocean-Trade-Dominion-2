@@ -5,8 +5,8 @@
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
-> **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Manifest Version**: 2026-12-21
+> **Last Updated**: 2026-12-21 (Halbblatt-Fall von AC-22 nach ADR-0013-Nachtrag; Manifest 2026-12-21)
 
 ## Context
 
@@ -16,9 +16,9 @@
 
 Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die Oberfläche die Folge: Nachweis-Folge, falls ein Nachweis bereit ist, dann Abrechnungsbogen, falls ein Stichtag lag, dann Brennpunktliste, falls Brennpunkte offen sind. Vom Beginn des Laufs bis zum Ende ist die Leiste verdeckt. Das Dispo-Band steht im Kopf von Kontor und Bogen.
 
-**ADR Governing Implementation**: ADR-0007: Darstellung (§1 Ruf-Schnittstellen); ADR-0009: Web-Plattform-Bündel (§5 Systemgeste Zurück, für AC-47)
+**ADR Governing Implementation**: ADR-0007: Darstellung (§1 Ruf-Schnittstellen); ADR-0013: Schließzeiten des Nachweises (Entscheidung 4, Nachtrag 2026-12-21: EO als Empfängerin); ADR-0009: Web-Plattform-Bündel (§5 Systemgeste Zurück, für AC-47)
 **ADR Decision Summary**: 16 meldet der EO nur „Ende der Rückkehr“ und ruft keine ihrer Oberflächen selbst; die EO entscheidet die Folge. Die Systemgeste Zurück wird abgefangen und nie als Seitenwechsel ausgeführt.
-**ADR Version**: ADR-0007 2026-12-11; ADR-0009 2026-12-14
+**ADR Version**: ADR-0007 2026-12-11; ADR-0013 2026-12-21; ADR-0009 2026-12-14
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Systemgeste im Web nur über den Weg aus ADR-0009 §5 (kein `JavaScriptBridge` in der Darstellung).
@@ -26,6 +26,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 **Control Manifest Rules (this layer)**:
 - Required: Leiste und Sheets im Lauf aus (`EingabeSperre`, Vorrang Lauf).
 - Forbidden: Referenz von 16 auf Oberflächen der EO.
+- Required: Schließzeiten nur über `NachweisSchliesszeiten` vom Host; nie `stellschrauben.json` lesen, nie 400/1 600/2 000 als Konstante.
 - Guardrail: Dispo-Band nie über der Karte.
 
 ---
@@ -42,7 +43,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 
 - Folge als kleine Zustandsmaschine (Ruhe → Folge → Ruhe) nach States and Transitions des GDD.
 - „Seit dem letzten Besuch lag ein Stichtag“: aus `neu_ab_s` und der Lesesicht von Wirtschaft (Zeitraffer bietet `neu_ab_s` und `kasse_neu_ab` als Lesung an, zeitraffer/Story mit Besuchsgrenze).
-- **Offener Punkt:** Der Nachweis-Teil von AC-22 braucht „Halten plus Obergrenze des Schließens“. ADR-0013 nennt als Empfänger von `NachweisSchliesszeiten` bisher nur Einstieg und Karte. Vor `/story-readiness` klären: entweder die EO als Empfänger in ADR-0013 nachtragen (Host übergibt das Wertobjekt beim Aufbau), oder die EO wartet auf die Meldung „Ende der Einsetz-Folge“ der Karte. Bis dahin läuft der Test mit einem Fake-Wertobjekt.
+- **Nachweis-Teil von AC-22 (Halbblatt-Fall), ADR-0013 Nachtrag 2026-12-21 (vom Nutzer freigegeben, „A“):** Die EO hört nur auf „Ende der Rückkehr“ von 16. Die Karte-Meldung „Ende der Einsetz-Folge“ geht an 16, und für einen Nachweis, der bei offenem Halbblatt Bereit wurde, meldet die Karte nichts (Karte AC-43). Die EO ist deshalb dritte Empfängerin von `NachweisSchliesszeiten`: Der Host übergibt das Objekt beim Aufbau wie an den Einstieg (`src/anzeige/einstieg/einstieg.gd`). Ab dem Wechsel des Nachweises nach Gesehen (Lesesicht) wartet die EO `halten_ms()` + `max_zwei_fenster_ms()` in sichtbarer Zeit über eine injizierte Zeitquelle, bei reduzierter Bewegung 0. Ein Treffer auf der Karte kürzt die Wartezeit ab. Die Formel gehört der EO. Tests nehmen `NachweisSchliesszeiten` aus Fixtures oder Factory.
 - AC-47 läuft im Web-Build mit Playwright; Abfangen der Geste aus Story 019.
 
 ---
@@ -57,7 +58,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 
 ## Files
 
-- `src/anzeige/oberflaeche/folge.gd` (neu), `src/anzeige/oberflaeche/oberflaeche.gd`
+- `src/anzeige/oberflaeche/folge.gd` (neu), `src/anzeige/oberflaeche/oberflaeche.gd`, `src/host/host.gd` (Übergabe von `NachweisSchliesszeiten`, mit der Host-Session abstimmen)
 - `tests/integration/entscheidungs_oberflaeche/folge_nach_zeitraffer_test.gd` (neu)
 
 ---
@@ -71,7 +72,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 ## Test Evidence
 
 **Story Type**: Integration
-**Required evidence**: `tests/integration/entscheidungs_oberflaeche/folge_nach_zeitraffer_test.gd` mit `FAKE_16`, grün; AC-47 zusätzlich im Web-Build (Playwright), Protokoll in `production/qa/evidence/`.
+**Required evidence**: `tests/integration/entscheidungs_oberflaeche/folge_nach_zeitraffer_test.gd` mit `FAKE_16` und `NachweisSchliesszeiten` aus der Factory, grün; die Host-Bindung des Objekts an die EO prüft ein Host-Integrationstest; AC-47 zusätzlich im Web-Build (Playwright), Protokoll in `production/qa/evidence/`.
 
 **Status**: [ ] Not yet created
 

@@ -5,7 +5,7 @@
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: M
-> **Manifest Version**: 2026-12-20
+> **Manifest Version**: 2026-12-21
 > **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
 
 ## Context

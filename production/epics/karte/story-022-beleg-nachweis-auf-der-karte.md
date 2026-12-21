@@ -44,7 +44,7 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 ## Implementation Notes
 
 - Karten-Anteile: Bogen mit Kerbe am Heimathafen (AC-65), Strichelung gegen Linie mit Kerbe in Graustufen (AC-70), Schlussbild nach der Folge aus Story 015 (AC-71), Treffer auf die Kerbe öffnet das Sheet (AC-72; Logik in Story 008).
-- Liste, Ergebniskarte und Sheet gehören EO; die Rückkehr-Ansicht gehört System 16.
+- Liste, Ergebniskarte und Sheet gehören EO; die Rückkehr-Ansicht gehört System 16. Die Ergebniskarte samt Nachweis AC-63, AC-63b, AC-64, AC-67 bis AC-69 belegen `production/epics/entscheidung/story-029-ergebniskarte-inhalt-und-pille.md` und `story-030-ergebniskarte-zusaetze-und-ruhe.md`; das Sheet auf den Treffer Kerbe `story-028-sheet-ergebniskarten-auf-kerbe.md` (Stand 2026-12-21).
 
 ---
 
@@ -81,5 +81,5 @@ Die Karten-Anteile der Nachweis-UI. Jedes dieser Kriterien hat auch einen Anteil
 ## Dependencies
 
 - Depends on: `production/epics/karte/story-021-beleg-bahnen-prognose-und-nachweis.md`, `production/epics/karte/story-008-treffer.md`
-- Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Story 008 (Ziel Kerbe, KN AC-45)
+- Depends on (andere Epics): Liste und Sheet des Nachweises (Entscheidungs-Oberfläche: `production/epics/entscheidung/story-028-sheet-ergebniskarten-auf-kerbe.md`, `story-029-ergebniskarte-inhalt-und-pille.md`), Rückkehr-Ansicht (Zeitraffer, Rückkehr, Logbuch); Story 008 (Ziel Kerbe, KN AC-45)
 - Unlocks: None

@@ -4,8 +4,8 @@
 > **GDD**: design/gdd/entscheidungs-oberflaeche.md
 > **Architecture Module**: `src/anzeige/oberflaeche/` (Presentation, Bildschirm Oberfläche; System-ID in `docs/architecture/tr-registry.yaml`: `oberflaeche`)
 > **Status**: Ready
-> **Stories**: 28 stories (28 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
-> **Control Manifest**: Version 2026-12-20
+> **Stories**: 30 stories (30 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Control Manifest**: Version 2026-12-21
 > **Governing ADRs**: ADR-0005, ADR-0006, ADR-0007, ADR-0009; dazu ADR-0003 und ADR-0008
 > **Engine Risk**: HIGH (ADR-0005, ADR-0006, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`; Eingabe mit doppeltem Fokus seit 4.6)
 > **Requirements covered by Accepted ADRs**: 13 / 13
@@ -107,13 +107,15 @@ None.
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
 | 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
 | 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | Ready | ADR-0007, ADR-0006 |
+| 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Ready | ADR-0006, ADR-0007 |
+| 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Ready | ADR-0006, ADR-0007 |
 
 **Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 
-**Nicht übernommen.** Nachweis AC-63, AC-63b, AC-64, AC-67, AC-68 und AC-69 (Optik der Ergebniskarten in „der Liste“): Das Nachweis-Epic gibt sie an Karte und Zeitraffer, Rückkehr, Logbuch, karte/story-022 an die Entscheidungs-Oberfläche. Seit dem Nachzug vom 2026-12-21 öffnet die EO auf den Treffer Kerbe ein Sheet mit Ergebniskarten (Story 028), die Liste selbst steht in Rückkehr-Ansicht und Logbuch. Wer die Kartenoptik abnimmt, ist zwischen den drei Presentation-Epics zu klären; bis dahin hat keines sie.
+**Nachweis-Kartenoptik (2026-12-21).** Nachweis AC-63, AC-63b, AC-64, AC-67, AC-68 und AC-69 (Optik der Ergebniskarten) gehören diesem Epic (Entscheidung des Koordinators im Auftrag des Nutzers). Die Stories 029 und 030 bauen das Bauteil Ergebniskarte und belegen die Kriterien; das Kerbe-Sheet (Story 028) und die Liste in Rückkehr-Ansicht und Logbuch (Epic Zeitraffer) nutzen es.
 
 **Offene Punkte aus dem Zuschnitt.**
-- Story 010 (AC-22, Nachweis-Teil) braucht „Halten plus Obergrenze des Schließens“. ADR-0013 nennt als Empfänger von `NachweisSchliesszeiten` nur Einstieg und Karte. Vor `/story-readiness` von Story 010 die EO als Empfänger nachtragen oder auf die Meldung „Ende der Einsetz-Folge“ der Karte umstellen.
+- Story 010 (AC-22, Halbblatt-Fall des Nachweises): entschieden 2026-12-21 durch den Nachtrag zu ADR-0013 (EO als dritte Empfängerin von `NachweisSchliesszeiten`, vom Nutzer freigegeben). Die Karte-Meldung „Ende der Einsetz-Folge“ geht an 16 und wird von der EO nicht gebraucht.
 - Abhängigkeiten in andere Epics: Story 010 braucht zeitraffer/story-015, Story 022 braucht karte/story-011, Story 024 braucht karte/story-012. Bis dahin laufen die Tests gegen Doubles.
 - Gerät, Screenshot und Advisory: Stories 023 bis 027 und die Belegteile von 012 bis 018, 020, 021 brauchen den Web-Build auf dem iPhone 18 Pro; Story 027 ist ein Advisory-Spieltest.
 
