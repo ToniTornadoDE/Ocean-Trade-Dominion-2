@@ -103,3 +103,5 @@
 - Kasse nicht lesbar: gesehen_bis_s rückt vor, kasse_gesehen bleibt, push_warning · kept 2026-12-21
 - kasse_neu_ab() liefert null bei fehlendem Wert, dazu kasse_neu_ab_fehlt() · kept 2026-12-21
 - BESITZER_SPIELER = 1 als Regelkonstante (GDD schreibt Besitzer 1 fest) · kept 2026-12-21
+
+**Nachtrag 2026-12-22:** Ohne injizierten Leser liest `Besuchsgrenze` die Kasse jetzt über `Snapshot.sicht(&"wirtschaft")` (simulationskern/073, 9a7ba005). Der Host muss `wirtschaft` mit `LesesichtPort.sichten_anmelden` anmelden; das gehört zur Host-Verdrahtung des Zeitraffers. Tests: `test_ohne_leser_liest_die_grenze_die_kasse_aus_snapshot_sicht`, `test_ohne_leser_und_ohne_angemeldete_sicht_bleibt_kasse_gesehen` (Gegenprobe rot ohne den Snapshot-Weg).

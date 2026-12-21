@@ -15,14 +15,17 @@
 ##   Öffnen) `gesehen_bis_s` := Spielzeit des zuletzt hereingereichten Snapshots, `kasse_gesehen` mit; in Lauf, Warten,
 ##   Aufholen, Einsetzen und Rückkehr still.
 ##
-## `kasse` von Besitzer 1 kommt aus der Lesesicht von Wirtschaft und Abrechnung über den injizierten Leser
-## ([param wirtschaft_leser] in [method _init]), nie über das `LesesichtRegister`. Ist sie nicht lesbar (keine Sicht, kein
+## `kasse` von Besitzer 1 kommt aus der Lesesicht von Wirtschaft und Abrechnung: ohne injizierten Leser über
+## [method Snapshot.sicht] mit [constant SICHT_WIRTSCHAFT] (der Schlüssel muss am `LesesichtPort` angemeldet sein,
+## Story simulationskern/073), sonst über [param wirtschaft_leser] in [method _init]; nie über das `LesesichtRegister`. Ist sie nicht lesbar (keine Sicht, kein
 ## Konto), bleibt `kasse_gesehen` unverändert. `zuletzt_aktiv` des Spielstands spielt hier keine Rolle.
 class_name Besuchsgrenze
 extends RefCounted
 
 ## Besitzer, dessen `kasse` die Grenze mitführt: der Spieler (GDD Regel 18a, „Besitzer 1“).
 const BESITZER_SPIELER: int = 1
+## Zustandsschlüssel von Wirtschaft und Abrechnung; der Host meldet ihn mit `LesesichtPort.sichten_anmelden` an.
+const SICHT_WIRTSCHAFT: StringName = &"wirtschaft"
 
 const _Z := ZeitrafferZustand.Zustand
 
@@ -39,8 +42,9 @@ var _gesehen_im_besuch: bool = false
 
 ## [param quelle] ist der Abschnitt `logbuch`, [param zustand] die Darstellungsmaschine, deren Wechsel die Grenze
 ## treiben. [param wirtschaft_leser] ist ein Callable `func(snapshot: Snapshot) -> Lesesicht`, das die Lesesicht von
-## Wirtschaft und Abrechnung ([WirtschaftLesesicht]) zum Snapshot liefert, oder `null`, wenn es keine gibt.
-func _init(quelle: LogbuchQuelle, zustand: ZeitrafferZustand, wirtschaft_leser: Callable) -> void:
+## Wirtschaft und Abrechnung ([WirtschaftLesesicht]) zum Snapshot liefert, oder `null`, wenn es keine gibt. Ohne
+## Leser (Standard) liest die Grenze [code]snapshot.sicht(SICHT_WIRTSCHAFT)[/code].
+func _init(quelle: LogbuchQuelle, zustand: ZeitrafferZustand, wirtschaft_leser: Callable = Callable()) -> void:
 	_quelle = quelle
 	_zustand = zustand
 	_wirtschaft_leser = wirtschaft_leser
@@ -157,9 +161,11 @@ func _t0_s() -> int:
 
 
 func _kasse_lesen() -> Variant:
-	if _snapshot == null or not _wirtschaft_leser.is_valid():
+	if _snapshot == null:
 		return null
-	var sicht: WirtschaftLesesicht = _wirtschaft_leser.call(_snapshot) as WirtschaftLesesicht
+	var roh: Lesesicht = _wirtschaft_leser.call(_snapshot) if _wirtschaft_leser.is_valid() \
+			else _snapshot.sicht(SICHT_WIRTSCHAFT)
+	var sicht: WirtschaftLesesicht = roh as WirtschaftLesesicht
 	if sicht == null or not sicht.hat_konto(BESITZER_SPIELER):
 		return null
 	return sicht.kasse_von(BESITZER_SPIELER)

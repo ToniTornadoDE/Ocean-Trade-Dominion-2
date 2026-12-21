@@ -457,3 +457,37 @@ func test_ohne_oeffnen_kennzeichen_verworfen_bleibt() -> void:
 	_sichern(a)
 	# Assert
 	assert_bool(q.verworfen()).is_true()
+
+
+# simulationskern/073: Ohne injizierten Leser liest die Grenze die Kasse über Snapshot.sicht(&"wirtschaft").
+func test_ohne_leser_liest_die_grenze_die_kasse_aus_snapshot_sicht() -> void:
+	# Arrange
+	var quelle: LogbuchQuelle = _quelle_mit_grenze()
+	var maschine: ZeitrafferZustand = auto_free(ZeitrafferZustand.new(
+			auto_free(KernDouble.new(&"live")), auto_free(FakeUhr.new(T_S)), _regeln()))
+	var grenze: Besuchsgrenze = auto_free(Besuchsgrenze.new(quelle, maschine))
+	var wirtschaft: RefCounted = auto_free(WirtschaftDouble.new())
+	wirtschaft.kasse = KASSE_Z
+	var s: Snapshot = Snapshot.new()
+	s.spielzeit_s = T_S
+	s.sicht_ablegen(Besuchsgrenze.SICHT_WIRTSCHAFT, wirtschaft.lesen(s))
+	# Act: Sichern in RUHE übernimmt kasse_gesehen aus der Sicht des Snapshots
+	grenze.bild(s)
+	quelle.wert_lesen()
+	# Assert
+	assert_int(quelle.kasse_gesehen()).is_equal(KASSE_Z)
+
+
+func test_ohne_leser_und_ohne_angemeldete_sicht_bleibt_kasse_gesehen() -> void:
+	# Arrange
+	var quelle: LogbuchQuelle = _quelle_mit_grenze()
+	var maschine: ZeitrafferZustand = auto_free(ZeitrafferZustand.new(
+			auto_free(KernDouble.new(&"live")), auto_free(FakeUhr.new(T_S)), _regeln()))
+	var grenze: Besuchsgrenze = auto_free(Besuchsgrenze.new(quelle, maschine))
+	var s: Snapshot = Snapshot.new()
+	s.spielzeit_s = T_S
+	# Act
+	grenze.bild(s)
+	quelle.wert_lesen()
+	# Assert
+	assert_int(quelle.kasse_gesehen()).is_equal(KASSE_G)
