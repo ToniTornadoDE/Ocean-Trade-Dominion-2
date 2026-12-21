@@ -55,6 +55,9 @@ const AUFRUF_KAUF_VORPRUEFEN: StringName = &"kauf_vorpruefen"
 const AUFRUF_KOMMANDO_PRUEFEN: StringName = &"kommando_pruefen"
 ## Höchstzahl von `kauf_vorpruefen` je Zug (GDD Regel 5).
 const VORPRUEFEN_MAX: int = 4
+## Höchstzahl von `kommando_pruefen` je Zug (TR-ki-004): je ein Aufruf in S1, S2, S5 und S8 und einer je Kauf (höchstens
+## [constant VORPRUEFEN_MAX]); darüber liefert [method pruefen] null, ohne den Port zu fragen.
+const PRUEFEN_MAX: int = 8
 ## Fehlaufruf: Schiffsklasse der eigenen Flotte unlesbar oder nicht in den Weltdaten.
 const FEHLER_KLASSE: StringName = &"ki_schiffsklasse_ungueltig"
 ## Fehlaufruf: Zu der Klasse, die S4 oder S6 wählt, gibt es keinen Schiffspreis im Lagebild.
@@ -82,6 +85,7 @@ var _regeldaten: KiRegeldaten
 var _register: LesesichtRegister
 var _port: KommandoPort
 var _vorpruefungen: int = 0
+var _pruefungen: int = 0
 # Wahr, wenn S6 in diesem Zug ein Ziel fand (auch ohne Kauf): dann greift S7 nicht (GDD Regel 6, kein Rückfall).
 var _s6_hatte_ziel: bool = false
 
@@ -98,6 +102,7 @@ func laufen(lage: KiLage, zeit: int) -> Kommando:
 	erster_kassenmangel = null
 	kassenmangel_bedarf = 0
 	_vorpruefungen = 0
+	_pruefungen = 0
 	_s6_hatte_ziel = false
 	if _welt == null or _regeldaten == null:
 		return null
@@ -265,8 +270,7 @@ func _s1_zuteilen(lage: KiLage, zeit: int) -> Kommando:
 		NUTZ_LINIE: linie.quelle, NUTZ_SOLL: KiFormeln.ki_soll(linie.schiffe_zugeteilt, frei_zahl, fehl)})
 	if _port == null:
 		return null
-	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
-	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	var e: PruefErgebnis = pruefen(k)
 	return k if e != null and e.angenommen else null
 
 
@@ -284,8 +288,7 @@ func _s2_grundsatz(lage: KiLage, zeit: int) -> Kommando:
 	if wahl == &"":
 		return null
 	var k: Kommando = _kommando(lage, zeit, ART_GRUNDSATZ_SETZEN, {NUTZ_FACH: fach, NUTZ_WAHL: wahl})
-	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
-	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	var e: PruefErgebnis = pruefen(k)
 	return k if e != null and e.angenommen else null
 
 
@@ -399,8 +402,7 @@ func _s5_takt(lage: KiLage, zeit: int) -> Kommando:
 	if beste == null:
 		return null
 	var k: Kommando = _kommando(lage, zeit, ART_TAKT_SETZEN, {NUTZ_LINIE: beste.quelle, NUTZ_STUFE: beste.takt_stufe + 1})
-	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
-	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	var e: PruefErgebnis = pruefen(k)
 	return k if e != null and e.angenommen else null
 
 
@@ -547,8 +549,7 @@ func _s8_kredit(lage: KiLage, zeit: int) -> Kommando:
 	if not KiFormeln.kredit_greift(lage.kasse, luecke, KiFormeln.frei_rahmen(lage.kreditrahmen, lage.schuld)):
 		return null
 	var k: Kommando = _kommando(lage, zeit, ART_KREDIT_AUFNEHMEN, {NUTZ_BETRAG: luecke})
-	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
-	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	var e: PruefErgebnis = pruefen(k)
 	return k if e != null and e.angenommen else null
 
 
@@ -566,9 +567,17 @@ func _angenommen(k: Kommando) -> bool:
 		return false
 	if _port == null:
 		return false
-	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
-	var e: PruefErgebnis = _port.kommando_pruefen(k)
+	var e: PruefErgebnis = pruefen(k)
 	return e != null and e.angenommen
+
+
+## Fragt den Port `kommando_pruefen` und meldet den Aufruf; null ohne Port oder nach [constant PRUEFEN_MAX] Aufrufen im Zug.
+func pruefen(k: Kommando) -> PruefErgebnis:
+	if _port == null or _pruefungen >= PRUEFEN_MAX:
+		return null
+	_pruefungen += 1
+	_melden(AUFRUF_KOMMANDO_PRUEFEN, [k.art])
+	return _port.kommando_pruefen(k)
 
 
 func _melden(name: StringName, argumente: Array) -> void:

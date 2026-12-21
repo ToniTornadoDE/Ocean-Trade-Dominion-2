@@ -63,6 +63,9 @@ class Szenario:
 	## `true`: Die KI-Hülle bekommt die leere Besitzerliste der Gründung; die Welt wird ohne KI geführt (ki/017, AC-43 c). Wirtschaft und
 	## Investitionen halten Besitzer 2 weiter (ihre Besitzerliste baut der Host fest); ein Spielstand ohne Konto 2 entsteht erst beim Speichern.
 	var ohne_ki_konto: bool = false
+	## `true`: Der Kern läuft im Messbau (Kostensonde an, ki/018); [member scheibe] ist die Uhr der Sonde (null: [FakeScheibe]).
+	var messbau: bool = false
+	var scheibe: ScheibenPort = null
 
 	## Das KI-Double mit den Kommandos des Szenarios.
 	func ki_double() -> KiDoubleKlasse:
@@ -194,10 +197,11 @@ static func aufbauen(s: Szenario, gruenden: bool = true, uhr_start_s: int = KiWe
 		l.a = a
 		return l
 	var einstellungen: KernEinstellungen = KernEinstellungen.new()
+	einstellungen.messbau = s.messbau
 	einstellungen.einfrieren()
 	a.uhr = FakeUhr.new(uhr_start_s)
 	a.speicher = FakeSpeicher.new()
-	a.kern = Kern.new(a.uhr, FakeScheibe.new(), a.speicher, a.befund.regeln, null, einstellungen)
+	a.kern = Kern.new(a.uhr, s.scheibe if s.scheibe != null else FakeScheibe.new(), a.speicher, a.befund.regeln, null, einstellungen)
 	a.kern.ereignisse_je_sekunde_setzen(EchterKernAufbau.EREIGNISSE_JE_SEKUNDE)
 	if not a.kern.klasse_b_uebernehmen(Fracht30Lauf.klasse_b_lesen()):
 		a.startfehler.append(&"klasse_b")

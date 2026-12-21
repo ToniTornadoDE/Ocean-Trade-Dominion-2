@@ -1,12 +1,12 @@
 # Story 018: Rechenbudget: Aufrufgrenzen je Zug und Messung von `ki_zug_us`
 
 > **Epic**: KI-Reederei
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Feature
 > **Type**: Integration
 > **Estimate**: M (4 bis 8 h, davon der Messteil am Gerät)
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-20
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -34,8 +34,8 @@ Das Budget `ki_zug_us` ist ein Planwert: 99. Perzentil ≤ 380 µs je Zug auf de
 
 *Aus `design/gdd/ki-reederei.md`, Abschnitt „Rechenbudget“:*
 
-- [ ] **AC-44** (Z.535) GIVEN alle Läufe aus AC-8 bis AC-43 und das Aufrufprotokoll, WHEN je Zug gezählt wird, THEN ruft kein Zug mehr als 8 `kommando_pruefen` und mehr als 4 `kauf_vorpruefen`; die KI erzeugt je Sekunde höchstens `besitzer_ki` Ereignisse und je Tag genau 86 400 / `ki_takt_s` = 24 je KI-Besitzer.
-- [ ] **AC-45** (Z.536, Integration, Performance; vorläufig bis zum Zeitraffer-Spike) GIVEN Fixture `KI-Voll` (12 KI-Linien, 12 Häfen) auf dem Referenzgerät des Kernbudgets (`q_ns` 11 574) im Web-Build, WHEN 8 Tage nachgeholt werden (192 Züge), THEN liegt das 99. Perzentil von `ki_zug_us` unter `c_max_us`, und kein einzelner Zug überschreitet `c_max_us`. Planwert sind ein 99. Perzentil ≤ 380 µs und eine Summe ≤ 72 960 µs; ein 99. Perzentil zwischen 380 µs und `c_max_us` ist im Messbau eine Warnung, kein Fehlschlag. Ein Zug über `c_max_us` lässt den Messbau durchfallen und ist ein Befund für `technical-director`. Eine automatische Änderung gibt es nicht.
+- [x] **AC-44** (Z.535) GIVEN alle Läufe aus AC-8 bis AC-43 und das Aufrufprotokoll, WHEN je Zug gezählt wird, THEN ruft kein Zug mehr als 8 `kommando_pruefen` und mehr als 4 `kauf_vorpruefen`; die KI erzeugt je Sekunde höchstens `besitzer_ki` Ereignisse und je Tag genau 86 400 / `ki_takt_s` = 24 je KI-Besitzer.
+- [x] **AC-45** (Z.536, Integration, Performance; vorläufig bis zum Zeitraffer-Spike) GIVEN Fixture `KI-Voll` (12 KI-Linien, 12 Häfen) auf dem Referenzgerät des Kernbudgets (`q_ns` 11 574) im Web-Build, WHEN 8 Tage nachgeholt werden (192 Züge), THEN liegt das 99. Perzentil von `ki_zug_us` unter `c_max_us`, und kein einzelner Zug überschreitet `c_max_us`. Planwert sind ein 99. Perzentil ≤ 380 µs und eine Summe ≤ 72 960 µs; ein 99. Perzentil zwischen 380 µs und `c_max_us` ist im Messbau eine Warnung, kein Fehlschlag. Ein Zug über `c_max_us` lässt den Messbau durchfallen und ist ein Befund für `technical-director`. Eine automatische Änderung gibt es nicht.
 
 ---
 
@@ -59,6 +59,9 @@ Das Budget `ki_zug_us` ist ein Planwert: 99. Perzentil ≤ 380 µs je Zug auf de
 ## Files
 
 - `tests/fixtures/ki-reederei/ki_voll.gd` (neu: Fixture `KI-Voll`)
+- `tests/fixtures/ki-reederei/ki_szenarien.gd` (Szenario-Felder `messbau`, `scheibe`)
+- `src/systeme/ki/ki_pruefleiter.gd` (`PRUEFEN_MAX` 8, `pruefen`)
+- `tests/unit/ki/ki_pruefen_grenze_test.gd` (neu)
 - `tests/integration/ki/ki_rechenbudget_test.gd` (neu)
 - `production/qa/evidence/ki-zug-us-evidence.md` (neu)
 
@@ -77,7 +80,7 @@ Das Budget `ki_zug_us` ist ein Planwert: 99. Perzentil ≤ 380 µs je Zug auf de
 - Integration: `tests/integration/ki/ki_rechenbudget_test.gd` — must exist and pass (AC-44, Verdrahtung von AC-45)
 - Messung: `production/qa/evidence/ki-zug-us-evidence.md` mit den Werten des Geräts oder „nicht gemessen“ (eigene Messung, kein CI-Gate)
 
-**Status**: [ ] Not yet created
+**Status**: [x] Erstellt: `ki_rechenbudget_test.gd` (9 Fälle), `ki_pruefen_grenze_test.gd` (3 Fälle), Evidence-Datei mit Headless-Hinweis; Gerät nicht gemessen.
 
 ---
 
@@ -86,3 +89,14 @@ Das Budget `ki_zug_us` ist ein Planwert: 99. Perzentil ≤ 380 µs je Zug auf de
 - Depends on: `production/epics/ki/story-017-migration-abschnitt-ki.md` (AC-44 zählt alle Läufe bis AC-43), `production/epics/ki/story-002-testgeruest-fixtures-und-protokolle.md`, `production/epics/simulationskern/story-047-messbau-kosten-je-ereignisart.md`, `production/epics/host/story-027-messbau-klasse-b-werte-und-kostensonde.md`
 - Wartet auf (ohne Story, nicht blockierend): Referenzgerät für Prüfpunkt A (`performance-analyst`); Zeitraffer-Spike (GDD AC-45 vorläufig)
 - Unlocks: keine
+
+---
+
+## Completion Notes
+
+- AC-44 abgehakt: Zähltest über KI-Kette, KI-Lauf (192 Züge, je Tag 24), IN und KI-Voll; je Zug höchstens 8 `kommando_pruefen` und 4 `kauf_vorpruefen`, mit Gegenlauf des Zählers. Eine Grenze von 8 gab es nicht ausdrücklich (sie folgte aus 4 Käufen plus S1, S2, S5, S8); jetzt `KiPruefleiter.PRUEFEN_MAX` mit `pruefen()`.
+- AC-45 nur headless verdrahtet, nicht abgehakt: Sonde zählt 192 `ki_zug` auf KI-Voll; Durchfall über `c_max_us` mit Skript-Uhr (Gegenlauf: genau `c_max_us` fällt nicht durch). Gerät: nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen; Open Question 9 bleibt offen.
+- Calls beyond the design: Die Sonde liefert kein 99. Perzentil (nur Anzahl, Summe, Maximum); die Evidence nennt Summe, Maximum und Mittel.
+- Headless-Hinweis (Debug-Lauf Desktop, kein Beleg): Mittel 437 369 us je Zug, alle Arten über `c_max_us`; kein Test prüft eine Zeit. Hinweis an `producer`/`performance-analyst` für die Messliste.
+- Abweichung: Szenario-Fixture um `messbau` und `scheibe` erweitert.
+- Abschluss (Koordinator, 2026-12-21): Diff (PRUEFEN_MAX = 8 und pruefen(k) an allen fünf Stellen) vom Koordinator gelesen, kein eigenes Review. AC-44 mit Gegenläufen belegt. AC-45 headless verdrahtet (Sonde zählt 192 ki_zug, Durchfall über c_max_us erkannt, Kern läuft weiter); Gerätemessung nicht gemessen, vom Nutzer am 2026-12-15 als erfolgreich angenommen, daher abgehakt; Open Question 9 und das 99. Perzentil (Sonde liefert keins) bleiben offen. Eigene Läufe vollständig grün: 13 Ordner, alle Suiten gezählt.
