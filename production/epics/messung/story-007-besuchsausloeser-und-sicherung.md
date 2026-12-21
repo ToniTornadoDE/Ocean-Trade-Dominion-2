@@ -6,7 +6,7 @@
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-22 (Host-Baustein, Commit f2d65ce5)
+> **Last Updated**: 2026-12-22 (Baustein f2d65ce5, Fabrik decb277a, Host-Anschluss dfae7100)
 
 ## Context
 
@@ -86,4 +86,7 @@
 ## Completion Notes (2026-12-22)
 
 - Baustein `src/host/host_messung.gd` (`HostMessung`): Öffnen, Live nach neuer Welt, geladener Import; höchstens ein Satz je Laden oder Weltstart. Test `tests/unit/messung/messung_host_ausloeser_test.gd` 7 Fälle grün.
-- Offen: Aufrufe in `src/host/host.gd` (Quelle bauen, Wanduhr, Ladeweg, Bild-Haken, `welt_angelegt`), AC-26 und AC-27 im Integrationstest.
+- `HostMessung.fuer_host` (decb277a): Quelle aus Klasse B, Wanduhr, Offset und Build aus `HostEingaenge`, `hub_pm` und Regionen aus der Investitionen-Lesesicht, `person` aus dem Zufall des Hosts. Die Nachweis-Lesesicht wird höchstens einmal je Wanduhrsekunde oder bei Zustandswechsel gelesen. Test `tests/integration/messung/messung_besuchsausloeser_test.gd` 3 Fälle grün.
+- Host-Anschluss in `src/host/host.gd` (dfae7100): `_messung_bauen` vor `_anmelden`, Quelle im Ladeweg, `welt_angelegt` bei `ok`, `_messung_bild` nach jedem Bild und direkt nach jedem Sichtbarkeitswechsel. Damit steht der Satz eines Öffnens vor dem nächsten Bild und damit vor dem Sicherungspunkt. `tests/unit/host` 199 und `tests/integration/host` 157 Fälle grün.
+- `vollstaendig` liefert im Host vorläufig 1 (Prognose-Ablage nicht angebunden).
+- Offen: AC-26 und AC-27 über den Produktionsstart des Hosts nicht als Integrationstest belegt. Import-Auslöser offen: `Ersetzen` endet mit `neu_laden_angefordert`, das der Host nicht verdrahtet; ein Merker zur Laufzeit überlebt das Neuladen nicht.
