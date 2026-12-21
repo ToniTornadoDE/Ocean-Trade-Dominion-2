@@ -41,6 +41,8 @@ Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennp
 
 ## Implementation Notes
 
+- Nachzug aus Story 002/003 (2026-12-21): `OberflaecheMasse` ist noch nicht in `oberflaeche.tscn` verdrahtet (Leistenhöhe, `pillen_breiten`, Sheet-Lage), und der Host liest `assets/data/darstellung/oberflaeche.json` noch nicht (Muster `LadebildschirmWerte.aus_text`). Vor den Belegen hier verdrahten; Host-Änderung mit der Host-/Zeitraffer-Session abstimmen.
+
 - Dazu den Screenreader-Teil von Prognose AC-43 im Web-Build prüfen (Zeile wird vorgelesen, Muster ist Dekoration) und im Beleg notieren.
 - Belege in `production/qa/evidence/` behalten, Namen wie im GDD.
 

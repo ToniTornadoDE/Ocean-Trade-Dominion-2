@@ -1,12 +1,12 @@
 # Story 002: Formeln Leiste und Daumenbereich
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -32,10 +32,10 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 
 ## Acceptance Criteria
 
-- [ ] **AC-1** (`leiste_gesamt`) **GIVEN** `EO_REF` und `EO_SE`, **WHEN** die Leiste gemessen wird, **THEN** ist sie 106 und 72 dp hoch. Mit der Untergrenze `leiste_h` = 56 bei `EO_REF` ist sie 90 dp, die Pillen sind 44 dp hoch.
-- [ ] **AC-2** (`pille_b`) **GIVEN** `EO_REF` und `EO_KLEIN`, **WHEN** die Leiste aufgebaut wird, **THEN** ist jede Pille 114 dp beziehungsweise 90,7 dp breit.
-- [ ] **AC-3** (`daumen_oben`) **GIVEN** `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** `daumen_oben` gerechnet wird, **THEN** ist er für eine Oberfläche ohne Felder 555,7, 451,3 und 385,3 dp (Drittel; KO13). Mit `daumen_anteil` = 0,30 bei `EO_REF` ist er 581,1 dp. Für das Brennpunkt-Sheet von `BM_R` (`zeile_h` 60, 80 und 80; `liste_min` 60, die Höhe von „Hafen ansehen“ auf allen drei Bildern, UR17) ist er 506, 303 und 204 dp; bei `EO_SE` und `EO_KLEIN` ist `daumen_h` 364.
-- [ ] **AC-29** **GIVEN** `EO_KLEIN` mit 3 offenen Brennpunkten, **WHEN** die Leiste gezeichnet wird, **THEN** ist „3 Brennpunkte“ ungekürzt in Schriftgröße wie bei `EO_REF`, die Pille so breit wie ihr Text plus Rand, und Kontor und Nah sind je mindestens 44 dp breit.
+- [x] **AC-1** (`leiste_gesamt`) **GIVEN** `EO_REF` und `EO_SE`, **WHEN** die Leiste gemessen wird, **THEN** ist sie 106 und 72 dp hoch. Mit der Untergrenze `leiste_h` = 56 bei `EO_REF` ist sie 90 dp, die Pillen sind 44 dp hoch.
+- [x] **AC-2** (`pille_b`) **GIVEN** `EO_REF` und `EO_KLEIN`, **WHEN** die Leiste aufgebaut wird, **THEN** ist jede Pille 114 dp beziehungsweise 90,7 dp breit.
+- [x] **AC-3** (`daumen_oben`) **GIVEN** `EO_REF`, `EO_SE` und `EO_KLEIN`, **WHEN** `daumen_oben` gerechnet wird, **THEN** ist er für eine Oberfläche ohne Felder 555,7, 451,3 und 385,3 dp (Drittel; KO13). Mit `daumen_anteil` = 0,30 bei `EO_REF` ist er 581,1 dp. Für das Brennpunkt-Sheet von `BM_R` (`zeile_h` 60, 80 und 80; `liste_min` 60, die Höhe von „Hafen ansehen“ auf allen drei Bildern, UR17) ist er 506, 303 und 204 dp; bei `EO_SE` und `EO_KLEIN` ist `daumen_h` 364.
+- [x] **AC-29** **GIVEN** `EO_KLEIN` mit 3 offenen Brennpunkten, **WHEN** die Leiste gezeichnet wird, **THEN** ist „3 Brennpunkte“ ungekürzt in Schriftgröße wie bei `EO_REF`, die Pille so breit wie ihr Text plus Rand, und Kontor und Nah sind je mindestens 44 dp breit.
 
 ---
 
@@ -56,8 +56,10 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 
 ## Files
 
-- `src/anzeige/oberflaeche/oberflaeche_masse.gd` (neu), `assets/data/darstellung/oberflaeche.json` (neu)
-- `tests/unit/entscheidungs_oberflaeche/oberflaeche_masse_leiste_test.gd` (neu)
+- `src/anzeige/oberflaeche/oberflaeche_masse.gd`
+- `assets/data/darstellung/oberflaeche.json`
+- `tests/unit/entscheidungs_oberflaeche/fixtures/eo_masse_fixture.gd`
+- `tests/unit/entscheidungs_oberflaeche/oberflaeche_masse_leiste_test.gd`
 
 ---
 
@@ -72,7 +74,7 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 **Story Type**: Logic
 **Required evidence**: `tests/unit/entscheidungs_oberflaeche/oberflaeche_masse_leiste_test.gd`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (2026-12-21)
 
 ---
 
@@ -80,3 +82,19 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 
 - Depends on: None
 - Unlocks: `production/epics/entscheidung/story-003-formeln-sheet-lage-und-zuziehen.md`
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 4/4 (AC-1, AC-2, AC-3, AC-29; Teile „Schriftgröße wie EO_REF“ und Anwendung in der Szene liegen bei Story 023)
+**Deviations**: ADVISORY: Die Maße sind noch nicht in `oberflaeche.tscn` verdrahtet, und der Host liest `oberflaeche.json` noch nicht (Nachzug in Story 023 vermerkt). ADVISORY, offen an game-designer: Bei sehr langem Brennpunkte-Text (über B − 2·rand_ui − 2·44 − 2·luecke) wird die Leiste breiter als das Bild; GDD Edge Case `pille_b` hält Kontor und Nah/Welt bei mindestens 44 dp und lässt die Schrift nicht schrumpfen, nennt diesen Fall aber nicht.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/oberflaeche_masse_leiste_test.gd`, 13 Tests grün (eigener Lauf 2026-12-21, Exit 0)
+**Reviewed by**: Code-Review durch Reviewer-Agent (cavecrew-reviewer) 2026-12-21; Befunde eingearbeitet oder unten als offen geführt
+
+## Calls beyond the design
+- Datenfelder `pille_h` 44, `pille_innenrand` 12, `bedien_min` 44, `titel_h` 44, `griff_h` 12 (GDD führt `griff_h` als constant) in `assets/data/darstellung/oberflaeche.json` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `daumen_anteil` als 0.3333333333333333 im JSON (GDD 1/3) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `kf_oben`, `rand_oben` 24, `rand_oben_band` 44 sind Eingabewerte, nicht im JSON (gehören der Karte) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Brennpunkte-Pille wächst, sobald Text + 2·Innenrand > `pille_b`; keine feste 380-dp-Grenze (`oberflaeche_masse.gd`, `pillen_breiten`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Überlauf bei sehr langem Text: Rest bleibt je 44 dp, Leiste läuft über (`pillen_breiten`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- `aus_text` prüft Typ, > 0, Anteile < 1, `pille_h` ≤ `leiste_h`, `rueckfahrt_ms` ganzzahlig ≥ 0; keine GDD-Bereiche (Muster `HinweisbandWerte`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

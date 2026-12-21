@@ -1,0 +1,20 @@
+{
+ "leiste_h": 72,
+ "pille_h": 44,
+ "pille_innenrand": 12,
+ "bedien_min": 44,
+ "rand_ui": 16,
+ "luecke": 8,
+ "daumen_anteil": 0.3333333333333333,
+ "knopf_h": 48,
+ "rand_unten": 16,
+ "griff_h": 12,
+ "titel_h": 44,
+ "kopf_min": 68,
+ "karte_rest": 200,
+ "sheet_min": 240,
+ "einsatz_h": 160,
+ "zieh_zu_max": 96,
+ "zieh_zu_anteil": 0.3,
+ "rueckfahrt_ms": 150
+}
