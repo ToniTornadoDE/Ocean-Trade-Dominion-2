@@ -37,7 +37,7 @@ func test_ac7_hafen_schlaegt_die_route() -> void:
 func test_ac7_engpass_am_hafen_meldet_den_brennpunkt() -> void:
 	var z: KarteTreffer.Ziele = _ziele()
 	z.brennpunkt_haefen[ROTTERDAM] = true
-	assert_array(_treffer(Vector2(106, 108), z)).is_equal(["brennpunkt", [ROTTERDAM]])
+	assert_array(_treffer(Vector2(106, 108), z)).is_equal(["brennpunkt", [ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]])
 
 
 func test_ac7_fahrender_rumpf_trifft_seine_linie() -> void:
@@ -54,6 +54,13 @@ func test_ac7_rumpf_im_reede_feld_trifft_den_naechsten_hafen() -> void:
 	assert_array(_treffer(Vector2(132, 100), z)).is_equal(["hafen", [ROTTERDAM]])
 
 
+func test_ac7_rumpf_ohne_linie_am_brennpunkt_hafen_meldet_den_ort_hafen() -> void:
+	var z: KarteTreffer.Ziele = _ziele()
+	z.brennpunkt_haefen[ROTTERDAM] = true
+	_rumpf(z, Vector2(131, 100), 0)
+	assert_array(_treffer(Vector2(132, 100), z)).is_equal(["brennpunkt", [ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]])
+
+
 func test_ac7_23_dp_neben_allem_ist_leer() -> void:
 	assert_array(_treffer(Vector2(123, 250), _ziele())).is_equal(["leer", []])
 
@@ -66,7 +73,7 @@ func test_ac7_linie_aus_dem_takt_hafenkreis_gehoert_dem_hafen() -> void:
 	var z: KarteTreffer.Ziele = _ziele()
 	z.brennpunkt_linien[LINIE] = true
 	assert_array(_treffer(Vector2(106, 108), z)).is_equal(["hafen", [ROTTERDAM]])
-	assert_array(_treffer(Vector2(100, 250), z)).is_equal(["brennpunkt", [LINIE]])
+	assert_array(_treffer(Vector2(100, 250), z)).is_equal(["brennpunkt", [LINIE, Karte.BRENNPUNKT_ORT_LINIE]])
 
 
 func test_fremde_linie_unter_eigener() -> void:
@@ -83,7 +90,7 @@ func test_ac45_kerbe_gewinnt_ueber_rumpf_und_brennpunkt_bis_r_hafen() -> void:
 	_rumpf(z, Vector2(100, 250), LINIE)
 	z.kerben.append(KarteTreffer.Kerbe.neu(Vector2(100, 250), 7))
 	assert_array(_treffer(Vector2(100, 271), z)).is_equal(["kerbe", [7]])
-	assert_array(_treffer(Vector2(100, 273), z)).is_equal(["brennpunkt", [LINIE]])
+	assert_array(_treffer(Vector2(100, 273), z)).is_equal(["brennpunkt", [LINIE, Karte.BRENNPUNKT_ORT_LINIE]])
 
 
 func test_ac45_zwei_kerben_im_radius_in_einer_meldung() -> void:
@@ -161,7 +168,7 @@ func test_brennpunkt_aus_der_quelle() -> void:
 	karte.brennpunkte_quelle_setzen(func(_s: Snapshot) -> Dictionary:
 		return {"haefen": PackedInt64Array([ROTTERDAM]), "linien": PackedInt64Array()})
 	var erg: KarteTreffer.Ergebnis = karte.treffer_bewerten(karte.bild().transform.nach_bild(Vector2(100, 100)))
-	assert_str(String(erg.art)).is_equal("brennpunkt")
+	assert_array([String(erg.art), Array(erg.kennungen)]).is_equal(["brennpunkt", [ROTTERDAM, Karte.BRENNPUNKT_ORT_HAFEN]])
 
 
 func test_kerbe_aus_der_quelle_im_referenzraum() -> void:

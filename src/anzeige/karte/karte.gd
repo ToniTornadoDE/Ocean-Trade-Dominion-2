@@ -25,16 +25,23 @@ const SICHT_SCHIFFE: StringName = &"schiffe"
 const PLATZWAHL_BILD_US_RUECKFALL: int = 4000
 
 ## Arten des Treffers (Karte Regel 15, Vorrang von oben nach unten). `kerbe`: Kerbe des Nachweises; `brennpunkt`: Hafen oder
-## Linie mit Brennpunkt; `hafen`; `eigene_linie`; `fremde_linie`; `leer`: nichts getroffen (System 17 schließt Panel oder Fokus).
+## Linie mit Brennpunkt, gemeldet mit Kennung und Ort (`kennungen = [kennung, ort]`, `ort` ist
+## [constant BRENNPUNKT_ORT_HAFEN] oder [constant BRENNPUNKT_ORT_LINIE]); `hafen`; `eigene_linie`; `fremde_linie`; `leer`:
+## nichts getroffen (System 17 schließt Panel oder Fokus).
 const TREFFER_KERBE: StringName = &"kerbe"
 const TREFFER_BRENNPUNKT: StringName = &"brennpunkt"
 const TREFFER_HAFEN: StringName = &"hafen"
 const TREFFER_EIGENE_LINIE: StringName = &"eigene_linie"
 const TREFFER_FREMDE_LINIE: StringName = &"fremde_linie"
 const TREFFER_LEER: StringName = &"leer"
+## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist ein Hafen.
+const BRENNPUNKT_ORT_HAFEN := 0
+## Ort eines Brennpunkt-Treffers (zweite Kennung bei `brennpunkt`): Die erste Kennung ist eine Linie.
+const BRENNPUNKT_ORT_LINIE := 1
 
 ## Ein Tipp wurde einem Ziel zugeordnet (Story 007): [param art] ist eine der Konstanten `TREFFER_*`. [param kennungen] ist bei
-## `leer` leer, bei `kerbe` enthält sie alle getroffenen Einträge (Regel 15), sonst genau ein Element. [param bildpunkt] in dp.
+## `leer` leer, bei `kerbe` enthält sie alle getroffenen Einträge (Regel 15), bei `brennpunkt` `[kennung, ort]` (Ort:
+## `BRENNPUNKT_ORT_*`), sonst genau ein Element. [param bildpunkt] in dp.
 @warning_ignore("unused_signal")
 signal treffer(art: StringName, kennungen: PackedInt64Array, bildpunkt: Vector2)
 ## Zustand des Ausschnitts hat sich geändert: Nahsicht an oder aus und Versatz in dp (Story 010).

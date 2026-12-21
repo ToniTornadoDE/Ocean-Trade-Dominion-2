@@ -105,6 +105,10 @@ am Gerät zu belegen.
   `KN_M`; die Abstände der ACs (10, 6, 21, 23, 16 dp) sind genau so gesetzt.
 - ADVISORY: Brennpunkt meldet nur die Kennung (Hafen oder Linie); die Signatur `treffer(art, kennungen, bildpunkt)` bleibt
   fest. Die EO löst die Kennung selbst auf (`Oberflaeche._brennpunkt_zu`: erst Hafen, dann Linie).
+- NACHTRAG 2026-12-22 (mit der EO abgestimmt): Bei `brennpunkt` sendet die Karte `kennungen = [kennung, ort]` (Regel 15
+  „mit Art und Ort“). Neue Konstanten `Karte.BRENNPUNKT_ORT_HAFEN` (0) und `Karte.BRENNPUNKT_ORT_LINIE` (1). Ein Rumpf ohne
+  Linie am Brennpunkt-Hafen meldet Ort Hafen. Tests nachgezogen (AC-7, AC-45, `test_brennpunkt_aus_der_quelle`, neu
+  `test_ac7_rumpf_ohne_linie_am_brennpunkt_hafen_meldet_den_ort_hafen`). Die Signatur bleibt.
 - Brennpunkt-Quelle: Der Host reicht sie in `Host._karte_quellen_setzen` aus `HostOberflaeche.brennpunkt_liste_quelle`
   durch (je Snapshot Häfen und Linien mit Brennpunkt des Spielers).
 - OFFEN: Kerben-Quelle (`Karte.kerben_quelle_setzen`) hat noch keinen Lieferanten: Lage der Kerbe auf der Bahn kommt mit den

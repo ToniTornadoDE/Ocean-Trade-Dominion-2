@@ -48,7 +48,8 @@ class Ziele extends RefCounted:
 	var kerben: Array[Kerbe] = []
 
 
-## Ergebnis: Art (Konstante `Karte.TREFFER_*`) und Kennungen (bei `leer` leer, bei `kerbe` alle getroffenen).
+## Ergebnis: Art (Konstante `Karte.TREFFER_*`) und Kennungen (bei `leer` leer, bei `kerbe` alle getroffenen, bei
+## `brennpunkt` `[kennung, ort]` mit `ort` [constant Karte.BRENNPUNKT_ORT_HAFEN] oder [constant Karte.BRENNPUNKT_ORT_LINIE]).
 class Ergebnis extends RefCounted:
 	var art: StringName = &"leer"
 	var kennungen: PackedInt64Array = PackedInt64Array()
@@ -117,19 +118,19 @@ static func bewerten(p: Vector2, z: Ziele, w: KarteWerte) -> Ergebnis:
 		var d: float = INF
 		for punkte: PackedVector2Array in z.linien[linie]:
 			d = minf(d, abstand_zur_polylinie(p, punkte))
-		bester = _besser(bester, [_linien_rang(linie, z), d, linie, linie], d <= w.r_linie)
+		bester = _besser(bester, [_linien_rang(linie, z), d, linie, Karte.BRENNPUNKT_ORT_LINIE], d <= w.r_linie)
 	for i: int in z.ruempfe.size():
 		var d: float = p.distance_to(z.ruempfe[i])
 		if d > w.r_linie:
 			continue
 		var linie: int = z.rumpf_linien[i]
 		if linie != 0:
-			bester = _besser(bester, [_linien_rang(linie, z), d, linie, linie], true)
+			bester = _besser(bester, [_linien_rang(linie, z), d, linie, Karte.BRENNPUNKT_ORT_LINIE], true)
 		else:
 			var h: int = _naechster_hafen(z.ruempfe[i], z, INF)
 			if h != 0:
 				var rang: int = RANG_BRENNPUNKT if z.brennpunkt_haefen.has(h) else RANG_HAFEN
-				bester = _besser(bester, [rang, d, h, -h], true)
+				bester = _besser(bester, [rang, d, h, Karte.BRENNPUNKT_ORT_HAFEN], true)
 	if bester.is_empty():
 		return erg
 	var r: int = bester[0]
@@ -143,7 +144,7 @@ static func bewerten(p: Vector2, z: Ziele, w: KarteWerte) -> Ergebnis:
 			erg.art = Karte.TREFFER_EIGENE_LINIE
 		_:
 			erg.art = Karte.TREFFER_FREMDE_LINIE
-	erg.kennungen = PackedInt64Array([kennung])
+	erg.kennungen = PackedInt64Array([kennung, bester[3]]) if r == RANG_BRENNPUNKT else PackedInt64Array([kennung])
 	return erg
 
 
@@ -165,7 +166,8 @@ static func _linien_rang(linie: int, z: Ziele) -> int:
 	return RANG_EIGENE_LINIE if z.eigene.get(linie, false) else RANG_FREMDE_LINIE
 
 
-# Kleinster Kandidat nach (rang, d, kennung); [param neu] ist [rang, d, kennung, sortierschluessel].
+# Kleinster Kandidat nach (rang, d, kennung); [param neu] ist [rang, d, kennung, ort] (Ort des Brennpunkts, sonst ohne
+# Bedeutung).
 static func _besser(bisher: Array, neu: Array, gilt: bool) -> Array:
 	if not gilt:
 		return bisher
@@ -193,6 +195,10 @@ static func _naechster_hafen(p: Vector2, z: Ziele, radius: float) -> int:
 
 static func _hafen_ergebnis(hafen: int, z: Ziele) -> Ergebnis:
 	var erg: Ergebnis = Ergebnis.new()
-	erg.art = Karte.TREFFER_BRENNPUNKT if z.brennpunkt_haefen.has(hafen) else Karte.TREFFER_HAFEN
-	erg.kennungen = PackedInt64Array([hafen])
+	if z.brennpunkt_haefen.has(hafen):
+		erg.art = Karte.TREFFER_BRENNPUNKT
+		erg.kennungen = PackedInt64Array([hafen, Karte.BRENNPUNKT_ORT_HAFEN])
+	else:
+		erg.art = Karte.TREFFER_HAFEN
+		erg.kennungen = PackedInt64Array([hafen])
 	return erg
