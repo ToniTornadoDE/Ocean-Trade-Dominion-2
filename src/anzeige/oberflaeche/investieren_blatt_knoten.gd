@@ -17,13 +17,17 @@ const T_KAUFEN: StringName = &"eo_inv_kaufen"
 var _blatt: InvestierenBlatt
 var _zeit_ms: Callable
 var _texte: Callable
+var _masse: OberflaecheMasse
 ## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
 var _knoepfe: Dictionary[StringName, Button] = {}
 
 
 ## [param zeit_ms] `func() -> int` für [method Bestaetigungsstreifen.ausfuehren]; [param texte] löst Schlüssel auf.
-func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable) -> void:
+## [param masse] gibt Listeneinträgen `eintrag_h` und Knöpfen der Knopfzeile `knopf_h` als Mindesthöhe; ohne Maße
+## (`null`) bleibt die Höhe beim Inhalt.
+func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable, masse: OberflaecheMasse = null) -> void:
 	_blatt = blatt
+	_masse = masse
 	_zeit_ms = zeit_ms
 	_texte = texte
 	name = "InvestierenBlatt"
@@ -44,23 +48,23 @@ func zeichnen() -> void:
 			_label(zeile)
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
-		_knopf(T_ABBRECHEN, st.abbrechen_text, func() -> void: st.abbrechen(), reihe)
+		_knopf(T_ABBRECHEN, st.abbrechen_text, func() -> void: st.abbrechen(), reihe, _knopf_h())
 		_knopf(T_KAUFEN, st.ausfuehren_text, func() -> void:
-			st.ausfuehren(int(_zeit_ms.call()) if _zeit_ms.is_valid() else 0), reihe)
+			st.ausfuehren(int(_zeit_ms.call()) if _zeit_ms.is_valid() else 0), reihe, _knopf_h())
 		return
 	if _blatt.nimmt_treffer():
 		var reihe := HBoxContainer.new()
 		add_child(reihe)
-		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe)
+		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe, _knopf_h())
 		if _blatt.hafenwahl().form() == Hafenwahl.FORM_EIN_HAFEN:
-			var w: Button = _knopf(T_WEITER, "", _blatt.weiter, reihe)
+			var w: Button = _knopf(T_WEITER, "", _blatt.weiter, reihe, _knopf_h())
 			w.disabled = not _blatt.hafenwahl().weiter_frei()
 		return
 	if _blatt.satz() != "":
 		_label(_blatt.satz())
-	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, self)
-	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, self)
-	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, self)
+	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, self, _eintrag_h())
+	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, self, _eintrag_h())
+	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, self, _eintrag_h())
 	var e: Dictionary = _blatt.eintraege()
 	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
 
@@ -81,8 +85,17 @@ func _label(text: String) -> void:
 	add_child(l)
 
 
-func _knopf(schluessel: StringName, text: String, ruf: Callable, eltern: Node) -> Button:
+func _knopf_h() -> float:
+	return _masse.knopf_h if _masse != null else 0.0
+
+
+func _eintrag_h() -> float:
+	return _masse.eintrag_h if _masse != null else 0.0
+
+
+func _knopf(schluessel: StringName, text: String, ruf: Callable, eltern: Node, min_h: float) -> Button:
 	var b := Button.new()
+	b.custom_minimum_size = Vector2(0.0, min_h)
 	b.text = text if text != "" else _text(schluessel)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(func() -> void: ruf.call())

@@ -14,6 +14,7 @@
 ## Pille, UX `hauptbildschirm.md`), `bedien_min` (Mindestmaß eines Bedienelements, Regel 1), `rand_ui`, `luecke`,
 ## `daumen_anteil` (Anteil, kleiner 1), `knopf_h`, `rand_unten`, `griff_h`, `titel_h` (Titelzeile des Kopfs),
 ## `kopf_min`, `karte_rest`, `sheet_min`, `einsatz_h`, `zieh_zu_max`, `zieh_zu_anteil` (Anteil, kleiner 1),
+## `eintrag_h` (Höhe eines Listeneintrags, UX `investieren.md`: 48),
 ## `rueckfahrt_ms` (ganze Millisekunden der Rückfahrt unter der Schwelle `zieh_zu`, mindestens 0).
 class_name OberflaecheMasse
 extends RefCounted
@@ -22,7 +23,7 @@ extends RefCounted
 const _POSITIVE_FELDER: Array[String] = [
 	"leiste_h", "pille_h", "pille_innenrand", "bedien_min", "rand_ui", "luecke", "daumen_anteil", "knopf_h",
 	"rand_unten", "griff_h", "titel_h", "kopf_min", "karte_rest", "sheet_min", "einsatz_h", "zieh_zu_max",
-	"zieh_zu_anteil",
+	"zieh_zu_anteil", "eintrag_h",
 ]
 
 ## Höhe der Leiste ohne Safe Area (GDD `leiste_gesamt`, Startwert 72).
@@ -59,6 +60,8 @@ var einsatz_h: float = 0.0
 var zieh_zu_max: float = 0.0
 ## Anteil der Sheet-Höhe als Zugweg zum Schließen (GDD `zieh_zu`, Startwert 0,3).
 var zieh_zu_anteil: float = 0.0
+## Höhe eines Listeneintrags im Sheet, etwa „Neue Linie“ im Investieren-Blatt (UX `investieren.md`: Einträge 48 dp).
+var eintrag_h: float = 0.0
 ## Dauer der Rückfahrt, wenn der Zug unter der Schwelle bleibt (GDD `zieh_zu`: 150 ms).
 var rueckfahrt_ms: int = 0
 

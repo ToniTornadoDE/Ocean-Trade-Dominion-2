@@ -293,3 +293,110 @@ func test_host_oberflaeche_leser_investieren_region_und_gruende() -> void:
 	assert_str(String(k.art)).is_equal(String(Investitionen.ART_REGION_ERSCHLIESSEN))
 	assert_array(Array(q.region_haefen.call(1))).is_equal([HAFEN_A, HAFEN_B])
 	assert_str(q.grund_text.call(&"kasse_reicht_nicht")).is_equal("T:kasse_reicht_nicht")
+
+
+# _investieren_eintraege (über Quellen.eintraege) -------------------------------------------------------------------
+
+func test_host_oberflaeche_leser_investieren_eintraege_waehlbar_nicht_erschlossen_und_region() -> void:
+	var q: InvestierenBlatt.Quellen = HostOberflaeche.investieren_quellen(_register, _befund, _texte)
+	var e: Dictionary = q.eintraege.call()
+	assert_array(Array(e["waehlbar"])).is_equal([HAFEN_A])
+	var nicht: Array = Array(_befund.regeln.welt.haefen())
+	nicht.erase(HAFEN_A)
+	assert_array(Array(e["nicht_erschlossen"])).is_equal(nicht)
+	assert_bool(nicht.has(HAFEN_B)).is_true()
+	assert_int(e["region"]).is_equal(_befund.regeln.welt.regionen()[0])
+	assert_int(e["haefen_min"]).is_equal(LiniennetzRegeldaten.HAEFEN_MIN)
+	assert_int(e["haefen_max"]).is_equal(_befund.liniennetz_regeldaten.haefen_je_linie_max())
+
+
+func test_host_oberflaeche_leser_investieren_eintraege_voller_hafen_ist_hohl() -> void:
+	var kais_max: int = _befund.investitionen_regeldaten.kais_max()
+	(_register.sichten[&"engpass"] as FakeEngpass).paar.kais = kais_max
+	var e: Dictionary = HostOberflaeche.investieren_quellen(_register, _befund, _texte).eintraege.call()
+	assert_array(Array(e["hohl"])).is_equal([HAFEN_A])
+	(_register.sichten[&"engpass"] as FakeEngpass).paar.kais = kais_max - 1
+	e = HostOberflaeche.investieren_quellen(_register, _befund, _texte).eintraege.call()
+	assert_array(Array(e["hohl"])).is_empty()
+
+
+func test_host_oberflaeche_leser_investieren_eintraege_alle_regionen_erschlossen_region_null() -> void:
+	var ls: InvestitionenLesesicht = InvestitionenLesesicht.new()
+	ls.haefen_eintragen(PackedInt64Array([HAFEN_A, HAFEN_B]))
+	var b: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	b.besitzer = SPIELER
+	for r: int in _befund.regeln.welt.regionen():
+		b.regionen.append(r)
+	ls.besitzer_eintragen(b)
+	_register.sichten[&"investitionen"] = ls
+	var e: Dictionary = HostOberflaeche.investieren_quellen(_register, _befund, _texte).eintraege.call()
+	assert_int(e["region"]).is_equal(0)
+	assert_array(Array(e["waehlbar"])).is_empty()
+
+
+func test_host_oberflaeche_leser_investieren_eintraege_ohne_sicht_leer() -> void:
+	_register.sichten.erase(&"investitionen")
+	var e: Dictionary = HostOberflaeche.investieren_quellen(_register, _befund, _texte).eintraege.call()
+	assert_dict(e).is_empty()
+
+
+# _kauf_streifen ----------------------------------------------------------------------------------------------------
+
+const STREIFEN_TEXTE: Dictionary = {
+	&"eo_inv_kai_titel": "Kai in {hafen}", &"eo_inv_preis": "Preis {preis}", &"eo_inv_kai_zahl": "Danach {n} Kais",
+	&"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar.", &"eo_inv_region_titel": "Region {region}",
+	&"eo_inv_schiff_titel": "Schiff kaufen", &"eo_inv_kaufen": "Kaufen", &"eo_inv_abbrechen": "Abbrechen",
+}
+const PREIS: int = 1234
+const KLASSE: int = 1
+
+
+func _streifen_texte(s: StringName) -> String:
+	return STREIFEN_TEXTE.get(s, "T:" + String(s))
+
+
+func _kauf(art: StringName, nutzdaten: Dictionary) -> Kommando:
+	var k: Kommando = Kommando.new()
+	k.besitzer = SPIELER
+	k.art = art
+	k.nutzdaten = nutzdaten
+	return k
+
+
+func test_host_oberflaeche_leser_kauf_streifen_kai_titel_preis_kaizahl_nicht_rueckbaubar() -> void:
+	var welt: WeltLeser = _befund.regeln.welt
+	var k: Kommando = _kauf(Investitionen.ART_KAI_KAUFEN,
+			{Investitionen.NUTZ_HAFEN: HAFEN_A, Investitionen.NUTZ_KAUFPREIS: PREIS, Investitionen.NUTZ_ZAHL: KAIS + 1})
+	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null)
+	var hafen: String = _streifen_texte(welt.text_schluessel(WeltLeser.ART_HAFEN, HAFEN_A))
+	assert_array(Array(st.zeilen)).is_equal(["Kai in " + hafen, "Preis %d" % PREIS, "Danach %d Kais" % (KAIS + 1),
+			"Nicht rückbaubar."])
+	assert_str(st.ausfuehren_text).is_equal("Kaufen")
+	assert_str(st.abbrechen_text).is_equal("Abbrechen")
+	assert_str(String(st.art)).is_equal(String(Investitionen.ART_KAI_KAUFEN))
+
+
+func test_host_oberflaeche_leser_kauf_streifen_region_preis_nur_mit_bekanntem_preis() -> void:
+	var welt: WeltLeser = _befund.regeln.welt
+	var region: int = welt.regionen()[0]
+	var k: Kommando = _kauf(Investitionen.ART_REGION_ERSCHLIESSEN, {Investitionen.NUTZ_REGION: region})
+	var name: String = _streifen_texte(welt.text_schluessel(WeltLeser.ART_REGION, region))
+	var ohne: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, null)
+	assert_array(Array(ohne.zeilen)).is_equal(["Region " + name, "Nicht rückbaubar."])
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_naechste_region = PREIS
+	var mit: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, welt, _streifen_texte, sicht)
+	assert_array(Array(mit.zeilen)).is_equal(["Region " + name, "Preis %d" % PREIS, "Nicht rückbaubar."])
+
+
+func test_host_oberflaeche_leser_kauf_streifen_schiff_preis_der_klasse() -> void:
+	var k: Kommando = _kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE})
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_schiff[KLASSE] = PREIS
+	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, _befund.regeln.welt, _streifen_texte, sicht)
+	assert_array(Array(st.zeilen)).is_equal(["Schiff kaufen", "Preis %d" % PREIS])
+
+
+func test_host_oberflaeche_leser_kauf_streifen_fremde_art_liefert_null() -> void:
+	var k: Kommando = _kauf(&"takt_setzen", {})
+	assert_object(HostOberflaeche._kauf_streifen(k, _befund.regeln.welt, _streifen_texte, null)).is_null()

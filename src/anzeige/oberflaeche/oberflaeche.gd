@@ -978,7 +978,7 @@ func _inhalt_abgleichen() -> void:
 		INVESTIEREN:
 			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
 			if _investieren != null and is_same(oben, _investieren.sheet()):
-				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte)
+				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse)
 				_sheet.add_child(ik)
 				_inhalt_knoten = ik
 
