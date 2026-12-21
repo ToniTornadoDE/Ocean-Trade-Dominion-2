@@ -150,3 +150,15 @@ func test_hafen_ohne_lage_fehlt_in_den_weltdaten() -> void:
 func test_szene_der_karte_nimmt_beruehrungen_an() -> void:
 	var karte: Control = auto_free((load("res://src/anzeige/karte/karte.tscn") as PackedScene).instantiate()) as Control
 	assert_int(karte.mouse_filter).is_equal(Control.MOUSE_FILTER_STOP)
+
+
+func test_benoetigte_sichten_nennen_alle_gelesenen_schluessel() -> void:
+	assert_array(Karte.benoetigte_sichten()).contains_exactly_in_any_order([&"identitaet", &"liniennetz", &"schiffe"])
+
+
+func test_hausfarbe_aus_der_sicht_des_snapshots() -> void:
+	var port: KarteFakes.FakePort = KarteFakes.FakePort.new()
+	port.sichten = {Karte.SICHT_IDENTITAET: KarteFakes.identitaet("#E070C0")}
+	var karte: Karte = _karte(port, null)
+	karte._process(0.0)
+	assert_object(karte.bild().hausfarbe).is_equal(Color.html("#E070C0"))

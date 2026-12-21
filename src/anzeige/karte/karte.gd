@@ -65,8 +65,11 @@ var _bild: KarteBild = null
 var _hinweisband: bool = false
 # Höhe der Leiste von System 17 ohne Safe Area in dp, gemeldet über [method leiste_h_setzen]; 0 bis zur Meldung.
 var _leiste_h: float = 0.0
-# Snapshot und Bildgröße des zuletzt angeforderten Zeichnens; neu gezeichnet wird nur bei Änderung (Render-on-Demand: Story 009).
-var _gezeichnet_id: int = -1
+# Sichtbarer Inhalt und Bildgröße des zuletzt angeforderten Zeichnens; neu gezeichnet wird nur bei Änderung (Story 009).
+var _gezeichnet_signatur: int = 0
+# Bewegungstakt und Zähler der Zeichen-Anforderungen (Story 009).
+var _takt: KarteTakt = KarteTakt.new()
+var _anforderungen: int = 0
 var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
 # Ausschnitt und Gesten (Story 007); angelegt in [method einrichten].
 var _ausschnitt: KarteAusschnitt = null
@@ -102,8 +105,8 @@ var _wechsel_start_ms: int = -1
 ## [param bewegung_quelle] ist `func() -> bool` mit dem wirksamen Wert „Bewegung reduzieren“ (EO Regel 24); ungültig heißt
 ## der Systemwert aus der Lage, bis eine echte Quelle existiert.
 ## [param hausfarbe_quelle] ist `func(snapshot: Snapshot) -> String` mit `identitaet_lesen().hausfarbe_hex` zu diesem Snapshot.
-## Offen: `Snapshot.sicht(schluessel)` fehlt im Kern (eigene Kern-Story); bis dahin liefert der Host keine Quelle, und es gilt der
-## Rückfall Minze. Ohne Quelle liest die Karte `snapshot.sicht` selbst, sobald der Snapshot sie bietet.
+## Ohne Quelle liest die Karte `snapshot.sicht(&"identitaet")` (Simulationskern-Story 073), danach die Quelle aus
+## [method sicht_quelle_setzen]; ohne Sicht gilt der Rückfall Minze.
 func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten: NachweisSchliesszeiten,
 		bewegung_quelle: Callable, seams: KarteSeams, host: KarteHostPort, werte: KarteWerte,
 		hausfarbe_quelle: Callable = Callable()) -> void:
@@ -128,12 +131,12 @@ func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
 	_weltdaten = weltdaten
 	_platzwahl = null
 	_lauf = null
-	_gezeichnet_id = -1
+	_gezeichnet_signatur = 0
 
 
 ## Setzt die Quelle der Lesesichten `func(snapshot: Snapshot, schluessel: StringName) -> Lesesicht`. Sie gilt nur als
-## Rückfall: Bietet der Snapshot selbst `sicht(schluessel)` (Simulationskern-Story 073) und liefert dort eine Sicht, liest die
-## Karte diese (ADR-0007 §1).
+## Rückfall: Liefert `Snapshot.sicht(schluessel)` eine Sicht (Schlüssel aus [method benoetigte_sichten] beim Kern angemeldet),
+## liest die Karte diese (ADR-0007 §1).
 func sicht_quelle_setzen(quelle: Callable) -> void:
 	_sicht_quelle = quelle
 
@@ -170,21 +173,98 @@ func platzwahl() -> Platzwahl:
 	return _platzwahl
 
 
-func _process(_delta: float) -> void:
+# Render-on-Demand (Regel 16, ADR-0007 §5; Story 009): neu gezeichnet wird nur bei neuem Snapshot mit sichtbarer Änderung,
+# während eines Übergangs, beim Ziehen, im Bewegungstakt nach `bildrate` oder bei erzwungenem Zeichnen im Messbau. Im Bild
+# davor meldet die Karte dem Host, ob sie im nächsten zeichnet; sie erzwingt nie ein Bild.
+func _process(delta: float) -> void:
 	if _lesesicht == null:
 		return
+	var delta_ms: float = delta * 1000.0
 	var b: KarteBild = _bild_vorlesen()
+	if _bild != null and (delta_ms >= _werte.pause_ms or b.snapshot.spielzeit_s < _bild.snapshot.spielzeit_s):
+		# Rückkehr nach einer Pause (versteckter Tab: die Schleife stand) oder Sprung zurück: Schlussbild ohne Übergang.
+		_uebergaenge_beenden()
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
+		_ankuendigen(delta_ms)
 		return
 	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
 	_bild = b
-	if _wechsel_laeuft():
-		queue_redraw()
-	if _bild.snapshot_id != _gezeichnet_id or size != _gezeichnet_groesse:
-		_gezeichnet_id = _bild.snapshot_id
+	var signatur: int = _sichtbare_signatur(b)
+	var zeichnen: bool = signatur != _gezeichnet_signatur or size != _gezeichnet_groesse or _uebergang_laeuft() \
+			or (_eingabe != null and _eingabe.zieht()) or (_seams != null and _seams.erzwungen())
+	if _takt.faellig(delta_ms, _bildrate_milli()):
+		zeichnen = true
+	if zeichnen:
+		_gezeichnet_signatur = signatur
 		_gezeichnet_groesse = size
-		queue_redraw()
+		_zeichnen()
+	_ankuendigen(delta_ms)
+
+
+## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
+## Kartenfläche, eigene mit Heckwelle nur ohne reduzierte Bewegung.
+func bildrate_milli() -> int:
+	return _bildrate_milli()
+
+
+## Zahl der Zeichen-Anforderungen (`queue_redraw`) aus [method _process] seit dem Aufbau; für Tests und Messungen.
+func zeichen_anforderungen() -> int:
+	return _anforderungen
+
+
+func _zeichnen() -> void:
+	_anforderungen += 1
+	queue_redraw()
+
+
+func _bildrate_milli() -> int:
+	if _bild == null or _bild.zeichenliste == null:
+		return 0
+	var eigen: bool = false
+	var fremd: bool = false
+	var flaeche: Rect2 = _bild.kartenflaeche
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		if e.form != Zeichenliste.FORM_RUMPF or e.punkte.is_empty():
+			continue
+		if flaeche.size != Vector2.ZERO and not flaeche.has_point(e.punkte[0]):
+			continue
+		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE:
+			eigen = true
+		elif e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
+			fremd = true
+	return KarteTakt.bildrate_milli(eigen, fremd, _bild.bewegung_reduziert, _werte)
+
+
+func _uebergang_laeuft() -> bool:
+	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft())
+
+
+func _uebergaenge_beenden() -> void:
+	_wechsel_start_ms = -1
+	_namen_vorher.clear()
+	if _ausschnitt != null and _ausschnitt.laeuft():
+		_ausschnitt.ans_ende()
+
+
+# Meldet dem Host im Bild N, ob die Karte in N+1 zeichnet (Übergang, Ziehen, erzwungen oder fälliger Takt).
+func _ankuendigen(delta_ms: float) -> void:
+	if _host == null:
+		return
+	var ja: bool = _uebergang_laeuft() or (_eingabe != null and _eingabe.zieht()) \
+			or (_seams != null and _seams.erzwungen()) or _takt.bald(delta_ms, _bildrate_milli())
+	_host.zeichnen_angekuendigt(ja)
+
+
+# Sichtbarer Inhalt der Zeichenliste ohne die Lage fahrender Rümpfe und Heckwellen: Die bewegt nur der Takt.
+func _sichtbare_signatur(b: KarteBild) -> int:
+	var teile: Array = []
+	for e: Zeichenliste.Eintrag in b.zeichenliste.eintraege():
+		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE or e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
+			teile.append([e.ebene, e.quelle, e.form])
+		else:
+			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse])
+	return hash(teile)
 
 
 ## Kartenfläche des letzten Bildes in dp (Regel 3; gesperrte Ränder außerhalb, Story 007); leer vor dem ersten Bild.
@@ -303,6 +383,8 @@ func host_port() -> KarteHostPort:
 ## reduzieren“. Nach dem ersten Ruf gilt immer der zuletzt gesetzte Wert; vorher die injizierte Quelle, sonst der Systemwert der Lage.
 func bewegung_reduziert_setzen(an: bool) -> void:
 	_bewegung_gesetzt = an
+	# Die Heckwelle hört sofort auf (TR-karte-011); Übergänge gelten ab dem nächsten.
+	queue_redraw()
 
 
 ## Ruf von 17: Nahsicht einschalten (Story 010).
@@ -520,10 +602,17 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	return elemente
 
 
-# Lesesicht [param schluessel] zu [param snapshot]: zuerst `snapshot.sicht`, sonst die injizierte Quelle; sonst `null`.
+## Schlüssel aller Lesesichten, die die Karte aus dem Snapshot liest. Der Host vereinigt die Listen der Darstellung und meldet
+## sie beim Kern an; die Karte ruft `sichten_anmelden` nie selbst.
+static func benoetigte_sichten() -> Array[StringName]:
+	return [SICHT_IDENTITAET, SICHT_LINIENNETZ, SICHT_SCHIFFE]
+
+
+# Lesesicht [param schluessel] zu [param snapshot]: zuerst `snapshot.sicht` (Simulationskern-Story 073; `null`, solange der
+# Schlüssel nicht angemeldet ist), sonst die injizierte Quelle; sonst `null`.
 func _sicht(snapshot: Snapshot, schluessel: StringName) -> Lesesicht:
-	if snapshot != null and snapshot.has_method(&"sicht"):
-		var s: Lesesicht = snapshot.call(&"sicht", schluessel) as Lesesicht
+	if snapshot != null:
+		var s: Lesesicht = snapshot.sicht(schluessel)
 		if s != null:
 			return s
 	if _sicht_quelle.is_valid():

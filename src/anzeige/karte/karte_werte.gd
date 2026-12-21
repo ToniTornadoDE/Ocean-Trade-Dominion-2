@@ -9,7 +9,7 @@ extends RefCounted
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie"]
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -83,6 +83,12 @@ var platzwahl_wechsel_ms: float = 0.0
 var r_hafen: float = 0.0
 ## Trefferradius einer Linie in dp (Formel `treffer`).
 var r_linie: float = 0.0
+## Bildrate der Heckwelle je Sekunde (Formel `bildrate`, Story 009).
+var welle_fps: float = 0.0
+## Bildrate fahrender Rümpfe in Milli-Bildern je Sekunde (Ganzzahl, 1000 = 1/s; Bereich 200 bis 2 000).
+var rumpf_fps_milli: float = 0.0
+## Ab dieser Bilddauer in ms gilt ein Bild als Rückkehr nach einer Pause (Schleife stand): Schlussbild ohne Übergang.
+var pause_ms: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -105,4 +111,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		if float(zahl) < 0.0 or (untergrenze_offen and float(zahl) == 0.0):
 			return null
 		w.set(feld, float(zahl))
+	# `rumpf_fps_milli` ist eine Ganzzahl im Bereich 200 bis 2 000 (Control Manifest, Story 009).
+	if w.rumpf_fps_milli < 200.0 or w.rumpf_fps_milli > 2000.0 or w.rumpf_fps_milli != floorf(w.rumpf_fps_milli):
+		return null
 	return w

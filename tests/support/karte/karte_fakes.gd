@@ -18,10 +18,14 @@ class FakePort extends LesesichtPort:
 	var sichten: Dictionary = {}
 	## `false`: liefert den Basis-[Snapshot] ohne `sicht`.
 	var mit_sicht: bool = true
+	## Spielzeit je Aufruf (die letzte bleibt); leer: 0.
+	var zeiten: Array[int] = []
 
 	func snapshot() -> Snapshot:
 		var s: Snapshot = FakeSnapshot.new() if mit_sicht else Snapshot.new()
 		s.snapshot_id = ids[mini(aufrufe, ids.size() - 1)]
+		if not zeiten.is_empty():
+			s.spielzeit_s = zeiten[mini(aufrufe, zeiten.size() - 1)]
 		if mit_sicht:
 			(s as FakeSnapshot).sichten = sichten
 		aufrufe += 1
