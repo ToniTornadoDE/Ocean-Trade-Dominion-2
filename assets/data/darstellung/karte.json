@@ -40,5 +40,8 @@
  "ausschnitt_ms": 250,
  "abdeckung_ms": 200,
  "versatz_ms": 200,
- "abdeckung_deckkraft": 0.7
+ "abdeckung_deckkraft": 0.7,
+ "hohl_strich": 1.5,
+ "wahl_ring_d": 18,
+ "wahl_ring_strich": 2
 }

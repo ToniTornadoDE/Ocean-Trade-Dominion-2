@@ -16,6 +16,10 @@ const ART_LINIENFILTER: StringName = &"linienfilter"
 const ART_HAFENAUSWAHL: StringName = &"hafenauswahl"
 const ART_HAFENWAHL: StringName = &"hafenwahl"
 const ART_EINSTIEG: StringName = &"einstieg"
+## Formen der Hafenwahl (Ruf-Signatur mit der EO abgestimmt, Story 012).
+const FORM_WAEHLEN: StringName = &"waehlen"
+const FORM_EIN_HAFEN: StringName = &"ein_hafen"
+const FORM_NUR_ZEIGEN: StringName = &"nur_zeigen"
 
 
 ## Ein Wert mit Übergang: von [member von] zu [member ziel] über die Dauer, linear oder ease-out (kubisch).
@@ -64,12 +68,18 @@ var frei_haefen: Dictionary[int, bool] = {}
 var frei_kerne: Dictionary[int, bool] = {}
 ## Freigestellte Linien: Route (Ebenen 3, 4) und ihre Rümpfe.
 var frei_linien: Dictionary[int, bool] = {}
+## Freigestellte Routen ohne ihre Rümpfe (Ebenen 3, 4; Hafenauswahl).
+var frei_routen: Dictionary[int, bool] = {}
 ## Freigestellte Rümpfe nach Schiff (Ebenen 7 bis 9).
 var frei_ruempfe: Dictionary[int, bool] = {}
 ## Häfen, deren Frachtpunkte frei bleiben (Ebene 10).
 var frei_fracht: Dictionary[int, bool] = {}
 ## Linie des Linienfilters; 0 ohne Filter (Frachtpunkte nur der Linie, Story 020).
 var filter_linie: int = 0
+## Hafenwahl: Form (`FORM_*`), übergebene Häfen in Reihenfolge und hohl gezeichnete Häfen.
+var hafenwahl_form: StringName = &""
+var hafenwahl_haefen: PackedInt64Array = PackedInt64Array()
+var hafenwahl_hohl: PackedInt64Array = PackedInt64Array()
 ## Deckkraft, linear (Übergangstabelle „Abdeckung ein oder aus“).
 var deckkraft: Wert = Wert.new()
 ## Auto-Versatz `dy` in dp, ease-out (Regel 7).
@@ -90,9 +100,13 @@ func setzen(neue_art: StringName, ziel: float, dauer_ms: int) -> void:
 	frei_haefen.clear()
 	frei_kerne.clear()
 	frei_linien.clear()
+	frei_routen.clear()
 	frei_ruempfe.clear()
 	frei_fracht.clear()
 	filter_linie = 0
+	hafenwahl_form = &""
+	hafenwahl_haefen = PackedInt64Array()
+	hafenwahl_hohl = PackedInt64Array()
 	deckkraft.setzen(ziel, dauer_ms)
 
 
@@ -137,7 +151,7 @@ func ans_ende() -> void:
 func frei(e: Zeichenliste.Eintrag, schiff_linie: Callable) -> bool:
 	match e.ebene:
 		Zeichenliste.EBENE_FREMDE_LINIEN, Zeichenliste.EBENE_EIGENE_ROUTEN:
-			return frei_linien.has(e.quelle)
+			return frei_linien.has(e.quelle) or frei_routen.has(e.quelle)
 		Zeichenliste.EBENE_HAFEN, Zeichenliste.EBENE_BESCHRIFTUNG:
 			return frei_haefen.has(e.quelle) or frei_kerne.has(e.quelle)
 		Zeichenliste.EBENE_ENGPASS:
@@ -170,6 +184,10 @@ func _leeren() -> void:
 	frei_haefen.clear()
 	frei_kerne.clear()
 	frei_linien.clear()
+	frei_routen.clear()
 	frei_ruempfe.clear()
 	frei_fracht.clear()
 	filter_linie = 0
+	hafenwahl_form = &""
+	hafenwahl_haefen = PackedInt64Array()
+	hafenwahl_hohl = PackedInt64Array()

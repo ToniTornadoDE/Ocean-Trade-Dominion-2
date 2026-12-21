@@ -694,20 +694,57 @@ func _offen(oberkante: float) -> bool:
 	return oberkante > 0.0 and oberkante < size.y - 0.5
 
 
-## Ruf von 17: Linienfilter für [param linie] (Story 012). `linienfilter(-1)` beendet den Filter.
-func linienfilter(_linie: int) -> void:
-	pass
+## Ruf von 17: Linienfilter für [param linie] (States „Linienfilter“; Story 012). Abdeckung wie beim Fokus; frei bleiben
+## die Linie, ihre Rümpfe, Kerne und Namen ihrer Häfen und deren Frachtpunkte. [member KarteAbdeckung.filter_linie] nennt die
+## Linie, deren Ladung die Frachtpunkte zeigen (Story 020). `linienfilter(-1)` beendet nur einen Linienfilter, in 200 ms.
+func linienfilter(linie: int) -> void:
+	if linie < 0:
+		_abdeckung_beenden(KarteAbdeckung.ART_LINIENFILTER)
+		return
+	_abdeckung_setzen(KarteAbdeckung.ART_LINIENFILTER, _werte.abdeckung_deckkraft)
+	_abdeckung.filter_linie = linie
+	_linie_freistellen(linie)
+	for h: int in _abdeckung.frei_kerne:
+		_abdeckung.frei_fracht[h] = true
 
 
-## Ruf von 17: Hafenauswahl für [param hafen] (Story 012). `hafenauswahl(-1)` beendet die Auswahl.
-func hafenauswahl(_hafen: int) -> void:
-	pass
+## Ruf von 17: Hafenauswahl für [param hafen] beim Öffnen des Hafen-Panels (States „Hafenauswahl“; Story 012). Abdeckung wie
+## beim Fokus; frei bleiben der Hafen samt Name, Marke und Frachtpunkten und die eigenen Routen, die ihn anlaufen (ohne ihre
+## Rümpfe). `hafenauswahl(-1)` beendet nur eine Hafenauswahl, in 200 ms.
+func hafenauswahl(hafen: int) -> void:
+	if hafen < 0:
+		_abdeckung_beenden(KarteAbdeckung.ART_HAFENAUSWAHL)
+		return
+	_abdeckung_setzen(KarteAbdeckung.ART_HAFENAUSWAHL, _werte.abdeckung_deckkraft)
+	_abdeckung.frei_haefen[hafen] = true
+	if _bild == null or _weltdaten == null:
+		return
+	for r: EbeneLinien.Route in _routen_lesen(_bild.snapshot):
+		if r.besitzer == _weltdaten.spieler and r.haefen.has(hafen):
+			_abdeckung.frei_routen[r.quelle] = true
 
 
-## Ruf von 17: Hafenwahl für die Hafenfolge [param haefen] (Story 012). [param form] ist `waehlen`, `ein_hafen` oder
-## `nur_zeigen`; [param hohl] nennt die Häfen, die hohl gezeichnet werden. `hafenwahl(PackedInt64Array())` beendet die Wahl.
-func hafenwahl(_haefen: PackedInt64Array, _form: StringName = &"waehlen", _hohl: PackedInt64Array = PackedInt64Array()) -> void:
-	pass
+## Ruf von 17: Hafenwahl (States „Hafenwahl“; Story 012; Signatur mit der EO abgestimmt). [param form]:
+## `waehlen` (Linie anlegen): alle Häfen frei, [param hohl] (nicht erschlossen) hohl, [param haefen] tragen in ihrer
+## Reihenfolge die Ziffern 1 bis 4. `ein_hafen` (Schiffs- und Kaikauf): alle Häfen frei, [param hohl] (nicht wählbar) hohl,
+## `haefen[0]` trägt einen Ring. `nur_zeigen` (Region erschließen): nur [param haefen] frei, hohl, mit Namen, ohne Ziffern.
+## Abdeckung wie bei der Hafenauswahl; die Kennzeichnung sind eigene Einträge in Ebene 11 und ändert keine Platzwahl.
+## Treffer meldet die Karte unverändert (Regel 15). Ende: leere [param haefen] mit Form `&""` oder mit Form `waehlen` und
+## leerem [param hohl] (also `hafenwahl(PackedInt64Array())`); es beendet nur eine Hafenwahl, in 200 ms.
+func hafenwahl(haefen: PackedInt64Array, form: StringName = &"waehlen", hohl: PackedInt64Array = PackedInt64Array()) -> void:
+	if haefen.is_empty() and (form == &"" or (form == KarteAbdeckung.FORM_WAEHLEN and hohl.is_empty())):
+		_abdeckung_beenden(KarteAbdeckung.ART_HAFENWAHL)
+		return
+	_abdeckung_setzen(KarteAbdeckung.ART_HAFENWAHL, _werte.abdeckung_deckkraft)
+	_abdeckung.hafenwahl_form = form
+	_abdeckung.hafenwahl_haefen = haefen.duplicate()
+	_abdeckung.hafenwahl_hohl = hohl.duplicate()
+	if form == KarteAbdeckung.FORM_NUR_ZEIGEN:
+		for h: int in haefen:
+			_abdeckung.frei_kerne[h] = true
+	elif _weltdaten != null:
+		for h: int in _weltdaten.haefen:
+			_abdeckung.frei_kerne[h] = true
 
 
 ## Meldung von 17: Ein Hinweisband steht ([param steht] `true`) oder nicht; einmal beim Aufbau, danach bei jeder Änderung.
@@ -937,11 +974,62 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.groesse = _werte.hafen_d
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
+	elemente.append_array(_hafenwahl_zeichen(b))
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot), float(b.snapshot.spielzeit_s), w.spieler,
 			b.hausfarbe, _werte, bogen, lage, not b.bewegung_reduziert, Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_namen(b))
 	return elemente
+
+
+# Kennzeichnung der Hafenwahl in Ebene 11 (Bild-dp, Quelle = Hafen): hohl (Petrol-Füllung mit Ring in Knochen-Zwei), in
+# „Wählen“ die Ziffern 1 bis 4 neben dem Kern, in „ein Hafen“ ein Ring um den gewählten Hafen; „nur zeigen“ alle übergebenen
+# hohl. Gilt, solange die Abdeckung Hafenwahl ist (auch beim Ausblenden).
+func _hafenwahl_zeichen(b: KarteBild) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	if _abdeckung.art != KarteAbdeckung.ART_HAFENWAHL or _weltdaten == null:
+		return aus
+	var form: StringName = _abdeckung.hafenwahl_form
+	var hohl: PackedInt64Array = _abdeckung.hafenwahl_hohl.duplicate()
+	if form == KarteAbdeckung.FORM_NUR_ZEIGEN:
+		for h: int in _abdeckung.hafenwahl_haefen:
+			if not hohl.has(h):
+				hohl.append(h)
+	for h: int in hohl:
+		var lage: Variant = _weltdaten.hafen_lage(h)
+		if lage == null:
+			continue
+		var p: Vector2 = b.transform.nach_bild(lage as Vector2)
+		aus.append(_zeichen(h, Zeichenliste.FORM_KREIS, p, _werte.hafen_d - 2.0 * _werte.hohl_strich, 0.0, _werte.petrol))
+		aus.append(_zeichen(h, Zeichenliste.FORM_RING, p, _werte.hafen_d - _werte.hohl_strich, _werte.hohl_strich,
+				_werte.knochen_2))
+	for i: int in _abdeckung.hafenwahl_haefen.size():
+		var h: int = _abdeckung.hafenwahl_haefen[i]
+		var lage: Variant = _weltdaten.hafen_lage(h)
+		if lage == null:
+			continue
+		var p: Vector2 = b.transform.nach_bild(lage as Vector2)
+		if form == KarteAbdeckung.FORM_WAEHLEN and i < 4:
+			var ziffer: Zeichenliste.Element = _zeichen(h, Zeichenliste.FORM_TEXT,
+					p + Vector2(_werte.hafen_d * 0.5 + _werte.platz_luft, -_werte.platz_luft), _werte.zeile_h, 0.0, _werte.knochen_2)
+			ziffer.text = str(i + 1)
+			aus.append(ziffer)
+		elif form == KarteAbdeckung.FORM_EIN_HAFEN and i == 0:
+			aus.append(_zeichen(h, Zeichenliste.FORM_RING, p, _werte.wahl_ring_d, _werte.wahl_ring_strich, _werte.knochen_2))
+	return aus
+
+
+func _zeichen(quelle: int, form: StringName, p: Vector2, groesse: float, strich: float, farbe: Color) -> Zeichenliste.Element:
+	var el: Zeichenliste.Element = Zeichenliste.Element.new()
+	el.ebene = Zeichenliste.EBENE_BESCHRIFTUNG
+	el.quelle = quelle
+	el.form = form
+	el.bildraum = true
+	el.punkte = PackedVector2Array([p])
+	el.groesse = groesse
+	el.strich = strich
+	el.farbe = farbe
+	return el
 
 
 ## Schlüssel aller Lesesichten, die die Karte aus dem Snapshot liest. Der Host vereinigt die Listen der Darstellung und meldet

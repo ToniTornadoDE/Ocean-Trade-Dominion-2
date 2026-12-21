@@ -74,7 +74,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 009 | [Bildrate und Render-on-Demand, versteckter Tab, reduzierte Bewegung](story-009-bildrate-und-render-on-demand.md) | Logic | Done with Notes | ADR-0007, ADR-0003, ADR-0009 |
 | 010 | [Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß](story-010-nahsicht-welt-und-bildmass.md) | Integration | Done | ADR-0007, ADR-0009 |
 | 011 | [Fokus mit Auto-Versatz über Sheet und Rückkehr-Halbblatt](story-011-auto-versatz-sheet-und-halbblatt.md) | Integration | Done | ADR-0007 |
-| 012 | [Abdeckung für Hafenauswahl, Hafenwahl und Linienfilter](story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md) | Integration | Ready | ADR-0007 |
+| 012 | [Abdeckung für Hafenauswahl, Hafenwahl und Linienfilter](story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md) | Integration | Done | ADR-0007 |
 | 013 | [Einstieg: Element-Rechtecke, Führungsring und Ruf „Welt“ von System 19](story-013-einstieg-rechtecke-und-fuehrungsring.md) | Integration | Ready | ADR-0007 |
 | 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Ready | ADR-0007 |
 | 015 | [Rückkehr-Einsetzen und Nachweis-Folge im Besuch](story-015-rueckkehr-einsetzen-und-nachweis-folge.md) | Integration | Ready | ADR-0013, ADR-0007 |

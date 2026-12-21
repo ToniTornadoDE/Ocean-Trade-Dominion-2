@@ -10,7 +10,8 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
-		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft"]
+		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
+		"hohl_strich", "wahl_ring_d", "wahl_ring_strich"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -98,6 +99,11 @@ var abdeckung_ms: float = 0.0
 var versatz_ms: float = 0.0
 ## Deckkraft der Abdeckung bei Fokus, Linienfilter, Hafenauswahl und Hafenwahl (Regel 12, 0,7; Brennpunkte und Maßnahmen).
 var abdeckung_deckkraft: float = 0.0
+## Strich des hohlen Hafenkerns in der Hafenwahl in dp (States „Hafenwahl“; Story 012).
+var hohl_strich: float = 0.0
+## Durchmesser und Strich des Rings am gewählten Hafen in der Form „ein Hafen“ in dp (Story 012).
+var wahl_ring_d: float = 0.0
+var wahl_ring_strich: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
