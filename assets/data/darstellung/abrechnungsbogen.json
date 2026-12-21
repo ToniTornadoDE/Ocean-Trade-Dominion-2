@@ -1,0 +1,43 @@
+{
+	"geld_skala": 100,
+	"tag_s": 86400,
+	"tausender_trenner": " ",
+	"minus": "−",
+	"plus": "+ ",
+	"eintrag_h": 56,
+	"lesezeile_h": 18,
+	"verlauf_h": 64,
+	"balken_b": 10,
+	"balken_luecke": 4,
+	"farben": {
+		"petrol": "#0C3440",
+		"knochenweiss": "#ECE4D4"
+	},
+	"texte": {
+		"titel_bogen": "Abrechnung",
+		"titel_kontor": "Kontor",
+		"kasse": "Kasse {betrag}",
+		"saldo": "seit dem letzten Besuch {betrag}",
+		"stichtag": "Nächster Stichtag {zeit}",
+		"erloese": "Erlöse {betrag} · {teu} TEU",
+		"betrieb": "Betrieb {betrag} · {schiffe} Schiff",
+		"betrieb_mehr": "Betrieb {betrag} · {schiffe} Schiffe",
+		"zinsen": "Zinsen {betrag}",
+		"tilgung": "Tilgung {betrag}",
+		"schuld": "Offene Schuld {betrag}",
+		"dispo": "Kasse unter null. Schiffe fahren weiter, Käufe warten, bis die Kasse wieder reicht.",
+		"dispo_grund": "Käufe warten, bis die Kasse wieder reicht.",
+		"reicht": "reicht",
+		"fehlen": "fehlen {betrag}",
+		"weiter": "Weiter",
+		"abrechnung": "Abrechnung",
+		"logbuch": "Logbuch",
+		"investieren": "Investieren",
+		"grundsaetze": "Grundsätze der Reederei",
+		"kredit": "Kredit",
+		"tilgen": "Tilgen",
+		"darstellung": "Darstellung",
+		"einstieg": "Einstieg wiederholen",
+		"spielstand": "Spielstand"
+	}
+}

@@ -87,3 +87,7 @@ Das Schiffs-Panel (Ebene 2, keine Kommandos, nur „Zur Linie“), die Ablehnung
 - Offen: Einhängen (Schiffs-Panel als Ebene 2 aus Linien-Panel und Hafen-Panel; Infokarte bei Treffer `fremde_linie`; Gründe-Quelle über `grund_texte_setzen`); Leser auf Schiffe/Reisen, KI-Reederei, Liniennetz; Schiffsliste im Hafen-Panel braucht ein Signal (Story 016); Knochenweiß am „Setzen“-Knopf kommt nur aus dem Theme.
 - AC-56 „Karte/P unverändert“ auf Unit-Ebene schwach (Panel kennt die Karte nicht); Beleg über Screenshots.
 - Eigene Entscheidungen: „Ankunft in unter 1 h“; zwei Vorschau-Fälle ergänzt; `ANKUNFT_KEINE = -1` lokal; Trenner „ – “; Infokarte „Takt {h} h“/„{n} Schiffe“; unzugeteiltes Schiff ohne Ladungszeile.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- schiffs_panel.json: Zustände, Ablehnungen, Vorschau GDD-fest (schiffe-und-reisen.md:427–446); `aufteilung`, Infokarte-Format vorläufig; Einzahl für Vorschau und Infokarte ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

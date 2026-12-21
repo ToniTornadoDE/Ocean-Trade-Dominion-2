@@ -92,7 +92,7 @@ None.
 | 011 | [Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf](story-011-hafenwahl-linie-anlegen-schiffskauf.md) | Integration | Complete | ADR-0007, ADR-0009 |
 | 012 | [Kredit- und Tilgen-Sheet mit Stufen-Chips, keine Tastatur](story-012-kredit-und-tilgen-sheet.md) | UI | In Review | ADR-0009, ADR-0007 |
 | 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | In Review | ADR-0007 |
-| 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | Ready | ADR-0007 |
+| 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | In Review | ADR-0007 |
 | 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | In Review | ADR-0007 |
 | 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | In Review | ADR-0007, ADR-0005 |
 | 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | In Review | ADR-0007 |

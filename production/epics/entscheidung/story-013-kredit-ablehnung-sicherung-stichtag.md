@@ -86,3 +86,7 @@ Die Sonderlagen der Kredit-Sheets: Ablehnungstexte von Wirtschaft am Sheet, Anze
 - **Technische Schuld:** Die Unterklasse greift auf private Felder der Basis zu (`_lage`, `_kandidaten`, `_chips`, `_weg`, `_modus`, `_werte`, `_zeigen()`) und auf die Kinder-Reihenfolge von `_aufbauen`. Vor dem Einhängen in `kredit_sheet.gd` zusammenführen.
 - Offen: Einhängen (`KreditSheetSonderlagen` statt `KreditSheet`, `lage_melden` je Snapshot, Gründe-Quelle über `grund_texte_setzen`); Sätze gehören eigentlich Wirtschaft (`kredit_gruende.json` als Übergang).
 - Eigene Entscheidungen: Satz am Primärknopf über `knopf_text()`; Kasse nicht im Sheet, Tests prüfen Lage und Betrag; nicht mehr angebotene Stufe wird verworfen.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- kredit_gruende.json: alle fünf Sätze GDD-fest (wirtschaft-und-abrechnung.md:782–786). Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

@@ -88,3 +88,7 @@ Das Blatt „Grundsätze der Reederei“ mit drei Reitern und acht Wahlen. Eine 
 - **Offen, blockiert:** Screenshots `eg-*.png` (Rendern auf DISPLAY :10.0 hängt, siehe Story 016); Messung `eg-wahl-antwortzeit.json` mit Story 026.
 - Offen: `Sheet.liste_min()` rechnet die Reiterzeile nicht ein (bei 3 Feldern mit Knopfzeile schneidet `bedienelemente()` die Reiter weg); Übergang mit eigener `GrundsaetzeBlatt.reiter_flaechen`. Vorschlag: `liste_min()` liefert bei `reiter > 0` mindestens `reiter_h` (Nachzug in `sheet.gd`). Einhängen in `oberflaeche.gd` (Kontor, „Kurz laden einstellen“). `PrognoseSteuerung` braucht ein „abwählen“ (GDD EO Regel 14).
 - Eigene Entscheidungen: Wortlaut Hinweis feste Regeln; Kopf-Reihenfolge; Ende von „Gilt ab …“; „gilt jetzt“ bis neuer Snapshot; Ablehnungsort (Tabelle in Zeile 2, Kern am Knopf); Reiter und Wahlen in der Wertedatei, eigene Konstanten `grundsatz_setzen`/`fach`/`wahl`; Reiterwechsel verwirft über `ueberdecken()`+`zurueck([])`.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- grundsaetze_blatt.json: Reiter, Wahlen, Folgen, Ablehnungen GDD-fest (engpass-und-grundsaetze.md:420–465); `eg_feste_regeln` vorläufig. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

@@ -84,3 +84,7 @@ Das Sheet „Darstellung“ im Kontor trägt die Geräte-Einstellungen „Bewegu
 - Headless umgesetzt: `src/anzeige/oberflaeche/geraete_einstellungen.gd`, `darstellung_sheet.gd`, `assets/data/darstellung/darstellung.json`; `tests/integration/entscheidungs_oberflaeche/geraete_einstellungen_test.gd` 19 Tests grün; EO-Gesamtlauf 180 grün.
 - Offen: Einhängen (Kontor „Darstellung“ als Ebene 2 in `oberflaeche.gd`; Host legt eine `GeraeteEinstellungen` je Sitzung an); `bewegung_geaendert` an Zeitraffer; Karte (`karte.gd:187`) und Host (`host.gd:1241`) lesen heute `lage.reduzierte_bewegung_system` direkt statt der wirksamen Einstellung; zentrale Theme-Skalierung aller Schriftrollen über `schrift_geaendert` (Story 023); Screenshot `eo-textgroesse-200.png`; Bildfolge 100 ms zu AC-46; Web-Belege über web-plattform/007 und 008.
 - Eigene Entscheidungen: Schlüssel `otd.geraet.bewegung_reduzieren`, `otd.geraet.textgroesse`; `chip_luecke` 4 dp; Farben KO-12; Lesezeile außerhalb `bedien_h` (320 × 568 offen); „Gilt nur bis zum Neuladen.“ bleibt nach einem Fehlschlag stehen; Chips ohne „%“; Startwert abgerundet auf Stufe.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- darstellung.json: alle GDD-fest (kontor.md:158–165). Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

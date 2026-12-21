@@ -87,3 +87,7 @@ Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend na
 - **Offen, blockiert:** vier Screenshots unter `production/qa/evidence/story-016-hafen-panel/`. Rendern mit `DISPLAY=:10.0 … --rendering-driver opengl3` hängt am 2026-12-21 nach dem Laden (Exit 124), auch mit der Referenzszene `ergebniskarten_szene.tscn`, die vorher ging; kein Xvfb vorhanden. Umgebung, kein Code-Fehler.
 - Offen: echter Leser-Adapter auf `EngpassPaarSicht`/`FrachtLesesicht`; Einhängen bei Treffer Hafen und „Hafen ansehen“ (Story 023).
 - Eigene Entscheidungen: Wortlaute Restzeile, Kopf, Fuß; Tagesgrenze kommt aus `abgeliefert_heute`; Umsteigerzeile nur bei `wartend_b > 0`; Singular „1 Schiff“; stabile Sortierung; lokales `rund_div`; Farben aus `ErgebniskarteWerte`. Nicht umgesetzt (keine AC dieser Story): Ereigniszeile, Linien je Hafen, Schiffsliste, Verweise.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- hafen_panel.json: Engpass-Zeilen GDD-fest; `teil_*`, `ziel`-Format, `rest`, `fuss`, `schiff`, `warten_eins` vorläufig; Einzahl `rest_eins` ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

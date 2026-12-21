@@ -74,6 +74,8 @@ const FEHLER_KERN_KLASSE_B: StringName = &"kern_klasse_b"
 const FEHLER_LADEBILDSCHIRM: StringName = &"ladebildschirm"
 ## Fehlerart: Die Darstellungswerte der Karte sind ungültig (karte/001).
 const FEHLER_KARTE: StringName = &"karte"
+## Fehlerart: Die Wertedateien der Entscheidungs-Oberfläche sind ungültig (EO Story 023, [HostOberflaeche]).
+const FEHLER_OBERFLAECHE: StringName = &"oberflaeche"
 ## Fehlerart: Die Texte des Einstiegs oder die Werte der Installationsanleitung sind ungültig (einstieg/008).
 const FEHLER_ANLEITUNG: StringName = &"anleitung"
 ## Fehlerart: Die Unicode-Tabellen der Namen fehlen oder verletzen Klasse A (identitaet/007, ADR-0011, ADR-0004).
@@ -145,6 +147,8 @@ class Eingaben extends RefCounted:
 	var karte_seams: RefCounted = null
 	## Text von `assets/data/darstellung/karte.json` (karte/001). Nur mit [member systeme_starten] gelesen.
 	var karte_werte_roh: String = ""
+	## Texte der Wertedateien der Oberfläche je Pfad ([method HostOberflaeche.dateien_lesen]); nur mit [member systeme_starten].
+	var oberflaeche_roh: Dictionary = {}
 	## Text von `assets/data/host/host_werte.json` (Klasse B des Hosts). Gesetzt: Drosselwerte und Leerlauftakt
 	## daraus (ersetzt [member drossel_werte]) und der [HostTakt] entsteht. Leer: kein [HostTakt].
 	var host_werte_roh: String = ""
@@ -268,6 +272,10 @@ class Ergebnis extends RefCounted:
 	var lader: HostLaden = null
 	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
 	var karte: Karte = null
+	## Anschluss der Entscheidungs-Oberfläche (EO Story 023); `null` ohne [member Eingaben.systeme_starten].
+	var oberflaeche: HostOberflaeche = null
+	## Speicher-Umgebung des Starts (für die [SpielstandLesesicht] der Oberfläche); `null` ohne Adapter.
+	var speicher_umgebung: SpeicherUmgebung = null
 	## Ladebildschirm des Starts (einstieg/003); `null` ohne [member Eingaben.systeme_starten]. Er gibt sich nach
 	## dem Ladeergebnis selbst frei.
 	var ladebildschirm: Ladebildschirm = null
@@ -346,7 +354,13 @@ func _ready() -> void:
 		if _start_ergebnis.fehler == &"":
 			_karte_anhaengen(_start_ergebnis, eingaben)
 		if _start_ergebnis.fehler == &"":
+			_oberflaeche_anhaengen(_start_ergebnis, eingaben)
+		if _start_ergebnis.fehler == &"":
 			_ladebildschirm_anhaengen(_start_ergebnis, eingaben)
+		if _start_ergebnis.fehler == &"" and _start_ergebnis.oberflaeche != null:
+			_start_ergebnis.oberflaeche.einrichten(_start_ergebnis.kern, _start_ergebnis.karte, plattform(),
+					_start_ergebnis.befund.nachweis_schliesszeiten, _start_ergebnis.speicher_umgebung,
+					_start_ergebnis.spielstand, HostOberflaeche.schluessel_als_text)
 		var stand_quelle: Callable = _start_ergebnis.lader.stand_quelle() if _start_ergebnis.lader != null else Callable()
 		laden_beginnen(_start_ergebnis, stand_quelle)
 
@@ -368,6 +382,7 @@ func produktions_eingaben() -> Eingaben:
 	e.kern_klasse_b_roh = HostKlasseB.laden()
 	e.ladebildschirm_roh = _datei_lesen(PFAD_LADEBILDSCHIRM)
 	e.karte_werte_roh = _datei_lesen(PFAD_KARTE)
+	e.oberflaeche_roh = HostOberflaeche.dateien_lesen()
 	e.karte_seams = KarteSeams.new()
 	e.einstieg_texte_roh = _datei_lesen(PFAD_EINSTIEG_TEXTE)
 	e.anleitung_werte_roh = _datei_lesen(PFAD_ANLEITUNG)
@@ -1148,6 +1163,17 @@ func _karte_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	e.karte = karte
 
 
+# Prüft die Wertedateien der Oberfläche und hängt sie über der Karte ein (EO Story 023); ungültig ist ein Startfehler.
+func _oberflaeche_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
+	var a: HostOberflaeche = HostOberflaeche.aus_roh(eingaben.oberflaeche_roh)
+	if a.fehler_pfad != "":
+		e.fehler_grund = "Ungültige Datei: %s" % a.fehler_pfad
+		_fehler_setzen(e, FEHLER_OBERFLAECHE)
+		return
+	a.anhaengen(self, e.karte)
+	e.oberflaeche = a
+
+
 # Hängt den Ladebildschirm vor dem Ladebeginn an (einstieg/003): Das Ergebnis kann noch im Aufruf von
 # `laden_beginnen` kommen. Ungültige Darstellungsdaten sind ein Startfehler (kein Ladebeginn).
 func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
@@ -1184,6 +1210,7 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	# Tab oder App kommt aus der Anzeigeart des Spielstands (GDD Regel 18); bis zur Antwort wartet der Einstieg.
 	if e.adapter != null and e.spielstand != null:
 		var umgebung: SpeicherUmgebung = SpeicherUmgebung.new(e.adapter, AuftragsZaehler.new(UMGEBUNG_ERSTE_AUFTRAG_ID))
+		e.speicher_umgebung = umgebung
 		e.einstieg.ist_app_quelle = func() -> bool: return umgebung.ist_app
 		e.einstieg.anzeigeart_bekannt_quelle = func() -> bool: return umgebung.anzeigeart_bekannt
 		e.anzeigeart_bekannt = func() -> bool: return umgebung.anzeigeart_bekannt

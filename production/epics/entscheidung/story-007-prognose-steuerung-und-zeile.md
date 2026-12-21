@@ -102,3 +102,7 @@ Die Oberfläche liefert der Prognose höchstens drei Kandidaten und meldet Öffn
 - Lesesicht gilt ab Nummer ≥ letzter Anforderung · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Leere Kandidatenliste verwirft den Lauf mit `&"schliessen"` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Snapshots bei offener Ebene 2 ignoriert, „‹ Zurück“ liest neu · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+
+
+## Wortlaut-Prüfung 2026-12-21
+- prognose_zeile.json: alle GDD-fest außer `stufe.minus` (vorläufig). Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

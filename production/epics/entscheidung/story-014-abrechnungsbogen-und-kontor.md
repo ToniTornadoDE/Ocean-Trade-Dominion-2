@@ -1,7 +1,7 @@
 # Story 014: Abrechnungsbogen und Kontor
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Review
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M
@@ -80,3 +80,9 @@ Inhalt von Kontor und Abrechnungsbogen aus der Lesesicht von Wirtschaft: Kasse, 
 
 - Depends on: `production/epics/entscheidung/story-010-folge-nach-dem-zeitraffer.md`
 - Unlocks: `production/epics/entscheidung/story-024-beleg-bogen-hafenwahl-kaeufe.md`
+
+
+## Stand 2026-12-21 (vor `/story-done`)
+- Umgesetzt: `src/anzeige/oberflaeche/abrechnungsbogen.gd`, `kontor.gd`, `assets/data/darstellung/abrechnungsbogen.json`, `tests/unit/entscheidungs_oberflaeche/bogen_kontor_test.gd` (16 Tests grün); EO-Gesamtlauf 327 grün.
+- **Offen:** Screenshots `wa-bogen.png`, `wa-dispo-bogen.png`, `wa-dispo-kontor.png`, `wa-kaufziele.png` (Web-Build + Playwright, Story 023) samt Pixelprüfung Zinnober (AC-51); Einhängen in `oberflaeche.gd` (Bogen in `_folge_oeffnen`, Kontor an `kontor_getippt`, Einträge an `ebene_aufsetzen`, Quelle für Wirtschafts-Lesesicht, `kasse_neu_ab`, Hausfarbe); Kaufsperre bei Dispo im Investieren-Blatt; Rahmen und Icon des Dispo-Bands.
+- Eigene Entscheidungen: Posten aus der höchsten Periode im Hauptbuch; Balken = Erlöse − Betrieb − Zinsen; Uhrzeit `naechster_stichtag_s mod tag_s`; Unterzeile „Käufe warten, bis die Kasse wieder reicht.“ (vorläufig); Wirtschafts-Wortlaute in der EO-Wertedatei; Hausfarbe als `ColorRect`, Fallback Petrol.

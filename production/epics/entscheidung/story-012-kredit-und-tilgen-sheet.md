@@ -86,3 +86,7 @@ Beträge wählt der Spieler nur über vier Stufen-Chips. Kredit- und Tilgen-Shee
 - **Offen, blockiert:** Screenshots `eo-kredit.png`, `eo-tilgen.png` (Rendern hängt, siehe Story 016).
 - Offen: Einhängen der Arten `KREDIT`/`TILGEN` in `oberflaeche.gd`; Wortlaute brauchen Freigabe ux-designer; Stufen rechnet die Oberfläche selbst (besser: Lesesicht-Funktion im Epic Wirtschaft).
 - Eigene Entscheidungen: freier Rahmen `max(0, rahmen − schuld)`; jede Stufe ein Kandidat des `KommandoWeg` (gesperrter Chip = abgelehntes Feld, deckt KZ2); Maße aus `darstellung.json`, `chip_luecke` 8; Stufen-Feld als ein Sheet-Feld.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- kredit_sheet.json: Titel, Zins-Satz, Knöpfe GDD-fest; `rahmen`, `schuld`, `tilgung`, `betrag` vorläufig; `deckel` nachgeschärft; Lesezeile „Stufen: …“ (kontor.md:177) ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).

@@ -88,3 +88,7 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 - Offen: Einhängen bei Art `LINIE` in `oberflaeche.gd`; Leser auf Liniennetz/Schiffe/Fracht; Wortlaute brauchen Freigabe ux-designer.
 - Nicht gebaut (keine AC dieser Story, Empfehlung: Folge-Story statt Ausweitung): Takt-Chips mit `takt_setzen` (Wireframe `panels.md`), N18-Warnung und wartende Schiffe der Linie (GDD Regel 8).
 - Eigene Entscheidungen: Ablehnungssätze fertig aus `Daten`; `flotte_max` vor `zu_wenig_schiffe`; „Auf Bedarf“ nur bei Bedarf = aktuell gesperrt; Zähler richtet sich nur bei Änderung von aktuell/Grenze neu ein; TEU auf 10 gerundet; gesperrt mit 40 %.
+
+
+## Wortlaut-Prüfung 2026-12-21
+- linien_panel.json: alle GDD-fest außer `wartend` (vorläufig); Einzahl für `anzeige` ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).
