@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Mockup Zeitraffer, Rückkehr, Logbuch · Zustände</title><link rel="stylesheet" href="mockup-base.css">
+<style>
+.strip { position:absolute; left:0; top:0; width:56px; height:844px; background:var(--bein); color:var(--petrol); z-index:3; }
+.strip .gz { position:absolute; left:4px; top:54px; width:40px; font-size:13px; font-weight:700; }
+.strip .loch { position:absolute; left:47px; width:6px; height:6px; border-radius:3px; background:var(--tief); }
+.strip .tick { position:absolute; left:0; height:1px; width:10px; background:var(--petrol); }
+.strip .tick.lang { width:22px; }
+.strip .pkt { position:absolute; width:5px; height:5px; border-radius:3px; background:var(--petrol); }
+.strip .kl { position:absolute; width:2px; background:var(--petrol); }
+.strip .kl::before { content:""; position:absolute; left:0; top:0; width:7px; height:2px; background:var(--petrol); transform-origin:0 0; transform:rotate(35deg); }
+.strip .stm { position:absolute; left:0; width:10px; height:4px; background:var(--petrol); }
+.strip .gel { position:absolute; left:0; width:56px; top:0; background:rgba(12,52,64,.08); }
+.strip .wart { position:absolute; left:0; width:56px; background:rgba(8,44,56,.18); }
+.laeufer { position:absolute; left:0; width:64px; height:2px; background:var(--petrol); z-index:4; }
+.laeufer::after { content:""; position:absolute; left:56px; top:-3px; width:8px; height:8px; background:var(--bein); }
+.etikett { position:absolute; left:64px; height:22px; padding:0 8px; border-radius:11px; background:var(--bein); color:var(--petrol);
+  font-size:12px; font-weight:700; display:flex; align-items:center; z-index:4; }
+.mapwrap { position:absolute; left:56px; top:60px; width:334px; height:723px; overflow:hidden; }
+.mapwrap .map { transform:scale(.8564); transform-origin:0 0; }
+.pille { position:absolute; height:32px; padding:0 14px; border-radius:16px; background:var(--bein); color:var(--petrol);
+  font-size:13px; font-weight:600; display:flex; align-items:center; z-index:6; white-space:nowrap; }
+.decke { position:absolute; inset:0; background:rgba(8,44,56,.55); z-index:5; }
+.blk { font-size:11px; font-weight:700; color:var(--bein2); letter-spacing:.06em; margin:10px 0 4px; }
+.z { min-height:48px; display:flex; align-items:center; gap:0; border-bottom:1px solid rgba(200,192,176,.14); padding:5px 0; }
+.z .gl { width:26px; flex:none; display:flex; align-items:center; justify-content:flex-start; }
+.z .zt { width:44px; flex:none; font-size:12px; color:var(--bein2); }
+.z .tx { font-size:13px; line-height:17px; color:var(--bein); }
+.g-bogen { width:14px; height:8px; border:1.5px solid var(--bein2); border-bottom:none; border-radius:7px 7px 0 0; }
+.g-winkel { width:9px; height:9px; border-left:2px solid var(--bein); border-top:2px solid var(--bein); transform:skewX(-20deg); }
+.g-rumpf { width:14px; height:6px; background:var(--fremd); border-radius:0 0 7px 7px; }
+.g-loch { display:flex; gap:3px; } .g-loch i { width:4px; height:4px; border-radius:2px; background:var(--bein2); }
+.erg { background:var(--hoch); border:1px solid rgba(236,228,212,.12); border-radius:12px; padding:10px 12px; margin:6px 0; }
+.erg .k { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+.erg .st { display:flex; align-items:center; gap:8px; margin:6px 0; }
+.erg .pl { height:24px; padding:0 10px; border-radius:12px; background:var(--bein); color:var(--petrol); font-size:12px; font-weight:700; display:flex; align-items:center; }
+.erg .v { font-size:12px; color:var(--bein2); } .erg .s { font-size:13px; line-height:17px; } .erg .b { font-size:12px; color:var(--bein2); margin-top:4px; }
+.rech { font-size:13px; color:var(--bein2); padding:12px 0; border-bottom:1px solid rgba(200,192,176,.14); }
+.seg { display:flex; height:36px; border:1px solid var(--bein2); border-radius:18px; overflow:hidden; margin:8px 0 6px; width:200px; }
+.seg div { flex:1; display:flex; align-items:center; justify-content:center; font-size:13px; }
+.seg .an { background:var(--bein); color:var(--petrol); font-weight:700; }
+.tk { font-size:11px; font-weight:700; color:var(--bein2); letter-spacing:.06em; margin:12px 0 2px; }
+.band { position:absolute; left:16px; right:16px; top:47px; height:32px; border-radius:16px; background:var(--bein); color:var(--petrol);
+  font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; z-index:8; }
+.ruhe { font-size:13px; color:var(--bein2); padding:16px 0; }
+.kerbe-svg { width:16px; height:8px; }
+</style></head>
+<body>
+<h1>UX-Spec Zeitraffer, Rückkehr, Logbuch · Zustände</h1>
+<p class="intro">Referenz 390 × 844 (iPhone, Hochformat), Stand 2026-12-21. Werte nach <code>design/ux/zeitraffer.md</code> und GDD 16 (Visual/Audio Requirements): Streifen 56 dp, Lochung Ø 6 dp alle 42 dp, Halbblatt höchstens 45 % = 380 dp (Oberkante 464), Logbuch ab 91 (unter Hinweisband-Treffer), <code>safe_o</code> 47, <code>safe_u</code> 34. Schrift: Platzhalter (Art Bible Abschnitt 7 offen). Zeiten und Beträge sind Beispielwerte. Beispiel: abwesend Mo 19:40 bis Di 09:40 (14 h).</p>
+<div class="reihe">
+
+<div class="karte-zustand"><h3>1 · Lauf (Läufer bei Di 06:40)</h3>
+<div class="phone"><div class="mapwrap"><div class="map"></div></div>
+ <div class="strip" data-std="14" data-start="19.6667" data-pos="11" data-gz="14 h" data-ank="0.6,1.4,2.2,3.9,5.1,6.3,8.2,9.4,10.6,12.2,13.1" data-kl="2,7" data-stm="10.3333"></div></div>
+<p class="cap">Streifen links, volle Höhe, von oben (Abfahrt Mo 19:40) nach unten (Zielzeit). Läufer 2 dp Petrol mit Zunge 8 dp in die Karte; das Etikett mit Wochentag und Uhrzeit hängt an der Zunge in der Karte. Gelaufener Teil mit 8 % Petrol getönt. Zeichen erscheinen erst, wenn der Läufer sie erreicht: Ankünfte, Ereignis-Klammer (2 h bis 7 h), Stichtags-Marke um 06:00. Langer Strich um 00:00. Sonst kein Text, keine Leiste, kein Hinweisband-Inhalt außer dem Status von 17.</p></div>
+
+<div class="karte-zustand"><h3>2 · Warten (Kern hinter dem Läufer)</h3>
+<div class="phone"><div class="mapwrap"><div class="map"></div></div>
+ <div class="strip" data-std="14" data-start="19.6667" data-pos="6" data-gz="14 h" data-ank="0.6,1.4,2.2,3.9,5.1" data-kl="2,7" data-wart="1"></div>
+ <div class="pille" style="left:150px;top:762px">Netz holt auf …</div></div>
+<p class="cap">Läufer steht, Lauf-Uhr ruht. Streifen unter dem Läufer mit 18 % Petrol-Tief getönt. Nach <code>warte_hinweis_ms</code> erscheint die Pille unten in der Karte, mittig über dem Kartenteil, 16 dp über <code>safe_u</code>. Tippen beendet den Lauf auch hier.</p></div>
+
+<div class="karte-zustand"><h3>3 · Aufholen (nach Tipp oder reduzierter Bewegung)</h3>
+<div class="phone"><div class="map"></div><div class="decke"></div>
+ <div class="pille" style="left:50%;transform:translateX(-50%);top:406px">Netz holt auf · Di 03:00 von Di 09:40</div></div>
+<p class="cap">Kein Streifen. Zuletzt gezeigter Stand volle Breite, mit Petrol-Tief zu 55 % abgedeckt. Pille mittig mit zwei Weltzeiten, keine Prozentzahl, höchstens 4 Aktualisierungen je Sekunde. Keine Eingabe außer Escape (wirkungslos) bis Live.</p></div>
+
+<div class="karte-zustand"><h3>4 · Rückkehr-Halbblatt</h3>
+<div class="phone"><div class="map"></div>
+ <div class="sheet" style="top:464px"></div><div class="grip" style="top:470px"></div>
+ <div class="abs head" style="top:480px"><div class="titel">Seit Mo 19:40</div><div class="lz">14 h · 2 Fenster</div></div>
+ <div class="abs liste" style="top:544px;height:198px">
+  <div class="blk">NACHWEIS</div>
+  <div class="erg"><div class="k"><svg class="kerbe-svg" viewBox="0 0 16 8"><polyline points="0,1 8,7 16,1" fill="none" stroke="#ECE4D4" stroke-width="2"/></svg>Linie Nord · Takt 8 h</div>
+   <div class="st"><div class="pl">Plus · mittel</div><span class="v">wie prognostiziert</span></div>
+   <div class="s">Mehr Abfahrten, weniger Ladung blieb liegen.</div><div class="b">+6 300,00 Geld</div></div>
+  <div class="rech">Nachweis wird gerechnet</div>
+  <div class="blk">VERLAUF</div>
+  <div class="z"><div class="gl"><div class="g-winkel"></div></div><div class="zt" style="width:64px">Mo 21:40</div><div class="tx">Begonnen: Hafenmesse in Hamburg, mehr Fracht bis Di 02:40</div></div>
+ </div>
+ <div class="knopfzeile"><div class="btn pri">Weiter</div></div></div>
+<p class="cap">Halbblatt R1, höchstens 380 dp, Liste scrollt darin; Knopf „Weiter“ als Primärpille unten, immer sichtbar (Liste endet über der Knopfzeile). Blöcke NACHWEIS (älteres oben, „Nachweis wird gerechnet“ an seinem Platz) und VERLAUF chronologisch. Kerbe und Eintrag sind 3 s nach Lauf-Ende sichtbar. Hochziehen öffnet das Logbuch „Neu“.</p></div>
+
+<div class="karte-zustand"><h3>5 · Logbuch „Alle“</h3>
+<div class="phone"><div class="map"></div>
+ <div class="sheet" style="top:91px"></div><div class="grip" style="top:97px"></div>
+ <div class="abs head" style="top:106px"><div class="titel">Logbuch</div><div class="lz">letzte 7 Tage</div>
+  <div class="seg"><div>Neu</div><div class="an">Alle</div></div></div>
+ <div class="abs liste" style="top:216px;height:594px">
+  <div class="z"><div class="gl"><div class="g-loch"><i></i><i></i><i></i></div></div><div class="zt"></div><div class="tx" style="color:var(--bein2)">Ältere Einträge nicht gehalten</div></div>
+  <div class="tk">GESTERN</div>
+  <div class="z"><div class="gl"><div class="g-bogen"></div></div><div class="zt">06:00</div><div class="tx">Abrechnung + 94 400</div></div>
+  <div class="z"><div class="gl"><div class="g-rumpf"></div></div><div class="zt">11:00</div><div class="tx">Südkreuz eröffnet Santos – Dakar.</div></div>
+  <div class="z"><div class="gl"><div class="g-bogen"></div></div><div class="zt">18:00</div><div class="tx">Abrechnung − 12 300</div></div>
+  <div class="z"><div class="gl"><div class="g-winkel"></div></div><div class="zt">19:00</div><div class="tx">Angekündigt: Hafenmesse in Hamburg, mehr Fracht ab Mo 21:40 für 5 h</div></div>
+  <div class="tk">HEUTE</div>
+  <div class="erg"><div class="k"><svg class="kerbe-svg" viewBox="0 0 16 8"><polyline points="0,1 8,7 16,1" fill="none" stroke="#ECE4D4" stroke-width="2"/></svg>Linie Nord · Takt 8 h</div>
+   <div class="st"><div class="pl">Plus · mittel</div><span class="v">wie prognostiziert</span></div><div class="b">+6 300,00 Geld</div></div>
+  <div class="z"><div class="gl"><div class="g-winkel"></div></div><div class="zt">02:40</div><div class="tx">Beendet: Hafenmesse in Hamburg, Fracht wieder normal</div></div>
+  <div class="z"><div class="gl"><div class="g-bogen"></div></div><div class="zt">06:00</div><div class="tx">Abrechnung + 101 250</div></div>
+ </div></div>
+<p class="cap">Volle Höhe ab 91 (unter dem Treffer des Hinweisbands). Segment-Schalter E9 „Neu | Alle“, Wechsel ohne Animation. Tagesköpfe 11 dp fett in Knochen-Zwei. Zeilen 48 dp: Glyphe in 26-dp-Spalte, Zeit 12 dp Knochen-Zwei, Text 13 dp Knochenweiß, Ereignistexte zweizeilig. „Alle“ öffnet am Ende beim neuesten Eintrag. Kein Eintrag außer Ergebniskarten ist antippbar.</p></div>
+
+<div class="karte-zustand"><h3>6 · Logbuch „Neu“ ohne Einträge, nicht gesichert</h3>
+<div class="phone"><div class="map"></div><div class="band">Nicht gesichert</div>
+ <div class="sheet" style="top:91px"></div><div class="grip" style="top:97px"></div>
+ <div class="abs head" style="top:106px"><div class="titel">Logbuch</div><div class="lz">letzte 7 Tage</div>
+  <div class="seg"><div class="an">Neu</div><div>Alle</div></div></div>
+ <div class="abs liste" style="top:216px"><div class="ruhe">Ruhige Fahrt. Nichts Besonderes seit Mo 19:40.</div></div></div>
+<p class="cap">Leerzustand L6 mit der Ruhezeile, nur im Logbuch unter „Neu“ (bei leerer Rückkehr gibt es kein Halbblatt). Hinweisband R4 von 17 bleibt über dem Logbuch sichtbar; Kopf trägt keine eigene Pille.</p></div>
+
+<div class="karte-zustand"><h3>7 · Lauf nach 40 Tagen</h3>
+<div class="phone"><div class="mapwrap"><div class="map"></div></div>
+ <div class="strip" data-std="960" data-start="19.6667" data-pos="600" data-gz="40 T" data-tag="1" data-ank="" data-kl=""></div></div>
+<p class="cap">Über 28 Tage Strichregel F3 (je n Tage ein Strich, höchstens 28). Ab 7 Tagen keine Stichtags-Marken; Ankunftspunkte nach F4 zusammengefasst (hier dicht, daher weggelassen). Gesamtzeit kurz „40 T“.</p></div>
+
+</div>
+<script src="mockup-base.js"></script>
+<script>
+document.querySelectorAll('.strip').forEach(s => {
+  const A = 88, B = 810, std = +s.dataset.std, start = +s.dataset.start, pos = +s.dataset.pos;
+  const y = h => A + (h / std) * (B - A);
+  const add = (cls, css) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); s.appendChild(d); return d; };
+  add('gel', { height: y(pos) + 'px' });
+  if (s.dataset.wart) add('wart', { top: y(pos) + 'px', height: (B - y(pos)) + 'px' });
+  for (let yy = 66; yy < 844; yy += 42) add('loch', { top: yy + 'px' });
+  const gz = add('gz', {}); gz.textContent = s.dataset.gz;
+  if (s.dataset.tag) {
+    const n = Math.ceil(std / 24 / 28);
+    for (let d = 1; d * 24 - start < std; d++) if (d % n === 0 && d * 24 - start <= pos) add('tick lang', { top: y(d * 24 - start) + 'px' });
+  } else {
+    for (let h = Math.ceil(start); h - start < std; h++) {
+      const t = h - start; if (t <= 0 || t > pos) continue;
+      add(h % 24 === 0 ? 'tick lang' : 'tick', { top: y(t) + 'px' });
+    }
+  }
+  (s.dataset.ank || '').split(',').filter(Boolean).map(Number).filter(t => t <= pos).forEach((t, i) => add('pkt', { left: (14 + (i % 2) * 6) + 'px', top: (y(t) - 2) + 'px' }));
+  const kl = (s.dataset.kl || '').split(',').filter(Boolean).map(Number);
+  if (kl.length && kl[0] <= pos) add('kl', { left: '32px', top: y(kl[0]) + 'px', height: (y(Math.min(kl[1], pos)) - y(kl[0])) + 'px' });
+  if (s.dataset.stm && +s.dataset.stm <= pos) add('stm', { top: (y(+s.dataset.stm) - 2) + 'px' });
+  const ph = s.parentElement, ly = y(pos);
+  const l = document.createElement('div'); l.className = 'laeufer'; l.style.top = (ly - 1) + 'px'; ph.appendChild(l);
+  const tage = ['Mo','Di','Mi','Do','Fr','Sa','So'], abs = start + pos, d = Math.floor(abs / 24), hh = Math.floor(abs % 24), mm = Math.round((abs % 1) * 60);
+  const e = document.createElement('div'); e.className = 'etikett'; e.style.top = (ly - 11) + 'px';
+  e.textContent = tage[d % 7] + ' ' + String(hh).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0'); ph.appendChild(e);
+});
+</script>
+</body></html>
