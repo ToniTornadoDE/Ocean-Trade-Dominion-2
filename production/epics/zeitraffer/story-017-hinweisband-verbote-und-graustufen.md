@@ -1,7 +1,7 @@
 # Story 017: Hinweisband, Verbote und Graustufen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: UX-Spec wartet auf Freigabe — `design/ux/zeitraffer.md` (Status In Review, Commit 1d6c6de0); Status bleibt Blocked, bis der Nutzer die Spec freigibt
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: S (bis 4 h)
@@ -13,7 +13,7 @@
 **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regel 20, Interactions Zeile Test-Messung, Visual/Audio Requirements)
 **Requirement**: `TR-zeitraffer-008` (Darstellung der Listen); Querschnitt ohne eigenen TR
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
-**UX Spec**: `design/ux/zeitraffer.md` (Status In Review, wartet auf Freigabe durch den Nutzer; Mockups `design/ux/mockups/zeitraffer-*.png`)
+**UX Spec**: `design/ux/zeitraffer.md` (Status Approved, freigegeben vom Nutzer 2026-12-21, Commit 2e9f30dd; Mockups `design/ux/mockups/zeitraffer-*.png`)
 
 Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblatt und Logbuch stehen: „nicht gesichert“ zeigt nur das Hinweisband von 17, ohne eigene Pille; kein Bild trägt Prozentzeichen, Tageszähler, Quote oder Serie; alle Glyphen sind in Graustufen unterscheidbar.
 
@@ -79,5 +79,5 @@ Querschnittsprüfung aller Screens dieses Systems, wenn Lauf, Aufholen, Halbblat
 
 ## Dependencies
 
-- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, In Review, wartet auf Freigabe); `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
+- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
 - Unlocks: None

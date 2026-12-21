@@ -1,7 +1,7 @@
 # Story 016: Logbuch: Filter, Eintragsarten und nur lesen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: UX-Spec wartet auf Freigabe — `design/ux/zeitraffer.md` (Status In Review, Commit 1d6c6de0); Status bleibt Blocked, bis der Nutzer die Spec freigibt. Dazu hängt AC-24 an Story 010 (selbst Blocked, ADR-0007-Nachtrag)
+> **Status**: Blocked — BLOCKED: AC-24 hängt an Story 010 (selbst Blocked, ADR-0007-Nachtrag)
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
@@ -13,7 +13,7 @@
 **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regeln 16, 17 und 19, Zustand Logbuch, Edge Case „neues Öffnen bei offenem Logbuch“); `design/gdd/ki-reederei.md` (AC-48)
 **Requirement**: `TR-zeitraffer-008`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
-**UX Spec**: `design/ux/zeitraffer.md` (Status In Review, wartet auf Freigabe durch den Nutzer; Mockups `design/ux/mockups/zeitraffer-*.png`)
+**UX Spec**: `design/ux/zeitraffer.md` (Status Approved, freigegeben vom Nutzer 2026-12-21, Commit 2e9f30dd; Mockups `design/ux/mockups/zeitraffer-*.png`)
 
 Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filter „Neu“ oder „Alle“. „Alle“ gruppiert nach Tagen, chronologisch, und öffnet beim neuesten Eintrag; Fenster stehen an ihrem Fensterbeginn. Eintragsarten: Nachweis-Fenster (Ergebniskarte), Abrechnung, Ereignis, KI. Eigene Eingriffe erscheinen nur über ihren Nachweis. Abrechnungs-, Ereignis- und KI-Zeilen sind nicht antippbar; Ergebniskarten reagieren wie im Nachweis. Die EO ruft das Logbuch mit „Logbuch öffnen“ und besitzt den Einstieg.
 
@@ -85,5 +85,5 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 
 ## Dependencies
 
-- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, In Review, wartet auf Freigabe); `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/ki/story-016-ereignisstrom-fuer-das-logbuch.md`
+- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/ki/story-016-ereignisstrom-fuer-das-logbuch.md`
 - Unlocks: `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md`, `production/epics/zeitraffer/story-017-hinweisband-verbote-und-graustufen.md`

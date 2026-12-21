@@ -1,7 +1,7 @@
 # Story 014: Rückkehr-Halbblatt: Inhalt und Größe
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: UX-Spec wartet auf Freigabe — `design/ux/zeitraffer.md` (Status In Review, Commit 1d6c6de0); Status bleibt Blocked, bis der Nutzer die Spec freigibt
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
@@ -13,7 +13,7 @@
 **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regeln 11, 12 und 14, UI Requirements, Formulas F8, Edge Cases „Fenster rechnet noch“, „Liste länger als das Halbblatt“, „Zahl der Brennpunkte ändert sich“)
 **Requirement**: `TR-zeitraffer-008`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
-**UX Spec**: `design/ux/zeitraffer.md` (Status In Review, wartet auf Freigabe durch den Nutzer; Mockups `design/ux/mockups/zeitraffer-*.png`)
+**UX Spec**: `design/ux/zeitraffer.md` (Status Approved, freigegeben vom Nutzer 2026-12-21, Commit 2e9f30dd; Mockups `design/ux/mockups/zeitraffer-*.png`)
 
 Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochentag Uhrzeit von `neu_ab_s`}“, Unterzeile „{Abwesenheit} · {N} Fenster“, Block NACHWEIS (Fenster in Form des Nachweises, „Nachweis wird gerechnet“ an seinem Platz) und Block VERLAUF (Logbuch-Zeilen chronologisch). Leere Blöcke entfallen. Es ist höchstens `blatt_hoehe_max` hoch, die Liste scrollt, der Knopf „Weiter“ steht unten; Hochziehen macht es zum Logbuch „Neu“. Seine Oberkante geht an die Karte für den Auto-Versatz.
 
@@ -85,5 +85,5 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 
 ## Dependencies
 
-- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, In Review, wartet auf Freigabe); `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`, `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`; Auto-Versatz der Karte aus `production/epics/karte/EPIC.md`
+- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`, `production/epics/zeitraffer/story-009-logbuch-haltung-und-verworfen.md`, `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`; Auto-Versatz der Karte aus `production/epics/karte/EPIC.md`
 - Unlocks: `production/epics/zeitraffer/story-013-ende-und-einsetz-folge.md`, `production/epics/zeitraffer/story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`

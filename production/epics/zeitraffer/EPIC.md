@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 17 stories (11 Ready, 6 Blocked), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 17 stories (15 Ready, 2 Blocked), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -50,7 +50,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 
 ## Offene Punkte vor Stories
 
-- **UX-Spec wartet auf Freigabe:** Die Spec für Lauf, Rückkehr und Logbuch liegt seit 2026-12-21 als `design/ux/zeitraffer.md` vor (Status In Review, Commit 1d6c6de0, Mockups `design/ux/mockups/zeitraffer-*.png`). Die Stories 011, 012, 014, 016 und 017 bleiben Blocked, bis der Nutzer sie freigibt.
+- **UX-Spec freigegeben:** `design/ux/zeitraffer.md` ist seit 2026-12-21 Approved (Commit 2e9f30dd, Mockups `design/ux/mockups/zeitraffer-*.png`; `/ux-review` nicht gelaufen). Die Stories 011, 012, 014 und 017 sind damit Ready; 016 bleibt wegen Story 010 Blocked.
 - **Logbuch-Zusammenfassungen des Kerns fehlen noch:** TR-zeitraffer-008 liest sie über `LesesichtPort`; der Kern hat sie nicht (simulationskern/story-024, Umschnitt 2026-12-14). Ihr Bau gehört in dieses Epic oder als Vorbedingung in den Kern.
 - **`max_n`** für `entnehmen(max_n)` (TR-zeitraffer-002) ist als Wert offen.
 - **Zeitraffer-Spike:** ZR OQ-5 (liest der Web-Build `prefers-reduced-motion`), OQ-7 (gestauchte Karte bei Dichte Stufe 1 lesbar), OQ-8 und AC-35 (Bildzeit im Lauf, `wand_pct`).
@@ -76,13 +76,13 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Ready | ADR-0002, ADR-0005 |
 | 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Ready | ADR-0007, ADR-0002 |
 | 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Blocked (ADR-0007-Nachtrag: Schnittstelle der Zusammenfassungen fehlt) | ADR-0007, ADR-0005, ADR-0001 |
-| 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | Blocked (UX-Spec wartet auf Freigabe) | ADR-0007 |
-| 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | Blocked (UX-Spec wartet auf Freigabe) | ADR-0009, ADR-0007 |
+| 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | Ready | ADR-0007 |
+| 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | Ready | ADR-0009, ADR-0007 |
 | 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | Ready | ADR-0007 |
-| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | Blocked (UX-Spec wartet auf Freigabe) | ADR-0007, ADR-0005 |
+| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | Ready | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Ready | ADR-0007 |
-| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Blocked (UX-Spec wartet auf Freigabe; AC-24 hängt an 010) | ADR-0007 |
-| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Blocked (UX-Spec wartet auf Freigabe) | ADR-0007 |
+| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Blocked (AC-24 hängt an 010) | ADR-0007 |
+| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Ready | ADR-0007 |
 
 Abdeckung: GDD AC-1 bis AC-38 je genau einer Story; KI-Reederei AC-48 in Story 016 (mit AC-24), AC-B1 aus simulationskern/story-024 in Story 010 (mit AC-13). Story 007 trägt zusätzlich die Kriterien L-1 bis L-3 aus ADR-0002 §15/§16 (Host-Anmeldung der Quelle). QL-STORY-READY übersprungen (Lean-Modus).
 
