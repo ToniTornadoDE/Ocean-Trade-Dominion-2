@@ -70,6 +70,9 @@ var _gezeichnet_signatur: int = 0
 # Bewegungstakt und Zähler der Zeichen-Anforderungen (Story 009).
 var _takt: KarteTakt = KarteTakt.new()
 var _anforderungen: int = 0
+# Lief der Wechsel des Ausschnitts schon im Bild davor? Nur dann beendet ihn eine Pause (ein im selben Bild begonnener
+# Wechsel, etwa nach einem Tipp aus dem Leerlauf, bleibt).
+var _ausschnitt_lief: bool = false
 var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
 # Ausschnitt und Gesten (Story 007); angelegt in [method einrichten].
 var _ausschnitt: KarteAusschnitt = null
@@ -187,6 +190,7 @@ func _process(delta: float) -> void:
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
+		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 		return
 	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
 	_bild = b
@@ -200,6 +204,7 @@ func _process(delta: float) -> void:
 		_gezeichnet_groesse = size
 		_zeichnen()
 	_ankuendigen(delta_ms)
+	_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 
 
 ## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
@@ -243,7 +248,7 @@ func _uebergang_laeuft() -> bool:
 func _uebergaenge_beenden() -> void:
 	_wechsel_start_ms = -1
 	_namen_vorher.clear()
-	if _ausschnitt != null and _ausschnitt.laeuft():
+	if _ausschnitt != null and _ausschnitt.laeuft() and _ausschnitt_lief:
 		_ausschnitt.ans_ende()
 
 

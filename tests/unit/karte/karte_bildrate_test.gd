@@ -137,3 +137,11 @@ func test_reduzierte_bewegung_stoppt_die_heckwelle_sofort() -> void:
 	karte.bewegung_reduziert_setzen(true)
 	karte._process(BILD_S)
 	assert_int(_heckwellen(karte)).is_equal(0)
+
+
+# Ein Wechsel, der im Bild nach langem Leerlauf beginnt (Tipp weckt die Schleife), ist keine Rückkehr aus einer Pause.
+func test_im_selben_bild_begonnener_wechsel_bleibt_trotz_langem_delta() -> void:
+	var karte: Karte = _karte(_schiffe(0))
+	karte.ausschnitt().wechsel_beginnen(true, 300)
+	karte._process(2.0)
+	assert_bool(karte.ausschnitt().laeuft()).is_true()

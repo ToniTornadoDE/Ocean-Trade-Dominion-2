@@ -95,14 +95,15 @@ Die Karte zeichnet nur bei neuem Snapshot mit sichtbarer Änderung, während ein
 Versteckter Tab und Sprung zurück: `test_rueckkehr_nach_pause_ohne_uebergang`, `test_sprung_zurueck_ohne_uebergang`.
 Reduzierte Bewegung: `test_reduzierte_bewegung_stoppt_die_heckwelle_sofort`. Seam in `tests/unit/karte/karte_seams_test.gd`:
 `test_erzwungen_im_messbau_zeichnet_jedes_bild_und_kuendigt_an`, `test_ohne_messbau_ohne_wirkung`.
-**Tests**: Karte-Suiten (unit + integration) 123 Tests, Exit 0.
+**Tests**: Karte-Suiten (unit + integration) 124 Tests, Exit 0.
 **Test Evidence**: die zwei Testdateien oben (Logic). Bildrate am Gerät: Story 023.
 **Deviations**:
 - ADVISORY: „Neuer Snapshot mit sichtbarer Änderung“ heißt: geänderte Signatur der Zeichenliste ohne die Lage fahrender
   Rümpfe und Heckwellen; die bewegt nur der Takt. Ein Snapshot je Scheibe zeichnet so nicht jedes Bild neu.
 - ADVISORY: Rückkehr aus dem versteckten Tab erkennt die Karte an einem Bild mit `delta ≥ pause_ms` (1 000 ms, `karte.json`),
   Sprung zurück an kleinerer `spielzeit_s`; beides beendet laufende Übergänge (Wechsel des Ausschnitts, Gleiten der Namen).
-  Kein eigener Sichtbarkeits-Listener. Rümpfe stehen immer am Ort ihres Snapshots, eine Rückwärtsfahrt gibt es nicht.
+  Kein eigener Sichtbarkeits-Listener. Ein Wechsel des Ausschnitts, der im selben Bild beginnt (Tipp weckt die Schleife aus
+  dem Leerlauf), bleibt (`test_im_selben_bild_begonnener_wechsel_bleibt_trotz_langem_delta`). Rümpfe stehen immer am Ort ihres Snapshots, eine Rückwärtsfahrt gibt es nicht.
 - ADVISORY: Die Karte kündigt in jedem Bild an (`true` oder `false`), weil der Host die Ankündigung je Bild auf `true`
   zurücksetzt (`HostScheiben.bild_abschliessen`).
 - ADVISORY: `rumpf_fps_milli` prüft `KarteWerte` auf Ganzzahl im Bereich 200 bis 2 000; ungültig ist ein Startfehler.
