@@ -135,8 +135,9 @@ func hafenauswahl(_hafen: int) -> void:
 	pass
 
 
-## Ruf von 17: Hafenwahl für die Hafenfolge [param haefen] (Story 012). `hafenwahl(PackedInt64Array())` beendet die Wahl.
-func hafenwahl(_haefen: PackedInt64Array) -> void:
+## Ruf von 17: Hafenwahl für die Hafenfolge [param haefen] (Story 012). [param form] ist `waehlen`, `ein_hafen` oder
+## `nur_zeigen`; [param hohl] nennt die Häfen, die hohl gezeichnet werden. `hafenwahl(PackedInt64Array())` beendet die Wahl.
+func hafenwahl(_haefen: PackedInt64Array, _form: StringName = &"waehlen", _hohl: PackedInt64Array = PackedInt64Array()) -> void:
 	pass
 
 
