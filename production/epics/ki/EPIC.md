@@ -3,7 +3,7 @@
 > **Layer**: Feature
 > **GDD**: design/gdd/ki-reederei.md
 > **Architecture Module**: `src/systeme/ki/` (Feature-Fachsystem KI-Reederei)
-> **Status**: Ready
+> **Status**: Complete
 > **Stories**: 18 angelegt (story-001 technical-director 2026-12-15; story-002 bis story-018 /create-stories 2026-12-20): 18 Complete (001-018) (005 und 008 frei seit fracht/032 Complete am 2026-12-20; früher Blocked wegen Fracht-Lesemethode „Welt-Ladung je Hafen und Ziel“ fehlt)
 > **Control Manifest**: Version 2026-12-12
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0004, ADR-0005, ADR-0007, ADR-0008
