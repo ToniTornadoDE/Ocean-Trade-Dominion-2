@@ -1,7 +1,7 @@
 # Story 003: Zeitstriche, Zeichendichte und Ereignis-Spuren
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -58,9 +58,9 @@ Die Story rechnet die Geometrie des Logstreifens als reine Funktionen: Abstand u
 
 ## Files
 
-- `src/anzeige/zeitraffer/streifen_geometrie.gd` (neu)
-- `tests/unit/zeitraffer/streifen_geometrie_test.gd` (neu)
-- Fixture mit 1 000 Paaren unter `tests/unit/zeitraffer/` (neu)
+- `src/anzeige/zeitraffer/streifen_geometrie.gd`
+- `tests/unit/zeitraffer/streifen_geometrie_test.gd`
+- `tests/fixtures/zeitraffer/streifen_striche_paare.gd`
 
 ---
 
@@ -76,7 +76,7 @@ Die Story rechnet die Geometrie des Logstreifens als reine Funktionen: Abstand u
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/streifen_geometrie_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -84,3 +84,21 @@ Die Story rechnet die Geometrie des Logstreifens als reine Funktionen: Abstand u
 
 - Depends on: `production/epics/zeitraffer/story-001-regeldaten-laufdauer-und-zeitraffer-us.md`
 - Unlocks: `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (AC-8, AC-9, AC-29)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/streifen_geometrie_test.gd (17 Fälle, grün)
+**Run result**: N/A — Geometrie als reine Funktionen; gezeichnet wird mit Story 011
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Y_OBEN 70 und Y_UNTEN_RAND 44 als Konstanten in streifen_geometrie.gd (GDD nennt sie konstant) · kept 2026-12-21
+- y_von kappt nicht; abw_s 0 ergibt y_oben und einen Fehlerzähler-Schritt · kept 2026-12-21
+- punkt_lagen: erste Ankunft immer gezeichnet, jede weitere gegen den zuletzt gezeichneten Punkt · kept 2026-12-21
+- Marken verschmelzen nie, weder untereinander noch mit Punkten · kept 2026-12-21
+- klammer_spuren: zwei Spuren nach frühestem Beginn, Spur frei bei Ende ≤ Beginn, Gleichstand nach Eingabefolge, ohne Spur NUR_LISTE -1 · kept 2026-12-21
+- gesamtzeit_kurz rundet ab: unter 1 h Minuten, bis 48 h Stunden, unter 7 Tagen nur Tage, ab 7 Tagen T; liefert [Textschlüssel, Zahl] mit vorläufigen Schlüsseln zr.gesamt_kurz_* · kept 2026-12-21
+- striche ist nicht auf STRICHE_MAX gekappt, damit der Test mit 1 000 festen Paaren die Grenze beweist · kept 2026-12-21
+- Feste Paare als .gd-Fixture unter tests/fixtures/zeitraffer/ statt Datendatei · kept 2026-12-21
