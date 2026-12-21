@@ -1,0 +1,14 @@
+{
+	"tasten": ["Space", "Escape"],
+	"stunde_ab_s": 3600,
+	"tag_ab_s": 86400,
+	"texte": {
+		"zr.lauf_satz": "Zeitraffer, {dauer}. Tippen zum Beenden.",
+		"zr.dauer_minute": "{n} Minute",
+		"zr.dauer_minuten": "{n} Minuten",
+		"zr.dauer_stunde": "{n} Stunde",
+		"zr.dauer_stunden": "{n} Stunden",
+		"zr.dauer_tag": "{n} Tag",
+		"zr.dauer_tage": "{n} Tage"
+	}
+}

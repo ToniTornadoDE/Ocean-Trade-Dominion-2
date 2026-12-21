@@ -1,7 +1,7 @@
 # Story 012: Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
@@ -89,3 +89,12 @@ Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entsche
 
 - Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, Approved); `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`; Leiste und `EingabeSperre` aus dem Epic Entscheidungs-Oberfläche (noch ohne Stories)
 - Unlocks: None
+
+## Progress Notes (2026-12-22)
+
+- Umgesetzt: `src/anzeige/zeitraffer/lauf_eingabe.gd` (`LaufEingabe`), `lauf_eingabe_werte.gd`, `assets/data/darstellung/zeitraffer_eingabe.json`; Test `tests/unit/zeitraffer/lauf_eingabe_test.gd` (14 Fälle, grün; Gegenprobe ohne Tipp und ohne Ansage rot); Belegszene `tests/web/zeitraffer_eingabe_szene.gd`.
+- Belege in `production/qa/evidence/story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung/`: `zr-lauf-sperre.png` (Lauf mit Streifen, Leiste ausgeblendet), `zr-reduziert.png` (reduzierte Bewegung: kein Lauf, kein Streifen), dazu die Bild-Logs (Zustand, Sperre, Sichtbarkeit je Bild über 1 s). Aus Godot gerendert (390 × 844), nicht im Web-Build über Playwright.
+- AC-14 teilweise: Lauf-Sperre (`EingabeSperre.Grund.LAUF`) in Lauf, Warten und Aufholen bis Live, Leiste ausgeblendet; offen „Ausschnitt bleibt Übersicht“ (Karte, `Karte.lauf`).
+- AC-15 teilweise: kein Lauf, Streifen in jedem Bild unsichtbar; offen das Halbblatt (Story 014).
+- AC-34 teilweise: Leertaste und Escape, `live_ansage` genau einmal; offen die Vorleser-Prüfung am Gerät.
+- Eigene Entscheidungen: Eingabe ruft `ZeitrafferZustand.tipp()` direkt; Lauf-Sperre auch im Aufholen; Leiste nur bei Grund LAUF ausgeblendet; Streifen-Tipp über das globale Rechteck in `_unhandled_input`; Ansage nur beim Eintritt in LAUF von außerhalb Lauf/Warten; Dauertext abgerundet (Minuten/Stunden/Tage, Wortlaut von `ux-designer` zu bestätigen); Tasten als Namen über `OS.find_keycode_from_string`; Konstanten `AccessibilityServer.LIVE_OFF`/`LIVE_POLITE` nicht in der Engine-Referenz, kompilieren aber.
