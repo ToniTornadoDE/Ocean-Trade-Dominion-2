@@ -18,6 +18,70 @@ var _quelle: MessungQuelle = null
 var _besuche: MessungBesuche = null
 var _eingriffe: MessungEingriffe = null
 var _ausstehend: bool = false
+## Kern und Nachweis für [method host_bild]; `null` im Baustein-Test.
+var _kern: Kern = null
+var _nachweis: Nachweis = null
+var _uhr: Callable = Callable()
+var _gelesen_s: int = -1
+var _gelesen_zustand: StringName = &""
+
+
+## Baut die Messung des Hosts aus den Klasse-B-[param einstellungen]: Quelle mit Grenzen und Schalter, Wanduhr aus
+## [param uhr], Offset und Build-Kennung aus [param eingaenge], `hub_pm` und Regionen des Spielers aus der
+## Investitionen-Lesesicht des Kerns (fehlt sie, gilt 0), `person` aus dem Zufall des Hosts (nie aus dem Kern).
+static func fuer_host(einstellungen: MessungEinstellungen, uhr: HostUhr, eingaenge: HostEingaenge, kern: Kern,
+		nachweis: Object) -> HostMessung:
+	var quelle: MessungQuelle = MessungQuelle.new(einstellungen.grenzen(), einstellungen.aktiv)
+	# Lambdas halten [param uhr] und [param eingaenge]; ein Methoden-Callable hielte das Objekt nicht am Leben.
+	var wand: Callable = func() -> int: return uhr.jetzt_s()
+	var build: Callable = func() -> String: return eingaenge.build_kennung()
+	quelle.wanduhr_setzen(wand)
+	var eingaben: Callable = func() -> MessungBesuche.Eingaben:
+		var e: MessungBesuche.Eingaben = MessungBesuche.Eingaben.new()
+		e.wand_utc_s = wand.call()
+		e.offset_min = eingaenge.zeitzone_versatz_s() / 60
+		e.build_kennung = build.call()
+		var b: InvestitionenLesesicht.BesitzerSicht = _investitionen(kern)
+		e.hub_pm = b.hub_pm if b != null else 0
+		e.regionen = b.regionen.size() if b != null else 0
+		return e
+	var person: Callable = func() -> int:
+		var z: RandomNumberGenerator = RandomNumberGenerator.new()
+		z.randomize()
+		return z.randi()
+	var vollstaendig: Callable = func(_id: int) -> int: return 1
+	# Der Kern hält seinen Port nicht; die Lambda holt ihn je Aufruf.
+	var log_lesen: Callable = Callable()
+	if kern != null:
+		log_lesen = func(ab_index: int, max_n: int) -> Array[LogEintrag]: return kern.lesesicht_port().log_lesen(ab_index, max_n)
+	var h: HostMessung = HostMessung.new(quelle, eingaben, person, build, vollstaendig, log_lesen)
+	h._kern = kern
+	h._nachweis = nachweis as Nachweis
+	h._uhr = wand
+	return h
+
+
+## Einmal je Bild im Host und nach jedem Sichtbarkeitswechsel: Status jedes Mal, die Nachweis-Lesesicht höchstens einmal
+## je Wanduhrsekunde oder bei einem Zustandswechsel des Kerns (die Sicht baut alle Fenster neu).
+func host_bild() -> void:
+	if _kern == null:
+		return
+	var status: KernStatus = _kern.kern_status()
+	var sicht: NachweisLesesicht = null
+	var s: int = int(_uhr.call()) if _uhr.is_valid() else 0
+	if _nachweis != null and (s != _gelesen_s or status.zustand != _gelesen_zustand):
+		_gelesen_s = s
+		_gelesen_zustand = status.zustand
+		sicht = _nachweis.lesesicht() as NachweisLesesicht
+	bild(status, sicht)
+
+
+static func _investitionen(kern: Kern) -> InvestitionenLesesicht.BesitzerSicht:
+	if kern == null:
+		return null
+	var register: LesesichtRegister = kern.lesesicht_register()
+	var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht if register != null else null
+	return ls.besitzer_sicht(KommandoDienst.BESITZER_SPIELER) if ls != null else null
 
 
 ## [param eingaben] liefert `MessungBesuche.Eingaben` (Wanduhr, Offset, Build, Stilmaß, Regionen), [param person] das
