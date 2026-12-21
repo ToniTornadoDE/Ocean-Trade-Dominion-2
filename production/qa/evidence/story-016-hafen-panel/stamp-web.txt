@@ -1,4 +1,4 @@
-Reviewed-Content-Hash: eg-hafen-panel.png 067780b037bed9666d4115fd10dd37df76be7abe
-Reviewed-Content-Hash: fn-hafen-fuss-nach.png 9b9da552243ec8085343bf4c6a491d0eca587c9b
-Reviewed-Content-Hash: fn-hafen-fuss-vor.png 4a637e6de9765551449393778b00eba0a0de2846
+Reviewed-Content-Hash: eg-hafen-panel.png 556758a6d239220c102417f477723385779fc787
+Reviewed-Content-Hash: fn-hafen-fuss-nach.png bc3eacc5ca966cbf066b37d3a2219a169a8f2ad1
+Reviewed-Content-Hash: fn-hafen-fuss-vor.png 3bb31f92e778436fd406e09fafd39aa4cdeafa5f
 Reviewed-Content-Hash: fn-hafen-panel.png 8e5b2a1c2144b6bdd2a3868a6467204e58406b65

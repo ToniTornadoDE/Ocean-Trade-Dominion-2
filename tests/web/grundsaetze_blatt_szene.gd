@@ -15,6 +15,12 @@ var _ordner: String = ""
 const WEB_HALT_S: float = 4.0
 
 
+## Höhe einer Lesezeile im Kopf (dp), wie `lesezeile_h` in `grundsaetze_blatt.json`.
+const LESEZEILE_H: float = 18.0
+## Schriftgröße der Lesezeilen (px), wie `groesse_klein` der Darstellungswerte; passt in `LESEZEILE_H`.
+const KOPF_GROESSE: int = 13
+
+
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--ordner="):
@@ -54,7 +60,9 @@ func _bild(blatt: GrundsaetzeBlatt, name: String, rahmen: bool) -> void:
 		k.free()
 	var m: OberflaecheMasse = Fx.masse()
 	var bild: Dictionary = Fx.REF
-	var s: Sheet = blatt.sheet_zu(60.0)
+	var zeilen: PackedInt32Array = GrundsaetzeBlatt.umbruch_zeilen(blatt.kopf_zeilen(), ThemeDB.fallback_font, KOPF_GROESSE,
+			390.0 - 2.0 * m.rand_ui)
+	var s: Sheet = blatt.sheet_zu(60.0, zeilen)
 	var grund: ColorRect = ColorRect.new()
 	grund.color = Color("0e2a31")
 	grund.size = Vector2(390, 844)
@@ -68,9 +76,11 @@ func _bild(blatt: GrundsaetzeBlatt, name: String, rahmen: bool) -> void:
 	var y: float = oben + m.griff_h
 	_text("‹ Zurück   " + blatt.titel(), Vector2(m.rand_ui, y), 18)
 	y += m.titel_h
-	for z: String in blatt.kopf_zeilen():
-		y += _text(z, Vector2(m.rand_ui, y), 14) + 4.0
-	var elemente: Array[Rect2] = blatt.reiter_flaechen(m, bild, 60.0)
+	var kopf: PackedStringArray = blatt.kopf_zeilen()
+	for i: int in kopf.size():
+		_text(kopf[i], Vector2(m.rand_ui, y), KOPF_GROESSE)
+		y += LESEZEILE_H * maxi(zeilen[i] if i < zeilen.size() else 1, 1)
+	var elemente: Array[Rect2] = blatt.reiter_flaechen(m, bild, 60.0, zeilen)
 	var namen: Array[String] = blatt.reiter_namen()
 	for i: int in elemente.size():
 		_kasten(elemente[i], namen[i], i == blatt.reiter_aktiv(), rahmen)

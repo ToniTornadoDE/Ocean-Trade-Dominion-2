@@ -1,1 +1,1 @@
-Reviewed-Content-Hash: eg-grundsaetze-blatt-web.png 0e8bcd0eb5e84ad1b3b0f80b73628ce4c4844596
+Reviewed-Content-Hash: eg-grundsaetze-blatt-web.png 13d55af4b7fba191e52f01bf535e0d3129591472

@@ -30,3 +30,8 @@ Prüfsummen: `stamp-web.txt` je Ordner (`.claude/scripts/review-receipts.sh hash
 
 - `story-016-hafen-panel/fn-hafen-panel.png` neu aufgenommen nach 7ca36318: Die Aufteilungszeile steht jetzt einzeilig („eigen 120 · Welt 240 · fremd 50“), der Balken ist sichtbar. `eg-…`, `fn-hafen-fuss-vor/-nach` zeigen noch den alten Stand und werden mit dem nächsten Web-Build ersetzt.
 - `story-015-grundsaetze-blatt/eg-grundsaetze-blatt-web.png` neu aufgenommen nach 43b23716 und dem Umbruch-Fix der Belegszene: Die Reiter liegen tiefer, die Kopfzeilen laufen nicht mehr rechts aus dem Bild. **Rest:** „Feste Regeln: …“ bricht bei 390 px auf zwei Zeilen um, die Geometrie reserviert aber eine Lesezeile je logischer Kopfzeile (18 dp); die zweite Zeile berührt die Reiter noch. Offen: Zeilenzahl nach Umbruch in `GrundsaetzeBlatt.sheet_zu` einrechnen.
+
+## Nachtrag 2 (nach 8d951021)
+
+- Story 016: alle vier Bilder neu aufgenommen; die Aufteilungszeile steht überall einzeilig, nichts bricht senkrecht um.
+- Story 015: Die Belegszene misst die Kopfzeilen mit `GrundsaetzeBlatt.umbruch_zeilen` (Schrift 13 px wie `groesse_klein`) und übergibt die Zeilenzahlen an `sheet_zu` und `reiter_flaechen`. Der umgebrochene Kopf überdeckt die Reiter nicht mehr und läuft nicht aus dem Bild. **Rest:** zwischen der letzten Kopfzeile und den Reitern bleibt kein Abstand (knapp anliegend); einen echten Kopf-Zeichenknoten des Blatts in der Oberfläche gibt es noch nicht.
