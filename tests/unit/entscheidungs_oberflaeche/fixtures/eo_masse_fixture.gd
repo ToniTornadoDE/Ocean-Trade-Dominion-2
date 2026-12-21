@@ -31,6 +31,10 @@ const STARTWERTE: Dictionary = {
 	"zieh_zu_anteil": 0.3,
 	"eintrag_h": 48,
 	"rueckfahrt_ms": 150,
+	"griff_b": 36,
+	"griff_dicke": 5,
+	"sheet_radius": 12,
+	"farben": {"sheet_grund": "#184C58", "griff": "#C8C0B0"},
 }
 
 ## Karte `rand_oben` und `rand_oben_band` (Karte und Netzdarstellung; GDD `sheet_oben`, `kf_oben`): Fixture-Eingabe,

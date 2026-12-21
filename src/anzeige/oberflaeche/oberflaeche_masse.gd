@@ -23,8 +23,10 @@ extends RefCounted
 const _POSITIVE_FELDER: Array[String] = [
 	"leiste_h", "pille_h", "pille_innenrand", "bedien_min", "rand_ui", "luecke", "daumen_anteil", "knopf_h",
 	"rand_unten", "griff_h", "titel_h", "kopf_min", "karte_rest", "sheet_min", "einsatz_h", "zieh_zu_max",
-	"zieh_zu_anteil", "eintrag_h",
+	"zieh_zu_anteil", "eintrag_h", "griff_b", "griff_dicke", "sheet_radius",
 ]
+## Pflichtfarben unter `farben` (HTML-Hex), Feldname der Klasse je Schlüssel.
+const _FARBEN: Dictionary = {"sheet_grund": "sheet_grund", "griff": "griff_farbe"}
 
 ## Höhe der Leiste ohne Safe Area (GDD `leiste_gesamt`, Startwert 72).
 var leiste_h: float = 0.0
@@ -62,12 +64,23 @@ var zieh_zu_max: float = 0.0
 var zieh_zu_anteil: float = 0.0
 ## Höhe eines Listeneintrags im Sheet, etwa „Neue Linie“ im Investieren-Blatt (UX `investieren.md`: Einträge 48 dp).
 var eintrag_h: float = 0.0
+## Breite des Griffs in der Griffzone (UX `brennpunkt.md` Sheet: Griff 36 × 5 dp).
+var griff_b: float = 0.0
+## Dicke des Griffs (UX `brennpunkt.md` Sheet: Griff 36 × 5 dp).
+var griff_dicke: float = 0.0
+## Eckradius des Sheets oben (UX `brennpunkt.md` Sheet: Radius 12 oben).
+var sheet_radius: float = 0.0
+## Deckende Fläche des Sheets (UX `brennpunkt.md` Sheet: Petrol-Hoch `#184C58`; `farben.sheet_grund`).
+var sheet_grund: Color = Color.BLACK
+## Farbe des Griffs (UX `brennpunkt.md` Sheet: Knochen-Zwei `#C8C0B0`; `farben.griff`).
+var griff_farbe: Color = Color.BLACK
 ## Dauer der Rückfahrt, wenn der Zug unter der Schwelle bleibt (GDD `zieh_zu`: 150 ms).
 var rueckfahrt_ms: int = 0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON, fehlendem oder falsch getyptem Feld, einem Wert nicht
-## größer 0, einem Anteil nicht kleiner 1, `pille_h` über `leiste_h` oder einer nicht ganzzahligen oder negativen `rueckfahrt_ms`.
+## größer 0, einem Anteil nicht kleiner 1, `pille_h` über `leiste_h`, einer nicht ganzzahligen oder negativen `rueckfahrt_ms`
+## oder einer fehlenden oder ungültigen Farbe unter `farben` (`sheet_grund`, `griff`, je HTML-Hex, deckend).
 static func aus_text(roh: String) -> OberflaecheMasse:
 	var daten: Variant = JSON.parse_string(roh)
 	if not (daten is Dictionary):
@@ -84,9 +97,18 @@ static func aus_text(roh: String) -> OberflaecheMasse:
 	var ms: Variant = d.get("rueckfahrt_ms")
 	if not (ms is float or ms is int) or float(ms) < 0.0 or not is_equal_approx(float(ms), roundf(float(ms))):
 		return null
+	var farben: Variant = d.get("farben")
+	if not (farben is Dictionary):
+		return null
+	for schluessel: String in _FARBEN:
+		var hex: Variant = (farben as Dictionary).get(schluessel)
+		if not (hex is String) or not Color.html_is_valid(hex) or not is_equal_approx(Color.html(hex).a, 1.0):
+			return null
 	var m: OberflaecheMasse = OberflaecheMasse.new()
 	for feld: String in _POSITIVE_FELDER:
 		m.set(feld, float(d[feld]))
+	for schluessel: String in _FARBEN:
+		m.set(_FARBEN[schluessel], Color.html(String((farben as Dictionary)[schluessel])))
 	m.rueckfahrt_ms = int(roundf(float(ms)))
 	return m
 

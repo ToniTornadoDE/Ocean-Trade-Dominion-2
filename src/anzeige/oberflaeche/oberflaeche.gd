@@ -228,6 +228,7 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 	_brennpunkte_quelle = brennpunkte_quelle
 	_karte.treffer.connect(_auf_treffer)
 	if masse != null:
+		_sheet_stil_setzen()
 		# Karte Story 003: die Karte braucht die Leistenhöhe (Wert bei System 17); sie ändert sich zur Laufzeit nicht.
 		_karte.leiste_h_setzen(_masse.leiste_h)
 	_leiste.texte_setzen(texte)
@@ -239,6 +240,52 @@ func einrichten(lesesicht: LesesichtPort, kommandos: KommandoPort, prognose: Pro
 		_karte.hinweisband_steht(_band_steht)
 	if spielstand != null and meldungen_werte != null:
 		_menue.einrichten(spielstand, meldungen_werte)
+
+
+# Sheet-Fläche (UX `brennpunkt.md` Sheet, `interaction-patterns.md`): deckend in `sheet_grund`, Radius oben, Seitenrand
+# `rand_ui`, oben die Griffzone `griff_h` mit dem Griff `griff_b` × `griff_dicke` in `griff_farbe`.
+func _sheet_stil_setzen() -> void:
+	var stil := StyleBoxFlat.new()
+	stil.bg_color = _masse.sheet_grund
+	stil.corner_radius_top_left = int(_masse.sheet_radius)
+	stil.corner_radius_top_right = int(_masse.sheet_radius)
+	stil.content_margin_left = _masse.rand_ui
+	stil.content_margin_right = _masse.rand_ui
+	stil.content_margin_top = _masse.griff_h
+	_sheet.add_theme_stylebox_override(&"panel", stil)
+	if not _sheet.draw.is_connected(_griff_zeichnen):
+		_sheet.draw.connect(_griff_zeichnen)
+	_sheet.queue_redraw()
+
+
+## Rechteck des Griffs im Sheet (lokal): mittig in der Griffzone oben; leer ohne Maße.
+func griff_rechteck() -> Rect2:
+	if _masse == null:
+		return Rect2()
+	return Rect2((_sheet.size.x - _masse.griff_b) / 2.0, (_masse.griff_h - _masse.griff_dicke) / 2.0, _masse.griff_b,
+			_masse.griff_dicke)
+
+
+func _griff_zeichnen() -> void:
+	_sheet.draw_rect(griff_rechteck(), _masse.griff_farbe)
+
+
+# Escape bzw. Zurück-Geste des Systems (`ui_cancel`): eine Ebene zurück, auf Ebene 1 schließen. Nur bei offenem Stapel.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"ui_cancel") or _stapel == null or _stapel.leer():
+		return
+	get_viewport().set_input_as_handled()
+	abbruch_geste()
+
+
+## Wirkung von `ui_cancel` (Escape, Systemgeste Zurück): ab Ebene 2 [method zurueck], sonst [method schliessen].
+func abbruch_geste() -> void:
+	if _stapel == null or _stapel.leer() or _sperre.alles_gesperrt():
+		return
+	if _stapel.tiefe() >= 2:
+		zurueck()
+	else:
+		schliessen()
 
 
 func _process(_delta: float) -> void:
