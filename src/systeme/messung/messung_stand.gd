@@ -57,6 +57,10 @@ const STATUS_MIT_KAUF: int = 3
 ## Platzhalter für `sp`, `se`, `vergleich` und `abstand` bei Status 1 und 2 (`LWME` schreibt dort `null`).
 const FEHLT: int = -128
 ## Feste Liste der Eingriffs-Arten; `art` ist der Index (Regel 5). Eine neue Art braucht eine neue `LWME`-Version.
+## Kennung für einen Build ohne Versionstext (Edge Case „Build-Kennung leer“).
+const BUILD_UNBEKANNT: String = "unbekannt"
+## Kennung des reservierten letzten Platzes der Build-Liste (Regel 9).
+const BUILD_UEBERZAEHLIG: String = "überzählig"
 const ARTEN: Array[StringName] = [&"takt_setzen", &"schiffszahl_setzen", &"grundsatz_setzen", &"linie_kaufen",
 		&"kai_kaufen", &"linie_aufloesen"]
 
@@ -181,13 +185,60 @@ static func person_text(wert: int) -> String:
 	return "%08x" % (wert & _U32_MAX)
 
 
-## Index der Build-Kennung [param kennung] in der Build-Liste; eine neue Kennung wird angehängt (Regel 9).
-func build_index(kennung: String) -> int:
-	var i: int = builds.find(kennung)
-	if i >= 0:
+## Kürzt [param kennung] auf höchstens [constant KENNUNG_BYTES_MAX] Byte UTF-8 an der letzten vollständigen
+## Zeichengrenze; eine leere Kennung wird [constant BUILD_UNBEKANNT] (Regel 9, Edge Case „Build-Kennung leer“).
+static func kennung_kuerzen(kennung: String) -> String:
+	if kennung.is_empty():
+		return BUILD_UNBEKANNT
+	var aus: String = ""
+	var bytes: int = 0
+	for i: int in kennung.length():
+		var zeichen: String = kennung.substr(i, 1)
+		var n: int = zeichen.to_utf8_buffer().size()
+		if bytes + n > KENNUNG_BYTES_MAX:
+			break
+		aus += zeichen
+		bytes += n
+	return aus
+
+
+## Index der Build-Kennung [param kennung] in der Build-Liste (Regel 9). Eine neue Kennung belegt einen freien Platz;
+## echte Kennungen belegen höchstens [param builds_max] − 1 Plätze. Jeder weitere Build bekommt den Index des
+## letzten Platzes „überzählig“ und erhöht `builds_verworfen` (je Besuchssatz).
+func build_index(kennung: String, builds_max: int) -> int:
+	var k: String = kennung_kuerzen(kennung)
+	var ueber: int = builds.find(BUILD_UEBERZAEHLIG)
+	var i: int = builds.find(k)
+	if i >= 0 and i != ueber:
 		return i
-	builds.append(kennung)
-	return builds.size() - 1
+	if ueber < 0 and builds.size() < builds_max - 1:
+		builds.append(k)
+		return builds.size() - 1
+	if ueber < 0:
+		builds.append(BUILD_UEBERZAEHLIG)
+		ueber = builds.size() - 1
+	builds_verworfen += 1
+	return ueber
+
+
+## Hängt [param b] an, solange die Besuchsliste unter `besuche_max` liegt; sonst steigt nur `besuche_verworfen`
+## (Regel 10). true, wenn angehängt.
+func besuch_aufnehmen(b: BesuchsSatz, g: MessungGrenzen) -> bool:
+	if besuche_anzahl() >= g.besuche_max:
+		besuche_verworfen += 1
+		return false
+	besuch_anhaengen(b)
+	return true
+
+
+## Hängt [param e] an, solange die Eingriffsliste unter `eingriffe_max` liegt; sonst steigt nur
+## `eingriffe_verworfen` (Regel 10). true, wenn angehängt.
+func eingriff_aufnehmen(e: EingriffsSatz, g: MessungGrenzen) -> bool:
+	if eingriffe_anzahl() >= g.eingriffe_max:
+		eingriffe_verworfen += 1
+		return false
+	eingriff_anhaengen(e)
+	return true
 
 
 ## true, sobald ein Besuchssatz steht (Regel 4).

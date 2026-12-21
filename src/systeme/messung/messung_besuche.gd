@@ -57,7 +57,7 @@ func besuch_aus_eingaben() -> bool:
 
 
 ## Hängt einen Besuchssatz an (Regel 3). Der erste Satz einer Messung setzt `start_utc_s`, `start_offset_min` und
-## `person` (Regel 4). Ein Offset `null` gilt als 0 (Edge Case „Host liefert keinen Offset“). Im Zustand Aus false.
+## `person` (Regel 4). Build-Liste und Grenzen nach Regeln 9 und 10. Ein Offset `null` gilt als 0 (Edge Case „Host liefert keinen Offset“). Im Zustand Aus false.
 func besuch_beginnen(wand_utc_s: int, offset_min: Variant, build_kennung: String, hub_pm: int, regionen: int) -> bool:
 	var offset: int = offset_min as int if offset_min is int else 0
 	return _quelle.aendern(func(s: MessungStand) -> void:
@@ -65,6 +65,7 @@ func besuch_beginnen(wand_utc_s: int, offset_min: Variant, build_kennung: String
 			s.start_utc_s = wand_utc_s
 			s.start_offset_min = offset
 			s.person = (_person_quelle.call() as int) & 0xFFFFFFFF
-		var build: int = s.build_index(build_kennung)
-		s.besuch_anhaengen(MessungStand.BesuchsSatz.new(wand_utc_s, offset, build, clampi(hub_pm, 0, _U16_MAX),
-				clampi(regionen, 0, _U8_MAX))))
+		var g: MessungGrenzen = _quelle.grenzen()
+		var build: int = s.build_index(build_kennung, g.builds_max)
+		s.besuch_aufnehmen(MessungStand.BesuchsSatz.new(wand_utc_s, offset, build, clampi(hub_pm, 0, _U16_MAX),
+				clampi(regionen, 0, _U8_MAX)), g))
