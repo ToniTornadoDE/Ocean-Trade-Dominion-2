@@ -16,6 +16,7 @@ const VERSION: int = 1
 var _grenzen: MessungGrenzen = null
 var _aktiv: bool = true
 var _roh: PackedByteArray = PackedByteArray()
+var _wanduhr: Callable = Callable()
 
 
 ## Neue Quelle mit leerer Messung; [param grenzen] und [param aktiv] (`messung_aktiv`) kommen aus der Klasse B.
@@ -50,9 +51,26 @@ func leer() -> Variant:
 	return MessungStand.new().kodieren()
 
 
-## Wert des ersten Platzes einer neuen Welt: die Messung reist mit (Edge Case „neue Welt“). Ändert keinen Zustand.
+## Wert des ersten Platzes einer neuen Welt (Edge Case „neue Welt“): die Messung reist mit allen Sätzen, Start und
+## `person` mit; im Kopf kommt ein Weltwechsel (Wanduhr, Position Besuche, Position Eingriffe) dazu, höchstens
+## `weltwechsel_max`, darüber steigt `weltwechsel_verworfen`. `letzte_id` wird 0, weil die neue Welt ihre Eingriffs-IDs
+## neu zählt. Im Zustand Aus bytegleich (Regel 2). Ändert keinen Zustand der Quelle; die Gründung lädt den Wert.
 func neue_welt_wert() -> Variant:
-	return _roh.duplicate()
+	if not _aktiv:
+		return _roh.duplicate()
+	var s: MessungStand = MessungStand.dekodieren(_roh)
+	if s.weltwechsel.size() < _grenzen.weltwechsel_max:
+		var uhr: int = int(_wanduhr.call()) if _wanduhr.is_valid() else 0
+		s.weltwechsel.append(MessungStand.Weltwechsel.new(uhr, s.besuche_anzahl(), s.eingriffe_anzahl()))
+	else:
+		s.weltwechsel_verworfen += 1
+	s.letzte_id = 0
+	return s.kodieren()
+
+
+## Setzt die Wanduhr des Hosts (`func() -> int`, UTC-Sekunden) für den Weltwechsel.
+func wanduhr_setzen(wanduhr: Callable) -> void:
+	_wanduhr = wanduhr
 
 
 ## Übernimmt den geprüften Wert und ersetzt die Messung ganz. Ein Wert, der kein gültiger Block ist, gilt als leer.
