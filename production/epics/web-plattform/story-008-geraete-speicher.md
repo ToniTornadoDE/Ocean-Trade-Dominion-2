@@ -1,14 +1,14 @@
 # Story 008: Geräte-Speicher `otd.geraet.v1`
 
 > **Epic**: Web-Plattform
-> **Status**: Blocked
+> **Status**: Ready
 > **Layer**: Foundation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag: Skript-Teil, Adapter, Tests, Chromium-Lauf; dazu der Gerätelauf durch den Nutzer)
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt mit /create-stories, Review lean)
+> **Last Updated**: 2026-12-21 (Blocker aufgehoben: Ausnahme im Control-Manifest, Commit f6d59403; angelegt mit /create-stories, Review lean)
 
-> **BLOCKED: Control-Manifest-Nachtrag fehlt.** ADR-0009 §8 erlaubt `localStorage` ausnahmsweise für den einen Schlüssel `otd.geraet.v1` und nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`. Die ADR sagt selbst: „Beim Accepted braucht das Control-Manifest einen Nachtrag, sonst meldet jede Story-Prüfung einen Verstoß.“ Das Manifest (Version 2026-12-21, Z. 244) führt aber nur die Regel „Nie `localStorage` für Plätze, Journal oder kleine Einträge“ ohne diese Ausnahme. Freigabe: Ausnahme aus ADR-0009 §8 mit `/create-control-manifest` ins Manifest übernehmen, dann Status auf Ready.
+> **Blocker aufgehoben (2026-12-21):** Das Control-Manifest führt die Ausnahme Geräte-Speicher aus ADR-0009 §8 jetzt direkt unter dem `localStorage`-Verbot (Commit f6d59403).
 
 ## Context
 
@@ -26,7 +26,7 @@ Der Port nennt `geraet_lesen` und `geraet_schreiben` schon, `FestePlattform` kan
 **Engine Notes**: Ob `localStorage.setItem` im privaten Modus von Safari wirft und ob der Wert in der Home-Screen-App einen Neustart übersteht, ist nicht geprüft (ADR-0009 P9). `localStorage` im Tab wird nach 7 Tagen ohne Besuch eventuell gelöscht (ungeprüft); fehlt der Eintrag, gilt die Vorgabe.
 
 **Control Manifest Rules (Foundation)**:
-- Forbidden (Manifest Z. 244, ohne Ausnahme): „Nie `localStorage` für Plätze, Journal oder kleine Einträge“. Die Ausnahme aus ADR-0009 §8 fehlt im Manifest: Grund für Blocked.
+- Forbidden: „Nie `localStorage` für Plätze, Journal oder kleine Einträge“ (ADR-0002), mit der **Ausnahme Geräte-Speicher**: nur `otd.geraet.v1`, nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`, JSON mit Version unter 200 Byte, getrennt von `SpeicherPort` (ADR-0009 §8).
 - Required: Plattformzugriff (`JavaScriptBridge`) nur im Host.
 - Required: Fakes sind konkrete Unterklassen der Port-Basisklassen und selbst getestet (ADR-0008 §3).
 
@@ -85,5 +85,5 @@ Der Port nennt `geraet_lesen` und `geraet_schreiben` schon, `FestePlattform` kan
 
 ## Dependencies
 
-- Depends on: `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`; Nachtrag im Control-Manifest (siehe BLOCKED)
+- Depends on: `production/epics/web-plattform/story-003-webplattform-texteingabe-und-tastaturhoehe.md`
 - Unlocks: Web-Belege der EO-Stories zum Geräte-Speicher (EO AC-46, AC-48)
