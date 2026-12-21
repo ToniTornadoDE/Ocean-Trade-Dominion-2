@@ -18,7 +18,7 @@ Meldet Zeitraffer, Rückkehr, Logbuch (16) „Ende der Rückkehr“, öffnet die
 
 **ADR Governing Implementation**: ADR-0007: Darstellung (§1 Ruf-Schnittstellen); ADR-0013: Schließzeiten des Nachweises (Entscheidung 4, Nachtrag 2026-12-21: EO als Empfängerin); ADR-0009: Web-Plattform-Bündel (§5 Systemgeste Zurück, für AC-47)
 **ADR Decision Summary**: 16 meldet der EO nur „Ende der Rückkehr“ und ruft keine ihrer Oberflächen selbst; die EO entscheidet die Folge. Die Systemgeste Zurück wird abgefangen und nie als Seitenwechsel ausgeführt.
-**ADR Version**: ADR-0007 2026-12-11; ADR-0013 2026-12-21; ADR-0009 2026-12-14
+**ADR Version**: ADR-0007 2026-12-11; ADR-0013 2026-12-19 (inkl. Nachtrag 2026-12-21); ADR-0009 2026-12-14
 
 **Engine**: Godot 4.7.2 | **Risk**: HIGH
 **Engine Notes**: Systemgeste im Web nur über den Weg aus ADR-0009 §5 (kein `JavaScriptBridge` in der Darstellung).
