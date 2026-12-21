@@ -5,7 +5,7 @@
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
-> **Manifest Version**: 2026-12-20
+> **Manifest Version**: 2026-12-21
 > **Last Updated**: 2026-12-21
 
 ## Context
