@@ -239,8 +239,12 @@ func _fracht(d: Daten) -> void:
 	add_child(teile)
 	for paar: Array in [["Eigen", "teil_eigen", d.wartend_eigen], ["Welt", "teil_welt", d.wartend_welt],
 			["Fremd", "teil_fremd", d.wartend_fremd]]:
-		teile.add_child(_label(paar[0], _texte.f(paar[1], {"teu": teu_runden(paar[2])}), _werte.groesse_klein,
-				_werte.schrift_leise))
+		# In der HBox hat ein Label mit Autowrap keine Mindestbreite und bräche Zeichen für Zeichen um: jedes Teil
+		# bekommt einen gleichen Anteil der Breite.
+		var teil: Label = _label(paar[0], _texte.f(paar[1], {"teu": teu_runden(paar[2])}), _werte.groesse_klein,
+				_werte.schrift_leise)
+		teil.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		teile.add_child(teil)
 	var geordnet: Array[Ziel] = ziele_ordnen(d.ziele)
 	for i: int in mini(geordnet.size(), ZIELE_MAX):
 		_ziel_zeile(i, geordnet[i])
@@ -261,8 +265,11 @@ func _ziel_zeile(i: int, z: Ziel) -> void:
 	zeichen.name = "Zeichen"
 	zeile.add_child(zeichen)
 	var weg: String = _texte.f("kein_weg") if z.linie.is_empty() else _texte.f("ueber", {"linie": z.linie})
-	zeile.add_child(_label("Text", _texte.f("ziel", {"ziel": z.name, "teu": teu_runden(z.teu), "weg": weg}),
-			_werte.groesse_satz, _werte.schrift))
+	var text: Label = _label("Text", _texte.f("ziel", {"ziel": z.name, "teu": teu_runden(z.teu), "weg": weg}),
+			_werte.groesse_satz, _werte.schrift)
+	# Wie bei den Teilen: ohne Füllen hätte das Label neben dem Zeichen keine Breite.
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	zeile.add_child(text)
 
 
 func _lese(knoten: String, text: String) -> void:

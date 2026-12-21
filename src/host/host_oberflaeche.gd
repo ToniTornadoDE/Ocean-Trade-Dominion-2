@@ -169,6 +169,8 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			schiff_leser(register, _befund, texte),
 			hafen_leser(register, _befund, texte, besitzer),
 			fremde_linie_leser(register, _befund, texte))
+	oberflaeche.investieren_quellen_setzen(investieren_quellen(register, _befund, texte, besitzer), texte,
+			brennpunkt_hafen_quelle(liste))
 	var je_bp: int = 0
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
@@ -377,16 +379,25 @@ static func _schiff_daten(s: SchiffeLesesicht.SchiffSicht, schiffe: SchiffeLeses
 
 ## Leser des Hafen-Panels `func(snapshot: Snapshot, hafen: int) -> HafenPanel.Daten`: Name aus den Weltdaten, wartende
 ## TEU (gesamt, Welt, eigene des [param besitzer]) und heute abgelieferte eigene TEU aus `fracht`, „eigene Linie“ aus
-## `liniennetz`. Die Engpass-Felder (Gründe, Kais, Kai-Last, Warteschlange, Stau, Umsteiger), `wartend_fremd` und die
-## Ziele bleiben leer (noch kein Leser). Ungültig ohne Register oder Befund.
+## `liniennetz`; Engpass-Felder aus [EngpassPaarSicht] von `engpass` (Kais, belegt, Kai-Last, `kais_noetig`,
+## Warteschlange mit Vorgehen, Stau, Umsteiger, Bremse), die Gründe in der Reihenfolge der Engpassliste
+## ([EngpassBesitzerSicht]), sonst aus Lage und Bremse (Kai zuerst, GDD Engpass Regel 13); Alterssicherung und Grenze der
+## Umsteiger aus den Regeldaten von Engpass. `wartend_fremd` ist `wartend_gesamt − wartend_welt − wartend_eigen`
+## (nicht unter 0). Klasse und Linie der wartenden Schiffe und die Ziele bleiben leer (noch keine Sicht mit
+## Wortlauten). Ungültig ohne Register oder Befund.
 static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Callable = Callable(),
 		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> Callable:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
 		return Callable()
 	var welt: WeltLeser = (befund as LadeBefund).regeln.welt
+	var er: EngpassRegeldaten = (befund as LadeBefund).engpass_regeldaten
 	return func(_snapshot: Snapshot, hafen: int) -> HafenPanel.Daten:
 		var d: HafenPanel.Daten = HafenPanel.Daten.new()
 		d.hafen = _name(welt, texte, WeltLeser.ART_HAFEN, hafen)
+		if er != null:
+			d.stau_dauer_s = er.stau_dauer_s
+			d.grenze_b = er.umstieg_grenze_teu
+		_engpass_eintragen(d, register.sicht(&"engpass") as EngpassRegisterLesesicht, besitzer, hafen)
 		var fracht: FrachtLesesicht = register.sicht(&"fracht") as FrachtLesesicht
 		if fracht != null:
 			d.jetzt = fracht.gueltig_ab_s
@@ -400,7 +411,41 @@ static func hafen_leser(register: LesesichtRegister, befund: Object, texte: Call
 				var ls: LiniennetzLesesicht.LinienSicht = netz.linie(l)
 				if ls != null and ls.besitzer == besitzer:
 					d.eigene_linie = true
+		d.wartend_fremd = maxi(d.wartend_gesamt - d.wartend_welt - d.wartend_eigen, 0)
 		return d
+
+
+# Engpass-Felder des Hafen-Panels aus der Paar-Sicht von (besitzer, hafen); ohne Sicht bleiben sie leer.
+static func _engpass_eintragen(d: HafenPanel.Daten, engpass: EngpassRegisterLesesicht, besitzer: int,
+		hafen: int) -> void:
+	if engpass == null:
+		return
+	var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, hafen)
+	if p == null:
+		return
+	d.kais = p.kais
+	d.belegt = p.belegt
+	d.kai_last_pm = p.kai_last_pm
+	d.kais_noetig = p.kais_noetig
+	d.stau = p.stau_seit != EngpassPaarSicht.KEINE
+	d.stau_seit = p.stau_seit if d.stau else 0
+	d.wartend_b = p.wartend_b
+	d.bremse_greift = p.bremse_greift
+	for q: int in p.warteschlange:
+		var w: HafenPanel.WarteSchiff = HafenPanel.WarteSchiff.new()
+		w.vorgehend = p.vorgehend.has(q)
+		d.warteschlange.append(w)
+	var b: EngpassBesitzerSicht = engpass.besitzer_sicht(besitzer)
+	if b != null:
+		for e: EngpassBesitzerSicht.Eintrag in b.engpaesse:
+			if e.hafen == hafen:
+				for g: EngpassBesitzerSicht.Grund in e.gruende:
+					d.gruende.append(HafenPanel.Grund.KAI if g == EngpassBesitzerSicht.Grund.KAI else HafenPanel.Grund.UMSTIEG)
+				return
+	if p.lage == EngpassPaarSicht.Lage.KAI_ENGPASS:
+		d.gruende.append(HafenPanel.Grund.KAI)
+	if p.bremse == EngpassPaarSicht.Bremse.GEBREMST:
+		d.gruende.append(HafenPanel.Grund.UMSTIEG)
 
 
 ## Leser der Infokarte `func(snapshot: Snapshot, linie: int) -> InfokarteFremdeLinie.Daten`: Hafennamen und Takt aus
@@ -423,6 +468,65 @@ static func fremde_linie_leser(register: LesesichtRegister, befund: Object, text
 		if schiffe != null:
 			d.schiffe = schiffe.schiffe_zugeteilt(linie)
 		return d
+
+
+## Quellen des Investieren-Blatts (Story 023 Teil E) aus den Lesesichten `investitionen` (Vorprüfung) und `engpass`
+## (geltende Kaizahl für `kai_kaufen`), den Regeldaten von Investitionen (Kaipreis) und den Weltdaten (Häfen einer
+## Region). Den Bestätigungsstreifen und „Nach dem Schiffskauf“ baut noch niemand: `streifen_zu` liefert `null`, ein Kauf
+## bleibt nach der Vorprüfung stehen. Gründe gehen über [param texte]. `null` ohne Register oder Befund.
+static func investieren_quellen(register: LesesichtRegister, befund: Object, texte: Callable,
+		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> InvestierenBlatt.Quellen:
+	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
+		return null
+	var lb: LadeBefund = befund as LadeBefund
+	var welt: WeltLeser = lb.regeln.welt
+	var kai_preis: int = lb.investitionen_regeldaten.kai_preis() if lb.investitionen_regeldaten != null else 0
+	var q: InvestierenBlatt.Quellen = InvestierenBlatt.Quellen.new()
+	q.vorpruefen = func(kommando: Kommando) -> StringName:
+		var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht
+		return ls.kauf_vorpruefen(besitzer, kommando) if ls != null else &""
+	q.kai_kommando = func(hafen: int) -> Kommando:
+		var engpass: EngpassRegisterLesesicht = register.sicht(&"engpass") as EngpassRegisterLesesicht
+		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, hafen) if engpass != null else null
+		var k: Kommando = Kommando.new()
+		k.besitzer = besitzer
+		k.art = Investitionen.ART_KAI_KAUFEN
+		k.nutzdaten = Investitionen.kai_nutzdaten(hafen, (p.kais if p != null else 0) + 1, kai_preis)
+		return k
+	q.region_kommando = func(region: int) -> Kommando:
+		var k: Kommando = Kommando.new()
+		k.besitzer = besitzer
+		k.art = Investitionen.ART_REGION_ERSCHLIESSEN
+		k.nutzdaten = {Investitionen.NUTZ_REGION: region}
+		return k
+	q.region_haefen = func(region: int) -> PackedInt64Array:
+		var r: PackedInt64Array = PackedInt64Array()
+		if welt != null:
+			for h: int in welt.haefen():
+				if welt.feld(WeltLeser.ART_HAFEN, h, &"region_id") == region:
+					r.append(h)
+		return r
+	q.streifen_zu = func(_kommando: Kommando) -> Bestaetigungsstreifen:
+		return null
+	q.schiffszahl_zu = func(_kauf: Kommando) -> Dictionary:
+		return {}
+	q.grund_text = func(grund: StringName) -> String:
+		return String(texte.call(grund)) if texte.is_valid() else String(grund)
+	return q
+
+
+## Hafen eines Brennpunkts `func(brennpunkt: int) -> int` für die Hafenwahl. Die Karte meldet einen Brennpunkt mit der
+## Kennung seines Hafens bzw. seiner Linie (wie [method Oberflaeche.brennpunkt_sheet_oeffnen]): steht in der aktuellen
+## Liste aus [param liste] ein Hafen-Brennpunkt mit dieser Kennung, ist sie der Hafen; sonst
+## [constant Hafenwahl.KEIN_HAFEN] (Brennpunkt an einer Linie oder keine Liste).
+static func brennpunkt_hafen_quelle(liste: Callable) -> Callable:
+	return func(brennpunkt: int) -> int:
+		if not liste.is_valid():
+			return Hafenwahl.KEIN_HAFEN
+		for bp: Brennpunkt in (liste.call(null) as BrennpunktListe).eintraege:
+			if bp.hafen != 0 and bp.hafen == brennpunkt:
+				return bp.hafen
+		return Hafenwahl.KEIN_HAFEN
 
 
 ## Gründe-Quelle `func(grund: StringName) -> String` mit den Sätzen von Schiffe und Reisen

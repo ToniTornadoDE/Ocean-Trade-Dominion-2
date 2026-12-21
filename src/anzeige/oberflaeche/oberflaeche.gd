@@ -174,9 +174,17 @@ var _kandidaten_quelle: Callable = Callable()
 var _massnahmen_je_bp: int = 0
 var _bp_sheet: BrennpunktSheet = null
 var _bp_getippt: Brennpunkt = null
+# Investieren-Zweig (Story 023 Teil E, EO Story 011): das Blatt mit seiner Hafenwahl, sobald der Host Quellen setzt.
+var _investieren: InvestierenBlatt = null
 
 
 func _ready() -> void:
+	# Die Karte wertet Tipps nur in ihrer Fläche aus (MOUSE_FILTER_STOP): die volle Wurzel lässt Eingaben durch, nur die
+	# sichtbaren Flächen (Leiste, Sheet, Band) fangen sie. Der Querformat-Hinweis deckt bewusst ab und bleibt STOP.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_leiste.mouse_filter = Control.MOUSE_FILTER_STOP
+	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hinweisband.mouse_filter = Control.MOUSE_FILTER_STOP
 	_sperre.bereich_anmelden(_leiste)
 	_sperre.bereich_anmelden(_hinweisband)
 	_sperre.bereich_anmelden(_sheet)
@@ -335,6 +343,44 @@ func ebene_aufsetzen(sheet: Sheet) -> void:
 		return
 	_unterablauf_beenden(_stapel.oben())
 	_melden(_stapel.aufsetzen(sheet))
+
+
+## Ersetzt die oberste Ebene durch [param sheet] (Regel 5, „ersetzt Ebene 2“, etwa „Nach dem Schiffskauf“) und meldet die
+## Oberkante. Ohne offene Ebene öffnet es [param sheet] als Ebene 1. Bei gesperrter Eingabe wirkungslos.
+func ebene_ersetzen(sheet: Sheet) -> void:
+	if _sperre.alles_gesperrt() or _stapel == null or sheet == null:
+		return
+	if not _stapel.leer():
+		_unterablauf_beenden(_stapel.oben())
+	_melden(_stapel.ersetzen(sheet))
+
+
+## Übergibt die Quellen des Investieren-Blatts (Story 023 Teil E, EO Story 011): [param quellen] sind die Fabriken von
+## Investitionen und Schiffe, [param texte] löst die Satzschlüssel der Hafenwahl auf (`func(schluessel) -> String`),
+## [param brennpunkt_hafen] liefert zum Brennpunkt seinen Hafen oder [constant Hafenwahl.KEIN_HAFEN]
+## (`func(brennpunkt: int) -> int`). Die Hafenwahl ruft die Karte mit Form und Hohl-Liste ([method Karte.hafenwahl]).
+## Nach [method einrichten] zu rufen; ohne Aufruf öffnet „Investieren“ eine leere Hülle wie bisher.
+func investieren_quellen_setzen(quellen: InvestierenBlatt.Quellen, texte: Callable, brennpunkt_hafen: Callable) -> void:
+	if quellen == null:
+		_investieren = null
+		return
+	var karte: Karte = _karte
+	var ruf: Callable = func(form: StringName, folge: PackedInt64Array, hohl: PackedInt64Array) -> void:
+		if karte == null:
+			return
+		if form == Hafenwahl.FORM_KEINE:
+			karte.hafenwahl(PackedInt64Array())
+		else:
+			karte.hafenwahl(hohl if form == Hafenwahl.FORM_NUR_ZEIGEN else folge, form, hohl)
+	var w: InvestierenBlatt.Wurzel = InvestierenBlatt.Wurzel.aus_oberflaeche(self)
+	w.ersetzen = ebene_ersetzen
+	_investieren = InvestierenBlatt.new(w, quellen, Hafenwahl.new(ruf, texte, brennpunkt_hafen),
+			PrognoseSteuerung.new(_prognose, 1))
+
+
+## Das Investieren-Blatt, sobald [method investieren_quellen_setzen] Quellen gesetzt hat; sonst `null`.
+func investieren_blatt() -> InvestierenBlatt:
+	return _investieren
 
 
 ## Tipp auf „‹ Zurück“: beendet einen Unterablauf der Ebene 2 ohne Kauf und zeigt die Ebene darunter (Regel 5).
@@ -605,6 +651,11 @@ func _auf_treffer(art: StringName, kennungen: PackedInt64Array, _bildpunkt: Vect
 		_folge_oeffnen(_folge.abkuerzen(_stichtag(), _offene()))
 		return
 	var oben: Sheet = _stapel.oben()
+	if _investieren != null and _investieren.nimmt_treffer():
+		# Regel 19: in der Hafenwahl gehen Hafen- und Brennpunkt-Treffer an das Blatt; nichts schließt oder ersetzt.
+		if art == TREFFER_HAFEN or art == TREFFER_BRENNPUNKT:
+			_investieren.treffer(art, kennungen)
+		return
 	if oben != null and oben.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
 		return
 	if art == TREFFER_LEER:
@@ -659,7 +710,11 @@ func _unterablauf_beenden(sheet: Sheet) -> void:
 	if sheet == null or sheet.unterablauf == Sheet.UNTERABLAUF_KEINER:
 		return
 	if sheet.unterablauf == Sheet.UNTERABLAUF_HAFENWAHL:
-		_karte.hafenwahl(PackedInt64Array())
+		if _investieren != null and is_same(sheet, _investieren.sheet()) and _investieren.nimmt_treffer():
+			# Die Hafenwahl endet selbst und ruft die Karte mit leerer Folge.
+			_investieren.abbrechen()
+		else:
+			_karte.hafenwahl(PackedInt64Array())
 	elif sheet.unterablauf == Sheet.UNTERABLAUF_BESTAETIGUNG and sheet.streifen != null:
 		sheet.streifen.abbrechen()
 	sheet.unterablauf = Sheet.UNTERABLAUF_KEINER
@@ -827,6 +882,10 @@ func _kontor_eintrag(eintrag: StringName) -> void:
 		Kontor.EINTRAG_GRUNDSAETZE:
 			if _grundsaetze_werte != null and _grundsaetze_zeile_h > 0.0:
 				_grundsaetze_oeffnen()
+				return
+		Kontor.EINTRAG_INVESTIEREN:
+			if _investieren != null:
+				_investieren.oeffnen()
 				return
 	Kontor.an_oberflaeche(self, eintrag)
 
