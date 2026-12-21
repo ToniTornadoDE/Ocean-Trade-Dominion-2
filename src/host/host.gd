@@ -585,6 +585,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	_prognose_quelle_bauen(e, eingaben)
 	_lader_bauen(e, eingaben, tag.call(TAG_WEB))
 	verdrahten(e.kern, e.scheiben)
+	_sichten_anmelden(e)
 	if eingaben.systeme_starten:
 		HostStart.starten(e, HostSysteme.bauen(e.befund, e.einstellungen, unicode, e.darstellung.hausfarben()), e.befund.regeln.welt, eingaben.fehler_senke)
 		_ki_port_binden(e)
@@ -598,6 +599,24 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 # KI Story 006: Die KI-Reederei sendet im Hauptverlauf über den Kommando-Port des Kerns (ADR-0005 §7). Der Kern baut
 # seinen Dienst bei Gründung und Laden neu; die KI holt den Port darum je Zug über die Methode des Kerns (ein
 # Methoden-Callable hält nur die Objekt-ID, kein Zyklus). Ohne System `ki` geschieht nichts.
+## Die Zustandsschlüssel, deren Lesesichten jeder Snapshot der Darstellung trägt ([method Snapshot.sicht],
+## simulationskern/073): die Vereinigung der Listen aller Verbraucher, ohne Doppel. Zeitraffer: `wirtschaft`
+## ([constant Besuchsgrenze.SICHT_WIRTSCHAFT]); Karte: `identitaet` (bis `Karte.benoetigte_sichten` committet ist).
+static func sichten_der_darstellung() -> Array[StringName]:
+	var liste: Array[StringName] = []
+	for schluessel: StringName in [&"identitaet", Besuchsgrenze.SICHT_WIRTSCHAFT]:
+		if not liste.has(schluessel):
+			liste.append(schluessel)
+	return liste
+
+
+## Meldet [method sichten_der_darstellung] genau einmal je Start am Kern an. Kein Verbraucher ruft
+## `LesesichtPort.sichten_anmelden` selbst; die Anmeldung hängt am Kern und gilt nach dem Laden weiter.
+func _sichten_anmelden(e: Ergebnis) -> void:
+	if e.kern != null:
+		e.kern.lesesicht_port().sichten_anmelden(sichten_der_darstellung())
+
+
 func _ki_port_binden(e: Ergebnis) -> void:
 	if e.kern == null:
 		return

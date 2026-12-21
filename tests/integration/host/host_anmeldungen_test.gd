@@ -266,3 +266,9 @@ func test_ac_b3_teil_drosselung_wird_beim_start_gesetzt() -> void:
 func test_ohne_drossel_werte_keine_drosselung() -> void:
 	var ergebnis: Host.Ergebnis = _host().starten(_eingaben())
 	assert_object(ergebnis.drosselung).is_null()
+
+
+# simulationskern/073: Der Start meldet die Sichten der Darstellung genau einmal am Kern an.
+func test_start_meldet_die_sichten_der_darstellung_am_kern_an() -> void:
+	var e: Host.Ergebnis = _host().starten(_eingaben())
+	assert_array(e.kern._sichten_angemeldet).contains_exactly_in_any_order(Host.sichten_der_darstellung())

@@ -55,3 +55,11 @@ func test_web_anmeldung_meldet_logbuch_beim_spielstand_an() -> void:
 	var e: Host.Ergebnis = paar[0]
 	_host()._anmelden(e, paar[1], true)
 	assert_bool(e.spielstand._quellen.has(&"logbuch")).is_true()
+
+
+# simulationskern/073: Der Host meldet die Sichten der Darstellung einmal zentral an; Snapshots tragen dann `wirtschaft`.
+func test_sichten_der_darstellung_vereinigen_karte_und_zeitraffer_ohne_doppel() -> void:
+	var liste: Array[StringName] = Host.sichten_der_darstellung()
+	assert_bool(liste.has(&"identitaet")).is_true()
+	assert_bool(liste.has(&"wirtschaft")).is_true()
+	assert_int(liste.size()).is_equal(2)
