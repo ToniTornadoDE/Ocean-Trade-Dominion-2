@@ -270,6 +270,8 @@ class Ergebnis extends RefCounted:
 	var laden_gestartet: bool = false
 	## Ladeweg über die [SpeicherBruecke] (einstieg/002); `null`, wenn der Speicher keine Brücke ist.
 	var lader: HostLaden = null
+	## Test-Messung des Starts (messung/007); `null` ohne [member Eingaben.systeme_starten] oder mit eigener Quelle.
+	var messung: HostMessung = null
 	## Karte des Starts (karte/001); `null` ohne [member Eingaben.systeme_starten].
 	var karte: Karte = null
 	## Anschluss der Entscheidungs-Oberfläche (EO Story 023); `null` ohne [member Eingaben.systeme_starten].
@@ -578,6 +580,7 @@ func starten(eingaben: Eingaben) -> Ergebnis:
 	if eingaben.gruendung != null:
 		eingaben.gruendung.binden(e.adapter, e.uhr)
 		e.gruendung = eingaben.gruendung
+	_messung_bauen(e, eingaben)
 	_anmelden(e, eingaben, tag.call(TAG_WEB))
 	_prognose_quelle_bauen(e, eingaben)
 	_lader_bauen(e, eingaben, tag.call(TAG_WEB))
@@ -884,6 +887,7 @@ func sichtbarkeit_gewechselt(sichtbar: bool) -> void:
 		_zeit.wechsel_melden()
 	if _kern != null:
 		_kern.sichtbarkeit_setzen(sichtbar)
+		_messung_bild()
 
 
 ## Setzt Zähler und Spielstand der Fristmessung (Story 014). Ohne Zähler meldet der Host keine Zeit.
@@ -906,6 +910,7 @@ func _process(_delta: float) -> void:
 	# Platz für Story 016: Drossel-Fenster.
 	_luecke_und_fristen()
 	_kern_scheibe()
+	_messung_bild()
 	_einstieg_anzeigeart_melden()
 	_einstieg_live_melden()
 	_takt_anwenden()
@@ -1076,6 +1081,8 @@ func _lader_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 		quellen[eingaben.einstieg_quelle.schluessel()] = eingaben.einstieg_quelle
 	if web and eingaben.logbuch_quelle != null:
 		quellen[eingaben.logbuch_quelle.schluessel()] = eingaben.logbuch_quelle
+	if eingaben.messung_quelle != null:
+		quellen[eingaben.messung_quelle.schluessel()] = eingaben.messung_quelle
 	if eingaben.prognose_quelle != null:
 		quellen[eingaben.prognose_quelle.schluessel()] = eingaben.prognose_quelle
 	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen)
@@ -1103,6 +1110,27 @@ func _prognose_quelle_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
 	if quelle != null and eingaben.speicher is SpeicherBruecke:
 		(eingaben.speicher as SpeicherBruecke).verwaltung_quelle_setzen(
 				func() -> Dictionary: return {"prognose": quelle.verwaltungs_eintrag()})
+
+
+## Baut die Test-Messung aus den Klasse-B-Einstellungen, wenn die Eingaben keine Quelle mitbringen und die Systeme starten
+## (messung/007): Quelle für Anmeldung und Ladeweg, Besuchssatz bei Live nach einer bestätigten neuen Welt.
+func _messung_bauen(e: Ergebnis, eingaben: Eingaben) -> void:
+	if not eingaben.systeme_starten or eingaben.messung_quelle != null or e.befund == null \
+			or e.befund.messung_einstellungen == null:
+		return
+	e.messung = HostMessung.fuer_host(e.befund.messung_einstellungen, e.uhr, HostEingaenge.new(), e.kern, eingaben.nachweis)
+	eingaben.messung_quelle = e.messung.quelle()
+	if e.gruendung != null:
+		var messung: HostMessung = e.messung
+		e.gruendung.welt_angelegt.connect(func(_id: int, ergebnis: StringName) -> void:
+			if ergebnis == &"ok":
+				messung.welt_angelegt())
+
+
+## Kern-Status und Nachweis-Lesesicht an die Test-Messung, nach jedem Bild und jedem Sichtbarkeitswechsel (messung/007).
+func _messung_bild() -> void:
+	if _start_ergebnis != null and _start_ergebnis.messung != null:
+		_start_ergebnis.messung.host_bild()
 
 
 ## Meldet die Quellen und den Nachweis vor dem Laden an. Anmeldefehler des Spielstands lassen den Start scheitern.
