@@ -1,7 +1,7 @@
 # Story 002: Gezeigte Zeit, Halt des Läufers und Warte-Hinweis
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -60,8 +60,8 @@ Die Lauf-Uhr `e_ms` wächst je Bild um die Bildzeit, und `t_lauf` folgt F2. Lieg
 
 ## Files
 
-- `src/anzeige/zeitraffer/lauf_uhr.gd` (neu)
-- `tests/unit/zeitraffer/lauf_uhr_test.gd` (neu, mit `Fake-Kern` als Testdouble)
+- `src/anzeige/zeitraffer/lauf_uhr.gd`
+- `tests/unit/zeitraffer/lauf_uhr_test.gd`
 
 ---
 
@@ -77,7 +77,7 @@ Die Lauf-Uhr `e_ms` wächst je Bild um die Bildzeit, und `t_lauf` folgt F2. Lieg
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/lauf_uhr_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -85,3 +85,18 @@ Die Lauf-Uhr `e_ms` wächst je Bild um die Bildzeit, und `t_lauf` folgt F2. Lieg
 
 - Depends on: `production/epics/zeitraffer/story-001-regeldaten-laufdauer-und-zeitraffer-us.md`
 - Unlocks: `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`, `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 2/2 passing (AC-5, AC-7)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/lauf_uhr_test.gd (8 Fälle, grün)
+**Run result**: N/A — Zeitrechnung ohne eigenen Bildschirm; Läufer und Hinweis werden mit Story 011 sichtbar
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Wanduhr und t_fertig als injizierte Callables (Vorbild HostSichtbareZeit), ohne gültige Uhr Time.get_ticks_msec (lauf_uhr.gd _init) · kept 2026-12-21
+- Bildzeit aus der Differenz zweier Uhrstände statt delta, negative Differenz zählt 0 (lauf_uhr.gd bild) · kept 2026-12-21
+- Prüfung vor dem Schritt: das Bild über t_fertig hinaus wächst noch einmal, danach steht der Läufer genau auf t_fertig (lauf_uhr.gd bild) · kept 2026-12-21
+- Warte-Hinweis zählt Wanduhr-ms wie die Story; ob sichtbare Zeit wie im Einstieg gelten soll, ist offen (lauf_uhr.gd bild) · kept 2026-12-21
+- Lauf und Warten als bool wartet(), keine eigene Übergangstabelle (Zustände liegen in Story 004) · kept 2026-12-21
