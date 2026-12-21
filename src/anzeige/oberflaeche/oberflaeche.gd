@@ -168,6 +168,12 @@ var _schiff_leser: Callable = Callable()
 var _hafen_leser: Callable = Callable()
 var _fremde_leser: Callable = Callable()
 var _bp_liste: EoBrennpunktliste = null
+# Brennpunkt-Sheet (Story 023 Teil C): Kandidaten-Quelle `func(brennpunkt: Brennpunkt) -> Array[Kommando]`, Zahl der
+# Felder, offene Logik und der aus der Liste getippte Brennpunkt (eindeutige Abbildung, siehe [method _brennpunkt_zu]).
+var _kandidaten_quelle: Callable = Callable()
+var _massnahmen_je_bp: int = 0
+var _bp_sheet: BrennpunktSheet = null
+var _bp_getippt: Brennpunkt = null
 
 
 func _ready() -> void:
@@ -856,6 +862,11 @@ func _inhalt_abgleichen() -> void:
 	if _bp_liste != null and (oben == null or oben.art != BRENNPUNKTLISTE):
 		_bp_liste.schliessen()
 		_bp_liste = null
+	if _bp_sheet != null:
+		# Verlässt das Sheet die Oberkante (Schließen, Ersetzen, „Hafen ansehen“ als Ebene 2), wird der Lauf verworfen;
+		# kehrt es nach oben zurück, wird es neu geöffnet.
+		_bp_sheet.schliessen()
+		_bp_sheet = null
 	if oben == null:
 		return
 	if _karte_zweig_inhalt(oben):
@@ -979,6 +990,9 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 	var kennung: int = oben.kennungen[0] if not oben.kennungen.is_empty() else 0
 	var knoten: Control = null
 	match oben.art:
+		BRENNPUNKT:
+			_bp_sheet_bauen(oben, kennung)
+			return true
 		BRENNPUNKTLISTE:
 			if _liste_quelle.is_valid():
 				_bp_liste = EoBrennpunktliste.new(_liste_quelle, _texte)
@@ -1048,7 +1062,10 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 		b.name = "Eintrag%d" % i
 		b.text = _texte.call(StringName("bm_art_%d" % bp.art)) if _texte.is_valid() else str(bp.art)
 		var ziel: int = bp.hafen if bp.hafen != 0 else bp.linie
-		b.pressed.connect(func() -> void: brennpunkt_sheet_oeffnen(ziel))
+		var gewaehlt: Brennpunkt = bp
+		b.pressed.connect(func() -> void:
+			_bp_getippt = gewaehlt
+			brennpunkt_sheet_oeffnen(ziel))
 		kasten.add_child(b)
 		i += 1
 	if _bp_liste.weitere() > 0:
@@ -1056,3 +1073,66 @@ func _bp_liste_zeichnen(kasten: VBoxContainer) -> void:
 		w.name = "Weitere"
 		w.text = _bp_liste.weitere_text()
 		kasten.add_child(w)
+
+
+## Übergibt die Quellen des Brennpunkt-Sheets (Story 023 Teil C): [param kandidaten] ist
+## `func(brennpunkt: Brennpunkt) -> Array[Kommando]` (Lesesicht von Brennpunkte und Maßnahmen,
+## [method BrennpunkteLesesicht.kandidaten]); [param massnahmen_je_brennpunkt] die Zahl der Felder aus den Regeldaten.
+## Ohne gültige Kandidaten-Quelle oder Brennpunktliste ([method karte_zweig_quellen_setzen]) bleibt das Sheet leer.
+func brennpunkt_quellen_setzen(kandidaten: Callable, massnahmen_je_brennpunkt: int) -> void:
+	_kandidaten_quelle = kandidaten
+	_massnahmen_je_bp = massnahmen_je_brennpunkt
+
+
+## Die Logik des offenen Brennpunkt-Sheets; `null`, wenn es nicht oben liegt.
+func brennpunkt_sheet() -> BrennpunktSheet:
+	return _bp_sheet
+
+
+# Baut Logik und Zeichenknoten des Brennpunkt-Sheets für [param oben] mit der Treffer-Kennung [param kennung].
+func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
+	if not _liste_quelle.is_valid() or not _kandidaten_quelle.is_valid() or _zeile_werte == null:
+		return
+	var s: Snapshot = _snapshot if _snapshot != null else (_lesesicht.snapshot() if _lesesicht != null else null)
+	if s == null:
+		return
+	var bp: Brennpunkt = _brennpunkt_zu(kennung, s)
+	_bp_getippt = null
+	if bp == null:
+		return
+	var kandidaten: Array[Kommando] = []
+	kandidaten.assign(_kandidaten_quelle.call(bp))
+	var n: int = _massnahmen_je_bp if _massnahmen_je_bp > 0 else kandidaten.size()
+	_bp_sheet = BrennpunktSheet.new(kommando_weg(oben), PrognoseSteuerung.new(_prognose, n),
+			PrognoseZeile.new(_zeile_werte), _liste_quelle, _texte)
+	_bp_sheet.massnahme_angenommen.connect(func(_k: Kommando) -> void:
+		if _bp_liste != null:
+			_bp_liste.massnahme_angenommen(_snapshot if _snapshot != null else _lesesicht.snapshot()))
+	_bp_sheet.oeffnen(s, bp, kandidaten, _zeit_ms.call())
+	var ls: LesesichtPort = _lesesicht
+	var prognose: Callable = func(snap: Snapshot) -> PrognoseLesesicht:
+		return ls.prognose_lesen(snap) as PrognoseLesesicht if ls != null else null
+	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
+	k.hafen_ansehen.connect(func(hafen: int) -> void: ebene_aufsetzen(Sheet.new(HAFEN, PackedInt64Array([hafen]))))
+	_sheet.add_child(k)
+	_inhalt_knoten = k
+	k.aktualisieren(s)
+
+
+# Abbildung Treffer-Kennung → [Brennpunkt]. Die Karte meldet bei `brennpunkt` die Kennung eines Hafens oder einer Linie
+# (Karte, Doc zu `TREFFER_BRENNPUNKT`); die Liste trägt je Ort mehrere Arten. Kam der Tipp aus der Brennpunktliste,
+# gilt genau der getippte Eintrag, solange sein Ziel zur Kennung passt. Sonst gilt der erste Eintrag der Liste (höchster
+# Rang, Brennpunkte Regel 7) mit diesem Hafen, danach der erste ohne Hafen mit dieser Linie. `null`, wenn keiner passt.
+func _brennpunkt_zu(kennung: int, s: Snapshot) -> Brennpunkt:
+	if _bp_getippt != null and (_bp_getippt.hafen if _bp_getippt.hafen != 0 else _bp_getippt.linie) == kennung:
+		return _bp_getippt
+	var liste: BrennpunktListe = _liste_quelle.call(s)
+	if liste == null:
+		return null
+	for bp: Brennpunkt in liste.eintraege:
+		if bp.hafen != 0 and bp.hafen == kennung:
+			return bp
+	for bp: Brennpunkt in liste.eintraege:
+		if bp.hafen == 0 and bp.linie == kennung:
+			return bp
+	return null

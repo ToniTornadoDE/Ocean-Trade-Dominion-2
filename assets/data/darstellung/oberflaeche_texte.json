@@ -6,6 +6,25 @@
 		"eo_leiste_nah": "Nah",
 		"eo_leiste_welt": "Welt",
 		"eo_querformat_hinweis": "Ocean Trade Dominion läuft im Hochformat. Bitte das Gerät drehen.",
-		"bm_nicht_live": "Netz holt auf"
+		"bm_nicht_live": "Netz holt auf",
+		"bm_titel_liste": "Brennpunkte",
+		"bm_weitere": "und {n} weitere",
+		"bm_gesetzt": "Maßnahme gesetzt",
+		"bm_keine_massnahme": "Hier hilft gerade keine Maßnahme.",
+		"bm_geloest": "Hier klemmt nichts mehr.",
+		"bm_alles_bearbeitet": "Alles bearbeitet. Das Netz läuft.",
+		"bm_bestaetigen": "Maßnahme bestätigen",
+		"bm_sichern": "Wird gesichert",
+		"bm_ohne_nachweis": "Ohne eigenen Nachweis: In diesem Fenster laufen schon {n} Maßnahmen.",
+		"bm_kein_schiff": "Kein freies Schiff",
+		"bm_art_frachtberg": "Frachtberg",
+		"bm_art_hinkt": "Hinkt",
+		"bm_art_unterbesetzt": "Unterbesetzt",
+		"bm_art_leer": "Fährt fast leer",
+		"bm_art_0": "Engpass",
+		"bm_art_1": "Frachtberg",
+		"bm_art_2": "Linie aus dem Takt",
+		"bm_art_3": "Fährt fast leer",
+		"eo_hafen_ansehen": "Hafen ansehen"
 	}
 }

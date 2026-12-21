@@ -127,3 +127,19 @@ func test_host_oberflaeche_karte_zweig_eingehaengt() -> void:
 	assert_str(o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKTLISTE)
 	assert_object(o.brennpunktliste()).is_not_null()
 	host.queue_free()
+
+
+func test_host_oberflaeche_brennpunkt_sheet_eingehaengt() -> void:
+	var host: Host = load(HOST_SZENE).instantiate()
+	host.eingaben_anpassen = _anpassen
+	add_child(host)
+	var o: Oberflaeche = host.start_ergebnis().oberflaeche.oberflaeche
+	var karte: Karte = host.start_ergebnis().karte
+	karte.treffer.emit(Oberflaeche.TREFFER_BRENNPUNKT, PackedInt64Array([1]), Vector2.ZERO)
+	assert_str(o.offene_oberflaeche()).is_equal(Oberflaeche.BRENNPUNKT)
+	assert_bool(o.inhalt_knoten() == null or o.inhalt_knoten() is EoBrennpunktSheetKnoten).is_true()
+	host.queue_free()
+
+
+func test_host_oberflaeche_kandidaten_quelle_ohne_befund_ist_ungueltig() -> void:
+	assert_bool(HostOberflaeche.kandidaten_quelle(null, null, null).is_valid()).is_false()

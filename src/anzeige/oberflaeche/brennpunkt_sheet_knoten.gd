@@ -1,0 +1,101 @@
+## Zeichenknoten des Brennpunkt-Sheets (EO Story 023 Teil C; GDD Entscheidungs-Oberfläche Regeln 8 und 10, Edge Cases).
+##
+## Einfacher Knoten über der Logik [BrennpunktSheet]: Hinweiszeile („Hier klemmt nichts mehr.“), bei einem Brennpunkt
+## mit Hafen der Listeneintrag „Hafen ansehen“ direkt über dem ersten Feld (Regel 8), je Maßnahme ein Feld mit Zeile 1
+## Name und Zeile 2 Prognose-Inhalt ([PrognoseZeile.Inhalt]) und der Primärknopf („Maßnahme bestätigen“). Der Knoten
+## besitzt keinen Zustand: Er reicht Tipps an das Sheet und zeichnet, was dessen Abfragen liefern. Die Wurzel ruft
+## [method aktualisieren] je Bild.
+class_name EoBrennpunktSheetKnoten
+extends VBoxContainer
+
+## Sprachschlüssel des Listeneintrags „Hafen ansehen“ (GDD Entscheidungs-Oberfläche Regel 8).
+const S_HAFEN_ANSEHEN: StringName = &"eo_hafen_ansehen"
+
+## „Hafen ansehen“ wurde getippt; [param hafen] ist die Kennung des Hafens des Brennpunkts.
+signal hafen_ansehen(hafen: int)
+
+var _sheet: BrennpunktSheet
+var _prognose: Callable
+var _zeit_ms: Callable
+var _texte: Callable
+var _hinweis: Label
+var _hafen: Button = null
+var _felder: Array[Button] = []
+var _knopf: Button
+var _snapshot: Snapshot = null
+
+
+## [param sheet]: geöffnete Logik. [param prognose]: `func(snapshot: Snapshot) -> PrognoseLesesicht` (darf `null`
+## liefern). [param zeit_ms]: `func() -> int`. [param texte]: `func(schluessel: StringName) -> String`.
+func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte: Callable) -> void:
+	name = "BrennpunktSheet"
+	_sheet = sheet
+	_prognose = prognose
+	_zeit_ms = zeit_ms
+	_texte = texte
+	_hinweis = Label.new()
+	_hinweis.name = "Hinweis"
+	add_child(_hinweis)
+	var bp: Brennpunkt = sheet.brennpunkt()
+	if bp != null and bp.hafen != 0:
+		_hafen = Button.new()
+		_hafen.name = "HafenAnsehen"
+		_hafen.text = String(texte.call(S_HAFEN_ANSEHEN)) if texte.is_valid() else String(S_HAFEN_ANSEHEN)
+		var h: int = bp.hafen
+		_hafen.pressed.connect(func() -> void: hafen_ansehen.emit(h))
+		add_child(_hafen)
+	for i: int in sheet.feld_zahl():
+		var f := Button.new()
+		f.name = "Feld%d" % i
+		f.pressed.connect(_feld_getippt.bind(i))
+		add_child(f)
+		_felder.append(f)
+	_knopf = Button.new()
+	_knopf.name = "Bestaetigen"
+	_knopf.pressed.connect(_bestaetigen)
+	add_child(_knopf)
+	sheet.geaendert.connect(zeichnen)
+
+
+## Neuer Snapshot [param snapshot] (je Bild): reicht ihn mit der Zeit an das Sheet und zeichnet neu.
+func aktualisieren(snapshot: Snapshot) -> void:
+	_snapshot = snapshot
+	var jetzt: int = _zeit_ms.call()
+	if snapshot != null:
+		_sheet.snapshot(snapshot, jetzt)
+	_sheet.aktualisieren(jetzt)
+	zeichnen()
+
+
+## Zeichnet Hinweis, Felder (Name und Prognose-Zeile), „Hafen ansehen“ und den Primärknopf aus dem Sheet.
+func zeichnen() -> void:
+	var jetzt: int = _zeit_ms.call()
+	var sicht: PrognoseLesesicht = null
+	if _prognose.is_valid() and _snapshot != null:
+		sicht = _prognose.call(_snapshot) as PrognoseLesesicht
+	_hinweis.text = _sheet.hinweis_text()
+	_hinweis.visible = _sheet.geloest()
+	if _hafen != null:
+		_hafen.disabled = _sheet.verweise_gesperrt()
+	for i: int in _felder.size():
+		var zeile2: String = _sheet.prognose_inhalt(i, sicht, jetzt).text
+		_felder[i].text = _sheet.feld_text(i) + ("\n" + zeile2 if zeile2 != "" else "")
+		_felder[i].disabled = _sheet.feld_gesperrt(i) or _sheet.geloest()
+		_felder[i].button_pressed = _sheet.gewaehlt(i)
+	_knopf.text = _sheet.knopf_text()
+	_knopf.disabled = _sheet.knopf() != KommandoWeg.Knopf.FREI
+
+
+## Das Logikobjekt dieses Knotens.
+func sheet() -> BrennpunktSheet:
+	return _sheet
+
+
+func _feld_getippt(index: int) -> void:
+	_sheet.tippen(index)
+	zeichnen()
+
+
+func _bestaetigen() -> void:
+	_sheet.bestaetigen(_zeit_ms.call())
+	zeichnen()

@@ -166,6 +166,10 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			_zeile_werte)
 	# Leser für Schiffs-Panel, Hafen-Panel und Infokarte fehlen noch (Story 023 Teil B, offen).
 	oberflaeche.karte_zweig_quellen_setzen(liste, linien_leser(register, _befund), Callable(), Callable(), Callable())
+	var je_bp: int = 0
+	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
+		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
+	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, kern.kommando_dienst()), je_bp)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
 	var hausfarbe: Callable = func() -> String:
@@ -275,3 +279,19 @@ static func linien_leser(register: LesesichtRegister, befund: Object) -> Callabl
 		d.aktuell = sichten.schiffe_zugeteilt(linie)
 		d.bedarf = sichten.schiffe_bedarf(linie)
 		return d
+
+
+## Kandidaten des Brennpunkt-Sheets `func(brennpunkt: Brennpunkt) -> Array[Kommando]` über
+## [method BrennpunkteLesesicht.kandidaten] mit den Katalog-Sichten der Brennpunkte-Adapter, den Regeln aus
+## [param befund] und [param kommandos] (wirkungsfreies Prüfen). Ungültig ohne Register, Befund oder Regeln.
+static func kandidaten_quelle(register: LesesichtRegister, befund: Object, kommandos: KommandoPort) -> Callable:
+	if register == null or not (befund is LadeBefund) or kommandos == null:
+		return Callable()
+	var lb: LadeBefund = befund as LadeBefund
+	var a: HostBrennpunkte.Adapter = HostBrennpunkte.bauen(register, lb)
+	if a == null or lb.brennpunkte_regeln == null:
+		return Callable()
+	var regeln: BrennpunkteRegeln = lb.brennpunkte_regeln
+	var sichten: BrennpunktKatalogSichten = a.sichten
+	return func(brennpunkt: Brennpunkt) -> Array[Kommando]:
+		return BrennpunkteLesesicht.kandidaten(brennpunkt, sichten, regeln, kommandos)
