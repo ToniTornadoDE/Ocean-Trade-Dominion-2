@@ -1,7 +1,7 @@
 # Story 004: Besuchsbeginn und Zustandsmaschine
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M (etwa 1 Tag)
@@ -65,8 +65,11 @@ Die Story baut die Zustandsmaschine Ruhe → Lauf / Warten / Aufholen / Einsetze
 
 ## Files
 
-- `src/anzeige/zeitraffer/zeitraffer_zustand.gd` (neu)
-- `tests/unit/zeitraffer/zeitraffer_zustand_test.gd` (neu)
+- `src/anzeige/zeitraffer/zeitraffer_zustand.gd`
+- `tests/unit/zeitraffer/zeitraffer_zustand_test.gd`
+- `tests/unit/zeitraffer/doubles/zr_zustand_kern_double.gd`
+- `src/kern/kern.gd (KernStatus.oeffnen_seit beim Öffnen setzen, beim Verstecken -1)`
+- `tests/integration/simulationskern/simulationskern_kern_besuch_fenster_test.gd (Fall test_zeitraffer004_…)`
 
 ---
 
@@ -82,7 +85,7 @@ Die Story baut die Zustandsmaschine Ruhe → Lauf / Warten / Aufholen / Einsetze
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/zeitraffer_zustand_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -90,3 +93,21 @@ Die Story baut die Zustandsmaschine Ruhe → Lauf / Warten / Aufholen / Einsetze
 
 - Depends on: `production/epics/zeitraffer/story-001-regeldaten-laufdauer-und-zeitraffer-us.md`
 - Unlocks: `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`, `production/epics/zeitraffer/story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md`, `production/epics/zeitraffer/story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (AC-1, AC-2, AC-32)
+**Deviations**: Kern-Ergänzung `KernStatus.oeffnen_seit` in `src/kern/kern.gd` außerhalb des Story-Umfangs (Platzhalter war nie gesetzt; Kern laut Koordinator frei, mit Test); /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/zeitraffer_zustand_test.gd (25 Fälle, grün); Kern-Fall in tests/integration/simulationskern/simulationskern_kern_besuch_fenster_test.gd (grün, ohne die Kern-Zeile nachweislich rot); Simulationskern-Suiten 920 Fälle grün
+**Run result**: N/A — Zustandsmaschine ohne eigenen Bildschirm; sichtbar ab Story 011 und 014
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Kern-Ergänzung außerhalb des Story-Umfangs: KernStatus.oeffnen_seit war ein nie gesetzter Platzhalter; der Kern setzt es jetzt beim Öffnen aus Pausiert und nach dem Laden auf die Uhrsekunde und beim Verstecken auf -1 (src/kern/kern.gd), sonst bliebe der Zeitraffer im Spiel immer in Ruhe · kept 2026-12-21
+- abw_s = Uhr − snapshot.spielzeit_s im ersten Bild, das das Öffnen sieht; zielzeit_s = max(Spielzeit, Uhr); Uhr als injizierter UhrPort (zeitraffer_zustand.gd _oeffnen_auswerten). Risiko: rechnet der Kern vor diesem Bild schon nach, ist abw_s zu klein — der Kern rechnet bis zur Bestätigung der Zielzeit nicht · kept 2026-12-21
+- Öffnen bei Kern in Laden wird aufgeschoben und nach dem Laden ausgewertet (oeffnen_wartet()) · kept 2026-12-21
+- Der besitzende Knoten reicht den Snapshot in bild() herein; die Maschine ruft snapshot() nie selbst · kept 2026-12-21
+- Neues Öffnen wirkt aus jedem Zustand, erst nach Ruhe, dann Auswertung · kept 2026-12-21
+- Tipp bei Kern Live führt aus Lauf und Warten nach Einsetzen; Tipp in Einsetzen führt nach Rückkehr · kept 2026-12-21
+- aus_rueckkehr wird erst nach dem Signal zustand_geaendert gelöscht (für Story 016) · kept 2026-12-21
+- Reduzierte Bewegung wird bis Story 012 über bewegung_reduziert_setzen von außen gesetzt · kept 2026-12-21

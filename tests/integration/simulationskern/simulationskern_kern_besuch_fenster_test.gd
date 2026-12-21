@@ -312,3 +312,18 @@ func test_story069_ac6_protokoll_des_doubles_aendert_pruefsumme_und_fehlerzaehle
 	assert_str(Pruefsumme.ueber_abschnitte(laeufe[0].abschnitte_schreiben()).als_text()).is_equal(
 			Pruefsumme.ueber_abschnitte(laeufe[1].abschnitte_schreiben()).als_text())
 	assert_int(laeufe[0].fehler_wert()).is_equal(laeufe[1].fehler_wert())
+
+
+# Zeitraffer Story 004 (TR-zeitraffer-001): Der Kern meldet das Öffnen über KernStatus.oeffnen_seit; eine kurze
+# Rückkehr im selben Besuch meldet kein neues Öffnen, das Verstecken setzt -1.
+func test_zeitraffer004_oeffnen_setzt_oeffnen_seit_und_verstecken_setzt_minus_eins() -> void:
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(-1)
+	_fenster_oeffnen()
+	assert_array(_spion.besuch_aufrufe).has_size(1)
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(_sz.uhr.jetzt_s())
+	_kern.sichtbarkeit_setzen(false)
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(-1)
+	_sz.uhr.vorwaerts(1)
+	_kern.sichtbarkeit_setzen(true)
+	assert_array(_spion.besuch_aufrufe).has_size(1)
+	assert_int(_kern.kern_status().oeffnen_seit).is_equal(-1)

@@ -297,6 +297,7 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 		return
 	if not sichtbar:
 		if _zustand.verstecken():
+			_status.oeffnen_seit = -1
 			_prognose_pausiert()
 			_sichern()
 		return
@@ -819,7 +820,9 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 		_journal_frist.zeit_setzen(ms)
 
 
-## Status für die Darstellung (Zustand, Grund, [member KernStatus.arbeit_offen]). Dieselbe Instanz bei jedem
+## Status für die Darstellung (Zustand, Grund, [member KernStatus.arbeit_offen], [member KernStatus.oeffnen_seit]:
+## Uhrsekunde des jüngsten Öffnens, gesetzt beim Öffnen aus Pausiert und beim Öffnen nach dem Laden, -1 ab
+## dem Verstecken bis zum nächsten Öffnen; Zeitraffer-Story 004). Dieselbe Instanz bei jedem
 ## Aufruf; [member KernStatus.arbeit_offen] trägt den Wert von [method arbeit_offen] zum Zeitpunkt des Aufrufs.
 func kern_status() -> KernStatus:
 	_status.arbeit_offen = arbeit_offen()
@@ -1421,6 +1424,7 @@ func _oeffnen_pruefen() -> void:
 		_vorlauf.oeffnen()
 	if _besuch == null or not _besuch.oeffnen_feststellen(_uhr_s):
 		return
+	_status.oeffnen_seit = _uhr_s
 	_besuch_log_beginn_setzen(_log.groesse())
 	if _nachweis != null:
 		_nachweis.besuch_begonnen(spielzeit_s())
@@ -1857,6 +1861,7 @@ func _laden_oeffnen_feststellen() -> void:
 	var uhr_s: int = _uhr.jetzt_s()
 	if not Spielzeit.ist_gueltig(uhr_s) or not _besuch.oeffnen_feststellen(uhr_s):
 		return
+	_status.oeffnen_seit = uhr_s
 	if _nachweis != null:
 		_nachweis.besuch_begonnen(_spielzeit.sekunden())
 	if _fenster != null:
