@@ -1,7 +1,7 @@
 # Story 012: Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: UX-Spec für Lauf, Rückkehr und Logbuch fehlt in `design/ux/` (EPIC.md, Offene Punkte); zuerst `/ux-design` für den Zeitraffer
+> **Status**: Blocked — BLOCKED: UX-Spec wartet auf Freigabe — `design/ux/zeitraffer.md` (Status In Review, Commit 1d6c6de0); Status bleibt Blocked, bis der Nutzer die Spec freigibt
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: M (etwa 1 Tag)
@@ -13,6 +13,7 @@
 **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regeln 7, 8 und 9, UI Requirements Zugänglichkeit)
 **Requirement**: `TR-zeitraffer-006`, `TR-zeitraffer-011`, `TR-zeitraffer-012`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+**UX Spec**: `design/ux/zeitraffer.md` (Status In Review, wartet auf Freigabe durch den Nutzer; Mockups `design/ux/mockups/zeitraffer-*.png`)
 
 Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entscheidungs-Oberfläche sind aus, Zoom und Ziehen werden ignoriert, „Maßnahme bestätigen“ bleibt bis Live gesperrt. Ein Tipp auf Karte oder Streifen, die Leertaste oder Escape beendet den Lauf. Der Lauf-Satz wird genau einmal angesagt. Bei reduzierter Bewegung gibt es weder Lauf noch Streifen.
 
@@ -86,5 +87,5 @@ Im Lauf gibt es keine andere Eingabe als den Tipp: Leiste und Sheets der Entsche
 
 ## Dependencies
 
-- Depends on: UX-Spec Zeitraffer (`/ux-design`, fehlt); `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`; Leiste und `EingabeSperre` aus dem Epic Entscheidungs-Oberfläche (noch ohne Stories)
+- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, In Review, wartet auf Freigabe); `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`; Leiste und `EingabeSperre` aus dem Epic Entscheidungs-Oberfläche (noch ohne Stories)
 - Unlocks: None

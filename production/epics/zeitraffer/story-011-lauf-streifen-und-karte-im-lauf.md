@@ -1,7 +1,7 @@
 # Story 011: Logstreifen und Karte im Lauf
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: UX-Spec für Lauf, Rückkehr und Logbuch fehlt in `design/ux/` (EPIC.md, Offene Punkte); zuerst `/ux-design` für den Zeitraffer
+> **Status**: Blocked — BLOCKED: UX-Spec wartet auf Freigabe — `design/ux/zeitraffer.md` (Status In Review, Commit 1d6c6de0); Status bleibt Blocked, bis der Nutzer die Spec freigibt
 > **Layer**: Presentation
 > **Type**: Visual/Feel
 > **Estimate**: L (mehrere Tage)
@@ -13,6 +13,7 @@
 **GDD**: `design/gdd/zeitraffer-rueckkehr-logbuch.md` (Regeln 3, 5 und 6, Visual/Audio Requirements, Game Feel, Formulas F3, F4, F8; Edge Cases „Bildmaß ändert sich“, „nicht gesichert im Lauf“)
 **Requirement**: `TR-zeitraffer-002`, `TR-zeitraffer-009`
 *(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+**UX Spec**: `design/ux/zeitraffer.md` (Status In Review, wartet auf Freigabe durch den Nutzer; Mockups `design/ux/mockups/zeitraffer-*.png`)
 
 Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, Ankunftspunkten, Ereignis-Klammern, Stichtags-Marken und dem Läufer mit Wochentag und Uhrzeit von `t_lauf`; rechts die gestauchte Karte in der Darstellung Lauf. Jedes Zeichen erscheint, wenn der Läufer es erreicht. Steht der Läufer, ist der Rest getönt, und nach `warte_hinweis_ms` erscheint „Netz holt auf …“. Die Karte gehört dem Epic Karte und Netzdarstellung; dieses System ruft sie nur über „Lauf“, `t_lauf` und „Ende“.
 
@@ -47,7 +48,7 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 - Geometrie aus Story 003, Lauf-Uhr aus Story 002, Einträge aus Story 005. Außer Gesamtzeit und Läufer-Uhr kein Text im Streifen; „nicht gesichert“ steht nur im Hinweisband.
 - Bildmaß-Änderung: `y(t)` und Stauchung ohne Übergang neu rechnen; der Lauf läuft weiter.
 - Die Darstellung Lauf der Karte (ohne Namen, Marken, Frachtpunkte, Prognose) baut das Karte-Epic (`production/epics/karte/EPIC.md`, noch ohne Stories). Bis dahin gegen eine Karten-Attrappe entwickeln; AC-16, Teil Karte, schließt erst mit der echten Karte.
-- Farben, Lochung, Glyphen und Läufer-Etikett nach UX-Spec (fehlt) und Art Bible.
+- Farben, Lochung, Glyphen und Läufer-Etikett nach UX-Spec `design/ux/zeitraffer.md` und Art Bible.
 - Screenshot `zr-lauf.png` mit dem Playwright-Plugin im Web-Build; nicht mit dem eingebauten Browser.
 
 ---
@@ -86,5 +87,5 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 
 ## Dependencies
 
-- Depends on: UX-Spec Zeitraffer (`/ux-design`, fehlt); `production/epics/zeitraffer/story-002-gezeigte-zeit-halt-und-warte-hinweis.md`, `production/epics/zeitraffer/story-003-zeitstriche-und-zeichendichte.md`, `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`; Darstellung Lauf der Karte aus `production/epics/karte/EPIC.md`
+- Depends on: UX-Spec Zeitraffer (`design/ux/zeitraffer.md`, In Review, wartet auf Freigabe); `production/epics/zeitraffer/story-002-gezeigte-zeit-halt-und-warte-hinweis.md`, `production/epics/zeitraffer/story-003-zeitstriche-und-zeichendichte.md`, `production/epics/zeitraffer/story-005-abnehmer-am-ereignisstrom-und-tipp.md`; Darstellung Lauf der Karte aus `production/epics/karte/EPIC.md`
 - Unlocks: `production/epics/zeitraffer/story-013-ende-und-einsetz-folge.md`
