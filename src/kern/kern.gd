@@ -96,6 +96,8 @@ var _nachholen: Nachholen
 var _nachholen_gestartet: bool = false
 var _ereignisse_scheibe: int = 0
 var _lesesichten: LesesichtRegister = KernLesesichten.new(_spielzeit, _geordnet)
+# Am [LesesichtPort] angemeldete Zustandsschlüssel (simulationskern/073); jeder Port des Hauptverlaufs teilt diese Liste.
+var _sichten_angemeldet: Array[StringName] = []
 # Schlüssel der Systeme, deren geplante Ereignisse der Kern einreiht und fortschreibt (fracht/026 AC-B2).
 var _plan_schluessel: Array[StringName] = []
 var _nachhol_sicherung_s: int = 0
@@ -1925,9 +1927,10 @@ func _besuch_log_beginn_ableiten() -> void:
 
 
 ## Der [LesesichtPort] des Hauptverlaufs (ADR-0005 §7): Snapshot, Status, Log und Besuchsgrenze. Der Kern hält die
-## Instanz nicht; jeder Aufruf liefert eine neue Sicht auf denselben Stand.
+## Instanz nicht; jeder Aufruf liefert eine neue Sicht auf denselben Stand. Angemeldete Sichten
+## ([method LesesichtPort.sichten_anmelden]) hält der Kern, damit sie für jede Instanz gelten.
 func lesesicht_port() -> LesesichtPort:
-	return KernLesesichtPort.new(self, _lesesichten)
+	return KernLesesichtPort.new(self, _lesesichten, _sichten_angemeldet)
 
 
 ## Schreibgeschützte Sicht auf das [LesesichtRegister] des Hauptverlaufs ([LesesichtRegisterLesend]). Der Host baut

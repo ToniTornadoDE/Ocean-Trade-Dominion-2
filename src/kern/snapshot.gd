@@ -15,6 +15,8 @@ var spielzeit_s: int = 0
 
 # Schlüssel (StringName) -> Wertbaum des Abschnitts als tiefe Kopie.
 var _abschnitte: Dictionary = {}
+# Schlüssel (StringName) -> beim Bauen gestempelte [Lesesicht] (simulationskern/073).
+var _sichten: Dictionary[StringName, Lesesicht] = {}
 
 
 ## Baut einen Snapshot aus den Abschnitten [param schreiber] (etwa [method Kern.abschnitte_schreiben]).
@@ -46,3 +48,17 @@ func abschnitt(schluessel_name: StringName) -> Array:
 	if not _abschnitte.has(schluessel_name):
 		return []
 	return (_abschnitte[schluessel_name] as Array).duplicate(true)
+
+
+## Die beim Bauen gehaltene Lesesicht des Fachsystems mit Zustandsschlüssel [param schluessel_name] (ADR-0007 Key Interfaces),
+## gestempelt mit [member snapshot_id] und [member spielzeit_s] dieses Snapshots; null, wenn der Schlüssel nicht angemeldet war
+## ([method LesesichtPort.sichten_anmelden]) oder kein Modul ihn trägt. Die Sicht ist der Wert beim Bauen; spätere Änderungen
+## am Zustand erreichen sie nicht. Jeder Aufruf liefert dieselbe Instanz; sie ist nur zum Lesen da.
+func sicht(schluessel_name: StringName) -> Lesesicht:
+	return _sichten.get(schluessel_name, null) as Lesesicht
+
+
+## Legt die Lesesicht [param sicht] unter [param schluessel_name] ab. Nur [KernLesesichtPort] ruft das beim Bauen des Snapshots,
+## bevor er ihn herausgibt; danach bleibt der Snapshot unverändert.
+func sicht_ablegen(schluessel_name: StringName, sicht_: Lesesicht) -> void:
+	_sichten[schluessel_name] = sicht_

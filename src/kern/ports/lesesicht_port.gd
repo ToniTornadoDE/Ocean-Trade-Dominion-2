@@ -9,6 +9,12 @@ extends RefCounted
 ## Liefert den letzten Snapshot; unveränderlich, [member Snapshot.snapshot_id] streng steigend.
 @abstract func snapshot() -> Snapshot
 
+## Meldet die Zustandsschlüssel an, deren Lesesichten jeder folgende [method snapshot] baut und hält ([method Snapshot.sicht],
+## simulationskern/073). Ersetzt eine frühere Anmeldung; eine leere Liste meldet alles ab. Nicht abstrakt, damit Doubles und
+## Fork-Ports weiter gelten: Der Standard tut nichts, ihr [method Snapshot.sicht] liefert dann null.
+func sichten_anmelden(_schluessel: Array[StringName]) -> void:
+	pass
+
 ## Liefert den Status des Kerns: Zustand, Grund, arbeit_offen, oeffnen_seit, Fortschritt.
 @abstract func kern_status() -> KernStatus
 

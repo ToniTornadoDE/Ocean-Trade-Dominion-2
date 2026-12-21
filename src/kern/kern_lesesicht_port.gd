@@ -7,19 +7,40 @@ extends LesesichtPort
 
 var _kern: Kern
 var _register: LesesichtRegister
+# Angemeldete Zustandsschlüssel; dieselbe Liste wie im Kern, damit die Anmeldung über Port-Instanzen hinweg gilt.
+var _angemeldet: Array[StringName]
 
 
-## [param kern] liefert Status, Zeit und Snapshot-ID; [param register] Log und Besuchsgrenze.
-func _init(kern: Kern, register: LesesichtRegister) -> void:
+## [param kern] liefert Status, Zeit und Snapshot-ID; [param register] Log, Besuchsgrenze und Lesesichten;
+## [param angemeldet] ist die Liste der angemeldeten Schlüssel, die der Kern hält (als Verweis, nicht kopiert).
+func _init(kern: Kern, register: LesesichtRegister, angemeldet: Array[StringName] = []) -> void:
 	_kern = kern
 	_register = register
+	_angemeldet = angemeldet
 
 
-## Neuer Snapshot mit streng steigender ID und der Spielzeit des Kerns.
+## Ersetzt die angemeldeten Schlüssel in der Liste des Kerns ([method LesesichtPort.sichten_anmelden]); doppelte zählen einmal.
+func sichten_anmelden(schluessel: Array[StringName]) -> void:
+	_angemeldet.clear()
+	for k: StringName in schluessel:
+		if not _angemeldet.has(k):
+			_angemeldet.append(k)
+
+
+## Neuer Snapshot mit streng steigender ID und der Spielzeit des Kerns. Für jeden angemeldeten Schlüssel baut das Register
+## die Lesesicht neu; der Port stempelt sie mit `snapshot_id` und `gueltig_ab_s` des Snapshots, und der Snapshot hält sie.
+## Ohne Modul oder Hook bleibt der Schlüssel leer. Das Bauen liest nur: Prüfsumme, Fehlerzähler und Zufallsindex bleiben.
 func snapshot() -> Snapshot:
 	var s: Snapshot = Snapshot.new()
 	s.snapshot_id = _kern.snapshot_id_vergeben()
 	s.spielzeit_s = _kern.lesesicht_spielzeit_s()
+	for k: StringName in _angemeldet:
+		var sicht: Lesesicht = _register.sicht(k)
+		if sicht == null:
+			continue
+		sicht.snapshot_id = s.snapshot_id
+		sicht.gueltig_ab_s = s.spielzeit_s
+		s.sicht_ablegen(k, sicht)
 	return s
 
 
