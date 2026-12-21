@@ -46,6 +46,7 @@ Das Halbblatt nennt, was seit dem letzten Besuch geschah: Kopf „Seit {Wochenta
 - Höhe `blatt_hoehe_max` (Prozent der Bildhöhe, Regeldatei); Oberkante je Änderung an die Karte melden.
 - Hochziehen über 30 % Zusatzhöhe öffnet das Logbuch mit Filter „Neu“ und Merker `aus_rueckkehr` (nur im Speicher). Die Meldung beim Schließen prüft Story 015.
 - Keine Pille „nicht gesichert“ im Kopf (Story 017).
+- Übernimmt aus Story 006 (AC-28) die Anzeige: Nach abgebrochenem Besuch beginnen Kopf „Seit …“ und VERLAUF bei `neu_ab_s` vor dem Abbruch; im Screenshot-Satz mit belegen.
 - Layout, Typografie und Glyphen aus der UX-Spec (fehlt). Screenshots mit dem Playwright-Plugin im Web-Build bei 390 × 844.
 
 ---

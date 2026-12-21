@@ -34,7 +34,7 @@ Wird der Tab im Lauf kurz versteckt, ruhen Lauf-Uhr und Rechnen (Kern Pausiert),
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
 - [ ] **AC-22** (Regel 15) GIVEN eine geschlossene Rückkehr-Ansicht, WHEN der Tab für `besuch_pause_s` − 1 Sekunden versteckt wird, THEN erscheint kein Halbblatt.
-- [ ] **AC-28** GIVEN der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, WHEN er wieder sichtbar wird, THEN beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s`, `neu_ab_s` und `kasse_neu_ab` stehen auf dem Wert vor dem abgebrochenen Besuch, und Kopf „Seit …“ sowie Block VERLAUF beginnen bei diesem Wert.
+- [ ] **AC-28** GIVEN der Tab wird im Lauf für `besuch_pause_s` + 1 Sekunden versteckt, WHEN er wieder sichtbar wird, THEN beginnt ein neuer Lauf mit `t0` = letztes `t_lauf`, `gesehen_bis_s`, `neu_ab_s` und `kasse_neu_ab` stehen auf dem Wert vor dem abgebrochenen Besuch, und die Lesung `neu_ab_s`, aus der Kopf „Seit …“ und Block VERLAUF lesen, steht auf diesem Wert. *(Teil Anzeige von Kopf und VERLAUF → Story 014.)*
 
 ---
 

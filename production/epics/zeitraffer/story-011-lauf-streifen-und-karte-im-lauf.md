@@ -35,7 +35,7 @@ Links steht der knochenweiße Logstreifen (56 dp) mit Gesamtzeit, Zeitstrichen, 
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-16** (Visual, Regeln 6 und 10) GIVEN 14 h mit 8 Ankünften, einem Ereignis und einem Stichtag, WHEN bei 50 % des Laufs `zr-lauf.png` entsteht, THEN ist der Streifen 56 dp breit und zeigt „14 h“ und das Läufer-Etikett, Ankunftspunkte stehen nur über dem Läufer, und die Karte zeigt keine Namen, Marken, Frachtpunkte oder Prognose.
+- [ ] **AC-16** (Visual, Regeln 6 und 10) GIVEN 14 h mit 8 Ankünften, einem Ereignis und einem Stichtag, WHEN bei 50 % des Laufs `zr-lauf.png` entsteht, THEN ist der Streifen 56 dp breit und zeigt „14 h“ und das Läufer-Etikett, Ankunftspunkte stehen nur über dem Läufer, und die Karte zeigt keine Namen, Marken, Frachtpunkte oder Prognose. *(Die Darstellung Lauf der Karte baut `production/epics/karte/`; dieser Beleg entsteht mit der echten Karte.)*
 - [ ] **AC-35** (Performance, **vorläufig: Spike**) GIVEN das Referenzgerät im Web-Build und 14 h Abwesenheit, THEN dauert kein Bild des Laufs länger als 33 ms. *Vorläufig bis zum Zeitraffer-Spike (ZR OQ-8, `wand_pct`); bis dahin Messung im Web-Build am Desktop als Teilbeleg, Gerätemessung offen.*
 
 ---

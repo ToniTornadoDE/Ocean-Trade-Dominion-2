@@ -35,7 +35,7 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
-- [ ] **AC-6** (Regel 4; Simulationskern AC-80) GIVEN `SZ` mit angemeldetem Abnehmer, WHEN der Lauf läuft, THEN liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und Prüfsumme und Zusammenfassungen am Ende gleichen dem Lauf ohne Abnehmer (Simulationskern AC-31).
+- [ ] **AC-6** (Regel 4; Simulationskern AC-80) GIVEN `SZ` mit angemeldetem Abnehmer, WHEN der Lauf läuft, THEN liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und die Prüfsumme am Ende gleicht dem Lauf ohne Abnehmer (Simulationskern AC-31). *(Teil „Zusammenfassungen gleich“ → Story 010, AC-B1.)*
 - [ ] **AC-12** (Regel 7) GIVEN ein Lauf und der Kern nicht in Live, WHEN getippt wird, THEN ist der Abnehmer abgemeldet, der Puffer leer, der Zustand Aufholen, die Pille zeigt beide Weltzeiten, und bei Live folgt Einsetzen. GIVEN der Kern in Live, WHEN getippt wird, THEN folgt direkt Einsetzen.
 
 ---
@@ -47,7 +47,7 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 - Reihenfolge je Bild: Snapshot holen, `t_lauf` aus der Lauf-Uhr (Story 002), `t_lauf_melden(t_lauf)`, `entnehmen(max_n)` und die Einträge bis `t_lauf` an den Streifen geben (Story 011). Nur Einträge mit Wert 3 = 1 werden Zeichen.
 - `max_n` ist offen (EPIC.md). Als Wert der Regeldatei (Story 001) anlegen, Startwert in `/dev-story` begründen und als VORLÄUFIG markieren; nicht als Konstante.
 - Tipp: `abmelden()`, eigener Rest-Puffer verwerfen, Zustand Aufholen (Kern nicht Live) oder Einsetzen (Live). Die Pille liest gerechnete Zeit und Zielzeit aus `kern_status()`.
-- AC-6, Teil „Zusammenfassungen gleich“: Solange Story 010 die Zusammenfassungen nicht gebaut hat, prüft dieser Test nur Spielzeit-Grenze und Prüfsumme und vermerkt den Rest als offen bei Story 010 (AC-B1). Nichts erfinden.
+- AC-6, Teil „Zusammenfassungen gleich“: gehört zu Story 010 (AC-B1). Dieser Test prüft Spielzeit-Grenze und Prüfsumme. Nichts erfinden.
 - Integrationstest mit echtem Kern und `SZ`, Fake-Uhr, headless.
 
 ---
