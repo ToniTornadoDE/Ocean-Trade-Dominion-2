@@ -47,14 +47,14 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 - Reihenfolge je Bild: Snapshot holen, `t_lauf` aus der Lauf-Uhr (Story 002), `t_lauf_melden(t_lauf)`, `entnehmen(max_n)` und die Einträge bis `t_lauf` an den Streifen geben (Story 011). Nur Einträge mit Wert 3 = 1 werden Zeichen.
 - `max_n` ist offen (EPIC.md). Als Wert der Regeldatei (Story 001) anlegen, Startwert in `/dev-story` begründen und als VORLÄUFIG markieren; nicht als Konstante.
 - Tipp: `abmelden()`, eigener Rest-Puffer verwerfen, Zustand Aufholen (Kern nicht Live) oder Einsetzen (Live). Die Pille liest gerechnete Zeit und Zielzeit aus `kern_status()`.
-- AC-6, Teil „Zusammenfassungen gleich“: gehört zu Story 010 (AC-B1). Dieser Test prüft Spielzeit-Grenze und Prüfsumme. Nichts erfinden.
+- AC-6, Teil „Zusammenfassungen gleich“: gehört zu Story 018 (AC-B1). Dieser Test prüft Spielzeit-Grenze und Prüfsumme. Nichts erfinden.
 - Integrationstest mit echtem Kern und `SZ`, Fake-Uhr, headless.
 
 ---
 
 ## Out of Scope
 
-- Story 010: Logbuch-Zusammenfassungen und AC-B1.
+- Story 018: Logbuch-Zusammenfassungen im Kern und AC-B1; Story 010: Übernahme ins Logbuch.
 - Story 012: Tipp-Eingabe an Karte und Streifen, Tasten, Live-Ansage.
 
 ---

@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 17 stories (15 Ready, 2 Blocked), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 18 stories (18 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -50,8 +50,8 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 
 ## Offene Punkte vor Stories
 
-- **UX-Spec freigegeben:** `design/ux/zeitraffer.md` ist seit 2026-12-21 Approved (Commit 2e9f30dd, Mockups `design/ux/mockups/zeitraffer-*.png`; `/ux-review` nicht gelaufen). Die Stories 011, 012, 014 und 017 sind damit Ready; 016 bleibt wegen Story 010 Blocked.
-- **Logbuch-Zusammenfassungen des Kerns fehlen noch:** TR-zeitraffer-008 liest sie über `LesesichtPort`; der Kern hat sie nicht (simulationskern/story-024, Umschnitt 2026-12-14). Ihr Bau gehört in dieses Epic oder als Vorbedingung in den Kern.
+- **UX-Spec freigegeben:** `design/ux/zeitraffer.md` ist seit 2026-12-21 Approved (Commit 2e9f30dd, Mockups `design/ux/mockups/zeitraffer-*.png`; `/ux-review` nicht gelaufen). Die Stories 011, 012, 014 und 017 sind damit Ready.
+- **Logbuch-Zusammenfassungen des Kerns geregelt:** ADR-0007 §3a (Nachtrag 2026-12-21, Commit bdeab817, Wahl A des Nutzers) legt Ring, Lesemethoden und Hook `logbuch_werte` fest; ADR-0005 §7 und ADR-0001 Entscheidung 4 nachgezogen. Den Bau trägt Story 018 (Kern und Wirtschaft, Freigabe des Koordinators für geteilten Code), die Übernahme ins Logbuch Story 010. Das Control Manifest (2026-12-21, Commit f1f65289) führt die neuen Regeln.
 - **`max_n`** für `entnehmen(max_n)` (TR-zeitraffer-002) ist als Wert offen.
 - **Zeitraffer-Spike:** ZR OQ-5 (liest der Web-Build `prefers-reduced-motion`), OQ-7 (gestauchte Karte bei Dichte Stufe 1 lesbar), OQ-8 und AC-35 (Bildzeit im Lauf, `wand_pct`).
 - **Prüfpunkt A:** ZR OQ-6 (`lauf_min_s`, `lauf_voll_s`, 5 s) und OQ-9 (Halt bei sehr langer Abwesenheit).
@@ -75,16 +75,17 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | Ready | ADR-0002, ADR-0005 |
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Ready | ADR-0002, ADR-0005 |
 | 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Ready | ADR-0007, ADR-0002 |
-| 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Blocked (ADR-0007-Nachtrag: Schnittstelle der Zusammenfassungen fehlt) | ADR-0007, ADR-0005, ADR-0001 |
+| 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Ready | ADR-0007, ADR-0002, ADR-0001 |
 | 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | Ready | ADR-0007 |
 | 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | Ready | ADR-0009, ADR-0007 |
 | 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | Ready | ADR-0007 |
 | 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | Ready | ADR-0007, ADR-0005 |
 | 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Ready | ADR-0007 |
-| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Blocked (AC-24 hängt an 010) | ADR-0007 |
+| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Ready | ADR-0007 |
 | 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Ready | ADR-0007 |
+| 018 | [Kern-Ring der Logbuch-Zusammenfassungen und Hook `logbuch_werte`](story-018-kern-ring-logbuch-zusammenfassungen-und-hook.md) | Integration | Ready | ADR-0007, ADR-0005, ADR-0001 |
 
-Abdeckung: GDD AC-1 bis AC-38 je genau einer Story; KI-Reederei AC-48 in Story 016 (mit AC-24), AC-B1 aus simulationskern/story-024 in Story 010 (mit AC-13). Story 007 trägt zusätzlich die Kriterien L-1 bis L-3 aus ADR-0002 §15/§16 (Host-Anmeldung der Quelle). QL-STORY-READY übersprungen (Lean-Modus).
+Abdeckung: GDD AC-1 bis AC-38 je genau einer Story; KI-Reederei AC-48 in Story 016 (mit AC-24), AC-B1 aus simulationskern/story-024 in Story 018 (seit 2026-12-21; AC-13 bleibt in Story 010). Story 007 trägt zusätzlich die Kriterien L-1 bis L-3 aus ADR-0002 §15/§16 (Host-Anmeldung der Quelle), Story 010 L-4 und Story 018 R-1 und R-2 aus ADR-0007 §3a. QL-STORY-READY übersprungen (Lean-Modus).
 
 Ready heißt hier: ADR-seitig frei. Die Integrations-Stories 013 und 015 laufen gegen Doubles von Karte und Entscheidungs-Oberfläche, bis deren Epics Stories haben; AC-17 und AC-16 (Teil Karte) schließen erst mit der echten Karte.
 

@@ -1,7 +1,7 @@
 # Story 016: Logbuch: Filter, Eintragsarten und nur lesen
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Blocked — BLOCKED: AC-24 hängt an Story 010 (selbst Blocked, ADR-0007-Nachtrag)
+> **Status**: Ready
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: L (mehrere Tage)
@@ -44,7 +44,7 @@ Das Logbuch ist dieselbe Liste wie die Rückkehr-Ansicht, als Vollblatt mit Filt
 
 ## Implementation Notes
 
-- Listenmodell aus Story 009; Zeilen aus Story 010. Satzbausteine: Abrechnung „06:00 Abrechnung + 94 400“ (Saldo der Periode, Lesesicht Wirtschaft), Ereignis „Angekündigt/Begonnen/Beendet“ mit Winkel-Glyphe (Ereignisse (klein), UI Requirements), KI „{Reederei} eröffnet {Hub} – {Ziel}.“ und „{Reederei} erschließt {Region}.“ über Textschlüssel.
+- Listenmodell aus Story 009; Zeilen aus Story 010. Satzbausteine: Abrechnung „06:00 Abrechnung + 94 400“ (Saldo der Periode aus Wert 4 des `stichtag`-Eintrags, ADR-0007 §3a Punkt 4), Ereignis „Angekündigt/Begonnen/Beendet“ mit Winkel-Glyphe (Ereignisse (klein), UI Requirements), KI „{Reederei} eröffnet {Hub} – {Ziel}.“ und „{Reederei} erschließt {Region}.“ über Textschlüssel.
 - Für AC-24 den Lauf aus KI AC-48 nutzen; die Strom-Einträge dafür sind in `production/epics/ki/story-016-ereignisstrom-fuer-das-logbuch.md` belegt. Die Zeilen kommen aber aus den Zusammenfassungen, nicht aus dem Strom.
 - „Beendet“ eines abgelehnten Ereignisses ohne `ereignis_ende` aus der Lesesicht von Ereignisse (klein) (ADR-0007 §3).
 - Tipp auf Ergebniskarte: wie im Nachweis (Bahn zeigen, Kerbe öffnet Karten der Linie) über den Weg der Karte, nicht über eine Referenz auf den Nachweis.
