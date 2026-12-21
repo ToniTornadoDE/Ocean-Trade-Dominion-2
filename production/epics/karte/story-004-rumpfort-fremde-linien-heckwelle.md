@@ -105,3 +105,5 @@ Rümpfe aus der Lesesicht von Schiffe und Reisen in die Zeichenliste: fahrende w
 - Heckwelle: Element `rumpf` gegen die Fahrtrichtung, Länge `heckwelle_l · (0,5 + 0,5 · Phase)`, Phase `((sicht_ms + quelle mod 1600) mod 1600) / 1600`; Aussehen endgültig in Story 018 · kept 2026-12-21
 - Platzhalterwerte `rumpf_l` 16, `rumpf_strich` 4, `heckwelle_l` 10, `eigene_strich` 3 in `karte.json` bis Story 018 · kept 2026-12-21
 - Fahrend sind `FAEHRT` und `UEBERFUEHRUNG` (Zuordnung im Integrationstest; der Leseweg in der Karte folgt mit der Verdrahtung) · kept 2026-12-21
+
+**Nachtrag 2026-12-22 (Verdrahtung):** In `Karte._elemente_lesen` eingehängt; Weltdaten über `KarteWeltdaten` (Host aus `Darstellung`), Lesesichten über `Snapshot.sicht` mit injizierter Quelle als Rückfall; `karte.tscn` auf `MOUSE_FILTER_STOP`. Beleg: `production/qa/evidence/karte-verdrahtung/`.

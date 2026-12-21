@@ -1161,8 +1161,27 @@ func _karte_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	var lage_quelle: Callable = func() -> PlattformLage: return _plattform.lage() if _plattform != null else null
 	var karte: Karte = KARTE_SZENE.instantiate() as Karte
 	karte.einrichten(e.kern.lesesicht_port(), lage_quelle, e.befund.nachweis_schliesszeiten, Callable(), seams, host_port, werte)
+	_karte_quellen_setzen(karte, e)
 	add_child(karte)
 	e.karte = karte
+
+
+# Reicht der Karte die Weltdaten der Darstellung (Hafenlagen, Bögen, Namensseite, Namen) und die Quelle der Lesesichten
+# durch (Karte-Stories 004/005, Verdrahtung). Die Lesesichten kommen aus dem Register des Verlaufs, bis `Snapshot.sicht`
+# sie liefert (Simulationskern-Story 073); die Karte nimmt die Sicht des Snapshots zuerst.
+func _karte_quellen_setzen(karte: Karte, e: Ergebnis) -> void:
+	var register: LesesichtRegister = e.kern.lesesicht_register()
+	karte.sicht_quelle_setzen(func(_snapshot: Snapshot, schluessel: StringName) -> Lesesicht:
+		return register.sicht(schluessel))
+	if e.darstellung == null or e.befund == null or e.befund.regeln == null:
+		return
+	var d: Darstellung = e.darstellung
+	var welt: WeltLeser = e.befund.regeln.welt
+	var lage: Callable = func(hafen: int) -> Variant: return Vector2(d.lage(hafen)) if d.hat_lage(hafen) else null
+	var name: Callable = func(hafen: int) -> String:
+		return HostOberflaeche.schluessel_als_text(welt.text_schluessel(WeltLeser.ART_HAFEN, hafen))
+	karte.weltdaten_setzen(KarteWeltdaten.neu(welt.haefen(), lage, d.boegen, d.namen_seite, name,
+			KommandoDienst.BESITZER_SPIELER))
 
 
 # Prüft die Wertedateien der Oberfläche und hängt sie über der Karte ein (EO Story 023); ungültig ist ein Startfehler.

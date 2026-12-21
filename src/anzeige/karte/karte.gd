@@ -17,6 +17,10 @@ extends Control
 
 ## Schlüssel der Lesesicht der Reederei-Identität im Snapshot (ADR-0005 §3).
 const SICHT_IDENTITAET: StringName = &"identitaet"
+## Schlüssel der Lesesicht von Liniennetz und Takt (Routen).
+const SICHT_LINIENNETZ: StringName = &"liniennetz"
+## Schlüssel der Lesesicht von Schiffe und Reisen (Rümpfe).
+const SICHT_SCHIFFE: StringName = &"schiffe"
 
 ## Arten des Treffers (Karte Regel 15, Vorrang von oben nach unten). `kerbe`: Kerbe des Nachweises; `brennpunkt`: Hafen oder
 ## Linie mit Brennpunkt; `hafen`; `eigene_linie`; `fremde_linie`; `leer`: nichts getroffen (System 17 schließt Panel oder Fokus).
@@ -65,6 +69,13 @@ var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
 # Ausschnitt und Gesten (Story 007); angelegt in [method einrichten].
 var _ausschnitt: KarteAusschnitt = null
 var _eingabe: KarteEingabe = null
+# Leseweg zu den Weltdaten der Darstellung (Hafenlagen, Bögen, Namen); `null`: nur das Meer.
+var _weltdaten: KarteWeltdaten = null
+# `func(snapshot: Snapshot, schluessel: StringName) -> Lesesicht`; Rückfall, solange der Snapshot keine `sicht` bietet.
+var _sicht_quelle: Callable = Callable()
+# Letzter Platzwahl-Lauf und sein Geometrie-Schlüssel; neu nur bei geänderter Geometrie (Regel 11, nie je Bild).
+var _platzwahl: Platzwahl = null
+var _platzwahl_schluessel: int = 0
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -90,6 +101,31 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
 	_eingabe.tipp.connect(_tipp)
 	_eingabe.versatz_geaendert.connect(func(_v: Vector2) -> void: queue_redraw())
+
+
+## Setzt den Leseweg zu den Weltdaten der Darstellung (Hafenlagen, Bögen, Namensseite, Namen, Spieler-Kennung). Ohne ihn
+## zeichnet die Karte nur das Meer. Der Host baut ihn aus `Darstellung` (Story karte/004 und 005, Verdrahtung).
+func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
+	_weltdaten = weltdaten
+	_platzwahl = null
+	_gezeichnet_id = -1
+
+
+## Setzt die Quelle der Lesesichten `func(snapshot: Snapshot, schluessel: StringName) -> Lesesicht`. Sie gilt nur als
+## Rückfall: Bietet der Snapshot selbst `sicht(schluessel)` (Simulationskern-Story 073) und liefert dort eine Sicht, liest die
+## Karte diese (ADR-0007 §1).
+func sicht_quelle_setzen(quelle: Callable) -> void:
+	_sicht_quelle = quelle
+
+
+## Weltdaten der Karte; `null` ohne [method weltdaten_setzen].
+func weltdaten() -> KarteWeltdaten:
+	return _weltdaten
+
+
+## Letzter Platzwahl-Lauf; `null` vor dem ersten Lauf oder ohne Weltdaten.
+func platzwahl() -> Platzwahl:
+	return _platzwahl
 
 
 func _process(_delta: float) -> void:
@@ -291,9 +327,10 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 	return KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
 
 
-# Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen. Bisher nur das Meer über dem ganzen Bild
-# (Ebene 1); Küsten, Routen, Häfen und Rümpfe ergänzen die Stories 004 und folgende. Test-Doubles überschreiben die Methode.
-func _elemente_lesen(_b: KarteBild) -> Array[Zeichenliste.Element]:
+# Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen: das Meer über dem ganzen Bild (Ebene 1), und mit
+# Weltdaten die Routen (Ebenen 3 und 4), die Hafenkerne (Ebene 5), die Rümpfe (Ebenen 7 bis 9) und die Namen nach der
+# Platzwahl (Ebene 11). Test-Doubles überschreiben die Methode.
+func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	var meer: Zeichenliste.Element = Zeichenliste.Element.new()
 	meer.ebene = Zeichenliste.EBENE_MEER
 	meer.form = Zeichenliste.FORM_FLAECHE
@@ -301,7 +338,170 @@ func _elemente_lesen(_b: KarteBild) -> Array[Zeichenliste.Element]:
 	meer.punkte = PackedVector2Array([Vector2.ZERO, size])
 	meer.farbe = _werte.petrol
 	var elemente: Array[Zeichenliste.Element] = [meer]
+	if _weltdaten == null:
+		return elemente
+	var w: KarteWeltdaten = _weltdaten
+	var lage: Callable = w.hafen_lage
+	var bogen: Callable = w.bogen
+	var routen: Array[EbeneLinien.Route] = _routen_lesen(b.snapshot)
+	elemente.append_array(EbeneLinien.bauen(routen, w.spieler, b.hausfarbe, _werte, bogen, lage))
+	for h: int in w.haefen:
+		var punkt: Zeichenliste.Element = Zeichenliste.Element.new()
+		punkt.ebene = Zeichenliste.EBENE_HAFEN
+		punkt.quelle = h
+		punkt.form = Zeichenliste.FORM_KREIS
+		punkt.punkte = PackedVector2Array([lage.call(h) as Vector2])
+		punkt.groesse = _werte.hafen_d
+		punkt.farbe = _werte.knochen_2
+		elemente.append(punkt)
+	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot), float(b.snapshot.spielzeit_s), w.spieler,
+			b.hausfarbe, _werte, bogen, lage, not b.bewegung_reduziert, Time.get_ticks_msec())
+	elemente.append_array(erg.elemente())
+	elemente.append_array(_namen(b, routen))
 	return elemente
+
+
+# Lesesicht [param schluessel] zu [param snapshot]: zuerst `snapshot.sicht`, sonst die injizierte Quelle; sonst `null`.
+func _sicht(snapshot: Snapshot, schluessel: StringName) -> Lesesicht:
+	if snapshot != null and snapshot.has_method(&"sicht"):
+		var s: Lesesicht = snapshot.call(&"sicht", schluessel) as Lesesicht
+		if s != null:
+			return s
+	if _sicht_quelle.is_valid():
+		return _sicht_quelle.call(snapshot, schluessel) as Lesesicht
+	return null
+
+
+# Aktive Linien aus der Lesesicht von Liniennetz und Takt (aufgelöste entfallen).
+func _routen_lesen(snapshot: Snapshot) -> Array[EbeneLinien.Route]:
+	var aus: Array[EbeneLinien.Route] = []
+	var netz: LiniennetzLesesicht = _sicht(snapshot, SICHT_LINIENNETZ) as LiniennetzLesesicht
+	if netz == null:
+		return aus
+	for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+		if ls.status != Linie.Status.AKTIV or ls.haefen.size() < 2:
+			continue
+		var r: EbeneLinien.Route = EbeneLinien.Route.new()
+		r.quelle = ls.quelle
+		r.besitzer = ls.besitzer
+		r.haefen = ls.haefen.duplicate()
+		aus.append(r)
+	return aus
+
+
+# Rümpfe aus der Lesesicht von Schiffe und Reisen: fahrend bei Fahrt oder Überführung mit Zielhafen, sonst stehend am Hafen.
+func _ruempfe_lesen(snapshot: Snapshot) -> Array[EbeneRumpf.Rumpf]:
+	var aus: Array[EbeneRumpf.Rumpf] = []
+	var schiffe: SchiffeLesesicht = _sicht(snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
+	if schiffe == null:
+		return aus
+	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+		var r: EbeneRumpf.Rumpf = EbeneRumpf.Rumpf.new()
+		r.quelle = s.quelle
+		r.besitzer = s.besitzer
+		r.hafen = s.hafen
+		r.ziel_hafen = s.ziel_hafen
+		r.faehrt = (s.zustand == SchiffeLesesicht.ZUSTAND_FAEHRT or s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG) \
+				and s.ziel_hafen > 0 and s.ziel_hafen != s.hafen
+		r.t_start = s.t_start
+		r.t_ankunft = s.t_ankunft
+		aus.append(r)
+	return aus
+
+
+# Namen der Häfen nach der Platzwahl (Ebene 11, Bild-dp). Ein Lauf startet nur bei geändertem Geometrie-Schlüssel
+# (Linien und ihre Häfen, Kartenfläche, Maßstab); Schritte über mehrere Bilder baut Story 006.
+func _namen(b: KarteBild, routen: Array[EbeneLinien.Route]) -> Array[Zeichenliste.Element]:
+	var aus: Array[Zeichenliste.Element] = []
+	var schrift: Font = get_theme_default_font()
+	var groesse: int = int(_werte.zeile_h)
+	var schluessel: int = _geometrie_schluessel(b, routen)
+	if _platzwahl == null or schluessel != _platzwahl_schluessel:
+		_platzwahl = Platzwahl.lauf(_platzwahl_eingaben(b, routen, schrift, groesse), _werte)
+		_platzwahl_schluessel = schluessel
+	for h: int in _weltdaten.haefen:
+		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse.get(h)
+		var text: String = _weltdaten.hafen_name(h)
+		if erg == null or erg.name_sektor < 0 or text.is_empty():
+			continue
+		var breite: float = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x if schrift != null \
+				else float(text.length() * groesse) * 0.6
+		var mitte: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2) \
+				+ PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand
+		var el: Zeichenliste.Element = Zeichenliste.Element.new()
+		el.ebene = Zeichenliste.EBENE_BESCHRIFTUNG
+		el.quelle = h
+		el.form = Zeichenliste.FORM_TEXT
+		el.bildraum = true
+		el.punkte = PackedVector2Array([mitte + Vector2(-breite * 0.5, _werte.zeile_h * 0.35)])
+		el.groesse = _werte.zeile_h
+		el.farbe = _werte.knochen_2
+		el.text = text
+		aus.append(el)
+	return aus
+
+
+func _geometrie_schluessel(b: KarteBild, routen: Array[EbeneLinien.Route]) -> int:
+	var teile: Array = [b.kartenflaeche, b.massstab]
+	for r: EbeneLinien.Route in routen:
+		teile.append([r.quelle, r.besitzer, r.haefen])
+	return hash(teile)
+
+
+# Eingaben der Platzwahl je Hafen in Bild-dp: Richtungen der Routen ab dem Hafen (erstes Stück des Bogens), Namensbreite,
+# Seite, Kerne der anderen Häfen als Hindernisse.
+func _platzwahl_eingaben(b: KarteBild, routen: Array[EbeneLinien.Route], schrift: Font,
+		groesse: int) -> Array[PlatzwahlHafen.Eingabe]:
+	var w: KarteWeltdaten = _weltdaten
+	var orte: Dictionary[int, Vector2] = {}
+	for h: int in w.haefen:
+		orte[h] = b.transform.nach_bild(w.hafen_lage(h) as Vector2)
+	var kerne: Array[Rect2] = []
+	for h: int in w.haefen:
+		kerne.append(Rect2(orte[h] - Vector2.ONE * _werte.hafen_d * 0.5, Vector2.ONE * _werte.hafen_d))
+	var aus: Array[PlatzwahlHafen.Eingabe] = []
+	for i: int in w.haefen.size():
+		var h: int = w.haefen[i]
+		var e: PlatzwahlHafen.Eingabe = PlatzwahlHafen.Eingabe.new()
+		e.kennung = h
+		e.ort = orte[h]
+		e.rand = b.kartenflaeche
+		e.namen_seite = w.namen_seite(h)
+		var text: String = w.hafen_name(h)
+		if schrift != null and not text.is_empty():
+			e.name_breite = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+			e.name_kurz_breite = schrift.get_string_size(text.substr(0, 3) + ".", HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+		for j: int in kerne.size():
+			if j != i:
+				e.hindernisse.append(kerne[j])
+		for r: EbeneLinien.Route in routen:
+			var eigen: bool = r.besitzer == w.spieler
+			for k: int in r.haefen.size():
+				if r.haefen[k] != h:
+					continue
+				if eigen and (k == 0 or k == r.haefen.size() - 1):
+					e.wendet_eigene_linie = true
+				for n: int in [k - 1, k + 1]:
+					if n < 0 or n >= r.haefen.size() or not orte.has(r.haefen[n]):
+						continue
+					var richtung: Vector2 = _richtung_ab(b, h, r.haefen[n], orte)
+					if eigen:
+						e.eigene_routen.append(richtung)
+					else:
+						e.fremde_routen.append(richtung)
+		aus.append(e)
+	return aus
+
+
+# Richtung der Route von [param von] nach [param nach] am Hafen in Bild-dp (erstes Stück des Bogens, sonst die Gerade).
+func _richtung_ab(b: KarteBild, von: int, nach: int, orte: Dictionary[int, Vector2]) -> Vector2:
+	var p: PackedVector2Array = _weltdaten.bogen(von, nach)
+	if p.size() >= 2:
+		var d: Vector2 = b.transform.nach_bild(p[mini(4, p.size() - 1)]) - orte[von]
+		if d.length_squared() > 0.0:
+			return d.normalized()
+	var g: Vector2 = orte[nach] - orte[von]
+	return g.normalized() if g.length_squared() > 0.0 else Vector2.RIGHT
 
 
 func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
@@ -332,10 +532,9 @@ func _hausfarbe_lesen(snapshot: Snapshot) -> Color:
 	if _hausfarbe_quelle.is_valid():
 		var hex: String = _hausfarbe_quelle.call(snapshot) as String
 		return Color.html(hex) if Color.html_is_valid(hex) else _werte.hausfarbe_rueckfall
-	if snapshot.has_method(&"sicht"):
-		var sicht: IdentitaetLesesicht = snapshot.call(&"sicht", SICHT_IDENTITAET) as IdentitaetLesesicht
-		if sicht != null and Color.html_is_valid(sicht.hausfarbe_hex):
-			return Color.html(sicht.hausfarbe_hex)
+	var sicht: IdentitaetLesesicht = _sicht(snapshot, SICHT_IDENTITAET) as IdentitaetLesesicht
+	if sicht != null and Color.html_is_valid(sicht.hausfarbe_hex):
+		return Color.html(sicht.hausfarbe_hex)
 	return _werte.hausfarbe_rueckfall
 
 

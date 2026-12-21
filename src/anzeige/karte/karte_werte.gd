@@ -9,9 +9,9 @@ extends RefCounted
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer"]
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d"]
 ## Farbfelder (HTML-Hex).
-const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1"]
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -73,6 +73,10 @@ var korridor_b: float = 0.0
 var tipp_weg: float = 0.0
 ## Ein Tipp dauert weniger als `tipp_dauer` ms (Regel 14, 500).
 var tipp_dauer: float = 0.0
+## Durchmesser des Hafenkerns in dp (Art Bible „Hafenkern“, etwa 10 dp).
+var hafen_d: float = 0.0
+## Knochen-Zwei `#C8C0B0`: Hafenkern und Beschriftung (Art Bible).
+var knochen_2: Color = Color.BLACK
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

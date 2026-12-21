@@ -59,3 +59,53 @@ class KarteMitElementen extends Karte:
 
 	func _elemente_lesen(_b: KarteBild) -> Array[Zeichenliste.Element]:
 		return elemente
+
+
+## Lesesicht von Liniennetz und Takt mit festen Linien (Verdrahtung, Stories 004/005).
+class FakeLinien extends LiniennetzLesesicht:
+	var liste: Array[LiniennetzLesesicht.LinienSicht] = []
+
+	func linien() -> Array[LiniennetzLesesicht.LinienSicht]:
+		return liste
+
+	## Fügt eine aktive Linie [param quelle] von [param besitzer] über [param haefen] hinzu.
+	func linie_dazu(quelle: int, besitzer: int, haefen: Array[int]) -> void:
+		var ls: LiniennetzLesesicht.LinienSicht = LiniennetzLesesicht.LinienSicht.new()
+		ls.quelle = quelle
+		ls.besitzer = besitzer
+		ls.haefen = haefen
+		liste.append(ls)
+
+
+## Lesesicht von Schiffe und Reisen mit festen Schiffen.
+class FakeSchiffe extends SchiffeLesesicht:
+	var liste: Array[SchiffeLesesicht.SchiffSicht] = []
+
+	func schiffe() -> Array[SchiffeLesesicht.SchiffSicht]:
+		return liste
+
+	## Fügt ein fahrendes Schiff von [param von] nach [param nach] hinzu (Abfahrt −100 s, Ankunft 100 s: Mitte bei t 0).
+	func fahrend_dazu(quelle: int, besitzer: int, von: int, nach: int) -> void:
+		var s: SchiffeLesesicht.SchiffSicht = SchiffeLesesicht.SchiffSicht.new()
+		s.quelle = quelle
+		s.besitzer = besitzer
+		s.zustand = SchiffeLesesicht.ZUSTAND_FAEHRT
+		s.hafen = von
+		s.ziel_hafen = nach
+		s.t_start = -100
+		s.t_ankunft = 100
+		liste.append(s)
+
+
+## Weltdaten mit Lagen aus [param lagen] (`{hafen: Vector2}`), Bögen aus [param boegen] (`{Vector2i(a, b): [[A, K, B]]}`
+## für das geordnete Paar a < b) und Namen „H<id>“; Spieler 1.
+static func weltdaten(lagen: Dictionary, boegen: Dictionary = {}, alle: PackedInt64Array = PackedInt64Array()) -> KarteWeltdaten:
+	var haefen: PackedInt64Array = alle
+	if haefen.is_empty():
+		for h: int in lagen.keys():
+			haefen.append(h)
+	return KarteWeltdaten.neu(haefen,
+			func(h: int) -> Variant: return lagen.get(h),
+			func(a: int, b: int) -> Array: return boegen.get(Vector2i(mini(a, b), maxi(a, b)), []),
+			func(_h: int) -> StringName: return &"see",
+			func(h: int) -> String: return "H%d" % h, 1)

@@ -107,3 +107,5 @@ Die Platzwahl für genau einen Hafen als reine Funktion: feste Elemente, dann En
 - Stufe 3: weder kurzer Korridor (1 Rumpf plus Ziffer, im Bildrand) noch Reede ohne Kollision; Stufe 2: Korridor (31 dp ab Kern, Achse 9 dp neben der Route, Breite `korridor_b` 8) näher als halbe Breite an fremder Route, Marke oder Bahnenband einer anderen eigenen Route; Hysterese `min(stufe_vorher, Stufe mit Puffer)` · kept 2026-12-22
 - `rumpf_l_max` 22 und `rumpf_luft` 2 als Konstanten (GDD „constant“), Platzhalter `platz_abstand` 30, `marke_mass` 16, `fracht_b` 36, `fracht_klein_b` 16, `zeile_h` 12, `korridor_b` 8, `platz_luft` 4 in `karte.json` · kept 2026-12-22
 - Ringstapel-Überlappung je Paar, wenn bei mindestens einem der beiden eine eigene Linie wendet · kept 2026-12-22
+
+**Nachtrag 2026-12-22 (Verdrahtung):** In `Karte._elemente_lesen` eingehängt; Weltdaten über `KarteWeltdaten` (Host aus `Darstellung`), Lesesichten über `Snapshot.sicht` mit injizierter Quelle als Rückfall; `karte.tscn` auf `MOUSE_FILTER_STOP`. Beleg: `production/qa/evidence/karte-verdrahtung/`.

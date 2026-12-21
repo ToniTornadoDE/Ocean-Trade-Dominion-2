@@ -107,3 +107,5 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 - Tipp-Weg ist der größte Abstand zum Aufsetzpunkt während der Geste; Tipp-Lage ist der Aufsetzpunkt · kept 2026-12-22
 - Abgebrochene Berührung (`canceled`) gibt keinen Tipp · kept 2026-12-22
 - Neue Eingänge an `Karte` (nur ergänzt): `eingabe()`, `ausschnitt()`, `zeit_quelle_setzen(quelle)`; `_gui_input`; `einrichten` legt Ausschnitt und Eingabe an · kept 2026-12-22
+
+**Nachtrag 2026-12-22 (Verdrahtung):** In `Karte._elemente_lesen` eingehängt; Weltdaten über `KarteWeltdaten` (Host aus `Darstellung`), Lesesichten über `Snapshot.sicht` mit injizierter Quelle als Rückfall; `karte.tscn` auf `MOUSE_FILTER_STOP`. Beleg: `production/qa/evidence/karte-verdrahtung/`.
