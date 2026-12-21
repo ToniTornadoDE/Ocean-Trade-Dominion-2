@@ -55,6 +55,10 @@ var _seams: KarteSeams = null
 var _host: KarteHostPort = null
 var _werte: KarteWerte = null
 var _bild: KarteBild = null
+# Gemeldet über [method hinweisband_steht]: Ein Hinweisband von System 17 steht (Regel 14, W3).
+var _hinweisband: bool = false
+# Höhe der Leiste von System 17 ohne Safe Area in dp, gemeldet über [method leiste_h_setzen]; 0 bis zur Meldung.
+var _leiste_h: float = 0.0
 # Snapshot und Bildgröße des zuletzt angeforderten Zeichnens; neu gezeichnet wird nur bei Änderung (Render-on-Demand: Story 009).
 var _gezeichnet_id: int = -1
 var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
@@ -89,6 +93,11 @@ func _process(_delta: float) -> void:
 		_gezeichnet_id = _bild.snapshot_id
 		_gezeichnet_groesse = size
 		queue_redraw()
+
+
+## Kartenfläche des letzten Bildes in dp (Regel 3; gesperrte Ränder außerhalb, Story 007); leer vor dem ersten Bild.
+func kartenflaeche() -> Rect2:
+	return _bild.kartenflaeche if _bild != null else Rect2()
 
 
 # Zeichnet nur aus der Zeichenliste des letzten Bildes (Regel 8); keine Lesesicht, kein Snapshot.
@@ -157,9 +166,28 @@ func hafenwahl(_haefen: PackedInt64Array, _form: StringName = &"waehlen", _hohl:
 	pass
 
 
-## Meldung von 17: Ein Hinweisband steht ([param steht] `true`) oder nicht. Die Wirkung (`rand_oben_band`) baut Story 003.
-func hinweisband_steht(_steht: bool) -> void:
-	pass
+## Meldung von 17: Ein Hinweisband steht ([param steht] `true`) oder nicht; einmal beim Aufbau, danach bei jeder Änderung.
+## Solange es steht, gilt `rand_oben_band` statt `rand_oben` für Maßstab und gesperrten Rand oben (Regel 14, W3). Die Karte
+## rechnet ab dem nächsten Bild ohne Übergang neu (Formel `massstab_ue`, Example; Story 003). Story 007 liest [method hinweisband].
+func hinweisband_steht(steht: bool) -> void:
+	if steht == _hinweisband:
+		return
+	_hinweisband = steht
+	queue_redraw()
+
+
+## `true`, solange nach der letzten Meldung von 17 ein Hinweisband steht.
+func hinweisband() -> bool:
+	return _hinweisband
+
+
+## Eingang von 17 (oder Host): Höhe der Leiste `leiste_h` ohne Safe Area in dp (Wert und Besitz bei System 17, Registry).
+## Die Karte liest ihn nur als Eingabe der Formel `massstab_ue`; bis zur ersten Meldung gilt 0.
+func leiste_h_setzen(dp: float) -> void:
+	if is_equal_approx(dp, _leiste_h):
+		return
+	_leiste_h = maxf(0.0, dp)
+	queue_redraw()
 
 
 ## Meldung von 17: Oberkante des Sheets in dp (Story 011).
@@ -206,9 +234,19 @@ func _bild_lesen() -> KarteBild:
 	return b
 
 
-# Transformation Referenz → Bild dieses Bildes. Bis Story 003 die Werte rechnet: Maßstab 1, kein Versatz.
-func _transform_lesen(_b: KarteBild) -> KarteTransform:
-	return KarteTransform.new()
+# Transformation Referenz → Bild der Übersicht (Story 003): Kartenfläche aus Bildgröße, Safe Area der Lage, `leiste_h` und den
+# gesperrten Rändern (bei stehendem Hinweisband `rand_oben_band`), Maßstab `massstab_ue`, Welt mittig. Ohne Bildgröße
+# (Karte nicht im Baum): Maßstab 1, kein Versatz. Nahsicht und Auto-Versatz wenden die Stories 010 und 011 an.
+func _transform_lesen(b: KarteBild) -> KarteTransform:
+	var safe_o: float = b.lage.safe_o if b.lage != null else 0.0
+	var safe_u: float = b.lage.safe_u if b.lage != null else 0.0
+	b.kartenflaeche = KarteFormeln.kartenflaeche(size, safe_o, safe_u, _leiste_h, _werte.rand_seite,
+			KarteFormeln.rand_o(_werte, _hinweisband))
+	if b.kartenflaeche.size.x <= 0.0 or b.kartenflaeche.size.y <= 0.0:
+		b.massstab = 1.0
+		return KarteTransform.new()
+	b.massstab = KarteFormeln.massstab_ue(b.kartenflaeche)
+	return KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
 
 
 # Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen. Bisher nur das Meer über dem ganzen Bild

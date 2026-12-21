@@ -6,7 +6,9 @@ class_name KarteWerte
 extends RefCounted
 
 ## Zahlenfelder, die größer als 0 sein müssen (Tuning Knobs der Karte).
-const ZAHLEN_POSITIV: Array[String] = ["nah_faktor"]
+const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft"]
+## Zahlenfelder, die 0 oder größer sein müssen.
+const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft"]
 
 ## Hausfarbe, wenn die Lesesicht der Reederei-Identität fehlt oder leer ist (Minze, Reederei-Identität Edge Cases).
 var hausfarbe_rueckfall: Color = Color.BLACK
@@ -14,6 +16,16 @@ var hausfarbe_rueckfall: Color = Color.BLACK
 var petrol: Color = Color.BLACK
 ## Vergrößerung der Positionen in der Nahsicht (Tuning Knob `nah_faktor`, Startwert 2).
 var nah_faktor: float = 0.0
+## Gesperrter Seitenrand in dp (Regel 14, Startwert 20).
+var rand_seite: float = 0.0
+## Gesperrter Rand unter der Safe Area oben in dp (Regel 14, Startwert 24).
+var rand_oben: float = 0.0
+## Gesperrter Rand oben, solange ein Hinweisband steht, in dp (Regel 14, W3, Startwert 44).
+var rand_oben_band: float = 0.0
+## Abstand des Fokus-Rechtecks zur Sheet-Kante in dp (Formel `auto_versatz`, Startwert 16).
+var fokus_luft: float = 0.0
+## Mindestluft zwischen zwei Ringstapeln in dp (Formel `ringe_ueberlappen`, Startwert 2).
+var ring_luft: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -28,9 +40,12 @@ static func aus_text(roh: String) -> KarteWerte:
 		if not (farbe is String) or not Color.html_is_valid(farbe as String):
 			return null
 		w.set(feld, Color.html(farbe as String))
-	for feld: String in ZAHLEN_POSITIV:
+	for feld: String in ZAHLEN_POSITIV + ZAHLEN_NICHT_NEGATIV:
 		var zahl: Variant = d.get(feld)
-		if not (zahl is float or zahl is int) or not is_finite(float(zahl)) or float(zahl) <= 0.0:
+		if not (zahl is float or zahl is int) or not is_finite(float(zahl)):
+			return null
+		var untergrenze_offen: bool = ZAHLEN_POSITIV.has(feld)
+		if float(zahl) < 0.0 or (untergrenze_offen and float(zahl) == 0.0):
 			return null
 		w.set(feld, float(zahl))
 	return w

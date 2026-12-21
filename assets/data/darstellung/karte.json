@@ -1,5 +1,10 @@
 {
  "hausfarbe_rueckfall": "#40D0B0",
  "petrol": "#0C3440",
- "nah_faktor": 2
+ "nah_faktor": 2,
+ "rand_seite": 20,
+ "rand_oben": 24,
+ "rand_oben_band": 44,
+ "fokus_luft": 16,
+ "ring_luft": 2
 }

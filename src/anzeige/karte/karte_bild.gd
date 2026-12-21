@@ -30,6 +30,10 @@ var bewegung_reduziert: bool = false
 var lage: PlattformLage = null
 ## Ebenen von unten nach oben.
 var ebenen: Array[Ebene] = []
+## Kartenfläche dieses Bildes in dp (Regel 3, Story 003).
+var kartenflaeche: Rect2 = Rect2()
+## Maßstab der Übersicht `massstab_ue` dieses Bildes (Story 003); 1 ohne Bildgröße.
+var massstab: float = 1.0
 ## Transformation Referenz → Bild dieses Bildes (Story 002, Werte aus Story 003).
 var transform: KarteTransform = null
 ## Zeichenliste dieses Bildes in Zeichenfolge; Test-Seam „Zeichenliste lesen“ (TR-karte-012).
