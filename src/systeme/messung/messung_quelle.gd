@@ -14,12 +14,14 @@ const SCHLUESSEL: StringName = &"messung"
 const VERSION: int = 1
 
 var _grenzen: MessungGrenzen = null
+var _aktiv: bool = true
 var _roh: PackedByteArray = PackedByteArray()
 
 
-## Neue Quelle mit leerer Messung; [param grenzen] kommen aus der Klasse B.
-func _init(grenzen: MessungGrenzen) -> void:
+## Neue Quelle mit leerer Messung; [param grenzen] und [param aktiv] (`messung_aktiv`) kommen aus der Klasse B.
+func _init(grenzen: MessungGrenzen, aktiv: bool = true) -> void:
 	_grenzen = grenzen
+	_aktiv = aktiv
 	_roh = MessungStand.new().kodieren()
 
 
@@ -69,3 +71,19 @@ func stand() -> MessungStand:
 ## Die Grenzen aus der Klasse B.
 func grenzen() -> MessungGrenzen:
 	return _grenzen
+
+
+## true im Zustand Läuft oder Voll; false im Zustand Aus (`messung_aktiv` = false, Regel 2).
+func aktiv() -> bool:
+	return _aktiv
+
+
+## Ändert die Messung über [param aenderung] (`func(stand: MessungStand) -> void`) an einer Kopie und übernimmt sie.
+## Im Zustand Aus geschieht nichts, und der Block bleibt bytegleich (Regel 2); dann false.
+func aendern(aenderung: Callable) -> bool:
+	if not _aktiv:
+		return false
+	var s: MessungStand = MessungStand.dekodieren(_roh)
+	aenderung.call(s)
+	_roh = s.kodieren()
+	return true

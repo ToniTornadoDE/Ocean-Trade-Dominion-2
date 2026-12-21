@@ -176,6 +176,20 @@ static func groesse_max(g: MessungGrenzen) -> int:
 	return kopf_max(g) + g.besuche_max * BESUCH_BYTES + g.eingriffe_max * EINGRIFF_BYTES
 
 
+## `person` als 8 Hex-Zeichen in Kleinbuchstaben (Regel 4).
+static func person_text(wert: int) -> String:
+	return "%08x" % (wert & _U32_MAX)
+
+
+## Index der Build-Kennung [param kennung] in der Build-Liste; eine neue Kennung wird angehängt (Regel 9).
+func build_index(kennung: String) -> int:
+	var i: int = builds.find(kennung)
+	if i >= 0:
+		return i
+	builds.append(kennung)
+	return builds.size() - 1
+
+
 ## true, sobald ein Besuchssatz steht (Regel 4).
 func start_gesetzt() -> bool:
 	return besuche_anzahl() > 0
