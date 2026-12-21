@@ -107,8 +107,6 @@ func _bauen() -> Lauf:
 		return l.kern.module_in_ordnung())
 	l.bruecke.welt_angelegt.connect(func(_id: int, antwort: StringName) -> void:
 		l.gruendung_antworten.append(antwort))
-	spielstand.platz_schreiber().geschrieben.connect(func(_id: int, antwort: StringName) -> void:
-		l.platz_antworten.append(antwort))
 	l.kern = Kern.new(l.uhr, WanduhrScheibe.new(), l.bruecke, befund.regeln, null, einstellungen)
 	l.kern.ereignisse_je_sekunde_setzen(EREIGNISSE_JE_SEKUNDE)
 	assert_bool(l.kern.klasse_b_uebernehmen(Fracht30Lauf.klasse_b_lesen())).is_true()
@@ -127,6 +125,9 @@ func _bauen() -> Lauf:
 	l.adapter.vorruecken(10000)
 	_abarbeiten(l)
 	assert_array(l.gruendung_antworten).is_equal([&"ok"])
+	# Nach der bestätigten Gründung gehört ein neuer Platzschreiber dem Spielstand (Generation und Nummern der Gründung).
+	spielstand.platz_schreiber().geschrieben.connect(func(_id: int, antwort: StringName) -> void:
+		l.platz_antworten.append(antwort))
 	_flotten_anlegen(l)
 	return l
 

@@ -31,6 +31,9 @@ var _lader: Callable = Callable()
 ## Liefert die Einträge der Verwaltungsdaten `func() -> Dictionary` (Schlüssel auf `{"version", "inhalt"}`, z. B. `prognose`);
 ## ungültig heißt: kein Abschnitt `verwaltung` aus dieser Quelle (Prognose Story 016, ADR-0002 §8).
 var _verwaltung_quelle: Callable = Callable()
+# Die zuletzt angebundenen Schreiber ([method _anbinden]); null, solange keiner da war.
+var _platz: PlatzSchreiber = null
+var _journal: Journal = null
 
 
 ## [param module] ([code]func() -> Array[Fachsystem][/code]) liefert die Module des Kerns beim Schreiben, denn sie
@@ -42,17 +45,26 @@ func _init(spielstand: Spielstand, gruendung: SpielstandGruendung, module: Calla
 	_module = module
 	_generation = generation
 	_eigene = eigene_versionen
-	var schreiber: PlatzSchreiber = spielstand.platz_schreiber()
-	if schreiber != null:
+	if gruendung != null:
+		gruendung.welt_angelegt.connect(_auf_welt_angelegt)
+	_anbinden()
+
+
+# Verbindet Platzschreiber, Journal und Zwischenstand-Schreiber des Spielstands mit [signal geschrieben], einmal je
+# Instanz. Der Spielstand baut sie erst nach Gründung oder Laden neu; ohne das späte Anbinden käme die Bestätigung
+# eines Journal-Eintrags nie beim Kern an.
+func _anbinden() -> void:
+	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
+	if schreiber != null and schreiber != _platz:
+		_platz = schreiber
 		schreiber.geschrieben.connect(func(id: int, ergebnis: StringName) -> void: geschrieben.emit(id, ergebnis))
-	var journal: Journal = spielstand.journal()
-	if journal != null:
+	var journal: Journal = _spielstand.journal()
+	if journal != null and journal != _journal:
+		_journal = journal
 		journal.angehaengt.connect(func(id: int, _index: int, ergebnis: StringName) -> void:
 			geschrieben.emit(id, ergebnis))
 		journal.gekuerzt.connect(func(id: int, _ende: int, ergebnis: StringName) -> void:
 			geschrieben.emit(id, ergebnis))
-	if gruendung != null:
-		gruendung.welt_angelegt.connect(_auf_welt_angelegt)
 	_zwischenstand_anbinden()
 
 
@@ -103,6 +115,7 @@ func _abgelehnt(weg: StringName) -> int:
 
 ## Schreibt einen Platz über den [PlatzSchreiber]; -1, wenn nichts beginnt oder kein Schreiber da ist.
 func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
+	_anbinden()
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben")
@@ -113,6 +126,7 @@ func platz_schreiben(abschnitte: Dictionary, kopf: PlatzKopf) -> int:
 ## Schreibt einen Platz mit dem Kodieren in Scheiben ([method PlatzSchreiber.schreiben_in_scheiben], Story 048); -1, wenn
 ## nichts beginnt oder kein Schreiber da ist. Die Scheiben laufen über [method kodieren_scheibe].
 func platz_schreiben_in_scheiben(abschnitte: Dictionary, kopf: PlatzKopf, c_max_us: int, log_ende: int) -> int:
+	_anbinden()
 	var schreiber: PlatzSchreiber = _spielstand.platz_schreiber()
 	if schreiber == null:
 		return _abgelehnt(&"platz_schreiben_in_scheiben")
@@ -174,6 +188,7 @@ func kodieren_scheibe(scheiben: ScheibenPort, budget_us: int) -> bool:
 
 ## Hängt einen Journal-Eintrag an; -1 ohne [Journal].
 func journal_anhaengen(log_index: int, kommando: Kommando) -> int:
+	_anbinden()
 	var journal: Journal = _spielstand.journal()
 	return journal.anhaengen(log_index, kommando) if journal != null else _abgelehnt(&"journal_anhaengen")
 
@@ -235,5 +250,6 @@ func _bauen(abschnitte: Dictionary) -> Dictionary:
 
 func _auf_welt_angelegt(auftrag_id: int, ergebnis: StringName) -> void:
 	if ergebnis == &"ok":
+		_anbinden()
 		_spielstand.welt_bestaetigt()
 	welt_angelegt.emit(auftrag_id, ergebnis)

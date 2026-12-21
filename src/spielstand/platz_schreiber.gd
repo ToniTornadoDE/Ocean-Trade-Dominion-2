@@ -78,6 +78,12 @@ func sichtbare_zeit_setzen(ms: int) -> void:
 	_t_sichtbar_ms = ms
 
 
+## Die Sicherungsnummern der Plätze A und B, wie dieser Schreiber sie kennt (nach jedem bestätigten Platz
+## nachgeführt; [constant SicherungRegeln.UNGUELTIG] für einen ungültigen Platz). Eine Kopie.
+func nummern() -> Array[int]:
+	return _nummern.duplicate()
+
+
 ## Die Auftrags-ID, die der nächste Schreibauftrag erhält.
 func naechste_auftrag_id() -> int:
 	return _zaehler.vorschau()

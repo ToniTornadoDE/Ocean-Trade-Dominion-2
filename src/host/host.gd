@@ -1104,7 +1104,8 @@ func _lader_bauen(e: Ergebnis, eingaben: Eingaben, web: bool) -> void:
 		quellen[eingaben.messung_quelle.schluessel()] = eingaben.messung_quelle
 	if eingaben.prognose_quelle != null:
 		quellen[eingaben.prognose_quelle.schluessel()] = eingaben.prognose_quelle
-	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen)
+	e.lader = HostLaden.new(e.spielstand, e.adapter, eingaben.speicher as SpeicherBruecke, _module_des_kerns, quellen,
+			e.uhr, eingaben.platz_frist_ms)
 
 
 ## Baut die Quelle der Prognose-Ablage (prognose/016), wenn die Eingaben keine mitbringen und die Systeme starten: Sie

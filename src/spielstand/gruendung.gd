@@ -147,7 +147,18 @@ func _on_platz_geschrieben(_auftrag_id: int, ergebnis: StringName) -> void:
 		_platz_schreiben()
 		return
 	_spielstand.eigenabschnitte_uebernehmen(_werte)
+	_schreiber_uebergeben()
 	_ende(&"ok")
+
+
+# Nach zwei bestätigten Plätzen gehören Platzschreiber und Journal dem Spielstand (ADR-0002 §16): Generation g und die
+# eben geschriebenen Sicherungsnummern. Ohne diesen Schritt fehlte das Journal, und der Kern lehnte jedes
+# Spielerkommando mit `nicht_gesichert` ab. Die Log-Enden bleiben ungültig: Gekürzt wird erst, wenn beide Plätze
+# unter dem neuen Schreiber bestätigt sind (Regel 9).
+func _schreiber_uebergeben() -> void:
+	var nummern: Array[int] = _schreiber.nummern()
+	_spielstand.platz_schreiber_bauen(_adapter, _uhr, _platz_frist_ms, _generation, nummern[0], nummern[1])
+	_spielstand.journal_bauen(_adapter, _generation, SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG)
 
 
 func _ende(ergebnis: StringName) -> void:

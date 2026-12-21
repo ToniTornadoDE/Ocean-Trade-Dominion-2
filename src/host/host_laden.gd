@@ -69,16 +69,22 @@ var _module: Callable
 var _quellen: Dictionary
 var _fachabschnitte: Array[AbschnittMigration.Fachabschnitt] = []
 var _pipeline_ergebnis: LadePipeline.Ergebnis = null
+var _uhr: UhrPort = null
+var _platz_frist_ms: int = 0
 ## Wie oft die Pipeline für diesen Start lief (Diagnose).
 var laden_aufrufe: int = 0
 
 
 ## [param module] (`func() -> Array[Fachsystem]`) liefert die Module des Kerns beim Laden; [param quellen] bildet
 ## den Schlüssel (StringName) auf die [EigenabschnittQuelle] ab. Bindet sich an [param bruecke].
+## [param uhr] und [param platz_frist_ms] braucht der Platzschreiber, den der Lader nach L1 baut (ADR-0003 §2: dieselbe
+## Uhr wie der Kern); ohne Uhr baut er keinen.
 func _init(spielstand: Spielstand, adapter: SpeicherAdapter, bruecke: SpeicherBruecke, module: Callable,
-		quellen: Dictionary) -> void:
+		quellen: Dictionary, uhr: UhrPort = null, platz_frist_ms: int = 0) -> void:
 	_spielstand = spielstand
 	_adapter = adapter
+	_uhr = uhr
+	_platz_frist_ms = platz_frist_ms
 	_bruecke = weakref(bruecke)
 	_module = module
 	_quellen = quellen
@@ -135,6 +141,8 @@ func _auf_fertig(ergebnis: LadePipeline.Ergebnis) -> void:
 				werte[schluessel] = ergebnis.migration.abschnitte[schluessel]
 		_spielstand.eigenabschnitte_uebernehmen(werte)
 		_prognose_uebernehmen(ergebnis)
+	if le.code == &"L1":
+		_schreiber_bauen(ergebnis)
 	var bruecke: SpeicherBruecke = _bruecke.get_ref() as SpeicherBruecke
 	if bruecke != null:
 		bruecke.geladen.emit(le)
@@ -151,6 +159,24 @@ func _prognose_uebernehmen(ergebnis: LadePipeline.Ergebnis) -> void:
 	var verwaltung: Variant = ergebnis.migration.abschnitte.get(AbschnittMigration.SCHLUESSEL_VERWALTUNG)
 	var inhalt: Variant = PrognoseAblageQuelle.inhalt_aus_verwaltung(verwaltung)
 	quelle.laden(inhalt if inhalt != null else quelle.leer())
+
+
+# Nach L1 baut der Lader Platzschreiber und Journal des Spielstands (ADR-0002 §9 Schritt 6, offen laut host/story-010),
+# vor dem Signal `geladen`. Ohne sie lehnte der Kern jedes Spielerkommando mit `nicht_gesichert` ab. Der gewählte Platz
+# trägt seine Sicherungsnummer, der andere gilt als ungültig: Die erste Sicherung überschreibt ihn mit der nächsten
+# Nummer, der geladene Stand bleibt bis zur Bestätigung stehen. Die Log-Enden bleiben ungültig, gekürzt wird erst nach
+# zwei bestätigten Plätzen (Regel 9).
+func _schreiber_bauen(ergebnis: LadePipeline.Ergebnis) -> void:
+	if _uhr == null or ergebnis.platz == null:
+		return
+	var nummer_a: int = SicherungRegeln.UNGUELTIG
+	var nummer_b: int = SicherungRegeln.UNGUELTIG
+	if String(ergebnis.platz.name) == LadePipeline.PLATZ_A:
+		nummer_a = ergebnis.platz.sicherungsnummer
+	else:
+		nummer_b = ergebnis.platz.sicherungsnummer
+	_spielstand.platz_schreiber_bauen(_adapter, _uhr, _platz_frist_ms, ergebnis.generation, nummer_a, nummer_b)
+	_spielstand.journal_bauen(_adapter, ergebnis.generation, SicherungRegeln.UNGUELTIG, SicherungRegeln.UNGUELTIG)
 
 
 func _pipeline_freigeben() -> void:
