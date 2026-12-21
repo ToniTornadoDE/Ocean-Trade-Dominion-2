@@ -25,6 +25,18 @@
 		"bm_art_1": "Frachtberg",
 		"bm_art_2": "Linie aus dem Takt",
 		"bm_art_3": "Fährt fast leer",
-		"eo_hafen_ansehen": "Hafen ansehen"
+		"eo_hafen_ansehen": "Hafen ansehen",
+		"eo_inv_neue_linie": "Neue Linie",
+		"eo_inv_kai_kaufen": "Kai kaufen",
+		"eo_inv_naechste_region": "Nächste Region",
+		"eo_inv_weiter": "Weiter",
+		"eo_inv_abbrechen": "Abbrechen",
+		"eo_inv_kaufen": "Kaufen",
+		"eo_inv_kai_titel": "Kai in {hafen} kaufen?",
+		"eo_inv_region_titel": "{region} erschließen?",
+		"eo_inv_schiff_titel": "Schiff kaufen?",
+		"eo_inv_preis": "Preis {preis}",
+		"eo_inv_kai_zahl": "Danach {n} Kais.",
+		"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar."
 	}
 }

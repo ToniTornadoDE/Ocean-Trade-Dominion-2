@@ -472,8 +472,10 @@ static func fremde_linie_leser(register: LesesichtRegister, befund: Object, text
 
 ## Quellen des Investieren-Blatts (Story 023 Teil E) aus den Lesesichten `investitionen` (Vorprüfung) und `engpass`
 ## (geltende Kaizahl für `kai_kaufen`), den Regeldaten von Investitionen (Kaipreis) und den Weltdaten (Häfen einer
-## Region). Den Bestätigungsstreifen und „Nach dem Schiffskauf“ baut noch niemand: `streifen_zu` liefert `null`, ein Kauf
-## bleibt nach der Vorprüfung stehen. Gründe gehen über [param texte]. `null` ohne Register oder Befund.
+## Region). Teil F: `streifen_zu` baut den Bestätigungsstreifen (Titel, Preis, Folge, „Nicht rückbaubar.“ bei Kai und
+## Region; Wortlaute aus [param texte]); `schiffszahl_zu` bietet nach `schiff_kaufen` den Zähler der Linie an (die Linie
+## aus den Nutzdaten, sonst die erste eigene Linie unter Bedarf, sonst die erste eigene), Ziel bis zur Zahl freier
+## eigener Schiffe darüber; `eintraege` liefert die Häfen der Listeneinträge. `null` ohne Register oder Befund.
 static func investieren_quellen(register: LesesichtRegister, befund: Object, texte: Callable,
 		besitzer: int = KommandoDienst.BESITZER_SPIELER) -> InvestierenBlatt.Quellen:
 	if register == null or not (befund is LadeBefund) or (befund as LadeBefund).regeln == null:
@@ -506,13 +508,125 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 				if welt.feld(WeltLeser.ART_HAFEN, h, &"region_id") == region:
 					r.append(h)
 		return r
-	q.streifen_zu = func(_kommando: Kommando) -> Bestaetigungsstreifen:
-		return null
-	q.schiffszahl_zu = func(_kauf: Kommando) -> Dictionary:
-		return {}
+	var investitionen: Callable = func() -> InvestitionenLesesicht.BesitzerSicht:
+		var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht
+		return ls.besitzer_sicht(besitzer) if ls != null else null
+	q.streifen_zu = func(kommando: Kommando) -> Bestaetigungsstreifen:
+		return _kauf_streifen(kommando, welt, texte, investitionen.call())
+	q.schiffszahl_zu = func(kauf: Kommando) -> Dictionary:
+		return _schiffszahl_zaehler(kauf, register, besitzer)
+	var haefen_max: int = lb.liniennetz_regeldaten.haefen_je_linie_max() if lb.liniennetz_regeldaten != null \
+			else LiniennetzRegeldaten.HAEFEN_MIN
+	var kais_max: int = lb.investitionen_regeldaten.kais_max() if lb.investitionen_regeldaten != null else 0
+	q.eintraege = func() -> Dictionary:
+		return _investieren_eintraege(register, welt, besitzer, haefen_max, kais_max)
 	q.grund_text = func(grund: StringName) -> String:
 		return String(texte.call(grund)) if texte.is_valid() else String(grund)
 	return q
+
+
+# Bestätigungsstreifen zum Kauf [param kommando] (UX-Spec `investieren.md`, Komponente Bestätigungsstreifen): Titel,
+# Preis, bei Kai die Kaizahl danach, bei Kai und Region „Nicht rückbaubar.“. `null` für fremde Kommandoarten.
+static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
+		sicht: InvestitionenLesesicht.BesitzerSicht) -> Bestaetigungsstreifen:
+	var t: Callable = func(schluessel: StringName, werte: Dictionary = {}) -> String:
+		var roh: String = String(texte.call(schluessel)) if texte.is_valid() else String(schluessel)
+		return roh.format(werte)
+	var st: Bestaetigungsstreifen = Bestaetigungsstreifen.new()
+	st.art = kommando.art
+	st.ausfuehren_text = t.call(EoInvestierenBlattKnoten.T_KAUFEN)
+	st.abbrechen_text = t.call(EoInvestierenBlattKnoten.T_ABBRECHEN)
+	var z: PackedStringArray = PackedStringArray()
+	match kommando.art:
+		Investitionen.ART_KAI_KAUFEN:
+			var hafen: int = kommando.nutzdaten.get(Investitionen.NUTZ_HAFEN, 0)
+			z.append(t.call(&"eo_inv_kai_titel", {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN, hafen)}))
+			z.append(t.call(&"eo_inv_preis", {"preis": kommando.nutzdaten.get(Investitionen.NUTZ_KAUFPREIS, 0)}))
+			z.append(t.call(&"eo_inv_kai_zahl", {"n": kommando.nutzdaten.get(Investitionen.NUTZ_ZAHL, 0)}))
+			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
+		Investitionen.ART_REGION_ERSCHLIESSEN:
+			var region: int = kommando.nutzdaten.get(Investitionen.NUTZ_REGION, 0)
+			z.append(t.call(&"eo_inv_region_titel", {"region": _name(welt, texte, WeltLeser.ART_REGION, region)}))
+			if sicht != null and sicht.preis_naechste_region != InvestitionenLesesicht.KEIN_PREIS:
+				z.append(t.call(&"eo_inv_preis", {"preis": sicht.preis_naechste_region}))
+			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
+		InvestitionenKauf.ART_SCHIFF_KAUFEN:
+			z.append(t.call(&"eo_inv_schiff_titel"))
+			var klasse: int = kommando.nutzdaten.get(InvestitionenKauf.NUTZ_KLASSE, 0)
+			if sicht != null and sicht.preis_schiff.has(klasse):
+				z.append(t.call(&"eo_inv_preis", {"preis": sicht.preis_schiff[klasse]}))
+		_:
+			return null
+	st.zeilen = z
+	return st
+
+
+# Zähler „Nach dem Schiffskauf“ zu [param kauf]: Linie aus den Nutzdaten (`linie`), sonst die erste eigene Linie unter
+# Bedarf, sonst die erste eigene; `max` = zugeteilt + freie eigene Schiffe + 1 (das gekaufte). Leer ohne eigene Linie.
+static func _schiffszahl_zaehler(kauf: Kommando, register: LesesichtRegister, besitzer: int) -> Dictionary:
+	var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+	var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+	if netz == null or schiffe == null:
+		return {}
+	var linie: int = int(kauf.nutzdaten.get(SchiffeApi.NUTZ_LINIE, 0)) if kauf != null else 0
+	if linie == 0:
+		var erste: int = 0
+		for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+			if ls.besitzer != besitzer:
+				continue
+			if erste == 0:
+				erste = ls.quelle
+			if ls.schiffe_bedarf != LiniennetzLesesicht.KEINE and schiffe.schiffe_zugeteilt(ls.quelle) < ls.schiffe_bedarf:
+				linie = ls.quelle
+				break
+		if linie == 0:
+			linie = erste
+	if linie == 0:
+		return {}
+	var frei: int = 0
+	for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
+		if s.besitzer == besitzer and s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT:
+			frei += 1
+	var aktuell: int = schiffe.schiffe_zugeteilt(linie)
+	var l: int = linie
+	return {
+		"aktuell": aktuell, "min": 0, "max": aktuell + frei + 1,
+		"kommando_zu": func(ziel: int) -> Kommando:
+			var k: Kommando = Kommando.new()
+			k.besitzer = besitzer
+			k.art = SchiffeApi.ART_SCHIFFSZAHL_SETZEN
+			k.nutzdaten = {SchiffeApi.NUTZ_LINIE: l, SchiffeApi.NUTZ_SOLL: ziel}
+			return k,
+	}
+
+
+# Häfen der Listeneinträge des Investieren-Blatts: wählbar = erschlossene Häfen, hohl = erschlossene mit `kais_max`
+# Kais, Region = erste Region der Weltdaten, die [param besitzer] noch nicht erschlossen hat (0 = keine).
+static func _investieren_eintraege(register: LesesichtRegister, welt: WeltLeser, besitzer: int, haefen_max: int,
+		kais_max: int) -> Dictionary:
+	var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht
+	if ls == null or welt == null:
+		return {}
+	var engpass: EngpassRegisterLesesicht = register.sicht(&"engpass") as EngpassRegisterLesesicht
+	var waehlbar: PackedInt64Array = PackedInt64Array()
+	var nicht: PackedInt64Array = PackedInt64Array()
+	var hohl: PackedInt64Array = PackedInt64Array()
+	for h: int in welt.haefen():
+		if not ls.erschlossen(besitzer, h):
+			nicht.append(h)
+			continue
+		waehlbar.append(h)
+		var p: EngpassPaarSicht = engpass.paar_sicht(besitzer, h) if engpass != null else null
+		if p != null and kais_max > 0 and p.kais >= kais_max:
+			hohl.append(h)
+	var region: int = 0
+	var b: InvestitionenLesesicht.BesitzerSicht = ls.besitzer_sicht(besitzer)
+	for r: int in welt.regionen():
+		if b == null or not b.regionen.has(r):
+			region = r
+			break
+	return {"waehlbar": waehlbar, "nicht_erschlossen": nicht, "hohl": hohl, "region": region,
+			"haefen_min": LiniennetzRegeldaten.HAEFEN_MIN, "haefen_max": haefen_max}
 
 
 ## Hafen eines Brennpunkts `func(brennpunkt: int) -> int` für die Hafenwahl. Die Karte meldet einen Brennpunkt mit der

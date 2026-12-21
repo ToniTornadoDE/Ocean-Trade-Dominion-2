@@ -1,0 +1,91 @@
+## Zeichenknoten des Investieren-Blatts (EO Story 023 Teil F; Story 011; UX-Spec `design/ux/investieren.md`
+## Wireframe „Investieren-Blatt“ und „Bestätigungsstreifen (Kauf)“). Einfacher Knoten nach dem Muster von
+## [EoBrennpunktSheetKnoten]: zeichnet die Liste („Neue Linie“, „Kai kaufen“, „Nächste Region“), in der Hafenwahl
+## „Abbrechen“ und bei „ein Hafen“ „Weiter“, und bei offenem Streifen dessen Zeilen mit „Abbrechen“ und „Kaufen“.
+## Der Knoten hält keinen Spielzustand; jede Wahl geht an das [InvestierenBlatt], gesendet wird nur über den Streifen.
+class_name EoInvestierenBlattKnoten
+extends VBoxContainer
+
+## Textschlüssel in `oberflaeche_texte.json`.
+const T_NEUE_LINIE: StringName = &"eo_inv_neue_linie"
+const T_KAI_KAUFEN: StringName = &"eo_inv_kai_kaufen"
+const T_NAECHSTE_REGION: StringName = &"eo_inv_naechste_region"
+const T_WEITER: StringName = &"eo_inv_weiter"
+const T_ABBRECHEN: StringName = &"eo_inv_abbrechen"
+const T_KAUFEN: StringName = &"eo_inv_kaufen"
+
+var _blatt: InvestierenBlatt
+var _zeit_ms: Callable
+var _texte: Callable
+## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
+var _knoepfe: Dictionary[StringName, Button] = {}
+
+
+## [param zeit_ms] `func() -> int` für [method Bestaetigungsstreifen.ausfuehren]; [param texte] löst Schlüssel auf.
+func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable) -> void:
+	_blatt = blatt
+	_zeit_ms = zeit_ms
+	_texte = texte
+	name = "InvestierenBlatt"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	_blatt.geaendert.connect(zeichnen)
+	zeichnen()
+
+
+## Zeichnet den aktuellen Zustand des Blatts neu.
+func zeichnen() -> void:
+	for kind: Node in get_children():
+		remove_child(kind)
+		kind.queue_free()
+	_knoepfe.clear()
+	var st: Bestaetigungsstreifen = _blatt.streifen()
+	if st != null:
+		for zeile: String in st.text_zeilen():
+			_label(zeile)
+		var reihe := HBoxContainer.new()
+		add_child(reihe)
+		_knopf(T_ABBRECHEN, st.abbrechen_text, func() -> void: st.abbrechen(), reihe)
+		_knopf(T_KAUFEN, st.ausfuehren_text, func() -> void:
+			st.ausfuehren(int(_zeit_ms.call()) if _zeit_ms.is_valid() else 0), reihe)
+		return
+	if _blatt.nimmt_treffer():
+		var reihe := HBoxContainer.new()
+		add_child(reihe)
+		_knopf(T_ABBRECHEN, "", _blatt.abbrechen, reihe)
+		if _blatt.hafenwahl().form() == Hafenwahl.FORM_EIN_HAFEN:
+			var w: Button = _knopf(T_WEITER, "", _blatt.weiter, reihe)
+			w.disabled = not _blatt.hafenwahl().weiter_frei()
+		return
+	if _blatt.satz() != "":
+		_label(_blatt.satz())
+	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, self)
+	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, self)
+	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, self)
+	var e: Dictionary = _blatt.eintraege()
+	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
+
+
+## Knopf zum Textschlüssel [param schluessel] der zuletzt gezeichneten Ansicht; `null`, wenn er dort nicht steht.
+func knopf(schluessel: StringName) -> Button:
+	return _knoepfe.get(schluessel)
+
+
+func _text(schluessel: StringName) -> String:
+	return String(_texte.call(schluessel)) if _texte.is_valid() else String(schluessel)
+
+
+func _label(text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(l)
+
+
+func _knopf(schluessel: StringName, text: String, ruf: Callable, eltern: Node) -> Button:
+	var b := Button.new()
+	b.text = text if text != "" else _text(schluessel)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(func() -> void: ruf.call())
+	eltern.add_child(b)
+	_knoepfe[schluessel] = b
+	return b

@@ -975,6 +975,12 @@ func _inhalt_abgleichen() -> void:
 				ks.beendet.connect(func(f: Bestaetigungsstreifen.Folge) -> void:
 					Bestaetigungsstreifen.folge_anwenden(f, schliessen, zurueck, _karte))
 				_inhalt_knoten = ks
+		INVESTIEREN:
+			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
+			if _investieren != null and is_same(oben, _investieren.sheet()):
+				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte)
+				_sheet.add_child(ik)
+				_inhalt_knoten = ik
 
 
 # Je neuem Snapshot: Kredit/Tilgen bekommt die neue Lage (Story 013), das Grundsätze-Blatt prüft neu.

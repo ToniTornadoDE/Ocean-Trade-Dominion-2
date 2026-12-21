@@ -12,6 +12,9 @@
 class_name InvestierenBlatt
 extends RefCounted
 
+## Darstellungszustand hat sich geändert (Unterablauf, Hafenwahl, Streifen, Satz); der Zeichenknoten zeichnet neu.
+signal geaendert
+
 ## Antwort von `kauf_vorpruefen`, wenn der Kauf weiter darf.
 const VORPRUEFUNG_OK: StringName = InvestitionenLesesicht.GRUND_OK
 
@@ -62,6 +65,9 @@ class Quellen:
 	var schiffszahl_zu: Callable
 	## `func(grund: StringName) -> String`: Satz zum Grund der Vorprüfung.
 	var grund_text: Callable
+	## `func() -> Dictionary`: Häfen der Listeneinträge aus der Lesesicht von Investitionen, mit `waehlbar`,
+	## `nicht_erschlossen`, `hohl` (PackedInt64Array), `region` (int, 0 = keine weitere), `haefen_min`, `haefen_max`.
+	var eintraege: Callable
 
 
 var _wurzel: Wurzel
@@ -99,6 +105,43 @@ func hafenwahl() -> Hafenwahl:
 	return _hafenwahl
 
 
+## Der offene Bestätigungsstreifen eines Kaufs aus diesem Blatt; sonst `null`.
+func streifen() -> Bestaetigungsstreifen:
+	return _streifen
+
+
+## Häfen der Listeneinträge ([member Quellen.eintraege]); leer ohne Quelle.
+func eintraege() -> Dictionary:
+	return _quellen.eintraege.call() if _quellen.eintraege.is_valid() else {}
+
+
+## Listeneintrag „Neue Linie“ mit den Häfen aus [method eintraege]. Liefert false ohne Daten.
+func neue_linie_tippen() -> bool:
+	var e: Dictionary = eintraege()
+	if e.is_empty():
+		return false
+	linie_anlegen(e["waehlbar"], e["nicht_erschlossen"], PackedInt64Array(), e["haefen_min"], e["haefen_max"])
+	return true
+
+
+## Listeneintrag „Kai kaufen“ mit den Häfen aus [method eintraege]. Liefert false ohne Daten.
+func kai_eintrag_tippen() -> bool:
+	var e: Dictionary = eintraege()
+	if e.is_empty():
+		return false
+	kai_kaufen_tippen(e["waehlbar"], e["hohl"])
+	return true
+
+
+## Listeneintrag „Nächste Region“ mit der Region aus [method eintraege]. Liefert false, wenn keine Region mehr offen
+## ist oder der Kauf nicht weiter darf.
+func region_eintrag_tippen() -> bool:
+	var e: Dictionary = eintraege()
+	if e.is_empty() or int(e["region"]) == 0:
+		return false
+	return region_tippen(e["region"])
+
+
 ## Satz der letzten Vorprüfung, die einen Kauf verhindert hat; leer, wenn keine.
 func satz() -> String:
 	return _satz
@@ -114,6 +157,7 @@ func linie_anlegen(waehlbar: PackedInt64Array, nicht_erschlossen: PackedInt64Arr
 		haefen_min: int, haefen_max: int) -> void:
 	_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
 	_hafenwahl.waehlen_beginnen(waehlbar, nicht_erschlossen, start, haefen_min, haefen_max)
+	geaendert.emit()
 
 
 ## „Direkte Linie planen“ aus einem Brennpunkt: öffnet das Blatt als Ebene 2 gleich in Linie anlegen, mit [param hafen]
@@ -128,6 +172,7 @@ func direkte_linie_planen(hafen: int, waehlbar: PackedInt64Array, nicht_erschlos
 func kai_kaufen_tippen(waehlbar: PackedInt64Array, hohl: PackedInt64Array) -> void:
 	_sheet.unterablauf = Sheet.UNTERABLAUF_HAFENWAHL
 	_hafenwahl.ein_hafen_beginnen(waehlbar, hohl)
+	geaendert.emit()
 
 
 ## „Weiter“ der Form „ein Hafen“: öffnet den Bestätigungsstreifen des Kaikaufs für den gewählten Hafen. Liefert true,
@@ -158,6 +203,7 @@ func region_tippen(region: int) -> bool:
 	if not _kauf_oeffnen(_quellen.region_kommando.call(region)):
 		return false
 	_hafenwahl.nur_zeigen_beginnen(_quellen.region_haefen.call(region))
+	geaendert.emit()
 	return true
 
 
@@ -166,7 +212,10 @@ func region_tippen(region: int) -> bool:
 func treffer(art: StringName, kennungen: PackedInt64Array) -> bool:
 	if _wurzel.eingabe_frei.is_valid() and not _wurzel.eingabe_frei.call():
 		return false
-	return _hafenwahl.treffer(art, kennungen)
+	var anders: bool = _hafenwahl.treffer(art, kennungen)
+	if anders:
+		geaendert.emit()
+	return anders
 
 
 ## Wahr, solange Kartentreffer an dieses Blatt gehen und den Stapel nicht ersetzen dürfen (jede aktive Hafenwahl).
@@ -177,6 +226,7 @@ func nimmt_treffer() -> bool:
 ## „Abbrechen“ in der Hafenwahl: beendet sie ohne Kauf und zeigt die Liste des Blatts (Regel 19).
 func abbrechen() -> void:
 	_hafenwahl_beenden()
+	geaendert.emit()
 
 
 ## Zählerschritt [param schritt] in „Nach dem Schiffskauf“: die Wahl geht als genau ein Kandidat an die Prognose.
@@ -208,6 +258,7 @@ func _kauf_oeffnen(kommando: Kommando) -> bool:
 	var grund: StringName = _quellen.vorpruefen.call(kommando)
 	if grund != VORPRUEFUNG_OK:
 		_satz = _quellen.grund_text.call(grund) if _quellen.grund_text.is_valid() else String(grund)
+		geaendert.emit()
 		return false
 	var st: Bestaetigungsstreifen = _quellen.streifen_zu.call(kommando)
 	if st == null:
@@ -216,6 +267,7 @@ func _kauf_oeffnen(kommando: Kommando) -> bool:
 	_streifen = st
 	st.beendet.connect(_auf_streifen_beendet.bind(st))
 	_wurzel.streifen_oeffnen.call(st)
+	geaendert.emit()
 	return true
 
 
@@ -227,6 +279,7 @@ func _auf_streifen_beendet(folge: Bestaetigungsstreifen.Folge, st: Bestaetigungs
 	if folge == Bestaetigungsstreifen.Folge.STREIFEN_ZU and st.kommando != null \
 			and st.kommando.art == InvestitionenKauf.ART_SCHIFF_KAUFEN:
 		_nach_schiffskauf_oeffnen(st.kommando)
+	geaendert.emit()
 
 
 func _nach_schiffskauf_oeffnen(kauf: Kommando) -> void:
