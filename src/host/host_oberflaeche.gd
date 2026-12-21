@@ -77,6 +77,7 @@ var _info_texte: InfokarteFremdeLinie.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
 var _zeile_werte: PrognoseZeile.Werte = null
 var _befund: Object = null
+var _kommandos: HostKommandoVerweis = null
 
 
 ## Liest die Texte aller Wertedateien der Oberfläche, Schlüssel ist der Pfad. Eine fehlende Datei liefert `""`.
@@ -159,7 +160,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 			for _bp: Brennpunkt in (liste.call(snapshot) as BrennpunktListe).eintraege:
 				offen.append(false)
 		return offen
-	oberflaeche.einrichten(kern.lesesicht_port(), kern.kommando_dienst(), kern.prognose, karte, texte, brennpunkte,
+	oberflaeche.einrichten(kern.lesesicht_port(), _kommandos_zu(kern), kern.prognose, karte, texte, brennpunkte,
 			_masse, sicht, _band_werte, _meldungen_werte, _weg_werte)
 	eingerichtet = true
 	oberflaeche.karte_zweig_werte_setzen(_ek_werte, _linien_texte, _schiffs_texte, _hafen_texte, _info_texte,
@@ -174,7 +175,7 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 	var je_bp: int = 0
 	if _befund is LadeBefund and (_befund as LadeBefund).brennpunkte_regeln != null:
 		je_bp = (_befund as LadeBefund).brennpunkte_regeln.massnahmen_je_brennpunkt
-	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, kern.kommando_dienst()), je_bp)
+	oberflaeche.brennpunkt_quellen_setzen(kandidaten_quelle(register, _befund, _kommandos_zu(kern)), je_bp)
 	var wirtschaft: Callable = func(_snapshot: Snapshot) -> WirtschaftLesesicht:
 		return register.sicht(&"wirtschaft") as WirtschaftLesesicht
 	var hausfarbe: Callable = func() -> String:
@@ -200,6 +201,13 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		oberflaeche.geraete_setzen(geraete)
 	if schliesszeiten != null:
 		oberflaeche.nachweis_schliesszeiten_setzen(schliesszeiten)
+
+
+## Ein Kommando-Port je Kern, der stets dessen aktuellen Dienst nimmt ([HostKommandoVerweis]).
+func _kommandos_zu(kern: Kern) -> HostKommandoVerweis:
+	if _kommandos == null:
+		_kommandos = HostKommandoVerweis.new(kern.kommando_dienst)
+	return _kommandos
 
 
 ## Übergibt die Regeldaten für Kredit, Tilgen und Grundsätze (`zins_bp`, `zinsdeckel_pm`, `tilgung_pm`, `kurz_teu`,
