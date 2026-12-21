@@ -1,0 +1,3 @@
+Reviewed-Content-Hash: src/anzeige/oberflaeche/ergebniskarte.gd 7cecc104d62303ded05d9f8fe73a6ae5b38c981f
+Reviewed-Content-Hash: src/anzeige/oberflaeche/ergebniskarte_werte.gd af4f808f7f87b0304e2d71c75a882f0c50a05cde
+Reviewed-Content-Hash: tests/web/ergebniskarten_szene.gd 8d7ae942d5d080759bc68823038d1944135fac3c

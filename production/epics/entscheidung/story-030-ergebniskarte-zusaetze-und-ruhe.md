@@ -1,12 +1,12 @@
 # Story 030: Ergebniskarte, Zusätze „aufgelöst“ und Fensterlänge, ohne Hochzählen und Ton
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: UI
 > **Estimate**: S
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt; Besitz der Nachweis-ACs zur Kartenoptik an dieses Epic, Entscheidung des Koordinators im Auftrag des Nutzers)
+> **Last Updated**: 2026-12-21
 
 ## Context
 
@@ -31,9 +31,9 @@ Die Ergebniskarte aus Story 029 trägt den Zusatz „aufgelöst“, wenn die Lin
 
 ## Acceptance Criteria
 
-- [ ] **Nachweis AC-67** (UI, aufgelöst und Fensterlänge) **GIVEN** der Spielstand aus Nachweis AC-47 und der aus AC-55, **WHEN** die Liste geöffnet wird, **THEN** trägt die Karte aus AC-47 den Zusatz „aufgelöst“ und keine Kerbe, und die Karte aus AC-55 nennt „Fenster 48 h“.
-- [ ] **Nachweis AC-68** (UI, Game Feel) **GIVEN** ein Nachweis im Zustand Bereit, **WHEN** die Liste geöffnet wird und Screenshots nach 0 ms und nach 1 000 ms entstehen, **THEN** zeigen beide denselben Betrag (kein Hochzählen).
-- [ ] **Nachweis AC-69** (Integration, Game Feel) **GIVEN** ein Nachweis im Zustand Bereit und ein Spion auf dem Audio-Bus, **WHEN** die Liste mit diesem Nachweis geöffnet wird, **THEN** startet der Spion 0 Wiedergaben, gleich ob das Ergebnis positiv, negativ oder „groß“ ist.
+- [x] **Nachweis AC-67** (UI, aufgelöst und Fensterlänge) **GIVEN** der Spielstand aus Nachweis AC-47 und der aus AC-55, **WHEN** die Liste geöffnet wird, **THEN** trägt die Karte aus AC-47 den Zusatz „aufgelöst“ und keine Kerbe, und die Karte aus AC-55 nennt „Fenster 48 h“.
+- [x] **Nachweis AC-68** (UI, Game Feel) **GIVEN** ein Nachweis im Zustand Bereit, **WHEN** die Liste geöffnet wird und Screenshots nach 0 ms und nach 1 000 ms entstehen, **THEN** zeigen beide denselben Betrag (kein Hochzählen).
+- [x] **Nachweis AC-69** (Integration, Game Feel) **GIVEN** ein Nachweis im Zustand Bereit und ein Spion auf dem Audio-Bus, **WHEN** die Liste mit diesem Nachweis geöffnet wird, **THEN** startet der Spion 0 Wiedergaben, gleich ob das Ergebnis positiv, negativ oder „groß“ ist.
 
 ---
 
@@ -54,7 +54,12 @@ Die Ergebniskarte aus Story 029 trägt den Zusatz „aufgelöst“, wenn die Lin
 ## Files
 
 - `src/anzeige/oberflaeche/ergebniskarte.gd`
-- `tests/unit/entscheidungs_oberflaeche/ergebniskarte_zusaetze_test.gd` (neu)
+- `src/anzeige/oberflaeche/ergebniskarte_werte.gd`
+- `assets/data/darstellung/ergebniskarte.json`
+- `tests/unit/entscheidungs_oberflaeche/fixtures/nachweis_eintraege.gd`
+- `tests/web/ergebniskarten_szene.gd`
+- `tests/web/ergebniskarten_szene.tscn`
+- `tests/unit/entscheidungs_oberflaeche/ergebniskarte_zusaetze_test.gd`
 
 ---
 
@@ -69,7 +74,7 @@ Die Ergebniskarte aus Story 029 trägt den Zusatz „aufgelöst“, wenn die Lin
 **Story Type**: UI
 **Required evidence**: Unit-Test oben (Zusätze, Audio-Spion 0 Wiedergaben, Betrag unverändert nach 1 000 ms sichtbarer Zeit), grün; Screenshots `nw-karte-0ms.png` und `nw-karte-1000ms.png` sowie `nw-zusaetze.png` in `production/qa/evidence/` (Playwright).
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created, grün (2026-12-21)
 
 ---
 
@@ -77,3 +82,16 @@ Die Ergebniskarte aus Story 029 trägt den Zusatz „aufgelöst“, wenn die Lin
 
 - Depends on: `production/epics/entscheidung/story-029-ergebniskarte-inhalt-und-pille.md`
 - Unlocks: keine
+
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 (AC-67, AC-68, AC-69)
+**Deviations**: ADVISORY: Screenshots direkt aus Godot gerendert (opengl3, 390×844), nicht im Web-Build über Playwright; die Story nannte Playwright. ADVISORY: Die Karte nimmt fertige Texte (`Ergebniskarte.Daten`); die Übersetzung aus `NachweisLesesicht.Zeile` (mit `NachweisSatz`) gehört zu Story 028 und zum Zeitraffer-Epic. In `assets/data/darstellung/nachweis_texte.json` fehlen Schlüssel für die fünf Vergleichswörter und „nicht ermittelt“ (Nachtrag nötig). Der Host lädt `ergebniskarte.json` noch nicht. Eine Theme-Ressource gibt es im Projekt nicht; Farben und Maße kommen aus `ergebniskarte.json`.
+**Test Evidence**: `tests/unit/entscheidungs_oberflaeche/ergebniskarte_zusaetze_test.gd` 6 Tests grün (eigener Lauf 2026-12-21, Exit 0); `nw-zusaetze.png` (geöffnet, „aufgelöst“ und „Fenster 48 h“), `nw-karte-0ms.png` und `nw-karte-1000ms.png` byte-gleich, `stamp.txt`
+**Reviewed by**: self (Orchestrator), Bilder geöffnet und gegen die Kriterien geprüft; keine unabhängige Code-Review
+
+## Calls beyond the design
+- „Keine Kerbe“ als `mouse_filter` IGNORE, mit Kerbe STOP · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Audio-Spion über `SceneTree.node_added` (EO hat keinen eigenen Audio-Bus) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Sätze und Beträge der Factory-Fälle AC-47 und AC-55 · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

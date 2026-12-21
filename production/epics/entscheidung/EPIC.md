@@ -80,8 +80,8 @@ None.
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Leiste, Kartentreffer und Eingabesperre](story-001-leiste-treffer-und-eingabesperre.md) | Integration | Ready | ADR-0007, ADR-0005, ADR-0008 |
-| 002 | [Formeln Leiste und Daumenbereich](story-002-formeln-leiste-und-daumenbereich.md) | Logic | Ready | ADR-0009, ADR-0007 |
-| 003 | [Formeln Sheet-Lage, Abrechnungsbogen und Zuziehen](story-003-formeln-sheet-lage-und-zuziehen.md) | Logic | Ready | ADR-0007 |
+| 002 | [Formeln Leiste und Daumenbereich](story-002-formeln-leiste-und-daumenbereich.md) | Logic | Complete | ADR-0009, ADR-0007 |
+| 003 | [Formeln Sheet-Lage, Abrechnungsbogen und Zuziehen](story-003-formeln-sheet-lage-und-zuziehen.md) | Logic | Complete | ADR-0007 |
 | 004 | [Sheet-Stapel, Schließen und Oberkante an die Karte](story-004-stapel-schliessen-oberkante.md) | Logic | Ready | ADR-0007 |
 | 005 | [Prüfen, Wählen, Senden und Warten auf das Journal](story-005-pruefen-waehlen-senden-warten.md) | Logic | Ready | ADR-0007, ADR-0005 |
 | 006 | [Kern nicht Live, neuer Besuch und Gründe der Fachsysteme](story-006-nicht-live-neuer-besuch-gruende.md) | Logic | Ready | ADR-0007 |
@@ -107,8 +107,8 @@ None.
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
 | 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
 | 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | Ready | ADR-0007, ADR-0006 |
-| 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Ready | ADR-0006, ADR-0007 |
-| 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Ready | ADR-0006, ADR-0007 |
+| 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Complete | ADR-0006, ADR-0007 |
+| 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 
 **Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); Nachweis AC-72 (Sheet-Teil) und die neue Zeile „Kerbe“ in EO Regel 17 (Nachzug 2026-12-21, Story 028); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 

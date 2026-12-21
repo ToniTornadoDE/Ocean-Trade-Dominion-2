@@ -1,0 +1,21 @@
+{
+  "grund": "#184C58",
+  "schrift": "#ECE4D4",
+  "schrift_leise": "#C8C0B0",
+  "schrift_auf_pille": "#0C3440",
+  "radius": 12,
+  "rand": 16,
+  "abstand": 8,
+  "spalt": 8,
+  "pille_umriss": 2,
+  "pille_innen": 10,
+  "pille_hoehe": 24,
+  "pille_klein_hoehe": 20,
+  "pille_breite": 128,
+  "groesse_satz": 16,
+  "groesse_pille": 14,
+  "groesse_klein": 13,
+  "rest_strich": 1.5,
+  "rest_an": 3,
+  "rest_aus": 3
+}
