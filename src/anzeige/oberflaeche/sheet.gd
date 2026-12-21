@@ -76,12 +76,17 @@ func kennung() -> int:
 
 
 ## `liste_min`: mit Feldern und Listeneinträgen die Höhe des ersten Eintrags (UR17, etwa „Hafen ansehen“), sonst 0.
+## Mit Reiterzeile mindestens `reiter_h`, damit die Reiter über den Feldern unter `daumen_oben` Platz haben und
+## [method bedienelemente] sie nicht wegschneidet (Story 015, Grundsätze-Blatt, R B).
 func liste_min() -> float:
+	var basis: float = 0.0
 	if streifen_aktiv():
-		return liste_eintraege[0] if not liste_eintraege.is_empty() else 0.0
-	if n_felder > 0 and not liste_eintraege.is_empty():
-		return liste_eintraege[0]
-	return 0.0
+		basis = liste_eintraege[0] if not liste_eintraege.is_empty() else 0.0
+	elif n_felder > 0 and not liste_eintraege.is_empty():
+		basis = liste_eintraege[0]
+	if reiter > 0:
+		return maxf(basis, reiter_h)
+	return basis
 
 
 ## `bedien_h` dieser Oberfläche.

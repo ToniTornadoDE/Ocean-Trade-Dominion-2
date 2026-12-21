@@ -49,6 +49,8 @@ class Werte:
 
 	## Höhe der Reiterzeile in dp (UX `kontor.md`, R B: 56).
 	var reiter_h: float = 0.0
+	## Höhe einer Lesezeile im Kopf in dp (UX `kontor.md`: Lesezeilen 18).
+	var lesezeile_h: float = 0.0
 	## Fach je Reiter.
 	var faecher: Array[StringName] = []
 	## Name je Reiter.
@@ -70,13 +72,15 @@ class Werte:
 		if not (daten is Dictionary):
 			return null
 		var d: Dictionary = daten
-		if not (d.get("reiter_h") is float or d.get("reiter_h") is int) or float(d["reiter_h"]) <= 0.0:
-			return null
+		for mass: String in ["reiter_h", "lesezeile_h"]:
+			if not (d.get(mass) is float or d.get(mass) is int) or float(d[mass]) <= 0.0:
+				return null
 		for feld: String in ["reiter", "texte", "wahl_namen", "wahl_folgen", "ablehnungen"]:
 			if not (d.get(feld) is Dictionary or d.get(feld) is Array):
 				return null
 		var w: Werte = Werte.new()
 		w.reiter_h = float(d["reiter_h"])
+		w.lesezeile_h = float(d["lesezeile_h"])
 		for r: Variant in d["reiter"]:
 			if not (r is Dictionary) or not (r.get("fach") is String) or not (r.get("name") is String) \
 					or not (r.get("wahlen") is Array) or (r["wahlen"] as Array).is_empty():
@@ -357,10 +361,13 @@ func ist_systemgrund(grund: StringName) -> bool:
 	return _werte.ablehnungen.has(String(grund))
 
 
-## Ein [Sheet] mit der Geometrie dieses Blatts (Ebene 2, drei Reiter, Felder des größten Reiters, Knopfzeile) für
-## Feldhöhe [param zeile_h] (60 oder 80, Prognose-Zeile).
+## Ein [Sheet] mit der Geometrie dieses Blatts (Ebene 2, je Zeile aus [method kopf_zeilen] eine Lesezeile, drei Reiter,
+## Felder des größten Reiters, Knopfzeile) für Feldhöhe [param zeile_h] (60 oder 80, Prognose-Zeile). Nach einer
+## Annahme neu holen: „Gilt ab …“ kommt als Lesezeile dazu.
 func sheet_zu(zeile_h: float) -> Sheet:
 	var s: Sheet = Sheet.new(&"grundsaetze")
+	for _zeile: String in kopf_zeilen():
+		s.kopf_lesezeilen.append(_werte.lesezeile_h)
 	s.ebene_2 = true
 	s.reiter = _werte.faecher.size()
 	s.reiter_h = _werte.reiter_h
@@ -373,8 +380,8 @@ func sheet_zu(zeile_h: float) -> Sheet:
 
 
 ## Flächen der drei Reiter im Bild [param bild] bei Feldhöhe [param zeile_h]: eine Zeile direkt über den Feldern des
-## größten Reiters, unter `daumen_oben` (Regel 1, R B). Eigene Rechnung, weil [method Sheet.liste_min] die Reiterzeile
-## nicht als Mindestplatz des Listenbereichs führt und [method Sheet.bedienelemente] die Reiter dann wegschneidet.
+## größten Reiters, unter `daumen_oben` (Regel 1, R B). Deckungsgleich mit den Reitern aus
+## [method Sheet.bedienelemente], seit [method Sheet.liste_min] die Reiterzeile als Mindestplatz führt.
 func reiter_flaechen(masse: OberflaecheMasse, bild: Dictionary, zeile_h: float) -> Array[Rect2]:
 	var s: Sheet = sheet_zu(zeile_h)
 	var unten: float = s.bedien_oben(masse, bild)

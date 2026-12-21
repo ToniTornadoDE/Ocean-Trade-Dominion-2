@@ -1,5 +1,6 @@
 {
  "reiter_h": 56,
+ "lesezeile_h": 18,
  "reiter": [
   {"fach": "am_kai", "name": "Am Kai", "wahlen": ["zuerst_da", "dichter_takt", "wenig_arbeit"]},
   {"fach": "beim_laden", "name": "Beim Laden", "wahlen": ["aelteste", "direkt", "wertvoll"]},

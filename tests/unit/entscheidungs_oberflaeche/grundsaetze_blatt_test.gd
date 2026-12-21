@@ -7,7 +7,7 @@ const Fx: GDScript = preload("res://tests/unit/entscheidungs_oberflaeche/fixture
 const WEG_JSON: String = """{"sichern_verzug_ms": 100, "sichern_verzug_min_ms": 50, "sichern_verzug_max_ms": 300,
 	"texte": {"eo_sichern": "Wird gesichert", "eo_gesetzt": "Maßnahme gesetzt"}}"""
 ## Gleich `assets/data/darstellung/grundsaetze_blatt.json` (gekürzt auf die Pflichtfelder, Wortlaute aus der GDD).
-const BLATT_JSON: String = """{"reiter_h": 56, "reiter": [
+const BLATT_JSON: String = """{"reiter_h": 56, "lesezeile_h": 18, "reiter": [
 	{"fach": "am_kai", "name": "Am Kai", "wahlen": ["zuerst_da", "dichter_takt", "wenig_arbeit"]},
 	{"fach": "beim_laden", "name": "Beim Laden", "wahlen": ["aelteste", "direkt", "wertvoll"]},
 	{"fach": "bei_stau", "name": "Bei Stau", "wahlen": ["voll_laden", "kurz_laden"]}],
@@ -224,3 +224,51 @@ func test_grundsaetze_blatt_ac43_reiter_direkt_unter_daumen_oben() -> void:
 	for r: Rect2 in _blatt.reiter_flaechen(m, Fx.REF, 60.0):
 		assert_float(r.end.y).is_less_equal(s.bedien_oben(m, Fx.REF) + 0.001)
 		assert_float(r.position.y).is_equal_approx(s.bedien_oben(m, Fx.REF) - r.size.y, 0.001)
+
+
+# Regression Story 015 (offener Punkt „liste_min Reiter-Lücke“): Reiter unter dem Kopf ----------------------------------
+
+## Unterkante der letzten sichtbaren Kopfzeile: `sheet_oben + griff_h + kopf_h`, höchstens `daumen_oben` (ein zu hoher
+## Kopf scrollt in sich, Edge Case Kopf).
+func _kopf_unten(s: Sheet, m: OberflaecheMasse, bild: Dictionary) -> float:
+	var oben: float = s.oberkante(m, bild, Fx.kf_oben(bild))
+	return minf(oben + m.griff_h + m.kopf_h(s.kopf_zeilen()), s.daumen_oben(m, bild))
+
+
+func _reiter_unter_kopf_pruefen() -> void:
+	var m: OberflaecheMasse = Fx.masse()
+	var s: Sheet = _blatt.sheet_zu(60.0)
+	assert_int(s.kopf_zeilen().size()).is_equal(_blatt.kopf_zeilen().size())
+	for bild: Dictionary in [Fx.REF, Fx.SE, Fx.KLEIN]:
+		var kopf_unten: float = _kopf_unten(s, m, bild)
+		var reiter: Array[Rect2] = _blatt.reiter_flaechen(m, bild, 60.0)
+		for e: Dictionary in s.bedienelemente(m, bild, Fx.kf_oben(bild)):
+			if e["name"] == Sheet.ELEMENT_REITER:
+				reiter.append(e["rect"])
+		assert_int(reiter.size()).is_equal(6)
+		for r: Rect2 in reiter:
+			assert_float(r.position.y).is_greater_equal(kopf_unten - 0.001)
+			assert_float(r.end.y).is_less_equal(s.bedien_oben(m, bild) + 0.001)
+
+
+func test_grundsaetze_blatt_reiter_oberkante_unter_letzter_kopfzeile() -> void:
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	_reiter_unter_kopf_pruefen()
+
+
+func test_grundsaetze_blatt_reiter_unter_kopf_auch_mit_gilt_ab_zeile() -> void:
+	_kern.verzug_ms = 300
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	_blatt.tippen(1)
+	assert_object(_blatt.bestaetigen(0)).is_not_null()
+	_kern.zeit(300)
+	assert_bool(_blatt.kopf_zeilen().has("Gilt ab der nächsten Zuweisung.")).is_true()
+	_reiter_unter_kopf_pruefen()
+
+
+func test_grundsaetze_blatt_voller_kopf_passt_auf_ref() -> void:
+	_start(GrundsaetzeBlatt.REITER_AM_KAI)
+	var m: OberflaecheMasse = Fx.masse()
+	var s: Sheet = _blatt.sheet_zu(60.0)
+	var oben: float = s.oberkante(m, Fx.REF, Fx.kf_oben(Fx.REF))
+	assert_float(oben + m.griff_h + m.kopf_h(s.kopf_zeilen())).is_less_equal(s.daumen_oben(m, Fx.REF) + 0.001)
