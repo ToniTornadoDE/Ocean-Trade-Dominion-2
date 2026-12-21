@@ -34,6 +34,8 @@ var ebenen: Array[Ebene] = []
 var kartenflaeche: Rect2 = Rect2()
 ## Maßstab der Übersicht `massstab_ue` dieses Bildes (Story 003); 1 ohne Bildgröße.
 var massstab: float = 1.0
+## Auto-Versatz `dy` in dp, der in [member transform] steckt (Regel 7; Story 011).
+var versatz_dy: float = 0.0
 ## Transformation Referenz → Bild dieses Bildes (Story 002, Werte aus Story 003).
 var transform: KarteTransform = null
 ## Zeichenliste dieses Bildes in Zeichenfolge; Test-Seam „Zeichenliste lesen“ (TR-karte-012).

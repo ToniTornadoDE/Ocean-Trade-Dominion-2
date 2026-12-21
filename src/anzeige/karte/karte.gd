@@ -118,6 +118,16 @@ var _flaeche_letzte: Rect2 = Rect2()
 var _massstab_letzter: float = 0.0
 var _nah_mitte_offen: bool = false
 var _ohne_gleiten: bool = false
+# Abdeckung und Auto-Versatz (Stories 011 bis 013): Zustand, ob er im Bild davor glitt, gemeldete Oberkanten von Sheet (17)
+# und Rückkehr-Halbblatt (16) in dp (`INF`: keins), Versatz neu zu rechnen (sofort: ohne Übergang) und die Quelle der Bahnen
+# der Nachweise im Block NACHWEIS.
+var _abdeckung: KarteAbdeckung = KarteAbdeckung.new()
+var _abdeckung_lief: bool = false
+var _sheet_oben: float = INF
+var _halbblatt_oben: float = INF
+var _versatz_offen: bool = false
+var _versatz_sofort: bool = false
+var _nachweis_bahnen_quelle: Callable = Callable()
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -204,17 +214,23 @@ func _process(delta: float) -> void:
 	if _bild != null and (delta_ms >= _werte.pause_ms or b.snapshot.spielzeit_s < _bild.snapshot.spielzeit_s):
 		# Rückkehr nach einer Pause (versteckter Tab: die Schleife stand) oder Sprung zurück: Schlussbild ohne Übergang.
 		_uebergaenge_beenden()
-	elif _ausschnitt != null and _ausschnitt_lief:
-		# Ein Wechsel rückt erst ab dem Bild nach seinem Beginn vor (Story 010).
-		_ausschnitt.fortschreiten(int(delta_ms))
+	else:
+		# Ein Übergang rückt erst ab dem Bild nach seinem Beginn vor (Stories 010, 011).
+		if _ausschnitt != null and _ausschnitt_lief:
+			_ausschnitt.fortschreiten(int(delta_ms))
+		if _abdeckung_lief:
+			_abdeckung.fortschreiten(int(delta_ms))
 	b.transform = _transform_lesen(b)
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
 		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
+		_abdeckung_lief = _abdeckung.laeuft()
 		return
 	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
+	_abdeckung.anwenden(b.zeichenliste, _schiff_linie_fn(b.snapshot))
 	_bild = b
+	_versatz_pruefen(b)
 	var signatur: int = _sichtbare_signatur(b)
 	var zeichnen: bool = signatur != _gezeichnet_signatur or size != _gezeichnet_groesse or _uebergang_laeuft() \
 			or (_eingabe != null and _eingabe.zieht()) or (_seams != null and _seams.erzwungen())
@@ -226,6 +242,7 @@ func _process(delta: float) -> void:
 		_zeichnen()
 	_ankuendigen(delta_ms)
 	_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
+	_abdeckung_lief = _abdeckung.laeuft()
 
 
 ## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
@@ -263,7 +280,7 @@ func _bildrate_milli() -> int:
 
 
 func _uebergang_laeuft() -> bool:
-	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft())
+	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft()
 
 
 func _uebergaenge_beenden() -> void:
@@ -271,6 +288,8 @@ func _uebergaenge_beenden() -> void:
 	_namen_vorher.clear()
 	if _ausschnitt != null and _ausschnitt.laeuft() and _ausschnitt_lief:
 		_ausschnitt.ans_ende()
+	if _abdeckung_lief:
+		_abdeckung.ans_ende()
 
 
 # Meldet dem Host im Bild N, ob die Karte in N+1 zeichnet (Übergang, Ziehen, erzwungen oder fälliger Takt).
@@ -289,7 +308,7 @@ func _sichtbare_signatur(b: KarteBild) -> int:
 		if e.ebene == Zeichenliste.EBENE_FAHRENDE_EIGENE or e.ebene == Zeichenliste.EBENE_FAHRENDE_FREMDE:
 			teile.append([e.ebene, e.quelle, e.form])
 		else:
-			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse])
+			teile.append([e.ebene, e.quelle, e.form, e.punkte, e.farbe, e.text, e.groesse, e.abdeckung])
 	return hash(teile)
 
 
@@ -381,17 +400,22 @@ func treffer_bewerten(bildpunkt: Vector2) -> KarteTreffer.Ergebnis:
 	var kerben: Array[KarteTreffer.Kerbe] = []
 	if _kerben_quelle.is_valid():
 		kerben.assign(_kerben_quelle.call(_bild.snapshot) as Array)
-	var schiffe: SchiffeLesesicht = _sicht(_bild.snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
-	# Ein Rumpf trifft seine Linie; unzugeteilt oder in Überführung hat er keine (Regel 15).
+	var schiff_linie: Callable = _schiff_linie_fn(_bild.snapshot)
+	var ziele: KarteTreffer.Ziele = KarteTreffer.ziele_aus(_bild.zeichenliste, schiff_linie, bp_haefen, bp_linien, kerben,
+			_bild.transform)
+	return KarteTreffer.bewerten(bildpunkt, ziele, _werte)
+
+
+# `func(schiff: int) -> int` mit der Linie des Schiffs aus der Lesesicht von Schiffe und Reisen zu [param snapshot]; ein Rumpf
+# unzugeteilt oder in Überführung hat keine (0, Regel 15).
+func _schiff_linie_fn(snapshot: Snapshot) -> Callable:
+	var schiffe: SchiffeLesesicht = _sicht(snapshot, SICHT_SCHIFFE) as SchiffeLesesicht
 	var linie_je_schiff: Dictionary[int, int] = {}
 	if schiffe != null:
 		for s: SchiffeLesesicht.SchiffSicht in schiffe.schiffe():
 			var ohne: bool = s.zustand == SchiffeLesesicht.ZUSTAND_UNZUGETEILT or s.zustand == SchiffeLesesicht.ZUSTAND_UEBERFUEHRUNG
 			linie_je_schiff[s.quelle] = 0 if ohne else s.linie
-	var schiff_linie: Callable = func(schiff: int) -> int: return linie_je_schiff.get(schiff, 0)
-	var ziele: KarteTreffer.Ziele = KarteTreffer.ziele_aus(_bild.zeichenliste, schiff_linie, bp_haefen, bp_linien, kerben,
-			_bild.transform)
-	return KarteTreffer.bewerten(bildpunkt, ziele, _werte)
+	return func(schiff: int) -> int: return linie_je_schiff.get(schiff, 0)
 
 
 # Maßstab der Nahsicht `nah_faktor · massstab_ue` des letzten Bildes.
@@ -479,9 +503,195 @@ func _besuch_beginnen() -> void:
 	queue_redraw()
 
 
-## Ruf von 17: Fokus auf [param elemente] (Story 011). `fokus([])` beendet den Fokus.
-func fokus(_elemente: Array) -> void:
-	pass
+## Ruf von 17: Fokus auf die Brennpunkte [param elemente] (Regel 12; Story 011). Ein Element ist `[kennung, ort]` (wie
+## im Treffer `brennpunkt`, `ort` ist `BRENNPUNKT_ORT_*`) oder eine Kennung allein; die gilt als Hafen, wenn die
+## Brennpunkt-Quelle sie unter den Häfen führt oder ein Hafen mit ihr bekannt ist (Weltdaten oder Kern im Bild), sonst als
+## Linie. Frei bleiben
+## ein Hafen samt Name, Marke und Frachtpunkten, eine Linie samt ihren Rümpfen und den Kernen und Namen ihrer Häfen. Die
+## Abdeckung blendet in `abdeckung_ms` auf `abdeckung_deckkraft`; der letzte Ruf gilt. `fokus([])` beendet nur einen Fokus.
+func fokus(elemente: Array) -> void:
+	if elemente.is_empty():
+		_abdeckung_beenden(KarteAbdeckung.ART_FOKUS)
+		return
+	_abdeckung_setzen(KarteAbdeckung.ART_FOKUS, _werte.abdeckung_deckkraft)
+	var bp_haefen: PackedInt64Array = PackedInt64Array()
+	var bp_linien: PackedInt64Array = PackedInt64Array()
+	if _brennpunkte_quelle.is_valid() and _bild != null:
+		var d: Dictionary = _brennpunkte_quelle.call(_bild.snapshot) as Dictionary
+		bp_haefen = PackedInt64Array(d.get("haefen", PackedInt64Array()))
+		bp_linien = PackedInt64Array(d.get("linien", PackedInt64Array()))
+	for el: Variant in elemente:
+		var kennung: int = 0
+		var ist_hafen: bool = false
+		if el is PackedInt64Array or el is Array:
+			var paar: Array = Array(el)
+			if paar.is_empty():
+				continue
+			kennung = int(paar[0])
+			ist_hafen = paar.size() < 2 or int(paar[1]) == BRENNPUNKT_ORT_HAFEN
+		elif el is int:
+			kennung = el as int
+			ist_hafen = bp_haefen.has(kennung) or (not bp_linien.has(kennung) and _hafen_bekannt(kennung))
+		else:
+			continue
+		if ist_hafen:
+			_abdeckung.frei_haefen[kennung] = true
+		else:
+			_linie_freistellen(kennung)
+
+
+# `true`, wenn die Weltdaten einen Hafen [param hafen] mit Lage kennen oder das letzte Bild seinen Kern zeigt.
+func _hafen_bekannt(hafen: int) -> bool:
+	if _weltdaten != null and _weltdaten.hafen_lage(hafen) != null:
+		return true
+	if _bild != null and _bild.zeichenliste != null:
+		for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+			if e.ebene == Zeichenliste.EBENE_HAFEN and e.quelle == hafen:
+				return true
+	return false
+
+
+# Stellt Linie [param linie] frei: Route, Rümpfe und die Kerne und Namen ihrer Häfen.
+func _linie_freistellen(linie: int) -> void:
+	_abdeckung.frei_linien[linie] = true
+	if _bild == null:
+		return
+	for r: EbeneLinien.Route in _routen_lesen(_bild.snapshot):
+		if r.quelle == linie:
+			for h: int in r.haefen:
+				_abdeckung.frei_kerne[h] = true
+
+
+# Neue Abdeckung der Art [param art] mit Deckkraft [param ziel] (der letzte Ruf gilt); Übergang `abdeckung_ms`, bei
+# reduzierter Bewegung sofort. Der Auto-Versatz wird neu gerechnet.
+func _abdeckung_setzen(art: StringName, ziel: float) -> void:
+	_abdeckung.setzen(art, ziel, _uebergang_ms(_werte.abdeckung_ms))
+	_versatz_offen = true
+	queue_redraw()
+
+
+func _abdeckung_beenden(art: StringName) -> void:
+	if _abdeckung.beenden(art, _uebergang_ms(_werte.abdeckung_ms)):
+		_versatz_offen = true
+		queue_redraw()
+
+
+func _uebergang_ms(ms: float) -> int:
+	return 0 if _bewegung_reduziert(_bild.lage if _bild != null else null) else int(ms)
+
+
+## Abdeckung der Karte (Art, Freistellung, Deckkraft, Auto-Versatz; Stories 011 bis 013).
+func abdeckung() -> KarteAbdeckung:
+	return _abdeckung
+
+
+## Setzt die Quelle der Bahnen, die das Rückkehr-Halbblatt im Block NACHWEIS zeigt: `func(snapshot: Snapshot) ->
+## Array[PackedVector2Array]` mit Polylinien im Referenzraum (Regel 7, Nachzug Zeitraffer). Ohne Quelle oder ohne Bahn
+## verschiebt das Halbblatt die Karte nicht (Story 011).
+func nachweis_bahnen_quelle_setzen(quelle: Callable) -> void:
+	_nachweis_bahnen_quelle = quelle
+	_versatz_offen = true
+
+
+## Fokus-Rechteck des letzten Bildes in Bildschirm-dp ohne Auto-Versatz: Hülle aller freigestellten Einträge der Ebenen 3
+## bis 12 samt Namen (Formel `auto_versatz`); leer ohne Abdeckung.
+func fokus_rechteck() -> Rect2:
+	if _bild == null or _bild.zeichenliste == null or _abdeckung.art == KarteAbdeckung.ART_KEINE:
+		return Rect2()
+	var schiff_linie: Callable = _schiff_linie_fn(_bild.snapshot)
+	var schrift: Font = get_theme_default_font()
+	var huelle: Rect2 = Rect2()
+	var leer: bool = true
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		if e.ebene < Zeichenliste.EBENE_FREMDE_LINIEN or e.ebene > Zeichenliste.EBENE_ENGPASS:
+			continue
+		if not _abdeckung.frei(e, schiff_linie):
+			continue
+		var r: Rect2 = _eintrag_rechteck(e, schrift)
+		huelle = r if leer else huelle.merge(r)
+		leer = false
+	if leer:
+		return Rect2()
+	huelle.position.y -= _bild.versatz_dy
+	return huelle
+
+
+# Hülle der Bahnen aus der Quelle der Nachweise in Bildschirm-dp ohne Auto-Versatz; leer ohne Bahn.
+func _bahnen_rechteck(b: KarteBild) -> Rect2:
+	if not _nachweis_bahnen_quelle.is_valid():
+		return Rect2()
+	var punkte: PackedVector2Array = PackedVector2Array()
+	for bahn: PackedVector2Array in _nachweis_bahnen_quelle.call(b.snapshot) as Array:
+		punkte.append_array(b.transform.punkte_nach_bild(bahn))
+	if punkte.is_empty():
+		return Rect2()
+	var huelle: Rect2 = Rect2(punkte[0], Vector2.ZERO)
+	for p: Vector2 in punkte:
+		huelle = huelle.expand(p)
+	huelle.position.y -= b.versatz_dy
+	return huelle
+
+
+# Rechteck eines Eintrags in Bild-dp (Kreis, Ring und Rumpf um ihre Mitte, Linie um ihre Punkte, Text ab der Grundlinie).
+func _eintrag_rechteck(e: Zeichenliste.Eintrag, schrift: Font) -> Rect2:
+	if e.punkte.is_empty():
+		return Rect2()
+	match e.form:
+		Zeichenliste.FORM_KREIS, Zeichenliste.FORM_RING, Zeichenliste.FORM_RUMPF:
+			var halb: float = e.groesse * 0.5 + e.strich * 0.5
+			return Rect2(e.punkte[0] - Vector2.ONE * halb, Vector2.ONE * 2.0 * halb)
+		Zeichenliste.FORM_LINIE:
+			var r: Rect2 = Rect2(e.punkte[0], Vector2.ZERO)
+			for p: Vector2 in e.punkte:
+				r = r.expand(p)
+			return r.grow(e.strich * 0.5)
+		Zeichenliste.FORM_TEXT:
+			var breite: float = _text_breite(e.text, int(roundf(e.groesse)), schrift)
+			return Rect2(e.punkte[0] - Vector2(0.0, e.groesse), Vector2(breite, e.groesse * 1.2))
+		Zeichenliste.FORM_FLAECHE:
+			return Rect2(e.punkte[0], e.punkte[1] if e.punkte.size() > 1 else Vector2.ZERO).abs()
+	return Rect2(e.punkte[0], Vector2.ZERO)
+
+
+func _text_breite(text: String, groesse: int, schrift: Font) -> float:
+	if schrift != null:
+		return schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
+	return float(text.length() * groesse) * 0.6
+
+
+# Auto-Versatz (Regel 7, Formel `auto_versatz`): Ziel neu, wenn Sheet, Halbblatt, Abdeckung oder Bildmaß sich geändert
+# haben. Ein offenes Halbblatt richtet sich nach den Bahnen der Nachweise, sonst ein offenes Sheet nach der Freistellung;
+# ohne beides ist `dy` 0. Übergang `versatz_ms` ease-out, bei reduzierter Bewegung und nach Bildmaß-Änderung sofort.
+func _versatz_pruefen(b: KarteBild) -> void:
+	if not _versatz_offen:
+		return
+	_versatz_offen = false
+	var ziel: float = _versatz_ziel(b)
+	var dauer: int = 0 if _versatz_sofort or b.bewegung_reduziert else int(_werte.versatz_ms)
+	_versatz_sofort = false
+	if dauer == 0 or not is_equal_approx(ziel, _abdeckung.dy.ziel):
+		_abdeckung.dy.setzen(ziel, dauer)
+
+
+func _versatz_ziel(b: KarteBild) -> float:
+	var kf: Rect2 = b.kartenflaeche
+	if not kf.has_area():
+		return 0.0
+	var oben: float = INF
+	var r: Rect2 = Rect2()
+	if _offen(_halbblatt_oben):
+		oben = _halbblatt_oben
+		r = _bahnen_rechteck(b)
+	elif _offen(_sheet_oben) and _abdeckung.aktiv():
+		oben = _sheet_oben
+		r = fokus_rechteck()
+	if oben == INF or (r.size == Vector2.ZERO and r.position == Vector2.ZERO):
+		return 0.0
+	return KarteFormeln.auto_versatz(r.position.y, r.end.y, kf.position.y, oben, _werte.fokus_luft)
+
+
+func _offen(oberkante: float) -> bool:
+	return oberkante > 0.0 and oberkante < size.y - 0.5
 
 
 ## Ruf von 17: Linienfilter für [param linie] (Story 012). `linienfilter(-1)` beendet den Filter.
@@ -524,9 +734,12 @@ func leiste_h_setzen(dp: float) -> void:
 	queue_redraw()
 
 
-## Meldung von 17: Oberkante des Sheets in dp (Story 011).
-func sheet_oberkante(_dp: float) -> void:
-	pass
+## Meldung von 17: Oberkante des Sheets in dp (Regel 7; Story 011). Die Bildhöhe oder mehr heißt: kein Sheet. Bei offenem
+## Sheet verschiebt sich die Karte so, dass das Fokus-Rechteck der Freistellung darüber liegt (Formel `auto_versatz`).
+func sheet_oberkante(dp: float) -> void:
+	_sheet_oben = dp
+	_versatz_offen = true
+	queue_redraw()
 
 
 ## Ruf von 16: Zeitraffer läuft ([param an]) oder nicht (Story 014). Der Beginn eines Laufs beginnt einen Besuch in der
@@ -547,9 +760,13 @@ func ende() -> void:
 	_besuch_beginnen()
 
 
-## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Story 011).
-func halbblatt_oberkante(_dp: float) -> void:
-	pass
+## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Regel 7; Story 011). Die Bildhöhe oder mehr heißt: Halbblatt zu,
+## 0 oder weniger: zum Logbuch hochgezogen; beides fährt die Karte zurück. Offen bilden die Bahnen der Nachweise aus
+## [method nachweis_bahnen_quelle_setzen] das Fokus-Rechteck; ohne Bahn ist `dy` 0.
+func halbblatt_oberkante(dp: float) -> void:
+	_halbblatt_oben = dp
+	_versatz_offen = true
+	queue_redraw()
 
 
 ## Ruf von 19: Abdeckung und Führungsring für ein Element, [param auftrag] beschreibt es (Story 016).
@@ -661,7 +878,7 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 	var ue: KarteTransform = KarteTransform.neu(b.massstab, KarteFormeln.uebersicht_versatz(b.kartenflaeche, b.massstab))
 	if _ausschnitt == null:
 		_basis_letzte = ue
-		return ue
+		return _mit_versatz(b, ue)
 	if _nah_mitte_offen:
 		_ausschnitt.versatz_nah = KarteFormeln.nah_versatz_mitte(_ausschnitt.mitte, b.kartenflaeche, s_n)
 		_nah_mitte_offen = false
@@ -671,7 +888,15 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 		var a: float = _ausschnitt.anteil_weich()
 		basis = KarteTransform.neu(lerpf(_wechsel_von.massstab, ziel.massstab, a), _wechsel_von.versatz.lerp(ziel.versatz, a))
 	_basis_letzte = basis
-	return basis
+	return _mit_versatz(b, basis)
+
+
+# [param basis] mit dem Auto-Versatz `dy` dieses Bildes (Regel 7, Story 011).
+func _mit_versatz(b: KarteBild, basis: KarteTransform) -> KarteTransform:
+	b.versatz_dy = _abdeckung.dy.jetzt()
+	if b.versatz_dy == 0.0:
+		return basis
+	return KarteTransform.neu(basis.massstab, basis.versatz + Vector2(0.0, b.versatz_dy))
 
 
 # Bildmaß, Safe Area, Leiste oder Hinweisband haben die Kartenfläche geändert: kein Übergang, Versatz der Nahsicht aus der
@@ -681,6 +906,8 @@ func _bildmass_geaendert() -> void:
 		_ausschnitt.ans_ende()
 		_nah_mitte_offen = true
 	_ohne_gleiten = true
+	_versatz_offen = true
+	_versatz_sofort = true
 
 
 # Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen: das Meer über dem ganzen Bild (Ebene 1), und mit
@@ -875,23 +1102,31 @@ func _richtung_ab(b: KarteBild, von: int, nach: int, orte: Dictionary[int, Vecto
 func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
 	if e.punkte.is_empty():
 		return
+	var farbe: Color = e.farbe
+	if e.abdeckung > 0.0:
+		# Abdeckung (Regel 12): Petrol-Grund mit dem Anteil über dem Eintrag, Deckkraft des Eintrags bleibt.
+		farbe = Color(e.farbe.lerp(_werte.petrol, e.abdeckung), e.farbe.a)
+	_form_zeichnen(e, farbe, schrift)
+
+
+func _form_zeichnen(e: Zeichenliste.Eintrag, farbe: Color, schrift: Font) -> void:
 	match e.form:
 		Zeichenliste.FORM_FLAECHE:
 			if e.punkte.size() > 1:
-				draw_rect(Rect2(e.punkte[0], e.punkte[1]), e.farbe)
+				draw_rect(Rect2(e.punkte[0], e.punkte[1]), farbe)
 		Zeichenliste.FORM_LINIE:
 			if e.punkte.size() > 1:
-				draw_polyline(e.punkte, e.farbe, e.strich)
+				draw_polyline(e.punkte, farbe, e.strich)
 		Zeichenliste.FORM_KREIS:
-			draw_circle(e.punkte[0], e.groesse * 0.5, e.farbe)
+			draw_circle(e.punkte[0], e.groesse * 0.5, farbe)
 		Zeichenliste.FORM_RING:
-			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, e.farbe, e.strich)
+			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, farbe, e.strich)
 		Zeichenliste.FORM_RUMPF:
 			var richtung: Vector2 = e.punkte[1].normalized() if e.punkte.size() > 1 else Vector2.RIGHT
 			var halb: Vector2 = richtung * e.groesse * 0.5
-			draw_line(e.punkte[0] - halb, e.punkte[0] + halb, e.farbe, e.strich)
+			draw_line(e.punkte[0] - halb, e.punkte[0] + halb, farbe, e.strich)
 		Zeichenliste.FORM_TEXT:
-			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), e.farbe)
+			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), farbe)
 
 
 # Hausfarbe nur über `identitaet_lesen().hausfarbe_hex` der Lesesicht des Snapshots; ohne Sicht oder mit leerem oder

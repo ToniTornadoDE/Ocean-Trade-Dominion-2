@@ -70,6 +70,9 @@ class Eintrag extends RefCounted:
 	var groesse: float = 0.0
 	var farbe: Color = Color.WHITE
 	var text: String = ""
+	## Anteil der Abdeckung in [code][0, 1][/code] (Regel 12; Story 011): Die Karte mischt [member farbe] um diesen Anteil
+	## zum Petrol-Grund. 0 heißt frei oder ohne Abdeckung.
+	var abdeckung: float = 0.0
 
 
 var _eintraege: Array[Eintrag] = []

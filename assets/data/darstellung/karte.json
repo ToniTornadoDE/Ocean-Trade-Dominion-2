@@ -37,5 +37,8 @@
  "welle_fps": 10,
  "rumpf_fps_milli": 1000,
  "pause_ms": 1000,
- "ausschnitt_ms": 250
+ "ausschnitt_ms": 250,
+ "abdeckung_ms": 200,
+ "versatz_ms": 200,
+ "abdeckung_deckkraft": 0.7
 }
