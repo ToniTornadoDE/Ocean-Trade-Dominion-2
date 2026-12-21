@@ -1,7 +1,7 @@
 # Story 009: Logbuch-Haltung und Kennzeichen „verworfen“
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: S (bis 4 h)
@@ -56,9 +56,9 @@ Die Story baut die Haltungsregel F7: Eine Zeile bleibt, wenn sie höchstens `log
 
 ## Files
 
-- `src/anzeige/zeitraffer/logbuch_haltung.gd` (neu)
-- `src/anzeige/zeitraffer/logbuch_liste.gd` (neu: Listenmodell aus Zeilen und Nachweis-Fenstern)
-- `tests/unit/zeitraffer/logbuch_haltung_test.gd` (neu)
+- `src/anzeige/zeitraffer/logbuch_haltung.gd`
+- `src/anzeige/zeitraffer/logbuch_liste.gd`
+- `tests/unit/zeitraffer/logbuch_haltung_test.gd`
 
 ---
 
@@ -74,7 +74,7 @@ Die Story baut die Haltungsregel F7: Eine Zeile bleibt, wenn sie höchstens `log
 **Required evidence**:
 - Logic: `tests/unit/zeitraffer/logbuch_haltung_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -82,3 +82,20 @@ Die Story baut die Haltungsregel F7: Eine Zeile bleibt, wenn sie höchstens `log
 
 - Depends on: `production/epics/zeitraffer/story-007-abschnitt-logbuch-als-eigenabschnitt.md`
 - Unlocks: `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`, `production/epics/zeitraffer/story-014-rueckkehr-halbblatt-inhalt-und-groesse.md`, `production/epics/zeitraffer/story-016-logbuch-filter-eintragsarten-und-nur-lesen.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 2/2 passing (AC-11, AC-25)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/unit/zeitraffer/logbuch_haltung_test.gd (10 Fälle, grün); Zeitraffer-Suiten 117 Fälle grün
+**Run result**: N/A — Haltung und Listenmodell ohne eigenen Bildschirm; das Logbuch zeigt Story 016
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Eingang eintraege_aufnehmen(neue: Array[LogbuchQuelle.Zeile], jetzt_s, t0_s) nimmt fertige Zeilen an; das Übersetzen der 6 Werte gehört zu Story 010 (logbuch_haltung.gd) · kept 2026-12-21
+- halten(jetzt_s, t0_s) wendet F7 beim Laden ohne neue Zeilen an · kept 2026-12-21
+- „Neueste“ nach Position bei chronologischer Eingabe; Alter je Zeile geprüft · kept 2026-12-21
+- Ein ungültiger Stapel wird ganz abgelehnt (UNGUELTIG = -1, push_error), die Quelle bleibt unverändert · kept 2026-12-21
+- Hinweis-Textschlüssel zr.aeltere_nicht_gehalten (logbuch_liste.gd), Texttabelle fehlt noch · kept 2026-12-21
+- VERLAUF zeigt nur Zeilen mit zeit > neu_ab_s; NACHWEIS zeigt alle Fenster ungefiltert, der Filter „seit dem letzten Besuch“ gehört zu Story 014 · kept 2026-12-21
+- Das Kennzeichen „verworfen“ löscht die Haltung nie; das Zurücksetzen beim Öffnen gehört zur Besuchsgrenze (Story 008) · kept 2026-12-21

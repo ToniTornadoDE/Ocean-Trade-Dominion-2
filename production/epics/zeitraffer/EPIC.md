@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: 18 stories (5 Complete, 13 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
+> **Stories**: 18 stories (6 Complete, 1 In Progress, 11 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -74,7 +74,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 006 | [Sichtbarkeit im Lauf und Rückkehr einmal je Besuch](story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md) | Integration | Ready | ADR-0003, ADR-0007 |
 | 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | In Progress (L-3 wartet auf host.gd) | ADR-0002, ADR-0005 |
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Ready | ADR-0002, ADR-0005 |
-| 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Ready | ADR-0007, ADR-0002 |
+| 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Complete | ADR-0007, ADR-0002 |
 | 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Ready | ADR-0007, ADR-0002, ADR-0001 |
 | 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | Ready | ADR-0007 |
 | 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | Ready | ADR-0009, ADR-0007 |
