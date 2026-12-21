@@ -1,0 +1,82 @@
+# Story 016: Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß
+
+> **Epic**: Entscheidungs-Oberfläche
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+
+## Context
+
+**GDD**: `design/gdd/entscheidungs-oberflaeche.md` (Regel 8 Hafen-Panel); übernommen aus `design/gdd/engpass-und-grundsaetze.md` AC-41 und `design/gdd/fracht-und-nachfrage.md` AC-65, AC-66 (Panel-Kriterien, laut Epic Karte der Entscheidungs-Oberfläche zugeordnet)
+**Requirement**: `TR-oberflaeche-001`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Das Hafen-Panel liest Engpass (Kais, Kai-Last, Warten, Stau), Fracht (wartend nach Besitz, Ziele, gelieferte Menge im Fuß), Ereignisse und Liniennetz (Linien je Hafen). Es öffnet aus dem Kartentreffer Hafen (Ebene 1) oder aus „Hafen ansehen“ (Ebene 2).
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§1, §2); ADR-0005: Fachsystem-Modulvertrag (§7 Lesewege)
+**ADR Decision Summary**: Inhalte nur aus den Lesesichten der Fachsysteme; Wortlaute gehören den Fachsystemen.
+**ADR Version**: ADR-0007 2026-12-11; ADR-0005 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: keine besonderen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Lesen nur über `LesesichtPort`, ein Snapshot je Bild.
+- Forbidden: Rechnen von Fachwerten in der Darstellung (nur Formatieren und Runden laut UI Requirements der Fachsysteme).
+- Guardrail: Panel ≤ 100 ms nach dem Tipp (Messung in Story 026).
+
+---
+
+## Acceptance Criteria
+
+- [ ] **Engpass AC-41** (UI) **GIVEN** die Lage aus AC-25, **WHEN** `eg-hafen-panel.png` entsteht, **THEN** stehen „Kais: 1, belegt 1“, „Kai-Last 18 %“, „Warten auf Kai: 2 Schiffe“ mit „wartet seit mindestens 6 h, geht vor“ an S1, „Stau seit 9 h“, „Umsteiger gebremst: 780 von 600 TEU“ und „Kai und Umstieg“; „Für ruhigen Betrieb“ entfällt. Bei 1067 ‰ stehen „Kai-Last 107 %“ und „Für ruhigen Betrieb: 2 Kais“, bei 3599 s „Stau seit unter 1 h“, bei 5400 s „Stau seit 2 h“.
+- [ ] **Fracht AC-65** (UI) **GIVEN** an Hafen 2 eigene 124 TEU, Welt 236 TEU, fremd 45 TEU und Ziele mit 6 verschiedenen Mengen, eines davon ohne Weg, **WHEN** der Screenshot `fn-hafen-panel.png` entsteht, **THEN** zeigt der Kopf 410 TEU gesamt, einen Balken in drei Stufen und darunter 120, 240 und 50 (Rundung auf 10; die Teilsummen müssen nicht die gerundete Gesamtsumme ergeben). Die Ziele stehen nach Menge absteigend, höchstens 4 Zeilen und eine Restzeile; jede Zeile trägt „über L…“ mit der ersten Linie oder das Wort „kein Weg“ und das gefüllte beziehungsweise Umriss-Zeichen.
+- [ ] **Fracht AC-66** (UI) **GIVEN** Besitzer 1 liefert an Hafen 3 an zwei aufeinanderfolgenden Tagen ab: 30 TEU um 23:59 Weltzeit des ersten Tages und 120 TEU um 00:01 des zweiten, **WHEN** die Screenshots `fn-hafen-fuss-vor.png` (23:59:30) und `fn-hafen-fuss-nach.png` (00:01:30) entstehen, **THEN** zeigt der Fuß zuerst 30 und dann 120 TEU.
+
+---
+
+## Implementation Notes
+
+- Lagen „AC-25“ (Engpass) stammen aus `design/gdd/engpass-und-grundsaetze.md`.
+- Schiffsliste im Hafen-Panel öffnet das Schiffs-Panel als Ebene 2 (Story 018).
+- Eintrag Kaikauf öffnet das Investieren-Blatt (Story 011).
+
+---
+
+## Out of Scope
+
+- Story 017: Linien-Panel
+- Story 018: Schiffs-Panel
+- Story 026: Antwortzeit am Gerät (Fracht AC-68)
+
+---
+
+## Files
+
+- `src/anzeige/oberflaeche/hafen_panel.gd` (neu)
+- `tests/unit/entscheidungs_oberflaeche/hafen_panel_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**: Screenshots `eg-hafen-panel.png`, `fn-hafen-panel.png`, `fn-hafen-fuss-vor.png`, `fn-hafen-fuss-nach.png` in `production/qa/evidence/`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`
+- Unlocks: `production/epics/entscheidung/story-017-linien-panel.md`

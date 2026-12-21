@@ -1,0 +1,83 @@
+# Story 015: Grundsätze-Blatt
+
+> **Epic**: Entscheidungs-Oberfläche
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+
+## Context
+
+**GDD**: `design/gdd/entscheidungs-oberflaeche.md` (Regel 8 Grundsätze-Blatt, Regeln 10, 11); übernommen aus `design/gdd/engpass-und-grundsaetze.md` AC-39, AC-40, AC-42, AC-43 und `TR-engpass-010` (Epic Engpass)
+**Requirement**: `TR-oberflaeche-003`; übernommen `TR-engpass-010`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Das Blatt „Grundsätze der Reederei“ mit drei Reitern und acht Wahlen. Eine Wahl ändert nur die Anzeige und liefert der Prognose einen Kandidaten; erst „Grundsatz setzen“ sendet `grundsatz_setzen`.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§2, §5, §7)
+**ADR Decision Summary**: Prüfen vor dem Zeigen, Sperre nach dem Senden, Wahl im nächsten Bild sichtbar.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Reiter als eigene Pillen unter `daumen_oben`, kein `TabContainer`-Fokus (Dual-Focus 4.6).
+
+**Control Manifest Rules (this layer)**:
+- Required: Texte und Sätze zur Folge aus Engpass und Grundsätze.
+- Forbidden: Zinnober bei Ablehnungen.
+- Guardrail: Anzeige ≤ 100 ms nach einer Wahl (TR-engpass-010).
+
+---
+
+## Acceptance Criteria
+
+- [ ] **Engpass AC-39** (UI, Messung am Gerät) **GIVEN** das Blatt „Grundsätze der Reederei“, **WHEN** 20-mal eine andere Wahl getippt wird, **THEN** ändert sich die Anzeige nach höchstens 100 ms (Maximum, JSON), Log und P bleiben unverändert. Bei der geltenden Wahl ist „Grundsatz setzen“ gesperrt, kein Kommando erreicht den Kern.
+- [ ] **Engpass AC-40** (UI) **GIVEN** ein Test-Hook verzögert die Antwort des Kerns um 300 ms beziehungsweise 50 ms, **WHEN** „Grundsatz setzen“ getippt wird, **THEN** ist der Knopf ab dem ersten Tipp gesperrt; bei 300 ms zeigt er bis 100 ms (`sichern_verzug_ms`) den Druckzustand und von 100 bis 300 ms „Wird gesichert“, bei 50 ms erscheint der Text nie. Nach der Journal-Bestätigung zeigt das Feld Kerbe und „Maßnahme gesetzt“, im Kopf des Blatts steht „Gilt ab der nächsten Zuweisung.“ (KO2), die Marke bleibt. Eine Ablehnung zeigt den Grund im selben Frame. Beleg: `eg-wird-gesichert.png`.
+- [ ] **Engpass AC-42** (UI) **GIVEN** die Ablehnungen aus AC-27 und AC-28, **WHEN** sie erscheinen (`eg-ablehnung-[grund].png`), **THEN** stehen die Texte der Tabelle Ablehnungstexte in Knochenweiß, darunter „Ein Hafen hat 1 bis 4 Kais.“ und „Der Hafen hat schon 2 Kais.“; die Karte bleibt unverändert, kein Zinnober. Unerreichbare Gründe löst ein Test-Hook aus.
+- [ ] **Engpass AC-43** (UI) **GIVEN** das Blatt auf dem Reiter Bei Stau mit gewählter oder geltender Wahl Kurz laden, **WHEN** `eg-grundsaetze-blatt.png` und `eg-tippflaechen.png` mit Rahmen entstehen, **THEN** hat es drei Reiter, alle acht Wahlen mit Name, im Kopf den Satz zur Folge der geltenden Wahl und nach einer Wahl den der gewählten (F), `kurz_laden` mit N = 60 im Satz zur Folge, „gilt jetzt“ an der geltenden Wahl, den Hinweis auf Umsteige-Bremse und Alterssicherung, und jedes Bedienelement misst mindestens 44 × 44 dp.
+
+---
+
+## Implementation Notes
+
+- Reiterwechsel verwirft die Wahl, `daumen_oben` bleibt (AC-45 KZ3, Story 009).
+- „Kurz laden einstellen“ aus dem Brennpunkt-Sheet öffnet das Blatt auf Reiter Bei Stau.
+- Engpass AC-42 nennt Kai-Ablehnungen; diese kommen beim Kaikauf im Investieren-Blatt (Story 011) mit demselben Textweg. Der Beleg entsteht in dieser Story.
+- AC-39 ist eine Gerätemessung (JSON in `production/qa/evidence/`), gemeinsam mit Story 026 ausführbar.
+
+---
+
+## Out of Scope
+
+- Story 007: Kandidat an die Prognose
+- Story 026: übrige Gerätemessungen
+
+---
+
+## Files
+
+- `src/anzeige/oberflaeche/grundsaetze_blatt.gd` (neu)
+- `tests/unit/entscheidungs_oberflaeche/grundsaetze_blatt_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**: Screenshots `eg-wird-gesichert.png`, `eg-ablehnung-[grund].png`, `eg-grundsaetze-blatt.png`, `eg-tippflaechen.png` und die Messung `eg-wahl-antwortzeit.json` in `production/qa/evidence/`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`
+- Unlocks: None

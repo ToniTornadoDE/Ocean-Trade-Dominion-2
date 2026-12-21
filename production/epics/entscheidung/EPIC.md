@@ -4,13 +4,13 @@
 > **GDD**: design/gdd/entscheidungs-oberflaeche.md
 > **Architecture Module**: `src/anzeige/oberflaeche/` (Presentation, Bildschirm Oberfläche; System-ID in `docs/architecture/tr-registry.yaml`: `oberflaeche`)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories entscheidung`
+> **Stories**: 27 stories (27 Ready), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0005, ADR-0006, ADR-0007, ADR-0009; dazu ADR-0003 und ADR-0008
 > **Engine Risk**: HIGH (ADR-0005, ADR-0006, ADR-0007, ADR-0009 HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`; Eingabe mit doppeltem Fokus seit 4.6)
 > **Requirements covered by Accepted ADRs**: 13 / 13
 
-Slug und System-ID weichen voneinander ab: Der Ordner heißt `entscheidung`, TR-IDs, Code und Tests heißen `oberflaeche` (`TR-oberflaeche-*`, `src/anzeige/oberflaeche/`, `tests/unit/oberflaeche/`, `tests/integration/oberflaeche/`).
+Slug und System-ID weichen voneinander ab: Der Ordner heißt `entscheidung`, TR-IDs und Code heißen `oberflaeche` (`TR-oberflaeche-*`, `src/anzeige/oberflaeche/`). Die Tests liegen, wie die Fixtures des GDD festlegen, unter `tests/unit/entscheidungs_oberflaeche/` und `tests/integration/entscheidungs_oberflaeche/`.
 
 ## Overview
 
@@ -75,10 +75,53 @@ None.
 - **Tippantwort ≤ 100 ms:** TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
 - **UI-Kriterien, die deren Epics „einem Presentation-Epic“ zuweisen:** Wirtschaft AC-48 bis AC-56, Engpass AC-33 bis AC-43, Schiffe AC-49 bis AC-58. `/create-stories entscheidung` ordnet die Teile mit Sheets, Panels und Kommandos diesem Epic zu, Zeichen auf der Karte bleiben beim Epic Karte und Netzdarstellung.
 
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Leiste, Kartentreffer und Eingabesperre](story-001-leiste-treffer-und-eingabesperre.md) | Integration | Ready | ADR-0007, ADR-0005, ADR-0008 |
+| 002 | [Formeln Leiste und Daumenbereich](story-002-formeln-leiste-und-daumenbereich.md) | Logic | Ready | ADR-0009, ADR-0007 |
+| 003 | [Formeln Sheet-Lage, Abrechnungsbogen und Zuziehen](story-003-formeln-sheet-lage-und-zuziehen.md) | Logic | Ready | ADR-0007 |
+| 004 | [Sheet-Stapel, Schließen und Oberkante an die Karte](story-004-stapel-schliessen-oberkante.md) | Logic | Ready | ADR-0007 |
+| 005 | [Prüfen, Wählen, Senden und Warten auf das Journal](story-005-pruefen-waehlen-senden-warten.md) | Logic | Ready | ADR-0007, ADR-0005 |
+| 006 | [Kern nicht Live, neuer Besuch und Gründe der Fachsysteme](story-006-nicht-live-neuer-besuch-gruende.md) | Logic | Ready | ADR-0007 |
+| 007 | [Prognose-Steuerung und Prognose-Zeile](story-007-prognose-steuerung-und-zeile.md) | Logic | Ready | ADR-0006 |
+| 008 | [Brennpunktliste und Sonderlagen im Brennpunkt-Sheet](story-008-brennpunktliste-und-sonderlagen.md) | Logic | Ready | ADR-0007, ADR-0006 |
+| 009 | [Bestätigungsstreifen, Nachweis-Hinweis und Folgen nach der Annahme](story-009-bestaetigungsstreifen-und-folgen.md) | Logic | Ready | ADR-0007, ADR-0006 |
+| 010 | [Folge nach dem Zeitraffer, Logbuch-Eintrag und Dispo-Band](story-010-folge-nach-dem-zeitraffer.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 011 | [Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf](story-011-hafenwahl-linie-anlegen-schiffskauf.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 012 | [Kredit- und Tilgen-Sheet mit Stufen-Chips, keine Tastatur](story-012-kredit-und-tilgen-sheet.md) | UI | Ready | ADR-0009, ADR-0007 |
+| 013 | [Kredit und Tilgen: Ablehnung, Warten auf das Journal, Stichtag im Besuch](story-013-kredit-ablehnung-sicherung-stichtag.md) | UI | Ready | ADR-0007 |
+| 014 | [Abrechnungsbogen und Kontor](story-014-abrechnungsbogen-und-kontor.md) | UI | Ready | ADR-0007 |
+| 015 | [Grundsätze-Blatt](story-015-grundsaetze-blatt.md) | UI | Ready | ADR-0007 |
+| 016 | [Hafen-Panel: Kai, wartende Fracht, Ziele und Fuß](story-016-hafen-panel.md) | UI | Ready | ADR-0007, ADR-0005 |
+| 017 | [Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht](story-017-linien-panel.md) | UI | Ready | ADR-0007 |
+| 018 | [Schiffs-Panel, Ablehnungen und Infokarte der fremden Linie](story-018-schiffs-panel-ablehnungen-fremde-linie.md) | UI | Ready | ADR-0007 |
+| 019 | [Querformat-Hinweis und Systemgeste Zurück](story-019-querformat-und-systemgeste.md) | Integration | Ready | ADR-0009 |
+| 020 | [Darstellung: Bewegung reduzieren und Textgröße im Geräte-Speicher](story-020-darstellung-bewegung-und-textgroesse.md) | Integration | Ready | ADR-0009, ADR-0007 |
+| 021 | [Hinweisband und Menü Spielstand](story-021-hinweisband-und-menue-spielstand.md) | Integration | Ready | ADR-0007, ADR-0009 |
+| 022 | [Brennpunkt-Sheet mit echter Karte: Fokus über der Oberkante](story-022-sheet-mit-echter-karte.md) | Integration | Ready | ADR-0007 |
+| 023 | [Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat](story-023-beleg-ruhe-sheet-klein-querformat.md) | UI | Ready | ADR-0007, ADR-0009 |
+| 024 | [Beleg Abrechnungsbogen, Hafenwahl und gesperrte Käufe](story-024-beleg-bogen-hafenwahl-kaeufe.md) | Visual/Feel | Ready | ADR-0007 |
+| 025 | [Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile](story-025-beleg-brennpunkte-und-prognose.md) | UI | Ready | ADR-0007, ADR-0006 |
+| 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
+| 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
+
+**Zuordnung.** EO AC-1 bis AC-48 je genau einer Story; dazu Brennpunkte AC-8 (Anzeige), AC-26 (Anzeige), AC-27, AC-31 bis AC-34, AC-36; Investitionen AC-36, AC-37; Prognose AC-42, AC-43; Wirtschaft AC-48 bis AC-56; Engpass AC-39 bis AC-43; Schiffe AC-54 bis AC-58; Fracht AC-65 bis AC-68; KI-Reederei AC-47 (Infokarte); TR-nachweis-017 (Anzeige); TR-brennpunkte-009 und die Tippantwort-TRs TR-fracht-011, TR-wirtschaft-010, TR-engpass-010, TR-liniennetz-012, TR-schiffe-012.
+
+**Nicht übernommen.** Nachweis AC-63 bis AC-69 (Liste und Ergebniskarten des Nachweises): Regel 8 dieses GDD kennt keine Nachweis-Oberfläche; laut Nachweis-Epic gehören sie Karte und Zeitraffer, Rückkehr, Logbuch. Die Story-Datei karte/story-022 nennt dafür die Entscheidungs-Oberfläche; das ist zwischen den beiden Epics zu klären.
+
+**Offene Punkte aus dem Zuschnitt.**
+- Story 010 (AC-22, Nachweis-Teil) braucht „Halten plus Obergrenze des Schließens“. ADR-0013 nennt als Empfänger von `NachweisSchliesszeiten` nur Einstieg und Karte. Vor `/story-readiness` von Story 010 die EO als Empfänger nachtragen oder auf die Meldung „Ende der Einsetz-Folge“ der Karte umstellen.
+- Abhängigkeiten in andere Epics: Story 010 braucht zeitraffer/story-015, Story 022 braucht karte/story-011, Story 024 braucht karte/story-012. Bis dahin laufen die Tests gegen Doubles.
+- Gerät, Screenshot und Advisory: Stories 023 bis 027 und die Belegteile von 012 bis 018, 020, 021 brauchen den Web-Build auf dem iPhone 18 Pro; Story 027 ist ein Advisory-Spieltest.
+
+QL-STORY-READY übersprungen (Lean-Modus).
+
 ## Definition of Done
 
 - Every story implemented, reviewed and closed with `/story-done`
 - Every acceptance criterion of design/gdd/entscheidungs-oberflaeche.md (AC-1 bis AC-48) verified, dazu die oben verwiesenen Kriterien
-- Logic and Integration stories have passing tests in `tests/unit/oberflaeche/` and `tests/integration/oberflaeche/`
+- Logic and Integration stories have passing tests in `tests/unit/entscheidungs_oberflaeche/` and `tests/integration/entscheidungs_oberflaeche/`
 - Visual/Feel and UI stories have retained screenshots in `production/qa/evidence/`
   (a lead sign-off too for Visual/Feel; `art-director` für den Abrechnungsbogen, AC-37)

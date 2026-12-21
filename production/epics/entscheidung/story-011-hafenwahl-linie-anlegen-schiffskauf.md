@@ -1,0 +1,83 @@
+# Story 011: Hafenwahl, Linie anlegen, Verweis „Kai bauen“ und Nach dem Schiffskauf
+
+> **Epic**: Entscheidungs-Oberfläche
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: Integration
+> **Estimate**: L
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+
+## Context
+
+**GDD**: `design/gdd/entscheidungs-oberflaeche.md` (Regeln 8 Investieren-Blatt, Linie anlegen, Nach dem Schiffskauf; Regel 19 Hafenwahl; AC-23, AC-33, AC-34)
+**Requirement**: `TR-oberflaeche-009` (Häfen nur über die Karte), `TR-oberflaeche-006`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Häfen in Reihenfolge), im Kaikauf (ein Hafen) und bei der Region (nur zeigen). Die Oberfläche hält die Folge, prüft mit `kauf_vorpruefen` und ruft die Karte mit der jeweiligen Hafenwahl-Form. Verweise aus Brennpunkten öffnen das Investieren-Blatt als Ebene 2; ein angenommenes `schiff_kaufen` führt zu „Nach dem Schiffskauf“.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§1 Ruf-Schnittstellen, §2); ADR-0009: Web-Plattform-Bündel (§9 keine Tastatur)
+**ADR Decision Summary**: Die Karte meldet nur Treffer; die EO wertet sie in der Hafenwahl und ruft „Hafenwahl“ mit Folge, „ein Hafen“ oder „nur zeigen“. Käufe prüft die EO mit `kauf_vorpruefen` (wirkungsfrei). Keine Bildschirmtastatur außer „Import als Text“ und Namensfeld.
+**ADR Version**: ADR-0007 2026-12-11; ADR-0009 2026-12-14
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: keine besonderen.
+
+**Control Manifest Rules (this layer)**:
+- Required: `kauf_vorpruefen` vor jedem Kauf; Kommandos nur über `KommandoPort`.
+- Forbidden: Texteingabe für Häfen oder Beträge.
+- Guardrail: Hafenwahl-Sheet 240 dp hoch (Beleg in Story 024).
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-23** (Regel 19) **GIVEN** Linie anlegen mit wählbaren Häfen Hamburg, Rotterdam, New York, Dakar und nicht erschlossenem Savannah, **WHEN** Hamburg, New York, Savannah, Dakar, Rotterdam und noch einmal New York gemeldet werden, **THEN** erhält `FAKE_KARTE` Hafenwahl-Rufe mit den Folgen [Hamburg], [Hamburg, New York], unverändert mit Satz „Dieser Hafen ist noch nicht erschlossen.“, [Hamburg, New York, Dakar], [Hamburg, New York, Dakar, Rotterdam], [Hamburg, Dakar, Rotterdam]; „Weiter: Takt wählen“ ist ab 2 Häfen frei. Ein fünfter wählbarer Hafen bei 4 gewählten lässt die Auswahl unverändert und ergibt „Eine Linie braucht 2 bis 4 Häfen.“ (IV13). **GIVEN** Kontor → Investieren → Kai kaufen, Hamburg mit 4 Kais, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, ein Hafen“ mit Hamburg hohl; ein Treffer Rotterdam wählt Rotterdam, ein Treffer Dakar ersetzt die Wahl, ein Treffer Hamburg ändert nichts, und „Weiter“ öffnet den Bestätigungsstreifen für Dakar (IV10). **GIVEN** „Direkte Linie planen“ aus `BM_R`, **WHEN** `FAKE_KARTE` „Brennpunkt Rotterdam (Hafen)“ meldet, **THEN** wird Rotterdam herausgenommen und beim nächsten solchen Treffer wieder angehängt; ein Treffer „leer“ oder „Brennpunkt an Linie“ ändert nichts und schließt nichts. **GIVEN** Investieren mit „Nächste Region: Westafrika“, **WHEN** der Eintrag getippt wird, **THEN** erhält `FAKE_KARTE` „Hafenwahl, nur zeigen“ mit den Häfen der Region, und jeder Treffer bleibt ohne Wirkung, bis „Abbrechen“ oder „Kaufen“.
+- [ ] **AC-33** (Investitionen, Verweis) **GIVEN** `BM_R` und `kai_kaufen` annehmbar, **WHEN** „Kai bauen ›“ getippt wird, **THEN** öffnet das Investieren-Blatt als Ebene 2 mit dem Kai-Eintrag für Rotterdam und offenem Bestätigungsstreifen; nach „Kaufen“ und Annahme steht der Brennpunkt weiter in der Liste.
+- [ ] **AC-34** (Investitionen UI-4) **GIVEN** ein angenommenes `schiff_kaufen`, **WHEN** die Antwort kommt, **THEN** ersetzt „Nach dem Schiffskauf“ die Ebene 2, bietet `schiffszahl_setzen` mit Prognose-Zeile an, und „Später“ schließt ohne Kommando.
+
+---
+
+## Implementation Notes
+
+- Hafenwahl als Zustand des Investieren-Blatts (kein eigenes Sheet, Regel 5); drei Formen: Folge, ein Hafen, nur zeigen.
+- Wählbar und erschlossen aus der Lesesicht von Investitionen; Sätze aus deren Schlüsseln.
+- AC-33 läuft gegen `FAKE_KERN` mit echter Lesesicht-Form von Investitionen (`FAKE_LS`); der echte Kauf ist im Investitionen-Epic geprüft.
+- „Nach dem Schiffskauf“ liefert 1 Kandidaten an die Prognose (Story 007).
+
+---
+
+## Out of Scope
+
+- Story 009: Bestätigungsstreifen selbst
+- Story 024: Beleg `eo-hafenwahl.png` (AC-38) und Investitionen AC-36, AC-37
+- Epic Karte: Zeichnen der Hafenwahl (karte/story-012)
+
+---
+
+## Files
+
+- `src/anzeige/oberflaeche/investieren_blatt.gd` (neu), `src/anzeige/oberflaeche/hafenwahl.gd` (neu)
+- `tests/integration/entscheidungs_oberflaeche/hafenwahl_und_kauf_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: Integration
+**Required evidence**: `tests/integration/entscheidungs_oberflaeche/hafenwahl_und_kauf_test.gd`, grün.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/entscheidung/story-009-bestaetigungsstreifen-und-folgen.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`
+- Unlocks: `production/epics/entscheidung/story-024-beleg-bogen-hafenwahl-kaeufe.md`

@@ -1,0 +1,82 @@
+# Story 017: Linien-Panel: Schiffszahl, Schiffe der Linie und wartende Fracht
+
+> **Epic**: Entscheidungs-Oberfläche
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+
+## Context
+
+**GDD**: `design/gdd/entscheidungs-oberflaeche.md` (Regel 8 Linien-Panel, Regel 10); übernommen aus `design/gdd/schiffe-und-reisen.md` AC-54, AC-55, AC-58, `design/gdd/fracht-und-nachfrage.md` AC-67, `TR-schiffe-012` und `TR-liniennetz-012`
+**Requirement**: `TR-oberflaeche-002`; übernommen `TR-schiffe-012`, `TR-liniennetz-012`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit Plus, Minus und „Auf Bedarf“ (Schiffe) und die wartende Fracht je Richtung (Fracht). Eine Wahl der Schiffszahl ändert nur die Anzeige; erst „Schiffszahl setzen“ sendet.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung (§2, §5, §7)
+**ADR Decision Summary**: Wahl im nächsten Bild sichtbar, ohne auf den Kern zu warten; die Karte ändert sich erst nach der Journal-Bestätigung.
+**ADR Version**: 2026-12-11
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: keine besonderen.
+
+**Control Manifest Rules (this layer)**:
+- Required: Prüfen vor dem Zeigen; ein Kommando unterwegs.
+- Forbidden: Karte vor der Bestätigung ändern.
+- Guardrail: Tippantwort ≤ 100 ms ohne Kommando (TR-schiffe-012, TR-liniennetz-012).
+
+---
+
+## Acceptance Criteria
+
+- [ ] **Schiffe AC-54** (UI) **GIVEN** ein fahrender Rumpf der Linie Nord, **WHEN** auf seine Mitte getippt wird, **THEN** meldet die Karte den Treffer eigene Linie Nord, und das Panel der Linie öffnet; ein Schiffs-Panel öffnet nicht. **GIVEN** das Panel der Linie Nord, **WHEN** „Schiffe dieser Linie“ und dann ein Schiff getippt wird, **THEN** öffnet dessen Schiffs-Panel; dasselbe gilt für die Schiffsliste im Hafen-Panel. Beleg: `sr-schiff-ansehen.png`.
+- [ ] **Schiffe AC-55** (UI) **GIVEN** das Panel der Linie und das Schiffs-Panel, **WHEN** die Größen gemessen werden, **THEN** messen Plus, Minus, „Auf Bedarf“, „Schiffszahl setzen“ und „Zur Linie“ je mindestens 44 × 44 dp. Beleg: `sr-tippflaechen.png` mit eingeblendeten Rahmen.
+- [ ] **Schiffe AC-58** (UI) **GIVEN** das Panel der Linie, **WHEN** Plus, Minus oder „Auf Bedarf“ getippt wird, **THEN** ändert sich die Zielzahl, Log, P und Karte bleiben unverändert; die Wahl besteht nur bei Ziel ≠ aktuell, Ziel zurück auf aktuell hebt sie auf (UX-Spec `panels.md`, P8). Minus sperrt bei 0, Plus bei Ziel = aktuell + freie Schiffe mit dem Text zu `zu_wenig_schiffe` (UX-Spec `panels.md`, Z2), höchstens aber bei `flotte_max` 150, „Auf Bedarf“ setzt `schiffe_bedarf` der aktuellen Stufe, höchstens aktuell + freie Schiffe; bei 4 Schiffen, 2 freien und Bedarf 7 ist das Ziel 6 und der Text zu `zu_wenig_schiffe` steht, bei Bedarf = aktuell ist „Auf Bedarf“ gesperrt (UX-Spec `panels.md`, Z2, Entscheidung des Nutzers 2026-12-08). Erst „Schiffszahl setzen“ erzeugt ein Kommando, die Karte ändert sich erst nach der Journal-Bestätigung. Bei reduzierter Bewegung erscheint nur das Schlussbild.
+- [ ] **Fracht AC-67** (UI) **GIVEN** Netz `WP` mit der Lage aus AC-41, **WHEN** der Screenshot `fn-linien-panel.png` für L entsteht, **THEN** nennt das Linien-Panel je Richtung die wartenden TEU, deren Wegplan L nennt: `hin` 70, `rueck` 20 an Hafen 2.
+
+---
+
+## Implementation Notes
+
+- Der Treffer auf den Rumpf (erster Teil von Schiffe AC-54) gehört der Karte (Treffer-Vorrang, karte/story-008); hier zählt, dass die Oberfläche auf „eigene Linie“ das Linien-Panel öffnet und kein Schiffs-Panel.
+- Schiffszahl-Wahl liefert 1 Kandidaten an die Prognose (Story 007); Prognose-Zeile unter dem Feld.
+- „Linie auflösen“ öffnet den Bestätigungsstreifen (Story 009).
+
+---
+
+## Out of Scope
+
+- Story 018: Schiffs-Panel, Ablehnungen
+- Story 009: „Linie auflösen“
+
+---
+
+## Files
+
+- `src/anzeige/oberflaeche/linien_panel.gd` (neu)
+- `tests/unit/entscheidungs_oberflaeche/linien_panel_test.gd` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**: Screenshots `sr-schiff-ansehen.png`, `sr-tippflaechen.png`, `fn-linien-panel.png` in `production/qa/evidence/`; Unit-Test oben für die Regeln der Schiffszahl.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/entscheidung/story-005-pruefen-waehlen-senden-warten.md`, `production/epics/entscheidung/story-007-prognose-steuerung-und-zeile.md`, `production/epics/entscheidung/story-016-hafen-panel.md`
+- Unlocks: `production/epics/entscheidung/story-018-schiffs-panel-ablehnungen-fremde-linie.md`

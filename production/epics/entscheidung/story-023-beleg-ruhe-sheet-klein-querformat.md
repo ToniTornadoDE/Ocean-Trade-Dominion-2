@@ -1,0 +1,80 @@
+# Story 023: Beleg Ruhe, Brennpunkt-Sheet, kleines Gerät und Querformat
+
+> **Epic**: Entscheidungs-Oberfläche
+> **Status**: Ready
+> **Layer**: Presentation
+> **Type**: UI
+> **Estimate**: M
+> **Manifest Version**: 2026-12-20
+> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+
+## Context
+
+**GDD**: `design/gdd/entscheidungs-oberflaeche.md` (Abschnitt UI und Visual; Regel 4; Edge Case kleine Bilder; AC-35, AC-36, AC-39, AC-44)
+**Requirement**: `TR-oberflaeche-007`, `TR-oberflaeche-011`
+*(Requirement text lives in `docs/architecture/tr-registry.yaml` — read fresh at review time)*
+
+Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennpunkt-Sheet mit eingezeichneter `daumen_oben`-Linie, kleines Gerät und Querformat. Dazu der zweizeilige Primärknopf auf 320 × 568.
+
+**ADR Governing Implementation**: ADR-0007: Darstellung; ADR-0009: Web-Plattform-Bündel (§4, §12)
+**ADR Decision Summary**: Safe Area vom Host; Querformat-Hinweis über allem.
+**ADR Version**: ADR-0007 2026-12-11; ADR-0009 2026-12-14
+
+**Engine**: Godot 4.7.2 | **Risk**: HIGH
+**Engine Notes**: Belege im Web-Build (Compatibility-Renderer), nicht im Editor.
+
+**Control Manifest Rules (this layer)**:
+- Required: Belege mit `playwright@claude-plugins-official`.
+- Forbidden: Zinnober außer als zitierte Marke.
+- Guardrail: kein Bedienelement über `daumen_oben`.
+
+---
+
+## Acceptance Criteria
+
+- [ ] **AC-35** `eo-ruhe.png` **GIVEN** Ruhe mit 3 offenen Brennpunkten, **WHEN** aufgenommen, **THEN** zeigt die Leiste drei Pillen gleicher Breite, keine Pille überlappt die Safe Area, und kein Kartenelement liegt in der Leiste.
+- [ ] **AC-36** `eo-brennpunkt.png` **GIVEN** das Sheet von `BM_R` mit Prognose, **WHEN** aufgenommen, **THEN** liegen alle Bedienelemente einschließlich „Hafen ansehen“ unter `daumen_oben` (506 dp, Linie im Beleg eingezeichnet), die Prognose steht als Wort ohne Zahl, und Zinnober erscheint nur als zitierte Marke.
+- [ ] **AC-39** `eo-querformat.png` und `eo-klein.png` **GIVEN** Querformat beziehungsweise `EO_KLEIN` mit offenem Brennpunkt-Sheet, **WHEN** aufgenommen, **THEN** zeigt das erste nur den Hinweis, das zweite alle 3 Felder, „Hafen ansehen“ und die Knopfzeile ohne Überlappung.
+- [ ] **AC-44** **GIVEN** `EO_KLEIN` und das Sheet von `BM_R`, **WHEN** es gezeichnet wird, **THEN** steht „Maßnahme bestätigen“ zweizeilig im 48-dp-Knopf in derselben Schriftgröße wie bei `EO_REF` (K9).
+
+---
+
+## Implementation Notes
+
+- Dazu den Screenreader-Teil von Prognose AC-43 im Web-Build prüfen (Zeile wird vorgelesen, Muster ist Dekoration) und im Beleg notieren.
+- Belege in `production/qa/evidence/` behalten, Namen wie im GDD.
+
+---
+
+## Out of Scope
+
+- Story 024: Bogen und Hafenwahl
+- Story 025: Brennpunkt-Belege aus dem Brennpunkte-Epic
+
+---
+
+## Files
+
+- `production/qa/evidence/eo-ruhe.png`, `eo-brennpunkt.png`, `eo-querformat.png`, `eo-klein.png` (neu)
+
+---
+
+## QA Test Cases
+
+*N/A — no qa-lead specs at this tier; implement against the Acceptance Criteria above*
+
+---
+
+## Test Evidence
+
+**Story Type**: UI
+**Required evidence**: die vier Screenshots oben plus Beleg zu AC-44 in `production/qa/evidence/`.
+
+**Status**: [ ] Not yet created
+
+---
+
+## Dependencies
+
+- Depends on: `production/epics/entscheidung/story-002-formeln-leiste-und-daumenbereich.md`, `production/epics/entscheidung/story-003-formeln-sheet-lage-und-zuziehen.md`, `production/epics/entscheidung/story-008-brennpunktliste-und-sonderlagen.md`, `production/epics/entscheidung/story-019-querformat-und-systemgeste.md`
+- Unlocks: None
