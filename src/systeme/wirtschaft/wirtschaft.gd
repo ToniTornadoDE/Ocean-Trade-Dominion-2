@@ -576,6 +576,31 @@ func ereignis_behandeln(ereignis: Ereignis) -> void:
 	stichtag_rechnen(k, ereignis.zeit)
 
 
+## Hook [method Fachsystem.logbuch_werte] (ADR-0005 §7, ADR-0007 §3a Punkt 5): für einen eben gelaufenen `stichtag`
+## `[saldo, 0]` der Periode, die er abgeschlossen hat. Der Saldo ist Erlöse minus Betrieb dieser Periode, gelesen aus
+## ihren Hauptbuchzeilen (Nummer `periode.nummer − 1`; `perioden_max` ≥ 2 hält sie über das Falten hinaus), mit
+## derselben Rechnung wie [method stichtag_rechnen]. Leer für andere Arten, ohne Konto und für einen veralteten
+## Stichtag, der nichts gerechnet hat (die laufende Periode begann dann nicht zur Sekunde des Ereignisses).
+## Liest nur: eigene Senke, kein Fehlerzähler, kein Zustand.
+func logbuch_werte(ereignis: Ereignis) -> PackedInt64Array:
+	if ereignis.art != EREIGNIS_STICHTAG:
+		return PackedInt64Array()
+	var k: Konto = _konto_zu_quelle(ereignis.quelle)
+	if k == null or k.periode.beginn_s != ereignis.zeit:
+		return PackedInt64Array()
+	var geschlossen: int = k.periode.nummer - 1
+	var erloese: int = 0
+	var betrieb: int = 0
+	for z: HauptbuchZeile in k.hauptbuch:
+		if z.periodennummer != geschlossen:
+			continue
+		if z.art == HauptbuchZeile.Art.ERLOES:
+			erloese = z.betrag
+		elif z.art == HauptbuchZeile.Art.BETRIEB:
+			betrieb = z.betrag
+	return PackedInt64Array([GeldRechnung.geld_subtrahieren(erloese, betrieb, FehlerPort.new()), 0])
+
+
 ## Legt je Besitzer ab 1 ein Konto mit `startkapital` an und plant den ersten Stichtag nach der
 ## Laufzeit des Verlaufs.
 func startzustand_anlegen(_gruendung: Gruendung, lesesichten: LesesichtRegister) -> void:

@@ -176,6 +176,8 @@ var _puffer_max: int = 0
 var _ereignisse_pro_tag: int = 0
 var _ereignisart_ids: Dictionary = {}
 var _kommandoart_nummern: Dictionary = {}
+# Ring der Logbuch-Zusammenfassungen des Hauptverlaufs (ADR-0007 §3a); immer vorhanden, unabhängig von Strom und Puffer.
+var _zusammenfassungen: LogbuchZusammenfassungen = LogbuchZusammenfassungen.new({}, {})
 
 ## Kontingent des Kontrollrechners in Live: ohne Grenze je Öffnen (nur der Vorlauf im Nachholen ist gedeckelt).
 const KONTROLL_OHNE_GRENZE_US: int = 0x3FFFFFFFFFFFFFFF
@@ -321,7 +323,9 @@ func sichtbarkeit_setzen(sichtbar: bool) -> void:
 ## [method welt_gruenden]: er wirkt auf Teile, die danach entstehen. Die Werte wirken nur auf Annahme und Zustand,
 ## nie auf Prüfsumme oder Regeldaten-Version. Der Aufruf ist atomar: Schlägt eine Prüfung fehl, auch die der Paare
 ## `puffer_max`/`ereignisse_pro_tag` und `messschwelle_us`/`c_max_us` (je beide oder keiner), bleibt der Kern
-## unverändert. `kontroll_anteil_min` gilt ohne Eintrag als [constant KONTROLL_ANTEIL_MIN_STANDARD]. Rief der
+## unverändert. `kontroll_anteil_min` gilt ohne Eintrag als [constant KONTROLL_ANTEIL_MIN_STANDARD].
+## `zusammenfassungen_max` (Kapazität des Rings der Logbuch-Zusammenfassungen, zeitraffer/018) ist optional, ohne Eintrag
+## [constant LogbuchZusammenfassungen.KAPAZITAET_STANDARD]; ein Wert unter 1 ist ein Startfehler. Rief der
 ## Kern seinen Planer schon auf, wird er mit den neuen Werten neu verdrahtet (Story 054, AC-B19).
 func klasse_b_uebernehmen(klasse_b: Dictionary) -> bool:
 	var werte: Dictionary = {}
@@ -387,7 +391,22 @@ func _rueckstand_lesen(klasse_b: Dictionary) -> int:
 	return gelesen.wert
 
 
+# Liest `zusammenfassungen_max` aus dem Block (zeitraffer/018, ADR-0007 §3a Punkt 7), ohne etwas zu ändern. Fehlt er,
+# gilt [constant LogbuchZusammenfassungen.KAPAZITAET_STANDARD]; ein Wert unter 1 oder keine Ganzzahl ist ein Startfehler
+# und gibt -1 zurück.
+func _zusammenfassungen_max_lesen(klasse_b: Dictionary) -> int:
+	var name: StringName = &"zusammenfassungen_max"
+	if not klasse_b.has(String(name)) and not klasse_b.has(name):
+		return LogbuchZusammenfassungen.KAPAZITAET_STANDARD
+	var gelesen: GanzzahlErgebnis = Ganzzahl.lesen(klasse_b.get(String(name), klasse_b.get(name)))
+	if not gelesen.ok or gelesen.wert < 1:
+		_fehler_merken("klasse_b_uebernehmen: %s ist ungültig" % name)
+		return -1
+	return gelesen.wert
+
+
 # Liest die optionalen Werte von Strom (puffer_max, ereignisse_pro_tag) und Sonde (messschwelle_us, c_max_us),
+# dazu die Kapazität des Rings der Logbuch-Zusammenfassungen (zusammenfassungen_max, nie fehlend in der Rückgabe),
 # ohne etwas zu ändern. Fehlt ein Paar ganz, gibt es den Strom oder die Sonde nicht; ein ungültiger Wert und ein
 # halbes Paar sind Startfehler. Gibt bei einem Fehler eine leere Tabelle zurück, sonst die Werte (nie leer).
 func _strom_und_sonde_lesen(klasse_b: Dictionary) -> Dictionary:
@@ -404,13 +423,17 @@ func _strom_und_sonde_lesen(klasse_b: Dictionary) -> Dictionary:
 		if werte.has(paar[0]) != werte.has(paar[1]):
 			_fehler_merken("klasse_b_uebernehmen: %s und %s gehören zusammen" % [paar[0], paar[1]])
 			return {}
+	werte[&"zusammenfassungen_max"] = _zusammenfassungen_max_lesen(klasse_b)
+	if werte[&"zusammenfassungen_max"] < 1:
+		return {}
 	return werte
 
 
-# Setzt die gelesenen Werte von Strom und Sonde und baut den Strom neu.
+# Setzt die gelesenen Werte von Strom und Sonde, die Kapazität des Rings und baut den Strom neu.
 func _strom_und_sonde_anwenden(werte: Dictionary) -> void:
 	_puffer_max = int(werte.get(&"puffer_max", 0))
 	_ereignisse_pro_tag = int(werte.get(&"ereignisse_pro_tag", 0))
+	_zusammenfassungen.kapazitaet_setzen(int(werte[&"zusammenfassungen_max"]))
 	_sonde = null
 	_c_max_us = int(werte.get(&"c_max_us", 0))
 	if werte.has(&"messschwelle_us") and werte.has(&"c_max_us"):
@@ -441,6 +464,7 @@ func _strom_bauen() -> void:
 func ereignis_tabellen_setzen(ereignisart_ids: Dictionary, kommandoart_nummern: Dictionary) -> void:
 	_ereignisart_ids = ereignisart_ids.duplicate()
 	_kommandoart_nummern = kommandoart_nummern.duplicate()
+	_zusammenfassungen.tabellen_setzen(_ereignisart_ids, _kommandoart_nummern)
 	_strom_bauen()
 
 
@@ -506,6 +530,16 @@ func _plan_einreihen() -> void:
 ## null ohne Klasse-B-Wert [code]puffer_max[/code].
 func ereignisstrom() -> EreignisstromPort:
 	return _strom
+
+
+## Ring der Logbuch-Zusammenfassungen des Hauptverlaufs (ADR-0007 §3a, zeitraffer/018); nie null. Die Darstellung liest
+## ihn nur über [method LesesichtPort.zusammenfassungen_lesen] ([method lesesicht_port]); Kern-Tests lesen ihn direkt.
+## Er gehört nicht zum Zustand, nicht zur Prüfsumme und nicht in den Platz.
+## [codeblock]
+## var ende: int = kern.logbuch_zusammenfassungen().ende()
+## [/codeblock]
+func logbuch_zusammenfassungen() -> LogbuchZusammenfassungen:
+	return _zusammenfassungen
 
 
 ## Die Kostensonde des Messbaus; null ohne [code]messschwelle_us[/code] und [code]c_max_us[/code]. Ohne
@@ -1323,6 +1357,7 @@ func _maschine_bauen(neu: bool = false, besitz: Besitz = null, schlange: Ereigni
 	_lauf = EreignisLauf.new(_schlange, _spielzeit, _fehler_port.zaehler(), _geordnet,
 			_ereignisse_je_sekunde_max)
 	_lauf.strom_setzen(_strom)
+	_lauf.zusammenfassungen_setzen(_zusammenfassungen)
 	_lauf.sonde_setzen(_sonde)
 	_lauf.folgeplan_setzen(_plan_schluessel)
 	_lauf.phasen_setzen(_regeln.ereignisphasen() if _regeln != null else {}, _phase_fehlt_melden)
@@ -1463,6 +1498,8 @@ func _gruendung_verwerfen(start_s: int) -> void:
 	_platz_log_beginn = 0
 	if _lauf != null:
 		_lauf.kommandos_leeren()
+	# ADR-0007 §3a Punkt 10: Die neue Welt beginnt mit leerem Ring und Folgenummer 0.
+	_zusammenfassungen.leeren()
 	_spielzeit.zuruecksetzen(start_s)
 	_fehler_port.zuruecksetzen()
 	_stand = null

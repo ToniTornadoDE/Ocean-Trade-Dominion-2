@@ -57,3 +57,18 @@ func kern_status() -> KernStatus:
 func log_lesen(_ab_index: int, _max_n: int) -> Array[LogEintrag]:
 	var leer: Array[LogEintrag] = []
 	return leer
+
+
+## Keine Logbuch-Zusammenfassungen (zeitraffer/018).
+func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+	return PackedInt64Array()
+
+
+## Keine Logbuch-Zusammenfassungen: 0.
+func zusammenfassungen_ende() -> int:
+	return 0
+
+
+## Keine Logbuch-Zusammenfassungen: 0.
+func zusammenfassungen_verworfen() -> int:
+	return 0

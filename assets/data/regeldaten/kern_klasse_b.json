@@ -19,6 +19,7 @@
 		"kontroll_anteil_min": "25",
 		"kodier_anteil": "25",
 		"zwischenstand_max": "2",
-		"kontroll_versuche_max": "3"
+		"kontroll_versuche_max": "3",
+		"zusammenfassungen_max": "256"
 	}
 }

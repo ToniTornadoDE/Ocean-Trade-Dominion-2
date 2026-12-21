@@ -71,6 +71,19 @@ func abschluss_nach_aufruf() -> void:
 	return
 
 
+## Hook (ADR-0005 §7, Nachtrag 2026-12-21; ADR-0007 §3a Punkt 5): Werte 4 und 5 des Eintrags im Ring der
+## Logbuch-Zusammenfassungen für das eben gelaufene [param _ereignis]. Der Kern ruft ihn nur im Hauptverlauf, nur nach
+## dem Lauf eines Ereignisses der Arten `stichtag` (nur Besitzer 1), `ereignis_planen`, `ereignis_beginn` und
+## `ereignis_ende`, und nur beim besitzenden System. Leer (Standard) heißt: Wert 4 und 5 bleiben wie im Strom.
+## Der Hook liest nur und wirkt nie auf Zustand, Fehlerzähler oder Prüfsumme.
+## [codeblock]
+## func logbuch_werte(ereignis: Ereignis) -> PackedInt64Array:
+##     return PackedInt64Array([saldo_der_periode, 0])
+## [/codeblock]
+func logbuch_werte(_ereignis: Ereignis) -> PackedInt64Array:
+	return PackedInt64Array()
+
+
 ## Invarianten, die über Systemgrenzen gelten; nur Lesesichten lesen. Standard: keine.
 func invarianten() -> Array[Invariante]:
 	return []

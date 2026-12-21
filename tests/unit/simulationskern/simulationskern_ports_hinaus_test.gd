@@ -48,6 +48,15 @@ class FakeLesesicht extends LesesichtPort:
 			liste.append(eintrag)
 		return liste
 
+	func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+		return PackedInt64Array()
+
+	func zusammenfassungen_ende() -> int:
+		return 0
+
+	func zusammenfassungen_verworfen() -> int:
+		return 0
+
 
 class FakeStrom extends EreignisstromPort:
 	var letztes_t_lauf: int = -1

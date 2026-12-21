@@ -15,6 +15,19 @@ extends RefCounted
 ## Liefert Kopien der Log-Einträge ab [param ab_index], höchstens [param max_n].
 @abstract func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]
 
+## Kopien der Logbuch-Zusammenfassungen ab Folgenummer [param ab_folge], höchstens [param max_n] Einträge zu je 6 Werten
+## wie im Ereignisstrom; bei `stichtag` ist Wert 4 der Saldo der Periode und Wert 5 gleich 0 (ADR-0007 §3a Punkte 4 und 6,
+## Nachtrag 2026-12-21). Liegt [param ab_folge] vor dem ältesten gehaltenen Eintrag, beginnt die Kopie beim ältesten.
+## Lesen löscht nichts. Nur der Hauptverlauf führt Zusammenfassungen; ein Fork liefert ein leeres Array.
+@abstract func zusammenfassungen_lesen(ab_folge: int, max_n: int) -> PackedInt64Array
+
+## Folgenummer hinter dem neuesten Eintrag der Zusammenfassungen; streng steigend je Hauptverlauf, nach einer Gründung
+## ab 0. Ein Fork liefert 0.
+@abstract func zusammenfassungen_ende() -> int
+
+## Zahl der Zusammenfassungen, die der volle Ring überschrieben hat (ADR-0007 §3a Punkt 7). Ein Fork liefert 0.
+@abstract func zusammenfassungen_verworfen() -> int
+
 
 ## Log-Index des ersten Eintrags des laufenden Besuchs (ADR-0005 §7, Nachtrag 2026-12-15). Nicht abstrakt, damit
 ## ältere Ableitungen weiter gelten; die Standardantwort 0 heißt „kein Öffnen bekannt“.

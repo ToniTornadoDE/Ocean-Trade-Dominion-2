@@ -49,6 +49,8 @@ var _zaehl_sekunde: int = -1
 var _zaehl_anzahl: int = 0
 # Ereignisstrom des Hauptverlaufs; null bei Forks und im Lauf ohne Strom.
 var _strom: Ereignisstrom = null
+# Ring der Logbuch-Zusammenfassungen (ADR-0007 §3a); nur im Hauptverlauf, null bei Forks.
+var _zusammenfassungen: LogbuchZusammenfassungen = null
 # Kostensonde des Messbaus (Story 047); null im Spielerbetrieb, im Testbau und bei Forks.
 var _sonde: EreignisKostenSonde = null
 # Haken nach jedem gelaufenen Kommando (Story 052); ungültig im Lauf ohne Nachweis und bei Forks.
@@ -111,6 +113,18 @@ func phasen_setzen(phasen: Dictionary, fehlt: Callable = Callable()) -> void:
 ## eines Forks, schreibt nie hinein.
 func strom_setzen(strom: Ereignisstrom) -> void:
 	_strom = strom
+
+
+## Hängt den Ring der Logbuch-Zusammenfassungen des Hauptverlaufs an (ADR-0007 §3a, zeitraffer/018): Nach jedem
+## gelaufenen Ereignis und Kommando füllt der Lauf ihn an derselben Stelle wie den Strom, aber unabhängig von Strom,
+## Abnehmer und Puffer. Bei einem Ereignis, das in den Ring gehört, fragt er vorher den Hook
+## [method Fachsystem.logbuch_werte] des besitzenden Systems ab. Ein [method duplizieren]ter Lauf (Fork) erbt den Ring
+## nicht; [param ring] null schaltet das Füllen ab.
+## [codeblock]
+## lauf.zusammenfassungen_setzen(LogbuchZusammenfassungen.new(ids, nummern, 256))
+## [/codeblock]
+func zusammenfassungen_setzen(ring: LogbuchZusammenfassungen) -> void:
+	_zusammenfassungen = ring
 
 
 ## Hängt die Kostensonde des Messbaus an (Story 047). Ohne Sonde, mit ausgeschaltetem Messbau und
@@ -263,6 +277,8 @@ func _ereignis_ausfuehren(ereignis: Ereignis, phase: int) -> bool:
 	_folge_einreihen()
 	if _strom != null:
 		_strom.ereignis_aufnehmen(ereignis)
+	if _zusammenfassungen != null and _zusammenfassungen.ereignis_gehoert(ereignis):
+		_zusammenfassungen.ereignis_aufnehmen(ereignis, system.logbuch_werte(ereignis))
 	_abschluss_melden()
 	if _sonde != null:
 		_sonde.beenden(ereignis.art, start_us)
@@ -350,6 +366,8 @@ func _kommando_ausfuehren(ereignis: Ereignis) -> Wirkung:
 	_folge_einreihen()
 	if _strom != null:
 		_strom.kommando_aufnehmen(kommando)
+	if _zusammenfassungen != null:
+		_zusammenfassungen.kommando_aufnehmen(kommando)
 	_abschluss_melden()
 	if _kommando_haken.is_valid():
 		_kommando_haken.call(kommando, ereignis.nummer, _spielzeit.sekunden(), wirkung)

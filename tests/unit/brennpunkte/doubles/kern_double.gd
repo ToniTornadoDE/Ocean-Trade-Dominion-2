@@ -157,6 +157,19 @@ class Lesen extends LesesichtPort:
 		_kern()._zaehlen(&"besuch_log_beginn")
 		return _kern()._besuch_log_beginn
 
+	## Keine Logbuch-Zusammenfassungen im Double (zeitraffer/018).
+	func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+		_kern()._zaehlen(&"zusammenfassungen_lesen")
+		return PackedInt64Array()
+
+	func zusammenfassungen_ende() -> int:
+		_kern()._zaehlen(&"zusammenfassungen_ende")
+		return 0
+
+	func zusammenfassungen_verworfen() -> int:
+		_kern()._zaehlen(&"zusammenfassungen_verworfen")
+		return 0
+
 
 ## Kommando-Port des Doubles.
 class Kommandos extends KommandoPort:

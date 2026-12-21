@@ -77,6 +77,18 @@ class ForkLesesicht extends LesesichtPort:
 	func besuch_log_beginn() -> int:
 		return _register.besuch_log_beginn()
 
+	## Ein Fork führt keine Logbuch-Zusammenfassungen (ADR-0007 §3a Punkt 1, ADR-0001 Entscheidung 4): immer leer.
+	func zusammenfassungen_lesen(_ab_folge: int, _max_n: int) -> PackedInt64Array:
+		return PackedInt64Array()
+
+	## Ein Fork führt keine Logbuch-Zusammenfassungen: immer 0.
+	func zusammenfassungen_ende() -> int:
+		return 0
+
+	## Ein Fork führt keine Logbuch-Zusammenfassungen: immer 0.
+	func zusammenfassungen_verworfen() -> int:
+		return 0
+
 
 ## Art des Forks, zum Beispiel &"prognose" oder &"kontrolle".
 var art: StringName = &""

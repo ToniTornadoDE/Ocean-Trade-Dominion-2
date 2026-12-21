@@ -33,6 +33,22 @@ func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
 	return _register.log_lesen(ab_index, max_n)
 
 
+## Kopien der Logbuch-Zusammenfassungen des Hauptverlaufs ab [param ab_folge], höchstens [param max_n] Einträge
+## ([method LesesichtPort.zusammenfassungen_lesen]). Liest den Ring des Kerns; ändert nichts.
+func zusammenfassungen_lesen(ab_folge: int, max_n: int) -> PackedInt64Array:
+	return _kern.logbuch_zusammenfassungen().lesen(ab_folge, max_n)
+
+
+## Folgenummer hinter dem neuesten Eintrag des Rings ([method LesesichtPort.zusammenfassungen_ende]).
+func zusammenfassungen_ende() -> int:
+	return _kern.logbuch_zusammenfassungen().ende()
+
+
+## Zahl der überschriebenen Einträge des Rings ([method LesesichtPort.zusammenfassungen_verworfen]).
+func zusammenfassungen_verworfen() -> int:
+	return _kern.logbuch_zusammenfassungen().verworfen()
+
+
 ## Log-Index des ersten Eintrags des laufenden Besuchs.
 func besuch_log_beginn() -> int:
 	return _register.besuch_log_beginn()

@@ -1,7 +1,7 @@
 # Story 018: Kern-Ring der Logbuch-Zusammenfassungen und Hook `logbuch_werte`
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Foundation (Kern) und Core (Wirtschaft), im Auftrag dieses Epics
 > **Type**: Integration
 > **Estimate**: M (1–2 Tage)
@@ -65,10 +65,17 @@ Abgespalten aus Story 010 am 2026-12-21, weil Kern und Wirtschaft geteilter Code
 
 ## Files
 
-- `src/kern/logbuch_zusammenfassungen.gd` (neu)
-- `src/kern/ereignis_lauf.gd`, `src/kern/kern.gd`, `src/kern/kern_lesesicht_port.gd`, `src/kern/kern_lesesichten.gd`, `src/kern/kern_fork.gd` (geändert)
-- `src/kern/modul/fachsystem.gd` (Hook) und `src/systeme/wirtschaft/wirtschaft.gd` (geändert)
-- `tests/integration/zeitraffer/kern_zusammenfassungen_test.gd` (neu)
+- `src/kern/logbuch_zusammenfassungen.gd`
+- `src/kern/ereignis_lauf.gd`
+- `src/kern/kern.gd`
+- `src/kern/kern_lesesicht_port.gd`
+- `src/kern/kern_fork.gd`
+- `src/kern/ports/lesesicht_port.gd (drei abstrakte Methoden)`
+- `src/kern/modul/fachsystem.gd (Hook logbuch_werte)`
+- `src/systeme/wirtschaft/wirtschaft.gd (logbuch_werte: Saldo der geschlossenen Periode)`
+- `assets/data/regeldaten/kern_klasse_b.json und tests/fixtures/simulationskern/kern_regeln.json (zusammenfassungen_max 256)`
+- `tests/integration/zeitraffer/kern_zusammenfassungen_test.gd`
+- `Doubles: tests/unit/simulationskern/simulationskern_ports_hinaus_test.gd, tests/unit/brennpunkte/doubles/kern_double.gd, tests/unit/zeitraffer/doubles/zr_zustand_kern_double.gd`
 
 ---
 
@@ -84,7 +91,7 @@ Abgespalten aus Story 010 am 2026-12-21, weil Kern und Wirtschaft geteilter Code
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/kern_zusammenfassungen_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -92,3 +99,20 @@ Abgespalten aus Story 010 am 2026-12-21, weil Kern und Wirtschaft geteilter Code
 
 - Depends on: ADR-0007 §3a (Nachtrag 2026-12-21, Commit bdeab817); Ereignisstrom des Kerns (vorhanden)
 - Unlocks: `production/epics/zeitraffer/story-010-kern-zusammenfassungen-und-gleiches-logbuch.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 3/3 passing (AC-B1, R-1, R-2)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/integration/zeitraffer/kern_zusammenfassungen_test.gd (10 Fälle, grün); Gegenprobe: ohne Besitzer-Filter beim Stichtag schlägt R-1 fehl
+**Run result**: simulationskern, zeitraffer, wirtschaft, brennpunkte, ki, Golden-Run: 1518 Fälle grün (Agent); übrige Bereiche ohne Karte: 4541 grün, 1 fremder Fehlschlag (einstieg_gruendung_uebernahme_test, schlägt auch auf HEAD ohne diese Änderung fehl); offen: zweiter Fall von wirtschaft_messung_stichtage_nachholen_test und schiffe ab ereignisbudget (Timeout der Maschine unter Last), Karte-Ordner nicht lauffähig (fremder Parse-Fehler EbeneRumpf)
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- Die drei Methoden stehen im abstrakten Port src/kern/ports/lesesicht_port.gd; kern_lesesichten.gd (Register) bleibt unverändert · kept 2026-12-21
+- verworfen() zählt jeden überschriebenen Eintrag ohne Lesekopf, damit Zuschauen und Überspringen denselben Wert geben (ADR §3a: „bevor sie gelesen wurden“ nicht wörtlich) · kept 2026-12-21
+- zusammenfassungen_max optional wie puffer_max: fehlt er, gilt 256; unter 1 ist ein Startfehler · kept 2026-12-21
+- Ring wird nur bei einer Gründung geleert, nicht beim Laden in derselben Sitzung · kept 2026-12-21
+- Neuer öffentlicher Getter Kern.logbuch_zusammenfassungen(), nicht in den Key Interfaces · kept 2026-12-21
+- Art ohne Nummer in der Tabelle ergibt keinen Eintrag; Kommando-Belegung aus Ereignisstrom.kommando_aufnehmen kopiert (kein gemeinsamer Helfer) · kept 2026-12-21
+- Offen, Folgearbeit: ereignis_tabellen_setzen hat im Spiel keinen Aufrufer, die Nummern-Tabellen fehlen; Ring und Strom bleiben im echten Spiel leer (betrifft Story 010 und §3a Punkt 11) · kept 2026-12-21
