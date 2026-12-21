@@ -1,0 +1,72 @@
+## Belegszene der Zeichenliste (Karte Story 002; AC-15, Regel 6 und 8). Zeichnet die Fixture `KN_M` mit allen Zeichenarten
+## durch die echte [Karte] (`_draw` nur aus der Zeichenliste) in 390 × 844 und speichert einen Screenshot. Aufruf mit
+## Nutzer-Argumenten nach `--`: `--bild=<absoluter Pfad.png>`, optional `--nah=1` (Positionen mal `nah_faktor`). Im Web-Testbau über
+## `?szene=karte_zeichenliste` (Zusatz `&nah=1`); dort bleibt die Szene offen für den Screenshot.
+## Maßstab 0,790 und Versatz (40,9, 71) sind die Werte von `KN_REF` (Story 003). Nur Testgerüst, kein Spielcode.
+extends Control
+
+const KN_M: GDScript = preload("res://tests/fixtures/karte/kn_m_zeichenarten.gd")
+const TESTGERUEST: GDScript = preload("res://tests/web/testgeruest_web.gd")
+
+
+## Karte mit fester Transformation `KN_REF` und den Elementen der Fixture.
+class BelegKarte extends KarteFakes.KarteMitElementen:
+	var faktor: float = 1.0
+
+	func _transform_lesen(_b: KarteBild) -> KarteTransform:
+		return KarteTransform.neu(0.790, Vector2(40.9, 71.0)).mit_faktor(faktor)
+
+
+func _ready() -> void:
+	var argumente: Dictionary = {}
+	for arg: String in OS.get_cmdline_user_args():
+		var teile: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
+		if teile.size() == 2:
+			argumente[teile[0]] = teile[1]
+	if OS.has_feature("web"):
+		argumente["nah"] = TESTGERUEST.parameter(TESTGERUEST.startsuche, "nah")
+	var werte: KarteWerte = KarteFakes.werte()
+	var karte: BelegKarte = BelegKarte.new()
+	karte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if argumente.get("nah", "0") == "1":
+		karte.faktor = werte.nah_faktor
+	karte.elemente = _gefaerbt(werte)
+	add_child(karte)
+	var lage_quelle: Callable = func() -> PlattformLage: return null
+	karte.einrichten(KarteFakes.FakePort.new(), lage_quelle, NachweisSchliesszeiten.new(400, 1000, 1600), Callable(),
+			KarteSeams.new(), KarteHostPort.new(), werte)
+	# Ein Timer statt frame_post_draw: im Leerlaufmodus (low_processor_mode) bleibt das Signal ohne neues Zeichnen aus.
+	await get_tree().create_timer(0.3).timeout
+	await get_tree().process_frame
+	var bild: String = argumente.get("bild", "")
+	if not bild.is_empty():
+		var fehler: Error = get_viewport().get_texture().get_image().save_png(bild)
+		print("KARTE_BILD ", bild, " ", error_string(fehler))
+	var anzahl: int = karte.bild().zeichenliste.anzahl() if karte.bild() != null else -1
+	print("KARTE_ZEICHENLISTE eintraege=%d faktor=%.3f" % [anzahl, karte.faktor])
+	if not OS.has_feature("web"):
+		get_tree().quit()
+
+
+# Farben je Ebene nach Art Bible (Petrol-Grund, Knochenweiß, Minze, Fremd, Messing); die Abdeckung nur schwach.
+func _gefaerbt(werte: KarteWerte) -> Array[Zeichenliste.Element]:
+	var farben: Dictionary = {
+		Zeichenliste.EBENE_MEER: werte.petrol,
+		Zeichenliste.EBENE_LAND: Color("#ECE4D4"),
+		Zeichenliste.EBENE_FREMDE_LINIEN: Color("#9C9888"),
+		Zeichenliste.EBENE_EIGENE_ROUTEN: werte.hausfarbe_rueckfall,
+		Zeichenliste.EBENE_HAFEN: Color("#ECE4D4"),
+		Zeichenliste.EBENE_BAHNEN: Color("#C8A050"),
+		Zeichenliste.EBENE_STEHENDE_RUEMPFE: Color("#ECE4D4"),
+		Zeichenliste.EBENE_FAHRENDE_FREMDE: Color("#9C9888"),
+		Zeichenliste.EBENE_FAHRENDE_EIGENE: werte.hausfarbe_rueckfall,
+		Zeichenliste.EBENE_FRACHTPUNKTE: Color("#ECE4D4"),
+		Zeichenliste.EBENE_BESCHRIFTUNG: Color("#ECE4D4"),
+		Zeichenliste.EBENE_ENGPASS: Color("#E07050"),
+		Zeichenliste.EBENE_ABDECKUNG: Color(werte.petrol, 0.0),
+		Zeichenliste.EBENE_FUEHRUNGSRING: Color("#C8A050"),
+	}
+	var elemente: Array[Zeichenliste.Element] = KN_M.elemente()
+	for el: Zeichenliste.Element in elemente:
+		el.farbe = farben[el.ebene]
+	return elemente

@@ -95,6 +95,11 @@ const EINSTIEG_PRODUKT_SZENE: String = "res://src/host/host.tscn"
 const PARAMETER_EINSTIEG_PRODUKT: String = "szene=einstieg_produkt"
 
 ## Die Suche (`location.search`) beim Start der Seite; Testszenen lesen Parameter daraus, ohne selbst die Brücke zu rufen.
+## Belegszene der Zeichenliste der Karte (Karte-Story 002), erreichbar über `?szene=karte_zeichenliste` (Zusatz `&nah=1`).
+const KARTE_ZEICHENLISTE_SZENE: String = "res://tests/web/karte_zeichenliste_szene.tscn"
+## Startparameter der Belegszene der Zeichenliste.
+const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
+
 static var startsuche: String = ""
 
 @onready var _anzeige: Label = %Anzeige
@@ -153,6 +158,8 @@ static func waehle_szene(suche: String) -> String:
 			return GRUENDUNGSBLATT_SZENE
 		if teil == PARAMETER_EINSTIEG_PRODUKT:
 			return EINSTIEG_PRODUKT_SZENE
+		if teil == PARAMETER_KARTE_ZEICHENLISTE:
+			return KARTE_ZEICHENLISTE_SZENE
 	return ""
 
 

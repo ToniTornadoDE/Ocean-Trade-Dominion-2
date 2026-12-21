@@ -1,8 +1,8 @@
 ## Der Leseausschnitt eines Bildes der Karte: genau ein Snapshot, die daraus gelesenen Werte und die Zeichenliste
 ## (Karte Regel 1 und 2, ADR-0007 §1). Ein Objekt gilt für ein Bild; die Karte baut es in `_process` neu.
 ##
-## Gerüst: Inhalt und Ordnung der Zeichenliste legt Story 002 fest. Bis dahin gibt es die Ebenen der Ebenenfolge (Regel 8)
-## ohne Zeichenelemente; jede trägt die `snapshot_id` des Bildes, damit „alle Ebenen eines Bildes aus einem Stand“ prüfbar ist.
+## Die Ebenen der Ebenenfolge (Regel 8) tragen je die `snapshot_id` des Bildes, damit „alle Ebenen eines Bildes aus einem
+## Stand“ prüfbar ist. Die Zeichenelemente stehen in [member zeichenliste] (Story 002), gebaut mit [member transform].
 class_name KarteBild
 extends RefCounted
 
@@ -28,8 +28,12 @@ var hausfarbe: Color = Color.BLACK
 var bewegung_reduziert: bool = false
 ## Lage der Plattform in diesem Bild.
 var lage: PlattformLage = null
-## Zeichenliste: Ebenen von unten nach oben.
+## Ebenen von unten nach oben.
 var ebenen: Array[Ebene] = []
+## Transformation Referenz → Bild dieses Bildes (Story 002, Werte aus Story 003).
+var transform: KarteTransform = null
+## Zeichenliste dieses Bildes in Zeichenfolge; Test-Seam „Zeichenliste lesen“ (TR-karte-012).
+var zeichenliste: Zeichenliste = null
 
 
 ## Baut die Ebenen der Zeichenliste, alle mit der Kennung von [member snapshot_id].

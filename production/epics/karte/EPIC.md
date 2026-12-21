@@ -64,7 +64,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | # | Story | Type | Status | ADR |
 |---|-------|------|--------|-----|
 | 001 | [Kartenknoten im Host, liest nur Snapshots](story-001-kartenknoten-liest-nur-snapshots.md) | Integration | Done with Notes | ADR-0007, ADR-0008, ADR-0003, ADR-0013 |
-| 002 | [Zeichenliste mit fester Ebenenfolge, nur Positionen skalieren](story-002-zeichenliste-und-ebenenfolge.md) | Logic | Ready | N/A (TR-karte-012 ohne ADR) |
+| 002 | [Zeichenliste mit fester Ebenenfolge, nur Positionen skalieren](story-002-zeichenliste-und-ebenenfolge.md) | Logic | Done with Notes | N/A (TR-karte-012 ohne ADR) |
 | 003 | [Formeln Maßstab, Nahsicht-Versatz, Auto-Versatz und Ringüberlappung](story-003-massstab-versatz-ringe.md) | Logic | Ready | ADR-0009, ADR-0007 |
 | 004 | [Rumpfort auf der Bogenlänge, fremde und KI-Linien, Heckwelle ohne Wirkung](story-004-rumpfort-fremde-linien-heckwelle.md) | Logic | Ready | ADR-0007 |
 | 005 | [Platzwahl je Hafen: Sektoren, Bahnenband und Dichte-Stufe](story-005-platzwahl-sektoren-und-dichte.md) | Logic | Ready | ADR-0007 |

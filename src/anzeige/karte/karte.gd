@@ -55,6 +55,9 @@ var _seams: KarteSeams = null
 var _host: KarteHostPort = null
 var _werte: KarteWerte = null
 var _bild: KarteBild = null
+# Snapshot und Bildgröße des zuletzt angeforderten Zeichnens; neu gezeichnet wird nur bei Änderung (Render-on-Demand: Story 009).
+var _gezeichnet_id: int = -1
+var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -82,6 +85,19 @@ func _process(_delta: float) -> void:
 	if _lesesicht == null:
 		return
 	_bild = _bild_lesen()
+	if _bild.snapshot_id != _gezeichnet_id or size != _gezeichnet_groesse:
+		_gezeichnet_id = _bild.snapshot_id
+		_gezeichnet_groesse = size
+		queue_redraw()
+
+
+# Zeichnet nur aus der Zeichenliste des letzten Bildes (Regel 8); keine Lesesicht, kein Snapshot.
+func _draw() -> void:
+	if _bild == null or _bild.zeichenliste == null:
+		return
+	var schrift: Font = get_theme_default_font()
+	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
+		_eintrag_zeichnen(e, schrift)
 
 
 ## Das Bild, das der letzte [method _process] gelesen hat; `null` vor dem ersten Bild.
@@ -185,7 +201,49 @@ func _bild_lesen() -> KarteBild:
 	b.bewegung_reduziert = _bewegung_reduziert(b.lage)
 	b.hausfarbe = _hausfarbe_lesen(b.snapshot)
 	b.ebenen_anlegen()
+	b.transform = _transform_lesen(b)
+	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
 	return b
+
+
+# Transformation Referenz → Bild dieses Bildes. Bis Story 003 die Werte rechnet: Maßstab 1, kein Versatz.
+func _transform_lesen(_b: KarteBild) -> KarteTransform:
+	return KarteTransform.new()
+
+
+# Zeichenelemente des Bildes im Referenzraum, nur aus [param b] gelesen. Bisher nur das Meer über dem ganzen Bild
+# (Ebene 1); Küsten, Routen, Häfen und Rümpfe ergänzen die Stories 004 und folgende. Test-Doubles überschreiben die Methode.
+func _elemente_lesen(_b: KarteBild) -> Array[Zeichenliste.Element]:
+	var meer: Zeichenliste.Element = Zeichenliste.Element.new()
+	meer.ebene = Zeichenliste.EBENE_MEER
+	meer.form = Zeichenliste.FORM_FLAECHE
+	meer.bildraum = true
+	meer.punkte = PackedVector2Array([Vector2.ZERO, size])
+	meer.farbe = _werte.petrol
+	var elemente: Array[Zeichenliste.Element] = [meer]
+	return elemente
+
+
+func _eintrag_zeichnen(e: Zeichenliste.Eintrag, schrift: Font) -> void:
+	if e.punkte.is_empty():
+		return
+	match e.form:
+		Zeichenliste.FORM_FLAECHE:
+			if e.punkte.size() > 1:
+				draw_rect(Rect2(e.punkte[0], e.punkte[1]), e.farbe)
+		Zeichenliste.FORM_LINIE:
+			if e.punkte.size() > 1:
+				draw_polyline(e.punkte, e.farbe, e.strich)
+		Zeichenliste.FORM_KREIS:
+			draw_circle(e.punkte[0], e.groesse * 0.5, e.farbe)
+		Zeichenliste.FORM_RING:
+			draw_arc(e.punkte[0], e.groesse * 0.5, 0.0, TAU, 48, e.farbe, e.strich)
+		Zeichenliste.FORM_RUMPF:
+			var richtung: Vector2 = e.punkte[1].normalized() if e.punkte.size() > 1 else Vector2.RIGHT
+			var halb: Vector2 = richtung * e.groesse * 0.5
+			draw_line(e.punkte[0] - halb, e.punkte[0] + halb, e.farbe, e.strich)
+		Zeichenliste.FORM_TEXT:
+			draw_string(schrift, e.punkte[0], e.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, int(roundf(e.groesse)), e.farbe)
 
 
 # Hausfarbe nur über `identitaet_lesen().hausfarbe_hex` der Lesesicht des Snapshots; ohne Sicht oder mit leerem oder

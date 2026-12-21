@@ -51,3 +51,11 @@ static func identitaet(hex: String) -> IdentitaetLesesicht:
 	var sicht: IdentitaetLesesicht = IdentitaetLesesicht.new()
 	sicht.hausfarbe_hex = hex
 	return sicht
+
+
+## Karte, deren Zeichenelemente ein Test setzt (Story karte/002): ersetzt nur `_elemente_lesen`.
+class KarteMitElementen extends Karte:
+	var elemente: Array[Zeichenliste.Element] = []
+
+	func _elemente_lesen(_b: KarteBild) -> Array[Zeichenliste.Element]:
+		return elemente
