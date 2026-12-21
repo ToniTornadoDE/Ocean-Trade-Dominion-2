@@ -11,6 +11,10 @@ const GELTENDE: Dictionary = {"am_kai": "zuerst_da", "beim_laden": "aelteste", "
 var _ordner: String = ""
 
 
+## Haltezeit je Bild im Web-Build, damit der Browser es aufnehmen kann (Sekunden).
+const WEB_HALT_S: float = 4.0
+
+
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--ordner="):
@@ -35,7 +39,8 @@ func _ready() -> void:
 		b2.tippen(0)
 		b2.weg().senden(b2.weg().gewaehltes_kommando(), 0)
 		await _bild(b2, "eg-ablehnung-%s.png" % grund, false)
-	get_tree().quit()
+	if not OS.has_feature("web"):
+		get_tree().quit()
 
 
 func _blatt(kern: EoFakeKernGrundsatz) -> GrundsaetzeBlatt:
@@ -97,6 +102,10 @@ func _bild(blatt: GrundsaetzeBlatt, name: String, rahmen: bool) -> void:
 			_kasten(r, String(e["name"]), false, true)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	if OS.has_feature("web"):
+		print("GRUNDSAETZE_BILD ", name)
+		await get_tree().create_timer(WEB_HALT_S).timeout
+		return
 	var pfad: String = _ordner.path_join(name)
 	print("GRUNDSAETZE_BILD ", pfad, " ", error_string(get_viewport().get_texture().get_image().save_png(pfad)))
 

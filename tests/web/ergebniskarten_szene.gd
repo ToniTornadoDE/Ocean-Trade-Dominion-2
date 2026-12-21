@@ -12,12 +12,18 @@ const RAND: int = 16
 const RUHE_S: float = 1.0
 
 
+## Testgerüst des Web-Builds; liefert dort die Startparameter (`?satz=…`).
+const _WEB: GDScript = preload("res://tests/web/testgeruest_web.gd")
+
+
 func _ready() -> void:
 	var argumente: Dictionary = {}
 	for arg: String in OS.get_cmdline_user_args():
 		var teile: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
 		if teile.size() == 2:
 			argumente[teile[0]] = teile[1]
+	if OS.has_feature("web"):
+		argumente["satz"] = _WEB.parameter(_WEB.startsuche, "satz")
 	var satz: String = argumente.get("satz", "inhalt")
 	var bild: String = argumente.get("bild", "")
 	var werte: ErgebniskarteWerte = Eintraege.werte()

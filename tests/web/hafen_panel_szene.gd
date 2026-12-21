@@ -11,12 +11,18 @@ const TEXTE_PFAD: String = "res://assets/data/darstellung/hafen_panel.json"
 const RAND: int = 16
 
 
+## Testgerüst des Web-Builds; liefert dort die Startparameter (`?satz=…`).
+const _WEB: GDScript = preload("res://tests/web/testgeruest_web.gd")
+
+
 func _ready() -> void:
 	var argumente: Dictionary = {}
 	for arg: String in OS.get_cmdline_user_args():
 		var teile: PackedStringArray = arg.trim_prefix("--").split("=", true, 1)
 		if teile.size() == 2:
 			argumente[teile[0]] = teile[1]
+	if OS.has_feature("web"):
+		argumente["satz"] = _WEB.parameter(_WEB.startsuche, "satz")
 	var satz: String = argumente.get("satz", "eg")
 	var bild: String = argumente.get("bild", "")
 	var werte: ErgebniskarteWerte = Lagen.werte()
@@ -48,7 +54,8 @@ func _ready() -> void:
 	if not bild.is_empty():
 		var fehler: Error = get_viewport().get_texture().get_image().save_png(bild)
 		print("HAFEN_PANEL_BILD ", bild, " ", error_string(fehler))
-	get_tree().quit()
+	if not OS.has_feature("web"):
+		get_tree().quit()
 
 
 func _eintraege(satz: String) -> Array:

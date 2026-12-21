@@ -97,6 +97,20 @@ const PARAMETER_EINSTIEG_PRODUKT: String = "szene=einstieg_produkt"
 ## Die Suche (`location.search`) beim Start der Seite; Testszenen lesen Parameter daraus, ohne selbst die Brücke zu rufen.
 ## Belegszene der Zeichenliste der Karte (Karte-Story 002), erreichbar über `?szene=karte_zeichenliste` (Zusatz `&nah=1`).
 const KARTE_ZEICHENLISTE_SZENE: String = "res://tests/web/karte_zeichenliste_szene.tscn"
+## Belegszenen der Entscheidungs-Oberfläche (EO-Story 023, Web-Belege), erreichbar über `?szene=eo_ergebniskarten&satz=…`,
+## `?szene=eo_hafen_panel&satz=…` und `?szene=eo_grundsaetze&bild=<n>`.
+const EO_ERGEBNISKARTEN_SZENE: String = "res://tests/web/ergebniskarten_szene.tscn"
+## Startparameter der Ergebniskarten-Szene.
+const PARAMETER_EO_ERGEBNISKARTEN: String = "szene=eo_ergebniskarten"
+## Szene des Hafen-Panels (EO-Story 016).
+const EO_HAFEN_PANEL_SZENE: String = "res://tests/web/hafen_panel_szene.tscn"
+## Startparameter der Hafen-Panel-Szene.
+const PARAMETER_EO_HAFEN_PANEL: String = "szene=eo_hafen_panel"
+## Szene des Grundsätze-Blatts (EO-Story 015).
+const EO_GRUNDSAETZE_SZENE: String = "res://tests/web/grundsaetze_blatt_szene.tscn"
+## Startparameter der Grundsätze-Szene.
+const PARAMETER_EO_GRUNDSAETZE: String = "szene=eo_grundsaetze"
+
 ## Startparameter der Belegszene der Zeichenliste.
 const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
 
@@ -160,6 +174,12 @@ static func waehle_szene(suche: String) -> String:
 			return EINSTIEG_PRODUKT_SZENE
 		if teil == PARAMETER_KARTE_ZEICHENLISTE:
 			return KARTE_ZEICHENLISTE_SZENE
+		if teil == PARAMETER_EO_ERGEBNISKARTEN:
+			return EO_ERGEBNISKARTEN_SZENE
+		if teil == PARAMETER_EO_HAFEN_PANEL:
+			return EO_HAFEN_PANEL_SZENE
+		if teil == PARAMETER_EO_GRUNDSAETZE:
+			return EO_GRUNDSAETZE_SZENE
 	return ""
 
 
