@@ -33,6 +33,10 @@ extends EigenabschnittQuelle
 ## die Besuchsgrenze vor, Regel 18a).
 signal vor_abgabe()
 
+## Unmittelbar nach [method laden], wenn der Speicher den geladenen Wert hält (Story 010: die Übernahme der
+## Zusammenfassungen setzt ihre gemerkte Folgenummer neu, damit nach dem Laden keine Zeile doppelt entsteht).
+signal geladen()
+
 ## Schlüssel des Abschnitts im Platz.
 const SCHLUESSEL: StringName = &"logbuch"
 ## Aktuelle Version des Abschnitts.
@@ -130,9 +134,9 @@ func neue_welt_wert() -> Variant:
 	return leer()
 
 
-## Übernimmt den geprüften Wert und ersetzt den Speicher vollständig (ADR-0002 §15). Ein Wert, der kein gültiger
-## Block ist (falscher Typ, zu kurz, Zeilenlänge kein Vielfaches von [constant ZEILE_BYTES], unbekannte Bits), gilt
-## als [method leer].
+## Übernimmt den geprüften Wert und ersetzt den Speicher vollständig (ADR-0002 §15); sendet danach
+## [signal geladen]. Ein Wert, der kein gültiger Block ist (falscher Typ, zu kurz, Zeilenlänge kein Vielfaches von
+## [constant ZEILE_BYTES], unbekannte Bits), gilt als [method leer].
 func laden(wert: Variant) -> void:
 	var block: PackedByteArray = wert if wert is PackedByteArray else PackedByteArray()
 	if not _block_gueltig(block):
@@ -143,6 +147,7 @@ func laden(wert: Variant) -> void:
 	_kasse_neu_ab = block.decode_s64(24)
 	_kennzeichen = block.decode_u8(GRENZE_BYTES)
 	_zeilen = block.slice(KOPF_BYTES)
+	geladen.emit()
 
 
 ## Zahl der gehaltenen Zeilen.
