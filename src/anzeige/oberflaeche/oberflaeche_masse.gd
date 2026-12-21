@@ -105,13 +105,24 @@ func pille_b(b: float) -> float:
 ## [method pille_b], sind alle drei gleich breit (Regel 2). Sonst nimmt die Brennpunkte-Pille Text plus
 ## 2 · [member pille_innenrand], und Kontor und Nah/Welt teilen sich den Rest, jede mindestens [member bedien_min]
 ## (Edge Case „N Brennpunkte passt nicht in `pille_b`“; UX `hauptbildschirm.md`).
+## Vorläufig (offene Frage in Story 002, 2026-12-21; das GDD regelt den Fall nicht): Reicht der Platz auch dann nicht,
+## bleibt die Brennpunkte-Pille bei `B − 2·rand_ui − 2·luecke − 2·bedien_min`, die Leiste läuft nicht über, und die
+## Darstellung kürzt den Text mit Auslassungszeichen (siehe [method brennpunkte_text_gekuerzt]).
 func pillen_breiten(b: float, text_b: float) -> PackedFloat64Array:
 	var gleich: float = pille_b(b)
 	var brennpunkte: float = text_b + 2.0 * pille_innenrand
 	if brennpunkte <= gleich:
 		return PackedFloat64Array([gleich, gleich, gleich])
-	var rest: float = maxf((b - 2.0 * rand_ui - 2.0 * luecke - brennpunkte) / 2.0, bedien_min)
+	var verfuegbar: float = b - 2.0 * rand_ui - 2.0 * luecke
+	brennpunkte = minf(brennpunkte, verfuegbar - 2.0 * bedien_min)
+	var rest: float = maxf((verfuegbar - brennpunkte) / 2.0, bedien_min)
 	return PackedFloat64Array([brennpunkte, rest, rest])
+
+
+## `true`, wenn der Text der Brennpunkte-Pille auch in der größten Breite aus [method pillen_breiten] nicht passt und
+## die Darstellung ihn mit Auslassungszeichen kürzt (vorläufige Lösung, offene Frage in Story 002).
+func brennpunkte_text_gekuerzt(b: float, text_b: float) -> bool:
+	return text_b + 2.0 * pille_innenrand > pillen_breiten(b, text_b)[0]
 
 
 ## Höhe des Daumenbereichs einer Oberfläche:

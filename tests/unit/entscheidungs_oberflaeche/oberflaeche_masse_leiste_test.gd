@@ -148,14 +148,16 @@ func test_pillen_breiten_ref_3_brennpunkte_passt_drei_gleiche_pillen() -> void:
 		assert_float(breite).is_equal_approx(114.0, TOLERANZ)
 
 
-func test_pillen_breiten_sehr_langer_text_rest_bleibt_bei_bedien_min() -> void:
-	# Arrange
+func test_pillen_breiten_sehr_langer_text_kuerzt_statt_ueberzulaufen() -> void:
+	# Arrange: 320 dp, verfügbar 320 − 2·16 − 2·8 = 272; Brennpunkte höchstens 272 − 2·44 = 184
 	var m: OberflaecheMasse = Fx.masse()
 
 	# Act
 	var breiten: PackedFloat64Array = m.pillen_breiten(Fx.KLEIN["b"], 250.0)
 
 	# Assert
-	assert_float(breiten[0]).is_equal_approx(274.0, TOLERANZ)
+	assert_float(breiten[0]).is_equal_approx(184.0, TOLERANZ)
 	assert_float(breiten[1]).is_equal_approx(44.0, TOLERANZ)
 	assert_float(breiten[2]).is_equal_approx(44.0, TOLERANZ)
+	assert_bool(m.brennpunkte_text_gekuerzt(Fx.KLEIN["b"], 250.0)).is_true()
+	assert_bool(m.brennpunkte_text_gekuerzt(Fx.KLEIN["b"], 85.0)).is_false()

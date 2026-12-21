@@ -87,7 +87,7 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 ## Completion Notes
 **Completed**: 2026-12-21
 **Criteria**: 4/4 (AC-1, AC-2, AC-3, AC-29; Teile „Schriftgröße wie EO_REF“ und Anwendung in der Szene liegen bei Story 023)
-**Deviations**: ADVISORY: Die Maße sind noch nicht in `oberflaeche.tscn` verdrahtet, und der Host liest `oberflaeche.json` noch nicht (Nachzug in Story 023 vermerkt). ADVISORY, offen an game-designer: Bei sehr langem Brennpunkte-Text (über B − 2·rand_ui − 2·44 − 2·luecke) wird die Leiste breiter als das Bild; GDD Edge Case `pille_b` hält Kontor und Nah/Welt bei mindestens 44 dp und lässt die Schrift nicht schrumpfen, nennt diesen Fall aber nicht.
+**Deviations**: ADVISORY: Die Maße sind noch nicht in `oberflaeche.tscn` verdrahtet, und der Host liest `oberflaeche.json` noch nicht (Nachzug in Story 023 vermerkt). Offene Frage (an game-designer, 2026-12-21): Wie verhält sich die Leiste, wenn der Brennpunkte-Text auch dann nicht passt, wenn Kontor und Nah/Welt nur noch je 44 dp haben? Das GDD regelt das nicht. Vorläufige Lösung nach Entscheidung des Koordinators: Die Brennpunkte-Pille bleibt bei B − 2·rand_ui − 2·luecke − 2·bedien_min (184 dp auf 320 dp), die Leiste läuft nicht über, und der Text wird mit Auslassungszeichen gekürzt (`pillen_breiten`, `brennpunkte_text_gekuerzt`). Das GDD bleibt unverändert.
 **Test Evidence**: `tests/unit/entscheidungs_oberflaeche/oberflaeche_masse_leiste_test.gd`, 13 Tests grün (eigener Lauf 2026-12-21, Exit 0)
 **Reviewed by**: Code-Review durch Reviewer-Agent (cavecrew-reviewer) 2026-12-21; Befunde eingearbeitet oder unten als offen geführt
 
@@ -96,5 +96,5 @@ Reine Rechenstory: Höhe der Leiste, Breite der Pillen und die Grenze `daumen_ob
 - `daumen_anteil` als 0.3333333333333333 im JSON (GDD 1/3) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - `kf_oben`, `rand_oben` 24, `rand_oben_band` 44 sind Eingabewerte, nicht im JSON (gehören der Karte) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Brennpunkte-Pille wächst, sobald Text + 2·Innenrand > `pille_b`; keine feste 380-dp-Grenze (`oberflaeche_masse.gd`, `pillen_breiten`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
-- Überlauf bei sehr langem Text: Rest bleibt je 44 dp, Leiste läuft über (`pillen_breiten`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+- Vorläufig bei sehr langem Text: Brennpunkte-Pille gedeckelt, Text mit Auslassungszeichen (`pillen_breiten`, `brennpunkte_text_gekuerzt`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - `aus_text` prüft Typ, > 0, Anteile < 1, `pille_h` ≤ `leiste_h`, `rueckfahrt_ms` ganzzahlig ≥ 0; keine GDD-Bereiche (Muster `HinweisbandWerte`) · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)

@@ -42,6 +42,9 @@ Retained Screenshots im Web-Build auf dem iPhone 18 Pro: Ruhe mit Leiste, Brennp
 ## Implementation Notes
 
 - Nachzug aus Story 002/003 (2026-12-21): `OberflaecheMasse` ist noch nicht in `oberflaeche.tscn` verdrahtet (Leistenhöhe, `pillen_breiten`, Sheet-Lage), und der Host liest `assets/data/darstellung/oberflaeche.json` noch nicht (Muster `LadebildschirmWerte.aus_text`). Vor den Belegen hier verdrahten; Host-Änderung mit der Host-/Zeitraffer-Session abstimmen.
+- Nachzug aus Story 029/030 (2026-12-21, Entscheidung des Koordinators): Ergebniskarte in einer Szene verdrahten (über das Kerbe-Sheet aus Story 028 oder eine Belegszene im Web-Build) und die Playwright-Belege `nw-ergebniskarten.png`, `nw-zusaetze.png`, `nw-karte-0ms.png`, `nw-karte-1000ms.png` aus dem Web-Build nachholen; der Host lädt dafür `assets/data/darstellung/ergebniskarte.json`.
+- Nachzug Texte (2026-12-21): Keine Story verdrahtet bisher die Nachweis-Texte der Ergebniskarte. In `assets/data/darstellung/nachweis_texte.json` die Schlüssel für die fünf Vergleichswörter („wie prognostiziert“, „stärker als prognostiziert“, „schwächer als prognostiziert“, „anders als prognostiziert“, „ohne Prognose“) und „nicht ermittelt“ nachtragen (Nachweis-GDD, UI Requirements, Tabelle „Stufen- und Vergleichswörter“) und die Übersetzung `NachweisLesesicht.Zeile` → `Ergebniskarte.Daten` (mit `NachweisSatz`) anbinden.
+- Nachzug aus Story 002 (2026-12-21): In der Leiste den Text der Brennpunkte-Pille mit Auslassungszeichen kürzen, wenn `OberflaecheMasse.brennpunkte_text_gekuerzt` gilt (vorläufige Lösung; offene Frage in Story 002).
 
 - Dazu den Screenreader-Teil von Prognose AC-43 im Web-Build prüfen (Zeile wird vorgelesen, Muster ist Dekoration) und im Beleg notieren.
 - Belege in `production/qa/evidence/` behalten, Namen wie im GDD.
