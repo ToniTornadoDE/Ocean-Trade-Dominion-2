@@ -6,5 +6,12 @@
  "rand_oben": 24,
  "rand_oben_band": 44,
  "fokus_luft": 16,
- "ring_luft": 2
+ "ring_luft": 2,
+ "fremd_1": "#9C9888",
+ "fremd_strich": 2,
+ "eigene_strich": 3,
+ "rumpf_l": 16,
+ "rumpf_strich": 4,
+ "heckwelle_l": 10,
+ "heckwelle_ms": 1600
 }

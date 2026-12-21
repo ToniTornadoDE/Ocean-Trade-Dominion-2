@@ -1,4 +1,4 @@
-## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 003; ADR-0004 §4). Der Host liest
+## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 004; ADR-0004 §4). Der Host liest
 ## `assets/data/darstellung/karte.json` und reicht den Text weiter; diese Klasse prüft ihn. Fehlt ein Feld oder ist es
 ## ungültig, bleibt [method aus_text] bei `null`, und es gibt keinen stillen Ersatzwert. Spätere Stories der Karte ergänzen
 ## hier ihre Darstellungswerte.
@@ -6,7 +6,10 @@ class_name KarteWerte
 extends RefCounted
 
 ## Zahlenfelder, die größer als 0 sein müssen (Tuning Knobs der Karte).
-const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft"]
+const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
+		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms"]
+## Farbfelder (HTML-Hex).
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft"]
 
@@ -26,6 +29,20 @@ var rand_oben_band: float = 0.0
 var fokus_luft: float = 0.0
 ## Mindestluft zwischen zwei Ringstapeln in dp (Formel `ringe_ueberlappen`, Startwert 2).
 var ring_luft: float = 0.0
+## Fremd 1: Farbe fremder Linien und Rümpfe, auch der KI-Reederei (Art Bible, KI-Reederei OQ-6; Story 004).
+var fremd_1: Color = Color.BLACK
+## Strichstärke fremder Linien in dp (Regel 8, Ebene 3: 2 dp).
+var fremd_strich: float = 0.0
+## Strichstärke eigener Routen in dp (Regel 8, Ebene 4: 3 bis 5 dp; Startwert 3).
+var eigene_strich: float = 0.0
+## Länge eines Rumpfs in dp (Platzhalter bis Story 018).
+var rumpf_l: float = 0.0
+## Strichstärke eines Rumpfs in dp (Platzhalter bis Story 018).
+var rumpf_strich: float = 0.0
+## Größte Länge der Heckwelle in dp (Platzhalter bis Story 018).
+var heckwelle_l: float = 0.0
+## Periode der Heckwelle in ms (Schiffe AC-53: Phase `quelle mod 1600`).
+var heckwelle_ms: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
@@ -35,7 +52,7 @@ static func aus_text(roh: String) -> KarteWerte:
 		return null
 	var d: Dictionary = daten
 	var w: KarteWerte = KarteWerte.new()
-	for feld: String in ["hausfarbe_rueckfall", "petrol"]:
+	for feld: String in FARBEN:
 		var farbe: Variant = d.get(feld)
 		if not (farbe is String) or not Color.html_is_valid(farbe as String):
 			return null
