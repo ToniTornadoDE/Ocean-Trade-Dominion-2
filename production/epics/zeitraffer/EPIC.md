@@ -4,7 +4,7 @@
 > **GDD**: design/gdd/zeitraffer-rueckkehr-logbuch.md
 > **Architecture Module**: `src/anzeige/zeitraffer/` (Presentation, Bildschirm Zeitraffer; Spielstand-Abschnitt `logbuch` über `EigenabschnittQuelle`)
 > **Status**: Ready
-> **Stories**: Not yet created — run `/create-stories zeitraffer`
+> **Stories**: 17 stories (11 Ready, 6 Blocked), angelegt 2026-12-21 — siehe Abschnitt „Stories“
 > **Control Manifest**: Version 2026-12-20
 > **Governing ADRs**: ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0007, ADR-0009
 > **Engine Risk**: HIGH (alle governing ADRs HIGH; Godot 4.7.2, Knowledge Risk HIGH laut `docs/engine-reference/godot/VERSION.md`)
@@ -61,6 +61,32 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 
 - **KI-Reederei AC-48** (UI: Logbuch-Zeilen „Südkreuz erschließt Afrika.“ und „Südkreuz eröffnet Santos – Dakar.“), aus `production/epics/ki/EPIC.md`; die Strom-Einträge dafür prüft ki/story-016.
 - **AC-B1 aus simulationskern/story-024** (Kern AC-31, Teil „Logbuch-Zusammenfassungen gleich bei Abnehmer und Überspringen“; Umschnitt 2026-12-14), Übertrag laut `production/epics/index.md`.
+
+## Stories
+
+| # | Story | Type | Status | ADR |
+|---|-------|------|--------|-----|
+| 001 | [Regeldaten, Laufdauer und `zeitraffer_us`](story-001-regeldaten-laufdauer-und-zeitraffer-us.md) | Logic | Ready | ADR-0007, ADR-0001 |
+| 002 | [Gezeigte Zeit, Halt des Läufers und Warte-Hinweis](story-002-gezeigte-zeit-halt-und-warte-hinweis.md) | Logic | Ready | ADR-0007, ADR-0005 |
+| 003 | [Zeitstriche, Zeichendichte und Ereignis-Spuren](story-003-zeitstriche-und-zeichendichte.md) | Logic | Ready | N/A (TR-zeitraffer-004 untraced); ADR-0007 §3 |
+| 004 | [Besuchsbeginn und Zustandsmaschine](story-004-besuchsbeginn-und-zustaende.md) | Logic | Ready | ADR-0007 |
+| 005 | [Abnehmer am Ereignisstrom, Rechengrenze und Tipp](story-005-abnehmer-am-ereignisstrom-und-tipp.md) | Integration | Ready | ADR-0007 |
+| 006 | [Sichtbarkeit im Lauf und Rückkehr einmal je Besuch](story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md) | Integration | Ready | ADR-0003, ADR-0007 |
+| 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | Ready | ADR-0002, ADR-0005 |
+| 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Ready | ADR-0002, ADR-0005 |
+| 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Ready | ADR-0007, ADR-0002 |
+| 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Blocked (ADR-0007-Nachtrag: Schnittstelle der Zusammenfassungen fehlt) | ADR-0007, ADR-0005, ADR-0001 |
+| 011 | [Logstreifen und Karte im Lauf](story-011-lauf-streifen-und-karte-im-lauf.md) | Visual/Feel | Blocked (UX-Spec fehlt) | ADR-0007 |
+| 012 | [Eingabe im Lauf, Tasten, Ansage und reduzierte Bewegung](story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md) | UI | Blocked (UX-Spec fehlt) | ADR-0009, ADR-0007 |
+| 013 | [Ende des Laufs und Einsetz-Folge](story-013-ende-und-einsetz-folge.md) | Integration | Ready | ADR-0007 |
+| 014 | [Rückkehr-Halbblatt: Inhalt und Größe](story-014-rueckkehr-halbblatt-inhalt-und-groesse.md) | UI | Blocked (UX-Spec fehlt) | ADR-0007, ADR-0005 |
+| 015 | [„Ende der Rückkehr“ an die Entscheidungs-Oberfläche](story-015-ende-der-rueckkehr-an-die-entscheidungs-oberflaeche.md) | Integration | Ready | ADR-0007 |
+| 016 | [Logbuch: Filter, Eintragsarten und nur lesen](story-016-logbuch-filter-eintragsarten-und-nur-lesen.md) | UI | Blocked (UX-Spec fehlt; AC-24 hängt an 010) | ADR-0007 |
+| 017 | [Hinweisband, Verbote und Graustufen](story-017-hinweisband-verbote-und-graustufen.md) | Visual/Feel | Blocked (UX-Spec fehlt) | ADR-0007 |
+
+Abdeckung: GDD AC-1 bis AC-38 je genau einer Story; KI-Reederei AC-48 in Story 016 (mit AC-24), AC-B1 aus simulationskern/story-024 in Story 010 (mit AC-13). Story 007 trägt zusätzlich die Kriterien L-1 bis L-3 aus ADR-0002 §15/§16 (Host-Anmeldung der Quelle). QL-STORY-READY übersprungen (Lean-Modus).
+
+Ready heißt hier: ADR-seitig frei. Die Integrations-Stories 013 und 015 laufen gegen Doubles von Karte und Entscheidungs-Oberfläche, bis deren Epics Stories haben; AC-17 und AC-16 (Teil Karte) schließen erst mit der echten Karte.
 
 ## Definition of Done
 
