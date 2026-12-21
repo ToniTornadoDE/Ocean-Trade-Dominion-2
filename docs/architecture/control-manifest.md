@@ -4,7 +4,7 @@
 > **Last Updated**: 2026-12-21
 > **Manifest Version**: 2026-12-21
 > **ADRs Covered**: ADR-0001, ADR-0002, ADR-0003, ADR-0004, ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0011, ADR-0013, ADR-0014, ADR-0015
-> **ADRs Not Covered**: ADR-0009 (nur der Nachtrag 2026-12-20 „Ende der Texteingabe“ ist übernommen), ADR-0010, ADR-0012 (seit 2026-12-19 Accepted; ihre übrigen Regeln sind in diesem Manifest noch nicht übernommen, `/create-control-manifest update`)
+> **ADRs Not Covered**: ADR-0009 (übernommen sind nur der Nachtrag 2026-12-20 „Ende der Texteingabe“ und seit 2026-12-21 die Ausnahme Geräte-Speicher aus §8), ADR-0010, ADR-0012 (seit 2026-12-19 Accepted; ihre übrigen Regeln sind in diesem Manifest noch nicht übernommen, `/create-control-manifest update`)
 > **Status**: Active — regenerate with `/create-control-manifest update` when ADRs change
 
 `Manifest Version` ist das Datum, an dem dieses Manifest erzeugt wurde. Stories übernehmen es beim Schreiben, und `/story-readiness` vergleicht die Version einer Story mit dieser, um Stories zu finden, die gegen alte Regeln geschrieben sind. Es ist immer gleich `Last Updated`: dasselbe Datum für verschiedene Leser.
@@ -242,6 +242,7 @@ Schichten nach dem Feld `Layer` der ADRs: Foundation (ADR-0001, ADR-0002, ADR-00
 - **Nie int64-Werte als JS-Number über die Brücke** — Quelle: ADR-0002 §5, Implementation Guidelines
 - **Nie `user://` / `FileAccess` für den Spielstand** — keine Bestätigung, zweiter Tab unsichtbar, Datenverlust in Spike 3 — Quelle: ADR-0002 §12, Alternative 1, Implementation Guidelines
 - **Nie `localStorage` für Plätze, Journal oder kleine Einträge** — kein atomarer Wächter, Größe und Dauerhaftigkeit unbelegt — Quelle: ADR-0002 Alternative 2, Implementation Guidelines
+  - **Ausnahme Geräte-Speicher:** Nur der Schlüssel `otd.geraet.v1` darf in `localStorage` stehen, nur über `PlattformPort.geraet_lesen` und `geraet_schreiben`. Inhalt ist ein JSON-Objekt mit Version (z. B. `{"v":1,"bewegung_reduzieren":"system","textgroesse":100}`), kleiner als 200 Byte, als Ganzes ersetzt. `geraet_schreiben` gibt `false` zurück, wenn `setItem` eine Ausnahme wirft; fehlt ein Feld oder ist es ungültig, gilt seine Vorgabe. Der Geräte-Speicher ist getrennt von `SpeicherPort`: kein Platz, kein Journal, nicht im Export, nicht in der Welt-Datei; „Neue Welt“ und Import lassen ihn unberührt. Für alles, was zum Spielstand gehört, gilt das Verbot weiter. — Quelle: ADR-0009 §8 (Ausnahme von dieser Regel, Review K1)
 - **Nie OPFS für den Spielstand** — kein atomarer Wächter, synchroner Zugriff nur im Worker, ungeprüft auf dem Referenzgerät — Quelle: ADR-0002 Alternative 3
 - **Kein anderes Modul ruft `JavaScriptBridge` für den Spielstand** — Quelle: ADR-0002 §1
 - **Nach einem gescheiterten Beanspruchen nie schreiben, bis zum Neuladen** — Quelle: ADR-0002 §17, Implementation Guidelines
