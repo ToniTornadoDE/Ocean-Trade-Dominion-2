@@ -28,7 +28,13 @@ static func lauf(haefen: Array[PlatzwahlHafen.Eingabe], w: KarteWerte) -> Platzw
 		p.ergebnisse[e.kennung] = erg
 		if erg.name_form == PlatzwahlHafen.NAME_GEKUERZT:
 			p.gekuerzt.append(e.kennung)
-	# Ringstapel: Überlappen zwei Häfen mit einer dort wendenden eigenen Linie, zeigen beide einen Ring und die Ziffer.
+	ringe_setzen(p, folge, w)
+	return p
+
+
+## Ringstapel nach allen Häfen eines Laufs: Überlappen zwei Häfen mit einer dort wendenden eigenen Linie, zeigen beide einen
+## Ring und die Ziffer. [param folge] ist die feste Reihenfolge des Laufs (Story 006 ruft das nach dem letzten Schritt).
+static func ringe_setzen(p: Platzwahl, folge: Array[PlatzwahlHafen.Eingabe], w: KarteWerte) -> void:
 	for i: int in folge.size():
 		for j: int in range(i + 1, folge.size()):
 			var a: PlatzwahlHafen.Eingabe = folge[i]
@@ -36,4 +42,3 @@ static func lauf(haefen: Array[PlatzwahlHafen.Eingabe], w: KarteWerte) -> Platzw
 			if KarteFormeln.ringe_ueberlappen(a.ort, b.ort, w.ring_luft, a.wendet_eigene_linie or b.wendet_eigene_linie):
 				p.ergebnisse[a.kennung].ring_einzeln = true
 				p.ergebnisse[b.kennung].ring_einzeln = true
-	return p

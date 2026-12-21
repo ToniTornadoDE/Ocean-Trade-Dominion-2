@@ -21,6 +21,8 @@ const SICHT_IDENTITAET: StringName = &"identitaet"
 const SICHT_LINIENNETZ: StringName = &"liniennetz"
 ## Schlüssel der Lesesicht von Schiffe und Reisen (Rümpfe).
 const SICHT_SCHIFFE: StringName = &"schiffe"
+## Budget eines Platzwahl-Schritts, bis der Host den Klasse-B-Wert `platzwahl_bild_us` übergibt (Platzhalter ADR-0007).
+const PLATZWAHL_BILD_US_RUECKFALL: int = 4000
 
 ## Arten des Treffers (Karte Regel 15, Vorrang von oben nach unten). `kerbe`: Kerbe des Nachweises; `brennpunkt`: Hafen oder
 ## Linie mit Brennpunkt; `hafen`; `eigene_linie`; `fremde_linie`; `leer`: nichts getroffen (System 17 schließt Panel oder Fokus).
@@ -76,6 +78,19 @@ var _sicht_quelle: Callable = Callable()
 # Letzter Platzwahl-Lauf und sein Geometrie-Schlüssel; neu nur bei geänderter Geometrie (Regel 11, nie je Bild).
 var _platzwahl: Platzwahl = null
 var _platzwahl_schluessel: int = 0
+# Laufender Lauf in Schritten (Story 006), sein Schlüssel, ob der nächste Schritt beim Host angemeldet ist, und der Zähler.
+var _lauf: PlatzwahlLauf = null
+var _lauf_schluessel: int = 0
+var _lauf_angemeldet: bool = false
+var _laeufe: int = 0
+# Budget eines Schritts in µs (Klasse B, vom Host); Messgerät `func() -> int` in µs.
+var _platzwahl_bild_us: int = PLATZWAHL_BILD_US_RUECKFALL
+var _messgeraet: Callable = Callable()
+# Zeit in ms für Übergänge der Namen; ungültig: `Time.get_ticks_msec`.
+var _zeit_ms_quelle: Callable = Callable()
+# Platzwahl-Wechsel (AC-38): Platz je Hafen vor dem Wechsel (Versatz in dp vom Kern) und Beginn in ms; -1 ohne Wechsel.
+var _namen_vorher: Dictionary[int, Vector2] = {}
+var _wechsel_start_ms: int = -1
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -108,6 +123,7 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
 	_weltdaten = weltdaten
 	_platzwahl = null
+	_lauf = null
 	_gezeichnet_id = -1
 
 
@@ -116,6 +132,28 @@ func weltdaten_setzen(weltdaten: KarteWeltdaten) -> void:
 ## Karte diese (ADR-0007 §1).
 func sicht_quelle_setzen(quelle: Callable) -> void:
 	_sicht_quelle = quelle
+
+
+## Budget eines Platzwahl-Schritts in µs (Klasse B `platzwahl_bild_us`, ADR-0004 §6); der Host übergibt ihn beim Aufbau.
+## Werte unter 1 werden auf 1 gesetzt.
+func platzwahl_bild_us_setzen(us: int) -> void:
+	_platzwahl_bild_us = maxi(1, us)
+
+
+## Ersetzt das Messgerät der Platzwahl (`func() -> int` in µs, ungültig: `Time.get_ticks_usec`); Tests speisen feste
+## Kosten je Hafen ein.
+func platzwahl_messgeraet_setzen(messgeraet: Callable) -> void:
+	_messgeraet = messgeraet
+
+
+## Zahl der begonnenen Platzwahl-Läufe seit dem Aufbau (AC-14).
+func platzwahl_laeufe() -> int:
+	return _laeufe
+
+
+## `true`, solange ein Platzwahl-Lauf in Schritten läuft; die Karte zeigt dann das alte Bild.
+func platzwahl_laeuft() -> bool:
+	return _lauf != null
 
 
 ## Weltdaten der Karte; `null` ohne [method weltdaten_setzen].
@@ -131,7 +169,14 @@ func platzwahl() -> Platzwahl:
 func _process(_delta: float) -> void:
 	if _lesesicht == null:
 		return
-	_bild = _bild_lesen()
+	var b: KarteBild = _bild_vorlesen()
+	if not _platzwahl_fortsetzen(b) and _bild != null:
+		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
+		return
+	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
+	_bild = b
+	if _wechsel_laeuft():
+		queue_redraw()
 	if _bild.snapshot_id != _gezeichnet_id or size != _gezeichnet_groesse:
 		_gezeichnet_id = _bild.snapshot_id
 		_gezeichnet_groesse = size
@@ -170,8 +215,10 @@ func ausschnitt() -> KarteAusschnitt:
 	return _ausschnitt
 
 
-## Ersetzt die Zeitquelle der Gesten (`func() -> int` in ms, für `tipp_dauer`); Tests laufen ohne Wanduhr.
+## Ersetzt die Zeitquelle der Gesten (`func() -> int` in ms, für `tipp_dauer`) und der Übergänge der Namen; Tests laufen
+## ohne Wanduhr.
 func zeit_quelle_setzen(quelle: Callable) -> void:
+	_zeit_ms_quelle = quelle
 	if _eingabe != null:
 		_eingabe.zeit_quelle_setzen(quelle)
 
@@ -298,8 +345,9 @@ func einstieg(_auftrag: Dictionary) -> void:
 	pass
 
 
-# Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm.
-func _bild_lesen() -> KarteBild:
+# Genau ein Snapshot je Bild; alles Weitere liest nur aus ihm. Ohne Zeichenliste: die baut [method _process], sobald kein
+# Lauf das alte Bild hält.
+func _bild_vorlesen() -> KarteBild:
 	var b: KarteBild = KarteBild.new()
 	b.snapshot = _lesesicht.snapshot()
 	b.snapshot_id = b.snapshot.snapshot_id
@@ -308,8 +356,74 @@ func _bild_lesen() -> KarteBild:
 	b.hausfarbe = _hausfarbe_lesen(b.snapshot)
 	b.ebenen_anlegen()
 	b.transform = _transform_lesen(b)
-	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
 	return b
+
+
+# Platzwahl in Schritten (Story 006): Ein geänderter Geometrie-Schlüssel beginnt einen Lauf (ein neuer Schlüssel während
+# eines Laufs beginnt ihn neu). Jeder Schritt ist im Bild davor beim Host angemeldet. `true`, wenn das Bild [param b] mit
+# der aktuellen Platzwahl gezeichnet werden darf (kein Lauf oder Lauf eben fertig).
+func _platzwahl_fortsetzen(b: KarteBild) -> bool:
+	if _weltdaten == null:
+		return true
+	var schluessel: int = _geometrie_schluessel(b)
+	if _lauf == null and schluessel == _platzwahl_schluessel and _platzwahl != null:
+		return true
+	if _lauf == null or _lauf_schluessel != schluessel:
+		_lauf = PlatzwahlLauf.starten(_platzwahl_eingaben(b))
+		_lauf_schluessel = schluessel
+		_lauf_angemeldet = false
+		_laeufe += 1
+	if _lauf_angemeldet:
+		_lauf.schritt(_werte, _platzwahl_bild_us, _messgeraet if _messgeraet.is_valid() else Time.get_ticks_usec)
+		_lauf_angemeldet = false
+	if _lauf.fertig():
+		_platzwahl_tauschen(_lauf.ergebnis(), b)
+		_platzwahl_schluessel = schluessel
+		_lauf = null
+		return true
+	if _host != null:
+		_host.bildkosten_anmelden(_platzwahl_bild_us)
+	_lauf_angemeldet = true
+	return false
+
+
+# Neue Platzwahl gilt ab jetzt; Namen, deren Sektor wechselt, gleiten in `platzwahl_wechsel_ms` an den neuen Platz, bei
+# reduzierter Bewegung stehen sie sofort dort (AC-38).
+func _platzwahl_tauschen(neu: Platzwahl, b: KarteBild) -> void:
+	_namen_vorher.clear()
+	_wechsel_start_ms = -1
+	if _platzwahl != null and not b.bewegung_reduziert:
+		for h: int in _platzwahl.ergebnisse:
+			var alt: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[h]
+			var jetzt: PlatzwahlHafen.Ergebnis = neu.ergebnisse.get(h)
+			if jetzt != null and alt.name_sektor >= 0 and jetzt.name_sektor >= 0 and alt.name_sektor != jetzt.name_sektor:
+				_namen_vorher[h] = PlatzwahlHafen.mitte(alt.name_sektor) * alt.name_abstand
+		if not _namen_vorher.is_empty():
+			_wechsel_start_ms = _jetzt_ms()
+	_platzwahl = neu
+
+
+func _jetzt_ms() -> int:
+	return _zeit_ms_quelle.call() as int if _zeit_ms_quelle.is_valid() else Time.get_ticks_msec()
+
+
+func _wechsel_laeuft() -> bool:
+	return _wechsel_start_ms >= 0 and _jetzt_ms() - _wechsel_start_ms < int(_werte.platzwahl_wechsel_ms)
+
+
+## Bildlage des Namens von [param hafen] im letzten Bild relativ zum Hafenkern in dp (mit laufendem Wechsel); `null`, wenn
+## der Hafen keinen Namen zeigt.
+func name_versatz(hafen: int) -> Variant:
+	if _platzwahl == null or not _platzwahl.ergebnisse.has(hafen):
+		return null
+	var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse[hafen]
+	if erg.name_sektor < 0:
+		return null
+	var ziel: Vector2 = PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand
+	if _wechsel_laeuft() and _namen_vorher.has(hafen):
+		var a: float = float(_jetzt_ms() - _wechsel_start_ms) / maxf(1.0, _werte.platzwahl_wechsel_ms)
+		return _namen_vorher[hafen].lerp(ziel, clampf(a, 0.0, 1.0))
+	return ziel
 
 
 # Transformation Referenz → Bild der Übersicht (Story 003): Kartenfläche aus Bildgröße, Safe Area der Lage, `leiste_h` und den
@@ -357,7 +471,7 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot), float(b.snapshot.spielzeit_s), w.spieler,
 			b.hausfarbe, _werte, bogen, lage, not b.bewegung_reduziert, Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
-	elemente.append_array(_namen(b, routen))
+	elemente.append_array(_namen(b))
 	return elemente
 
 
@@ -409,25 +523,22 @@ func _ruempfe_lesen(snapshot: Snapshot) -> Array[EbeneRumpf.Rumpf]:
 	return aus
 
 
-# Namen der Häfen nach der Platzwahl (Ebene 11, Bild-dp). Ein Lauf startet nur bei geändertem Geometrie-Schlüssel
-# (Linien und ihre Häfen, Kartenfläche, Maßstab); Schritte über mehrere Bilder baut Story 006.
-func _namen(b: KarteBild, routen: Array[EbeneLinien.Route]) -> Array[Zeichenliste.Element]:
+# Namen der Häfen nach der aktuellen Platzwahl (Ebene 11, Bild-dp); ohne Platzwahl keine Namen. Gerechnet wird die Platzwahl
+# nur in [method _platzwahl_fortsetzen], nie hier (Regel 11).
+func _namen(b: KarteBild) -> Array[Zeichenliste.Element]:
 	var aus: Array[Zeichenliste.Element] = []
+	if _platzwahl == null:
+		return aus
 	var schrift: Font = get_theme_default_font()
 	var groesse: int = int(_werte.zeile_h)
-	var schluessel: int = _geometrie_schluessel(b, routen)
-	if _platzwahl == null or schluessel != _platzwahl_schluessel:
-		_platzwahl = Platzwahl.lauf(_platzwahl_eingaben(b, routen, schrift, groesse), _werte)
-		_platzwahl_schluessel = schluessel
 	for h: int in _weltdaten.haefen:
-		var erg: PlatzwahlHafen.Ergebnis = _platzwahl.ergebnisse.get(h)
+		var versatz: Variant = name_versatz(h)
 		var text: String = _weltdaten.hafen_name(h)
-		if erg == null or erg.name_sektor < 0 or text.is_empty():
+		if versatz == null or text.is_empty():
 			continue
 		var breite: float = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x if schrift != null \
 				else float(text.length() * groesse) * 0.6
-		var mitte: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2) \
-				+ PlatzwahlHafen.mitte(erg.name_sektor) * erg.name_abstand
+		var mitte: Vector2 = b.transform.nach_bild(_weltdaten.hafen_lage(h) as Vector2) + (versatz as Vector2)
 		var el: Zeichenliste.Element = Zeichenliste.Element.new()
 		el.ebene = Zeichenliste.EBENE_BESCHRIFTUNG
 		el.quelle = h
@@ -441,18 +552,24 @@ func _namen(b: KarteBild, routen: Array[EbeneLinien.Route]) -> Array[Zeichenlist
 	return aus
 
 
-func _geometrie_schluessel(b: KarteBild, routen: Array[EbeneLinien.Route]) -> int:
-	var teile: Array = [b.kartenflaeche, b.massstab]
-	for r: EbeneLinien.Route in routen:
-		teile.append([r.quelle, r.besitzer, r.haefen])
+# Geometrie-Schlüssel eines Bildes (Story 006): Linien samt Häfen, Besitzer, Takt und Status, Art des Ausschnitts und Bildmaß
+# (Kartenfläche, Maßstab). Ziehen ändert ihn nicht; der Versatz gehört nicht dazu.
+func _geometrie_schluessel(b: KarteBild) -> int:
+	var teile: Array = [b.kartenflaeche, b.massstab, _ausschnitt != null and _ausschnitt.nah]
+	var netz: LiniennetzLesesicht = _sicht(b.snapshot, SICHT_LINIENNETZ) as LiniennetzLesesicht
+	if netz != null:
+		for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+			teile.append([ls.quelle, ls.besitzer, ls.haefen, ls.takt_s, ls.status])
 	return hash(teile)
 
 
 # Eingaben der Platzwahl je Hafen in Bild-dp: Richtungen der Routen ab dem Hafen (erstes Stück des Bogens), Namensbreite,
 # Seite, Kerne der anderen Häfen als Hindernisse.
-func _platzwahl_eingaben(b: KarteBild, routen: Array[EbeneLinien.Route], schrift: Font,
-		groesse: int) -> Array[PlatzwahlHafen.Eingabe]:
+func _platzwahl_eingaben(b: KarteBild) -> Array[PlatzwahlHafen.Eingabe]:
 	var w: KarteWeltdaten = _weltdaten
+	var routen: Array[EbeneLinien.Route] = _routen_lesen(b.snapshot)
+	var schrift: Font = get_theme_default_font()
+	var groesse: int = int(_werte.zeile_h)
 	var orte: Dictionary[int, Vector2] = {}
 	for h: int in w.haefen:
 		orte[h] = b.transform.nach_bild(w.hafen_lage(h) as Vector2)
@@ -467,6 +584,8 @@ func _platzwahl_eingaben(b: KarteBild, routen: Array[EbeneLinien.Route], schrift
 		e.ort = orte[h]
 		e.rand = b.kartenflaeche
 		e.namen_seite = w.namen_seite(h)
+		if _platzwahl != null and _platzwahl.ergebnisse.has(h):
+			e.stufe_vorher = _platzwahl.ergebnisse[h].stufe
 		var text: String = w.hafen_name(h)
 		if schrift != null and not text.is_empty():
 			e.name_breite = schrift.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x

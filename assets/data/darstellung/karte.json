@@ -30,5 +30,6 @@
  "tipp_weg": 12,
  "tipp_dauer": 500,
  "hafen_d": 10,
- "knochen_2": "#C8C0B0"
+ "knochen_2": "#C8C0B0",
+ "platzwahl_wechsel_ms": 150
 }

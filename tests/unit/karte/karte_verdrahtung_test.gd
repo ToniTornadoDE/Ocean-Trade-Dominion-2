@@ -33,6 +33,15 @@ func _je_ebene(karte: Karte, ebene: int) -> Array[Zeichenliste.Eintrag]:
 	return aus
 
 
+# Bilder, bis der Platzwahl-Lauf in Schritten (Story 006) fertig ist.
+func _bilder(karte: Karte) -> void:
+	karte._process(0.0)
+	var n: int = 0
+	while karte.platzwahl_laeuft() and n < 50:
+		karte._process(0.0)
+		n += 1
+
+
 func _netz_und_schiffe() -> Array[Lesesicht]:
 	var netz: KarteFakes.FakeLinien = KarteFakes.FakeLinien.new()
 	netz.linie_dazu(10, SPIELER, [1, 2])
@@ -53,7 +62,7 @@ func test_haefen_routen_ruempfe_und_namen_im_bild() -> void:
 	var s: Array[Lesesicht] = _netz_und_schiffe()
 	# Hafen 3 hat keine Lage: weder Kern noch Name (Edge Cases „Daten“, AC-19).
 	var karte: Karte = _karte(_port(s[0], s[1]), KarteFakes.weltdaten(_lagen(), {}, PackedInt64Array([1, 2, 3, 4])))
-	karte._process(0.0)
+	_bilder(karte)
 	var kerne: Array[Zeichenliste.Eintrag] = _je_ebene(karte, Zeichenliste.EBENE_HAFEN)
 	assert_int(kerne.size()).is_equal(3)
 	for k: Zeichenliste.Eintrag in kerne:
@@ -97,12 +106,13 @@ func test_platzwahl_nur_bei_geaenderter_geometrie() -> void:
 	var port: KarteFakes.FakePort = _port(netz, KarteFakes.FakeSchiffe.new())
 	port.ids = [1, 2, 3, 4]
 	var karte: Karte = _karte(port, KarteFakes.weltdaten(_lagen()))
-	karte._process(0.0)
+	_bilder(karte)
 	var erster: Platzwahl = karte.platzwahl()
-	karte._process(0.0)
+	assert_object(erster).is_not_null()
+	_bilder(karte)
 	assert_object(karte.platzwahl()).is_same(erster)
 	netz.linie_dazu(11, SPIELER, [2, 4])
-	karte._process(0.0)
+	_bilder(karte)
 	assert_object(karte.platzwahl()).is_not_same(erster)
 
 

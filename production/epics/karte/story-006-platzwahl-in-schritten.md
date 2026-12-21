@@ -1,12 +1,12 @@
 # Story 006: Platzwahl nur bei geänderter Geometrie, in Schritten mit Anmeldung beim Host
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done with Notes
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: L
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -32,9 +32,9 @@ Die Karte startet einen Platzwahl-Lauf nur bei geänderter Geometrie (Linie ange
 
 ## Acceptance Criteria
 
-- [ ] **AC-14** (Regel 11) **GIVEN** `KN_M` in der Nahsicht mit Zähler der Platzwahl-Läufe, **WHEN** 60 s gezogen wird und 100 Snapshots ohne geänderte Geometrie eintreffen, **THEN** zählt er 0; eine angelegte Linie ergibt 1, ein Wechsel auf Welt 1.
-- [ ] **AC-44** (Regel 11, Platzwahl in Schritten) **GIVEN** `KN_M` und ein eingespeistes Messgerät, das je Hafen feste Kosten meldet, **WHEN** die Platzwahl einmal am Stück und einmal mit `platzwahl_bild_us` = 1 000 läuft, **THEN** ist das Ergebnis beider Läufe gleich (Sektor, Dichte-Stufe und Umbruch je Element). Während des Laufs in Schritten zeichnet jedes Bild alle Elemente aus dem alten Snapshot mit der alten Platzwahl, und vor jedem Schritt liegt genau eine Anmeldung beim Host-Double.
-- [ ] **AC-38** (Platzwahl-Wechsel) **GIVEN** `KN_M` mit dem Namen Rotterdam in Sektor 2, **WHEN** ein neuer Snapshot eine Route durch Sektor 2 legt, **THEN** gleitet der Name in 150 ms in seinen neuen Sektor; bei reduzierter Bewegung steht er im nächsten Bild dort.
+- [x] **AC-14** (Regel 11) **GIVEN** `KN_M` in der Nahsicht mit Zähler der Platzwahl-Läufe, **WHEN** 60 s gezogen wird und 100 Snapshots ohne geänderte Geometrie eintreffen, **THEN** zählt er 0; eine angelegte Linie ergibt 1, ein Wechsel auf Welt 1.
+- [x] **AC-44** (Regel 11, Platzwahl in Schritten) **GIVEN** `KN_M` und ein eingespeistes Messgerät, das je Hafen feste Kosten meldet, **WHEN** die Platzwahl einmal am Stück und einmal mit `platzwahl_bild_us` = 1 000 läuft, **THEN** ist das Ergebnis beider Läufe gleich (Sektor, Dichte-Stufe und Umbruch je Element). Während des Laufs in Schritten zeichnet jedes Bild alle Elemente aus dem alten Snapshot mit der alten Platzwahl, und vor jedem Schritt liegt genau eine Anmeldung beim Host-Double.
+- [x] **AC-38** (Platzwahl-Wechsel) **GIVEN** `KN_M` mit dem Namen Rotterdam in Sektor 2, **WHEN** ein neuer Snapshot eine Route durch Sektor 2 legt, **THEN** gleitet der Name in 150 ms in seinen neuen Sektor; bei reduzierter Bewegung steht er im nächsten Bild dort.
 
 ---
 
@@ -77,7 +77,7 @@ Die Karte startet einen Platzwahl-Lauf nur bei geänderter Geometrie (Linie ange
 **Story Type**: Integration
 **Required evidence**: `tests/integration/karte/karte_platzwahl_lauf_test.gd` mit Host-Double, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -85,3 +85,36 @@ Die Karte startet einen Platzwahl-Lauf nur bei geänderter Geometrie (Linie ange
 
 - Depends on: `production/epics/karte/story-005-platzwahl-sektoren-und-dichte.md`
 - Unlocks: `production/epics/karte/story-010-nahsicht-welt-und-bildmass.md`, `production/epics/karte/story-023-leistung-am-geraet.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 3/3, alle in `tests/integration/karte/karte_platzwahl_lauf_test.gd`:
+AC-14 `test_ac14_ohne_geaenderte_geometrie_kein_neuer_lauf` (100 Bilder mit neuem Snapshot und Ziehen in der Nahsicht: 0;
+angelegte Linie: 1; Wechsel auf Welt: 1). AC-44 `test_ac44_lauf_in_schritten_gleicht_dem_lauf_am_stueck` (Messgerät mit
+400 µs je Hafen, Budget 1 000: 5 Schritte, je Hafen Sektoren, Stufe, Namensform und Ringstapel gleich dem Lauf am Stück) und
+`test_ac44_waehrend_des_laufs_altes_bild_und_eine_anmeldung_vor_jedem_schritt` (Host-Double zählt; jedes Bild des Laufs zeigt
+Snapshot und Platzwahl von vorher). AC-38 `test_ac38_name_gleitet_in_150_ms_in_den_neuen_sektor` und
+`test_ac38_reduzierte_bewegung_steht_im_naechsten_bild_dort`; dazu `test_klasse_b_wert_kommt_aus_den_stellschrauben`.
+**Tests**: Karte-Suiten (unit + integration) 93 Tests, Exit 0; dazu Host-Start, Produktionsstart und Nachweis-Stellschrauben
+23 Tests, Exit 0.
+**Test Evidence**: Testdatei oben. Run-and-observe: Namen nach der Platzwahl im echten Spiel siehe
+`production/qa/evidence/karte-verdrahtung/` (Verdrahtung). Das Gleiten selbst ist nicht im Bild belegt.
+**Deviations**:
+- ADVISORY: Der Kartenknoten fasst den Lauf in `Karte._platzwahl_fortsetzen`, der Schrittkern ist `PlatzwahlLauf`
+  (`src/anzeige/karte/platzwahl_lauf.gd`). Im ersten Bild ohne alte Platzwahl zeichnet die Karte den neuen Snapshot ohne
+  Namen, bis der erste Lauf fertig ist (kein alter Stand vorhanden).
+- ADVISORY: Das Messgerät misst je Hafen `Time.get_ticks_usec()` vor und nach der Rechnung; Kürzung der Kern-Scheibe erledigt
+  der Host (`bildkosten_anmelden`, Host-Scheiben). Dauer am Gerät: Story 023 (KN OQ-1).
+- ADVISORY: Der Geometrie-Schlüssel nimmt Linien samt Häfen, Besitzer, `takt_s` und Status, Nahsicht ja/nein, Kartenfläche
+  und Maßstab. „Öffnen der Rückkehr-Ansicht“ fehlt noch: Ihr Zustand kommt mit Story 013 und gehört dann in den Schlüssel.
+**Reviewed by**: lean (Gates übersprungen)
+
+## Calls beyond the design
+- `platzwahl_bild_us` als String-Ganzzahl `"4000"` in `assets/data/stellschrauben/stellschrauben.json`; der Host liest ihn mit
+  `Host.platzwahl_bild_us` und übergibt ihn mit `Karte.platzwahl_bild_us_setzen`; ohne gültigen Wert gilt 4 000 · kept 2026-12-22
+- `platzwahl_wechsel_ms` 150 als Darstellungswert in `karte.json`; der Übergang interpoliert den Versatz des Namens vom alten
+  zum neuen Platz linear · kept 2026-12-22
+- Hysterese: `stufe_vorher` je Hafen aus der zuletzt gültigen Platzwahl · kept 2026-12-22

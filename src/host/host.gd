@@ -1162,8 +1162,20 @@ func _karte_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	var karte: Karte = KARTE_SZENE.instantiate() as Karte
 	karte.einrichten(e.kern.lesesicht_port(), lage_quelle, e.befund.nachweis_schliesszeiten, Callable(), seams, host_port, werte)
 	_karte_quellen_setzen(karte, e)
+	karte.platzwahl_bild_us_setzen(platzwahl_bild_us(eingaben.stellschrauben_roh))
 	add_child(karte)
 	e.karte = karte
+
+
+## Klasse-B-Wert `platzwahl_bild_us` aus dem Text der Stellschrauben (Karte Story 006, ADR-0004 §6); fehlt er oder ist er
+## kein positiver Ganzzahl-String, gilt [constant Karte.PLATZWAHL_BILD_US_RUECKFALL].
+static func platzwahl_bild_us(stellschrauben_roh: String) -> int:
+	var d: Variant = JSON.parse_string(stellschrauben_roh) if stellschrauben_roh != "" else null
+	if d is Dictionary:
+		var z: GanzzahlErgebnis = Ganzzahl.lesen((d as Dictionary).get("platzwahl_bild_us"))
+		if z.ok and z.wert > 0:
+			return z.wert
+	return Karte.PLATZWAHL_BILD_US_RUECKFALL
 
 
 # Reicht der Karte die Weltdaten der Darstellung (Hafenlagen, Bögen, Namensseite, Namen) und die Quelle der Lesesichten
