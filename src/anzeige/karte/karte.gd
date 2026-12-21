@@ -62,6 +62,9 @@ var _leiste_h: float = 0.0
 # Snapshot und Bildgröße des zuletzt angeforderten Zeichnens; neu gezeichnet wird nur bei Änderung (Render-on-Demand: Story 009).
 var _gezeichnet_id: int = -1
 var _gezeichnet_groesse: Vector2 = Vector2(-1.0, -1.0)
+# Ausschnitt und Gesten (Story 007); angelegt in [method einrichten].
+var _ausschnitt: KarteAusschnitt = null
+var _eingabe: KarteEingabe = null
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -83,6 +86,10 @@ func einrichten(lesesicht: LesesichtPort, lage_quelle: Callable, schliesszeiten:
 	_host = host
 	_werte = werte
 	_hausfarbe_quelle = hausfarbe_quelle
+	_ausschnitt = KarteAusschnitt.new()
+	_eingabe = KarteEingabe.new(werte, _ausschnitt, kartenflaeche, _nah_massstab)
+	_eingabe.tipp.connect(_tipp)
+	_eingabe.versatz_geaendert.connect(func(_v: Vector2) -> void: queue_redraw())
 
 
 func _process(_delta: float) -> void:
@@ -107,6 +114,41 @@ func _draw() -> void:
 	var schrift: Font = get_theme_default_font()
 	for e: Zeichenliste.Eintrag in _bild.zeichenliste.eintraege():
 		_eintrag_zeichnen(e, schrift)
+
+
+# Berührungen kommen als `InputEventScreenTouch`/`InputEventScreenDrag` an das `Control` unter dem Finger (ADR-0007 §7);
+# die Gesten wertet [KarteEingabe] aus.
+func _gui_input(event: InputEvent) -> void:
+	if _eingabe != null and _eingabe.verarbeiten(event):
+		accept_event()
+
+
+## Gesten der Karte (Story 007); `null` vor [method einrichten].
+func eingabe() -> KarteEingabe:
+	return _eingabe
+
+
+## Ausschnitt der Karte (Übersicht oder Nahsicht, Versatz, laufender Wechsel; Story 007, Wirkung im Bild Story 010);
+## `null` vor [method einrichten].
+func ausschnitt() -> KarteAusschnitt:
+	return _ausschnitt
+
+
+## Ersetzt die Zeitquelle der Gesten (`func() -> int` in ms, für `tipp_dauer`); Tests laufen ohne Wanduhr.
+func zeit_quelle_setzen(quelle: Callable) -> void:
+	if _eingabe != null:
+		_eingabe.zeit_quelle_setzen(quelle)
+
+
+# Ein Tipp der Karte an [param _bildpunkt]; ein laufender Wechsel steht schon am Ende. Bewertung und Meldung `treffer`
+# baut Story 008, „Tipp im Lauf“ Story 014.
+func _tipp(_bildpunkt: Vector2) -> void:
+	pass
+
+
+# Maßstab der Nahsicht `nah_faktor · massstab_ue` des letzten Bildes.
+func _nah_massstab() -> float:
+	return _werte.nah_faktor * (_bild.massstab if _bild != null else 1.0)
 
 
 ## Das Bild, das der letzte [method _process] gelesen hat; `null` vor dem ersten Bild.

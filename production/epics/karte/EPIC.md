@@ -69,7 +69,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 004 | [Rumpfort auf der Bogenlänge, fremde und KI-Linien, Heckwelle ohne Wirkung](story-004-rumpfort-fremde-linien-heckwelle.md) | Logic | Done with Notes | ADR-0007 |
 | 005 | [Platzwahl je Hafen: Sektoren, Bahnenband und Dichte-Stufe](story-005-platzwahl-sektoren-und-dichte.md) | Logic | Done with Notes | ADR-0007 |
 | 006 | [Platzwahl nur bei geänderter Geometrie, in Schritten mit Anmeldung beim Host](story-006-platzwahl-in-schritten.md) | Integration | Ready | ADR-0007, ADR-0003 |
-| 007 | [Gesten: erster Finger, Tipp gegen Ziehen, kein Nachlauf](story-007-gesten-erster-finger.md) | Logic | Ready | ADR-0007 |
+| 007 | [Gesten: erster Finger, Tipp gegen Ziehen, kein Nachlauf](story-007-gesten-erster-finger.md) | Logic | Done with Notes | ADR-0007 |
 | 008 | [Treffer: genau ein Ziel je Tipp nach Vorrang](story-008-treffer.md) | Logic | Ready | ADR-0007 |
 | 009 | [Bildrate und Render-on-Demand, versteckter Tab, reduzierte Bewegung](story-009-bildrate-und-render-on-demand.md) | Logic | Ready | ADR-0007, ADR-0003, ADR-0009 |
 | 010 | [Nahsicht und Welt auf Ruf, Neuberechnung bei geändertem Bildmaß](story-010-nahsicht-welt-und-bildmass.md) | Integration | Ready | ADR-0007, ADR-0009 |

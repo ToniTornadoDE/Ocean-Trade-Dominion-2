@@ -1,12 +1,12 @@
 # Story 007: Gesten: erster Finger, Tipp gegen Ziehen, kein Nachlauf
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done with Notes
 > **Layer**: Presentation
 > **Type**: Logic
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22
 
 ## Context
 
@@ -31,15 +31,15 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 
 ## Acceptance Criteria
 
-- [ ] **AC-11** (Regel 14, Gesten) **GIVEN** eine Fake-Eingabe mit Touch-ID −160538692, **WHEN** Bewegungen von 11 und 12 dp sowie Dauern von 499 und 500 ms gesendet werden, **THEN** ist nur 11 dp bei 499 ms ein Tipp. In der Übersicht ändert Ziehen den Ausschnitt nicht, in der Nahsicht folgt er 1:1 ohne Nachlauf. Ein zweiter Finger ändert nichts.
-- [ ] **AC-22** **GIVEN** einen laufenden Wechsel auf Nahsicht (nach 100 von 250 ms), **WHEN** getippt wird, **THEN** steht sofort das Endbild der Nahsicht, und der Tipp wird darin bewertet.
-- [ ] **AC-39** (Game Feel) **GIVEN** Nahsicht und ein Ziehen von 100 dp, **WHEN** der Finger losgelassen wird, **THEN** ändert sich der Versatz im nächsten Bild nicht mehr (kein Schwung), und während des Ziehens weicht der Versatz höchstens ein Bild vom Finger ab.
+- [x] **AC-11** (Regel 14, Gesten) **GIVEN** eine Fake-Eingabe mit Touch-ID −160538692, **WHEN** Bewegungen von 11 und 12 dp sowie Dauern von 499 und 500 ms gesendet werden, **THEN** ist nur 11 dp bei 499 ms ein Tipp. In der Übersicht ändert Ziehen den Ausschnitt nicht, in der Nahsicht folgt er 1:1 ohne Nachlauf. Ein zweiter Finger ändert nichts.
+- [x] **AC-22** **GIVEN** einen laufenden Wechsel auf Nahsicht (nach 100 von 250 ms), **WHEN** getippt wird, **THEN** steht sofort das Endbild der Nahsicht, und der Tipp wird darin bewertet.
+- [x] **AC-39** (Game Feel) **GIVEN** Nahsicht und ein Ziehen von 100 dp, **WHEN** der Finger losgelassen wird, **THEN** ändert sich der Versatz im nächsten Bild nicht mehr (kein Schwung), und während des Ziehens weicht der Versatz höchstens ein Bild vom Finger ab.
 
 ---
 
 ## Implementation Notes
 
-- Gesperrt: links und rechts `rand_seite` 20 dp, oben `rand_oben` 24 dp plus Safe Area (bei Hinweisband `rand_oben_band` 44), unten die Freihaltezone `leiste_h` plus Safe Area; ein Tipp genau auf der Grenze gehört dem Rand.
+- Gesperrt: links und rechts `rand_seite` 20 dp, oben `rand_oben` 24 dp plus Safe Area (bei Hinweisband `rand_oben_band` 44; Zustand aus `Karte.hinweisband_steht`, Story 003), unten die Freihaltezone `leiste_h` plus Safe Area; ein Tipp genau auf der Grenze gehört dem Rand.
 - Ziehen beginnt ab `tipp_weg`; Versatz = Startversatz + Fingerweg, danach Klemmung `nah_versatz` (Story 003). Kein Tween beim Loslassen.
 - Pinch, Doppeltipp, Langdruck: ohne Wirkung (Browser-Sperre selbst: Web-Plattform-Epic, Beleg in Story 024).
 - Zeitquelle für `tipp_dauer` injiziert (Tests ohne Wanduhr).
@@ -58,6 +58,8 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 ## Files
 
 - `src/anzeige/karte/karte_eingabe.gd` (neu), `src/anzeige/karte/karte.gd`
+- `src/anzeige/karte/karte_ausschnitt.gd` (neu; Übersicht/Nahsicht, Versatz, laufender Wechsel; Grundlage für Story 010)
+- `assets/data/darstellung/karte.json`, `src/anzeige/karte/karte_werte.gd` (ergänzt um `tipp_weg`, `tipp_dauer`)
 - `tests/unit/karte/karte_gesten_test.gd` (neu)
 
 ---
@@ -73,7 +75,7 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 **Story Type**: Logic
 **Required evidence**: `tests/unit/karte/karte_gesten_test.gd` — must exist and pass.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -81,3 +83,25 @@ Die Eingabe der Karte: nur der erste Finger zählt, seine Touch-ID wird beim Auf
 
 - Depends on: `production/epics/karte/story-003-massstab-versatz-ringe.md`
 - Unlocks: `production/epics/karte/story-008-treffer.md`, `production/epics/karte/story-010-nahsicht-welt-und-bildmass.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 3/3 in `tests/unit/karte/karte_gesten_test.gd` (12 Tests). AC-11: `test_ac11_tipp_unter_12_dp_und_500_ms` (Touch-ID −160538692; nur 11 dp bei 499 ms ist ein Tipp), `test_ac11_zurueckgekehrter_finger_tippt_nicht`, `test_ac11_uebersicht_ziehen_aendert_nichts`, `test_ac11_nahsicht_folgt_1_zu_1`, `test_ac11_zweiter_finger_aendert_nichts`. AC-22: `test_ac22_tipp_im_wechsel_springt_ans_ende` (nach 100 von 250 ms: beim Tipp läuft kein Wechsel mehr, Nahsicht steht). AC-39: `test_ac39_kein_schwung_und_kein_verzug` (Versatz im selben Ereignis = Startversatz + Fingerweg, nach dem Loslassen unverändert). Dazu gesperrte Ränder samt Grenze (`test_grenze_gehoert_dem_rand`), Hinweisband an der echten Karte (`test_karte_sperrt_oben_nach_hinweisband`), Klemmung am Weltrand, Langdruck/Doppeltipp und verworfene nachgebildete Maus samt Abbruch.
+**Tests**: Karte-Suiten (unit + integration) 78 Tests, Exit 0. Volllauf `tools/ci/run-tests.sh` im Hintergrund gestartet (gilt für 004, 005 und 007), Ergebnis offen.
+**Test Evidence**: `tests/unit/karte/karte_gesten_test.gd`. Run-and-observe: N/A (Logic); die Nahsicht zeichnet erst Story 010, Gesten am Gerät belegen Story 023/024.
+**Deviations**:
+- ADVISORY: Nahsicht und Wechsel gibt es als Zustand (`KarteAusschnitt`), aber `nah()`/`welt()` bleiben Stubs bis Story 010, und das Bild nutzt den Versatz der Nahsicht noch nicht. Die Tests setzen den Zustand direkt.
+- ADVISORY: Ein Tipp geht an `Karte._tipp(bildpunkt)` (leer); Bewertung und `treffer` baut Story 008, „Tipp im Lauf“ Story 014.
+- ADVISORY: ADR-0007 Verification Required 4 (ob Web-Touch `DEVICE_ID_EMULATION` trägt) bleibt offen; die Karte verwirft jedes Maus-Ereignis, also auch nachgebildete.
+- Die Ergänzung der Implementation Notes zu `Karte.hinweisband_steht` lag uncommittet von einer anderen Session vor und ist mit diesem Commit übernommen.
+**Reviewed by**: lean (Gates übersprungen)
+
+## Calls beyond the design
+- Die Karte nimmt Berührungen über `_gui_input` an (Viewport liefert `InputEventScreenTouch`/`ScreenDrag` an das `Control` unter dem Finger); echte Maus nutzt die Karte gar nicht, nicht nur die nachgebildete · kept 2026-12-22
+- Ein Aufsetzen im gesperrten Rand oder auf der Grenze verwirft die ganze Geste; der Finger wird dann nicht gemerkt, ein zweiter Finger kann danach erster werden · kept 2026-12-22
+- Tipp-Weg ist der größte Abstand zum Aufsetzpunkt während der Geste; Tipp-Lage ist der Aufsetzpunkt · kept 2026-12-22
+- Abgebrochene Berührung (`canceled`) gibt keinen Tipp · kept 2026-12-22
+- Neue Eingänge an `Karte` (nur ergänzt): `eingabe()`, `ausschnitt()`, `zeit_quelle_setzen(quelle)`; `_gui_input`; `einrichten` legt Ausschnitt und Eingabe an · kept 2026-12-22

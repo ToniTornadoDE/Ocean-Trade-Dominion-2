@@ -1,4 +1,4 @@
-## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 005; ADR-0004 §4). Der Host liest
+## Darstellungswerte der Karte (Karte und Netzdarstellung, Stories karte/001 bis 007; ADR-0004 §4). Der Host liest
 ## `assets/data/darstellung/karte.json` und reicht den Text weiter; diese Klasse prüft ihn. Fehlt ein Feld oder ist es
 ## ungültig, bleibt [method aus_text] bei `null`, und es gibt keinen stillen Ersatzwert. Spätere Stories der Karte ergänzen
 ## hier ihre Darstellungswerte.
@@ -9,7 +9,7 @@ extends RefCounted
 const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", "rand_oben_band", "fokus_luft",
 		"fremd_strich", "eigene_strich", "rumpf_l", "rumpf_strich", "heckwelle_l", "heckwelle_ms",
 		"bahnenband", "vorzug_r", "dichte_puffer", "platz_rand", "platz_abstand", "marke_mass", "fracht_b", "fracht_klein_b",
-		"zeile_h", "korridor_start", "korridor_b"]
+		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer"]
 ## Farbfelder (HTML-Hex).
 const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
@@ -69,6 +69,10 @@ var zeile_h: float = 0.0
 var korridor_start: float = 0.0
 var korridor_achse: float = 0.0
 var korridor_b: float = 0.0
+## Ein Tipp bewegt sich weniger als `tipp_weg` dp (Regel 14, 12); ab diesem Weg beginnt in der Nahsicht das Ziehen.
+var tipp_weg: float = 0.0
+## Ein Tipp dauert weniger als `tipp_dauer` ms (Regel 14, 500).
+var tipp_dauer: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.

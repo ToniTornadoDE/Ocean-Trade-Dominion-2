@@ -26,5 +26,7 @@
  "zeile_h": 12,
  "korridor_start": 31,
  "korridor_achse": 9,
- "korridor_b": 8
+ "korridor_b": 8,
+ "tipp_weg": 12,
+ "tipp_dauer": 500
 }
