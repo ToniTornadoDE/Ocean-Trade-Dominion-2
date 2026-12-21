@@ -1,7 +1,7 @@
 # Story 005: Abnehmer am Ereignisstrom, Rechengrenze und Tipp
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: Complete
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
@@ -36,7 +36,7 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 *From GDD `design/gdd/zeitraffer-rueckkehr-logbuch.md`, scoped to this story:*
 
 - [ ] **AC-6** (Regel 4; Simulationskern AC-80) GIVEN `SZ` mit angemeldetem Abnehmer, WHEN der Lauf läuft, THEN liegt die Spielzeit des Kerns in jedem Bild höchstens eine Scheibe über `t_lauf`, und die Prüfsumme am Ende gleicht dem Lauf ohne Abnehmer (Simulationskern AC-31). *(Teil „Zusammenfassungen gleich“ → Story 010, AC-B1.)*
-- [ ] **AC-12** (Regel 7) GIVEN ein Lauf und der Kern nicht in Live, WHEN getippt wird, THEN ist der Abnehmer abgemeldet, der Puffer leer, der Zustand Aufholen, die Pille zeigt beide Weltzeiten, und bei Live folgt Einsetzen. GIVEN der Kern in Live, WHEN getippt wird, THEN folgt direkt Einsetzen.
+- [ ] **AC-12** (Regel 7) GIVEN ein Lauf und der Kern nicht in Live, WHEN getippt wird, THEN ist der Abnehmer abgemeldet, der Puffer leer, der Zustand Aufholen, beide Weltzeiten für die Pille liegen vor (Darstellung der Pille: Story 011), und bei Live folgt Einsetzen. GIVEN der Kern in Live, WHEN getippt wird, THEN folgt direkt Einsetzen.
 
 ---
 
@@ -61,8 +61,12 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 
 ## Files
 
-- `src/anzeige/zeitraffer/zeitraffer_abnehmer.gd` (neu)
-- `tests/integration/zeitraffer/zeitraffer_abnehmer_test.gd` (neu)
+- `src/anzeige/zeitraffer/zeitraffer_abnehmer.gd`
+- `src/anzeige/zeitraffer/zeitraffer_regeln.gd`
+- `src/anzeige/zeitraffer/lauf_uhr.gd`
+- `assets/data/darstellung/zeitraffer_regeln.json`
+- `tests/integration/zeitraffer/zeitraffer_abnehmer_test.gd`
+- `tests/unit/zeitraffer/zeitraffer_regeln_test.gd`
 
 ---
 
@@ -78,7 +82,7 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 **Required evidence**:
 - Integration: `tests/integration/zeitraffer/zeitraffer_abnehmer_test.gd` — must exist and pass
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created and passing (2026-12-21)
 
 ---
 
@@ -86,3 +90,19 @@ Der Zeitraffer meldet sich beim Lauf-Beginn mit `abonnieren(zeitraffer_us)` am e
 
 - Depends on: `production/epics/zeitraffer/story-002-gezeigte-zeit-halt-und-warte-hinweis.md`, `production/epics/zeitraffer/story-004-besuchsbeginn-und-zustaende.md`, `production/epics/simulationskern/story-024-ereignisstrom-puffer-und-ueberspringen.md`
 - Unlocks: `production/epics/zeitraffer/story-011-lauf-streifen-und-karte-im-lauf.md`, `production/epics/zeitraffer/story-012-eingabe-im-lauf-tasten-ansage-und-reduzierte-bewegung.md`, `production/epics/zeitraffer/story-013-ende-und-einsetz-folge.md`
+
+## Completion Notes
+**Completed**: 2026-12-21
+**Criteria**: 2/2 passing (AC-6, AC-12; Darstellung der Pille aus AC-12 an Story 011 übergeben)
+**Deviations**: /dev-story und /story-done von Hand in der Zeitraffer-Session (autonomer Auftrag des Nutzers vom 2026-12-21); kein separater /code-review-Lauf; Checkpoint `active.md` nicht ersetzt, weil mehrere Sessions ihn teilen
+**Test Evidence**: tests/integration/zeitraffer/zeitraffer_abnehmer_test.gd (6 Fälle, grün, gegen den echten Kern; Gegenprobe mit gekapptem t_lauf rot); 3 neue Fälle in tests/unit/zeitraffer/zeitraffer_regeln_test.gd; Zeitraffer-Suiten 86 Fälle grün
+**Run result**: N/A — Abnehmer ohne eigenen Bildschirm; Streifen und Pille zeichnet Story 011
+**Reviewed by**: lean (QL-Gates übersprungen)
+
+## Calls beyond the design
+- An den Kern geht der ungekappte F2-Wert (LaufUhr.t_ungekappt()), nicht das auf t_fertig gekappte gezeigte t_lauf: sonst beginnt der Kern im Halt keine Scheibe mehr (Ereignisstrom.t_lauf_erreicht prüft spielzeit_s >= t_lauf) und der Lauf hängt in Warten. Der Wortlaut von GDD Regel 3 („gemeldet wird das gezeigte t_lauf“) braucht dafür eine Anpassung, an den Koordinator gemeldet · kept 2026-12-21
+- max_n heißt strom_max_n, Wert 512, Bereich 64 bis 4096, VORLÄUFIG (Rechnung: ~67 600 Einträge in 5 s bei ereignisse_pro_tag 26 000, ~446 je Bild bei 30 fps); gehört in die Tuning Knobs der GDD · kept 2026-12-21
+- Pille liest gerechnete Zeit aus snapshot.spielzeit_s und Zielzeit aus ZeitrafferZustand.zielzeit_s, weil KernStatus beide Felder nicht hat · kept 2026-12-21
+- ZeitrafferAbnehmer.bild() ruft ZeitrafferZustand.bild(); An- und Abmelden hängen am Signal zustand_geaendert · kept 2026-12-21
+- Filter Wert 3 = 1 als statische Funktion nur_zeichen() für Story 011; eigene Konstante WERTE_JE_EINTRAG = 6 · kept 2026-12-21
+- Im Host läuft Kern.bild() vor dem _process der Darstellung; im Bild des Öffnens rechnet der Kern eine Scheibe ohne Abnehmer. Die Lösung im Host ist offen (Story 006/013) · kept 2026-12-21

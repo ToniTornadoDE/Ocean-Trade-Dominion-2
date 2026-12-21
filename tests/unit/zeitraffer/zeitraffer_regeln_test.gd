@@ -89,3 +89,21 @@ func test_ac10_sechs_stunden_melden_3500000_und_tipp_meldet_null() -> void:
 
 func test_ohne_lauf_meldet_f6_null() -> void:
 	assert_int(_regeln().zeitraffer_us(600, false, Fehlerzaehler.new())).is_equal(0)
+
+
+# Story 005: `strom_max_n` (VORLÄUFIG) kommt aus der Regeldatei und wird gegen seinen Bereich geprüft.
+func test_strom_max_n_laedt_den_startwert() -> void:
+	assert_int(_regeln().strom_max_n).is_equal(512)
+
+
+func test_strom_max_n_ausserhalb_des_bereichs_wird_abgelehnt() -> void:
+	assert_object(_mit("strom_max_n", 63)).is_null()
+	assert_object(_mit("strom_max_n", 4097)).is_null()
+	assert_object(_mit("strom_max_n", 64)).is_not_null()
+	assert_object(_mit("strom_max_n", 4096)).is_not_null()
+
+
+func test_fehlender_strom_max_n_wird_abgelehnt() -> void:
+	var d: Dictionary = _roh()
+	d.erase("strom_max_n")
+	assert_object(ZeitrafferRegeln.aus_text(JSON.stringify(d), BESUCH_PAUSE_S)).is_null()

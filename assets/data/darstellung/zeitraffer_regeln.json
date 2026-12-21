@@ -7,5 +7,6 @@
 	"logbuch_alter_s": 604800,
 	"logbuch_zeilen_max": 128,
 	"blatt_hoehe_max": 45,
-	"warte_hinweis_ms": 600
+	"warte_hinweis_ms": 600,
+	"strom_max_n": 512
 }

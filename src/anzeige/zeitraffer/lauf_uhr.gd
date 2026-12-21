@@ -24,6 +24,7 @@ var _abw_s: int = 0
 var _lauf_ms: int = 0
 var _e_ms: int = 0
 var _t_lauf: int = 0
+var _ungekappt: int = 0
 var _wartet: bool = false
 var _hinweis: bool = false
 ## Wanduhrstand des vorigen Bilds in ms.
@@ -55,6 +56,7 @@ func starten(t0: int, abw_s: int) -> void:
 	_lauf_ms = _regeln.lauf_ms(abw_s, _fehler)
 	_e_ms = 0
 	_t_lauf = t0
+	_ungekappt = t0
 	_wartet = false
 	_hinweis = false
 	_letzt_ms = _jetzt_ms()
@@ -72,6 +74,7 @@ func bild() -> void:
 	if _t0 + Festkomma.ab_div(_abw_s * _e_ms, _lauf_ms, _fehler) <= t_fertig:
 		_e_ms = mini(_e_ms + bild_ms, _lauf_ms)
 	var ungekappt: int = _t0 + Festkomma.ab_div(_abw_s * _e_ms, _lauf_ms, _fehler)
+	_ungekappt = ungekappt
 	_t_lauf = mini(ungekappt, t_fertig)
 	if ungekappt <= t_fertig:
 		_wartet = false
@@ -91,6 +94,14 @@ func e_ms() -> int:
 ## Gezeigte Zeit in Spielsekunden nach F2, von `t0` bis zur Zielzeit.
 func t_lauf() -> int:
 	return _t_lauf
+
+
+## Ungekappter Wert von F2 in Spielsekunden: `t0 + ab_div(abw_s · e_ms, lauf_ms)`, ohne die Kappung auf `t_fertig`.
+## Das ist die Rechengrenze, die der Abnehmer dem Kern meldet (Zeitraffer-Story 005): Meldete er das gekappte
+## [method t_lauf], stünde der Kern im Halt auf `t_lauf` = `t_fertig` und begänne keine Scheibe mehr, `t_fertig` wüchse
+## nie, und der Lauf bliebe für immer in Warten. Im Halt ruht auch dieser Wert, weil `e_ms` ruht.
+func t_ungekappt() -> int:
+	return _ungekappt
 
 
 ## `true` im Zustand Warten: Der ungekappte Wert liegt über `t_fertig`, der Läufer steht, die Uhr ruht.
