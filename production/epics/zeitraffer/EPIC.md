@@ -72,7 +72,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 004 | [Besuchsbeginn und Zustandsmaschine](story-004-besuchsbeginn-und-zustaende.md) | Logic | Complete | ADR-0007 |
 | 005 | [Abnehmer am Ereignisstrom, Rechengrenze und Tipp](story-005-abnehmer-am-ereignisstrom-und-tipp.md) | Integration | Complete | ADR-0007 |
 | 006 | [Sichtbarkeit im Lauf und Rückkehr einmal je Besuch](story-006-sichtbarkeit-im-lauf-und-einmal-je-besuch.md) | Integration | Ready | ADR-0003, ADR-0007 |
-| 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | Ready | ADR-0002, ADR-0005 |
+| 007 | [Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`](story-007-abschnitt-logbuch-als-eigenabschnitt.md) | Integration | In Progress (L-3 wartet auf host.gd) | ADR-0002, ADR-0005 |
 | 008 | [Besuchsgrenze `gesehen_bis_s`, `neu_ab_s` und Kassenstände](story-008-besuchsgrenze-gesehen-bis-und-neu-ab.md) | Logic | Ready | ADR-0002, ADR-0005 |
 | 009 | [Logbuch-Haltung und Kennzeichen „verworfen“](story-009-logbuch-haltung-und-verworfen.md) | Logic | Ready | ADR-0007, ADR-0002 |
 | 010 | [Kern-Zusammenfassungen und gleiches Logbuch bei Zuschauen und Überspringen](story-010-kern-zusammenfassungen-und-gleiches-logbuch.md) | Integration | Ready | ADR-0007, ADR-0002, ADR-0001 |

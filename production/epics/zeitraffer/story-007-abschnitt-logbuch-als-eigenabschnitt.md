@@ -1,7 +1,7 @@
 # Story 007: Spielstand-Abschnitt `logbuch` als `EigenabschnittQuelle`
 
 > **Epic**: Zeitraffer, Rückkehr, Logbuch
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M (etwa 1 Tag)
