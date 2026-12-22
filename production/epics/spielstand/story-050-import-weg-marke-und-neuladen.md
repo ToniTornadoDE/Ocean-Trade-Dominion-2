@@ -69,3 +69,13 @@ Bisher baut außerhalb von `src/spielstand/` kein Produktionscode `SpielstandErs
 
 - `production/epics/spielstand/story-019-ersetzen-ablauf.md` und `production/epics/spielstand/story-020-ersetzen-scheitert.md` (Complete)
 - Blocks: `production/epics/messung/story-007-besuchsausloeser-und-sicherung.md` (AC-27 Teile 2 und 3)
+
+---
+
+## Completion Notes (Stand 2026-12-22)
+
+- AC-1 bis AC-3 in 0dadcb7a: Marke im Fake und in `idb_bruecke.js`, `LadePipeline.Ergebnis.import_geladen()`, `LadeErgebnis.import_geladen` (Datei liegt unter `src/kern/lade_ergebnis.gd`, nicht `src/kern/ports/`). Der Adapter schreibt die Marke selbst mit der Generation von `journal_ersetzen`; keine neue Adapter-Signatur. Test `spielstand_import_marke_test.gd` (10 Fälle), vorher rot (Parse: Konstante fehlt). Läufe: unit/spielstand 340, integration/spielstand 279 grün.
+- AC-4 und AC-5 ohne `host.gd` in 700abc4b: `src/host/host_import.gd` (Prüfen, Ersetzen, Neulade-Callable genau einmal) mit `host_import_neuladen_test.gd` (8 Fälle, inklusive neuer Ladepipeline auf demselben Speicher mit L1 und `import_geladen`). Gegenprobe rot mit stillgelegter Callable.
+- Offen: Verdrahtung in `src/host/host.gd`, also Neulade-Callable in `Eingaben` (Web: `location.reload()`), `HostImport` im Start und bei L1 mit `import_geladen` der Aufruf `HostMessung.import_geladen()`. Wartet auf Abstimmung, weil eine andere Session uncommittete Änderungen in `host.gd` hat.
+- Offen: AC-6, Playwright-Beleg der Brücke. Der Playwright-Browser war von einer anderen Session belegt.
+- Hinweis: Produktiv merkt bisher niemand den lokalen Stand in einem `SpielstandExport`. Der Vergleich in `pruefen` läuft deshalb gegen einen leeren Stand. Der Export-Weg im Host ist nicht Teil dieser Story.
