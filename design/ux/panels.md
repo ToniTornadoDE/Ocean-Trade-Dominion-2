@@ -2,7 +2,7 @@
 
 > **Status**: Approved (freigegeben vom Nutzer am 2026-12-14)
 > **Author**: Nutzer + Claude (`/ux-design`, `ux-designer`-Linse; Lean-Modus)
-> **Last Updated**: 2026-12-14 (Freigabe durch den Nutzer: PN-OQ-11 entschieden, „Zur Linie ›“ beim ausscheidenden Schiff, solange die Linie besteht; Infokarte Fremde Linie und Platzhalter-Schrift als bekannte offene Punkte); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
+> **Last Updated**: 2026-12-22 (Entscheidung des Nutzers 2026-12-22: Eingang zum Linien-Panel über „Zur Linie“ im Sheet mit den Ergebniskarten); zuvor 2026-12-14 (Freigabe durch den Nutzer: PN-OQ-11 entschieden, „Zur Linie ›“ beim ausscheidenden Schiff, solange die Linie besteht; Infokarte Fremde Linie und Platzhalter-Schrift als bekannte offene Punkte); zuvor 2026-12-10 (OQ-PJ-7 aus `design/player-journey.md`: Journey Phase(s) und Player Context auf die Journey-Map verwiesen und abgeglichen); zuvor 2026-12-09 (Entscheidungen des Nutzers 2026-12-09: UR16 grenzt den Sprung des Kopfs aus UR14 ab, `liste_min` als Höhe des Eintrags (UR17); PN-OQ-12 erledigt); zuvor 2026-12-09 (UX-Review: N18, UR5–UR7); zuvor 2026-12-08 (Grenze von „+“ nach Z2; Stufe und Schalter „Darstellung“ aus `design/accessibility-requirements.md`)
 > **Journey Phase(s)**: jeder Besuch: auf der Karte nachsehen, bevor oder nachdem eingegriffen wird (`design/player-journey.md`, Phasen 1 „Erster Kontakt“ bis 5 „Gewohnheit“, Schwerpunkt Phase 4 „Tiefenentdeckung“)
 > **Platform Target**: wie `design/ux/hauptbildschirm.md`: Web-Export für iPhone Safari, nur Hochformat, nur Touch mit einem Finger
 > **Template**: UX Spec
@@ -61,6 +61,7 @@ Mockup: `design/ux/mockups/panels-block1.png`. Errata (behoben im Bild vom 2026-
 | Linien-Panel | Karte | Treffer eigene Linie, auch über einen Rumpf | Linienfilter |
 | Linien-Panel | Hafen-Panel | Eintrag in „Linien je Hafen“ | Linienfilter |
 | Linien-Panel | Schiffs-Panel | „Zur Linie“ | Linienfilter |
+| Linien-Panel (Ebene 2) | Sheet mit den Ergebniskarten | „Zur Linie“ unter der Karte; Umriss-Knopf wie im Schiffs-Panel, volle Breite, mindestens 48 dp hoch (Entscheidung des Nutzers 2026-12-22) | Linienfilter |
 | Schiffs-Panel | Linien-Panel | Eintrag in „Schiffe dieser Linie“ | keiner |
 | Schiffs-Panel | Hafen-Panel | Eintrag der Schiffsliste | keiner |
 | Fremde Linie | Karte | Treffer fremde Linie | keiner |

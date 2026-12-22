@@ -2,7 +2,7 @@
 
 > **Status**: Approved (Blocker des Re-Reviews vom 2026-11-14 behoben, vom Nutzer am 2026-11-14 freigegeben; Empfehlungen eingearbeitet; Nachzug Prognose 2026-11-14)
 > **Author**: Nutzer + Agenten
-> **Last Updated**: 2026-12-22 (Folgeänderung aus ADR-Nachtrag a89f8866, ADR-0015: „Bausteine statt Satz“ in der Interaktionstabelle; keine neue Regel); zuvor 2026-12-06 (Ort des Hinweises vor dem Bestätigen nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
+> **Last Updated**: 2026-12-22 (Entscheidung des Nutzers 2026-12-22: UI Requirements, Reihenfolge in der Liste Punkt 5, Knopf „Zur Linie“ im Sheet der Kerbe); zuvor 2026-12-22 (Folgeänderung aus ADR-Nachtrag a89f8866, ADR-0015: „Bausteine statt Satz“ in der Interaktionstabelle; keine neue Regel); zuvor 2026-12-06 (Ort des Hinweises vor dem Bestätigen nach Mockup, freigegeben vom Nutzer); zuvor 2026-12-06 (Folge-Änderungen aus ADR-0001 bis ADR-0008, freigegeben vom Nutzer); zuvor 2026-11-23 (veraltete Vorläufig-Tags bereinigt, Gate-Check Lauf 3); zuvor 2026-11-23 (Cross-Review D5: eigene Nachweis-Grenze für Investitionen); zuvor 2026-11-22 (Warnungen aus dem Cross-Review: I1, W2, W3, I11); zuvor 2026-11-22 (Status-Zellen „Designed“ auf Approved; zuvor 2026-11-22 (AC-Einleitung; zuvor Nachzüge Zeitraffer, Wirtschaft, Weltdaten, Schiffe und Reisen, Liniennetz))
 > **Last Verified**: 2026-11-13
 > **Implements Pillar**: Säule 3 (Jeder Eingriff zeigt sich), Säule 4 (Kurzer Besuch, volle Wirkung)
 
@@ -466,6 +466,7 @@ Der Nachweis hat keinen eigenen Bildschirm. Er erscheint an drei Orten, die ande
 2. Kopf eines Fensters: „Fenster ab {Wochentag} {Uhrzeit} · {Dauer}“, etwa „Fenster ab Mo 18:40 · 8 h“. Rechnet das Fenster noch, entfällt die Dauer.
 3. Im Fenster stehen die Eingriffe in Log-Reihenfolge, „nicht ermittelt“ an ihrem Platz. Die Karte „Zusammenspiel/Markt“ steht immer zuletzt (Regel 11).
 4. Karten mit Kerbe sind antippbar: Ein Tipp zeigt die Bahn auf der Karte (Game Feel, „Liste → Karte“). Ein Tipp auf die Kerbe öffnet die Karten dieser Linie im Sheet (Game Feel, „Tipp auf die Kerbe“). Karten ohne Kerbe (Kaikauf, Rest, „nicht ermittelt“) reagieren nicht. Kein Tipp ist ein Befehl, keiner hat einen Ton (Visual/Audio).
+5. Im Sheet der Kerbe steht unter der Karte der Knopf „Zur Linie“ (Entscheidung des Nutzers 2026-12-22: Die Kerbe kann eine kurze Linie ganz verdecken und gewinnt den Tipp). Er öffnet das Linien-Panel (Entscheidungs-Oberfläche Regel 17). Er steht nur, wenn der Eingriff genau eine Linie zum Ziel hat (Takt, Schiffszahl, neue Linie) und diese Linie noch besteht. Zeigt das Sheet mehrere Karten derselben Linie, steht er einmal, unter der letzten. Rückkehr-Ansicht und Logbuch haben den Knopf nicht.
 
 **Stufen- und Vergleichswörter**
 
