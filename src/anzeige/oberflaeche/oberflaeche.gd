@@ -439,6 +439,11 @@ func _panel_wahl_abgleichen() -> void:
 			g.prognose_text_setzen(_grundsaetze.prognose_inhalt(sicht, _panel_zeile,
 					int(_zeit_ms.call()) - g.gewaehlt_ms()).text)
 		_panel_wahl_melden(_grundsaetze.prognose_wahl(sicht, _heimathafen_aus(_snapshot)))
+	elif _inhalt_knoten is EoNachSchiffskaufKnoten:
+		if _panel_zeile != null:
+			(_inhalt_knoten as EoNachSchiffskaufKnoten).prognose_text_setzen(
+					_investieren.prognose_inhalt(sicht, _panel_zeile, int(_zeit_ms.call())).text)
+		_panel_wahl_melden(_investieren.prognose_wahl(sicht))
 
 
 # Meldet [param wahl] `[art, kennung, stufe_idx]` an die Karte, wenn sie sich von der zuletzt gemeldeten unterscheidet.
@@ -643,6 +648,7 @@ func investieren_quellen_setzen(quellen: InvestierenBlatt.Quellen, texte: Callab
 	var ruf: Callable = Hafenwahl.karten_ruf_zu(_karte)
 	var w: InvestierenBlatt.Wurzel = InvestierenBlatt.Wurzel.aus_oberflaeche(self)
 	w.ersetzen = ebene_ersetzen
+	w.linienfilter = _karte.linienfilter
 	_investieren = InvestierenBlatt.new(w, quellen, Hafenwahl.new(ruf, texte, brennpunkt_hafen),
 			PrognoseSteuerung.new(_prognose, 1))
 
@@ -1010,6 +1016,8 @@ func _unterablauf_beenden(sheet: Sheet) -> void:
 
 # Meldet die Oberkante an die Karte (Regel 20), stellt Sheet und Leiste (Regel 2) und sendet den Wechsel.
 func _melden(oberkante: float) -> void:
+	if _investieren != null:
+		_investieren.stapel_geaendert(_stapel.ebenen())
 	_wege_aufraeumen()
 	var offen: bool = not _stapel.leer()
 	if _folge_sheet != null and (not offen or not is_same(_stapel.ebenen()[0], _folge_sheet)):
@@ -1325,13 +1333,33 @@ func _inhalt_abgleichen() -> void:
 		INVESTIEREN:
 			# Story 023 Teil F: Liste, Hafenwahl-Knöpfe und Kaufstreifen des Investieren-Blatts.
 			if _investieren != null and is_same(oben, _investieren.sheet()):
-				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse)
+				var ik := EoInvestierenBlattKnoten.new(_investieren, _zeit_ms, _texte, _masse, _ek_werte)
 				_sheet.add_child(ik)
 				_inhalt_knoten = ik
+				ik.gezeichnet.connect(_platz_setzen)
+		NACH_SCHIFFSKAUF:
+			if _investieren != null and is_same(oben, _investieren.nach_schiffskauf()) and _zeile_werte != null:
+				_nach_schiffskauf_bauen(oben)
+
+
+# Knoten und Maße von „Nach dem Schiffskauf“ (UX `investieren.md`, Layout Zones): ein Feld, Knopfzeile, mindestens ein
+# Linien-Eintrag. Wie beim Brennpunkt-Sheet ist K10 (`zeile_h` 80 auf schmalen Bildern) noch nicht umgesetzt.
+func _nach_schiffskauf_bauen(oben: Sheet) -> void:
+	oben.zeile_h = _zeile_werte.zeile_h
+	oben.mit_knopfzeile = true
+	oben.knoepfe = 2
+	oben.liste_eintraege = PackedFloat64Array()
+	for _e: Dictionary in _investieren.linien():
+		oben.liste_eintraege.append(_zeile_werte.zeile_h)
+	if _karte != null:
+		_karte.sheet_oberkante(_stapel.oberkante())
+	var k := EoNachSchiffskaufKnoten.new(_investieren, _zeit_ms, _texte, _masse.knopf_h, _zeile_werte.zeile_h, _ek_werte)
+	_sheet.add_child(k)
+	_inhalt_knoten = k
 
 
 # Gibt dem scrollenden Teil des offenen Blatts seine Höhe: Das Blatt reicht höchstens bis zur unteren Grenze von
-# `sheet_oben`, die Einträge des Kontors nie über `daumen_oben` (Regel 1).
+# `sheet_oben`, die Einträge von Kontor und Investieren-Blatt nie über `daumen_oben` (Regel 1).
 func _platz_setzen() -> void:
 	var rolle: RollBereich = RollBereich.in_blatt(_inhalt_knoten) if _inhalt_knoten != null else null
 	if rolle == null or _zug.masse == null:
@@ -1339,7 +1367,7 @@ func _platz_setzen() -> void:
 	var grenzen: Vector2 = _stapel.grenzen()
 	var unten: float = _masse.rand_unten
 	rolle.scroll_deadzone = int(_masse.zug_ab)
-	rolle.deckel = grenzen.y - unten if offene_oberflaeche() == KONTOR else INF
+	rolle.deckel = grenzen.y - unten if offene_oberflaeche() in [KONTOR, INVESTIEREN] else INF
 	rolle.platz = grenzen.x - _masse.griff_h - unten
 
 

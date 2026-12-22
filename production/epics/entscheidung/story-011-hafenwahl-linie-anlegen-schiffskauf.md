@@ -106,3 +106,9 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 - Offen: erneutes Senden mit dem neuen Preis nach `preis_abweichend` (IV-6, Investitionen AC-27). Die Preise sind heute fest, der Fall tritt nicht ein.
 - Erledigt 2026-12-22: Alle Eingriffe der Oberfläche, auch „Kai kaufen“, fordern ihre Eingriffs-ID in `KommandoWeg` an (GDD Nachweis Regel 1).
 - Die offenen Punkte übernimmt [Story 031](story-031-liste-ebene-2-und-nach-dem-kauf.md).
+
+## Nachtrag 2026-12-22 (Schiffskauf im Kontor)
+- Nachgezogen: je Schiffsklasse ein Eintrag mit Preis und „fehlen N“, Hafenwahl mit einem Hafen, Streifen mit „Hafen: X · ändern ›“ und Sperre ohne Deckung (IV-2, IV-5), „Nach dem Schiffskauf“ mit Linienliste, einem Feld und Prognose-Zeile, „Maßnahme gesetzt“ und „Fertig“ (IV-10, IZ2 A), ohne eigene Linie „Neue Linie ›“ (IZ3 A).
+- Tests: `tests/integration/host/host_oberflaeche_schiffskauf_test.gd` (Kontor bis Schiff auf der Linie), `tests/unit/entscheidungs_oberflaeche/schiffskauf_knoten_test.gd`; im Web-Bau der Tipplauf-Teil `kauf`. Bild: `production/qa/evidence/eo-schiffskauf-ablauf-2026-12-22.png`.
+- Annahmen: „Nähe“ der Linien ist die kürzeste Entfernung vom Hafen des Schiffs zu einem Hafen der Linie. Wortlaute „Neuer {klasse}“ und „Frei auf Reede in {hafen} · kostet Betrieb“, weil IV-OQ-2 keinen festlegt.
+- Offen: Kopf des Blatts mit Kasse und Netzstil, Preise an „Neue Linie“, „Kai kaufen“ und „Nächste Region“, V-Kerbe am gesetzten Feld, `zeile_h` 80 auf schmalen Bildern (K10).

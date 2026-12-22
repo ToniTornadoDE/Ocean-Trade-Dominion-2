@@ -696,8 +696,28 @@ static func investieren_quellen(register: LesesichtRegister, befund: Object, tex
 		var ls: InvestitionenLesesicht = register.sicht(&"investitionen") as InvestitionenLesesicht
 		return ls.besitzer_sicht(besitzer) if ls != null else null
 	q.streifen_zu = func(kommando: Kommando) -> Bestaetigungsstreifen:
-		return _kauf_streifen(kommando, welt, texte, investitionen.call(),
+		var st: Bestaetigungsstreifen = _kauf_streifen(kommando, welt, texte, investitionen.call(),
 				register.sicht(&"wirtschaft") as WirtschaftLesesicht, besitzer, lb.liniennetz_regeldaten, bogen)
+		if st != null and kommando.art == InvestitionenKauf.ART_SCHIFF_KAUFEN:
+			var klasse: int = kommando.nutzdaten[InvestitionenKauf.NUTZ_KLASSE]
+			# IV-2: Der Streifen öffnet auch ohne Deckung, „Kaufen“ bleibt dann gesperrt; der Kern prüft beim Senden selbst.
+			st.sperre_satz = func() -> String:
+				var b: InvestitionenLesesicht.BesitzerSicht = investitionen.call()
+				if b == null or not b.kasse_bekannt or b.schiff_gedeckt(klasse):
+					return ""
+				return String(texte.call(Wirtschaft.GRUND_KASSE_REICHT_NICHT)) if texte.is_valid() \
+						else String(Wirtschaft.GRUND_KASSE_REICHT_NICHT)
+		return st
+	q.schiffe = func() -> Array[Dictionary]:
+		return _schiffsklassen(investitionen.call(), welt, texte, bogen)
+	q.schiff_kommando = func(hafen: int, klasse: int) -> Kommando:
+		var k: Kommando = Kommando.new()
+		k.besitzer = besitzer
+		k.art = InvestitionenKauf.ART_SCHIFF_KAUFEN
+		k.nutzdaten = InvestitionenKauf.schiff_nutzdaten(hafen, klasse)
+		return k
+	q.linien = func(hafen: int) -> Array[Dictionary]:
+		return _linien_fuer_schiff(register, welt, texte, besitzer, hafen)
 	q.schiffszahl_zu = func(kauf: Kommando) -> Dictionary:
 		return _schiffszahl_zaehler(kauf, register, besitzer)
 	var haefen_max: int = lb.liniennetz_regeldaten.haefen_je_linie_max() if lb.liniennetz_regeldaten != null \
@@ -743,6 +763,51 @@ static func _takt_stufen(lb: LadeBefund, haefen: PackedInt64Array) -> Array[Dict
 		var i: int = aus.size()
 		@warning_ignore("integer_division")
 		aus.append({"h": takt_s / SEKUNDEN_JE_STUNDE, "bedarf": bedarf[i] if i < bedarf.size() else SchiffeBedarf.KEINE})
+	return aus
+
+
+# Schiffsklassen des Investieren-Blatts aus [param sicht], aufsteigend nach Kennung: `klasse`, `name`, `preis` und `fehlt`
+# (Preis minus Kasse als Anzeigetext, leer bei Deckung oder unbekannter Kasse). Leer ohne Sicht.
+static func _schiffsklassen(sicht: InvestitionenLesesicht.BesitzerSicht, welt: WeltLeser, texte: Callable,
+		bogen: Abrechnungsbogen.Werte) -> Array[Dictionary]:
+	var aus: Array[Dictionary] = []
+	if sicht == null:
+		return aus
+	var klassen: Array[int] = sicht.preis_schiff.keys()
+	klassen.sort()
+	for klasse: int in klassen:
+		var preis: int = sicht.preis_schiff[klasse]
+		var fehlt: bool = sicht.kasse_bekannt and not sicht.schiff_gedeckt(klasse)
+		aus.append({"klasse": klasse, "name": _name(welt, texte, WeltLeser.ART_KLASSE, klasse),
+				"preis": _betrag(preis, bogen), "fehlt": _betrag(preis - sicht.kasse, bogen) if fehlt else ""})
+	return aus
+
+
+# Eigene Linien für ein Schiff in [param hafen] (UX-Spec `investieren.md`, NS A): größter Fehlbedarf zuerst, dann nach
+# Nähe (kürzeste Distanz von [param hafen] zu einem Hafen der Linie, 0 für eine Linie mit diesem Hafen), dann Kennung.
+static func _linien_fuer_schiff(register: LesesichtRegister, welt: WeltLeser, texte: Callable, besitzer: int,
+		hafen: int) -> Array[Dictionary]:
+	var aus: Array[Dictionary] = []
+	var netz: LiniennetzLesesicht = register.sicht(&"liniennetz") as LiniennetzLesesicht
+	var schiffe: SchiffeLesesicht = register.sicht(&"schiffe") as SchiffeLesesicht
+	if netz == null or schiffe == null:
+		return aus
+	for ls: LiniennetzLesesicht.LinienSicht in netz.linien():
+		if ls.besitzer != besitzer or ls.status != Linie.Status.AKTIV:
+			continue
+		var zahl: int = schiffe.schiffe_zugeteilt(ls.quelle)
+		var weit: int = 0 if ls.haefen.has(hafen) else -1
+		for h: int in ls.haefen:
+			if weit != 0 and welt.hat_distanz(hafen, h):
+				weit = welt.distanz(hafen, h) if weit < 0 else mini(weit, welt.distanz(hafen, h))
+		aus.append({"linie": ls.quelle, "name": _linien_name(ls, welt, texte), "schiffe": zahl,
+				"bedarf": ls.schiffe_bedarf, "fehlt": maxi(ls.schiffe_bedarf - zahl, 0), "weit": weit})
+	aus.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if a["fehlt"] != b["fehlt"]:
+			return a["fehlt"] > b["fehlt"]
+		if a["weit"] != b["weit"]:
+			return b["weit"] < 0 or (a["weit"] >= 0 and a["weit"] < b["weit"])
+		return a["linie"] < b["linie"])
 	return aus
 
 
@@ -810,10 +875,14 @@ static func _kauf_streifen(kommando: Kommando, welt: WeltLeser, texte: Callable,
 				z.append(preis_zeile.call(sicht.preis_naechste_region))
 			z.append(t.call(&"eo_inv_nicht_rueckbaubar"))
 		InvestitionenKauf.ART_SCHIFF_KAUFEN:
-			z.append(t.call(&"eo_inv_schiff_titel"))
 			var klasse: int = kommando.nutzdaten.get(InvestitionenKauf.NUTZ_KLASSE, 0)
+			var ort: Dictionary = {"hafen": _name(welt, texte, WeltLeser.ART_HAFEN,
+					int(kommando.nutzdaten.get(InvestitionenKauf.NUTZ_HAFEN, 0)))}
+			st.eintrag_text = t.call(&"eo_inv_hafen_aendern", ort)
+			z.append(t.call(&"eo_inv_schiff_titel", {"klasse": _name(welt, texte, WeltLeser.ART_KLASSE, klasse)}))
 			if sicht != null and sicht.preis_schiff.has(klasse):
 				z.append(preis_zeile.call(int(sicht.preis_schiff[klasse])))
+			z.append(t.call(&"eo_inv_schiff_reede", ort))
 		_:
 			return null
 	st.zeilen = z

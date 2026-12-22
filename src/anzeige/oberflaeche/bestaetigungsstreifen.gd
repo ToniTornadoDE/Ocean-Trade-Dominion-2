@@ -78,6 +78,9 @@ var eintrag_h: float = 0.0
 var ausfuehren_text: String = ""
 ## Text des linken Knopfs („Abbrechen“).
 var abbrechen_text: String = ""
+## `func() -> String`: Satz, solange der Kauf schon vor dem Senden nicht geht (Kasse deckt den Preis nicht, `investieren.md`
+## IV-2); sperrt den Ausführen-Knopf und steht als Grund. Leer oder ungültig: keine Sperre.
+var sperre_satz: Callable = Callable()
 ## Meldet die geänderte Sheet-Höhe (`func() -> void`); die Wurzel reicht dann `sheet_oben` an die Karte (Regel 20,
 ## TR-oberflaeche-006). Ohne gültigen Callable meldet der Streifen nichts.
 var hoehe_gemeldet: Callable = Callable()
@@ -135,7 +138,7 @@ func knopf() -> KommandoWeg.Knopf:
 		return KommandoWeg.Knopf.GESPERRT
 	if _weg != null and _weg.wartet():
 		return _weg.knopf()
-	if not _grund.is_empty() or (kommando != null and _weg != null and not _weg.senden_frei()):
+	if not grund().is_empty() or (kommando != null and _weg != null and not _weg.senden_frei()):
 		return KommandoWeg.Knopf.GESPERRT
 	return KommandoWeg.Knopf.FREI
 
@@ -155,8 +158,11 @@ func stil() -> Stil:
 	return Stil.UMRISS if ARTEN_UMRISS.has(art) else Stil.PRIMAER
 
 
-## Grund des besitzenden Systems nach einer Ablehnung (Edge Case Kasse geändert); leer ohne.
+## Grund des besitzenden Systems nach einer Ablehnung (Edge Case Kasse geändert), sonst der Satz aus
+## [member sperre_satz]; leer ohne.
 func grund() -> String:
+	if _grund.is_empty() and sperre_satz.is_valid():
+		return String(sperre_satz.call())
 	return _grund
 
 

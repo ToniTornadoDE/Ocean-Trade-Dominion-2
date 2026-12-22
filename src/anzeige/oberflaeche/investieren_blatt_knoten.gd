@@ -1,6 +1,6 @@
 ## Zeichenknoten des Investieren-Blatts (EO Story 023 Teil F; Story 011; UX-Spec `design/ux/investieren.md`
 ## Wireframe „Investieren-Blatt“ und „Bestätigungsstreifen (Kauf)“). Einfacher Knoten nach dem Muster von
-## [EoBrennpunktSheetKnoten]: zeichnet die Liste („Neue Linie“, „Kai kaufen“, „Nächste Region“), in der Hafenwahl
+## [EoBrennpunktSheetKnoten]: zeichnet die Liste (je Schiffsklasse ein Eintrag, „Neue Linie“, „Kai kaufen“, „Nächste Region“), in der Hafenwahl
 ## „Abbrechen“ und „Weiter“, bei „Neue Linie“ dazu Kopf und Takt-Schritt, und bei offenem Streifen dessen Zeilen mit „Abbrechen“ und „Kaufen“.
 ## Der Knoten hält keinen Spielzustand; jede Wahl geht an das [InvestierenBlatt], gesendet wird nur über den Streifen.
 class_name EoInvestierenBlattKnoten
@@ -26,6 +26,12 @@ const T_TAKT_FREI_EINS: StringName = &"eo_inv_takt_frei_eins"
 const T_TAKT_FEHLT: StringName = &"eo_inv_takt_fehlt"
 const T_PREIS_FEST: StringName = &"eo_inv_preis_fest"
 
+const T_SCHIFF_PREIS: StringName = &"eo_inv_schiff_preis"
+const T_FEHLEN: StringName = &"eo_inv_fehlen"
+
+## Der Knoten hat seine Ansicht neu aufgebaut; die Wurzel gibt dem scrollenden Teil dann wieder seine Höhe.
+signal gezeichnet
+
 var _blatt: InvestierenBlatt
 var _zeit_ms: Callable
 var _texte: Callable
@@ -33,6 +39,10 @@ var _masse: OberflaecheMasse
 ## Knöpfe der zuletzt gezeichneten Ansicht nach Textschlüssel (für Tests und Bedienung).
 var _knoepfe: Dictionary[StringName, Button] = {}
 var _stufen: Array[Button] = []
+## Einträge der Liste je Schiffsklasse.
+var _schiffe: Dictionary[int, EoZweiZeilenEintrag] = {}
+var _hafen_eintrag: Button = null
+var _werte: ErgebniskarteWerte
 # Streifen, dessen Änderungen der Knoten hört, und die Zeile für den Grund einer Ablehnung.
 var _streifen: Bestaetigungsstreifen = null
 var _grund_zeile: Label = null
@@ -40,8 +50,10 @@ var _grund_zeile: Label = null
 
 ## [param zeit_ms] `func() -> int` für [method Bestaetigungsstreifen.ausfuehren]; [param texte] löst Schlüssel auf.
 ## [param masse] gibt Listeneinträgen `eintrag_h` und Knöpfen der Knopfzeile `knopf_h` als Mindesthöhe; ohne Maße
-## (`null`) bleibt die Höhe beim Inhalt.
-func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable, masse: OberflaecheMasse = null) -> void:
+## (`null`) bleibt die Höhe beim Inhalt. [param werte] gibt Unterzeilen Größe und Farbe (optional).
+func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable, masse: OberflaecheMasse = null,
+		werte: ErgebniskarteWerte = null) -> void:
+	_werte = werte
 	_blatt = blatt
 	_masse = masse
 	_zeit_ms = zeit_ms
@@ -54,15 +66,28 @@ func _init(blatt: InvestierenBlatt, zeit_ms: Callable, texte: Callable, masse: O
 
 ## Zeichnet den aktuellen Zustand des Blatts neu.
 func zeichnen() -> void:
+	_neu_zeichnen()
+	gezeichnet.emit()
+
+
+func _neu_zeichnen() -> void:
 	for kind: Node in get_children():
 		remove_child(kind)
 		kind.queue_free()
 	_knoepfe.clear()
 	_stufen.clear()
+	_schiffe.clear()
+	_hafen_eintrag = null
 	_grund_zeile = null
 	var st: Bestaetigungsstreifen = _blatt.streifen()
 	_streifen_hoeren(st)
 	if st != null:
+		if st.hat_eintrag():
+			_hafen_eintrag = Button.new()
+			_hafen_eintrag.text = st.eintrag_text
+			_hafen_eintrag.custom_minimum_size.y = _eintrag_h()
+			_hafen_eintrag.pressed.connect(_blatt.hafen_aendern)
+			add_child(_hafen_eintrag)
 		_grund_zeile = _label("")
 		for zeile: String in st.text_zeilen():
 			_label(zeile)
@@ -92,16 +117,41 @@ func zeichnen() -> void:
 		return
 	if _blatt.satz() != "":
 		_label(_blatt.satz())
-	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, self, _eintrag_h())
-	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, self, _eintrag_h())
-	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, self, _eintrag_h())
+	# Reihenfolge Schiffe, Linien, Kais, Regionen (Investitionen und Netzstile, UI-1); was nicht passt, scrollt.
+	var rolle := RollBereich.new()
+	add_child(rolle)
+	for s: Dictionary in _blatt.schiffe():
+		var b := EoZweiZeilenEintrag.new(_eintrag_h(), _werte)
+		b.pressed.connect(_blatt.schiff_tippen.bind(int(s["klasse"])))
+		rolle.inhalt().add_child(b)
+		_schiffe[int(s["klasse"])] = b
+	_schiffe_abgleichen()
+	_knopf(T_NEUE_LINIE, "", _blatt.neue_linie_tippen, rolle.inhalt(), _eintrag_h())
+	_knopf(T_KAI_KAUFEN, "", _blatt.kai_eintrag_tippen, rolle.inhalt(), _eintrag_h())
+	var r: Button = _knopf(T_NAECHSTE_REGION, "", _blatt.region_eintrag_tippen, rolle.inhalt(), _eintrag_h())
 	var e: Dictionary = _blatt.eintraege()
 	r.disabled = e.is_empty() or int(e.get("region", 0)) == 0
 
 
-## Je Bild: gleicht den Kaufknopf mit der Eingabesperre ab, die sich ohne Signal des Streifens ändert.
+## Je Bild: gleicht den Kaufknopf mit der Eingabesperre und die Schiffseinträge mit der Kasse ab, die sich ohne Signal
+## des Blatts ändern.
 func aktualisieren(_snapshot: Snapshot) -> void:
 	_streifen_zustand()
+	_schiffe_abgleichen()
+
+
+# Name, Preis und „fehlen N“ der stehenden Schiffseinträge (IV5).
+func _schiffe_abgleichen() -> void:
+	if _schiffe.is_empty():
+		return
+	for s: Dictionary in _blatt.schiffe():
+		var b: EoZweiZeilenEintrag = _schiffe.get(int(s["klasse"]))
+		if b == null:
+			continue
+		var fehlt: String = String(s["fehlt"])
+		var unter: String = _text(T_SCHIFF_PREIS).format({"preis": s["preis"]})
+		b.setzen(String(s["name"]), unter if fehlt.is_empty() else unter + _text(T_FEHLEN).format({"n": fehlt}),
+				not fehlt.is_empty())
 
 
 # Hört auf [param st] statt auf den bisherigen Streifen.
@@ -195,6 +245,16 @@ func _reihe() -> HBoxContainer:
 ## Knopf der Taktstufe [param index] im Schritt „Takt“; `null`, wenn er dort nicht steht.
 func stufen_knopf(index: int) -> Button:
 	return _stufen[index] if index >= 0 and index < _stufen.size() else null
+
+
+## Listeneintrag der Schiffsklasse [param klasse]; `null`, wenn die Liste nicht steht.
+func schiff_eintrag(klasse: int) -> EoZweiZeilenEintrag:
+	return _schiffe.get(klasse)
+
+
+## Eintrag „Hafen: … · ändern ›“ über dem Streifen; `null` ohne.
+func hafen_eintrag() -> Button:
+	return _hafen_eintrag
 
 
 ## Knopf zum Textschlüssel [param schluessel] der zuletzt gezeichneten Ansicht; `null`, wenn er dort nicht steht.

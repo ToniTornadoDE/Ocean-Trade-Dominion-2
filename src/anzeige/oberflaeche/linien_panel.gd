@@ -515,9 +515,13 @@ func _wahl_text(aktuell: int, pfeil: String) -> String:
 			{"aktuell": aktuell, "ziel": ziel(), "pfeil": pfeil})
 
 
-# Zeichnet den Pfeil in die Lücke PFEIL_PLATZ der Anzeige; ohne Lücke im Text ohne Wirkung.
 func _pfeil_zeichnen() -> void:
-	var a: Label = get_node_or_null(^"Feld/Zaehler/Anzeige") as Label
+	pfeil_in(get_node_or_null(^"Feld/Zaehler/Anzeige") as Label, _werte.schrift)
+
+
+## Zeichnet den Pfeil in der Farbe [param farbe] in die Lücke [constant PFEIL_PLATZ] im Text von [param a]; nur in dessen
+## `draw`. Ohne Lücke im Text ohne Wirkung.
+static func pfeil_in(a: Label, farbe: Color) -> void:
 	var von: int = a.text.find(PFEIL_PLATZ) if a != null else -1
 	if von < 0:
 		return
@@ -525,9 +529,9 @@ func _pfeil_zeichnen() -> void:
 	var rand: float = platz.size.x * PFEIL_RAND_ANTEIL
 	var spitze: Vector2 = Vector2(platz.end.x - rand, platz.get_center().y)
 	var arm: float = platz.size.x * PFEIL_ARM_ANTEIL
-	a.draw_line(Vector2(platz.position.x + rand, spitze.y), spitze, _werte.schrift, PFEIL_STRICH, true)
+	a.draw_line(Vector2(platz.position.x + rand, spitze.y), spitze, farbe, PFEIL_STRICH, true)
 	a.draw_polyline(PackedVector2Array([spitze + Vector2(-arm, -arm), spitze, spitze + Vector2(-arm, arm)]),
-			_werte.schrift, PFEIL_STRICH, true)
+			farbe, PFEIL_STRICH, true)
 
 
 func _knopf_beschriftung() -> String:

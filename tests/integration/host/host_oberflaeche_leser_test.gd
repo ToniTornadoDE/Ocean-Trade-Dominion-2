@@ -417,7 +417,8 @@ func test_host_oberflaeche_leser_investieren_eintraege_ohne_sicht_leer() -> void
 const STREIFEN_TEXTE: Dictionary = {
 	&"eo_inv_kai_titel": "Kai in {hafen}", &"eo_inv_preis": "Preis {preis}", &"eo_inv_kai_zahl": "Danach {n} Kais",
 	&"eo_inv_nicht_rueckbaubar": "Nicht rückbaubar.", &"eo_inv_region_titel": "Region {region}",
-	&"eo_inv_schiff_titel": "Schiff kaufen", &"eo_inv_kaufen": "Kaufen", &"eo_inv_abbrechen": "Abbrechen",
+	&"eo_inv_schiff_titel": "{klasse} kaufen?",
+	&"eo_inv_schiff_reede": "Reede {hafen}", &"eo_inv_hafen_aendern": "Hafen: {hafen}", &"eo_inv_kaufen": "Kaufen", &"eo_inv_abbrechen": "Abbrechen",
 	&"eo_inv_preis_kasse": "Preis {preis} · Kasse {kasse} · danach {danach}",
 }
 const PREIS: int = 1234
@@ -462,12 +463,19 @@ func test_host_oberflaeche_leser_kauf_streifen_region_preis_nur_mit_bekanntem_pr
 	assert_array(Array(mit.zeilen)).is_equal(["Region " + name, "Preis %d" % PREIS, "Nicht rückbaubar."])
 
 
+# Titel mit Klasse, Preis und Reede wie im Wireframe „Bestätigungsstreifen (Kauf)“; keine Nachweis-Zeile (Eingriffs-ID 0).
+func _schiff_zeilen() -> Array:
+	var welt: WeltLeser = _befund.regeln.welt
+	return ["T:%s kaufen?" % welt.text_schluessel(WeltLeser.ART_KLASSE, KLASSE), "Preis %d" % PREIS,
+			"Reede T:%s" % welt.text_schluessel(WeltLeser.ART_HAFEN, HAFEN_A)]
+
+
 func test_host_oberflaeche_leser_kauf_streifen_schiff_preis_der_klasse() -> void:
-	var k: Kommando = _kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE})
+	var k: Kommando = _kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAFEN_A, KLASSE))
 	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
 	sicht.preis_schiff[KLASSE] = PREIS
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(k, _befund.regeln.welt, _streifen_texte, sicht)
-	assert_array(Array(st.zeilen)).is_equal(["Schiff kaufen", "Preis %d" % PREIS])
+	assert_array(Array(st.zeilen)).is_equal(_schiff_zeilen())
 
 
 func test_host_oberflaeche_leser_kauf_streifen_fremde_art_liefert_null() -> void:
@@ -502,7 +510,7 @@ func test_host_oberflaeche_leser_kauf_streifen_schiff_und_region_mit_kasse_danac
 	var w: WirtschaftLesesicht = _wirtschaft_mit_kasse(KASSE)
 	var welt: WeltLeser = _befund.regeln.welt
 	var schiff: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
-			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), welt, _streifen_texte,
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAFEN_A, KLASSE)), welt, _streifen_texte,
 			sicht, w, SPIELER)
 	var region: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
 			_kauf(Investitionen.ART_REGION_ERSCHLIESSEN, {Investitionen.NUTZ_REGION: welt.regionen()[0]}), welt,
@@ -516,7 +524,7 @@ func test_host_oberflaeche_leser_kauf_streifen_kasse_danach_darf_negativ_sein() 
 	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
 	sicht.preis_schiff[KLASSE] = PREIS
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
-			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), _befund.regeln.welt,
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAFEN_A, KLASSE)), _befund.regeln.welt,
 			_streifen_texte, sicht, _wirtschaft_mit_kasse(0), SPIELER)
 	assert_str(st.zeilen[1]).is_equal("Preis %d · Kasse 0 · danach %d" % [PREIS, -PREIS])
 
@@ -525,11 +533,45 @@ func test_host_oberflaeche_leser_kauf_streifen_ohne_konto_nur_preis() -> void:
 	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
 	sicht.preis_schiff[KLASSE] = PREIS
 	var st: Bestaetigungsstreifen = HostOberflaeche._kauf_streifen(
-			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, {InvestitionenKauf.NUTZ_KLASSE: KLASSE}), _befund.regeln.welt,
+			_kauf(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAFEN_A, KLASSE)), _befund.regeln.welt,
 			_streifen_texte, sicht, _wirtschaft_mit_kasse(KASSE), SPIELER + 1)
-	assert_array(Array(st.zeilen)).is_equal(["Schiff kaufen", "Preis %d" % PREIS])
+	assert_array(Array(st.zeilen)).is_equal(_schiff_zeilen())
 
 
 func test_host_oberflaeche_leser_kauf_streifen_texte_datei_hat_kasse_danach() -> void:
 	var t: Variant = HostOberflaeche.texte_aus(FileAccess.get_file_as_string(HostOberflaeche.PFAD_TEXTE))
 	assert_bool(t is Dictionary and (t as Dictionary).has("eo_inv_preis_kasse")).is_true()
+
+
+# Schiffskauf (UX `investieren.md`, NS A und IV-2) -------------------------------------------------------------------
+
+func test_host_oberflaeche_leser_schiffsklassen_mit_preis_und_fehlbetrag() -> void:
+	var sicht: InvestitionenLesesicht.BesitzerSicht = InvestitionenLesesicht.BesitzerSicht.new()
+	sicht.preis_schiff = {2: KASSE + 7, KLASSE: PREIS}
+	sicht.gedeckt_schiff = {2: false, KLASSE: true}
+	sicht.kasse = KASSE
+	sicht.kasse_bekannt = true
+	var liste: Array[Dictionary] = HostOberflaeche._schiffsklassen(sicht, _befund.regeln.welt, _texte, null)
+	assert_int(liste.size()).is_equal(2)
+	assert_int(liste[0]["klasse"]).is_equal(KLASSE)
+	assert_str(liste[0]["name"]).is_equal("T:klasse.kuestenfrachter")
+	assert_str(liste[0]["preis"]).is_equal(str(PREIS))
+	assert_str(liste[0]["fehlt"]).is_empty()
+	assert_str(liste[1]["fehlt"]).is_equal("7")
+
+
+func test_host_oberflaeche_leser_linien_fuer_schiff_fehlbedarf_zuerst_dann_naehe() -> void:
+	# Arrange: 1 hat 2 von 3 Schiffen; 2 und 3 fehlt keins, nur 3 hat den Hafen; 4 fehlen 2.
+	var netz: LiniennetzLesesicht = _register.sichten[&"liniennetz"]
+	for quelle: int in [2, 3, 4]:
+		netz._linien[quelle] = _linie_sicht(quelle, SPIELER)
+	netz._linien[2].haefen = [3, 4] as Array[int]
+	netz._linien[2].schiffe_bedarf = 0
+	netz._linien[3].schiffe_bedarf = 0
+	netz._linien[4].schiffe_bedarf = 2
+	# Act
+	var liste: Array[Dictionary] = HostOberflaeche.investieren_quellen(_register, _befund, _texte).linien.call(HAFEN_A)
+	# Assert: ohne die fremde Linie
+	assert_array(liste.map(func(e: Dictionary) -> int: return e["linie"])).is_equal([4, 1, 3, 2])
+	assert_int(liste[1]["schiffe"]).is_equal(2)
+	assert_int(liste[1]["bedarf"]).is_equal(BEDARF)

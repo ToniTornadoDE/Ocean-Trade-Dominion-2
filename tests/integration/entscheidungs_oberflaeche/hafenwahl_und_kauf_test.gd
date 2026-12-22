@@ -18,6 +18,7 @@ const BM_R: int = 50
 const BM_LINIE: int = 51
 const HAEFEN_MIN: int = 2
 const HAEFEN_MAX: int = 4
+const LINIE: int = 21
 const SCHIFFE: int = 3
 const SCHIFFE_MAX: int = 8
 const JETZT_MS: int = 1000
@@ -87,6 +88,8 @@ func _quellen() -> InvestierenBlatt.Quellen:
 	q.schiffszahl_zu = func(_k: Kommando) -> Dictionary:
 		return {"aktuell": SCHIFFE, "min": 1, "max": SCHIFFE_MAX, "kommando_zu": func(z: int) -> Kommando:
 			return _kommando(SchiffeApi.ART_SCHIFFSZAHL_SETZEN, {"zahl": z})}
+	q.linien = func(_h: int) -> Array[Dictionary]:
+		return [{"linie": LINIE, "name": "Nord", "schiffe": SCHIFFE, "bedarf": -1}] as Array[Dictionary]
 	q.grund_text = func(g: StringName) -> String: return TEXTE.get(g, String(g))
 	return q
 
@@ -272,7 +275,7 @@ func test_ac34_schiffszahl_wahl_ist_genau_ein_kandidat_der_prognose() -> void:
 	_blatt.oeffnen()
 	_blatt.kauf_oeffnen(_kommando(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAMBURG, 0)))
 	_blatt.sheet().streifen.ausfuehren(JETZT_MS)
-	assert_bool(_blatt.schiffszahl_tippen(1)).is_true()
+	assert_bool(_blatt.linie_tippen(LINIE, JETZT_MS)).is_true()
 	var letzte: Array = _prognose.anforderungen[-1]
 	var kandidaten: Array = letzte[1]
 	assert_int(kandidaten.size()).is_equal(1)
@@ -285,7 +288,7 @@ func test_ac34_spaeter_schliesst_ohne_kommando() -> void:
 	_blatt.oeffnen()
 	_blatt.kauf_oeffnen(_kommando(InvestitionenKauf.ART_SCHIFF_KAUFEN, InvestitionenKauf.schiff_nutzdaten(HAMBURG, 0)))
 	_blatt.sheet().streifen.ausfuehren(JETZT_MS)
-	_blatt.schiffszahl_tippen(1)
+	_blatt.linie_tippen(LINIE, JETZT_MS)
 	var gesendet: int = _kern.gesendet.size()
 	_blatt.spaeter()
 	assert_int(_kern.gesendet.size()).is_equal(gesendet)
