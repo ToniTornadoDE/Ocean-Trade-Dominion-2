@@ -84,6 +84,12 @@ Messungen im Web-Build auf dem iPhone 18 Pro im Safari-Tab: Bildrate im Leerlauf
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Fix host/027 AC-3)**: Die Messszene rief `MessbauSteuerung.zeichnen_erzwingen` für den Fall `ac62`;
+der Scan von host/027 AC-3 erlaubt den Seam-Namen nur in `messbau_steuerung.gd` und `karte_seams.gd` (ADR-0003 §1) und
+wurde rot. Die Szene bietet `ac62` nicht mehr an (Fälle `platzwahl`, `ac33`); der AC-62-Wert unten stammt aus dem Bau von
+cfb22f6e und ist mit der heutigen Szene nicht wiederholbar. Ob eine Messszene das Zeichnen über die Steuerung erzwingen
+darf (Erweiterung der Scan-Ausnahme), entscheidet die Host-Session bzw. ADR-0003.
+
 **Nachtrag 2026-12-22 (Messbau, Weg c)**: Neue Messszene `src/host/messbau/messbau_karte_szene.gd` (+ `.tscn`), gewählt
 von `MessbauStart` über `?szene=karte`: echter Host-Start, Karte aus Produktionsdaten, AC-62 über `MessbauSteuerung`;
 nichts aus `tests/`. Neu `Karte.platzwahl_eingaben()` (nur Lesen, für OQ-1). Messbau-Werte **getrennt** in

@@ -1,25 +1,21 @@
-## Messszene der Karte im Messbau (Story karte/023; KN AC-33, KN OQ-1, Schiffe AC-62; ADR-0003 §1, ADR-0008 §7).
+## Messszene der Karte im Messbau (Story karte/023; KN AC-33, KN OQ-1; ADR-0003 §1, ADR-0008 §7).
 ## Startet den Host wie im Spiel: Die Karte entsteht aus den Produktionsdaten (Weltdaten, Darstellungswerte
 ## `assets/data/darstellung/karte.json`, Startwelt des Kerns), ohne Fakes und ohne Fixture. Erreichbar im
-## Messbau-Export über `?szene=karte&fall=<fall>`, optional `&dauer=<s>` (Vorgabe 60) und `&laeufe=<n>` (Vorgabe 5).
+## Messbau-Export über `?szene=karte&fall=<fall>`, optional `&dauer=<s>` (Vorgabe 60).
 ## Fälle:
 ## [br]- `platzwahl`: Dauer von 10 ganzen Platzwahl-Läufen über die Häfen der Startwelt (OQ-1).
 ## [br]- `ac33`: Zeichen-Anforderungen je Sekunde im Leerlauf und beim Ziehen in der Nahsicht (je `dauer` s).
-## [br]- `ac62`: erzwungenes Zeichnen über [MessbauSteuerung] (einziger Aufrufer des Seams), ein Warmlauf und `laeufe`
-##   Läufe mit und ohne Heckwelle (ohne: reduzierte Bewegung); gezählt werden Bilder, Intervalle ab 33 ms und
-##   Draw-Calls je Bild (Median).
-## Die Szene meldet Beobachtungen, kein Urteil (die Schwellen von AC-62 setzen 150 eigene fahrende Rümpfe voraus; die
-## Startwelt hat weniger, die Zahl steht im Bericht). Ausgabe als Konsolenzeile `MESSBAU_KARTE {json}` und im Bild.
-## Nur im Messbau sinnvoll; ohne Tag `messbau` gibt es keine Steuerung, und `ac62` meldet `steuerung=false`.
+## Schiffe AC-62 bietet die Szene nicht an: Es braucht erzwungenes Zeichnen, und den Seam nennen nach ADR-0003 §1 nur
+## [MessbauSteuerung] und [KarteSeams] (host/027 AC-3); außerdem hat die Startwelt keine 150 fahrenden Rümpfe. Die Szene
+## meldet Beobachtungen, kein Urteil. Ausgabe als Konsolenzeile `MESSBAU_KARTE {json}` und im Bild.
 extends Control
 
 ## Der Host, das Spiel.
 const HOST_SZENE: String = "res://src/host/host.tscn"
-## Grenze eines langsamen Bildintervalls in ms (Schiffe AC-62).
-const LANGSAM_MS: float = 33.0
-## Vorgaben der Messdauer je Lauf in s und der Läufe je Bedingung (Schiffe AC-62).
+## Vorgabe der Messdauer je Lauf in s.
 const DAUER_S: int = 60
-const LAEUFE: int = 5
+## Fälle der Szene (Parameter `fall`).
+const FAELLE: Array[String] = ["platzwahl", "ac33"]
 ## Läufe der Platzwahl (OQ-1).
 const PLATZWAHL_LAEUFE: int = 10
 
@@ -58,19 +54,6 @@ static func zahl(suche: String, name: String, vorgabe: int) -> int:
 	return int(t) if t.is_valid_int() and int(t) > 0 else vorgabe
 
 
-## Beobachtung eines Laufs aus den Bildintervallen [param intervalle_ms] und den Draw-Calls je Bild [param calls]:
-## Bilder, Intervalle ab [constant LANGSAM_MS] ms, Median der Draw-Calls.
-static func lauf_bericht(intervalle_ms: Array[float], calls: Array[int]) -> Dictionary:
-	var langsam: int = 0
-	for i: float in intervalle_ms:
-		if i >= LANGSAM_MS:
-			langsam += 1
-	var c: Array[float] = []
-	for x: int in calls:
-		c.append(float(x))
-	return {"bilder": intervalle_ms.size(), "langsam": langsam, "draw_calls_median": median(c)}
-
-
 ## Median von [param werte]; 0 bei leerer Liste.
 static func median(werte: Array[float]) -> float:
 	if werte.is_empty():
@@ -102,7 +85,6 @@ static func ruempfe_zaehlen(karte: Karte) -> Dictionary:
 func _messen(host: Host, suche: String) -> void:
 	var fall: String = parameter(suche, "fall")
 	var dauer_s: int = zahl(suche, "dauer", DAUER_S)
-	var laeufe: int = zahl(suche, "laeufe", LAEUFE)
 	var baum: SceneTree = get_tree()
 	_anzeige.text = "Messbau Karte %s: Start ..." % fall
 	await baum.create_timer(2.0).timeout
@@ -152,32 +134,8 @@ func _messen(host: Host, suche: String) -> void:
 			los.canceled = true
 			get_viewport().push_input(los)
 			b["bildrate_milli_formel"] = karte.bildrate_milli()
-		"ac62":
-			b["steuerung"] = e.messbau_steuerung != null
-			if e.messbau_steuerung == null:
-				_melden(b)
-				return
-			e.messbau_steuerung.zeichnen_erzwingen(true)
-			var mit: Array[Dictionary] = []
-			var ohne: Array[Dictionary] = []
-			for welle: bool in [true, false]:
-				karte.bewegung_reduziert_setzen(not welle)
-				for n: int in laeufe + 1:
-					_anzeige.text = "Messbau Karte ac62: %s Welle, %s (%d s)" % ["mit" if welle else "ohne",
-							"Warmlauf" if n == 0 else "Lauf %d/%d" % [n, laeufe], dauer_s]
-					var l: Dictionary = await _lauf62(baum, dauer_s)
-					l["lauf"] = n
-					l["welle"] = welle
-					l["bild"] = ruempfe_zaehlen(karte)
-					l["wellen_aufrufe"] = karte.wellen_aufrufe()
-					if n > 0:
-						(mit if welle else ohne).append(l)
-						print("MESSBAU_KARTE_LAUF ", JSON.stringify(l))
-			karte.bewegung_reduziert_setzen(false)
-			e.messbau_steuerung.zeichnen_erzwingen(false)
-			b["ac62"] = {"mit": mit, "ohne": ohne}
 		_:
-			b["fehler"] = "unbekannter Fall (platzwahl, ac33, ac62)"
+			b["fehler"] = "unbekannter Fall (%s)" % ", ".join(FAELLE)
 	_melden(b)
 
 
@@ -197,19 +155,3 @@ static func _karte_fps(karte: Karte, baum: SceneTree, dauer_s: int, je_bild: Cal
 		await baum.process_frame
 	var ms: float = float(Time.get_ticks_msec() - t0)
 	return snappedf(float(karte.zeichen_anforderungen() - a0) * 1000.0 / ms, 0.01) if ms > 0.0 else 0.0
-
-
-# Ein Lauf von AC-62: Bildintervalle und Draw-Calls je Bild über [param dauer_s].
-static func _lauf62(baum: SceneTree, dauer_s: int) -> Dictionary:
-	var intervalle: Array[float] = []
-	var calls: Array[int] = []
-	await baum.process_frame
-	var t0: int = Time.get_ticks_usec()
-	var vorher: int = t0
-	while Time.get_ticks_usec() - t0 < dauer_s * 1000000:
-		await baum.process_frame
-		var jetzt: int = Time.get_ticks_usec()
-		intervalle.append(float(jetzt - vorher) / 1000.0)
-		vorher = jetzt
-		calls.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
-	return lauf_bericht(intervalle, calls)

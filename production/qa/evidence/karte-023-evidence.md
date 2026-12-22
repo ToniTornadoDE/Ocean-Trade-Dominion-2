@@ -71,7 +71,9 @@ Urteil. Aufruf `?szene=karte&fall=platzwahl|ac33|ac62`, optional `&dauer=<s>`, `
 | AC-33 Ziehen | 0,0 FPS, ungültig | Das Blatt „App installieren“ liegt beim Start über der Karte; das eingespeiste Ziehen erreicht sie nicht |
 | AC-62 (10 s, 1 Lauf) | mit 327 Bildern, ohne 323; Draw-Calls 40 / 40 | 0 fahrende Rümpfe, also keine Heckwelle: Bedingung (150 Rümpfe) mit Produktionsdaten nicht herstellbar |
 
-Bilder: `karte-023/messbau-karte-platzwahl.png`, `karte-023/messbau-karte-ac62.png`. Folgerung: Für AC-62 und das Ziehen
+Bilder: `karte-023/messbau-karte-platzwahl.png`, `karte-023/messbau-karte-ac62.png`. **Nachtrag (Fix host/027 AC-3):** Die
+Szene bietet `ac62` nicht mehr an, weil nach ADR-0003 §1 nur `MessbauSteuerung` und `KarteSeams` den Seam
+`zeichnen_erzwingen` nennen dürfen (Scan host/027 AC-3); die AC-62-Zeile oben stammt aus dem Bau von cfb22f6e. Folgerung: Für AC-62 und das Ziehen
 von AC-33 bleibt im Messbau ein Spielstand mit vielen fahrenden Schiffen nötig. Ein eigener Seam dafür schiede nach
 ADR-0003 §1 aus (Messbau gibt nur Sonden und `zeichnen_erzwingen` frei, „keinen anderen Seam“); offen ist, ob die
 Messszene den echten Kern über seinen öffentlichen Kommandoweg treiben darf. Nicht gebaut. Die KN_S1-Szene im Testbau bleibt der Chromium-Vorwert.

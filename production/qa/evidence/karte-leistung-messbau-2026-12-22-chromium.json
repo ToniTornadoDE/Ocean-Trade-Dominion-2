@@ -43,6 +43,6 @@
    "eigene_fahrende": 0,
    "wellen_marken": 0
   },
-  "anmerkung": "Erzwungenes Zeichnen über MessbauSteuerung läuft. Die Startwelt hat keine fahrenden Rümpfe, also keine Heckwelle: Bedingung von AC-62 (150 eigene fahrende Rümpfe) im Messbau mit Produktionsdaten nicht herstellbar."
+  "anmerkung": "Erzwungenes Zeichnen über MessbauSteuerung läuft. Die Startwelt hat keine fahrenden Rümpfe, also keine Heckwelle: Bedingung von AC-62 (150 eigene fahrende Rümpfe) im Messbau mit Produktionsdaten nicht herstellbar. Gemessen mit dem Bau von cfb22f6e; seit dem Fix für host/027 AC-3 bietet die Szene ac62 nicht mehr an (Seam-Name nur in MessbauSteuerung und KarteSeams, ADR-0003 §1)."
  }
 }

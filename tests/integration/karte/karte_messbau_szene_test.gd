@@ -1,5 +1,5 @@
 ## Story karte/023, Messbau Weg (c): Die Messszene der Karte liegt unter `src/host/messbau/`, der Messbau-Start wählt sie
-## über `?szene=karte`, und ihre Auswertung meldet Beobachtungen (Bilder, langsame Intervalle, Median der Draw-Calls).
+## über `?szene=karte`, und sie meldet Beobachtungen (Median der Platzwahl-Läufe, Bildraten), ohne den Seam zu nennen.
 ## Der Lauf im Messbau-Export ist kein Headless-Test.
 extends GdUnitTestSuite
 
@@ -25,6 +25,14 @@ func test_karten_szene_nutzt_nichts_aus_tests() -> void:
 	assert_bool(quelle.contains("KarteFakes")).is_false()
 
 
+# host/027 AC-3 (ADR-0003 §1): Nur `MessbauSteuerung` und `KarteSeams` nennen den Seam des erzwungenen Zeichnens; die
+# Messszene erzwingt nichts und bietet AC-62 darum nicht an.
+func test_karten_szene_nennt_den_seam_nicht_und_bietet_ac62_nicht_an() -> void:
+	var quelle: String = FileAccess.get_file_as_string("res://src/host/messbau/messbau_karte_szene.gd")
+	assert_bool(quelle.contains("zeichnen_erzwingen")).is_false()
+	assert_array(SZENE.FAELLE).contains_exactly(["platzwahl", "ac33"])
+
+
 func test_parameter_und_zahl_lesen_die_startsuche() -> void:
 	assert_str(SZENE.parameter("?szene=karte&fall=ac62&dauer=10", "fall")).is_equal("ac62")
 	assert_str(SZENE.parameter("?szene=karte", "fall")).is_equal("")
@@ -33,11 +41,7 @@ func test_parameter_und_zahl_lesen_die_startsuche() -> void:
 	assert_int(SZENE.zahl("?dauer=0", "dauer", 60)).is_equal(60)
 
 
-func test_lauf_bericht_zaehlt_langsame_intervalle_ab_33_ms_und_den_median() -> void:
-	var intervalle: Array[float] = [16.0, 33.0, 40.0, 16.7]
-	var calls: Array[int] = [285, 284, 290, 285]
-	var b: Dictionary = SZENE.lauf_bericht(intervalle, calls)
-	assert_int(b["bilder"]).is_equal(4)
-	assert_int(b["langsam"]).is_equal(2)
-	assert_float(b["draw_calls_median"]).is_equal(285.0)
-	assert_dict(b).not_contains_keys(["urteil"])
+func test_median_der_platzwahl_laeufe() -> void:
+	var werte: Array[float] = [3.0, 1.0, 2.0, 10.0]
+	assert_float(SZENE.median(werte)).is_equal(2.5)
+	assert_float(SZENE.median([] as Array[float])).is_equal(0.0)
