@@ -83,6 +83,12 @@ Belegt, dass die Marken im Lauf fehlen und nach dem Logstreifen mit den Frachtpu
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Frage 8b, Code b723bb9a)**: Die Abfahrtsreihe liegt auf der Seite der Stundenmarken, gegenüber dem
+eigenen Bahnenband (`PlatzwahlHafen.korridor_normale` umgedreht). Für die Dichte-Stufe heißt das: Eine Bahn der eigenen Route
+hebt die Stufe nicht mehr; das Band einer anderen eigenen Route zählt nur, wenn es wirklich am Korridor liegt (Test
+`test_8b_eigene_bahn_hebt_die_stufe_nicht`). Karte-Suiten 276 Tests, Exit 0. Offen: Reihe und Stundenmarke können sich auf
+derselben Seite überdecken (siehe Story 018); Nutzerentscheidung ausstehend.
+
 **Nachtrag 2026-12-22 (Auftrag C)**: AC-37 am Knoten erfüllt. Name und Frachtpunkte weichen nach ihren Stufen aus
 (`PlatzwahlHafen._platz_suchen`, harte Sperre der Marke, geometrischer Rückfall, Rücken nach außen); Frachtplatz als Bogen
 (`EbeneFracht.platz`, `platz_huelle`; neuer Wert `fracht_zahl_stellen`); `Ergebnis.fracht_radius`, `Eingabe.fremde_marken`,

@@ -85,6 +85,20 @@ Die Karte zeichnet Rümpfe nach den Regeln von Schiffe und Reisen (Form je Zusta
 
 ## Completion Notes
 
+**Nachtrag 2026-12-22 (Frage 8b, Variante A; GDD 0221679e, Code b723bb9a)**: Die Abfahrtsreihe liegt jetzt auf der Seite der
+Stundenmarken, gegenüber dem Bahnenband der eigenen Route. `PlatzwahlHafen.korridor_normale` ist umgedreht; Platzwahl
+(`_korridor_frei`, `_stufe`) und Zeichnung (`EbeneStehend.reihe_mitte`) nutzen weiter diese eine Quelle. Das Band einer anderen
+eigenen Route am selben Hafen liegt bei der Korridorprüfung jetzt auf seiner wirklichen Seite (vorher immer links der Richtung
+ab dem Hafen). Tests zuerst: `karte_platzwahl_test.gd` neu `test_8b_korridor_beruehrt_das_eigene_bahnenband_nie` (10 Winkel,
+beide Laufrichtungen; Bahnen über `Karte.versetzt`, Marken über `EbeneHafen.stundenmarken`) und
+`test_8b_eigene_bahn_hebt_die_stufe_nicht`; AC-5-Tests und `karte_stehende_ruempfe_test.gd` auf die neue Seite gespiegelt.
+Karte-Suiten 276 Tests, Exit 0. Abstände zur Routenmitte (positiv = Bandseite): Bahnen +5,5 / +9,5 / +13,5 / +17,5 dp, Band
+außen +19; Reihe Achse −9 dp, Rumpfkörper −6 bis −12 (Küsten) und −5 bis −13 dp (Hochsee), ab 31 dp vom Kern. Belege:
+`karte-018-evidence.md`, Abschnitt Frage 8b.
+- **Offen (Nutzerentscheidung):** Reihe und Stundenmarken liegen jetzt auf derselben Seite. Eine Marke reicht bis −7,5 dp
+  (`eigene_strich`/2 + `stundenmarke_l`) und überdeckt sich mit einem Rumpf, wenn sie im Bereich der Reihe (31 bis rund 101 dp)
+  steht. Das GDD (`korridor_l`, Edge Case Bahnenband) regelt das nicht; nichts gebaut.
+
 **Nachtrag 2026-12-22 (Heckwelle in einem Draw-Call, Schiffe AC-62)**: Die Karte zeichnet alle Marken der Heckwellen eines
 Bildes mit einem Aufruf `RenderingServer.canvas_item_add_triangle_array` (neu `KarteWellen`,
 `src/anzeige/karte/karte_wellen.gd`; Karte `_wellen_zeichnen`, Lesen `wellen_aufrufe()`, `wellen_marken()`). Die Marken
