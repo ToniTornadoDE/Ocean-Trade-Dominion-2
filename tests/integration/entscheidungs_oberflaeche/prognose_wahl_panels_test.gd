@@ -22,6 +22,7 @@ var _kern: EoFakeKern
 var _karte: EoFakeKarte
 var _prognose: EoFakePrognose
 var _o: Oberflaeche
+var _jetzt_ms: int = T0_MS
 
 
 func before_test() -> void:
@@ -39,7 +40,8 @@ func before_test() -> void:
 	bild.add_child(_o)
 	_o.set_process(false)
 	_o.einrichten(_ls, _kern, _prognose, _karte, HostOberflaeche.schluessel_als_text, EoFakeLs.brennpunkte_lesen)
-	_o.zeit_quelle_setzen(func() -> int: return T0_MS)
+	_jetzt_ms = T0_MS
+	_o.zeit_quelle_setzen(func() -> int: return _jetzt_ms)
 	var schiffs_roh: String = _lesen(HostOberflaeche.PFAD_SCHIFFS_PANEL)
 	_o.karte_zweig_werte_setzen(ErgebniskarteWerte.aus_text(_lesen(HostOberflaeche.PFAD_ERGEBNISKARTE)),
 			LinienPanel.Texte.aus_text(_lesen(HostOberflaeche.PFAD_LINIEN_PANEL)), SchiffsPanel.Texte.aus_text(schiffs_roh),
@@ -153,3 +155,52 @@ func test_prognose_wahl_grundsaetze_schliessen_ruft_wahl_keine() -> void:
 	_o._process(0.0)
 	_o.schliessen()
 	assert_array(_wahl_rufe().back()).is_equal([Karte.WAHL_KEINE, -1, 0])
+
+
+# Wortlaut eines Schlüssels der Prognose-Zeile.
+func _wort(schluessel: String) -> String:
+	return PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)).texte[schluessel]
+
+
+func test_prognose_zeile_linien_panel_zeigt_stufe_der_wahl() -> void:
+	# Arrange
+	var lp: LinienPanel = _linien_panel()
+	lp.plus()
+	_sicht_liefern(STUFE)
+
+	# Act
+	_o._process(0.0)
+
+	# Assert: Stufe −2 ist „Minus · mittel“ (Wortlaut der Prognose, EO Regel 16).
+	var text: String = (_o.inhalt_knoten() as LinienPanel).prognose_text()
+	assert_str(text).starts_with(_wort(PrognoseZeile.S_MINUS) + _wort(PrognoseZeile.S_TRENNER) + _wort("prognose.stufe.mittel"))
+
+
+func test_prognose_zeile_linien_panel_vor_dem_messpunkt_erst_ab_rechnet_ab_wird_gerechnet() -> void:
+	# Arrange
+	var lp: LinienPanel = _linien_panel()
+	lp.plus()
+	var rechnet_ab: int = PrognoseZeile.Werte.aus_text(_lesen(HostOberflaeche.PFAD_PROGNOSE_ZEILE)).rechnet_ab_ms
+
+	# Act + Assert: vor rechnet_ab_ms leer, danach „wird gerechnet“.
+	_jetzt_ms = T0_MS + rechnet_ab - 1
+	_o._process(0.0)
+	assert_str((_o.inhalt_knoten() as LinienPanel).prognose_text()).is_empty()
+	_jetzt_ms = T0_MS + rechnet_ab
+	_o._process(0.0)
+	assert_str((_o.inhalt_knoten() as LinienPanel).prognose_text()).is_equal(_wort(PrognoseZeile.S_GERECHNET))
+
+
+func test_prognose_zeile_linien_panel_ohne_wahl_leer() -> void:
+	# Arrange
+	var lp: LinienPanel = _linien_panel()
+	lp.plus()
+	_sicht_liefern(STUFE)
+	_o._process(0.0)
+
+	# Act
+	lp.minus()
+	_o._process(0.0)
+
+	# Assert
+	assert_str((_o.inhalt_knoten() as LinienPanel).prognose_text()).is_empty()

@@ -143,6 +143,7 @@ var _besitzer: int
 var _d: Daten = null
 var _snapshot_id: int = -1
 var _prognose_text: String = ""
+var _anforderung_ms: int = 0
 var _uhr: Callable = Time.get_ticks_msec
 
 
@@ -270,6 +271,23 @@ func setzen(jetzt_ms: int) -> PruefErgebnis:
 	return e
 
 
+## Zeile 2 des Zählerfelds aus der Prognose-Sicht [param sicht] mit den Wörtern von [param zeile] zur Zeit
+## [param jetzt_ms] (EO Regel 14 und 16): Stufe des gewählten Zielwerts; vor dem ersten Messpunkt ab `rechnet_ab_ms`
+## seit der Wahl „wird gerechnet“. Leer ohne Prognose-Steuerung, ohne Wahl und beim Warten auf das Journal.
+func prognose_inhalt(sicht: PrognoseLesesicht, zeile: PrognoseZeile, jetzt_ms: int) -> PrognoseZeile.Inhalt:
+	if _prognose == null or zeile == null or _weg.wartet() or not gewaehlt():
+		return PrognoseZeile.Inhalt.new()
+	var k: Kommando = _weg.gewaehltes_kommando()
+	if k == null:
+		return PrognoseZeile.Inhalt.new()
+	return zeile.inhalt(_prognose.kandidat_zu(sicht, k), jetzt_ms - _anforderung_ms)
+
+
+## Der zuletzt gesetzte Text der Prognose-Zeile ([method prognose_text_setzen]).
+func prognose_text() -> String:
+	return _prognose_text
+
+
 ## Text der Prognose-Zeile im Feld (von der Oberfläche aus [PrognoseZeile] gesetzt).
 func prognose_text_setzen(text: String) -> void:
 	if text == _prognose_text:
@@ -328,6 +346,7 @@ func _schritt(schritt: int) -> bool:
 		return false
 	if _prognose != null and gewaehlt():
 		_prognose.waehlen(_weg.gewaehltes_kommando())
+		_anforderung_ms = int(_uhr.call())
 	return true
 
 

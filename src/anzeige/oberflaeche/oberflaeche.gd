@@ -170,6 +170,8 @@ var _schiffs_texte: SchiffsPanel.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
 var _info_texte: InfokarteFremdeLinie.Texte = null
 var _zeile_werte: PrognoseZeile.Werte = null
+# Wörter der Prognose-Zeile im Linien-Panel; gebaut beim ersten Bedarf aus [member _zeile_werte].
+var _panel_zeile: PrognoseZeile = null
 var _liste_quelle: Callable = Callable()
 var _linie_leser: Callable = Callable()
 var _schiff_leser: Callable = Callable()
@@ -329,7 +331,12 @@ func _panel_wahl_abgleichen() -> void:
 	if _lesesicht != null and _snapshot != null:
 		sicht = _lesesicht.prognose_lesen(_snapshot) as PrognoseLesesicht
 	if _inhalt_knoten is LinienPanel:
-		_panel_wahl_melden((_inhalt_knoten as LinienPanel).prognose_wahl(sicht))
+		var lp: LinienPanel = _inhalt_knoten as LinienPanel
+		if _zeile_werte != null:
+			if _panel_zeile == null:
+				_panel_zeile = PrognoseZeile.new(_zeile_werte)
+			lp.prognose_text_setzen(lp.prognose_inhalt(sicht, _panel_zeile, int(_zeit_ms.call())).text)
+		_panel_wahl_melden(lp.prognose_wahl(sicht))
 	elif _grundsaetze != null:
 		_panel_wahl_melden(_grundsaetze.prognose_wahl(sicht, _heimathafen_aus(_snapshot)))
 
@@ -1126,6 +1133,7 @@ func karte_zweig_werte_setzen(ergebnis: ErgebniskarteWerte, linien: LinienPanel.
 	_hafen_texte = hafen
 	_info_texte = info
 	_zeile_werte = zeile
+	_panel_zeile = null
 
 
 ## Übergibt die Leser des Karte-Zweigs: [param liste] `func(snapshot: Snapshot) -> BrennpunktListe` (Liste des
@@ -1171,6 +1179,7 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 			if _ek_werte != null and _linien_texte != null:
 				var lp := LinienPanel.new(_ek_werte, _linien_texte, kommando_weg(oben), _panel_steuerung(), _besitzer,
 						_gebunden(_linie_leser, kennung))
+				lp.zeit_quelle_setzen(_zeit_ms)
 				lp.schiff_gewaehlt.connect(func(id: int) -> void:
 					ebene_aufsetzen(Sheet.new(SCHIFF, PackedInt64Array([id]))))
 				knoten = lp
