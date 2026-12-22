@@ -27,6 +27,10 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 | | `vergleich` | drei Rückkehren, der Vergleich bleibt stehen |
 | | `appmodus` | erster Start als App und im Tab |
 | | `griff` | jedes Blatt am Griff schließen |
+| | `klein` | 375 × 568: gründen, Blätter, Grundsatz, Rückkehr |
+| | `rueckkehrkauf` | erste Handlung nach der Rückkehr, sofort neu laden oder Absturz |
+| | `amkai` | Grundsatz „Am Kai“ auf alle drei Werte |
+| | `prognose` | Ergebniskarte mit Prognose („wie prognostiziert“) |
 | 2, allein | `bremse` | Rückkehr nach 48 h bei 6-fach gebremster CPU |
 | 3, allein, zuletzt | `bildzeit` | Bildzeit in junger Welt, Kontor, nach 48 h, beim Ziehen |
 
@@ -35,7 +39,7 @@ node tools/web/tipplauf/lauf.cjs build/web/spieler
 App-Modus (`display-mode: standalone`), Safe Area, Verstecken (`visibilitychange`), Abwesenheit (Uhr der Seite per Versatz) und die
 Speicherfehler. Der Browser zeichnet in Software. Der Lauf ersetzt keine Prüfung auf einem Telefon.
 
-Ein ganzer Lauf dauert rund 20 Minuten, ein Teil 1 bis 5. Fremde Last auf dem Rechner verlängert ihn und verfälscht `bremse` und `bildzeit`.
+Ein ganzer Lauf dauert rund 25 Minuten, ein Teil 1 bis 5. Fremde Last auf dem Rechner verlängert ihn und verfälscht `bremse` und `bildzeit`.
 
 Tipps gehen auf feste Lagen, meist von unten über der Safe Area gemessen (`u()` in `hilfe.cjs`). Ändert sich ein Blatt, muss die Lage im Teil
 mitziehen; ein roter Punkt kann also auch am Skript liegen. Das Bild daneben zeigt es.

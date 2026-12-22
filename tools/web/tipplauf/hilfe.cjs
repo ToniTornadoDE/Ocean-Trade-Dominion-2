@@ -127,10 +127,10 @@ class Geraet {
   te(type, x, y) { return this.p.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }); }
   async tipp(x, y, danach = 1200) { await this.te('touchStart', x, y); await this.w(120); await this.te('touchEnd'); await this.w(danach); }
   /** Zieht von (x, y) um dy; die Pause am Ende verhindert Schwung. */
-  async zieh(x, y, dy) {
+  async zieh(x, y, dy, halten = 150) {
     await this.te('touchStart', x, y); await this.w(60);
     for (let i = 1; i <= 12; i++) { await this.te('touchMove', x, y + (dy * i) / 12); await this.w(30); }
-    await this.w(150); await this.te('touchEnd'); await this.w(900);
+    await this.w(halten); await this.te('touchEnd'); await this.w(900);
   }
   /** Lage von unten gemessen, über der Safe Area: so gelten Tipps auf jeder Bildhöhe. */
   u(abstand) { return this.H - this.unten - abstand; }
@@ -230,20 +230,20 @@ class Geraet {
   async schiffszahlNull() { await this.tipp(186, 175, 1800); await this.tipp(40, this.u(123), 900); await this.tipp(this.W / 2, this.u(40), 2500); }
 
   /** Steht das Rückkehr-Blatt mit dem hellen Knopf „Weiter“? */
-  async rueckkehrBlatt() { const [a, b] = await this.farben([[3, this.u(40)], [60, this.u(32)]]); return a === FARBE.sheet && b === FARBE.blatt; }
+  async rueckkehrBlatt() { const [a, b] = await this.farben([[3, this.u(40)], [60, this.H - 66]]); return a === FARBE.sheet && b === FARBE.blatt; }
   /** Wartet das Nachholen ab, liefert die Dauer in Sekunden. Nach [ms] scheitert es. */
   async rueckkehr(ms = 90000) { const t = Date.now(); await this.bis('Rückkehr-Blatt', () => this.rueckkehrBlatt(), ms, 700); await this.w(1000); return Math.round((Date.now() - t) / 1000); }
   /** „Weiter“ im Rückkehr-Blatt und zurück zur Karte; danach öffnet das Spiel oft von selbst die Brennpunktliste. */
-  async weiter() { await this.tipp(this.W / 2, this.u(32), 1800); await this.zurKarte(); }
+  async weiter() { await this.tipp(this.W / 2, this.H - 66, 1800); await this.zurKarte(); }
   async zurKarte() { for (let i = 0; i < 5 && !(await this.leisteDa()); i++) await this.escape(1); await this.w(300); }
 
   /** y des Griffs am offenen Sheet: der oberste Balken von 36 px Breite in einer Farbe, in der Bildmitte. */
   async griff() {
     const m = this.W / 2; const spalten = [m - 14, m, m + 14, m - 26, m + 26];
-    const punkte = []; for (let y = 60; y < this.H - 60; y++) spalten.forEach((x) => punkte.push([x, y]));
+    const punkte = []; for (let y = 3; y < this.H - 30; y++) spalten.forEach((x) => punkte.push([x, y]));
     const f = await this.farben(punkte);
     const balken = (i) => f[i] === f[i + 1] && f[i] === f[i + 2] && f[i] !== f[i + 3] && f[i + 3] === f[i + 4] && [FARBE.sheet, FARBE.blatt].includes(f[i + 3]);
-    for (let y = 0; y < f.length / 5 - 3; y++) if ([0, 1, 2].every((d) => balken((y + d) * 5))) return y + 61;
+    for (let y = 0; y < f.length / 5 - 3; y++) if ([0, 1, 2].every((d) => balken((y + d) * 5))) return y + 4;
     return -1;
   }
 
