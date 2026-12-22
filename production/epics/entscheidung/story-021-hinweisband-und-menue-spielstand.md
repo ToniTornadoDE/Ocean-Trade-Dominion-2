@@ -87,3 +87,6 @@ Das Hinweisband oben zeigt den Grund mit dem höchsten Vorrang aus den Bändern 
 - „Band steht“ an die Karte (für `rand_oben_band`): vorgeschlagen als Ruf `Karte.hinweisband_steht(steht: bool)`, den die EO bei jeder Änderung und einmal beim Aufbau ruft; von der Karte-Session bestätigt (2026-12-21; in Karte-Story 003 eingetragen, Stub in `karte.gd` mit Karte-Story 001).
 - Datenquelle Spielstand unvollständig (nicht blockierend für AC-31): Menüpunkte „Messung teilen“, „In die App umziehen“, fünftes Band „Exportiert, weiter in der App“, Stand-Zeile im Kopf.
 - Eigene Entscheidungen: Lage aus `safe_o` statt `HinweisbandWerte.oben`; Pillenbreite folgt dem Text, Wechsel ohne Tween; Trefferfläche so breit wie die Pille; „Neue Welt“ meldet `bestaetigung_gewuenscht`.
+
+## Nachtrag 2026-12-22 (Review vor dem Push)
+- Offen: Die Signale `spielstand_eintrag_gewaehlt`, `spielstand_bestaetigung_gewuenscht` und `einstieg_wiederholen_gewuenscht` der Oberfläche haben im Host keinen Empfänger. Exportieren, Importieren, „Neue Welt“ und „Einstieg wiederholen“ sind dadurch im Menü wirkungslos.

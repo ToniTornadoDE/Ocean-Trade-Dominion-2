@@ -92,3 +92,8 @@ Das Linien-Panel zeigt Takt, Ist-Abstand und Lage (Liniennetz), Schiffszahl mit 
 
 ## Wortlaut-Prüfung 2026-12-21
 - linien_panel.json: alle GDD-fest außer `wartend` (vorläufig); Einzahl für `anzeige` ergänzt. Vorläufige Wortlaute sind Vorschläge, bis GDD oder UX sie festlegen (Prüfung durch writer-Subagent, kein Widerspruch zum GDD).
+
+## Nachtrag 2026-12-22 (Review vor dem Push)
+- Nachgezogen: „Linie auflösen“ öffnet den Bestätigungsstreifen im Panel und sendet `linie_aufloesen` mit Eingriffs-ID. Die Anforderung ist die Ganzzahl 1: Der Wertbaum des Journals kodiert kein `bool`.
+- Offen: Zeichen „⊘“ am Umriss-Knopf, Nachweis-Zeile und Nachweis-Warnung N18 im Streifen (`panels.md`); die Quelle fehlt wie in Story 011.
+- Offen: `linien_panel.gd` und `oberflaeche.gd` lesen Zeit und Dateien selbst (`Time`, `FileAccess`), statt sie vom Host zu erhalten.

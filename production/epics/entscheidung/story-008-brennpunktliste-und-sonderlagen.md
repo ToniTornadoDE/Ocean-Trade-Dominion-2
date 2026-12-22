@@ -97,3 +97,7 @@ Die Brennpunktliste übernimmt eine neue Liste nur beim Öffnen, beim Schließen
 - Sonderlage verwirft den Lauf mit `schliessen` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Zeitbasis „wird gerechnet“ nach Annahme = Tipp auf Bestätigen · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Verweise auch während des Journal-Wartens gesperrt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+
+## Nachtrag 2026-12-22 (Review vor dem Push)
+- Offen: Ein Listeneintrag ersetzt den Stapel, statt das Brennpunkt-Sheet als Ebene 2 aufzusetzen. Darum laufen `EoBrennpunktliste.massnahme_angenommen` und `sheet_geschlossen` nie, und die Liste liest nach einer Maßnahme nicht neu.
+- Offen: `EoBrennpunktSheet.geloest_gemeldet` und `Oberflaeche.hervorhebung_gewechselt` haben keinen Empfänger; die Karte hebt das Ziel des Sheets nicht hervor.

@@ -97,3 +97,11 @@ Häfen wählt der Spieler nur auf der Karte: in „Linie anlegen“ (2 bis 4 Hä
 - Wechsel zu „Nach dem Schiffskauf“ über `Bestaetigungsstreifen.beendet` · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Grenzen 2–4 Häfen als Parameter aus Regeldaten; hohl/wählbar kommt fertig herein · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
 - Test setzt `BesitzerSicht._erschlossene_haefen` direkt · kept 2026-12-21 (Empfehlung übernommen, Auftrag des Koordinators)
+
+## Nachtrag 2026-12-22 (Review vor dem Push)
+- Nachgezogen: „Neue Linie“ mit Kopf, „Weiter: Takt wählen“, Takt-Schritt (Schiffsbedarf, „Frei: … · fehlt …“), Streifen und `linie_kaufen` mit Eingriffs-ID; nach einer Ablehnung führt der linke Knopf zu den Häfen. Test am Produktionshost: `tests/integration/host/host_oberflaeche_linienkauf_test.gd`.
+- Offen: Zeile „Gekauft: …“ mit Kerbe nach der Annahme (IZ1 A, `investieren.md`).
+- Offen: Linien-Vorschau (etwa 94 dp, nur lesen) und Ringe an den Stufen-Chips im Takt-Schritt.
+- Offen: Nachweis-Zeile („Nachweis: ja“ / „Ohne eigenen Nachweis“) und Nachweis-Warnung N18 im Streifen von `linie_kaufen` und `kai_kaufen`; in der Produktion gibt es dafür keine Quelle.
+- Offen: erneutes Senden mit dem neuen Preis nach `preis_abweichend` (IV-6, Investitionen AC-27). Die Preise sind heute fest, der Fall tritt nicht ein.
+- Offen: „Kai kaufen“ fordert keine Eingriffs-ID an (ADR-0005 §4 verlangt sie); Entscheidung für alle Sender der Oberfläche liegt beim Koordinator.
