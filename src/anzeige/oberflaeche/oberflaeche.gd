@@ -1290,8 +1290,18 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var kandidaten: Array[Kommando] = []
 	kandidaten.assign(_kandidaten_quelle.call(bp))
 	var n: int = _massnahmen_je_bp if _massnahmen_je_bp > 0 else kandidaten.size()
+	# Maße des Sheets (GDD Formeln `bedien_h`, `daumen_oben`): N Felder in `zeile_h`, Knopfzeile, und bei einem Hafen
+	# „Hafen ansehen“ als Listeneintrag; `liste_min` ist 60 dp, auch bei `zeile_h` 80 (UX `brennpunkt.md`, UR17), also
+	# der Grundwert `zeile_h` der Prognose-Zeile. K10 (`zeile_h` 80 auf schmalen Bildern) ist hier noch nicht umgesetzt.
+	oben.n_felder = kandidaten.size()
+	oben.zeile_h = _zeile_werte.zeile_h
+	oben.mit_knopfzeile = true
+	oben.liste_eintraege = PackedFloat64Array([_zeile_werte.zeile_h]) if bp.hafen != 0 else PackedFloat64Array()
+	if _karte != null and _stapel != null:
+		_karte.sheet_oberkante(_stapel.oberkante())
 	_bp_sheet = BrennpunktSheet.new(kommando_weg(oben), PrognoseSteuerung.new(_prognose, n),
 			PrognoseZeile.new(_zeile_werte), _liste_quelle, _texte)
+	_bp_sheet.namen_setzen(_bp_feld_name.bind(s))
 	_bp_sheet.massnahme_angenommen.connect(func(_k: Kommando) -> void:
 		if _bp_liste != null:
 			_bp_liste.massnahme_angenommen(_snapshot if _snapshot != null else _lesesicht.snapshot()))
@@ -1300,6 +1310,8 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	var prognose: Callable = func(snap: Snapshot) -> PrognoseLesesicht:
 		return ls.prognose_lesen(snap) as PrognoseLesesicht if ls != null else null
 	var k := EoBrennpunktSheetKnoten.new(_bp_sheet, prognose, _zeit_ms, _texte)
+	if _masse != null:
+		k.masse_setzen(_masse.knopf_h, _zeile_werte.zeile_h, _zeile_werte.zeile_h)
 	k.hafen_ansehen.connect(func(hafen: int) -> void: ebene_aufsetzen(Sheet.new(HAFEN, PackedInt64Array([hafen]))))
 	k.heimathafen_quelle_setzen(_heimathafen_aus)
 	if _karte != null:
@@ -1307,6 +1319,33 @@ func _bp_sheet_bauen(oben: Sheet, kennung: int) -> void:
 	_sheet.add_child(k)
 	_inhalt_knoten = k
 	k.aktualisieren(s)
+
+
+# Name einer Maßnahme (Zeile 1 des Felds; GDD Brennpunkte und Maßnahmen, UI-Texte). Den Liniennamen und die Zahlen liest
+# der Linien-Leser des Panels aus [param s]; ohne ihn steht vorläufig „Linie {kennung}“ (`bm_linie_vorlaeufig`).
+# Vorläufig: Die Stunden des neuen Takts liefert keine Lesesicht; `bm_feld_takt` nennt nur den bisherigen Takt.
+func _bp_feld_name(k: Kommando, s: Snapshot) -> String:
+	var art: StringName = k.art
+	if art == EngpassApi.ART_GRUNDSATZ_SETZEN:
+		var wahl: String = String(k.nutzdaten.get(EngpassApi.NUTZ_WAHL, ""))
+		if _grundsaetze_werte != null and _grundsaetze_werte.namen.has(wahl):
+			return _grundsaetze_werte.namen[wahl]
+		return String(_texte.call(StringName(wahl)))
+	var kennung: int = int(k.nutzdaten.get(SchiffeApi.NUTZ_LINIE if art == SchiffeApi.ART_SCHIFFSZAHL_SETZEN
+			else LiniennetzApi.NUTZ_LINIE, 0))
+	var d: LinienPanel.Daten = _linie_leser.call(s, kennung) as LinienPanel.Daten if _linie_leser.is_valid() else null
+	var linie: String = d.linie if d != null and not d.linie.is_empty() else \
+			String(_texte.call(&"bm_linie_vorlaeufig")).format({"kennung": kennung})
+	if art == SchiffeApi.ART_SCHIFFSZAHL_SETZEN:
+		var soll: int = int(k.nutzdaten.get(SchiffeApi.NUTZ_SOLL, 0))
+		if d == null:
+			return String(_texte.call(&"bm_feld_schiffszahl")).format({"linie": linie, "n": soll})
+		var schluessel: StringName = &"bm_feld_schiff_mehr" if soll > d.aktuell else &"bm_feld_schiff_weniger"
+		return String(_texte.call(schluessel)).format({"linie": linie})
+	if art == LiniennetzApi.ART_TAKT_SETZEN:
+		var alt: int = d.takt_soll_h if d != null else 0
+		return String(_texte.call(&"bm_feld_takt")).format({"linie": linie, "alt": alt})
+	return String(art)
 
 
 # Abbildung Treffer-Kennung → [Brennpunkt]. Die Karte meldet bei `brennpunkt` `kennungen` = [kennung, ort] mit `ort`

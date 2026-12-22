@@ -39,6 +39,7 @@ var _texte: Callable
 
 var _brennpunkt: Brennpunkt = null
 var _kandidaten: Array[Kommando] = []
+var _namen: Callable = Callable()
 var _offen: bool = false
 var _geloest: bool = false
 var _anforderung_ms: int = 0
@@ -160,6 +161,19 @@ func feld_gesperrt(index: int) -> bool:
 ## Satz am Feld [param index] (Grund der Sperre oder „Maßnahme gesetzt“, siehe [method KommandoWeg.feld_text]).
 func feld_text(index: int) -> String:
 	return _weg.feld_text(index)
+
+
+## Setzt die Quelle der Feldnamen: [param quelle] ist `func(kandidat: Kommando) -> String` (Zeile 1 des Felds, GDD
+## Brennpunkte und Maßnahmen, UI-Texte „Maßnahme …“). Ohne gültige Quelle bleiben die Namen leer.
+func namen_setzen(quelle: Callable) -> void:
+	_namen = quelle
+
+
+## Name der Maßnahme in Feld [param index] (Zeile 1); "" ohne Namensquelle oder außerhalb der Felder.
+func feld_name(index: int) -> String:
+	if not _namen.is_valid() or index < 0 or index >= _kandidaten.size():
+		return ""
+	return String(_namen.call(_kandidaten[index]))
 
 
 ## Wahr, wenn Feld [param index] „Maßnahme gesetzt“ trägt.

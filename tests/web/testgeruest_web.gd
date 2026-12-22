@@ -118,6 +118,11 @@ const ZR_SZENEN: Dictionary = {
 	"szene=zr_logbuch": "res://tests/web/zeitraffer_logbuch_szene.tscn",
 	"szene=zr_beleg_017": "res://tests/web/zeitraffer_beleg_017_szene.tscn",
 }
+## Belegszene der echten Oberfläche (EO-Story 023: AC-35, AC-36, AC-39, AC-44), erreichbar über
+## `?szene=eo_oberflaeche&fall=ruhe|brennpunkt|klein`.
+const EO_OBERFLAECHE_SZENE: String = "res://tests/web/eo_oberflaeche_szene.tscn"
+## Startparameter der Oberflächen-Belegszene.
+const PARAMETER_EO_OBERFLAECHE: String = "szene=eo_oberflaeche"
 
 ## Startparameter der Belegszene der Zeichenliste.
 const PARAMETER_KARTE_ZEICHENLISTE: String = "szene=karte_zeichenliste"
@@ -188,6 +193,8 @@ static func waehle_szene(suche: String) -> String:
 			return EO_HAFEN_PANEL_SZENE
 		if teil == PARAMETER_EO_GRUNDSAETZE:
 			return EO_GRUNDSAETZE_SZENE
+		if teil == PARAMETER_EO_OBERFLAECHE:
+			return EO_OBERFLAECHE_SZENE
 		if ZR_SZENEN.has(teil):
 			return ZR_SZENEN[teil]
 	return ""

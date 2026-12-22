@@ -10,6 +10,8 @@ extends VBoxContainer
 
 ## Sprachschlüssel des Listeneintrags „Hafen ansehen“ (GDD Entscheidungs-Oberfläche Regel 8).
 const S_HAFEN_ANSEHEN: StringName = &"eo_hafen_ansehen"
+## Schlüssel der Standardbeschriftung des Primärknopfs („Maßnahme bestätigen“).
+const S_BESTAETIGEN: StringName = &"bm_bestaetigen"
 
 ## „Hafen ansehen“ wurde getippt; [param hafen] ist die Kennung des Hafens des Brennpunkts.
 signal hafen_ansehen(hafen: int)
@@ -57,9 +59,33 @@ func _init(sheet: BrennpunktSheet, prognose: Callable, zeit_ms: Callable, texte:
 		_felder.append(f)
 	_knopf = Button.new()
 	_knopf.name = "Bestaetigen"
+	# AC-44: „Maßnahme bestätigen“ darf zweizeilig umbrechen; die Schriftgröße bleibt die des Themes (K9).
+	_knopf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_knopf.pressed.connect(_bestaetigen)
 	add_child(_knopf)
 	sheet.geaendert.connect(zeichnen)
+
+
+## Setzt die Maße (GDD Formel `bedien_h`, `liste_min`): Felder [param zeile_h] hoch, „Hafen ansehen“ als Listeneintrag
+## [param liste_h] hoch, der Primärknopf [param knopf_h] hoch; der Inhalt steht unten im Sheet (Knopfzeile zuletzt).
+func masse_setzen(knopf_h: float, zeile_h: float, liste_h: float) -> void:
+	alignment = BoxContainer.ALIGNMENT_END
+	for f: Button in _felder:
+		f.custom_minimum_size.y = zeile_h
+	if _hafen != null:
+		_hafen.custom_minimum_size.y = liste_h
+	_knopf.custom_minimum_size.y = knopf_h
+
+
+# Beschriftung des Primärknopfs: der Ersatztext des Kommandowegs (etwa „Netz holt auf“), sonst „Maßnahme bestätigen“;
+# leer bei gelöstem Brennpunkt (wie LinienPanel `_knopf_beschriftung`).
+func _knopf_beschriftung() -> String:
+	if _sheet.geloest():
+		return ""
+	var ersatz: String = _sheet.knopf_text()
+	if not ersatz.is_empty():
+		return ersatz
+	return String(_texte.call(S_BESTAETIGEN)) if _texte.is_valid() else String(S_BESTAETIGEN)
 
 
 ## Neuer Snapshot [param snapshot] (je Bild): reicht ihn mit der Zeit an das Sheet und zeichnet neu.
@@ -84,10 +110,14 @@ func zeichnen() -> void:
 		_hafen.disabled = _sheet.verweise_gesperrt()
 	for i: int in _felder.size():
 		var zeile2: String = _sheet.prognose_inhalt(i, sicht, jetzt).text
-		_felder[i].text = _sheet.feld_text(i) + ("\n" + zeile2 if zeile2 != "" else "")
+		# Zeile 1: bei gesetzt/gesperrt der Text des Kommandowegs, sonst der Name der Maßnahme (Regel 16).
+		var zeile1: String = _sheet.feld_text(i)
+		if zeile1.is_empty():
+			zeile1 = _sheet.feld_name(i)
+		_felder[i].text = zeile1 + ("\n" + zeile2 if zeile2 != "" else "")
 		_felder[i].disabled = _sheet.feld_gesperrt(i) or _sheet.geloest()
 		_felder[i].button_pressed = _sheet.gewaehlt(i)
-	_knopf.text = _sheet.knopf_text()
+	_knopf.text = _knopf_beschriftung()
 	_knopf.disabled = _sheet.knopf() != KommandoWeg.Knopf.FREI
 	_wahl_melden(sicht)
 
