@@ -76,7 +76,7 @@ Abdeckung: 11 von 12 Anforderungen sind durch Accepted-ADRs gedeckt. Quellen: `d
 | 011 | [Fokus mit Auto-Versatz über Sheet und Rückkehr-Halbblatt](story-011-auto-versatz-sheet-und-halbblatt.md) | Integration | Done | ADR-0007 |
 | 012 | [Abdeckung für Hafenauswahl, Hafenwahl und Linienfilter](story-012-abdeckung-hafenauswahl-hafenwahl-linienfilter.md) | Integration | Done | ADR-0007 |
 | 013 | [Einstieg: Element-Rechtecke, Führungsring und Ruf „Welt“ von System 19](story-013-einstieg-rechtecke-und-fuehrungsring.md) | Integration | Done | ADR-0007 |
-| 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Ready | ADR-0007 |
+| 014 | [Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf](story-014-lauf-im-zeitraffer.md) | Integration | Done | ADR-0007 |
 | 015 | [Rückkehr-Einsetzen und Nachweis-Folge im Besuch](story-015-rueckkehr-einsetzen-und-nachweis-folge.md) | Integration | Ready | ADR-0013, ADR-0007 |
 | 016 | [Beleg Ruhebild, Graustufen, Fokus und KI-Linie](story-016-beleg-ruhebild-und-fokus.md) | Visual/Feel | Ready | ADR-0007 |
 | 017 | [Beleg Nahsicht, kleines Gerät, Stufe-1-Dichte und Treffer auf KI-Linie](story-017-beleg-nahsicht-klein-stufe1.md) | Visual/Feel | Ready | ADR-0007 |

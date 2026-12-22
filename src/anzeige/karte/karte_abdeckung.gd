@@ -124,6 +124,12 @@ func beenden(erwartet: StringName, dauer_ms: int) -> bool:
 	return true
 
 
+## Beendet jede Abdeckung ohne Übergang, gleich welcher Art (Lauf des Zeitraffers; Story 014). Der Auto-Versatz bleibt.
+func leeren_sofort() -> void:
+	deckkraft.setzen(0.0, 0)
+	_leeren()
+
+
 ## `true`, solange eine Abdeckung gilt und nicht ausblendet.
 func aktiv() -> bool:
 	return art != ART_KEINE and not _endet

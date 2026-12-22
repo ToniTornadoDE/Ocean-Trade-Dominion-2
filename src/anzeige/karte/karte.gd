@@ -11,7 +11,7 @@
 ##
 ## Rufe von EO (17), Zeitraffer (16) und Einstieg (19) sind hier als Methoden angelegt, Meldungen nach außen als Signale
 ## (TR-karte-008). Nah/Welt (Story 010), Fokus, Sheet- und Halbblatt-Oberkante (011), Hafenauswahl, Hafenwahl, Linienfilter
-## (012) und Einstieg (013) wirken; Lauf, `t_lauf` und die Einsetz-Folge kommen mit den Stories 014 und 015.
+## (012), Einstieg (013) und Lauf mit `t_lauf` (014) wirken; die Einsetz-Folge kommt mit Story 015.
 class_name Karte
 extends Control
 
@@ -139,6 +139,11 @@ var _nachweis_bahnen_quelle: Callable = Callable()
 # Einstieg (Story 013): Art und Kennung des gerufenen Elements und sein Rechteck in Bildschirm-dp zum Zeitpunkt des Rufs.
 var _einstieg_art: StringName = &""
 var _einstieg_rechteck: Rect2 = Rect2()
+# Zeitraffer-Lauf (Story 014): Zustand, ob sein Ende-Übergang im Bild davor lief, und ob seit `lauf(true)` noch kein
+# `ende()` kam (dann beginnt `ende()` keinen neuen Besuch).
+var _lauf_zustand: KarteLauf = KarteLauf.new()
+var _lauf_ende_lief: bool = false
+var _lauf_offen: bool = false
 
 
 ## Übergibt die Eingaben des Hosts. [param lesesicht] und [param werte] sind Pflicht.
@@ -231,21 +236,27 @@ func _process(delta: float) -> void:
 			_ausschnitt.fortschreiten(int(delta_ms))
 		if _abdeckung_lief:
 			_abdeckung.fortschreiten(int(delta_ms))
+		if _lauf_ende_lief:
+			_lauf_zustand.anteil.fortschreiten(int(delta_ms))
 	b.transform = _transform_lesen(b)
 	if not _platzwahl_fortsetzen(b) and _bild != null:
 		# Lauf in Schritten: bis zum Ende alter Snapshot samt alter Platzwahl (Regel 11, AC-44).
 		_ankuendigen(delta_ms)
 		_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 		_abdeckung_lief = _abdeckung.laeuft()
+		_lauf_ende_lief = _lauf_zustand.laeuft()
 		return
-	b.zeichenliste = Zeichenliste.bauen(_elemente_lesen(b), b.transform, b.snapshot_id)
+	var elemente: Array[Zeichenliste.Element] = _elemente_lesen(b)
+	if _lauf_zustand.sichtbar():
+		elemente = KarteLauf.filtern(elemente, _lauf_zustand.grund(_werte.petrol, _werte.petrol_tief))
+	b.zeichenliste = Zeichenliste.bauen(elemente, b.transform, b.snapshot_id)
 	_abdeckung.anwenden(b.zeichenliste, _schiff_linie_fn(b.snapshot))
 	_fuehrungsring_anhaengen(b)
 	_bild = b
 	_versatz_pruefen(b)
 	var signatur: int = _sichtbare_signatur(b)
 	var zeichnen: bool = signatur != _gezeichnet_signatur or size != _gezeichnet_groesse or _uebergang_laeuft() \
-			or (_eingabe != null and _eingabe.zieht()) or (_seams != null and _seams.erzwungen())
+			or (_eingabe != null and _eingabe.zieht()) or (_seams != null and _seams.erzwungen()) or _lauf_zustand.an
 	if _takt.faellig(delta_ms, _bildrate_milli()):
 		zeichnen = true
 	if zeichnen:
@@ -255,6 +266,7 @@ func _process(delta: float) -> void:
 	_ankuendigen(delta_ms)
 	_ausschnitt_lief = _ausschnitt != null and _ausschnitt.laeuft()
 	_abdeckung_lief = _abdeckung.laeuft()
+	_lauf_ende_lief = _lauf_zustand.laeuft()
 
 
 ## Wirksame Ruhe-Bildrate des letzten Bildes in Milli-Bildern je Sekunde (Formel `bildrate`): fahrende Rümpfe in der
@@ -292,7 +304,8 @@ func _bildrate_milli() -> int:
 
 
 func _uebergang_laeuft() -> bool:
-	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft()
+	return _wechsel_laeuft() or (_ausschnitt != null and _ausschnitt.laeuft()) or _abdeckung.laeuft() \
+			or _lauf_zustand.laeuft()
 
 
 func _uebergaenge_beenden() -> void:
@@ -302,13 +315,15 @@ func _uebergaenge_beenden() -> void:
 		_ausschnitt.ans_ende()
 	if _abdeckung_lief:
 		_abdeckung.ans_ende()
+	if _lauf_ende_lief:
+		_lauf_zustand.anteil.ans_ende()
 
 
 # Meldet dem Host im Bild N, ob die Karte in N+1 zeichnet (Übergang, Ziehen, erzwungen oder fälliger Takt).
 func _ankuendigen(delta_ms: float) -> void:
 	if _host == null:
 		return
-	var ja: bool = _uebergang_laeuft() or (_eingabe != null and _eingabe.zieht()) \
+	var ja: bool = _uebergang_laeuft() or _lauf_zustand.an or (_eingabe != null and _eingabe.zieht()) \
 			or (_seams != null and _seams.erzwungen()) or _takt.bald(delta_ms, _bildrate_milli())
 	_host.zeichnen_angekuendigt(ja)
 
@@ -365,8 +380,11 @@ func zeit_quelle_setzen(quelle: Callable) -> void:
 
 
 # Ein Tipp der Karte an [param bildpunkt]; ein laufender Wechsel steht schon am Ende. Gemeldet wird genau ein Ziel aus dem
-# Bild, in dem der Tipp endet (Story 008); „Tipp im Lauf“ baut Story 014.
+# Bild, in dem der Tipp endet (Story 008). Im Lauf meldet ein Tipp nur [signal tipp_im_lauf] (Story 014, AC-23).
 func _tipp(bildpunkt: Vector2) -> void:
+	if _lauf_zustand.an:
+		tipp_im_lauf.emit()
+		return
 	if _bild == null:
 		return
 	var erg: KarteTreffer.Ergebnis = treffer_bewerten(bildpunkt)
@@ -465,9 +483,9 @@ func bewegung_reduziert_setzen(an: bool) -> void:
 
 ## Ruf von 17: Nahsicht einschalten (Regel 5; Story 010). Mitte ist die zuletzt angetippte Lage dieses Besuchs (Hafen
 ## oder Linienpunkt), sonst die Mitte der Welt, danach geklemmt. Wechsel in `ausschnitt_ms`, bei reduzierter Bewegung
-## sofort. Meldet [signal ausschnitt_zustand]. Steht die Nahsicht schon, ohne Wirkung.
+## sofort. Meldet [signal ausschnitt_zustand]. Steht die Nahsicht schon oder läuft ein Zeitraffer, ohne Wirkung (AC-23).
 func nah() -> void:
-	if _ausschnitt == null or _ausschnitt.nah:
+	if _ausschnitt == null or _ausschnitt.nah or _lauf_zustand.an:
 		return
 	_wechsel_von = _basis_letzte
 	_ausschnitt.mitte = _letzter_tipp_ref as Vector2 if _letzter_tipp_ref != null else KarteFormeln.REFERENZ * 0.5
@@ -522,6 +540,9 @@ func _besuch_beginnen() -> void:
 ## ein Hafen samt Name, Marke und Frachtpunkten, eine Linie samt ihren Rümpfen und den Kernen und Namen ihrer Häfen. Die
 ## Abdeckung blendet in `abdeckung_ms` auf `abdeckung_deckkraft`; der letzte Ruf gilt. `fokus([])` beendet nur einen Fokus.
 func fokus(elemente: Array) -> void:
+	if _lauf_zustand.an:
+		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
+		return
 	if elemente.is_empty():
 		_abdeckung_beenden(KarteAbdeckung.ART_FOKUS)
 		return
@@ -710,6 +731,9 @@ func _offen(oberkante: float) -> bool:
 ## die Linie, ihre Rümpfe, Kerne und Namen ihrer Häfen und deren Frachtpunkte. [member KarteAbdeckung.filter_linie] nennt die
 ## Linie, deren Ladung die Frachtpunkte zeigen (Story 020). `linienfilter(-1)` beendet nur einen Linienfilter, in 200 ms.
 func linienfilter(linie: int) -> void:
+	if _lauf_zustand.an:
+		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
+		return
 	if linie < 0:
 		_abdeckung_beenden(KarteAbdeckung.ART_LINIENFILTER)
 		return
@@ -724,6 +748,9 @@ func linienfilter(linie: int) -> void:
 ## beim Fokus; frei bleiben der Hafen samt Name, Marke und Frachtpunkten und die eigenen Routen, die ihn anlaufen (ohne ihre
 ## Rümpfe). `hafenauswahl(-1)` beendet nur eine Hafenauswahl, in 200 ms.
 func hafenauswahl(hafen: int) -> void:
+	if _lauf_zustand.an:
+		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
+		return
 	if hafen < 0:
 		_abdeckung_beenden(KarteAbdeckung.ART_HAFENAUSWAHL)
 		return
@@ -744,6 +771,9 @@ func hafenauswahl(hafen: int) -> void:
 ## Treffer meldet die Karte unverändert (Regel 15). Ende: leere [param haefen] mit Form `&""` oder mit Form `waehlen` und
 ## leerem [param hohl] (also `hafenwahl(PackedInt64Array())`); es beendet nur eine Hafenwahl, in 200 ms.
 func hafenwahl(haefen: PackedInt64Array, form: StringName = &"waehlen", hohl: PackedInt64Array = PackedInt64Array()) -> void:
+	if _lauf_zustand.an:
+		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
+		return
 	if haefen.is_empty() and (form == &"" or (form == KarteAbdeckung.FORM_WAEHLEN and hohl.is_empty())):
 		_abdeckung_beenden(KarteAbdeckung.ART_HAFENWAHL)
 		return
@@ -791,26 +821,54 @@ func sheet_oberkante(dp: float) -> void:
 	queue_redraw()
 
 
-## Ruf von 16: Zeitraffer läuft ([param an]) oder nicht (Story 014). Der Beginn eines Laufs beginnt einen Besuch in der
-## Übersicht (Story 010).
+## Ruf von 16 beim Öffnen: Zeitraffer läuft (States „Lauf (Zeitraffer)“; Story 014). `lauf(true)` beginnt einen Besuch in der
+## Übersicht (Story 010), beendet jede Abdeckung und jeden Einstieg ohne Übergang und zeigt die Karte auf Petrol-Tief,
+## waagrecht gestaucht für den Streifen (Formel `stauchung_x`), ohne Bahnen, Frachtpunkte, Namen, Marken und Heckwelle.
+## Im Lauf wirken „Nah“ und die Abdeckungs-Rufe nicht; ein Tipp meldet nur [signal tipp_im_lauf]. Ein zweites `lauf(true)`
+## ist ohne Wirkung. `lauf(false)` beendet nur die Lauf-Darstellung (wie das Ende, ohne neuen Besuch); 16 ruft danach `ende()`.
 func lauf(an: bool) -> void:
-	if an:
-		_besuch_beginnen()
-
-
-## Meldung von 16: gezeigte Zeit des Laufs (Story 013).
-func t_lauf(_t_lauf: int) -> void:
-	pass
-
-
-## Meldung von 16: Ende des Laufs, nach dem Lauf, nach dem Aufholen oder ohne Lauf (Story 014/015). Das Öffnen der
-## Rückkehr-Ansicht beginnt einen Besuch in der Übersicht (Story 010).
-func ende() -> void:
+	if not an:
+		_lauf_beenden()
+		return
+	if _lauf_zustand.an:
+		return
 	_besuch_beginnen()
+	_lauf_offen = true
+	_lauf_zustand.beginnen()
+	_lauf_ende_lief = false
+	_abdeckung.leeren_sofort()
+	_einstieg_art = &""
+	_einstieg_rechteck = Rect2()
+	_versatz_offen = true
+	_versatz_sofort = true
+	queue_redraw()
 
 
-## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Regel 7; Story 011). Die Bildhöhe oder mehr heißt: Halbblatt zu,
-## 0 oder weniger: zum Logbuch hochgezogen; beides fährt die Karte zurück. Offen bilden die Bahnen der Nachweise aus
+## Meldung von 16 je Bild im Lauf: gezeigte Zeit [param t] in Spielsekunden. Die Rümpfe stehen nach `rumpf_ort` zu dieser
+## Zeit (Story 004); außerhalb eines Laufs ohne Wirkung.
+func t_lauf(t: int) -> void:
+	_lauf_zustand.zeit_setzen(t)
+
+
+## Meldung von 16: Ende, nach dem Lauf, nach dem Aufholen oder ohne Lauf; 16 ruft sie immer (Story 014/015). Folgt sie auf
+## einen Lauf, fährt die Karte in `lauf_ende_ms` auf volle Breite und Petrol-Grund (bei reduzierter Bewegung sofort), und
+## der Besuch aus `lauf(true)` gilt weiter. Ohne vorherigen Lauf beginnt sie einen Besuch in der Übersicht (Story 010).
+func ende() -> void:
+	if not _lauf_offen:
+		_besuch_beginnen()
+	_lauf_offen = false
+	_lauf_beenden()
+
+
+# Ende der Lauf-Darstellung: Übergang `lauf_ende_ms` (reduzierte Bewegung: sofort); ohne Lauf ohne Wirkung.
+func _lauf_beenden() -> void:
+	if _lauf_zustand.beenden(_uebergang_ms(_werte.lauf_ende_ms)):
+		_lauf_ende_lief = false
+		queue_redraw()
+
+
+## Meldung von 16: Oberkante des Rückkehr-Halbblatts in dp (Regel 7; Story 011). Beim Schließen meldet 16 die Bildhöhe, beim
+## Hochziehen zum Logbuch 0: Beide Fälle, also ≤ 0 und ≥ Bildhöhe, heißen „Karte fährt zurück“ (`dy` 0). Offen bilden die Bahnen der Nachweise aus
 ## [method nachweis_bahnen_quelle_setzen] das Fokus-Rechteck; ohne Bahn ist `dy` 0.
 func halbblatt_oberkante(dp: float) -> void:
 	_halbblatt_oben = dp
@@ -827,6 +885,9 @@ func halbblatt_oberkante(dp: float) -> void:
 ## `EINSTIEG_KEINS`: Abdeckung ohne Freistellung, leeres Rechteck. Ein leeres Dictionary beendet den Einstieg (200 ms).
 ## Der Einstieg ersetzt Fokus, Linienfilter, Hafenauswahl und Hafenwahl (der letzte Ruf gilt). „Welt“ ruft 19 über [method welt].
 func einstieg(auftrag: Dictionary) -> void:
+	if _lauf_zustand.an:
+		# Lauf schließt alle anderen Darstellungen aus (States „Darstellung“; Story 014).
+		return
 	if auftrag.is_empty():
 		_abdeckung_beenden(KarteAbdeckung.ART_EINSTIEG)
 		_einstieg_art = &""
@@ -1053,9 +1114,11 @@ func _transform_lesen(b: KarteBild) -> KarteTransform:
 # [param basis] mit dem Auto-Versatz `dy` dieses Bildes (Regel 7, Story 011).
 func _mit_versatz(b: KarteBild, basis: KarteTransform) -> KarteTransform:
 	b.versatz_dy = _abdeckung.dy.jetzt()
-	if b.versatz_dy == 0.0:
-		return basis
-	return KarteTransform.neu(basis.massstab, basis.versatz + Vector2(0.0, b.versatz_dy))
+	var t: KarteTransform = basis
+	if b.versatz_dy != 0.0:
+		t = KarteTransform.neu(basis.massstab, basis.versatz + Vector2(0.0, b.versatz_dy))
+	# Stauchung des Laufs (Formel `stauchung_x`, Story 014): der ganze Bildschirm, nicht nur die Welt.
+	return _lauf_zustand.stauchen(t, size.x)
 
 
 # Bildmaß, Safe Area, Leiste oder Hinweisband haben die Kartenfläche geändert: kein Übergang, Versatz der Nahsicht aus der
@@ -1097,8 +1160,10 @@ func _elemente_lesen(b: KarteBild) -> Array[Zeichenliste.Element]:
 		punkt.farbe = _werte.knochen_2
 		elemente.append(punkt)
 	elemente.append_array(_hafenwahl_zeichen(b))
-	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot), float(b.snapshot.spielzeit_s), w.spieler,
-			b.hausfarbe, _werte, bogen, lage, not b.bewegung_reduziert, Time.get_ticks_msec())
+	# Im Lauf: Rümpfe zur Zeit `t_lauf` von 16, keine Heckwelle (Story 014).
+	var erg: EbeneRumpf.Ergebnis = EbeneRumpf.bauen(_ruempfe_lesen(b.snapshot),
+			_lauf_zustand.zeit_fuer_ruempfe(float(b.snapshot.spielzeit_s)), w.spieler, b.hausfarbe, _werte, bogen, lage,
+			not b.bewegung_reduziert and not _lauf_zustand.sichtbar(), Time.get_ticks_msec())
 	elemente.append_array(erg.elemente())
 	elemente.append_array(_namen(b))
 	return elemente

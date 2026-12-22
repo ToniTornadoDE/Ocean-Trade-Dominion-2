@@ -48,5 +48,7 @@
  "knochen_1": "#ECE4D4",
  "ring_strich": 2,
  "ring_abstand": 6,
- "ring_luecke_grad": 60
+ "ring_luecke_grad": 60,
+ "petrol_tief": "#082C38",
+ "lauf_ende_ms": 150
 }

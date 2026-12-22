@@ -1,12 +1,12 @@
 # Story 014: Lauf im Zeitraffer: gestauchte Karte, Tipp beendet den Lauf
 
 > **Epic**: Karte und Netzdarstellung
-> **Status**: Ready
+> **Status**: Done
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-20
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories karte`)
+> **Last Updated**: 2026-12-22 (Done, `/story-done`)
 
 ## Context
 
@@ -31,8 +31,8 @@ System 16 ruft beim Öffnen „Lauf“ und gibt je Bild die Zeit des gezeigten S
 
 ## Acceptance Criteria
 
-- [ ] **AC-23** **GIVEN** den Lauf von `FAKE_16`, **WHEN** „Nah“ gerufen wird, **THEN** bleibt die Übersicht; ein Tipp meldet nur „Lauf beenden“.
-- [ ] **AC-25** (Lauf, 16) **GIVEN** `FAKE_16` ruft Lauf auf `KN_M` mit Engpass, Prognose, Nachweis und fahrenden Rümpfen, **WHEN** gezeichnet wird, **THEN** enthält die Zeichenliste keine Namen, Marken, Frachtpunkte, Bahnen und keine Heckwelle, der Grund ist `#082C38`, und ein Tipp sendet „Lauf beenden“. Meldet `FAKE_16` das Ende, ist die Karte nach 150 ms auf voller Breite, und die Marken setzen nach Engpass und Grundsätze ein.
+- [x] **AC-23** **GIVEN** den Lauf von `FAKE_16`, **WHEN** „Nah“ gerufen wird, **THEN** bleibt die Übersicht; ein Tipp meldet nur „Lauf beenden“.
+- [x] **AC-25** (Lauf, 16) **GIVEN** `FAKE_16` ruft Lauf auf `KN_M` mit Engpass, Prognose, Nachweis und fahrenden Rümpfen, **WHEN** gezeichnet wird, **THEN** enthält die Zeichenliste keine Namen, Marken, Frachtpunkte, Bahnen und keine Heckwelle, der Grund ist `#082C38`, und ein Tipp sendet „Lauf beenden“. Meldet `FAKE_16` das Ende, ist die Karte nach 150 ms auf voller Breite, und die Marken setzen nach Engpass und Grundsätze ein.
 
 ---
 
@@ -69,7 +69,7 @@ System 16 ruft beim Öffnen „Lauf“ und gibt je Bild die Zeit des gezeigten S
 **Story Type**: Integration
 **Required evidence**: `tests/integration/karte/karte_lauf_test.gd` mit `FAKE_16`, grün.
 
-**Status**: [ ] Not yet created
+**Status**: [x] Created; grün (siehe Completion Notes)
 
 ---
 
@@ -77,3 +77,30 @@ System 16 ruft beim Öffnen „Lauf“ und gibt je Bild die Zeit des gezeigten S
 
 - Depends on: `production/epics/karte/story-002-zeichenliste-und-ebenenfolge.md`, `production/epics/karte/story-007-gesten-erster-finger.md`
 - Unlocks: `production/epics/karte/story-015-rueckkehr-einsetzen-und-nachweis-folge.md`
+
+---
+
+## Completion Notes
+
+**Completed**: 2026-12-22
+**Verdict**: COMPLETE WITH NOTES. ACs 2/2 in `tests/integration/karte/karte_lauf_test.gd` (Rufe wie von `FAKE_16`).
+AC-23: `test_ac23_nah_im_lauf_bleibt_uebersicht_und_tipp_meldet_nur_lauf_beenden` (Nah ohne Wirkung, Tipp sendet nur
+`tipp_im_lauf`, kein `treffer`). AC-25: `test_ac25_lauf_ohne_namen_marken_frachtpunkte_bahnen_auf_petrol_tief_gestaucht`
+(KN_M mit allen Zeichenarten: keine Einträge der Ebenen 6, 10, 11, 12; Grund `#082C38`; `stauchung_x` 334/390, Streifen 56 dp;
+Tipp meldet „Lauf beenden“) und `test_ac25_nach_ende_in_150_ms_auf_voller_breite_und_petrol_grund` (nach 150 ms
+`stauchung_x` 1, Petrol-Grund, Namen und Marken wieder da, Tipp wieder ein Treffer). Dazu reduzierte Bewegung (volle Breite
+im ersten Bild), Rümpfe nach `t_lauf` ohne Heckwelle, Lauf beendet Abdeckung sofort und ignoriert Abdeckungs-Rufe, Besuch
+beginnt mit `lauf(true)` und mit `ende()` ohne Lauf.
+**Tests**: Karte-Suiten (unit + integration) 162 Tests, Exit 0.
+**Test Evidence**: Integrationstest oben (Story-Typ Integration; kein Screenshot verlangt).
+**Deviations**:
+- ADVISORY: Mit der Zeitraffer-Session abgestimmt (2026-12-22): 16 ruft `ende()` immer; folgt es auf `lauf(true)`, beginnt es
+  keinen neuen Besuch. `lauf(false)` beendet nur die Lauf-Darstellung (ohne Besuch, ohne Einsetzen).
+- ADVISORY: Im Lauf fehlen auch Abdeckung (13) und Führungsring (14); Abdeckungs-Rufe (Fokus, Linienfilter, Hafenauswahl,
+  Hafenwahl, Einstieg) sind im Lauf ohne Wirkung („Lauf schließt alle anderen Darstellungen aus“).
+- ADVISORY: Während der 150 ms nach dem Ende bleibt das Lauf-Bild (ohne Namen, Marken, Bahnen) und gleitet nur Breite und
+  Grund; Namen und Marken setzen danach ein (Einsetzen 200 ms: Story 015).
+- ADVISORY: Neue Werte `petrol_tief` und `lauf_ende_ms` in `assets/data/darstellung/karte.json`; `streifen_b` bleibt die
+  Konstante `KarteTransform.STREIFEN_B` (Besitz System 16).
+- Neu: `KarteLauf` (`src/anzeige/karte/karte_lauf.gd`), `KarteAbdeckung.leeren_sofort()`. Öffentliche Rufe der Karte unverändert
+  (`lauf`, `t_lauf`, `ende`, Signal `tipp_im_lauf`).

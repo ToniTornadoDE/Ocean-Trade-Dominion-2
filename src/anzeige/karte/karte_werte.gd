@@ -12,9 +12,9 @@ const ZAHLEN_POSITIV: Array[String] = ["nah_faktor", "rand_seite", "rand_oben", 
 		"zeile_h", "korridor_start", "korridor_b", "tipp_weg", "tipp_dauer", "hafen_d", "platzwahl_wechsel_ms", "r_hafen", "r_linie", "welle_fps", "rumpf_fps_milli", "pause_ms",
 		"ausschnitt_ms", "abdeckung_ms", "versatz_ms", "abdeckung_deckkraft",
 		"hohl_strich", "wahl_ring_d", "wahl_ring_strich",
-		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad"]
+		"einstieg_deckkraft", "ring_strich", "ring_abstand", "ring_luecke_grad", "lauf_ende_ms"]
 ## Farbfelder (HTML-Hex).
-const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1"]
+const FARBEN: Array[String] = ["hausfarbe_rueckfall", "petrol", "fremd_1", "knochen_2", "knochen_1", "petrol_tief"]
 ## Zahlenfelder, die 0 oder größer sein müssen.
 const ZAHLEN_NICHT_NEGATIV: Array[String] = ["ring_luft", "platz_luft", "korridor_achse"]
 
@@ -113,6 +113,10 @@ var knochen_1: Color = Color.BLACK
 var ring_strich: float = 0.0
 var ring_abstand: float = 0.0
 var ring_luecke_grad: float = 0.0
+## Petrol-Tief `#082C38`: Grund der Karte im Zeitraffer-Lauf (States „Lauf“; Story 014).
+var petrol_tief: Color = Color.BLACK
+## Dauer, in der die Karte nach dem Ende des Laufs auf volle Breite und Petrol-Grund fährt, in ms (States „Lauf“, 150 ms).
+var lauf_ende_ms: float = 0.0
 
 
 ## Liest [param roh]; `null` bei leerem Text, ungültigem JSON oder fehlendem bzw. ungültigem Feld.
