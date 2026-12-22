@@ -130,6 +130,8 @@ func _init(werte: Werte, plattform: PlattformPort, merker: HostMerkAdapter, uhr:
 	_band = Hinweisband.new()
 	_band.name = "Hinweisband"
 	add_child(_band)
+	# Ohne Welt bewirkt ein Tipp nichts und zeigt keinen Druck (EI-UX-AC-27).
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_band_sicht = band_sicht
 	if band_sicht != null:
 		_band.einrichten(band_sicht, werte.band)
@@ -163,6 +165,11 @@ func zeigen(wahl: Verteilung.Wahl) -> void:
 	_schirm.zeigen(wahl.code, _knoepfe(), not _plattform.lage().reduzierte_bewegung_system)
 	if wahl.code == &"L7" and _merker.leer():
 		_plaetze_lesen()
+
+
+## Die geprüften Werte des Hinweisbands.
+func band_werte() -> HinweisbandWerte:
+	return _werte.band
 
 
 ## Der Meldebildschirm (Diagnose und Tests).

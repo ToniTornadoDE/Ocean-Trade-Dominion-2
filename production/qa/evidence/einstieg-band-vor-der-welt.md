@@ -1,0 +1,23 @@
+# Hinweisband vor der Welt (EI-UX-AC-27)
+
+Datum: 2026-12-22. Web-Export „Spieler“ aus `9aef9c93` plus Korrektur, Chromium über Playwright mit Touch-Ereignissen,
+390 × 844 (Safe Area 47/34 dp) und 375 × 568 (20/0 dp). Die App ist über `matchMedia` nachgestellt. Für den Ladebildschirm
+öffnet IndexedDB 9 s verspätet.
+
+Ladebildschirm, Anleitung und Abdeckung des Gründungsblatts lagen über dem Band der Oberfläche. `HostEinstiegBand` zeigt
+es jetzt darüber.
+
+| Zustand im Tab | Band | Tipp auf das Band | Bild (auch `-375x568`) |
+| ---- | ---- | ---- | ---- |
+| Ladebildschirm | steht | im Browser nicht getippt | `ei-band-laden.png` |
+| Anleitung | steht | Bild danach pixelgleich | `ei-band-anleitung.png` |
+| Gründungsblatt | steht über der Abdeckung | Bild danach pixelgleich | `ei-band-gruendungsblatt.png` |
+| Karte nach der Gründung | steht (Oberfläche) | öffnet das Menü Spielstand | – |
+
+In der App steht in keinem dieser Zustände ein Band. Nur im Integrationstest: „Speichern nicht möglich“ über dem
+Gründungsblatt nach L10.
+
+Nicht geprüft: echtes iPhone; „Exportiert, weiter in der App“; Gründungsblatt bei offener Tastatur.
+
+Abweichung, nicht geändert: Die Pille liegt auf 390 × 844 bei 53 bis 85 dp, die UX-Spec nennt 47 bis 79. Die Lage kommt aus
+`Hinweisband` der Oberfläche und ist auf der Karte dieselbe.

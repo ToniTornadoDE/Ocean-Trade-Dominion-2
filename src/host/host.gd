@@ -321,6 +321,8 @@ class Ergebnis extends RefCounted:
 	## Meldebildschirm nach „Laden gescheitert“ (einstieg/011), unsichtbar ohne Meldung; `null` ohne
 	## [member Eingaben.systeme_starten]. Bei [constant FEHLER_DATEN] steht er ohne Kern und Einstieg.
 	var meldung_schirm: HostMeldung = null
+	## Hinweisband über Ladebildschirm, Anleitung und Gründungsblatt; `null` ohne Adapter.
+	var einstieg_band: HostEinstiegBand = null
 	## Steuerung des Messbaus: genau eine bei gesetztem Tag `messbau` und gelieferten Seams, sonst `null`.
 	var messbau_steuerung: MessbauSteuerung = null
 	## Takt nach offener Arbeit; `null` ohne [member Eingaben.host_werte_roh].
@@ -1539,6 +1541,8 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 				e.oberflaeche.oberflaeche.einstieg_schritt(an))
 		if eingaben.speicher != null:
 			eingaben.speicher.geladen.connect(e.meldung_schirm.ladeergebnis_melden)
+		if band_sicht != null:
+			e.einstieg_band = HostEinstiegBand.new(e.einstieg, plattform(), band_sicht, e.meldung_schirm.band_werte())
 	_anleitung_verdrahten(e, texte, anleitung_werte)
 	if eingaben.einstieg_quelle is EinstiegFortschritt:
 		e.einstieg.fortschritt = eingaben.einstieg_quelle as EinstiegFortschritt
@@ -1550,6 +1554,8 @@ func _ladebildschirm_anhaengen(e: Ergebnis, eingaben: Eingaben) -> void:
 	if eingaben.speicher != null:
 		bild.verdrahten(eingaben.speicher.geladen)
 	add_child(bild)
+	if e.einstieg_band != null:
+		add_child(e.einstieg_band)
 	e.ladebildschirm = bild
 
 
@@ -1566,6 +1572,7 @@ func _anleitung_verdrahten(e: Ergebnis, texte: EinstiegTexte, werte: AnleitungWe
 		a.plattform_verbinden(plattform())
 		a.probieren_getippt.connect(e.einstieg.anleitung_verlassen)
 		add_child(a)
+		_einstieg_band_nach_oben(e)
 		e.anleitung = a
 		print("EINSTIEG: ANLEITUNG ios=%s" % ("ja" if ios else "nein")))
 	e.einstieg.bildschirm_gewechselt.connect(func(bildschirm: Verteilung.Bildschirm) -> void:
@@ -1631,10 +1638,16 @@ func _gruendungsblatt_zeigen(e: Ergebnis, texte: GruendungsblattTexte) -> void:
 	blatt.abbrechen_getippt.connect(e.einstieg.gruendung_abbrechen)
 	blatt.abgeglitten.connect(e.einstieg.gruendung_blatt_abgeglitten)
 	add_child(abdeckung)
+	_einstieg_band_nach_oben(e)
 	add_child(blatt)
 	e.gruendungsblatt_abdeckung = abdeckung
 	e.gruendungsblatt = blatt
 	blatt.oeffnen()
+
+
+func _einstieg_band_nach_oben(e: Ergebnis) -> void:
+	if e.einstieg_band != null:
+		move_child(e.einstieg_band, -1)
 
 
 func _gruendungsblatt_entfernen(e: Ergebnis) -> void:

@@ -94,6 +94,7 @@ Scheitert das Laden, wählt der Einstieg seit Story 004 den richtigen Bildschirm
 - Nach gescheiterter Gründung meldet der Spielstand selbst weiter einen Speicher. Das Band „Speichern nicht möglich“ (SP-17) setzt deshalb `HostMeldung.BandSicht`.
 - Solange eine Meldung steht, sperrt `HostMeldung` die Oberfläche über `Oberflaeche.einstieg_schritt`. Sonst blieben die Tippflächen eines offenen Exports im Browser über „Nein“ und „Ja, stimmt“ aktiv.
 - Nach „Nein“ hilft nur ein neuer Start, wie die UX-Spec es festlegt (EI-UX-OQ-15). Wer die Uhr in den Einstellungen richtigstellt und nur zur App zurückwechselt, sieht weiter „Geräteuhr prüfen“ ohne Knopf.
+- Nachtrag 2026-12-22: Das Hinweisband steht jetzt auch über Ladebildschirm, Anleitung und Gründungsblatt (EI-UX-AC-27, `HostEinstiegBand`, Beleg `einstieg-band-vor-der-welt.md`).
 
 Offen, weil Vorgabe oder Wortlaut fehlt:
 
