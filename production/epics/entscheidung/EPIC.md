@@ -106,7 +106,7 @@ None.
 | 025 | [Beleg Brennpunktliste, Brennpunkt-Sheet, Sonderlagen und Prognose-Zeile](story-025-beleg-brennpunkte-und-prognose.md) | UI | Ready | ADR-0007, ADR-0006 |
 | 026 | [Antwortzeiten am Gerät](story-026-antwortzeiten-am-geraet.md) | Integration | Ready | ADR-0007, ADR-0008 |
 | 027 | [Spieltest Einhand-Bedienung](story-027-spieltest-einhand.md) | Integration | Ready | N/A (Spieltest) |
-| 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | Ready | ADR-0007, ADR-0006 |
+| 028 | [Sheet mit den Ergebniskarten auf den Treffer Kerbe](story-028-sheet-ergebniskarten-auf-kerbe.md) | Integration | In Progress (Code fertig, Bild und „Liste → Karte“ offen) | ADR-0007, ADR-0006 |
 | 029 | [Ergebniskarte des Nachweises, Inhalt, Pille und Rest](story-029-ergebniskarte-inhalt-und-pille.md) | UI | Complete | ADR-0006, ADR-0007 |
 | 030 | [Ergebniskarte, Zusätze, ohne Hochzählen und Ton](story-030-ergebniskarte-zusaetze-und-ruhe.md) | UI | Complete | ADR-0006, ADR-0007 |
 

@@ -1,12 +1,12 @@
 # Story 028: Sheet mit den Ergebniskarten auf den Treffer Kerbe
 
 > **Epic**: Entscheidungs-Oberfläche
-> **Status**: Ready
+> **Status**: In Progress
 > **Layer**: Presentation
 > **Type**: Integration
 > **Estimate**: M
 > **Manifest Version**: 2026-12-21
-> **Last Updated**: 2026-12-21 (angelegt, `/create-stories entscheidung`)
+> **Last Updated**: 2026-12-22 (Umsetzung, EO-Session)
 
 ## Context
 
@@ -71,7 +71,7 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 **Story Type**: Integration
 **Required evidence**: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd`, grün; AC-72 mit echter Karte zusätzlich als Screenshot `nw-kerbe-sheet.png` in `production/qa/evidence/`.
 
-**Status**: [ ] Not yet created
+**Status**: [~] Teilweise (`ergebniskarten_sheet_test.gd` grün, 7 Tests; Screenshot `nw-kerbe-sheet.png` offen)
 
 ---
 
@@ -79,3 +79,21 @@ Seit dem 2026-12-21 meldet die Karte die Nachweis-Kerbe als Treffer mit höchste
 
 - Depends on: `production/epics/entscheidung/story-001-leiste-treffer-und-eingabesperre.md`, `production/epics/entscheidung/story-004-stapel-schliessen-oberkante.md`, `production/epics/entscheidung/story-029-ergebniskarte-inhalt-und-pille.md`; anderes Epic: `production/epics/karte/story-008-treffer.md`
 - Unlocks: `production/epics/karte/story-022-beleg-nachweis-auf-der-karte.md` (AC-72, Teil Sheet)
+
+---
+
+## Completion Notes
+
+**Stand**: 2026-12-22
+**Verdict**: bleibt In Progress. ACs 1/3 voll (Regel 17, Kerbe), AC 2 bis auf „Liste → Karte“, AC-72 (Sheet-Teil) ohne Bild.
+- `ErgebniskartenSheet` (`src/anzeige/oberflaeche/ergebniskarten_sheet.gd`): je gemeldeter Log-Position eine Ergebniskarte,
+  beim ersten Bild gebaut, danach unverändert (kein Hochzählen, kein Tween, kein Ton); nur Karten mit Kerbe melden einen Tipp
+  (`karte_angetippt`).
+- Quelle im Host: `HostOberflaeche.ergebniskarten_quelle(port, satz, texte, fenster_max_s)` gleicht Log-Position über
+  `log_lesen` mit der Eingriffs-ID ab und baut die Karte aus der Zeile der Nachweis-Lesesicht
+  (`ErgebniskarteDatenAusFenster.zeile_daten`). Die Texte des Nachweises liest `HostOberflaeche` jetzt mit den übrigen
+  Wertedateien (`PFAD_NACHWEIS_TEXTE`).
+- Offen: „Liste → Karte“ (Nachweis Regel 4: Sheet auf halbe Höhe, Bahn des Eingriffs in 250 ms in den freien Teil) braucht
+  einen Ruf der Karte, den es nicht gibt; an die Karte-Session gemeldet. `fenster_max_s` erreicht die Quelle noch nicht
+  (Wert liegt in `host.gd`), darum fehlt auf diesen Karten der Zusatz „Fenster 48 h“. AC-72 mit echter Karte als Bild offen.
+- Tests: `tests/integration/entscheidungs_oberflaeche/ergebniskarten_sheet_test.gd` (7); EO- und Host-Suiten 848 grün.

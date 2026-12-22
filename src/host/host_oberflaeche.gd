@@ -44,10 +44,12 @@ const PFAD_PROGNOSE_ZEILE: String = PrognoseZeile.Werte.DATEI
 ## Vorläufige Texttabelle der Weltdaten-Namen (`texte`: `name_key` → Wortlaut, Weltdaten Regel 7), bis die
 ## Lokalisierungs-ADR das Format festlegt; [method schluessel_als_text] löst darüber auch die Hafennamen der Karte auf.
 const PFAD_WELTNAMEN: String = "res://assets/data/darstellung/welt_namen.json"
+## Texte des Nachweises für die Ergebniskarten auf den Treffer Kerbe ([NachweisSatz]; dieselbe Datei wie beim Zeitraffer).
+const PFAD_NACHWEIS_TEXTE: String = HostZeitraffer.PFAD_NACHWEIS_TEXTE
 ## Alle Dateien in der Reihenfolge der Prüfung.
 const PFADE: Array[String] = [PFAD_MASSE, PFAD_KOMMANDO_WEG, PFAD_HINWEISBAND, PFAD_MELDUNGEN, PFAD_DARSTELLUNG,
 		PFAD_TEXTE, PFAD_BOGEN, PFAD_GRUNDSAETZE, PFAD_KREDIT, PFAD_GRUENDE, PFAD_ERGEBNISKARTE, PFAD_LINIEN_PANEL,
-		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN]
+		PFAD_SCHIFFS_PANEL, PFAD_HAFEN_PANEL, PFAD_PROGNOSE_ZEILE, PFAD_WELTNAMEN, PFAD_NACHWEIS_TEXTE]
 
 # Texte der Oberfläche für [method schluessel_als_text]; gesetzt von [method einrichten] (der Host übergibt die statische
 # Methode als Textquelle).
@@ -82,6 +84,7 @@ var _schiffs_texte: SchiffsPanel.Texte = null
 var _info_texte: InfokarteFremdeLinie.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
 var _zeile_werte: PrognoseZeile.Werte = null
+var _nachweis_satz: NachweisSatz = null
 var _befund: Object = null
 var _kommandos: HostKommandoVerweis = null
 
@@ -132,6 +135,8 @@ static func aus_roh(roh: Dictionary) -> HostOberflaeche:
 	for w: Object in [a._hafen_texte, a._zeile_werte]:
 		gueltig.append(w != null)
 	gueltig.append(namen is Dictionary)
+	a._nachweis_satz = NachweisSatz.aus_text(String(roh.get(PFAD_NACHWEIS_TEXTE, "")))
+	gueltig.append(a._nachweis_satz != null)
 	for i: int in gueltig.size():
 		if not gueltig[i]:
 			a.fehler_pfad = PFADE[i]
@@ -219,6 +224,46 @@ func einrichten(kern: Kern, karte: Karte, plattform: PlattformPort, schliesszeit
 		oberflaeche.geraete_setzen(geraete)
 	if schliesszeiten != null:
 		oberflaeche.nachweis_schliesszeiten_setzen(schliesszeiten)
+	# Ergebniskarten auf den Treffer Kerbe (EO Story 028). `fenster_max_s` liegt beim Host-Lader, nicht hier: ohne Wert
+	# entfällt der Zusatz „Fenster 48 h“ auf diesen Karten.
+	oberflaeche.ergebniskarten_quelle_setzen(ergebniskarten_quelle(
+			lesesicht if lesesicht != null else kern.lesesicht_port(), _nachweis_satz, texte, -1))
+
+
+## Quelle der Ergebniskarten auf den Treffer Kerbe (EO Story 028; Karte Regel 15): `func(snapshot: Snapshot,
+## log_positionen: PackedInt64Array) -> Array[Ergebniskarte.Daten]`. Je Log-Position liest sie den Log-Eintrag über
+## [param port] ([method LesesichtPort.log_lesen]), nimmt seine Eingriffs-ID und sucht die Zeile mit dieser ID in den
+## Fenstern der Nachweis-Lesesicht ([method LesesichtPort.nachweis_lesen]); die Karte baut
+## [method ErgebniskarteDatenAusFenster.zeile_daten] mit [param satz], [param texte] (`func(StringName) -> String`) und
+## [param fenster_max_s] (≤ 0: kein Zusatz „Fenster 48 h“). Positionen ohne Eingriff oder ohne bereite Zeile ergeben keine
+## Karte; die Reihenfolge folgt den Positionen. Liest nur, ändert nichts.
+static func ergebniskarten_quelle(port: LesesichtPort, satz: NachweisSatz, texte: Callable, fenster_max_s: int) -> Callable:
+	return func(snapshot: Snapshot, log_positionen: PackedInt64Array) -> Array[Ergebniskarte.Daten]:
+		var karten: Array[Ergebniskarte.Daten] = []
+		if port == null or satz == null:
+			return karten
+		var sicht: NachweisLesesicht = port.nachweis_lesen(snapshot) as NachweisLesesicht
+		if sicht == null:
+			return karten
+		for position: int in log_positionen:
+			var gelesen: Array[LogEintrag] = port.log_lesen(position, 1)
+			if gelesen.is_empty() or gelesen[0].log_index != position:
+				continue
+			var eingriff: int = gelesen[0].eingriff_id
+			if eingriff == Kennungen.KEIN_EINGRIFF:
+				continue
+			for f: NachweisLesesicht.FensterSicht in sicht.fenster:
+				if ErgebniskarteDatenAusFenster.rechnet(f):
+					continue
+				var ruecknahme: bool = false
+				for z: NachweisLesesicht.Zeile in f.zeilen:
+					if z.ruecknahme_von != Kennungen.KEIN_EINGRIFF:
+						ruecknahme = true
+				for z: NachweisLesesicht.Zeile in f.zeilen:
+					if z.eingriff_id == eingriff:
+						karten.append(ErgebniskarteDatenAusFenster.zeile_daten(z, f, satz, sicht.skala_geld,
+								fenster_max_s, texte, ruecknahme))
+		return karten
 
 
 ## Ein Kommando-Port je Kern, der stets dessen aktuellen Dienst nimmt ([HostKommandoVerweis]).

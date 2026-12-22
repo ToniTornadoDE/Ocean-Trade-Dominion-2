@@ -5,6 +5,11 @@
 class_name EoFakeLs
 extends LesesichtPort
 
+## Kommando-Log (Story 028): Einträge mit `log_index` und `eingriff_id`; leer liefert [method log_lesen] nichts.
+var log: Array[LogEintrag] = []
+## Nachweis-Lesesicht (Story 028); null: kein Nachweis.
+var nachweis: NachweisLesesicht = null
+
 ## Unveränderlicher Stand eines Bildes mit den Sichten zum Zeitpunkt von [method EoFakeLs.snapshot].
 class FakeSnapshot extends Snapshot:
 	## Je gemeldetem Brennpunkt: Maßnahme gesetzt.
@@ -51,8 +56,17 @@ func kern_status() -> KernStatus:
 	return status
 
 
-func log_lesen(_ab_index: int, _max_n: int) -> Array[LogEintrag]:
-	return []
+func log_lesen(ab_index: int, max_n: int) -> Array[LogEintrag]:
+	var aus: Array[LogEintrag] = []
+	for le: LogEintrag in log:
+		if le.log_index >= ab_index and aus.size() < max_n:
+			aus.append(le)
+	return aus
+
+
+## Lesesicht des Nachweises (Story 028): die gesetzte [member nachweis], unabhängig vom Snapshot.
+func nachweis_lesen(_snapshot: Snapshot) -> Lesesicht:
+	return nachweis
 
 
 ## Logbuch-Zusammenfassungen (ADR-0007 §3a): die EO liest sie nicht; das Double liefert leer.

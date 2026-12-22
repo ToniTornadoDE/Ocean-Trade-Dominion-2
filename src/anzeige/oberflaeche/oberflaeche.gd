@@ -165,6 +165,8 @@ var _grundsaetze_snapshot: int = -1
 var _kf_oben: float = 0.0
 # Karte-Zweig (Story 023 Teil B): Werte und Leser; Leser sind `func(snapshot: Snapshot, kennung: int) -> Daten`.
 var _ek_werte: ErgebniskarteWerte = null
+# Quelle der Ergebniskarten auf den Treffer Kerbe: `func(snapshot, log_positionen) -> Array[Ergebniskarte.Daten]`.
+var _ergebniskarten_quelle: Callable = Callable()
 var _linien_texte: LinienPanel.Texte = null
 var _schiffs_texte: SchiffsPanel.Texte = null
 var _hafen_texte: HafenPanel.Texte = null
@@ -1150,6 +1152,13 @@ func karte_zweig_quellen_setzen(liste: Callable, linie: Callable, schiff: Callab
 	_fremde_leser = fremde_linie
 
 
+## Übergibt die Quelle der Ergebniskarten auf den Treffer Kerbe (Story 028; Karte Regel 15): [param quelle] ist
+## `func(snapshot: Snapshot, log_positionen: PackedInt64Array) -> Array[Ergebniskarte.Daten]`, je gemeldeter Log-Position die
+## Karte ihres Nachweis-Eintrags aus der Lesesicht des Nachweises. Ungültig: das Sheet öffnet leer.
+func ergebniskarten_quelle_setzen(quelle: Callable) -> void:
+	_ergebniskarten_quelle = quelle
+
+
 ## Die offene Brennpunktliste (Logik, Story 008); `null`, wenn sie nicht oben liegt.
 func brennpunktliste() -> EoBrennpunktliste:
 	return _bp_liste
@@ -1196,6 +1205,12 @@ func _karte_zweig_inhalt(oben: Sheet) -> bool:
 		INFOKARTE_FREMDE_LINIE:
 			if _ek_werte != null and _info_texte != null:
 				knoten = InfokarteFremdeLinie.new(_ek_werte, _info_texte, _gebunden(_fremde_leser, kennung))
+		ERGEBNISKARTEN:
+			# Regel 17, Zeile „Kerbe“: nur Inhalt, kein Ruf an die Karte, kein Kommando (Story 028).
+			if _ek_werte != null and _ergebniskarten_quelle.is_valid():
+				var quelle: Callable = _ergebniskarten_quelle
+				var positionen: PackedInt64Array = oben.kennungen
+				knoten = ErgebniskartenSheet.new(_ek_werte, func(s: Snapshot) -> Array: return quelle.call(s, positionen))
 		_:
 			return false
 	if knoten != null:
