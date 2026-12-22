@@ -393,7 +393,7 @@ Bei reduzierter Bewegung erscheint nur das Schlussbild.
 
 - Jeder Zustand steht als Wort im Sheet oder in der Liste: Art, Grund, „Maßnahme gesetzt“, „Gesperrt“, „Ohne eigenen Nachweis“, „Hier hilft gerade keine Maßnahme.“, „Netz holt auf“, die Prognose-Stufe.
 - Kein Zustand hängt an Farbe allein. Prognose (gestrichelt) und Nachweis (durchgezogen, V-Kerbe) bleiben in Graustufen unterscheidbar.
-- Deuteranopie: Blattgrün `#5CC86C` gegen Messing liegt bei 1,05:1; abgesichert über Strichelung und eigene Bahn mit 3 dp Abstand.
+- Deuteranopie: Blattgrün `#5CC86C` gegen Messing liegt bei 1,05:1; abgesichert über Strichelung und eigene Bahn mit 4 dp Abstand.
 - Die Schriftgröße schrumpft im Sheet nicht.
 
 **Geltende Grundsätze:** Art Bible Abschnitt 1 (Visuelle Regel, Prinzipien 2 und 3), Abschnitt 2 (Brennpunkt mit Prognose, Engpass, Nachweis, Unterscheidung auf einen Blick), Abschnitt 3 (Formtabelle der Netzzeichen, Knochenweiß-Familie, Platzwahl, UI-Formgrammatik), Abschnitt 4 (Messing nur gestrichelt, Grenzwerte, Farbfehlsicht). Keine Ausnahme zur Art Bible; nötige Ergänzungen stehen unter Open Questions.
@@ -637,7 +637,7 @@ Zustände erscheinen immer als Wort. Ablehnungstexte gehören dem besitzenden Sy
 - **AC-35** (Visual) **GIVEN** die Lage aus AC-12, **WHEN** `bm-karte-ruhe.png` und nach dem Öffnen von FB(1, A) `bm-karte-fokus.png` entstehen, **THEN** gilt:
   - Im Ruhebetrieb zeigt die Karte kein eigenes Brennpunkt-Zeichen; nur Engpass(3) trägt die Engpass-Marke.
   - Im Fokus liegt Petrol `#0C3440` mit 70 % Deckkraft nur über den Netz-Ebenen; Küste und Land sind unverändert. Hafen 1 und die ganze Route A bleiben frei.
-  - Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 3 dp neben Route A.
+  - Ohne Wahl gibt es kein Messing. Nach der Wahl liegt eine Messing-Strichelung 6 dp an, 4 dp aus auf eigener Bahn 4 dp neben Route A.
   - Bei reduzierter Bewegung erscheint nur das Schlussbild.
 - **AC-36** (UI) **GIVEN** das `Kern-Double` sichert mit 50 ms beziehungsweise 300 ms, und das `Prognose-Double` antwortet nach 200 ms, **WHEN** eine Maßnahme gewählt und bestätigt wird, **THEN** zeigt der Eintrag ab 150 ms „wird gerechnet“ ohne Spinner. „Wird gesichert“ erscheint bei 50 ms nie und bei 300 ms ab `sichern_verzug_ms` (100 ms). Der Knopf ist ab dem Tipp gesperrt. Nach der Annahme ist das Sheet offen, das Feld trägt „Maßnahme gesetzt“, und die Wahl ist aufgehoben. **GIVEN** das `Kern-Double` lehnt mit einem Grund ab, **THEN** steht der Grund als Satz am Eintrag, die Wahl bleibt, und kein Element bewegt sich (K1–K3; Entscheidungs-Oberfläche AC-16).
 
