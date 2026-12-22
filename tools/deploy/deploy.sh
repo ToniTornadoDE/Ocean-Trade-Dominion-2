@@ -79,6 +79,24 @@ skript() { IFS= read -r -d '' "$1" || true; }
 # Dateien, die der Build vorkomprimiert (ADR-0012 §1 Schritt 5).
 komprimierbar() { find "$1" -maxdepth 1 -type f \( -name '*.wasm' -o -name '*.pck' -o -name '*.js' -o -name '*.html' -o -name '*.json' \) -print0; }
 
+# Vergleicht den Ordner mit summen.txt daneben (sha256sum-Format, Pfade "<ordnername>/<datei>"), falls vorhanden:
+# jede Datei gleich, keine fehlt, keine ist zu viel. So geht genau der vorgegebene Bau hoch.
+summen_pruefen() {
+  local d="$1" liste name auszug n
+  liste="$(dirname "$d")/summen.txt"
+  name="$(basename "$d")"
+  if [[ ! -f "$liste" ]]; then
+    echo "Hinweis: keine summen.txt neben dem Build; der Inhalt ist nicht gegen eine Vorgabe geprueft." >&2
+    return 0
+  fi
+  auszug="$(awk -v p="$name/" '{ f = $0; sub(/^[0-9a-f]+ [ *]/, "", f); sub(/^\.\//, "", f); if (index(f, p) == 1) print }' "$liste")"
+  [[ -n "$auszug" ]] || fehler "summen.txt nennt keine Datei unter $name/: $liste"
+  (cd "$(dirname "$d")" && sha256sum --quiet --strict -c - <<<"$auszug") || fehler "Build weicht von summen.txt ab: $liste"
+  n="$(find "$d" -type f | wc -l)"
+  [[ "$(wc -l <<<"$auszug")" -eq "$n" ]] || fehler "Dateizahl weicht von summen.txt ab (Ordner $n): $liste"
+  echo "summen.txt stimmt: $n Dateien, index.pck $(sha256sum "$d/index.pck" | cut -c1-12)"
+}
+
 lokal_pruefen() {
   local d="$1" info="$1.info" f fehlt=0
   [[ -d "$d" ]] || fehler "Build-Ordner fehlt: $d"
@@ -99,6 +117,7 @@ lokal_pruefen() {
   if ! grep -qx 'quelle=HEAD (git archive)' "$info"; then
     echo "Hinweis: Build nicht mit --sauber erzeugt; Kennung und Inhalt koennen abweichen." >&2
   fi
+  summen_pruefen "$d"
   echo "Lokal geprueft: $d ($(grep '^kennung=' "$info" | cut -d= -f2), $(du -sh "$d" | cut -f1))"
 }
 

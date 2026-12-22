@@ -13,6 +13,7 @@ stehen in `tools/deploy/deploy.local.env`; die Datei ist per `tools/deploy/.giti
 |---|---|
 | `../build/web-build.sh` | Export eines Presets, Vorkompression `.br`/`.gz`, Größenbericht |
 | `deploy.sh` | Hochladen, Prüfsummen, Symlink umsetzen, Rückschalten, Aufräumen, Header prüfen |
+| `live_pruefung.js` | nach dem Umschalten: Ist genau dieser Bau live, spielt er? Vier Bilder |
 | `deploy.local.env.beispiel` | Vorlage für die lokale Konfiguration |
 | `nginx/otd-web-acme.conf.entwurf` | vorübergehender HTTP-vHost für die erste Zertifikatsausstellung |
 | `nginx/otd-web.conf.entwurf` | endgültiger vHost (HTTPS, Header, vorkomprimierte Dateien) |
@@ -86,6 +87,44 @@ tools/deploy/deploy.sh online
 - Jeder Befehl außer `liste` und `online` nimmt `--trocken` an und zeigt dann nur die Befehle für
   den Server.
 
+## Einen vorgegebenen Bau ausliefern
+
+Liegt neben dem Bau-Ordner eine `summen.txt` (Format von `sha256sum`, Pfade `<ordnername>/<datei>`), vergleichen
+`pruefen` und `hochladen` jede Datei und die Dateizahl damit und brechen bei einer Abweichung ab. Ohne `summen.txt`
+kommt nur ein Hinweis.
+
+```bash
+tools/deploy/deploy.sh pruefen <bau>/spieler
+```
+
+```bash
+tools/deploy/deploy.sh hochladen <bau>/spieler
+```
+
+```bash
+tools/deploy/deploy.sh aktivieren <release-id>
+```
+
+```bash
+node tools/deploy/live_pruefung.js --bau <bau>/spieler --url https://<domain> --bilder <zielordner>
+```
+
+`live_pruefung.js` lädt jede Datei über die öffentliche Adresse und vergleicht ihre SHA-256 mit `summen.txt`. Erst das
+belegt, dass genau dieser Bau live ist: Die Kennung im Release-Namen nennt nur den Commit, und `index.js` und
+`index.wasm` können bei zwei Builds gleich sein. Cloudflare fügt je Abruf ein eigenes Skript in `index.html` ein; der
+Vergleich lässt nur dieses Stück weg. Danach spielt das Skript in Chrome (390 × 844, Faktor 3) Start, Gründung,
+Linienkauf und Rückkehr nach 26 Stunden durch und legt vier Bilder ab. Dauer etwa eine Minute.
+
+- `--nur-auslieferung` prüft nur Dateien und Header (Sekunden).
+- `--lokal` statt `--url` erprobt einen Bau vor dem Hochladen, ohne Header.
+- Das Skript tippt auf feste Stellen. Bricht es mit `fehler.png` ab, zuerst das Bild ansehen: Vielleicht hat sich nur
+  das Layout geändert (Tabellen `TIPP` und `FLAECHE`).
+
+**Neue Fassung im Browser:** Alle Dateien kommen mit `Cache-Control: no-cache`, der Browser fragt also bei jedem Laden
+nach. Unveränderte Dateien beantwortet der Server mit 304. Der ETag hängt an Änderungszeit und Größe, nach einem
+Wechsel lädt deshalb auch ein unverändertes `index.wasm` neu. Eine schon offene Seite behält den alten Bau bis zum
+nächsten Laden. Wer genau im Moment des Umschaltens lädt, kann alte und neue Dateien mischen; neu laden behebt das.
+
 ## Rückschalten
 
 ```bash
@@ -95,6 +134,12 @@ tools/deploy/deploy.sh zurueck
 Schaltet `current` auf das in `previous` vermerkte Release; ein zweiter Aufruf schaltet wieder
 vor. Geräte mit Service Worker zeigen das ältere Release erst nach ihrem nächsten Update-Abgleich
 (ADR-0010).
+
+**Achtung, Spielstände:** Builds ab `e566e334` (2026-12-22) schreiben Spielstände in Formatversion 2
+(`PlatzFormat.FORMAT_VERSION`). Ältere Builds, auch `0221679`, lehnen diese Stände mit „Bitte aktualisieren“ ab. Nach
+einem Rückschalten über diese Grenze kommen Spieler, die schon mit dem neuen Bau gespeichert haben, nicht an ihren
+Stand, bis wieder ein Bau mit Version 2 live ist. Deshalb möglichst mit einem neuen Bau nach vorn beheben; zurück nur,
+wenn der neue Bau gar nicht startet.
 
 ## Aufräumen
 
