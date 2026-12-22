@@ -327,21 +327,24 @@ func _quelle_waehlen() -> EngpassPaarSicht.Quelle:
 
 
 ## Quelle aus dem [LesesichtRegister]: `wartend_b` aus der Lesesicht `fracht` (Story 036, ADR-0005 §3 und §7).
-## Fehlt die Sicht, steigt E um 1 und der Wert ist 0.
+## Fehlt die Sicht, steigt E um 1 und der Wert ist 0. Die Quelle lebt nur für den Aufruf, der sie wählt; darin liest sie
+## die Sicht einmal, denn ihr Bau durchläuft die ganze wartende Ladung und die Sicht je Besitzer fragt jeden Hafen ab.
 class RegisterQuelle extends EngpassPaarSicht.Quelle:
 	var _haus: Engpass
 	var _register: LesesichtRegister
+	var _fracht: FrachtLesesicht = null
 
 	func _init(haus: Engpass, register: LesesichtRegister) -> void:
 		_haus = haus
 		_register = register
 
 	func wartend_b(besitzer: int, hafen: int) -> int:
-		var sicht: FrachtLesesicht = _register.sicht(FRACHT_SICHT) as FrachtLesesicht
-		if sicht == null:
+		if _fracht == null:
+			_fracht = _register.sicht(FRACHT_SICHT) as FrachtLesesicht
+		if _fracht == null:
 			_haus.fehler_melden(FEHLER_FRACHT_SICHT_FEHLT, hafen)
 			return 0
-		return sicht.wartend_besitzer(hafen, besitzer)
+		return _fracht.wartend_besitzer(hafen, besitzer)
 
 
 ## Lesesicht je (Besitzer, Hafen) zur Laufzeit (Story 019; GDD Regel 15): eine neue [EngpassPaarSicht]
